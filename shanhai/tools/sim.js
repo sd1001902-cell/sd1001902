@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.join(__dirname, '..');
 const ctx = { console, Math, JSON }; vm.createContext(ctx);
 for (const f of ['sh-data.js', 'sh-game.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8').replace(/^'use strict';/m, ''), ctx, { filename: f });
-const G = vm.runInContext('GAME', ctx), D = vm.runInContext('({STAGES, FORMS, SKILLS, EL, BAT})', ctx);
+const G = vm.runInContext('GAME', ctx), D = vm.runInContext('({STAGES, FORMS, SKILLS, EL, BAT, PARTS})', ctx), PARTS = D.PARTS;
 const N = +process.argv[2] || 12, SEED0 = +process.argv[3] || 1;
 const expDmg = (atk, def) => atk * 1.2 / (1.2 + def / Math.max(1, atk));
 const KE = { 金: '木', 木: '土', 土: '水', 水: '火', 火: '金' };
@@ -23,6 +23,8 @@ function runOne(seed) {
     S = G.S; const P = S.P, ps = G.pstat(), hpF = P.hp / ps.hp;
     if (S.dead) { cur.deaths++; const k = String(S.dead.by).replace(/^[白青玄赤黄]/, ''); KILL[S.stage + k] = (KILL[S.stage + k] || 0) + 1; if (cur.deaths > 15) { rec.fail = S.stage; break; } G.revive(); resting = true; continue; }
     if (S.offer) { G.takeOffer(0); continue; }
+    if (S.partOffer) { const pp = S.P.pp, low = S.P.parts.map((id, i) => [i, pp[id] || 0]).sort((a, b) => a[1] - b[1])[0]; G.takePart(low && (pp[S.partOffer] || 0) > low[1] ? low[0] : -1); continue; }
+    if (!S.B && S.boonQ > 0) { const l = G.boonOffer(); if (l) { G.takeBoon(Math.floor(Math.random() * l.length)); continue; } }
     if (S.ready && !S.B) {
       push(); G.evolve(G.evoOptions()[0]); S = G.S;
       cur = { t0: S.time + S.stats.btime, b0: S.stats.btime, deaths: 0, k0: S.stats.kills, g0: S.stats.gulps, tu0: S.stats.tuns, ba0: S.stats.battles };
@@ -89,12 +91,19 @@ function runOne(seed) {
       }
     }
     if (process.argv.includes('-dbg') && S.time - cur.t0 > 1500 && !rec.dbg) { rec.dbg = 1; const vis = S.mons.filter(m => G.visible(m.x, m.y)); console.log('卡住', 'seed', seed, '蜕', S.stage, 'lv', P.lv, 'P', P.x.toFixed(1), P.y.toFixed(1), 'hp', Math.round(hpF * 100), 'resting', resting, 'inp', JSON.stringify(inp), 'dest', JSON.stringify(dest), 'vis', vis.map(m => G.mname(m) + m.s + (G.isHostile(m) ? '!' : '') + '@' + Math.hypot(m.x - P.x, m.y - P.y).toFixed(1)).join(' '), 'mons', S.mons.length, 'chase', P.chase, 'inv', P.inv.toFixed(1)); }
+    // 地图上的两招：追的东西在两到四格外就冲；嘴边一大片吃得动的就大吸；被追就往反方向冲
+    if (!process.argv.includes('-nosk') && !S.B) {
+      const tgt = inp.chase ? S.mons.find(m => m.id === inp.chase) : null;
+      if (!(P.cdDash > 0) && tgt && Math.hypot(tgt.x - P.x, tgt.y - P.y) > 2 && Math.hypot(tgt.x - P.x, tgt.y - P.y) < 4) inp.dash = 1;
+      if (!(P.cdSuck > 0)) { const R2 = G.suckR() * 2.2; let n = 0; for (const q of S.fry) if (q.s <= P.lv - 2 && Math.hypot(q.x - P.x, q.y - P.y) < R2) n++; if (n >= 7) inp.bigsuck = 1; }
+    }
     const ev = G.update(0.1, inp);
+    delete inp.dash; delete inp.bigsuck;
     delete inp.chase; delete inp.goto;
     if (ev.some(e => e.t === 'stuck' || e.t === 'lost')) { dest = null; if (lastChase) bad.add(lastChase); }
   }
   S = G.S; push();
-  rec.extra = `小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
+  rec.extra = `部件${S.P.parts.map(id => PARTS[id].n + G.partLv(id)).join('/')} 之力${Object.values(S.P.boons).reduce((a, b) => a + b, 0)} 冲${S.stats.dashes || 0} 大吸${S.stats.bigsucks || 0} 闪${S.stats.dodges || 0} 抢食${S.stats.steals || 0} 小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
   rec.won = S.won; rec.route = S.stats.route.map(f => D.FORMS[f].n).join('→');
   rec.book = Object.entries(S.P.book).map(([k, v]) => D.SKILLS[k].n + v).join(' ');
   return rec;

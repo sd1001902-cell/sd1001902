@@ -89,6 +89,29 @@
     '................', '................', '...KK...KK......', '...KHK.KHK......', '..KHHHKHHHK.....', '..KWEWHWEWK.....', '..KWWWYWWWK.....', '...KHHYHHBKK....', '...KBBBBBBBBK...', '...KBDBBDBBBDK..', '...KBBDBBDBBBKT.', '....KBBBBBBBK.T.', '.....KKKKKKK.TT.', '.......KFK......', '......KFFFK.....', '................'] };
   T.sh_bingfeng = { w: 16, pal: { K, B: '#2e2a30', D: '#1a181c', E: '#ffd040', P: '#d89a9a', L: '#4a4450' }, rows: [
     '................', '................', '................', '................', '................', '..KK........KK..', '.KBBKKKKKKKKBBK.', 'KBEBBBBBBBBBBEBK', 'PPBBBLLBBLLBBBPP', 'PPBBBBBBBBBBBBPP', '.KKBBBBBBBBBBKK.', '...KBBDDDDBBK...', '...KBKKKKKKBK...', '...KBK....KBK...', '...KKK....KKK...', '................'] };
+  // ---------- 第五版：异变部件（画在你身上） ----------
+  T.pt_wing = { w: 12, pal: { K, W: '#f2eee4', G: '#a8b4c0', D: '#6a7a8a' }, rows: [
+    '......KKK...', '.....KWWWK..', '....KWWGWK..', '...KWWGWWK..', '..KWWGWWK...', '..KWGWWGK...', '.KWWGWGK....', '.KWGWWDK....', 'KWWWGDK.....', 'KWWDDK......', '.KKKK.......', '............'] };
+  T.pt_fin = { w: 12, pal: { K, B: '#4a7a9a', L: '#9ac4d8' }, rows: [
+    '............', '............', '....KK......', '...KBBK.....', '...KBLBK....', '..KBLBBK....', '..KBLBLBK...', '.KBLBLBBK...', '.KBBLBLBBK..', 'KKKKKKKKKKK.', '............', '............'] };
+  T.pt_tails = { w: 12, pal: { K, O: '#e08a3a', W: '#f4ecd8', D: '#b0602a' }, rows: [
+    '.K......K...', 'KWK..K.KWK..', 'KOK.KWKKOK..', 'KOK.KOKKOK..', 'KODKKOKKDOK.', '.KOKKOKKOK..', '.KODKOKDOK..', '..KOOOOOK...', '..KDOOODK...', '...KOOOK....', '....KKK.....', '............'] };
+  T.pt_shell = { w: 12, pal: { K, G: '#5a7a3a', L: '#a8b860', D: '#3a4a20' }, rows: [
+    '............', '............', '............', '....KKKK....', '..KKGLLGKK..', '.KGLGDDGLGK.', '.KLGDLLDGLK.', 'KGGLGDDGLGGK', 'KLLGGLLGGLLK', 'KKKKKKKKKKKK', '............', '............'] };
+  T.pt_horn = { w: 12, pal: { K, H: '#f0e4c4', D: '#b8a070' }, rows: [
+    '............', '.K.......K..', '.HK.....KH..', '.KHK...KHK..', '..KHK.KHDK..', '..KHDKKHDK..', '...KHKKHK...', '...KDHHDK...', '....KKKK....', '............', '............', '............'] };
+  T.pt_fang = { w: 12, pal: { K, W: '#fffaf0', G: '#c8c0b0' }, rows: [
+    '............', '............', '............', '............', '.KKKKKKKKK..', '.KWKKKKKWK..', '.KWK...KWK..', '.KWGK..KGK..', '..KWK..KWK..', '..KK....K...', '............', '............'] };
+  T.pt_arms = { w: 12, pal: { K, B: '#8a6a48', D: '#5a4228', F: '#e0b890' }, rows: [
+    '....KK......', '...KBBK.....', '...KBDK.....', '....KBBK....', '....KBDK....', '....KBBK....', '.....KBK....', '.....KDK....', '....KFFK....', '...KFKFK....', '...K.K.K....', '............'] };
+  T.pt_face = { w: 12, pal: { K, F: '#f2d8bc', H: '#2a1a10', E: '#140d0b', N: '#d8a888', M: '#b04a3a' }, rows: [
+    '............', '...KKKKKK...', '..KHHHHHHK..', '.KFFHFFHFFK.', '.KFEFFFFEFK.', '.KFFFFFFFFK.', '.KFFFNNFFFK.', '..KFFMMFFK..', '...KFFFFK...', '....KKKK....', '............', '............'] };
+  T.pt_snake = { w: 12, pal: { K, G: '#4a8a4a', L: '#a8d080', D: '#2a5a2a' }, rows: [
+    '.......KK...', '......KGGK..', '.....KGLGK..', '.....KGDK...', '....KGLK....', '...KGDK.....', '..KGLGK.....', '.KGDLK......', 'KGLGK.......', 'KGDK........', '.KK.........', '............'] };
+  T.pt_hoof = { w: 12, pal: { K, D: '#2a2420', H: '#6a5a48' }, rows: [
+    '............', '............', '............', '............', '............', '............', '............', '.KK......KK.', 'KHHK....KHHK', 'KDDK....KDDK', 'KKKK....KKKK', '............'] };
+  T.pt_eye = { w: 12, pal: { K, W: '#fffaf0', R: '#c0281a', O: '#ffb040' }, rows: [
+    '............', '............', '...KKKKKK...', '..KWWWWWWK..', '.KWWRRRRWWK.', '.KWRROORRWK.', '.KWRROKRRWK.', '.KWWRRRRWWK.', '..KWWWWWWK..', '...KKKKKK...', '............', '............'] };
 })();
 
 // ---------- 染色 + 缓存 ----------

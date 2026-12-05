@@ -72,7 +72,7 @@
       <div class="ti-sc"><canvas class="px" id="tisc"></canvas>
         <div class="ti-plq"><b class="bf">吞山海</b><span>从一条小虫，吃成山海之主</span></div>
         <div class="ti-rec">
-          ${META.best ? `<span class="tag">最快成山海之主 <b>${Math.round(META.best / 60000)}</b> 分钟</span>` : ''}
+          ${META.best ? `<span class="tag">最快成山海之主 <b>${Math.round(META.best / 60000)}</b> 分钟</span>` : ''}${META.rec && META.rec.combo ? `<span class="tag">最长连吞 <b>${META.rec.combo}</b></span>` : ''}${jingDone().length ? `<span class="tag">五经通 <b>${jingDone().length}</b>/5</span>` : ''}
           <span class="tag">化身 <b>${nForms}</b>/21</span><span class="tag">吞过 <b>${nCodex}</b> 种</span>
         </div>
       </div>
@@ -137,8 +137,15 @@
   }
 
   // ================= 开局 =================
+  // 图鉴里一经的异兽全见过：那一经「通」了
+  function jingDone() {
+    const out = [];
+    for (const el of EL) { const ks = Object.keys(SPECIES).filter(k => SPECIES[k].home === el); if (ks.length && ks.every(k => META.codex[k])) out.push(el); }
+    return out;
+  }
+  function jingProg(el) { const ks = Object.keys(SPECIES).filter(k => SPECIES[k].home === el); return [ks.filter(k => META.codex[k]).length, ks.length]; }
   function startNew() {
-    GAME.newRun();
+    GAME.newRun(0, { jing: jingDone() });
     META.runs++; META.forms.chong = 1; saveMeta();
     LS.del('tsh_run'); saveRun();
     gameScreen(true);
@@ -181,10 +188,12 @@
     const o = sp || B || F; if (!o || !(o.q || o.say)) return;
     cardQ.push({ n: o.n, q: o.q || o.say, src: o.src || '' }); if (!cardOn) nextCard();
   }
+  function card2(n, q, src) { cardQ.push({ n, q, src, tag: '' }); if (!cardOn) nextCard();
+  }
   function nextCard() {
     const el = $('#scroll'); if (!el || !cardQ.length || bt) { cardOn = 0; return; }
     const c = cardQ.shift(); cardOn = 1;
-    el.innerHTML = `<div><b>${esc(c.n)}</b><i>${esc(c.src)}${c.src ? ' · ' : ''}图鉴新收录</i></div><span>${esc(c.q)}</span>`;
+    el.innerHTML = `<div><b>${esc(c.n)}</b><i>${esc(c.src)}${c.tag != null ? c.tag : (c.src ? ' · ' : '') + '图鉴新收录'}</i></div><span>${esc(c.q)}</span>`;
     el.className = 'shcard'; void el.offsetWidth; el.className = 'shcard on';
     setTimeout(() => { el.className = 'shcard'; setTimeout(nextCard, 380); }, 4300);
   }
@@ -196,7 +205,8 @@
           <div class="bar2" id="hpb"><i></i><span></span></div><div class="bar2 ex" id="exb"><i></i></div></div>
         <div class="ling"><div class="lr" id="lings"></div><div class="lean" id="lean"></div></div>
       </header>
-      <div class="mapw" id="mapw"><canvas id="cv"></canvas><div class="fx" id="fx"></div><div class="danger" id="danger"></div><div class="mbig" id="mbig"></div><div class="joy" id="joy"><i></i></div><div class="toast"><div id="toast"></div></div><div class="shcard" id="scroll"></div><button class="goals" id="goals"></button><div id="evo"></div></div>
+      <div class="mapw" id="mapw"><canvas id="cv"></canvas><div class="fx" id="fx"></div><div class="danger" id="danger"></div><div class="mbig" id="mbig"></div><div class="joy" id="joy"><i></i></div><div class="toast"><div id="toast"></div></div><div class="shcard" id="scroll"></div><button class="goals" id="goals"></button><div id="evo"></div>
+        <div class="msk"><button class="mskb" id="m-suck"><i></i><b>吸</b><small>大吸</small></button><button class="mskb" id="m-dash"><i></i><b>冲</b><small>冲撞</small></button></div></div>
       <footer class="gbar"><button class="mks" id="mks"></button>
         <div class="sys"><button class="wp" id="b-map">图</button><button class="wp" id="b-menu">卷</button><button class="wp" id="b-help2">?</button></div>
       </footer>`);
@@ -204,6 +214,8 @@
     terr = null; dangerSeen = new Set(); lastZone = ''; fxs = []; lastPos = new Map(); joy = null; pendIn = {}; cardQ = []; cardOn = 0;
     resize(); buildTerrain(); hud(); mks(); goalsHud();
     cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
+    const mb = (id, k) => { const b = $('#' + id); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const P = GAME.S.P; if (k === 'dash' ? P.cdDash > 0 : P.cdSuck > 0) { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 250); return; } pendIn[k] = 1; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); }); };
+    mb('m-dash', 'dash'); mb('m-suck', 'bigsuck');
     $('#mir').onclick = meBox; $('#mks').onclick = meBox;
     $('#b-map').onclick = mapBox; $('#b-menu').onclick = menuBox; $('#b-help2').onclick = helpBox; $('#goals').onclick = goalsBox;
     const S = GAME.S;
@@ -223,6 +235,12 @@
 
   // ---------- 循环 ----------
   const paused = () => scr !== 'game' || document.hidden || !!document.querySelector('.mask,.cer,.stcard') || !!bt || !GAME.S || GAME.S.dead || GAME.S.won;
+  let mskL = [-1, -1];
+  function mskTick() {
+    const P = GAME.S.P, a = Math.max(0, P.cdDash || 0) / GAME.dashCd(), b = Math.max(0, P.cdSuck || 0) / GAME.SUCK_CD;
+    const set = (i, id, v) => { const q = Math.round(v * 40) / 40; if (q === mskL[i]) return; mskL[i] = q; const el = $('#' + id); if (!el) return; el.firstChild.style.height = (q * 100) + '%'; el.classList.toggle('rdy', q === 0); };
+    set(0, 'm-dash', a); set(1, 'm-suck', b);
+  }
   function go() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
   function frame(now) {
     raf = 0;
@@ -241,7 +259,8 @@
       handle(evs);
       fogT += realDt; if (fogT > 0.2) { fogT = 0; fog(); hud(); }
       saveT += realDt; if (saveT > 8) { saveT = 0; saveRun(); }
-      dangerCheck(); zoneCheck(false);
+      dangerCheck(); zoneCheck(false); mskTick();
+      if (!paused() && !document.querySelector('.mask')) { if (S.partOffer) partBox(); else if (S.boonQ > 0) boonBox(); }
     }
     draw(now / 1000); drawn++;
     if (!document.hidden) raf = requestAnimationFrame(frame);
@@ -283,6 +302,24 @@
     ctx.drawImage(c, Math.round(cx - sz / 2), Math.round(by - sz), Math.round(sz), Math.round(sz));
     if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 * flash; ctx.drawImage(c, Math.round(cx - sz / 2), Math.round(by - sz), Math.round(sz), Math.round(sz)); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = 1;
+  }
+  // 部件：画在身上哪儿（相对你那张图的中心 X、脚底 BY、大小 sz；f 朝向）
+  const PART_AT = {
+    wing:  { dx: -0.1, dy: 0.86, s: 0.62, back: 1, flap: 1 }, fin: { dx: -0.02, dy: 0.86, s: 0.5, back: 1 },
+    tails: { dx: -0.5, dy: 0.62, s: 0.55, back: 1 }, snake: { dx: -0.5, dy: 0.48, s: 0.5, back: 1 },
+    shell: { dx: -0.05, dy: 0.74, s: 0.62 }, horn: { dx: 0.26, dy: 0.98, s: 0.4 }, eye: { dx: 0.24, dy: 0.72, s: 0.3 },
+    face:  { dx: 0.34, dy: 0.56, s: 0.36 }, fang: { dx: 0.36, dy: 0.36, s: 0.32 }, arms: { dx: 0.2, dy: 0.3, s: 0.46 }, hoof: { dx: 0, dy: 0.08, s: 0.78 },
+  };
+  function drawParts(c2, P, X, BY, sz, face, back, t) {
+    if (!P.parts || !P.parts.length) return;
+    for (const id of P.parts) {
+      const a = PART_AT[id]; if (!a || !!a.back !== back) continue;
+      const lv = GAME.partLv(id), k = 1 + 0.12 * (lv - 1), w = sz * a.s * k, cx = X + face * sz * a.dx, cy = BY - sz * a.dy;
+      const c = ART.get('pt_' + id, null, { flip: face > 0 }); if (!c) continue;
+      c2.save(); c2.translate(cx, cy);
+      if (a.flap) c2.rotate(face * -0.18 * Math.sin(t * 9));
+      c2.drawImage(c, -w / 2, -w / 2, w, w); c2.restore();
+    }
   }
   function drawSprX(art, face, cx, cy, w, h, ang, alpha) {
     const flip = (face > 0) !== ART.faceR(art.spr), c = ART.get(art.spr, art.tint, { flip }); if (!c) return;
@@ -356,10 +393,15 @@
           for (let i = 0; i < 2; i++) { const ph = (t * 1.6 + i * 0.5) % 1; ctx.strokeStyle = `rgba(40,70,100,${0.55 * (1 - ph)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(X, BY - 2, sz * (0.3 + 0.35 * ph), sz * (0.09 + 0.1 * ph), 0, 0, 7); ctx.stroke(); }
         }
         const lvp = Math.max(0, 1 - (now0 - lvT) / 450), lvs = 1 + 0.25 * lvp * lvp;
-        drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2, sz * sqx * lvs, sz * sqy * lvs, 0, P.inv > 0 ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : 1);
-        if (sucking) {   // 嘴前一个旋涡
+        if (P.dashT > 0 && P.dashV) for (let i = 3; i >= 1; i--) drawSprX(ART.formArt(P.form), P.face, X - P.dashV[0] * TS * 0.45 * i, BY - bob - sz / 2 - P.dashV[1] * TS * 0.45 * i, sz, sz, 0, 0.12 * (4 - i));
+        drawParts(ctx, P, X, BY - bob, sz * lvs, P.face, true, t);
+        drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2, sz * sqx * lvs, sz * sqy * lvs, 0, P.inv > 0 && !(P.dashT > 0) ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : 1);
+        drawParts(ctx, P, X, BY - bob, sz * lvs, P.face, false, t);
+        if (sucking || P.bigT > 0) {   // 嘴前一个旋涡；大吸的时候整圈都在转
+          const big = P.bigT > 0, nn = big ? 6 : 3;
           ctx.save(); ctx.translate(mX, mY); ctx.lineCap = 'round';
-          for (let i = 0; i < 3; i++) { const a0 = -t * 7 + i * 2.09, r = R0 * TS * (0.22 + i * 0.12); ctx.strokeStyle = `rgba(40,70,100,${0.5 - i * 0.12})`; ctx.lineWidth = 2.4 - i * 0.5; ctx.beginPath(); ctx.arc(0, 0, r, a0, a0 + 1.5); ctx.stroke(); }
+          for (let i = 0; i < nn; i++) { const a0 = -t * (big ? 11 : 7) + i * (6.283 / nn), r = R0 * TS * (big ? 0.3 + (i % 3) * 0.22 : 0.22 + i * 0.12); ctx.strokeStyle = `rgba(40,70,100,${big ? 0.55 : 0.5 - i * 0.12})`; ctx.lineWidth = big ? 3 : 2.4 - i * 0.5; ctx.beginPath(); ctx.arc(0, 0, r, a0, a0 + (big ? 2.2 : 1.5)); ctx.stroke(); }
+          if (big) { ctx.strokeStyle = 'rgba(40,70,100,.18)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(0, 0, R0 * TS, 0, 6.283); ctx.stroke(); ctx.setLineDash([]); }
           ctx.restore();
         }
         if (P.cN >= 5 && S.time - P.cT < 2.5) {   // 连吞数挂在头顶
@@ -379,6 +421,7 @@
       else nameTag(GAME.mname(m), m.s, RING(m), X + sz * 0.26, BY - sz * 0.86);
       const dP = Math.hypot(m.x - P.x, m.y - P.y), emo = GAME.gulpable(m) && dP < 3.2 ? 'emo_sweat' : !m.boss && m.chase > 0 && GAME.isHostile(m) ? 'emo_angry' : null;
       if (emo) { const c = ART.get(emo); if (c) ctx.drawImage(c, X - sz * 0.42 - 8, BY - sz * 1.02 + Math.sin(t * 9 + m.id) * 2, 16, 16); }
+      if (m.full > 0) seal(X - sz * 0.42, BY - sz * 0.7, '撑');
       if (m.lvF && now0 - m.lvF < 1400) { const k = (now0 - m.lvF) / 1400; ctx.strokeStyle = `rgba(46,138,60,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY, sz * (0.45 + 0.5 * k), sz * (0.15 + 0.16 * k), 0, 0, 7); ctx.stroke(); }
       if (m.boss || m.hunter || m.hurt) { ctx.fillStyle = m.hurt ? '#4f7466' : '#b9321f'; ctx.fillRect(X - 7, BY - sz - 16, 14, 14); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.fillText(m.boss === 2 ? '凶' : m.boss ? '霸' : m.hunter ? '敌' : '伤', X, BY - sz - 8.5); }
       if (m.hurt) { ctx.fillStyle = '#1a0c08'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6, 4); ctx.fillStyle = '#c23a20'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6 * m.hp / GAME.mstat(m).hp, 4); }
@@ -459,6 +502,23 @@
           if (nn && !toastBusy()) toast(`长到体型 ${e.lv}：身边 ${nn} 只刚才还得打的，现在一口就能吞`);
           break;
         }
+        case 'part': {
+          const d = PARTS[e.id]; sfx(e.grow ? 'legend' : 'rare'); lvT = performance.now();
+          if (e.grow) { card2(`长出${d.n}`, GAME.selfDesc(), d.d(e.lv) + (e.swap ? `（换掉了${PARTS[e.swap].n}）` : '')); tip('part', '吞什么长什么：吞够同一类异兽，身上就长出它的部件（鸟翼、角、多尾……），每样带一种本事。最多带三样，接着吞同一类还会长到二重、三重。在「卷 → 异变」里看。'); }
+          else toast(`${d.n}长到${LVN[e.lv]}重：${d.d(e.lv)}`);
+          break;
+        }
+        case 'partOffer': break;
+        case 'boon': sfx('gong'); break;
+        case 'dash': sfx('whoosh'); shake('mapw', 1); break;
+        case 'bigsuck': sfx('magic'); num(P.x, P.y, '大吸', 'ex', -30); break;
+        case 'meat': {
+          for (let i = 0; i < 5; i++) { const a = Math.random() * 6.28, v = 30 + Math.random() * 50; fxs.push({ k: 'ink', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, r: 1 + Math.random() * 2, t0: performance.now(), dur: 450 }); }
+          num(e.x, e.y, e.grew ? `${e.name}长大了` : e.full ? `${e.name}吃撑了` : '吞', 'dim');
+          tip('meat', '异兽之间也互相吃：大的追着小东西吃，吃多了会长、会撑（盖「撑」字，动作慢、露破绽）。吞一只刚吃过东西的，算「抢食」，经验多。');
+          break;
+        }
+        case 'steal': num(e.x, e.y, `抢食 ×${(1 + 0.1 * Math.min(5, e.n)).toFixed(1)}`, 'ex', -20); break;
         case 'bump': num(e.x, e.y, '拱开', 'dim'); shake('mapw', 1); sfx('thud'); tip('bump', '比你大一截、又没在追你的大家伙，碰上只会把你拱开。想打它就点它，选「硬吃」。'); break;
         case 'learn': learnFx(e); break;
         case 'sklv': toast(`「${SKILLS[e.id].n}」长到${LVN[e.lv]}重`); sfx('rare'); break;
@@ -643,7 +703,7 @@
     joy = null; pendIn = {};
     const host = $('#app .scr');
     bt = document.createElement('div'); bt.className = 'bt';
-    bt.innerHTML = `<div class="bf"><canvas id="bcv"></canvas><div class="bfx" id="bfx"></div><button class="tunb" id="tunb">吞</button><div class="bbig" id="bbig"></div></div>
+    bt.innerHTML = `<div class="bf"><canvas id="bcv"></canvas><div class="bfx" id="bfx"></div><button class="tunb" id="tunb">吞</button><button class="shanb" id="shanb"><i></i><b>闪</b></button><div class="bbig" id="bbig"></div></div>
       <div class="btoast"><div id="btoast"></div></div>
       <div class="bp"><div class="bhpw"><i></i><span id="bhp"></span></div><div class="br1"><button class="ultb" id="ultb"><i></i><b></b></button>
         <button class="wp" id="b-auto"></button><button class="wp" id="b-spd"></button><button class="wp" id="b-flee">逃</button></div>
@@ -654,11 +714,13 @@
     btResize(); btCards(); btBtns();
     $('#tunb', bt).onclick = () => { bCmd.push({ k: 'tun' }); };
     $('#ultb', bt).onclick = () => bCmd.push({ k: 'ult' });
+    $('#shanb', bt).addEventListener('pointerdown', e => { e.preventDefault(); bCmd.push({ k: 'dodge' }); });
     $('#b-auto', bt).onclick = () => { SET.auto = SET.auto ? 0 : 1; saveSet(); GAME.S.B.auto = !!SET.auto; btBtns(); if (SET.auto) toast2('自动出招：有招就放，对面蓄力先打断，残血自己吞。凶性大招还是你来按。'); };
     $('#b-spd', bt).onclick = () => { SET.bspd = SET.bspd === 2 ? 1 : 2; saveSet(); btBtns(); };
     $('#b-flee', bt).onclick = () => bCmd.push({ k: 'flee' });
     bcv.addEventListener('pointerdown', e => { const r = bcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const f = GAME.alive().find(q => { const p = foePos(q); return Math.hypot(p[0] - x, p[1] - y + p[2] * 0.4) < p[2] * 0.6; }); if (f) bCmd.push({ k: 'target', id: f.id }); });
     sfx('boss');
+    if (B.first) setTimeout(() => { if (bt) { big('先手', '#ffd75a'); } }, 120);
     const names = B.foes.map(f => f.name).join('、');
     toast2(`遇上 ${names}`);
     tip('battle', '战斗里自动咬，招牌要你按（左上角写「断」的能打断对面蓄力）。对面气血打到三成以下，中间亮「吞」字，按了整只吞下：学招快一倍、经验多三成。打不过就「逃」。');
@@ -700,6 +762,7 @@
     if (S.offer) { offerBox(); return; }
     go();
     if (cardQ.length && !cardOn) setTimeout(nextCard, 600);
+    if (S.partOffer) setTimeout(partBox, 250); else if (S.boonQ > 0) setTimeout(boonBox, 250);
   }
   // 位置：对面一到三只排在上面，你在下面
   function foePos(f) {
@@ -749,7 +812,8 @@
     x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.ellipse(px, py, ps * 0.38, ps * 0.1, 0, 0, 7); x.fill();
     x.strokeStyle = 'rgba(240,212,138,.9)'; x.lineWidth = 2; x.beginPath(); x.ellipse(px, py, ps * 0.42, ps * 0.12, 0, 0, 7); x.stroke();
     const dig = B.st.dig > 0;
-    if (!dig) drawB(ART.formArt(P.form), 1, px + lx, py + ly + Math.sin(t * 2) * 2, ps, B.st.dodge > 0 ? 0.45 : 1, flash(0));
+    const dg = B.dodgeT > 0, sx2 = dg ? -ps * 0.28 : 0;
+    if (!dig) { drawParts(bctx, P, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, 1, true, t); drawB(ART.formArt(P.form), 1, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, B.st.dodge > 0 || dg ? 0.5 : 1, flash(0)); drawParts(bctx, P, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, 1, false, t); }
     else { x.fillStyle = 'rgba(60,40,20,.8)'; x.beginPath(); x.ellipse(px, py - 6, ps * 0.3, ps * 0.1, 0, 0, 7); x.fill(); }
     // 招的光：一道线 / 一圈
     bFx = bFx.filter(f => now - f.t0 < f.dur);
@@ -787,6 +851,8 @@
         case 'bhit': { bAnim.set('f' + e.id, performance.now()); bnum(fp(e.id), (e.ke > 0 ? '克 ' : '') + e.d, e.crit ? 'crit' : e.dot ? (e.by === 'poison' ? 'heal' : 'me') : e.by === 'ult' ? 'crit' : ''); if (!e.dot) { sfx(e.crit ? 'crit' : 'hit'); const [hx, hy, hs] = fp(e.id); for (let i = 0; i < (e.crit || e.by !== 'bite' ? 10 : 5); i++) bFx.push({ k: 'pt', a: [hx, hy + hs * 0.35], v: [(Math.random() - 0.5) * 240, -Math.random() * 220], col: e.by === 'bite' ? '#ffd8a8' : '#ffb04a', t0: performance.now(), dur: 420 }); if (e.crit || e.by === 'ult') shake('bf'); } break; }
         case 'phit': bAnim.set('f0', performance.now()); bnum(mp(), '-' + e.d, e.dot ? 'heal' : 'me'); if (!e.dot) sfx('hurt'); break;
         case 'miss': bnum(e.foe ? fp(e.id) : mp(), '空', ''); break;
+        case 'dodge': sfx('whoosh'); break;
+        case 'dodged': { bnum(mp(), e.big ? '闪开·破绽' : '闪开', 'crit'); if (e.big) { big('闪', '#7ad0ff'); shake('bcv', 1); } sfx('rare'); tip('dodge', '「闪」：按下后半秒内对面咬过来就躲开，还反咬一口；躲开的是蓄力大招，它还会愣一下、露出破绽。对面蓄力时「闪」会发亮。'); break; }
         case 'cast': { const d = SKILLS[e.id], [ax, ay] = mp(), [bx, by] = fp(e.tid); if (['hou', 'qunyao', 'leiming', 'bingxi'].includes(e.id)) bFx.push({ k: 'ring', a: [BW / 2, BH * 0.42], col: SK_COL[d.el], t0: performance.now(), dur: 420 }); else if (!['yin', 'zuandi'].includes(e.id)) bFx.push({ k: 'line', a: [ax, ay], b: [bx, by], col: SK_COL[d.el], t0: performance.now(), dur: 320 }); sfx(SK_SND[e.id] || 'magic'); big(d.n, SK_COL[d.el]); break; }
         case 'charge': { const f = B.foes.find(q => q.id === e.id); if (f && (f.boss || f.hunter || f.s >= P.lv + 2)) { toast2(`${f.name}在蓄力：${e.n}${hasCtl() ? '——用写「断」的招打断它' : ''}`); sfx('bell'); } break; }
         case 'fcast': big(e.n || '!', '#ff7a5a'); sfx('boss'); break;
@@ -831,6 +897,7 @@
     bt.querySelectorAll('.bk[data-id]').forEach(b => { const v = cd[b.dataset.id] || 0, em = b.querySelector('em'); const on = v > 0.05; b.classList.toggle('cd', on); em.textContent = on ? (v >= 1 ? Math.ceil(v) : v.toFixed(1)) : ''; });
     const r = Math.round(S.P.rage), ub = $('#ultb'); if (ub) { ub.classList.toggle('full', r >= 100); ub.querySelector('i').style.width = r + '%'; ub.querySelector('b').textContent = r >= 100 ? ULTS[GAME.ultKey()].n : `凶性 ${r}`; }
     const tb = $('#tunb'); if (tb) tb.style.display = B.tun && !B.end ? '' : 'none';
+    const sb = $('#shanb'); if (sb) { const hot = GAME.alive().some(f => f.ch), c = Math.max(0, B.dodgeCd || 0) / 2.5; sb.classList.toggle('hot', hot && c === 0); sb.firstChild.style.height = (c * 100) + '%'; }
     // 你的血条（在招式牌上面那一行）
     const ps = GAME.pstat(); bt.style.setProperty('--php', clamp(S.P.hp / ps.hp * 100, 0, 100) + '%');
     const hpb = $('#bhp', bt); if (hpb) hpb.textContent = `气血 ${Math.max(0, Math.round(S.P.hp))} / ${ps.hp}`;
@@ -920,8 +987,8 @@
       <div class="ic"><div class="pic">${holder(ART.formArt(P.form), 64, { flip: !ART.faceR(f.spr) })}</div>
         <div><h3>${esc(f.n)} ${f.el ? elChip(f.el) : ''} <small>${'一二三四五'[S.stage - 1]}蜕 · ${st.title}</small></h3>
         ${f.q ? `<div class="q" style="margin:2px 0">${esc(f.q)}<small>${esc(f.src)}</small></div>` : `<p>${esc(f.say)}</p>`}</div></div>
-      <div class="tabs2"><button class="wp ${tab !== 'me' ? 'on' : ''}" data-t="zp">招谱</button><button class="wp ${tab === 'me' ? 'on' : ''}" data-t="me">本相</button></div>
-      <div class="sbody">${tab === 'me' ? `
+      <div class="tabs2"><button class="wp ${tab !== 'me' && tab !== 'yb' ? 'on' : ''}" data-t="zp">招谱</button><button class="wp ${tab === 'yb' ? 'on' : ''}" data-t="yb">异变</button><button class="wp ${tab === 'me' ? 'on' : ''}" data-t="me">本相</button></div>
+      <div class="sbody">${tab === 'yb' ? ybHTML() : tab === 'me' ? `
       <div class="tiles">
         <div class="tl w"><img class="spr" src="${SPR.url('st_hp')}" width="18" height="18"><span>气血 <b>${Math.round(P.hp)}/${ps.hp}</b><br><i>${src('hp')}</i></span></div>
         <div class="tl w"><img class="spr" src="${SPR.url('st_crit')}" width="18" height="18"><span>牙力 <b>${ps.atk}</b><br><i>${src('atk')}　战斗里每一口按牙力×${BAT.K} 算，再看对面皮甲</i></span></div>
@@ -946,6 +1013,23 @@
       GAME.equip(id); mks(); meBox('zp'); sfx('click');
     });
     document.querySelectorAll('.route .rp b').forEach(b => b.style.color = '#5a1a0c');
+  }
+
+  // 异变页：山海经体的自己、身上三样部件、还差多少长下一样、挑过的吞噬之力
+  function ybHTML() {
+    const S = GAME.S, P = S.P, pp = P.pp || {};
+    const slot = i => { const id = P.parts[i]; if (!id) return `<div class="yb-s e"><b>空</b><i>吞够同一类异兽就长出来</i></div>`;
+      const L = GAME.partLv(id), nx = PART_LV[L]; return `<div class="yb-s"><img class="spr" src="${SPR.url('pt_' + id)}" width="36" height="36"><div><b>${PARTS[id].n}<small>${LVN[L]}重</small></b><i>${esc(PARTS[id].d(L))}</i>${nx ? `<u style="--w:${Math.min(100, (pp[id] || 0) / nx * 100)}%"></u><i>${Math.floor(pp[id] || 0)}/${nx} 长到${LVN[L + 1]}重</i>` : '<i>三重，到顶了</i>'}</div></div>`; };
+    const next = Object.keys(PARTS).filter(id => !P.parts.includes(id) && (pp[id] || 0) > 0).sort((a, b) => (pp[b] || 0) - (pp[a] || 0)).slice(0, 5);
+    const who = id => Object.keys(PART_SRC).filter(k => PART_SRC[k].includes(id) && SPECIES[k]).map(k => SPECIES[k].n).slice(0, 4).join('、');
+    const bs = Object.keys(P.boons || {}).filter(k => P.boons[k]);
+    return `<div class="q" style="margin:4px 0 8px;font-size:17px">${esc(GAME.selfDesc())}<small>你此刻的样子</small></div>
+      <div class="gh" style="color:#5a1a0c">身上的部件 <small style="color:#7a6248">最多三样</small></div>
+      <div class="yb">${[0, 1, 2].map(slot).join('')}</div>
+      ${next.length ? `<div class="gh" style="color:#5a1a0c">快长出来的</div><div class="yb">${next.map(id => { const need = P.pDecl[id] != null ? P.pDecl[id] + 40 : P.parts.length < PART_SLOTS ? PART_LV[0] : PART_LV[0] * 2; return `<div class="yb-s n"><img class="spr" src="${SPR.url('pt_' + id)}" width="28" height="28"><div><b>${PARTS[id].n}</b><u style="--w:${Math.min(100, (pp[id] || 0) / need * 100)}%"></u><i>${Math.floor(pp[id] || 0)}/${need} · 吞${who(id)}……</i></div></div>`; }).join('')}</div>` : ''}
+      <div class="gh" style="color:#5a1a0c">吞噬之力 <small style="color:#7a6248">体型 6、9、12……各挑一样</small></div>
+      <div class="tiles">${bs.length ? bs.map(k => `<div class="tl w"><span>${BOONS[k].n} <b>${LVN[P.boons[k]]}重</b><br><i>${BOONS[k].d}</i></span></div>`).join('') : '<p class="tip">还没挑过。体型长到 6 就能挑第一样。</p>'}</div>
+      ${(S.meta && S.meta.jing || []).length ? `<div class="gh" style="color:#5a1a0c">五经通 <small style="color:#7a6248">图鉴收齐带来的</small></div><div class="tiles">${S.meta.jing.map(e => `<div class="tl w"><span>${JING_BONUS[e].n}<br><i>${JING_BONUS[e].d}</i></span></div>`).join('')}</div>` : ''}`;
   }
 
   // 山海图：整张地图，点哪儿就走到哪儿
@@ -992,6 +1076,12 @@
       <p><b>吞：</b>满地成群的小东西（文鳐、灌灌、赤鱬、耳鼠……都是《山海经》里的），靠近了就被吸进嘴里，隔着水也吸得过来。一口一口吃，身子一点一点变大，镜头跟着往外拉。第一次吞到一种，底下会弹出它在《山海经》里的原文。</p>
       <p><b>吃小的，躲大的：</b>每只脚下一个圈：<span class="grn">绿</span>的比你小很多，碰到就一口吞；<span style="color:#7a6a50">白</span>的比你小、<span class="amb">黄</span>的和你差不多，碰上要打一场；<span class="red">红</span>的比你大，躲着走。凶的会追你，追一阵追不上就算了。</p>
       <p><b>战斗：</b>上下对阵，自动咬，招牌你来按（写「断」的能打断对面蓄力）。对面打到残血亮「吞」字，按下去整只吞下：学招快一倍、经验多三成。咬人、挨咬攒凶性，满了放大招。打不过就「逃」。嫌麻烦就开「自动出招」：有招就放、蓄力先打断、残血自己吞；大招还是你按。</p>
+      <p><b>冲、吸：</b>地图右下两颗按钮。「冲」往前冲两格多，冲的时候不挨打、吸得远，撞上要打的算你先手（它先愣一下，你第一口咬双倍）；也是甩天敌的办法。「大吸」一秒多里吸的那一圈大一倍多，一大片小东西一口气吸进来。</p>
+      <p><b>吞什么长什么：</b>吞够同一类异兽，身上就长出它的部件：鸟翼（走得快、飞过外海）、鱼鳍、多尾（吸得远）、龟甲（挨打少）、角、虎牙、长臂、人面、蛇尾（咬上带毒）、马蹄、一目。最多带三样，接着吞同一类长到二重、三重。「卷 → 异变」里有你此刻的样子，按《山海经》的写法写出来。</p>
+      <p><b>吞噬之力：</b>体型长到 6、9、12……各挑一样小本事（吸得远、连吞久、皮厚、牙利……），每局搭配不同。</p>
+      <p><b>闪：</b>战斗里左下的「闪」，按下后半秒内对面咬过来就躲开、反咬一口；躲开的是蓄力大招，它还会愣住露破绽。对面蓄力时「闪」会发亮。</p>
+      <p><b>食物链：</b>异兽之间也互相吃。大的追着小东西吃，吃多了会长大、会吃撑（盖「撑」字，动作慢、一开打就露破绽）。吞掉刚吃过东西的，叫「抢食」，经验多。</p>
+      <p><b>五经通：</b>图鉴里一经（东山经、南山经……）的异兽全吞过一遍，以后每一局都多一样小加成。</p>
       <p><b>连吞：</b>两秒半内接着吞就算连吞，数字挂在你头顶。越连经验越多（最多多三成），还攒凶性。</p>
       <p><b>天敌：</b>隔一阵会来一只比你大一截的，一直追你四十秒。跑远了它就放弃，甩掉一次有奖励；被碰上就是硬仗。屏幕边上的红箭头指着它，四周泛红就是它近了。</p>
       <p><b>奇遇：</b>灵脉（站上去一直加灵、回血、长经验）、兽巢（三颗蛋大补，吞了母兽回来）、受伤的大家伙（比你大，只剩三成血）、灵果雨。金色箭头指着。</p>
@@ -1011,6 +1101,28 @@
     const m = modal(`<h3>挑一样招 <small>吞下 ${esc(o.from || '')}</small></h3>
       <div class="evc">${o.list.map((id, i) => { const d = SKILLS[id], lv = GAME.bookLv(id); return `<button class="ec" data-p="${i}"><img class="spr" src="${skIcon(id)}" width="32" height="32"><div><h4 style="font-size:20px">${d.n} ${elChip(d.el)}</h4><div class="sk1">${d.d}${lv ? `<br><b>你已经会了（${LVN[lv]}重）：直接长一重</b>` : ''}</div></div></button>`; }).join('')}</div>`, { noBack: 1, mid: 1 });
     m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { GAME.takeOffer(+b.dataset.p); closeModal(); sfx('rare'); mks(); saveRun(); });
+  }
+
+  // ---------- 长出新部件，可身上满了：换哪样 ----------
+  function partBox() {
+    const S = GAME.S, P = S.P, id = S.partOffer; if (!id || document.querySelector('.mask') || bt) return;
+    const d = PARTS[id];
+    const m = modal(`<h3>又长出一样：${d.n}</h3>
+      <p class="tip" style="margin:2px 0 6px">${esc(d.d(1))}。身上最多带三样，要换掉哪一样？不换就不要它（接着吞同一类，过一阵还会再长）。</p>
+      <div class="evc">${P.parts.map((q, i) => { const L = GAME.partLv(q); return `<button class="ec" data-p="${i}"><img class="spr" src="${SPR.url('pt_' + q)}" width="32" height="32"><div><h4 style="font-size:19px">换掉${PARTS[q].n}<small style="font-size:12px;margin-left:6px">${LVN[L]}重</small></h4><div class="sk1">${esc(PARTS[q].d(L))}</div></div></button>`; }).join('')}
+        <button class="ec" data-p="-1"><div><h4 style="font-size:19px">不要${d.n}</h4><div class="sk1">身上三样不动</div></div></button></div>`, { noBack: 1, mid: 1 });
+    m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+      const i = +b.dataset.p, old = i >= 0 ? P.parts[i] : null; GAME.takePart(i); closeModal(); saveRun();
+      if (old) { sfx('legend'); lvT = performance.now(); card2(`长出${d.n}`, GAME.selfDesc(), `${d.d(GAME.partLv(id))}（换掉了${PARTS[old].n}）`); }
+    });
+  }
+  // ---------- 吞噬之力：三选一 ----------
+  function boonBox() {
+    const S = GAME.S, P = S.P; if (document.querySelector('.mask') || bt) return;
+    const l = GAME.boonOffer(); if (!l) return;
+    const m = modal(`<h3>吞噬之力 <small>体型 ${P.lv} · 挑一样</small></h3>
+      <div class="evc">${l.map((id, i) => { const b = BOONS[id], n = GAME.bon(id); return `<button class="ec" data-p="${i}"><div class="bn">${b.n.slice(0, 1)}</div><div><h4 style="font-size:20px">${b.n}${n ? `<small style="font-size:12px;margin-left:6px">已有${LVN[n]}重</small>` : ''}</h4><div class="sk1">${b.d}</div></div></button>`; }).join('')}</div>`, { noBack: 1, mid: 1 });
+    m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { GAME.takeBoon(+b.dataset.p); closeModal(); sfx('rare'); hud(); saveRun(); tip('boon', '体型每到 3 的倍数（6 起）就挑一样吞噬之力。挑过的在「卷 → 异变」里看。'); });
   }
 
   // ---------- 死了 ----------
@@ -1089,14 +1201,17 @@
   // ---------- 通关 ----------
   function wonScreen() {
     const S = GAME.S;
-    const ms = S.stats.playMs; META.wins++; if (!META.best || ms < META.best) META.best = ms; saveMeta();
+    const ms = S.stats.playMs; META.wins++; const nb = !META.best || ms < META.best; if (nb) META.best = ms;
+    const rec = META.rec || (META.rec = {}), eat = S.stats.kills + S.stats.fry, nc = S.stats.maxCombo > (rec.combo || 0), ne = eat > (rec.eat || 0);
+    if (nc) rec.combo = S.stats.maxCombo; if (ne) rec.eat = eat; saveMeta();
     LS.del('tsh_run');
     const route = S.stats.route.map(fid => `<div class="rp">${holder(ART.formArt(fid), 46)}<b>${FORMS[fid].n}</b></div>`).join('<i>→</i>');
     show('end', `<div class="endsc">
       <div class="ti-plq" style="position:relative;left:auto;top:auto;transform:none"><b class="bf">山海之主</b><span>四方凶兽，尽入你腹</span></div>
       <div class="route">${route}</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
-        <span class="tag">用时 <b>${Math.round(ms / 60000)}</b> 分钟</span><span class="tag">吞了 <b>${S.stats.kills}</b> 只</span>
+        <span class="tag">用时 <b>${Math.round(ms / 60000)}</b> 分钟${nb ? ' <b style="color:#c0281a">新纪录</b>' : ''}</span><span class="tag">吞了 <b>${eat}</b> 只${ne ? ' <b style="color:#c0281a">新纪录</b>' : ''}</span><span class="tag">最长连吞 <b>${S.stats.maxCombo}</b>${nc ? ' <b style="color:#c0281a">新纪录</b>' : ''}</span>
+        <span class="tag">异变 <b>${S.P.parts.map(id => PARTS[id].n).join('、') || '无'}</b></span>
         <span class="tag">一口吞 <b>${S.stats.gulps}</b></span><span class="tag">吞字收尾 <b>${S.stats.tuns}</b></span><span class="tag">打了 <b>${S.stats.battles}</b> 场</span><span class="tag">霸主 <b>${S.stats.bosses}</b>/4</span><span class="tag">死过 <b>${S.stats.deaths}</b> 次</span><span class="tag">学会 <b>${Object.keys(S.P.book).length}</b> 招</span></div>
       <span class="seal" style="width:54px;height:54px;font-size:36px;transform:rotate(-8deg)">通</span>
       <div style="width:80%;max-width:300px;display:flex;flex-direction:column;gap:8px"><button class="pp" id="w-new">再吞一回<span class="seal">始</span></button><button class="wp" id="w-ti">回标题</button></div>
@@ -1110,12 +1225,15 @@
     const cell = (key, art, name, el, cnt, known) => `<button class="dc ${known ? '' : 'no'}" data-k="${key}">${el ? `<span class="ce" style="background:${EC[el]}"></span>` : ''}${cnt ? `<span class="ct">${cnt}</span>` : ''}${holder(art, 44, known ? null : { sil: [24, 18, 14] })}<b>${known ? name : '？？'}</b></button>`;
     const forms = Object.keys(FORMS).map(fid => cell('f:' + fid, ART.formArt(fid), FORMS[fid].n, FORMS[fid].el, 0, META.forms[fid])).join('');
     const bosses = Object.keys(BOSSES).map(k => { const B = BOSSES[k]; return cell('b:' + k, { spr: B.spr, tint: B.tint || null }, B.n, null, META.codex[B.id] || 0, META.codex[B.id]); }).join('');
-    const mons = Object.keys(SPECIES).map(k => { const sp = SPECIES[k]; return cell('s:' + k, { spr: sp.spr, tint: sp.el ? null : null }, sp.n, sp.el, META.codex[k] || 0, META.codex[k]); }).join('');
+    const monCell = k => { const sp = SPECIES[k]; return cell('s:' + k, { spr: sp.spr, tint: sp.ti || null }, sp.n, sp.el, META.codex[k] || 0, META.codex[k]); };
+    const jd = jingDone();
+    const mons = ['木', '火', '金', '水', '土'].map(el => { const [a, b] = jingProg(el), done = jd.includes(el); return `<div class="gh" style="font-size:16px">${PAINT.JING[el]} <small>${a}/${b}${done ? ` · <b style="color:#c0281a">通</b>：${JING_BONUS[el].d}` : ` · 收齐：${JING_BONUS[el].d}（以后每局都有）`}</small></div><div class="dbg">${Object.keys(SPECIES).filter(k => SPECIES[k].home === el).map(monCell).join('')}</div>`; }).join('')
+      + `<div class="gh" style="font-size:16px">海经 <small>不在五藏山经里的</small></div><div class="dbg">${Object.keys(SPECIES).filter(k => !SPECIES[k].home).map(monCell).join('')}</div>`;
     const nF = Object.keys(META.forms).length, nS = Object.keys(SPECIES).filter(k => META.codex[k]).length;
     show('cx', `<div class="page"><h2>图鉴</h2><div class="sub">化成过的形态、吞过的东西。没见过的是黑影。</div>
       <div class="gh">化身 <small>${nF}/21</small></div><div class="dbg">${forms}</div>
       <div class="gh">霸主</div><div class="dbg">${bosses}</div>
-      <div class="gh">山海百物 <small>${nS}/${Object.keys(SPECIES).length} · 数字是吞过几只</small></div><div class="dbg">${mons}</div>
+      <div class="gh">山海百物 <small>${nS}/${Object.keys(SPECIES).length} · 数字是吞过几只</small></div>${mons}
       </div><button class="wp back" id="cx-back">返回</button>`);
     $('#cx-back').onclick = () => { if (GAME.S && !GAME.S.won && hasRun()) { gameScreen(); } else titleScreen(); };
     document.querySelectorAll('.dc').forEach(b => b.onclick = () => codexCard(b.dataset.k));

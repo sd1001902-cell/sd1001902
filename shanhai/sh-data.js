@@ -244,7 +244,7 @@ var FOE_ULT = {
   taotie:   { n: '吞天', t: 2.6, d: '你气血不到三成五就被一口吞掉，不然牙力×2.0' },
 };
 // 战斗：伤害整体乘这个，打得慢一点、有时间按招
-var BAT = { K: 0.6, fK: [1.0, 1.15, 1.3, 1.3, 1.3], pIv: 1.2, foeIv: { 0.5: 1.8, 1: 1.4, 1.5: 1.15 }, charge: 0.9, tunAt: { 0: 0.3, 1: 0.2, 2: 0.15 }, maxFoes: 3 };
+var BAT = { K: 0.6, fK: [1.0, 1.2, 1.45, 1.55, 1.6], pIv: 1.2, foeIv: { 0.5: 1.8, 1: 1.4, 1.5: 1.15 }, charge: 0.9, tunAt: { 0: 0.3, 1: 0.2, 2: 0.15 }, maxFoes: 3 };
 
 // ---------- 地形 ----------
 // 每一蜕、每一方用什么当障碍
@@ -263,3 +263,63 @@ var FLOOR = { 金: '#4c4838', 木: '#2e4a2c', 水: '#25384a', 火: '#4c2e22', �
   const M = { 东山经: '木', 南山经: '火', 西山经: '金', 北山经: '水', 中山经: '土' };
   for (const k in SPECIES) { const sp = SPECIES[k]; if (sp.home) continue; for (const j in M) if ((sp.src || '').indexOf(j) >= 0) sp.home = M[j]; }
 })();
+
+// ================= 第五版：异变、吞噬之力、五经通 =================
+// ---------- 异变：吞什么长什么。吞够一种部件的「分」就长出来，最多身上带三样；接着吞同一类，长到二重、三重 ----------
+// ph：写进山海经体自我描述里的词；snd：它带来的叫声；at：画在身上哪儿
+var PARTS = {
+  wing:  { n: '鸟翼', ph: ['鸟翼', '四翼', '六翼'], snd: '其音如鸳鸯', at: 'back', d: L => `走得快 ${6 * L}%；蹚水不慢；能飞过五蜕外海` },
+  fin:   { n: '鱼鳍', ph: ['鱼鳍', '鱼鳞', '鳞甲'], snd: '其音如磬', at: 'back', d: L => `水里快 ${30 * L}%；能游过五蜕外海；在水里吸得远两成` },
+  tails: { n: '多尾', ph: ['三尾', '六尾', '九尾'], snd: '其音如婴儿', at: 'rear', d: L => `吸得远 ${15 * L}%` },
+  shell: { n: '龟甲', ph: ['龟背', '龟背', '玄甲'], snd: '其音如判木', at: 'back', d: L => `挨打少 ${10 * L}%` },
+  horn:  { n: '角', ph: ['有角', '二角', '四角'], snd: '其音如鸣雁', at: 'head', d: L => `冲撞开打时对面先愣 ${(1 + 0.5 * L).toFixed(1)} 秒；咬 +${6 * L}%` },
+  fang:  { n: '虎牙', ph: ['虎牙', '虎牙爪', '虎牙钩爪'], snd: '其音如鼓', at: 'mouth', d: L => `咬 +${12 * L}%` },
+  arms:  { n: '长臂', ph: ['长臂', '长臂善投', '长臂善搏'], snd: '其音如斫木', at: 'front', d: L => `对面残血到 ${4 * L}% 更多时就能「吞」；吞下回 ${5 * L}% 气血` },
+  face:  { n: '人面', ph: ['人面', '人面人目', '人面而笑'], snd: '其音如人', at: 'head', d: L => `凶性涨得快 ${25 * L}%；小东西 ${20 * L}% 晚一点才被你吓跑` },
+  snake: { n: '蛇尾', ph: ['蛇尾', '虺尾', '双蛇尾'], snd: '其音如豚', at: 'rear', d: L => `咬上带毒：三秒里每秒掉它 ${2 * L}% 气血` },
+  hoof:  { n: '马蹄', ph: ['马蹄', '四蹄', '六足'], snd: '其音如谣', at: 'feet', d: L => `走得快 ${8 * L}%；「冲」转好快 ${12 * L}%` },
+  eye:   { n: '一目', ph: ['一目', '一目而赤', '一目当额'], snd: '其鸣自詨', at: 'head', d: L => `看得远 ${(0.8 * L).toFixed(1)} 格` },
+};
+var PART_LV = [30, 120, 300];          // 攒多少分长出来、长到二重、三重
+var PART_PT = { fry: 1, gulp: 3, kill: 4, tun: 4, boss: 15 };
+var PART_SLOTS = 3;
+// 哪种异兽给哪样部件
+var PART_SRC = {
+  wenyao: ['wing', 'fin'], guanguan: ['wing'], chiru: ['fin', 'face'], ershu: ['tails'], jingwei: ['wing'], manman: ['wing', 'eye'],
+  heluo: ['fin'], lushu: ['hoof'], qiyu: ['wing', 'tails'], fuzhu: ['horn', 'hoof'], xuangui: ['shell', 'snake'], yu: ['wing'], lili: ['hoof'],
+  mingshe: ['snake', 'wing'], gudiao: ['wing', 'horn'], huan: ['eye', 'tails'], jufu: ['arms'], xieju: ['fang'], mengji: ['fang'], jiao2: ['horn'],
+  shangao: ['hoof'], zhuyan: ['arms'], huahuai: ['arms'], bo: ['horn', 'fang'], zhuhuai: ['horn', 'face'], si: ['horn', 'shell'], heyu: ['face'],
+  xiao: ['arms'], aoyin: ['horn'], fei: ['eye', 'snake'], qinyuan: ['wing'], tiangou: ['fang'], xingxing: ['arms'], jiao: ['fin', 'fang'],
+  qizhong: ['wing'], bingfeng: ['shell'],
+  laochan: ['face'], shanxiao: ['arms', 'face'], bashe: ['snake'], yayu: ['fang', 'face'],
+};
+// 形态写进描述时「其状如 X」的 X
+var FORM_RU = { chong: '虫', jinjia: '甲虫', qinghui: '虺', xuanchan: '蟾', chiyi: '蜥', fenshu: '鼠', zheng: '赤豹', jiuwei: '狐', hujiao: '鱼',
+  bifang: '鹤', dangkang: '豚', qiongqi: '虎', longzhi: '狐', huashe: '豺', feiyi: '蛇', xiqu: '牛', xingtian: '人', kui: '牛', xiangliu: '蛇', dijiang: '黄囊', taotie: '羊' };
+
+// ---------- 吞噬之力：体型每到 3 的倍数（6 起）三选一 ----------
+var BOONS = {
+  xi:    { n: '吸得远', d: '吸的那一圈大 12%', max: 3 },
+  lian:  { n: '连吞久', d: '连吞断得慢：多给 0.6 秒', max: 3 },
+  tang:  { n: '蹚水不慢', d: '蹚水不减速', max: 1 },
+  tui:   { n: '腿脚快', d: '地图上走得快 6%', max: 3 },
+  chong: { n: '冲得勤', d: '「冲」转好快 15%', max: 3 },
+  daxi:  { n: '大吸久', d: '「大吸」多吸 0.4 秒，圈大 10%', max: 2 },
+  pi:    { n: '皮厚', d: '气血 +10%', max: 3 },
+  ya:    { n: '牙利', d: '牙力 +8%', max: 3 },
+  xiong: { n: '凶性旺', d: '凶性涨得快 20%', max: 2 },
+  tun:   { n: '吞得早', d: '对面残血再多 3% 就能「吞」', max: 2 },
+  hui:   { n: '回血快', d: '不打的时候回血快一半', max: 2 },
+  ling:  { n: '灵气足', d: '吞小东西加灵的几率 +15%', max: 2 },
+  yan:   { n: '看得远', d: '看得远 0.6 格', max: 2 },
+  shan:  { n: '闪得准', d: '「闪」的时机宽 0.15 秒', max: 2 },
+  yi:    { n: '异变快', d: '长部件的分 +25%', max: 2 },
+};
+// ---------- 五经通：图鉴里一经的异兽全见过，以后每局都有的小加成 ----------
+var JING_BONUS = {
+  木: { n: '东山经通', d: '走得快 5%' },
+  火: { n: '南山经通', d: '开局体型 +1' },
+  金: { n: '西山经通', d: '吸的那一圈大 10%' },
+  水: { n: '北山经通', d: '气血 +8%' },
+  土: { n: '中山经通', d: '连吞断得慢：多给 0.5 秒' },
+};

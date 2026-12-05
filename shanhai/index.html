@@ -262,6 +262,28 @@ img.spr,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:
 .zp.pas{border-style:dashed}
 
 /* ---------- 第三版：连吞大字、天敌红边、目标牌、震屏 ---------- */
+.msk{position:absolute;right:10px;bottom:96px;z-index:4;display:flex;flex-direction:column;gap:10px}
+.mskb{position:relative;width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid #2b2118;background:radial-gradient(circle at 40% 35%,#f4ead2,#d8c49a 80%);box-shadow:0 3px 8px rgba(0,0,0,.45);color:#2b2118;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+.mskb b{position:relative;font:400 26px/1 "Ma Shan Zheng",serif;z-index:1}
+.mskb small{position:relative;font:600 9px/1.2 "Noto Sans SC";color:#6a4a2a;z-index:1}
+.mskb i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(43,33,24,.55);z-index:0}
+.mskb.rdy{border-color:#a8321e;box-shadow:0 0 0 2px rgba(168,50,30,.35),0 3px 8px rgba(0,0,0,.45)}
+.mskb.hit{transform:scale(.9)}.mskb.no{animation:shk .25s}
+.shanb{position:absolute;left:12px;bottom:14px;z-index:5;width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid #2b2118;background:radial-gradient(circle at 40% 35%,#eaf4fa,#a8c8dc 80%);color:#1a2a3a;box-shadow:0 3px 8px rgba(0,0,0,.45);touch-action:none}
+.shanb b{position:relative;font:400 32px/1 "Ma Shan Zheng",serif;z-index:1}
+.shanb i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(20,30,40,.55);z-index:0}
+.shanb.hot{border-color:#2a7ab8;box-shadow:0 0 0 3px rgba(80,170,230,.6),0 0 18px rgba(80,170,230,.8);animation:shanP .45s infinite alternate}
+@keyframes shanP{from{transform:scale(1)}to{transform:scale(1.1)}}
+.shanb:active{transform:scale(.92)}
+.yb{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.yb-s{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid rgba(90,60,30,.35);background:rgba(255,255,255,.35);border-radius:2px;text-align:left}
+.yb-s.e{opacity:.6;flex-direction:column;align-items:flex-start}
+.yb-s div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.yb-s b{font:400 19px/1 "Ma Shan Zheng",serif;color:#3a1408}.yb-s b small{font:600 11px "Noto Sans SC";color:#8a1a0a;margin-left:6px}
+.yb-s i{font:600 11.5px/1.4 "Noto Sans SC";font-style:normal;color:#5a4128}
+.yb-s u{display:block;height:5px;background:rgba(90,60,30,.2);border-radius:3px;position:relative;text-decoration:none}
+.yb-s u::after{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--w);background:#a8321e;border-radius:3px}
+.bn{width:44px;height:44px;flex:none;display:grid;place-items:center;background:#a8321e;color:#ffe9c9;font:400 26px/1 "Ma Shan Zheng",serif;border-radius:3px}
 .shcard{position:absolute;left:12px;right:12px;bottom:12px;z-index:4;pointer-events:none;padding:7px 12px 8px;background:linear-gradient(#efe3c6,#e2d2ae);color:#3a2614;border-top:3px solid #6a4a26;border-bottom:3px solid #6a4a26;box-shadow:0 4px 12px rgba(0,0,0,.55);opacity:0;transform:translateY(16px);transition:opacity .35s,transform .35s}
 .shcard.on{opacity:1;transform:none}
 .shcard div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
