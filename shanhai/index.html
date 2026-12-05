@@ -89,13 +89,14 @@ img.spr,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:
 .num{position:absolute;transform:translate(-50%,-50%);font:900 15px/1 "Noto Sans SC",sans-serif;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 6px #000;white-space:nowrap;animation:rise .8s ease-out forwards}
 .num.me{color:#ff7a6a}.num.crit{font-size:19px;color:#ffd75a}.num.heal{color:#7cf0a0}.num.big{font:400 22px/1 "Ma Shan Zheng",serif;color:var(--gold2)}.num.ling{font-size:13px}
 .num.ex{font:900 20px/1 "Noto Sans SC";color:#ffcf5a}
+.num.dim{font:400 15px/1 "Ma Shan Zheng",serif;color:#f4e8cc}
 @keyframes rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-70%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
 .toast{position:absolute;left:8px;right:8px;top:74px;z-index:4;display:flex;justify-content:center;pointer-events:none}
 .toast>div{max-width:100%;padding:6px 12px;border-radius:1px;background:var(--pp-bg-s);box-shadow:var(--pp-sh);color:#2a1c12;font:600 13.5px/1.35 "Noto Serif SC",serif;text-align:center;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .18s}
 .toast>div.in{opacity:1;transform:none}
 .toast>div.warn{color:#7a1508}
-.zone{position:absolute;left:10px;top:120px;z-index:3;pointer-events:none;writing-mode:vertical-rl;padding:10px 5px;background:rgba(16,11,7,.85);border:1px solid #6a4f22;font:400 20px/1.1 "Ma Shan Zheng",serif;color:var(--gold2);letter-spacing:4px;opacity:0;animation:zoneIn 2.6s ease-out forwards}
-.zone i{font-style:normal;display:block;margin-top:6px;font-size:16px}
+.zone{position:absolute;left:10px;top:120px;z-index:3;pointer-events:none;writing-mode:vertical-rl;padding:10px 5px;background:linear-gradient(90deg,#efe3c6,#e2d2ae);border:2px solid #2b2118;box-shadow:0 3px 8px rgba(0,0,0,.35);font:400 22px/1.1 "Ma Shan Zheng",serif;color:#2b2118;letter-spacing:4px;opacity:0;animation:zoneIn 2.6s ease-out forwards}
+.zone i{font-style:normal;display:block;margin-top:8px;font-size:15px;color:#ffe9c9;background:#a8321e;padding:3px 1px;border-radius:2px}
 @keyframes zoneIn{0%{opacity:0;transform:translateY(-8px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
 .evo{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:64%;z-index:4;animation:evoIn .4s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes evoIn{from{opacity:0;transform:translate(-50%,20px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
@@ -287,6 +288,7 @@ img.spr,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:
 <script src="../audio.js"></script>
 <script src="sh-data.js"></script>
 <script src="sh-art.js"></script>
+<script src="sh-paint.js"></script>
 <script src="sh-game.js"></script>
 <script src="sh-ui.js"></script>
 <script>

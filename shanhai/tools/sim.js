@@ -67,7 +67,7 @@ function runOne(seed) {
         // 成群的小东西：一整群的分量 / 走过去要多久
         let bf = null, bfv = 0;
         if (!process.argv.includes('-nofry')) {
-          const cnt = {}; for (const q of S.fry) if (G.visible(q.x, q.y)) { const c = cnt[q.f] || (cnt[q.f] = { n: 0, x: 0, y: 0, g: 0 }); c.n++; c.x += q.x; c.y += q.y; c.g += G.fryExp(q); }
+          const cnt = {}; for (const q of S.fry) if (q.s <= P.lv - 2 && G.visible(q.x, q.y)) { const c = cnt[q.f] || (cnt[q.f] = { n: 0, x: 0, y: 0, g: 0 }); c.n++; c.x += q.x; c.y += q.y; c.g += G.fryExp(q); }
           for (const id in cnt) { const c = cnt[id], x = c.x / c.n, y = c.y / c.n, v = c.g / (Math.hypot(x - P.x, y - P.y) / G.pSpeed() + 1.2); if (v > bfv) { bfv = v; bf = [x, y]; } }
         }
         if (bf && bfv > bv * 1.1) { best = null; }

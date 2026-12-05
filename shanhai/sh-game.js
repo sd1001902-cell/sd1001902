@@ -163,7 +163,7 @@ var GAME = (function () {
     if (S.stage === 1) return;
     for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1]]) { const x = nx + dx, y = ny + dy; if (tile(x, y) === T_FLOOR) { P.x = x + 0.5; P.y = y + 0.5; return; } }
   }
-  const popTarget = () => Math.round(S.n * S.n * [0.1, 0.09, 0.08, 0.075, 0.07][S.stage - 1]);
+  const popTarget = () => Math.round(S.n * S.n * [0.085, 0.075, 0.07, 0.065, 0.06][S.stage - 1]);
   const fryTarget = () => Math.min(380, Math.round(S.n * S.n * [0.5, 0.42, 0.36, 0.3, 0.24][S.stage - 1]));
   const itemTarget = () => Math.max(3, Math.round(S.n * S.n * (S.stage === 1 ? 0.016 : 0.008)));
   function freeTile(test) {
@@ -210,15 +210,14 @@ var GAME = (function () {
     const away = viewCols() * 0.6 + 1, lairs = S.mons.filter(m => m.boss);
     const p = freeTile((x, y) => Math.hypot(x - P.x, y - P.y) > (init ? 2.5 : away) && lairs.every(b => Math.hypot(b.home.x - x, b.home.y - y) > 5));
     if (!p) return;
-    const el = zoneAt(p.x, p.y), big = [0.06, 0.1, 0.1, 0.12, 0.13][S.stage - 1], u = R();
-    // 小的有成群的小东西管饱了，地图上的异兽多是差不多大、碰上要打的
-    const off = u < 0.38 ? -RI(2, 6) : u < 1 - big ? RI(-1, 2) : RI(3, 8);
-    let s = clamp(P.lv + off, lo, hi);
+    const el = zoneAt(p.x, p.y);
+    // 大小看地方，不看你：巢边小，越往外越大。你长大了，原来追你的就成了口粮
+    let s = clamp(clamp(Math.round(worldSize(p.x, p.y) + RI(-3, 3)), P.lv - 7, P.lv + (S.stage === 1 ? 3 : 5)), lo, hi);
     const d = Math.hypot(p.x - P.x, p.y - P.y);
-    if (s >= P.lv + 3 && d < away + 3) return;
-    if (init && s > P.lv && d < away) return;
+    if (s >= P.lv + 3 && d < away + 1) return;
+    if (init && s > P.lv + 1 && d < 3.5) return;
     const cand = [];
-    for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named && sp.el !== el) continue; if (s < sp.s[0] || s > sp.s[1]) continue; cand.push([k, sp.named ? 1.6 : 1]); }
+    for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named && sp.el !== el) continue; if (s < sp.s[0] || s > sp.s[1]) continue; cand.push([k, (sp.named ? 1.6 : 1) * (sp.home === el ? 3 : 1) * (sp.beh === 'hunt' && s >= P.lv + 3 ? 0.15 : 1)]); }
     let key;
     if (cand.length) { const tot = cand.reduce((a, c) => a + c[1], 0); let r = R() * tot; for (const [k, w] of cand) { r -= w; if (r <= 0) { key = k; break; } } key = key || cand[0][0]; }
     else { let bd = 1e9; for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named) continue; const dd = s < sp.s[0] ? sp.s[0] - s : s > sp.s[1] ? s - sp.s[1] : 0; if (dd < bd) { bd = dd; key = k; } } s = clamp(s, SPECIES[key].s[0], SPECIES[key].s[1]); }
@@ -235,28 +234,39 @@ var GAME = (function () {
   const OKF = {}; const okf = k => OKF[k] || (OKF[k] = t => fOk(SPECIES[k], t));
   // 离你远（屏幕外好几格）的先不动，省电；走近了接着动
   const farR = () => viewCols() * 0.75 + 4;
+  // 这一蜕里一处地方该多大：巢边是这一蜕最小的，越往外越大，到边上比这一蜕顶还大一截
+  function worldSize(x, y) {
+    const sg = st(), lo = sg.lv[0] - 1, hi = sg.lv[1] + [1, 4, 4, 4, 2][S.stage - 1];
+    const t = clamp(Math.hypot(x - S.nest.x - 0.5, y - S.nest.y - 0.5) / (S.n * 0.52), 0, 1);
+    return lo + (hi - lo) * Math.pow(t, 1.2);
+  }
   function spawnFlock(init) {
-    const P = S.P, want = Math.max(1, P.lv - RI(2, 7));
+    const P = S.P, away = init ? 3 : viewCols() * 0.62 + 1.5;
     if (S.nWater == null || S.nWaterSt !== S.stage) { S.nWaterSt = S.stage; S.nWater = 0; for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) S.nWater++; }
-    const swimN = S.flocks.filter(f => SPECIES[f.sp].swim).length, swimOk = swimN < Math.floor(S.nWater / 9);
-    let cand = FOOD_KEYS.filter(k => { const sp = SPECIES[k]; return (swimOk || !sp.swim) && want >= sp.s[0] - 1 && want <= sp.s[1]; });
-    if (!cand.length) return 0;
-    const key = PICK(cand), sp = SPECIES[key], away = init ? 3 : viewCols() * 0.62 + 1.5;
-    let p = null;
-    for (let t = 0; t < 120 && !p; t++) {
-      const x = RI(1, S.n - 2), y = RI(1, S.n - 2);
-      if (!fOk(sp, tile(x, y)) || tile(x, y) === T_NEST) continue;
+    const swimOk = S.flocks.filter(f => SPECIES[f.sp].swim).length < Math.floor(S.nWater / 9);
+    let p = null, key = null, want = 1;
+    for (let t = 0; t < 80 && !p; t++) {
+      const x = RI(1, S.n - 2), y = RI(1, S.n - 2), tt = tile(x, y);
+      if (tt === T_WALL || tt === T_NEST || tt === T_SPRING) continue;
+      const wet = tt === T_WATER; if (wet && !swimOk) continue;
       if (Math.hypot(x + 0.5 - P.x, y + 0.5 - P.y) < away) continue;
-      if (t < 90 && S.flocks.some(f => Math.hypot(f.x - x - 0.5, f.y - y - 0.5) < 3.2)) continue;   // 群和群隔开，不挤成一堆
+      if (t < 60 && S.flocks.some(f => Math.hypot(f.x - x - 0.5, f.y - y - 0.5) < 3.2)) continue;   // 群和群隔开，不挤成一堆
+      // 四群里三群是你现在就吃得动的；一群按这块地方的大小来，可能还吃不动（长大了回来吃）
+      want = Math.max(1, R() < 0.8 ? P.lv - RI(2, 6) : clamp(Math.round(worldSize(x + 0.5, y + 0.5)) - RI(0, 3), P.lv - 9, P.lv + 4));
+      const z = zoneAt(x, y), cand = [];
+      for (const k of FOOD_KEYS) { const sp = SPECIES[k]; if (!!sp.swim !== wet || want < sp.s[0] - 1 || want > sp.s[1] + 2) continue; cand.push([k, sp.home === z ? 3 : 1]); }
+      if (!cand.length) continue;
+      let r = R() * cand.reduce((a, c) => a + c[1], 0); for (const [k, w] of cand) { r -= w; if (r <= 0) { key = k; break; } } key = key || cand[0][0];
       p = { x: x + 0.5, y: y + 0.5 };
     }
     if (!p) return 0;
-    const f = { id: S.nid++, sp: key, x: p.x, y: p.y, tx: p.x, ty: p.y, t: 0, scare: 0, el: zoneAt(p.x, p.y) };
+    const sp = SPECIES[key];
+    const f = { id: S.nid++, sp: key, s: want, x: p.x, y: p.y, tx: p.x, ty: p.y, t: 0, scare: 0, el: zoneAt(p.x, p.y) };
     S.flocks.push(f);
     const n = RI(sp.flock[0], sp.flock[1]), rad = 0.35 + Math.sqrt(n) * 0.22;
     for (let i = 0; i < n; i++) {
       const a = i / n * 6.283 + R() * 0.6, rr = rad * (0.4 + R() * 0.6);
-      S.fry.push({ id: S.nid++, f: f.id, sp: key, el: f.el, s: clamp(want + RI(-1, 0), Math.max(1, sp.s[0] - 1), P.lv - 2), x: p.x + Math.cos(a) * rr * 0.5, y: p.y + Math.sin(a) * rr * 0.5, a, rr, w: (R() < 0.5 ? -1 : 1) * (0.3 + R() * 0.4), face: R() < 0.5 ? 1 : -1, suck: 0 });
+      S.fry.push({ id: S.nid++, f: f.id, sp: key, el: f.el, s: want <= P.lv - 2 ? clamp(want + RI(-1, 1), 1, P.lv - 2) : want + RI(-1, 1), x: p.x + Math.cos(a) * rr * 0.5, y: p.y + Math.sin(a) * rr * 0.5, a, rr, w: (R() < 0.5 ? -1 : 1) * (0.3 + R() * 0.4), face: R() < 0.5 ? 1 : -1, suck: 0 });
     }
     return n;
   }
@@ -269,20 +279,23 @@ var GAME = (function () {
       const sp = SPECIES[f.sp], dP = Math.hypot(f.x - P.x, f.y - P.y);
       if (dP > far) continue;
       f.t -= dt;
-      if (dP < scareR && !S.B) {   // 受惊：整群往你反方向跑
+      if (dP < scareR && !S.B && f.s <= P.lv - 1) {   // 受惊：整群往你反方向跑
         const k = dP || 1; f.tx = f.x + (f.x - P.x) / k * 3; f.ty = f.y + (f.y - P.y) / k * 3; f.t = 1.2; f.scare = 1;
+      } else if (dP < scareR * 0.9 && !S.B && f.s > P.lv - 1) {   // 比你大的群不怕你，慢慢让开，不和你挤在一起
+        const k = dP || 1; f.tx = f.x + (f.x - P.x) / k * 2; f.ty = f.y + (f.y - P.y) / k * 2; f.t = 1; f.scare = 0; f.calm = 1;
       } else if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 0.3) {
         f.scare = 0; f.t = 2.5 + R() * 4;
         for (let k = 0; k < 8; k++) { const x = f.x + (R() - 0.5) * 8, y = f.y + (R() - 0.5) * 8; if (fOk(sp, tileAt(x, y))) { f.tx = x; f.ty = y; break; } }
       }
       const dx = f.tx - f.x, dy = f.ty - f.y, dd = Math.hypot(dx, dy);
-      if (dd > 0.05) { const v = Math.min(dd, ps * (f.scare ? sp.fs : 0.18) * dt); if (!moveBy(f, dx / dd * v, dy / dd * v, okf(f.sp))) f.t = 0; }
+      if (dd > 0.05) { const v = Math.min(dd, ps * (f.scare ? sp.fs : f.calm ? 0.4 : 0.18) * dt); if (!moveBy(f, dx / dd * v, dy / dd * v, okf(f.sp))) f.t = 0; }
+      f.calm = 0; f.sc = clamp(relScale(f.s) * 1.25, 0.8, 2);
     }
     let ate = 0;
     for (const q of S.fry) {
       const d = Math.hypot(q.x - P.x, q.y - P.y);
       if (d > far + 1.5) continue;
-      if (d < R0 && !S.B) {   // 吸进嘴里：越近越快，隔着水也吸得过来
+      if (d < R0 && !S.B && q.s <= P.lv - 2) {   // 吸进嘴里：越近越快，隔着水也吸得过来（比你小 2 以上才吸得动）
         q.suck += dt;
         const v = (2 + 9 * (1 - d / R0)) * (0.5 + Math.min(1, q.suck * 2.5)) * ps / 3;
         const k = d || 1; q.x += (P.x - q.x) / k * Math.min(d, v * dt); q.y += (P.y - q.y) / k * Math.min(d, v * dt);
@@ -291,10 +304,14 @@ var GAME = (function () {
         continue;
       }
       q.suck = 0;
+      if (q.s > P.lv - 2) {   // 吃不动的：你走过去，它们往两边让开，不和你叠在一起
+        const sep = pSize() * 0.4 + relScale(q.s) * pSize() * 0.32;
+        if (d < sep && d > 0.001) { q.x += (q.x - P.x) / d * (sep - d) * Math.min(1, dt * 10); q.y += (q.y - P.y) / d * (sep - d) * Math.min(1, dt * 10); }
+      }
       const f = byId[q.f]; if (!f) continue; f.n++;
       const sp = SPECIES[q.sp];
       q.a += q.w * dt;
-      const tx = f.x + Math.cos(q.a) * q.rr, ty = f.y + Math.sin(q.a) * q.rr * 0.7, dx = tx - q.x, dy = ty - q.y, dd = Math.hypot(dx, dy);
+      const sc = f.sc || 1, tx = f.x + Math.cos(q.a) * q.rr * sc, ty = f.y + Math.sin(q.a) * q.rr * 0.7 * sc, dx = tx - q.x, dy = ty - q.y, dd = Math.hypot(dx, dy);
       if (dd > 0.03) {
         const v = Math.min(dd * 3, ps * (f.scare ? sp.fs * 1.15 : 0.35)) * dt;
         moveBy(q, dx / dd * v, dy / dd * v, okf(q.sp));
@@ -327,7 +344,7 @@ var GAME = (function () {
   }
   const comboK = () => 1 + Math.min(0.3, 0.01 * (S.P.cN - 1));
   // 一只小东西值多少：按你现在这一级要多少来算——前面十几只长一级，越往后要吃得越多
-  var FOOD_K = [0.34, 0.25, 0.21, 0.2, 0.19];
+  var FOOD_K = [0.42, 0.3, 0.26, 0.24, 0.23];
   const fryExp = q => needOf(S.P.lv) / (12 + S.P.lv * 1.2) * clamp(1 + (q.s - S.P.lv + 2) * 0.08, 0.5, 1) * FOOD_K[S.stage - 1];
   function spawnItem(init) {
     const P = S.P, p = freeTile((x, y) => S.items.every(it => Math.hypot(it.x - x, it.y - y) > 2) && (init || Math.hypot(x - P.x, y - P.y) > viewCols() * 0.6));
@@ -532,6 +549,11 @@ var GAME = (function () {
         if (m.hp <= 0) continue;
         if (dist(m, P) > pr + mSize(m) * 0.34) continue;
         if (gulpable(m)) { devour(m, 'gulp'); continue; }
+        // 比你大一截、又没在追你的大家伙：碰上了只是被它拱开（你点它「硬吃」才打）
+        if (relOf(m) >= 3 && !isHostile(m) && P.chase !== m.id) {
+          const k = dist(m, P) || 0.1; moveBy(P, (P.x - m.x) / k * 0.45, (P.y - m.y) / k * 0.45, pCanWalk); P.inv = 0.5; P.path = null;
+          ev({ t: 'bump', id: m.id, x: m.x, y: m.y, name: mname(m), s: m.s }); break;
+        }
         startBattle(m); break;
       }
     }
@@ -597,7 +619,7 @@ var GAME = (function () {
       if (m.boss && Math.hypot(m.x - m.home.x, m.y - m.home.y) > 4.5) { tx = m.home.x; ty = m.home.y; spd = 0.5; }
       else {
         m.chase += dt;
-        if (!m.boss && !m.hunter && m.chase > 6) { m.chase = 0; m.bored = 8; }
+        if (!m.boss && !m.hunter && m.chase > (relOf(m) >= 3 ? 4 : 6)) { m.chase = 0; m.bored = 8; }
         tx = P.x; ty = P.y; spd = m.hunter ? 0.86 : m.boss ? 0.45 : { 0.5: 0.55, 1: 0.78, 1.5: 0.9 }[m.spd] || 0.78;
       }
     } else {
@@ -1033,7 +1055,7 @@ var GAME = (function () {
     get S() { return S; }, set S(v) { S = v; }, goalText, EVK,
     newRun, update, battleTick, leaveBattle, evolve, evoOptions, leaning, takeOffer, equip, revive, dump, load,
     pstat, mstat, mname, spOf, relOf, gulpable, isHostile, zoneAt, tile, tileAt, idx, visible, expOf, needOf, skLv, bookLv, potOf, form, st,
-    pSize, mSize, fSize, fryExp, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
+    pSize, mSize, fSize, fryExp, worldSize, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
     T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, popTarget,
   };
 })();

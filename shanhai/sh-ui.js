@@ -147,7 +147,20 @@
   // ================= 游戏页（地图） =================
   // 地图一直在动（妖物走来走去），所以开着一个每秒 30 帧的循环；停手几秒降到 15 帧，弹窗、战斗、切后台时停。
   let drawn = 0, cv, ctx, W = 0, H = 0, DPR = 1, TS = 40, terr = null, fogc = null, raf = 0, lastT = 0, idle = 0, fogT = 0, saveT = 0;
-  let joy = null, pendIn = {}, dangerSeen = new Set(), lastZone = '', fxs = [], lastPos = new Map(), chompT = 0, cardQ = [], cardOn = 0;
+  let joy = null, pendIn = {}, dangerSeen = new Set(), lastZone = '', fxs = [], lastPos = new Map(), chompT = 0, chompK = 1, cardQ = [], cardOn = 0, stopUntil = 0, punchT = 0, lvT = 0;
+  // 大口吞：一声闷响「咕咚」
+  function gulpBig() {
+    if (!SET.snd || !audioOn || typeof SFX === 'undefined' || !SFX.tap) return;
+    try {
+      const { ctx: ac, master } = SFX.tap(); if (!ac || !master) return; const t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(52, t + 0.2);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.42, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+      const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.setValueAtTime(420, t + 0.05); o2.frequency.exponentialRampToValueAtTime(180, t + 0.14);
+      g2.gain.setValueAtTime(0.0001, t + 0.05); g2.gain.exponentialRampToValueAtTime(0.12, t + 0.06); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o2.connect(g2); g2.connect(master); o2.start(t + 0.05); o2.stop(t + 0.2);
+    } catch (e) {}
+  }
   // 吞一口的声音：「啵」一下，连吞越多音越高（五声音阶往上爬）
   let gulpLast = 0;
   function gulpSnd(n) {
@@ -224,7 +237,7 @@
       const inp = Object.assign({}, pendIn); pendIn = {};
       if (joy && joy.on) { inp.jx = joy.vx; inp.jy = joy.vy; }
       idle = (joy && joy.on) || S.P.path || S.P.chase || S.time - S.P.cT < 1 ? 0 : idle + realDt;
-      const evs = GAME.update(realDt, inp);
+      const evs = now < stopUntil ? [] : GAME.update(realDt, inp);
       handle(evs);
       fogT += realDt; if (fogT > 0.2) { fogT = 0; fog(); hud(); }
       saveT += realDt; if (saveT > 8) { saveT = 0; saveRun(); }
@@ -236,7 +249,7 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden && scr === 'game') { if (bt) btGo(); else go(); } });
 
   // ---------- 地形：五方五种地貌，整张先画成一张大图 ----------
-  const TT = 32;
+  const TT = PAINT.TT, FT = PAINT.FT;
   const hsh = (x, y, k) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
   function vnoise(x, y, k) {   // 平滑的值噪声：一片一片的深浅
     const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, s = t => t * t * (3 - 2 * t);
@@ -248,88 +261,21 @@
   const hexc = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
   const BIO = {}; for (const e in BIOME) BIO[e] = BIOME[e].map(hexc);
   const OBST = { 木: ['pine', 'pine', 'herb', 'pine'], 火: ['deadtree', 'rock', 'deadtree', 'rock'], 金: ['crystal', 'rock', 'crystal'], 水: ['iceblock', 'iceblock', 'rock'], 土: ['mound', 'rock', 'mound'] };
+  // 地形和云都交给 PAINT（山海图画法）；字体没加载好就等它好了再画一遍
   function buildTerrain() {
-    const S = GAME.S, n = S.n, c = document.createElement('canvas'); c.width = c.height = n * TT;
-    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-    // 地：4 像素一块，颜色取周围几处方位色的平均（交界自然过渡），再叠两层噪声
-    const B = 4, nb = n * TT / B, samp = [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6], [1.1, 1.1], [-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1]];
-    for (let by = 0; by < nb; by++) for (let bx = 0; bx < nb; bx++) {
-      const wx = (bx + 0.5) * B / TT, wy = (by + 0.5) * B / TT;
-      let r = 0, g = 0, b = 0;
-      const n1 = vnoise(wx * 0.45, wy * 0.45, 3), n2 = vnoise(wx * 1.7, wy * 1.7, 9);
-      for (const [dx, dy] of samp) {
-        const cc = BIO[GAME.zoneAt(clamp(wx + dx, 0, n - 1), clamp(wy + dy, 0, n - 1))];
-        const t = n1 * 0.7 + n2 * 0.3, base = cc[0], hi = cc[1], lo = cc[2];
-        const k = t > 0.5 ? (t - 0.5) * 2 : (0.5 - t) * 2, tgt = t > 0.5 ? hi : lo;
-        r += base[0] + (tgt[0] - base[0]) * k * 0.7; g += base[1] + (tgt[1] - base[1]) * k * 0.7; b += base[2] + (tgt[2] - base[2]) * k * 0.7;
-      }
-      r /= samp.length; g /= samp.length; b /= samp.length;
-      const v = 0.96 + hsh(bx, by, 5) * 0.08;
-      x.fillStyle = `rgb(${r * v | 0},${g * v | 0},${b * v | 0})`; x.fillRect(bx * B, by * B, B, B);
-    }
-    // 地上的小东西：东边草和花，南边火星和裂缝，西边碎石，北边雪，中间麦穗
-    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
-      const t = GAME.tile(tx, ty); if (t !== GAME.T_FLOOR) continue;
-      const z = GAME.zoneAt(tx, ty), X = tx * TT, Y = ty * TT;
-      for (let i = 0; i < 3; i++) {
-        const px = X + Math.floor(hsh(tx, ty, 10 + i) * 13) * 2 + 2, py = Y + Math.floor(hsh(tx, ty, 20 + i) * 13) * 2 + 2, q = hsh(tx, ty, 30 + i);
-        if (z === '木') { if (q < 0.5) { x.fillStyle = '#7ab85a'; x.fillRect(px, py, 2, 6); x.fillRect(px + 3, py + 2, 2, 4); x.fillStyle = '#4a7a34'; x.fillRect(px - 2, py + 3, 2, 3); } else if (q < 0.62) { x.fillStyle = ['#f4e070', '#f0f0e0', '#f08aa0'][i % 3]; x.fillRect(px, py, 3, 3); x.fillStyle = '#c89a30'; x.fillRect(px + 1, py + 1, 1, 1); } }
-        if (z === '火') { if (q < 0.25) { x.fillStyle = '#ff7a2a'; x.fillRect(px, py, 6, 2); x.fillRect(px + 5, py + 2, 4, 2); x.fillStyle = '#ffd04a'; x.fillRect(px + 2, py, 2, 2); } else if (q < 0.45) { x.fillStyle = 'rgba(40,20,16,.6)'; x.fillRect(px, py, 5, 3); } }
-        if (z === '金') { if (q < 0.4) { x.fillStyle = '#d8ccaa'; x.fillRect(px, py, 4, 3); x.fillStyle = '#6a5c40'; x.fillRect(px, py + 3, 4, 1); } else if (q < 0.5) { x.fillStyle = '#eef6ff'; x.fillRect(px, py, 2, 4); x.fillRect(px - 1, py + 1, 4, 2); } }
-        if (z === '水') { if (q < 0.45) { x.fillStyle = '#e6f0f8'; x.fillRect(px, py, 6 + Math.floor(q * 10), 3); x.fillStyle = '#b8cad8'; x.fillRect(px, py + 3, 6, 1); } }
-        if (z === '土') { if (q < 0.45) { x.fillStyle = '#c8a050'; x.fillRect(px, py, 2, 6); x.fillRect(px - 2, py + 1, 2, 2); x.fillRect(px + 2, py + 1, 2, 2); x.fillStyle = '#8a6a30'; x.fillRect(px, py + 6, 2, 3); } }
-      }
-    }
-    // 水
-    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
-      const t = GAME.tile(tx, ty), X = tx * TT, Y = ty * TT;
-      if (t !== GAME.T_WATER && t !== GAME.T_SPRING) continue;
-      const deep = S.stage === 5 && Math.min(tx, ty, n - 1 - tx, n - 1 - ty) < 2, ice = GAME.zoneAt(tx, ty) === '水';
-      const gr = x.createLinearGradient(0, Y, 0, Y + TT);
-      gr.addColorStop(0, t === GAME.T_SPRING ? '#3aa8b0' : deep ? '#183a5a' : ice ? '#2f6a90' : '#285a7a'); gr.addColorStop(1, t === GAME.T_SPRING ? '#2a8090' : deep ? '#102a44' : ice ? '#24577a' : '#1f4a66');
-      x.fillStyle = gr; x.fillRect(X, Y, TT, TT);
-      const land = (dx, dy) => { const q = GAME.tile(tx + dx, ty + dy); return q !== GAME.T_WATER && q !== GAME.T_SPRING; };
-      x.fillStyle = 'rgba(230,245,255,.55)';
-      if (land(0, -1)) x.fillRect(X, Y, TT, 3); if (land(-1, 0)) x.fillRect(X, Y, 2, TT); if (land(1, 0)) x.fillRect(X + TT - 2, Y, 2, TT);
-      x.fillStyle = 'rgba(0,0,0,.28)'; if (land(0, 1)) x.fillRect(X, Y + TT - 4, TT, 4);
-      x.fillStyle = 'rgba(190,225,255,.3)'; for (let i = 0; i < 2; i++) x.fillRect(X + 4 + Math.floor(hsh(tx, ty, 60 + i) * 8) * 2, Y + 8 + Math.floor(hsh(tx, ty, 70 + i) * 8) * 2, 8, 2);
-      if (t === GAME.T_SPRING) { x.fillStyle = 'rgba(170,255,240,.45)'; x.beginPath(); x.ellipse(X + TT / 2, Y + TT / 2 + 2, 12, 8, 0, 0, 7); x.fill(); const sp = ART.get('sh_spark'); if (sp) x.drawImage(sp, X + 8, Y + 2, 16, 16); }
-    }
-    // 巢：上一蜕的整张地图缩成这一个壳
-    if (S.stage > 1) { const X = S.nest.x * TT, Y = S.nest.y * TT, co = ART.get('cocoon'); x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(X + TT / 2, Y + TT - 5, 10, 3, 0, 0, 7); x.fill(); if (co) x.drawImage(co, X + 5, Y, 22, 28); }
-    // 障碍：按从上到下画，带影子，比格子略大，看不出格子
-    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
-      if (GAME.tile(tx, ty) !== GAME.T_WALL) continue;
-      const X = tx * TT, Y = ty * TT, z = GAME.zoneAt(tx, ty), edge = Math.min(tx, ty, n - 1 - tx, n - 1 - ty) === 0;
-      const list = OBST[z], name = edge ? (S.stage >= 4 ? 'mound' : z === '木' ? 'pine' : 'rock') : list[S.deco[GAME.idx(tx, ty)] % list.length];
-      x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(X + TT / 2, Y + TT - 3, 15, 5, 0, 0, 7); x.fill();
-      const sp = ART.get(name); if (!sp) continue;
-      const big = name === 'pine' || name === 'deadtree' ? 1.45 : name === 'mound' ? 1.3 : 1.15, sz = Math.round(TT * big), jx = Math.round((hsh(tx, ty, 90) - 0.5) * 6);
-      x.drawImage(sp, X + (TT - sz) / 2 + jx, Y + TT - sz + 2, sz, sz);
-    }
-    terr = c;
-    fogc = document.createElement('canvas'); fogc.width = n; fogc.height = n;
-    fog();
+    terr = PAINT.terrain(GAME); PAINT.resetFog(); fog();
+    if (document.fonts && !document.fonts.check('400 40px "Ma Shan Zheng"')) document.fonts.load('400 40px "Ma Shan Zheng"').then(() => { if (scr === 'game' && GAME.S) terr = PAINT.terrain(GAME); }).catch(() => {});
   }
-  function fog() {
-    const S = GAME.S, n = S.n; if (!fogc) return;
-    const x = fogc.getContext('2d'), d = x.createImageData(n, n), r = GAME.sight();
-    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
-      const i = (ty * n + tx) * 4, seen = S.seen[ty * n + tx], dd = Math.hypot(tx + 0.5 - S.P.x, ty + 0.5 - S.P.y);
-      d.data[i] = 10; d.data[i + 1] = 8; d.data[i + 2] = 7;
-      d.data[i + 3] = !seen ? 255 : dd <= r - 0.5 ? 0 : dd <= r + 0.5 ? 70 : 140;
-    }
-    x.putImageData(d, 0, 0);
-  }
+  function fog() { if (GAME.S) fogc = PAINT.fog(GAME, GAME.sight()); }
 
   // ---------- 画 ----------
   function cam() {
-    const S = GAME.S, P = S.P, vc = GAME.viewCols(); TS = W / vc;
+    const S = GAME.S, P = S.P, vc = GAME.viewCols(), pk = Math.max(0, 1 - (performance.now() - punchT) / 260); TS = W / vc * (1 + 0.05 * pk * pk);
     const vh = H / TS, n = S.n;
     const cx = clamp(P.x, vc / 2, Math.max(vc / 2, n - vc / 2)), cy = clamp(P.y, vh / 2, Math.max(vh / 2, n - vh / 2));
     return [W / 2 - cx * TS, H / 2 - cy * TS];
   }
-  const RING = m => { if (m.boss) return '#f0d48a'; if (GAME.gulpable(m)) return '#5adc6a'; const r = GAME.relOf(m); return r < 0 ? '#e8e0cc' : r < 3 ? '#f0a83a' : '#ff4a32'; };
+  const RING = m => { if (m.boss) return '#b8860b'; if (GAME.gulpable(m)) return '#2e8a3c'; const r = GAME.relOf(m); return r < 0 ? '#6a5a44' : r < 3 ? '#d08a10' : '#c0281a'; };
   function drawSpr(art, face, cx, by, sz, alpha, flash) {
     const flip = (face > 0) !== ART.faceR(art.spr);
     const c = ART.get(art.spr, art.tint, { flip }); if (!c) return;
@@ -338,13 +284,20 @@
     if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 * flash; ctx.drawImage(c, Math.round(cx - sz / 2), Math.round(by - sz), Math.round(sz), Math.round(sz)); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = 1;
   }
+  function drawSprX(art, face, cx, cy, w, h, ang, alpha) {
+    const flip = (face > 0) !== ART.faceR(art.spr), c = ART.get(art.spr, art.tint, { flip }); if (!c) return;
+    ctx.save(); ctx.translate(cx, cy); if (ang) ctx.rotate(ang); ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.drawImage(c, -w / 2, -h / 2, w, h); ctx.restore();
+  }
   function draw(t) {
     const S = GAME.S; if (!S || !ctx) return;
     const P = S.P, n = S.n, [ox, oy] = cam();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#0b0908'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#cdbf9c'; ctx.fillRect(0, 0, W, H);
     const x0 = Math.max(0, Math.floor(-ox / TS)), y0 = Math.max(0, Math.floor(-oy / TS)), x1 = Math.min(n, Math.ceil((W - ox) / TS)), y1 = Math.min(n, Math.ceil((H - oy) / TS));
+    ctx.imageSmoothingEnabled = true;
     if (terr) ctx.drawImage(terr, x0 * TT, y0 * TT, (x1 - x0) * TT, (y1 - y0) * TT, ox + x0 * TS, oy + y0 * TS, (x1 - x0) * TS, (y1 - y0) * TS);
+    ctx.imageSmoothingEnabled = false;
     for (const sp of S.springs) if (sp.cd > 0) { ctx.fillStyle = 'rgba(40,30,20,.55)'; ctx.fillRect(ox + sp.x * TS, oy + sp.y * TS, TS, TS); }
     const guo = ART.get('sh_guo');
     for (const it of S.items) if (GAME.visible(it.x, it.y)) { const X = ox + it.x * TS, Y = oy + it.y * TS, s = TS * 0.55; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X, Y + s * 0.42, s * 0.35, s * 0.1, 0, 0, 7); ctx.fill(); if (guo) ctx.drawImage(guo, Math.round(X - s / 2), Math.round(Y - s / 2 + Math.sin(t * 2 + it.x) * 1.5), Math.round(s), Math.round(s)); }
@@ -359,7 +312,7 @@
     }
     for (const it of S.items) if (it.egg && GAME.visible(it.x, it.y)) { const X = ox + it.x * TS, Y = oy + it.y * TS, s = TS * 0.26; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X, Y + s, s, s * 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#f4eedc'; ctx.beginPath(); ctx.ellipse(X, Y, s * 0.8, s, 0, 0, 7); ctx.fill(); ctx.fillStyle = EC2[it.el]; ctx.fillRect(X - 3, Y - 3, 3, 3); ctx.fillRect(X + 2, Y + 2, 3, 3); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = 1; ctx.stroke(); }
     ctx.imageSmoothingEnabled = true;
-    if (fogc) ctx.drawImage(fogc, 0, 0, n, n, ox, oy, n * TS, n * TS);
+    if (fogc) ctx.drawImage(fogc, x0 * FT, y0 * FT, (x1 - x0) * FT, (y1 - y0) * FT, ox + x0 * TS, oy + y0 * TS, (x1 - x0) * TS, (y1 - y0) * TS);
     ctx.imageSmoothingEnabled = false;
     // 见过的霸主、四方凶兽的巢（不在视野里也标出来）
     if (S.bossSeen && !S.bossDone && S.bossAt) { const b = S.mons.find(m => m.boss === 1); if (b && !GAME.visible(b.x, b.y)) seal(ox + b.home.x * TS, oy + b.home.y * TS, '霸'); }
@@ -369,27 +322,43 @@
     for (const m of S.mons) if (m.hp > 0 && GAME.visible(m.x, m.y)) ents.push(m);
     for (const q of S.fry) if (GAME.visible(q.x, q.y)) ents.push(q);
     ents.push(P); ents.sort((a, b) => a.y - b.y);
-    const pX = ox + P.x * TS, pY = oy + P.y * TS;
+    const pX = ox + P.x * TS, pY = oy + P.y * TS, pSz = TS * GAME.pSize(), mX = pX + P.face * pSz * 0.3, mY = pY - pSz * 0.12;
+    let sucking = 0;
+    const fl = new Map();
+    for (const q of S.fry) if (!q.suck && GAME.visible(q.x, q.y)) { let o = fl.get(q.f); if (!o) fl.set(q.f, o = { n: 0, x: 0, y: 0, sp: q.sp, s: 0 }); o.n++; o.x += q.x; o.y += q.y; o.s = Math.max(o.s, q.s); }
     for (const e of ents) {
       if (e.f !== undefined) {   // 小东西：不画圈不标数，飞的离地扑腾，被吸的越近越小，拖一道吸痕
         const q = e, sp = SPECIES[q.sp], d = Math.hypot(q.x - P.x, q.y - P.y), X = ox + q.x * TS;
-        let sz = TS * GAME.fSize(q); if (q.suck > 0) sz *= clamp(d / R0 * 0.85 + 0.3, 0.3, 1);
-        const BY = oy + q.y * TS + sz * 0.32, up = sp.fly ? TS * 0.14 + Math.sin(t * 15 + q.id) * TS * 0.04 : sp.swim ? -sz * 0.08 : 0;
-        if (q.suck > 0) { ctx.strokeStyle = 'rgba(255,236,190,.38)'; ctx.lineWidth = Math.max(1, sz * 0.12); ctx.beginPath(); ctx.moveTo(X, BY - up - sz * 0.4); ctx.lineTo(X + (pX - X) * 0.6, BY - up - sz * 0.4 + (pY - BY + up + sz * 0.4) * 0.6); ctx.stroke(); }
-        else { ctx.fillStyle = sp.swim ? 'rgba(200,230,255,.25)' : 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.3, sz * 0.08, 0, 0, 7); ctx.fill(); }
-        drawSpr(sp._art || (sp._art = { spr: sp.spr, tint: null }), q.face, X, BY - up, sz, sp.swim && !q.suck ? 0.88 : 1);
+        let sz = TS * GAME.fSize(q);
+        const BY = oy + q.y * TS + sz * 0.32, up = sp.fly ? TS * 0.14 + Math.sin(t * 15 + q.id) * TS * 0.04 : sp.swim ? -sz * 0.08 : 0, art = sp._art || (sp._art = { spr: sp.spr, tint: null });
+        if (q.suck > 0) {   // 被吸：越近越小、朝着嘴拉长，后面拖一道墨痕
+          sucking++;
+          const k = clamp(1 - d / R0, 0, 1), dx = mX - X, dy = mY - (BY - sz * 0.4), ang = Math.atan2(dy, dx) - (dx < 0 ? Math.PI : 0);
+          sz *= 0.35 + 0.65 * (1 - k);
+          ctx.strokeStyle = 'rgba(43,33,24,.28)'; ctx.lineWidth = Math.max(1, sz * 0.16); ctx.beginPath(); ctx.moveTo(X - dx * 0.25, BY - sz * 0.4 - dy * 0.25); ctx.lineTo(X, BY - sz * 0.4); ctx.stroke();
+          drawSprX(art, dx > 0 ? 1 : -1, X, BY - sz * 0.45, sz * (1 + 0.7 * k), sz * (1 - 0.35 * k), ang, 1);
+          continue;
+        }
+        ctx.fillStyle = sp.swim ? 'rgba(60,100,130,.18)' : 'rgba(43,33,24,.2)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.3, sz * 0.08, 0, 0, 7); ctx.fill();
+        drawSpr(art, q.face, X, BY - up, sz, sp.swim ? 0.9 : 1);
         continue;
       }
       const me = e === P, X = ox + e.x * TS, lp = lastPos.get(me ? 0 : e.id), moving = lp && Math.hypot(lp[0] - e.x, lp[1] - e.y) > 0.001;
       lastPos.set(me ? 0 : e.id, [e.x, e.y]);
       const bob = moving ? Math.abs(Math.sin(t * 11 + (me ? 0 : e.id))) * TS * 0.06 : 0;
       if (me) {
-        const sz = TS * GAME.pSize() * (1 + 0.13 * chomp), BY = oy + e.y * TS + sz * 0.32 / (1 + 0.13 * chomp);
+        const sz = TS * GAME.pSize(), BY = oy + e.y * TS + sz * 0.32, sqx = 1 + 0.16 * chomp * chompK, sqy = 1 - 0.11 * chomp * chompK;
         ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.36, sz * 0.11, 0, 0, 7); ctx.fill();
         const topEl = EL.slice().sort((a, b) => P.ling[b] - P.ling[a])[0], hasL = P.ling[topEl] > 0;
         if (hasL) { const g = ctx.createRadialGradient(X, BY, 2, X, BY, sz * 0.55); g.addColorStop(0, EC2[topEl] + '66'); g.addColorStop(1, EC2[topEl] + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.55, sz * 0.2, 0, 0, 7); ctx.fill(); }
         ctx.strokeStyle = hasL ? EC2[topEl] : 'rgba(240,212,138,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.4, sz * 0.13, 0, 0, 7); ctx.stroke();
-        drawSpr(ART.formArt(P.form), P.face, X, BY - bob, sz, P.inv > 0 ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : 1);
+        const lvp = Math.max(0, 1 - (now0 - lvT) / 450), lvs = 1 + 0.25 * lvp * lvp;
+        drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2, sz * sqx * lvs, sz * sqy * lvs, 0, P.inv > 0 ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : 1);
+        if (sucking) {   // 嘴前一个旋涡
+          ctx.save(); ctx.translate(mX, mY); ctx.lineCap = 'round';
+          for (let i = 0; i < 3; i++) { const a0 = -t * 7 + i * 2.09, r = R0 * TS * (0.22 + i * 0.12); ctx.strokeStyle = `rgba(40,70,100,${0.5 - i * 0.12})`; ctx.lineWidth = 2.4 - i * 0.5; ctx.beginPath(); ctx.arc(0, 0, r, a0, a0 + 1.5); ctx.stroke(); }
+          ctx.restore();
+        }
         if (P.cN >= 5 && S.time - P.cT < 2.5) {   // 连吞数挂在头顶
           const a = clamp((2.5 - (S.time - P.cT)) * 1.5, 0, 1), fs = Math.min(22, 12 + P.cN * 0.12);
           ctx.globalAlpha = a; ctx.font = `400 ${fs}px "Ma Shan Zheng",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -398,16 +367,26 @@
         continue;
       }
       const m = e, sz = TS * GAME.mSize(m), BY = oy + m.y * TS + sz * 0.32;
+      if (m.suck > 0) { sucking++; const k = clamp(1 - Math.hypot(m.x - P.x, m.y - P.y) / R0, 0, 1), dx = mX - X, dy = mY - (BY - sz * 0.4), ang = Math.atan2(dy, dx) - (dx < 0 ? Math.PI : 0); drawSprX(ART.monArt(m), dx > 0 ? 1 : -1, X, BY - sz * 0.45, sz * (1 + 0.6 * k) * (0.45 + 0.55 * (1 - k)), sz * (1 - 0.35 * k) * (0.45 + 0.55 * (1 - k)), ang, 1); continue; }
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.34, sz * 0.1, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = RING(m); ctx.lineWidth = m.boss ? 3 : 2; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.38, sz * 0.12, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
       drawSpr(ART.monArt(m), m.face, X, BY - bob, sz, 1);
-      // 体型小字：挂在脚边，不挡图
-      const txt = String(m.s); ctx.font = '700 10px "Noto Sans SC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const bw = 6 + txt.length * 6.2, bx = X + sz * 0.38, byy = BY - 2;
-      ctx.fillStyle = 'rgba(10,8,6,.78)'; ctx.fillRect(bx - bw / 2, byy - 6, bw, 12); ctx.fillStyle = RING(m); ctx.fillText(txt, bx, byy + 0.5);
+      // 题名：像古本插图旁边写的名字——墨字名，后面体型数字按圈色
+      if (GAME.gulpable(m)) { ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(30,100,44,.8)'; ctx.fillText(GAME.mname(m), X + sz * 0.3, BY - sz * 0.8); }
+      else nameTag(GAME.mname(m), m.s, RING(m), X + sz * 0.26, BY - sz * 0.86);
+      const dP = Math.hypot(m.x - P.x, m.y - P.y), emo = GAME.gulpable(m) && dP < 3.2 ? 'emo_sweat' : !m.boss && m.chase > 0 && GAME.isHostile(m) ? 'emo_angry' : null;
+      if (emo) { const c = ART.get(emo); if (c) ctx.drawImage(c, X - sz * 0.42 - 8, BY - sz * 1.02 + Math.sin(t * 9 + m.id) * 2, 16, 16); }
+      if (m.lvF && now0 - m.lvF < 1400) { const k = (now0 - m.lvF) / 1400; ctx.strokeStyle = `rgba(46,138,60,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY, sz * (0.45 + 0.5 * k), sz * (0.15 + 0.16 * k), 0, 0, 7); ctx.stroke(); }
       if (m.boss || m.hunter || m.hurt) { ctx.fillStyle = m.hurt ? '#4f7466' : '#b9321f'; ctx.fillRect(X - 7, BY - sz - 16, 14, 14); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.fillText(m.boss === 2 ? '凶' : m.boss ? '霸' : m.hunter ? '敌' : '伤', X, BY - sz - 8.5); }
       if (m.hurt) { ctx.fillStyle = '#1a0c08'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6, 4); ctx.fillStyle = '#c23a20'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6 * m.hp / GAME.mstat(m).hp, 4); }
       if (P.chase === m.id) { ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.5, sz * 0.17, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    }
+    ctx.textBaseline = 'middle';
+    for (const o of fl.values()) if (o.n >= 3) {
+      const X = ox + o.x / o.n * TS, Y = oy + o.y / o.n * TS - TS * 0.8, ok = o.s <= P.lv - 2, nm = SPECIES[o.sp].n, w1 = tw('400 13px "Ma Shan Zheng",serif', nm), col = ok ? 'rgba(30,100,44,.9)' : 'rgba(170,40,24,.9)';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(246,238,216,.8)'; ctx.textAlign = 'left';
+      ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.strokeText(nm, X - w1 / 2 - 6, Y); ctx.fillStyle = col; ctx.fillText(nm, X - w1 / 2 - 6, Y);
+      ctx.font = SF; ctx.strokeText(String(o.s), X + w1 / 2 - 3, Y + 1); ctx.fillText(String(o.s), X + w1 / 2 - 3, Y + 1);
     }
     const arrow = (wx, wy, col, ch) => {
       const X = ox + wx * TS, Y = oy + wy * TS; if (X > 10 && X < W - 10 && Y > 10 && Y < H - 10 && GAME.visible(wx, wy)) return;
@@ -432,7 +411,26 @@
       const gx = ox + (f.x + (P.x - f.x) * e) * TS, gy = oy + (f.y + (P.y - f.y) * e) * TS;
       if (f.k === 'gulp') drawSpr(f.art, f.face, gx, gy + f.sz * 0.3, f.sz * (1 - e * 0.85), 1 - e * 0.5, 0.7);
       if (f.k === 'dot') { ctx.fillStyle = f.col; ctx.globalAlpha = 1 - k; ctx.fillRect(gx + f.dx * (1 - e) - 2, gy + f.dy * (1 - e) - 2, 4, 4); ctx.globalAlpha = 1; }
+      if (f.k === 'ink') { const tt = (now - f.t0) / 1000, X = ox + f.x * TS + f.vx * tt, Y = oy + f.y * TS + f.vy * tt + 260 * tt * tt; ctx.fillStyle = `rgba(43,33,24,${0.8 * (1 - k)})`; ctx.beginPath(); ctx.arc(X, Y, f.r * (1 - k * 0.4), 0, 7); ctx.fill(); }
+      if (f.k === 'stamp') {
+        const X = ox + f.x * TS, Y = oy + f.y * TS - TS * 0.3, sc = k < 0.12 ? 2.4 - 1.4 * (k / 0.12) : 1, a = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1, s2 = 34 * sc;
+        ctx.save(); ctx.translate(X, Y); ctx.rotate(-0.14); ctx.globalAlpha = a * 0.92; ctx.fillStyle = '#b2341e'; ctx.fillRect(-s2 / 2, -s2 / 2, s2, s2);
+        ctx.strokeStyle = 'rgba(255,233,201,.6)'; ctx.lineWidth = 2; ctx.strokeRect(-s2 / 2 + 3, -s2 / 2 + 3, s2 - 6, s2 - 6);
+        ctx.fillStyle = '#ffe9c9'; ctx.font = `400 ${Math.round(26 * sc)}px "Ma Shan Zheng",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('吞', 0, 2 * sc); ctx.restore();
+      }
+      if (f.k === 'wave') { const r = e * GAME.sight() * TS; ctx.strokeStyle = `rgba(46,138,60,${0.75 * (1 - k)})`; ctx.lineWidth = 4 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(pX, pY, r, r * 0.62, 0, 0, 7); ctx.stroke(); }
     }
+  }
+  const TW = new Map();
+  function tw(font, t) { const k = font + t; let w = TW.get(k); if (w == null) { ctx.font = font; w = ctx.measureText(t).width; if (TW.size > 400) TW.clear(); TW.set(k, w); } return w; }
+  const NF = '400 12px "Ma Shan Zheng","Noto Serif SC",serif', SF = '700 10px "Noto Sans SC",sans-serif';
+  function nameTag(nm, sz, col, bx, by) {
+    const num = String(sz), w1 = tw(NF, nm), w2 = tw(SF, num), w = w1 + w2 + 11;
+    ctx.fillStyle = 'rgba(246,238,216,.92)'; ctx.fillRect(bx, by - 8, w, 16);
+    ctx.strokeStyle = 'rgba(43,33,24,.85)'; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by - 7.5, w - 1, 15);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.font = NF; ctx.fillStyle = '#2b2118'; ctx.fillText(nm, bx + 4, by + 1);
+    ctx.font = SF; ctx.fillStyle = col; ctx.fillText(num, bx + 7 + w1, by + 1);
   }
   function seal(X, Y, ch) { ctx.fillStyle = 'rgba(185,50,31,.9)'; ctx.fillRect(X + TS / 2 - 8, Y + TS / 2 - 8, 16, 16); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, X + TS / 2, Y + TS / 2 + 1); }
   const EC2 = { 金: '#e8d27a', 木: '#6cc86f', 水: '#58a6e8', 火: '#ee6a3c', 土: '#cf9d55' };
@@ -451,7 +449,14 @@
         case 'eat': eatFx(e); break;
         case 'item': num(e.x, e.y, '+灵果', 'heal'); sfx('heal'); tip('guo', '灵果：回一点血，加一点灵（看它长在哪一方）。'); break;
         case 'spring': sfx('heal'); toast('灵泉里泡了一下，气血满了。泉水要八十秒才回来。'); break;
-        case 'lvl': num(P.x, P.y, '体型 ' + e.lv, 'ex', -24); sfx('level'); mirror(); break;
+        case 'lvl': {
+          num(P.x, P.y, '体型 ' + e.lv, 'ex', -24); sfx('level'); mirror(); lvT = performance.now();
+          fxs.push({ k: 'wave', x: P.x, y: P.y, t0: lvT, dur: 800 });
+          let nn = 0; for (const m of S.mons) if (!m.boss && !m.hunter && m.s === e.lv - 2 && GAME.visible(m.x, m.y)) { m.lvF = lvT; nn++; }
+          if (nn && !toastBusy()) toast(`长到体型 ${e.lv}：身边 ${nn} 只刚才还得打的，现在一口就能吞`);
+          break;
+        }
+        case 'bump': num(e.x, e.y, '拱开', 'dim'); shake('mapw', 1); sfx('thud'); tip('bump', '比你大一截、又没在追你的大家伙，碰上只会把你拱开。想打它就点它，选「硬吃」。'); break;
         case 'learn': learnFx(e); break;
         case 'sklv': toast(`「${SKILLS[e.id].n}」长到${LVN[e.lv]}重`); sfx('rare'); break;
         case 'offer': setTimeout(offerBox, 50); break;
@@ -501,7 +506,7 @@
   function eatFx(e) {
     const S = GAME.S, P = S.P;
     const isNew = !META.codex[e.key];
-    chompT = performance.now();
+    chompT = performance.now(); chompK = e.fry ? 1 : 2.2;
     if (e.fry) {
       gulpSnd(P.cN);
       if (Math.random() < 0.5) fxs.push({ k: 'dot', col: EC2[e.el], x: P.x, y: P.y, dx: (Math.random() - 0.5) * 26, dy: -10 - Math.random() * 16, t0: chompT, dur: 360 });
@@ -510,11 +515,13 @@
       return;
     }
     if (e.how === 'gulp') {
-      gulpSnd(P.cN);
+      gulpSnd(P.cN); gulpBig(); stopUntil = chompT + 70; punchT = chompT;
+      fxs.push({ k: 'stamp', x: e.x, y: e.y, t0: chompT, dur: 900 });
+      for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 120; fxs.push({ k: 'ink', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: 1.5 + Math.random() * 3, t0: chompT, dur: 600 + Math.random() * 300 }); }
       const m = { sp: e.key, el: e.el, s: e.s, boss: 0 }, art = ART.monArt(m);
       fxs.push({ k: 'gulp', art, face: 1, x: e.x, y: e.y, sz: TS * GAME.pSize() * clamp(Math.pow(e.s / P.lv, 0.55), 0.42, 1), t0: performance.now(), dur: 260 });
       for (let i = 0; i < 5; i++) fxs.push({ k: 'dot', col: EC2[e.el], x: e.x, y: e.y, dx: (Math.random() - 0.5) * 30, dy: (Math.random() - 0.5) * 30, t0: performance.now(), dur: 380 + i * 40 });
-      num(e.x, e.y, '吞', 'big'); sfx('crunch');
+      sfx('crunch');
     }
     META.codex[e.key] = (META.codex[e.key] || 0) + 1;
     if (isNew) card(e.key);
@@ -544,7 +551,7 @@
     if (key === lastZone) return; lastZone = key;
     if (first && z === '土') return;
     const w = $('#mapw'); if (!w) return;
-    const d = document.createElement('div'); d.className = 'zone'; d.innerHTML = `${EL_SHAN[z]}<i>${z}气</i>`;
+    const d = document.createElement('div'); d.className = 'zone'; d.innerHTML = `${PAINT.JING[z]}<i>${z}</i>`;
     w.appendChild(d); setTimeout(() => d.remove(), 2700);
   }
 
@@ -702,24 +709,7 @@
   let bBg = null;
   function bgFor() {
     if (bBg) return bBg;
-    const S = GAME.S, z = GAME.zoneAt(S.P.x, S.P.y), c = document.createElement('canvas'); c.width = BW * DPR; c.height = BH * DPR;
-    const x = c.getContext('2d'); x.scale(DPR, DPR); x.imageSmoothingEnabled = false;
-    const sky = { 木: ['#1c2a22', '#3a5a3a'], 火: ['#2a1210', '#6a2a18'], 金: ['#2a2418', '#7a6a48'], 水: ['#141e2a', '#3a5a72'], 土: ['#241a10', '#6a5030'] }[z];
-    const g = x.createLinearGradient(0, 0, 0, BH * 0.5); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]); x.fillStyle = g; x.fillRect(0, 0, BW, BH);
-    // 远山（竖画幅：远景在上）
-    let s = 3 + S.stage; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    const ridge = (base, amp, col, step) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, BH); let y = base; for (let px = 0; px <= BW + step; px += step) { y = clamp(y + (rnd() - 0.5) * amp, base - amp * 1.8, base + amp * 0.6); x.lineTo(px, Math.round(y / 2) * 2); x.lineTo(px + step, Math.round(y / 2) * 2); } x.lineTo(BW, BH); x.fill(); };
-    ridge(BH * 0.24, 16, 'rgba(0,0,0,.25)', 8); ridge(BH * 0.3, 18, 'rgba(0,0,0,.35)', 6);
-    // 地面：用这一方的地色铺开，近大远小
-    const col = BIOME[z], g2 = x.createLinearGradient(0, BH * 0.32, 0, BH); g2.addColorStop(0, col[2]); g2.addColorStop(0.5, col[0]); g2.addColorStop(1, col[1]);
-    x.fillStyle = g2; x.fillRect(0, BH * 0.32, BW, BH * 0.68);
-    for (let i = 0; i < 90; i++) { const yy = BH * 0.34 + Math.pow(rnd(), 0.7) * BH * 0.66, sz = 1 + (yy / BH) * 5; x.fillStyle = rnd() < 0.5 ? 'rgba(255,240,200,.08)' : 'rgba(0,0,0,.14)'; x.fillRect(rnd() * BW, yy, sz * 2, sz); }
-    // 两边的障碍做远景
-    const ob = ART.get(OBST[z][0]), ob2 = ART.get(OBST[z][1]);
-    if (ob) { x.drawImage(ob, -10, BH * 0.22, 70, 70); x.drawImage(ob, BW - 64, BH * 0.2, 74, 74); }
-    if (ob2) { x.drawImage(ob2, BW * 0.08, BH * 0.62, 90, 90); x.drawImage(ob2, BW * 0.8, BH * 0.66, 96, 96); }
-    const vg = x.createRadialGradient(BW / 2, BH * 0.6, BH * 0.2, BW / 2, BH * 0.6, BH * 0.8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = vg; x.fillRect(0, 0, BW, BH);
-    return (bBg = c);
+    const S = GAME.S; return (bBg = PAINT.battleBg(BW, BH, DPR, GAME.zoneAt(S.P.x, S.P.y), S.stage));
   }
   function bDraw(t) {
     const S = GAME.S, B = S.B; if (!B || !bctx) return;

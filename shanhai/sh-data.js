@@ -120,43 +120,43 @@ var SPECIES = {
   // ---------- 地图上的异兽：差不多大的、比你大的，碰上就打 ----------
   xuangui:  { n: '旋龟', spr: 'sh_xuangui', s: [2, 12], beh: 'wander', spd: 0.5, swim: 1, sk: 'yingke', m: { def: 1.4 },
     q: '其状如龟而鸟首虺尾，其名曰旋龟，其音如判木，佩之不聋。', src: '《南山经》杻阳之山' },
-  yu:       { n: '寓', spr: 'bat', s: [1, 10], beh: 'wander', spd: 1.5, fly: 1, sk: 'chiji', m: { hp: 0.85 },
+  yu:       { n: '寓', spr: 'sh_yu', s: [1, 10], beh: 'wander', spd: 1.5, fly: 1, sk: 'chiji', m: { hp: 0.85 },
     q: '其鸟多寓，状如鼠而鸟翼，其音如羊，可以御兵。', src: '《北山经》虢山' },
   lili:     { n: '狸力', spr: 'boar', s: [2, 13], beh: 'wander', spd: 1, sk: 'chong', m: { hp: 1.2 },
     q: '有兽焉，其状如豚，有距，其音如狗吠，其名曰狸力，见则其县多土功。', src: '《南山经》柜山' },
-  mingshe:  { n: '鸣蛇', spr: 'snake', s: [5, 17], beh: 'hunt', spd: 1, swim: 1, sk: 'duya',
+  mingshe:  { n: '鸣蛇', spr: 'sh_mingshe', s: [5, 17], beh: 'hunt', spd: 1, swim: 1, sk: 'duya',
     q: '其中多鸣蛇，其状如蛇而四翼，其音如磬，见则其邑大旱。', src: '《中山经》鲜山' },
-  gudiao:   { n: '蛊雕', spr: 'firecrow', ti: { h: 30, s: 0.55, l: -0.06 }, s: [8, 19], beh: 'hunt', spd: 1.5, fly: 1, sk: 'pu',
+  gudiao:   { n: '蛊雕', spr: 'sh_gudiao', s: [8, 19], beh: 'hunt', spd: 1.5, fly: 1, sk: 'pu',
     q: '水有兽焉，名曰蛊雕，其状如雕而有角，其音如婴儿之音，是食人。', src: '《南山经》鹿吴之山' },
   huan:     { n: '讙', spr: 'sh_huan', s: [9, 19], beh: 'timid', spd: 1.5, sk: 'lingwei',
     q: '有兽焉，其状如狸，一目而三尾，名曰讙，其音如夺百声，是可以御凶。', src: '《西山经》翼望之山' },
-  jufu:     { n: '举父', spr: 'monkey', s: [12, 22], beh: 'wander', spd: 1.5, sk: 'pu',
+  jufu:     { n: '举父', spr: 'sh_jufu', s: [12, 22], beh: 'wander', spd: 1.5, sk: 'pu',
     q: '有兽焉，其状如禺而文臂，豹尾而善投，名曰举父。', src: '《西山经》崇吾之山' },
-  xieju:    { n: '猲狙', spr: 'lavadog', ti: { h: 12, s: 0.75, l: -0.06 }, s: [14, 26], beh: 'hunt', spd: 1.5, sk: 'sihe', pack: 1, m: { atk: 0.9 },
+  xieju:    { n: '猲狙', spr: 'snowwolf', ti: { h: 14, s: 0.7, l: -0.12 }, s: [14, 26], beh: 'hunt', spd: 1.5, sk: 'sihe', pack: 1, m: { atk: 0.9 },
     q: '有兽焉，其状如狼，赤首鼠目，其音如豚，名曰猲狙，是食人。', src: '《东山经》北号之山' },
   mengji:   { n: '孟极', spr: 'leopard', ti: { h: 45, s: 0.15, l: 0.22 }, s: [20, 31], beh: 'hunt', spd: 1.5, sk: 'pu',
     q: '有兽焉，其状如豹，而文题白身，名曰孟极，是善伏，其鸣自呼。', src: '《北山经》石者之山' },
-  jiao2:    { n: '狡', spr: 'hound', s: [22, 32], beh: 'wander', spd: 1, sk: 'hou',
+  jiao2:    { n: '狡', spr: 'sh_jiao', s: [22, 32], beh: 'wander', spd: 1, sk: 'hou',
     q: '有兽焉，其状如犬而豹文，其角如牛，其名曰狡，其音如吠犬，见则其国大穰。', src: '《西山经》玉山' },
   shangao:  { n: '山膏', spr: 'boar', ti: { h: 6, s: 1.3, l: 0.02 }, s: [23, 34], beh: 'wander', spd: 1, sk: 'chong', m: { hp: 1.3 },
     q: '有兽焉，名曰山膏，其状如逐，赤若丹火，善詈。', src: '《中山经》苦山' },
-  zhuyan:   { n: '朱厌', spr: 'snowape', s: [26, 37], beh: 'wander', spd: 1, sk: 'hou',
+  zhuyan:   { n: '朱厌', spr: 'sh_zhuyan', s: [26, 37], beh: 'wander', spd: 1, sk: 'hou',
     q: '有兽焉，其状如猿，而白首赤足，名曰朱厌，见则大兵。', src: '《西山经》小次之山' },
-  huahuai:  { n: '猾裹', spr: 'bear', s: [28, 39], beh: 'wander', spd: 1, sk: 'sihe', m: { hp: 1.4 },
+  huahuai:  { n: '猾裹', spr: 'sh_huahuai', s: [28, 39], beh: 'wander', spd: 1, sk: 'sihe', m: { hp: 1.4 },
     q: '有兽焉，其状如人而彘鬣，穴居而冬蛰，其名曰猾裹，其音如斫木，见则县有大繇。', src: '《南山经》尧光之山' },
   bo:       { n: '驳', spr: 'sh_bo', s: [32, 45], beh: 'hunt', spd: 1.5, sk: 'pu',
     q: '有兽焉，其状如马而白身黑尾，一角，虎牙爪，音如鼓音，其名曰驳，是食虎豹，可以御兵。', src: '《西山经》中曲之山' },
-  zhuhuai:  { n: '诸怀', spr: 'bull', ti: { h: 30, s: 0.5, l: 0.05 }, s: [33, 44], beh: 'hunt', spd: 1, sk: 'chong',
+  zhuhuai:  { n: '诸怀', spr: 'sh_zhuhuai', s: [33, 44], beh: 'hunt', spd: 1, sk: 'chong',
     q: '有兽焉，其状如牛，而四角、人目、彘耳，其名曰诸怀，其音如鸣雁，是食人。', src: '《北山经》北岳之山' },
-  si:       { n: '兕', spr: 'bull', ti: { h: 215, s: 0.35, l: -0.1 }, s: [35, 46], beh: 'wander', spd: 1, sk: 'chong', m: { def: 1.3 },
+  si:       { n: '兕', spr: 'sh_si', s: [35, 46], beh: 'wander', spd: 1, sk: 'chong', m: { def: 1.3 },
     q: '兕在舜葬东，湘水南。其状如牛，苍黑，一角。', src: '《海内南经》' },
   heyu:     { n: '合窳', spr: 'boar', ti: { h: 48, s: 1.0, l: 0.08 }, s: [37, 49], beh: 'hunt', spd: 1, sk: 'sihe', m: { hp: 1.2 },
     q: '有兽焉，其状如彘而人面，黄身而赤尾，其名曰合窳，其音如婴儿。是兽也，食人，亦食虫蛇。', src: '《东山经》剡山' },
-  xiao:     { n: '嚣', spr: 'yeti', s: [38, 50], beh: 'wander', spd: 1, sk: 'hou', m: { hp: 1.3 },
+  xiao:     { n: '嚣', spr: 'sh_xiao', s: [38, 50], beh: 'wander', spd: 1, sk: 'hou', m: { hp: 1.3 },
     q: '有兽焉，其状如禺而长臂，善投，其名曰嚣。', src: '《西山经》羭次之山' },
-  aoyin:    { n: '獓狠', spr: 'bull', ti: { h: 40, s: 0.1, l: 0.25 }, s: [44, 57], beh: 'hunt', spd: 1, sk: 'chong', m: { hp: 1.2 },
+  aoyin:    { n: '獓狠', spr: 'sh_aoyin', s: [44, 57], beh: 'hunt', spd: 1, sk: 'chong', m: { hp: 1.2 },
     q: '有兽焉，其状如牛，白身四角，其豪如披蓑，其名曰獓狠，是食人。', src: '《西山经》三危之山' },
-  fei:      { n: '蜚', spr: 'bull', ti: { h: 80, s: 0.35, l: 0.0 }, s: [47, 60], beh: 'wander', spd: 1, sk: 'duya', m: { hp: 1.3 },
+  fei:      { n: '蜚', spr: 'sh_fei', s: [47, 60], beh: 'wander', spd: 1, sk: 'duya', m: { hp: 1.3 },
     q: '有兽焉，其状如牛而白首，一目而蛇尾，其名曰蜚，行水则竭，行草则死，见则天下大疫。', src: '《东山经》太山' },
 
   // 名兽：只在自己那一方
@@ -164,20 +164,20 @@ var SPECIES = {
     q: '有鸟焉，其状如蜂，大如鸳鸯，名曰钦原，蠚鸟兽则死，蠚木则枯。', src: '《西山经》昆仑之丘' },
   tiangou: { n: '天狗', spr: 'snowwolf', s: [15, 23], beh: 'wander', spd: 1.5, el: '金', sk: 'hou', named: 1,
     q: '有兽焉，其状如狸而白首，名曰天狗，其音如榴榴，可以御凶。', src: '《西山经》阴山' },
-  xingxing: { n: '狌狌', spr: 'monkey', ti: { h: 38, s: 0.25, l: 0.16 }, s: [14, 21], beh: 'timid', spd: 1.5, el: '木', sk: 'yin', named: 1,
+  xingxing: { n: '狌狌', spr: 'sh_xingxing', s: [14, 21], beh: 'timid', spd: 1.5, el: '火', sk: 'yin', named: 1,
     q: '有兽焉，其状如禺而白耳，伏行人走，其名曰狌狌，食之善走。', src: '《南山经》招摇之山' },
   jiao: { n: '蛟', spr: 'croc', s: [22, 31], beh: 'hunt', spd: 1, el: '水', sk: 'xixue', named: 1, swim: 1,
     say: '潭底的蛟，平时只露两只眼睛。《山海经》里说「其中多蛟」，只说多，没说长什么样。' },
-  qizhong: { n: '跂踵', spr: 'crow', ti: { h: 26, s: 0.95, l: 0.04 }, s: [10, 19], beh: 'wander', spd: 1.5, fly: 1, el: '火', sk: 'tuhuo', named: 1,
+  qizhong: { n: '跂踵', spr: 'sh_qizhong', s: [10, 19], beh: 'wander', spd: 1.5, fly: 1, el: '土', sk: 'tuhuo', named: 1,
     q: '有鸟焉，其状如鸮，而一足彘尾，其名曰跂踵，见则其国大疫。', src: '《中山经》复州之山' },
-  bingfeng: { n: '并封', spr: 'boar', ti: { h: 250, s: 0.15, l: -0.2 }, s: [30, 41], beh: 'wander', spd: 1, el: '土', sk: 'zuandi', named: 1, m: { hp: 1.3, def: 1.2 },
+  bingfeng: { n: '并封', spr: 'sh_bingfeng', s: [30, 41], beh: 'wander', spd: 1, el: '金', sk: 'zuandi', named: 1, m: { hp: 1.3, def: 1.2 },
     q: '并封在巫咸东，其状如彘，前后皆有首，黑。', src: '《海外西经》' },
 };
 
 // ---------- 霸主 ----------
 // 每一蜕一只，守在一方的巢里。吞了它：一大口体型经验 + 挑一样本事
 var BOSSES = {
-  1: { id: 'laochan', n: '老蟾', sk: 'shuijian', spr: 'toadking', s: 10, big: 1.5, m: { hp: 1.8, atk: 1.0, def: 1.05 },
+  1: { id: 'laochan', n: '老蟾', sk: 'shuijian', spr: 'toadking', s: 10, big: 1.5, m: { hp: 1.5, atk: 0.9, def: 1.0 },
     say: '草泽里活得最久的一只，舌头一卷就是一片。' },
   2: { id: 'shanxiao', n: '枭阳', sk: 'hou', spr: 'shanxiao', s: 20, big: 1.5, m: { hp: 1.8, atk: 1.0, def: 1.05 },
     q: '其为人，人面长唇，黑身有毛，反踵，见人笑亦笑。', src: '《海内南经》枭阳国' },
@@ -257,3 +257,9 @@ var TERRAIN = {
 };
 // 地面颜色（每一方）
 var FLOOR = { 金: '#4c4838', 木: '#2e4a2c', 水: '#25384a', 火: '#4c2e22', 土: '#4a3b22' };
+
+// 五藏山经 ↔ 五方：出自哪一经的，多半住在哪一方（东山经=东/木，南山经=南/火，西山经=西/金，北山经=北/水，中山经=中/土）
+(function () {
+  const M = { 东山经: '木', 南山经: '火', 西山经: '金', 北山经: '水', 中山经: '土' };
+  for (const k in SPECIES) { const sp = SPECIES[k]; if (sp.home) continue; for (const j in M) if ((sp.src || '').indexOf(j) >= 0) sp.home = M[j]; }
+})();
