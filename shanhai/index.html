@@ -69,6 +69,7 @@ img.spr,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:
 .hm1{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
 .hm1 b{font:400 22px/1 "Ma Shan Zheng",serif;color:var(--gold2);text-shadow:0 1px 0 #000}
 .hm1 .tx{display:inline-flex;align-items:baseline;gap:2px;padding:1px 6px;border-radius:2px;background:#0f0a07;border:1px solid #5a4226;font:700 13px "Noto Sans SC",sans-serif;color:#f4e2be;font-variant-numeric:tabular-nums}
+.hm1 .tx em{font-style:normal;font:400 13px 'Ma Shan Zheng',serif;color:#e8c890;margin-left:4px}
 .hm1 .tx i{font-style:normal;font-weight:500;font-size:11px;color:var(--dim)}
 .bar2{position:relative;height:15px;border-radius:2px;background:#140c08;border:1px solid #000;box-shadow:inset 0 0 0 1px #3a2616;overflow:hidden}
 .bar2>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#e25a3a,#9a1e14);transition:width .2s}
@@ -290,6 +291,9 @@ img.spr,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:
 .shcard b{font:400 18px/1 "Ma Shan Zheng",serif;color:#ffe9c9;background:#a8321e;padding:4px 8px 3px;border-radius:2px;letter-spacing:1px}
 .shcard i{font:400 10.5px/1.2 "Noto Sans SC",sans-serif;font-style:normal;color:#7a5a36}
 .shcard span{display:block;font:400 15px/1.45 "Ma Shan Zheng",serif}
+.cerT{position:absolute;left:0;right:0;top:30%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;animation:fadeIn .5s .3s both}
+.cerT b{font:400 46px/1 "Ma Shan Zheng",serif;color:#2b2118;text-shadow:0 0 10px rgba(246,238,216,.95),0 0 22px rgba(246,238,216,.9);letter-spacing:6px}
+.cerT span{font:400 30px/1 "Ma Shan Zheng",serif;color:#a8321e;text-shadow:0 0 10px rgba(246,238,216,.95)}
 .mbig{position:absolute;left:0;right:0;top:26%;z-index:4;text-align:center;font:400 40px/1 "Ma Shan Zheng",serif;color:#ffe9b0;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.8);pointer-events:none;opacity:0}
 .mbig.on{animation:bigIn .9s ease-out forwards}.mbig.hot{color:#ffb04a;font-size:50px}.mbig.goal{color:#9ff0c0}
 .danger{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(200,30,20,0);transition:box-shadow .4s}

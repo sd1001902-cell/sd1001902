@@ -168,7 +168,11 @@ var GAME = (function () {
   }
   // 体型在这一蜕里长到哪儿了（0–1）：管你画多大、镜头拉多远、走多快
   function prog() { const [a, b] = st().lv, P = S.P; return clamp((P.lv + Math.min(1, P.exp / needOf(P.lv)) - a) / (b - a), 0, 1); }
-  const pSize = () => (1 + 0.6 * prog()) * (form().big || 1);
+  // 你画多大（格）：按占屏幕多宽来定——一蜕之内从 F0 长到 F0+0.13，每一蜕开头都比上一蜕开头大一点。
+  // 镜头拉远得比你长得慢，所以吃着吃着在屏幕上明显变大；数值上的「吸多远」还按以前的尺子（gSize）算，不变。
+  const F0 = [0.13, 0.145, 0.16, 0.175, 0.19];
+  const pSize = () => { const s = st(), p = prog(); return (F0[S.stage - 1] + 0.13 * p) * (s.cols + (s.cols2 - s.cols) * p) * (form().big || 1); };
+  const gSize = () => (1 + 0.6 * prog()) * (form().big || 1);
   function mSize(m) {
     if (m.boss === 2) return pSize() * 1.35;
     if (m.boss === 1) return pSize() * clamp(Math.pow(m.s / S.P.lv, 0.55), 0.8, 1.4) * (BOSSES[m.bst].big || 1.3) * 0.85;
@@ -185,7 +189,7 @@ var GAME = (function () {
     if (partLv('fin') && tileAt(P.x, P.y) === T_WATER) k *= 1.2;
     if (P.bigT > 0) k *= 2.2 + 0.1 * bon('daxi');
     if (P.dashT > 0) k *= 1.5;
-    return (0.45 + pSize() * 1.2) * k;
+    return Math.max(0.45 + gSize() * 1.2, pSize() * 0.8) * k;
   }
   const viewCols = () => st().cols + (st().cols2 - st().cols) * prog();
   const baseSpd = () => 0.42 * viewCols();   // 格/秒：两秒多走过一屏宽（异兽、小东西的速度都按这个算）
@@ -335,7 +339,7 @@ var GAME = (function () {
   }
   function fillFry(init) { for (let k = 0; k < 200 && S.fry.length < fryTarget(); k++) if (!spawnFlock(init) && k > 40) break; }
   function fryUpdate(dt) {
-    const P = S.P, ps = baseSpd(), R0 = suckR(), pr = pSize() * 0.36 + 0.08, scareR = (2.2 + pSize() * 1.1) * (1 - 0.2 * partLv('face')) * (P.dashT > 0 ? 1.6 : 1), far = farR();
+    const P = S.P, ps = baseSpd(), R0 = suckR(), pr = pSize() * 0.32 + 0.08, scareR = (2.2 + gSize() * 1.1 + pSize() * 0.3) * (1 - 0.2 * partLv('face')) * (P.dashT > 0 ? 1.6 : 1), far = farR();
     const byId = {};
     for (const f of S.flocks) {
       byId[f.id] = f; f.n = 0;
@@ -627,7 +631,7 @@ var GAME = (function () {
     if (S.mons.some(m => m.hp <= 0)) S.mons = S.mons.filter(m => m.hp > 0);
     // 碰到了：小的一口吞，别的进战斗（冲的时候撞上的，你先手）
     if (P.inv <= 0 || P.dashT > 0) {
-      const pr = pSize() * 0.36;
+      const pr = pSize() * 0.32;
       for (const m of S.mons) {
         if (m.hp <= 0) continue;
         if (dist(m, P) > pr + mSize(m) * 0.34) continue;
@@ -1196,7 +1200,7 @@ var GAME = (function () {
     newRun, update, battleTick, leaveBattle, evolve, evoOptions, leaning, takeOffer, equip, revive, dump, load,
     partLv, bon, jing, selfDesc, takePart, boonOffer, takeBoon, comboWin, dashCd, SUCK_CD,
     pstat, mstat, mname, spOf, relOf, gulpable, isHostile, zoneAt, tile, tileAt, idx, visible, expOf, needOf, skLv, bookLv, potOf, form, st,
-    pSize, mSize, fSize, fryExp, worldSize, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
+    pSize, gSize, mSize, fSize, fryExp, worldSize, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
     T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, T_DEEP, popTarget,
   };
 })();

@@ -235,7 +235,7 @@
 
   // ---------- 循环 ----------
   const paused = () => scr !== 'game' || document.hidden || !!document.querySelector('.mask,.cer,.stcard') || !!bt || !GAME.S || GAME.S.dead || GAME.S.won;
-  let mskL = [-1, -1];
+  let mskL = [-1, -1], lastRef = null;
   function mskTick() {
     const P = GAME.S.P, a = Math.max(0, P.cdDash || 0) / GAME.dashCd(), b = Math.max(0, P.cdSuck || 0) / GAME.SUCK_CD;
     const set = (i, id, v) => { const q = Math.round(v * 40) / 40; if (q === mskL[i]) return; mskL[i] = q; const el = $('#' + id); if (!el) return; el.firstChild.style.height = (q * 100) + '%'; el.classList.toggle('rdy', q === 0); };
@@ -255,7 +255,7 @@
       const inp = Object.assign({}, pendIn); pendIn = {};
       if (joy && joy.on) { inp.jx = joy.vx; inp.jy = joy.vy; }
       idle = (joy && joy.on) || S.P.path || S.P.chase || S.time - S.P.cT < 1 ? 0 : idle + realDt;
-      const evs = now < stopUntil ? [] : GAME.update(realDt, inp);
+      const evs = now < stopUntil || cine ? [] : GAME.update(realDt, inp);
       handle(evs);
       fogT += realDt; if (fogT > 0.2) { fogT = 0; fog(); hud(); }
       saveT += realDt; if (saveT > 8) { saveT = 0; saveRun(); }
@@ -288,12 +288,26 @@
   function fog() { if (GAME.S) fogc = PAINT.fog(GAME, GAME.sight()); }
 
   // ---------- 画 ----------
+  // 镜头：往外拉得比你长得慢（慢半拍跟上），所以你会先在屏幕上胀大，镜头再慢慢退。过场（cine）时镜头另算。
+  let camVC = 0, camT = 0, pDisp = 0, pVel = 0, cine = null;
+  function camTick() {
+    const now = performance.now(), dt = Math.min(0.1, (now - (camT || now)) / 1000); camT = now;
+    const tv = GAME.viewCols(), tp = GAME.pSize();
+    if (!camVC || Math.abs(camVC - tv) > tv) camVC = tv; else camVC += (tv - camVC) * Math.min(1, dt * 0.9);
+    // 身子：弹簧，长一下会先鼓过头再落回来
+    if (!pDisp || Math.abs(pDisp - tp) > tp) { pDisp = tp; pVel = 0; }
+    pVel += (tp - pDisp) * 140 * dt; pVel *= Math.pow(0.0025, dt); pDisp += pVel * dt;
+  }
   function cam() {
-    const S = GAME.S, P = S.P, vc = GAME.viewCols(), pk = Math.max(0, 1 - (performance.now() - punchT) / 260); TS = W / vc * (1 + 0.05 * pk * pk);
-    const vh = H / TS, n = S.n;
-    const cx = clamp(P.x, vc / 2, Math.max(vc / 2, n - vc / 2)), cy = clamp(P.y, vh / 2, Math.max(vh / 2, n - vh / 2));
+    const S = GAME.S, P = S.P, n = S.n, pk = Math.max(0, 1 - (performance.now() - punchT) / 260);
+    let vc = camVC || GAME.viewCols();
+    if (cine) vc = cine.vc(performance.now());
+    TS = W / vc * (1 + 0.05 * pk * pk);
+    const vh = H / TS;
+    const cx = vc >= n ? n / 2 : clamp(P.x, vc / 2, Math.max(vc / 2, n - vc / 2)), cy = vh >= n ? n / 2 : clamp(P.y, vh / 2, Math.max(vh / 2, n - vh / 2));
     return [W / 2 - cx * TS, H / 2 - cy * TS];
   }
+  const pSizeD = () => (pDisp || GAME.pSize()) * (cine && cine.grow ? cine.grow(performance.now()) : 1);
   const RING = m => { if (m.boss) return '#b8860b'; if (GAME.gulpable(m)) return '#2e8a3c'; const r = GAME.relOf(m); return r < 0 ? '#6a5a44' : r < 3 ? '#d08a10' : '#c0281a'; };
   function drawSpr(art, face, cx, by, sz, alpha, flash) {
     const flip = (face > 0) !== ART.faceR(art.spr);
@@ -328,6 +342,7 @@
   }
   function draw(t) {
     const S = GAME.S; if (!S || !ctx) return;
+    camTick();
     const P = S.P, n = S.n, [ox, oy] = cam();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = '#cdbf9c'; ctx.fillRect(0, 0, W, H);
@@ -350,6 +365,11 @@
     for (const it of S.items) if (it.egg && GAME.visible(it.x, it.y)) { const X = ox + it.x * TS, Y = oy + it.y * TS, s = TS * 0.26; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X, Y + s, s, s * 0.3, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#f4eedc'; ctx.beginPath(); ctx.ellipse(X, Y, s * 0.8, s, 0, 0, 7); ctx.fill(); ctx.fillStyle = EC2[it.el]; ctx.fillRect(X - 3, Y - 3, 3, 3); ctx.fillRect(X + 2, Y + 2, 3, 3); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = 1; ctx.stroke(); }
     ctx.imageSmoothingEnabled = true;
     if (fogc) ctx.drawImage(fogc, x0 * FT, y0 * FT, (x1 - x0) * FT, (y1 - y0) * FT, ox + x0 * TS, oy + y0 * TS, (x1 - x0) * TS, (y1 - y0) * TS);
+    if (cine && cine.old) {   // 上一蜕的地图缩成脚下这一小块
+      const k = clamp((performance.now() - cine.t0) / cine.dur, 0, 1), a = k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4, wv = cine.oldW * TS, cx2 = ox + (S.nest.x + 0.5) * TS, cy2 = oy + (S.nest.y + 0.5) * TS;
+      ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.drawImage(cine.old, cx2 - wv / 2, cy2 - wv / 2, wv, wv);
+      ctx.strokeStyle = 'rgba(43,33,24,.8)'; ctx.lineWidth = 2; ctx.strokeRect(cx2 - wv / 2, cy2 - wv / 2, wv, wv); ctx.restore(); ctx.imageSmoothingEnabled = false;
+    }
     ctx.imageSmoothingEnabled = false;
     // 见过的霸主、四方凶兽的巢（不在视野里也标出来）
     if (S.bossSeen && !S.bossDone && S.bossAt) { const b = S.mons.find(m => m.boss === 1); if (b && !GAME.visible(b.x, b.y)) seal(ox + b.home.x * TS, oy + b.home.y * TS, '霸'); }
@@ -359,7 +379,7 @@
     for (const m of S.mons) if (m.hp > 0 && GAME.visible(m.x, m.y)) ents.push(m);
     for (const q of S.fry) if (GAME.visible(q.x, q.y)) ents.push(q);
     ents.push(P); ents.sort((a, b) => a.y - b.y);
-    const pX = ox + P.x * TS, pY = oy + P.y * TS, pSz = TS * GAME.pSize(), mX = pX + P.face * pSz * 0.3, mY = pY - pSz * 0.12;
+    const pX = ox + P.x * TS, pY = oy + P.y * TS, pSz = TS * pSizeD(), mX = pX + P.face * pSz * 0.3, mY = pY - pSz * 0.12;
     let sucking = 0;
     const fl = new Map();
     for (const q of S.fry) if (!q.suck && GAME.visible(q.x, q.y)) { let o = fl.get(q.f); if (!o) fl.set(q.f, o = { n: 0, x: 0, y: 0, sp: q.sp, s: 0 }); o.n++; o.x += q.x; o.y += q.y; o.s = Math.max(o.s, q.s); }
@@ -384,7 +404,7 @@
       lastPos.set(me ? 0 : e.id, [e.x, e.y]);
       const bob = moving ? Math.abs(Math.sin(t * 11 + (me ? 0 : e.id))) * TS * 0.06 : 0;
       if (me) {
-        const sz = TS * GAME.pSize(), BY = oy + e.y * TS + sz * 0.32, sqx = 1 + 0.16 * chomp * chompK, sqy = 1 - 0.11 * chomp * chompK;
+        const sz = TS * pSizeD(), BY = oy + e.y * TS + sz * 0.32, sqx = 1 + 0.16 * chomp * chompK, sqy = 1 - 0.11 * chomp * chompK;
         ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.36, sz * 0.11, 0, 0, 7); ctx.fill();
         const topEl = EL.slice().sort((a, b) => P.ling[b] - P.ling[a])[0], hasL = P.ling[topEl] > 0;
         if (hasL) { const g = ctx.createRadialGradient(X, BY, 2, X, BY, sz * 0.55); g.addColorStop(0, EC2[topEl] + '66'); g.addColorStop(1, EC2[topEl] + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.55, sz * 0.2, 0, 0, 7); ctx.fill(); }
@@ -392,7 +412,7 @@
         if (P.wade) {   // 蹚水：脚下一圈圈水纹
           for (let i = 0; i < 2; i++) { const ph = (t * 1.6 + i * 0.5) % 1; ctx.strokeStyle = `rgba(40,70,100,${0.55 * (1 - ph)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(X, BY - 2, sz * (0.3 + 0.35 * ph), sz * (0.09 + 0.1 * ph), 0, 0, 7); ctx.stroke(); }
         }
-        const lvp = Math.max(0, 1 - (now0 - lvT) / 450), lvs = 1 + 0.25 * lvp * lvp;
+        const lvp = Math.max(0, 1 - (now0 - lvT) / 450), lvs = 1 + 0.1 * lvp * lvp;
         if (P.dashT > 0 && P.dashV) for (let i = 3; i >= 1; i--) drawSprX(ART.formArt(P.form), P.face, X - P.dashV[0] * TS * 0.45 * i, BY - bob - sz / 2 - P.dashV[1] * TS * 0.45 * i, sz, sz, 0, 0.12 * (4 - i));
         drawParts(ctx, P, X, BY - bob, sz * lvs, P.face, true, t);
         drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2, sz * sqx * lvs, sz * sqy * lvs, 0, P.inv > 0 && !(P.dashT > 0) ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : 1);
@@ -496,10 +516,11 @@
         case 'item': num(e.x, e.y, '+灵果', 'heal'); sfx('heal'); tip('guo', '灵果：回一点血，加一点灵（看它长在哪一方）。'); break;
         case 'spring': sfx('heal'); toast('灵泉里泡了一下，气血满了。泉水要八十秒才回来。'); break;
         case 'lvl': {
-          num(P.x, P.y, '体型 ' + e.lv, 'ex', -24); sfx('level'); mirror(); lvT = performance.now();
+          num(P.x, P.y, '身长 ' + lenStr(e.lv, 1), 'ex', -24); sfx('level'); mirror(); lvT = performance.now();
           fxs.push({ k: 'wave', x: P.x, y: P.y, t0: lvT, dur: 800 });
           let nn = 0; for (const m of S.mons) if (!m.boss && !m.hunter && m.s === e.lv - 2 && GAME.visible(m.x, m.y)) { m.lvF = lvT; nn++; }
-          if (nn && !toastBusy()) toast(`长到体型 ${e.lv}：身边 ${nn} 只刚才还得打的，现在一口就能吞`);
+          const rb = refBeast(e.lv), newRef = rb && rb !== lastRef; if (rb) lastRef = rb;
+          if (!toastBusy() && (nn || newRef)) toast(`体型 ${e.lv}，身长${lenStr(e.lv, 1)}${newRef ? `：比一只${rb}还大了` : ''}${nn ? `${newRef ? '，' : '：'}身边 ${nn} 只刚才还得打的，现在一口就能吞` : ''}`);
           break;
         }
         case 'part': {
@@ -542,6 +563,27 @@
     }
   }
   const CN = '零一二三四五六七八九十';
+  // 身长：体型 1 约二寸半，每长一级大一成九；小虫三寸，一蜕到顶一尺多，二蜕六尺多，三蜕三丈多，四蜕二十丈，最后两三百丈
+  const lenCun = lv => 2 * Math.pow(1.19, lv);
+  function cnNum(n) {
+    n = Math.round(n); if (n <= 10) return CN[n];
+    if (n < 20) return '十' + (n % 10 ? CN[n % 10] : '');
+    if (n < 100) return CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
+    const h = Math.floor(n / 100), r = n % 100; return CN[h] + '百' + (r ? (r < 10 ? '零' + CN[r] : cnNum(r).replace(/^十/, '一十')) : '');
+  }
+  function lenStr(lv, full) {
+    const c = Math.round(lenCun(lv));
+    if (c < 10) return cnNum(Math.max(1, c)) + '寸';
+    if (c < 100) { const ch = Math.floor(c / 10), cu = c - ch * 10; return cnNum(ch) + '尺' + (cu > 0 ? cnNum(cu) + (full ? '寸' : '') : ''); }
+    if (c < 10000) { let zh = Math.floor(c / 100), ch = Math.round((c - zh * 100) / 10); if (ch >= 10) { zh++; ch = 0; } return cnNum(zh) + '丈' + (ch ? cnNum(ch) + (full ? '尺' : '') : ''); }
+    return cnNum(Math.round(c / 1000) * 10) + '丈';
+  }
+  // 拿来比的：比你小一截里最大的那种
+  function refBeast(lv) {
+    let best = null, bm = -1;
+    for (const k in SPECIES) { const sp = SPECIES[k], m = (sp.s[0] + sp.s[1]) / 2; if (m <= lv - 1 && m > bm) { bm = m; best = sp.n; } }
+    return best;
+  }
   const cnum = n => n >= 100 ? String(n) : n <= 10 ? CN[n] : n < 20 ? '十' + (n % 10 ? CN[n % 10] : '') : CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
   function comboFx(n) {
     const b = $('#mbig'); if (!b) return;
@@ -569,7 +611,7 @@
   function eatFx(e) {
     const S = GAME.S, P = S.P;
     const isNew = !META.codex[e.key];
-    chompT = performance.now(); chompK = e.fry ? 1 : 2.2;
+    chompT = performance.now(); chompK = e.fry ? 1 : 1.3;
     if (e.fry) {
       gulpSnd(P.cN);
       if (Math.random() < 0.5) fxs.push({ k: 'dot', col: EC2[e.el], x: P.x, y: P.y, dx: (Math.random() - 0.5) * 26, dy: -10 - Math.random() * 16, t0: chompT, dur: 360 });
@@ -669,7 +711,7 @@
     const S = GAME.S; if (!S || !$('#fname')) return;
     const P = S.P, ps = GAME.pstat(), f = GAME.form(), st = STAGES[S.stage - 1];
     $('#fname').textContent = f.n; $('#stg').textContent = '一二三四五'[S.stage - 1];
-    $('#tixing').innerHTML = `<i>体型</i>${P.lv}`;
+    $('#tixing').innerHTML = `<i>体型</i>${P.lv}<em>${lenStr(P.lv)}</em>`;
     const hp = Math.max(0, Math.round(P.hp));
     $('#hpb i').style.width = clamp(hp / ps.hp * 100, 0, 100) + '%'; $('#hpb span').textContent = `气血 ${hp} / ${ps.hp}`;
     const need = GAME.needOf(P.lv), cap = P.lv >= st.lv[1];
@@ -1163,8 +1205,21 @@
     render();
     void st;
   }
+  // 蜕变第一段：在旧地图上猛长，镜头退到整张图——这片地方装不下你了。然后才是蜕皮、化形的那张卡。
+  const easeIO = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   function ceremony(fid) {
-    const S = GAME.S, oldF = S.P.form, oldCols = STAGES[S.stage - 1].cols;
+    const S = GAME.S, st = STAGES[S.stage - 1];
+    joy = null; pendIn = {};
+    const t0 = performance.now(), v0 = camVC || GAME.viewCols(), v1 = S.n * 1.08, D = 1800;
+    cine = { t0, dur: D, vc: now => v0 + (v1 - v0) * easeIO(clamp((now - t0) / D, 0, 1)), grow: now => 1 + 2.4 * easeIO(clamp((now - t0) / D, 0, 1)) };
+    const ev = $('#evo'); if (ev) ev.style.visibility = 'hidden';
+    const w = $('#mapw'), d = document.createElement('div'); d.className = 'cerT'; d.innerHTML = `<b>${esc(st.title)}</b><span>装不下你了</span>`;
+    if (w) w.appendChild(d);
+    sfx('magic'); shake('mapw', 2); go();
+    setTimeout(() => { d.remove(); ceremony2(fid); }, D + 500);
+  }
+  function ceremony2(fid) {
+    const S = GAME.S, oldF = S.P.form;
     const scrEl = $('#app .scr');
     const c = document.createElement('div'); c.className = 'cer';
     const f = FORMS[fid];
@@ -1180,13 +1235,14 @@
     META.forms[fid] = 1; saveMeta(); saveRun();
     $('#c-go', c).onclick = () => {
       c.remove();
+      const old = terr;
       resize(); buildTerrain(); dangerSeen = new Set(); lastZone = ''; lastPos = new Map(); hud(); mks(); mirror(); goalsHud();
-      // 镜头拉远：上一蜕的整张图缩成正中这一格
-      cv.style.setProperty('--z', String(Math.max(2.5, STAGES[GAME.S.stage - 1].cols / oldCols * 3)));
-      cv.style.transformOrigin = `${W / 2}px ${H / 2}px`;
-      cv.classList.remove('zoomout'); void cv.offsetWidth; cv.classList.add('zoomout');
-      draw(1); music();
-      setTimeout(() => { cv.classList.remove('zoomout'); stageCard(GAME.S.stage, true); }, 1450);
+      // 第三段：落进新的大世界——镜头从整张新地图往里推，上一蜕的整张图缩成脚下巢上的一小块，慢慢淡掉
+      const t1 = performance.now(), D2 = 1900, n2 = GAME.S.n, vS = n2 * 1.08, vE = GAME.viewCols();
+      camVC = vE; pDisp = GAME.pSize(); pVel = 0;
+      cine = { t0: t1, dur: D2, old, oldW: 2.6, vc: now => vS + (vE - vS) * easeIO(clamp((now - t1) / D2, 0, 1)) };
+      music(); go();
+      setTimeout(() => { cine = null; const ev = $('#evo'); if (ev) ev.style.visibility = ''; stageCard(GAME.S.stage, true); }, D2 + 150);
     };
   }
   function stageCard(k, after) {
