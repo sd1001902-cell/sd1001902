@@ -7,13 +7,14 @@ const dir = path.join(__dirname, '..');
 const ctx = { console, Math, JSON }; vm.createContext(ctx);
 for (const f of ['sh-data.js', 'sh-game.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8').replace(/^'use strict';/m, ''), ctx, { filename: f });
 const G = vm.runInContext('GAME', ctx), D = vm.runInContext('({STAGES, FORMS, SKILLS, EL, BAT, PARTS})', ctx), PARTS = D.PARTS;
-const N = +process.argv[2] || 12, SEED0 = +process.argv[3] || 1;
+const REAL_T = 0.5, REAL_C = 0.25;   // 估算偏悲观：真打起来带招、先手、吞字收尾，时间约一半、掉血约四分之一（按 2026-12 实测）
+const N = +process.argv[2] || 12, SEED0 = +process.argv[3] || 1, DIFF = +((process.argv.find(a => a.startsWith('--diff=')) || '--diff=0').slice(7));
 const expDmg = (atk, def) => atk * 1.2 / (1.2 + def / Math.max(1, atk));
 const KE = { 金: '木', 木: '土', 土: '水', 水: '火', 火: '金' };
 const kf = (a, b) => a && b && KE[a] === b ? 1.2 : a && b && KE[b] === a ? 0.9 : 1;
 
 function runOne(seed) {
-  G.newRun(seed); let S = G.S;
+  G.newRun(seed, { diff: DIFF }); let S = G.S;
   const rec = { stages: [], won: false };
   let cur = { t0: 0, b0: 0, deaths: 0, k0: 0, g0: 0, tu0: 0, ba0: 0 };
   let think = 0, inp = {}, dest = null, resting = false, guard = 0, lastChase = 0; const bad = new Set();
@@ -45,12 +46,11 @@ function runOne(seed) {
       const vis = S.mons.filter(m => m.hp > 0 && G.visible(m.x, m.y));
       const evalM = m => {
         if (G.gulpable(m)) return { ok: true, t: 0, cost: 0 };
-        const ms = G.mstat(m), pe = G.form().el;
-        const my = expDmg(ps.atk * D.BAT.K, ms.def) * kf(pe, m.el) * 1.35 / D.BAT.pIv, th = expDmg(ms.atk * D.BAT.K * D.BAT.fK[S.stage - 1], ps.def) * kf(m.el, pe) / (D.BAT.foeIv[m.spd] || 1.6);
-        const t = m.hp / my * (m.sp === 'xingtian' ? 1.3 : 1), cost = t * th * (m.boss ? 1.2 : 1);
+        if (G.canBrawl(m)) { const e = G.fightEst(m); return { ok: P.hp - e.cost * D.BAT.brawlK > ps.hp * 0.35, t: 1, cost: e.cost * D.BAT.brawlK }; }
+        const e = G.fightEst(m), t = e.t * G.hpK() * REAL_T * (m.sp === 'xingtian' ? 1.3 : 1), cost = e.cost * G.hpK() * REAL_C * (m.boss ? 1.2 : 1);
         return { ok: P.hp - cost > ps.hp * (m.boss === 1 ? 0.5 : m.boss === 2 ? 0.25 : 0.4), t, cost };
       };
-      const danger = vis.filter(m => G.isHostile(m) && !evalM(m).ok && Math.hypot(m.x - P.x, m.y - P.y) < (m.hunter ? 6 : 3.5));
+      const danger = vis.filter(m => (G.isHostile(m) || m.boss === 1) && !evalM(m).ok && Math.hypot(m.x - P.x, m.y - P.y) < (m.hunter ? 6 : m.boss ? 4.4 : 3.5));
       if (danger.length) {
         let bx = 0, by = 0; for (const m of danger) { const d = Math.hypot(P.x - m.x, P.y - m.y) || 0.1; bx += (P.x - m.x) / d; by += (P.y - m.y) / d; }
         inp = { jx: bx, jy: by }; resting = false;
@@ -62,14 +62,14 @@ function runOne(seed) {
           if (bad.has(m.id)) continue;
           if (m.boss === 2 && (hpF < 0.9 || P.lv < m.s + 3)) continue;
           const e = evalM(m); if (!e.ok) continue;
-          const r = G.relOf(m); let g = G.expOf(m.s); if (r < -4) g *= Math.pow(0.7, (-r - 4) / 2); if (r > 0) g *= 1 + 0.12 * r; if (m.boss) g *= 5;
+          const r = G.relOf(m); let g = G.expOf(m.s); if (r < -4) g *= Math.pow(0.7, (-r - 4) / 2); if (r > 0) g *= 1 + 0.12 * r; if (m.boss) g *= 5; if (m.omen) g *= 3;
           const d = Math.hypot(m.x - P.x, m.y - P.y) / G.pSpeed(), v = g / (d + e.t + 1 + e.cost / ps.hp * 10);
           if (v > bv) { bv = v; best = m; }
         }
         // 成群的小东西：一整群的分量 / 走过去要多久
         let bf = null, bfv = 0;
         if (!process.argv.includes('-nofry')) {
-          const cnt = {}; for (const q of S.fry) if (q.s <= P.lv - 2 && G.visible(q.x, q.y)) { const c = cnt[q.f] || (cnt[q.f] = { n: 0, x: 0, y: 0, g: 0 }); c.n++; c.x += q.x; c.y += q.y; c.g += G.fryExp(q); }
+          const cnt = {}; for (const q of S.fry) if (G.fryEd(q) && G.visible(q.x, q.y)) { const c = cnt[q.f] || (cnt[q.f] = { n: 0, x: 0, y: 0, g: 0 }); c.n++; c.x += q.x; c.y += q.y; c.g += G.fryExp(q); }
           for (const id in cnt) { const c = cnt[id], x = c.x / c.n, y = c.y / c.n, v = c.g / (Math.hypot(x - P.x, y - P.y) / G.pSpeed() + 1.2); if (v > bfv) { bfv = v; bf = [x, y]; } }
         }
         if (bf && bfv > bv * 1.1) { best = null; }
@@ -95,7 +95,7 @@ function runOne(seed) {
     if (!process.argv.includes('-nosk') && !S.B) {
       const tgt = inp.chase ? S.mons.find(m => m.id === inp.chase) : null;
       if (!(P.cdDash > 0) && tgt && Math.hypot(tgt.x - P.x, tgt.y - P.y) > 2 && Math.hypot(tgt.x - P.x, tgt.y - P.y) < 4) inp.dash = 1;
-      if (!(P.cdSuck > 0)) { const R2 = G.suckR() * 2.2; let n = 0; for (const q of S.fry) if (q.s <= P.lv - 2 && Math.hypot(q.x - P.x, q.y - P.y) < R2) n++; if (n >= 7) inp.bigsuck = 1; }
+      if (!(P.cdSuck > 0)) { const R2 = G.suckR() * 2.2; let n = 0; for (const q of S.fry) if (G.fryEd(q) && Math.hypot(q.x - P.x, q.y - P.y) < R2) n++; if (n >= 7) inp.bigsuck = 1; }
     }
     const ev = G.update(0.1, inp);
     delete inp.dash; delete inp.bigsuck;
@@ -103,7 +103,7 @@ function runOne(seed) {
     if (ev.some(e => e.t === 'stuck' || e.t === 'lost')) { dest = null; if (lastChase) bad.add(lastChase); }
   }
   S = G.S; push();
-  rec.extra = `部件${S.P.parts.map(id => PARTS[id].n + G.partLv(id)).join('/')} 之力${Object.values(S.P.boons).reduce((a, b) => a + b, 0)} 冲${S.stats.dashes || 0} 大吸${S.stats.bigsucks || 0} 闪${S.stats.dodges || 0} 抢食${S.stats.steals || 0} 小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
+  rec.extra = `扑咬${S.stats.pounces || 0} 兆${S.stats.omenGot || 0}/${S.stats.omens || 0} 偷袭${S.stats.sneaks || 0} 被吞${S.stats.swallowed || 0}挣${S.stats.bursts || 0} 夜${S.stats.nights || 0} 部件${S.P.parts.map(id => PARTS[id].n + G.partLv(id)).join('/')} 之力${Object.values(S.P.boons).reduce((a, b) => a + b, 0)} 冲${S.stats.dashes || 0} 大吸${S.stats.bigsucks || 0} 闪${S.stats.dodges || 0} 抢食${S.stats.steals || 0} 小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
   rec.won = S.won; rec.route = S.stats.route.map(f => D.FORMS[f].n).join('→');
   rec.book = Object.entries(S.P.book).map(([k, v]) => D.SKILLS[k].n + v).join(' ');
   return rec;

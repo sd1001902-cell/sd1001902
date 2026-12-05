@@ -70,9 +70,9 @@
     const nForms = Object.keys(META.forms).length, nCodex = Object.keys(META.codex).length;
     show('ti', `
       <div class="ti-sc"><canvas class="px" id="tisc"></canvas>
-        <div class="ti-plq"><b class="bf">吞山海</b><span>从一条小虫，吃成山海之主</span></div>
+        <div class="ti-plq"><b class="bf">吞山海</b><span>从一条小虫，吃成山海之主</span><i class="seal">山海</i></div>
         <div class="ti-rec">
-          ${META.best ? `<span class="tag">最快成山海之主 <b>${Math.round(META.best / 60000)}</b> 分钟</span>` : ''}${META.rec && META.rec.combo ? `<span class="tag">最长连吞 <b>${META.rec.combo}</b></span>` : ''}${jingDone().length ? `<span class="tag">五经通 <b>${jingDone().length}</b>/5</span>` : ''}
+          ${bestTag()}${META.rec && META.rec.combo ? `<span class="tag">最长连吞 <b>${META.rec.combo}</b></span>` : ''}${jingDone().length ? `<span class="tag">五经通 <b>${jingDone().length}</b>/5</span>` : ''}
           <span class="tag">化身 <b>${nForms}</b>/21</span><span class="tag">吞过 <b>${nCodex}</b> 种</span>
         </div>
       </div>
@@ -85,55 +85,19 @@
         </div>
       </div>`);
     drawTitle($('#tisc'));
-    const nb = $('#b-new'); if (nb) nb.onclick = () => { sfx('door'); startNew(); };
+    const nb = $('#b-new'); if (nb) nb.onclick = () => { sfx('door'); diffBox(); };
     const cb = $('#b-cont'); if (cb) cb.onclick = () => { sfx('door'); if (GAME.load(LS.raw('tsh_run'))) gameScreen(); else startNew(); };
-    const n2 = $('#b-new2'); if (n2) n2.onclick = () => confirmBox('新开一局？', '现在这一局会丢掉。', '新开', () => startNew());
+    const n2 = $('#b-new2'); if (n2) n2.onclick = () => confirmBox('新开一局？', '现在这一局会丢掉。', '新开', () => diffBox());
     const hb = $('#b-help'); if (hb) hb.onclick = helpBox;
     $('#b-codex').onclick = codexScreen;
   }
-  // 标题页的场景：晨昏的天、远山、海、五只凶兽站在远处的山头上，近处一片叶子上一条小虫
+  // 标题页的场景：一幅山海图（PAINT.title 画好一张，不动，省电）
   function drawTitle(c) {
+    if (!c) return;
     const r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height));
-    c.width = W * dpr; c.height = H * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr); x.imageSmoothingEnabled = false;
-    // 天
-    const g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#141826'); g.addColorStop(0.42, '#3a2a30'); g.addColorStop(0.62, '#8a4a2a'); g.addColorStop(0.7, '#c8763a'); g.addColorStop(1, '#2a1a12');
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    // 太阳
-    x.fillStyle = 'rgba(255,200,120,.18)'; x.beginPath(); x.arc(W * 0.7, H * 0.44, 60, 0, 7); x.fill();
-    x.fillStyle = '#f4b060'; x.beginPath(); x.arc(W * 0.7, H * 0.44, 24, 0, 7); x.fill();
-    // 星
-    let s = 7; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    x.fillStyle = 'rgba(255,240,210,.7)'; for (let i = 0; i < 40; i++) x.fillRect(Math.round(rnd() * W), Math.round(rnd() * H * 0.35), 1, 1);
-    // 山：三层，像素台阶
-    const layer = (base, amp, col, seed, step) => {
-      s = seed; x.fillStyle = col; let y = base; const pts = [];
-      for (let px = 0; px <= W + step; px += step) { y = clamp(y + (rnd() - 0.5) * amp, base - amp * 2.6, base + amp * 0.6); pts.push([px, Math.round(y / 2) * 2]); }
-      x.beginPath(); x.moveTo(0, H); for (const [px, py] of pts) { x.lineTo(px, py); x.lineTo(px + step, py); } x.lineTo(W, H); x.closePath(); x.fill();
-      return pts;
-    };
-    const far = layer(H * 0.5, 22, '#4a3440', 3, 8);
-    layer(H * 0.6, 26, '#2c2030', 11, 6);
-    // 海
-    const sea = H * 0.7; x.fillStyle = '#1a2a3a'; x.fillRect(0, sea, W, H - sea);
-    x.fillStyle = 'rgba(255,190,120,.35)'; for (let i = 0; i < 24; i++) { const wy = sea + 4 + rnd() * (H - sea - 10), wx = rnd() * W; x.fillRect(Math.round(wx), Math.round(wy), 6 + Math.round(rnd() * 10), 1); }
-    x.fillStyle = 'rgba(244,176,96,.5)'; for (let i = 0; i < 10; i++) x.fillRect(Math.round(W * 0.7 - 20 + rnd() * 40), Math.round(sea + 3 + i * 4), 6 + Math.round(rnd() * 8), 1);
-    // 五只凶兽：远山头上的剪影
-    const beasts = ['kui32', 'xingtian32', 'taotie32', 'xiangliu32', 'dijiang32'];
-    beasts.forEach((b, i) => {
-      const px = W * (0.1 + i * 0.2), idx = Math.min(far.length - 1, Math.round(px / 8)), py = far[idx][1];
-      const sz = 34 + (i === 2 ? 10 : 0), cv = ART.get(b, null, { sil: [30, 20, 28] });
-      if (cv) x.drawImage(cv, Math.round(px - sz / 2), Math.round(py - sz + 6), sz, sz);
-    });
-    // 近处：一片大叶子，上面一条小虫
-    const ly = H * 0.86;
-    x.fillStyle = '#1a3a1a'; x.beginPath(); x.ellipse(W * 0.3, ly, W * 0.34, 18, -0.08, 0, 7); x.fill();
-    x.fillStyle = '#2e5a28'; x.beginPath(); x.ellipse(W * 0.3, ly - 3, W * 0.32, 14, -0.08, 0, 7); x.fill();
-    x.strokeStyle = '#4a7a3a'; x.lineWidth = 2; x.beginPath(); x.moveTo(W * 0.02, ly + 4); x.lineTo(W * 0.6, ly - 8); x.stroke();
-    const worm = ART.get('sh_chong'); if (worm) x.drawImage(worm, Math.round(W * 0.36), Math.round(ly - 44), 48, 48);
-    // 草
-    x.fillStyle = '#0f1a0e'; for (let i = 0; i < 60; i++) { const gx = rnd() * W, gh = 6 + rnd() * 16; x.fillRect(Math.round(gx), Math.round(H - gh), 2, Math.round(gh)); }
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const x = c.getContext('2d'); x.drawImage(PAINT.title(W, H, dpr), 0, 0);
   }
 
   // ================= 开局 =================
@@ -144,8 +108,23 @@
     return out;
   }
   function jingProg(el) { const ks = Object.keys(SPECIES).filter(k => SPECIES[k].home === el); return [ks.filter(k => META.codex[k]).length, ks.length]; }
-  function startNew() {
-    GAME.newRun(0, { jing: jingDone() });
+  // 最快通关：按难度各记一条，标题页亮最难的那一条
+  function bestTag() {
+    const b = META.bestD || {}; if (META.best && b[0] == null) b[0] = META.best;
+    for (let d = 2; d >= 0; d--) if (b[d]) return `<span class="tag">${DIFFS[d].n}最快 <b>${Math.round(b[d] / 60000)}</b> 分钟${DIFFS[d].seal ? `<i class="seal ts">${DIFFS[d].seal}</i>` : ''}</span>`;
+    return '';
+  }
+  // 挑难度
+  function diffBox() {
+    const cur = SET.diff | 0, b = META.bestD || {};
+    const m = modal(`<h3>挑难度 <small>开局定了，这一局就不能改</small></h3>
+      <div class="evc">${DIFFS.map((d, i) => `<button class="ec ${cur === i ? 'on' : ''}" data-p="${i}"><div class="bn ${i ? '' : 'ink'}">${d.seal || '平'}</div><div><h4 style="font-size:21px">${d.n}${b[i] ? `<small style="font-size:12px;margin-left:6px">最快 ${Math.round(b[i] / 60000)} 分钟</small>` : ''}</h4><div class="sk1">${d.d}${d.r ? `<br><b style="color:#7a1a0c">${d.r}</b>` : ''}</div></div></button>`).join('')}</div>`, { mid: 1 });
+    m.querySelectorAll('[data-p]').forEach(bt2 => bt2.onclick = () => { SET.diff = +bt2.dataset.p; saveSet(); closeModal(); startNew(SET.diff); });
+  }
+  function startNew(diff) {
+    if (diff == null) diff = SET.diff | 0;
+    const tut = !META.tutDone && !META.wins;
+    GAME.newRun(0, { jing: jingDone(), diff, tut });
     META.runs++; META.forms.chong = 1; saveMeta();
     LS.del('tsh_run'); saveRun();
     gameScreen(true);
@@ -205,7 +184,7 @@
           <div class="bar2" id="hpb"><i></i><span></span></div><div class="bar2 ex" id="exb"><i></i></div></div>
         <div class="ling"><div class="lr" id="lings"></div><div class="lean" id="lean"></div></div>
       </header>
-      <div class="mapw" id="mapw"><canvas id="cv"></canvas><div class="fx" id="fx"></div><div class="danger" id="danger"></div><div class="mbig" id="mbig"></div><div class="joy" id="joy"><i></i></div><div class="toast"><div id="toast"></div></div><div class="shcard" id="scroll"></div><button class="goals" id="goals"></button><div id="evo"></div>
+      <div class="mapw" id="mapw"><canvas id="cv"></canvas><div class="fx" id="fx"></div><div class="danger" id="danger"></div><div class="mbig" id="mbig"></div><div class="joy" id="joy"><i></i></div><div class="toast"><div id="toast"></div></div><div class="shcard" id="scroll"></div><button class="goals" id="goals"></button><div class="zl2" id="zl2"><i></i><b>昼</b></div><div class="omb" id="omb"></div><div class="guide" id="guide"></div><div id="evo"></div>
         <div class="msk"><button class="mskb" id="m-suck"><i></i><b>吸</b><small>大吸</small></button><button class="mskb" id="m-dash"><i></i><b>冲</b><small>冲撞</small></button></div></div>
       <footer class="gbar"><button class="mks" id="mks"></button>
         <div class="sys"><button class="wp" id="b-map">图</button><button class="wp" id="b-menu">卷</button><button class="wp" id="b-help2">?</button></div>
@@ -222,8 +201,9 @@
     if (fresh) setTimeout(() => stageCard(S.stage), 50);
     else if (S.dead) setTimeout(deadBox, 100); else if (S.offer) setTimeout(offerBox, 100);
     zoneCheck(true);
-    go();
-    tip('start', '拇指按住地图往哪拖就往哪游，松手就停。点一只东西就追上去。比你小很多的（绿圈）碰到就一口吞；别的碰上了进战斗。');
+    go(); gStep = -1;
+    if (S.tut && !fresh) setTimeout(guideStart, 200);
+    else if (!S.tut) tip('start', '拇指按住地图往哪拖就往哪游，松手就停。点一只东西就追上去。比你小很多的（绿圈）碰到就一口吞；差不多大的扑上去咬；比你大三级以上的碰上进战斗。');
   }
   function resize() {
     const w = $('#mapw'); if (!w || !cv) return;
@@ -257,7 +237,7 @@
       idle = (joy && joy.on) || S.P.path || S.P.chase || S.time - S.P.cT < 1 ? 0 : idle + realDt;
       const evs = now < stopUntil || cine ? [] : GAME.update(realDt, inp);
       handle(evs);
-      fogT += realDt; if (fogT > 0.2) { fogT = 0; fog(); hud(); }
+      fogT += realDt; if (fogT > 0.2) { fogT = 0; fog(); hud(); ombar(); dayTick(); guideTick(); }
       saveT += realDt; if (saveT > 8) { saveT = 0; saveRun(); }
       dangerCheck(); zoneCheck(false); mskTick();
       if (!paused() && !document.querySelector('.mask')) { if (S.partOffer) partBox(); else if (S.boonQ > 0) boonBox(); }
@@ -289,7 +269,8 @@
 
   // ---------- 画 ----------
   // 镜头：往外拉得比你长得慢（慢半拍跟上），所以你会先在屏幕上胀大，镜头再慢慢退。过场（cine）时镜头另算。
-  let camVC = 0, camT = 0, pDisp = 0, pVel = 0, cine = null;
+  let camVC = 0, camT = 0, pDisp = 0, pVel = 0, cine = null, brT = null;
+  const hitF = new Map();
   function camTick() {
     const now = performance.now(), dt = Math.min(0.1, (now - (camT || now)) / 1000); camT = now;
     const tv = GAME.viewCols(), tp = GAME.pSize();
@@ -321,18 +302,42 @@
   const PART_AT = {
     wing:  { dx: -0.1, dy: 0.86, s: 0.62, back: 1, flap: 1 }, fin: { dx: -0.02, dy: 0.86, s: 0.5, back: 1 },
     tails: { dx: -0.5, dy: 0.62, s: 0.55, back: 1 }, snake: { dx: -0.5, dy: 0.48, s: 0.5, back: 1 },
-    shell: { dx: -0.05, dy: 0.74, s: 0.62 }, horn: { dx: 0.26, dy: 0.98, s: 0.4 }, eye: { dx: 0.24, dy: 0.72, s: 0.3 },
-    face:  { dx: 0.34, dy: 0.56, s: 0.36 }, fang: { dx: 0.36, dy: 0.36, s: 0.32 }, arms: { dx: 0.2, dy: 0.3, s: 0.46 }, hoof: { dx: 0, dy: 0.08, s: 0.78 },
+    shell: { dx: -0.12, dy: 0.74, s: 0.7, back: 1 }, horn: { dx: 0.26, dy: 0.98, s: 0.4 }, eye: { dx: 0.24, dy: 0.72, s: 0.3 },
+    face:  { dx: 0.34, dy: 0.56, s: 0.36 }, fang: { dx: 0.36, dy: 0.36, s: 0.32 }, arms: { dx: 0.2, dy: 0.3, s: 0.46 }, hoof: { dx: 0, dy: 0.1, s: 0.78, back: 1 },
   };
+  // 脸朝你的形态（九尾狐、青虺、犀渠、刑天……）：头在正中间，部件左右对称地长（数是头的高度，占身高几成）
+  const FRONT = { snake: 0.78, toad: 0.66, fox: 0.72, bull: 0.72, wolfking32: 0.74, xingtian32: 0.56, snakemother32: 0.8, xiangliu32: 0.8, firecrow: 0.7, dijiang32: 0.58 };
+  function frontAt(id, hy) {
+    const pair = (o, w) => [Object.assign({}, o, { dx: -w, side: -1 }), Object.assign({}, o, { dx: w, side: 1 })];
+    switch (id) {
+      case 'wing': return pair({ dy: hy - 0.04, s: 0.52, back: 1, flap: 1 }, 0.36);
+      case 'fin': return pair({ dy: 0.46, s: 0.4, back: 1 }, 0.36);
+      case 'arms': return pair({ dy: 0.36, s: 0.38 }, 0.34);
+      case 'hoof': return pair({ dy: 0.1, s: 0.36, back: 1 }, 0.16);
+      case 'tails': return [{ dx: 0, dy: 0.6, s: 0.72, back: 1 }];
+      case 'snake': return [{ dx: 0.3, dy: 0.22, s: 0.46, back: 1, side: 1 }];
+      case 'shell': return [{ dx: 0, dy: 0.56, s: 0.86, back: 1 }];
+      case 'horn': return [{ dx: 0, dy: hy + 0.2, s: 0.34 }];
+      case 'eye': return [{ dx: 0, dy: hy + 0.06, s: 0.22 }];
+      case 'face': return [{ dx: 0, dy: hy - 0.04, s: 0.3 }];
+      case 'fang': return [{ dx: 0, dy: hy - 0.17, s: 0.26 }];
+    }
+    return [];
+  }
   function drawParts(c2, P, X, BY, sz, face, back, t) {
     if (!P.parts || !P.parts.length) return;
+    const hy = P.form && FRONT[FORMS[P.form].spr];
     for (const id of P.parts) {
-      const a = PART_AT[id]; if (!a || !!a.back !== back) continue;
-      const lv = GAME.partLv(id), k = 1 + 0.12 * (lv - 1), w = sz * a.s * k, cx = X + face * sz * a.dx, cy = BY - sz * a.dy;
-      const c = ART.get('pt_' + id, null, { flip: face > 0 }); if (!c) continue;
-      c2.save(); c2.translate(cx, cy);
-      if (a.flap) c2.rotate(face * -0.18 * Math.sin(t * 9));
-      c2.drawImage(c, -w / 2, -w / 2, w, w); c2.restore();
+      const list = hy ? frontAt(id, hy) : [PART_AT[id]];
+      for (const a of list) {
+        if (!a || !!a.back !== back) continue;
+        const lv = GAME.partLv(id), k = 1 + 0.12 * (lv - 1), w = sz * a.s * k, sd = a.side || 0;
+        const cx = hy ? X + sz * a.dx : X + face * sz * a.dx, cy = BY - sz * a.dy;
+        const c = ART.get('pt_' + id, null, { flip: hy ? sd < 0 : face > 0 }); if (!c) continue;
+        c2.save(); c2.translate(cx, cy);
+        if (a.flap) c2.rotate((hy ? sd : face) * -0.18 * Math.sin(t * 9));
+        c2.drawImage(c, -w / 2, -w / 2, w, w); c2.restore();
+      }
     }
   }
   function drawSprX(art, face, cx, cy, w, h, ang, alpha) {
@@ -350,7 +355,25 @@
     ctx.imageSmoothingEnabled = true;
     if (terr) ctx.drawImage(terr, x0 * TT, y0 * TT, (x1 - x0) * TT, (y1 - y0) * TT, ox + x0 * TS, oy + y0 * TS, (x1 - x0) * TS, (y1 - y0) * TS);
     ctx.imageSmoothingEnabled = false;
-    for (const sp of S.springs) if (sp.cd > 0) { ctx.fillStyle = 'rgba(40,30,20,.55)'; ctx.fillRect(ox + sp.x * TS, oy + sp.y * TS, TS, TS); }
+    // 大水漫上来的地、大旱干了的池底：盖在地图上（一笔圆的连成一片）
+    const om = S.omen;
+    if (om && (om.k === 'shui' || om.k === 'han')) {
+      const fl = om.k === 'shui', want = fl ? GAME.T_FLOOD : GAME.T_DRY, cells = [];
+      for (let ty = Math.max(0, y0 - 1); ty < Math.min(n, y1 + 1); ty++) for (let tx = Math.max(0, x0 - 1); tx < Math.min(n, x1 + 1); tx++) if (S.tiles[ty * n + tx] === want) cells.push([tx, ty]);
+      if (cells.length) {
+        ctx.beginPath(); for (const [tx, ty] of cells) { const X = ox + (tx + 0.5) * TS, Y = oy + (ty + 0.5) * TS, r = TS * (fl ? 0.7 : 0.76); ctx.moveTo(X + r, Y); ctx.arc(X, Y, r, 0, 6.283); }
+        ctx.fillStyle = fl ? 'rgba(120,160,178,.62)' : 'rgba(198,170,118,.96)'; ctx.fill();
+        ctx.lineWidth = 1.1; ctx.strokeStyle = fl ? 'rgba(34,66,92,.38)' : 'rgba(96,64,32,.5)';
+        for (const [tx, ty] of cells) {
+          const X = ox + tx * TS, Y = oy + ty * TS, h1 = hsh(tx, ty, 3), h2 = hsh(tx, ty, 4);
+          ctx.beginPath();
+          if (fl) { const ph = (t * 0.6 + h1) % 1; ctx.arc(X + TS * (0.3 + 0.4 * h2), Y + TS * (0.3 + 0.4 * ph), TS * 0.2, Math.PI * 1.1, Math.PI * 1.9); }
+          else { ctx.moveTo(X + TS * h1, Y + TS * 0.1); ctx.lineTo(X + TS * 0.5, Y + TS * 0.5); ctx.lineTo(X + TS * 0.95, Y + TS * h2); ctx.moveTo(X + TS * 0.5, Y + TS * 0.5); ctx.lineTo(X + TS * h2, Y + TS * 0.92); }
+          ctx.stroke();
+        }
+      }
+    }
+    for (const sp of S.springs) if (sp.cd > 0) { ctx.fillStyle = 'rgba(60,44,28,.5)'; ctx.beginPath(); ctx.ellipse(ox + (sp.x + 0.5) * TS, oy + (sp.y + 0.56) * TS, TS * 0.42, TS * 0.28, 0, 0, 7); ctx.fill(); }
     const guo = ART.get('sh_guo');
     for (const it of S.items) if (GAME.visible(it.x, it.y)) { const X = ox + it.x * TS, Y = oy + it.y * TS, s = TS * 0.55; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X, Y + s * 0.42, s * 0.35, s * 0.1, 0, 0, 7); ctx.fill(); if (guo) ctx.drawImage(guo, Math.round(X - s / 2), Math.round(Y - s / 2 + Math.sin(t * 2 + it.x) * 1.5), Math.round(s), Math.round(s)); }
     // 奇遇：灵脉是一圈会呼吸的光，蛋画成蛋
@@ -396,11 +419,19 @@
           drawSprX(art, dx > 0 ? 1 : -1, X, BY - sz * 0.45, sz * (1 + 0.7 * k), sz * (1 - 0.35 * k), ang, 1);
           continue;
         }
+        if (q.beach) {   // 搁浅：躺在泥上扑腾
+          ctx.fillStyle = 'rgba(60,40,20,.25)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.34, sz * 0.09, 0, 0, 7); ctx.fill();
+          drawSprX(art, q.face, X, BY - sz * 0.3 - Math.abs(Math.sin(q.a)) * sz * 0.12, sz, sz * 0.8, 0.5 + 0.45 * Math.sin(q.a), 1);
+          if (GAME.fryEd(q)) { ctx.fillStyle = 'rgba(30,100,44,.85)'; ctx.fillRect(X - 2, BY - sz * 0.85, 4, 4); }
+          continue;
+        }
         ctx.fillStyle = sp.swim ? 'rgba(60,100,130,.18)' : 'rgba(43,33,24,.2)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.3, sz * 0.08, 0, 0, 7); ctx.fill();
         drawSpr(art, q.face, X, BY - up, sz, sp.swim ? 0.9 : 1);
         continue;
       }
-      const me = e === P, X = ox + e.x * TS, lp = lastPos.get(me ? 0 : e.id), moving = lp && Math.hypot(lp[0] - e.x, lp[1] - e.y) > 0.001;
+      const me = e === P, lp = lastPos.get(me ? 0 : e.id), moving = lp && Math.hypot(lp[0] - e.x, lp[1] - e.y) > 0.001;
+      let X = ox + e.x * TS;
+      if (me && brT && now0 - brT.t0 < 200) { const k = Math.sin(Math.PI * (now0 - brT.t0) / 200); X += (brT.x - P.x) * TS * 0.4 * k; }
       lastPos.set(me ? 0 : e.id, [e.x, e.y]);
       const bob = moving ? Math.abs(Math.sin(t * 11 + (me ? 0 : e.id))) * TS * 0.06 : 0;
       if (me) {
@@ -431,11 +462,20 @@
         }
         continue;
       }
-      const m = e, sz = TS * GAME.mSize(m), BY = oy + m.y * TS + sz * 0.32;
+      const m = e, sz = TS * GAME.mSize(m), BY = oy + m.y * TS + sz * 0.32, hf = hitF.get(m.id), fla = hf ? Math.max(0, 1 - (now0 - hf) / 180) : 0;
+      if (hf && !fla) hitF.delete(m.id);
       if (m.suck > 0) { sucking++; const k = clamp(1 - Math.hypot(m.x - P.x, m.y - P.y) / R0, 0, 1), dx = mX - X, dy = mY - (BY - sz * 0.4), ang = Math.atan2(dy, dx) - (dx < 0 ? Math.PI : 0); drawSprX(ART.monArt(m), dx > 0 ? 1 : -1, X, BY - sz * 0.45, sz * (1 + 0.6 * k) * (0.45 + 0.55 * (1 - k)), sz * (1 - 0.35 * k) * (0.45 + 0.55 * (1 - k)), ang, 1); continue; }
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.34, sz * 0.1, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = RING(m); ctx.lineWidth = m.boss ? 3 : 2; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.38, sz * 0.12, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-      drawSpr(ART.monArt(m), m.face, X, BY - bob, sz, 1);
+      if (m.tongue > 0) {   // 老蟾鼓腮要伸舌头：脚下一圈红光，一道红舌朝你伸过来
+        ctx.strokeStyle = `rgba(200,40,40,${0.5 + 0.4 * Math.sin(t * 20)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.5, sz * 0.17, 0, 0, 7); ctx.stroke();
+        const k = 1 - m.tongue / 0.9, mx2 = X + m.face * sz * 0.28, my2 = BY - sz * 0.45, tx2 = mx2 + (pX - mx2) * (0.15 + 0.35 * k), ty2 = my2 + (pY - pSz * 0.3 - my2) * (0.15 + 0.35 * k);
+        ctx.strokeStyle = `rgba(200,70,80,${0.5 + 0.4 * k})`; ctx.lineWidth = 3 + 4 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx2, my2); ctx.lineTo(tx2, ty2); ctx.stroke();
+        ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(200,40,40,.55)'; ctx.beginPath(); ctx.moveTo(tx2, ty2); ctx.lineTo(pX, pY - pSz * 0.3); ctx.stroke(); ctx.setLineDash([]);
+      }
+      drawSpr(ART.monArt(m), m.face, X + (fla ? (Math.random() - 0.5) * 4 : 0), BY - bob * (m.sleep ? 0 : 1), sz, 1, fla);
+      if (m.sleep) { ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(43,33,24,.75)'; const zz = (t * 0.8 + m.id * 0.13) % 1; ctx.globalAlpha = 1 - zz; ctx.fillText('z', X + sz * 0.22 + zz * 8, BY - sz * 0.9 - zz * 14); ctx.globalAlpha = 1; ctx.fillText('z', X + sz * 0.32, BY - sz * 1.0); }
+      if (m.war && S.time - m.war < 1.3) { ctx.strokeStyle = 'rgba(178,40,24,.8)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(X - sz * 0.2 + i * 5, BY - sz * 0.7); ctx.lineTo(X - sz * 0.05 + i * 5, BY - sz * 0.4); ctx.stroke(); } }
       // 题名：像古本插图旁边写的名字——墨字名，后面体型数字按圈色
       if (GAME.gulpable(m)) { ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(30,100,44,.8)'; ctx.fillText(GAME.mname(m), X + sz * 0.3, BY - sz * 0.8); }
       else nameTag(GAME.mname(m), m.s, RING(m), X + sz * 0.26, BY - sz * 0.86);
@@ -443,8 +483,9 @@
       if (emo) { const c = ART.get(emo); if (c) ctx.drawImage(c, X - sz * 0.42 - 8, BY - sz * 1.02 + Math.sin(t * 9 + m.id) * 2, 16, 16); }
       if (m.full > 0) seal(X - sz * 0.42, BY - sz * 0.7, '撑');
       if (m.lvF && now0 - m.lvF < 1400) { const k = (now0 - m.lvF) / 1400; ctx.strokeStyle = `rgba(46,138,60,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY, sz * (0.45 + 0.5 * k), sz * (0.15 + 0.16 * k), 0, 0, 7); ctx.stroke(); }
-      if (m.boss || m.hunter || m.hurt) { ctx.fillStyle = m.hurt ? '#4f7466' : '#b9321f'; ctx.fillRect(X - 7, BY - sz - 16, 14, 14); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.fillText(m.boss === 2 ? '凶' : m.boss ? '霸' : m.hunter ? '敌' : '伤', X, BY - sz - 8.5); }
-      if (m.hurt) { ctx.fillStyle = '#1a0c08'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6, 4); ctx.fillStyle = '#c23a20'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6 * m.hp / GAME.mstat(m).hp, 4); }
+      if (m.boss || m.hunter || m.hurt || m.omen) { ctx.fillStyle = m.omen ? '#2a5a8a' : m.hurt ? '#4f7466' : '#b9321f'; ctx.fillRect(X - 7, BY - sz - 16, 14, 14); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.fillText(m.omen ? '兆' : m.boss === 2 ? '凶' : m.boss ? '霸' : m.hunter ? '敌' : '伤', X, BY - sz - 8.5); }
+      const mhp = GAME.mstat(m).hp;
+      if (!m.boss && m.hp < mhp * 0.92) { ctx.fillStyle = '#1a0c08'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6, 4); ctx.fillStyle = '#c23a20'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6 * clamp(m.hp / mhp, 0, 1), 4); }
       if (P.chase === m.id) { ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.5, sz * 0.17, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     }
     ctx.textBaseline = 'middle';
@@ -453,6 +494,27 @@
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(246,238,216,.8)'; ctx.textAlign = 'left';
       ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.strokeText(nm, X - w1 / 2 - 6, Y); ctx.fillStyle = col; ctx.fillText(nm, X - w1 / 2 - 6, Y);
       ctx.font = SF; ctx.strokeText(String(o.s), X + w1 / 2 - 3, Y + 1); ctx.fillText(String(o.s), X + w1 / 2 - 3, Y + 1);
+    }
+    // 疫气：几团灰绿的毒雾
+    if (om && om.k === 'yi' && om.clouds) for (const c of om.clouds) {
+      const X = ox + c.x * TS, Y = oy + c.y * TS, r = c.r * TS; if (X < -r || Y < -r || X > W + r || Y > H + r) continue;
+      const g = ctx.createRadialGradient(X, Y, r * 0.1, X, Y, r); g.addColorStop(0, 'rgba(96,112,64,.42)'); g.addColorStop(0.7, 'rgba(110,120,80,.3)'); g.addColorStop(1, 'rgba(110,120,80,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,70,40,.45)'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.arc(X, Y, r * (0.78 + 0.05 * Math.sin(t * 2 + c.x)), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // 夜：四周压暗，只留你身边一圈；文鳐夜里发光，远远就看得见
+    const nk = GAME.nightK();
+    if (nk > 0) {
+      const r = GAME.sight() * TS, g = ctx.createRadialGradient(pX, pY - pSz * 0.25, r * 0.5, pX, pY - pSz * 0.25, r * 1.02);
+      g.addColorStop(0, 'rgba(14,18,44,0)'); g.addColorStop(1, `rgba(14,18,44,${0.66 * nk})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const far2 = GAME.sight() / 0.7 * 1.25;
+      for (const q of S.fry) if (q.sp === 'wenyao' && !q.suck) {
+        const d = Math.hypot(q.x - P.x, q.y - P.y); if (d > far2) continue;
+        const X = ox + q.x * TS, Y = oy + q.y * TS - TS * 0.2, a = nk * (0.55 + 0.35 * Math.sin(t * 5 + q.id));
+        const gg = ctx.createRadialGradient(X, Y, 1, X, Y, TS * 0.32); gg.addColorStop(0, `rgba(255,240,170,${a})`); gg.addColorStop(1, 'rgba(255,240,170,0)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(X, Y, TS * 0.32, 0, 7); ctx.fill();
+      }
     }
     const arrow = (wx, wy, col, ch) => {
       const X = ox + wx * TS, Y = oy + wy * TS; if (X > 10 && X < W - 10 && Y > 10 && Y < H - 10 && GAME.visible(wx, wy)) return;
@@ -466,7 +528,15 @@
     for (const e of S.events || []) arrow(e.x, e.y, '#f0d48a', { mai: '脉', nest: '巢', hurt: '伤', rain: '果' }[e.k]);
     const hm = S.hunter && S.mons.find(m => m.id === S.hunter);
     if (hm) arrow(hm.x, hm.y, '#ff5a3a', '敌');
+    const omM = om && S.mons.find(m => m.id === om.id); if (omM) arrow(omM.x, omM.y, '#3a7ac0', '兆');
     const dg = $('#danger'); if (dg) { const near = hm && Math.hypot(hm.x - P.x, hm.y - P.y) < 7; if (dg.classList.contains('on') !== !!near) dg.classList.toggle('on', !!near); }
+    // 引导指着的地方：一圈朱红虚线 + 一个往下点的箭头
+    const ga = guideAim();
+    if (ga) {
+      const X = ox + ga.x * TS, Y = oy + ga.y * TS, b2 = Math.sin(t * 6) * 5;
+      ctx.strokeStyle = 'rgba(178,52,30,.85)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(X, Y + TS * 0.3, TS * 0.7, TS * 0.3, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#b2341e'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X, Y - 8 + b2); ctx.lineTo(X - 9, Y - 24 + b2); ctx.lineTo(X - 3, Y - 24 + b2); ctx.lineTo(X - 3, Y - 36 + b2); ctx.lineTo(X + 3, Y - 36 + b2); ctx.lineTo(X + 3, Y - 24 + b2); ctx.lineTo(X + 9, Y - 24 + b2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
     // 走路的目的地
     if (P.path) { const X = ox + P.path[0] * TS, Y = oy + P.path[1] * TS; ctx.strokeStyle = 'rgba(240,212,138,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X - 5, Y - 5); ctx.lineTo(X + 5, Y + 5); ctx.moveTo(X + 5, Y - 5); ctx.lineTo(X - 5, Y + 5); ctx.stroke(); }
     // 一口吞：被吞的缩小飞进嘴里，几点灵光跟进来
@@ -559,6 +629,20 @@
         case 'egg': num(e.x, e.y, '+蛋', 'ex'); sfx('crunch'); break;
         case 'evdone': toast(`拿下${e.name}`); break;
         case 'goal': goalFx(e.d); break;
+        // ---- 第六版 ----
+        case 'brawl': if (e.first) num(e.x, e.y, '先手', 'crit', -18); sfx('whoosh'); tip('pounce', '比你大不到三级的（黄圈、白圈）：碰上就在地图上扑住咬几口，直接吞了，不进战斗。比你大三级以上的、霸主、天敌，才进战斗。'); break;
+        case 'bbite': { brT = { t0: performance.now(), x: e.x, y: e.y }; hitF.set(e.id, brT.t0); num(e.x, e.y, String(e.d), e.first ? 'crit' : '', -6); sfx('hit'); chompT = brT.t0; chompK = 1.2; for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 70; fxs.push({ k: 'ink', x: e.x, y: e.y - 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: 1 + Math.random() * 2, t0: brT.t0, dur: 420 }); } break; }
+        case 'brawlhurt': num(e.x, e.y, '-' + e.d, 'me', -14); break;
+        case 'omen': omenFx(e); break;
+        case 'omenEnd': omenEndFx(e); break;
+        case 'miasma': num(P.x, P.y, '疫', 'me', -16); break;
+        case 'war': if (e.vis) { num(e.x, e.y, '斗', 'dim', -10); for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, v = 50 + Math.random() * 80; fxs.push({ k: 'ink', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, r: 1.5 + Math.random() * 2, t0: performance.now(), dur: 500 }); } } break;
+        case 'night': nightFx(e.n); break;
+        case 'day': toast('烛龙睁眼——天亮了。睡着的都醒了。'); sfx('bell'); break;
+        case 'wake': num(e.x, e.y, '醒了', 'dim', -16); break;
+        case 'tongue': num(e.x, e.y, '！', 'crit', -24); sfx('bell'); toast('老蟾鼓起腮帮子——要伸舌头了！按「冲」躲开', true, 1800); break;
+        case 'tongued': sfx('whoosh'); shake('mapw', 2); break;
+        case 'tonguemiss': num(e.x, e.y, '没卷着', 'dim', -16); break;
       }
     }
   }
@@ -601,7 +685,7 @@
   function goalsHud() {
     const S = GAME.S, b = $('#goals'); if (!b || !S.goals) return;
     b.innerHTML = `<i>目标</i>` + S.goals.map(g => `<span class="${g.done ? 'ok' : ''}">${g.done ? '✓' : '·'} ${GAME.goalText(g)}${g.done ? '' : ` <b>${g.n}/${g.need}</b>`}</span>`).join('');
-    b.style.display = S.ready ? 'none' : '';
+    b.style.display = S.ready || S.tut ? 'none' : '';
   }
   function goalsBox() {
     const S = GAME.S;
@@ -619,8 +703,8 @@
       if (isNew) card(e.key);
       return;
     }
-    if (e.how === 'gulp') {
-      gulpSnd(P.cN); gulpBig(); stopUntil = chompT + 70; punchT = chompT;
+    if (e.how === 'gulp' || e.how === 'pounce') {
+      gulpSnd(P.cN); gulpBig(); stopUntil = chompT + (e.how === 'pounce' ? 90 : 70); punchT = chompT;
       fxs.push({ k: 'stamp', x: e.x, y: e.y, t0: chompT, dur: 900 });
       for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 120; fxs.push({ k: 'ink', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: 1.5 + Math.random() * 3, t0: chompT, dur: 600 + Math.random() * 300 }); }
       const m = { sp: e.key, el: e.el, s: e.s, boss: 0 }, art = ART.monArt(m);
@@ -630,7 +714,45 @@
     }
     META.codex[e.key] = (META.codex[e.key] || 0) + 1;
     if (isNew) card(e.key);
-    else if (!toastBusy() && e.how === 'gulp') toast(`吞下 ${e.name} · ${e.el}灵 +${e.ling}`);
+    else if (!toastBusy() && (e.how === 'gulp' || e.how === 'pounce')) toast(`${e.sneak ? '趁它睡着，' : ''}吞下 ${e.name} · ${e.el}灵 +${e.ling}`);
+  }
+  // ---------- 异兽现世 ----------
+  function omenFx(e) {
+    const O = OMENS[e.k], sp = SPECIES[O.sp];
+    sfx('gong'); shake('mapw', 2);
+    const b = $('#mbig'); if (b) { b.textContent = `天下${O.n}`; b.className = 'mbig'; void b.offsetWidth; b.className = 'mbig on omen'; }
+    card2(`${sp.n}现世`, O.q, O.src + ' · ' + O.d);
+    toast(`${dirOf(e.x, e.y)}边出现了${sp.n}——${O.n}。吞了它，大补一口${e.k === 'rang' ? '，还多挑一样吞噬之力' : ''}。`, false, 4200);
+    tip('omen', '异兽现世：《山海经》里写着「见则天下……」的，隔一阵出来一只（头上「兆」字，屏幕边蓝箭头指着），地图跟着变一分钟：大水、大旱、大疫、大兵、大穰。吞了它，变故马上平息，经验三倍。');
+    ombar();
+  }
+  function omenEndFx(e) {
+    const O = OMENS[e.k];
+    toast(e.got ? O.got : `${O.n}过去了`, false, 2600); if (e.got) sfx('legend');
+    if (e.k === 'shui' && !e.got) setTimeout(() => toast('水退了：没游回去的鱼搁在泥上，大一点的也能一口吞。'), 2700);
+    ombar();
+  }
+  // 地图底下那一条：哪一种变故、还剩多久
+  function ombar() {
+    const el = $('#omb'), S = GAME.S; if (!el || !S) return;
+    const om = S.omen; if (!om) { if (el.classList.contains('on')) el.className = 'omb'; return; }
+    const O = OMENS[om.k];
+    if (el.dataset.k !== om.k || !el.classList.contains('on')) { el.dataset.k = om.k; el.innerHTML = `<b>天下${O.n}</b><span>${esc(O.d)}</span><u><i></i></u>`; el.className = 'omb on'; }
+    el.querySelector('u i').style.width = clamp(om.t / om.T * 100, 0, 100) + '%';
+  }
+  function nightFx(n) {
+    sfx('bell');
+    toast(`烛龙闭眼——入夜了。看得近了；文鳐出来夜飞，发着光${n ? `；${n} 只大家伙睡着了，摸过去偷吞` : ''}。凶的更凶。`, false, 4400);
+    if (!META.tips.night) card2('烛龙闭眼', ZHULONG.q, ZHULONG.src + ' · 昼一会儿，夜一会儿');
+    tip('night', '夜里：看得近、凶的看得更远跑得更快、天敌来得勤。比你大、又不是凶的那些会睡着（头上「z」），碰上去算偷袭——大不了几级的直接扑住吞掉，再大的进战斗也是它先愣着。冲得太响会把它吵醒。');
+  }
+  function dayTick() {
+    const el = $('#zl2'), S = GAME.S; if (!el || !S) return;
+    const Z = ZHULONG, c = Z.day + Z.night, t = (S.clock || 0) % c, night = GAME.isNight();
+    const left = night ? c - t : Z.day - t, tot = night ? Z.night : Z.day;
+    el.classList.toggle('n', night); el.classList.toggle('off', !!S.tut);
+    const b = el.querySelector('b'); if (b.textContent !== (night ? '夜' : '昼')) b.textContent = night ? '夜' : '昼';
+    el.querySelector('i').style.setProperty('--p', (clamp(left / tot, 0, 1) * 360).toFixed(0) + 'deg');
   }
   function learnFx(e) {
     const d = SKILLS[e.id];
@@ -648,7 +770,7 @@
       dangerSeen.add(m.id);
       num(m.x, m.y, '！', 'crit', -20);
       toast(`${GAME.mname(m)}（体型 ${m.s}）盯上你了${GAME.relOf(m) >= 3 ? '，比你大，快跑' : ''}。`, true);
-      tip('red', '红圈的比你大，被它碰上就要打一场硬仗。拖着跑开，追一阵它就没兴趣了。');
+      tip('red', '红圈的比你大三级以上，被它碰上就要进战斗打一场硬仗。拖着跑开（或者按「冲」），追一阵它就没兴趣了。');
     }
   }
   function zoneCheck(first) {
@@ -658,6 +780,57 @@
     const w = $('#mapw'); if (!w) return;
     const d = document.createElement('div'); d.className = 'zone'; d.innerHTML = `${PAINT.JING[z]}<i>${z}</i>`;
     w.appendChild(d); setTimeout(() => d.remove(), 2700);
+  }
+
+  // ---------- 新手引导：第一局开头一步一步带，做到了自己翻下一步 ----------
+  const TUT = [
+    { t: '拇指按住地图往哪拖就往哪游。游到一群<b>绿名字</b>的小东西边上，它们自己就被吸进嘴里。', done: S => S.stats.fry >= 8, aim: 'flock' },
+    { t: '小东西扎堆的时候，按右下的<b>「吸」</b>：一大圈一口气吸进来。', done: S => (S.stats.bigsucks || 0) >= 1, btn: 'm-suck', aim: 'flock' },
+    { t: '脚下<b>绿圈</b>的异兽比你小很多：碰一下就一口吞。', done: S => S.stats.gulps >= 1, aim: 'gulp', skip: 30 },
+    { t: '<b>白圈</b>、<b>黄圈</b>的和你差不多大：撞上去，扑住咬几口，也吞了。', done: S => (S.stats.pounces || 0) >= 1, aim: 'pounce', skip: 40 },
+    { t: '按右下的<b>「冲」</b>：往前冲一截，撞上去算你先手；被追的时候也靠它跑。', done: S => (S.stats.dashes || 0) >= 1, btn: 'm-dash' },
+    { t: '<b>红圈</b>的比你大三级以上，碰上要进战斗、打得苦，先躲着走。一直吃，体型长到 10 就能蜕变。', done: (S, el) => el > 8 },
+  ];
+  let gStep = -1, gT = 0;
+  function guideStart() { if (!GAME.S || !GAME.S.tut) return; gStep = 0; gT = performance.now(); guideRender(); }
+  function guideRender() {
+    const el = $('#guide'); if (!el || gStep < 0) return;
+    const g = TUT[gStep];
+    el.innerHTML = `<i>引导 ${gStep + 1}/${TUT.length}</i><span>${g.t}</span><button id="g-skip">跳过</button>`; el.className = 'guide on'; const mw = $('#mapw'); if (mw) mw.classList.add('tut');
+    $('#g-skip').onclick = e => { e.stopPropagation(); guideEnd(1); };
+    for (const id of ['m-suck', 'm-dash']) { const b = $('#' + id); if (b) b.classList.toggle('tut', g.btn === id); }
+    goalsHud();
+  }
+  function guideTick() {
+    const S = GAME.S; if (gStep < 0 || !S) return;
+    if (!S.tut) { guideEnd(); return; }
+    const g = TUT[gStep], el = (performance.now() - gT) / 1000;
+    if (g.done(S, el) || (g.skip && el > g.skip)) {
+      gStep++; gT = performance.now();
+      if (gStep >= TUT.length) { guideEnd(); return; }
+      sfx('ding'); guideRender();
+    }
+  }
+  function guideEnd(skipped) {
+    gStep = -1; GAME.endTut(); META.tutDone = 1; saveMeta();
+    const el = $('#guide'); if (el) el.className = 'guide'; const mw = $('#mapw'); if (mw) mw.classList.remove('tut');
+    for (const id of ['m-suck', 'm-dash']) { const b = $('#' + id); if (b) b.classList.remove('tut'); }
+    goalsHud(); toast(skipped ? '跳过引导。天敌、异兽现世、昼夜从现在开始都会来。' : '引导完了。从现在起：天敌、异兽现世、昼夜都会来。', false, 3600);
+  }
+  // 引导指着的那个：最近一群吃得动的 / 一只绿圈 / 一只能扑的
+  function guideAim() {
+    if (gStep < 0) return null;
+    const g = TUT[gStep], S = GAME.S, P = S.P; if (!g.aim) return null;
+    let best = null, bd = 1e9;
+    if (g.aim === 'flock') {
+      const c = {}; for (const q of S.fry) { if (!GAME.visible(q.x, q.y) || !GAME.fryEd(q)) continue; const o = c[q.f] || (c[q.f] = { n: 0, x: 0, y: 0 }); o.n++; o.x += q.x; o.y += q.y; }
+      for (const k in c) { const o = c[k], x = o.x / o.n, y = o.y / o.n, d = Math.hypot(x - P.x, y - P.y); if (o.n >= 3 && d > 0.8 && d < bd) { bd = d; best = { x, y }; } }
+    } else for (const m of S.mons) {
+      if (m.hp <= 0 || m.boss || !GAME.visible(m.x, m.y)) continue;
+      const ok = g.aim === 'gulp' ? GAME.gulpable(m) : !GAME.gulpable(m) && GAME.canBrawl(m); if (!ok) continue;
+      const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = { x: m.x, y: m.y - GAME.mSize(m) * 0.5 }; }
+    }
+    return best;
   }
 
   // ---------- 摇杆：拇指按哪儿哪儿就是中心；点一下 = 走过去 / 追它 ----------
@@ -745,7 +918,7 @@
     joy = null; pendIn = {};
     const host = $('#app .scr');
     bt = document.createElement('div'); bt.className = 'bt';
-    bt.innerHTML = `<div class="bf"><canvas id="bcv"></canvas><div class="bfx" id="bfx"></div><button class="tunb" id="tunb">吞</button><button class="shanb" id="shanb"><i></i><b>闪</b></button><div class="bbig" id="bbig"></div></div>
+    bt.innerHTML = `<div class="bf"><canvas id="bcv"></canvas><div class="bfx" id="bfx"></div><button class="tunb" id="tunb">吞</button><button class="shanb" id="shanb"><i></i><b>闪</b></button><div class="bbig" id="bbig"></div><div class="swal" id="swal"><b id="sw-t"></b><u><i></i></u><button id="sw-b">挣</button><small>连按！挣出来它会愣住</small></div></div>
       <div class="btoast"><div id="btoast"></div></div>
       <div class="bp"><div class="bhpw"><i></i><span id="bhp"></span></div><div class="br1"><button class="ultb" id="ultb"><i></i><b></b></button>
         <button class="wp" id="b-auto"></button><button class="wp" id="b-spd"></button><button class="wp" id="b-flee">逃</button></div>
@@ -757,14 +930,16 @@
     $('#tunb', bt).onclick = () => { bCmd.push({ k: 'tun' }); };
     $('#ultb', bt).onclick = () => bCmd.push({ k: 'ult' });
     $('#shanb', bt).addEventListener('pointerdown', e => { e.preventDefault(); bCmd.push({ k: 'dodge' }); });
+    $('#swal', bt).addEventListener('pointerdown', e => { e.preventDefault(); bCmd.push({ k: 'mash' }); const b = $('#sw-b'); if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } });
     $('#b-auto', bt).onclick = () => { SET.auto = SET.auto ? 0 : 1; saveSet(); GAME.S.B.auto = !!SET.auto; btBtns(); if (SET.auto) toast2('自动出招：有招就放，对面蓄力先打断，残血自己吞。凶性大招还是你来按。'); };
     $('#b-spd', bt).onclick = () => { SET.bspd = SET.bspd === 2 ? 1 : 2; saveSet(); btBtns(); };
     $('#b-flee', bt).onclick = () => bCmd.push({ k: 'flee' });
-    bcv.addEventListener('pointerdown', e => { const r = bcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const f = GAME.alive().find(q => { const p = foePos(q); return Math.hypot(p[0] - x, p[1] - y + p[2] * 0.4) < p[2] * 0.6; }); if (f) bCmd.push({ k: 'target', id: f.id }); });
+    bcv.addEventListener('pointerdown', e => { if (GAME.S.B && GAME.S.B.swal) { bCmd.push({ k: 'mash' }); return; } const r = bcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const f = GAME.alive().find(q => { const p = foePos(q); return Math.hypot(p[0] - x, p[1] - y + p[2] * 0.4) < p[2] * 0.6; }); if (f) bCmd.push({ k: 'target', id: f.id }); });
     sfx('boss');
-    if (B.first) setTimeout(() => { if (bt) { big('先手', '#ffd75a'); } }, 120);
+    if (B.first) setTimeout(() => { if (bt) { big(B.sneak ? '偷袭' : '先手', '#ffd75a'); } }, 120);
+    if (B.foeFirst) setTimeout(() => { if (bt) { big('被卷', '#ff7a5a'); } }, 120);
     const names = B.foes.map(f => f.name).join('、');
-    toast2(`遇上 ${names}`);
+    toast2(B.sneak ? `${names}还在睡——先咬！` : B.foeFirst ? `被${names}的舌头卷过去了，它先咬` : `遇上 ${names}`);
     tip('battle', '战斗里自动咬，招牌要你按（左上角写「断」的能打断对面蓄力）。对面气血打到三成以下，中间亮「吞」字，按了整只吞下：学招快一倍、经验多三成。打不过就「逃」。');
     btGo();
   }
@@ -833,6 +1008,7 @@
       const dd = bAnim.get('d' + f.id);
       if (dd) { const k = (now - dd.t0) / 420; if (k >= 1) { bAnim.delete('d' + f.id); continue; } const [px, py] = mePos(); ox = (px - fx) * k * k; oy = (py - fs * 0.4 - fy) * k * k; sc = 1 - k * 0.8; a = 1 - k * 0.4; }
       const bob = Math.sin(t * 2.2 + f.id) * 2;
+      if (B.swal && B.swal.id === f.id) sc *= 1.1 + 0.05 * Math.sin(t * 14);
       x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(fx, fy, fs * 0.36, fs * 0.09, 0, 0, 7); x.fill();
       if (f.id === B.target && !f.dead) { x.strokeStyle = '#ff5a3a'; x.lineWidth = 2; x.setLineDash([5, 4]); x.beginPath(); x.ellipse(fx, fy, fs * 0.44, fs * 0.12, 0, 0, 7); x.stroke(); x.setLineDash([]); }
       if (f.ch) { x.fillStyle = `rgba(255,200,80,${0.18 + 0.12 * Math.sin(t * 10)})`; x.beginPath(); x.ellipse(fx, fy - fs * 0.45, fs * 0.55, fs * 0.6, 0, 0, 7); x.fill(); }
@@ -855,7 +1031,8 @@
     x.strokeStyle = 'rgba(240,212,138,.9)'; x.lineWidth = 2; x.beginPath(); x.ellipse(px, py, ps * 0.42, ps * 0.12, 0, 0, 7); x.stroke();
     const dig = B.st.dig > 0;
     const dg = B.dodgeT > 0, sx2 = dg ? -ps * 0.28 : 0;
-    if (!dig) { drawParts(bctx, P, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, 1, true, t); drawB(ART.formArt(P.form), 1, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, B.st.dodge > 0 || dg ? 0.5 : 1, flash(0)); drawParts(bctx, P, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, 1, false, t); }
+    if (B.swal) { /* 在它肚子里，看不见你 */ }
+    else if (!dig) { drawParts(bctx, P, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, 1, true, t); drawB(ART.formArt(P.form), 1, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, B.st.dodge > 0 || dg ? 0.5 : 1, flash(0)); drawParts(bctx, P, px + lx + sx2, py + ly + Math.sin(t * 2) * 2, ps, 1, false, t); }
     else { x.fillStyle = 'rgba(60,40,20,.8)'; x.beginPath(); x.ellipse(px, py - 6, ps * 0.3, ps * 0.1, 0, 0, 7); x.fill(); }
     // 招的光：一道线 / 一圈
     bFx = bFx.filter(f => now - f.t0 < f.dur);
@@ -896,7 +1073,7 @@
         case 'dodge': sfx('whoosh'); break;
         case 'dodged': { bnum(mp(), e.big ? '闪开·破绽' : '闪开', 'crit'); if (e.big) { big('闪', '#7ad0ff'); shake('bcv', 1); } sfx('rare'); tip('dodge', '「闪」：按下后半秒内对面咬过来就躲开，还反咬一口；躲开的是蓄力大招，它还会愣一下、露出破绽。对面蓄力时「闪」会发亮。'); break; }
         case 'cast': { const d = SKILLS[e.id], [ax, ay] = mp(), [bx, by] = fp(e.tid); if (['hou', 'qunyao', 'leiming', 'bingxi'].includes(e.id)) bFx.push({ k: 'ring', a: [BW / 2, BH * 0.42], col: SK_COL[d.el], t0: performance.now(), dur: 420 }); else if (!['yin', 'zuandi'].includes(e.id)) bFx.push({ k: 'line', a: [ax, ay], b: [bx, by], col: SK_COL[d.el], t0: performance.now(), dur: 320 }); sfx(SK_SND[e.id] || 'magic'); big(d.n, SK_COL[d.el]); break; }
-        case 'charge': { const f = B.foes.find(q => q.id === e.id); if (f && (f.boss || f.hunter || f.s >= P.lv + 2)) { toast2(`${f.name}在蓄力：${e.n}${hasCtl() ? '——用写「断」的招打断它' : ''}`); sfx('bell'); } break; }
+        case 'charge': { const f = B.foes.find(q => q.id === e.id); if (f && (f.boss || f.hunter || f.s >= P.lv + 2)) { const d = FOE_ULT[e.k]; toast2(`${f.name}在蓄力「${e.n}」${d ? '：' + d.d : ''}——${hasCtl() ? '用「断」的招打断，或者' : ''}看准了按「闪」`); sfx('bell'); } break; }
         case 'fcast': big(e.n || '!', '#ff7a5a'); sfx('boss'); break;
         case 'cut': bnum(fp(e.id), '断！破绽', 'big'); sfx('gong'); shake('bf', 2); big('断', '#ff8a5a'); break;
         case 'limp': bnum(fp(e.id), '瘫了！', 'big'); break;
@@ -908,6 +1085,11 @@
         case 'ult': big(e.n, '#ffcf5a'); sfx('legend'); shake('bf', 2); bFx.push({ k: 'ring', a: [BW / 2, BH * 0.42], col: '#ffcf5a', t0: performance.now(), dur: 600 }); break;
         case 'phit': break;
         case 'bmsg': toast2(e.s); break;
+        case 'fheal': bnum(fp(e.id), '+' + e.d, 'heal'); sfx('heal'); break;
+        case 'swallowed': { const w = $('#swal'); if (w) { $('#sw-t').textContent = `在${e.name}肚子里`; w.className = 'swal on'; } sfx('crunch'); shake('bf', 2); tip('swal', '被一口吞进肚子：连按「挣」（点屏幕哪儿都算），四秒里按够了就撑开它的肚子钻出来，它会愣住、露破绽；按不够掉三成气血被吐出来。开着自动出招会帮你按，但按得慢。'); break; }
+        case 'mash': { const w = GAME.S.B && GAME.S.B.swal, u = $('#swal u i'); if (w && u) u.style.width = clamp(e.n / e.need * 100, 0, 100) + '%'; if (!e.auto) sfx('click'); break; }
+        case 'burst': { const w = $('#swal'); if (w) w.className = 'swal'; big('破腹而出', '#ffd75a'); shake('bf', 2); sfx('legend'); break; }
+        case 'spat': { const w = $('#swal'); if (w) w.className = 'swal'; big('被吐出来', '#ff7a5a'); shake('bf', 1); sfx('thud'); break; }
         case 'fled': sfx('whoosh'); break;
         case 'win': sfx('win'); break;
         case 'dead': sfx('lose'); break;
@@ -938,7 +1120,8 @@
     const cd = B.cd || {};
     bt.querySelectorAll('.bk[data-id]').forEach(b => { const v = cd[b.dataset.id] || 0, em = b.querySelector('em'); const on = v > 0.05; b.classList.toggle('cd', on); em.textContent = on ? (v >= 1 ? Math.ceil(v) : v.toFixed(1)) : ''; });
     const r = Math.round(S.P.rage), ub = $('#ultb'); if (ub) { ub.classList.toggle('full', r >= 100); ub.querySelector('i').style.width = r + '%'; ub.querySelector('b').textContent = r >= 100 ? ULTS[GAME.ultKey()].n : `凶性 ${r}`; }
-    const tb = $('#tunb'); if (tb) tb.style.display = B.tun && !B.end ? '' : 'none';
+    const tb = $('#tunb'); if (tb) tb.style.display = B.tun && !B.end && !B.swal ? '' : 'none';
+    const sw = $('#swal'); if (sw && !B.swal && sw.classList.contains('on')) sw.className = 'swal';
     const sb = $('#shanb'); if (sb) { const hot = GAME.alive().some(f => f.ch), c = Math.max(0, B.dodgeCd || 0) / 2.5; sb.classList.toggle('hot', hot && c === 0); sb.firstChild.style.height = (c * 100) + '%'; }
     // 你的血条（在招式牌上面那一行）
     const ps = GAME.pstat(); bt.style.setProperty('--php', clamp(S.P.hp / ps.hp * 100, 0, 100) + '%');
@@ -1047,6 +1230,7 @@
       <div class="zpg">${book.map(cell).join('') || '<p class="tip">还没学会招。吞下东西就学会它身上那一招。</p>'}</div><p class="tip" id="zpd"></p>`}
       </div>`, { max: '90%' });
     m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => meBox(b.dataset.t));
+    const sl = m.querySelector('[data-scroll]'); if (sl) sl.onclick = e => { e.preventDefault(); scrollBox(); };
     m.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
       const id = b.dataset.z, d = SKILLS[id], P2 = GAME.S.P;
       $('#zpd', m).innerHTML = `<b>${d.n}</b>（${d.t === 'act' ? `手动按，冷却 ${Math.max(2, d.cd - 0.5 * ((GAME.bookLv(id) || 1) - 1))} 秒${d.ctl ? '，能打断蓄力' : ''}` : '一直生效'}）：${d.d}`;
@@ -1065,7 +1249,7 @@
     const next = Object.keys(PARTS).filter(id => !P.parts.includes(id) && (pp[id] || 0) > 0).sort((a, b) => (pp[b] || 0) - (pp[a] || 0)).slice(0, 5);
     const who = id => Object.keys(PART_SRC).filter(k => PART_SRC[k].includes(id) && SPECIES[k]).map(k => SPECIES[k].n).slice(0, 4).join('、');
     const bs = Object.keys(P.boons || {}).filter(k => P.boons[k]);
-    return `<div class="q" style="margin:4px 0 8px;font-size:17px">${esc(GAME.selfDesc())}<small>你此刻的样子</small></div>
+    return `<div class="q" style="margin:4px 0 8px;font-size:17px">${esc(GAME.selfDesc())}<small>你此刻的样子 · <a href="#" data-scroll="1" style="color:#9a2a14">我的异兽图</a></small></div>
       <div class="gh" style="color:#5a1a0c">身上的部件 <small style="color:#7a6248">最多三样</small></div>
       <div class="yb">${[0, 1, 2].map(slot).join('')}</div>
       ${next.length ? `<div class="gh" style="color:#5a1a0c">快长出来的</div><div class="yb">${next.map(id => { const need = P.pDecl[id] != null ? P.pDecl[id] + 40 : P.parts.length < PART_SLOTS ? PART_LV[0] : PART_LV[0] * 2; return `<div class="yb-s n"><img class="spr" src="${SPR.url('pt_' + id)}" width="28" height="28"><div><b>${PARTS[id].n}</b><u style="--w:${Math.min(100, (pp[id] || 0) / need * 100)}%"></u><i>${Math.floor(pp[id] || 0)}/${need} · 吞${who(id)}……</i></div></div>`; }).join('')}</div>` : ''}
@@ -1085,13 +1269,14 @@
     for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
       const i = ty * n + tx, seen = S.seen[i], t = S.tiles[i];
       let col = EC2[GAME.zoneAt(tx, ty)];
-      if (t === GAME.T_WATER || t === GAME.T_DEEP) col = t === GAME.T_DEEP ? '#1a3a5a' : '#2a5a8a'; else if (t === GAME.T_WALL) col = '#2a2018'; else if (t === GAME.T_SPRING) col = '#7af0e0';
+      if (t === GAME.T_WATER || t === GAME.T_DEEP || t === GAME.T_FLOOD) col = t === GAME.T_DEEP ? '#1a3a5a' : t === GAME.T_FLOOD ? '#5a8aaa' : '#2a5a8a'; else if (t === GAME.T_DRY) col = '#b89a68'; else if (t === GAME.T_WALL) col = '#2a2018'; else if (t === GAME.T_SPRING) col = '#7af0e0';
       x.fillStyle = col; x.globalAlpha = seen ? (t === GAME.T_WALL || t === GAME.T_WATER ? 1 : 0.55) : 0.12; x.fillRect(tx * 4, ty * 4, 4, 4);
     }
     x.globalAlpha = 1;
     const mark = (tx, ty, ch) => { x.fillStyle = '#b9321f'; x.fillRect(tx * 4 - 8, ty * 4 - 8, 16, 16); x.fillStyle = '#ffe9c9'; x.font = '12px "Ma Shan Zheng",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, tx * 4, ty * 4 + 1); };
     const b = S.mons.find(q => q.boss === 1); if (b && S.bossSeen) mark(b.home.x, b.home.y, '霸');
     if (S.stage === 5) for (const g of S.mons) if (g.boss === 2) mark(g.home.x, g.home.y, '凶');
+    const omM = S.omen && S.mons.find(q => q.id === S.omen.id); if (omM) { x.fillStyle = '#2a5a8a'; x.fillRect(omM.x * 4 - 8, omM.y * 4 - 8, 16, 16); x.fillStyle = '#ffe9c9'; x.font = '12px "Ma Shan Zheng",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('兆', omM.x * 4, omM.y * 4 + 1); }
     x.fillStyle = '#ff3a2a'; x.fillRect(P.x * 4 - 4, P.y * 4 - 4, 8, 8); x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(P.x * 4 - 4.5, P.y * 4 - 4.5, 9, 9);
     c.onclick = e => { const r = c.getBoundingClientRect(); pendIn.goto = [clamp((e.clientX - r.left) / r.width * n, 0.5, n - 0.5), clamp((e.clientY - r.top) / r.height * n, 0.5, n - 0.5)]; closeModal(); };
   }
@@ -1110,13 +1295,17 @@
     $('#m-spd', m).onclick = () => { SET.bspd = SET.bspd === 2 ? 1 : 2; saveSet(); menuBox(); };
     $('#m-codex', m).onclick = () => { saveRun(); codexScreen(); };
     $('#m-title', m).onclick = () => { saveRun(); closeModal(); titleScreen(); };
-    $('#m-new', m).onclick = () => confirmBox('重开一局？', '现在这一局会丢掉，从小虫开始。', '重开', startNew);
+    $('#m-new', m).onclick = () => confirmBox('重开一局？', '现在这一局会丢掉，从小虫开始。', '重开', diffBox);
   }
   function helpBox() {
     modal(`<h3>怎么玩</h3><div class="sbody">
       <p><b>游：</b>拇指按住地图往哪拖就往哪游，松手就停。点地面走过去，点一只就追上去。</p>
       <p><b>吞：</b>满地成群的小东西（文鳐、灌灌、赤鱬、耳鼠……都是《山海经》里的），靠近了就被吸进嘴里，隔着水也吸得过来。一口一口吃，身子一点一点变大，镜头跟着往外拉。第一次吞到一种，底下会弹出它在《山海经》里的原文。</p>
-      <p><b>吃小的，躲大的：</b>每只脚下一个圈：<span class="grn">绿</span>的比你小很多，碰到就一口吞；<span style="color:#7a6a50">白</span>的比你小、<span class="amb">黄</span>的和你差不多，碰上要打一场；<span class="red">红</span>的比你大，躲着走。凶的会追你，追一阵追不上就算了。</p>
+      <p><b>吃小的，扑中的，躲大的：</b>每只脚下一个圈：<span class="grn">绿</span>的比你小很多，碰到就一口吞；<span style="color:#7a6a50">白</span>的比你小、<span class="amb">黄</span>的和你差不多：撞上去在地图上扑住咬几口就吞了（比你大不到三级的都这样，不进战斗）；<span class="red">红</span>的比你大三级以上，碰上进战斗、是硬仗，先躲着走。凶的会追你，追一阵追不上就算了。</p>
+      <p><b>异兽现世：</b>《山海经》里写着「见则天下……」的异兽，隔一阵出来一只（头上「兆」字，屏幕边蓝箭头），地图跟着变一分钟：夫诸出则<b>大水</b>（池塘漫开，鱼群涌上来，水退了鱼搁浅）、鸣蛇出则<b>大旱</b>（水干了，泥上的鱼大一点也一口吞，它还追你）、蜚出则<b>大疫</b>（异兽全病了，你站进疫气掉血）、朱厌出则<b>大兵</b>（异兽互相厮杀，到处是打残的）、狡出则<b>大穰</b>（小东西多一半，吞了狡多挑一样吞噬之力）。吞了兆兽，变故马上平息，经验三倍。</p>
+      <p><b>烛龙昼夜：</b>「视为昼，瞑为夜」。右上角的「昼／夜」印转一圈换一次。夜里看得近，文鳐发光夜飞；凶的更凶、天敌来得勤；比你大的、不凶的会睡着（头上「z」），摸过去算偷袭：大不了几级的直接扑住吞了。</p>
+      <p><b>霸主的绝活：</b>老蟾伸舌头把你卷过去（看见它鼓腮就「冲」开）；枭阳一笑你跟着愣住；巴蛇、饕餮把你一口吞进肚里——连按「挣」破腹而出；窫窳啼哭回血。看见蓄力条：打断，或者按「闪」。</p>
+      <p><b>难度：</b>开局挑「平常／凶险／炼狱」。越难，吞噬之力多一样可选、部件长得快，通关了图鉴上那个形态盖「险」「狱」的印。</p>
       <p><b>战斗：</b>上下对阵，自动咬，招牌你来按（写「断」的能打断对面蓄力）。对面打到残血亮「吞」字，按下去整只吞下：学招快一倍、经验多三成。咬人、挨咬攒凶性，满了放大招。打不过就「逃」。嫌麻烦就开「自动出招」：有招就放、蓄力先打断、残血自己吞；大招还是你按。</p>
       <p><b>冲、吸：</b>地图右下两颗按钮。「冲」往前冲两格多，冲的时候不挨打、吸得远，撞上要打的算你先手（它先愣一下，你第一口咬双倍）；也是甩天敌的办法。「大吸」一秒多里吸的那一圈大一倍多，一大片小东西一口气吸进来。</p>
       <p><b>吞什么长什么：</b>吞够同一类异兽，身上就长出它的部件：鸟翼（走得快、飞过外海）、鱼鳍、多尾（吸得远）、龟甲（挨打少）、角、虎牙、长臂、人面、蛇尾（咬上带毒）、马蹄、一目。最多带三样，接着吞同一类长到二重、三重。「卷 → 异变」里有你此刻的样子，按《山海经》的写法写出来。</p>
@@ -1175,7 +1364,7 @@
       <p>蜕下一层皮，回到巢里。体型掉一级${S.P.lv <= st.lv[0] ? '（已经是这一蜕最小，不再掉）' : `（${S.P.lv} → ${S.P.lv - 1}）`}，这一级攒的经验没了；地图、吃过的、学会的招都还在。</p>
       <div class="btns"><button class="pp s" id="d-go">蜕皮再来</button><button class="wp" id="d-new">重开一局</button></div>`, { noBack: 1, mid: 1 });
     $('#d-go', m).onclick = () => { GAME.revive(); saveRun(); fog(); hud(); mks(); mirror(); closeModal(); toast('回到巢里了。先隐身几秒，凶物看不见你。'); };
-    $('#d-new', m).onclick = () => confirmBox('重开一局？', '从小虫开始。', '重开', startNew);
+    $('#d-new', m).onclick = () => confirmBox('重开一局？', '从小虫开始。', '重开', diffBox);
   }
 
   // ---------- 蜕变 ----------
@@ -1250,36 +1439,91 @@
     const d = document.createElement('div'); d.className = 'stcard';
     d.innerHTML = `<span>${'一二三四五'[k - 1]}蜕</span><b>${st.title}</b><p>${esc(st.say)}</p><button class="pp s" style="width:60%;max-width:240px">去吞</button>`;
     scrEl.appendChild(d);
-    d.querySelector('button').onclick = () => { d.remove(); go(); if (k === 5) tip('great', '另外四只上古凶兽各守一方，地图上的「凶」字就是它们的巢。先长大一点再去：比它大三四级比较稳。它们蓄力的大招一定要打断。'); };
+    d.querySelector('button').onclick = () => { d.remove(); go(); if (GAME.S.tut && gStep < 0) guideStart(); if (k === 5) tip('great', '另外四只上古凶兽各守一方，地图上的「凶」字就是它们的巢。先长大一点再去：比它大三四级比较稳。它们蓄力的大招一定要打断。'); };
     void after;
+  }
+
+  // ---------- 我的异兽图：一张竖着的古卷（你的样子、身上的部件、山海经体的一段话、这一局的数），方便截图转发 ----------
+  function wrapText(x, str, maxW) { const out = []; let line = ''; for (const ch of str) { if (x.measureText(line + ch).width > maxW && line && !'，。、；：！？」）'.includes(ch)) { out.push(line); line = ''; } line += ch; } if (line) out.push(line); return out; }
+  function beastScroll(done) {
+    const S = GAME.S, P = S.P, f = FORMS[P.form], W = 720, H = 1200;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    PAINT.paper(x, W, H, 1);
+    x.strokeStyle = '#2b2118'; x.lineWidth = 5; x.strokeRect(24, 24, W - 48, H - 48); x.lineWidth = 1.5; x.strokeRect(36, 36, W - 72, H - 72);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#2b2118'; x.font = '400 92px "Ma Shan Zheng",serif'; x.fillText(f.n, W / 2, 142);
+    x.fillStyle = '#6a4a2a'; x.font = '600 24px "Noto Serif SC",serif'; x.fillText(done ? '吞山海 · 山海之主' : `吞山海 · ${'一二三四五'[S.stage - 1]}蜕 · ${STAGES[S.stage - 1].title}`, W / 2, 184);
+    // 画像：一面圆镜，里面远山、海，你站在正中
+    const cx = W / 2, cy = 455, R = 225;
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.clip();
+    x.fillStyle = '#efe6cf'; x.fillRect(cx - R, cy - R, R * 2, R * 2);
+    const z = f.el || '木'; x.globalAlpha = 0.55; for (let i = 0; i < 4; i++) PAINT.mountain(x, cx - R + i * R * 0.7, cy + 40, R * 0.8, 90 + (i % 2) * 40, z, 0.4 + 0.15 * i, false); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(163,192,200,.9)'; x.fillRect(cx - R, cy + 120, R * 2, R); PAINT.waves(x, cx - R, cy + 120, R * 2, R, 'rgba(34,66,92,.3)');
+    x.fillStyle = 'rgba(43,33,24,.22)'; x.beginPath(); x.ellipse(cx, cy + 150, 120, 20, 0, 0, 6.283); x.fill();
+    const sz = 300, BY = cy + 152, art = ART.formArt(P.form), flip = ART.faceR(art.spr), cv = ART.get(art.spr, art.tint, { flip: !flip });
+    x.imageSmoothingEnabled = false;
+    drawParts(x, P, cx, BY, sz, -1, true, 0.2);
+    if (cv) x.drawImage(cv, cx - sz / 2, BY - sz, sz, sz);
+    drawParts(x, P, cx, BY, sz, -1, false, 0.2);
+    x.imageSmoothingEnabled = true;
+    x.restore();
+    x.strokeStyle = '#2b2118'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, R, 0, 6.283); x.stroke();
+    x.strokeStyle = 'rgba(43,33,24,.4)'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, R + 9, 0, 6.283); x.stroke();
+    // 山海经体的一段：其状如……名曰……
+    x.fillStyle = '#2b2118'; x.font = '400 40px "Ma Shan Zheng",serif';
+    const lines = wrapText(x, GAME.selfDesc(), W - 150); let y = 745;
+    for (const l of lines.slice(0, 3)) { x.fillText(l, W / 2, y); y += 52; }
+    x.fillStyle = '#7a5a36'; x.font = '600 20px "Noto Serif SC",serif'; x.fillText('——《吞山海·异兽志》', W / 2 + 150, y - 12);
+    // 一路蜕过来
+    const rt = S.stats.route, n = rt.length, gap = 110, x0 = W / 2 - (n - 1) * gap / 2, ry = y + 70;
+    x.imageSmoothingEnabled = false;
+    rt.forEach((fid, i) => { const a = ART.formArt(fid), c2 = ART.get(a.spr, a.tint, { flip: !ART.faceR(a.spr) }); if (c2) x.drawImage(c2, x0 + i * gap - 34, ry - 64, 68, 68); x.fillStyle = '#3a2614'; x.font = '400 24px "Ma Shan Zheng",serif'; x.fillText(FORMS[fid].n, x0 + i * gap, ry + 24); if (i < n - 1) { x.fillStyle = '#8a6a3a'; x.font = '600 20px "Noto Sans SC",sans-serif'; x.fillText('→', x0 + i * gap + gap / 2, ry - 24); } });
+    x.imageSmoothingEnabled = true;
+    // 数
+    const st = S.stats, eat = st.kills + st.fry, cells = [['用时', Math.round(st.playMs / 60000) + ' 分'], ['吞了', eat + ' 只'], ['最长连吞', st.maxCombo], ['扑咬', st.pounces || 0], ['兆兽', (st.omenGot || 0) + '/' + (st.omens || 0)], ['死过', st.deaths + ' 次']];
+    const gy = ry + 78;
+    cells.forEach(([k, v], i) => { const col = i % 3, row = Math.floor(i / 3), X = W / 2 + (col - 1) * 200, Y = gy + row * 62; x.fillStyle = '#7a5a36'; x.font = '600 19px "Noto Sans SC",sans-serif'; x.fillText(k, X, Y); x.fillStyle = '#2b2118'; x.font = '700 30px "Noto Sans SC",sans-serif'; x.fillText(String(v), X, Y + 34); });
+    // 印：难度、日期
+    const D = DIFFS[S.diff | 0], sealAt = (X, Y, s2, txt, fs) => { x.save(); x.translate(X, Y); x.rotate(-0.12); x.fillStyle = '#b2341e'; x.fillRect(-s2 / 2, -s2 / 2, s2, s2); x.strokeStyle = 'rgba(255,233,201,.6)'; x.lineWidth = 3; x.strokeRect(-s2 / 2 + 5, -s2 / 2 + 5, s2 - 10, s2 - 10); x.fillStyle = '#ffe9c9'; x.font = `400 ${fs}px "Ma Shan Zheng",serif`; x.textBaseline = 'middle'; x.fillText(txt, 0, 3); x.restore(); };
+    sealAt(W - 110, 112, 78, D.seal || '吞', 54);
+    const d = new Date(); x.fillStyle = '#7a5a36'; x.font = '600 18px "Noto Serif SC",serif'; x.textAlign = 'left'; x.fillText(`${D.n} · ${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`, 60, H - 60);
+    x.textAlign = 'right'; x.fillText('吞山海', W - 60, H - 60);
+    return c;
+  }
+  function saveImg(c) {
+    try { const a = document.createElement('a'); a.download = '吞山海-我的异兽图.png'; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); } catch (e) { toast('存不了：长按图片存到相册。'); }
+  }
+  // 局中也能看：卷 → 异变 → 我的异兽图
+  function scrollBox() {
+    const c = beastScroll(false);
+    const m = modal(`<h3>我的异兽图 <small>长按图片存到相册</small></h3><div class="sbody" style="text-align:center"><img class="won-img" style="max-height:58vh" src="${c.toDataURL('image/png')}" alt=""></div><div class="btns"><button class="pp s" id="sc-save">存图</button></div>`, { mid: 1 });
+    $('#sc-save', m).onclick = () => saveImg(c);
   }
 
   // ---------- 通关 ----------
   function wonScreen() {
-    const S = GAME.S;
-    const ms = S.stats.playMs; META.wins++; const nb = !META.best || ms < META.best; if (nb) META.best = ms;
+    const S = GAME.S, dif = S.diff | 0;
+    const ms = S.stats.playMs; META.wins++; const bd = META.bestD || (META.bestD = {}); if (META.best && bd[0] == null) bd[0] = META.best;
+    const nb = !bd[dif] || ms < bd[dif]; if (nb) bd[dif] = ms; if (!dif && (!META.best || ms < META.best)) META.best = ms;
+    const clr = META.clr || (META.clr = {}); clr[S.P.form] = Math.max(clr[S.P.form] || 0, dif + 1);
     const rec = META.rec || (META.rec = {}), eat = S.stats.kills + S.stats.fry, nc = S.stats.maxCombo > (rec.combo || 0), ne = eat > (rec.eat || 0);
     if (nc) rec.combo = S.stats.maxCombo; if (ne) rec.eat = eat; saveMeta();
     LS.del('tsh_run');
-    const route = S.stats.route.map(fid => `<div class="rp">${holder(ART.formArt(fid), 46)}<b>${FORMS[fid].n}</b></div>`).join('<i>→</i>');
+    const c = beastScroll(true);
+    const news = [nb && `${DIFFS[dif].n}最快`, ne && '吞得最多', nc && '最长连吞'].filter(Boolean);
     show('end', `<div class="endsc">
-      <div class="ti-plq" style="position:relative;left:auto;top:auto;transform:none"><b class="bf">山海之主</b><span>四方凶兽，尽入你腹</span></div>
-      <div class="route">${route}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
-        <span class="tag">用时 <b>${Math.round(ms / 60000)}</b> 分钟${nb ? ' <b style="color:#c0281a">新纪录</b>' : ''}</span><span class="tag">吞了 <b>${eat}</b> 只${ne ? ' <b style="color:#c0281a">新纪录</b>' : ''}</span><span class="tag">最长连吞 <b>${S.stats.maxCombo}</b>${nc ? ' <b style="color:#c0281a">新纪录</b>' : ''}</span>
-        <span class="tag">异变 <b>${S.P.parts.map(id => PARTS[id].n).join('、') || '无'}</b></span>
-        <span class="tag">一口吞 <b>${S.stats.gulps}</b></span><span class="tag">吞字收尾 <b>${S.stats.tuns}</b></span><span class="tag">打了 <b>${S.stats.battles}</b> 场</span><span class="tag">霸主 <b>${S.stats.bosses}</b>/4</span><span class="tag">死过 <b>${S.stats.deaths}</b> 次</span><span class="tag">学会 <b>${Object.keys(S.P.book).length}</b> 招</span></div>
-      <span class="seal" style="width:54px;height:54px;font-size:36px;transform:rotate(-8deg)">通</span>
-      <div style="width:80%;max-width:300px;display:flex;flex-direction:column;gap:8px"><button class="pp" id="w-new">再吞一回<span class="seal">始</span></button><button class="wp" id="w-ti">回标题</button></div>
+      <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%"><img class="won-img" id="w-img" src="${c.toDataURL('image/png')}" alt="我的异兽图"></div>
+      <p style="margin:0;font:600 12.5px 'Noto Serif SC',serif;color:#e6d6b8;text-align:center">${news.length ? `<b style="color:#ffb04a">新纪录：${news.join('、')}</b> · ` : ''}长按图片存到相册，转给朋友看</p>
+      <div style="width:100%;max-width:380px;display:grid;grid-template-columns:1fr 1.3fr auto;gap:8px;align-items:center"><button class="pp s" id="w-save">存图</button><button class="pp s" id="w-new">再吞一回</button><button class="wp" id="w-ti">返回</button></div>
     </div>`);
-    $('#w-new').onclick = startNew; $('#w-ti').onclick = titleScreen;
+    $('#w-save').onclick = () => saveImg(c); $('#w-new').onclick = diffBox; $('#w-ti').onclick = titleScreen;
   }
 
   // ================= 图鉴 =================
   function codexScreen() {
     closeModal();
     const cell = (key, art, name, el, cnt, known) => `<button class="dc ${known ? '' : 'no'}" data-k="${key}">${el ? `<span class="ce" style="background:${EC[el]}"></span>` : ''}${cnt ? `<span class="ct">${cnt}</span>` : ''}${holder(art, 44, known ? null : { sil: [24, 18, 14] })}<b>${known ? name : '？？'}</b></button>`;
-    const forms = Object.keys(FORMS).map(fid => cell('f:' + fid, ART.formArt(fid), FORMS[fid].n, FORMS[fid].el, 0, META.forms[fid])).join('');
+    const forms = Object.keys(FORMS).map(fid => { const cl = (META.clr || {})[fid]; return cell('f:' + fid, ART.formArt(fid), FORMS[fid].n, FORMS[fid].el, 0, META.forms[fid]).replace('</button>', cl ? `<i class="seal cs">${['通', '通', '险', '狱'][cl]}</i></button>` : '</button>'); }).join('');
     const bosses = Object.keys(BOSSES).map(k => { const B = BOSSES[k]; return cell('b:' + k, { spr: B.spr, tint: B.tint || null }, B.n, null, META.codex[B.id] || 0, META.codex[B.id]); }).join('');
     const monCell = k => { const sp = SPECIES[k]; return cell('s:' + k, { spr: sp.spr, tint: sp.ti || null }, sp.n, sp.el, META.codex[k] || 0, META.codex[k]); };
     const jd = jingDone();
@@ -1297,7 +1541,7 @@
   function codexCard(key) {
     const [t, k] = key.split(':');
     let name, art, q, src, say, extra = '', known;
-    if (t === 'f') { const f = FORMS[k]; known = META.forms[k]; name = f.n; art = ART.formArt(k); q = f.q; src = f.src; say = f.say; extra = f.el ? `${elChip(f.el)} ${'一二三四五'[f.st - 1]}蜕的形态 · 天生「${f.skill ? SKILLS[f.skill].n : '无'}」` : '开局的样子'; }
+    if (t === 'f') { const f = FORMS[k], cl = (META.clr || {})[k]; known = META.forms[k]; name = f.n; art = ART.formArt(k); q = f.q; src = f.src; say = f.say; extra = (f.el ? `${elChip(f.el)} ${'一二三四五'[f.st - 1]}蜕的形态 · 天生「${f.skill ? SKILLS[f.skill].n : '无'}」` : '开局的样子') + (cl ? ` · <b style="color:#9a2a14">以它通关过（${DIFFS[cl - 1].n}）</b>` : ''); }
     else if (t === 'b') { const B = BOSSES[k]; known = META.codex[B.id]; name = B.n; art = { spr: B.spr, tint: B.tint || null }; q = B.q; src = B.src; say = B.say; extra = `${'一二三四五'[k - 1]}蜕的霸主 · 体型 ${B.s}`; }
     else { const sp = SPECIES[k]; known = META.codex[k]; name = sp.n; art = { spr: sp.spr }; q = sp.q; src = sp.src; say = sp.say; extra = sp.food ? `体型 ${sp.s[0]}–${sp.s[1]} · 成群出没，${sp.swim ? '只在水里，站在岸边就能吸上来' : sp.fly ? '会飞，水上也有' : '在地上跑'} · 碰到就吸进嘴里，不用打` : `体型 ${sp.s[0]}–${sp.s[1]} · ${sp.el ? '只在' + EL_SHAN[sp.el] + ' ' + elChip(sp.el) : '五方都有'}${sp.sk ? ` · 吞了能学「${SKILLS[sp.sk].n}」` : ''}`; }
     modal(`<div class="ic"><div class="pic">${holder(art, 64, known ? null : { sil: [24, 18, 14] })}</div><div><h3>${known ? esc(name) : '？？'}</h3><p style="margin:0">${known ? extra : '还没见过'}</p></div></div>
@@ -1309,7 +1553,7 @@
   window.addEventListener('pagehide', () => { if (scr === 'game') saveRun(); });
 
   // 测试用：截图脚本从这里摆局面
-  window.__sh = { draw: t => draw(t), dbg: () => ({ drawn, raf, bt: !!bt, bRaf, mask: !!document.querySelector('.mask'), scr, paused: scr === 'game' ? paused() : null }), GAME, gameScreen, titleScreen, codexScreen, evoBox, meBox, mapBox, offerBox, deadBox, wonScreen, infoBox, helpBox, tapAt, cam: () => cam(), TS: () => TS, hud, mks, buildTerrain, resize, fog, META, ceremony, stageCard, openBattle, closeBattle, go, SET, bcmd: c => bCmd.push(c) };
+  window.__sh = { draw: t => draw(t), dbg: () => ({ drawn, raf, bt: !!bt, bRaf, mask: !!document.querySelector('.mask'), scr, paused: scr === 'game' ? paused() : null }), GAME, gameScreen, titleScreen, codexScreen, evoBox, meBox, mapBox, offerBox, deadBox, wonScreen, infoBox, helpBox, tapAt, cam: () => cam(), TS: () => TS, hud, mks, buildTerrain, resize, fog, META, ceremony, stageCard, openBattle, closeBattle, go, SET, bcmd: c => bCmd.push(c), drawParts };
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (scr === 'ti') drawTitle($('#tisc')); });
   titleScreen();

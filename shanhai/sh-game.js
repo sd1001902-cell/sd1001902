@@ -16,7 +16,8 @@ var GAME = (function () {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   // ---------- 地图（地形还是按格子生成，人和妖物可以停在格子之间） ----------
-  const T_FLOOR = 0, T_WALL = 1, T_WATER = 2, T_SPRING = 3, T_NEST = 4, T_DEEP = 5;   // DEEP：五蜕四周的大海，不会水的过不去
+  const T_FLOOR = 0, T_WALL = 1, T_WATER = 2, T_SPRING = 3, T_NEST = 4, T_DEEP = 5, T_FLOOD = 6, T_DRY = 7;   // DEEP：五蜕四周的大海，不会水的过不去；FLOOD：大水漫上来的地；DRY：大旱干了的池底
+  const isWet = t => t === T_WATER || t === T_FLOOD;
   const st = () => STAGES[S.stage - 1];
   const idx = (x, y) => y * S.n + x;
   const inb = (x, y) => x >= 0 && y >= 0 && x < S.n && y < S.n;
@@ -76,7 +77,7 @@ var GAME = (function () {
 
   // ---------- 数值 ----------
   const expOf = s => 6 * Math.pow(1.13, s);
-  const needOf = lv => Math.round(expOf(lv) * (lv >= 40 ? 29 : 44) * Math.min(1, 0.2 + lv * 0.08));
+  const needOf = lv => Math.round(expOf(lv) * (lv >= 40 ? 32 : 49) * Math.min(1, 0.2 + lv * 0.08));
   const potOf = lvl => 1 + 0.3 * ((lvl || 1) - 1);
   function bookLv(id) { const c = (S.P.book || {})[id] || 0; return c >= SK_STEP[3] ? 3 : c >= SK_STEP[2] ? 2 : c >= SK_STEP[1] ? 1 : 0; }
   // 带在身上（上阵四招 + 天生一招）才算数
@@ -98,11 +99,13 @@ var GAME = (function () {
     out.hp = Math.round(out.hp); out.atk = Math.round(out.atk); out.def = Math.round(out.def);
     return out;
   }
+  const DF = () => DIFFS[(S && S.diff) | 0] || DIFFS[0];
   function spOf(m) { if (m.boss === 1) return BOSSES[m.bst]; if (m.boss === 2) return FORMS[m.sp]; return SPECIES[m.sp]; }
   function mstat(m) {
     const sp = spOf(m), mm = (!m.boss && sp && sp.m) || {}, b = m.boss ? (m.boss === 2 ? GREAT_M : BOSSES[m.bst].m) : {};
     const k = q => (mm[q] || 1) * (b[q] || 1);
-    return { hp: Math.round((10 + 5.5 * m.s) * k('hp')), atk: Math.round((3.5 + 1.7 * m.s) * k('atk')), def: Math.round((1.5 + 0.9 * m.s) * k('def')) };
+    const sick = S.omen && S.omen.k === 'yi' && !m.boss && !m.omen ? 0.65 : 1;   // 大疫：异兽全病了
+    return { hp: Math.round((10 + 5.5 * m.s) * k('hp') * DF().foeHp * sick), atk: Math.round((3.5 + 1.7 * m.s) * k('atk')), def: Math.round((1.5 + 0.9 * m.s) * k('def')) };
   }
   function mname(m) { const sp = spOf(m); if (m.boss) return sp.n; return sp.tint ? EL_SE[m.el] + sp.n : sp.n; }
   const relOf = m => m.s - S.P.lv;
@@ -117,7 +120,7 @@ var GAME = (function () {
   // 吞下一只：它身上的部件各攒几分；够了就长出来（身上满三样就问你换不换）
   function addPart(key, kind) {
     const P = S.P, src = PART_SRC[key]; if (!src) return;
-    const add = PART_PT[kind] * (1 + 0.25 * bon('yi'));
+    const add = PART_PT[kind] * (1 + 0.25 * bon('yi')) * DF().partK;
     for (const id of src) {
       const before = P.pp[id] || 0, after = before + add; P.pp[id] = after;
       const has = P.parts.indexOf(id) >= 0;
@@ -147,7 +150,7 @@ var GAME = (function () {
     if (S.boonOff) return S.boonOff;
     if (!(S.boonQ > 0)) return null;
     const pool = Object.keys(BOONS).filter(k => bon(k) < BOONS[k].max && !(k === 'tang' && (partLv('wing') || partLv('fin')))), list = [];
-    while (list.length < 3 && pool.length) list.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);
+    while (list.length < DF().boonN && pool.length) list.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);
     if (!list.length) { S.boonQ = 0; return null; }
     S.boonOff = list; return list;
   }
@@ -200,17 +203,19 @@ var GAME = (function () {
     seed = (seed >>> 0) || ((Math.random() * 4294967295) >>> 0);
     S = { v: 2, seed, rs: seed, time: 0, stage: 1, P: null, mons: [], items: [], fry: [], flocks: [], nid: 1,
       stats: { kills: 0, gulps: 0, tuns: 0, battles: 0, deaths: 0, maxCombo: 0, cuts: 0, goals: 0, events: 0, escapes: 0, playMs: 0, btime: 0, route: ['chong'], eaten: {}, great: [], bosses: 0, stTime: [], fry: 0 },
-      won: false, dead: null, ready: false, bossDone: false, offer: null, B: null, tm: { spawn: 0, item: 0, cull: 0, seen: 0, hunter: 0, ev: 0 }, events: [], goals: [], hunter: 0, meta: meta || {}, boonQ: 0 };
+      won: false, dead: null, ready: false, bossDone: false, offer: null, B: null, tm: { spawn: 0, item: 0, cull: 0, seen: 0, hunter: 0, ev: 0, omen: 0 }, events: [], goals: [], hunter: 0, meta: meta || {}, boonQ: 0,
+      diff: clamp((meta && meta.diff) | 0, 0, 2), tut: meta && meta.tut ? 1 : 0, clock: 0, night: false, omen: null };
     S.P = { x: 0, y: 0, form: 'chong', lv: 3 + ((meta && meta.jing || []).indexOf('火') >= 0 ? 1 : 0), exp: 0, cN: 0, cT: -9, hp: 1, ling: { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 }, sk: [], book: {}, inn: null, rage: 0, face: 1, inv: 0, still: 0, lastFight: -99, path: null, chase: 0,
       parts: [], pp: {}, pDecl: {}, boons: {}, cdDash: 0, cdSuck: 0, dashT: 0, bigT: 0 };
     enterStage(1);
     S.P.hp = pstat().hp;
+    if (DF().freeBoon) S.boonQ = 1;
     return S;
   }
   function enterStage(k) {
     S.stage = k; genMap();
     S.mons = []; S.items = []; S.fry = []; S.flocks = []; S.bossDone = false; S.bossSeen = 0; S.ready = false; S.stageStart = S.time; S.B = null;
-    S.events = []; S.hunter = 0; S.tm.hunter = 0; S.tm.ev = 20; makeGoals();
+    S.events = []; S.hunter = 0; S.tm.hunter = 0; S.tm.ev = 20; S.tm.omen = 0; S.omen = null; makeGoals();
     if (k < 5) placeBoss();
     else {
       placeGreat();
@@ -231,7 +236,7 @@ var GAME = (function () {
     for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1]]) { const x = nx + dx, y = ny + dy; if (tile(x, y) === T_FLOOR) { P.x = x + 0.5; P.y = y + 0.5; return; } }
   }
   const popTarget = () => Math.round(S.n * S.n * [0.085, 0.075, 0.07, 0.065, 0.06][S.stage - 1]);
-  const fryTarget = () => Math.min(380, Math.round(S.n * S.n * [0.5, 0.42, 0.36, 0.3, 0.24][S.stage - 1]));
+  const fryTarget = () => Math.min(S.omen && S.omen.k === 'rang' ? 560 : 380, Math.round(S.n * S.n * [0.5, 0.42, 0.36, 0.3, 0.24][S.stage - 1] * (S.omen && S.omen.k === 'rang' ? 1.6 : 1) * (1 + 0.15 * nightK())));
   const itemTarget = () => Math.max(3, Math.round(S.n * S.n * (S.stage === 1 ? 0.016 : 0.008)));
   function freeTile(test) {
     for (let t = 0; t < 400; t++) {
@@ -289,6 +294,7 @@ var GAME = (function () {
     if (cand.length) { const tot = cand.reduce((a, c) => a + c[1], 0); let r = R() * tot; for (const [k, w] of cand) { r -= w; if (r <= 0) { key = k; break; } } key = key || cand[0][0]; }
     else { let bd = 1e9; for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named) continue; const dd = s < sp.s[0] ? sp.s[0] - s : s > sp.s[1] ? s - sp.s[1] : 0; if (dd < bd) { bd = dd; key = k; } } s = clamp(s, SPECIES[key].s[0], SPECIES[key].s[1]); }
     const sp = SPECIES[key], m = mkMon(key, sp.named ? sp.el : el, s, p.x, p.y); fillHp(m); S.mons.push(m);
+    if (isNight() && sp.beh !== 'hunt' && R() < 0.4) m.sleep = 1;
     // 比你小的成群出现（一路吞过去才爽）；本来就成群的照旧
     const herd = s <= P.lv - 2 && sp.beh !== 'hunt' ? RI(2, 5) : (sp.pack && R() < 0.55 ? RI(1, sp.pack) : 0);
     if (herd) for (let i = 0; i < herd; i++) {
@@ -297,7 +303,9 @@ var GAME = (function () {
     }
   }
   // ---------- 成群的小东西：文鳐、灌灌、赤鱬……一群一群地游，你一靠近整群受惊乱跑 ----------
-  function fOk(sp, t) { return sp.swim ? (t === T_WATER || t === T_DEEP) : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER && t !== T_DEEP); }
+  function fOk(sp, t) { return sp.swim ? (t === T_WATER || t === T_DEEP || t === T_FLOOD) : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER && t !== T_DEEP); }
+  // 吃得动吗：比你小 2 以上；搁浅的鱼比你小就行
+  const fryEd = q => q.s <= S.P.lv - 2 || (q.beach && q.s <= S.P.lv);
   const OKF = {}; const okf = k => OKF[k] || (OKF[k] = t => fOk(SPECIES[k], t));
   // 离你远（屏幕外好几格）的先不动，省电；走近了接着动
   const farR = () => viewCols() * 0.75 + 4;
@@ -307,21 +315,21 @@ var GAME = (function () {
     const t = clamp(Math.hypot(x - S.nest.x - 0.5, y - S.nest.y - 0.5) / (S.n * 0.52), 0, 1);
     return lo + (hi - lo) * Math.pow(t, 1.2);
   }
-  function spawnFlock(init) {
+  function spawnFlock(init, ww) {
     const P = S.P, away = init ? 3 : viewCols() * 0.62 + 1.5;
-    if (S.nWater == null || S.nWaterSt !== S.stage) { S.nWaterSt = S.stage; S.nWater = 0; for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) S.nWater++; }
+    if (S.nWater == null || S.nWaterSt !== S.stage) { S.nWaterSt = S.stage; S.nWater = 0; for (let i = 0; i < S.tiles.length; i++) if (isWet(S.tiles[i])) S.nWater++; }
     const swimOk = S.flocks.filter(f => SPECIES[f.sp].swim).length < Math.floor(S.nWater / 9);
     let p = null, key = null, want = 1;
     for (let t = 0; t < 80 && !p; t++) {
       const x = RI(1, S.n - 2), y = RI(1, S.n - 2), tt = tile(x, y);
       if (tt === T_WALL || tt === T_NEST || tt === T_SPRING) continue;
-      const wet = tt === T_WATER; if (wet && !swimOk) continue;
+      const wet = isWet(tt); if (ww && !wet) continue; if (wet && !swimOk && !ww) continue;
       if (Math.hypot(x + 0.5 - P.x, y + 0.5 - P.y) < away) continue;
       if (t < 60 && S.flocks.some(f => Math.hypot(f.x - x - 0.5, f.y - y - 0.5) < 3.2)) continue;   // 群和群隔开，不挤成一堆
       // 四群里三群是你现在就吃得动的；一群按这块地方的大小来，可能还吃不动（长大了回来吃）
       want = Math.max(1, R() < 0.8 ? P.lv - RI(2, 6) : clamp(Math.round(worldSize(x + 0.5, y + 0.5)) - RI(0, 3), P.lv - 9, P.lv + 4));
       const z = zoneAt(x, y), cand = [];
-      for (const k of FOOD_KEYS) { const sp = SPECIES[k]; if (!!sp.swim !== wet || want < sp.s[0] - 1 || want > sp.s[1] + 2) continue; cand.push([k, sp.home === z ? 3 : 1]); }
+      for (const k of FOOD_KEYS) { const sp = SPECIES[k]; if (!!sp.swim !== wet || want < sp.s[0] - 1 || want > sp.s[1] + 2) continue; cand.push([k, (sp.home === z ? 3 : 1) * (k === 'wenyao' && isNight() ? 5 : 1)]); }
       if (!cand.length) continue;
       let r = R() * cand.reduce((a, c) => a + c[1], 0); for (const [k, w] of cand) { r -= w; if (r <= 0) { key = k; break; } } key = key || cand[0][0];
       p = { x: x + 0.5, y: y + 0.5 };
@@ -346,6 +354,7 @@ var GAME = (function () {
       const sp = SPECIES[f.sp], dP = Math.hypot(f.x - P.x, f.y - P.y);
       if (dP > far) continue;
       f.t -= dt;
+      if (f.beach) continue;
       if (dP < scareR && !S.B && f.s <= P.lv - 1) {   // 受惊：整群往你反方向跑
         const k = dP || 1; f.tx = f.x + (f.x - P.x) / k * 3; f.ty = f.y + (f.y - P.y) / k * 3; f.t = 1.2; f.scare = 1;
       } else if (dP < scareR * 0.9 && !S.B && f.s > P.lv - 1) {   // 比你大的群不怕你，慢慢让开，不和你挤在一起
@@ -362,7 +371,8 @@ var GAME = (function () {
     for (const q of S.fry) {
       const d = Math.hypot(q.x - P.x, q.y - P.y);
       if (d > far + 1.5) continue;
-      if (d < R0 && !S.B && q.s <= P.lv - 2) {   // 吸进嘴里：越近越快，隔着水也吸得过来（比你小 2 以上才吸得动）
+      if (q.bt != null) { q.bt -= dt; if (q.bt <= 0) { q.dead = 1; ate++; continue; } }
+      if (d < R0 && !S.B && fryEd(q)) {   // 吸进嘴里：越近越快，隔着水也吸得过来（比你小 2 以上才吸得动；搁浅的鱼比你小就行）
         q.suck += dt;
         const v = (2 + 9 * (1 - d / R0)) * (0.5 + Math.min(1, q.suck * 2.5)) * ps / 3 * (P.bigT > 0 ? 1.8 : 1);
         const k = d || 1; q.x += (P.x - q.x) / k * Math.min(d, v * dt); q.y += (P.y - q.y) / k * Math.min(d, v * dt);
@@ -371,7 +381,8 @@ var GAME = (function () {
         continue;
       }
       q.suck = 0;
-      if (q.s > P.lv - 2) {   // 吃不动的：你走过去，它们往两边让开，不和你叠在一起
+      if (q.beach) { q.a += dt * 9; continue; }   // 搁浅：在泥上扑腾
+      if (!fryEd(q)) {   // 吃不动的：你走过去，它们往两边让开，不和你叠在一起
         const sep = pSize() * 0.4 + relScale(q.s) * pSize() * 0.32;
         if (d < sep && d > 0.001) { q.x += (q.x - P.x) / d * (sep - d) * Math.min(1, dt * 10); q.y += (q.y - P.y) / d * (sep - d) * Math.min(1, dt * 10); }
       }
@@ -412,7 +423,7 @@ var GAME = (function () {
   const comboK = () => 1 + Math.min(0.3, 0.01 * (S.P.cN - 1));
   // 一只小东西值多少：按你现在这一级要多少来算——前面十几只长一级，越往后要吃得越多
   var FOOD_K = [0.3, 0.23, 0.2, 0.19, 0.18];
-  const fryExp = q => needOf(S.P.lv) / (12 + S.P.lv * 1.2) * clamp(1 + (q.s - S.P.lv + 2) * 0.08, 0.5, 1) * FOOD_K[S.stage - 1];
+  const fryExp = q => needOf(S.P.lv) / (12 + S.P.lv * 1.2) * clamp(1 + (q.s - S.P.lv + 2) * 0.08, 0.5, q.beach ? 1.3 : 1) * FOOD_K[S.stage - 1] * (S.omen && S.omen.k === 'rang' ? 1.25 : 1);
   function spawnItem(init) {
     const P = S.P, p = freeTile((x, y) => S.items.every(it => Math.hypot(it.x - x, it.y - y) > 2) && (init || Math.hypot(x - P.x, y - P.y) > viewCols() * 0.6));
     if (p) S.items.push({ x: p.x, y: p.y, el: zoneAt(p.x, p.y) });
@@ -422,6 +433,7 @@ var GAME = (function () {
   const natSwim = () => form().el === '水' || ['bifang', 'feiyi', 'dijiang'].includes(S.P.form);
   function pCanWalk(t) { if (t === T_WALL) return false; if (t === T_DEEP) return natSwim() || !!partLv('wing') || !!partLv('fin'); if (t === T_WATER) return true; return true; }
   function mCanWalk(m, t) { if (t === T_WALL) return false; if (t === T_WATER || t === T_DEEP) { const sp = spOf(m); return !!(sp.fly || sp.swim || (m.el === '水' && m.boss === 2)); } return true; }
+  const mWade = m => { if (tileAt(m.x, m.y) !== T_FLOOD) return 1; const sp = spOf(m); return sp.fly || sp.swim ? 1 : 0.6; };
   function blocked(x, y, r, ok) {
     for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) {
       if (ok(tile(tx, ty))) continue;
@@ -470,7 +482,25 @@ var GAME = (function () {
   }
 
   // ---------- 视野 ----------
-  const sight = () => viewCols() * 0.62 + (S.P ? 0.8 * partLv('eye') + 0.6 * bon('yan') : 0);
+  const sight = () => (viewCols() * 0.62 + (S.P ? 0.8 * partLv('eye') + 0.6 * bon('yan') : 0)) * (1 - 0.3 * nightK());
+  // ---------- 烛龙昼夜：烛龙睁眼是昼，闭眼是夜 ----------
+  function nightK() {
+    if (!S || S.tut) return 0;
+    const Z = ZHULONG, c = Z.day + Z.night, t = (S.clock || 0) % c;
+    if (t < Z.day - Z.fade) return 0; if (t < Z.day) return (t - (Z.day - Z.fade)) / Z.fade;
+    if (t < c - Z.fade) return 1; return (c - t) / Z.fade;
+  }
+  const isNight = () => nightK() > 0.5;
+  function clockTick(dt) {
+    if (S.tut) return;
+    S.clock = (S.clock || 0) + dt;
+    const n = isNight();
+    if (n !== !!S.night) {
+      S.night = n;
+      if (n) { let k = 0; for (const m of S.mons) if (!m.boss && !m.hunter && !m.omen && m.beh !== 'hunt' && R() < 0.55) { m.sleep = 1; k++; } S.stats.nights = (S.stats.nights || 0) + 1; ev({ t: 'night', n: k }); }
+      else { for (const m of S.mons) m.sleep = 0; ev({ t: 'day' }); }
+    }
+  }
   function updateSeen() {
     const r = sight(), P = S.P;
     for (let y = Math.floor(P.y - r); y <= P.y + r; y++) for (let x = Math.floor(P.x - r); x <= P.x + r; x++) if (inb(x, y) && Math.hypot(x + 0.5 - P.x, y + 0.5 - P.y) <= r) S.seen[idx(x, y)] = 1;
@@ -479,7 +509,7 @@ var GAME = (function () {
 
   // ---------- 天敌：隔一阵来一只比你大一截的，一路追你，甩掉它或者被它拖进硬仗 ----------
   function spawnHunter() {
-    const P = S.P, want = P.lv + RI(6, 8);
+    const P = S.P, want = P.lv + RI(6, 8) + DF().hunterUp;
     let key = null, bd = 1e9;
     for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named || sp.beh !== 'hunt' || sp.fly) continue; const d = want < sp.s[0] ? sp.s[0] - want : want > sp.s[1] ? want - sp.s[1] : 0; if (d < bd) { bd = d; key = k; } }
     if (!key) return;
@@ -491,7 +521,8 @@ var GAME = (function () {
   }
   function hunterTick(dt) {
     const P = S.P;
-    if (!S.hunter) { S.tm.hunter += dt; if (S.tm.hunter > (S.stage === 1 ? 110 : 80) && !S.B) { S.tm.hunter = -R() * 40; spawnHunter(); } return; }
+    if (S.tut) return;
+    if (!S.hunter) { S.tm.hunter += dt * (isNight() ? 1.35 : 1); if (S.tm.hunter > (S.stage === 1 ? 110 : 80) * DF().hunterT && !S.B) { S.tm.hunter = -R() * 40 * DF().hunterT; spawnHunter(); } return; }
     const m = S.mons.find(q => q.id === S.hunter);
     if (!m) { S.hunter = 0; return; }
     m.life -= dt;
@@ -548,6 +579,7 @@ var GAME = (function () {
     cut:    { d: n => `打断对面蓄力 ${n} 次`, n: [2, 3, 3, 4, 4] },
     escape: { d: () => '甩掉一次天敌', n: [1, 1, 1, 1, 1] },
     event:  { d: n => `拿下 ${n} 处奇遇`, n: [1, 2, 2, 2, 2] },
+    omen:   { d: () => '吞下一只兆兽', n: [1, 1, 1, 1, 1] },
   };
   function makeGoals() {
     const keys = Object.keys(GOALS), pick = [];
@@ -594,16 +626,18 @@ var GAME = (function () {
       if (Math.hypot(tx - P.x, ty - P.y) < 0.2) { P.path = null; ev({ t: 'arrive' }); }
       else[jx, jy] = dirTo(P, tx, ty, pCanWalk);
     }
-    const tw = tileAt(P.x, P.y), wet = tw === T_WATER || tw === T_DEEP;
-    const wade = tw === T_WATER && !natSwim() && !partLv('wing') && !partLv('fin') && !bon('tang');   // 蹚水：慢一半
+    if (P.brawl) { jx = 0; jy = 0; }   // 扑咬的那一下站住
+    const tw = tileAt(P.x, P.y), wet = isWet(tw) || tw === T_DEEP;
+    const wade = isWet(tw) && !natSwim() && !partLv('wing') && !partLv('fin') && !bon('tang');   // 蹚水：慢一半
     P.wade = wade ? 1 : 0;
     // 冲：0.2 秒冲出去两格半，冲的时候不挨打、吸得远；撞上要打的算你先手
-    if (inp.dash && !(P.cdDash > 0) && !(P.dashT > 0)) {
+    if (inp.dash && !(P.cdDash > 0) && !(P.dashT > 0) && !P.brawl) {
       let dx = jx, dy = jy; const dm = Math.hypot(dx, dy);
       if (dm < 0.2) { const t2 = P.chase ? S.mons.find(q => q.id === P.chase) : null; if (t2) { dx = t2.x - P.x; dy = t2.y - P.y; } else if (P.path) { dx = P.path[0] - P.x; dy = P.path[1] - P.y; } else { dx = P.face; dy = 0; } }
       const k2 = Math.hypot(dx, dy) || 1; P.dashV = [dx / k2, dy / k2]; P.dashT = 0.2; P.cdDash = dashCd(); P.inv = Math.max(P.inv, 0.25); P.dashHit = 1;
       if (Math.abs(dx) > 0.1) P.face = dx > 0 ? 1 : -1;
       for (const f of S.flocks) if (Math.hypot(f.x - P.x, f.y - P.y) < 3.5) { const kk = Math.hypot(f.x - P.x, f.y - P.y) || 1; f.tx = f.x + (f.x - P.x) / kk * 4; f.ty = f.y + (f.y - P.y) / kk * 4; f.t = 1.5; f.scare = 1; }
+      for (const m of S.mons) if (m.sleep && dist(m, P) < 1.4 && R() < 0.5) { m.sleep = 0; ev({ t: 'wake', id: m.id, x: m.x, y: m.y }); }   // 冲得太响，睡着的可能被吵醒
       S.stats.dashes = (S.stats.dashes || 0) + 1; ev({ t: 'dash' });
     }
     // 大吸：一点四秒里吸的圈大一倍多、吸得更猛
@@ -626,16 +660,20 @@ var GAME = (function () {
     for (const s of S.springs) if (s.cd > 0) s.cd -= dt;
     // 妖物
     fryUpdate(dt);
-    for (const m of S.mons) monUpdate(m, dt);
+    for (const m of S.mons) { monUpdate(m, dt); if (S.B) break; }
     if (S._fd) { S._fd = 0; S.fry = S.fry.filter(q => !q.dead); }
     if (S.mons.some(m => m.hp <= 0)) S.mons = S.mons.filter(m => m.hp > 0);
-    // 碰到了：小的一口吞，别的进战斗（冲的时候撞上的，你先手）
-    if (P.inv <= 0 || P.dashT > 0) {
+    if (S.B) return EV;   // 被老蟾的舌头卷过去了
+    // 碰到了：小的一口吞；明显打得过的扑上去咬；睡着的偷袭；别的进战斗（冲的时候撞上的，你先手）
+    if (P.brawl) brawlTick(dt);
+    else if (P.inv <= 0 || P.dashT > 0) {
       const pr = pSize() * 0.32;
       for (const m of S.mons) {
-        if (m.hp <= 0) continue;
+        if (m.hp <= 0 || m.brawled) continue;
         if (dist(m, P) > pr + mSize(m) * 0.34) continue;
         if (gulpable(m)) { devour(m, 'gulp'); continue; }
+        if (canBrawl(m)) { startBrawl(m, P.dashT > 0 || m.sleep); break; }
+        if (m.sleep) { P.dashT = 0; m.sneak = 1; startBattle(m, 2); break; }
         if (P.dashT > 0 && (relOf(m) < 3 || isHostile(m) || P.chase === m.id)) { P.dashT = 0; startBattle(m, 1); break; }
         // 比你大一截、又没在追你的大家伙：碰上了只是被它拱开（你点它「硬吃」才打）
         if (relOf(m) >= 3 && !isHostile(m) && P.chase !== m.id) {
@@ -648,19 +686,19 @@ var GAME = (function () {
     // 回血：不打架三秒后每秒 1.5%，站着不动翻倍
     if (!S.B) {
       const mx = pstat().hp; let h = 0;
-      if (S.time - P.lastFight > 3) h += mx * 0.015 * (P.still > 0.6 ? 2 : 1) * (1 + 0.5 * bon('hui'));
+      if (S.time - P.lastFight > 3) h += mx * 0.015 * (P.still > 0.6 ? 2 : 1) * (1 + 0.5 * bon('hui')) * (S.omen && S.omen.k === 'han' ? 0.5 : 1);
       const z = skLv('zaisheng'); if (z) h += mx * 0.01 * potOf(z);
       if (h > 0 && P.hp < mx) P.hp = Math.min(mx, P.hp + h * dt);
     }
     // 补妖物、补灵果、换掉太小的
     S.tm.spawn += dt; if (S.tm.spawn > 1.1) { S.tm.spawn = 0; if (S.mons.length < popTarget()) spawn(false); }
-    S.tm.fry = (S.tm.fry || 0) + dt; if (S.tm.fry > 0.7) { S.tm.fry = 0; if (S.fry.length < fryTarget()) spawnFlock(false); }
+    S.tm.fry = (S.tm.fry || 0) + dt; if (S.tm.fry > (S.omen && S.omen.k === 'rang' ? 0.25 : 0.7)) { S.tm.fry = 0; if (S.fry.length < fryTarget()) spawnFlock(false, S.omen && S.omen.k === 'shui' && R() < 0.5); }
     S.tm.item += dt; if (S.tm.item > 6) { S.tm.item = 0; if (S.items.length < itemTarget()) spawnItem(false); }
-    S.tm.cull += dt; if (S.tm.cull > 3) { S.tm.cull = 0; for (const m of S.mons) if (!m.boss && m.s <= P.lv - 9 && !visible(m.x, m.y) && R() < 0.3) m.hp = 0; S.mons = S.mons.filter(m => m.hp > 0);
+    S.tm.cull += dt; if (S.tm.cull > 3) { S.tm.cull = 0; for (const m of S.mons) if (!m.boss && ((m.s <= P.lv - 9 && R() < 0.3) || m.leave) && !visible(m.x, m.y)) m.hp = 0; S.mons = S.mons.filter(m => m.hp > 0);
       for (const q of S.fry) if (q.s <= P.lv - 10 && !visible(q.x, q.y) && R() < 0.4) q.dead = 1; S.fry = S.fry.filter(q => !q.dead);
       const live = {}; for (const q of S.fry) live[q.f] = 1; S.flocks = S.flocks.filter(f => live[f.id]); }
     S.tm.seen += dt; if (S.tm.seen > 0.2) { S.tm.seen = 0; updateSeen(); }
-    hunterTick(dt); eventTick(dt);
+    hunterTick(dt); eventTick(dt); clockTick(dt); omenTick(dt);
     if (P.cN && S.time - P.cT > comboWin()) P.cN = 0;
     if (!S.ready && S.stage < 5 && P.lv >= st().lv[1]) { S.ready = true; ev({ t: 'ready' }); }
     return EV;
@@ -684,7 +722,7 @@ var GAME = (function () {
     const P = S.P, r = relOf(m);
     if (m.boss) return dist(m, P) <= 2.2 && Math.hypot(P.x - m.home.x, P.y - m.home.y) <= 5;
     if (m.hunter) return P.inv <= 0;
-    if (m.hurt) return false;
+    if (m.hurt || m.sleep || m.leave || m.brawled) return false;
     if (m.bored > 0) return false;
     if (m.beh === 'hunt') return r >= -1;
     return false;
@@ -722,8 +760,27 @@ var GAME = (function () {
   }
   function monUpdate(m, dt) {
     const P = S.P, d = dist(m, P);
+    if (m.brawled) { if (!P.brawl || P.brawl.id !== m.id) m.brawled = 0; else return; }
     if (m.bored > 0) m.bored -= dt;
     if (m.full > 0) m.full -= dt;
+    // 老蟾：舌头一卷——伸舌前愣 0.9 秒，冲开就躲过去；卷中了拖进战斗，它先咬
+    if (m.boss === 1 && m.bst === 1 && !S.B) {
+      if (m.tcd > 0) m.tcd -= dt;
+      if (m.tongue > 0) {
+        m.tongue -= dt; m.face = P.x > m.x ? 1 : -1;
+        if (m.tongue <= 0) {
+          m.tcd = 7;
+          if (d < 3.9 && P.inv <= 0 && !(P.dashT > 0) && !P.brawl) {
+            const k = d || 1, nx = m.x + (P.x - m.x) / k * 0.75, ny = m.y + (P.y - m.y) / k * 0.75;
+            if (!blocked(nx, ny, 0.28, pCanWalk)) { P.x = nx; P.y = ny; }
+            ev({ t: 'tongued', id: m.id, x: m.x, y: m.y }); startBattle(m, -1); return;
+          }
+          ev({ t: 'tonguemiss', id: m.id, x: m.x, y: m.y });
+        }
+        return;
+      }
+      if (!(m.tcd > 0) && P.inv <= 0 && d < 3.3 && d > 1.1 && relOf(m) <= 3 && visible(m.x, m.y) && !P.brawl) { m.tongue = 0.9; ev({ t: 'tongue', id: m.id, x: m.x, y: m.y }); return; }
+    }
     if (P.inv <= 0 && d < suckR() && gulpable(m)) {
       m.suck = (m.suck || 0) + dt;
       const v = (1.5 + 7 * (1 - d / suckR())) * (0.4 + Math.min(1, m.suck * 2)) * baseSpd() / 3 * (P.bigT > 0 ? 1.8 : 1), k = d || 1;
@@ -731,10 +788,11 @@ var GAME = (function () {
       return;
     }
     m.suck = 0;
-    if (d > farR() + 2 && !m.boss && !m.hunter) return;
-    const base = baseSpd();
+    if (m.sleep) return;   // 夜里睡着了：一动不动
+    if (d > farR() + 2 && !m.boss && !m.hunter && !m.omen) return;
+    const base = baseSpd() * mWade(m) * (S.omen && S.omen.k === 'yi' && !m.omen ? 0.75 : 1) * (m.beh === 'hunt' && isNight() ? 1.08 : 1);
     let tx = null, ty = null, spd = 0;
-    const sees = m.hunter ? d <= sight() + 8 : d <= (m.boss ? 3 : relOf(m) >= 3 ? 4 : 5) * (viewCols() / 8);
+    const sees = m.hunter ? d <= sight() + 8 : d <= (m.boss ? 3 : relOf(m) >= 3 ? 4 : 5) * (viewCols() / 8) * (m.beh === 'hunt' && isNight() ? 1.25 : 1) * (m.omen ? 1.4 : 1);
     if (P.inv <= 0 && sees && isHostile(m)) {
       if (m.boss && Math.hypot(m.x - m.home.x, m.y - m.home.y) > 4.5) { tx = m.home.x; ty = m.home.y; spd = 0.5; }
       else {
@@ -774,6 +832,142 @@ var GAME = (function () {
     if (Math.abs(ux) > 0.2) m.face = ux > 0 ? 1 : -1;
   }
 
+  // ---------- 扑咬：明显打得过的，不进战斗，在地图上扑上去咬两三口就吞了 ----------
+  const KF = (a, b) => a && b && KE[a] === b ? 1.2 : a && b && KE[b] === a ? 0.9 : 1;
+  const ED = (atk, def) => atk * 1.2 / (1.2 + def / Math.max(1, atk));
+  // 估一场：几秒咬死它、这几秒挨多少
+  function fightEst(m) {
+    const ps = pstat(), ms = mstat(m), pe = form().el;
+    const my = ED(ps.atk * BAT.K * (1 + 0.12 * partLv('fang')), ms.def) * KF(pe, m.el) * 1.3 / BAT.pIv;
+    const th = ED(ms.atk * BAT.K * fK(), ps.def) * KF(m.el, pe) * (1 - 0.1 * partLv('shell')) / (BAT.foeIv[m.spd] || 1.4);
+    const t = Math.min(m.hp, ms.hp) / Math.max(0.1, my);
+    return { t, cost: t * th };
+  }
+  // 比你大不到三级的（睡着的、打残了的再宽一级），又不是霸主、天敌：在地图上扑上去咬。气血不到三成就老老实实进战斗
+  const brawlR = m => relOf(m) - (m.sleep ? 1 : 0) - (m.hp < mstat(m).hp * 0.5 ? 1 : 0);
+  function canBrawl(m) {
+    if (m.boss || m.hunter || (m.omen && m.beh === 'hunt')) return false;
+    return brawlR(m) <= 2 && S.P.hp > pstat().hp * 0.3;
+  }
+  function startBrawl(m, first) {
+    if (m.sleep) { m.sneak = 1; }
+    const P = S.P, e = fightEst(m), r = brawlR(m), n = clamp(2 + Math.max(0, r + 1) - (first ? 1 : 0), 2, 5);
+    P.brawl = { id: m.id, n, k: 0, t: 0.1, hurt: e.cost * BAT.brawlK * (first ? 0.6 : 1), first: first ? 1 : 0, hp0: Math.min(m.hp, mstat(m).hp) };
+    m.brawled = 1; m.chase = 0; m.sleep = 0; P.path = null; P.chase = 0; P.dashT = 0;
+    if (Math.abs(m.x - P.x) > 0.05) P.face = m.x > P.x ? 1 : -1;
+    S.stats.brawls = (S.stats.brawls || 0) + 1;
+    ev({ t: 'brawl', id: m.id, x: m.x, y: m.y, first: P.brawl.first, n, name: mname(m) });
+  }
+  function brawlTick(dt) {
+    const P = S.P, b = P.brawl, m = S.mons.find(q => q.id === b.id);
+    if (!m || m.hp <= 0) { P.brawl = null; return; }
+    b.t -= dt; if (b.t > 0) return;
+    b.k++; b.t = 0.19;
+    addRage(4);
+    if (b.k === Math.ceil(b.n / 2) && b.hurt >= 1) { const h = Math.max(1, Math.round(b.hurt)); P.hp = Math.max(1, P.hp - h); P.lastFight = S.time; ev({ t: 'brawlhurt', d: h, x: P.x, y: P.y }); }
+    if (b.k >= b.n) { P.brawl = null; m.brawled = 0; P.inv = Math.max(P.inv, 0.3); devour(m, 'pounce'); return; }
+    const d = Math.max(1, Math.round(b.hp0 / b.n * (0.85 + R() * 0.3)));
+    m.hp = Math.max(1, m.hp - d);
+    ev({ t: 'bbite', id: m.id, x: m.x, y: m.y, d, k: b.k, n: b.n, first: b.first && b.k === 1 });
+  }
+
+  // ---------- 异兽现世，天下有变 ----------
+  function nearTile(x, y, ok) {   // 离 (x,y) 最近的、ok 的格子中心
+    const n = S.n; let best = null, bd = 1e9;
+    for (let r = 0; r < 6 && !best; r++) for (let ty = Math.floor(y) - r; ty <= Math.floor(y) + r; ty++) for (let tx = Math.floor(x) - r; tx <= Math.floor(x) + r; tx++) {
+      if (!inb(tx, ty) || !ok(tile(tx, ty))) continue; const d = Math.hypot(tx + 0.5 - x, ty + 0.5 - y); if (d < bd) { bd = d; best = { x: tx + 0.5, y: ty + 0.5 }; }
+    }
+    return best;
+  }
+  function countWater() { let k = 0; for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) k++; return k; }
+  function startOmen() {
+    const P = S.P, wat = countWater(), lairs = S.mons.filter(m => m.boss);
+    const keys = Object.keys(OMENS).filter(k => k !== S.omenLast && (wat >= 8 || (k !== 'shui' && k !== 'han')));
+    const k = PICK(keys), O = OMENS[k];
+    const p = freeTile((x, y) => { const d = Math.hypot(x - P.x, y - P.y); return d > sight() * 0.75 && d < sight() * 1.7 && lairs.every(b => Math.hypot(b.home.x - x, b.home.y - y) > 4); }) || freeTile();
+    if (!p) return;
+    const m = mkMon(O.sp, zoneAt(p.x, p.y), Math.max(2, P.lv + Math.max(0, O.up - (S.stage === 1 ? 2 : 0))), p.x, p.y);
+    m.omen = k; m.beh = O.beh; m.spd = O.spd; fillHp(m); S.mons.push(m);
+    const om = S.omen = { k, t: OMEN_DUR, T: OMEN_DUR, id: m.id, tiles: [], wt: 0 };
+    S.omenLast = k; S.stats.omens = (S.stats.omens || 0) + 1;
+    if (k === 'shui') {   // 池塘往外漫两格
+      const n = S.n, near = new Uint8Array(n * n);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (S.tiles[idx(x, y)] === T_WATER) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= 5 && inb(x + dx, y + dy)) near[idx(x + dx, y + dy)] = 1;
+      for (let i = 0; i < n * n; i++) if (near[i] && S.tiles[i] === T_FLOOR) { S.tiles[i] = T_FLOOD; om.tiles.push(i); }
+      S.nWaterSt = -1; for (let i = 0; i < 6; i++) spawnFlock(false, 1);
+    }
+    if (k === 'han') {   // 水干了
+      for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) { S.tiles[i] = T_DRY; om.tiles.push(i); }
+      S.nWaterSt = -1;
+      for (const q of S.fry) if (SPECIES[q.sp].swim && !isWet(tileAt(q.x, q.y))) q.beach = 1;
+    }
+    if (k === 'yi') {   // 疫气：几团毒雾四处飘，一团跟着蜚
+      om.clouds = [{ x: m.x, y: m.y, r: 1.8, fol: 1 }];
+      for (let i = 0; i < 4; i++) { const a = R() * 6.28, d = 2 + R() * sight() * 1.2; om.clouds.push({ x: clamp(P.x + Math.cos(a) * d, 2, S.n - 2), y: clamp(P.y + Math.sin(a) * d, 2, S.n - 2), r: 1.4 + R() * 1.2, vx: (R() - 0.5) * 0.5, vy: (R() - 0.5) * 0.5 }); }
+    }
+    if (k === 'rang') {   // 大丰收：灵果下一场
+      for (let i = 0; i < 10; i++) { const a = R() * 6.28, d = 1.5 + R() * sight(); const x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d; if (tileAt(x, y) === T_FLOOR) S.items.push({ x, y, el: zoneAt(x, y) }); }
+    }
+    ev({ t: 'omen', k, x: m.x, y: m.y, id: m.id });
+  }
+  function endOmen(got) {
+    const om = S.omen; if (!om) return; S.omen = null;
+    const k = om.k;
+    if (k === 'shui') {   // 水退了：漫上来的地变回来，没游回去的鱼搁浅
+      for (const i of om.tiles) if (S.tiles[i] === T_FLOOD) S.tiles[i] = T_FLOOR;
+      for (const q of S.fry) if (SPECIES[q.sp].swim && !isWet(tileAt(q.x, q.y)) && tileAt(q.x, q.y) !== T_DEEP) { q.beach = 1; q.bt = 30; }
+    }
+    if (k === 'han') {
+      for (const i of om.tiles) if (S.tiles[i] === T_DRY) S.tiles[i] = T_WATER;
+      for (const q of S.fry) { const t = tileAt(q.x, q.y); if (SPECIES[q.sp].swim) { if (isWet(t)) q.beach = 0; else q.bt = 25; } else if (t === T_WATER && !SPECIES[q.sp].fly) { q.beach = 1; q.bt = 20; } }
+      for (const m of S.mons) if (!mCanWalk(m, tileAt(m.x, m.y))) { const p = nearTile(m.x, m.y, t => mCanWalk(m, t)); if (p) { m.x = p.x; m.y = p.y; } }
+    }
+    S.nWaterSt = -1;
+    const m = S.mons.find(q => q.id === om.id);
+    if (m) { if (!visible(m.x, m.y)) m.hp = 0; else { m.omen = 0; m.leave = 1; m.beh = 'timid'; } S.mons = S.mons.filter(q => q.hp > 0); }
+    ev({ t: 'omenEnd', k, got: got ? 1 : 0 });
+  }
+  function omenTick(dt) {
+    if (S.tut) return;
+    const P = S.P, om = S.omen;
+    if (!om) {
+      S.tm.omen = (S.tm.omen || 0) + dt;
+      if (S.tm.omen > (S.stats.omens ? 150 : 70) && !S.B) { S.tm.omen = -R() * 60; startOmen(); }
+      return;
+    }
+    om.t -= dt;
+    const m = S.mons.find(q => q.id === om.id);
+    if (om.k === 'yi') {   // 疫气飘：站在里面掉血（掉到两成五就不掉了）
+      let inC = 0;
+      for (const c of om.clouds) {
+        if (c.fol && m) { c.x += (m.x - c.x) * Math.min(1, dt * 2); c.y += (m.y - c.y) * Math.min(1, dt * 2); }
+        else { c.x += c.vx * dt; c.y += c.vy * dt; if (c.x < 2 || c.x > S.n - 2) c.vx *= -1; if (c.y < 2 || c.y > S.n - 2) c.vy *= -1; }
+        if (Math.hypot(c.x - P.x, c.y - P.y) < c.r) inC = 1;
+      }
+      const mx = pstat().hp;
+      if (inC && P.hp > mx * 0.25) { P.hp = Math.max(mx * 0.25, P.hp - mx * 0.012 * dt); P.lastFight = S.time; om.acc = (om.acc || 0) + dt; if (om.acc > 1) { om.acc = 0; ev({ t: 'miasma', x: P.x, y: P.y }); } }
+    }
+    if (om.k === 'bing') {   // 大兵：附近的异兽两两厮杀
+      om.wt -= dt;
+      if (om.wt <= 0) {
+        om.wt = 1.1;
+        const far = farR(), cand = S.mons.filter(q => !q.boss && !q.hunter && !q.omen && !q.brawled && q.hp > 0 && dist(q, P) < far);
+        for (let tries = 0; tries < 8 && cand.length > 1; tries++) {
+          const a = PICK(cand), b = cand.filter(q => q !== a && Math.hypot(q.x - a.x, q.y - a.y) < 3.5).sort((u, v) => Math.hypot(u.x - a.x, u.y - a.y) - Math.hypot(v.x - a.x, v.y - a.y))[0];
+          if (!b) continue;
+          const big = a.s >= b.s ? a : b, sm = big === a ? b : a, gap = big.s - sm.s;
+          sm.hp -= mstat(sm).hp * clamp(0.45 + 0.1 * gap, 0.3, 1.1);
+          big.hp = Math.max(1, big.hp - mstat(big).hp * clamp(0.35 - 0.05 * gap, 0.1, 0.5));
+          big.war = sm.war = S.time; big.chase = 0; big.bored = 3;
+          if (sm.hp <= 0) { sm.hp = 1; monEat(big, sm); }
+          ev({ t: 'war', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vis: visible(a.x, a.y) ? 1 : 0 });
+          break;
+        }
+      }
+    }
+    if (om.t <= 0) endOmen(false);
+  }
+
   // ---------- 吞 ----------
   function devour(m, how) {
     const P = S.P, r = relOf(m), sp = spOf(m);
@@ -784,21 +978,24 @@ var GAME = (function () {
     if (m.boss === 1) g *= 6; if (m.boss === 2) g *= 4;
     if (how === 'tun') g *= 1.3;
     if (m.hunter) g *= 2;
-    if (how === 'gulp') { combo(); g *= comboK(); addRage(1.5); }
+    if (how === 'gulp' || how === 'pounce') { combo(); g *= comboK(); addRage(1.5); }
+    if (m.omen && S.omen && S.omen.id === m.id) { g *= 3; S.stats.omenGot = (S.stats.omenGot || 0) + 1; goalHit('omen', 1); }
+    if (m.sneak) { g *= 1.5; S.stats.sneaks = (S.stats.sneaks || 0) + 1; }
     if (m.fed >= 2) { g *= 1 + 0.1 * Math.min(5, m.fed); S.stats.steals = (S.stats.steals || 0) + 1; ev({ t: 'steal', x: m.x, y: m.y, n: m.fed }); }
     if (how === 'tun') goalHit('tun', 1);
     if (r >= 2) goalHit('big', 1);
     if (m.id === S.hunter) { S.hunter = 0; }
     const lw = skLv('lingwei'); if (lw) g *= 1 + 0.2 * potOf(lw);
-    const ling = 1 + (r >= 0 ? 1 : 0) + (sp.named ? 3 : 0) + (m.boss === 1 ? 8 : 0) + (m.boss === 2 ? 10 : 0) + (how === 'tun' ? 1 : 0);
+    const ling = 1 + (r >= 0 ? 1 : 0) + (sp.named ? 3 : 0) + (m.boss === 1 ? 8 : 0) + (m.boss === 2 ? 10 : 0) + (how === 'tun' ? 1 : 0) + (m.omen ? 4 : 0);
     P.ling[m.el] += ling;
     const ms = mstat(m), mx = pstat().hp;
-    const heal = (how === 'gulp' ? ms.hp * 0.3 : how === 'tun' ? ms.hp * 0.25 + mx * 0.05 : ms.hp * 0.12 + mx * 0.02) * (lw ? 1.5 : 1);
+    const heal = (how === 'gulp' ? ms.hp * 0.3 : how === 'tun' ? ms.hp * 0.25 + mx * 0.05 : how === 'pounce' ? ms.hp * 0.1 + mx * 0.01 : ms.hp * 0.12 + mx * 0.02) * (lw ? 1.5 : 1);
     P.hp = Math.min(mx, P.hp + heal + (how === 'tun' ? mx * 0.05 * partLv('arms') : 0));
-    S.stats.kills++; if (how === 'gulp') S.stats.gulps++; if (how === 'tun') S.stats.tuns++;
+    S.stats.kills++; if (how === 'gulp') S.stats.gulps++; if (how === 'tun') S.stats.tuns++; if (how === 'pounce') S.stats.pounces = (S.stats.pounces || 0) + 1;
     const key = m.boss === 2 ? m.sp : m.boss === 1 ? BOSSES[m.bst].id : m.sp;
     const first = !S.stats.eaten[key]; S.stats.eaten[key] = (S.stats.eaten[key] || 0) + 1;
-    ev({ t: 'eat', id: m.id, x: m.x, y: m.y, how, name: mname(m), el: m.el, ling, s: m.s, boss: m.boss, key, first, sp: m.boss ? null : m.sp });
+    ev({ t: 'eat', id: m.id, x: m.x, y: m.y, how, name: mname(m), el: m.el, ling, s: m.s, boss: m.boss, key, first, sp: m.boss ? null : m.sp, omen: m.omen || 0, sneak: m.sneak || 0 });
+    if (m.omen && S.omen && S.omen.id === m.id) { if (m.omen === 'rang') { S.boonQ = (S.boonQ || 0) + 1; ev({ t: 'boon' }); } endOmen(true); }
     if (m.boss !== 2) addPart(key, m.boss === 1 ? 'boss' : how);
     // 学招：每吞一只，它那一招多一份熟练（吞字收尾算两份）
     if (m.boss === 2) { learn(FORMS[m.sp].skill, 4, mname(m)); }
@@ -860,27 +1057,32 @@ var GAME = (function () {
     const P = S.P, foes = [m];
     if (!m.boss) for (const q of S.mons) {
       if (foes.length >= (S.stage === 1 ? 2 : BAT.maxFoes)) break;
-      if (q === m || q.boss || q.hp <= 0 || gulpable(q)) continue;
+      if (q === m || q.boss || q.hp <= 0 || gulpable(q) || q.sleep || q.brawled) continue;
       if ((q.sp === m.sp && dist(q, m) < 3) || (isHostile(q) && dist(q, P) < 2.2)) foes.push(q);
     }
-    S.B = { t: 0, foes: foes.map(mkFoe), pt: 0.5, target: m.id, tun: null, tunT: 0, end: null, st: {}, auto: !!S.autoSk, cast: 0, cd: {}, first: first ? 1 : 0, dodgeT: 0, dodgeCd: 0 };
-    if (first) { const f0 = S.B.foes[0]; f0.st.stun = 0.8 + 0.5 * partLv('horn'); f0.t += 0.5; S.B.pt = 0.15; S.B.firstMul = 2; }
+    S.B = { t: 0, foes: foes.map(mkFoe), pt: 0.5, target: m.id, tun: null, tunT: 0, end: null, st: {}, auto: !!S.autoSk, cast: 0, cd: {}, first: first > 0 ? 1 : 0, dodgeT: 0, dodgeCd: 0, swal: null };
+    m.sleep = 0;
+    if (first === 2) { const f0 = S.B.foes[0]; f0.st.stun = 2.5; f0.st.weak = 5; f0.t += 1; S.B.pt = 0.15; S.B.firstMul = 2.5; S.B.sneak = 1; }   // 偷袭睡着的
+    else if (first === -1) { const f0 = S.B.foes[0]; f0.t = 0.25; S.B.pt = 1.3; S.B.first = 0; S.B.foeFirst = 1; }   // 被舌头卷过去：它先咬
+    else if (first) { const f0 = S.B.foes[0]; f0.st.stun = 0.8 + 0.5 * partLv('horn'); f0.t += 0.5; S.B.pt = 0.15; S.B.firstMul = 2; }
     for (const id of [P.inn, ...P.sk]) if (id && SKILLS[id].t === 'act') S.B.cd[id] = SKILLS[id].cd * (0.4 + R() * 0.2);
     S.stats.battles++;
     P.path = null; P.chase = 0; P.lastFight = S.time;
-    ev({ t: 'battle', ids: foes.map(f => f.id) });
+    ev({ t: 'battle', ids: foes.map(f => f.id), sneak: first === 2 ? 1 : 0, foeFirst: first === -1 ? 1 : 0 });
   }
   function mkFoe(m) {
     const ms = mstat(m), sp = spOf(m);
-    const act = m.boss === 2 ? m.sp : m.boss === 1 ? 'boss' : (sp.sk && SKILLS[sp.sk].t === 'act' ? sp.sk : null);
+    const act = m.boss === 2 ? m.sp : m.boss === 1 ? (BOSS_SIG[m.bst] || 'boss') : (sp.sk && SKILLS[sp.sk].t === 'act' ? sp.sk : null);
     const pas = !m.boss && sp.sk && SKILLS[sp.sk].t === 'pas' ? sp.sk : null;
-    const o = { id: m.id, m, hp: Math.min(m.hp, ms.hp), mhp: ms.hp, atk: ms.atk, def: ms.def * (pas === 'yingke' ? 1.3 : 1), el: m.el, name: mname(m), s: m.s, boss: m.boss,
-      iv: BAT.foeIv[m.spd] || 1.4, t: 0.8 + R() * 0.8, act, pas, cd: 1.5 + R() * 2.5, ch: null, st: {}, dead: 0, hunter: m.hunter };
+    const hk = hpK();
+    const o = { id: m.id, m, hp: Math.min(m.hp, ms.hp) * hk, mhp: ms.hp * hk, atk: ms.atk, def: ms.def * (pas === 'yingke' ? 1.3 : 1), el: m.el, name: mname(m), s: m.s, boss: m.boss,
+      iv: BAT.foeIv[m.spd] || 1.4, t: 0.8 + R() * 0.8, act, act2: m.boss === 1 ? 'boss' : null, pas, cd: 1.5 + R() * 2.5, ch: null, st: {}, dead: 0, hunter: m.hunter };
     if (m.full > 0) { o.st.weak = 5; o.st.slow = 5; o.full = 1; }   // 刚吃撑了：动作慢、露破绽
     return o;
   }
   const alive = () => S.B.foes.filter(f => !f.dead);
-  const fK = () => BAT.fK[S.stage - 1];   // 对面咬人的力道：草泽轻一点
+  const hpK = () => BAT.hpK[S.stage - 1];   // 战斗里对面的气血按地图上的几倍算（真打起来的才是硬仗）
+  const fK = () => BAT.fK[S.stage - 1] * DF().foeDmg;   // 对面咬人的力道：草泽轻一点；难度往上乘
   function targetFoe(bite) {
     const B = S.B; let f = B.foes.find(q => q.id === B.target && !q.dead);
     if (bite && f && f.st.limp > 0) f = alive().find(q => !(q.st.limp > 0)) || null;   // 瘫在那儿等你吞的，不去咬死它
@@ -911,17 +1113,23 @@ var GAME = (function () {
   }
   // 打断蓄力：它愣一下、露出破绽（挨打多五成），你凶性 +15
   function cut(f) { if (f.ch) { f.ch = null; f.t = f.iv; f.st.stun = Math.max(f.st.stun || 0, 1.2); f.st.weak = 4; addRage(15); S.stats.cuts++; goalHit('cut', 1); ev({ t: 'cut', id: f.id }); } }
+  // 躲开这一下吗：隐身 / 钻地 / 刚按了「闪」
+  function avoid(f, big) {
+    const B = S.B;
+    if (B.st.dodge > 0 || B.st.dig > 0) { ev({ t: 'miss', id: f && f.id }); return true; }
+    // 闪：按下后半秒里挨的这一下躲开，反咬一口；躲的是蓄力大招，它还露破绽
+    if (B.dodgeT > 0 && f) {
+      B.dodgeT = 0; S.stats.dodges = (S.stats.dodges || 0) + 1;
+      ev({ t: 'dodged', id: f.id, big });
+      if (big) { f.st.weak = Math.max(f.st.weak || 0, 3); f.st.stun = Math.max(f.st.stun || 0, 0.8); addRage(10); goalHit('cut', 1); }
+      if (!f.dead) bhit(f, big ? 2 : 1.3, { by: 'counter' });
+      return true;
+    }
+    return false;
+  }
   function phurt(d, f, info) {   // 你挨打
     const P = S.P, B = S.B; info = info || {};
-    if (B.st.dodge > 0 || B.st.dig > 0) { ev({ t: 'miss', id: f && f.id }); return 0; }
-    // 闪：按下后半秒里挨的这一下躲开，反咬一口；躲的是蓄力大招，它还露破绽
-    if (B.dodgeT > 0 && !info.dot && f) {
-      B.dodgeT = 0; S.stats.dodges = (S.stats.dodges || 0) + 1;
-      ev({ t: 'dodged', id: f.id, big: info.big });
-      if (info.big) { f.st.weak = Math.max(f.st.weak || 0, 3); f.st.stun = Math.max(f.st.stun || 0, 0.8); addRage(10); goalHit('cut', 1); }
-      if (!f.dead) bhit(f, info.big ? 2 : 1.3, { by: 'counter' });
-      return 0;
-    }
+    if (!info.dot && avoid(f, info.big)) return 0;
     if (B.st.half > 0) d = Math.round(d * 0.5);
     d = Math.max(1, Math.round(d * (1 - 0.1 * partLv('shell'))));
     P.hp -= d; P.lastFight = S.time;
@@ -939,7 +1147,7 @@ var GAME = (function () {
   }
   function foeBite(f) {
     const P = S.P, ps = pstat();
-    const r = dmgCalc(f.atk * BAT.K * fK(), ps.def, f.el, form().el);
+    const r = dmgCalc(f.atk * BAT.K * fK() * (f.hunter && isNight() ? 1.1 : 1), ps.def, f.el, form().el);
     ev({ t: 'fbite', id: f.id });
     const d = phurt(r.d, f, { crit: r.crit });
     if (d && f.pas === 'duya' && R() < 0.5) S.B.st.poison = { n: 3, d: Math.max(1, Math.round(f.atk * BAT.K * 0.25)) };
@@ -957,7 +1165,11 @@ var GAME = (function () {
       case 'kui': hit(1.2); if (!(B.st.dodge > 0)) B.st.stun = 1.5; break;
       case 'xiangliu': hit(1.0); B.st.poison = { n: 5, d: Math.max(1, Math.round(f.atk * BAT.K * 0.35)) }; break;
       case 'dijiang': if (!(B.st.dodge > 0)) { B.st.stun = 2; ev({ t: 'bmsg', s: '帝江扇动四翼——你脑子里一团浑沌。' }); } break;
-      case 'taotie': if (!(B.st.dodge > 0) && P.hp < ps.hp * 0.35) { ev({ t: 'bmsg', s: '饕餮张开大口——' }); P.hp = 0; pDown(f); } else hit(2.0); break;
+      case 'taotie': if (!avoid(f, 1)) swallow(f); break;
+      case 'tunxiang': if (!avoid(f, 1)) swallow(f); break;
+      case 'sheju': if (hit(1.0)) { B.st.slow = 3; ev({ t: 'bmsg', s: '老蟾的舌头缠住了你——咬得慢了。' }); } break;
+      case 'xiao': if (!avoid(f, 1)) { B.st.stun = 2; ev({ t: 'bmsg', s: '枭阳一笑——你也跟着笑了起来，愣在原地。' }); } break;
+      case 'yingti': { if (hit(0.8)) B.st.slow = 3; const h = Math.round(f.mhp * 0.2); f.hp = Math.min(f.mhp, f.hp + h); ev({ t: 'fheal', id: f.id, d: h }); ev({ t: 'bmsg', s: '窫窳啼哭，声音像个婴儿——它的伤口在合拢。' }); break; }
       case 'tusi': if (!(B.st.dodge > 0)) { B.st.slow = 3; ev({ t: 'bmsg', s: f.name + '吐丝缠住了你。' }); } break;
       case 'hou': if (!(B.st.dodge > 0)) B.st.stun = 1; break;
       case 'yin': f.st.dodge = 3; break;
@@ -968,6 +1180,31 @@ var GAME = (function () {
       case 'chiji': hit(0.7); hit(0.7); hit(0.7); break;
       case 'zuandi': f.st.dodge = 2; hit(1.6); break;
       default: hit(1.4);
+    }
+  }
+  // 被吞进肚子：连按挣出来。挣出来它晕两秒、露破绽；挣不出来掉三成气血吐出来（饕餮：你不到三成五就被消化了）
+  function swallow(f) {
+    const B = S.B, tt = f.m.sp === 'taotie';
+    B.swal = { id: f.id, t: 4, T: 4, n: 0, need: tt ? 16 : 12, ac: 0, dt: 0 };
+    for (const k of ['stun', 'slow', 'dodge']) B.st[k] = 0; B.dodgeT = 0;
+    S.stats.swallowed = (S.stats.swallowed || 0) + 1;
+    ev({ t: 'swallowed', id: f.id, name: f.name, need: B.swal.need });
+  }
+  function swalTick(dt, cmd) {
+    const B = S.B, P = S.P, w = B.swal, f = B.foes.find(q => q.id === w.id);
+    if (!f || f.dead) { B.swal = null; return; }
+    if (cmd && (cmd.k === 'mash' || cmd.k === 'dodge' || cmd.k === 'tun')) { w.n++; ev({ t: 'mash', n: w.n, need: w.need }); }
+    if (B.auto) { w.ac += dt; while (w.ac >= 1 / 4.5) { w.ac -= 1 / 4.5; w.n++; ev({ t: 'mash', n: w.n, need: w.need, auto: 1 }); } }
+    w.t -= dt; w.dt += dt;
+    const mx = pstat().hp;
+    if (w.dt >= 0.5) { w.dt -= 0.5; phurt(Math.max(1, Math.round(mx * (f.boss === 2 ? 0.035 : 0.025))), null, { dot: 1 }); if (B.end) return; }
+    if (w.n >= w.need) {
+      B.swal = null; f.ch = null; f.st.stun = 2; f.st.weak = 5; S.stats.bursts = (S.stats.bursts || 0) + 1;
+      ev({ t: 'burst', id: f.id, name: f.name }); addRage(20); bhit(f, 2.5, { by: 'burst' });
+    } else if (w.t <= 0) {
+      B.swal = null;
+      if (f.m.sp === 'taotie' && P.hp < mx * 0.35) { ev({ t: 'bmsg', s: '饕餮把你消化了。' }); P.hp = 0; pDown(f); return; }
+      ev({ t: 'spat', id: f.id, name: f.name }); phurt(Math.round(mx * 0.3), f, { dot: 1 });
     }
   }
   // 你放招
@@ -1060,6 +1297,7 @@ var GAME = (function () {
     const B = S.B; if (!B || B.end) return EV;
     dt = Math.min(dt, 0.1); B.t += dt; S.stats.btime += dt;
     const P = S.P, ps = pstat();
+    if (B.swal) { swalTick(dt, cmd); if (!B.end && !alive().length) { B.end = 'win'; ev({ t: 'win' }); } return EV; }   // 在它肚子里：别的都停
     if (cmd) {
       if (cmd.k === 'skill') cast(cmd.id);
       else if (cmd.k === 'tun') tun();
@@ -1112,9 +1350,10 @@ var GAME = (function () {
         continue;
       }
       if (f.act && f.cd <= 0 && R() < (f.boss ? 0.8 : 0.7)) {
-        const ct = f.act === 'boss' || FOE_ULT[f.act] ? (FOE_ULT[f.act] || FOE_ULT.boss).t : BAT.charge;
-        f.ch = { k: f.act, t: ct, T: ct }; f.cd = f.boss ? 6 + R() * 3 : 5 + R() * 3;
-        ev({ t: 'charge', id: f.id, n: (FOE_ULT[f.act] || SKILLS[f.act]).n });
+        const ak = f.act2 && R() < 0.35 ? f.act2 : f.act;
+        const ct = ak === 'boss' || FOE_ULT[ak] ? (FOE_ULT[ak] || FOE_ULT.boss).t : BAT.charge;
+        f.ch = { k: ak, t: ct, T: ct }; f.cd = f.boss ? 6 + R() * 3 : 5 + R() * 3;
+        ev({ t: 'charge', id: f.id, n: (FOE_ULT[ak] || SKILLS[ak]).n, k: ak });
         continue;
       }
       foeBite(f);
@@ -1135,7 +1374,7 @@ var GAME = (function () {
   // 打完回地图
   function leaveBattle() {
     const B = S.B, P = S.P; if (!B) return;
-    for (const f of B.foes) if (!f.dead) { f.m.hp = Math.max(1, Math.round(f.hp)); f.m.bored = 6; f.m.chase = 0; const k = Math.max(0.1, dist(f.m, P)); f.m.x += (f.m.x - P.x) / k * 0.6; f.m.y += (f.m.y - P.y) / k * 0.6; if (!mCanWalk(f.m, tileAt(f.m.x, f.m.y))) { f.m.x -= (f.m.x - P.x) / k * 0.6; f.m.y -= (f.m.y - P.y) / k * 0.6; } }
+    for (const f of B.foes) if (!f.dead) { f.m.hp = Math.max(1, Math.round(f.hp / hpK())); f.m.bored = 6; f.m.chase = 0; const k = Math.max(0.1, dist(f.m, P)); f.m.x += (f.m.x - P.x) / k * 0.6; f.m.y += (f.m.y - P.y) / k * 0.6; if (!mCanWalk(f.m, tileAt(f.m.x, f.m.y))) { f.m.x -= (f.m.x - P.x) / k * 0.6; f.m.y -= (f.m.y - P.y) / k * 0.6; } }
     S.B = null; P.inv = 2.5; P.lastFight = S.time;
     const hm = S.mons.find(q => q.id === S.hunter); if (hm) hm.life = Math.min(hm.life, 0.1);
     if (!S.ready && S.stage < 5 && P.lv >= st().lv[1]) S.ready = true;
@@ -1170,8 +1409,8 @@ var GAME = (function () {
     if (!S || !S.dead) return false;
     const P = S.P, lo = st().lv[0];
     S.stats.deaths++;
-    if (S.B) { for (const f of S.B.foes) if (!f.dead) { f.m.hp = Math.max(1, Math.round(f.hp)); f.m.bored = 8; } S.B = null; }
-    if (P.lv > lo) P.lv--;
+    if (S.B) { for (const f of S.B.foes) if (!f.dead) { f.m.hp = Math.max(1, Math.round(f.hp / hpK())); f.m.bored = 8; } S.B = null; }
+    P.lv = Math.max(lo, P.lv - DF().deathLv);
     P.exp = 0; P.rage = 0;
     for (const m of S.mons) { m.chase = 0; }
     placeAtNest();
@@ -1189,7 +1428,9 @@ var GAME = (function () {
       const o = typeof str === 'string' ? JSON.parse(str) : str; if (!o || o.v !== 2) return false;
       S = o; S.fry = []; S.flocks = []; if (S.stats.fry == null) S.stats.fry = 0;
       const P = S.P; P.parts = P.parts || []; P.pp = P.pp || {}; P.pDecl = P.pDecl || {}; P.boons = P.boons || {}; P.dashT = 0; P.bigT = 0; S.meta = S.meta || {}; S.boonQ = S.boonQ || 0; S.boonOff = null; S.partOffer = null;
-      if (S.B) { for (const f of S.B.foes) { const m = S.mons.find(q => q.id === f.id); if (m && !f.dead) m.hp = Math.max(1, Math.round(f.hp)); } S.B = null; S.P.inv = 2; }
+      P.brawl = null; for (const m of S.mons) { m.brawled = 0; m.tongue = 0; } S.diff = S.diff | 0; S.clock = S.clock || 0; S.tm.omen = S.tm.omen || 0;
+      if (S.omen) endOmen(false);   // 读档时正赶上大水、大旱：先把地形还原，地图才画得对
+      if (S.B) { for (const f of S.B.foes) { const m = S.mons.find(q => q.id === f.id); if (m && !f.dead) m.hp = Math.max(1, Math.round(f.hp / hpK())); } S.B = null; S.P.inv = 2; }
       fillFry(true);
       return true;
     } catch (e) { return false; }
@@ -1199,9 +1440,10 @@ var GAME = (function () {
     get S() { return S; }, set S(v) { S = v; }, goalText, EVK,
     newRun, update, battleTick, leaveBattle, evolve, evoOptions, leaning, takeOffer, equip, revive, dump, load,
     partLv, bon, jing, selfDesc, takePart, boonOffer, takeBoon, comboWin, dashCd, SUCK_CD,
+    nightK, isNight, canBrawl, fightEst, brawlR, hpK, fryEd, isWet, DF, endTut: () => { if (S) S.tut = 0; }, startOmen, endOmen,
     pstat, mstat, mname, spOf, relOf, gulpable, isHostile, zoneAt, tile, tileAt, idx, visible, expOf, needOf, skLv, bookLv, potOf, form, st,
     pSize, gSize, mSize, fSize, fryExp, worldSize, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
-    T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, T_DEEP, popTarget,
+    T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, T_DEEP, T_FLOOD, T_DRY, popTarget,
   };
 })();
 if (typeof module !== 'undefined') module.exports = GAME;

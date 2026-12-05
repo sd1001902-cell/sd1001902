@@ -236,5 +236,62 @@ var PAINT = (function () {
     return c;
   }
 
-  return { TT, FT, INK, terrain, fog, resetFog, battleBg, cloud, JING };
+  // ---------- 标题页：一幅山海图——宣纸、朱日、祥云、青绿远山（五只上古凶兽站在山头上）、鱼鳞海，近处荷叶上一条小虫 ----------
+  function paper(x, W, H, tone) {
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, tone ? '#f0e7d0' : '#efe5cc'); g.addColorStop(0.55, '#e7d9b8'); g.addColorStop(1, '#d8c69d');
+    x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = x.createPattern(grain(), 'repeat'); x.fillRect(0, 0, W, H);
+    const vg = x.createRadialGradient(W / 2, H * 0.5, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(90,60,30,0)'); vg.addColorStop(1, 'rgba(90,60,30,.28)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  }
+  function waves(x, X0, Y0, W, H, col) {
+    x.save(); x.beginPath(); x.rect(X0, Y0, W, H); x.clip();
+    x.strokeStyle = col; x.lineWidth = 1.2; x.lineCap = 'round';
+    const sx = 22, sy = 12;
+    for (let r = 0, yy = Y0 + sy; yy < Y0 + H + sy; yy += sy, r++) for (let xx = X0 + (r % 2) * sx / 2; xx < X0 + W + sx; xx += sx) {
+      x.beginPath(); x.arc(xx, yy, sx * 0.48, Math.PI * 1.05, Math.PI * 1.95); x.stroke();
+      x.beginPath(); x.arc(xx, yy, sx * 0.26, Math.PI * 1.15, Math.PI * 1.85); x.stroke();
+    }
+    x.restore();
+  }
+  function title(W, H, dpr) {
+    const c = mk(Math.round(W * dpr), Math.round(H * dpr)), x = c.getContext('2d'); x.scale(dpr, dpr);
+    paper(x, W, H);
+    let s = 17; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+    // 朱日
+    const sr = Math.min(W, H) * 0.075; x.fillStyle = 'rgba(178,52,30,.86)'; x.beginPath(); x.arc(W * 0.76, H * 0.25, sr, 0, 6.283); x.fill();
+    x.strokeStyle = 'rgba(178,52,30,.35)'; x.lineWidth = 1.5; x.beginPath(); x.arc(W * 0.76, H * 0.25, sr * 1.35, 0, 6.283); x.stroke();
+    // 祥云
+    cloud(x, W * 0.16, H * 0.21, 15, 'rgba(110,128,146,.7)', 'rgba(246,240,226,.95)'); cloud(x, W * 0.58, H * 0.17, 12, 'rgba(110,128,146,.7)', 'rgba(246,240,226,.95)'); cloud(x, W * 0.9, H * 0.33, 11, 'rgba(110,128,146,.7)', 'rgba(246,240,226,.95)');
+    // 远山：五方五色，一座一座；山头上站着五只上古凶兽的墨影
+    const zs = ['水', '木', '土', '火', '金'], beasts = ['xiangliu32', 'kui32', 'taotie32', 'dijiang32', 'xingtian32'], base = H * 0.55;
+    x.globalAlpha = 0.5; for (let i = 0; i < 7; i++) mountain(x, W * (i / 6) + (r() - 0.5) * 20, base - H * 0.04, W * 0.34, H * (0.1 + r() * 0.06), zs[i % 5], r(), false);
+    x.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) {
+      const cx = W * (0.1 + i * 0.2), h = H * (0.15 + (i === 2 ? 0.05 : r() * 0.04)), k = 0.45 + r() * 0.1;
+      mountain(x, cx, base, W * 0.3, h, zs[i], k, true);
+      const sz = Math.min(W * 0.13, 56) * (i === 2 ? 1.2 : 1), cv = typeof ART !== 'undefined' && ART.get(beasts[i], null, { sil: [43, 33, 24], flip: i < 2 });
+      if (cv) { x.globalAlpha = 0.82; x.imageSmoothingEnabled = false; x.drawImage(cv, cx + (k - 0.5) * W * 0.3 * 0.25 - sz / 2, base - h - sz * 0.86, sz, sz); x.imageSmoothingEnabled = true; x.globalAlpha = 1; }
+    }
+    // 山脚一道雾
+    const mg = x.createLinearGradient(0, base - H * 0.05, 0, base + H * 0.06); mg.addColorStop(0, 'rgba(240,232,212,0)'); mg.addColorStop(0.5, 'rgba(242,235,216,.92)'); mg.addColorStop(1, 'rgba(240,232,212,0)');
+    x.fillStyle = mg; x.fillRect(0, base - H * 0.05, W, H * 0.11);
+    // 近山两座、松
+    mountain(x, W * 0.02, H * 0.72, W * 0.5, H * 0.16, '木', 0.6, true); pine(x, W * 0.08, H * 0.7, 34); pine(x, W * 0.17, H * 0.71, 26);
+    mountain(x, W * 1.0, H * 0.74, W * 0.44, H * 0.13, '水', 0.3, true);
+    // 海：鱼鳞水纹
+    const sea = H * 0.7; x.fillStyle = 'rgba(163,192,200,.85)'; x.fillRect(0, sea, W, H - sea);
+    x.fillStyle = 'rgba(43,33,24,.75)'; x.fillRect(0, sea - 1.5, W, 2);
+    waves(x, 0, sea, W, H - sea, 'rgba(34,66,92,.32)');
+    // 近处：一片荷叶，叶上一条小虫
+    const lx = W * 0.34, ly = H * 0.86, lw = W * 0.3;
+    x.fillStyle = 'rgba(43,33,24,.2)'; x.beginPath(); x.ellipse(lx, ly + 8, lw * 1.02, 16, -0.05, 0, 6.283); x.fill();
+    x.fillStyle = '#5f8f5a'; x.beginPath(); x.ellipse(lx, ly, lw, 18, -0.05, 0.25, 6.03); x.lineTo(lx, ly); x.closePath(); x.fill();
+    x.strokeStyle = INK; x.lineWidth = 1.8; x.stroke();
+    x.strokeStyle = 'rgba(43,33,24,.45)'; x.lineWidth = 1; for (let i = 0; i < 7; i++) { const a = 0.4 + i * 0.8; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx + Math.cos(a) * lw * 0.95, ly + Math.sin(a) * 17); x.stroke(); }
+    const worm = typeof ART !== 'undefined' && ART.get('sh_chong'); if (worm) { x.imageSmoothingEnabled = false; x.drawImage(worm, lx - 6, ly - 46, 48, 48); x.imageSmoothingEnabled = true; }
+    // 水草
+    x.strokeStyle = 'rgba(43,60,44,.6)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { const gx = W * (0.6 + r() * 0.38), gh = 14 + r() * 22; x.beginPath(); x.moveTo(gx, H); x.quadraticCurveTo(gx - 6, H - gh * 0.5, gx + 2, H - gh); x.stroke(); }
+    return c;
+  }
+
+  return { TT, FT, INK, terrain, fog, resetFog, battleBg, cloud, JING, title, paper, mountain, pine, waves, grain };
 })();
