@@ -232,6 +232,9 @@ var GAME = (function () {
   }
   // ---------- 成群的小东西：文鳐、灌灌、赤鱬……一群一群地游，你一靠近整群受惊乱跑 ----------
   function fOk(sp, t) { return sp.swim ? t === T_WATER : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER); }
+  const OKF = {}; const okf = k => OKF[k] || (OKF[k] = t => fOk(SPECIES[k], t));
+  // 离你远（屏幕外好几格）的先不动，省电；走近了接着动
+  const farR = () => viewCols() * 0.75 + 4;
   function spawnFlock(init) {
     const P = S.P, want = Math.max(1, P.lv - RI(2, 7));
     if (S.nWater == null || S.nWaterSt !== S.stage) { S.nWaterSt = S.stage; S.nWater = 0; for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) S.nWater++; }
@@ -259,12 +262,12 @@ var GAME = (function () {
   }
   function fillFry(init) { for (let k = 0; k < 200 && S.fry.length < fryTarget(); k++) if (!spawnFlock(init) && k > 40) break; }
   function fryUpdate(dt) {
-    const P = S.P, ps = pSpeed(), R0 = suckR(), pr = pSize() * 0.36 + 0.08, scareR = 2.2 + pSize() * 1.1;
+    const P = S.P, ps = pSpeed(), R0 = suckR(), pr = pSize() * 0.36 + 0.08, scareR = 2.2 + pSize() * 1.1, far = farR();
     const byId = {};
     for (const f of S.flocks) {
       byId[f.id] = f; f.n = 0;
       const sp = SPECIES[f.sp], dP = Math.hypot(f.x - P.x, f.y - P.y);
-      if (dP > 22) continue;
+      if (dP > far) continue;
       f.t -= dt;
       if (dP < scareR && !S.B) {   // 受惊：整群往你反方向跑
         const k = dP || 1; f.tx = f.x + (f.x - P.x) / k * 3; f.ty = f.y + (f.y - P.y) / k * 3; f.t = 1.2; f.scare = 1;
@@ -273,12 +276,12 @@ var GAME = (function () {
         for (let k = 0; k < 8; k++) { const x = f.x + (R() - 0.5) * 8, y = f.y + (R() - 0.5) * 8; if (fOk(sp, tileAt(x, y))) { f.tx = x; f.ty = y; break; } }
       }
       const dx = f.tx - f.x, dy = f.ty - f.y, dd = Math.hypot(dx, dy);
-      if (dd > 0.05) { const v = Math.min(dd, ps * (f.scare ? sp.fs : 0.18) * dt); if (!moveBy(f, dx / dd * v, dy / dd * v, t => fOk(sp, t))) f.t = 0; }
+      if (dd > 0.05) { const v = Math.min(dd, ps * (f.scare ? sp.fs : 0.18) * dt); if (!moveBy(f, dx / dd * v, dy / dd * v, okf(f.sp))) f.t = 0; }
     }
     let ate = 0;
     for (const q of S.fry) {
       const d = Math.hypot(q.x - P.x, q.y - P.y);
-      if (d > 24) continue;
+      if (d > far + 1.5) continue;
       if (d < R0 && !S.B) {   // 吸进嘴里：越近越快，隔着水也吸得过来
         q.suck += dt;
         const v = (2 + 9 * (1 - d / R0)) * (0.5 + Math.min(1, q.suck * 2.5)) * ps / 3;
@@ -294,7 +297,7 @@ var GAME = (function () {
       const tx = f.x + Math.cos(q.a) * q.rr, ty = f.y + Math.sin(q.a) * q.rr * 0.7, dx = tx - q.x, dy = ty - q.y, dd = Math.hypot(dx, dy);
       if (dd > 0.03) {
         const v = Math.min(dd * 3, ps * (f.scare ? sp.fs * 1.15 : 0.35)) * dt;
-        moveBy(q, dx / dd * v, dy / dd * v, t => fOk(sp, t));
+        moveBy(q, dx / dd * v, dy / dd * v, okf(q.sp));
         if (Math.abs(dx) > 0.05) q.face = dx > 0 ? 1 : -1;
       }
     }
@@ -586,7 +589,7 @@ var GAME = (function () {
       return;
     }
     m.suck = 0;
-    if (d > 20 && !m.boss) return;
+    if (d > farR() + 2 && !m.boss && !m.hunter) return;
     const base = pSpeed();
     let tx = null, ty = null, spd = 0;
     const sees = m.hunter ? d <= sight() + 8 : d <= (m.boss ? 3 : relOf(m) >= 3 ? 4 : 5) * (viewCols() / 8);

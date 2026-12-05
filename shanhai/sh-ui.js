@@ -146,7 +146,7 @@
 
   // ================= 游戏页（地图） =================
   // 地图一直在动（妖物走来走去），所以开着一个每秒 30 帧的循环；停手几秒降到 15 帧，弹窗、战斗、切后台时停。
-  let cv, ctx, W = 0, H = 0, DPR = 1, TS = 40, terr = null, fogc = null, raf = 0, lastT = 0, idle = 0, fogT = 0, saveT = 0;
+  let drawn = 0, cv, ctx, W = 0, H = 0, DPR = 1, TS = 40, terr = null, fogc = null, raf = 0, lastT = 0, idle = 0, fogT = 0, saveT = 0;
   let joy = null, pendIn = {}, dangerSeen = new Set(), lastZone = '', fxs = [], lastPos = new Map(), chompT = 0, cardQ = [], cardOn = 0;
   // 吞一口的声音：「啵」一下，连吞越多音越高（五声音阶往上爬）
   let gulpLast = 0;
@@ -203,7 +203,7 @@
   function resize() {
     const w = $('#mapw'); if (!w || !cv) return;
     const r = w.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height);
-    DPR = Math.min(2.5, window.devicePixelRatio || 1);
+    DPR = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
   }
   window.addEventListener('resize', () => { if (scr === 'game') { resize(); if (bt) btResize(); } else if (scr === 'ti') drawTitle($('#tisc')); });
@@ -215,7 +215,7 @@
     raf = 0;
     if (scr !== 'game' || bt) return;
     const realDt = Math.min(0.25, (now - lastT) / 1000);
-    const minGap = idle > 3 ? 1 / 16 : 1 / 32;
+    const minGap = idle > 1.5 ? 1 / 40 : 1 / 90;
     if (realDt < minGap) { raf = requestAnimationFrame(frame); return; }
     lastT = now;
     if (!paused()) {
@@ -223,14 +223,14 @@
       S.stats.playMs += realDt * 1000;
       const inp = Object.assign({}, pendIn); pendIn = {};
       if (joy && joy.on) { inp.jx = joy.vx; inp.jy = joy.vy; }
-      idle = (joy && joy.on) || S.P.path || S.P.chase ? 0 : idle + realDt;
+      idle = (joy && joy.on) || S.P.path || S.P.chase || S.time - S.P.cT < 1 ? 0 : idle + realDt;
       const evs = GAME.update(realDt, inp);
       handle(evs);
       fogT += realDt; if (fogT > 0.2) { fogT = 0; fog(); hud(); }
-      saveT += realDt; if (saveT > 4) { saveT = 0; saveRun(); }
+      saveT += realDt; if (saveT > 8) { saveT = 0; saveRun(); }
       dangerCheck(); zoneCheck(false);
     }
-    draw(now / 1000);
+    draw(now / 1000); drawn++;
     if (!document.hidden) raf = requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && scr === 'game') { if (bt) btGo(); else go(); } });
@@ -377,7 +377,7 @@
         const BY = oy + q.y * TS + sz * 0.32, up = sp.fly ? TS * 0.14 + Math.sin(t * 15 + q.id) * TS * 0.04 : sp.swim ? -sz * 0.08 : 0;
         if (q.suck > 0) { ctx.strokeStyle = 'rgba(255,236,190,.38)'; ctx.lineWidth = Math.max(1, sz * 0.12); ctx.beginPath(); ctx.moveTo(X, BY - up - sz * 0.4); ctx.lineTo(X + (pX - X) * 0.6, BY - up - sz * 0.4 + (pY - BY + up + sz * 0.4) * 0.6); ctx.stroke(); }
         else { ctx.fillStyle = sp.swim ? 'rgba(200,230,255,.25)' : 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.3, sz * 0.08, 0, 0, 7); ctx.fill(); }
-        drawSpr({ spr: sp.spr, tint: null }, q.face, X, BY - up, sz, sp.swim && !q.suck ? 0.88 : 1);
+        drawSpr(sp._art || (sp._art = { spr: sp.spr, tint: null }), q.face, X, BY - up, sz, sp.swim && !q.suck ? 0.88 : 1);
         continue;
       }
       const me = e === P, X = ox + e.x * TS, lp = lastPos.get(me ? 0 : e.id), moving = lp && Math.hypot(lp[0] - e.x, lp[1] - e.y) > 0.001;
@@ -663,7 +663,7 @@
   function btGo() { if (!bRaf) { bLast = performance.now(); bRaf = requestAnimationFrame(bFrame); } }
   function bFrame(now) {
     bRaf = 0; if (!bt) return;
-    const dt = Math.min(0.1, (now - bLast) / 1000); if (dt < 1 / 32) { bRaf = requestAnimationFrame(bFrame); return; }
+    const dt = Math.min(0.1, (now - bLast) / 1000); if (dt < 1 / 90) { bRaf = requestAnimationFrame(bFrame); return; }
     bLast = now;
     const S = GAME.S, B = S.B;
     if (!document.hidden && B && !document.querySelector('.mask')) {
@@ -1142,7 +1142,7 @@
   window.addEventListener('pagehide', () => { if (scr === 'game') saveRun(); });
 
   // 测试用：截图脚本从这里摆局面
-  window.__sh = { dbg: () => ({ raf, bt: !!bt, bRaf, mask: !!document.querySelector('.mask'), scr, paused: scr === 'game' ? paused() : null }), GAME, gameScreen, titleScreen, codexScreen, evoBox, meBox, mapBox, offerBox, deadBox, wonScreen, infoBox, helpBox, tapAt, cam: () => cam(), TS: () => TS, hud, mks, buildTerrain, resize, fog, META, ceremony, stageCard, openBattle, closeBattle, go, SET, bcmd: c => bCmd.push(c) };
+  window.__sh = { draw: t => draw(t), dbg: () => ({ drawn, raf, bt: !!bt, bRaf, mask: !!document.querySelector('.mask'), scr, paused: scr === 'game' ? paused() : null }), GAME, gameScreen, titleScreen, codexScreen, evoBox, meBox, mapBox, offerBox, deadBox, wonScreen, infoBox, helpBox, tapAt, cam: () => cam(), TS: () => TS, hud, mks, buildTerrain, resize, fog, META, ceremony, stageCard, openBattle, closeBattle, go, SET, bcmd: c => bCmd.push(c) };
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (scr === 'ti') drawTitle($('#tisc')); });
   titleScreen();
