@@ -269,7 +269,7 @@
 
   // ---------- 画 ----------
   // 镜头：往外拉得比你长得慢（慢半拍跟上），所以你会先在屏幕上胀大，镜头再慢慢退。过场（cine）时镜头另算。
-  let camVC = 0, camT = 0, pDisp = 0, pVel = 0, cine = null, brT = null;
+  let camVC = 0, camT = 0, pDisp = 0, pVel = 0, cine = null, brT = null, sinkK = 0;
   const hitF = new Map();
   function camTick() {
     const now = performance.now(), dt = Math.min(0.1, (now - (camT || now)) / 1000); camT = now;
@@ -373,6 +373,20 @@
         }
       }
     }
+    // 河：水面上一道道往下游走的细纹（只画看得见的那几格）
+    if (S.flow) { ctx.strokeStyle = 'rgba(240,248,250,.55)'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      for (let ty = y0; ty < y1; ty++) for (let tx = x0; tx < x1; tx++) { const i = ty * n + tx, f = S.flow[i]; if (!f || S.tiles[i] !== GAME.T_RIVER) continue; const [fx, fy] = DIR8U[f - 1], k = Math.hypot(fx, fy), ph = (t * (S.deco[i] === 1 ? 1.6 : 0.6) + hsh(tx, ty, 9)) % 1, cx2 = ox + (tx + 0.5 + fx / k * (ph - 0.5) * 0.8) * TS, cy2 = oy + (ty + 0.5 + fy / k * (ph - 0.5) * 0.8) * TS; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(cx2 - fx / k * TS * 0.12, cy2 - fy / k * TS * 0.12); ctx.lineTo(cx2 + fx / k * TS * 0.12, cy2 + fy / k * TS * 0.12); ctx.stroke(); }
+      ctx.globalAlpha = 1; }
+    // 云底下的东西：去过的地方才看得见
+    for (const q of S.caches || []) {
+      if (q.got) continue; const tx = Math.floor(q.x), ty = Math.floor(q.y); if (!S.seen[ty * n + tx]) continue;
+      const X = ox + q.x * TS, Y = oy + q.y * TS, s2 = TS * 0.5, b2 = Math.sin(t * 3 + q.id) * 2;
+      ctx.fillStyle = 'rgba(43,33,24,.3)'; ctx.beginPath(); ctx.ellipse(X, Y + s2 * 0.4, s2 * 0.45, s2 * 0.14, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = q.k === 'scroll' ? 'rgba(178,52,30,.75)' : 'rgba(216,180,90,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X, Y + s2 * 0.4, s2 * (0.55 + 0.08 * Math.sin(t * 4)), s2 * 0.18, 0, 0, 7); ctx.stroke();
+      const c = ART.get(q.k === 'cave' ? 'chest' : q.k); if (c) ctx.drawImage(c, Math.round(X - s2 / 2), Math.round(Y - s2 / 2 + b2), Math.round(s2), Math.round(s2));
+    }
+    // 还没走到的名山：脚下一圈朱红虚线
+    for (const mk of S.marks || []) { if (mk.done || !GAME.visible(mk.x, mk.y)) continue; const X = ox + mk.x * TS, Y = oy + mk.y * TS; ctx.strokeStyle = `rgba(178,52,30,${0.5 + 0.3 * Math.sin(t * 3)})`; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(X, Y, mk.r * TS, mk.r * TS * 0.55, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     for (const sp of S.springs) if (sp.cd > 0) { ctx.fillStyle = 'rgba(60,44,28,.5)'; ctx.beginPath(); ctx.ellipse(ox + (sp.x + 0.5) * TS, oy + (sp.y + 0.56) * TS, TS * 0.42, TS * 0.28, 0, 0, 7); ctx.fill(); }
     const guo = ART.get('sh_guo');
     for (const it of S.items) if (GAME.visible(it.x, it.y)) { const X = ox + it.x * TS, Y = oy + it.y * TS, s = TS * 0.55; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(X, Y + s * 0.42, s * 0.35, s * 0.1, 0, 0, 7); ctx.fill(); if (guo) ctx.drawImage(guo, Math.round(X - s / 2), Math.round(Y - s / 2 + Math.sin(t * 2 + it.x) * 1.5), Math.round(s), Math.round(s)); }
@@ -399,7 +413,7 @@
     if (S.stage === 5) for (const m of S.mons) if (m.boss === 2 && !GAME.visible(m.x, m.y)) seal(ox + m.home.x * TS, oy + m.home.y * TS, '凶');
     // 妖物 + 你，按 y 排
     const ents = [], R0 = GAME.suckR(), now0 = performance.now(), chomp = Math.max(0, 1 - (now0 - chompT) / 170);
-    for (const m of S.mons) if (m.hp > 0 && GAME.visible(m.x, m.y)) ents.push(m);
+    for (const m of S.mons) if (m.hp > 0 && GAME.monVis(m)) ents.push(m);
     for (const q of S.fry) if (GAME.visible(q.x, q.y)) ents.push(q);
     ents.push(P); ents.sort((a, b) => a.y - b.y);
     const pX = ox + P.x * TS, pY = oy + P.y * TS, pSz = TS * pSizeD(), mX = pX + P.face * pSz * 0.3, mY = pY - pSz * 0.12;
@@ -440,14 +454,21 @@
         const topEl = EL.slice().sort((a, b) => P.ling[b] - P.ling[a])[0], hasL = P.ling[topEl] > 0;
         if (hasL) { const g = ctx.createRadialGradient(X, BY, 2, X, BY, sz * 0.55); g.addColorStop(0, EC2[topEl] + '66'); g.addColorStop(1, EC2[topEl] + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.55, sz * 0.2, 0, 0, 7); ctx.fill(); }
         ctx.strokeStyle = hasL ? EC2[topEl] : 'rgba(240,212,138,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.4, sz * 0.13, 0, 0, 7); ctx.stroke();
+        if (P.slide) { ctx.strokeStyle = 'rgba(80,120,140,.55)'; ctx.lineWidth = 2; for (let i = -1; i <= 1; i += 2) { ctx.beginPath(); ctx.moveTo(X + i * sz * 0.15, BY); ctx.lineTo(X + i * sz * 0.15 - (P.vx || 0) * TS * 0.35, BY - (P.vy || 0) * TS * 0.35); ctx.stroke(); } }   // 冰上滑：脚下两道擦痕
+        if (P.sinkT > 0.3) { const k = Math.min(1, P.sinkT / 2.5); ctx.strokeStyle = 'rgba(140,100,40,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(X, BY - 2, sz * (0.3 + i * 0.12) * (1 + 0.1 * Math.sin(t * 4 + i)), sz * (0.09 + i * 0.04), 0, 0, 7); ctx.stroke(); } sinkK = k; } else sinkK = 0;
         if (P.wade) {   // 蹚水：脚下一圈圈水纹
           for (let i = 0; i < 2; i++) { const ph = (t * 1.6 + i * 0.5) % 1; ctx.strokeStyle = `rgba(40,70,100,${0.55 * (1 - ph)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(X, BY - 2, sz * (0.3 + 0.35 * ph), sz * (0.09 + 0.1 * ph), 0, 0, 7); ctx.stroke(); }
         }
         const lvp = Math.max(0, 1 - (now0 - lvT) / 450), lvs = 1 + 0.1 * lvp * lvp;
         if (P.dashT > 0 && P.dashV) for (let i = 3; i >= 1; i--) drawSprX(ART.formArt(P.form), P.face, X - P.dashV[0] * TS * 0.45 * i, BY - bob - sz / 2 - P.dashV[1] * TS * 0.45 * i, sz, sz, 0, 0.12 * (4 - i));
         drawParts(ctx, P, X, BY - bob, sz * lvs, P.face, true, t);
-        drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2, sz * sqx * lvs, sz * sqy * lvs, 0, P.inv > 0 && !(P.dashT > 0) ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : 1);
+        drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2 + sinkK * sz * 0.3, sz * sqx * lvs, sz * sqy * lvs * (1 - sinkK * 0.3), 0, P.inv > 0 && !(P.dashT > 0) ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : P.hide ? 0.78 : 1);
         drawParts(ctx, P, X, BY - bob, sz * lvs, P.face, false, t);
+        if (P.hide) {   // 藏着：身前几笔芦苇／树叶挡着，头上一个淡「藏」字
+          const wood = GAME.tileAt(P.x, P.y) === GAME.T_WOOD; ctx.strokeStyle = wood ? 'rgba(40,80,44,.85)' : 'rgba(90,100,48,.85)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+          for (let i = 0; i < 6; i++) { const px = X - sz * 0.4 + i * sz * 0.16, h = sz * (0.4 + 0.15 * ((i * 7) % 3)), sw = Math.sin(t * 2 + i) * 3; ctx.beginPath(); ctx.moveTo(px, BY + 2); ctx.quadraticCurveTo(px + sw, BY - h * 0.5, px + sw * 2, BY - h); ctx.stroke(); }
+          ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(43,33,24,.7)'; ctx.fillText('藏', X, BY - sz - 6);
+        }
         if (sucking || P.bigT > 0) {   // 嘴前一个旋涡；大吸的时候整圈都在转
           const big = P.bigT > 0, nn = big ? 6 : 3;
           ctx.save(); ctx.translate(mX, mY); ctx.lineCap = 'round';
@@ -483,7 +504,7 @@
       if (emo) { const c = ART.get(emo); if (c) ctx.drawImage(c, X - sz * 0.42 - 8, BY - sz * 1.02 + Math.sin(t * 9 + m.id) * 2, 16, 16); }
       if (m.full > 0) seal(X - sz * 0.42, BY - sz * 0.7, '撑');
       if (m.lvF && now0 - m.lvF < 1400) { const k = (now0 - m.lvF) / 1400; ctx.strokeStyle = `rgba(46,138,60,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY, sz * (0.45 + 0.5 * k), sz * (0.15 + 0.16 * k), 0, 0, 7); ctx.stroke(); }
-      if (m.boss || m.hunter || m.hurt || m.omen) { ctx.fillStyle = m.omen ? '#2a5a8a' : m.hurt ? '#4f7466' : '#b9321f'; ctx.fillRect(X - 7, BY - sz - 16, 14, 14); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.fillText(m.omen ? '兆' : m.boss === 2 ? '凶' : m.boss ? '霸' : m.hunter ? '敌' : '伤', X, BY - sz - 8.5); }
+      if (m.boss || m.hunter || m.hurt || m.omen || m.stay) { ctx.fillStyle = m.stay ? '#7a6a2a' : m.omen ? '#2a5a8a' : m.hurt ? '#4f7466' : '#b9321f'; ctx.fillRect(X - 7, BY - sz - 16, 14, 14); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.fillText(m.omen ? '兆' : m.boss === 2 ? '凶' : m.boss ? '霸' : m.hunter ? '敌' : m.stay ? '守' : '伤', X, BY - sz - 8.5); }
       const mhp = GAME.mstat(m).hp;
       if (!m.boss && m.hp < mhp * 0.92) { ctx.fillStyle = '#1a0c08'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6, 4); ctx.fillStyle = '#c23a20'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6 * clamp(m.hp / mhp, 0, 1), 4); }
       if (P.chase === m.id) { ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.5, sz * 0.17, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
@@ -529,6 +550,8 @@
     const hm = S.hunter && S.mons.find(m => m.id === S.hunter);
     if (hm) arrow(hm.x, hm.y, '#ff5a3a', '敌');
     const omM = om && S.mons.find(m => m.id === om.id); if (omM) arrow(omM.x, omM.y, '#3a7ac0', '兆');
+    const nm = (S.marks || []).filter(q => !q.done).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+    if (nm && !S.tut) arrow(nm.x, nm.y, '#3a7a5a', MARKS[nm.id].n[0]);
     const dg = $('#danger'); if (dg) { const near = hm && Math.hypot(hm.x - P.x, hm.y - P.y) < 7; if (dg.classList.contains('on') !== !!near) dg.classList.toggle('on', !!near); }
     // 引导指着的地方：一圈朱红虚线 + 一个往下点的箭头
     const ga = guideAim();
@@ -569,6 +592,7 @@
     ctx.font = SF; ctx.fillStyle = col; ctx.fillText(num, bx + 7 + w1, by + 1);
   }
   function seal(X, Y, ch) { ctx.fillStyle = 'rgba(185,50,31,.9)'; ctx.fillRect(X + TS / 2 - 8, Y + TS / 2 - 8, 16, 16); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, X + TS / 2, Y + TS / 2 + 1); }
+  const DIR8U = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   const EC2 = { 金: '#e8d27a', 木: '#6cc86f', 水: '#58a6e8', 火: '#ee6a3c', 土: '#cf9d55' };
   function scr2(x, y) { const [ox, oy] = cam(); return [ox + x * TS, oy + y * TS]; }
   function num(x, y, txt, cls, dy) {
@@ -630,7 +654,7 @@
         case 'evdone': toast(`拿下${e.name}`); break;
         case 'goal': goalFx(e.d); break;
         // ---- 第六版 ----
-        case 'brawl': if (e.first) num(e.x, e.y, '先手', 'crit', -18); sfx('whoosh'); tip('pounce', '比你大不到三级的（黄圈、白圈）：碰上就在地图上扑住咬几口，直接吞了，不进战斗。比你大三级以上的、霸主、天敌，才进战斗。'); break;
+        case 'brawl': if (e.first) num(e.x, e.y, e.amb ? '伏击' : '先手', 'crit', -18); sfx('whoosh'); tip('pounce', '比你大不到三级的（黄圈、白圈）：碰上就在地图上扑住咬几口，直接吞了，不进战斗。比你大三级以上的、霸主、天敌，才进战斗。'); break;
         case 'bbite': { brT = { t0: performance.now(), x: e.x, y: e.y }; hitF.set(e.id, brT.t0); num(e.x, e.y, String(e.d), e.first ? 'crit' : '', -6); sfx('hit'); chompT = brT.t0; chompK = 1.2; for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 70; fxs.push({ k: 'ink', x: e.x, y: e.y - 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: 1 + Math.random() * 2, t0: brT.t0, dur: 420 }); } break; }
         case 'brawlhurt': num(e.x, e.y, '-' + e.d, 'me', -14); break;
         case 'omen': omenFx(e); break;
@@ -643,6 +667,16 @@
         case 'tongue': num(e.x, e.y, '！', 'crit', -24); sfx('bell'); toast('老蟾鼓起腮帮子——要伸舌头了！按「冲」躲开', true, 1800); break;
         case 'tongued': sfx('whoosh'); shake('mapw', 2); break;
         case 'tonguemiss': num(e.x, e.y, '没卷着', 'dim', -16); break;
+        // ---- 第七版 ----
+        case 'leap': num(e.x, e.y, '跳', 'dim', -18); sfx('whoosh'); tip('leap', '断崖：只能往下跳（边上画着朱红的往下箭头），从上面往下走一头就扎下去了，算条近路；从下面爬不上去。'); break;
+        case 'lava': num(e.x, e.y, '+火灵', e.hurt ? 'me' : 'heal', -12); tip('lava', '赤水烫：站在里面每秒掉 3% 气血（掉到一成就不掉了），火的形态不怕；待着攒火灵。'); break;
+        case 'sink': num(e.x, e.y, '陷', 'me', -12); tip('sink', '流沙：站着不动就往下陷，陷住了掉血。动起来就慢慢拔出来了。'); break;
+        case 'reveal': PAINT.resetFog(); fog(); break;
+        case 'markSeen': tip('mark', '名山大川：每一蜕两处《山海经》里的地方，一开局就标在山海图上（屏幕边绿箭头指着最近的一处）。走到了各有好处；两处都走到、三张残卷都捡齐，这一蜕的山海图就全了。'); break;
+        case 'mark': markFx(e); break;
+        case 'whirl': sfx('magic'); shake('mapw', 2); lastPos = new Map(); fog(); toast('被大壑卷进去，冲到了另一座岛上。'); break;
+        case 'cache': cacheFx(e); break;
+        case 'atlas': { const b = $('#mbig'); if (b) { b.textContent = `山海图·${STAGES[e.st - 1].name} 全`; b.className = 'mbig'; void b.offsetWidth; b.className = 'mbig on goal'; } sfx('legend'); toast('这一蜕的山海图全了：多挑一样吞噬之力，体型经验一大口。', false, 4000); const a = META.atlas || (META.atlas = {}); a[e.st] = 1; saveMeta(); break; }
       }
     }
   }
@@ -716,6 +750,25 @@
     if (isNew) card(e.key);
     else if (!toastBusy() && (e.how === 'gulp' || e.how === 'pounce')) toast(`${e.sneak ? '趁它睡着，' : ''}吞下 ${e.name} · ${e.el}灵 +${e.ling}`);
   }
+  // ---------- 名山大川、云底下的东西 ----------
+  function markFx(e) {
+    const M = MARKS[e.id]; if (!M) return;
+    if (e.first) {
+      sfx('legend'); card2(M.n, M.q, M.src + ' · ' + M.d);
+      const ms = META.marks || (META.marks = {}); ms[e.id] = 1; saveMeta();
+      const left = (GAME.S.marks || []).filter(q => !q.done).length;
+      toast(`到了${M.n}。${{ zhaoyao: '迷穀在手，整张图的云散开了；吃了祝余，气血满了。', feast: '灌灌在这一圈扎堆：在这儿吞小东西经验翻倍。', bath: '泡进汤里：每秒回血、攒木灵。', peace: '凤皇现身：九十秒天下安宁，天敌退走、凶的不追你。', climb: '爬上建木：吃了一颗黄实，四下看得清清楚楚。', clock: '烛龙应了：昼夜换了。', undying: '吃了不死树的果：这一蜕死一次不掉体型。', eggs: '三颗凤鸟卵，一口甘露：气血满了。', whirl: '' }[e.k] || ''}${left ? `还有 ${left} 处名山没去。` : ''}`, false, 4200);
+    } else if (e.did) toast({ zhaoyao: '又吃了一口祝余，气血满了。', clock: '烛龙应了：昼夜换了。' }[e.k] || '', false, 2600);
+    hud();
+  }
+  function cacheFx(e) {
+    const C = CACHES[e.k]; sfx(e.k === 'scroll' ? 'legend' : 'coin');
+    num(e.x, e.y, e.k === 'scroll' ? `残卷 ${e.n}/3` : C.n, 'ex', -18);
+    if (e.k === 'scroll') toast(`捡到一张山海图残卷（${e.n}/3）。${e.n >= 3 ? '三张齐了。' : ''}`, false, 3000);
+    if (e.k === 'cave') toast('宝穴：三颗灵果、几点灵，回了两成气血。', false, 2600);
+    if (e.k === 'bones') toast(`古兽骸骨：${PARTS[e.part] ? PARTS[e.part].n : '部件'}多攒 25 分。`, false, 2600);
+    tip('cache', '云底下藏着东西：山海图残卷（一蜕三张）、宝穴（灵果和灵）、古兽骸骨（部件多攒分）。云散开了才看得见。');
+  }
   // ---------- 异兽现世 ----------
   function omenFx(e) {
     const O = OMENS[e.k], sp = SPECIES[O.sp];
@@ -764,7 +817,7 @@
   function dangerCheck() {
     const S = GAME.S, P = S.P;
     for (const m of S.mons) {
-      if (m.hp <= 0 || !GAME.visible(m.x, m.y)) continue;
+      if (m.hp <= 0 || !GAME.monVis(m)) continue;
       if (m.boss === 1 && !S.bossSeen) { S.bossSeen = 1; toast(`这一方的霸主「${GAME.mname(m)}」（体型 ${m.s}）。守着巢，不靠近不追你；吞了它能挑一样招。`, true, 4200); }
       if (!GAME.isHostile(m) || GAME.relOf(m) < 1 || dangerSeen.has(m.id) || m.boss) continue;
       dangerSeen.add(m.id);
@@ -861,7 +914,7 @@
     // 点中了一只（按画出来的大小算）
     let hit = null, hd = 1e9;
     for (const m of S.mons) {
-      if (m.hp <= 0 || !GAME.visible(m.x, m.y)) continue;
+      if (m.hp <= 0 || !GAME.monVis(m)) continue;
       const sz = GAME.mSize(m), cx = m.x, cy = m.y - sz * 0.2, d = Math.hypot(wx - cx, wy - cy);
       if (d < Math.max(0.55, sz * 0.5) && d < hd) { hd = d; hit = m; }
     }
@@ -936,10 +989,10 @@
     $('#b-flee', bt).onclick = () => bCmd.push({ k: 'flee' });
     bcv.addEventListener('pointerdown', e => { if (GAME.S.B && GAME.S.B.swal) { bCmd.push({ k: 'mash' }); return; } const r = bcv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const f = GAME.alive().find(q => { const p = foePos(q); return Math.hypot(p[0] - x, p[1] - y + p[2] * 0.4) < p[2] * 0.6; }); if (f) bCmd.push({ k: 'target', id: f.id }); });
     sfx('boss');
-    if (B.first) setTimeout(() => { if (bt) { big(B.sneak ? '偷袭' : '先手', '#ffd75a'); } }, 120);
+    if (B.first) setTimeout(() => { if (bt) { big(B.sneak ? '偷袭' : B.ambush ? '伏击' : '先手', '#ffd75a'); } }, 120);
     if (B.foeFirst) setTimeout(() => { if (bt) { big('被卷', '#ff7a5a'); } }, 120);
     const names = B.foes.map(f => f.name).join('、');
-    toast2(B.sneak ? `${names}还在睡——先咬！` : B.foeFirst ? `被${names}的舌头卷过去了，它先咬` : `遇上 ${names}`);
+    toast2(B.ambush ? `从草里扑出来——${names}愣住了` : B.sneak ? `${names}还在睡——先咬！` : B.foeFirst ? `被${names}的舌头卷过去了，它先咬` : `遇上 ${names}`);
     tip('battle', '战斗里自动咬，招牌要你按（左上角写「断」的能打断对面蓄力）。对面气血打到三成以下，中间亮「吞」字，按了整只吞下：学招快一倍、经验多三成。打不过就「逃」。');
     btGo();
   }
@@ -1264,7 +1317,7 @@
     const sz = Math.min(window.innerWidth - 44, 360);
     const m = modal(`<h3>山海图 <small>${STAGES[S.stage - 1].title} · 点哪儿就走到哪儿</small></h3>
       <div class="mm" style="width:${sz}px;height:${sz}px"><canvas class="px" id="mmc" width="${n * 4}" height="${n * 4}"></canvas>${EL.map(e => { const p = { 金: [0.16, 0.5], 木: [0.84, 0.5], 水: [0.5, 0.12], 火: [0.5, 0.88], 土: [0.5, 0.5] }[e]; return `<span class="zl" style="left:${p[0] * 100}%;top:${p[1] * 100}%">${EL_SHAN[e]}·${e}</span>`; }).join('')}</div>
-      <p class="tip">暗的是没去过的地方。${S.stage < 5 ? '「霸」是这一蜕的霸主（见过才标）。' : '「凶」是四方凶兽的巢。'}红点是你。</p>`, { mid: 1 });
+      <p class="tip">${(S.marks || []).map(mk => `<b style="color:${mk.done ? '#5a7a5a' : '#2a6a4a'}">${MARKS[mk.id].n}${mk.done ? '✓' : ''}</b>`).join('、')} · 残卷 <b>${(S.caches || []).filter(q => q.k === 'scroll' && q.got).length}/3</b>${S.atlasDone ? ' · <b style="color:#b2341e">这一蜕的山海图全了</b>' : ''}<br>绿印是名山大川，红点是残卷，黄点是宝穴、骸骨。${S.stage < 5 ? '「霸」是霸主（见过才标）。' : '「凶」是四方凶兽的巢。'}暗的是没去过的地方。</p>`, { mid: 1 });
     const c = $('#mmc', m), x = c.getContext('2d');
     for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
       const i = ty * n + tx, seen = S.seen[i], t = S.tiles[i];
@@ -1276,6 +1329,8 @@
     const mark = (tx, ty, ch) => { x.fillStyle = '#b9321f'; x.fillRect(tx * 4 - 8, ty * 4 - 8, 16, 16); x.fillStyle = '#ffe9c9'; x.font = '12px "Ma Shan Zheng",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, tx * 4, ty * 4 + 1); };
     const b = S.mons.find(q => q.boss === 1); if (b && S.bossSeen) mark(b.home.x, b.home.y, '霸');
     if (S.stage === 5) for (const g of S.mons) if (g.boss === 2) mark(g.home.x, g.home.y, '凶');
+    for (const mk of S.marks || []) { const X = mk.x * 4, Y = mk.y * 4; x.fillStyle = mk.done ? '#5a7a5a' : '#2a6a4a'; x.fillRect(X - 9, Y - 9, 18, 18); x.strokeStyle = '#f3ead4'; x.lineWidth = 1.5; x.strokeRect(X - 8.5, Y - 8.5, 17, 17); x.fillStyle = '#ffe9c9'; x.font = '12px "Ma Shan Zheng",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(mk.done ? '✓' : MARKS[mk.id].n[0], X, Y + 1); }
+    for (const q of S.caches || []) { if (q.got || !S.seen[Math.floor(q.y) * n + Math.floor(q.x)]) continue; x.fillStyle = q.k === 'scroll' ? '#b2341e' : '#c8a040'; x.beginPath(); x.arc(q.x * 4, q.y * 4, 3.5, 0, 7); x.fill(); }
     const omM = S.omen && S.mons.find(q => q.id === S.omen.id); if (omM) { x.fillStyle = '#2a5a8a'; x.fillRect(omM.x * 4 - 8, omM.y * 4 - 8, 16, 16); x.fillStyle = '#ffe9c9'; x.font = '12px "Ma Shan Zheng",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('兆', omM.x * 4, omM.y * 4 + 1); }
     x.fillStyle = '#ff3a2a'; x.fillRect(P.x * 4 - 4, P.y * 4 - 4, 8, 8); x.strokeStyle = '#fff'; x.lineWidth = 1; x.strokeRect(P.x * 4 - 4.5, P.y * 4 - 4.5, 9, 9);
     c.onclick = e => { const r = c.getBoundingClientRect(); pendIn.goto = [clamp((e.clientX - r.left) / r.width * n, 0.5, n - 0.5), clamp((e.clientY - r.top) / r.height * n, 0.5, n - 0.5)]; closeModal(); };
@@ -1303,6 +1358,10 @@
       <p><b>吞：</b>满地成群的小东西（文鳐、灌灌、赤鱬、耳鼠……都是《山海经》里的），靠近了就被吸进嘴里，隔着水也吸得过来。一口一口吃，身子一点一点变大，镜头跟着往外拉。第一次吞到一种，底下会弹出它在《山海经》里的原文。</p>
       <p><b>吃小的，扑中的，躲大的：</b>每只脚下一个圈：<span class="grn">绿</span>的比你小很多，碰到就一口吞；<span style="color:#7a6a50">白</span>的比你小、<span class="amb">黄</span>的和你差不多：撞上去在地图上扑住咬几口就吞了（比你大不到三级的都这样，不进战斗）；<span class="red">红</span>的比你大三级以上，碰上进战斗、是硬仗，先躲着走。凶的会追你，追一阵追不上就算了。</p>
       <p><b>异兽现世：</b>《山海经》里写着「见则天下……」的异兽，隔一阵出来一只（头上「兆」字，屏幕边蓝箭头），地图跟着变一分钟：夫诸出则<b>大水</b>（池塘漫开，鱼群涌上来，水退了鱼搁浅）、鸣蛇出则<b>大旱</b>（水干了，泥上的鱼大一点也一口吞，它还追你）、蜚出则<b>大疫</b>（异兽全病了，你站进疫气掉血）、朱厌出则<b>大兵</b>（异兽互相厮杀，到处是打残的）、狡出则<b>大穰</b>（小东西多一半，吞了狡多挑一样吞噬之力）。吞了兆兽，变故马上平息，经验三倍。</p>
+      <p><b>五蜕五种地方：</b>草泽是水网芦苇，山涧有大河瀑布独木桥，青山是大片林子，群山被山脊隔开、五方地貌不同，山海是一片海上的群岛。</p>
+      <p><b>地形：</b>芦苇、林子能藏身——待一会儿凶的就看不见你（头上「藏」字），从里面扑出去算伏击；可林子里的异兽你离远了也看不见。河水往下游推你，顺流快逆流慢，瀑布那一段推得猛。冰上会滑，刹不住。赤水烫，但攒火灵。流沙站着不动就陷。断崖只能往下跳。</p>
+      <p><b>名山大川：</b>每一蜕两处，一开局就标在山海图上（屏幕边绿箭头）：招摇之山（迷穀散云、祝余回血）、青丘（吞小东西经验翻倍）、汤谷（泡着回血）、丹穴之山（凤皇现身，天下安宁）、建木（吃黄实）、钟山（请烛龙换昼夜）、昆仑之丘（开明兽守门，里面不死树：死一次不掉体型）、沃之野（凤鸟卵、甘露）、大壑（漩涡把你冲到远处的岛）、蓬莱（不死）。</p>
+      <p><b>云底下的东西：</b>山海图残卷（一蜕三张）、宝穴、古兽骸骨，云散开了才看得见。两处名山都走到、三张残卷捡齐：这一蜕的山海图全了，多挑一样吞噬之力。</p>
       <p><b>烛龙昼夜：</b>「视为昼，瞑为夜」。右上角的「昼／夜」印转一圈换一次。夜里看得近，文鳐发光夜飞；凶的更凶、天敌来得勤；比你大的、不凶的会睡着（头上「z」），摸过去算偷袭：大不了几级的直接扑住吞了。</p>
       <p><b>霸主的绝活：</b>老蟾伸舌头把你卷过去（看见它鼓腮就「冲」开）；枭阳一笑你跟着愣住；巴蛇、饕餮把你一口吞进肚里——连按「挣」破腹而出；窫窳啼哭回血。看见蓄力条：打断，或者按「闪」。</p>
       <p><b>难度：</b>开局挑「平常／凶险／炼狱」。越难，吞噬之力多一样可选、部件长得快，通关了图鉴上那个形态盖「险」「狱」的印。</p>
@@ -1361,7 +1420,7 @@
     const S = GAME.S, st = STAGES[S.stage - 1];
     const m = modal(`<h3>被吞了</h3>
       <p>你被 <b>${esc(S.dead.by)}</b> 吃掉了。</p>
-      <p>蜕下一层皮，回到巢里。体型掉一级${S.P.lv <= st.lv[0] ? '（已经是这一蜕最小，不再掉）' : `（${S.P.lv} → ${S.P.lv - 1}）`}，这一级攒的经验没了；地图、吃过的、学会的招都还在。</p>
+      <p>${S.P.undying === S.stage ? '不死树的果救了你：蜕下一层皮回到巢里，<b>体型不掉</b>（果子用掉了）。' : `蜕下一层皮，回到巢里。体型掉一级${S.P.lv <= st.lv[0] ? '（已经是这一蜕最小，不再掉）' : `（${S.P.lv} → ${S.P.lv - 1}）`}，这一级攒的经验没了；地图、吃过的、学会的招都还在。`}</p>
       <div class="btns"><button class="pp s" id="d-go">蜕皮再来</button><button class="wp" id="d-new">重开一局</button></div>`, { noBack: 1, mid: 1 });
     $('#d-go', m).onclick = () => { GAME.revive(); saveRun(); fog(); hud(); mks(); mirror(); closeModal(); toast('回到巢里了。先隐身几秒，凶物看不见你。'); };
     $('#d-new', m).onclick = () => confirmBox('重开一局？', '从小虫开始。', '重开', diffBox);
@@ -1437,7 +1496,8 @@
   function stageCard(k, after) {
     const st = STAGES[k - 1], scrEl = $('#app .scr'); if (!scrEl) return;
     const d = document.createElement('div'); d.className = 'stcard';
-    d.innerHTML = `<span>${'一二三四五'[k - 1]}蜕</span><b>${st.title}</b><p>${esc(st.say)}</p><button class="pp s" style="width:60%;max-width:240px">去吞</button>`;
+    const mks = Object.keys(MARKS).filter(id => MARKS[id].st === k).map(id => MARKS[id].n);
+    d.innerHTML = `<span>${'一二三四五'[k - 1]}蜕</span><b>${st.title}</b><p>${esc(st.say)}</p><p class="sc2">${esc(SCENES[k].d)}<br>名山大川：<b>${mks.join('、')}</b></p><button class="pp s" style="width:60%;max-width:240px">去吞</button>`;
     scrEl.appendChild(d);
     d.querySelector('button').onclick = () => { d.remove(); go(); if (GAME.S.tut && gStep < 0) guideStart(); if (k === 5) tip('great', '另外四只上古凶兽各守一方，地图上的「凶」字就是它们的巢。先长大一点再去：比它大三四级比较稳。它们蓄力的大招一定要打断。'); };
     void after;
@@ -1533,6 +1593,7 @@
     show('cx', `<div class="page"><h2>图鉴</h2><div class="sub">化成过的形态、吞过的东西。没见过的是黑影。</div>
       <div class="gh">化身 <small>${nF}/21</small></div><div class="dbg">${forms}</div>
       <div class="gh">霸主</div><div class="dbg">${bosses}</div>
+      <div class="gh">山海图 <small>名山大川 ${Object.keys(META.marks || {}).length}/${Object.keys(MARKS).length} · 全图 ${Object.keys(META.atlas || {}).length}/5</small></div><div class="mkl">${[1, 2, 3, 4, 5].map(k => `<span class="${(META.atlas || {})[k] ? 'on' : ''}"><b>${STAGES[k - 1].name}</b>${Object.keys(MARKS).filter(id => MARKS[id].st === k).map(id => `<i class="${(META.marks || {})[id] ? 'on' : ''}">${(META.marks || {})[id] ? MARKS[id].n : '？？'}</i>`).join('')}</span>`).join('')}</div>
       <div class="gh">山海百物 <small>${nS}/${Object.keys(SPECIES).length} · 数字是吞过几只</small></div>${mons}
       </div><button class="wp back" id="cx-back">返回</button>`);
     $('#cx-back').onclick = () => { if (GAME.S && !GAME.S.won && hasRun()) { gameScreen(); } else titleScreen(); };

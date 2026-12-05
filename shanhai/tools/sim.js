@@ -43,7 +43,7 @@ function runOne(seed) {
     think -= 0.1;
     if (think <= 0) {
       think = 0.3; inp = {};
-      const vis = S.mons.filter(m => m.hp > 0 && G.visible(m.x, m.y));
+      const vis = S.mons.filter(m => m.hp > 0 && G.monVis(m));
       const evalM = m => {
         if (G.gulpable(m)) return { ok: true, t: 0, cost: 0 };
         if (G.canBrawl(m)) { const e = G.fightEst(m); return { ok: P.hp - e.cost * D.BAT.brawlK > ps.hp * 0.35, t: 1, cost: e.cost * D.BAT.brawlK }; }
@@ -76,8 +76,10 @@ function runOne(seed) {
         if (S.stage === 5 && hpF > 0.9) { const g = S.mons.filter(m => m.boss === 2 && P.lv >= m.s + 3).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0]; if (g) best = g; }
         // 奇遇：灵脉站上去、蛋和灵果去捡
         const mai = (S.events || []).find(e => e.k === 'mai' && G.visible(e.x, e.y));
-        const it = S.items.filter(i => (i.egg || i.rain) && G.visible(i.x, i.y)).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
-        if (mai && !best) { inp = { goto: [mai.x, mai.y] }; }
+        const it = S.items.filter(i => (i.egg || i.rain) && G.visible(i.x, i.y)).concat((S.caches || []).filter(c => !c.got && G.visible(c.x, c.y))).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+        const mk = (S.marks || []).filter(m => !m.done && m.k !== 'undying' && Math.hypot(m.x - P.x, m.y - P.y) < G.sight() * 1.6).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+        if (mk && !best && !mai) { inp = { goto: [mk.x, mk.y] }; }
+        else if (mai && !best) { inp = { goto: [mai.x, mai.y] }; }
         else if (it && (!best || Math.hypot(it.x - P.x, it.y - P.y) < 3)) { inp = { goto: [it.x, it.y] }; }
         else if (best) { inp = G.visible(best.x, best.y) ? { chase: best.id } : { goto: [best.x, best.y] }; lastChase = best.id; dest = null; }
         else if (bf) { inp = { goto: bf }; dest = null; }
@@ -103,7 +105,7 @@ function runOne(seed) {
     if (ev.some(e => e.t === 'stuck' || e.t === 'lost')) { dest = null; if (lastChase) bad.add(lastChase); }
   }
   S = G.S; push();
-  rec.extra = `扑咬${S.stats.pounces || 0} 兆${S.stats.omenGot || 0}/${S.stats.omens || 0} 偷袭${S.stats.sneaks || 0} 被吞${S.stats.swallowed || 0}挣${S.stats.bursts || 0} 夜${S.stats.nights || 0} 部件${S.P.parts.map(id => PARTS[id].n + G.partLv(id)).join('/')} 之力${Object.values(S.P.boons).reduce((a, b) => a + b, 0)} 冲${S.stats.dashes || 0} 大吸${S.stats.bigsucks || 0} 闪${S.stats.dodges || 0} 抢食${S.stats.steals || 0} 小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
+  rec.extra = `名山${S.stats.marks || 0} 拾${S.stats.caches || 0} 全图${S.stats.atlas || 0} 跳崖${S.stats.leaps || 0} 伏击${S.stats.ambush || 0} 扑咬${S.stats.pounces || 0} 兆${S.stats.omenGot || 0}/${S.stats.omens || 0} 偷袭${S.stats.sneaks || 0} 被吞${S.stats.swallowed || 0}挣${S.stats.bursts || 0} 夜${S.stats.nights || 0} 部件${S.P.parts.map(id => PARTS[id].n + G.partLv(id)).join('/')} 之力${Object.values(S.P.boons).reduce((a, b) => a + b, 0)} 冲${S.stats.dashes || 0} 大吸${S.stats.bigsucks || 0} 闪${S.stats.dodges || 0} 抢食${S.stats.steals || 0} 小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
   rec.won = S.won; rec.route = S.stats.route.map(f => D.FORMS[f].n).join('→');
   rec.book = Object.entries(S.P.book).map(([k, v]) => D.SKILLS[k].n + v).join(' ');
   return rec;

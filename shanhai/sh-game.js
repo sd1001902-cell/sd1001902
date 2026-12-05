@@ -17,7 +17,7 @@ var GAME = (function () {
 
   // ---------- 地图（地形还是按格子生成，人和妖物可以停在格子之间） ----------
   const T_FLOOR = 0, T_WALL = 1, T_WATER = 2, T_SPRING = 3, T_NEST = 4, T_DEEP = 5, T_FLOOD = 6, T_DRY = 7;   // DEEP：五蜕四周的大海，不会水的过不去；FLOOD：大水漫上来的地；DRY：大旱干了的池底
-  const isWet = t => t === T_WATER || t === T_FLOOD;
+  const isWet = t => t === T_WATER || t === T_FLOOD || t === 10;   // 10 = 河
   const st = () => STAGES[S.stage - 1];
   const idx = (x, y) => y * S.n + x;
   const inb = (x, y) => x >= 0 && y >= 0 && x < S.n && y < S.n;
@@ -29,42 +29,158 @@ var GAME = (function () {
     if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? '木' : '金';
     return dy > 0 ? '火' : '水';
   }
+  // ---------- 第七版：五蜕五种场景 ----------
+  // 新地形：芦苇、林子（藏身）、河（有水流）、冰（滑）、赤水（烫）、流沙／烂泥（慢）、断崖（只能往下跳）
+  const T_REED = 8, T_WOOD = 9, T_RIVER = 10, T_ICE = 11, T_LAVA = 12, T_SAND = 13, T_CLIFF = 14;
+  const isLandT = t => t === T_FLOOR || t === T_REED || t === T_WOOD || t === T_SAND || t === T_ICE;
+  const isCover = t => t === T_REED || t === T_WOOD;
+  // 一张粗格子的随机数，插值成一片一片的（林子、冰原用）
+  function noiseField(n, cell) {
+    const g = Math.ceil(n / cell) + 2, v = []; for (let i = 0; i < g * g; i++) v.push(R());
+    const sm = t => t * t * (3 - 2 * t);
+    return (x, y) => { const fx = x / cell, fy = y / cell, xi = Math.floor(fx), yi = Math.floor(fy), tx = sm(fx - xi), ty = sm(fy - yi), a = v[yi * g + xi], b = v[yi * g + xi + 1], c2 = v[(yi + 1) * g + xi], d = v[(yi + 1) * g + xi + 1]; return a + (b - a) * tx + (c2 - a) * ty + (a - b - c2 + d) * tx * ty; };
+  }
+  const DIRI = (dx, dy) => { let bi = 0, bd = -9; const k = Math.hypot(dx, dy) || 1; DIR8.forEach(([ax, ay], i) => { const d = (ax * dx + ay * dy) / (k * Math.hypot(ax, ay)); if (d > bd) { bd = d; bi = i; } }); return bi + 1; };
   function genMap() {
-    const n = st().n, N = n * n, c = Math.floor(n / 2);
-    S.n = n; S.tiles = new Array(N).fill(T_FLOOR); S.deco = new Array(N).fill(0); S.seen = new Array(N).fill(0);
+    const n = st().n, N = n * n, c = Math.floor(n / 2), K = S.stage;
+    S.n = n; S.tiles = new Array(N).fill(K === 5 ? T_DEEP : T_FLOOR); S.deco = new Array(N).fill(0); S.seen = new Array(N).fill(0); S.flow = new Array(N).fill(0);
     const set = (x, y, t) => { if (inb(x, y)) S.tiles[idx(x, y)] = t; };
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const e = Math.min(x, y, n - 1 - x, n - 1 - y);
-      if (S.stage === 5 ? e < 2 : e < 1) set(x, y, S.stage === 5 ? T_DEEP : T_WALL);
-    }
-    const ponds = Math.round(n / 7);
-    for (let i = 0; i < ponds + 3; i++) {
-      let px, py, tries = 0;
-      do { px = RI(3, n - 4); py = RI(3, n - 4); tries++; } while (tries < 50 && ((i < ponds ? zoneAt(px, py) !== '水' : zoneAt(px, py) === '水') || Math.abs(px - c) + Math.abs(py - c) < 4));
-      const rad = i < ponds ? 1.4 + R() * 1.8 : 0.9 + R() * 0.9;
-      for (let y = Math.floor(py - rad - 1); y <= py + rad + 1; y++) for (let x = Math.floor(px - rad - 1); x <= px + rad + 1; x++) {
-        const d = Math.hypot(x - px, y - py) + (R() - 0.5) * 0.7; if (d <= rad) set(x, y, T_WATER);
+    const on = (x, y, ok) => inb(x, y) && ok(S.tiles[idx(x, y)]);
+    const blob = (px, py, rad, t, ok) => { for (let y = Math.floor(py - rad - 1); y <= py + rad + 1; y++) for (let x = Math.floor(px - rad - 1); x <= px + rad + 1; x++) { const d = Math.hypot(x - px, y - py) + (R() - 0.5) * 0.7; if (d <= rad && (!ok || on(x, y, ok))) set(x, y, t); } };
+    const line = (x0, y0, x1, y1, w, t, ok) => { const L = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2)); for (let i = 0; i <= L; i++) { const x = x0 + (x1 - x0) * i / L, y = y0 + (y1 - y0) * i / L; for (let dy = 0; dy < w; dy++) for (let dx = 0; dx < w; dx++) { const tx = Math.round(x - (w - 1) / 2 + dx), ty = Math.round(y - (w - 1) / 2 + dy); if (!ok || on(tx, ty, ok)) set(tx, ty, t); } } };
+    const far = (x, y, r) => Math.hypot(x - c, y - c) >= r;
+    const isF = t => t === T_FLOOR, notWall = t => t !== T_WALL;
+    // 边：一圈山（五蜕是海）
+    if (K < 5) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (Math.min(x, y, n - 1 - x, n - 1 - y) < 1) set(x, y, T_WALL);
+    const rocks = (k, ok) => { for (let i = 0; i < k; i++) { let x = RI(1, n - 2), y = RI(1, n - 2); const len = RI(2, 4); for (let j = 0; j < len; j++) { if (far(x, y, 2.5) && on(x, y, ok || isF)) set(x, y, T_WALL); const d = PICK(DIR4); x = clamp(x + d[0], 1, n - 2); y = clamp(y + d[1], 1, n - 2); } } };
+    // 河：从 (x0,y0) 一路往 (dir) 走，蜿蜒，宽 w，每一格记下水往哪流
+    const river = (x0, y0, dx0, dy0, len, w, stopAt) => {
+      let x = x0, y = y0; const pts = [];
+      for (let i = 0; i < len; i++) {
+        pts.push([x, y]);
+        if (stopAt && stopAt(x, y)) break;
+        if (dy0) { y += dy0; if (R() < 0.35) x += R() < 0.5 ? -1 : 1; x = clamp(x, 2, n - 3 - w); if (Math.abs(x - c) < 4 && Math.abs(y - c) < 5) x += x < c ? -1 : 1; }
+        else { x += dx0; if (R() < 0.35) y += R() < 0.5 ? -1 : 1; y = clamp(y, 2, n - 3); }
+        if (!inb(x, y)) break;
       }
-    }
-    const clusters = Math.round(N * 0.011);
-    for (let i = 0; i < clusters; i++) {
-      let x = RI(1, n - 2), y = RI(1, n - 2); const len = RI(2, 5);
-      for (let k = 0; k < len; k++) {
-        if (Math.abs(x - c) > 1 || Math.abs(y - c) > 1) { if (tile(x, y) === T_FLOOR) set(x, y, T_WALL); }
-        const d = PICK(DIR4); x = clamp(x + d[0], 1, n - 2); y = clamp(y + d[1], 1, n - 2);
+      for (let i = 0; i < pts.length; i++) {
+        const [px, py] = pts[i], nx = pts[Math.min(pts.length - 1, i + 1)], dr = DIRI(nx[0] - px || dx0 * 0.01, nx[1] - py || dy0 + 0.01);
+        for (let k = 0; k < w; k++) { const tx = dy0 ? px + k : px, ty = dy0 ? py : py + k; if (!inb(tx, ty)) continue; if (S.tiles[idx(tx, ty)] !== T_DEEP) { set(tx, ty, T_RIVER); S.flow[idx(tx, ty)] = dr; } }
       }
+      return pts;
+    };
+    const ponds = (k, r0, r1, ok) => { for (let i = 0; i < k; i++) { let px, py, t = 0; do { px = RI(3, n - 4); py = RI(3, n - 4); t++; } while (t < 40 && !far(px, py, 4.5)); blob(px, py, r0 + R() * (r1 - r0), T_WATER, ok || isF); } };
+    const nearWater = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (!inb(x + dx, y + dy)) continue; const t = S.tiles[idx(x + dx, y + dy)]; if ((t === T_WATER || t === T_RIVER) && dx * dx + dy * dy <= r * r + 0.5) return true; } return false; };
+    if (K === 1) {   // 草泽：七八个小水塘用水沟连成一片水网，水边一圈芦苇，几块烂泥
+      const P = [];
+      for (let i = 0; i < 8; i++) { let px, py, t = 0; do { px = RI(3, n - 4); py = RI(3, n - 4); t++; } while (t < 60 && (!far(px, py, 4.5) || P.some(q => Math.hypot(q[0] - px, q[1] - py) < 4.2))); P.push([px, py]); blob(px, py, 0.9 + R() * 0.9, T_WATER, isF); }
+      for (let i = 1; i < P.length; i++) { let j = 0, bd = 1e9; for (let k = 0; k < i; k++) { const d = Math.hypot(P[k][0] - P[i][0], P[k][1] - P[i][1]); if (d < bd) { bd = d; j = k; } } const mx = (P[i][0] + P[j][0]) / 2 + (R() - 0.5) * 2, my = (P[i][1] + P[j][1]) / 2 + (R() - 0.5) * 2; if (!far(mx, my, 3.5)) continue; line(P[i][0], P[i][1], mx, my, 1, T_WATER, isF); line(mx, my, P[j][0], P[j][1], 1, T_WATER, isF); }
+      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (S.tiles[idx(x, y)] === T_FLOOR && far(x, y, 2.5) && nearWater(x, y, 1) && R() < 0.62) set(x, y, T_REED);
+      for (let i = 0; i < 4; i++) { const x = RI(3, n - 4), y = RI(3, n - 4); if (far(x, y, 4)) blob(x, y, 1.4 + R() * 1, T_REED, isF); }
+      for (let i = 0; i < 3; i++) { const x = RI(3, n - 4), y = RI(3, n - 4); if (far(x, y, 4)) blob(x, y, 1 + R() * 0.7, T_SAND, isF); }
+      rocks(Math.round(N * 0.004));
+    } else if (K === 2) {   // 山涧：一条大河北到南，一道山脊横过去（河在那儿是瀑布），三座独木桥，东边几片林子
+      const x0 = R() < 0.5 ? RI(4, c - 5) : RI(c + 4, n - 6), main = river(x0, 0, 0, 1, n, 2);
+      const side = x0 < c ? 1 : -1, ty0 = RI(Math.round(n * 0.55), Math.round(n * 0.72));
+      river(side > 0 ? n - 1 : 0, ty0, -side, 0, n, 1, (x, y) => S.tiles[idx(x, y)] === T_RIVER && Math.abs(x - x0) < 4);
+      const yr = Math.round(n * 0.3), gaps = [];
+      for (let t = 0; t < 200 && gaps.length < 3; t++) { const g = RI(2, n - 4); if (gaps.every(q => Math.abs(q - g) > 5)) gaps.push(g); }
+      const cliffs = []; for (let t = 0; t < 200 && cliffs.length < 2; t++) { const g = RI(2, n - 6); if (gaps.every(q => Math.abs(q - g) > 3) && cliffs.every(q => Math.abs(q - g) > 5)) cliffs.push(g); }
+      for (let x = 1; x < n - 1; x++) {
+        const t = S.tiles[idx(x, yr)];
+        if (t === T_RIVER) { S.deco[idx(x, yr)] = 1; S.deco[idx(x, yr + 1)] = S.tiles[idx(x, yr + 1)] === T_RIVER ? 1 : 0; continue; }   // 瀑布
+        if (gaps.some(g => x >= g && x < g + 2)) continue;
+        set(x, yr, cliffs.some(g => x >= g && x < g + 4) ? T_CLIFF : T_WALL);
+        if (R() < 0.45 && S.tiles[idx(x, yr - 1)] === T_FLOOR) set(x, yr - 1, T_WALL);
+      }
+      let made = 0;
+      for (let y = yr + 3; y < n - 2 && made < 3; y += RI(5, 7)) {
+        const row = []; for (let x = 1; x < n - 1; x++) if (S.tiles[idx(x, y)] === T_RIVER) row.push(x);
+        if (row.length && row.length <= 3) { for (const x of row) { set(x, y, T_FLOOR); S.deco[idx(x, y)] = 20; } made++; }
+      }
+      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (S.tiles[idx(x, y)] === T_FLOOR && far(x, y, 2.5) && S.deco[idx(x, y)] !== 20 && nearWater(x, y, 1)) { const r = R(); if (r < 0.1) set(x, y, T_WALL); else if (r < 0.32) set(x, y, T_REED); }
+      for (let i = 0; i < 3; i++) { let x, y, t = 0; do { x = RI(3, n - 4); y = RI(3, n - 4); t++; } while (t < 40 && (zoneAt(x, y) !== '木' || !far(x, y, 4))); blob(x, y, 1.8 + R() * 1.1, T_WOOD, isF); }
+      ponds(2, 0.9, 1.4); rocks(Math.round(N * 0.004));
+    } else if (K === 3) {   // 青山：大片林子、空地、古树；西边北边是山，山坡上几道断崖；一条小溪
+      const nf = noiseField(n, 5);
+      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (far(x, y, 3.6) && nf(x, y) > 0.56) set(x, y, T_WOOD);
+      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (S.tiles[idx(x, y)] === T_WOOD && R() < 0.035) { set(x, y, T_WALL); S.deco[idx(x, y)] = 30; }   // 古树
+      for (let i = 0; i < Math.round(N * 0.008); i++) { let x, y, t = 0; do { x = RI(2, n - 3); y = RI(2, n - 3); t++; } while (t < 30 && !(zoneAt(x, y) === '金' || zoneAt(x, y) === '水')); let len = RI(2, 5); while (len-- > 0) { if (far(x, y, 3)) set(x, y, T_WALL); const d = PICK(DIR4); x = clamp(x + d[0], 1, n - 2); y = clamp(y + d[1], 1, n - 2); } }
+      for (let i = 0; i < 4; i++) { const x = RI(3, n - 8), y = RI(4, n - 5); if (!far(x, y, 5)) continue; for (let k = 0; k < RI(3, 5); k++) if (S.tiles[idx(x + k, y)] !== T_RIVER) { set(x + k, y, T_CLIFF); if (S.tiles[idx(x + k, y + 1)] === T_WALL) set(x + k, y + 1, T_FLOOR); } }
+      const sx = RI(4, n - 6), pts = river(sx, 0, 0, 1, Math.round(n * 0.55), 1);
+      const end = pts[pts.length - 1]; blob(end[0], end[1] + 1, 1.5, T_WATER, notWall);
+      ponds(2, 0.9, 1.5, t => t === T_FLOOR || t === T_WOOD);
+    } else if (K === 4) {   // 群山：几道长山脊（有山口、有断崖），五方五种地貌
+      for (let i = 0; i < 4; i++) {
+        const horiz = i % 2 === 0; let x = horiz ? RI(2, 6) : RI(4, n - 5), y = horiz ? RI(5, n - 6) : RI(2, 6);
+        if (i >= 2) { if (horiz) x = RI(n - 8, n - 4); else y = RI(n - 8, n - 4); }
+        const dx = horiz ? (x < c ? 1 : -1) : 0, dy = horiz ? 0 : (y < c ? 1 : -1), len = Math.round(n * (0.45 + R() * 0.2));
+        for (let k = 0; k < len; k++) {
+          if (inb(x, y) && far(x, y, 4.5) && k % 7 !== 3 && k % 7 !== 4) set(x, y, horiz && k % 9 >= 6 ? T_CLIFF : T_WALL);
+          x += dx; y += dy; if (R() < 0.3) { if (horiz) y += R() < 0.5 ? -1 : 1; else x += R() < 0.5 ? -1 : 1; } x = clamp(x, 1, n - 2); y = clamp(y, 1, n - 2);
+        }
+      }
+      rocks(Math.round(N * 0.012));   // 群山：山多
+      const nf = noiseField(n, 4), zoneBlob = (el, k, r0, r1, t, ok) => { for (let i = 0; i < k; i++) { let x, y, q = 0; do { x = RI(2, n - 3); y = RI(2, n - 3); q++; } while (q < 50 && (zoneAt(x, y) !== el || !far(x, y, 5))); if (q < 50) blob(x, y, r0 + R() * (r1 - r0), t, ok || isF); } };
+      zoneBlob('金', 6, 1.4, 2.6, T_ICE); zoneBlob('金', 3, 0.8, 1.4, T_WALL);
+      zoneBlob('火', 3, 0.9, 1.6, T_LAVA); { let x, y, q = 0; do { x = RI(3, n - 4); y = RI(c + 4, n - 4); q++; } while (q < 30 && zoneAt(x, y) !== '火'); line(x - 3, y - 1, x + 4, y + 2, 1, T_LAVA, isF); }
+      zoneBlob('水', 4, 1.1, 1.9, T_WATER); for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { const i = idx(x, y); if (zoneAt(x, y) === '水' && S.tiles[i] === T_WATER) S.deco[i] = 2; if (zoneAt(x, y) === '水' && S.tiles[i] === T_FLOOR && nearWater(x, y, 1) && R() < 0.5) set(x, y, T_REED); }
+      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (zoneAt(x, y) === '木' && S.tiles[idx(x, y)] === T_FLOOR && far(x, y, 4) && nf(x, y) > 0.45) set(x, y, T_WOOD);
+      for (let i = 0; i < 5; i++) { const a = R() * 6.283, d = 4.5 + R() * 4; blob(c + Math.cos(a) * d, c + Math.sin(a) * d, 1.1 + R() * 0.9, T_SAND, isF); }
+    } else {   // 山海：一片海，中间一座大岛，四方各一座，几座小岛；浅滩（能蹚）连着
+      const isD = t => t === T_DEEP, isl = [[c, c, 5.2]];
+      blob(c, c, 5.2, T_FLOOR, isD);
+      for (const el of ['金', '木', '水', '火']) { const [dx, dy] = { 金: [-1, 0], 木: [1, 0], 水: [0, -1], 火: [0, 1] }[el], x = c + dx * n * 0.36, y = c + dy * n * 0.36; blob(x, y, 4.6, T_FLOOR, isD); isl.push([x, y, 4.6]); line(c + dx * 4.5, c + dy * 4.5, x - dx * 3.8, y - dy * 3.8, 2, T_WATER, isD); }
+      for (let i = 0; i < 7; i++) { let x, y, q = 0; do { x = RI(4, n - 5); y = RI(4, n - 5); q++; } while (q < 60 && isl.some(([ix, iy, ir]) => Math.hypot(ix - x, iy - y) < ir + 4)); const r = 1.4 + R() * 1.2; blob(x, y, r, T_FLOOR, isD); isl.push([x, y, r]); if (i < 4) { let bj = 0, bd = 1e9; for (let j = 0; j < 5; j++) { const d = Math.hypot(isl[j][0] - x, isl[j][1] - y); if (d < bd) { bd = d; bj = j; } } line(x, y, isl[bj][0], isl[bj][1], 1, T_WATER, isD); } }
+      const nf = noiseField(n, 4);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (S.tiles[idx(x, y)] !== T_FLOOR || !far(x, y, 3)) continue; const z = zoneAt(x, y), v = nf(x, y); if (z === '木' && v > 0.45) set(x, y, T_WOOD); else if (z === '金' && v > 0.55) set(x, y, T_ICE); else if (z === '火' && v > 0.7) set(x, y, T_LAVA); else if (z === '水' && v > 0.55) set(x, y, T_REED); else if (z === '土' && v > 0.66) set(x, y, T_SAND); }
+      rocks(Math.round(N * 0.003));
     }
+    for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) if (S.tiles[idx(x, y)] === T_CLIFF && S.tiles[idx(x, y + 1)] === T_WALL) set(x, y + 1, T_FLOOR);   // 断崖底下得落得了脚
     for (let y = c - 1; y <= c + 1; y++) for (let x = c - 1; x <= c + 1; x++) set(x, y, T_FLOOR);
     if (S.stage > 1) set(c, c, T_NEST);
     S.nest = { x: c, y: c };
-    const reach = flood(c, c, t => t !== T_WALL && t !== T_DEEP);
-    for (let i = 0; i < N; i++) if (S.tiles[i] === T_FLOOR && !reach[i]) S.tiles[i] = T_WALL;
-    S.springs = [];
-    for (let k = 0; k < 2; k++) for (let t = 0; t < 200; t++) {
-      const x = RI(3, n - 4), y = RI(3, n - 4);
-      if (tile(x, y) === T_FLOOR && Math.hypot(x - c, y - c) > n * 0.22 && S.springs.every(s => Math.hypot(s.x - x, s.y - y) > n * 0.4)) { set(x, y, T_SPRING); S.springs.push({ x, y, cd: 0 }); break; }
+    placeMarks();
+    const pass = t => t !== T_WALL && t !== T_DEEP && t !== T_CLIFF;
+    let reach = flood(c, c, pass);
+    if (K < 5) for (let i = 0; i < N; i++) if (isLandT(S.tiles[i]) && !reach[i]) S.tiles[i] = T_WALL;
+    for (const mk of S.marks) {   // 名山得走得到：走不到就往中间开一条路
+      let x = Math.floor(mk.x), y = Math.floor(mk.y), g = 0;
+      while (!reach[idx(x, y)] && g++ < n) { if (S.tiles[idx(x, y)] === T_WALL || S.tiles[idx(x, y)] === T_CLIFF || (K < 5 && S.tiles[idx(x, y)] === T_DEEP)) set(x, y, T_FLOOR); else if (K === 5 && S.tiles[idx(x, y)] === T_DEEP) set(x, y, T_WATER); x += Math.sign(c - x); y += Math.sign(c - y); }
+      if (g) reach = flood(c, c, pass);
     }
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = idx(x, y); if (S.tiles[i] === T_WALL) S.deco[i] = Math.floor(R() * 8); }
+    S.springs = [];
+    for (let k = 0; k < 2; k++) for (let t = 0; t < 300; t++) {
+      const x = RI(3, n - 4), y = RI(3, n - 4);
+      if (tile(x, y) === T_FLOOR && reach[idx(x, y)] && Math.hypot(x - c, y - c) > n * 0.22 && S.springs.every(s => Math.hypot(s.x - x, s.y - y) > n * 0.4) && S.marks.every(m => Math.hypot(m.x - x, m.y - y) > 3)) { set(x, y, T_SPRING); S.springs.push({ x, y, cd: 0 }); break; }
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = idx(x, y); if (S.tiles[i] === T_WALL && !S.deco[i]) S.deco[i] = Math.floor(R() * 8); }
+  }
+  // 名山大川：这一蜕的两处，各自在自己那一方，离巢三成图远；地方按它是什么开出来
+  function placeMarks() {
+    const n = S.n, c = Math.floor(n / 2), K = S.stage; S.marks = [];
+    for (const id in MARKS) {
+      const M = MARKS[id]; if (M.st !== K) continue;
+      const dir = { 金: [-1, 0], 木: [1, 0], 水: [0, -1], 火: [0, 1], 土: [0.75, -0.6] }[M.el];
+      let r = n * (id === 'penglai' ? 0.3 : id === 'dahe' ? 0.2 : 0.29), ang = 0;
+      if (id === 'penglai') ang = 0.8; if (id === 'dahe') ang = -0.75;   // 蓬莱在东北边的海上，大壑在东边偏北的海里
+      const ca = Math.cos(ang), sa = Math.sin(ang), dx = dir[0] * ca - dir[1] * sa, dy = dir[0] * sa + dir[1] * ca;
+      const x = clamp(Math.round(c + dx * r), 3, n - 4), y = clamp(Math.round(c + dy * r), 3, n - 4);
+      const set = (tx, ty, t) => { if (inb(tx, ty) && Math.min(tx, ty, n - 1 - tx, n - 1 - ty) >= 1) S.tiles[idx(tx, ty)] = t; };
+      const ring = (rad, t) => { for (let ty = y - 3; ty <= y + 3; ty++) for (let tx = x - 3; tx <= x + 3; tx++) if (Math.hypot(tx - x, ty - y) <= rad) set(tx, ty, t); };
+      const mk = { id, k: M.k, x: x + 0.5, y: y + 0.5, r: 1.3, done: 0, cd: 0 };
+      if (id === 'dahe') { ring(1.6, T_WATER); for (let ty = y - 1; ty <= y + 1; ty++) for (let tx = x - 1; tx <= x + 1; tx++) S.deco[idx(tx, ty)] = 4; let tx = x, ty = y; while (Math.hypot(tx - c, ty - c) > 5) { tx += Math.sign(c - tx); ty += Math.sign(c - ty); if (S.tiles[idx(tx, ty)] === T_DEEP) set(tx, ty, T_WATER); } mk.r = 1.0; }
+      else if (id === 'penglai') { ring(2.3, T_FLOOR); let tx = x, ty = y; while (Math.hypot(tx - c, ty - c) > 5) { tx += Math.sign(c - tx); ty += Math.sign(c - ty); if (S.tiles[idx(tx, ty)] === T_DEEP) set(tx, ty, T_WATER); } }
+      else if (id === 'tanggu') { ring(2.4, T_FLOOR); ring(1.2, T_WATER); for (let ty = y - 1; ty <= y + 1; ty++) for (let tx = x - 1; tx <= x + 1; tx++) if (S.tiles[idx(tx, ty)] === T_WATER) S.deco[idx(tx, ty)] = 3; mk.r = 1.4; }
+      else if (id === 'kunlun') {   // 一圈城墙，朝巢那一面开一道门，门口站开明兽
+        ring(3.2, T_FLOOR);
+        for (let ty = y - 2; ty <= y + 2; ty++) for (let tx = x - 2; tx <= x + 2; tx++) if (Math.max(Math.abs(tx - x), Math.abs(ty - y)) === 2) { set(tx, ty, T_WALL); S.deco[idx(tx, ty)] = 40; }
+        const gx = x + 2, gy = y; set(gx, gy, T_FLOOR); S.deco[idx(gx, gy)] = 41; mk.gate = { x: gx + 0.5, y: gy + 0.5 }; mk.r = 1.1;
+      }
+      else if (id === 'qingqiu') { ring(2.6, T_FLOOR); mk.r = 2.4; }
+      else ring(1.8, T_FLOOR);
+      S.marks.push(mk);
+    }
   }
   function flood(sx, sy, ok) {
     const N = S.n * S.n, seen = new Uint8Array(N), q = [idx(sx, sy)]; seen[q[0]] = 1;
@@ -77,7 +193,7 @@ var GAME = (function () {
 
   // ---------- 数值 ----------
   const expOf = s => 6 * Math.pow(1.13, s);
-  const needOf = lv => Math.round(expOf(lv) * (lv >= 40 ? 32 : 49) * Math.min(1, 0.2 + lv * 0.08));
+  const needOf = lv => Math.round(expOf(lv) * (lv >= 40 ? 34 : 53) * Math.min(1, 0.2 + lv * 0.08));
   const potOf = lvl => 1 + 0.3 * ((lvl || 1) - 1);
   function bookLv(id) { const c = (S.P.book || {})[id] || 0; return c >= SK_STEP[3] ? 3 : c >= SK_STEP[2] ? 2 : c >= SK_STEP[1] ? 1 : 0; }
   // 带在身上（上阵四招 + 天生一招）才算数
@@ -223,6 +339,10 @@ var GAME = (function () {
       if (own !== '土') { const p = lairFor(own); if (p) { const c = Math.floor(S.n / 2); S.tiles[idx(c, c)] = T_FLOOR; S.tiles[idx(p.x, p.y)] = T_NEST; S.nest = { x: p.x, y: p.y }; } }
     }
     placeAtNest();
+    S.peace = 0;
+    const kl = (S.marks || []).find(m => m.id === 'kunlun');
+    if (kl && kl.gate) { const g = mkMon('kaiming', '金', st().lv[0] + 6, kl.gate.x, kl.gate.y); g.stay = 1; g.beh = 'guard'; fillHp(g); S.mons.push(g); kl.guard = g.id; }
+    placeCaches();
     const target = popTarget();
     for (let i = 0; i < target * 4 && S.mons.length < target; i++) spawn(true);
     for (let i = 0; i < itemTarget(); i++) spawnItem(true);
@@ -235,13 +355,15 @@ var GAME = (function () {
     if (S.stage === 1) return;
     for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1]]) { const x = nx + dx, y = ny + dy; if (tile(x, y) === T_FLOOR) { P.x = x + 0.5; P.y = y + 0.5; return; } }
   }
-  const popTarget = () => Math.round(S.n * S.n * [0.085, 0.075, 0.07, 0.065, 0.06][S.stage - 1]);
+  // 异兽多少按陆地算（五蜕大半是海）
+  const landN = () => { if (S.landSt !== S.stage || S.landN == null) { S.landSt = S.stage; S.landN = 0; for (const t of S.tiles) if (isLandT(t)) S.landN++; } return S.landN; };
+  const popTarget = () => Math.round(landN() * [0.12, 0.1, 0.09, 0.085, 0.11][S.stage - 1]);
   const fryTarget = () => Math.min(S.omen && S.omen.k === 'rang' ? 560 : 380, Math.round(S.n * S.n * [0.5, 0.42, 0.36, 0.3, 0.24][S.stage - 1] * (S.omen && S.omen.k === 'rang' ? 1.6 : 1) * (1 + 0.15 * nightK())));
   const itemTarget = () => Math.max(3, Math.round(S.n * S.n * (S.stage === 1 ? 0.016 : 0.008)));
   function freeTile(test) {
     for (let t = 0; t < 400; t++) {
       const x = RI(1, S.n - 2), y = RI(1, S.n - 2);
-      if (tile(x, y) !== T_FLOOR) continue;
+      if (!isLandT(tile(x, y))) continue;
       if (test && !test(x + 0.5, y + 0.5)) continue;
       return { x: x + 0.3 + R() * 0.4, y: y + 0.3 + R() * 0.4 };
     }
@@ -251,7 +373,7 @@ var GAME = (function () {
     const n = S.n, c = (n - 1) / 2, dir = { 金: [-1, 0], 木: [1, 0], 水: [0, -1], 火: [0, 1], 土: [0, 0] }[el];
     const rr = el === '土' ? 0 : n * 0.42; let best = null, bd = 1e9;
     for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) {
-      if (tile(x, y) !== T_FLOOR || zoneAt(x, y) !== el) continue;
+      if (tile(x, y) !== T_FLOOR || zoneAt(x, y) !== el || (S.marks || []).some(m => Math.hypot(m.x - x - 0.5, m.y - y - 0.5) < 4.5)) continue;
       const d = Math.hypot(x - (c + dir[0] * rr), y - (c + dir[1] * rr)) + (el === '土' && Math.hypot(x - c, y - c) < 3 ? 50 : 0);
       if (d < bd) { bd = d; best = { x, y }; }
     }
@@ -289,10 +411,10 @@ var GAME = (function () {
     if (s >= P.lv + 3 && d < away + 1) return;
     if (init && s > P.lv + 1 && d < 3.5) return;
     const cand = [];
-    for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named && sp.el !== el) continue; if (s < sp.s[0] || s > sp.s[1]) continue; cand.push([k, (sp.named ? 1.6 : 1) * (sp.home === el ? 3 : 1) * (sp.beh === 'hunt' && s >= P.lv + 3 ? 0.15 : 1)]); }
+    for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.only || (sp.named && sp.el !== el)) continue; if (s < sp.s[0] || s > sp.s[1]) continue; cand.push([k, (sp.named ? 1.6 : 1) * (sp.home === el ? 3 : 1) * (sp.beh === 'hunt' && s >= P.lv + 3 ? 0.15 : 1)]); }
     let key;
     if (cand.length) { const tot = cand.reduce((a, c) => a + c[1], 0); let r = R() * tot; for (const [k, w] of cand) { r -= w; if (r <= 0) { key = k; break; } } key = key || cand[0][0]; }
-    else { let bd = 1e9; for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named) continue; const dd = s < sp.s[0] ? sp.s[0] - s : s > sp.s[1] ? s - sp.s[1] : 0; if (dd < bd) { bd = dd; key = k; } } s = clamp(s, SPECIES[key].s[0], SPECIES[key].s[1]); }
+    else { let bd = 1e9; for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named || sp.only) continue; const dd = s < sp.s[0] ? sp.s[0] - s : s > sp.s[1] ? s - sp.s[1] : 0; if (dd < bd) { bd = dd; key = k; } } s = clamp(s, SPECIES[key].s[0], SPECIES[key].s[1]); }
     const sp = SPECIES[key], m = mkMon(key, sp.named ? sp.el : el, s, p.x, p.y); fillHp(m); S.mons.push(m);
     if (isNight() && sp.beh !== 'hunt' && R() < 0.4) m.sleep = 1;
     // 比你小的成群出现（一路吞过去才爽）；本来就成群的照旧
@@ -303,7 +425,7 @@ var GAME = (function () {
     }
   }
   // ---------- 成群的小东西：文鳐、灌灌、赤鱬……一群一群地游，你一靠近整群受惊乱跑 ----------
-  function fOk(sp, t) { return sp.swim ? (t === T_WATER || t === T_DEEP || t === T_FLOOD) : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER && t !== T_DEEP); }
+  function fOk(sp, t) { return sp.swim ? (t === T_WATER || t === T_DEEP || t === T_FLOOD || t === T_RIVER) : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER && t !== T_DEEP && t !== T_RIVER && t !== T_LAVA && t !== T_CLIFF); }
   // 吃得动吗：比你小 2 以上；搁浅的鱼比你小就行
   const fryEd = q => q.s <= S.P.lv - 2 || (q.beach && q.s <= S.P.lv);
   const OKF = {}; const okf = k => OKF[k] || (OKF[k] = t => fOk(SPECIES[k], t));
@@ -317,13 +439,13 @@ var GAME = (function () {
   }
   function spawnFlock(init, ww) {
     const P = S.P, away = init ? 3 : viewCols() * 0.62 + 1.5;
-    if (S.nWater == null || S.nWaterSt !== S.stage) { S.nWaterSt = S.stage; S.nWater = 0; for (let i = 0; i < S.tiles.length; i++) if (isWet(S.tiles[i])) S.nWater++; }
+    if (S.nWater == null || S.nWaterSt !== S.stage) { S.nWaterSt = S.stage; S.nWater = 0; for (let i = 0; i < S.tiles.length; i++) if (isWet(S.tiles[i]) || S.tiles[i] === T_DEEP) S.nWater++; }
     const swimOk = S.flocks.filter(f => SPECIES[f.sp].swim).length < Math.floor(S.nWater / 9);
     let p = null, key = null, want = 1;
     for (let t = 0; t < 80 && !p; t++) {
       const x = RI(1, S.n - 2), y = RI(1, S.n - 2), tt = tile(x, y);
-      if (tt === T_WALL || tt === T_NEST || tt === T_SPRING) continue;
-      const wet = isWet(tt); if (ww && !wet) continue; if (wet && !swimOk && !ww) continue;
+      if (tt === T_WALL || tt === T_NEST || tt === T_SPRING || tt === T_LAVA || tt === T_CLIFF) continue;
+      const wet = isWet(tt) || tt === T_DEEP; if (ww && !wet) continue; if (wet && !swimOk && !ww) continue;
       if (Math.hypot(x + 0.5 - P.x, y + 0.5 - P.y) < away) continue;
       if (t < 60 && S.flocks.some(f => Math.hypot(f.x - x - 0.5, f.y - y - 0.5) < 3.2)) continue;   // 群和群隔开，不挤成一堆
       // 四群里三群是你现在就吃得动的；一群按这块地方的大小来，可能还吃不动（长大了回来吃）
@@ -347,7 +469,7 @@ var GAME = (function () {
   }
   function fillFry(init) { for (let k = 0; k < 200 && S.fry.length < fryTarget(); k++) if (!spawnFlock(init) && k > 40) break; }
   function fryUpdate(dt) {
-    const P = S.P, ps = baseSpd(), R0 = suckR(), pr = pSize() * 0.32 + 0.08, scareR = (2.2 + gSize() * 1.1 + pSize() * 0.3) * (1 - 0.2 * partLv('face')) * (P.dashT > 0 ? 1.6 : 1), far = farR();
+    const P = S.P, ps = baseSpd(), R0 = suckR(), pr = pSize() * 0.32 + 0.08, scareR = (2.2 + gSize() * 1.1 + pSize() * 0.3) * (1 - 0.2 * partLv('face')) * (P.dashT > 0 ? 1.6 : 1) * (P.hide ? 0.55 : 1), far = farR();
     const byId = {};
     for (const f of S.flocks) {
       byId[f.id] = f; f.n = 0;
@@ -402,6 +524,7 @@ var GAME = (function () {
     const P = S.P;
     q.dead = 1;
     let g = fryExp(q);
+    if (S.marks && S.marks.some(mk => mk.k === 'feast' && Math.hypot(mk.x - P.x, mk.y - P.y) < mk.r + 0.8)) g *= 2;   // 青丘
     combo(); g *= comboK();
     P.hp = Math.min(pstat().hp, P.hp + pstat().hp * 0.012);
     if (R() < 0.3 + 0.15 * bon('ling')) P.ling[q.el] += 1;
@@ -431,9 +554,13 @@ var GAME = (function () {
 
   // ---------- 走路、碰撞 ----------
   const natSwim = () => form().el === '水' || ['bifang', 'feiyi', 'dijiang'].includes(S.P.form);
-  function pCanWalk(t) { if (t === T_WALL) return false; if (t === T_DEEP) return natSwim() || !!partLv('wing') || !!partLv('fin'); if (t === T_WATER) return true; return true; }
-  function mCanWalk(m, t) { if (t === T_WALL) return false; if (t === T_WATER || t === T_DEEP) { const sp = spOf(m); return !!(sp.fly || sp.swim || (m.el === '水' && m.boss === 2)); } return true; }
-  const mWade = m => { if (tileAt(m.x, m.y) !== T_FLOOD) return 1; const sp = spOf(m); return sp.fly || sp.swim ? 1 : 0.6; };
+  function pCanWalk(t) { if (t === T_WALL || t === T_CLIFF) return false; if (t === T_DEEP) return natSwim() || !!partLv('wing') || !!partLv('fin'); return true; }
+  const pCanDown = t => t === T_CLIFF || pCanWalk(t);   // 往下走的时候断崖算能走（跳下去）
+  const pPathOk = t => pCanWalk(t) && t !== T_LAVA;     // 自己找路不走赤水
+  function mCanWalk(m, t) { if (t === T_WALL || t === T_CLIFF) return false; const sp = spOf(m); if (t === T_WATER || t === T_DEEP || t === T_RIVER) return !!(sp.fly || sp.swim || (m.el === '水' && m.boss === 2)); if (t === T_LAVA) return !!(sp.fly || m.el === '火'); return true; }
+  const mWade = m => { const t = tileAt(m.x, m.y), sp = spOf(m); if (sp.fly) return 1; if (t === T_FLOOD) return sp.swim ? 1 : 0.6; if (t === T_SAND) return 0.6; if (isCover(t)) return 0.9; return 1; };
+  // 地形让你走多快：芦苇林子慢一点，流沙烂泥慢一半，赤水里也慢
+  const terrK = t => isCover(t) ? 0.85 : t === T_SAND ? 0.6 : t === T_LAVA ? 0.85 : 1;
   function blocked(x, y, r, ok) {
     for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) {
       if (ok(tile(tx, ty))) continue;
@@ -506,6 +633,8 @@ var GAME = (function () {
     for (let y = Math.floor(P.y - r); y <= P.y + r; y++) for (let x = Math.floor(P.x - r); x <= P.x + r; x++) if (inb(x, y) && Math.hypot(x + 0.5 - P.x, y + 0.5 - P.y) <= r) S.seen[idx(x, y)] = 1;
   }
   const visible = (x, y) => Math.hypot(x - S.P.x, y - S.P.y) <= sight();
+  // 芦苇、林子里的异兽：离远了看不见（霸主、凶兽、兆兽除外）
+  const monVis = m => { const d = Math.hypot(m.x - S.P.x, m.y - S.P.y); if (d > sight()) return false; if (m.boss || m.omen || m.hunter || d < sight() * 0.68) return true; return !isCover(tileAt(m.x, m.y)); };
 
   // ---------- 天敌：隔一阵来一只比你大一截的，一路追你，甩掉它或者被它拖进硬仗 ----------
   function spawnHunter() {
@@ -521,7 +650,7 @@ var GAME = (function () {
   }
   function hunterTick(dt) {
     const P = S.P;
-    if (S.tut) return;
+    if (S.tut || S.peace > 0) return;
     if (!S.hunter) { S.tm.hunter += dt * (isNight() ? 1.35 : 1); if (S.tm.hunter > (S.stage === 1 ? 110 : 80) * DF().hunterT && !S.B) { S.tm.hunter = -R() * 40 * DF().hunterT; spawnHunter(); } return; }
     const m = S.mons.find(q => q.id === S.hunter);
     if (!m) { S.hunter = 0; return; }
@@ -619,12 +748,12 @@ var GAME = (function () {
     if (mag > 0.15) { P.path = null; P.chase = 0; }
     else if (P.chase) {
       const m = S.mons.find(q => q.id === P.chase);
-      if (!m || !visible(m.x, m.y)) { P.chase = 0; ev({ t: 'lost' }); }
-      else[jx, jy] = dirTo(P, m.x, m.y, pCanWalk);
+      if (!m || !monVis(m)) { P.chase = 0; ev({ t: 'lost' }); }
+      else[jx, jy] = dirTo(P, m.x, m.y, pPathOk);
     } else if (P.path) {
       const [tx, ty] = P.path;
       if (Math.hypot(tx - P.x, ty - P.y) < 0.2) { P.path = null; ev({ t: 'arrive' }); }
-      else[jx, jy] = dirTo(P, tx, ty, pCanWalk);
+      else[jx, jy] = dirTo(P, tx, ty, pPathOk);
     }
     if (P.brawl) { jx = 0; jy = 0; }   // 扑咬的那一下站住
     const tw = tileAt(P.x, P.y), wet = isWet(tw) || tw === T_DEEP;
@@ -643,15 +772,25 @@ var GAME = (function () {
     // 大吸：一点四秒里吸的圈大一倍多、吸得更猛
     if (inp.bigsuck && !(P.cdSuck > 0)) { P.bigT = 1.4 + 0.4 * bon('daxi'); P.cdSuck = SUCK_CD; S.stats.bigsucks = (S.stats.bigsucks || 0) + 1; ev({ t: 'bigsuck' }); }
     if (P.cdDash > 0) P.cdDash -= dt; if (P.cdSuck > 0) P.cdSuck -= dt; if (P.bigT > 0) P.bigT -= dt;
-    if (P.dashT > 0) { P.dashT -= dt; const dv = baseSpd() * 4.6 * dt; moveBy(P, P.dashV[0] * dv, P.dashV[1] * dv, pCanWalk); jx = 0; jy = 0; }
+    if (P.dashT > 0) { P.dashT -= dt; const dv = baseSpd() * 4.6 * dt; moveBy(P, P.dashV[0] * dv, 0, pCanWalk); moveBy(P, 0, P.dashV[1] * dv, P.dashV[1] > 0.3 ? pCanDown : pCanWalk); jx = 0; jy = 0; }
     else P.dashHit = 0;
-    const sp = pSpeed() * (wade ? 0.55 : 1) * (wet && partLv('fin') ? 1 + 0.3 * partLv('fin') : 1), m2 = Math.hypot(jx, jy);
-    if (m2 > 0.05) {
-      const mv = moveBy(P, jx * sp * dt, jy * sp * dt, pCanWalk);
-      if (Math.abs(jx) > 0.2) P.face = jx > 0 ? 1 : -1;
-      P.still = 0; P.moving = 1;
+    // 跳崖：一头扎下去，0.3 秒冲下断崖
+    if (P.leapT > 0) { P.leapT -= dt; const got = moveBy(P, 0, baseSpd() * 4 * dt, pCanDown); jx = 0; jy = 0; if (P.leapT <= 0 && tileAt(P.x, P.y) === T_CLIFF) P.leapT = got ? 0.05 : 0; if (!got && tileAt(P.x, P.y) === T_CLIFF) { P.y -= 0.6; P.leapT = 0; } }
+    const sp = pSpeed() * (wade ? 0.55 : 1) * (wet && partLv('fin') ? 1 + 0.3 * partLv('fin') : 1) * terrK(tw), ice = tw === T_ICE && !P.brawl;
+    let vx = jx * sp, vy = jy * sp;
+    if (ice) { const a = Math.min(1, dt * 1.8); P.vx = (P.vx || 0) + (vx - (P.vx || 0)) * a; P.vy = (P.vy || 0) + (vy - (P.vy || 0)) * a; vx = P.vx; vy = P.vy; } else { P.vx = vx; P.vy = vy; }
+    const m2 = Math.hypot(vx, vy);
+    P.slide = ice && m2 > 0.3 ? 1 : 0;
+    if (m2 > 0.02) {
+      const edge = blocked(P.x, P.y, 0.28, t => t !== T_CLIFF), okS = edge ? pCanDown : pCanWalk;   // 贴着断崖边的时候别卡住
+      const ax = moveBy(P, vx * dt, 0, okS), ay = moveBy(P, 0, vy * dt, vy > 0 || edge ? pCanDown : pCanWalk), mv = ax + ay;
+      if (ice) { if (!ax) P.vx *= -0.3; if (!ay) P.vy *= -0.3; }
+      if (Math.abs(vx) > 0.2 * sp) P.face = vx > 0 ? 1 : -1;
+      P.still = Math.hypot(jx, jy) > 0.05 ? 0 : P.still + dt; P.moving = 1;
       if (!mv && (P.path || P.chase)) { P.stuck = (P.stuck || 0) + dt; if (P.stuck > 1.2) { P.path = null; P.chase = 0; P.stuck = 0; ev({ t: 'stuck' }); } } else P.stuck = 0;
+      if (tileAt(P.x, P.y) === T_CLIFF && !(P.leapT > 0)) { P.leapT = 0.3; P.inv = Math.max(P.inv, 0.35); S.stats.leaps = (S.stats.leaps || 0) + 1; ev({ t: 'leap', x: P.x, y: P.y }); }
     } else { P.still += dt; P.moving = 0; }
+    terrainTick(dt, tw, Math.hypot(jx, jy));
     if (P.inv > 0) P.inv -= dt;
     // 灵果、灵泉
     for (let i = S.items.length - 1; i >= 0; i--) { const it = S.items[i]; if (Math.hypot(it.x - P.x, it.y - P.y) < 0.45 + pSize() * 0.2) eatItem(i); }
@@ -672,8 +811,10 @@ var GAME = (function () {
         if (m.hp <= 0 || m.brawled) continue;
         if (dist(m, P) > pr + mSize(m) * 0.34) continue;
         if (gulpable(m)) { devour(m, 'gulp'); continue; }
-        if (canBrawl(m)) { startBrawl(m, P.dashT > 0 || m.sleep); break; }
+        const amb = P.wasHid && S.time - (P.lastCover == null ? -9 : P.lastCover) < 0.6;   // 藏好了、刚从芦苇林子里扑出来
+        if (canBrawl(m)) { startBrawl(m, P.dashT > 0 || m.sleep || amb); break; }
         if (m.sleep) { P.dashT = 0; m.sneak = 1; startBattle(m, 2); break; }
+        if (amb) { P.dashT = 0; startBattle(m, 3); break; }
         if (P.dashT > 0 && (relOf(m) < 3 || isHostile(m) || P.chase === m.id)) { P.dashT = 0; startBattle(m, 1); break; }
         // 比你大一截、又没在追你的大家伙：碰上了只是被它拱开（你点它「硬吃」才打）
         if (relOf(m) >= 3 && !isHostile(m) && P.chase !== m.id) {
@@ -698,10 +839,115 @@ var GAME = (function () {
       for (const q of S.fry) if (q.s <= P.lv - 10 && !visible(q.x, q.y) && R() < 0.4) q.dead = 1; S.fry = S.fry.filter(q => !q.dead);
       const live = {}; for (const q of S.fry) live[q.f] = 1; S.flocks = S.flocks.filter(f => live[f.id]); }
     S.tm.seen += dt; if (S.tm.seen > 0.2) { S.tm.seen = 0; updateSeen(); }
-    hunterTick(dt); eventTick(dt); clockTick(dt); omenTick(dt);
+    hunterTick(dt); eventTick(dt); clockTick(dt); omenTick(dt); markTick(dt); cacheTick();
     if (P.cN && S.time - P.cT > comboWin()) P.cN = 0;
     if (!S.ready && S.stage < 5 && P.lv >= st().lv[1]) { S.ready = true; ev({ t: 'ready' }); }
     return EV;
+  }
+  // ---------- 地形的玩法 ----------
+  function terrainTick(dt, tw, jm) {
+    const P = S.P, mx = pstat().hp;
+    // 藏身：在芦苇、林子里待过 0.3 秒，凶的看不见你（贴脸了还是看得见）；刚从里面出来那一下扑出去算伏击
+    if (isCover(tw)) { P.hideT = (P.hideT || 0) + dt; P.lastCover = S.time; } else P.hideT = 0;
+    P.hide = isCover(tw) && P.hideT > 0.3 ? 1 : 0;
+    if (P.hide) P.wasHid = 1; else if (S.time - (P.lastCover == null ? -9 : P.lastCover) > 0.6) P.wasHid = 0;
+    // 河：水往下游推你（瀑布那一段推得猛）；会水的推得轻
+    if (tw === T_RIVER && !P.brawl) {
+      const i = idx(Math.floor(P.x), Math.floor(P.y)), f = S.flow && S.flow[i];
+      if (f) { const [fx, fy] = DIR8[f - 1], k = Math.hypot(fx, fy), push = baseSpd() * 0.32 * (S.deco[i] === 1 ? 2.6 : 1) * (natSwim() || partLv('fin') ? 0.5 : 1) * dt; moveBy(P, fx / k * push, 0, pCanWalk); moveBy(P, 0, fy / k * push, pCanWalk); }
+    }
+    // 赤水：烫，每秒掉 3%（掉到一成就不掉了），火的形态不怕；站在里面攒火灵
+    if (tw === T_LAVA) {
+      if (form().el !== '火' && P.hp > mx * 0.1) { P.hp = Math.max(mx * 0.1, P.hp - mx * 0.03 * dt); P.lastFight = S.time; }
+      P.lavaT = (P.lavaT || 0) + dt; if (P.lavaT > 1.2) { P.lavaT = 0; P.ling['火'] += 1; ev({ t: 'lava', x: P.x, y: P.y, hurt: form().el !== '火' ? 1 : 0 }); }
+    }
+    // 流沙（四蜕）：站着不动就往下陷，陷住了掉血；动起来慢慢拔出来
+    if (tw === T_SAND && S.stage === 4 && !P.brawl) {
+      if (jm < 0.05) P.sinkT = (P.sinkT || 0) + dt; else P.sinkT = Math.max(0, (P.sinkT || 0) - dt * 2);
+      if (P.sinkT > 1.2 && P.hp > mx * 0.2) { P.hp = Math.max(mx * 0.2, P.hp - mx * 0.02 * dt); P.sinkAcc = (P.sinkAcc || 0) + dt; if (P.sinkAcc > 1) { P.sinkAcc = 0; ev({ t: 'sink', x: P.x, y: P.y }); } }
+    } else P.sinkT = 0;
+  }
+  // ---------- 名山大川 ----------
+  function reveal() { S.seen.fill(1); ev({ t: 'reveal' }); }
+  function spawnFlockAt(x, y, key, want) {
+    const P = S.P, sp = SPECIES[key], f = { id: S.nid++, sp: key, s: want, x, y, tx: x, ty: y, t: 0, scare: 0, el: zoneAt(x, y) };
+    S.flocks.push(f); const n = RI(sp.flock[0], sp.flock[1]), rad = 0.35 + Math.sqrt(n) * 0.22;
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R() * 0.6, rr = rad * (0.4 + R() * 0.6); S.fry.push({ id: S.nid++, f: f.id, sp: key, el: f.el, s: clamp(want + RI(-1, 1), 1, Math.max(1, P.lv - 2)), x: x + Math.cos(a) * rr * 0.5, y: y + Math.sin(a) * rr * 0.5, a, rr, w: (R() < 0.5 ? -1 : 1) * (0.3 + R() * 0.4), face: R() < 0.5 ? 1 : -1, suck: 0 }); }
+  }
+  function markTick(dt) {
+    const P = S.P; if (!S.marks) return;
+    if (S.peace > 0) S.peace -= dt;
+    const mx = pstat().hp;
+    for (const mk of S.marks) {
+      if (mk.cd > 0) mk.cd -= dt;
+      if (!mk.seen && visible(mk.x, mk.y)) { mk.seen = 1; ev({ t: 'markSeen', id: mk.id, x: mk.x, y: mk.y }); }
+      if (mk.k === 'feast') {   // 青丘：灌灌老往这儿扎堆
+        mk.acc = (mk.acc || 0) + dt;
+        if (mk.acc > 5) { mk.acc = 0; let k = 0; for (const q of S.fry) if (Math.hypot(q.x - mk.x, q.y - mk.y) < 3) k++; if (k < 10) spawnFlockAt(mk.x + (R() - 0.5) * 2, mk.y + (R() - 0.5) * 2, 'guanguan', Math.max(1, P.lv - RI(2, 4))); }
+      }
+      const inside = Math.hypot(mk.x - P.x, mk.y - P.y) < mk.r + pSize() * 0.15 && !P.brawl;
+      if (mk.k === 'bath' && inside) {   // 汤谷：泡着回血、攒木灵
+        P.hp = Math.min(mx, P.hp + mx * 0.06 * dt); mk.acc = (mk.acc || 0) + dt;
+        if (mk.acc > 2 && (mk.ling || 0) < 12) { mk.acc = 0; mk.ling = (mk.ling || 0) + 1; P.ling['木'] += 1; ev({ t: 'maitick', x: P.x, y: P.y, el: '木' }); }
+      }
+      if (!inside) { mk.in = 0; continue; }
+      if (mk.in) continue; mk.in = 1;
+      const first = !mk.done; let did = first;
+      switch (mk.k) {
+        case 'zhaoyao': if (first) reveal(); if (!(mk.cd > 0)) { P.hp = mx; mk.cd = 90; did = 1; } break;
+        case 'peace': if (first) { S.peace = 90; const h = S.mons.find(q => q.id === S.hunter); if (h) h.life = Math.min(h.life, 0.1); for (const m of S.mons) { m.chase = 0; } } break;
+        case 'climb': if (first) { gainExp(Math.round(needOf(P.lv) * 0.4)); reveal(); } break;
+        case 'clock': if (!(mk.cd > 0)) { const Z = ZHULONG, c = Z.day + Z.night, t = (S.clock || 0) % c; S.clock += isNight() ? c - t : Z.day - t; mk.cd = 100; did = 1; } break;
+        case 'undying': if (first) P.undying = S.stage; break;
+        case 'eggs': if (first) { P.hp = mx; for (let i = 0; i < 3; i++) S.items.push({ x: mk.x + (i - 1) * 0.6, y: mk.y + 0.5 + (i % 2) * 0.3, el: zoneAt(mk.x, mk.y), egg: -1 }); } break;
+        case 'whirl': if (!(mk.cd > 0)) {   // 大壑：冲到最远、凶兽还在的那座岛
+          const gs = S.mons.filter(m => m.boss === 2).sort((a, b) => dist(b, P) - dist(a, P)), g = gs[0];
+          const tgt = g ? { x: g.home.x + (S.n / 2 - g.home.x) * 0.25, y: g.home.y + (S.n / 2 - g.home.y) * 0.25 } : { x: S.n / 2, y: S.n / 2 };
+          const p = nearTile(tgt.x, tgt.y, t => isLandT(t)); if (p) { const ox = P.x, oy = P.y; P.x = p.x; P.y = p.y; P.inv = Math.max(P.inv, 1.5); P.path = null; P.chase = 0; mk.cd = 4; mk.in = 0; ev({ t: 'whirl', ox, oy, x: P.x, y: P.y }); updateSeen(); }
+          did = 1; } break;
+      }
+      if (first) { mk.done = 1; S.stats.marks = (S.stats.marks || 0) + 1; }
+      ev({ t: 'mark', id: mk.id, k: mk.k, first: first ? 1 : 0, did: did ? 1 : 0, x: mk.x, y: mk.y });
+      if (first) atlasCheck();
+    }
+  }
+  // ---------- 云底下的东西：残卷、宝穴、骸骨 ----------
+  function placeCaches() {
+    S.caches = []; S.atlasDone = 0;
+    const n = S.n, c = Math.floor(n / 2), reach = flood(c, c, t => t !== T_WALL && t !== T_DEEP && t !== T_CLIFF);
+    for (const k of ['scroll', 'scroll', 'scroll', 'cave', 'cave', 'bones', 'bones']) for (let t = 0; t < 400; t++) {
+      const p = freeTile(); if (!p) break;
+      if (!reach[idx(Math.floor(p.x), Math.floor(p.y))] || Math.hypot(p.x - c, p.y - c) < n * 0.24) continue;
+      if (S.caches.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 4.5) || (S.marks || []).some(m => Math.hypot(m.x - p.x, m.y - p.y) < 3)) continue;
+      S.caches.push({ id: S.nid++, k, x: p.x, y: p.y, got: 0 }); break;
+    }
+  }
+  function bumpPart(id, add) {
+    const P = S.P, before = P.pp[id] || 0, after = before + add; P.pp[id] = after;
+    if (P.parts.indexOf(id) >= 0) { for (let k = 1; k < 3; k++) if (before < PART_LV[k] && after >= PART_LV[k]) ev({ t: 'part', id, lv: k + 1 }); return; }
+    const need = P.pDecl[id] != null ? P.pDecl[id] + 40 : P.parts.length < PART_SLOTS ? PART_LV[0] : PART_LV[0] * 2;
+    if (before < need && after >= need) { if (P.parts.length < PART_SLOTS) { P.parts.push(id); ev({ t: 'part', id, lv: partLv(id), grow: 1 }); } else if (!S.partOffer) { S.partOffer = id; ev({ t: 'partOffer', id }); } }
+  }
+  function cacheTick() {
+    const P = S.P; if (!S.caches) return;
+    for (const q of S.caches) {
+      if (q.got || Math.hypot(q.x - P.x, q.y - P.y) > 0.5 + pSize() * 0.2) continue;
+      q.got = 1; S.stats.caches = (S.stats.caches || 0) + 1;
+      let part = null;
+      if (q.k === 'cave') { for (let i = 0; i < 3; i++) { const x = q.x + (R() - 0.5) * 1.6, y = q.y + (R() - 0.5) * 1.6; if (isLandT(tileAt(x, y))) S.items.push({ x, y, el: zoneAt(x, y) }); } P.ling[zoneAt(q.x, q.y)] += 3; P.hp = Math.min(pstat().hp, P.hp + pstat().hp * 0.2); }
+      if (q.k === 'bones') { part = P.parts.length ? PICK(P.parts) : PICK(Object.keys(PARTS)); bumpPart(part, 25); }
+      const n = S.caches.filter(c => c.k === 'scroll' && c.got).length;
+      ev({ t: 'cache', k: q.k, x: q.x, y: q.y, n, part });
+      if (q.k === 'scroll') atlasCheck();
+    }
+  }
+  // 这一蜕的两处名山都走到了、三张残卷都捡齐了：这一蜕的山海图全了
+  function atlasCheck() {
+    if (S.atlasDone || !S.marks || !S.marks.length || !S.caches) return;
+    if (!S.marks.every(m => m.done) || S.caches.filter(c => c.k === 'scroll' && c.got).length < 3) return;
+    S.atlasDone = S.stage; S.stats.atlas = (S.stats.atlas || 0) + 1;
+    S.boonQ = (S.boonQ || 0) + 1; gainExp(Math.round(needOf(S.P.lv) * 0.35));
+    ev({ t: 'atlas', st: S.stage }); ev({ t: 'boon' });
   }
   function eatItem(i) {
     const P = S.P, it = S.items[i]; S.items.splice(i, 1);
@@ -721,6 +967,8 @@ var GAME = (function () {
   function isHostile(m) {
     const P = S.P, r = relOf(m);
     if (m.boss) return dist(m, P) <= 2.2 && Math.hypot(P.x - m.home.x, P.y - m.home.y) <= 5;
+    if (S.peace > 0) return false;
+    if (m.stay) return !m.sleep && dist(m, P) < 1.8;
     if (m.hunter) return P.inv <= 0;
     if (m.hurt || m.sleep || m.leave || m.brawled) return false;
     if (m.bored > 0) return false;
@@ -789,10 +1037,11 @@ var GAME = (function () {
     }
     m.suck = 0;
     if (m.sleep) return;   // 夜里睡着了：一动不动
+    if (m.stay) { m.face = P.x > m.x ? 1 : -1; return; }   // 开明兽：守着门不挪窝
     if (d > farR() + 2 && !m.boss && !m.hunter && !m.omen) return;
     const base = baseSpd() * mWade(m) * (S.omen && S.omen.k === 'yi' && !m.omen ? 0.75 : 1) * (m.beh === 'hunt' && isNight() ? 1.08 : 1);
     let tx = null, ty = null, spd = 0;
-    const sees = m.hunter ? d <= sight() + 8 : d <= (m.boss ? 3 : relOf(m) >= 3 ? 4 : 5) * (viewCols() / 8) * (m.beh === 'hunt' && isNight() ? 1.25 : 1) * (m.omen ? 1.4 : 1);
+    const sees = (P.hide && d > 1.4) ? false : m.hunter ? d <= sight() + 8 : d <= (m.boss ? 3 : relOf(m) >= 3 ? 4 : 5) * (viewCols() / 8) * (m.beh === 'hunt' && isNight() ? 1.25 : 1) * (m.omen ? 1.4 : 1);
     if (P.inv <= 0 && sees && isHostile(m)) {
       if (m.boss && Math.hypot(m.x - m.home.x, m.y - m.home.y) > 4.5) { tx = m.home.x; ty = m.home.y; spd = 0.5; }
       else {
@@ -851,12 +1100,13 @@ var GAME = (function () {
   }
   function startBrawl(m, first) {
     if (m.sleep) { m.sneak = 1; }
+    const amb = !m.sleep && S.P.dashT <= 0 && S.P.wasHid && S.time - (S.P.lastCover == null ? -9 : S.P.lastCover) < 0.6;
     const P = S.P, e = fightEst(m), r = brawlR(m), n = clamp(2 + Math.max(0, r + 1) - (first ? 1 : 0), 2, 5);
     P.brawl = { id: m.id, n, k: 0, t: 0.1, hurt: e.cost * BAT.brawlK * (first ? 0.6 : 1), first: first ? 1 : 0, hp0: Math.min(m.hp, mstat(m).hp) };
     m.brawled = 1; m.chase = 0; m.sleep = 0; P.path = null; P.chase = 0; P.dashT = 0;
     if (Math.abs(m.x - P.x) > 0.05) P.face = m.x > P.x ? 1 : -1;
     S.stats.brawls = (S.stats.brawls || 0) + 1;
-    ev({ t: 'brawl', id: m.id, x: m.x, y: m.y, first: P.brawl.first, n, name: mname(m) });
+    ev({ t: 'brawl', id: m.id, x: m.x, y: m.y, first: P.brawl.first, n, name: mname(m), amb: amb ? 1 : 0 });
   }
   function brawlTick(dt) {
     const P = S.P, b = P.brawl, m = S.mons.find(q => q.id === b.id);
@@ -879,7 +1129,7 @@ var GAME = (function () {
     }
     return best;
   }
-  function countWater() { let k = 0; for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) k++; return k; }
+  function countWater() { let k = 0; for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER || S.tiles[i] === T_RIVER) k++; return k; }
   function startOmen() {
     const P = S.P, wat = countWater(), lairs = S.mons.filter(m => m.boss);
     const keys = Object.keys(OMENS).filter(k => k !== S.omenLast && (wat >= 8 || (k !== 'shui' && k !== 'han')));
@@ -892,12 +1142,12 @@ var GAME = (function () {
     S.omenLast = k; S.stats.omens = (S.stats.omens || 0) + 1;
     if (k === 'shui') {   // 池塘往外漫两格
       const n = S.n, near = new Uint8Array(n * n);
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (S.tiles[idx(x, y)] === T_WATER) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= 5 && inb(x + dx, y + dy)) near[idx(x + dx, y + dy)] = 1;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (S.tiles[idx(x, y)] === T_WATER || S.tiles[idx(x, y)] === T_RIVER) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= 5 && inb(x + dx, y + dy)) near[idx(x + dx, y + dy)] = 1;
       for (let i = 0; i < n * n; i++) if (near[i] && S.tiles[i] === T_FLOOR) { S.tiles[i] = T_FLOOD; om.tiles.push(i); }
       S.nWaterSt = -1; for (let i = 0; i < 6; i++) spawnFlock(false, 1);
     }
     if (k === 'han') {   // 水干了
-      for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) { S.tiles[i] = T_DRY; om.tiles.push(i); }
+      for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER || S.tiles[i] === T_RIVER) { om.orig = om.orig || {}; om.orig[i] = S.tiles[i]; S.tiles[i] = T_DRY; om.tiles.push(i); }
       S.nWaterSt = -1;
       for (const q of S.fry) if (SPECIES[q.sp].swim && !isWet(tileAt(q.x, q.y))) q.beach = 1;
     }
@@ -918,8 +1168,8 @@ var GAME = (function () {
       for (const q of S.fry) if (SPECIES[q.sp].swim && !isWet(tileAt(q.x, q.y)) && tileAt(q.x, q.y) !== T_DEEP) { q.beach = 1; q.bt = 30; }
     }
     if (k === 'han') {
-      for (const i of om.tiles) if (S.tiles[i] === T_DRY) S.tiles[i] = T_WATER;
-      for (const q of S.fry) { const t = tileAt(q.x, q.y); if (SPECIES[q.sp].swim) { if (isWet(t)) q.beach = 0; else q.bt = 25; } else if (t === T_WATER && !SPECIES[q.sp].fly) { q.beach = 1; q.bt = 20; } }
+      for (const i of om.tiles) if (S.tiles[i] === T_DRY) S.tiles[i] = (om.orig && om.orig[i]) || T_WATER;
+      for (const q of S.fry) { const t = tileAt(q.x, q.y); if (SPECIES[q.sp].swim) { if (isWet(t)) q.beach = 0; else q.bt = 25; } else if (isWet(t) && !SPECIES[q.sp].fly) { q.beach = 1; q.bt = 20; } }
       for (const m of S.mons) if (!mCanWalk(m, tileAt(m.x, m.y))) { const p = nearTile(m.x, m.y, t => mCanWalk(m, t)); if (p) { m.x = p.x; m.y = p.y; } }
     }
     S.nWaterSt = -1;
@@ -1060,15 +1310,16 @@ var GAME = (function () {
       if (q === m || q.boss || q.hp <= 0 || gulpable(q) || q.sleep || q.brawled) continue;
       if ((q.sp === m.sp && dist(q, m) < 3) || (isHostile(q) && dist(q, P) < 2.2)) foes.push(q);
     }
-    S.B = { t: 0, foes: foes.map(mkFoe), pt: 0.5, target: m.id, tun: null, tunT: 0, end: null, st: {}, auto: !!S.autoSk, cast: 0, cd: {}, first: first > 0 ? 1 : 0, dodgeT: 0, dodgeCd: 0, swal: null };
+    S.B = { t: 0, foes: foes.map(mkFoe), pt: 0.5, target: m.id, tun: null, tunT: 0, end: null, st: {}, auto: !!S.autoSk, cast: 0, cd: {}, first: first > 0 ? 1 : 0, ambush: 0, dodgeT: 0, dodgeCd: 0, swal: null };
     m.sleep = 0;
     if (first === 2) { const f0 = S.B.foes[0]; f0.st.stun = 2.5; f0.st.weak = 5; f0.t += 1; S.B.pt = 0.15; S.B.firstMul = 2.5; S.B.sneak = 1; }   // 偷袭睡着的
+    else if (first === 3) { const f0 = S.B.foes[0]; f0.st.stun = 1.1; f0.st.weak = 2.5; f0.t += 0.4; S.B.pt = 0.15; S.B.firstMul = 1.9; S.B.ambush = 1; S.stats.ambush = (S.stats.ambush || 0) + 1; }   // 伏击
     else if (first === -1) { const f0 = S.B.foes[0]; f0.t = 0.25; S.B.pt = 1.3; S.B.first = 0; S.B.foeFirst = 1; }   // 被舌头卷过去：它先咬
     else if (first) { const f0 = S.B.foes[0]; f0.st.stun = 0.8 + 0.5 * partLv('horn'); f0.t += 0.5; S.B.pt = 0.15; S.B.firstMul = 2; }
     for (const id of [P.inn, ...P.sk]) if (id && SKILLS[id].t === 'act') S.B.cd[id] = SKILLS[id].cd * (0.4 + R() * 0.2);
     S.stats.battles++;
     P.path = null; P.chase = 0; P.lastFight = S.time;
-    ev({ t: 'battle', ids: foes.map(f => f.id), sneak: first === 2 ? 1 : 0, foeFirst: first === -1 ? 1 : 0 });
+    ev({ t: 'battle', ids: foes.map(f => f.id), sneak: first === 2 ? 1 : 0, foeFirst: first === -1 ? 1 : 0, ambush: first === 3 ? 1 : 0 });
   }
   function mkFoe(m) {
     const ms = mstat(m), sp = spOf(m);
@@ -1410,7 +1661,7 @@ var GAME = (function () {
     const P = S.P, lo = st().lv[0];
     S.stats.deaths++;
     if (S.B) { for (const f of S.B.foes) if (!f.dead) { f.m.hp = Math.max(1, Math.round(f.hp / hpK())); f.m.bored = 8; } S.B = null; }
-    P.lv = Math.max(lo, P.lv - DF().deathLv);
+    if (P.undying === S.stage) { P.undying = 0; S.stats.undying = (S.stats.undying || 0) + 1; } else P.lv = Math.max(lo, P.lv - DF().deathLv);
     P.exp = 0; P.rage = 0;
     for (const m of S.mons) { m.chase = 0; }
     placeAtNest();
@@ -1428,7 +1679,7 @@ var GAME = (function () {
       const o = typeof str === 'string' ? JSON.parse(str) : str; if (!o || o.v !== 2) return false;
       S = o; S.fry = []; S.flocks = []; if (S.stats.fry == null) S.stats.fry = 0;
       const P = S.P; P.parts = P.parts || []; P.pp = P.pp || {}; P.pDecl = P.pDecl || {}; P.boons = P.boons || {}; P.dashT = 0; P.bigT = 0; S.meta = S.meta || {}; S.boonQ = S.boonQ || 0; S.boonOff = null; S.partOffer = null;
-      P.brawl = null; for (const m of S.mons) { m.brawled = 0; m.tongue = 0; } S.diff = S.diff | 0; S.clock = S.clock || 0; S.tm.omen = S.tm.omen || 0;
+      P.brawl = null; P.leapT = 0; P.vx = P.vy = 0; S.marks = S.marks || []; S.caches = S.caches || []; for (const m of S.mons) { m.brawled = 0; m.tongue = 0; } S.diff = S.diff | 0; S.clock = S.clock || 0; S.tm.omen = S.tm.omen || 0;
       if (S.omen) endOmen(false);   // 读档时正赶上大水、大旱：先把地形还原，地图才画得对
       if (S.B) { for (const f of S.B.foes) { const m = S.mons.find(q => q.id === f.id); if (m && !f.dead) m.hp = Math.max(1, Math.round(f.hp / hpK())); } S.B = null; S.P.inv = 2; }
       fillFry(true);
@@ -1440,10 +1691,10 @@ var GAME = (function () {
     get S() { return S; }, set S(v) { S = v; }, goalText, EVK,
     newRun, update, battleTick, leaveBattle, evolve, evoOptions, leaning, takeOffer, equip, revive, dump, load,
     partLv, bon, jing, selfDesc, takePart, boonOffer, takeBoon, comboWin, dashCd, SUCK_CD,
-    nightK, isNight, canBrawl, fightEst, brawlR, hpK, fryEd, isWet, DF, endTut: () => { if (S) S.tut = 0; }, startOmen, endOmen,
+    nightK, isNight, canBrawl, fightEst, brawlR, hpK, isCover, isLandT, terrK, reveal, fryEd, isWet, DF, endTut: () => { if (S) S.tut = 0; }, startOmen, endOmen,
     pstat, mstat, mname, spOf, relOf, gulpable, isHostile, zoneAt, tile, tileAt, idx, visible, expOf, needOf, skLv, bookLv, potOf, form, st,
-    pSize, gSize, mSize, fSize, fryExp, worldSize, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
-    T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, T_DEEP, T_FLOOD, T_DRY, popTarget,
+    monVis, pSize, gSize, mSize, fSize, fryExp, worldSize, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
+    T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, T_DEEP, T_FLOOD, T_DRY, T_REED, T_WOOD, T_RIVER, T_ICE, T_LAVA, T_SAND, T_CLIFF, popTarget,
   };
 })();
 if (typeof module !== 'undefined') module.exports = GAME;
