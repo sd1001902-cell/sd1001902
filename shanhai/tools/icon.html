@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+</head><body style="margin:0;background:#000">
+<script src="../../sprites.js"></script><script src="../sh-data.js"></script><script src="../sh-art.js"></script>
+<script>
+// 图标：深色底、金边、一条小虫，右下一方朱印「吞」
+window.make = function (S, mask) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const g = x.createRadialGradient(S * .5, S * .42, S * .05, S * .5, S * .5, S * .72); g.addColorStop(0, '#3a2a1c'); g.addColorStop(1, '#0d0907');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const pad = mask ? S * .16 : S * .06;
+  if (!mask) { x.strokeStyle = '#b8923a'; x.lineWidth = S * .02; x.strokeRect(pad, pad, S - pad * 2, S - pad * 2); x.strokeStyle = '#5a4020'; x.lineWidth = S * .008; x.strokeRect(pad + S * .025, pad + S * .025, S - pad * 2 - S * .05, S - pad * 2 - S * .05); }
+  // 叶子
+  x.fillStyle = '#24461f'; x.beginPath(); x.ellipse(S * .5, S * .66, S * .3, S * .07, -.1, 0, 7); x.fill();
+  const w = ART.get('sh_chong', null, { flip: true }); const ws = S * (mask ? .46 : .56);
+  x.drawImage(w, S * .5 - ws / 2, S * .69 - ws, ws, ws);
+  // 印
+  const ss = S * (mask ? .2 : .24), sx = S - pad - ss - S * .03, sy = S - pad - ss - S * .03;
+  x.save(); x.translate(sx + ss / 2, sy + ss / 2); x.rotate(-0.12);
+  x.fillStyle = '#b9321f'; x.fillRect(-ss / 2, -ss / 2, ss, ss);
+  x.strokeStyle = 'rgba(255,220,180,.45)'; x.lineWidth = S * .008; x.strokeRect(-ss / 2 + S * .01, -ss / 2 + S * .01, ss - S * .02, ss - S * .02);
+  x.fillStyle = '#ffe9c9'; x.font = `${ss * .78}px "Ma Shan Zheng"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('吞', 0, ss * .04);
+  x.restore();
+  return c.toDataURL('image/png');
+};
+</script></body></html>
