@@ -200,6 +200,65 @@ img.spr,canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:
 .zoomout{animation:zoomOut 1.4s cubic-bezier(.15,.8,.3,1) both}
 @keyframes zoomOut{from{transform:scale(var(--z,4))}to{transform:none}}
 .tip{color:#7a6248;font:500 11.5px/1.5 "Noto Sans SC"}
+
+/* ---------- 第二版：摇杆、下面一排招、战斗 ---------- */
+.joy{position:absolute;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(240,212,138,.55);background:radial-gradient(circle,rgba(20,14,10,.05),rgba(20,14,10,.35));display:none;pointer-events:none;z-index:4}
+.joy.on{display:block}
+.joy i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4dc9a,#a8822e 70%);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.gbar{align-items:center}
+.mks{flex:1;min-height:52px;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:2px 2px 9px 9px;border:1px solid #5a3e26;background:linear-gradient(180deg,#2e1f13,#170f09);overflow:hidden;position:relative}
+.mk-t{font:400 18px/1 "Ma Shan Zheng",serif;color:var(--gold2);margin-right:2px}
+.mk{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.mk img{width:22px;height:22px}.mk b{font:600 10.5px/1 "Noto Serif SC",serif;color:#ecdcbc;white-space:nowrap}.mk i{font-style:normal;font:700 9px/1 "Noto Sans SC";color:var(--gold2)}
+.mk.pas b{color:#b8a888}
+.mk-e{flex:1;font:500 12px "Noto Sans SC";color:var(--dim);text-align:left}
+.mk-r{position:absolute;left:0;right:0;bottom:0;height:4px;background:#1a0e08}.mk-r i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c0461c,#ffb03a)}.mk-r b{display:none}
+.sys{grid-template-columns:40px 40px 40px;grid-template-rows:52px}
+.bt{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;background:#0b0908;animation:fadeIn .18s ease-out}
+.bf{position:relative;flex:1;min-height:0;overflow:hidden}
+.bf canvas{position:absolute;left:0;top:0}
+.bfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.btoast{position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:4;display:flex;justify-content:center;pointer-events:none}
+.btoast>div{max-width:100%;padding:5px 12px;border-radius:1px;background:var(--pp-bg-s);box-shadow:var(--pp-sh);color:#2a1c12;font:600 13px/1.35 "Noto Serif SC",serif;text-align:center;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .18s}
+.btoast>div.in{opacity:1;transform:none}
+.tunb{position:absolute;left:50%;top:58%;width:86px;height:86px;margin:-43px 0 0 -43px;z-index:5;display:grid;place-items:center;border-radius:8px 12px 8px 14px;background:radial-gradient(circle at 40% 35%,#d8432a,#9a1e12 75%);color:#fff0d8;font:400 56px/1 "Ma Shan Zheng",serif;box-shadow:inset 0 0 0 3px rgba(255,220,180,.4),0 0 0 2px #5a0e08,0 0 26px rgba(255,120,60,.7);transform:rotate(-6deg)}
+.tunb.on{animation:tunIn .35s cubic-bezier(.2,1.6,.4,1)}
+.tunb:active{transform:rotate(-6deg) scale(.94)}
+@keyframes tunIn{from{transform:rotate(-6deg) scale(.3);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.bbig{position:absolute;left:0;right:0;top:30%;text-align:center;font:400 44px/1 "Ma Shan Zheng",serif;color:#ffe9b0;text-shadow:0 2px 0 #000,0 0 18px rgba(0,0,0,.8);pointer-events:none;opacity:0}
+.bbig.on{animation:bigIn .9s ease-out forwards}
+@keyframes bigIn{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.bp{flex:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--wood-grain),var(--wood);border-top:2px solid #0a0604;box-shadow:0 2px 0 #4a3220 inset;display:flex;flex-direction:column;gap:6px}
+.bhpw{position:relative;height:16px;border-radius:2px;background:#0c1410;border:1px solid #000;overflow:hidden}
+.bhpw i{position:absolute;left:0;top:0;bottom:0;width:var(--php,100%);background:linear-gradient(180deg,#5ad8a8,#1e8a62);transition:width .15s}
+.bhpw span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px/1 "Noto Sans SC";color:#f0fff8;text-shadow:0 1px 1px #000}
+.br1{display:grid;grid-template-columns:1fr auto auto auto;gap:5px}
+.br1 .wp{min-height:38px;padding:0 10px;font-size:14px}
+.ultb{position:relative;min-height:38px;border-radius:2px 2px 9px 9px;border:1px solid #6a3a1a;background:#1e120a;overflow:hidden;color:#f4dcb0;font:400 18px/1 "Ma Shan Zheng",serif}
+.ultb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a2a10,#c4501c);opacity:.8}
+.ultb b{position:relative;font-weight:400;letter-spacing:2px}
+.ultb.full{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(255,180,60,.6)}
+.ultb.full i{background:linear-gradient(90deg,#c4501c,#ffb03a);opacity:1}.ultb.full b{color:#2a1206}
+.bsks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.bk{position:relative;height:66px;border-radius:2px 2px 10px 10px;border:1px solid #5a3e26;background:linear-gradient(180deg,#3b2717,#1c120b);box-shadow:inset 0 1px 0 rgba(255,220,170,.12),0 2px 0 #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+.bk img{width:26px;height:26px}.bk b{font:600 12.5px/1 "Noto Serif SC",serif;color:#ecdcbc;white-space:nowrap}
+.bk .lv{position:absolute;right:3px;top:3px;font:700 9.5px/1 "Noto Sans SC";color:var(--gold2)}
+.bk .el{position:absolute;left:3px;top:3px;width:7px;height:7px;border-radius:50%}
+.bk .ctl{position:absolute;left:3px;bottom:3px;font:400 12px/1 "Ma Shan Zheng",serif;color:#ff8a5a}
+.bk .inn{position:absolute;right:3px;bottom:3px;font:500 9px/1 "Noto Sans SC";color:#a8987a}
+.bk.pas{background:linear-gradient(180deg,#2a2016,#16100b);border-style:dashed;border-color:#4a3828}.bk.pas b{color:#bfae8e}
+.bk.pas::after{content:"常";position:absolute;right:3px;bottom:3px;font:400 11px/1 "Ma Shan Zheng",serif;color:#8a7658}
+.bk.empty{opacity:.3;border-style:dashed}
+.bk em{position:absolute;inset:0;display:none;place-items:center;background:rgba(8,5,3,.74);font:900 21px/1 "Noto Sans SC";font-style:normal;color:#d8c6a4}
+.bk.cd em{display:grid}
+.bk:active{transform:translateY(1px)}
+.tabs2{display:flex;gap:6px;margin:6px 0}.tabs2 .wp{flex:1;min-height:34px}
+.zpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.zp{position:relative;min-height:70px;padding:4px 2px;border-radius:2px;background:rgba(80,50,20,.12);border:1px solid rgba(90,60,30,.3);display:flex;flex-direction:column;align-items:center;gap:2px}
+.zp img{width:26px;height:26px}.zp b{font:600 13px/1 "Noto Serif SC",serif;color:#2a1608}.zp i{font-style:normal;font:500 10px/1.2 "Noto Sans SC";color:#7a6248}
+.zp span{position:absolute;right:2px;top:2px;font:500 9px/1 "Noto Sans SC";color:#fff;background:#b9321f;padding:2px 3px;border-radius:2px}
+.zp.on{background:#fff6dc;border-color:#b9321f;box-shadow:0 0 0 1px #b9321f}
+.zp.pas{border-style:dashed}
 </style>
 </head>
 <body>
