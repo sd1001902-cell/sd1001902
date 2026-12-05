@@ -1,128 +1,149 @@
-// 整局模拟（第二版，实时）：机器人在地图上找吃的、躲大的，战斗开自动出招，凶性满了按大招，残血了自己吞。
-// 量的是真实秒数：地图上走的时间 + 战斗时间，再加每场战斗进出 1.5 秒、每次蜕变 30 秒、每次死 20 秒。
-// 用法：node shanhai/tools/sim.js [局数=12] [起始种子=1] [-v]
+// 整局模拟（第八版 · 扑咬）：机器人像人一样玩——看见一群小的就往群里扑，连扑连吞；
+// 看见有东西蹲下发红光，反应 0.25 秒后往旁边扑开（有一成五的时候没看见）；它扑空了在喘，扑上去咬；
+// 长满了去打霸主：站在它够不着的地方等它出手，躲开，趁它喘咬一口。
+// 用法：node shanhai/tools/sim.js [局数=8] [起始种子=1] [--diff=0|1|2] [-v]
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const dir = path.join(__dirname, '..');
 const ctx = { console, Math, JSON }; vm.createContext(ctx);
 for (const f of ['sh-data.js', 'sh-game.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8').replace(/^'use strict';/m, ''), ctx, { filename: f });
-const G = vm.runInContext('GAME', ctx), D = vm.runInContext('({STAGES, FORMS, SKILLS, EL, BAT, PARTS})', ctx), PARTS = D.PARTS;
-const REAL_T = 0.5, REAL_C = 0.25;   // 估算偏悲观：真打起来带招、先手、吞字收尾，时间约一半、掉血约四分之一（按 2026-12 实测）
-const N = +process.argv[2] || 12, SEED0 = +process.argv[3] || 1, DIFF = +((process.argv.find(a => a.startsWith('--diff=')) || '--diff=0').slice(7));
-const expDmg = (atk, def) => atk * 1.2 / (1.2 + def / Math.max(1, atk));
-const KE = { 金: '木', 木: '土', 土: '水', 水: '火', 火: '金' };
-const kf = (a, b) => a && b && KE[a] === b ? 1.2 : a && b && KE[b] === a ? 0.9 : 1;
+const G = vm.runInContext('GAME', ctx);
+const N = +process.argv[2] || 8, SEED0 = +process.argv[3] || 1, DIFF = +((process.argv.find(a => a.startsWith('--diff=')) || '--diff=0').slice(7)), V = process.argv.includes('-v');
+const MISS = +((process.argv.find(a => a.startsWith('--miss=')) || '--miss=0.15').slice(7)), REACT = +((process.argv.find(a => a.startsWith('--react=')) || '--react=0.25').slice(8));
+const DT = 0.05;
 
 function runOne(seed) {
+  let _r = (seed * 2654435761) >>> 0; const rnd = () => { _r = (_r + 0x6D2B79F5) >>> 0; let t = _r; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   G.newRun(seed, { diff: DIFF }); let S = G.S;
-  const rec = { stages: [], won: false };
-  let cur = { t0: 0, b0: 0, deaths: 0, k0: 0, g0: 0, tu0: 0, ba0: 0 };
-  let think = 0, inp = {}, dest = null, resting = false, guard = 0, lastChase = 0; const bad = new Set();
-  const KILL = rec.kill = {};
-  const push = () => { const time = S.time + S.stats.btime; rec.stages.push({ sec: time - cur.t0, bsec: S.stats.btime - cur.b0, battles: S.stats.battles - cur.ba0, deaths: cur.deaths, kills: S.stats.kills - cur.k0, gulps: S.stats.gulps - cur.g0, tuns: S.stats.tuns - cur.tu0 }); };
-  while (!S.won && guard++ < 600000) {
+  const rec = { stages: [], won: false, kill: {} };
+  let cur = null; const reset = () => { cur = { t0: S.time, deaths: 0, p0: S.stats.leapN || 0, b0: S.stats.bites || 0, m0: S.stats.multi || 0, hurt: 0, starve: 0, dodged: S.stats.dodge2 || 0, sw: S.stats.swallowed || 0, xf: S.stats.xf || 0, xgulp: S.stats.xgulp || 0, xpounce: S.stats.xpounce || 0, xb: S.stats.xb || 0, bt: S.stats.bossT || 0, h0: S.stats.hitsTaken || 0 }; }; reset();
+  let think = 0, inp = {}, guard = 0, seenTele = {}, wanderT = 0, wander = null, stuckT = 0, lastPos = [0, 0];
+  const push = () => rec.stages.push({ minHp: cur.minHp || 1, low: cur.low || 0, hits: (S.stats.hitsTaken || 0) - (cur.h0 || 0), bt: (S.stats.bossT || 0) - (cur.bt || 0), xs: ['xf', 'xgulp', 'xpounce', 'xb'].map(k => Math.round((S.stats[k] || 0) - (cur[k] || 0))), lv: S.P.lv, sec: S.time - cur.t0, deaths: cur.deaths, pounces: (S.stats.leapN || 0) - cur.p0, bites: (S.stats.bites || 0) - cur.b0, multi: S.stats.multi || 0, dodged: (S.stats.dodge2 || 0) - cur.dodged, sw: (S.stats.swallowed || 0) - cur.sw, starve: cur.starve });
+  while (!S.won && guard++ < 400000) {
     S = G.S; const P = S.P, ps = G.pstat(), hpF = P.hp / ps.hp;
-    if (S.dead) { cur.deaths++; const k = String(S.dead.by).replace(/^[白青玄赤黄]/, ''); KILL[S.stage + k] = (KILL[S.stage + k] || 0) + 1; if (cur.deaths > 15) { rec.fail = S.stage; break; } G.revive(); resting = true; continue; }
+    if (S.dead) { cur.deaths++; const k = String(S.dead.by).replace(/^[白青玄赤黄]/, ''); rec.kill[S.stage + k] = (rec.kill[S.stage + k] || 0) + 1; if (cur.deaths > 25) { rec.fail = S.stage; break; } G.revive(); S = G.S; S.time += 4; continue; }   // 死了看一会儿再来，算 4 秒
     if (S.offer) { G.takeOffer(0); continue; }
-    if (S.partOffer) { const pp = S.P.pp, low = S.P.parts.map((id, i) => [i, pp[id] || 0]).sort((a, b) => a[1] - b[1])[0]; G.takePart(low && (pp[S.partOffer] || 0) > low[1] ? low[0] : -1); continue; }
-    if (!S.B && S.boonQ > 0) { const l = G.boonOffer(); if (l) { G.takeBoon(Math.floor(Math.random() * l.length)); continue; } }
-    if (S.ready && !S.B) {
-      push(); G.evolve(G.evoOptions()[0]); S = G.S;
-      cur = { t0: S.time + S.stats.btime, b0: S.stats.btime, deaths: 0, k0: S.stats.kills, g0: S.stats.gulps, tu0: S.stats.tuns, ba0: S.stats.battles };
-      continue;
+    if (S.partOffer) { const pp = S.P.pp, low = S.P.parts.map((id, i) => [i, pp[id] || 0]).sort((a, b) => a[1] - b[1])[0]; G.takePart(low && (pp[S.partOffer] || 0) > low[1] ? low[0] : -1); S.time += 2; continue; }
+    if (S.boonQ > 0) { const l = G.boonOffer(); if (l) { G.takeBoon(Math.floor(rnd() * l.length)); S.time += 2; continue; } }
+    if (S.ready && S.bossDone) { push(); G.evolve(G.evoOptions()[0]); S = G.S; S.time += 12; reset(); continue; }
+    if (P.hun <= 0) cur.starve += DT;
+    cur.minHp = Math.min(cur.minHp == null ? 1 : cur.minHp, hpF); if (hpF < 0.3) cur.low = (cur.low || 0) + DT;
+    inp = {};
+    if (P.swal) { inp.automash = 1; G.update(DT, inp); continue; }
+    think -= DT;
+    // 有东西在蹲着发红光：看见了（反应时间过了）就躲
+    let threat = null;
+    for (const m of S.mons) {
+      const a = m.atk; if (!a || a.ph !== 'tele') continue;
+      const key = m.id + ':' + a.T + ':' + Math.round(a.tx * 10);
+      if (seenTele[key] == null) seenTele[key] = rnd() < MISS ? -1 : 0;
+      if (seenTele[key] < 0) continue;
+      seenTele[key] += DT; if (seenTele[key] < REACT) continue;
+      const d = Math.hypot(m.x - P.x, m.y - P.y);
+      let danger = false;
+      if (a.k === 'slam' || a.k === 'roar') danger = d < a.r + 0.6;
+      else if (a.k === 'thunder') danger = Math.hypot(a.tx - P.x, a.ty - P.y) < a.r + 0.6;
+      else danger = d < 5 + G.mSize(m);
+      if (danger && a.t < 0.6) { threat = { m, a }; break; }
     }
-    if (S.B) {
-      S.B.auto = true;
-      let cmd = null;
-      if (P.rage >= 100) cmd = { k: 'ult' };
-      if (hpF < 0.18 && G.alive().some(f => f.hp > f.mhp * 0.35)) cmd = { k: 'flee' };
-      G.battleTick(0.1, cmd);
-      if (S.B && S.B.end && S.B.end !== 'dead') G.leaveBattle();
-      continue;
+    if (threat && !P.pc) {
+      const { m, a } = threat; let best = null, bv = -1e9;
+      const R0 = Math.min(G.pRange(), 3);
+      for (let i = 0; i < 16; i++) {
+        const an = i / 16 * 6.283, x = P.x + Math.cos(an) * R0, y = P.y + Math.sin(an) * R0;
+        if (!G.pCanWalk(G.tileAt(x, y))) continue;
+        const ux0 = Math.cos(an), uy0 = Math.sin(an), mr0 = G.mouthR();
+        if (S.mons.some(q => { if (G.isPrey(q)) return false; const px = q.x - P.x, py = q.y - P.y, al = px * ux0 + py * uy0, off = Math.abs(px * uy0 - py * ux0); return al > 0 && al < R0 + 0.3 && off < mr0 + G.mSize(q) * 0.3 + 0.1; })) continue;
+        let v;
+        if (a.k === 'slam' || a.k === 'roar') v = Math.hypot(x - m.x, y - m.y);
+        else if (a.k === 'thunder') v = Math.hypot(x - a.tx, y - a.ty);
+        else { const ux = a.tx - m.x, uy = a.ty - m.y, k = Math.hypot(ux, uy) || 1; v = Math.abs((x - m.x) * uy / k - (y - m.y) * ux / k) * 2 + Math.hypot(x - m.x, y - m.y) * 0.3; }
+        for (const q of S.mons) if (q !== m && q.atk == null && !G.isPrey(q) && G.canAttack(q) && Math.hypot(q.x - x, q.y - y) < 2) v -= 3;
+        if (v > bv) { bv = v; best = [x, y]; }
+      }
+      if (best) { inp.pounce = best; seenTele = Object.fromEntries(Object.entries(seenTele).filter(([k]) => !k.startsWith(m.id + ':'))) ; seenTele[m.id + ':' + a.T + ':' + Math.round(a.tx * 10)] = -1; }
+      G.update(DT, inp); continue;
     }
-    think -= 0.1;
-    if (think <= 0) {
-      think = 0.3; inp = {};
-      const vis = S.mons.filter(m => m.hp > 0 && G.monVis(m));
-      const evalM = m => {
-        if (G.gulpable(m)) return { ok: true, t: 0, cost: 0 };
-        if (G.canBrawl(m)) { const e = G.fightEst(m); return { ok: P.hp - e.cost * D.BAT.brawlK > ps.hp * 0.35, t: 1, cost: e.cost * D.BAT.brawlK }; }
-        const e = G.fightEst(m), t = e.t * G.hpK() * REAL_T * (m.sp === 'xingtian' ? 1.3 : 1), cost = e.cost * G.hpK() * REAL_C * (m.boss ? 1.2 : 1);
-        return { ok: P.hp - cost > ps.hp * (m.boss === 1 ? 0.5 : m.boss === 2 ? 0.25 : 0.4), t, cost };
-      };
-      const danger = vis.filter(m => (G.isHostile(m) || m.boss === 1) && !evalM(m).ok && Math.hypot(m.x - P.x, m.y - P.y) < (m.hunter ? 6 : m.boss ? 4.4 : 3.5));
-      if (danger.length) {
-        let bx = 0, by = 0; for (const m of danger) { const d = Math.hypot(P.x - m.x, P.y - m.y) || 0.1; bx += (P.x - m.x) / d; by += (P.y - m.y) / d; }
-        inp = { jx: bx, jy: by }; resting = false;
-      } else if (resting || hpF < 0.45) {
-        resting = hpF < 0.92; inp = {};
-      } else {
-        let best = null, bv = 0;
-        for (const m of vis) {
-          if (bad.has(m.id)) continue;
-          if (m.boss === 2 && (hpF < 0.9 || P.lv < m.s + 3)) continue;
-          const e = evalM(m); if (!e.ok) continue;
-          const r = G.relOf(m); let g = G.expOf(m.s); if (r < -4) g *= Math.pow(0.7, (-r - 4) / 2); if (r > 0) g *= 1 + 0.12 * r; if (m.boss) g *= 5; if (m.omen) g *= 3;
-          const d = Math.hypot(m.x - P.x, m.y - P.y) / G.pSpeed(), v = g / (d + e.t + 1 + e.cost / ps.hp * 10);
-          if (v > bv) { bv = v; best = m; }
-        }
-        // 成群的小东西：一整群的分量 / 走过去要多久
-        let bf = null, bfv = 0;
-        if (!process.argv.includes('-nofry')) {
-          const cnt = {}; for (const q of S.fry) if (G.fryEd(q) && G.visible(q.x, q.y)) { const c = cnt[q.f] || (cnt[q.f] = { n: 0, x: 0, y: 0, g: 0 }); c.n++; c.x += q.x; c.y += q.y; c.g += G.fryExp(q); }
-          for (const id in cnt) { const c = cnt[id], x = c.x / c.n, y = c.y / c.n, v = c.g / (Math.hypot(x - P.x, y - P.y) / G.pSpeed() + 1.2); if (v > bfv) { bfv = v; bf = [x, y]; } }
-        }
-        if (bf && bfv > bv * 1.1) { best = null; }
-        if (S.stage === 5 && hpF > 0.9) { const g = S.mons.filter(m => m.boss === 2 && P.lv >= m.s + 3).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0]; if (g) best = g; }
-        // 奇遇：灵脉站上去、蛋和灵果去捡
-        const mai = (S.events || []).find(e => e.k === 'mai' && G.visible(e.x, e.y));
-        const it = S.items.filter(i => (i.egg || i.rain) && G.visible(i.x, i.y)).concat((S.caches || []).filter(c => !c.got && G.visible(c.x, c.y))).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
-        const mk = (S.marks || []).filter(m => !m.done && m.k !== 'undying' && Math.hypot(m.x - P.x, m.y - P.y) < G.sight() * 1.6).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
-        if (mk && !best && !mai) { inp = { goto: [mk.x, mk.y] }; }
-        else if (mai && !best) { inp = { goto: [mai.x, mai.y] }; }
-        else if (it && (!best || Math.hypot(it.x - P.x, it.y - P.y) < 3)) { inp = { goto: [it.x, it.y] }; }
-        else if (best) { inp = G.visible(best.x, best.y) ? { chase: best.id } : { goto: [best.x, best.y] }; lastChase = best.id; dest = null; }
-        else if (bf) { inp = { goto: bf }; dest = null; }
-        else {
-          if (!dest || Math.hypot(dest[0] - P.x, dest[1] - P.y) < 0.6 || Math.random() < 0.02) {
-            dest = null; let bd = 1e9;
-            for (let k = 0; k < 40; k++) { const x = 2 + Math.floor(Math.random() * (S.n - 4)), y = 2 + Math.floor(Math.random() * (S.n - 4)); if (G.tile(x, y) !== 0) continue; const d = Math.hypot(x - P.x, y - P.y) + (S.seen[G.idx(x, y)] ? 10 : 0) + Math.random() * 4; if (d < bd && d > 3) { bd = d; dest = [x + 0.5, y + 0.5]; } }
-          }
-          if (dest) inp = { goto: dest };
-        }
+    if (think > 0 || P.pc) { G.update(DT, inp); continue; }
+    think = 0.18;
+    stuckT += 0.18; if (stuckT > 3) { stuckT = 0; if (Math.hypot(P.x - lastPos[0], P.y - lastPos[1]) < 0.4 && !(hpF < 0.5)) { wander = null; wanderT = 0; P.goto = null; const an = rnd() * 6.28; inp.pounce = [P.x + Math.cos(an) * 3, P.y + Math.sin(an) * 3]; G.update(DT, inp); continue; } lastPos = [P.x, P.y]; }
+    const R0 = G.pRange(), mr = G.mouthR(), vis = S.mons.filter(m => m.hp > 0 && G.monVis(m));
+    const hostile = vis.filter(m => !G.isPrey(m) && G.canAttack(m));
+    // 喘着、晕着、睡着的：扑上去咬（太大的只咬喘着、睡着的）
+    let bite = null, bvv = 0;
+    for (const m of vis) {
+      if (G.isPrey(m)) continue;
+      const d = Math.hypot(m.x - P.x, m.y - P.y), r = m.s - P.lv, soft = m.tired > 0.25 || m.sleep || m.stun > 0.3;
+      if (d > R0 + G.mSize(m) * 0.3) continue;
+      if (m.boss === 1 && !S.ready) continue;
+      if (r >= 3 && !soft) continue;
+      if (r >= 5 && !m.boss) continue;
+      if (hpF < 0.35 && !m.boss) continue;
+      if (r >= 1 && !soft && hpF < 0.5) continue;
+      if (!soft && r >= 1 && m.boss) continue;
+      const v = (soft ? 3 : 1) + (m.boss ? 2 : 0) - r * 0.2;
+      if (v > bvv) { bvv = v; bite = m; }
+    }
+    if (bite && P.ch >= 1) { inp.pounce = [bite.x, bite.y]; G.update(DT, inp); continue; }
+    // 一扑能吞几只：在 24 个方向上扫一遍
+    let best = null, bv = 0;
+    const reserve = hostile.some(m => Math.hypot(m.x - P.x, m.y - P.y) < 5) ? 2 : 1;
+    if (P.ch >= reserve) {
+      for (let i = 0; i < 24; i++) {
+        const an = i / 24 * 6.283, ux = Math.cos(an), uy = Math.sin(an);
+        let n = 0, L = 0, stop = false;
+        for (let s = 0.3; s <= R0 && !stop; s += 0.3) { if (!G.pCanWalk(G.tileAt(P.x + ux * s, P.y + uy * s))) { stop = true; break; } L = s; }
+        if (L < 0.6) continue;
+        let endL = L;
+        for (const m of vis) { const px = m.x - P.x, py = m.y - P.y, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); if (al > -0.3 && al < endL + 1 && off < mr + G.mSize(m) * 0.3 + 0.25 && !G.isPrey(m)) endL = Math.min(endL, al - (mr + G.mSize(m) * 0.3) - 0.25); }
+        let far = 0;
+        for (const q of S.fry) { if (!G.fryEd(q)) continue; const px = q.x - P.x, py = q.y - P.y, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); if (al > -0.2 && al < endL && off < mr + 0.15) { n += 1; far = Math.max(far, al); } }
+        for (const m of vis) { if (!G.isPrey(m)) continue; const px = m.x - P.x, py = m.y - P.y, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); if (al > -0.2 && al < endL && off < mr + G.mSize(m) * 0.3) { n += 2.5; far = Math.max(far, al); } }
+        if (!n || endL < 0.5) continue;
+        const ex = P.x + ux * Math.min(endL, far + 0.4), ey = P.y + uy * Math.min(endL, far + 0.4);
+        let v = n; for (const m of hostile) { const dd = Math.hypot(m.x - ex, m.y - ey); if (dd < G.atkRange(m) + 0.5) v -= (m.s - P.lv >= 3 ? 4 : 1.5); }
+        if (v > bv) { bv = v; best = [ex, ey]; }
       }
     }
-    if (process.argv.includes('-dbg') && S.time - cur.t0 > 1500 && !rec.dbg) { rec.dbg = 1; const vis = S.mons.filter(m => G.visible(m.x, m.y)); console.log('卡住', 'seed', seed, '蜕', S.stage, 'lv', P.lv, 'P', P.x.toFixed(1), P.y.toFixed(1), 'hp', Math.round(hpF * 100), 'resting', resting, 'inp', JSON.stringify(inp), 'dest', JSON.stringify(dest), 'vis', vis.map(m => G.mname(m) + m.s + (G.isHostile(m) ? '!' : '') + '@' + Math.hypot(m.x - P.x, m.y - P.y).toFixed(1)).join(' '), 'mons', S.mons.length, 'chase', P.chase, 'inv', P.inv.toFixed(1)); }
-    // 地图上的两招：追的东西在两到四格外就冲；嘴边一大片吃得动的就大吸；被追就往反方向冲
-    if (!process.argv.includes('-nosk') && !S.B) {
-      const tgt = inp.chase ? S.mons.find(m => m.id === inp.chase) : null;
-      if (!(P.cdDash > 0) && tgt && Math.hypot(tgt.x - P.x, tgt.y - P.y) > 2 && Math.hypot(tgt.x - P.x, tgt.y - P.y) < 4) inp.dash = 1;
-      if (!(P.cdSuck > 0)) { const R2 = G.suckR() * 2.2; let n = 0; for (const q of S.fry) if (G.fryEd(q) && Math.hypot(q.x - P.x, q.y - P.y) < R2) n++; if (n >= 7) inp.bigsuck = 1; }
+    if (best && bv >= (P.ch >= G.pcMax() ? 1 : 1.5)) { inp.pounce = best; G.update(DT, inp); continue; }
+    // 打霸主：长满了，走到它跟前等它出手
+    const boss = S.ready && !S.bossDone ? S.mons.find(m => m.boss === 1) : null;
+    let goal = null;
+    if (boss && hpF > 0.55) {
+      const d = Math.hypot(boss.x - P.x, boss.y - P.y), ar = G.atkRange(boss);
+      if (d > ar + 0.3) goal = [boss.x, boss.y];
+      else if (d < ar - 0.6) goal = [P.x + (P.x - boss.x), P.y + (P.y - boss.y)];
+    } else if (hpF < 0.4 && hostile.length) {
+      let bx = 0, by = 0; for (const m of hostile) { const d = Math.hypot(P.x - m.x, P.y - m.y) || 0.1; if (d < 6) { bx += (P.x - m.x) / d; by += (P.y - m.y) / d; } }
+      if (bx || by) goal = [P.x + bx * 3, P.y + by * 3];
     }
-    const ev = G.update(0.1, inp);
-    delete inp.dash; delete inp.bigsuck;
-    delete inp.chase; delete inp.goto;
-    if (ev.some(e => e.t === 'stuck' || e.t === 'lost')) { dest = null; if (lastChase) bad.add(lastChase); }
+    if (!goal && hpF < 0.5 && P.hun > 40) { G.update(DT, inp); continue; }   // 歇一会儿回血
+    if (!goal) {
+      // 往最近的一群小东西走
+      let bd = 1e9;
+      for (const q of S.fry) { if (!G.fryEd(q)) continue; const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < bd) { bd = d; goal = [q.x, q.y]; } }
+      for (const m of S.mons) { if (!G.isPrey(m)) continue; const d = Math.hypot(m.x - P.x, m.y - P.y) * 0.8; if (d < bd) { bd = d; goal = [m.x, m.y]; } }
+      if (bd > 14 || !goal) { wanderT -= 0.18; if (!wander || wanderT <= 0 || Math.hypot(wander[0] - P.x, wander[1] - P.y) < 1) { const n = S.n || S.W || 30; for (let k = 0; k < 20; k++) { const x = 1 + rnd() * (n - 2), y = 1 + rnd() * (n - 2); if (G.pCanWalk(G.tileAt(x, y))) { wander = [x, y]; break; } } wanderT = 8; } goal = wander; }
+    }
+    if (goal) {
+      const dx = goal[0] - P.x, dy = goal[1] - P.y, d = Math.hypot(dx, dy) || 1;
+      const L = Math.min(d, R0), ux = dx / d, uy = dy / d;
+      const clear = vis.every(m => { if (G.isPrey(m)) return true; const px = m.x - P.x, py = m.y - P.y, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); return !(al > -0.3 && al < L + 0.8 && off < mr + G.mSize(m) * 0.3 + 0.3); });
+      if (P.ch >= G.pcMax() && d > 2 && clear) inp.pounce = [P.x + ux * L, P.y + uy * L];
+      else { P.goto = { x: goal[0], y: goal[1] }; }
+    }
+    G.update(DT, inp);
   }
-  S = G.S; push();
-  rec.extra = `名山${S.stats.marks || 0} 拾${S.stats.caches || 0} 全图${S.stats.atlas || 0} 跳崖${S.stats.leaps || 0} 伏击${S.stats.ambush || 0} 扑咬${S.stats.pounces || 0} 兆${S.stats.omenGot || 0}/${S.stats.omens || 0} 偷袭${S.stats.sneaks || 0} 被吞${S.stats.swallowed || 0}挣${S.stats.bursts || 0} 夜${S.stats.nights || 0} 部件${S.P.parts.map(id => PARTS[id].n + G.partLv(id)).join('/')} 之力${Object.values(S.P.boons).reduce((a, b) => a + b, 0)} 冲${S.stats.dashes || 0} 大吸${S.stats.bigsucks || 0} 闪${S.stats.dodges || 0} 抢食${S.stats.steals || 0} 小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
-  rec.won = S.won; rec.route = S.stats.route.map(f => D.FORMS[f].n).join('→');
-  rec.book = Object.entries(S.P.book).map(([k, v]) => D.SKILLS[k].n + v).join(' ');
+  if (S.won) { push(); rec.won = true; }
+  rec.total = S.time; rec.stats = S.stats;
   return rec;
 }
-const all = []; for (let i = 0; i < N; i++) all.push(runOne(SEED0 + i));
-const avg = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
-const names = ['一蜕 草泽', '二蜕 山涧', '三蜕 青山', '四蜕 群山', '五蜕 山海'];
-console.log(`局数 ${N}，通关 ${all.filter(r => r.won).length}，卡住 ${all.filter(r => r.fail).map(r => r.fail).join(',') || '无'}`);
-console.log('阶段\t地图秒\t战斗秒\t战斗场\t吞\t一口吞\t吞字\t死\t分钟');
-let tot = 0;
-for (let s = 0; s < 5; s++) {
-  const xs = all.map(r => r.stages[s]).filter(Boolean);
-  const min = avg(xs.map(x => (x.sec + x.battles * 1.5 + x.deaths * 20) / 60)) + (s ? 0.5 : 0); tot += min;
-  console.log(`${names[s]}\t${avg(xs.map(x => x.sec - x.bsec)).toFixed(0)}\t${avg(xs.map(x => x.bsec)).toFixed(0)}\t${avg(xs.map(x => x.battles)).toFixed(0)}\t${avg(xs.map(x => x.kills)).toFixed(0)}\t${avg(xs.map(x => x.gulps)).toFixed(0)}\t${avg(xs.map(x => x.tuns)).toFixed(0)}\t${avg(xs.map(x => x.deaths)).toFixed(2)}\t${min.toFixed(1)}`);
+const all = [];
+for (let i = 0; i < N; i++) {
+  const t0 = Date.now(), r = runOne(SEED0 + i); all.push(r);
+  console.log(`种子${SEED0 + i}: ${r.won ? '通关' : '没通(卡在' + (r.fail || G.S.stage) + '蜕)'} 共${(r.total / 60).toFixed(1)}分 | ` + r.stages.map((s, j) => `${j + 1}蜕 ${(s.sec / 60).toFixed(1)}分(霸主${s.bt.toFixed(0)}s) 死${s.deaths} 扑${s.pounces} 咬${s.bites} 躲${s.dodged} 挨${s.hits} 最低血${Math.round(s.minHp * 100)}%${s.sw ? ' 被吞' + s.sw : ''}${s.starve > 1 ? ' 饿' + s.starve.toFixed(0) + 's' : ''}`).join(' · ') + `  (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  if (V) console.log('  死因', JSON.stringify(r.kill), ' 最多一扑吞', r.stats.multi, ' 经验来源(小群/小兽/咬死/霸主)', r.stages.map(s => s.xs.join('/')).join(' · '));
 }
-console.log(`合计 ${tot.toFixed(0)} 分钟`);
-const K = {}; for (const r of all) for (const k in r.kill) K[k] = (K[k] || 0) + r.kill[k];
-console.log('死因', Object.entries(K).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + v).join(' '));
-for (const r of all.slice(0, 4)) console.log(r.won ? '通' : '败', r.route, r.extra);
-if (process.argv.includes('-v')) for (const r of all) console.log(r.won ? '通' : '败', r.route, r.book);
+const avg = k => (all.reduce((a, r) => a + k(r), 0) / all.length);
+console.log(`平均 ${avg(r => r.total / 60).toFixed(1)} 分，通关 ${all.filter(r => r.won).length}/${all.length}，死 ${avg(r => r.stages.reduce((a, s) => a + s.deaths, 0)).toFixed(1)} 次`);
+for (let j = 0; j < 5; j++) { const xs = all.map(r => r.stages[j]).filter(Boolean); if (xs.length) console.log(`  ${j + 1}蜕：${(xs.reduce((a, s) => a + s.sec, 0) / xs.length / 60).toFixed(1)} 分，死 ${(xs.reduce((a, s) => a + s.deaths, 0) / xs.length).toFixed(1)}，扑 ${(xs.reduce((a, s) => a + s.pounces, 0) / xs.length).toFixed(0)}，咬 ${(xs.reduce((a, s) => a + s.bites, 0) / xs.length).toFixed(0)}`); }

@@ -133,7 +133,7 @@
   // ================= 游戏页（地图） =================
   // 地图一直在动（妖物走来走去），所以开着一个每秒 30 帧的循环；停手几秒降到 15 帧，弹窗、战斗、切后台时停。
   let drawn = 0, cv, ctx, W = 0, H = 0, DPR = 1, TS = 40, terr = null, fogc = null, raf = 0, lastT = 0, idle = 0, fogT = 0, saveT = 0;
-  let joy = null, pendIn = {}, dangerSeen = new Set(), lastZone = '', fxs = [], lastPos = new Map(), chompT = 0, chompK = 1, cardQ = [], cardOn = 0, stopUntil = 0, punchT = 0, lvT = 0;
+  let evoAsked = 0, noLast = 0, pendIn = {}, dangerSeen = new Set(), lastZone = '', fxs = [], lastPos = new Map(), chompT = 0, chompK = 1, cardQ = [], cardOn = 0, stopUntil = 0, punchT = 0, lvT = 0;
   // 大口吞：一声闷响「咕咚」
   function gulpBig() {
     if (!SET.snd || !audioOn || typeof SFX === 'undefined' || !SFX.tap) return;
@@ -180,30 +180,27 @@
     show('game', `
       <header class="hud">
         <button class="mir" id="mir"><canvas class="px" id="mirc" width="64" height="64"></canvas><span class="seal stg" id="stg"></span></button>
-        <div class="hm"><div class="hm1"><b id="fname"></b><span class="tx" id="tixing"></span></div>
-          <div class="bar2" id="hpb"><i></i><span></span></div><div class="bar2 ex" id="exb"><i></i></div></div>
-        <div class="ling"><div class="lr" id="lings"></div><div class="lean" id="lean"></div></div>
+        <div class="hm"><div class="hm1"><b id="fname"></b><span class="tx" id="tixing"></span><span class="tier" id="tier"></span></div>
+          <div class="bar2" id="hpb"><i></i><span></span></div><div class="bar2 ex gr" id="exb"><i></i><u id="tk1"></u><u id="tk2"></u></div></div>
       </header>
-      <div class="mapw" id="mapw"><canvas id="cv"></canvas><div class="fx" id="fx"></div><div class="danger" id="danger"></div><div class="mbig" id="mbig"></div><div class="joy" id="joy"><i></i></div><div class="toast"><div id="toast"></div></div><div class="shcard" id="scroll"></div><button class="goals" id="goals"></button><div class="zl2" id="zl2"><i></i><b>昼</b></div><div class="omb" id="omb"></div><div class="guide" id="guide"></div><div id="evo"></div>
-        <div class="msk"><button class="mskb" id="m-suck"><i></i><b>吸</b><small>大吸</small></button><button class="mskb" id="m-dash"><i></i><b>冲</b><small>冲撞</small></button></div></div>
-      <footer class="gbar"><button class="mks" id="mks"></button>
+      <div class="mapw" id="mapw"><canvas id="cv"></canvas><div class="fx" id="fx"></div><div class="danger" id="danger"></div><div class="mbig" id="mbig"></div><div class="toast"><div id="toast"></div></div><div class="shcard" id="scroll"></div><div class="zl2" id="zl2"><i></i><b>昼</b></div><div class="omb" id="omb"></div><div class="bbar" id="bbar"><b></b><span><i></i></span></div><div class="swm" id="swm"></div><div class="guide" id="guide"></div><div id="evo"></div></div>
+      <footer class="gbar">
+        <div class="pst"><div class="hun" id="hun"><b>饥</b><span><i></i></span></div><div class="chg" id="chg"><b>扑劲</b><span id="chp"></span></div></div>
         <div class="sys"><button class="wp" id="b-map">图</button><button class="wp" id="b-menu">卷</button><button class="wp" id="b-help2">?</button></div>
       </footer>`);
     cv = $('#cv'); ctx = cv.getContext('2d');
-    terr = null; dangerSeen = new Set(); lastZone = ''; fxs = []; lastPos = new Map(); joy = null; pendIn = {}; cardQ = []; cardOn = 0;
-    resize(); buildTerrain(); hud(); mks(); goalsHud();
-    cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
-    const mb = (id, k) => { const b = $('#' + id); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const P = GAME.S.P; if (k === 'dash' ? P.cdDash > 0 : P.cdSuck > 0) { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 250); return; } pendIn[k] = 1; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); }); };
-    mb('m-dash', 'dash'); mb('m-suck', 'bigsuck');
-    $('#mir').onclick = meBox; $('#mks').onclick = meBox;
-    $('#b-map').onclick = mapBox; $('#b-menu').onclick = menuBox; $('#b-help2').onclick = helpBox; $('#goals').onclick = goalsBox;
+    terr = null; dangerSeen = new Set(); lastZone = ''; fxs = []; lastPos = new Map(); aim = null; pendIn = {}; cardQ = []; cardOn = 0; trail = []; breath = 1; pstL = ''; cine = null; evoAsked = 0; slowK = 1; stopUntil = 0;
+    resize(); buildTerrain(); hud(); pst();
+    cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pcancel);
+    $('#mir').onclick = () => meBox('yb');
+    $('#b-map').onclick = mapBox; $('#b-menu').onclick = menuBox; $('#b-help2').onclick = helpBox;
     const S = GAME.S;
     if (fresh) setTimeout(() => stageCard(S.stage), 50);
-    else if (S.dead) setTimeout(deadBox, 100); else if (S.offer) setTimeout(offerBox, 100);
+    else if (S.dead) setTimeout(deadBox, 100);
     zoneCheck(true);
     go(); gStep = -1;
     if (S.tut && !fresh) setTimeout(guideStart, 200);
-    else if (!S.tut) tip('start', '拇指按住地图往哪拖就往哪游，松手就停。点一只东西就追上去。比你小很多的（绿圈）碰到就一口吞；差不多大的扑上去咬；比你大三级以上的碰上进战斗。');
+    else if (!S.tut) tip('start8', '按住屏幕：时间变慢。往哪拖，就往哪扑（拖得越长扑得越远）。松手扑出去，一路上比你小的全吞。');
   }
   function resize() {
     const w = $('#mapw'); if (!w || !cv) return;
@@ -215,15 +212,15 @@
 
   // ---------- 循环 ----------
   const paused = () => scr !== 'game' || document.hidden || !!document.querySelector('.mask,.cer,.stcard') || !!bt || !GAME.S || GAME.S.dead || GAME.S.won;
-  let mskL = [-1, -1], lastRef = null;
-  function mskTick() {
-    const P = GAME.S.P, a = Math.max(0, P.cdDash || 0) / GAME.dashCd(), b = Math.max(0, P.cdSuck || 0) / GAME.SUCK_CD;
-    const set = (i, id, v) => { const q = Math.round(v * 40) / 40; if (q === mskL[i]) return; mskL[i] = q; const el = $('#' + id); if (!el) return; el.firstChild.style.height = (q * 100) + '%'; el.classList.toggle('rdy', q === 0); };
-    set(0, 'm-dash', a); set(1, 'm-suck', b);
-  }
+  let lastRef = null, aim = null, breath = 1, trail = [], pstL = '', slowK = 1;
+  const SLOW = 0.15, AIM_PX = 100;
+  const breathMax = () => 2.6 + GAME.bon('ping');
   function go() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
   function frame(now) {
     raf = 0;
+    try { frame1(now); } catch (err) { console.error(err); if (scr === 'game' && !bt && !document.hidden && !raf) raf = requestAnimationFrame(frame); }
+  }
+  function frame1(now) {
     if (scr !== 'game' || bt) return;
     const realDt = Math.min(0.25, (now - lastT) / 1000);
     const minGap = idle > 1.5 ? 1 / 40 : 1 / 90;
@@ -232,15 +229,19 @@
     if (!paused()) {
       const S = GAME.S;
       S.stats.playMs += realDt * 1000;
-      const inp = Object.assign({}, pendIn); pendIn = {};
-      if (joy && joy.on) { inp.jx = joy.vx; inp.jy = joy.vy; }
-      idle = (joy && joy.on) || S.P.path || S.P.chase || S.time - S.P.cT < 1 ? 0 : idle + realDt;
-      const evs = now < stopUntil || cine ? [] : GAME.update(realDt, inp);
+      // 按住：时间慢下来（屏息，有限度）；松开慢慢回
+      const slow = aim && breath > 0 && !S.P.swal;
+      if (slow) breath = Math.max(0, breath - realDt / breathMax()); else breath = Math.min(1, breath + realDt / 2.4);
+      slowK += ((slow ? SLOW : 1) - slowK) * Math.min(1, realDt * 18);
+      idle = aim || S.P.pc || S.P.goto || S.P.swal || S.time - S.P.cT < 1 || S.mons.some(m => m.atk) ? 0 : idle + realDt;
+      let evs = [];
+      if (!(now < stopUntil) && !cine) { const inp = Object.assign({}, pendIn); pendIn = {}; evs = GAME.update(realDt * slowK * (window.__tsc || 1), inp); }
       handle(evs);
       fogT += realDt; if (fogT > 0.2) { fogT = 0; fog(); hud(); ombar(); dayTick(); guideTick(); }
       saveT += realDt; if (saveT > 8) { saveT = 0; saveRun(); }
-      dangerCheck(); zoneCheck(false); mskTick();
+      dangerCheck(); zoneCheck(false); pst();
       if (!paused() && !document.querySelector('.mask')) { if (S.partOffer) partBox(); else if (S.boonQ > 0) boonBox(); }
+      if (!paused() && S.ready && S.bossDone && S.stage < 5 && !evoAsked && !document.querySelector('.mask')) { evoAsked = 1; setTimeout(() => { if (scr === 'game' && GAME.S.ready && !document.querySelector('.mask')) evoBox(); }, 1400); }
     }
     draw(now / 1000); drawn++;
     if (!document.hidden) raf = requestAnimationFrame(frame);
@@ -269,7 +270,7 @@
 
   // ---------- 画 ----------
   // 镜头：往外拉得比你长得慢（慢半拍跟上），所以你会先在屏幕上胀大，镜头再慢慢退。过场（cine）时镜头另算。
-  let camVC = 0, camT = 0, pDisp = 0, pVel = 0, cine = null, brT = null, sinkK = 0;
+  let camVC = 0, camT = 0, pDisp = 0, pVel = 0, cine = null, brT = null, sinkK = 0, wasPc = 0, landT = 0, pnT = 0;
   const hitF = new Map();
   function camTick() {
     const now = performance.now(), dt = Math.min(0.1, (now - (camT || now)) / 1000); camT = now;
@@ -460,10 +461,27 @@
           for (let i = 0; i < 2; i++) { const ph = (t * 1.6 + i * 0.5) % 1; ctx.strokeStyle = `rgba(40,70,100,${0.55 * (1 - ph)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(X, BY - 2, sz * (0.3 + 0.35 * ph), sz * (0.09 + 0.1 * ph), 0, 0, 7); ctx.stroke(); }
         }
         const lvp = Math.max(0, 1 - (now0 - lvT) / 450), lvs = 1 + 0.1 * lvp * lvp;
-        if (P.dashT > 0 && P.dashV) for (let i = 3; i >= 1; i--) drawSprX(ART.formArt(P.form), P.face, X - P.dashV[0] * TS * 0.45 * i, BY - bob - sz / 2 - P.dashV[1] * TS * 0.45 * i, sz, sz, 0, 0.12 * (4 - i));
-        drawParts(ctx, P, X, BY - bob, sz * lvs, P.face, true, t);
-        drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2 + sinkK * sz * 0.3, sz * sqx * lvs, sz * sqy * lvs * (1 - sinkK * 0.3), 0, P.inv > 0 && !(P.dashT > 0) ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : P.hide ? 0.78 : 1);
-        drawParts(ctx, P, X, BY - bob, sz * lvs, P.face, false, t);
+        if (P.swal) continue;   // 在别人肚子里
+        // 扑：身子拉长、离地一跳、后面拖几道残影；落地压扁一下
+        const pc = P.pc, art = ART.formArt(P.form);
+        if (pc) { if (!wasPc) { trail = []; pnT = now0; } trail.push([P.x, P.y, now0]); }
+        else if (wasPc) landT = now0;
+        wasPc = pc ? 1 : 0;
+        trail = trail.filter(q => now0 - q[2] < 150);
+        const pk = pc ? clamp(pc.t / pc.T, 0, 1) : 0, arc = pc ? Math.sin(Math.PI * pk) : 0, lk = Math.max(0, 1 - (now0 - landT) / 130);
+        const ang = pc ? clamp(Math.atan2(pc.uy, Math.abs(pc.ux) + 0.001) * (pc.ux < 0 ? -1 : 1), -0.6, 0.6) * arc : 0;
+        const ssx = sqx * (1 + 0.3 * arc + 0.14 * lk), ssy = sqy * (1 - 0.16 * arc - 0.12 * lk), hop = sz * 0.22 * arc;
+        for (let i = 0; i < trail.length - 1; i += 2) { const q = trail[i], a = 0.28 * (1 - (now0 - q[2]) / 150); drawSprX(art, P.face, ox + q[0] * TS, oy + q[1] * TS + sz * 0.32 - hop * 0.6 - sz * ssy / 2, sz * ssx, sz * ssy, ang, a); }
+        drawParts(ctx, P, X, BY - bob - hop, sz * lvs, P.face, true, t);
+        drawSprX(art, P.face, X, BY - bob - hop - sz * ssy * lvs / 2 + sinkK * sz * 0.3, sz * ssx * lvs, sz * ssy * lvs * (1 - sinkK * 0.3), ang, P.inv > 0 && !pc ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : P.hide ? 0.78 : 1);
+        drawParts(ctx, P, X, BY - bob - hop, sz * lvs, P.face, false, t);
+        if (P.stunT > 0) { ctx.font = '400 15px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd75a'; ctx.strokeStyle = '#1a0e08'; ctx.lineWidth = 3; ctx.strokeText('晕', X, BY - sz - 6); ctx.fillText('晕', X, BY - sz - 6); }
+        // 扑劲：头顶几颗金点（按住瞄的时候、刚扑完、没满的时候）
+        const mxc = GAME.pcMax(), chn = Math.floor(P.ch || 0);
+        if (aim || chn < mxc || now0 - pnT < 900) {
+          const r2 = 4, gap = 11, x0 = X - (mxc - 1) * gap / 2, y2 = BY - sz * lvs - hop - 9;
+          for (let i = 0; i < mxc; i++) { ctx.beginPath(); ctx.arc(x0 + i * gap, y2, r2, 0, 7); ctx.fillStyle = i < chn ? '#f0c85a' : 'rgba(26,14,8,.55)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#1a0e08'; ctx.stroke(); }
+        }
         if (P.hide) {   // 藏着：身前几笔芦苇／树叶挡着，头上一个淡「藏」字
           const wood = GAME.tileAt(P.x, P.y) === GAME.T_WOOD; ctx.strokeStyle = wood ? 'rgba(40,80,44,.85)' : 'rgba(90,100,48,.85)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
           for (let i = 0; i < 6; i++) { const px = X - sz * 0.4 + i * sz * 0.16, h = sz * (0.4 + 0.15 * ((i * 7) % 3)), sw = Math.sin(t * 2 + i) * 3; ctx.beginPath(); ctx.moveTo(px, BY + 2); ctx.quadraticCurveTo(px + sw, BY - h * 0.5, px + sw * 2, BY - h); ctx.stroke(); }
@@ -479,7 +497,7 @@
         if (P.cN >= 5 && S.time - P.cT < 2.5) {   // 连吞数挂在头顶
           const a = clamp((2.5 - (S.time - P.cT)) * 1.5, 0, 1), fs = Math.min(22, 12 + P.cN * 0.12);
           ctx.globalAlpha = a; ctx.font = `400 ${fs}px "Ma Shan Zheng",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-          ctx.lineWidth = 3; ctx.strokeStyle = '#1a0e08'; ctx.strokeText('连吞 ' + P.cN, X, BY - sz - 4); ctx.fillStyle = P.cN >= 30 ? '#ffb04a' : '#ffe9b0'; ctx.fillText('连吞 ' + P.cN, X, BY - sz - 4); ctx.globalAlpha = 1;
+          ctx.lineWidth = 3; ctx.strokeStyle = '#1a0e08'; ctx.strokeText('连吞 ' + P.cN, X, BY - sz - 18); ctx.fillStyle = P.cN >= 30 ? '#ffb04a' : '#ffe9b0'; ctx.fillText('连吞 ' + P.cN, X, BY - sz - 18); ctx.globalAlpha = 1;
         }
         continue;
       }
@@ -488,30 +506,49 @@
       if (m.suck > 0) { sucking++; const k = clamp(1 - Math.hypot(m.x - P.x, m.y - P.y) / R0, 0, 1), dx = mX - X, dy = mY - (BY - sz * 0.4), ang = Math.atan2(dy, dx) - (dx < 0 ? Math.PI : 0); drawSprX(ART.monArt(m), dx > 0 ? 1 : -1, X, BY - sz * 0.45, sz * (1 + 0.6 * k) * (0.45 + 0.55 * (1 - k)), sz * (1 - 0.35 * k) * (0.45 + 0.55 * (1 - k)), ang, 1); continue; }
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.34, sz * 0.1, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = RING(m); ctx.lineWidth = m.boss ? 3 : 2; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.38, sz * 0.12, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
-      if (m.tongue > 0) {   // 老蟾鼓腮要伸舌头：脚下一圈红光，一道红舌朝你伸过来
-        ctx.strokeStyle = `rgba(200,40,40,${0.5 + 0.4 * Math.sin(t * 20)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.5, sz * 0.17, 0, 0, 7); ctx.stroke();
-        const k = 1 - m.tongue / 0.9, mx2 = X + m.face * sz * 0.28, my2 = BY - sz * 0.45, tx2 = mx2 + (pX - mx2) * (0.15 + 0.35 * k), ty2 = my2 + (pY - pSz * 0.3 - my2) * (0.15 + 0.35 * k);
-        ctx.strokeStyle = `rgba(200,70,80,${0.5 + 0.4 * k})`; ctx.lineWidth = 3 + 4 * k; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx2, my2); ctx.lineTo(tx2, ty2); ctx.stroke();
-        ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(200,40,40,.55)'; ctx.beginPath(); ctx.moveTo(tx2, ty2); ctx.lineTo(pX, pY - pSz * 0.3); ctx.stroke(); ctx.setLineDash([]);
+      const A = m.atk;
+      if (A && A.ph === 'tele') {   // 要扑你了：脚下红光越收越紧，头上「！」，扑的方向一道红虚线
+        const k = clamp(1 - A.t / A.T, 0, 1), pul = 0.5 + 0.5 * Math.sin(t * (14 + 20 * k));
+        ctx.strokeStyle = `rgba(210,40,30,${0.45 + 0.5 * pul})`; ctx.lineWidth = 3 + 2 * k; ctx.beginPath(); ctx.ellipse(X, BY, sz * (0.75 - 0.3 * k), sz * (0.25 - 0.1 * k), 0, 0, 7); ctx.stroke();
+        if (A.k === 'lunge' || A.k === 'swallow' || A.k === 'triple' || A.k === 'tongue') {
+          const dx = A.tx - m.x, dy = A.ty - m.y, dd = Math.hypot(dx, dy) || 1, L = A.k === 'tongue' ? 4.2 : Math.min(dd + 0.9, 2.6 + GAME.mSize(m) * 0.8), ex = X + dx / dd * L * TS, ey = oy + m.y * TS + dy / dd * L * TS;
+          ctx.strokeStyle = `rgba(200,30,24,${0.25 + 0.6 * k})`; ctx.lineWidth = A.k === 'tongue' ? (0.55 + GAME.pSize() * 0.3) * TS * 2 * (0.3 + 0.7 * k) : Math.max(3, sz * 0.35); ctx.lineCap = 'round'; ctx.globalAlpha = A.k === 'tongue' ? 0.35 : 0.5;
+          ctx.beginPath(); ctx.moveTo(X, oy + m.y * TS); ctx.lineTo(ex, ey); ctx.stroke(); ctx.globalAlpha = 1;
+          ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(150,16,12,${0.5 + 0.5 * k})`; ctx.beginPath(); ctx.moveTo(X, oy + m.y * TS); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
+          const an = Math.atan2(ey - oy - m.y * TS, ex - X); ctx.save(); ctx.translate(ex, ey); ctx.rotate(an); ctx.fillStyle = `rgba(170,20,16,${0.5 + 0.5 * k})`; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-7, -7); ctx.lineTo(-7, 7); ctx.closePath(); ctx.fill(); ctx.restore();
+        } else {   // 震、吼：一圈；落雷：落点一圈。里面一层越涨越满，涨满了就落下来
+          const cx2 = A.k === 'thunder' ? ox + A.tx * TS : X, cy2 = A.k === 'thunder' ? oy + A.ty * TS : oy + m.y * TS, rr = A.r * TS;
+          ctx.fillStyle = `rgba(200,30,24,${0.1 + 0.12 * k})`; ctx.beginPath(); ctx.ellipse(cx2, cy2, rr, rr * 0.62, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = `rgba(200,30,24,${0.22 + 0.2 * k})`; ctx.beginPath(); ctx.ellipse(cx2, cy2, rr * k, rr * 0.62 * k, 0, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(150,16,12,.85)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.ellipse(cx2, cy2, rr, rr * 0.62, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+        }
+        ctx.font = `400 ${Math.round(20 + 8 * k)}px "Ma Shan Zheng",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 3; ctx.strokeStyle = '#1a0e08'; ctx.strokeText('！', X, BY - sz - 18); ctx.fillStyle = '#ff4a30'; ctx.fillText('！', X, BY - sz - 18);
+      } else if (A && A.ph === 'go') {   // 扑出去了：身后几道速度线
+        ctx.strokeStyle = 'rgba(43,33,24,.55)'; ctx.lineWidth = 2; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(X - A.ux * sz * 0.4 + A.uy * i * sz * 0.15, BY - sz * 0.45 - A.uy * sz * 0.4 - A.ux * i * sz * 0.15); ctx.lineTo(X - A.ux * sz * 1.1 + A.uy * i * sz * 0.15, BY - sz * 0.45 - A.uy * sz * 1.1 - A.ux * i * sz * 0.15); ctx.stroke(); }
       }
+      if (m.tired > 0 && !m.sleep) {   // 扑空了在喘：这时候咬它最狠
+        ctx.strokeStyle = `rgba(240,200,80,${0.6 + 0.4 * Math.sin(t * 12)})`; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.55, sz * 0.18, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = '400 14px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 3; ctx.strokeStyle = '#1a0e08'; ctx.strokeText('喘·咬它', X, BY - sz - 18); ctx.fillStyle = '#ffd75a'; ctx.fillText('喘·咬它', X, BY - sz - 18);
+      }
+      if (P.swal && P.swal.id === m.id) { const k = 0.5 + 0.5 * Math.sin(t * 16); ctx.strokeStyle = `rgba(255,215,90,${0.5 + 0.5 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY - sz * 0.45, sz * (0.42 + 0.05 * k), sz * (0.4 + 0.05 * k), 0, 0, 7); ctx.stroke(); }
       drawSpr(ART.monArt(m), m.face, X + (fla ? (Math.random() - 0.5) * 4 : 0), BY - bob * (m.sleep ? 0 : 1), sz, 1, fla);
       if (m.sleep) { ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(43,33,24,.75)'; const zz = (t * 0.8 + m.id * 0.13) % 1; ctx.globalAlpha = 1 - zz; ctx.fillText('z', X + sz * 0.22 + zz * 8, BY - sz * 0.9 - zz * 14); ctx.globalAlpha = 1; ctx.fillText('z', X + sz * 0.32, BY - sz * 1.0); }
       if (m.war && S.time - m.war < 1.3) { ctx.strokeStyle = 'rgba(178,40,24,.8)'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(X - sz * 0.2 + i * 5, BY - sz * 0.7); ctx.lineTo(X - sz * 0.05 + i * 5, BY - sz * 0.4); ctx.stroke(); } }
       // 题名：像古本插图旁边写的名字——墨字名，后面体型数字按圈色
       if (GAME.gulpable(m)) { ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(30,100,44,.8)'; ctx.fillText(GAME.mname(m), X + sz * 0.3, BY - sz * 0.8); }
       else nameTag(GAME.mname(m), m.s, RING(m), X + sz * 0.26, BY - sz * 0.86);
-      const dP = Math.hypot(m.x - P.x, m.y - P.y), emo = GAME.gulpable(m) && dP < 3.2 ? 'emo_sweat' : !m.boss && m.chase > 0 && GAME.isHostile(m) ? 'emo_angry' : null;
+      const dP = Math.hypot(m.x - P.x, m.y - P.y), emo = GAME.gulpable(m) && dP < 3.2 ? 'emo_sweat' : !m.boss && !m.atk && (m.angry > 0 || (m.chase > 0 && GAME.canAttack(m))) ? 'emo_angry' : null;
       if (emo) { const c = ART.get(emo); if (c) ctx.drawImage(c, X - sz * 0.42 - 8, BY - sz * 1.02 + Math.sin(t * 9 + m.id) * 2, 16, 16); }
       if (m.full > 0) seal(X - sz * 0.42, BY - sz * 0.7, '撑');
       if (m.lvF && now0 - m.lvF < 1400) { const k = (now0 - m.lvF) / 1400; ctx.strokeStyle = `rgba(46,138,60,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, BY, sz * (0.45 + 0.5 * k), sz * (0.15 + 0.16 * k), 0, 0, 7); ctx.stroke(); }
       if (m.boss || m.hunter || m.hurt || m.omen || m.stay) { ctx.fillStyle = m.stay ? '#7a6a2a' : m.omen ? '#2a5a8a' : m.hurt ? '#4f7466' : '#b9321f'; ctx.fillRect(X - 7, BY - sz - 16, 14, 14); ctx.fillStyle = '#ffe9c9'; ctx.font = '400 11px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.fillText(m.omen ? '兆' : m.boss === 2 ? '凶' : m.boss ? '霸' : m.hunter ? '敌' : m.stay ? '守' : '伤', X, BY - sz - 8.5); }
       const mhp = GAME.mstat(m).hp;
       if (!m.boss && m.hp < mhp * 0.92) { ctx.fillStyle = '#1a0c08'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6, 4); ctx.fillStyle = '#c23a20'; ctx.fillRect(X - sz * 0.3, BY - sz - 2, sz * 0.6 * clamp(m.hp / mhp, 0, 1), 4); }
-      if (P.chase === m.id) { ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.5, sz * 0.17, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+      if (false) { ctx.strokeStyle = '#ff5a3a'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.5, sz * 0.17, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     }
     ctx.textBaseline = 'middle';
     for (const o of fl.values()) if (o.n >= 3) {
-      const X = ox + o.x / o.n * TS, Y = oy + o.y / o.n * TS - TS * 0.8, ok = o.s <= P.lv - 2, nm = SPECIES[o.sp].n, w1 = tw('400 13px "Ma Shan Zheng",serif', nm), col = ok ? 'rgba(30,100,44,.9)' : 'rgba(170,40,24,.9)';
+      const X = ox + o.x / o.n * TS, Y = oy + o.y / o.n * TS - TS * 0.8, ok = o.s <= P.lv - 1, nm = SPECIES[o.sp].n, w1 = tw('400 13px "Ma Shan Zheng",serif', nm), col = ok ? 'rgba(30,100,44,.9)' : 'rgba(170,40,24,.9)';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(246,238,216,.8)'; ctx.textAlign = 'left';
       ctx.font = '400 13px "Ma Shan Zheng",serif'; ctx.strokeText(nm, X - w1 / 2 - 6, Y); ctx.fillStyle = col; ctx.fillText(nm, X - w1 / 2 - 6, Y);
       ctx.font = SF; ctx.strokeText(String(o.s), X + w1 / 2 - 3, Y + 1); ctx.fillText(String(o.s), X + w1 / 2 - 3, Y + 1);
@@ -553,6 +590,13 @@
     const nm = (S.marks || []).filter(q => !q.done).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
     if (nm && !S.tut) arrow(nm.x, nm.y, '#3a7a5a', MARKS[nm.id].n[0]);
     const dg = $('#danger'); if (dg) { const near = hm && Math.hypot(hm.x - P.x, hm.y - P.y) < 7; if (dg.classList.contains('on') !== !!near) dg.classList.toggle('on', !!near); }
+    // 按住：慢动作——四周压一圈墨，脚下一道屏息的弧
+    if (slowK < 0.95) {
+      const k = clamp((1 - slowK) / (1 - SLOW), 0, 1), g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      g.addColorStop(0, 'rgba(30,22,14,0)'); g.addColorStop(1, `rgba(30,22,14,${0.62 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = `rgba(240,212,138,${0.8 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pX, pY - pSz * 0.3, pSz * 0.62 + 6, -Math.PI / 2, -Math.PI / 2 + 6.283 * breath); ctx.stroke();
+    }
+    if (aim && !P.swal) drawAim(ox, oy, pX, pY, pSz, t);
     // 引导指着的地方：一圈朱红虚线 + 一个往下点的箭头
     const ga = guideAim();
     if (ga) {
@@ -577,8 +621,39 @@
         ctx.strokeStyle = 'rgba(255,233,201,.6)'; ctx.lineWidth = 2; ctx.strokeRect(-s2 / 2 + 3, -s2 / 2 + 3, s2 - 6, s2 - 6);
         ctx.fillStyle = '#ffe9c9'; ctx.font = `400 ${Math.round(26 * sc)}px "Ma Shan Zheng",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('吞', 0, 2 * sc); ctx.restore();
       }
+      if (f.k === 'bolt') { const X = ox + f.x * TS, Y = oy + f.y * TS; ctx.strokeStyle = `rgba(255,240,180,${1 - k})`; ctx.lineWidth = 4 * (1 - k) + 1; ctx.beginPath(); ctx.moveTo(X + 6, Y - H); let yy = Y - H; while (yy < Y) { yy += 30; ctx.lineTo(X + (Math.random() - 0.5) * 22, Math.min(Y, yy)); } ctx.stroke(); ctx.fillStyle = `rgba(255,240,180,${0.5 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(X, Y, 40 * (1 + k), 24 * (1 + k), 0, 0, 7); ctx.fill(); }
       if (f.k === 'wave') { const r = e * GAME.sight() * TS; ctx.strokeStyle = `rgba(46,138,60,${0.75 * (1 - k)})`; ctx.lineWidth = 4 * (1 - k) + 1; ctx.beginPath(); ctx.ellipse(pX, pY, r, r * 0.62, 0, 0, 7); ctx.stroke(); }
     }
+  }
+  // 瞄准：扑多远、一路上能吞几只、会撞上谁
+  function drawAim(ox, oy, pX, pY, pSz, t) {
+    const S = GAME.S, P = S.P, R0 = GAME.pRange(), mr = GAME.mouthR(), ch = Math.floor(P.ch || 0);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(240,212,138,.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.ellipse(pX, pY, R0 * TS, R0 * TS, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    const tg = aimTarget(aim);
+    if (!tg) { ctx.restore(); return; }
+    const [ex, ey, ux, uy, L] = tg;
+    // 沿路看一遍：小的全吞，撞上第一只不是口粮的就停
+    let stop = L, who = null, n = 0; const hits = [];
+    for (const m of S.mons) { if (m.hp <= 0 || !GAME.monVis(m) || GAME.isPrey(m)) continue; const px = m.x - P.x, py = m.y - P.y, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); if (al > 0.05 && al < stop + mr && off < mr + GAME.mSize(m) * 0.3) { stop = Math.max(0.3, al - mr * 0.6); who = m; } }
+    for (const q of S.fry) { if (!GAME.fryEd(q) || !GAME.visible(q.x, q.y)) continue; const px = q.x - P.x, py = q.y - P.y, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); if (al > -0.2 && al < stop + 0.2 && off < mr + GAME.fSize(q) * 0.25) { n++; hits.push([q.x, q.y, 0.3]); } }
+    for (const m of S.mons) { if (m.hp <= 0 || !GAME.monVis(m) || !GAME.isPrey(m)) continue; const px = m.x - P.x, py = m.y - P.y, al = px * ux + py * uy, off = Math.abs(px * uy - py * ux); if (al > -0.2 && al < stop + 0.2 && off < mr + GAME.mSize(m) * 0.3) { n++; hits.push([m.x, m.y, GAME.mSize(m) * 0.4]); } }
+    const sx = pX + ux * stop * TS, sy = pY + uy * stop * TS, nx = -uy * mr * TS, ny = ux * mr * TS, no = ch < 1;
+    // 嘴扫过的一条
+    ctx.fillStyle = no ? 'rgba(120,110,100,.18)' : 'rgba(255,236,170,.22)'; ctx.beginPath(); ctx.moveTo(pX + nx, pY + ny); ctx.lineTo(sx + nx, sy + ny); ctx.arc(sx, sy, mr * TS, Math.atan2(ny, nx), Math.atan2(ny, nx) - Math.PI, true); ctx.lineTo(pX - nx, pY - ny); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = no ? 'rgba(150,140,130,.8)' : 'rgba(255,226,140,.95)'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t * 40; ctx.beginPath(); ctx.moveTo(pX, pY - pSz * 0.2); ctx.lineTo(sx, sy); ctx.stroke(); ctx.setLineDash([]);
+    for (const [hx, hy, r] of hits) { ctx.strokeStyle = 'rgba(60,200,90,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ox + hx * TS, oy + hy * TS, Math.max(6, r * TS), Math.max(4, r * TS * 0.6), 0, 0, 7); ctx.stroke(); }
+    let lab = n ? `吞 ${n}` : '', col = '#ffe9a0';
+    if (who) {
+      const r = who.s - P.lv, soft = who.tired > 0 || who.sleep || who.stun > 0.2, X = ox + who.x * TS, Y = oy + who.y * TS, big = r >= 3 && !soft && !who.boss, sz = GAME.mSize(who) * TS;
+      ctx.strokeStyle = big ? '#ff3a2a' : '#ffb020'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(X, Y, sz * 0.5, sz * 0.2, 0, 0, 7); ctx.stroke();
+      const w2 = big ? '撞上要挨一口' : who.boss && !soft ? '咬（皮厚，等它喘）' : who.sleep ? '偷咬' : soft ? '咬它（它在喘）' : '咬';
+      lab = (lab ? lab + ' · ' : '') + w2; col = big ? '#ff8a70' : '#ffd060';
+    }
+    ctx.fillStyle = no ? 'rgba(150,140,130,.9)' : 'rgba(255,226,140,.95)'; ctx.beginPath(); ctx.ellipse(sx, sy, 6, 4, 0, 0, 7); ctx.fill();
+    if (no) { lab = '没扑劲了：走过去'; col = '#d8cfc0'; }
+    if (lab) { ctx.font = '400 18px "Ma Shan Zheng",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#1a0e08'; const ly = sy + (uy > 0.3 ? 28 : -14); ctx.strokeText(lab, sx, ly); ctx.fillStyle = col; ctx.fillText(lab, sx, ly); }
+    ctx.restore();
   }
   const TW = new Map();
   function tw(font, t) { const k = font + t; let w = TW.get(k); if (w == null) { ctx.font = font; w = ctx.measureText(t).width; if (TW.size > 400) TW.clear(); TW.set(k, w); } return w; }
@@ -644,7 +719,7 @@
         case 'stuck': toast('那边过不去。'); break;
         case 'won': sfx('win'); setTimeout(wonScreen, 300); break;
         case 'combo': comboFx(e.n); break;
-        case 'hunter': num(e.x, e.y, '！', 'crit', -20); toast(`地面在震——天敌「${e.name}」（体型 ${e.s}）从${dirOf(e.x, e.y)}边扑过来了！拖着跑，甩掉它。`, true, 4200); sfx('boss'); shake('mapw'); tip('hunter', '天敌比你大一截，会一直追你四十秒。跑远了它就放弃；被它碰上就是一场硬仗（逃也比平时难）。甩掉一次有奖励。'); break;
+        case 'hunter': num(e.x, e.y, '！', 'crit', -20); toast(`地面在震——天敌「${e.name}」（体型 ${e.s}）从${dirOf(e.x, e.y)}边扑过来了！扑开躲它的扑咬。`, true, 4200); sfx('boss'); shake('mapw'); tip('hunter', '天敌比你大一截，会一直追你四十秒，一直扑你。看它蹲下发红光就往旁边扑开；跑远了它就放弃，甩掉一次有奖励。'); break;
         case 'mother': num(e.x, e.y, '！', 'crit', -20); toast(`母兽「${e.name}」回来了！`, true); sfx('boss'); shake('mapw'); break;
         case 'escaped': toast(`甩掉了${e.name}！体型经验 +一大口`); sfx('rare'); break;
         case 'event': toast(`${dirOf(e.x, e.y)}边出现了${e.name}`, false, 3200); sfx('bell'); tip('event', '奇遇隔一阵冒出一处：灵脉（站上去一直加灵、回血、长经验）、兽巢（三颗蛋大补，吞了母兽会回来）、受伤的大家伙（比你大，但只剩三成血，正好吞）、灵果雨。屏幕边上的金色箭头指着它。'); break;
@@ -676,6 +751,57 @@
         case 'mark': markFx(e); break;
         case 'whirl': sfx('magic'); shake('mapw', 2); lastPos = new Map(); fog(); toast('被大壑卷进去，冲到了另一座岛上。'); break;
         case 'cache': cacheFx(e); break;
+        // ---- 第八版 · 扑咬 ----
+        case 'pounce': {
+          sfx('swish'); idle = 0; const now = performance.now();
+          for (let i = 0; i < 4; i++) { const a = Math.atan2(-e.uy, -e.ux) + (Math.random() - 0.5) * 1.4, v = 40 + Math.random() * 60; fxs.push({ k: 'ink', x: P.x, y: P.y + 0.1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5 - 20, r: 1 + Math.random() * 1.6, t0: now, dur: 360 }); }
+          break;
+        }
+        case 'multi': { const b = $('#mbig'); if (b) { b.textContent = `一扑${cnum(e.n)}吞`; b.className = 'mbig'; void b.offsetWidth; b.className = 'mbig on' + (e.n >= 8 ? ' hot' : ''); } shake('mapw', e.n >= 8 ? 2 : 1); sfx(e.n >= 8 ? 'legend' : 'rare'); if (e.n >= 5) tip('multi', '一扑吞一串：小东西扎堆的地方，顺着一排扑过去。每吞一只回一格扑劲，接着扑。'); break; }
+        case 'thud': num(e.x, e.y, '撞墙', 'dim', -14); sfx('thud'); break;
+        case 'bite': {
+          const now = performance.now(); brT = { t0: now, x: e.x, y: e.y }; hitF.set(e.id, now); chompT = now; chompK = 1.3; stopUntil = now + (e.boss ? 70 : 55);
+          num(e.x, e.y, String(e.d), e.tag && e.tag !== 'armor' ? 'crit' : e.tag === 'armor' ? 'dim' : '', -6);
+          const lab = { sneak: '偷咬', amb: '伏击', tired: '破绽', armor: '皮厚' }[e.tag] || (e.cut ? '打断' : '');
+          if (lab) num(e.x, e.y, lab, e.tag === 'armor' ? 'dim' : 'crit', -26);
+          sfx(e.tag && e.tag !== 'armor' ? 'crit' : 'stab'); shake('mapw', e.tag === 'tired' || e.tag === 'sneak' ? 2 : 1);
+          for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, v = 50 + Math.random() * 90; fxs.push({ k: 'ink', x: e.x, y: e.y - 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, r: 1.2 + Math.random() * 2.2, t0: now, dur: 460 }); }
+          if (!e.kill) tip('bite', '和你差不多大的（黄圈）：扑上去咬一口，几口就咬死吞了。咬中它会愣一下、蓄着的那一扑也被打断。');
+          break;
+        }
+        case 'bounce': num(e.x, e.y, '顶回来', 'me', -20); shake('mapw', 2); sfx('thud'); tip('bounce', '红圈的比你大三级以上：扑上去咬不动，会被它顶回来挨一口。等它扑空了在喘（头上「喘·咬它」）、或者睡着了，才咬得动。'); break;
+        case 'hurt': {
+          num(e.x, e.y, '-' + e.d, 'me', -14); shake('mapw', 2); sfx('hurt'); stopUntil = performance.now() + 60;
+          const d = $('#danger'); if (d) { d.classList.remove('hit'); void d.offsetWidth; d.classList.add('hit'); }
+          break;
+        }
+        case 'dead': sfx('lose'); saveRun(); aim = null; setTimeout(() => { if (scr === 'game' && GAME.S.dead) deadBox(); }, 650); break;
+        case 'tele': {
+          if (e.boss) sfx('boss'); else if (Math.hypot(e.x - P.x, e.y - P.y) < 6) sfx('ding');
+          tip('tele', '脚下红光一收一收、头上「！」：它要扑你了（红虚线是它扑的方向）。按住屏幕时间会慢下来，往旁边扑开。它扑空了会喘一会儿——那时候扑上去咬，咬得最狠。');
+          break;
+        }
+        case 'tired': num(e.x, e.y, '扑空', 'dim', -22); break;
+        case 'slam': shake('mapw', 2); sfx('thud'); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28, v = 120 + Math.random() * 60; fxs.push({ k: 'ink', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, r: 2 + Math.random() * 2, t0: performance.now(), dur: 420 }); } break;
+        case 'roar': num(e.x, e.y, '吼', 'crit', -24); sfx('boss'); shake('mapw', 2); if (e.hit) toast('被吼得愣住了！', true, 1400); break;
+        case 'thunder': sfx('crit'); shake('mapw', e.hit ? 2 : 1); fxs.push({ k: 'bolt', x: e.x, y: e.y, t0: performance.now(), dur: 380 }); break;
+        case 'swallowed': sfx('crunch'); shake('mapw', 2); aim = null; toast(`被${e.name}一口吞了！狂点屏幕挣出来`, true, 2400); break;
+        case 'mash': sfx('click'); break;
+        case 'burst': { const b = $('#mbig'); if (b) { b.textContent = '破腹而出'; b.className = 'mbig'; void b.offsetWidth; b.className = 'mbig on hot'; } sfx('legend'); shake('mapw', 2); toast(`撑破${e.name}的肚子钻出来了——它晕着，快咬！`, false, 2200); break; }
+        case 'spat': sfx('thud'); shake('mapw', 1); toast('没挣出来，被吐出来了。', true, 1800); break;
+        case 'noch': if (performance.now() - (noLast || 0) > 1500) { noLast = performance.now(); num(P.x, P.y, '没劲了', 'dim', -30); } break;
+        case 'starve': num(e.x, e.y, '饿', 'me', -20); tip('starve', '饿空了：一直掉血（掉到两成为止），也不回血。小东西扎堆的地方扑一串就饱了。'); break;
+        case 'tier': { const b = $('#mbig'); if (b) { b.textContent = `长到${'一二三'[e.n - 1]}段`; b.className = 'mbig'; void b.offsetWidth; b.className = 'mbig on goal'; } sfx('level'); break; }
+        case 'bossAwake': {
+          sfx('boss'); shake('mapw', 2); hud();
+          const b = S.mons.find(m => m.boss === 1); if (b) S.bossSeen = 1;
+          toast(`长满了。${b ? GAME.mname(b) : '霸主'}在${b ? dirOf(b.x, b.y) : ''}边醒了——吞了它就能蜕变。`, true, 4200);
+          tip('boss8', '霸主皮厚：它没出手的时候咬上去只掉一点。等它出手——躲开——它扑空了喘着，再咬。死了退回这一段开头，霸主回满血。');
+          break;
+        }
+        case 'bossDown': { const b = $('#mbig'); if (b) { b.textContent = '吞下霸主'; b.className = 'mbig'; void b.offsetWidth; b.className = 'mbig on hot'; } sfx('win'); evoAsked = 0; hud(); break; }
+        case 'pois': num(e.x, e.y, String(e.d), 'heal', -4); break;
+        case 'fheal': num(e.x, e.y, '+' + e.d, 'heal', -16); break;
         case 'atlas': { const b = $('#mbig'); if (b) { b.textContent = `山海图·${STAGES[e.st - 1].name} 全`; b.className = 'mbig'; void b.offsetWidth; b.className = 'mbig on goal'; } sfx('legend'); toast('这一蜕的山海图全了：多挑一样吞噬之力，体型经验一大口。', false, 4000); const a = META.atlas || (META.atlas = {}); a[e.st] = 1; saveMeta(); break; }
       }
     }
@@ -738,10 +864,10 @@
       return;
     }
     if (e.how === 'gulp' || e.how === 'pounce') {
-      gulpSnd(P.cN); gulpBig(); stopUntil = chompT + (e.how === 'pounce' ? 90 : 70); punchT = chompT;
+      gulpSnd(P.cN); gulpBig(); stopUntil = chompT + (e.how === 'pounce' ? 110 : 30); punchT = chompT;
       fxs.push({ k: 'stamp', x: e.x, y: e.y, t0: chompT, dur: 900 });
       for (let i = 0; i < 12; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 120; fxs.push({ k: 'ink', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, r: 1.5 + Math.random() * 3, t0: chompT, dur: 600 + Math.random() * 300 }); }
-      const m = { sp: e.key, el: e.el, s: e.s, boss: 0 }, art = ART.monArt(m);
+      const m = e.boss === 1 ? { boss: 1, bst: +Object.keys(BOSSES).find(k => BOSSES[k].id === e.key) || GAME.S.stage } : e.boss === 2 ? { boss: 2, sp: e.key } : { sp: e.key, el: e.el, s: e.s, boss: 0 }, art = ART.monArt(m);
       fxs.push({ k: 'gulp', art, face: 1, x: e.x, y: e.y, sz: TS * GAME.pSize() * clamp(Math.pow(e.s / P.lv, 0.55), 0.42, 1), t0: performance.now(), dur: 260 });
       for (let i = 0; i < 5; i++) fxs.push({ k: 'dot', col: EC2[e.el], x: e.x, y: e.y, dx: (Math.random() - 0.5) * 30, dy: (Math.random() - 0.5) * 30, t0: performance.now(), dur: 380 + i * 40 });
       sfx('crunch');
@@ -818,12 +944,10 @@
     const S = GAME.S, P = S.P;
     for (const m of S.mons) {
       if (m.hp <= 0 || !GAME.monVis(m)) continue;
-      if (m.boss === 1 && !S.bossSeen) { S.bossSeen = 1; toast(`这一方的霸主「${GAME.mname(m)}」（体型 ${m.s}）。守着巢，不靠近不追你；吞了它能挑一样招。`, true, 4200); }
-      if (!GAME.isHostile(m) || GAME.relOf(m) < 1 || dangerSeen.has(m.id) || m.boss) continue;
+      if (m.boss === 1 && !S.bossSeen) { S.bossSeen = 1; toast(`这一方的霸主「${GAME.mname(m)}」在睡。你长满了它才醒；吞了它就能蜕变。`, false, 4200); }
+      if (m.boss || m.sleep || GAME.relOf(m) < 3 || !GAME.canAttack(m) || dangerSeen.has(m.id)) continue;
       dangerSeen.add(m.id);
-      num(m.x, m.y, '！', 'crit', -20);
-      toast(`${GAME.mname(m)}（体型 ${m.s}）盯上你了${GAME.relOf(m) >= 3 ? '，比你大，快跑' : ''}。`, true);
-      tip('red', '红圈的比你大三级以上，被它碰上就要进战斗打一场硬仗。拖着跑开（或者按「冲」），追一阵它就没兴趣了。');
+      tip('red', '红圈的比你大三级以上：扑上去咬不动，被它扑中掉一大口。躲着它；它扑空了在喘的时候才咬得动。');
     }
   }
   function zoneCheck(first) {
@@ -837,12 +961,11 @@
 
   // ---------- 新手引导：第一局开头一步一步带，做到了自己翻下一步 ----------
   const TUT = [
-    { t: '拇指按住地图往哪拖就往哪游。游到一群<b>绿名字</b>的小东西边上，它们自己就被吸进嘴里。', done: S => S.stats.fry >= 8, aim: 'flock' },
-    { t: '小东西扎堆的时候，按右下的<b>「吸」</b>：一大圈一口气吸进来。', done: S => (S.stats.bigsucks || 0) >= 1, btn: 'm-suck', aim: 'flock' },
-    { t: '脚下<b>绿圈</b>的异兽比你小很多：碰一下就一口吞。', done: S => S.stats.gulps >= 1, aim: 'gulp', skip: 30 },
-    { t: '<b>白圈</b>、<b>黄圈</b>的和你差不多大：撞上去，扑住咬几口，也吞了。', done: S => (S.stats.pounces || 0) >= 1, aim: 'pounce', skip: 40 },
-    { t: '按右下的<b>「冲」</b>：往前冲一截，撞上去算你先手；被追的时候也靠它跑。', done: S => (S.stats.dashes || 0) >= 1, btn: 'm-dash' },
-    { t: '<b>红圈</b>的比你大三级以上，碰上要进战斗、打得苦，先躲着走。一直吃，体型长到 10 就能蜕变。', done: (S, el) => el > 8 },
+    { t: '<b>按住屏幕</b>：时间变慢。往一群<b>绿名字</b>小东西那边拖，<b>松手</b>——扑过去，一路上的全吞。', done: S => S.stats.fry >= 5, aim: 'flock' },
+    { t: '每吞一只回一格<b>扑劲</b>（头顶金点）。顺着一排扑，一串一串地吞。', done: S => S.stats.fry >= 22 || (S.stats.multi || 0) >= 4, aim: 'flock', skip: 45 },
+    { t: '<b>黄圈</b>的和你差不多大：扑上去<b>咬</b>，几口就咬死吞了。', done: S => (S.stats.pounces || 0) >= 1, aim: 'rival', skip: 50 },
+    { t: '有东西<b>脚下发红光、头上「！」</b>：它要扑你。往旁边扑开；它扑空了会喘，那时候咬它最狠。', done: (S, el) => (S.stats.dodge2 || 0) >= 1 || el > 45 },
+    { t: '下面的<b>「饥」</b>一直在掉，吃东西补。成长条长满三段，霸主醒来；吞了霸主就能<b>蜕变</b>。', done: (S, el) => el > 8 },
   ];
   let gStep = -1, gT = 0;
   function guideStart() { if (!GAME.S || !GAME.S.tut) return; gStep = 0; gT = performance.now(); guideRender(); }
@@ -851,8 +974,6 @@
     const g = TUT[gStep];
     el.innerHTML = `<i>引导 ${gStep + 1}/${TUT.length}</i><span>${g.t}</span><button id="g-skip">跳过</button>`; el.className = 'guide on'; const mw = $('#mapw'); if (mw) mw.classList.add('tut');
     $('#g-skip').onclick = e => { e.stopPropagation(); guideEnd(1); };
-    for (const id of ['m-suck', 'm-dash']) { const b = $('#' + id); if (b) b.classList.toggle('tut', g.btn === id); }
-    goalsHud();
   }
   function guideTick() {
     const S = GAME.S; if (gStep < 0 || !S) return;
@@ -867,8 +988,7 @@
   function guideEnd(skipped) {
     gStep = -1; GAME.endTut(); META.tutDone = 1; saveMeta();
     const el = $('#guide'); if (el) el.className = 'guide'; const mw = $('#mapw'); if (mw) mw.classList.remove('tut');
-    for (const id of ['m-suck', 'm-dash']) { const b = $('#' + id); if (b) b.classList.remove('tut'); }
-    goalsHud(); toast(skipped ? '跳过引导。天敌、异兽现世、昼夜从现在开始都会来。' : '引导完了。从现在起：天敌、异兽现世、昼夜都会来。', false, 3600);
+    toast(skipped ? '跳过引导。天敌、异兽现世、昼夜从现在开始都会来。' : '引导完了。从现在起：天敌、异兽现世、昼夜都会来。', false, 3600);
   }
   // 引导指着的那个：最近一群吃得动的 / 一只绿圈 / 一只能扑的
   function guideAim() {
@@ -880,52 +1000,47 @@
       for (const k in c) { const o = c[k], x = o.x / o.n, y = o.y / o.n, d = Math.hypot(x - P.x, y - P.y); if (o.n >= 3 && d > 0.8 && d < bd) { bd = d; best = { x, y }; } }
     } else for (const m of S.mons) {
       if (m.hp <= 0 || m.boss || !GAME.visible(m.x, m.y)) continue;
-      const ok = g.aim === 'gulp' ? GAME.gulpable(m) : !GAME.gulpable(m) && GAME.canBrawl(m); if (!ok) continue;
+      const r = m.s - P.lv, ok = g.aim === 'gulp' ? GAME.gulpable(m) : !GAME.isPrey(m) && r <= 2 && !m.stay; if (!ok) continue;
       const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = { x: m.x, y: m.y - GAME.mSize(m) * 0.5 }; }
     }
     return best;
   }
 
-  // ---------- 摇杆：拇指按哪儿哪儿就是中心；点一下 = 走过去 / 追它 ----------
+  // ---------- 一个手势：按住（时间变慢）→ 往哪拖就往哪扑（拖得越长扑得越远）→ 松手扑出去 ----------
+  // 轻点一下：直接往点的地方扑。被吞进肚子里的时候：狂点挣出来。
   function pdown(e) {
     if (paused()) return;
+    const S = GAME.S, P = S.P, r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (P.swal) { pendIn.mash = 1; const b = $('#swm'); if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } return; }
     cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
-    const r = cv.getBoundingClientRect();
-    joy = { id: e.pointerId, x0: e.clientX - r.left, y0: e.clientY - r.top, vx: 0, vy: 0, on: false, t: performance.now() };
+    aim = { id: e.pointerId, x0: x, y0: y, x, y, t: performance.now(), drag: false };
     idle = 0;
   }
   function pmove(e) {
-    if (!joy || e.pointerId !== joy.id) return;
-    const r = cv.getBoundingClientRect(), dx = e.clientX - r.left - joy.x0, dy = e.clientY - r.top - joy.y0, d = Math.hypot(dx, dy);
-    if (!joy.on && d > 10) { joy.on = true; const j = $('#joy'); j.style.left = joy.x0 + 'px'; j.style.top = joy.y0 + 'px'; j.classList.add('on'); }
-    if (joy.on) {
-      const k = Math.min(1, d / 46); joy.vx = dx / (d || 1) * k; joy.vy = dy / (d || 1) * k;
-      const kn = $('#joy i'); kn.style.transform = `translate(${dx / (d || 1) * Math.min(d, 40)}px,${dy / (d || 1) * Math.min(d, 40)}px)`;
+    if (!aim || e.pointerId !== aim.id) return;
+    const r = cv.getBoundingClientRect(); aim.x = e.clientX - r.left; aim.y = e.clientY - r.top;
+    if (!aim.drag && Math.hypot(aim.x - aim.x0, aim.y - aim.y0) > 12) aim.drag = true;
+  }
+  // 瞄准：返回扑到哪儿（世界坐标）
+  function aimTarget(a) {
+    const S = GAME.S, P = S.P;
+    if (a.drag) {
+      const dx = (a.x - a.x0) * (SET.sling ? -1 : 1), dy = (a.y - a.y0) * (SET.sling ? -1 : 1), d = Math.hypot(dx, dy); if (d < 12) return null;
+      const L = Math.max(0.6, Math.min(1, d / AIM_PX) * GAME.pRange());
+      return [P.x + dx / d * L, P.y + dy / d * L, dx / d, dy / d, L];
     }
+    const [ox, oy] = cam(), wx = (a.x0 - ox) / TS, wy = (a.y0 - oy) / TS, dx = wx - P.x, dy = wy - P.y, d = Math.hypot(dx, dy) || 1, L = Math.min(Math.max(0.6, d), GAME.pRange());
+    return [P.x + dx / d * L, P.y + dy / d * L, dx / d, dy / d, L];
   }
   function pup(e) {
-    if (!joy || e.pointerId !== joy.id) return;
-    const was = joy; joy = null; const j = $('#joy'); if (j) { j.classList.remove('on'); $('#joy i').style.transform = ''; }
-    if (was.on || performance.now() - was.t > 500) return;
-    tapAt(was.x0, was.y0);
+    if (!aim || e.pointerId !== aim.id) return;
+    const a = aim; aim = null;
+    if (!a.drag && performance.now() - a.t > 450) return;   // 按住没拖：算了，不扑
+    const tg = aimTarget(a); if (!tg) return;
+    pendIn.pounce = [tg[0], tg[1]];
   }
-  function tapAt(sx, sy) {
-    const S = GAME.S, [ox, oy] = cam(), wx = (sx - ox) / TS, wy = (sy - oy) / TS;
-    // 点中了一只（按画出来的大小算）
-    let hit = null, hd = 1e9;
-    for (const m of S.mons) {
-      if (m.hp <= 0 || !GAME.monVis(m)) continue;
-      const sz = GAME.mSize(m), cx = m.x, cy = m.y - sz * 0.2, d = Math.hypot(wx - cx, wy - cy);
-      if (d < Math.max(0.55, sz * 0.5) && d < hd) { hd = d; hit = m; }
-    }
-    if (hit) {
-      if (hit.boss || GAME.relOf(hit) >= 3 || S.P.chase === hit.id) return infoBox(hit);
-      toast(`去吃 ${GAME.mname(hit)}（体型 ${hit.s}${GAME.gulpable(hit) ? '，一口就能吞' : '，要打一场'}）`);
-      pendIn.chase = hit.id; return;
-    }
-    if (wx < 0 || wy < 0 || wx >= S.n || wy >= S.n) return;
-    pendIn.goto = [wx, wy];
-  }
+  function pcancel() { aim = null; }
+  function tapAt(sx, sy) { aim = null; const [ox, oy] = cam(); pendIn.pounce = [(sx - ox) / TS, (sy - oy) / TS]; }
 
   // ---------- 上面：铜镜、气血、灵 ----------
   function mirror() {
@@ -940,35 +1055,45 @@
     $('#tixing').innerHTML = `<i>体型</i>${P.lv}<em>${lenStr(P.lv)}</em>`;
     const hp = Math.max(0, Math.round(P.hp));
     $('#hpb i').style.width = clamp(hp / ps.hp * 100, 0, 100) + '%'; $('#hpb span').textContent = `气血 ${hp} / ${ps.hp}`;
-    const need = GAME.needOf(P.lv), cap = P.lv >= st.lv[1];
-    $('#exb i').style.width = (cap ? 100 : clamp(P.exp / need * 100, 0, 100)) + '%';
-    const top = EL.slice().sort((a, b) => P.ling[b] - P.ling[a] || EL.indexOf(a) - EL.indexOf(b));
-    const lh = EL.map(e => `<div class="lg ${e === top[0] && P.ling[e] > 0 ? 'top' : ''} ${P.ling[e] === 0 ? 'lo' : ''}"><b style="background:${EC[e]}">${e}</b><span>${P.ling[e]}</span></div>`).join('');
-    if ($('#lings').innerHTML !== lh) $('#lings').innerHTML = lh;
-    let lean = '';
-    if (S.stage < 5) { const o = GAME.evoOptions(); lean = o.length ? `将化 <b>${FORMS[o[0]].n}</b> 或 <b>${FORMS[o[1]].n}</b>` : ''; }
-    else lean = `凶兽还剩 <b>${(S.greatLeft || []).length}</b> 只`;
-    if ($('#lean').innerHTML !== lean) $('#lean').innerHTML = lean;
+    // 成长条：这一蜕从头到顶，分三段；长满了霸主醒
+    const [lo, hi] = st.lv, tp = GAME.tiers(), need = GAME.needOf(P.lv), full = P.lv >= hi;
+    const prog = S.stage === 5 ? 1 - (S.greatLeft || []).length / 4 : full ? 1 : clamp((P.lv - lo + clamp(P.exp / need, 0, 1)) / (hi - lo), 0, 1);
+    $('#exb i').style.width = (prog * 100).toFixed(1) + '%';
+    const t1 = $('#tk1'), t2 = $('#tk2'); if (t1 && S.stage < 5) { t1.style.left = ((tp[1] - lo) / (hi - lo) * 100) + '%'; t2.style.left = ((tp[2] - lo) / (hi - lo) * 100) + '%'; t1.style.display = t2.style.display = ''; } else if (t1) t1.style.display = t2.style.display = 'none';
+    const seg = P.lv >= tp[2] ? 3 : P.lv >= tp[1] ? 2 : 1;
+    const tt = S.stage === 5 ? `凶兽剩 <b>${(S.greatLeft || []).length}</b>` : S.bossDone ? '<b class="go">蜕变</b>' : full ? '<b class="red">霸主醒了</b>' : `${'一二三'[seg - 1]}段`;
+    if ($('#tier').innerHTML !== tt) $('#tier').innerHTML = tt;
+    $('#exb').classList.toggle('full', full && S.stage < 5);
     if ($('#mirc').dataset.f !== P.form) mirror();
     const ev = $('#evo');
-    if (S.ready && !ev.firstChild) { ev.innerHTML = `<button class="pp evo" id="b-evo">蜕变<span class="seal">蜕</span></button>`; $('#b-evo').onclick = evoBox; goalsHud(); }
-    else if (!S.ready && ev.firstChild) ev.innerHTML = '';
+    if (S.ready && S.bossDone && S.stage < 5 && !ev.firstChild) { ev.innerHTML = `<button class="pp evo" id="b-evo">蜕变<span class="seal">蜕</span></button>`; $('#b-evo').onclick = evoBox; }
+    else if (!(S.ready && S.bossDone) && ev.firstChild) ev.innerHTML = '';
+    // 霸主的血条：醒了、看得见才挂在上面
+    const bb = $('#bbar'); if (bb) {
+      const b = S.mons.find(m => (m.boss === 1 && (m.awake || m.angry)) || (m.boss === 2 && m.angry)), on = b && GAME.monVis(b) && !b.sleep;
+      if (on) { const nm = GAME.mname(b) + (b.boss === 1 ? ' · 霸主' : ' · 凶兽'); if (bb.firstChild.textContent !== nm) bb.firstChild.textContent = nm; bb.querySelector('i').style.width = clamp(b.hp / GAME.mstat(b).hp * 100, 0, 100) + '%'; }
+      if (bb.classList.contains('on') !== !!on) bb.classList.toggle('on', !!on);
+    }
   }
-  // 下面：带着的五招（看一眼；点了换招）
-  function mks() {
-    const S = GAME.S, P = S.P, b = $('#mks'); if (!b) return;
-    const ids = [P.inn, ...P.sk].filter(Boolean);
-    const rage = Math.round(P.rage);
-    b.innerHTML = `<span class="mk-t">招</span>${ids.map(id => `<span class="mk ${SKILLS[id].t}"><img class="spr" src="${skIcon(id)}" alt=""><b>${SKILLS[id].n}</b><i>${LVN[GAME.bookLv(id) || 1]}</i></span>`).join('') || '<span class="mk-e">还没有招：吞东西就学会</span>'}
-      <span class="mk-r"><i style="width:${rage}%"></i><b>凶 ${rage}</b></span>`;
+  // 下面：饥、扑劲（每帧看一眼，变了才写）
+  function pst() {
+    const S = GAME.S; if (!S || !$('#chp')) return;
+    const P = S.P, mx = GAME.pcMax(), ch = Math.max(0, Math.floor(P.ch || 0)), hun = Math.round(P.hun == null ? 100 : P.hun), k = (P.chT || 0) / Math.max(0.1, GAME.pcRegen());
+    const key = ch + '/' + mx + '/' + hun + '/' + Math.round(k * 8) + '/' + (P.swal ? P.swal.n : '');
+    if (key === pstL) return; pstL = key;
+    $('#chp').innerHTML = Array.from({ length: mx }, (_, i) => `<i class="${i < ch ? 'on' : i === ch ? 'fill' : ''}" style="${i === ch ? `--k:${Math.round(k * 100)}%` : ''}"></i>`).join('');
+    const h = $('#hun'); h.querySelector('i').style.width = hun + '%'; h.classList.toggle('lo', hun < 25); h.classList.toggle('zero', hun <= 0);
+    const sw = $('#swm');
+    if (sw) { if (P.swal) { const m = S.mons.find(q => q.id === P.swal.id); sw.innerHTML = `<b>在${esc(m ? GAME.mname(m) : '')}肚子里！</b><span>狂点屏幕挣出来 ${P.swal.n}/${P.swal.need}</span><u><i style="width:${Math.min(100, P.swal.n / P.swal.need * 100)}%"></i></u>`; sw.classList.add('on'); } else if (sw.classList.contains('on')) sw.classList.remove('on'); }
   }
+  function mks() { pst(); }
 
   // ================= 战斗：上下对阵 =================
   let bt = null, bcv, bctx, BW = 0, BH = 0, bRaf = 0, bLast = 0, bCmd = [], bAnim = new Map(), bFx = [], bEnd = 0, bGot = [];
   function openBattle() {
     const S = GAME.S, B = S.B; if (!B) return;
     B.auto = !!SET.auto;
-    joy = null; pendIn = {};
+    aim = null; pendIn = {};
     const host = $('#app .scr');
     bt = document.createElement('div'); bt.className = 'bt';
     bt.innerHTML = `<div class="bf"><canvas id="bcv"></canvas><div class="bfx" id="bfx"></div><button class="tunb" id="tunb">吞</button><button class="shanb" id="shanb"><i></i><b>闪</b></button><div class="bbig" id="bbig"></div><div class="swal" id="swal"><b id="sw-t"></b><u><i></i></u><button id="sw-b">挣</button><small>连按！挣出来它会愣住</small></div></div>
@@ -1265,22 +1390,19 @@
       <div class="ic"><div class="pic">${holder(ART.formArt(P.form), 64, { flip: !ART.faceR(f.spr) })}</div>
         <div><h3>${esc(f.n)} ${f.el ? elChip(f.el) : ''} <small>${'一二三四五'[S.stage - 1]}蜕 · ${st.title}</small></h3>
         ${f.q ? `<div class="q" style="margin:2px 0">${esc(f.q)}<small>${esc(f.src)}</small></div>` : `<p>${esc(f.say)}</p>`}</div></div>
-      <div class="tabs2"><button class="wp ${tab !== 'me' && tab !== 'yb' ? 'on' : ''}" data-t="zp">招谱</button><button class="wp ${tab === 'yb' ? 'on' : ''}" data-t="yb">异变</button><button class="wp ${tab === 'me' ? 'on' : ''}" data-t="me">本相</button></div>
-      <div class="sbody">${tab === 'yb' ? ybHTML() : tab === 'me' ? `
+      <div class="tabs2"><button class="wp ${tab !== 'me' ? 'on' : ''}" data-t="yb">异变</button><button class="wp ${tab === 'me' ? 'on' : ''}" data-t="me">本相</button></div>
+      <div class="sbody">${tab !== 'me' ? ybHTML() : `
       <div class="tiles">
         <div class="tl w"><img class="spr" src="${SPR.url('st_hp')}" width="18" height="18"><span>气血 <b>${Math.round(P.hp)}/${ps.hp}</b><br><i>${src('hp')}</i></span></div>
-        <div class="tl w"><img class="spr" src="${SPR.url('st_crit')}" width="18" height="18"><span>牙力 <b>${ps.atk}</b><br><i>${src('atk')}　战斗里每一口按牙力×${BAT.K} 算，再看对面皮甲</i></span></div>
-        <div class="tl w"><img class="spr" src="${SPR.url('st_arm')}" width="18" height="18"><span>皮甲 <b>${ps.def}</b><br><i>${src('def')}</i></span></div>
-        <div class="tl w"><span>体型 <b>${P.lv}</b>　${cap ? (S.stage < 5 ? '到顶了，可以蜕变' : '到顶了') : `再吞 <b>${need - P.exp}</b> 体型经验长到 ${P.lv + 1}`}<br><i>这一蜕从 ${st.lv[0]} 长到 ${st.lv[1]}。吞比你小很多的经验打折；「吞」字收尾多三成</i></span></div>
-        <div class="tl w"><span>凶性 <b>${Math.round(P.rage)}</b>/100<br><i>咬一口 +6、挨一下 +4、放一招 +3，满了在战斗里放「${ULTS[GAME.ultKey()].n}」：${ULTS[GAME.ultKey()].d}</i></span></div>
+        <div class="tl w"><span>体型 <b>${P.lv}</b>　${cap ? (S.stage < 5 ? (S.bossDone ? '长满了，霸主吞了，可以蜕变' : '长满了，去吞霸主') : '到顶了') : `再吞 <b>${need - P.exp}</b> 体型经验长到 ${P.lv + 1}`}<br><i>这一蜕从 ${st.lv[0]} 长到 ${st.lv[1]}，分三段：${GAME.tiers().slice(0, 3).join('、')} 起</i></span></div>
+        <div class="tl w"><span>扑劲 <b>${GAME.pcMax()}</b> 颗　一扑最远 <b>${GAME.pRange().toFixed(1)}</b> 格　嘴宽 <b>${(GAME.mouthR() * 2).toFixed(1)}</b> 格<br><i>吞到一只回一颗；不吞的时候 ${GAME.pcRegen().toFixed(2)} 秒回一颗</i></span></div>
+        <div class="tl w"><span>饥 <b>${Math.round(P.hun)}</b>/100<br><i>每秒饿 ${GAME.hunDrain().toFixed(1)}；小东西一只补 2.6，咬死一只补 16，吞霸主补 70</i></span></div>
       </div>
       <div class="gh" style="color:#5a1a0c">五行灵 <small style="color:#7a6248">这一蜕吞了什么</small></div>
       <div class="tiles">${EL.map(e => `<div class="tl">${elChip(e)}<span>${EL_SHAN[e]} <b>${P.ling[e]}</b></span></div>`).join('')}
         <div class="tl w"><span>${S.stage < 5 ? `下一蜕按最多的两行选：<b>${opts.map(o => FORMS[o].n).join('、')}</b>${S.stage === 4 ? '<br><i>五行都差不多（最少的有最多的一半）还能化饕餮</i>' : ''}` : '已经是上古凶兽了'}<br><i>在哪一方吞的就是哪一行：东木、南火、西金、北水、中土</i></span></div></div>
       <div class="gh" style="color:#5a1a0c">一路蜕过来</div><div class="route" style="justify-content:flex-start">${route}</div>
-      <p class="tip">吞了 ${S.stats.kills} 只（一口吞 ${S.stats.gulps}、吞字收尾 ${S.stats.tuns}）· 打了 ${S.stats.battles} 场 · 死过 ${S.stats.deaths} 次 · 玩了 ${Math.round(S.stats.playMs / 60000)} 分钟</p>`
-      : `<p class="tip" style="margin-top:0">点一招带上或卸下（最多带 ${SKILL_SLOTS} 招，天生的那招一直带着）。同一招吞得越多越强：吞 1 只一重、4 只二重、10 只三重；「吞」字收尾算两只。</p>
-      <div class="zpg">${book.map(cell).join('') || '<p class="tip">还没学会招。吞下东西就学会它身上那一招。</p>'}</div><p class="tip" id="zpd"></p>`}
+      <p class="tip">吞了 ${S.stats.fry + S.stats.kills} 只（小东西 ${S.stats.fry}、异兽 ${S.stats.kills}）· 扑了 ${S.stats.leapN || 0} 次 · 一扑最多吞 ${S.stats.multi || 0} · 躲开 ${S.stats.dodge2 || 0} 次 · 死过 ${S.stats.deaths} 次 · 玩了 ${Math.round(S.stats.playMs / 60000)} 分钟</p>`}
       </div>`, { max: '90%' });
     m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => meBox(b.dataset.t));
     const sl = m.querySelector('[data-scroll]'); if (sl) sl.onclick = e => { e.preventDefault(); scrollBox(); };
@@ -1306,8 +1428,8 @@
       <div class="gh" style="color:#5a1a0c">身上的部件 <small style="color:#7a6248">最多三样</small></div>
       <div class="yb">${[0, 1, 2].map(slot).join('')}</div>
       ${next.length ? `<div class="gh" style="color:#5a1a0c">快长出来的</div><div class="yb">${next.map(id => { const need = P.pDecl[id] != null ? P.pDecl[id] + 40 : P.parts.length < PART_SLOTS ? PART_LV[0] : PART_LV[0] * 2; return `<div class="yb-s n"><img class="spr" src="${SPR.url('pt_' + id)}" width="28" height="28"><div><b>${PARTS[id].n}</b><u style="--w:${Math.min(100, (pp[id] || 0) / need * 100)}%"></u><i>${Math.floor(pp[id] || 0)}/${need} · 吞${who(id)}……</i></div></div>`; }).join('')}</div>` : ''}
-      <div class="gh" style="color:#5a1a0c">吞噬之力 <small style="color:#7a6248">体型 6、9、12……各挑一样</small></div>
-      <div class="tiles">${bs.length ? bs.map(k => `<div class="tl w"><span>${BOONS[k].n} <b>${LVN[P.boons[k]]}重</b><br><i>${BOONS[k].d}</i></span></div>`).join('') : '<p class="tip">还没挑过。体型长到 6 就能挑第一样。</p>'}</div>
+      <div class="gh" style="color:#5a1a0c">吞噬之力 <small style="color:#7a6248">每一蜕长到第二段、第三段各挑一样</small></div>
+      <div class="tiles">${bs.length ? bs.map(k => `<div class="tl w"><span>${BOONS[k].n} <b>${LVN[P.boons[k]]}重</b><br><i>${BOONS[k].d}</i></span></div>`).join('') : '<p class="tip">还没挑过。长到这一蜕的第二段就能挑第一样。</p>'}</div>
       ${(S.meta && S.meta.jing || []).length ? `<div class="gh" style="color:#5a1a0c">五经通 <small style="color:#7a6248">图鉴收齐带来的</small></div><div class="tiles">${S.meta.jing.map(e => `<div class="tl w"><span>${JING_BONUS[e].n}<br><i>${JING_BONUS[e].d}</i></span></div>`).join('')}</div>` : ''}`;
   }
 
@@ -1340,49 +1462,38 @@
     const m = modal(`<h3>卷</h3>
       <div class="tiles">
         <button class="wp" id="m-snd">音效：${SET.snd ? '开' : '关'}</button><button class="wp" id="m-mus">音乐：${SET.mus ? '开' : '关'}</button>
-        <button class="wp" id="m-auto">自动出招：${SET.auto ? '开' : '关'}</button><button class="wp" id="m-spd">战斗：${SET.bspd === 2 ? '2倍' : '1倍'}</button>
+        <button class="wp" id="m-sling">瞄准：${SET.sling ? '弹弓反拉' : '往哪拖往哪扑'}</button>
         <button class="wp" id="m-codex">图鉴</button><button class="wp" id="m-title">回标题</button>
         <button class="wp" id="m-new">重开一局</button>
       </div><p class="tip">进度几秒存一次；关掉页面再打开，标题页点「接着吞」。</p>`, { mid: 1 });
     $('#m-snd', m).onclick = () => { SET.snd ^= 1; saveSet(); try { SFX.set(!!SET.snd, !!SET.mus); } catch (e) {} menuBox(); };
     $('#m-mus', m).onclick = () => { SET.mus ^= 1; saveSet(); try { SFX.set(!!SET.snd, !!SET.mus); curMood = ''; music(); } catch (e) {} menuBox(); };
-    $('#m-auto', m).onclick = () => { SET.auto = SET.auto ? 0 : 1; saveSet(); menuBox(); };
-    $('#m-spd', m).onclick = () => { SET.bspd = SET.bspd === 2 ? 1 : 2; saveSet(); menuBox(); };
+    $('#m-sling', m).onclick = () => { SET.sling = SET.sling ? 0 : 1; saveSet(); menuBox(); };
     $('#m-codex', m).onclick = () => { saveRun(); codexScreen(); };
     $('#m-title', m).onclick = () => { saveRun(); closeModal(); titleScreen(); };
     $('#m-new', m).onclick = () => confirmBox('重开一局？', '现在这一局会丢掉，从小虫开始。', '重开', diffBox);
   }
   function helpBox() {
     modal(`<h3>怎么玩</h3><div class="sbody">
-      <p><b>游：</b>拇指按住地图往哪拖就往哪游，松手就停。点地面走过去，点一只就追上去。</p>
-      <p><b>吞：</b>满地成群的小东西（文鳐、灌灌、赤鱬、耳鼠……都是《山海经》里的），靠近了就被吸进嘴里，隔着水也吸得过来。一口一口吃，身子一点一点变大，镜头跟着往外拉。第一次吞到一种，底下会弹出它在《山海经》里的原文。</p>
-      <p><b>吃小的，扑中的，躲大的：</b>每只脚下一个圈：<span class="grn">绿</span>的比你小很多，碰到就一口吞；<span style="color:#7a6a50">白</span>的比你小、<span class="amb">黄</span>的和你差不多：撞上去在地图上扑住咬几口就吞了（比你大不到三级的都这样，不进战斗）；<span class="red">红</span>的比你大三级以上，碰上进战斗、是硬仗，先躲着走。凶的会追你，追一阵追不上就算了。</p>
-      <p><b>异兽现世：</b>《山海经》里写着「见则天下……」的异兽，隔一阵出来一只（头上「兆」字，屏幕边蓝箭头），地图跟着变一分钟：夫诸出则<b>大水</b>（池塘漫开，鱼群涌上来，水退了鱼搁浅）、鸣蛇出则<b>大旱</b>（水干了，泥上的鱼大一点也一口吞，它还追你）、蜚出则<b>大疫</b>（异兽全病了，你站进疫气掉血）、朱厌出则<b>大兵</b>（异兽互相厮杀，到处是打残的）、狡出则<b>大穰</b>（小东西多一半，吞了狡多挑一样吞噬之力）。吞了兆兽，变故马上平息，经验三倍。</p>
-      <p><b>五蜕五种地方：</b>草泽是水网芦苇，山涧有大河瀑布独木桥，青山是大片林子，群山被山脊隔开、五方地貌不同，山海是一片海上的群岛。</p>
-      <p><b>地形：</b>芦苇、林子能藏身——待一会儿凶的就看不见你（头上「藏」字），从里面扑出去算伏击；可林子里的异兽你离远了也看不见。河水往下游推你，顺流快逆流慢，瀑布那一段推得猛。冰上会滑，刹不住。赤水烫，但攒火灵。流沙站着不动就陷。断崖只能往下跳。</p>
-      <p><b>名山大川：</b>每一蜕两处，一开局就标在山海图上（屏幕边绿箭头）：招摇之山（迷穀散云、祝余回血）、青丘（吞小东西经验翻倍）、汤谷（泡着回血）、丹穴之山（凤皇现身，天下安宁）、建木（吃黄实）、钟山（请烛龙换昼夜）、昆仑之丘（开明兽守门，里面不死树：死一次不掉体型）、沃之野（凤鸟卵、甘露）、大壑（漩涡把你冲到远处的岛）、蓬莱（不死）。</p>
-      <p><b>云底下的东西：</b>山海图残卷（一蜕三张）、宝穴、古兽骸骨，云散开了才看得见。两处名山都走到、三张残卷捡齐：这一蜕的山海图全了，多挑一样吞噬之力。</p>
-      <p><b>烛龙昼夜：</b>「视为昼，瞑为夜」。右上角的「昼／夜」印转一圈换一次。夜里看得近，文鳐发光夜飞；凶的更凶、天敌来得勤；比你大的、不凶的会睡着（头上「z」），摸过去算偷袭：大不了几级的直接扑住吞了。</p>
-      <p><b>霸主的绝活：</b>老蟾伸舌头把你卷过去（看见它鼓腮就「冲」开）；枭阳一笑你跟着愣住；巴蛇、饕餮把你一口吞进肚里——连按「挣」破腹而出；窫窳啼哭回血。看见蓄力条：打断，或者按「闪」。</p>
-      <p><b>难度：</b>开局挑「平常／凶险／炼狱」。越难，吞噬之力多一样可选、部件长得快，通关了图鉴上那个形态盖「险」「狱」的印。</p>
-      <p><b>战斗：</b>上下对阵，自动咬，招牌你来按（写「断」的能打断对面蓄力）。对面打到残血亮「吞」字，按下去整只吞下：学招快一倍、经验多三成。咬人、挨咬攒凶性，满了放大招。打不过就「逃」。嫌麻烦就开「自动出招」：有招就放、蓄力先打断、残血自己吞；大招还是你按。</p>
-      <p><b>冲、吸：</b>地图右下两颗按钮。「冲」往前冲两格多，冲的时候不挨打、吸得远，撞上要打的算你先手（它先愣一下，你第一口咬双倍）；也是甩天敌的办法。「大吸」一秒多里吸的那一圈大一倍多，一大片小东西一口气吸进来。</p>
-      <p><b>吞什么长什么：</b>吞够同一类异兽，身上就长出它的部件：鸟翼（走得快、飞过外海）、鱼鳍、多尾（吸得远）、龟甲（挨打少）、角、虎牙、长臂、人面、蛇尾（咬上带毒）、马蹄、一目。最多带三样，接着吞同一类长到二重、三重。「卷 → 异变」里有你此刻的样子，按《山海经》的写法写出来。</p>
-      <p><b>吞噬之力：</b>体型长到 6、9、12……各挑一样小本事（吸得远、连吞久、皮厚、牙利……），每局搭配不同。</p>
-      <p><b>闪：</b>战斗里左下的「闪」，按下后半秒内对面咬过来就躲开、反咬一口；躲开的是蓄力大招，它还会愣住露破绽。对面蓄力时「闪」会发亮。</p>
-      <p><b>食物链：</b>异兽之间也互相吃。大的追着小东西吃，吃多了会长大、会吃撑（盖「撑」字，动作慢、一开打就露破绽）。吞掉刚吃过东西的，叫「抢食」，经验多。</p>
-      <p><b>五经通：</b>图鉴里一经（东山经、南山经……）的异兽全吞过一遍，以后每一局都多一样小加成。</p>
-      <p><b>连吞：</b>两秒半内接着吞就算连吞，数字挂在你头顶。越连经验越多（最多多三成），还攒凶性。</p>
-      <p><b>天敌：</b>隔一阵会来一只比你大一截的，一直追你四十秒。跑远了它就放弃，甩掉一次有奖励；被碰上就是硬仗。屏幕边上的红箭头指着它，四周泛红就是它近了。</p>
-      <p><b>奇遇：</b>灵脉（站上去一直加灵、回血、长经验）、兽巢（三颗蛋大补，吞了母兽回来）、受伤的大家伙（比你大，只剩三成血）、灵果雨。金色箭头指着。</p>
-      <p><b>目标：</b>每一蜕三个小目标（左上角），做到一个给一大口经验、凶性和招的熟练。</p>
-      <p><b>招从哪来：</b>每种东西身上带一招，吞下去就学会；同一招吞得越多越强（4 只二重、10 只三重）。上阵带四招，再加形态天生的一招。在「招谱」里换。</p>
-      <p><b>吃什么，长成什么：</b>地图分五方：东木、南火、西金、北水、中土。在哪一方吞的，就攒哪一行的灵。体型到顶就能<b>蜕变</b>，按这一蜕攒得最多的两行灵来选形态。</p>
-      <p><b>五蜕：</b>小虫（草泽）→ 小兽（山涧）→ 异兽（青山）→ 凶兽（群山）→ 上古凶兽（山海）。每蜕一次地图大一圈，原来的地方缩成一个壳（旧巢）。</p>
-      <p><b>五行相克：</b>金克木、木克土、土克水、水克火、火克金。克它多咬两成，被克多挨两成。</p>
-      <p><b>最后一蜕：</b>你成了刑天、夔、相柳、帝江、饕餮中的一只，另外四只各守一方。全吞掉，就是山海之主。</p>
-      <p><b>死了</b>：蜕一层皮回巢，体型掉一级，地图、吃过的、学会的招都还在。</p>
-      <p class="tip">灵泉（发光的小水池）走上去气血回满，八十秒一次。灵果回一点血、加一点灵。站着不动回血快一倍。</p></div>`, { max: '86%' });
+      <p><b>一个手势：</b>按住屏幕，时间变慢（屏息，最多两秒多）。往哪拖就往哪扑，拖得越长扑得越远；松手扑出去。轻点一下，就往点的地方扑。设置里能换成「弹弓反拉」。</p>
+      <p><b>一扑一串：</b>扑过去的一路上，比你小的（<span class="grn">绿</span>名字、绿圈）全吞下去。小东西扎堆的地方，顺着一排扑。</p>
+      <p><b>扑劲：</b>头顶几颗金点。扑一次用一颗，<b>吞到一只回一颗</b>，不吞的时候慢慢回。扑劲用光了，点哪儿就走过去。</p>
+      <p><b>咬：</b><span class="amb">黄圈</span>的和你差不多大：扑上去咬一口，咬中它愣一下，几口咬死就吞了。<span class="red">红圈</span>的比你大三级以上：咬不动，会被顶回来挨一口——躲着它。</p>
+      <p><b>躲：</b>凶的、被你咬急了的会扑你：先<b>脚下发红光、头上「！」</b>，红虚线是它扑的方向。按住（时间慢下来）往旁边扑开——扑在半空的时候不挨打。它扑空了会<b>喘</b>（头上「喘·咬它」），这时候咬它最狠，连红圈的也咬得动。</p>
+      <p><b>饥：</b>下面那条一直在掉，吃东西补：小东西一只补一点，咬死一只补一大口。饿空了一直掉血，也不回血。吃饱了、两秒没挨打，慢慢回血。</p>
+      <p><b>一蜕一关：</b>成长条分三段，长到第二段、第三段各挑一样<b>吞噬之力</b>。长满了，这一方的<b>霸主</b>醒来。霸主皮厚：它没出手的时候咬上去只掉一点；等它出手、躲开、它喘着的时候再咬。吞了霸主就能<b>蜕变</b>。死了退回这一段的开头，霸主回满血。</p>
+      <p><b>霸主的绝活：</b>老蟾伸舌头把你卷过去；枭阳一吼你愣住；巴蛇、饕餮把你一口吞进肚子——狂点屏幕挣出来，挣出来它晕着；窫窳扑空了还回血；夔落雷（看落点那一圈）；刑天一连扑三下。每个霸主都会「震」：脚下一圈越涨越满，满了就砸下来，跳出圈外。</p>
+      <p><b>偷袭、伏击：</b>夜里不凶的大家伙会睡着（头上「z」），扑上去偷咬，狠两倍半。在芦苇、林子里待一会儿就藏起来了（头上「藏」），从里面扑出去咬算伏击。</p>
+      <p><b>吞什么长什么：</b>吞够同一类异兽，身上长出它的部件：鸟翼（扑得远）、鱼鳍（水里扑得远）、多尾（嘴大）、龟甲（挨咬少）、角（咬中晕得久）、虎牙（咬得狠）、长臂（咬死吞下回血）、人面（饿得慢）、蛇尾（咬上带毒）、马蹄（扑劲回得快）、一目（看得远）。最多带三样。</p>
+      <p><b>吃什么，长成什么：</b>地图分五方：东木、南火、西金、北水、中土。在哪一方吞的，就攒哪一行的灵；蜕变时按最多的两行灵选形态。</p>
+      <p><b>五蜕：</b>小虫（草泽）→ 小兽（山涧）→ 异兽（青山）→ 凶兽（群山）→ 上古凶兽（山海）。最后一蜕，另外四只上古凶兽各守一方，全吞掉就是山海之主。</p>
+      <p><b>地形：</b>河水往下游推你，瀑布推得猛；冰上扑完滑得远；沙地扑不远，四蜕的流沙站着不动会陷；赤水烫，但攒火灵；断崖只能往下跳。</p>
+      <p><b>天下有变：</b>隔一阵出来一只兆兽（头上「兆」、屏幕边蓝箭头），地图跟着变一分钟：大水、大旱、大疫、大兵、大穰。吞了它，变故平息，经验三倍。</p>
+      <p><b>名山大川：</b>每一蜕两处，屏幕边绿箭头指着最近的一处。走到了各有好处。云底下还藏着残卷、宝穴、骸骨。</p>
+      <p><b>烛龙昼夜：</b>右上角「昼／夜」印转一圈换一次。夜里看得近，凶的更凶，天敌来得勤。</p>
+      <p><b>天敌：</b>隔一阵来一只比你大一截的，追你四十秒、一直扑你。屏幕边红箭头指着它。甩掉一次有奖励。</p>
+      <p><b>难度：</b>开局挑「平常／凶险／炼狱」。越难被咬得越疼、天敌来得越勤，吞噬之力多一样可选。</p>
+      <p class="tip">灵泉（发光的小水池）走上去气血回满，八十秒一次。灵果回一点血、加一点灵。</p></div>`, { max: '86%' });
   }
 
   // ---------- 霸主：挑一样招 ----------
@@ -1410,9 +1521,9 @@
   function boonBox() {
     const S = GAME.S, P = S.P; if (document.querySelector('.mask') || bt) return;
     const l = GAME.boonOffer(); if (!l) return;
-    const m = modal(`<h3>吞噬之力 <small>体型 ${P.lv} · 挑一样</small></h3>
+    const m = modal(`<h3>吞噬之力 <small>长到${P.lv >= GAME.tiers()[2] ? '三' : '二'}段 · 挑一样</small></h3>
       <div class="evc">${l.map((id, i) => { const b = BOONS[id], n = GAME.bon(id); return `<button class="ec" data-p="${i}"><div class="bn">${b.n.slice(0, 1)}</div><div><h4 style="font-size:20px">${b.n}${n ? `<small style="font-size:12px;margin-left:6px">已有${LVN[n]}重</small>` : ''}</h4><div class="sk1">${b.d}</div></div></button>`; }).join('')}</div>`, { noBack: 1, mid: 1 });
-    m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { GAME.takeBoon(+b.dataset.p); closeModal(); sfx('rare'); hud(); saveRun(); tip('boon', '体型每到 3 的倍数（6 起）就挑一样吞噬之力。挑过的在「卷 → 异变」里看。'); });
+    m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { GAME.takeBoon(+b.dataset.p); closeModal(); sfx('rare'); hud(); saveRun(); tip('boon', '每一蜕长到第二段、第三段，各挑一样吞噬之力。挑过的在点左上角铜镜「异变」里看。'); });
   }
 
   // ---------- 死了 ----------
@@ -1420,26 +1531,25 @@
     const S = GAME.S, st = STAGES[S.stage - 1];
     const m = modal(`<h3>被吞了</h3>
       <p>你被 <b>${esc(S.dead.by)}</b> 吃掉了。</p>
-      <p>${S.P.undying === S.stage ? '不死树的果救了你：蜕下一层皮回到巢里，<b>体型不掉</b>（果子用掉了）。' : `蜕下一层皮，回到巢里。体型掉一级${S.P.lv <= st.lv[0] ? '（已经是这一蜕最小，不再掉）' : `（${S.P.lv} → ${S.P.lv - 1}）`}，这一级攒的经验没了；地图、吃过的、学会的招都还在。`}</p>
+      <p>${(() => { const P = S.P, tp = GAME.tiers(); let cp = st.lv[0]; for (const q of tp) if (q <= P.lv) cp = q; if (P.undying === S.stage) return '不死树的果救了你：蜕下一层皮回到巢里，<b>体型不掉</b>（果子用掉了）。'; if (P.lv >= st.lv[1]) return '蜕下一层皮，回到巢里。你已经长满了，体型不掉；霸主回满了血、回了窝。'; return `蜕下一层皮，回到巢里。退回这一段的开头（体型 ${P.lv} → ${cp}）。地图、部件、吞噬之力都还在。`; })()}</p>
       <div class="btns"><button class="pp s" id="d-go">蜕皮再来</button><button class="wp" id="d-new">重开一局</button></div>`, { noBack: 1, mid: 1 });
-    $('#d-go', m).onclick = () => { GAME.revive(); saveRun(); fog(); hud(); mks(); mirror(); closeModal(); toast('回到巢里了。先隐身几秒，凶物看不见你。'); };
+    $('#d-go', m).onclick = () => { GAME.revive(); saveRun(); fog(); hud(); pst(); mirror(); closeModal(); toast('回到巢里了。四秒里谁也咬不着你。'); };
     $('#d-new', m).onclick = () => confirmBox('重开一局？', '从小虫开始。', '重开', diffBox);
   }
 
   // ---------- 蜕变 ----------
   function evoBox() {
-    const S = GAME.S, P = S.P; if (!S.ready) return;
-    joy = null; pendIn = {};
+    const S = GAME.S, P = S.P; if (!S.ready || !S.bossDone) return;
+    aim = null; pendIn = {};
     const opts = GAME.evoOptions(), next = S.stage + 1, st = STAGES[S.stage - 1];
     const top = EL.slice().sort((a, b) => P.ling[b] - P.ling[a]).slice(0, 2);
     let pick = -1;
     const render = () => {
       const cards = opts.map((fid, i) => {
-        const f = FORMS[fid], k = SKILLS[f.skill];
+        const f = FORMS[fid];
         return `<button class="ec ${pick === i ? 'on' : ''}" data-p="${i}"><div class="pic">${holder(ART.formArt(fid), 66, { flip: !ART.faceR(f.spr) })}</div>
           <div><h4>${f.n} ${elChip(f.el)}</h4>
           <div class="mul">气血 ×${f.hp} · 牙力 ×${f.atk} · 皮甲 ×${f.def}</div>
-          <div class="sk1">天生「<b>${k.n}</b>」：${k.d}</div>
           ${f.q ? `<div class="sk1" style="color:#6a5038;margin-top:3px">${esc(f.q)}</div>` : ''}</div></button>`;
       }).join('');
       const m = modal(`<h3>蜕变 <small>${'一二三四五'[S.stage - 1]}蜕 → ${'一二三四五'[next - 1]}蜕</small></h3>
@@ -1457,7 +1567,7 @@
   const easeIO = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   function ceremony(fid) {
     const S = GAME.S, st = STAGES[S.stage - 1];
-    joy = null; pendIn = {};
+    aim = null; pendIn = {};
     const t0 = performance.now(), v0 = camVC || GAME.viewCols(), v1 = S.n * 1.08, D = 1800;
     cine = { t0, dur: D, vc: now => v0 + (v1 - v0) * easeIO(clamp((now - t0) / D, 0, 1)), grow: now => 1 + 2.4 * easeIO(clamp((now - t0) / D, 0, 1)) };
     const ev = $('#evo'); if (ev) ev.style.visibility = 'hidden';
@@ -1497,9 +1607,9 @@
     const st = STAGES[k - 1], scrEl = $('#app .scr'); if (!scrEl) return;
     const d = document.createElement('div'); d.className = 'stcard';
     const mks = Object.keys(MARKS).filter(id => MARKS[id].st === k).map(id => MARKS[id].n);
-    d.innerHTML = `<span>${'一二三四五'[k - 1]}蜕</span><b>${st.title}</b><p>${esc(st.say)}</p><p class="sc2">${esc(SCENES[k].d)}<br>名山大川：<b>${mks.join('、')}</b></p><button class="pp s" style="width:60%;max-width:240px">去吞</button>`;
+    d.innerHTML = `<span>${'一二三四五'[k - 1]}蜕</span><b>${st.title}</b><p>${esc(st.say)}</p><p class="sc2">${esc(SCENES[k].d)}<br>名山大川：<b>${mks.join('、')}</b><br>${k < 5 ? '这一蜕：长满三段，霸主醒来；吞了它，蜕变' : '这一蜕：吞掉另外四只上古凶兽'}</p><button class="pp s" style="width:60%;max-width:240px">去吞</button>`;
     scrEl.appendChild(d);
-    d.querySelector('button').onclick = () => { d.remove(); go(); if (GAME.S.tut && gStep < 0) guideStart(); if (k === 5) tip('great', '另外四只上古凶兽各守一方，地图上的「凶」字就是它们的巢。先长大一点再去：比它大三四级比较稳。它们蓄力的大招一定要打断。'); };
+    d.querySelector('button').onclick = () => { d.remove(); go(); if (GAME.S.tut && gStep < 0) guideStart(); if (k === 5) tip('great', '另外四只上古凶兽各守一方，地图上的「凶」字就是它们的巢。先长大一点再去。它们皮厚：等它出手、扑开、它喘着的时候再咬。'); };
     void after;
   }
 
@@ -1614,7 +1724,7 @@
   window.addEventListener('pagehide', () => { if (scr === 'game') saveRun(); });
 
   // 测试用：截图脚本从这里摆局面
-  window.__sh = { draw: t => draw(t), dbg: () => ({ drawn, raf, bt: !!bt, bRaf, mask: !!document.querySelector('.mask'), scr, paused: scr === 'game' ? paused() : null }), GAME, gameScreen, titleScreen, codexScreen, evoBox, meBox, mapBox, offerBox, deadBox, wonScreen, infoBox, helpBox, tapAt, cam: () => cam(), TS: () => TS, hud, mks, buildTerrain, resize, fog, META, ceremony, stageCard, openBattle, closeBattle, go, SET, bcmd: c => bCmd.push(c), drawParts };
+  window.__sh = { inp: o => Object.assign(pendIn, o), aimNow: () => aim, draw: t => draw(t), dbg: () => ({ drawn, raf, bt: !!bt, bRaf, mask: !!document.querySelector('.mask'), scr, paused: scr === 'game' ? paused() : null }), GAME, gameScreen, titleScreen, codexScreen, evoBox, meBox, mapBox, offerBox, deadBox, wonScreen, infoBox, helpBox, tapAt, cam: () => cam(), TS: () => TS, hud, mks, buildTerrain, resize, fog, META, ceremony, stageCard, openBattle, closeBattle, go, SET, bcmd: c => bCmd.push(c), drawParts };
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (scr === 'ti') drawTitle($('#tisc')); });
   titleScreen();
