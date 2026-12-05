@@ -31,6 +31,33 @@
     '..KPPPPPPPDDK...', '...KPPPPPDDK....', '....KKKKKKK.....', '................', '................'] };
   // 灵泉上冒的一点光
   T.sh_spark = { w: 8, pal: { W: '#ffffff', C: '#9ff0ff' }, rows: ['...W....', '...C....', '.WCWCW..', '...C....', '...W....', '........', '........', '........'] };
+  // ---------- 山海经异兽（第三版）：成群的小东西 + 地图上的异兽 ----------
+  T.sh_wenyao = { w: 16, pal: { K, W: '#eeeae0', R: '#d8402a', B: '#5d86a0', D: '#34506a', L: '#a8c8d2', F: '#e2ecf0', G: '#92aab8', E: '#140d0b' }, rows: [
+    '................', '................', '................', '.........KKK....', '........KFFFK...', '.......KFFGFK...', '......KFFGGK....', '....KKKFGGKKK.KK', '..KKWWKKKBBBBKBK', '.KRWWEWBDBBDBBBK', 'KRRWWWWBDBBDBBKK', '.KKWWLLBDBBDBKBK', '...KKLLLLLLKK.KK', '.....KKKKKK.....', '................', '................'] };
+  T.sh_guanguan = { w: 16, pal: { K, H: '#a3abb6', E: '#140d0b', B: '#e0a050', N: '#5aa08c', W: '#d4d6dc', D: '#7c8494', F: '#d07060' }, rows: [
+    '................', '................', '................', '................', '......KKK.......', '.....KHHHK......', '....KHEHHHK.....', '..KKBHHHHNK.....', '.KBBKKHHNNKKKK..', '..KK.KHWWWDDDDK.', '.....KWWWDDDDDDK', '.....KWWWWDDDDDK', '......KKWWWKKKKK', '........KKKK....', '.........F..F...', '........FF.FF...'] };
+  T.sh_jingwei = { w: 16, pal: { K, H: '#c08a4a', E: '#140d0b', B: '#f4f0e4', N: '#e8c070', W: '#4a4450', D: '#2c2834', F: '#e0402a' }, rows: [
+    '................', '................', '................', '................', '......KKK.......', '.....KHHHK......', '....KHEHHHK.....', '..KKBHHHHNK.....', '.KBBKKHHNNKKKK..', '..KK.KHWWWDDDDK.', '.....KWWWDDDDDDK', '.....KWWWWDDDDDK', '......KKWWWKKKKK', '........KKKK....', '.........F..F...', '........FF.FF...'] };
+  T.sh_manman = { w: 16, pal: { K, H: '#3e8a6a', E: '#f4e4a0', B: '#e8a03a', W: '#e8dcc4', D: '#a88a5a', S: '#6a5434', F: '#e8a03a' }, rows: [
+    '................', '................', '................', '.....KKK........', '....KHHHK.......', '...KHHEHK.......', '.KKKHHHHK.......', 'KBBBKHHHK..KKK..', '.KKKKHHKKKKSSSK.', '.....KWWWWWDSSSK', '....KWWWWWWDDSSK', '....KWWWWWWWDDKK', '.....KWWWWWWWDK.', '......KKKKKKKK..', '........K..K....', '.......FF.FF....'] };
+  T.sh_qiyu = { w: 16, pal: { K, H: '#3a3448', E: '#ffd040', B: '#e8e0c8', W: '#4a4458', D: '#2a2636', T: '#7a5a9a', F: '#c87050' }, rows: [
+    '................', '...KKK..........', '..KHEHK.........', 'KKBHHHK.........', '..KKHHKKK.......', '...KHEHHK...K.K.', '.KKBHHHHK..KTKTK', '...KKHHKKKKTTKTK', '..KHEHHKWWWWKTTK', 'KKBHHHHKWWDDDTTK', '..KKHHKWWDDDDDKK', '....KKWWWDDDDDTK', '.....KKWWWWKKKTK', '.......KKKK..KK.', '........F..F....', '.......FF.FF....'] };
+  T.sh_chiru = { w: 16, pal: { K, F: '#f2d2b8', S: '#c89878', E: '#140d0b', M: '#a03a2a', R: '#d84a32', D: '#9a2a22', L: '#f4906a', N: '#ffb08a' }, rows: [
+    '................', '................', '................', '................', '.......KKK......', '....KKKRRRKK..KK', '..KKFFKRDRRRKKRK', '.KFFEFFKRDRRRRDK', '.KFFFFSKRRDRRRRK', '.KFMMFSKRRDRRRDK', '.KFFFFKLLLLLLKRK', '..KKSSKLLLLLKKKK', '....KKKKKKKK....', '................', '................', '................'] };
+  T.sh_heluo = { w: 16, pal: { K, H: '#7aa0b0', E: '#f4f0d0', M: '#2a3a44', B: '#5a8494', D: '#38606e', L: '#b0d0d8' }, rows: [
+    '................', '................', '..........KK.KK.', '........KKBBKBBK', '.......KBBKKBBK.', '...KKKKBBKBBKKKK', '..KHHHKBKBBKBBBK', '.KHHEHHKBBKBBKK.', 'KMHHHHHKKKKKKBBK', '.KHHLLHKBBKBBKKK', '..KHHHKBKBBKBBBK', '...KKKKBBKBBKKK.', '.......KBBKKBBK.', '........KKBBKBBK', '..........KK.KK.', '................'] };
+  T.sh_ershu = { w: 16, pal: { K, H: '#c8a07a', I: '#f0c0b0', E: '#140d0b', B: '#a07a54', D: '#6e5236', L: '#e0c8a8', T: '#d8b890' }, rows: [
+    '................', '..KK............', '.KIHK...........', '.KIHK...........', '..KIHK..........', '..KHHHK.........', '.KHEHHK......KKK', 'KHHHHHKKKK..KTTK', '.KKHHKBBBBKKTTK.', '...KHBBBBBDBKTK.', '...KLBBBBBDDBTK.', '...KLLLBBDDDKK..', '....KKKKKKKKK...', '....K.K..K.K....', '...KK.K.KK.K....', '................'] };
+  T.sh_lushu = { w: 16, pal: { K, H: '#f2eee4', E: '#140d0b', M: '#7a6a5a', B: '#e8a040', D: '#3a2a1a', T: '#d8402a' }, rows: [
+    '................', '................', '...KK...........', '..KHHK..........', '.KHHEHK.........', 'KHHHHHK.........', 'KMHHKHHKKKKKKK..', '.KKK.KHBBBBBBBK.', '.....KBDBBDBBDKK', '.....KBDBBDBBDKT', '.....KBBBBBBBBKT', '......KKKKKKKK.T', '......KBKB..KBKB', '......KBKB..KBKB', '......KKKK..KKKK', '................'] };
+  T.sh_bo = { w: 16, pal: { K, H: '#f4f4f0', E: '#d8302a', M: '#f8f8f0', B: '#e8e8e2', D: '#c8c8c0', T: '#1e1e24', N: '#f4e070' }, rows: [
+    '................', '.N..............', '..NKK...........', '..KHHK..........', '.KHHEHK.........', 'KHHHHHK.........', 'KMHHKHHKKKKKKK..', '.KKK.KHBBBBBBBK.', '.....KBDBBDBBDKK', '.....KBDBBDBBDKT', '.....KBBBBBBBBKT', '......KKKKKKKK.T', '......KBKB..KBKB', '......KBKB..KBKB', '......KKKK..KKKK', '................'] };
+  T.sh_fuzhu = { w: 16, pal: { K, H: '#f4f2ec', E: '#140d0b', M: '#c8c0b0', B: '#eeeae0', D: '#c8bea8', T: '#f4f2ec', A: '#c8a070' }, rows: [
+    'A.A..A.A........', '.AA.A.AA........', '..AAKKA.........', '..KHHK..........', '.KHHEHK.........', 'KHHHHHK.........', 'KMHHKHHKKKKKKK..', '.KKK.KHBBBBBBBK.', '.....KBDBBDBBDKK', '.....KBDBBDBBDKT', '.....KBBBBBBBBKT', '......KKKKKKKK.T', '......KBKB..KBKB', '......KBKB..KBKB', '......KKKK..KKKK', '................'] };
+  T.sh_xuangui = { w: 16, pal: { K, H: '#c8402a', E: '#ffe080', B: '#e8b040', S: '#4e6a2a', D: '#2a3a16', L: '#8aa040', G: '#6a8a5a', V: '#4a6a3a' }, rows: [
+    '................', '................', '................', '................', '................', '.......KKKKKK...', '.KKK..KSLLSLSK..', 'KBHHK.KSLDSLLSK.', '.KHEHKSLLSLLDSK.', '..KHHKSDSLLSLSK.', '...KKKKKKKKKKKKK', '....KGGKGGKKVVVK', '....KVVKVVK..KVK', '.....KK.KK....K.', '................', '................'] };
+  T.sh_huan = { w: 16, pal: { K, H: '#b88a52', E: '#ffe040', B: '#a07440', D: '#5a3e22', L: '#e0c49a', T: '#c89a60' }, rows: [
+    '................', '................', '................', '..K..K..........', '..KHKHK.....K.K.', '.KHHHHHK...KTKTK', '.KHHEHHK..KTKTKK', '.KLHHHHK..KTTKTK', '..KLLHHKKKKTTTK.', '...KKHBBBBBBTK..', '....KBDBBDBBDK..', '....KBBBBBBBBK..', '....KLLLLLLLLK..', '....KK.KK.KK.K..', '....K..K..K..K..', '................'] };
 })();
 
 // ---------- 染色 + 缓存 ----------

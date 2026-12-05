@@ -76,7 +76,7 @@ var GAME = (function () {
 
   // ---------- 数值 ----------
   const expOf = s => 6 * Math.pow(1.13, s);
-  const needOf = lv => Math.round(expOf(lv) * (lv >= 40 ? 7.5 : 11.5) * Math.min(1, 0.5 + lv * 0.1));
+  const needOf = lv => Math.round(expOf(lv) * (lv >= 40 ? 18 : 28) * Math.min(1, 0.2 + lv * 0.08));
   const potOf = lvl => 1 + 0.3 * ((lvl || 1) - 1);
   function bookLv(id) { const c = (S.P.book || {})[id] || 0; return c >= SK_STEP[3] ? 3 : c >= SK_STEP[2] ? 2 : c >= SK_STEP[1] ? 1 : 0; }
   // 带在身上（上阵四招 + 天生一招）才算数
@@ -102,8 +102,9 @@ var GAME = (function () {
   }
   function mname(m) { const sp = spOf(m); if (m.boss) return sp.n; return sp.tint ? EL_SE[m.el] + sp.n : sp.n; }
   const relOf = m => m.s - S.P.lv;
-  // 一口吞：比你小 4 以上（草泽里小 2、山涧里小 3 就行，开头别全是硬仗）
-  const gulpable = m => !m.boss && m.s <= S.P.lv - [2, 3, 4, 4, 4][S.stage - 1];
+  const MON_KEYS = Object.keys(SPECIES).filter(k => !SPECIES[k].food), FOOD_KEYS = Object.keys(SPECIES).filter(k => SPECIES[k].food);
+  // 一口吞：比你小 2 以上的碰到就吞；差不多大或更大的才进战斗
+  const gulpable = m => !m.boss && !m.hunter && m.s <= S.P.lv - 2;
   function dmgCalc(atk, def, aEl, dEl) {
     let d = atk * (0.9 + R() * 0.2) * 1.2 / (1.2 + def / Math.max(1, atk)), ke = 0;
     if (aEl && dEl && KE[aEl] === dEl) { d *= 1.2; ke = 1; } else if (aEl && dEl && KE[dEl] === aEl) { d *= 0.9; ke = -1; }
@@ -111,30 +112,38 @@ var GAME = (function () {
     return { d: Math.max(1, Math.round(d)), crit, ke };
   }
   // 体型在这一蜕里长到哪儿了（0–1）：管你画多大、镜头拉多远、走多快
-  function prog() { const [a, b] = st().lv; return clamp((S.P.lv - a) / (b - a), 0, 1); }
-  const pSize = () => (1 + 0.35 * prog()) * (form().big || 1);
+  function prog() { const [a, b] = st().lv, P = S.P; return clamp((P.lv + Math.min(1, P.exp / needOf(P.lv)) - a) / (b - a), 0, 1); }
+  const pSize = () => (1 + 0.6 * prog()) * (form().big || 1);
   function mSize(m) {
     if (m.boss === 2) return pSize() * 1.35;
     if (m.boss === 1) return pSize() * clamp(Math.pow(m.s / S.P.lv, 0.55), 0.8, 1.4) * (BOSSES[m.bst].big || 1.3) * 0.85;
-    return pSize() * clamp(Math.pow(m.s / Math.max(1, S.P.lv), 0.55), 0.42, 1.45);
+    return pSize() * relScale(m.s);
   }
+  function relScale(s) {
+    const lv = Math.max(1, S.P.lv), ra = Math.pow(Math.max(1, s) / lv, 0.55), r = s - lv;
+    return r <= 0 ? clamp(Math.min(ra, Math.pow(1.1, r)), 0.26, 1) : clamp(Math.max(ra, 1 + 0.07 * r), 1, 1.6);
+  }
+  const fSize = q => pSize() * relScale(q.s);
+  // 吸：嘴边这一圈里比你小的，全往你嘴里飞
+  const suckR = () => 0.45 + pSize() * 1.2;
   const viewCols = () => st().cols + (st().cols2 - st().cols) * prog();
   const pSpeed = () => 0.42 * viewCols();   // 格/秒：两秒多走过一屏宽
 
   // ---------- 新开一局 ----------
   function newRun(seed) {
     seed = (seed >>> 0) || ((Math.random() * 4294967295) >>> 0);
-    S = { v: 2, seed, rs: seed, time: 0, stage: 1, P: null, mons: [], items: [], nid: 1,
-      stats: { kills: 0, gulps: 0, tuns: 0, battles: 0, deaths: 0, playMs: 0, btime: 0, route: ['chong'], eaten: {}, great: [], bosses: 0, stTime: [] },
-      won: false, dead: null, ready: false, bossDone: false, offer: null, B: null, tm: { spawn: 0, item: 0, cull: 0, seen: 0 } };
-    S.P = { x: 0, y: 0, form: 'chong', lv: 1, exp: 0, hp: 1, ling: { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 }, sk: [], book: {}, inn: null, rage: 0, face: 1, inv: 0, still: 0, lastFight: -99, path: null, chase: 0 };
+    S = { v: 2, seed, rs: seed, time: 0, stage: 1, P: null, mons: [], items: [], fry: [], flocks: [], nid: 1,
+      stats: { kills: 0, gulps: 0, tuns: 0, battles: 0, deaths: 0, maxCombo: 0, cuts: 0, goals: 0, events: 0, escapes: 0, playMs: 0, btime: 0, route: ['chong'], eaten: {}, great: [], bosses: 0, stTime: [], fry: 0 },
+      won: false, dead: null, ready: false, bossDone: false, offer: null, B: null, tm: { spawn: 0, item: 0, cull: 0, seen: 0, hunter: 0, ev: 0 }, events: [], goals: [], hunter: 0 };
+    S.P = { x: 0, y: 0, form: 'chong', lv: 3, exp: 0, cN: 0, cT: -9, hp: 1, ling: { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 }, sk: [], book: {}, inn: null, rage: 0, face: 1, inv: 0, still: 0, lastFight: -99, path: null, chase: 0 };
     enterStage(1);
     S.P.hp = pstat().hp;
     return S;
   }
   function enterStage(k) {
     S.stage = k; genMap();
-    S.mons = []; S.items = []; S.bossDone = false; S.bossSeen = 0; S.ready = false; S.stageStart = S.time; S.B = null;
+    S.mons = []; S.items = []; S.fry = []; S.flocks = []; S.bossDone = false; S.bossSeen = 0; S.ready = false; S.stageStart = S.time; S.B = null;
+    S.events = []; S.hunter = 0; S.tm.hunter = 0; S.tm.ev = 20; makeGoals();
     if (k < 5) placeBoss();
     else {
       placeGreat();
@@ -145,6 +154,7 @@ var GAME = (function () {
     const target = popTarget();
     for (let i = 0; i < target * 4 && S.mons.length < target; i++) spawn(true);
     for (let i = 0; i < itemTarget(); i++) spawnItem(true);
+    fillFry(true);
     updateSeen();
   }
   function placeAtNest() {
@@ -153,7 +163,8 @@ var GAME = (function () {
     if (S.stage === 1) return;
     for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1]]) { const x = nx + dx, y = ny + dy; if (tile(x, y) === T_FLOOR) { P.x = x + 0.5; P.y = y + 0.5; return; } }
   }
-  const popTarget = () => Math.round(S.n * S.n * [0.075, 0.065, 0.055, 0.05, 0.05][S.stage - 1]);
+  const popTarget = () => Math.round(S.n * S.n * [0.1, 0.09, 0.08, 0.075, 0.07][S.stage - 1]);
+  const fryTarget = () => Math.min(380, Math.round(S.n * S.n * [0.5, 0.42, 0.36, 0.3, 0.24][S.stage - 1]));
   const itemTarget = () => Math.max(3, Math.round(S.n * S.n * (S.stage === 1 ? 0.016 : 0.008)));
   function freeTile(test) {
     for (let t = 0; t < 400; t++) {
@@ -200,22 +211,121 @@ var GAME = (function () {
     const p = freeTile((x, y) => Math.hypot(x - P.x, y - P.y) > (init ? 2.5 : away) && lairs.every(b => Math.hypot(b.home.x - x, b.home.y - y) > 5));
     if (!p) return;
     const el = zoneAt(p.x, p.y), big = [0.06, 0.1, 0.1, 0.12, 0.13][S.stage - 1], u = R();
-    const off = u < 0.62 ? -RI(1, 7) : u < 1 - big ? RI(-1, 2) : RI(3, 8);
+    // 小的有成群的小东西管饱了，地图上的异兽多是差不多大、碰上要打的
+    const off = u < 0.38 ? -RI(2, 6) : u < 1 - big ? RI(-1, 2) : RI(3, 8);
     let s = clamp(P.lv + off, lo, hi);
     const d = Math.hypot(p.x - P.x, p.y - P.y);
     if (s >= P.lv + 3 && d < away + 3) return;
     if (init && s > P.lv && d < away) return;
     const cand = [];
-    for (const k in SPECIES) { const sp = SPECIES[k]; if (sp.named && sp.el !== el) continue; if (s < sp.s[0] || s > sp.s[1]) continue; cand.push([k, sp.named ? 1.6 : 1]); }
+    for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named && sp.el !== el) continue; if (s < sp.s[0] || s > sp.s[1]) continue; cand.push([k, sp.named ? 1.6 : 1]); }
     let key;
     if (cand.length) { const tot = cand.reduce((a, c) => a + c[1], 0); let r = R() * tot; for (const [k, w] of cand) { r -= w; if (r <= 0) { key = k; break; } } key = key || cand[0][0]; }
-    else { let bd = 1e9; for (const k in SPECIES) { const sp = SPECIES[k]; if (sp.named) continue; const dd = s < sp.s[0] ? sp.s[0] - s : s > sp.s[1] ? s - sp.s[1] : 0; if (dd < bd) { bd = dd; key = k; } } s = clamp(s, SPECIES[key].s[0], SPECIES[key].s[1]); }
+    else { let bd = 1e9; for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named) continue; const dd = s < sp.s[0] ? sp.s[0] - s : s > sp.s[1] ? s - sp.s[1] : 0; if (dd < bd) { bd = dd; key = k; } } s = clamp(s, SPECIES[key].s[0], SPECIES[key].s[1]); }
     const sp = SPECIES[key], m = mkMon(key, sp.named ? sp.el : el, s, p.x, p.y); fillHp(m); S.mons.push(m);
-    if (sp.pack && R() < 0.55) for (let i = 0; i < RI(1, sp.pack); i++) {
-      const q = mkMon(key, m.el, clamp(s + RI(-2, 1), sp.s[0], sp.s[1]), p.x + (R() - 0.5) * 1.2, p.y + (R() - 0.5) * 1.2);
+    // 比你小的成群出现（一路吞过去才爽）；本来就成群的照旧
+    const herd = s <= P.lv - 2 && sp.beh !== 'hunt' ? RI(2, 5) : (sp.pack && R() < 0.55 ? RI(1, sp.pack) : 0);
+    if (herd) for (let i = 0; i < herd; i++) {
+      const q = mkMon(key, m.el, clamp(s + RI(-2, 1), sp.s[0], sp.s[1]), p.x + (R() - 0.5) * 2, p.y + (R() - 0.5) * 2);
       if (tileAt(q.x, q.y) === T_FLOOR) { fillHp(q); S.mons.push(q); }
     }
   }
+  // ---------- 成群的小东西：文鳐、灌灌、赤鱬……一群一群地游，你一靠近整群受惊乱跑 ----------
+  function fOk(sp, t) { return sp.swim ? t === T_WATER : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER); }
+  function spawnFlock(init) {
+    const P = S.P, want = Math.max(1, P.lv - RI(2, 7));
+    if (S.nWater == null || S.nWaterSt !== S.stage) { S.nWaterSt = S.stage; S.nWater = 0; for (let i = 0; i < S.tiles.length; i++) if (S.tiles[i] === T_WATER) S.nWater++; }
+    const swimN = S.flocks.filter(f => SPECIES[f.sp].swim).length, swimOk = swimN < Math.floor(S.nWater / 9);
+    let cand = FOOD_KEYS.filter(k => { const sp = SPECIES[k]; return (swimOk || !sp.swim) && want >= sp.s[0] - 1 && want <= sp.s[1]; });
+    if (!cand.length) return 0;
+    const key = PICK(cand), sp = SPECIES[key], away = init ? 3 : viewCols() * 0.62 + 1.5;
+    let p = null;
+    for (let t = 0; t < 120 && !p; t++) {
+      const x = RI(1, S.n - 2), y = RI(1, S.n - 2);
+      if (!fOk(sp, tile(x, y)) || tile(x, y) === T_NEST) continue;
+      if (Math.hypot(x + 0.5 - P.x, y + 0.5 - P.y) < away) continue;
+      if (t < 90 && S.flocks.some(f => Math.hypot(f.x - x - 0.5, f.y - y - 0.5) < 3.2)) continue;   // 群和群隔开，不挤成一堆
+      p = { x: x + 0.5, y: y + 0.5 };
+    }
+    if (!p) return 0;
+    const f = { id: S.nid++, sp: key, x: p.x, y: p.y, tx: p.x, ty: p.y, t: 0, scare: 0, el: zoneAt(p.x, p.y) };
+    S.flocks.push(f);
+    const n = RI(sp.flock[0], sp.flock[1]), rad = 0.35 + Math.sqrt(n) * 0.22;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + R() * 0.6, rr = rad * (0.4 + R() * 0.6);
+      S.fry.push({ id: S.nid++, f: f.id, sp: key, el: f.el, s: clamp(want + RI(-1, 0), Math.max(1, sp.s[0] - 1), P.lv - 2), x: p.x + Math.cos(a) * rr * 0.5, y: p.y + Math.sin(a) * rr * 0.5, a, rr, w: (R() < 0.5 ? -1 : 1) * (0.3 + R() * 0.4), face: R() < 0.5 ? 1 : -1, suck: 0 });
+    }
+    return n;
+  }
+  function fillFry(init) { for (let k = 0; k < 200 && S.fry.length < fryTarget(); k++) if (!spawnFlock(init) && k > 40) break; }
+  function fryUpdate(dt) {
+    const P = S.P, ps = pSpeed(), R0 = suckR(), pr = pSize() * 0.36 + 0.08, scareR = 2.2 + pSize() * 1.1;
+    const byId = {};
+    for (const f of S.flocks) {
+      byId[f.id] = f; f.n = 0;
+      const sp = SPECIES[f.sp], dP = Math.hypot(f.x - P.x, f.y - P.y);
+      if (dP > 22) continue;
+      f.t -= dt;
+      if (dP < scareR && !S.B) {   // 受惊：整群往你反方向跑
+        const k = dP || 1; f.tx = f.x + (f.x - P.x) / k * 3; f.ty = f.y + (f.y - P.y) / k * 3; f.t = 1.2; f.scare = 1;
+      } else if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 0.3) {
+        f.scare = 0; f.t = 2.5 + R() * 4;
+        for (let k = 0; k < 8; k++) { const x = f.x + (R() - 0.5) * 8, y = f.y + (R() - 0.5) * 8; if (fOk(sp, tileAt(x, y))) { f.tx = x; f.ty = y; break; } }
+      }
+      const dx = f.tx - f.x, dy = f.ty - f.y, dd = Math.hypot(dx, dy);
+      if (dd > 0.05) { const v = Math.min(dd, ps * (f.scare ? sp.fs : 0.18) * dt); if (!moveBy(f, dx / dd * v, dy / dd * v, t => fOk(sp, t))) f.t = 0; }
+    }
+    let ate = 0;
+    for (const q of S.fry) {
+      const d = Math.hypot(q.x - P.x, q.y - P.y);
+      if (d > 24) continue;
+      if (d < R0 && !S.B) {   // 吸进嘴里：越近越快，隔着水也吸得过来
+        q.suck += dt;
+        const v = (2 + 9 * (1 - d / R0)) * (0.5 + Math.min(1, q.suck * 2.5)) * ps / 3;
+        const k = d || 1; q.x += (P.x - q.x) / k * Math.min(d, v * dt); q.y += (P.y - q.y) / k * Math.min(d, v * dt);
+        q.face = P.x > q.x ? 1 : -1;
+        if (Math.hypot(q.x - P.x, q.y - P.y) < pr) { eatFry(q); ate++; }
+        continue;
+      }
+      q.suck = 0;
+      const f = byId[q.f]; if (!f) continue; f.n++;
+      const sp = SPECIES[q.sp];
+      q.a += q.w * dt;
+      const tx = f.x + Math.cos(q.a) * q.rr, ty = f.y + Math.sin(q.a) * q.rr * 0.7, dx = tx - q.x, dy = ty - q.y, dd = Math.hypot(dx, dy);
+      if (dd > 0.03) {
+        const v = Math.min(dd * 3, ps * (f.scare ? sp.fs * 1.15 : 0.35)) * dt;
+        moveBy(q, dx / dd * v, dy / dd * v, t => fOk(sp, t));
+        if (Math.abs(dx) > 0.05) q.face = dx > 0 ? 1 : -1;
+      }
+    }
+    if (ate) S.fry = S.fry.filter(q => !q.dead);
+  }
+  function eatFry(q) {
+    const P = S.P;
+    q.dead = 1;
+    let g = fryExp(q);
+    combo(); g *= comboK();
+    P.hp = Math.min(pstat().hp, P.hp + pstat().hp * 0.012);
+    if (R() < 0.3) P.ling[q.el] += 1;
+    S.stats.fry++;
+    const first = !S.stats.eaten[q.sp];
+    S.stats.eaten[q.sp] = (S.stats.eaten[q.sp] || 0) + 1;
+    ev({ t: 'eat', fry: 1, id: q.id, x: q.x, y: q.y, how: 'gulp', name: SPECIES[q.sp].n, el: q.el, s: q.s, key: q.sp, first, sp: q.sp });
+    P.expF = (P.expF || 0) + g; const w = Math.floor(P.expF); P.expF -= w; if (w) gainExp(w);
+  }
+  // 连吞：两秒半里接着吞，越吞越多（最多多一半）
+  function combo() {
+    const P = S.P;
+    if (S.time - P.cT < 2.5) P.cN++; else P.cN = 1;
+    P.cT = S.time; P.rage = Math.min(100, P.rage + 0.6);
+    S.stats.maxCombo = Math.max(S.stats.maxCombo, P.cN);
+    if (P.cN === 10 || P.cN === 20 || P.cN === 30 || (P.cN >= 50 && P.cN % 25 === 0)) ev({ t: 'combo', n: P.cN, x: P.x, y: P.y });
+    goalHit('combo', P.cN);
+  }
+  const comboK = () => 1 + Math.min(0.3, 0.01 * (S.P.cN - 1));
+  // 一只小东西值多少：按你现在这一级要多少来算——前面十几只长一级，越往后要吃得越多
+  var FOOD_K = [0.34, 0.25, 0.21, 0.2, 0.19];
+  const fryExp = q => needOf(S.P.lv) / (12 + S.P.lv * 1.2) * clamp(1 + (q.s - S.P.lv + 2) * 0.08, 0.5, 1) * FOOD_K[S.stage - 1];
   function spawnItem(init) {
     const P = S.P, p = freeTile((x, y) => S.items.every(it => Math.hypot(it.x - x, it.y - y) > 2) && (init || Math.hypot(x - P.x, y - P.y) > viewCols() * 0.6));
     if (p) S.items.push({ x: p.x, y: p.y, el: zoneAt(p.x, p.y) });
@@ -279,6 +389,99 @@ var GAME = (function () {
   }
   const visible = (x, y) => Math.hypot(x - S.P.x, y - S.P.y) <= sight();
 
+  // ---------- 天敌：隔一阵来一只比你大一截的，一路追你，甩掉它或者被它拖进硬仗 ----------
+  function spawnHunter() {
+    const P = S.P, want = P.lv + RI(6, 8);
+    let key = null, bd = 1e9;
+    for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named || sp.beh !== 'hunt' || sp.fly) continue; const d = want < sp.s[0] ? sp.s[0] - want : want > sp.s[1] ? want - sp.s[1] : 0; if (d < bd) { bd = d; key = k; } }
+    if (!key) return;
+    const r0 = sight() + 2, p = freeTile((x, y) => { const d = Math.hypot(x - P.x, y - P.y); return d > r0 && d < r0 + 5; });
+    if (!p) return;
+    const m = mkMon(key, zoneAt(p.x, p.y), want, p.x, p.y); m.hunter = 1; m.life = 40; m.beh = 'hunt'; fillHp(m);
+    S.mons.push(m); S.hunter = m.id;
+    ev({ t: 'hunter', id: m.id, name: mname(m), s: m.s, x: m.x, y: m.y });
+  }
+  function hunterTick(dt) {
+    const P = S.P;
+    if (!S.hunter) { S.tm.hunter += dt; if (S.tm.hunter > (S.stage === 1 ? 110 : 80) && !S.B) { S.tm.hunter = -R() * 40; spawnHunter(); } return; }
+    const m = S.mons.find(q => q.id === S.hunter);
+    if (!m) { S.hunter = 0; return; }
+    m.life -= dt;
+    if (m.life <= 0 || dist(m, P) > sight() + 9) {
+      S.mons = S.mons.filter(q => q !== m); S.hunter = 0;
+      if (m.hp > 0) { S.stats.escapes++; ev({ t: 'escaped', name: mname(m) }); goalHit('escape', 1); gainExp(Math.round(expOf(P.lv) * 1.5)); }
+    }
+  }
+  // ---------- 奇遇：隔一阵地图上冒出一处 ----------
+  const EVK = { mai: '灵脉', nest: '兽巢', hurt: '受伤的大家伙', rain: '灵果雨' };
+  function spawnEvent() {
+    const P = S.P, k = PICK(['mai', 'mai', 'nest', 'hurt', 'rain']);
+    const p = freeTile((x, y) => { const d = Math.hypot(x - P.x, y - P.y); return d > sight() * 0.8 && d < sight() * 2.4 && S.mons.filter(m => m.boss).every(b => Math.hypot(b.x - x, b.y - y) > 5); });
+    if (!p) return;
+    const e = { id: S.nid++, k, x: p.x, y: p.y, el: zoneAt(p.x, p.y), life: 75 };
+    if (k === 'nest') { for (let i = 0; i < 3; i++) S.items.push({ x: p.x + (i - 1) * 0.55, y: p.y + (i % 2) * 0.3, el: e.el, egg: e.id }); }
+    if (k === 'rain') { for (let i = 0; i < 6; i++) { const x = p.x + (R() - 0.5) * 4, y = p.y + (R() - 0.5) * 4; if (tileAt(x, y) === T_FLOOR) S.items.push({ x, y, el: zoneAt(x, y), rain: e.id }); } e.life = 40; }
+    if (k === 'hurt') {
+      const want = P.lv + RI(4, 6); let key = null, bd = 1e9;
+      for (const kk of MON_KEYS) { const sp = SPECIES[kk]; if (sp.named || sp.fly) continue; const d = want < sp.s[0] ? sp.s[0] - want : want > sp.s[1] ? want - sp.s[1] : 0; if (d < bd) { bd = d; key = kk; } }
+      const m = mkMon(key, e.el, want, p.x, p.y); fillHp(m); m.hp = Math.round(m.hp * 0.32); m.beh = 'wander'; m.spd = 0.5; m.hurt = 1; S.mons.push(m); e.mid = m.id;
+    }
+    S.events.push(e);
+    ev({ t: 'event', k, x: e.x, y: e.y, name: EVK[k] });
+  }
+  function eventTick(dt) {
+    const P = S.P;
+    S.tm.ev += dt;
+    if (S.tm.ev > 55 && S.events.length < 2 && !S.B) { S.tm.ev = -R() * 25; spawnEvent(); }
+    for (const e of S.events.slice()) {
+      e.life -= dt;
+      if (e.k === 'mai') {
+        if (Math.hypot(e.x - P.x, e.y - P.y) < 1.3) {
+          if (!e.on) { e.on = 15; e.acc = 0; ev({ t: 'mai' }); }
+          e.acc += dt;
+          if (e.acc >= 1) { e.acc -= 1; P.ling[e.el] += 1; P.hp = Math.min(pstat().hp, P.hp + pstat().hp * 0.05); gainExp(Math.round(expOf(P.lv) * 0.35)); ev({ t: 'maitick', x: P.x, y: P.y, el: e.el }); }
+        }
+        if (e.on) { e.on -= dt; if (e.on <= 0) { endEvent(e, true); continue; } }
+      }
+      if (e.k === 'hurt' && !S.mons.find(m => m.id === e.mid)) { endEvent(e, false); continue; }
+      if ((e.k === 'nest' || e.k === 'rain') && !S.items.some(it => it.egg === e.id || it.rain === e.id)) { endEvent(e, true); continue; }
+      if (e.life <= 0) { if (e.k === 'hurt') { const m = S.mons.find(q => q.id === e.mid); if (m && !visible(m.x, m.y)) S.mons = S.mons.filter(q => q !== m); } if (e.k === 'rain' || e.k === 'nest') S.items = S.items.filter(it => it.egg !== e.id && it.rain !== e.id); endEvent(e, false); }
+    }
+  }
+  function endEvent(e, got) {
+    S.events = S.events.filter(q => q !== e);
+    if (got) { S.stats.events++; goalHit('event', 1); ev({ t: 'evdone', k: e.k, name: EVK[e.k] }); }
+  }
+  // ---------- 每一蜕三个小目标 ----------
+  const GOALS = {
+    combo:  { d: n => `一口气连吞 ${n} 只`, n: [20, 25, 30, 35, 40] },
+    tun:    { d: n => `用「吞」字收尾 ${n} 次`, n: [3, 4, 5, 5, 6] },
+    big:    { d: () => '吞下一只比你大 2 以上的', n: [1, 1, 1, 1, 1] },
+    cut:    { d: n => `打断对面蓄力 ${n} 次`, n: [2, 3, 3, 4, 4] },
+    escape: { d: () => '甩掉一次天敌', n: [1, 1, 1, 1, 1] },
+    event:  { d: n => `拿下 ${n} 处奇遇`, n: [1, 2, 2, 2, 2] },
+  };
+  function makeGoals() {
+    const keys = Object.keys(GOALS), pick = [];
+    while (pick.length < 3) { const k = PICK(keys); if (!pick.includes(k)) pick.push(k); }
+    S.goals = pick.map(k => ({ k, need: GOALS[k].n[S.stage - 1], n: 0, done: 0 }));
+  }
+  function goalHit(k, v) {
+    for (const g of S.goals || []) {
+      if (g.k !== k || g.done) continue;
+      g.n = k === 'combo' ? Math.max(g.n, v) : g.n + v;
+      if (g.n >= g.need) {
+        g.n = g.need; g.done = 1; S.stats.goals++;
+        const P = S.P; P.rage = Math.min(100, P.rage + 40);
+        const eq = [P.inn, ...P.sk].filter(Boolean), pick = eq.length ? PICK(eq) : null;
+        ev({ t: 'goal', d: goalText(g) });
+        gainExp(Math.round(expOf(P.lv) * 4));
+        if (pick) learn(pick, 2, '目标');
+      }
+    }
+  }
+  const goalText = g => GOALS[g.k].d(g.need);
+
   // ---------- 地图上的一帧 ----------
   let EV = [];
   const ev = e => EV.push(e);
@@ -317,6 +520,7 @@ var GAME = (function () {
     if (tt === T_SPRING) { const s = S.springs.find(q => q.x === Math.floor(P.x) && q.y === Math.floor(P.y)); if (s && s.cd <= 0 && P.hp < pstat().hp) { P.hp = pstat().hp; s.cd = 80; ev({ t: 'spring', x: s.x + 0.5, y: s.y + 0.5 }); } }
     for (const s of S.springs) if (s.cd > 0) s.cd -= dt;
     // 妖物
+    fryUpdate(dt);
     for (const m of S.mons) monUpdate(m, dt);
     // 碰到了：小的一口吞，别的进战斗
     if (P.inv <= 0) {
@@ -337,22 +541,37 @@ var GAME = (function () {
     }
     // 补妖物、补灵果、换掉太小的
     S.tm.spawn += dt; if (S.tm.spawn > 1.1) { S.tm.spawn = 0; if (S.mons.length < popTarget()) spawn(false); }
+    S.tm.fry = (S.tm.fry || 0) + dt; if (S.tm.fry > 0.7) { S.tm.fry = 0; if (S.fry.length < fryTarget()) spawnFlock(false); }
     S.tm.item += dt; if (S.tm.item > 6) { S.tm.item = 0; if (S.items.length < itemTarget()) spawnItem(false); }
-    S.tm.cull += dt; if (S.tm.cull > 3) { S.tm.cull = 0; for (const m of S.mons) if (!m.boss && m.s <= P.lv - 9 && !visible(m.x, m.y) && R() < 0.3) m.hp = 0; S.mons = S.mons.filter(m => m.hp > 0); }
+    S.tm.cull += dt; if (S.tm.cull > 3) { S.tm.cull = 0; for (const m of S.mons) if (!m.boss && m.s <= P.lv - 9 && !visible(m.x, m.y) && R() < 0.3) m.hp = 0; S.mons = S.mons.filter(m => m.hp > 0);
+      for (const q of S.fry) if (q.s <= P.lv - 10 && !visible(q.x, q.y) && R() < 0.4) q.dead = 1; S.fry = S.fry.filter(q => !q.dead);
+      const live = {}; for (const q of S.fry) live[q.f] = 1; S.flocks = S.flocks.filter(f => live[f.id]); }
     S.tm.seen += dt; if (S.tm.seen > 0.2) { S.tm.seen = 0; updateSeen(); }
+    hunterTick(dt); eventTick(dt);
+    if (P.cN && S.time - P.cT > 2.5) P.cN = 0;
     if (!S.ready && S.stage < 5 && P.lv >= st().lv[1]) { S.ready = true; ev({ t: 'ready' }); }
     return EV;
   }
   function eatItem(i) {
     const P = S.P, it = S.items[i]; S.items.splice(i, 1);
+    if (it.egg) {   // 兽巢的蛋：大补，第一颗吞下去母兽就回来了
+      P.ling[it.el] += 2; P.hp = Math.min(pstat().hp, P.hp + pstat().hp * 0.15);
+      ev({ t: 'egg', x: it.x, y: it.y, el: it.el });
+      gainExp(Math.round(expOf(P.lv) * 1.6));
+      const e = S.events.find(q => q.id === it.egg);
+      if (e && !e.mother) { e.mother = 1; const want = P.lv + 3; let key = null, bd = 1e9; for (const k of MON_KEYS) { const sp = SPECIES[k]; if (sp.named || sp.beh !== 'hunt') continue; const d = want < sp.s[0] ? sp.s[0] - want : want > sp.s[1] ? want - sp.s[1] : 0; if (d < bd) { bd = d; key = k; } } const p = freeTile((x, y) => { const d = Math.hypot(x - e.x, y - e.y); return d > 3 && d < 6; }); if (key && p) { const m = mkMon(key, e.el, want, p.x, p.y); m.hunter = 1; m.life = 25; m.beh = 'hunt'; fillHp(m); S.mons.push(m); if (!S.hunter) S.hunter = m.id; ev({ t: 'mother', name: mname(m), s: m.s, x: m.x, y: m.y }); } }
+      return;
+    }
     P.hp = Math.min(pstat().hp, P.hp + pstat().hp * 0.12); P.ling[it.el] += 1;
     ev({ t: 'item', x: it.x, y: it.y, el: it.el });
-    gainExp(Math.round(expOf(P.lv - 3) * 0.6));
+    gainExp(Math.round(expOf(P.lv - 3) * (it.rain ? 1 : 0.6)));
   }
   // ---------- 妖物在地图上 ----------
   function isHostile(m) {
     const P = S.P, r = relOf(m);
     if (m.boss) return dist(m, P) <= 2.2 && Math.hypot(P.x - m.home.x, P.y - m.home.y) <= 5;
+    if (m.hunter) return P.inv <= 0;
+    if (m.hurt) return false;
     if (m.bored > 0) return false;
     if (m.beh === 'hunt') return r >= -1;
     return false;
@@ -360,16 +579,23 @@ var GAME = (function () {
   function monUpdate(m, dt) {
     const P = S.P, d = dist(m, P);
     if (m.bored > 0) m.bored -= dt;
+    if (P.inv <= 0 && d < suckR() && gulpable(m)) {
+      m.suck = (m.suck || 0) + dt;
+      const v = (1.5 + 7 * (1 - d / suckR())) * (0.4 + Math.min(1, m.suck * 2)) * pSpeed() / 3, k = d || 1;
+      m.x += (P.x - m.x) / k * Math.min(d, v * dt); m.y += (P.y - m.y) / k * Math.min(d, v * dt); m.face = P.x > m.x ? 1 : -1;
+      return;
+    }
+    m.suck = 0;
     if (d > 20 && !m.boss) return;
     const base = pSpeed();
     let tx = null, ty = null, spd = 0;
-    const sees = d <= (m.boss ? 3 : relOf(m) >= 3 ? 4 : 5) * (viewCols() / 8);
+    const sees = m.hunter ? d <= sight() + 8 : d <= (m.boss ? 3 : relOf(m) >= 3 ? 4 : 5) * (viewCols() / 8);
     if (P.inv <= 0 && sees && isHostile(m)) {
       if (m.boss && Math.hypot(m.x - m.home.x, m.y - m.home.y) > 4.5) { tx = m.home.x; ty = m.home.y; spd = 0.5; }
       else {
         m.chase += dt;
-        if (!m.boss && m.chase > 6) { m.chase = 0; m.bored = 8; }
-        tx = P.x; ty = P.y; spd = m.boss ? 0.45 : { 0.5: 0.55, 1: 0.78, 1.5: 0.9 }[m.spd] || 0.78;
+        if (!m.boss && !m.hunter && m.chase > 6) { m.chase = 0; m.bored = 8; }
+        tx = P.x; ty = P.y; spd = m.hunter ? 0.86 : m.boss ? 0.45 : { 0.5: 0.55, 1: 0.78, 1.5: 0.9 }[m.spd] || 0.78;
       }
     } else {
       m.chase = 0;
@@ -410,6 +636,11 @@ var GAME = (function () {
     if (r > 0) g *= 1 + 0.12 * r;
     if (m.boss === 1) g *= 6; if (m.boss === 2) g *= 4;
     if (how === 'tun') g *= 1.3;
+    if (m.hunter) g *= 2;
+    if (how === 'gulp') { combo(); g *= comboK(); P.rage = Math.min(100, P.rage + 1.5); }
+    if (how === 'tun') goalHit('tun', 1);
+    if (r >= 2) goalHit('big', 1);
+    if (m.id === S.hunter) { S.hunter = 0; }
     const lw = skLv('lingwei'); if (lw) g *= 1 + 0.2 * potOf(lw);
     const ling = 1 + (r >= 0 ? 1 : 0) + (sp.named ? 3 : 0) + (m.boss === 1 ? 8 : 0) + (m.boss === 2 ? 10 : 0) + (how === 'tun' ? 1 : 0);
     P.ling[m.el] += ling;
@@ -418,8 +649,8 @@ var GAME = (function () {
     P.hp = Math.min(mx, P.hp + heal);
     S.stats.kills++; if (how === 'gulp') S.stats.gulps++; if (how === 'tun') S.stats.tuns++;
     const key = m.boss === 2 ? m.sp : m.boss === 1 ? BOSSES[m.bst].id : m.sp;
-    S.stats.eaten[key] = (S.stats.eaten[key] || 0) + 1;
-    ev({ t: 'eat', id: m.id, x: m.x, y: m.y, how, name: mname(m), el: m.el, ling, s: m.s, boss: m.boss, key });
+    const first = !S.stats.eaten[key]; S.stats.eaten[key] = (S.stats.eaten[key] || 0) + 1;
+    ev({ t: 'eat', id: m.id, x: m.x, y: m.y, how, name: mname(m), el: m.el, ling, s: m.s, boss: m.boss, key, first, sp: m.boss ? null : m.sp });
     // 学招：每吞一只，它那一招多一份熟练（吞字收尾算两份）
     if (m.boss === 2) { learn(FORMS[m.sp].skill, 4, mname(m)); }
     else if (sp.sk) learn(sp.sk, how === 'tun' ? 2 : 1, mname(m));
@@ -482,7 +713,8 @@ var GAME = (function () {
       if (q === m || q.boss || q.hp <= 0 || gulpable(q)) continue;
       if ((q.sp === m.sp && dist(q, m) < 3) || (isHostile(q) && dist(q, P) < 2.2)) foes.push(q);
     }
-    S.B = { t: 0, foes: foes.map(mkFoe), pt: 0.5, target: m.id, tun: null, tunT: 0, end: null, st: {}, auto: !!S.autoSk, cast: 0 };
+    S.B = { t: 0, foes: foes.map(mkFoe), pt: 0.5, target: m.id, tun: null, tunT: 0, end: null, st: {}, auto: !!S.autoSk, cast: 0, cd: {} };
+    for (const id of [P.inn, ...P.sk]) if (id && SKILLS[id].t === 'act') S.B.cd[id] = SKILLS[id].cd * (0.4 + R() * 0.2);
     S.stats.battles++;
     P.path = null; P.chase = 0; P.lastFight = S.time;
     ev({ t: 'battle', ids: foes.map(f => f.id) });
@@ -492,15 +724,23 @@ var GAME = (function () {
     const act = m.boss === 2 ? m.sp : m.boss === 1 ? 'boss' : (sp.sk && SKILLS[sp.sk].t === 'act' ? sp.sk : null);
     const pas = !m.boss && sp.sk && SKILLS[sp.sk].t === 'pas' ? sp.sk : null;
     return { id: m.id, m, hp: Math.min(m.hp, ms.hp), mhp: ms.hp, atk: ms.atk, def: ms.def * (pas === 'yingke' ? 1.3 : 1), el: m.el, name: mname(m), s: m.s, boss: m.boss,
-      iv: BAT.foeIv[m.spd] || 1.6, t: 0.8 + R() * 0.8, act, pas, cd: 2 + R() * 3, ch: null, st: {}, dead: 0 };
+      iv: BAT.foeIv[m.spd] || 1.4, t: 0.8 + R() * 0.8, act, pas, cd: 1.5 + R() * 2.5, ch: null, st: {}, dead: 0, hunter: m.hunter };
   }
   const alive = () => S.B.foes.filter(f => !f.dead);
   const fK = () => BAT.fK[S.stage - 1];   // 对面咬人的力道：草泽轻一点
-  function targetFoe() { const B = S.B; let f = B.foes.find(q => q.id === B.target && !q.dead); if (!f) { f = alive()[0]; if (f) B.target = f.id; } return f; }
+  function targetFoe(bite) {
+    const B = S.B; let f = B.foes.find(q => q.id === B.target && !q.dead);
+    if (bite && f && f.st.limp > 0) f = alive().find(q => !(q.st.limp > 0)) || null;   // 瘫在那儿等你吞的，不去咬死它
+    if (!f && !bite) { f = alive()[0]; if (f) B.target = f.id; }
+    if (!f && bite) return null;
+    if (f && !bite) B.target = f.id;
+    return f;
+  }
   function bhit(f, mul, info) {   // 你打它
     const P = S.P, ps = pstat(), B = S.B; info = info || {};
     let a = ps.atk * BAT.K * mul * (B.st.buff > 0 ? 1.25 : 1);
     if (f.st.armor > 0) a *= 1.4;
+    if (f.st.weak > 0) a *= 1.5;
     const r = dmgCalc(a, f.def, info.el === undefined ? form().el : info.el, f.el);
     f.hp -= r.d; ev({ t: 'bhit', id: f.id, d: r.d, crit: r.crit, ke: r.ke, by: info.by || 'bite' });
     const xx = skLv('xixue'); if (xx && !info.dot) P.hp = Math.min(ps.hp, P.hp + r.d * 0.2 * potOf(xx));
@@ -514,7 +754,8 @@ var GAME = (function () {
     f.dead = 1; f.m.hp = 0;
     devour(f.m, 'kill');
   }
-  function cut(f) { if (f.ch) { f.ch = null; f.t = f.iv; ev({ t: 'cut', id: f.id }); } }
+  // 打断蓄力：它愣一下、露出破绽（挨打多五成），你凶性 +15
+  function cut(f) { if (f.ch) { f.ch = null; f.t = f.iv; f.st.stun = Math.max(f.st.stun || 0, 1.2); f.st.weak = 4; S.P.rage = Math.min(100, S.P.rage + 15); S.stats.cuts++; goalHit('cut', 1); ev({ t: 'cut', id: f.id }); } }
   function phurt(d, f, info) {   // 你挨打
     const P = S.P, B = S.B; info = info || {};
     if (B.st.dodge > 0 || B.st.dig > 0) { ev({ t: 'miss', id: f && f.id }); return 0; }
@@ -626,7 +867,7 @@ var GAME = (function () {
   function flee() {
     const B = S.B, P = S.P; if (!B || B.end) return false;
     const al = alive(), mx = Math.max(...al.map(f => f.s));
-    const ch = clamp(0.55 + 0.05 * (P.lv - mx) - (al.some(f => f.boss) ? 0.2 : 0), 0.15, 0.9);
+    const ch = clamp(0.55 + 0.05 * (P.lv - mx) - (al.some(f => f.boss) ? 0.2 : 0) - (al.some(f => f.hunter) ? 0.1 : 0), 0.15, 0.9);
     if (R() < ch) { B.end = 'flee'; ev({ t: 'fled' }); return true; }
     ev({ t: 'bmsg', s: '没逃掉！' });
     for (const f of al) if (!f.st.stun) foeBite(f);
@@ -672,7 +913,7 @@ var GAME = (function () {
     B.pt -= dt * (B.st.slow > 0 ? 0.6 : 1);
     if (B.pt <= 0 && !(B.st.stun > 0) && !(B.st.dig > 0)) {
       B.pt = BAT.pIv;
-      const f = targetFoe();
+      const f = targetFoe(true);
       if (f) {
         ev({ t: 'pbite', id: f.id });
         if (f.st.dodge > 0) ev({ t: 'miss', id: f.id, foe: 1 });
@@ -689,7 +930,8 @@ var GAME = (function () {
       if (f.dead) continue;
       for (const k of ['burn', 'poison', 'bleed']) { const s = f.st[k]; if (!s) continue; s.acc = (s.acc || 0) + dt; if (s.acc >= 1) { s.acc -= 1; s.n--; f.hp -= s.d; ev({ t: 'bhit', id: f.id, d: s.d, by: k, dot: 1 }); if (s.n <= 0) delete f.st[k]; if (f.hp <= 0) { foeDown(f); break; } } }
       if (f.dead) continue;
-      for (const k of ['stun', 'bind', 'slow', 'dodge', 'armor', 'conf']) if (f.st[k] > 0) f.st[k] -= dt;
+      for (const k of ['stun', 'bind', 'slow', 'dodge', 'armor', 'conf', 'weak', 'limp']) if (f.st[k] > 0) f.st[k] -= dt;
+      if (f.st.limp > 0) { f.ch = null; continue; }
       if (f.pas === 'zaisheng') f.hp = Math.min(f.mhp, f.hp + f.mhp * 0.01 * dt);
       if (f.st.stun > 0) continue;
       if (f.ch) { f.ch.t -= dt; if (f.ch.t <= 0) foeRelease(f); if (B.end) return EV; continue; }
@@ -701,9 +943,9 @@ var GAME = (function () {
         const o = alive().filter(q => q !== f); if (o.length) { const q = PICK(o); q.hp -= Math.round(f.atk * BAT.K * 0.8); ev({ t: 'bhit', id: q.id, d: Math.round(f.atk * BAT.K * 0.8), by: 'conf' }); if (q.hp <= 0) foeDown(q); }
         continue;
       }
-      if (f.act && f.cd <= 0 && R() < (f.boss ? 0.8 : 0.55)) {
+      if (f.act && f.cd <= 0 && R() < (f.boss ? 0.8 : 0.7)) {
         const ct = f.act === 'boss' || FOE_ULT[f.act] ? (FOE_ULT[f.act] || FOE_ULT.boss).t : BAT.charge;
-        f.ch = { k: f.act, t: ct, T: ct }; f.cd = f.boss ? 6 + R() * 3 : 7 + R() * 4;
+        f.ch = { k: f.act, t: ct, T: ct }; f.cd = f.boss ? 6 + R() * 3 : 5 + R() * 3;
         ev({ t: 'charge', id: f.id, n: (FOE_ULT[f.act] || SKILLS[f.act]).n });
         continue;
       }
@@ -713,7 +955,8 @@ var GAME = (function () {
     // 残血的亮「吞」字
     if (!B.end) {
       const th = f => BAT.tunAt[f.boss || 0];
-      const c = alive().filter(f => f.hp <= f.mhp * th(f)).sort((a, b) => a.hp / a.mhp - b.hp / b.mhp)[0];
+      for (const f of alive()) if (!f.limped && f.hp <= f.mhp * th(f)) { f.limped = 1; f.st.limp = f.boss === 2 ? 3 : 2.5; f.ch = null; ev({ t: 'limp', id: f.id }); }
+      const c = alive().filter(f => f.hp <= f.mhp * th(f)).sort((a, b) => (b.st.limp > 0) - (a.st.limp > 0) || a.hp / a.mhp - b.hp / b.mhp)[0];
       if (c) { if (B.tun !== c.id) { B.tun = c.id; B.tunT = 0; ev({ t: 'tunon', id: c.id }); } else B.tunT += dt; }
       else B.tun = null;
       if (B.auto) autoAct();
@@ -726,6 +969,7 @@ var GAME = (function () {
     const B = S.B, P = S.P; if (!B) return;
     for (const f of B.foes) if (!f.dead) { f.m.hp = Math.max(1, Math.round(f.hp)); f.m.bored = 6; f.m.chase = 0; const k = Math.max(0.1, dist(f.m, P)); f.m.x += (f.m.x - P.x) / k * 0.6; f.m.y += (f.m.y - P.y) / k * 0.6; if (!mCanWalk(f.m, tileAt(f.m.x, f.m.y))) { f.m.x -= (f.m.x - P.x) / k * 0.6; f.m.y -= (f.m.y - P.y) / k * 0.6; } }
     S.B = null; P.inv = 2.5; P.lastFight = S.time;
+    const hm = S.mons.find(q => q.id === S.hunter); if (hm) hm.life = Math.min(hm.life, 0.1);
     if (!S.ready && S.stage < 5 && P.lv >= st().lv[1]) S.ready = true;
   }
 
@@ -763,28 +1007,30 @@ var GAME = (function () {
     P.exp = 0; P.rage = 0;
     for (const m of S.mons) { m.chase = 0; }
     placeAtNest();
-    S.mons = S.mons.filter(m => m.boss || dist(m, P) > 5);
-    P.hp = pstat().hp; P.inv = 4; P.lastFight = -99;
+    S.mons = S.mons.filter(m => m.boss || (dist(m, P) > 5 && !m.hunter)); S.hunter = 0; S.tm.hunter = -30;
+    P.hp = pstat().hp; P.inv = 4; P.lastFight = -99; P.cN = 0;
     S.dead = null; S.ready = S.stage < 5 && P.lv >= st().lv[1];
     updateSeen();
     return true;
   }
 
   // ---------- 存档 ----------
-  function dump() { return JSON.stringify(S); }
+  function dump() { return JSON.stringify(Object.assign({}, S, { fry: [], flocks: [] })); }
   function load(str) {
     try {
       const o = typeof str === 'string' ? JSON.parse(str) : str; if (!o || o.v !== 2) return false;
-      S = o; if (S.B) { for (const f of S.B.foes) { const m = S.mons.find(q => q.id === f.id); if (m && !f.dead) m.hp = Math.max(1, Math.round(f.hp)); } S.B = null; S.P.inv = 2; }
+      S = o; S.fry = []; S.flocks = []; if (S.stats.fry == null) S.stats.fry = 0;
+      if (S.B) { for (const f of S.B.foes) { const m = S.mons.find(q => q.id === f.id); if (m && !f.dead) m.hp = Math.max(1, Math.round(f.hp)); } S.B = null; S.P.inv = 2; }
+      fillFry(true);
       return true;
     } catch (e) { return false; }
   }
 
   return {
-    get S() { return S; }, set S(v) { S = v; },
+    get S() { return S; }, set S(v) { S = v; }, goalText, EVK,
     newRun, update, battleTick, leaveBattle, evolve, evoOptions, leaning, takeOffer, equip, revive, dump, load,
     pstat, mstat, mname, spOf, relOf, gulpable, isHostile, zoneAt, tile, tileAt, idx, visible, expOf, needOf, skLv, bookLv, potOf, form, st,
-    pSize, mSize, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
+    pSize, mSize, fSize, fryExp, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
     T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, popTarget,
   };
 })();

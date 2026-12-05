@@ -48,7 +48,7 @@ function runOne(seed) {
         const t = m.hp / my * (m.sp === 'xingtian' ? 1.3 : 1), cost = t * th * (m.boss ? 1.2 : 1);
         return { ok: P.hp - cost > ps.hp * (m.boss === 1 ? 0.5 : m.boss === 2 ? 0.25 : 0.4), t, cost };
       };
-      const danger = vis.filter(m => G.isHostile(m) && !evalM(m).ok && Math.hypot(m.x - P.x, m.y - P.y) < 3.5);
+      const danger = vis.filter(m => G.isHostile(m) && !evalM(m).ok && Math.hypot(m.x - P.x, m.y - P.y) < (m.hunter ? 6 : 3.5));
       if (danger.length) {
         let bx = 0, by = 0; for (const m of danger) { const d = Math.hypot(P.x - m.x, P.y - m.y) || 0.1; bx += (P.x - m.x) / d; by += (P.y - m.y) / d; }
         inp = { jx: bx, jy: by }; resting = false;
@@ -64,8 +64,21 @@ function runOne(seed) {
           const d = Math.hypot(m.x - P.x, m.y - P.y) / G.pSpeed(), v = g / (d + e.t + 1 + e.cost / ps.hp * 10);
           if (v > bv) { bv = v; best = m; }
         }
+        // 成群的小东西：一整群的分量 / 走过去要多久
+        let bf = null, bfv = 0;
+        if (!process.argv.includes('-nofry')) {
+          const cnt = {}; for (const q of S.fry) if (G.visible(q.x, q.y)) { const c = cnt[q.f] || (cnt[q.f] = { n: 0, x: 0, y: 0, g: 0 }); c.n++; c.x += q.x; c.y += q.y; c.g += G.fryExp(q); }
+          for (const id in cnt) { const c = cnt[id], x = c.x / c.n, y = c.y / c.n, v = c.g / (Math.hypot(x - P.x, y - P.y) / G.pSpeed() + 1.2); if (v > bfv) { bfv = v; bf = [x, y]; } }
+        }
+        if (bf && bfv > bv * 1.1) { best = null; }
         if (S.stage === 5 && hpF > 0.9) { const g = S.mons.filter(m => m.boss === 2 && P.lv >= m.s + 3).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0]; if (g) best = g; }
-        if (best) { inp = G.visible(best.x, best.y) ? { chase: best.id } : { goto: [best.x, best.y] }; lastChase = best.id; dest = null; }
+        // 奇遇：灵脉站上去、蛋和灵果去捡
+        const mai = (S.events || []).find(e => e.k === 'mai' && G.visible(e.x, e.y));
+        const it = S.items.filter(i => (i.egg || i.rain) && G.visible(i.x, i.y)).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+        if (mai && !best) { inp = { goto: [mai.x, mai.y] }; }
+        else if (it && (!best || Math.hypot(it.x - P.x, it.y - P.y) < 3)) { inp = { goto: [it.x, it.y] }; }
+        else if (best) { inp = G.visible(best.x, best.y) ? { chase: best.id } : { goto: [best.x, best.y] }; lastChase = best.id; dest = null; }
+        else if (bf) { inp = { goto: bf }; dest = null; }
         else {
           if (!dest || Math.hypot(dest[0] - P.x, dest[1] - P.y) < 0.6 || Math.random() < 0.02) {
             dest = null; let bd = 1e9;
@@ -81,6 +94,7 @@ function runOne(seed) {
     if (ev.some(e => e.t === 'stuck' || e.t === 'lost')) { dest = null; if (lastChase) bad.add(lastChase); }
   }
   S = G.S; push();
+  rec.extra = `小东西${S.stats.fry} 连吞最多${S.stats.maxCombo} 打断${S.stats.cuts} 目标${S.stats.goals} 奇遇${S.stats.events} 甩掉天敌${S.stats.escapes}`;
   rec.won = S.won; rec.route = S.stats.route.map(f => D.FORMS[f].n).join('→');
   rec.book = Object.entries(S.P.book).map(([k, v]) => D.SKILLS[k].n + v).join(' ');
   return rec;
@@ -99,4 +113,5 @@ for (let s = 0; s < 5; s++) {
 console.log(`合计 ${tot.toFixed(0)} 分钟`);
 const K = {}; for (const r of all) for (const k in r.kill) K[k] = (K[k] || 0) + r.kill[k];
 console.log('死因', Object.entries(K).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + v).join(' '));
+for (const r of all.slice(0, 4)) console.log(r.won ? '通' : '败', r.route, r.extra);
 if (process.argv.includes('-v')) for (const r of all) console.log(r.won ? '通' : '败', r.route, r.book);
