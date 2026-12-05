@@ -16,7 +16,7 @@ var GAME = (function () {
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
   // ---------- 地图（地形还是按格子生成，人和妖物可以停在格子之间） ----------
-  const T_FLOOR = 0, T_WALL = 1, T_WATER = 2, T_SPRING = 3, T_NEST = 4;
+  const T_FLOOR = 0, T_WALL = 1, T_WATER = 2, T_SPRING = 3, T_NEST = 4, T_DEEP = 5;   // DEEP：五蜕四周的大海，不会水的过不去
   const st = () => STAGES[S.stage - 1];
   const idx = (x, y) => y * S.n + x;
   const inb = (x, y) => x >= 0 && y >= 0 && x < S.n && y < S.n;
@@ -34,7 +34,7 @@ var GAME = (function () {
     const set = (x, y, t) => { if (inb(x, y)) S.tiles[idx(x, y)] = t; };
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const e = Math.min(x, y, n - 1 - x, n - 1 - y);
-      if (S.stage === 5 ? e < 2 : e < 1) set(x, y, S.stage === 5 ? T_WATER : T_WALL);
+      if (S.stage === 5 ? e < 2 : e < 1) set(x, y, S.stage === 5 ? T_DEEP : T_WALL);
     }
     const ponds = Math.round(n / 7);
     for (let i = 0; i < ponds + 3; i++) {
@@ -45,9 +45,9 @@ var GAME = (function () {
         const d = Math.hypot(x - px, y - py) + (R() - 0.5) * 0.7; if (d <= rad) set(x, y, T_WATER);
       }
     }
-    const clusters = Math.round(N * 0.018);
+    const clusters = Math.round(N * 0.011);
     for (let i = 0; i < clusters; i++) {
-      let x = RI(1, n - 2), y = RI(1, n - 2); const len = RI(2, 6);
+      let x = RI(1, n - 2), y = RI(1, n - 2); const len = RI(2, 5);
       for (let k = 0; k < len; k++) {
         if (Math.abs(x - c) > 1 || Math.abs(y - c) > 1) { if (tile(x, y) === T_FLOOR) set(x, y, T_WALL); }
         const d = PICK(DIR4); x = clamp(x + d[0], 1, n - 2); y = clamp(y + d[1], 1, n - 2);
@@ -56,7 +56,7 @@ var GAME = (function () {
     for (let y = c - 1; y <= c + 1; y++) for (let x = c - 1; x <= c + 1; x++) set(x, y, T_FLOOR);
     if (S.stage > 1) set(c, c, T_NEST);
     S.nest = { x: c, y: c };
-    const reach = flood(c, c, t => t !== T_WALL && t !== T_WATER);
+    const reach = flood(c, c, t => t !== T_WALL && t !== T_DEEP);
     for (let i = 0; i < N; i++) if (S.tiles[i] === T_FLOOR && !reach[i]) S.tiles[i] = T_WALL;
     S.springs = [];
     for (let k = 0; k < 2; k++) for (let t = 0; t < 200; t++) {
@@ -230,7 +230,7 @@ var GAME = (function () {
     }
   }
   // ---------- 成群的小东西：文鳐、灌灌、赤鱬……一群一群地游，你一靠近整群受惊乱跑 ----------
-  function fOk(sp, t) { return sp.swim ? t === T_WATER : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER); }
+  function fOk(sp, t) { return sp.swim ? (t === T_WATER || t === T_DEEP) : sp.fly ? t !== T_WALL : (t !== T_WALL && t !== T_WATER && t !== T_DEEP); }
   const OKF = {}; const okf = k => OKF[k] || (OKF[k] = t => fOk(SPECIES[k], t));
   // 离你远（屏幕外好几格）的先不动，省电；走近了接着动
   const farR = () => viewCols() * 0.75 + 4;
@@ -352,8 +352,9 @@ var GAME = (function () {
   }
 
   // ---------- 走路、碰撞 ----------
-  function pCanWalk(t) { if (t === T_WALL) return false; if (t === T_WATER) return form().el === '水' || ['bifang', 'feiyi', 'dijiang'].includes(S.P.form); return true; }
-  function mCanWalk(m, t) { if (t === T_WALL) return false; if (t === T_WATER) { const sp = spOf(m); return !!(sp.fly || sp.swim || (m.el === '水' && m.boss === 2)); } return true; }
+  const natSwim = () => form().el === '水' || ['bifang', 'feiyi', 'dijiang'].includes(S.P.form);
+  function pCanWalk(t) { if (t === T_WALL) return false; if (t === T_DEEP) return natSwim(); if (t === T_WATER) return true; return true; }
+  function mCanWalk(m, t) { if (t === T_WALL) return false; if (t === T_WATER || t === T_DEEP) { const sp = spOf(m); return !!(sp.fly || sp.swim || (m.el === '水' && m.boss === 2)); } return true; }
   function blocked(x, y, r, ok) {
     for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) {
       if (ok(tile(tx, ty))) continue;
@@ -526,7 +527,9 @@ var GAME = (function () {
       if (Math.hypot(tx - P.x, ty - P.y) < 0.2) { P.path = null; ev({ t: 'arrive' }); }
       else[jx, jy] = dirTo(P, tx, ty, pCanWalk);
     }
-    const sp = pSpeed(), m2 = Math.hypot(jx, jy);
+    const wade = tileAt(P.x, P.y) === T_WATER && !natSwim();   // 蹚水：慢一半
+    P.wade = wade ? 1 : 0;
+    const sp = pSpeed() * (wade ? 0.55 : 1), m2 = Math.hypot(jx, jy);
     if (m2 > 0.05) {
       const mv = moveBy(P, jx * sp * dt, jy * sp * dt, pCanWalk);
       if (Math.abs(jx) > 0.2) P.face = jx > 0 ? 1 : -1;
@@ -1056,7 +1059,7 @@ var GAME = (function () {
     newRun, update, battleTick, leaveBattle, evolve, evoOptions, leaning, takeOffer, equip, revive, dump, load,
     pstat, mstat, mname, spOf, relOf, gulpable, isHostile, zoneAt, tile, tileAt, idx, visible, expOf, needOf, skLv, bookLv, potOf, form, st,
     pSize, mSize, fSize, fryExp, worldSize, suckR, relScale, viewCols, pSpeed, sight, dirTo, pCanWalk, ultKey, alive: () => S.B ? alive() : [],
-    T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, popTarget,
+    T_FLOOR, T_WALL, T_WATER, T_SPRING, T_NEST, T_DEEP, popTarget,
   };
 })();
 if (typeof module !== 'undefined') module.exports = GAME;

@@ -352,6 +352,9 @@
         const topEl = EL.slice().sort((a, b) => P.ling[b] - P.ling[a])[0], hasL = P.ling[topEl] > 0;
         if (hasL) { const g = ctx.createRadialGradient(X, BY, 2, X, BY, sz * 0.55); g.addColorStop(0, EC2[topEl] + '66'); g.addColorStop(1, EC2[topEl] + '00'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.55, sz * 0.2, 0, 0, 7); ctx.fill(); }
         ctx.strokeStyle = hasL ? EC2[topEl] : 'rgba(240,212,138,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X, BY, sz * 0.4, sz * 0.13, 0, 0, 7); ctx.stroke();
+        if (P.wade) {   // 蹚水：脚下一圈圈水纹
+          for (let i = 0; i < 2; i++) { const ph = (t * 1.6 + i * 0.5) % 1; ctx.strokeStyle = `rgba(40,70,100,${0.55 * (1 - ph)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(X, BY - 2, sz * (0.3 + 0.35 * ph), sz * (0.09 + 0.1 * ph), 0, 0, 7); ctx.stroke(); }
+        }
         const lvp = Math.max(0, 1 - (now0 - lvT) / 450), lvs = 1 + 0.25 * lvp * lvp;
         drawSprX(ART.formArt(P.form), P.face, X, BY - bob - sz * sqy * lvs / 2, sz * sqx * lvs, sz * sqy * lvs, 0, P.inv > 0 ? 0.55 + 0.35 * Math.abs(Math.sin(t * 8)) : 1);
         if (sucking) {   // 嘴前一个旋涡
@@ -956,7 +959,7 @@
     for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
       const i = ty * n + tx, seen = S.seen[i], t = S.tiles[i];
       let col = EC2[GAME.zoneAt(tx, ty)];
-      if (t === GAME.T_WATER) col = '#2a5a8a'; else if (t === GAME.T_WALL) col = '#2a2018'; else if (t === GAME.T_SPRING) col = '#7af0e0';
+      if (t === GAME.T_WATER || t === GAME.T_DEEP) col = t === GAME.T_DEEP ? '#1a3a5a' : '#2a5a8a'; else if (t === GAME.T_WALL) col = '#2a2018'; else if (t === GAME.T_SPRING) col = '#7af0e0';
       x.fillStyle = col; x.globalAlpha = seen ? (t === GAME.T_WALL || t === GAME.T_WATER ? 1 : 0.55) : 0.12; x.fillRect(tx * 4, ty * 4, 4, 4);
     }
     x.globalAlpha = 1;

@@ -123,7 +123,7 @@ var PAINT = (function () {
     x.restore();
     // 4. 水：先描一圈墨边，再铺石青，水里画鱼鳞水纹
     const water = [], spring = [];
-    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) { const t = G.tile(tx, ty); if (t === G.T_WATER) water.push([tx, ty]); else if (t === G.T_SPRING) spring.push([tx, ty]); }
+    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) { const t = G.tile(tx, ty); if (t === G.T_WATER || t === G.T_DEEP) water.push([tx, ty]); else if (t === G.T_SPRING) spring.push([tx, ty]); }
     const blob = (ctx2, pad) => { ctx2.beginPath(); for (const [tx, ty] of water) { const X = tx * TT + TT / 2, Y = ty * TT + TT / 2; ctx2.moveTo(X + TT * 0.7 + pad, Y); ctx2.arc(X, Y, TT * 0.7 + pad, 0, 6.283); } ctx2.fill(); };
     if (water.length) {
       x.fillStyle = 'rgba(43,33,24,.85)'; blob(x, 2.5);
@@ -139,6 +139,7 @@ var PAINT = (function () {
       }
       y2.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < water.length / 2; i++) { const [tx, ty] = water[(i * 7) % water.length]; y2.fillRect(tx * TT + 8 + hsh(tx, ty, 61) * 20, ty * TT + 10 + hsh(tx, ty, 62) * 20, 10, 2); }
       x.drawImage(w2, 0, 0);
+      for (const [tx, ty] of water) if (G.tile(tx, ty) === G.T_DEEP) { x.fillStyle = 'rgba(20,44,70,.32)'; x.fillRect(tx * TT, ty * TT, TT, TT); }
     }
     // 灵泉：一汪碧水，金边，冒光
     for (const [tx, ty] of spring) {
@@ -161,8 +162,8 @@ var PAINT = (function () {
     for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) if (G.tile(tx, ty) === G.T_WALL) walls.push([tx, ty]);
     for (const [tx, ty] of walls) {
       const z = G.zoneAt(tx, ty), edge = Math.min(tx, ty, n - 1 - tx, n - 1 - ty) === 0, k = hsh(tx, ty, 90), X = tx * TT, Y = ty * TT;
-      if (!edge && z === '木' && k < 0.45) { pine(x, X + TT * 0.3, Y + TT * 0.95, TT * 1.05); pine(x, X + TT * 0.72, Y + TT * 0.9, TT * 0.85); continue; }
-      const h = TT * (edge ? 1.5 + k * 0.6 : 1.1 + k * 0.7), w = TT * (1.25 + hsh(tx, ty, 91) * 0.4);
+      if (!edge && z === '木' && k < 0.45) { pine(x, X + TT * 0.3, Y + TT * 0.95, TT * 0.9); pine(x, X + TT * 0.72, Y + TT * 0.92, TT * 0.75); continue; }
+      const h = TT * (edge ? 1.1 + k * 0.3 : 0.9 + k * 0.3), w = TT * (1.02 + hsh(tx, ty, 91) * 0.14);
       x.fillStyle = 'rgba(43,33,24,.16)'; x.beginPath(); x.ellipse(X + TT / 2, Y + TT * 0.94, w * 0.5, TT * 0.12, 0, 0, 6.283); x.fill();
       mountain(x, X + TT / 2, Y + TT * 0.97, w, h, z, k, edge);
     }
