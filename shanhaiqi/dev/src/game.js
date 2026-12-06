@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 24, dijiang: 24, luwu: 24, qiongqi: 14, zhulong: 14 },   // 神品里，两只核心输出更难出
+  godW: { fenghuang: 20, dijiang: 20, luwu: 20, qiongqi: 10, zhulong: 10, yinglong: 10, kui: 10 },   // 神品里，四只核心输出更难出
   maxLv: 100, expNeed: l => Math.round(45 * Math.pow(1.12, l - 1)),
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],

@@ -1,6 +1,6 @@
 // 正式版数值：每一关要几级才打得过（胜率到六成），和只靠主线经验能到几级对一下。node tools/sim4.js [场数]
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const src = ['core.js', 'data.js', 'grid.js', 'kits.js', 'foes.js', 'game.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
+const src = ['core.js', 'data.js', 'grid.js', 'kits.js', 'foes.js', 'more.js', 'game.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const ctx = { console, Math }; vm.createContext(ctx);
 vm.runInContext(src + '\nthis.API={makeGrid,autoPlace,rng,mainStage,towerStage,landStage,G3,MAIN_N};', ctx);
 const { makeGrid, autoPlace, rng, mainStage, towerStage, landStage, G3 } = ctx.API, N = +process.argv[2] || 40;

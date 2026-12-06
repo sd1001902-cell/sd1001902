@@ -11,7 +11,7 @@ const FIGHT3 = (() => {
   const sleep = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms / spd));
   const ease = k => 1 - Math.pow(1 - k, 3), rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
   // 体型：有大有小。没写的按 0.95
-  const SIZE3 = { luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .92, gudiao: .9, jiuwei: .92, bifang: .82, dijiang: .8, lushu: 1.02, lili: 1, guanguan: .84, jingwei: .82, manman: .86, xingxing: .9, jufu: .9, huashe: .98, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
+  const SIZE3 = { yinglong: 1.14, kui: 1.1, luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .92, gudiao: .9, jiuwei: .92, bifang: .82, dijiang: .8, lushu: 1.02, lili: 1, guanguan: .84, jingwei: .82, manman: .86, xingxing: .9, jufu: .9, huashe: .98, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
   const MELEE = { dun: 1, zhan: 1, xi: 1 }, INKC = 'rgba(27,21,17,.9)', FIVE = ['#d9482f', '#efd58c', '#3f9a78', '#3f93b4', '#f4ecd9'], PHX = [[0, '#9c2010'], [.38, '#e4492b'], [.72, '#f6c452'], [1, '#fff3d0']];
 
   function paintBg() {
@@ -237,6 +237,22 @@ const FIGHT3 = (() => {
       async (a, ts) => { const t = ts[0]; await go(a, 'hop', .5, null, .4); fxShot(a.x, by(a) - 10, bx(t), by(t), '#4b9fbd', '#f4fbff', .22, 1); await sleep(220); fxRing(bx(t), by(t), 'rgba(168,220,236,.95)'); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.2, '#4b9fbd'); await go(a, 'cast', .8, null, .7, 12); fxSound(a.x, by(a), toC(a, ts), '#a8dcec', 4, 160); fxSweep(ts[0].y, ts[0].sc, ['#3f93b4', '#a8dcec', '#1f6480'], 7, dirX(a)); await sleep(200); shake = .16; },
       async (a, ts) => { const sd = ts[0].u.side; fxDim(1.6); fxCircle(a.x, a.y, 1.9, '#4b9fbd', 1.5); await go(a, 'cast', 1.1, null, .55, 30); fxFlash('#a8dcec', .3); fxFlood(sd, dirX(a), 1.2); await sleep(480); shake = .34; for (const t of ts) fxRing(bx(t), by(t), 'rgba(168,220,236,.95)', 36); }],
+  });
+  /* ---------- 应龙、夔 ---------- */
+  // 一道雷从天上劈下来
+  function fxBolt(x, y, s = 1, delay = 0, col = '#f4fbff') { const D = .34 + delay, sd = Math.random() * 999 | 0; fx(D, u => { const q = (u * D - delay) / .34; if (q <= 0) return; const r = rng(sd), x0 = x + (r() - .5) * 70, p = [[x0, y - 320]]; for (let i = 1; i < 8; i++) p.push([lerp(x0, x, i / 8) + (r() - .5) * 34, lerp(y - 320, y, i / 8)]); p.push([x, y]);
+    c.globalAlpha = q < .3 ? 1 : 1 - (q - .3) / .7; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.strokeStyle = 'rgba(150,185,255,.7)'; c.lineWidth = 9 * s; c.stroke(); c.strokeStyle = col; c.lineWidth = 3 * s; c.stroke(); glow(x, y, 42 * s, 'rgba(205,225,255,.85)'); c.globalAlpha = 1; }); }
+  // 乌云压在对面半场上头，下雨
+  function fxStorm(side, d = 1.5) { const y0 = side ? H * .2 : H * .56; fx(d, u => { const al = u < .15 ? u / .15 : u > .8 ? (1 - u) / .2 : 1; c.globalAlpha = al; c.fillStyle = lgrad(0, y0 - 10, 0, y0 + 70, [[0, 'rgba(20,30,46,.9)'], [1, 'rgba(20,30,46,0)']]); c.fillRect(-10, y0 - 10, W + 20, 80); for (let i = 0; i < 6; i++) yunduo(30 + i * 64 + Math.sin(u * 3 + i) * 8, y0 + 8 + (i % 2) * 10, 1.5, 'rgba(190,210,230,.85)', i + 3); c.globalAlpha = 1; }); fxRain(side, '#4b9fbd', '#f4fbff', 26); }
+  Object.assign(CH, {
+    yinglong: [ // 应龙：一道水柱贯穿一列；龙尾划地成江，冲过一排；乌云压顶大雨倾盆，带冰的应声碎开
+      async (a, ts) => { const f = ts[ts.length - 1]; await go(a, 'cast', .7, null, .6, 12); fxBreath(a.x + (a.u.side ? -18 : 18), by(a) - 30 * a.sc, f.x, by(f), '#4b9fbd', '#f4fbff'); await sleep(210); for (const t of ts) { fxHit(bx(t), by(t), '#4b9fbd', 1.1); fxRing(bx(t), by(t), 'rgba(168,220,236,.95)'); } },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#4b9fbd', 1); await go(a, 'spin', .9, null, .4); shake = .16; fxSweep(ts[0].y, ts[0].sc, ['#2f86a6', '#a8dcec', '#f4fbff'], 9, dirX(a)); await sleep(180); for (const t of ts) fxRing(bx(t), by(t), 'rgba(244,251,255,.95)', 30); },
+      async (a, ts) => { const sd = ts[0].u.side, seen = {}; fxDim(2); fxCircle(a.x, a.y, 2, '#4b9fbd', 1.8); await go(a, 'cast', 1.3, null, .5, 46); fxStorm(sd, 1.6); await sleep(520); fxFlash('#a8dcec', .35); shake = .45; hitFx = d => { if (seen[d.u.id]) { fxHit(bx(d), by(d), '#f4fbff', 1.5); fxRing(bx(d), by(d), 'rgba(244,251,255,.95)', 40); } seen[d.u.id] = 1; }; }],
+    kui: [ // 夔：一足跃起踏下去；落地一声雷，一排都被震晕；风雨大作，雷一道道劈遍全场
+      async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
+      async (a, ts) => { const sd = ts[0].u.side; fxNight(2); fxCircle(a.x, a.y, 2, '#bcd4ff', 1.8); await go(a, 'rear', 1.2, null, .5); fxStorm(sd, 1.4); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, 1.2, .15 + i * .09)); await sleep(420); fxFlash('#eef6ff', .4); shake = .55; await sleep(120 + ts.length * 60); }],
   });
   // 没单独排过的：按类型给个像样的
   async function basic(a, ts, e) {

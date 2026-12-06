@@ -1,6 +1,6 @@
 // 九宫格战斗的模拟：node tools/sim3.js [场数]
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const src = ['core.js', 'data.js', 'grid.js', 'kits.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
+const src = ['core.js', 'data.js', 'grid.js', 'kits.js', 'foes.js', 'more.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
 const ctx = { console, Math }; vm.createContext(ctx);
 vm.runInContext(src + '\nthis.API={makeGrid,KITS,ROSTER,DEMO_TEAM,DEMO_FOES,autoPlace,BK,rng,PRESETS};', ctx);
 const { makeGrid, ROSTER, DEMO_TEAM, DEMO_FOES, autoPlace, BK, rng, PRESETS } = ctx.API, N = +process.argv[2] || 400;

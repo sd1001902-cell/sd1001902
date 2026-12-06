@@ -1486,6 +1486,100 @@ Object.assign(ART_AW, {
   luwu(t) { c.strokeStyle = 'rgba(232,190,80,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(38, -32, 21, 0, TAU); c.stroke(); for (let i = 0; i < 8; i++) { const an = i / 8 * TAU + t * .3; spark(38 + Math.cos(an) * 25, -32 + Math.sin(an) * 25, 2.2, 'rgba(255,230,150,.85)'); } for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(250,245,235,.55)'; c.beginPath(); c.ellipse(-46 + i * 13, -56 + Math.sin(t + i) * 3, 9, 4, 0, 0, TAU); c.fill(); } },
 });
 
+/* ===== art_hi4.js ===== */
+/* ================= 立绘（四）：后加的异兽 ================= */
+
+/* ----- 应龙：龙有翼者。杀蚩尤与夸父，旱而为应龙之状，乃得大雨 ----- */
+ART.yinglong = (s, t) => {
+  const a = s.atk || 0, sw = Math.sin(t * 1.6) * 2.5, Q1 = FX(s, '#66c6ce', '#f4b0a0'), Q2 = FX(s, '#1f7c8c', '#c0604e'), Q3 = FX(s, '#0d3c50', '#7a2a20'), Gd = '#f2d27a', Wt = '#f4fbff', GJ = 'rgba(242,210,122,.92)';
+  const ST = [[0, Q3], [.4, Q2], [.74, '#bfe6ea'], [1, Wt]], fl = Math.sin(t * 2.2) * .12 + a * .4;
+  shadow(-6, 30, 46, 6);
+  yunqi(-34, 27, 7, -1.2, 1, 'rgba(120,190,214,.6)', 1.6, 2); yunqi(20, 28, 6, -1.6, -1, 'rgba(120,190,214,.55)', 1.5, 1.8);
+  c.save(); c.translate(a * 7, -a * 4);
+  featherFan(2, -12, -1.66 - fl, -.9, 8, 60, 12.5, ST);
+  // 身子：尾在左上卷着，落下来走过胯和肩，颈再立起来
+  const hx = 24 + a * 5, hy = -41 + sw * .5 - a * 2;
+  const p = [].concat(cPts(-50, -36 + sw, -68, -22, -62, 4, -27, 2, 12), cPts(-27, 2, -14, -6, 0, -8, 11, -6, 8).slice(1), cPts(11, -6, 27, -4, 19, -24, hx - 4, hy + 4, 10).slice(1)), n = p.length - 1;
+  const wf = u => u < .38 ? 2.5 + u / .38 * 13 : u < .68 ? 15.5 + Math.sin((u - .38) / .3 * Math.PI) * 2 : 15.5 - (u - .68) / .32 * 6;
+  leg(-21, 6, -29, 17, -24, 28, 6.5, Q3); leg(8, 0, 14, 12, 10 - a * 4, 28, 6, Q3);
+  brushP(p, u => wf(u) + 3, Q3); brushP(p, wf, lgrad(-60, -30, 24, -40, [[0, Q2], [.35, Q1], [.7, Q2], [1, Q1]]));
+  for (let i = 2; i < n - 1; i++) { const [x, y] = p[i], [x2, y2] = p[i + 1], dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy) || 1, w = wf(i / n) / 2; let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }
+    brushP(qPts(x - nx * w * .92, y - ny * w * .92, x - nx * w * .35 + dx * .5, y - ny * w * .35 + dy * .5, x - nx * w * .92 + dx, y - ny * w * .92 + dy, 4), W_LEAF(2.2), 'rgba(242,210,122,.88)');
+    if (i % 2) band(p, i, w * .7, 1.1, 'rgba(244,251,255,.3)');
+    if (i % 2 === 0 || i > n - 8) tuft(x + nx * w * .8, y + ny * w * .8, Math.atan2(ny, nx) - .55 + Math.sin(t * 4 + i) * .12, 7 + (i % 3) * 2.5, 3, i % 4 ? '#bfe6ea' : Wt, .2); }
+  for (let i = 0; i < 4; i++) tuft(-50, -36 + sw, -1.2 - i * .5, 10, 3, i % 2 ? Wt : '#bfe6ea', .2);
+  // 近侧腿：龙爪
+  leg(-26, 6, -18, 18, -28, 28.5, 8.6, Q2); claws(-27, 28, 1, Wt);
+  const fx2 = 18 + a * 13, fy2 = 28.5 - a * 15; leg(12, 0, 21 + a * 6, 10 - a * 4, fx2, fy2, 8, Q2); claws(fx2 + 1, fy2 - .5, 1.1, Wt);
+  yunqi(-24, 3, 4.8, 2.4, 1, GJ, 1.3, 1.2); yunqi(12, -3, 4.4, 2.4, 1, GJ, 1.2, 1.2);
+  // 近侧翼
+  featherFan(4, -12, -2.12 - fl * 1.2, -1.0, 9, 68, 14, ST);
+  c.fillStyle = lgrad(-6, -18, 10, -4, [[0, Q3], [1, Q2]]); c.beginPath(); c.ellipse(3, -11, 11, 7, -.55, 0, TAU); c.fill(); yunqi(3, -11, 4.2, 2.4, 1, GJ, 1.3, 1.1);
+  // 头：鬣、鹿角、长吻、须
+  for (let i = 0; i < 7; i++) tuft(hx - 6, hy - 6 + i * 2.4, Math.PI + .5 - i * .16 + Math.sin(t * 2 + i) * .07, 18 - i * 1.4, 4, i % 2 ? Wt : '#bfe6ea', .12);
+  brushP(qPts(hx - 1, hy - 8, hx - 8, hy - 22, hx - 21, hy - 26, 10), W_TAPER(3.8, .6), Gd); brushP(qPts(hx - 7, hy - 19, hx - 8, hy - 27, hx - 3, hy - 32, 6), W_TAPER(2.4, .5), Gd); brushP(qPts(hx - 13, hy - 24.5, hx - 16, hy - 30, hx - 13, hy - 34, 6), W_TAPER(1.8, .4), Gd);
+  brushP(qPts(hx + 5, hy - 9, hx + 1, hy - 19, hx - 8, hy - 22, 8), W_TAPER(2.8, .5), '#d9b45a');
+  // 下颌：出招时张开
+  c.fillStyle = '#7a1c14'; c.beginPath(); c.moveTo(hx + 2, hy + 4); c.lineTo(hx + 25, hy + 2.6); c.lineTo(hx + 21, hy + 6 + a * 7); c.closePath(); c.fill();
+  c.fillStyle = Q2; c.beginPath(); c.moveTo(hx + 1, hy + 5.6); c.quadraticCurveTo(hx + 12, hy + 6.4 + a * 5, hx + 23, hy + 5 + a * 7.4); c.quadraticCurveTo(hx + 12, hy + 10.6 + a * 6, hx - 2, hy + 9.4); c.fill();
+  c.fillStyle = lgrad(hx, hy - 12, hx + 10, hy + 6, [[0, Q1], [1, Q2]]); c.beginPath(); c.moveTo(hx - 8, hy - 2); c.bezierCurveTo(hx - 8, hy - 12, hx + 4, hy - 13, hx + 10, hy - 8); c.bezierCurveTo(hx + 16, hy - 7, hx + 24, hy - 6.5, hx + 28, hy - 3.4); c.bezierCurveTo(hx + 30.5, hy - 1, hx + 29.6, hy + 3, hx + 26, hy + 3); c.bezierCurveTo(hx + 18, hy + 3, hx + 10, hy + 4, hx + 4, hy + 5); c.bezierCurveTo(hx - 2, hy + 6.4, hx - 8, hy + 5, hx - 8, hy - 2); c.fill();
+  c.fillStyle = Wt; for (const [x, d] of [[hx + 22, 1], [hx + 17, 1], [hx + 12, 1]]) { c.beginPath(); c.moveTo(x - 1.2, hy + 3); c.lineTo(x + 1.2, hy + 3); c.lineTo(x, hy + 3 + 3.2 * d); c.fill(); }
+  ovl(hx + 27.4, hy - 2, 2.6, 2.2, 0, Q1); ovl(hx + 28.4, hy - 2.2, .9, .7, 0, '#0c2a36');
+  eyeAlmond(hx + 7, hy - 4.4, 3.6, 1.9, -.15, s.st ? '#d8d0c0' : '#f8d040', '#140e0c', true);
+  brushP(qPts(hx + 1, hy - 7.4, hx + 7, hy - 9, hx + 13, hy - 6, 6), W_TAPER(2.6, .8), Q3);
+  for (const [dy, L, w] of [[0, 1, 1.6], [3, .7, 1.2]]) brushP(cPts(hx + 25, hy + 1 + dy, hx + 35, hy - 8 + dy, hx + 43, hy + dy, hx + 39 + Math.sin(t * 2 + dy) * 2, hy + 13 * L + dy, 12), W_TAPER(w, .3), Gd);
+  for (let i = 0; i < 4; i++) tuft(hx + 4 - i * 2.2, hy + 9 + a * 4 - i * .4, 1.7 + i * .12, 8 + i, 2.4, i % 2 ? Wt : '#bfe6ea', .1);
+  if (a > .2) { glow(hx + 27, hy + 4, 8 + a * 8, 'rgba(160,220,240,.7)'); for (let i = 0; i < 3; i++) tuft(hx + 26, hy + 4 + a * 3, .1 + (i - 1) * .4, 8 + a * 10, 3, i === 1 ? Wt : '#8fd0e0', .1); }
+  c.restore();
+  if (s.st) stunStars(hx + a * 7, hy - 38, t);
+};
+
+/* ----- 夔：状如牛，苍身而无角，一足，出入水则必风雨，其光如日月，其声如雷 ----- */
+ART.kui = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2) * .9, hop = Math.abs(Math.sin(t * 2.2)) * 2.4, D = FX(s, '#131f2c', '#6a2018'), M = FX(s, '#2d495e', '#a04030'), L = FX(s, '#6e93aa', '#c87868'), Gl = 'rgba(250,228,150,.95)', Wt = '#f4fbff', Bl = 'rgba(190,220,255,.8)';
+  shadow(-2, 30, 36 - hop * 2, 6); glow(0, -10, 62, 'rgba(180,205,255,.2)');
+  c.save(); c.translate(a * 9, -hop - a * 3); c.rotate(-.04 - a * .07);
+  // 尾
+  const tw = Math.sin(t * 2.4) * 4; brushP(cPts(-33, -10, -47, -16, -54 + tw, -30, -45 + tw, -43, 14), W_TAPER(4.8, 1.8), D);
+  for (let i = 0; i < 6; i++) tuft(-45 + tw, -43, -2.5 + i * .4, 12, 2.4, i % 2 ? Wt : M, .1);
+  // 一足：正在身子底下，粗粗一根
+  const fy = 30.4 + hop + a * 3;
+  brushP(qPts(-2, 6, -8, 19, -2, fy - 3, 10), W_TAPER(18, 11), lgrad(0, 6, 0, fy, [[0, M], [1, D]]));
+  c.fillStyle = '#0a121a'; c.beginPath(); c.moveTo(-9, fy - 5.4); c.lineTo(5.4, fy - 5.4); c.lineTo(7.6, fy); c.lineTo(-11, fy); c.closePath(); c.fill();
+  c.fillStyle = Gl; c.fillRect(-8.4, fy - 7.6, 13.4, 2);
+  // 身子：肩上隆起一块
+  blob([-36, -6, -38, -22, -20, -28 + br, -4, -28 + br, 10, -35 + br, 28, -29, 31, -10, 32, 2, 24, 12, 12, 13, 0, 15.5, -12, 13, -22, 14, -31, 13, -36, 6, -36, -6], lgrad(0, -35, 0, 15, [[0, L], [.45, M], [1, D]]));
+  brushP(qPts(4, -24, -2, -8, 5, 10, 10), W_LEAF(1.6), 'rgba(6,12,20,.55)'); brushP(qPts(-18, -22, -24, -7, -17, 10, 10), W_LEAF(1.6), 'rgba(6,12,20,.55)');
+  // 其光如日月：肩上一轮日，胯上一弯月，中间几点星，身上走着电
+  c.strokeStyle = Gl; c.lineWidth = 1.5; c.beginPath(); c.arc(16, -11, 7.4, 0, TAU); c.stroke(); yunqi(16, -11, 3.6, -1.2, 1, Gl, 1.4, 1);
+  for (let i = 0; i < 8; i++) { const an = i * TAU / 8 + t * .5; c.beginPath(); c.moveTo(16 + Math.cos(an) * 9.4, -11 + Math.sin(an) * 9.4); c.lineTo(16 + Math.cos(an) * 12.4, -11 + Math.sin(an) * 12.4); c.stroke(); }
+  c.fillStyle = Gl; c.beginPath(); c.arc(-25, -6, 7.4, .9, TAU - .9); c.arc(-21.6, -6, 5.6, TAU - 1.2, 1.2, true); c.closePath(); c.fill();
+  for (const [x, y, r] of [[-9, -17, 1.3], [-3, -8, 1], [-11, 0, 1.2], [4, 4, .9]]) { glow(x, y, 4, 'rgba(250,228,150,.7)'); ovl(x, y, r, r, 0, '#fff8dc'); }
+  c.strokeStyle = Bl; c.lineWidth = 1; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-30, 6); c.lineTo(-22, 9); c.lineTo(-18, 5); c.lineTo(-8, 10); c.lineTo(-3, 6); c.lineTo(8, 9); c.lineTo(12, 4); c.lineTo(24, 7); c.stroke();
+  // 背上一道鬃
+  for (let i = 0; i < 12; i++) { const u = i / 11, x = 22 - u * 50, y = -30 + br - (u < .3 ? (.3 - u) * 14 : 0) + u * 4; tuft(x, y + 2, -1.2 - u * .8 + Math.sin(t * 3 + i) * .05, 8 + (i % 2) * 3, 3.4, i % 3 ? D : '#3c5e76', .1); }
+  // 头：没有角，压低了吼
+  const hx = 36 + a * 4, hy = -11 + br * .5 + a * 3;
+  brushP(qPts(21, -18, 30, -21, hx - 2, hy - 2, 8), W_TAPER(27, 19), lgrad(20, -32, 38, 2, [[0, L], [1, D]]));
+  c.fillStyle = M; c.beginPath(); c.moveTo(hx - 7, hy - 9); c.quadraticCurveTo(hx - 21, hy - 19, hx - 19, hy - 8); c.quadraticCurveTo(hx - 13, hy - 4, hx - 7, hy - 5.6); c.fill();
+  c.fillStyle = 'rgba(160,190,210,.6)'; c.beginPath(); c.moveTo(hx - 9, hy - 9); c.quadraticCurveTo(hx - 18, hy - 15.4, hx - 17, hy - 8.6); c.quadraticCurveTo(hx - 13, hy - 6, hx - 9, hy - 7); c.fill();
+  c.fillStyle = '#5a0f0a'; c.beginPath(); c.moveTo(hx + 21, hy + 10); c.lineTo(hx + 8, hy + 12); c.lineTo(hx + 17, hy + 17.6 + a * 5); c.closePath(); c.fill();
+  c.fillStyle = lgrad(hx, hy - 15, hx + 6, hy + 18, [[0, L], [.5, M], [1, D]]); c.beginPath(); c.moveTo(hx - 10, hy - 8); c.bezierCurveTo(hx - 6, hy - 16.5, hx + 8, hy - 15.5, hx + 12, hy - 8); c.bezierCurveTo(hx + 17, hy - 2, hx + 23, hy + 5, hx + 22.4, hy + 9.4); c.bezierCurveTo(hx + 21, hy + 12.4, hx + 13, hy + 12, hx + 8, hy + 12.4); c.bezierCurveTo(hx + 2, hy + 12, hx - 6, hy + 8, hx - 10, hy + 2); c.closePath(); c.fill();
+  c.fillStyle = M; c.beginPath(); c.moveTo(hx + 7, hy + 13); c.quadraticCurveTo(hx + 12, hy + 14 + a * 6, hx + 18, hy + 15 + a * 6); c.quadraticCurveTo(hx + 12, hy + 20 + a * 6, hx + 3, hy + 14.6); c.fill();
+  ovl(hx + 17.6, hy + 6.4, 5.6, 4.6, .3, 'rgba(150,180,200,.55)'); ovl(hx + 20, hy + 5.6, 1.5, 1, .4, '#0a121a');
+  ovl(hx + 2.6, hy - 10.4, 2.6, 2.6, 0, Gl); c.strokeStyle = Gl; c.lineWidth = .9; c.beginPath(); c.arc(hx + 2.6, hy - 10.4, 4.2, 0, TAU); c.stroke();
+  glow(hx + 8.4, hy - 3.6, 9 + a * 5, 'rgba(200,228,255,.85)'); eyeAlmond(hx + 8.4, hy - 3.6, 3.9, 2, .26, s.st ? '#9aa8b4' : '#eef6ff', '#16264a');
+  brushP(qPts(hx + 2, hy - 7.6, hx + 8.4, hy - 7.6, hx + 14, hy - 4, 6), W_TAPER(2.6, 1), '#0a121a');
+  for (let i = 0; i < 4; i++) tuft(hx + 5 - i * 2.4, hy + 13.6 - i * .6, 1.75 + i * .1, 8 + i, 2.4, D, .1);
+  c.restore();
+  // 脚边的电，出招时身上炸雷
+  bolt(-14, 26, -26, 30, t, 'rgba(200,228,255,.7)', 3); bolt(10, 26, 22, 30, t, 'rgba(200,228,255,.7)', 5);
+  if (a > .2) { for (let i = 0; i < 4; i++) bolt(a * 9 - 20 + i * 14, -30, a * 9 - 28 + i * 18, -52 - (i % 2) * 8, t, 'rgba(230,240,255,.95)', i + 11); glow(a * 9, -16, 50, `rgba(200,225,255,${a * .35})`); }
+  if (s.st) stunStars(38 + a * 9, -44, t);
+};
+Object.assign(ART_SCALE, { yinglong: .9, kui: .9 });
+Object.assign(ART_FRAME, { yinglong: [-8, -22, .92], kui: [-2, -12, 1.02] });
+
 /* ===== grid.js ===== */
 /* ================= 九宫格回合制 =================
    站位：两排三列。row 0 前排 / 1 后排；col 0 左 / 1 中 / 2 右。双方同一列正对着。
@@ -1888,6 +1982,23 @@ Object.assign(KITS, {
 // 没写说明的招，照范围和效果自动写一句
 for (const k in KITS) for (const m of KITS[k].mv) if (!m.d) m.d = SHAPES[m.sh] + (m.mul ? ' ' + m.mul + ' 倍' : '') + (m.add ? '，' + Object.keys(m.add).map(s => ST3[s][2].split('：')[0]).join('、') : '') + '。';
 
+/* ===== more.js ===== */
+/* ================= 后加的异兽：名录、类型、天赋、三个招；后加的流派 ================= */
+function addBeast(b, kit) { BEASTS.push({ role: '', m: {}, mv: [], aw: '', ...b }); BK[b.k] = BEASTS[BEASTS.length - 1]; BK[b.k].i = BEASTS.length - 1; KITS[b.k] = kit; }
+addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: 'ice', jing: '大荒东经', zz: '龙身有翼', yuan: '大荒东北隅中，有山名曰凶犁土丘。应龙处南极，杀蚩尤与夸父，不得复上，故下数旱。旱而为应龙之状，乃得大雨。' },
+  { ty: 'she', spd: 100, tal: { n: '致雨', d: '打身上带冰的敌人，伤害多三成半；每打倒一个，怒气加三十。', dmg: (a, d) => d.st.frz ? 1.35 : 1, kill(X, u) { X.addRage(u, 30); } },
+    mv: [{ n: '龙吟', sh: 'col', mul: .75, add: { frz: 2 }, d: '一道水柱贯穿正对面一整列，全部冰冻。' },
+      { n: '画江', sh: 'row', cd: 2, mul: 1, add: { frz: 2 }, d: '龙尾在地上一划，江水冲过一排，全部冰冻。' },
+      { n: '大雨', sh: 'all', d: '大雨倾盆，敌方全体受伤；身上带冰的冰碎开，再挨一下。', fx(X, u, ts) { for (const d of ts) { const ice = !!d.st.frz; X.hit(u, d, .8, { ult: 1 }); if (ice && d.alive) X.hit(u, d, .45, { ult: 1 }); } } }] });
+addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'thunder', jing: '大荒东经', zz: '状如牛，一足', yuan: '东海中有流波山，入海七千里。其上有兽，状如牛，苍身而无角，一足，出入水则必风雨，其光如日月，其声如雷，其名曰夔。黄帝得之，以其皮为鼓，橛以雷兽之骨，声闻五百里，以威天下。' },
+  { ty: 'zhan', spd: 98, tal: { n: '其声如雷', d: '打晕着的敌人必定暴击；每打倒一个，我方全队怒气加十五。', crit: (a, d) => !!d.st.stun, kill(X, u) { for (const p of X.pals(u)) X.addRage(p, 15); } },
+    mv: [{ n: '一足踏', sh: 'one', mul: 1.15, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
+      { n: '雷鼓', sh: 'row', cd: 3, mul: .8, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
+      { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.3, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
+PRESETS.push(
+  { n: '冰封', d: '化蛇开场冻住对面，应龙专打带冰的；天狗、旋龟顶在前面，凤皇奶住', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'tiangou', row: 0, col: 0 }, { k: 'yinglong', row: 1, col: 1 }, { k: 'huashe', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
+  { n: '雷震', d: '夔一声雷震晕一排，晕着的必定暴击；灌灌把对面最凶的喝晕，九尾狐再魅惑一只，对面出不了几次手', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'kui', row: 0, col: 0 }, { k: 'guanguan', row: 1, col: 1 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] });
+
 /* ===== card.js ===== */
 /* ================= 卡面：一张小帛画 =================
    框按品质分（凡：墨框；灵：石青框、回纹；神：朱漆框、金云气），画心是帛，异兽勾一圈墨线，
@@ -1995,7 +2106,7 @@ function shapeHTML(sh) {
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 24, dijiang: 24, luwu: 24, qiongqi: 14, zhulong: 14 },   // 神品里，两只核心输出更难出
+  godW: { fenghuang: 20, dijiang: 20, luwu: 20, qiongqi: 10, zhulong: 10, yinglong: 10, kui: 10 },   // 神品里，四只核心输出更难出
   maxLv: 100, expNeed: l => Math.round(45 * Math.pow(1.12, l - 1)),
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
@@ -2263,7 +2374,7 @@ const FIGHT3 = (() => {
   const sleep = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms / spd));
   const ease = k => 1 - Math.pow(1 - k, 3), rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
   // 体型：有大有小。没写的按 0.95
-  const SIZE3 = { luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .92, gudiao: .9, jiuwei: .92, bifang: .82, dijiang: .8, lushu: 1.02, lili: 1, guanguan: .84, jingwei: .82, manman: .86, xingxing: .9, jufu: .9, huashe: .98, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
+  const SIZE3 = { yinglong: 1.14, kui: 1.1, luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .92, gudiao: .9, jiuwei: .92, bifang: .82, dijiang: .8, lushu: 1.02, lili: 1, guanguan: .84, jingwei: .82, manman: .86, xingxing: .9, jufu: .9, huashe: .98, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
   const MELEE = { dun: 1, zhan: 1, xi: 1 }, INKC = 'rgba(27,21,17,.9)', FIVE = ['#d9482f', '#efd58c', '#3f9a78', '#3f93b4', '#f4ecd9'], PHX = [[0, '#9c2010'], [.38, '#e4492b'], [.72, '#f6c452'], [1, '#fff3d0']];
 
   function paintBg() {
@@ -2490,6 +2601,22 @@ const FIGHT3 = (() => {
       async (a, ts) => { fxCircle(a.x, a.y, 1.2, '#4b9fbd'); await go(a, 'cast', .8, null, .7, 12); fxSound(a.x, by(a), toC(a, ts), '#a8dcec', 4, 160); fxSweep(ts[0].y, ts[0].sc, ['#3f93b4', '#a8dcec', '#1f6480'], 7, dirX(a)); await sleep(200); shake = .16; },
       async (a, ts) => { const sd = ts[0].u.side; fxDim(1.6); fxCircle(a.x, a.y, 1.9, '#4b9fbd', 1.5); await go(a, 'cast', 1.1, null, .55, 30); fxFlash('#a8dcec', .3); fxFlood(sd, dirX(a), 1.2); await sleep(480); shake = .34; for (const t of ts) fxRing(bx(t), by(t), 'rgba(168,220,236,.95)', 36); }],
   });
+  /* ---------- 应龙、夔 ---------- */
+  // 一道雷从天上劈下来
+  function fxBolt(x, y, s = 1, delay = 0, col = '#f4fbff') { const D = .34 + delay, sd = Math.random() * 999 | 0; fx(D, u => { const q = (u * D - delay) / .34; if (q <= 0) return; const r = rng(sd), x0 = x + (r() - .5) * 70, p = [[x0, y - 320]]; for (let i = 1; i < 8; i++) p.push([lerp(x0, x, i / 8) + (r() - .5) * 34, lerp(y - 320, y, i / 8)]); p.push([x, y]);
+    c.globalAlpha = q < .3 ? 1 : 1 - (q - .3) / .7; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.strokeStyle = 'rgba(150,185,255,.7)'; c.lineWidth = 9 * s; c.stroke(); c.strokeStyle = col; c.lineWidth = 3 * s; c.stroke(); glow(x, y, 42 * s, 'rgba(205,225,255,.85)'); c.globalAlpha = 1; }); }
+  // 乌云压在对面半场上头，下雨
+  function fxStorm(side, d = 1.5) { const y0 = side ? H * .2 : H * .56; fx(d, u => { const al = u < .15 ? u / .15 : u > .8 ? (1 - u) / .2 : 1; c.globalAlpha = al; c.fillStyle = lgrad(0, y0 - 10, 0, y0 + 70, [[0, 'rgba(20,30,46,.9)'], [1, 'rgba(20,30,46,0)']]); c.fillRect(-10, y0 - 10, W + 20, 80); for (let i = 0; i < 6; i++) yunduo(30 + i * 64 + Math.sin(u * 3 + i) * 8, y0 + 8 + (i % 2) * 10, 1.5, 'rgba(190,210,230,.85)', i + 3); c.globalAlpha = 1; }); fxRain(side, '#4b9fbd', '#f4fbff', 26); }
+  Object.assign(CH, {
+    yinglong: [ // 应龙：一道水柱贯穿一列；龙尾划地成江，冲过一排；乌云压顶大雨倾盆，带冰的应声碎开
+      async (a, ts) => { const f = ts[ts.length - 1]; await go(a, 'cast', .7, null, .6, 12); fxBreath(a.x + (a.u.side ? -18 : 18), by(a) - 30 * a.sc, f.x, by(f), '#4b9fbd', '#f4fbff'); await sleep(210); for (const t of ts) { fxHit(bx(t), by(t), '#4b9fbd', 1.1); fxRing(bx(t), by(t), 'rgba(168,220,236,.95)'); } },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#4b9fbd', 1); await go(a, 'spin', .9, null, .4); shake = .16; fxSweep(ts[0].y, ts[0].sc, ['#2f86a6', '#a8dcec', '#f4fbff'], 9, dirX(a)); await sleep(180); for (const t of ts) fxRing(bx(t), by(t), 'rgba(244,251,255,.95)', 30); },
+      async (a, ts) => { const sd = ts[0].u.side, seen = {}; fxDim(2); fxCircle(a.x, a.y, 2, '#4b9fbd', 1.8); await go(a, 'cast', 1.3, null, .5, 46); fxStorm(sd, 1.6); await sleep(520); fxFlash('#a8dcec', .35); shake = .45; hitFx = d => { if (seen[d.u.id]) { fxHit(bx(d), by(d), '#f4fbff', 1.5); fxRing(bx(d), by(d), 'rgba(244,251,255,.95)', 40); } seen[d.u.id] = 1; }; }],
+    kui: [ // 夔：一足跃起踏下去；落地一声雷，一排都被震晕；风雨大作，雷一道道劈遍全场
+      async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
+      async (a, ts) => { const sd = ts[0].u.side; fxNight(2); fxCircle(a.x, a.y, 2, '#bcd4ff', 1.8); await go(a, 'rear', 1.2, null, .5); fxStorm(sd, 1.4); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, 1.2, .15 + i * .09)); await sleep(420); fxFlash('#eef6ff', .4); shake = .55; await sleep(120 + ts.length * 60); }],
+  });
   // 没单独排过的：按类型给个像样的
   async function basic(a, ts, e) {
     if (e.ally || !ts.length) { fxCircle(a.x, a.y, 1.1, '#63b59b'); await go(a, 'cast', .7, null, .7); for (const t of ts) fxRing(bx(t), by(t), 'rgba(99,181,155,.9)'); return; }
@@ -2678,14 +2805,15 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 
 /* ---------- 召唤 ---------- */
 function pageGacha(m) {
-  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品核心 · 最难出</small><b>穷奇　烛龙</b></div></div>
+  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品核心 · 最难出</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
     <div class="rates">凡 79.5%　灵 18%　神 2.5%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵　再 ${G3.pity60 - S.pity[1]} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
-  const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .4, h * .5), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
+  const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
     for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
-    for (const [k, dx, rot] of [['qiongqi', -cw * .54, -.1], ['zhulong', cw * .54, .1]]) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
+    for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * .8, (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
+const CORES = Object.keys(G3.godW).filter(k => G3.godW[k] <= 10);
 function showPull(res) {
   $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
   $('#sheet').classList.add('on'); SND.play(res.some(x => x.r === 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');

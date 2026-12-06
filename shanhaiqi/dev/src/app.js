@@ -44,14 +44,15 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 
 /* ---------- 召唤 ---------- */
 function pageGacha(m) {
-  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品核心 · 最难出</small><b>穷奇　烛龙</b></div></div>
+  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品核心 · 最难出</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
     <div class="rates">凡 79.5%　灵 18%　神 2.5%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵　再 ${G3.pity60 - S.pity[1]} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
-  const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .4, h * .5), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
+  const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
     for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
-    for (const [k, dx, rot] of [['qiongqi', -cw * .54, -.1], ['zhulong', cw * .54, .1]]) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
+    for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * .8, (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
+const CORES = Object.keys(G3.godW).filter(k => G3.godW[k] <= 10);
 function showPull(res) {
   $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
   $('#sheet').classList.add('on'); SND.play(res.some(x => x.r === 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');

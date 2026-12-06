@@ -2,7 +2,7 @@
 import asyncio, sys, os
 from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); URL = 'file://' + os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'index.html')); OUT = os.path.join(HERE, '..', 'out'); os.makedirs(OUT, exist_ok=True)
-TEAMS = [['lili', 'tiangou', 'xingxing', 'guanguan', 'lushu'], ['xuangui', 'zheng', 'jufu', 'manman', 'jingwei'], ['luwu', 'qiongqi', 'huashe', 'gudiao', 'fenghuang'], ['xuangui', 'bifang', 'zhulong', 'dijiang', 'jiuwei']]
+TEAMS = [['lili', 'tiangou', 'xingxing', 'guanguan', 'lushu'], ['xuangui', 'zheng', 'jufu', 'manman', 'jingwei'], ['luwu', 'qiongqi', 'huashe', 'gudiao', 'fenghuang'], ['xuangui', 'bifang', 'zhulong', 'dijiang', 'jiuwei'], ['kui', 'xuangui', 'yinglong', 'huashe', 'fenghuang']]
 FOES = ['mainStage(8)', 'mainStage(9)', 'mainStage(18)', 'mainStage(19)', 'mainStage(28)', 'mainStage(29)', 'towerStage(9)', 'towerStage(19)', 'towerStage(29)', "landStage('ice',3)"]
 async def main():
     async with async_playwright() as p:
@@ -12,7 +12,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append('CONSOLE ' + m.text))
         await pg.goto(URL + '?nointro=1'); await pg.wait_for_function('window.READY', timeout=15000); await pg.wait_for_timeout(300)
         for i, f in enumerate(FOES):
-            t = TEAMS[i % 4]
+            t = TEAMS[i % 5]
             await pg.evaluate(f"(()=>{{const st={f};S.set.spd=3;FIGHT3.open(autoPlace({t}).map(x=>({{...x,lv:st.lv+6,adv:5,sl:[3,3,3]}})),st,null);FIGHT3.B.units.forEach(u=>{{u.rage=100;u.cd=0}})}})()")
             await pg.wait_for_timeout(6000); await pg.evaluate("FIGHT3.B.units.forEach(u=>{if(u.alive){u.rage=100;u.cd=0}})"); await pg.wait_for_timeout(5000)
             if i in (1, 8): await pg.screenshot(path=f'{OUT}/a4_{i}.png')
