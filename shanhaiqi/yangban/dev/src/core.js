@@ -1,0 +1,14 @@
+/* ================= 基础工具 ================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 大数字：一万以上用“万”，一亿以上用“亿”
+function fmt(n) {
+  n = Math.round(n);
+  if (n >= 1e8) return (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + '亿';
+  if (n >= 1e4) return (n / 1e4).toFixed(n >= 1e5 ? 1 : 2).replace(/\.?0+$/, '') + '万';
+  return String(n);
+}
+const CN_NUM = '零一二三四五六七八九十';
+function cnNum(n) { if (n <= 10) return CN_NUM[n]; if (n < 20) return '十' + (n % 10 ? CN_NUM[n % 10] : ''); const t = Math.floor(n / 10), o = n % 10; return CN_NUM[t] + '十' + (o ? CN_NUM[o] : ''); }
+function fmtDur(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}小时${m}分` : m ? `${m}分钟` : `${sec % 60}秒`; }
