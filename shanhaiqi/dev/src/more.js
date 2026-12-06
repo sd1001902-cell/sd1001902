@@ -136,3 +136,30 @@ addBeast({ k: 'tianma', n: '天马', py: 'tiān mǎ', r: 1, spd: 124, mat: 'wind
     mv: [{ n: '扑', sh: 'back', mul: 1, d: '越过前排，扑后排。' },
       { n: '掠', sh: 'backrow', cd: 3, mul: .7, d: '掠过后排，全体受伤。' },
       { n: '飞咬', sh: 'low', mul: 2.2, d: '从天上扑向血最少的敌人。' }] });
+
+/* ---------- 第五批：开明兽、耳鼠、武罗、类、虎蛟 ---------- */
+addBeast({ k: 'kaiming', n: '开明兽', py: 'kāi míng shòu', r: 2, spd: 90, mat: 'thunder', jing: '海内西经', zz: '类虎而九首', yuan: '昆仑南渊深三百仞。开明兽身大类虎而九首，皆人面，东向立昆仑上。' },
+  { ty: 'dun', spd: 90, tal: { n: '守昆仑', d: '九个头盯着四面：后排的队友挨打时，替他们挡下三成半。', guard: (p, d) => d.row > p.row, share: .35 },
+    mv: [{ n: '虎爪', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
+      { n: '东向立', sh: 'self', cd: 3, d: '面朝东立住：嘲讽，身上一层厚盾。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * .25); } },
+      { n: '九首', sh: 'all', d: '九个头一齐吼：敌方全体受伤、攻击降低；自己回两成气血。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .55, { ult: 1 }); X.addSt(u, d, 'down', 2); } X.heal(u, u, u.maxhp * .2); } }] });
+addBeast({ k: 'ershu', n: '耳鼠', py: 'ěr shǔ', r: 1, spd: 116, mat: 'wind', jing: '北山经', zz: '以其尾飞', yuan: '丹熏之山，有兽焉，其状如鼠，而菟首麋身，其音如獆犬，以其尾飞，名曰耳鼠，食之不䐆，又可以御百毒。' },
+  { ty: 'fu', spd: 116, tal: { n: '御百毒', d: '有它在，我方全队不会染疫。', ward: (p, d, k) => k === 'psn' },
+    mv: [{ n: '啃', sh: 'one', mul: .85, d: '打正对面那一列最前面的。' },
+      { n: '尾飞', sh: 'rowA', cd: 2, d: '张开尾巴飞一圈：血最少的队友那一排各回一口血，各得一层薄盾。', ok: (X, u) => X.pals(u).some(p => p.hp / p.maxhp < .8), fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 1.8); X.shield(u, p, u.maxhp * .1); } } },
+      { n: '百毒不侵', sh: 'allies', d: '全队回血，清掉坏状态，攻击提高。', fx(X, u, ts) { for (const p of ts) { X.clearBad(p); X.heal(u, p, u.atk * 2.2); X.addSt(u, p, 'up', 2); } } }] });
+addBeast({ k: 'wuluo', n: '武罗', py: 'wǔ luó', r: 1, spd: 110, mat: 'thunder', jing: '中山经', zz: '人面而豹文', yuan: '青要之山，实惟帝之密都。武罗司之，其状人面而豹文，小要而白齿，而穿耳以鐻，其鸣如鸣玉。' },
+  { ty: 'kong', spd: 110, tal: { n: '鸣玉', d: '每次轮到她，先让对面攻击最高的破甲。', turn(X, u) { const L = X.foes(u); if (L.length) X.addSt(u, L.reduce((a, b) => a.atk >= b.atk ? a : b), 'brk', 2); } },
+    mv: [{ n: '豹文', sh: 'one', mul: .9, add: { brk: 2 }, d: '打正对面那一列最前面的，破甲。' },
+      { n: '鸣玉', sh: 'row', cd: 3, mul: .6, add: { brk: 2, down: 2 }, d: '一声如玉：一排受伤，破甲、攻击降低。' },
+      { n: '密都', sh: 'all', d: '帝之密都的门关上：敌方全体受伤、破甲，身上的盾全部打碎。', fx(X, u, ts) { for (const d of ts) { if (d.shield > 0) { d.shield = 0; X.E({ e: 'shield', d: d.id, sh: 0 }); } X.hit(u, d, .55, { ult: 1 }); X.addSt(u, d, 'brk', 3); } } }] });
+addBeast({ k: 'lei', n: '类', py: 'lèi', r: 0, spd: 104, mat: 'wind', jing: '南山经', zz: '如狸而有髦', yuan: '亶爰之山，有兽焉，其状如狸而有髦，其名曰类，自为牝牡，食者不妒。' },
+  { ty: 'fu', spd: 104, tal: { n: '自为牝牡', d: '自己顾得了自己：每次轮到它，先给自己回一口血。', turn(X, u) { if (u.hp < u.maxhp) X.heal(u, u, u.atk * 1.2); } },
+    mv: [{ n: '抓', sh: 'one', mul: .85, d: '打正对面那一列最前面的。' },
+      { n: '舐', sh: 'rowA', cd: 2, d: '治疗血最少的队友那一排。', ok: (X, u) => X.pals(u).some(p => p.hp / p.maxhp < .75), fx(X, u, ts) { for (const p of ts) X.heal(u, p, u.atk * 2.4); } },
+      { n: '不妒', sh: 'allies', d: '全队回血，攻击提高。', fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 2); X.addSt(u, p, 'up', 2); } } }] });
+addBeast({ k: 'hujiao', n: '虎蛟', py: 'hǔ jiāo', r: 0, spd: 106, mat: 'ice', jing: '南山经', zz: '鱼身而蛇尾', yuan: '祷过之山，泿水出焉，其中有虎蛟，其状鱼身而蛇尾，其音如鸳鸯，食者不肿，可以已痔。' },
+  { ty: 'zhan', spd: 106, tal: { n: '蛇尾', d: '普攻咬完，尾巴再抽它身后那只半下。' },
+    mv: [{ n: '咬', sh: 'one', d: '咬正对面那一列最前面的，尾巴再抽它身后那只。', fx(X, u, ts) { const d = ts[0]; X.hit(u, d, 1.05); const b = X.foes(u).find(v => v.col === d.col && v.row > d.row); if (b) X.hit(u, b, .55); } },
+      { n: '甩尾', sh: 'row', cd: 3, mul: .75, d: '蛇尾横扫一排。' },
+      { n: '翻江', sh: 'col', mul: 1.5, add: { frz: 2 }, d: '顺着一列翻过去，全部冰冻。' }] });

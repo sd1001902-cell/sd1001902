@@ -61,13 +61,14 @@ function makeGrid(teamA, teamB, opt = {}) {
     d.hp -= v - ab; a.dealt += v; d.taken += v; if (d.rage < 100) d.rage = Math.min(100, d.rage + 8);
     E({ e: 'hit', a: a.id, d: d.id, v, ab, crit: !!o.crit, k: o.k || '', ult: !!o.ult, hp: Math.max(0, d.hp), sh: d.shield, rage: d.rage });
     if (d.hp <= 0) die(d, a);
-    else if (d.st.thorn && a.id >= 0 && a.alive && a.side !== d.side && !o.k) take(d, a, v * .3, { k: 'thorn' });
+    else { if (d.kit.tal.struck && a.id >= 0 && a.side !== d.side) d.kit.tal.struck(X, d, a);   // struck：每挨一下
+      if (d.st.thorn && a.id >= 0 && a.alive && a.side !== d.side && !o.k) take(d, a, v * .3, { k: 'thorn' }); }
   }
   function hit(a, d, mul, o = {}) {
     if (!d || !d.alive || !a.alive) return 0;
     const A = ATK(a), tal = a.kit.tal, crit = !!o.crit || (tal.crit && tal.crit(a, d)) || R() < .1;
     let v = 4 * A * mul * A / (A + DEF(d)) * (.94 + R() * .12) * (crit ? 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
-    v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d);
+    v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);   // hurt：挨打的一方按是谁打的增减
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
     if (g) { const part = v * g.kit.tal.share; v -= part; E({ e: 'guard', g: g.id, d: d.id }); take(a, g, part * .7, { k: 'guard' }); }
@@ -75,6 +76,7 @@ function makeGrid(teamA, teamB, opt = {}) {
   }
   function die(d, a) {
     if (d.kit.tal.undying && !d.f.und) { d.f.und = 1; d.hp = Math.round(d.maxhp * d.kit.tal.undying); d.atk *= 1.3; E({ e: 'talent', u: d.id, n: d.kit.tal.n }); E({ e: 'revive', u: d.id, hp: d.hp }); return; }
+    if (d.f.dying === 1) return; if (d.kit.tal.death && !d.f.dying) { d.f.dying = 1; E({ e: 'talent', u: d.id, n: d.kit.tal.n }); d.kit.tal.death(X, d, a); d.f.dying = 2; }   // death：倒下的那一刻还能做一件事
     const burning = d.st.burn; d.alive = false; d.hp = 0; d.st = {}; d.shield = 0; E({ e: 'die', u: d.id });
     if (a.id >= 0 && a.alive) { addRage(a, 15); if (a.kit.tal.kill) a.kit.tal.kill(X, a); }
     if (burning) { const sp = foes(d).find(v => v.kit.tal.spread); if (sp) { const L = pals(d).filter(v => v.row === d.row); if (L.length) { E({ e: 'talent', u: sp.id, n: sp.kit.tal.n }); for (const v of L) addSt(sp, v, 'burn', 2); } } }
@@ -85,6 +87,7 @@ function makeGrid(teamA, teamB, opt = {}) {
   function addSt(a, d, k, n) {
     if (!d || !d.alive) return;
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
+    if (!ST3[k][3]) for (const p of pals(d)) if (p.kit.tal.ward && p.kit.tal.ward(p, d, k)) { E({ e: 'resist', u: d.id }); return; }   // ward：队友替它挡掉某种坏状态
     d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz') d.av += 1000 / d.spd * .4;
     E({ e: 'st', u: d.id, k, on: 1 });
   }
@@ -111,7 +114,8 @@ function makeGrid(teamA, teamB, opt = {}) {
       if (L.length) { const d = L[Math.floor(R() * L.length)]; E({ e: 'act', a: u.id, m: 0, n: '被魅惑', sh: 'one', ts: [d.id], charm: 1 }); take(u, d, 4 * ATK(u) * ATK(u) / (ATK(u) + DEF(d)), { k: 'charm' }); }
       return endTurn(u);
     }
-    const ts = targets(u, m.sh, main); B.actor = u; B.mi = mi;
+    const ts = targets(u, m.sh, main); if (!ts.length || !ts[0]) return endTurn(u);   // 没有可打的了（比如天赋先把最后一个打倒了）
+    B.actor = u; B.mi = mi;
     if (mi === 2) u.rage = 0; else u.rage = Math.min(100, u.rage + (mi === 1 ? 20 : 25));
     if (mi === 1) u.cd = m.cd;
     E({ e: 'act', a: u.id, m: mi, n: m.n, sh: m.sh, ts: ts.map(v => v.id), ally: !!ALLY_SH[m.sh], rage: u.rage });

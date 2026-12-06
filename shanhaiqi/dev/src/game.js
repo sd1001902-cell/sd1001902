@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, yuqiang: 20, goumang: 20, luanniao: 20, qiongqi: 18, zhulong: 18, yinglong: 18, kui: 18 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
+  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, yuqiang: 20, goumang: 20, luanniao: 20, kaiming: 20, qiongqi: 18, zhulong: 18, yinglong: 18, kui: 18 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
@@ -90,13 +90,21 @@ const CH3 = [
   { n: '海外东经', sub: '朝阳之谷', hills: ['嗟丘', '大人国', '君子国', '青丘国', '奢比之尸', '黑齿国', '汤谷', '雨师妾', '毛民国', '朝阳之谷'], mons: ['daren', 'heichi', 'maomin', 'yushiqie'], elite: 'shebishi', boss: 'tianwu', gift: 'tianma', mats: ['wind', 'fire'],
     say: ['从东南隅到东北隅。日头就是从这边出来的。', '汤谷上有扶桑，十日所浴。大人国的人坐着削船；黑齿国的人牙是黑的，吃稻子，也吃蛇。', '朝阳之谷里住着水伯天吴：八首人面，八足八尾。'],
     bossSay: ['朝阳之谷。两水之间。', '天吴，是为水伯。其为兽也，八首人面，八足八尾，皆青黄。', '他每轮自己回血，大招会把全队的出手往后推。要打得快。'],
-    endSay: ['水退了。八张脸上，头一回都是同一个表情。', '天上落下一只白身黑头的犬。它见了人本该飞走，这回没有。', '天马认了你。海外四经走完了，往里，是海内。'] }];
+    endSay: ['水退了。八张脸上，头一回都是同一个表情。', '天上落下一只白身黑头的犬。它见了人本该飞走，这回没有。', '天马认了你。海外四经走完了，往里，是海内。'] },
+  { n: '海内南经', sub: '巴蛇吞象', hills: ['瓯闽', '三天子鄣', '桂林八树', '离耳国', '枭阳国', '苍梧之山', '伯虑国', '建木', '氐人国', '巴蛇之野'], mons: ['diren', 'xiniu', 'si', 'fushe'], elite: 'xiaoyang', boss: 'bashe', gift: 'ershu', mats: ['wind', 'thunder'],
+    say: ['海内东南隅以西。林子密得不见天，树底下全是会咬人的东西。', '枭阳国的人黑身有毛，脚跟朝前，见了人就笑；一笑，嘴唇能翻上去盖住眼。', '再往里有一条蛇，吞了一头象，三年才把骨头吐出来。'],
+    bossSay: ['巴蛇之野。地上那道青黄赤黑的「山梁」动了一下。', '巴蛇食象，三岁而出其骨。', '它每吞下一个就回血、涨攻击。别让血少的落在它嘴边。'],
+    endSay: ['巴蛇吐出最后一根象骨，盘回洞里去了。', '丹熏山上滑下来一只小东西，兔子的头，拿尾巴当翅膀。', '耳鼠认了你。有它在，全队百毒不侵。往西，是海内西经。'] },
+  { n: '海内西经', sub: '疏属之山', hills: ['大泽', '雁门', '高柳', '流沙', '疏属之山', '孟鸟', '赤水', '弱水', '不死树', '昆仑南渊'], mons: ['jiaolong', 'shirou', 'shuniao', 'santou'], elite: 'weichen', boss: 'erfu', gift: 'wuluo', mats: ['thunder', 'fire'],
+    say: ['海内西南隅以北。大泽方百里，群鸟在这里生，也在这里换毛。', '疏属之山上绑着一个人：右脚上着桎，两手和头发反捆在树上。他叫危。', '当年他和贰负一起杀了窫窳。帝把他留在了这里。'],
+    bossSay: ['昆仑南渊，深三百仞。', '贰负神，人面蛇身。他的刀比他的话快。', '他专挑血最少的下手，打倒一个还要再动一次。护好后排。'],
+    endSay: ['刀落进了渊里。贰负朝疏属之山望了一眼，沉了下去。', '青要山那边传来一阵响，像玉碰着玉。来的是位细腰的女神，颊上有豹纹。', '武罗认了你。昆仑上头，有东西一直在往下看。往北，是海内北经。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }
 const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.length)]);
 function mainStage(i) {
-  const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : 40 + Math.round((i - 30) * .55), adv = Math.floor(ci / 3);   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
+  const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : i < 90 ? 40 + Math.round((i - 30) * .55) : 73 + Math.round((i - 90) * .45), adv = ci < 9 ? Math.floor(ci / 3) : ci < 11 ? 2 : 3;   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
   const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2()) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + Math.min(ci, 4) * .25 + Math.max(0, ci - 4) * .1) * (elite && !C.elite ? 1.3 : 1),   // 血量倍数：前五章每章加 0.25，往后每章加 0.1
