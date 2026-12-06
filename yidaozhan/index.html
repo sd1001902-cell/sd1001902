@@ -18,6 +18,7 @@
 html,body{height:100%;background:#2a2622;overflow:hidden;overscroll-behavior:none}
 body{font:16px/1.5 "Noto Serif SC","Songti SC",serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pk.trial{text-align:left}.pk.trial .td{display:block;color:#7a3a2a;margin-top:2px}.pk.trial.own{opacity:.62}.pk .bar{display:block;height:5px;background:rgba(28,25,21,.12);border-radius:3px;margin-top:5px;overflow:hidden}.pk .bar i{display:block;height:100%;background:var(--red)}.pk .pv{display:block;font-size:12px;opacity:.7;margin-top:2px}
 </style>
 </head>
 <body>
@@ -120,6 +121,7 @@ let VH=640,SC=1,DPR=1;
 /* ================= 存档 ================= */
 const SV={snd:1,mus:1,vol:.7,pull:0,best:0,mohun:0,unlock:{},juan:1,won:{},tut:0,char:'dao',endless:0,daily:{},seen:{},name:''};
 try{const o=JSON.parse(localStorage.getItem('ydz_v3')||'null');if(o&&typeof o==='object')Object.assign(SV,o)}catch(e){}
+if(!SV.tr||typeof SV.tr!=='object')SV.tr={};
 function save(){try{localStorage.setItem('ydz_v3',JSON.stringify(SV))}catch(e){}if(typeof cloudPush==='function')cloudPush()}
 
 /* ================= 音效 ================= */
@@ -400,6 +402,21 @@ const PERKS=[
  {id:'ding',g:'定',n:'定心',r:0,d:['慢动作撑得更久，回得更快','再久一些']},
  {id:'pofeng',g:'风',n:'破风',r:1,d:['穿过旋风时刀数回满','再得 20 剑意']}];
 const PK={};PERKS.forEach(p=>PK[p.id]=p);
+/* 刀诀试炼：锁着的刀诀不再拿墨魂买，要在路上做到一件难事才悟得。k=记分项，n=要达到的数，sum=累计（否则记一次里的最好成绩） */
+const TRIAL={
+ jieli:{k:'runParry',n:25,d:'一局里弹反 25 次'},
+ cheng:{k:'combo',n:20,d:'一口气连斩到 20'},
+ qiguan:{k:'dashKill',n:4,d:'一刀斩中 4 只妖'},
+ lianbao:{k:'boomKill',n:3,d:'一次爆炸炸死 3 只妖'},
+ yuyun:{k:'runYi',n:6,d:'一局里放出 6 次一闪'},
+ mohen:{k:'totKills',n:600,d:'累计斩妖 600',sum:1},
+ huixiang:{k:'parryClean',n:1,d:'一场战斗里弹反 10 次，一盏灯都不掉'},
+ yiqi:{k:'airKill',n:8,d:'不落地，一口气斩 8 只'},
+ fenshen:{k:'yiKill',n:6,d:'一次一闪斩杀 6 只妖'},
+ jinzhong:{k:'bossClean',n:1,d:'一盏灯都不掉，打败任意一个首领'},
+ jianyu:{k:'yiFinish',n:3,d:'用一闪给首领最后一刀，累计 3 次',sum:1},
+ tianzhan:{k:'hundun',n:1,d:'打败卷六 · 混沌'}};
+const TRK={};for(const id in TRIAL)TRK[TRIAL[id].k]=id;
 const CHARS=[
  {id:'dao',n:'刀客',d:'一刀 150，三刀。稳。',cost:0},
  {id:'qiang',n:'枪客',d:'一枪 210、扎得宽，但只有两枪；弹反后下一枪必穿盾。',cost:200},
@@ -423,7 +440,7 @@ const EVENTS=[
  {t:'旧战场',d:'满地断刀残甲，一面破旗还插在土里。',a:[{l:'在残甲里翻找（得一个凡品刀诀）',f:()=>giftPerk(0)},{l:'替他们埋了（回一盏灯，+20 铜钱）',f:()=>{heal(1);addCoin(20)}}]}];
 
 /* ================= 状态 ================= */
-const S={mode:'title',sc:null,si:0,plats:[],cam:0,ts:1,focus:1,hitStop:0,shake:0,flashR:0,yiFlash:0,combo:0,comboT:0,yi:0,over:false,endT:0,slowT:0,clearT:0,still:false,wave:0,wt:0,gap:0,queue:[],waves:[],sceneT:0,sceneHurt:0,banner:null,hint:null,cpop:null,tt:0,
+const S={mode:'title',sc:null,si:0,plats:[],cam:0,ts:1,focus:1,hitStop:0,shake:0,flashR:0,yiFlash:0,combo:0,comboT:0,yi:0,over:false,endT:0,slowT:0,clearT:0,still:false,wave:0,wt:0,gap:0,queue:[],waves:[],sceneT:0,sceneHurt:0,sceneParry:0,banner:null,hint:null,cpop:null,tt:0,
  grav:1,gravT:0,dark:0,noSlow:0,gust:null,scroll:null,tut:null,jz:0,dashN:0,airKills:0,jieli:0,pierce:0,node:null,
  hintQ:[],ens:[],shots:[],parts:[],corps:[],slashes:[],decals:[],pops:[],ghosts:[],warns:[],rings:[],echo:[],wx:[],winds:[],souls:[],food:[],inks:[],rings2:[],waves2:[]};
 const P={x:180,y:0,vx:0,vy:0,ground:null,dash:null,ch:3,hp:3,maxhp:3,inv:0,face:1,dead:false,parry:0,pcd:0,land:0,lastDy:0,windCd:0};
@@ -685,7 +702,7 @@ function dmgBoss(b,dmg,dx,dy,quiet,px,py){px=px??b.x;py=py??b.y;b.hp-=dmg;b.flin
  if(!quiet){S.hitStop=Math.max(S.hitStop,.07);S.shake=Math.max(S.shake,8);refund();comboUp();addYi(8);sfx('kill',S.combo);buzz(25)}sfx('boss');addScore(30*dmg);
  if(BT[b.key].floor&&b.hp<BT[b.key].floor(b))b.hp=BT[b.key].floor(b);
  if(b.hp<=0)bossDie(b,dx,dy)}
-function bossDie(b,dx,dy){b.alive=false;const a=Math.atan2(dy||1,dx||0),sn={type:'boss',key:b.key,face:b.face,st:'dead',t:b.t,flinch:0,b};for(const s of[-1,1])S.corps.push({sn,x:b.x,y:b.y,a,s,vx:-Math.sin(a)*s*60,vy:Math.cos(a)*s*60-120,rot:0,vr:s,t:-.7,big:1});
+function bossDie(b,dx,dy){b.alive=false;if(!S.sceneHurt)trial('bossClean',1);if(P.dash&&P.dash.yi)trial('yiFinish',1,1);if(b.key==='hundun')trial('hundun',1);const a=Math.atan2(dy||1,dx||0),sn={type:'boss',key:b.key,face:b.face,st:'dead',t:b.t,flinch:0,b};for(const s of[-1,1])S.corps.push({sn,x:b.x,y:b.y,a,s,vx:-Math.sin(a)*s*60,vy:Math.cos(a)*s*60-120,rot:0,vr:s,t:-.7,big:1});
  burst(b.x,b.y,60,INK,360);burst(b.x,b.y,24,RED,300);stain(b.x,b.y,12,1.6);for(const e of S.ens)if(e.alive){e.alive=false;burst(e.x,e.y,8,INK,160)}S.shots=[];S.slowT=1.6;S.grav=1;S.gravT=0;S.dark=0;S.noSlow=0;addScore(500);sfx('clear');buzz(80)}
 function bossEta(b){const B=BT[b.key];return B.eta?B.eta(b):9}
 /* ----- 卷一 穷奇：风刃、扑击、召唤；残血刮大风 ----- */
@@ -835,15 +852,17 @@ function addYi(n){if(S.yi>=100)return;S.yi=Math.min(100,S.yi+n*[1,1.4,1.8][L('ji
 function addScore(n){RN.score+=Math.round(n)}
 /* ================= 斩 / 弹 / 伤 ================= */
 function act(e,d){if(e.tutLock&&S.tut&&!S.tut.parried)return'tut';if(e.elite==='yin'&&e.hid)return'none';if(e.prot&&!d.yi)return'prot';const T=ET[e.type];return T.act?T.act(e,d):'kill'}
+function trial(k,v,sum){const id=TRK[k];if(!id||RN.mode==='tut')return;const T=TRIAL[id],cur=SV.tr[k]||0,nv=sum?cur+v:Math.max(cur,v);if(nv===cur)return;SV.tr[k]=nv;
+ if(!SV.unlock[id]&&nv>=T.n){SV.unlock[id]=1;(RN.newUnl=RN.newUnl||[]).push(id);save();S.banner={t:0,big:'悟',small:'试炼达成 · 解锁刀诀「'+PK[id].n+'」'};sfx('gong');buzz(60)}}
 function refund(){P.ch=Math.min(maxCh(),P.ch+(L('hui')?2:1));S.focus=Math.min(1,S.focus+.25+(L('hui')>1?.15:0))}
-function comboUp(){S.combo++;S.comboT=[2.6,4,6][L('buduan')];if(S.combo>RN.maxCombo)RN.maxCombo=S.combo;if(S.combo>=2)S.cpop={n:S.combo,t:0};const xv=[0,8,6][L('xue')];if(xv&&S.combo%xv===0&&P.hp<P.maxhp){P.hp++;pop('回灯',P.x,P.y-56,RED)}}
+function comboUp(){S.combo++;trial('combo',S.combo);S.comboT=[2.6,4,6][L('buduan')];if(S.combo>RN.maxCombo)RN.maxCombo=S.combo;if(S.combo>=2)S.cpop={n:S.combo,t:0};const xv=[0,8,6][L('xue')];if(xv&&S.combo%xv===0&&P.hp<P.maxhp){P.hp++;pop('回灯',P.x,P.y-56,RED)}}
 function kill(e,dx,dy,src){if(!e.alive||e.st==='down')return;
  if(e.hp>1&&!L('po')&&src!=='boom'){e.hp--;e.stun=.4;e.vx=dx*120;e.vy=dy*120-60;burst(e.x,e.y,12,INK,200,dx,dy);sparks(e.x,e.y,8);pop('破',e.x,e.y-30,GOLD);sfx('clang');S.hitStop=Math.max(S.hitStop,.04);refund();return}
  const T=ET[e.type];if(T.kill&&T.kill(e,dx,dy)===false)return;finalKill(e,dx,dy,src)}
 function finalKill(e,dx,dy,src){if(!e.alive&&e.type!=='shuang')return;e.alive=false;const a=Math.atan2(dy,dx),sn=Object.assign({},e,{st:'dead'});
  for(const s of[-1,1])S.corps.push({sn,x:e.x,y:e.y,a,s,vx:-Math.sin(a)*s*75+dx*70,vy:Math.cos(a)*s*75+dy*70-90,rot:0,vr:s*(1.5+R()*2),t:0});
  burst(e.x,e.y,14,INK,250,dx,dy);burst(e.x,e.y,5,RED,190,dx,dy);stain(e.x,e.y);
- S.hitStop=Math.max(S.hitStop,.045);S.shake=Math.max(S.shake,5);refund();comboUp();RN.kills++;if(!P.ground)S.airKills++;
+ S.hitStop=Math.max(S.hitStop,.045);S.shake=Math.max(S.shake,5);refund();comboUp();RN.kills++;trial('totKills',1,1);if(!P.ground){S.airKills++;trial('airKill',S.airKills)}
  addScore(10*(1+Math.min(S.combo,20)*.2)*(e.elite?3:1));addYi(S.combo>=3?14:10);addCoin(e.elite?10:(R()<.5?1:2));sfx('kill',S.combo);buzz(15);
  if(['gui','guif','biao','dun','huapi','egui'].includes(e.type)&&!e.small)S.souls.push({type:e.type==='huapi'||e.type==='egui'?'guif':e.type,x:e.x,y:e.y,t:9,tg:null});
  S.food.push({x:clamp(e.x,XL,XR),y:F-14,t:10});if(S.food.length>8)S.food.shift();
@@ -851,15 +870,15 @@ function finalKill(e,dx,dy,src){if(!e.alive&&e.type!=='shuang')return;e.alive=fa
  if(src!=='boom'&&R()<[0,.2,.35][L('huoyin')])smallBoom(e.x,e.y)}
 function kick(e,d){e.st='kick';e.ground=null;e.vx=d.dx*440;e.vy=d.dy*440-80;e.kt=.75;e.entering=false;pop('踢',e.x,e.y-26,RED);refund();sfx('clang')}
 function bigBoom(x,y,Rr,safe,skip){S.shake=Math.max(S.shake,12);S.hitStop=Math.max(S.hitStop,.06);burst(x,y,40,INK,340);burst(x,y,16,RED,260);burst(x,y,10,GOLD,300);stain(x,y,8,1.6);S.rings.push({x,y,t:0,R:Rr,col:RED});sfx('boom');buzz(50);
- for(const o of S.ens){if(!o.alive||o===skip||o.st==='down'||o.neutral&&o.type!=='rock')continue;const d=Math.hypot(o.x-x,o.y-y);if(d<Rr){if(o.type==='bao'){if(o.st!=='kick'){o.st='fuse';o.wt=.12}}else kill(o,(o.x-x)/(d||1),(o.y-y)/(d||1),'boom')}}
+ let bk=0;for(const o of S.ens){if(!o.alive||o===skip||o.st==='down'||o.neutral&&o.type!=='rock')continue;const d=Math.hypot(o.x-x,o.y-y);if(d<Rr){if(o.type==='bao'){if(o.st!=='kick'){o.st='fuse';o.wt=.12}}else{kill(o,(o.x-x)/(d||1),(o.y-y)/(d||1),'boom');if(!o.alive)bk++}}}if(bk)trial('boomKill',bk);
  if(boss&&boss.alive)for(const t of bossTargets(boss))if(!t.off&&Math.hypot(t.x-x,t.y-y)<Rr+t.r){hitBoss(2,0,-1,'boom',t);if(!boss||!boss.alive||boss.key!=='jiuying')break}
  if(!safe&&Math.hypot(P.x-x,P.y-y)<Rr*.68)attack(x,y,false)}
-function smallBoom(x,y){const Rr=52*expMul();S.rings.push({x,y,t:0,R:Rr,col:RED});burst(x,y,18,RED,220);sfx('pop');for(const o of S.ens){if(!o.alive||o.st==='down'||o.neutral)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<Rr){if(o.type==='bao'){if(o.st!=='kick'){o.st='fuse';o.wt=.12}}else kill(o,(o.x-x)/(d||1),(o.y-y)/(d||1),'boom')}}
+function smallBoom(x,y){const Rr=52*expMul();S.rings.push({x,y,t:0,R:Rr,col:RED});burst(x,y,18,RED,220);sfx('pop');let bk=0;for(const o of S.ens){if(!o.alive||o.st==='down'||o.neutral)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<Rr){if(o.type==='bao'){if(o.st!=='kick'){o.st='fuse';o.wt=.12}}else{kill(o,(o.x-x)/(d||1),(o.y-y)/(d||1),'boom');if(!o.alive)bk++}}}if(bk)trial('boomKill',bk);
  if(boss&&boss.alive)for(const t of bossTargets(boss))if(!t.off&&Math.hypot(t.x-x,t.y-y)<Rr+t.r){hitBoss(1,0,-1,true,t);break}}
 function explode(e){if(!e.alive)return;e.alive=false;bigBoom(e.x,e.y,82*expMul(),false,e)}
 function startDash(dx,dy,free,len){if(S.over||P.dead||S.clearT>0)return;if(!free&&P.ch<=0){sfx('empty');pop('刀尽',P.x,P.y-56);return}
  if(P.dash)endDash(false,true);if(!free)P.ch--;const yi=!free&&S.yi>=100;
- if(yi){S.yi=[0,30,50][L('yuyun')];S.yiFlash=.45;S.shake=Math.max(S.shake,8);sfx('yi');buzz(40);if(L('jianyu'))for(let i=0;i<[0,8,14][L('jianyu')];i++)S.shots.push({x:30+R()*300,y:S.cam-20-R()*120,vx:0,vy:780,r:9,t:0,kind:'qi',fr:true,pierce:1,life:1.4,hits:new Set()})}else sfx('slash');
+ if(yi){S.yi=[0,30,50][L('yuyun')];RN.yiN=(RN.yiN||0)+1;trial('runYi',RN.yiN);S.yiFlash=.45;S.shake=Math.max(S.shake,8);sfx('yi');buzz(40);if(L('jianyu'))for(let i=0;i<[0,8,14][L('jianyu')];i++)S.shots.push({x:30+R()*300,y:S.cam-20-R()*120,vx:0,vy:780,r:9,t:0,kind:'qi',fr:true,pierce:1,life:1.4,hits:new Set()})}else sfx('slash');
  S.dashId=(S.dashId||0)+1;P.dash={dx,dy,rem:len||(yi?yiLen():dashLen()),v:yi?2300:DASH_V,yi,sx:P.x,sy:P.y,hit:new Set(),from:P.ground&&!P.ground.floor&&!P.ground.ceil?P.ground:null,chain:free?(P.chain||0):0,killed:false,id:S.dashId};
  S.jieli=0;P.ground=null;P.vx=P.vy=0;if(Math.abs(dx)>.1)P.face=dx>0?1:-1;
  for(const e of S.ens)if(e.alive&&ET[e.type].mirror)ET[e.type].mirror(e,P.dash)}
@@ -878,7 +897,7 @@ function quake(){const Rr=L('zhen')>1?120:80;S.rings.push({x:P.x,y:P.y+PR,t:0,R:
   if(e.type==='dun'||e.type==='jiachong'){e.stun=1.2;e.broken=2.5;if(e.type==='jiachong'){e.st='flip';e.wt=2.5}}else if(e.type==='bao'){kick(e,{dx:ux||1,dy:-.6})}else if(e.type==='ci'&&e.spk>.5){}else if(e.type==='shuigui'&&e.st==='under'){}else kill(e,ux,uy)}}
 function doParry(){if(S.over||P.dead||P.pcd>0||P.parry>0)return;P.parry=parryWin();sfx('guard')}
 function parryOK(x,y){sfx('parry');S.hitStop=Math.max(S.hitStop,.07);S.slowT=Math.max(S.slowT,.5);P.parry=Math.max(P.parry,.15);P.pcd=0;sparks((x+P.x)/2,(y+P.y)/2,16);S.rings.push({x:P.x,y:P.y-8,t:0,R:46,col:GOLD});
- if(L('shou'))P.ch=maxCh();else refund();addYi(20);S.focus=Math.min(1,S.focus+.3);RN.parries++;addScore(15);pop('弹',P.x,P.y-58,GOLD);buzz(35);S.jieli=L('jieli')?1:0;if(RN.char==='qiang')S.pierce=1;
+ if(L('shou'))P.ch=maxCh();else refund();addYi(20);S.focus=Math.min(1,S.focus+.3);RN.parries++;S.sceneParry=(S.sceneParry||0)+1;trial('runParry',RN.parries);addScore(15);pop('弹',P.x,P.y-58,GOLD);buzz(35);S.jieli=L('jieli')?1:0;if(RN.char==='qiang')S.pierce=1;
  if(S.tut&&!S.tut.parried){S.tut.parried=true;S.tut.freeze=false;S.hint={t:0,txt:'弹反成功！趁它晕了 · 斩！'}}
  const hx=L('huixiang');if(hx)for(const e of S.ens){if(!e.alive||e.neutral||e.st==='down')continue;if(Math.hypot(e.x-P.x,e.y-P.y)<80){if(hx>1&&!['dun','jiachong'].includes(e.type))kill(e,(e.x-P.x)/80,(e.y-P.y)/80);else{e.stun=1.2;e.broken=2}}}}
 function attack(x,y,parryable,onParry){if(S.over||P.dead||P.dash)return 0;if(parryable&&P.parry>0){parryOK(x,y);if(onParry)onParry();return 2}if(P.inv>0)return 0;hurt(x,y);return 1}
@@ -894,7 +913,7 @@ function slashCheck(ox,oy,nx,ny){const d=P.dash,ex=(d.yi?16:0)+CHB[RN.char].w;
   if(a==='blk'||a==='tut'||a==='prot'){block(e,d,ox,oy,a==='tut'?'先弹反':a==='prot'?'护':'挡');return true}
   if(a==='hurt'){P.x=ox;P.y=oy;endDash(false,true);P.vx=-d.dx*200;P.vy=-160;pop('刺',e.x,e.y-30,RED);attack(e.x,e.y,false);return true}
   if(a==='kick'){kick(e,d);continue}
-  kill(e,d.dx,d.dy);d.killed=true}
+  {const was=e.alive;kill(e,d.dx,d.dy);if(was&&!e.alive){d.k=(d.k||0)+1;trial('dashKill',d.k);if(d.yi)trial('yiKill',d.k)}}d.killed=true}
  if(boss&&boss.alive&&boss.st!=='intro'){for(const t of bossTargets(boss)){const key='b'+t.id;if(t.off||d.hit.has(key))continue;if((t.id===0||t.id==='body')&&boss.flinch>0)continue;
   if(segDist(t.x,t.y,ox,oy,nx,ny)<t.r+PR+ex){d.hit.add(key);hitBoss(bossDmg(d),d.dx,d.dy,false,t);d.killed=true;if(!boss.alive)break}}}
  for(let i=S.shots.length-1;i>=0;i--){const b=S.shots[i];if(!b||b.fr)continue;if(segDist(b.x,b.y,ox,oy,nx,ny)<b.r+PR+2){if(L('fan'))reflect(b);else{S.shots.splice(i,1);pop('落',b.x,b.y-14)}sparks(b.x,b.y,6);sfx('tink')}}
@@ -981,7 +1000,7 @@ function updWaves(dt){if(S.clearT>0||S.over)return;S.wt+=dt;
  if(!S.queue.length&&!alive&&!(boss&&boss.alive)&&S.wt>0){
   if(RN.mode==='endless'){S.gap+=dt;if(S.gap>.9){RN.wave++;if(RN.wave%3===0)battleClear();else{S.waves=[genEndless(RN.wave)];startWave(0)}}return}
   if(S.wave<S.waves.length-1){S.gap+=dt;if(S.gap>.8)startWave(S.wave+1)}else battleClear()}}
-function battleClear(){if(S.clearT>0)return;S.clearT=1.6;const bonus=60+Math.max(0,Math.round((50-S.sceneT)*2))+(S.sceneHurt?0:40)+(S.node.kind==='jing'?60:0);addScore(bonus);addCoin(S.node.kind==='jing'?30:S.node.boss?0:15);
+function battleClear(){if(S.clearT>0)return;S.clearT=1.6;if((S.sceneParry||0)>=10&&!S.sceneHurt)trial('parryClean',1);save();const bonus=60+Math.max(0,Math.round((50-S.sceneT)*2))+(S.sceneHurt?0:40)+(S.node.kind==='jing'?60:0);addScore(bonus);addCoin(S.node.kind==='jing'?30:S.node.boss?0:15);
  S.banner={t:0,big:S.node.boss?'伏诛':'清场',small:'+'+bonus+' 分'};const ch=[0,1,2][L('chun')];if(ch&&P.hp<P.maxhp){heal(ch);pop('回灯',P.x,P.y-50,RED)}if(S.tut){SV.tut=1;save()}sfx('gong');buzz(40);S.winds=[];S.gust=null;S.grav=1;S.dark=0;S.noSlow=0}
 function update(rdt){S.tt+=rdt;if(P.pcd>0&&P.parry<=0)P.pcd-=rdt;
  let want=1;if(aim&&S.focus>0&&!S.over&&S.clearT<=0&&!S.noSlow)want=aimDir()?SLOW:.3;if(S.tut&&S.tut.freeze&&!aim&&P.parry<=0)want=.03;if(S.slowT>0){S.slowT-=rdt;want=Math.min(want,.25)}
@@ -1477,7 +1496,7 @@ function goTitle(){setMode('title');aim=null;boss=null;S.bgScene=0;S.cam=WH-VH;i
  <div class="g2"><button class="tg" data-act="meta">藏经阁 · ${SV.mohun}墨魂</button><button class="tg" data-act="chars">剑客 · ${CHARS.find(x=>x.id===SV.char).n}</button><button class="tg" data-act="board" data-arg="j1">排行</button><button class="tg" data-act="settings">设置</button></div>
  <p class="note">${SV.best?'最高分 '+SV.best+(SV.endless?' · 无尽最远 '+SV.endless+' 波':''):'一局一卷：岔路地图，一路斩到凶兽'}${allOpen()?' · 试玩期间六卷全开':''}</p>`,'clear')}
 /* ================= 开卷 ================= */
-function newRun(mode,j){RN.mode=mode;RN.j=j;RN.char=mode==='daily'?'dao':SV.char;Object.assign(RN,{seenT:{},map:[],layer:-1,path:[],coins:0,perks:{},order:[],score:0,kills:0,parries:0,maxCombo:0,time:0,hurt:0,nextYi:0,charm:0,wave:0,seen:[],msg:''});
+function newRun(mode,j){RN.mode=mode;RN.j=j;RN.newUnl=[];RN.yiN=0;RN.char=mode==='daily'?'dao':SV.char;Object.assign(RN,{seenT:{},map:[],layer:-1,path:[],coins:0,perks:{},order:[],score:0,kills:0,parries:0,maxCombo:0,time:0,hurt:0,nextYi:0,charm:0,wave:0,seen:[],msg:''});
  P.maxhp=3;P.hp=3;S.yi=0}
 function startJuan(j){ainit();RS=Math.random;newRun('juan',j);RN.map=genMap();showStory()}
 function startDaily(){ainit();const d=today();let h=0;for(const ch of d)h=(h*31+ch.charCodeAt(0))|0;RS=rng(h);const j=Math.abs(h)%6;newRun('daily',j);RN.daily=d;RN.map=genMap();for(let i=0;i<2;i++){const p=pickR(poolPerks().filter(p=>p.r<2&&!RN.perks[p.id]));applyPerk(p.id)}showStory()}
@@ -1528,11 +1547,13 @@ function runEnd(win){setMode('result');aim=null;const J=JUAN[RN.j];let mh=Math.r
  if(RN.mode==='endless'&&RN.wave>SV.endless)SV.endless=RN.wave;if(RN.mode==='daily'){SV.daily[RN.daily]=Math.max(SV.daily[RN.daily]||0,RN.score)}save();
  const title=win?J.boss+'伏诛':'力竭',sub=RN.mode==='endless'?'无尽 · 撑到第'+cn(RN.wave+1)+'波':win?J.no+'通关':'倒在 '+J.no+' 第'+cn(Math.max(1,RN.layer+1))+'层';
  ov(`<h2>${title}</h2><p class="tag">${sub}${unl?'<br><b style="color:var(--red)">'+unl+'</b>':''}</p><div class="score">${RN.score} 分</div><p class="note">${nb?'新的最高分':'最高分 '+SV.best} · 得墨魂 ${mh}（共 ${SV.mohun}）</p>
- <dl><dt>用时</dt><dd>${fmt(RN.time)}</dd><dt>斩妖</dt><dd>${RN.kills}</dd><dt>最长连斩</dt><dd>${RN.maxCombo}</dd><dt>弹反</dt><dd>${RN.parries}</dd><dt>受伤</dt><dd>${RN.hurt}</dd></dl>${perksRow()}<div class="grow"></div>
+ <dl><dt>用时</dt><dd>${fmt(RN.time)}</dd><dt>斩妖</dt><dd>${RN.kills}</dd><dt>最长连斩</dt><dd>${RN.maxCombo}</dd><dt>弹反</dt><dd>${RN.parries}</dd><dt>受伤</dt><dd>${RN.hurt}</dd></dl>${(RN.newUnl||[]).length?'<p class="note" style="color:var(--red)">本局悟得刀诀：'+RN.newUnl.map(id=>'「'+PK[id].n+'」').join('')+'</p>':''}${perksRow()}<div class="grow"></div>
  <div id="lbBox" class="note"></div><button class="btn pri" data-act="again">再来一局</button><button class="btn" data-act="title">回到标题</button>`,'dim');if(typeof lbShow==='function')lbShow()}
 /* ================= 藏经阁 / 剑客 / 设置 ================= */
-function showMeta(){setMode('meta');const items=[...PERKS.filter(p=>p.lock).map(p=>({k:'p:'+p.id,g:p.g,r:p.r,n:p.n,d:p.d[0],cost:p.lock,own:SV.unlock[p.id]})),...META.map(m=>({k:'m:'+m.id,g:m.n[0],r:1,n:m.n,d:m.d,cost:m.cost,own:SV.unlock[m.id]}))];
- ov(`<h2 class="mid">藏经阁</h2><p class="tag">墨魂 <b style="color:var(--red)">${SV.mohun}</b> · 解锁后才会在路上遇到</p><div class="list">${items.map(it=>`<button class="pk" data-act="unlock" data-arg="${it.k}"${it.own||SV.mohun<it.cost?' disabled':''}><em class="r${it.r}">${it.g}</em><div><b>${it.n}</b><span>${it.d}</span></div><span class="pr">${it.own?'已得':it.cost}</span></button>`).join('')}</div><button class="btn" data-act="title">回去</button>`,'dim')}
+function showMeta(){setMode('meta');const tr=PERKS.filter(p=>TRIAL[p.id]).sort((x,y)=>x.r-y.r);const got=tr.filter(p=>SV.unlock[p.id]).length;
+ const rows=tr.map(p=>{const T=TRIAL[p.id],v=Math.min(T.n,SV.tr[T.k]||0),own=SV.unlock[p.id];return`<div class="pk trial${own?' own':''}"><em class="r${p.r}">${p.g}</em><div><b>${p.n}${own?' · 已悟':''}</b><span>${p.d[0]}</span><span class="td">试炼：${T.d}</span>${own?'':T.n>1?`<i class="bar"><i style="width:${Math.round(v/T.n*100)}%"></i></i><span class="pv">${v} / ${T.n}${T.sum?'':'（一次里最好）'}</span>`:''}</div></div>`}).join('');
+ const meta=META.map(m=>`<button class="pk" data-act="unlock" data-arg="m:${m.id}"${SV.unlock[m.id]||SV.mohun<m.cost?' disabled':''}><em class="r1">${m.n[0]}</em><div><b>${m.n}</b><span>${m.d}</span></div><span class="pr">${SV.unlock[m.id]?'已得':m.cost}</span></button>`).join('');
+ ov(`<h2 class="mid">藏经阁</h2><p class="tag">刀诀试炼 ${got} / ${tr.length} · 做到了才悟得，悟得后才会在路上遇到${allOpen()?'<br>（测试模式开着：路上全都能遇到）':''}</p><div class="list">${rows}</div><p class="tag">墨魂 <b style="color:var(--red)">${SV.mohun}</b></p><div class="list">${meta}</div><button class="btn" data-act="title">回去</button>`,'dim')}
 function showChars(){setMode('chars');ov(`<h2 class="mid">剑客</h2><p class="tag">墨魂 <b style="color:var(--red)">${SV.mohun}</b></p><div class="list">${CHARS.map(ch=>{const own=!ch.cost||SV.unlock['c:'+ch.id]||allOpen();return`<button class="chr${SV.char===ch.id?' sel':''}" data-act="char" data-arg="${ch.id}"${!own&&SV.mohun<ch.cost?' disabled':''}><canvas width="96" height="120" data-ch="${ch.id}" style="width:48px;height:60px"></canvas><b>${ch.n}</b><span>${ch.d}${own?'':'<br>解锁 '+ch.cost+' 墨魂'}</span></button>`}).join('')}</div><div class="grow"></div><button class="btn" data-act="title">回去</button>`,'dim');
  OV.querySelectorAll('canvas[data-ch]').forEach(k=>{const g=k.getContext('2d');c=g;g.setTransform(2,0,0,2,0,0);g.translate(24,56);g.scale(PS*1.1,PS*1.1);const lp=P.land;P.land=0;hero('idle',1,1,null,false,k.dataset.ch);P.land=lp;c=MC})}
 function showSettings(from){OVCB.setFrom=from;setMode(from==='pause'?'pause':'settings');ov(`<h2 class="mid">${from==='pause'?'暂停':'设置'}</h2>${from==='pause'&&S.sc?`<p class="tag">${(S.node&&S.node.title)||''} · ${RN.score} 分</p>${perksRow()}`:''}<div class="grow"></div>
@@ -1562,7 +1583,7 @@ OV.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
  case'again':if(RN.mode==='endless')startEndless();else if(RN.mode==='daily')startDaily();else startJuan(RN.j);break;
  case'endless':startEndless();break;case'daily':startDaily();break;
  case'meta':showMeta();break;case'chars':showChars();break;case'settings':showSettings('title');break;
- case'unlock':{const[kind,id]=arg.split(':');const cost=kind==='p'?PK[id].lock:META.find(m=>m.id===id).cost;if(SV.mohun>=cost){SV.mohun-=cost;SV.unlock[id]=1;save();sfx('coin')}showMeta();break}
+ case'unlock':{const[kind,id]=arg.split(':');if(kind!=='m')break;const cost=META.find(m=>m.id===id).cost;if(SV.mohun>=cost){SV.mohun-=cost;SV.unlock[id]=1;save();sfx('coin')}showMeta();break}
  case'char':{const ch=CHARS.find(x=>x.id===arg);const own=!ch.cost||SV.unlock['c:'+ch.id]||allOpen();if(!own){if(SV.mohun>=ch.cost){SV.mohun-=ch.cost;SV.unlock['c:'+ch.id]=1}else break}SV.char=arg;save();sfx('pick');showChars();break}
  case'tg':SV[arg]=SV[arg]?0:1;save();setVol();showSettings(OVCB.setFrom);break;
  case'retut':SV.tut=0;save();b.textContent='好，下次卷一第一战重新教';break;
