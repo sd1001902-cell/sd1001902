@@ -4,7 +4,7 @@ const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
   godW: { fenghuang: 20, dijiang: 20, luwu: 20, qiongqi: 10, zhulong: 10, yinglong: 10, kui: 10 },   // 神品里，四只核心输出更难出
-  maxLv: 100, expNeed: l => Math.round(45 * Math.pow(1.12, l - 1)),
+  maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
   slMax: 5, slCost: l => 5 + l * 5,
@@ -55,27 +55,32 @@ function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - p
 
 /* ---------- 主线：三章，每章十关，第十关是首领 ---------- */
 const CH3 = [
-  { n: '南山经', sub: '山野成精', hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '尧光之山'], mons: ['yelang', 'yezhu', 'shanxiao', 'shujing', 'huoshu'], boss: 'huahuai', gift: 'jiuwei', mats: ['fire', 'wind'],
+  { n: '南山经', sub: '山野成精', hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '尧光之山'], mons: ['yelang', 'yezhu', 'shanxiao', 'shujing', 'huoshu'], elite: 'zhi', boss: 'huahuai', gift: 'jiuwei', mats: ['fire', 'wind'],
     say: ['南山多怪木，多野兽。成了精的，夜里下山祸害人。', '你是契主：和山海经里的异兽立契，带着它们一座山一座山清过去。'],
     bossSay: ['尧光之山。有东西住在洞里，冬天不出来。', '其状如人而彘鬣，名曰猾褢。它一出洞，这一县的人就要被征去服大役。', '趁它还没下山。'],
     endSay: ['猾褢倒了。洞口的雪地上，一只白狐站着看了很久。', '九条尾巴。它走过来，在你的契书上按了个爪印。', '往西，是西山。'] },
-  { n: '西山经', sub: '尸鬼夜行', hills: ['钱来之山', '松果之山', '太华之山', '小华之山', '符禺之山', '石脆之山', '英山', '竹山', '浮山', '钟山'], mons: ['jiangshi', 'zhiren', 'baigu', 'guiya', 'shuigui'], boss: 'gu', gift: 'zheng', mats: ['thunder', 'ice'],
+  { n: '西山经', sub: '尸鬼夜行', hills: ['钱来之山', '松果之山', '太华之山', '小华之山', '符禺之山', '石脆之山', '英山', '竹山', '浮山', '钟山'], mons: ['jiangshi', 'zhiren', 'baigu', 'guiya', 'shuigui'], elite: 'tulou', boss: 'gu', gift: 'zheng', mats: ['thunder', 'ice'],
     say: ['西山道上，入夜就有东西一跳一跳地走。', '符掉了的僵尸、陪葬的纸人、拼得回去的白骨。钟山上还盘着一个鼓。'],
     bossSay: ['钟山。山神的儿子叫鼓，人面而龙身。', '他伙同别人杀了葆江，被帝戮在这座山的东面。', '死了也不安分。他一露面，这一带就要大旱。'],
     endSay: ['鼓散了，山上的旱气也散了。', '章莪山那边跑来一头赤豹：五条尾巴，一只角，叫声像敲石头。', '狰认了你。往北，是北山。'] },
-  { n: '北山经', sub: '毒物盘踞', hills: ['单狐之山', '求如之山', '带山', '谯明之山', '涿光之山', '虢山', '丹熏之山', '石者之山', '边春之山', '钩吾之山'], mons: ['dushe', 'hama', 'zhunv', 'shijing', 'guiya'], boss: 'paoxiao', gift: 'huashe', mats: ['wind', 'ice'],
+  { n: '北山经', sub: '毒物盘踞', hills: ['单狐之山', '求如之山', '带山', '谯明之山', '涿光之山', '虢山', '丹熏之山', '石者之山', '边春之山', '钩吾之山'], mons: ['dushe', 'hama', 'zhunv', 'shijing', 'guiya'], elite: 'zhuhuai', boss: 'paoxiao', gift: 'huashe', mats: ['wind', 'ice'],
     say: ['北山多水，多毒物。蛇立起来比人高。', '钩吾之山上的狍鸮，羊身人面，眼睛长在腋下，是食人的。'],
     bossSay: ['钩吾之山。羊身人面，眼睛长在腋下，虎齿人爪。', '名曰狍鸮，是食人。后来的人叫它另一个名字：饕餮。', '它吃东西，从不剩下什么。'],
-    endSay: ['狍鸮倒下的地方，水漫了上来。', '水里游出一条化蛇：人面，豺身，鸟翼，蛇行。', '三部山经走完了。再往东，疫气正从太山上往下漫——那是后面的事。'] }];
+    endSay: ['狍鸮倒下的地方，水漫了上来。', '水里游出一条化蛇：人面，豺身，鸟翼，蛇行。', '往东，疫气正从太山上往下漫。'] },
+  { n: '东山经', sub: '疫行千里', hills: ['岳山', '勃齐之山', '番条之山', '姑儿之山', '高氏之山', '独山', '空桑之山', '余峨之山', '剡山', '太山'], mons: ['qiuyu', 'yishu', 'feihuang', 'zhanggui'], elite: 'heyu', boss: 'fei', gift: 'jingwei', mats: ['wind', 'thunder'],
+    say: ['东山临海。太山上有一头白首独眼的牛，蛇尾。', '它走过水，水就干；走过草，草就死。见则天下大疫。', '疫气已经下山了：老鼠成群，飞蝗蔽日。'],
+    bossSay: ['太山。', '其状如牛而白首，一目而蛇尾，其名曰蜚。行水则竭，行草则死。', '它一开场就放疫，带上能清坏状态的。'],
+    endSay: ['蜚倒了，山下的井水重新涨了上来。', '东海边，一只文首白喙的小鸟衔着石子飞过，在你肩上停了一下。', '精卫认了你。再往里走是中山，那是后面的事。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }
 const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.length)]);
 function mainStage(i) {
-  const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = 1 + Math.round(i * 1.3);
-  const team = boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }))) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r));
-  return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + ci * .25) * (elite ? 1.3 : 1),
-    rew: { exp: 50 + i * 22, fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
+  const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : 40 + Math.round((i - 30) * .55), adv = Math.floor(ci / 3);   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
+  const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
+  const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2()) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2()) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + ci * .25) * (elite && !C.elite ? 1.3 : 1),
+    rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
 }
 function winMain(i) { const st = mainStage(i), first = i === S.main, R = st.rew, out = { first, exp: Math.round(R.exp * (first ? 1 : .3)), fu: first ? R.fu : 0, hun: first ? R.hun : 0, gift: null };
   out.mats = addMats(first ? R.mat : 1, CH3[st.ci].mats); S.fu += out.fu; S.hun += out.hun; if (first) { S.main++; if (R.gift) { if (!S.own[R.gift]) S.own[R.gift] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else S.own[R.gift].yin++; out.gift = R.gift; } }
