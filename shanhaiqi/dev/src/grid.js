@@ -9,16 +9,19 @@ const ST3 = {
 };
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
-const TYPE_BASE = { dun: { hp: 400, atk: 19, def: 27 }, zhan: { hp: 265, atk: 31, def: 16 }, she: { hp: 215, atk: 33, def: 12 }, xi: { hp: 220, atk: 33, def: 12 }, kong: { hp: 240, atk: 26, def: 14 }, fu: { hp: 245, atk: 24, def: 14 } };
+const TYPE_BASE = { dun: { hp: 4000, atk: 190, def: 270 }, zhan: { hp: 2650, atk: 310, def: 160 }, she: { hp: 2150, atk: 330, def: 120 }, xi: { hp: 2200, atk: 330, def: 120 }, kong: { hp: 2400, atk: 260, def: 140 }, fu: { hp: 2450, atk: 240, def: 140 } };
+const LVG = 1.02, MUL_ATK = .6;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
 const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
-function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * Math.pow(1.12, sp.adv || 0); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m * (sp.atkx || 1), def: tb.def * m, spd: kit.spd * (sp.spdx || 1) }; }   // atkx、spdx：归墟的天象用
+function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
+  // 妖物的倍数，气血和防御全吃，攻击只吃六成：不然后期妖物一下一个，只有带奶带控的阵容活得下来
+  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)), def: tb.def * m * x * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
   const E = e => { B.ev.push(e); };
   const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp);
-    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], boss: !!sp.boss, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd,
-      rage: sp.rage || ((sp.adv || 0) >= 4 ? 40 : 0), cd: 2, av: 1000 / s.spd * (.92 + R() * .08), shield: 0, st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: {} }); };
+    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
+      rage: Math.min(100, (sp.rage || ((sp.adv || 0) >= 4 ? 40 : 0)) + (s.s4 === 'jiaguo' ? 40 : 0)), cd: 2, av: 1000 / s.spd * (.92 + R() * .08), shield: Math.round(s.hp * ((s.s4 === 'jinyu' ? .2 : 0) + (sp.sh0 || 0))), st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: {} }); };
   teamA.forEach(s => add(s, 0)); teamB.forEach(s => add(s, 1));
   const foes = u => B.units.filter(v => v.alive && v.side !== u.side), pals = u => B.units.filter(v => v.alive && v.side === u.side), dead = u => B.units.filter(v => !v.alive && v.side === u.side);
   const ATK = a => a.atk * (a.st.up ? 1.25 : 1) * (a.st.down ? .75 : 1), DEF = d => d.def * (d.st.brk ? .6 : 1);
@@ -66,15 +69,17 @@ function makeGrid(teamA, teamB, opt = {}) {
   }
   function hit(a, d, mul, o = {}) {
     if (!d || !d.alive || !a.alive) return 0;
-    const A = ATK(a), tal = a.kit.tal, crit = !!o.crit || (tal.crit && tal.crit(a, d)) || R() < .1;
-    let v = 4 * A * mul * A / (A + DEF(d)) * (.94 + R() * .12) * (crit ? 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
-    v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);   // hurt：挨打的一方按是谁打的增减
+    const A = ATK(a), tal = a.kit.tal, crit = !!o.crit || (tal.crit && tal.crit(a, d)) || R() < (a.crit || .1);
+    let v = 4 * A * mul * A / (A + DEF(d)) * (.94 + R() * .12) * (crit ? a.cdmg || 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
+    v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);
+    if (a.s4 === 'dansu' && d.hp / d.maxhp > .7) v *= 1.3; else if (a.s4 === 'yanhuo' && d.st.burn) v *= 1.2; else if (a.s4 === 'shuiyu' && d.st.frz) v *= 1.25; if (d.s4 === 'jinyu') v *= .85;   // 御魂四件套   // hurt：挨打的一方按是谁打的增减
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
     if (g) { const part = v * g.kit.tal.share; v -= part; E({ e: 'guard', g: g.id, d: d.id }); take(a, g, part * .7, { k: 'guard' }); }
-    take(a, d, v, { crit, ult: o.ult }); return v;
+    take(a, d, v, { crit, ult: o.ult }); if (a.s4 === 'kuigu' && a === B.actor && B.mi === 0 && d.alive && R() < .2) addSt(a, d, 'stun', 1); return v;
   }
   function die(d, a) {
+    if (d.raid) { d.f.lives = (d.f.lives || 0) + 1; d.maxhp = Math.round(d.maxhp * 1.08); d.hp = d.maxhp; d.st = {}; d.atk *= 1.1; E({ e: 'talent', u: d.id, n: '第' + (d.f.lives + 1) + '条命' }); E({ e: 'revive', u: d.id, hp: d.hp }); return; }   // 讨伐的凶神打不死：打空一条命，再来一条，下手更重
     if (d.kit.tal.undying && !d.f.und) { d.f.und = 1; d.hp = Math.round(d.maxhp * d.kit.tal.undying); d.atk *= 1.3; E({ e: 'talent', u: d.id, n: d.kit.tal.n }); E({ e: 'revive', u: d.id, hp: d.hp }); return; }
     if (d.f.dying === 1) return; if (d.kit.tal.death && !d.f.dying) { d.f.dying = 1; E({ e: 'talent', u: d.id, n: d.kit.tal.n }); d.kit.tal.death(X, d, a); d.f.dying = 2; }   // death：倒下的那一刻还能做一件事
     const burning = d.st.burn; d.alive = false; d.hp = 0; d.st = {}; d.shield = 0; E({ e: 'die', u: d.id });
@@ -82,11 +87,12 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (burning) { const sp = foes(d).find(v => v.kit.tal.spread); if (sp) { const L = pals(d).filter(v => v.row === d.row); if (L.length) { E({ e: 'talent', u: sp.id, n: sp.kit.tal.n }); for (const v of L) addSt(sp, v, 'burn', 2); } } }
     if (!pals(d).length) { B.over = true; B.win = d.side === 1; }
   }
-  function heal(a, d, v) { if (!d || !d.alive) return; v = Math.round(Math.min(d.maxhp - d.hp, v * amp(a))); if (v <= 0) return; d.hp += v; a.healed += v; E({ e: 'heal', a: a.id, d: d.id, v, hp: d.hp }); }
+  function heal(a, d, v) { if (!d || !d.alive) return; v = Math.round(Math.min(d.maxhp - d.hp, v * amp(a) * (a.s4 === 'zhuyu' ? 1.2 : 1))); if (v <= 0) return; d.hp += v; a.healed += v; E({ e: 'heal', a: a.id, d: d.id, v, hp: d.hp }); }
   function shield(a, d, v) { if (!d || !d.alive) return; d.shield = Math.round(Math.min(d.maxhp * .5, d.shield + v * amp(a))); E({ e: 'shield', d: d.id, sh: d.shield }); }
   function addSt(a, d, k, n) {
     if (!d || !d.alive) return;
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
+    if (a.s4 === 'yanhuo' && k === 'burn' || a.s4 === 'shuiyu' && k === 'frz') n++;
     if (!ST3[k][3]) for (const p of pals(d)) if (p.kit.tal.ward && p.kit.tal.ward(p, d, k)) { E({ e: 'resist', u: d.id }); return; }   // ward：队友替它挡掉某种坏状态
     d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz') d.av += 1000 / d.spd * .4;
     E({ e: 'st', u: d.id, k, on: 1 });
@@ -104,7 +110,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     B.actor = null;
     if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; E({ e: 'st', u: u.id, k, on: 0 }); }
       u.av = u.f.again ? 0 : 1000 / (u.spd * (u.st.frz ? .7 : 1)); u.f.again = 0; }
-    if (!B.over && B.turn >= 160) { B.over = true; B.win = false; }
+    if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .25 && left(0) > left(1)); }   // 打满了手数：对面合起来只剩不到四分之一的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
     if (B.over) E({ e: 'end', win: B.win });
   }
   function act(u, mi, main) {
@@ -132,6 +138,8 @@ function makeGrid(teamA, teamB, opt = {}) {
     B.turn++; u.turns++; B.cur = u.id; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn });
     if (u.st.burn) { take(NOBODY, u, (u.f.burnP || 10) + u.maxhp * .04, { k: 'burn' }); if (!u.alive) return endTurn(u); }
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
+    if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);
+    if (u.raid) u.atk *= 1.05;   // 凶神每出一次手，攻击涨半成：拖得越久越难顶
     if (u.kit.tal.turn) u.kit.tal.turn(X, u);
     if (u.st.stun) { delete u.st.stun; E({ e: 'skip', u: u.id }); E({ e: 'st', u: u.id, k: 'stun', on: 0 }); return endTurn(u); }
     if (B.manual && u.side === 0 && !u.st.charm) { B.wait = u.id; E({ e: 'ask', u: u.id }); return; }

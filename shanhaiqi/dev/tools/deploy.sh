@@ -9,8 +9,8 @@ rm -rf $R/dev/src $R/dev/tools && mkdir -p $R/dev/src $R/dev/tools
 ORDER=$(python3 -c "
 import re;s=open('tools/build3.py',encoding='utf8').read();print(' '.join(re.findall(r\"'([a-z0-9_]+\.js)'\", re.search(r\"\[[^\]]*'core\.js'[^\]]*\]\", s).group(0))))")
 for f in $ORDER head3.html; do cp src/$f $R/dev/src/; done
-for f in build3.py font.py deploy.sh sim3.js sim4.js prev4.html shot4.py fshot.py mv4.py strips.sh fontcheck.py; do [ -f tools/$f ] && cp tools/$f $R/dev/tools/; done
-for f in play4.py all4test.py narrow4.py story4.py; do sed "s#os.path.join(HERE, '..', 'dist', 'index.html')#os.path.join(HERE, '..', '..', 'index.html')#" tools/$f > $R/dev/tools/$f; done
+for f in tools/*.js tools/*.sh tools/*.html; do cp $f $R/dev/tools/; done
+for f in tools/*.py; do sed "s#os.path.join(HERE, '..', 'dist', 'index.html')#os.path.join(HERE, '..', '..', 'index.html')#" $f > $R/dev/tools/$(basename $f); done
 [ -f README_dev.md ] && cp README_dev.md $R/dev/README.md
 cd /home/claude/sd1001902 && git add -A shanhaiqi
 printf '%s\n\n%s\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HFCwjiVRQF4puqHUrFidEf\n' "$1" "${2:-}" | git commit -q -F -

@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'out')
 async def main():
     team, stage, pre = sys.argv[1].split(','), sys.argv[2], sys.argv[3]; waits = [int(x) for x in (sys.argv[4] if len(sys.argv) > 4 else '1200').split(',')]; rage = len(sys.argv) > 5 and sys.argv[5] == '1'
-    url = 'file://' + os.path.abspath(sys.argv[6] if len(sys.argv) > 6 else os.path.join(HERE, '..', 'dist', 'index.html'))
+    url = 'file://' + os.path.abspath(sys.argv[6] if len(sys.argv) > 6 else os.path.join(HERE, '..', '..', 'index.html'))
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--allow-file-access-from-files'])
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True)

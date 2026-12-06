@@ -13,7 +13,7 @@ async def main():
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append('CONSOLE ' + m.text))
-        await pg.goto('file://' + os.path.join(HERE, '..', 'dist', 'index.html') + '?nointro=1'); await pg.wait_for_function('window.READY', timeout=15000); await pg.wait_for_timeout(300)
+        await pg.goto('file://' + os.path.join(HERE, '..', '..', 'index.html') + '?nointro=1'); await pg.wait_for_function('window.READY', timeout=15000); await pg.wait_for_timeout(300)
         await pg.evaluate(f"(()=>{{const st={stage};st.hpx=(st.hpx||1)*3;S.set.spd=1;S.set.manual=1;FIGHT3.open(autoPlace({team}).map(x=>({{...x,lv:st.lv+2,adv:3,sl:[2,2,2]}})),st,null);const B=FIGHT3.B;B.units.forEach(u=>{{if(u.side===0){{u.rage=100;u.cd=0;u.hp=Math.round(u.maxhp*.6);u.av=u.k==='{k}'?1:1e5}}else u.av=2e5}})}})()")
         for i in range(80):
             if await pg.evaluate("FIGHT3.asking"): break

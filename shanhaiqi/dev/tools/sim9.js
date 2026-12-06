@@ -1,0 +1,24 @@
+// 三个新玩法的数值：node tools/sim9.js raid|arena|rogue [场数]
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const src = ['core.js', 'data.js', 'grid.js', 'kits.js', 'foes.js', 'more.js', 'game.js', 'modes.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8')).join('\n');
+const ctx = { console, Math, localStorage: { getItem() { return null; }, setItem() { } } }; vm.createContext(ctx);
+vm.runInContext(src + '\nthis.API={makeGrid,autoPlace,rng,mainStage,G3,MAIN_N,stdGear,PRESETS,RAID_BOSS,RAID_T,ROGUE_N,ROGUE_M,ARENA_N,arenaTier,raidStage,raidScore,arenaFoe,rogueNew,rogueStage,rogueSpec,endRogue,roguePick,spec3,gearAll,daily3,BK,setS(o){S=Object.assign(newState(),o);daily3();},getS(){return S;}};', ctx);
+const A = ctx.API, { makeGrid, autoPlace, rng, mainStage, G3, MAIN_N, stdGear } = A, mode = process.argv[2] || 'raid', N = +process.argv[3] || 20;
+const T = { fan: ['lili', 'tiangou', 'xingxing', 'guanguan', 'lushu', 'jufu'], ling: ['xuangui', 'zheng', 'bifang', 'jiuwei', 'qinggeng', 'mengji'], xian: ['xuangui', 'rushou', 'yinglong', 'jiuwei', 'qinggeng', 'yingzhao'], shen: ['luwu', 'qiongqi', 'kui', 'zhulong', 'fenghuang', 'dijiang'] };
+const REF = [['fan', 0, 0, 0], ['fan', 0, 0, 0], ['fan', 1, 0, 0], ['ling', 1, 1, 3], ['ling', 1, 2, 5], ['ling', 2, 2, 8], ['ling', 2, 3, 6], ['xian', 2, 3, 9], ['xian', 3, 4, 6], ['xian', 3, 4, 10], ['xian', 3, 5, 6], ['xian', 4, 5, 10], ['xian', 4, 5, 13], ['xian', 4, 6, 8], ['xian', 5, 6, 12], ['xian', 5, 6, 15], ['shen', 5, 6, 15]];
+const lvAt = []; { let lv = 1, e = 0; for (let i = 0; i < MAIN_N; i++) { lvAt[i] = lv; e += mainStage(i).rew.exp; while (e >= G3.expNeed(lv)) { e -= G3.expNeed(lv); lv++; } } }
+const lvOf = q => q >= 15 ? 100 : lvAt[q * 10 + 9], mk = q => { const [tk, adv, star, slv] = REF[q]; return autoPlace(T[tk]).map(t => ({ ...t, lv: lvOf(q), adv, sl: [adv, adv, adv], gear: stdGear(t.k, star, slv) })); };
+const foeOf = st => st.team.map(s => ({ ...s, lv: st.lv, mul: st.mul, hpx: (s.hpx || 1) * (st.hpx || 1) }));
+if (mode === 'raid') { console.log('参照队（打完第几章）| 各只凶神打掉几条命（平均）| 平均 到第几档');
+  for (const q of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) { const row = []; for (let d = 0; d < A.RAID_BOSS.length; d++) { A.setS({}); A.getS().day = d; const st = A.raidStage(); let s = 0; for (let i = 0; i < N; i++) s += A.raidScore(makeGrid(mk(q), foeOf(st), { rnd: rng(i * 13 + 5), maxTurn: st.maxTurn, raid: 1 }).run()); row.push(s / N); }
+    const avg = row.reduce((a, b) => a + b) / row.length; console.log(String(q + 1).padStart(3), '|', row.map(x => x.toFixed(1).padStart(5)).join(' '), '|', avg.toFixed(1).padStart(5), A.RAID_T.filter(x => x <= Math.floor(avg)).length); } }
+if (mode === 'arena') { console.log('参照队 | 对着各个分数的对手的胜率（每格三个对手、若干种子）');
+  const Rs = [850, 1000, 1150, 1300, 1450, 1600, 1750, 1900, 2050, 2200, 2350, 2500, 2700]; console.log('      ', Rs.map(x => String(x).padStart(5)).join(' '));
+  for (const q of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) { const row = Rs.map(R0 => { let w = 0, n = 0; for (let sd = 1; sd <= 6; sd++) { A.setS({}); const S = A.getS(); S.arena.r = R0; S.arena.seed = sd * 7; const st = A.arenaFoe(1); for (let i = 0; i < N / 4; i++) { w += makeGrid(mk(q), foeOf(st), { rnd: rng(i * 13 + sd) }).run().win ? 1 : 0; n++; } } return String(Math.round(w / n * 100)).padStart(5); }); console.log(String(q + 1).padStart(3), '   ', row.join(' ')); } }
+function rogueRun(q, i) { const [tk, adv, star, slv] = REF[q], own = {}; for (const k of T[tk]) own[k] = { adv, sl: [adv, adv, adv], yin: 0 }; A.setS({ own, lv: lvOf(q), main: Math.min(150, (q + 1) * 10), team: autoPlace(T[tk]) }); A.gearAll(star, slv); A.rogueNew(); const S = A.getS(), G = S.rogue; let g = 0;
+  while (!G.over && g++ < 40) { const st = A.rogueStage(G.node), team = G.team.map(A.rogueSpec); if (!team.length) break; const B = makeGrid(team, foeOf(st), { rnd: rng(i * 31 + g) }).run(); A.endRogue(B.win, B); if (G.pick) { const want = ['rev', 'heal', 'atk', 'regen', 'hp', 'crit', 'def', 'cdmg', 'spd', 'sh', 'rage'].find(k => G.pick.includes(k)); A.roguePick(want); } }
+  return G; }
+if (mode === 'rcal') { const out = []; for (let q = 0; q < 15; q++) { let lo = .3, hi = 5; for (let it = 0; it < 9; it++) { const m = (lo + hi) / 2; A.ROGUE_M[q] = m; let tot = 0; for (let i = 0; i < N; i++) tot += rogueRun(q, i).node; if (tot / N >= 8.5) lo = m; else hi = m; } out.push(+lo.toFixed(2)); console.log('打完第', q + 1, '章出发：', lo.toFixed(2)); } console.log('ROGUE_M =', JSON.stringify(out)); }
+if (mode === 'rogue') { console.log('参照队（只用上阵的六只，不换人）| 平均走到第几场 | 走完十二场的占比');
+  for (const q of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]) { let tot = 0, full = 0; for (let i = 0; i < N; i++) { const G = rogueRun(q, i); tot += G.node; if (G.over === 2) full++; }
+    console.log(String(q + 1).padStart(3), '|', (tot / N).toFixed(1).padStart(5), '|', Math.round(full / N * 100) + '%'); } }
