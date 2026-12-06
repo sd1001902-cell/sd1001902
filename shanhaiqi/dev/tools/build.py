@@ -4,7 +4,7 @@ import sys, os, shutil, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'src')
 FONT = os.path.join(HERE, '..', 'fonts', 'mashan.woff2')
-order = ['core.js', 'data.js', 'battle.js', 'state.js', 'brush.js', 'art.js', 'paint.js', 'audio.js', 'ui.js', 'fight.js', 'gacha.js', 'main.js']
+order = ['core.js', 'data.js', 'battle.js', 'stages.js', 'state.js', 'brush.js', 'art.js', 'art2.js', 'art3.js', 'art_aw.js', 'paint.js', 'audio.js', 'ui.js', 'story.js', 'fight.js', 'gacha.js', 'main.js']
 out = sys.argv[1]; inline = len(sys.argv) > 2 and sys.argv[2] == 'inline'
 head = open(os.path.join(SRC, 'head.html'), encoding='utf8').read()
 if inline:

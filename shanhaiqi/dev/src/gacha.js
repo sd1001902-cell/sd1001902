@@ -14,7 +14,7 @@ const GACHA = (() => {
   function frame(ts) {
     const cv = $('#gc canvas.fx'); if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(r.width * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
-    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, t = (ts - t0) / 1000;
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, t = Math.max(0, (ts - t0) / 1000);
     g.clearRect(0, 0, W, H);
     const bst = best(), col = bst === 2 ? '255,196,90' : bst === 1 ? '120,220,200' : '232,134,46';
     if (phase === 'burn') {
@@ -30,14 +30,13 @@ const GACHA = (() => {
   }
   function label(r) {
     if (r.t === 'new') return '<span class="lbl new">新！</span>';
-    if (r.t === 'up') return `<span class="lbl">升到 ${r.star} 星</span>`;
-    if (r.t === 'cp') return `<span class="lbl">${r.cp}/${r.need} 升星</span>`;
+    if (r.t === 'dup') return '<span class="lbl">重复 · 可升技能</span>';
     return `<span class="lbl">兽魂 +${r.v}</span>`;
   }
   function deal() {
     phase = 'deal'; t0 = performance.now(); $('#gc .tip').textContent = n === 1 ? '点一下翻开' : '点牌翻开，或者全部翻开';
     const deck = $('#gc .deck'), back = cardBackURL();
-    deck.innerHTML = res.map((r, i) => { const b = BK[r.k], st = r.star || 1; return `<div class="gcard in r${b.r}" data-i="${i}" style="animation-delay:${i * .06}s,${.5 + i * .06}s"><img src="${back}" alt="卡背" data-front="${cardURL(r.k, st)}">${label(r)}</div>`; }).join('');
+    deck.innerHTML = res.map((r, i) => { const b = BK[r.k], o = S.owned[r.k]; return `<div class="gcard in r${b.r}" data-i="${i}" style="animation-delay:${i * .06}s,${.5 + i * .06}s"><img src="${back}" alt="卡背" data-front="${cardURL(r.k, { aw: o && o.aw })}">${label(r)}</div>`; }).join('');
     SND.play('flip');
     ctl();
   }
@@ -49,8 +48,8 @@ const GACHA = (() => {
     $('#gc .tip').textContent = summary();
   }
   function summary() {
-    const nw = res.filter(r => r.t === 'new').length, up = res.filter(r => r.t === 'up').length, so = res.filter(r => r.t === 'soul').reduce((s, r) => s + r.v, 0);
-    return [nw ? `新收 ${nw} 只` : '', up ? `升星 ${up} 次` : '', so ? `兽魂 +${so}` : ''].filter(Boolean).join(' · ') || '收下了';
+    const nw = res.filter(r => r.t === 'new').length, up = res.filter(r => r.t === 'dup').length, so = res.filter(r => r.t === 'soul').reduce((s, r) => s + r.v, 0);
+    return [nw ? `新收 ${nw} 只` : '', up ? `重复 ${up} 张，去异兽页升技能` : '', so ? `兽魂 +${so}` : ''].filter(Boolean).join(' · ') || '收下了';
   }
   function flip(i) {
     const el = $(`#gc .gcard[data-i="${i}"]`); if (!el || el.classList.contains('open') || el.classList.contains('turn') || busy) return false;
@@ -74,9 +73,8 @@ const GACHA = (() => {
   return { start, act };
 })();
 // 抽完的提示（里程碑等）
-let PENDING_MS = [];
-function afterPull(out) { save(); if (out.ms && out.ms.length) PENDING_MS.push(...out.ms); }
-function flushMs() { if (PENDING_MS.length) { toast(`图鉴收满 <b>${PENDING_MS.join('、')}</b> 只，送灵符 <b>${PENDING_MS.length * 10}</b> 张`, 3000); PENDING_MS = []; } }
+function afterPull(out) { if (!S.firstTen && out.length >= 10) S.firstTen = true; fillTeam(S); save(); }
+function flushMs() { }
 
 /* ================= 神兽出场 ================= */
 const SHOW = (() => {
@@ -90,7 +88,7 @@ const SHOW = (() => {
   function frame(ts) {
     const cv = $('#show canvas'); if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(r.width * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
-    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, t = (ts - t0) / 1000;
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, t = Math.max(0, (ts - t0) / 1000);
     g.fillStyle = '#1d1915'; g.fillRect(0, 0, W, H);
     // 金光
     g.save(); g.translate(W * .45, H * .45); g.rotate(t * .15); for (let i = 0; i < 24; i++) { g.rotate(TAU / 24); g.fillStyle = 'rgba(255,200,90,.07)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(H, -30); g.lineTo(H, 30); g.fill(); } g.restore();
@@ -99,7 +97,7 @@ const SHOW = (() => {
     const ink = Math.min(1, t / .6); g.fillStyle = `rgba(239,230,211,${.92 * ink})`; g.beginPath(); g.arc(W * .45, H * .45, ink * Math.min(W, H) * .42, 0, TAU); g.fill();
     g.strokeStyle = `rgba(195,154,58,${ink})`; g.lineWidth = 2; g.stroke();
     // 兽
-    const oc = c; c = g; g.save(); const sc = Math.min(W, H) / 150 * Math.min(1, .6 + t * .8); g.translate(W * .45, H * .47); g.scale(sc, sc); g.globalAlpha = Math.min(1, t * 2); ART[k]({ atk: t < 1.2 ? Math.sin(t * 2.6) : 0, howl: t < 1.5 ? 1 : 0 }, t); g.restore(); c = oc;
+    const oc = c; c = g; g.save(); const sc = Math.min(W, H) / 150 * Math.min(1, .6 + t * .8); g.translate(W * .45, H * .47); g.scale(sc, sc); g.globalAlpha = Math.min(1, t * 2); drawBeast(k, { atk: t < 1.2 ? Math.max(0, Math.sin(t * 2.6)) : 0, howl: t < 1.5 ? 1 : 0, aw: S.owned[k] && S.owned[k].aw }, t); g.restore(); c = oc;
     raf = requestAnimationFrame(frame);
   }
   function close() { if (performance.now() - t0 < 900) return; cancelAnimationFrame(raf); raf = 0; $('#show').classList.remove('on'); $('#show').innerHTML = ''; const f = cb; cb = null; if (f) f(); }
