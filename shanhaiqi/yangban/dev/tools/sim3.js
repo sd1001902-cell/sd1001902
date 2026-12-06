@@ -10,7 +10,7 @@ for (const f of DEMO_FOES) {
   console.log('默认阵', ...run(DEMO_TEAM, f));
   console.log('镜像（敌阵自己，不打折）', ...run(f.team, { team: f.team, mul: 1 }));
   // 把后排放到前面去（乱站）
-  console.log('乱站（前后排对调）', ...run(DEMO_TEAM.map(s => ({ ...s, row: 2 - s.row })), f));
+  console.log('乱站（前后排对调）', ...run(DEMO_TEAM.map(s => ({ ...s, row: 1 - s.row })), f));
   for (const k of ROSTER) { if (DEMO_TEAM.some(s => s.k === k)) continue; for (const out of [1, 2]) { const ks = DEMO_TEAM.map(s => s.k); ks[out] = k; console.log(' 换上', BK[k].n, '替', BK[DEMO_TEAM[out].k].n, ...run(autoPlace(ks), f).slice(0, 2)); } }
 }
-if (process.argv[3]) for (const f of DEMO_FOES) for (const m of [.8, .84, .88, .92]) { const ff = { ...f, mul: m }; console.log(f.n, m, '默认', ...run(DEMO_TEAM, ff, 300).slice(0, 2), '乱站', ...run(DEMO_TEAM.map(s => ({ ...s, row: 2 - s.row })), ff, 300).slice(0, 2), '全挤一列', ...run(DEMO_TEAM.map((s, i) => ({ ...s, row: i % 3, col: i < 3 ? 0 : 1 })), ff, 300).slice(0, 2)); }
+if (process.argv[3]) for (const f of DEMO_FOES) for (const m of [.72, .76, .8]) { const ff = { ...f, mul: m }; console.log(f.n, m, '默认', ...run(DEMO_TEAM, ff, 300).slice(0, 2), '乱站', ...run(DEMO_TEAM.map(s => ({ ...s, row: 1 - s.row })), ff, 300).slice(0, 2), '全挤一列', ...run(DEMO_TEAM.map((s, i) => ({ ...s, row: i % 2, col: i < 2 ? 0 : i < 4 ? 1 : 2 })), ff, 300).slice(0, 2)); }

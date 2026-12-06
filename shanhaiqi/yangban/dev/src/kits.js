@@ -11,7 +11,7 @@ const KITS = {
     tal: { n: '司九部', d: '守住自己这一列：敌人的「贯穿」打到它就停，这一列的队友少受两成伤害。', block: true, aura: (p, d) => p !== d && p.col === d.col ? .8 : 1 },
     mv: [{ n: '虎爪', sh: 'one', mul: 1.05, d: '打正对面那一列最前面的。' },
       { n: '九尾扫', sh: 'row', cd: 3, mul: .75, add: { brk: 2 }, d: '横扫一排，全部破甲。' },
-      { n: '昆仑镇', sh: 'all', d: '敌方全体受伤，最前一排眩晕；自己回两成气血。', fx(X, u, ts) { const fr = Math.min(...ts.map(v => v.row)); for (const d of ts) { X.hit(u, d, .5, { ult: 1 }); if (d.row === fr) X.addSt(u, d, 'stun', 1); } X.heal(u, u, u.maxhp * .2); } }] },
+      { n: '昆仑镇', sh: 'all', d: '敌方全体受伤，前排眩晕；自己回两成气血。', fx(X, u, ts) { const fr = Math.min(...ts.map(v => v.row)); for (const d of ts) { X.hit(u, d, .5, { ult: 1 }); if (d.row === fr) X.addSt(u, d, 'stun', 1); } X.heal(u, u, u.maxhp * .2); } }] },
   zheng: { ty: 'zhan', spd: 108,
     tal: { n: '击石', d: '打破甲的敌人必定暴击。', crit: (a, d) => !!d.st.brk },
     mv: [{ n: '角撞', sh: 'one', mul: 1.1, d: '打正对面那一列最前面的。' },
@@ -24,8 +24,8 @@ const KITS = {
       { n: '食人', sh: 'low', d: '扑向血最少的敌人；咬死了，立刻再出手一次。', fx(X, u, ts) { const d = ts[0]; X.hit(u, d, 2.6, { ult: 1 }); if (d && !d.alive) u.f.again = 1; } }] },
   gudiao: { ty: 'xi', spd: 122,
     tal: { n: '俯冲', d: '开场抢先出手，第一下必定暴击。', start(X, u) { u.av *= .2; u.f.dive = 1; } },
-    mv: [{ n: '钩喙', sh: 'back', mul: 1, d: '越过前排，打最后一排。' },
-      { n: '婴啼', sh: 'backrow', cd: 3, mul: .7, add: { down: 2 }, d: '最后一排全体受伤，攻击降低。' },
+    mv: [{ n: '钩喙', sh: 'back', mul: 1, d: '越过前排，打后排。' },
+      { n: '婴啼', sh: 'backrow', cd: 3, mul: .7, add: { down: 2 }, d: '后排全体受伤，攻击降低。' },
       { n: '攫食', sh: 'low', d: '专打血最少的；目标气血不到三成时伤害翻倍。', fx(X, u, ts) { const d = ts[0]; if (d) X.hit(u, d, d.hp / d.maxhp < .3 ? 4.2 : 2.1, { ult: 1 }); } }] },
   bifang: { ty: 'she', spd: 106,
     tal: { n: '讹火', d: '烧着的敌人倒下时，火蔓延到它那一排的其他敌人。', spread: true },
@@ -49,15 +49,15 @@ const KITS = {
       { n: '浑沌', sh: 'all', d: '敌方全体受伤，出手全部推后；我方怒气各加 20。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .45, { ult: 1 }); X.push(d, .5); } for (const p of X.pals(u)) if (p !== u) X.addRage(p, 20); } }] },
 };
 const ROSTER = ['xuangui', 'luwu', 'zheng', 'qiongqi', 'gudiao', 'bifang', 'jiuwei', 'fenghuang', 'dijiang'];
-const DEMO_TEAM = [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zheng', row: 0, col: 0 }, { k: 'jiuwei', row: 1, col: 2 }, { k: 'bifang', row: 2, col: 0 }, { k: 'fenghuang', row: 2, col: 1 }];
+const DEMO_TEAM = [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zheng', row: 0, col: 0 }, { k: 'jiuwei', row: 1, col: 2 }, { k: 'bifang', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 1 }];
 const DEMO_FOES = [
-  { n: '山阵', d: '前排厚，蛊雕专扑后排', mul: .94, team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zheng', row: 0, col: 0 }, { k: 'gudiao', row: 1, col: 2 }, { k: 'bifang', row: 2, col: 0 }, { k: 'fenghuang', row: 2, col: 2 }] },
-  { n: '神阵', d: '陆吾守中路，穷奇专咬带盾的', mul: .82, team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'qiongqi', row: 0, col: 2 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'dijiang', row: 2, col: 1 }, { k: 'bifang', row: 2, col: 2 }] }];
+  { n: '山阵', d: '前排厚，蛊雕专扑后排', mul: .9, team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zheng', row: 0, col: 0 }, { k: 'gudiao', row: 1, col: 2 }, { k: 'bifang', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 1 }] },
+  { n: '神阵', d: '陆吾守中路，穷奇专咬带盾的', mul: .78, team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'qiongqi', row: 0, col: 2 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'dijiang', row: 1, col: 1 }, { k: 'bifang', row: 1, col: 2 }] }];
 // 一键上阵：按类型站
 function autoPlace(ks) {
-  const pref = { dun: [0], zhan: [0, 1], xi: [1, 2], kong: [1, 2], she: [2, 1], fu: [2, 1] }, colsOrd = [1, 0, 2], used = {}, out = [];
+  const pref = { dun: [0], zhan: [0], xi: [1], kong: [1], she: [1], fu: [1] }, colsOrd = [1, 0, 2], used = {}, out = [];
   for (const k of ks.slice().sort((a, b) => 'dun zhan xi kong she fu'.indexOf(KITS[a].ty) - 'dun zhan xi kong she fu'.indexOf(KITS[b].ty))) {
-    let done = false; for (const row of pref[KITS[k].ty].concat([0, 1, 2])) { for (const col of colsOrd) if (!used[row + '' + col]) { used[row + '' + col] = 1; out.push({ k, row, col }); done = true; break; } if (done) break; }
+    let done = false; for (const row of pref[KITS[k].ty].concat([0, 1])) { for (const col of colsOrd) if (!used[row + '' + col]) { used[row + '' + col] = 1; out.push({ k, row, col }); done = true; break; } if (done) break; }
   }
   return out;
 }

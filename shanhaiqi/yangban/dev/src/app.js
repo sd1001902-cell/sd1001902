@@ -2,8 +2,8 @@
 const S = { set: { sfx: 1, bgm: 0, vol: .5, spd: 1, manual: 0 } };
 let TAB = 'home', TEAM = DEMO_TEAM.map(s => ({ ...s })), FOE_I = 0, SEL = null;
 const $ = s => document.querySelector(s);
-function loadYB() { try { const d = JSON.parse(localStorage.getItem('shq_yb') || 'null'); if (d && Array.isArray(d.team)) { TEAM = d.team.filter(s => KITS[s.k]); FOE_I = d.foe ? 1 : 0; Object.assign(S.set, d.set || {}); } } catch (e) { } }
-function saveYB() { try { localStorage.setItem('shq_yb', JSON.stringify({ team: TEAM, foe: FOE_I, set: S.set })); } catch (e) { } }
+function loadYB() { try { const d = JSON.parse(localStorage.getItem('shq_yb2') || 'null'); if (d && Array.isArray(d.team)) { TEAM = d.team.filter(s => KITS[s.k] && s.row < 2); FOE_I = d.foe ? 1 : 0; Object.assign(S.set, d.set || {}); } } catch (e) { } }
+function saveYB() { try { localStorage.setItem('shq_yb2', JSON.stringify({ team: TEAM, foe: FOE_I, set: S.set })); } catch (e) { } }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1900); }
 const LATER = '样板只做了首页、异兽、布阵和战斗；这里等样子定了再接回来';
 
@@ -36,10 +36,10 @@ function closeSheet() { $('#sheet').classList.remove('on'); $('#sheet').innerHTM
 function pageBZ(m) {
   const F = DEMO_FOES[FOE_I];
   const cell = (list, row, col, foe) => { const s = list.find(v => v.row === row && v.col === col), ty = s && TYPES[KITS[s.k].ty];
-    return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '中', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
-  const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前', '中', '后'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
+    return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
+  const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前排', '后排'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
   m.innerHTML = `<div class="bz"><div class="bzh"><div><b>招摇之山 · ${F.n}</b><small>${F.d}。点敌人能看它的本事</small></div><button class="hb" data-a="foe">换敌阵</button></div>
-    <div class="grid3 foe">${rows(F.team, [2, 1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(TEAM, [0, 1, 2], 0)}</div>
+    <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(TEAM, [0, 1], 0)}</div>
     <div class="tip">${SEL ? (SEL.k ? `选了${BK[SEL.k].n}：点一个格子放上去；再点它一下是下阵` : '点下面一只异兽放进这一格，或者点另一格换位置') : `点格子或者点异兽来排阵，最多五只（现在 ${TEAM.length} 只）`}</div>
     <div class="bench">${ROSTER.map(k => { const on = TEAM.some(s => s.k === k), ty = TYPES[KITS[k].ty]; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}" data-bench="${k}"><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${BK[k].n}</small></button>`; }).join('')}</div>
     <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn" data-a="look">看本事</button><button class="btn red" data-a="fight">出战</button></div></div>`;
@@ -72,7 +72,7 @@ document.addEventListener('click', e => {
   if (a === 'close') closeSheet();
   else if (a === 'later') toast(LATER);
   else if (a === 'foe') { FOE_I = 1 - FOE_I; saveYB(); render(); }
-  else if (a === 'auto') { const ks = TEAM.length ? TEAM.map(s => s.k) : DEMO_TEAM.map(s => s.k); TEAM = autoPlace(ks); SEL = null; saveYB(); render(); toast('按类型站好了：盾在前，远程和治疗在后'); }
+  else if (a === 'auto') { const ks = TEAM.length ? TEAM.map(s => s.k) : DEMO_TEAM.map(s => s.k); TEAM = autoPlace(ks); SEL = null; saveYB(); render(); toast('按类型站好了：盾和近战在前，其余在后'); }
   else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && TEAM.find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); else toast('先点一只异兽，再点「看本事」'); } }
   else if (a === 'fight') { if (!TEAM.length) return toast('先上阵至少一只'); FIGHT3.open(TEAM, DEMO_FOES[FOE_I]); }
 });

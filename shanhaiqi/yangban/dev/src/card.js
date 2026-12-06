@@ -92,8 +92,8 @@ function tokenURL3(k, foe) {
   });
   return TOK3[key] = cv.toDataURL();
 }
-// 招式范围小图：九个点，亮着的是打得到的（敌方的格子前排在下；我方的是青色）
+// 招式范围小图：两排六个点，亮着的是打得到的（敌方的格子前排在下；我方的是青色）
 function shapeHTML(sh) {
-  const P = { one: [7], row: [6, 7, 8], col: [1, 4, 7], back: [1], backrow: [0, 1, 2], low: [5], atk: [3], all: [0, 1, 2, 3, 4, 5, 6, 7, 8], rand: [0, 4, 5, 6], self: [1], allies: [0, 1, 2, 3, 4, 5, 6, 7, 8], rowA: [3, 4, 5] }[sh] || [];
-  return `<i class="shp${ALLY_SH[sh] ? ' al' : ''}">${Array.from({ length: 9 }, (_, i) => `<b${P.includes(i) ? ' class="on"' : ''}></b>`).join('')}</i>`;
+  const P = { one: [4], row: [3, 4, 5], col: [1, 4], back: [1], backrow: [0, 1, 2], low: [2], atk: [0], all: [0, 1, 2, 3, 4, 5], rand: [0, 4, 5], self: [1], allies: [0, 1, 2, 3, 4, 5], rowA: [0, 1, 2] }[sh] || [];
+  return `<i class="shp${ALLY_SH[sh] ? ' al' : ''}">${Array.from({ length: 6 }, (_, i) => `<b${P.includes(i) ? ' class="on"' : ''}></b>`).join('')}</i>`;
 }
