@@ -10,7 +10,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append('CONSOLE ' + m.text))
         await pg.goto(URL + '?tab=main'); await pg.wait_for_function('window.READY', timeout=15000); await pg.wait_for_timeout(300)
         # 1 大招特写
-        await pg.click('[data-a=fight]'); await pg.evaluate("FIGHT3.B.units.forEach(u=>{if(u.k==='zheng'&&u.side===0)u.rage=100})")
+        await pg.click('[data-a=fight]'); await pg.evaluate("FIGHT3.B.units.forEach(u=>{if(u.k==='zhulong'&&u.side===0)u.rage=100})")
         await pg.wait_for_function('FIGHT3.cut && FIGHT3.cut.t > .3', timeout=20000); await pg.screenshot(path=OUT + '/z_cut.png')
         await pg.wait_for_timeout(900); await pg.screenshot(path=OUT + '/z_after.png')
         # 2 手动

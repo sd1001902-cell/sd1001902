@@ -65,7 +65,7 @@ function cardCanvas3(k, o = {}) {
     c.fillStyle = H3.bai; c.font = `15px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < nm.length; i++) c.fillText(nm[i], bx + 10, by + 12.5 + i * 15.5);
     // 出自哪一经
     const jn = (JING[b.jing] || b.jing); c.fillStyle = 'rgba(58,40,22,.72)'; c.font = `8.5px ${FB}`; for (let i = 0; i < jn.length; i++) c.fillText(jn[i], 14.5, 17 + i * 9.6);
-    const zz = (b.yuan.match(/其状如[^，；。]+/) || [''])[0]; if (zz) { c.font = `9.5px ${FB}`; c.fillStyle = 'rgba(20,12,6,.75)'; c.fillText(zz, W / 2 + .6, H - 21.4); c.fillStyle = 'rgba(250,240,214,.95)'; c.fillText(zz, W / 2, H - 22); }
+    const zz = b.zz || (b.yuan.match(/其状如[^，；。]+/) || [''])[0]; if (zz) { c.font = `9.5px ${FB}`; c.fillStyle = 'rgba(20,12,6,.75)'; c.fillText(zz, W / 2 + .6, H - 21.4); c.fillStyle = 'rgba(250,240,214,.95)'; c.fillText(zz, W / 2, H - 22); }
     // 类型印
     const ty = TYPES[kit ? kit.ty : 'zhan']; c.fillStyle = H3.mo; c.beginPath(); c.arc(21.5, H - 22.5, 12.2, 0, TAU); c.fill(); c.fillStyle = ty[2]; c.beginPath(); c.arc(21.5, H - 22.5, 11, 0, TAU); c.fill(); c.strokeStyle = 'rgba(244,236,217,.85)'; c.lineWidth = .9; c.beginPath(); c.arc(21.5, H - 22.5, 9, 0, TAU); c.stroke();
     c.fillStyle = H3.bai; c.font = `13px ${FT}`; c.fillText(ty[0], 21.5, H - 22);

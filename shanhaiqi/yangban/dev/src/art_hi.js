@@ -115,3 +115,39 @@ ART.qiongqi = (s, t) => {
 };
 Object.assign(ART_SCALE, { jiuwei: .86, dijiang: .9, qiongqi: .88 });
 Object.assign(ART_FRAME, { jiuwei: [-14, -24, .95], dijiang: [0, -12, 1.02], qiongqi: [-4, -14, .98] });
+
+/* ----- 烛龙：钟山之神，人面蛇身，赤色；睁眼是昼，闭眼是夜；口前衔一点烛火 ----- */
+ART.zhulong = (s, t) => {
+  const a = s.atk || 0, sw = Math.sin(t * 1.6) * 3, R1 = FX(s, '#d8402a', '#ff9a7a'), R2 = FX(s, '#8a1c10', '#b04a3a'), Gd = '#f2c85a', op = s.st ? 0 : .45 + a * .55;
+  shadow(-4, 30, 40, 6);
+  // 身子：尾在地上拖着，盘一道弯，再立起来
+  const p = [].concat(cPts(-52, 6, -58, 26, -30, 34, -4, 29, 10), cPts(-4, 29, 22, 24, 30, 8, 10, 4, 10).slice(1), cPts(10, 4, -14, 0, -26, -16 + sw * .3, -8, -30 + sw * .5, 10).slice(1), cPts(-8, -30 + sw * .5, 6, -40 + sw * .6, 12, -44 + sw, 20 + a * 6, -50 + sw - a * 4, 8).slice(1));
+  const n = p.length - 1, wf = u => u < .12 ? 3 + u / .12 * 9 : 12 + Math.sin(Math.min(1, (u - .12) / .88) * Math.PI) * 6 - (u > .8 ? (u - .8) * 22 : 0);
+  brushP(p, u => wf(u) + 3, R2);
+  brushP(p, wf, lgrad(-50, 30, 20, -50, [[0, R2], [.3, R1], [.7, '#e8552f'], [1, R1]]));
+  // 腹下一线金，背上一排焰鬣
+  for (let i = 3; i < n - 1; i += 2) { const [x, y] = p[i], [x2, y2] = p[i + 1], dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy) || 1, w = wf(i / n) / 2; let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }
+    brushP(qPts(x - nx * w * .9, y - ny * w * .9, x - nx * w * .3 + dx * .5, y - ny * w * .3 + dy * .5, x - nx * w * .9 + dx, y - ny * w * .9 + dy, 4), W_LEAF(2), 'rgba(242,200,90,.85)');
+    tuft(x + nx * w * .8, y + ny * w * .8, Math.atan2(ny, nx) - .5 + Math.sin(t * 4 + i) * .15, 9 + (i % 3) * 3, 3.2, i % 4 ? '#f09a4a' : Gd, .2); }
+  tuft(-52, 6, -1.9, 11, 3, Gd, .2); tuft(-52, 6, -2.4, 9, 2.6, '#f09a4a', .2);
+  // 头：披发、双角、人面
+  const hx = 24 + a * 6, hy = -54 + sw - a * 4;
+  for (let i = 0; i < 7; i++) tuft(hx - 6, hy - 6 + i * 2.4, Math.PI + .5 - i * .16 + Math.sin(t * 2 + i) * .08, 22 - i * 1.6, 4, i % 2 ? '#2a1612' : R2, .12);
+  brushP(qPts(hx - 2, hy - 9, hx - 4, hy - 22, hx + 4, hy - 28, 8), W_TAPER(3.4, .6), Gd); brushP(qPts(hx - 3, hy - 17, hx - 9, hy - 21, hx - 10, hy - 27, 6), W_TAPER(2.2, .5), Gd);
+  brushP(qPts(hx + 5, hy - 9, hx + 6, hy - 20, hx + 13, hy - 24, 8), W_TAPER(3, .6), '#d9a94a');
+  c.fillStyle = lgrad(hx - 8, hy - 10, hx + 10, hy + 12, [[0, '#f6e6c8'], [1, '#d9b98a']]); c.beginPath(); c.moveTo(hx - 8, hy - 6); c.bezierCurveTo(hx - 6, hy - 14, hx + 8, hy - 14, hx + 11, hy - 4); c.bezierCurveTo(hx + 13, hy + 2, hx + 10, hy + 9, hx + 5, hy + 12); c.bezierCurveTo(hx - 1, hy + 14, hx - 8, hy + 8, hx - 8, hy - 6); c.fill();
+  brushP(qPts(hx - 8, hy - 6, hx - 7, hy + 6, hx + 2, hy + 13, 8), W_LEAF(1.4), 'rgba(120,60,40,.6)');
+  // 眼：睁开多少看 op（出招时睁到最大）
+  if (op > .05) { glow(hx + 4.5, hy - 2, 9 + a * 6, `rgba(255,200,90,${.5 + a * .4})`); for (const ex of [hx + 1, hx + 7.5]) { c.fillStyle = '#fff6da'; c.beginPath(); c.ellipse(ex, hy - 2, 2.6, 2 * op, 0, 0, TAU); c.fill(); c.fillStyle = '#c8281a'; c.beginPath(); c.ellipse(ex + .3, hy - 2, 1, 1.9 * op, 0, 0, TAU); c.fill(); } }
+  brushP(qPts(hx - 2, hy - 4.6, hx + 1, hy - 5.8, hx + 3.6, hy - 4.4, 5), W_LEAF(1.3), '#2a1612'); brushP(qPts(hx + 5, hy - 4.6, hx + 7.6, hy - 5.8, hx + 10.4, hy - 4, 5), W_LEAF(1.3), '#2a1612');
+  c.fillStyle = '#c8281a'; c.beginPath(); c.arc(hx + 4.4, hy - 8, 1.3, 0, TAU); c.fill();
+  brushP(qPts(hx + 4.6, hy - 1, hx + 6, hy + 2.6, hx + 4.4, hy + 3.4, 5), W_TAPER(.9, .5), 'rgba(120,60,40,.7)');
+  brushP(qPts(hx + 2, hy + 6.6, hx + 5, hy + 7.6 + a * 1.5, hx + 8, hy + 6.4, 5), W_LEAF(1.2 + a * 1.6), '#8a1c10');
+  brushP(qPts(hx + 3, hy + 10, hx + 6, hy + 20, hx + 2, hy + 27, 8), W_TAPER(1.4, .3), '#2a1612'); brushP(qPts(hx + 7, hy + 9, hx + 12, hy + 17, hx + 10, hy + 24, 8), W_TAPER(1.2, .3), '#2a1612');
+  // 口前一点烛火
+  const qx = hx + 17, qy = hy + 4; glow(qx, qy - 4, 12 + a * 8, 'rgba(255,170,70,.6)'); for (let i = 0; i < 3; i++) tuft(qx + (i - 1) * 2, qy, -1.57 + (i - 1) * .3 + Math.sin(t * 6 + i) * .12, 9 + (i === 1 ? 4 : 0) + a * 5, 3.2, i === 1 ? '#fff0c0' : '#f2a03a', .1);
+  if (s.st) stunStars(hx, hy - 30, t);
+};
+ART_FRAME.zhulong = [-6, -24, .9]; ART_SCALE.zhulong = .94;
+// 敌人用的是首领的画，本来就画得大
+for (const k of ['paoxiao', 'huahuai', 'fei', 'jiufeng', 'gu', 'gonggong']) { ART_FRAME[k] = [0, -24, .84]; ART_SCALE[k] = .88; }
