@@ -10,11 +10,12 @@ const ST3 = {
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 4000, atk: 190, def: 270 }, zhan: { hp: 2650, atk: 310, def: 160 }, she: { hp: 2150, atk: 330, def: 120 }, xi: { hp: 2200, atk: 330, def: 120 }, kong: { hp: 2400, atk: 260, def: 140 }, fu: { hp: 2450, atk: 240, def: 140 } };
-const LVG = 1.02, MUL_ATK = .6;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
+const LVG = 1.02, MUL_ATK = .6, MUL_DEF = .5;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
 const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
-  // 妖物的倍数，气血和防御全吃，攻击只吃六成：不然后期妖物一下一个，只有带奶带控的阵容活得下来
-  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)), def: tb.def * m * x * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
+  // 妖物的倍数：气血全吃，攻击只吃六成，防御只吃一半。攻击全吃的话后期妖物一下一个，只有带奶带控的阵容活得下来；
+  // 防御全吃的话伤害按攻击的平方掉，除了神品谁都打不动
+  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
@@ -110,7 +111,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     B.actor = null;
     if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; E({ e: 'st', u: u.id, k, on: 0 }); }
       u.av = u.f.again ? 0 : 1000 / (u.spd * (u.st.frz ? .7 : 1)); u.f.again = 0; }
-    if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .25 && left(0) > left(1)); }   // 打满了手数：对面合起来只剩不到四分之一的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
+    if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .5 && left(0) > left(1)); }   // 打满了手数：对面合起来剩不到一半的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
     if (B.over) E({ e: 'end', win: B.win });
   }
   function act(u, mi, main) {

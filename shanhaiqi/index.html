@@ -2439,11 +2439,12 @@ const ST3 = {
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 4000, atk: 190, def: 270 }, zhan: { hp: 2650, atk: 310, def: 160 }, she: { hp: 2150, atk: 330, def: 120 }, xi: { hp: 2200, atk: 330, def: 120 }, kong: { hp: 2400, atk: 260, def: 140 }, fu: { hp: 2450, atk: 240, def: 140 } };
-const LVG = 1.02, MUL_ATK = .6;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
+const LVG = 1.02, MUL_ATK = .6, MUL_DEF = .5;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
 const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
-  // 妖物的倍数，气血和防御全吃，攻击只吃六成：不然后期妖物一下一个，只有带奶带控的阵容活得下来
-  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)), def: tb.def * m * x * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
+  // 妖物的倍数：气血全吃，攻击只吃六成，防御只吃一半。攻击全吃的话后期妖物一下一个，只有带奶带控的阵容活得下来；
+  // 防御全吃的话伤害按攻击的平方掉，除了神品谁都打不动
+  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
@@ -2539,7 +2540,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     B.actor = null;
     if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; E({ e: 'st', u: u.id, k, on: 0 }); }
       u.av = u.f.again ? 0 : 1000 / (u.spd * (u.st.frz ? .7 : 1)); u.f.again = 0; }
-    if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .25 && left(0) > left(1)); }   // 打满了手数：对面合起来只剩不到四分之一的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
+    if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .5 && left(0) > left(1)); }   // 打满了手数：对面合起来剩不到一半的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
     if (B.over) E({ e: 'end', win: B.win });
   }
   function act(u, mi, main) {
@@ -3553,9 +3554,10 @@ function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || 
 const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.length)]);
 // 每章妖物的强度倍数 [普通关, 精英关, 首领关]。等级只涨一点点了，妖物是照「玩到这一章的人手里大概有什么」定的强度。
 // 怎么量的：tools/journey.js … pace 让七个不同运气的号照进度表玩（一天一上线，把每天的事做完），记下打每一章之前的队伍；
-// tools/cal10.js main 再看这七支队伍各能扛多大的倍数，取第三弱的那个。第十一章起照量出来的用；
-// 前十章是往下压过的（第四章压到六成，一路松到第十章九成），前三章更低：新号、运气差的号前半程不卡。每章开头几关再松两成。
-const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1, 1.6, 1.4], [1.6, 2.1, 2.2], [2.1, 2.4, 1.8], [3, 3.8, 3.6], [4.5, 4.4, 2.9], [6, 6.2, 3.4], [6.8, 6.8, 5.2], [9.5, 9.7, 5.7], [10.64, 10.03, 5.01], [9.25, 7.01, 5.28], [5.72, 7.04, 4.4], [4.68, 6.26, 4.27], [6.78, 5.9, 5.02]];
+// tools/cal10.js main 再看这七支队伍各能扛多大的倍数，取第三弱的那个；前十章往下压过（第四章压到六成，一路松到第十章九成），前三章更低。
+// 第六章起还要过一道「流派线」（tools/cal10.js arch）：七个流派照这一章该有的养成各能扛多少，取第四强的——至少四套流派过得去。两个数取小的。
+// 每章开头几关再松两成。
+const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1, 1.6, 1.4], [1.7, 2.2, 2.3], [2.2, 2.6, 1.9], [3.1, 3.7, 3.2], [4.7, 5.2, 3], [6.5, 6.95, 3.3], [5.8, 8.2, 4.5], [10.8, 9.8, 7.3], [11.8, 10.9, 4.5], [8.1, 7.4, 4.85], [4.8, 5.1, 3.75], [4.6, 5.8, 3.5], [5.3, 5.5, 3.7]];
 function mainStage(i) {
   const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : i < 90 ? 40 + Math.round((i - 30) * .55) : 73 + Math.round((i - 90) * .45), adv = ci < 9 ? Math.floor(ci / 3) : ci < 11 ? 2 : 3;   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
@@ -3573,7 +3575,7 @@ const TOWER_N = 300, ALL_MON = Object.keys(MONS), T_BOSS = ['huahuai', 'gu', 'pa
 const flankOf = (r, n, pool) => { const L = pool.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : pool, n, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };
 const back2Of = (r, pool) => { const L = pool.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'); return pickN(L.length ? L : pool, 2, r).map((k, q) => ({ k, row: 1, col: q * 2 })); };
 const lerpT = (T, x) => { const i = Math.max(0, Math.min(T.length - 2, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)); return T[i] + (T[i + 1] - T[i]) * f; };
-const TOWER_MUL = [.8, 1.8, 2.3, 3, 3.2, 3.4, 3.4, 3, 4.2, 4.8, 4.6];   // 每三十层一个点，中间连直线。tools/cal10.js tower 量的
+const TOWER_MUL = [.8, 1.8, 2.4, 3, 3.3, 3.5, 3.5, 2.8, 4.6, 5.2, 5.4];   // 每三十层一个点，中间连直线。tools/cal10.js tower 量的
 // 不周山：三百层。前三十层照旧；往上每十层一个首领、逢五一个精英，一百九十层妖物满级，再往上靠倍数涨
 function towerStage(f) {
   const r = rng(f * 977 + 3), boss = f % 10 === 9, pool = f < 30 ? ALL_MON.slice(0, 30) : ALL_MON;
@@ -3586,7 +3588,7 @@ function winTower(f) { const st = towerStage(f), first = f === S.tower, out = { 
 const LAND3 = { fire: ['丹穴', ['huoshu', 'yelang', 'shanxiao', 'yezhu']], ice: ['弱水', ['shuigui', 'shujing', 'baigu', 'guiya']], thunder: ['雷泽', ['zhunv', 'shijing', 'yelang', 'guiya']], wind: ['风穴', ['dushe', 'hama', 'jiangshi', 'zhiren']] };
 /* ---------- 归墟：没有底。每下一重妖物强一点，带「天象」；每五重一个首领 ---------- */
 const AFFIX = [['狂', '妖物怒气起手六成', { rage: 60 }], ['坚', '妖物气血多五成', { hpx: 1.5 }], ['疾', '妖物出手快两成', { spdx: 1.2 }], ['凶', '妖物攻击高两成半', { atkx: 1.25 }]];
-const ABYSS_MUL = [1.2, 3, 3.6, 7, 8.5, 6, 6.5, 4.5, 4];   // 每十二重一个点，九十六重以后每重再涨千分之六
+const ABYSS_MUL = [1.3, 3.4, 3.4, 8, 10, 7, 7.2, 5.4, 5];   // 每十二重一个点，九十六重以后每重再涨千分之六
 function abyssStage(d) {
   const r = rng(d * 613 + 11), boss = d % 5 === 4, lv = Math.min(100, 40 + Math.round(d * .6)), adv = Math.min(5, Math.floor(d / 20)), mul = lerpT(ABYSS_MUL, Math.min(8, d / 12)) * (d > 96 ? 1 + (d - 96) * .006 : 1), afs = [AFFIX[d % 4]].concat(d >= 20 && Math.floor(d / 4) % 4 !== d % 4 ? [AFFIX[Math.floor(d / 4) % 4]] : []);
   const bk = boss ? T_BOSS[Math.floor(r() * T_BOSS.length)] : null, ek = T_ELITE[Math.floor(r() * T_ELITE.length)];
@@ -3595,13 +3597,13 @@ function abyssStage(d) {
 function winAbyss(d) { const st = abyssStage(d), first = d === S.abyss, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.abyss++; S.fu += out.fu; S.hun += out.hun; out.yu = st.rew.yu; S.yu += out.yu; if (st.boss) out.souls = dropSouls(1, st.star, st.star + 1); } out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 悬赏：每天三张榜，一易一中一难。首领从打过的章节里挑，等级跟着契主走 ---------- */
 const SOUL_OPEN = 20;
-const BOUNTY_M = [[1, .9, .6], [1.4, 1.3, .8], [1.6, 1.3, .8], [2, 1.5, 1], [2, 1.9, 1], [2.6, 1.8, 1.5], [3.2, 3.1, 1.6], [2.97, 3.31, 1.83], [3.02, 2.64, 1.3], [4.99, 3.1, 1.63], [4.11, 4.2, 1.92], [3.72, 3.31, 3.02], [5.01, 3.46, 2.14], [5.05, 3.78, 3.03], [4.18, 3.95, 3.35]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
+const BOUNTY_M = [[1, .9, .6], [1.4, 1.3, .8], [1.6, 1.3, .8], [2, 1.5, 1], [2, 1.9, 1], [2.6, 1.7, 1.5], [3.2, 3.2, 1.4], [2.7, 2.7, 1.3], [2.8, 2.1, 1.25], [4.4, 2.9, 1.5], [3.7, 3.8, 1.7], [3.4, 2.75, 1.75], [4.1, 2.9, 2], [5, 3.4, 2.3], [4.4, 2.8, 2.4]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
 function bountyStage(i) {
   const r = rng(S.day * 31 + i * 7 + 1), nc = Math.max(1, Math.min(CH3.length, Math.floor(S.main / 10))), C = CH3[Math.floor(r() * nc)], lv = Math.max(5, S.lv + [-3, 0, 2][i]), adv = Math.min(5, Math.floor(nc / 3) + (i === 2 ? 1 : 0));
   const team = [{ k: C.boss, row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, C.mons), i ? flankOf(r, i, C.mons) : [], i === 2 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { bi: i, boss: 1, lv, title: `${BK[C.boss].n} · 悬赏`, n: ['易', '中', '难'][i], team, mul: BOUNTY_M[nc - 1][i], hpx: 1.8, star: S.main >= SOUL_OPEN ? starAt(S.main / 10) : 0, rew: { yu: [10, 20, 40][i], fu: [1, 2, 3][i], hun: [5, 10, 20][i], exp: Math.round(G3.expNeed(Math.min(99, S.lv)) * [.15, .25, .4][i]) } }; }
 function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.bounty[i] = 1; S.fu += out.fu; S.hun += out.hun; if (st.star) { out.yu = st.rew.yu; S.yu += out.yu; out.souls = dropSouls(i === 2 ? 2 : 1, st.star, st.star + 1); } } out.ups = addExp(out.exp); save3(); return out; }
-const LAND_MUL = [.9, .85, 1.1, 1.2, 2, 3.2, 4.5, 5.5, 7, 8.5];
+const LAND_MUL = [.9, .85, 1.1, 1.2, 2.2, 3.5, 5, 5.5, 8, 8.5];
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = 4 + L * 4; return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: LAND_MUL[L], hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
 function sweepLand(mk) { const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }
@@ -3658,7 +3660,7 @@ function grantSouls() { const p = S.main / 10, ks = S.team.map(t => t.k).concat(
 function gearAll(star, lv) { S.souls = []; for (const k of Object.keys(S.own)) suitUp(k, star, lv); S.soulGift = 1; S.seen.intro = 1; save3(); }
 /* ---------- 御魂副本：相柳之渊，十层。层数越高掉的星越高；能指定求哪一种 ---------- */
 const SOUL_FN = 10, soulOpenAt = f => SOUL_OPEN + f * 13, SOUL_STAR = [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6], [6, 6]];
-const SOUL_MUL = [.9, 1.8, 2.2, 3, 4.5, 5.5, 5.5, 6, 5.5, 5];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
+const SOUL_MUL = [.9, 2, 2.3, 3, 5.5, 6.5, 5, 6.5, 4.7, 3.6];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
 function soulStage(f) { const r = rng(f * 71 + 5), adv = Math.min(4, Math.floor(f / 2)), pool = ALL_MON.slice(f * 4, f * 4 + 26);
   const team = [{ k: 'xiangliu', row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, pool), flankOf(r, f < 3 ? 1 : 2, pool)).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { sf: f, boss: 1, lv: 28 + f * 7, title: `相柳之渊 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: SOUL_MUL[f], hpx: 1.8, star: SOUL_STAR[f], yu: 20 + f * 8 }; }
@@ -4523,7 +4525,7 @@ function chalArena() { const A = S.arena, t = arenaTier(A.r), nx = ARENA_T[t + 1
 
 /* ---------- 山海游：一趟十二场，气血带着走，每赢一场三选一拿个加持；谁倒下了这一趟就不能再上 ---------- */
 const ROGUE_OPEN = 50, ROGUE_N = 12, ROGUE_K = [.7, .75, .8, .95, .85, .9, .95, 1.1, 1, 1.05, 1.1, 1.25];
-const ROGUE_M = [1.1, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3, 4.1, 4.6, 5.2, 5.4, 5.4, 5.3, 6];   // 出发时打完了第几章，妖物就按哪一格的倍数。tools/sim9.js rcal 量的：只靠上阵的六只，平均能走到第八九场
+const ROGUE_M = [1.1, 1.6, 1.8, 2, 2.3, 2.7, 2.6, 2.8, 3.6, 4.6, 5.6, 5, 5.4, 5.5, 6.2];   // 出发时打完了第几章，妖物就按哪一格的倍数。tools/sim9.js rcal 量的：只靠上阵的六只，平均能走到第八九场
 const BLESS = { atk: ['锐', '攻击 +15%'], hp: ['厚', '气血上限 +20%'], spd: ['疾', '速度 +8%'], crit: ['狠', '暴击 +12%'], cdmg: ['裂', '暴击伤害 +30%'], def: ['坚', '防御 +30%'], rage: ['怒', '开场怒气 +30'], sh: ['护', '开场身上一层盾，顶气血的一成半'], regen: ['养', '每打赢一场，活着的回一成半气血'], heal: ['愈', '马上：活着的回四成气血'], rev: ['苏', '马上：倒下的都站起来，带四成气血'] };
 function rogueNew() { S.rogue = { day: S.day, node: 0, seed: Math.floor(Math.random() * 1e9), hp: {}, bl: [], pick: null, over: 0, team: S.team.map(t => ({ ...t })), p: S.main / 10, lv: S.lv }; save3(); }
 const rogueBl = () => { const b = { atk: 0, hp: 0, spd: 0, crit: 0, cdmg: 0, def: 0, rage: 0, sh: 0, regen: 0 }, V = { atk: .15, hp: .2, spd: .08, crit: .12, cdmg: .3, def: .3, rage: 30, sh: .15, regen: .15 }; for (const k of S.rogue.bl) if (k in b) b[k] += V[k]; return b; };
@@ -4714,9 +4716,9 @@ function startFight() {
       if (mode === 'arena') { const o = endArena(st.ar, win); return { h4: win ? '赢了' + st.who : '输给了' + st.who, html: `<p class="rw">积分 ${o.d > 0 ? '+' : ''}${o.d}，现在 ${S.arena.r} 分 · ${ARENA_N[arenaTier(S.arena.r)]}</p>${o.up ? `<p class="rw up">升到「${ARENA_N[o.up]}」</p>` : ''}${win ? rewHTML(o) : ''}`, btns: bk }; }
       if (mode === 'rogue') { const o = endRogue(win, B), G = S.rogue; return { h4: win ? '打赢了' : '这几只倒下了', html: win ? rewHTML(o) + (G.over === 2 ? '<p class="rw up">十二场都走完了</p>' : '<p class="rw">回去挑一个加持</p>') : `<p class="rw">${G.over ? '能上的都倒下了，这一趟到此为止。' : '倒下的这一趟不能再上。换别的异兽再打这一场。'}</p>`, btns: bk }; }
       const full = B.turn >= (st.maxTurn || 160) && mode !== 'raid';   // 打满了手数
-      if (!win && mode !== 'arena' && mode !== 'rogue') return { h4: full ? '打满一百六十手，没拿下' : '', html: `<p class="rw">${full ? '拖满了手数：对面还剩四分之一以上的气血，就算没打过。伤害不够，给打手换攻击、暴击的御魂。' : S.main >= SOUL_OPEN ? '先看御魂：四个位置穿齐了没有、强化了没有（相柳之渊掉）。再看进阶、站位，或者换个流派。' : '有契印了去进阶，材料够了升技能；也可以换个站位、换个流派，或者再抽几只。'}</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
+      if (!win && mode !== 'arena' && mode !== 'rogue') return { h4: full ? '打满一百六十手，没拿下' : '', html: `<p class="rw">${full ? '拖满了手数：对面还剩一半以上的气血，或者剩得比你多，就算没打过。伤害不够，给打手换攻击、暴击的御魂。' : S.main >= SOUL_OPEN ? '先看御魂：四个位置穿齐了没有、强化了没有（相柳之渊掉）。再看进阶、站位，或者换个流派。' : '有契印了去进阶，材料够了升技能；也可以换个站位、换个流派，或者再抽几只。'}</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
       const o = M.win(st); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci;
-      return { h4: full ? '打满一百六十手，对面只剩一口气，算赢' : '', html: rewHTML(o), btns: `<button class="btn" data-f="back">回去</button>${M.more(st) ? `<button class="btn red" data-f="next">${M.nx}</button>` : ''}` };
+      return { h4: full ? '打满一百六十手，对面剩得比你少，算赢' : '', html: rewHTML(o), btns: `<button class="btn" data-f="back">回去</button>${M.more(st) ? `<button class="btn red" data-f="next">${M.nx}</button>` : ''}` };
     },
     next() { if (after('next')) return; enter(mode, M.next(st)); },
     back() { if (after('back')) return; BZ = null; render(); if (mode === 'rogue') openBless(); },

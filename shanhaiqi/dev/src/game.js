@@ -123,9 +123,10 @@ function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || 
 const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.length)]);
 // 每章妖物的强度倍数 [普通关, 精英关, 首领关]。等级只涨一点点了，妖物是照「玩到这一章的人手里大概有什么」定的强度。
 // 怎么量的：tools/journey.js … pace 让七个不同运气的号照进度表玩（一天一上线，把每天的事做完），记下打每一章之前的队伍；
-// tools/cal10.js main 再看这七支队伍各能扛多大的倍数，取第三弱的那个。第十一章起照量出来的用；
-// 前十章是往下压过的（第四章压到六成，一路松到第十章九成），前三章更低：新号、运气差的号前半程不卡。每章开头几关再松两成。
-const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1, 1.6, 1.4], [1.6, 2.1, 2.2], [2.1, 2.4, 1.8], [3, 3.8, 3.6], [4.5, 4.4, 2.9], [6, 6.2, 3.4], [6.8, 6.8, 5.2], [9.5, 9.7, 5.7], [10.64, 10.03, 5.01], [9.25, 7.01, 5.28], [5.72, 7.04, 4.4], [4.68, 6.26, 4.27], [6.78, 5.9, 5.02]];
+// tools/cal10.js main 再看这七支队伍各能扛多大的倍数，取第三弱的那个；前十章往下压过（第四章压到六成，一路松到第十章九成），前三章更低。
+// 第六章起还要过一道「流派线」（tools/cal10.js arch）：七个流派照这一章该有的养成各能扛多少，取第四强的——至少四套流派过得去。两个数取小的。
+// 每章开头几关再松两成。
+const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1, 1.6, 1.4], [1.7, 2.2, 2.3], [2.2, 2.6, 1.9], [3.1, 3.7, 3.2], [4.7, 5.2, 3], [6.5, 6.95, 3.3], [5.8, 8.2, 4.5], [10.8, 9.8, 7.3], [11.8, 10.9, 4.5], [8.1, 7.4, 4.85], [4.8, 5.1, 3.75], [4.6, 5.8, 3.5], [5.3, 5.5, 3.7]];
 function mainStage(i) {
   const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : i < 90 ? 40 + Math.round((i - 30) * .55) : 73 + Math.round((i - 90) * .45), adv = ci < 9 ? Math.floor(ci / 3) : ci < 11 ? 2 : 3;   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
@@ -143,7 +144,7 @@ const TOWER_N = 300, ALL_MON = Object.keys(MONS), T_BOSS = ['huahuai', 'gu', 'pa
 const flankOf = (r, n, pool) => { const L = pool.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : pool, n, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };
 const back2Of = (r, pool) => { const L = pool.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'); return pickN(L.length ? L : pool, 2, r).map((k, q) => ({ k, row: 1, col: q * 2 })); };
 const lerpT = (T, x) => { const i = Math.max(0, Math.min(T.length - 2, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)); return T[i] + (T[i + 1] - T[i]) * f; };
-const TOWER_MUL = [.8, 1.8, 2.3, 3, 3.2, 3.4, 3.4, 3, 4.2, 4.8, 4.6];   // 每三十层一个点，中间连直线。tools/cal10.js tower 量的
+const TOWER_MUL = [.8, 1.8, 2.4, 3, 3.3, 3.5, 3.5, 2.8, 4.6, 5.2, 5.4];   // 每三十层一个点，中间连直线。tools/cal10.js tower 量的
 // 不周山：三百层。前三十层照旧；往上每十层一个首领、逢五一个精英，一百九十层妖物满级，再往上靠倍数涨
 function towerStage(f) {
   const r = rng(f * 977 + 3), boss = f % 10 === 9, pool = f < 30 ? ALL_MON.slice(0, 30) : ALL_MON;
@@ -156,7 +157,7 @@ function winTower(f) { const st = towerStage(f), first = f === S.tower, out = { 
 const LAND3 = { fire: ['丹穴', ['huoshu', 'yelang', 'shanxiao', 'yezhu']], ice: ['弱水', ['shuigui', 'shujing', 'baigu', 'guiya']], thunder: ['雷泽', ['zhunv', 'shijing', 'yelang', 'guiya']], wind: ['风穴', ['dushe', 'hama', 'jiangshi', 'zhiren']] };
 /* ---------- 归墟：没有底。每下一重妖物强一点，带「天象」；每五重一个首领 ---------- */
 const AFFIX = [['狂', '妖物怒气起手六成', { rage: 60 }], ['坚', '妖物气血多五成', { hpx: 1.5 }], ['疾', '妖物出手快两成', { spdx: 1.2 }], ['凶', '妖物攻击高两成半', { atkx: 1.25 }]];
-const ABYSS_MUL = [1.2, 3, 3.6, 7, 8.5, 6, 6.5, 4.5, 4];   // 每十二重一个点，九十六重以后每重再涨千分之六
+const ABYSS_MUL = [1.3, 3.4, 3.4, 8, 10, 7, 7.2, 5.4, 5];   // 每十二重一个点，九十六重以后每重再涨千分之六
 function abyssStage(d) {
   const r = rng(d * 613 + 11), boss = d % 5 === 4, lv = Math.min(100, 40 + Math.round(d * .6)), adv = Math.min(5, Math.floor(d / 20)), mul = lerpT(ABYSS_MUL, Math.min(8, d / 12)) * (d > 96 ? 1 + (d - 96) * .006 : 1), afs = [AFFIX[d % 4]].concat(d >= 20 && Math.floor(d / 4) % 4 !== d % 4 ? [AFFIX[Math.floor(d / 4) % 4]] : []);
   const bk = boss ? T_BOSS[Math.floor(r() * T_BOSS.length)] : null, ek = T_ELITE[Math.floor(r() * T_ELITE.length)];
@@ -165,13 +166,13 @@ function abyssStage(d) {
 function winAbyss(d) { const st = abyssStage(d), first = d === S.abyss, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.abyss++; S.fu += out.fu; S.hun += out.hun; out.yu = st.rew.yu; S.yu += out.yu; if (st.boss) out.souls = dropSouls(1, st.star, st.star + 1); } out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 悬赏：每天三张榜，一易一中一难。首领从打过的章节里挑，等级跟着契主走 ---------- */
 const SOUL_OPEN = 20;
-const BOUNTY_M = [[1, .9, .6], [1.4, 1.3, .8], [1.6, 1.3, .8], [2, 1.5, 1], [2, 1.9, 1], [2.6, 1.8, 1.5], [3.2, 3.1, 1.6], [2.97, 3.31, 1.83], [3.02, 2.64, 1.3], [4.99, 3.1, 1.63], [4.11, 4.2, 1.92], [3.72, 3.31, 3.02], [5.01, 3.46, 2.14], [5.05, 3.78, 3.03], [4.18, 3.95, 3.35]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
+const BOUNTY_M = [[1, .9, .6], [1.4, 1.3, .8], [1.6, 1.3, .8], [2, 1.5, 1], [2, 1.9, 1], [2.6, 1.7, 1.5], [3.2, 3.2, 1.4], [2.7, 2.7, 1.3], [2.8, 2.1, 1.25], [4.4, 2.9, 1.5], [3.7, 3.8, 1.7], [3.4, 2.75, 1.75], [4.1, 2.9, 2], [5, 3.4, 2.3], [4.4, 2.8, 2.4]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
 function bountyStage(i) {
   const r = rng(S.day * 31 + i * 7 + 1), nc = Math.max(1, Math.min(CH3.length, Math.floor(S.main / 10))), C = CH3[Math.floor(r() * nc)], lv = Math.max(5, S.lv + [-3, 0, 2][i]), adv = Math.min(5, Math.floor(nc / 3) + (i === 2 ? 1 : 0));
   const team = [{ k: C.boss, row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, C.mons), i ? flankOf(r, i, C.mons) : [], i === 2 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { bi: i, boss: 1, lv, title: `${BK[C.boss].n} · 悬赏`, n: ['易', '中', '难'][i], team, mul: BOUNTY_M[nc - 1][i], hpx: 1.8, star: S.main >= SOUL_OPEN ? starAt(S.main / 10) : 0, rew: { yu: [10, 20, 40][i], fu: [1, 2, 3][i], hun: [5, 10, 20][i], exp: Math.round(G3.expNeed(Math.min(99, S.lv)) * [.15, .25, .4][i]) } }; }
 function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.bounty[i] = 1; S.fu += out.fu; S.hun += out.hun; if (st.star) { out.yu = st.rew.yu; S.yu += out.yu; out.souls = dropSouls(i === 2 ? 2 : 1, st.star, st.star + 1); } } out.ups = addExp(out.exp); save3(); return out; }
-const LAND_MUL = [.9, .85, 1.1, 1.2, 2, 3.2, 4.5, 5.5, 7, 8.5];
+const LAND_MUL = [.9, .85, 1.1, 1.2, 2.2, 3.5, 5, 5.5, 8, 8.5];
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = 4 + L * 4; return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: LAND_MUL[L], hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
 function sweepLand(mk) { const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }
@@ -228,7 +229,7 @@ function grantSouls() { const p = S.main / 10, ks = S.team.map(t => t.k).concat(
 function gearAll(star, lv) { S.souls = []; for (const k of Object.keys(S.own)) suitUp(k, star, lv); S.soulGift = 1; S.seen.intro = 1; save3(); }
 /* ---------- 御魂副本：相柳之渊，十层。层数越高掉的星越高；能指定求哪一种 ---------- */
 const SOUL_FN = 10, soulOpenAt = f => SOUL_OPEN + f * 13, SOUL_STAR = [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6], [6, 6]];
-const SOUL_MUL = [.9, 1.8, 2.2, 3, 4.5, 5.5, 5.5, 6, 5.5, 5];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
+const SOUL_MUL = [.9, 2, 2.3, 3, 5.5, 6.5, 5, 6.5, 4.7, 3.6];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
 function soulStage(f) { const r = rng(f * 71 + 5), adv = Math.min(4, Math.floor(f / 2)), pool = ALL_MON.slice(f * 4, f * 4 + 26);
   const team = [{ k: 'xiangliu', row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, pool), flankOf(r, f < 3 ? 1 : 2, pool)).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { sf: f, boss: 1, lv: 28 + f * 7, title: `相柳之渊 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: SOUL_MUL[f], hpx: 1.8, star: SOUL_STAR[f], yu: 20 + f * 8 }; }
