@@ -1,0 +1,169 @@
+/* ================= 页面：山海图、异兽、召唤、主线、挑战、布阵、卡详情、设置 ================= */
+let TAB = 'home', SEL = null, BZ = null, CHV = 0;      // BZ：正在排阵准备打的那一关 {mode, st}
+const $ = s => document.querySelector(s);
+const saveYB = () => save3();                           // fight3.js 里改了设置会叫它
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+const dots = n => '●'.repeat(n) + '○'.repeat(G3.advMax - n);
+const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join('　');
+
+function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear" data-a="set" aria-label="设置">设</button>`; }
+function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv), gacha: S.free > 0 || S.fu >= 10 };
+  $('#tabs').innerHTML = [['home', '居', '山海图'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['main', '征', '主线'], ['chal', '塔', '挑战']].map(([k, ch, n]) => `<button data-tab="${k}" class="${TAB === k && !BZ ? 'on' : ''}"><b>${ch}</b>${n}${red[k] ? '<i class="dot"></i>' : ''}</button>`).join(''); }
+function render() { daily3(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
+
+/* ---------- 山海图 ---------- */
+function pageHome(m) {
+  const p = idlePending(), nx = S.main < MAIN_N ? mainStage(S.main) : null;
+  m.innerHTML = `<div class="home"><div class="scene"><canvas id="homeCv"></canvas><div class="hint">点一只异兽看看</div></div>
+    <div class="dock"><button class="tile" data-a="idle"><img src="${iconURL('ding')}" alt=""><span><b>挂机</b><small>${p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600)}</small></span>${p.exp > 30 ? '<i class="dot"></i>' : ''}</button>
+    <button class="tile" data-a="gofree"><img src="${iconURL('fu')}" alt=""><span><b>免费抽</b><small>${S.free ? '还有 ' + S.free + ' 次' : '明天再来'}</small></span>${S.free ? '<i class="dot"></i>' : ''}</button>
+    <button class="tile" data-tab="chal"><img src="${iconURL('men')}" alt=""><span><b>秘境</b><small>还剩 ${S.tries} 次</small></span></button></div>
+    <button class="go" data-a="gomain"><b>主线</b><span>${nx ? nx.code + ' · ' + nx.n : '三章都打完了'}</span></button></div>`;
+  HOME3.mount($('#homeCv'), S.team.map(t => t.k), openCard);
+}
+/* ---------- 异兽 ---------- */
+function pageBeast(m) {
+  const ks = POOL3.slice().sort((a, b) => (S.own[b] ? 1e9 + power3(b) : BK[b].r) - (S.own[a] ? 1e9 + power3(a) : BK[a].r));
+  m.innerHTML = `<div class="page"><div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length}</small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>
+    <div class="cards">${ks.map(k => { const o = S.own[k]; return `<button class="card r${BK[k].r}${o ? '' : ' no'}" data-card="${k}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})" aria-label="${BK[k].n}">${o ? `<i class="adv">${dots(o.adv)}</i>${canAdv(k) ? '<i class="dot"></i>' : ''}` : '<i class="lk">未得</i>'}</button>`; }).join('')}</div></div>`;
+}
+function openCard(k) {
+  const b = BK[k], kit = KITS[k], ty = TYPES[kit.ty], o = !b.foe && S.own[k], st = gridStats({ k, lv: S.lv, adv: o ? o.adv : 0 }), nd = o && advNeed(k);
+  const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
+  $('#sheet').innerHTML = `<div class="sh"><div class="hd"><div class="card r${b.r}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})"></div><div class="inf"><h2>${b.n}</h2><div class="py">${b.py || (b.foe ? '妖物' : '')}</div>
+    <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
+    <div class="bd">${adv}<div class="st3"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span></div>
+    <div class="mv"><i class="tl">天赋</i><div><b>${kit.tal.n}</b><p>${kit.tal.d}</p></div></div>
+    ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 怒气满了放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p></div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}</small></button>` : ''}</div>`).join('')}</div>
+    <button class="x" data-a="close">合上</button></div>`;
+  $('#sheet').classList.add('on');
+}
+function closeSheet() { $('#sheet').classList.remove('on'); $('#sheet').innerHTML = ''; }
+// 一段话：点一下往下走
+function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTML = `<div class="dlg" data-a="saynext"><p>${lines[i]}</p><em>${i < lines.length - 1 ? '点一下继续' : '点一下开始'}</em></div>`; $('#sheet').classList.add('on'); }; say.next = () => { if (++i >= lines.length) { say.next = null; closeSheet(); if (done) done(); } else show(); }; show(); }
+
+/* ---------- 召唤 ---------- */
+function pageGacha(m) {
+  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品核心 · 最难出</small><b>穷奇　烛龙</b></div></div>
+    <div class="rates">凡 79.5%　灵 18%　神 2.5%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵　再 ${G3.pity60 - S.pity[1]} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
+    <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
+  const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .4, h * .5), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
+  onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
+    for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
+    for (const [k, dx, rot] of [['qiongqi', -cw * .54, -.1], ['zhulong', cw * .54, .1]]) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
+}
+function showPull(res) {
+  $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
+  $('#sheet').classList.add('on'); SND.play(res.some(x => x.r === 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');
+}
+/* ---------- 主线 ---------- */
+const stgHTML = (st, act, arg, state, note) => `<button class="stg${state === 1 ? ' done' : state === 2 ? ' cur' : ''}${st.boss ? ' boss' : ''}" data-a="${act}" ${arg} ${state === 0 ? 'disabled' : ''}><i class="no">${st.code || st.n}</i><span><b>${st.code ? st.n : st.title.split(' · ')[0]}</b><small>${note || (st.boss ? '首领 · ' + BK[st.team[0].k].n : st.elite ? '精英' : '妖物') + ' · ' + st.lv + ' 级'}</small></span><span class="tk">${st.team.slice(0, 5).map(t => `<img src="${tokenURL3(t.k, 1)}" alt="">`).join('')}</span>${state === 1 ? '<em>已过</em>' : state === 0 ? '<em>未开</em>' : ''}</button>`;
+function pageMain(m) {
+  const ci = Math.min(CHV, Math.floor(Math.min(S.main, MAIN_N - 1) / 10)), C = CH3[ci];
+  m.innerHTML = `<div class="page"><div class="chtabs">${CH3.map((x, i) => `<button class="hb${i === ci ? ' on' : ''}" data-a="ch" data-i="${i}" ${i * 10 > S.main ? 'disabled' : ''}>${x.n}</button>`).join('')}</div><div class="h1">${C.n} <small>${C.sub} · 打过首领送${BK[C.gift].n}</small></div>
+    <div class="stgs">${Array.from({ length: 10 }, (_, j) => { const i = ci * 10 + j; return stgHTML(mainStage(i), 'stage', `data-i="${i}"`, i < S.main ? 1 : i === S.main ? 2 : 0); }).join('')}</div></div>`;
+  const cur = m.querySelector('.stg.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+}
+/* ---------- 挑战：不周山、秘境 ---------- */
+function pageChal(m) {
+  const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, tOpen = S.main >= 10, lOpen = S.main >= 4;
+  m.innerHTML = `<div class="page"><div class="h1">不周山 <small>三十层，每十层一个首领</small></div>
+    ${ts ? stgHTML(ts, 'tower', '', tOpen ? 2 : 0, tOpen ? '' : '打过南山经的首领后开') : '<div class="tip">三十层都登顶了</div>'}
+    <div class="h1" style="margin-top:16px">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
+    <div class="lands">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="land"><i style="background:${MAT_C[mk]}">${LAND3[mk][0][0]}</i><span><b>${LAND3[mk][0]}</b><small>${MAT_N[mk]} · 现有 ${S.mats[mk]} · 打到第 ${L} 层</small></span><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${lOpen && S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div>`; }).join('')}</div>${lOpen ? '' : '<div class="tip">秘境在主线一之四打过以后开</div>'}</div>`;
+}
+/* ---------- 布阵 ---------- */
+function pageBZ(m) {
+  const F = BZ.st, T = S.team, pre = PRESETS.map((p, i) => [p, i]).filter(([p]) => p.team.every(t => S.own[t.k]));
+  const cell = (list, row, col, foe) => { const s = list.find(v => v.row === row && v.col === col), ty = s && TYPES[KITS[s.k].ty];
+    return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}${s && s.boss ? ' bs' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
+  const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前排', '后排'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
+  const bench = Object.keys(S.own).sort((a, b) => power3(b) - power3(a));
+  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>妖物 ${F.lv} 级，你 ${S.lv} 级。点敌人能看它的本事</small></div><button class="hb" data-a="bzback">返回</button></div>
+    <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
+    <div class="tip">${SEL ? (SEL.k ? `选了${BK[SEL.k].n}：点一个格子放上去；再点它一下是下阵` : '点下面一只异兽放进这一格，或者点另一格换位置') : `点格子或者点异兽来排阵，最多五只（现在 ${T.length} 只）`}</div>
+    ${pre.length ? `<div class="pre"><span>流派</span>${pre.map(([p, i]) => `<button class="hb" data-a="pre" data-i="${i}">${p.n}</button>`).join('')}</div>` : ''}
+    <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}" data-bench="${k}"><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${BK[k].n}</small></button>`; }).join('')}</div>
+    <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn" data-a="look">看本事</button><button class="btn red" data-a="fight">出战</button></div></div>`;
+}
+function place(k, row, col) {
+  const T = S.team, occ = T.find(s => s.row === row && s.col === col), me = T.find(s => s.k === k);
+  if (me) { if (occ && occ !== me) { occ.row = me.row; occ.col = me.col; } me.row = row; me.col = col; }
+  else if (occ) occ.k = k; else if (T.length < 5) T.push({ k, row, col }); else return toast('已经上了五只，先点一只换下来');
+  save3();
+}
+function clickCell(row, col) {
+  if (SEL && SEL.k) { place(SEL.k, row, col); SEL = null; }
+  else if (SEL) { if (SEL.row === row && SEL.col === col) SEL = null; else { const a = S.team.find(s => s.row === SEL.row && s.col === SEL.col), b = S.team.find(s => s.row === row && s.col === col); if (a) { a.row = row; a.col = col; } if (b) { b.row = SEL.row; b.col = SEL.col; } SEL = null; save3(); } }
+  else SEL = { row, col };
+}
+function clickBench(k) {
+  if (SEL && !SEL.k) { place(k, SEL.row, SEL.col); SEL = null; }
+  else if (SEL && SEL.k === k) { const i = S.team.findIndex(s => s.k === k); if (i >= 0) { S.team.splice(i, 1); save3(); } SEL = null; }
+  else SEL = { k };
+}
+// 进一关：第一次进这一章先说两句
+function enter(mode, st) { const go = () => { BZ = { mode, st }; SEL = null; if (!S.team.length) S.team = bestTeam(); render(); }; if (mode === 'main' && st.j === 0 && !S.seen['ch' + st.ci]) { S.seen['ch' + st.ci] = 1; save3(); say(CH3[st.ci].say, go); } else go(); }
+function startFight() {
+  const { mode, st } = BZ;
+  FIGHT3.open(S.team.map(spec3), st, {
+    result(win) {
+      if (!win) return { html: `<p class="rw">等级不够就去挂机、打秘境；有契印了去进阶；也可以换个站位、换个流派。</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
+      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : winLand(st.mk, st.L), more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : S.tries > 0 && S.land[st.mk] < 10;
+      const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', matsTxt(o.mats)].filter(Boolean);
+      return { html: `<p class="rw">${o.first ? '' : '重打 · '}${bits.join('　')}</p>${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`, btns: `<button class="btn" data-f="back">回去</button>${more ? `<button class="btn red" data-f="next">${mode === 'main' ? '下一关' : mode === 'tower' ? '上一层' : '再往里走'}</button>` : ''}` };
+    },
+    next() { const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
+    back() { BZ = null; render(); },
+  });
+}
+function openSet() {
+  const sw = (k, n, d) => `<div class="mv"><div><b>${n}</b><p>${d}</p></div><button class="hb${S.set[k] ? ' on' : ''}" data-a="sw" data-k="${k}">${S.set[k] ? '开' : '关'}</button></div>`;
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">设置</div>${sw('sfx', '音效', '出招、命中、翻牌的声音')}${sw('manual', '手动出招', '轮到我方时自己点招式；关着就是自动')}${sw('fast', '挂机加速 ×30', '试玩用：一分钟当半小时。正式玩请关掉')}
+    <div class="mv"><div><b>存档</b><p>换手机、清缓存之前，先把存档抄走</p></div><button class="hb" data-a="exp">导出</button><button class="hb" data-a="imp">导入</button></div><textarea id="savebox" placeholder="导出的存档会出现在这里；要导入就把存档贴进来再点导入"></textarea>
+    <div class="mv"><div><b>从头再来</b><p>清掉这个号的所有进度</p></div><button class="hb" data-a="reset">重置</button></div></div><button class="x" data-a="close">合上</button></div>`;
+  $('#sheet').classList.add('on');
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next) closeSheet(); return; }
+  if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
+  SND.play('tap'); const d = el.dataset, a = d.a;
+  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
+  if (d.card) return openCard(d.card);
+  if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
+  if (d.bench) { clickBench(d.bench); return render(); }
+  if (a === 'close') { closeSheet(); render(); }
+  else if (a === 'saynext') { if (say.next) say.next(); }
+  else if (a === 'set') openSet();
+  else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); openSet(); }
+  else if (a === 'exp') { $('#savebox').value = JSON.stringify(S); $('#savebox').select(); toast('存档在框里了，全选复制走'); }
+  else if (a === 'imp') { try { const x = JSON.parse($('#savebox').value); if (x.v !== 3) throw 0; localStorage.setItem(SAVE3, JSON.stringify(x)); load3(); closeSheet(); render(); toast('存档读进来了'); } catch (err) { toast('这段存档读不了'); } }
+  else if (a === 'reset') { if (el.dataset.sure) { localStorage.removeItem(SAVE3); load3(); closeSheet(); TAB = 'home'; render(); intro(); } else { el.dataset.sure = 1; el.textContent = '再点一下确认'; } }
+  else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
+  else if (a === 'gofree') { TAB = 'gacha'; render(); }
+  else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else { TAB = 'chal'; render(); } }
+  else if (a === 'pull') { const res = pull3(+d.n, !!d.free); if (!res) return toast('灵符不够。主线首通、挂机、不周山都给'); render(); showPull(res); }
+  else if (a === 'ch') { CHV = +d.i; render(); }
+  else if (a === 'stage') enter('main', mainStage(+d.i));
+  else if (a === 'tower') enter('tower', towerStage(S.tower));
+  else if (a === 'land') enter('land', landStage(d.k, Math.min(9, S.land[d.k])));
+  else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}：${matsTxt(o.mats)}　经验 +${o.exp}`); SND.play('coin'); render(); }
+  else if (a === 'adv') { if (doAdv(d.k)) { SND.play('lv'); for (const q in CARD3) delete CARD3[q]; toast(`${BK[d.k].n}进到${ADV_N[S.own[d.k].adv]}`); openCard(d.k); renderTop(); renderTabs(); } }
+  else if (a === 'yin') { if (buyYin(d.k)) { openCard(d.k); renderTop(); } }
+  else if (a === 'sk') { if (doSkill(d.k, +d.i)) { SND.play('coin'); openCard(d.k); } }
+  else if (a === 'bzback') { BZ = null; SEL = null; render(); }
+  else if (a === 'auto') { S.team = bestTeam(); SEL = null; save3(); render(); toast('挑了最强的五只，盾和近战在前，其余在后'); }
+  else if (a === 'pre') { const p = PRESETS[+d.i]; S.team = p.team.map(s => ({ ...s })); SEL = null; save3(); render(); toast(p.n + '流：' + p.d); }
+  else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && S.team.find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); else toast('先点一只异兽，再点「看本事」'); } }
+  else if (a === 'fight') { if (!S.team.length) return toast('先上阵至少一只'); startFight(); }
+});
+let RZ = 0; window.addEventListener('resize', () => { clearTimeout(RZ); RZ = setTimeout(() => { if (!$('#bt').classList.contains('on')) render(); }, 200); });
+setInterval(() => { if (TAB === 'home' && !BZ && !$('#bt').classList.contains('on') && !$('#sheet').classList.contains('on')) { renderTabs(); const p = idlePending(), el = document.querySelector('[data-a=idle] small'); if (el) el.textContent = p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600); } }, 5000);
+function intro() { if (S.seen.intro) return; S.seen.intro = 1; save3(); say(['《山海经》里记着的异兽，都还在山里、海里。', '你是契主。和异兽立了契，它们就跟着你走。', '先给你三只：狸力顶在前面，狌狌专扑后排，鹿蜀管回血。', '手里有十二张灵符，去「召唤」抽一个十连，再去「主线」。']); }
+function boot() {
+  installTextures(); load3(); const q = new URLSearchParams(location.search); if (q.get('tab')) TAB = q.get('tab'); render();
+  const done = () => { if (window.FONT_OK) return; window.FONT_OK = 1; for (const k in CARD3) delete CARD3[k]; for (const k in CARDURL3) delete CARDURL3[k]; render(); window.READY = 1; if (!q.get('nointro')) intro(); };
+  if (document.fonts && document.fonts.load) document.fonts.load(`20px "Ma Shan Zheng"`, '山海契九尾狐神灵凡').then(done, done); else done();
+  setTimeout(done, 2500);
+}
+boot();

@@ -11,14 +11,14 @@ const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 400, atk: 19, def: 27 }, zhan: { hp: 265, atk: 31, def: 16 }, she: { hp: 215, atk: 33, def: 12 }, xi: { hp: 220, atk: 33, def: 12 }, kong: { hp: 240, atk: 26, def: 14 }, fu: { hp: 245, atk: 24, def: 14 } };
 const RARM = [1, 1.32, 1.75];
-function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * (sp.aw ? 1.2 : 1); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m, def: tb.def * m, spd: kit.spd }; }
+function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * Math.pow(1.12, sp.adv || 0); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m, def: tb.def * m, spd: kit.spd }; }
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
   const E = e => { B.ev.push(e); };
   const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp);
-    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, aw: !!sp.aw, maxhp: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd,
-      rage: sp.rage || 0, cd: 2, av: 1000 / s.spd * (.92 + R() * .08), shield: 0, st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: {} }); };
+    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], boss: !!sp.boss, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd,
+      rage: sp.rage || ((sp.adv || 0) >= 4 ? 40 : 0), cd: 2, av: 1000 / s.spd * (.92 + R() * .08), shield: 0, st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: {} }); };
   teamA.forEach(s => add(s, 0)); teamB.forEach(s => add(s, 1));
   const foes = u => B.units.filter(v => v.alive && v.side !== u.side), pals = u => B.units.filter(v => v.alive && v.side === u.side), dead = u => B.units.filter(v => !v.alive && v.side === u.side);
   const ATK = a => a.atk * (a.st.up ? 1.25 : 1) * (a.st.down ? .75 : 1), DEF = d => d.def * (d.st.brk ? .6 : 1);
@@ -54,6 +54,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     }
     return [];
   }
+  const amp = a => a === B.actor ? (1 + .08 * (a.sl[B.mi] || 0)) * (B.mi === 1 && a.adv >= 2 ? 1.25 : 1) * (B.mi === 2 && a.adv >= 5 ? 1.3 : 1) : 1;
   const NOBODY = { id: -1, side: -1, dealt: 0, kit: { tal: {} }, st: {}, f: {} };
   function take(a, d, v, o = {}) {
     v = Math.max(1, Math.round(v)); let ab = 0; if (d.shield > 0) { ab = Math.min(d.shield, v); d.shield -= ab; }
@@ -66,7 +67,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (!d || !d.alive || !a.alive) return 0;
     const A = ATK(a), tal = a.kit.tal, crit = !!o.crit || (tal.crit && tal.crit(a, d)) || R() < .1;
     let v = 4 * A * mul * A / (A + DEF(d)) * (.94 + R() * .12) * (crit ? 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
-    if (tal.dmg) v *= tal.dmg(a, d);
+    v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d);
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
     if (g) { const part = v * g.kit.tal.share; v -= part; E({ e: 'guard', g: g.id, d: d.id }); take(a, g, part * .7, { k: 'guard' }); }
@@ -78,8 +79,8 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (burning) { const sp = foes(d).find(v => v.kit.tal.spread); if (sp) { const L = pals(d).filter(v => v.row === d.row); if (L.length) { E({ e: 'talent', u: sp.id, n: sp.kit.tal.n }); for (const v of L) addSt(sp, v, 'burn', 2); } } }
     if (!pals(d).length) { B.over = true; B.win = d.side === 1; }
   }
-  function heal(a, d, v) { if (!d || !d.alive) return; v = Math.round(Math.min(d.maxhp - d.hp, v)); if (v <= 0) return; d.hp += v; a.healed += v; E({ e: 'heal', a: a.id, d: d.id, v, hp: d.hp }); }
-  function shield(a, d, v) { if (!d || !d.alive) return; d.shield = Math.round(Math.min(d.maxhp * .5, d.shield + v)); E({ e: 'shield', d: d.id, sh: d.shield }); }
+  function heal(a, d, v) { if (!d || !d.alive) return; v = Math.round(Math.min(d.maxhp - d.hp, v * amp(a))); if (v <= 0) return; d.hp += v; a.healed += v; E({ e: 'heal', a: a.id, d: d.id, v, hp: d.hp }); }
+  function shield(a, d, v) { if (!d || !d.alive) return; d.shield = Math.round(Math.min(d.maxhp * .5, d.shield + v * amp(a))); E({ e: 'shield', d: d.id, sh: d.shield }); }
   function addSt(a, d, k, n) {
     if (!d || !d.alive) return;
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
@@ -96,6 +97,7 @@ function makeGrid(teamA, teamB, opt = {}) {
 
   function ai(u) { const mv = u.kit.mv; if (u.rage >= 100 && (!mv[2].ok || mv[2].ok(X, u))) return 2; if (u.cd <= 0 && (!mv[1].ok || mv[1].ok(X, u))) return 1; return 0; }
   function endTurn(u) {
+    B.actor = null;
     if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; E({ e: 'st', u: u.id, k, on: 0 }); }
       u.av = u.f.again ? 0 : 1000 / (u.spd * (u.st.frz ? .7 : 1)); u.f.again = 0; }
     if (!B.over && B.turn >= 160) { B.over = true; B.win = false; }
@@ -108,7 +110,7 @@ function makeGrid(teamA, teamB, opt = {}) {
       if (L.length) { const d = L[Math.floor(R() * L.length)]; E({ e: 'act', a: u.id, m: 0, n: '被魅惑', sh: 'one', ts: [d.id], charm: 1 }); take(u, d, 4 * ATK(u) * ATK(u) / (ATK(u) + DEF(d)), { k: 'charm' }); }
       return endTurn(u);
     }
-    const ts = targets(u, m.sh, main);
+    const ts = targets(u, m.sh, main); B.actor = u; B.mi = mi;
     if (mi === 2) u.rage = 0; else u.rage = Math.min(100, u.rage + (mi === 1 ? 20 : 25));
     if (mi === 1) u.cd = m.cd;
     E({ e: 'act', a: u.id, m: mi, n: m.n, sh: m.sh, ts: ts.map(v => v.id), ally: !!ALLY_SH[m.sh], rage: u.rage });

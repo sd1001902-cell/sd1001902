@@ -5,8 +5,8 @@
    动作只动整只兽（位移、转、压扁拉长），不依赖兽是怎么画的，以后换成图片立绘也照用。 */
 const FIGHT3 = (() => {
   let B, cv, g, W = 360, H = 480, K = 2, V = [], raf = 0, T = 0, last = 0, spd = 1, fast = false, tok = 0, bgCv = null, foe = null, team = null;
-  let EF = [], NUM = [], banner = null, cut = null, hl = null, cur = -1, askU = null, selT = null, shake = 0, onPick = null, hitFx = null, killN = 0, actSide = -1;
-  const FY = [[.675, .85], [.48, .335]], SC = [[.86, .96], [.78, .68]], PX = [[1.06, 1.14], [.98, .88]];
+  let ctx = null, EF = [], NUM = [], banner = null, cut = null, hl = null, cur = -1, askU = null, selT = null, shake = 0, onPick = null, hitFx = null, killN = 0, actSide = -1;
+  const FY = [[.66, .815], [.475, .32]], SC = [[.9, .9], [.9, .9]], PX = [[1.04, 1.04], [1.04, 1.04]];
   const pos = (side, row, col) => [W / 2 + (col - 1) * 104 * PX[side][row], H * FY[side][row], SC[side][row]];
   const sleep = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms / spd));
   const ease = k => 1 - Math.pow(1 - k, 3), rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
@@ -274,22 +274,22 @@ const FIGHT3 = (() => {
       return `<button class="pl${i === 2 && (ok || used === 2) ? ' ult' : ''}${used === i ? ' use' : ''}${(can && !ok) || (!can && used >= 0 && used !== i) || (!can && used < 0 && !ok) ? ' off' : ''}" data-f="mv" data-i="${i}" ${can && ok ? '' : 'disabled'}>${shapeHTML(m.sh)}<b>${m.n}</b><small>${m.d}</small>${i === 1 && u.cd > 0 && used !== 1 ? `<em>还要${u.cd}回合</em>` : i === 2 && !ok && used !== 2 ? `<em>怒气${Math.round(v.rage || 0)}</em>` : ''}</button>`; }).join('');
   }
   function result(win) {
-    SND.play(win ? 'win' : 'lose'); const ours = B.units.filter(u => u.side === 0), mx = Math.max(1, ...ours.map(u => u.dealt + u.healed));
-    $('#res').innerHTML = `<div class="rs"><div class="big${win ? '' : ' lose'}">${win ? '胜' : '负'}</div><h4>${win ? '打赢了' : '没打过'} · 一共 ${B.turn} 手 · ${win ? '换个阵再试试别的搭配' : '换个站位，或者换一只上来'}</h4>
+    SND.play(win ? 'win' : 'lose'); const ours = B.units.filter(u => u.side === 0), mx = Math.max(1, ...ours.map(u => u.dealt + u.healed)), ex = ctx && ctx.result ? ctx.result(win, B) : null;
+    $('#res').innerHTML = `<div class="rs"><div class="big${win ? '' : ' lose'}">${win ? '胜' : '负'}</div><h4>${win ? '打赢了' : '没打过'} · 一共 ${B.turn} 手${ex ? '' : win ? ' · 换个阵再试试别的搭配' : ' · 换个站位，或者换一只上来'}</h4>${ex ? ex.html : ''}
       ${ours.map(u => `<div class="dm"><img src="${tokenURL3(u.k)}" alt=""><b>${u.name}</b><div class="b"><i style="width:${(u.dealt + u.healed) / mx * 100}%"></i></div><span>${fmt(u.dealt)}${u.healed ? ' +' + fmt(u.healed) : ''}</span></div>`).join('')}
-      <div class="btns"><button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button></div></div>`;
+      <div class="btns">${ex ? ex.btns : '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>'}</div></div>`;
     $('#res').classList.add('on');
   }
   function start() {
     tok++; fast = false; spd = S.set.spd || 1; EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
-    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual });
+    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual });
     V = B.units.map(u => { const [x, y, s0] = pos(u.side, u.row, u.col), sc = s0 * (SIZE3[u.k] || .95); return { u, x, y, sc, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
     B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud(); loop(tok);
   }
-  function hud() { $('#bt .hrow').innerHTML = `<h3>招摇之山 · ${foe.n}</h3><button class="hb${S.set.manual ? ' on' : ''}" data-f="mode">${S.set.manual ? '手动' : '自动'}</button><button class="hb" data-f="spd">${spd}倍</button><button class="hb" data-f="skip">跳过</button><button class="hb" data-f="quit">撤</button>`; }
-  function open(t, f) {
-    team = t; foe = f; const el = $('#bt');
+  function hud() { $('#bt .hrow').innerHTML = `<h3>${foe.title || foe.n}</h3><button class="hb${S.set.manual ? ' on' : ''}" data-f="mode">${S.set.manual ? '手动' : '自动'}</button><button class="hb" data-f="spd">${spd}倍</button><button class="hb" data-f="skip">跳过</button><button class="hb" data-f="quit">撤</button>`; }
+  function open(t, f, cx) {
+    team = t; foe = f; ctx = cx || null; const el = $('#bt');
     el.innerHTML = `<div class="arena"><canvas></canvas><div class="hud"><div class="hrow"></div><div class="order"></div></div></div><div class="team"></div><div class="plates"></div><div id="res"></div>`; el.classList.add('on');
     cv = el.querySelector('canvas'); g = cv.getContext('2d'); const bw = cv.clientWidth || 360, bh = cv.clientHeight || 480; W = 360; H = Math.round(360 * bh / bw); K = Math.min(3, (window.devicePixelRatio || 1) * bw / 360); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
     paintBg(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } start();
@@ -305,6 +305,8 @@ const FIGHT3 = (() => {
     else if (f === 'skip') { fast = true; EF = []; NUM = []; if (onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
     else if (f === 'quit' || f === 'bz') close();
     else if (f === 'again') start();
+    else if (f === 'back') { const cx = ctx; close(); if (cx && cx.back) cx.back(); }
+    else if (f === 'next') { const cx = ctx; close(); if (cx && cx.next) cx.next(); }
   });
   return { open, close, get B() { return B; }, get cut() { return cut; }, get asking() { return !!askU; } };
 })();

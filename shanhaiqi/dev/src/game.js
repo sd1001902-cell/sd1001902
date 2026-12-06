@@ -1,0 +1,87 @@
+/* ================= 存档、养成、关卡 =================
+   这个文件不碰画面。S 是存档；G3 是数值；下面是挂机、抽卡、进阶、升技能、主线、不周山、秘境。 */
+const SAVE3 = 'shq_v3';
+const G3 = {
+  rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
+  godW: { fenghuang: 24, dijiang: 24, luwu: 24, qiongqi: 14, zhulong: 14 },   // 神品里，两只核心输出更难出
+  maxLv: 100, expNeed: l => Math.round(45 * Math.pow(1.12, l - 1)),
+  idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
+  advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
+  slMax: 5, slCost: l => 5 + l * 5,
+};
+const ADV_N = ['未进阶', '一阶', '二阶', '三阶', '四阶', '五阶 · 觉醒'];
+const ADV_D = ['气血、攻击、防御各 +12%', '再 +12%；技能效果 +25%', '再 +12%', '再 +12%；开场自带 40 怒气', '再 +12%；觉醒换形态，大招效果 +30%'];
+const POOL3 = BEASTS.filter(b => !b.foe).map(b => b.k);
+const MAT_K = ['fire', 'ice', 'thunder', 'wind'], MAT_N = { fire: '丹火', ice: '玄冰', thunder: '惊雷', wind: '长风' }, MAT_C = { fire: '#d9502f', ice: '#3f93b4', thunder: '#6a55b0', wind: '#3f9a78' };
+let S = null;
+const now3 = () => Date.now(), day3 = () => Math.floor((Date.now() + 7 * 36e5) / 864e5);
+function newState() {
+  const own = {}; for (const k of ['lili', 'xingxing', 'lushu']) own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 };
+  return { v: 3, lv: 1, exp: 0, fu: 12, hun: 0, mats: { fire: 0, ice: 0, thunder: 0, wind: 0 }, own, team: [{ k: 'lili', row: 0, col: 1 }, { k: 'xingxing', row: 1, col: 0 }, { k: 'lushu', row: 1, col: 1 }],
+    main: 0, tower: 0, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 10, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 0, vol: .5, spd: 1, manual: 0, fast: 0 } };
+}
+function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); return; } } catch (e) { } S = newState(); }
+function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
+function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; } }
+// 一只异兽上场时的样子
+const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl });
+const power3 = k => { const o = S.own[k], st = gridStats({ k, lv: S.lv, adv: o.adv }); return Math.round((st.hp / 6 + st.atk * 2 + st.def) * (1 + .05 * (o.sl[0] + o.sl[1] + o.sl[2]))); };
+function addExp(n) { const ups = []; S.exp += Math.round(n); while (S.lv < G3.maxLv && S.exp >= G3.expNeed(S.lv)) { S.exp -= G3.expNeed(S.lv); S.lv++; ups.push(S.lv); } return ups; }
+function addMats(n, ks = MAT_K, rnd = Math.random) { const got = {}; for (let i = 0; i < n; i++) { const k = ks[Math.floor(rnd() * ks.length)]; S.mats[k]++; got[k] = (got[k] || 0) + 1; } return got; }
+/* ---------- 挂机：主线推得越远，给得越多 ---------- */
+const idleRate = () => ({ exp: 30 + S.main * 9, fu: .25 + S.main * .012, mat: 1 + S.main * .06 });
+function idlePending() { const h = Math.min(G3.idleCap, (now3() - S.idleT) / 36e5 * (S.set.fast ? 30 : 1)), r = idleRate(); return { h, exp: Math.floor(h * r.exp), fu: Math.floor(h * r.fu), mat: Math.floor(h * r.mat) }; }
+function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; S.idleT = now3(); S.fu += p.fu; p.mats = addMats(p.mat); p.ups = addExp(p.exp); save3(); return p; }
+/* ---------- 抽卡 ---------- */
+function rollOne(rnd = Math.random) {
+  S.pity[0]++; S.pity[1]++; S.pulls++;
+  let r = rnd() < G3.rate[2] || S.pity[1] >= G3.pity60 ? 2 : rnd() < G3.rate[1] / (1 - G3.rate[2]) || S.pity[0] >= G3.pity10 ? 1 : 0;
+  if (r >= 1) S.pity[0] = 0; if (r === 2) S.pity[1] = 0;
+  let k; if (r === 2) { let x = rnd() * 100; for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
+  const o = S.own[k]; let tag = 'new', hun = 0;
+  if (!o) S.own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else if (o.adv >= G3.advMax) { hun = G3.dupHun[r]; S.hun += hun; tag = 'hun'; } else { o.yin++; tag = 'yin'; }
+  return { k, r, tag, hun };
+}
+function pull3(n, free) { if (free) { if (S.free < 1) return null; S.free--; } else { if (S.fu < n) return null; S.fu -= n; } const out = []; for (let i = 0; i < n; i++) out.push(rollOne()); save3(); return out; }
+/* ---------- 进阶、升技能 ---------- */
+function advNeed(k) { const o = S.own[k], b = BK[k]; return o.adv >= G3.advMax ? null : { yin: G3.advYin[o.adv], mat: G3.advMat[o.adv], mk: b.mat, hun: G3.yinPrice[b.r] }; }
+function canAdv(k) { const n = advNeed(k), o = S.own[k]; return !!n && o.yin >= n.yin && S.mats[n.mk] >= n.mat; }
+function doAdv(k) { if (!canAdv(k)) return false; const n = advNeed(k), o = S.own[k]; o.yin -= n.yin; S.mats[n.mk] -= n.mat; o.adv++; save3(); return true; }
+function buyYin(k) { const n = advNeed(k); if (!n || S.hun < n.hun) return false; S.hun -= n.hun; S.own[k].yin++; save3(); return true; }
+function canSkill(k, i) { const o = S.own[k]; return o.sl[i] < G3.slMax && S.mats[BK[k].mat] >= G3.slCost(o.sl[i]); }
+function doSkill(k, i) { if (!canSkill(k, i)) return false; const o = S.own[k]; S.mats[BK[k].mat] -= G3.slCost(o.sl[i]); o.sl[i]++; save3(); return true; }
+// 一键上阵：挑战力最高的五只，按类型站
+function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - power3(a)), pick = []; for (const want of ['dun', null, null, null, null]) { const k = ks.find(q => !pick.includes(q) && (!want || KITS[q].ty === want)) || ks.find(q => !pick.includes(q)); if (k) pick.push(k); } return autoPlace(pick); }
+
+/* ---------- 主线：三章，每章十关，第十关是首领 ---------- */
+const CH3 = [
+  { n: '南山经', sub: '山野成精', hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '尧光之山'], mons: ['yelang', 'yezhu', 'shanxiao', 'shujing', 'huoshu'], boss: 'huahuai', gift: 'jiuwei', mats: ['fire', 'wind'],
+    say: ['南山多怪木，多野兽。成了精的，夜里下山祸害人。', '你是契主：和山海经里的异兽立契，带着它们一座山一座山清过去。'] },
+  { n: '西山经', sub: '尸鬼夜行', hills: ['钱来之山', '松果之山', '太华之山', '小华之山', '符禺之山', '石脆之山', '英山', '竹山', '浮山', '钟山'], mons: ['jiangshi', 'zhiren', 'baigu', 'guiya', 'shuigui'], boss: 'gu', gift: 'zheng', mats: ['thunder', 'ice'],
+    say: ['西山道上，入夜就有东西一跳一跳地走。', '符掉了的僵尸、陪葬的纸人、拼得回去的白骨。钟山上还盘着一个鼓。'] },
+  { n: '北山经', sub: '毒物盘踞', hills: ['单狐之山', '求如之山', '带山', '谯明之山', '涿光之山', '虢山', '丹熏之山', '石者之山', '边春之山', '钩吾之山'], mons: ['dushe', 'hama', 'zhunv', 'shijing', 'guiya'], boss: 'paoxiao', gift: 'huashe', mats: ['wind', 'ice'],
+    say: ['北山多水，多毒物。蛇立起来比人高。', '钩吾之山上的狍鸮，羊身人面，眼睛长在腋下，是食人的。'] }];
+const MAIN_N = CH3.length * 10;
+// 把一串妖物摆成敌阵：盾和近战在前，其余在后
+function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }
+const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.length)]);
+function mainStage(i) {
+  const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = 1 + Math.round(i * 1.3);
+  const team = boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }))) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r));
+  return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + ci * .25) * (elite ? 1.3 : 1),
+    rew: { exp: 50 + i * 22, fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
+}
+function winMain(i) { const st = mainStage(i), first = i === S.main, R = st.rew, out = { first, exp: Math.round(R.exp * (first ? 1 : .3)), fu: first ? R.fu : 0, hun: first ? R.hun : 0, gift: null };
+  out.mats = addMats(first ? R.mat : 1, CH3[st.ci].mats); S.fu += out.fu; S.hun += out.hun; if (first) { S.main++; if (R.gift) { if (!S.own[R.gift]) S.own[R.gift] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else S.own[R.gift].yin++; out.gift = R.gift; } }
+  out.ups = addExp(out.exp); save3(); return out; }
+/* ---------- 不周山：三十层 ---------- */
+const TOWER_N = 30, TOWER_BOSS = { 9: 'fei', 19: 'jiufeng', 29: 'gonggong' }, ALL_MON = Object.keys(MONS);
+function towerStage(f) { const r = rng(f * 977 + 3), bk = TOWER_BOSS[f], lv = 10 + Math.round(f * 1.5);
+  const team = bk ? [{ k: bk, row: 0, col: 1, hpx: 3.2, boss: 1 }].concat(pickN(ALL_MON.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }))) : foeTeam(pickN(ALL_MON, 5, r));
+  return { f, boss: !!bk, lv, title: `不周山 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: 1, hpx: 1.8 + f * .02, rew: { fu: bk ? 10 : 1, hun: bk ? 25 : 4, exp: 80 + f * 30 } }; }
+function winTower(f) { const st = towerStage(f), first = f === S.tower, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.tower++; S.fu += out.fu; S.hun += out.hun; } out.ups = addExp(out.exp); save3(); return out; }
+/* ---------- 秘境：四处，各十层，掉进阶和升技能用的材料 ---------- */
+const LAND3 = { fire: ['丹穴', ['huoshu', 'yelang', 'shanxiao', 'yezhu']], ice: ['弱水', ['shuigui', 'shujing', 'baigu', 'guiya']], thunder: ['雷泽', ['zhunv', 'shijing', 'yelang', 'guiya']], wind: ['风穴', ['dushe', 'hama', 'jiangshi', 'zhiren']] };
+function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = 4 + L * 4; return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: 1, hpx: 1.7, drop: 3 + L * 2 }; }
+function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
+function sweepLand(mk) { const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }
