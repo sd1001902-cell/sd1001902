@@ -65,6 +65,7 @@ function pageMain(m) {
   const ci = Math.min(CHV, Math.floor(Math.min(S.main, MAIN_N - 1) / 10)), C = CH3[ci];
   m.innerHTML = `<div class="page"><div class="chtabs">${CH3.map((x, i) => `<button class="hb${i === ci ? ' on' : ''}" data-a="ch" data-i="${i}" ${i * 10 > S.main ? 'disabled' : ''}>${x.n}</button>`).join('')}</div><div class="h1">${C.n} <small>${C.sub} · 打过首领送${BK[C.gift].n}</small></div>
     <div class="stgs">${Array.from({ length: 10 }, (_, j) => { const i = ci * 10 + j; return stgHTML(mainStage(i), 'stage', `data-i="${i}"`, i < S.main ? 1 : i === S.main ? 2 : 0); }).join('')}</div></div>`;
+  const on = m.querySelector('.chtabs .on'), tb = m.querySelector('.chtabs'); if (on && tb) tb.scrollLeft = on.offsetLeft - tb.clientWidth / 2 + on.clientWidth / 2;
   const cur = m.querySelector('.stg.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
 }
 /* ---------- 挑战：不周山、秘境 ---------- */

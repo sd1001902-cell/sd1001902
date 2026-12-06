@@ -13,3 +13,44 @@ addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'thunder', jing: 
 PRESETS.push(
   { n: '冰封', d: '化蛇开场冻住对面，应龙专打带冰的；天狗、旋龟顶在前面，凤皇奶住', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'tiangou', row: 0, col: 0 }, { k: 'yinglong', row: 1, col: 1 }, { k: 'huashe', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
   { n: '雷震', d: '夔一声雷震晕一排，晕着的必定暴击；灌灌把对面最凶的喝晕，九尾狐再魅惑一只，对面出不了几次手', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'kui', row: 0, col: 0 }, { k: 'guanguan', row: 1, col: 1 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] });
+/* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
+addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身人面，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
+  { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
+    mv: [{ n: '踏云', sh: 'back', mul: 1.05, d: '越过前排，踏在后排头上。' },
+      { n: '巡野', sh: 'backrow', cd: 2, mul: .8, d: '掠过后排，全体受伤。' },
+      { n: '徇四海', sh: 'low', d: '扑向血最少的敌人；打倒了，接着扑下一个。', fx(X, u, ts) { X.hit(u, ts[0], 2.4, { ult: 1 }); if (!ts[0].alive) { const d = X.lowFoe(u); if (d) X.hit(u, d, 1.6, { ult: 1 }); } } }] });
+addBeast({ k: 'zhuyan', n: '朱厌', py: 'zhū yàn', r: 1, spd: 104, mat: 'fire', jing: '西山经', zz: '如猿，白首赤足', yuan: '小次之山，其上多白玉，其下多赤铜。有兽焉，其状如猿，而白首赤足，名曰朱厌，见则大兵。' },
+  { ty: 'zhan', spd: 104, tal: { n: '见则大兵', d: '开场让我方全队攻击提高。', start(X, u) { for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } },
+    mv: [{ n: '捶', sh: 'one', mul: 1.1, d: '打正对面那一列最前面的。' },
+      { n: '横扫', sh: 'row', cd: 2, mul: .8, d: '横扫一排。' },
+      { n: '大兵', sh: 'all', d: '捶胸一吼：敌方全体受伤，我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, .7, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
+addBeast({ k: 'fuzhu', n: '夫诸', py: 'fū zhū', r: 1, spd: 102, mat: 'ice', jing: '中山经', zz: '如白鹿而四角', yuan: '敖岸之山，有兽焉，其状如白鹿而四角，名曰夫诸，见则其邑大水。' },
+  { ty: 'kong', spd: 102, tal: { n: '见则大水', d: '每次轮到它，先让对面随便一只冰冻。', turn(X, u) { const L = X.foes(u); if (L.length) X.addSt(u, L[Math.floor(X.R() * L.length)], 'frz', 2); } },
+    mv: [{ n: '角', sh: 'one', mul: .9, add: { frz: 2 }, d: '顶正对面那一列最前面的，冰冻。' },
+      { n: '涌水', sh: 'col', cd: 2, mul: .9, add: { frz: 2 }, d: '水顺着一列涌过去，全部冰冻。' },
+      { n: '大水', sh: 'all', d: '敌方全体受伤，出手推后。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .55, { ult: 1 }); X.push(d, .4); } } }] });
+addBeast({ k: 'wenyao', n: '文鳐鱼', py: 'wén yáo yú', r: 1, spd: 110, mat: 'ice', jing: '西山经', zz: '鱼身而鸟翼', yuan: '泰器之山，观水出焉，是多文鳐鱼，状如鲤鱼，鱼身而鸟翼，苍文而白首赤喙，常行西海，游于东海，以夜飞。其音如鸾鸡，见则天下大穰。' },
+  { ty: 'fu', spd: 110, tal: { n: '见则大穰', d: '每次轮到它，我方全队怒气各加 6。', turn(X, u) { for (const p of X.pals(u)) if (p !== u) X.addRage(p, 6); } },
+    mv: [{ n: '啄', sh: 'one', mul: .85, d: '打正对面那一列最前面的。' },
+      { n: '夜飞', sh: 'allies', cd: 3, d: '全队各得一层盾，清掉坏状态。', fx(X, u, ts) { for (const p of ts) { X.shield(u, p, u.maxhp * .12); X.clearBad(p); } } },
+      { n: '大穰', sh: 'allies', d: '全队回血，怒气各加 20。', fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 2.2); if (p !== u) X.addRage(p, 20); } } }] });
+addBeast({ k: 'dangkang', n: '当康', py: 'dāng kāng', r: 1, spd: 88, mat: 'wind', jing: '东山经', zz: '如豚而有牙', yuan: '钦山，有兽焉，其状如豚而有牙，其名曰当康，其鸣自叫，见则天下大穰。' },
+  { ty: 'dun', spd: 88, tal: { n: '丰年', d: '自己受到的伤害少两成；和它站同一排的队友少一成。', aura: (p, d) => p === d ? .8 : p.row === d.row ? .9 : 1 },
+    mv: [{ n: '牙挑', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
+      { n: '当康', sh: 'self', cd: 3, d: '叫一声自己的名字：嘲讽，身上一层盾。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * .22); } },
+      { n: '大穰', sh: 'allies', d: '全队各得一层盾，回一口血。', fx(X, u, ts) { for (const p of ts) { X.shield(u, p, u.maxhp * .14); X.heal(u, p, u.atk * 1.4); } } }] });
+addBeast({ k: 'baiyuan', n: '白猿', py: 'bái yuán', r: 0, spd: 122, mat: 'wind', jing: '南山经', zz: '堂庭之山，白猿', yuan: '堂庭之山，多棪木，多白猿，多水玉，多黄金。' },
+  { ty: 'xi', spd: 122, tal: { n: '善援', d: '开场抢先出手。', start(X, u) { u.av *= .4; } },
+    mv: [{ n: '抓', sh: 'back', mul: .95, d: '越过前排，抓后排。' },
+      { n: '攀援', sh: 'back', cd: 2, mul: 1.4, add: { down: 2 }, d: '荡到后排重重一下，让它攻击降低。' },
+      { n: '摘', sh: 'low', mul: 2.1, d: '扑向血最少的敌人。' }] });
+addBeast({ k: 'conglong', n: '葱聋', py: 'cōng lóng', r: 0, spd: 86, mat: 'fire', jing: '西山经', zz: '如羊而赤鬣', yuan: '符禺之山，其兽多葱聋，其状如羊而赤鬣。' },
+  { ty: 'dun', spd: 86, tal: { n: '赤鬣', d: '开场竖起赤鬣：头几回合谁打它，谁挨三成反伤。', start(X, u) { X.addSt(u, u, 'thorn', 3); } },
+    mv: [{ n: '顶', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
+      { n: '抵角', sh: 'self', cd: 3, d: '嘲讽，再竖一次赤鬣。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.addSt(u, u, 'thorn', 2); X.shield(u, u, u.maxhp * .12); } },
+      { n: '群羊', sh: 'row', mul: .85, d: '横冲一排。' }] });
+addBeast({ k: 'changyou', n: '长右', py: 'cháng yòu', r: 0, spd: 100, mat: 'ice', jing: '南山经', zz: '如禺而四耳', yuan: '长右之山，无草木，多水。有兽焉，其状如禺而四耳，其名长右，其音如吟，见则郡县大水。' },
+  { ty: 'kong', spd: 100, tal: { n: '四耳', d: '耳朵多，听得远：头两次被眩晕、魅惑、冰冻时不中招。', start(X, u) { u.f.immune = (u.f.immune || 0) + 2; } },
+    mv: [{ n: '吟', sh: 'one', mul: .9, add: { frz: 2 }, d: '打正对面那一列最前面的，冰冻。' },
+      { n: '水漫', sh: 'row', cd: 3, mul: .6, add: { frz: 2 }, d: '水漫过一排，全部冰冻。' },
+      { n: '郡县大水', sh: 'all', mul: .5, add: { frz: 2 }, d: '敌方全体受伤，全部冰冻。' }] });

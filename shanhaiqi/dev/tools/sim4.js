@@ -10,6 +10,7 @@ function need(ks, adv, st) { let lo = 1, hi = 90; while (lo < hi) { const m = (l
 let cum = 0, lv = 1, e = 0; const lvAt = [];
 for (let i = 0; i < MAIN_N; i++) { lvAt[i] = lv; e += mainStage(i).rew.exp; while (e >= G3.expNeed(lv)) { e -= G3.expNeed(lv); lv++; } }
 console.log('关     妖物级 只靠主线经验的等级 | ' + Object.keys(TEAMS).join(' '));
-for (const i of [0, 2, 4, 6, 9, 12, 14, 17, 19, 22, 24, 27, 29, 30, 32, 34, 36, 39].filter(i => i < MAIN_N)) { const st = mainStage(i); console.log(st.code.padEnd(6), String(st.lv).padStart(3), String(lvAt[i]).padStart(8), '        |', Object.values(TEAMS).map(([ks, a]) => String(need(ks, a, st)).padStart(6)).join(' ')); }
+const FROM = +process.argv[3] || 0;   // 第三个参数：从第几章开始算（0 起）
+for (const i of Array.from({ length: MAIN_N }, (_, i) => i).filter(i => i >= FROM * 10 && [0, 2, 4, 6, 9].includes(i % 10))) { const st = mainStage(i); console.log(st.code.padEnd(6), String(st.lv).padStart(3), String(lvAt[i]).padStart(8), '        |', Object.values(TEAMS).map(([ks, a]) => String(need(ks, a, st)).padStart(6)).join(' ')); }
 for (const f of [0, 9, 19, 29]) { const st = towerStage(f); console.log('塔' + (f + 1), st.lv, '|', Object.values(TEAMS).map(([ks, a]) => String(need(ks, a, st)).padStart(6)).join(' ')); }
 for (const L of [0, 3, 6, 9]) { const st = landStage('fire', L); console.log('秘境' + (L + 1), st.lv, '|', Object.values(TEAMS).map(([ks, a]) => String(need(ks, a, st)).padStart(6)).join(' ')); }

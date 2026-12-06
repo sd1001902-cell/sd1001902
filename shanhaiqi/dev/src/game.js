@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 20, dijiang: 20, luwu: 20, qiongqi: 10, zhulong: 10, yinglong: 10, kui: 10 },   // 神品里，四只核心输出更难出
+  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, qiongqi: 10, zhulong: 10, yinglong: 10, kui: 10 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
@@ -37,7 +37,7 @@ function rollOne(rnd = Math.random) {
   S.pity[0]++; S.pity[1]++; S.pulls++;
   let r = rnd() < G3.rate[2] || S.pity[1] >= G3.pity60 ? 2 : rnd() < G3.rate[1] / (1 - G3.rate[2]) || S.pity[0] >= G3.pity10 ? 1 : 0;
   if (r >= 1) S.pity[0] = 0; if (r === 2) S.pity[1] = 0;
-  let k; if (r === 2) { let x = rnd() * 100; for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
+  let k; if (r === 2) { let x = rnd() * Object.values(G3.godW).reduce((a, b) => a + b, 0); for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
   const o = S.own[k]; let tag = 'new', hun = 0;
   if (!o) S.own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else if (o.adv >= G3.advMax) { hun = G3.dupHun[r]; S.hun += hun; tag = 'hun'; } else { o.yin++; tag = 'yin'; }
   return { k, r, tag, hun };
@@ -70,7 +70,11 @@ const CH3 = [
   { n: '东山经', sub: '疫行千里', hills: ['岳山', '勃齐之山', '番条之山', '姑儿之山', '高氏之山', '独山', '空桑之山', '余峨之山', '剡山', '太山'], mons: ['qiuyu', 'yishu', 'feihuang', 'zhanggui'], elite: 'heyu', boss: 'fei', gift: 'jingwei', mats: ['wind', 'thunder'],
     say: ['东山临海。太山上有一头白首独眼的牛，蛇尾。', '它走过水，水就干；走过草，草就死。见则天下大疫。', '疫气已经下山了：老鼠成群，飞蝗蔽日。'],
     bossSay: ['太山。', '其状如牛而白首，一目而蛇尾，其名曰蜚。行水则竭，行草则死。', '它一开场就放疫，带上能清坏状态的。'],
-    endSay: ['蜚倒了，山下的井水重新涨了上来。', '东海边，一只文首白喙的小鸟衔着石子飞过，在你肩上停了一下。', '精卫认了你。再往里走是中山，那是后面的事。'] }];
+    endSay: ['蜚倒了，山下的井水重新涨了上来。', '东海边，一只文首白喙的小鸟衔着石子飞过，在你肩上停了一下。', '精卫认了你。再往里走，是中山。'] },
+  { n: '中山经', sub: '虫豸之长', hills: ['甘枣之山', '牛首之山', '霍山', '鲜山', '蔓渠之山', '昆吾之山', '敖岸之山', '青要之山', '和山', '平逢之山'], mons: ['wenwen', 'mingshe', 'xiezi', 'wugong'], elite: 'mafu', boss: 'jiaochong', gift: 'fuzhu', mats: ['fire', 'wind'],
+    say: ['中山在天地之中，山多，神也多。', '平逢之山上有个神，人身而二首，名曰骄虫。天下的螫虫都归他管。', '蜂、蝎、蜈蚣，成群结队地下了山。'],
+    bossSay: ['平逢之山。山上是一座蜂蜜之庐。', '骄虫两个头，各看一边，各管各的。', '他一轮能出手两次，身上的疫要随时清。'],
+    endSay: ['蜂群散了。骄虫的两个头，头一回朝着同一个方向低了下去。', '敖岸之山下来一头白鹿，四只角。它走过的地方，地上渗出水来。', '夫诸认了你。山经五篇走完了，再往外，是海外。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }
