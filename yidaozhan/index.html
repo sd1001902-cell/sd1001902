@@ -470,17 +470,17 @@ function perkOffers(kind,n=3){const w=kind==='jing'?[30,50,20]:kind==='shop'?[50
 function genMap(){const sh=a=>shuffle(a.slice());return[['zhan'],sh(['zhan','qi','cha']),sh(['zhan','jing']).concat(rs()<.4?['qi']:[]),sh(['xie','cha','qi','zhan']).slice(0,3),sh(['zhan','jing']),sh(['zhan','qi','xie','cha']).slice(0,3),sh(['jing','zhan']).concat(rs()<.5?['xie']:[]),['shou']]}
 /* ---------- 波次 ---------- */
 function genWaves(j,d,elite){const J=JUAN[j],pool=J.pool.filter(p=>p.d<=d),nW=elite?3:(d<1?2:3),waves=[];
- for(let w=0;w<nW;w++){let bud=6+d*1.7+w*1.6;const list=[],cnt={};let t=0;
-  while(bud>.5){const opts=pool.filter(p=>p.c<=bud+.5&&(cnt[p.t]||0)<Math.ceil((p.max||9)*1.5));if(!opts.length)break;const p=pickR(opts);cnt[p.t]=(cnt[p.t]||0)+1;bud-=p.c;
+ for(let w=0;w<nW;w++){let bud=5+d*1.45+w*1.3;const list=[],cnt={};let t=0;
+  while(bud>.5){const opts=pool.filter(p=>p.c<=bud+.5&&(cnt[p.t]||0)<Math.ceil((p.max||9)*1.25));if(!opts.length)break;const p=pickR(opts);cnt[p.t]=(cnt[p.t]||0)+1;bud-=p.c;
    const fly=!ET[p.t].walk;const side=fly&&rs()<.4?'T':(rs()<.5?'L':'R');const pos=side==='T'?60+rs()*240:(fly?F-220-rs()*180:0);
-   if(p.c<=1&&rs()<.45&&bud>=1.4){const n=2+(rs()<.5?1:0);for(let k=0;k<n;k++)list.push([t+k*.28,p.t,side,side==='T'?clamp(pos+(k-1)*34,40,320):(fly?pos-k*26:0)]);bud-=n*.8-1;t+=.5+rs()*.5;continue}
-   list.push([t,p.t,side,pos]);t+=.35+rs()*.6}
+   if(p.c<=1&&rs()<.3&&bud>=1.4){const n=2+(rs()<.25?1:0);for(let k=0;k<n;k++)list.push([t+k*.28,p.t,side,side==='T'?clamp(pos+(k-1)*34,40,320):(fly?pos-k*26:0)]);bud-=n*.8-1;t+=.5+rs()*.5;continue}
+   list.push([t,p.t,side,pos]);t+=.42+rs()*.7}
   waves.push(list)}
  if(elite||(J.elite&&rs()<J.elite&&d>=1)){const ep=pool.filter(p=>p.t!=='rock'&&p.t!=='fan'&&p.t!=='shuigui'&&p.t!=='shuang'&&p.t!=='huapi'),p=pickR(ep);let af=pickR(['jian','su','lie','hu','yin']);if(p.t==='chang'&&d>=3&&rs()<.6)af='baie';
   const fly=!ET[p.t].walk;waves[waves.length-1].unshift([0,p.t,fly?'T':(rs()<.5?'L':'R'),fly?140+rs()*80:0,{elite:af}])}
  return waves}
-function genEndless(n){const js=JUAN.map((J,i)=>i).filter(i=>i<Math.max(1,SV.juan));const pool=[];js.forEach(i=>JUAN[i].pool.forEach(p=>pool.push(p)));const d=Math.min(6,Math.floor(n/3));let bud=5+n*.95;const list=[],cnt={};let t=0;
- while(bud>.5){const opts=pool.filter(p=>p.c<=bud+.5&&(cnt[p.t]||0)<(p.max||9)&&p.d<=d);if(!opts.length)break;const p=pickR(opts);cnt[p.t]=(cnt[p.t]||0)+1;bud-=p.c;const fly=!ET[p.t].walk;const side=fly&&rs()<.4?'T':(rs()<.5?'L':'R');list.push([t,p.t,side,side==='T'?60+rs()*240:(fly?F-220-rs()*180:0)]);t+=.3+rs()*.55}
+function genEndless(n){const js=JUAN.map((J,i)=>i).filter(i=>i<Math.max(1,SV.juan));const pool=[];js.forEach(i=>JUAN[i].pool.forEach(p=>pool.push(p)));const d=Math.min(6,Math.floor(n/3));let bud=4+n*.85;const list=[],cnt={};let t=0;
+ while(bud>.5){const opts=pool.filter(p=>p.c<=bud+.5&&(cnt[p.t]||0)<(p.max||9)&&p.d<=d);if(!opts.length)break;const p=pickR(opts);cnt[p.t]=(cnt[p.t]||0)+1;bud-=p.c;const fly=!ET[p.t].walk;const side=fly&&rs()<.4?'T':(rs()<.5?'L':'R');list.push([t,p.t,side,side==='T'?60+rs()*240:(fly?F-220-rs()*180:0)]);t+=.35+rs()*.62}
  if(n%5===4){const p=pickR(pool.filter(p=>p.t!=='rock'&&p.t!=='fan'&&p.t!=='shuigui'&&p.t!=='shuang'&&p.t!=='huapi'));list.unshift([0,p.t,ET[p.t].walk?'L':'T',ET[p.t].walk?0:180,{elite:pickR(['jian','su','lie','hu','yin'])}])}
  return list}
 const TUT_WAVES=[[[.5,'gui','L'],[2.2,'gui','R']],[[.3,'gui','R',0,{tut:1}]],[[0,'biao','T',180,{tut:1}],[2.5,'gui','L']]];
@@ -1002,7 +1002,7 @@ function updWaves(dt){if(S.clearT>0||S.over)return;S.wt+=dt;
  if(!S.queue.length&&!alive&&!(boss&&boss.alive)&&S.wt>0){
   if(RN.mode==='endless'){S.gap+=dt;if(S.gap>.9){RN.wave++;if(RN.wave%3===0)battleClear();else{S.waves=[genEndless(RN.wave)];startWave(0)}}return}
   if(S.wave<S.waves.length-1){S.gap+=dt;if(S.gap>.6)startWave(S.wave+1)}else battleClear()}
- else if(alive&&!S.queue.length&&!(boss&&boss.alive)&&S.wt>1.5&&RN.mode!=='endless'&&S.wave<S.waves.length-1&&S.ens.filter(e=>!e.neutral).length<=1){S.gap+=dt;if(S.gap>1.2)startWave(S.wave+1)}}
+ else if(alive&&!S.queue.length&&!(boss&&boss.alive)&&S.wt>1.5&&RN.mode!=='endless'&&S.wave<S.waves.length-1&&S.ens.filter(e=>!e.neutral).length<=1){S.gap+=dt;if(S.gap>2)startWave(S.wave+1)}}
 function battleClear(){if(S.clearT>0)return;S.clearT=1.6;if((S.sceneParry||0)>=10&&!S.sceneHurt)trial('parryClean',1);save();const bonus=60+Math.max(0,Math.round((50-S.sceneT)*2))+(S.sceneHurt?0:40)+(S.node.kind==='jing'?60:0);addScore(bonus);addCoin(S.node.kind==='jing'?30:S.node.boss?0:15);
  S.banner={t:0,big:S.node.boss?'伏诛':'清场',small:'+'+bonus+' 分'};const ch=[0,1,2][L('chun')];if(ch&&P.hp<P.maxhp){heal(ch);pop('回灯',P.x,P.y-50,RED)}if(S.tut){SV.tut=1;save()}sfx('gong');buzz(40);S.winds=[];S.gust=null;S.grav=1;S.dark=0;S.noSlow=0}
 function update(rdt){S.tt+=rdt;if(P.pcd>0&&P.parry<=0)P.pcd-=rdt;
