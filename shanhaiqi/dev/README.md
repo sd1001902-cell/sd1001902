@@ -14,5 +14,5 @@
 - 字体：完整的马善政毛笔字（OFL）从 https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/mashanzheng/MaShanZheng-Regular.ttf 下载放到 `fonts/`（不进仓库）。
 - 打包：`python3 tools/font.py fonts/mashan.woff2 && python3 tools/build3.py ../index.html`
 - 数值：`node tools/sim4.js 30`（每一关各种队伍要几级才打得过，和只靠主线经验能到几级对一下）；`node tools/sim3.js 200`（三套流派对两个样板敌阵的胜率）。
-- 测试（Playwright）：`python3 tools/play4.py`（新号走一遍：开场、十连、打三关、进阶、升技能、秘境、设置）；`python3 tools/all4test.py`（十九只异兽、二十种敌人的招全放一遍）。
+- 测试（Playwright）：`python3 tools/play4.py`（新号走一遍：开场、十连、打三关、进阶、升技能、秘境、设置）；`python3 tools/all4test.py`（十九只异兽、二十种敌人的招全放一遍）；`python3 tools/narrow4.py`（360、320、375 宽的小屏上每个页面有没有横向溢出）。
 - 存档 key：`shq_v3`（和前两版不通用）。
