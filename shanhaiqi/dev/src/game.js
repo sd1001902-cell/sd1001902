@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, qiongqi: 10, zhulong: 10, yinglong: 10, kui: 10 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
+  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, qiongqi: 14, zhulong: 14, yinglong: 14, kui: 14 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
@@ -74,7 +74,15 @@ const CH3 = [
   { n: '中山经', sub: '虫豸之长', hills: ['甘枣之山', '牛首之山', '霍山', '鲜山', '蔓渠之山', '昆吾之山', '敖岸之山', '青要之山', '和山', '平逢之山'], mons: ['wenwen', 'mingshe', 'xiezi', 'wugong'], elite: 'mafu', boss: 'jiaochong', gift: 'fuzhu', mats: ['fire', 'wind'],
     say: ['中山在天地之中，山多，神也多。', '平逢之山上有个神，人身而二首，名曰骄虫。天下的螫虫都归他管。', '蜂、蝎、蜈蚣，成群结队地下了山。'],
     bossSay: ['平逢之山。山上是一座蜂蜜之庐。', '骄虫两个头，各看一边，各管各的。', '他一轮能出手两次，身上的疫要随时清。'],
-    endSay: ['蜂群散了。骄虫的两个头，头一回朝着同一个方向低了下去。', '敖岸之山下来一头白鹿，四只角。它走过的地方，地上渗出水来。', '夫诸认了你。山经五篇走完了，再往外，是海外。'] }];
+    endSay: ['蜂群散了。骄虫的两个头，头一回朝着同一个方向低了下去。', '敖岸之山下来一头白鹿，四只角。它走过的地方，地上渗出水来。', '夫诸认了你。山经五篇走完了，再往外，是海外。'] },
+  { n: '海外南经', sub: '寿华之野', hills: ['结匈国', '羽民国', '二八神', '贯匈国', '厌火国', '交胫国', '不死民', '岐舌国', '长臂国', '寿华之野'], mons: ['yumin', 'guanxiong', 'jiaojing', 'changbi'], elite: 'yanhuo', boss: 'zaochi', gift: 'bo', mats: ['fire', 'thunder'],
+    say: ['山经走完了。海外，是另一番天地。', '从西南隅到东南隅：羽民、贯匈、交胫、长臂……人长得各不一样。', '寿华之野上有个凿齿，牙长得像凿子，手里一面盾。当年和羿打过一场。'],
+    bossSay: ['寿华之野。', '凿齿持盾。羿持弓矢，射杀之——那是从前的事。他又站起来了。', '他举着盾的时候很难打动。带上专打带盾的。'],
+    endSay: ['盾裂成了两半。凿齿看着自己的牙，没有再站起来。', '远处一声鼓响。一匹白身黑尾的马踏过来，独角，虎牙。', '驳认了你。往西，是海外西经。'] },
+  { n: '海外西经', sub: '常羊之山', hills: ['大运山', '大乐之野', '三身国', '一臂国', '巫咸国', '奇肱之国', '丈夫国', '轩辕之国', '诸夭之野', '常羊之山'], mons: ['yibi', 'qigong', 'zhangfu', 'xuanyuan'], elite: 'bingfeng', boss: 'xingtian', gift: 'jiao', mats: ['thunder', 'ice'],
+    say: ['从西南隅到西北隅。这里的人，缺的缺，多的多。', '一臂国的人只有半边身子；奇肱国的人一条胳膊三只眼，会造飞车。', '常羊之山下埋着一颗头。没了头的那个，还在山上舞。'],
+    bossSay: ['常羊之山。', '刑天与帝争神，帝断其首。乃以乳为目，以脐为口，操干戚以舞。', '他倒下一次还会再站起来。伤得越重，打得越狠。'],
+    endSay: ['干和戚落在地上。刑天朝着埋头的方向，慢慢坐了下来。', '玉山那边跑来一只豹纹的犬，头上一对牛角。它到的地方，年成都好。', '狡认了你。往北，是海外北经。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }
@@ -82,8 +90,8 @@ const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.
 function mainStage(i) {
   const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : 40 + Math.round((i - 30) * .55), adv = Math.floor(ci / 3);   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
-  const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2()) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2()) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
-  return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + ci * .25) * (elite && !C.elite ? 1.3 : 1),
+  const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2()) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + Math.min(ci, 4) * .25 + Math.max(0, ci - 4) * .1) * (elite && !C.elite ? 1.3 : 1),   // 血量倍数：前五章每章加 0.25，往后每章加 0.1
     rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
 }
 function winMain(i) { const st = mainStage(i), first = i === S.main, R = st.rew, out = { first, exp: Math.round(R.exp * (first ? 1 : .3)), fu: first ? R.fu : 0, hun: first ? R.hun : 0, gift: null };

@@ -54,7 +54,7 @@ function pageGacha(m) {
     for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
     for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * .8, (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
-const CORES = Object.keys(G3.godW).filter(k => G3.godW[k] <= 10);
+const CORES = Object.keys(G3.godW).filter(k => G3.godW[k] < 20);
 function showPull(res) {
   $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
   $('#sheet').classList.add('on'); SND.play(res.some(x => x.r === 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');

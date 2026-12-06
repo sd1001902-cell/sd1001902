@@ -74,6 +74,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     take(a, d, v, { crit, ult: o.ult }); return v;
   }
   function die(d, a) {
+    if (d.kit.tal.undying && !d.f.und) { d.f.und = 1; d.hp = Math.round(d.maxhp * d.kit.tal.undying); d.atk *= 1.3; E({ e: 'talent', u: d.id, n: d.kit.tal.n }); E({ e: 'revive', u: d.id, hp: d.hp }); return; }
     const burning = d.st.burn; d.alive = false; d.hp = 0; d.st = {}; d.shield = 0; E({ e: 'die', u: d.id });
     if (a.id >= 0 && a.alive) { addRage(a, 15); if (a.kit.tal.kill) a.kit.tal.kill(X, a); }
     if (burning) { const sp = foes(d).find(v => v.kit.tal.spread); if (sp) { const L = pals(d).filter(v => v.row === d.row); if (L.length) { E({ e: 'talent', u: sp.id, n: sp.kit.tal.n }); for (const v of L) addSt(sp, v, 'burn', 2); } } }
