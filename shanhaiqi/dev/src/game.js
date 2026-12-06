@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, qiongqi: 14, zhulong: 14, yinglong: 14, kui: 14 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
+  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, yuqiang: 20, goumang: 20, luanniao: 20, qiongqi: 18, zhulong: 18, yinglong: 18, kui: 18 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
@@ -82,7 +82,15 @@ const CH3 = [
   { n: '海外西经', sub: '常羊之山', hills: ['大运山', '大乐之野', '三身国', '一臂国', '巫咸国', '奇肱之国', '丈夫国', '轩辕之国', '诸夭之野', '常羊之山'], mons: ['yibi', 'qigong', 'zhangfu', 'xuanyuan'], elite: 'bingfeng', boss: 'xingtian', gift: 'jiao', mats: ['thunder', 'ice'],
     say: ['从西南隅到西北隅。这里的人，缺的缺，多的多。', '一臂国的人只有半边身子；奇肱国的人一条胳膊三只眼，会造飞车。', '常羊之山下埋着一颗头。没了头的那个，还在山上舞。'],
     bossSay: ['常羊之山。', '刑天与帝争神，帝断其首。乃以乳为目，以脐为口，操干戚以舞。', '他倒下一次还会再站起来。伤得越重，打得越狠。'],
-    endSay: ['干和戚落在地上。刑天朝着埋头的方向，慢慢坐了下来。', '玉山那边跑来一只豹纹的犬，头上一对牛角。它到的地方，年成都好。', '狡认了你。往北，是海外北经。'] }];
+    endSay: ['干和戚落在地上。刑天朝着埋头的方向，慢慢坐了下来。', '玉山那边跑来一只豹纹的犬，头上一对牛角。它到的地方，年成都好。', '狡认了你。往北，是海外北经。'] },
+  { n: '海外北经', sub: '九首之泽', hills: ['无启国', '一目国', '柔利国', '深目国', '北海', '无肠国', '聂耳国', '博父国', '欧丝之野', '众帝之台'], mons: ['yimu', 'shenmu', 'wuchang', 'nieer'], elite: 'luoluo', boss: 'xiangliu', gift: 'mengji', mats: ['ice', 'wind'],
+    say: ['从西北隅到东北隅。越往北，人长得越怪。', '一目国的人一只眼长在脸正中；聂耳国的人两只手托着自己的耳朵走路。', '共工有个臣子叫相柳，九个头，各吃一座山。他碰过的地方，都成了泽。'],
+    bossSay: ['众帝之台。', '相柳者，九首人面，蛇身而青。他待过的地方腥臭，种不了五谷。', '每一轮全队都会染疫。带上能清的，带上能奶的。'],
+    endSay: ['九个头一个一个垂了下去。禹当年在这里筑台，镇的就是它。', '雪地里伏着一只白豹，额上有纹。它等了你很久。', '孟极认了你。往东，是海外东经。'] },
+  { n: '海外东经', sub: '朝阳之谷', hills: ['嗟丘', '大人国', '君子国', '青丘国', '奢比之尸', '黑齿国', '汤谷', '雨师妾', '毛民国', '朝阳之谷'], mons: ['daren', 'heichi', 'maomin', 'yushiqie'], elite: 'shebishi', boss: 'tianwu', gift: 'tianma', mats: ['wind', 'fire'],
+    say: ['从东南隅到东北隅。日头就是从这边出来的。', '汤谷上有扶桑，十日所浴。大人国的人坐着削船；黑齿国的人牙是黑的，吃稻子，也吃蛇。', '朝阳之谷里住着水伯天吴：八首人面，八足八尾。'],
+    bossSay: ['朝阳之谷。两水之间。', '天吴，是为水伯。其为兽也，八首人面，八足八尾，皆青黄。', '他每轮自己回血，大招会把全队的出手往后推。要打得快。'],
+    endSay: ['水退了。八张脸上，头一回都是同一个表情。', '天上落下一只白身黑头的犬。它见了人本该飞走，这回没有。', '天马认了你。海外四经走完了，往里，是海内。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }

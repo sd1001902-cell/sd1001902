@@ -95,3 +95,44 @@ addBeast({ k: 'shuima', n: '水马', py: 'shuǐ mǎ', r: 0, spd: 108, mat: 'ice'
     mv: [{ n: '踏浪', sh: 'one', d: '打正对面那一列最前面的，四成机会冰冻。', fx(X, u, ts) { X.hit(u, ts[0], 1.05); if (X.R() < .4) X.addSt(u, ts[0], 'frz', 2); } },
       { n: '奔流', sh: 'col', cd: 2, mul: .9, d: '顺着一列冲过去。' },
       { n: '呼', sh: 'row', mul: .8, add: { frz: 2 }, d: '一声长呼，水漫一排，全部冰冻。' }] });
+/* ---------- 第四批：禺强、句芒、鸾鸟、青耕、窃脂、数斯、瞿如、天马 ---------- */
+addBeast({ k: 'yuqiang', n: '禺强', py: 'yú qiáng', r: 2, spd: 104, mat: 'ice', jing: '海外北经', zz: '人面鸟身，珥两青蛇', yuan: '北方禺强，人面鸟身，珥两青蛇，践两青蛇。' },
+  { ty: 'she', spd: 104, tal: { n: '北风', d: '每次轮到它，把对面最快要出手的那只往后推一截。', turn(X, u) { const L = X.foes(u); if (L.length) X.push(L.reduce((a, b) => a.av <= b.av ? a : b), .3); } },
+    mv: [{ n: '寒风', sh: 'col', mul: .8, add: { frz: 2 }, d: '一道寒风贯穿正对面一整列，全部冰冻。' },
+      { n: '玄冥', sh: 'row', cd: 3, d: '风雪扫过一排：受伤，出手推后。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .8); X.push(d, .3); } } },
+      { n: '北溟', sh: 'all', d: '北海的风雪压过来：敌方全体受伤、冰冻，出手推后。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .7, { ult: 1 }); X.addSt(u, d, 'frz', 2); X.push(d, .3); } } }] });
+addBeast({ k: 'goumang', n: '句芒', py: 'gōu máng', r: 2, spd: 106, mat: 'wind', jing: '海外东经', zz: '鸟身人面，乘两龙', yuan: '东方句芒，鸟身人面，乘两龙。' },
+  { ty: 'kong', spd: 106, tal: { n: '司春', d: '每次轮到它，我方全队各回一小口血。', turn(X, u) { for (const p of X.pals(u)) if (p.hp < p.maxhp) X.heal(u, p, u.atk * .5); } },
+    mv: [{ n: '藤', sh: 'one', mul: .9, add: { down: 2 }, d: '藤条抽在正对面那一列最前面的身上，让它攻击降低。' },
+      { n: '缠', sh: 'atk', cd: 3, mul: .8, add: { stun: 1 }, d: '藤蔓缠住对面攻击最高的：受伤，眩晕。' },
+      { n: '回春', sh: 'allies', d: '全队回血，清掉坏状态。', fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 2.2); X.clearBad(p); } } }] });
+addBeast({ k: 'luanniao', n: '鸾鸟', py: 'luán niǎo', r: 2, spd: 108, mat: 'wind', jing: '西山经', zz: '如翟而五采文', yuan: '女床之山，有鸟焉，其状如翟而五采文，名曰鸾鸟，见则天下安宁。' },
+  { ty: 'fu', spd: 108, tal: { n: '见则安宁', d: '开场给我方全队各一层盾。', start(X, u) { for (const p of X.pals(u)) X.shield(u, p, u.maxhp * .15); } },
+    mv: [{ n: '啄', sh: 'one', mul: .8, d: '打正对面那一列最前面的。' },
+      { n: '五采', sh: 'allies', cd: 3, d: '全队攻击提高，怒气各加 10。', fx(X, u, ts) { for (const p of ts) { X.addSt(u, p, 'up', 2); if (p !== u) X.addRage(p, 10); } } },
+      { n: '天下安宁', sh: 'allies', d: '全队各得一层厚盾，清掉坏状态，再各得一次免控。', fx(X, u, ts) { for (const p of ts) { X.shield(u, p, u.maxhp * .2); X.clearBad(p); p.f.immune = (p.f.immune || 0) + 1; } } }] });
+addBeast({ k: 'qinggeng', n: '青耕', py: 'qīng gēng', r: 1, spd: 114, mat: 'wind', jing: '中山经', zz: '如鹊，青身白喙', yuan: '堇理之山，有鸟焉，其状如鹊，青身白喙，白目白尾，名曰青耕，可以御疫，其鸣自叫。' },
+  { ty: 'fu', spd: 114, tal: { n: '御疫', d: '每次轮到它，清掉血最少的队友身上的坏状态。', turn(X, u) { const p = X.lowPal(u); if (p) X.clearBad(p); } },
+    mv: [{ n: '啄', sh: 'one', mul: .85, d: '打正对面那一列最前面的。' },
+      { n: '驱疫', sh: 'allies', cd: 2, d: '全队清掉坏状态，回一口血。', fx(X, u, ts) { for (const p of ts) { X.clearBad(p); X.heal(u, p, u.atk * 1.2); } } },
+      { n: '青羽', sh: 'allies', d: '全队回血，各得一次免控。', fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 2.4); p.f.immune = (p.f.immune || 0) + 1; } } }] });
+addBeast({ k: 'qiezhi', n: '窃脂', py: 'qiè zhī', r: 1, spd: 108, mat: 'fire', jing: '中山经', zz: '如鸮而赤身白首', yuan: '崌山，有鸟焉，状如鸮而赤身白首，其名曰窃脂，可以御火。' },
+  { ty: 'kong', spd: 108, tal: { n: '窃', d: '普攻偷走对方 15 点怒气。' },
+    mv: [{ n: '窃', sh: 'one', d: '啄一下，偷走对方 15 点怒气。', fx(X, u, ts) { const d = ts[0]; X.hit(u, d, .9); if (d.alive) { d.rage = Math.max(0, d.rage - 15); X.addRage(d, 0); } X.addRage(u, 15); } },
+      { n: '赤羽', sh: 'row', cd: 3, mul: .7, add: { down: 2 }, d: '一排受伤，攻击降低。' },
+      { n: '夜窃', sh: 'backrow', d: '摸到后排：全体受伤，怒气各被偷走 25 点。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .9, { ult: 1 }); if (d.alive) { d.rage = Math.max(0, d.rage - 25); X.addRage(d, 0); } } } }] });
+addBeast({ k: 'shusi', n: '数斯', py: 'shǔ sī', r: 0, spd: 106, mat: 'thunder', jing: '西山经', zz: '如鸱而人足', yuan: '皋涂之山，有鸟焉，其状如鸱而人足，名曰数斯。' },
+  { ty: 'she', spd: 106, tal: { n: '夜目', d: '打站在后排的敌人，伤害多两成。', dmg: (a, d) => d.row === 1 ? 1.2 : 1 },
+    mv: [{ n: '啄', sh: 'one', mul: .95, d: '打正对面那一列最前面的。' },
+      { n: '落羽', sh: 'col', cd: 2, mul: .9, d: '贯穿一整列。' },
+      { n: '夜啼', sh: 'all', mul: .55, add: { down: 2 }, d: '敌方全体受伤，攻击降低。' }] });
+addBeast({ k: 'quru', n: '瞿如', py: 'qú rú', r: 0, spd: 104, mat: 'fire', jing: '南山经', zz: '白首，三足，人面', yuan: '祷过之山，有鸟焉，其状如䴔而白首，三足，人面，其名曰瞿如，其鸣自号也。' },
+  { ty: 'she', spd: 104, tal: { n: '三足', d: '三足连踏：技能放完，怒气多加 15。' },
+    mv: [{ n: '啄', sh: 'one', mul: .95, add: { burn: 2 }, d: '打正对面那一列最前面的，点着它。' },
+      { n: '三足踏', sh: 'rand', cd: 2, d: '随机踏三下，每下 0.55 倍；自己怒气加 15。', fx(X, u) { for (let i = 0; i < 3; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .55); } X.addRage(u, 15); } },
+      { n: '自号', sh: 'all', mul: .6, add: { burn: 2 }, d: '一声叫出自己的名字：敌方全体受伤，全部点着。' }] });
+addBeast({ k: 'tianma', n: '天马', py: 'tiān mǎ', r: 1, spd: 124, mat: 'wind', jing: '北山经', zz: '如白犬而黑头', yuan: '马成之山，有兽焉，其状如白犬而黑头，见人则飞，其名曰天马，其鸣自叫。' },
+  { ty: 'xi', spd: 124, tal: { n: '见人则飞', d: '开场抢先出手；头两次被眩晕、魅惑、冰冻时飞起来躲开。', start(X, u) { u.av *= .3; u.f.immune = (u.f.immune || 0) + 2; } },
+    mv: [{ n: '扑', sh: 'back', mul: 1, d: '越过前排，扑后排。' },
+      { n: '掠', sh: 'backrow', cd: 3, mul: .7, d: '掠过后排，全体受伤。' },
+      { n: '飞咬', sh: 'low', mul: 2.2, d: '从天上扑向血最少的敌人。' }] });
