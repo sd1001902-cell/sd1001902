@@ -178,7 +178,8 @@ function musGen(j){const r=rng(900+j*31),m=MUS[j],bars=8,seq=[];let pos=2;
 function musPlay(j,busy){if(!AC){MU.j=j;MU.busy=busy;return}if(MU.j===j&&MU.busy===busy&&MU.timer)return;MU.j=j;MU.busy=busy;MU.seq=musGen(j);if(!MU.timer){MU.t=AC.currentTime+.1;MU.step=0;MU.timer=setInterval(musTick,110)}}
 function musStop(){if(MU.timer){clearInterval(MU.timer);MU.timer=null}}
 /* ================= 配乐（真乐器采样 music/*.mp3，前奏+无缝循环；没有文件的卷退回上面的合成配乐） ================= */
-const MF={title:{ls:5.7143,le:51.4286},pomiao:{ls:9.6,le:67.2},zhulin:{ls:8.8889,le:80},qiongqi:{ls:6.3158,le:56.8421}};
+const MF={title:{ls:5.7143,le:51.4286},pomiao:{ls:9.6,le:67.2},zhulin:{ls:8.8889,le:80},qiongqi:{ls:6.3158,le:56.8421},
+ hulin:{ls:6.9231,le:48.4615},chengtou:{ls:4.6154,le:60},jiuwei:{ls:4.5,le:49.5},huangyuan:{ls:5,le:65},shiku:{ls:5.7143,le:74.2857},taowu:{ls:7.2727,le:65.4545}};
 const SCN_MUS=['pomiao','zhulin','qiongqi','hulin','chengtou','jiuwei','huangyuan','shiku','dukou','shuize','luanzang','guishi','taotie','tianwai'];
 const BOSS_MUS=['qiongqi','jiuwei','taowu','jiuying','taotie','hundun'];
 const MF2={key:null,src:null,g:null,muf:false,foc:false,buf:{},load:{},order:[],pend:null};let MFL=null;
