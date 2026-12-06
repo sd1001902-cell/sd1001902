@@ -91,10 +91,7 @@ const DEMO_FOES = [
   { n: '群凶', d: '狍鸮顶在前面，蜚一开场就放疫，鼓专扑后排', mul: 1, hpx: 2.2, team: [{ k: 'paoxiao', row: 0, col: 1 }, { k: 'huahuai', row: 0, col: 0 }, { k: 'fei', row: 1, col: 1 }, { k: 'jiufeng', row: 1, col: 0 }, { k: 'gu', row: 1, col: 2 }] },
   { n: '共工', d: '首领：血厚，越打越怒，会发大水、撞山', mul: 1.05, hpx: 2.2, team: [{ k: 'gonggong', row: 0, col: 1, hpx: 3.2 }, { k: 'fei', row: 1, col: 0 }, { k: 'jiufeng', row: 1, col: 2 }] }];
 // 三套流派：样板里可以一键换上去试
-const PRESETS = [
-  { n: '清场', d: '烛龙打全场，帝江让它抢先、给它攒怒气，打倒一个就越打越凶', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zheng', row: 0, col: 0 }, { k: 'zhulong', row: 1, col: 1 }, { k: 'dijiang', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
-  { n: '灼烧', d: '毕方、九尾狐到处点火，烧着的倒下火还会蔓延；陆吾守住中路慢慢烧', team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'xuangui', row: 0, col: 0 }, { k: 'bifang', row: 1, col: 1 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
-  { n: '击破', d: '陆吾、狰先破甲，穷奇连咬、蛊雕专扑后排，一只一只点掉', team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'qiongqi', row: 0, col: 0 }, { k: 'zheng', row: 0, col: 2 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 1 }] }];
+const PRESETS = [];   // 阵容体系在 more.js 末尾（要等全部异兽都登记完）
 // 一键上阵：按类型站
 function autoPlace(ks) {
   const pref = { dun: [0], zhan: [0], xi: [1], kong: [1], she: [1], fu: [1] }, colsOrd = [1, 0, 2], used = {}, out = [];

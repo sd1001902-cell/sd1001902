@@ -2,11 +2,11 @@
    这个文件不碰画面。S 是存档；G3 是数值；下面是挂机、抽卡、进阶、升技能、主线、不周山、秘境。 */
 const SAVE3 = 'shq_v3';
 const G3 = {
-  rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, yuqiang: 20, goumang: 20, luanniao: 20, kaiming: 20, chenghuang: 20, qiongqi: 18, zhulong: 18, yinglong: 18, kui: 18 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
+  rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
+  godW: { qiongqi: 1, kui: 1, zhulong: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品只有这六只：两战、一射、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
-  advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
+  advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90, 300], dupHun: [2, 8, 30, 120],
   slMax: 5, slCost: l => 5 + l * 5,
 };
 const ADV_N = ['未进阶', '一阶', '二阶', '三阶', '四阶', '五阶 · 觉醒'];
@@ -34,10 +34,11 @@ function idlePending() { const h = Math.min(G3.idleCap, (now3() - S.idleT) / 36e
 function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; S.idleT = now3(); S.fu += p.fu; p.mats = addMats(p.mat); p.ups = addExp(p.exp); save3(); return p; }
 /* ---------- 抽卡 ---------- */
 function rollOne(rnd = Math.random) {
-  S.pity[0]++; S.pity[1]++; S.pulls++;
-  let r = rnd() < G3.rate[2] || S.pity[1] >= G3.pity60 ? 2 : rnd() < G3.rate[1] / (1 - G3.rate[2]) || S.pity[0] >= G3.pity10 ? 1 : 0;
-  if (r >= 1) S.pity[0] = 0; if (r === 2) S.pity[1] = 0;
-  let k; if (r === 2) { let x = rnd() * Object.values(G3.godW).reduce((a, b) => a + b, 0); for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
+  if (S.pity.length < 3) S.pity[2] = 0;
+  S.pity[0]++; S.pity[1]++; S.pity[2]++; S.pulls++;
+  const x = rnd(), RT = G3.rate, r = x < RT[3] || S.pity[2] >= G3.pityGod ? 3 : x < RT[3] + RT[2] || S.pity[1] >= G3.pity60 ? 2 : x < RT[3] + RT[2] + RT[1] || S.pity[0] >= G3.pity10 ? 1 : 0;
+  if (r >= 1) S.pity[0] = 0; if (r >= 2) S.pity[1] = 0; if (r === 3) S.pity[2] = 0;
+  let k; if (r === 3) { let x = rnd() * Object.values(G3.godW).reduce((a, b) => a + b, 0); for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
   const o = S.own[k]; let tag = 'new', hun = 0;
   if (!o) S.own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else if (o.adv >= G3.advMax) { hun = G3.dupHun[r]; S.hun += hun; tag = 'hun'; } else { o.yin++; tag = 'yin'; }
   return { k, r, tag, hun };
@@ -51,7 +52,7 @@ function buyYin(k) { const n = advNeed(k); if (!n || S.hun < n.hun) return false
 function canSkill(k, i) { const o = S.own[k]; return o.sl[i] < G3.slMax && S.mats[BK[k].mat] >= G3.slCost(o.sl[i]); }
 function doSkill(k, i) { if (!canSkill(k, i)) return false; const o = S.own[k]; S.mats[BK[k].mat] -= G3.slCost(o.sl[i]); o.sl[i]++; save3(); return true; }
 // 一键上阵：挑战力最高的五只，按类型站
-function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - power3(a)), pick = []; for (const want of ['dun', null, null, null, null]) { const k = ks.find(q => !pick.includes(q) && (!want || KITS[q].ty === want)) || ks.find(q => !pick.includes(q)); if (k) pick.push(k); } return autoPlace(pick); }
+function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - power3(a)), pick = []; for (const want of ['dun', 'fu', null, null, null, null]) { const k = ks.find(q => !pick.includes(q) && (!want || KITS[q].ty === want)) || ks.find(q => !pick.includes(q)); if (k) pick.push(k); } return autoPlace(pick); }
 
 /* ---------- 主线：三章，每章十关，第十关是首领 ---------- */
 const CH3 = [
@@ -122,7 +123,8 @@ const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.
 function mainStage(i) {
   const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : i < 90 ? 40 + Math.round((i - 30) * .55) : 73 + Math.round((i - 90) * .45), adv = ci < 9 ? Math.floor(ci / 3) : ci < 11 ? 2 : 3;   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
-  const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2()) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  const flank = () => { const L = C.mons.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : C.mons, ci >= 8 ? 2 : ci >= 3 ? 1 : 0, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };   // 第四章起首领、精英身边多站一个，第九章起两个
+  const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), flank(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2(), flank()) : foeTeam(pickN(C.mons, ci < 2 ? Math.min(5, 3 + Math.floor(j / 3)) : Math.min(6, 3 + Math.floor(j / 2)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + Math.min(ci, 4) * .25 + Math.max(0, ci - 4) * .1) * (elite && !C.elite ? 1.3 : 1),   // 血量倍数：前五章每章加 0.25，往后每章加 0.1
     rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
 }

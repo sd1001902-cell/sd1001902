@@ -10,9 +10,6 @@ addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'thunder', jing: 
     mv: [{ n: '一足踏', sh: 'one', mul: 1.15, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
       { n: '雷鼓', sh: 'row', cd: 3, mul: .8, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
       { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.3, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
-PRESETS.push(
-  { n: '冰封', d: '化蛇开场冻住对面，应龙专打带冰的；天狗、旋龟顶在前面，凤皇奶住', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'tiangou', row: 0, col: 0 }, { k: 'yinglong', row: 1, col: 1 }, { k: 'huashe', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
-  { n: '雷震', d: '夔一声雷震晕一排，晕着的必定暴击；灌灌把对面最凶的喝晕，九尾狐再魅惑一只，对面出不了几次手', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'kui', row: 0, col: 0 }, { k: 'guanguan', row: 1, col: 1 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -56,7 +53,7 @@ addBeast({ k: 'changyou', n: '长右', py: 'cháng yòu', r: 0, spd: 100, mat: '
       { n: '郡县大水', sh: 'all', mul: .5, add: { frz: 2 }, d: '敌方全体受伤，全部冰冻。' }] });
 /* ---------- 第三批：祝融、蓐收、驺吾、孟极、狡、溪边、驳、水马 ---------- */
 addBeast({ k: 'zhurong', n: '祝融', py: 'zhù róng', r: 2, spd: 102, mat: 'fire', jing: '海外南经', zz: '南方之神，乘两龙', yuan: '南方祝融，兽身人面，乘两龙。' },
-  { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多三成。', dmg: (a, d) => d.st.burn ? 1.3 : 1 },
+  { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多四成半。', dmg: (a, d) => d.st.burn ? 1.45 : 1 },
     mv: [{ n: '火', sh: 'one', mul: .95, add: { burn: 2 }, d: '打正对面那一列最前面的，点着它。' },
       { n: '燎', sh: 'row', cd: 2, mul: .85, add: { burn: 2 }, d: '火燎过一排，全部点着。' },
       { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的多挨五成。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, d.st.burn ? 1.2 : .8, { ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });
@@ -198,7 +195,7 @@ addBeast({ k: 'heluo', n: '何罗鱼', py: 'hé luó yú', r: 1, spd: 108, mat: 
       { n: '吠', sh: 'rand', cd: 2, d: '叫一声，六个身子随机各撞一下。', fx(X, u) { for (let i = 0; i < 6; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .34); X.addRage(u, 2); } } },
       { n: '十身', sh: 'rand', d: '十个身子全撞出去，撞到谁算谁。对面剩得越少，越疼。', fx(X, u) { for (let i = 0; i < 10; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .32, { ult: 1 }); } } }] });
 addBeast({ k: 'feiyi', n: '肥遗', py: 'féi yí', r: 1, spd: 106, mat: 'fire', jing: '西山经', zz: '六足四翼', yuan: '太华之山，有蛇焉，名曰肥遗，六足四翼，见则天下大旱。' },
-  { ty: 'she', spd: 106, tal: { n: '见则大旱', d: '开场让对面全体灼烧。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'burn', 2); } },
+  { ty: 'she', spd: 106, tal: { n: '见则大旱', d: '开场让对面全体灼烧三回合。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'burn', 3); } },
     mv: [{ n: '旱', sh: 'one', mul: .95, add: { burn: 2 }, d: '打正对面那一列最前面的，灼烧。' },
       { n: '六足', sh: 'col', cd: 2, mul: .9, add: { burn: 2 }, d: '六足踏过一整列，灼烧。' },
       { n: '天下大旱', sh: 'all', d: '敌方全体受伤；烧着的再挨一下。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .6, { ult: 1 }); if (d.alive && d.st.burn) X.hit(u, d, .45, { ult: 1 }); } } }] });
@@ -217,3 +214,16 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
     mv: [{ n: '咬', sh: 'back', mul: .95, d: '越过前排，咬后排。' },
       { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
       { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
+
+/* ---------- 品级：凡、灵、仙、神。神品只留六只（两战、一射、一盾、两辅），其余原来的神品都是仙品 ---------- */
+const GODS = ['qiongqi', 'kui', 'zhulong', 'luwu', 'fenghuang', 'dijiang'];
+for (const k of GODS) BK[k].r = 3;
+/* ---------- 阵容体系：七套，各六只。有的照着站，缺的布阵页会拿别的顶上 ---------- */
+PRESETS.push(
+  { n: '清场', d: '烛龙打全场，越杀越凶；吉量驮着它抢先出手，文鳐鱼给全队攒怒气，朱厌开场加攻', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zhuyan', row: 0, col: 0 }, { k: 'bo', row: 0, col: 2 }, { k: 'zhulong', row: 1, col: 1 }, { k: 'wenyao', row: 1, col: 0 }, { k: 'jiliang', row: 1, col: 2 }] },
+  { n: '灼烧', d: '肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌开场加攻，当康顶在前面，凤皇奶着', team: [{ k: 'dangkang', row: 0, col: 1 }, { k: 'zhuyan', row: 0, col: 0 }, { k: 'fenghuang', row: 0, col: 2 }, { k: 'zhurong', row: 1, col: 1 }, { k: 'bifang', row: 1, col: 0 }, { k: 'feiyi', row: 1, col: 2 }] },
+  { n: '冰封', d: '化蛇开场冻住对面，应龙打带冰的多三成半，孟极打带冰的必暴击；水马、虎蛟边打边冻', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'shuima', row: 0, col: 0 }, { k: 'hujiao', row: 0, col: 2 }, { k: 'yinglong', row: 1, col: 1 }, { k: 'huashe', row: 1, col: 0 }, { k: 'mengji', row: 1, col: 2 }] },
+  { n: '击破', d: '武罗每轮破甲，狰打破甲的必暴击，穷奇连咬，蛊雕专扑后排；当康顶着，青耕奶着', team: [{ k: 'dangkang', row: 0, col: 1 }, { k: 'qiongqi', row: 0, col: 0 }, { k: 'zheng', row: 0, col: 2 }, { k: 'wuluo', row: 1, col: 1 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'qinggeng', row: 1, col: 2 }] },
+  { n: '雷震', d: '夔一声雷震晕一排，晕着的必暴击；灌灌、酸与接着晕，九尾狐再魅惑一只，对面出不了几次手', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'kui', row: 0, col: 0 }, { k: 'xibian', row: 0, col: 2 }, { k: 'guanguan', row: 1, col: 1 }, { k: 'suanyu', row: 1, col: 0 }, { k: 'jiuwei', row: 1, col: 2 }] },
+  { n: '突袭', d: '驺吾开场让全队抢先，英招、蛊雕、天马直扑后排，打倒一个英招再动一次；开明兽替后排挡刀', team: [{ k: 'kaiming', row: 0, col: 1 }, { k: 'zouwu', row: 0, col: 0 }, { k: 'jiao', row: 0, col: 2 }, { k: 'yingzhao', row: 1, col: 1 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'tianma', row: 1, col: 2 }] },
+  { n: '铁壁', d: '陆吾守住中路，豪彘、葱聋一身刺，谁打谁疼；句芒每轮回血，耳鼠挡毒，乘黄把倒下的驮回来', team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'haozhi', row: 0, col: 0 }, { k: 'conglong', row: 0, col: 2 }, { k: 'goumang', row: 1, col: 1 }, { k: 'ershu', row: 1, col: 0 }, { k: 'chenghuang', row: 1, col: 2 }] });

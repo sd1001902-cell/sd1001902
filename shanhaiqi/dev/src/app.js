@@ -46,18 +46,18 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 
 /* ---------- 召唤 ---------- */
 function pageGacha(m) {
-  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品核心 · 最难出</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
-    <div class="rates">凡 79.5%　灵 18%　神 2.5%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵　再 ${G3.pity60 - S.pity[1]} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
+  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品只有六只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
+    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
     for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
-    for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * .8, (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
+    for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
-const CORES = Object.keys(G3.godW).filter(k => G3.godW[k] < 20);
+const CORES = Object.keys(G3.godW);
 function showPull(res) {
   $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
-  $('#sheet').classList.add('on'); SND.play(res.some(x => x.r === 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');
+  $('#sheet').classList.add('on'); SND.play(res.some(x => x.r >= 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');
 }
 /* ---------- 主线 ---------- */
 const stgHTML = (st, act, arg, state, note) => `<button class="stg${state === 1 ? ' done' : state === 2 ? ' cur' : ''}${st.boss ? ' boss' : ''}" data-a="${act}" ${arg} ${state === 0 ? 'disabled' : ''}><i class="no">${st.code || st.n}</i><span><b>${st.code ? st.n : st.title.split(' · ')[0]}</b><small>${note || (st.boss ? '首领 · ' + BK[st.team[0].k].n : st.elite ? '精英' : '妖物') + ' · ' + st.lv + ' 级'}</small></span><span class="tk">${st.team.slice(0, 5).map(t => `<img src="${tokenURL3(t.k, 1)}" alt="">`).join('')}</span>${state === 1 ? '<em>已过</em>' : state === 0 ? '<em>未开</em>' : ''}</button>`;
@@ -78,22 +78,22 @@ function pageChal(m) {
 }
 /* ---------- 布阵 ---------- */
 function pageBZ(m) {
-  const F = BZ.st, T = S.team, pre = PRESETS.map((p, i) => [p, i]).filter(([p]) => p.team.every(t => S.own[t.k]));
+  const F = BZ.st, T = S.team, pre = PRESETS.map((p, i) => [p, i, p.team.filter(t => S.own[t.k]).length]);
   const cell = (list, row, col, foe) => { const s = list.find(v => v.row === row && v.col === col), ty = s && TYPES[KITS[s.k].ty];
     return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}${s && s.boss ? ' bs' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
   const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前排', '后排'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
   const bench = Object.keys(S.own).sort((a, b) => power3(b) - power3(a));
   m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>妖物 ${F.lv} 级，你 ${S.lv} 级。点敌人能看它的本事</small></div><button class="hb" data-a="bzback">返回</button></div>
     <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
-    <div class="tip">${SEL ? (SEL.k ? `选了${BK[SEL.k].n}：点一个格子放上去；再点它一下是下阵` : '点下面一只异兽放进这一格，或者点另一格换位置') : `点格子或者点异兽来排阵，最多五只（现在 ${T.length} 只）`}</div>
-    ${pre.length ? `<div class="pre"><span>流派</span>${pre.map(([p, i]) => `<button class="hb" data-a="pre" data-i="${i}">${p.n}</button>`).join('')}</div>` : ''}
+    <div class="tip">${SEL ? (SEL.k ? `选了${BK[SEL.k].n}：点一个格子放上去；再点它一下是下阵` : '点下面一只异兽放进这一格，或者点另一格换位置') : `点格子或者点异兽来排阵，最多六只（现在 ${T.length} 只）`}</div>
+    <div class="pre"><span>阵容</span>${pre.map(([p, i, n]) => `<button class="hb${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}">${p.n}<small>${n}/${p.team.length}</small></button>`).join('')}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}" data-bench="${k}"><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${BK[k].n}</small></button>`; }).join('')}</div>
     <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn" data-a="look">看本事</button><button class="btn red" data-a="fight">出战</button></div></div>`;
 }
 function place(k, row, col) {
   const T = S.team, occ = T.find(s => s.row === row && s.col === col), me = T.find(s => s.k === k);
   if (me) { if (occ && occ !== me) { occ.row = me.row; occ.col = me.col; } me.row = row; me.col = col; }
-  else if (occ) occ.k = k; else if (T.length < 5) T.push({ k, row, col }); else return toast('已经上了五只，先点一只换下来');
+  else if (occ) occ.k = k; else if (T.length < 6) T.push({ k, row, col }); else return toast('已经上了六只，先点一只换下来');
   save3();
 }
 function clickCell(row, col) {
@@ -159,8 +159,10 @@ document.addEventListener('click', e => {
   else if (a === 'yin') { if (buyYin(d.k)) { openCard(d.k); renderTop(); } }
   else if (a === 'sk') { if (doSkill(d.k, +d.i)) { SND.play('coin'); openCard(d.k); } }
   else if (a === 'bzback') { BZ = null; SEL = null; render(); }
-  else if (a === 'auto') { S.team = bestTeam(); SEL = null; save3(); render(); toast('挑了最强的五只，盾和近战在前，其余在后'); }
-  else if (a === 'pre') { const p = PRESETS[+d.i]; S.team = p.team.map(s => ({ ...s })); SEL = null; save3(); render(); toast(p.n + '流：' + p.d); }
+  else if (a === 'auto') { S.team = bestTeam(); SEL = null; save3(); render(); toast('挑了最强的六只，盾和近战在前，其余在后'); }
+  else if (a === 'pre') { const p = PRESETS[+d.i], team = p.team.filter(s => S.own[s.k]).map(s => ({ ...s })), lack = p.team.filter(s => !S.own[s.k]).map(s => BK[s.k].n);   // 有的照样板站，缺的拿最强的别的顶上
+    for (const k of Object.keys(S.own).filter(q => !team.some(s => s.k === q)).sort((x, y) => power3(y) - power3(x))) { if (team.length >= 6) break; const fr = KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'; let ok = 0; for (const row of fr ? [0, 1] : [1, 0]) { for (const col of [1, 0, 2]) if (!team.some(s => s.row === row && s.col === col)) { team.push({ k, row, col }); ok = 1; break; } if (ok) break; } }
+    S.team = team; SEL = null; save3(); render(); toast(p.n + '：' + p.d + (lack.length ? '（还差' + lack.join('、') + '，先拿别的顶上）' : '')); }
   else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && S.team.find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); else toast('先点一只异兽，再点「看本事」'); } }
   else if (a === 'fight') { if (!S.team.length) return toast('先上阵至少一只'); startFight(); }
 });

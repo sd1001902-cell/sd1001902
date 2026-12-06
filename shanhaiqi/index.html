@@ -74,7 +74,7 @@ button:disabled{cursor:default}
 .sh .hd .card{width:43%;flex:none;align-self:flex-start}
 .inf{flex:1;min-width:0;display:flex;flex-direction:column}
 .inf h2{font:30px/1 var(--T);font-weight:400;color:var(--jinL)}.inf .py{font-size:11px;color:var(--mute);letter-spacing:1px;margin:2px 0 6px}
-.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.tags span{font:13px/1 var(--T);padding:4px 7px;color:#f4ecd9;background:#4a3a2c}.tags .rr2{background:var(--zhu)}.tags .rr1{background:var(--qing)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.tags span{font:13px/1 var(--T);padding:4px 7px;color:#f4ecd9;background:#4a3a2c}.tags .rr3{background:var(--zhu)}.tags .rr2{background:#6a3fa0}.tags .rr1{background:var(--qing)}
 .jw{flex:1;min-height:104px;writing-mode:vertical-rl;padding:9px 8px;font:13.5px/1.75 var(--B);letter-spacing:2px;color:var(--ink);background:var(--bo) var(--tex-silk);border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px var(--bo2);overflow:hidden}
 .sh .bd{flex:1;min-height:0;overflow-y:auto;padding:0 14px calc(62px + env(safe-area-inset-bottom));touch-action:pan-y}
 .st3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}.st3 span{padding:5px 0;text-align:center;font-size:11px;color:var(--mute);background:#120d0a;border:1px solid rgba(201,162,75,.3)}.st3 b{display:block;font:15px var(--B);color:var(--jinL)}
@@ -97,7 +97,7 @@ button:disabled{cursor:default}
 .cell em,.bn em{position:absolute;right:2px;bottom:2px;width:17px;height:17px;border-radius:50%;font:11px/17px var(--T);font-style:normal;text-align:center;color:#f4ecd9;box-shadow:0 0 0 1px #0c0907}
 .line{display:flex;align-items:center;gap:8px;height:12px}.line::before,.line::after{content:"";flex:1;height:9px;background:var(--tex-band) repeat-x;background-size:auto 9px;opacity:.8}.line span{font:13px/1 var(--T);color:var(--jinL)}
 .tip{font-size:11.5px;color:var(--mute);text-align:center}
-.pre{flex:none;display:flex;align-items:center;gap:7px}.pre span{font:14px/1 var(--T);color:var(--mute)}.pre .hb{flex:1}
+.pre{flex:none;display:flex;align-items:center;gap:4px;overflow-x:auto}.pre span{flex:none;font:14px/1 var(--T);color:var(--mute)}.pre .hb{flex:1 0 auto;min-width:0;height:34px;padding:0 5px;font:14px/15px var(--T)}.pre .hb small{display:block;font:10px/11px var(--T);opacity:.75}
 .bench{flex:none;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;touch-action:pan-x}
 .bn{position:relative;flex:none;width:56px;padding:3px 0 2px;text-align:center;border:1px solid rgba(201,162,75,.3);background:#120d0a}.bn img{width:44px;height:44px;display:block;margin:0 auto}.bn small{display:block;font:12px/1.1 var(--T);color:var(--txt)}
 .bn em{right:3px;bottom:17px}.bn.in{border-color:var(--jinL);background:var(--xuan3)}.bn.in::before{content:"阵";position:absolute;left:2px;top:2px;font:10px/14px var(--T);width:14px;height:14px;background:var(--zhu);color:#f4ecd9}
@@ -113,8 +113,8 @@ button:disabled{cursor:default}
 #bt .hud>*{pointer-events:auto}
 .hrow{display:flex;align-items:center;gap:5px}.hrow h3{flex:1;min-width:0;font:17px/1.2 var(--T);font-weight:400;color:var(--jinL);text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
 .order{display:flex;gap:3px;align-items:center;height:38px}.order img{width:27px;height:27px;opacity:.9}.order img.f{width:37px;height:37px;opacity:1;filter:drop-shadow(0 0 4px var(--jinL))}.order small{font:12px var(--T);color:var(--mute);margin-right:2px}
-.team{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px 7px 5px;background:var(--xuan2) var(--tex-lacq2);border-top:1px solid var(--jinD)}
-.tm{display:flex;align-items:center;gap:4px;min-width:0}.tm img{width:30px;height:30px;flex:none}.tm.dead{opacity:.35;filter:grayscale(1)}.tm.cur img{filter:drop-shadow(0 0 5px var(--jinL))}
+.team{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:6px 7px 5px;background:var(--xuan2) var(--tex-lacq2);border-top:1px solid var(--jinD)}
+.tm{display:flex;align-items:center;gap:3px;min-width:0}.tm img{width:26px;height:26px;flex:none}.tm.dead{opacity:.35;filter:grayscale(1)}.tm.cur img{filter:drop-shadow(0 0 5px var(--jinL))}
 .tm .bars{flex:1;min-width:0}.tm .hp,.tm .rg{background:#0c0907;border:1px solid #000}.tm .hp{height:7px;margin-bottom:2px}.tm .rg{height:5px}
 .tm .hp i{display:block;height:100%;background:linear-gradient(90deg,#3f9a78,#86d6ae);transition:width .2s}.tm .rg i{display:block;height:100%;background:linear-gradient(90deg,var(--jinD),var(--jinL));transition:width .2s}.tm .rg.full i{background:var(--zhuL)}
 .plates{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px 7px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#1c1511,#0e0a08)}
@@ -2406,7 +2406,7 @@ const ST3 = {
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 400, atk: 19, def: 27 }, zhan: { hp: 265, atk: 31, def: 16 }, she: { hp: 215, atk: 33, def: 12 }, xi: { hp: 220, atk: 33, def: 12 }, kong: { hp: 240, atk: 26, def: 14 }, fu: { hp: 245, atk: 24, def: 14 } };
-const RARM = [1, 1.32, 1.75];
+const RARM = [1, 1.32, 1.75, 2.2];   // 凡、灵、仙、神
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * Math.pow(1.12, sp.adv || 0); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m, def: tb.def * m, spd: kit.spd }; }
 
 function makeGrid(teamA, teamB, opt = {}) {
@@ -2634,10 +2634,7 @@ const DEMO_FOES = [
   { n: '群凶', d: '狍鸮顶在前面，蜚一开场就放疫，鼓专扑后排', mul: 1, hpx: 2.2, team: [{ k: 'paoxiao', row: 0, col: 1 }, { k: 'huahuai', row: 0, col: 0 }, { k: 'fei', row: 1, col: 1 }, { k: 'jiufeng', row: 1, col: 0 }, { k: 'gu', row: 1, col: 2 }] },
   { n: '共工', d: '首领：血厚，越打越怒，会发大水、撞山', mul: 1.05, hpx: 2.2, team: [{ k: 'gonggong', row: 0, col: 1, hpx: 3.2 }, { k: 'fei', row: 1, col: 0 }, { k: 'jiufeng', row: 1, col: 2 }] }];
 // 三套流派：样板里可以一键换上去试
-const PRESETS = [
-  { n: '清场', d: '烛龙打全场，帝江让它抢先、给它攒怒气，打倒一个就越打越凶', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zheng', row: 0, col: 0 }, { k: 'zhulong', row: 1, col: 1 }, { k: 'dijiang', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
-  { n: '灼烧', d: '毕方、九尾狐到处点火，烧着的倒下火还会蔓延；陆吾守住中路慢慢烧', team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'xuangui', row: 0, col: 0 }, { k: 'bifang', row: 1, col: 1 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
-  { n: '击破', d: '陆吾、狰先破甲，穷奇连咬、蛊雕专扑后排，一只一只点掉', team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'qiongqi', row: 0, col: 0 }, { k: 'zheng', row: 0, col: 2 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 1 }] }];
+const PRESETS = [];   // 阵容体系在 more.js 末尾（要等全部异兽都登记完）
 // 一键上阵：按类型站
 function autoPlace(ks) {
   const pref = { dun: [0], zhan: [0], xi: [1], kong: [1], she: [1], fu: [1] }, colsOrd = [1, 0, 2], used = {}, out = [];
@@ -3070,9 +3067,6 @@ addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'thunder', jing: 
     mv: [{ n: '一足踏', sh: 'one', mul: 1.15, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
       { n: '雷鼓', sh: 'row', cd: 3, mul: .8, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
       { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.3, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
-PRESETS.push(
-  { n: '冰封', d: '化蛇开场冻住对面，应龙专打带冰的；天狗、旋龟顶在前面，凤皇奶住', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'tiangou', row: 0, col: 0 }, { k: 'yinglong', row: 1, col: 1 }, { k: 'huashe', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] },
-  { n: '雷震', d: '夔一声雷震晕一排，晕着的必定暴击；灌灌把对面最凶的喝晕，九尾狐再魅惑一只，对面出不了几次手', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'kui', row: 0, col: 0 }, { k: 'guanguan', row: 1, col: 1 }, { k: 'jiuwei', row: 1, col: 0 }, { k: 'fenghuang', row: 1, col: 2 }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -3116,7 +3110,7 @@ addBeast({ k: 'changyou', n: '长右', py: 'cháng yòu', r: 0, spd: 100, mat: '
       { n: '郡县大水', sh: 'all', mul: .5, add: { frz: 2 }, d: '敌方全体受伤，全部冰冻。' }] });
 /* ---------- 第三批：祝融、蓐收、驺吾、孟极、狡、溪边、驳、水马 ---------- */
 addBeast({ k: 'zhurong', n: '祝融', py: 'zhù róng', r: 2, spd: 102, mat: 'fire', jing: '海外南经', zz: '南方之神，乘两龙', yuan: '南方祝融，兽身人面，乘两龙。' },
-  { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多三成。', dmg: (a, d) => d.st.burn ? 1.3 : 1 },
+  { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多四成半。', dmg: (a, d) => d.st.burn ? 1.45 : 1 },
     mv: [{ n: '火', sh: 'one', mul: .95, add: { burn: 2 }, d: '打正对面那一列最前面的，点着它。' },
       { n: '燎', sh: 'row', cd: 2, mul: .85, add: { burn: 2 }, d: '火燎过一排，全部点着。' },
       { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的多挨五成。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, d.st.burn ? 1.2 : .8, { ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });
@@ -3258,7 +3252,7 @@ addBeast({ k: 'heluo', n: '何罗鱼', py: 'hé luó yú', r: 1, spd: 108, mat: 
       { n: '吠', sh: 'rand', cd: 2, d: '叫一声，六个身子随机各撞一下。', fx(X, u) { for (let i = 0; i < 6; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .34); X.addRage(u, 2); } } },
       { n: '十身', sh: 'rand', d: '十个身子全撞出去，撞到谁算谁。对面剩得越少，越疼。', fx(X, u) { for (let i = 0; i < 10; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .32, { ult: 1 }); } } }] });
 addBeast({ k: 'feiyi', n: '肥遗', py: 'féi yí', r: 1, spd: 106, mat: 'fire', jing: '西山经', zz: '六足四翼', yuan: '太华之山，有蛇焉，名曰肥遗，六足四翼，见则天下大旱。' },
-  { ty: 'she', spd: 106, tal: { n: '见则大旱', d: '开场让对面全体灼烧。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'burn', 2); } },
+  { ty: 'she', spd: 106, tal: { n: '见则大旱', d: '开场让对面全体灼烧三回合。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'burn', 3); } },
     mv: [{ n: '旱', sh: 'one', mul: .95, add: { burn: 2 }, d: '打正对面那一列最前面的，灼烧。' },
       { n: '六足', sh: 'col', cd: 2, mul: .9, add: { burn: 2 }, d: '六足踏过一整列，灼烧。' },
       { n: '天下大旱', sh: 'all', d: '敌方全体受伤；烧着的再挨一下。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .6, { ult: 1 }); if (d.alive && d.st.burn) X.hit(u, d, .45, { ult: 1 }); } } }] });
@@ -3278,13 +3272,26 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
       { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
       { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
 
+/* ---------- 品级：凡、灵、仙、神。神品只留六只（两战、一射、一盾、两辅），其余原来的神品都是仙品 ---------- */
+const GODS = ['qiongqi', 'kui', 'zhulong', 'luwu', 'fenghuang', 'dijiang'];
+for (const k of GODS) BK[k].r = 3;
+/* ---------- 阵容体系：七套，各六只。有的照着站，缺的布阵页会拿别的顶上 ---------- */
+PRESETS.push(
+  { n: '清场', d: '烛龙打全场，越杀越凶；吉量驮着它抢先出手，文鳐鱼给全队攒怒气，朱厌开场加攻', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zhuyan', row: 0, col: 0 }, { k: 'bo', row: 0, col: 2 }, { k: 'zhulong', row: 1, col: 1 }, { k: 'wenyao', row: 1, col: 0 }, { k: 'jiliang', row: 1, col: 2 }] },
+  { n: '灼烧', d: '肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌开场加攻，当康顶在前面，凤皇奶着', team: [{ k: 'dangkang', row: 0, col: 1 }, { k: 'zhuyan', row: 0, col: 0 }, { k: 'fenghuang', row: 0, col: 2 }, { k: 'zhurong', row: 1, col: 1 }, { k: 'bifang', row: 1, col: 0 }, { k: 'feiyi', row: 1, col: 2 }] },
+  { n: '冰封', d: '化蛇开场冻住对面，应龙打带冰的多三成半，孟极打带冰的必暴击；水马、虎蛟边打边冻', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'shuima', row: 0, col: 0 }, { k: 'hujiao', row: 0, col: 2 }, { k: 'yinglong', row: 1, col: 1 }, { k: 'huashe', row: 1, col: 0 }, { k: 'mengji', row: 1, col: 2 }] },
+  { n: '击破', d: '武罗每轮破甲，狰打破甲的必暴击，穷奇连咬，蛊雕专扑后排；当康顶着，青耕奶着', team: [{ k: 'dangkang', row: 0, col: 1 }, { k: 'qiongqi', row: 0, col: 0 }, { k: 'zheng', row: 0, col: 2 }, { k: 'wuluo', row: 1, col: 1 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'qinggeng', row: 1, col: 2 }] },
+  { n: '雷震', d: '夔一声雷震晕一排，晕着的必暴击；灌灌、酸与接着晕，九尾狐再魅惑一只，对面出不了几次手', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'kui', row: 0, col: 0 }, { k: 'xibian', row: 0, col: 2 }, { k: 'guanguan', row: 1, col: 1 }, { k: 'suanyu', row: 1, col: 0 }, { k: 'jiuwei', row: 1, col: 2 }] },
+  { n: '突袭', d: '驺吾开场让全队抢先，英招、蛊雕、天马直扑后排，打倒一个英招再动一次；开明兽替后排挡刀', team: [{ k: 'kaiming', row: 0, col: 1 }, { k: 'zouwu', row: 0, col: 0 }, { k: 'jiao', row: 0, col: 2 }, { k: 'yingzhao', row: 1, col: 1 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'tianma', row: 1, col: 2 }] },
+  { n: '铁壁', d: '陆吾守住中路，豪彘、葱聋一身刺，谁打谁疼；句芒每轮回血，耳鼠挡毒，乘黄把倒下的驮回来', team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'haozhi', row: 0, col: 0 }, { k: 'conglong', row: 0, col: 2 }, { k: 'goumang', row: 1, col: 1 }, { k: 'ershu', row: 1, col: 0 }, { k: 'chenghuang', row: 1, col: 2 }] });
+
 /* ===== card.js ===== */
 /* ================= 卡面：一张小帛画 =================
    框按品质分（凡：墨框；灵：石青框、回纹；神：朱漆框、金云气），画心是帛，异兽勾一圈墨线，
    右上一块竖写的榜题，左下类型印，右下品质印。 */
 const CARD_W = 150, CARD_H = 210, CARD_K = 2.5, CARD3 = {};
 const EL_COL = { fire: ['#d9502f', '#f0a04a'], ice: ['#3f93b4', '#a8dcec'], thunder: ['#6a55b0', '#d9c06a'], wind: ['#3f9a78', '#b9dc9a'] };
-const RAR_N = ['凡', '灵', '神'];
+const RAR_N = ['凡', '灵', '仙', '神'];
 let SILK_SRC = null;
 // 把一只兽画到单独一层，再描一圈墨线、垫一层影子
 function inkSprite(draw, w, h, K) {
@@ -3304,25 +3311,25 @@ function cardCanvas3(k, o = {}) {
   SILK_SRC = SILK_SRC || silkTex(300, 420, 11);
   onC(g, () => {
     // 外框
-    rrect(g, 0, 0, W, H, 7); c.fillStyle = lgrad(0, 0, W, H, r === 2 ? [[0, '#cf4a30'], [.5, '#a32a19'], [1, '#6c1a10']] : r === 1 ? [[0, '#2f84a4'], [.5, '#1b5a74'], [1, '#0f3646']] : [[0, '#51463a'], [1, '#2a231c']]); c.fill();
+    rrect(g, 0, 0, W, H, 7); c.fillStyle = lgrad(0, 0, W, H, r === 3 ? [[0, '#cf4a30'], [.5, '#a32a19'], [1, '#6c1a10']] : r === 2 ? [[0, '#7e56b0'], [.5, '#55327c'], [1, '#2c1848']] : r === 1 ? [[0, '#2f84a4'], [.5, '#1b5a74'], [1, '#0f3646']] : [[0, '#51463a'], [1, '#2a231c']]); c.fill();
     c.save(); rrect(g, 0, 0, W, H, 7); c.clip();
-    if (r === 2) { for (let i = 0; i < 6; i++) { yunqi(14 + i * 24.5, 3.8, 2.3, i % 2 ? 2.2 : -1, i % 2 ? -1 : 1, 'rgba(244,220,150,.95)', .9, 2.4); yunqi(14 + i * 24.5, H - 3.6, 2.3, i % 2 ? -1 : 2.2, i % 2 ? 1 : -1, 'rgba(244,220,150,.95)', .9, 2.4); }
+    if (r === 3) { for (let i = 0; i < 6; i++) { yunqi(14 + i * 24.5, 3.8, 2.3, i % 2 ? 2.2 : -1, i % 2 ? -1 : 1, 'rgba(244,220,150,.95)', .9, 2.4); yunqi(14 + i * 24.5, H - 3.6, 2.3, i % 2 ? -1 : 2.2, i % 2 ? 1 : -1, 'rgba(244,220,150,.95)', .9, 2.4); }
       for (let i = 0; i < 8; i++) { yunqi(3.7, 18 + i * 25, 2.2, 1.2, 1, 'rgba(244,220,150,.9)', .85, 2.2); yunqi(W - 3.7, 18 + i * 25, 2.2, -1.9, 1, 'rgba(244,220,150,.9)', .85, 2.2); } }
-    else if (r === 1) { leiwen(8, 1.6, W - 16, 4, 'rgba(206,236,244,.85)', .7); leiwen(8, H - 5.6, W - 16, 4, 'rgba(206,236,244,.85)', .7); c.fillStyle = 'rgba(206,236,244,.6)'; for (let y = 12; y < H - 10; y += 6) { c.fillRect(2.6, y, 1.6, 3); c.fillRect(W - 4.2, y, 1.6, 3); } }
+    else if (r >= 1) { leiwen(8, 1.6, W - 16, 4, 'rgba(206,236,244,.85)', .7); leiwen(8, H - 5.6, W - 16, 4, 'rgba(206,236,244,.85)', .7); c.fillStyle = 'rgba(206,236,244,.6)'; for (let y = 12; y < H - 10; y += 6) { c.fillRect(2.6, y, 1.6, 3); c.fillRect(W - 4.2, y, 1.6, 3); } }
     c.restore();
-    c.strokeStyle = r === 2 ? H3.jinL : r === 1 ? '#bfe4ee' : H3.bo3; c.lineWidth = .8; rrect(g, .6, .6, W - 1.2, H - 1.2, 6.5); c.stroke();
+    c.strokeStyle = r === 3 ? H3.jinL : r === 2 ? '#dcc8f4' : r === 1 ? '#bfe4ee' : H3.bo3; c.lineWidth = .8; rrect(g, .6, .6, W - 1.2, H - 1.2, 6.5); c.stroke();
     // 画心
     const X0 = 7, Y0 = 7, WW = W - 14, HH = H - 14;
     c.save(); rrect(g, X0, Y0, WW, HH, 2.5); c.clip();
     c.drawImage(SILK_SRC, (b.i * 37) % 120, (b.i * 53) % 160, WW * 1.2, HH * 1.2, X0, Y0, WW, HH);
-    c.fillStyle = r === 2 ? 'rgba(217,150,40,.17)' : r === 1 ? 'rgba(31,100,128,.11)' : 'rgba(90,70,40,.06)'; c.fillRect(X0, Y0, WW, HH);
+    c.fillStyle = r === 3 ? 'rgba(217,150,40,.17)' : r === 2 ? 'rgba(122,78,168,.14)' : r === 1 ? 'rgba(31,100,128,.11)' : 'rgba(90,70,40,.06)'; c.fillRect(X0, Y0, WW, HH);
     // 远山两抹
     c.fillStyle = 'rgba(70,90,80,.14)'; c.beginPath(); c.moveTo(X0, 150); c.bezierCurveTo(30, 118, 44, 140, 62, 126); c.bezierCurveTo(84, 108, 104, 140, W - 7, 122); c.lineTo(W - 7, 170); c.lineTo(X0, 170); c.fill();
     // 身后的圆光
     const cx = W / 2 - 4, cy = 97;
-    if (r === 2) { glow(cx, cy, 78, 'rgba(240,186,84,.6)'); c.strokeStyle = 'rgba(184,50,31,.3)'; c.lineWidth = .8; c.save(); c.translate(cx, cy); for (let i = 0; i < 28; i++) { c.rotate(TAU / 28); c.beginPath(); c.moveTo(50, 0); c.lineTo(i % 2 ? 76 : 96, 0); c.stroke(); } c.restore();
+    if (r === 3) { glow(cx, cy, 78, 'rgba(240,186,84,.6)'); c.strokeStyle = 'rgba(184,50,31,.3)'; c.lineWidth = .8; c.save(); c.translate(cx, cy); for (let i = 0; i < 28; i++) { c.rotate(TAU / 28); c.beginPath(); c.moveTo(50, 0); c.lineTo(i % 2 ? 76 : 96, 0); c.stroke(); } c.restore();
       c.fillStyle = 'rgba(250,226,160,.55)'; c.beginPath(); c.arc(cx, cy, 47, 0, TAU); c.fill(); c.strokeStyle = H3.zhu; c.lineWidth = 1.1; c.beginPath(); c.arc(cx, cy, 47, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(201,162,75,.9)'; c.lineWidth = .7; c.beginPath(); c.arc(cx, cy, 43.5, 0, TAU); c.stroke(); }
-    else if (r === 1) { glow(cx, cy, 66, 'rgba(75,159,189,.34)'); c.fillStyle = 'rgba(214,236,236,.4)'; c.beginPath(); c.arc(cx, cy, 44, 0, TAU); c.fill(); c.strokeStyle = 'rgba(31,100,128,.75)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, 44, 0, TAU); c.stroke(); }
+    else if (r >= 1) { glow(cx, cy, 66, (r === 2 ? 'rgba(150,110,210,.4)' : 'rgba(75,159,189,.34)')); c.fillStyle = (r === 2 ? 'rgba(232,220,246,.45)' : 'rgba(214,236,236,.4)'); c.beginPath(); c.arc(cx, cy, 44, 0, TAU); c.fill(); c.strokeStyle = (r === 2 ? 'rgba(98,58,150,.75)' : 'rgba(31,100,128,.75)'); c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, 44, 0, TAU); c.stroke(); }
     else { c.fillStyle = 'rgba(70,52,34,.09)'; c.beginPath(); c.arc(cx, cy, 42, 0, TAU); c.fill(); c.strokeStyle = 'rgba(70,52,34,.35)'; c.lineWidth = .7; c.beginPath(); c.arc(cx, cy, 42, 0, TAU); c.stroke(); }
     // 这一只的气：按它的属性上色的云气
     yunduo(30, 44, 1.15, el[0], b.i + 1); yunduo(W - 38, 152, 1.25, el[0], b.i + 2); yunduo(26, 160, .9, el[1], b.i + 3);
@@ -3339,10 +3346,10 @@ function cardCanvas3(k, o = {}) {
     c.fillStyle = lgrad(0, 160, 0, H - 7, [[0, 'rgba(50,30,12,0)'], [1, 'rgba(50,30,12,.5)']]); c.fillRect(X0, 160, WW, HH);
     c.strokeStyle = 'rgba(50,30,12,.5)'; c.lineWidth = 2.4; rrect(g, X0, Y0, WW, HH, 2.5); c.stroke();
     c.restore();
-    c.strokeStyle = r === 2 ? H3.jinL : r === 1 ? '#bfe4ee' : H3.bo3; c.lineWidth = .7; rrect(g, X0 - .4, Y0 - .4, WW + .8, HH + .8, 2.8); c.stroke();
+    c.strokeStyle = r === 3 ? H3.jinL : r === 2 ? '#dcc8f4' : r === 1 ? '#bfe4ee' : H3.bo3; c.lineWidth = .7; rrect(g, X0 - .4, Y0 - .4, WW + .8, HH + .8, 2.8); c.stroke();
     // 榜题
     const nm = b.n, bh = nm.length * 15.5 + 9, bx = W - 7 - 5 - 20, by = 12;
-    c.fillStyle = r === 2 ? H3.zhu : r === 1 ? H3.qingD : '#3a2f25'; c.fillRect(bx, by, 20, bh); c.strokeStyle = r === 2 ? H3.jinL : 'rgba(244,236,217,.75)'; c.lineWidth = .8; c.strokeRect(bx + 1.6, by + 1.6, 16.8, bh - 3.2);
+    c.fillStyle = r === 3 ? H3.zhu : r === 2 ? '#55327c' : r === 1 ? H3.qingD : '#3a2f25'; c.fillRect(bx, by, 20, bh); c.strokeStyle = r === 3 ? H3.jinL : 'rgba(244,236,217,.75)'; c.lineWidth = .8; c.strokeRect(bx + 1.6, by + 1.6, 16.8, bh - 3.2);
     c.fillStyle = H3.bai; c.font = `15px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < nm.length; i++) c.fillText(nm[i], bx + 10, by + 12.5 + i * 15.5);
     // 出自哪一经
     const jn = (JING[b.jing] || b.jing); c.fillStyle = 'rgba(58,40,22,.72)'; c.font = `8.5px ${FB}`; for (let i = 0; i < jn.length; i++) c.fillText(jn[i], 14.5, 17 + i * 9.6);
@@ -3351,7 +3358,7 @@ function cardCanvas3(k, o = {}) {
     const ty = TYPES[kit ? kit.ty : 'zhan']; c.fillStyle = H3.mo; c.beginPath(); c.arc(21.5, H - 22.5, 12.2, 0, TAU); c.fill(); c.fillStyle = ty[2]; c.beginPath(); c.arc(21.5, H - 22.5, 11, 0, TAU); c.fill(); c.strokeStyle = 'rgba(244,236,217,.85)'; c.lineWidth = .9; c.beginPath(); c.arc(21.5, H - 22.5, 9, 0, TAU); c.stroke();
     c.fillStyle = H3.bai; c.font = `13px ${FT}`; c.fillText(ty[0], 21.5, H - 22);
     // 品质印
-    c.save(); c.translate(W - 21, H - 22); c.rotate(-.07); c.fillStyle = r === 0 ? '#6b5846' : H3.zhu; c.fillRect(-10.5, -10.5, 21, 21); c.strokeStyle = r === 2 ? H3.jinL : 'rgba(244,236,217,.8)'; c.lineWidth = .9; c.strokeRect(-8.6, -8.6, 17.2, 17.2);
+    c.save(); c.translate(W - 21, H - 22); c.rotate(-.07); c.fillStyle = r === 0 ? '#6b5846' : H3.zhu; c.fillRect(-10.5, -10.5, 21, 21); c.strokeStyle = r === 3 ? H3.jinL : 'rgba(244,236,217,.8)'; c.lineWidth = .9; c.strokeRect(-8.6, -8.6, 17.2, 17.2);
     c.fillStyle = H3.bai; c.font = `14px ${FT}`; c.fillText(RAR_N[r], 0, .8); c.restore();
     if (o.aw) { c.fillStyle = H3.jin; c.beginPath(); c.arc(W - 44, H - 22, 8.5, 0, TAU); c.fill(); c.fillStyle = H3.zhuD; c.font = `11px ${FT}`; c.fillText('觉', W - 44, H - 21.6); }
   });
@@ -3366,9 +3373,9 @@ function tokenURL3(k, foe) {
   const b = BK[k], S = 52, [cv, g] = mkCv(S, S, 3), f = ART_FRAME[k] || [0, 0, 1.2], s = f[2] * .5;
   onC(g, () => {
     c.fillStyle = H3.mo; c.beginPath(); c.arc(26, 26, 26, 0, TAU); c.fill();
-    c.save(); c.beginPath(); c.arc(26, 26, 22.5, 0, TAU); c.clip(); c.fillStyle = foe ? '#cdb089' : H3.bo; c.fillRect(0, 0, S, S); glow(26, 26, 26, b.r === 2 ? 'rgba(240,186,84,.75)' : b.r === 1 ? 'rgba(75,159,189,.45)' : 'rgba(120,90,50,.2)');
+    c.save(); c.beginPath(); c.arc(26, 26, 22.5, 0, TAU); c.clip(); c.fillStyle = foe ? '#cdb089' : H3.bo; c.fillRect(0, 0, S, S); glow(26, 26, 26, b.r === 3 ? 'rgba(240,186,84,.75)' : b.r === 2 ? 'rgba(150,110,210,.6)' : b.r === 1 ? 'rgba(75,159,189,.45)' : 'rgba(120,90,50,.2)');
     c.translate(26 - f[0] * s * (foe ? -1 : 1), 31 - f[1] * s); c.scale(foe ? -s : s, s); ART[k]({}, 1.3); c.restore();
-    c.strokeStyle = b.r === 2 ? H3.jinL : b.r === 1 ? H3.qingL : H3.bo3; c.lineWidth = 2.2; c.beginPath(); c.arc(26, 26, 23.6, 0, TAU); c.stroke();
+    c.strokeStyle = b.r === 3 ? H3.jinL : b.r === 2 ? '#b894e8' : b.r === 1 ? H3.qingL : H3.bo3; c.lineWidth = 2.2; c.beginPath(); c.arc(26, 26, 23.6, 0, TAU); c.stroke();
     if (foe) { c.strokeStyle = H3.zhu; c.lineWidth = 1; c.beginPath(); c.arc(26, 26, 21.6, 0, TAU); c.stroke(); }
   });
   return TOK3[key] = cv.toDataURL();
@@ -3384,11 +3391,11 @@ function shapeHTML(sh) {
    这个文件不碰画面。S 是存档；G3 是数值；下面是挂机、抽卡、进阶、升技能、主线、不周山、秘境。 */
 const SAVE3 = 'shq_v3';
 const G3 = {
-  rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, yuqiang: 20, goumang: 20, luanniao: 20, kaiming: 20, chenghuang: 20, qiongqi: 18, zhulong: 18, yinglong: 18, kui: 18 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
+  rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
+  godW: { qiongqi: 1, kui: 1, zhulong: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品只有这六只：两战、一射、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
-  advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
+  advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90, 300], dupHun: [2, 8, 30, 120],
   slMax: 5, slCost: l => 5 + l * 5,
 };
 const ADV_N = ['未进阶', '一阶', '二阶', '三阶', '四阶', '五阶 · 觉醒'];
@@ -3416,10 +3423,11 @@ function idlePending() { const h = Math.min(G3.idleCap, (now3() - S.idleT) / 36e
 function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; S.idleT = now3(); S.fu += p.fu; p.mats = addMats(p.mat); p.ups = addExp(p.exp); save3(); return p; }
 /* ---------- 抽卡 ---------- */
 function rollOne(rnd = Math.random) {
-  S.pity[0]++; S.pity[1]++; S.pulls++;
-  let r = rnd() < G3.rate[2] || S.pity[1] >= G3.pity60 ? 2 : rnd() < G3.rate[1] / (1 - G3.rate[2]) || S.pity[0] >= G3.pity10 ? 1 : 0;
-  if (r >= 1) S.pity[0] = 0; if (r === 2) S.pity[1] = 0;
-  let k; if (r === 2) { let x = rnd() * Object.values(G3.godW).reduce((a, b) => a + b, 0); for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
+  if (S.pity.length < 3) S.pity[2] = 0;
+  S.pity[0]++; S.pity[1]++; S.pity[2]++; S.pulls++;
+  const x = rnd(), RT = G3.rate, r = x < RT[3] || S.pity[2] >= G3.pityGod ? 3 : x < RT[3] + RT[2] || S.pity[1] >= G3.pity60 ? 2 : x < RT[3] + RT[2] + RT[1] || S.pity[0] >= G3.pity10 ? 1 : 0;
+  if (r >= 1) S.pity[0] = 0; if (r >= 2) S.pity[1] = 0; if (r === 3) S.pity[2] = 0;
+  let k; if (r === 3) { let x = rnd() * Object.values(G3.godW).reduce((a, b) => a + b, 0); for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
   const o = S.own[k]; let tag = 'new', hun = 0;
   if (!o) S.own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else if (o.adv >= G3.advMax) { hun = G3.dupHun[r]; S.hun += hun; tag = 'hun'; } else { o.yin++; tag = 'yin'; }
   return { k, r, tag, hun };
@@ -3433,7 +3441,7 @@ function buyYin(k) { const n = advNeed(k); if (!n || S.hun < n.hun) return false
 function canSkill(k, i) { const o = S.own[k]; return o.sl[i] < G3.slMax && S.mats[BK[k].mat] >= G3.slCost(o.sl[i]); }
 function doSkill(k, i) { if (!canSkill(k, i)) return false; const o = S.own[k]; S.mats[BK[k].mat] -= G3.slCost(o.sl[i]); o.sl[i]++; save3(); return true; }
 // 一键上阵：挑战力最高的五只，按类型站
-function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - power3(a)), pick = []; for (const want of ['dun', null, null, null, null]) { const k = ks.find(q => !pick.includes(q) && (!want || KITS[q].ty === want)) || ks.find(q => !pick.includes(q)); if (k) pick.push(k); } return autoPlace(pick); }
+function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - power3(a)), pick = []; for (const want of ['dun', 'fu', null, null, null, null]) { const k = ks.find(q => !pick.includes(q) && (!want || KITS[q].ty === want)) || ks.find(q => !pick.includes(q)); if (k) pick.push(k); } return autoPlace(pick); }
 
 /* ---------- 主线：三章，每章十关，第十关是首领 ---------- */
 const CH3 = [
@@ -3504,7 +3512,8 @@ const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.
 function mainStage(i) {
   const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = i < 30 ? 1 + Math.round(i * 1.3) : i < 90 ? 40 + Math.round((i - 30) * .55) : 73 + Math.round((i - 90) * .45), adv = ci < 9 ? Math.floor(ci / 3) : ci < 11 ? 2 : 3;   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
-  const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2()) : foeTeam(pickN(C.mons, Math.min(5, 3 + Math.floor(j / 3)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  const flank = () => { const L = C.mons.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : C.mons, ci >= 8 ? 2 : ci >= 3 ? 1 : 0, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };   // 第四章起首领、精英身边多站一个，第九章起两个
+  const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), flank(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2(), flank()) : foeTeam(pickN(C.mons, ci < 2 ? Math.min(5, 3 + Math.floor(j / 3)) : Math.min(6, 3 + Math.floor(j / 2)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + Math.min(ci, 4) * .25 + Math.max(0, ci - 4) * .1) * (elite && !C.elite ? 1.3 : 1),   // 血量倍数：前五章每章加 0.25，往后每章加 0.1
     rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
 }
@@ -4320,18 +4329,18 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 
 /* ---------- 召唤 ---------- */
 function pageGacha(m) {
-  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品核心 · 最难出</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
-    <div class="rates">凡 79.5%　灵 18%　神 2.5%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵　再 ${G3.pity60 - S.pity[1]} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
+  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品只有六只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
+    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
     for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
-    for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * .8, (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
+    for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
-const CORES = Object.keys(G3.godW).filter(k => G3.godW[k] < 20);
+const CORES = Object.keys(G3.godW);
 function showPull(res) {
   $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
-  $('#sheet').classList.add('on'); SND.play(res.some(x => x.r === 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');
+  $('#sheet').classList.add('on'); SND.play(res.some(x => x.r >= 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');
 }
 /* ---------- 主线 ---------- */
 const stgHTML = (st, act, arg, state, note) => `<button class="stg${state === 1 ? ' done' : state === 2 ? ' cur' : ''}${st.boss ? ' boss' : ''}" data-a="${act}" ${arg} ${state === 0 ? 'disabled' : ''}><i class="no">${st.code || st.n}</i><span><b>${st.code ? st.n : st.title.split(' · ')[0]}</b><small>${note || (st.boss ? '首领 · ' + BK[st.team[0].k].n : st.elite ? '精英' : '妖物') + ' · ' + st.lv + ' 级'}</small></span><span class="tk">${st.team.slice(0, 5).map(t => `<img src="${tokenURL3(t.k, 1)}" alt="">`).join('')}</span>${state === 1 ? '<em>已过</em>' : state === 0 ? '<em>未开</em>' : ''}</button>`;
@@ -4352,22 +4361,22 @@ function pageChal(m) {
 }
 /* ---------- 布阵 ---------- */
 function pageBZ(m) {
-  const F = BZ.st, T = S.team, pre = PRESETS.map((p, i) => [p, i]).filter(([p]) => p.team.every(t => S.own[t.k]));
+  const F = BZ.st, T = S.team, pre = PRESETS.map((p, i) => [p, i, p.team.filter(t => S.own[t.k]).length]);
   const cell = (list, row, col, foe) => { const s = list.find(v => v.row === row && v.col === col), ty = s && TYPES[KITS[s.k].ty];
     return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}${s && s.boss ? ' bs' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
   const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前排', '后排'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
   const bench = Object.keys(S.own).sort((a, b) => power3(b) - power3(a));
   m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>妖物 ${F.lv} 级，你 ${S.lv} 级。点敌人能看它的本事</small></div><button class="hb" data-a="bzback">返回</button></div>
     <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
-    <div class="tip">${SEL ? (SEL.k ? `选了${BK[SEL.k].n}：点一个格子放上去；再点它一下是下阵` : '点下面一只异兽放进这一格，或者点另一格换位置') : `点格子或者点异兽来排阵，最多五只（现在 ${T.length} 只）`}</div>
-    ${pre.length ? `<div class="pre"><span>流派</span>${pre.map(([p, i]) => `<button class="hb" data-a="pre" data-i="${i}">${p.n}</button>`).join('')}</div>` : ''}
+    <div class="tip">${SEL ? (SEL.k ? `选了${BK[SEL.k].n}：点一个格子放上去；再点它一下是下阵` : '点下面一只异兽放进这一格，或者点另一格换位置') : `点格子或者点异兽来排阵，最多六只（现在 ${T.length} 只）`}</div>
+    <div class="pre"><span>阵容</span>${pre.map(([p, i, n]) => `<button class="hb${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}">${p.n}<small>${n}/${p.team.length}</small></button>`).join('')}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}" data-bench="${k}"><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${BK[k].n}</small></button>`; }).join('')}</div>
     <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn" data-a="look">看本事</button><button class="btn red" data-a="fight">出战</button></div></div>`;
 }
 function place(k, row, col) {
   const T = S.team, occ = T.find(s => s.row === row && s.col === col), me = T.find(s => s.k === k);
   if (me) { if (occ && occ !== me) { occ.row = me.row; occ.col = me.col; } me.row = row; me.col = col; }
-  else if (occ) occ.k = k; else if (T.length < 5) T.push({ k, row, col }); else return toast('已经上了五只，先点一只换下来');
+  else if (occ) occ.k = k; else if (T.length < 6) T.push({ k, row, col }); else return toast('已经上了六只，先点一只换下来');
   save3();
 }
 function clickCell(row, col) {
@@ -4433,8 +4442,10 @@ document.addEventListener('click', e => {
   else if (a === 'yin') { if (buyYin(d.k)) { openCard(d.k); renderTop(); } }
   else if (a === 'sk') { if (doSkill(d.k, +d.i)) { SND.play('coin'); openCard(d.k); } }
   else if (a === 'bzback') { BZ = null; SEL = null; render(); }
-  else if (a === 'auto') { S.team = bestTeam(); SEL = null; save3(); render(); toast('挑了最强的五只，盾和近战在前，其余在后'); }
-  else if (a === 'pre') { const p = PRESETS[+d.i]; S.team = p.team.map(s => ({ ...s })); SEL = null; save3(); render(); toast(p.n + '流：' + p.d); }
+  else if (a === 'auto') { S.team = bestTeam(); SEL = null; save3(); render(); toast('挑了最强的六只，盾和近战在前，其余在后'); }
+  else if (a === 'pre') { const p = PRESETS[+d.i], team = p.team.filter(s => S.own[s.k]).map(s => ({ ...s })), lack = p.team.filter(s => !S.own[s.k]).map(s => BK[s.k].n);   // 有的照样板站，缺的拿最强的别的顶上
+    for (const k of Object.keys(S.own).filter(q => !team.some(s => s.k === q)).sort((x, y) => power3(y) - power3(x))) { if (team.length >= 6) break; const fr = KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'; let ok = 0; for (const row of fr ? [0, 1] : [1, 0]) { for (const col of [1, 0, 2]) if (!team.some(s => s.row === row && s.col === col)) { team.push({ k, row, col }); ok = 1; break; } if (ok) break; } }
+    S.team = team; SEL = null; save3(); render(); toast(p.n + '：' + p.d + (lack.length ? '（还差' + lack.join('、') + '，先拿别的顶上）' : '')); }
   else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && S.team.find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); else toast('先点一只异兽，再点「看本事」'); } }
   else if (a === 'fight') { if (!S.team.length) return toast('先上阵至少一只'); startFight(); }
 });
