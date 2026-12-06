@@ -13,3 +13,4 @@
 - 画面测试（Playwright）：`play.py` 新手流程、`adv.py` 觉醒和首领、`bosses.py` 六个首领和秘境王、`stress.py` 连抽/升级/推关/扫荡。截图写到当前目录的 `out/`。
 - 存档 key：`shq_v2`（浏览器 localStorage），和第一版不通用。
 - 配乐是游戏里现场合成的五声音阶，不用外部音频文件。
+- 桌面图标：`tools/icon.html` 用游戏里的凤皇画，`python3 tools/icon_shot.py k=fenghuang aw=1 size=512 out=../icons/icon-512.png`（192、180 同理；安卓自适应图标加 `mask=1`）。

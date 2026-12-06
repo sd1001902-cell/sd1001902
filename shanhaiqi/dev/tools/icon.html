@@ -1,0 +1,38 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:"Ma Shan Zheng";src:url(../fonts/mashan.woff2)}body{margin:0;background:#888}canvas{display:inline-block;margin:6px}</style></head><body>
+<!-- 桌面图标：一张宣纸卡，中间一只异兽，右下角朱砂印“契”。
+     用法：icon.html?k=jiuwei&aw=1&size=512&mask=1   mask=1 时画面缩到中间 80%（安卓自适应图标的安全区） -->
+<script src="../src/core.js"></script><script src="../src/data.js"></script><script src="../src/brush.js"></script><script src="../src/art.js"></script><script src="../src/art2.js"></script><script src="../src/art3.js"></script><script src="../src/art_aw.js"></script><script src="../src/paint.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const KS = (q.get('k') || 'jiuwei').split(','), AW = q.get('aw') === '1', SIZE = +(q.get('size') || 512), MASK = q.get('mask') === '1';
+const FR = { jiuwei: [-10, -16, 3.0], fenghuang: [-20, -28, 3.0], qiongqi: [-4, -10, 2.3], dijiang: [0, -10, 2.8], luwu: [-6, -12, 2.35], bifang: [-4, -18, 2.6] };
+function icon(k) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; cv.dataset.k = k; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(SIZE / 512, SIZE / 512);
+  // 宣纸底
+  g.fillStyle = '#f2e6c9'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = paperPattern(g); g.save(); g.scale(2, 2); g.fillRect(0, 0, 256, 256); g.restore();
+  // 远山
+  hills(g, 512, 330, 200, 'rgba(90,120,110,.16)', 11, .68); hills(g, 512, 382, 148, 'rgba(70,100,90,.24)', 12, .66);
+  const inner = MASK ? .72 : 1; g.save(); g.translate(256, 256); g.scale(inner, inner); g.translate(-256, -256);
+  // 金光
+  const w = g.createRadialGradient(256, 230, 10, 256, 230, 230); w.addColorStop(0, 'rgba(225,170,70,.5)'); w.addColorStop(.6, 'rgba(225,170,70,.14)'); w.addColorStop(1, 'rgba(225,170,70,0)');
+  g.fillStyle = w; g.fillRect(0, 0, 512, 512);
+  g.save(); g.translate(256, 230); g.strokeStyle = 'rgba(195,154,58,.28)'; g.lineWidth = 3; for (let i = 0; i < 20; i++) { g.rotate(TAU / 20); g.beginPath(); g.moveTo(60, 0); g.lineTo(250, 0); g.stroke(); } g.restore();
+  // 异兽
+  const f = FR[k] || [0, -10, 2.4];
+  g.save(); g.translate(256 - f[0] * f[2], 250 - f[1] * f[2]); g.scale(f[2], f[2]);
+  const oc = c; c = g; drawBeast(k, { aw: AW }, 1.3); c = oc; g.restore();
+  // 卡框：一粗一细两道墨线
+  if (!MASK && q.get('frame')) { g.strokeStyle = 'rgba(28,25,21,.85)'; g.lineWidth = 7; g.strokeRect(22, 22, 468, 468); g.lineWidth = 2; g.strokeRect(36, 36, 440, 440); }
+  // 朱砂印“契”
+  g.save(); g.translate(400, 400); g.rotate(-.08);
+  g.fillStyle = '#b3392b'; g.beginPath(); g.roundRect(-48, -48, 96, 96, 9); g.fill();
+  g.strokeStyle = 'rgba(247,239,224,.9)'; g.lineWidth = 3.5; g.beginPath(); g.roundRect(-40, -40, 80, 80, 5); g.stroke();
+  g.fillStyle = '#f7efe0'; g.font = '72px "Ma Shan Zheng"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('契', 0, 5);
+  g.restore();
+  g.restore();
+}
+document.fonts.load('86px "Ma Shan Zheng"', '契').then(() => { KS.forEach(icon); window.DONE = 1; });
+</script></body></html>
