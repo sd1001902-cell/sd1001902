@@ -1,5 +1,5 @@
-# 截图：python3 tools/shot3.py <相对 tools 的页面?参数> <输出.png> [宽 高]
-import asyncio, sys, os
+# 截图：python3 tools/shot4.py "<prev4.html?参数>" <输出.png> [宽 高]；带 bb=1 时把量到的外框打出来
+import asyncio, sys, os, json
 from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 async def main():
@@ -11,5 +11,7 @@ async def main():
         await pg.goto('file://' + os.path.join(HERE, page))
         try: await pg.wait_for_function('window.DONE', timeout=15000)
         except Exception as e: errs.append('timeout')
-        await pg.screenshot(path=out); print('\n'.join(errs) or 'ok'); await b.close()
+        await pg.screenshot(path=out)
+        if 'bb=1' in page: print(json.dumps(await pg.evaluate('window.BB')))
+        print('\n'.join(errs) or 'ok'); await b.close()
 asyncio.run(main())

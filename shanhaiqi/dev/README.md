@@ -2,9 +2,9 @@
 
 主角团是山海经异兽，两排三列的回合制，打各路妖物。页面全部按「漆、帛、云气」的设计语言做。
 
-- `src/`：按 core → data → brush → art → art2 → art3 → art_aw → han → art_hi → grid → kits → foes → card → game → audio → home → fight3 → app 的顺序拼成一个 index.html；页面骨架和样式在 `head3.html`。
+- `src/`：拼成一个 index.html 的顺序写在 `tools/build3.py` 里；页面骨架和样式在 `head3.html`。
   - `han.js` 设计语言的零件：配色、云气纹、回纹、帛和漆的底子、小图标
-  - `art*.js` 异兽和首领的画；`art_hi.js` 是重画的九尾狐、帝江、穷奇和新画的烛龙
+  - `art0.js` 画像公共部分；`art_hi.js`（九尾狐、帝江、穷奇、烛龙）、`art_hi2.js`（凡品七只）、`art_hi3.js`（灵品六只、凤皇、陆吾，以及卡面取景和觉醒点睛）是十九只异兽的立绘；`art3.js` 首领；`art_aw.js` 觉醒的光
   - `grid.js` 回合制内核（不碰画面）：站位、招式范围、状态、等级/进阶/技能等级的加成
   - `kits.js` 十只异兽和六个首领的类型、天赋、三个招；三套流派 `PRESETS`；一键上阵 `autoPlace`
   - `foes.js` 十四种妖物（五个身架子换零件画出来）、它们的招；其余九只异兽的招
@@ -13,6 +13,7 @@
   - `home.js` 首页山海图；`fight3.js` 战斗画面（`M` 动作、`fx…` 特效、`CH` 每只每招怎么演、`SIZE3` 体型）；`app.js` 各个页面
 - 字体：完整的马善政毛笔字（OFL）从 https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/mashanzheng/MaShanZheng-Regular.ttf 下载放到 `fonts/`（不进仓库）。
 - 打包：`python3 tools/font.py fonts/mashan.woff2 && python3 tools/build3.py ../index.html`
+- 看画：`python3 tools/shot4.py "prev4.html?raw=1&k=luwu,zheng&a=0,.9" out.png 1080 260`（`card=1` 看卡面，`aw=1` 看觉醒，`bb=1` 量外框）；`python3 tools/fshot.py 队伍 "mainStage(3)" 前缀` 截一张战斗。
 - 数值：`node tools/sim4.js 30`（每一关各种队伍要几级才打得过，和只靠主线经验能到几级对一下）；`node tools/sim3.js 200`（三套流派对两个样板敌阵的胜率）。
 - 测试（Playwright）：`python3 tools/play4.py`（新号走一遍：开场、十连、打三关、进阶、升技能、秘境、设置）；`python3 tools/all4test.py`（十九只异兽、二十种敌人的招全放一遍）；`python3 tools/narrow4.py`（360、320、375 宽的小屏上每个页面有没有横向溢出）。
 - 存档 key：`shq_v3`（和前两版不通用）。

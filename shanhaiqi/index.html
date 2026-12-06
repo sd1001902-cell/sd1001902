@@ -412,595 +412,11 @@ function foldWing(x, y, L, H, D, M, Lt, ang = .15) {
   c.restore();
 }
 
-/* ===== art.js ===== */
-/* ================= 异兽画像（水墨工笔） =================
-   每只朝右画，脚踩在 y≈30；身子大约在 x -70..70，y -70..32 之间。
-   s = { fx: 挨打变红, st: 被定住, atk: 0..1 出手姿势 }，t = 秒 */
+/* ===== art0.js ===== */
+/* 异兽画像的公共部分：每只朝右画，脚踩在 y≈30；s = { fx: 挨打变色, st: 被定住, atk: 0..1 出手姿势 }，t = 秒。
+   各只的画在 art_hi.js、art_hi2.js、art_hi3.js；首领在 art3.js；妖物在 foes.js。 */
 const ART = {};
 const FX = (s, a, b) => s.fx ? b : a;
-
-/* ----- 狌狌：如禺而白耳，伏行人走 ----- */
-ART.xingxing = (s, t) => {
-  const D = FX(s, '#2a231e', '#5a1a12'), M = FX(s, '#54453a', '#9a3020'), Lt = '#8c7764', FACE = '#d9c6a6', EAR = '#f6f0e4';
-  const bob = Math.sin(t * 5) * 1.2, a = s.atk || 0;
-  shadow(0, 30, 34, 6);
-  // 尾：长长一条往后卷
-  brushP(cPts(-20, -2, -42, 0, -50, -24, -38, -30 + Math.sin(t * 2) * 3, 16), W_TAPER(5, 1.5), D);
-  // 远侧手：撑在地上（伏行）
-  brushP(qPts(10, -14 + bob, 26, 4, 24, 28, 10), W_TAPER(7, 4), D); c.fillStyle = D; c.beginPath(); c.ellipse(25, 28.5, 4.5, 2.6, 0, 0, TAU); c.fill();
-  // 远侧腿
-  brushP(qPts(-14, 4, -22, 14, -14, 28, 8), W_TAPER(9, 5), D); c.fillStyle = D; c.beginPath(); c.ellipse(-11, 29, 5, 2.4, 0, 0, TAU); c.fill();
-  // 身子：弓背
-  blob([-22, 6, -26, -10, -8, -26 + bob, 10, -22 + bob, 18, -18 + bob, 18, -4, 8, 6, 0, 12, -16, 12, -22, 6], lgrad(0, -26, 0, 12, [[0, D], [.6, M], [1, Lt]]));
-  for (let i = 0; i < 12; i++) { const u = i / 11, x = -22 + u * 36, y = -6 - Math.sin(u * Math.PI) * 18 + bob * u; tuft(x, y, -2.2 + u * .9, 7 + (i % 3) * 2, 3, D, .12); }
-  for (let i = 0; i < 6; i++) tuft(-18 + i * 6, 10, 1.6, 6, 2.4, M, .1);
-  // 近侧腿
-  brushP(qPts(-6, 6, -14, 16, -4, 29, 8), W_TAPER(10, 5), M); c.fillStyle = D; c.beginPath(); c.ellipse(-1, 29.5, 5.5, 2.6, 0, 0, TAU); c.fill();
-  // 头
-  const hx = 22 + a * 4, hy = -24 + bob - a * 2;
-  c.fillStyle = lgrad(hx, hy - 12, hx, hy + 10, [[0, D], [1, M]]); c.beginPath(); c.ellipse(hx, hy, 11, 10, 0, 0, TAU); c.fill();
-  // 白耳
-  for (const [ex, ey, r] of [[hx - 7, hy - 6, 6], [hx - 1, hy - 9, 5]]) { c.fillStyle = EAR; c.beginPath(); c.ellipse(ex, ey, r, r * 1.15, -.3, 0, TAU); c.fill(); c.fillStyle = 'rgba(200,120,110,.55)'; c.beginPath(); c.ellipse(ex + .5, ey + .5, r * .5, r * .65, -.3, 0, TAU); c.fill(); }
-  // 脸：浅色口鼻往前突
-  c.fillStyle = FACE; c.beginPath(); c.moveTo(hx + 2, hy - 5); c.bezierCurveTo(hx + 10, hy - 7, hx + 16, hy - 2, hx + 16, hy + 3); c.bezierCurveTo(hx + 15, hy + 9, hx + 6, hy + 10, hx + 2, hy + 6); c.closePath(); c.fill();
-  brushP(qPts(hx + 1, hy - 5, hx + 7, hy - 8, hx + 13, hy - 4, 6), W_LEAF(2.6), D);
-  eyeAlmond(hx + 8, hy - 2, 2.6, 1.6, 0, s.st ? '#d8d0c0' : '#e0a83a', '#140e0c');
-  c.fillStyle = '#2a1a14'; c.beginPath(); c.arc(hx + 15.2, hy + 1.5, 1, 0, TAU); c.fill();
-  c.strokeStyle = '#5a2a20'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx + 9, hy + 6); c.quadraticCurveTo(hx + 12, hy + 7 + a * 3, hx + 15, hy + 5); c.stroke();
-  // 近侧手：出手时往前抓
-  const ax = 30 + a * 22, ay = -2 - a * 16;
-  brushP(qPts(12, -16 + bob, 24 + a * 6, -6 - a * 8, ax, ay + 22 - a * 10, 10), W_TAPER(8, 4.5), M);
-  c.fillStyle = D; c.beginPath(); c.ellipse(ax + 1, ay + 23 - a * 10, 4.2, 3, 0, 0, TAU); c.fill(); claws(ax, ay + 22 - a * 10, .9);
-  if (s.st) stunStars(hx - 2, hy - 20, t);
-};
-
-/* ----- 鹿蜀：马身白首，虎纹赤尾，其音如谣 ----- */
-ART.lushu = (s, t) => {
-  const D = FX(s, '#3a2a18', '#5a1a12'), M = FX(s, '#b08a48', '#c05a40'), Lt = FX(s, '#dcc08a', '#e09a80'), HEAD = '#f1eadc', TAIL = '#c0392b';
-  const gait = Math.sin(t * 4) * 2, sing = s.atk || 0;
-  shadow(0, 30, 40, 6);
-  // 赤尾：一把飘起来的红笔
-  for (let i = 0; i < 5; i++) { const w = Math.sin(t * 3 + i) * 4; brushP(cPts(-34, -10, -48, -14 + w, -56, -2 + i * 2 + w, -60 - i, 10 + i * 3 + w * .5, 14), W_TAPER(6 - i * .6, .5), i % 2 ? TAIL : '#8a2018'); }
-  // 远侧腿
-  hoofLeg(16, 2, 18, 16, 15 - gait, 30, 6, D); hoofLeg(-26, 2, -30, 16, -27 + gait, 30, 6.5, D);
-  // 身子
-  blob([-36, -4, -36, -16, -20, -18, 0, -17, 18, -18, 26, -12, 26, 0, 24, 8, 8, 8, -10, 9, -30, 8, -36, -4], lgrad(0, -18, 0, 10, [[0, M], [.7, Lt], [1, '#efe2c4']]));
-  // 虎纹
-  for (const [x, y, L] of [[-30, -14, 14], [-22, -17, 17], [-13, -17, 18], [-4, -17, 18], [5, -17, 17], [14, -17, 15], [21, -14, 12]]) brushP(qPts(x, y, x + 4, y + L * .5, x + 1, y + L, 8), W_LEAF(3.4, .9), 'rgba(20,14,10,.85)');
-  // 近侧腿
-  hoofLeg(20, 2, 24, 16, 22 + gait, 30, 7, M); hoofLeg(-30, 0, -36, 16, -32 - gait, 30, 7.5, M);
-  for (const x of [22 + gait, -32 - gait]) { brushP(qPts(x - 3, 15, x, 17, x + 3, 15.5, 5), W_LEAF(1.8), 'rgba(20,14,10,.8)'); brushP(qPts(x - 2.4, 20.5, x, 22, x + 2.6, 20.5, 5), W_LEAF(1.5), 'rgba(20,14,10,.75)'); }
-  // 脖子
-  blob([16, -14, 22, -26, 30, -36, 36, -40, 42, -34, 36, -22, 30, -6, 22, -2, 16, -14], lgrad(20, -40, 30, 0, [[0, HEAD], [1, Lt]]));
-  // 鬃：墨色一撮撮
-  for (let i = 0; i < 9; i++) { const u = i / 8; tuft(18 + u * 16, -16 - u * 22, -2.6 + u * .2 + Math.sin(t * 3 + i) * .08, 9 - u * 2, 3.2, D, .2); }
-  // 白首：淡墨晕出体积，墨线只勾额和下颌
-  c.fillStyle = lgrad(36, -50, 48, -24, [[0, '#fcf9f2'], [.6, '#ebe3d4'], [1, '#c9bca4']]); c.beginPath(); c.moveTo(32, -40); c.bezierCurveTo(38, -48, 48, -46, 54, -38); c.bezierCurveTo(58, -33, 60, -30, 58, -27); c.bezierCurveTo(54, -24 + sing * 3, 46, -26, 40, -26); c.bezierCurveTo(34, -28, 30, -34, 32, -40); c.fill();
-  brushP(qPts(33, -43, 44, -49, 57, -36, 10), W_LEAF(2.2, .7), 'rgba(28,25,21,.75)');
-  brushP(qPts(40, -26.5, 49, -24.5 + sing * 2, 57.5, -27.5, 8), W_LEAF(1.6, .7), 'rgba(28,25,21,.55)');
-  c.fillStyle = 'rgba(120,100,80,.25)'; c.beginPath(); c.ellipse(42, -31, 7, 4, -.2, 0, TAU); c.fill();
-  // 耳
-  c.fillStyle = '#f3ede2'; c.beginPath(); c.moveTo(35, -43); c.quadraticCurveTo(34, -51, 37, -55); c.quadraticCurveTo(41, -49, 41, -44); c.fill();
-  brushP(qPts(36, -44, 36, -50, 37, -54, 6), W_LEAF(1.6, .8), 'rgba(28,25,21,.7)');
-  c.fillStyle = 'rgba(190,120,110,.5)'; c.beginPath(); c.ellipse(37.8, -48, 1.2, 3.2, .1, 0, TAU); c.fill();
-  eyeAlmond(44, -38, 2.8, 1.6, -.1, s.st ? '#d8d0c0' : '#3a2618', '#0e0a08');
-  c.fillStyle = '#2a1a14'; c.beginPath(); c.ellipse(57, -31, 1.3, 1, 0, 0, TAU); c.fill();
-  if (sing > 0) { c.strokeStyle = `rgba(28,25,21,${.5 * sing})`; c.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const r = 6 + i * 6 + (t * 20 % 6); c.beginPath(); c.arc(58, -28, r, -.6, .6); c.stroke(); } }
-  if (s.st) stunStars(44, -56, t);
-};
-
-/* ----- 灌灌：状如鸠，其音若呵 ----- */
-ART.guanguan = (s, t) => {
-  c.save(); c.scale(1.25, 1.25); c.translate(0, 5);
-  const D = FX(s, '#2e3540', '#5a1a12'), M = FX(s, '#6f7e8c', '#a04030'), Lt = '#c9d0d4', NECK = '#4f8a7e', a = s.atk || 0;
-  shadow(0, 20, 22, 4);
-  // 尾羽
-  for (let i = 0; i < 4; i++) brushP(qPts(-14, 0, -24, 2 + i, -32, 0 + i * 3, 8), W_PLUME(6), i % 2 ? D : M);
-  birdLeg(-2, 10, -3, 15, -1, 20, '#b05a4a'); birdLeg(5, 10, 6, 15, 7, 20, '#c06a58');
-  // 身子：圆胖
-  blob([-18, 0, -16, -12, 0, -16, 10, -12, 18, -8, 18, 4, 10, 12, 0, 14, -10, 12, -18, 0], lgrad(0, -16, 0, 14, [[0, M], [.6, M], [1, Lt]]));
-  c.fillStyle = 'rgba(240,235,228,.6)'; c.beginPath(); c.ellipse(8, 5, 8, 6, -.3, 0, TAU); c.fill();
-  // 颈上一圈青紫的光
-  c.fillStyle = lgrad(10, -16, 16, -4, [[0, NECK], [1, 'rgba(120,80,140,.6)']]); c.beginPath(); c.ellipse(13, -10, 6, 7, .3, 0, TAU); c.fill();
-  // 翅
-  foldWing(-2, -4, 18, 9, D, M, '#9aa8b2', .12);
-  for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(20,20,24,.75)'; c.beginPath(); c.ellipse(-6 + i * 6, -2 + i, 2.2, 1.2, .2, 0, TAU); c.fill(); }
-  // 头
-  const hx = 17 + a * 3, hy = -16;
-  c.fillStyle = M; c.beginPath(); c.arc(hx, hy, 6.5, 0, TAU); c.fill();
-  eyeRound(hx + 2, hy - 1, 1.5, s.st ? '#d8d0c0' : '#c8582a');
-  // 喙：呵的时候张开
-  c.fillStyle = '#3a2a24'; c.beginPath(); c.moveTo(hx + 5, hy - 1); c.lineTo(hx + 11, hy - .5 - a * 1.5); c.lineTo(hx + 5.5, hy + 1); c.fill();
-  c.beginPath(); c.moveTo(hx + 5, hy + 1); c.lineTo(hx + 10, hy + 1.5 + a * 2.5); c.lineTo(hx + 5, hy + 2.5); c.fill();
-  if (a > 0) { c.strokeStyle = `rgba(28,25,21,${.6 * a})`; c.lineWidth = 1.3; for (let i = 0; i < 3; i++) { const r = 5 + i * 5; c.beginPath(); c.arc(hx + 10, hy + 1, r, -.7, .7); c.stroke(); } }
-  c.restore();
-  if (s.st) stunStars(22, -34, t);
-};
-
-/* ----- 狸力：状如豚，有距，其音如狗吠 ----- */
-ART.lili = (s, t) => {
-  const D = FX(s, '#211b17', '#5a1a12'), M = FX(s, '#4a3d33', '#9a3020'), Lt = '#7d6a58', SNOUT = '#c9a08a', a = s.atk || 0;
-  const br = Math.sin(t * 2.4) * .8;
-  shadow(0, 30, 40, 6);
-  // 远侧腿（带距：腿后一根倒钩）
-  const spur = (x, y, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - 1, y - 2); c.quadraticCurveTo(x - 7, y - 1, x - 9, y + 4); c.quadraticCurveTo(x - 5, y + 1, x, y + 2); c.fill(); };
-  brushP(qPts(16, 6, 18, 18, 16, 29, 8), W_TAPER(9, 6), D); spur(14, 20, '#e9dfcc');
-  brushP(qPts(-26, 6, -28, 18, -26, 29, 8), W_TAPER(10, 6), D); spur(-28, 20, '#e9dfcc');
-  // 身子：滚圆
-  blob([-40, 2, -42, -16, -22, -26 + br, 0, -26 + br, 22, -26, 34, -14, 34, 0, 32, 14, 14, 16, -6, 18, -30, 16, -40, 2], lgrad(0, -26, 0, 18, [[0, D], [.55, M], [1, Lt]]));
-  // 背上鬃
-  for (let i = 0; i < 16; i++) { const u = i / 15, x = -38 + u * 66, y = -16 - Math.sin(u * Math.PI) * 10 + br; tuft(x, y, -2.1 + u * .6, 7 + (i % 3) * 3, 3.2, D, .1); }
-  for (let i = 0; i < 9; i++) tuft(-30 + i * 6, 15, 1.5, 6, 2.6, D, .1);
-  // 卷尾
-  brushP(cPts(-40, -6, -50, -10, -52, 2, -44, 0, 12), W_TAPER(3.4, 1), D);
-  // 近侧腿
-  brushP(qPts(22, 8, 26, 18, 24, 29, 8), W_TAPER(11, 7), M); spur(21, 21, '#f2e8d4');
-  brushP(qPts(-20, 8, -24, 18, -20, 29, 8), W_TAPER(12, 7), M); spur(-23, 21, '#f2e8d4');
-  c.fillStyle = '#1a1410'; for (const x of [24, -20]) { c.beginPath(); c.ellipse(x + 1, 29.5, 5.5, 2.4, 0, 0, TAU); c.fill(); }
-  // 头：低头拱
-  const hx = 38 + a * 6, hy = -6 + a * 3;
-  blob([hx - 12, hy - 14, hx - 2, hy - 18, hx + 10, hy - 12, hx + 16, hy - 4, hx + 18, hy + 4, hx + 10, hy + 10, hx - 2, hy + 10, hx - 12, hy + 6, hx - 14, hy - 4, hx - 12, hy - 14], lgrad(hx, hy - 18, hx, hy + 10, [[0, D], [1, M]]));
-  // 耳
-  c.fillStyle = D; c.beginPath(); c.moveTo(hx - 8, hy - 12); c.lineTo(hx - 12, hy - 24); c.lineTo(hx - 1, hy - 15); c.fill();
-  c.fillStyle = '#8a4a40'; c.beginPath(); c.moveTo(hx - 7, hy - 13); c.lineTo(hx - 10, hy - 21); c.lineTo(hx - 3, hy - 15); c.fill();
-  // 猪鼻
-  c.fillStyle = SNOUT; c.beginPath(); c.ellipse(hx + 17, hy + 2, 4, 5.5, 0, 0, TAU); c.fill(); c.fillStyle = '#3a2420'; c.beginPath(); c.ellipse(hx + 18, hy, 1, 1.4, 0, 0, TAU); c.ellipse(hx + 18, hy + 4, 1, 1.4, 0, 0, TAU); c.fill();
-  // 獠牙
-  c.fillStyle = '#efe6d3'; c.beginPath(); c.moveTo(hx + 10, hy + 7); c.quadraticCurveTo(hx + 14, hy + 4, hx + 13, hy - 1); c.lineTo(hx + 11.5, hy + 5); c.fill();
-  eyeAlmond(hx + 4, hy - 6, 2.6, 1.4, -.2, s.st ? '#d8d0c0' : '#d8902a', '#140e0c');
-  brushP(qPts(hx, hy - 9, hx + 4, hy - 11, hx + 9, hy - 8, 6), W_LEAF(2), D);
-  if (a > 0) { c.strokeStyle = `rgba(28,25,21,${.5 * a})`; c.lineWidth = 1.4; for (let i = 0; i < 2; i++) { c.beginPath(); c.arc(hx + 20, hy + 4, 6 + i * 6, -.7, .7); c.stroke(); } }
-  if (s.st) stunStars(hx, hy - 30, t);
-};
-
-/* ----- 旋龟：如龟而鸟首虺尾，其音如判木 ----- */
-ART.xuangui = (s, t) => {
-  const D = FX(s, '#18211e', '#5a1a12'), M = FX(s, '#2f4a42', '#9a3020'), Lt = '#6f8f80', SCALE = '#3d4a40', a = s.atk || 0;
-  shadow(0, 30, 46, 7);
-  // 虺尾：一条小蛇从后面翘起来
-  const sw = Math.sin(t * 2.2) * 4;
-  brushP(cPts(-38, 8, -58, 10, -62, -12 + sw, -48, -22 + sw, 18), W_TAPER(7, 4), lgrad(-60, 10, -48, -22, [[0, D], [1, M]]));
-  c.fillStyle = M; c.beginPath(); c.ellipse(-46, -24 + sw, 6, 4, -.4, 0, TAU); c.fill();
-  eyeRound(-44, -26 + sw, 1.2, '#d8b040'); c.strokeStyle = RED; c.lineWidth = 1; c.beginPath(); c.moveTo(-41, -22 + sw); c.lineTo(-37, -21 + sw); c.lineTo(-35, -23 + sw); c.moveTo(-37, -21 + sw); c.lineTo(-35, -19 + sw); c.stroke();
-  for (let i = 0; i < 5; i++) { c.fillStyle = 'rgba(200,220,200,.25)'; c.beginPath(); c.arc(-56 + i * 2, -2 - i * 4 + sw * .6, 1.4, 0, TAU); c.fill(); }
-  // 远侧腿
-  const legC = (x, y, col) => { brushP(qPts(x, y, x + 3, y + 10, x + 1, y + 18, 8), W_TAPER(11, 9), col); c.fillStyle = '#e9dfcc'; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x - 2 + k * 3, y + 17); c.lineTo(x + k * 3, y + 21); c.lineTo(x + 1 + k * 3, y + 17); c.fill(); } };
-  legC(18, 10, D); legC(-28, 10, D);
-  // 壳：高高拱起
-  c.fillStyle = lgrad(0, -34, 0, 14, [[0, D], [.5, M], [1, D]]); c.beginPath(); c.moveTo(-44, 10); c.bezierCurveTo(-46, -20, -20, -36, 2, -36); c.bezierCurveTo(26, -36, 44, -20, 42, 10); c.closePath(); c.fill();
-  // 壳纹：六角甲，描金
-  c.strokeStyle = 'rgba(195,154,58,.75)'; c.lineWidth = 1.3;
-  const hex = (x, y, r) => { c.beginPath(); for (let k = 0; k < 6; k++) { const an = k / 6 * TAU + Math.PI / 6; c.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r * .8); } c.closePath(); c.stroke(); };
-  hex(-1, -20, 10); hex(-20, -14, 9); hex(18, -14, 9); hex(-32, 0, 7); hex(30, 0, 7); hex(-11, 0, 8); hex(10, 0, 8);
-  c.fillStyle = 'rgba(240,230,200,.12)'; c.beginPath(); c.ellipse(-8, -26, 18, 6, -.2, 0, TAU); c.fill();
-  // 壳沿
-  c.fillStyle = lgrad(0, 6, 0, 16, [[0, '#a89a70'], [1, '#6f6448']]); c.beginPath(); c.moveTo(-46, 8); c.quadraticCurveTo(0, 18, 44, 8); c.lineTo(44, 12); c.quadraticCurveTo(0, 22, -46, 12); c.closePath(); c.fill();
-  // 近侧腿
-  legC(24, 12, M); legC(-34, 12, M);
-  // 鸟首：长颈伸出，喙尖
-  const nx = 46 + a * 8, ny = -10 - a * 4;
-  brushP(cPts(36, 4, 44, 0, 44, -6, nx, ny, 12), W_TAPER(11, 8), lgrad(36, 4, nx, ny, [[0, M], [1, Lt]]));
-  for (let i = 0; i < 4; i++) { c.strokeStyle = 'rgba(20,30,26,.5)'; c.lineWidth = .8; c.beginPath(); c.arc(40 + i * 2, -i * 2.5, 3, -1, 1); c.stroke(); }
-  c.fillStyle = lgrad(nx, ny - 8, nx, ny + 6, [[0, D], [1, M]]); c.beginPath(); c.ellipse(nx + 2, ny - 2, 7, 6, -.2, 0, TAU); c.fill();
-  // 喙
-  c.fillStyle = '#d0702a'; c.beginPath(); c.moveTo(nx + 7, ny - 4); c.quadraticCurveTo(nx + 15, ny - 4, nx + 19, ny + 1); c.quadraticCurveTo(nx + 13, ny + .5, nx + 7, ny + 1); c.fill();
-  c.fillStyle = '#a04a1e'; c.beginPath(); c.moveTo(nx + 7, ny + 1); c.quadraticCurveTo(nx + 13, ny + 2 + a * 2, nx + 16, ny + 2); c.lineTo(nx + 7, ny + 3); c.fill();
-  eyeRound(nx + 3, ny - 4, 1.8, s.st ? '#d8d0c0' : '#e8b83a');
-  if (s.st) stunStars(0, -46, t, 3, 18);
-};
-
-/* ----- 凤皇：其状如鸡，五采而文，自歌自舞 ----- */
-ART.fenghuang = (s, t) => {
-  const D = FX(s, '#4a1a10', '#6a1a12'), M = FX(s, '#b8452a', '#d04a30'), GD = '#e0a83a', a = s.atk || 0, fl = Math.sin(t * 3) * .5;
-  glow(0, -10, 70, 'rgba(255,190,90,.22)');
-  shadow(0, 30, 30, 5);
-  // 五色长尾：青赤黄白黑，尾尖有翎眼
-  const COLS = ['#3f7f74', '#b3392b', '#d8a23a', '#efe6d3', '#1c1915'];
-  for (let i = 4; i >= 0; i--) {
-    const w = Math.sin(t * 2 + i * .9) * 5, ex = -66 - i * 4, ey = -24 + i * 13 + w;
-    const p = cPts(-14, 0, -30, -4 + i * 3, -46, -20 + i * 8 + w, ex, ey, 18);
-    brushP(p, W_PLUME(9), lgrad(-14, 0, ex, ey, [[0, M], [.5, COLS[i]], [1, COLS[i]]]));
-    c.strokeStyle = 'rgba(255,240,210,.4)'; c.lineWidth = .7; c.beginPath(); c.moveTo(p[3][0], p[3][1]); for (let k = 4; k < 17; k++) c.lineTo(p[k][0], p[k][1]); c.stroke();
-    c.fillStyle = GD; c.beginPath(); c.ellipse(ex + 3, ey, 5, 3.4, 0, 0, TAU); c.fill(); c.fillStyle = i === 4 ? '#3f7f74' : '#1c1915'; c.beginPath(); c.ellipse(ex + 3, ey, 2.6, 1.8, 0, 0, TAU); c.fill();
-  }
-  // 远翼：张开
-  wing(-2, -12, fl + a, .9, D, M, GD, -.1);
-  birdLeg(-2, 12, -4, 20, -2, 29, '#8a5a2a', 2.6); birdLeg(6, 12, 8, 20, 9, 29, '#a06a30', 2.6);
-  // 身子
-  blob([-18, 4, -20, -10, -4, -18, 10, -16, 20, -10, 20, 4, 12, 14, 0, 16, -12, 14, -18, 4], lgrad(0, -18, 0, 16, [[0, M], [.6, '#d8763a'], [1, GD]]));
-  for (let i = 0; i < 8; i++) { const x = -12 + (i % 4) * 7, y = -6 + Math.floor(i / 4) * 8; c.fillStyle = 'rgba(255,230,160,.55)'; c.beginPath(); c.ellipse(x, y, 3, 2, .3, 0, TAU); c.fill(); }
-  // 颈：S 形
-  const hx = 26 + a * 4, hy = -38 - a * 3;
-  brushP(cPts(12, -10, 24, -16, 16, -30, hx, hy, 14), W_TAPER(13, 8), lgrad(12, -10, hx, hy, [[0, M], [1, GD]]));
-  for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(80,140,120,.6)'; c.beginPath(); c.ellipse(17 + i, -16 - i * 5, 3, 2, .5, 0, TAU); c.fill(); }
-  // 头、冠
-  c.fillStyle = lgrad(hx, hy - 6, hx, hy + 6, [[0, GD], [1, M]]); c.beginPath(); c.ellipse(hx + 1, hy, 7, 6, 0, 0, TAU); c.fill();
-  for (let i = 0; i < 3; i++) { const an = -2.0 + i * .35 + Math.sin(t * 3 + i) * .05; const ex = hx - 2 + Math.cos(an) * 16, ey = hy - 4 + Math.sin(an) * 16; brushP(qPts(hx - 2, hy - 4, hx - 4 + Math.cos(an) * 8, hy - 6 + Math.sin(an) * 8, ex, ey, 8), W_TAPER(2.4, .6), D); c.fillStyle = GD; c.beginPath(); c.arc(ex, ey, 2.2, 0, TAU); c.fill(); }
-  // 喙、肉垂
-  c.fillStyle = '#e8c070'; c.beginPath(); c.moveTo(hx + 6, hy - 2); c.quadraticCurveTo(hx + 14, hy, hx + 13, hy + 3); c.lineTo(hx + 6, hy + 2); c.fill();
-  c.fillStyle = RED; c.beginPath(); c.ellipse(hx + 6, hy + 6, 2, 3, 0, 0, TAU); c.fill();
-  eyeAlmond(hx + 3, hy - 1.5, 2.6, 1.4, -.2, s.st ? '#d8d0c0' : '#1c1410', '#000', false); brushP(qPts(hx, hy - 1, hx + 4, hy - 3.5, hx + 8, hy - 2, 6), W_TAPER(1.2, .2), RED);
-  // 近翼：半收
-  wing(4, -12, fl * .6 + a * .6, .78, D, M, GD, .25, 3, 4);
-  if (s.st) stunStars(hx, hy - 22, t);
-};
-
-/* ----- 蛊雕：如雕而有角，其音如婴儿 ----- */
-ART.gudiao = (s, t) => {
-  const D = FX(s, '#1e1712', '#5a1a12'), M = FX(s, '#4e3a2a', '#9a3020'), Lt = '#9a7a58', a = s.atk || 0, fl = Math.sin(t * 4) * .6;
-  shadow(0, 30, 34, 5);
-  // 远翼
-  wing(-6, -14, fl + .3 + a, 1.05, D, M, '#a38a6a', -.05);
-  // 尾羽一扇
-  for (let i = 0; i < 6; i++) { const an = 2.7 + i * .09; brushP(qPts(-14, 2, -14 + Math.cos(an) * 16, 2 + Math.sin(an) * 16, -14 + Math.cos(an) * 30, 2 + Math.sin(an) * 30, 8), W_PLUME(7), i % 2 ? D : M); }
-  // 爪：粗腿黄爪
-  const talon = (x, y, col) => { brushP(qPts(x, y, x + 2, y + 8, x + 1, y + 16, 6), W_TAPER(8, 5), col); c.strokeStyle = '#d8b040'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 1, y + 15); c.lineTo(x + 3, y + 18); c.moveTo(x + 1, y + 16); c.lineTo(x + 8, y + 17); c.moveTo(x + 1, y + 16); c.lineTo(x - 4, y + 18); c.stroke(); c.fillStyle = '#efe6d3'; c.beginPath(); c.moveTo(x + 8, y + 16); c.lineTo(x + 11, y + 19); c.lineTo(x + 7, y + 18); c.fill(); };
-  talon(-6, 12, D); talon(6, 12, M);
-  // 身子
-  blob([-20, 4, -20, -14, -4, -24, 12, -22, 22, -14, 22, 2, 14, 14, 0, 16, -12, 14, -20, 4], lgrad(0, -24, 0, 16, [[0, D], [.5, M], [1, Lt]]));
-  for (let i = 0; i < 10; i++) { const x = 0 + (i % 3) * 5 + Math.floor(i / 3), y = -8 + Math.floor(i / 3) * 5; c.fillStyle = 'rgba(240,225,200,.35)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2.5, y + 3); c.lineTo(x - 2.5, y + 3); c.fill(); }
-  // 颈毛
-  for (let i = 0; i < 8; i++) { const an = -2.6 + i * .35; tuft(16 + Math.cos(an) * 6, -16 + Math.sin(an) * 6, an, 9, 3.6, D, .15); }
-  // 头
-  const hx = 24 + a * 6, hy = -26 + a * 2;
-  c.fillStyle = lgrad(hx, hy - 10, hx, hy + 8, [[0, D], [1, M]]); c.beginPath(); c.ellipse(hx, hy, 10, 8, -.1, 0, TAU); c.fill();
-  // 角：一根往后弯的骨角
-  c.fillStyle = lgrad(hx - 4, hy - 8, hx - 14, hy - 30, [[0, '#a89070'], [1, '#efe6d3']]); c.beginPath(); c.moveTo(hx - 6, hy - 6); c.quadraticCurveTo(hx - 4, hy - 22, hx - 16, hy - 32); c.quadraticCurveTo(hx - 8, hy - 20, hx + 1, hy - 7); c.fill();
-  { const hp = qPts(hx - 2.5, hy - 6.5, hx - 4, hy - 21, hx - 16, hy - 32, 10); c.strokeStyle = 'rgba(80,60,40,.5)'; c.lineWidth = .8; for (let i = 2; i < 9; i += 2) { const [x, y] = hp[i], [x2, y2] = hp[i + 1], an = Math.atan2(y2 - y, x2 - x) + Math.PI / 2, w = 3.6 * (1 - i / 10); c.beginPath(); c.moveTo(x - Math.cos(an) * w, y - Math.sin(an) * w); c.lineTo(x + Math.cos(an) * w, y + Math.sin(an) * w); c.stroke(); } }
-  // 钩喙
-  c.fillStyle = '#d8b040'; c.beginPath(); c.moveTo(hx + 6, hy - 4); c.quadraticCurveTo(hx + 18, hy - 6, hx + 19, hy + 4); c.quadraticCurveTo(hx + 17, hy + 2, hx + 14, hy + 3); c.lineTo(hx + 6, hy + 3); c.fill();
-  c.fillStyle = '#8a6a1a'; c.beginPath(); c.moveTo(hx + 7, hy + 3); c.lineTo(hx + 14, hy + 3 + a * 3); c.lineTo(hx + 7, hy + 5); c.fill();
-  eyeAlmond(hx + 3, hy - 3, 3, 1.8, -.15, s.st ? '#d8d0c0' : '#f0b83c', '#140e0c'); brushP(qPts(hx - 2, hy - 6, hx + 3, hy - 8, hx + 8, hy - 5, 6), W_LEAF(2.2), D);
-  // 近翼
-  wing(0, -14, fl * .7 + a * .8, .9, D, M, '#a38a6a', .2);
-  if (s.st) stunStars(hx, hy - 30, t);
-};
-
-/* ----- 举父：如禺而文臂，豹尾而善投 ----- */
-ART.jufu = (s, t) => {
-  const D = FX(s, '#2a2016', '#5a1a12'), M = FX(s, '#8a6a3e', '#b04a30'), Lt = '#c8a878', FACE = '#3a2a20', a = s.atk || 0, bob = Math.sin(t * 4) * 1;
-  shadow(0, 30, 26, 5);
-  // 豹尾：长、带斑
-  const tp = cPts(-10, 8, -34, 12, -40, -10, -30 + Math.sin(t * 2) * 3, -24, 16); brushP(tp, W_TAPER(6, 3), M);
-  for (let i = 3; i < 16; i += 3) { c.fillStyle = 'rgba(20,14,10,.8)'; c.beginPath(); c.arc(tp[i][0], tp[i][1], 1.6, 0, TAU); c.fill(); }
-  // 远侧腿、身子（直立）
-  brushP(qPts(-4, 8, -8, 18, -4, 29, 8), W_TAPER(9, 5), D);
-  blob([-12, 8, -14, -10, -4, -24 + bob, 8, -24 + bob, 14, -14, 14, 2, 8, 12, -4, 14, -12, 8], lgrad(0, -24, 0, 14, [[0, D], [.5, M], [1, Lt]]));
-  for (let i = 0; i < 7; i++) tuft(-12 + i * 4, -18 - Math.sin(i / 6 * Math.PI) * 6 + bob, -2.4 + i * .2, 6, 2.6, D, .1);
-  brushP(qPts(4, 8, 8, 18, 6, 29, 8), W_TAPER(10, 5), M); c.fillStyle = D; for (const x of [-4, 6]) { c.beginPath(); c.ellipse(x + 2, 29.5, 5, 2.3, 0, 0, TAU); c.fill(); }
-  // 远臂（文臂：带纹）
-  const armStripes = (p) => { for (let i = 2; i < p.length - 1; i += 2) { const [x, y] = p[i], [x2, y2] = p[i + 1], an = Math.atan2(y2 - y, x2 - x) + Math.PI / 2; c.strokeStyle = 'rgba(20,14,10,.85)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - Math.cos(an) * 3, y - Math.sin(an) * 3); c.lineTo(x + Math.cos(an) * 3, y + Math.sin(an) * 3); c.stroke(); } };
-  const fa = qPts(10, -16 + bob, 20, -4, 18, 10, 10); brushP(fa, W_TAPER(7, 5), D); armStripes(fa);
-  // 头
-  const hx = 8, hy = -32 + bob;
-  c.fillStyle = lgrad(hx, hy - 10, hx, hy + 8, [[0, D], [1, M]]); c.beginPath(); c.ellipse(hx, hy, 9, 9, 0, 0, TAU); c.fill();
-  for (let i = 0; i < 7; i++) { const an = -2.8 + i * .5; tuft(hx + Math.cos(an) * 7, hy + Math.sin(an) * 7, an, 5, 2.4, D, .1); }
-  c.fillStyle = FACE; c.beginPath(); c.ellipse(hx + 4, hy + 1, 6, 6.5, 0, 0, TAU); c.fill();
-  c.fillStyle = '#7a5a40'; c.beginPath(); c.ellipse(hx + 7, hy + 3, 3.5, 3, 0, 0, TAU); c.fill();
-  eyeRound(hx + 5, hy - 2, 1.4, s.st ? '#d8d0c0' : '#e8a030', '#0e0a08');
-  c.fillStyle = M; c.beginPath(); c.ellipse(hx - 6, hy - 1, 2.6, 3.4, 0, 0, TAU); c.fill();
-  // 近臂：举石头往后蓄力，出手时甩出去
-  const sx = lerp(-6, 30, a), sy = lerp(-52, -30, a);
-  const na = qPts(4, -18 + bob, lerp(-2, 22, a), lerp(-40, -26, a), sx + 2, sy + 6, 10); brushP(na, W_TAPER(8, 6), M); armStripes(na);
-  if (a < .85) { c.fillStyle = lgrad(sx - 6, sy - 6, sx + 6, sy + 6, [[0, '#8a8478'], [1, '#4a453e']]); c.beginPath(); c.ellipse(sx + 2, sy + 1, 7, 6, .3, 0, TAU); c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.stroke(); c.strokeStyle = 'rgba(240,230,210,.4)'; c.beginPath(); c.arc(sx, sy - 1, 3, 3.6, 4.6); c.stroke(); }
-  if (s.st) stunStars(hx, hy - 18, t);
-};
-
-/* ----- 蛮蛮：比翼鸟，一翼一目，相得乃飞 ----- */
-ART.manman = (s, t) => {
-  c.save(); c.scale(1.15, 1.15);
-  const fl = Math.sin(t * 9), hov = Math.sin(t * 3) * 2, a = s.atk || 0;
-  shadow(0, 26, 26, 4, .15);
-  c.translate(0, -8 + hov);
-  const bird = (dx, dy, body, dark, up, eyeTop) => {
-    c.save(); c.translate(dx, dy);
-    // 一只翼：上面那只往上扇，下面那只往下扇
-    c.save(); c.translate(-4, up ? -6 : 6); c.scale(1, up ? 1 : -1); c.rotate(-.3 + fl * .45);
-    for (let j = 6; j >= 0; j--) { const an = -1.9 - j * .16, L = 18 + j * 3; brushP(qPts(0, 0, Math.cos(an) * L * .5 - 3, Math.sin(an) * L * .5, Math.cos(an) * L - 4, Math.sin(an) * L, 8), W_PLUME(7), lgrad(0, 0, Math.cos(an) * L, Math.sin(an) * L, [[0, dark], [1, body]])); }
-    c.restore();
-    for (let i = 0; i < 3; i++) brushP(qPts(-14, 0, -22, (up ? -2 : 2) + i, -28, (up ? -4 : 4) + i * 2, 6), W_PLUME(5), dark);
-    blob([-16, 0, -14, -9, 0, -10, 10, -7, 16, -4, 16, 4, 8, 9, -4, 9, -12, 7, -16, 0], lgrad(0, -10, 0, 9, [[0, dark], [.6, body], [1, '#efe6d3']]));
-    // 鸭头
-    c.fillStyle = dark; c.beginPath(); c.ellipse(17, -7, 6, 5.5, 0, 0, TAU); c.fill();
-    c.fillStyle = '#d8a23a'; c.beginPath(); c.moveTo(21, -8); c.quadraticCurveTo(29, -8, 29, -5 + a); c.quadraticCurveTo(25, -4, 21, -4); c.fill();
-    // 一只眼：只长在外侧
-    if (eyeTop) eyeRound(19, -9, 1.5, s.st ? '#d8d0c0' : '#e8c070');
-    c.restore();
-  };
-  bird(-2, -5, FX(s, '#4f8a7e', '#a04030'), FX(s, '#22433d', '#5a1a12'), true, true);   // 青鸟在上
-  bird(2, 6, FX(s, '#c0503a', '#c05030'), FX(s, '#5a1c14', '#5a1a12'), false, true);    // 赤鸟在下
-  c.restore();
-  if (s.st) stunStars(10, -34, t);
-};
-
-/* ----- 天狗：状如狸而白首，其音如榴榴，可以御凶 ----- */
-ART.tiangou = (s, t) => {
-  const D = FX(s, '#2a2420', '#5a1a12'), M = FX(s, '#6a5a4a', '#a04030'), Lt = '#a8957e', HEAD = '#efe8dc', a = s.atk || 0;
-  const howl = s.howl || 0;
-  shadow(0, 30, 38, 6);
-  // 尾：长，带环纹
-  const tp = cPts(-30, -4, -50, -6, -58, -24, -50 + Math.sin(t * 2.4) * 4, -36, 16); brushP(tp, W_TAPER(9, 4), M);
-  for (let i = 2; i < 16; i += 3) { const [x, y] = tp[i]; c.fillStyle = 'rgba(20,16,12,.85)'; c.beginPath(); c.ellipse(x, y, 3.5, 2, Math.atan2(tp[i + 1][1] - y, tp[i + 1][0] - x) + Math.PI / 2, 0, TAU); c.fill(); }
-  // 远侧腿
-  leg(16, 4, 20, 16, 18, 29, 7, D); leg(-24, 4, -30, 16, -26, 29, 8, D);
-  // 身子：狸猫一样细长
-  blob([-34, 0, -34, -12, -18, -16, 0, -15, 16, -16, 26, -10, 26, 2, 20, 10, 4, 10, -14, 11, -30, 8, -34, 0], lgrad(0, -16, 0, 11, [[0, D], [.5, M], [1, Lt]]));
-  for (const [x, y] of [[-26, -8], [-18, -10], [-10, -9], [-2, -10], [6, -9], [14, -10], [-22, -1], [-12, -2], [-2, -1], [8, -2]]) { c.fillStyle = 'rgba(20,16,12,.7)'; c.beginPath(); c.ellipse(x, y, 2.4, 1.6, .2, 0, TAU); c.fill(); }
-  leg(20, 6, 26, 16, 24, 29, 8, M); leg(-28, 4, -36, 16, -32, 29, 9, M);
-  claws(24, 29, .8); claws(-32, 29, .8);
-  // 白首：嗥的时候仰起来
-  c.save(); c.translate(24, -12); c.rotate(-howl * .55 - a * .1);
-  for (let i = 0; i < 8; i++) { const an = 1.2 + i * .3; tuft(4 + Math.cos(an) * 6, -4 + Math.sin(an) * 6, an, 7, 3, HEAD, .2); }
-  c.fillStyle = lgrad(0, -16, 6, 6, [[0, '#fdfaf3'], [.6, '#ece4d6'], [1, '#c8bca8']]); c.beginPath(); c.moveTo(-2, -2); c.bezierCurveTo(-2, -12, 8, -16, 14, -12); c.bezierCurveTo(19, -10, 24, -6, 26, -3); c.bezierCurveTo(22, 2 + howl * 4, 14, 4, 6, 4); c.bezierCurveTo(0, 4, -2, 2, -2, -2); c.fill();
-  brushP(qPts(2, -12, 14, -14, 25.5, -3.5, 10), W_LEAF(1.8, .7), 'rgba(28,25,21,.7)');
-  brushP(qPts(10, 3, 18, 3, 24, -.5, 8), W_LEAF(1.3, .7), 'rgba(28,25,21,.45)');
-  // 耳尖带簇毛
-  for (const [x0, dx] of [[3, -3], [10, 1]]) { c.fillStyle = '#f3ede2'; c.beginPath(); c.moveTo(x0 - 3, -12); c.lineTo(x0 + dx, -25); c.lineTo(x0 + 4, -13); c.fill(); c.fillStyle = 'rgba(150,120,110,.45)'; c.beginPath(); c.moveTo(x0 - 1, -13); c.lineTo(x0 + dx + .5, -22); c.lineTo(x0 + 2.4, -13.5); c.fill(); brushP(qPts(x0 - 3, -12, x0 + dx - 1, -19, x0 + dx, -25, 6), W_TAPER(1.4, .5), 'rgba(28,25,21,.65)'); brushP(qPts(x0 + dx, -25, x0 + dx, -29, x0 + dx + 1, -32, 4), W_TAPER(2, .3), D); }
-  eyeAlmond(15, -7, 2.8, 1.6, -.2, s.st ? '#d8d0c0' : '#d8a02a', '#140e0c', true); brushP(qPts(11, -9, 15, -11, 20, -9, 6), W_TAPER(1.6, .3), D);
-  c.fillStyle = '#2a1a14'; c.beginPath(); c.arc(25.5, -3.5, 1.3, 0, TAU); c.fill();
-  if (howl > 0) { c.fillStyle = '#6a1a14'; c.beginPath(); c.moveTo(16, 1); c.lineTo(25, -1); c.lineTo(20, 5); c.fill(); }
-  c.restore();
-  if (howl > 0) { c.strokeStyle = `rgba(28,25,21,${.5 * howl})`; c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(40, -34, 6 + i * 7, -1.6, -.2); c.stroke(); } }
-  if (s.st) stunStars(26, -38, t);
-};
-
-/* ----- 毕方：状如鹤，一足，赤文青质而白喙 ----- */
-ART.bifang = (s, t) => {
-  const D = FX(s, '#1c3a36', '#5a1a12'), M = FX(s, '#3f7f74', '#a04030'), Lt = '#8fbfb2', a = s.atk || 0, fl = Math.sin(t * 3) * .4;
-  shadow(4, 30, 22, 4);
-  // 尾羽带火
-  for (let i = 0; i < 5; i++) { const w = Math.sin(t * 6 + i) * 2; brushP(qPts(-14, -4, -26, -2 + i * 2, -36 - i, -8 + i * 4 + w, 8), W_PLUME(6), i % 2 ? D : M); }
-  for (let i = 0; i < 3; i++) { const fx = -38 - i * 2, fy = -8 + i * 6, fh = Math.sin(t * 12 + i * 2) * 2; brushP(qPts(fx, fy, fx - 6, fy - 4 - fh, fx - 4, fy - 12 - fh, 6), W_LEAF(4.5, .7), i % 2 ? '#e8862e' : '#c8402a'); }
-  // 一足：细长
-  birdLeg(4, 8, 2, 18, 5, 29, '#1c1915', 2.6);
-  // 远翼
-  wing(-4, -14, fl + a * .8, .75, D, M, '#c8402a', -.1, 3, 4);
-  // 身子
-  blob([-16, -4, -16, -14, -2, -20, 10, -16, 16, -10, 14, 2, 6, 10, -6, 10, -14, 4, -16, -4], lgrad(0, -20, 0, 10, [[0, D], [.6, M], [1, Lt]]));
-  // 赤文
-  for (const [x, y] of [[-10, -12], [-4, -15], [3, -13], [-8, -4], [0, -6], [7, -6], [-3, 3], [5, 2]]) { brushP(qPts(x - 2, y + 1, x, y - 2, x + 3, y, 5), W_LEAF(2.2), '#c8402a'); }
-  // 颈：鹤颈
-  const hx = 22 + a * 6, hy = -42 + a * 2;
-  brushP(cPts(10, -14, 20, -20, 12, -34, hx, hy, 14), W_TAPER(7, 4.5), lgrad(10, -14, hx, hy, [[0, M], [1, Lt]]));
-  // 头：红冠，白喙长
-  c.fillStyle = M; c.beginPath(); c.ellipse(hx, hy, 5.5, 4.5, -.2, 0, TAU); c.fill();
-  c.fillStyle = RED; c.beginPath(); c.ellipse(hx - 1, hy - 4, 3.4, 2, -.3, 0, TAU); c.fill();
-  c.fillStyle = '#f4efe4'; c.beginPath(); c.moveTo(hx + 4, hy - 2); c.lineTo(hx + 22, hy + 2 + a * 2); c.lineTo(hx + 4, hy + 2); c.fill(); c.strokeStyle = 'rgba(28,25,21,.4)'; c.lineWidth = .8; c.stroke();
-  eyeRound(hx + 1, hy - 1, 1.4, s.st ? '#d8d0c0' : '#e8c070');
-  // 近翼，翼尖着火
-  wing(0, -14, fl * .6 + a, .7, D, M, '#e8862e', .25, 3, 3);
-  for (let i = 0; i < 3; i++) { const fh = Math.sin(t * 10 + i * 1.7) * 3; brushP(qPts(-26 - i * 6, -40 + i * 4, -30 - i * 6, -48 - fh, -27 - i * 6, -54 - fh, 6), W_LEAF(5, .7), i % 2 ? '#e8862e' : '#c8402a'); }
-  if (a > 0) glow(hx + 22, hy + 2, 14 * a, 'rgba(240,140,60,.6)');
-  if (s.st) stunStars(hx, hy - 16, t);
-};
-
-/* ----- 狰：状如赤豹，五尾一角，其音如击石 ----- */
-ART.zheng = (s, t) => {
-  const D = FX(s, '#4a1810', '#5a1a12'), M = FX(s, '#b84a2a', '#d05030'), Lt = '#e0904a', a = s.atk || 0, ext = .15 + Math.sin(t * 2.2) * .08 + a * .6;
-  shadow(0, 30, 44, 6);
-  // 五尾：一束扇开
-  for (let i = 4; i >= 0; i--) { const an = -2.9 + i * .22 + Math.sin(t * 2 + i) * .06, L = 40 + (i % 2) * 6, w = Math.sin(t * 2.6 + i) * 5; const p = cPts(-34, -6, -34 + Math.cos(an) * L * .4, -6 + Math.sin(an) * L * .4 + w, -34 + Math.cos(an) * L * .8, -6 + Math.sin(an) * L * .8 - w, -34 + Math.cos(an) * L, -6 + Math.sin(an) * L, 14); brushP(p, W_TAPER(5, 1.5), i % 2 ? M : D); c.fillStyle = D; c.beginPath(); c.arc(p[14][0], p[14][1], 2.4, 0, TAU); c.fill(); }
-  // 远侧腿
-  leg(14, 2, 24 + ext * 6, 14, 30 + ext * 10, 28 - ext * 2, 9, D); leg(-28, 2, -38 - ext * 4, 14, -46 - ext * 8, 28, 10, D);
-  // 身子：豹，肩高腰细
-  c.fillStyle = lgrad(0, -22, 0, 12, [[0, D], [.45, M], [1, Lt]]); c.beginPath(); c.moveTo(-40, -4); c.bezierCurveTo(-40, -14, -28, -16, -16, -14); c.bezierCurveTo(-4, -14, 4, -22, 14, -20); c.bezierCurveTo(26, -18, 30, -8, 28, 0); c.bezierCurveTo(26, 8, 18, 10, 10, 9); c.bezierCurveTo(0, 7, -8, 6, -16, 7); c.bezierCurveTo(-28, 9, -38, 8, -40, 3); c.closePath(); c.fill();
-  // 豹斑：一圈圈墨点
-  for (const [x, y, r] of [[-32, -8, 3], [-24, -11, 3.4], [-16, -9, 3], [-8, -12, 3.2], [0, -15, 3], [8, -15, 3.2], [16, -14, 3], [-28, 0, 2.6], [-18, -1, 2.8], [-8, -3, 2.6], [2, -6, 2.8], [12, -5, 2.6], [20, -6, 2.4]]) { c.fillStyle = 'rgba(150,50,20,.45)'; c.beginPath(); c.arc(x, y, r * .55, 0, TAU); c.fill(); c.fillStyle = 'rgba(28,12,8,.85)'; for (let k = 0; k < 4; k++) { const an = k * 1.55 + (x * .37 % 1); c.beginPath(); c.ellipse(x + Math.cos(an) * r, y + Math.sin(an) * r * .85, r * .42, r * .26, an + 1.57, 0, TAU); c.fill(); } }
-  leg(20, 2, 30 + ext * 8, 12, 38 + ext * 12, 26 - ext * 4, 10, M); leg(-32, 0, -42 - ext * 6, 12, -52 - ext * 10, 26, 11, M);
-  claws(38 + ext * 12, 26 - ext * 4, .9); claws(-52 - ext * 10, 26, .9);
-  // 头
-  const hx = 32 + a * 6, hy = -12;
-  c.fillStyle = lgrad(hx, hy - 12, hx, hy + 8, [[0, D], [.7, M], [1, Lt]]); c.beginPath(); c.moveTo(hx - 8, hy + 2); c.bezierCurveTo(hx - 8, hy - 12, hx + 6, hy - 14, hx + 12, hy - 7); c.bezierCurveTo(hx + 16, hy - 4, hx + 19, hy - 1, hx + 19, hy + 2); c.bezierCurveTo(hx + 14, hy + 5, hx + 6, hy + 8, hx, hy + 8); c.bezierCurveTo(hx - 6, hy + 8, hx - 8, hy + 5, hx - 8, hy + 2); c.fill();
-  // 独角
-  c.fillStyle = lgrad(hx, hy - 10, hx + 10, hy - 30, [[0, '#b8a07a'], [1, '#f4ecd9']]); c.beginPath(); c.moveTo(hx + 1, hy - 10); c.quadraticCurveTo(hx + 4, hy - 24, hx + 14, hy - 32); c.quadraticCurveTo(hx + 8, hy - 20, hx + 7, hy - 10); c.fill();
-  c.fillStyle = D; c.beginPath(); c.moveTo(hx - 6, hy - 8); c.lineTo(hx - 8, hy - 18); c.lineTo(hx - 1, hy - 11); c.fill();
-  c.fillStyle = '#7a1a14'; c.beginPath(); c.moveTo(hx + 8, hy + 4); c.quadraticCurveTo(hx + 14, hy + 6 + a * 4, hx + 19, hy + 2); c.lineTo(hx + 18, hy + 5 + a * 2); c.quadraticCurveTo(hx + 12, hy + 9 + a * 4, hx + 8, hy + 5); c.fill();
-  c.fillStyle = '#f4ecd9'; c.beginPath(); c.moveTo(hx + 15, hy + 3); c.lineTo(hx + 16, hy + 7 + a * 2); c.lineTo(hx + 17.5, hy + 3); c.fill();
-  c.fillStyle = '#1a1210'; c.beginPath(); c.ellipse(hx + 18.5, hy, 1.4, 1, 0, 0, TAU); c.fill();
-  eyeAlmond(hx + 7, hy - 5, 3.4, 2, -.25, s.st ? '#d8d0c0' : '#f0c040', '#1a1410', true); brushP(qPts(hx + 2, hy - 9, hx + 7, hy - 11, hx + 13, hy - 7, 6), W_LEAF(2.2), D);
-  for (const k of [-1, 1]) { c.strokeStyle = 'rgba(240,230,210,.5)'; c.lineWidth = .6; c.beginPath(); c.moveTo(hx + 15, hy + 1); c.quadraticCurveTo(hx + 22, hy + k * 3, hx + 28, hy + 1 + k * 5); c.stroke(); }
-  if (s.st) stunStars(hx, hy - 34, t);
-};
-
-
-/* ===== art2.js ===== */
-/* ================= 新画的六只：九尾狐、帝江、穷奇、陆吾、精卫、化蛇 ================= */
-
-/* ----- 九尾狐：青丘白狐，端坐，九尾如扇 ----- */
-ART.jiuwei = (s, t) => {
-  const D = FX(s, '#a39b8e', '#a04030'), M = FX(s, '#e4ddd0', '#e09a80'), Lt = '#fcf9f2', a = s.atk || 0, br = Math.sin(t * 2) * 1;
-  shadow(0, 30, 30, 5);
-  // 九尾：从臀后扇开，尾尖淡青
-  for (let i = 8; i >= 0; i--) {
-    const an = -2.75 + i * .2 + Math.sin(t * 1.6 + i * .8) * .05, L = 46 + Math.sin(i * 2.3) * 6, bx = -14, by = 18, w = Math.sin(t * 2 + i) * 5;
-    const ex = bx + Math.cos(an) * L, ey = by + Math.sin(an) * L, nx = -Math.sin(an), ny = Math.cos(an);
-    const p = cPts(bx, by, bx + Math.cos(an) * L * .35 + nx * w, by + Math.sin(an) * L * .35 + ny * w, bx + Math.cos(an) * L * .7 - nx * w, by + Math.sin(an) * L * .7 - ny * w, ex, ey, 18);
-    brushP(p, W_PLUME(15), lgrad(bx, by, ex, ey, [[0, M], [.6, Lt], [.92, '#cfeee6'], [1, '#9fdccc']]));
-    brushP(p.slice(3), u => 1.4 * (1 - u), 'rgba(120,110,95,.35)');
-  }
-  // 后腿（坐着，折起来）
-  c.fillStyle = lgrad(-14, 4, -14, 30, [[0, M], [1, D]]); c.beginPath(); c.ellipse(-10, 18, 14, 12, -.2, 0, TAU); c.fill();
-  c.fillStyle = D; c.beginPath(); c.ellipse(-2, 29, 8, 2.6, 0, 0, TAU); c.fill();
-  // 身子：竖着坐
-  blob([-18, 16, -20, 0, -8, -14 + br, 6, -18 + br, 14, -14, 16, 0, 12, 18, 2, 26, -10, 26, -18, 16], lgrad(-4, -18, 0, 26, [[0, Lt], [.6, M], [1, D]]));
-  // 胸前一撮
-  for (let i = 0; i < 6; i++) tuft(10 - i, -6 + i * 4, 2.2 - i * .1, 8, 2.6, Lt, .2);
-  brushP(qPts(-18, 14, -20, 2, -10, -12 + br, 10), W_LEAF(2.2, .6), 'rgba(120,110,95,.45)');
-  // 前腿：笔直站
-  const lk = a * 6;
-  brushP(qPts(6, 6, 8 + lk, 18, 7 + lk, 29, 8), W_TAPER(6, 4), M); brushP(qPts(12, 6, 14 + lk, 18, 14 + lk * 1.4, 29, 8), W_TAPER(6, 4), Lt);
-  for (const x of [7 + lk, 14 + lk * 1.4]) { c.fillStyle = D; c.beginPath(); c.ellipse(x + 1.5, 29.5, 4, 2, 0, 0, TAU); c.fill(); }
-  // 头：尖吻长耳
-  c.save(); c.translate(a * 5, -a * 3);
-  const hx = 14, hy = -26 + br;
-  c.fillStyle = lgrad(hx, hy - 12, hx, hy + 10, [[0, Lt], [1, M]]); c.beginPath(); c.moveTo(hx - 8, hy + 4); c.bezierCurveTo(hx - 9, hy - 8, hx + 2, hy - 13, hx + 9, hy - 8); c.bezierCurveTo(hx + 14, hy - 5, hx + 20, hy - 1, hx + 25, hy + 1); c.bezierCurveTo(hx + 19, hy + 5, hx + 10, hy + 9, hx + 2, hy + 9); c.bezierCurveTo(hx - 5, hy + 9, hx - 8, hy + 7, hx - 8, hy + 4); c.fill();
-  brushP(qPts(hx - 6, hy - 6, hx + 8, hy - 11, hx + 24.5, hy + .5, 10), W_LEAF(1.6, .7), 'rgba(90,80,70,.6)');
-  for (const [ex, dx] of [[hx - 4, -4], [hx + 3, 1]]) { c.fillStyle = Lt; c.beginPath(); c.moveTo(ex - 3, hy - 7); c.quadraticCurveTo(ex + dx - 2, hy - 18, ex + dx, hy - 25); c.quadraticCurveTo(ex + dx + 3, hy - 16, ex + 4, hy - 8); c.fill(); c.fillStyle = 'rgba(210,140,140,.55)'; c.beginPath(); c.moveTo(ex - 1, hy - 8); c.quadraticCurveTo(ex + dx, hy - 17, ex + dx + .3, hy - 21); c.quadraticCurveTo(ex + dx + 2, hy - 15, ex + 2.5, hy - 8.5); c.fill(); brushP(qPts(ex - 3, hy - 7, ex + dx - 2, hy - 17, ex + dx, hy - 25, 6), W_TAPER(1.2, .3), 'rgba(90,80,70,.55)'); }
-  c.fillStyle = '#2a1a14'; c.beginPath(); c.arc(hx + 24.5, hy + 1, 1.4, 0, TAU); c.fill();
-  eyeAlmond(hx + 8, hy - 3, 3.6, 1.7, -.35, s.st ? '#d8d0c0' : '#e8b83a', '#140e10', true);
-  brushP(qPts(hx + 4, hy - 1, hx + 9, hy - 4.5, hx + 14, hy - 7, 8), W_TAPER(1.5, .2), RED);
-  brushP(qPts(hx + 1, hy - 8, hx + 2.5, hy - 12, hx + 1.5, hy - 15, 6), W_LEAF(2.4), RED);
-  c.restore();
-  if (s.st) stunStars(18, -50, t);
-};
-
-/* ----- 帝江：状如黄囊，赤如丹火，六足四翼，浑敦无面目，是识歌舞 ----- */
-ART.dijiang = (s, t) => {
-  const fx = s.fx, dance = s.atk || 0, sway = Math.sin(t * 2.4) * .08 + dance * Math.sin(t * 16) * .12, hop = Math.abs(Math.sin(t * 2.4)) * 3;
-  shadow(0, 30, 28, 5);
-  c.save(); c.translate(0, -6 - hop); c.rotate(sway);
-  // 四翼：花瓣一样的羽翼，前后各一对
-  for (const back of [1, 0]) for (const sd of [-1, 1]) {
-    c.save(); c.translate(sd * 14, -12 + back * 4); c.scale(sd, 1); c.rotate(-.5 - back * .45 + Math.sin(t * 5 + back + sd) * .25);
-    for (let j = 0; j < 4; j++) { const an = -.4 + j * .28, L = 34 - j * 5 - back * 6; brushP(qPts(0, 0, Math.cos(an) * L * .5, Math.sin(an) * L * .5 - 6, Math.cos(an) * L, Math.sin(an) * L, 10), W_PLUME(10 - back * 2), lgrad(0, 0, Math.cos(an) * L, Math.sin(an) * L, [[0, back ? 'rgba(180,60,40,.75)' : 'rgba(210,80,50,.9)'], [1, back ? 'rgba(250,190,120,.35)' : 'rgba(255,220,150,.6)']])); }
-    c.restore();
-  }
-  // 六足：细细的红腿，跳舞
-  for (let i = 0; i < 6; i++) {
-    const x = -15 + i * 6, ph = t * (dance ? 14 : 5) + i * 1.05, kx = Math.sin(ph) * 4, ky = Math.cos(ph) * 2.5;
-    c.strokeStyle = fx ? '#7a1a12' : '#a8322a'; c.lineCap = 'round'; c.lineWidth = 2.6;
-    c.beginPath(); c.moveTo(x * .9, 14); c.lineTo(x + kx, 24 + ky); c.lineTo(x + kx * 1.3 + (x < 0 ? -2 : 2), 34 + hop); c.stroke();
-    c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + kx * 1.3 + (x < 0 ? -2 : 2), 34 + hop); c.lineTo(x + kx * 1.3 + (x < 0 ? -5 : 5), 35 + hop); c.stroke();
-  }
-  // 黄囊：上黄下赤，像一盏灯
-  c.fillStyle = rgrad(-6, -16, 4, 34, fx ? [[0, '#ffc0a8'], [.6, '#d84a30'], [1, '#6a1410']] : [[0, '#fff3b8'], [.35, '#f4c24a'], [.8, '#e0602e'], [1, '#9a2a18']]);
-  c.beginPath(); c.moveTo(0, -30); c.bezierCurveTo(16, -30, 26, -16, 26, 0); c.bezierCurveTo(26, 14, 14, 22, 0, 22); c.bezierCurveTo(-14, 22, -26, 14, -26, 0); c.bezierCurveTo(-26, -16, -16, -30, 0, -30); c.fill();
-  // 祥云纹
-  c.strokeStyle = 'rgba(150,40,20,.5)'; c.lineWidth = 1.3;
-  const cloud = (x, y, r) => { c.beginPath(); c.arc(x, y, r, Math.PI * .9, Math.PI * 2.2); c.arc(x + r * 1.3, y + r * .2, r * .7, Math.PI * 1.1, Math.PI * 2.3); c.stroke(); };
-  cloud(-12, -2, 4); cloud(4, 8, 3.5); cloud(6, -14, 3); cloud(-6, 12, 3);
-  c.fillStyle = 'rgba(255,255,235,.55)'; c.beginPath(); c.ellipse(-9, -16, 6, 3.5, -.6, 0, TAU); c.fill();
-  // 囊口：扎起来，飘带
-  c.fillStyle = '#b8401e'; c.beginPath(); c.ellipse(0, -30, 6, 2.6, 0, 0, TAU); c.fill();
-  c.strokeStyle = '#c8402a'; c.lineWidth = 2; for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, -30); c.bezierCurveTo(sd * 8, -40, sd * 16 + Math.sin(t * 3) * 4, -34, sd * 22 + Math.sin(t * 3 + 1) * 5, -44); c.stroke(); }
-  c.restore();
-  if (s.st) stunStars(0, -52, t, 3, 16);
-};
-
-/* ----- 穷奇：其状如牛，猬毛，音如嗥狗，是食人 ----- */
-ART.qiongqi = (s, t) => {
-  const D = FX(s, '#1e1712', '#5a1a12'), M = FX(s, '#4a3628', '#9a3020'), Lt = '#7a5e48', a = s.atk || 0, br = Math.sin(t * 2.2) * 1;
-  shadow(0, 30, 46, 6);
-  // 尾巴：牛尾带一撮
-  brushP(cPts(-40, -6, -50, 0, -54, 10, -52, 18 + Math.sin(t * 3) * 2, 12), W_TAPER(3, 1.5), D); for (let i = 0; i < 5; i++) tuft(-52, 18 + Math.sin(t * 3) * 2, 1.2 + i * .2, 7, 2.4, D, .1);
-  // 远侧腿
-  hoofLeg(18, 6, 20, 18, 19, 30, 9, D, '#120c08'); hoofLeg(-30, 6, -32, 18, -31, 30, 10, D, '#120c08');
-  // 身子：牛，肩峰高，压低
-  blob([-44, -2, -44, -18, -24, -24 + br, -2, -26 + br, 18, -30, 32, -20, 34, -4, 30, 10, 12, 14, -12, 14, -36, 12, -44, -2], lgrad(0, -30, 0, 14, [[0, D], [.55, M], [1, Lt]]));
-  // 猬毛：从背到臀一片尖刺
-  for (let i = 0; i < 26; i++) {
-    const u = i / 25, x = -40 + u * 70, y = -18 - Math.sin(u * Math.PI * .95 + .1) * 9 + br * u, len = 10 + Math.sin(u * Math.PI) * 10 + (i * 5 % 4) * 2, an = -2.3 + u * 1.0 + Math.sin(t * 4 + i) * .04;
-    brushP(qPts(x, y, x + Math.cos(an) * len * .5, y + Math.sin(an) * len * .5, x + Math.cos(an) * len, y + Math.sin(an) * len, 6), W_TAPER(3.2, .2), D);
-    c.strokeStyle = 'rgba(235,220,195,.55)'; c.lineWidth = .8; c.beginPath(); c.moveTo(x + Math.cos(an) * len * .6, y + Math.sin(an) * len * .6); c.lineTo(x + Math.cos(an) * len, y + Math.sin(an) * len); c.stroke();
-  }
-  for (let i = 0; i < 14; i++) { const u = i / 13, x = -36 + u * 60, y = -10 - Math.sin(u * Math.PI) * 6; brushP(qPts(x, y, x - 3, y - 5, x - 5, y - 10, 4), W_TAPER(2, .2), 'rgba(28,20,14,.8)'); }
-  // 近侧腿
-  hoofLeg(24, 8, 28, 18, 27 + a * 6, 30, 10, M, '#120c08'); hoofLeg(-24, 8, -28, 18, -26 - a * 4, 30, 11, M, '#120c08');
-  // 头：低着，往前顶
-  const hx = 38 + a * 8, hy = -6 + a * 2;
-  blob([hx - 10, hy - 14, hx, hy - 18, hx + 12, hy - 12, hx + 18, hy - 2, hx + 20, hy + 8, hx + 12, hy + 14, hx, hy + 12, hx - 8, hy + 6, hx - 12, hy - 4, hx - 10, hy - 14], lgrad(hx, hy - 18, hx, hy + 14, [[0, D], [1, M]]));
-  // 角：往前弯
-  for (const [ox, sc] of [[-2, .9], [4, 1]]) { c.fillStyle = lgrad(hx + ox, hy - 16, hx + ox + 16, hy - 30, [[0, '#8a7a60'], [1, '#efe6d3']]); c.beginPath(); c.moveTo(hx + ox - 3, hy - 14); c.quadraticCurveTo(hx + ox + 2, hy - 30 * sc, hx + ox + 16 * sc, hy - 30 * sc); c.quadraticCurveTo(hx + ox + 6, hy - 24 * sc, hx + ox + 4, hy - 12); c.fill(); }
-  // 鼻、口：嗥
-  c.fillStyle = '#3a2420'; c.beginPath(); c.ellipse(hx + 18, hy + 2, 2.4, 1.8, 0, 0, TAU); c.fill();
-  const op = 2 + a * 5 + Math.sin(t * 2) * .8; c.fillStyle = '#6a1410'; c.beginPath(); c.moveTo(hx + 8, hy + 8); c.quadraticCurveTo(hx + 14, hy + 10 + op, hx + 20, hy + 7); c.lineTo(hx + 19, hy + 9 + op * .6); c.quadraticCurveTo(hx + 13, hy + 14 + op, hx + 8, hy + 10); c.fill();
-  c.fillStyle = '#f4ecd9'; for (const x of [11, 16]) { c.beginPath(); c.moveTo(hx + x, hy + 8); c.lineTo(hx + x + 1, hy + 12 + op * .4); c.lineTo(hx + x + 2.2, hy + 8); c.fill(); }
-  eyeAlmond(hx + 6, hy - 5, 3.2, 1.8, -.2, s.st ? '#d8d0c0' : '#d83a2a', '#140e0c', true); brushP(qPts(hx + 1, hy - 9, hx + 6, hy - 11, hx + 11, hy - 8, 6), W_LEAF(2.4), D);
-  if (a > 0) { c.strokeStyle = `rgba(28,25,21,${.5 * a})`; c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(hx + 22, hy + 9, 6 + i * 6, -.7, .7); c.stroke(); } }
-  if (s.st) stunStars(hx, hy - 34, t);
-};
-
-/* ----- 陆吾：虎身而九尾，人面而虎爪，司昆仑 ----- */
-ART.luwu = (s, t) => {
-  const D = FX(s, '#3a2614', '#5a1a12'), M = FX(s, '#b8823a', '#c05a40'), Lt = '#e6c27a', FACE = '#e2cdaa', a = s.atk || 0, br = Math.sin(t * 2) * 1;
-  shadow(0, 30, 44, 6);
-  // 九尾：虎尾，带黑环，往后上方扇开
-  for (let i = 8; i >= 0; i--) {
-    const an = -2.8 + i * .13 + Math.sin(t * 1.8 + i) * .05, L = 36 + (i % 3) * 5, w = 6 + Math.sin(t * 2.4 + i) * 3;
-    const p = cPts(-36, -4, -36 + Math.cos(an) * L * .4, -4 + Math.sin(an) * L * .4 + w, -36 + Math.cos(an) * L * .8, -4 + Math.sin(an) * L * .8 - w, -36 + Math.cos(an) * L, -4 + Math.sin(an) * L, 14);
-    brushP(p, W_TAPER(7, 3), lgrad(p[0][0], p[0][1], p[14][0], p[14][1], [[0, M], [1, Lt]]));
-    for (let j = 3; j < 14; j += 3) { const [x, y] = p[j], [x2, y2] = p[j + 1], an = Math.atan2(y2 - y, x2 - x) + Math.PI / 2, w = 3.4 - j * .12; brushP([[x - Math.cos(an) * w, y - Math.sin(an) * w], [x, y], [x + Math.cos(an) * w, y + Math.sin(an) * w]], W_LEAF(1.8), 'rgba(20,12,6,.85)'); }
-    brushP(p.slice(12), W_TAPER(3.4, 1), D);
-  }
-  // 远侧腿
-  leg(16, 4, 20, 16, 20 + a * 6, 29, 9, D); leg(-26, 4, -32, 16, -30, 29, 10, D);
-  // 虎身
-  blob([-40, -2, -40, -14, -24, -18 + br, -4, -16 + br, 14, -20, 26, -12, 28, 2, 22, 10, 6, 10, -14, 11, -34, 10, -40, -2], lgrad(0, -20, 0, 11, [[0, M], [.6, Lt], [1, '#f2e2c0']]));
-  for (const [x, y, L] of [[-34, -10, 12], [-26, -14, 14], [-17, -15, 15], [-8, -15, 15], [1, -17, 15], [10, -18, 14], [18, -15, 11]]) brushP(qPts(x, y, x + 4, y + L * .5, x + 1, y + L, 8), W_LEAF(3.4, .9), 'rgba(20,12,6,.85)');
-  // 近侧腿：虎爪
-  leg(20, 6, 26 + a * 4, 16, 28 + a * 8, 29, 10, M); leg(-30, 4, -36, 16, -36, 29, 11, M);
-  claws(28 + a * 8, 29, 1); claws(-36, 29, 1);
-  // 人面：虎耳，浓眉长须，脸色苍黄
-  const hx = 30 + a * 4, hy = -22 + br;
-  for (let i = 0; i < 9; i++) { const an = -2.6 + i * .4; tuft(hx + Math.cos(an) * 10, hy + 2 + Math.sin(an) * 11, an, 8, 3.4, M, .15); }
-  c.fillStyle = D; for (const ex of [-6, 6]) { c.beginPath(); c.moveTo(hx + ex - 4, hy - 8); c.lineTo(hx + ex, hy - 17); c.lineTo(hx + ex + 4, hy - 8); c.fill(); }
-  c.fillStyle = lgrad(hx, hy - 10, hx, hy + 12, [[0, FACE], [1, '#c8ab84']]); c.beginPath(); c.ellipse(hx + 1, hy + 1, 9, 11, 0, 0, TAU); c.fill();
-  brushP(qPts(hx - 6, hy - 4, hx - 1, hy - 6, hx + 3, hy - 3.5, 6), W_LEAF(2.4), D); brushP(qPts(hx + 3.5, hy - 3.5, hx + 7, hy - 6, hx + 10, hy - 4, 6), W_LEAF(2.2), D);
-  eyeAlmond(hx - 1.5, hy - 1, 2, 1.1, 0, s.st ? '#d8d0c0' : '#c8902a', '#140e0c'); eyeAlmond(hx + 6.5, hy - 1, 1.8, 1, 0, s.st ? '#d8d0c0' : '#c8902a', '#140e0c');
-  brushP(qPts(hx + 3, hy - 1, hx + 4.5, hy + 3, hx + 3, hy + 5, 5), W_TAPER(1.2, .6), 'rgba(90,60,40,.6)');
-  brushP(qPts(hx - 1, hy + 7, hx + 3, hy + 8, hx + 7, hy + 7, 5), W_LEAF(1.4), '#7a2a20');
-  for (let i = 0; i < 5; i++) brushP(qPts(hx - 3 + i * 2.4, hy + 9, hx - 4 + i * 2.6, hy + 15, hx - 5 + i * 3, hy + 20 + (i % 2) * 2, 6), W_TAPER(1.6, .3), D);
-  if (s.st) stunStars(hx, hy - 24, t);
-};
-
-/* ----- 精卫：其状如乌，文首，白喙，赤足；衔木石以堙东海 ----- */
-ART.jingwei = (s, t) => {
-  c.save(); c.scale(1.2, 1.2);
-  const D = FX(s, '#141218', '#5a1a12'), M = FX(s, '#2e2a36', '#9a3020'), Lt = '#5a5468', a = s.atk || 0, fl = Math.sin(t * 7), hov = Math.sin(t * 3) * 2;
-  shadow(0, 24, 18, 3, .16);
-  c.translate(0, -8 + hov);
-  // 远翼
-  c.save(); c.translate(-2, -4); c.rotate(-.6 + fl * .5); for (let j = 6; j >= 0; j--) { const an = -1.8 - j * .14, L = 16 + j * 2.6; brushP(qPts(0, 0, Math.cos(an) * L * .5 - 2, Math.sin(an) * L * .5, Math.cos(an) * L - 3, Math.sin(an) * L, 8), W_PLUME(6), lgrad(0, 0, Math.cos(an) * L, Math.sin(an) * L, [[0, D], [1, Lt]])); } c.restore();
-  // 尾
-  for (let i = 0; i < 4; i++) brushP(qPts(-12, 2, -20, 3 + i, -27, 2 + i * 2.5, 6), W_PLUME(5), i % 2 ? D : M);
-  // 赤足
-  c.strokeStyle = '#c8402a'; c.lineWidth = 1.8; c.lineCap = 'round'; for (const x of [-2, 3]) { c.beginPath(); c.moveTo(x, 8); c.lineTo(x - 1, 13); c.lineTo(x + 2, 15); c.moveTo(x - 1, 13); c.lineTo(x - 3, 15); c.stroke(); }
-  // 身子
-  blob([-14, 2, -12, -8, 0, -10, 10, -8, 14, -2, 12, 6, 4, 10, -6, 10, -12, 7, -14, 2], lgrad(0, -10, 0, 10, [[0, D], [.7, M], [1, Lt]]));
-  // 近翼
-  c.save(); c.translate(0, -3); c.rotate(-.3 + fl * .6); for (let j = 6; j >= 0; j--) { const an = -1.9 - j * .15, L = 18 + j * 3; brushP(qPts(0, 0, Math.cos(an) * L * .5 - 2, Math.sin(an) * L * .5, Math.cos(an) * L - 3, Math.sin(an) * L, 8), W_PLUME(7), lgrad(0, 0, Math.cos(an) * L, Math.sin(an) * L, [[0, M], [1, Lt]])); } c.restore();
-  // 头：文首（白纹），白喙衔一根枝
-  const hx = 14 + a * 3, hy = -10;
-  c.fillStyle = D; c.beginPath(); c.arc(hx, hy, 6, 0, TAU); c.fill();
-  c.strokeStyle = 'rgba(240,235,225,.9)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(hx - 5, hy - 2); c.quadraticCurveTo(hx, hy - 6, hx + 4, hy - 4); c.moveTo(hx - 4, hy + 1); c.quadraticCurveTo(hx, hy - 2, hx + 5, hy - 1); c.stroke();
-  c.fillStyle = '#f4efe4'; c.beginPath(); c.moveTo(hx + 4, hy - 1.5); c.lineTo(hx + 13, hy + 1); c.lineTo(hx + 4, hy + 2.5); c.fill();
-  eyeRound(hx + 2, hy - 1.5, 1.3, s.st ? '#d8d0c0' : '#e8c070');
-  if (a < .6) { c.strokeStyle = '#6a4a2a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(hx + 6, hy + 4); c.lineTo(hx + 16, hy - 2); c.stroke(); c.fillStyle = '#5a8a4a'; c.beginPath(); c.ellipse(hx + 15, hy - 3, 2.6, 1.3, -.5, 0, TAU); c.fill(); }
-  c.restore();
-  if (s.st) stunStars(16, -34, t);
-};
-
-/* ----- 化蛇：人面而豺身，鸟翼而蛇行，其音如叱呼，见则其邑大水 ----- */
-ART.huashe = (s, t) => {
-  const D = FX(s, '#2e2418', '#5a1a12'), M = FX(s, '#8a6a44', '#b04a30'), Lt = '#c8a678', FACE = '#ddc8a8', a = s.atk || 0, wv = Math.sin(t * 3);
-  shadow(0, 30, 44, 6);
-  // 水波
-  c.strokeStyle = 'rgba(79,159,184,.35)'; c.lineWidth = 1.2; for (let i = 0; i < 3; i++) { c.beginPath(); for (let x = -50; x <= 50; x += 4) c.lineTo(x, 30 + i * 2 + Math.sin(x * .2 + t * 3 + i) * 1.2); c.stroke(); }
-  // 蛇一样的长尾，贴地蜿蜒
-  const tp = cPts(-24, 6, -40, 22 + wv * 3, -58, 0 - wv * 4, -64, 18 + wv * 3, 20);
-  brushP(tp, W_TAPER(10, 2), lgrad(-24, 6, -64, 18, [[0, M], [1, D]]));
-  for (let i = 2; i < 19; i += 2) { c.strokeStyle = 'rgba(28,20,12,.45)'; c.lineWidth = .8; c.beginPath(); c.arc(tp[i][0], tp[i][1], 3, 0, Math.PI); c.stroke(); }
-  // 远侧腿
-  leg(10, 6, 12, 18, 12, 29, 7, D); leg(-18, 8, -22, 18, -20, 29, 7, D);
-  // 远翼：鸟翼，青灰
-  wing(-4, -10, Math.sin(t * 4) * .5 + a * .6, .7, '#2a3a40', '#5a7a84', '#a8c8d0', -.1, 3, 3);
-  // 豺身：瘦，压低
-  blob([-28, 4, -28, -6, -12, -12, 4, -12, 18, -14, 24, -6, 24, 4, 16, 10, 0, 10, -20, 11, -28, 4], lgrad(0, -14, 0, 11, [[0, D], [.5, M], [1, Lt]]));
-  for (let i = 0; i < 10; i++) tuft(-24 + i * 5, -8 - Math.sin(i / 9 * Math.PI) * 4, -2.2 + i * .1, 6, 2.4, D, .1);
-  leg(16, 6, 20, 18, 20 + a * 6, 29, 8, M); leg(-22, 6, -26, 18, -24, 29, 8, M);
-  // 人面：乱发，叱呼
-  const hx = 30 + a * 5, hy = -14;
-  for (let i = 0; i < 10; i++) { const an = -3 + i * .32 + Math.sin(t * 3 + i) * .06; brushP(qPts(hx - 2 + Math.cos(an) * 5, hy - 2 + Math.sin(an) * 5, hx - 4 + Math.cos(an) * 10, hy + Math.sin(an) * 10, hx - 8 + Math.cos(an) * 15, hy + 4 + Math.sin(an) * 14, 6), W_TAPER(2.6, .3), D); }
-  c.fillStyle = lgrad(hx, hy - 10, hx, hy + 10, [[0, FACE], [1, '#b8a080']]); c.beginPath(); c.ellipse(hx + 3, hy, 8.5, 10, .1, 0, TAU); c.fill();
-  brushP(qPts(hx - 1, hy - 4.5, hx + 3, hy - 6.5, hx + 7, hy - 4, 5), W_LEAF(2), D);
-  brushP(qPts(hx + 6, hy - 1, hx + 7.5, hy + 2, hx + 6.5, hy + 3.5, 5), W_TAPER(1, .5), 'rgba(90,60,40,.6)');
-  eyeAlmond(hx + 3.5, hy - 1.5, 2.3, 1.2, -.1, s.st ? '#d8d0c0' : '#4f9fb8', '#0e1a20');
-  const op = 1 + a * 3 + Math.max(0, Math.sin(t * 2)) * .8; c.fillStyle = '#5a1a14'; c.beginPath(); c.ellipse(hx + 5, hy + 5.5, 2.4, op * .9, 0, 0, TAU); c.fill();
-  // 近翼
-  wing(0, -10, Math.sin(t * 4 + .5) * .5 + a, .62, '#2a3a40', '#5a7a84', '#c8e0e6', .25, 3, 3);
-  if (a > 0) { c.strokeStyle = `rgba(79,159,184,${.6 * a})`; c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(hx + 10, hy + 4, 5 + i * 6, -.7, .7); c.stroke(); } }
-  if (s.st) stunStars(hx, hy - 20, t);
-};
 
 /* ===== art3.js ===== */
 /* ================= 首领（六个）和人物小像 ================= */
@@ -1496,6 +912,579 @@ ART.zhulong = (s, t) => {
 ART_FRAME.zhulong = [-6, -24, .9]; ART_SCALE.zhulong = .94;
 // 敌人用的是首领的画，本来就画得大
 for (const k of ['paoxiao', 'huahuai', 'fei', 'jiufeng', 'gu', 'gonggong']) { ART_FRAME[k] = [0, -24, .84]; ART_SCALE[k] = .88; }
+
+/* ===== art_hi2.js ===== */
+/* ================= 重画的立绘（二）：凡品七只 =================
+   画法和 art_hi.js 一样：铺得开，受光从上往下三层色，肩胯上点朱红的卷，尖上点金、点白。
+   脚踩 y=30，脸朝右；s.atk 出招、s.fx 挨打变色、s.st 眩晕。 */
+const JR = 'rgba(199,58,34,.86)';   // 关节上的朱卷
+const ovl = (x, y, rx, ry, ro, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, ro, 0, TAU); c.fill(); };
+
+/* ----- 狌狌：如禺而白耳，伏行人走 ----- */
+ART.xingxing = (s, t) => {
+  const a = s.atk || 0, bob = Math.sin(t * 4) * 1.1, D = FX(s, '#231b18', '#6a2018'), M = FX(s, '#4a3a31', '#a03828'), L = FX(s, '#8a7460', '#c86a50'), Sv = '#d6ccb8', Wt = '#fbf5e9';
+  shadow(-2, 30, 38, 6);
+  c.save(); c.translate(a * 8, -a * 3);
+  // 尾：长长一条往上卷，尖上发白
+  const tw = Math.sin(t * 2.2) * 4, tp = cPts(-27, 2, -52, 8, -64, -22 + tw, -45, -42 + tw, 18);
+  brushP(tp, u => 9 - u * 5, 'rgba(20,14,12,.55)'); brushP(tp, W_TAPER(7, 2.6), lgrad(-27, 2, -45, -42, [[0, M], [.7, D], [1, Sv]]));
+  for (let i = 0; i < 5; i++) tuft(-45, -42 + tw, -.9 - i * .5, 9, 2.6, i % 2 ? Sv : D, .15);
+  // 远侧手撑着地（伏行），远侧腿
+  brushP(qPts(13, -15 + bob, 32, 2, 28, 27, 10), W_TAPER(8.5, 4.6), D); ovl(29.5, 28.6, 5, 2.6, 0, D);
+  brushP(qPts(-19, 6, -32, 16, -24, 28, 8), W_TAPER(10, 5), D); ovl(-21, 29, 5.5, 2.4, 0, D);
+  // 身子：弓着背
+  blob([-31, 6, -35, -14, -12, -33 + bob, 8, -29 + bob, 21, -25 + bob, 23, -6, 12, 6, 2, 14, -22, 14, -31, 6], lgrad(0, -33, 0, 14, [[0, L], [.42, M], [1, D]]));
+  brushP(qPts(-20, 12, -6, 15, 10, 8, 8), W_LEAF(1.4), 'rgba(170,140,110,.5)');
+  for (let i = 0; i < 15; i++) { const u = i / 14, x = -32 + u * 50, y = -10 - Math.sin(u * 2 + .3) * 22 + bob * u, an = -2.45 + u * 1.1 + Math.sin(t * 3 + i) * .05, len = 10 + (i % 3) * 3.5, ex = x + Math.cos(an) * len, ey = y + Math.sin(an) * len;
+    brushP(qPts(x, y + 2, (x + ex) / 2 - 1.5, (y + ey) / 2, ex, ey, 6), W_TAPER(4.2, .4), lgrad(x, y, ex, ey, [[0, D], [.6, '#3a2e28'], [1, Sv]])); }
+  for (let i = 0; i < 6; i++) tuft(-20 + i * 6, 12, 1.6 + (i - 3) * .06, 7, 2.6, M, .1);
+  // 近侧腿：胯、小腿、脚
+  c.fillStyle = lgrad(-16, -6, -12, 20, [[0, L], [1, M]]); c.beginPath(); c.ellipse(-15, 6, 10.5, 12.5, -.2, 0, TAU); c.fill();
+  brushP(qPts(-12, 13, -20, 21, -10, 28, 8), W_TAPER(8.5, 4.6), M); ovl(-7, 29.2, 6, 2.6, 0, D);
+  yunqi(-15, 5, 5, 2.5, 1, JR, 1.3, 1.2);
+  // 头
+  const hx = 27 + a * 4, hy = -31 + bob - a * 2;
+  for (let i = 0; i < 6; i++) tuft(hx - 7, hy - 3 + i * 2.4, Math.PI + .25 - i * .13, 10, 3.2, i % 2 ? D : M, .1);
+  c.fillStyle = lgrad(hx, hy - 13, hx, hy + 11, [[0, M], [1, D]]); c.beginPath(); c.ellipse(hx, hy, 12, 11, 0, 0, TAU); c.fill();
+  for (const [ex, ey, r, ro] of [[hx - 9, hy - 7, 7.5, -.5], [hx - 1, hy - 12.5, 6.5, -.15]]) { ovl(ex, ey, r + 1, r * 1.2 + 1, ro, 'rgba(40,30,26,.5)'); ovl(ex, ey, r, r * 1.2, ro, Wt); ovl(ex + .6, ey + .8, r * .5, r * .7, ro, 'rgba(214,120,110,.6)'); }
+  c.fillStyle = lgrad(hx, hy - 6, hx + 14, hy + 10, [[0, '#f0e2c4'], [1, '#c9b18a']]); c.beginPath(); c.moveTo(hx + 1, hy - 6); c.bezierCurveTo(hx + 10, hy - 9, hx + 18, hy - 3, hx + 18, hy + 3); c.bezierCurveTo(hx + 17, hy + 10, hx + 6, hy + 11, hx + 1, hy + 7); c.bezierCurveTo(hx - 2, hy + 3, hx - 2, hy - 3, hx + 1, hy - 6); c.fill();
+  brushP(qPts(hx, hy - 6, hx + 8, hy - 10, hx + 15, hy - 5, 6), W_LEAF(3), D);
+  eyeAlmond(hx + 8.5, hy - 2.6, 3, 1.8, -.1, s.st ? '#d8d0c0' : '#f0b030', '#140e0c', true);
+  ovl(hx + 16.6, hy + 1.6, 1.3, 1, 0, '#2a1a14');
+  c.fillStyle = '#5a1810'; c.beginPath(); c.moveTo(hx + 8, hy + 6); c.quadraticCurveTo(hx + 13, hy + 6.8 + a * 4.5, hx + 17, hy + 5); c.quadraticCurveTo(hx + 13, hy + 5.4, hx + 8, hy + 6); c.fill();
+  if (a > .25) { c.fillStyle = Wt; for (const x of [hx + 10.5, hx + 15]) { c.beginPath(); c.moveTo(x - 1, hy + 5.6); c.lineTo(x + 1, hy + 5.6); c.lineTo(x, hy + 8.6); c.fill(); } }
+  // 近侧手：出手时往前抓
+  const ax = 34 + a * 18, ay = 20 - a * 30;
+  brushP(qPts(12, -17 + bob, 25 + a * 8, -6 - a * 8, ax, ay, 10), W_TAPER(9, 4.6), lgrad(12, -17, ax, ay, [[0, L], [1, M]]));
+  ovl(ax + 1, ay + 1, 4.6, 3.2, .3, D); claws(ax + 1, ay, 1.1, Wt);
+  yunqi(11, -13, 4.6, 2.4, 1, JR, 1.2, 1.2);
+  c.restore();
+  if (s.st) stunStars(27 + a * 8, -54, t);
+};
+
+/* ----- 鹿蜀：马身白首，虎纹赤尾，其音如谣 ----- */
+ART.lushu = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2) * 1, Tn = FX(s, '#efcb86', '#f4b094'), Tm = FX(s, '#cf9a45', '#d0644a'), Td = FX(s, '#8e5c22', '#8a2a1c'), Wt = '#fcf7ec', Wm = '#e2d8c4', St = '#2c1b12', Rd = '#c73a22', Gd = '#c9a24b';
+  shadow(0, 30, 38, 6);
+  c.save(); c.translate(a * 6, -a * 3); c.rotate(-a * .09);
+  // 赤尾：五绺，像一把火
+  for (let i = 0; i < 5; i++) { const sw = Math.sin(t * 2 + i) * 3, p = cPts(-27, -13, -42, -24 + i * 2, -60 + sw + i * 2, -8 + i * 6, -53 + sw + i * 3, 12 + i * 4, 16);
+    brushP(p, v => W_PLUME(8.5)(v) + 1.6, 'rgba(110,26,12,.6)'); brushP(p, W_PLUME(8.5), lgrad(-27, -13, -52, 18, [[0, '#8a1f12'], [.5, Rd], [1, '#f2a04a']])); brushP(p.slice(3, 13), W_LEAF(1), 'rgba(255,220,160,.5)'); }
+  // 远侧腿：后腿踩着，前腿抬着
+  hoofLeg(-20, 0, -25, 14, -21, 29, 6.4, Td); hoofLeg(16, -2, 26 + a * 4, 4, 27 + a * 6, 17 - a * 8, 6, Td);
+  // 身子
+  blob([-28, -10, -30, -22, -14, -25 + br, 0, -24 + br, 12, -25 + br, 24, -23, 25, -10, 26, 0, 16, 5, 6, 5, -4, 6, -12, 4, -20, 5, -27, 5, -28, -2, -28, -10], lgrad(0, -25, 0, 6, [[0, Tn], [.55, Tm], [1, Td]]));
+  // 虎纹
+  for (const [x, l, k] of [[-21, 20, -.3], [-14, 23, -.2], [-7, 22, -.05], [0, 20, .1], [7, 18, .2], [14, 13, .3]]) brushP(qPts(x, -24.5 + br, x + k * 8 - 2.5, -24 + l * .5, x + k * 10, -24 + l, 8), W_LEAF(3.2), St);
+  brushP(qPts(-18, 4, -4, 6.5, 14, 4, 8), W_LEAF(1.3), 'rgba(255,236,190,.55)');
+  // 近侧腿
+  hoofLeg(-24, -2, -17, 13, -26, 29, 8.4, Tm, Gd); hoofLeg(20, -2, 15, 13, 18, 29, 7.6, Tm, Gd);
+  for (const [x, y] of [[-21, 12], [-23, 18], [17, 12], [17.5, 18]]) brushP(qPts(x - 3, y - 1, x, y + 1, x + 3, y - 1, 4), W_LEAF(1.8), St);
+  yunqi(-20, -9, 5.6, 2.4, 1, JR, 1.4, 1.2); yunqi(16, -11, 4.8, 2.4, 1, JR, 1.3, 1.2);
+  // 颈：昂着
+  const hx = 33 + a * 2, hy = -47 + br - a * 2;
+  brushP(cPts(16, -13, 19, -28, 22, -38, hx - 3, hy + 3, 10), W_TAPER(16, 9.5), lgrad(14, -12, 30, -46, [[0, Tn], [.45, Wm], [1, Wt]]));
+  brushP(qPts(24, -27, 27, -31, 30, -33, 6), W_LEAF(1.6), St); brushP(qPts(22, -20, 25.5, -24, 28.5, -26, 6), W_LEAF(1.6), St);
+  // 鬃：白的，往后飘
+  for (let i = 0; i < 10; i++) { const u = i / 9, x = 12 + u * 13, y = -16 - u * 30; tuft(x, y, Math.PI + .55 - u * .7 + Math.sin(t * 2 + i) * .08, 15 - u * 4, 4.4, i % 2 ? Wt : Wm, .22); }
+  // 头：白首
+  for (const dx of [-4, 1]) { c.fillStyle = dx < 0 ? Wm : Wt; c.beginPath(); c.moveTo(hx + dx - 2.4, hy - 6); c.quadraticCurveTo(hx + dx - 3, hy - 15, hx + dx + 1, hy - 19); c.quadraticCurveTo(hx + dx + 3.4, hy - 13, hx + dx + 2.6, hy - 7); c.fill(); }
+  c.fillStyle = lgrad(hx, hy - 10, hx + 10, hy + 14, [[0, Wt], [1, Wm]]); c.beginPath(); c.moveTo(hx - 7, hy - 4); c.bezierCurveTo(hx - 5, hy - 11, hx + 4, hy - 11, hx + 8, hy - 6); c.bezierCurveTo(hx + 13, hy - 1, hx + 20, hy + 6, hx + 20.5, hy + 10.5); c.bezierCurveTo(hx + 20, hy + 14.5, hx + 14, hy + 15, hx + 11, hy + 12); c.bezierCurveTo(hx + 5, hy + 9, hx - 6, hy + 8, hx - 7, hy - 4); c.fill();
+  brushP(qPts(hx - 6, hy - 5, hx + 4, hy - 10.5, hx + 12, hy - 2, 8), W_LEAF(1.2), 'rgba(120,100,80,.45)');
+  eyeAlmond(hx + 5, hy - 2.6, 3, 1.7, .5, s.st ? '#d8d0c0' : '#3a2a1c', '#0e0a08');
+  brushP(qPts(hx + 1.6, hy - 4.6, hx + 5, hy - 6.4, hx + 8.6, hy - 3.4, 5), W_LEAF(1.2), St);
+  ovl(hx + 18.4, hy + 9.2, 1.1, .8, .5, '#5a4034');
+  c.fillStyle = '#7a2a1c'; c.beginPath(); c.moveTo(hx + 11.5, hy + 11.6); c.quadraticCurveTo(hx + 15, hy + 12.6 + a * 3.4, hx + 19.6, hy + 12.4); c.quadraticCurveTo(hx + 15, hy + 11.8, hx + 11.5, hy + 11.6); c.fill();
+  c.restore();
+  if (s.st) stunStars(34 + a * 6, -72, t);
+};
+
+/* ----- 灌灌：如鸠，其音若呵 ----- */
+ART.guanguan = (s, t) => {
+  const a = s.atk || 0, bob = Math.sin(t * 3) * 1.2, B1 = FX(s, '#b4ccd6', '#f0b0a0'), B2 = FX(s, '#5f8799', '#c06a58'), B3 = FX(s, '#2c4a5e', '#7a2a20'), Wt = '#f8f3e8', Gn = '#3f9a86', Pp = '#7a5a9a', Gd = '#ecbc4c', Rd = '#c73a22';
+  const ST = [[0, B3], [.45, B2], [.8, B1], [1, Wt]], fl = Math.sin(t * 3) * .1 + a * .5;
+  shadow(0, 30, 28, 5);
+  c.save(); c.translate(a * 6, bob - a * 5);
+  featherFan(-13, 5, 2.45, .75, 6, 36, 8.5, [[0, B3], [.55, B2], [.86, Wt], [1, B3]], .08);
+  featherFan(-2, -9, -2.15 - fl, -.75, 6, 40, 9.5, ST);
+  birdLeg(-1, 13, -3, 21, -1, 28.5 - bob + a * 5, Rd, 2.4); birdLeg(9, 13, 10, 21, 11, 28.5 - bob + a * 5, Rd, 2.4);
+  // 身子：鼓着胸
+  blob([-18, 2, -18, -10, -4, -17, 8, -15, 20, -13, 27, -2, 23, 8, 19, 16, 5, 18, -5, 15, -13, 12, -18, 8, -18, 2], lgrad(0, -17, 8, 18, [[0, B2], [.5, B1], [1, Wt]]));
+  c.strokeStyle = 'rgba(44,74,94,.4)'; c.lineWidth = .8; for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(7 + i * 4.6 - j * 2.2, -1 + j * 4.6 + i * .8, 2.7, .2, 2.7); c.stroke(); }
+  // 近侧翼
+  featherFan(1, -6, -2.5 - fl * 1.3, -.85, 7, 45, 10.5, ST);
+  c.fillStyle = lgrad(-10, -12, 6, 2, [[0, B3], [1, B2]]); c.beginPath(); c.ellipse(-3, -6, 10.5, 6.6, -.5, 0, TAU); c.fill(); yunqi(-3, -6, 4, 2.4, 1, 'rgba(236,188,76,.92)', 1.2, 1.1);
+  // 颈和头：颈上一圈青紫的光
+  const hx = 25 + a * 3, hy = -23 - a * 2;
+  brushP(qPts(14, -8, 19, -16, hx - 2, hy + 3, 8), W_TAPER(14.5, 10), lgrad(12, -6, hx, hy, [[0, B2], [.5, Gn], [1, Pp]]));
+  c.strokeStyle = 'rgba(240,236,220,.5)'; c.lineWidth = .8; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(17 + i * 2, -11 - i * 3.2, 5.4, .1, 1.5); c.stroke(); }
+  c.fillStyle = lgrad(hx, hy - 9, hx, hy + 8, [[0, B2], [1, B1]]); c.beginPath(); c.ellipse(hx, hy, 9.4, 8.6, 0, 0, TAU); c.fill();
+  for (let i = 0; i < 3; i++) tuft(hx - 5 + i * 2.4, hy - 7, -2.3 + i * .3, 10 - i, 2.8, i === 1 ? Gd : B3, .28);
+  c.fillStyle = Gd; c.beginPath(); c.moveTo(hx + 7, hy - 3.4); c.lineTo(hx + 18, hy - 1.4 - a * 2.4); c.lineTo(hx + 8.4, hy + .8); c.fill();
+  c.fillStyle = '#c99a34'; c.beginPath(); c.moveTo(hx + 7.4, hy + 1.2); c.lineTo(hx + 15.6, hy + 2.6 + a * 4.6); c.lineTo(hx + 7, hy + 4.2); c.fill();
+  ovl(hx + 9.4, hy - 2.4, 1.6, 1.1, 0, '#f8f3e8');
+  eyeRound(hx + 3, hy - 2.2, 2.7, s.st ? '#d8d0c0' : '#e8552f', Gd);
+  c.restore();
+  if (s.st) stunStars(25 + a * 6, -44, t);
+};
+
+/* ----- 狸力：如豚，有距，其音如狗吠，见则其县多土功 ----- */
+ART.lili = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2) * .9, D = FX(s, '#2c2018', '#7a2a20'), M = FX(s, '#624834', '#a04030'), L = FX(s, '#a8865c', '#cc7860'), Tk = '#f4e8cc', Pk = '#c48a78';
+  shadow(0, 30, 40, 6);
+  c.save(); c.translate(a * 9, 0);
+  // 小卷尾
+  const tw = Math.sin(t * 5) * 1.5; brushP(cPts(-35, -10, -45, -12, -47 + tw, -24, -39 + tw, -23, 10), W_TAPER(3.8, 1.4), D); brushP(qPts(-39 + tw, -23, -35 + tw, -22, -37 + tw, -18, 5), W_TAPER(1.6, .5), D);
+  hoofLeg(-22, 6, -27, 18, -24, 29, 9, D); hoofLeg(14, 8, 12 - a * 4, 19, 14 - a * 6, 29, 8.5, D);
+  // 身子：圆滚滚一个桶
+  blob([-37, -4, -39, -22, -18, -29 + br, 0, -28 + br, 16, -29 + br, 30, -22, 31, -6, 32, 6, 22, 15, 10, 15, -4, 16.5, -16, 14, -26, 15, -34, 14, -37, 6, -37, -4], lgrad(0, -30, 0, 16, [[0, L], [.45, M], [1, D]]));
+  brushP(qPts(4, -22, -2, -6, 6, 11, 10), W_LEAF(1.6), 'rgba(20,12,8,.5)'); brushP(qPts(-17, -22, -23, -6, -15, 11, 10), W_LEAF(1.6), 'rgba(20,12,8,.5)');
+  brushP(qPts(-12, 13.4, 0, 16, 14, 13.4, 8), W_LEAF(1.5), 'rgba(214,176,124,.55)');
+  // 身上糊的泥点
+  for (const [x, y, r] of [[-8, -14, 2.2], [-3, -9, 1.4], [-11, -6, 1.6], [9, 2, 1.8], [-28, 4, 1.6]]) ovl(x, y, r, r * .8, .3, 'rgba(214,176,124,.38)');
+  yunqi(16, -8, 6, 2.4, 1, JR, 1.6, 1.3); yunqi(-25, -5, 5.4, 2.4, 1, JR, 1.4, 1.2);
+  // 近侧腿，后跟上有距
+  hoofLeg(-29, 8, -23, 19, -30 + a * 3, 29, 10.5, M); hoofLeg(22, 8, 26 + a * 5, 18, 23 + a * 10, 29 - a * 5, 10, M);
+  c.fillStyle = Tk; for (const [x, y] of [[-31 + a * 2, 21], [20 + a * 8, 21 - a * 4]]) { c.beginPath(); c.moveTo(x, y - 2); c.lineTo(x - 7.5, y - 4.5); c.lineTo(x + .5, y + 2); c.fill(); }
+  // 背上一道短鬃
+  for (let i = 0; i < 17; i++) { const u = i / 16, x = 25 - u * 58, y = -28 + br - Math.sin(u * Math.PI) * 2 + (u > .8 ? (u - .8) * 32 : 0), an = -1.2 - u * .85 + Math.sin(t * 3 + i) * .04 - a * .15, len = 9 + (i % 2) * 4 + (u < .3 ? 5 : 0), ex = x + Math.cos(an) * len, ey = y + Math.sin(an) * len;
+    brushP(qPts(x, y + 3, (x + ex) / 2 - 1, (y + ey) / 2, ex, ey, 6), W_TAPER(4, .5), lgrad(x, y, ex, ey, [[0, D], [.7, '#4a382c'], [1, '#c9a878']])); }
+  // 头：压低，鼻子往前拱
+  const hx = 35 + a * 4, hy = -9 + br * .5 + a * 2;
+  brushP(qPts(20, -16, 28, -18, hx - 2, hy - 1, 8), W_TAPER(27, 21), lgrad(20, -30, 36, 6, [[0, L], [1, D]]));
+  c.fillStyle = M; c.beginPath(); c.moveTo(hx - 9, hy - 11); c.quadraticCurveTo(hx - 17, hy - 27, hx - 3, hy - 26); c.quadraticCurveTo(hx + 2, hy - 18, hx - 1, hy - 10); c.fill();
+  c.fillStyle = 'rgba(196,138,120,.7)'; c.beginPath(); c.moveTo(hx - 8, hy - 13); c.quadraticCurveTo(hx - 12.5, hy - 23, hx - 4, hy - 23); c.quadraticCurveTo(hx - 1, hy - 18, hx - 3, hy - 12); c.fill();
+  c.fillStyle = lgrad(hx, hy - 16, hx + 8, hy + 14, [[0, L], [.5, M], [1, D]]); c.beginPath(); c.moveTo(hx - 11, hy - 9); c.bezierCurveTo(hx - 5, hy - 17, hx + 8, hy - 15, hx + 13, hy - 9); c.bezierCurveTo(hx + 18, hy - 6, hx + 24, hy - 4, hx + 27, hy); c.bezierCurveTo(hx + 28.5, hy + 5, hx + 27, hy + 10.5, hx + 23, hy + 10.5); c.bezierCurveTo(hx + 16, hy + 13.5, hx + 6, hy + 15.5, hx - 2, hy + 11.5); c.bezierCurveTo(hx - 9, hy + 8, hx - 13, hy - 1, hx - 11, hy - 9); c.fill();
+  ovl(hx + 25.4, hy + 5, 3.5, 5.4, .1, Pk); ovl(hx + 26, hy + 3.2, .9, 1.2, 0, '#3a1c14'); ovl(hx + 26, hy + 7, .9, 1.2, 0, '#3a1c14');
+  for (const [x, y, w, L2] of [[hx + 15, hy + 10.5, 4.4, 15], [hx + 9.5, hy + 11.5, 3.2, 10]]) brushP(qPts(x, y, x + 4.5, y - L2 * .5, x + 1.5, y - L2, 8), W_TAPER(w, .5), lgrad(x, y, x, y - L2, [[0, '#b9a37a'], [.4, Tk], [1, '#fffaf0']]));
+  eyeAlmond(hx + 6, hy - 5.4, 3.2, 1.7, .22, s.st ? '#c8b8a8' : '#f0b440', '#1a0c08');
+  brushP(qPts(hx, hy - 9.4, hx + 6, hy - 9.6, hx + 11.4, hy - 6, 6), W_TAPER(2.6, 1), '#1c120c');
+  for (let i = 0; i < 4; i++) tuft(hx + 4 - i * 2.6, hy + 12.6 - i * .5, 1.75 + i * .1, 7 + i, 2.4, D, .1);
+  // 鼻子前拱起的土
+  if (a > .1) for (let i = 0; i < 4; i++) ovl(hx + 30 + i * 4, hy + 12 - a * (8 + i * 5) + i * 2, 2.2 - i * .3, 1.8 - i * .2, i, 'rgba(120,90,60,.85)');
+  c.restore();
+  if (s.st) stunStars(38 + a * 10, -42, t);
+};
+
+/* ----- 举父：如禺而文臂，豹尾而善投 ----- */
+ART.jufu = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2.4) * 1, D = FX(s, '#38251a', '#7a2a20'), M = FX(s, '#7c5636', '#a84a34'), L = FX(s, '#bc8e5a', '#d48068'), Fc = '#33251e', Mz = '#e4cda4', Gd = '#e8b84a', Sp = '#281810';
+  shadow(-2, 30, 32, 5.5);
+  c.save(); c.translate(a * 5, 0);
+  // 豹尾
+  const tw = Math.sin(t * 2) * 3, tp = cPts(-8, 8, -32, 18, -54, 6 + tw, -46, -18 + tw, 18);
+  brushP(tp, u => 9 - u * 3, 'rgba(40,24,12,.55)'); brushP(tp, W_TAPER(7, 4), lgrad(-8, 8, -46, -18, [[0, M], [1, '#e6bc74']]));
+  for (let i = 2; i < 17; i += 2) { const [x, y] = tp[i]; ovl(x, y - .4, 2.3, 1.6, i, Sp); } ovl(-46, -18 + tw, 3.6, 3.2, 0, Sp);
+  // 远侧腿、远侧手（往前指着）
+  brushP(qPts(-4, 4, -13, 16, -10, 27, 8), W_TAPER(9.5, 5), D); ovl(-7.5, 29, 5.6, 2.4, 0, D);
+  brushP(qPts(6, -20 + br, 21, -17, 29 - a * 8, -7 + a * 6, 10), W_TAPER(7.4, 4), D); ovl(30 - a * 8, -6 + a * 6, 3.8, 3.2, 0, D);
+  // 身子：立着
+  blob([-10, 8, -14, -6, -12, -25 + br, 0, -28 + br, 9, -29 + br, 14, -16, 12, -4, 11, 6, 6, 12, -2, 12, -7, 12, -10, 11, -10, 8], lgrad(-10, -27, 8, 12, [[0, L], [.5, M], [1, D]]));
+  ovl(5.5, -10, 5.5, 11.5, .1, 'rgba(232,198,140,.5)');
+  for (let i = 0; i < 8; i++) tuft(-12 + (i < 2 ? 1.5 : 0), -22 + i * 4.2, Math.PI - .55 + i * .07, 8, 3, D, .15);
+  // 近侧腿
+  c.fillStyle = lgrad(0, -4, 4, 18, [[0, L], [1, M]]); c.beginPath(); c.ellipse(2, 7, 8.5, 10, .15, 0, TAU); c.fill();
+  brushP(qPts(4, 12, 11, 20, 6, 27.5, 8), W_TAPER(8.6, 5), M); ovl(9, 29.2, 6.2, 2.6, 0, D);
+  yunqi(2, 6, 4.4, 2.5, 1, JR, 1.2, 1.2);
+  // 头
+  const hx = 9, hy = -38 + br;
+  for (let i = 0; i < 7; i++) tuft(hx - 6, hy - 6 + i * 2.6, Math.PI + .4 - i * .14, 9.5, 3.2, i % 2 ? D : M, .1);
+  c.fillStyle = lgrad(hx, hy - 11, hx, hy + 10, [[0, M], [1, D]]); c.beginPath(); c.ellipse(hx, hy, 10.8, 10.2, 0, 0, TAU); c.fill();
+  for (let i = 0; i < 5; i++) tuft(hx - 5 + i * 2.6, hy - 8.6, -2.1 + i * .22, 8.5, 3, i % 2 ? M : D, .2);
+  ovl(hx - 7.4, hy - 1.6, 4, 5, -.2, D); ovl(hx - 7.2, hy - 1.4, 2.4, 3.4, -.2, '#c48a78');
+  c.fillStyle = Fc; c.beginPath(); c.moveTo(hx + 1, hy - 6); c.bezierCurveTo(hx + 8, hy - 8.5, hx + 13, hy - 3, hx + 13, hy + 1); c.bezierCurveTo(hx + 15.5, hy + 4, hx + 14, hy + 9.5, hx + 8, hy + 9.5); c.bezierCurveTo(hx + 3, hy + 9.5, hx - .5, hy + 5, hx + 1, hy - 6); c.fill();
+  ovl(hx + 10.2, hy + 5, 5, 3.9, 0, Mz); ovl(hx + 13.6, hy + 3.4, 1.2, .9, 0, '#1c100c');
+  brushP(qPts(hx + 7, hy + 6.6, hx + 10.5, hy + 7.6 + a * 2, hx + 14, hy + 6.4, 5), W_LEAF(1 + a * 1.4), '#5a1810');
+  eyeAlmond(hx + 6.6, hy - 2, 2.7, 1.7, -.05, s.st ? '#d8d0c0' : '#f0b030', '#140e0c');
+  brushP(qPts(hx + 2, hy - 4.6, hx + 6.4, hy - 6.2, hx + 11, hy - 3.6, 6), W_LEAF(2.2), '#1c100c');
+  // 文臂：举着石头，出手往前甩
+  const sx = -2, sy = -22 + br, an = -1.95 + a * 2.2, ex = sx + Math.cos(an) * 14, ey = sy + Math.sin(an) * 14, an2 = an - .55 + a * .5, px = ex + Math.cos(an2) * 14, py = ey + Math.sin(an2) * 14, ap = qPts(sx, sy, ex, ey, px, py, 12);
+  brushP(ap, u => 11 - u * 4.6, 'rgba(40,24,12,.5)'); brushP(ap, W_TAPER(9, 5.4), lgrad(sx, sy, px, py, [[0, L], [1, M]]));
+  for (let i = 2; i < 12; i += 2) { const [x, y] = ap[i], [x2, y2] = ap[i + 1], dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, w = (9 - i / 12 * 3.6) / 2; brushP([[x - nx * w, y - ny * w], [x + dx * .2, y + dy * .2], [x + nx * w, y + ny * w]], W_LEAF(2.3), i % 4 ? Sp : Gd); }
+  ovl(px, py, 4.4, 3.8, an2, D);
+  if (a < .62) { const bx = px + Math.cos(an2) * 9, by = py + Math.sin(an2) * 9; ovl(bx + 1, by + 1, 10.4, 9.4, .3, 'rgba(30,24,20,.5)'); c.fillStyle = rgrad(bx - 3, by - 3, 1, 12, [[0, '#b8b0a2'], [.6, '#7c766c'], [1, '#4a453f']]); c.beginPath(); c.moveTo(bx - 9, by + 1); c.bezierCurveTo(bx - 10, by - 7, bx - 2, by - 10, bx + 4, by - 8.5); c.bezierCurveTo(bx + 10, by - 6, bx + 10, by + 4, bx + 5, by + 8); c.bezierCurveTo(bx - 1, by + 10, bx - 8, by + 7, bx - 9, by + 1); c.fill();
+    brushP(qPts(bx - 5, by - 5, bx - 1, by - 1, bx - 2, by + 5, 5), W_LEAF(1.1), 'rgba(40,36,32,.6)'); brushP(qPts(bx + 2, by - 6, bx + 4, by - 1, bx + 6, by + 2, 5), W_LEAF(.9), 'rgba(40,36,32,.5)'); }
+  yunqi(-1, -19, 4.4, 2.4, 1, JR, 1.2, 1.2);
+  c.restore();
+  if (s.st) stunStars(9 + a * 5, -58, t);
+};
+
+/* ----- 蛮蛮：如凫，一翼一目，相得乃飞。一青一赤，并在一起才是一只完整的鸟 ----- */
+ART.manman = (s, t) => {
+  const a = s.atk || 0, bob = Math.sin(t * 3) * 2.4, fl = Math.sin(t * 6) * .22 + a * .4, Gd = '#ecbc4c', Wt = '#f8f3e8';
+  const Q1 = FX(s, '#4fb0a0', '#f0b0a0'), Q2 = FX(s, '#1f6a6a', '#c06a58'), Q3 = FX(s, '#123c44', '#7a2a20'), R1 = FX(s, '#e86a48', '#ffb49a'), R2 = FX(s, '#c0351f', '#d0644a'), R3 = FX(s, '#7a1a10', '#8a2a1c');
+  shadow(0, 30, 26, 4.5, .16);
+  c.save(); c.translate(a * 8, bob - 9 - a * 3);
+  const duck = (x, y, C1, C2, C3, up) => {
+    // 尾
+    featherFan(x - 15, y + 1, up ? 2.95 : 3.3, up ? -.5 : .5, 4, 22, 6.5, [[0, C3], [.6, C2], [1, Wt]], .06);
+    // 翼：只有一边
+    if (up) featherFan(x - 3, y - 4, -1.75 - fl, -1.0, 7, 46, 10.5, [[0, C3], [.4, C2], [.75, C1], [1, Wt]]);
+    else featherFan(x - 3, y + 3, 1.95 + fl, .95, 7, 44, 10.5, [[0, C3], [.4, C2], [.75, C1], [1, Wt]], -.22);
+    // 身子
+    blob([x - 17, y, x - 16, y - 8, x - 4, y - 10, x + 6, y - 9, x + 14, y - 8, x + 18, y - 2, x + 15, y + 4, x + 10, y + 9, x - 2, y + 9, x - 9, y + 8, x - 15, y + 6, x - 17, y + 3, x - 17, y], lgrad(x, y - 10, x, y + 9, [[0, C1], [.5, C2], [1, C3]]));
+    yunqi(x - 3, y - 1, 3.6, 2.4, up ? 1 : -1, 'rgba(236,188,76,.9)', 1.1, 1.1);
+    // 颈、头、扁嘴、一只眼
+    const hx = x + 22 + a * 2, hy = y - 9;
+    brushP(qPts(x + 12, y - 3, x + 17, y - 5, hx - 2, hy + 2, 6), W_TAPER(9.5, 7), C2);
+    brushP(qPts(x + 14, y - 8.5, x + 16.5, y - 4, x + 15.5, y + .5, 5), W_LEAF(2.2), Wt);
+    ovl(hx, hy, 7, 6.4, 0, C3); ovl(hx + .6, hy - .8, 6, 5.2, 0, C2);
+    c.fillStyle = Gd; c.beginPath(); c.moveTo(hx + 5, hy - 2.4); c.quadraticCurveTo(hx + 12, hy - 2.6, hx + 15.5, hy + .4 - a * 1.4); c.quadraticCurveTo(hx + 11, hy + 1.6, hx + 5.4, hy + 1.2); c.fill();
+    c.fillStyle = '#c99a34'; c.beginPath(); c.moveTo(hx + 5.4, hy + 1.4); c.quadraticCurveTo(hx + 10, hy + 2.2, hx + 14, hy + 1.6 + a * 2.6); c.quadraticCurveTo(hx + 9, hy + 3.6, hx + 5, hy + 3); c.fill();
+    eyeRound(hx + 2.2, hy - 1.4, 2.2, s.st ? '#d8d0c0' : '#f4d060', '#140e0c');
+    // 收着的脚
+    ovl(x + 2, y + 9.6, 4, 1.6, .2, '#e8963a');
+  };
+  duck(-5, -9, Q1, Q2, Q3, true);
+  duck(1, 5, R1, R2, R3, false);
+  // 两条长尾翎绞在一起
+  for (const [col, ph] of [[Q2, 0], [R2, Math.PI]]) { const p = []; for (let i = 0; i <= 18; i++) { const u = i / 18; p.push([-18 - u * 38, -2 + Math.sin(u * 7 + ph + t * 2) * 5 * (1 - u * .3) + u * 6]); } brushP(p, W_TAPER(3, .6), col); }
+  c.restore();
+  if (s.st) stunStars(22 + a * 8, -44 + bob, t);
+};
+
+/* ----- 天狗：如狸而白首，其音如榴榴，可以御凶 ----- */
+ART.tiangou = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2) * 1, D = FX(s, '#2c282a', '#7a2a20'), M = FX(s, '#5a5355', '#a04030'), L = FX(s, '#968c88', '#c87868'), Wt = '#fcf7ee', Wm = '#dcd2c0', Sp = 'rgba(22,18,20,.75)', Rd = '#c73a22';
+  shadow(-2, 30, 38, 6);
+  c.save(); c.translate(a * 10, -a * 2);
+  // 尾：蓬着，一环一环，尖上白
+  const tw = Math.sin(t * 2.4) * 3, tp = cPts(-28, -6, -48, -6, -58 + tw, -30, -42 + tw, -47, 16), wf = u => 15 * Math.pow(Math.sin(Math.PI * Math.min(.95, u * .85 + .12)), .6);
+  brushP(tp, u => wf(u) + 2.2, 'rgba(20,16,18,.5)'); brushP(tp, wf, lgrad(-28, -6, -42, -47, [[0, M], [.7, L], [1, Wt]]));
+  for (const i of [3, 6, 9, 12]) { const [x, y] = tp[i], [x2, y2] = tp[i + 1], dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, w = wf(i / 16) / 2 - .5; brushP([[x - nx * w, y - ny * w], [x + dx * .5, y + dy * .5], [x + nx * w, y + ny * w]], W_LEAF(3.4), Sp); }
+  leg(-20, 4, -28, 16, -23, 28, 7.5, D); leg(14, 4, 19 - a * 3, 16, 15 - a * 6, 28, 7, D);
+  // 身子
+  blob([-30, -4, -33, -18, -14, -22 + br, 0, -21 + br, 12, -23 + br, 24, -21, 25, -8, 25, 2, 16, 9, 6, 9, -4, 10.5, -12, 6, -20, 8, -27, 9, -30, 4, -30, -4], lgrad(0, -23, 0, 10, [[0, L], [.5, M], [1, D]]));
+  for (const [x, y, r] of [[-23, -13, 2.6], [-15, -16.5, 2.2], [-16, -7, 2.4], [-7, -14, 2.6], [-6, -4, 2], [2, -15.5, 2.2], [3, -6, 2.4], [10, -13, 2], [-25, -3, 2], [10, -1, 1.8]]) ovl(x, y, r, r * .68, .3, Sp);
+  brushP(qPts(-18, 7.4, -4, 10, 12, 7.6, 8), W_LEAF(1.3), 'rgba(220,210,196,.5)');
+  yunqi(-22, -6, 5.2, 2.4, 1, JR, 1.4, 1.2); yunqi(15, -9, 4.8, 2.4, 1, JR, 1.3, 1.2);
+  leg(-25, 2, -17, 15, -26 + a * 3, 28.5, 9.4, M); claws(-25 + a * 3, 28, .9, Wt);
+  const fx2 = 22 + a * 15, fy2 = 28.5 - a * 14; leg(19, 2, 25 + a * 8, 13 - a * 4, fx2, fy2, 8.6, M); claws(fx2 + 1, fy2 - .5, 1, Wt);
+  // 颈上一圈白毛，白首
+  const hx = 30 + a * 4, hy = -31 + br - a;
+  brushP(qPts(16, -14, 21, -22, hx - 3, hy + 4, 8), W_TAPER(18, 12.5), lgrad(13, -10, hx, hy, [[0, M], [.55, Wm], [1, Wt]]));
+  for (let i = 0; i < 8; i++) tuft(hx - 8 + i * 1.2, hy + 3 + i * 2, 2.35 - i * .14, 12 - i * .5, 3.8, i % 2 ? Wt : Wm, .16);
+  for (const [ex, dx2, cl] of [[hx - 6, -4, Wm], [hx + 1.5, 1, Wt]]) { c.fillStyle = cl; c.beginPath(); c.moveTo(ex - 3.6, hy - 6); c.quadraticCurveTo(ex + dx2 - 2, hy - 16, ex + dx2, hy - 22); c.quadraticCurveTo(ex + dx2 + 3.4, hy - 14, ex + 4.4, hy - 7); c.fill();
+    c.fillStyle = 'rgba(40,34,36,.8)'; c.beginPath(); c.moveTo(ex - 1.2, hy - 8); c.quadraticCurveTo(ex + dx2 - .2, hy - 15, ex + dx2 + .3, hy - 19); c.quadraticCurveTo(ex + dx2 + 2, hy - 13, ex + 2.6, hy - 8); c.fill(); }
+  c.fillStyle = lgrad(hx, hy - 13, hx, hy + 10, [[0, Wt], [1, Wm]]); c.beginPath(); c.moveTo(hx - 9, hy + 3); c.bezierCurveTo(hx - 10, hy - 9, hx + 2, hy - 13, hx + 9, hy - 8); c.bezierCurveTo(hx + 14, hy - 5, hx + 19, hy - 2, hx + 21.5, hy + 2); c.bezierCurveTo(hx + 19, hy + 6, hx + 12, hy + 8.5, hx + 4, hy + 9.5); c.bezierCurveTo(hx - 5, hy + 10, hx - 9, hy + 8, hx - 9, hy + 3); c.fill();
+  for (const dx of [-3, 0, 3]) brushP(qPts(hx + dx, hy - 10.6, hx + dx + 1.4, hy - 8, hx + dx + 1.6, hy - 5.6, 4), W_LEAF(1.6), 'rgba(60,52,54,.85)');
+  eyeAlmond(hx + 9, hy - 2.6, 3.8, 2, -.3, s.st ? '#d8d0c0' : '#f0bc3a', '#140e10', true);
+  brushP(qPts(hx + 4, hy - .6, hx + 10, hy - 5.2, hx + 15.5, hy - 6.6, 8), W_TAPER(1.6, .2), Rd);
+  ovl(hx + 21, hy + 1.8, 1.7, 1.4, 0, '#2a1a14');
+  // 嘴：叫的时候张开
+  c.fillStyle = Wm; c.beginPath(); c.moveTo(hx + 6, hy + 8); c.quadraticCurveTo(hx + 13, hy + 9 + a * 6, hx + 19 - a * 2, hy + 6 + a * 7); c.quadraticCurveTo(hx + 12, hy + 12 + a * 5, hx + 4, hy + 9.5); c.fill();
+  c.fillStyle = '#6a1810'; c.beginPath(); c.moveTo(hx + 20, hy + 4.6); c.lineTo(hx + 8, hy + 7.4); c.lineTo(hx + 18.4 - a * 2, hy + 6.4 + a * 6.4); c.closePath(); c.fill();
+  c.fillStyle = '#fffaf0'; for (const [x, y, d] of [[hx + 18, hy + 5, 1], [hx + 14.6, hy + 5.8, 1], [hx + 16.4 - a * 1.6, hy + 6.6 + a * 5.4, -1]]) { c.beginPath(); c.moveTo(x - 1.1, y); c.lineTo(x + 1.1, y); c.lineTo(x, y + (2.4 + a * 1.2) * d); c.fill(); }
+  c.restore();
+  if (s.st) stunStars(30 + a * 10, -60, t);
+};
+Object.assign(ART_SCALE, { xingxing: .9, lushu: .9, guanguan: .92, lili: .92, jufu: .92, manman: .9, tiangou: .9 });
+
+/* ===== art_hi3.js ===== */
+/* ================= 重画的立绘（三）：灵品六只、神品两只 ================= */
+// 沿一条线，在第 i 个点上横着压一道纹
+function band(p, i, w, lw, col) { const [x, y] = p[i], [x2, y2] = p[Math.min(p.length - 1, i + 1)], dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; brushP([[x - nx * w, y - ny * w], [x + dx * .35, y + dy * .35], [x + nx * w, y + ny * w]], W_LEAF(lw), col); }
+// 张开的嘴和牙（猫科、犬科通用）：hx,hy 是头心
+function maw(hx, hy, a, jaw) {
+  c.fillStyle = jaw; c.beginPath(); c.moveTo(hx + 6, hy + 8); c.quadraticCurveTo(hx + 13, hy + 9 + a * 6, hx + 19 - a * 2, hy + 6 + a * 7); c.quadraticCurveTo(hx + 12, hy + 12 + a * 5, hx + 4, hy + 9.5); c.fill();
+  c.fillStyle = '#6a1810'; c.beginPath(); c.moveTo(hx + 20, hy + 4.6); c.lineTo(hx + 8, hy + 7.4); c.lineTo(hx + 18.4 - a * 2, hy + 6.4 + a * 6.4); c.closePath(); c.fill();
+  c.fillStyle = '#fffaf0'; for (const [x, y, d] of [[hx + 18, hy + 5, 1], [hx + 14.6, hy + 5.8, 1], [hx + 16.4 - a * 1.6, hy + 6.6 + a * 5.4, -1]]) { c.beginPath(); c.moveTo(x - 1.2, y); c.lineTo(x + 1.2, y); c.lineTo(x, y + (2.6 + a * 1.4) * d); c.fill(); }
+}
+
+/* ----- 旋龟：如龟而鸟首虺尾，其音如判木 ----- */
+ART.xuangui = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 1.6) * .8, S1 = FX(s, '#4a9a88', '#f0a090'), S2 = FX(s, '#1f5e58', '#b85a48'), S3 = FX(s, '#0e2c30', '#6a2018'), Sk = FX(s, '#7c9a74', '#c88070'), SkD = FX(s, '#30493c', '#7a3020'), Gd = 'rgba(232,190,90,.9)', Bk = '#ecbc4c', Rd = '#d8402a';
+  shadow(0, 30, 46, 6.5);
+  c.save(); c.translate(a * 6, 0);
+  // 虺尾：一条蛇，翘着头吐信
+  const tw = Math.sin(t * 2) * 3, tp = cPts(-30, 8, -50, 18, -62, -4 + tw, -47, -20 + tw, 16);
+  brushP(tp, u => 11 - u * 5, 'rgba(10,30,30,.5)'); brushP(tp, W_TAPER(8.6, 4.4), lgrad(-30, 8, -47, -20, [[0, SkD], [1, Sk]]));
+  for (let i = 2; i < 15; i += 2) band(tp, i, 3.6 - i * .12, 1.8, Gd);
+  ovl(-45, -22 + tw, 5.4, 3.8, -.7, Sk); ovl(-43.4, -24 + tw, 1, 1, 0, '#1a0c08');
+  c.strokeStyle = Rd; c.lineWidth = .9; c.beginPath(); c.moveTo(-41.5, -25.5 + tw); c.lineTo(-37, -29 + tw); c.lineTo(-34.5, -28.6 + tw); c.moveTo(-37, -29 + tw); c.lineTo(-35.6, -31.6 + tw); c.stroke();
+  // 远侧腿
+  for (const [x, k] of [[-18, -2], [17, 2]]) { brushP(qPts(x, 8, x + k, 19, x + k * .5, 27, 6), W_TAPER(10, 7.4), SkD); ovl(x + k * .5 + 1, 28.6, 5.6, 2.2, 0, SkD); }
+  // 壳
+  c.fillStyle = rgrad(-9, -19, 4, 50, [[0, S1], [.55, S2], [1, S3]]); c.beginPath(); c.moveTo(-38, 9); c.bezierCurveTo(-37, -17, -19, -32 + br, 0, -32 + br); c.bezierCurveTo(19, -32 + br, 35, -17, 36, 9); c.closePath(); c.fill();
+  c.save(); c.clip(); c.strokeStyle = Gd; c.lineWidth = 1.3; c.lineJoin = 'round';
+  for (const [hx0, hy0] of [[-9, -22], [9, -22], [-27, -8], [-9, -8], [9, -8], [27, -8], [-18, 6], [0, 6], [18, 6], [-36, 6], [36, 6]]) { c.beginPath(); for (let i = 0; i < 6; i++) { const an = i * TAU / 6, x = hx0 + Math.cos(an) * 9.4, y = hy0 + br + Math.sin(an) * 8.2; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.stroke(); yunqi(hx0, hy0 + br, 2.8, 2.4, 1, 'rgba(150,220,200,.55)', .9, 1); }
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.ellipse(-12, -22, 16, 6, -.4, 0, TAU); c.fill();
+  c.restore();
+  // 壳沿
+  const rim = qPts(-39, 8.5, -1, 15.5, 37, 8.5, 14); brushP(rim, () => 6.4, '#3a2a14'); brushP(rim, () => 4.4, lgrad(-39, 0, 37, 0, [[0, '#a8823a'], [.5, '#e6c06a'], [1, '#a8823a']]));
+  for (let i = 1; i < 14; i += 2) ovl(rim[i][0], rim[i][1], 1.3, 1.3, 0, '#5a3e16');
+  // 近侧腿
+  for (const [x, k, f] of [[-25, -2, 0], [23, 3, 1]]) { const px = x + k * .8 + (f ? a * 5 : 0), py = 27.4 - (f ? a * 4 : 0); brushP(qPts(x, 10, x + k, 20, px, py, 6), W_TAPER(12, 8.6), lgrad(x, 8, x, 28, [[0, Sk], [1, SkD]])); ovl(px + 1.2, py + 1.4, 6.6, 2.5, 0, SkD); claws(px + 3, py + 1, .9, '#f4e8cc'); }
+  // 颈和鸟首
+  const hx = 47 + a * 5, hy = -18 - a * 2 + br, np = cPts(29, 5, 42, 6, 40, -8, hx - 3, hy + 3, 10);
+  brushP(np, u => 13 - u * 4, 'rgba(10,30,30,.5)'); brushP(np, W_TAPER(11, 7.4), lgrad(29, 5, hx, hy, [[0, SkD], [1, Sk]]));
+  for (let i = 2; i < 9; i += 2) band(np, i, 4, 1.2, 'rgba(20,40,34,.5)');
+  for (let i = 0; i < 3; i++) tuft(hx - 3 + i * 2, hy - 5, -2.4 + i * .35, 8 - i, 2.6, i === 1 ? Rd : S2, .25);
+  ovl(hx, hy, 7.6, 6.6, 0, SkD); ovl(hx + .4, hy - .6, 6.6, 5.4, 0, Sk);
+  c.fillStyle = Bk; c.beginPath(); c.moveTo(hx + 4.6, hy - 3.6); c.quadraticCurveTo(hx + 13, hy - 4, hx + 15.5, hy + 2.4 - a); c.quadraticCurveTo(hx + 13.4, hy + 5 - a, hx + 12.6, hy + 1.6); c.quadraticCurveTo(hx + 9, hy + .6, hx + 5, hy + 1); c.fill();
+  c.fillStyle = '#c99a34'; c.beginPath(); c.moveTo(hx + 5, hy + 1.4); c.quadraticCurveTo(hx + 9, hy + 1.6 + a * 2, hx + 11.6, hy + 2.6 + a * 3.4); c.quadraticCurveTo(hx + 8, hy + 4.4 + a * 2, hx + 4.4, hy + 3.6); c.fill();
+  eyeRound(hx + 1.8, hy - 1.6, 2.3, s.st ? '#d8d0c0' : '#f08a2a', '#140e0c');
+  c.restore();
+  if (s.st) stunStars(47 + a * 10, -36, t);
+};
+
+/* ----- 蛊雕：如雕而有角，其音如婴儿，食人 ----- */
+ART.gudiao = (s, t) => {
+  const a = s.atk || 0, bob = Math.sin(t * 2.6) * 1.6, D = FX(s, '#221916', '#6a2018'), M = FX(s, '#5c4130', '#a04030'), L = FX(s, '#a07c54', '#c87058'), Cr = '#eadfc4', Gd = '#ecbc4c', Hn = '#efe2c4', Rd = '#d23a22';
+  const ST = [[0, D], [.45, M], [.8, L], [1, Cr]], fl = Math.sin(t * 2.6) * .13 + a * .4;
+  shadow(0, 30, 34, 5.5);
+  c.save(); c.translate(a * 8, bob - 4 - a * 4); c.rotate(a * .16);
+  featherFan(-13, 6, 2.25, .75, 6, 36, 9.5, [[0, D], [.55, M], [.86, Cr], [1, D]], .06);
+  featherFan(-4, -14, -1.72 - fl, -.95, 8, 60, 12.5, ST);
+  // 腿和爪：往前探
+  for (const [x, f] of [[-2, 0], [7, 1]]) { const kx = x + 5 + a * 5, ky = 19 - a * 2, px = x + 4 + a * (9 + f * 3), py = 30 - bob + 4 - a * 5 - (f ? 0 : 0);
+    brushP(qPts(x, 8, x + 3, 14, kx, ky, 6), W_TAPER(9.5, 4.4), f ? M : D); c.strokeStyle = Gd; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(kx, ky); c.lineTo(px, py - 2); c.stroke();
+    for (const dx of [-5, 0, 5.5]) brushP(qPts(px, py - 2.4, px + dx * .8, py - 2.6, px + dx, py + 1.4, 5), W_TAPER(2.4, .5), dx ? Gd : '#c99a34'); }
+  // 身子
+  blob([-16, 6, -18, -8, -8, -22, 4, -22, 14, -22, 20, -10, 17, 2, 14, 12, 4, 16, -4, 15, -10, 14, -15, 11, -16, 6], lgrad(-4, -22, 8, 16, [[0, M], [.55, L], [1, Cr]]));
+  c.fillStyle = 'rgba(40,26,18,.6)'; for (let j = 0; j < 4; j++) for (let i = 0; i < 4 - (j > 2 ? 1 : 0); i++) { const x = 3 + i * 4.4 - j * 1.6 + (j % 2) * 2.2, y = -8 + j * 5 + i * .6; c.beginPath(); c.moveTo(x - 1.8, y); c.lineTo(x + 1.8, y); c.lineTo(x, y + 2.8); c.fill(); }
+  featherFan(-2, -10, -2.22 - fl * 1.2, -1.0, 9, 66, 13.5, ST);
+  c.fillStyle = lgrad(-10, -16, 6, 0, [[0, D], [1, M]]); c.beginPath(); c.ellipse(-3, -9, 11, 7, -.55, 0, TAU); c.fill(); yunqi(-3, -9, 4.2, 2.4, 1, JR, 1.3, 1.1);
+  // 颈、头、角
+  const hx = 22 + a * 3, hy = -31;
+  brushP(qPts(9, -15, 15, -24, hx - 2, hy + 3, 8), W_TAPER(16, 10.5), lgrad(8, -14, hx, hy, [[0, M], [1, D]]));
+  for (let i = 0; i < 6; i++) tuft(hx - 5, hy - 4 + i * 2.6, Math.PI + .5 - i * .16, 10 - i * .6, 3.2, i % 2 ? D : M, .12);
+  brushP(qPts(hx - 1, hy - 6, hx + 1, hy - 22, hx + 12, hy - 28, 10), W_TAPER(5.6, .6), lgrad(hx, hy - 6, hx + 12, hy - 28, [[0, '#8a7a62'], [.5, Hn], [.85, Hn], [1, Rd]]));
+  for (const u of [.25, .45, .65]) { const y = hy - 6 - u * 20, x = hx - .5 + u * u * 12; brushP(qPts(x - 2.4, y + .6, x, y - .6, x + 2.4, y + .4, 4), W_LEAF(1), 'rgba(90,70,50,.6)'); }
+  ovl(hx, hy, 9.6, 8.6, 0, D); ovl(hx + 1, hy - 1.4, 8, 6.4, 0, M);
+  c.fillStyle = Gd; c.beginPath(); c.moveTo(hx + 6, hy - 4.4); c.quadraticCurveTo(hx + 17, hy - 5, hx + 20, hy + 3.4 - a); c.quadraticCurveTo(hx + 18.6, hy + 8 - a, hx + 16, hy + 3.6); c.quadraticCurveTo(hx + 11, hy + 1.6, hx + 6.4, hy + 1.8); c.fill();
+  c.fillStyle = '#c99a34'; c.beginPath(); c.moveTo(hx + 6.4, hy + 2.2); c.quadraticCurveTo(hx + 11, hy + 2.6 + a * 2.4, hx + 15, hy + 4.4 + a * 4.4); c.quadraticCurveTo(hx + 10, hy + 6.4 + a * 3, hx + 5.4, hy + 4.6); c.fill();
+  ovl(hx + 9.6, hy - 2.4, 1.4, .9, 0, '#3a2a14');
+  if (a > .2) glow(hx + 3.6, hy - 2, 7, `rgba(255,84,40,${a * .7})`);
+  eyeAlmond(hx + 3.6, hy - 2, 3.2, 1.8, .22, s.st ? '#c8b8a8' : '#f0b030', '#140e0c');
+  brushP(qPts(hx - 2, hy - 5.6, hx + 3.6, hy - 5.8, hx + 8.4, hy - 3, 6), W_TAPER(2.6, .8), '#120a08');
+  c.restore();
+  if (s.st) stunStars(24 + a * 8, -66, t);
+};
+
+/* ----- 毕方：如鹤，一足，赤文青质而白喙，见则其邑有讹火 ----- */
+ART.bifang = (s, t) => {
+  const a = s.atk || 0, bob = Math.sin(t * 2.2) * 1.4, Q1 = FX(s, '#66beb4', '#f0b0a0'), Q2 = FX(s, '#22827e', '#c06a58'), Q3 = FX(s, '#104852', '#7a2a20'), Rd = '#d8402a', Or = '#f4a43c', Wt = '#fcf7ec', Gd = '#ecbc4c';
+  const ST = [[0, Q3], [.4, Q2], [.66, Q1], [.84, Or], [1, Rd]], fl = Math.sin(t * 2.2) * .12 + a * .5;
+  shadow(2, 30, 24, 4.6); glow(0, -16, 56, 'rgba(246,150,60,.15)');
+  // 一足
+  c.strokeStyle = Rd; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 3; c.beginPath(); c.moveTo(1 + a * 6, 6 + bob - a * 3); c.lineTo(6 + a * 3, 18); c.lineTo(3, 28.4); c.stroke(); c.lineWidth = 2; c.beginPath(); c.moveTo(3, 28.4); c.lineTo(10, 29); c.moveTo(3, 28.4); c.lineTo(-3, 29.2); c.moveTo(3, 28.4); c.lineTo(6.5, 30.4); c.stroke();
+  c.save(); c.translate(a * 6, bob - a * 3);
+  featherFan(-14, 0, 2.3, .75, 6, 42, 9.5, ST, .1);
+  featherFan(-4, -14, -1.85 - fl, -.9, 7, 54, 11.5, ST);
+  blob([-17, -4, -17, -15, -5, -22, 6, -20, 16, -18, 20, -8, 17, 0, 14, 8, 2, 11, -6, 9, -13, 7, -17, 2, -17, -4], lgrad(0, -22, 4, 11, [[0, Q1], [.5, Q2], [1, Q3]]));
+  // 赤文：身上一朵朵小火
+  for (const [x, y, an] of [[-9, -7, -2.2], [-2, -2, -2], [6, -8, -1.9], [-3, -14, -2.3], [9, 0, -1.8], [-11, 1, -2.1]]) { tuft(x, y, an, 6.5, 2.8, Rd, .32); tuft(x + .6, y - .4, an, 3.6, 1.4, Or, .32); }
+  featherFan(-2, -11, -2.32 - fl * 1.2, -.95, 8, 60, 12.5, ST);
+  c.fillStyle = lgrad(-10, -17, 6, -2, [[0, Q3], [1, Q2]]); c.beginPath(); c.ellipse(-3, -10, 10.5, 6.6, -.55, 0, TAU); c.fill(); yunqi(-3, -10, 4, 2.4, 1, 'rgba(244,164,60,.95)', 1.3, 1.1);
+  // 长颈
+  const hx = 21 + a * 5, hy = -48 - a * 2, np = cPts(12, -14, 25, -22, 7, -36, hx - 2, hy + 2, 14);
+  brushP(np, u => 10.6 - u * 4.4, 'rgba(10,40,46,.5)'); brushP(np, W_TAPER(9, 5.2), lgrad(12, -14, hx, hy, [[0, Q2], [1, Q1]]));
+  for (const i of [3, 6, 9]) band(np, i, 3.4 - i * .12, 1.6, Rd);
+  // 头：丹顶，白喙
+  for (let i = 0; i < 3; i++) tuft(hx - 3, hy - 3, -2.5 + i * .3 + Math.sin(t * 5 + i) * .08, 11 - i * 2, 3, i === 1 ? Or : Rd, .2);
+  ovl(hx, hy, 6.2, 5.6, 0, Q3); ovl(hx + .4, hy - .4, 5.2, 4.6, 0, Q1); ovl(hx - .4, hy - 3.8, 4.4, 2.4, -.15, Rd);
+  c.fillStyle = Wt; c.beginPath(); c.moveTo(hx + 4, hy - 2.6); c.lineTo(hx + 27, hy + 1 - a * 1.6); c.lineTo(hx + 4.6, hy + 1.2); c.fill();
+  c.fillStyle = '#ddd2bc'; c.beginPath(); c.moveTo(hx + 4.6, hy + 1); c.lineTo(hx + 23, hy + 2 + a * 3.4); c.lineTo(hx + 4, hy + 3); c.fill();
+  eyeRound(hx + 1.6, hy - .8, 2, s.st ? '#d8d0c0' : '#f0b030', '#140e0c');
+  if (a > .15) { const qx = hx + 28, qy = hy + 1; glow(qx, qy, 6 + a * 8, 'rgba(255,170,70,.7)'); for (let i = 0; i < 3; i++) tuft(qx, qy, -.3 + (i - 1) * .5 + Math.sin(t * 9 + i) * .15, 6 + a * 8, 3, i === 1 ? '#fff0c0' : Or, .1); }
+  c.restore();
+  if (s.st) stunStars(22 + a * 8, -64, t);
+};
+
+/* ----- 狰：如赤豹，五尾一角，其音如击石 ----- */
+ART.zheng = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2) * 1, R1 = FX(s, '#ee6e3e', '#ffb49a'), R2 = FX(s, '#c43c1e', '#d8644a'), R3 = FX(s, '#7c1c10', '#8a2a1c'), Cr = '#f8e6c0', Sp = 'rgba(70,14,8,.82)', Hn = '#efe2c4', Gd = '#ecbc4c';
+  shadow(-2, 30, 40, 6);
+  c.save(); c.translate(a * 10, -a * 2);
+  // 五尾
+  for (const i of [0, 4, 1, 3, 2]) { const u = i / 4, an = -2.78 + u * 1.3 + Math.sin(t * 1.6 + i) * .05, L = 54 + Math.sin(u * Math.PI) * 10, sw = Math.sin(t * 2 + i * 1.2) * 4, dx = Math.cos(an), dy = Math.sin(an), nx = -dy, ny = dx, cu = (u < .5 ? -1 : 1) * (9 - Math.abs(u - .5) * 6), bx = -28, by = -7;
+    const p = cPts(bx, by, bx + dx * L * .35 - nx * cu * .6, by + dy * L * .35 - ny * cu * .6, bx + dx * L * .7 + nx * (cu + sw), by + dy * L * .7 + ny * (cu + sw), bx + dx * L, by + dy * L, 18);
+    brushP(p, v => W_PLUME(11.5)(v) + 2, 'rgba(70,20,10,.6)'); brushP(p, W_PLUME(11.5), lgrad(bx, by, p[18][0], p[18][1], [[0, R3], [.4, R2], [.78, R1], [1, Cr]]));
+    for (let j = 4; j < 15; j += 3) ovl(p[j][0], p[j][1], 2.2, 1.5, j, Sp); brushP(p.slice(14), W_TAPER(2.2, .2), Gd); }
+  leg(-20, 2, -31, 14, -28, 28, 8, R3); leg(15, 2, 25, 12, 22 + a * 6, 28 - a * 6, 7.5, R3);
+  // 身子
+  blob([-32, -6, -34, -19, -14, -24 + br, 0, -22 + br, 12, -24 + br, 25, -22, 26, -8, 26, 2, 16, 8, 6, 8, -4, 9.5, -12, 5, -20, 7, -27, 8, -32, 3, -32, -6], lgrad(0, -24, 0, 9, [[0, R1], [.5, R2], [1, R3]]));
+  c.strokeStyle = Sp; c.lineWidth = 1.5; c.lineCap = 'round'; for (const [x, y, r, r0] of [[-24, -13, 2.8, 0], [-16, -17, 2.4, 2], [-17, -7, 2.6, 4], [-8, -14.5, 2.8, 1], [-7, -4, 2.2, 3], [1, -16, 2.4, 5], [2, -6.5, 2.6, 0], [10, -13, 2.2, 2], [-26, -3, 2.2, 4], [9, -2, 2, 1]]) { c.beginPath(); c.arc(x, y, r, r0, r0 + 4.4); c.stroke(); }
+  brushP(qPts(-18, 6.6, -4, 9.2, 12, 6.8, 8), W_LEAF(1.6), 'rgba(248,230,192,.7)');
+  yunqi(-23, -7, 5.2, 2.4, 1, 'rgba(248,230,192,.92)', 1.4, 1.2); yunqi(15, -10, 4.8, 2.4, 1, 'rgba(248,230,192,.92)', 1.3, 1.2);
+  leg(-26, 2, -18, 14, -30 + a * 4, 28.5, 10, R2); claws(-29 + a * 4, 28, .95, Cr);
+  const fx2 = 25 + a * 14, fy2 = 28.5 - a * 14; leg(19, 2, 28 + a * 6, 11 - a * 4, fx2, fy2, 9, R2); claws(fx2 + 1, fy2 - .5, 1.05, Cr);
+  // 头：一角往前挑
+  const hx = 31 + a * 4, hy = -28 + br;
+  brushP(qPts(16, -14, 21, -22, hx - 3, hy + 4, 8), W_TAPER(19, 13.5), lgrad(13, -10, hx, hy, [[0, R2], [1, R1]]));
+  for (let i = 0; i < 6; i++) tuft(hx - 8 + i * 1.2, hy + 4 + i * 1.8, 2.3 - i * .14, 9, 3.4, i % 2 ? R1 : Cr, .16);
+  for (const [ex, ey] of [[hx - 6.5, hy - 9], [hx + .5, hy - 11.5]]) { ovl(ex, ey, 4.4, 5, -.3, R3); ovl(ex + .4, ey + .6, 2.6, 3.2, -.3, Cr); }
+  c.fillStyle = lgrad(hx, hy - 13, hx, hy + 10, [[0, R1], [1, R2]]); c.beginPath(); c.moveTo(hx - 9, hy + 3); c.bezierCurveTo(hx - 10, hy - 9, hx + 2, hy - 13, hx + 9, hy - 8); c.bezierCurveTo(hx + 14, hy - 6, hx + 19, hy - 2.6, hx + 21, hy + 1.6); c.bezierCurveTo(hx + 19, hy + 6, hx + 12, hy + 8.5, hx + 4, hy + 9.5); c.bezierCurveTo(hx - 5, hy + 10, hx - 9, hy + 8, hx - 9, hy + 3); c.fill();
+  c.fillStyle = Cr; c.beginPath(); c.moveTo(hx + 8, hy + .6); c.bezierCurveTo(hx + 13, hy - 2.6, hx + 19, hy - 1.6, hx + 21, hy + 1.8); c.bezierCurveTo(hx + 18, hy + 5.4, hx + 12, hy + 7.6, hx + 7, hy + 7.4); c.bezierCurveTo(hx + 6, hy + 5, hx + 6.4, hy + 2.4, hx + 8, hy + .6); c.fill();
+  brushP(qPts(hx + 2, hy - 10, hx + 7, hy - 30, hx + 23, hy - 31, 12), W_TAPER(6.6, .6), lgrad(hx + 2, hy - 10, hx + 23, hy - 31, [[0, '#8a7a62'], [.45, Hn], [.85, Hn], [1, Gd]]));
+  for (const u of [.2, .38, .56]) { const x = hx + 2.6 + u * 9, y = hy - 10 - u * 26; brushP(qPts(x - 2.8, y + 1.2, x, y - .4, x + 2.6, y - .2, 4), W_LEAF(1.1), 'rgba(90,70,50,.6)'); }
+  eyeAlmond(hx + 8.6, hy - 3.4, 3.6, 1.9, -.25, s.st ? '#d8d0c0' : '#f8d040', '#140e10', true);
+  brushP(qPts(hx + 3, hy - 6.6, hx + 9, hy - 7.6, hx + 14, hy - 4.6, 6), W_TAPER(2.4, .8), '#3a0e08');
+  for (const [x, y] of [[hx + 3, hy - 9], [hx - 2, hy - 5], [hx - 4, hy + 1]]) ovl(x, y, 1.3, .9, .4, Sp);
+  ovl(hx + 20.6, hy + 1.6, 1.7, 1.4, 0, '#2a1a14');
+  maw(hx, hy, a, Cr);
+  c.restore();
+  if (s.st) stunStars(31 + a * 10, -62, t);
+};
+
+/* ----- 精卫：如乌，文首，白喙，赤足，常衔西山之木石以堙于东海 ----- */
+ART.jingwei = (s, t) => {
+  const a = s.atk || 0, bob = Math.sin(t * 3.4) * 2.2, fl = Math.sin(t * 6.8) * .26 + a * .4, K1 = FX(s, '#6a7cb0', '#f0b0a0'), K2 = FX(s, '#2c3660', '#c06a58'), K3 = FX(s, '#11152c', '#7a2a20'), Wt = '#fcf7ec', Rd = '#d8402a', Gd = '#ecbc4c';
+  const ST = [[0, K3], [.5, K2], [.82, K1], [1, '#b4d0e6']];
+  shadow(0, 30, 22, 4, .15);
+  c.save(); c.translate(a * 8, bob - 10 - a * 3);
+  featherFan(-13, 3, 2.7, .6, 5, 32, 8.5, [[0, K3], [.7, K2], [1, K1]], .06);
+  featherFan(-3, -8, -1.68 - fl, -.95, 7, 46, 10.5, ST);
+  // 赤足，收着
+  c.strokeStyle = Rd; c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(0, 8); c.lineTo(-3, 13.5); c.lineTo(-8.5, 14); c.moveTo(-3, 13.5); c.lineTo(-7, 16.4); c.moveTo(6, 8); c.lineTo(4, 14); c.lineTo(-1.5, 15); c.moveTo(4, 14); c.lineTo(0, 17); c.stroke();
+  blob([-16, 0, -15, -8, -4, -11, 6, -10, 14, -9, 18, -3, 15, 3, 10, 9, -1, 9, -8, 8, -14, 6, -16, 3, -16, 0], lgrad(0, -11, 0, 9, [[0, K1], [.4, K2], [1, K3]]));
+  c.strokeStyle = 'rgba(180,208,230,.35)'; c.lineWidth = .8; for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(3 + i * 3.8 - j * 2, -1 + j * 4 + i * .5, 2.4, .2, 2.7); c.stroke(); }
+  featherFan(-1, -5, -2.28 - fl * 1.2, -1.0, 8, 52, 11.5, ST);
+  c.fillStyle = lgrad(-9, -10, 5, 2, [[0, K3], [1, K2]]); c.beginPath(); c.ellipse(-2, -4, 9.5, 6, -.55, 0, TAU); c.fill(); yunqi(-2, -4, 3.6, 2.4, 1, 'rgba(236,188,76,.92)', 1.2, 1.1);
+  // 文首：头上几道白纹
+  const hx = 21 + a * 2, hy = -10;
+  brushP(qPts(12, -5, 16, -8, hx - 2, hy + 2, 6), W_TAPER(11, 8), K2);
+  ovl(hx, hy, 7.8, 7.2, 0, K3); ovl(hx + .5, hy - .6, 6.6, 5.8, 0, K2);
+  for (let i = 0; i < 3; i++) brushP(qPts(hx - 4.6 + i * 2.8, hy - 6.6, hx - 2.6 + i * 2.8, hy - 3.6, hx - 3.4 + i * 2.8, hy - .2, 4), W_LEAF(1.4), Wt);
+  for (let i = 0; i < 3; i++) tuft(hx - 4 + i * 1.6, hy - 6, -2.5 + i * .3, 7 - i, 2.2, i === 1 ? '#b4d0e6' : K3, .25);
+  c.fillStyle = Wt; c.beginPath(); c.moveTo(hx + 5.6, hy - 2.8); c.lineTo(hx + 17, hy + .2); c.lineTo(hx + 6, hy + 1); c.fill();
+  c.fillStyle = '#ddd2bc'; c.beginPath(); c.moveTo(hx + 6, hy + 1.2); c.lineTo(hx + 15, hy + 1.4 + a * 2); c.lineTo(hx + 5.4, hy + 3.4); c.fill();
+  // 衔着一截带叶的枝和一粒石子
+  if (a < .6) { brushP(qPts(hx + 9, hy + 3.6, hx + 15, hy - .6, hx + 23, hy - 3.4, 6), W_TAPER(1.8, .9), '#6a4a2a'); brushP(qPts(hx + 20, hy - 2.4, hx + 24, hy - 8, hx + 27, hy - 7.4, 6), W_LEAF(3.4), '#5a9a5a'); brushP(qPts(hx + 17, hy - 1.2, hx + 19, hy - 6, hx + 22, hy - 6.6, 6), W_LEAF(2.6), '#7ab46a');
+    ovl(hx + 12.4, hy + 3.6, 3.4, 2.7, .3, '#4a453f'); ovl(hx + 11.8, hy + 3, 2.4, 1.8, .3, '#9a9488'); }
+  eyeRound(hx + 2.4, hy - 1.2, 2.3, s.st ? '#d8d0c0' : '#e8552f', Gd);
+  c.restore();
+  if (s.st) stunStars(22 + a * 8, -34 + bob, t);
+};
+
+/* ----- 化蛇：人面而豺身，鸟翼而蛇行，其音如叱呼，见则其邑大水 ----- */
+ART.huashe = (s, t) => {
+  const a = s.atk || 0, sw = Math.sin(t * 1.8) * 2.5, F1 = FX(s, '#c0a27a', '#f0b0a0'), F2 = FX(s, '#806448', '#c06a58'), F3 = FX(s, '#3e2e24', '#7a2a20'), B1 = '#a4cce0', B2 = '#4a7e9e', B3 = '#1c3a56', Sc = '#3c6c72', Wt = '#f8f3e8';
+  const ST = [[0, B3], [.45, B2], [.8, B1], [1, Wt]], fl = Math.sin(t * 2) * .1 + a * .45;
+  shadow(-6, 30, 44, 6);
+  // 脚下的水
+  c.strokeStyle = 'rgba(90,160,196,.55)'; c.lineWidth = 1.3; for (let i = 0; i < 3; i++) { const r = 24 + i * 11 + (t * 5 % 11); c.globalAlpha = Math.max(0, 1 - (r - 24) / 36); c.beginPath(); c.ellipse(-8, 30, r, r * .12, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1;
+  c.save(); c.translate(a * 8, 0);
+  // 蛇身：从胯往后拖，盘一道，尾尖翘着
+  const p = [].concat(cPts(-12, 4, -26, 30, -44, 32, -52, 20, 10), cPts(-52, 20, -60, 6, -40, 0 + sw, -46, -16 + sw, 10).slice(1)), n = p.length - 1, wf = u => 15 * (1 - u * .8) + 1;
+  brushP(p, u => wf(u) + 2.6, 'rgba(14,30,36,.55)'); brushP(p, wf, lgrad(-12, 4, -46, -16, [[0, F2], [.3, Sc], [1, '#74aaa8']]));
+  for (let i = 3; i < n - 1; i += 2) band(p, i, wf(i / n) / 2 - 1, 1.3, 'rgba(226,240,235,.4)');
+  tuft(-46, -16 + sw, -1.8, 7, 2.6, '#74aaa8', .2);
+  featherFan(-6, -14, -1.82 - fl, -.9, 7, 52, 11.5, ST);
+  leg(12, 4, 17, 16, 13 - a * 4, 28, 6.6, F3);
+  // 豺身：前半截
+  blob([-20, 4, -22, -10, -8, -19, 4, -19, 14, -20, 22, -13, 22, -2, 22, 6, 14, 10, 6, 10, -4, 11.5, -14, 12, -20, 9, -20, 4], lgrad(0, -20, 0, 12, [[0, F1], [.5, F2], [1, F3]]));
+  for (let i = 0; i < 7; i++) tuft(-18 + i * 5, -15 - Math.sin(i / 6 * Math.PI) * 3.4, -2.3 + i * .12, 7, 2.8, F3, .14);
+  brushP(qPts(-12, 10.4, 0, 12.4, 12, 9.4, 8), W_LEAF(1.4), 'rgba(236,216,180,.55)');
+  featherFan(-4, -11, -2.3 - fl * 1.2, -.95, 8, 58, 12.5, ST);
+  c.fillStyle = lgrad(-11, -16, 5, -2, [[0, B3], [1, B2]]); c.beginPath(); c.ellipse(-4, -10, 10.5, 6.6, -.55, 0, TAU); c.fill(); yunqi(-4, -10, 4, 2.4, 1, 'rgba(236,188,76,.92)', 1.3, 1.1);
+  const fx2 = 20 + a * 12, fy2 = 28.5 - a * 10; leg(17, 4, 23 + a * 6, 14, fx2, fy2, 7.8, F2); claws(fx2 + 1, fy2 - .5, .9, Wt);
+  yunqi(15, -4, 4.2, 2.4, 1, JR, 1.2, 1.1);
+  // 颈、披发、人面
+  const hx = 28 + a * 3, hy = -31 + sw * .4;
+  brushP(qPts(15, -12, 19, -21, hx - 4, hy + 6, 8), W_TAPER(16, 10), lgrad(13, -8, hx, hy, [[0, F2], [1, F1]]));
+  for (let i = 0; i < 8; i++) tuft(hx - 5, hy - 9 + i * 2.6, Math.PI + .5 - i * .16 + Math.sin(t * 2 + i) * .07, 22 - i * 1.5, 4.2, i % 2 ? '#1a1a24' : '#2c364c', .14);
+  for (const dx of [-5, 1]) { c.fillStyle = F3; c.beginPath(); c.moveTo(hx + dx - 2.6, hy - 9); c.quadraticCurveTo(hx + dx - 2, hy - 18, hx + dx + 1.4, hy - 21); c.quadraticCurveTo(hx + dx + 3.6, hy - 15, hx + dx + 3, hy - 9.6); c.fill(); }
+  c.fillStyle = lgrad(hx - 8, hy - 10, hx + 10, hy + 12, [[0, '#f8ecd4'], [1, '#d8bc94']]); c.beginPath(); c.moveTo(hx - 8, hy - 6); c.bezierCurveTo(hx - 6, hy - 14, hx + 8, hy - 14, hx + 11, hy - 4); c.bezierCurveTo(hx + 13, hy + 2, hx + 10, hy + 9, hx + 5, hy + 12); c.bezierCurveTo(hx - 1, hy + 14, hx - 8, hy + 8, hx - 8, hy - 6); c.fill();
+  brushP(qPts(hx - 8, hy - 6, hx - 7, hy + 6, hx + 2, hy + 13, 8), W_LEAF(1.4), 'rgba(100,70,50,.55)');
+  brushP(qPts(hx - 7, hy - 9, hx + 1, hy - 14.6, hx + 10, hy - 8, 8), W_LEAF(3), '#1a1a24');
+  for (const ex of [hx + 1, hx + 7.5]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, hy - 2, 2.6, s.st ? .4 : 1.2 + a * .6, 0, 0, TAU); c.fill(); if (!s.st) ovl(ex + .4, hy - 2, 1.1, 1.2 + a * .4, 0, '#2a6a8a'); }
+  brushP(qPts(hx - 2, hy - 4.4, hx + 1, hy - 5.6, hx + 3.6, hy - 4.2, 5), W_LEAF(1.2), '#1a1a24'); brushP(qPts(hx + 5, hy - 4.4, hx + 7.6, hy - 5.6, hx + 10.4, hy - 3.8, 5), W_LEAF(1.2), '#1a1a24');
+  ovl(hx + 4.4, hy - 8, 1.2, 1.6, 0, '#3a8ab0');
+  brushP(qPts(hx + 4.6, hy - 1, hx + 6, hy + 2.6, hx + 4.4, hy + 3.4, 5), W_TAPER(.9, .5), 'rgba(120,70,50,.7)');
+  brushP(qPts(hx + 2, hy + 6.6, hx + 5, hy + 7.6 + a * 2.2, hx + 8, hy + 6.4, 5), W_LEAF(1.3 + a * 2.2), '#a82a1c');
+  c.restore();
+  if (s.st) stunStars(28 + a * 8, -58, t);
+};
+
+/* ----- 凤皇：如鸡，五采而文，自歌自舞，见则天下安宁 ----- */
+ART.fenghuang = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2) * 1.2, R1 = FX(s, '#f4903c', '#ffc8a8'), R2 = FX(s, '#d8402a', '#e8785a'), R3 = FX(s, '#8a1c10', '#a03a28'), Y = '#f8d468', Gd = '#ecbc4c', Q = '#2f9a92', Bl = '#1f6480';
+  const ST = [[0, R3], [.35, R2], [.62, Y], [.84, Q], [1, Bl]], fl = Math.sin(t * 2) * .1 + a * .5, TC = ['#d8402a', '#f4903c', '#f8d468', '#2f9a92', '#1f6480'];
+  shadow(-8, 30, 42, 6); glow(-4, -20, 74, 'rgba(250,190,90,.2)');
+  c.save(); c.translate(a * 6, -a * 4);
+  // 五条长尾，五采，各带一只翎眼
+  for (const i of [0, 4, 1, 3, 2]) { const u = i / 4, sw = Math.sin(t * 1.6 + i * 1.1) * 4, p = cPts(-15, -2, -38, -30 + u * 16, -66 + sw, -40 + u * 50, -80 + sw * 1.5 + u * 12, -14 + u * 44, 22);
+    brushP(p, v => W_PLUME(9.5)(v) + 1.8, 'rgba(90,24,12,.55)'); brushP(p, W_PLUME(9.5), lgrad(-15, -2, p[22][0], p[22][1], [[0, R3], [.3, R2], [.72, TC[i]], [1, Y]]));
+    brushP(p.slice(2, 19), W_LEAF(1), 'rgba(255,240,200,.5)');
+    const [ex, ey] = p[19]; ovl(ex, ey, 5.4, 3.8, i, Y); ovl(ex, ey, 3.5, 2.4, i, TC[(i + 3) % 5]); ovl(ex, ey, 1.4, 1.1, i, '#1c1410'); }
+  featherFan(-4, -18, -1.68 - fl, -.9, 8, 58, 12.5, ST);
+  birdLeg(-2, 12, -5, 21, -3, 28.5 + a * 4, Gd, 2.6); birdLeg(8, 12, 9, 21, 11, 28.5 + a * 4, Gd, 2.6);
+  // 身子
+  blob([-18, 0, -18, -12, -6, -20 + br, 6, -18 + br, 18, -16, 24, -4, 20, 6, 16, 14, 4, 16, -5, 14, -13, 11, -18, 6, -18, 0], lgrad(0, -20, 6, 16, [[0, R1], [.5, R2], [1, R3]]));
+  c.strokeStyle = 'rgba(248,212,104,.7)'; c.lineWidth = 1; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(6 + i * 4.6 - j * 2.2, -6 + j * 4.8 + i * .8, 2.8, .2, 2.7); c.stroke(); }
+  featherFan(-2, -13, -2.2 - fl * 1.2, -1.0, 9, 66, 14, ST);
+  c.fillStyle = lgrad(-11, -19, 6, -4, [[0, R3], [1, R2]]); c.beginPath(); c.ellipse(-3, -12, 11.5, 7.2, -.55, 0, TAU); c.fill(); yunqi(-3, -12, 4.6, 2.4, 1, 'rgba(248,212,104,.95)', 1.4, 1.1);
+  // 长颈，昂首
+  const hx = 25 + a * 4, hy = -45 + br - a * 2, np = cPts(13, -12, 27, -20, 11, -34, hx - 2, hy + 3, 14);
+  brushP(np, u => 12.6 - u * 4.5, 'rgba(90,24,12,.5)'); brushP(np, W_TAPER(11, 6.5), lgrad(13, -12, hx, hy, [[0, R2], [.6, R1], [1, Y]]));
+  for (let i = 2; i < 12; i += 2) { const [x, y] = np[i]; tuft(x - 2, y, Math.PI + .9 - i * .04, 6.5, 2.4, i % 4 ? Y : Q, .2); }
+  // 头：三根长冠翎
+  for (let i = 0; i < 3; i++) { const an = -2.2 + i * .42 + Math.sin(t * 2.4 + i) * .06, L = 17 - i * 1.5, ex = hx - 2 + Math.cos(an) * L, ey = hy - 4 + Math.sin(an) * L; brushP(qPts(hx - 2, hy - 4, (hx - 2 + ex) / 2 - 3, (hy - 4 + ey) / 2, ex, ey, 8), W_TAPER(2.4, .8), Gd); ovl(ex, ey, 2.6, 2.6, 0, TC[i + 2]); ovl(ex, ey, 1.1, 1.1, 0, Y); }
+  ovl(hx, hy, 7.2, 6.4, 0, R3); ovl(hx + .4, hy - .6, 6.2, 5.2, 0, R1);
+  brushP(qPts(hx + 3, hy + 4, hx + 4.6, hy + 9, hx + 3, hy + 11.6, 5), W_LEAF(3.2), R2);
+  c.fillStyle = Gd; c.beginPath(); c.moveTo(hx + 5, hy - 3); c.quadraticCurveTo(hx + 13, hy - 3.4, hx + 15, hy + 2 - a); c.quadraticCurveTo(hx + 12, hy + 1.4, hx + 5.6, hy + 1); c.fill();
+  c.fillStyle = '#c99a34'; c.beginPath(); c.moveTo(hx + 5.6, hy + 1.2); c.quadraticCurveTo(hx + 9, hy + 1.6 + a * 2, hx + 12, hy + 2.4 + a * 3); c.quadraticCurveTo(hx + 8, hy + 4 + a * 2, hx + 5, hy + 3.4); c.fill();
+  eyeAlmond(hx + 2.2, hy - 1.4, 2.8, 1.6, -.2, s.st ? '#d8d0c0' : '#2a1a14', '#0e0a08');
+  brushP(qPts(hx - 1, hy - .6, hx - 5, hy - 3, hx - 8, hy - 2, 6), W_TAPER(1.5, .2), Bl);
+  c.restore();
+  if (s.st) stunStars(26 + a * 6, -70, t);
+};
+
+/* ----- 陆吾：虎身而九尾，人面而虎爪，司天之九部及帝之囿时 ----- */
+ART.luwu = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 1.8) * 1, T1 = FX(s, '#f6ca72', '#ffc8a8'), T2 = FX(s, '#dc962e', '#e0785a'), T3 = FX(s, '#8c5416', '#8a2a1c'), Wt = '#fcf5e4', St = '#241810', Gd = '#ecbc4c';
+  shadow(-2, 30, 46, 6.5);
+  c.save(); c.translate(a * 9, 0);
+  // 九尾：虎尾，一道一道的纹，尖上白
+  for (const i of [0, 8, 1, 7, 2, 6, 3, 5, 4]) { const u = i / 8, an = -2.92 + u * 1.55 + Math.sin(t * 1.4 + i * .9) * .04, L = 52 + Math.sin(u * Math.PI) * 12, sw = Math.sin(t * 1.7 + i * 1.3) * 4, dx = Math.cos(an), dy = Math.sin(an), nx = -dy, ny = dx, cu = (u < .5 ? -1 : 1) * (11 - Math.abs(u - .5) * 6), bx = -31, by = -9;
+    const p = cPts(bx, by, bx + dx * L * .34 - nx * cu * .7, by + dy * L * .34 - ny * cu * .7, bx + dx * L * .72 + nx * (cu + sw), by + dy * L * .72 + ny * (cu + sw), bx + dx * L, by + dy * L, 20), wf = v => 4 + 5 * Math.pow(Math.sin(Math.PI * Math.min(1, v * .86 + .1)), .5);
+    brushP(p, v => wf(v) + 2, 'rgba(60,34,10,.6)'); brushP(p, wf, lgrad(bx, by, p[20][0], p[20][1], [[0, T3], [.3, T2], [.84, T1], [1, Wt]]));
+    for (let j = 4; j < 18; j += 3) band(p, j, wf(j / 20) / 2, 2.4, St); }
+  leg(-22, 4, -29, 16, -25, 28, 9.5, T3); leg(16, 4, 14 - a * 4, 16, 16 - a * 6, 28, 9, T3);
+  // 身子
+  blob([-37, -6, -39, -22, -18, -29 + br, 0, -27 + br, 14, -30 + br, 29, -25, 30, -8, 30, 4, 20, 12, 8, 12, -4, 13.5, -14, 10, -24, 12, -33, 12, -37, 5, -37, -6], lgrad(0, -30, 0, 13, [[0, T1], [.5, T2], [1, T3]]));
+  brushP(qPts(-22, 10.4, -4, 13.4, 16, 10.6, 8), W_LEAF(2.6), 'rgba(252,245,228,.75)');
+  for (const [x, l, k] of [[-30, 18, -.35], [-23, 23, -.25], [-15, 25, -.12], [-7, 23, 0], [1, 22, .1], [9, 21, .2], [17, 16, .3]]) brushP(qPts(x, -27 + br + Math.abs(x) * .06, x + k * 9 - 2.5, -27 + l * .5, x + k * 11, -27 + l, 8), W_LEAF(3.4), St);
+  yunqi(-26, -5, 5.6, 2.4, 1, JR, 1.5, 1.2); yunqi(19, -8, 5.2, 2.4, 1, JR, 1.4, 1.2);
+  // 近侧腿：虎爪
+  leg(-29, 4, -21, 17, -30 + a * 3, 28.5, 12.5, T2); claws(-29 + a * 3, 28, 1.15, Wt);
+  const fx2 = 25 + a * 13, fy2 = 28.5 - a * 11; leg(23, 4, 28 + a * 6, 16 - a * 3, fx2, fy2, 12, T2); claws(fx2 + 1, fy2 - .5, 1.2, Wt);
+  for (const [x, y] of [[-24, 14], [-26 + a * 1.5, 20], [26 + a * 5, 13 - a * 3], [26 + a * 9, 19 - a * 7]]) brushP(qPts(x - 4, y - 1, x, y + 1.2, x + 4, y - 1, 4), W_LEAF(2), St);
+  // 颈、一圈鬃、人面
+  const hx = 36 + a * 4, hy = -32 + br;
+  brushP(qPts(20, -18, 26, -25, hx - 4, hy + 4, 8), W_TAPER(23, 17), lgrad(18, -12, hx, hy, [[0, T2], [1, T1]]));
+  for (let i = 0; i < 15; i++) { const an = -3.5 + i * .34, bx = hx + 1 + Math.cos(an) * 9, by = hy + Math.sin(an) * 10; tuft(bx, by, an + Math.sin(t * 2 + i) * .05, 10 + (i % 2) * 3, 4.4, i % 3 === 0 ? Wt : i % 3 === 1 ? T2 : T3, .12); }
+  for (const dx of [-6, 4]) { ovl(hx + dx, hy - 12, 4, 4.4, 0, T3); ovl(hx + dx + .3, hy - 11.6, 2.3, 2.6, 0, '#e8b89a'); }
+  c.fillStyle = lgrad(hx - 8, hy - 10, hx + 10, hy + 12, [[0, '#fbeed2'], [1, '#e0c298']]); c.beginPath(); c.moveTo(hx - 8, hy - 5); c.bezierCurveTo(hx - 7, hy - 14, hx + 9, hy - 14, hx + 11.5, hy - 4); c.bezierCurveTo(hx + 13.5, hy + 3, hx + 10, hy + 10, hx + 5, hy + 12.5); c.bezierCurveTo(hx - 1, hy + 14.5, hx - 8, hy + 8, hx - 8, hy - 5); c.fill();
+  // 额上一个「王」
+  c.strokeStyle = St; c.lineWidth = 1.2; c.lineCap = 'round'; c.beginPath(); for (const dy of [-11, -9, -7]) { c.moveTo(hx + 1.4, hy + dy); c.lineTo(hx + 6.6, hy + dy); } c.moveTo(hx + 4, hy - 11); c.lineTo(hx + 4, hy - 7); c.stroke();
+  for (const ex of [hx + .6, hx + 7.6]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, hy - 2, 2.7, s.st ? .4 : 1.3 + a * .7, 0, 0, TAU); c.fill(); if (!s.st) ovl(ex + .4, hy - 2, 1.2, 1.3 + a * .5, 0, '#b8761a'); }
+  brushP(qPts(hx - 3, hy - 4.2, hx + .6, hy - 6.4, hx + 3.8, hy - 4.4, 5), W_LEAF(1.9), St); brushP(qPts(hx + 4.8, hy - 4.6, hx + 8, hy - 6.4, hx + 11.4, hy - 3.6, 5), W_LEAF(1.9), St);
+  brushP(qPts(hx + 4.4, hy - 1, hx + 6.2, hy + 3, hx + 4, hy + 3.8, 5), W_TAPER(1, .5), 'rgba(120,70,40,.75)');
+  brushP(qPts(hx + 1.4, hy + 7, hx + 4.6, hy + 8 + a * 2, hx + 8, hy + 6.8, 5), W_LEAF(1.2 + a * 2), '#8a2a1c');
+  for (const [x, an, L] of [[hx + 1, 1.9, 9], [hx + 4.4, 1.6, 12], [hx + 7.6, 1.3, 9]]) tuft(x, hy + 10.5, an, L, 2.4, St, .12);
+  for (const [x, y, an] of [[hx - 5, hy + 1, 2.9], [hx - 4.6, hy + 4, 2.7]]) tuft(x, y, an, 5, 1.6, St, .1);
+  c.restore();
+  if (s.st) stunStars(36 + a * 9, -60, t);
+};
+Object.assign(ART_SCALE, { xuangui: .92, gudiao: .9, bifang: .92, zheng: .88, jingwei: .9, huashe: .9, fenghuang: .9, luwu: .9 });
+// 卡面取景：中心点和缩放（尾巴大的往头身这边偏一点）
+Object.assign(ART_FRAME, {
+  xingxing: [-4, -11, 1.14], lushu: [-1, -19, 1.06], guanguan: [-1, -8, 1.24], lili: [8, -8, 1.08], jufu: [-9, -13, 1.2], manman: [-8, -17, 1.14], tiangou: [-3, -11, 1.06],
+  xuangui: [2, -2, 1.0], gudiao: [-4, -25, 1.04], bifang: [-1, -18, 1.14], zheng: [-6, -17, .98], jingwei: [1, -29, 1.22], huashe: [-9, -16, 1.12], fenghuang: [-12, -21, 1.0], luwu: [-7, -18, .94],
+});
+// 觉醒的点睛之笔：头和角挪了地方，跟着挪
+Object.assign(ART_AW, {
+  xingxing(t) { bolt(36, -14, 48, 14, t, 'rgba(200,180,255,.9)', 1); bolt(18, -12, 8, 18, t, 'rgba(200,180,255,.8)', 2); glow(22, -43, 10, 'rgba(255,250,220,.7)'); },
+  jufu(t) { glow(-26, -49, 15, 'rgba(180,150,255,.7)'); bolt(-26, -49, -38, -64, t, 'rgba(220,210,255,.95)', 3); bolt(-26, -49, -14, -66, t, 'rgba(220,210,255,.9)', 4); },
+  tiangou(t) { for (let i = 0; i < 5; i++) flame(-30 + i * 14, 30, 10 + (i % 2) * 4, t, i); c.save(); c.translate(52, -50); c.fillStyle = 'rgba(232,190,80,.95)'; c.beginPath(); c.arc(0, 0, 6, .5, 4.2); c.arc(2.2, -1.5, 4.5, 4.2, .5, true); c.fill(); c.restore(); },
+  gudiao(t) { glow(35, -62, 12, 'rgba(170,110,240,.8)'); for (let i = 0; i < 6; i++) { const ph = (t * .3 + i * .17) % 1; c.fillStyle = `rgba(110,170,70,${.35 * (1 - ph)})`; c.beginPath(); c.arc(-10 + i * 6, 12 - ph * 30, 5 + ph * 6, 0, TAU); c.fill(); } },
+  zheng(t) { glow(54, -59, 10, 'rgba(255,240,200,.95)'); spark(54, -59, 8, 'rgba(255,250,230,.95)'); for (let i = 0; i < 5; i++) { const an = -2.78 + i * .325, L = 56 + Math.sin(i / 4 * Math.PI) * 10; flame(-28 + Math.cos(an) * L, -3 + Math.sin(an) * L, 11, t, i); } },
+  fenghuang(t) { c.strokeStyle = 'rgba(232,190,80,.95)'; c.lineWidth = 2.2; c.beginPath(); c.arc(26, -46, 17, 0, TAU); c.stroke(); c.lineWidth = .8; c.beginPath(); c.arc(26, -46, 21, 0, TAU); c.stroke(); for (let i = 0; i < 6; i++) spark(26 + Math.cos(i + t) * 23, -46 + Math.sin(i + t) * 23, 2.6, 'rgba(255,230,150,.9)'); },
+  luwu(t) { c.strokeStyle = 'rgba(232,190,80,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(38, -32, 21, 0, TAU); c.stroke(); for (let i = 0; i < 8; i++) { const an = i / 8 * TAU + t * .3; spark(38 + Math.cos(an) * 25, -32 + Math.sin(an) * 25, 2.2, 'rgba(255,230,150,.85)'); } for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(250,245,235,.55)'; c.beginPath(); c.ellipse(-46 + i * 13, -56 + Math.sin(t + i) * 3, 9, 4, 0, 0, TAU); c.fill(); } },
+});
 
 /* ===== grid.js ===== */
 /* ================= 九宫格回合制 =================

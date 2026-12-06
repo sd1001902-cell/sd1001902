@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>@font-face{font-family:"Ma Shan Zheng";src:url(../fonts/mashan.woff2)}body{margin:0;background:#17120f;color:#eee;font:11px monospace}canvas,img{display:inline-block;margin:4px;vertical-align:top}</style></head><body>
+<script src="../src/core.js"></script><script src="../src/data.js"></script><script src="../src/brush.js"></script><script src="../src/art0.js"></script><script src="../src/art3.js"></script><script src="../src/art_aw.js"></script><script src="../src/han.js"></script><script src="../src/art_hi.js"></script><script src="../src/art_hi2.js"></script><script src="../src/art_hi3.js"></script><script src="../src/art_hi4.js"></script><script src="../src/grid.js"></script><script src="../src/kits.js"></script><script src="../src/foes.js"></script><script src="../src/art_foe.js"></script><script src="../src/card.js"></script>
+<script>
+// ?k=a,b  &raw=1 大图（&a=出招 0..1 &t=时间 &aw=1 觉醒 &z=放大）  &card=1 卡面  &tok=1 圆头像  &bb=1 量外框并给出卡面取景
+const q = new URLSearchParams(location.search), ks = (q.get('k') || ROSTER.join(',')).split(','), AW = q.get('aw') === '1', Z = +(q.get('z') || 2.4), CW = +(q.get('w') || 260), CH = +(q.get('h') || 240);
+window.BB = {};
+document.fonts.load('15px "Ma Shan Zheng"', '九尾狐神灵凡').then(() => {
+  if (q.get('raw')) for (const k of ks) for (const av of (q.get('a') || '0').split(',')) { const [cv, g] = mkCv(CW, CH, 2); g.fillStyle = '#e6d6b2'; g.fillRect(0, 0, CW, CH); g.translate(CW / 2, CH * .64); g.scale(Z, Z); onC(g, () => drawBeast(k, { aw: AW, atk: +av, fx: q.get('fx') === '1', st: q.get('st') === '1' }, +(q.get('t') || 1.3))); cv.style.width = CW + 'px'; document.body.appendChild(cv); }
+  if (q.get('card')) for (const k of ks) { const cv = cardCanvas3(k, { aw: AW }); cv.style.width = 150 * (+(q.get('cz') || 1)) + 'px'; document.body.appendChild(cv); }
+  if (q.get('tok')) for (const k of ks) { const im = new Image(); im.src = tokenURL3(k, BK[k].foe ? 1 : 0); im.width = 52; document.body.appendChild(im); }
+  if (q.get('bb')) for (const k of ks) { const S = 400, [cv, g] = mkCv(S, S, 1); g.translate(S / 2, S / 2); onC(g, () => ART[k]({}, 1.3)); const d = g.getImageData(0, 0, S, S).data; let x0 = S, y0 = S, x1 = 0, y1 = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const w = x1 - x0, h = y1 - y0; BB[k] = [Math.round((x0 + x1) / 2 - S / 2), Math.round((y0 + y1) / 2 - S / 2), +Math.min(1.3, Math.min(126 / w, 124 / h) / 1.05).toFixed(2), w, h]; }
+  window.DONE = 1; });
+</script></body></html>

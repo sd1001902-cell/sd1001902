@@ -2,7 +2,7 @@
 # 用法：python3 tools/font.py fonts/mashan.woff2 && python3 tools/build3.py dist/index.html
 import sys, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, '..', 'src'); FONT = os.path.join(HERE, '..', 'fonts', 'mashan.woff2')
-order = ['core.js', 'data.js', 'brush.js', 'art.js', 'art2.js', 'art3.js', 'art_aw.js', 'han.js', 'art_hi.js', 'grid.js', 'kits.js', 'foes.js', 'card.js', 'game.js', 'audio.js', 'home.js', 'fight3.js', 'app.js']
+order = ['core.js', 'data.js', 'brush.js', 'art0.js', 'art3.js', 'art_aw.js', 'han.js', 'art_hi.js', 'art_hi2.js', 'art_hi3.js', 'grid.js', 'kits.js', 'foes.js', 'card.js', 'game.js', 'audio.js', 'home.js', 'fight3.js', 'app.js']
 out = sys.argv[1]
 head = open(os.path.join(SRC, 'head3.html'), encoding='utf8').read().replace('__FONT__', 'mashan.woff2')
 shutil.copy(FONT, os.path.join(os.path.dirname(out), 'mashan.woff2'))
