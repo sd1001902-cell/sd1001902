@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#25211c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>山海契</title>
+<style>
+/* VOICE: 山海经里收异兽，轻松慢养，不催人
+   IDEA: 一本摊开的山海图录，每只异兽是一张工笔卡
+   COLOUR and TYPE: 宣纸米白 + 浓墨 + 朱砂红 + 青玉 + 一点金；马善政毛笔字做标题和按钮，宋体做说明
+   LAYOUT: 竖屏单手，一页一屏，主按钮都在下半屏；电脑上居中成一条竖幅 */
+@font-face{font-family:"Ma Shan Zheng";src:url(mashan.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--paper:#efe6d3;--paper2:#f7f1e3;--ink:#1c1915;--red:#b3392b;--gold:#c39a3a;--jade:#3f7f74;--mute:#6b6258;--T:"Ma Shan Zheng","STKaiti","KaiTi","Kaiti SC",serif;--B:"Songti SC","Noto Serif CJK SC","Noto Serif SC","SimSun",serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#25211c;overflow:hidden;overscroll-behavior:none}
+body{font:15px/1.5 var(--B);color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
+#app{position:relative;height:100%;max-width:460px;margin:0 auto;background:var(--paper);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 60px #000a}
+#app::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.9;pointer-events:none;z-index:0}
+#top,#main,#tabs{position:relative;z-index:1}
+/* 顶栏资源 */
+#top{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 7px) 10px 6px;border-bottom:1px solid rgba(28,25,21,.18);background:rgba(247,241,227,.7)}
+#top .lv{font:20px/1 var(--T);display:flex;align-items:baseline;gap:3px;margin-right:auto}
+.num{font-family:var(--B)!important;font-weight:700}
+#top .lv small{font:12px var(--B);color:var(--mute)}
+.res{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:2px 7px 2px 3px;border:1px solid rgba(28,25,21,.22);border-radius:12px;background:rgba(250,245,232,.85);white-space:nowrap}
+.res i{display:inline-block;width:18px;height:18px;border-radius:50%;font:12px/18px var(--T);font-style:normal;text-align:center;color:#f7efe0}
+.res .q{background:var(--jade)}.res .f{background:var(--red)}.res .s{background:var(--gold)}
+#main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:10px 12px 14px}
+#main::-webkit-scrollbar{display:none}
+/* 底部页签 */
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);background:var(--paper2);padding-bottom:env(safe-area-inset-bottom)}
+#tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 5px;font:12px var(--B);color:var(--mute);position:relative;min-height:56px}
+#tabs button b{display:block;width:30px;height:30px;border-radius:4px;font:21px/30px var(--T);font-weight:400;color:var(--ink);border:1.5px solid rgba(28,25,21,.5);transform:rotate(-3deg)}
+#tabs button.on{color:var(--ink)}
+#tabs button.on b{background:var(--red);border-color:var(--red);color:#f7efe0}
+#tabs .dot{position:absolute;top:5px;right:calc(50% - 22px);width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--paper2)}
+/* 通用 */
+.h{font:24px/1.15 var(--T);font-weight:400}
+.sub{font-size:12px;color:var(--mute)}
+.panel{border:1.5px solid var(--ink);background:rgba(250,245,232,.9);border-radius:3px;padding:9px 11px;margin-bottom:9px}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:rgba(250,245,232,.95);font:20px/1 var(--T);border-radius:3px}
+.btn.pri{background:var(--ink);color:#f3ead8}
+.btn.red{background:var(--red);border-color:var(--red);color:#f7efe0}
+.btn.sm{min-height:36px;font-size:17px;padding:0 10px}
+.btn small{font:12px var(--B);opacity:.8}
+.big-go{position:relative;display:block;width:100%;min-height:70px;margin-top:4px;border:0;background:none}
+.big-go .paper{position:absolute;inset:0 6%;background:linear-gradient(#f7efdc,#e9dcbf);border:1.5px solid var(--ink);box-shadow:0 3px 0 rgba(28,25,21,.25)}
+.big-go .paper::before,.big-go .paper::after{content:"";position:absolute;top:-4px;bottom:-4px;width:10px;background:#5a3a24;border-radius:3px}
+.big-go .paper::before{left:-8px}.big-go .paper::after{right:-8px}
+.big-go span{position:relative;display:block;font:34px/70px var(--T);letter-spacing:12px;text-indent:12px}
+.big-go em{position:absolute;right:12%;top:50%;transform:translateY(-50%) rotate(6deg);font:15px/1 var(--T);font-style:normal;color:#f7efe0;background:var(--red);padding:6px 7px;border-radius:2px}
+.big-go:active .paper{transform:translateY(2px);box-shadow:0 1px 0 rgba(28,25,21,.25)}
+.bar{height:6px;border-radius:3px;background:rgba(28,25,21,.12);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--jade);border-radius:3px}
+.tag{display:inline-block;font:12px/1 var(--B);padding:3px 6px;border-radius:2px;background:rgba(28,25,21,.08)}
+/* 出征页 */
+.banner{position:relative;height:150px;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden;margin-bottom:9px}
+.banner canvas{position:absolute;inset:0;width:100%;height:100%}
+.banner .ttl{position:absolute;left:10px;top:8px;display:flex;flex-direction:row-reverse;gap:4px;align-items:flex-start}
+.banner .ttl b{writing-mode:vertical-rl;font:27px/1.05 var(--T);font-weight:400;text-shadow:0 0 8px rgba(239,230,211,.95)}
+.banner .ttl small{writing-mode:vertical-rl;font:13px/1.2 var(--T);color:#4a433b;text-shadow:0 0 6px rgba(239,230,211,.95)}
+.banner .seal{position:absolute;right:10px;top:10px;font:15px/1 var(--T);color:#f7efe0;background:var(--red);padding:6px 5px;border-radius:2px;writing-mode:vertical-rl;transform:rotate(4deg)}
+.track{position:absolute;left:46px;right:8px;bottom:8px;display:flex;align-items:center;gap:2px}
+.track i{flex:1;height:5px;border-radius:2px;background:rgba(28,25,21,.18)}
+.track i.done{background:var(--ink)}.track i.now{background:var(--red);height:9px}
+.track i.e{height:7px}.track i.b{height:11px;border-radius:50%;flex:0 0 11px}
+.idle{display:flex;align-items:center;gap:10px}
+.idle .ico{width:46px;height:52px;flex:none}
+.idle .txt{flex:1;line-height:1.35}
+.idle .txt b{font:19px var(--T);font-weight:400}
+.team5{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.team5 .col{display:flex;flex-direction:row;justify-content:center;gap:6px;position:relative;padding-top:14px}
+.team5 .col::before{content:attr(data-l);position:absolute;top:0;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.mini{position:relative;width:54px;height:76px;border-radius:2px;background:rgba(28,25,21,.07);border:1px dashed rgba(28,25,21,.35);overflow:hidden}
+.mini img{width:100%;height:100%;display:block}
+.mini.empty::after{content:"空";position:absolute;inset:0;display:grid;place-items:center;font:18px var(--T);color:rgba(28,25,21,.35)}
+.pw{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:13px}
+.pw b{font:20px var(--T);font-weight:400}
+.ok{color:var(--jade)}.warn{color:#b8761c}.bad{color:var(--red)}
+.guide{display:flex;gap:8px;align-items:center;padding:8px 10px;margin-bottom:9px;border-radius:3px;background:var(--ink);color:#f3ead8;font-size:14px}
+.guide b{font:18px var(--T);font-weight:400;color:#f2c879}
+/* 异兽页 */
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 4px}
+.slot{position:relative;aspect-ratio:5/7;border:1.5px dashed rgba(28,25,21,.4);border-radius:3px;background:rgba(28,25,21,.05);overflow:hidden}
+.slot img{width:100%;height:100%;display:block}
+.slot.sel{border:2px solid var(--red);box-shadow:0 0 0 3px rgba(179,57,43,.25)}
+.slot .lb{position:absolute;left:0;right:0;top:40%;font:12px/16px var(--B);text-align:center;color:var(--mute)}
+.slotl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.card{position:relative;aspect-ratio:5/7;border-radius:3px;overflow:hidden;box-shadow:0 2px 4px rgba(28,25,21,.25)}
+.card img{width:100%;height:100%;display:block}
+.card .on{position:absolute;top:3px;left:50%;transform:translateX(-50%);font:11px/1 var(--B);background:var(--red);color:#fff;padding:2px 5px;border-radius:2px}
+.card .cp{position:absolute;top:24%;right:3px;font:10px/1 var(--B);color:#f7efe0;background:rgba(28,25,21,.65);padding:2px 4px;border-radius:7px}
+.card.lock{opacity:.55;filter:grayscale(.6)}
+.card .nm{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:15px var(--T);color:rgba(28,25,21,.6)}
+.bonus{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;margin:2px 0 6px}
+.bonus span{padding:2px 7px;border-radius:10px;background:rgba(63,127,116,.12);color:#24544b}
+.bonus span.off{background:rgba(28,25,21,.06);color:var(--mute)}
+/* 召唤页 */
+.altar{position:relative;height:230px;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden;margin-bottom:9px;background:#2a241e}
+.altar canvas{position:absolute;inset:0;width:100%;height:100%}
+.altar .pool{position:absolute;left:10px;bottom:8px;color:#efe2c6;font-size:12px;line-height:1.5}
+.altar .pool b{font:20px var(--T);font-weight:400;color:#f2c879}
+.altar .pity{position:absolute;right:10px;bottom:8px;color:#efe2c6;font-size:12px;text-align:right}
+.altar .pity b{color:#f2c879;font-weight:700}
+.pulls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.pulls .btn{min-height:58px;flex-direction:column;gap:3px}
+.free{width:100%;margin-bottom:9px}
+.wishrow{display:flex;gap:6px;align-items:center}
+.wishrow .card{width:48px;flex:none}
+.soul{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.soul button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
+.soul button .card{width:100%}
+/* 弹层 */
+.ov{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;background:rgba(28,25,21,.6)}
+.ov.on{display:flex}
+.sheet{margin-top:auto;max-height:92%;overflow-y:auto;background:var(--paper);border-top:2px solid var(--ink);border-radius:8px 8px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.sheet .close{position:sticky;float:right;top:0;width:40px;height:40px;font:24px/40px var(--T);border:1.5px solid var(--ink);border-radius:50%;background:var(--paper2)}
+.detail{display:flex;gap:12px}
+.detail .card{width:132px;flex:none}
+.detail .info{flex:1;min-width:0}
+.detail .nm{font:32px/1.05 var(--T)}
+.detail .py{font-size:12px;color:var(--mute)}
+.sk{margin-top:7px;font-size:13.5px;line-height:1.5}
+.sk b{font:17px var(--T);font-weight:400;margin-right:4px}
+.sk b.u{color:var(--red)}
+.yuan{margin:10px 0 6px;padding:8px 10px;border-left:3px solid var(--red);background:rgba(28,25,21,.05);font:15px/1.7 var(--T);color:#3a332b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;text-align:center;font-size:11px;color:var(--mute)}
+.stats b{display:block;font:700 15px var(--B);color:var(--ink)}
+/* 战斗 */
+#bt{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;background:#efe6d3}
+#bt.on{display:flex}
+#bt canvas{display:block;width:100%;flex:1;min-height:0;touch-action:none}
+#bt .hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px}
+#bt .hud .ttl{font:20px/1.1 var(--T);margin-right:auto;text-shadow:0 0 6px #efe6d3}
+#bt .hud .ttl small{display:block;font:11px var(--B);color:var(--mute)}
+#bt .bot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.spd{min-width:52px}
+.res-ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;background:rgba(239,230,211,.9)}
+.res-ov.on{display:flex}
+.res-ov .big{font:76px/1 var(--T)}
+.res-ov .big.win{color:var(--red)}
+.res-ov .rw{display:flex;gap:10px}
+.res-ov .tips{width:100%;max-width:330px;font-size:13.5px}
+.res-ov .tips button{width:100%;margin-top:6px;justify-content:flex-start;padding-left:12px;text-align:left}
+.dmg{width:100%;max-width:330px}
+.dmg .r{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}
+.dmg .r span{width:3.4em;font:15px var(--T)}
+.dmg .r .bar{flex:1;height:8px}
+.dmg .r .bar i{background:var(--red)}
+.dmg .r em{font-style:normal;width:2.6em;text-align:right;color:var(--mute)}
+/* 抽卡演出 */
+#gc{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;background:#1d1915;overflow:hidden}
+#gc.on{display:flex}
+#gc canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#gc .deck{position:relative;flex:1;width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px 8px;padding:60px 10px 10px;perspective:900px}
+#gc .deck.one .gcard{width:46%}
+.gcard{position:relative;width:18%;aspect-ratio:5/7;cursor:pointer;transition:transform .16s ease-in}
+.gcard img{width:100%;height:100%;display:block;border-radius:3px}
+.gcard.turn{transform:scaleX(0)}
+.gcard.open{transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+.gcard.in{animation:deal .45s both}
+@keyframes deal{from{opacity:0;transform:translateY(-60px) scale(.6) rotate(-8deg)}to{opacity:1}}
+.gcard.r1:not(.open) img{box-shadow:0 0 14px 3px rgba(110,210,190,.75)}
+.gcard.r2:not(.open) img{box-shadow:0 0 20px 6px rgba(255,200,90,.9)}
+.gcard.r1:not(.open):not(.turn),.gcard.r2:not(.open):not(.turn){animation:deal .45s both,shake .5s .5s infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+.gcard.open.r2 img{box-shadow:0 0 16px 2px rgba(255,200,90,.6)}
+.gcard.open.r1 img{box-shadow:0 0 10px 1px rgba(110,210,190,.5)}
+.gcard .lbl{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);white-space:nowrap;font:13px/1 var(--T);color:#f2d9a0;opacity:0;transition:opacity .3s .1s}
+.gcard.open .lbl{opacity:1}
+.gcard .lbl.new{color:#ff8a6a}
+#gc .ctl{position:relative;display:flex;gap:10px;padding:10px 14px calc(16px + env(safe-area-inset-bottom));width:100%;justify-content:center}
+#gc .ctl .btn{background:rgba(250,245,232,.95);min-width:120px}
+#gc .ctl .btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+#gc .tip{position:absolute;top:calc(env(safe-area-inset-top) + 16px);color:#efe2c6;font:18px var(--T)}
+/* 神兽出场 */
+#show{position:absolute;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;background:#1d1915}
+#show.on{display:flex}
+#show canvas{position:absolute;inset:0;width:100%;height:100%}
+#show .nm{position:absolute;right:9%;top:12%;writing-mode:vertical-rl;font:64px/1 var(--T);color:#f7efe0;text-shadow:0 0 20px rgba(255,190,90,.8);animation:ink 1s both .3s}
+#show .rk{position:absolute;right:calc(9% + 70px);top:12%;writing-mode:vertical-rl;font:18px/1.2 var(--T);color:#f2c879;animation:ink 1s both .7s}
+#show .yy{position:absolute;left:8%;right:8%;bottom:calc(14% + env(safe-area-inset-bottom));font:16px/1.8 var(--T);color:#e8dcc0;text-align:center;animation:ink 1.2s both 1.1s}
+#show .tap{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));font-size:12px;color:#9a8e78}
+@keyframes ink{from{opacity:0;filter:blur(6px);transform:translateY(10px)}to{opacity:1;filter:none}}
+/* 提示 */
+#toast{position:absolute;left:50%;top:18%;z-index:90;transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;width:88%}
+#toast div{background:rgba(28,25,21,.9);color:#f3ead8;padding:8px 14px;border-radius:3px;font-size:14px;text-align:center;animation:tin .25s both}
+#toast div b{color:#f2c879;font-weight:700}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+.setrow{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid rgba(28,25,21,.12)}
+.setrow label{flex:1}
+.setrow small{display:block;font-size:12px;color:var(--mute)}
+.sw{width:52px;height:30px;border-radius:15px;background:rgba(28,25,21,.25);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--red)}.sw.on::after{left:25px}
+input[type=range]{accent-color:var(--red);width:120px}
+textarea{width:100%;height:70px;font:12px monospace;border:1px solid var(--ink);background:#fffdf7;padding:6px;border-radius:2px}
+.intro{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 26px;background:var(--paper)}
+.intro.on{display:flex}
+.intro .logo{font:84px/1 var(--T);writing-mode:vertical-rl;letter-spacing:6px}
+.intro .seal2{font:18px/1 var(--T);color:#f7efe0;background:var(--red);padding:7px 5px;border-radius:2px;writing-mode:vertical-rl}
+.intro p{font:17px/1.9 var(--T);text-align:center;color:#3a332b;max-width:20em}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"></div>
+  <div id="main"></div>
+  <nav id="tabs"></nav>
+  <div id="sheet" class="ov"><div class="sheet" id="sheetIn"></div></div>
+  <div id="bt"></div>
+  <div id="gc"></div>
+  <div id="show"></div>
+  <div id="intro" class="intro"></div>
+  <div id="toast"></div>
+</div>
+<script>
+'use strict';
+/* ===== core.js ===== */
+/* ================= 基础工具 ================= */
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 大数字：一万以上用“万”，一亿以上用“亿”
+function fmt(n) {
+  n = Math.round(n);
+  if (n >= 1e8) return (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + '亿';
+  if (n >= 1e4) return (n / 1e4).toFixed(n >= 1e5 ? 1 : 2).replace(/\.?0+$/, '') + '万';
+  return String(n);
+}
+const CN_NUM = '零一二三四五六七八九十';
+function cnNum(n) { if (n <= 10) return CN_NUM[n]; if (n < 20) return '十' + (n % 10 ? CN_NUM[n % 10] : ''); const t = Math.floor(n / 10), o = n % 10; return CN_NUM[t] + '十' + (o ? CN_NUM[o] : ''); }
+function fmtDur(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}小时${m}分` : m ? `${m}分钟` : `${sec % 60}秒`; }
+
+/* ===== data.js ===== */
+/* ================= 数据：异兽、关卡、数值 ================= */
+// 稀有度：0 凡兽 1 灵兽 2 神兽
+const RAR = [
+  { n: '凡兽', s: '凡', mul: 1.0, col: '#3a332b', soul: 5 },
+  { n: '灵兽', s: '灵', mul: 1.4, col: '#3f7f74', soul: 15 },
+  { n: '神兽', s: '神', mul: 2.0, col: '#b8892c', soul: 50 },
+];
+// 定位基础属性（1级、凡兽、1星）
+const ROLE = {
+  守: { hp: 380, atk: 17, def: 26, spd: 0.78 },
+  攻: { hp: 205, atk: 33, def: 11, spd: 1.0 },
+  辅: { hp: 245, atk: 23, def: 15, spd: 0.9 },
+};
+const JING = { 南山: '南山经', 西山: '西山经' };
+
+// 每只异兽：key、名、读音、稀有度、定位、出处、属性修正、被动、绝招、原文
+const BEASTS = [
+  { k: 'xingxing', n: '狌狌', py: 'xīng xīng', r: 0, role: '攻', jing: '南山', m: { spd: 1.28, hp: .95 },
+    pas: ['疾走', '出手比谁都快。'], ult: ['乱抓', '对一名前排敌人连抓三下，每下0.8倍攻击。'],
+    yuan: '招摇之山有兽焉，其状如禺而白耳，伏行人走，其名曰狌狌，食之善走。' },
+  { k: 'lushu', n: '鹿蜀', py: 'lù shǔ', r: 0, role: '辅', jing: '南山', m: {},
+    pas: ['谣声', '普攻时，给血最少的队友回0.4倍攻击的血。'], ult: ['长谣', '全队回复1.1倍攻击的血。'],
+    yuan: '杻阳之山有兽焉，其状如马而白首，其文如虎而赤尾，其音如谣，其名曰鹿蜀。' },
+  { k: 'guanguan', n: '灌灌', py: 'guàn guàn', r: 0, role: '辅', jing: '南山', m: { atk: 1.05 },
+    pas: ['呵斥', '开战时，敌方全体攻击-8%。'], ult: ['厉呵', '敌方全体攻击-25%，持续6秒；顺带呵前排0.6倍攻击。'],
+    yuan: '青丘之山有鸟焉，其状如鸠，其音若呵，名曰灌灌，佩之不惑。' },
+  { k: 'lili', n: '狸力', py: 'lí lì', r: 0, role: '守', jing: '南山', m: {},
+    pas: ['厚皮', '受到的伤害-15%。'], ult: ['拱土', '得到最大生命25%的护盾，嘲讽3秒。'],
+    yuan: '柜山有兽焉，其状如豚，有距，其音如狗吠，其名曰狸力，见则其县多土功。' },
+  { k: 'jiuwei', n: '九尾狐', py: 'jiǔ wěi hú', r: 1, role: '攻', jing: '南山', m: { atk: 1.05 },
+    pas: ['狐火', '普攻有25%几率再烧一下（0.6倍攻击）。'], ult: ['九尾狐火', '敌方全体1.2倍攻击。'],
+    yuan: '青丘之山有兽焉，其状如狐而九尾，其音如婴儿，能食人；食者不蛊。' },
+  { k: 'xuangui', n: '旋龟', py: 'xuán guī', r: 1, role: '守', jing: '南山', m: { def: 1.3 },
+    pas: ['玄甲', '防御+30%。'], ult: ['判木之音', '全队得到旋龟最大生命12%的护盾，并震晕一名前排敌人1.5秒。'],
+    yuan: '怪水出焉，其中多玄龟，其状如龟而鸟首虺尾，其名曰旋龟，其音如判木。' },
+  { k: 'fenghuang', n: '凤皇', py: 'fèng huáng', r: 2, role: '辅', jing: '南山', m: { hp: 1.1 },
+    pas: ['五德', '开战时，我方全体最大生命+15%、攻击+10%。'], ult: ['涅槃', '全队回复3倍攻击的血；每场还能复活一个倒下的队友（60%生命）。'],
+    yuan: '丹穴之山有鸟焉，其状如鸡，五采而文，名曰凤皇，是鸟也，饮食自然，自歌自舞，见则天下安宁。' },
+  { k: 'gudiao', n: '蛊雕', py: 'gǔ diāo', r: 1, role: '攻', jing: '南山', boss: 1, m: { atk: 1.08, hp: 1.05 },
+    pas: ['食人', '每打倒一个敌人，怒气+50。'], ult: ['俯冲', '扑向血最少的敌人，3倍攻击。'],
+    yuan: '鹿吴之山，泽更之水出焉，水有兽焉，名曰蛊雕，其状如雕而有角，其音如婴儿之音，是食人。' },
+
+  { k: 'jufu', n: '举父', py: 'jǔ fù', r: 0, role: '攻', jing: '西山', m: { atk: 1.04 },
+    pas: ['善投', '普攻专打敌方后排。'], ult: ['投石', '随手投出三块石头，每块1倍攻击，随机砸人。'],
+    yuan: '崇吾之山有兽焉，其状如禺而文臂，豹尾而善投，名曰举父。' },
+  { k: 'manman', n: '蛮蛮', py: 'mán mán', r: 0, role: '辅', jing: '西山', m: {},
+    pas: ['比翼', '开战时，给血最少的队友一层护盾（1.5倍攻击）。'], ult: ['比翼护', '血最少的两个队友各得2.5倍攻击的护盾。'],
+    yuan: '崇吾之山有鸟焉，其状如凫，而一翼一目，相得乃飞，名曰蛮蛮。' },
+  { k: 'tiangou', n: '天狗', py: 'tiān gǒu', r: 0, role: '守', jing: '西山', m: { hp: 1.05 },
+    pas: ['御凶', '受到绝招的伤害-40%。'], ult: ['啸', '嘲讽4秒，自己防御+50%。'],
+    yuan: '阴山有兽焉，其状如狸而白首，名曰天狗，其音如榴榴，可以御凶。' },
+  { k: 'bifang', n: '毕方', py: 'bì fāng', r: 1, role: '攻', jing: '西山', m: {},
+    pas: ['讹火', '普攻点着对方，3秒里每秒烧0.12倍攻击。'], ult: ['天火', '敌方全体0.9倍攻击，再烧4秒，每秒0.2倍攻击。'],
+    yuan: '章莪之山有鸟焉，其状如鹤，一足，赤文青质而白喙，名曰毕方，其鸣自叫也，见则其邑有讹火。' },
+  { k: 'zheng', n: '狰', py: 'zhēng', r: 1, role: '守', jing: '西山', m: { atk: 1.35, hp: 1.1 },
+    pas: ['击石', '挨打时有35%几率还手（0.7倍攻击）。'], ult: ['角撞', '用独角撞一名前排敌人，2.4倍攻击并撞晕2秒。'],
+    yuan: '章莪之山有兽焉，其状如赤豹，五尾一角，其音如击石，其名如狰。' },
+  { k: 'dijiang', n: '帝江', py: 'dì jiāng', r: 2, role: '辅', jing: '西山', m: { hp: 1.05 },
+    pas: ['歌舞', '我方全体速度+15%。'], ult: ['浑敦之舞', '敌方全体定住3秒（首领减半）；我方全体怒气+40、攻击+20%持续6秒。'],
+    yuan: '天山有神焉，其状如黄囊，赤如丹火，六足四翼，浑敦无面目，是识歌舞，实为帝江也。' },
+  { k: 'qiongqi', n: '穷奇', py: 'qióng qí', r: 2, role: '攻', jing: '西山', boss: 1, m: { atk: 1.05 },
+    pas: ['逆', '打生命低于35%的敌人，伤害+60%。'], ult: ['噬', '扑咬血最少的敌人，3.2倍攻击；咬死了再扑下一个（2倍攻击）。'],
+    yuan: '穷奇状如虎，有翼，食人从首始，所食被发。（海内北经）' },
+];
+const BK = {}; BEASTS.forEach((b, i) => { b.i = i; BK[b.k] = b; });
+
+/* ---------- 关卡 ---------- */
+const CH = [
+  { k: '南山', n: '南山经', sub: '鹊山之首', scene: 'nan', boss: 'gudiao',
+    hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '柜山',
+      '长右之山', '尧光之山', '羽山', '瞿父之山', '句余之山', '浮玉之山', '成山', '会稽之山', '丹穴之山', '鹿吴之山'],
+    pool: ['xingxing', 'lushu', 'guanguan', 'lili', 'jiuwei', 'xuangui', 'fenghuang'] },
+  { k: '西山', n: '西山经', sub: '华山之首', scene: 'xi', boss: 'qiongqi',
+    hills: ['钱来之山', '太华之山', '小华之山', '符禺之山', '英山', '竹山', '嶓冢之山', '皋涂之山', '女床之山', '崇吾之山',
+      '不周之山', '峚山', '钟山', '槐江之山', '昆仑之丘', '玉山', '章莪之山', '阴山', '天山', '邽山'],
+    pool: ['jufu', 'manman', 'tiangou', 'bifang', 'zheng', 'dijiang'] },
+];
+const PER_CH = 20, MAX_STAGE = CH.length * PER_CH;
+// 关卡种类：每章第5、10、15关是精英，第20关是首领
+function stageInfo(s) {
+  const ci = Math.floor((s - 1) / PER_CH), j = (s - 1) % PER_CH + 1, ch = CH[ci];
+  const kind = j === PER_CH ? 'boss' : j % 5 === 0 ? 'elite' : 'norm';
+  return { s, ci, j, ch, kind, hill: ch.hills[j - 1] };
+}
+
+/* ---------- 数值 ---------- */
+const NUM = {
+  lvG: 1.075,          // 每升一级，属性×1.075
+  starStep: 0.2,       // 每星+20%
+  starNeed: [0, 1, 1, 2, 3], // 升到2/3/4/5星要的重复卡
+  bondA: 0.10, bondB: 0.25,  // 同出一经 3只 / 5只
+  dex: [0.005, 0.01, 0.02],  // 图鉴：每收一只 凡/灵/神
+  rate: [0.75, 0.22, 0.03],  // 抽卡概率
+  pity10: 10, pity60: 60,
+  wish: 0.5,
+  soulCost: [20, 60, 200],   // 兽魂兑换
+  maxLv: 100,
+  rewG: 1.075,         // 关卡首通灵气每关涨幅
+  costG: 1.12,         // 升级消耗每级涨幅（比奖励涨得快，越往后越要靠挂机）
+  rew0: 90,            // 第1关首通灵气
+  cost0: 55,          // 1→2级消耗
+  idleHr: 1.5,         // 挂机1小时 ≈ 1.5关首通灵气
+  idleCap: 12,         // 小时
+  idleFuHr: 2,         // 挂机每2小时1张灵符
+  freeCap: 3,          // 每日免费抽最多攒3次
+  enemyG: 1.075,       // 敌人每关属性涨幅（跟等级一致）
+  enemyRamp: 0.04,     // 敌人额外：每关再+4%（相当于敌人慢慢升星），越往后越要靠挂机和抽卡
+  eliteMul: 1.25, bossHp: 5.2, bossAtk: 1.55, bossDef: 1.25,
+};
+const stageReward = s => Math.round(NUM.rew0 * Math.pow(NUM.rewG, s - 1));
+const lvCost = L => Math.round(NUM.cost0 * Math.pow(NUM.costG, L - 1));
+const lvMul = L => Math.pow(NUM.lvG, L - 1);
+const starMul = st => 1 + NUM.starStep * (st - 1);
+const fuReward = s => { const k = stageInfo(s).kind; return k === 'boss' ? 10 : k === 'elite' ? 2 : 1; };
+
+// 敌阵：按关卡给出5只（或首领+小妖）。越往后稀有的越多
+function enemyTeam(s) {
+  const info = stageInfo(s), ch = info.ch, r = rng(s * 7919 + 13);
+  const pool = ch.pool.slice(), ramp = 1 + NUM.enemyRamp * (s - 1);
+  const pick = arr => arr[Math.floor(r() * arr.length)];
+  const byR = q => pool.filter(k => BK[k].r === q);
+  const nRare = clamp(Math.floor((s - 2) / 5), 0, 4), nGod = s >= 36 ? 2 : s >= 26 ? 1 : 0;
+  const team = [];
+  if (info.kind === 'boss') {
+    team.push({ k: ch.boss, boss: 1 });
+    const f = byR(0), ra = byR(1); team.push({ k: pick(f) }, { k: pick(ra) }, { k: pick(ra) });
+    if (info.ci > 0) team.push({ k: pick(byR(2)) });
+  } else {
+    const fr = byR(0), ra = byR(1), go = byR(2);
+    for (let i = 0; i < 5; i++) team.push({ k: i < nGod ? pick(go) : i < nGod + nRare ? pick(ra) : pick(fr) });
+    if (info.kind === 'elite') team[0].elite = 1;
+    // 守在前面
+    team.sort((a, b) => (BK[b.k].role === '守') - (BK[a.k].role === '守'));
+  }
+  return team.map(u => ({ ...u, lv: s, star: 1, mul: ramp * (u.elite ? NUM.eliteMul : 1) }));
+}
+
+/* ===== battle.js ===== */
+/* ================= 战斗（纯逻辑，可以不画直接算完） ================= */
+// spec: {k, lv, star, mul, boss, elite}；side 0=我方 1=敌方；slot 0,1 前排，2,3,4 后排
+function unitStats(spec, bonus) {
+  const b = BK[spec.k], ro = ROLE[b.role], m = b.m, R0 = RAR[b.r].mul;
+  const g = R0 * starMul(spec.star || 1) * lvMul(spec.lv || 1) * (spec.mul || 1);
+  const bh = 1 + (bonus.hp || 0), ba = 1 + (bonus.atk || 0), bd = 1 + (bonus.def || 0);
+  let hp = ro.hp * (m.hp || 1) * g * bh, atk = ro.atk * (m.atk || 1) * g * ba, def = ro.def * (m.def || 1) * g * bd;
+  if (spec.boss) { hp *= NUM.bossHp; atk *= NUM.bossAtk; def *= NUM.bossDef; }
+  return { hp, atk, def, spd: ro.spd * (m.spd || 1) };
+}
+// 战力：给玩家看的一个数
+function power(st) { return Math.round(st.hp * .25 + st.atk * 4 + st.def * 2.5); }
+
+function makeBattle(teamA, teamB, opt = {}) {
+  const B = { t: 0, units: [], ev: [], over: false, win: null, rnd: rng(opt.seed || (Math.random() * 1e9) | 0), rev: [0, 0], limit: opt.limit || 75 };
+  const add = (spec, side, slot, bonus) => {
+    if (!spec) return;
+    const st = unitStats(spec, bonus || {});
+    B.units.push({ id: B.units.length, spec, b: BK[spec.k], side, slot, front: slot < 2, maxhp: st.hp, hp: st.hp, atk0: st.atk, def0: st.def, spd0: st.spd,
+      rage: 0, shield: 0, cd: 0, buffs: [], stun: 0, taunt: 0, burns: [], alive: true, boss: !!spec.boss, elite: !!spec.elite, dealt: 0, taken: 0, healed: 0 });
+  };
+  teamA.forEach((s, i) => add(s, 0, i, opt.bonusA && opt.bonusA[i]));
+  teamB.forEach((s, i) => add(s, 1, i, opt.bonusB && opt.bonusB[i]));
+  const R = B.rnd, E = (o) => B.ev.push(o);
+  const foes = u => B.units.filter(v => v.alive && v.side !== u.side);
+  const allies = u => B.units.filter(v => v.alive && v.side === u.side);
+  const pct = (u, k) => u.buffs.reduce((s, f) => s + (f[k] || 0), 0);
+  const ATK = u => u.atk0 * Math.max(.4, 1 + pct(u, 'atk')), DEF = u => u.def0 * Math.max(.4, 1 + pct(u, 'def')), SPD = u => u.spd0 * Math.max(.4, 1 + pct(u, 'spd'));
+  const lowHp = arr => arr.reduce((a, v) => !a || v.hp < a.hp ? v : a, null);
+  const lowRatio = arr => arr.slice().sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp);
+  function pickFront(u) {
+    const f = foes(u); if (!f.length) return null;
+    const ta = f.filter(v => v.taunt > 0); if (ta.length) return ta.reduce((a, v) => v.taunt > a.taunt ? v : a);
+    const fr = f.filter(v => v.front); const arr = fr.length ? fr : f;
+    return arr[Math.floor(R() * arr.length)];
+  }
+  function pickBack(u) {
+    const f = foes(u); if (!f.length) return null;
+    const bk = f.filter(v => !v.front); const arr = bk.length ? bk : f;
+    return arr[Math.floor(R() * arr.length)];
+  }
+  function die(v, by) {
+    v.alive = false; v.hp = 0; v.shield = 0; v.burns = []; E({ e: 'die', u: v.id });
+    if (by && by.alive && by.b.k === 'gudiao') { by.rage = Math.min(100, by.rage + 50); }
+  }
+  function hit(a, d, mult, o = {}) {
+    if (!d || !d.alive) return 0;
+    const A = ATK(a);
+    let dmg = 1.8 * A * mult * A / (A + DEF(d)) * (0.92 + R() * .16);
+    if (d.b.k === 'lili') dmg *= .85;
+    if (o.ult && d.b.k === 'tiangou') dmg *= .6;
+    if (a.b.k === 'qiongqi' && d.hp / d.maxhp < .35) dmg *= 1.6;
+    if (o.fixed) dmg = o.fixed;
+    if (B.t > 40) dmg *= 1 + (B.t - 40) * .1; // 打太久就越打越狠，免得僵住
+    dmg = Math.max(1, dmg);
+    let left = dmg;
+    if (d.shield > 0) { const s = Math.min(d.shield, left); d.shield -= s; left -= s; }
+    d.hp -= left; a.dealt += dmg; d.taken += dmg;
+    E({ e: 'hit', a: a.id, d: d.id, v: dmg, k: o.k || 'n', ult: !!o.ult });
+    if (d.hp <= 0) die(d, a);
+    else {
+      d.rage = Math.min(100, d.rage + 8);
+      if (d.b.k === 'zheng' && !o.counter && o.k !== 'burn' && R() < .35) { hit(d, a, .7, { counter: true, k: 'c' }); }
+    }
+    return dmg;
+  }
+  function heal(by, u, v) { if (!u.alive) return; const h = Math.min(u.maxhp - u.hp, v); u.hp += h; by.healed += h; if (h > 0.5) E({ e: 'heal', u: u.id, v: h }); }
+  function shield(by, u, v) { if (!u.alive) return; u.shield += v; by.healed += v; E({ e: 'shield', u: u.id, v }); }
+  function burn(a, d, dps, dur) { if (!d.alive) return; d.burns.push({ dps, t: dur, nx: 1, src: a.id }); E({ e: 'burn', u: d.id }); }
+  function stun(d, dur) { if (!d.alive) return; d.stun = Math.max(d.stun, d.boss ? dur * .5 : dur); E({ e: 'stun', u: d.id }); }
+
+  // ---- 开场被动 ----
+  for (const u of B.units) {
+    const k = u.b.k;
+    if (k === 'guanguan') for (const v of foes(u)) v.buffs.push({ atk: -.08, t: 1e9 });
+    if (k === 'fenghuang') for (const v of allies(u)) { v.maxhp *= 1.15; v.hp *= 1.15; v.buffs.push({ atk: .1, t: 1e9 }); }
+    if (k === 'dijiang') for (const v of allies(u)) v.buffs.push({ spd: .15, t: 1e9 });
+  }
+  for (const u of B.units) {
+    if (u.b.k === 'manman') { const t = lowRatio(allies(u)).sort((a, b) => a.maxhp - b.maxhp)[0]; if (t) shield(u, t, ATK(u) * 1.5); }
+    u.cd = (1.6 / SPD(u)) * (.25 + R() * .55);
+  }
+
+  function normal(u) {
+    const k = u.b.k;
+    const d = k === 'jufu' ? pickBack(u) : pickFront(u); if (!d) return;
+    E({ e: 'atk', a: u.id, d: d.id });
+    hit(u, d, 1, { k: k === 'jufu' ? 'stone' : k === 'bifang' ? 'fire' : k === 'jiuwei' ? 'fox' : k === 'guanguan' || k === 'lushu' || k === 'manman' ? 'wave' : 'n' });
+    if (k === 'jiuwei' && d.alive && R() < .25) hit(u, d, .6, { k: 'fox' });
+    if (k === 'bifang' && d.alive) burn(u, d, ATK(u) * .12, 3);
+    if (k === 'lushu') { const t = lowRatio(allies(u))[0]; if (t) heal(u, t, ATK(u) * .4); }
+    u.rage = Math.min(100, u.rage + 20);
+  }
+  function ult(u) {
+    const k = u.b.k, A = ATK(u);
+    E({ e: 'ult', a: u.id, n: u.b.ult[0] });
+    if (k === 'xingxing') { const d = pickFront(u); for (let i = 0; i < 3; i++) if (d && d.alive) hit(u, d, .8, { ult: 1, k: 'claw' }); }
+    else if (k === 'lushu') { for (const v of allies(u)) heal(u, v, A * 1.1); }
+    else if (k === 'guanguan') { for (const v of foes(u)) { v.buffs.push({ atk: -.25, t: 6 }); if (v.front) hit(u, v, .6, { ult: 1, k: 'wave' }); } }
+    else if (k === 'lili') { shield(u, u, u.maxhp * .25); u.taunt = 3; }
+    else if (k === 'jiuwei') { for (const v of foes(u)) hit(u, v, 1.2, { ult: 1, k: 'fox' }); }
+    else if (k === 'xuangui') { for (const v of allies(u)) shield(u, v, u.maxhp * .12); const d = pickFront(u); if (d) stun(d, 1.5); }
+    else if (k === 'fenghuang') { for (const v of allies(u)) heal(u, v, A * 3); if (!B.rev[u.side]) { const dead = B.units.filter(v => !v.alive && v.side === u.side); if (dead.length) { const v = dead[0]; v.alive = true; v.hp = v.maxhp * .6; v.rage = 0; v.stun = 0; v.cd = 1; B.rev[u.side] = 1; E({ e: 'revive', u: v.id }); } } }
+    else if (k === 'gudiao') { const d = lowHp(foes(u)); if (d) hit(u, d, 3, { ult: 1, k: 'dive' }); }
+    else if (k === 'jufu') { for (let i = 0; i < 3; i++) { const f = foes(u); if (!f.length) break; hit(u, f[Math.floor(R() * f.length)], 1, { ult: 1, k: 'stone' }); } }
+    else if (k === 'manman') { for (const v of lowRatio(allies(u)).slice(0, 2)) shield(u, v, A * 2.5); }
+    else if (k === 'tiangou') { u.taunt = 4; u.buffs.push({ def: .5, t: 4 }); }
+    else if (k === 'bifang') { for (const v of foes(u)) { hit(u, v, .9, { ult: 1, k: 'fire' }); if (v.alive) burn(u, v, A * .2, 4); } }
+    else if (k === 'zheng') { const d = pickFront(u); if (d) { hit(u, d, 2.4, { ult: 1, k: 'horn' }); stun(d, 2); } }
+    else if (k === 'dijiang') { for (const v of foes(u)) stun(v, 3); for (const v of allies(u)) { v.buffs.push({ atk: .2, t: 6 }); if (v !== u) v.rage = Math.min(100, v.rage + 40); } }
+    else if (k === 'qiongqi') { const d = lowHp(foes(u)); if (d) { hit(u, d, 3.2, { ult: 1, k: 'bite' }); if (!d.alive) { const d2 = lowHp(foes(u)); if (d2) hit(u, d2, 2, { ult: 1, k: 'bite' }); } } }
+    u.rage = 0;
+  }
+  B.step = function (dt) {
+    if (B.over) return;
+    B.t += dt;
+    for (const u of B.units) {
+      if (!u.alive) continue;
+      // 状态计时
+      if (u.taunt > 0) u.taunt -= dt;
+      for (const f of u.buffs) f.t -= dt; u.buffs = u.buffs.filter(f => f.t > 0);
+      for (const bu of u.burns) {
+        bu.t -= dt; bu.nx -= dt;
+        if (bu.nx <= 0 && u.alive) { bu.nx += 1; const src = B.units[bu.src]; hit(src, u, 0, { fixed: bu.dps, k: 'burn' }); }
+      }
+      u.burns = u.burns.filter(bu => bu.t > 0);
+      if (!u.alive) continue;
+      if (u.stun > 0) { u.stun -= dt; continue; }
+      u.cd -= dt;
+      if (u.cd <= 0) {
+        if (u.rage >= 100) ult(u); else normal(u);
+        u.cd += 1.6 / SPD(u);
+      }
+    }
+    const a = B.units.some(u => u.alive && u.side === 0), b = B.units.some(u => u.alive && u.side === 1);
+    if (!a || !b || B.t >= B.limit) { B.over = true; B.win = a && !b; E({ e: 'end', win: B.win }); }
+  };
+  B.run = function () { while (!B.over) B.step(.05); B.ev.length = 0; return B.win; };
+  return B;
+}
+
+/* ===== state.js ===== */
+/* ================= 存档、养成、抽卡、挂机（纯逻辑） ================= */
+const SAVE_KEY = 'shq_v1';
+const DAY = 86400000, HOUR = 3600000;
+const dayIdx = t => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / DAY);
+
+function newState(now) {
+  return {
+    v: 1, created: now, lv: 1, lq: 0, fu: 10, soul: 0, cleared: 0,
+    owned: { lili: { star: 1, cp: 0, at: now }, xingxing: { star: 1, cp: 0, at: now }, lushu: { star: 1, cp: 0, at: now } },
+    team: ['lili', null, 'xingxing', 'lushu', null],
+    p10: 0, p60: 0, wish: null, pulls: 0, firstTen: false,
+    idleT: now, fuFrac: 0, freeN: 1, freeDay: dayIdx(now),
+    ms: {}, tut: {}, fight: 0, wins: 0, gods: 0,
+    set: { spd: 1, sfx: 1, bgm: 1, fast: 0 },
+  };
+}
+
+/* ---------- 卡池 ---------- */
+function poolKeys(S) {
+  const a = CH[0].pool.slice();
+  if (S.cleared >= PER_CH) { a.push(CH[0].boss); a.push(...CH[1].pool); }
+  if (S.cleared >= PER_CH * 2) a.push(CH[1].boss);
+  return a;
+}
+// 打赢这一关之后卡池会多出谁
+function poolGain(before, after) { const s0 = new Set(poolKeys({ cleared: before })); return poolKeys({ cleared: after }).filter(k => !s0.has(k)); }
+
+/* ---------- 加成 ---------- */
+function dexBonus(S) { let s = 0; for (const k in S.owned) s += NUM.dex[BK[k].r]; return s; }
+function bondOf(team) {
+  const c = {}; for (const k of team) if (k) { const j = BK[k].jing; c[j] = (c[j] || 0) + 1; }
+  let best = 0, bj = null; for (const j in c) if (c[j] > best) { best = c[j]; bj = j; }
+  const v = best >= 5 ? NUM.bondB : best >= 3 ? NUM.bondA : 0;
+  return { j: bj, n: best, v };
+}
+function teamSpecs(S, team = S.team) {
+  return team.map(k => k ? { k, lv: S.lv, star: S.owned[k].star } : null);
+}
+function teamBonus(S, team = S.team) {
+  const d = dexBonus(S), bd = bondOf(team);
+  return team.map(k => k ? { hp: d + bd.v, atk: d + bd.v, def: d } : null);
+}
+function teamPower(S, team = S.team) {
+  const sp = teamSpecs(S, team), bo = teamBonus(S, team); let p = 0;
+  sp.forEach((s, i) => { if (s) p += power(unitStats(s, bo[i])); }); return p;
+}
+function beastPower(S, k) { const o = S.owned[k]; return power(unitStats({ k, lv: S.lv, star: o ? o.star : 1 }, { hp: dexBonus(S), atk: dexBonus(S), def: dexBonus(S) })); }
+// 一键上阵：挑最强的5只，守在前排
+function autoTeam(S) {
+  const ks = Object.keys(S.owned).sort((a, b) => beastPower(S, b) - beastPower(S, a));
+  let pick = ks.slice(0, 5);
+  // 试试凑同一经的羁绊，凑上了更强就用
+  for (const j of Object.keys(JING)) {
+    const same = ks.filter(k => BK[k].jing === j), other = ks.filter(k => BK[k].jing !== j);
+    for (const n of [5, 3]) {
+      if (same.length < n) continue;
+      const alt = same.slice(0, n).concat(other.slice(0, 5 - n));
+      if (teamPower(S, arrange(alt)) > teamPower(S, arrange(pick)) * 1.001) pick = alt;
+    }
+  }
+  return arrange(pick);
+}
+function arrange(ks) {
+  const sc = k => (BK[k].role === '守' ? 1e9 : 0) + unitStats({ k, lv: 1, star: 1 }, {}).hp;
+  const s = ks.slice().sort((a, b) => sc(b) - sc(a));
+  const t = [s[0] || null, s[1] || null, s[2] || null, s[3] || null, s[4] || null];
+  return t;
+}
+
+/* ---------- 抽卡 ---------- */
+function rollOne(S, R, forceJiuwei) {
+  const pool = poolKeys(S);
+  S.p10++; S.p60++; S.pulls++;
+  let r;
+  if (S.p60 >= NUM.pity60) r = 2;
+  else { const x = R(); r = x < NUM.rate[2] ? 2 : x < NUM.rate[2] + NUM.rate[1] ? 1 : 0; if (r === 0 && S.p10 >= NUM.pity10) r = 1; }
+  if (forceJiuwei) r = 1;
+  let ks = pool.filter(k => BK[k].r === r); while (!ks.length && r > 0) { r--; ks = pool.filter(k => BK[k].r === r); }
+  let k = ks[Math.floor(R() * ks.length)];
+  if (forceJiuwei) k = 'jiuwei';
+  if (r === 2 && S.wish && ks.includes(S.wish) && R() < NUM.wish) k = S.wish;
+  if (r >= 1) S.p10 = 0; if (r === 2) { S.p60 = 0; S.gods++; }
+  return k;
+}
+function grant(S, k, now) {
+  const o = S.owned[k], b = BK[k];
+  if (!o) { S.owned[k] = { star: 1, cp: 0, at: now }; return { k, t: 'new', star: 1 }; }
+  if (o.star < 5) {
+    o.cp++; const before = o.star;
+    while (o.star < 5 && o.cp >= NUM.starNeed[o.star]) { o.cp -= NUM.starNeed[o.star]; o.star++; }
+    return { k, t: o.star > before ? 'up' : 'cp', star: o.star, from: before, cp: o.cp, need: o.star < 5 ? NUM.starNeed[o.star] : 0 };
+  }
+  S.soul += RAR[b.r].soul; return { k, t: 'soul', v: RAR[b.r].soul, star: 5 };
+}
+function pull(S, n, R, now) {
+  const cost = n; if (S.fu < cost) return null;
+  S.fu -= cost; const out = [];
+  let force = -1;
+  if (n === 10 && !S.firstTen) { S.firstTen = true; if (!S.owned.jiuwei) force = 3 + Math.floor(R() * 6); }
+  for (let i = 0; i < n; i++) { const k = rollOne(S, R, i === force); out.push(grant(S, k, now)); }
+  out.ms = checkMilestones(S);
+  return out;
+}
+function exchange(S, k, now) {
+  const c = NUM.soulCost[BK[k].r]; if (S.soul < c) return null;
+  const o = S.owned[k]; if (o && o.star >= 5) return null;
+  S.soul -= c; return grant(S, k, now);
+}
+const MILESTONES = [5, 10, 15];
+function checkMilestones(S) {
+  const n = Object.keys(S.owned).length, got = [];
+  for (const m of MILESTONES) if (n >= m && !S.ms['d' + m]) { S.ms['d' + m] = 1; S.fu += 10; got.push(m); }
+  return got;
+}
+// 心愿：只能选卡池里已经出现的神兽
+function wishOptions(S) { return poolKeys(S).filter(k => BK[k].r === 2); }
+
+/* ---------- 契约等级 ---------- */
+function canLevel(S) { return S.lv < NUM.maxLv && S.lq >= lvCost(S.lv); }
+function levelUp(S, max) { let n = 0; while (canLevel(S) && (max || n < 1)) { S.lq -= lvCost(S.lv); S.lv++; n++; } return n; }
+
+/* ---------- 挂机 ---------- */
+function idleRate(S) { return NUM.idleHr * stageReward(Math.max(1, S.cleared)); } // 每小时灵气
+function idlePending(S, now) {
+  const mul = S.set.fast ? 30 : 1;
+  const h = Math.min(NUM.idleCap, Math.max(0, (now - S.idleT) / HOUR * mul));
+  const fuF = S.fuFrac + h / NUM.idleFuHr;
+  return { h, lq: Math.floor(h * idleRate(S)), fu: Math.floor(fuF), fuF, full: h >= NUM.idleCap };
+}
+function claimIdle(S, now) {
+  const p = idlePending(S, now); S.lq += p.lq; S.fu += p.fu; S.fuFrac = p.fuF - p.fu; S.idleT = now; return p;
+}
+/* ---------- 每日免费抽 ---------- */
+function refreshFree(S, now) {
+  const d = dayIdx(now);
+  if (d > S.freeDay) { S.freeN = Math.min(NUM.freeCap, S.freeN + (d - S.freeDay)); S.freeDay = d; }
+}
+function useFree(S, R, now) {
+  refreshFree(S, now); if (S.freeN < 1) return null;
+  S.freeN--; S.fu += 1; return pull(S, 1, R, now);
+}
+/* ---------- 打关 ---------- */
+function stageBattle(S, opt = {}) {
+  const s = S.cleared + 1;
+  return makeBattle(teamSpecs(S), enemyTeam(s), { bonusA: teamBonus(S), seed: opt.seed, limit: opt.limit });
+}
+function winStage(S) {
+  const s = S.cleared + 1, before = S.cleared;
+  S.cleared = s; S.lq += stageReward(s); S.fu += fuReward(s); S.wins++;
+  return { s, lq: stageReward(s), fu: fuReward(s), gain: poolGain(before, s) };
+}
+function enemyPower(s) { const t = enemyTeam(s); let p = 0; for (const u of t) p += power(unitStats(u, {})); return p; }
+
+/* ===== brush.js ===== */
+/* ================= 笔触工具（水墨工笔：笔锋粗细、墨色浓淡、点朱砂和金） ================= */
+// 画到哪块画布上，就把 c 指过去
+let c = null;
+const PAPER = '#efe6d3', INK = '#1c1915', RED = '#b3392b', GOLD = '#c39a3a', JADE = '#3f7f74';
+function qPts(x0, y0, cx, cy, x1, y1, n = 12) { const a = []; for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u; a.push([v * v * x0 + 2 * v * u * cx + u * u * x1, v * v * y0 + 2 * v * u * cy + u * u * y1]); } return a; }
+function cPts(x0, y0, ax, ay, bx, by, x1, y1, n = 16) { const a = []; for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u; a.push([v * v * v * x0 + 3 * v * v * u * ax + 3 * v * u * u * bx + u * u * u * x1, v * v * v * y0 + 3 * v * v * u * ay + 3 * v * u * u * by + u * u * u * y1]); } return a; }
+// 沿一串点画一笔：宽度由 wf(u) 给（u 从 0 到 1）
+function brushP(p, wf, col) {
+  const n = p.length, L = [], R2 = [];
+  for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; const w = wf(i / (n - 1)) / 2; L.push([p[i][0] - dy * w, p[i][1] + dx * w]); R2.push([p[i][0] + dy * w, p[i][1] - dx * w]); }
+  c.fillStyle = col; c.beginPath(); c.moveTo(L[0][0], L[0][1]); for (let i = 1; i < n; i++) c.lineTo(L[i][0], L[i][1]); for (let i = n - 1; i >= 0; i--) c.lineTo(R2[i][0], R2[i][1]); c.closePath(); c.fill();
+}
+const W_TAPER = (a, b) => u => a + (b - a) * u, W_LEAF = (m, p = .8) => u => m * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.02)), p), W_PLUME = m => u => m * Math.pow(Math.sin(Math.PI * Math.min(.98, u)), .55) * (1 - u * .35);
+function stroke2(x0, y0, cx, cy, x1, y1, w0, w1, col) { brushP(qPts(x0, y0, cx, cy, x1, y1), W_TAPER(w0, w1), col); }
+function tuft(x, y, a, len, w, col, bend = .25) { const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len, mx = (x + ex) / 2 - Math.sin(a) * len * bend, my = (y + ey) / 2 + Math.cos(a) * len * bend; stroke2(x, y, mx, my, ex, ey, w, .3, col); }
+function lgrad(x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(s => g.addColorStop(s[0], s[1])); return g; }
+function rgrad(x, y, r0, r1, stops) { const g = c.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(s => g.addColorStop(s[0], s[1])); return g; }
+function glow(x, y, r, col) { c.fillStyle = rgrad(x, y, 0, r, [[0, col], [1, 'rgba(0,0,0,0)']]); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
+function stunStars(x, y, t, n = 3, rx = 14) { c.fillStyle = GOLD; for (let i = 0; i < n; i++) { const a = t * 4 + i * TAU / n; c.beginPath(); c.arc(x + Math.cos(a) * rx, y + Math.sin(a) * 4, 2.4, 0, TAU); c.fill(); } }
+function eyeAlmond(x, y, w, h, rot, iris, pupil, slit) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = iris; c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(0, -h * 1.6, w, 0); c.quadraticCurveTo(0, h * 1.1, -w, 0); c.fill();
+  c.fillStyle = pupil; c.beginPath(); if (slit) c.ellipse(w * .12, 0, w * .16, h * .85, 0, 0, TAU); else c.arc(w * .1, 0, h * .6, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,250,235,.85)'; c.beginPath(); c.arc(-w * .25, -h * .35, Math.max(.6, h * .22), 0, TAU); c.fill(); c.restore();
+}
+function eyeRound(x, y, r, iris, ring) { c.fillStyle = ring || INK; c.beginPath(); c.arc(x, y, r + 1, 0, TAU); c.fill(); c.fillStyle = iris; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = '#140e0c'; c.beginPath(); c.arc(x + r * .15, y, r * .55, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,250,235,.9)'; c.beginPath(); c.arc(x - r * .3, y - r * .35, Math.max(.6, r * .25), 0, TAU); c.fill(); }
+// 用一串点画一个闭合的身子（贝塞尔），给渐变
+function blob(pts, fill) { c.fillStyle = fill; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 6) c.bezierCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], pts[i + 4], pts[i + 5]); c.closePath(); c.fill(); }
+function inkLine(pts, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
+// 地上一团淡墨影子
+function shadow(x, y, rx, ry, a = .22) { c.fillStyle = rgrad(x, y, 0, rx, [[0, `rgba(28,25,21,${a})`], [1, 'rgba(28,25,21,0)']]); c.save(); c.translate(x, y); c.scale(1, ry / rx); c.beginPath(); c.arc(0, 0, rx, 0, TAU); c.fill(); c.restore(); }
+// 爪子（三根白爪）
+function claws(px, py, s = 1, col = '#efe6d3') { c.fillStyle = col; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(px + (2 + k * 1.6) * s, py + (-1.5 + k * 1.2) * s); c.lineTo(px + (6 + k * 1.4) * s, py + (.5 + k * 1.2) * s); c.lineTo(px + (2.5 + k * 1.6) * s, py + (.5 + k * 1.2) * s); c.fill(); } }
+// 兽腿：一笔两段，末端爪垫
+function leg(x0, y0, kx, ky, px, py, w, col, paw = 1) { brushP(qPts(x0, y0, kx, ky, px, py, 10), u => w * (1 - u * .5) + (u > .85 ? 1.6 : 0), col); if (paw) { c.fillStyle = col; c.beginPath(); c.ellipse(px + 1.2, py, w * .42, w * .28, 0, 0, TAU); c.fill(); } }
+// 蹄腿（马、鹿）
+function hoofLeg(x0, y0, kx, ky, px, py, w, col, hoof = '#2a201a') { brushP(qPts(x0, y0, kx, ky, px, py - 3, 10), u => w * (1 - u * .62), col); c.fillStyle = hoof; c.beginPath(); c.moveTo(px - 2.6, py - 3.5); c.lineTo(px + 3, py - 3.5); c.lineTo(px + 3.6, py + .5); c.lineTo(px - 3, py + .5); c.closePath(); c.fill(); }
+// 鸟腿
+function birdLeg(x0, y0, kx, ky, px, py, col, w = 2.2) { c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(kx, ky); c.lineTo(px, py); c.stroke(); c.lineWidth = w * .7; c.beginPath(); c.moveTo(px, py); c.lineTo(px + 6, py + .5); c.moveTo(px, py); c.lineTo(px - 4, py + 1); c.moveTo(px, py); c.lineTo(px + 3, py + 2.2); c.stroke(); }
+// 羽翼：从肩部甩出一扇（借穷奇的画法，参数化）
+function wing(x, y, fl, sc, D, M, tip, rot = 0, n1 = 4, n2 = 4) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(sc, sc); const aw = -1.95 + fl * .38, wx = Math.cos(aw) * 26, wy = Math.sin(aw) * 26;
+  for (let j = n1 + n2; j >= 0; j--) {
+    const u = Math.min(1, j / n1), bx = wx * u, by = wy * u, a = aw - .95 - (j <= n1 ? (n1 - j) * .12 : -(j - n1) * .2), L = j <= n1 ? 22 + j * 3 : 34 + (j - n1) * 7, ex = bx + Math.cos(a) * L, ey = by + Math.sin(a) * L, nx = -Math.sin(a), ny = Math.cos(a);
+    brushP(qPts(bx, by, (bx + ex) / 2 + nx * 3, (by + ey) / 2 + ny * 3, ex, ey, 10), W_PLUME(j <= n1 ? 10 : 9), lgrad(bx, by, ex, ey, [[0, D], [.55, M], [1, tip]]));
+    c.strokeStyle = 'rgba(245,232,210,.3)'; c.lineWidth = .7; c.beginPath(); c.moveTo(bx + (ex - bx) * .15, by + (ey - by) * .15); c.lineTo(bx + (ex - bx) * .95, by + (ey - by) * .95); c.stroke();
+  }
+  for (let j = 0; j < 6; j++) { const u = j / 5, bx = wx * u * .9, by = wy * u * .9, a = aw - 1.1 - u * .2; brushP(qPts(bx, by, bx + Math.cos(a) * 6, by + Math.sin(a) * 6, bx + Math.cos(a) * 13, by + Math.sin(a) * 13, 6), W_PLUME(8), D); }
+  brushP(qPts(0, 0, wx * .5 - 3, wy * .5, wx, wy, 8), W_TAPER(8, 4), D);
+  c.restore();
+}
+// 收拢的翅膀（贴在身上）
+function foldWing(x, y, L, H, D, M, Lt, ang = .15) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  c.fillStyle = lgrad(0, -H, 0, H, [[0, D], [.6, M], [1, Lt]]); c.beginPath(); c.moveTo(L * .45, -H * .7); c.bezierCurveTo(L * .2, -H * 1.1, -L * .4, -H * .6, -L, H * .1); c.bezierCurveTo(-L * .6, H * .5, 0, H * .6, L * .45, H * .3); c.closePath(); c.fill();
+  for (let i = 0; i < 6; i++) { const u = i / 5; brushP(qPts(L * .2 - u * L * .5, -H * .35 + u * H * .3, -L * .3 - u * L * .4, H * .05 + u * H * .2, -L * .75 - u * L * .3, H * .15 + u * H * .1, 6), W_PLUME(4.5 - u * 1.2), D); }
+  c.strokeStyle = 'rgba(245,232,210,.28)'; c.lineWidth = .7; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(L * .3 - i * 6, -H * .45 + i * 3); c.quadraticCurveTo(-L * .3, -H * .1 + i * 3, -L * .85, H * .1 + i * 2); c.stroke(); }
+  c.restore();
+}
+
+/* ===== art.js ===== */
+/* ================= 异兽画像（水墨工笔） =================
+   每只朝右画，脚踩在 y≈30；身子大约在 x -70..70，y -70..32 之间。
+   s = { fx: 挨打变红, st: 被定住, atk: 0..1 出手姿势 }，t = 秒 */
+const ART = {};
+const FX = (s, a, b) => s.fx ? b : a;
+
+/* ----- 狌狌：如禺而白耳，伏行人走 ----- */
+ART.xingxing = (s, t) => {
+  const D = FX(s, '#2a231e', '#5a1a12'), M = FX(s, '#54453a', '#9a3020'), Lt = '#8c7764', FACE = '#d9c6a6', EAR = '#f6f0e4';
+  const bob = Math.sin(t * 5) * 1.2, a = s.atk || 0;
+  shadow(0, 30, 34, 6);
+  // 尾：长长一条往后卷
+  brushP(cPts(-20, -2, -42, 0, -50, -24, -38, -30 + Math.sin(t * 2) * 3, 16), W_TAPER(5, 1.5), D);
+  // 远侧手：撑在地上（伏行）
+  brushP(qPts(10, -14 + bob, 26, 4, 24, 28, 10), W_TAPER(7, 4), D); c.fillStyle = D; c.beginPath(); c.ellipse(25, 28.5, 4.5, 2.6, 0, 0, TAU); c.fill();
+  // 远侧腿
+  brushP(qPts(-14, 4, -22, 14, -14, 28, 8), W_TAPER(9, 5), D); c.fillStyle = D; c.beginPath(); c.ellipse(-11, 29, 5, 2.4, 0, 0, TAU); c.fill();
+  // 身子：弓背
+  blob([-22, 6, -26, -10, -8, -26 + bob, 10, -22 + bob, 18, -18 + bob, 18, -4, 8, 6, 0, 12, -16, 12, -22, 6], lgrad(0, -26, 0, 12, [[0, D], [.6, M], [1, Lt]]));
+  for (let i = 0; i < 12; i++) { const u = i / 11, x = -22 + u * 36, y = -6 - Math.sin(u * Math.PI) * 18 + bob * u; tuft(x, y, -2.2 + u * .9, 7 + (i % 3) * 2, 3, D, .12); }
+  for (let i = 0; i < 6; i++) tuft(-18 + i * 6, 10, 1.6, 6, 2.4, M, .1);
+  // 近侧腿
+  brushP(qPts(-6, 6, -14, 16, -4, 29, 8), W_TAPER(10, 5), M); c.fillStyle = D; c.beginPath(); c.ellipse(-1, 29.5, 5.5, 2.6, 0, 0, TAU); c.fill();
+  // 头
+  const hx = 22 + a * 4, hy = -24 + bob - a * 2;
+  c.fillStyle = lgrad(hx, hy - 12, hx, hy + 10, [[0, D], [1, M]]); c.beginPath(); c.ellipse(hx, hy, 11, 10, 0, 0, TAU); c.fill();
+  // 白耳
+  for (const [ex, ey, r] of [[hx - 7, hy - 6, 6], [hx - 1, hy - 9, 5]]) { c.fillStyle = EAR; c.beginPath(); c.ellipse(ex, ey, r, r * 1.15, -.3, 0, TAU); c.fill(); c.fillStyle = 'rgba(200,120,110,.55)'; c.beginPath(); c.ellipse(ex + .5, ey + .5, r * .5, r * .65, -.3, 0, TAU); c.fill(); }
+  // 脸：浅色口鼻往前突
+  c.fillStyle = FACE; c.beginPath(); c.moveTo(hx + 2, hy - 5); c.bezierCurveTo(hx + 10, hy - 7, hx + 16, hy - 2, hx + 16, hy + 3); c.bezierCurveTo(hx + 15, hy + 9, hx + 6, hy + 10, hx + 2, hy + 6); c.closePath(); c.fill();
+  brushP(qPts(hx + 1, hy - 5, hx + 7, hy - 8, hx + 13, hy - 4, 6), W_LEAF(2.6), D);
+  eyeAlmond(hx + 8, hy - 2, 2.6, 1.6, 0, s.st ? '#d8d0c0' : '#e0a83a', '#140e0c');
+  c.fillStyle = '#2a1a14'; c.beginPath(); c.arc(hx + 15.2, hy + 1.5, 1, 0, TAU); c.fill();
+  c.strokeStyle = '#5a2a20'; c.lineWidth = 1; c.beginPath(); c.moveTo(hx + 9, hy + 6); c.quadraticCurveTo(hx + 12, hy + 7 + a * 3, hx + 15, hy + 5); c.stroke();
+  // 近侧手：出手时往前抓
+  const ax = 30 + a * 22, ay = -2 - a * 16;
+  brushP(qPts(12, -16 + bob, 24 + a * 6, -6 - a * 8, ax, ay + 22 - a * 10, 10), W_TAPER(8, 4.5), M);
+  c.fillStyle = D; c.beginPath(); c.ellipse(ax + 1, ay + 23 - a * 10, 4.2, 3, 0, 0, TAU); c.fill(); claws(ax, ay + 22 - a * 10, .9);
+  if (s.st) stunStars(hx - 2, hy - 20, t);
+};
+
+/* ----- 鹿蜀：马身白首，虎纹赤尾，其音如谣 ----- */
+ART.lushu = (s, t) => {
+  const D = FX(s, '#3a2a18', '#5a1a12'), M = FX(s, '#b08a48', '#c05a40'), Lt = FX(s, '#dcc08a', '#e09a80'), HEAD = '#f1eadc', TAIL = '#c0392b';
+  const gait = Math.sin(t * 4) * 2, sing = s.atk || 0;
+  shadow(0, 30, 40, 6);
+  // 赤尾：一把飘起来的红笔
+  for (let i = 0; i < 5; i++) { const w = Math.sin(t * 3 + i) * 4; brushP(cPts(-34, -10, -48, -14 + w, -56, -2 + i * 2 + w, -60 - i, 10 + i * 3 + w * .5, 14), W_TAPER(6 - i * .6, .5), i % 2 ? TAIL : '#8a2018'); }
+  // 远侧腿
+  hoofLeg(16, 2, 18, 16, 15 - gait, 30, 6, D); hoofLeg(-26, 2, -30, 16, -27 + gait, 30, 6.5, D);
+  // 身子
+  blob([-36, -4, -36, -16, -20, -18, 0, -17, 18, -18, 26, -12, 26, 0, 24, 8, 8, 8, -10, 9, -30, 8, -36, -4], lgrad(0, -18, 0, 10, [[0, M], [.7, Lt], [1, '#efe2c4']]));
+  // 虎纹
+  for (const [x, y, L] of [[-30, -14, 14], [-22, -17, 17], [-13, -17, 18], [-4, -17, 18], [5, -17, 17], [14, -17, 15], [21, -14, 12]]) brushP(qPts(x, y, x + 4, y + L * .5, x + 1, y + L, 8), W_LEAF(3.4, .9), 'rgba(20,14,10,.85)');
+  // 近侧腿
+  hoofLeg(20, 2, 24, 16, 22 + gait, 30, 7, M); hoofLeg(-30, 0, -36, 16, -32 - gait, 30, 7.5, M);
+  for (const x of [22 + gait, -32 - gait]) { brushP(qPts(x - 3, 15, x, 17, x + 3, 15.5, 5), W_LEAF(1.8), 'rgba(20,14,10,.8)'); brushP(qPts(x - 2.4, 20.5, x, 22, x + 2.6, 20.5, 5), W_LEAF(1.5), 'rgba(20,14,10,.75)'); }
+  // 脖子
+  blob([16, -14, 22, -26, 30, -36, 36, -40, 42, -34, 36, -22, 30, -6, 22, -2, 16, -14], lgrad(20, -40, 30, 0, [[0, HEAD], [1, Lt]]));
+  // 鬃：墨色一撮撮
+  for (let i = 0; i < 9; i++) { const u = i / 8; tuft(18 + u * 16, -16 - u * 22, -2.6 + u * .2 + Math.sin(t * 3 + i) * .08, 9 - u * 2, 3.2, D, .2); }
+  // 白首：淡墨晕出体积，墨线只勾额和下颌
+  c.fillStyle = lgrad(36, -50, 48, -24, [[0, '#fcf9f2'], [.6, '#ebe3d4'], [1, '#c9bca4']]); c.beginPath(); c.moveTo(32, -40); c.bezierCurveTo(38, -48, 48, -46, 54, -38); c.bezierCurveTo(58, -33, 60, -30, 58, -27); c.bezierCurveTo(54, -24 + sing * 3, 46, -26, 40, -26); c.bezierCurveTo(34, -28, 30, -34, 32, -40); c.fill();
+  brushP(qPts(33, -43, 44, -49, 57, -36, 10), W_LEAF(2.2, .7), 'rgba(28,25,21,.75)');
+  brushP(qPts(40, -26.5, 49, -24.5 + sing * 2, 57.5, -27.5, 8), W_LEAF(1.6, .7), 'rgba(28,25,21,.55)');
+  c.fillStyle = 'rgba(120,100,80,.25)'; c.beginPath(); c.ellipse(42, -31, 7, 4, -.2, 0, TAU); c.fill();
+  // 耳
+  c.fillStyle = '#f3ede2'; c.beginPath(); c.moveTo(35, -43); c.quadraticCurveTo(34, -51, 37, -55); c.quadraticCurveTo(41, -49, 41, -44); c.fill();
+  brushP(qPts(36, -44, 36, -50, 37, -54, 6), W_LEAF(1.6, .8), 'rgba(28,25,21,.7)');
+  c.fillStyle = 'rgba(190,120,110,.5)'; c.beginPath(); c.ellipse(37.8, -48, 1.2, 3.2, .1, 0, TAU); c.fill();
+  eyeAlmond(44, -38, 2.8, 1.6, -.1, s.st ? '#d8d0c0' : '#3a2618', '#0e0a08');
+  c.fillStyle = '#2a1a14'; c.beginPath(); c.ellipse(57, -31, 1.3, 1, 0, 0, TAU); c.fill();
+  if (sing > 0) { c.strokeStyle = `rgba(28,25,21,${.5 * sing})`; c.lineWidth = 1.2; for (let i = 0; i < 3; i++) { const r = 6 + i * 6 + (t * 20 % 6); c.beginPath(); c.arc(58, -28, r, -.6, .6); c.stroke(); } }
+  if (s.st) stunStars(44, -56, t);
+};
+
+/* ----- 灌灌：状如鸠，其音若呵 ----- */
+ART.guanguan = (s, t) => {
+  c.save(); c.scale(1.25, 1.25); c.translate(0, 5);
+  const D = FX(s, '#2e3540', '#5a1a12'), M = FX(s, '#6f7e8c', '#a04030'), Lt = '#c9d0d4', NECK = '#4f8a7e', a = s.atk || 0;
+  shadow(0, 20, 22, 4);
+  // 尾羽
+  for (let i = 0; i < 4; i++) brushP(qPts(-14, 0, -24, 2 + i, -32, 0 + i * 3, 8), W_PLUME(6), i % 2 ? D : M);
+  birdLeg(-2, 10, -3, 15, -1, 20, '#b05a4a'); birdLeg(5, 10, 6, 15, 7, 20, '#c06a58');
+  // 身子：圆胖
+  blob([-18, 0, -16, -12, 0, -16, 10, -12, 18, -8, 18, 4, 10, 12, 0, 14, -10, 12, -18, 0], lgrad(0, -16, 0, 14, [[0, M], [.6, M], [1, Lt]]));
+  c.fillStyle = 'rgba(240,235,228,.6)'; c.beginPath(); c.ellipse(8, 5, 8, 6, -.3, 0, TAU); c.fill();
+  // 颈上一圈青紫的光
+  c.fillStyle = lgrad(10, -16, 16, -4, [[0, NECK], [1, 'rgba(120,80,140,.6)']]); c.beginPath(); c.ellipse(13, -10, 6, 7, .3, 0, TAU); c.fill();
+  // 翅
+  foldWing(-2, -4, 18, 9, D, M, '#9aa8b2', .12);
+  for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(20,20,24,.75)'; c.beginPath(); c.ellipse(-6 + i * 6, -2 + i, 2.2, 1.2, .2, 0, TAU); c.fill(); }
+  // 头
+  const hx = 17 + a * 3, hy = -16;
+  c.fillStyle = M; c.beginPath(); c.arc(hx, hy, 6.5, 0, TAU); c.fill();
+  eyeRound(hx + 2, hy - 1, 1.5, s.st ? '#d8d0c0' : '#c8582a');
+  // 喙：呵的时候张开
+  c.fillStyle = '#3a2a24'; c.beginPath(); c.moveTo(hx + 5, hy - 1); c.lineTo(hx + 11, hy - .5 - a * 1.5); c.lineTo(hx + 5.5, hy + 1); c.fill();
+  c.beginPath(); c.moveTo(hx + 5, hy + 1); c.lineTo(hx + 10, hy + 1.5 + a * 2.5); c.lineTo(hx + 5, hy + 2.5); c.fill();
+  if (a > 0) { c.strokeStyle = `rgba(28,25,21,${.6 * a})`; c.lineWidth = 1.3; for (let i = 0; i < 3; i++) { const r = 5 + i * 5; c.beginPath(); c.arc(hx + 10, hy + 1, r, -.7, .7); c.stroke(); } }
+  c.restore();
+  if (s.st) stunStars(22, -34, t);
+};
+
+/* ----- 狸力：状如豚，有距，其音如狗吠 ----- */
+ART.lili = (s, t) => {
+  const D = FX(s, '#211b17', '#5a1a12'), M = FX(s, '#4a3d33', '#9a3020'), Lt = '#7d6a58', SNOUT = '#c9a08a', a = s.atk || 0;
+  const br = Math.sin(t * 2.4) * .8;
+  shadow(0, 30, 40, 6);
+  // 远侧腿（带距：腿后一根倒钩）
+  const spur = (x, y, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - 1, y - 2); c.quadraticCurveTo(x - 7, y - 1, x - 9, y + 4); c.quadraticCurveTo(x - 5, y + 1, x, y + 2); c.fill(); };
+  brushP(qPts(16, 6, 18, 18, 16, 29, 8), W_TAPER(9, 6), D); spur(14, 20, '#e9dfcc');
+  brushP(qPts(-26, 6, -28, 18, -26, 29, 8), W_TAPER(10, 6), D); spur(-28, 20, '#e9dfcc');
+  // 身子：滚圆
+  blob([-40, 2, -42, -16, -22, -26 + br, 0, -26 + br, 22, -26, 34, -14, 34, 0, 32, 14, 14, 16, -6, 18, -30, 16, -40, 2], lgrad(0, -26, 0, 18, [[0, D], [.55, M], [1, Lt]]));
+  // 背上鬃
+  for (let i = 0; i < 16; i++) { const u = i / 15, x = -38 + u * 66, y = -16 - Math.sin(u * Math.PI) * 10 + br; tuft(x, y, -2.1 + u * .6, 7 + (i % 3) * 3, 3.2, D, .1); }
+  for (let i = 0; i < 9; i++) tuft(-30 + i * 6, 15, 1.5, 6, 2.6, D, .1);
+  // 卷尾
+  brushP(cPts(-40, -6, -50, -10, -52, 2, -44, 0, 12), W_TAPER(3.4, 1), D);
+  // 近侧腿
+  brushP(qPts(22, 8, 26, 18, 24, 29, 8), W_TAPER(11, 7), M); spur(21, 21, '#f2e8d4');
+  brushP(qPts(-20, 8, -24, 18, -20, 29, 8), W_TAPER(12, 7), M); spur(-23, 21, '#f2e8d4');
+  c.fillStyle = '#1a1410'; for (const x of [24, -20]) { c.beginPath(); c.ellipse(x + 1, 29.5, 5.5, 2.4, 0, 0, TAU); c.fill(); }
+  // 头：低头拱
+  const hx = 38 + a * 6, hy = -6 + a * 3;
+  blob([hx - 12, hy - 14, hx - 2, hy - 18, hx + 10, hy - 12, hx + 16, hy - 4, hx + 18, hy + 4, hx + 10, hy + 10, hx - 2, hy + 10, hx - 12, hy + 6, hx - 14, hy - 4, hx - 12, hy - 14], lgrad(hx, hy - 18, hx, hy + 10, [[0, D], [1, M]]));
+  // 耳
+  c.fillStyle = D; c.beginPath(); c.moveTo(hx - 8, hy - 12); c.lineTo(hx - 12, hy - 24); c.lineTo(hx - 1, hy - 15); c.fill();
+  c.fillStyle = '#8a4a40'; c.beginPath(); c.moveTo(hx - 7, hy - 13); c.lineTo(hx - 10, hy - 21); c.lineTo(hx - 3, hy - 15); c.fill();
+  // 猪鼻
+  c.fillStyle = SNOUT; c.beginPath(); c.ellipse(hx + 17, hy + 2, 4, 5.5, 0, 0, TAU); c.fill(); c.fillStyle = '#3a2420'; c.beginPath(); c.ellipse(hx + 18, hy, 1, 1.4, 0, 0, TAU); c.ellipse(hx + 18, hy + 4, 1, 1.4, 0, 0, TAU); c.fill();
+  // 獠牙
+  c.fillStyle = '#efe6d3'; c.beginPath(); c.moveTo(hx + 10, hy + 7); c.quadraticCurveTo(hx + 14, hy + 4, hx + 13, hy - 1); c.lineTo(hx + 11.5, hy + 5); c.fill();
+  eyeAlmond(hx + 4, hy - 6, 2.6, 1.4, -.2, s.st ? '#d8d0c0' : '#d8902a', '#140e0c');
+  brushP(qPts(hx, hy - 9, hx + 4, hy - 11, hx + 9, hy - 8, 6), W_LEAF(2), D);
+  if (a > 0) { c.strokeStyle = `rgba(28,25,21,${.5 * a})`; c.lineWidth = 1.4; for (let i = 0; i < 2; i++) { c.beginPath(); c.arc(hx + 20, hy + 4, 6 + i * 6, -.7, .7); c.stroke(); } }
+  if (s.st) stunStars(hx, hy - 30, t);
+};
+
+/* ----- 九尾狐：玄狐九尾，尾尖点着狐火（沿用一刀斩的画法） ----- */
+ART.jiuwei = (s, t) => {
+  c.save(); c.translate(0, 2);
+  const D = FX(s, '#241a20', '#5a1a1e'), M = FX(s, '#55394a', '#a03030'), Lt = '#f3e8dc', FIRE = 'rgba(140,235,210,.95)';
+  shadow(0, 28, 34, 5);
+  for (let i = 8; i >= 0; i--) {
+    const a = -2.95 + i * .21 + Math.sin(t * 1.8 + i * .7) * .07, L = 52 + Math.sin(i * 1.9) * 7, bx = -16, by = 2, ex = bx + Math.cos(a) * L, ey = by + Math.sin(a) * L, nx = -Math.sin(a), ny = Math.cos(a), wv = Math.sin(t * 2.4 + i) * 7;
+    const pts = cPts(bx, by, bx + Math.cos(a) * L * .35 + nx * wv, by + Math.sin(a) * L * .35 + ny * wv, bx + Math.cos(a) * L * .7 - nx * wv, by + Math.sin(a) * L * .7 - ny * wv, ex, ey, 18);
+    brushP(pts, W_PLUME(18), lgrad(bx, by, ex, ey, [[0, D], [.55, M], [.85, Lt], [1, Lt]]));
+    c.strokeStyle = 'rgba(255,245,235,.25)'; c.lineWidth = .8; c.beginPath(); c.moveTo(pts[4][0], pts[4][1]); for (let k = 5; k < 17; k++) c.lineTo(pts[k][0], pts[k][1]); c.stroke();
+    glow(ex, ey, 9, FIRE); c.fillStyle = '#f4fff9'; c.beginPath(); c.arc(ex, ey, 2, 0, TAU); c.fill();
+  }
+  const lk = Math.sin(t * 3) * 2, a = s.atk || 0;
+  stroke2(-12, 8, -16, 18, -12, 27 + lk, 7, 3, D); stroke2(10, 8, 14, 18, 12, 27 - lk, 6, 3, D);
+  c.fillStyle = lgrad(0, -12, 0, 14, [[0, D], [.6, M], [1, M]]); c.beginPath(); c.moveTo(-22, 2); c.bezierCurveTo(-22, -10, -6, -12, 6, -10); c.bezierCurveTo(16, -10, 22, -8, 24, -2); c.bezierCurveTo(24, 8, 16, 12, 8, 11); c.bezierCurveTo(-4, 13, -20, 12, -22, 2); c.fill();
+  stroke2(-6, 13, -4, 20, -4, 27 + lk, 6, 3, M); stroke2(16, 9, 20 + a * 6, 18, 19 + a * 8, 27 - lk - a * 4, 6, 3, M);
+  c.fillStyle = Lt; c.beginPath(); c.moveTo(18, -6); c.quadraticCurveTo(28, 2, 22, 12); c.quadraticCurveTo(18, 6, 14, 2); c.fill(); for (let i = 0; i < 4; i++) tuft(20 + i * 1.5, 4 + i * 2, 1.9, 6, 2, Lt, .2);
+  c.save(); c.translate(a * 4, -a * 2);
+  c.fillStyle = lgrad(24, -26, 24, 0, [[0, D], [1, M]]); c.beginPath(); c.moveTo(16, -8); c.bezierCurveTo(16, -20, 26, -24, 32, -20); c.bezierCurveTo(37, -17, 41, -13, 45, -10); c.bezierCurveTo(40, -6, 35, -3, 30, -2); c.bezierCurveTo(22, 0, 16, -2, 16, -8); c.fill();
+  c.fillStyle = Lt; c.beginPath(); c.moveTo(30, -8); c.bezierCurveTo(36, -8, 41, -9, 45, -10); c.bezierCurveTo(40, -5, 35, -2, 28, -3); c.fill();
+  c.fillStyle = '#1a1214'; c.beginPath(); c.arc(44.6, -10, 1.5, 0, TAU); c.fill();
+  for (const [ex0, ey0, ex1, ey1] of [[20, -17, 17, -36], [27, -20, 29, -38]]) { c.fillStyle = D; c.beginPath(); c.moveTo(ex0 - 4, ey0); c.quadraticCurveTo(ex1 - 3, ey1 + 8, ex1, ey1); c.quadraticCurveTo(ex1 + 4, ey1 + 10, ex0 + 5, ey0 + 1); c.fill(); c.fillStyle = '#c9707e'; c.beginPath(); c.moveTo(ex0 - 1.5, ey0 - 1); c.quadraticCurveTo(ex1, ey1 + 10, ex1 + .5, ey1 + 5); c.quadraticCurveTo(ex1 + 2, ey1 + 11, ex0 + 2, ey0 - 1); c.fill(); }
+  eyeAlmond(33, -14, 4.2, 2, -.42, s.st ? '#d8d0c0' : '#f2c24a', '#140e10', true); brushP(qPts(29, -12, 35, -15, 40, -19, 8), W_TAPER(1.6, .2), RED);
+  brushP(qPts(25, -20, 27, -25, 26, -29, 6), W_LEAF(3), RED);
+  c.restore();
+  c.restore(); if (s.st) stunStars(24, -48, t);
+};
+
+/* ----- 旋龟：如龟而鸟首虺尾，其音如判木 ----- */
+ART.xuangui = (s, t) => {
+  const D = FX(s, '#18211e', '#5a1a12'), M = FX(s, '#2f4a42', '#9a3020'), Lt = '#6f8f80', SCALE = '#3d4a40', a = s.atk || 0;
+  shadow(0, 30, 46, 7);
+  // 虺尾：一条小蛇从后面翘起来
+  const sw = Math.sin(t * 2.2) * 4;
+  brushP(cPts(-38, 8, -58, 10, -62, -12 + sw, -48, -22 + sw, 18), W_TAPER(7, 4), lgrad(-60, 10, -48, -22, [[0, D], [1, M]]));
+  c.fillStyle = M; c.beginPath(); c.ellipse(-46, -24 + sw, 6, 4, -.4, 0, TAU); c.fill();
+  eyeRound(-44, -26 + sw, 1.2, '#d8b040'); c.strokeStyle = RED; c.lineWidth = 1; c.beginPath(); c.moveTo(-41, -22 + sw); c.lineTo(-37, -21 + sw); c.lineTo(-35, -23 + sw); c.moveTo(-37, -21 + sw); c.lineTo(-35, -19 + sw); c.stroke();
+  for (let i = 0; i < 5; i++) { c.fillStyle = 'rgba(200,220,200,.25)'; c.beginPath(); c.arc(-56 + i * 2, -2 - i * 4 + sw * .6, 1.4, 0, TAU); c.fill(); }
+  // 远侧腿
+  const legC = (x, y, col) => { brushP(qPts(x, y, x + 3, y + 10, x + 1, y + 18, 8), W_TAPER(11, 9), col); c.fillStyle = '#e9dfcc'; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x - 2 + k * 3, y + 17); c.lineTo(x + k * 3, y + 21); c.lineTo(x + 1 + k * 3, y + 17); c.fill(); } };
+  legC(18, 10, D); legC(-28, 10, D);
+  // 壳：高高拱起
+  c.fillStyle = lgrad(0, -34, 0, 14, [[0, D], [.5, M], [1, D]]); c.beginPath(); c.moveTo(-44, 10); c.bezierCurveTo(-46, -20, -20, -36, 2, -36); c.bezierCurveTo(26, -36, 44, -20, 42, 10); c.closePath(); c.fill();
+  // 壳纹：六角甲，描金
+  c.strokeStyle = 'rgba(195,154,58,.75)'; c.lineWidth = 1.3;
+  const hex = (x, y, r) => { c.beginPath(); for (let k = 0; k < 6; k++) { const an = k / 6 * TAU + Math.PI / 6; c.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r * .8); } c.closePath(); c.stroke(); };
+  hex(-1, -20, 10); hex(-20, -14, 9); hex(18, -14, 9); hex(-32, 0, 7); hex(30, 0, 7); hex(-11, 0, 8); hex(10, 0, 8);
+  c.fillStyle = 'rgba(240,230,200,.12)'; c.beginPath(); c.ellipse(-8, -26, 18, 6, -.2, 0, TAU); c.fill();
+  // 壳沿
+  c.fillStyle = lgrad(0, 6, 0, 16, [[0, '#a89a70'], [1, '#6f6448']]); c.beginPath(); c.moveTo(-46, 8); c.quadraticCurveTo(0, 18, 44, 8); c.lineTo(44, 12); c.quadraticCurveTo(0, 22, -46, 12); c.closePath(); c.fill();
+  // 近侧腿
+  legC(24, 12, M); legC(-34, 12, M);
+  // 鸟首：长颈伸出，喙尖
+  const nx = 46 + a * 8, ny = -10 - a * 4;
+  brushP(cPts(36, 4, 44, 0, 44, -6, nx, ny, 12), W_TAPER(11, 8), lgrad(36, 4, nx, ny, [[0, M], [1, Lt]]));
+  for (let i = 0; i < 4; i++) { c.strokeStyle = 'rgba(20,30,26,.5)'; c.lineWidth = .8; c.beginPath(); c.arc(40 + i * 2, -i * 2.5, 3, -1, 1); c.stroke(); }
+  c.fillStyle = lgrad(nx, ny - 8, nx, ny + 6, [[0, D], [1, M]]); c.beginPath(); c.ellipse(nx + 2, ny - 2, 7, 6, -.2, 0, TAU); c.fill();
+  // 喙
+  c.fillStyle = '#d0702a'; c.beginPath(); c.moveTo(nx + 7, ny - 4); c.quadraticCurveTo(nx + 15, ny - 4, nx + 19, ny + 1); c.quadraticCurveTo(nx + 13, ny + .5, nx + 7, ny + 1); c.fill();
+  c.fillStyle = '#a04a1e'; c.beginPath(); c.moveTo(nx + 7, ny + 1); c.quadraticCurveTo(nx + 13, ny + 2 + a * 2, nx + 16, ny + 2); c.lineTo(nx + 7, ny + 3); c.fill();
+  eyeRound(nx + 3, ny - 4, 1.8, s.st ? '#d8d0c0' : '#e8b83a');
+  if (s.st) stunStars(0, -46, t, 3, 18);
+};
+
+/* ----- 凤皇：其状如鸡，五采而文，自歌自舞 ----- */
+ART.fenghuang = (s, t) => {
+  const D = FX(s, '#4a1a10', '#6a1a12'), M = FX(s, '#b8452a', '#d04a30'), GD = '#e0a83a', a = s.atk || 0, fl = Math.sin(t * 3) * .5;
+  glow(0, -10, 70, 'rgba(255,190,90,.22)');
+  shadow(0, 30, 30, 5);
+  // 五色长尾：青赤黄白黑，尾尖有翎眼
+  const COLS = ['#3f7f74', '#b3392b', '#d8a23a', '#efe6d3', '#1c1915'];
+  for (let i = 4; i >= 0; i--) {
+    const w = Math.sin(t * 2 + i * .9) * 5, ex = -66 - i * 4, ey = -24 + i * 13 + w;
+    const p = cPts(-14, 0, -30, -4 + i * 3, -46, -20 + i * 8 + w, ex, ey, 18);
+    brushP(p, W_PLUME(9), lgrad(-14, 0, ex, ey, [[0, M], [.5, COLS[i]], [1, COLS[i]]]));
+    c.strokeStyle = 'rgba(255,240,210,.4)'; c.lineWidth = .7; c.beginPath(); c.moveTo(p[3][0], p[3][1]); for (let k = 4; k < 17; k++) c.lineTo(p[k][0], p[k][1]); c.stroke();
+    c.fillStyle = GD; c.beginPath(); c.ellipse(ex + 3, ey, 5, 3.4, 0, 0, TAU); c.fill(); c.fillStyle = i === 4 ? '#3f7f74' : '#1c1915'; c.beginPath(); c.ellipse(ex + 3, ey, 2.6, 1.8, 0, 0, TAU); c.fill();
+  }
+  // 远翼：张开
+  wing(-2, -12, fl + a, .9, D, M, GD, -.1);
+  birdLeg(-2, 12, -4, 20, -2, 29, '#8a5a2a', 2.6); birdLeg(6, 12, 8, 20, 9, 29, '#a06a30', 2.6);
+  // 身子
+  blob([-18, 4, -20, -10, -4, -18, 10, -16, 20, -10, 20, 4, 12, 14, 0, 16, -12, 14, -18, 4], lgrad(0, -18, 0, 16, [[0, M], [.6, '#d8763a'], [1, GD]]));
+  for (let i = 0; i < 8; i++) { const x = -12 + (i % 4) * 7, y = -6 + Math.floor(i / 4) * 8; c.fillStyle = 'rgba(255,230,160,.55)'; c.beginPath(); c.ellipse(x, y, 3, 2, .3, 0, TAU); c.fill(); }
+  // 颈：S 形
+  const hx = 26 + a * 4, hy = -38 - a * 3;
+  brushP(cPts(12, -10, 24, -16, 16, -30, hx, hy, 14), W_TAPER(13, 8), lgrad(12, -10, hx, hy, [[0, M], [1, GD]]));
+  for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(80,140,120,.6)'; c.beginPath(); c.ellipse(17 + i, -16 - i * 5, 3, 2, .5, 0, TAU); c.fill(); }
+  // 头、冠
+  c.fillStyle = lgrad(hx, hy - 6, hx, hy + 6, [[0, GD], [1, M]]); c.beginPath(); c.ellipse(hx + 1, hy, 7, 6, 0, 0, TAU); c.fill();
+  for (let i = 0; i < 3; i++) { const an = -2.0 + i * .35 + Math.sin(t * 3 + i) * .05; const ex = hx - 2 + Math.cos(an) * 16, ey = hy - 4 + Math.sin(an) * 16; brushP(qPts(hx - 2, hy - 4, hx - 4 + Math.cos(an) * 8, hy - 6 + Math.sin(an) * 8, ex, ey, 8), W_TAPER(2.4, .6), D); c.fillStyle = GD; c.beginPath(); c.arc(ex, ey, 2.2, 0, TAU); c.fill(); }
+  // 喙、肉垂
+  c.fillStyle = '#e8c070'; c.beginPath(); c.moveTo(hx + 6, hy - 2); c.quadraticCurveTo(hx + 14, hy, hx + 13, hy + 3); c.lineTo(hx + 6, hy + 2); c.fill();
+  c.fillStyle = RED; c.beginPath(); c.ellipse(hx + 6, hy + 6, 2, 3, 0, 0, TAU); c.fill();
+  eyeAlmond(hx + 3, hy - 1.5, 2.6, 1.4, -.2, s.st ? '#d8d0c0' : '#1c1410', '#000', false); brushP(qPts(hx, hy - 1, hx + 4, hy - 3.5, hx + 8, hy - 2, 6), W_TAPER(1.2, .2), RED);
+  // 近翼：半收
+  wing(4, -12, fl * .6 + a * .6, .78, D, M, GD, .25, 3, 4);
+  if (s.st) stunStars(hx, hy - 22, t);
+};
+
+/* ----- 蛊雕：如雕而有角，其音如婴儿 ----- */
+ART.gudiao = (s, t) => {
+  const D = FX(s, '#1e1712', '#5a1a12'), M = FX(s, '#4e3a2a', '#9a3020'), Lt = '#9a7a58', a = s.atk || 0, fl = Math.sin(t * 4) * .6;
+  shadow(0, 30, 34, 5);
+  // 远翼
+  wing(-6, -14, fl + .3 + a, 1.05, D, M, '#a38a6a', -.05);
+  // 尾羽一扇
+  for (let i = 0; i < 6; i++) { const an = 2.7 + i * .09; brushP(qPts(-14, 2, -14 + Math.cos(an) * 16, 2 + Math.sin(an) * 16, -14 + Math.cos(an) * 30, 2 + Math.sin(an) * 30, 8), W_PLUME(7), i % 2 ? D : M); }
+  // 爪：粗腿黄爪
+  const talon = (x, y, col) => { brushP(qPts(x, y, x + 2, y + 8, x + 1, y + 16, 6), W_TAPER(8, 5), col); c.strokeStyle = '#d8b040'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 1, y + 15); c.lineTo(x + 3, y + 18); c.moveTo(x + 1, y + 16); c.lineTo(x + 8, y + 17); c.moveTo(x + 1, y + 16); c.lineTo(x - 4, y + 18); c.stroke(); c.fillStyle = '#efe6d3'; c.beginPath(); c.moveTo(x + 8, y + 16); c.lineTo(x + 11, y + 19); c.lineTo(x + 7, y + 18); c.fill(); };
+  talon(-6, 12, D); talon(6, 12, M);
+  // 身子
+  blob([-20, 4, -20, -14, -4, -24, 12, -22, 22, -14, 22, 2, 14, 14, 0, 16, -12, 14, -20, 4], lgrad(0, -24, 0, 16, [[0, D], [.5, M], [1, Lt]]));
+  for (let i = 0; i < 10; i++) { const x = 0 + (i % 3) * 5 + Math.floor(i / 3), y = -8 + Math.floor(i / 3) * 5; c.fillStyle = 'rgba(240,225,200,.35)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 2.5, y + 3); c.lineTo(x - 2.5, y + 3); c.fill(); }
+  // 颈毛
+  for (let i = 0; i < 8; i++) { const an = -2.6 + i * .35; tuft(16 + Math.cos(an) * 6, -16 + Math.sin(an) * 6, an, 9, 3.6, D, .15); }
+  // 头
+  const hx = 24 + a * 6, hy = -26 + a * 2;
+  c.fillStyle = lgrad(hx, hy - 10, hx, hy + 8, [[0, D], [1, M]]); c.beginPath(); c.ellipse(hx, hy, 10, 8, -.1, 0, TAU); c.fill();
+  // 角：一根往后弯的骨角
+  c.fillStyle = lgrad(hx - 4, hy - 8, hx - 14, hy - 30, [[0, '#a89070'], [1, '#efe6d3']]); c.beginPath(); c.moveTo(hx - 6, hy - 6); c.quadraticCurveTo(hx - 4, hy - 22, hx - 16, hy - 32); c.quadraticCurveTo(hx - 8, hy - 20, hx + 1, hy - 7); c.fill();
+  { const hp = qPts(hx - 2.5, hy - 6.5, hx - 4, hy - 21, hx - 16, hy - 32, 10); c.strokeStyle = 'rgba(80,60,40,.5)'; c.lineWidth = .8; for (let i = 2; i < 9; i += 2) { const [x, y] = hp[i], [x2, y2] = hp[i + 1], an = Math.atan2(y2 - y, x2 - x) + Math.PI / 2, w = 3.6 * (1 - i / 10); c.beginPath(); c.moveTo(x - Math.cos(an) * w, y - Math.sin(an) * w); c.lineTo(x + Math.cos(an) * w, y + Math.sin(an) * w); c.stroke(); } }
+  // 钩喙
+  c.fillStyle = '#d8b040'; c.beginPath(); c.moveTo(hx + 6, hy - 4); c.quadraticCurveTo(hx + 18, hy - 6, hx + 19, hy + 4); c.quadraticCurveTo(hx + 17, hy + 2, hx + 14, hy + 3); c.lineTo(hx + 6, hy + 3); c.fill();
+  c.fillStyle = '#8a6a1a'; c.beginPath(); c.moveTo(hx + 7, hy + 3); c.lineTo(hx + 14, hy + 3 + a * 3); c.lineTo(hx + 7, hy + 5); c.fill();
+  eyeAlmond(hx + 3, hy - 3, 3, 1.8, -.15, s.st ? '#d8d0c0' : '#f0b83c', '#140e0c'); brushP(qPts(hx - 2, hy - 6, hx + 3, hy - 8, hx + 8, hy - 5, 6), W_LEAF(2.2), D);
+  // 近翼
+  wing(0, -14, fl * .7 + a * .8, .9, D, M, '#a38a6a', .2);
+  if (s.st) stunStars(hx, hy - 30, t);
+};
+
+/* ----- 举父：如禺而文臂，豹尾而善投 ----- */
+ART.jufu = (s, t) => {
+  const D = FX(s, '#2a2016', '#5a1a12'), M = FX(s, '#8a6a3e', '#b04a30'), Lt = '#c8a878', FACE = '#3a2a20', a = s.atk || 0, bob = Math.sin(t * 4) * 1;
+  shadow(0, 30, 26, 5);
+  // 豹尾：长、带斑
+  const tp = cPts(-10, 8, -34, 12, -40, -10, -30 + Math.sin(t * 2) * 3, -24, 16); brushP(tp, W_TAPER(6, 3), M);
+  for (let i = 3; i < 16; i += 3) { c.fillStyle = 'rgba(20,14,10,.8)'; c.beginPath(); c.arc(tp[i][0], tp[i][1], 1.6, 0, TAU); c.fill(); }
+  // 远侧腿、身子（直立）
+  brushP(qPts(-4, 8, -8, 18, -4, 29, 8), W_TAPER(9, 5), D);
+  blob([-12, 8, -14, -10, -4, -24 + bob, 8, -24 + bob, 14, -14, 14, 2, 8, 12, -4, 14, -12, 8], lgrad(0, -24, 0, 14, [[0, D], [.5, M], [1, Lt]]));
+  for (let i = 0; i < 7; i++) tuft(-12 + i * 4, -18 - Math.sin(i / 6 * Math.PI) * 6 + bob, -2.4 + i * .2, 6, 2.6, D, .1);
+  brushP(qPts(4, 8, 8, 18, 6, 29, 8), W_TAPER(10, 5), M); c.fillStyle = D; for (const x of [-4, 6]) { c.beginPath(); c.ellipse(x + 2, 29.5, 5, 2.3, 0, 0, TAU); c.fill(); }
+  // 远臂（文臂：带纹）
+  const armStripes = (p) => { for (let i = 2; i < p.length - 1; i += 2) { const [x, y] = p[i], [x2, y2] = p[i + 1], an = Math.atan2(y2 - y, x2 - x) + Math.PI / 2; c.strokeStyle = 'rgba(20,14,10,.85)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - Math.cos(an) * 3, y - Math.sin(an) * 3); c.lineTo(x + Math.cos(an) * 3, y + Math.sin(an) * 3); c.stroke(); } };
+  const fa = qPts(10, -16 + bob, 20, -4, 18, 10, 10); brushP(fa, W_TAPER(7, 5), D); armStripes(fa);
+  // 头
+  const hx = 8, hy = -32 + bob;
+  c.fillStyle = lgrad(hx, hy - 10, hx, hy + 8, [[0, D], [1, M]]); c.beginPath(); c.ellipse(hx, hy, 9, 9, 0, 0, TAU); c.fill();
+  for (let i = 0; i < 7; i++) { const an = -2.8 + i * .5; tuft(hx + Math.cos(an) * 7, hy + Math.sin(an) * 7, an, 5, 2.4, D, .1); }
+  c.fillStyle = FACE; c.beginPath(); c.ellipse(hx + 4, hy + 1, 6, 6.5, 0, 0, TAU); c.fill();
+  c.fillStyle = '#7a5a40'; c.beginPath(); c.ellipse(hx + 7, hy + 3, 3.5, 3, 0, 0, TAU); c.fill();
+  eyeRound(hx + 5, hy - 2, 1.4, s.st ? '#d8d0c0' : '#e8a030', '#0e0a08');
+  c.fillStyle = M; c.beginPath(); c.ellipse(hx - 6, hy - 1, 2.6, 3.4, 0, 0, TAU); c.fill();
+  // 近臂：举石头往后蓄力，出手时甩出去
+  const sx = lerp(-6, 30, a), sy = lerp(-52, -30, a);
+  const na = qPts(4, -18 + bob, lerp(-2, 22, a), lerp(-40, -26, a), sx + 2, sy + 6, 10); brushP(na, W_TAPER(8, 6), M); armStripes(na);
+  if (a < .85) { c.fillStyle = lgrad(sx - 6, sy - 6, sx + 6, sy + 6, [[0, '#8a8478'], [1, '#4a453e']]); c.beginPath(); c.ellipse(sx + 2, sy + 1, 7, 6, .3, 0, TAU); c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.stroke(); c.strokeStyle = 'rgba(240,230,210,.4)'; c.beginPath(); c.arc(sx, sy - 1, 3, 3.6, 4.6); c.stroke(); }
+  if (s.st) stunStars(hx, hy - 18, t);
+};
+
+/* ----- 蛮蛮：比翼鸟，一翼一目，相得乃飞 ----- */
+ART.manman = (s, t) => {
+  c.save(); c.scale(1.15, 1.15);
+  const fl = Math.sin(t * 9), hov = Math.sin(t * 3) * 2, a = s.atk || 0;
+  shadow(0, 26, 26, 4, .15);
+  c.translate(0, -8 + hov);
+  const bird = (dx, dy, body, dark, up, eyeTop) => {
+    c.save(); c.translate(dx, dy);
+    // 一只翼：上面那只往上扇，下面那只往下扇
+    c.save(); c.translate(-4, up ? -6 : 6); c.scale(1, up ? 1 : -1); c.rotate(-.3 + fl * .45);
+    for (let j = 6; j >= 0; j--) { const an = -1.9 - j * .16, L = 18 + j * 3; brushP(qPts(0, 0, Math.cos(an) * L * .5 - 3, Math.sin(an) * L * .5, Math.cos(an) * L - 4, Math.sin(an) * L, 8), W_PLUME(7), lgrad(0, 0, Math.cos(an) * L, Math.sin(an) * L, [[0, dark], [1, body]])); }
+    c.restore();
+    for (let i = 0; i < 3; i++) brushP(qPts(-14, 0, -22, (up ? -2 : 2) + i, -28, (up ? -4 : 4) + i * 2, 6), W_PLUME(5), dark);
+    blob([-16, 0, -14, -9, 0, -10, 10, -7, 16, -4, 16, 4, 8, 9, -4, 9, -12, 7, -16, 0], lgrad(0, -10, 0, 9, [[0, dark], [.6, body], [1, '#efe6d3']]));
+    // 鸭头
+    c.fillStyle = dark; c.beginPath(); c.ellipse(17, -7, 6, 5.5, 0, 0, TAU); c.fill();
+    c.fillStyle = '#d8a23a'; c.beginPath(); c.moveTo(21, -8); c.quadraticCurveTo(29, -8, 29, -5 + a); c.quadraticCurveTo(25, -4, 21, -4); c.fill();
+    // 一只眼：只长在外侧
+    if (eyeTop) eyeRound(19, -9, 1.5, s.st ? '#d8d0c0' : '#e8c070');
+    c.restore();
+  };
+  bird(-2, -5, FX(s, '#4f8a7e', '#a04030'), FX(s, '#22433d', '#5a1a12'), true, true);   // 青鸟在上
+  bird(2, 6, FX(s, '#c0503a', '#c05030'), FX(s, '#5a1c14', '#5a1a12'), false, true);    // 赤鸟在下
+  c.restore();
+  if (s.st) stunStars(10, -34, t);
+};
+
+/* ----- 天狗：状如狸而白首，其音如榴榴，可以御凶 ----- */
+ART.tiangou = (s, t) => {
+  const D = FX(s, '#2a2420', '#5a1a12'), M = FX(s, '#6a5a4a', '#a04030'), Lt = '#a8957e', HEAD = '#efe8dc', a = s.atk || 0;
+  const howl = s.howl || 0;
+  shadow(0, 30, 38, 6);
+  // 尾：长，带环纹
+  const tp = cPts(-30, -4, -50, -6, -58, -24, -50 + Math.sin(t * 2.4) * 4, -36, 16); brushP(tp, W_TAPER(9, 4), M);
+  for (let i = 2; i < 16; i += 3) { const [x, y] = tp[i]; c.fillStyle = 'rgba(20,16,12,.85)'; c.beginPath(); c.ellipse(x, y, 3.5, 2, Math.atan2(tp[i + 1][1] - y, tp[i + 1][0] - x) + Math.PI / 2, 0, TAU); c.fill(); }
+  // 远侧腿
+  leg(16, 4, 20, 16, 18, 29, 7, D); leg(-24, 4, -30, 16, -26, 29, 8, D);
+  // 身子：狸猫一样细长
+  blob([-34, 0, -34, -12, -18, -16, 0, -15, 16, -16, 26, -10, 26, 2, 20, 10, 4, 10, -14, 11, -30, 8, -34, 0], lgrad(0, -16, 0, 11, [[0, D], [.5, M], [1, Lt]]));
+  for (const [x, y] of [[-26, -8], [-18, -10], [-10, -9], [-2, -10], [6, -9], [14, -10], [-22, -1], [-12, -2], [-2, -1], [8, -2]]) { c.fillStyle = 'rgba(20,16,12,.7)'; c.beginPath(); c.ellipse(x, y, 2.4, 1.6, .2, 0, TAU); c.fill(); }
+  leg(20, 6, 26, 16, 24, 29, 8, M); leg(-28, 4, -36, 16, -32, 29, 9, M);
+  claws(24, 29, .8); claws(-32, 29, .8);
+  // 白首：嗥的时候仰起来
+  c.save(); c.translate(24, -12); c.rotate(-howl * .55 - a * .1);
+  for (let i = 0; i < 8; i++) { const an = 1.2 + i * .3; tuft(4 + Math.cos(an) * 6, -4 + Math.sin(an) * 6, an, 7, 3, HEAD, .2); }
+  c.fillStyle = lgrad(0, -16, 6, 6, [[0, '#fdfaf3'], [.6, '#ece4d6'], [1, '#c8bca8']]); c.beginPath(); c.moveTo(-2, -2); c.bezierCurveTo(-2, -12, 8, -16, 14, -12); c.bezierCurveTo(19, -10, 24, -6, 26, -3); c.bezierCurveTo(22, 2 + howl * 4, 14, 4, 6, 4); c.bezierCurveTo(0, 4, -2, 2, -2, -2); c.fill();
+  brushP(qPts(2, -12, 14, -14, 25.5, -3.5, 10), W_LEAF(1.8, .7), 'rgba(28,25,21,.7)');
+  brushP(qPts(10, 3, 18, 3, 24, -.5, 8), W_LEAF(1.3, .7), 'rgba(28,25,21,.45)');
+  // 耳尖带簇毛
+  for (const [x0, dx] of [[3, -3], [10, 1]]) { c.fillStyle = '#f3ede2'; c.beginPath(); c.moveTo(x0 - 3, -12); c.lineTo(x0 + dx, -25); c.lineTo(x0 + 4, -13); c.fill(); c.fillStyle = 'rgba(150,120,110,.45)'; c.beginPath(); c.moveTo(x0 - 1, -13); c.lineTo(x0 + dx + .5, -22); c.lineTo(x0 + 2.4, -13.5); c.fill(); brushP(qPts(x0 - 3, -12, x0 + dx - 1, -19, x0 + dx, -25, 6), W_TAPER(1.4, .5), 'rgba(28,25,21,.65)'); brushP(qPts(x0 + dx, -25, x0 + dx, -29, x0 + dx + 1, -32, 4), W_TAPER(2, .3), D); }
+  eyeAlmond(15, -7, 2.8, 1.6, -.2, s.st ? '#d8d0c0' : '#d8a02a', '#140e0c', true); brushP(qPts(11, -9, 15, -11, 20, -9, 6), W_TAPER(1.6, .3), D);
+  c.fillStyle = '#2a1a14'; c.beginPath(); c.arc(25.5, -3.5, 1.3, 0, TAU); c.fill();
+  if (howl > 0) { c.fillStyle = '#6a1a14'; c.beginPath(); c.moveTo(16, 1); c.lineTo(25, -1); c.lineTo(20, 5); c.fill(); }
+  c.restore();
+  if (howl > 0) { c.strokeStyle = `rgba(28,25,21,${.5 * howl})`; c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(40, -34, 6 + i * 7, -1.6, -.2); c.stroke(); } }
+  if (s.st) stunStars(26, -38, t);
+};
+
+/* ----- 毕方：状如鹤，一足，赤文青质而白喙 ----- */
+ART.bifang = (s, t) => {
+  const D = FX(s, '#1c3a36', '#5a1a12'), M = FX(s, '#3f7f74', '#a04030'), Lt = '#8fbfb2', a = s.atk || 0, fl = Math.sin(t * 3) * .4;
+  shadow(4, 30, 22, 4);
+  // 尾羽带火
+  for (let i = 0; i < 5; i++) { const w = Math.sin(t * 6 + i) * 2; brushP(qPts(-14, -4, -26, -2 + i * 2, -36 - i, -8 + i * 4 + w, 8), W_PLUME(6), i % 2 ? D : M); }
+  for (let i = 0; i < 3; i++) { const fx = -38 - i * 2, fy = -8 + i * 6, fh = Math.sin(t * 12 + i * 2) * 2; brushP(qPts(fx, fy, fx - 6, fy - 4 - fh, fx - 4, fy - 12 - fh, 6), W_LEAF(4.5, .7), i % 2 ? '#e8862e' : '#c8402a'); }
+  // 一足：细长
+  birdLeg(4, 8, 2, 18, 5, 29, '#1c1915', 2.6);
+  // 远翼
+  wing(-4, -14, fl + a * .8, .75, D, M, '#c8402a', -.1, 3, 4);
+  // 身子
+  blob([-16, -4, -16, -14, -2, -20, 10, -16, 16, -10, 14, 2, 6, 10, -6, 10, -14, 4, -16, -4], lgrad(0, -20, 0, 10, [[0, D], [.6, M], [1, Lt]]));
+  // 赤文
+  for (const [x, y] of [[-10, -12], [-4, -15], [3, -13], [-8, -4], [0, -6], [7, -6], [-3, 3], [5, 2]]) { brushP(qPts(x - 2, y + 1, x, y - 2, x + 3, y, 5), W_LEAF(2.2), '#c8402a'); }
+  // 颈：鹤颈
+  const hx = 22 + a * 6, hy = -42 + a * 2;
+  brushP(cPts(10, -14, 20, -20, 12, -34, hx, hy, 14), W_TAPER(7, 4.5), lgrad(10, -14, hx, hy, [[0, M], [1, Lt]]));
+  // 头：红冠，白喙长
+  c.fillStyle = M; c.beginPath(); c.ellipse(hx, hy, 5.5, 4.5, -.2, 0, TAU); c.fill();
+  c.fillStyle = RED; c.beginPath(); c.ellipse(hx - 1, hy - 4, 3.4, 2, -.3, 0, TAU); c.fill();
+  c.fillStyle = '#f4efe4'; c.beginPath(); c.moveTo(hx + 4, hy - 2); c.lineTo(hx + 22, hy + 2 + a * 2); c.lineTo(hx + 4, hy + 2); c.fill(); c.strokeStyle = 'rgba(28,25,21,.4)'; c.lineWidth = .8; c.stroke();
+  eyeRound(hx + 1, hy - 1, 1.4, s.st ? '#d8d0c0' : '#e8c070');
+  // 近翼，翼尖着火
+  wing(0, -14, fl * .6 + a, .7, D, M, '#e8862e', .25, 3, 3);
+  for (let i = 0; i < 3; i++) { const fh = Math.sin(t * 10 + i * 1.7) * 3; brushP(qPts(-26 - i * 6, -40 + i * 4, -30 - i * 6, -48 - fh, -27 - i * 6, -54 - fh, 6), W_LEAF(5, .7), i % 2 ? '#e8862e' : '#c8402a'); }
+  if (a > 0) glow(hx + 22, hy + 2, 14 * a, 'rgba(240,140,60,.6)');
+  if (s.st) stunStars(hx, hy - 16, t);
+};
+
+/* ----- 狰：状如赤豹，五尾一角，其音如击石 ----- */
+ART.zheng = (s, t) => {
+  const D = FX(s, '#4a1810', '#5a1a12'), M = FX(s, '#b84a2a', '#d05030'), Lt = '#e0904a', a = s.atk || 0, ext = .15 + Math.sin(t * 2.2) * .08 + a * .6;
+  shadow(0, 30, 44, 6);
+  // 五尾：一束扇开
+  for (let i = 4; i >= 0; i--) { const an = -2.9 + i * .22 + Math.sin(t * 2 + i) * .06, L = 40 + (i % 2) * 6, w = Math.sin(t * 2.6 + i) * 5; const p = cPts(-34, -6, -34 + Math.cos(an) * L * .4, -6 + Math.sin(an) * L * .4 + w, -34 + Math.cos(an) * L * .8, -6 + Math.sin(an) * L * .8 - w, -34 + Math.cos(an) * L, -6 + Math.sin(an) * L, 14); brushP(p, W_TAPER(5, 1.5), i % 2 ? M : D); c.fillStyle = D; c.beginPath(); c.arc(p[14][0], p[14][1], 2.4, 0, TAU); c.fill(); }
+  // 远侧腿
+  leg(14, 2, 24 + ext * 6, 14, 30 + ext * 10, 28 - ext * 2, 9, D); leg(-28, 2, -38 - ext * 4, 14, -46 - ext * 8, 28, 10, D);
+  // 身子：豹，肩高腰细
+  c.fillStyle = lgrad(0, -22, 0, 12, [[0, D], [.45, M], [1, Lt]]); c.beginPath(); c.moveTo(-40, -4); c.bezierCurveTo(-40, -14, -28, -16, -16, -14); c.bezierCurveTo(-4, -14, 4, -22, 14, -20); c.bezierCurveTo(26, -18, 30, -8, 28, 0); c.bezierCurveTo(26, 8, 18, 10, 10, 9); c.bezierCurveTo(0, 7, -8, 6, -16, 7); c.bezierCurveTo(-28, 9, -38, 8, -40, 3); c.closePath(); c.fill();
+  // 豹斑：一圈圈墨点
+  for (const [x, y, r] of [[-32, -8, 3], [-24, -11, 3.4], [-16, -9, 3], [-8, -12, 3.2], [0, -15, 3], [8, -15, 3.2], [16, -14, 3], [-28, 0, 2.6], [-18, -1, 2.8], [-8, -3, 2.6], [2, -6, 2.8], [12, -5, 2.6], [20, -6, 2.4]]) { c.fillStyle = 'rgba(150,50,20,.45)'; c.beginPath(); c.arc(x, y, r * .55, 0, TAU); c.fill(); c.fillStyle = 'rgba(28,12,8,.85)'; for (let k = 0; k < 4; k++) { const an = k * 1.55 + (x * .37 % 1); c.beginPath(); c.ellipse(x + Math.cos(an) * r, y + Math.sin(an) * r * .85, r * .42, r * .26, an + 1.57, 0, TAU); c.fill(); } }
+  leg(20, 2, 30 + ext * 8, 12, 38 + ext * 12, 26 - ext * 4, 10, M); leg(-32, 0, -42 - ext * 6, 12, -52 - ext * 10, 26, 11, M);
+  claws(38 + ext * 12, 26 - ext * 4, .9); claws(-52 - ext * 10, 26, .9);
+  // 头
+  const hx = 32 + a * 6, hy = -12;
+  c.fillStyle = lgrad(hx, hy - 12, hx, hy + 8, [[0, D], [.7, M], [1, Lt]]); c.beginPath(); c.moveTo(hx - 8, hy + 2); c.bezierCurveTo(hx - 8, hy - 12, hx + 6, hy - 14, hx + 12, hy - 7); c.bezierCurveTo(hx + 16, hy - 4, hx + 19, hy - 1, hx + 19, hy + 2); c.bezierCurveTo(hx + 14, hy + 5, hx + 6, hy + 8, hx, hy + 8); c.bezierCurveTo(hx - 6, hy + 8, hx - 8, hy + 5, hx - 8, hy + 2); c.fill();
+  // 独角
+  c.fillStyle = lgrad(hx, hy - 10, hx + 10, hy - 30, [[0, '#b8a07a'], [1, '#f4ecd9']]); c.beginPath(); c.moveTo(hx + 1, hy - 10); c.quadraticCurveTo(hx + 4, hy - 24, hx + 14, hy - 32); c.quadraticCurveTo(hx + 8, hy - 20, hx + 7, hy - 10); c.fill();
+  c.fillStyle = D; c.beginPath(); c.moveTo(hx - 6, hy - 8); c.lineTo(hx - 8, hy - 18); c.lineTo(hx - 1, hy - 11); c.fill();
+  c.fillStyle = '#7a1a14'; c.beginPath(); c.moveTo(hx + 8, hy + 4); c.quadraticCurveTo(hx + 14, hy + 6 + a * 4, hx + 19, hy + 2); c.lineTo(hx + 18, hy + 5 + a * 2); c.quadraticCurveTo(hx + 12, hy + 9 + a * 4, hx + 8, hy + 5); c.fill();
+  c.fillStyle = '#f4ecd9'; c.beginPath(); c.moveTo(hx + 15, hy + 3); c.lineTo(hx + 16, hy + 7 + a * 2); c.lineTo(hx + 17.5, hy + 3); c.fill();
+  c.fillStyle = '#1a1210'; c.beginPath(); c.ellipse(hx + 18.5, hy, 1.4, 1, 0, 0, TAU); c.fill();
+  eyeAlmond(hx + 7, hy - 5, 3.4, 2, -.25, s.st ? '#d8d0c0' : '#f0c040', '#1a1410', true); brushP(qPts(hx + 2, hy - 9, hx + 7, hy - 11, hx + 13, hy - 7, 6), W_LEAF(2.2), D);
+  for (const k of [-1, 1]) { c.strokeStyle = 'rgba(240,230,210,.5)'; c.lineWidth = .6; c.beginPath(); c.moveTo(hx + 15, hy + 1); c.quadraticCurveTo(hx + 22, hy + k * 3, hx + 28, hy + 1 + k * 5); c.stroke(); }
+  if (s.st) stunStars(hx, hy - 34, t);
+};
+
+/* ----- 帝江：黄囊赤如丹火，六足四翼，浑敦无面目，善歌舞（沿用一刀斩混沌的画法） ----- */
+ART.dijiang = (s, t) => {
+  const fx = s.fx, bo = (s.atk || 0) > 0; c.save(); c.translate(0, -6); c.scale(.95, .95);
+  const sq = bo ? 1 + Math.sin(t * 30) * .08 : 1 + Math.sin(t * 3) * .02, hop = Math.abs(Math.sin(t * 2.6)) * 3;
+  shadow(0, 38, 34, 6);
+  c.translate(0, -hop);
+  glow(0, 0, 66, fx ? 'rgba(230,60,40,.35)' : 'rgba(255,150,60,.28)');
+  for (const sd of [-1, 1]) for (let k = 0; k < 2; k++) {
+    c.save(); c.translate(sd * 16, -12 + k * 6); c.scale(sd, 1); c.rotate(-.75 - k * .55 + Math.sin(t * (bo ? 14 : 6) + k * 1.3) * .28);
+    const L = 46 - k * 10; c.fillStyle = lgrad(0, 0, L, 0, [[0, 'rgba(40,20,20,.85)'], [.7, 'rgba(120,40,30,.55)'], [1, 'rgba(220,90,50,.25)']]); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(L * .3, -14, L * .9, -12, L, 0); c.bezierCurveTo(L * .8, 6, L * .4, 8, 0, 0); c.fill();
+    c.strokeStyle = 'rgba(255,200,150,.35)'; c.lineWidth = .8; for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(2, 0); c.quadraticCurveTo(L * .5, -6 + j * 2, L * .95, -3 + j * 1.6); c.stroke(); } c.restore();
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = -22 + i * 8.8, ph = t * (bo ? 18 : 7) + i * 1.1, kx = Math.sin(ph) * 5, ky = Math.cos(ph) * 3; c.strokeStyle = fx ? '#6a1a12' : '#2a1410'; c.lineCap = 'round'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(x * .8, 20); c.lineTo(x + kx, 30 + ky); c.lineTo(x + kx * 1.4 + (x < 0 ? -3 : 3), 40); c.stroke();
+    c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + kx * 1.4 + (x < 0 ? -3 : 3), 40); c.lineTo(x + kx * 1.4 + (x < 0 ? -6 : 6), 41); c.stroke();
+  }
+  c.save(); c.scale(sq, 2 - sq); c.fillStyle = rgrad(-8, -10, 4, 36, fx ? [[0, '#ffb09a'], [.5, '#d84a30'], [1, '#6a1410']] : [[0, '#fff0a8'], [.35, '#ffc244'], [.75, '#e0542a'], [1, '#7a1a10']]);
+  c.beginPath(); c.moveTo(0, -32); c.bezierCurveTo(22, -32, 34, -14, 32, 4); c.bezierCurveTo(30, 22, 16, 30, 0, 30); c.bezierCurveTo(-16, 30, -30, 22, -32, 4); c.bezierCurveTo(-34, -14, -22, -32, 0, -32); c.fill();
+  c.strokeStyle = 'rgba(60,15,8,.7)'; c.lineWidth = 2; c.stroke();
+  c.save(); c.rotate(t * .6); for (let k = 0; k < 2; k++) { c.rotate(Math.PI); for (let j = 0; j < 3; j++) brushP(qPts(0, 0, 10 + j * 2, -12 - j, 22, -2 + j * 3, 14), W_LEAF(6 - j * 1.5, .6), 'rgba(70,18,10,' + (.22 + j * .06) + ')'); } c.restore();
+  c.fillStyle = rgrad(0, 0, 0, 9, [[0, 'rgba(50,10,6,.55)'], [1, 'rgba(50,10,6,0)']]); c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,255,230,.5)'; c.beginPath(); c.ellipse(-12, -18, 7, 4, -.6, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(80,20,10,.55)'; c.lineWidth = 1.2; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-10 + i * 5, -31); c.quadraticCurveTo(-11 + i * 5, -36, -8 + i * 4, -40); c.stroke(); }
+  c.restore(); c.restore(); if (s.st) stunStars(0, -56, t, 3, 18);
+};
+
+/* ----- 穷奇：有翼的虎，背上一排猬毛（沿用一刀斩的画法） ----- */
+function tigerLeg(x0, y0, kx, ky, px, py, col, w) { brushP(qPts(x0, y0, kx, ky, px, py, 10), u => w * (1 - u * .5) + (u > .85 ? 2 : 0), col); c.fillStyle = col; c.beginPath(); c.ellipse(px + 1.5, py, 4.6, 3, 0, 0, TAU); c.fill(); claws(px, py); }
+ART.qiongqi = (s, t) => {
+  c.save(); c.translate(4, 6); c.scale(.92, .92);
+  const fx = s.fx, sw = (s.atk || 0) > .3, fl = Math.sin(t * (sw ? 15 : 4.2));
+  const D = fx ? '#5a1a12' : INK, M = fx ? '#9a3020' : '#3d2e22', Lt = fx ? '#c4523a' : '#7a5e44';
+  shadow(0, 26, 50, 6);
+  const ext = sw ? 1 : s.st ? .2 : .55 + Math.sin(t * 2.2) * .12;
+  wing(-2, -16, fl, .86, D, M, fx ? '#d8805a' : '#a38a6a', 0);
+  const tw = Math.sin(t * 2.6) * 7; brushP(cPts(-40, -2, -66, 2 + tw, -80, -22, -70, -40 + tw * .5, 18), W_TAPER(9, 2.5), D); for (let i = 0; i < 5; i++) tuft(-70, -40 + tw * .5, -1.7 - i * .32 + Math.sin(t * 3) * .1, 7 + i * 1.5, 3, D);
+  tigerLeg(14, 2, 26 + ext * 8, 14, 34 + ext * 14, 22 - ext * 4, D, 9); tigerLeg(-30, 2, -40 - ext * 6, 14, -50 - ext * 12, 20 + ext * 2, D, 10);
+  c.fillStyle = lgrad(0, -24, 0, 14, [[0, D], [.5, M], [1, Lt]]); c.beginPath(); c.moveTo(-44, -4); c.bezierCurveTo(-44, -14, -30, -16, -18, -14); c.bezierCurveTo(-6, -14, 2, -24, 14, -22); c.bezierCurveTo(26, -20, 32, -10, 30, 0); c.bezierCurveTo(28, 8, 20, 11, 12, 10); c.bezierCurveTo(2, 8, -6, 6, -14, 7); c.bezierCurveTo(-26, 9, -38, 10, -43, 5); c.bezierCurveTo(-46, 2, -46, -1, -44, -4); c.fill();
+  c.fillStyle = 'rgba(230,205,170,.18)'; c.beginPath(); c.moveTo(24, 2); c.bezierCurveTo(16, 10, 0, 8, -14, 7); c.bezierCurveTo(0, 4, 14, 4, 24, 2); c.fill();
+  for (const [x, y, L, w] of [[-38, -9, 13, 3.6], [-30, -12, 15, 3.8], [-22, -13, 16, 4], [-13, -14, 15, 3.6], [-4, -17, 16, 4], [6, -21, 18, 4.2], [16, -21, 15, 3.8]]) brushP(qPts(x, y, x + 5, y + L * .5, x + 1, y + L, 8), W_LEAF(w, .9), 'rgba(8,6,5,.88)');
+  for (let i = 0; i < 16; i++) { const u = i / 15, x = -40 + u * 58, y = -12 - Math.sin(u * Math.PI * .9 + .2) * 10, len = 6 + Math.sin(u * Math.PI * .9 + .2) * 12 + ((i * 7) % 4) * 2, an = -2.05 + u * .5 + Math.sin(t * 5 + i) * .06; tuft(x, y, an, len, 3, D, .1); }
+  for (let i = 0; i < 8; i++) { const u = i / 7; tuft(-32 + u * 44, -14 - Math.sin(u * Math.PI) * 9, -2.1 + u * .45, 5 + (i % 3) * 2, 1.2, 'rgba(235,220,195,.35)', .1); }
+  tigerLeg(20, 2, 32 + ext * 8, 12, 42 + ext * 14, 18 - ext * 6, D, 11); tigerLeg(-34, 0, -44 - ext * 6, 12, -56 - ext * 12, 16 + ext * 2, D, 12);
+  for (let i = 0; i < 10; i++) { const an = -2.5 + i * .4; tuft(30 + Math.cos(an) * 8, -10 + Math.sin(an) * 9, an, 9 + (i % 2) * 5, 4.2, D, .15); }
+  c.fillStyle = lgrad(32, -24, 32, 4, [[0, D], [.7, M], [1, Lt]]); c.beginPath(); c.moveTo(24, -10); c.bezierCurveTo(24, -24, 40, -26, 46, -17); c.bezierCurveTo(51, -13, 55, -9, 55, -5); c.bezierCurveTo(50, -3, 44, -2, 41, -1); c.bezierCurveTo(35, 6, 25, 4, 24, -10); c.fill();
+  c.fillStyle = D; c.beginPath(); c.moveTo(29, -20); c.lineTo(27, -31); c.lineTo(36, -23); c.fill(); c.fillStyle = fx ? '#e07a5a' : '#8a3a2c'; c.beginPath(); c.moveTo(30, -21); c.lineTo(29, -28); c.lineTo(33.5, -23); c.fill();
+  brushP(qPts(30, -17, 34, -15, 33, -11, 6), W_LEAF(2.4), 'rgba(8,6,5,.85)'); brushP(qPts(36, -22, 38, -18, 37, -15, 6), W_LEAF(2, .9), 'rgba(8,6,5,.85)');
+  const op = sw ? 6 : 2.5 + Math.sin(t * 2) * 1; c.fillStyle = '#7a1a14'; c.beginPath(); c.moveTo(40, -2); c.quadraticCurveTo(49, -1 + op, 55, -4); c.lineTo(54, -1 + op * .6); c.quadraticCurveTo(47, 5 + op, 40, 0); c.fill();
+  c.fillStyle = '#f4ecd9'; c.beginPath(); c.moveTo(49, -4); c.lineTo(50.5, 2 + op * .45); c.lineTo(52, -4); c.moveTo(43, -2.5); c.lineTo(44, 1.5); c.lineTo(45.5, -2.5); c.fill();
+  c.fillStyle = '#1a1210'; c.beginPath(); c.ellipse(54.5, -6.5, 1.6, 1.2, 0, 0, TAU); c.fill();
+  eyeAlmond(43, -14, 4.4, 2.5, -.25, s.st ? '#d8d0c0' : '#f0b83c', '#1a1410', !s.st); brushP(qPts(37, -18.5, 43, -21, 50, -16, 6), W_LEAF(2.4), RED);
+  c.strokeStyle = 'rgba(240,230,210,.45)'; c.lineWidth = .7; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(51, -6); c.quadraticCurveTo(59, -7 + k * 3, 67, -6 + k * 5); c.stroke(); }
+  wing(4, -17, fl, 1.05, D, M, fx ? '#d8805a' : '#a38a6a', 0);
+  c.restore(); if (s.st) stunStars(36, -40, t);
+};
+
+// 每只兽在战场上的大小（小鸟画得小一些）
+const ART_SCALE = { guanguan: .9, manman: .9, xingxing: 1, jufu: 1, lushu: 1, lili: 1, jiuwei: 1, xuangui: 1, fenghuang: 1.05, gudiao: 1.05, tiangou: 1, bifang: 1, zheng: 1, dijiang: 1, qiongqi: 1 };
+// 画框里取景：中心点和缩放（卡面用）
+const ART_FRAME = {
+  xingxing: [0, -2, 1.45], lushu: [0, -12, 1.07], guanguan: [2, -8, 1.45], lili: [4, 0, 1.25], jiuwei: [-6, -14, 1.2], xuangui: [0, -4, 1.22],
+  fenghuang: [-16, -20, 1.05], gudiao: [0, -26, 1.08], jufu: [-4, -12, 1.4], manman: [4, -10, 1.4], tiangou: [-4, -5, 1.15], bifang: [-4, -16, 1.25],
+  zheng: [-4, -4, 1.12], dijiang: [0, -6, 1.2], qiongqi: [-8, -18, .95],
+};
+
+/* ===== paint.js ===== */
+/* ================= 卡面、卡背、场景 ================= */
+const FONT_T = '"Ma Shan Zheng","STKaiti","KaiTi","Kaiti SC",serif';
+const FONT_B = '"Noto Serif SC","Songti SC","SimSun",serif';
+// 纸纹：一张小噪点图，铺满用
+let PAPER_PAT = null;
+function paperPattern(ctx) {
+  if (PAPER_PAT) return PAPER_PAT;
+  const p = document.createElement('canvas'); p.width = p.height = 160; const g = p.getContext('2d'), r = rng(7);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(90,70,40,${r() * .05})`; g.fillRect(r() * 160, r() * 160, 1 + r() * 1.5, 1 + r() * 1.5); }
+  g.strokeStyle = 'rgba(120,100,70,.06)'; g.lineWidth = .6; for (let i = 0; i < 40; i++) { const x = r() * 160, y = r() * 160, a = r() * TAU, L = 6 + r() * 16; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 1) * L * .5, y + Math.sin(a + 1) * L * .5, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+  PAPER_PAT = ctx.createPattern(p, 'repeat'); return PAPER_PAT;
+}
+// 远山：一层层淡墨
+function hills(ctx, w, y0, h, col, seed, amp = 1) {
+  const r = rng(seed); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, y0 + h);
+  let x = 0; ctx.lineTo(0, y0 + h * .6);
+  while (x < w) { const pw = 30 + r() * 60, ph = h * (.3 + r() * .7) * amp; ctx.quadraticCurveTo(x + pw * .35, y0 + h - ph - h * .2, x + pw * .5, y0 + h - ph); ctx.quadraticCurveTo(x + pw * .7, y0 + h - ph * .9, x + pw, y0 + h * (.4 + r() * .4)); x += pw; }
+  ctx.lineTo(w, y0 + h); ctx.closePath(); ctx.fill();
+}
+const SCENE_COL = {
+  nan: { sky: ['#e9e4d2', '#e3dcc5'], far: 'rgba(90,120,110,.18)', mid: 'rgba(70,100,90,.28)', near: 'rgba(40,60,52,.42)', ground: '#cfc5a8' },
+  xi: { sky: ['#efe2c8', '#e6d2ad'], far: 'rgba(150,110,70,.18)', mid: 'rgba(130,90,60,.28)', near: 'rgba(80,55,35,.42)', ground: '#d2bf98' },
+  boss: { sky: ['#e9d6c2', '#d9b8a0'], far: 'rgba(150,60,40,.2)', mid: 'rgba(110,40,30,.3)', near: 'rgba(50,20,16,.5)', ground: '#c7ab90' },
+};
+
+/* ---------- 卡面 ---------- */
+const CW = 120, CH_ = 168, CARD_K = 3;
+const CARD_CACHE = {};
+function cardCanvas(k, star = 1, opt = {}) {
+  const key = k + ':' + star + ':' + (opt.dim ? 1 : 0) + ':' + (window.FONT_OK ? 1 : 0);
+  if (CARD_CACHE[key]) return CARD_CACHE[key];
+  const cv = document.createElement('canvas'); cv.width = CW * CARD_K; cv.height = CH_ * CARD_K;
+  const g = cv.getContext('2d'); g.scale(CARD_K, CARD_K);
+  drawCard(g, k, star, opt);
+  CARD_CACHE[key] = cv; return cv;
+}
+function cardURL(k, star = 1, opt = {}) { const key = 'u:' + k + ':' + star + ':' + (opt.dim ? 1 : 0) + ':' + (window.FONT_OK ? 1 : 0); if (!CARD_CACHE[key]) CARD_CACHE[key] = cardCanvas(k, star, opt).toDataURL(); return CARD_CACHE[key]; }
+function drawCard(g, k, star, opt = {}) {
+  const b = BK[k], r = b.r, W = CW, H = CH_;
+  const tint = ['#efe6d3', '#e4eae0', '#f2e3c2'][r];
+  g.save();
+  // 纸
+  g.fillStyle = tint; g.fillRect(0, 0, W, H); g.fillStyle = paperPattern(g); g.fillRect(0, 0, W, H);
+  // 背后一团墨晕、远山
+  const sc = b.jing === '西山' ? SCENE_COL.xi : SCENE_COL.nan;
+  hills(g, W, 84, 40, sc.far, b.i * 13 + 1, .8); hills(g, W, 100, 34, sc.mid, b.i * 13 + 2, .7);
+  const wash = g.createRadialGradient(W / 2, 70, 4, W / 2, 70, 62);
+  wash.addColorStop(0, r === 2 ? 'rgba(220,170,80,.35)' : r === 1 ? 'rgba(90,150,130,.22)' : 'rgba(40,35,30,.10)'); wash.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = wash; g.fillRect(0, 0, W, H);
+  if (r === 2) { g.save(); g.translate(W / 2, 70); g.strokeStyle = 'rgba(195,154,58,.25)'; g.lineWidth = 1; for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); g.beginPath(); g.moveTo(14, 0); g.lineTo(70, 0); g.stroke(); } g.restore(); }
+  // 兽
+  const f = ART_FRAME[k] || [0, 0, 1.2];
+  g.save(); g.beginPath(); g.rect(5, 5, W - 10, H - 46); g.clip();
+  g.translate(W / 2 - f[0] * f[2] * .82, 80 - f[1] * f[2] * .82); g.scale(f[2] * .82, f[2] * .82);
+  const oc = c; c = g; ART[k]({}, 0.8); c = oc;
+  g.restore();
+  // 名牌
+  g.fillStyle = 'rgba(250,245,232,.94)'; g.fillRect(6, H - 42, W - 12, 36);
+  g.strokeStyle = 'rgba(28,25,21,.35)'; g.lineWidth = .6; g.strokeRect(8, H - 40, W - 16, 32);
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const nm = b.n; if (!opt.dim) { g.font = (nm.length > 2 ? 20 : 23) + 'px ' + FONT_T; g.fillText(nm, W / 2, H - 28); }
+  // 星
+  let sx = W / 2 - (5 - 1) * 5.5;
+  if (!opt.dim) for (let i = 0; i < 5; i++) { g.fillStyle = i < star ? RED : 'rgba(28,25,21,.18)'; star5(g, sx + i * 11, H - 13, 3.6); }
+  // 框
+  const FR = [INK, JADE, GOLD][r];
+  g.strokeStyle = FR; g.lineWidth = r ? 2.6 : 2; g.strokeRect(2.5, 2.5, W - 5, H - 5);
+  g.lineWidth = .8; g.strokeRect(6, 6, W - 12, H - 12);
+  if (r >= 1) { // 四角回纹
+    g.lineWidth = 1.4; for (const [x, y, sx2, sy2] of [[6, 6, 1, 1], [W - 6, 6, -1, 1], [6, H - 6, 1, -1], [W - 6, H - 6, -1, -1]]) { g.beginPath(); g.moveTo(x, y + sy2 * 12); g.lineTo(x + sx2 * 5, y + sy2 * 12); g.lineTo(x + sx2 * 5, y + sy2 * 5); g.lineTo(x + sx2 * 12, y + sy2 * 5); g.lineTo(x + sx2 * 12, y); g.stroke(); }
+  }
+  if (r === 2) { g.strokeStyle = 'rgba(255,230,160,.6)'; g.lineWidth = .6; g.strokeRect(4, 4, W - 8, H - 8); }
+  // 稀有度印章（左上）
+  g.save(); g.translate(17, 18); g.rotate(-.06); g.fillStyle = [INK, JADE, RED][r]; roundRect(g, -10, -10, 20, 20, 2); g.fill();
+  if (r === 2) { g.strokeStyle = GOLD; g.lineWidth = 1; roundRect(g, -8.5, -8.5, 17, 17, 1.5); g.stroke(); }
+  g.fillStyle = '#f7efe0'; g.font = '15px ' + FONT_T; g.fillText(RAR[r].s, 0, 1); g.restore();
+  // 定位（右上）
+  g.save(); g.translate(W - 17, 18); g.fillStyle = 'rgba(250,245,232,.9)'; g.beginPath(); g.arc(0, 0, 9.5, 0, TAU); g.fill(); g.strokeStyle = INK; g.lineWidth = 1; g.stroke();
+  g.fillStyle = b.role === '攻' ? RED : b.role === '守' ? INK : JADE; g.font = '13px ' + FONT_T; g.fillText(b.role, 0, 1); g.restore();
+  if (opt.dim) { g.fillStyle = 'rgba(239,230,211,.72)'; g.fillRect(0, 0, W, H); }
+  g.restore();
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+function star5(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+
+/* ---------- 卡背 ---------- */
+let BACK_URL = null;
+function cardBackURL() {
+  if (BACK_URL) return BACK_URL;
+  const cv = document.createElement('canvas'); cv.width = CW * CARD_K; cv.height = CH_ * CARD_K; const g = cv.getContext('2d'); g.scale(CARD_K, CARD_K);
+  const W = CW, H = CH_;
+  g.fillStyle = '#25211c'; g.fillRect(0, 0, W, H);
+  // 云雷纹
+  g.strokeStyle = 'rgba(195,154,58,.35)'; g.lineWidth = 1;
+  for (let y = 14; y < H; y += 22) for (let x = 12 + ((y / 22) % 2) * 11; x < W; x += 22) { g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 1.5); g.arc(x + 1.5, y - 1.5, 3, Math.PI * 1.5, Math.PI * .6, true); g.stroke(); }
+  g.strokeStyle = GOLD; g.lineWidth = 2; g.strokeRect(4, 4, W - 8, H - 8); g.lineWidth = .8; g.strokeRect(8, 8, W - 16, H - 16);
+  g.fillStyle = '#25211c'; g.fillRect(W / 2 - 26, H / 2 - 34, 52, 68);
+  g.save(); g.translate(W / 2, H / 2); g.rotate(-.04); g.fillStyle = RED; roundRect(g, -20, -28, 40, 56, 3); g.fill(); g.strokeStyle = '#f2d9a0'; g.lineWidth = 1; roundRect(g, -17, -25, 34, 50, 2); g.stroke();
+  g.fillStyle = '#f7efe0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '20px ' + FONT_T; g.fillText('山', 0, -12); g.fillText('海', 0, 11); g.restore();
+  BACK_URL = cv.toDataURL(); return BACK_URL;
+}
+
+/* ---------- 战斗场景 ---------- */
+const SCENE_CACHE = {};
+function sceneCanvas(kind, w, h) {
+  const key = kind + w + 'x' + h; if (SCENE_CACHE[key]) return SCENE_CACHE[key];
+  const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); g.scale(2, 2);
+  const S = SCENE_COL[kind];
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, S.sky[0]); sky.addColorStop(1, S.sky[1]); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  g.fillStyle = paperPattern(g); g.fillRect(0, 0, w, h);
+  // 日或月
+  g.fillStyle = kind === 'boss' ? 'rgba(179,57,43,.55)' : 'rgba(179,57,43,.35)'; g.beginPath(); g.arc(w * .78, h * .14, 16, 0, TAU); g.fill();
+  hills(g, w, h * .12, h * .2, S.far, kind.length * 31 + 3, 1); hills(g, w, h * .22, h * .18, S.mid, kind.length * 31 + 4, .9);
+  // 雾带
+  for (let i = 0; i < 3; i++) { const y = h * (.3 + i * .05); const gr = g.createLinearGradient(0, y - 8, 0, y + 8); gr.addColorStop(0, 'rgba(239,230,211,0)'); gr.addColorStop(.5, 'rgba(239,230,211,.55)'); gr.addColorStop(1, 'rgba(239,230,211,0)'); g.fillStyle = gr; g.fillRect(0, y - 8, w, 16); }
+  hills(g, w, h * .32, h * .12, S.near, kind.length * 31 + 5, .8);
+  // 地面
+  const gd = g.createLinearGradient(0, h * .42, 0, h); gd.addColorStop(0, S.ground); gd.addColorStop(1, 'rgba(120,100,70,.35)'); g.fillStyle = gd; g.fillRect(0, h * .42, w, h);
+  g.fillStyle = paperPattern(g); g.fillRect(0, h * .42, w, h);
+  // 几笔草和石
+  const r = rng(kind.length * 99); g.strokeStyle = 'rgba(40,35,28,.35)'; g.lineCap = 'round';
+  for (let i = 0; i < 40; i++) { const x = r() * w, y = h * .46 + r() * h * .54; g.lineWidth = .8 + r(); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 2, y - 4, x + (r() - .5) * 6, y - 6 - r() * 5); g.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = r() * w, y = h * .5 + r() * h * .45, s = 4 + r() * 6; g.fillStyle = 'rgba(60,52,40,.25)'; g.beginPath(); g.ellipse(x, y, s * 1.4, s * .7, 0, 0, TAU); g.fill(); }
+  SCENE_CACHE[key] = cv; return cv;
+}
+
+/* ===== audio.js ===== */
+/* ================= 声音：合成音效 + 借一刀斩的配乐 ================= */
+const SND = (() => {
+  let ac = null, master = null;
+  const ok = () => { if (!S || !S.set.sfx) return false; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); } catch (e) { return false; } } if (ac.state === 'suspended') ac.resume(); return true; };
+  function tone(f, d, type = 'sine', v = .3, at = 0, f2) {
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02);
+  }
+  function noise(d, v = .2, at = 0, lp = 2000, hp = 100) {
+    const t = ac.currentTime + at, n = Math.floor(ac.sampleRate * d), buf = ac.createBuffer(1, n, ac.sampleRate), x = buf.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = ac.createBufferSource(); s.buffer = buf; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; const h = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = hp; const g = ac.createGain(); g.gain.value = v;
+    s.connect(f); f.connect(h); h.connect(g); g.connect(master); s.start(t);
+  }
+  const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880];
+  const fx = {
+    tap() { tone(880, .06, 'triangle', .12); },
+    wood() { tone(620, .08, 'triangle', .22, 0, 300); noise(.03, .08, 0, 3000, 800); },
+    flip() { noise(.08, .18, 0, 4000, 900); tone(420, .05, 'triangle', .08); },
+    burn() { noise(1, .16, 0, 900, 80); tone(110, .9, 'sine', .08, 0, 60); },
+    r1() { [5, 7, 9].forEach((k, i) => tone(PENTA[k], .5, 'sine', .14, i * .07)); },
+    r2() { tone(98, 2.2, 'sine', .3); tone(196, 1.8, 'triangle', .12); [4, 6, 8, 9].forEach((k, i) => tone(PENTA[k], 1.2, 'sine', .14, .15 + i * .1)); noise(1.2, .05, 0, 6000, 2000); },
+    hit() { noise(.06, .14, 0, 1200, 120); tone(140, .07, 'sine', .14, 0, 70); },
+    ult() { tone(70, .4, 'sine', .32, 0, 45); noise(.25, .14, 0, 800, 60); tone(PENTA[7], .3, 'triangle', .08, .05); },
+    heal() { tone(PENTA[6], .25, 'sine', .08); tone(PENTA[8], .3, 'sine', .07, .06); },
+    die() { tone(220, .3, 'triangle', .1, 0, 110); },
+    win() { [0, 2, 4, 5, 7].forEach((k, i) => tone(PENTA[k] * 1, .4, 'triangle', .16, i * .09)); },
+    lose() { [4, 2, 0].forEach((k, i) => tone(PENTA[k] / 2, .5, 'triangle', .14, i * .16)); },
+    coin() { tone(1320, .08, 'square', .05); tone(1760, .12, 'square', .04, .05); },
+    lv() { [0, 4, 7].forEach((k, i) => tone(PENTA[k] * 2, .2, 'sine', .1, i * .05)); },
+  };
+  // 配乐：GitHub 上和一刀斩同仓库，直接借用
+  const MUS = { home: 'zhulin', nan: 'hulin', xi: 'huangyuan', gudiao: 'jiuwei', qiongqi: 'qiongqi' };
+  let au = null, cur = '';
+  function music(k) {
+    if (!S || !S.set.bgm || !k) { if (au) au.pause(); cur = ''; return; }
+    if (cur === k && au && !au.paused) return; cur = k;
+    if (au) au.pause();
+    au = new Audio('../yidaozhan/music/' + MUS[k] + '.mp3'); au.loop = true; au.volume = (S.set.vol ?? .5) * .7;
+    au.play().catch(() => { cur = ''; });
+  }
+  return { play(n) { if (ok() && fx[n]) try { fx[n](); } catch (e) { } }, music, vol(v) { if (au) au.volume = v * .7; }, stop() { if (au) au.pause(); cur = ''; }, get cur() { return cur; } };
+})();
+
+/* ===== ui.js ===== */
+/* ================= 界面 ================= */
+const $ = s => document.querySelector(s);
+const now = () => Date.now();
+let S = null, TAB = 'home', SEL_SLOT = -1;
+
+/* ---------- 存档 ---------- */
+function load() {
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) { S = Object.assign(newState(now()), o); S.set = Object.assign(newState(0).set, o.set || {}); return true; } } } catch (e) { }
+  S = newState(now()); return false;
+}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
+function exportCode() { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
+function importCode(code) { try { const o = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); if (o && o.v === 1 && o.owned) { S = Object.assign(newState(now()), o); save(); return true; } } catch (e) { } return false; }
+
+/* ---------- 小工具 ---------- */
+function toast(html, ms = 2200) { const d = document.createElement('div'); d.innerHTML = html; $('#toast').appendChild(d); setTimeout(() => d.remove(), ms); }
+function img(k, star, cls = '') { return `<img src="${cardURL(k, star)}" alt="${BK[k].n}" class="${cls}" draggable="false">`; }
+function stageTitle(s) { const i = stageInfo(Math.min(s, MAX_STAGE)); return { ch: i.ch.n, n: `第${cnNum(i.j)}关`, hill: i.hill, kind: i.kind }; }
+function inTeam(k) { return S.team.indexOf(k); }
+function openSheet(html) { $('#sheetIn').innerHTML = `<button class="close" data-a="close" aria-label="关闭">×</button>` + html; $('#sheet').classList.add('on'); }
+function closeSheet() { $('#sheet').classList.remove('on'); }
+
+/* ---------- 顶栏、页签 ---------- */
+function renderTop() {
+  $('#top').innerHTML = `<div class="lv"><span class="num">Lv${S.lv}</span><small>契约等级</small></div>
+    <span class="res" title="灵气：升契约等级"><i class="q">气</i>${fmt(S.lq)}</span>
+    <span class="res" title="灵符：抽卡"><i class="f">符</i>${S.fu}</span>
+    <span class="res" title="兽魂：兑换指定异兽"><i class="s">魂</i>${S.soul}</span>`;
+}
+function renderTabs() {
+  refreshFree(S, now());
+  const idle = idlePending(S, now());
+  const dots = { home: canLevel(S) || idle.full, beast: false, gacha: S.freeN > 0 || S.fu >= 10, set: false };
+  const T = [['home', '征', '出征'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['set', '设', '设置']];
+  $('#tabs').innerHTML = T.map(([k, c, n]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}" aria-label="${n}"><b>${c}</b>${n}${dots[k] && TAB !== k ? '<span class="dot"></span>' : ''}</button>`).join('');
+}
+function render() {
+  renderTop(); renderTabs();
+  const m = $('#main');
+  if (TAB === 'home') m.innerHTML = pageHome();
+  else if (TAB === 'beast') m.innerHTML = pageBeast();
+  else if (TAB === 'gacha') m.innerHTML = pageGacha();
+  else m.innerHTML = pageSet();
+  if (TAB === 'home') drawBanner();
+  if (TAB === 'gacha') ALTAR.start(); else ALTAR.stop();
+  save();
+}
+
+/* ---------- 出征页 ---------- */
+function guideLine() {
+  if (!S.firstTen) return `<div class="guide" data-tab="gacha">一 <span>先去<b>召唤</b>：送你十张灵符，来一次十连</span></div>`;
+  if (!S.tut.team) return `<div class="guide" data-tab="beast">二 <span>去<b>异兽</b>页点「一键上阵」，把新来的异兽排进阵容</span></div>`;
+  if (!S.wins) return `<div class="guide">三 <span>点最下面的<b>出征</b>，打第一关</span></div>`;
+  return '';
+}
+function idleHTML() {
+  const p = idlePending(S, now());
+  const fuLeft = (1 - (p.fuF % 1)) * NUM.idleFuHr * HOUR / (S.set.fast ? 30 : 1);
+  return `<svg class="ico" viewBox="0 0 46 52" aria-hidden="true"><path d="M8 40h30l-3 9H11z" fill="#3a2e24"/><rect x="5" y="36" width="36" height="5" rx="2" fill="#5a4636"/>
+    ${[14, 23, 32].map((x, i) => `<line x1="${x}" y1="36" x2="${x}" y2="${12 + i * 3}" stroke="#8a3a2a" stroke-width="1.6"/><circle cx="${x}" cy="${12 + i * 3}" r="1.6" fill="#e8862e"/><path d="M${x} ${10 + i * 3}c-3-4 3-6 0-10" stroke="rgba(28,25,21,.3)" fill="none" stroke-width="1"><animate attributeName="d" dur="${3 + i}s" repeatCount="indefinite" values="M${x} ${10 + i * 3}c-3-4 3-6 0-10;M${x} ${10 + i * 3}c3-4 -3-6 0-10;M${x} ${10 + i * 3}c-3-4 3-6 0-10"/></path>`).join('')}</svg>
+    <div class="txt"><b>挂机</b> <span class="sub">已攒 ${fmtDur(p.h * 3600)}${p.full ? '（满了）' : ''} / 最多12小时</span><br>
+    灵气 <b class="ok num">+${fmt(p.lq)}</b>　灵符 <b class="num ${p.fu ? 'ok' : ''}">+${p.fu}</b> <span class="sub">${p.fu ? '' : '（下一张 ' + fmtDur(fuLeft / 1000) + '）'}</span><br>
+    <span class="sub">每小时 ${fmt(idleRate(S))} 灵气，每2小时 1 张灵符</span></div>
+    <button class="btn sm ${p.lq + p.fu > 0 ? 'pri' : ''}" data-a="claim" ${p.lq + p.fu > 0 ? '' : 'disabled'}>收取</button>`;
+}
+function pageHome() {
+  const done = S.cleared >= MAX_STAGE, s = Math.min(S.cleared + 1, MAX_STAGE), T = stageTitle(s), info = stageInfo(s);
+  const tp = teamPower(S), ep = enemyPower(s), ratio = tp / ep;
+  const cls = ratio >= 1.1 ? 'ok' : ratio >= .85 ? 'warn' : 'bad', word = ratio >= 1.1 ? '稳' : ratio >= .85 ? '有点悬' : '很难';
+  const track = Array.from({ length: PER_CH }, (_, i) => { const st = info.ci * PER_CH + i + 1, k = stageInfo(st).kind; return `<i class="${st <= S.cleared ? 'done' : st === s && !done ? 'now' : ''} ${k === 'boss' ? 'b' : k === 'elite' ? 'e' : ''}"></i>`; }).join('');
+  const col = slots => slots.map(i => S.team[i] ? `<div class="mini">${img(S.team[i], S.owned[S.team[i]].star)}</div>` : `<div class="mini empty"></div>`).join('');
+  const cost = lvCost(S.lv), pct = Math.min(100, S.lq / cost * 100);
+  return `${guideLine()}
+  <div class="banner"><canvas id="bn"></canvas><div class="ttl">${done ? `<b>${T.ch}</b><small>已经走完</small>` : `<b>${T.hill}</b><small>${T.ch} · ${T.n}</small>`}</div>
+    ${!done && info.kind !== 'norm' ? `<div class="seal">${info.kind === 'boss' ? '首领' : '精英'}</div>` : ''}<div class="track">${track}</div></div>
+  <div class="panel idle" id="idle">${idleHTML()}</div>
+  <div class="panel"><div class="row"><span class="h">阵容</span><span class="sub grow">前排挨打，后排输出</span><button class="btn sm" data-tab="beast">换阵容</button></div>
+    <div class="team5" style="margin-top:4px"><div class="col" data-l="后排">${col([2, 3, 4])}</div><div class="col" data-l="前排">${col([0, 1])}</div></div>
+    <div class="pw"><span>我方战力 <b class="num">${fmt(tp)}</b></span>${done ? '' : `<span>本关敌方 <b class="num">${fmt(ep)}</b> <span class="${cls}">· ${word}</span></span>`}</div></div>
+  <div class="panel"><div class="row"><span class="h">契约等级</span><span class="num grow" style="font-size:17px">Lv${S.lv}</span>
+    <button class="btn sm ${canLevel(S) ? 'pri' : ''}" data-a="lv1" ${canLevel(S) ? '' : 'disabled'}>升一级</button><button class="btn sm" data-a="lvmax" ${canLevel(S) ? '' : 'disabled'}>升满</button></div>
+    <div class="row" style="margin-top:6px"><div class="bar grow"><i style="width:${pct}%"></i></div><span class="sub">灵气 ${fmt(S.lq)} / ${fmt(cost)}　全队一起升</span></div></div>
+  <button class="big-go" data-a="fight" ${done ? 'disabled' : ''}><span class="paper"></span><span>${done ? '敬请期待' : '出征'}</span>${done ? '' : `<em>${T.n}</em>`}</button>`;
+}
+function drawBanner() {
+  const cv = $('#bn'); if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = r.width * dpr; cv.height = r.height * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const s = Math.min(S.cleared + 1, MAX_STAGE), info = stageInfo(s), kind = info.kind === 'boss' ? 'boss' : info.ch.scene;
+  g.drawImage(sceneCanvas(kind, 360, 150), 0, 0, r.width, r.width * 150 / 360);
+  // 下一关领头的妖物，淡淡地画在雾里
+  const lead = enemyTeam(s)[0]; const oc = c; c = g; g.save(); g.globalAlpha = .55; g.translate(r.width * .7, 98); g.scale(-.75 * (lead.boss ? 1.25 : 1), .75 * (lead.boss ? 1.25 : 1)); ART[lead.k]({}, 1.2); g.restore(); c = oc;
+}
+
+/* ---------- 异兽页 ---------- */
+function pageBeast() {
+  const bd = bondOf(S.team), dx = dexBonus(S), owned = Object.keys(S.owned).length, pool = new Set(poolKeys(S));
+  const lbl = ['前排', '前排', '后排', '后排', '后排'];
+  const slots = S.team.map((k, i) => `<button class="slot ${k ? '' : 'empty'} ${SEL_SLOT === i ? 'sel' : ''}" data-slot="${i}" aria-label="${lbl[i]}${k ? '：' + BK[k].n : '：空'}">${k ? img(k, S.owned[k].star) : '<span class="lb">空</span>'}</button>`).join('');
+  const list = BEASTS.slice().sort((a, b) => (!!S.owned[b.k] - !!S.owned[a.k]) || (pool.has(b.k) - pool.has(a.k)) || b.r - a.r || a.i - b.i);
+  const grid = list.map(b => {
+    const o = S.owned[b.k];
+    if (o) { const need = o.star < 5 ? NUM.starNeed[o.star] : 0; return `<button class="card" data-card="${b.k}">${img(b.k, o.star)}${inTeam(b.k) >= 0 ? '<span class="on">阵中</span>' : ''}${need ? `<span class="cp">${o.cp}/${need}</span>` : ''}</button>`; }
+    return `<button class="card lock" data-card="${b.k}"><img src="${cardURL(b.k, 1, { dim: 1 })}" alt=""><span class="nm">${pool.has(b.k) ? b.n : '未现世'}</span></button>`;
+  }).join('');
+  return `<div class="panel"><div class="row"><span class="h">阵容</span><span class="sub grow">${SEL_SLOT >= 0 ? '点下面一张卡放进去，再点一次这格就空出来' : '点一格，再点下面的卡'}</span><button class="btn sm pri" data-a="auto">一键上阵</button></div>
+    <div class="slotl"><span>前排</span><span>前排</span><span>后排</span><span>后排</span><span>后排</span></div><div class="slots" style="margin-top:2px">${slots}</div>
+    <div class="bonus"><span>图鉴 全队+${(dx * 100).toFixed(1).replace(/\.0$/, '')}%</span><span class="${bd.v ? '' : 'off'}">${bd.j ? JING[bd.j] : '同经'}×${bd.n} ${bd.v ? '生命攻击+' + bd.v * 100 + '%' : '（凑3只同一经有加成）'}</span><span>战力 ${fmt(teamPower(S))}</span></div></div>
+  <div class="row" style="margin:2px 0 7px"><span class="h">图鉴</span><span class="sub grow">已收 ${owned} / ${BEASTS.length}　每收一只，全队永久变强一点</span></div>
+  <div class="grid">${grid}</div>`;
+}
+function beastDetail(k) {
+  const b = BK[k], o = S.owned[k], pool = poolKeys(S).includes(k);
+  const st = unitStats({ k, lv: S.lv, star: o ? o.star : 1 }, { hp: dexBonus(S), atk: dexBonus(S), def: dexBonus(S) });
+  const need = o && o.star < 5 ? NUM.starNeed[o.star] : 0, idx = inTeam(k);
+  openSheet(`<div class="detail"><div class="card">${o ? img(k, o.star) : `<img src="${cardURL(k, 1, { dim: 1 })}">`}</div><div class="info">
+    <div class="nm">${b.n}</div><div class="py">${b.py}</div>
+    <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap"><span class="tag">${RAR[b.r].n}</span><span class="tag">${b.role}</span><span class="tag">${JING[b.jing]}</span></div>
+    ${o ? `<div class="sub" style="margin-top:6px">${o.star >= 5 ? '已满星，再抽到会变成兽魂' : `${o.star}星 · 再得 <b>${need - o.cp}</b> 张升${o.star + 1}星`}</div>` : `<div class="sub" style="margin-top:6px">${pool ? '还没收到，召唤里能抽到' : b.boss ? '打赢它所在那一章的首领后，才会出现在卡池' : '走到它那一章后，才会出现在卡池'}</div>`}
+  </div></div>
+  <div class="stats"><div><b>${fmt(st.hp)}</b>生命</div><div><b>${fmt(st.atk)}</b>攻击</div><div><b>${fmt(st.def)}</b>防御</div><div><b>${st.spd.toFixed(2)}</b>速度</div></div>
+  <div class="sk"><b>${b.pas[0]}</b>被动　${b.pas[1]}</div>
+  <div class="sk"><b class="u">${b.ult[0]}</b>绝招　${b.ult[1]}<span class="sub">（怒气满了自动放）</span></div>
+  <div class="yuan">${b.yuan}</div>
+  ${o ? `<div class="row" style="margin-top:8px">${idx >= 0 ? `<button class="btn grow" data-a="unset" data-k="${k}">下阵</button>` : `<button class="btn pri grow" data-a="setin" data-k="${k}">上阵</button>`}</div>` : ''}`);
+}
+function placeInSlot(k, slot) {
+  const cur = S.team.indexOf(k);
+  if (cur >= 0) { S.team[cur] = S.team[slot]; }
+  S.team[slot] = k; S.tut.team = 1;
+}
+function setIn(k) {
+  if (inTeam(k) >= 0) return;
+  let i = S.team.indexOf(null);
+  if (i < 0) { // 满了：换掉最弱的
+    let w = 0; for (let j = 1; j < 5; j++) if (beastPower(S, S.team[j]) < beastPower(S, S.team[w])) w = j; i = w;
+  }
+  S.team[i] = k; S.tut.team = 1;
+}
+
+/* ---------- 召唤页 ---------- */
+function pageGacha() {
+  refreshFree(S, now());
+  const pool = poolKeys(S), byR = r => pool.filter(k => BK[k].r === r).length;
+  const gods = wishOptions(S), wish = S.wish && gods.includes(S.wish) ? S.wish : null;
+  const left60 = NUM.pity60 - S.p60, left10 = NUM.pity10 - S.p10;
+  const ex = pool.filter(k => !S.owned[k] || S.owned[k].star < 5).sort((a, b) => BK[b].r - BK[a].r);
+  return `<div class="altar"><canvas id="altar"></canvas>
+    <div class="pool"><b>${S.cleared >= PER_CH ? '南山经 · 西山经' : '南山经'}</b><br>卡池 ${pool.length} 只：神${byR(2)} 灵${byR(1)} 凡${byR(0)}<br>神兽 3% · 灵兽 22% · 凡兽 75%</div>
+    <div class="pity">再抽 <b>${left60}</b> 次必得神兽<br>${left10 <= 1 ? '下一抽必得灵兽以上' : `十抽之内必得灵兽`}</div></div>
+  ${S.freeN > 0 ? `<button class="btn red free" data-a="free">每日免费一抽 <small>还有 ${S.freeN} 次</small></button>` : `<button class="btn free" disabled>每日免费一抽 <small>明天再来，不来也会攒着（最多3次）</small></button>`}
+  <div class="pulls"><button class="btn" data-a="p1" ${S.fu >= 1 ? '' : 'disabled'}>单抽<small>1 张灵符</small></button><button class="btn pri" data-a="p10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div>
+  <div class="panel"><div class="row"><span class="h">心愿</span><span class="sub grow">出神兽时，一半是你选的这只</span></div>
+    <div class="wishrow" style="margin-top:6px">${gods.map(k => `<button class="card ${wish === k ? '' : 'lock'}" data-a="wish" data-k="${k}" style="${wish === k ? 'box-shadow:0 0 0 3px var(--red)' : ''}">${img(k, S.owned[k] ? S.owned[k].star : 1)}</button>`).join('')}
+    <span class="sub grow">${wish ? '心愿：<b>' + BK[wish].n + '</b>' : '点一只神兽设为心愿'}</span></div></div>
+  <div class="panel"><div class="row"><span class="h">兽魂兑换</span><span class="sub grow">满星后再抽到的会变兽魂，有 <b>${S.soul}</b></span></div>
+    ${S.soul <= 0 ? '<div class="sub" style="margin-top:4px">凡兽一张换5魂，灵兽15，神兽50。攒够了可以换指定的异兽：凡兽20、灵兽60、神兽200。</div>' : `<div class="soul">${ex.slice(0, 10).map(k => { const cst = NUM.soulCost[BK[k].r]; return `<button data-a="soul" data-k="${k}" ${S.soul >= cst ? '' : 'disabled'}><span class="card ${S.owned[k] ? '' : 'lock'}">${img(k, S.owned[k] ? S.owned[k].star : 1)}</span>${cst} 魂</button>`; }).join('')}</div>`}</div>`;
+}
+// 召唤台：一张漂着的符
+const ALTAR = (() => {
+  let raf = 0;
+  function frame(ts) {
+    const cv = $('#altar'); if (!cv) { raf = 0; return; }
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(r.width * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, t = ts / 1000;
+    g.fillStyle = '#2a241e'; g.fillRect(0, 0, W, H);
+    g.fillStyle = rgradG(g, W / 2, H * .55, 10, H * .7, [[0, 'rgba(195,154,58,.35)'], [1, 'rgba(195,154,58,0)']]); g.fillRect(0, 0, W, H);
+    // 远处淡淡的山
+    g.save(); g.globalAlpha = .5; hills(g, W, H * .62, H * .3, 'rgba(120,100,70,.35)', 5, .9); g.restore();
+    // 符
+    drawFu(g, W / 2, H * .4 + Math.sin(t * 1.6) * 4, .82, Math.sin(t * .9) * .04, t);
+    // 火星
+    for (let i = 0; i < 14; i++) { const ph = (t * .25 + i * .137) % 1, x = W / 2 + Math.sin(i * 7.3 + t) * 60 * (1 - ph), y = H * .78 - ph * H * .7; g.fillStyle = `rgba(242,200,121,${(1 - ph) * .7})`; g.beginPath(); g.arc(x, y, 1.4, 0, TAU); g.fill(); }
+    raf = requestAnimationFrame(frame);
+  }
+  return { start() { if (!raf) raf = requestAnimationFrame(frame); }, stop() { if (raf) cancelAnimationFrame(raf); raf = 0; } };
+})();
+function rgradG(g, x, y, r0, r1, stops) { const gr = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(s => gr.addColorStop(s[0], s[1])); return gr; }
+// 画一张黄符：朱砂写「山海契」，下面一方印
+function drawFu(g, x, y, sc, rot, t, burn = 0) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(sc, sc);
+  const W = 54, H = 150;
+  if (burn > 0) { g.beginPath(); g.rect(-W, -H / 2 - 20, W * 2, H * (1 - burn) + 20); g.clip(); }
+  g.shadowColor = 'rgba(242,200,121,.7)'; g.shadowBlur = 18;
+  g.fillStyle = '#e8c96a'; g.fillRect(-W / 2, -H / 2, W, H); g.shadowBlur = 0;
+  g.fillStyle = 'rgba(160,110,30,.18)'; for (let i = 0; i < 30; i++) g.fillRect(-W / 2 + (i * 17 % W), -H / 2 + (i * 31 % H), 1.2, 6);
+  g.strokeStyle = '#a3241a'; g.lineWidth = 1.5; g.strokeRect(-W / 2 + 4, -H / 2 + 4, W - 8, H - 8);
+  g.fillStyle = '#a3241a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '30px ' + FONT_T;
+  g.fillText('山', 0, -H / 2 + 30); g.fillText('海', 0, -H / 2 + 62); g.fillText('契', 0, -H / 2 + 94);
+  g.strokeStyle = '#a3241a'; g.lineWidth = 1.4; g.beginPath(); for (let i = 0; i < 3; i++) { g.moveTo(-14, H / 2 - 36 + i * 4); g.quadraticCurveTo(0, H / 2 - 42 + i * 4, 14, H / 2 - 36 + i * 4); } g.stroke();
+  g.fillStyle = '#a3241a'; g.fillRect(-9, H / 2 - 26, 18, 18); g.fillStyle = '#e8c96a'; g.font = '11px ' + FONT_T; g.fillText('敕', 0, H / 2 - 17);
+  if (burn > 0) { const ey = -H / 2 + H * (1 - burn); const gr = g.createLinearGradient(0, ey - 8, 0, ey + 2); gr.addColorStop(0, 'rgba(40,20,10,0)'); gr.addColorStop(1, 'rgba(40,20,10,.9)'); g.fillStyle = gr; g.fillRect(-W / 2, ey - 8, W, 10); for (let i = 0; i < 8; i++) { const fx = -W / 2 + i * W / 7, fh = 8 + Math.sin(t * 20 + i * 2) * 5; g.fillStyle = i % 2 ? 'rgba(232,134,46,.9)' : 'rgba(200,64,42,.9)'; g.beginPath(); g.moveTo(fx - 5, ey); g.quadraticCurveTo(fx, ey + fh, fx + 5, ey); g.fill(); } }
+  g.restore();
+}
+
+/* ---------- 设置页 ---------- */
+function pageSet() {
+  const sw = (k, on) => `<button class="sw ${on ? 'on' : ''}" data-a="sw" data-k="${k}" role="switch" aria-checked="${on}"></button>`;
+  return `<div class="panel"><div class="h" style="margin-bottom:4px">声音</div>
+    <div class="setrow"><label>音效</label>${sw('sfx', S.set.sfx)}</div>
+    <div class="setrow"><label>配乐<small>在网页版里才有（借一刀斩的曲子）</small></label>${sw('bgm', S.set.bgm)}</div>
+    <div class="setrow"><label>音量</label><input type="range" min="0" max="1" step=".05" value="${S.set.vol ?? .5}" data-a="vol"></div></div>
+  <div class="panel"><div class="h" style="margin-bottom:4px">试玩</div>
+    <div class="setrow"><label>挂机加速 ×30<small>试玩用：1分钟当半小时。正式玩请关掉</small></label>${sw('fast', S.set.fast)}</div></div>
+  <div class="panel"><div class="h" style="margin-bottom:4px">存档</div>
+    <div class="sub">存档在这台手机的浏览器里。换手机或清缓存前，先把存档码复制下来。</div>
+    <div class="row" style="margin-top:6px"><button class="btn sm grow" data-a="exp">复制存档码</button><button class="btn sm grow" data-a="imp">粘贴存档码</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn sm grow" data-a="reset" style="color:var(--red)">从头再来</button></div></div>
+  <div class="panel"><div class="h" style="margin-bottom:4px">怎么玩</div>
+    <div class="sub" style="font-size:13px;line-height:1.75">· 召唤异兽，摆5只上阵（前排2、后排3），自动打。<br>· 打不过就收挂机、升契约等级、抽卡、换阵容，再来。<br>· 变强只有三条线：契约等级（全队一起升）、升星（重复卡自动升）、图鉴（每收一只全队+一点）。<br>· 打赢一章的首领，这只首领就进卡池。<br>· 没有体力，没有每日任务。几天不上线也不亏：挂机攒12小时，免费抽攒3次。</div></div>
+  <div class="sub" style="text-align:center;margin:8px 0">山海契 · 第一版试玩</div>`;
+}
+
+/* ===== fight.js ===== */
+/* ================= 战斗画面 ================= */
+const FIGHT = (() => {
+  let B = null, raf = 0, last = 0, acc = 0, cv, g, W = 360, H = 560, k = 1, dpr = 1, stage = 0, kind = 'nan', V = [], FT = [], PJ = [], EF = [], banner = null, slow = 0, endT = -1, done = false, T0 = 0, skipped = false;
+  const RANGED = { jufu: 'stone', bifang: 'fire', jiuwei: 'fox', guanguan: 'wave', lushu: 'wave', manman: 'wave', fenghuang: 'fire2' };
+  function pos(side, slot, boss) {
+    const mid = H * .665, dy = Math.min(112, H * .135);
+    if (side === 1 && B && B.units.some(u => u.side === 1 && u.boss)) { // 首领阵：首领居中，小妖站在后面
+      if (boss) return [242, mid + 10];
+      return [[0, 0], [318, mid - dy * 1.05], [334, mid - dy * .3], [318, mid + dy * .45], [300, mid + dy * 1.2]][slot] || [330, mid];
+    }
+    let x, y;
+    if (slot < 2) { x = 132; y = mid + (slot ? dy * .55 : -dy * .5); }
+    else { x = 50; y = mid + (slot - 3) * dy; }
+    return [side === 1 ? 360 - x : x, y];
+  }
+  function open(s) {
+    stage = s; const info = stageInfo(s); kind = info.kind === 'boss' ? 'boss' : info.ch.scene;
+    const el = $('#bt'); el.classList.add('on'); done = false; skipped = false; endT = -1;
+    const T = stageTitle(s);
+    el.innerHTML = `<canvas></canvas><div class="hud"><div class="ttl">${T.n} · ${T.hill}<small>${T.ch}${info.kind === 'boss' ? ' · 首领' : info.kind === 'elite' ? ' · 精英' : ''}</small></div>
+      <button class="btn sm spd num" data-f="spd">${S.set.spd}×</button><button class="btn sm" data-f="skip">跳过</button></div>
+      <div class="bot"><button class="btn sm" data-f="quit">撤</button></div><div class="res-ov" id="fres"></div>`;
+    cv = el.querySelector('canvas'); g = cv.getContext('2d');
+    B = stageBattle(S); S.fight++;
+    V = B.units.map(u => ({ u, x: 0, y: 0, lx: 0, ly: 0, lt: 0, fl: 0, hp: u.hp, al: 1, atk: 0, ult: 0, sh: 0, dead: 0 }));
+    FT = []; PJ = []; EF = []; banner = null; slow = 0; T0 = performance.now();
+    resize(); V.forEach(v => { const [x, y] = pos(v.u.side, v.u.slot, v.u.boss); v.x = x; v.y = y; });
+    SND.music(info.kind === 'boss' ? info.ch.boss : info.ch.scene);
+    last = performance.now(); acc = 0; raf = requestAnimationFrame(loop);
+  }
+  function resize() { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr; k = r.width / 360; W = 360; H = r.height / k; }
+  function V_(id) { return V[id]; }
+  function addFT(v, txt, col, big) { FT.push({ x: v.x + (Math.random() - .5) * 14, y: v.y - 46 * scaleOf(v) - 4, txt, col, big, t: 0 }); }
+  function scaleOf(v) { return (v.u.boss ? 1.05 : .6) * (ART_SCALE[v.u.b.k] || 1); }
+  let hitSnd = 0;
+  function onEv(e) {
+    if (e.e === 'atk') {
+      const a = V_(e.a), d = V_(e.d), rk = RANGED[a.u.b.k];
+      a.atk = 1;
+      if (rk) PJ.push({ k: rk, x0: a.x + (a.u.side ? -18 : 18), y0: a.y - 22, x1: d.x, y1: d.y - 22, t: 0, d: .28 });
+      else { a.lx = (d.x - a.x) * .35; a.ly = (d.y - a.y) * .3; a.lt = .32; }
+    } else if (e.e === 'hit') {
+      const d = V_(e.d), a = V_(e.a), delay = e.k === 'burn' || e.k === 'c' ? 0 : RANGED[a.u.b.k] && !e.ult ? .26 : .1;
+      setTimeout(() => { if (!B) return; d.fl = .18; addFT(d, fmt(e.v), e.k === 'burn' ? '#c8582a' : e.ult ? RED : INK, e.ult); if (e.ult) EF.push({ k: 'splash', x: d.x, y: d.y - 20, t: 0, col: a.u.side ? 'rgba(28,25,21,.5)' : 'rgba(179,57,43,.5)' }); if (performance.now() - hitSnd > 70) { hitSnd = performance.now(); SND.play('hit'); } }, delay * 1000 / spdMul());
+    } else if (e.e === 'ult') {
+      const a = V_(e.a); a.ult = 1.1; banner = { n: e.n, who: a.u.b.n, side: a.u.side, t: 0 }; slow = .35; SND.play('ult');
+      EF.push({ k: 'ring', x: a.x, y: a.y - 20, t: 0, col: a.u.side ? 'rgba(28,25,21,.6)' : 'rgba(195,154,58,.8)' });
+    } else if (e.e === 'heal') { const v = V_(e.u); addFT(v, '+' + fmt(e.v), '#2f7d5a'); EF.push({ k: 'heal', x: v.x, y: v.y - 20, t: 0 }); SND.play('heal'); }
+    else if (e.e === 'shield') { const v = V_(e.u); v.sh = 1; EF.push({ k: 'shield', x: v.x, y: v.y - 20, t: 0 }); }
+    else if (e.e === 'die') { const v = V_(e.u); v.dead = .001; SND.play('die'); EF.push({ k: 'blot', x: v.x, y: v.y, t: 0 }); }
+    else if (e.e === 'revive') { const v = V_(e.u); v.dead = 0; v.al = 1; EF.push({ k: 'phoenix', x: v.x, y: v.y - 20, t: 0 }); addFT(v, '复活', GOLD, true); }
+    else if (e.e === 'end') { endT = .9; }
+  }
+  const spdMul = () => S.set.spd || 1;
+  function loop(ts) {
+    const dt0 = Math.min(.05, (ts - last) / 1000); last = ts;
+    let dt = dt0 * spdMul(); if (slow > 0) { slow -= dt0; dt *= .3; }
+    if (!skipped) { acc += dt; while (acc >= .05 && !B.over) { B.step(.05); acc -= .05; const ev = B.ev.splice(0); ev.forEach(onEv); } }
+    if (B.over && B.ev.length) B.ev.splice(0).forEach(onEv);
+    update(dt, dt0); draw(ts / 1000);
+    if (endT > 0) { endT -= dt0; if (endT <= 0) { finish(); } }
+    if (raf) raf = requestAnimationFrame(loop);
+  }
+  function update(dt, dt0) {
+    for (const v of V) {
+      if (v.lt > 0) { v.lt -= dt; if (v.lt <= 0) { v.lx = v.ly = 0; } }
+      v.atk = Math.max(0, v.atk - dt * 3); v.ult = Math.max(0, v.ult - dt0); v.fl = Math.max(0, v.fl - dt); v.sh = Math.max(0, v.sh - dt * .5);
+      v.hp += (v.u.hp - v.hp) * Math.min(1, dt * 8);
+      if (v.dead > 0) { v.dead += dt0; v.al = Math.max(0, 1 - v.dead / .7); }
+    }
+    FT.forEach(f => f.t += dt0); FT = FT.filter(f => f.t < .9);
+    PJ.forEach(p => p.t += dt); PJ = PJ.filter(p => p.t < p.d);
+    EF.forEach(e => e.t += dt0); EF = EF.filter(e => e.t < .8);
+    if (banner) { banner.t += dt0; if (banner.t > 1.1) banner = null; }
+  }
+  function draw(t) {
+    g.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    g.drawImage(sceneCanvas(kind, 360, 640), 0, 0, 360, H);
+    const oc = c; c = g;
+    const order = V.slice().sort((a, b) => a.y - b.y);
+    for (const v of order) {
+      if (v.al <= 0) continue;
+      const u = v.u, sc = scaleOf(v), f = u.side ? -1 : 1, lp = v.lt > 0 ? Math.sin(Math.min(1, (0.32 - v.lt) / .32) * Math.PI) : 0;
+      const x = v.x + v.lx * lp, y = v.y + v.ly * lp;
+      g.save(); g.globalAlpha = v.al;
+      if (v.ult > 0) glowG(g, x, y - 26 * sc * 2, 46 * sc * 2 * v.ult, u.side ? 'rgba(28,25,21,.25)' : 'rgba(242,200,121,.55)');
+      if (u.shield > 0) { g.strokeStyle = 'rgba(63,127,116,.6)'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y - 22 * sc * 2, 34 * sc * 2, 30 * sc * 2, 0, 0, TAU); g.stroke(); g.fillStyle = 'rgba(120,200,180,.08)'; g.fill(); }
+      g.translate(x + (v.fl > 0 ? (Math.random() - .5) * 3 : 0), y); g.scale(f * sc, sc);
+      ART[u.b.k]({ fx: v.fl > 0, st: u.stun > 0 && u.alive, atk: Math.max(v.atk, lp), howl: v.ult > .3 ? 1 : 0 }, t + u.id * .37);
+      if (u.burns.length && u.alive) { for (let i = 0; i < 3; i++) { const fh = Math.sin(t * 14 + i * 2) * 4; brushP(qPts(-14 + i * 14, 10, -18 + i * 14, -6 - fh, -12 + i * 14, -18 - fh, 6), W_LEAF(7, .7), i % 2 ? 'rgba(232,134,46,.75)' : 'rgba(200,64,42,.75)'); } }
+      g.restore();
+      // 血条、怒气
+      if (u.alive) {
+        const bw = u.boss ? 90 : 52, bx = v.x - bw / 2, by = v.y + 10;
+        g.fillStyle = 'rgba(28,25,21,.45)'; g.fillRect(bx - 1, by - 1, bw + 2, 7);
+        g.fillStyle = '#f2ead8'; g.fillRect(bx, by, bw, 5);
+        g.fillStyle = u.side ? '#4a4038' : RED; g.fillRect(bx, by, bw * Math.max(0, v.hp / u.maxhp), 5);
+        if (u.shield > 0) { g.fillStyle = 'rgba(63,127,116,.85)'; g.fillRect(bx, by, Math.min(bw, bw * u.shield / u.maxhp), 2); }
+        g.fillStyle = 'rgba(28,25,21,.2)'; g.fillRect(bx, by + 6, bw, 2.2); g.fillStyle = u.rage >= 100 ? '#e8a030' : GOLD; g.fillRect(bx, by + 6, bw * u.rage / 100, 2.2);
+        if (u.boss || u.elite) { g.fillStyle = RED; g.font = '11px ' + FONT_T; g.textAlign = 'center'; g.fillText(u.boss ? '首领' : '精英', v.x, by + 19); }
+      }
+    }
+    // 飞行物
+    for (const p of PJ) {
+      const u = p.t / p.d, x = lerp(p.x0, p.x1, u), y = lerp(p.y0, p.y1, u) - Math.sin(u * Math.PI) * (p.k === 'stone' ? 40 : 10);
+      if (p.k === 'stone') { g.fillStyle = '#5a544a'; g.beginPath(); g.ellipse(x, y, 5, 4, u * 9, 0, TAU); g.fill(); }
+      else if (p.k === 'fire' || p.k === 'fire2') { glowG(g, x, y, 12, p.k === 'fire2' ? 'rgba(255,200,90,.9)' : 'rgba(232,134,46,.9)'); g.fillStyle = '#fff3c0'; g.beginPath(); g.arc(x, y, 2.5, 0, TAU); g.fill(); }
+      else if (p.k === 'fox') { glowG(g, x, y, 11, 'rgba(140,235,210,.9)'); g.fillStyle = '#f4fff9'; g.beginPath(); g.arc(x, y, 2.4, 0, TAU); g.fill(); }
+      else if (p.k === 'wave') { g.strokeStyle = `rgba(28,25,21,${.6 * (1 - u)})`; g.lineWidth = 1.6; for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(x - i * 6 * Math.sign(p.x1 - p.x0), y, 6 + i * 4, Math.sign(p.x1 - p.x0) > 0 ? -.8 : Math.PI - .8, Math.sign(p.x1 - p.x0) > 0 ? .8 : Math.PI + .8); g.stroke(); } }
+    }
+    // 特效
+    for (const e of EF) {
+      const u = e.t / .8;
+      if (e.k === 'ring') { g.strokeStyle = e.col; g.lineWidth = 3 * (1 - u); g.beginPath(); g.arc(e.x, e.y, 10 + u * 50, 0, TAU); g.stroke(); }
+      else if (e.k === 'splash') { g.fillStyle = e.col.replace(/[\d.]+\)$/, (.5 * (1 - u)) + ')'); for (let i = 0; i < 7; i++) { const a = i * 0.9 + e.x, r = 6 + u * 22; g.beginPath(); g.arc(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * .7, 3.5 * (1 - u) + 1, 0, TAU); g.fill(); } }
+      else if (e.k === 'heal') { for (let i = 0; i < 6; i++) { const x = e.x + Math.sin(i * 2.3) * 16, y = e.y + 10 - u * 36 - i * 3; g.fillStyle = `rgba(120,200,150,${.8 * (1 - u)})`; g.fillRect(x - 1, y - 4, 2, 8); g.fillRect(x - 4, y - 1, 8, 2); } }
+      else if (e.k === 'shield') { g.strokeStyle = `rgba(63,127,116,${.8 * (1 - u)})`; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, r = 22 + u * 8; g.lineTo(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r); } g.closePath(); g.stroke(); }
+      else if (e.k === 'blot') { g.fillStyle = `rgba(28,25,21,${.35 * (1 - u)})`; g.beginPath(); g.ellipse(e.x, e.y - 4, 18 + u * 14, 6 + u * 4, 0, 0, TAU); g.fill(); }
+      else if (e.k === 'phoenix') { glowG(g, e.x, e.y, 40 * (1 - u) + 10, 'rgba(255,190,90,.8)'); }
+    }
+    // 飘字
+    g.textAlign = 'center';
+    for (const f of FT) { const u = f.t / .9; g.globalAlpha = u < .7 ? 1 : (1 - u) / .3; g.font = (f.big ? 17 : 12) + 'px ' + (f.big ? FONT_T : FONT_B); g.lineWidth = 3; g.strokeStyle = 'rgba(239,230,211,.9)'; g.strokeText(f.txt, f.x, f.y - u * 22); g.fillStyle = f.col; g.fillText(f.txt, f.x, f.y - u * 22); }
+    g.globalAlpha = 1;
+    // 绝招名
+    if (banner) {
+      const u = banner.t, a = u < .15 ? u / .15 : u > .8 ? (1.1 - u) / .3 : 1, x = banner.side ? 260 : 100, y = H * .3;
+      g.globalAlpha = Math.max(0, a); g.fillStyle = banner.side ? 'rgba(28,25,21,.85)' : RED;
+      const bw = Math.max(110, banner.n.length * 28 + 24); g.save(); g.translate(x, y); g.rotate(-.04); g.fillRect(-bw / 2, -27, bw, 54); g.restore();
+      g.fillStyle = '#f7efe0'; g.font = '26px ' + FONT_T; g.fillText(banner.n, x, y + 14); g.font = '11px ' + FONT_B; g.fillStyle = 'rgba(247,239,224,.8)'; g.fillText(banner.who + ' · 绝招', x, y - 13); g.globalAlpha = 1;
+    }
+    c = oc;
+  }
+  function glowG(gg, x, y, r, col) { const gr = gg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); gg.fillStyle = gr; gg.beginPath(); gg.arc(x, y, r, 0, TAU); gg.fill(); }
+  function skip() { if (done || B.over) return; skipped = true; while (!B.over) B.step(.05); B.ev.length = 0; for (const v of V) { v.hp = v.u.hp; if (!v.u.alive) { v.dead = .7; v.al = 0; } } FT = []; PJ = []; finish(); }
+  function finish() {
+    if (done) return; done = true; endT = -1;
+    const win = B.win, el = $('#fres');
+    const ours = B.units.filter(u => u.side === 0), tot = ours.reduce((s, u) => s + u.dealt, 0) || 1;
+    const dmg = `<div class="dmg">${ours.sort((a, b) => b.dealt - a.dealt).map(u => `<div class="r"><span>${u.b.n}</span><div class="bar"><i style="width:${u.dealt / tot * 100}%"></i></div><em>${Math.round(u.dealt / tot * 100)}%</em></div>`).join('')}</div>`;
+    if (win) {
+      SND.play('win');
+      const r = winStage(S), gain = r.gain.map(k => BK[k].n);
+      const ms = checkMilestones(S);
+      el.innerHTML = `<div class="big win">胜</div><div class="rw"><span class="res"><i class="q">气</i>+${fmt(r.lq)}</span><span class="res"><i class="f">符</i>+${r.fu}</span></div>
+        ${gain.length ? `<div class="guide" style="max-width:330px"><span><b>${gain.join('、')}</b> ${r.gain.some(k => BK[k].boss) && gain.length === 1 ? '被你收服，进了卡池！' : '进了卡池，召唤里能抽到了'}</span></div>` : ''}
+        ${ms.length ? `<div class="sub">图鉴收满 ${ms.join('、')} 只，送灵符 ${ms.length * 10} 张</div>` : ''}
+        ${dmg}<div class="row" style="width:100%;max-width:330px">${S.cleared < MAX_STAGE ? `<button class="btn grow" data-f="home">回去</button><button class="btn pri grow" data-f="next">下一关</button>` : `<button class="btn pri grow" data-f="home">两章都走完了</button>`}</div>`;
+    } else {
+      SND.play('lose');
+      const tips = [];
+      if (canLevel(S)) { let n = 0, lq = S.lq, L = S.lv; while (L < NUM.maxLv && lq >= lvCost(L)) { lq -= lvCost(L); L++; n++; } tips.push(`<button class="btn sm" data-f="lv">升契约等级（还能升 ${n} 级）</button>`); }
+      if (S.fu >= 1) tips.push(`<button class="btn sm" data-f="gacha">去召唤（有 ${S.fu} 张灵符）</button>`);
+      const p = idlePending(S, now()); if (p.lq > 0) tips.push(`<button class="btn sm" data-f="claim">收挂机（灵气 +${fmt(p.lq)}）</button>`);
+      tips.push(`<button class="btn sm" data-f="team">换阵容 / 一键上阵</button>`);
+      if (!tips.length || (!canLevel(S) && S.fu < 1)) tips.push(`<div class="sub" style="margin-top:6px">都用完了的话，就让它挂着，过几个小时回来再打。</div>`);
+      el.innerHTML = `<div class="big">败</div><div class="sub">别急，变强的路：</div><div class="tips">${tips.join('')}</div>${dmg}
+        <div class="row" style="width:100%;max-width:330px"><button class="btn grow" data-f="home">回去</button><button class="btn pri grow" data-f="again">再打一次</button></div>`;
+    }
+    el.classList.add('on'); save();
+  }
+  function close() { if (raf) cancelAnimationFrame(raf); raf = 0; B = null; $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; SND.music('home'); }
+  function act(a) {
+    SND.play('tap');
+    if (a === 'spd') { S.set.spd = S.set.spd >= 3 ? 1 : S.set.spd + 1; $('#bt [data-f=spd]').textContent = S.set.spd + '×'; save(); }
+    else if (a === 'skip') skip();
+    else if (a === 'quit') { if (!done) { close(); render(); } }
+    else if (a === 'home') { close(); TAB = 'home'; render(); }
+    else if (a === 'next') { close(); render(); open(S.cleared + 1); }
+    else if (a === 'again') { close(); render(); open(S.cleared + 1); }
+    else if (a === 'lv') { const n = levelUp(S, true); SND.play('lv'); toast(`契约等级升了 <b>${n}</b> 级，现在 Lv${S.lv}`); close(); TAB = 'home'; render(); }
+    else if (a === 'gacha') { close(); TAB = 'gacha'; render(); }
+    else if (a === 'claim') { const p = claimIdle(S, now()); toast(`收到灵气 <b>+${fmt(p.lq)}</b>${p.fu ? '，灵符 <b>+' + p.fu + '</b>' : ''}`); close(); TAB = 'home'; render(); }
+    else if (a === 'team') { close(); TAB = 'beast'; render(); }
+  }
+  return { open, act, resize: () => { if (B) { resize(); V.forEach(v => { const [x, y] = pos(v.u.side, v.u.slot, v.u.boss); v.x = x; v.y = y; }); } } };
+})();
+
+/* ===== gacha.js ===== */
+/* ================= 抽卡演出：符纸燃起 → 卡发下来 → 一张张翻 ================= */
+const GACHA = (() => {
+  let res = null, n = 0, raf = 0, phase = '', t0 = 0, opened = 0, queue = [], busy = false;
+  function start(out, count) {
+    res = out; n = count; opened = 0; queue = []; busy = false;
+    const el = $('#gc'); el.classList.add('on');
+    el.innerHTML = `<canvas class="fx"></canvas><div class="tip">符燃契成</div><div class="deck ${count === 1 ? 'one' : ''}"></div><div class="ctl"></div>`;
+    phase = 'burn'; t0 = performance.now(); SND.play('burn');
+    raf = requestAnimationFrame(frame);
+    // 稀有的牌，符烧的时候火色就不一样
+    setTimeout(deal, 1150);
+  }
+  function best() { return Math.max(...res.map(r => BK[r.k].r)); }
+  function frame(ts) {
+    const cv = $('#gc canvas.fx'); if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(r.width * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, t = (ts - t0) / 1000;
+    g.clearRect(0, 0, W, H);
+    const bst = best(), col = bst === 2 ? '255,196,90' : bst === 1 ? '120,220,200' : '232,134,46';
+    if (phase === 'burn') {
+      const bu = Math.min(1, t / 1.1);
+      const gl = g.createRadialGradient(W / 2, H * .45, 10, W / 2, H * .45, 60 + bu * W * .7); gl.addColorStop(0, `rgba(${col},${.45 * bu})`); gl.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+      drawFu(g, W / 2, H * .45, 1.4, Math.sin(t * 8) * .02 * bu, ts / 1000, bu);
+      for (let i = 0; i < 26; i++) { const ph = (t * 1.3 + i * .091) % 1, x = W / 2 + Math.sin(i * 5.1) * 70 * ph, y = H * .45 + 100 - ph * 260 * bu; g.fillStyle = `rgba(${col},${(1 - ph) * .9})`; g.beginPath(); g.arc(x, y, 1.8, 0, TAU); g.fill(); }
+    } else {
+      // 背后慢慢转的光
+      g.save(); g.translate(W / 2, H * .45); g.rotate(t * .1); for (let i = 0; i < 18; i++) { g.rotate(TAU / 18); g.fillStyle = `rgba(${col},.05)`; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, -40); g.lineTo(W, 40); g.fill(); } g.restore();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function label(r) {
+    if (r.t === 'new') return '<span class="lbl new">新！</span>';
+    if (r.t === 'up') return `<span class="lbl">升到 ${r.star} 星</span>`;
+    if (r.t === 'cp') return `<span class="lbl">${r.cp}/${r.need} 升星</span>`;
+    return `<span class="lbl">兽魂 +${r.v}</span>`;
+  }
+  function deal() {
+    phase = 'deal'; t0 = performance.now(); $('#gc .tip').textContent = n === 1 ? '点一下翻开' : '点牌翻开，或者全部翻开';
+    const deck = $('#gc .deck'), back = cardBackURL();
+    deck.innerHTML = res.map((r, i) => { const b = BK[r.k], st = r.star || 1; return `<div class="gcard in r${b.r}" data-i="${i}" style="animation-delay:${i * .06}s,${.5 + i * .06}s"><img src="${back}" alt="卡背" data-front="${cardURL(r.k, st)}">${label(r)}</div>`; }).join('');
+    SND.play('flip');
+    ctl();
+  }
+  function ctl() {
+    const el = $('#gc .ctl'); if (!el) return;
+    if (opened < res.length || busy) { el.innerHTML = res.length > 1 && opened < res.length ? `<button class="btn pri" data-g="all">全部翻开</button>` : ''; return; }
+    const again = n === 10 ? S.fu >= 10 : S.fu >= 1;
+    el.innerHTML = `<button class="btn" data-g="ok">收下</button>${again ? `<button class="btn pri" data-g="again">再来${n === 10 ? '十连' : '一抽'}</button>` : ''}`;
+    $('#gc .tip').textContent = summary();
+  }
+  function summary() {
+    const nw = res.filter(r => r.t === 'new').length, up = res.filter(r => r.t === 'up').length, so = res.filter(r => r.t === 'soul').reduce((s, r) => s + r.v, 0);
+    return [nw ? `新收 ${nw} 只` : '', up ? `升星 ${up} 次` : '', so ? `兽魂 +${so}` : ''].filter(Boolean).join(' · ') || '收下了';
+  }
+  function flip(i) {
+    const el = $(`#gc .gcard[data-i="${i}"]`); if (!el || el.classList.contains('open') || el.classList.contains('turn') || busy) return false;
+    el.classList.add('turn'); opened++;
+    setTimeout(() => { const im = el.querySelector('img'); im.src = im.dataset.front; im.alt = BK[res[i].k].n; el.classList.remove('turn', 'in'); el.classList.add('open'); }, 170);
+    const r = res[i], b = BK[r.k];
+    SND.play('flip');
+    if (b.r === 1) setTimeout(() => SND.play('r1'), 200);
+    if (b.r === 2) { busy = true; setTimeout(() => { SHOW.open(r.k, r.t === 'new', () => { busy = false; ctl(); next(); }); }, 520); }
+    else { setTimeout(next, 10); ctl(); }
+    return true;
+  }
+  function next() { if (queue.length) { const i = queue.shift(); setTimeout(() => { if (!flip(i)) next(); }, 160); } }
+  function close() { cancelAnimationFrame(raf); raf = 0; $('#gc').classList.remove('on'); $('#gc').innerHTML = ''; render(); flushMs(); }
+  function act(a, i) {
+    if (a === 'card') { flip(i); }
+    else if (a === 'all') { SND.play('tap'); queue = res.map((_, j) => j).filter(j => { const e = $(`#gc .gcard[data-i="${j}"]`); return !e.classList.contains('open') && !e.classList.contains('turn'); }); next(); }
+    else if (a === 'ok') { SND.play('tap'); close(); }
+    else if (a === 'again') { SND.play('tap'); const out = pull(S, n, Math.random, now()); if (out) { cancelAnimationFrame(raf); start(out, n); afterPull(out); } }
+  }
+  return { start, act };
+})();
+// 抽完的提示（里程碑等）
+let PENDING_MS = [];
+function afterPull(out) { save(); if (out.ms && out.ms.length) PENDING_MS.push(...out.ms); }
+function flushMs() { if (PENDING_MS.length) { toast(`图鉴收满 <b>${PENDING_MS.join('、')}</b> 只，送灵符 <b>${PENDING_MS.length * 10}</b> 张`, 3000); PENDING_MS = []; } }
+
+/* ================= 神兽出场 ================= */
+const SHOW = (() => {
+  let raf = 0, k = '', t0 = 0, cb = null;
+  function open(key, isNew, done) {
+    k = key; cb = done; t0 = performance.now(); SND.play('r2');
+    const b = BK[k], el = $('#show'); el.classList.add('on');
+    el.innerHTML = `<canvas></canvas><div class="nm">${b.n}</div><div class="rk">${RAR[b.r].n} · ${JING[b.jing]}${isNew ? ' · 新' : ''}</div><div class="yy">${b.yuan}</div><div class="tap">点一下继续</div>`;
+    raf = requestAnimationFrame(frame);
+  }
+  function frame(ts) {
+    const cv = $('#show canvas'); if (!cv) return; const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(r.width * dpr)) { cv.width = r.width * dpr; cv.height = r.height * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, t = (ts - t0) / 1000;
+    g.fillStyle = '#1d1915'; g.fillRect(0, 0, W, H);
+    // 金光
+    g.save(); g.translate(W * .45, H * .45); g.rotate(t * .15); for (let i = 0; i < 24; i++) { g.rotate(TAU / 24); g.fillStyle = 'rgba(255,200,90,.07)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(H, -30); g.lineTo(H, 30); g.fill(); } g.restore();
+    const gr = g.createRadialGradient(W * .45, H * .45, 10, W * .45, H * .45, W * .7); gr.addColorStop(0, 'rgba(255,210,120,.45)'); gr.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // 墨从中间晕开
+    const ink = Math.min(1, t / .6); g.fillStyle = `rgba(239,230,211,${.92 * ink})`; g.beginPath(); g.arc(W * .45, H * .45, ink * Math.min(W, H) * .42, 0, TAU); g.fill();
+    g.strokeStyle = `rgba(195,154,58,${ink})`; g.lineWidth = 2; g.stroke();
+    // 兽
+    const oc = c; c = g; g.save(); const sc = Math.min(W, H) / 150 * Math.min(1, .6 + t * .8); g.translate(W * .45, H * .47); g.scale(sc, sc); g.globalAlpha = Math.min(1, t * 2); ART[k]({ atk: t < 1.2 ? Math.sin(t * 2.6) : 0, howl: t < 1.5 ? 1 : 0 }, t); g.restore(); c = oc;
+    raf = requestAnimationFrame(frame);
+  }
+  function close() { if (performance.now() - t0 < 900) return; cancelAnimationFrame(raf); raf = 0; $('#show').classList.remove('on'); $('#show').innerHTML = ''; const f = cb; cb = null; if (f) f(); }
+  return { open, close };
+})();
+
+/* ===== main.js ===== */
+/* ================= 启动、点击 ================= */
+function doPull(n, free) {
+  const out = free ? useFree(S, Math.random, now()) : pull(S, n, Math.random, now());
+  if (!out) { toast('灵符不够了'); return; }
+  GACHA.start(out, free ? 1 : n); afterPull(out);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-a],[data-slot],[data-card],[data-f],[data-g],.gcard');
+  if (!t) { if (e.target.closest('#show')) SHOW.close(); else if (e.target.id === 'sheet') closeSheet(); return; }
+  if (t.closest('#show')) { SHOW.close(); return; }
+  if (t.dataset.f) { FIGHT.act(t.dataset.f); return; }
+  if (t.dataset.g) { GACHA.act(t.dataset.g); return; }
+  if (t.classList.contains('gcard')) { GACHA.act('card', +t.dataset.i); return; }
+  if (t.dataset.tab) { SND.play('tap'); TAB = t.dataset.tab; SEL_SLOT = -1; closeSheet(); render(); $('#main').scrollTop = 0; return; }
+  if (t.dataset.slot != null) {
+    SND.play('tap'); const i = +t.dataset.slot;
+    if (SEL_SLOT === i) { if (S.team[i] && S.team.filter(Boolean).length > 1) S.team[i] = null; SEL_SLOT = -1; }
+    else SEL_SLOT = i;
+    render(); return;
+  }
+  if (t.dataset.card) {
+    const k = t.dataset.card; SND.play('tap');
+    if (SEL_SLOT >= 0 && S.owned[k]) { placeInSlot(k, SEL_SLOT); SEL_SLOT = -1; render(); return; }
+    beastDetail(k); return;
+  }
+  const a = t.dataset.a, k = t.dataset.k;
+  if (a === 'close') { closeSheet(); return; }
+  SND.play('tap');
+  if (a === 'claim') { const p = claimIdle(S, now()); SND.play('coin'); toast(`收到灵气 <b>+${fmt(p.lq)}</b>${p.fu ? '，灵符 <b>+' + p.fu + '</b>' : ''}`); render(); }
+  else if (a === 'lv1' || a === 'lvmax') { const n = levelUp(S, a === 'lvmax'); if (n) { SND.play('lv'); toast(`契约等级 <b>Lv${S.lv}</b>，全队变强了`); } render(); }
+  else if (a === 'fight') { if (!S.team.some(Boolean)) { toast('先排个阵容'); return; } FIGHT.open(S.cleared + 1); }
+  else if (a === 'auto') { S.team = autoTeam(S); S.tut.team = 1; SEL_SLOT = -1; toast('最强的五只上阵了'); render(); }
+  else if (a === 'setin') { setIn(k); closeSheet(); render(); }
+  else if (a === 'unset') { if (S.team.filter(Boolean).length > 1) { S.team[S.team.indexOf(k)] = null; } else toast('阵上至少要有一只'); closeSheet(); render(); }
+  else if (a === 'p1') doPull(1);
+  else if (a === 'p10') doPull(10);
+  else if (a === 'free') doPull(1, true);
+  else if (a === 'wish') { S.wish = S.wish === k ? null : k; render(); }
+  else if (a === 'soul') {
+    const cst = NUM.soulCost[BK[k].r];
+    openSheet(`<div class="h">用 ${cst} 兽魂换一张${BK[k].n}？</div><div class="sub" style="margin:6px 0 12px">${S.owned[k] ? '会算作一张重复卡，拿去升星' : '还没有它，换来就收进图鉴'}</div><div class="row"><button class="btn grow" data-a="close">算了</button><button class="btn pri grow" data-a="soulok" data-k="${k}">换</button></div>`);
+  }
+  else if (a === 'soulok') { const r = exchange(S, k, now()); closeSheet(); if (r) { const out = [r]; out.ms = checkMilestones(S); GACHA.start(out, 1); afterPull(out); } }
+  else if (a === 'sw') { S.set[k] = S.set[k] ? 0 : 1; if (k === 'bgm') SND.music(S.set.bgm ? 'home' : null); if (k === 'fast') { claimIdleSilently(); } render(); }
+  else if (a === 'exp') { const code = exportCode(); openSheet(`<div class="h">存档码</div><div class="sub" style="margin:4px 0">整段复制下来，存到备忘录或者发给自己。</div><textarea readonly>${code}</textarea><button class="btn pri" data-a="copy" style="width:100%;margin-top:8px">复制</button>`); }
+  else if (a === 'copy') { const ta = $('#sheetIn textarea'); ta.select(); try { navigator.clipboard.writeText(ta.value).then(() => toast('复制好了'), () => { document.execCommand('copy'); toast('复制好了'); }); } catch (e) { document.execCommand('copy'); toast('复制好了'); } }
+  else if (a === 'imp') { openSheet(`<div class="h">粘贴存档码</div><div class="sub" style="margin:4px 0">会覆盖现在的进度。</div><textarea id="impta"></textarea><button class="btn pri" data-a="impok" style="width:100%;margin-top:8px">读取</button>`); }
+  else if (a === 'impok') { if (importCode($('#impta').value)) { closeSheet(); toast('读取成功'); render(); } else toast('这段存档码不对'); }
+  else if (a === 'reset') { openSheet(`<div class="h">从头再来？</div><div class="sub" style="margin:6px 0 12px">所有异兽、等级、进度都会清空，不能撤回。</div><div class="row"><button class="btn grow" data-a="close">算了</button><button class="btn red grow" data-a="resetok">清空重来</button></div>`); }
+  else if (a === 'resetok') { localStorage.removeItem(SAVE_KEY); S = newState(now()); closeSheet(); TAB = 'home'; render(); showIntro(); }
+  else if (a === 'enter') { $('#intro').classList.remove('on'); S.tut.intro = 1; save(); SND.music('home'); render(); }
+});
+// 加速开关切换时，先按旧倍数把已经攒的结一下，免得算错
+function claimIdleSilently() { const p = idlePending(S, now()); S.lq += p.lq; S.fu += p.fu; S.fuFrac = p.fuF - p.fu; S.idleT = now(); }
+document.addEventListener('input', e => { if (e.target.dataset.a === 'vol') { S.set.vol = +e.target.value; SND.vol(S.set.vol); save(); } });
+function showIntro() {
+  const el = $('#intro'); el.classList.add('on');
+  el.innerHTML = `<div class="row" style="align-items:flex-start;gap:10px"><div class="logo">山海契</div><div class="seal2">山海经异兽录</div></div>
+    <p>山海之间，异兽各守一山。<br>你得了一叠契符，<br>可以和它们立契。<br>先往南山去。</p>
+    <button class="btn pri" data-a="enter" style="min-width:160px;min-height:52px;font-size:24px">入山</button>`;
+}
+// 每秒刷新挂机数字（只在出征页）
+setInterval(() => {
+  if (!S) return;
+  if (TAB === 'home' && $('#idle') && !$('#bt').classList.contains('on')) $('#idle').innerHTML = idleHTML();
+}, 1000);
+setInterval(() => { if (S) { renderTabs(); save(); } }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S && !$('#bt').classList.contains('on') && !$('#gc').classList.contains('on')) render(); else if (S) save(); });
+window.addEventListener('resize', () => { FIGHT.resize(); if (TAB === 'home') drawBanner(); });
+(function boot() {
+  const grain = document.createElement('canvas'); grain.width = grain.height = 160; const gg = grain.getContext('2d'); gg.drawImage((() => { const p = document.createElement('canvas'); p.width = p.height = 160; const q = p.getContext('2d'); q.fillStyle = paperPattern(q); q.fillRect(0, 0, 160, 160); return p; })(), 0, 0);
+  document.documentElement.style.setProperty('--grain', `url(${grain.toDataURL()})`);
+  const had = load();
+  if (!had || !S.tut.intro) showIntro();
+  render();
+  const reFont = () => { window.FONT_OK = 1; for (const key in CARD_CACHE) delete CARD_CACHE[key]; BACK_URL = null; render(); };
+  if (document.fonts && document.fonts.load) document.fonts.load('20px "Ma Shan Zheng"').then(f => { if (f && f.length) reFont(); }).catch(() => { });
+  document.addEventListener('pointerdown', function first() { if (S.tut.intro) SND.music('home'); document.removeEventListener('pointerdown', first); }, { once: true });
+})();
+
+</script>
+</body>
+</html>
