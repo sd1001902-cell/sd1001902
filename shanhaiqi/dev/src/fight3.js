@@ -11,7 +11,7 @@ const FIGHT3 = (() => {
   const sleep = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms / spd));
   const ease = k => 1 - Math.pow(1 - k, 3), rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
   // 体型：有大有小。没写的按 0.95
-  const SIZE3 = { luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .9, gudiao: .9, jiuwei: .92, bifang: .78, dijiang: .8, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
+  const SIZE3 = { luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .92, gudiao: .9, jiuwei: .92, bifang: .82, dijiang: .8, lushu: 1.02, lili: 1, guanguan: .84, jingwei: .82, manman: .86, xingxing: .9, jufu: .9, huashe: .98, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
   const MELEE = { dun: 1, zhan: 1, xi: 1 }, INKC = 'rgba(27,21,17,.9)', FIVE = ['#d9482f', '#efd58c', '#3f9a78', '#3f93b4', '#f4ecd9'], PHX = [[0, '#9c2010'], [.38, '#e4492b'], [.72, '#f6c452'], [1, '#fff3d0']];
 
   function paintBg() {
@@ -169,6 +169,74 @@ const FIGHT3 = (() => {
       async (a, ts) => { const p = cen(ts); fxDim(1.2); await go(a, 'leap', .9, near(a, p, 40), .5, 90); fxJaws(p[0], p[1] - 30, 2.2, '#2a1410'); await sleep(240); shake = .4; }],
     jiufeng: [null, null,
       async (a, ts) => { const sd = ts[0].u.side; fxDim(1.4); fxCircle(a.x, a.y, 1.6, '#de5d3e', 1.3); await go(a, 'cast', 1, null, .7, 30); fxFlash('#de5d3e', .3); fxRain(sd, '#de5d3e', '#f8d27a', 20); await sleep(400); shake = .3; }],
+  });
+  /* ---------- 后补九只的特效和招式 ---------- */
+  // 之字形窜过去：一道折线残影
+  function fxZig(x0, y0, x1, y1, col) { const nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny) || 1, p = [[x0, y0]]; for (let i = 1; i < 5; i++) p.push([lerp(x0, x1, i / 5) + nx / L * (i % 2 ? 26 : -26), lerp(y0, y1, i / 5) + ny / L * (i % 2 ? 26 : -26)]); p.push([x1, y1]);
+    fx(.36, u => { const n = Math.max(2, Math.ceil(Math.min(1, u * 2.6) * 5) + 1); c.globalAlpha = 1 - u; c.strokeStyle = col; c.lineWidth = 7 * (1 - u) + 1; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < n; i++) c.lineTo(p[i][0], p[i][1]); c.stroke(); c.globalAlpha = 1; }); }
+  // 一块石头抛过去：一道高弧，转着，落地一蓬土。h=0 就是直着掉下来
+  function fxRock(x0, y0, x1, y1, s = 1, delay = 0, h = 90) { const d = .42, D = d + delay + .26, sd = Math.random() * 999 | 0; fx(D, u => { const k = (u * D - delay) / d; if (k <= 0) return;
+    if (k < 1) { const kk = h ? k : k * k, x = lerp(x0, x1, kk), y = lerp(y0, y1, kk) - Math.sin(k * Math.PI) * h; c.save(); c.translate(x, y); c.rotate(k * 9); c.fillStyle = 'rgba(30,24,20,.5)'; c.beginPath(); c.arc(1, 1.5, 9.5 * s, 0, TAU); c.fill(); c.fillStyle = rgrad(-3 * s, -3 * s, 1, 11 * s, [[0, '#b8b0a2'], [.6, '#7c766c'], [1, '#4a453f']]); c.beginPath(); c.moveTo(-9 * s, 1); c.bezierCurveTo(-10 * s, -7 * s, -2 * s, -10 * s, 4 * s, -8.5 * s); c.bezierCurveTo(10 * s, -6 * s, 10 * s, 4 * s, 5 * s, 8 * s); c.bezierCurveTo(-1 * s, 10 * s, -8 * s, 7 * s, -9 * s, 1); c.fill(); c.restore(); }
+    else { const q = Math.min(1, (k - 1) * d / .26), r = rng(sd); c.globalAlpha = 1 - q; for (let i = 0; i < 8; i++) { const an = -Math.PI * r(), l = (14 + r() * 26) * s * q; c.fillStyle = i % 2 ? '#8c6f44' : '#5a4a3a'; c.beginPath(); c.arc(x1 + Math.cos(an) * l, y1 + Math.sin(an) * l * .8, Math.max(.4, (3.4 - q * 2) * s), 0, TAU); c.fill(); } c.strokeStyle = 'rgba(140,111,68,.8)'; c.lineWidth = 3 * (1 - q) + .2; c.beginPath(); c.ellipse(x1, y1 + 8, (16 + 30 * q) * s, (4 + 8 * q) * s, 0, 0, TAU); c.stroke(); c.globalAlpha = 1; } }); }
+  // 土墙：从地里拱起来一道，立一会儿，散掉。我方的立在身前（画在脚下那层），敌方的立在身前（盖在上面）
+  function fxWall(x, y, s = 1, d = .9, side = 0, delay = 0) { const D = d + delay, yy = side ? y + 14 * s : y - 20 * s; fx(D, u => { const q = (u * D - delay) / d; if (q <= 0) return; const k = q < .25 ? ease(q / .25) : 1, al = q > .7 ? 1 - (q - .7) / .3 : 1, h = 40 * s * k, w = 66 * s, b = yy + 8; c.globalAlpha = al;
+    c.fillStyle = lgrad(0, b - h, 0, b, [[0, '#b89060'], [.6, '#7a5a38'], [1, '#4a3420']]); c.beginPath(); c.moveTo(x - w / 2, b); c.lineTo(x - w / 2 + 5, b - h * .86); c.quadraticCurveTo(x - w * .2, b - h * 1.08, x, b - h); c.quadraticCurveTo(x + w * .24, b - h * 1.1, x + w / 2 - 4, b - h * .82); c.lineTo(x + w / 2, b); c.closePath(); c.fill(); c.strokeStyle = H3.jinL; c.lineWidth = 1.4; c.stroke();
+    c.strokeStyle = 'rgba(40,26,14,.5)'; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(x - w / 2 + 4, b - h * i / 4.4); c.lineTo(x + w / 2 - 4, b - h * i / 4.4 - 2); c.stroke(); } c.globalAlpha = 1; }, !side); }
+  // 一轮弯月升起来，过一会儿被吞掉
+  function fxMoon(x, y, s = 1, d = 1.2) { fx(d, u => { const k = ease(Math.min(1, u / .3)), al = u > .7 ? Math.max(0, 1 - (u - .7) / .08) : 1; if (al <= 0) return; c.globalAlpha = al; const my = y - 66 * s * k; glow(x, my, 56 * s, 'rgba(250,220,130,.5)'); c.save(); c.translate(x, my); c.rotate(-.5); c.fillStyle = '#f8e6a8'; c.beginPath(); c.arc(0, 0, 20 * s, .6, TAU - .6); c.arc(8 * s, 0, 15.4 * s, TAU - .92, .92, true); c.closePath(); c.fill(); c.restore(); c.globalAlpha = 1; }); }
+  // 大水：几道浪从一边漫过对面半场
+  function fxFlood(side, dirx, d = 1.1) { const y0 = side ? H * .24 : H * .6, y1 = side ? H * .54 : H * .9; fx(d, u => { const k = ease(Math.min(1, u / .6)), al = u > .7 ? 1 - (u - .7) / .3 : 1; c.globalAlpha = al * .85;
+    for (let i = 0; i < 5; i++) { const y = lerp(y0, y1, (i + .5) / 5), kk = Math.max(.02, Math.min(1, k * 1.15 - i * .03)), xe = dirx > 0 ? -40 + (W + 80) * kk : W + 40 - (W + 80) * kk, xs = dirx > 0 ? -40 : W + 40, p = []; for (let j = 0; j <= 20; j++) { const x = lerp(xs, xe, j / 20); p.push([x, y + Math.sin(x * .045 + u * 14 + i * 1.7) * 7]); }
+      brushP(p, v => 4 + 15 * Math.pow(v, 1.5), i % 2 ? '#4b9fbd' : '#2f86a6'); brushP(p, v => 1 + 4 * Math.pow(v, 2), 'rgba(244,251,255,.85)'); yunqi(xe - dirx * 4, y - 5, 9, dirx > 0 ? -1.2 : 2, dirx, 'rgba(244,251,255,.9)', 2.2, 1.2); } c.globalAlpha = 1; }); }
+  // 歌谣：脚下一圈圈荡开，光点往上飘
+  function fxSong(x, y, col, n = 6) { const sd = Math.random() * 999 | 0; fx(.9, u => { const r = rng(sd); for (let i = 0; i < 3; i++) { const k = u * 1.3 - i * .18; if (k <= 0 || k >= 1) continue; c.globalAlpha = 1 - k; c.strokeStyle = col; c.lineWidth = 2.4 * (1 - k) + .6; c.beginPath(); c.ellipse(x, y, 18 + 44 * k, (18 + 44 * k) * .36, 0, 0, TAU); c.stroke(); }
+    for (let i = 0; i < n; i++) { const st = r() * .4, k = (u - st) / .55, ox = (r() - .5) * 60, wob = Math.sin(k * 7 + i) * 6; if (k <= 0 || k >= 1) continue; c.globalAlpha = k < .7 ? 1 : 1 - (k - .7) / .3; const px = x + ox + wob, py = y - 10 - 64 * k; glow(px, py, 8, col); c.fillStyle = '#fff'; c.beginPath(); c.arc(px, py, 1.6, 0, TAU); c.fill(); } c.globalAlpha = 1; }); }
+  // 比翼：一青一赤两片翼在头顶合拢
+  function fxPair(x, y, s = 1, d = .8, delay = 0) { const D = d + delay; fx(D, u => { const q = (u * D - delay) / d; if (q <= 0) return; const k = ease(Math.min(1, q / .45)), al = q > .7 ? 1 - (q - .7) / .3 : Math.min(1, q / .1); c.globalAlpha = al;
+    for (const [sx, c0, c1] of [[-1, '#1f6a6a', '#4fb0a0'], [1, '#c0351f', '#e86a48']]) { c.save(); c.translate(x, y); c.scale(sx * s, s); for (let i = 5; i >= 0; i--) { const an = -Math.PI / 2 + .12 + (1 - k) * 1.2 + i * .2 * (.35 + .65 * k), L = 48 - i * 4, ex = Math.cos(an) * L + 3, ey = Math.sin(an) * L; brushP(qPts(3, 0, ex * .5 + 8, ey * .5, ex, ey, 8), W_PLUME(9.5), lgrad(0, 0, ex, ey, [[0, c0], [.7, c1], [1, '#f8f3e8']])); } c.restore(); } c.globalAlpha = 1; }); }
+  // 巨石：一块大石头从天上砸到对面半场正中
+  function fxBoulder(side) { const cx = W / 2, yb = side ? H * .4 : H * .76, R = 62; fx(1, u => { const k = u < .4 ? Math.pow(u / .4, 2) : 1, y = yb - (1 - k) * H * .7, al = u < .7 ? 1 : 1 - (u - .7) / .3; c.globalAlpha = al * .5; c.fillStyle = 'rgba(20,14,10,.5)'; c.beginPath(); c.ellipse(cx, yb + 30, R * (.4 + .6 * k), 12 * (.4 + .6 * k), 0, 0, TAU); c.fill(); c.globalAlpha = al; c.save(); c.translate(cx, y - 20); c.rotate(k * .7 - .7);
+    c.fillStyle = rgrad(-18, -20, 6, R * 1.2, [[0, '#c4bcae'], [.55, '#7c766c'], [1, '#3e3a35']]); c.beginPath(); c.moveTo(-R, 6); c.bezierCurveTo(-R * 1.05, -R * .7, -R * .3, -R * 1.05, R * .3, -R * .9); c.bezierCurveTo(R * 1.05, -R * .7, R * 1.1, R * .3, R * .6, R * .78); c.bezierCurveTo(R * .1, R * 1.02, -R * .8, R * .8, -R, 6); c.fill(); c.strokeStyle = H3.jinL; c.lineWidth = 1.5; c.stroke();
+    c.strokeStyle = 'rgba(30,26,22,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-R * .5, -R * .5); c.lineTo(-R * .1, -R * .1); c.lineTo(-R * .3, R * .4); c.moveTo(R * .2, -R * .7); c.lineTo(R * .4, -R * .1); c.lineTo(R * .7, R * .1); c.stroke(); c.restore();
+    if (u > .4 && u < .8) { const q = (u - .4) / .4; c.strokeStyle = `rgba(200,170,120,${1 - q})`; c.lineWidth = 6 * (1 - q) + 1; c.beginPath(); c.ellipse(cx, yb + 28, 60 + 170 * q, 12 + 36 * q, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1; }); }
+  const toC = (a, ts) => ts.length ? Math.atan2(cen(ts)[1] - a.y, cen(ts)[0] - a.x) || 0 : fwd(a), dirX = a => a.x <= W / 2 ? 1 : -1;
+  Object.assign(CH, {
+    xingxing: [ // 狌狌：之字形窜到后排一爪；贴上去左右连抓；伏地疾走，几道残影里一记扑杀
+      async (a, ts) => { const t = ts[0], p = near(a, [t.x, t.y], 40); fxZig(a.x, a.y - 20, p[0], p[1] - 20, 'rgba(60,48,40,.7)'); await go(a, 'dive', .6, p, .5); fxClaw(bx(t), by(t), ang(a, t) + 1.2, '#efe6d3', 3, 44, 5.5); },
+      async (a, ts) => { const t = ts[0], p = near(a, [t.x, t.y], 40); fxZig(a.x, a.y - 20, p[0], p[1] - 20, 'rgba(60,48,40,.7)'); await go(a, 'leap', .9, p, .5, 36); let n = 0; hitFx = d => { fxClaw(bx(d), by(d), ang(a, d) + (n++ % 2 ? -1.2 : 1.2), '#d8c8ff', 3, 50, 6); return 130; }; },
+      async (a, ts) => { const t = ts[0], p = near(a, [t.x, t.y], 34); fxDim(1.1); for (let i = 0; i < 3; i++) fxZig(a.x + (i - 1) * 16, a.y - 20, p[0], p[1] - 20, `rgba(216,200,255,${.8 - i * .2})`); await go(a, 'dive', .76, p, .5); shake = .24; fxClaw(bx(t), by(t), ang(a, t) + 1.1, '#f4dc94', 4, 72, 8); fxClaw(bx(t), by(t), ang(a, t) - 1.1, '#f4dc94', 4, 72, 8); fxHit(bx(t), by(t), '#d8c8ff', 1.5); }],
+    lushu: [ // 鹿蜀：冲过去一蹄；昂首唱一段，歌声荡过一排队友；人立长鸣，光点落满全队
+      async (a, ts) => { const t = ts[0]; await go(a, 'charge', .58, near(a, [t.x, t.y]), .4); fxHit(bx(t), by(t), '#d9a94a', 1); fxRing(bx(t), by(t), 'rgba(244,220,148,.9)', 22); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.2, '#7fe0a8'); await go(a, 'hop', .84, null, .5); fxSound(a.x, by(a) - 20, toC(a, ts), '#7fe0a8', 4, 140); for (const t of ts) fxSong(t.x, t.y - 6, '#7fe0a8', 5); await sleep(180); },
+      async (a, ts) => { fxDim(1.3); fxCircle(a.x, a.y, 1.8, '#7fe0a8', 1.3); await go(a, 'rear', 1, null, .5); fxFlash('#bff0d4', .3); fxSound(a.x, by(a) - 30, -Math.PI / 2, '#bff0d4', 6, 260); for (const t of ts) { fxSong(t.x, t.y - 6, '#bff0d4', 7); fxPillar(t.x, t.y, '#63b59b', .8, .7); } await sleep(260); }],
+    guanguan: [ // 灌灌：飞过去一啄；鼓胸一声「呵」，正撞在一个敌人脸上；振翅连呵，一排都被震住
+      async (a, ts) => { const t = ts[0]; await go(a, 'dive', .62, near(a, [t.x, t.y], 34), .5); fxHit(bx(t), by(t), '#5f8799', .9); },
+      async (a, ts) => { const t = ts[0]; fxCircle(a.x, a.y, 1.1, '#63b59b'); await go(a, 'cast', .7, null, .6, 10); fxSound(a.x, by(a), ang(a, t), '#b4ccd6', 5, Math.hypot(t.x - a.x, t.y - a.y) + 20); await sleep(200); shake = .12; fxRing(bx(t), by(t), 'rgba(244,240,220,.95)', 34); fxHit(bx(t), by(t), '#b4ccd6', 1.1); },
+      async (a, ts) => { fxDim(1.2); fxCircle(a.x, a.y, 1.6, '#63b59b', 1.2); await go(a, 'cast', .95, null, .6, 26); for (const t of ts) fxSound(a.x, by(a) - 20, ang(a, t), '#f8f3e8', 5, Math.hypot(t.x - a.x, t.y - a.y) + 30); await sleep(220); shake = .2; fxSweep(ts[0].y, ts[0].sc, ['#b4ccd6', '#f8f3e8', '#5f8799'], 4, dirX(a)); for (const t of ts) fxRing(bx(t), by(t), 'rgba(244,240,220,.95)', 30); }],
+    lili: [ // 狸力：低头一拱，带起一蓬土；拱出一道土墙挡在身前；一声吠，全队面前都立起土墙
+      async (a, ts) => { const t = ts[0]; await go(a, 'charge', .62, near(a, [t.x, t.y]), .4); shake = .1; fxHit(bx(t), by(t), '#8c6f44', 1.2); fxHit(bx(t), t.y, '#5a4a3a', .9); },
+      async a => { await go(a, 'rear', .7, null, .6); shake = .16; fxWall(a.x, a.y, 1.15 * a.sc, 1, a.u.side); fxHit(a.x, a.y, '#8c6f44', 1.2); fxShell(a.x, by(a), 1.1 * a.sc); },
+      async (a, ts) => { fxDim(1.2); fxCircle(a.x, a.y, 1.7, '#c9a24b', 1.2); await go(a, 'rear', .9, null, .6); shake = .3; fxSound(a.x, by(a), fwd(a), '#c9a24b', 5, 200); ts.forEach((t, i) => fxWall(t.x, t.y, t.sc, 1.1, t.u.side, i * .05)); await sleep(240); for (const t of ts) fxShell(bx(t), by(t), t.sc); }],
+    jufu: [ // 举父：抡圆了投一块石头（手顺了再补一块）；连投三块；举起一块巨石砸到对面正中
+      async (a, ts) => { const t = ts[0]; await go(a, 'hop', .5, null, .4); fxRock(a.x, by(a) - 24, bx(t), t.y - 8, .8, 0, 80); await sleep(400); let n = 0; hitFx = d => { if (n++) { fxRock(a.x, by(a) - 24, bx(d), d.y - 8, .7, 0, 60); return 400; } }; },
+      async a => { await go(a, 'hop', .7, null, .3); let n = 0; hitFx = d => { fxRock(a.x, by(a) - 24, bx(d), d.y - 8, .75, 0, 70 + (n++ % 2) * 30); return 400; }; },
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.5); fxCircle(a.x, a.y, 1.7, '#c9a24b', 1.3); await go(a, 'rear', 1, null, .55); fxBoulder(sd); await sleep(400); shake = .5; fxFlash('#c9b08a', .3); for (const t of ts) fxHit(bx(t), t.y, '#8c6f44', 1.3); }],
+    manman: [ // 蛮蛮：并着飞过去一啄；比翼绕一圈，一青一赤两片翼在队友头上合拢；相得乃飞，红绿两道光把全队连起来
+      async (a, ts) => { const t = ts[0]; await go(a, 'dive', .62, near(a, [t.x, t.y], 34), .5); fxHit(bx(t), by(t), '#c0351f', .8); fxHit(bx(t), by(t), '#1f6a6a', .8); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.2, '#4fb0a0'); await go(a, 'spin', .9, null, .4); ts.forEach((t, i) => fxPair(t.x, by(t) - 14, .8 * t.sc, .8, i * .05)); await sleep(240); for (const t of ts) fxRing(bx(t), by(t), 'rgba(232,106,72,.9)'); },
+      async (a, ts) => { fxDim(1.3); fxCircle(a.x, a.y, 1.8, '#e86a48', 1.3); await go(a, 'cast', 1, null, .6, 40); fxFlash('#f8f3e8', .25); fxPair(a.x, by(a) - 40, 1.7, 1.1); for (const t of ts) { fxLink(a.x, by(a), bx(t), by(t)); fxPillar(t.x, t.y, t.u.id % 2 ? '#4fb0a0' : '#e86a48', .8, .7); } await sleep(260); }],
+    tiangou: [ // 天狗：扑上去一口；一声「榴榴」，声浪横扫一排；月亮升起来，跃起一口吞下，再咬在敌人身上
+      async (a, ts) => { const t = ts[0]; await go(a, 'leap', .66, near(a, [t.x, t.y]), .5, 50); fxJaws(bx(t), by(t), .56 * t.sc, '#2c282a'); await sleep(120); shake = .1; },
+      async (a, ts) => { await go(a, 'rear', .74, null, .6); shake = .16; fxSound(a.x, by(a), toC(a, ts), '#f8f3e8', 6, 220); fxSweep(ts[0].y, ts[0].sc, ['#dcd2c0', '#fcf7ee', '#5a5355'], 5, dirX(a)); await sleep(150); },
+      async (a, ts) => { const t = ts[0], p = near(a, [t.x, t.y], 30); fxNight(1.8); fxMoon(t.x, by(t) - 10, 1.1, 1.3); await sleep(420); await go(a, 'leap', 1, p, .5, 120); fxJaws(t.x, by(t) - 10 - 72, 1.3, '#1c181a'); await sleep(200); fxFlash('#f8e6a8', .3); shake = .45; fxJaws(bx(t), by(t), .9 * t.sc, '#2c282a'); fxHit(bx(t), by(t), '#f8e6a8', 1.7); await sleep(120); }],
+    jingwei: [ // 精卫：衔一粒石子丢下去；衔来木石，顺着一列砸过去；木石如雨，填到海平
+      async (a, ts) => { const t = ts[0]; await go(a, 'hop', .5, null, .4); fxRock(a.x, by(a) - 20, bx(t), t.y - 8, .55, 0, 60); await sleep(400); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.1, '#6a7cb0'); await go(a, 'cast', .8, null, .6, 30); ts.forEach((t, i) => fxRock(a.x, by(a) - 50, bx(t), t.y - 8, .8, i * .12, 70)); await sleep(420 + ts.length * 60); shake = .14; },
+      async (a, ts) => { const sd = ts[0].u.side, r = rng(5); fxDim(1.6); fxCircle(a.x, a.y, 1.7, '#6a7cb0', 1.4); await go(a, 'cast', 1.05, null, .6, 44); for (let i = 0; i < 16; i++) { const t = ts[i % ts.length], ox = (r() - .5) * 60; fxRock(t.x + ox + 30, t.y - 320, t.x + ox, t.y - 6 + (r() - .5) * 20, .5 + r() * .5, i * .045, 0); } await sleep(560); shake = .36; fxFlood(sd, dirX(a), .8); await sleep(200); }],
+    huashe: [ // 化蛇：吐一支水箭；一声叱呼，大水冲过一排；见则大水，几道浪漫过整个对面
+      async (a, ts) => { const t = ts[0]; await go(a, 'hop', .5, null, .4); fxShot(a.x, by(a) - 10, bx(t), by(t), '#4b9fbd', '#f4fbff', .22, 1); await sleep(220); fxRing(bx(t), by(t), 'rgba(168,220,236,.95)'); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.2, '#4b9fbd'); await go(a, 'cast', .8, null, .7, 12); fxSound(a.x, by(a), toC(a, ts), '#a8dcec', 4, 160); fxSweep(ts[0].y, ts[0].sc, ['#3f93b4', '#a8dcec', '#1f6480'], 7, dirX(a)); await sleep(200); shake = .16; },
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.6); fxCircle(a.x, a.y, 1.9, '#4b9fbd', 1.5); await go(a, 'cast', 1.1, null, .55, 30); fxFlash('#a8dcec', .3); fxFlood(sd, dirX(a), 1.2); await sleep(480); shake = .34; for (const t of ts) fxRing(bx(t), by(t), 'rgba(168,220,236,.95)', 36); }],
   });
   // 没单独排过的：按类型给个像样的
   async function basic(a, ts, e) {
