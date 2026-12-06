@@ -65,7 +65,12 @@ h3{font:26px/1.2 "Ma Shan Zheng","KaiTi",serif;font-weight:400;text-align:center
 .pk .pr{flex:none;font:20px "Ma Shan Zheng","KaiTi",serif;color:var(--red)}
 .perks{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 .perks em{position:relative;width:30px;height:30px;color:#f7efe0;font:19px/30px "Ma Shan Zheng","KaiTi",serif;font-style:normal;text-align:center;border-radius:2px;background:var(--ink)}
-.perks em.r1{background:var(--gold)}.perks em.r2{background:var(--red)}
+.perks em.r1{background:var(--gold)}.perks em.r2{background:var(--red)}.perks em{cursor:pointer}.perks em.sk{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pkhint{margin:3px 0 0;font-size:11px;opacity:.55;text-align:center}
+.tipcard{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);width:min(330px,88vw);z-index:50;display:flex;gap:10px;align-items:flex-start;background:#f7efe0;border:1.5px solid var(--ink);border-radius:4px;padding:12px 12px 11px;box-shadow:0 6px 24px rgba(20,16,12,.35);font-size:14px;line-height:1.5;color:var(--ink);text-align:left;animation:tipin .15s ease-out}
+.tipcard em{flex:none;width:34px;height:34px;color:#f7efe0;font:21px/34px "Ma Shan Zheng","KaiTi",serif;font-style:normal;text-align:center;border-radius:2px;background:var(--ink)}.tipcard em.r1{background:var(--gold)}.tipcard em.r2{background:var(--red)}.tipcard em.sk{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tipcard b{display:block;font-size:16px;margin-bottom:3px}.tipcard b small{font-size:12px;opacity:.65;font-weight:400}.tipcard span{display:block}.tipcard span.up{color:#7a3a2a;margin-top:3px}.tipcard span.dim{opacity:.5}
+@keyframes tipin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translateX(-50%)}}
 .perks em sup{position:absolute;right:-4px;top:-6px;font:11px/14px "Noto Serif SC",serif;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:7px;padding:0 3px}
 .stat{display:flex;gap:14px;justify-content:center;align-items:center;font-size:15px}
 .stat b{font:20px "Ma Shan Zheng","KaiTi",serif;color:var(--red);font-weight:400}
@@ -1657,7 +1662,14 @@ function ov(html,cls){OV.className='on '+(cls||'');OV.innerHTML=html;OV.scrollTo
 function hideOv(){OV.className='';OV.innerHTML=''}
 function toast(m){RN.msg=m}
 const perkTag=p=>`<em class="r${p.r}">${p.g}</em>`;
-function perksRow(){return'<div class="perks">'+RN.order.map(id=>{const p=PK[id];return`<em class="r${p.r}" title="${p.n}">${p.g}${RN.perks[id]>1?'<sup>二</sup>':''}</em>`}).join('')+'</div>'}
+function perksRow(){const ch=RN.char||SV.char||'dao';return'<div class="perks"><em class="sk" data-id="yi">闪</em><em class="sk" data-id="ult">绝</em>'+RN.order.map(id=>{const p=PK[id];return`<em class="r${p.r}" data-id="${id}">${p.g}${RN.perks[id]>1?'<sup>二</sup>':''}</em>`}).join('')+'</div><p class="pkhint">点一下看说明</p>'}
+function showTip(id){hideTip();const ch=RN.char||SV.char||'dao';let g,n,lv,body;
+ if(id==='yi'){g='闪';n='一闪 <small>通用</small>';body='<span>斩妖、弹反攒剑意；剑意满了，下一刀变成「一闪」：拖得更远、穿过路上所有妖，打首领伤害高。混沌最后一滴血只有一闪能斩。</span>'}
+ else if(id==='ult'){const u=ULT[ch];g='绝';n=`绝技「${u.n}」 <small>${CHARS.find(c=>c.id===ch).n}</small>`;body=`<span>${u.d}。</span><span class="up">斩妖、弹反攒绝技（弹反攒得最多）；满了在屏幕上画一个圈放出来，放的时候时间停住、不会受伤。现在：${Math.floor(RN.ult||0)}%</span>`}
+ else{const p=PK[id];if(!p)return;lv=RN.perks[id]||0;g=p.g;n=`${p.n} <small>${['凡','灵','绝'][p.r]}${lv>1?' · 二重':''}</small>`;body=`<span${lv>1?' class="dim"':''}>一重：${p.d[0]}</span><span class="up${lv>1?'':' dim'}">二重：${p.d[1]}${lv>1?'（已得）':'（再拿一次同名刀诀升级）'}</span>`}
+ const d=document.createElement('div');d.id='tip';d.className='tipcard';d.innerHTML=`<em class="${id==='yi'||id==='ult'?'sk':'r'+PK[id].r}">${g}</em><div><b>${n}</b>${body}</div>`;document.body.appendChild(d);
+ setTimeout(()=>addEventListener('pointerdown',hideTip,{once:true,capture:true}),0);OVCB.tipT=setTimeout(hideTip,8000)}
+function hideTip(){const d=document.getElementById('tip');if(d)d.remove();clearTimeout(OVCB.tipT)}
 function statRow(){return`<div class="stat"><span>灯 <b>${P.hp}/${P.maxhp}</b></span><span>铜钱 <b>${RN.coins}</b></span><span>剑意 <b>${Math.round(S.yi)}</b></span></div>`}
 function pkCard(p,act,arg,extra){const up=RN.perks[p.id]===1;return`<button class="pk" data-act="${act}" data-arg="${arg}"${extra||''}>${perkTag(p)}<div><b>${p.n}${up?'<small>升 二重</small>':`<small>${['凡','灵','绝'][p.r]}</small>`}</b><span>${up?p.d[1]:p.d[0]}</span></div>${OVCB.price&&OVCB.price[p.id]?`<span class="pr">${OVCB.price[p.id]}</span>`:''}</button>`}
 function setMode(m){S.mode=m;S.still=false}
@@ -1742,7 +1754,7 @@ function pauseGame(){if(S.mode!=='play')return;aim=null;OVCB.pFrom='play';showSe
 function testBoss(j){startJuan(j);hideOv();for(let i=0;i<4;i++){const c2=poolPerks().filter(p=>!RN.perks[p.id]);applyPerk(pickR(c2).id)}RN.coins=100;RN.layer=RN.map.length-2;enterNode(RN.map.length-1,0)}
 /* ================= 点击 ================= */
 OV.addEventListener('input',e=>{const t=e.target;if(t.dataset.act==='vol'){SV.vol=t.value/100;setVol();save()}});
-OV.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ainit();const a=b.dataset.act,arg=b.dataset.arg;
+OV.addEventListener('click',e=>{const m=e.target.closest('.perks em[data-id]');if(m){showTip(m.dataset.id);return}const b=e.target.closest('button');if(!b||b.disabled)return;ainit();const a=b.dataset.act,arg=b.dataset.arg;
  switch(a){
  case'juan':startJuan(+arg);break;case'enter':hideOv();showMap();break;case'title':goTitle();break;
  case'node':{const[li,i]=arg.split(',').map(Number);sfx('pick');enterNode(li,i);break}
