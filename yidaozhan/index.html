@@ -125,7 +125,7 @@ function save(){try{localStorage.setItem('ydz_v3',JSON.stringify(SV))}catch(e){}
 /* ================= 音效 ================= */
 let AC=null,NB=null,SG=null,MG=null;
 function ainit(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;NB=AC.createBuffer(1,n,n);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
- SG=AC.createGain();SG.connect(AC.destination);MG=AC.createGain();MG.connect(AC.destination);setVol()}catch(e){AC=null}}
+ SG=AC.createGain();SG.connect(AC.destination);MG=AC.createGain();MG.connect(AC.destination);setVol();if(MF2.pend){const p=MF2.pend;MF2.pend=null;musGo(...p)}}catch(e){AC=null}}
 function setVol(){if(!AC)return;SG.gain.value=SV.snd?SV.vol:0;MG.gain.value=SV.mus?SV.vol*.42:0}
 function env(g,t,v,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.005+d)}
 function osc(type,f1,f2,v,d,dl=0,out){const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);env(g,t,v,d);o.connect(g).connect(out||SG);o.start(t);o.stop(t+d+.05)}
@@ -177,6 +177,26 @@ function musGen(j){const r=rng(900+j*31),m=MUS[j],bars=8,seq=[];let pos=2;
  return seq}
 function musPlay(j,busy){if(!AC){MU.j=j;MU.busy=busy;return}if(MU.j===j&&MU.busy===busy&&MU.timer)return;MU.j=j;MU.busy=busy;MU.seq=musGen(j);if(!MU.timer){MU.t=AC.currentTime+.1;MU.step=0;MU.timer=setInterval(musTick,110)}}
 function musStop(){if(MU.timer){clearInterval(MU.timer);MU.timer=null}}
+/* ================= 配乐（真乐器采样 music/*.mp3，前奏+无缝循环；没有文件的卷退回上面的合成配乐） ================= */
+const MF={title:{ls:5.7143,le:51.4286},pomiao:{ls:9.6,le:67.2},zhulin:{ls:8.8889,le:80},qiongqi:{ls:6.3158,le:56.8421}};
+const SCN_MUS=['pomiao','zhulin','qiongqi','hulin','chengtou','jiuwei','huangyuan','shiku','dukou','shuize','luanzang','guishi','taotie','tianwai'];
+const BOSS_MUS=['qiongqi','jiuwei','taowu','jiuying','taotie','hundun'];
+const MF2={key:null,src:null,g:null,muf:false,foc:false,buf:{},load:{},order:[],pend:null};let MFL=null;
+function mfInit(){if(MFL||!AC)return;MFL=AC.createBiquadFilter();MFL.type='lowpass';MFL.frequency.value=18000;MFL.Q.value=.4;MFL.connect(MG)}
+function mfGet(k){if(MF2.buf[k])return Promise.resolve(MF2.buf[k]);if(MF2.load[k])return MF2.load[k];
+ const p=fetch('music/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{MF2.buf[k]=b;delete MF2.load[k];MF2.order=MF2.order.filter(x=>x!==k);MF2.order.push(k);
+  while(MF2.order.length>3){const o=MF2.order.find(x=>x!==MF2.key);if(!o)break;MF2.order=MF2.order.filter(x=>x!==o);delete MF2.buf[o]}return b}).catch(e=>{delete MF2.load[k];MF[k].bad=1;return null});
+ MF2.load[k]=p;return p}
+function mfPre(k){if(AC&&k&&MF[k]&&!MF[k].bad)mfGet(k)}
+function mfFilt(){if(!MFL)return;const f=MF2.muf?700:MF2.foc?1500:18000;MFL.frequency.setTargetAtTime(f,AC.currentTime,MF2.muf?.3:MF2.foc?.06:.15)}
+function mfFocus(on){if(on!==MF2.foc){MF2.foc=on;mfFilt()}}
+function mfStop(fade=.7){if(MF2.src){const s=MF2.src,g=MF2.g,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+fade);try{s.stop(t+fade+.05)}catch(e){}MF2.src=null;MF2.g=null}MF2.key=null}
+function musGo(k,muf,j){if(!AC){MF2.pend=[k,muf,j];return}mfInit();MF2.muf=!!muf;MF2.foc=false;mfFilt();
+ if(k&&MF[k]&&!MF[k].bad){musStop();MU.j=-1;if(MF2.key===k)return;mfStop();MF2.key=k;
+  mfGet(k).then(b=>{if(MF2.key!==k||MF2.src)return;if(!b){MF2.key=null;musPlay(j,!muf);return}
+   const m=MF[k],sh=b.duration-m.le>.015?1105/44100:0,s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.loop=true;s.loopStart=m.ls+sh;s.loopEnd=m.le+sh;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1.2,t+.5);s.connect(g).connect(MFL);s.start(t,sh);MF2.src=s;MF2.g=g})}
+ else{mfStop();musPlay(j,!muf)}}
 function pluck(f,t,v,d){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.005;fl.type='lowpass';fl.frequency.setValueAtTime(f*6,t);fl.frequency.exponentialRampToValueAtTime(f*1.5,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(fl);o2.connect(fl);fl.connect(g).connect(MG);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
 function musTick(){if(!AC||MU.j<0||!MU.seq)return;const m=MUS[MU.j],sp=60/m.bpm/4;if(MU.t<AC.currentTime)MU.t=AC.currentTime+.05;
@@ -451,7 +471,7 @@ function loadBattle(o){S.node=o;S.sc=SCENES[o.scene];S.si=o.scene;paint(o.scene)
  Object.assign(S,{ts:1,focus:1,hitStop:0,shake:0,flashR:0,yiFlash:0,combo:0,comboT:0,over:false,endT:0,slowT:0,clearT:0,sceneT:0,sceneHurt:0,cpop:null,gap:0,grav:1,gravT:0,dark:0,noSlow:0,gust:null,scroll:null,dashN:0,airKills:0,jieli:0,pierce:0,tut:o.tut?{freeze:false,done:false}:null});
  S.jz=L('jinzhong')+(RN.charm?1:0);RN.charm=0;if(RN.nextYi){S.yi=100;RN.nextYi=0}
  S.waves=o.waves;S.cam=camTarget();initWeather(S.sc.wx);aim=null;S.mode='play';hideOv();last=performance.now();
- if(o.wind&&!o.boss)addWind();startWave(0);musPlay(RN.mode==='endless'?Math.floor(RN.wave/3)%6:RN.j,true)}
+ if(o.wind&&!o.boss)addWind();startWave(0);musGo(o.boss?BOSS_MUS[RN.j]:SCN_MUS[o.scene],false,RN.mode==='endless'?Math.floor(RN.wave/3)%6:RN.j)}
 function startWave(i){S.wave=i;S.wt=-1.3;S.gap=0;S.queue=(S.waves[i]||[]).map(a=>a.slice());const sc=S.sc;
  if(S.node.boss){S.banner={t:0,big:'',small:''};S.hint=S.node.hint?{t:0,txt:S.node.hint}:null;return}
  S.banner={t:0,big:RN.mode==='endless'?'第'+cn(RN.wave+1)+'波':'第'+cn(i+1)+'波',small:i===0?(S.node.title||sc.name):''};const h=S.node.hints&&S.node.hints[i];S.hint=h?{t:0,txt:h}:null}
@@ -962,7 +982,7 @@ function battleClear(){if(S.clearT>0)return;S.clearT=1.6;const bonus=60+Math.max
  S.banner={t:0,big:S.node.boss?'伏诛':'清场',small:'+'+bonus+' 分'};const ch=[0,1,2][L('chun')];if(ch&&P.hp<P.maxhp){heal(ch);pop('回灯',P.x,P.y-50,RED)}if(S.tut){SV.tut=1;save()}sfx('gong');buzz(40);S.winds=[];S.gust=null;S.grav=1;S.dark=0;S.noSlow=0}
 function update(rdt){S.tt+=rdt;if(P.pcd>0&&P.parry<=0)P.pcd-=rdt;
  let want=1;if(aim&&S.focus>0&&!S.over&&S.clearT<=0&&!S.noSlow)want=aimDir()?SLOW:.3;if(S.tut&&S.tut.freeze&&!aim&&P.parry<=0)want=.03;if(S.slowT>0){S.slowT-=rdt;want=Math.min(want,.25)}
- S.ts+=(want-S.ts)*Math.min(1,rdt*(want<S.ts?25:12));
+ S.ts+=(want-S.ts)*Math.min(1,rdt*(want<S.ts?25:12));mfFocus(S.ts<.45&&!S.over);
  const dr=[3.5,5.5,7.5][L('ding')],rg=[2.6,2,1.6][L('ding')];if(aim&&!S.over&&want<1&&!S.noSlow)S.focus=Math.max(0,S.focus-rdt/dr);else S.focus=Math.min(1,S.focus+rdt/rg);
  if(!S.over&&S.clearT<=0){RN.time+=rdt;S.sceneT+=rdt}
  S.shake=Math.max(0,S.shake-rdt*40);S.flashR=Math.max(0,S.flashR-rdt*1.5);S.yiFlash=Math.max(0,S.yiFlash-rdt*1.6);
@@ -1279,7 +1299,7 @@ function pkCard(p,act,arg,extra){const up=RN.perks[p.id]===1;return`<button clas
 function setMode(m){S.mode=m;S.still=false}
 /* ================= 标题 ================= */
 function allOpen(){return SV.testAll!==0}
-function goTitle(){setMode('title');aim=null;boss=null;S.bgScene=0;S.cam=WH-VH;initWeather('leaf');RS=Math.random;musPlay(6,false);
+function goTitle(){setMode('title');aim=null;boss=null;S.bgScene=0;S.cam=WH-VH;initWeather('leaf');RS=Math.random;musGo('title',false,6);
  const js=JUAN.map((J,i)=>{const open=allOpen()||i<SV.juan,done=SV.won[i];return`<button class="juan${done?' done':''}" data-act="juan" data-arg="${i}"${open?'':' disabled'}><b>${J.no}</b><span>${J.boss}</span><i>${done?'已斩':open?J.tag:'通关前一卷解锁'}</i></button>`}).join('');
  const ex=allOpen()||SV.won[0];
  ov(`<div class="logo"><div class="big">一刀斩</div><div class="seal">斩六凶</div></div><p class="tag">按住 · 拖动 · 松手 ＝ 出刀<br>妖物闪金光时按住 ＝ 弹反</p><div class="grow"></div>
@@ -1295,13 +1315,13 @@ function startDaily(){ainit();const d=today();let h=0;for(const ch of d)h=(h*31+
 function startEndless(){ainit();RS=Math.random;newRun('endless',0);const p=pickR(poolPerks().filter(p=>p.r===0));applyPerk(p.id);nextEndless()}
 function endlessScene(){const all=[];JUAN.forEach((J,i)=>{if(allOpen()||i<SV.juan)all.push(...J.sc)});return all[Math.floor(RN.wave/3)%all.length]}
 function nextEndless(){loadBattle({scene:endlessScene(),waves:[genEndless(RN.wave)],kind:'zhan',title:'无尽 · 第'+cn(RN.wave+1)+'波',wind:rs()<.3})}
-function showStory(){setMode('story');const J=JUAN[RN.j];S.bgScene=J.sc[0];paint(S.bgScene);musPlay(RN.j,false);
+function showStory(){setMode('story');const J=JUAN[RN.j];S.bgScene=J.sc[0];paint(S.bgScene);musGo(SCN_MUS[J.sc[0]],true,RN.j);mfPre(SCN_MUS[J.sc[1]]);
  ov(`<div id="story" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><h2 class="mid">${J.no} · ${J.boss}</h2>${RN.mode==='daily'?'<p class="note">每日挑战 · '+RN.daily+' · 今天大家打的是同一卷、同一张图</p>':''}<canvas id="sc" width="600" height="400"></canvas><div class="poem">${J.story.join('<br>')}</div></div><div class="grow"></div><button class="btn pri" data-act="enter">提刀入卷</button><button class="btn sm" data-act="title">回到标题</button>`,'dim');
  const k=$('#sc');if(k){const g=k.getContext('2d');c=g;g.setTransform(2,0,0,2,0,0);g.fillStyle='#efe6d3';g.fillRect(0,0,300,200);mountains(g,190,120,'#9a928a',RN.j*7+3,4);g.fillStyle='rgba(28,25,21,.08)';g.fillRect(0,170,300,30);
   const key=J.bk;g.save();g.translate(150,112);g.scale(1.9,1.9);const fake={key,face:-1,st:'idle',t:1.2,flinch:0,b:{fade:0,hp:9,armor:4,mouth:.6,heads:[]}};if(key==='jiuying'){g.scale(.6,.6);for(let i=0;i<9;i++){const a=-Math.PI+.25+i*(Math.PI-.5)/8;g.save();g.strokeStyle='#2d3f3a';g.lineWidth=8;g.beginPath();g.moveTo(0,60);g.lineTo(Math.cos(a)*90,60+Math.sin(a)*120);g.stroke();g.translate(Math.cos(a)*90,60+Math.sin(a)*120);bHead({kind:i%2?'fire':'water',st:'idle'},1);g.restore()}}else BT[key].draw(fake,1.2);g.restore();
   g.fillStyle=RED;g.fillRect(258,14,28,46);g.fillStyle='#f7efe0';g.font=FB(18);g.textAlign='center';g.textBaseline='middle';g.fillText(J.no[0],272,26);g.fillText(J.no[1],272,46);c=MC}}
 /* ================= 岔路地图 ================= */
-function showMap(){setMode('map');S.bgScene=JUAN[RN.j].sc[0];musPlay(RN.j,false);const nx=RN.layer+1;
+function showMap(){setMode('map');S.bgScene=JUAN[RN.j].sc[0];const nx=RN.layer+1;{const J=JUAN[RN.j],last=nx>=RN.map.length-1;musGo(last?BOSS_MUS[RN.j]:SCN_MUS[J.sc[nx%2]],true,RN.j);mfPre(last?null:SCN_MUS[J.sc[(nx+1)%2]]);if(nx>=RN.map.length-3)mfPre(BOSS_MUS[RN.j])}
  const rows=RN.map.map((lay,li)=>'<div class="lay">'+lay.map((t,i)=>{const N=NODE[t],took=RN.path[li]===i,past=li<nx&&!took,on=li===nx;return`<button class="nd ${t}${took?' took':''}${past?' past':''}${on?' on':''}" data-act="node" data-arg="${li},${i}"${on?'':' disabled'}>${N.g}${on?'<small>'+N.n+'</small>':''}</button>`}).join('')+'</div>').join('');
  ov(`<h3>${JUAN[RN.j].no} · ${JUAN[RN.j].boss}${RN.mode==='daily'?' · 每日':''}</h3>${statRow()}${perksRow()}<div class="grow"></div><div class="map">${rows}</div><div class="grow"></div><p class="note">从下往上走，每层选一处。精英给好刀诀，茶铺花铜钱，歇脚回灯。</p><div class="row"><button class="tg" data-act="pausemap">暂停 / 设置</button></div>`,'dim')}
 function enterNode(li,i){RN.layer=li;RN.path[li]=i;const t=RN.map[li][i],J=JUAN[RN.j];
@@ -1402,7 +1422,8 @@ function frame(now){const rdt=Math.min(.033,(now-last)/1000);last=now;fc++;
   else if(S.mode==='pause'){if(!S.still){draw(now/1000);S.still=true}}
   else{updWeather(rdt);if(fc%2===0)draw(now/1000)}}catch(err){console.error(err)}
  requestAnimationFrame(frame)}
-window.__ydz={S,P,RN,SV,startJuan,startEndless,startDaily,enterNode,showMap,loadBattle,startDash,doParry,predict,applyPerk,testBoss,goTitle,get boss(){return boss},ET,BT};
+addEventListener('pointerdown',()=>ainit(),{once:true,capture:true});
+window.__ydz={get mus(){return{key:MF2.key,src:!!MF2.src,muf:MF2.muf,foc:MF2.foc,f:MFL&&Math.round(MFL.frequency.value),bufs:Object.keys(MF2.buf),synth:MU.j,timer:!!MU.timer}},S,P,RN,SV,startJuan,startEndless,startDaily,enterNode,showMap,loadBattle,startDash,doParry,predict,applyPerk,testBoss,goTitle,get boss(){return boss},ET,BT};
 resize();if(SV.testAll===undefined)SV.testAll=1;goTitle();
 if(document.fonts&&document.fonts.load)document.fonts.load('20px "Ma Shan Zheng"').then(()=>{SCN.i=-1;S.still=false}).catch(()=>{});
 requestAnimationFrame(frame);
