@@ -135,17 +135,10 @@ ART.zhulong = (s, t) => {
   for (let i = 0; i < 7; i++) tuft(hx - 6, hy - 6 + i * 2.4, Math.PI + .5 - i * .16 + Math.sin(t * 2 + i) * .08, 22 - i * 1.6, 4, i % 2 ? '#2a1612' : R2, .12);
   brushP(qPts(hx - 2, hy - 9, hx - 4, hy - 22, hx + 4, hy - 28, 8), W_TAPER(3.4, .6), Gd); brushP(qPts(hx - 3, hy - 17, hx - 9, hy - 21, hx - 10, hy - 27, 6), W_TAPER(2.2, .5), Gd);
   brushP(qPts(hx + 5, hy - 9, hx + 6, hy - 20, hx + 13, hy - 24, 8), W_TAPER(3, .6), '#d9a94a');
-  c.fillStyle = lgrad(hx - 8, hy - 10, hx + 10, hy + 12, [[0, '#f6e6c8'], [1, '#d9b98a']]); c.beginPath(); c.moveTo(hx - 8, hy - 6); c.bezierCurveTo(hx - 6, hy - 14, hx + 8, hy - 14, hx + 11, hy - 4); c.bezierCurveTo(hx + 13, hy + 2, hx + 10, hy + 9, hx + 5, hy + 12); c.bezierCurveTo(hx - 1, hy + 14, hx - 8, hy + 8, hx - 8, hy - 6); c.fill();
-  brushP(qPts(hx - 8, hy - 6, hx - 7, hy + 6, hx + 2, hy + 13, 8), W_LEAF(1.4), 'rgba(120,60,40,.6)');
-  // 眼：睁开多少看 op（出招时睁到最大）
-  if (op > .05) { glow(hx + 4.5, hy - 2, 9 + a * 6, `rgba(255,200,90,${.5 + a * .4})`); for (const ex of [hx + 1, hx + 7.5]) { c.fillStyle = '#fff6da'; c.beginPath(); c.ellipse(ex, hy - 2, 2.6, 2 * op, 0, 0, TAU); c.fill(); c.fillStyle = '#c8281a'; c.beginPath(); c.ellipse(ex + .3, hy - 2, 1, 1.9 * op, 0, 0, TAU); c.fill(); } }
-  brushP(qPts(hx - 2, hy - 4.6, hx + 1, hy - 5.8, hx + 3.6, hy - 4.4, 5), W_LEAF(1.3), '#2a1612'); brushP(qPts(hx + 5, hy - 4.6, hx + 7.6, hy - 5.8, hx + 10.4, hy - 4, 5), W_LEAF(1.3), '#2a1612');
-  c.fillStyle = '#c8281a'; c.beginPath(); c.arc(hx + 4.4, hy - 8, 1.3, 0, TAU); c.fill();
-  brushP(qPts(hx + 4.6, hy - 1, hx + 6, hy + 2.6, hx + 4.4, hy + 3.4, 5), W_TAPER(.9, .5), 'rgba(120,60,40,.7)');
-  brushP(qPts(hx + 2, hy + 6.6, hx + 5, hy + 7.6 + a * 1.5, hx + 8, hy + 6.4, 5), W_LEAF(1.2 + a * 1.6), '#8a1c10');
-  brushP(qPts(hx + 3, hy + 10, hx + 6, hy + 20, hx + 2, hy + 27, 8), W_TAPER(1.4, .3), '#2a1612'); brushP(qPts(hx + 7, hy + 9, hx + 12, hy + 17, hx + 10, hy + 24, 8), W_TAPER(1.2, .3), '#2a1612');
+  if (op > .05) glow(hx + 6.5, hy - 3, 9 + a * 6, `rgba(255,200,90,${.5 + a * .4})`);
+  headDragon(hx - 2, hy, ['#f4a070', '#c8321c', '#6a140c', '#f8e2b8'], s, t, a, op, '#c8281a');   // 不画人面：赤龙的头，眼睛睁多少看 op
   // 口前一点烛火
-  const qx = hx + 17, qy = hy + 4; glow(qx, qy - 4, 12 + a * 8, 'rgba(255,170,70,.6)'); for (let i = 0; i < 3; i++) tuft(qx + (i - 1) * 2, qy, -1.57 + (i - 1) * .3 + Math.sin(t * 6 + i) * .12, 9 + (i === 1 ? 4 : 0) + a * 5, 3.2, i === 1 ? '#fff0c0' : '#f2a03a', .1);
+  const qx = hx + 27, qy = hy + 4; glow(qx, qy - 4, 12 + a * 8, 'rgba(255,170,70,.6)'); for (let i = 0; i < 3; i++) tuft(qx + (i - 1) * 2, qy, -1.57 + (i - 1) * .3 + Math.sin(t * 6 + i) * .12, 9 + (i === 1 ? 4 : 0) + a * 5, 3.2, i === 1 ? '#fff0c0' : '#f2a03a', .1);
   if (s.st) stunStars(hx, hy - 30, t);
 };
 ART_FRAME.zhulong = [-6, -24, .9]; ART_SCALE.zhulong = .94;

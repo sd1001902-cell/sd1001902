@@ -202,15 +202,7 @@ ART.huashe = (s, t) => {
   const hx = 28 + a * 3, hy = -31 + sw * .4;
   brushP(qPts(15, -12, 19, -21, hx - 4, hy + 6, 8), W_TAPER(16, 10), lgrad(13, -8, hx, hy, [[0, F2], [1, F1]]));
   for (let i = 0; i < 8; i++) tuft(hx - 5, hy - 9 + i * 2.6, Math.PI + .5 - i * .16 + Math.sin(t * 2 + i) * .07, 22 - i * 1.5, 4.2, i % 2 ? '#1a1a24' : '#2c364c', .14);
-  for (const dx of [-5, 1]) { c.fillStyle = F3; c.beginPath(); c.moveTo(hx + dx - 2.6, hy - 9); c.quadraticCurveTo(hx + dx - 2, hy - 18, hx + dx + 1.4, hy - 21); c.quadraticCurveTo(hx + dx + 3.6, hy - 15, hx + dx + 3, hy - 9.6); c.fill(); }
-  c.fillStyle = lgrad(hx - 8, hy - 10, hx + 10, hy + 12, [[0, '#f8ecd4'], [1, '#d8bc94']]); c.beginPath(); c.moveTo(hx - 8, hy - 6); c.bezierCurveTo(hx - 6, hy - 14, hx + 8, hy - 14, hx + 11, hy - 4); c.bezierCurveTo(hx + 13, hy + 2, hx + 10, hy + 9, hx + 5, hy + 12); c.bezierCurveTo(hx - 1, hy + 14, hx - 8, hy + 8, hx - 8, hy - 6); c.fill();
-  brushP(qPts(hx - 8, hy - 6, hx - 7, hy + 6, hx + 2, hy + 13, 8), W_LEAF(1.4), 'rgba(100,70,50,.55)');
-  brushP(qPts(hx - 7, hy - 9, hx + 1, hy - 14.6, hx + 10, hy - 8, 8), W_LEAF(3), '#1a1a24');
-  for (const ex of [hx + 1, hx + 7.5]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, hy - 2, 2.6, s.st ? .4 : 1.2 + a * .6, 0, 0, TAU); c.fill(); if (!s.st) ovl(ex + .4, hy - 2, 1.1, 1.2 + a * .4, 0, '#2a6a8a'); }
-  brushP(qPts(hx - 2, hy - 4.4, hx + 1, hy - 5.6, hx + 3.6, hy - 4.2, 5), W_LEAF(1.2), '#1a1a24'); brushP(qPts(hx + 5, hy - 4.4, hx + 7.6, hy - 5.6, hx + 10.4, hy - 3.8, 5), W_LEAF(1.2), '#1a1a24');
-  ovl(hx + 4.4, hy - 8, 1.2, 1.6, 0, '#3a8ab0');
-  brushP(qPts(hx + 4.6, hy - 1, hx + 6, hy + 2.6, hx + 4.4, hy + 3.4, 5), W_TAPER(.9, .5), 'rgba(120,70,50,.7)');
-  brushP(qPts(hx + 2, hy + 6.6, hx + 5, hy + 7.6 + a * 2.2, hx + 8, hy + 6.4, 5), W_LEAF(1.3 + a * 2.2), '#a82a1c');
+  c.save(); c.translate(hx - 1, hy + 1); c.rotate(-.12); headCat({ sn: 25, ear: 'point', earL: 1.1, eye: '#7ad0e8' }, s, t, a, F1, F2, F3, '#eef6f8'); c.restore();   // 不画人面：豺的头
   c.restore();
   if (s.st) stunStars(28 + a * 8, -58, t);
 };
@@ -273,16 +265,8 @@ ART.luwu = (s, t) => {
   const hx = 36 + a * 4, hy = -32 + br;
   brushP(qPts(20, -18, 26, -25, hx - 4, hy + 4, 8), W_TAPER(23, 17), lgrad(18, -12, hx, hy, [[0, T2], [1, T1]]));
   for (let i = 0; i < 15; i++) { const an = -3.5 + i * .34, bx = hx + 1 + Math.cos(an) * 9, by = hy + Math.sin(an) * 10; tuft(bx, by, an + Math.sin(t * 2 + i) * .05, 10 + (i % 2) * 3, 4.4, i % 3 === 0 ? Wt : i % 3 === 1 ? T2 : T3, .12); }
-  for (const dx of [-6, 4]) { ovl(hx + dx, hy - 12, 4, 4.4, 0, T3); ovl(hx + dx + .3, hy - 11.6, 2.3, 2.6, 0, '#e8b89a'); }
-  c.fillStyle = lgrad(hx - 8, hy - 10, hx + 10, hy + 12, [[0, '#fbeed2'], [1, '#e0c298']]); c.beginPath(); c.moveTo(hx - 8, hy - 5); c.bezierCurveTo(hx - 7, hy - 14, hx + 9, hy - 14, hx + 11.5, hy - 4); c.bezierCurveTo(hx + 13.5, hy + 3, hx + 10, hy + 10, hx + 5, hy + 12.5); c.bezierCurveTo(hx - 1, hy + 14.5, hx - 8, hy + 8, hx - 8, hy - 5); c.fill();
-  // 额上一个「王」
-  c.strokeStyle = St; c.lineWidth = 1.2; c.lineCap = 'round'; c.beginPath(); for (const dy of [-11, -9, -7]) { c.moveTo(hx + 1.4, hy + dy); c.lineTo(hx + 6.6, hy + dy); } c.moveTo(hx + 4, hy - 11); c.lineTo(hx + 4, hy - 7); c.stroke();
-  for (const ex of [hx + .6, hx + 7.6]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, hy - 2, 2.7, s.st ? .4 : 1.3 + a * .7, 0, 0, TAU); c.fill(); if (!s.st) ovl(ex + .4, hy - 2, 1.2, 1.3 + a * .5, 0, '#b8761a'); }
-  brushP(qPts(hx - 3, hy - 4.2, hx + .6, hy - 6.4, hx + 3.8, hy - 4.4, 5), W_LEAF(1.9), St); brushP(qPts(hx + 4.8, hy - 4.6, hx + 8, hy - 6.4, hx + 11.4, hy - 3.6, 5), W_LEAF(1.9), St);
-  brushP(qPts(hx + 4.4, hy - 1, hx + 6.2, hy + 3, hx + 4, hy + 3.8, 5), W_TAPER(1, .5), 'rgba(120,70,40,.75)');
-  brushP(qPts(hx + 1.4, hy + 7, hx + 4.6, hy + 8 + a * 2, hx + 8, hy + 6.8, 5), W_LEAF(1.2 + a * 2), '#8a2a1c');
-  for (const [x, an, L] of [[hx + 1, 1.9, 9], [hx + 4.4, 1.6, 12], [hx + 7.6, 1.3, 9]]) tuft(x, hy + 10.5, an, L, 2.4, St, .12);
-  for (const [x, y, an] of [[hx - 5, hy + 1, 2.9], [hx - 4.6, hy + 4, 2.7]]) tuft(x, y, an, 5, 1.6, St, .1);
+  c.save(); c.translate(hx - 2, hy + 1); c.scale(1.1, 1.1); headCat({ stripe: St, eye: '#f8d040' }, s, t, a, T1, T2, T3, Wt); c.restore();   // 不画人面：虎头
+  c.strokeStyle = St; c.lineWidth = 1.3; c.lineCap = 'round'; c.beginPath(); for (const dy of [-12.6, -10.4, -8.2]) { c.moveTo(hx - 2.6, hy + dy); c.lineTo(hx + 3.4, hy + dy); } c.moveTo(hx + .4, hy - 12.6); c.lineTo(hx + .4, hy - 8.2); c.stroke();   // 额上一个「王」
   c.restore();
   if (s.st) stunStars(36 + a * 9, -60, t);
 };

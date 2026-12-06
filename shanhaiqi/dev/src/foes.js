@@ -38,7 +38,7 @@ const FOE_ART = {
     c.fillStyle = '#f4ecd9'; for (let i = 0; i < 3; i++) { const tx = hx + 7 + i * (sn - 6) / 3; c.beginPath(); c.moveTo(tx - 1, hy + 4); c.lineTo(tx + 1, hy + 4); c.lineTo(tx, hy + 6.6); c.fill(); }
     if (P.tusk) brushP(qPts(hx + sn - 4, hy + 5, hx + sn, hy + 2, hx + sn - 1, hy - 6, 6), W_TAPER(3.4, .5), '#f4ecd9');
     c.fillStyle = '#140a08'; c.beginPath(); c.arc(hx + sn + 2.4, hy + 1, 1.5, 0, TAU); c.fill();
-    eyeAlmond(hx + 4, hy - 3, 3.2, 1.6, .2, s.st ? '#c8b8a8' : (P.eye || '#f0c030'), '#140806', true); brushP(qPts(hx - 2, hy - 6, hx + 4, hy - 6.6, hx + 9, hy - 3.6, 5), W_TAPER(2.2, .7), D);
+    if (!P.noEye) eyeAlmond(hx + 4, hy - 3, 3.2, 1.6, .2, s.st ? '#c8b8a8' : (P.eye || '#f0c030'), '#140806', true); brushP(qPts(hx - 2, hy - 6, hx + 4, hy - 6.6, hx + 9, hy - 3.6, 5), W_TAPER(2.2, .7), D);
     if (P.nhorn) brushP(qPts(hx + sn - 2, hy - 2, hx + sn, hy - 11, hx + sn + 6, hy - 16, 6), W_TAPER(5.4, .5), lgrad(hx + sn, hy - 2, hx + sn + 6, hy - 16, [[0, '#8a7a62'], [1, '#fffaf0']]));
     if (P.horn1) brushP(qPts(hx + 1, hy - 9, hx + 4, hy - 25, hx + 17, hy - 28, 8), W_TAPER(5.4, .5), lgrad(hx, hy - 9, hx + 17, hy - 28, [[0, '#3a3a44'], [1, '#d8d8e0']]));
     if (P.beak) { c.fillStyle = P.beak; c.beginPath(); c.moveTo(hx + sn - 4, hy - 2.4); c.lineTo(hx + sn + 8, hy + 2 + a * 2); c.lineTo(hx + sn - 4, hy + 6.4); c.fill(); }
@@ -50,7 +50,7 @@ const FOE_ART = {
     if (P.fire) { glow(hx + sn + 8, hy + 4, 10 + a * 8, 'rgba(255,150,60,.7)'); for (let i = 0; i < 4; i++) tuft(hx + sn + 2, hy + 4.4, -.1 + (i - 1.5) * .28 + Math.sin(t * 8 + i) * .12, 9 + (i % 2) * 5 + a * 12, 3.6, i % 2 ? '#fff0c0' : '#f08a2a', .1); }
     }; head(); if (P.head2) { c.save(); c.translate(-2, 0); c.scale(-1, 1); head(); c.restore(); }
     if (P.flame) { glow(-6, -22, 16, 'rgba(240,120,50,.5)'); for (let i = 0; i < 6; i++) tuft(-18 + i * 6, -15, -1.57 + Math.sin(t * 5 + i) * .3, 10 + (i % 2) * 5, 4, i % 2 ? '#f2b25a' : '#de5d3e', .1); }
-    c.restore(); if (s.st) stunStars(hx, hy - 24, t);
+    if (P.extra) P.extra(s, t, a); c.restore(); if (s.st) stunStars(hx, hy - 24, t);
   },
   // 人形：僵尸、山魈、纸人、白骨、水鬼
   man(P, s, t) {
@@ -164,16 +164,14 @@ const FOE_ART = {
     for (let i = 3; i < body.length - 2; i += 2) band(body, i, wf(i / body.length) / 2 - 1, 1.4, 'rgba(230,240,220,.3)');
     for (const i of [0, 8, 1, 7, 2, 6, 3, 5, 4]) { const u = i / 8, an = -2.8 + u * 2.45 + Math.sin(t * 1.6 + i) * .05, Ln = 36 + Math.sin(u * Math.PI) * 13 + (i % 2 ? 0 : a * 9), ex = -2 + Math.cos(an) * Ln, ey = -14 + Math.sin(an) * Ln, np = cPts(-3, -12, -3 + Math.cos(an) * Ln * .3 - 8 * (u - .5), -12 + Math.sin(an) * Ln * .4, ex - Math.cos(an) * 9 + Math.sin(t * 2 + i) * 2, ey - Math.sin(an) * 9, ex, ey, 10);
       brushP(np, v => 10 - v * 3.4, D); brushP(np, W_TAPER(7, 4.4), lgrad(-3, -12, ex, ey, [[0, M], [1, L]]));
-      for (let j = 0; j < 4; j++) tuft(ex - 3, ey - 3 + j * 2, Math.PI + .4 - j * .2, 8, 2.6, '#1a1a24', .12);
-      c.fillStyle = lgrad(ex - 4, ey - 5, ex + 5, ey + 5, [[0, '#f0e6cc'], [1, '#c8b48c']]); c.beginPath(); c.ellipse(ex + 1, ey, 5.4, 5.8, 0, 0, TAU); c.fill();
-      c.fillStyle = s.st ? '#888' : '#c8281a'; for (const x of [ex - .6, ex + 3]) { c.beginPath(); c.ellipse(x, ey - 1, 1.1, .9, 0, 0, TAU); c.fill(); }
-      brushP(qPts(ex - .4, ey + 2.4, ex + 1.4, ey + 3.2 + a * 1.8, ex + 3.4, ey + 2.2, 4), W_LEAF(.9 + a * 1.8), '#7a1c10'); }
+      c.save(); c.translate(ex, ey); c.rotate(an); c.fillStyle = D; c.beginPath(); c.ellipse(3, 0, 8.6, 5.8, 0, 0, TAU); c.fill(); c.fillStyle = lgrad(-4, -4, 10, 4, [[0, L], [1, M]]); c.beginPath(); c.ellipse(3.4, -.4, 7.4, 4.7, 0, 0, TAU); c.fill(); c.fillStyle = '#5a0f0a'; c.beginPath(); c.moveTo(10.8, .6); c.lineTo(3, 1.6); c.lineTo(9.8, 3.4 + a * 3); c.fill(); c.fillStyle = s.st ? '#888' : '#f8d040'; c.beginPath(); c.ellipse(5, -1.7, 1.6, 1.2, 0, 0, TAU); c.fill(); c.fillStyle = '#140806'; c.beginPath(); c.ellipse(5.2, -1.7, .5, 1.1, 0, 0, TAU); c.fill(); brushP(qPts(10, 2, 15, 2.6 + Math.sin(t * 9 + i) * 1.6, 19, 1, 4), W_TAPER(1, .3), '#c8281a'); c.restore(); }
     if (s.st) stunStars(0, -66, t);
   },
   // 借猛兽、猿、鸟的骨架画的
   cat(P, s, t) { (P._f || (P._f = catRig(P)))(s, t); },
   ape(P, s, t) { (P._f || (P._f = apeRig(P)))(s, t); },
   rbird(P, s, t) { (P._f || (P._f = birdRig(P)))(s, t); },
+  rbird2(P, s, t) { (P._f || (P._f = birdRig2(P)))(s, t); },
   // 人首蛇身：贰负、延维；P.dragon 是龙身（有足有鳍），P.drum 鼓腹：雷神
   naga(P, s, t) {
     const a = s.atk || 0, sw = Math.sin(t * 1.8) * 2, D = FX(s, P.c1, '#a04030'), M = FX(s, P.c2, '#e09a80'), L = P.c3, k = P.big || 1, R1 = FX(s, P.r1 || P.c1, '#a04030'), R2 = FX(s, P.r2 || P.c2, '#e09a80'), SK = FX(s, P.skin || '#e4cda4', '#f0b0a0');
@@ -195,11 +193,7 @@ const FOE_ART = {
     for (const hx of P.heads === 2 ? [-7 + a * 2, 12 + a * 2] : [3 + a * 2]) {
       if (P.hair) for (let i = 0; i < 7; i++) tuft(hx - 5, hy - 5 + i * 2.2, Math.PI + .5 - i * .14 + Math.sin(t * 2 + i + hx) * .06, 17 - i, 3.6, P.hair, .12);
       if (P.horn) for (const o of [-4, 5]) brushP(qPts(hx + o, hy - 7, hx + o * 1.9, hy - 17, hx + o * 1.2 + 3, hy - 24, 6), W_TAPER(3, .5), P.horn);
-      c.fillStyle = lgrad(hx - 7, hy - 9, hx + 9, hy + 10, [[0, '#f6e6c8'], [1, '#d4b488']]); c.beginPath(); c.ellipse(hx + 1, hy, 8, 9.6, 0, 0, TAU); c.fill();
-      if (P.hair) brushP(qPts(hx - 7, hy - 4, hx + 1, hy - 11, hx + 9, hy - 4, 6), W_LEAF(3), P.hair);
-      for (const ex of [hx - .6, hx + 5]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, hy - 1, 2.3, s.st ? .4 : 1.2, 0, 0, TAU); c.fill(); if (!s.st) { c.fillStyle = P.eye || '#7a1a10'; c.beginPath(); c.arc(ex + .3, hy - 1, 1.05, 0, TAU); c.fill(); } }
-      brushP(qPts(hx - 3.4, hy - 3.4, hx - .6, hy - 4.8, hx + 1.6, hy - 3.2, 4), W_LEAF(1.3), '#1c120c'); brushP(qPts(hx + 3, hy - 3.4, hx + 5.4, hy - 4.8, hx + 8, hy - 3, 4), W_LEAF(1.3), '#1c120c');
-      brushP(qPts(hx - .6, hy + 4.6, hx + 2.6, hy + 5.8 + a * 2.4, hx + 6, hy + 4.4, 5), W_LEAF(1.2 + a * 2.4), '#8a1c10');
+      headDragon(hx - 4, hy + 1, [L, M, D, P.muz || '#f4ecd0'], s, t, a, 1, '#f8d040');   // 不画人面：龙蛇的头
       if (P.hat) { c.fillStyle = P.hat; c.beginPath(); c.moveTo(hx - 7, hy - 7); c.lineTo(hx - 4, hy - 21); c.lineTo(hx + 6, hy - 21); c.lineTo(hx + 9, hy - 7); c.fill(); c.fillStyle = '#ecbc4c'; c.fillRect(hx - 8, hy - 8.6, 18, 2); brushP(qPts(hx + 1, hy - 21, hx - 6, hy - 25, hx - 11, hy - 19 + Math.sin(t * 2 + hx) * 1.5, 5), W_TAPER(2, .5), '#ecbc4c'); }
     }
     c.restore(); if (s.st) stunStars(3, hy - 28, t);
@@ -255,7 +249,7 @@ const MONS = {
   yibi: ['一臂', 'man', { c1: '#5a4a2a', c2: '#a08a50', skin: '#d8c098', hair: '#3a2a1c', oneArm: 1, eyes: 1, eye: '#1a1210' }, 'zhan', 102, ['单臂击', '独目', '半体'], 'brk', '海外西经·一臂国：一臂、一目、一鼻孔。'],
   qigong: ['奇肱', 'man', { c1: '#2a3a5a', c2: '#5a70a0', skin: '#d8c8b0', oneArm: 1, eyes: 3, eye: '#1a1210', guan: 1 }, 'she', 108, ['机弩', '飞车', '三目'], '', '海外西经·奇肱之国：其人一臂三目，有阴有阳，乘文马。'],
   zhangfu: ['丈夫', 'man', { c1: '#1c2a3a', c2: '#3a5a7a', skin: '#e0c8a8', guan: 1, weap: 'sword', sash: '#c9a24b', eye: '#1a1210' }, 'zhan', 104, ['剑', '衣冠', '带剑'], 'brk', '海外西经·丈夫国：其为人衣冠带剑。'],
-  xuanyuan: ['轩辕', 'snake', { c1: '#5a4a1c', c2: '#c8a83a', band: '#7a2a1c', face: 1 }, 'kong', 100, ['蛇尾', '盘', '尾交首上'], 'psn', '海外西经·轩辕之国：人面蛇身，尾交首上。'],
+  xuanyuan: ['轩辕', 'snake', { c1: '#5a4a1c', c2: '#c8a83a', band: '#7a2a1c', hood: 1, horn: '#efe2c4' }, 'kong', 100, ['蛇尾', '盘', '尾交首上'], 'psn', '海外西经·轩辕之国：人面蛇身，尾交首上。'],
   yimu: ['一目', 'man', { c1: '#3a3a3a', c2: '#7a7a74', skin: '#d0c8b4', eyes: 1, hair: '#1a1210', eye: '#1a1210', sash: '#5a1810' }, 'she', 106, ['瞪', '独目光', '目光如炬'], 'down', '海外北经·一目国：一目中其面而居。'],
   shenmu: ['深目', 'man', { c1: '#2a2a4a', c2: '#5a5a8a', skin: '#c8c0b0', deep: 1, arm: 2, hair: '#3a3430', eye: '#f0f0d0' }, 'kong', 100, ['举手', '深目', '摄魂'], 'stun', '海外北经·深目国：为人深目，举一手。'],
   wuchang: ['无肠', 'man', { c1: '#4a4034', c2: '#8a7c64', skin: '#d8ccb0', kx: .78, ky: 1.22, hair: '#1a1210', eye: '#1a1210' }, 'zhan', 108, ['长臂抡', '无肠', '过而不留'], '', '海外北经·无肠之国：其为人长而无肠。'],
@@ -296,8 +290,8 @@ const ELITES = {
   zhi: ['彘', 'quad', { c1: '#7a4a1c', c2: '#d0923a', c3: '#f0c878', big: 1.22, stripe: '#2a1810', tail: 2, tailC: '#2a1810', mane: 1, eye: '#f8d040' }, 'zhan', 102, ['扑咬', '吠', '食人'], 'brk', '浮玉之山有兽焉，其状如虎而牛尾，其音如吠犬，其名曰彘，是食人。', '南山经', '其状如虎而牛尾', { n: '食人', d: '每打倒一个，回自己三成气血。', kill(X, u) { X.heal(u, u, u.maxhp * .3); } }],
   tulou: ['土蝼', 'quad', { c1: '#6a5e4c', c2: '#b8a888', c3: '#f0e6d0', big: 1.18, horns: 4, wool: 'rgba(90,78,60,.6)', snout: 12, eye: '#c8281a' }, 'zhan', 100, ['角抵', '四角冲', '食人'], '', '昆仑之丘有兽焉，其状如羊而四角，名曰土蝼，是食人。', '西山经', '其状如羊而四角', { n: '四角', d: '打身上有盾的敌人，伤害多五成。', dmg: (a, d) => d.shield > 0 ? 1.5 : 1 }],
   zhuhuai: ['诸怀', 'quad', { c1: '#241c18', c2: '#4e3c32', c3: '#8a6e58', big: 1.3, horns: 4, hornC: '#d8c8a8', tail: 2, mane: 1, snout: 15, eye: '#f0e0c0' }, 'dun', 88, ['角挑', '鸣雁声', '食人'], 'down', '北岳之山有兽焉，其状如牛，而四角、人目、彘耳，其名曰诸怀，其音如鸣雁，是食人。', '北山经', '其状如牛而四角', { n: '鸣雁', d: '受到的伤害少两成；每次轮到它，回半成气血。', aura: (p, d) => p === d ? .8 : 1, turn(X, u) { X.heal(u, u, u.maxhp * .05); } }],
-  heyu: ['合窳', 'quad', { c1: '#8a6a1c', c2: '#d8b040', c3: '#f4dc84', big: 1.2, tail: 2, tailC: '#c8281a', mane: 1, snout: 8, face: 1, ear: -4 }, 'kong', 98, ['咬', '婴啼', '大水'], 'frz', '剡山有兽焉，其状如彘而人面，黄身而赤尾，其名曰合窳，其音如婴儿。是兽也，食人，亦食虫蛇，见则天下大水。', '东山经', '其状如彘而人面', { n: '见则大水', d: '开场让对面全体冰冻。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'frz', 2); } }],
-  mafu: ['马腹', 'quad', { c1: '#7a4a1c', c2: '#d0923a', c3: '#f0c878', big: 1.25, stripe: '#2a1810', face: 1, snout: 8, ear: -2 }, 'xi', 114, ['虎爪', '婴啼', '食人'], '', '蔓渠之山有兽焉，其名曰马腹，其状如人面虎身，其音如婴儿，是食人。', '中山经', '其状如人面虎身', { n: '婴啼', d: '开场抢先出手；打气血不到一半的敌人，伤害多四成。', start(X, u) { u.av *= .3; }, dmg: (a, d) => d.hp / d.maxhp < .5 ? 1.4 : 1 }],
+  heyu: ['合窳', 'quad', { c1: '#8a6a1c', c2: '#d8b040', c3: '#f4dc84', big: 1.2, tail: 2, tailC: '#c8281a', mane: 1, snout: 16, tusk: 1, ear: -2 }, 'kong', 98, ['咬', '婴啼', '大水'], 'frz', '剡山有兽焉，其状如彘而人面，黄身而赤尾，其名曰合窳，其音如婴儿。是兽也，食人，亦食虫蛇，见则天下大水。', '东山经', '其状如彘，黄身赤尾', { n: '见则大水', d: '开场让对面全体冰冻。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'frz', 2); } }],
+  mafu: ['马腹', 'quad', { c1: '#7a4a1c', c2: '#d0923a', c3: '#f0c878', big: 1.25, stripe: '#2a1810', snout: 13, mane: 1 }, 'xi', 114, ['虎爪', '婴啼', '食人'], '', '蔓渠之山有兽焉，其名曰马腹，其状如人面虎身，其音如婴儿，是食人。', '中山经', '虎身，其音如婴儿', { n: '婴啼', d: '开场抢先出手；打气血不到一半的敌人，伤害多四成。', start(X, u) { u.av *= .3; }, dmg: (a, d) => d.hp / d.maxhp < .5 ? 1.4 : 1 }],
   jiaochong: ['骄虫', 'man', { c1: '#3a2a10', c2: '#b8862a', skin: '#e4cda4', heads: 2, big: 1.4, swarm: 1, arm: 2, hair: '#1a1210', sash: '#2a1c0c', eye: '#c8281a', horn: '#3a2a10' }, 'kong', 104, [], 'psn', '平逢之山有神焉，其状如人而二首，名曰骄虫，是为螫虫，实惟蜂蜜之庐。', '中山经', '其状如人而二首', { n: '二首', d: '两个头各管各的：每一轮连着出手两次。', turn(X, u) { if (u.f.two) u.f.two = 0; else { u.f.two = 1; u.f.again = 1; } } },
     [{ n: '螫', sh: 'one', mul: 1, add: { psn: 2 }, d: '螫正对面那一列最前面的，染疫。' },
       { n: '蜂群', sh: 'rand', cd: 2, d: '放出蜂群，随机螫五下，螫到谁谁染疫。', fx(X, u) { for (let i = 0; i < 5; i++) { const L = X.foes(u); if (!L.length) break; const d = L[Math.floor(X.R() * L.length)]; X.hit(u, d, .45); X.addSt(u, d, 'psn', 2); } } },
@@ -313,13 +307,13 @@ const ELITES = {
       { n: '干', sh: 'self', cd: 3, d: '举盾：身上一层盾，谁打他谁挨三成。', fx(X, u) { X.shield(u, u, u.maxhp * .18); X.addSt(u, u, 'thorn', 2); } },
       { n: '干戚之舞', sh: 'all', d: '舞干戚：敌方全体受伤；自己每少四分之一气血，多打两成。', fx(X, u, ts) { const q = 1 + Math.floor((1 - u.hp / u.maxhp) * 4) * .2; for (const d of ts) X.hit(u, d, .75 * q, { ult: 1 }); } }]],
   luoluo: ['罗罗', 'quad', { c1: '#123a3a', c2: '#2f8a84', c3: '#8ad0c4', big: 1.25, stripe: '#0c2424', eye: '#f8e060', snout: 13 }, 'xi', 118, ['扑', '啸', '食人'], '', '北海内有青兽焉，状如虎，名曰罗罗。', '海外北经', '青兽，状如虎', { n: '青兽', d: '开场抢先出手，头一下必定暴击。', start(X, u) { u.av *= .25; u.f.first = 1; }, crit: a => { if (a.f.first) { a.f.first = 0; return true; } return false; } }],
-  xiangliu: ['相柳', 'hydra', { c1: '#123424', c2: '#2f7a54', c3: '#8ac49a' }, 'kong', 98, [], 'psn', '共工之臣曰相柳氏，九首，以食于九山。相柳之所抵，厥为泽溪。禹杀相柳，其血腥，不可以树五谷种。相柳者，九首人面，蛇身而青。', '海外北经', '九首人面，蛇身而青', { n: '所抵为泽', d: '每次轮到它，对面全体染疫。', turn(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'psn', 2); } },
+  xiangliu: ['相柳', 'hydra', { c1: '#123424', c2: '#2f7a54', c3: '#8ac49a' }, 'kong', 98, [], 'psn', '共工之臣曰相柳氏，九首，以食于九山。相柳之所抵，厥为泽溪。禹杀相柳，其血腥，不可以树五谷种。相柳者，九首人面，蛇身而青。', '海外北经', '九首，蛇身而青', { n: '所抵为泽', d: '每次轮到它，对面全体染疫。', turn(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'psn', 2); } },
     [{ n: '九首', sh: 'rand', d: '九个头里伸出三个，随机各咬一口。', fx(X, u) { for (let i = 0; i < 3; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .5); } } },
       { n: '泽溪', sh: 'all', cd: 3, mul: .5, add: { frz: 2 }, d: '把脚下变成沼泽：敌方全体受伤，出手变慢。' },
       { n: '食于九山', sh: 'rand', d: '九个头各咬一口，咬到谁算谁。', fx(X, u) { for (let i = 0; i < 9; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .55, { ult: 1 }); } } }]],
-  shebishi: ['奢比尸', 'quad', { c1: '#3a2a4a', c2: '#7a5a8a', c3: '#b89ac0', big: 1.2, face: 1, snout: 8, ear: 7, tail: 2, earSnake: 1, eye: '#2a6a4a' }, 'kong', 100, ['蛇信', '大耳', '尸气'], 'psn', '奢比之尸在其北，兽身、人面、大耳，珥两青蛇。', '海外东经', '兽身人面大耳，珥两青蛇', { n: '珥两青蛇', d: '每次轮到它，耳上的蛇先咬对面随便一只一口，染疫。', turn(X, u) { const L = X.foes(u); if (L.length) { const d = L[Math.floor(X.R() * L.length)]; X.hit(u, d, .4); X.addSt(u, d, 'psn', 2); } } }],
-  tianwu: ['天吴', 'cat', { c: ['#7cc4c0', '#2c7a84', '#123c4c'], belly: '#f4e090', stripe: 'rgba(240,200,80,.85)', tails: 8, tailC: [[0, '#123c4c'], [.5, '#2c7a84'], [1, '#f4e090']], face: 1, ruff: ['#2c7a84', '#f4e090'], eye: '#1c5a6a', k: 1.22, mk: 'rgba(244,224,144,.95)',
-      extra(s, t, a, hx, hy) { for (const [x, col] of [[-12, '#2c7a84'], [-4, '#123c4c'], [5, '#2c7a84'], [12, '#123c4c']]) { leg(x, 4, x + 4, 16, x + 1, 28.5, 6.4, col); } for (let i = 0; i < 7; i++) { const an = -2.95 + i * .46, x = hx + 3 + Math.cos(an) * 17, y = hy - 1 + Math.sin(an) * 15 + Math.sin(t * 2 + i) * .8; c.fillStyle = '#2c7a84'; c.beginPath(); c.ellipse(x, y, 5.6, 6, 0, 0, TAU); c.fill(); c.fillStyle = '#f0e2c0'; c.beginPath(); c.ellipse(x + .6, y + .4, 4.2, 4.6, 0, 0, TAU); c.fill(); c.fillStyle = s.st ? '#888' : '#1c5a6a'; for (const ex of [x - .8, x + 2.2]) { c.beginPath(); c.ellipse(ex, y - .4, .9, .8 + a * .4, 0, 0, TAU); c.fill(); } brushP(qPts(x - .6, y + 2.2, x + .8, y + 2.8 + a * 1.4, x + 2.4, y + 2, 4), W_LEAF(.8 + a * 1.4), '#8a2a1c'); } } }, 'zhan', 104, [], 'frz', '朝阳之谷，神曰天吴，是为水伯。在虹虹北两水间。其为兽也，八首人面，八足八尾，皆青黄。', '海外东经', '八首人面，八足八尾', { n: '水伯', d: '每次轮到它，回自己半成气血。', turn(X, u) { X.heal(u, u, u.maxhp * .05); } },
+  shebishi: ['奢比尸', 'quad', { c1: '#3a2a4a', c2: '#7a5a8a', c3: '#b89ac0', big: 1.2, snout: 12, ear: 7, tail: 2, earSnake: 1, eye: '#2a6a4a' }, 'kong', 100, ['蛇信', '大耳', '尸气'], 'psn', '奢比之尸在其北，兽身、人面、大耳，珥两青蛇。', '海外东经', '兽身大耳，珥两青蛇', { n: '珥两青蛇', d: '每次轮到它，耳上的蛇先咬对面随便一只一口，染疫。', turn(X, u) { const L = X.foes(u); if (L.length) { const d = L[Math.floor(X.R() * L.length)]; X.hit(u, d, .4); X.addSt(u, d, 'psn', 2); } } }],
+  tianwu: ['天吴', 'cat', { c: ['#7cc4c0', '#2c7a84', '#123c4c'], belly: '#f4e090', stripe: 'rgba(240,200,80,.85)', tails: 8, tailC: [[0, '#123c4c'], [.5, '#2c7a84'], [1, '#f4e090']], ruff: ['#2c7a84', '#f4e090'], eye: '#1c5a6a', k: 1.22, mk: 'rgba(244,224,144,.95)',
+      extra(s, t, a, hx, hy) { for (const [x, col] of [[-12, '#2c7a84'], [-4, '#123c4c'], [5, '#2c7a84'], [12, '#123c4c']]) { leg(x, 4, x + 4, 16, x + 1, 28.5, 6.4, col); } for (const i of [0, 6, 1, 5, 2, 4, 3]) { const an = -3.0 + i * .42, x = hx - 4 + Math.cos(an) * 20, y = hy - 3 + Math.sin(an) * 18 + Math.sin(t * 2 + i) * .8; brushP(qPts(hx - 6, hy + 4, (hx + x) / 2 - 3, (hy + y) / 2, x - 2, y + 3, 5), W_TAPER(6, 4), '#2c7a84'); c.save(); c.translate(x, y); c.rotate(-.4 + i * .12); c.scale(.5, .5); headCat({ stripe: 'rgba(240,200,80,.85)', eye: '#f8e060', ruff: ['#2c7a84', '#f4e090'] }, s, t, a, '#7cc4c0', '#2c7a84', '#123c4c', '#f4e090'); c.restore(); } } }, 'zhan', 104, [], 'frz', '朝阳之谷，神曰天吴，是为水伯。在虹虹北两水间。其为兽也，八首人面，八足八尾，皆青黄。', '海外东经', '八首，八足八尾', { n: '水伯', d: '每次轮到它，回自己半成气血。', turn(X, u) { X.heal(u, u, u.maxhp * .05); } },
     [{ n: '虎爪', sh: 'one', mul: 1.2, d: '打正对面那一列最前面的。' },
       { n: '浪', sh: 'row', cd: 2, mul: .85, add: { frz: 2 }, d: '一道浪打过一排，全部冰冻。' },
       { n: '朝阳之谷', sh: 'all', d: '八个头一齐吼，大水漫过来：敌方全体受伤、冰冻，出手推后。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .7, { ult: 1 }); X.addSt(u, d, 'frz', 2); X.push(d, .4); } } }]],
@@ -329,7 +323,7 @@ const ELITES = {
       { n: '缠', sh: 'atk', cd: 3, mul: .8, add: { stun: 1 }, d: '缠住对面攻击最高的，勒晕一回合。' },
       { n: '吞象', sh: 'low', d: '张开嘴吞向血最少的：三倍伤害；吞不下去的，破甲。', fx(X, u, ts) { const d = ts[0]; X.hit(u, d, 3, { ult: 1 }); if (d.alive) X.addSt(u, d, 'brk', 3); } }]],
   weichen: ['危', 'man', { c1: '#3a2a1c', c2: '#6a5038', skin: '#c8a888', big: 1.4, bound: 1, hair: '#1a1210', eye: '#c8281a' }, 'zhan', 104, ['撞', '挣', '弑'], 'brk', '贰负之臣曰危，危与贰负杀窫窳。帝乃梏之疏属之山，桎其右足，反缚两手与发，系之山上木。', '海内西经', '桎其右足，反缚两手与发', { n: '桎梏', d: '被捆着：每挨一下，攻击提高半成，最多八次。', struck(X, d) { if ((d.f.rg || 0) < 8) { d.f.rg = (d.f.rg || 0) + 1; d.atk *= 1.04; } } }],
-  erfu: ['贰负', 'naga', { c1: '#3a2a10', c2: '#9a7428', c3: '#e8cc7a', r1: '#1c1410', r2: '#4a3424', big: 1.2, blade: 1, hair: '#1a1210', eye: '#c8281a', sash: '#c8281a' }, 'xi', 116, [], 'brk', '贰负之臣曰危，危与贰负杀窫窳。帝乃梏之疏属之山。贰负神，其为物人面蛇身。', '海内西经', '人面蛇身', { n: '弑', d: '开场抢先出手；每次轮到他，先给对面血最少的补一刀。', start(X, u) { u.av *= .3; }, turn(X, u) { const d = X.lowFoe(u); if (d) X.hit(u, d, .3); } },
+  erfu: ['贰负', 'naga', { c1: '#3a2a10', c2: '#9a7428', c3: '#e8cc7a', r1: '#1c1410', r2: '#4a3424', big: 1.2, blade: 1, hair: '#1a1210', eye: '#c8281a', sash: '#c8281a' }, 'xi', 116, [], 'brk', '贰负之臣曰危，危与贰负杀窫窳。帝乃梏之疏属之山。贰负神，其为物人面蛇身。', '海内西经', '蛇身，杀窫窳者', { n: '弑', d: '开场抢先出手；每次轮到他，先给对面血最少的补一刀。', start(X, u) { u.av *= .3; }, turn(X, u) { const d = X.lowFoe(u); if (d) X.hit(u, d, .3); } },
     [{ n: '刺', sh: 'back', mul: 1.1, d: '绕到后排刺一刀。' },
       { n: '合谋', sh: 'allies', cd: 3, d: '和同伙合计：同伙全体攻击提高，自己下一下必定暴击。', fx(X, u, ts) { for (const p of ts) X.addSt(u, p, 'up', 2); u.f.dive = 1; } },
       { n: '杀神', sh: 'low', d: '扑向血最少的：两倍半伤害；打倒了就马上再动一次。', fx(X, u, ts) { const d = ts[0]; X.hit(u, d, 2.5, { ult: 1 }); if (!d.alive) u.f.again = 1; } }]],
@@ -338,8 +332,8 @@ const ELITES = {
     [{ n: '龙', sh: 'col', mul: 1, add: { frz: 2 }, d: '一条龙贯穿一整列，冰冻。' },
       { n: '渊', sh: 'all', cd: 3, d: '把对面拖进深渊：全体受伤，出手推后。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .5); if (d.alive) X.push(d, .35); } } },
       { n: '乘两龙', sh: 'all', d: '两条龙各扫一遍：全体受伤；冻着的再挨一下。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .65, { ult: 1 }); if (d.alive && d.st.frz) X.hit(u, d, .5, { ult: 1 }); } } }]],
-  yanwei: ['延维', 'naga', { c1: '#2a1440', c2: '#6a3a9a', c3: '#c8a0e8', r1: '#3a1c5a', r2: '#8a52c0', big: 1.12, heads: 2, hat: '#c8281a', eye: '#3a1c5a', sash: '#ecbc4c' }, 'fu', 104, ['咬', '飨', '伯天下'], '', '有神焉，人首蛇身，长如辕，左右有首，衣紫衣，冠旃冠，名曰延维，人主得而飨食之，伯天下。', '海内经', '人首蛇身，左右有首，衣紫衣', { n: '伯天下', d: '有它撑腰：开场让同伙全体攻击永久提高两成。', start(X, u) { for (const p of X.pals(u)) if (p !== u) p.atk *= 1.2; } }],
-  leishen: ['雷神', 'naga', { c1: '#123a54', c2: '#2f7fa8', c3: '#a8dcec', r1: '#1c3a5a', r2: '#4a80b0', big: 1.25, dragon: 1, drum: 1, fin: '#ecbc4c', hair: '#f4fbff', horn: '#efe2c4', eye: '#1f6480' }, 'she', 102, [], 'stun', '雷泽中有雷神，龙身而人头，鼓其腹。在吴西。', '海内东经', '龙身而人头，鼓其腹', { n: '鼓其腹', d: '每次轮到他，先落一道雷：劈对面随便一只，三成机会劈晕。', turn(X, u) { const L = X.foes(u); if (L.length) { const d = L[Math.floor(X.R() * L.length)]; X.hit(u, d, .4); if (X.R() < .3) X.addSt(u, d, 'stun', 1); } } },
+  yanwei: ['延维', 'naga', { c1: '#2a1440', c2: '#6a3a9a', c3: '#c8a0e8', r1: '#3a1c5a', r2: '#8a52c0', big: 1.12, heads: 2, hat: '#c8281a', eye: '#3a1c5a', sash: '#ecbc4c' }, 'fu', 104, ['咬', '飨', '伯天下'], '', '有神焉，人首蛇身，长如辕，左右有首，衣紫衣，冠旃冠，名曰延维，人主得而飨食之，伯天下。', '海内经', '蛇身，左右有首，衣紫衣', { n: '伯天下', d: '有它撑腰：开场让同伙全体攻击永久提高两成。', start(X, u) { for (const p of X.pals(u)) if (p !== u) p.atk *= 1.2; } }],
+  leishen: ['雷神', 'naga', { c1: '#123a54', c2: '#2f7fa8', c3: '#a8dcec', r1: '#1c3a5a', r2: '#4a80b0', big: 1.25, dragon: 1, drum: 1, fin: '#ecbc4c', hair: '#f4fbff', horn: '#efe2c4', eye: '#1f6480' }, 'she', 102, [], 'stun', '雷泽中有雷神，龙身而人头，鼓其腹。在吴西。', '海内东经', '龙身，鼓其腹则雷', { n: '鼓其腹', d: '每次轮到他，先落一道雷：劈对面随便一只，三成机会劈晕。', turn(X, u) { const L = X.foes(u); if (L.length) { const d = L[Math.floor(X.R() * L.length)]; X.hit(u, d, .4); if (X.R() < .3) X.addSt(u, d, 'stun', 1); } } },
     [{ n: '雷', sh: 'one', mul: 1.15, d: '一道雷劈在正对面那一列最前面的身上。' },
       { n: '鼓腹', sh: 'self', cd: 3, d: '拍肚皮：自己攻击提高，身上一层盾。', fx(X, u) { X.addSt(u, u, 'up', 3); X.shield(u, u, u.maxhp * .15); } },
       { n: '雷泽', sh: 'all', d: '满天落雷：敌方全体受伤，后排被劈晕。', fx(X, u, ts) { const bk = Math.max(...ts.map(v => v.row)), mixed = ts.some(v => v.row !== bk); for (const d of ts) { X.hit(u, d, .7, { ult: 1 }); if (mixed && d.row === bk) X.addSt(u, d, 'stun', 1); } } }]],
@@ -395,3 +389,20 @@ Object.assign(KITS, {
 });
 // 没写说明的招，照范围和效果自动写一句
 for (const k in KITS) for (const m of KITS[k].mv) if (!m.d) m.d = SHAPES[m.sh] + (m.mul ? ' ' + m.mul + ' 倍' : '') + (m.add ? '，' + Object.keys(m.add).map(s => ST3[s][2].split('：')[0]).join('、') : '') + '。';
+
+/* ---------- 四个老首领重画：原先是第二版的画，鼓、狍鸮、九凤、共工脸上还贴着人面。这里按现在的画法换掉（猾褢、蜚不动） ---------- */
+if (typeof ARTB !== 'undefined') {
+  const OLD4 = {
+    // 狍鸮：羊身，其目在腋下，虎齿人爪
+    paoxiao: ['quad', { c1: '#6a6252', c2: '#cfc6b0', c3: '#f6f0e0', big: 1.32, wool: 'rgba(120,108,88,.55)', horns: 2, hornC: '#b8a888', tusk: 1, snout: 12, tail: 9, noEye: 1,
+      extra(s, t, a) { glow(10, 4, 10 + a * 5, 'rgba(255,90,60,.45)'); eyeAlmond(10, 4, 5.4, s.st ? .6 : 3 + a, 0, s.st ? '#c8b8a8' : '#f8d040', '#140806', true); brushP(qPts(4, 1, 10, -2, 16, 1, 5), W_LEAF(1.6), '#3a3024'); } }],
+    // 鼓：龙身。钟山之子
+    gu: ['snake', { c1: '#0c2c28', c2: '#1f6a5c', band: '#7ac0a8', big: 1.4, legs: 1, horn: '#efe2c4', beast: 1, eye: '#f8d040' }],
+    // 九凤：九首，鸟身
+    jiufeng: ['rbird2', { c: ['#f8b860', '#e0662a', '#7a2410'], wing: [[0, '#7a2410'], [.4, '#e0662a'], [.75, '#f8d468'], [1, '#fff6dc']], wingA: [-.6, -2.05], wingS: [-.9, -1.1], wingL: 1.15, fly: 1, pitch: -.1, hook: 1, beak: '#f8d468', eye: '#fff0a0', tail: 'long', tailC: ['#e0662a', '#f8b860', '#f8d468'], k: 1.15, mk: MK,
+      extra(s, t, a, hx, hy) { for (const i of [0, 7, 1, 6, 2, 5, 3, 4]) { const an = -3.0 + i * .38, R2 = i % 2 ? 23 : 16, x = hx - 4 + Math.cos(an) * R2, y = hy - 2 + Math.sin(an) * R2 + Math.sin(t * 2.4 + i) * .8; brushP(qPts(hx - 5, hy + 5, (hx + x) / 2 - 3, (hy + y) / 2 + 2, x, y, 5), W_TAPER(4.4, 2.8), '#e0662a'); c.fillStyle = '#7a2410'; c.beginPath(); c.arc(x, y, 5, 0, TAU); c.fill(); c.fillStyle = '#f8b860'; c.beginPath(); c.arc(x + .3, y - .3, 4.2, 0, TAU); c.fill(); c.fillStyle = '#f8d468'; c.beginPath(); c.moveTo(x + 3, y - 2); c.quadraticCurveTo(x + 9, y - 2, x + 10, y + 2.4); c.quadraticCurveTo(x + 7, y + 1, x + 3, y + 1.6); c.fill(); c.fillStyle = s.st ? '#888' : '#7a1410'; c.beginPath(); c.arc(x + 1.2, y - .8, 1.2, 0, TAU); c.fill(); } } }],
+    // 共工：蛇身，朱发
+    gonggong: ['naga', { c1: '#0c1828', c2: '#2a4c72', c3: '#8ab4d8', r1: '#141c2c', r2: '#34485c', big: 1.38, blade: 1, hair: '#c8281a', horn: '#d8e4ec', sash: '#c8281a' }],
+  };
+  for (const k in OLD4) { ARTB[k] = (s, t) => { yaoqi('#7a1c14', t, 34); FOE_ART[OLD4[k][0]](OLD4[k][1], s, t); }; ART_FRAME[k] = [2, -12, 1.0]; ART_SCALE[k] = 1; }
+}
