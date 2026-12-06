@@ -1834,6 +1834,14 @@ function autoPlace(ks) {
    主角团是山海经异兽，打的是山野里各种各样的东西：野兽成精、尸鬼、毒物、山精。
    画法：五个身架子（四足、人形、鸟、蛇、一团），换颜色、换头、换零件，凑出不同的妖物。
    坐标规矩和异兽一样：脚踩 y=30，脸朝右；s.atk 出招、s.fx 挨打变色、s.st 眩晕。 */
+const MK = 'rgba(238,228,204,.6)';   // 妖纹：关节上一道发白的卷（我方是朱卷）
+const YQ = { burn: '#c8421e', frz: '#3f8aa8', psn: '#5a8a2a', brk: '#8a6a2a', stun: '#6a4aa8', '': '#4a3a5a' };
+// 妖气：脚下一摊，几缕往上飘
+function yaoqi(col, t, w = 26) {
+  c.save(); c.globalAlpha = .5; c.translate(0, 28); c.scale(1, .28); c.fillStyle = rgrad(0, 0, 2, w + 12, [[0, col], [1, 'rgba(0,0,0,0)']]); c.beginPath(); c.arc(0, 0, w + 12, 0, TAU); c.fill(); c.restore();
+  for (let i = 0; i < 4; i++) { const ph = (t * .32 + i * .25) % 1, x = (i - 1.5) * w * .55 + Math.sin(t * 1.3 + i * 2) * 4, y = 24 - ph * 58, sw = Math.sin(ph * 6 + i) * 7; c.globalAlpha = (ph < .2 ? ph / .2 : 1 - (ph - .2) / .8) * .4; brushP(qPts(x, y + 16, x + sw, y + 6, x - sw * .6, y - 8, 8), W_LEAF(5.5 - ph * 2), col); }
+  c.globalAlpha = 1;
+}
 const FOE_ART = {
   // 四足：狼、野猪、鼠
   quad(P, s, t) {
@@ -1843,8 +1851,10 @@ const FOE_ART = {
     else brushP(cPts(-22, 0, -32, 4, -40, -8 + br * 2, -36, -18, 10), W_TAPER(3, 1), D);
     leg(-16, 8, -20, 19, -17, 29, 6, D); leg(12, 8, 10 - a * 4, 19, 13 - a * 6, 29, 6, D);
     blob([-24, 0, -25, -12, -8, -16 + br, 4, -15 + br, 16, -17, 24, -10, 22, 0, 21, 10, 10, 13, 0, 13, -10, 14, -18, 14, -22, 10, -24, 6, -24, 3, -24, 0], lgrad(0, -16, 0, 14, [[0, L], [.5, M], [1, D]]));
+    brushP(qPts(-14, 12.6, -2, 14.6, 10, 12.4, 8), W_LEAF(1.3), 'rgba(240,230,210,.4)'); brushP(qPts(2, -13, -2, -2, 3, 9, 8), W_LEAF(1.3), 'rgba(16,10,8,.4)');
+    yunqi(-15, 1, 4.6, 2.4, 1, MK, 1.3, 1.2); yunqi(13, -1, 4.2, 2.4, 1, MK, 1.2, 1.2);
     if (P.mane) for (let i = 0; i < 9; i++) tuft(18 - i * 4.4, -15 + br, -1.9 - i * .06, 9 + (i % 2) * 3, 3, D, .1);
-    leg(-20, 8, -15, 19, -21 + a * 3, 29.5, 7.5, M); leg(16, 8, 20 + a * 5, 18, 17 + a * 10, 29.5 - a * 6, 7, M);
+    leg(-20, 8, -15, 19, -21 + a * 3, 29.5, 7.5, M); leg(16, 8, 20 + a * 5, 18, 17 + a * 10, 29.5 - a * 6, 7, M); claws(-20 + a * 3, 29, .8); claws(18 + a * 10, 29 - a * 6, .8);
     const hx = 26 + a * 5, hy = -14 + br * .6 + a * 2;
     brushP(qPts(16, -10, 22, -14, hx, hy, 6), W_TAPER(18, 13), M);
     for (const ex of [hx - 5, hx + 1]) { c.fillStyle = D; c.beginPath(); c.moveTo(ex - 3, hy - 7); c.lineTo(ex - 1, hy - 16 - (P.ear || 0)); c.lineTo(ex + 4, hy - 7); c.fill(); }
@@ -1853,7 +1863,7 @@ const FOE_ART = {
     c.fillStyle = '#f4ecd9'; for (let i = 0; i < 3; i++) { const tx = hx + 7 + i * (sn - 6) / 3; c.beginPath(); c.moveTo(tx - 1, hy + 4); c.lineTo(tx + 1, hy + 4); c.lineTo(tx, hy + 6.6); c.fill(); }
     if (P.tusk) brushP(qPts(hx + sn - 4, hy + 5, hx + sn, hy + 2, hx + sn - 1, hy - 6, 6), W_TAPER(3.4, .5), '#f4ecd9');
     c.fillStyle = '#140a08'; c.beginPath(); c.arc(hx + sn + 2.4, hy + 1, 1.5, 0, TAU); c.fill();
-    eyeAlmond(hx + 4, hy - 3, 3.2, 1.6, .2, s.st ? '#c8b8a8' : (P.eye || '#f0c030'), '#140806', true);
+    eyeAlmond(hx + 4, hy - 3, 3.2, 1.6, .2, s.st ? '#c8b8a8' : (P.eye || '#f0c030'), '#140806', true); brushP(qPts(hx - 2, hy - 6, hx + 4, hy - 6.6, hx + 9, hy - 3.6, 5), W_TAPER(2.2, .7), D);
     if (P.flame) { glow(-6, -22, 16, 'rgba(240,120,50,.5)'); for (let i = 0; i < 6; i++) tuft(-18 + i * 6, -15, -1.57 + Math.sin(t * 5 + i) * .3, 10 + (i % 2) * 5, 4, i % 2 ? '#f2b25a' : '#de5d3e', .1); }
     c.restore(); if (s.st) stunStars(hx, hy - 24, t);
   },
@@ -1866,7 +1876,7 @@ const FOE_ART = {
     else if (P.bone) for (const x of [-5, 5]) brushP(qPts(x, 6, x + 1, 18, x, 29, 6), W_TAPER(3, 2.4), SK);
     else blob([-12, 2, -14, 14, -15, 24, -13, 30, -6, 31, 6, 31, 13, 30, 15, 24, 14, 14, 12, 2, 6, 0, -6, 0, -12, 2], lgrad(0, 0, 0, 30, [[0, R2], [1, R1]]));
     if (P.bone) { c.strokeStyle = SK; c.lineWidth = 2.2; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(0, -14 + i * 5, 9 - i * .8, 2.6, 0, 0, TAU); c.stroke(); } brushP(qPts(0, -20, 1, -8, 0, 6, 6), W_TAPER(3, 3), SK); }
-    else { blob([-11, 4, -13, -8, -10, -20 + sw * .3, 0, -22 + sw * .3, 10, -20, 13, -8, 11, 4, 6, 6, -6, 6, -11, 4], lgrad(0, -22, 0, 6, [[0, R2], [1, R1]])); if (P.sash) { c.fillStyle = P.sash; c.fillRect(-11, -2, 22, 3.4); } if (P.trim) brushP(qPts(0, -21, 2, -8, 0, 5, 6), W_TAPER(2.4, 2.4), P.trim); }
+    else { blob([-11, 4, -13, -8, -10, -20 + sw * .3, 0, -22 + sw * .3, 10, -20, 13, -8, 11, 4, 6, 6, -6, 6, -11, 4], lgrad(0, -22, 0, 6, [[0, R2], [1, R1]])); if (P.sash) { c.fillStyle = P.sash; c.fillRect(-11, -2, 22, 3.4); } if (P.trim) brushP(qPts(0, -21, 2, -8, 0, 5, 6), W_TAPER(2.4, 2.4), P.trim); else yunqi(1, -9, 4.2, 2.4, 1, MK, 1.2, 1.2); brushP(qPts(-5, -21, 0, -15, 6, -21, 5), W_LEAF(1.6), 'rgba(0,0,0,.35)'); if (!P.leg1) { brushP(qPts(-13, 25, 0, 28, 14, 25, 8), W_LEAF(1.8), 'rgba(0,0,0,.28)'); brushP(qPts(-4, 8, -6, 18, -5, 29, 6), W_LEAF(1.2), 'rgba(0,0,0,.22)'); brushP(qPts(5, 8, 7, 18, 6, 29, 6), W_LEAF(1.2), 'rgba(0,0,0,.22)'); } }
     const aw = P.bone ? 2.6 : 6.5, aw2 = P.bone ? 2 : 4.5, ac = P.bone ? SK : R2;
     if (P.arm === 1) { for (const o of [0, 4]) { brushP(qPts(6, ay + o, 16 + a * 4, ay + o - 1, 26 + a * 8, ay + o + 1, 6), W_TAPER(aw, aw2), o ? ac : (P.bone ? SK : R1)); c.fillStyle = SK; c.beginPath(); c.arc(28 + a * 8, ay + o + 1, 2.6, 0, TAU); c.fill(); } }
     else if (P.arm === 2) { brushP(qPts(-8, ay, -18, ay - 12 - a * 6, -14, ay - 26 - a * 6, 6), W_TAPER(aw, aw2), R1); brushP(qPts(8, ay, 18, ay - 12 - a * 6, 16 + a * 6, ay - 26 - a * 4, 6), W_TAPER(aw, aw2), ac); }
@@ -1900,6 +1910,7 @@ const FOE_ART = {
     const wf = u => u < .1 ? 2 + u * 80 : 10 + Math.sin(u * Math.PI) * 4 - (u > .85 ? (u - .85) * 20 : 0), [hx, hy] = p[p.length - 1];
     brushP(p, u => wf(u) + 2.6, D); brushP(p, wf, M);
     for (let i = 4; i < p.length - 3; i += 3) { c.fillStyle = P.band || D; c.beginPath(); c.arc(p[i][0], p[i][1], wf(i / p.length) * .28, 0, TAU); c.fill(); }
+    brushP(p.slice(3, p.length - 3).map(([x, y]) => [x, y + 2.4]), () => 1.8, 'rgba(244,236,210,.38)');
     if (P.hood) { c.fillStyle = D; c.beginPath(); c.ellipse(hx - 6, hy + 2, 9, 13, .2, 0, TAU); c.fill(); }
     c.fillStyle = M; c.beginPath(); c.ellipse(hx + 2, hy, 9, 6.5, -.1, 0, TAU); c.fill();
     c.fillStyle = '#5a0f0a'; c.beginPath(); c.moveTo(hx + 10, hy + 1); c.lineTo(hx + 2, hy + 2); c.lineTo(hx + 9, hy + 5 + a * 4); c.fill(); c.fillStyle = '#f4ecd9'; c.beginPath(); c.moveTo(hx + 7, hy + 1.6); c.lineTo(hx + 8.6, hy + 1.6); c.lineTo(hx + 7.8, hy + 5); c.fill();
@@ -1915,6 +1926,7 @@ const FOE_ART = {
     if (P.kind === 'tree') { for (let i = 0; i < 5; i++) { const an = -2.4 + i * .42, L2 = 26 + (i % 2) * 8, ex = Math.cos(an) * L2, ey2 = -14 + Math.sin(an) * L2; brushP(qPts(0, -14, ex * .5, -14 + Math.sin(an) * L2 * .6, ex, ey2, 8), W_TAPER(5, 1.4), D); for (let j = 0; j < 4; j++) tuft(ex, ey2, an - .9 + j * .6, 9, 4.4, j % 2 ? '#4f8a4a' : '#7ab060', .2); } for (const x of [-10, 0, 10]) brushP(qPts(x, 18, x * 1.4, 26, x * 1.8, 30, 5), W_TAPER(5, 1.5), D); }
     if (P.kind === 'frog') for (const sd of [-1, 1]) { c.fillStyle = D; c.beginPath(); c.ellipse(sd * 17, 20, 9, 11, sd * .5, 0, TAU); c.fill(); c.beginPath(); c.ellipse(sd * 22, 29, 8, 2.6, 0, 0, TAU); c.fill(); }
     blob([-w, 14, -w - 2, 0, -w * .7, -h + br, 0, -h + br, w * .7, -h + br, w + 2, 0, w, 14, w * .8, 26, w * .3, 28, 0, 28, -w * .3, 28, -w * .8, 26, -w, 14], lgrad(0, -h, 0, 28, [[0, L], [.5, M], [1, D]]));
+    c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.ellipse(-w * .3, -h * .5 + br, w * .42, h * .2, -.4, 0, TAU); c.fill(); if (P.kind !== 'tree') yunqi(-w * .5, 12, 4.8, 2.4, 1, MK, 1.3, 1.2);
     if (P.kind === 'rock') { c.strokeStyle = 'rgba(20,14,10,.55)'; c.lineWidth = 1.4; for (const [x0, y0, x1, y1] of [[-14, -10, -4, 6], [-4, 6, 8, 0], [8, 0, 14, 16], [-10, 14, -4, 6]]) { c.beginPath(); c.moveTo(x0, y0 + br); c.lineTo(x1, y1); c.stroke(); } for (let i = 0; i < 5; i++) tuft(-12 + i * 6, -h + 2 + br, -1.57 + (i - 2) * .2, 7, 3, '#5a8a4a', .1); }
     if (P.wart) for (let i = 0; i < 8; i++) { c.fillStyle = P.wart; c.beginPath(); c.arc(-14 + (i * 37 % 28), -8 + (i * 53 % 24), 1.6 + (i % 3) * .6, 0, TAU); c.fill(); }
     for (const sd of [-1, 1]) { if (P.kind === 'frog') { c.fillStyle = M; c.beginPath(); c.arc(sd * 9 + 3, -h + 1 + br, 6, 0, TAU); c.fill(); eyeRound(sd * 9 + 4, -h + br, 3.4, s.st ? '#888' : (P.eye || '#f0c030')); } else eyeAlmond(sd * 7 + 4, ey, 3.6, 2, sd * -.2, s.st ? '#888' : (P.eye || '#f0c030'), '#140806', true); }
@@ -1956,7 +1968,7 @@ for (const k in MONS) {
   const [n, tpl, P, ty, spd, nm, st, yuan] = MONS[k], tl = FOE_TAL[ty];
   BEASTS.push({ k, n, py: '', r: 0, role: ty, spd, mat: ST_MAT[st], jing: '妖物', m: {}, mv: [], aw: '', yuan, zz: TYPES[ty][1], foe: 1 }); BK[k] = BEASTS[BEASTS.length - 1]; BK[k].i = BEASTS.length - 1;
   KITS[k] = { ty, spd, tal: Object.assign({ n: tl[0], d: tl[1] }, tl[2]), mv: FOE_TPL[ty](nm, st ? { [st]: 2 } : null) };
-  if (typeof ART !== 'undefined') { ART[k] = (s, t) => FOE_ART[tpl](P, s, t); ART_FRAME[k] = [tpl === 'man' ? 2 : 0, tpl === 'man' ? -10 : -6, 1.25]; }
+  if (typeof ART !== 'undefined') { ART[k] = (s, t) => { yaoqi(YQ[st], t, tpl === 'man' || tpl === 'bird' ? 18 : 26); FOE_ART[tpl](P, s, t); }; ART_FRAME[k] = [tpl === 'man' ? 2 : 0, tpl === 'man' ? -10 : -6, 1.25]; }
 }
 /* ---------- 其余九只异兽的类型、天赋、三个招 ---------- */
 Object.assign(KITS, {
@@ -2121,9 +2133,9 @@ const now3 = () => Date.now(), day3 = () => Math.floor((Date.now() + 7 * 36e5) /
 function newState() {
   const own = {}; for (const k of ['lili', 'xingxing', 'lushu']) own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 };
   return { v: 3, lv: 1, exp: 0, fu: 12, hun: 0, mats: { fire: 0, ice: 0, thunder: 0, wind: 0 }, own, team: [{ k: 'lili', row: 0, col: 1 }, { k: 'xingxing', row: 1, col: 0 }, { k: 'lushu', row: 1, col: 1 }],
-    main: 0, tower: 0, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 10, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 0, vol: .5, spd: 1, manual: 0, fast: 0 } };
+    main: 0, tower: 0, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 10, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
 }
-function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); return; } } catch (e) { } S = newState(); }
+function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } return; } } catch (e) { } S = newState(); }
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
 function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; } }
 // 一只异兽上场时的样子
@@ -2159,11 +2171,17 @@ function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - p
 /* ---------- 主线：三章，每章十关，第十关是首领 ---------- */
 const CH3 = [
   { n: '南山经', sub: '山野成精', hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '尧光之山'], mons: ['yelang', 'yezhu', 'shanxiao', 'shujing', 'huoshu'], boss: 'huahuai', gift: 'jiuwei', mats: ['fire', 'wind'],
-    say: ['南山多怪木，多野兽。成了精的，夜里下山祸害人。', '你是契主：和山海经里的异兽立契，带着它们一座山一座山清过去。'] },
+    say: ['南山多怪木，多野兽。成了精的，夜里下山祸害人。', '你是契主：和山海经里的异兽立契，带着它们一座山一座山清过去。'],
+    bossSay: ['尧光之山。有东西住在洞里，冬天不出来。', '其状如人而彘鬣，名曰猾褢。它一出洞，这一县的人就要被征去服大役。', '趁它还没下山。'],
+    endSay: ['猾褢倒了。洞口的雪地上，一只白狐站着看了很久。', '九条尾巴。它走过来，在你的契书上按了个爪印。', '往西，是西山。'] },
   { n: '西山经', sub: '尸鬼夜行', hills: ['钱来之山', '松果之山', '太华之山', '小华之山', '符禺之山', '石脆之山', '英山', '竹山', '浮山', '钟山'], mons: ['jiangshi', 'zhiren', 'baigu', 'guiya', 'shuigui'], boss: 'gu', gift: 'zheng', mats: ['thunder', 'ice'],
-    say: ['西山道上，入夜就有东西一跳一跳地走。', '符掉了的僵尸、陪葬的纸人、拼得回去的白骨。钟山上还盘着一个鼓。'] },
+    say: ['西山道上，入夜就有东西一跳一跳地走。', '符掉了的僵尸、陪葬的纸人、拼得回去的白骨。钟山上还盘着一个鼓。'],
+    bossSay: ['钟山。山神的儿子叫鼓，人面而龙身。', '他伙同别人杀了葆江，被帝戮在这座山的东面。', '死了也不安分。他一露面，这一带就要大旱。'],
+    endSay: ['鼓散了，山上的旱气也散了。', '章莪山那边跑来一头赤豹：五条尾巴，一只角，叫声像敲石头。', '狰认了你。往北，是北山。'] },
   { n: '北山经', sub: '毒物盘踞', hills: ['单狐之山', '求如之山', '带山', '谯明之山', '涿光之山', '虢山', '丹熏之山', '石者之山', '边春之山', '钩吾之山'], mons: ['dushe', 'hama', 'zhunv', 'shijing', 'guiya'], boss: 'paoxiao', gift: 'huashe', mats: ['wind', 'ice'],
-    say: ['北山多水，多毒物。蛇立起来比人高。', '钩吾之山上的狍鸮，羊身人面，眼睛长在腋下，是食人的。'] }];
+    say: ['北山多水，多毒物。蛇立起来比人高。', '钩吾之山上的狍鸮，羊身人面，眼睛长在腋下，是食人的。'],
+    bossSay: ['钩吾之山。羊身人面，眼睛长在腋下，虎齿人爪。', '名曰狍鸮，是食人。后来的人叫它另一个名字：饕餮。', '它吃东西，从不剩下什么。'],
+    endSay: ['狍鸮倒下的地方，水漫了上来。', '水里游出一条化蛇：人面，豺身，鸟翼，蛇行。', '三部山经走完了。再往东，疫气正从太山上往下漫——那是后面的事。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }
@@ -2225,15 +2243,18 @@ const SND = (() => {
   };
   /* ---- 配乐：五声音阶即兴，古琴拨弦 + 底下一层持续音 + 战鼓 ---- */
   const MODES = {
-    home: { bpm: 64, root: 196, sc: [0, 2, 4, 7, 9], drum: 0, dens: .45 },
-    battle: { bpm: 100, root: 220, sc: [0, 2, 5, 7, 9], drum: 1, dens: .6 },
-    boss: { bpm: 116, root: 164.8, sc: [0, 3, 5, 7, 10], drum: 2, dens: .7 },
+    home: { bpm: 64, root: 196, sc: [0, 2, 4, 7, 9], drum: 0, dens: .45, xiao: 1 },
+    battle: { bpm: 100, root: 220, sc: [0, 2, 5, 7, 9], drum: 1, dens: .6, bass: 1 },
+    boss: { bpm: 116, root: 164.8, sc: [0, 3, 5, 7, 10], drum: 2, dens: .7, bass: 1 },
+    gacha: { bpm: 76, root: 174.6, sc: [0, 2, 4, 7, 9], drum: 0, dens: .55, xiao: 1 },
   };
   let mode = null, timer = 0, next = 0, step = 0, pos = 7, phrase = [];
   const fq = (m, deg) => { const o = Math.floor(deg / 5), d = ((deg % 5) + 5) % 5; return m.root * Math.pow(2, (m.sc[d] + 12 * o) / 12); };
   function pluck(f, at, v) { const t = at, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.setValueAtTime(f * 1.005, t); o.frequency.exponentialRampToValueAtTime(f, t + .08); o2.frequency.value = f * 2; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + 1.6); const g2 = ac.createGain(); g2.gain.value = .25; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(musBus); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7); }
   function pad(f, at, d) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.07, at + d * .3); g.gain.linearRampToValueAtTime(0, at + d); o.connect(g); g.connect(musBus); o.start(at); o.stop(at + d + .05); }
   function drum(at, v, low) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(low ? 90 : 140, at); o.frequency.exponentialRampToValueAtTime(low ? 40 : 70, at + .25); g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.001, at + .35); o.connect(g); g.connect(musBus); o.start(at); o.stop(at + .4); }
+  // 箫：一个长音，起得慢，带一点颤
+  function xiao(f, at, d) { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; l.frequency.value = 5; lg.gain.value = f * .006; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.09, at + d * .25); g.gain.setValueAtTime(.09, at + d * .7); g.gain.linearRampToValueAtTime(0, at + d); o.connect(g); g.connect(musBus); o.start(at); l.start(at); o.stop(at + d + .05); l.stop(at + d + .05); }
   function newPhrase(m) { phrase = []; let p = pos; for (let i = 0; i < 8; i++) { if (Math.random() < m.dens || i === 0) { p += [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)]; p = Math.max(3, Math.min(13, p)); phrase.push(p); } else phrase.push(null); } pos = p; if (Math.random() < .5) phrase[7] = 5; }
   function tick() {
     if (!mode || !ac) return; const m = MODES[mode], beat = 60 / m.bpm / 2;
@@ -2241,6 +2262,8 @@ const SND = (() => {
       const i = step % 8;
       if (i === 0) { newPhrase(m); if (step % 32 === 0) { pad(fq(m, 0), next, beat * 16); pad(fq(m, 3), next, beat * 16); } }
       const n = phrase[i]; if (n != null) pluck(fq(m, n), next, .16 + (i === 0 ? .06 : 0));
+      if (m.xiao && i === 0 && step % 16 === 8) xiao(fq(m, pos + (Math.random() < .5 ? 2 : 0)), next, beat * 7);
+      if (m.bass && (i === 0 || i === 3 || i === 6)) pluck(fq(m, i === 0 ? -5 : i === 3 ? -2 : -3), next, .13);
       if (m.drum && (i === 0 || i === 4)) drum(next, m.drum === 2 ? .5 : .35, true);
       if (m.drum === 2 && (i === 3 || i === 7)) drum(next, .2, false);
       if (m.drum && i === 6 && Math.random() < .4) drum(next, .18, false);
@@ -2770,7 +2793,9 @@ const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join(
 function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear" data-a="set" aria-label="设置">设</button>`; }
 function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv), gacha: S.free > 0 || S.fu >= 10 };
   $('#tabs').innerHTML = [['home', '居', '山海图'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['main', '征', '主线'], ['chal', '塔', '挑战']].map(([k, ch, n]) => `<button data-tab="${k}" class="${TAB === k && !BZ ? 'on' : ''}"><b>${ch}</b>${n}${red[k] ? '<i class="dot"></i>' : ''}</button>`).join(''); }
-function render() { daily3(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
+let MUS = null;   // 战斗里放哪一段
+function tune() { SND.music($('#bt').classList.contains('on') && MUS ? MUS : TAB === 'gacha' && !BZ ? 'gacha' : 'home'); }
+function render() { daily3(); tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
 
 /* ---------- 山海图 ---------- */
 function pageHome(m) {
@@ -2865,23 +2890,26 @@ function clickBench(k) {
   else SEL = { k };
 }
 // 进一关：第一次进这一章先说两句
-function enter(mode, st) { const go = () => { BZ = { mode, st }; SEL = null; if (!S.team.length) S.team = bestTeam(); render(); }; if (mode === 'main' && st.j === 0 && !S.seen['ch' + st.ci]) { S.seen['ch' + st.ci] = 1; save3(); say(CH3[st.ci].say, go); } else go(); }
+function enter(mode, st) { const go = () => { BZ = { mode, st }; SEL = null; if (!S.team.length) S.team = bestTeam(); render(); }; if (mode === 'main' && st.j === 0 && !S.seen['ch' + st.ci]) { S.seen['ch' + st.ci] = 1; save3(); say(CH3[st.ci].say, go); } else if (mode === 'main' && st.j === 9 && !S.seen['bs' + st.ci] && CH3[st.ci].bossSay) { S.seen['bs' + st.ci] = 1; save3(); say(CH3[st.ci].bossSay, go); } else go(); }
 function startFight() {
-  const { mode, st } = BZ;
+  const { mode, st } = BZ; let ending = null;
+  const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main)) : null); return true; } };
+  MUS = st.team.some(s => s.boss) ? 'boss' : 'battle';
   FIGHT3.open(S.team.map(spec3), st, {
     result(win) {
       if (!win) return { html: `<p class="rw">等级不够就去挂机、打秘境；有契印了去进阶；也可以换个站位、换个流派。</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
-      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : winLand(st.mk, st.L), more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : S.tries > 0 && S.land[st.mk] < 10;
+      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : winLand(st.mk, st.L); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci; const more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : S.tries > 0 && S.land[st.mk] < 10;
       const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', matsTxt(o.mats)].filter(Boolean);
       return { html: `<p class="rw">${o.first ? '' : '重打 · '}${bits.join('　')}</p>${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`, btns: `<button class="btn" data-f="back">回去</button>${more ? `<button class="btn red" data-f="next">${mode === 'main' ? '下一关' : mode === 'tower' ? '上一层' : '再往里走'}</button>` : ''}` };
     },
-    next() { const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
-    back() { BZ = null; render(); },
+    next() { if (after('next')) return; const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
+    back() { if (after('back')) return; BZ = null; render(); },
   });
+  tune();
 }
 function openSet() {
   const sw = (k, n, d) => `<div class="mv"><div><b>${n}</b><p>${d}</p></div><button class="hb${S.set[k] ? ' on' : ''}" data-a="sw" data-k="${k}">${S.set[k] ? '开' : '关'}</button></div>`;
-  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">设置</div>${sw('sfx', '音效', '出招、命中、翻牌的声音')}${sw('manual', '手动出招', '轮到我方时自己点招式；关着就是自动')}${sw('fast', '挂机加速 ×30', '试玩用：一分钟当半小时。正式玩请关掉')}
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">设置</div>${sw('sfx', '音效', '出招、命中、翻牌的声音')}${sw('bgm', '配乐', '山海图、召唤、战斗、首领战各一段')}${sw('manual', '手动出招', '轮到我方时自己点招式；关着就是自动')}${sw('fast', '挂机加速 ×30', '试玩用：一分钟当半小时。正式玩请关掉')}
     <div class="mv"><div><b>存档</b><p>换手机、清缓存之前，先把存档抄走</p></div><button class="hb" data-a="exp">导出</button><button class="hb" data-a="imp">导入</button></div><textarea id="savebox" placeholder="导出的存档会出现在这里；要导入就把存档贴进来再点导入"></textarea>
     <div class="mv"><div><b>从头再来</b><p>清掉这个号的所有进度</p></div><button class="hb" data-a="reset">重置</button></div></div><button class="x" data-a="close">合上</button></div>`;
   $('#sheet').classList.add('on');
@@ -2897,7 +2925,7 @@ document.addEventListener('click', e => {
   if (a === 'close') { closeSheet(); render(); }
   else if (a === 'saynext') { if (say.next) say.next(); }
   else if (a === 'set') openSet();
-  else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); openSet(); }
+  else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); if (d.k === 'bgm') tune(); openSet(); }
   else if (a === 'exp') { $('#savebox').value = JSON.stringify(S); $('#savebox').select(); toast('存档在框里了，全选复制走'); }
   else if (a === 'imp') { try { const x = JSON.parse($('#savebox').value); if (x.v !== 3) throw 0; localStorage.setItem(SAVE3, JSON.stringify(x)); load3(); closeSheet(); render(); toast('存档读进来了'); } catch (err) { toast('这段存档读不了'); } }
   else if (a === 'reset') { if (el.dataset.sure) { localStorage.removeItem(SAVE3); load3(); closeSheet(); TAB = 'home'; render(); intro(); } else { el.dataset.sure = 1; el.textContent = '再点一下确认'; } }

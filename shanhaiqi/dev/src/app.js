@@ -9,7 +9,9 @@ const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join(
 function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear" data-a="set" aria-label="设置">设</button>`; }
 function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv), gacha: S.free > 0 || S.fu >= 10 };
   $('#tabs').innerHTML = [['home', '居', '山海图'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['main', '征', '主线'], ['chal', '塔', '挑战']].map(([k, ch, n]) => `<button data-tab="${k}" class="${TAB === k && !BZ ? 'on' : ''}"><b>${ch}</b>${n}${red[k] ? '<i class="dot"></i>' : ''}</button>`).join(''); }
-function render() { daily3(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
+let MUS = null;   // 战斗里放哪一段
+function tune() { SND.music($('#bt').classList.contains('on') && MUS ? MUS : TAB === 'gacha' && !BZ ? 'gacha' : 'home'); }
+function render() { daily3(); tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
 
 /* ---------- 山海图 ---------- */
 function pageHome(m) {
@@ -104,23 +106,26 @@ function clickBench(k) {
   else SEL = { k };
 }
 // 进一关：第一次进这一章先说两句
-function enter(mode, st) { const go = () => { BZ = { mode, st }; SEL = null; if (!S.team.length) S.team = bestTeam(); render(); }; if (mode === 'main' && st.j === 0 && !S.seen['ch' + st.ci]) { S.seen['ch' + st.ci] = 1; save3(); say(CH3[st.ci].say, go); } else go(); }
+function enter(mode, st) { const go = () => { BZ = { mode, st }; SEL = null; if (!S.team.length) S.team = bestTeam(); render(); }; if (mode === 'main' && st.j === 0 && !S.seen['ch' + st.ci]) { S.seen['ch' + st.ci] = 1; save3(); say(CH3[st.ci].say, go); } else if (mode === 'main' && st.j === 9 && !S.seen['bs' + st.ci] && CH3[st.ci].bossSay) { S.seen['bs' + st.ci] = 1; save3(); say(CH3[st.ci].bossSay, go); } else go(); }
 function startFight() {
-  const { mode, st } = BZ;
+  const { mode, st } = BZ; let ending = null;
+  const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main)) : null); return true; } };
+  MUS = st.team.some(s => s.boss) ? 'boss' : 'battle';
   FIGHT3.open(S.team.map(spec3), st, {
     result(win) {
       if (!win) return { html: `<p class="rw">等级不够就去挂机、打秘境；有契印了去进阶；也可以换个站位、换个流派。</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
-      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : winLand(st.mk, st.L), more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : S.tries > 0 && S.land[st.mk] < 10;
+      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : winLand(st.mk, st.L); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci; const more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : S.tries > 0 && S.land[st.mk] < 10;
       const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', matsTxt(o.mats)].filter(Boolean);
       return { html: `<p class="rw">${o.first ? '' : '重打 · '}${bits.join('　')}</p>${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`, btns: `<button class="btn" data-f="back">回去</button>${more ? `<button class="btn red" data-f="next">${mode === 'main' ? '下一关' : mode === 'tower' ? '上一层' : '再往里走'}</button>` : ''}` };
     },
-    next() { const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
-    back() { BZ = null; render(); },
+    next() { if (after('next')) return; const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
+    back() { if (after('back')) return; BZ = null; render(); },
   });
+  tune();
 }
 function openSet() {
   const sw = (k, n, d) => `<div class="mv"><div><b>${n}</b><p>${d}</p></div><button class="hb${S.set[k] ? ' on' : ''}" data-a="sw" data-k="${k}">${S.set[k] ? '开' : '关'}</button></div>`;
-  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">设置</div>${sw('sfx', '音效', '出招、命中、翻牌的声音')}${sw('manual', '手动出招', '轮到我方时自己点招式；关着就是自动')}${sw('fast', '挂机加速 ×30', '试玩用：一分钟当半小时。正式玩请关掉')}
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">设置</div>${sw('sfx', '音效', '出招、命中、翻牌的声音')}${sw('bgm', '配乐', '山海图、召唤、战斗、首领战各一段')}${sw('manual', '手动出招', '轮到我方时自己点招式；关着就是自动')}${sw('fast', '挂机加速 ×30', '试玩用：一分钟当半小时。正式玩请关掉')}
     <div class="mv"><div><b>存档</b><p>换手机、清缓存之前，先把存档抄走</p></div><button class="hb" data-a="exp">导出</button><button class="hb" data-a="imp">导入</button></div><textarea id="savebox" placeholder="导出的存档会出现在这里；要导入就把存档贴进来再点导入"></textarea>
     <div class="mv"><div><b>从头再来</b><p>清掉这个号的所有进度</p></div><button class="hb" data-a="reset">重置</button></div></div><button class="x" data-a="close">合上</button></div>`;
   $('#sheet').classList.add('on');
@@ -136,7 +141,7 @@ document.addEventListener('click', e => {
   if (a === 'close') { closeSheet(); render(); }
   else if (a === 'saynext') { if (say.next) say.next(); }
   else if (a === 'set') openSet();
-  else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); openSet(); }
+  else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); if (d.k === 'bgm') tune(); openSet(); }
   else if (a === 'exp') { $('#savebox').value = JSON.stringify(S); $('#savebox').select(); toast('存档在框里了，全选复制走'); }
   else if (a === 'imp') { try { const x = JSON.parse($('#savebox').value); if (x.v !== 3) throw 0; localStorage.setItem(SAVE3, JSON.stringify(x)); load3(); closeSheet(); render(); toast('存档读进来了'); } catch (err) { toast('这段存档读不了'); } }
   else if (a === 'reset') { if (el.dataset.sure) { localStorage.removeItem(SAVE3); load3(); closeSheet(); TAB = 'home'; render(); intro(); } else { el.dataset.sure = 1; el.textContent = '再点一下确认'; } }

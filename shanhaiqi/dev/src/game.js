@@ -18,9 +18,9 @@ const now3 = () => Date.now(), day3 = () => Math.floor((Date.now() + 7 * 36e5) /
 function newState() {
   const own = {}; for (const k of ['lili', 'xingxing', 'lushu']) own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 };
   return { v: 3, lv: 1, exp: 0, fu: 12, hun: 0, mats: { fire: 0, ice: 0, thunder: 0, wind: 0 }, own, team: [{ k: 'lili', row: 0, col: 1 }, { k: 'xingxing', row: 1, col: 0 }, { k: 'lushu', row: 1, col: 1 }],
-    main: 0, tower: 0, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 10, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 0, vol: .5, spd: 1, manual: 0, fast: 0 } };
+    main: 0, tower: 0, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 10, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
 }
-function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); return; } } catch (e) { } S = newState(); }
+function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } return; } } catch (e) { } S = newState(); }
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
 function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; } }
 // 一只异兽上场时的样子
@@ -56,11 +56,17 @@ function bestTeam() { const ks = Object.keys(S.own).sort((a, b) => power3(b) - p
 /* ---------- 主线：三章，每章十关，第十关是首领 ---------- */
 const CH3 = [
   { n: '南山经', sub: '山野成精', hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '尧光之山'], mons: ['yelang', 'yezhu', 'shanxiao', 'shujing', 'huoshu'], boss: 'huahuai', gift: 'jiuwei', mats: ['fire', 'wind'],
-    say: ['南山多怪木，多野兽。成了精的，夜里下山祸害人。', '你是契主：和山海经里的异兽立契，带着它们一座山一座山清过去。'] },
+    say: ['南山多怪木，多野兽。成了精的，夜里下山祸害人。', '你是契主：和山海经里的异兽立契，带着它们一座山一座山清过去。'],
+    bossSay: ['尧光之山。有东西住在洞里，冬天不出来。', '其状如人而彘鬣，名曰猾褢。它一出洞，这一县的人就要被征去服大役。', '趁它还没下山。'],
+    endSay: ['猾褢倒了。洞口的雪地上，一只白狐站着看了很久。', '九条尾巴。它走过来，在你的契书上按了个爪印。', '往西，是西山。'] },
   { n: '西山经', sub: '尸鬼夜行', hills: ['钱来之山', '松果之山', '太华之山', '小华之山', '符禺之山', '石脆之山', '英山', '竹山', '浮山', '钟山'], mons: ['jiangshi', 'zhiren', 'baigu', 'guiya', 'shuigui'], boss: 'gu', gift: 'zheng', mats: ['thunder', 'ice'],
-    say: ['西山道上，入夜就有东西一跳一跳地走。', '符掉了的僵尸、陪葬的纸人、拼得回去的白骨。钟山上还盘着一个鼓。'] },
+    say: ['西山道上，入夜就有东西一跳一跳地走。', '符掉了的僵尸、陪葬的纸人、拼得回去的白骨。钟山上还盘着一个鼓。'],
+    bossSay: ['钟山。山神的儿子叫鼓，人面而龙身。', '他伙同别人杀了葆江，被帝戮在这座山的东面。', '死了也不安分。他一露面，这一带就要大旱。'],
+    endSay: ['鼓散了，山上的旱气也散了。', '章莪山那边跑来一头赤豹：五条尾巴，一只角，叫声像敲石头。', '狰认了你。往北，是北山。'] },
   { n: '北山经', sub: '毒物盘踞', hills: ['单狐之山', '求如之山', '带山', '谯明之山', '涿光之山', '虢山', '丹熏之山', '石者之山', '边春之山', '钩吾之山'], mons: ['dushe', 'hama', 'zhunv', 'shijing', 'guiya'], boss: 'paoxiao', gift: 'huashe', mats: ['wind', 'ice'],
-    say: ['北山多水，多毒物。蛇立起来比人高。', '钩吾之山上的狍鸮，羊身人面，眼睛长在腋下，是食人的。'] }];
+    say: ['北山多水，多毒物。蛇立起来比人高。', '钩吾之山上的狍鸮，羊身人面，眼睛长在腋下，是食人的。'],
+    bossSay: ['钩吾之山。羊身人面，眼睛长在腋下，虎齿人爪。', '名曰狍鸮，是食人。后来的人叫它另一个名字：饕餮。', '它吃东西，从不剩下什么。'],
+    endSay: ['狍鸮倒下的地方，水漫了上来。', '水里游出一条化蛇：人面，豺身，鸟翼，蛇行。', '三部山经走完了。再往东，疫气正从太山上往下漫——那是后面的事。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }
