@@ -172,3 +172,61 @@ ART.haozhi = quillRig({ c: ['#fbf7ee', '#d8cfc0', '#8e8474'], quill: ['#fbf7ee',
 ART.menghuai = quillRig({ c: ['#8e7e6c', '#56483e', '#2a211c'], quill: ['#c8281a', '#f4a43c'], qL: 23, mask: '#1a1614', snout: -3, nose: '#2a211c', eye: '#f0c030', k: .92, mk: 'rgba(248,230,192,.9)' });
 Object.assign(ART_SCALE, { chenghuang: .88, jiliang: .9, jimeng: .88, haozhi: .9, menghuai: .9 });
 Object.assign(ART_FRAME, { chenghuang: [-8, -18, .98], jiliang: [-4, -22, 1.0], jimeng: [4, -24, 1.0], haozhi: [0, -16, 1.0], menghuai: [2, -10, 1.1] });
+
+/* ================= 第七批：何罗鱼、肥遗、酸与、飞鼠、从从 ================= */
+/* ----- 何罗鱼：一首而十身，其音如吠犬。一个大头，后面散开十条身子 ----- */
+ART.heluo = (s, t) => {
+  const a = s.atk || 0, bob = Math.sin(t * 2.4) * 2.2, Q1 = FX(s, '#f0c890', '#f0b0a0'), Q2 = FX(s, '#c8703a', '#c06a58'), Q3 = FX(s, '#6a2c14', '#7a2a20'), Wt = '#fbf3e0';
+  shadow(-4, 30, 30, 4.6, .16); glow(0, -12, 46, 'rgba(240,170,110,.16)');
+  c.save(); c.translate(a * 9, bob - 12 - a * 2);
+  for (const q of [0, 9, 1, 8, 2, 7, 3, 6, 4, 5]) { const u = q / 9, an = Math.PI + (u - .5) * 1.5, Ln = 56 - Math.abs(u - .5) * 30 + a * 6, wv = Math.sin(t * 3 + q * .9) * 4, ex = 8 + Math.cos(an) * Ln, ey = Math.sin(an) * Ln + wv, p = cPts(10, (u - .5) * 10, 10 + Math.cos(an) * Ln * .4, (u - .5) * 14 + Math.sin(an) * Ln * .3 - wv * .5, 8 + Math.cos(an) * Ln * .75, Math.sin(an) * Ln * .8 + wv, ex, ey, 12);
+    brushP(p, v => W_LEAF(8.4)(v) + 1.6, Q3); brushP(p, W_LEAF(8.4), lgrad(10, 0, ex, ey, [[0, Q1], [.5, Q2], [1, Q3]]));
+    for (const sd of [-1, 1]) brushP(qPts(ex + 3, ey, ex - 4, ey + sd * 5, ex - 9, ey + sd * 7, 5), W_PLUME(5), q % 2 ? '#f08a3a' : '#d8402a');
+    brushP(p.slice(2, 10).map(([x, y]) => [x, y - 1]), W_LEAF(1.2), 'rgba(255,240,210,.5)'); }
+  const hx = 18;
+  c.fillStyle = lgrad(hx - 10, -14, hx + 12, 12, [[0, Q1], [.6, Q2], [1, Q3]]); c.beginPath(); c.moveTo(hx - 12, -12); c.bezierCurveTo(hx, -17, hx + 14, -10, hx + 16, 0); c.bezierCurveTo(hx + 14, 9, hx + 2, 15, hx - 12, 13); c.bezierCurveTo(hx - 7, 4, hx - 7, -4, hx - 12, -12); c.fill();
+  brushP(qPts(hx - 11, -11, hx - 5.6, 0, hx - 11, 12, 8), W_LEAF(2), Q3);
+  yunqi(hx - 1, 4, 4, 2.4, 1, JR, 1.2, 1.1);
+  c.fillStyle = '#5a1810'; c.beginPath(); c.moveTo(hx + 15.6, -1); c.lineTo(hx + 6, 1.4); c.lineTo(hx + 14.4, 4 + a * 5); c.fill(); c.fillStyle = Wt; for (const x of [hx + 9.6, hx + 12.6]) { c.beginPath(); c.moveTo(x - 1, .8); c.lineTo(x + 1, .4); c.lineTo(x + .2, 3.4); c.fill(); }
+  eyeRound(hx + 5.6, -5, 3, s.st ? '#d8d0c0' : '#f8d040', '#140e0c');
+  for (let i = 0; i < 4; i++) tuft(hx - 6 + i * 4, -14 + Math.abs(i - 1.5), -1.8 + i * .14, 8, 3, i % 2 ? Q2 : Q3, .15);
+  brushP(qPts(hx, 10, hx + 2, 18, hx + 9, 15, 6), W_LEAF(3.6), Q2);
+  c.restore(); if (s.st) stunStars(22 + a * 8, -40 + bob, t);
+};
+
+/* ----- 带翼的蛇：酸与、肥遗。P.c 身三色，P.wing 翼的色带，P.legs 几足，P.eyes 这一侧几只眼，P.crest 头上的鬣，P.band 身上的纹 ----- */
+function serpRig(P) {
+  return (s, t) => {
+    const a = s.atk || 0, sw = Math.sin(t * 1.8) * 2.4, [c1, c2, c3] = P.c, L = FX(s, c1, '#ffc8a8'), M = FX(s, c2, '#e8785a'), D = FX(s, c3, '#a03a28'), ST = P.wing, fl = Math.sin(t * 4) * .2 + a * .4, k = P.k || 1;
+    shadow(-4, 30, 36 * k, 5.4);
+    c.save(); c.translate(a * 8, -a * 3); if (k !== 1) { c.translate(0, 30); c.scale(k, k); c.translate(0, -30); }
+    const p = [].concat(cPts(-46, 14, -50, 30, -24, 34, -4, 27, 12), cPts(-4, 27, 14, 21, 14, 8, 2, 4, 9).slice(1), cPts(2, 4, -10, 0, -8, -16 + sw * .4, 8, -22 + sw * .6, 9).slice(1), cPts(8, -22 + sw * .6, 16, -25 + sw, 20 + a * 6, -26 + sw, 26 + a * 10, -24 + sw, 6).slice(1));
+    const n = p.length, wf = u => u < .1 ? 2 + u * 90 : 11 + Math.sin(u * Math.PI) * 3.4 - (u > .85 ? (u - .85) * 22 : 0), [hx, hy] = p[n - 1], W1 = n - 13, W2 = n - 8;
+    for (const i of [W1, W2]) { const [x, y] = p[i]; featherFan(x, y, -1.5 - fl, -.8, 5, 36 - (W2 - i), 8.5, ST); }
+    for (const i of P.legs === 6 ? [3, 5, 7, 9, 11, 13] : P.legs === 3 ? [5, 9, 13] : []) { const [x, y] = p[i]; birdLeg(x, y + 2, x + 2, 25, x + 4, 29.6, P.legC || '#ecbc4c', 2.2); }
+    brushP(p, u => wf(u) + 2.6, D); brushP(p, wf, lgrad(-40, 30, 10, -24, [[0, D], [.5, M], [1, L]]));
+    for (let i = 3; i < n - 4; i += 2) band(p, i, wf(i / n) / 2 - .8, 1.5, P.band || 'rgba(255,246,220,.4)');
+    brushP(p.slice(3, n - 3).map(([x, y]) => [x, y + 2.6]), () => 1.6, 'rgba(255,246,220,.35)');
+    yunqi(p[9][0], p[9][1], 4.4, 2.4, 1, P.mk || JR, 1.2, 1.1);
+    for (const i of [W1, W2]) { const [x, y] = p[i]; featherFan(x, y, -2.3 - fl * 1.2, -.9, 6, 44 - (W2 - i), 10, ST); c.fillStyle = M; c.beginPath(); c.ellipse(x - 1, y - 1, 5.4, 3.6, -.5, 0, TAU); c.fill(); }
+    c.fillStyle = D; c.beginPath(); c.ellipse(hx + 1, hy, 10.4, 7.6, -.1, 0, TAU); c.fill(); c.fillStyle = lgrad(hx - 8, hy - 7, hx + 10, hy + 6, [[0, L], [1, M]]); c.beginPath(); c.ellipse(hx + 1.4, hy - .4, 9.2, 6.4, -.1, 0, TAU); c.fill();
+    if (P.crest) for (let i = 0; i < 5; i++) tuft(hx - 5 + i * 2.4, hy - 5, -2.2 + i * .2 + Math.sin(t * 2 + i) * .06, 9 + (i % 2) * 3, 3, P.crest[i % 2], .12);
+    c.fillStyle = '#5a0f0a'; c.beginPath(); c.moveTo(hx + 10.4, hy + 1); c.lineTo(hx + 2, hy + 2.4); c.lineTo(hx + 9.4, hy + 5 + a * 4.4); c.fill(); c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(hx + 7, hy + 1.8); c.lineTo(hx + 8.8, hy + 1.6); c.lineTo(hx + 8, hy + 5.4); c.fill();
+    brushP(qPts(hx + 10, hy + 3, hx + 16, hy + 4.4 + Math.sin(t * 9) * 2, hx + 21, hy + 2.4, 5), W_TAPER(1.2, .3), '#c8281a');
+    const ne = P.eyes || 1; for (let i = 0; i < ne; i++) eyeRound(hx + 5.6 - i * 4.2, hy - 2.4 - (i % 2) * .8, ne > 1 ? 1.9 : 2.6, s.st ? '#d8d0c0' : (P.eye || '#f8d040'), '#140e0c');
+    if (P.extra) P.extra(s, t, a, hx, hy);
+    c.restore(); if (s.st) stunStars(hx + a * 8, hy - 18, t);
+  };
+}
+// 酸与：如蛇而四翼、六目、三足，其鸣自詨，见则其邑有恐
+ART.suanyu = serpRig({ c: ['#d0b4e8', '#7a4ea8', '#341a54'], wing: [[0, '#341a54'], [.5, '#7a4ea8'], [.85, '#e0c8f0'], [1, '#ffffff']], legs: 3, eyes: 3, eye: '#f8f040', crest: ['#341a54', '#d0b4e8'], legC: '#c8a8e0', mk: 'rgba(240,228,248,.9)' });
+// 肥遗：蛇，六足四翼，见则天下大旱
+ART.feiyi = serpRig({ c: ['#f8cc7a', '#d0701c', '#6a2a0c'], wing: [[0, '#6a2a0c'], [.5, '#d8862a'], [.85, '#f8dc8c'], [1, '#fff6dc']], legs: 6, eye: '#c8281a', band: 'rgba(106,42,12,.55)', crest: ['#c8281a', '#f08a3a'], legC: '#8a4a14', k: 1.04,
+  extra(s, t, a, hx, hy) { glow(hx + 14, hy + 3, 9 + a * 10, 'rgba(255,150,60,.5)'); c.strokeStyle = 'rgba(255,200,120,.5)'; c.lineWidth = 1.1; for (let i = 0; i < 4; i++) { const ph = (t * .5 + i * .25) % 1, x = -36 + i * 20; c.globalAlpha = (1 - ph) * .7; c.beginPath(); c.moveTo(x, 26 - ph * 34); c.quadraticCurveTo(x + 4, 20 - ph * 34, x, 14 - ph * 34); c.stroke(); } c.globalAlpha = 1; } });
+// 飞鼠：如兔而鼠首，以其背飞
+ART.feishu = smallRig({ c: ['#f0e4d0', '#b89e7c', '#6a563c'], head: 'mouse', wing: [[0, '#6a563c'], [.6, '#c8a888'], [1, '#f4dcc4']], fly: 1, eye: '#2a1810', k: .96 });
+// 从从：如犬，六足，其鸣自詨
+ART.congcong = catRig({ c: ['#dccdb4', '#9a8468', '#4a3c2c'], belly: '#f4ead8', tails: 1, tailL: 44, tailC: [[0, '#4a3c2c'], [.6, '#9a8468'], [1, '#f4ead8']], ruff: ['#9a8468', '#dccdb4'], eye: '#3a2410', k: .9, mk: JR,
+  extra(s, t, a) { for (const x of [-9, 4]) { leg(x, 4, x + 4 + a * 3, 16, x - 2 + a * 5, 28.5, 8.6, '#9a8468'); claws(x - 1 + a * 5, 28, .9, '#f4ead8'); } } });
+Object.assign(ART_SCALE, { heluo: .9, suanyu: .9, feiyi: .9, feishu: .9, congcong: .88 });
+Object.assign(ART_FRAME, { heluo: [-10, -24, 1.0], suanyu: [-6, -10, 1.02], feiyi: [-6, -10, 1.0], feishu: [-6, -20, 1.14], congcong: [-4, -12, 1.12] });

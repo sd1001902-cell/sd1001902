@@ -190,3 +190,30 @@ addBeast({ k: 'menghuai', n: '孟槐', py: 'mèng huái', r: 0, spd: 88, mat: 'f
     mv: [{ n: '咬', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
       { n: '赤豪', sh: 'self', cd: 3, d: '竖起赤豪：嘲讽，身上一层盾。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * .22); } },
       { n: '榴榴', sh: 'allies', d: '全队各得一层盾，各一次免控。', fx(X, u, ts) { for (const p of ts) { X.shield(u, p, u.maxhp * .12); p.f.immune = (p.f.immune || 0) + 1; } } }] });
+
+/* ---------- 第七批：何罗鱼、肥遗、酸与、飞鼠、从从 ---------- */
+addBeast({ k: 'heluo', n: '何罗鱼', py: 'hé luó yú', r: 1, spd: 108, mat: 'ice', jing: '北山经', zz: '一首而十身', yuan: '谯明之山，谯水出焉，其中多何罗之鱼，一首而十身，其音如吠犬，食之已痈。' },
+  { ty: 'she', spd: 108, tal: { n: '一首十身', d: '招招都是连打；普攻和技能每打中一下，自己怒气多加 2。' },
+    mv: [{ n: '三身', sh: 'one', d: '三个身子轮着撞正对面那一列最前面的。', fx(X, u, ts) { for (let i = 0; i < 3; i++) { if (!ts[0].alive) break; X.hit(u, ts[0], .36); X.addRage(u, 2); } } },
+      { n: '吠', sh: 'rand', cd: 2, d: '叫一声，六个身子随机各撞一下。', fx(X, u) { for (let i = 0; i < 6; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .34); X.addRage(u, 2); } } },
+      { n: '十身', sh: 'rand', d: '十个身子全撞出去，撞到谁算谁。对面剩得越少，越疼。', fx(X, u) { for (let i = 0; i < 10; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .32, { ult: 1 }); } } }] });
+addBeast({ k: 'feiyi', n: '肥遗', py: 'féi yí', r: 1, spd: 106, mat: 'fire', jing: '西山经', zz: '六足四翼', yuan: '太华之山，有蛇焉，名曰肥遗，六足四翼，见则天下大旱。' },
+  { ty: 'she', spd: 106, tal: { n: '见则大旱', d: '开场让对面全体灼烧。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'burn', 2); } },
+    mv: [{ n: '旱', sh: 'one', mul: .95, add: { burn: 2 }, d: '打正对面那一列最前面的，灼烧。' },
+      { n: '六足', sh: 'col', cd: 2, mul: .9, add: { burn: 2 }, d: '六足踏过一整列，灼烧。' },
+      { n: '天下大旱', sh: 'all', d: '敌方全体受伤；烧着的再挨一下。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .6, { ult: 1 }); if (d.alive && d.st.burn) X.hit(u, d, .45, { ult: 1 }); } } }] });
+addBeast({ k: 'suanyu', n: '酸与', py: 'suān yǔ', r: 1, spd: 104, mat: 'wind', jing: '北山经', zz: '四翼、六目、三足', yuan: '景山，有鸟焉，其状如蛇，而四翼、六目、三足，名曰酸与，其鸣自詨，见则其邑有恐。' },
+  { ty: 'kong', spd: 104, tal: { n: '见则有恐', d: '开场让对面全体攻击降低。', start(X, u) { for (const d of X.foes(u)) X.addSt(u, d, 'down', 2); } },
+    mv: [{ n: '啄', sh: 'one', mul: .9, add: { down: 2 }, d: '打正对面那一列最前面的，攻击降低。' },
+      { n: '六目', sh: 'row', cd: 3, mul: .6, add: { down: 2 }, d: '六只眼睛盯住一排：受伤，攻击降低。' },
+      { n: '其邑有恐', sh: 'all', d: '叫一声自己的名字：敌方全体受伤；攻击已经降低的，吓晕一回合。', fx(X, u, ts) { for (const d of ts) { const dn = d.st.down; X.hit(u, d, .5, { ult: 1 }); if (dn) X.addSt(u, d, 'stun', 1); } } }] });
+addBeast({ k: 'feishu', n: '飞鼠', py: 'fēi shǔ', r: 0, spd: 126, mat: 'wind', jing: '北山经', zz: '以其背飞', yuan: '天池之山，有兽焉，其状如兔而鼠首，以其背飞，其名曰飞鼠。' },
+  { ty: 'xi', spd: 126, tal: { n: '以其背飞', d: '开场抢先出手；每次轮到它，先给自己套一层薄盾。', start(X, u) { u.av *= .3; }, turn(X, u) { X.shield(u, u, u.maxhp * .1); } },
+    mv: [{ n: '咬', sh: 'back', mul: 1, d: '越过前排，咬后排。' },
+      { n: '滑翔', sh: 'backrow', cd: 3, mul: .65, d: '滑过后排，全体受伤。' },
+      { n: '扑', sh: 'low', mul: 2.2, d: '扑向血最少的敌人。' }] });
+addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: 'thunder', jing: '东山经', zz: '如犬，六足', yuan: '栒状之山，有兽焉，其状如犬，六足，其名曰从从，其鸣自詨。' },
+  { ty: 'xi', spd: 122, tal: { n: '六足', d: '六条腿跑得快：每次轮到它，三成机会连着再动一次。', turn(X, u) { if (X.R() < .3) u.f.again = 1; } },
+    mv: [{ n: '咬', sh: 'back', mul: .95, d: '越过前排，咬后排。' },
+      { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
+      { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
