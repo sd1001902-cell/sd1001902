@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.795, .18, .025], pity10: 10, pity60: 60,          // 凡 / 灵 / 神；十抽必出灵，六十抽必出神
-  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, yuqiang: 20, goumang: 20, luanniao: 20, kaiming: 20, qiongqi: 18, zhulong: 18, yinglong: 18, kui: 18 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
+  godW: { fenghuang: 20, dijiang: 20, luwu: 20, yingzhao: 20, zhurong: 20, rushou: 20, zouwu: 20, yuqiang: 20, goumang: 20, luanniao: 20, kaiming: 20, chenghuang: 20, qiongqi: 18, zhulong: 18, yinglong: 18, kui: 18 },   // 神品里各自的份量（不用凑成一百）；四只核心输出更难出
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90], dupHun: [2, 8, 30],
@@ -98,7 +98,15 @@ const CH3 = [
   { n: '海内西经', sub: '疏属之山', hills: ['大泽', '雁门', '高柳', '流沙', '疏属之山', '孟鸟', '赤水', '弱水', '不死树', '昆仑南渊'], mons: ['jiaolong', 'shirou', 'shuniao', 'santou'], elite: 'weichen', boss: 'erfu', gift: 'wuluo', mats: ['thunder', 'fire'],
     say: ['海内西南隅以北。大泽方百里，群鸟在这里生，也在这里换毛。', '疏属之山上绑着一个人：右脚上着桎，两手和头发反捆在树上。他叫危。', '当年他和贰负一起杀了窫窳。帝把他留在了这里。'],
     bossSay: ['昆仑南渊，深三百仞。', '贰负神，人面蛇身。他的刀比他的话快。', '他专挑血最少的下手，打倒一个还要再动一次。护好后排。'],
-    endSay: ['刀落进了渊里。贰负朝疏属之山望了一眼，沉了下去。', '青要山那边传来一阵响，像玉碰着玉。来的是位细腰的女神，颊上有豹纹。', '武罗认了你。昆仑上头，有东西一直在往下看。往北，是海内北经。'] }];
+    endSay: ['刀落进了渊里。贰负朝疏属之山望了一眼，沉了下去。', '青要山那边传来一阵响，像玉碰着玉。来的是位细腰的女神，颊上有豹纹。', '武罗认了你。昆仑上头，有东西一直在往下看。往北，是海内北经。'] },
+  { n: '海内北经', sub: '鬼国', hills: ['蛇巫之山', '犬封国', '鬼国', '帝尧台', '据比之尸', '环狗', '林氏国', '列姑射', '蓬莱山', '从极之渊'], mons: ['guiguo', 'huangou', 'mei', 'dafeng'], elite: 'jubishi', boss: 'bingyi', gift: 'jiliang', mats: ['ice', 'wind'],
+    say: ['海内西北隅以东。这一路，活的少，死了还站着的多。', '鬼国的东西人面一目，打倒了还会再爬起来一回；袜是黑脑袋、竖眼睛，被它盯上的会回头打自己人。', '据比之尸折着脖子、披着头发，少了一只手，就那么立在路当中。'],
+    bossSay: ['从极之渊，深三百仞。', '冰夷人面，乘两龙。河里的事，都归他管。', '他每一轮都要冻住两只，冻着的还要多挨一下。带上不怕冻的，带上能解的。'],
+    endSay: ['两条龙沉回渊底，水面合上了，像什么都没来过。', '犬封国那边跑来一匹白马，朱红的鬃，眼睛像黄金。', '吉量认了你。它驮着谁，谁就先动。往里，是海内经。'] },
+  { n: '海内经', sub: '幽都之山', hills: ['朝云之国', '不死之山', '肇山', '都广之野', '苗民', '九丘', '蛇山', '大玄之山', '幽都之山', '雷泽'], mons: ['xuanshe', 'xuanbao', 'xuanhu', 'xuanhuli'], elite: 'yanwei', boss: 'leishen', gift: 'jimeng', mats: ['thunder', 'ice'],
+    say: ['北海之内有山，名曰幽都。黑水从那里流出来。', '山上的东西全是黑的：玄蛇、玄豹、玄虎，还有一条尾巴蓬蓬的玄狐。', '苗民那里有个神叫延维，人首蛇身，左右各一个头，穿紫衣。哪位人主得了它，就能称霸天下。'],
+    bossSay: ['雷泽。水是静的，天是响的。', '雷泽中有雷神，龙身而人头，鼓其腹则雷。', '他拍一下肚皮落一道雷，大招会把后排劈晕。带上不会晕的。'],
+    endSay: ['最后一声雷滚远了。雷神摸了摸肚皮，沉进泽里。', '光山上起了一阵风雨，风雨里走出一个人身龙首的神。', '计蒙认了你。海内走完了，再往外，是大荒。'] }];
 const MAIN_N = CH3.length * 10;
 // 把一串妖物摆成敌阵：盾和近战在前，其余在后
 function foeTeam(ks, extra) { const fr = ks.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = ks.filter(k => !fr.includes(k)); while (fr.length > 3) bk.push(fr.pop()); while (bk.length > 3) fr.push(bk.pop()); const cols = [1, 0, 2]; return fr.map((k, i) => ({ k, row: 0, col: cols[i] })).concat(bk.map((k, i) => ({ k, row: 1, col: cols[i] }))).map(t => Object.assign(t, extra && extra[t.k])); }

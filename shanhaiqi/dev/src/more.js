@@ -163,3 +163,30 @@ addBeast({ k: 'hujiao', n: '虎蛟', py: 'hǔ jiāo', r: 0, spd: 106, mat: 'ice'
     mv: [{ n: '咬', sh: 'one', d: '咬正对面那一列最前面的，尾巴再抽它身后那只。', fx(X, u, ts) { const d = ts[0]; X.hit(u, d, 1.05); const b = X.foes(u).find(v => v.col === d.col && v.row > d.row); if (b) X.hit(u, b, .55); } },
       { n: '甩尾', sh: 'row', cd: 3, mul: .75, d: '蛇尾横扫一排。' },
       { n: '翻江', sh: 'col', mul: 1.5, add: { frz: 2 }, d: '顺着一列翻过去，全部冰冻。' }] });
+
+/* ---------- 第六批：乘黄、吉量、计蒙、豪彘、孟槐 ---------- */
+addBeast({ k: 'chenghuang', n: '乘黄', py: 'chéng huáng', r: 2, spd: 110, mat: 'wind', jing: '海外西经', zz: '如狐，背上有角', yuan: '白民之国在龙鱼北，白身被发。有乘黄，其状如狐，其背上有角，乘之寿二千岁。' },
+  { ty: 'fu', spd: 110, tal: { n: '寿二千岁', d: '队友里头一个倒下的，等轮到乘黄时把他驮回来，带四成气血。每场一次。', turn(X, u) { if (!u.f.rv) { const d = X.dead(u)[0]; if (d) { u.f.rv = 1; X.E({ e: 'talent', u: u.id, n: '寿二千岁' }); X.revive(d, .4); } } } },
+    mv: [{ n: '尾扫', sh: 'one', mul: .85, d: '打正对面那一列最前面的。' },
+      { n: '延寿', sh: 'allies', cd: 3, d: '全队回一口血，攻击提高。', fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 1.6); X.addSt(u, p, 'up', 2); } } },
+      { n: '乘之', sh: 'allies', d: '全队回血，各得一层盾，怒气各加 15。', fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 2.6); X.shield(u, p, u.maxhp * .14); if (p !== u) X.addRage(p, 15); } } }] });
+addBeast({ k: 'jiliang', n: '吉量', py: 'jí liáng', r: 1, spd: 120, mat: 'fire', jing: '海内北经', zz: '缟身朱鬣', yuan: '犬封国有文马，缟身朱鬣，目若黄金，名曰吉量，乘之寿千岁。' },
+  { ty: 'fu', spd: 120, tal: { n: '乘之', d: '每次轮到它，让我方攻击最高的队友往前赶一截。', turn(X, u) { const L = X.pals(u).filter(p => p !== u); if (L.length) X.pull(L.reduce((a, b) => a.atk >= b.atk ? a : b), .25); } },
+    mv: [{ n: '踢', sh: 'one', mul: .85, d: '打正对面那一列最前面的。' },
+      { n: '千里', sh: 'allies', cd: 3, d: '驮起攻击最高的队友：让他马上出手，攻击提高。', fx(X, u, ts) { const L = ts.filter(p => p !== u); if (!L.length) return; const p = L.reduce((a, b) => a.atk >= b.atk ? a : b); X.addSt(u, p, 'up', 2); X.pull(p, 1); } },
+      { n: '寿千岁', sh: 'allies', d: '攻击最高的队友怒气加 50，其余各加 15；全队回一口血。', fx(X, u, ts) { const L = ts.filter(p => p !== u), top = L.length ? L.reduce((a, b) => a.atk >= b.atk ? a : b) : null; for (const p of ts) { X.heal(u, p, u.atk * 1.6); if (p !== u) X.addRage(p, p === top ? 50 : 15); } } }] });
+addBeast({ k: 'jimeng', n: '计蒙', py: 'jì méng', r: 1, spd: 102, mat: 'ice', jing: '中山经', zz: '人身而龙首', yuan: '光山，神计蒙处之，其状人身而龙首，恒游于漳渊，出入必有飘风暴雨。' },
+  { ty: 'she', spd: 102, tal: { n: '飘风暴雨', d: '每次轮到它，先落一阵风雨：打对面随便一只一下，把它往后推一截。', turn(X, u) { const L = X.foes(u); if (L.length) { const d = L[Math.floor(X.R() * L.length)]; X.hit(u, d, .35); if (d.alive) X.push(d, .25); } } },
+    mv: [{ n: '飘风', sh: 'col', mul: .8, d: '一阵风贯穿一整列。' },
+      { n: '暴雨', sh: 'row', cd: 3, mul: .75, add: { frz: 2 }, d: '暴雨浇过一排，全部冰冻。' },
+      { n: '漳渊', sh: 'all', d: '漳渊的水翻上来：敌方全体受伤，出手推后。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .7, { ult: 1 }); if (d.alive) X.push(d, .3); } } }] });
+addBeast({ k: 'haozhi', n: '豪彘', py: 'háo zhì', r: 0, spd: 84, mat: 'thunder', jing: '西山经', zz: '如豚而白毛', yuan: '竹山，有兽焉，其状如豚而白毛，毛大如笄而黑端，名曰豪彘。' },
+  { ty: 'dun', spd: 84, tal: { n: '毛如笄', d: '一身硬毛：谁打它，谁挨三成反伤。一直有。', start(X, u) { X.addSt(u, u, 'thorn', 99); } },
+    mv: [{ n: '拱', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
+      { n: '竖毛', sh: 'self', cd: 3, d: '嘲讽，身上一层盾。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * .2); } },
+      { n: '射毛', sh: 'all', mul: .5, add: { brk: 2 }, d: '硬毛射出去：敌方全体受伤、破甲。' }] });
+addBeast({ k: 'menghuai', n: '孟槐', py: 'mèng huái', r: 0, spd: 88, mat: 'fire', jing: '北山经', zz: '赤豪，可以御凶', yuan: '谯明之山，有兽焉，其状如貆而赤豪，其音如榴榴，名曰孟槐，可以御凶。' },
+  { ty: 'dun', spd: 88, tal: { n: '御凶', d: '首领打它，伤害少三成半。', hurt: (d, a) => a.boss ? .65 : 1 },
+    mv: [{ n: '咬', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
+      { n: '赤豪', sh: 'self', cd: 3, d: '竖起赤豪：嘲讽，身上一层盾。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * .22); } },
+      { n: '榴榴', sh: 'allies', d: '全队各得一层盾，各一次免控。', fx(X, u, ts) { for (const p of ts) { X.shield(u, p, u.maxhp * .12); p.f.immune = (p.f.immune || 0) + 1; } } }] });

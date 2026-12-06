@@ -11,7 +11,7 @@ const FIGHT3 = (() => {
   const sleep = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms / spd));
   const ease = k => 1 - Math.pow(1 - k, 3), rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
   // 体型：有大有小。没写的按 0.95
-  const SIZE3 = { kaiming: 1.14, ershu: .84, wuluo: .98, lei: .86, hujiao: .98, xiniu: 1.02, xiaoyang: 1.04, bashe: 1.16, weichen: 1.04, erfu: 1.1, luoluo: 1, xiangliu: 1.2, shebishi: 1, tianwu: 1.05, yuqiang: 1.06, goumang: 1.04, luanniao: 1.02, qinggeng: .84, qiezhi: .9, shusi: .88, quru: .88, tianma: .94, yanhuo: 1, zaochi: 1.05, bingfeng: 1, xingtian: 1.05, zhurong: 1.1, rushou: 1.1, zouwu: 1.12, mengji: .95, jiao: .92, xibian: .88, bo: 1.04, shuima: .98, yingzhao: 1.08, zhuyan: 1, fuzhu: 1, wenyao: .86, dangkang: 1, baiyuan: .9, conglong: .92, changyou: .9, mafu: 1, jiaochong: 1.05, zhi: 1, tulou: 1, zhuhuai: 1.02, heyu: 1, yinglong: 1.14, kui: 1.1, luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .92, gudiao: .9, jiuwei: .92, bifang: .82, dijiang: .8, lushu: 1.02, lili: 1, guanguan: .84, jingwei: .82, manman: .86, xingxing: .9, jufu: .9, huashe: .98, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
+  const SIZE3 = { chenghuang: 1.04, jiliang: 1.02, jimeng: 1, haozhi: .98, menghuai: .92, jubishi: 1.04, bingyi: 1.08, yanwei: 1.06, leishen: 1.12, kaiming: 1.14, ershu: .84, wuluo: .98, lei: .86, hujiao: .98, xiniu: 1.02, xiaoyang: 1.04, bashe: 1.16, weichen: 1.04, erfu: 1.1, luoluo: 1, xiangliu: 1.2, shebishi: 1, tianwu: 1.05, yuqiang: 1.06, goumang: 1.04, luanniao: 1.02, qinggeng: .84, qiezhi: .9, shusi: .88, quru: .88, tianma: .94, yanhuo: 1, zaochi: 1.05, bingfeng: 1, xingtian: 1.05, zhurong: 1.1, rushou: 1.1, zouwu: 1.12, mengji: .95, jiao: .92, xibian: .88, bo: 1.04, shuima: .98, yingzhao: 1.08, zhuyan: 1, fuzhu: 1, wenyao: .86, dangkang: 1, baiyuan: .9, conglong: .92, changyou: .9, mafu: 1, jiaochong: 1.05, zhi: 1, tulou: 1, zhuhuai: 1.02, heyu: 1, yinglong: 1.14, kui: 1.1, luwu: 1.14, qiongqi: 1.12, zhulong: 1.14, xuangui: 1, fenghuang: 1, zheng: .92, gudiao: .9, jiuwei: .92, bifang: .82, dijiang: .8, lushu: 1.02, lili: 1, guanguan: .84, jingwei: .82, manman: .86, xingxing: .9, jufu: .9, huashe: .98, gonggong: 1.5, paoxiao: .98, huahuai: .9, fei: .98, jiufeng: .95, gu: .85 };
   const MELEE = { dun: 1, zhan: 1, xi: 1 }, INKC = 'rgba(27,21,17,.9)', FIVE = ['#d9482f', '#efd58c', '#3f9a78', '#3f93b4', '#f4ecd9'], PHX = [[0, '#9c2010'], [.38, '#e4492b'], [.72, '#f6c452'], [1, '#fff3d0']];
 
   function paintBg() {
@@ -381,6 +381,29 @@ const FIGHT3 = (() => {
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .62, near(a, [t.x, t.y]), .5, 30); fxJaws(bx(t), by(t), .55 * t.sc, '#6a3a10'); let n = 0; hitFx = d => { if (n++) { fxLash(a.x, by(a), bx(d), by(d), '#d8862a', '#f8cc7a'); return 120; } }; await sleep(110); },
       async (a, ts) => { await go(a, 'spin', .8, near(a, cen(ts), 64), .36); shake = .16; fxSweep(ts[0].y, ts[0].sc, ['#d8862a', '#f8cc7a', '#4b9fbd'], 7, dirX(a)); await sleep(130); },
       async (a, ts) => { const f = ts[ts.length - 1], p = near(a, [ts[0].x, ts[0].y]); fxDim(1.1); fxBreath(a.x, a.y - 6, f.x, f.y - 6, '#4b9fbd', '#f4fbff'); await go(a, 'charge', .8, p, .4); shake = .26; fxFlood(ts[0].u.side, dirX(a), .9); for (const t of ts) fxHit(bx(t), by(t), '#4b9fbd', 1.2); }],
+  });
+  /* ---------- 第六批五只 ---------- */
+  Object.assign(CH, {
+    chenghuang: [ // 乘黄：尾巴一扫；背上的角亮起来；驮着全队绕一圈
+      async (a, ts) => { const t = ts[0]; await go(a, 'charge', .54, near(a, [t.x, t.y]), .4); fxSlash(bx(t), by(t), ang(a, t), '#f4d27a'); fxHit(bx(t), by(t), '#f4d27a', 1); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#f4d27a'); await go(a, 'cast', .8, null, .65, 16); for (const t of ts) { fxPillar(t.x, t.y, '#f4d27a', .7, .7); fxRing(bx(t), by(t), 'rgba(222,93,62,.9)', 26); } await sleep(200); },
+      async (a, ts) => { fxDim(1.5); fxFlash('#fff6dc', .3); fxCircle(a.x, a.y, 1.9, H3.jinL, 1.4); await go(a, 'cast', 1.1, null, .6, 40); for (const t of ts) { fxShell(bx(t), by(t), 1.1 * t.sc); fxSong(t.x, t.y - 6, '#f4d27a', 7); } await sleep(220); }],
+    jiliang: [ // 吉量：踢一脚；驮起一个队友，一道红影；长嘶一声，全队脚下生风
+      async (a, ts) => { const t = ts[0]; await go(a, 'charge', .54, near(a, [t.x, t.y]), .4); shake = .1; fxHit(bx(t), by(t), '#d8402a', 1); },
+      async (a, ts) => { const L = ts.filter(v => v !== a), p = L.length ? L.reduce((x, y) => x.u.atk >= y.u.atk ? x : y) : a; fxSpeed(a.x, a.y, p.x, p.y); await go(a, 'charge', .6, near(a, [p.x, p.y], 30), .45); fxRing(p.x, p.y, 'rgba(222,93,62,.95)', 40); fxPillar(p.x, p.y, '#d8402a', .8, .6); await sleep(160); },
+      async (a, ts) => { fxDim(1.2); fxCircle(a.x, a.y, 1.7, '#d8402a', 1.2); await go(a, 'rear', .95, null, .55); fxSound(a.x, by(a), -Math.PI / 2, '#fff6dc', 6, 260); for (const t of ts) { fxRing(t.x, t.y, 'rgba(236,188,76,.95)', 32); fxSong(t.x, t.y - 6, '#ecbc4c', 5); } await sleep(200); }],
+    jimeng: [ // 计蒙：一阵风贯过去；抬手一场暴雨；漳渊的水翻上来
+      async (a, ts) => { const f = ts[ts.length - 1]; await go(a, 'cast', .66, null, .6, 10); fxBreath(a.x, by(a) - 10, f.x, by(f), '#2f9a92', '#e8f4f0'); await sleep(190); for (const t of ts) fxHit(bx(t), by(t), '#2f9a92', .9); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#4b9fbd'); await go(a, 'cast', .8, null, .65, 16); fxRain(ts[0].u.side, '#4b9fbd', '#f4fbff', 14); await sleep(300); shake = .14; for (const t of ts) fxRing(bx(t), by(t), 'rgba(244,251,255,.95)', 28); },
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.6); fxCircle(a.x, a.y, 1.9, '#2f9a92', 1.5); await go(a, 'cast', 1.15, null, .55, 40); fxStorm(sd, 1.2); fxFlood(sd, dirX(a), 1.1); await sleep(420); shake = .4; fxFlash('#a8dcec', .3); }],
+    haozhi: [ // 豪彘：拱；毛全竖起来；一身硬毛射出去
+      async (a, ts) => { const t = ts[0]; await go(a, 'charge', .56, near(a, [t.x, t.y]), .4); shake = .12; fxHit(bx(t), by(t), '#f4efe6', 1.1); },
+      async a => { fxCircle(a.x, a.y, 1.3, '#f4efe6'); await go(a, 'rear', .7, null, .6); shake = .14; fxShell(a.x, by(a), 1.2 * a.sc); for (let i = 0; i < 8; i++) fxSlash(a.x + Math.cos(i * .785) * 26, by(a) + Math.sin(i * .785) * 20, i * .785, '#f4efe6'); await sleep(160); },
+      async (a, ts) => { fxDim(1.2); await go(a, 'spin', .9, null, .4); shake = .3; ts.forEach((t, i) => fxShot(a.x, by(a), bx(t), by(t), '#f4efe6', '#1a1614', .2, 1, i * .05)); await sleep(300); for (const t of ts) fxHit(bx(t), by(t), '#f4efe6', 1); }],
+    menghuai: [ // 孟槐：咬；赤豪竖起来；榴榴一叫，全队身上一层红光
+      async (a, ts) => { const t = ts[0]; await go(a, 'leap', .6, near(a, [t.x, t.y]), .5, 30); fxJaws(bx(t), by(t), .5 * t.sc, '#2a211c'); await sleep(100); },
+      async a => { fxCircle(a.x, a.y, 1.3, '#d8402a'); await go(a, 'rear', .7, null, .6); shake = .14; fxShell(a.x, by(a), 1.2 * a.sc); fxRing(a.x, a.y, 'rgba(216,64,42,.95)', 50); await sleep(160); },
+      async (a, ts) => { fxDim(1.1); fxCircle(a.x, a.y, 1.7, '#d8402a', 1.1); await go(a, 'rear', .9, null, .55); fxSound(a.x, by(a), -Math.PI / 2, '#f4a43c', 5, 220); for (const t of ts) { fxShell(bx(t), by(t), 1 * t.sc); fxRing(bx(t), by(t), 'rgba(216,64,42,.9)', 26); } await sleep(200); }],
   });
   // 没单独排过的：按类型给个像样的
   async function basic(a, ts, e) {
