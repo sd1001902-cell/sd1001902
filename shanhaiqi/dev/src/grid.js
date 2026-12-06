@@ -10,8 +10,8 @@ const ST3 = {
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 400, atk: 19, def: 27 }, zhan: { hp: 265, atk: 31, def: 16 }, she: { hp: 215, atk: 33, def: 12 }, xi: { hp: 220, atk: 33, def: 12 }, kong: { hp: 240, atk: 26, def: 14 }, fu: { hp: 245, atk: 24, def: 14 } };
-const RARM = [1, 1.32, 1.75, 2.2];   // 凡、灵、仙、神
-function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * Math.pow(1.12, sp.adv || 0); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m, def: tb.def * m, spd: kit.spd }; }
+const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
+function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * Math.pow(1.12, sp.adv || 0); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m * (sp.atkx || 1), def: tb.def * m, spd: kit.spd * (sp.spdx || 1) }; }   // atkx、spdx：归墟的天象用
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };

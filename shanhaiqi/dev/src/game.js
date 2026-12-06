@@ -5,7 +5,7 @@ const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
   godW: { qiongqi: 1, kui: 1, zhulong: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品只有这六只：两战、一射、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
-  idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
+  idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90, 300], dupHun: [2, 8, 30, 120],
   slMax: 5, slCost: l => 5 + l * 5,
 };
@@ -22,7 +22,7 @@ function newState() {
 }
 function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } return; } } catch (e) { } S = newState(); }
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
-function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; } }
+function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; } if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
 // 一只异兽上场时的样子
 const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl });
 const power3 = k => { const o = S.own[k], st = gridStats({ k, lv: S.lv, adv: o.adv }); return Math.round((st.hp / 6 + st.atk * 2 + st.def) * (1 + .05 * (o.sl[0] + o.sl[1] + o.sl[2]))); };
@@ -126,19 +126,39 @@ function mainStage(i) {
   const flank = () => { const L = C.mons.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : C.mons, ci >= 8 ? 2 : ci >= 3 ? 1 : 0, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };   // 第四章起首领、精英身边多站一个，第九章起两个
   const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), flank(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2(), flank()) : foeTeam(pickN(C.mons, ci < 2 ? Math.min(5, 3 + Math.floor(j / 3)) : Math.min(6, 3 + Math.floor(j / 2)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + Math.min(ci, 4) * .25 + Math.max(0, ci - 4) * .1) * (elite && !C.elite ? 1.3 : 1),   // 血量倍数：前五章每章加 0.25，往后每章加 0.1
-    rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
+    rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 15 : elite ? 5 : 2, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
 }
 function winMain(i) { const st = mainStage(i), first = i === S.main, R = st.rew, out = { first, exp: Math.round(R.exp * (first ? 1 : .3)), fu: first ? R.fu : 0, hun: first ? R.hun : 0, gift: null };
   out.mats = addMats(first ? R.mat : 1, CH3[st.ci].mats); S.fu += out.fu; S.hun += out.hun; if (first) { S.main++; if (R.gift) { if (!S.own[R.gift]) S.own[R.gift] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else S.own[R.gift].yin++; out.gift = R.gift; } }
   out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 不周山：三十层 ---------- */
-const TOWER_N = 30, TOWER_BOSS = { 9: 'fei', 19: 'jiufeng', 29: 'gonggong' }, ALL_MON = Object.keys(MONS);
-function towerStage(f) { const r = rng(f * 977 + 3), bk = TOWER_BOSS[f], lv = 10 + Math.round(f * 1.5);
-  const team = bk ? [{ k: bk, row: 0, col: 1, hpx: 3.2, boss: 1 }].concat(pickN(ALL_MON.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }))) : foeTeam(pickN(ALL_MON, 5, r));
-  return { f, boss: !!bk, lv, title: `不周山 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: 1, hpx: 1.8 + f * .02, rew: { fu: bk ? 10 : 1, hun: bk ? 25 : 4, exp: 80 + f * 30 } }; }
+const TOWER_N = 300, ALL_MON = Object.keys(MONS), T_BOSS = ['huahuai', 'gu', 'paoxiao', 'fei', 'jiaochong', 'zaochi', 'xingtian', 'xiangliu', 'tianwu', 'bashe', 'erfu', 'bingyi', 'leishen', 'chiyou', 'jiufeng', 'gonggong'], T_ELITE = Object.keys(ELITES).filter(k => !ELITES[k][11]);
+const flankOf = (r, n, pool) => { const L = pool.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : pool, n, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };
+const back2Of = (r, pool) => { const L = pool.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'); return pickN(L.length ? L : pool, 2, r).map((k, q) => ({ k, row: 1, col: q * 2 })); };
+// 不周山：三百层。前三十层照旧；往上每十层一个首领、逢五一个精英，一百九十层妖物满级，再往上靠倍数涨
+function towerStage(f) {
+  const r = rng(f * 977 + 3), boss = f % 10 === 9, pool = f < 30 ? ALL_MON.slice(0, 30) : ALL_MON;
+  const bk = !boss ? null : f === 9 ? 'fei' : f === 19 ? 'jiufeng' : f === 29 ? 'gonggong' : T_BOSS[Math.floor(f / 10) % T_BOSS.length], ek = f % 10 === 4 && f >= 30 ? T_ELITE[Math.floor(f / 10) % T_ELITE.length] : null;
+  const lv = f < 30 ? 10 + Math.round(f * 1.5) : Math.min(100, 55 + Math.round((f - 30) * .28)), adv = f < 30 ? 0 : Math.min(5, 1 + Math.floor((f - 30) / 40)), mul = f > 190 ? 1 + (f - 190) * .0035 : 1, nf = f < 30 ? 0 : f < 110 ? 1 : 2;
+  const team = (bk ? [{ k: bk, row: 0, col: 1, hpx: 3.2, boss: 1 }].concat(back2Of(r, pool), flankOf(r, nf, pool)) : ek ? [{ k: ek, row: 0, col: 1, hpx: 2 }].concat(back2Of(r, pool), flankOf(r, nf, pool)) : foeTeam(pickN(pool, f < 10 ? 5 : 6, r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  return { f, boss: !!bk, elite: !!ek, lv, title: `不周山 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul, hpx: 1.8 + Math.min(f, 100) * .012, rew: { fu: bk ? 12 : ek ? 4 : 2, hun: bk ? 25 : 4, exp: 80 + f * 30 } }; }
 function winTower(f) { const st = towerStage(f), first = f === S.tower, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.tower++; S.fu += out.fu; S.hun += out.hun; } out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 秘境：四处，各十层，掉进阶和升技能用的材料 ---------- */
 const LAND3 = { fire: ['丹穴', ['huoshu', 'yelang', 'shanxiao', 'yezhu']], ice: ['弱水', ['shuigui', 'shujing', 'baigu', 'guiya']], thunder: ['雷泽', ['zhunv', 'shijing', 'yelang', 'guiya']], wind: ['风穴', ['dushe', 'hama', 'jiangshi', 'zhiren']] };
+/* ---------- 归墟：没有底。每下一重妖物强一点，带「天象」；每五重一个首领 ---------- */
+const AFFIX = [['狂', '妖物怒气起手六成', { rage: 60 }], ['坚', '妖物气血多五成', { hpx: 1.5 }], ['疾', '妖物出手快两成', { spdx: 1.2 }], ['凶', '妖物攻击高两成半', { atkx: 1.25 }]];
+function abyssStage(d) {
+  const r = rng(d * 613 + 11), boss = d % 5 === 4, lv = Math.min(100, 40 + Math.round(d * .6)), adv = Math.min(5, Math.floor(d / 20)), mul = d > 100 ? 1 + (d - 100) * .01 : 1, afs = [AFFIX[d % 4]].concat(d >= 20 && Math.floor(d / 4) % 4 !== d % 4 ? [AFFIX[Math.floor(d / 4) % 4]] : []);
+  const bk = boss ? T_BOSS[Math.floor(r() * T_BOSS.length)] : null, ek = T_ELITE[Math.floor(r() * T_ELITE.length)];
+  const team = (bk ? [{ k: bk, row: 0, col: 1, hpx: 3, boss: 1 }, { k: ek, row: 1, col: 1, hpx: 1.2 }].concat(back2Of(r, ALL_MON), flankOf(r, 2, ALL_MON)) : foeTeam(pickN(ALL_MON, 6, r))).map(t => { const o = Object.assign(t, { adv, sl: [adv, adv, adv] }); for (const [, , m] of afs) for (const kk in m) o[kk] = kk === 'hpx' ? (o.hpx || 1) * m.hpx : m[kk]; return o; });
+  return { d, boss: !!bk, lv, title: `归墟 · 第${cnNum(d + 1)}重`, n: `第${cnNum(d + 1)}重`, afs, team, mul, hpx: 2, rew: { fu: boss ? 10 : 2, hun: boss ? 20 : 5, exp: 300 + d * 60 } }; }
+function winAbyss(d) { const st = abyssStage(d), first = d === S.abyss, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.abyss++; S.fu += out.fu; S.hun += out.hun; } out.ups = addExp(out.exp); save3(); return out; }
+/* ---------- 悬赏：每天三张榜，一易一中一难。首领从打过的章节里挑，等级跟着契主走 ---------- */
+function bountyStage(i) {
+  const r = rng(S.day * 31 + i * 7 + 1), nc = Math.max(1, Math.min(CH3.length, Math.floor(S.main / 10))), C = CH3[Math.floor(r() * nc)], lv = Math.max(5, S.lv + [-3, 0, 2][i]), adv = Math.min(5, Math.floor(nc / 3) + (i === 2 ? 1 : 0));
+  const team = [{ k: C.boss, row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, C.mons), i ? flankOf(r, i, C.mons) : [], i === 2 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  return { bi: i, boss: 1, lv, title: `${BK[C.boss].n} · 悬赏`, n: ['易', '中', '难'][i], team, mul: [.9, 1, 1.12][i], hpx: 1.8, rew: { fu: [3, 5, 8][i], hun: [5, 10, 20][i], exp: Math.round(G3.expNeed(Math.min(99, S.lv)) * [.15, .25, .4][i]) } }; }
+function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.bounty[i] = 1; S.fu += out.fu; S.hun += out.hun; } out.ups = addExp(out.exp); save3(); return out; }
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = 4 + L * 4; return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: 1, hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
 function sweepLand(mk) { const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }

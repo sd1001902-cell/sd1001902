@@ -32,7 +32,7 @@ async def main():
         await pg.click('[data-tab=beast]'); await pg.wait_for_timeout(900); await pg.screenshot(path=OUT + '/g_beast.png')
         await pg.click('.card:not(.no)'); await pg.wait_for_timeout(300); await pg.click('[data-a=adv]'); await pg.wait_for_timeout(200); await pg.click('[data-a=sk]'); await pg.wait_for_timeout(200); await pg.screenshot(path=OUT + '/g_card.png'); await pg.click('[data-a=close]')
         await pg.evaluate("S.main=12;save3()"); await pg.click('[data-tab=chal]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/g_chal.png')
-        await pg.click('[data-a=land]'); await pg.wait_for_timeout(200); await pg.click('[data-a=fight]'); await pg.wait_for_timeout(500); await pg.click('[data-f=skip]'); await pg.wait_for_selector('#res.on', timeout=20000); print('land', await pg.inner_text('#res .big'))
+        await pg.click('[data-a=cht][data-k=land]'); await pg.wait_for_timeout(200); await pg.click('[data-a=land]'); await pg.wait_for_timeout(200); await pg.click('[data-a=fight]'); await pg.wait_for_timeout(500); await pg.click('[data-f=skip]'); await pg.wait_for_selector('#res.on', timeout=20000); print('land', await pg.inner_text('#res .big'))
         await pg.click('[data-f=back]' if await pg.is_visible('[data-f=back]') else '[data-f=bz]'); await pg.wait_for_timeout(200)
         if await pg.is_visible('[data-a=bzback]'): await pg.click('[data-a=bzback]')
         await pg.click('[data-tab=home]'); await pg.wait_for_timeout(300); await pg.click('[data-a=idle]'); await pg.click('[data-a=set]'); await pg.wait_for_timeout(200); await pg.click('[data-a=exp]'); await pg.click('[data-a=close]')

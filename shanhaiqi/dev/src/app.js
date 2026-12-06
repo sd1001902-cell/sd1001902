@@ -7,11 +7,11 @@ const dots = n => '●'.repeat(n) + '○'.repeat(G3.advMax - n);
 const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join('　');
 
 function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear" data-a="set" aria-label="设置">设</button>`; }
-function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv), gacha: S.free > 0 || S.fu >= 10 };
+function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv), gacha: S.free > 0 || S.fu >= 10, chal: S.main >= 10 && (S.bounty || []).some(x => !x) };
   $('#tabs').innerHTML = [['home', '居', '山海图'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['main', '征', '主线'], ['chal', '塔', '挑战']].map(([k, ch, n]) => `<button data-tab="${k}" class="${TAB === k && !BZ ? 'on' : ''}"><b>${ch}</b>${n}${red[k] ? '<i class="dot"></i>' : ''}</button>`).join(''); }
 let MUS = null;   // 战斗里放哪一段
 function tune() { SND.music($('#bt').classList.contains('on') && MUS ? MUS : TAB === 'gacha' && !BZ ? 'gacha' : 'home'); }
-function render() { daily3(); tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
+function render() { daily3(); if (S.signT) { S.signT = 0; save3(); setTimeout(() => toast(`新的一天：签到灵符 +${G3.signFu}，悬赏换了三张新榜`), 400); } tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
 
 /* ---------- 山海图 ---------- */
 function pageHome(m) {
@@ -19,8 +19,8 @@ function pageHome(m) {
   m.innerHTML = `<div class="home"><div class="scene"><canvas id="homeCv"></canvas><div class="hint">点一只异兽看看</div></div>
     <div class="dock"><button class="tile" data-a="idle"><img src="${iconURL('ding')}" alt=""><span><b>挂机</b><small>${p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600)}</small></span>${p.exp > 30 ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-a="gofree"><img src="${iconURL('fu')}" alt=""><span><b>免费抽</b><small>${S.free ? '还有 ' + S.free + ' 次' : '明天再来'}</small></span>${S.free ? '<i class="dot"></i>' : ''}</button>
-    <button class="tile" data-tab="chal"><img src="${iconURL('men')}" alt=""><span><b>秘境</b><small>还剩 ${S.tries} 次</small></span></button></div>
-    <button class="go" data-a="gomain"><b>主线</b><span>${nx ? nx.code + ' · ' + nx.n : '三章都打完了'}</span></button></div>`;
+    <button class="tile" data-tab="chal" data-cht="land"><img src="${iconURL('men')}" alt=""><span><b>秘境</b><small>还剩 ${S.tries} 次</small></span></button></div>
+    <button class="go" data-a="gomain"><b>主线</b><span>${nx ? nx.code + ' · ' + nx.n : '十五章都打完了'}</span></button></div>`;
   HOME3.mount($('#homeCv'), S.team.map(t => t.k), openCard);
 }
 /* ---------- 异兽 ---------- */
@@ -47,7 +47,7 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 /* ---------- 召唤 ---------- */
 function pageGacha(m) {
   m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品只有六只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
-    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
+    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶　<button class="hb" data-a="hun2fu" ${S.hun >= G3.hunFu ? '' : 'disabled'}>${G3.hunFu} 兽魂换 1 张符</button></div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
@@ -69,12 +69,21 @@ function pageMain(m) {
   const cur = m.querySelector('.stg.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
 }
 /* ---------- 挑战：不周山、秘境 ---------- */
+let CHT = 'tower';
 function pageChal(m) {
-  const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, tOpen = S.main >= 10, lOpen = S.main >= 4;
-  m.innerHTML = `<div class="page"><div class="h1">不周山 <small>三十层，每十层一个首领</small></div>
-    ${ts ? stgHTML(ts, 'tower', '', tOpen ? 2 : 0, tOpen ? '' : '打过南山经的首领后开') : '<div class="tip">三十层都登顶了</div>'}
-    <div class="h1" style="margin-top:16px">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
-    <div class="lands">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="land"><i style="background:${MAT_C[mk]}">${LAND3[mk][0][0]}</i><span><b>${LAND3[mk][0]}</b><small>${MAT_N[mk]} · 现有 ${S.mats[mk]} · 打到第 ${L} 层</small></span><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${lOpen && S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div>`; }).join('')}</div>${lOpen ? '' : '<div class="tip">秘境在主线一之四打过以后开</div>'}</div>`;
+  const tOpen = S.main >= 10, lOpen = S.main >= 4, aOpen = S.main >= 30, ts = S.tower < TOWER_N ? towerStage(S.tower) : null, as = abyssStage(S.abyss);
+  const seg = `<div class="seg">${[['tower', '登山'], ['bounty', '悬赏'], ['land', '秘境']].map(([k, n]) => `<button class="hb${CHT === k ? ' on' : ''}" data-a="cht" data-k="${k}">${n}${k === 'bounty' && tOpen && S.bounty.some(x => !x) ? '<i class="dot"></i>' : ''}</button>`).join('')}</div>`;
+  const body = CHT === 'tower' ? `<div class="h1">不周山 <small>三百层 · 已登 ${S.tower} 层 · 每十层一个首领</small></div>
+    ${ts ? stgHTML(ts, 'tower', '', tOpen ? 2 : 0, tOpen ? '' : '打过南山经的首领后开') : '<div class="tip">三百层都登顶了</div>'}
+    <div class="h1" style="margin-top:16px">归墟 <small>没有底 · 已下 ${S.abyss} 重 · 每五重一个首领</small></div>
+    ${stgHTML(as, 'abyss', '', aOpen ? 2 : 0, aOpen ? `${as.lv} 级 · 天象：${as.afs.map(x => x[1]).join('、')}` : '打过北山经的首领后开')}
+    <div class="tip">不周山和归墟每过一层都给灵符，首领层给得多。归墟越往下，妖物越强，没有尽头。</div>`
+    : CHT === 'bounty' ? `<div class="h1">悬赏 <small>每天三张榜，过了零点换新的</small></div>
+    ${[0, 1, 2].map(i => { const b = bountyStage(i); return stgHTML(b, 'bounty', `data-i="${i}"`, !tOpen ? 0 : S.bounty[i] ? 1 : 2, tOpen ? `${BK[b.team[0].k].n} · ${b.lv} 级 · 灵符 +${b.rew.fu}` : '打过南山经的首领后开'); }).join('')}
+    <div class="tip">榜上的首领是从你打过的章节里挑的，等级跟着契主走。当天可以反复打，赏只给一次。每天签到另给 ${G3.signFu} 张灵符。</div>`
+    : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
+    <div class="lands">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="land"><i style="background:${MAT_C[mk]}">${LAND3[mk][0][0]}</i><span><b>${LAND3[mk][0]}</b><small>${MAT_N[mk]} · 现有 ${S.mats[mk]} · 打到第 ${L} 层</small></span><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${lOpen && S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div>`; }).join('')}</div>${lOpen ? '' : '<div class="tip">秘境在主线一之四打过以后开</div>'}`;
+  m.innerHTML = `<div class="page">${seg}${body}</div>`;
 }
 /* ---------- 布阵 ---------- */
 function pageBZ(m) {
@@ -115,11 +124,11 @@ function startFight() {
   FIGHT3.open(S.team.map(spec3), st, {
     result(win) {
       if (!win) return { html: `<p class="rw">等级不够就去挂机、打秘境；有契印了去进阶；也可以换个站位、换个流派。</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
-      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : winLand(st.mk, st.L); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci; const more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : S.tries > 0 && S.land[st.mk] < 10;
+      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : mode === 'abyss' ? winAbyss(st.d) : mode === 'bounty' ? winBounty(st.bi) : winLand(st.mk, st.L); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci; const more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : mode === 'abyss' ? true : mode === 'bounty' ? false : S.tries > 0 && S.land[st.mk] < 10;
       const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', matsTxt(o.mats)].filter(Boolean);
-      return { html: `<p class="rw">${o.first ? '' : '重打 · '}${bits.join('　')}</p>${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`, btns: `<button class="btn" data-f="back">回去</button>${more ? `<button class="btn red" data-f="next">${mode === 'main' ? '下一关' : mode === 'tower' ? '上一层' : '再往里走'}</button>` : ''}` };
+      return { html: `<p class="rw">${o.first ? '' : '重打 · '}${bits.join('　')}</p>${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`, btns: `<button class="btn" data-f="back">回去</button>${more ? `<button class="btn red" data-f="next">${mode === 'main' ? '下一关' : mode === 'tower' ? '上一层' : mode === 'abyss' ? '再下一重' : '再往里走'}</button>` : ''}` };
     },
-    next() { if (after('next')) return; const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
+    next() { if (after('next')) return; const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : mode === 'abyss' ? abyssStage(S.abyss) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
     back() { if (after('back')) return; BZ = null; render(); },
   });
   tune();
@@ -135,7 +144,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
-  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
+  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
@@ -149,10 +158,14 @@ document.addEventListener('click', e => {
   else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
   else if (a === 'gofree') { TAB = 'gacha'; render(); }
   else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else { TAB = 'chal'; render(); } }
-  else if (a === 'pull') { const res = pull3(+d.n, !!d.free); if (!res) return toast('灵符不够。主线首通、挂机、不周山都给'); render(); showPull(res); }
+  else if (a === 'pull') { const res = pull3(+d.n, !!d.free); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }
   else if (a === 'ch') { CHV = +d.i; render(); }
   else if (a === 'stage') enter('main', mainStage(+d.i));
   else if (a === 'tower') enter('tower', towerStage(S.tower));
+  else if (a === 'abyss') enter('abyss', abyssStage(S.abyss));
+  else if (a === 'bounty') enter('bounty', bountyStage(+d.i));
+  else if (a === 'cht') { CHT = d.k; render(); }
+  else if (a === 'hun2fu') { if (S.hun < G3.hunFu) return toast('兽魂不够'); S.hun -= G3.hunFu; S.fu += 1; save3(); SND.play('coin'); render(); }
   else if (a === 'land') enter('land', landStage(d.k, Math.min(9, S.land[d.k])));
   else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}：${matsTxt(o.mats)}　经验 +${o.exp}`); SND.play('coin'); render(); }
   else if (a === 'adv') { if (doAdv(d.k)) { SND.play('lv'); for (const q in CARD3) delete CARD3[q]; toast(`${BK[d.k].n}进到${ADV_N[S.own[d.k].adv]}`); openCard(d.k); renderTop(); renderTabs(); } }

@@ -10,5 +10,5 @@ function fmt(n) {
   return String(n);
 }
 const CN_NUM = '零一二三四五六七八九十';
-function cnNum(n) { if (n <= 10) return CN_NUM[n]; if (n < 20) return '十' + (n % 10 ? CN_NUM[n % 10] : ''); const t = Math.floor(n / 10), o = n % 10; return CN_NUM[t] + '十' + (o ? CN_NUM[o] : ''); }
+function cnNum(n) { if (n <= 10) return CN_NUM[n]; if (n < 20) return '十' + (n % 10 ? CN_NUM[n % 10] : ''); if (n >= 1000) return String(n); if (n >= 100) { const h = Math.floor(n / 100), r = n % 100; return CN_NUM[h] + '百' + (r === 0 ? '' : r < 10 ? '零' + CN_NUM[r] : CN_NUM[Math.floor(r / 10)] + '十' + (r % 10 ? CN_NUM[r % 10] : '')); } const t = Math.floor(n / 10), o = n % 10; return CN_NUM[t] + '十' + (o ? CN_NUM[o] : ''); }
 function fmtDur(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}小时${m}分` : m ? `${m}分钟` : `${sec % 60}秒`; }

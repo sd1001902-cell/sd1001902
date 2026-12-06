@@ -74,6 +74,7 @@ button:disabled{cursor:default}
 .sh .hd .card{width:43%;flex:none;align-self:flex-start}
 .inf{flex:1;min-width:0;display:flex;flex-direction:column}
 .inf h2{font:30px/1 var(--T);font-weight:400;color:var(--jinL)}.inf .py{font-size:11px;color:var(--mute);letter-spacing:1px;margin:2px 0 6px}
+.seg{flex:none;display:flex;gap:6px;margin-bottom:10px}.seg .hb{flex:1;position:relative;height:34px;line-height:32px}.seg .dot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--zhuL)}.rates .hb{height:24px;line-height:22px;font-size:12px;vertical-align:middle}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.tags span{font:13px/1 var(--T);padding:4px 7px;color:#f4ecd9;background:#4a3a2c}.tags .rr3{background:var(--zhu)}.tags .rr2{background:#6a3fa0}.tags .rr1{background:var(--qing)}
 .jw{flex:1;min-height:104px;writing-mode:vertical-rl;padding:9px 8px;font:13.5px/1.75 var(--B);letter-spacing:2px;color:var(--ink);background:var(--bo) var(--tex-silk);border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px var(--bo2);overflow:hidden}
 .sh .bd{flex:1;min-height:0;overflow-y:auto;padding:0 14px calc(62px + env(safe-area-inset-bottom));touch-action:pan-y}
@@ -194,7 +195,7 @@ function fmt(n) {
   return String(n);
 }
 const CN_NUM = '零一二三四五六七八九十';
-function cnNum(n) { if (n <= 10) return CN_NUM[n]; if (n < 20) return '十' + (n % 10 ? CN_NUM[n % 10] : ''); const t = Math.floor(n / 10), o = n % 10; return CN_NUM[t] + '十' + (o ? CN_NUM[o] : ''); }
+function cnNum(n) { if (n <= 10) return CN_NUM[n]; if (n < 20) return '十' + (n % 10 ? CN_NUM[n % 10] : ''); if (n >= 1000) return String(n); if (n >= 100) { const h = Math.floor(n / 100), r = n % 100; return CN_NUM[h] + '百' + (r === 0 ? '' : r < 10 ? '零' + CN_NUM[r] : CN_NUM[Math.floor(r / 10)] + '十' + (r % 10 ? CN_NUM[r % 10] : '')); } const t = Math.floor(n / 10), o = n % 10; return CN_NUM[t] + '十' + (o ? CN_NUM[o] : ''); }
 function fmtDur(sec) { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h}小时${m}分` : m ? `${m}分钟` : `${sec % 60}秒`; }
 
 /* ===== data.js ===== */
@@ -2406,8 +2407,8 @@ const ST3 = {
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 400, atk: 19, def: 27 }, zhan: { hp: 265, atk: 31, def: 16 }, she: { hp: 215, atk: 33, def: 12 }, xi: { hp: 220, atk: 33, def: 12 }, kong: { hp: 240, atk: 26, def: 14 }, fu: { hp: 245, atk: 24, def: 14 } };
-const RARM = [1, 1.32, 1.75, 2.2];   // 凡、灵、仙、神
-function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * Math.pow(1.12, sp.adv || 0); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m, def: tb.def * m, spd: kit.spd }; }
+const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
+function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], m = RARM[BK[sp.k].r] * Math.pow(1.065, (sp.lv || 20) - 1) * (sp.mul || 1) * Math.pow(1.12, sp.adv || 0); return { hp: Math.round(tb.hp * m * (sp.hpx || 1)), atk: tb.atk * m * (sp.atkx || 1), def: tb.def * m, spd: kit.spd * (sp.spdx || 1) }; }   // atkx、spdx：归墟的天象用
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
@@ -3394,7 +3395,7 @@ const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
   godW: { qiongqi: 1, kui: 1, zhulong: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品只有这六只：两战、一射、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
-  idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30,
+  idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 90, 300], dupHun: [2, 8, 30, 120],
   slMax: 5, slCost: l => 5 + l * 5,
 };
@@ -3411,7 +3412,7 @@ function newState() {
 }
 function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } return; } } catch (e) { } S = newState(); }
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
-function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; } }
+function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; } if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
 // 一只异兽上场时的样子
 const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl });
 const power3 = k => { const o = S.own[k], st = gridStats({ k, lv: S.lv, adv: o.adv }); return Math.round((st.hp / 6 + st.atk * 2 + st.def) * (1 + .05 * (o.sl[0] + o.sl[1] + o.sl[2]))); };
@@ -3515,19 +3516,39 @@ function mainStage(i) {
   const flank = () => { const L = C.mons.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : C.mons, ci >= 8 ? 2 : ci >= 3 ? 1 : 0, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };   // 第四章起首领、精英身边多站一个，第九章起两个
   const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), flank(), ci >= 5 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2(), flank()) : foeTeam(pickN(C.mons, ci < 2 ? Math.min(5, 3 + Math.floor(j / 3)) : Math.min(6, 3 + Math.floor(j / 2)), r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { i, ci, j, boss, elite, lv, title: `${C.n} · ${C.hills[j]}`, n: C.hills[j], code: `${cnNum(ci + 1)}之${cnNum(j + 1)}`, team, mul: 1, hpx: (1.5 + Math.min(ci, 4) * .25 + Math.max(0, ci - 4) * .1) * (elite && !C.elite ? 1.3 : 1),   // 血量倍数：前五章每章加 0.25，往后每章加 0.1
-    rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 10 : elite ? 3 : 1, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
+    rew: { exp: i < 30 ? 50 + i * 22 : Math.round(G3.expNeed(lv) * .45), fu: boss ? 15 : elite ? 5 : 2, mat: 2 + ci + (boss ? 6 : 0), hun: boss ? 20 : 0, gift: boss ? C.gift : null } };
 }
 function winMain(i) { const st = mainStage(i), first = i === S.main, R = st.rew, out = { first, exp: Math.round(R.exp * (first ? 1 : .3)), fu: first ? R.fu : 0, hun: first ? R.hun : 0, gift: null };
   out.mats = addMats(first ? R.mat : 1, CH3[st.ci].mats); S.fu += out.fu; S.hun += out.hun; if (first) { S.main++; if (R.gift) { if (!S.own[R.gift]) S.own[R.gift] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else S.own[R.gift].yin++; out.gift = R.gift; } }
   out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 不周山：三十层 ---------- */
-const TOWER_N = 30, TOWER_BOSS = { 9: 'fei', 19: 'jiufeng', 29: 'gonggong' }, ALL_MON = Object.keys(MONS);
-function towerStage(f) { const r = rng(f * 977 + 3), bk = TOWER_BOSS[f], lv = 10 + Math.round(f * 1.5);
-  const team = bk ? [{ k: bk, row: 0, col: 1, hpx: 3.2, boss: 1 }].concat(pickN(ALL_MON.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }))) : foeTeam(pickN(ALL_MON, 5, r));
-  return { f, boss: !!bk, lv, title: `不周山 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: 1, hpx: 1.8 + f * .02, rew: { fu: bk ? 10 : 1, hun: bk ? 25 : 4, exp: 80 + f * 30 } }; }
+const TOWER_N = 300, ALL_MON = Object.keys(MONS), T_BOSS = ['huahuai', 'gu', 'paoxiao', 'fei', 'jiaochong', 'zaochi', 'xingtian', 'xiangliu', 'tianwu', 'bashe', 'erfu', 'bingyi', 'leishen', 'chiyou', 'jiufeng', 'gonggong'], T_ELITE = Object.keys(ELITES).filter(k => !ELITES[k][11]);
+const flankOf = (r, n, pool) => { const L = pool.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : pool, n, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };
+const back2Of = (r, pool) => { const L = pool.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'); return pickN(L.length ? L : pool, 2, r).map((k, q) => ({ k, row: 1, col: q * 2 })); };
+// 不周山：三百层。前三十层照旧；往上每十层一个首领、逢五一个精英，一百九十层妖物满级，再往上靠倍数涨
+function towerStage(f) {
+  const r = rng(f * 977 + 3), boss = f % 10 === 9, pool = f < 30 ? ALL_MON.slice(0, 30) : ALL_MON;
+  const bk = !boss ? null : f === 9 ? 'fei' : f === 19 ? 'jiufeng' : f === 29 ? 'gonggong' : T_BOSS[Math.floor(f / 10) % T_BOSS.length], ek = f % 10 === 4 && f >= 30 ? T_ELITE[Math.floor(f / 10) % T_ELITE.length] : null;
+  const lv = f < 30 ? 10 + Math.round(f * 1.5) : Math.min(100, 55 + Math.round((f - 30) * .28)), adv = f < 30 ? 0 : Math.min(5, 1 + Math.floor((f - 30) / 40)), mul = f > 190 ? 1 + (f - 190) * .0035 : 1, nf = f < 30 ? 0 : f < 110 ? 1 : 2;
+  const team = (bk ? [{ k: bk, row: 0, col: 1, hpx: 3.2, boss: 1 }].concat(back2Of(r, pool), flankOf(r, nf, pool)) : ek ? [{ k: ek, row: 0, col: 1, hpx: 2 }].concat(back2Of(r, pool), flankOf(r, nf, pool)) : foeTeam(pickN(pool, f < 10 ? 5 : 6, r))).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  return { f, boss: !!bk, elite: !!ek, lv, title: `不周山 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul, hpx: 1.8 + Math.min(f, 100) * .012, rew: { fu: bk ? 12 : ek ? 4 : 2, hun: bk ? 25 : 4, exp: 80 + f * 30 } }; }
 function winTower(f) { const st = towerStage(f), first = f === S.tower, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.tower++; S.fu += out.fu; S.hun += out.hun; } out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 秘境：四处，各十层，掉进阶和升技能用的材料 ---------- */
 const LAND3 = { fire: ['丹穴', ['huoshu', 'yelang', 'shanxiao', 'yezhu']], ice: ['弱水', ['shuigui', 'shujing', 'baigu', 'guiya']], thunder: ['雷泽', ['zhunv', 'shijing', 'yelang', 'guiya']], wind: ['风穴', ['dushe', 'hama', 'jiangshi', 'zhiren']] };
+/* ---------- 归墟：没有底。每下一重妖物强一点，带「天象」；每五重一个首领 ---------- */
+const AFFIX = [['狂', '妖物怒气起手六成', { rage: 60 }], ['坚', '妖物气血多五成', { hpx: 1.5 }], ['疾', '妖物出手快两成', { spdx: 1.2 }], ['凶', '妖物攻击高两成半', { atkx: 1.25 }]];
+function abyssStage(d) {
+  const r = rng(d * 613 + 11), boss = d % 5 === 4, lv = Math.min(100, 40 + Math.round(d * .6)), adv = Math.min(5, Math.floor(d / 20)), mul = d > 100 ? 1 + (d - 100) * .01 : 1, afs = [AFFIX[d % 4]].concat(d >= 20 && Math.floor(d / 4) % 4 !== d % 4 ? [AFFIX[Math.floor(d / 4) % 4]] : []);
+  const bk = boss ? T_BOSS[Math.floor(r() * T_BOSS.length)] : null, ek = T_ELITE[Math.floor(r() * T_ELITE.length)];
+  const team = (bk ? [{ k: bk, row: 0, col: 1, hpx: 3, boss: 1 }, { k: ek, row: 1, col: 1, hpx: 1.2 }].concat(back2Of(r, ALL_MON), flankOf(r, 2, ALL_MON)) : foeTeam(pickN(ALL_MON, 6, r))).map(t => { const o = Object.assign(t, { adv, sl: [adv, adv, adv] }); for (const [, , m] of afs) for (const kk in m) o[kk] = kk === 'hpx' ? (o.hpx || 1) * m.hpx : m[kk]; return o; });
+  return { d, boss: !!bk, lv, title: `归墟 · 第${cnNum(d + 1)}重`, n: `第${cnNum(d + 1)}重`, afs, team, mul, hpx: 2, rew: { fu: boss ? 10 : 2, hun: boss ? 20 : 5, exp: 300 + d * 60 } }; }
+function winAbyss(d) { const st = abyssStage(d), first = d === S.abyss, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.abyss++; S.fu += out.fu; S.hun += out.hun; } out.ups = addExp(out.exp); save3(); return out; }
+/* ---------- 悬赏：每天三张榜，一易一中一难。首领从打过的章节里挑，等级跟着契主走 ---------- */
+function bountyStage(i) {
+  const r = rng(S.day * 31 + i * 7 + 1), nc = Math.max(1, Math.min(CH3.length, Math.floor(S.main / 10))), C = CH3[Math.floor(r() * nc)], lv = Math.max(5, S.lv + [-3, 0, 2][i]), adv = Math.min(5, Math.floor(nc / 3) + (i === 2 ? 1 : 0));
+  const team = [{ k: C.boss, row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, C.mons), i ? flankOf(r, i, C.mons) : [], i === 2 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
+  return { bi: i, boss: 1, lv, title: `${BK[C.boss].n} · 悬赏`, n: ['易', '中', '难'][i], team, mul: [.9, 1, 1.12][i], hpx: 1.8, rew: { fu: [3, 5, 8][i], hun: [5, 10, 20][i], exp: Math.round(G3.expNeed(Math.min(99, S.lv)) * [.15, .25, .4][i]) } }; }
+function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.bounty[i] = 1; S.fu += out.fu; S.hun += out.hun; } out.ups = addExp(out.exp); save3(); return out; }
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = 4 + L * 4; return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: 1, hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
 function sweepLand(mk) { const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }
@@ -4290,11 +4311,11 @@ const dots = n => '●'.repeat(n) + '○'.repeat(G3.advMax - n);
 const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join('　');
 
 function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear" data-a="set" aria-label="设置">设</button>`; }
-function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv), gacha: S.free > 0 || S.fu >= 10 };
+function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv), gacha: S.free > 0 || S.fu >= 10, chal: S.main >= 10 && (S.bounty || []).some(x => !x) };
   $('#tabs').innerHTML = [['home', '居', '山海图'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['main', '征', '主线'], ['chal', '塔', '挑战']].map(([k, ch, n]) => `<button data-tab="${k}" class="${TAB === k && !BZ ? 'on' : ''}"><b>${ch}</b>${n}${red[k] ? '<i class="dot"></i>' : ''}</button>`).join(''); }
 let MUS = null;   // 战斗里放哪一段
 function tune() { SND.music($('#bt').classList.contains('on') && MUS ? MUS : TAB === 'gacha' && !BZ ? 'gacha' : 'home'); }
-function render() { daily3(); tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
+function render() { daily3(); if (S.signT) { S.signT = 0; save3(); setTimeout(() => toast(`新的一天：签到灵符 +${G3.signFu}，悬赏换了三张新榜`), 400); } tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); }
 
 /* ---------- 山海图 ---------- */
 function pageHome(m) {
@@ -4302,8 +4323,8 @@ function pageHome(m) {
   m.innerHTML = `<div class="home"><div class="scene"><canvas id="homeCv"></canvas><div class="hint">点一只异兽看看</div></div>
     <div class="dock"><button class="tile" data-a="idle"><img src="${iconURL('ding')}" alt=""><span><b>挂机</b><small>${p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600)}</small></span>${p.exp > 30 ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-a="gofree"><img src="${iconURL('fu')}" alt=""><span><b>免费抽</b><small>${S.free ? '还有 ' + S.free + ' 次' : '明天再来'}</small></span>${S.free ? '<i class="dot"></i>' : ''}</button>
-    <button class="tile" data-tab="chal"><img src="${iconURL('men')}" alt=""><span><b>秘境</b><small>还剩 ${S.tries} 次</small></span></button></div>
-    <button class="go" data-a="gomain"><b>主线</b><span>${nx ? nx.code + ' · ' + nx.n : '三章都打完了'}</span></button></div>`;
+    <button class="tile" data-tab="chal" data-cht="land"><img src="${iconURL('men')}" alt=""><span><b>秘境</b><small>还剩 ${S.tries} 次</small></span></button></div>
+    <button class="go" data-a="gomain"><b>主线</b><span>${nx ? nx.code + ' · ' + nx.n : '十五章都打完了'}</span></button></div>`;
   HOME3.mount($('#homeCv'), S.team.map(t => t.k), openCard);
 }
 /* ---------- 异兽 ---------- */
@@ -4330,7 +4351,7 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 /* ---------- 召唤 ---------- */
 function pageGacha(m) {
   m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品只有六只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
-    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶</div>
+    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶　<button class="hb" data-a="hun2fu" ${S.hun >= G3.hunFu ? '' : 'disabled'}>${G3.hunFu} 兽魂换 1 张符</button></div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
@@ -4352,12 +4373,21 @@ function pageMain(m) {
   const cur = m.querySelector('.stg.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
 }
 /* ---------- 挑战：不周山、秘境 ---------- */
+let CHT = 'tower';
 function pageChal(m) {
-  const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, tOpen = S.main >= 10, lOpen = S.main >= 4;
-  m.innerHTML = `<div class="page"><div class="h1">不周山 <small>三十层，每十层一个首领</small></div>
-    ${ts ? stgHTML(ts, 'tower', '', tOpen ? 2 : 0, tOpen ? '' : '打过南山经的首领后开') : '<div class="tip">三十层都登顶了</div>'}
-    <div class="h1" style="margin-top:16px">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
-    <div class="lands">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="land"><i style="background:${MAT_C[mk]}">${LAND3[mk][0][0]}</i><span><b>${LAND3[mk][0]}</b><small>${MAT_N[mk]} · 现有 ${S.mats[mk]} · 打到第 ${L} 层</small></span><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${lOpen && S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div>`; }).join('')}</div>${lOpen ? '' : '<div class="tip">秘境在主线一之四打过以后开</div>'}</div>`;
+  const tOpen = S.main >= 10, lOpen = S.main >= 4, aOpen = S.main >= 30, ts = S.tower < TOWER_N ? towerStage(S.tower) : null, as = abyssStage(S.abyss);
+  const seg = `<div class="seg">${[['tower', '登山'], ['bounty', '悬赏'], ['land', '秘境']].map(([k, n]) => `<button class="hb${CHT === k ? ' on' : ''}" data-a="cht" data-k="${k}">${n}${k === 'bounty' && tOpen && S.bounty.some(x => !x) ? '<i class="dot"></i>' : ''}</button>`).join('')}</div>`;
+  const body = CHT === 'tower' ? `<div class="h1">不周山 <small>三百层 · 已登 ${S.tower} 层 · 每十层一个首领</small></div>
+    ${ts ? stgHTML(ts, 'tower', '', tOpen ? 2 : 0, tOpen ? '' : '打过南山经的首领后开') : '<div class="tip">三百层都登顶了</div>'}
+    <div class="h1" style="margin-top:16px">归墟 <small>没有底 · 已下 ${S.abyss} 重 · 每五重一个首领</small></div>
+    ${stgHTML(as, 'abyss', '', aOpen ? 2 : 0, aOpen ? `${as.lv} 级 · 天象：${as.afs.map(x => x[1]).join('、')}` : '打过北山经的首领后开')}
+    <div class="tip">不周山和归墟每过一层都给灵符，首领层给得多。归墟越往下，妖物越强，没有尽头。</div>`
+    : CHT === 'bounty' ? `<div class="h1">悬赏 <small>每天三张榜，过了零点换新的</small></div>
+    ${[0, 1, 2].map(i => { const b = bountyStage(i); return stgHTML(b, 'bounty', `data-i="${i}"`, !tOpen ? 0 : S.bounty[i] ? 1 : 2, tOpen ? `${BK[b.team[0].k].n} · ${b.lv} 级 · 灵符 +${b.rew.fu}` : '打过南山经的首领后开'); }).join('')}
+    <div class="tip">榜上的首领是从你打过的章节里挑的，等级跟着契主走。当天可以反复打，赏只给一次。每天签到另给 ${G3.signFu} 张灵符。</div>`
+    : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
+    <div class="lands">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="land"><i style="background:${MAT_C[mk]}">${LAND3[mk][0][0]}</i><span><b>${LAND3[mk][0]}</b><small>${MAT_N[mk]} · 现有 ${S.mats[mk]} · 打到第 ${L} 层</small></span><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${lOpen && S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div>`; }).join('')}</div>${lOpen ? '' : '<div class="tip">秘境在主线一之四打过以后开</div>'}`;
+  m.innerHTML = `<div class="page">${seg}${body}</div>`;
 }
 /* ---------- 布阵 ---------- */
 function pageBZ(m) {
@@ -4398,11 +4428,11 @@ function startFight() {
   FIGHT3.open(S.team.map(spec3), st, {
     result(win) {
       if (!win) return { html: `<p class="rw">等级不够就去挂机、打秘境；有契印了去进阶；也可以换个站位、换个流派。</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
-      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : winLand(st.mk, st.L); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci; const more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : S.tries > 0 && S.land[st.mk] < 10;
+      const o = mode === 'main' ? winMain(st.i) : mode === 'tower' ? winTower(st.f) : mode === 'abyss' ? winAbyss(st.d) : mode === 'bounty' ? winBounty(st.bi) : winLand(st.mk, st.L); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci; const more = mode === 'main' ? S.main < MAIN_N : mode === 'tower' ? S.tower < TOWER_N : mode === 'abyss' ? true : mode === 'bounty' ? false : S.tries > 0 && S.land[st.mk] < 10;
       const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', matsTxt(o.mats)].filter(Boolean);
-      return { html: `<p class="rw">${o.first ? '' : '重打 · '}${bits.join('　')}</p>${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`, btns: `<button class="btn" data-f="back">回去</button>${more ? `<button class="btn red" data-f="next">${mode === 'main' ? '下一关' : mode === 'tower' ? '上一层' : '再往里走'}</button>` : ''}` };
+      return { html: `<p class="rw">${o.first ? '' : '重打 · '}${bits.join('　')}</p>${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`, btns: `<button class="btn" data-f="back">回去</button>${more ? `<button class="btn red" data-f="next">${mode === 'main' ? '下一关' : mode === 'tower' ? '上一层' : mode === 'abyss' ? '再下一重' : '再往里走'}</button>` : ''}` };
     },
-    next() { if (after('next')) return; const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
+    next() { if (after('next')) return; const s2 = mode === 'main' ? mainStage(S.main) : mode === 'tower' ? towerStage(S.tower) : mode === 'abyss' ? abyssStage(S.abyss) : landStage(st.mk, Math.min(9, S.land[st.mk])); enter(mode, s2); },
     back() { if (after('back')) return; BZ = null; render(); },
   });
   tune();
@@ -4418,7 +4448,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
-  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
+  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
@@ -4432,10 +4462,14 @@ document.addEventListener('click', e => {
   else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
   else if (a === 'gofree') { TAB = 'gacha'; render(); }
   else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else { TAB = 'chal'; render(); } }
-  else if (a === 'pull') { const res = pull3(+d.n, !!d.free); if (!res) return toast('灵符不够。主线首通、挂机、不周山都给'); render(); showPull(res); }
+  else if (a === 'pull') { const res = pull3(+d.n, !!d.free); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }
   else if (a === 'ch') { CHV = +d.i; render(); }
   else if (a === 'stage') enter('main', mainStage(+d.i));
   else if (a === 'tower') enter('tower', towerStage(S.tower));
+  else if (a === 'abyss') enter('abyss', abyssStage(S.abyss));
+  else if (a === 'bounty') enter('bounty', bountyStage(+d.i));
+  else if (a === 'cht') { CHT = d.k; render(); }
+  else if (a === 'hun2fu') { if (S.hun < G3.hunFu) return toast('兽魂不够'); S.hun -= G3.hunFu; S.fu += 1; save3(); SND.play('coin'); render(); }
   else if (a === 'land') enter('land', landStage(d.k, Math.min(9, S.land[d.k])));
   else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}：${matsTxt(o.mats)}　经验 +${o.exp}`); SND.play('coin'); render(); }
   else if (a === 'adv') { if (doAdv(d.k)) { SND.play('lv'); for (const q in CARD3) delete CARD3[q]; toast(`${BK[d.k].n}进到${ADV_N[S.own[d.k].adv]}`); openCard(d.k); renderTop(); renderTabs(); } }
