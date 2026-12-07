@@ -196,6 +196,8 @@ const SOULS = {   // 名字、一个字、颜色、两件套 [属性, 值]、四
   migu: ['迷谷', '迷', '#b5608e', ['hp', .15], '头三次被眩晕、冰冻、魅惑，都挡掉。', '南山经：其名曰迷谷，佩之不迷'],   // 原书第二个字是木字底的那个「谷」，毛笔字库里没有，用通行简体本的写法
   duheng: ['杜衡', '杜', '#86a83a', ['spd', .12], '开场抢先出手；头一次出手伤害多三成。', '西山经：名曰杜衡，可以走马'],
 };
+// 御魂的品级：和异兽一样分凡、灵、仙、神，是照星数分的——一二星凡品，三四星灵品，五星仙品，六星神品
+const soulTier = s => s >= 6 ? 3 : s >= 5 ? 2 : s >= 3 ? 1 : 0, TIER_C = ['#a08c6c', '#3f9fc4', '#9a6ad4', '#e85a30'];
 const SOUL_K = Object.keys(SOULS), SLOT_N = ['壹', '贰', '叁', '肆'], STAT_N = { atk: '攻击', hp: '气血', def: '防御', spd: '速度', crit: '暴击', cdmg: '暴伤' };
 const S_MAIN = { atk: .5, hp: .5, def: .6, spd: .3, crit: .4, cdmg: .7 }, S_SUB = { atk: .06, hp: .06, def: .08, spd: .04, crit: .05, cdmg: .08 }, SLOT_MAIN = [['atk'], ['hp'], ['def'], ['crit', 'cdmg', 'atk', 'hp', 'spd']], SOUL_CAP = 240, SOUL_LV = 15, SUB_MAX = 4, SUB_STEP = 3;   // 副属性最多四条；每强化三级出一条新的或者涨一条
 const soulMain = p => S_MAIN[p.m] * (p.star / 6) * (.4 + .6 * p.lv / SOUL_LV);   // 主属性：星级定上限，强化从四成涨到十成

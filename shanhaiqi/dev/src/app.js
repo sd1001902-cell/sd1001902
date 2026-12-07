@@ -216,7 +216,7 @@ document.addEventListener('click', e => {
   else if (a === 'soulbulkdo') { const ids = S.souls.filter(p => !p.on && !p.lv && p.star <= +d.s).map(p => p.id), y = soulBreak(ids); SND.play('coin'); closeSheet(); render(); toast(`化掉 ${ids.length} 件，玉屑 +${y}`); }
   else if (a === 'soulwant') { S.soulWant = d.k; save3(); render(); }
   else if (a === 'soulgo') { if (S.stry < 1) return toast('今天的次数用完了'); enter('soul', soulStage(+d.fl)); }
-  else if (a === 'soulsweep') { const o = sweepSoul(+d.fl, +d.n); if (!o) return toast('今天的次数用完了'); SND.play('coin'); render(); showSouls(o.got, `扫荡 ${o.c} 次`, `玉屑 +${o.yu}`); }
+  else if (a === 'soulsweep') { const o = sweepSoul(+d.fl, +d.n); if (!o) return toast('今天的次数用完了'); SND.play('coin'); render(); const tc = [0, 0, 0, 0]; for (const q of o.got) tc[soulTier(q.star)]++; showSouls(o.got, `扫荡 ${o.c} 次`, `玉屑 +${o.yu} · ` + tc.map((n, t) => n ? `${RAR_N[t]}品 ${n} 件` : '').filter(Boolean).join('、')); }
   else if (a === 'hun2fu') { if (S.hun < G3.hunFu) return toast('兽魂不够'); S.hun -= G3.hunFu; S.fu += 1; save3(); SND.play('coin'); render(); }
   else if (a === 'land') enter('land', landStage(d.k, Math.min(9, S.land[d.k])));
   else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}：${matsTxt(o.mats)}　经验 +${o.exp}`); SND.play('coin'); render(); }

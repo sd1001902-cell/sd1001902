@@ -177,10 +177,10 @@ button:disabled{cursor:default}
 #savebox{width:100%;height:64px;margin:6px 0;padding:6px;font:11px/1.3 monospace;color:var(--txt);background:#0f0b09;border:1px solid var(--jinD)}
 .cell.bs img{height:100%;max-height:96px}
 /* 御魂：一块圆牌（玉璧的样子），外圈是这一种的颜色 */
-.so{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 44%,#30241c 0 43%,var(--sc) 45% 63%,#120d0a 65%);box-shadow:inset 0 0 0 1px var(--jinD),0 2px 5px #000a}
-.so.hi{box-shadow:inset 0 0 0 1px var(--jinL),0 0 0 1px var(--jinD),0 0 9px rgba(239,213,140,.45)}
+.so{position:relative;flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 50% 44%,#30241c 0 43%,var(--sc) 45% 63%,#120d0a 65%);box-shadow:0 0 0 2px var(--qc,#5a4a3a),0 2px 5px #000a}
+.so.q2{box-shadow:0 0 0 2px var(--qc),0 0 8px rgba(154,106,212,.7)}.so.q3{box-shadow:0 0 0 2px var(--qc),0 0 0 3px var(--jinL),0 0 11px rgba(240,120,60,.85)}
 .so b{display:block;font:23px/48px var(--T);font-weight:400;color:#fff3d6;text-shadow:0 1px 2px #000}
-.so i{position:absolute;left:0;right:0;bottom:-5px;font:10px/1 var(--B);font-style:normal;text-align:center;color:var(--jinL);text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
+.so i{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);padding:1.5px 4px;border-radius:6px;font:9.5px/1 var(--B);font-style:normal;white-space:nowrap;color:#fff6e6;background:var(--qc,#5a4a3a);box-shadow:0 0 0 1px #120d0a}
 .so u{position:absolute;left:-3px;top:-3px;width:17px;height:17px;border-radius:50%;font:11px/16px var(--T);text-decoration:none;text-align:center;color:#f4ecd9;background:#120d0a;border:1px solid var(--jinD)}
 .so em{position:absolute;right:-5px;top:-3px;padding:0 3px;font:10px/14px var(--B);font-style:normal;color:#fff3d6;background:var(--zhu);border-radius:7px}
 .so img{position:absolute;right:-6px;bottom:-5px;width:21px;height:21px}
@@ -219,6 +219,7 @@ button:disabled{cursor:default}
 .bn.dead{opacity:.35;filter:grayscale(1)}.bn u{position:absolute;left:5px;right:5px;bottom:1px;height:3px;background:#000a}.bn u i{display:block;height:100%;background:#58b06a}
 .mv p.lvl{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--mute)}.mv p.lvl b{font:11.5px/1.5 var(--B);font-weight:400;color:var(--jinL)}
 .st3 span.no{opacity:.45}
+.sc>span:last-child>b>s{margin-left:6px;font:10.5px var(--B);text-decoration:none;color:var(--qc)}.sc{border-left:2px solid var(--qc,rgba(201,162,75,.3))}.sod .py em,.land small em,.tip em{font-style:normal}
 </style>
 </head>
 <body>
@@ -3642,6 +3643,8 @@ const SOULS = {   // 名字、一个字、颜色、两件套 [属性, 值]、四
   migu: ['迷谷', '迷', '#b5608e', ['hp', .15], '头三次被眩晕、冰冻、魅惑，都挡掉。', '南山经：其名曰迷谷，佩之不迷'],   // 原书第二个字是木字底的那个「谷」，毛笔字库里没有，用通行简体本的写法
   duheng: ['杜衡', '杜', '#86a83a', ['spd', .12], '开场抢先出手；头一次出手伤害多三成。', '西山经：名曰杜衡，可以走马'],
 };
+// 御魂的品级：和异兽一样分凡、灵、仙、神，是照星数分的——一二星凡品，三四星灵品，五星仙品，六星神品
+const soulTier = s => s >= 6 ? 3 : s >= 5 ? 2 : s >= 3 ? 1 : 0, TIER_C = ['#a08c6c', '#3f9fc4', '#9a6ad4', '#e85a30'];
 const SOUL_K = Object.keys(SOULS), SLOT_N = ['壹', '贰', '叁', '肆'], STAT_N = { atk: '攻击', hp: '气血', def: '防御', spd: '速度', crit: '暴击', cdmg: '暴伤' };
 const S_MAIN = { atk: .5, hp: .5, def: .6, spd: .3, crit: .4, cdmg: .7 }, S_SUB = { atk: .06, hp: .06, def: .08, spd: .04, crit: .05, cdmg: .08 }, SLOT_MAIN = [['atk'], ['hp'], ['def'], ['crit', 'cdmg', 'atk', 'hp', 'spd']], SOUL_CAP = 240, SOUL_LV = 15, SUB_MAX = 4, SUB_STEP = 3;   // 副属性最多四条；每强化三级出一条新的或者涨一条
 const soulMain = p => S_MAIN[p.m] * (p.star / 6) * (.4 + .6 * p.lv / SOUL_LV);   // 主属性：星级定上限，强化从四成涨到十成
@@ -4464,12 +4467,14 @@ const FIGHT3 = (() => {
 /* ================= 御魂的界面：异兽详情里的四个位置、挑一件、看一件、御魂包、相柳之渊 ================= */
 let BTAB = 'beast', SFLT = -1, SSET = '', SCTX = null, SBACK = null, SGOT = null;   // 异兽页看哪一半；御魂包按位置筛；SCTX：正在给谁挑哪个位置；SBACK：御魂详情点「返回」回哪儿
 const pct = v => (v * 100).toFixed(v < .0995 ? 1 : 0).replace(/\.0$/, '') + '%';
-const soulName = p => `${SOULS[p.set][0]} · ${SLOT_N[p.slot]}`;
-const soulChip = (p, o = {}) => `<button class="so${o.sel ? ' sel' : ''}${p.star >= 5 ? ' hi' : ''}" data-a="soul" data-id="${p.id}" style="--sc:${SOULS[p.set][2]}" aria-label="${soulName(p)} ${p.star}星"><b>${SOULS[p.set][1]}</b><i>${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</button>`;
+const soulName = p => `${SOULS[p.set][0]} · ${SLOT_N[p.slot]}`, tierName = star => `${RAR_N[soulTier(star)]}品${star}星`;
+// 一层掉什么品级，写成带颜色的一句：「灵品～仙品（4～5★）」
+const dropTxt = ([a, b]) => { const t0 = soulTier(a), t1 = soulTier(b), tag = t => `<em style="color:${TIER_C[t]}">${RAR_N[t]}品</em>`; return `${tag(t0)}${t1 !== t0 ? '～' + tag(t1) : ''}（${a === b ? a : a + '～' + b}★）`; };
+const soulChip = (p, o = {}) => `<button class="so q${soulTier(p.star)}${o.sel ? ' sel' : ''}" data-a="soul" data-id="${p.id}" style="--sc:${SOULS[p.set][2]};--qc:${TIER_C[soulTier(p.star)]}" aria-label="${soulName(p)} ${tierName(p.star)}"><b>${SOULS[p.set][1]}</b><i>${RAR_N[soulTier(p.star)]}${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</button>`;
 // 圆牌本身，不带点击（放进别的按钮里用）
-const soulFace = (p, o = {}) => `<span class="so${p.star >= 5 ? ' hi' : ''}" style="--sc:${SOULS[p.set][2]}"><b>${SOULS[p.set][1]}</b><i>${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</span>`;
+const soulFace = (p, o = {}) => `<span class="so q${soulTier(p.star)}" style="--sc:${SOULS[p.set][2]};--qc:${TIER_C[soulTier(p.star)]}"><b>${SOULS[p.set][1]}</b><i>${RAR_N[soulTier(p.star)]}${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</span>`;
 // 一件御魂连属性一起摆出来：左边圆牌，右边名字、主属性、两条副属性，不用点进去就看得见。attr 是按钮上带的 data-…；不给就只是摆着看
-const soulCard = (p, attr, o = {}) => `<${attr ? 'button' : 'div'} class="sc${o.cur ? ' cur' : ''}" ${attr || ''} aria-label="${soulName(p)} ${p.star}星">${soulFace(p, o)}<span><b>${SOULS[p.set][0]}</b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u>${p.subs.map(([k, v]) => `<small>${STAT_N[k]} +${pct(v)}</small>`).join('')}</span></${attr ? 'button' : 'div'}>`;
+const soulCard = (p, attr, o = {}) => `<${attr ? 'button' : 'div'} class="sc${o.cur ? ' cur' : ''}" ${attr || ''} style="--qc:${TIER_C[soulTier(p.star)]}" aria-label="${soulName(p)} ${tierName(p.star)}">${soulFace(p, o)}<span><b>${SOULS[p.set][0]}<s>${RAR_N[soulTier(p.star)]}品</s></b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u>${p.subs.map(([k, v]) => `<small>${STAT_N[k]} +${pct(v)}</small>`).join('')}</span></${attr ? 'button' : 'div'}>`;
 const soulLine = p => `${STAT_N[p.m]} +${pct(soulMain(p))}　` + p.subs.map(([k, v]) => `${STAT_N[k]} +${pct(v)}`).join('　');
 const set2 = s => `${STAT_N[SOULS[s][3][0]]} +${pct(SOULS[s][3][1])}`;
 // 异兽详情里那一块：四个位置连属性、一键配、四件合起来加了多少、现在吃到的套装
@@ -4493,9 +4498,9 @@ function openSoulPick(k, slot) {
 // 看一件：属性、套装、强化、穿脱、化掉
 function openSoul(id, back) {
   const p = S.souls.find(q => q.id === id); if (!p) return; if (back) SBACK = back; const so = SOULS[p.set], k = SCTX && SCTX.slot === p.slot ? SCTX.k : null, cost = soulCost(p), full = p.lv >= SOUL_LV;
-  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="sod">${soulChip(p).replace('data-a="soul"', '')}<div><h2>${soulName(p)}</h2><div class="py">${'★'.repeat(p.star)}${'☆'.repeat(6 - p.star)}　强化 ${p.lv} / ${SOUL_LV}</div><p>${so[5]}</p></div></div>
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="sod">${soulChip(p).replace('data-a="soul"', '')}<div><h2>${soulName(p)}</h2><div class="py"><em style="color:${TIER_C[soulTier(p.star)]}">${RAR_N[soulTier(p.star)]}品</em>　${'★'.repeat(p.star)}${'☆'.repeat(6 - p.star)}　强化 ${p.lv} / ${SOUL_LV}</div><p>${so[5]}</p></div></div>
     <div class="st3 s3"><span>主 · ${STAT_N[p.m]}<b>+${pct(soulMain(p))}</b></span>${p.subs.map(([s, v]) => `<span>${STAT_N[s]}<b>+${pct(v)}</b></span>`).join('')}${Array.from({ length: SUB_MAX - p.subs.length }, () => '<span class="no">还没出<b>—</b></span>').join('')}</div>
-    <div class="mv"><i class="tl">两件</i><div><p>${set2(p.set)}</p></div></div><div class="mv"><i class="tl">四件</i><div><p>${so[4]}</p></div></div>
+    <div class="tip l">品级照星数分：一二星凡品、三四星灵品、五星仙品、六星神品。品级越高，主属性和每条副属性都越高。</div><div class="mv"><i class="tl">两件</i><div><p>${set2(p.set)}</p></div></div><div class="mv"><i class="tl">四件</i><div><p>${so[4]}</p></div></div>
     <div class="mv"><div><b>强化</b><p>${full ? '已经强化到顶了。' : `主属性每级都涨。每满三级：副属性不满四条就多出一条新的，满了就随机一条再涨一截。${p.lv % SUB_STEP === SUB_STEP - 1 ? '下一级就到' : '再 ' + (SUB_STEP - p.lv % SUB_STEP) + ' 级到'}：${p.subs.length < SUB_MAX ? '多一条新的副属性' : '随机一条副属性再涨'}。手里有玉屑 ${S.yu}。`}</p></div>${full ? '' : `<button class="hb up" data-a="soulup" data-id="${p.id}" data-n="1" ${S.yu >= cost ? '' : 'disabled'}>强化<small>玉屑 ${cost}</small></button><button class="hb up" data-a="soulup" data-id="${p.id}" data-n="5" ${S.yu >= cost ? '' : 'disabled'}>连强<small>五次</small></button>`}</div>
     <div class="mv"><div><b>${p.on ? BK[p.on].n + '穿着' : '没人穿'}</b><p>${p.on ? '卸下来才能化掉。' : `化掉还 ${soulWorth(p)} 玉屑。`}</p></div>${k && p.on !== k ? `<button class="hb on" data-a="soulwear" data-id="${p.id}" data-k="${k}">给${BK[k].n}穿</button>` : ''}${p.on ? `<button class="hb" data-a="souloff" data-id="${p.id}">卸下</button>` : `<button class="hb" data-a="soulbreak" data-id="${p.id}">化掉</button>`}</div>
     </div><button class="x" data-a="soulback">返回</button></div>`;
@@ -4506,8 +4511,8 @@ function showSouls(L, title, extra) { SGOT = { L, title, extra }; L = L.filter(p
   $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">${title} <small>${extra || ''}</small></div><div class="scg">${L.map(p => soulCard(p, `data-a="soul" data-id="${p.id}"`)).join('')}</div><div class="tip">点一件能强化。穿戴在「异兽」里点开一只来配。</div></div><button class="x" data-a="close">收下</button></div>`;
   $('#sheet').classList.add('on'); SBACK = null; }
 function openBulk() {
-  const rows = [1, 2, 3, 4, 5].map(s => { const L = S.souls.filter(p => !p.on && !p.lv && p.star <= s), y = L.reduce((a, p) => a + soulWorth(p), 0); return `<div class="mv"><div><b>${s} 星${s > 1 ? '及以下' : ''}</b><p>没穿、没强化过的 ${L.length} 件，化掉还 ${y} 玉屑</p></div><button class="hb" data-a="soulbulkdo" data-s="${s}" ${L.length ? '' : 'disabled'}>化掉</button></div>`; }).join('');
-  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">化掉低星的 <small>穿着的、强化过的不会动</small></div>${rows}</div><button class="x" data-a="close">合上</button></div>`; $('#sheet').classList.add('on');
+  const rows = [[1, '一星'], [2, '凡品（一、二星）'], [4, '灵品及以下（到四星）'], [5, '仙品及以下（到五星）']].map(([s, n]) => { const L = S.souls.filter(p => !p.on && !p.lv && p.star <= s), y = L.reduce((a, p) => a + soulWorth(p), 0); return `<div class="mv"><div><b>${n}</b><p>没穿、没强化过的 ${L.length} 件，化掉还 ${y} 玉屑</p></div><button class="hb" data-a="soulbulkdo" data-s="${s}" ${L.length ? '' : 'disabled'}>化掉</button></div>`; }).join('');
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">化掉品级低的 <small>穿着的、强化过的不会动</small></div>${rows}</div><button class="x" data-a="close">合上</button></div>`; $('#sheet').classList.add('on');
 }
 const beastSeg = () => S.main >= SOUL_OPEN ? `<div class="seg">${[['beast', '异兽'], ['soul', '御魂']].map(([k, n]) => `<button class="hb${BTAB === k ? ' on' : ''}" data-a="btab" data-k="${k}">${n}</button>`).join('')}</div>` : '';
 function pageSouls(m) {
@@ -4516,9 +4521,9 @@ function pageSouls(m) {
     <div class="seg">${[-1, 0, 1, 2, 3].map(i => `<button class="hb${SFLT === i ? ' on' : ''}" data-a="sflt" data-i="${i}">${i < 0 ? '全部' : SLOT_N[i]}</button>`).join('')}</div>
     <div class="want"><div class="wg w7"><button class="so no${SSET ? '' : ' sel'}" data-a="sset" data-k="" aria-label="不分种类"><b>全</b></button>${SOUL_K.map(k => `<button class="so${SSET === k ? ' sel' : ''}" data-a="sset" data-k="${k}" style="--sc:${SOULS[k][2]}" aria-label="只看${SOULS[k][0]}"><b>${SOULS[k][1]}</b></button>`).join('')}</div></div>
     ${SSET ? `<div class="sob"><p><b>${SOULS[SSET][0]}</b>　两件：${set2(SSET)}<br>四件：${SOULS[SSET][4]}</p></div>` : ''}
-    <div class="acts" style="margin-bottom:8px"><button class="btn" data-a="soulteam">给上阵的一键配</button><button class="btn" data-a="soulbulk">化掉低星的</button></div>
+    <div class="acts" style="margin-bottom:8px"><button class="btn" data-a="soulteam">给上阵的一键配</button><button class="btn" data-a="soulbulk">化掉品级低的</button></div>
     ${L.length ? `<div class="scg">${L.map(p => soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '这一类一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
-    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌左上是位置，底下是星，右上是强化到几。点一件进去强化、化掉。</div></div>`;
+    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌外圈的颜色和底下的字是品级和星，左上是位置，右上是强化到几。点一件进去强化、化掉。</div></div>`;
 }
 // 有上阵的异兽空着位置、包里又正好有能穿的
 const soulHint = () => S.main >= SOUL_OPEN && S.team.some(t => [0, 1, 2, 3].some(sl => !S.souls.some(p => p.on === t.k && p.slot === sl) && S.souls.some(p => !p.on && p.slot === sl)));
@@ -4528,8 +4533,8 @@ function chalSoul() {
   return `<div class="h1">相柳之渊 <small>今天还剩 ${S.stry} 次 · 玉屑 ${S.yu}</small></div>
     <div class="want"><span>求</span><div class="wg">${SOUL_K.map(k => `<button class="so${w === k ? ' sel' : ''}" data-a="soulwant" data-k="${k}" style="--sc:${SOULS[k][2]}" aria-label="求${SOULS[k][0]}"><b>${SOULS[k][1]}</b></button>`).join('')}</div></div>
     <div class="sob"><p><b>${SOULS[w][0]}</b>　两件：${set2(w)}<br>四件：${SOULS[w][4]}</p></div>
-    <div class="lands">${fs.map(f => { const st = soulStage(f), done = f < top, can = S.main >= soulOpenAt(f); return `<div class="land"><i style="background:var(--zhuD)">${cnNum(f + 1)}</i><span><b>第${cnNum(f + 1)}层</b><small>${can ? `${st.star[0] === st.star[1] ? st.star[0] : st.star[0] + ' 到 ' + st.star[1]} 星 · 每次两件 · 玉屑 ${st.yu}` : `主线打过「${mainStage(soulOpenAt(f) - 1).code}」以后开`}</small></span>${done ? `<button class="hb" data-a="soulsweep" data-fl="${f}" data-n="1" ${S.stry > 0 ? '' : 'disabled'}>扫荡</button><button class="hb" data-a="soulsweep" data-fl="${f}" data-n="10" ${S.stry > 0 ? '' : 'disabled'}>十次</button>` : `<button class="hb on" data-a="soulgo" data-fl="${f}" ${can && S.stry > 0 ? '' : 'disabled'}>${can ? '打' : '未开'}</button>`}</div>`; }).join('')}</div>
-    <div class="tip" style="margin-top:8px">每次必出一件你求的那一种，另一件随缘。打过的层可以直接扫荡。层数越高，掉的星越高。</div>`;
+    <div class="lands">${fs.map(f => { const st = soulStage(f), done = f < top, can = S.main >= soulOpenAt(f); return `<div class="land"><i style="background:var(--zhuD)">${cnNum(f + 1)}</i><span><b>第${cnNum(f + 1)}层</b><small>${can ? `掉 ${dropTxt(st.star)} · 两件 · 玉屑 ${st.yu}` : `主线打过「${mainStage(soulOpenAt(f) - 1).code}」以后开`}</small></span>${done ? `<button class="hb" data-a="soulsweep" data-fl="${f}" data-n="1" ${S.stry > 0 ? '' : 'disabled'}>扫荡</button><button class="hb" data-a="soulsweep" data-fl="${f}" data-n="10" ${S.stry > 0 ? '' : 'disabled'}>十次</button>` : `<button class="hb on" data-a="soulgo" data-fl="${f}" ${can && S.stry > 0 ? '' : 'disabled'}>${can ? '打' : '未开'}</button>`}</div>`; }).join('')}</div>
+    <div class="tip" style="margin-top:8px">层数越高，掉的品级越高：<em style="color:${TIER_C[0]}">一到三层凡品</em>，<em style="color:${TIER_C[1]}">三到七层灵品</em>，<em style="color:${TIER_C[2]}">七到九层仙品</em>，<em style="color:${TIER_C[3]}">九层十层神品</em>。每次必出一件你求的那一种，另一件随缘。打过的层可以直接扫荡。</div>`;
 }
 function sweepSoul(f, n) { const got = []; let yu = 0, c = 0; while (c < n && S.stry > 0) { const o = winSoul(f); if (!o) break; got.push(...o.souls); yu += o.yu; c++; } return c ? { got, yu, c } : null; }
 // 第一次开御魂：送八件，说两句。老存档是按进度补发的，也说一声
@@ -4826,7 +4831,7 @@ document.addEventListener('click', e => {
   else if (a === 'soulbulkdo') { const ids = S.souls.filter(p => !p.on && !p.lv && p.star <= +d.s).map(p => p.id), y = soulBreak(ids); SND.play('coin'); closeSheet(); render(); toast(`化掉 ${ids.length} 件，玉屑 +${y}`); }
   else if (a === 'soulwant') { S.soulWant = d.k; save3(); render(); }
   else if (a === 'soulgo') { if (S.stry < 1) return toast('今天的次数用完了'); enter('soul', soulStage(+d.fl)); }
-  else if (a === 'soulsweep') { const o = sweepSoul(+d.fl, +d.n); if (!o) return toast('今天的次数用完了'); SND.play('coin'); render(); showSouls(o.got, `扫荡 ${o.c} 次`, `玉屑 +${o.yu}`); }
+  else if (a === 'soulsweep') { const o = sweepSoul(+d.fl, +d.n); if (!o) return toast('今天的次数用完了'); SND.play('coin'); render(); const tc = [0, 0, 0, 0]; for (const q of o.got) tc[soulTier(q.star)]++; showSouls(o.got, `扫荡 ${o.c} 次`, `玉屑 +${o.yu} · ` + tc.map((n, t) => n ? `${RAR_N[t]}品 ${n} 件` : '').filter(Boolean).join('、')); }
   else if (a === 'hun2fu') { if (S.hun < G3.hunFu) return toast('兽魂不够'); S.hun -= G3.hunFu; S.fu += 1; save3(); SND.play('coin'); render(); }
   else if (a === 'land') enter('land', landStage(d.k, Math.min(9, S.land[d.k])));
   else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}：${matsTxt(o.mats)}　经验 +${o.exp}`); SND.play('coin'); render(); }
