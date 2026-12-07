@@ -207,7 +207,8 @@ document.addEventListener('click', e => {
   else if (a === 'soulback') { const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } }
   else if (a === 'soulwear') { soulWear(+d.id, d.k); SND.play('coin'); renderTabs(); if (SCTX) openSoulPick(SCTX.k, SCTX.slot); else openCard(d.k); }
   else if (a === 'souloff') { soulOff(+d.id); if (SCTX) openSoulPick(SCTX.k, SCTX.slot); else { const f = SBACK; openSoul(+d.id, f); } }
-  else if (a === 'soulup') { let n = 0; for (let q = 0; q < +d.n; q++) if (soulUp(+d.id)) n++; else break; if (!n) return toast('玉屑不够。相柳之渊给得最多，化掉用不上的御魂也还'); SND.play(n > 1 ? 'lv' : 'coin'); openSoul(+d.id); }
+  else if (a === 'soulup') { let n = 0, lv = 0; const evs = []; for (let q = 0; q < +d.n; q++) { const r = soulUp(+d.id); if (!r) break; n++; lv = r.lv; if (r.ev) evs.push(r.ev[0] === 'new' ? `多出一条 ${STAT_N[r.ev[1]]} +${pct(r.ev[2])}` : `${STAT_N[r.ev[1]]} 再涨 ${pct(r.ev[2])}`); }
+    if (!n) return toast('玉屑不够。相柳之渊给得最多，化掉用不上的御魂也还'); SND.play(evs.length ? 'lv' : 'coin'); openSoul(+d.id); toast(`强化到 ${lv}：${evs.length ? evs.join('；') : '主属性涨了'}`); }
   else if (a === 'soulbreak') { if (el.dataset.sure) { const y = soulBreak([+d.id]); toast(`化掉了，玉屑 +${y}`); const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } } else { el.dataset.sure = 1; el.textContent = '再点确认'; } }
   else if (a === 'soulauto') { soulAuto(d.k); SND.play('coin'); renderTabs(); openCard(d.k); toast('挑了包里最合适的四件：星高的优先。新换上的记得强化；换下来的化掉，强化花的玉屑还七成'); }
   else if (a === 'soulteam') { for (const t of S.team.slice().sort((x, y) => power3(y.k) - power3(x.k))) soulAuto(t.k); SND.play('coin'); render(); toast('上阵的几只都配好了：强的先挑，星高的优先。新换上的记得强化'); }

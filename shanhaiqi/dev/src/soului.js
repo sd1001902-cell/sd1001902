@@ -31,9 +31,9 @@ function openSoulPick(k, slot) {
 function openSoul(id, back) {
   const p = S.souls.find(q => q.id === id); if (!p) return; if (back) SBACK = back; const so = SOULS[p.set], k = SCTX && SCTX.slot === p.slot ? SCTX.k : null, cost = soulCost(p), full = p.lv >= SOUL_LV;
   $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="sod">${soulChip(p).replace('data-a="soul"', '')}<div><h2>${soulName(p)}</h2><div class="py">${'★'.repeat(p.star)}${'☆'.repeat(6 - p.star)}　强化 ${p.lv} / ${SOUL_LV}</div><p>${so[5]}</p></div></div>
-    <div class="st3 s3"><span>主 · ${STAT_N[p.m]}<b>+${pct(soulMain(p))}</b></span>${p.subs.map(([s, v]) => `<span>${STAT_N[s]}<b>+${pct(v)}</b></span>`).join('')}</div>
+    <div class="st3 s3"><span>主 · ${STAT_N[p.m]}<b>+${pct(soulMain(p))}</b></span>${p.subs.map(([s, v]) => `<span>${STAT_N[s]}<b>+${pct(v)}</b></span>`).join('')}${Array.from({ length: SUB_MAX - p.subs.length }, () => '<span class="no">还没出<b>—</b></span>').join('')}</div>
     <div class="mv"><i class="tl">两件</i><div><p>${set2(p.set)}</p></div></div><div class="mv"><i class="tl">四件</i><div><p>${so[4]}</p></div></div>
-    <div class="mv"><div><b>强化</b><p>${full ? '已经强化到顶了。' : `主属性跟着涨；每满五级，随机一条副属性再涨一截。手里有玉屑 ${S.yu}。`}</p></div>${full ? '' : `<button class="hb up" data-a="soulup" data-id="${p.id}" data-n="1" ${S.yu >= cost ? '' : 'disabled'}>强化<small>玉屑 ${cost}</small></button><button class="hb up" data-a="soulup" data-id="${p.id}" data-n="5" ${S.yu >= cost ? '' : 'disabled'}>连强<small>五次</small></button>`}</div>
+    <div class="mv"><div><b>强化</b><p>${full ? '已经强化到顶了。' : `主属性每级都涨。每满三级：副属性不满四条就多出一条新的，满了就随机一条再涨一截。${p.lv % SUB_STEP === SUB_STEP - 1 ? '下一级就到' : '再 ' + (SUB_STEP - p.lv % SUB_STEP) + ' 级到'}：${p.subs.length < SUB_MAX ? '多一条新的副属性' : '随机一条副属性再涨'}。手里有玉屑 ${S.yu}。`}</p></div>${full ? '' : `<button class="hb up" data-a="soulup" data-id="${p.id}" data-n="1" ${S.yu >= cost ? '' : 'disabled'}>强化<small>玉屑 ${cost}</small></button><button class="hb up" data-a="soulup" data-id="${p.id}" data-n="5" ${S.yu >= cost ? '' : 'disabled'}>连强<small>五次</small></button>`}</div>
     <div class="mv"><div><b>${p.on ? BK[p.on].n + '穿着' : '没人穿'}</b><p>${p.on ? '卸下来才能化掉。' : `化掉还 ${soulWorth(p)} 玉屑。`}</p></div>${k && p.on !== k ? `<button class="hb on" data-a="soulwear" data-id="${p.id}" data-k="${k}">给${BK[k].n}穿</button>` : ''}${p.on ? `<button class="hb" data-a="souloff" data-id="${p.id}">卸下</button>` : `<button class="hb" data-a="soulbreak" data-id="${p.id}">化掉</button>`}</div>
     </div><button class="x" data-a="soulback">返回</button></div>`;
   $('#sheet').classList.add('on');
@@ -55,7 +55,7 @@ function pageSouls(m) {
     ${SSET ? `<div class="sob"><p><b>${SOULS[SSET][0]}</b>　两件：${set2(SSET)}<br>四件：${SOULS[SSET][4]}</p></div>` : ''}
     <div class="acts" style="margin-bottom:8px"><button class="btn" data-a="soulteam">给上阵的一键配</button><button class="btn" data-a="soulbulk">化掉低星的</button></div>
     ${L.length ? `<div class="scg">${L.map(p => soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '这一类一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
-    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面两行是副属性；圆牌左上是位置，底下是星，右上是强化到几。点一件进去强化、化掉。</div></div>`;
+    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌左上是位置，底下是星，右上是强化到几。点一件进去强化、化掉。</div></div>`;
 }
 // 有上阵的异兽空着位置、包里又正好有能穿的
 const soulHint = () => S.main >= SOUL_OPEN && S.team.some(t => [0, 1, 2, 3].some(sl => !S.souls.some(p => p.on === t.k && p.slot === sl) && S.souls.some(p => !p.on && p.slot === sl)));
