@@ -130,7 +130,7 @@ button:disabled{cursor:default}
 .tm .hp i{display:block;height:100%;background:linear-gradient(90deg,#3f9a78,#86d6ae);transition:width .2s}.tm .rg i{display:block;height:100%;background:linear-gradient(90deg,var(--jinD),var(--jinL));transition:width .2s}.tm .rg.full i{background:var(--zhuL)}
 .plates{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px 7px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#1c1511,#0e0a08)}
 .who{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:15px/1 var(--T);color:var(--jinL);height:18px}.who small{font:11px var(--B);color:var(--mute)}
-.plates.mini .pl{height:40px;padding:0 7px;display:flex;align-items:center}.plates.mini .pl b{flex:1;padding-right:24px;font-size:min(18px,4.8vw)}.plates.mini .pl .shp{top:50%;transform:translateY(-50%)}
+.plates.mini .pl{height:40px;padding:0 7px;display:flex;align-items:center}.plates.mini .pl>b{flex:1;padding-right:28px;font-size:min(18px,4.8vw)}.plates.mini .pl .shp{top:50%;transform:translateY(-50%)}
 .pl{position:relative;height:94px;overflow:hidden;padding:6px 7px 5px;text-align:left;color:var(--ink);background:var(--bo) var(--tex-silk);border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px var(--bo2)}
 .pl b{display:block;font:min(19px,5vw)/1.15 var(--T);font-weight:400;padding-right:26px;white-space:nowrap;overflow:hidden}.pl small{display:block;font-size:10.5px;line-height:1.35;color:#5a4632;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pl .shp{position:absolute;right:5px;top:5px;margin:0;padding:2px;grid-template-columns:repeat(3,6px);gap:1.5px}.pl .shp b{width:6px;height:6px;padding:0}
@@ -253,6 +253,11 @@ button:disabled{cursor:default}
 .lgp{position:relative;height:112px;background:center/cover no-repeat}.lgp::before{content:"";position:absolute;left:0;right:0;bottom:0;height:54px;background:linear-gradient(rgba(18,13,10,0),rgba(18,13,10,.92))}
 .lgp b{position:absolute;left:8px;bottom:17px;font:22px/1 var(--T);font-weight:400;color:var(--jinL);text-shadow:0 1px 3px #000}.lgp small{position:absolute;left:8px;bottom:4px;font-size:10.5px;color:#e6d6b2}.lgp small i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%}
 .lgp u{position:absolute;right:7px;bottom:5px;font:13px/1 var(--T);text-decoration:none;color:#fff3d6}
+.lgr{padding:5px 7px 0;font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lg.hl .lgr{color:#e9b9a4}
+.lgp em{position:absolute;right:6px;top:6px;padding:3px 5px;font:13px/1 var(--T);font-style:normal;color:#fff3d6;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}
+.lg.hl{border-color:#8a3a26}
+.matrow.rr{margin-top:-6px}.matrow.rr span{font-size:11px;color:#e6d6b2}
+.lvl .need{font-style:normal;color:var(--jinL)}.lvl .need.lo{color:#e08a70}
 .lgb{display:flex;gap:6px;padding:6px}.lgb .hb{flex:1;height:34px;padding:0;font-size:15px}
 .page.pb{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 /* 讨伐、演武、山海游 */

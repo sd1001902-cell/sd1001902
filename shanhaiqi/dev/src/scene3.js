@@ -98,12 +98,14 @@ const SCN3 = (() => {
     },
     // 秘境：崖壁上的洞门，一个门一种材料。o.mk 给了就只画那一个门
     land(o) {
-      c.fillStyle = lgrad(0, 0, 0, H * .5, [[0, '#07131d'], [1, '#2a6a80']]); c.fillRect(0, 0, W, H); stars(24, H * .2, 4);
+      const hl = !!o.hell;   // 炼狱：天是暗红的，山和崖都压黑，崖上有火星
+      c.fillStyle = lgrad(0, 0, 0, H * .5, hl ? [[0, '#140505'], [1, '#7a2a18']] : [[0, '#07131d'], [1, '#2a6a80']]); c.fillRect(0, 0, W, H); if (!hl) stars(24, H * .2, 4);
       const r = rng(23), ks = o.mk ? [o.mk] : MAT_K, one = ks.length === 1;
-      c.globalAlpha = .85; for (let x = -10; x < W + 30; x += 40 * u) pk(x + r() * 14 * u, H * .42, (60 + r() * 24) * u, H * (.16 + r() * .12), '#28596a', '#4a8088', null, (r() - .5) * 10 * u); c.globalAlpha = 1;
+      c.globalAlpha = .85; for (let x = -10; x < W + 30; x += 40 * u) pk(x + r() * 14 * u, H * .42, (60 + r() * 24) * u, H * (.16 + r() * .12), hl ? '#4a1810' : '#28596a', hl ? '#8a3a22' : '#4a8088', null, (r() - .5) * 10 * u); c.globalAlpha = 1;
       // 崖
       c.beginPath(); c.moveTo(-2, H * .34); let x = -2; while (x < W + 2) { const dx = (16 + r() * 22) * u; c.lineTo(x + dx * .5, H * (.26 + r() * .1)); c.lineTo(x + dx, H * (.3 + r() * .08)); x += dx; } c.lineTo(W + 2, H + 2); c.lineTo(-2, H + 2); c.closePath();
-      c.fillStyle = lgrad(0, H * .26, 0, H, [[0, '#3f5750'], [.45, '#27352f'], [1, '#121815']]); c.fill(); c.strokeStyle = G2; c.lineWidth = 1; c.stroke();
+      c.fillStyle = lgrad(0, H * .26, 0, H, hl ? [[0, '#3a211c'], [.45, '#221411'], [1, '#0e0807']] : [[0, '#3f5750'], [.45, '#27352f'], [1, '#121815']]); c.fill(); c.strokeStyle = G2; c.lineWidth = 1; c.stroke();
+      if (hl) { const r2 = rng(61); for (let i = 0; i < 22; i++) { c.fillStyle = `rgba(${240 - (i % 3) * 20},${120 + (i % 4) * 22},60,${.35 + r2() * .5})`; c.beginPath(); c.arc(r2() * W, H * (.08 + r2() * .78), (.5 + r2() * 1.1) * u, 0, TAU); c.fill(); } }
       c.strokeStyle = 'rgba(239,213,140,.16)'; c.lineWidth = .8; for (let i = 0; i < 16; i++) { const sx = r() * W, sy = H * (.4 + r() * .5); c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + (10 + r() * 16) * u, sy + (r() - .3) * 6 * u); c.stroke(); }
       const by = H * .93, gw = (one ? 70 : Math.min(34, W / u * .2)) * u, gh = (one ? 92 : 62) * u;
       ks.forEach((mk, i) => { const gx = W * (one ? .5 : .14 + i * .24), col = MAT_C[mk], arch = () => { c.beginPath(); c.moveTo(gx - gw / 2, by); c.lineTo(gx - gw / 2, by - gh * .55); c.bezierCurveTo(gx - gw / 2, by - gh * 1.08, gx + gw / 2, by - gh * 1.08, gx + gw / 2, by - gh * .55); c.lineTo(gx + gw / 2, by); c.closePath(); };

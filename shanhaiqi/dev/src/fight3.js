@@ -513,8 +513,8 @@ const FIGHT3 = (() => {
         if (v.mo) { v.mo.t += dt; const m = v.mo.f(Math.min(1, v.mo.t / v.mo.d)); x += m.dx || 0; y += m.dy || 0; atk = m.atk || 0; rot = m.rot || 0; sx = (m.sx || 1) * (m.spinx != null ? m.spinx : 1); sy = m.sy || 1; if (v.mo.t >= v.mo.d) v.mo = null; }
         if (v.kick > 0) { v.kick -= dt; y += (u.side ? -1 : 1) * (v.kickA || 3) * Math.min(1, Math.max(0, v.kick) / .18); if (v.kick <= 0) v.kickA = 0; } if (v.flash > 0) v.flash -= dt;   // 挨打：往后顿三个点，不压扁
         const dir = u.side ? -1 : 1, cw = v.cw, ch = v.ch;
-        if (v.trail) { const L = v.trail; if (v.mo) { const q = L[L.length - 1]; if (!q || Math.hypot(q[0] - x, q[1] - y) > 8) { L.push([x, y, rot]); if (L.length > 5) L.shift(); } } else if (L.length) L.shift();   // 残影：放大招的那只，走过的地方留几张淡的
-          L.forEach((q, i) => { if (i === L.length - 1 && v.mo) return; c.save(); c.globalAlpha = v.alpha * (.07 + .17 * i / L.length); c.translate(q[0], q[1] - 30); c.rotate(q[2] * dir); c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.restore(); }); }
+        if (v.trail) { const L = v.trail, far = Math.hypot(x - v.x, y - v.y) > 24; while (L.length && now - L[0][3] > 110) L.shift(); if (v.mo && far) { const q = L[L.length - 1]; if (!q || Math.hypot(q[0] - x, q[1] - y) > 10) L.push([x, y, rot, now]); if (L.length > 4) L.shift(); }   // 残影：放大招的那只冲出去的时候，身后留几张淡的，只留一眨眼（按时间算，帧数低也不会拖长）；还在自己格子里的时候不留
+          for (const q of L) { const age = (now - q[3]) / 110; if (age <= 0 || Math.hypot(q[0] - x, q[1] - y) < 10) continue; c.save(); c.globalAlpha = v.alpha * .2 * (1 - age); c.translate(q[0], q[1] - 30); c.rotate(q[2] * dir); c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.restore(); } }
         if (v.st.stun && !v.dead) rot += (u.id % 2 ? .07 : -.07);   // 晕着：歪着不动（原来一直晃；闲着的卡片也不再上下浮）
         c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
         c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
@@ -529,7 +529,7 @@ const FIGHT3 = (() => {
         if (v.flash > 0) { c.globalAlpha = v.alpha * Math.min(1, v.flash / .16); c.strokeStyle = '#fff6e6'; c.lineWidth = 2.6; rrect(c, -cw / 2 - 1, -ch / 2 - 1, cw + 2, ch + 2, cw * .06); c.stroke(); c.globalAlpha = v.alpha; }   // 挨打：边上亮一圈，不往卡面上盖白
         if (v.dead) { c.globalAlpha = Math.min(1, (1 - v.alpha) * 1.4) * v.alpha; c.fillStyle = '#1b1511'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
         c.restore();
-        if (v.dead) continue;
+        if (v.dead) continue; if (Math.hypot(x - v.x, y - v.y) > 26) continue;   // 冲出去了：血条和状态牌先不画，回到自己格子里再画（原来留在空格子上）
         const bw = cw - 6, hx = v.x - bw / 2, hy = v.y - 30 - ch / 2 - 9;
         c.fillStyle = 'rgba(12,9,7,.85)'; c.fillRect(hx - 1, hy - 1, bw + 2, 7); c.fillStyle = u.side ? '#d9482f' : '#4fb08a'; c.fillRect(hx, hy, bw * Math.max(0, v.hp / u.maxhp), 5);
         if (v.sh > 0) { c.fillStyle = 'rgba(239,213,140,.95)'; c.fillRect(hx, hy - 2.5, bw * Math.min(1, v.sh / u.maxhp * 2), 2); }
@@ -542,12 +542,13 @@ const FIGHT3 = (() => {
       if (banner) { banner.t += dt; const u = banner.t / .8; if (u >= 1) banner = null; else { const v = banner.v, al = u < .1 ? u / .1 : u > .75 ? (1 - u) / .25 : 1, y = Math.max(TOPY + 16, v.y - 30 - v.ch / 2 - 26); c.globalAlpha = al; c.font = `19px ${FT}`; const tw = c.measureText(banner.n).width + 18, x = clamp(v.x, tw / 2 + 6, W - tw / 2 - 6);
           c.fillStyle = banner.charm ? '#b04a7a' : banner.ult ? H3.zhu : 'rgba(23,18,15,.92)'; c.fillRect(x - tw / 2, y - 14, tw, 28); c.strokeStyle = H3.jinL; c.lineWidth = 1; c.strokeRect(x - tw / 2 + 2, y - 12, tw - 4, 24); c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(banner.n, x, y + 1); c.globalAlpha = 1; } }
       // 大招的招名（只有神品和首领有）：两边前排中间那条空道上滑出一条窄幅，一张小卡、一个招名，尾巴淡出去。不压暗、不挡卡片（用户：中间的横幅太抢眼，要有但别抢眼）
-      if (cut) { cut.t += dt; const u = cut.t / cut.d; if (u >= 1) cut = null; else { const e = cut.u.side, lane = ROWY[0][0] - CHt - ROWY[1][0] - 12, hh = Math.max(26, Math.min(38, lane - 8)), yc = ROWY[1][0] + lane / 2, al = u < .1 ? u / .1 : u > .72 ? (1 - u) / .28 : 1, sl = (1 - ease(Math.min(1, u / .16))) * 70, LW = W * .64, sx = e ? -1 : 1;
+      if (cut) { cut.t += dt; const u = cut.t / cut.d; if (u >= 1) cut = null; else { const e = cut.u.side, lane = ROWY[0][0] - CHt - ROWY[1][0] - 12, hh = Math.max(26, Math.min(38, lane - 8)), yc = ROWY[1][0] + lane / 2, al = u < .1 ? u / .1 : u > .72 ? (1 - u) / .28 : 1, sl = (1 - ease(Math.min(1, u / .16))) * 70, LW = W * (cut.txt ? .96 : .64), sx = e ? -1 : 1;
         c.save(); c.translate(e ? W : 0, yc); c.scale(sx, 1); c.translate(-sl, 0); c.globalAlpha = al;
         c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(23,18,15,.88)'], [.62, 'rgba(23,18,15,.8)'], [1, 'rgba(23,18,15,0)']]); c.fillRect(-10, -hh / 2, LW + 10, hh);
         c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(239,213,140,.95)'], [.7, 'rgba(239,213,140,.6)'], [1, 'rgba(239,213,140,0)']]); c.fillRect(-10, -hh / 2, LW + 10, 1.2); c.fillRect(-10, hh / 2 - 1.2, LW + 10, 1.2);
         c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(184,50,31,.9)'], [.5, 'rgba(184,50,31,.5)'], [1, 'rgba(184,50,31,0)']]); c.fillRect(-10, -hh / 2 + 3, LW * .8, 1.6);
-        { const bh2 = hh + 12, bw2 = bh2 * CARD_W / CARD_H; c.save(); c.translate(12 + bw2 / 2, 0); c.scale(sx, 1); c.rotate(e ? .06 : -.06); c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -bw2 / 2 + 2, -bh2 / 2 + 3, bw2, bh2, 3); c.fill(); c.drawImage(bcard(cut.u), -bw2 / 2, -bh2 / 2, bw2, bh2); c.restore();
+        if (cut.txt) { c.save(); c.translate(14, 1); c.scale(sx, 1); c.font = `${Math.max(13, Math.round(hh * .44))}px ${FT}`; c.textAlign = e ? 'right' : 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, 0, 0); c.fillStyle = H3.jinL; c.fillText(cut.n, 0, 0); c.restore(); }
+        else { const bh2 = hh + 12, bw2 = bh2 * CARD_W / CARD_H; c.save(); c.translate(12 + bw2 / 2, 0); c.scale(sx, 1); c.rotate(e ? .06 : -.06); c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -bw2 / 2 + 2, -bh2 / 2 + 3, bw2, bh2, 3); c.fill(); c.drawImage(bcard(cut.u), -bw2 / 2, -bh2 / 2, bw2, bh2); c.restore();
           c.save(); c.translate(22 + bw2, 1); c.scale(sx, 1); c.font = `${Math.round(hh * .68)}px ${FT}`; c.textAlign = e ? 'right' : 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, 0, 0); c.fillStyle = H3.jinL; c.fillText(cut.n, 0, 0); c.restore(); }
         c.restore(); c.globalAlpha = 1; } }
     });
@@ -571,13 +572,15 @@ const FIGHT3 = (() => {
   function start() {
     tok++; fast = !!(ctx && ctx.auto && ctx.auto.skip); spd = [1, 1.5, 2].includes(S.set.spd) ? S.set.spd : S.set.spd > 2 ? 2 : 1;   // 倍速三档：1、1.5、2（老存档里的 3 倍收成 2 倍）
      EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
-    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual && !(ctx && ctx.auto), maxTurn: foe.maxTurn, raid: foe.raid });
+    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual && !(ctx && ctx.auto), maxTurn: foe.maxTurn, raid: foe.raid, env: foe.env });
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
     V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .plates').classList.toggle('mini', !(S.set.manual && !(ctx && ctx.auto))); $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
     drawPlates(B.units[B.order(1)[0]], -1); fit();   // 队伍条、招式牌都摆上以后再量画布：原来是空着量的，量出来比实际高，整个战场被压扁了一成半到两成
     { const bs = V.filter(v => v.u.bond && typeof BONDS !== 'undefined' && BONDS[v.u.k]).sort((a, b) => b.u.bond - a.u.bond || a.u.side - b.u.side); for (const v of bs.filter(v => v.u.bond === bs[0].u.bond)) pop(v, `${BONDS[v.u.k].n} ${v.u.bond}/5`); }   // 开场在神品头上报一声羁绊：只报最成型的那一套（辅助神品顶进来以后一队有两三套，全报太挤）
-    B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud(); loop(tok);
+    B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud();
+    if (foe.env && typeof HELL3 !== 'undefined' && !fast) { for (const u of B.units) if (u.side === 0) for (const k in u.st) V[u.id].st[k] = 1; cut = { txt: 1, u: { side: 1 }, n: HELL3[foe.env].n + ' · ' + HELL3[foe.env].rule, t: 0, d: 2.3 }; const my = tok; setTimeout(() => { if (my === tok) loop(my); }, 1250 / spd); }   // 炼狱：开打前窄幅上把这一处的规矩报一遍
+    else loop(tok);
   }
   // 底下的招式牌：手动是三块带说明的大牌，自动只留一行招名，战场跟着高一截。换了以后画布和站位重新排一遍
   function fit() { const pl = $('#bt .plates'); if (!pl || !cv) return; pl.classList.toggle('mini', !(S.set.manual && !(ctx && ctx.auto)));

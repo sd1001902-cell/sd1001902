@@ -130,7 +130,7 @@ button:disabled{cursor:default}
 .tm .hp i{display:block;height:100%;background:linear-gradient(90deg,#3f9a78,#86d6ae);transition:width .2s}.tm .rg i{display:block;height:100%;background:linear-gradient(90deg,var(--jinD),var(--jinL));transition:width .2s}.tm .rg.full i{background:var(--zhuL)}
 .plates{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px 7px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#1c1511,#0e0a08)}
 .who{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:15px/1 var(--T);color:var(--jinL);height:18px}.who small{font:11px var(--B);color:var(--mute)}
-.plates.mini .pl{height:40px;padding:0 7px;display:flex;align-items:center}.plates.mini .pl b{flex:1;padding-right:24px;font-size:min(18px,4.8vw)}.plates.mini .pl .shp{top:50%;transform:translateY(-50%)}
+.plates.mini .pl{height:40px;padding:0 7px;display:flex;align-items:center}.plates.mini .pl>b{flex:1;padding-right:28px;font-size:min(18px,4.8vw)}.plates.mini .pl .shp{top:50%;transform:translateY(-50%)}
 .pl{position:relative;height:94px;overflow:hidden;padding:6px 7px 5px;text-align:left;color:var(--ink);background:var(--bo) var(--tex-silk);border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px var(--bo2)}
 .pl b{display:block;font:min(19px,5vw)/1.15 var(--T);font-weight:400;padding-right:26px;white-space:nowrap;overflow:hidden}.pl small{display:block;font-size:10.5px;line-height:1.35;color:#5a4632;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pl .shp{position:absolute;right:5px;top:5px;margin:0;padding:2px;grid-template-columns:repeat(3,6px);gap:1.5px}.pl .shp b{width:6px;height:6px;padding:0}
@@ -253,6 +253,11 @@ button:disabled{cursor:default}
 .lgp{position:relative;height:112px;background:center/cover no-repeat}.lgp::before{content:"";position:absolute;left:0;right:0;bottom:0;height:54px;background:linear-gradient(rgba(18,13,10,0),rgba(18,13,10,.92))}
 .lgp b{position:absolute;left:8px;bottom:17px;font:22px/1 var(--T);font-weight:400;color:var(--jinL);text-shadow:0 1px 3px #000}.lgp small{position:absolute;left:8px;bottom:4px;font-size:10.5px;color:#e6d6b2}.lgp small i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%}
 .lgp u{position:absolute;right:7px;bottom:5px;font:13px/1 var(--T);text-decoration:none;color:#fff3d6}
+.lgr{padding:5px 7px 0;font-size:11px;line-height:1.3;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lg.hl .lgr{color:#e9b9a4}
+.lgp em{position:absolute;right:6px;top:6px;padding:3px 5px;font:13px/1 var(--T);font-style:normal;color:#fff3d6;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}
+.lg.hl{border-color:#8a3a26}
+.matrow.rr{margin-top:-6px}.matrow.rr span{font-size:11px;color:#e6d6b2}
+.lvl .need{font-style:normal;color:var(--jinL)}.lvl .need.lo{color:#e08a70}
 .lgb{display:flex;gap:6px;padding:6px}.lgb .hb{flex:1;height:34px;padding:0;font-size:15px}
 .page.pb{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 /* 讨伐、演武、山海游 */
@@ -4578,8 +4583,8 @@ const FIGHT3 = (() => {
         if (v.mo) { v.mo.t += dt; const m = v.mo.f(Math.min(1, v.mo.t / v.mo.d)); x += m.dx || 0; y += m.dy || 0; atk = m.atk || 0; rot = m.rot || 0; sx = (m.sx || 1) * (m.spinx != null ? m.spinx : 1); sy = m.sy || 1; if (v.mo.t >= v.mo.d) v.mo = null; }
         if (v.kick > 0) { v.kick -= dt; y += (u.side ? -1 : 1) * (v.kickA || 3) * Math.min(1, Math.max(0, v.kick) / .18); if (v.kick <= 0) v.kickA = 0; } if (v.flash > 0) v.flash -= dt;   // 挨打：往后顿三个点，不压扁
         const dir = u.side ? -1 : 1, cw = v.cw, ch = v.ch;
-        if (v.trail) { const L = v.trail; if (v.mo) { const q = L[L.length - 1]; if (!q || Math.hypot(q[0] - x, q[1] - y) > 8) { L.push([x, y, rot]); if (L.length > 5) L.shift(); } } else if (L.length) L.shift();   // 残影：放大招的那只，走过的地方留几张淡的
-          L.forEach((q, i) => { if (i === L.length - 1 && v.mo) return; c.save(); c.globalAlpha = v.alpha * (.07 + .17 * i / L.length); c.translate(q[0], q[1] - 30); c.rotate(q[2] * dir); c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.restore(); }); }
+        if (v.trail) { const L = v.trail, far = Math.hypot(x - v.x, y - v.y) > 24; while (L.length && now - L[0][3] > 110) L.shift(); if (v.mo && far) { const q = L[L.length - 1]; if (!q || Math.hypot(q[0] - x, q[1] - y) > 10) L.push([x, y, rot, now]); if (L.length > 4) L.shift(); }   // 残影：放大招的那只冲出去的时候，身后留几张淡的，只留一眨眼（按时间算，帧数低也不会拖长）；还在自己格子里的时候不留
+          for (const q of L) { const age = (now - q[3]) / 110; if (age <= 0 || Math.hypot(q[0] - x, q[1] - y) < 10) continue; c.save(); c.globalAlpha = v.alpha * .2 * (1 - age); c.translate(q[0], q[1] - 30); c.rotate(q[2] * dir); c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.restore(); } }
         if (v.st.stun && !v.dead) rot += (u.id % 2 ? .07 : -.07);   // 晕着：歪着不动（原来一直晃；闲着的卡片也不再上下浮）
         c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
         c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
@@ -4594,7 +4599,7 @@ const FIGHT3 = (() => {
         if (v.flash > 0) { c.globalAlpha = v.alpha * Math.min(1, v.flash / .16); c.strokeStyle = '#fff6e6'; c.lineWidth = 2.6; rrect(c, -cw / 2 - 1, -ch / 2 - 1, cw + 2, ch + 2, cw * .06); c.stroke(); c.globalAlpha = v.alpha; }   // 挨打：边上亮一圈，不往卡面上盖白
         if (v.dead) { c.globalAlpha = Math.min(1, (1 - v.alpha) * 1.4) * v.alpha; c.fillStyle = '#1b1511'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
         c.restore();
-        if (v.dead) continue;
+        if (v.dead) continue; if (Math.hypot(x - v.x, y - v.y) > 26) continue;   // 冲出去了：血条和状态牌先不画，回到自己格子里再画（原来留在空格子上）
         const bw = cw - 6, hx = v.x - bw / 2, hy = v.y - 30 - ch / 2 - 9;
         c.fillStyle = 'rgba(12,9,7,.85)'; c.fillRect(hx - 1, hy - 1, bw + 2, 7); c.fillStyle = u.side ? '#d9482f' : '#4fb08a'; c.fillRect(hx, hy, bw * Math.max(0, v.hp / u.maxhp), 5);
         if (v.sh > 0) { c.fillStyle = 'rgba(239,213,140,.95)'; c.fillRect(hx, hy - 2.5, bw * Math.min(1, v.sh / u.maxhp * 2), 2); }
@@ -4607,12 +4612,13 @@ const FIGHT3 = (() => {
       if (banner) { banner.t += dt; const u = banner.t / .8; if (u >= 1) banner = null; else { const v = banner.v, al = u < .1 ? u / .1 : u > .75 ? (1 - u) / .25 : 1, y = Math.max(TOPY + 16, v.y - 30 - v.ch / 2 - 26); c.globalAlpha = al; c.font = `19px ${FT}`; const tw = c.measureText(banner.n).width + 18, x = clamp(v.x, tw / 2 + 6, W - tw / 2 - 6);
           c.fillStyle = banner.charm ? '#b04a7a' : banner.ult ? H3.zhu : 'rgba(23,18,15,.92)'; c.fillRect(x - tw / 2, y - 14, tw, 28); c.strokeStyle = H3.jinL; c.lineWidth = 1; c.strokeRect(x - tw / 2 + 2, y - 12, tw - 4, 24); c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(banner.n, x, y + 1); c.globalAlpha = 1; } }
       // 大招的招名（只有神品和首领有）：两边前排中间那条空道上滑出一条窄幅，一张小卡、一个招名，尾巴淡出去。不压暗、不挡卡片（用户：中间的横幅太抢眼，要有但别抢眼）
-      if (cut) { cut.t += dt; const u = cut.t / cut.d; if (u >= 1) cut = null; else { const e = cut.u.side, lane = ROWY[0][0] - CHt - ROWY[1][0] - 12, hh = Math.max(26, Math.min(38, lane - 8)), yc = ROWY[1][0] + lane / 2, al = u < .1 ? u / .1 : u > .72 ? (1 - u) / .28 : 1, sl = (1 - ease(Math.min(1, u / .16))) * 70, LW = W * .64, sx = e ? -1 : 1;
+      if (cut) { cut.t += dt; const u = cut.t / cut.d; if (u >= 1) cut = null; else { const e = cut.u.side, lane = ROWY[0][0] - CHt - ROWY[1][0] - 12, hh = Math.max(26, Math.min(38, lane - 8)), yc = ROWY[1][0] + lane / 2, al = u < .1 ? u / .1 : u > .72 ? (1 - u) / .28 : 1, sl = (1 - ease(Math.min(1, u / .16))) * 70, LW = W * (cut.txt ? .96 : .64), sx = e ? -1 : 1;
         c.save(); c.translate(e ? W : 0, yc); c.scale(sx, 1); c.translate(-sl, 0); c.globalAlpha = al;
         c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(23,18,15,.88)'], [.62, 'rgba(23,18,15,.8)'], [1, 'rgba(23,18,15,0)']]); c.fillRect(-10, -hh / 2, LW + 10, hh);
         c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(239,213,140,.95)'], [.7, 'rgba(239,213,140,.6)'], [1, 'rgba(239,213,140,0)']]); c.fillRect(-10, -hh / 2, LW + 10, 1.2); c.fillRect(-10, hh / 2 - 1.2, LW + 10, 1.2);
         c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(184,50,31,.9)'], [.5, 'rgba(184,50,31,.5)'], [1, 'rgba(184,50,31,0)']]); c.fillRect(-10, -hh / 2 + 3, LW * .8, 1.6);
-        { const bh2 = hh + 12, bw2 = bh2 * CARD_W / CARD_H; c.save(); c.translate(12 + bw2 / 2, 0); c.scale(sx, 1); c.rotate(e ? .06 : -.06); c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -bw2 / 2 + 2, -bh2 / 2 + 3, bw2, bh2, 3); c.fill(); c.drawImage(bcard(cut.u), -bw2 / 2, -bh2 / 2, bw2, bh2); c.restore();
+        if (cut.txt) { c.save(); c.translate(14, 1); c.scale(sx, 1); c.font = `${Math.max(13, Math.round(hh * .44))}px ${FT}`; c.textAlign = e ? 'right' : 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, 0, 0); c.fillStyle = H3.jinL; c.fillText(cut.n, 0, 0); c.restore(); }
+        else { const bh2 = hh + 12, bw2 = bh2 * CARD_W / CARD_H; c.save(); c.translate(12 + bw2 / 2, 0); c.scale(sx, 1); c.rotate(e ? .06 : -.06); c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -bw2 / 2 + 2, -bh2 / 2 + 3, bw2, bh2, 3); c.fill(); c.drawImage(bcard(cut.u), -bw2 / 2, -bh2 / 2, bw2, bh2); c.restore();
           c.save(); c.translate(22 + bw2, 1); c.scale(sx, 1); c.font = `${Math.round(hh * .68)}px ${FT}`; c.textAlign = e ? 'right' : 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, 0, 0); c.fillStyle = H3.jinL; c.fillText(cut.n, 0, 0); c.restore(); }
         c.restore(); c.globalAlpha = 1; } }
     });
@@ -4636,13 +4642,15 @@ const FIGHT3 = (() => {
   function start() {
     tok++; fast = !!(ctx && ctx.auto && ctx.auto.skip); spd = [1, 1.5, 2].includes(S.set.spd) ? S.set.spd : S.set.spd > 2 ? 2 : 1;   // 倍速三档：1、1.5、2（老存档里的 3 倍收成 2 倍）
      EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
-    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual && !(ctx && ctx.auto), maxTurn: foe.maxTurn, raid: foe.raid });
+    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual && !(ctx && ctx.auto), maxTurn: foe.maxTurn, raid: foe.raid, env: foe.env });
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
     V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .plates').classList.toggle('mini', !(S.set.manual && !(ctx && ctx.auto))); $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
     drawPlates(B.units[B.order(1)[0]], -1); fit();   // 队伍条、招式牌都摆上以后再量画布：原来是空着量的，量出来比实际高，整个战场被压扁了一成半到两成
     { const bs = V.filter(v => v.u.bond && typeof BONDS !== 'undefined' && BONDS[v.u.k]).sort((a, b) => b.u.bond - a.u.bond || a.u.side - b.u.side); for (const v of bs.filter(v => v.u.bond === bs[0].u.bond)) pop(v, `${BONDS[v.u.k].n} ${v.u.bond}/5`); }   // 开场在神品头上报一声羁绊：只报最成型的那一套（辅助神品顶进来以后一队有两三套，全报太挤）
-    B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud(); loop(tok);
+    B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud();
+    if (foe.env && typeof HELL3 !== 'undefined' && !fast) { for (const u of B.units) if (u.side === 0) for (const k in u.st) V[u.id].st[k] = 1; cut = { txt: 1, u: { side: 1 }, n: HELL3[foe.env].n + ' · ' + HELL3[foe.env].rule, t: 0, d: 2.3 }; const my = tok; setTimeout(() => { if (my === tok) loop(my); }, 1250 / spd); }   // 炼狱：开打前窄幅上把这一处的规矩报一遍
+    else loop(tok);
   }
   // 底下的招式牌：手动是三块带说明的大牌，自动只留一行招名，战场跟着高一截。换了以后画布和站位重新排一遍
   function fit() { const pl = $('#bt .plates'); if (!pl || !cv) return; pl.classList.toggle('mini', !(S.set.manual && !(ctx && ctx.auto)));
@@ -4774,12 +4782,14 @@ const SCN3 = (() => {
     },
     // 秘境：崖壁上的洞门，一个门一种材料。o.mk 给了就只画那一个门
     land(o) {
-      c.fillStyle = lgrad(0, 0, 0, H * .5, [[0, '#07131d'], [1, '#2a6a80']]); c.fillRect(0, 0, W, H); stars(24, H * .2, 4);
+      const hl = !!o.hell;   // 炼狱：天是暗红的，山和崖都压黑，崖上有火星
+      c.fillStyle = lgrad(0, 0, 0, H * .5, hl ? [[0, '#140505'], [1, '#7a2a18']] : [[0, '#07131d'], [1, '#2a6a80']]); c.fillRect(0, 0, W, H); if (!hl) stars(24, H * .2, 4);
       const r = rng(23), ks = o.mk ? [o.mk] : MAT_K, one = ks.length === 1;
-      c.globalAlpha = .85; for (let x = -10; x < W + 30; x += 40 * u) pk(x + r() * 14 * u, H * .42, (60 + r() * 24) * u, H * (.16 + r() * .12), '#28596a', '#4a8088', null, (r() - .5) * 10 * u); c.globalAlpha = 1;
+      c.globalAlpha = .85; for (let x = -10; x < W + 30; x += 40 * u) pk(x + r() * 14 * u, H * .42, (60 + r() * 24) * u, H * (.16 + r() * .12), hl ? '#4a1810' : '#28596a', hl ? '#8a3a22' : '#4a8088', null, (r() - .5) * 10 * u); c.globalAlpha = 1;
       // 崖
       c.beginPath(); c.moveTo(-2, H * .34); let x = -2; while (x < W + 2) { const dx = (16 + r() * 22) * u; c.lineTo(x + dx * .5, H * (.26 + r() * .1)); c.lineTo(x + dx, H * (.3 + r() * .08)); x += dx; } c.lineTo(W + 2, H + 2); c.lineTo(-2, H + 2); c.closePath();
-      c.fillStyle = lgrad(0, H * .26, 0, H, [[0, '#3f5750'], [.45, '#27352f'], [1, '#121815']]); c.fill(); c.strokeStyle = G2; c.lineWidth = 1; c.stroke();
+      c.fillStyle = lgrad(0, H * .26, 0, H, hl ? [[0, '#3a211c'], [.45, '#221411'], [1, '#0e0807']] : [[0, '#3f5750'], [.45, '#27352f'], [1, '#121815']]); c.fill(); c.strokeStyle = G2; c.lineWidth = 1; c.stroke();
+      if (hl) { const r2 = rng(61); for (let i = 0; i < 22; i++) { c.fillStyle = `rgba(${240 - (i % 3) * 20},${120 + (i % 4) * 22},60,${.35 + r2() * .5})`; c.beginPath(); c.arc(r2() * W, H * (.08 + r2() * .78), (.5 + r2() * 1.1) * u, 0, TAU); c.fill(); } }
       c.strokeStyle = 'rgba(239,213,140,.16)'; c.lineWidth = .8; for (let i = 0; i < 16; i++) { const sx = r() * W, sy = H * (.4 + r() * .5); c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + (10 + r() * 16) * u, sy + (r() - .3) * 6 * u); c.stroke(); }
       const by = H * .93, gw = (one ? 70 : Math.min(34, W / u * .2)) * u, gh = (one ? 92 : 62) * u;
       ks.forEach((mk, i) => { const gx = W * (one ? .5 : .14 + i * .24), col = MAT_C[mk], arch = () => { c.beginPath(); c.moveTo(gx - gw / 2, by); c.lineTo(gx - gw / 2, by - gh * .55); c.bezierCurveTo(gx - gw / 2, by - gh * 1.08, gx + gw / 2, by - gh * 1.08, gx + gw / 2, by - gh * .55); c.lineTo(gx + gw / 2, by); c.closePath(); };
@@ -5061,7 +5071,7 @@ const $ = s => document.querySelector(s);
 const saveYB = () => save3();                           // fight3.js 里改了设置会叫它
 function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms || Math.min(7000, Math.max(2200, t.length * 75))); }   // 字多的多停一会儿
 const dots = n => '●'.repeat(n) + '○'.repeat(G3.advMax - n);
-const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join('　');
+const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join('　'), rareTxt = m => Object.keys(m || {}).map(k => `${RARE_N[k]} +${m[k]}`).join('　');
 
 function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear" data-a="set" aria-label="设置">设</button>`; }
 function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv) || soulHint(), gacha: S.free > 0 || S.fu >= 10, chal: CH_MODES.some(x => S.main >= x[4] && x[5]()) };
@@ -5084,7 +5094,7 @@ function todayList() {
   return L;
 }
 // 扫秘境：剩下的次数一次一次扫，每次扫手里最缺的那种材料
-function sweepLands() { const mats = {}; let n = 0, exp = 0; while (S.tries > 0) { const L = MAT_K.filter(mk => S.land[mk] > 0); if (!L.length) break; const mk = L.reduce((a, b) => S.mats[a] <= S.mats[b] ? a : b), o = sweepLand(mk); if (!o) break; n++; exp += o.exp; for (const q in o.mats) mats[q] = (mats[q] || 0) + o.mats[q]; } return n ? { n, mats, exp } : null; }
+function sweepLands() { const mats = {}, rare = {}; let n = 0, exp = 0; while (S.tries > 0) { const L = MAT_K.filter(mk => S.land[mk] > 0), HL = L.filter(mk => S.hell[mk] > 0); if (!L.length) break; const mk = HL.length ? HL.reduce((a, b) => S.rare[a] <= S.rare[b] ? a : b) : L.reduce((a, b) => S.mats[a] <= S.mats[b] ? a : b), o = sweepLand(mk); if (!o) break; n++; exp += o.exp; for (const q in o.mats) mats[q] = (mats[q] || 0) + o.mats[q]; for (const q in o.rare || {}) rare[q] = (rare[q] || 0) + o.rare[q]; } return n ? { n, mats, rare, exp } : null; }   // 打过炼狱的：紧着手里「精」最少的那一处扫
 function openToday() {
   const L = todayList(), sw = L.some(x => x.sw) || L[0].todo;
   $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">今日 <small>零点换新的</small></div>
@@ -5106,7 +5116,7 @@ function pageHome(m) {
 function pageBeast(m) {
   if (BTAB === 'soul' && S.main >= SOUL_OPEN) return pageSouls(m);
   const ks = POOL3.slice().sort((a, b) => (S.own[b] ? 1e9 + power3(b) : BK[b].r) - (S.own[a] ? 1e9 + power3(a) : BK[a].r));
-  m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length}</small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>
+  m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length}</small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>${HELL_ON && MAT_K.some(k => S.land[k] >= 10 || S.rare[k] > 0) ? `<div class="matrow rr">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${RARE_N[k]} ${S.rare[k]}</span>`).join('')}</div>` : ''}
     <div class="cards">${ks.map(k => { const o = S.own[k]; return `<button class="card r${BK[k].r}${o ? '' : ' no'}" data-card="${k}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})" aria-label="${BK[k].n}">${o ? `<i class="adv">${dots(o.adv)}</i>${canAdv(k) ? '<i class="dot"></i>' : ''}` : '<i class="lk">未得</i>'}</button>`; }).join('')}</div></div>`;
 }
 // 卡详情里的羁绊：神品——它那一套的五只队友（有的亮着、没有的灰着，点了看那一只）和加多少；队友——它在哪几套里帮哪只神品
@@ -5121,7 +5131,7 @@ function openCard(k) {
     <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
     <div class="bd"><div class="st3 s6"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>${adv}${o ? soulBlock(k) : ''}
     ${bondHTML(k)}<div class="mv"><i class="tl">天赋</i><div><b>${kit.tal.n}</b><p>${kit.tal.d}</p></div></div>
-    ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 开场就能放一次，之后怒气攒满再放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p>${o ? `<p class="lvl">${o.sl[i] ? `现在 ${o.sl[i]} 级：${skillTxt(m, o.sl[i])}` : '还没升过'}${o.sl[i] < G3.slMax ? `　<b>升一级：${skillTxt(m, o.sl[i] + 1)}</b>` : '　已经满级'}${i === 1 && o.adv >= 2 && mvKind(m).length ? '　二阶另加 25%' : ''}${i === 2 && o.adv >= 5 && mvKind(m).length ? '　觉醒另加 30%' : ''}</p>` : ''}</div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}</small></button>` : ''}</div>`).join('')}</div>
+    ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 开场就能放一次，之后怒气攒满再放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p>${o ? `<p class="lvl">${o.sl[i] ? `现在 ${o.sl[i]} 级：${skillTxt(m, o.sl[i])}` : '还没升过'}${o.sl[i] < G3.slMax ? `　<b>升一级：${skillTxt(m, o.sl[i] + 1)}</b>` : '　已经满级'}${i === 1 && o.adv >= 2 && mvKind(m).length ? '　二阶另加 25%' : ''}${i === 2 && o.adv >= 5 && mvKind(m).length ? '　觉醒另加 30%' : ''}${o.sl[i] < G3.slMax && G3.slRare(o.sl[i]) ? `<br><i class="need${S.rare[b.mat] >= G3.slRare(o.sl[i]) ? '' : ' lo'}">三级往上要${RARE_N[b.mat]}：手里 ${S.rare[b.mat]}，秘境的炼狱掉</i>` : ''}</p>` : ''}</div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}${G3.slRare(o.sl[i]) ? `<br>${RARE_N[b.mat]} ${G3.slRare(o.sl[i])}` : ''}</small></button>` : ''}</div>`).join('')}</div>
     <button class="x" data-a="close">合上</button></div>`;
   $('#sheet').classList.add('on'); SCTX = null; SBACK = null;
 }
@@ -5212,7 +5222,7 @@ function pageChal(m) {
     <div class="tip" style="margin-top:12px">榜上的首领是从你打过的章节里挑的。当天可以反复打，赏只给一次。</div>`
     : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
     : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
-    <div class="lgs">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="lg"><div class="lgp" style="background-image:url(${SCN3.url('land', 170, 112, { mk })})"><b>${LAND3[mk][0]}</b><small><i style="background:${MAT_C[mk]}"></i>${MAT_N[mk]} ${S.mats[mk]}</small><u>${L ? '到第 ' + L + ' 层' : '还没进过'}</u></div><div class="lgb"><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div></div>`; }).join('')}</div>`;
+    <div class="lgs">${MAT_K.map(mk => { const L = S.land[mk], hl = HELL_ON && L >= 10, h = S.hell[mk]; return `<div class="lg${hl ? ' hl' : ''}"><div class="lgp" style="background-image:url(${SCN3.url('land', 170, 112, hl ? { mk, hell: 1 } : { mk })})">${hl ? `<em>${HELL3[mk].n}</em>` : ''}<b>${LAND3[mk][0]}</b><small><i style="background:${MAT_C[mk]}"></i>${MAT_N[mk]} ${S.mats[mk]}${hl ? `　精 ${S.rare[mk]}` : ''}</small><u>${hl ? (h ? '炼狱 ' + h + ' 层' : '炼狱开了') : L ? '到第 ' + L + ' 层' : '还没进过'}</u></div><p class="lgr">${hl ? HELL3[mk].rule : HELL_ON ? '打通十层开炼狱' : '掉' + MAT_N[mk]}</p><div class="lgb"><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && (hl ? h < HELL_N : L < 10) ? '' : 'disabled'}>${hl ? (h < HELL_N ? '炼狱' + cnNum(h + 1) + '层' : '炼狱通了') : L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div></div>`; }).join('')}</div>${HELL_ON ? `<div class="tip" style="margin-top:9px">普通十层打通的那一处会开<b>炼狱</b>十层：材料掉得多，另外掉「精」——技能三级往上升要用。四处各有一条规矩，写在图下面。</div>` : ''}`;
   m.innerHTML = `<div class="page pb">${body}</div><button class="x" data-a="cht" data-k="">返回</button>`;
 }
 /* ---------- 布阵 ---------- */
@@ -5227,7 +5237,7 @@ function pageBZ(m) {
   const info = k => { const b = BK[k], ty = TYPES[KITS[k].ty], sp = TS.find(q => q.k === k) || (rg ? rogueSpec({ k }) : spec3({ k })), st = gridStats(sp);
     return `<button class="bzi" data-a="look" aria-label="${b.n}的属性，点开看招式"><span class="bzn"><b>${b.n}</b><i class="rr${b.r}">${RAR_N[b.r]}品</i><i style="background:${ty[2]}">${ty[1]}</i><i>${ADV_N[S.own[k].adv].slice(0, 2)}</i>${sp.bondN && BONDS[k] ? `<i class="bd">羁绊 ${sp.bondN}/5</i>` : ''}<em>战力 ${fmt(Math.round(powerOf(sp)))}</em><u>看招式</u></span><span class="bzs"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></span></button>`; };
   const hint = SEL && !selK ? '点下面一只异兽放进这一格，或者点另一格换位置' : selK ? (SEL.k ? `选了${BK[selK].n}：点一个格子把它放上去${T.some(s => s.k === selK) ? '；再点它一下是下阵' : ''}` : `选了${BK[selK].n}：点另一格换位置，或者点下面一只来替它`) : '';
-  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || (bonds.length ? bonds.map((sp, i) => i ? `<em>${BONDS[sp.k].n} ${sp.bondN}/5</em>` : `<em>${BONDS[sp.k].n} ${sp.bondN}/5</em> ${bondTxt(sp.k, sp.bondN)}`).join('　') : `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`)}</small></div><button class="hb" data-a="bzback">返回</button></div>
+  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || (F.env ? `<em class="env">${HELL3[F.env].n}</em> ${HELL3[F.env].rule}${bonds.length ? `　<em>${BONDS[bonds[0].k].n} ${bonds[0].bondN}/5</em>` : ''}` : '') || (bonds.length ? bonds.map((sp, i) => i ? `<em>${BONDS[sp.k].n} ${sp.bondN}/5</em>` : `<em>${BONDS[sp.k].n} ${sp.bondN}/5</em> ${bondTxt(sp.k, sp.bondN)}`).join('　') : `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`)}</small></div><button class="hb" data-a="bzback">返回</button></div>
     <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>${BZ.mode === 'arena' ? '对面' : '妖物'}战力 <b>${fmt(foeP)}</b>　我方 <b class="${myP >= foeP ? 'ok' : 'lo'}">${fmt(myP)}</b></span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
     <div class="bzm">${selK ? info(selK) : `<div class="pre"><span>流派</span>${pre.map(([p, i, n]) => `<button class="pv${S.own[p.god] ? '' : ' no'}${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}" aria-label="${BK[p.god].n}${p.n}"><img src="${tokenURL3(p.god)}" alt=""><b>${p.n}</b>${T.some(t => t.k === p.god) ? `<small class="bd">羁 ${bondN(p.god, T.map(t => t.k))}/5</small>` : `<small>有 ${n}/${p.team.length}</small>`}</button>`).join('')}</div>`}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; const hp = rg ? S.rogue.hp[k] ?? 1 : 1; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}${hp ? '' : ' dead'}" data-bench="${k}" ${hp ? '' : 'disabled'}><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${hp ? BK[k].n : '倒下了'}</small>${rg && hp ? `<u><i style="width:${hp * 100}%"></i></u>` : ''}</button>`; }).join('')}</div>
@@ -5258,10 +5268,11 @@ const MODES = {
   abyss: { win: st => winAbyss(st.d), more: () => true, next: () => abyssStage(S.abyss), nx: '再下一重' },
   bounty: { win: st => winBounty(st.bi), more: () => false },
   land: { win: st => winLand(st.mk, st.L), more: st => S.tries > 0 && S.land[st.mk] < 10, next: st => landStage(st.mk, Math.min(9, S.land[st.mk])), nx: '再往里走' },
+  hell: { win: st => winHell(st.mk, st.L), more: st => S.tries > 0 && S.hell[st.mk] < HELL_N, next: st => hellStage(st.mk, Math.min(HELL_N - 1, S.hell[st.mk])), nx: '再下一层' },
   soul: { win: st => winSoul(st.sf), more: () => S.stry > 0, next: st => soulStage(st.sf), nx: '再打一次' },
   raid: {}, arena: {}, rogue: { more: () => !S.rogue.over && !S.rogue.pick, next: () => rogueStage(S.rogue.node), nx: '下一场' },
 };
-const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
+const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats), rareTxt(o.rare)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
 const AUTO_N = { tower: ['自动爬塔', '爬了', '层'], abyss: ['自动下潜', '下了', '重'], main: ['连推', '推了', '关'] };
 const autoSum = () => `<p class="rw up">这一趟${AUTO_N[AUTO.mode][1]} ${AUTO.n} ${AUTO_N[AUTO.mode][2]}：灵符 +${AUTO.fu}${AUTO.yu ? '　玉屑 +' + AUTO.yu : ''}${AUTO.souls ? '　御魂 ' + AUTO.souls + ' 件' : ''}</p>`;
 function startFight() {
@@ -5324,7 +5335,7 @@ document.addEventListener('click', e => {
   else if (a === 'tdidle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.yu ? '　玉屑 +' + p.yu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); } render(); openToday(); }
   else if (a === 'tdsweep' || a === 'tdall') { const all = a === 'tdall', bits = []; let got = null;
     if (all) { const p = claimIdle(); if (p) bits.push(`挂机：经验 +${p.exp}${p.fu ? '、灵符 +' + p.fu : ''}${p.yu ? '、玉屑 +' + p.yu : ''}`); }
-    if (all || d.k === 'land') { const o = sweepLands(); if (o) bits.push(`秘境扫了 ${o.n} 次：${matsTxt(o.mats)}`); }
+    if (all || d.k === 'land') { const o = sweepLands(); if (o) bits.push(`秘境扫了 ${o.n} 次：${matsTxt(o.mats)}${rareTxt(o.rare) ? '　' + rareTxt(o.rare) : ''}`); }
     if ((all || d.k === 'soul') && S.soulF > 0 && S.stry > 0) { got = sweepSoul(Math.min(SOUL_FN, S.soulF) - 1, S.stry); if (got) bits.push(`相柳之渊扫了 ${got.c} 次：御魂 ${got.got.length} 件、玉屑 +${got.yu}`); }
     if (!bits.length) return toast('没有能收、能扫的了'); SND.play('coin'); render(); openToday(); toast(bits.join('；')); }
   else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else { TAB = 'chal'; render(); } }
@@ -5360,8 +5371,8 @@ document.addEventListener('click', e => {
   else if (a === 'soulgo') { if (S.stry < 1) return toast('今天的次数用完了'); enter('soul', soulStage(+d.fl)); }
   else if (a === 'soulsweep') { const o = sweepSoul(+d.fl, +d.n); if (!o) return toast('今天的次数用完了'); SND.play('coin'); render(); const tc = [0, 0, 0, 0]; for (const q of o.got) tc[soulTier(q.star)]++; showSouls(o.got, `扫荡 ${o.c} 次`, `玉屑 +${o.yu} · ` + tc.map((n, t) => n ? `${RAR_N[t]}品 ${n} 件` : '').filter(Boolean).join('、')); }
   else if (a === 'hun2fu') { if (S.hun < G3.hunFu) return toast('兽魂不够'); S.hun -= G3.hunFu; S.fu += 1; save3(); SND.play('coin'); render(); }
-  else if (a === 'land') enter('land', landStage(d.k, Math.min(9, S.land[d.k])));
-  else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}：${matsTxt(o.mats)}　经验 +${o.exp}`); SND.play('coin'); render(); }
+  else if (a === 'land') { if (HELL_ON && S.land[d.k] >= 10) enter('hell', hellStage(d.k, Math.min(HELL_N - 1, S.hell[d.k]))); else enter('land', landStage(d.k, Math.min(9, S.land[d.k]))); }
+  else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}${o.rare ? '炼狱' : ''}：${matsTxt(o.mats)}${o.rare ? '　' + rareTxt(o.rare) : ''}　经验 +${o.exp}`); SND.play('coin'); render(); }
   else if (a === 'adv') { if (doAdv(d.k)) { SND.play('lv'); for (const q in CARD3) delete CARD3[q]; toast(`${BK[d.k].n}进到${ADV_N[S.own[d.k].adv]}`); openCard(d.k); renderTop(); renderTabs(); } }
   else if (a === 'yin') { if (buyYin(d.k)) { openCard(d.k); renderTop(); } }
   else if (a === 'sk') { if (doSkill(d.k, +d.i)) { SND.play('coin'); const bd = $('#sheet .bd'), y = bd ? bd.scrollTop : 0; openCard(d.k); const b2 = $('#sheet .bd'); if (b2) b2.scrollTop = y; const m = KITS[d.k].mv[+d.i], lv = S.own[d.k].sl[+d.i]; toast(`${m.n} 升到 ${lv} 级：${skillTxt(m, lv)}`); } }
