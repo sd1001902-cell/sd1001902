@@ -255,7 +255,7 @@ const SOULS = {   // 名字、一个字、颜色、两件套 [属性, 值]、四
 // 御魂的品级：和异兽一样分凡、灵、仙、神，是照星数分的——一二星凡品，三四星灵品，五星仙品，六星神品
 const soulTier = s => s >= 6 ? 3 : s >= 5 ? 2 : s >= 3 ? 1 : 0, TIER_C = ['#a08c6c', '#3f9fc4', '#9a6ad4', '#e85a30'];
 const SOUL_K = Object.keys(SOULS), SLOT_N = ['壹', '贰', '叁', '肆'], STAT_N = { atk: '攻击', hp: '气血', def: '防御', spd: '速度', crit: '暴击', cdmg: '暴伤' };
-const S_MAIN = { atk: .5, hp: .5, def: .6, spd: .3, crit: .4, cdmg: .7 }, S_SUB = { atk: .06, hp: .06, def: .08, spd: .04, crit: .05, cdmg: .08 }, SLOT_MAIN = [['atk'], ['hp'], ['def'], ['crit', 'cdmg', 'atk', 'hp', 'spd']], SOUL_CAP = 240, SOUL_LV = 15, SUB_MAX = 4, SUB_STEP = 3;   // 副属性最多四条；每强化三级出一条新的或者涨一条
+const S_MAIN = { atk: .5, hp: .5, def: .6, spd: .3, crit: .4, cdmg: .7 }, S_SUB = { atk: .06, hp: .06, def: .08, spd: .04, crit: .05, cdmg: .08 }, SLOT_MAIN = [['atk'], ['hp'], ['def'], ['crit', 'cdmg', 'atk', 'hp', 'spd']], SOUL_CAP = 1000, SOUL_LV = 15, SUB_MAX = 4, SUB_STEP = 3;   // 副属性最多四条；每强化三级出一条新的或者涨一条   // SOUL_CAP：御魂包最多放几件，满了自动把最差的没穿的化成玉屑（12-08 用户说 240 没法玩，调到 1000）
 const soulMain = p => S_MAIN[p.m] * (p.star / 6) * (.4 + .6 * p.lv / SOUL_LV);   // 主属性：星级定上限，强化从四成涨到十成
 function newSoul(star, rnd = Math.random, set, slot) {
   slot = slot ?? Math.floor(rnd() * 4); const mains = SLOT_MAIN[slot], m = mains[Math.floor(rnd() * mains.length)], pool = Object.keys(S_SUB).filter(k => k !== m), subs = [];

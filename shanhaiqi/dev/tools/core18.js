@@ -8,7 +8,7 @@ if (process.env.GODK) vm.runInContext('Object.assign(GODK, ' + process.env.GODK 
 if (process.env.TUNE) vm.runInContext('Object.assign(TUNE, ' + process.env.TUNE + ')', ctx);   // 试金乌、祝融、应龙的倍数：TUNE='{"zr":1.2}' node tools/core18.js …
 const A = ctx.API, { makeGrid, rng } = A, N = +process.argv[2] || 16, MODE = process.argv[3] || 'mid', ONLY = process.argv[4] ? process.argv[4].split(',') : null;
 const LV = MODE === 'max' ? { L: 100, adv: 5, gadv: 5, star: 6, slv: 15 } : { L: 100, adv: 5, gadv: 1, star: 4, slv: 11 };
-const ST = MODE === 'max' ? [66, 106, 136].map(i => A.mainHellStage(i)) : [94, 97, 99].map(i => A.mainStage(i));
+const ST = MODE === 'max' ? (process.env.BOSS ? [69, 109, 139] : [66, 106, 136]).map(i => A.mainHellStage(i)) : [94, 97, 99].map(i => A.mainStage(i));
 // CORE=0 或 CORE=2：核心刚抽到（几阶、技能几级），队友照养满；WILD=1：三只通用的神品照 sup 顶进来
 const CORE = process.env.CORE == null ? null : +process.env.CORE, WILD = !!process.env.WILD;
 let CK = null;

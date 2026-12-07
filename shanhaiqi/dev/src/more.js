@@ -259,7 +259,7 @@ for (const k of GODS) BK[k].r = 3;
 const T6 = (f, b) => f.map((k, i) => ({ k, row: 0, col: [1, 0, 2][i] })).concat(b.map((k, i) => ({ k, row: 1, col: [1, 0, 2][i] })));   // 前排三只、后排三只，各自先写的站正中
 PRESETS.push(
   { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { luwu: 'dangkang', fenghuang: 'wenyao', dijiang: 'zhuyan' } },
-  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
+  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['suanyu', 'guanguan', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
   { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
   { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：开场带满九个日，第一手就十个日一起砸；之后队友每出一次手，太阳跟着补一下，身上再攒一个日。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
   { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
