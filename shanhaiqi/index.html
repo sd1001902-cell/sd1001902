@@ -3882,10 +3882,11 @@ const FIGHT3 = (() => {
   let B, cv, g, W = 360, H = 480, K = 2, V = [], raf = 0, T = 0, last = 0, spd = 1, fast = false, tok = 0, bgCv = null, foe = null, team = null;
   let ctx = null, EF = [], NUM = [], banner = null, cut = null, hl = null, cur = -1, askU = null, selT = null, shake = 0, onPick = null, hitFx = null, killN = 0, actSide = -1;
   // 战场上每只就是它自己那张卡片。四排从上到下：敌后、敌前、我前、我后；卡片多大按战场的高矮算
-  let CWd = 80, CHt = 112, COLG = 104; const ROWY = [[0, 0], [0, 0]], TOPY = 74;   // ROWY[哪边][哪排]：这一排卡片的底边；TOPY：顶上让开标题和出手顺序
-  function layout() { const rg = 14, mid = 16, bot = 6; CHt = Math.max(54, Math.min(132, (H - TOPY - bot - mid - 4 * rg) / 4)); CWd = CHt * CARD_W / CARD_H; if (CWd > 100) { CWd = 100; CHt = CWd * CARD_H / CARD_W; }
-    COLG = Math.max(CWd + 8, Math.min(CWd + 22, 176 - CWd / 2)); const y0 = TOPY + Math.max(0, (H - TOPY - bot - mid - 4 * (rg + CHt)) / 2);
-    ROWY[1][1] = y0 + rg + CHt; ROWY[1][0] = ROWY[1][1] + rg + CHt; ROWY[0][0] = ROWY[1][0] + mid + rg + CHt; ROWY[0][1] = ROWY[0][0] + rg + CHt; }
+  let CWd = 60, CHt = 84, COLG = 96, MIDY = 300; const ROWY = [[0, 0], [0, 0]], TOPY = 74;   // ROWY[哪边][哪排]：这一排卡片的底边；TOPY：顶上让开标题和出手顺序
+  function layout() { const bot = 8, use = H - TOPY - bot;   // 卡片只占一小半地方，四周和两排之间都留白；两边前排中间空得最多
+    CHt = Math.max(46, Math.min(92, use * .158)); CWd = CHt * CARD_W / CARD_H; const rg = use * .06, mid = use * .12, hpb = 11;
+    COLG = CWd + Math.max(26, Math.min(44, (W - 3 * CWd) * .22)); const y0 = TOPY + Math.max(0, (use - 4 * CHt - 2 * rg - mid - hpb) / 2) + hpb;
+    ROWY[1][1] = y0 + CHt; ROWY[1][0] = ROWY[1][1] + rg + CHt; ROWY[0][0] = ROWY[1][0] + mid + CHt; ROWY[0][1] = ROWY[0][0] + rg + CHt; MIDY = ROWY[1][0] + mid / 2 - 4; }
   // 位置给的是「脚下」，卡片的中心在它上面三十：特效都是照「身子在脚上面三十几」算的，这样不用改
   const pos = (side, row, col) => [W / 2 + (col - 1) * COLG, ROWY[side][row] - CHt / 2 + 30, 1];
   // 战场用的小卡片：只留着这一场用得上的
@@ -3908,9 +3909,9 @@ const FIGHT3 = (() => {
       c.globalAlpha = .4; c.drawImage(silkTex(360, 360, 4, 'rgba(0,0,0,0)'), 0, H * .2, W, H * .8); c.globalAlpha = 1;
       c.fillStyle = lgrad(0, H * .2, 0, H * .29, [[0, 'rgba(244,236,217,.75)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, H * .2, W, H * .1);
       for (let i = 0; i < 46; i++) { const x = r() * W, y = H * (.26 + r() * .72); tuft(x, y, -1.4 - r() * .4, 5 + r() * 5, 1.6, 'rgba(70,90,50,.32)', .3); }
-      for (const side of [0, 1]) for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) { const [x, y] = pos(side, row, col); c.fillStyle = side ? 'rgba(150,40,24,.13)' : 'rgba(31,100,128,.13)'; c.strokeStyle = side ? 'rgba(124,32,20,.45)' : 'rgba(22,66,86,.45)'; c.lineWidth = 1; c.setLineDash([4, 3]); rrect(c, x - CWd / 2, y - 30 - CHt / 2, CWd, CHt, CWd * .05); c.fill(); c.stroke(); c.setLineDash([]); }
+      for (const side of [0, 1]) for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) { const [x, y] = pos(side, row, col); c.fillStyle = side ? 'rgba(150,40,24,.08)' : 'rgba(31,100,128,.08)'; c.strokeStyle = side ? 'rgba(124,32,20,.3)' : 'rgba(22,66,86,.3)'; c.lineWidth = 1; c.setLineDash([3, 4]); rrect(c, x - CWd / 2, y - 30 - CHt / 2, CWd, CHt, CWd * .05); c.fill(); c.stroke(); c.setLineDash([]); }
       for (const [x, y, s, sd] of [[24, H * .4, 1.3, 1], [W - 20, H * .3, 1.1, 2], [20, H * .76, 1.4, 3], [W - 24, H * .93, 1.5, 4]]) yunduo(x, y, s, 'rgba(250,244,226,.8)', sd);
-      const ly = ROWY[1][0] + 15; c.fillStyle = lgrad(0, ly - 16, 0, ly + 16, [[0, 'rgba(244,236,217,0)'], [.5, 'rgba(244,236,217,.5)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, ly - 16, W, 32);
+      const ly = MIDY; c.fillStyle = lgrad(0, ly - 16, 0, ly + 16, [[0, 'rgba(244,236,217,0)'], [.5, 'rgba(244,236,217,.5)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, ly - 16, W, 32);
       for (let i = 0; i < 9; i++) yunqi(18 + i * 41, ly, 6.5, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(184,50,31,.6)', 1.5, 2.2);
       c.fillStyle = lgrad(0, 0, W, 0, [[0, 'rgba(30,16,6,.34)'], [.14, 'rgba(30,16,6,0)'], [.86, 'rgba(30,16,6,0)'], [1, 'rgba(30,16,6,.34)']]); c.fillRect(0, 0, W, H);
       c.fillStyle = lgrad(0, H * .88, 0, H, [[0, 'rgba(30,16,6,0)'], [1, 'rgba(30,16,6,.4)']]); c.fillRect(0, H * .88, W, H * .12);
