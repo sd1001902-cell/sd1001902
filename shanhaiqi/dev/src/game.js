@@ -5,7 +5,7 @@ const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
   godW: { qiongqi: 1, kui: 1, zhulong: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品只有这六只：两战、一射、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
-  idleCap: 12, freeCap: 3, tryDay: 20, tryCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
+  idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],
   slMax: 5, slCost: l => 5 + l * 5,
 };
@@ -18,11 +18,11 @@ const now3 = () => Date.now(), day3 = () => Math.floor((Date.now() + 7 * 36e5) /
 function newState() {
   const own = {}; for (const k of ['lili', 'xingxing', 'lushu']) own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 };
   return { v: 3, soulV: 1, lv: 1, exp: 0, fu: 12, hun: 0, mats: { fire: 0, ice: 0, thunder: 0, wind: 0 }, own, team: [{ k: 'lili', row: 0, col: 1 }, { k: 'xingxing', row: 1, col: 0 }, { k: 'lushu', row: 1, col: 1 }],
-    main: 0, tower: 0, yu: 0, souls: [], soulId: 0, soulWant: 'dansu', soulF: 0, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 20, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
+    main: 0, tower: 0, yu: 0, souls: [], soulId: 0, soulWant: 'dansu', soulF: 0, stry: 20, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 20, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
 }
-function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } if (!d.soulV) { S.soulV = 1; if (S.main >= 30) { grantSouls(); S.soulNew = 1; } S.tries = Math.max(S.tries, 20); } return; } } catch (e) { } S = newState(); }
+function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } if (!d.soulV) { S.soulV = 1; if (S.main >= 30) { grantSouls(); S.soulNew = 1; } } return; } } catch (e) { } S = newState(); }
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
-function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.min(G3.tryCap, S.tries + n * G3.tryDay); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; S.raid = null; if (S.arena) { const A = S.arena, t = arenaTier(A.r); A.left = ARENA_TRY; A.seed++; if (S.main >= ARENA_OPEN) { S.fu += 1 + Math.floor(t / 2); S.yu += 30 + 20 * t; S.arenaT = 1; } } }
+function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.max(S.tries, Math.min(G3.tryCap, S.tries + n * G3.tryDay)); S.stry = Math.max(S.stry, Math.min(G3.soulCap, S.stry + n * G3.soulDay)); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; S.raid = null; if (S.arena) { const A = S.arena, t = arenaTier(A.r); A.left = ARENA_TRY; A.seed++; if (S.main >= ARENA_OPEN) { S.fu += 1 + Math.floor(t / 2); S.yu += 30 + 20 * t; S.arenaT = 1; } } }
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
 // 一只异兽上场时的样子
 const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl, gear: gearOf(t.k) });
@@ -239,7 +239,7 @@ const SOUL_MUL = [.9, 2.4, 2.8, 3.6, 7.23, 7.75, 6.63, 6.86, 5.07, 6.11];   // t
 function soulStage(f) { const r = rng(f * 71 + 5), adv = Math.min(4, Math.floor(f / 2)), pool = ALL_MON.slice(f * 4, f * 4 + 26);
   const team = [{ k: 'xiangliu', row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, pool), flankOf(r, f < 3 ? 1 : 2, pool)).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { sf: f, boss: 1, lv: 28 + f * 7, title: `相柳之渊 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: SOUL_MUL[f], hpx: 1.8, star: SOUL_STAR[f], yu: 20 + f * 8 }; }
-function winSoul(f) { if (S.tries < 1) return null; S.tries--; const st = soulStage(f), first = f === S.soulF; if (first) { S.soulF++; S.fu += 5; } S.yu += st.yu;
+function winSoul(f) { if (S.stry < 1) return null; S.stry--; const st = soulStage(f), first = f === S.soulF; if (first) { S.soulF++; S.fu += 5; } S.yu += st.yu;
   const out = { first, exp: 30 + f * 20, fu: first ? 5 : 0, hun: 0, mats: {}, yu: st.yu, souls: dropSouls(first ? 4 : 2, st.star[0], st.star[1], Math.random, S.soulWant) }; out.ups = addExp(out.exp); save3(); return out; }
 // 开御魂的时候送八件一星：一套丹粟、一套瑾瑜
 function soulGift() { if (S.soulGift) return null; S.soulGift = 1; const out = []; for (const set of ['dansu', 'jinyu']) for (let sl = 0; sl < 4; sl++) { const q = newSoul(1, Math.random, set, sl); S.souls.push(q); out.push(q); } S.yu += 200; save3(); return out; }

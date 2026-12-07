@@ -78,7 +78,7 @@ const CH_MODES = [
   ['abyss', '墟', '归墟', () => `没有底 · 已下 ${S.abyss} 重`, 30, () => 0],
   ['bounty', '榜', '悬赏', () => S.bounty.some(x => !x) ? `今天还有 ${S.bounty.filter(x => !x).length} 张榜` : '今天的都揭了', 10, () => S.bounty.some(x => !x)],
   ['land', '境', '秘境', () => `进阶材料 · 还剩 ${S.tries} 次`, 4, () => 0],
-  ['soul', '渊', '相柳之渊', () => `掉御魂 · 打到第 ${S.soulF} 层`, SOUL_OPEN, () => 0],
+  ['soul', '渊', '相柳之渊', () => `掉御魂 · 还剩 ${S.stry} 次`, SOUL_OPEN, () => 0],
   ['raid', '伐', '讨伐凶神', () => `${raidStage().n} · 剩 ${S.raid.left} 次`, RAID_OPEN, () => S.raid.left > 0],
   ['arena', '武', '演武场', () => `${ARENA_N[arenaTier(S.arena.r)]} ${S.arena.r} 分 · 剩 ${S.arena.left} 场`, ARENA_OPEN, () => S.arena.left > 0],
   ['rogue', '游', '山海游', () => !S.rogue || S.rogue.day !== S.day ? '每天一趟 · 还没出发' : S.rogue.over ? '今天这一趟走完了' : `走到第 ${S.rogue.node + 1} / ${ROGUE_N} 场`, ROGUE_OPEN, () => !S.rogue || S.rogue.day !== S.day || !S.rogue.over],
@@ -143,7 +143,7 @@ const MODES = {
   abyss: { win: st => winAbyss(st.d), more: () => true, next: () => abyssStage(S.abyss), nx: '再下一重' },
   bounty: { win: st => winBounty(st.bi), more: () => false },
   land: { win: st => winLand(st.mk, st.L), more: st => S.tries > 0 && S.land[st.mk] < 10, next: st => landStage(st.mk, Math.min(9, S.land[st.mk])), nx: '再往里走' },
-  soul: { win: st => winSoul(st.sf), more: () => S.tries > 0, next: st => soulStage(st.sf), nx: '再打一次' },
+  soul: { win: st => winSoul(st.sf), more: () => S.stry > 0, next: st => soulStage(st.sf), nx: '再打一次' },
   raid: {}, arena: {}, rogue: { more: () => !S.rogue.over && !S.rogue.pick, next: () => rogueStage(S.rogue.node), nx: '下一场' },
 };
 const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
@@ -214,7 +214,7 @@ document.addEventListener('click', e => {
   else if (a === 'soulbulk') openBulk();
   else if (a === 'soulbulkdo') { const ids = S.souls.filter(p => !p.on && !p.lv && p.star <= +d.s).map(p => p.id), y = soulBreak(ids); SND.play('coin'); closeSheet(); render(); toast(`化掉 ${ids.length} 件，玉屑 +${y}`); }
   else if (a === 'soulwant') { S.soulWant = d.k; save3(); render(); }
-  else if (a === 'soulgo') { if (S.tries < 1) return toast('今天的次数用完了'); enter('soul', soulStage(+d.fl)); }
+  else if (a === 'soulgo') { if (S.stry < 1) return toast('今天的次数用完了'); enter('soul', soulStage(+d.fl)); }
   else if (a === 'soulsweep') { const o = sweepSoul(+d.fl, +d.n); if (!o) return toast('今天的次数用完了'); SND.play('coin'); render(); showSouls(o.got, `扫荡 ${o.c} 次`, `玉屑 +${o.yu}`); }
   else if (a === 'hun2fu') { if (S.hun < G3.hunFu) return toast('兽魂不够'); S.hun -= G3.hunFu; S.fu += 1; save3(); SND.play('coin'); render(); }
   else if (a === 'land') enter('land', landStage(d.k, Math.min(9, S.land[d.k])));

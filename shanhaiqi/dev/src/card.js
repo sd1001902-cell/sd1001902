@@ -18,8 +18,8 @@ function drawInk(g, S, x, y, rad = 1, sh = 1) {
   g.drawImage(S.sp, x, y, S.w, S.h);
 }
 function cardCanvas3(k, o = {}) {
-  const key = k + (o.aw ? 'a' : '') + (window.FONT_OK ? 'f' : ''); if (CARD3[key]) return CARD3[key];
-  const b = BK[k], r = b.r, W = CARD_W, H = CARD_H, [cv, g] = mkCv(W, H, CARD_K), el = EL_COL[b.mat] || EL_COL.fire, kit = KITS[k];
+  const KK = o.k || CARD_K, key = k + (o.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + (o.k ? '@' + o.k : ''); if (CARD3[key]) return CARD3[key];   // o.k：按别的倍数画一份（战场上用小的，省内存）
+  const b = BK[k], r = b.r, W = CARD_W, H = CARD_H, [cv, g] = mkCv(W, H, KK), el = EL_COL[b.mat] || EL_COL.fire, kit = KITS[k];
   SILK_SRC = SILK_SRC || silkTex(300, 420, 11);
   onC(g, () => {
     // 外框
@@ -50,7 +50,7 @@ function cardCanvas3(k, o = {}) {
     brushP(qPts(22, 161, 70, 155, 128, 162, 14), W_LEAF(5, .5), 'rgba(60,42,24,.3)'); brushP(qPts(40, 166, 76, 163, 112, 167, 10), W_LEAF(2.4, .5), 'rgba(60,42,24,.26)');
     // 异兽
     const f = ART_FRAME[k] || [0, 0, 1.2], s = f[2] * 1.05, ox = cx + 2 - f[0] * s, oy = 106 - f[1] * s;
-    const S = inkSprite(() => { c.translate(ox, oy); c.scale(s, s); ART[k]({ aw: !!o.aw }, 1.3); }, W, H, CARD_K);
+    const S = inkSprite(() => { c.translate(ox, oy); c.scale(s, s); ART[k]({ aw: !!o.aw }, 1.3); }, W, H, KK);
     if (o.aw) { c.save(); c.translate(ox, oy); c.scale(s, s); awAura(k, 1.3); c.restore(); }
     drawInk(c, S, 0, 0, .9);
     if (o.aw && ART_AW[k]) { c.save(); c.translate(ox, oy); c.scale(s, s); ART_AW[k](1.3); c.restore(); }
@@ -71,7 +71,7 @@ function cardCanvas3(k, o = {}) {
     c.fillStyle = H3.bai; c.font = `13px ${FT}`; c.fillText(ty[0], 21.5, H - 22);
     // 品质印
     c.save(); c.translate(W - 21, H - 22); c.rotate(-.07); c.fillStyle = r === 0 ? '#6b5846' : H3.zhu; c.fillRect(-10.5, -10.5, 21, 21); c.strokeStyle = r === 3 ? H3.jinL : 'rgba(244,236,217,.8)'; c.lineWidth = .9; c.strokeRect(-8.6, -8.6, 17.2, 17.2);
-    c.fillStyle = H3.bai; c.font = `14px ${FT}`; c.fillText(RAR_N[r], 0, .8); c.restore();
+    c.fillStyle = H3.bai; c.font = `14px ${FT}`; c.fillText(b.foe ? (r >= 2 ? '首' : r === 1 ? '精' : '妖') : RAR_N[r], 0, .8); c.restore();
     if (o.aw) { c.fillStyle = H3.jin; c.beginPath(); c.arc(W - 44, H - 22, 8.5, 0, TAU); c.fill(); c.fillStyle = H3.zhuD; c.font = `11px ${FT}`; c.fillText('觉', W - 44, H - 21.6); }
   });
   return CARD3[key] = cv;

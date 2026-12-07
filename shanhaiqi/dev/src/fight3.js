@@ -6,8 +6,16 @@
 const FIGHT3 = (() => {
   let B, cv, g, W = 360, H = 480, K = 2, V = [], raf = 0, T = 0, last = 0, spd = 1, fast = false, tok = 0, bgCv = null, foe = null, team = null;
   let ctx = null, EF = [], NUM = [], banner = null, cut = null, hl = null, cur = -1, askU = null, selT = null, shake = 0, onPick = null, hitFx = null, killN = 0, actSide = -1;
-  const FY = [[.66, .815], [.475, .32]], SC = [[.9, .9], [.9, .9]], PX = [[1.04, 1.04], [1.04, 1.04]];
-  const pos = (side, row, col) => [W / 2 + (col - 1) * 104 * PX[side][row], H * FY[side][row], SC[side][row]];
+  // 战场上每只就是它自己那张卡片。四排从上到下：敌后、敌前、我前、我后；卡片多大按战场的高矮算
+  let CWd = 80, CHt = 112, COLG = 104; const ROWY = [[0, 0], [0, 0]], TOPY = 74;   // ROWY[哪边][哪排]：这一排卡片的底边；TOPY：顶上让开标题和出手顺序
+  function layout() { const rg = 14, mid = 16, bot = 6; CHt = Math.max(54, Math.min(132, (H - TOPY - bot - mid - 4 * rg) / 4)); CWd = CHt * CARD_W / CARD_H; if (CWd > 100) { CWd = 100; CHt = CWd * CARD_H / CARD_W; }
+    COLG = Math.max(CWd + 8, Math.min(CWd + 22, 176 - CWd / 2)); const y0 = TOPY + Math.max(0, (H - TOPY - bot - mid - 4 * (rg + CHt)) / 2);
+    ROWY[1][1] = y0 + rg + CHt; ROWY[1][0] = ROWY[1][1] + rg + CHt; ROWY[0][0] = ROWY[1][0] + mid + rg + CHt; ROWY[0][1] = ROWY[0][0] + rg + CHt; }
+  // 位置给的是「脚下」，卡片的中心在它上面三十：特效都是照「身子在脚上面三十几」算的，这样不用改
+  const pos = (side, row, col) => [W / 2 + (col - 1) * COLG, ROWY[side][row] - CHt / 2 + 30, 1];
+  // 战场用的小卡片：只留着这一场用得上的
+  const bcard = u => cardCanvas3(u.k, { aw: u.aw, k: 1.7 });
+  const cardBox = (v, pad = 0) => [v.x - v.cw / 2 - pad, v.y - 30 - v.ch / 2 - pad, v.cw + pad * 2, v.ch + pad * 2];
   const sleep = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms / spd));
   const ease = k => 1 - Math.pow(1 - k, 3), rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
   // 体型：有大有小。没写的按 0.95
@@ -25,9 +33,9 @@ const FIGHT3 = (() => {
       c.globalAlpha = .4; c.drawImage(silkTex(360, 360, 4, 'rgba(0,0,0,0)'), 0, H * .2, W, H * .8); c.globalAlpha = 1;
       c.fillStyle = lgrad(0, H * .2, 0, H * .29, [[0, 'rgba(244,236,217,.75)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, H * .2, W, H * .1);
       for (let i = 0; i < 46; i++) { const x = r() * W, y = H * (.26 + r() * .72); tuft(x, y, -1.4 - r() * .4, 5 + r() * 5, 1.6, 'rgba(70,90,50,.32)', .3); }
-      for (const side of [0, 1]) for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) { const [x, y, s] = pos(side, row, col); c.fillStyle = side ? 'rgba(150,40,24,.16)' : 'rgba(31,100,128,.16)'; c.strokeStyle = side ? 'rgba(124,32,20,.55)' : 'rgba(22,66,86,.55)'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, 44 * s, 12.5 * s, 0, 0, TAU); c.fill(); c.stroke(); c.lineWidth = .6; c.beginPath(); c.ellipse(x, y, 38 * s, 10 * s, 0, 0, TAU); c.stroke(); }
+      for (const side of [0, 1]) for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) { const [x, y] = pos(side, row, col); c.fillStyle = side ? 'rgba(150,40,24,.13)' : 'rgba(31,100,128,.13)'; c.strokeStyle = side ? 'rgba(124,32,20,.45)' : 'rgba(22,66,86,.45)'; c.lineWidth = 1; c.setLineDash([4, 3]); rrect(c, x - CWd / 2, y - 30 - CHt / 2, CWd, CHt, CWd * .05); c.fill(); c.stroke(); c.setLineDash([]); }
       for (const [x, y, s, sd] of [[24, H * .4, 1.3, 1], [W - 20, H * .3, 1.1, 2], [20, H * .76, 1.4, 3], [W - 24, H * .93, 1.5, 4]]) yunduo(x, y, s, 'rgba(250,244,226,.8)', sd);
-      const ly = H * .565; c.fillStyle = lgrad(0, ly - 16, 0, ly + 16, [[0, 'rgba(244,236,217,0)'], [.5, 'rgba(244,236,217,.5)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, ly - 16, W, 32);
+      const ly = ROWY[1][0] + 15; c.fillStyle = lgrad(0, ly - 16, 0, ly + 16, [[0, 'rgba(244,236,217,0)'], [.5, 'rgba(244,236,217,.5)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, ly - 16, W, 32);
       for (let i = 0; i < 9; i++) yunqi(18 + i * 41, ly, 6.5, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(184,50,31,.6)', 1.5, 2.2);
       c.fillStyle = lgrad(0, 0, W, 0, [[0, 'rgba(30,16,6,.34)'], [.14, 'rgba(30,16,6,0)'], [.86, 'rgba(30,16,6,0)'], [1, 'rgba(30,16,6,.34)']]); c.fillRect(0, 0, W, H);
       c.fillStyle = lgrad(0, H * .88, 0, H, [[0, 'rgba(30,16,6,0)'], [1, 'rgba(30,16,6,.4)']]); c.fillRect(0, H * .88, W, H * .12);
@@ -55,7 +63,7 @@ const FIGHT3 = (() => {
   };
   async function go(a, kind, d, p, at, ...ar) { a.mo = { t: 0, d, f: M[kind](p ? p[0] - a.x : 0, p ? p[1] - a.y : 0, ...ar) }; await sleep(d * at * 1000); }
   const cen = ts => [ts.reduce((s, t) => s + t.x, 0) / ts.length, ts.reduce((s, t) => s + t.y, 0) / ts.length];
-  const near = (a, p, gap = 46) => { const dx = p[0] - a.x, dy = p[1] - a.y, L = Math.hypot(dx, dy) || 1; return [p[0] - dx / L * gap, p[1] - dy / L * gap]; };
+  const near = (a, p, gap = 46) => { gap *= CHt / 64; const dx = p[0] - a.x, dy = p[1] - a.y, L = Math.hypot(dx, dy) || 1; return [p[0] - dx / L * gap, p[1] - dy / L * gap]; };   // 卡片比原来的兽大，停得远一点：撞上去压住对方小半张
   const bx = t => t.x, by = t => t.y - 34 * t.sc, fwd = v => v.u.side ? Math.PI / 2 : -Math.PI / 2, ang = (a, t) => Math.atan2(t.y - a.y, t.x - a.x);
 
   /* ---------- 特效：都是「持续多久 + 每一帧怎么画」；under 的画在兽的脚下 ---------- */
@@ -442,7 +450,7 @@ const FIGHT3 = (() => {
       case 'turn': cur = e.u; hitFx = null; killN = 0; actSide = -1; drawOrder(); drawPlates(V[e.u].u, -1); await sleep(140); break;
       case 'act': {
         const a = V[e.a], ts = e.ts.map(i => V[i]); a.rage = e.rage != null ? e.rage : a.rage; hitFx = null; killN = 0; actSide = a.u.side; drawPlates(a.u, e.m); drawTeam();
-        if (e.m === 2) { SND.play('ult'); cut = { u: a.u, n: e.n, t: 0 }; await sleep(720); cut = null; }
+        if (e.m === 2) { SND.play('ult'); if (!a.u.side || a.u.boss) { cut = { u: a.u, n: e.n, t: 0 }; await sleep(600); cut = null; } }
         banner = { n: e.n, v: a, t: 0, ult: e.m === 2, charm: e.charm };
         hl = { sh: e.sh, ts, ally: e.ally, side: ts.length ? ts[0].u.side : a.u.side, t: 0 };
         if (!ts.length && !e.ally) break;
@@ -486,10 +494,7 @@ const FIGHT3 = (() => {
       // 这一招打到哪一片
       if (hl) { hl.t += dt; const u = Math.min(1, hl.t / .16), al = hl.t < .5 ? 1 : Math.max(0, 1 - (hl.t - .5) / .25), col = hl.ally ? `rgba(63,160,128,${.3 * al})` : `rgba(206,62,36,${.3 * al})`, ts = hl.ts;
         if (al <= 0 || !ts.length) hl = null;
-        else if (hl.sh === 'row' || hl.sh === 'backrow' || hl.sh === 'rowA') { const y = ts[0].y, s = ts[0].sc; brushP(qPts(14, y - 4, W / 2, y - 12 * s, 14 + (W - 28) * u, y - 4, 16), W_LEAF(50 * s, .35), col); }
-        else if (hl.sh === 'col') { const x = ts[0].x, ys = ts.map(t => t.y), y0 = Math.max(...ys) + 12, y1 = Math.min(...ys) - 76; brushP(qPts(x, y0, x + 5, (y0 + y1) / 2, x, y0 + (y1 - y0) * u, 16), W_LEAF(70, .35), col); }
-        else if (hl.sh === 'all' || hl.sh === 'allies' || hl.sh === 'rand') { c.fillStyle = col; const y0 = hl.side ? H * .22 : H * .58; c.fillRect(8, y0, W - 16, H * (hl.side ? .31 : .36) * u); }
-        else for (const t of ts) { c.strokeStyle = col.replace(/[\d.]+\)$/, `${.95 * al})`); c.lineWidth = 2.4; c.beginPath(); c.ellipse(t.x, t.y, 44 * t.sc * (1.4 - .4 * u), 12 * t.sc * (1.4 - .4 * u), 0, 0, TAU); c.stroke(); } }
+        else for (const t of ts) { if (t.dead) continue; const [bx0, by0, bw0, bh0] = cardBox(t, 5 + 5 * (1 - u)); c.fillStyle = col.replace(/[\d.]+\)$/, `${.16 * al})`); rrect(c, bx0, by0, bw0, bh0, 7); c.fill(); c.strokeStyle = col.replace(/[\d.]+\)$/, `${.95 * al})`); c.lineWidth = 2.2; c.stroke(); } }
       runFx(dt, 1);
       // 异兽：远的先画，正在出手的最后画
       for (const v of V.slice().sort((a, b) => (a.mo ? 1e4 : a.y) - (b.mo ? 1e4 : b.y))) {
@@ -497,29 +502,38 @@ const FIGHT3 = (() => {
         let x = v.x, y = v.y, atk = 0, rot = 0, sx = 1, sy = 1;
         if (v.mo) { v.mo.t += dt; const m = v.mo.f(Math.min(1, v.mo.t / v.mo.d)); x += m.dx || 0; y += m.dy || 0; atk = m.atk || 0; rot = m.rot || 0; sx = (m.sx || 1) * (m.spinx != null ? m.spinx : 1); sy = m.sy || 1; if (v.mo.t >= v.mo.d) v.mo = null; }
         if (v.kick > 0) { v.kick -= dt; const k = Math.max(0, v.kick) / .18; y += (u.side ? -1 : 1) * 7 * k; sx *= 1 + .08 * k; sy *= 1 - .08 * k; } if (v.flash > 0) v.flash -= dt;
-        const sc = v.sc * (ART_SCALE[u.k] || 1), dir = u.side ? -1 : 1;
-        if (u.id === cur && !v.dead) { c.strokeStyle = 'rgba(239,213,140,.95)'; c.lineWidth = 2; c.beginPath(); c.ellipse(v.x, v.y, 44 * v.sc, 12 * v.sc, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(239,213,140,.22)'; c.fill(); }
-        c.save(); c.globalAlpha = v.alpha; c.translate(x, y); c.rotate(rot * dir); c.scale(dir * sc * sx, sc * sy); c.translate(0, -30); drawBeast(u.k, { aw: u.aw, atk, fx: v.flash > 0, st: !!v.st.stun }, T + u.id * 1.3); c.restore();
+        const dir = u.side ? -1 : 1, cw = v.cw, ch = v.ch;
+        if (!v.mo && !v.dead) y += Math.sin(T * 1.5 + u.id * 1.7) * 1.1;   // 闲着的时候微微浮一点
+        if (v.st.stun && !v.dead) rot += Math.sin(T * 7 + u.id) * .05;   // 晕着：晃
+        c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
+        c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
+        if (u.id === cur && !v.dead) { c.shadowColor = 'rgba(255,224,140,.95)'; c.shadowBlur = 14 * K; }
+        c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.shadowBlur = 0;
+        if (u.side) { c.strokeStyle = 'rgba(214,66,40,.95)'; c.lineWidth = 1.6; rrect(c, -cw / 2 - .5, -ch / 2 - .5, cw + 1, ch + 1, cw * .05); c.stroke(); }   // 敌人：描一圈红
+        if (u.id === cur && !v.dead) { c.strokeStyle = 'rgba(255,230,160,.95)'; c.lineWidth = 2; rrect(c, -cw / 2 - 1.5, -ch / 2 - 1.5, cw + 3, ch + 3, cw * .06); c.stroke(); }
+        if (v.st.frz && !v.dead) { c.fillStyle = 'rgba(120,200,235,.34)'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
+        if (v.flash > 0) { c.globalAlpha = v.alpha * Math.min(.62, v.flash / .16 * .62); c.fillStyle = '#fff6e6'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
+        if (v.dead) { c.globalAlpha = Math.min(1, (1 - v.alpha) * 1.4) * v.alpha; c.fillStyle = '#1b1511'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
+        c.restore();
         if (v.dead) continue;
-        const bw = 50, hx = v.x - bw / 2, hy = v.y - 82 * v.sc - 6;
+        const bw = cw - 6, hx = v.x - bw / 2, hy = v.y - 30 - ch / 2 - 9;
         c.fillStyle = 'rgba(12,9,7,.85)'; c.fillRect(hx - 1, hy - 1, bw + 2, 7); c.fillStyle = u.side ? '#d9482f' : '#4fb08a'; c.fillRect(hx, hy, bw * Math.max(0, v.hp / u.maxhp), 5);
         if (v.sh > 0) { c.fillStyle = 'rgba(239,213,140,.95)'; c.fillRect(hx, hy - 2.5, bw * Math.min(1, v.sh / u.maxhp * 2), 2); }
-        let i = 0; for (const k in v.st) { if (i > 4) break; const qx = hx + 5 + i * 11; c.fillStyle = ST3[k][1]; c.beginPath(); c.arc(qx, hy + 12.5, 5.2, 0, TAU); c.fill(); c.fillStyle = '#fff6e0'; c.font = `8.5px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ST3[k][0], qx, hy + 13); i++; }
+        let i = 0; for (const k in v.st) { if (i > 4) break; const qx = hx + 6 + i * 12.5; c.fillStyle = 'rgba(12,9,7,.8)'; c.beginPath(); c.arc(qx, hy + 15, 6.6, 0, TAU); c.fill(); c.fillStyle = ST3[k][1]; c.beginPath(); c.arc(qx, hy + 15, 5.6, 0, TAU); c.fill(); c.fillStyle = '#fff6e0'; c.font = `9px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ST3[k][0], qx, hy + 15.5); i++; }
         if (askU && u.side === 1 && u.id === selT) { c.fillStyle = H3.zhuL; c.beginPath(); c.moveTo(v.x - 7, hy - 16); c.lineTo(v.x + 7, hy - 16); c.lineTo(v.x, hy - 5); c.fill(); }
       }
       runFx(dt, 0);
       NUM = NUM.filter(n => { n.t += dt; const u = n.t / .85; if (u >= 1) return false; c.globalAlpha = u < .7 ? 1 : 1 - (u - .7) / .3; c.font = n.brush ? `${n.size}px ${FT}` : `700 ${n.size}px Georgia,"Times New Roman",serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const y = n.y - 26 * (1 - Math.pow(1 - u, 2)); c.lineWidth = 3; c.strokeStyle = 'rgba(20,12,6,.9)'; c.strokeText(n.txt, n.x, y); c.fillStyle = n.col; c.fillText(n.txt, n.x, y); c.globalAlpha = 1; return true; });
       // 招名
-      if (banner) { banner.t += dt; const u = banner.t / .8; if (u >= 1) banner = null; else { const v = banner.v, al = u < .1 ? u / .1 : u > .75 ? (1 - u) / .25 : 1, y = v.u.side ? Math.max(H * .245, v.y - 108 * v.sc) : v.y - 108 * v.sc; c.globalAlpha = al; c.font = `19px ${FT}`; const tw = c.measureText(banner.n).width + 18, x = clamp(v.x, tw / 2 + 6, W - tw / 2 - 6);
+      if (banner) { banner.t += dt; const u = banner.t / .8; if (u >= 1) banner = null; else { const v = banner.v, al = u < .1 ? u / .1 : u > .75 ? (1 - u) / .25 : 1, y = Math.max(TOPY + 16, v.y - 30 - v.ch / 2 - 26); c.globalAlpha = al; c.font = `19px ${FT}`; const tw = c.measureText(banner.n).width + 18, x = clamp(v.x, tw / 2 + 6, W - tw / 2 - 6);
           c.fillStyle = banner.charm ? '#b04a7a' : banner.ult ? H3.zhu : 'rgba(23,18,15,.92)'; c.fillRect(x - tw / 2, y - 14, tw, 28); c.strokeStyle = H3.jinL; c.lineWidth = 1; c.strokeRect(x - tw / 2 + 2, y - 12, tw - 4, 24); c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(banner.n, x, y + 1); c.globalAlpha = 1; } }
       // 大招特写：一道漆带，兽的大像，招名
-      if (cut) { cut.t += dt; const u = Math.min(1, cut.t / .72), al = u < .12 ? u / .12 : u > .85 ? (1 - u) / .15 : 1, e = cut.u.side, y0 = H * .4, hh = 104, sl = (1 - Math.min(1, u / .18)) * 60 * (e ? 1 : -1);
+      if (cut) { cut.t += dt; const u = Math.min(1, cut.t / .6), al = u < .12 ? u / .12 : u > .85 ? (1 - u) / .15 : 1, e = cut.u.side, y0 = H * .4, hh = 104, sl = (1 - Math.min(1, u / .18)) * 60 * (e ? 1 : -1);
         c.globalAlpha = al * .55; c.fillStyle = '#0c0907'; c.fillRect(-10, -10, W + 20, H + 20); c.globalAlpha = al;
         c.fillStyle = lgrad(0, y0, 0, y0 + hh, [[0, '#2a1a14'], [.5, '#17120f'], [1, '#2a1a14']]); c.fillRect(-10, y0, W + 20, hh); c.fillStyle = H3.zhu; c.fillRect(-10, y0, W + 20, 4); c.fillRect(-10, y0 + hh - 4, W + 20, 4); c.fillStyle = H3.jinL; c.fillRect(-10, y0 + 4, W + 20, 1); c.fillRect(-10, y0 + hh - 5, W + 20, 1);
         for (let i = 0; i < 7; i++) yunqi(30 + i * 52 + sl * .3, y0 + hh / 2 + (i % 2 ? 22 : -22), 12, i, 1, 'rgba(184,50,31,.3)', 2.4, 2);
-        c.save(); c.beginPath(); c.rect(-10, y0 + 5, W + 20, hh - 10); c.clip(); const f = ART_FRAME[cut.u.k] || [0, 0, 1.2], s = 2.3; glow((e ? W - 96 : 96) + sl, y0 + hh / 2, 86, 'rgba(240,186,84,.4)');
-        c.translate((e ? W - 96 : 96) + sl - f[0] * s * (e ? -1 : 1), y0 + hh / 2 + 8 - f[1] * s); c.scale(e ? -s : s, s); drawBeast(cut.u.k, { aw: cut.u.aw, atk: .5 }, T); c.restore();
-        c.font = `42px ${FT}`; c.textAlign = e ? 'left' : 'right'; c.textBaseline = 'middle'; const tx = (e ? 20 : W - 20) - sl * .6; c.lineWidth = 5; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, tx, y0 + hh / 2 - 6); c.fillStyle = H3.jinL; c.fillText(cut.n, tx, y0 + hh / 2 - 6);
+        { const bw2 = 100, bh2 = bw2 * CARD_H / CARD_W; c.save(); c.translate((e ? W - 72 : 72) + sl, y0 + hh / 2); c.rotate(e ? .07 : -.07); glow(0, 0, 96, 'rgba(240,186,84,.45)'); c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -bw2 / 2 + 3, -bh2 / 2 + 5, bw2, bh2, 5); c.fill(); c.drawImage(bcard(cut.u), -bw2 / 2, -bh2 / 2, bw2, bh2); c.restore(); }
+        c.font = `42px ${FT}`; c.textAlign = e ? 'left' : 'right'; c.textBaseline = 'middle'; const tx = (e ? 16 : W - 16) - sl * .6; c.lineWidth = 5; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, tx, y0 + hh / 2 - 6); c.fillStyle = H3.jinL; c.fillText(cut.n, tx, y0 + hh / 2 - 6);
         c.font = `15px ${FT}`; c.fillStyle = '#eadfc6'; c.fillText(cut.u.name + ' · ' + SHAPES[cut.u.kit.mv[2].sh], tx, y0 + hh / 2 + 28); c.globalAlpha = 1; }
     });
   }
@@ -541,7 +555,8 @@ const FIGHT3 = (() => {
   function start() {
     tok++; fast = false; spd = S.set.spd || 1; EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
     B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual, maxTurn: foe.maxTurn, raid: foe.raid });
-    V = B.units.map(u => { const [x, y, s0] = pos(u.side, u.row, u.col), sc = s0 * (SIZE3X[u.k] || SIZE3[u.k] || .95); return { u, x, y, sc, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
+    const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
+    V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
     B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud(); loop(tok);
   }
@@ -550,12 +565,12 @@ const FIGHT3 = (() => {
     team = t; foe = f; ctx = cx || null; const el = $('#bt');
     el.innerHTML = `<div class="arena"><canvas></canvas><div class="hud"><div class="hrow"></div><div class="order"></div></div></div><div class="team"></div><div class="plates"></div><div id="res"></div>`; el.classList.add('on');
     cv = el.querySelector('canvas'); g = cv.getContext('2d'); const bw = cv.clientWidth || 360, bh = cv.clientHeight || 480; W = 360; H = Math.round(360 * bh / bw); K = Math.min(3, (window.devicePixelRatio || 1) * bw / 360); cv.width = Math.round(W * K); cv.height = Math.round(H * K);
-    paintBg(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } start();
+    layout(); paintBg(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } start();
   }
   function close() { tok++; cancelAnimationFrame(raf); raf = 0; cv = null; $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; render(); }
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-f]');
-    if (!el) { if (cv && e.target === cv && askU) { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H; let best = null, bd = 50; for (const v of V) { if (v.dead || !v.u.side) continue; const d = Math.hypot(v.x - x, v.y - 34 * v.sc - y); if (d < bd) { bd = d; best = v; } } if (best) { selT = best.u.id; SND.play('tap'); } } return; }
+    if (!el) { if (cv && e.target === cv && askU) { const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H; let best = null, bd = CHt * .62; for (const v of V) { if (v.dead || !v.u.side) continue; const d = Math.hypot(v.x - x, v.y - 34 * v.sc - y); if (d < bd) { bd = d; best = v; } } if (best) { selT = best.u.id; SND.play('tap'); } } return; }
     const f = el.dataset.f; SND.play('tap');
     if (f === 'mv') { if (onPick) onPick(+el.dataset.i); }
     else if (f === 'mode') { S.set.manual = S.set.manual ? 0 : 1; saveYB(); hud(); if (!S.set.manual && onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }

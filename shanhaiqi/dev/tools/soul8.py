@@ -26,7 +26,7 @@ async def main():
         await pg.click('[data-a=cht][data-k=soul]'); await pg.wait_for_timeout(300); await pg.click('[data-a=soulwant][data-k=wenyu]'); await pg.wait_for_timeout(200); await pg.screenshot(path=OUT + '/s_yuan.png')
         await pg.click('[data-a=soulgo]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_bz.png'); await pg.click('[data-a=fight]'); await pg.wait_for_timeout(1500)
         await pg.evaluate("document.querySelector('#res.on')||document.querySelector('[data-f=skip]').click()"); await pg.wait_for_selector('#res.on', timeout=20000); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_res.png')
-        print('打完第一层：', await pg.evaluate("[S.soulF, S.souls.length, S.yu, S.tries].join(' ')"))
+        print('打完第一层：', await pg.evaluate("[S.soulF, S.souls.length, S.yu, S.stry, S.tries].join(' ')"))
         await pg.click('#res [data-f=back]'); await pg.wait_for_timeout(400)
         if await pg.query_selector('[data-a=soulsweep][data-n="10"]'):
             await pg.click('[data-a=soulsweep][data-n="10"]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_sweep.png'); await pg.click('[data-a=close]')
