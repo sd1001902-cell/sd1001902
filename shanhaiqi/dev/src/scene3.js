@@ -210,6 +210,7 @@ const SCN3 = (() => {
     // 路
     c.setLineDash([4 * v, 3.4 * v]); c.strokeStyle = dark ? 'rgba(239,213,140,.8)' : 'rgba(40,26,14,.8)'; c.lineWidth = 1.6 * v; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H)); c.stroke(); c.setLineDash([]);
     c.fillStyle = rgrad(W * .5, H * .55, H * .3, Math.max(W, H) * .8, [[0, 'rgba(20,12,6,0)'], [1, 'rgba(20,12,6,.42)']]); c.fillRect(0, 0, W, H);
+    if (o.hell) { c.fillStyle = lgrad(0, 0, 0, H, [[0, 'rgba(96,12,6,.7)'], [.5, 'rgba(52,9,5,.66)'], [1, 'rgba(18,5,3,.78)']]); c.fillRect(0, 0, W, H); const r2 = rng(o.ci * 7 + 61); for (let i = 0; i < 34; i++) { c.fillStyle = `rgba(${240 - (i % 3) * 20},${120 + (i % 4) * 22},60,${.3 + r2() * .5})`; c.beginPath(); c.arc(r2() * W, r2() * H, (.5 + r2() * 1.2) * v, 0, TAU); c.fill(); } }   // 主线炼狱
   };
   function url(k, w, h, o = {}) {
     const key = [k, w, h, JSON.stringify(o), window.FONT_OK ? 1 : 0].join('|'); if (cache[key]) return cache[key];
