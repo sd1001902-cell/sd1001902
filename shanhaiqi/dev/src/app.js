@@ -1,5 +1,5 @@
 /* ================= 页面：山海图、异兽、召唤、主线、挑战、布阵、卡详情、设置 ================= */
-let TAB = 'home', SEL = null, BZ = null, CHV = 0;
+let TAB = 'home', SEL = null, BZ = null, CHV = 0, AUTO = null, AUTOT = 0;   // AUTO：自动爬塔（不周山）、自动下潜（归墟）这一趟的账：{ mode, n 爬了几层, fu, yu, souls, exp, skip 一路跳过, stop 这层打完就停 }
 const inRogue = () => !!BZ && BZ.mode === 'rogue', TM = () => inRogue() ? S.rogue.team : S.team, setTM = t => { if (inRogue()) S.rogue.team = t; else S.team = t; };   // 山海游用自己的一套阵，不动平时的      // BZ：正在排阵准备打的那一关 {mode, st}
 const $ = s => document.querySelector(s);
 const saveYB = () => save3();                           // fight3.js 里改了设置会叫它
@@ -84,24 +84,32 @@ const CH_MODES = [
   ['rogue', '游', '山海游', () => !S.rogue || S.rogue.day !== S.day ? '每天一趟 · 还没出发' : S.rogue.over ? '今天这一趟走完了' : `走到第 ${S.rogue.node + 1} / ${ROGUE_N} 场`, ROGUE_OPEN, () => !S.rogue || S.rogue.day !== S.day || !S.rogue.over],
 ];
 const chOpenTxt = n => n % 10 ? `主线打过「${mainStage(n - 1).code}」以后开` : `打过${CH3[n / 10 - 1].n}的首领后开`;
+// 挑战各处的画要的参数：爬到哪、今天榜上是谁、今天的凶神是谁、山海游走到第几场
+const chArt = { tower: () => ({ p: Math.floor(S.tower / 30) / 10 }), abyss: () => ({ p: Math.min(1, Math.floor(S.abyss / 6) * 6 / 108) }), bounty: () => ({ ks: [0, 1, 2].map(i => bountyStage(i).team[0].k), done: S.bounty.map(x => x ? 1 : 0) }), land: () => ({}), soul: () => ({}),
+  raid: () => ({ k: raidStage().team[0].k }), arena: () => ({}), rogue: () => S.rogue && S.rogue.day === S.day ? { n: S.rogue.over === 2 ? ROGUE_N : S.rogue.node } : {} };
+// 各玩法页顶上的横幅：一幅画，左下名字，右下一个大数
+// 画照屏幕的大小画：高的屏幕横幅高一点，牌子也照实际的格子大小画，不靠裁
+const chBH = () => innerHeight >= 780 ? 210 : innerHeight >= 690 ? 170 : 124, chBW = () => Math.round(Math.min(480, innerWidth - 20) / 10) * 10, chTW = () => Math.round((Math.min(480, innerWidth) - 29) / 2 / 4) * 4, chTH = () => Math.max(84, Math.round((innerHeight - 208) / 4 / 4) * 4);
+const chBan = (k, name, sub, big) => `<div class="chb" style="height:${chBH()}px;background-image:url(${SCN3.url(k, chBW(), chBH(), chArt[k]())})"><span><b>${name}</b><small>${sub}</small></span>${big ? `<u>${big}</u>` : ''}</div>`;
+// 接下来几层：一层一个头像，首领描红、精英描金
+const nextStrip = (fn, from, n) => `<div class="nxs">${Array.from({ length: n }, (_, i) => { const st = fn(from + i); return `<span class="${st.boss ? 'b' : st.elite ? 'e' : ''}"><img src="${tokenURL3(st.team[0].k, 1)}" alt=""><i>${from + i + 1}</i></span>`; }).join('')}</div>`;
 function pageChal(m) {
   const M = CH_MODES.find(x => x[0] === CHT);
   if (!M || S.main < M[4]) { CHT = null;
-    m.innerHTML = `<div class="page"><div class="h1">挑战 <small>主线之外能一直打的</small></div><div class="mts">${CH_MODES.map(([k, ch, n, sub, need, red]) => { const ok = S.main >= need; return `<button class="mt${ok ? '' : ' no'}" data-a="cht" data-k="${k}" ${ok ? '' : 'disabled'}><i>${ch}</i><span><b>${n}</b><small>${ok ? sub() : chOpenTxt(need)}</small></span>${ok && red() ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div>
-      <div class="tip" style="margin-top:10px">灵符：主线首通、不周山、归墟、悬赏、签到都给。御魂和玉屑：相柳之渊最多，别处首通也掉。</div></div>`; return; }
-  const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, as = abyssStage(S.abyss);
-  const body = CHT === 'tower' ? `<div class="h1">不周山 <small>三百层 · 已登 ${S.tower} 层 · 每十层一个首领</small></div>
-    ${ts ? stgHTML(ts, 'tower', '', 2) : '<div class="tip">三百层都登顶了</div>'}
-    <div class="tip" style="margin-top:10px">每过一层都给灵符，首领层给得多；二十层往上还给玉屑，首领层掉一件御魂。越往上，妖物越要靠御魂才压得住。</div>`
-    : CHT === 'abyss' ? `<div class="h1">归墟 <small>没有底 · 已下 ${S.abyss} 重 · 每五重一个首领</small></div>
-    ${stgHTML(as, 'abyss', '', 2, `${as.lv} 级 · 天象：${as.afs.map(x => x[1]).join('、')}`)}
-    <div class="tip" style="margin-top:10px">每下一重都给灵符和玉屑，首领那一重掉一件御魂。越往下妖物越强，没有尽头。</div>`
+    m.innerHTML = `<div class="page chm"><div class="h1">挑战 <small>主线之外能一直打的</small></div><div class="mts">${CH_MODES.map(([k, ch, n, sub, need, red]) => { const ok = S.main >= need; return `<button class="mt${ok ? '' : ' no'}" data-a="cht" data-k="${k}" ${ok ? '' : 'disabled'} style="background-image:url(${SCN3.url(k, chTW(), chTH(), ok ? chArt[k]() : {})})"><b>${n}</b><small>${ok ? sub() : chOpenTxt(need)}</small>${ok && red() ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div></div>`; return; }
+  const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, as = abyssStage(S.abyss), auto = (k, n) => `<div class="acts ac1"><button class="btn red" data-a="autoclimb" data-k="${k}">${n}<small>赢了接着打，输了才停</small></button></div>`;
+  const body = CHT === 'tower' ? `${chBan('tower', '不周山', '三百层 · 每十层一个首领', `${S.tower}<s>层</s>`)}
+    ${ts ? stgHTML(ts, 'tower', '', 2) + auto('tower', '自动爬塔') + nextStrip(towerStage, S.tower, Math.min(8, TOWER_N - S.tower)) : '<div class="tip">三百层都登顶了</div>'}
+    <div class="tip">每层给灵符，首领层给得多、掉一件御魂；二十层往上还给玉屑。</div>`
+    : CHT === 'abyss' ? `${chBan('abyss', '归墟', '没有底 · 每五重一个首领', `${S.abyss}<s>重</s>`)}
+    ${stgHTML(as, 'abyss', '', 2, `${as.lv} 级 · 天象：${as.afs.map(x => x[1]).join('、')}`) + auto('abyss', '自动下潜') + nextStrip(abyssStage, S.abyss, 8)}
+    <div class="tip">每重给灵符和玉屑，首领那一重掉一件御魂。越往下越强，没有尽头。</div>`
     : CHT === 'bounty' ? `<div class="h1">悬赏 <small>每天三张榜，过了零点换新的</small></div>
-    ${[0, 1, 2].map(i => { const b = bountyStage(i); return stgHTML(b, 'bounty', `data-i="${i}"`, S.bounty[i] ? 1 : 2, `${BK[b.team[0].k].n} · ${b.lv} 级 · 灵符 +${b.rew.fu}${b.star ? ' · 御魂' : ''}`); }).join('')}
-    <div class="tip" style="margin-top:10px">榜上的首领是从你打过的章节里挑的，强弱跟着你的进度走。当天可以反复打，赏只给一次。每天签到另给 ${G3.signFu} 张灵符。</div>`
+    <div class="bts">${[0, 1, 2].map(i => { const b = bountyStage(i), k = b.team[0].k, dn = S.bounty[i]; return `<button class="bt${dn ? ' done' : ''}" data-a="bounty" data-i="${i}" aria-label="${BK[k].n}"><span class="card" style="background-image:url(${cardURL3(k)})"></span><em>${['易', '中', '难'][i]}</em><b>${BK[k].n}</b><small>${b.lv} 级</small><small class="rw2">灵符 +${b.rew.fu}${b.star ? ' · 御魂' : ''}</small>${dn ? '<u>已揭</u>' : ''}</button>`; }).join('')}</div>
+    <div class="tip" style="margin-top:12px">榜上的首领是从你打过的章节里挑的。当天可以反复打，赏只给一次。</div>`
     : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
     : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
-    <div class="lands">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="land"><i style="background:${MAT_C[mk]}">${LAND3[mk][0][0]}</i><span><b>${LAND3[mk][0]}</b><small>${MAT_N[mk]} · 现有 ${S.mats[mk]} · 打到第 ${L} 层</small></span><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div>`; }).join('')}</div>`;
+    <div class="lgs">${MAT_K.map(mk => { const L = S.land[mk]; return `<div class="lg"><div class="lgp" style="background-image:url(${SCN3.url('land', 170, 112, { mk })})"><b>${LAND3[mk][0]}</b><small><i style="background:${MAT_C[mk]}"></i>${MAT_N[mk]} ${S.mats[mk]}</small><u>${L ? '到第 ' + L + ' 层' : '还没进过'}</u></div><div class="lgb"><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && L < 10 ? '' : 'disabled'}>${L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div></div>`; }).join('')}</div>`;
   m.innerHTML = `<div class="page pb">${body}</div><button class="x" data-a="cht" data-k="">返回</button>`;
 }
 /* ---------- 布阵 ---------- */
@@ -152,23 +160,31 @@ const MODES = {
   raid: {}, arena: {}, rogue: { more: () => !S.rogue.over && !S.rogue.pick, next: () => rogueStage(S.rogue.node), nx: '下一场' },
 };
 const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
+const autoSum = () => `<p class="rw up">这一趟${AUTO.mode === 'tower' ? '爬' : '下'}了 ${AUTO.n} 层：灵符 +${AUTO.fu}${AUTO.yu ? '　玉屑 +' + AUTO.yu : ''}${AUTO.souls ? '　御魂 ' + AUTO.souls + ' 件' : ''}</p>`;
 function startFight() {
-  const { mode, st } = BZ, M = MODES[mode]; let ending = null;
+  const { mode, st } = BZ, M = MODES[mode]; let ending = null; if (AUTO && AUTO.mode !== mode) AUTO = null; clearTimeout(AUTOT);
   const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main)) : null); return true; } };
   MUS = st.team.some(s => s.boss) ? 'boss' : 'battle';
   FIGHT3.open(TM().map(mode === 'rogue' ? rogueSpec : spec3), st, {
+    auto: AUTO,
+    quit() { AUTO = null; clearTimeout(AUTOT); },
     result(win, B) {
       const bk = '<button class="btn red" data-f="back">回去</button>';
       if (mode === 'raid') { const o = winRaid(raidScore(B)), n = Math.floor(o.score * 10) / 10; return { big: '伐', h4: `打掉 ${n} 条命`, html: `<p class="rw">${o.t1 > o.t0 ? '到了第 ' + o.t1 + ' 档 · ' : o.t1 ? '今天已经领到第 ' + Math.max(o.t0, o.t1) + ' 档 · ' : '还没到第一档（要打掉 ' + RAID_T[0] + ' 条命） · '}今天最好 ${Math.floor(S.raid.best * 10) / 10} 条</p>${rewHTML(o)}`, btns: bk }; }
       if (mode === 'arena') { const o = endArena(st.ar, win); return { h4: win ? '赢了' + st.who : '输给了' + st.who, html: `<p class="rw">积分 ${o.d > 0 ? '+' : ''}${o.d}，现在 ${S.arena.r} 分 · ${ARENA_N[arenaTier(S.arena.r)]}</p>${o.up ? `<p class="rw up">升到「${ARENA_N[o.up]}」</p>` : ''}${win ? rewHTML(o) : ''}`, btns: bk }; }
       if (mode === 'rogue') { const o = endRogue(win, B), G = S.rogue; return { h4: win ? '打赢了' : '这几只倒下了', html: win ? rewHTML(o) + (G.over === 2 ? '<p class="rw up">十二场都走完了</p>' : '<p class="rw">回去挑一个加持</p>') : `<p class="rw">${G.over ? '能上的都倒下了，这一趟到此为止。' : '倒下的这一趟不能再上。换别的异兽再打这一场。'}</p>`, btns: bk }; }
+      if (!win && AUTO) { const sum = AUTO.n ? autoSum() : ''; AUTO = null; return { h4: `自动${mode === 'tower' ? '爬塔' : '下潜'}停在${st.n || st.title}`, html: sum + '<p class="rw">这一层没打过。换阵、养一养再来。</p>', btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="back">回去</button>' }; }
       const full = B.turn >= (st.maxTurn || 160) && mode !== 'raid';   // 打满了手数
       if (!win && mode !== 'arena' && mode !== 'rogue') return { h4: full ? '打满一百六十手，没拿下' : '', html: `<p class="rw">${full ? '拖满了手数：对面还剩一半以上的气血，或者剩得比你多，就算没打过。伤害不够，给打手换攻击、暴击的御魂。' : S.main >= SOUL_OPEN ? '先看御魂：四个位置穿齐了没有、强化了没有（相柳之渊掉）。再看进阶、站位，或者换个流派。' : '有契印了去进阶，材料够了升技能；也可以换个站位、换个流派，或者再抽几只。'}</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
-      const o = M.win(st); if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci;
+      const o = M.win(st);
+      if (AUTO) { AUTO.n++; AUTO.fu += o.fu || 0; AUTO.yu += o.yu || 0; AUTO.souls += (o.souls || []).length;
+        if (M.more(st) && !AUTO.stop) { const my = AUTO; AUTOT = setTimeout(() => { const b = document.querySelector('#res.on [data-f=next]'); if (b && AUTO === my) b.click(); }, AUTO.skip ? 450 : 1300);
+          return { h4: `自动${mode === 'tower' ? '爬塔' : '下潜'} · 这一趟第 ${AUTO.n} 层`, html: rewHTML(o) + `<p class="rw">马上打下一层……</p>`, btns: `<button class="btn" data-f="back">停下</button><button class="btn red" data-f="next">${M.nx}</button>` }; }
+        const sum = autoSum(); AUTO = null; return { h4: M.more(st) ? '停下了' : '到顶了', html: rewHTML(o) + sum, btns: `<button class="btn red" data-f="back">回去</button>` }; } if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci;
       return { h4: full ? '打满一百六十手，对面剩得比你少，算赢' : '', html: rewHTML(o), btns: `<button class="btn" data-f="back">回去</button>${M.more(st) ? `<button class="btn red" data-f="next">${M.nx}</button>` : ''}` };
     },
-    next() { if (after('next')) return; enter(mode, M.next(st)); },
-    back() { if (after('back')) return; BZ = null; render(); if (mode === 'rogue') openBless(); },
+    next() { if (after('next')) return; if (AUTO) { BZ = { mode, st: M.next(st) }; return startFight(); } enter(mode, M.next(st)); },
+    back() { AUTO = null; clearTimeout(AUTOT); if (after('back')) return; BZ = null; render(); if (mode === 'rogue') openBless(); },
   });
   tune();
 }
@@ -200,6 +216,7 @@ document.addEventListener('click', e => {
   else if (a === 'pull') { const res = pull3(+d.n, !!d.free); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }
   else if (a === 'ch') { CHV = +d.i; render(); }
   else if (a === 'stage') enter('main', mainStage(+d.i));
+  else if (a === 'autoclimb') { if (!S.team.length) setTM(bestTeam()); if (!S.team.length) return toast('先上阵至少一只'); const mode = d.k === 'abyss' ? 'abyss' : 'tower'; if (mode === 'tower' && S.tower >= TOWER_N) return; AUTO = { mode, n: 0, fu: 0, yu: 0, souls: 0, skip: 0, stop: 0 }; BZ = { mode, st: mode === 'tower' ? towerStage(S.tower) : abyssStage(S.abyss) }; SEL = null; startFight(); }
   else if (a === 'tower') enter('tower', towerStage(S.tower));
   else if (a === 'abyss') enter('abyss', abyssStage(S.abyss));
   else if (a === 'bounty') enter('bounty', bountyStage(+d.i));

@@ -9,8 +9,9 @@ const raidScore = B => { const u = B.units.find(x => x.raid); return (u.f.lives 
 function winRaid(score) { const R = S.raid; R.left--; R.best = Math.max(R.best, score); const t1 = RAID_T.filter(x => x <= Math.floor(score)).length, out = { exp: 0, fu: 0, yu: 0, hun: 0, mats: {}, souls: [], score, t0: R.got, t1 };
   for (let t = R.got; t < t1; t++) { const [fu, yu, st] = RAID_R[t]; out.fu += fu; out.yu += yu; if (st) out.souls.push(...dropSouls(1, st, st)); } R.got = Math.max(R.got, t1); S.fu += out.fu; S.yu += out.yu; out.exp = Math.round(G3.expNeed(Math.min(99, S.lv)) * .1); out.ups = addExp(out.exp); save3(); return out; }
 function chalRaid() { const st = raidStage(), R = S.raid, k = st.team[0].k;
-  return `<div class="h1">讨伐凶神 <small>今天是${BK[k].n} · 还能打 ${R.left} 次</small></div>
-    <div class="rdb"><button class="card r2" data-card="${k}" style="background-image:url(${cardURL3(k)})" aria-label="${BK[k].n}"></button><div><p>凶神打不死：打空一条命，它再来一条，下手还更重。一共 ${st.maxTurn} 手，看你能打掉几条命。</p><p class="big">今天最好：<b>${R.best ? Math.floor(R.best * 10) / 10 : 0}</b> 条命</p><button class="btn red" data-a="raid" ${R.left > 0 ? '' : 'disabled'}>${R.left > 0 ? '去讨伐' : '明天再来'}</button></div></div>
+  return `${chBan('raid', '讨伐凶神', `今天是${BK[k].n} · 还能打 ${R.left} 次`, `${R.best ? Math.floor(R.best * 10) / 10 : 0}<s>条命</s>`)}
+    <div class="tip l">它打不死：打空一条命再来一条，下手更重。一共 ${st.maxTurn} 手，看你打掉几条。</div>
+    <div class="acts"><button class="btn" data-card="${k}">看它的本事</button><button class="btn red" data-a="raid" ${R.left > 0 ? '' : 'disabled'}>${R.left > 0 ? '去讨伐' : '明天再来'}</button></div>
     <div class="rdt">${RAID_T.map((n, t) => `<span class="${t < R.got ? 'on' : ''}"><b>${n} 条</b><small>${[RAID_R[t][0] ? '符 ' + RAID_R[t][0] : '', RAID_R[t][2] ? RAID_R[t][2] + ' 星' : ''].filter(Boolean).join(' · ') || '　'}<br>玉屑 ${RAID_R[t][1]}</small></span>`).join('')}</div>
     <div class="tip" style="margin-top:8px">每天换一只凶神。奖励按当天打得最好的那一次算，每一档当天只给一次。</div>`; }
 
@@ -28,10 +29,10 @@ function endArena(i, win) { const A = S.arena, st = arenaFoe(i), t0 = arenaTier(
   if (win) { out.fu = 1; out.yu = 20 + t1 * 5; out.exp = Math.round(G3.expNeed(Math.min(99, S.lv)) * .08); if (t1 > A.top) { for (let t = A.top + 1; t <= t1; t++) { out.fu += 5 * t; out.souls.push(...dropSouls(2, Math.min(6, t + 1), Math.min(6, t + 2))); } A.top = t1; out.up = t1; } }
   S.fu += out.fu; S.yu += out.yu; out.ups = addExp(out.exp); save3(); return out; }
 function chalArena() { const A = S.arena, t = arenaTier(A.r), nx = ARENA_T[t + 1];
-  return `<div class="h1">演武场 <small>${ARENA_N[t]} · ${A.r} 分${nx ? ' · 到 ' + nx + ' 分升「' + ARENA_N[t + 1] + '」' : ''}</small></div>
+  return `${chBan('arena', '演武场', `${ARENA_N[t]}${nx ? ' · 到 ' + nx + ' 分升「' + ARENA_N[t + 1] + '」' : ''} · 今天还能打 ${A.left} 场`, `${A.r}<s>分</s>`)}
     ${[0, 1, 2].map(i => { const f = arenaFoe(i); return `<button class="stg cur" data-a="arena" data-i="${i}" ${A.left > 0 ? '' : 'disabled'}><i class="no">${['弱', '平', '强'][i]}</i><span><b>${f.who}</b><small>${f.R} 分 · ${f.lv} 级 · 赢了 +${f.gain} 分</small></span><span class="tk">${f.team.map(x => `<img src="${tokenURL3(x.k)}" alt="">`).join('')}</span></button>`; }).join('')}
     <div class="acts" style="margin-top:10px"><button class="btn" data-a="arenanew">换一批对手</button></div>
-    <div class="tip" style="margin-top:10px">今天还能打 ${A.left} 场。赢了加分，给灵符和玉屑；输了只扣 8 分。第一次升到新段位送灵符和御魂；每天按段位另发一份（${ARENA_N[t]}：灵符 ${1 + Math.floor(t / 2)}、玉屑 ${30 + 20 * t}）。对面的御魂是照它的分数配的。</div>`; }
+    <div class="tip" style="margin-top:10px">赢了加分，给灵符和玉屑；输了只扣 8 分。升到新段位送灵符和御魂；每天按段位另发一份（${ARENA_N[t]}：灵符 ${1 + Math.floor(t / 2)}、玉屑 ${30 + 20 * t}）。</div>`; }
 
 /* ---------- 山海游：一趟十二场，气血带着走，每赢一场三选一拿个加持；谁倒下了这一趟就不能再上 ---------- */
 const ROGUE_OPEN = 50, ROGUE_N = 12, ROGUE_K = [.7, .75, .8, .95, .85, .9, .95, 1.1, 1, 1.05, 1.1, 1.25];
@@ -57,10 +58,9 @@ function openBless() { const G = S.rogue; if (!G || !G.pick) return;
   $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">挑一个加持 <small>这一趟里一直管用</small></div>${G.pick.map(k => `<button class="stg cur" data-a="bless" data-k="${k}" style="margin-bottom:8px"><i class="no" style="font-size:24px">${BLESS[k][0]}</i><span><b>${BLESS[k][1]}</b><small>${k === 'heal' || k === 'rev' ? '只管这一下' : '已经有 ' + G.bl.filter(q => q === k).length + ' 个，可以叠'}</small></span></button>`).join('')}</div></div>`;
   $('#sheet').classList.add('on'); }
 function chalRogue() { const G = S.rogue;
-  if (!G || G.day !== S.day) return `<div class="h1">山海游 <small>每天一趟 · 十二场</small></div><div class="sob"><p>带着手里所有的异兽走一趟。气血不回满，带着走；每赢一场，三个加持里挑一个；谁倒下了，这一趟就不能再上。第四、第八场是精英，最后一场是首领。</p></div><div class="acts"><button class="btn red" data-a="roguenew">出发</button></div><div class="tip" style="margin-top:10px">每场给玉屑，精英、首领给灵符和御魂。妖物的强弱跟着你出发时的进度定。</div>`;
+  if (!G || G.day !== S.day) return `${chBan('rogue', '山海游', '每天一趟 · 十二场', '')}<div class="tip l">带着手里所有的异兽走一趟：气血带着走，赢一场挑一个加持，谁倒下了这一趟就不能再上。图上菱形的是精英，最后长角的是首领。</div><div class="acts"><button class="btn red" data-a="roguenew">出发</button></div>`;
   const cnt = {}; for (const k of G.bl) cnt[k] = (cnt[k] || 0) + 1; const st = G.over ? null : rogueStage(G.node), own = Object.keys(S.own), live = own.filter(rogueAlive).length;
-  return `<div class="h1">山海游 <small>${G.over === 2 ? '十二场都走完了' : G.over ? '这一趟到此为止' : '第 ' + (G.node + 1) + ' / ' + ROGUE_N + ' 场'} · 还能上 ${live} / ${own.length} 只</small></div>
-    <div class="rgn">${Array.from({ length: ROGUE_N }, (_, i) => `<i class="${i < G.node ? 'on' : i === G.node && !G.over ? 'cur' : ''}${i === ROGUE_N - 1 ? ' b' : i === 3 || i === 7 ? ' e' : ''}">${i === ROGUE_N - 1 ? '首' : i === 3 || i === 7 ? '精' : i + 1}</i>`).join('')}</div>
+  return `${chBan('rogue', '山海游', `${G.over === 2 ? '十二场都走完了' : G.over ? '这一趟到此为止' : '还能上 ' + live + ' / ' + own.length + ' 只'}`, G.over ? '' : `${G.node + 1}<s>/ ${ROGUE_N} 场</s>`)}
     <div class="sob"><p><b>加持</b>　${Object.keys(cnt).length ? Object.keys(cnt).map(k => BLESS[k][1] + (cnt[k] > 1 ? ' ×' + cnt[k] : '')).join('；') : '还没有。赢一场挑一个。'}</p></div>
     ${st ? stgHTML(st, 'rogue', '', 2, `${st.boss ? '首领 · ' + BK[st.team[0].k].n : st.elite ? '精英 · ' + BK[st.team[0].k].n : '妖物'} · 玉屑 +${st.rew.yu}${st.rew.fu ? ' · 灵符 +' + st.rew.fu : ''}${st.rew.souls ? ' · 御魂' : ''}`) : `<div class="tip">${G.over === 2 ? '走完了。明天再来一趟。' : '能上的都倒下了。明天再来一趟。'}</div>`}
     <div class="tip" style="margin-top:10px">气血带着走；倒下的这一趟不能再上，可以换别的异兽顶。明天零点换新的一趟。</div>`; }

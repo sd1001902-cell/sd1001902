@@ -97,7 +97,7 @@ button:disabled{cursor:default}
 .cell img{height:86%;max-height:78px;aspect-ratio:1}
 .cell em,.bn em{position:absolute;right:2px;bottom:2px;width:17px;height:17px;border-radius:50%;font:11px/17px var(--T);font-style:normal;text-align:center;color:#f4ecd9;box-shadow:0 0 0 1px #0c0907}
 .line{display:flex;align-items:center;gap:8px;height:12px}.line::before,.line::after{content:"";flex:1;height:9px;background:var(--tex-band) repeat-x;background-size:auto 9px;opacity:.8}.line span{font:13px/1 var(--T);color:var(--jinL)}
-.tip{font-size:11.5px;color:var(--mute);text-align:center}
+.tip{font-size:11.5px;color:var(--mute);text-align:center}.tip.l{margin:8px 1px;text-align:left}
 .pre{flex:none;display:flex;align-items:center;gap:4px;overflow-x:auto}.pre span{flex:none;font:14px/1 var(--T);color:var(--mute)}.pre .hb{flex:1 0 auto;min-width:0;height:34px;padding:0 5px;font:14px/15px var(--T)}.pre .hb small{display:block;font:10px/11px var(--T);opacity:.75}
 .bench{flex:none;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 4px;touch-action:pan-x}
 .bn{position:relative;flex:none;width:56px;padding:3px 0 2px;text-align:center;border:1px solid rgba(201,162,75,.3);background:#120d0a}.bn img{width:44px;height:44px;display:block;margin:0 auto}.bn small{display:block;font:12px/1.1 var(--T);color:var(--txt)}
@@ -203,14 +203,41 @@ button:disabled{cursor:default}
 .sc.no{border-style:dashed}.sc.no>span:last-child>b{color:var(--mute)}.sc.no>span:last-child>small{white-space:normal}
 .sob .sc{background:#1d1511}
 /* 挑战的入口：两列 */
-.mts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.mt{position:relative;display:flex;align-items:center;gap:9px;min-width:0;height:74px;padding:0 9px;text-align:left;background:var(--xuan2) var(--tex-lacq2);border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #120d0a,inset 0 0 0 3px rgba(201,162,75,.3),0 3px 8px #0008}
-.mt i{flex:none;width:42px;height:42px;font:25px/42px var(--T);font-style:normal;text-align:center;color:#f4ecd9;background:var(--zhu);box-shadow:inset 0 0 0 2px var(--zhuD),inset 0 0 0 3px rgba(239,213,140,.7);transform:rotate(-3deg)}
-.mt span{min-width:0}.mt b{display:block;font:21px/1.15 var(--T);font-weight:400;color:var(--jinL);white-space:nowrap}.mt small{display:block;font-size:10.5px;line-height:1.3;color:var(--mute)}
-.mt.no{opacity:.55}.mt.no i{background:#3a2c22;box-shadow:inset 0 0 0 1px var(--jinD)}
+/* 挑战页：八块牌子，一块一幅画，名字压在画的下沿 */
+.page.chm{display:flex;flex-direction:column;overflow:hidden}
+.mts{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:9px}
+.mt{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;background:#120d0a center/cover no-repeat;border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #120d0a,0 3px 8px #0008}
+.mt b{position:absolute;left:6px;top:6px;padding:7px 3px 6px;writing-mode:vertical-rl;font:19px/1.2 var(--T);font-weight:400;letter-spacing:1px;color:#fff3d6;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL),0 2px 6px #000a}
+.mt small{display:block;padding:14px 8px 5px;font-size:10.5px;line-height:1.3;color:#f0e2c0;background:linear-gradient(rgba(18,13,10,0),rgba(18,13,10,.88) 62%)}
+@media (max-height:700px){.mt b{font-size:16px;padding:5px 2px 4px}}
+.mt.no{filter:grayscale(.9) brightness(.55)}.mt.no small{color:#fff}
 .mt .dot{position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--zhuL);box-shadow:0 0 0 2px var(--xuan)}
+/* 各玩法页顶上的横幅 */
+.chb{position:relative;height:150px;margin-bottom:9px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;background:#120d0a center/cover no-repeat;border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #120d0a,0 3px 8px #0008}
+.chb::before{content:"";position:absolute;left:0;right:0;bottom:0;height:62px;background:linear-gradient(rgba(18,13,10,0),rgba(18,13,10,.9))}
+.chb span,.chb u{position:relative;padding:0 10px 7px}.chb b{display:block;font:25px/1.1 var(--T);font-weight:400;color:var(--jinL);text-shadow:0 1px 3px #000}.chb small{font-size:11px;color:#e6d6b2}
+.chb u{font:34px/1 var(--T);text-decoration:none;color:#fff3d6;text-shadow:0 2px 6px #000;white-space:nowrap}.chb u s{margin-left:3px;font-size:14px;text-decoration:none;color:var(--jinL)}
+@media (max-height:700px){.chb u{font-size:28px}.chb b{font-size:22px}}
+/* 接下来几层 */
+.nxs{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:9px 0}.nxs span{position:relative;min-width:0;padding:3px 0 2px;text-align:center;background:#120d0a;border:1px solid rgba(201,162,75,.3)}
+.nxs img{width:86%;max-width:38px;aspect-ratio:1;display:block;margin:0 auto}.nxs i{display:block;font:11px/1.2 var(--B);font-style:normal;color:var(--mute)}.nxs span.e{border-color:var(--jinL)}.nxs span.b{border-color:var(--zhuL);background:#2a1512}.nxs span.b i{color:var(--zhuL)}
+.nxs span:first-child{box-shadow:0 0 0 1px var(--jinL),0 0 8px rgba(239,213,140,.4)}
+.acts.ac1{margin-top:8px}.acts.ac1 .btn{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.acts.ac1 .btn small{display:block;margin-top:3px;font:10.5px/1.2 var(--B);opacity:.85}
+/* 悬赏：三张挂着的榜 */
+.bts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.bt{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:13px 6px 9px;color:#2a1a10;background:var(--bo) var(--tex-silk);border-top:5px solid #1b1511;border-bottom:5px solid #1b1511;box-shadow:0 4px 10px #000a,inset 0 0 0 1px rgba(138,106,42,.7)}
+.bt::before{content:"";position:absolute;left:50%;top:-17px;width:44%;height:12px;transform:translateX(-50%);border:1px solid var(--jinD);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}
+.bt .card{width:100%;aspect-ratio:150/210;background:center/cover no-repeat;box-shadow:0 2px 6px #0007}
+.bt em{position:absolute;right:3px;top:6px;width:24px;height:24px;font:15px/24px var(--T);font-style:normal;text-align:center;color:#f4ecd9;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL);transform:rotate(4deg)}
+.bt b{margin-top:6px;font:20px/1.1 var(--T);font-weight:400}.bt small{font-size:11px;color:#5a4028}.bt small.rw2{color:var(--zhuD);font-weight:700}
+.bt.done{filter:grayscale(.7) brightness(.7)}.bt u{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-14deg);padding:3px 9px;font:22px/1.1 var(--T);text-decoration:none;color:var(--zhu);border:2px solid var(--zhu);background:rgba(244,236,217,.85)}
+/* 秘境：四个洞门 */
+.lgs{display:grid;grid-template-columns:1fr 1fr;gap:9px}.lg{min-width:0;border:1px solid var(--jinD);background:#120d0a;box-shadow:inset 0 0 0 2px #120d0a,0 3px 8px #0008}
+.lgp{position:relative;height:112px;background:center/cover no-repeat}.lgp::before{content:"";position:absolute;left:0;right:0;bottom:0;height:54px;background:linear-gradient(rgba(18,13,10,0),rgba(18,13,10,.92))}
+.lgp b{position:absolute;left:8px;bottom:17px;font:22px/1 var(--T);font-weight:400;color:var(--jinL);text-shadow:0 1px 3px #000}.lgp small{position:absolute;left:8px;bottom:4px;font-size:10.5px;color:#e6d6b2}.lgp small i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%}
+.lgp u{position:absolute;right:7px;bottom:5px;font:13px/1 var(--T);text-decoration:none;color:#fff3d6}
+.lgb{display:flex;gap:6px;padding:6px}.lgb .hb{flex:1;height:34px;padding:0;font-size:15px}
 .page.pb{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-@media (max-height:620px){.mt{height:60px}.mt i{width:34px;height:34px;font-size:20px;line-height:34px}}
 /* 讨伐、演武、山海游 */
 .rdb{display:flex;gap:12px;margin-bottom:10px}.rdb .card{flex:none;width:38%;align-self:flex-start}.rdb>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.rdb p{font-size:12.5px;line-height:1.55}.rdb p.big{font:19px/1.2 var(--T);color:var(--jinL)}.rdb p.big b{font:30px/1 var(--T);font-weight:400;color:#fff3d6}.rdb .btn{flex:none;margin-top:auto}
 .rdt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.rdt span{padding:5px 0 4px;text-align:center;background:#120d0a;border:1px solid rgba(201,162,75,.3);opacity:.75}.rdt b{display:block;font:15px/1.2 var(--T);font-weight:400;color:var(--jinL)}.rdt small{display:block;font-size:9.5px;line-height:1.35;color:var(--mute)}

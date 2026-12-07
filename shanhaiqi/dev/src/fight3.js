@@ -554,15 +554,16 @@ const FIGHT3 = (() => {
     $('#res').classList.add('on');
   }
   function start() {
-    tok++; fast = false; spd = [1, 1.5, 2].includes(S.set.spd) ? S.set.spd : S.set.spd > 2 ? 2 : 1;   // 倍速三档：1、1.5、2（老存档里的 3 倍收成 2 倍）
+    tok++; fast = !!(ctx && ctx.auto && ctx.auto.skip); spd = [1, 1.5, 2].includes(S.set.spd) ? S.set.spd : S.set.spd > 2 ? 2 : 1;   // 倍速三档：1、1.5、2（老存档里的 3 倍收成 2 倍）
      EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
-    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual, maxTurn: foe.maxTurn, raid: foe.raid });
+    B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual && !(ctx && ctx.auto), maxTurn: foe.maxTurn, raid: foe.raid });
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
     V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
     B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud(); loop(tok);
   }
-  function hud() { $('#bt .hrow').innerHTML = `<h3>${foe.title || foe.n}</h3><button class="hb${S.set.manual ? ' on' : ''}" data-f="mode">${S.set.manual ? '手动' : '自动'}</button><button class="hb" data-f="spd">${spd}倍</button><button class="hb" data-f="skip">跳过</button><button class="hb" data-f="quit">撤</button>`; }
+  function hud() { const au = ctx && ctx.auto;   // 自动爬塔的时候：没有手动，多一个「停」；点了跳过就一路跳过
+    $('#bt .hrow').innerHTML = `<h3>${foe.title || foe.n}</h3>${au ? `<button class="hb${au.stop ? ' on' : ''}" data-f="stop">${au.stop ? '打完就停' : '停'}</button>` : `<button class="hb${S.set.manual ? ' on' : ''}" data-f="mode">${S.set.manual ? '手动' : '自动'}</button>`}<button class="hb" data-f="spd">${spd}倍</button><button class="hb" data-f="skip">跳过</button><button class="hb" data-f="quit">撤</button>`; }
   function open(t, f, cx) {
     team = t; foe = f; ctx = cx || null; const el = $('#bt');
     el.innerHTML = `<div class="arena"><canvas></canvas><div class="hud"><div class="hrow"></div><div class="order"></div></div></div><div class="team"></div><div class="plates"></div><div id="res"></div>`; el.classList.add('on');
@@ -577,8 +578,9 @@ const FIGHT3 = (() => {
     if (f === 'mv') { if (onPick) onPick(+el.dataset.i); }
     else if (f === 'mode') { S.set.manual = S.set.manual ? 0 : 1; saveYB(); hud(); if (!S.set.manual && onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
     else if (f === 'spd') { spd = spd === 1 ? 1.5 : spd === 1.5 ? 2 : 1; S.set.spd = spd; saveYB(); hud(); }
-    else if (f === 'skip') { fast = true; EF = []; NUM = []; if (onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
-    else if (f === 'quit' || f === 'bz') close();
+    else if (f === 'stop') { if (ctx && ctx.auto) { ctx.auto.stop = ctx.auto.stop ? 0 : 1; hud(); } }
+    else if (f === 'skip') { fast = true; if (ctx && ctx.auto) ctx.auto.skip = 1; EF = []; NUM = []; if (onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
+    else if (f === 'quit' || f === 'bz') { const cx = ctx; close(); if (cx && cx.quit) cx.quit(); }
     else if (f === 'again') start();
     else if (f === 'back') { const cx = ctx; close(); if (cx && cx.back) cx.back(); }
     else if (f === 'next') { const cx = ctx; close(); if (cx && cx.next) cx.next(); }

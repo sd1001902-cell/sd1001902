@@ -64,7 +64,7 @@ const soulHint = () => S.main >= SOUL_OPEN && S.team.some(t => [0, 1, 2, 3].some
 // 挑战里的相柳之渊
 function chalSoul() {
   const top = S.soulF, w = S.soulWant, fs = []; for (let f = Math.max(0, Math.min(top, SOUL_FN - 1) - 2); f <= Math.min(SOUL_FN - 1, top); f++) fs.push(f);
-  return `<div class="h1">相柳之渊 <small>今天还剩 ${S.stry} 次 · 玉屑 ${S.yu}</small></div>
+  return `${chBan('soul', '相柳之渊', `层越高，掉的品级越高`, `${S.stry}<s>次</s>`)}
     <div class="want"><span>求</span><div class="wg">${SOUL_K.map(k => `<button class="so${w === k ? ' sel' : ''}" data-a="soulwant" data-k="${k}" style="--sc:${SOULS[k][2]}" aria-label="求${SOULS[k][0]}"><b>${SOULS[k][1]}</b></button>`).join('')}</div></div>
     <div class="sob"><p><b>${SOULS[w][0]}</b>　两件：${set2(w)}<br>四件：${SOULS[w][4]}</p></div>
     <div class="lands">${fs.map(f => { const st = soulStage(f), done = f < top, can = S.main >= soulOpenAt(f); return `<div class="land"><i style="background:var(--zhuD)">${cnNum(f + 1)}</i><span><b>第${cnNum(f + 1)}层</b><small>${can ? `掉 ${dropTxt(st.star)} · 玉屑 ${st.yu}` : `主线打过「${mainStage(soulOpenAt(f) - 1).code}」以后开`}</small></span>${done ? `<button class="hb" data-a="soulsweep" data-fl="${f}" data-n="1" ${S.stry > 0 ? '' : 'disabled'}>扫荡</button><button class="hb" data-a="soulsweep" data-fl="${f}" data-n="10" ${S.stry > 0 ? '' : 'disabled'}>十次</button>` : `<button class="hb on" data-a="soulgo" data-fl="${f}" ${can && S.stry > 0 ? '' : 'disabled'}>${can ? '打' : '未开'}</button>`}</div>`; }).join('')}</div>
