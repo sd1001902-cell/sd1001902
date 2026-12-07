@@ -589,6 +589,7 @@ const FIGHT3 = (() => {
     $('#bt .plates').classList.toggle('mini', !(S.set.manual && !(ctx && ctx.auto))); $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
     drawPlates(B.units[B.order(1)[0]], -1); fit();   // 队伍条、招式牌都摆上以后再量画布：原来是空着量的，量出来比实际高，整个战场被压扁了一成半到两成
     { const bs = V.filter(v => v.u.bond && typeof BONDS !== 'undefined' && BONDS[v.u.k]).sort((a, b) => b.u.bond - a.u.bond || a.u.side - b.u.side); for (const v of bs.filter(v => v.u.bond === bs[0].u.bond)) pop(v, `${BONDS[v.u.k].n} ${v.u.bond}/5`); }   // 开场在神品头上报一声羁绊：只报最成型的那一套（辅助神品顶进来以后一队有两三套，全报太挤）
+    for (const u of B.units) if (u.f.sun) V[u.id].sun = u.f.sun;   // 开场前发的事件不接，金乌开场带的九个日直接抄过来
     B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud();
     if (foe.env && typeof HELL3 !== 'undefined' && !fast) { for (const u of B.units) if (u.side === 0) for (const k in u.st) V[u.id].st[k] = 1; cut = { txt: 1, u: { side: 1 }, n: HELL3[foe.env].n + ' · ' + HELL3[foe.env].rule, t: 0, d: 2.3 }; const my = tok; setTimeout(() => { if (my === tok) loop(my); }, 1250 / spd); }   // 炼狱：开打前窄幅上把这一处的规矩报一遍
     else loop(tok);

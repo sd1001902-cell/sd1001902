@@ -10,16 +10,18 @@ addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: '
 // 金乌：第七只神品，射（用户 12-07：防御、辅助的三只神品不带流派，再做一只新的神品带一套流派；又说第一版「扑后排挑血少的」和穷奇一样是单点秒杀，要换）。
 // 它自己不当主力：队友每出一次手，它的太阳跟着补一下——这一套是六只一起打。
 // 12-07 深夜用户试了说「金乌很垃圾」，第二版：太阳吃养成（技能「分日」每级重 8%，二阶起重两成半）；分日先打一排；
-// 大招改成「攒日」：队友每出一次手，它身上攒一个日（卡片底下一排小日头，不动），最多九个；放大招时连它自己十个一起砸，先每只砸一下再从头轮。自动出招时攒到六个才放
+// 大招改成「攒日」：队友每出一次手，它身上攒一个日（卡片底下一排小日头，不动），最多九个；放大招时连它自己十个一起砸，先每只砸一下再从头轮。自动出招时攒到六个才放。
+// 用户又说「别人都是开局大招，他在积累珠子」：开场就带满九个日，第一手就是满的十日并出
 const sunMul = u => TUNE.sun * (1 + .08 * (u.sl[1] || 0)) * (u.adv >= 2 ? 1.25 : 1);
 addBeast({ k: 'jinwu', n: '金乌', py: 'jīn wū', r: 2, spd: 100, mat: 'fire', jing: '大荒东经', zz: '日中之乌', yuan: '大荒之中，有山名曰孽摇頵羝，上有扶木，柱三百里，其叶如芥。有谷曰温源谷。汤谷上有扶木，一日方至，一日方出，皆载于乌。' },
-  { ty: 'she', spd: 100, tal: { n: '载日', d: '队友每出一次手，金乌的太阳跟着补一下（补在那一招打到的敌人里血最少的那只身上），身上再攒一个日，最多九个。二阶起太阳重两成半。',
+  { ty: 'she', spd: 100, tal: { n: '载日', d: '开场身上就带满九个日。队友每出一次手，金乌的太阳跟着补一下（补在那一招打到的敌人里血最少的那只身上），身上再攒一个日，最多九个。二阶起太阳重两成半。',
+      start(X, u) { u.f.sun = 9; X.E({ e: 'sun', u: u.id, n: 9 }); },   // 用户 12-07：别人开局都放大招，金乌也要开局满日群攻
       turn(X, u) { if (u.f.two > 0) u.f.two--; },
       pal(X, u, a) { if (a === u || !u.alive || X.B.over) return; const n = u.f.two > 0 ? 2 : 1; for (let i = 0; i < n; i++) { const L = (X.B.lastTs || []).filter(d => d.alive && d.side !== u.side), d = L.length ? L.reduce((x, y) => x.hp / x.maxhp <= y.hp / y.maxhp ? x : y) : X.lowFoe(u); if (!d) break; X.E({ e: 'follow', a: u.id, d: d.id }); X.hit(u, d, sunMul(u)); }
         if ((u.f.sun || 0) < 9 && u.alive) { u.f.sun = (u.f.sun || 0) + 1; X.E({ e: 'sun', u: u.id, n: u.f.sun }); } } },
     mv: [{ n: '啄', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
       { n: '分日', sh: 'row', cd: 3, d: '先啄一排，再把太阳分给全队：接下来两回合，队友每出一次手，太阳补两下。', fx(X, u, ts, o) { for (const d of ts) X.hit(u, d, TUNE.fen, o); u.f.two = 3; } },
-      { n: '十日并出', sh: 'all', d: '攒下的日连金乌自己一起砸下去：先每只敌人砸一下，再从头轮。攒满九个就是十下。', ok: (X, u) => (u.f.sun || 0) >= 6 || X.pals(u).length <= 2,
+      { n: '十日并出', sh: 'all', d: '身上的日连金乌自己一起砸下去：先每只敌人砸一下，再从头轮。开场带满九个，一上来就是十下；砸完再一个个攒。', ok: (X, u) => (u.f.sun || 0) >= 6 || X.pals(u).length <= 2,
         fx(X, u, ts) { const n = 1 + (u.f.sun || 0), L0 = ts.slice().sort((a, b) => a.row - b.row || a.col - b.col); u.f.sun = 0; X.E({ e: 'sun', u: u.id, n: 0 }); let k = 0;
           for (let i = 0; i < n; i++) { const L = L0.filter(d => d.alive); if (!L.length) break; const d = L[k++ % L.length]; X.E({ e: 'sunfall', a: u.id, d: d.id }); X.hit(u, d, TUNE.sunUlt, { ult: 1 }); } } }] });
 // 夔是玄冰（水系）：用户说六只神品里没有水系的。它住在东海，出入水则必风雨；雷是它的叫声，流派还叫雷震
@@ -245,7 +247,7 @@ PRESETS.push(
   { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { luwu: 'dangkang', fenghuang: 'wenyao', dijiang: 'zhuyan' } },
   { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
   { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
-  { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：队友每出一次手，金乌的太阳跟着补一下，身上再攒一个日；攒够了大招十个日一起砸。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
+  { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：开场带满九个日，第一手就十个日一起砸；之后队友每出一次手，太阳跟着补一下，身上再攒一个日。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
   { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
   { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } });
 // 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉
