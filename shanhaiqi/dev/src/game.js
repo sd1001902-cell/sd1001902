@@ -28,7 +28,11 @@ function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.fr
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
 // 一只异兽上场时的样子
 const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl, gear: gearOf(t.k) });
-const power3 = k => { const o = S.own[k], st = gridStats({ k, lv: S.lv, adv: o.adv, gear: gearOf(k) }); return Math.round((st.hp / 6 + st.atk * 2 + st.def) * (1 + .05 * (o.sl[0] + o.sl[1] + o.sl[2]))); };
+// 战斗力：一只的气血、攻击（连暴击、速度一起折进去）、防御合成一个数，技能每级多半成，凑齐四件套多 6%。
+// 权重是量出来的（各个号在各处五成胜率的那个倍数上，我方战力 ÷ 妖物战力最不散的一组）；妖物的战力再乘 .75，这样两边一样大差不多是五五开——只是差不多，上下能差三四成
+const powerOf = sp => { const st = gridStats(sp), off = st.atk * (1 + Math.min(1, st.crit) * (st.cdmg - 1)) * Math.sqrt(st.spd / 100); return (st.hp * .06 + off * 3 + st.def * 1.5) * (1 + .05 * ((sp.sl || [0, 0, 0]).reduce((a, b) => a + b, 0))) * (st.s4 ? 1.06 : 1); };
+const power3 = k => Math.round(powerOf(spec3({ k }))), teamPower = (T = S.team) => T.reduce((a, t) => a + (S.own[t.k] ? power3(t.k) : 0), 0);
+const foePower = st => Math.round(st.team.reduce((a, s) => a + powerOf({ ...s, lv: st.lv, mul: st.mul, hpx: (s.hpx || 1) * (st.hpx || 1) }), 0) * .75);
 function addExp(n) { const ups = []; S.exp += Math.round(n); while (S.lv < G3.maxLv && S.exp >= G3.expNeed(S.lv)) { S.exp -= G3.expNeed(S.lv); S.lv++; ups.push(S.lv); } return ups; }
 function addMats(n, ks = MAT_K, rnd = Math.random) { const got = {}; for (let i = 0; i < n; i++) { const k = ks[Math.floor(rnd() * ks.length)]; S.mats[k]++; got[k] = (got[k] || 0) + 1; } return got; }
 /* ---------- 挂机：主线推得越远，给得越多 ---------- */
@@ -224,11 +228,27 @@ const ROLE_SET = { dun: ['jinyu', 'hp'], zhan: ['dansu', 'crit'], she: ['dansu',
 const roleSet = k => KITS[k].set ? [KITS[k].set, ROLE_SET[KITS[k].ty][1]] : ROLE_SET[KITS[k].ty];   // 个别异兽自己点名要哪一种（穷奇要雄黄）
 function stdGear(k, star, lv) { const g = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, cdmg: 0, s4: null }; if (!star) return g; const [set, m4] = roleSet(k), mv = st => S_MAIN[st] * (star / 6) * (.4 + .6 * lv / SOUL_LV), rolls = (2 + Math.floor(lv / SUB_STEP)) * 4 * .85 / 5;
   g.atk += mv('atk'); g.hp += mv('hp'); g.def += mv('def'); g[m4] += mv(m4); for (const st in S_SUB) g[st] += rolls * S_SUB[st] * star / 6; g[SOULS[set][3][0]] += SOULS[set][3][1]; g.s4 = set; return g; }
-const soulScore = (p, k) => { const W = { dun: { hp: 1, def: .9, spd: .2 }, zhan: { atk: 1, crit: 1.1, cdmg: .8, hp: .3, spd: .3 }, she: { atk: 1, crit: 1.1, cdmg: .8, spd: .3 }, xi: { atk: 1, crit: 1.1, cdmg: .9, spd: .4 }, kong: { spd: 1, hp: .7, atk: .5, def: .3 }, fu: { hp: 1, spd: .9, def: .5, atk: .4 } }[KITS[k].ty]; if (KITS[k].slow) W.spd = 0;   // 穷奇要慢，一键配不往它身上堆速度
-  let v = (W[p.m] || 0) * (p.star / 6 + p.lv * .004) * 3; for (const [st, x] of p.subs) v += (W[st] || 0) * x / S_MAIN[st] * 3; return v + (p.set === roleSet(k)[0] ? .35 : 0); };   // 主属性按强化满了算（星高的优先），现有的强化只多算一点点
+// 一件御魂对某一只值多少分：主属性按强化满了算（星高的优先），现有的强化只多算一点点；副属性照它值多少。不算套装
+const soulW = k => { const W = { dun: { hp: 1, def: .9, spd: .2 }, zhan: { atk: 1, crit: 1.1, cdmg: .8, hp: .3, spd: .3 }, she: { atk: 1, crit: 1.1, cdmg: .8, spd: .3 }, xi: { atk: 1, crit: 1.1, cdmg: .9, spd: .4 }, kong: { spd: 1, hp: .7, atk: .5, def: .3 }, fu: { hp: 1, spd: .9, def: .5, atk: .4 } }[KITS[k].ty]; if (KITS[k].slow) W.spd = 0; return W; };   // 穷奇要慢，不往它身上堆速度
+const soulBase = (p, k, W = soulW(k)) => { let v = (W[p.m] || 0) * (p.star / 6 + p.lv * .004) * 3; for (const [st, x] of p.subs) v += (W[st] || 0) * x / S_MAIN[st] * 3; return v; };
+const soulScore = (p, k) => soulBase(p, k) + (p.set === roleSet(k)[0] ? .35 : 0);   // 挑选页里排先后用
+// 一键配：套装优先（用户：配四个不同的有啥用）。四件效果——这一只点名要的那一种算 5 分，这一类合用的算 3.5 分，别的 2 分；两件属性照它值多少再乘一倍半。
+// 六星强化满的四件加起来十六分上下，所以三星凑齐的四件套比四星的散件强，比六星的散件弱
+const SET4 = { dun: ['jinyu', 'migu', 'zhuyu'], zhan: ['dansu', 'xionghuang', 'dili', 'wenyu', 'kuigu'], she: ['dansu', 'dili', 'wenyu', 'xionghuang', 'yanhuo', 'shuiyu'], xi: ['wenyu', 'dili', 'xionghuang', 'dansu', 'duheng'], kong: ['jiaguo', 'duheng', 'migu', 'shuiyu'], fu: ['zhuyu', 'jiaguo', 'duheng', 'migu'] };
+function soulPlan(k) {
+  const W = soulW(k), ty = KITS[k].ty, rec = roleSet(k)[0], b2 = st => { const [a, v] = SOULS[st][3]; return (W[a] || 0) * v / S_MAIN[a] * 4.5; }, b4 = st => st === rec ? 5 : SET4[ty].includes(st) ? 3.5 : 2;
+  // 每个位置、每一种里最好的那一件；然后四个位置各挑一种，全排一遍（最多 12⁴ 种）
+  const best = [0, 1, 2, 3].map(sl => { const m = {}; for (const p of S.souls) if (p.slot === sl && (!p.on || p.on === k)) { const v = soulBase(p, k, W); if (!m[p.set] || v > m[p.set][0]) m[p.set] = [v, p]; } return Object.values(m); });
+  let top = -1, pick = [null, null, null, null]; const cur = [null, null, null, null];
+  const go = (sl, sum) => { if (sl === 4) { const cnt = {}; for (const q of cur) if (q) cnt[q[1].set] = (cnt[q[1].set] || 0) + 1; let v = sum; for (const st in cnt) v += cnt[st] >= 4 ? b4(st) + b2(st) : cnt[st] >= 2 ? b2(st) : 0; if (v > top) { top = v; pick = cur.map(q => q && q[1]); } return; }
+    if (!best[sl].length) { cur[sl] = null; return go(sl + 1, sum); } for (const q of best[sl]) { cur[sl] = q; go(sl + 1, sum + q[0]); } };
+  go(0, 0); return pick;
+}
 function soulWear(id, k) { const p = S.souls.find(q => q.id === id); if (!p) return; for (const q of S.souls) if (q.on === k && q.slot === p.slot) q.on = null; p.on = k; save3(); }
 function soulOff(id) { const p = S.souls.find(q => q.id === id); if (p) { p.on = null; save3(); } }
-function soulAuto(k) { for (let sl = 0; sl < 4; sl++) { const L = S.souls.filter(p => p.slot === sl && (!p.on || p.on === k)); if (!L.length) continue; const best = L.reduce((a, b) => soulScore(a, k) >= soulScore(b, k) ? a : b); for (const q of S.souls) if (q.on === k && q.slot === sl) q.on = null; best.on = k; } save3(); }
+// 配上，回一句配成了什么：「雄黄四件」「丹粟两件、砥砺两件」「没凑出套装」
+function soulAuto(k) { const pick = soulPlan(k), cnt = {}; for (let sl = 0; sl < 4; sl++) { const p = pick[sl]; if (!p) continue; for (const q of S.souls) if (q.on === k && q.slot === sl) q.on = null; p.on = k; cnt[p.set] = (cnt[p.set] || 0) + 1; } save3();
+  const L = Object.keys(cnt).filter(st => cnt[st] >= 2).map(st => SOULS[st][0] + (cnt[st] >= 4 ? '四件' : '两件')); return L.length ? L.join('、') : '没凑出套装（同一种的不够两件）'; }
 const soulCost = p => Math.round((6 + 1.6 * Math.pow(p.lv, 1.7)) * (.4 + .3 * p.star));   // 强化一次要多少玉屑：越往后越贵，星越高越贵。六星强到十五，一件两千上下
 // 强化每满三级（三、六、九、十二、十五）出一件事：副属性不满四条，就多出一条新的；满了四条，就随机一条再涨一截。返回 ['new' 或 'up', 哪一项, 涨了多少]
 function soulEvent(p, rnd = Math.random) { const roll = k => S_SUB[k] * p.star / 6 * (.7 + .3 * rnd());

@@ -39,7 +39,7 @@ function openToday() {
 }
 function pageHome(m) {
   const p = idlePending(), nx = S.main < MAIN_N ? mainStage(S.main) : null, todo = todayList().filter(x => x.todo).length;
-  m.innerHTML = `<div class="home"><div class="scene"><canvas id="homeCv"></canvas><div class="hint">点一只异兽看看</div></div>
+  m.innerHTML = `<div class="home"><div class="scene"><canvas id="homeCv"></canvas><div class="tpw">小队战力<b>${fmt(teamPower())}</b></div><div class="hint">点一只异兽看看</div></div>
     <div class="dock"><button class="tile" data-a="idle"><img src="${iconURL('ding')}" alt=""><span><b>挂机</b><small>${p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600)}</small></span>${p.exp > 30 ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-a="gofree"><img src="${iconURL('fu')}" alt=""><span><b>免费抽</b><small>${S.free ? '还有 ' + S.free + ' 次' : '明天再来'}</small></span>${S.free ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-a="today"><img src="${iconURL('ri')}" alt=""><span><b>今日</b><small>${todo ? '还剩 ' + todo + ' 样' : '都做完了'}</small></span>${todo ? '<i class="dot"></i>' : ''}</button></div>
@@ -56,7 +56,7 @@ function pageBeast(m) {
 function openCard(k) {
   const b = BK[k], kit = KITS[k], ty = TYPES[kit.ty], o = !b.foe && S.own[k], st = gridStats({ k, lv: S.lv, adv: o ? o.adv : 0, gear: o ? gearOf(k) : null }), nd = o && advNeed(k);
   const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
-  $('#sheet').innerHTML = `<div class="sh"><div class="hd"><div class="card r${b.r}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})"></div><div class="inf"><h2>${b.n}</h2><div class="py">${b.py || (b.foe ? '妖物' : '')}</div>
+  $('#sheet').innerHTML = `<div class="sh"><div class="hd"><div class="card r${b.r}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})"></div><div class="inf"><h2>${b.n}</h2><div class="py">${b.py || (b.foe ? '妖物' : '')}</div>${o ? `<div class="pw">战斗力<b>${fmt(power3(k))}</b></div>` : ''}
     <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
     <div class="bd"><div class="st3 s6"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>${adv}${o ? soulBlock(k) : ''}
     <div class="mv"><i class="tl">天赋</i><div><b>${kit.tal.n}</b><p>${kit.tal.d}</p></div></div>
@@ -106,7 +106,7 @@ function pageMain(m) {
   const st = mainStage(MSEL), state = MSEL < S.main ? 1 : MSEL === S.main ? 2 : 0, R0 = st.rew, canAuto = state === 2 && st.j > 0 && st.j < 9;
   m.innerHTML = `<div class="page pmain"><div class="chtabs">${CH3.map((x, i) => `<button class="hb${i === ci ? ' on' : ''}" data-a="ch" data-i="${i}" ${i * 10 > S.main ? 'disabled' : ''}>${x.n}</button>`).join('')}</div>
     <div class="mmap"><b>${C.n}</b><small>${C.sub} · 打过首领送${BK[C.gift].n}</small>${pts.map(([x, y], j) => { const i = lo + j, s2 = mainStage(i), cls = (i < S.main ? ' done' : i === S.main ? ' cur' : ' lock') + (s2.boss ? ' boss' : s2.elite ? ' elite' : '') + (i === MSEL ? ' sel' : ''); return `<button class="mn${cls}" style="left:${x * 100}%;top:${y * 100}%" data-a="msel" data-i="${i}" aria-label="${s2.code} ${s2.n}">${s2.boss ? `<img src="${tokenURL3(s2.team[0].k, 1)}" alt="">` : `<i>${cnNum(j + 1)}</i>`}</button>`; }).join('')}</div>
-    <div class="msi"><div class="msh"><span><b>${st.n}</b><small>${st.code} · ${st.boss ? '首领 ' + BK[st.team[0].k].n : st.elite ? '精英' : '妖物'} · ${st.lv} 级${state === 1 ? ' · 已过' : state === 0 ? ' · 还没开' : ''}</small></span><span class="tk">${st.team.slice(0, 6).map(t => `<img src="${tokenURL3(t.k, 1)}" alt="${BK[t.k].n}" data-card="${t.k}">`).join('')}</span></div>
+    <div class="msi"><div class="msh"><span><b>${st.n}</b><small>${st.code} · ${st.boss ? '首领 ' + BK[st.team[0].k].n : st.elite ? '精英' : '妖物'} · ${st.lv} 级 · 战力 ${fmt(foePower(st))}${state === 1 ? ' · 已过' : state === 0 ? ' · 还没开' : ''}</small></span><span class="tk">${st.team.slice(0, 6).map(t => `<img src="${tokenURL3(t.k, 1)}" alt="${BK[t.k].n}" data-card="${t.k}">`).join('')}</span></div>
       <div class="msr">${state === 1 ? '重打只给三成经验' : `首通：<img src="${iconURL('fu')}" alt="灵符">${R0.fu}　经验 ${R0.exp}${R0.mat ? '　材料 ' + R0.mat : ''}${st.boss ? '　' + BK[C.gift].n + '来投' : ''}`}</div>
       <div class="acts">${canAuto ? `<button class="btn" data-a="autoclimb" data-k="main">连推</button>` : ''}<button class="btn red" data-a="stage" data-i="${MSEL}" ${state ? '' : 'disabled'}>${state === 1 ? '再打一次' : state === 2 ? '打' : '还没开'}</button></div></div></div>`;
   const on = m.querySelector('.chtabs .on'), tb = m.querySelector('.chtabs'); if (on && tb) tb.scrollLeft = on.offsetLeft - tb.clientWidth / 2 + on.clientWidth / 2;
@@ -156,7 +156,7 @@ function pageChal(m) {
 }
 /* ---------- 布阵 ---------- */
 function pageBZ(m) {
-  const F = BZ.st, T = TM(), rg = inRogue(), pre = PRESETS.map((p, i) => [p, i, p.team.filter(t => S.own[t.k]).length]);
+  const F = BZ.st, T = TM(), rg = inRogue(), myP = T.reduce((a, t) => a + Math.round(powerOf(rg ? rogueSpec(t) : spec3(t))), 0), foeP = foePower(F), pre = PRESETS.map((p, i) => [p, i, p.team.filter(t => S.own[t.k]).length]);
   const cell = (list, row, col, foe) => { const s = list.find(v => v.row === row && v.col === col), ty = s && TYPES[KITS[s.k].ty];
     return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}${s && s.boss ? ' bs' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
   const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前排', '后排'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
@@ -164,10 +164,10 @@ function pageBZ(m) {
   // 点了哪一只，它的属性马上摆在阵下面（占的是提示和阵容那两行的地方，高度一样，画面不跳）；再点这一条才是看招式
   const selS = SEL && !SEL.k ? T.find(v => v.row === SEL.row && v.col === SEL.col) : null, selK = SEL ? SEL.k || (selS && selS.k) : null;
   const info = k => { const b = BK[k], ty = TYPES[KITS[k].ty], st = gridStats(rg ? rogueSpec({ k }) : spec3({ k }));
-    return `<button class="bzi" data-a="look" aria-label="${b.n}的属性，点开看招式"><span class="bzn"><b>${b.n}</b><i class="rr${b.r}">${RAR_N[b.r]}品</i><i style="background:${ty[2]}">${ty[1]}</i><i>${ADV_N[S.own[k].adv].slice(0, 2)}</i><u>看招式</u></span><span class="bzs"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></span></button>`; };
+    return `<button class="bzi" data-a="look" aria-label="${b.n}的属性，点开看招式"><span class="bzn"><b>${b.n}</b><i class="rr${b.r}">${RAR_N[b.r]}品</i><i style="background:${ty[2]}">${ty[1]}</i><i>${ADV_N[S.own[k].adv].slice(0, 2)}</i><em>战力 ${fmt(Math.round(powerOf(rg ? rogueSpec({ k }) : spec3({ k }))))}</em><u>看招式</u></span><span class="bzs"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></span></button>`; };
   const hint = SEL && !selK ? '点下面一只异兽放进这一格，或者点另一格换位置' : selK ? (SEL.k ? `选了${BK[selK].n}：点一个格子把它放上去${T.some(s => s.k === selK) ? '；再点它一下是下阵' : ''}` : `选了${BK[selK].n}：点另一格换位置，或者点下面一只来替它`) : '';
-  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级，你 ${S.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`}</small></div><button class="hb" data-a="bzback">返回</button></div>
-    <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
+  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`}</small></div><button class="hb" data-a="bzback">返回</button></div>
+    <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>${BZ.mode === 'arena' ? '对面' : '妖物'}战力 <b>${fmt(foeP)}</b>　我方 <b class="${myP >= foeP ? 'ok' : 'lo'}">${fmt(myP)}</b></span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
     <div class="bzm">${selK ? info(selK) : `<div class="pre"><span>流派</span>${pre.map(([p, i, n]) => `<button class="pv${S.own[p.god] ? '' : ' no'}${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}" aria-label="${BK[p.god].n}${p.n}"><img src="${tokenURL3(p.god)}" alt=""><b>${p.n}</b><small>${n}/${p.team.length}</small></button>`).join('')}</div>`}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; const hp = rg ? S.rogue.hp[k] ?? 1 : 1; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}${hp ? '' : ' dead'}" data-bench="${k}" ${hp ? '' : 'disabled'}><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${hp ? BK[k].n : '倒下了'}</small>${rg && hp ? `<u><i style="width:${hp * 100}%"></i></u>` : ''}</button>`; }).join('')}</div>
     <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn red" data-a="fight">出战</button></div></div>`;
@@ -285,8 +285,8 @@ document.addEventListener('click', e => {
   else if (a === 'soulup') { let n = 0, lv = 0; const evs = []; for (let q = 0; q < +d.n; q++) { const r = soulUp(+d.id); if (!r) break; n++; lv = r.lv; if (r.ev) evs.push(r.ev[0] === 'new' ? `多出一条 ${STAT_N[r.ev[1]]} +${pct(r.ev[2])}` : `${STAT_N[r.ev[1]]} 再涨 ${pct(r.ev[2])}`); }
     if (!n) return toast('玉屑不够。相柳之渊给得最多，化掉用不上的御魂也还'); SND.play(evs.length ? 'lv' : 'coin'); openSoul(+d.id); toast(`强化到 ${lv}：${evs.length ? evs.join('；') : '主属性涨了'}`); }
   else if (a === 'soulbreak') { if (el.dataset.sure) { const y = soulBreak([+d.id]); toast(`化掉了，玉屑 +${y}`); const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } } else { el.dataset.sure = 1; el.textContent = '再点确认'; } }
-  else if (a === 'soulauto') { soulAuto(d.k); SND.play('coin'); renderTabs(); openCard(d.k); toast('挑了包里最合适的四件：星高的优先。新换上的记得强化；换下来的化掉，强化花的玉屑还七成'); }
-  else if (a === 'soulteam') { for (const t of S.team.slice().sort((x, y) => power3(y.k) - power3(x.k))) soulAuto(t.k); SND.play('coin'); render(); toast('上阵的几只都配好了：强的先挑，星高的优先。新换上的记得强化'); }
+  else if (a === 'soulauto') { const r = soulAuto(d.k); SND.play('coin'); renderTabs(); openCard(d.k); toast(`配成了：${r}。套装优先，同样成套的挑星高的。新换上的记得强化`); }
+  else if (a === 'soulteam') { const bits = []; for (const t of S.team.slice().sort((x, y) => power3(y.k) - power3(x.k))) bits.push(BK[t.k].n + '：' + soulAuto(t.k).replace('（同一种的不够两件）', '')); SND.play('coin'); render(); toast('上阵的都配好了，强的先挑，套装优先。' + bits.join('；')); }
   else if (a === 'soulbulk') openBulk();
   else if (a === 'soulbulkdo') { const ids = S.souls.filter(p => !p.on && !p.lv && p.star <= +d.s).map(p => p.id), y = soulBreak(ids); SND.play('coin'); closeSheet(); render(); toast(`化掉 ${ids.length} 件，玉屑 +${y}`); }
   else if (a === 'soulwant') { S.soulWant = d.k; save3(); render(); }
