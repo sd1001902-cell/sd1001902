@@ -262,7 +262,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !GODQ && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
-  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') { MH = S.main >= MAIN_N ? 1 : 0; CHV = Math.floor(Math.min(MH ? S.mainH : S.main, MAIN_N - 1) / 10); MSEL = -1; } return render(); }
+  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; SPICK = null; if (d.cht) CHT = d.cht; if (TAB === 'main') { MH = S.main >= MAIN_N ? 1 : 0; CHV = Math.floor(Math.min(MH ? S.mainH : S.main, MAIN_N - 1) / 10); MSEL = -1; } return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
@@ -299,7 +299,12 @@ document.addEventListener('click', e => {
   else if (a === 'abyss') enter('abyss', abyssStage(S.abyss));
   else if (a === 'bounty') enter('bounty', bountyStage(+d.i));
   else if (a === 'cht') { CHT = d.k || null; render(); }
-  else if (a === 'btab') { BTAB = d.k; render(); }
+  else if (a === 'btab') { BTAB = d.k; SPICK = null; render(); }
+  else if (a === 'spkon') { SPICK = new Set(); render(); }
+  else if (a === 'spkoff') { SPICK = null; render(); }
+  else if (a === 'spk') { const p = S.souls.find(q => q.id === +d.id); if (!p || !SPICK) return; if (p.on) return toast(`${BK[p.on].n}穿着，卸下来才能化掉`); if (SPICK.has(p.id)) SPICK.delete(p.id); else SPICK.add(p.id); el.classList.toggle('pk1', SPICK.has(p.id)); const b = $('.spkb'); if (b) b.innerHTML = spkBar(); }
+  else if (a === 'spkall') { const L = spkShown().filter(p => !p.on && !p.lv), all = L.length && L.every(p => SPICK.has(p.id)); for (const p of L) all ? SPICK.delete(p.id) : SPICK.add(p.id); const pg = $('#main .page'), y = pg ? pg.scrollTop : 0; render(); const p2 = $('#main .page'); if (p2) p2.scrollTop = y; toast(all ? '这些都放下了' : L.length ? `挑上了 ${L.length} 件（穿着的、强化过的不挑，要化就自己点）` : '筛出来的这些里没有能挑的'); }
+  else if (a === 'spkgo') { const L = spkList(); if (!L.length) return; if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = '再点一下'; return; } const n = L.length, y = soulBreak(L.map(p => p.id)); SPICK = new Set(); SND.play('coin'); const pg = $('#main .page'), t = pg ? pg.scrollTop : 0; render(); const p2 = $('#main .page'); if (p2) p2.scrollTop = t; toast(`化掉 ${n} 件，玉屑 +${y}`); }
   else if (a === 'sflt') { SFLT = +d.i; render(); }
   else if (a === 'sset') { SSET = d.k || ''; render(); }
   else if (a === 'sq') { const Q = d.p === '1' ? PQ : SQ; if (d.t !== undefined) Q.tier = +d.t; else if (d.f) Q.free = Q.free ? 0 : 1; else Q.st = d.st || ''; if (d.p === '1' && SCTX) openSoulPick(SCTX.k, SCTX.slot); else render(); }

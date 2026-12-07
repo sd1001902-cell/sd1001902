@@ -228,6 +228,8 @@ button:disabled{cursor:default}
 .sc .so{width:44px;height:44px}.sc .so>b{font-size:21px;line-height:44px}
 .sc>span:last-child{flex:1;min-width:0}.sc>span:last-child>b{display:block;font:16px/1.2 var(--T);font-weight:400;color:var(--jinL);white-space:nowrap}
 .sc>span:last-child>u{display:block;font:12.5px/1.45 var(--B);text-decoration:none;color:#fff3d6;white-space:nowrap}.sc>span:last-child>small{display:block;font-size:11px;line-height:1.4;color:var(--mute);white-space:nowrap}
+.scg .sc{position:relative}.sc.pk1{border-color:var(--zhuL);background:#2a120d}.sc.pk1::after{content:'化';position:absolute;right:5px;bottom:5px;width:21px;height:21px;font:15px/21px var(--T);text-align:center;color:#fff3d6;background:var(--zhu);border:1px solid var(--jinL);border-radius:3px;transform:rotate(-8deg)}.sc.pkno{opacity:.38}
+.spkt{margin:0 0 4px}.spkb{flex:none;display:flex;align-items:center;gap:6px;padding:7px 10px;background:linear-gradient(#241a14,#120d0a);border-top:1px solid rgba(201,162,75,.4);box-shadow:0 -6px 12px rgba(0,0,0,.45);position:relative;z-index:1}.spkb span{flex:1;min-width:0;font:12px/1.35 var(--B);color:var(--mute);white-space:nowrap}.spkb b{color:var(--jinL);font-weight:400}.spkb .hb{height:34px;line-height:32px;padding:0 9px}.spkb .hb[disabled]{opacity:.45}
 .sc.no{border-style:dashed}.sc.no>span:last-child>b{color:var(--mute)}.sc.no>span:last-child>small{white-space:normal}
 .sob .sc{background:#1d1511}
 /* 挑战的入口：两列 */
@@ -5152,6 +5154,7 @@ const SCN3 = (() => {
 /* ================= 御魂的界面：异兽详情里的四个位置、挑一件、看一件、御魂包、相柳之渊 ================= */
 let BTAB = 'beast', SFLT = -1, SSET = '', SCTX = null, SBACK = null, SGOT = null;   // 异兽页看哪一半；御魂包按位置筛；SCTX：正在给谁挑哪个位置；SBACK：御魂详情点「返回」回哪儿
 // 筛选（用户：御魂太多了，要有筛选）。御魂包里：位置 SFLT、种类 SSET，再加 SQ 的品级、带哪条属性、只看没穿的；给某一只挑的时候另用一套 PQ，换一只、换一格就清掉
+let SPICK = null;   // 御魂包「挑着化」：null 是没在挑；挑着的时候是挑上的 id 集合
 let SQ = { tier: -1, st: '', free: 0 }, PQ = { set: '', tier: -1, st: '', free: 0 };
 const soulPass = (p, Q) => (Q.tier < 0 || soulTier(p.star) === Q.tier) && (!Q.st || p.m === Q.st || p.subs.some(([k]) => k === Q.st)) && (!Q.free || !p.on) && (!Q.set || p.set === Q.set);
 const sqTier = (Q, pk) => `<div class="sqr">${[-1, 0, 1, 2, 3].map(t => `<button class="hb${Q.tier === t ? ' on' : ''}" data-a="sq" data-p="${pk}" data-t="${t}"${t >= 0 && Q.tier !== t ? ` style="color:${TIER_C[t]}"` : ''}>${t < 0 ? '全' : RAR_N[t] + '品'}</button>`).join('')}<button class="hb fr${Q.free ? ' on' : ''}" data-a="sq" data-p="${pk}" data-f="1">没穿的</button></div>`;
@@ -5165,7 +5168,7 @@ const soulChip = (p, o = {}) => `<button class="so q${soulTier(p.star)}${o.sel ?
 // 圆牌本身，不带点击（放进别的按钮里用）
 const soulFace = (p, o = {}) => `<span class="so q${soulTier(p.star)}" style="--sc:${SOULS[p.set][2]};--qc:${TIER_C[soulTier(p.star)]}"><b>${SOULS[p.set][1]}</b><i>${RAR_N[soulTier(p.star)]}${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</span>`;
 // 一件御魂连属性一起摆出来：左边圆牌，右边名字、主属性、两条副属性，不用点进去就看得见。attr 是按钮上带的 data-…；不给就只是摆着看
-const soulCard = (p, attr, o = {}) => `<${attr ? 'button' : 'div'} class="sc${o.cur ? ' cur' : ''}" ${attr || ''} style="--qc:${TIER_C[soulTier(p.star)]}" aria-label="${soulName(p)} ${tierName(p.star)}">${soulFace(p, o)}<span><b>${SOULS[p.set][0]}<s>${RAR_N[soulTier(p.star)]}品</s></b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u>${p.subs.map(([k, v]) => `<small>${STAT_N[k]} +${pct(v)}</small>`).join('')}</span></${attr ? 'button' : 'div'}>`;
+const soulCard = (p, attr, o = {}) => `<${attr ? 'button' : 'div'} class="sc${o.cur ? ' cur' : ''}${o.pk ? ' pk' + o.pk : ''}" ${attr || ''} style="--qc:${TIER_C[soulTier(p.star)]}" aria-label="${soulName(p)} ${tierName(p.star)}">${soulFace(p, o)}<span><b>${SOULS[p.set][0]}<s>${RAR_N[soulTier(p.star)]}品</s></b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u>${p.subs.map(([k, v]) => `<small>${STAT_N[k]} +${pct(v)}</small>`).join('')}</span></${attr ? 'button' : 'div'}>`;
 const soulLine = p => `${STAT_N[p.m]} +${pct(soulMain(p))}　` + p.subs.map(([k, v]) => `${STAT_N[k]} +${pct(v)}`).join('　');
 const set2 = s => `${STAT_N[SOULS[s][3][0]]} +${pct(SOULS[s][3][1])}`;
 // 异兽详情里那一块：四个位置连属性、一键配、四件合起来加了多少、现在吃到的套装
@@ -5213,10 +5216,17 @@ function pageSouls(m) {
     <div class="seg">${[-1, 0, 1, 2, 3].map(i => `<button class="hb${SFLT === i ? ' on' : ''}" data-a="sflt" data-i="${i}">${i < 0 ? '全部' : SLOT_N[i]}</button>`).join('')}</div>
     ${sqTier(SQ, 0)}${sqSets(SSET, 'sset')}${sqStat(SQ, 0)}
     ${SSET ? `<div class="sob"><p><b>${SOULS[SSET][0]}</b>　两件：${set2(SSET)}<br>四件：${SOULS[SSET][4]}</p></div>` : ''}
-    ${S.souls.length ? `<div class="sqn">${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '筛出' : '共'} ${L.length} 件<span class="g"></span>${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '<button class="hb" data-a="sqclear">清掉筛选</button>' : ''}<button class="hb" data-a="soulteam">上阵的一键配</button><button class="hb" data-a="soulbulk">化掉低品</button></div>` : ''}
-    ${L.length ? `<div class="scg">${L.map(p => soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '照这样筛，一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
-    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌外圈的颜色和底下的字是品级和星，左上是位置，右上是强化到几。点一件进去强化、化掉。</div></div>`;
+    ${S.souls.length ? `<div class="sqn">${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '筛出' : '共'} ${L.length} 件<span class="g"></span>${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '<button class="hb" data-a="sqclear">清掉筛选</button>' : ''}${SPICK ? '<button class="hb" data-a="soulbulk">化掉低品</button>' : '<button class="hb" data-a="soulteam">上阵的一键配</button><button class="hb" data-a="spkon">挑着化</button>'}</div>` : ''}
+    ${SPICK && L.length ? '<div class="tip spkt">点一件挑上，再点一下放下；上面的筛选照样能用，「全挑」挑的是筛出来的这些里没穿、没强化过的。</div>' : ''}
+    ${L.length ? `<div class="scg">${L.map(p => SPICK ? soulCard(p, `data-a="spk" data-id="${p.id}"`, { who: 1, pk: p.on ? 'no' : SPICK.has(p.id) ? 1 : '' }) : soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '照这样筛，一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
+    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌外圈的颜色和底下的字是品级和星，左上是位置，右上是强化到几。点一件进去强化、化掉。</div></div>${SPICK ? `<div class="spkb">${spkBar()}</div>` : ''}`;
 }
+// 挑着化：底下那一条
+const spkList = () => S.souls.filter(p => SPICK.has(p.id) && !p.on);
+function spkBar() { const L = spkList(), y = L.reduce((a, p) => a + soulWorth(p), 0), n6 = L.filter(p => p.star >= 6).length, nl = L.filter(p => p.lv).length;
+  return `<button class="hb" data-a="spkoff">不挑了</button><span>挑了 <b>${L.length}</b> 件${n6 ? `，六星 ${n6}` : ''}${nl ? `，强化过的 ${nl}` : ''}<br>化掉还 <b>${y}</b> 玉屑</span><button class="hb" data-a="spkall">全挑</button><button class="hb on" data-a="spkgo"${L.length ? '' : ' disabled'}>化掉</button>`; }
+// 筛出来的这些（和页面上摆的一样）
+const spkShown = () => S.souls.filter(p => (SFLT < 0 || p.slot === SFLT) && (!SSET || p.set === SSET) && soulPass(p, SQ));
 // 有上阵的异兽空着位置、包里又正好有能穿的
 const soulHint = () => S.main >= SOUL_OPEN && S.team.some(t => [0, 1, 2, 3].some(sl => !S.souls.some(p => p.on === t.k && p.slot === sl) && S.souls.some(p => !p.on && p.slot === sl)));
 // 挑战里的相柳之渊
@@ -5572,7 +5582,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !GODQ && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
-  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') { MH = S.main >= MAIN_N ? 1 : 0; CHV = Math.floor(Math.min(MH ? S.mainH : S.main, MAIN_N - 1) / 10); MSEL = -1; } return render(); }
+  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; SPICK = null; if (d.cht) CHT = d.cht; if (TAB === 'main') { MH = S.main >= MAIN_N ? 1 : 0; CHV = Math.floor(Math.min(MH ? S.mainH : S.main, MAIN_N - 1) / 10); MSEL = -1; } return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
@@ -5609,7 +5619,12 @@ document.addEventListener('click', e => {
   else if (a === 'abyss') enter('abyss', abyssStage(S.abyss));
   else if (a === 'bounty') enter('bounty', bountyStage(+d.i));
   else if (a === 'cht') { CHT = d.k || null; render(); }
-  else if (a === 'btab') { BTAB = d.k; render(); }
+  else if (a === 'btab') { BTAB = d.k; SPICK = null; render(); }
+  else if (a === 'spkon') { SPICK = new Set(); render(); }
+  else if (a === 'spkoff') { SPICK = null; render(); }
+  else if (a === 'spk') { const p = S.souls.find(q => q.id === +d.id); if (!p || !SPICK) return; if (p.on) return toast(`${BK[p.on].n}穿着，卸下来才能化掉`); if (SPICK.has(p.id)) SPICK.delete(p.id); else SPICK.add(p.id); el.classList.toggle('pk1', SPICK.has(p.id)); const b = $('.spkb'); if (b) b.innerHTML = spkBar(); }
+  else if (a === 'spkall') { const L = spkShown().filter(p => !p.on && !p.lv), all = L.length && L.every(p => SPICK.has(p.id)); for (const p of L) all ? SPICK.delete(p.id) : SPICK.add(p.id); const pg = $('#main .page'), y = pg ? pg.scrollTop : 0; render(); const p2 = $('#main .page'); if (p2) p2.scrollTop = y; toast(all ? '这些都放下了' : L.length ? `挑上了 ${L.length} 件（穿着的、强化过的不挑，要化就自己点）` : '筛出来的这些里没有能挑的'); }
+  else if (a === 'spkgo') { const L = spkList(); if (!L.length) return; if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = '再点一下'; return; } const n = L.length, y = soulBreak(L.map(p => p.id)); SPICK = new Set(); SND.play('coin'); const pg = $('#main .page'), t = pg ? pg.scrollTop : 0; render(); const p2 = $('#main .page'); if (p2) p2.scrollTop = t; toast(`化掉 ${n} 件，玉屑 +${y}`); }
   else if (a === 'sflt') { SFLT = +d.i; render(); }
   else if (a === 'sset') { SSET = d.k || ''; render(); }
   else if (a === 'sq') { const Q = d.p === '1' ? PQ : SQ; if (d.t !== undefined) Q.tier = +d.t; else if (d.f) Q.free = Q.free ? 0 : 1; else Q.st = d.st || ''; if (d.p === '1' && SCTX) openSoulPick(SCTX.k, SCTX.slot); else render(); }

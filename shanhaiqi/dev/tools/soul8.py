@@ -32,7 +32,7 @@ async def main():
             await pg.click('[data-a=soulsweep][data-n="10"]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_sweep.png'); await pg.click('[data-a=close]')
         # 御魂包
         await pg.evaluate("(()=>{TAB='beast';BTAB='soul';render()})()"); await pg.wait_for_timeout(300); await pg.click('[data-a=soulteam]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_bag.png')
-        await pg.click('[data-a=soulbulk]'); await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + '/s_bulk.png'); await pg.click('[data-a=close]')
+        await pg.click('[data-a=spkon]'); await pg.wait_for_timeout(200); await pg.click('[data-a=soulbulk]'); await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + '/s_bulk.png'); await pg.click('[data-a=close]'); await pg.click('[data-a=spkoff]'); await pg.wait_for_timeout(200)
         print('包里', await pg.evaluate("S.souls.length + ' 件，穿着 ' + S.souls.filter(p=>p.on).length + '；铮的属性 ' + JSON.stringify(gearOf('zheng'))"))
         # 老存档：没有 soulV 的，按进度补发
         await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem(SAVE3));delete d.soulV;delete d.souls;delete d.soulGift;d.main=95;d.lv=75;localStorage.setItem(SAVE3,JSON.stringify(d));load3();TAB='home';render()})()"); await pg.wait_for_timeout(500); await pg.screenshot(path=OUT + '/s_old.png')

@@ -1,6 +1,7 @@
 /* ================= 御魂的界面：异兽详情里的四个位置、挑一件、看一件、御魂包、相柳之渊 ================= */
 let BTAB = 'beast', SFLT = -1, SSET = '', SCTX = null, SBACK = null, SGOT = null;   // 异兽页看哪一半；御魂包按位置筛；SCTX：正在给谁挑哪个位置；SBACK：御魂详情点「返回」回哪儿
 // 筛选（用户：御魂太多了，要有筛选）。御魂包里：位置 SFLT、种类 SSET，再加 SQ 的品级、带哪条属性、只看没穿的；给某一只挑的时候另用一套 PQ，换一只、换一格就清掉
+let SPICK = null;   // 御魂包「挑着化」：null 是没在挑；挑着的时候是挑上的 id 集合
 let SQ = { tier: -1, st: '', free: 0 }, PQ = { set: '', tier: -1, st: '', free: 0 };
 const soulPass = (p, Q) => (Q.tier < 0 || soulTier(p.star) === Q.tier) && (!Q.st || p.m === Q.st || p.subs.some(([k]) => k === Q.st)) && (!Q.free || !p.on) && (!Q.set || p.set === Q.set);
 const sqTier = (Q, pk) => `<div class="sqr">${[-1, 0, 1, 2, 3].map(t => `<button class="hb${Q.tier === t ? ' on' : ''}" data-a="sq" data-p="${pk}" data-t="${t}"${t >= 0 && Q.tier !== t ? ` style="color:${TIER_C[t]}"` : ''}>${t < 0 ? '全' : RAR_N[t] + '品'}</button>`).join('')}<button class="hb fr${Q.free ? ' on' : ''}" data-a="sq" data-p="${pk}" data-f="1">没穿的</button></div>`;
@@ -14,7 +15,7 @@ const soulChip = (p, o = {}) => `<button class="so q${soulTier(p.star)}${o.sel ?
 // 圆牌本身，不带点击（放进别的按钮里用）
 const soulFace = (p, o = {}) => `<span class="so q${soulTier(p.star)}" style="--sc:${SOULS[p.set][2]};--qc:${TIER_C[soulTier(p.star)]}"><b>${SOULS[p.set][1]}</b><i>${RAR_N[soulTier(p.star)]}${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</span>`;
 // 一件御魂连属性一起摆出来：左边圆牌，右边名字、主属性、两条副属性，不用点进去就看得见。attr 是按钮上带的 data-…；不给就只是摆着看
-const soulCard = (p, attr, o = {}) => `<${attr ? 'button' : 'div'} class="sc${o.cur ? ' cur' : ''}" ${attr || ''} style="--qc:${TIER_C[soulTier(p.star)]}" aria-label="${soulName(p)} ${tierName(p.star)}">${soulFace(p, o)}<span><b>${SOULS[p.set][0]}<s>${RAR_N[soulTier(p.star)]}品</s></b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u>${p.subs.map(([k, v]) => `<small>${STAT_N[k]} +${pct(v)}</small>`).join('')}</span></${attr ? 'button' : 'div'}>`;
+const soulCard = (p, attr, o = {}) => `<${attr ? 'button' : 'div'} class="sc${o.cur ? ' cur' : ''}${o.pk ? ' pk' + o.pk : ''}" ${attr || ''} style="--qc:${TIER_C[soulTier(p.star)]}" aria-label="${soulName(p)} ${tierName(p.star)}">${soulFace(p, o)}<span><b>${SOULS[p.set][0]}<s>${RAR_N[soulTier(p.star)]}品</s></b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u>${p.subs.map(([k, v]) => `<small>${STAT_N[k]} +${pct(v)}</small>`).join('')}</span></${attr ? 'button' : 'div'}>`;
 const soulLine = p => `${STAT_N[p.m]} +${pct(soulMain(p))}　` + p.subs.map(([k, v]) => `${STAT_N[k]} +${pct(v)}`).join('　');
 const set2 = s => `${STAT_N[SOULS[s][3][0]]} +${pct(SOULS[s][3][1])}`;
 // 异兽详情里那一块：四个位置连属性、一键配、四件合起来加了多少、现在吃到的套装
@@ -62,10 +63,17 @@ function pageSouls(m) {
     <div class="seg">${[-1, 0, 1, 2, 3].map(i => `<button class="hb${SFLT === i ? ' on' : ''}" data-a="sflt" data-i="${i}">${i < 0 ? '全部' : SLOT_N[i]}</button>`).join('')}</div>
     ${sqTier(SQ, 0)}${sqSets(SSET, 'sset')}${sqStat(SQ, 0)}
     ${SSET ? `<div class="sob"><p><b>${SOULS[SSET][0]}</b>　两件：${set2(SSET)}<br>四件：${SOULS[SSET][4]}</p></div>` : ''}
-    ${S.souls.length ? `<div class="sqn">${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '筛出' : '共'} ${L.length} 件<span class="g"></span>${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '<button class="hb" data-a="sqclear">清掉筛选</button>' : ''}<button class="hb" data-a="soulteam">上阵的一键配</button><button class="hb" data-a="soulbulk">化掉低品</button></div>` : ''}
-    ${L.length ? `<div class="scg">${L.map(p => soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '照这样筛，一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
-    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌外圈的颜色和底下的字是品级和星，左上是位置，右上是强化到几。点一件进去强化、化掉。</div></div>`;
+    ${S.souls.length ? `<div class="sqn">${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '筛出' : '共'} ${L.length} 件<span class="g"></span>${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '<button class="hb" data-a="sqclear">清掉筛选</button>' : ''}${SPICK ? '<button class="hb" data-a="soulbulk">化掉低品</button>' : '<button class="hb" data-a="soulteam">上阵的一键配</button><button class="hb" data-a="spkon">挑着化</button>'}</div>` : ''}
+    ${SPICK && L.length ? '<div class="tip spkt">点一件挑上，再点一下放下；上面的筛选照样能用，「全挑」挑的是筛出来的这些里没穿、没强化过的。</div>' : ''}
+    ${L.length ? `<div class="scg">${L.map(p => SPICK ? soulCard(p, `data-a="spk" data-id="${p.id}"`, { who: 1, pk: p.on ? 'no' : SPICK.has(p.id) ? 1 : '' }) : soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '照这样筛，一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
+    <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌外圈的颜色和底下的字是品级和星，左上是位置，右上是强化到几。点一件进去强化、化掉。</div></div>${SPICK ? `<div class="spkb">${spkBar()}</div>` : ''}`;
 }
+// 挑着化：底下那一条
+const spkList = () => S.souls.filter(p => SPICK.has(p.id) && !p.on);
+function spkBar() { const L = spkList(), y = L.reduce((a, p) => a + soulWorth(p), 0), n6 = L.filter(p => p.star >= 6).length, nl = L.filter(p => p.lv).length;
+  return `<button class="hb" data-a="spkoff">不挑了</button><span>挑了 <b>${L.length}</b> 件${n6 ? `，六星 ${n6}` : ''}${nl ? `，强化过的 ${nl}` : ''}<br>化掉还 <b>${y}</b> 玉屑</span><button class="hb" data-a="spkall">全挑</button><button class="hb on" data-a="spkgo"${L.length ? '' : ' disabled'}>化掉</button>`; }
+// 筛出来的这些（和页面上摆的一样）
+const spkShown = () => S.souls.filter(p => (SFLT < 0 || p.slot === SFLT) && (!SSET || p.set === SSET) && soulPass(p, SQ));
 // 有上阵的异兽空着位置、包里又正好有能穿的
 const soulHint = () => S.main >= SOUL_OPEN && S.team.some(t => [0, 1, 2, 3].some(sl => !S.souls.some(p => p.on === t.k && p.slot === sl) && S.souls.some(p => !p.on && p.slot === sl)));
 // 挑战里的相柳之渊
