@@ -271,17 +271,21 @@ function gearOf(k) {   // 一只异兽身上几件加起来
 // 按类型配的「标准御魂」：模拟、演武场的对手、给老存档补发都用它。star 几星、lv 强化到几
 const ROLE_SET = { dun: ['jinyu', 'hp'], zhan: ['dansu', 'crit'], she: ['dansu', 'crit'], xi: ['wenyu', 'crit'], kong: ['jiaguo', 'spd'], fu: ['zhuyu', 'hp'] };
 const roleSet = k => KITS[k].set ? [KITS[k].set, ROLE_SET[KITS[k].ty][1]] : ROLE_SET[KITS[k].ty];   // 个别异兽自己点名要哪一种（穷奇要雄黄）
+// 玩家这边一键配、挑选页的推荐：照 tools/gear21.js 量的改（stdGear 是量强度、演武场对手用的标准配法，不跟着改）
+// 夔打晕着的必暴击，暴击用处小，第四件要攻击；帝江、凤皇带嘉果、第四件速度，大招放得勤（七套都变强，打首领最明显）
+const SOUL_PREF = { kui: { m4: 'atk', w: { crit: .4 } }, dijiang: { set: 'jiaguo', m4: 'spd', w: { spd: 1.6, hp: .8 } }, fenghuang: { set: 'jiaguo', m4: 'spd', w: { spd: 1.6, hp: .8 } } };
+const mySet = k => { const p = SOUL_PREF[k] || {}, r = roleSet(k); return [p.set || r[0], p.m4 || r[1]]; };
 function stdGear(k, star, lv) { const g = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, cdmg: 0, s4: null }; if (!star) return g; const [set, m4] = roleSet(k), mv = st => S_MAIN[st] * (star / 6) * (.4 + .6 * lv / SOUL_LV), rolls = (2 + Math.floor(lv / SUB_STEP)) * 4 * .85 / 5;
   g.atk += mv('atk'); g.hp += mv('hp'); g.def += mv('def'); g[m4] += mv(m4); for (const st in S_SUB) g[st] += rolls * S_SUB[st] * star / 6; g[SOULS[set][3][0]] += SOULS[set][3][1]; g.s4 = set; return g; }
 // 一件御魂对某一只值多少分：主属性按强化满了算（星高的优先），现有的强化只多算一点点；副属性照它值多少。不算套装
-const soulW = k => { const W = { dun: { hp: 1, def: .9, spd: .2 }, zhan: { atk: 1, crit: 1.1, cdmg: .8, hp: .3, spd: .3 }, she: { atk: 1, crit: 1.1, cdmg: .8, spd: .3 }, xi: { atk: 1, crit: 1.1, cdmg: .9, spd: .4 }, kong: { spd: 1, hp: .7, atk: .5, def: .3 }, fu: { hp: 1, spd: .9, def: .5, atk: .4 } }[KITS[k].ty]; if (KITS[k].slow) W.spd = 0; return W; };   // 穷奇要慢，不往它身上堆速度
+const soulW = k => { const W = { dun: { hp: 1, def: .9, spd: .2 }, zhan: { atk: 1, crit: 1.1, cdmg: .8, hp: .3, spd: .3 }, she: { atk: 1, crit: 1.1, cdmg: .8, spd: .3 }, xi: { atk: 1, crit: 1.1, cdmg: .9, spd: .4 }, kong: { spd: 1, hp: .7, atk: .5, def: .3 }, fu: { hp: 1, spd: .9, def: .5, atk: .4 } }[KITS[k].ty]; if (KITS[k].slow) W.spd = 0; if (SOUL_PREF[k]) Object.assign(W, SOUL_PREF[k].w); return W; };   // 穷奇要慢，不往它身上堆速度
 const soulBase = (p, k, W = soulW(k)) => { let v = (W[p.m] || 0) * (p.star / 6 + p.lv * .004) * 3; for (const [st, x] of p.subs) v += (W[st] || 0) * x / S_MAIN[st] * 3; return v; };
-const soulScore = (p, k) => soulBase(p, k) + (p.set === roleSet(k)[0] ? .35 : 0);   // 挑选页里排先后用
+const soulScore = (p, k) => soulBase(p, k) + (p.set === mySet(k)[0] ? .35 : 0);   // 挑选页里排先后用
 // 一键配：套装优先（用户：配四个不同的有啥用）。四件效果——这一只点名要的那一种算 5 分，这一类合用的算 3.5 分，别的 2 分；两件属性照它值多少再乘一倍半。
 // 六星强化满的四件加起来十六分上下，所以三星凑齐的四件套比四星的散件强，比六星的散件弱
 const SET4 = { dun: ['jinyu', 'migu', 'zhuyu'], zhan: ['dansu', 'xionghuang', 'dili', 'wenyu', 'kuigu'], she: ['dansu', 'dili', 'wenyu', 'xionghuang', 'yanhuo', 'shuiyu'], xi: ['wenyu', 'dili', 'xionghuang', 'dansu', 'duheng'], kong: ['jiaguo', 'duheng', 'migu', 'shuiyu'], fu: ['zhuyu', 'jiaguo', 'duheng', 'migu'] };
 function soulPlan(k) {
-  const W = soulW(k), ty = KITS[k].ty, rec = roleSet(k)[0], b2 = st => { const [a, v] = SOULS[st][3]; return (W[a] || 0) * v / S_MAIN[a] * 4.5; }, b4 = st => st === rec ? 5 : SET4[ty].includes(st) ? 3.5 : 2;
+  const W = soulW(k), ty = KITS[k].ty, rec = mySet(k)[0], b2 = st => { const [a, v] = SOULS[st][3]; return (W[a] || 0) * v / S_MAIN[a] * 4.5; }, b4 = st => st === rec ? 5 : SET4[ty].includes(st) ? 3.5 : 2;
   // 每个位置、每一种里最好的那一件；然后四个位置各挑一种，全排一遍（最多 12⁴ 种）
   const best = [0, 1, 2, 3].map(sl => { const m = {}; for (const p of S.souls) if (p.slot === sl && (!p.on || p.on === k)) { const v = soulBase(p, k, W); if (!m[p.set] || v > m[p.set][0]) m[p.set] = [v, p]; } return Object.values(m); });
   let top = -1, pick = [null, null, null, null]; const cur = [null, null, null, null];
