@@ -133,7 +133,7 @@ function pageMain(m) {
 let CHT = null;
 // 入口：[代号, 印上的字, 名字, 一句现状, 主线打过几关开, 有没有红点]
 const CH_MODES = [
-  ['tower', '山', '不周山', () => `三百层 · 已登 ${S.tower} 层`, 10, () => 0],
+  ['tower', '山', '不周山', () => `${cnNum(TOWER_N)}层 · 已登 ${S.tower} 层`, 10, () => 0],
   ['abyss', '墟', '归墟', () => `没有底 · 已下 ${S.abyss} 重`, 30, () => 0],
   ['bounty', '榜', '悬赏', () => S.bounty.some(x => !x) ? `今天还有 ${S.bounty.filter(x => !x).length} 张榜` : '今天的都揭了', 10, () => S.bounty.some(x => !x)],
   ['land', '境', '秘境', () => `进阶材料 · 还剩 ${S.tries} 次`, 4, () => 0],
@@ -144,7 +144,7 @@ const CH_MODES = [
 ];
 const chOpenTxt = n => n % 10 ? `主线打过「${mainStage(n - 1).code}」以后开` : `打过${CH3[n / 10 - 1].n}的首领后开`;
 // 挑战各处的画要的参数：爬到哪、今天榜上是谁、今天的凶神是谁、山海游走到第几场
-const chArt = { tower: () => ({ p: Math.floor(S.tower / 30) / 10 }), abyss: () => ({ p: Math.min(1, Math.floor(S.abyss / 6) * 6 / 108) }), bounty: () => ({ ks: [0, 1, 2].map(i => bountyStage(i).team[0].k), done: S.bounty.map(x => x ? 1 : 0) }), land: () => ({}), soul: () => ({}),
+const chArt = { tower: () => ({ p: Math.floor(S.tower / TOWER_N * 10) / 10 }), abyss: () => ({ p: Math.min(1, Math.floor(S.abyss / 6) * 6 / 108) }), bounty: () => ({ ks: [0, 1, 2].map(i => bountyStage(i).team[0].k), done: S.bounty.map(x => x ? 1 : 0) }), land: () => ({}), soul: () => ({}),
   raid: () => ({ k: raidStage().team[0].k }), arena: () => ({}), rogue: () => S.rogue && S.rogue.day === S.day ? { n: S.rogue.over === 2 ? ROGUE_N : S.rogue.node } : {} };
 // 各玩法页顶上的横幅：一幅画，左下名字，右下一个大数
 // 画照屏幕的大小画：高的屏幕横幅高一点，牌子也照实际的格子大小画，不靠裁
@@ -157,8 +157,8 @@ function pageChal(m) {
   if (!M || S.main < M[4]) { CHT = null;
     m.innerHTML = `<div class="page chm"><div class="h1">挑战 <small>主线之外能一直打的</small></div><div class="mts">${CH_MODES.map(([k, ch, n, sub, need, red]) => { const ok = S.main >= need; return `<button class="mt${ok ? '' : ' no'}" data-a="cht" data-k="${k}" ${ok ? '' : 'disabled'} style="background-image:url(${SCN3.url(k, chTW(), chTH(), ok ? chArt[k]() : {})})"><b>${n}</b><small>${ok ? sub() : chOpenTxt(need)}</small>${ok && red() ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div></div>`; return; }
   const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, as = abyssStage(S.abyss), auto = (k, n) => `<div class="acts ac1"><button class="btn red" data-a="autoclimb" data-k="${k}">${n}<small>赢了接着打，输了才停</small></button></div>`;
-  const body = CHT === 'tower' ? `${chBan('tower', '不周山', '三百层 · 每十层一个首领', `${S.tower}<s>层</s>`)}
-    ${ts ? stgHTML(ts, 'tower', '', 2) + auto('tower', '自动爬塔') + nextStrip(towerStage, S.tower, Math.min(8, TOWER_N - S.tower)) : '<div class="tip">三百层都登顶了</div>'}
+  const body = CHT === 'tower' ? `${chBan('tower', '不周山', `${cnNum(TOWER_N)}层 · 每十层一个首领`, `${S.tower}<s>层</s>`)}
+    ${ts ? stgHTML(ts, 'tower', '', 2) + auto('tower', '自动爬塔') + nextStrip(towerStage, S.tower, Math.min(8, TOWER_N - S.tower)) : `<div class="tip">${cnNum(TOWER_N)}层都登顶了</div>`}
     <div class="tip">每层给灵符，首领层给得多、掉一件御魂；二十层往上还给玉屑。</div>`
     : CHT === 'abyss' ? `${chBan('abyss', '归墟', '没有底 · 每五重一个首领', `${S.abyss}<s>重</s>`)}
     ${stgHTML(as, 'abyss', '', 2, `${as.lv} 级 · 天象：${as.afs.map(x => x[1]).join('、')}`) + auto('abyss', '自动下潜') + nextStrip(abyssStage, S.abyss, 8)}
