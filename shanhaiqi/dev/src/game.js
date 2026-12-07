@@ -36,17 +36,24 @@ const idleRate = () => ({ exp: 30 + S.main * 9, fu: .15 + S.main * .0025, mat: 1
 function idlePending() { const h = Math.min(G3.idleCap, (now3() - S.idleT) / 36e5 * (S.set.fast ? 30 : 1)), r = idleRate(); return { h, exp: Math.floor(h * r.exp), fu: Math.floor(h * r.fu), mat: Math.floor(h * r.mat), yu: Math.floor(h * r.yu) }; }
 function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; S.idleT = now3(); S.fu += p.fu; S.yu += p.yu; p.mats = addMats(p.mat); p.ups = addExp(p.exp); save3(); return p; }
 /* ---------- 抽卡 ---------- */
-function rollOne(rnd = Math.random) {
+// 限时池：三天一换（照越南时间的零点）。主打一只神品、一只仙品，再加这只神品那一套流派里灵品、凡品的队友。
+// 各档的概率和常驻一样、保底通用；只是抽到神品时一半是主打的那只（歪了下一只神品必是它），抽到仙品时一半是主打的仙品，抽到灵、凡时三成半是那一套的队友
+const UP_DAYS = 3, UP_LIST = [['qiongqi', 'rushou'], ['dijiang', 'yinglong'], ['fenghuang', 'zhurong'], ['luwu', 'goumang'], ['kui', 'yingzhao'], ['zhulong', 'luanniao'], ['qiongqi', 'zouwu'], ['dijiang', 'yuqiang'], ['fenghuang', 'chenghuang'], ['luwu', 'kaiming'], ['kui', 'yinglong'], ['zhulong', 'zhurong']];
+function upNow() { const i = Math.floor(day3() / UP_DAYS), [god, xian] = UP_LIST[i % UP_LIST.length], p = PRESETS.find(x => x.god === god); return { i, god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [], left: (i + 1) * UP_DAYS * 864e5 - 7 * 36e5 - Date.now() }; }
+function rollOne(rnd = Math.random, up = null) {
   if (S.pity.length < 3) S.pity[2] = 0;
   S.pity[0]++; S.pity[1]++; S.pity[2]++; S.pulls++;
   const x = rnd(), RT = G3.rate, r = x < RT[3] || S.pity[2] >= G3.pityGod ? 3 : x < RT[3] + RT[2] || S.pity[1] >= G3.pity60 ? 2 : x < RT[3] + RT[2] + RT[1] || S.pity[0] >= G3.pity10 ? 1 : 0;
   if (r >= 1) S.pity[0] = 0; if (r >= 2) S.pity[1] = 0; if (r === 3) S.pity[2] = 0;
-  let k; if (r === 3) { let x = rnd() * Object.values(G3.godW).reduce((a, b) => a + b, 0); for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } } else { const L = POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
+  let k; if (r === 3 && up) { if (S.upMiss || rnd() < .5) { k = up.god; S.upMiss = 0; } else { const L = Object.keys(G3.godW).filter(q => q !== up.god); k = L[Math.floor(rnd() * L.length)]; S.upMiss = 1; } }
+  else if (r === 3) { let x = rnd() * Object.values(G3.godW).reduce((a, b) => a + b, 0); for (k in G3.godW) { x -= G3.godW[k]; if (x < 0) break; } }
+  else if (r === 2 && up && rnd() < .5) k = up.xian;
+  else { const M = up && r < 2 ? up.mates.filter(q => BK[q].r === r) : [], L = M.length && rnd() < .35 ? M : POOL3.filter(q => BK[q].r === r); k = L[Math.floor(rnd() * L.length)]; }
   const o = S.own[k]; let tag = 'new', hun = 0;
   if (!o) S.own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 }; else if (o.adv >= G3.advMax) { hun = G3.dupHun[r]; S.hun += hun; tag = 'hun'; } else { o.yin++; tag = 'yin'; }
   return { k, r, tag, hun };
 }
-function pull3(n, free) { if (free) { if (S.free < 1) return null; S.free--; } else { if (S.fu < n) return null; S.fu -= n; } const out = []; for (let i = 0; i < n; i++) out.push(rollOne()); save3(); return out; }
+function pull3(n, free, up) { if (free) { if (S.free < 1) return null; S.free--; } else { if (S.fu < n) return null; S.fu -= n; } const out = []; for (let i = 0; i < n; i++) out.push(rollOne(Math.random, up)); save3(); return out; }
 /* ---------- 进阶、升技能 ---------- */
 function advNeed(k) { const o = S.own[k], b = BK[k]; return o.adv >= G3.advMax ? null : { yin: G3.advYin[o.adv], mat: G3.advMat[o.adv], mk: b.mat, hun: G3.yinPrice[b.r] }; }
 function canAdv(k) { const n = advNeed(k), o = S.own[k]; return !!n && o.yin >= n.yin && S.mats[n.mk] >= n.mat; }

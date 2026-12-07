@@ -24,7 +24,7 @@ async def main():
             await pg.click('[data-card]'); await pg.wait_for_timeout(400); r = await pg.evaluate(JS); print(w, 'card', r); await pg.screenshot(path=OUT + '/n%d_card.png' % w)
             if await pg.is_visible('[data-a=close]'): await pg.click('[data-a=close]')
             await pg.click('#tabs [data-tab=gacha]'); await pg.wait_for_timeout(200)
-            await pg.click('[data-a=pull][data-n="10"]'); await pg.wait_for_timeout(1500); r = await pg.evaluate(JS); print(w, 'pull', r); await pg.screenshot(path=OUT + '/n%d_pull.png' % w); await pg.click('[data-a=close]')
+            await pg.click('[data-a=pull][data-n="10"]'); await pg.wait_for_timeout(1500); await pg.evaluate('(()=>{while(typeof GODQ!==\"undefined\"&&GODQ)GODQ()})()'); r = await pg.evaluate(JS); print(w, 'pull', r); await pg.screenshot(path=OUT + '/n%d_pull.png' % w); await pg.click('[data-a=close]')
             await pg.click('#tabs [data-tab=main]'); await pg.wait_for_timeout(300); await pg.click('.stg.cur'); await pg.wait_for_timeout(300)
             for i in range(4):
                 if await pg.is_visible('.dlg'): await pg.click('.dlg'); await pg.wait_for_timeout(120)

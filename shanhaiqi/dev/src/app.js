@@ -3,7 +3,7 @@ let TAB = 'home', SEL = null, BZ = null, CHV = 0, AUTO = null, AUTOT = 0;   // A
 const inRogue = () => !!BZ && BZ.mode === 'rogue', TM = () => inRogue() ? S.rogue.team : S.team, setTM = t => { if (inRogue()) S.rogue.team = t; else S.team = t; };   // 山海游用自己的一套阵，不动平时的      // BZ：正在排阵准备打的那一关 {mode, st}
 const $ = s => document.querySelector(s);
 const saveYB = () => save3();                           // fight3.js 里改了设置会叫它
-function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms || Math.min(7000, Math.max(2200, t.length * 75))); }   // 字多的多停一会儿
 const dots = n => '●'.repeat(n) + '○'.repeat(G3.advMax - n);
 const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join('　');
 
@@ -47,14 +47,22 @@ function closeSheet() { $('#sheet').classList.remove('on'); $('#sheet').innerHTM
 function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTML = `<div class="dlg" data-a="saynext"><p>${lines[i]}</p><em>${i < lines.length - 1 ? '点一下继续' : '点一下开始'}</em></div>`; $('#sheet').classList.add('on'); }; say.next = () => { if (++i >= lines.length) { say.next = null; closeSheet(); if (done) done(); } else show(); }; show(); }
 
 /* ---------- 召唤 ---------- */
+let GTAB = 'up';
 function pageGacha(m) {
-  m.innerHTML = `<div class="gch"><div class="altar"><canvas id="altCv"></canvas><div class="pool"><small>神品只有六只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div></div>
-    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶　<button class="hb" data-a="hun2fu" ${S.hun >= G3.hunFu ? '' : 'disabled'}>${G3.hunFu} 兽魂换 1 张符</button></div>
-    <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1">免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1" ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10" ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
+  const up = GTAB === 'up' ? upNow() : null, pv = up && PRESETS.find(p => p.god === up.god), lf = up ? Math.max(0, up.left) : 0, lft = lf >= 864e5 ? `${Math.floor(lf / 864e5)} 天 ${Math.floor(lf % 864e5 / 36e5)} 时` : `${Math.floor(lf / 36e5)} 时 ${Math.floor(lf % 36e5 / 6e4)} 分`;
+  m.innerHTML = `<div class="gch"><div class="seg"><button class="hb${up ? ' on' : ''}" data-a="gtab" data-k="up">限时</button><button class="hb${up ? '' : ' on'}" data-a="gtab" data-k="std">常驻</button></div>
+    <div class="altar"><canvas id="altCv"></canvas>${up ? `<div class="upt"><b>${BK[up.god].n}</b><i>限时</i><small>还剩 ${lft}</small></div><div class="pool"><small>抽到神品，一半是<em>${BK[up.god].n}</em>${S.upMiss ? '（上一只歪了，下一只神品必是它）' : '；歪了的话下一只神品必是它'}<br>抽到仙品，一半是<em>${BK[up.xian].n}</em>${pv ? `；「${pv.n}」这一套的队友也更容易出` : ''}</small></div>` : `<div class="pool"><small>神品只有六只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div>`}</div>
+    <div class="rates">凡 69%　灵 25%　仙 5%　神 1%${up ? '（和常驻一样，保底通用）' : ''}<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶　<button class="hb" data-a="hun2fu" ${S.hun >= G3.hunFu ? '' : 'disabled'}>${G3.hunFu} 兽魂换 1 张符</button></div>
+    <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1"${up ? ' data-up="1"' : ''}>免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1"${up ? ' data-up="1"' : ''} ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10"${up ? ' data-up="1"' : ''} ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
     for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
-    for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
+    if (up) {   // 限时：主打的神品一张大的在正中，身后一圈金芒；仙品斜在左下，这一套的队友排在右边
+      const gx = w * .5, gy = h * .43, gw = Math.min(w * .44, h * .48), gh = gw * 1.4; glow(gx, gy, h * .62, 'rgba(255,196,90,.5)'); c.save(); c.translate(gx, gy); c.strokeStyle = 'rgba(255,214,130,.28)'; c.lineWidth = 2; for (let i = 0; i < 36; i++) { c.rotate(TAU / 36); c.beginPath(); c.moveTo(gw * .5, 0); c.lineTo(i % 2 ? h * .62 : h * .82, 0); c.stroke(); } c.restore();
+      const xw = gw * .62, xh = xw * 1.4; c.save(); c.translate(gx - gw * .74, gy + gh * .16); c.rotate(-.12); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.drawImage(cardCanvas3(up.xian), -xw / 2, -xh / 2, xw, xh); c.restore();
+      up.mates.slice(0, 5).forEach((k, i) => { const im = new Image(); im.onload = () => { if (!cv.isConnected) return; const s2 = Math.min(40, h * .12), x = gx + gw * .78 - s2 / 2, y = gy - gh * .42 + i * (s2 + 5); g.drawImage(im, x, y, s2, s2); }; im.src = tokenURL3(k); });
+      c.save(); c.translate(gx, gy); c.shadowColor = 'rgba(255,190,80,.9)'; c.shadowBlur = 26; c.drawImage(cardCanvas3(up.god), -gw / 2, -gh / 2, gw, gh); c.restore(); }
+    else for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
 const CORES = Object.keys(G3.godW);
 // 抽到神品：先单独亮一下——大卡片、转着的金芒，点一下再看这一抽的全部
@@ -127,11 +135,10 @@ function pageBZ(m) {
   const selS = SEL && !SEL.k ? T.find(v => v.row === SEL.row && v.col === SEL.col) : null, selK = SEL ? SEL.k || (selS && selS.k) : null;
   const info = k => { const b = BK[k], ty = TYPES[KITS[k].ty], st = gridStats(rg ? rogueSpec({ k }) : spec3({ k }));
     return `<button class="bzi" data-a="look" aria-label="${b.n}的属性，点开看招式"><span class="bzn"><b>${b.n}</b><i class="rr${b.r}">${RAR_N[b.r]}品</i><i style="background:${ty[2]}">${ty[1]}</i><i>${ADV_N[S.own[k].adv].slice(0, 2)}</i><u>看招式</u></span><span class="bzs"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></span></button>`; };
-  const hint = selK ? (SEL.k ? `选了${BK[selK].n}：点一个格子把它放上去${T.some(s => s.k === selK) ? '；再点它一下是下阵' : ''}` : `选了${BK[selK].n}：点另一格换位置，或者点下面一只来替它`) : '';
+  const hint = SEL && !selK ? '点下面一只异兽放进这一格，或者点另一格换位置' : selK ? (SEL.k ? `选了${BK[selK].n}：点一个格子把它放上去${T.some(s => s.k === selK) ? '；再点它一下是下阵' : ''}` : `选了${BK[selK].n}：点另一格换位置，或者点下面一只来替它`) : '';
   m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级，你 ${S.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`}</small></div><button class="hb" data-a="bzback">返回</button></div>
     <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
-    <div class="bzm">${selK ? info(selK) : `<div class="tip">${SEL ? '点下面一只异兽放进这一格，或者点另一格换位置' : `点一只异兽，它的属性就摆在这里；最多上六只（现在 ${T.length} 只）`}</div>
-    <div class="pre"><span>阵容</span>${pre.map(([p, i, n]) => `<button class="hb${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}">${p.n}<small>${n}/${p.team.length}</small></button>`).join('')}</div>`}</div>
+    <div class="bzm">${selK ? info(selK) : `<div class="pre"><span>流派</span>${pre.map(([p, i, n]) => `<button class="pv${S.own[p.god] ? '' : ' no'}${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}" aria-label="${BK[p.god].n}${p.n}"><img src="${tokenURL3(p.god)}" alt=""><b>${p.n}</b><small>${n}/${p.team.length}</small></button>`).join('')}</div>`}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; const hp = rg ? S.rogue.hp[k] ?? 1 : 1; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}${hp ? '' : ' dead'}" data-bench="${k}" ${hp ? '' : 'disabled'}><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${hp ? BK[k].n : '倒下了'}</small>${rg && hp ? `<u><i style="width:${hp * 100}%"></i></u>` : ''}</button>`; }).join('')}</div>
     <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn red" data-a="fight">出战</button></div></div>`;
 }
@@ -218,7 +225,8 @@ document.addEventListener('click', e => {
   else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.yu ? '　玉屑 +' + p.yu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
   else if (a === 'gofree') { TAB = 'gacha'; render(); }
   else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else { TAB = 'chal'; render(); } }
-  else if (a === 'pull') { const res = pull3(+d.n, !!d.free); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }
+  else if (a === 'gtab') { GTAB = d.k; render(); }
+  else if (a === 'pull') { const res = pull3(+d.n, !!d.free, d.up ? upNow() : null); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }
   else if (a === 'ch') { CHV = +d.i; render(); }
   else if (a === 'stage') enter('main', mainStage(+d.i));
   else if (a === 'autoclimb') { if (!S.team.length) setTM(bestTeam()); if (!S.team.length) return toast('先上阵至少一只'); const mode = d.k === 'abyss' ? 'abyss' : 'tower'; if (mode === 'tower' && S.tower >= TOWER_N) return; AUTO = { mode, n: 0, fu: 0, yu: 0, souls: 0, skip: 0, stop: 0 }; BZ = { mode, st: mode === 'tower' ? towerStage(S.tower) : abyssStage(S.abyss) }; SEL = null; startFight(); }
@@ -254,7 +262,7 @@ document.addEventListener('click', e => {
   else if (a === 'auto') { setTM(bestTeam(inRogue() ? rogueAlive : null)); SEL = null; save3(); render(); toast('挑了最强的六只，盾和近战在前，其余在后'); }
   else if (a === 'pre') { const okk = k => S.own[k] && (!inRogue() || rogueAlive(k)), p = PRESETS[+d.i], team = p.team.filter(s => okk(s.k)).map(s => ({ ...s })), lack = p.team.filter(s => !okk(s.k)).map(s => BK[s.k].n);   // 有的照样板站，缺的拿最强的别的顶上
     for (const k of Object.keys(S.own).filter(q => okk(q) && !team.some(s => s.k === q)).sort((x, y) => power3(y) - power3(x))) { if (team.length >= 6) break; const fr = KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'; let ok = 0; for (const row of fr ? [0, 1] : [1, 0]) { for (const col of [1, 0, 2]) if (!team.some(s => s.row === row && s.col === col)) { team.push({ k, row, col }); ok = 1; break; } if (ok) break; } }
-    setTM(team); SEL = null; save3(); render(); toast(p.n + '：' + p.d + (lack.length ? '（还差' + lack.join('、') + '，先拿别的顶上）' : '')); }
+    setTM(team); SEL = null; save3(); render(); toast(`${BK[p.god].n} · ${p.n}：` + (S.own[p.god] ? '' : `还没有${BK[p.god].n}，这一套成不了型。`) + p.d + (lack.length ? '（还差' + lack.join('、') + '，先拿别的顶上）' : ''), 5200); }
   else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && TM().find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); } }
   else if (a === 'fight') { if (!TM().length) return toast('先上阵至少一只'); startFight(); }
   else if (a === 'raid') { if (S.raid.left < 1) return toast('今天的次数用完了'); enter('raid', raidStage()); }

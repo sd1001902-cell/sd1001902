@@ -218,12 +218,13 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
 /* ---------- 品级：凡、灵、仙、神。神品只留六只（两战、一射、一盾、两辅），其余原来的神品都是仙品 ---------- */
 const GODS = ['qiongqi', 'kui', 'zhulong', 'luwu', 'fenghuang', 'dijiang'];
 for (const k of GODS) BK[k].r = 3;
-/* ---------- 阵容体系：七套，各六只。有的照着站，缺的布阵页会拿别的顶上 ---------- */
+/* ---------- 流派：六套，一套一只神品当核心，其余五只都是来帮它的（用户定的：强的流派一定是神品主导，大家一起增强它）。
+   队友是照 tools/arch12.js 搜出来、tools/arch11.js 量过的。有的照着站，缺的布阵页会拿别的顶上；没有那只神品就成不了型 ---------- */
+const T6 = (f, b) => f.map((k, i) => ({ k, row: 0, col: [1, 0, 2][i] })).concat(b.map((k, i) => ({ k, row: 1, col: [1, 0, 2][i] })));   // 前排三只、后排三只，各自先写的站正中
 PRESETS.push(
-  { n: '清场', d: '烛龙打全场，越杀越凶；吉量驮着它抢先出手，文鳐鱼给全队攒怒气，朱厌开场加攻', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'zhuyan', row: 0, col: 0 }, { k: 'bo', row: 0, col: 2 }, { k: 'zhulong', row: 1, col: 1 }, { k: 'wenyao', row: 1, col: 0 }, { k: 'jiliang', row: 1, col: 2 }] },
-  { n: '灼烧', d: '肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌开场加攻，当康顶在前面，凤皇奶着', team: [{ k: 'dangkang', row: 0, col: 1 }, { k: 'zhuyan', row: 0, col: 0 }, { k: 'fenghuang', row: 0, col: 2 }, { k: 'zhurong', row: 1, col: 1 }, { k: 'bifang', row: 1, col: 0 }, { k: 'feiyi', row: 1, col: 2 }] },
-  { n: '冰封', d: '化蛇开场冻住对面，应龙打带冰的多三成半，孟极打带冰的必暴击；水马、虎蛟边打边冻', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'shuima', row: 0, col: 0 }, { k: 'hujiao', row: 0, col: 2 }, { k: 'yinglong', row: 1, col: 1 }, { k: 'huashe', row: 1, col: 0 }, { k: 'mengji', row: 1, col: 2 }] },
-  { n: '击破', d: '武罗每轮破甲，狰打破甲的必暴击，蛊雕专扑后排，穷奇最后出手、连咬收割；当康顶着，青耕奶着', team: [{ k: 'dangkang', row: 0, col: 1 }, { k: 'qiongqi', row: 0, col: 0 }, { k: 'zheng', row: 0, col: 2 }, { k: 'wuluo', row: 1, col: 1 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'qinggeng', row: 1, col: 2 }] },
-  { n: '雷震', d: '夔一声雷震晕一排，晕着的必暴击；灌灌、酸与接着晕，九尾狐再魅惑一只，对面出不了几次手', team: [{ k: 'xuangui', row: 0, col: 1 }, { k: 'kui', row: 0, col: 0 }, { k: 'xibian', row: 0, col: 2 }, { k: 'guanguan', row: 1, col: 1 }, { k: 'suanyu', row: 1, col: 0 }, { k: 'jiuwei', row: 1, col: 2 }] },
-  { n: '突袭', d: '驺吾开场让全队抢先，英招、蛊雕、天马直扑后排，打倒一个英招再动一次；开明兽替后排挡刀', team: [{ k: 'kaiming', row: 0, col: 1 }, { k: 'zouwu', row: 0, col: 0 }, { k: 'jiao', row: 0, col: 2 }, { k: 'yingzhao', row: 1, col: 1 }, { k: 'gudiao', row: 1, col: 0 }, { k: 'tianma', row: 1, col: 2 }] },
-  { n: '铁壁', d: '陆吾守住中路，豪彘、葱聋一身刺，谁打谁疼；句芒每轮回血，耳鼠挡毒，乘黄把倒下的驮回来', team: [{ k: 'luwu', row: 0, col: 1 }, { k: 'haozhi', row: 0, col: 0 }, { k: 'conglong', row: 0, col: 2 }, { k: 'goumang', row: 1, col: 1 }, { k: 'ershu', row: 1, col: 0 }, { k: 'chenghuang', row: 1, col: 2 }] });
+  { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']) },
+  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']) },
+  { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']) },
+  { n: '铁壁', god: 'luwu', d: '核心陆吾，守住中路：旋龟、当康两边顶着，三面盾打不穿；肥遗让对面一直烧着，句芒每轮给全队回血，蛊雕专收残血，慢慢磨死对面', team: T6(['luwu', 'xuangui', 'dangkang'], ['goumang', 'feiyi', 'gudiao']) },
+  { n: '灼烧', god: 'fenghuang', d: '核心凤皇，让全队烧不死：肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌加攻，当康顶着，谁倒下凤皇把谁拉起来', team: T6(['dangkang', 'zhuyan', 'fenghuang'], ['zhurong', 'bifang', 'feiyi']) },
+  { n: '冰封', god: 'dijiang', d: '核心帝江，让对面出不了手：帝江把对面的出手一次次往后推；化蛇开场冻住全体，水马、虎蛟边打边冻，应龙打带冰的多三成半；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'dijiang']) });
