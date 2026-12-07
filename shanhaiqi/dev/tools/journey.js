@@ -5,10 +5,12 @@ const src = ['core.js', 'data.js', 'grid.js', 'kits.js', 'foes.js', 'more.js', '
 let seed = +process.argv[3] || 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const M2 = Object.create(Math); M2.random = rnd; for (const k of Object.getOwnPropertyNames(Math)) if (k !== 'random') M2[k] = Math[k];
 const ctx = { console, Math: M2, localStorage: { getItem() { return null; }, setItem() { } } }; vm.createContext(ctx);
-vm.runInContext(src + `\nthis.API={get S(){return S},init(){S=newState();daily3();},makeGrid,rng,mainStage,MAIN_N,G3,spec3,bestTeam,pull3,canAdv,doAdv,canSkill,doSkill,buyYin,advNeed,soulAuto,soulUp,soulCost,soulBreak,soulScore,winMain,soulStage,winSoul,soulOpenAt,SOUL_OPEN,SOUL_FN,soulGift,landStage,winLand,towerStage,winTower,TOWER_N,abyssStage,winAbyss,bountyStage,winBounty,raidStage,raidScore,winRaid,RAID_OPEN,RAID_TRY,arenaFoe,endArena,ARENA_OPEN,ARENA_TRY,arenaTier,ARENA_N,rogueNew,rogueStage,rogueSpec,endRogue,roguePick,ROGUE_OPEN,rogueAlive,idleRate,addExp,addMats,KITS,BK,MAT_K,gearOf,power3,CH3};`, ctx);
+vm.runInContext(src + `\nthis.API={get S(){return S},init(){S=newState();daily3();},makeGrid,rng,mainStage,MAIN_N,G3,spec3,bestTeam,pull3,canAdv,doAdv,canSkill,doSkill,buyYin,advNeed,soulAuto,soulUp,soulCost,soulBreak,soulScore,winMain,soulStage,winSoul,soulOpenAt,SOUL_OPEN,SOUL_FN,soulGift,landStage,winLand,hellStage,winHell,HELL_N,HELL_ON,towerStage,winTower,TOWER_N,abyssStage,winAbyss,bountyStage,winBounty,raidStage,raidScore,winRaid,RAID_OPEN,RAID_TRY,arenaFoe,endArena,ARENA_OPEN,ARENA_TRY,arenaTier,ARENA_N,rogueNew,rogueStage,rogueSpec,endRogue,roguePick,ROGUE_OPEN,rogueAlive,idleRate,addExp,addMats,KITS,BK,MAT_K,gearOf,power3,CH3};`, ctx);
 const A = ctx.API, DAYS = +process.argv[2] || 40; A.init(); const S = A.S;
 const foeOf = st => st.team.map(s => ({ ...s, lv: st.lv, mul: st.mul, hpx: (s.hpx || 1) * (st.hpx || 1) }));
-const battle = (st, team, opt) => A.makeGrid((team || S.team).map(A.spec3), foeOf(st), Object.assign({ rnd: A.rng(Math.floor(rnd() * 1e9)) }, opt)).run();
+const battle = (st, team, opt) => A.makeGrid((team || S.team).map(A.spec3), foeOf(st), Object.assign({ rnd: A.rng(Math.floor(rnd() * 1e9)), env: st.env }, opt)).run();
+// 秘境这一次打哪一处：开了炼狱的先紧着「精」少的；没开的看材料少的
+const landPick = () => A.MAT_K.slice().sort((a, b) => (A.HELL_ON && S.land[a] >= 10 ? S.rare[a] * 6 : S.mats[a]) - (A.HELL_ON && S.land[b] >= 10 ? S.rare[b] * 6 : S.mats[b]))[0];
 function prep() {   // 抽卡、配队、御魂、进阶、技能
   while (S.free > 0) A.pull3(1, true); while (S.fu >= 10) A.pull3(10);
   for (let g = 0; g < 3; g++) for (const k of Object.keys(S.own)) { while (A.canAdv(k)) A.doAdv(k); }
@@ -28,7 +30,10 @@ function side() {
   if (S.main >= A.ROGUE_OPEN) { A.rogueNew(); const G = S.rogue; let g = 0; while (!G.over && g++ < 40) { if (!G.team.length) G.team = A.bestTeam(A.rogueAlive); if (!G.team.length) break; const st = A.rogueStage(G.node), B = A.makeGrid(G.team.map(A.rogueSpec), foeOf(st), { rnd: A.rng(Math.floor(rnd() * 1e9)) }).run(); A.endRogue(B.win, B); if (G.pick) A.roguePick(['rev', 'heal', 'atk', 'regen', 'hp', 'crit', 'def', 'cdmg', 'spd', 'sh', 'rage'].find(k => G.pick.includes(k))); } }
   // 次数：开了御魂以后大半给相柳之渊，剩下的打秘境
   if (S.main >= A.SOUL_OPEN) { let f = 0; while (S.stry > 0 && S.soulF < A.SOUL_FN && S.main >= A.soulOpenAt(S.soulF) && f < 2) { if (battle(A.soulStage(S.soulF)).win) A.winSoul(S.soulF); else { f++; S.stry--; } } S.soulWant = ['dansu', 'jinyu', 'zhuyu', 'wenyu', 'jiaguo'][Math.floor(rnd() * 5)]; while (S.stry > 0 && S.soulF > 0) A.winSoul(S.soulF - 1); }
-  if (S.main >= 4) while (S.tries > 0) { const mk = A.MAT_K.slice().sort((a, b) => S.mats[a] - S.mats[b])[0], L = Math.min(9, S.land[mk]); if (L < 10 && S.land[mk] < 10 && battle(A.landStage(mk, L)).win) A.winLand(mk, L); else if (S.land[mk] > 0) A.winLand(mk, Math.min(9, S.land[mk] - 1)); else S.tries--; } }
+  const hf = {};   // 今天这一处的炼狱下一层试过、没打过
+  if (S.main >= 4) while (S.tries > 0) { const mk = landPick(), L = Math.min(9, S.land[mk]);
+    if (A.HELL_ON && S.land[mk] >= 10) { const n = S.hell[mk]; if (n < A.HELL_N && !hf[mk] && (battle(A.hellStage(mk, n)).win || battle(A.hellStage(mk, n)).win)) A.winHell(mk, n); else { hf[mk] = 1; if (n > 0) A.winHell(mk, n - 1); else A.winLand(mk, 9); } }
+    else if (L < 10 && S.land[mk] < 10 && battle(A.landStage(mk, L)).win) A.winLand(mk, L); else if (S.land[mk] > 0) A.winLand(mk, Math.min(9, S.land[mk] - 1)); else S.tries--; } }
 const PACEMODE = process.argv[4] === 'pace';
 // 进度表：第几天结束时打完第几章
 const PACE = [0, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 14, 15];
@@ -41,7 +46,7 @@ function sidePace(d) { const q = qOf(d);
   if (S.main >= A.ARENA_OPEN) while (S.arena.left > 0) { const i = rnd() < .5 ? 1 : 2, st = A.arenaFoe(i); A.endArena(i, battle(st).win); }
   if (S.main >= A.ROGUE_OPEN) { A.rogueNew(); const G = S.rogue; let g = 0; while (!G.over && g++ < 40) { if (!G.team.length) G.team = A.bestTeam(A.rogueAlive); if (!G.team.length) break; const st = A.rogueStage(G.node), B = A.makeGrid(G.team.map(A.rogueSpec), foeOf(st), { rnd: A.rng(Math.floor(rnd() * 1e9)) }).run(); A.endRogue(B.win, B); if (G.pick) A.roguePick(['rev', 'heal', 'atk', 'regen', 'hp', 'crit', 'def', 'cdmg', 'spd', 'sh', 'rage'].find(k => G.pick.includes(k))); } }
   if (S.main >= A.SOUL_OPEN) { while (S.stry > 0 && S.soulF < A.SOUL_FN && S.main >= A.soulOpenAt(S.soulF)) A.winSoul(S.soulF); S.soulWant = ['dansu', 'jinyu', 'zhuyu', 'wenyu', 'jiaguo'][Math.floor(rnd() * 5)]; while (S.stry > 0 && S.soulF > 0) A.winSoul(S.soulF - 1); }
-  if (S.main >= 4) while (S.tries > 0) { const mk = A.MAT_K.slice().sort((a, b) => S.mats[a] - S.mats[b])[0]; if (S.land[mk] < 10 && S.main >= 4 + S.land[mk] * 6) A.winLand(mk, S.land[mk]); else if (S.land[mk] > 0) A.winLand(mk, Math.min(9, S.land[mk] - 1)); else S.tries--; } }
+  if (S.main >= 4) while (S.tries > 0) { const mk = landPick(); if (S.land[mk] < 10 && S.main >= 4 + S.land[mk] * 6) A.winLand(mk, S.land[mk]); else if (A.HELL_ON && S.land[mk] >= 10 && S.hell[mk] < A.HELL_N && q >= 7 + S.hell[mk] * .9) A.winHell(mk, S.hell[mk]); else if (A.HELL_ON && S.hell[mk] > 0) A.winHell(mk, S.hell[mk] - 1); else if (S.land[mk] > 0) A.winLand(mk, Math.min(9, S.land[mk] - 1)); else S.tries--; } }   // 照进度：打完第七章进炼狱，往后每多大半章下一层
 function dayPace(d) { prep(); const cap = Math.min(15, Math.floor(qOf(d))); let did = 0;
   for (let c = Math.floor(S.main / 10); c < cap; c++) { if (c === cap - 1) { sidePace(d); prep(); did = 1; } snaps[c] = S.team.map(A.spec3); for (let j = 0; j < 10; j++) { A.winMain(S.main); if (j === 4) prep(); } prep(); }
   if (!did) { sidePace(d); prep(); } if (d === 34) snaps[15] = S.team.map(A.spec3); if (d === 40) snaps[16] = S.team.map(A.spec3); }
@@ -51,7 +56,7 @@ for (let d = 1; d <= DAYS; d++) {
     const r = A.idleRate(); S.fu += Math.floor(12 * r.fu); S.yu += Math.floor(12 * r.yu); A.addMats(Math.floor(12 * r.mat)); A.addExp(Math.floor(12 * r.exp)); }
   if (PACEMODE) dayPace(d); else { prep(); push(); side(); prep(); push(); }
   const ws = S.souls.filter(p => p.on && S.team.some(t => t.k === p.on)), st = ws.length ? (ws.reduce((a, p) => a + p.star, 0) / ws.length).toFixed(1) : '-', sl = ws.length ? (ws.reduce((a, p) => a + p.lv, 0) / ws.length).toFixed(1) : '-';
-  const ch = Math.floor(S.main / 10); if (!process.argv[5] && (!PACEMODE || d < 5 || d % 3 === 0 || d === DAYS)) { lastCh = ch; console.log(String(d).padStart(2), '|', (Math.floor(S.main / 10) + 1) + '之' + (S.main % 10 + 1), S.lv, '|', S.tower, S.abyss, S.soulF, '|', S.arena.r, (S.raid.best || 0).toFixed(1), S.rogue ? S.rogue.node : '-', '|', S.team.map(t => A.BK[t.k].n + S.own[t.k].adv).join(' '), '｜', st + '★', '+' + sl, '(' + ws.length + '件)', '｜', S.fu, S.yu, S.hun, ' 抽了', S.pulls); }
+  const ch = Math.floor(S.main / 10); if (!process.argv[5] && (!PACEMODE || d < 5 || d % 3 === 0 || d === DAYS)) { lastCh = ch; console.log(String(d).padStart(2), '|', (Math.floor(S.main / 10) + 1) + '之' + (S.main % 10 + 1), S.lv, '|', S.tower, S.abyss, S.soulF, '|', S.arena.r, (S.raid.best || 0).toFixed(1), S.rogue ? S.rogue.node : '-', '|', S.team.map(t => A.BK[t.k].n + S.own[t.k].adv).join(' '), '｜', st + '★', '+' + sl, '(' + ws.length + '件)', '｜', S.fu, S.yu, S.hun, ' 抽了', S.pulls, A.HELL_ON ? '｜炼狱 ' + A.MAT_K.map(k => S.hell[k]).join(' ') + ' 技能 ' + S.team.map(t => S.own[t.k].sl.join('')).join(' ') : ''); }
   if (S.main >= A.MAIN_N && !PACEMODE && !DONE) { DONE = 1; console.log('第', d, '天主线通关'); } }
 
 if (PACEMODE) { const f = path.join(__dirname, '..', 'out', 'snap_' + (process.argv[3] || 7) + '.json'); fs.writeFileSync(f, JSON.stringify(snaps)); console.log('存了', f); }

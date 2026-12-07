@@ -22,7 +22,7 @@ function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
   const E = e => { B.ev.push(e); };
-  // env：秘境炼狱四处各一条规矩。fire 妖物打中谁谁灼烧两回合；ice 开场我方全体冰冻两回合；thunder 妖物暴击多三成；wind 妖物出手快三成
+  // env：秘境炼狱四处各一条规矩。fire 妖物打中谁谁灼烧两回合、我方身上的火烧得加倍；ice 开场我方全体冰冻两回合；thunder 妖物暴击多三成；wind 妖物出手快三成
   const env = opt.env || '';
   const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp); if (side === 1 && env === 'thunder') s.crit = (s.crit || .1) + .3; if (side === 1 && env === 'wind') s.spd *= 1.3;
     B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], bond: sp.bondN || 0, boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
@@ -146,7 +146,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (B.over || B.wait != null) return;
     const al = B.units.filter(u => u.alive), u = al.reduce((a, b) => a.av <= b.av ? a : b), dt = u.av; for (const v of al) v.av -= dt;
     B.turn++; u.turns++; B.cur = u.id; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn });
-    if (u.st.burn) { take(NOBODY, u, (u.f.burnP || 10) + u.maxhp * .04, { k: 'burn' }); if (!u.alive) return endTurn(u); }
+    if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) + u.maxhp * .04) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
     if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);
     if (u.raid) u.atk *= 1.05;   // 凶神每出一次手，攻击涨半成：拖得越久越难顶

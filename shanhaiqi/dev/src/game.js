@@ -203,15 +203,15 @@ function sweepLand(mk) { if (S.hell[mk] > 0) return winHell(mk, S.hell[mk] - 1);
    每处秘境普通十层打通以后开炼狱十层，用的还是秘境的次数。掉这一处的材料（比普通多），另外掉这一处的「精」——技能三升四、四升五要用。
    四处各有一条规矩（env，打的时候引擎里生效）；妖物是这一系里后面几章的，第五层有精英，第十层是首领。
    强度 HELL_MUL 是量出来的：第十层要成型的流派加一只辅助神品才打得穿（tools/hell13.js） */
-const HELL_ON = false;   // 炼狱还没做完（界面、强度没量），先关着：关着的时候技能的花费还是老样子
+const HELL_ON = true;   // 炼狱还没做完（界面、强度没量），先关着：关着的时候技能的花费还是老样子
 const HELL_N = 10, RARE_N = { fire: '丹火精', ice: '玄冰精', thunder: '惊雷精', wind: '长风精' };
 const HELL3 = {
-  fire: { n: '炎狱', rule: '妖物打中谁，谁就灼烧两回合', a: ['tianquan', 'tianquan', 'mingshe', 'kuangniao', 'huoshu'], el: 'yanhuo', c: ['kuafu', 'tianquan', 'tianquan', 'yanhuo', 'mingshe', 'kuangniao'], boss: 'jiufeng', d: ['kuafu', 'tianquan', 'tianquan', 'jiufeng', 'yanhuo', 'kuangniao'] },
+  fire: { n: '炎狱', rule: '妖物打中就点着，火烧得加倍', a: ['tianquan', 'tianquan', 'mingshe', 'kuangniao', 'huoshu'], el: 'yanhuo', c: ['kuafu', 'tianquan', 'tianquan', 'yanhuo', 'mingshe', 'kuangniao'], boss: 'jiufeng', d: ['kuafu', 'tianquan', 'tianquan', 'jiufeng', 'yanhuo', 'kuangniao'] },
   ice: { n: '寒狱', rule: '开场我方全体冰冻两回合', a: ['zhuhuai', 'zhuhuai', 'yimu', 'jiaolong', 'mei'], el: 'xiaoyang', c: ['jubishi', 'zhuhuai', 'zhuhuai', 'heyu', 'jiaolong', 'xuanhuli'], boss: 'bingyi', d: ['jubishi', 'zhuhuai', 'zhuhuai', 'bingyi', 'xiaoyang', 'yimu'] },
   thunder: { n: '雷狱', rule: '妖物暴击多三成', a: ['xiniu', 'si', 'shenmu', 'jiaojing', 'wugong'], el: 'weichen', c: ['xiageng', 'weichen', 'xuanhu', 'shenmu', 'wugong', 'jiaojing'], boss: 'leishen', d: ['xiageng', 'weichen', 'zhi', 'leishen', 'shenmu', 'wugong'] },
   wind: { n: '风狱', rule: '妖物出手快三成', a: ['lielie', 'pingpeng', 'xuanshe', 'dafeng', 'xu'], el: 'luoluo', c: ['bingfeng', 'lielie', 'pingpeng', 'shebishi', 'xuanshe', 'yanwei'], boss: 'xingtian', d: ['xingtian', 'bingfeng', 'pingpeng', 'shebishi', 'yanwei', 'xuanshe'] },
 };
-const HELL_MUL = { fire: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], ice: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], thunder: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], wind: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] };
+const HELL_MUL = { fire: [12.2, 13.96, 15.54, 17.62, 16.73, 17.79, 19.93, 22.74, 25.67, 27.31], ice: [9.49, 11.11, 12.61, 14.43, 13.29, 15.86, 18.07, 20.76, 23.98, 16.83], thunder: [14.03, 16.41, 18.77, 21.95, 20.98, 22.06, 24.18, 26.83, 30.44, 25.15], wind: [8.24, 9.52, 11.05, 12.46, 11.84, 11.82, 14.11, 17.06, 20.38, 15.31] };   // tools/hell13.js 量的（2026-12-07）
 function hellStage(mk, n) { const H = HELL3[mk], ks = n < 4 ? H.a : n === 4 ? H.a.concat(H.el) : n < 9 ? H.c : H.d, ex = { [H.el]: { hpx: 1.4 }, [H.boss]: { hpx: 2.6, boss: 1 } };
   return { mk, hell: 1, L: n, lv: 64 + n * 4, title: `${LAND3[mk][0]} · 炼狱${cnNum(n + 1)}层`, n: LAND3[mk][0], team: foeTeam(ks, ex).map(t => Object.assign({ adv: 3, sl: [3, 3, 3] }, t)), mul: HELL_MUL[mk][n], hpx: 1.7, env: mk, boss: n === 9, elite: n === 4, drop: 24 + n * 4, rare: 1 + Math.floor((n + 1) / 2), fu: n === 9 ? 10 : n === 4 ? 5 : 2 }; }
 function winHell(mk, n) { if (S.tries < 1) return null; S.tries--; const st = hellStage(mk, n), first = n === S.hell[mk]; if (first) S.hell[mk] = n + 1; S.mats[mk] += st.drop; S.rare[mk] += st.rare; const out = { first, exp: 500 + n * 120, fu: first ? st.fu : 0, hun: 0, mats: { [mk]: st.drop }, rare: { [mk]: st.rare } }; S.fu += out.fu; out.ups = addExp(out.exp); save3(); return out; }
