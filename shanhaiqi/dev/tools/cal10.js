@@ -33,3 +33,29 @@ if (mode === 'arch') { const AT = { 5: [66, 3, 0, 2, 8], 6: [75, 3, 0, 3, 8], 7:
   for (let ci = 5; ci < 15; ci++) { const [L, ang, ag, star, slv] = AT[ci], row = []; for (const j of [7, 8, 4, 9]) { const st = mainStage(ci * 10 + j), ns = A.PRESETS.map(p => needMul(p.team.map(t => { const a2 = A.BK[t.k].r === 3 ? ag : ang; return { ...t, lv: L, adv: a2, sl: [a2, a2, a2], gear: A.stdGear(t.k, star, slv) }; }), st, .4)), s4 = ns.slice().sort((a, b) => b - a)[3], bot = needAll(ci, st, .4); row.push(s4);
       console.log(String(ci + 1).padStart(2), st.code.padEnd(5), '|', ns.map(x => x.toFixed(1).padStart(5)).join(''), '|', s4.toFixed(2).padStart(6), bot.toFixed(2).padStart(7)); } out[ci] = [r2(Math.min(row[0], row[1]) * .92), r2(row[2] * .9), r2(row[3])]; }
   console.log('流派线 =', JSON.stringify(out)); }
+
+// 一口气把所有表量出来、照规矩压好，写到 out/auto.json；tools/apply10.py 再填进源码。规矩都写在这一段里
+if (mode === 'auto') { const T0 = Date.now(), out = {}, log = m => console.log(((Date.now() - T0) / 1000).toFixed(0) + 's', m);
+  // 主线：前三章给定的低数（再不许超过量出来的七成半）；第四到十章量出来的数打折（六成一路松到九成）；第六章起和流派线取小的
+  const AT = { 5: [66, 3, 0, 2, 8], 6: [75, 3, 0, 3, 8], 7: [85, 4, 0, 3, 10], 8: [95, 4, 0, 4, 9], 9: [100, 5, 1, 4, 11], 10: [100, 5, 1, 4, 13], 11: [100, 5, 2, 5, 12], 12: [100, 5, 2, 5, 14], 13: [100, 5, 3, 5, 15], 14: [100, 5, 3, 6, 13] };
+  const EASY = [[.85, .9, .85], [.9, 1.3, .75], [1, 1.6, 1.4]], EASE = { 3: .6, 4: .7, 5: .68, 6: .68, 7: .75, 8: .85, 9: .9 }; out.MAIN_MUL = []; out.mainRaw = []; out.archLine = {};
+  for (let ci = 0; ci < 15; ci++) { const nd = j => needAll(ci, mainStage(ci * 10 + j), .4), raw = [Math.min(nd(7), nd(8)) * .92, nd(4) * .9, nd(9)]; let row = ci < 3 ? raw.map((x, i) => Math.min(EASY[ci][i], x * .75)) : raw.map(x => x * (EASE[ci] || 1));
+    if (ci >= 5) { const [L, ang, ag, star, slv] = AT[ci], an = j => { const st = mainStage(ci * 10 + j); return A.PRESETS.map(p => needMul(p.team.map(t => { const a2 = A.BK[t.k].r === 3 ? ag : ang; return { ...t, lv: L, adv: a2, sl: [a2, a2, a2], gear: A.stdGear(t.k, star, slv) }; }), st, .4)).sort((a, b) => b - a)[3]; }, line = [Math.min(an(7), an(8)) * .92, an(4) * .9, an(9)]; out.archLine[ci] = line.map(r2); row = row.map((x, i) => Math.min(x, line[i])); }
+    out.mainRaw.push(raw.map(r2)); out.MAIN_MUL.push(row.map(r2)); log('主线第 ' + (ci + 1) + ' 章 ' + JSON.stringify(out.MAIN_MUL[ci]) + ' 原始 ' + JSON.stringify(out.mainRaw[ci])); }
+  // 不周山：每三十层一段，取几层普通层、精英层里最低的再打九二折；首领层另乘 0.65（写在 towerStage 里）
+  out.TOWER_MUL = []; for (let b = 0; b <= 10; b++) { const fs2 = b === 10 ? [284, 287, 294, 297] : [b * 30 + 4, b * 30 + 14, b * 30 + 24, b * 30 + 27], v = Math.min(...fs2.map(f => needAll(qTower(f), towerStage(f)) / (towerStage(f).boss && f >= 30 ? .65 : 1))) * .92; out.TOWER_MUL.push(r2(b === 0 ? Math.min(.8, v) : v)); } log('不周山 ' + JSON.stringify(out.TOWER_MUL));
+  // 归墟：每十二重一段，取四重里最低的打八五折，入口七五折
+  out.ABYSS_MUL = []; for (let b = 0; b <= 8; b++) out.ABYSS_MUL.push(r2(Math.min(...[b * 12, b * 12 + 4, b * 12 + 7, b * 12 + 9].map(d => needAll(qAbyss(d), abyssStage(d)))) * (b ? .85 : .75))); log('归墟 ' + JSON.stringify(out.ABYSS_MUL));
+  // 相柳之渊：开这一层时手里的队伍八成胜率的数，再打五八折；第一层不超过 0.9
+  out.SOUL_MUL = Array.from({ length: 10 }, (_, f) => { const v = needAll((20 + 13 * f) / 10, soulStage(f), .8) * .58; return r2(f ? v : Math.min(.9, v)); }); log('相柳之渊 ' + JSON.stringify(out.SOUL_MUL));
+  // 秘境：前四层给定的低数；往后打五四折，不许比前一层低
+  { const QL = [0, 0, 1, 1, 2, 3, 4, 4, 5, 5], lo = [.9, .85, 1.1, 1.2]; out.LAND_MUL = []; QL.forEach((q, L) => { const raw = Math.min(...['fire', 'ice', 'thunder', 'wind'].map(k => needAll(q, landStage(k, L), .8))); let v = L < 4 ? Math.min(lo[L], raw * .8) : raw * .54; if (L >= 4) v = Math.max(v, out.LAND_MUL[L - 1]); out.LAND_MUL.push(r2(v)); }); log('秘境 ' + JSON.stringify(out.LAND_MUL)); }
+  // 悬赏：五天里最低的，八成胜率，前五章打五四折、往后七二折
+  out.BOUNTY_M = []; for (let nc = 1; nc <= 15; nc++) out.BOUNTY_M.push([0, 1, 2].map(i => { let lo = 99; for (let day = 1; day <= 5; day++) { A.setS({ main: nc * 10, lv: SN[0][nc][0].lv }); A.getS().day = day; lo = Math.min(lo, needAll(nc, bountyStage(i), .8)); } return r2(lo * (nc <= 5 ? .54 : .72)); })); log('悬赏 ' + JSON.stringify(out.BOUNTY_M));
+  // 讨伐：各进度的号打掉几条命（只看，不改表）
+  out.raid = {}; for (let q = 3; q <= 16; q++) out.raid[q] = r2(low(SN.map(sn => { let s = 0; for (let d = 0; d < 7; d++) { A.setS({}); A.getS().day = d; const st = A.raidStage(); s += A.raidScore(makeGrid(snap(sn, q), foeOf(st), { rnd: rng(d * 13 + 5), maxTurn: st.maxTurn, raid: 1 }).run()); } return s / 7; }))); log('讨伐 ' + JSON.stringify(out.raid));
+  // 山海游：只靠上阵的六只平均走到第八九场的数，打九折；前四格七折
+  { const run = (sn, q, i) => { const team = snap(sn, q), own = {}, gf = {}; for (const t of team) { own[t.k] = { adv: t.adv, sl: t.sl, yin: 0 }; gf[t.k] = t.gear; } A.setS({ own, lv: team[0].lv, main: Math.min(150, q * 10), team: team.map(t => ({ k: t.k, row: t.row, col: t.col })) }); A.fix(gf); A.rogueNew(); const G = A.getS().rogue; let g = 0;
+      while (!G.over && g++ < 40) { const st = A.rogueStage(G.node), tm = G.team.map(A.rogueSpec); if (!tm.length) break; const B = makeGrid(tm, foeOf(st), { rnd: rng(i * 31 + g) }).run(); A.endRogue(B.win, B); if (G.pick) A.roguePick(['rev', 'heal', 'atk', 'regen', 'hp', 'crit', 'def', 'cdmg', 'spd', 'sh', 'rage'].find(k => G.pick.includes(k))); } return G.node; };
+    out.ROGUE_M = []; for (let nc = 1; nc <= 15; nc++) { let lo = .3, hi = 60; for (let it = 0; it < 11; it++) { const m = Math.sqrt(lo * hi); A.ROGUE_M[nc - 1] = m; if (low(SN.map(sn => { let t = 0; for (let i = 0; i < 4; i++) t += run(sn, nc, i); return t / 4; })) >= 8.5) lo = m; else hi = m; } out.ROGUE_M.push(r2(lo * (nc <= 4 ? .7 : .9))); A.ROGUE_M[nc - 1] = out.ROGUE_M[nc - 1]; } A.fix(null); log('山海游 ' + JSON.stringify(out.ROGUE_M)); }
+  fs.writeFileSync(path.join(dir, 'auto.json'), JSON.stringify(out, null, 1)); log('写好了 out/auto.json'); }

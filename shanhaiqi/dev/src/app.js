@@ -38,7 +38,7 @@ function openCard(k) {
     <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
     <div class="bd">${adv}${o ? soulBlock(k) : ''}<div class="st3 s3"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>
     <div class="mv"><i class="tl">天赋</i><div><b>${kit.tal.n}</b><p>${kit.tal.d}</p></div></div>
-    ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 怒气满了放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p></div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}</small></button>` : ''}</div>`).join('')}</div>
+    ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 开场就能放一次，之后怒气攒满再放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p>${o ? `<p class="lvl">${o.sl[i] ? `现在 ${o.sl[i]} 级：${skillTxt(m, o.sl[i])}` : '还没升过'}${o.sl[i] < G3.slMax ? `　<b>升一级：${skillTxt(m, o.sl[i] + 1)}</b>` : '　已经满级'}${i === 1 && o.adv >= 2 && mvKind(m).length ? '　二阶另加 25%' : ''}${i === 2 && o.adv >= 5 && mvKind(m).length ? '　觉醒另加 30%' : ''}</p>` : ''}</div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}</small></button>` : ''}</div>`).join('')}</div>
     <button class="x" data-a="close">合上</button></div>`;
   $('#sheet').classList.add('on'); SCTX = null; SBACK = null;
 }
@@ -146,7 +146,7 @@ const MODES = {
   soul: { win: st => winSoul(st.sf), more: () => S.tries > 0, next: st => soulStage(st.sf), nx: '再打一次' },
   raid: {}, arena: {}, rogue: { more: () => !S.rogue.over && !S.rogue.pick, next: () => rogueStage(S.rogue.node), nx: '下一场' },
 };
-const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="sog rwso">${o.souls.map(p => soulChip(p).replace('data-a="soul"', '')).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
+const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
 function startFight() {
   const { mode, st } = BZ, M = MODES[mode]; let ending = null;
   const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main)) : null); return true; } };
@@ -201,6 +201,7 @@ document.addEventListener('click', e => {
   else if (a === 'cht') { CHT = d.k || null; render(); }
   else if (a === 'btab') { BTAB = d.k; render(); }
   else if (a === 'sflt') { SFLT = +d.i; render(); }
+  else if (a === 'sset') { SSET = d.k || ''; render(); }
   else if (a === 'soulslot') openSoulPick(d.k, +d.s);
   else if (a === 'soul') { const pick = SCTX, got = SGOT && $('#sheet').classList.contains('on') && !pick ? SGOT : null; openSoul(+d.id, pick ? () => openSoulPick(pick.k, pick.slot) : got ? () => showSouls(got.L, got.title, got.extra) : () => { closeSheet(); render(); }); }
   else if (a === 'soulback') { const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } }
@@ -220,7 +221,7 @@ document.addEventListener('click', e => {
   else if (a === 'sweep') { const o = sweepLand(d.k); if (!o) return toast('今天的次数用完了'); toast(`扫荡${LAND3[d.k][0]}：${matsTxt(o.mats)}　经验 +${o.exp}`); SND.play('coin'); render(); }
   else if (a === 'adv') { if (doAdv(d.k)) { SND.play('lv'); for (const q in CARD3) delete CARD3[q]; toast(`${BK[d.k].n}进到${ADV_N[S.own[d.k].adv]}`); openCard(d.k); renderTop(); renderTabs(); } }
   else if (a === 'yin') { if (buyYin(d.k)) { openCard(d.k); renderTop(); } }
-  else if (a === 'sk') { if (doSkill(d.k, +d.i)) { SND.play('coin'); openCard(d.k); } }
+  else if (a === 'sk') { if (doSkill(d.k, +d.i)) { SND.play('coin'); const bd = $('#sheet .bd'), y = bd ? bd.scrollTop : 0; openCard(d.k); const b2 = $('#sheet .bd'); if (b2) b2.scrollTop = y; const m = KITS[d.k].mv[+d.i], lv = S.own[d.k].sl[+d.i]; toast(`${m.n} 升到 ${lv} 级：${skillTxt(m, lv)}`); } }
   else if (a === 'bzback') { BZ = null; SEL = null; render(); }
   else if (a === 'auto') { setTM(bestTeam(inRogue() ? rogueAlive : null)); SEL = null; save3(); render(); toast('挑了最强的六只，盾和近战在前，其余在后'); }
   else if (a === 'pre') { const okk = k => S.own[k] && (!inRogue() || rogueAlive(k)), p = PRESETS[+d.i], team = p.team.filter(s => okk(s.k)).map(s => ({ ...s })), lack = p.team.filter(s => !okk(s.k)).map(s => BK[s.k].n);   // 有的照样板站，缺的拿最强的别的顶上

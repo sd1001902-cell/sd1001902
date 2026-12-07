@@ -187,12 +187,21 @@ button:disabled{cursor:default}
 .so.sel{box-shadow:0 0 0 2px var(--jinL),0 0 10px var(--jinL)}
 .so.no{background:#120d0a;border:1px dashed var(--jinD);box-shadow:none}.so.no b{color:var(--mute)}
 .sog{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:14px 4px;justify-items:center;margin:8px 0}
-.sog.rwso{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:8px 0 12px}
-.sob{margin-bottom:8px;padding:9px 10px;background:#120d0a;border:1px solid rgba(201,162,75,.3)}.sos{display:flex;align-items:center;gap:10px;margin-bottom:9px}.sos .hb{margin-left:auto}.sob p{font-size:12px;line-height:1.55;color:var(--txt)}.sob p b{font:16px var(--T);font-weight:400;color:var(--jinL)}
+.scg.rwso{margin:8px 0 12px;text-align:left}
+.sob{margin-bottom:8px;padding:9px 10px;background:#120d0a;border:1px solid rgba(201,162,75,.3)}.sos{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}.sos>b{font:20px/1 var(--T);font-weight:400;color:var(--jinL)}.sos>small{font-size:11px;color:var(--mute)}.sos .hb{margin-left:auto;align-self:center}.sob p.sum{margin-bottom:5px;color:#fff3d6}.sob p{font-size:12px;line-height:1.55;color:var(--txt)}.sob p b{font:16px var(--T);font-weight:400;color:var(--jinL)}
 .sod{display:flex;gap:16px;align-items:center;margin:4px 0 12px 6px}.sod .so{transform:scale(1.3)}.sod h2{font:28px/1 var(--T);font-weight:400;color:var(--jinL)}.sod .py{font-size:12px;color:var(--jinL);letter-spacing:1px;margin:5px 0 3px}.sod p{font-size:11.5px;color:var(--mute)}
 .st3.s3{grid-template-columns:repeat(3,1fr)}
 .sor{gap:12px}.sor.cur{border-color:var(--jinL)}.sor span b small{font:11px var(--B);color:var(--mute)}.sor>span>small{display:block;line-height:1.4}
-.want{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:8px}.want span{font:17px var(--T);color:var(--mute)}.want .so{width:36px;height:36px}.want .so b{font-size:18px;line-height:36px}
+.want{display:flex;align-items:center;gap:10px;margin-bottom:8px}.want>span{flex:none;font:19px var(--T);color:var(--mute)}.want .so{width:36px;height:36px}.want .so b{font-size:18px;line-height:36px}
+.wg{flex:1;display:grid;grid-template-columns:repeat(6,36px);gap:7px 4px;justify-content:space-between}.wg.w7{grid-template-columns:repeat(7,36px)}
+/* 一件御魂连属性：左边圆牌，右边名字、主属性、副属性。两列摆 */
+.scg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.sc{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 5px 9px 10px;text-align:left;background:#120d0a;border:1px solid rgba(201,162,75,.3)}
+.sc .so{width:44px;height:44px}.sc .so>b{font-size:21px;line-height:44px}
+.sc>span:last-child{flex:1;min-width:0}.sc>span:last-child>b{display:block;font:16px/1.2 var(--T);font-weight:400;color:var(--jinL);white-space:nowrap}
+.sc>span:last-child>u{display:block;font:12.5px/1.45 var(--B);text-decoration:none;color:#fff3d6;white-space:nowrap}.sc>span:last-child>small{display:block;font-size:11px;line-height:1.4;color:var(--mute);white-space:nowrap}
+.sc.no{border-style:dashed}.sc.no>span:last-child>b{color:var(--mute)}.sc.no>span:last-child>small{white-space:normal}
+.sob .sc{background:#1d1511}
 /* 挑战的入口：两列 */
 .mts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .mt{position:relative;display:flex;align-items:center;gap:9px;min-width:0;height:74px;padding:0 9px;text-align:left;background:var(--xuan2) var(--tex-lacq2);border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #120d0a,inset 0 0 0 3px rgba(201,162,75,.3),0 3px 8px #0008}
@@ -208,6 +217,7 @@ button:disabled{cursor:default}
 .rdt span.on{opacity:1;background:var(--zhuD);border-color:var(--jinL)}.rdt span.on small{color:#f4dcc0}
 .rgn{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-bottom:9px}.rgn i{height:24px;font:13px/22px var(--T);font-style:normal;text-align:center;color:var(--mute);background:#120d0a;border:1px solid rgba(201,162,75,.3)}.rgn i.on{color:#f4ecd9;background:var(--lv);border-color:var(--lv)}.rgn i.cur{color:#fff3d6;background:var(--zhu);border-color:var(--jinL)}.rgn i.e,.rgn i.b{color:var(--jinL)}
 .bn.dead{opacity:.35;filter:grayscale(1)}.bn u{position:absolute;left:5px;right:5px;bottom:1px;height:3px;background:#000a}.bn u i{display:block;height:100%;background:#58b06a}
+.mv p.lvl{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--mute)}.mv p.lvl b{font:11.5px/1.5 var(--B);font-weight:400;color:var(--jinL)}
 </style>
 </head>
 <body>

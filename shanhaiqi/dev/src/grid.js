@@ -12,6 +12,8 @@ const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 4000, atk: 190, def: 270 }, zhan: { hp: 2650, atk: 310, def: 160 }, she: { hp: 2150, atk: 330, def: 120 }, xi: { hp: 2200, atk: 330, def: 120 }, kong: { hp: 2400, atk: 260, def: 140 }, fu: { hp: 2450, atk: 240, def: 140 } };
 const LVG = 1.02, MUL_ATK = .6, MUL_DEF = .5;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
 const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
+// 一招里有什么是跟着技能等级涨的：伤害、治疗、护盾（每级 +8%）。一样都没有的（只加状态、只推条）返回空
+function mvKind(m) { if (!m._k) { const s = m.fx ? String(m.fx) : ''; m._k = [m.mul != null || /\.hit\(/.test(s) ? '伤害' : '', /\.heal\(/.test(s) ? '治疗' : '', /\.shield\(/.test(s) ? '护盾' : ''].filter(Boolean); } return m._k; }
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
   // 妖物的倍数：气血全吃，攻击只吃六成，防御只吃一半。攻击全吃的话后期妖物一下一个，只有带奶带控的阵容活得下来；
   // 防御全吃的话伤害按攻击的平方掉，除了神品谁都打不动
@@ -22,7 +24,8 @@ function makeGrid(teamA, teamB, opt = {}) {
   const E = e => { B.ev.push(e); };
   const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp);
     B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
-      rage: Math.min(100, (sp.rage || ((sp.adv || 0) >= 4 ? 40 : 0)) + (s.s4 === 'jiaguo' ? 40 : 0)), cd: 2, av: 1000 / s.spd * (.92 + R() * .08), shield: Math.round(s.hp * ((s.s4 === 'jinyu' ? .2 : 0) + (sp.sh0 || 0))), st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: {} }); };
+      rage: 100, keep: Math.min(70, ((sp.adv || 0) >= 4 ? 30 : 0) + (sp.rage || 0) + (s.s4 === 'jiaguo' ? 30 : 0)), cd: 2,   // 开场怒气是满的，第一次出手就能放大招；keep：每次放完大招留多少怒气（四阶、嘉果四件、山海游的加持、归墟的天象）
+      av: 1000 / s.spd * (.92 + R() * .08) * (s.s4 === 'duheng' ? .3 : 1), shield: Math.round(s.hp * ((s.s4 === 'jinyu' ? .2 : 0) + (sp.sh0 || 0))), st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: s.s4 === 'migu' ? { immune: 3 } : s.s4 === 'duheng' ? { dh: 1 } : {} }); };
   teamA.forEach(s => add(s, 0)); teamB.forEach(s => add(s, 1));
   const foes = u => B.units.filter(v => v.alive && v.side !== u.side), pals = u => B.units.filter(v => v.alive && v.side === u.side), dead = u => B.units.filter(v => !v.alive && v.side === u.side);
   const ATK = a => a.atk * (a.st.up ? 1.25 : 1) * (a.st.down ? .75 : 1), DEF = d => d.def * (d.st.brk ? .6 : 1);
@@ -71,9 +74,9 @@ function makeGrid(teamA, teamB, opt = {}) {
   function hit(a, d, mul, o = {}) {
     if (!d || !d.alive || !a.alive) return 0;
     const A = ATK(a), tal = a.kit.tal, crit = !!o.crit || (tal.crit && tal.crit(a, d)) || R() < (a.crit || .1);
-    let v = 4 * A * mul * A / (A + DEF(d)) * (.94 + R() * .12) * (crit ? a.cdmg || 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
+    let v = 4 * A * mul * A / (A + DEF(d) * (crit && a.s4 === 'dili' ? .6 : 1)) * (.94 + R() * .12) * (crit ? a.cdmg || 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
     v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);
-    if (a.s4 === 'dansu' && d.hp / d.maxhp > .7) v *= 1.3; else if (a.s4 === 'yanhuo' && d.st.burn) v *= 1.2; else if (a.s4 === 'shuiyu' && d.st.frz) v *= 1.25; if (d.s4 === 'jinyu') v *= .85;   // 御魂四件套   // hurt：挨打的一方按是谁打的增减
+    if (a.s4 === 'dansu' && d.hp / d.maxhp > .7) v *= 1.3; else if (a.s4 === 'yanhuo' && d.st.burn) v *= 1.2; else if (a.s4 === 'shuiyu' && d.st.frz) v *= 1.25; else if (a.s4 === 'xionghuang' && d.hp / d.maxhp < .4) v *= 1.4; if (a.f.dh) v *= 1.3; if (d.s4 === 'jinyu') v *= .85;   // 御魂四件套   // hurt：挨打的一方按是谁打的增减
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
     if (g) { const part = v * g.kit.tal.share; v -= part; E({ e: 'guard', g: g.id, d: d.id }); take(a, g, part * .7, { k: 'guard' }); }
@@ -108,7 +111,7 @@ function makeGrid(teamA, teamB, opt = {}) {
 
   function ai(u) { const mv = u.kit.mv; if (u.rage >= 100 && (!mv[2].ok || mv[2].ok(X, u))) return 2; if (u.cd <= 0 && (!mv[1].ok || mv[1].ok(X, u))) return 1; return 0; }
   function endTurn(u) {
-    B.actor = null;
+    B.actor = null; u.f.dh = 0;   // 杜衡四件：只管头一次出手
     if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; E({ e: 'st', u: u.id, k, on: 0 }); }
       u.av = u.f.again ? 0 : 1000 / (u.spd * (u.st.frz ? .7 : 1)); u.f.again = 0; }
     if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .5 && left(0) > left(1)); }   // 打满了手数：对面合起来剩不到一半的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
@@ -123,7 +126,8 @@ function makeGrid(teamA, teamB, opt = {}) {
     }
     const ts = targets(u, m.sh, main); if (!ts.length || !ts[0]) return endTurn(u);   // 没有可打的了（比如天赋先把最后一个打倒了）
     B.actor = u; B.mi = mi;
-    if (mi === 2) u.rage = 0; else u.rage = Math.min(100, u.rage + (mi === 1 ? 20 : 25));
+    const xr = mvKind(m).length ? 0 : 5 * (u.sl[mi] || 0);   // 只加状态的招，伤害治疗没得升：每升一级，放完多攒五点怒气
+    if (mi === 2) u.rage = Math.min(100, (u.keep || 0) + xr); else u.rage = Math.min(100, u.rage + 28 + xr);   // 普攻、技能各攒二十八；挨一下攒八
     if (mi === 1) u.cd = m.cd;
     E({ e: 'act', a: u.id, m: mi, n: m.n, sh: m.sh, ts: ts.map(v => v.id), ally: !!ALLY_SH[m.sh], rage: u.rage });
     const o = { ult: mi === 2 }; if (u.f.dive) { o.crit = true; u.f.dive = 0; }

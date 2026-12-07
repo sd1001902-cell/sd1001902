@@ -13,7 +13,7 @@ async def main():
         await pg.goto(URL + '?nointro=1'); await pg.wait_for_function('window.READY', timeout=15000); await pg.wait_for_timeout(300)
         for i, f in enumerate(FOES):
             t = TEAMS[i % len(TEAMS)]
-            await pg.evaluate(f"(()=>{{const st={f};S.set.spd=3;FIGHT3.open(autoPlace({t}).map((x,j)=>({{...x,lv:st.lv+6,adv:5,sl:[3,3,3],gear:Object.assign(stdGear(x.k,6,15),{{s4:SOUL_K[({i}+j)%8]}})}})),st,null);FIGHT3.B.units.forEach(u=>{{u.rage=100;u.cd=0}})}})()")
+            await pg.evaluate(f"(()=>{{const st={f};S.set.spd=3;FIGHT3.open(autoPlace({t}).map((x,j)=>({{...x,lv:st.lv+6,adv:5,sl:[3,3,3],gear:Object.assign(stdGear(x.k,6,15),{{s4:SOUL_K[({i}+j)%12]}})}})),st,null);FIGHT3.B.units.forEach(u=>{{u.rage=100;u.cd=0}})}})()")
             await pg.wait_for_timeout(6000); await pg.evaluate("FIGHT3.B.units.forEach(u=>{if(u.alive){u.rage=100;u.cd=0}})"); await pg.wait_for_timeout(5000)
             if i in (31, 33): await pg.screenshot(path=f'{OUT}/a4_{i}.png')
             await pg.evaluate("document.querySelector('#res.on')||document.querySelector('[data-f=skip]').click()")
