@@ -1,26 +1,33 @@
+// 几只核心的倍数统一放这里（量出来的，见 tools/core18.js；工具里可以临时改了再量）。sun、sunUlt、fen：金乌补的一下、大招每个日、分日打一排；zr、boom：祝融几招整体乘几、引爆时每回合的火是祝融攻击的几成；yl、kui：应龙、夔几招整体乘几
+const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: 1.15, boom: 9, yl: 1.95, kui: 1.3 };   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
 /* ================= 后加的异兽：名录、类型、天赋、三个招；后加的流派 ================= */
 function addBeast(b, kit) { BEASTS.push({ role: '', m: {}, mv: [], aw: '', ...b }); BK[b.k] = BEASTS[BEASTS.length - 1]; BK[b.k].i = BEASTS.length - 1; KITS[b.k] = kit; }
 addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: 'ice', jing: '大荒东经', zz: '龙身有翼', yuan: '大荒东北隅中，有山名曰凶犁土丘。应龙处南极，杀蚩尤与夸父，不得复上，故下数旱。旱而为应龙之状，乃得大雨。' },
   { ty: 'she', spd: 100, tal: { n: '致雨', d: '打身上带冰的敌人，伤害多三成半；每打倒一个，怒气加三十。', dmg: (a, d) => d.st.frz ? 1.35 : 1, kill(X, u) { X.addRage(u, 30); } },
-    mv: [{ n: '龙吟', sh: 'col', mul: .75, add: { frz: 2 }, d: '一道水柱贯穿正对面一整列，全部冰冻。' },
-      { n: '画江', sh: 'row', cd: 2, mul: 1, add: { frz: 2 }, d: '龙尾在地上一划，江水冲过一排，全部冰冻。' },
-      { n: '大雨', sh: 'all', d: '大雨倾盆，敌方全体受伤；身上带冰的冰碎开，再挨一下。', fx(X, u, ts) { for (const d of ts) { const ice = !!d.st.frz; X.hit(u, d, .8, { ult: 1 }); if (ice && d.alive) X.hit(u, d, .45, { ult: 1 }); } } }] });
+    mv: [{ n: '龙吟', sh: 'col', get mul() { return .75 * TUNE.yl; }, add: { frz: 2 }, d: '一道水柱贯穿正对面一整列，全部冰冻。' },
+      { n: '画江', sh: 'row', cd: 2, get mul() { return TUNE.yl; }, add: { frz: 2 }, d: '龙尾在地上一划，江水冲过一排，全部冰冻。' },
+      { n: '大雨', sh: 'all', d: '大雨倾盆，敌方全体受伤；身上带冰的冰碎开，再挨一下。', fx(X, u, ts) { for (const d of ts) { const ice = !!d.st.frz; X.hit(u, d, .8 * TUNE.yl, { ult: 1 }); if (ice && d.alive) X.hit(u, d, .45 * TUNE.yl, { ult: 1 }); } } }] });
 // 金乌：第七只神品，射（用户 12-07：防御、辅助的三只神品不带流派，再做一只新的神品带一套流派；又说第一版「扑后排挑血少的」和穷奇一样是单点秒杀，要换）。
-// 它自己不当主力：队友每出一次手，它的太阳跟着补一下——这一套是六只一起打。补的那一下按它的攻击算，技能「分日」每升一级重 8%
+// 它自己不当主力：队友每出一次手，它的太阳跟着补一下——这一套是六只一起打。
+// 12-07 深夜用户试了说「金乌很垃圾」，第二版：太阳吃养成（技能「分日」每级重 8%，二阶起重两成半）；分日先打一排；
+// 大招改成「攒日」：队友每出一次手，它身上攒一个日（卡片底下一排小日头，不动），最多九个；放大招时连它自己十个一起砸，先每只砸一下再从头轮。自动出招时攒到六个才放
+const sunMul = u => TUNE.sun * (1 + .08 * (u.sl[1] || 0)) * (u.adv >= 2 ? 1.25 : 1);
 addBeast({ k: 'jinwu', n: '金乌', py: 'jīn wū', r: 2, spd: 100, mat: 'fire', jing: '大荒东经', zz: '日中之乌', yuan: '大荒之中，有山名曰孽摇頵羝，上有扶木，柱三百里，其叶如芥。有谷曰温源谷。汤谷上有扶木，一日方至，一日方出，皆载于乌。' },
-  { ty: 'she', spd: 100, tal: { n: '载日', d: '队友每出一次手，金乌的太阳跟着补一下：补在那一招打到的敌人里血最少的那只身上；队友那一招没打人，就补对面血最少的。',
+  { ty: 'she', spd: 100, tal: { n: '载日', d: '队友每出一次手，金乌的太阳跟着补一下（补在那一招打到的敌人里血最少的那只身上），身上再攒一个日，最多九个。二阶起太阳重两成半。',
       turn(X, u) { if (u.f.two > 0) u.f.two--; },
-      pal(X, u, a) { if (a === u || !u.alive || X.B.over) return; const n = u.f.two > 0 ? 2 : 1; for (let i = 0; i < n; i++) { const L = (X.B.lastTs || []).filter(d => d.alive && d.side !== u.side), d = L.length ? L.reduce((x, y) => x.hp / x.maxhp <= y.hp / y.maxhp ? x : y) : X.lowFoe(u); if (!d) return; X.E({ e: 'follow', a: u.id, d: d.id }); X.hit(u, d, SUN_MUL * (1 + .08 * (u.sl[1] || 0))); } } },
+      pal(X, u, a) { if (a === u || !u.alive || X.B.over) return; const n = u.f.two > 0 ? 2 : 1; for (let i = 0; i < n; i++) { const L = (X.B.lastTs || []).filter(d => d.alive && d.side !== u.side), d = L.length ? L.reduce((x, y) => x.hp / x.maxhp <= y.hp / y.maxhp ? x : y) : X.lowFoe(u); if (!d) break; X.E({ e: 'follow', a: u.id, d: d.id }); X.hit(u, d, sunMul(u)); }
+        if ((u.f.sun || 0) < 9 && u.alive) { u.f.sun = (u.f.sun || 0) + 1; X.E({ e: 'sun', u: u.id, n: u.f.sun }); } } },
     mv: [{ n: '啄', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
-      { n: '分日', sh: 'allies', cd: 3, d: '把太阳分给全队：接下来两回合，队友每出一次手，太阳补两下。每升一级，补的那一下重 8%。', fx(X, u) { u.f.two = 3; } },
-      { n: '十日并出', sh: 'all', d: '十个太阳一起落下去，各砸一个随机的敌人。散着砸，不盯一只。', fx(X, u) { for (let i = 0; i < 10; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], SUN_ULT, { ult: 1 }); } } }] });
-const SUN_MUL = .5, SUN_ULT = .6;   // 补的那一下、大招每个太阳各是攻击的几成（量出来的，见 tools/arch11.js）
+      { n: '分日', sh: 'row', cd: 3, d: '先啄一排，再把太阳分给全队：接下来两回合，队友每出一次手，太阳补两下。', fx(X, u, ts, o) { for (const d of ts) X.hit(u, d, TUNE.fen, o); u.f.two = 3; } },
+      { n: '十日并出', sh: 'all', d: '攒下的日连金乌自己一起砸下去：先每只敌人砸一下，再从头轮。攒满九个就是十下。', ok: (X, u) => (u.f.sun || 0) >= 6 || X.pals(u).length <= 2,
+        fx(X, u, ts) { const n = 1 + (u.f.sun || 0), L0 = ts.slice().sort((a, b) => a.row - b.row || a.col - b.col); u.f.sun = 0; X.E({ e: 'sun', u: u.id, n: 0 }); let k = 0;
+          for (let i = 0; i < n; i++) { const L = L0.filter(d => d.alive); if (!L.length) break; const d = L[k++ % L.length]; X.E({ e: 'sunfall', a: u.id, d: d.id }); X.hit(u, d, TUNE.sunUlt, { ult: 1 }); } } }] });
 // 夔是玄冰（水系）：用户说六只神品里没有水系的。它住在东海，出入水则必风雨；雷是它的叫声，流派还叫雷震
 addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'ice', jing: '大荒东经', zz: '状如牛，一足', yuan: '东海中有流波山，入海七千里。其上有兽，状如牛，苍身而无角，一足，出入水则必风雨，其光如日月，其声如雷，其名曰夔。黄帝得之，以其皮为鼓，橛以雷兽之骨，声闻五百里，以威天下。' },
   { ty: 'zhan', spd: 98, tal: { n: '其声如雷', d: '打晕着的敌人必定暴击；每打倒一个，我方全队怒气加十五。', crit: (a, d) => !!d.st.stun, kill(X, u) { for (const p of X.pals(u)) X.addRage(p, 15); } },
-    mv: [{ n: '一足踏', sh: 'one', mul: 1.6, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
-      { n: '雷鼓', sh: 'row', cd: 3, mul: 1.12, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
-      { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.82, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
+    mv: [{ n: '一足踏', sh: 'one', get mul() { return 1.6 * TUNE.kui; }, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
+      { n: '雷鼓', sh: 'row', cd: 3, get mul() { return 1.12 * TUNE.kui; }, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
+      { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.82 * TUNE.kui, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -65,9 +72,9 @@ addBeast({ k: 'changyou', n: '长右', py: 'cháng yòu', r: 0, spd: 100, mat: '
 /* ---------- 第三批：祝融、蓐收、驺吾、孟极、狡、溪边、驳、水马 ---------- */
 addBeast({ k: 'zhurong', n: '祝融', py: 'zhù róng', r: 2, spd: 102, mat: 'fire', jing: '海外南经', zz: '南方之神，乘两龙', yuan: '南方祝融，兽身人面，乘两龙。' },
   { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多四成半。', dmg: (a, d) => d.st.burn ? 1.45 : 1 },
-    mv: [{ n: '火', sh: 'one', mul: .95, add: { burn: 2 }, d: '打正对面那一列最前面的，点着它。' },
-      { n: '燎', sh: 'row', cd: 2, mul: .85, add: { burn: 2 }, d: '火燎过一排，全部点着。' },
-      { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的多挨五成。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, d.st.burn ? 1.2 : .8, { ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });
+    mv: [{ n: '火', sh: 'one', get mul() { return .95 * TUNE.zr; }, add: { burn: 2 }, d: '打正对面那一列最前面的，点着它。' },
+      { n: '燎', sh: 'row', cd: 2, get mul() { return .85 * TUNE.zr; }, add: { burn: 2 }, d: '火燎过一排，全部点着。' },
+      { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的，把身上剩下几回合的火一口气烧完（按祝融的攻击算），火不灭。', fx(X, u, ts) { for (const d of ts) { const left = d.st.burn || 0; X.hit(u, d, .8 * TUNE.zr, { ult: 1 }); if (left && d.alive) X.take(u, d, left * (X.ATK(u) * TUNE.boom * (1 + .08 * (u.sl[2] || 0)) * (u.adv >= 5 ? 1.3 : 1) + d.maxhp * .04), { k: 'boom', ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });   // 引爆跟大招一样吃技能等级和五阶
 addBeast({ k: 'rushou', n: '蓐收', py: 'rù shōu', r: 2, spd: 100, mat: 'thunder', jing: '海外西经', zz: '左耳有蛇，乘两龙', yuan: '西方蓐收，左耳有蛇，乘两龙。' },
   { ty: 'zhan', spd: 100, tal: { n: '司刑', d: '打气血不到三成的敌人，伤害翻倍。', dmg: (a, d) => d.hp / d.maxhp < .3 ? 2 : 1 },
     mv: [{ n: '钺', sh: 'one', mul: 1.15, d: '一钺劈在正对面那一列最前面的身上。' },
@@ -238,8 +245,8 @@ PRESETS.push(
   { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { luwu: 'dangkang', fenghuang: 'wenyao', dijiang: 'zhuyan' } },
   { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
   { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
-  { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：队友每出一次手，金乌的太阳跟着补一下。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
-  { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
+  { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：队友每出一次手，金乌的太阳跟着补一下，身上再攒一个日；攒够了大招十个日一起砸。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
+  { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
   { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } });
 // 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉
 const BOND_WILD = ['luwu', 'fenghuang', 'dijiang'];

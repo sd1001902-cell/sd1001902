@@ -472,7 +472,8 @@ const FIGHT3 = (() => {
         await ((!e.charm && CH[a.u.k] && CH[a.u.k][e.m]) || basic)(a, ts, e); break; }
       case 'hit': {
         const d = V[e.d]; d.hp = e.hp; d.sh = e.sh; d.rage = e.rage; d.flash = .16; d.kick = .18;
-        if (e.k === 'burn') { num(d, e.v, '#f08a3a', 12); fxFlame(d.x, d.y, .42 * d.sc, '#de5d3e', '#f2b25a'); } else if (e.k === 'psn') num(d, e.v, '#9ac84a', 12); else if (e.k === 'thorn') num(d, e.v, '#d8b23a', 12); else if (e.k === 'guard') num(d, e.v, '#cfc4a8', 12);
+        if (e.k === 'burn') { num(d, e.v, '#f08a3a', 12); fxFlame(d.x, d.y, .42 * d.sc, '#de5d3e', '#f2b25a'); }
+        else if (e.k === 'boom') { num(d, e.v, '#ffb060', 20); fxFlame(d.x, d.y, .9 * d.sc, '#de5d3e', '#ffd27a'); fxBurst(bx(d), by(d), 60 * d.sc, 'rgba(240,120,50,.8)'); d.kick = .26; d.kickA = 9; if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } }   // 祝融引爆：身上的火一口气烧完 else if (e.k === 'psn') num(d, e.v, '#9ac84a', 12); else if (e.k === 'thorn') num(d, e.v, '#d8b23a', 12); else if (e.k === 'guard') num(d, e.v, '#cfc4a8', 12);
         else { if (hitFx) { const w = hitFx(d); if (w) await sleep(w); } if (e.ult) { const A0 = V[e.a], col = (A0 && EL_COL[BK[A0.u.k].mat] || EL_COL.fire)[1]; d.kick = .26; d.kickA = 9; fxBurst(bx(d), by(d), 56 * d.sc, rgba(col, .75)); if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } } num(d, e.v, e.crit ? '#ffd76a' : d.u.side ? '#fff6e0' : '#ff8a70', e.crit ? 19 : 14); fxSlash(bx(d), by(d), Math.random() * 1.2 - .6, e.ult ? 'rgba(222,93,62,.95)' : INKC); if (e.crit) { shake = Math.max(shake, .14); fxHit(bx(d), by(d), '#ffd76a', 1.1); } }
         SND.play(e.crit ? 'crit' : 'hit'); drawTeam(); await sleep(e.k ? 70 : 55); break; }
       case 'heal': { const d = V[e.d]; d.hp = e.hp; num(d, '+' + e.v, '#7fe0a8', 15); fxRing(bx(d), by(d), 'rgba(127,224,168,.9)'); SND.play('heal'); drawTeam(); await sleep(70); break; }
@@ -480,6 +481,8 @@ const FIGHT3 = (() => {
       case 'shield': V[e.d].sh = e.sh; await sleep(40); break;
       case 'st': if (e.on) { v.st[e.k] = 1; await sleep(50); } else delete v.st[e.k]; break;
       case 'guard': fxShell(bx(V[e.g]), by(V[e.g]), .8 * V[e.g].sc); fxLink(V[e.g].x, V[e.g].y - 30, V[e.d].x, V[e.d].y - 30); break;
+      case 'sun': if (V[e.u]) V[e.u].sun = e.n; break;   // 金乌身上攒了几个日
+      case 'sunfall': { const d = V[e.d]; if (d && !fast) { fxSun(bx(d) + (Math.random() - .5) * 60, by(d) - 220, bx(d), by(d), .16); await sleep(110); } break; }   // 十日并出：一个日从天上砸到这只身上
       case 'follow': { const A0 = V[e.a], d = V[e.d]; if (A0 && d && !fast) { fxSun(A0.x, by(A0) - 22, bx(d), by(d), .2); await sleep(190); fxBurst(bx(d), by(d), 32, 'rgba(250,190,90,.75)'); } break; }   // 金乌补刀：一个小日头从它那儿飞到挨打的身上
       case 'talent': pop(v, e.n, H3.jinL); await sleep(160); break;
       case 'resist': pop(v, '不中招', '#7fe0a8'); await sleep(80); break;
@@ -541,6 +544,7 @@ const FIGHT3 = (() => {
         c.fillStyle = 'rgba(12,9,7,.85)'; c.fillRect(hx - 1, hy - 1, bw + 2, 7); c.fillStyle = u.side ? '#d9482f' : '#4fb08a'; c.fillRect(hx, hy, bw * Math.max(0, v.hp / u.maxhp), 5);
         if (v.sh > 0) { c.fillStyle = 'rgba(239,213,140,.95)'; c.fillRect(hx, hy - 2.5, bw * Math.min(1, v.sh / u.maxhp * 2), 2); }
         let i = 0; for (const k in v.st) { if (i > 4) break; const qx = hx + 6 + i * 12.5; c.fillStyle = 'rgba(12,9,7,.8)'; c.beginPath(); c.arc(qx, hy + 15, 6.6, 0, TAU); c.fill(); c.fillStyle = ST3[k][1]; c.beginPath(); c.arc(qx, hy + 15, 5.6, 0, TAU); c.fill(); c.fillStyle = '#fff6e0'; c.font = `9px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ST3[k][0], qx, hy + 15.5); i++; }
+        if (v.sun > 0) { const n = v.sun, r = 3.1, gap = Math.min(7.4, (cw - 6) / 9), y0 = v.y - 30 + ch / 2 + 9, x0 = v.x - (n - 1) * gap / 2; for (let j = 0; j < n; j++) { c.fillStyle = 'rgba(12,9,7,.85)'; c.beginPath(); c.arc(x0 + j * gap, y0, r + 1.2, 0, TAU); c.fill(); c.fillStyle = j === 8 ? '#fff0b0' : '#f2b04a'; c.beginPath(); c.arc(x0 + j * gap, y0, r, 0, TAU); c.fill(); } }   // 金乌攒的日：卡片底下一排小日头，不闪不动
         if (askU && u.side === 1 && u.id === selT) { c.fillStyle = H3.zhuL; c.beginPath(); c.moveTo(v.x - 7, hy - 16); c.lineTo(v.x + 7, hy - 16); c.lineTo(v.x, hy - 5); c.fill(); }
       }
       runFx(dt, 0);
