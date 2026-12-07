@@ -20,11 +20,12 @@ const KITS = {
     mv: [{ n: '角撞', sh: 'one', mul: 1.1, d: '打正对面那一列最前面的。' },
       { n: '五尾扫', sh: 'row', cd: 2, mul: .8, d: '横扫一排。' },
       { n: '裂石', sh: 'col', mul: 1.5, pre: { brk: 2 }, d: '贯穿一整列，先破甲再打。' }] },
-  qiongqi: { ty: 'zhan', spd: 104,
+  // 穷奇是收割的：全图鉴出手最慢（比盾还慢），等同伴把血压下来再咬。慢了以后每一口都加重了一点，整场的伤害不比原来少、全队的强弱和原来一样（量过，见 README）
+  qiongqi: { ty: 'zhan', spd: 82, slow: 1, set: 'xionghuang',   // set：一键配优先给它雄黄（打四成血以下的多四成），不给丹粟（打七成血以上的才多）
     tal: { n: '惩善', d: '打身上有盾、嘲讽或者攻击提高的敌人，伤害多五成。', dmg: (a, d) => d.shield > 0 || d.st.up || d.st.taunt ? 1.5 : 1 },
-    mv: [{ n: '獆咬', sh: 'one', mul: 1.15, d: '打正对面那一列最前面的。' },
-      { n: '蝟毛', sh: 'row', cd: 3, mul: .7, self: { thorn: 2 }, d: '横扫一排；竖起蝟毛，谁打它谁挨三成。' },
-      { n: '食人', sh: 'low', d: '扑向血最少的敌人；咬死一个就接着咬下一个，最多连咬五口。', fx(X, u, ts) { let d = ts[0], n = 0; while (d && n < 5) { X.hit(u, d, n ? 2.1 : 2.6, { ult: 1 }); if (d.alive) break; n++; d = X.lowFoe(u); } } }] },
+    mv: [{ n: '獆咬', sh: 'one', mul: 1.25, d: '打正对面那一列最前面的。' },
+      { n: '蝟毛', sh: 'row', cd: 3, mul: .78, self: { thorn: 2 }, d: '横扫一排；竖起蝟毛，谁打它谁挨三成。' },
+      { n: '食人', sh: 'low', d: '扑向血最少的敌人；咬死一个就接着咬下一个，最多连咬五口。它出手是所有异兽里最慢的，正好等同伴把血压下来再收。', fx(X, u, ts) { let d = ts[0], n = 0; while (d && n < 5) { X.hit(u, d, n ? 2.4 : 3, { ult: 1 }); if (d.alive) break; n++; d = X.lowFoe(u); } } }] },
   zhulong: { ty: 'she', spd: 96,
     tal: { n: '视昼瞑夜', d: '每打倒一个敌人，攻击提高一成半，怒气加四十。越杀越凶。', kill(X, u) { u.atk *= 1.15; X.addRage(u, 40); } },
     mv: [{ n: '吹息', sh: 'col', mul: .85, d: '一口寒气，贯穿正对面一整列。' },
