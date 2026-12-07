@@ -15,12 +15,34 @@ function tune() { SND.music($('#bt').classList.contains('on') && MUS ? MUS : TAB
 function render() { daily3(); if (S.signT) { S.signT = 0; save3(); const at = S.arenaT; S.arenaT = 0; setTimeout(() => toast(`新的一天：签到灵符 +${G3.signFu}${at ? '，演武场段位奖励也发了' : ''}，悬赏换了三张新榜`), 400); } tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); setTimeout(soulIntro, 80); }
 
 /* ---------- 山海图 ---------- */
+// 今日：每天能做的事一屏看完——剩多少、点了直接去、能扫的直接扫
+function todayList() {
+  const p = idlePending(), L = [{ k: 'idle', n: '挂机', img: iconURL('ding'), t: p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600), todo: p.h >= 1, act: ['tdidle', '收'] }, { k: 'free', n: '免费抽', img: iconURL('fu'), t: S.free ? `还有 ${S.free} 次` : '今天的抽过了', todo: S.free > 0, go: 'gacha' }];
+  const add = (k, t, todo, sw) => { const M = CH_MODES.find(x => x[0] === k); if (S.main >= M[4]) L.push({ k, n: M[2], img: SCN3.url(k, 96, 72, chArt[k]()), t, todo, go: k, sw }); };
+  add('bounty', S.bounty.some(x => !x) ? `还有 ${S.bounty.filter(x => !x).length} 张榜` : '三张都揭了', S.bounty.some(x => !x));
+  add('raid', S.raid.left > 0 ? `还能打 ${S.raid.left} 次` : '今天打完了', S.raid.left > 0);
+  add('arena', S.arena.left > 0 ? `还能打 ${S.arena.left} 场` : '今天打完了', S.arena.left > 0);
+  { const G = S.rogue, on = G && G.day === S.day; add('rogue', !on ? '还没出发' : G.over ? '这一趟走完了' : `走到第 ${G.node + 1} / ${ROGUE_N} 场`, !on || !G.over); }
+  add('soul', S.stry > 0 ? `还剩 ${S.stry} 次${S.soulF ? '，扫第' + cnNum(Math.min(SOUL_FN, S.soulF)) + '层' : ''}` : '今天的次数用完了', S.stry > 0, S.stry > 0 && S.soulF > 0);
+  add('land', S.tries > 0 ? `还剩 ${S.tries} 次` : '今天的次数用完了', S.tries > 0, S.tries > 0 && MAT_K.some(mk => S.land[mk] > 0));
+  return L;
+}
+// 扫秘境：剩下的次数一次一次扫，每次扫手里最缺的那种材料
+function sweepLands() { const mats = {}; let n = 0, exp = 0; while (S.tries > 0) { const L = MAT_K.filter(mk => S.land[mk] > 0); if (!L.length) break; const mk = L.reduce((a, b) => S.mats[a] <= S.mats[b] ? a : b), o = sweepLand(mk); if (!o) break; n++; exp += o.exp; for (const q in o.mats) mats[q] = (mats[q] || 0) + o.mats[q]; } return n ? { n, mats, exp } : null; }
+function openToday() {
+  const L = todayList(), sw = L.some(x => x.sw) || L[0].todo;
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">今日 <small>零点换新的</small></div>
+    <div class="acts ac1" style="margin:0 0 10px"><button class="btn red" data-a="tdall" ${sw ? '' : 'disabled'}>一键收、扫<small>收挂机，秘境和相柳之渊剩下的次数全扫掉</small></button></div>
+    ${L.map(x => `<div class="td${x.todo ? '' : ' done'}"><img src="${x.img}" alt=""><span><b>${x.n}</b><small>${x.t}</small></span>${x.sw ? `<button class="hb" data-a="tdsweep" data-k="${x.k}">扫</button>` : ''}${x.act ? `<button class="hb${x.todo ? ' on' : ''}" data-a="${x.act[0]}" ${x.todo || x.k === 'idle' ? '' : 'disabled'}>${x.act[1]}</button>` : `<button class="hb${x.todo ? ' on' : ''}" data-a="tdgo" data-k="${x.go}">去</button>`}</div>`).join('')}
+    </div><button class="x" data-a="close">合上</button></div>`;
+  $('#sheet').classList.add('on');
+}
 function pageHome(m) {
-  const p = idlePending(), nx = S.main < MAIN_N ? mainStage(S.main) : null;
+  const p = idlePending(), nx = S.main < MAIN_N ? mainStage(S.main) : null, todo = todayList().filter(x => x.todo).length;
   m.innerHTML = `<div class="home"><div class="scene"><canvas id="homeCv"></canvas><div class="hint">点一只异兽看看</div></div>
     <div class="dock"><button class="tile" data-a="idle"><img src="${iconURL('ding')}" alt=""><span><b>挂机</b><small>${p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600)}</small></span>${p.exp > 30 ? '<i class="dot"></i>' : ''}</button>
     <button class="tile" data-a="gofree"><img src="${iconURL('fu')}" alt=""><span><b>免费抽</b><small>${S.free ? '还有 ' + S.free + ' 次' : '明天再来'}</small></span>${S.free ? '<i class="dot"></i>' : ''}</button>
-    <button class="tile" data-tab="chal" data-cht="land"><img src="${iconURL('men')}" alt=""><span><b>秘境</b><small>还剩 ${S.tries} 次</small></span></button></div>
+    <button class="tile" data-a="today"><img src="${iconURL('ri')}" alt=""><span><b>今日</b><small>${todo ? '还剩 ' + todo + ' 样' : '都做完了'}</small></span>${todo ? '<i class="dot"></i>' : ''}</button></div>
     <button class="go" data-a="gomain"><b>主线</b><span>${nx ? nx.code + ' · ' + nx.n : '十五章都打完了'}</span></button></div>`;
   HOME3.mount($('#homeCv'), S.team.map(t => t.k), openCard);
 }
@@ -224,6 +246,14 @@ document.addEventListener('click', e => {
   else if (a === 'reset') { if (el.dataset.sure) { localStorage.removeItem(SAVE3); load3(); closeSheet(); TAB = 'home'; render(); intro(); } else { el.dataset.sure = 1; el.textContent = '再点一下确认'; } }
   else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.yu ? '　玉屑 +' + p.yu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
   else if (a === 'gofree') { TAB = 'gacha'; render(); }
+  else if (a === 'today') openToday();
+  else if (a === 'tdgo') { closeSheet(); if (d.k === 'gacha') TAB = 'gacha'; else { TAB = 'chal'; CHT = d.k; } BZ = null; render(); }
+  else if (a === 'tdidle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.yu ? '　玉屑 +' + p.yu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); } render(); openToday(); }
+  else if (a === 'tdsweep' || a === 'tdall') { const all = a === 'tdall', bits = []; let got = null;
+    if (all) { const p = claimIdle(); if (p) bits.push(`挂机：经验 +${p.exp}${p.fu ? '、灵符 +' + p.fu : ''}${p.yu ? '、玉屑 +' + p.yu : ''}`); }
+    if (all || d.k === 'land') { const o = sweepLands(); if (o) bits.push(`秘境扫了 ${o.n} 次：${matsTxt(o.mats)}`); }
+    if ((all || d.k === 'soul') && S.soulF > 0 && S.stry > 0) { got = sweepSoul(Math.min(SOUL_FN, S.soulF) - 1, S.stry); if (got) bits.push(`相柳之渊扫了 ${got.c} 次：御魂 ${got.got.length} 件、玉屑 +${got.yu}`); }
+    if (!bits.length) return toast('没有能收、能扫的了'); SND.play('coin'); render(); openToday(); toast(bits.join('；')); }
   else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else { TAB = 'chal'; render(); } }
   else if (a === 'gtab') { GTAB = d.k; render(); }
   else if (a === 'pull') { const res = pull3(+d.n, !!d.free, d.up ? upNow() : null); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }

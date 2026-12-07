@@ -552,7 +552,7 @@ const FIGHT3 = (() => {
   function result(win) {
     SND.play(win ? 'win' : 'lose'); const ours = B.units.filter(u => u.side === 0), mx = Math.max(1, ...ours.map(u => u.dealt + u.healed)), ex = ctx && ctx.result ? ctx.result(win, B) : null;
     $('#res').innerHTML = `<div class="rs"><div class="big${win ? '' : ' lose'}">${ex && ex.big || (win ? '胜' : '负')}</div><h4>${ex && ex.h4 || (win ? '打赢了' : '没打过')} · 一共 ${B.turn} 手${ex ? '' : win ? ' · 换个阵再试试别的搭配' : ' · 换个站位，或者换一只上来'}</h4>${ex ? ex.html : ''}
-      ${ours.map(u => `<div class="dm"><img src="${tokenURL3(u.k)}" alt=""><b>${u.name}</b><div class="b"><i style="width:${(u.dealt + u.healed) / mx * 100}%"></i></div><span>${fmt(u.dealt)}${u.healed ? ' +' + fmt(u.healed) : ''}</span></div>`).join('')}
+      ${ours.slice().sort((a, b) => b.dealt + b.healed - a.dealt - a.healed).map((u, i) => `<div class="dm${i ? '' : ' top'}"><img src="${tokenURL3(u.k)}" alt=""><b>${u.name}</b><div class="b"><i style="width:${u.dealt / mx * 100}%"></i><u style="width:${u.healed / mx * 100}%"></u></div><span>${fmt(u.dealt)}${u.healed ? ' +' + fmt(u.healed) : ''}</span><em>${u.kills ? '斩' + u.kills : ''}</em></div>`).join('')}
       <div class="btns">${ex ? ex.btns : '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>'}</div></div>`;
     $('#res').classList.add('on');
   }

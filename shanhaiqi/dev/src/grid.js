@@ -87,7 +87,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (d.kit.tal.undying && !d.f.und) { d.f.und = 1; d.hp = Math.round(d.maxhp * d.kit.tal.undying); d.atk *= 1.3; E({ e: 'talent', u: d.id, n: d.kit.tal.n }); E({ e: 'revive', u: d.id, hp: d.hp }); return; }
     if (d.f.dying === 1) return; if (d.kit.tal.death && !d.f.dying) { d.f.dying = 1; E({ e: 'talent', u: d.id, n: d.kit.tal.n }); d.kit.tal.death(X, d, a); d.f.dying = 2; }   // death：倒下的那一刻还能做一件事
     const burning = d.st.burn; d.alive = false; d.hp = 0; d.st = {}; d.shield = 0; E({ e: 'die', u: d.id });
-    if (a.id >= 0 && a.alive) { addRage(a, 15); if (a.kit.tal.kill) a.kit.tal.kill(X, a); }
+    if (a.id >= 0 && a.alive) { a.kills = (a.kills || 0) + 1; addRage(a, 15); if (a.kit.tal.kill) a.kit.tal.kill(X, a); }
     if (burning) { const sp = foes(d).find(v => v.kit.tal.spread); if (sp) { const L = pals(d).filter(v => v.row === d.row); if (L.length) { E({ e: 'talent', u: sp.id, n: sp.kit.tal.n }); for (const v of L) addSt(sp, v, 'burn', 2); } } }
     if (!pals(d).length) { B.over = true; B.win = d.side === 1; }
   }

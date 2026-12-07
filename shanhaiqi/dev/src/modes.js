@@ -12,7 +12,8 @@ function chalRaid() { const st = raidStage(), R = S.raid, k = st.team[0].k;
   return `${chBan('raid', '讨伐凶神', `今天是${BK[k].n} · 还能打 ${R.left} 次`, `${R.best ? Math.floor(R.best * 10) / 10 : 0}<s>条命</s>`)}
     <div class="tip l">它打不死：打空一条命再来一条，下手更重。一共 ${st.maxTurn} 手，看你打掉几条。</div>
     <div class="acts"><button class="btn" data-card="${k}">看它的本事</button><button class="btn red" data-a="raid" ${R.left > 0 ? '' : 'disabled'}>${R.left > 0 ? '去讨伐' : '明天再来'}</button></div>
-    <div class="rdt">${RAID_T.map((n, t) => `<span class="${t < R.got ? 'on' : ''}"><b>${n} 条</b><small>${[RAID_R[t][0] ? '符 ' + RAID_R[t][0] : '', RAID_R[t][2] ? RAID_R[t][2] + ' 星' : ''].filter(Boolean).join(' · ') || '　'}<br>玉屑 ${RAID_R[t][1]}</small></span>`).join('')}</div>
+    <div class="rpb"><div><i style="width:${Math.min(100, R.best / RAID_T[9] * 100)}%"></i>${RAID_T.map(n => `<s class="${R.best >= n ? 'on' : ''}" style="left:${n / RAID_T[9] * 100}%"></s>`).join('')}</div><small>${RAID_T.find(n => n > R.best) ? `今天最好 ${Math.floor(R.best * 10) / 10} 条，再打掉 ${Math.ceil((RAID_T.find(n => n > R.best) - R.best) * 10) / 10} 条到下一档` : '十档都拿到了'}</small></div>
+    <div class="rdt">${RAID_T.map((n, t) => `<span class="${t < R.got ? 'on' : ''}"><b>${n} 条</b><small>${RAID_R[t][0] ? `<img src="${iconURL('fu')}" alt="灵符">${RAID_R[t][0]}` : ''}<img src="${iconURL('yu')}" alt="玉屑">${RAID_R[t][1]}${RAID_R[t][2] ? `<br><img src="${iconURL('sou')}" alt="御魂">${RAID_R[t][2]}★` : ''}</small></span>`).join('')}</div>
     <div class="tip" style="margin-top:8px">每天换一只凶神。奖励按当天打得最好的那一次算，每一档当天只给一次。</div>`; }
 
 /* ---------- 演武场：跟别的契主的阵容打，按积分排段位 ---------- */
@@ -30,6 +31,8 @@ function endArena(i, win) { const A = S.arena, st = arenaFoe(i), t0 = arenaTier(
   S.fu += out.fu; S.yu += out.yu; out.ups = addExp(out.exp); save3(); return out; }
 function chalArena() { const A = S.arena, t = arenaTier(A.r), nx = ARENA_T[t + 1];
   return `${chBan('arena', '演武场', `${ARENA_N[t]}${nx ? ' · 到 ' + nx + ' 分升「' + ARENA_N[t + 1] + '」' : ''} · 今天还能打 ${A.left} 场`, `${A.r}<s>分</s>`)}
+    <div class="ald">${ARENA_N.map((n, i) => `<span class="${i < t ? 'on' : i === t ? 'cur' : ''}"><b>${n}</b></span>`).join('')}</div>
+    <div class="rpb"><div><i style="width:${nx ? Math.max(0, Math.min(100, (A.r - (t ? ARENA_T[t] : 1000)) / (nx - (t ? ARENA_T[t] : 1000)) * 100)) : 100}%"></i></div><small>${nx ? `${A.r} / ${nx} 分` : '到顶了'}</small></div>
     ${[0, 1, 2].map(i => { const f = arenaFoe(i); return `<button class="stg cur" data-a="arena" data-i="${i}" ${A.left > 0 ? '' : 'disabled'}><i class="no">${['弱', '平', '强'][i]}</i><span><b>${f.who}</b><small>${f.R} 分 · ${f.lv} 级 · 赢了 +${f.gain} 分</small></span><span class="tk">${f.team.map(x => `<img src="${tokenURL3(x.k)}" alt="">`).join('')}</span></button>`; }).join('')}
     <div class="acts" style="margin-top:10px"><button class="btn" data-a="arenanew">换一批对手</button></div>
     <div class="tip" style="margin-top:10px">赢了加分，给灵符和玉屑；输了只扣 8 分。升到新段位送灵符和御魂；每天按段位另发一份（${ARENA_N[t]}：灵符 ${1 + Math.floor(t / 2)}、玉屑 ${30 + 20 * t}）。</div>`; }

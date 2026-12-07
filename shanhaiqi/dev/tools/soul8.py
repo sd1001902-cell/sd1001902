@@ -19,7 +19,7 @@ async def main():
         await pg.click('[data-a=soulauto]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_card1.png')
         await pg.click('[data-a=soulslot][data-s="0"]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_pick.png')
         await pg.click('.sor .so'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/s_one.png')
-        await pg.click('[data-a=soulup][data-n="5"]'); await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + '/s_up.png')
+        await pg.click('.ups [data-a=soulup]:nth-child(2)'); await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + '/s_up.png')
         await pg.click('[data-a=soulback]'); await pg.wait_for_timeout(200); await pg.click('[data-a=soulback]'); await pg.wait_for_timeout(200); await pg.click('[data-a=close]')
         # 相柳之渊：打第一层，再扫荡十次
         await pg.evaluate("(()=>{TAB='chal';CHT=null;render()})()"); await pg.wait_for_timeout(300); await pg.screenshot(path=OUT + '/s_menu.png')

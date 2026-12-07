@@ -71,6 +71,17 @@ function iconURL(n, S = 44) {
       c.fillStyle = H3.mo; c.beginPath(); c.moveTo(-7, 18); c.lineTo(-7, 5); c.quadraticCurveTo(0, -5, 7, 5); c.lineTo(7, 18); c.fill();
       glow(0, 10, 9, 'rgba(240,200,110,.9)'); yunqi(0, 9, 3.6, 0, 1, 'rgba(255,240,200,.9)', 1, 1);
     },
+    yu() { // 玉屑：几片碎玉
+      glow(0, 0, 19, 'rgba(120,210,170,.4)');
+      for (const [x, y, s, r] of [[-7, 4, 1.25, -.3], [7, -5, 1.1, .4], [6, 10, .85, .1], [-4, -10, .8, -.6]]) { c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = lgrad(-6, -6, 6, 6, [[0, '#e2f7ea'], [.5, '#63b59b'], [1, '#1c4f43']]); c.beginPath(); c.moveTo(0, -8 * s); c.lineTo(6 * s, -1 * s); c.lineTo(2.5 * s, 8 * s); c.lineTo(-5 * s, 4 * s); c.lineTo(-6 * s, -3 * s); c.closePath(); c.fill(); c.strokeStyle = 'rgba(239,246,236,.85)'; c.lineWidth = .9; c.stroke(); c.restore(); }
+    },
+    sou() { // 御魂：一枚朱红的玉璧
+      glow(0, 0, 21, 'rgba(220,80,50,.45)'); c.fillStyle = rgrad(0, -2, 2, 17, [[0, '#30241c'], [.42, '#30241c'], [.48, '#c8402a'], [.9, '#e0603a'], [1, '#120d0a']]); c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fill(); c.strokeStyle = H3.jinL; c.lineWidth = 1.3; c.stroke(); c.strokeStyle = 'rgba(239,213,140,.65)'; c.lineWidth = .9; c.beginPath(); c.arc(0, 0, 7.5, 0, TAU); c.stroke();
+    },
+    ri() { // 今日：一轮日头，底下两笔云
+      glow(0, -4, 21, 'rgba(244,116,52,.5)'); c.fillStyle = rgrad(-3, -8, 1, 15, [[0, '#f6804a'], [.7, '#d03e24'], [1, '#a62816']]); c.beginPath(); c.arc(0, -5, 12, 0, TAU); c.fill(); c.strokeStyle = H3.jinL; c.lineWidth = 1; c.stroke();
+      yunqi(-8, 11, 5, -1.2, 1, 'rgba(244,236,217,.95)', 1.7, 2.2); yunqi(9, 13, 4.2, -1.8, -1, 'rgba(244,236,217,.95)', 1.5, 2);
+    },
   })[n]());
   return ICON_CACHE[n] = cv.toDataURL();
 }

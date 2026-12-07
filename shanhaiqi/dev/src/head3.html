@@ -145,7 +145,7 @@ button:disabled{cursor:default}
 .rs{width:86%;padding:16px 16px 14px;text-align:center;color:var(--ink);background:var(--bo) var(--tex-silk);border:1px solid var(--jinL);box-shadow:0 0 0 3px #0c0907,0 0 0 4px var(--jinD),0 12px 40px #000;animation:pop .25s}
 .rs .big{display:inline-block;width:78px;height:78px;font:56px/78px var(--T);color:#fff3d6;background:var(--zhu);box-shadow:inset 0 0 0 3px var(--zhuD),inset 0 0 0 5px rgba(239,213,140,.75);transform:rotate(-5deg);margin-bottom:6px}.rs .big.lose{background:#4a4035;box-shadow:inset 0 0 0 3px #2a231c,inset 0 0 0 5px rgba(239,213,140,.4)}
 .rs h4{font:15px var(--T);font-weight:400;color:#5a4632;margin-bottom:6px}
-.dm{display:flex;align-items:center;gap:7px;margin:4px 0;font-size:12px}.dm img{width:27px;height:27px}.dm .b{flex:1;height:9px;background:rgba(60,40,20,.16)}.dm .b i{display:block;height:100%;background:linear-gradient(90deg,var(--zhuD),var(--zhuL))}.dm span{width:46px;text-align:right}
+.dm{display:flex;align-items:center;gap:7px;margin:4px 0;font-size:12px}.dm img{width:27px;height:27px}.dm .b{flex:1;height:9px;display:flex;background:rgba(60,40,20,.16)}.dm .b i{display:block;height:100%;background:linear-gradient(90deg,var(--zhuD),var(--zhuL))}.dm .b u{display:block;height:100%;background:linear-gradient(90deg,#2f7f6a,#63b59b)}.dm span{min-width:46px;text-align:right}.dm em{width:26px;font:13px/1 var(--T);font-style:normal;color:var(--zhuD)}.dm.top b{color:var(--zhuD)}.dm.top .b{height:12px}
 .rs .btns{display:flex;gap:8px;margin-top:12px}.rs .btn{font-size:18px}
 #toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:60;max-width:86%;padding:9px 14px;background:rgba(12,9,7,.94);border:1px solid var(--jin);color:var(--jinL);font:15px/1.35 var(--T);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
 
@@ -255,6 +255,8 @@ button:disabled{cursor:default}
 .page.pb{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 /* 讨伐、演武、山海游 */
 .rdb{display:flex;gap:12px;margin-bottom:10px}.rdb .card{flex:none;width:38%;align-self:flex-start}.rdb>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.rdb p{font-size:12.5px;line-height:1.55}.rdb p.big{font:19px/1.2 var(--T);color:var(--jinL)}.rdb p.big b{font:30px/1 var(--T);font-weight:400;color:#fff3d6}.rdb .btn{flex:none;margin-top:auto}
+.rpb{margin:10px 2px 9px}.rpb>div{position:relative;height:10px;background:#120d0a;border:1px solid var(--jinD)}.rpb i{display:block;height:100%;background:linear-gradient(90deg,var(--zhuD),var(--zhuL))}.rpb s{position:absolute;top:-4px;width:2px;height:16px;margin-left:-1px;background:var(--jinD)}.rpb s.on{background:var(--jinL);box-shadow:0 0 5px var(--jinL)}.rpb small{display:block;margin-top:6px;font-size:11px;color:var(--mute);text-align:center}
+.rdt img{width:13px;height:13px;margin:0 1px 0 3px;vertical-align:-2px}.ald{display:flex;gap:5px;margin-bottom:2px}.ald span{flex:1;min-width:0;padding:6px 0 12px;display:flex;justify-content:center;background:#241b16;clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);opacity:.55}.ald b{writing-mode:vertical-rl;font:14px/1 var(--T);font-weight:400;letter-spacing:1px;color:var(--mute)}.ald span.on{opacity:1;background:var(--jinD)}.ald span.on b{color:#fff3d6}.ald span.cur{opacity:1;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}.ald span.cur b{color:#fff3d6}
 .rdt{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.rdt span{padding:5px 0 4px;text-align:center;background:#120d0a;border:1px solid rgba(201,162,75,.3);opacity:.75}.rdt b{display:block;font:15px/1.2 var(--T);font-weight:400;color:var(--jinL)}.rdt small{display:block;font-size:9.5px;line-height:1.35;color:var(--mute)}
 .rdt span.on{opacity:1;background:var(--zhuD);border-color:var(--jinL)}.rdt span.on small{color:#f4dcc0}
 .rgn{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-bottom:9px}.rgn i{height:24px;font:13px/22px var(--T);font-style:normal;text-align:center;color:var(--mute);background:#120d0a;border:1px solid rgba(201,162,75,.3)}.rgn i.on{color:#f4ecd9;background:var(--lv);border-color:var(--lv)}.rgn i.cur{color:#fff3d6;background:var(--zhu);border-color:var(--jinL)}.rgn i.e,.rgn i.b{color:var(--jinL)}
@@ -281,6 +283,11 @@ button:disabled{cursor:default}
 .upt b{padding:8px 4px 7px;writing-mode:vertical-rl;font:26px/1.15 var(--T);font-weight:400;letter-spacing:3px;color:#5c120a;background:linear-gradient(135deg,#fff3c4,#efd58c 35%,#c9902b 60%,#f6e2a0);box-shadow:inset 0 0 0 1px #7c2014,0 3px 8px #000a}
 .upt i{padding:3px 6px;font:14px/1 var(--T);font-style:normal;color:#f4ecd9;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}.upt small{font-size:10.5px;color:#f4ecd9;text-shadow:0 1px 3px #000;writing-mode:vertical-rl}
 .pool small em{font:15px var(--T);font-style:normal;color:var(--jinL);margin:0 2px}.altar .pool small{display:block;line-height:1.7;padding:0 8px}
+/* 御魂强化的三个按钮；今日清单 */
+.ups{display:flex;gap:7px;margin:-2px 0 10px}.ups .hb.up{flex:1;padding:6px 4px;font-size:16px}
+.td{display:flex;align-items:center;gap:9px;margin-bottom:7px;padding:6px 8px;background:var(--xuan2) var(--tex-lacq2);border:1px solid rgba(201,162,75,.3);box-shadow:inset 0 0 0 2px #120d0a}
+.td img{flex:none;width:56px;height:42px;object-fit:contain;border:1px solid var(--jinD);background:#120d0a}.td span{flex:1;min-width:0}.td b{display:block;font:19px/1.15 var(--T);font-weight:400;color:var(--txt)}.td small{font-size:11px;color:var(--mute)}
+.td .hb{height:34px;min-width:46px;font-size:16px}.td.done{opacity:.55}
 </style>
 </head>
 <body>
