@@ -282,7 +282,8 @@ function soulUp(id, rnd = Math.random) { const p = S.souls.find(q => q.id === id
 const soulWorth = p => p.star * 3 + Math.round((p.inv || 0) * .7);   // 化掉：按星给一点，强化花掉的玉屑还七成
 function soulBreak(ids) { let yu = 0; S.souls = S.souls.filter(p => { if (ids.includes(p.id) && !p.on) { yu += soulWorth(p); return false; } return true; }); S.yu += yu; save3(); return yu; }   // 化掉：还成玉屑
 // 掉 n 件：星级在 lo 到 hi 之间，偏低；包满了就把最差的没穿的化掉
-function dropSouls(n, lo, hi, rnd = Math.random, want) { const out = []; for (let i = 0; i < n; i++) { const p = newSoul(Math.max(1, Math.min(6, rnd() < .68 ? lo : hi)), rnd, want && i === 0 ? want : null); S.souls.push(p); out.push(p); }
+// pHi：出高的那一档的机会，不写就是三成二
+function dropSouls(n, lo, hi, rnd = Math.random, want, pHi = .32) { const out = []; for (let i = 0; i < n; i++) { const p = newSoul(Math.max(1, Math.min(6, rnd() < 1 - pHi ? lo : hi)), rnd, want && i === 0 ? want : null); S.souls.push(p); out.push(p); }
   while (S.souls.length > SOUL_CAP) { const L = S.souls.filter(p => !p.on && !out.includes(p)); if (!L.length) break; const w = L.reduce((a, b) => a.star * 10 + a.lv <= b.star * 10 + b.lv ? a : b); S.yu += soulWorth(w); S.souls.splice(S.souls.indexOf(w), 1); } return out; }
 const soulsTxt = L => L && L.length ? '御魂 ' + L.map(p => SOULS[p.set][0] + '★' + p.star).join('、') : '';
 const starAt = p => Math.max(1, Math.min(6, Math.ceil((p - 2) / 2.2)));   // 进度（打到第几章）对应该掉几星
@@ -295,12 +296,12 @@ function grantSouls() { const p = S.main / 10, ks = S.team.map(t => t.k).concat(
 // 试玩、测试用：给手里每一只都配一套标准御魂
 function gearAll(star, lv) { S.souls = []; for (const k of Object.keys(S.own)) suitUp(k, star, lv); S.soulGift = 1; S.seen.intro = 1; save3(); }
 /* ---------- 御魂副本：相柳之渊，十层。层数越高掉的星越高；能指定求哪一种 ---------- */
-const SOUL_FN = 10, soulOpenAt = f => SOUL_OPEN + f * 13, SOUL_STAR = [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6], [6, 6]];
+const SOUL_FN = 10, soulOpenAt = f => SOUL_OPEN + f * 13, SOUL_STAR = [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6, .2], [5, 6, .4]];   // 每层掉 [低的星, 高的星, 出高的那一档的机会（不写是三成二）]。六星：第九层两成、第十层四成，其余是五星（用户 12-07：六星不能到第十层就必出，机会往上提，最多四成）
 const SOUL_MUL = [.9, 2.4, 2.8, 3.6, 6.79, 8.07, 8.08, 7.91, 5.31, 5.78];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
 function soulStage(f) { const r = rng(f * 71 + 5), adv = Math.min(4, Math.floor(f / 2)), pool = ALL_MON.slice(f * 4, f * 4 + 26);
   const team = [{ k: 'xiangliu', row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, pool), flankOf(r, f < 3 ? 1 : 2, pool)).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { sf: f, boss: 1, lv: 28 + f * 7, title: `相柳之渊 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: SOUL_MUL[f], hpx: 1.8, star: SOUL_STAR[f], yu: 20 + f * 8 }; }
 function winSoul(f) { if (S.stry < 1) return null; S.stry--; const st = soulStage(f), first = f === S.soulF; if (first) { S.soulF++; S.fu += 5; } S.yu += st.yu;
-  const out = { first, exp: 30 + f * 20, fu: first ? 5 : 0, hun: 0, mats: {}, yu: st.yu, souls: dropSouls(first ? 4 : 2, st.star[0], st.star[1], Math.random, S.soulWant) }; out.ups = addExp(out.exp); save3(); return out; }
+  const out = { first, exp: 30 + f * 20, fu: first ? 5 : 0, hun: 0, mats: {}, yu: st.yu, souls: dropSouls(first ? 4 : 2, st.star[0], st.star[1], Math.random, S.soulWant, st.star[2]) }; out.ups = addExp(out.exp); save3(); return out; }
 // 开御魂的时候送八件一星：一套丹粟、一套瑾瑜
 function soulGift() { if (S.soulGift) return null; S.soulGift = 1; const out = []; for (const set of ['dansu', 'jinyu']) for (let sl = 0; sl < 4; sl++) { const q = newSoul(1, Math.random, set, sl); S.souls.push(q); out.push(q); } S.yu += 200; save3(); return out; }

@@ -9,7 +9,7 @@ const sqSets = (cur, act, rec) => `<div class="want"><div class="wg w7"><button 
 const pct = v => (v * 100).toFixed(v < .0995 ? 1 : 0).replace(/\.0$/, '') + '%';
 const soulName = p => `${SOULS[p.set][0]} · ${SLOT_N[p.slot]}`, tierName = star => `${RAR_N[soulTier(star)]}品${star}星`;
 // 一层掉什么品级，写成带颜色的一句：「灵品～仙品（4～5★）」
-const dropTxt = ([a, b]) => { const t0 = soulTier(a), t1 = soulTier(b), tag = t => `<em style="color:${TIER_C[t]}">${RAR_N[t]}品</em>`; return `${tag(t0)}${t1 !== t0 ? '～' + tag(t1) : ''}（${a === b ? a : a + '～' + b}★）`; };
+const dropTxt = ([a, b, ph]) => { const t0 = soulTier(a), t1 = soulTier(b), tag = t => `<em style="color:${TIER_C[t]}">${RAR_N[t]}品</em>`; return a === b ? `${tag(t0)}（${a}★）` : b === 6 ? `${tag(t0)} ${a}★，${Math.round((ph || .32) * 100)}% 出${tag(t1)} 6★` : `${tag(t0)}～${tag(t1)}（${a}～${b}★）`; };
 const soulChip = (p, o = {}) => `<button class="so q${soulTier(p.star)}${o.sel ? ' sel' : ''}" data-a="soul" data-id="${p.id}" style="--sc:${SOULS[p.set][2]};--qc:${TIER_C[soulTier(p.star)]}" aria-label="${soulName(p)} ${tierName(p.star)}"><b>${SOULS[p.set][1]}</b><i>${RAR_N[soulTier(p.star)]}${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</button>`;
 // 圆牌本身，不带点击（放进别的按钮里用）
 const soulFace = (p, o = {}) => `<span class="so q${soulTier(p.star)}" style="--sc:${SOULS[p.set][2]};--qc:${TIER_C[soulTier(p.star)]}"><b>${SOULS[p.set][1]}</b><i>${RAR_N[soulTier(p.star)]}${p.star}★</i><u>${SLOT_N[p.slot]}</u>${p.lv ? `<em>+${p.lv}</em>` : ''}${o.who && p.on ? `<img src="${tokenURL3(p.on)}" alt="">` : ''}</span>`;
@@ -75,7 +75,7 @@ function chalSoul() {
     <div class="want"><span>求</span><div class="wg">${SOUL_K.map(k => `<button class="so${w === k ? ' sel' : ''}" data-a="soulwant" data-k="${k}" style="--sc:${SOULS[k][2]}" aria-label="求${SOULS[k][0]}"><b>${SOULS[k][1]}</b></button>`).join('')}</div></div>
     <div class="sob"><p><b>${SOULS[w][0]}</b>　两件：${set2(w)}<br>四件：${SOULS[w][4]}</p></div>
     <div class="lands">${fs.map(f => { const st = soulStage(f), done = f < top, can = S.main >= soulOpenAt(f); return `<div class="land"><i style="background:var(--zhuD)">${cnNum(f + 1)}</i><span><b>第${cnNum(f + 1)}层</b><small>${can ? `掉 ${dropTxt(st.star)} · 玉屑 ${st.yu}` : `主线打过「${mainStage(soulOpenAt(f) - 1).code}」以后开`}</small></span>${done ? `<button class="hb" data-a="soulsweep" data-fl="${f}" data-n="1" ${S.stry > 0 ? '' : 'disabled'}>扫荡</button><button class="hb" data-a="soulsweep" data-fl="${f}" data-n="10" ${S.stry > 0 ? '' : 'disabled'}>十次</button>` : `<button class="hb on" data-a="soulgo" data-fl="${f}" ${can && S.stry > 0 ? '' : 'disabled'}>${can ? '打' : '未开'}</button>`}</div>`; }).join('')}</div>
-    <div class="tip" style="margin-top:8px">层数越高，掉的品级越高：<em style="color:${TIER_C[0]}">一到三层凡品</em>，<em style="color:${TIER_C[1]}">三到七层灵品</em>，<em style="color:${TIER_C[2]}">七到九层仙品</em>，<em style="color:${TIER_C[3]}">九层十层神品</em>。每次掉两件：一件必是你求的那一种，另一件随缘。打过的层可以直接扫荡。</div>`;
+    <div class="tip" style="margin-top:8px">层数越高，掉的品级越高：<em style="color:${TIER_C[0]}">一到三层凡品</em>，<em style="color:${TIER_C[1]}">三到七层灵品</em>，<em style="color:${TIER_C[2]}">七到十层仙品</em>；<em style="color:${TIER_C[3]}">神品（六星）</em>只有九层、十层有机会出：九层两成，十层四成。每次掉两件：一件必是你求的那一种，另一件随缘。打过的层可以直接扫荡。</div>`;
 }
 function sweepSoul(f, n) { const got = []; let yu = 0, c = 0; while (c < n && S.stry > 0) { const o = winSoul(f); if (!o) break; got.push(...o.souls); yu += o.yu; c++; } return c ? { got, yu, c } : null; }
 // 第一次开御魂：送八件，说两句。老存档是按进度补发的，也说一声
