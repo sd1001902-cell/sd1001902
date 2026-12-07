@@ -285,7 +285,13 @@ button:disabled{cursor:default}
 .pv{position:relative;flex:1;min-width:0;padding:2px 0 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#120d0a;border:1px solid rgba(201,162,75,.3)}
 .pv img{width:32px;height:32px;display:block}.pv b{font:13.5px/1.15 var(--T);font-weight:400;color:var(--jinL)}.pv small{position:absolute;right:2px;top:1px;font:9px/1 var(--B);color:var(--mute)}
 .pv.on{border-color:var(--jinL);background:var(--xuan3);box-shadow:0 0 8px rgba(239,213,140,.35)}.pv.no img{filter:grayscale(1) brightness(.55)}.pv.no b{color:var(--mute)}
-/* 召唤：限时池 */
+/* 召唤：自选池 */
+.altar[data-a]{cursor:pointer}.altar .upc{position:absolute;right:10px;top:10px;height:30px;padding:0 10px;font-size:15px;background:rgba(15,11,9,.82)}
+.pkh{margin:12px 0 7px;font-size:12px;color:var(--mute)}.pkh b{margin-right:8px;font:18px/1 var(--T);font-weight:400;color:var(--jinL);letter-spacing:2px}
+.pkg{display:grid;gap:8px}.pkg.g4{grid-template-columns:repeat(4,1fr)}.pkg.g5{grid-template-columns:repeat(5,1fr);gap:6px}
+.pk{position:relative;display:block;padding:0;border:0;background:none;color:var(--mute)}.pk img{display:block;width:100%;aspect-ratio:5/7;box-shadow:0 0 0 1px #0c0907}
+.pk small{display:block;margin-top:5px;padding:2px 0;font:13px/1.2 var(--T);letter-spacing:1px}.pk i{position:absolute;left:0;top:0;padding:2px 4px;font:10.5px/1 var(--B);font-style:normal;color:#eadfc6;background:rgba(12,9,7,.86)}
+.pk.on{color:#fff3c4}.pk.on img{box-shadow:0 0 0 2px var(--jinL),0 0 0 4px var(--zhu)}.pk.on small{background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}
 .gch .seg{margin-bottom:0}.altar .upt{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .upt b{padding:8px 4px 7px;writing-mode:vertical-rl;font:26px/1.15 var(--T);font-weight:400;letter-spacing:3px;color:#5c120a;background:linear-gradient(135deg,#fff3c4,#efd58c 35%,#c9902b 60%,#f6e2a0);box-shadow:inset 0 0 0 1px #7c2014,0 3px 8px #000a}
 .upt i{padding:3px 6px;font:14px/1 var(--T);font-style:normal;color:#f4ecd9;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}.upt small{font-size:10.5px;color:#f4ecd9;text-shadow:0 1px 3px #000;writing-mode:vertical-rl}
@@ -3670,11 +3676,13 @@ function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'nu
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
 function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.max(S.tries, Math.min(G3.tryCap, S.tries + n * G3.tryDay)); S.stry = Math.max(S.stry, Math.min(G3.soulCap, S.stry + n * G3.soulDay)); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; S.raid = null; if (S.arena) { const A = S.arena, t = arenaTier(A.r); A.left = ARENA_TRY; A.seed++; if (S.main >= ARENA_OPEN) { S.fu += 1 + Math.floor(t / 2); S.yu += 30 + 20 * t; S.arenaT = 1; } } }
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
-// 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。现在只有一种：把每天的活动、挑战次数重置，能反复用（用户自己要的，试玩用）
+// 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。两种：一种把每天的活动、挑战次数重置，能反复用；一种给一千张灵符，一个存档只能用一次（记在 S.codes）。都是用户自己点名要的，试玩用
 const codeH = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return h; };
-const CODES3 = { 2488503972: 'day', 296998225: 'day' };
+const CODES3 = { 2488503972: 'day', 296998225: 'day', 2536070670: 'fu', 2475864874: 'fu' }, CODE_FU = 1000;
 // 重置的是：悬赏三张榜、讨伐、演武、山海游（这一趟走完了才重开，走到一半的不动）、相柳之渊和秘境的次数回到上限。免费抽、签到、挂机不动
-function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); if (CODES3[codeH(s)] !== 'day') return null; daily3();
+function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); const t = CODES3[codeH(s)]; if (!t) return null;
+  if (t === 'fu') { if (!S.codes) S.codes = {}; if (S.codes.fu) return { used: 1 }; S.codes.fu = 1; S.fu += CODE_FU; save3(); return { fu: CODE_FU }; }
+  daily3();
   S.bounty = [0, 0, 0]; S.raid = { best: 0, got: 0, left: RAID_TRY }; S.arena.left = ARENA_TRY; S.arena.seed++;
   const on = S.rogue && S.rogue.day === S.day, mid = !!on && !S.rogue.over; if (on && !mid) S.rogue = null;
   S.stry = Math.max(S.stry, G3.soulCap); S.tries = Math.max(S.tries, G3.tryCap); save3(); return { mid }; }
@@ -3692,10 +3700,17 @@ const idleRate = () => ({ exp: 30 + S.main * 9, fu: .15 + S.main * .0025, mat: 1
 function idlePending() { const h = Math.min(G3.idleCap, (now3() - S.idleT) / 36e5 * (S.set.fast ? 30 : 1)), r = idleRate(); return { h, exp: Math.floor(h * r.exp), fu: Math.floor(h * r.fu), mat: Math.floor(h * r.mat), yu: Math.floor(h * r.yu) }; }
 function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; S.idleT = now3(); S.fu += p.fu; S.yu += p.yu; p.mats = addMats(p.mat); p.ups = addExp(p.exp); save3(); return p; }
 /* ---------- 抽卡 ---------- */
-// 限时池：三天一换（照越南时间的零点）。主打一只神品、一只仙品，再加这只神品那一套流派里灵品、凡品的队友。
+// 自选池（原来是三天一换的限时池，用户 12-07 改的：「限时卡池换成自选卡池，自己可以选择」）。主打哪只神品、哪只仙品自己选（S.pick），随时能换；
+// 选的两只里有流派核心的话，那一套里灵品、凡品的队友也更容易出。没选过的号，先照原来轮到的那一期摆着（UP_LIST 只剩这一个用处）。
 // 各档的概率和常驻一样、保底通用；只是抽到神品时一半是主打的那只（歪了下一只神品必是它），抽到仙品时一半是主打的仙品，抽到灵、凡时三成半是那一套的队友
 const UP_DAYS = 3, UP_LIST = [['qiongqi', 'rushou'], ['dijiang', 'yinglong'], ['jinwu', 'zhurong'], ['luwu', 'goumang'], ['kui', 'yingzhao'], ['zhulong', 'luanniao'], ['fenghuang', 'zhurong'], ['qiongqi', 'zouwu'], ['dijiang', 'yuqiang'], ['jinwu', 'chenghuang'], ['luwu', 'kaiming'], ['kui', 'yinglong'], ['zhulong', 'zhurong'], ['fenghuang', 'yinglong']];   // 十四期一轮：七只神品各两期；仙品里两只核心（应龙、祝融）各出现三回
-function upNow() { const i = Math.floor(day3() / UP_DAYS), [god, xian] = UP_LIST[i % UP_LIST.length], p = PRESETS.find(x => x.god === god) || PRESETS.find(x => x.god === xian); return { i, god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [], left: (i + 1) * UP_DAYS * 864e5 - 7 * 36e5 - Date.now() }; }
+const PICK_G = () => Object.keys(G3.godW), PICK_X = () => POOL3.filter(k => BK[k].r === 2);
+function upNow() {
+  if (!S.pick || !G3.godW[S.pick.god] || !PICK_X().includes(S.pick.xian)) { const [god, xian] = UP_LIST[Math.floor(day3() / UP_DAYS) % UP_LIST.length]; S.pick = { god, xian }; }
+  const { god, xian } = S.pick, p = PRESETS.find(x => x.god === god) || PRESETS.find(x => x.god === xian);
+  return { god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [] };
+}
+function upPick(k) { upNow(); if (G3.godW[k]) S.pick.god = k; else if (PICK_X().includes(k)) S.pick.xian = k; else return false; save3(); return true; }
 function rollOne(rnd = Math.random, up = null) {
   if (S.pity.length < 3) S.pity[2] = 0;
   S.pity[0]++; S.pity[1]++; S.pity[2]++; S.pulls++;
@@ -5222,15 +5237,15 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 /* ---------- 召唤 ---------- */
 let GTAB = 'up';
 function pageGacha(m) {
-  const up = GTAB === 'up' ? upNow() : null, pv = up && (PRESETS.find(p => p.god === up.god) || PRESETS.find(p => p.god === up.xian)), lf = up ? Math.max(0, up.left) : 0, lft = lf >= 864e5 ? `${Math.floor(lf / 864e5)} 天 ${Math.floor(lf % 864e5 / 36e5)} 时` : `${Math.floor(lf / 36e5)} 时 ${Math.floor(lf % 36e5 / 6e4)} 分`;
-  m.innerHTML = `<div class="gch"><div class="seg"><button class="hb${up ? ' on' : ''}" data-a="gtab" data-k="up">限时</button><button class="hb${up ? '' : ' on'}" data-a="gtab" data-k="std">常驻</button></div>
-    <div class="altar"><canvas id="altCv"></canvas>${up ? `<div class="upt"><b>${BK[up.god].n}</b><i>限时</i><small>还剩 ${lft}</small></div><div class="pool"><small>抽到神品，一半是<em>${BK[up.god].n}</em>${S.upMiss ? '（上一只歪了，下一只神品必是它）' : '；歪了的话下一只神品必是它'}<br>抽到仙品，一半是<em>${BK[up.xian].n}</em>${pv ? `；「${pv.n}」这一套的队友也更容易出` : ''}</small></div>` : `<div class="pool"><small>神品只有七只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div>`}</div>
+  const up = GTAB === 'up' ? upNow() : null, pv = up && (PRESETS.find(p => p.god === up.god) || PRESETS.find(p => p.god === up.xian));
+  m.innerHTML = `<div class="gch"><div class="seg"><button class="hb${up ? ' on' : ''}" data-a="gtab" data-k="up">自选</button><button class="hb${up ? '' : ' on'}" data-a="gtab" data-k="std">常驻</button></div>
+    <div class="altar"${up ? ' data-a="uppick"' : ''}><canvas id="altCv"></canvas>${up ? `<div class="upt"><b>${BK[up.god].n}</b><i>自选</i></div><button class="hb upc" data-a="uppick">换一只</button><div class="pool"><small>抽到神品，一半是<em>${BK[up.god].n}</em>${S.upMiss ? '（上一只歪了，下一只神品必是它）' : '；歪了的话下一只神品必是它'}<br>抽到仙品，一半是<em>${BK[up.xian].n}</em>${pv ? `；「${pv.n}」这一套的队友也更容易出` : ''}</small></div>` : `<div class="pool"><small>神品只有七只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div>`}</div>
     <div class="rates">凡 69%　灵 25%　仙 5%　神 1%${up ? '（和常驻一样，保底通用）' : ''}<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶　<button class="hb" data-a="hun2fu" ${S.hun >= G3.hunFu ? '' : 'disabled'}>${G3.hunFu} 兽魂换 1 张符</button></div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1"${up ? ' data-up="1"' : ''}>免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1"${up ? ' data-up="1"' : ''} ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10"${up ? ' data-up="1"' : ''} ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
   onC(g, () => { c.fillStyle = lgrad(0, 0, 0, h, [[0, '#0d2230'], [.6, '#3a1612'], [1, '#17120f']]); c.fillRect(0, 0, w, h); glow(w / 2, h * .5, h * .6, 'rgba(240,150,60,.4)');
     for (let i = 0; i < 9; i++) yunqi(20 + i * (w - 40) / 8, h * .9, 9, i % 2 ? 2 : -1.2, i % 2 ? -1 : 1, 'rgba(239,213,140,.5)', 2, 2.2);
-    if (up) {   // 限时：主打的神品一张大的在正中，身后一圈金芒；仙品斜在左下，这一套的队友排在右边
+    if (up) {   // 自选：主打的神品一张大的在正中，身后一圈金芒；仙品斜在左下，这一套的队友排在右边
       const gx = w * .5, gy = h * .43, gw = Math.min(w * .44, h * .48), gh = gw * 1.4; glow(gx, gy, h * .62, 'rgba(255,196,90,.5)'); c.save(); c.translate(gx, gy); c.strokeStyle = 'rgba(255,214,130,.28)'; c.lineWidth = 2; for (let i = 0; i < 36; i++) { c.rotate(TAU / 36); c.beginPath(); c.moveTo(gw * .5, 0); c.lineTo(i % 2 ? h * .62 : h * .82, 0); c.stroke(); } c.restore();
       const xw = gw * .62, xh = xw * 1.4; c.save(); c.translate(gx - gw * .74, gy + gh * .16); c.rotate(-.12); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.drawImage(cardCanvas3(up.xian), -xw / 2, -xh / 2, xw, xh); c.restore();
       up.mates.slice(0, 5).forEach((k, i) => { const im = new Image(); im.onload = () => { if (!cv.isConnected) return; const s2 = Math.min(40, h * .12), x = gx + gw * .78 - s2 / 2, y = gy - gh * .42 + i * (s2 + 5); g.drawImage(im, x, y, s2, s2); }; im.src = tokenURL3(k); });
@@ -5238,6 +5253,15 @@ function pageGacha(m) {
     else for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
 const CORES = Object.keys(G3.godW);
+// 自选池挑哪一只：神品七张、仙品十张都摆出来，点哪张就是哪张（不用再点确定），底下写它是哪一套的核心、还是通用
+function openPick() {
+  const up = upNow(), tag = k => { const p = PRESETS.find(x => x.god === k); return p ? p.n : BOND_WILD.includes(k) ? '通用' : ''; };
+  const cd = k => { const on = k === up.god || k === up.xian; return `<button class="pk${on ? ' on' : ''}" data-a="pick" data-k="${k}"><img src="${cardURL3(k)}" alt="${BK[k].n}">${S.own[k] ? '' : '<i>未得</i>'}<small>${tag(k) || (on ? '选中' : '&nbsp;')}</small></button>`; };
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">自选</div>
+    <p class="pkh"><b>神品</b>抽到神品，一半是选的这只</p><div class="pkg g4">${PICK_G().map(cd).join('')}</div>
+    <p class="pkh"><b>仙品</b>抽到仙品，一半是选的这只</p><div class="pkg g5">${PICK_X().map(cd).join('')}</div></div><button class="x" data-a="close">就这样</button></div>`;
+  $('#sheet').classList.add('on');
+}
 // 抽到神品：先单独亮一下——大卡片、转着的金芒，点一下再看这一抽的全部
 let GODQ = null;
 function showPull(res) {
@@ -5409,7 +5433,7 @@ document.addEventListener('click', e => {
   else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); if (d.k === 'bgm') tune(); openSet(); }
   else if (a === 'exp') { $('#savebox').value = JSON.stringify(S); $('#savebox').select(); toast('存档在框里了，全选复制走'); }
   else if (a === 'imp') { try { const x = JSON.parse($('#savebox').value); if (x.v !== 3) throw 0; localStorage.setItem(SAVE3, JSON.stringify(x)); load3(); closeSheet(); render(); toast('存档读进来了'); } catch (err) { toast('这段存档读不了'); } }
-  else if (a === 'code') { const r = redeem3($('#codebox').value); if (!r) return toast('这个码不对'); BZ = null; closeSheet(); render(); SND.play('coin'); toast(`每天的次数重置了：悬赏三张榜、讨伐、演武${r.mid ? '' : '、山海游'}重新开，相柳之渊 ${S.stry} 次、秘境 ${S.tries} 次${r.mid ? '。山海游这一趟还没走完，没动' : ''}`, 6500); }
+  else if (a === 'code') { const r = redeem3($('#codebox').value); if (!r) return toast('这个码不对'); if (r.used) return toast('这个码用过了，一个号只能用一次'); BZ = null; closeSheet(); render(); SND.play('coin'); if (r.fu) return toast(`灵符 +${r.fu}，现在 ${S.fu} 张`, 5000); toast(`每天的次数重置了：悬赏三张榜、讨伐、演武${r.mid ? '' : '、山海游'}重新开，相柳之渊 ${S.stry} 次、秘境 ${S.tries} 次${r.mid ? '。山海游这一趟还没走完，没动' : ''}`, 6500); }
   else if (a === 'reset') { if (el.dataset.sure) { localStorage.removeItem(SAVE3); load3(); closeSheet(); TAB = 'home'; render(); intro(); } else { el.dataset.sure = 1; el.textContent = '再点一下确认'; } }
   else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.yu ? '　玉屑 +' + p.yu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
   else if (a === 'gofree') { TAB = 'gacha'; render(); }
@@ -5423,6 +5447,8 @@ document.addEventListener('click', e => {
     if (!bits.length) return toast('没有能收、能扫的了'); SND.play('coin'); render(); openToday(); toast(bits.join('；')); }
   else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else if (S.mainH < MAIN_N) enter('mainh', mainHellStage(S.mainH)); else { TAB = 'chal'; render(); } }
   else if (a === 'gtab') { GTAB = d.k; render(); }
+  else if (a === 'uppick') openPick();
+  else if (a === 'pick') { const y = $('#sheet .bd').scrollTop; if (upPick(d.k)) { openPick(); $('#sheet .bd').scrollTop = y; } }
   else if (a === 'pull') { const res = pull3(+d.n, !!d.free, d.up ? upNow() : null); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }
   else if (a === 'ch') { CHV = +d.i; MSEL = -1; render(); }
   else if (a === 'stage') { if (d.h === '1') enter('mainh', mainHellStage(+d.i)); else enter('main', mainStage(+d.i)); }

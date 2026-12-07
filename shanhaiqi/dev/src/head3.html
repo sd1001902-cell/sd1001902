@@ -285,7 +285,13 @@ button:disabled{cursor:default}
 .pv{position:relative;flex:1;min-width:0;padding:2px 0 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#120d0a;border:1px solid rgba(201,162,75,.3)}
 .pv img{width:32px;height:32px;display:block}.pv b{font:13.5px/1.15 var(--T);font-weight:400;color:var(--jinL)}.pv small{position:absolute;right:2px;top:1px;font:9px/1 var(--B);color:var(--mute)}
 .pv.on{border-color:var(--jinL);background:var(--xuan3);box-shadow:0 0 8px rgba(239,213,140,.35)}.pv.no img{filter:grayscale(1) brightness(.55)}.pv.no b{color:var(--mute)}
-/* 召唤：限时池 */
+/* 召唤：自选池 */
+.altar[data-a]{cursor:pointer}.altar .upc{position:absolute;right:10px;top:10px;height:30px;padding:0 10px;font-size:15px;background:rgba(15,11,9,.82)}
+.pkh{margin:12px 0 7px;font-size:12px;color:var(--mute)}.pkh b{margin-right:8px;font:18px/1 var(--T);font-weight:400;color:var(--jinL);letter-spacing:2px}
+.pkg{display:grid;gap:8px}.pkg.g4{grid-template-columns:repeat(4,1fr)}.pkg.g5{grid-template-columns:repeat(5,1fr);gap:6px}
+.pk{position:relative;display:block;padding:0;border:0;background:none;color:var(--mute)}.pk img{display:block;width:100%;aspect-ratio:5/7;box-shadow:0 0 0 1px #0c0907}
+.pk small{display:block;margin-top:5px;padding:2px 0;font:13px/1.2 var(--T);letter-spacing:1px}.pk i{position:absolute;left:0;top:0;padding:2px 4px;font:10.5px/1 var(--B);font-style:normal;color:#eadfc6;background:rgba(12,9,7,.86)}
+.pk.on{color:#fff3c4}.pk.on img{box-shadow:0 0 0 2px var(--jinL),0 0 0 4px var(--zhu)}.pk.on small{background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}
 .gch .seg{margin-bottom:0}.altar .upt{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .upt b{padding:8px 4px 7px;writing-mode:vertical-rl;font:26px/1.15 var(--T);font-weight:400;letter-spacing:3px;color:#5c120a;background:linear-gradient(135deg,#fff3c4,#efd58c 35%,#c9902b 60%,#f6e2a0);box-shadow:inset 0 0 0 1px #7c2014,0 3px 8px #000a}
 .upt i{padding:3px 6px;font:14px/1 var(--T);font-style:normal;color:#f4ecd9;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL)}.upt small{font-size:10.5px;color:#f4ecd9;text-shadow:0 1px 3px #000;writing-mode:vertical-rl}

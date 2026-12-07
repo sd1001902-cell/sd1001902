@@ -1,5 +1,8 @@
 # 兑换码：把每天的次数用光 → 填错的码没反应 → 填对的码（汉字、拼音、带空格横杠的写法）都回满；山海游走到一半的不动
-import asyncio, sys
+import asyncio, sys, json, os
+# 码不写在这份脚本里（脚本会跟着上公开仓库）：从工程根上的 codes.json 读，那个文件不上仓库
+CODES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'codes.json'), encoding='utf8'))
+DAY, DAYPY = CODES['day']
 from playwright.async_api import async_playwright
 OUT = '/home/claude/shq3/out'
 USED = """() => { S.bounty = [1, 1, 1]; S.raid = { best: 3.2, got: 3, left: 0 }; S.arena.left = 0; S.stry = 0; S.tries = 2; S.free = 0; save3(); }"""
@@ -25,14 +28,14 @@ async def main():
             s = await use('随便写的'); print(tag, '错码', s)
             if s['b'] != '111' or s['raid'][0] != 0 or s['stry'] != 0 or '不对' not in s['toast'] or not s['sheet']: bad.append((tag, '错码不该生效', s))
             await pg.screenshot(path=f'{OUT}/c{tag}_bad.png')
-            s = await use('再来一天'); print(tag, '汉字', s); await pg.screenshot(path=f'{OUT}/c{tag}_ok.png')
+            s = await use(DAY); print(tag, '汉字', s); await pg.screenshot(path=f'{OUT}/c{tag}_ok.png')
             if not (s['b'] == '000' and s['raid'] == [2, 0, 0] and s['ar'] == 5 and s['rg'] is None and s['stry'] == 60 and s['tries'] == 30 and s['free'] == 0 and s['fu'] == fu0 and not s['sheet']): bad.append((tag, '汉字码', s))
             # 二：山海游走到一半，用拼音、带空格和横杠、小写，按键盘上的完成
             await pg.evaluate(USED); await pg.evaluate("rogueNew(); S.rogue.node = 3; save3(); render()")
-            s = await use(' zai-lai yi tian ', enter=True); print(tag, '拼音', s)
+            s = await use(' ' + DAYPY[:3] + '-' + DAYPY[3:6] + ' ' + DAYPY[6:8] + ' ' + DAYPY[8:] + ' ', enter=True); print(tag, '拼音', s)
             if not (s['b'] == '000' and s['raid'][0] == 2 and s['ar'] == 5 and s['rg'] == [3, 0] and s['stry'] == 60 and s['tries'] == 30 and '没动' in s['toast']): bad.append((tag, '拼音码', s))
             # 三：没出发过山海游、次数本来就多的，不会被改少；连着用两回
-            await pg.evaluate("() => { S.rogue = null; S.stry = 60; S.tries = 30; save3(); }"); s = await use('再来一天'); s = await use('ZAILAIYITIAN')
+            await pg.evaluate("() => { S.rogue = null; S.stry = 60; S.tries = 30; save3(); }"); s = await use(DAY); s = await use(DAYPY.upper())
             if not (s['rg'] is None and s['stry'] == 60 and s['tries'] == 30): bad.append((tag, '连用', s))
             # 四：重置以后各玩法真的能再进
             await pg.evaluate("TAB = 'chal'; CHT = null; render()"); await pg.wait_for_timeout(400); await pg.screenshot(path=f'{OUT}/c{tag}_chal.png')

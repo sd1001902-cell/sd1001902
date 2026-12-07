@@ -26,11 +26,13 @@ function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'nu
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
 function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.max(S.tries, Math.min(G3.tryCap, S.tries + n * G3.tryDay)); S.stry = Math.max(S.stry, Math.min(G3.soulCap, S.stry + n * G3.soulDay)); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; S.raid = null; if (S.arena) { const A = S.arena, t = arenaTier(A.r); A.left = ARENA_TRY; A.seed++; if (S.main >= ARENA_OPEN) { S.fu += 1 + Math.floor(t / 2); S.yu += 30 + 20 * t; S.arenaT = 1; } } }
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
-// 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。现在只有一种：把每天的活动、挑战次数重置，能反复用（用户自己要的，试玩用）
+// 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。两种：一种把每天的活动、挑战次数重置，能反复用；一种给一千张灵符，一个存档只能用一次（记在 S.codes）。都是用户自己点名要的，试玩用
 const codeH = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return h; };
-const CODES3 = { 2488503972: 'day', 296998225: 'day' };
+const CODES3 = { 2488503972: 'day', 296998225: 'day', 2536070670: 'fu', 2475864874: 'fu' }, CODE_FU = 1000;
 // 重置的是：悬赏三张榜、讨伐、演武、山海游（这一趟走完了才重开，走到一半的不动）、相柳之渊和秘境的次数回到上限。免费抽、签到、挂机不动
-function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); if (CODES3[codeH(s)] !== 'day') return null; daily3();
+function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); const t = CODES3[codeH(s)]; if (!t) return null;
+  if (t === 'fu') { if (!S.codes) S.codes = {}; if (S.codes.fu) return { used: 1 }; S.codes.fu = 1; S.fu += CODE_FU; save3(); return { fu: CODE_FU }; }
+  daily3();
   S.bounty = [0, 0, 0]; S.raid = { best: 0, got: 0, left: RAID_TRY }; S.arena.left = ARENA_TRY; S.arena.seed++;
   const on = S.rogue && S.rogue.day === S.day, mid = !!on && !S.rogue.over; if (on && !mid) S.rogue = null;
   S.stry = Math.max(S.stry, G3.soulCap); S.tries = Math.max(S.tries, G3.tryCap); save3(); return { mid }; }
@@ -48,10 +50,17 @@ const idleRate = () => ({ exp: 30 + S.main * 9, fu: .15 + S.main * .0025, mat: 1
 function idlePending() { const h = Math.min(G3.idleCap, (now3() - S.idleT) / 36e5 * (S.set.fast ? 30 : 1)), r = idleRate(); return { h, exp: Math.floor(h * r.exp), fu: Math.floor(h * r.fu), mat: Math.floor(h * r.mat), yu: Math.floor(h * r.yu) }; }
 function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; S.idleT = now3(); S.fu += p.fu; S.yu += p.yu; p.mats = addMats(p.mat); p.ups = addExp(p.exp); save3(); return p; }
 /* ---------- 抽卡 ---------- */
-// 限时池：三天一换（照越南时间的零点）。主打一只神品、一只仙品，再加这只神品那一套流派里灵品、凡品的队友。
+// 自选池（原来是三天一换的限时池，用户 12-07 改的：「限时卡池换成自选卡池，自己可以选择」）。主打哪只神品、哪只仙品自己选（S.pick），随时能换；
+// 选的两只里有流派核心的话，那一套里灵品、凡品的队友也更容易出。没选过的号，先照原来轮到的那一期摆着（UP_LIST 只剩这一个用处）。
 // 各档的概率和常驻一样、保底通用；只是抽到神品时一半是主打的那只（歪了下一只神品必是它），抽到仙品时一半是主打的仙品，抽到灵、凡时三成半是那一套的队友
 const UP_DAYS = 3, UP_LIST = [['qiongqi', 'rushou'], ['dijiang', 'yinglong'], ['jinwu', 'zhurong'], ['luwu', 'goumang'], ['kui', 'yingzhao'], ['zhulong', 'luanniao'], ['fenghuang', 'zhurong'], ['qiongqi', 'zouwu'], ['dijiang', 'yuqiang'], ['jinwu', 'chenghuang'], ['luwu', 'kaiming'], ['kui', 'yinglong'], ['zhulong', 'zhurong'], ['fenghuang', 'yinglong']];   // 十四期一轮：七只神品各两期；仙品里两只核心（应龙、祝融）各出现三回
-function upNow() { const i = Math.floor(day3() / UP_DAYS), [god, xian] = UP_LIST[i % UP_LIST.length], p = PRESETS.find(x => x.god === god) || PRESETS.find(x => x.god === xian); return { i, god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [], left: (i + 1) * UP_DAYS * 864e5 - 7 * 36e5 - Date.now() }; }
+const PICK_G = () => Object.keys(G3.godW), PICK_X = () => POOL3.filter(k => BK[k].r === 2);
+function upNow() {
+  if (!S.pick || !G3.godW[S.pick.god] || !PICK_X().includes(S.pick.xian)) { const [god, xian] = UP_LIST[Math.floor(day3() / UP_DAYS) % UP_LIST.length]; S.pick = { god, xian }; }
+  const { god, xian } = S.pick, p = PRESETS.find(x => x.god === god) || PRESETS.find(x => x.god === xian);
+  return { god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [] };
+}
+function upPick(k) { upNow(); if (G3.godW[k]) S.pick.god = k; else if (PICK_X().includes(k)) S.pick.xian = k; else return false; save3(); return true; }
 function rollOne(rnd = Math.random, up = null) {
   if (S.pity.length < 3) S.pity[2] = 0;
   S.pity[0]++; S.pity[1]++; S.pity[2]++; S.pulls++;
