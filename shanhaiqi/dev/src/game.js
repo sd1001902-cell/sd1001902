@@ -26,13 +26,13 @@ function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'nu
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
 function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.max(S.tries, Math.min(G3.tryCap, S.tries + n * G3.tryDay)); S.stry = Math.max(S.stry, Math.min(G3.soulCap, S.stry + n * G3.soulDay)); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; S.raid = null; if (S.arena) { const A = S.arena, t = arenaTier(A.r); A.left = ARENA_TRY; A.seed++; if (S.main >= ARENA_OPEN) { S.fu += 1 + Math.floor(t / 2); S.yu += 30 + 20 * t; S.arenaT = 1; } } }
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
-// 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。两种：一种把每天的活动、挑战次数重置，能反复用；一种给一千张灵符，一个存档只能用一次（记在 S.codes）。都是用户自己点名要的，试玩用
+// 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。用户 12-08 定的规矩：兑换码不给抽式神的灵符（以前给灵符的三个都停了），重置次数的码一天最多用一次（记在 S.codes.dayAt）
 const codeH = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return h; };
-const CODES3 = { 2488503972: 'day', 296998225: 'day', 2536070670: 'fu', 2475864874: 'fu', 2406282412: 'fu2', 201819671: 'fu2', 2488500650: 'fu3', 3763823561: 'fu3' }, CODE_FU = { fu: 1000, fu2: 2000, fu3: 2000 };   // fu2、fu3：用户 12-07、12-08 各要了一个两千抽的，都是一个存档一次
+const CODES3 = { 2488503972: 'day', 296998225: 'day', 2536070670: 'off', 2475864874: 'off', 2406282412: 'off', 201819671: 'off', 2488500650: 'off', 3763823561: 'off' };
 // 重置的是：悬赏三张榜、讨伐、演武、山海游（这一趟走完了才重开，走到一半的不动）、相柳之渊和秘境的次数回到上限。免费抽、签到、挂机不动
 function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); const t = CODES3[codeH(s)]; if (!t) return null;
-  if (CODE_FU[t]) { if (!S.codes) S.codes = {}; if (S.codes[t]) return { used: 1 }; S.codes[t] = 1; S.fu += CODE_FU[t]; save3(); return { fu: CODE_FU[t] }; }
-  daily3();
+  if (t === 'off') return { off: 1 };
+  daily3(); if (!S.codes) S.codes = {}; if (S.codes.dayAt === S.day) return { today: 1 }; S.codes.dayAt = S.day;
   S.bounty = [0, 0, 0]; S.raid = { best: 0, got: 0, left: RAID_TRY }; S.arena.left = ARENA_TRY; S.arena.seed++;
   const on = S.rogue && S.rogue.day === S.day, mid = !!on && !S.rogue.over; if (on && !mid) S.rogue = null;
   S.stry = Math.max(S.stry, G3.soulCap); S.tries = Math.max(S.tries, G3.tryCap); save3(); return { mid }; }

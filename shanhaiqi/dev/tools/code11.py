@@ -16,7 +16,8 @@ async def main():
             await pg.goto('file:///home/claude/shq3/dist/index.html?nointro=1'); await pg.wait_for_timeout(900)
             await pg.evaluate("""() => { S = newState(); S.main = 62; S.lv = 60; S.intro = 1; S.seen.intro = 1; S.soulGift = 1; S.soulF = 4; for (let i = 0; i < 16; i++) { S.seen['ch' + i] = 1; S.seen['bs' + i] = 1; } for (const k of ['qiongqi','zhulong','luwu','kui','fenghuang','dijiang','gudiao','dangkang','bifang','jiuwei','feiyi','suanyu','wenyao','zhuyan','xuangui']) S.own[k] = { adv: 3, sl: [3,3,3], yin: 0 }; S.team = [{k:'luwu',row:0,col:1},{k:'qiongqi',row:0,col:0},{k:'kui',row:0,col:2},{k:'zhulong',row:1,col:1},{k:'bifang',row:1,col:0},{k:'jiuwei',row:1,col:2}]; gearAll(4, 6); save3(); location.reload(); }""")
             await pg.wait_for_timeout(1300); await pg.evaluate("closeSheet(); say.next = null")
-            async def use(code, enter=False):
+            async def use(code, enter=False, keep=False):
+                if not keep: await pg.evaluate("if (S.codes) delete S.codes.dayAt")   # 一天只能用一次：测别的时候当作换了一天
                 await pg.evaluate("openSet()"); await pg.wait_for_timeout(250); await pg.fill('#codebox', code)
                 if enter: await pg.press('#codebox', 'Enter')
                 else: await pg.click('#sheet [data-a=code]')
@@ -47,6 +48,9 @@ async def main():
             # 存档读回来还在
             await pg.reload(); await pg.wait_for_timeout(1000); s = await pg.evaluate(STATE)
             if not (s['b'] == '000' and s['raid'][0] == 2 and s['stry'] == 60): bad.append((tag, '读档', s))
+            # 五：同一天第二回不给用（读档以后也一样）
+            await pg.evaluate("closeSheet(); say.next = null"); await pg.evaluate(USED); s = await use(DAY, keep=True); print(tag, '同一天第二回', s); await pg.screenshot(path=f'{OUT}/c{tag}_twice.png')
+            if not (s['b'] == '111' and s['stry'] == 0 and '明天' in s['toast'] and s['sheet']): bad.append((tag, '同一天第二回不该生效', s))
             if errs: bad.append((tag, errs))
             await pg.close()
         await b.close(); print(bad or 'no errors')
