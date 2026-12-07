@@ -5,12 +5,22 @@ addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: '
     mv: [{ n: '龙吟', sh: 'col', mul: .75, add: { frz: 2 }, d: '一道水柱贯穿正对面一整列，全部冰冻。' },
       { n: '画江', sh: 'row', cd: 2, mul: 1, add: { frz: 2 }, d: '龙尾在地上一划，江水冲过一排，全部冰冻。' },
       { n: '大雨', sh: 'all', d: '大雨倾盆，敌方全体受伤；身上带冰的冰碎开，再挨一下。', fx(X, u, ts) { for (const d of ts) { const ice = !!d.st.frz; X.hit(u, d, .8, { ult: 1 }); if (ice && d.alive) X.hit(u, d, .45, { ult: 1 }); } } }] });
+// 金乌：第七只神品，射（用户 12-07：防御、辅助的三只神品不带流派，再做一只新的神品带一套流派；又说第一版「扑后排挑血少的」和穷奇一样是单点秒杀，要换）。
+// 它自己不当主力：队友每出一次手，它的太阳跟着补一下——这一套是六只一起打。补的那一下按它的攻击算，技能「分日」每升一级重 8%
+addBeast({ k: 'jinwu', n: '金乌', py: 'jīn wū', r: 2, spd: 100, mat: 'fire', jing: '大荒东经', zz: '日中之乌', yuan: '大荒之中，有山名曰孽摇頵羝，上有扶木，柱三百里，其叶如芥。有谷曰温源谷。汤谷上有扶木，一日方至，一日方出，皆载于乌。' },
+  { ty: 'she', spd: 100, tal: { n: '载日', d: '队友每出一次手，金乌的太阳跟着补一下：补在那一招打到的敌人里血最少的那只身上；队友那一招没打人，就补对面血最少的。',
+      turn(X, u) { if (u.f.two > 0) u.f.two--; },
+      pal(X, u, a) { if (a === u || !u.alive || X.B.over) return; const n = u.f.two > 0 ? 2 : 1; for (let i = 0; i < n; i++) { const L = (X.B.lastTs || []).filter(d => d.alive && d.side !== u.side), d = L.length ? L.reduce((x, y) => x.hp / x.maxhp <= y.hp / y.maxhp ? x : y) : X.lowFoe(u); if (!d) return; X.E({ e: 'follow', a: u.id, d: d.id }); X.hit(u, d, SUN_MUL * (1 + .08 * (u.sl[1] || 0))); } } },
+    mv: [{ n: '啄', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
+      { n: '分日', sh: 'allies', cd: 3, d: '把太阳分给全队：接下来两回合，队友每出一次手，太阳补两下。每升一级，补的那一下重 8%。', fx(X, u) { u.f.two = 3; } },
+      { n: '十日并出', sh: 'all', d: '十个太阳一起落下去，各砸一个随机的敌人。散着砸，不盯一只。', fx(X, u) { for (let i = 0; i < 10; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], SUN_ULT, { ult: 1 }); } } }] });
+const SUN_MUL = .5, SUN_ULT = .6;   // 补的那一下、大招每个太阳各是攻击的几成（量出来的，见 tools/arch11.js）
 // 夔是玄冰（水系）：用户说六只神品里没有水系的。它住在东海，出入水则必风雨；雷是它的叫声，流派还叫雷震
 addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'ice', jing: '大荒东经', zz: '状如牛，一足', yuan: '东海中有流波山，入海七千里。其上有兽，状如牛，苍身而无角，一足，出入水则必风雨，其光如日月，其声如雷，其名曰夔。黄帝得之，以其皮为鼓，橛以雷兽之骨，声闻五百里，以威天下。' },
   { ty: 'zhan', spd: 98, tal: { n: '其声如雷', d: '打晕着的敌人必定暴击；每打倒一个，我方全队怒气加十五。', crit: (a, d) => !!d.st.stun, kill(X, u) { for (const p of X.pals(u)) X.addRage(p, 15); } },
-    mv: [{ n: '一足踏', sh: 'one', mul: 1.15, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
-      { n: '雷鼓', sh: 'row', cd: 3, mul: .8, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
-      { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.3, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
+    mv: [{ n: '一足踏', sh: 'one', mul: 1.6, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
+      { n: '雷鼓', sh: 'row', cd: 3, mul: 1.12, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
+      { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.82, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -216,30 +226,33 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
       { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
       { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
 
-/* ---------- 品级：凡、灵、仙、神。神品只留六只（两战、一射、一盾、两辅），其余原来的神品都是仙品 ---------- */
-const GODS = ['qiongqi', 'kui', 'zhulong', 'luwu', 'fenghuang', 'dijiang'];
+/* ---------- 品级：凡、灵、仙、神。神品七只：两战（穷奇、夔）、一射（烛龙）、一袭（金乌）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
+const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'luwu', 'fenghuang', 'dijiang'];
 for (const k of GODS) BK[k].r = 3;
-/* ---------- 流派：六套，一套一只神品当核心，其余五只都是来帮它的（用户定的：强的流派一定是神品主导，大家一起增强它）。
-   队友是照 tools/arch12.js 搜出来、tools/arch11.js 量过的。有的照着站，缺的布阵页会拿别的顶上；没有那只神品就成不了型 ---------- */
+/* ---------- 流派：六套，一套一个核心，其余五只都是来帮它的。
+   用户 12-07 定的：防御、辅助的三只神品（陆吾、凤皇、帝江）本来就是帮别人的，不带流派，是通用的；
+   核心是四只输出的神品（穷奇、夔、烛龙、金乌）加两只提起来当核心的仙品（祝融、应龙）。字段还叫 god，其实是「核心」。
+   队友是照 tools/arch12.js 搜出来、tools/arch11.js 量过的。有的照着站，缺的布阵页会拿别的顶上；没有核心就成不了型 ---------- */
 const T6 = (f, b) => f.map((k, i) => ({ k, row: 0, col: [1, 0, 2][i] })).concat(b.map((k, i) => ({ k, row: 1, col: [1, 0, 2][i] })));   // 前排三只、后排三只，各自先写的站正中
 PRESETS.push(
-  { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { f: 'wenyao', d: 'zhuyan' } },
-  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { f: 'guanguan', d: 'zhuyan' } },
-  { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { f: 'zhuyan', d: 'zhuyan', fd: ['zhuyan', 'jiliang'] } },
-  { n: '铁壁', god: 'luwu', d: '核心陆吾，守住中路：旋龟、当康两边顶着，三面盾打不穿；肥遗让对面一直烧着，句芒每轮给全队回血，蛊雕专收残血，慢慢磨死对面', team: T6(['luwu', 'xuangui', 'dangkang'], ['goumang', 'feiyi', 'gudiao']), sup: { f: 'xuangui', d: 'gudiao' } },
-  { n: '灼烧', god: 'fenghuang', d: '核心凤皇，让全队烧不死：肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌加攻，当康顶着，谁倒下凤皇把谁拉起来', team: T6(['dangkang', 'zhuyan', 'fenghuang'], ['zhurong', 'bifang', 'feiyi']), sup: { d: 'bifang' } },
-  { n: '冰封', god: 'dijiang', d: '核心帝江，让对面出不了手：帝江把对面的出手一次次往后推；化蛇开场冻住全体，水马、虎蛟边打边冻，应龙打带冰的多三成半；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'dijiang']), sup: { f: 'shuima' } });
-// sup：手里有凤皇（f）、帝江（d）的时候，它替掉这一套里的哪一只（两只都有、换法又不一样的写在 fd 里）。是 /tmp 里的脚本一只只换着量出来的，替完羁绊不掉（百搭）
-// 一套流派照手里有没有两只辅助神品排出来的阵
-const presetTeam = (p, has) => { const f = p.god !== 'fenghuang' && has('fenghuang'), d = p.god !== 'dijiang' && has('dijiang'), S2 = p.sup || {}, rf = f && d && S2.fd ? S2.fd[0] : S2.f, rd = f && d && S2.fd ? S2.fd[1] : S2.d, swaps = []; return [p.team.map(t => f && t.k === rf ? (swaps.push(['fenghuang', t.k]), { ...t, k: 'fenghuang' }) : d && t.k === rd && !(f && rf === rd) ? (swaps.push(['dijiang', t.k]), { ...t, k: 'dijiang' }) : { ...t }), swaps]; };
-/* ---------- 羁绊：流派里神品的队友每有一只在阵上，神品的攻击、气血各加一截。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
-const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], luwu: [.1, .1, .03, .08], fenghuang: [.08, .08, .07, .03], dijiang: [0, .06, 0, 0] };   // 每有一只队友在阵上：[神品的攻击, 神品的气血, 全队的攻击, 全队的气血]
+  { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { luwu: 'dangkang', fenghuang: 'wenyao', dijiang: 'zhuyan' } },
+  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
+  { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
+  { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：队友每出一次手，金乌的太阳跟着补一下。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
+  { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
+  { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } });
+// 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉
+const BOND_WILD = ['luwu', 'fenghuang', 'dijiang'];
+// 通用的三只自己带的光环：它在阵上，全队的 [攻击, 气血] 加这么多（不管是哪一套、凑没凑成）。帝江的本事在抢出手上，不另加
+const WILD_AURA = { luwu: [.05, .15], fenghuang: [.12, .08], dijiang: [0, 0] };
+// sup：手里有陆吾、凤皇、帝江的时候，它替掉这一套里的哪一只（一只只换着量出来的）。presetTeam：一套流派照手里有哪几只通用的排出来的阵
+const presetTeam = (p, has) => { const S2 = p.sup || {}, swaps = [], team = p.team.map(t => ({ ...t })); for (const w of BOND_WILD) { const t = has(w) && S2[w] && team.find(x => x.k === S2[w]); if (t) { swaps.push([w, t.k]); t.k = w; } } return [team, swaps]; };
+/* ---------- 羁绊：流派里核心的队友每有一只在阵上，核心的攻击、气血各加一截，全队也加一点。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
+const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], jinwu: [.08, .08, .02, .02], zhurong: [.12, .12, .05, .04], yinglong: [.15, .15, .05, .05] };   // 每有一只队友在阵上：[核心的攻击, 核心的气血, 全队的攻击, 全队的气血]
 const BONDS = {}; for (const p of PRESETS) BONDS[p.god] = { n: p.n, mates: p.team.map(t => t.k).filter(k => k !== p.god) };
-// 两只辅助神品（凤皇、帝江）是百搭的：在哪一套里都算队友（用户：两个辅助不管在哪个队伍都该是很重要的角色）。一套最多算五只
-const BOND_WILD = ['fenghuang', 'dijiang'];
-const bondN = (k, ks) => BONDS[k] ? Math.min(5, BONDS[k].mates.filter(q => ks.includes(q)).length + BOND_WILD.filter(q => q !== k && ks.includes(q) && !BONDS[k].mates.includes(q)).length) : 0;
+const bondN = (k, ks) => BONDS[k] ? Math.min(5, BONDS[k].mates.filter(q => ks.includes(q)).length + BOND_WILD.filter(q => ks.includes(q)).length) : 0;
 const bondSpec = (k, ks) => { const n = bondN(k, ks), x = BOND_X[k]; return n ? { bondN: n, batk: x[0] * n, bhp: x[1] * n } : null; };
 // 一队人各自吃到的羁绊：神品吃自己那份，全队再吃神品带来的那份（两只神品各带各的，叠着算）
-const bondTeam = L0 => { const L = L0.map(s => s.batk || s.bhp || s.bondN ? { ...s, batk: 0, bhp: 0, bondN: 0 } : s), ks = L.map(s => s.k); let ta = 0, th = 0; const out = L.map(s => { const b = BONDS[s.k] && bondSpec(s.k, ks); if (b) { ta += BOND_X[s.k][2] * b.bondN; th += BOND_X[s.k][3] * b.bondN; } return b ? { ...s, ...b } : s; }); return ta || th ? out.map(s => ({ ...s, batk: (s.batk || 0) + ta, bhp: (s.bhp || 0) + th })) : out; };
+const bondTeam = L0 => { const L = L0.map(s => s.batk || s.bhp || s.bondN ? { ...s, batk: 0, bhp: 0, bondN: 0 } : s), ks = L.map(s => s.k); let ta = 0, th = 0; for (const w of BOND_WILD) if (ks.includes(w)) { ta += WILD_AURA[w][0]; th += WILD_AURA[w][1]; } const out = L.map(s => { const b = BONDS[s.k] && bondSpec(s.k, ks); if (b) { ta += BOND_X[s.k][2] * b.bondN; th += BOND_X[s.k][3] * b.bondN; } return b ? { ...s, ...b } : s; }); return ta || th ? out.map(s => ({ ...s, batk: (s.batk || 0) + ta, bhp: (s.bhp || 0) + th })) : out; };
 // 羁绊写成一句话：n 只队友在阵上，加了多少
 const bondTxt = (k, n) => { const x = BOND_X[k], pc = v => Math.round(v * n * 100) + '%', two = (a, h) => a && h ? (a === h ? `攻击、气血 +${pc(a)}` : `攻击 +${pc(a)}、气血 +${pc(h)}`) : a ? `攻击 +${pc(a)}` : h ? `气血 +${pc(h)}` : ''; return [two(x[0], x[1]) && BK[k].n + two(x[0], x[1]), two(x[2], x[3]) && '全队' + two(x[2], x[3])].filter(Boolean).join('，'); };

@@ -11,7 +11,8 @@ const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 4000, atk: 190, def: 270 }, zhan: { hp: 2650, atk: 310, def: 160 }, she: { hp: 2150, atk: 330, def: 120 }, xi: { hp: 2200, atk: 330, def: 120 }, kong: { hp: 2400, atk: 260, def: 140 }, fu: { hp: 2450, atk: 240, def: 140 } };
 const LVG = 1.02, MUL_ATK = .6, MUL_DEF = .5;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
-const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
+const RARM = [1, 1.32, 1.75, 2];   // 凡、灵、仙、神。神品原来是 2.5（比仙品高 43%），用户 12-07 说太高了：神品该是技能厉害，不是基础属性高。降到 2（高 14%），差的挪进各自的招式和羁绊里
+const GODK = {};   // 调数值的时候临时用：某一只的伤害整体乘几（tools 里用环境变量塞进来），调完把数写回招式里，这里留空
 // 一招里有什么是跟着技能等级涨的：伤害、治疗、护盾（每级 +8%）。一样都没有的（只加状态、只推条）返回空
 function mvKind(m) { if (!m._k) { const s = m.fx ? String(m.fx) : ''; m._k = [m.mul != null || /\.hit\(/.test(s) ? '伤害' : '', /\.heal\(/.test(s) ? '治疗' : '', /\.shield\(/.test(s) ? '护盾' : ''].filter(Boolean); } return m._k; }
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
@@ -79,7 +80,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (!d || !d.alive || !a.alive) return 0;
     const A = ATK(a), tal = a.kit.tal, crit = !!o.crit || (tal.crit && tal.crit(a, d)) || R() < (a.crit || .1);
     let v = 4 * A * mul * A / (A + DEF(d) * (crit && a.s4 === 'dili' ? .6 : 1)) * (.94 + R() * .12) * (crit ? a.cdmg || 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
-    v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);
+    v *= amp(a); if (GODK[a.k]) v *= GODK[a.k]; if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);
     if (a.s4 === 'dansu' && d.hp / d.maxhp > .7) v *= 1.3; else if (a.s4 === 'yanhuo' && d.st.burn) v *= 1.2; else if (a.s4 === 'shuiyu' && d.st.frz) v *= 1.25; else if (a.s4 === 'xionghuang' && d.hp / d.maxhp < .4) v *= 1.4; if (a.f.dh) v *= 1.3; if (d.s4 === 'jinyu') v *= .85;   // 御魂四件套   // hurt：挨打的一方按是谁打的增减
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
@@ -102,13 +103,13 @@ function makeGrid(teamA, teamB, opt = {}) {
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
     if (a.s4 === 'yanhuo' && k === 'burn' || a.s4 === 'shuiyu' && k === 'frz') n++;
     if (!ST3[k][3]) for (const p of pals(d)) if (p.kit.tal.ward && p.kit.tal.ward(p, d, k)) { E({ e: 'resist', u: d.id }); return; }   // ward：队友替它挡掉某种坏状态
-    d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz') d.av += 1000 / d.spd * .4;
+    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
     E({ e: 'st', u: d.id, k, on: 1 });
   }
   function clearBad(d) { for (const k in d.st) if (!ST3[k][3]) { delete d.st[k]; E({ e: 'st', u: d.id, k, on: 0 }); } }
   function addRage(u, n) { if (!u.alive) return; u.rage = Math.min(100, u.rage + n); E({ e: 'rage', u: u.id, v: u.rage }); }
   function pull(u, f) { u.av *= 1 - f; E({ e: 'pull', u: u.id }); }
-  function push(u, f) { u.av += 1000 / u.spd * f; E({ e: 'push', u: u.id }); }
+  function push(u, f) { const k = u.f.pn || 0; u.av += 1000 / u.spd * f * Math.pow(.5, k); u.f.pn = k + 1; E({ e: 'push', u: u.id }); }   // 推后不能一直叠：同一只在它下一次出手之前，第二次被推只算一半，第三次四分之一（帝江加夫诸两只都推全场，原来能把对面推到出不了手）
   function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp }); }
   const X = { B, R, E, hit, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)) };
   for (const u of B.units) if (u.kit.tal.start) u.kit.tal.start(X, u);
@@ -130,7 +131,7 @@ function makeGrid(teamA, teamB, opt = {}) {
       return endTurn(u);
     }
     const ts = targets(u, m.sh, main); if (!ts.length || !ts[0]) return endTurn(u);   // 没有可打的了（比如天赋先把最后一个打倒了）
-    B.actor = u; B.mi = mi;
+    B.actor = u; B.mi = mi; B.lastTs = ts;   // lastTs：这一招打的是谁（金乌补刀要用）
     const xr = mvKind(m).length ? 0 : 5 * (u.sl[mi] || 0);   // 只加状态的招，伤害治疗没得升：每升一级，放完多攒五点怒气
     if (mi === 2) u.rage = Math.min(100, (u.keep || 0) + xr); else u.rage = Math.min(100, u.rage + 28 + xr);   // 普攻、技能各攒二十八；挨一下攒八
     if (mi === 1) u.cd = m.cd;
@@ -140,12 +141,13 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (m.fx) m.fx(X, u, ts, o); else for (const d of ts) hit(u, d, m.mul, o);
     if (m.add) for (const d of ts) for (const k in m.add) addSt(u, d, k, m.add[k]);
     if (m.self) for (const k in m.self) addSt(u, u, k, m.self[k]);
+    for (const p of pals(u)) if (p.kit.tal.pal) p.kit.tal.pal(X, p, u);   // pal：我方（连自己）每出完一次手（金乌：天上多一个太阳）
     endTurn(u);
   }
   function step() {
     if (B.over || B.wait != null) return;
     const al = B.units.filter(u => u.alive), u = al.reduce((a, b) => a.av <= b.av ? a : b), dt = u.av; for (const v of al) v.av -= dt;
-    B.turn++; u.turns++; B.cur = u.id; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn });
+    B.turn++; u.turns++; B.cur = u.id; u.f.pn = 0; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn });
     if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) + u.maxhp * .04) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
     if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);

@@ -5,6 +5,7 @@ const src = ['core.js', 'data.js', 'grid.js', 'kits.js', 'foes.js', 'more.js', '
 const ctx = { console, Math, localStorage: { getItem() { return null; }, setItem() { } } }; vm.createContext(ctx);
 vm.runInContext(src + '\nthis.API={PRESETS,stdGear,makeGrid,rng,mainStage,towerStage,abyssStage,BK,POOL3,KITS};', ctx);
 if (process.env.BOND) vm.runInContext('Object.assign(BOND_X, ' + process.env.BOND + ')', ctx);   // 试别的羁绊数：BOND='{"qiongqi":[.1,.1]}' node tools/arch11.js …
+if (process.env.GODK) vm.runInContext('Object.assign(GODK, ' + process.env.GODK + ')', ctx);   // 试某一只的伤害整体乘几：GODK='{"qiongqi":1.4}'
 const A = ctx.API, { makeGrid, rng, mainStage } = A, N = +process.argv[2] || 10, KEY = {}; for (const k of A.POOL3) KEY[A.BK[k].n] = k;
 const AT = { 5: [66, 3, 0, 2, 8], 7: [85, 4, 0, 3, 10], 9: [100, 5, 1, 4, 11], 11: [100, 5, 2, 5, 12], 13: [100, 5, 3, 5, 15] };
 const mk = ([f, b]) => { const t = []; f.split(' ').filter(Boolean).forEach((n, i, L) => t.push({ k: KEY[n], row: 0, col: L.length === 1 ? 1 : L.length === 2 ? [0, 2][i] : [1, 0, 2][i] })); b.split(' ').filter(Boolean).forEach((n, i, L) => t.push({ k: KEY[n], row: 1, col: L.length === 1 ? 1 : L.length === 2 ? [0, 2][i] : [1, 0, 2][i] })); for (const x of t) if (!x.k) throw '没有这只：' + f + '|' + b; return t; };

@@ -2550,6 +2550,48 @@ ART.zhuyan = (s, t) => {
 };
 Object.assign(ART_FRAME, { luanniao: [-14, -26, .86], zhuyan: [0, -18, .96], zhurong: [0, -14, .86], kaiming: [-2, -20, .86] });
 
+/* ===== art_jw.js ===== */
+/* ================= 金乌：第七只神品的立绘 =================
+   日中的三足乌（汉画里太阳里蹲着的那只）。身后一轮红日，日边十二道火舌；乌是墨黑的，羽尖镶金，三只金爪。
+   坐标照老规矩：脚踩在 y=30，脸朝右；s.atk 出招、s.fx 挨打变色、s.st 眩晕。 */
+ART.jinwu = (s, t) => {
+  const a = s.atk || 0, br = Math.sin(t * 2) * 1.1, K1 = FX(s, '#3e2c26', '#96503e'), K2 = FX(s, '#1e1513', '#5e2c22'), K3 = FX(s, '#0c0808', '#3a1612'), Gd = '#ecbc4c', Y = '#f8d468';
+  shadow(-2, 30, 42, 5.5);
+  // 日轮
+  const sx = -4, sy = -22, SR = 33;
+  glow(sx, sy, SR * 2.2, 'rgba(250,170,70,.3)');
+  for (let i = 0; i < 12; i++) { const an = i / 12 * TAU + .13, r1 = SR + 12 + (i % 2) * 6, x0 = sx + Math.cos(an) * (SR - 3), y0 = sy + Math.sin(an) * (SR - 3), x1 = sx + Math.cos(an + .2) * r1, y1 = sy + Math.sin(an + .2) * r1;
+    brushP(qPts(x0, y0, sx + Math.cos(an - .14) * (SR + 9), sy + Math.sin(an - .14) * (SR + 9), x1, y1, 8), W_LEAF(6.8), lgrad(x0, y0, x1, y1, [[0, '#d8402a'], [.55, '#f4903c'], [1, Y]])); }
+  c.fillStyle = rgrad(sx - 9, sy - 11, 2, SR * 1.15, [[0, '#fbe08a'], [.42, '#f09a3c'], [1, '#c02c18']]); c.beginPath(); c.arc(sx, sy, SR, 0, TAU); c.fill();
+  c.strokeStyle = Gd; c.lineWidth = 1.8; c.beginPath(); c.arc(sx, sy, SR, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(140,28,16,.5)'; c.lineWidth = 1; c.beginPath(); c.arc(sx, sy, SR - 4.5, 0, TAU); c.stroke();
+  yunqi(sx - 17, sy + 13, 5, 0, 1, 'rgba(140,28,16,.5)', 1.3, 1.6); yunqi(sx + 15, sy - 17, 4.5, 2, -1, 'rgba(140,28,16,.5)', 1.3, 1.6);
+  c.save(); c.translate(a * 6, -a * 5);
+  // 尾：三片长羽，往左下铺开
+  for (const i of [0, 2, 1]) { const u = i / 2, sw = Math.sin(t * 1.6 + i) * 2, p = cPts(-12, -4, -27, -8 + u * 9, -43 + sw, -1 + u * 15, -53 + sw + u * 5, 12 + u * 13, 18);
+    brushP(p, v => W_PLUME(8.4)(v) + 1.7, 'rgba(236,188,76,.9)'); brushP(p, W_PLUME(8.4), lgrad(-12, -4, p[18][0], p[18][1], [[0, K2], [.7, K1], [1, '#7a4a1c']])); brushP(p.slice(3, 16), W_LEAF(.9), 'rgba(248,212,104,.5)'); }
+  // 远侧的翅：举在身后
+  featherFan(-2, -15, -2.62 - a * .3, .8, 6, 40, 9.5, [[0, K2], [.62, K1], [1, '#9a6a2c']]);
+  // 三只脚
+  birdLeg(-6, 12, -9, 21, -8, 28.5 + a * 3, Gd, 2.5); birdLeg(1, 13, 1.5, 22, 2.5, 29 + a * 3, Gd, 2.5); birdLeg(8, 12, 10.5, 21, 12.5, 28.5 + a * 3, Gd, 2.5);
+  // 身子：墨黑，胸口一片金鳞
+  blob([-16, 0, -16, -11, -6, -18 + br, 6, -17 + br, 16, -14, 21, -4, 18, 6, 13, 13, 3, 15, -6, 13, -13, 9, -16, 4, -16, 0], lgrad(0, -18, 4, 15, [[0, K1], [.55, K2], [1, K3]]));
+  c.strokeStyle = 'rgba(236,188,76,.8)'; c.lineWidth = 1; for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(4.5 + i * 4.3 - j * 2, -5 + j * 4.6 + i * .8, 2.6, .2, 2.7); c.stroke(); }
+  // 近侧的翅：张开，羽尖镶金
+  featherFan(-3, -12, -2.02 - a * .5 + Math.sin(t * 2) * .05, -1.08, 8, 54, 12.5, [[0, K3], [.5, K2], [.84, '#7a4a1c'], [1, Y]]);
+  c.fillStyle = lgrad(-10, -17, 5, -5, [[0, K3], [1, K1]]); c.beginPath(); c.ellipse(-3, -11, 10.5, 6.6, -.5, 0, TAU); c.fill(); yunqi(-3, -11, 4.2, 2.4, 1, 'rgba(248,212,104,.95)', 1.4, 1.1);
+  // 颈、头
+  const hx = 22 + a * 4, hy = -29 + br - a * 2, np = cPts(12, -10, 22, -14, 14, -23, hx - 2, hy + 3, 12);
+  brushP(np, u => 11.8 - u * 3.6, 'rgba(236,188,76,.65)'); brushP(np, W_TAPER(10, 6.6), lgrad(12, -10, hx, hy, [[0, K2], [1, K1]]));
+  for (let i = 0; i < 3; i++) { const an = -2.3 + i * .4 + Math.sin(t * 2.2 + i) * .05, L = 12 - i * 1.2, ex = hx - 2 + Math.cos(an) * L, ey = hy - 4 + Math.sin(an) * L; brushP(qPts(hx - 2, hy - 4, (hx - 2 + ex) / 2 - 2.4, (hy - 4 + ey) / 2, ex, ey, 6), W_TAPER(2.3, .6), Gd); }
+  ovl(hx, hy, 7.1, 6.3, 0, K3); ovl(hx + .4, hy - .5, 6, 5, 0, K1);
+  c.fillStyle = Gd; c.beginPath(); c.moveTo(hx + 4.6, hy - 3.2); c.quadraticCurveTo(hx + 13, hy - 3.8, hx + 16.5, hy + 2.6 - a); c.quadraticCurveTo(hx + 11, hy + 1.6, hx + 5.2, hy + 1.2); c.fill();
+  c.fillStyle = '#c99a34'; c.beginPath(); c.moveTo(hx + 5.2, hy + 1.4); c.quadraticCurveTo(hx + 9, hy + 1.8 + a * 2, hx + 12.8, hy + 3 + a * 3); c.quadraticCurveTo(hx + 8, hy + 4.3 + a * 2, hx + 4.6, hy + 3.5); c.fill();
+  eyeRound(hx + 1.7, hy - 1.3, 2.1, s.st ? '#d8d0c0' : '#e4492b', Gd);
+  c.restore();
+  if (s.st) stunStars(24 + a * 6, -62, t);
+};
+Object.assign(ART_SCALE, { jinwu: .9 }); Object.assign(ART_FRAME, { jinwu: [-4, -15, .9] });
+
 /* ===== grid.js ===== */
 /* ================= 九宫格回合制 =================
    站位：两排三列。row 0 前排 / 1 后排；col 0 左 / 1 中 / 2 右。双方同一列正对着。
@@ -2564,7 +2606,8 @@ const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
 const TYPE_BASE = { dun: { hp: 4000, atk: 190, def: 270 }, zhan: { hp: 2650, atk: 310, def: 160 }, she: { hp: 2150, atk: 330, def: 120 }, xi: { hp: 2200, atk: 330, def: 120 }, kong: { hp: 2400, atk: 260, def: 140 }, fu: { hp: 2450, atk: 240, def: 140 } };
 const LVG = 1.02, MUL_ATK = .6, MUL_DEF = .5;   // 每升一级三围涨百分之二（原来是百分之六点五，等级一高就碾压）。成长主要靠御魂
-const RARM = [1, 1.32, 1.75, 2.5];   // 凡、灵、仙、神
+const RARM = [1, 1.32, 1.75, 2];   // 凡、灵、仙、神。神品原来是 2.5（比仙品高 43%），用户 12-07 说太高了：神品该是技能厉害，不是基础属性高。降到 2（高 14%），差的挪进各自的招式和羁绊里
+const GODK = {};   // 调数值的时候临时用：某一只的伤害整体乘几（tools 里用环境变量塞进来），调完把数写回招式里，这里留空
 // 一招里有什么是跟着技能等级涨的：伤害、治疗、护盾（每级 +8%）。一样都没有的（只加状态、只推条）返回空
 function mvKind(m) { if (!m._k) { const s = m.fx ? String(m.fx) : ''; m._k = [m.mul != null || /\.hit\(/.test(s) ? '伤害' : '', /\.heal\(/.test(s) ? '治疗' : '', /\.shield\(/.test(s) ? '护盾' : ''].filter(Boolean); } return m._k; }
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
@@ -2632,7 +2675,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (!d || !d.alive || !a.alive) return 0;
     const A = ATK(a), tal = a.kit.tal, crit = !!o.crit || (tal.crit && tal.crit(a, d)) || R() < (a.crit || .1);
     let v = 4 * A * mul * A / (A + DEF(d) * (crit && a.s4 === 'dili' ? .6 : 1)) * (.94 + R() * .12) * (crit ? a.cdmg || 1.5 : 1) * (B.turn > 90 ? 1 + (B.turn - 90) * .04 : 1);
-    v *= amp(a); if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);
+    v *= amp(a); if (GODK[a.k]) v *= GODK[a.k]; if (tal.dmg) v *= tal.dmg(a, d); if (d.kit.tal.hurt) v *= d.kit.tal.hurt(d, a);
     if (a.s4 === 'dansu' && d.hp / d.maxhp > .7) v *= 1.3; else if (a.s4 === 'yanhuo' && d.st.burn) v *= 1.2; else if (a.s4 === 'shuiyu' && d.st.frz) v *= 1.25; else if (a.s4 === 'xionghuang' && d.hp / d.maxhp < .4) v *= 1.4; if (a.f.dh) v *= 1.3; if (d.s4 === 'jinyu') v *= .85;   // 御魂四件套   // hurt：挨打的一方按是谁打的增减
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
@@ -2655,13 +2698,13 @@ function makeGrid(teamA, teamB, opt = {}) {
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
     if (a.s4 === 'yanhuo' && k === 'burn' || a.s4 === 'shuiyu' && k === 'frz') n++;
     if (!ST3[k][3]) for (const p of pals(d)) if (p.kit.tal.ward && p.kit.tal.ward(p, d, k)) { E({ e: 'resist', u: d.id }); return; }   // ward：队友替它挡掉某种坏状态
-    d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz') d.av += 1000 / d.spd * .4;
+    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
     E({ e: 'st', u: d.id, k, on: 1 });
   }
   function clearBad(d) { for (const k in d.st) if (!ST3[k][3]) { delete d.st[k]; E({ e: 'st', u: d.id, k, on: 0 }); } }
   function addRage(u, n) { if (!u.alive) return; u.rage = Math.min(100, u.rage + n); E({ e: 'rage', u: u.id, v: u.rage }); }
   function pull(u, f) { u.av *= 1 - f; E({ e: 'pull', u: u.id }); }
-  function push(u, f) { u.av += 1000 / u.spd * f; E({ e: 'push', u: u.id }); }
+  function push(u, f) { const k = u.f.pn || 0; u.av += 1000 / u.spd * f * Math.pow(.5, k); u.f.pn = k + 1; E({ e: 'push', u: u.id }); }   // 推后不能一直叠：同一只在它下一次出手之前，第二次被推只算一半，第三次四分之一（帝江加夫诸两只都推全场，原来能把对面推到出不了手）
   function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp }); }
   const X = { B, R, E, hit, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)) };
   for (const u of B.units) if (u.kit.tal.start) u.kit.tal.start(X, u);
@@ -2683,7 +2726,7 @@ function makeGrid(teamA, teamB, opt = {}) {
       return endTurn(u);
     }
     const ts = targets(u, m.sh, main); if (!ts.length || !ts[0]) return endTurn(u);   // 没有可打的了（比如天赋先把最后一个打倒了）
-    B.actor = u; B.mi = mi;
+    B.actor = u; B.mi = mi; B.lastTs = ts;   // lastTs：这一招打的是谁（金乌补刀要用）
     const xr = mvKind(m).length ? 0 : 5 * (u.sl[mi] || 0);   // 只加状态的招，伤害治疗没得升：每升一级，放完多攒五点怒气
     if (mi === 2) u.rage = Math.min(100, (u.keep || 0) + xr); else u.rage = Math.min(100, u.rage + 28 + xr);   // 普攻、技能各攒二十八；挨一下攒八
     if (mi === 1) u.cd = m.cd;
@@ -2693,12 +2736,13 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (m.fx) m.fx(X, u, ts, o); else for (const d of ts) hit(u, d, m.mul, o);
     if (m.add) for (const d of ts) for (const k in m.add) addSt(u, d, k, m.add[k]);
     if (m.self) for (const k in m.self) addSt(u, u, k, m.self[k]);
+    for (const p of pals(u)) if (p.kit.tal.pal) p.kit.tal.pal(X, p, u);   // pal：我方（连自己）每出完一次手（金乌：天上多一个太阳）
     endTurn(u);
   }
   function step() {
     if (B.over || B.wait != null) return;
     const al = B.units.filter(u => u.alive), u = al.reduce((a, b) => a.av <= b.av ? a : b), dt = u.av; for (const v of al) v.av -= dt;
-    B.turn++; u.turns++; B.cur = u.id; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn });
+    B.turn++; u.turns++; B.cur = u.id; u.f.pn = 0; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn });
     if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) + u.maxhp * .04) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
     if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);
@@ -2729,10 +2773,10 @@ const KITS = {
       { n: '判木声', sh: 'self', cd: 3, d: '嘲讽：敌人的单体招式只能打它。自己得一层盾。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * .2); } },
       { n: '玄甲', sh: 'allies', d: '全队各得一层盾；自己竖起反伤，谁打它谁挨三成。', fx(X, u, ts) { for (const p of ts) X.shield(u, p, u.maxhp * .16); X.addSt(u, u, 'thorn', 2); } }] },
   luwu: { ty: 'dun', spd: 92,
-    tal: { n: '司九部', d: '守住自己这一列：敌人的「贯穿」打到它就停，这一列的队友少受两成伤害。', block: true, aura: (p, d) => p !== d && p.col === d.col ? .8 : 1 },
-    mv: [{ n: '虎爪', sh: 'one', mul: 1.05, d: '打正对面那一列最前面的。' },
-      { n: '九尾扫', sh: 'row', cd: 3, mul: .75, add: { brk: 2 }, d: '横扫一排，全部破甲。' },
-      { n: '昆仑镇', sh: 'all', d: '敌方全体受伤，前排眩晕；自己回两成气血。', fx(X, u, ts) { const fr = Math.min(...ts.map(v => v.row)); for (const d of ts) { X.hit(u, d, .5, { ult: 1 }); if (d.row === fr) X.addSt(u, d, 'stun', 1); } X.heal(u, u, u.maxhp * .2); } }] },
+    tal: { n: '司九部', d: '守住自己这一列：敌人的「贯穿」打到它就停，这一列的队友少受两成伤害；它自己也少受两成。', block: true, aura: (p, d) => p !== d && p.col === d.col ? .8 : 1, hurt: () => .8 },
+    mv: [{ n: '虎爪', sh: 'one', mul: 1.45, d: '打正对面那一列最前面的。' },
+      { n: '九尾扫', sh: 'row', cd: 3, mul: 1.05, add: { brk: 2 }, d: '横扫一排，全部破甲。' },
+      { n: '昆仑镇', sh: 'all', d: '敌方全体受伤，前排眩晕；自己回两成半气血。', fx(X, u, ts) { const fr = Math.min(...ts.map(v => v.row)); for (const d of ts) { X.hit(u, d, .7, { ult: 1 }); if (d.row === fr) X.addSt(u, d, 'stun', 1); } X.heal(u, u, u.maxhp * .25); } }] },
   zheng: { ty: 'zhan', spd: 108,
     tal: { n: '击石', d: '打破甲的敌人必定暴击。', crit: (a, d) => !!d.st.brk },
     mv: [{ n: '角撞', sh: 'one', mul: 1.1, d: '打正对面那一列最前面的。' },
@@ -2741,14 +2785,14 @@ const KITS = {
   // 穷奇是收割的：全图鉴出手最慢（比盾还慢），等同伴把血压下来再咬。慢了以后每一口都加重了一点，整场的伤害不比原来少、全队的强弱和原来一样（量过，见 README）
   qiongqi: { ty: 'zhan', spd: 82, slow: 1, set: 'xionghuang',   // set：一键配优先给它雄黄（打四成血以下的多四成），不给丹粟（打七成血以上的才多）
     tal: { n: '惩善', d: '打身上有盾、嘲讽或者攻击提高的敌人，伤害多五成。', dmg: (a, d) => d.shield > 0 || d.st.up || d.st.taunt ? 1.5 : 1 },
-    mv: [{ n: '獆咬', sh: 'one', mul: 1.25, d: '打正对面那一列最前面的。' },
-      { n: '蝟毛', sh: 'row', cd: 3, mul: .78, self: { thorn: 2 }, d: '横扫一排；竖起蝟毛，谁打它谁挨三成。' },
-      { n: '食人', sh: 'low', d: '扑向血最少的敌人；咬死一个就接着咬下一个，最多连咬五口。它出手是所有异兽里最慢的，正好等同伴把血压下来再收。', fx(X, u, ts) { let d = ts[0], n = 0; while (d && n < 5) { X.hit(u, d, n ? 2.4 : 3, { ult: 1 }); if (d.alive) break; n++; d = X.lowFoe(u); } } }] },
+    mv: [{ n: '獆咬', sh: 'one', mul: 1.75, d: '打正对面那一列最前面的。' },
+      { n: '蝟毛', sh: 'row', cd: 3, mul: 1.1, self: { thorn: 2 }, d: '横扫一排；竖起蝟毛，谁打它谁挨三成。' },
+      { n: '食人', sh: 'low', d: '扑向血最少的敌人；咬死一个就接着咬下一个，最多连咬五口。它出手是所有异兽里最慢的，正好等同伴把血压下来再收。', fx(X, u, ts) { let d = ts[0], n = 0; while (d && n < 5) { X.hit(u, d, n ? 3.4 : 4.2, { ult: 1 }); if (d.alive) break; n++; d = X.lowFoe(u); } } }] },
   zhulong: { ty: 'she', spd: 96,
     tal: { n: '视昼瞑夜', d: '每打倒一个敌人，攻击提高一成半，怒气加四十。越杀越凶。', kill(X, u) { u.atk *= 1.15; X.addRage(u, 40); } },
-    mv: [{ n: '吹息', sh: 'col', mul: .85, d: '一口寒气，贯穿正对面一整列。' },
-      { n: '呼为夏', sh: 'all', cd: 3, mul: .6, add: { burn: 2 }, d: '呼一口热风，敌方全体受伤，全部点着。' },
-      { n: '瞑', sh: 'all', d: '闭眼成夜，再睁眼：敌方全体重伤。每打倒一个，剩下的再挨一下。', fx(X, u, ts) { let k = 0; for (const d of ts) { X.hit(u, d, 1.5, { ult: 1 }); if (!d.alive) k++; } for (let i = 0; i < k; i++) for (const d of X.foes(u)) X.hit(u, d, .5, { ult: 1 }); } }] },
+    mv: [{ n: '吹息', sh: 'col', mul: 1.2, d: '一口寒气，贯穿正对面一整列。' },
+      { n: '呼为夏', sh: 'all', cd: 3, mul: .84, add: { burn: 2 }, d: '呼一口热风，敌方全体受伤，全部点着。' },
+      { n: '瞑', sh: 'all', d: '闭眼成夜，再睁眼：敌方全体重伤。每打倒一个，剩下的再挨一下。', fx(X, u, ts) { let k = 0; for (const d of ts) { X.hit(u, d, 2.1, { ult: 1 }); if (!d.alive) k++; } for (let i = 0; i < k; i++) for (const d of X.foes(u)) X.hit(u, d, .7, { ult: 1 }); } }] },
   gudiao: { ty: 'xi', spd: 122,
     tal: { n: '俯冲', d: '开场抢先出手，第一下必定暴击。', start(X, u) { u.av *= .2; u.f.dive = 1; } },
     mv: [{ n: '钩喙', sh: 'back', mul: 1, d: '越过前排，打后排。' },
@@ -2765,15 +2809,15 @@ const KITS = {
       { n: '魅惑', sh: 'atk', cd: 3, d: '魅惑敌方攻击最高的一只：它下一次出手改打自己人。', fx(X, u, ts) { X.addSt(u, ts[0], 'charm', 1); } },
       { n: '九尾乱舞', sh: 'rand', d: '九条尾巴随机抽九下，每下半倍。', fx(X, u) { for (let i = 0; i < 9; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], .5, { ult: 1 }); } } }] },
   fenghuang: { ty: 'fu', spd: 100,
-    tal: { n: '见则安宁', d: '每次轮到它，先给血最少的队友回一口血。', turn(X, u) { const p = X.lowPal(u); if (p && p.hp < p.maxhp) X.heal(u, p, u.atk * 1.6); } },
-    mv: [{ n: '啄', sh: 'one', mul: .8, d: '打正对面那一列最前面的。' },
-      { n: '五采', sh: 'rowA', cd: 2, d: '治疗血最少的队友所在的那一排，清掉他们身上的坏状态。', ok: (X, u) => X.pals(u).some(p => p.hp / p.maxhp < .75), fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 3.2); X.clearBad(p); } } },
-      { n: '涅槃', sh: 'allies', d: '有队友倒下：让一个带五成血站起来。没有：全队回大量气血。', ok: (X, u) => X.dead(u).length > 0 || X.pals(u).some(p => p.hp / p.maxhp < .5), fx(X, u) { const dd = X.dead(u); if (dd.length) X.revive(dd[0], .5); for (const p of X.pals(u)) X.heal(u, p, u.atk * (dd.length ? 1.6 : 3.4)); } }] },
+    tal: { n: '见则安宁', d: '每次轮到它，先给血最少的队友回一口血。', turn(X, u) { const p = X.lowPal(u); if (p && p.hp < p.maxhp) X.heal(u, p, u.atk * 2); } },
+    mv: [{ n: '啄', sh: 'one', mul: 1.1, d: '打正对面那一列最前面的。' },
+      { n: '五采', sh: 'rowA', cd: 2, d: '治疗血最少的队友所在的那一排，清掉他们身上的坏状态。', ok: (X, u) => X.pals(u).some(p => p.hp / p.maxhp < .75), fx(X, u, ts) { for (const p of ts) { X.heal(u, p, u.atk * 4); X.clearBad(p); } } },
+      { n: '涅槃', sh: 'allies', d: '有队友倒下：让一个带五成血站起来。没有：全队回大量气血。', ok: (X, u) => X.dead(u).length > 0 || X.pals(u).some(p => p.hp / p.maxhp < .5), fx(X, u) { const dd = X.dead(u); if (dd.length) X.revive(dd[0], .5); for (const p of X.pals(u)) X.heal(u, p, u.atk * (dd.length ? 2 : 4.25)); } }] },
   dijiang: { ty: 'fu', spd: 118,
     tal: { n: '识歌舞', d: '每次轮到它，让我方排在最后的一只往前赶一截。', turn(X, u) { const L = X.pals(u).filter(p => p !== u); if (L.length) X.pull(L.reduce((a, b) => a.av >= b.av ? a : b), .3); } },
-    mv: [{ n: '歌', sh: 'one', d: '打一下；全队各加 6 点怒气。', fx(X, u, ts) { X.hit(u, ts[0], .85); for (const p of X.pals(u)) if (p !== u) X.addRage(p, 6); } },
+    mv: [{ n: '歌', sh: 'one', d: '打一下；全队各加 6 点怒气。', fx(X, u, ts) { X.hit(u, ts[0], 1.2); for (const p of X.pals(u)) if (p !== u) X.addRage(p, 6); } },
       { n: '舞', sh: 'allies', cd: 3, d: '全队往前赶半截，攻击提高。', fx(X, u, ts) { for (const p of ts) { if (p !== u) X.pull(p, .5); X.addSt(u, p, 'up', 2); } } },
-      { n: '浑沌', sh: 'all', d: '敌方全体受伤，出手全部推后；我方怒气各加 20。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .45, { ult: 1 }); X.push(d, .5); } for (const p of X.pals(u)) if (p !== u) X.addRage(p, 20); } }] },
+      { n: '浑沌', sh: 'all', d: '敌方全体受伤，出手全部推后；我方怒气各加 20。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .63, { ult: 1 }); X.push(d, .5); } for (const p of X.pals(u)) if (p !== u) X.addRage(p, 20); } }] },
 };
 /* ---------- 敌人：凶兽。契主收不到，只在关里碰见；用的是第二版给首领画的那六个 ---------- */
 const FOE_META = { paoxiao: ['北山', 'ice', 'páo xiāo', 1], huahuai: ['南山', 'wind', 'huá huái', 1], fei: ['东山经', 'wind', 'fěi', 1], jiufeng: ['大荒北经', 'fire', 'jiǔ fèng', 1], gu: ['西山', 'thunder', 'gǔ', 1], gonggong: ['淮南子', 'ice', 'gòng gōng', 2] };
@@ -3238,12 +3282,22 @@ addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: '
     mv: [{ n: '龙吟', sh: 'col', mul: .75, add: { frz: 2 }, d: '一道水柱贯穿正对面一整列，全部冰冻。' },
       { n: '画江', sh: 'row', cd: 2, mul: 1, add: { frz: 2 }, d: '龙尾在地上一划，江水冲过一排，全部冰冻。' },
       { n: '大雨', sh: 'all', d: '大雨倾盆，敌方全体受伤；身上带冰的冰碎开，再挨一下。', fx(X, u, ts) { for (const d of ts) { const ice = !!d.st.frz; X.hit(u, d, .8, { ult: 1 }); if (ice && d.alive) X.hit(u, d, .45, { ult: 1 }); } } }] });
+// 金乌：第七只神品，射（用户 12-07：防御、辅助的三只神品不带流派，再做一只新的神品带一套流派；又说第一版「扑后排挑血少的」和穷奇一样是单点秒杀，要换）。
+// 它自己不当主力：队友每出一次手，它的太阳跟着补一下——这一套是六只一起打。补的那一下按它的攻击算，技能「分日」每升一级重 8%
+addBeast({ k: 'jinwu', n: '金乌', py: 'jīn wū', r: 2, spd: 100, mat: 'fire', jing: '大荒东经', zz: '日中之乌', yuan: '大荒之中，有山名曰孽摇頵羝，上有扶木，柱三百里，其叶如芥。有谷曰温源谷。汤谷上有扶木，一日方至，一日方出，皆载于乌。' },
+  { ty: 'she', spd: 100, tal: { n: '载日', d: '队友每出一次手，金乌的太阳跟着补一下：补在那一招打到的敌人里血最少的那只身上；队友那一招没打人，就补对面血最少的。',
+      turn(X, u) { if (u.f.two > 0) u.f.two--; },
+      pal(X, u, a) { if (a === u || !u.alive || X.B.over) return; const n = u.f.two > 0 ? 2 : 1; for (let i = 0; i < n; i++) { const L = (X.B.lastTs || []).filter(d => d.alive && d.side !== u.side), d = L.length ? L.reduce((x, y) => x.hp / x.maxhp <= y.hp / y.maxhp ? x : y) : X.lowFoe(u); if (!d) return; X.E({ e: 'follow', a: u.id, d: d.id }); X.hit(u, d, SUN_MUL * (1 + .08 * (u.sl[1] || 0))); } } },
+    mv: [{ n: '啄', sh: 'one', mul: 1, d: '打正对面那一列最前面的。' },
+      { n: '分日', sh: 'allies', cd: 3, d: '把太阳分给全队：接下来两回合，队友每出一次手，太阳补两下。每升一级，补的那一下重 8%。', fx(X, u) { u.f.two = 3; } },
+      { n: '十日并出', sh: 'all', d: '十个太阳一起落下去，各砸一个随机的敌人。散着砸，不盯一只。', fx(X, u) { for (let i = 0; i < 10; i++) { const L = X.foes(u); if (!L.length) break; X.hit(u, L[Math.floor(X.R() * L.length)], SUN_ULT, { ult: 1 }); } } }] });
+const SUN_MUL = .5, SUN_ULT = .6;   // 补的那一下、大招每个太阳各是攻击的几成（量出来的，见 tools/arch11.js）
 // 夔是玄冰（水系）：用户说六只神品里没有水系的。它住在东海，出入水则必风雨；雷是它的叫声，流派还叫雷震
 addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'ice', jing: '大荒东经', zz: '状如牛，一足', yuan: '东海中有流波山，入海七千里。其上有兽，状如牛，苍身而无角，一足，出入水则必风雨，其光如日月，其声如雷，其名曰夔。黄帝得之，以其皮为鼓，橛以雷兽之骨，声闻五百里，以威天下。' },
   { ty: 'zhan', spd: 98, tal: { n: '其声如雷', d: '打晕着的敌人必定暴击；每打倒一个，我方全队怒气加十五。', crit: (a, d) => !!d.st.stun, kill(X, u) { for (const p of X.pals(u)) X.addRage(p, 15); } },
-    mv: [{ n: '一足踏', sh: 'one', mul: 1.15, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
-      { n: '雷鼓', sh: 'row', cd: 3, mul: .8, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
-      { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.3, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
+    mv: [{ n: '一足踏', sh: 'one', mul: 1.6, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
+      { n: '雷鼓', sh: 'row', cd: 3, mul: 1.12, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
+      { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.82, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -3449,31 +3503,34 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
       { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
       { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
 
-/* ---------- 品级：凡、灵、仙、神。神品只留六只（两战、一射、一盾、两辅），其余原来的神品都是仙品 ---------- */
-const GODS = ['qiongqi', 'kui', 'zhulong', 'luwu', 'fenghuang', 'dijiang'];
+/* ---------- 品级：凡、灵、仙、神。神品七只：两战（穷奇、夔）、一射（烛龙）、一袭（金乌）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
+const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'luwu', 'fenghuang', 'dijiang'];
 for (const k of GODS) BK[k].r = 3;
-/* ---------- 流派：六套，一套一只神品当核心，其余五只都是来帮它的（用户定的：强的流派一定是神品主导，大家一起增强它）。
-   队友是照 tools/arch12.js 搜出来、tools/arch11.js 量过的。有的照着站，缺的布阵页会拿别的顶上；没有那只神品就成不了型 ---------- */
+/* ---------- 流派：六套，一套一个核心，其余五只都是来帮它的。
+   用户 12-07 定的：防御、辅助的三只神品（陆吾、凤皇、帝江）本来就是帮别人的，不带流派，是通用的；
+   核心是四只输出的神品（穷奇、夔、烛龙、金乌）加两只提起来当核心的仙品（祝融、应龙）。字段还叫 god，其实是「核心」。
+   队友是照 tools/arch12.js 搜出来、tools/arch11.js 量过的。有的照着站，缺的布阵页会拿别的顶上；没有核心就成不了型 ---------- */
 const T6 = (f, b) => f.map((k, i) => ({ k, row: 0, col: [1, 0, 2][i] })).concat(b.map((k, i) => ({ k, row: 1, col: [1, 0, 2][i] })));   // 前排三只、后排三只，各自先写的站正中
 PRESETS.push(
-  { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { f: 'wenyao', d: 'zhuyan' } },
-  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { f: 'guanguan', d: 'zhuyan' } },
-  { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { f: 'zhuyan', d: 'zhuyan', fd: ['zhuyan', 'jiliang'] } },
-  { n: '铁壁', god: 'luwu', d: '核心陆吾，守住中路：旋龟、当康两边顶着，三面盾打不穿；肥遗让对面一直烧着，句芒每轮给全队回血，蛊雕专收残血，慢慢磨死对面', team: T6(['luwu', 'xuangui', 'dangkang'], ['goumang', 'feiyi', 'gudiao']), sup: { f: 'xuangui', d: 'gudiao' } },
-  { n: '灼烧', god: 'fenghuang', d: '核心凤皇，让全队烧不死：肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌加攻，当康顶着，谁倒下凤皇把谁拉起来', team: T6(['dangkang', 'zhuyan', 'fenghuang'], ['zhurong', 'bifang', 'feiyi']), sup: { d: 'bifang' } },
-  { n: '冰封', god: 'dijiang', d: '核心帝江，让对面出不了手：帝江把对面的出手一次次往后推；化蛇开场冻住全体，水马、虎蛟边打边冻，应龙打带冰的多三成半；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'dijiang']), sup: { f: 'shuima' } });
-// sup：手里有凤皇（f）、帝江（d）的时候，它替掉这一套里的哪一只（两只都有、换法又不一样的写在 fd 里）。是 /tmp 里的脚本一只只换着量出来的，替完羁绊不掉（百搭）
-// 一套流派照手里有没有两只辅助神品排出来的阵
-const presetTeam = (p, has) => { const f = p.god !== 'fenghuang' && has('fenghuang'), d = p.god !== 'dijiang' && has('dijiang'), S2 = p.sup || {}, rf = f && d && S2.fd ? S2.fd[0] : S2.f, rd = f && d && S2.fd ? S2.fd[1] : S2.d, swaps = []; return [p.team.map(t => f && t.k === rf ? (swaps.push(['fenghuang', t.k]), { ...t, k: 'fenghuang' }) : d && t.k === rd && !(f && rf === rd) ? (swaps.push(['dijiang', t.k]), { ...t, k: 'dijiang' }) : { ...t }), swaps]; };
-/* ---------- 羁绊：流派里神品的队友每有一只在阵上，神品的攻击、气血各加一截。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
-const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], luwu: [.1, .1, .03, .08], fenghuang: [.08, .08, .07, .03], dijiang: [0, .06, 0, 0] };   // 每有一只队友在阵上：[神品的攻击, 神品的气血, 全队的攻击, 全队的气血]
+  { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { luwu: 'dangkang', fenghuang: 'wenyao', dijiang: 'zhuyan' } },
+  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
+  { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
+  { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：队友每出一次手，金乌的太阳跟着补一下。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
+  { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
+  { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } });
+// 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉
+const BOND_WILD = ['luwu', 'fenghuang', 'dijiang'];
+// 通用的三只自己带的光环：它在阵上，全队的 [攻击, 气血] 加这么多（不管是哪一套、凑没凑成）。帝江的本事在抢出手上，不另加
+const WILD_AURA = { luwu: [.05, .15], fenghuang: [.12, .08], dijiang: [0, 0] };
+// sup：手里有陆吾、凤皇、帝江的时候，它替掉这一套里的哪一只（一只只换着量出来的）。presetTeam：一套流派照手里有哪几只通用的排出来的阵
+const presetTeam = (p, has) => { const S2 = p.sup || {}, swaps = [], team = p.team.map(t => ({ ...t })); for (const w of BOND_WILD) { const t = has(w) && S2[w] && team.find(x => x.k === S2[w]); if (t) { swaps.push([w, t.k]); t.k = w; } } return [team, swaps]; };
+/* ---------- 羁绊：流派里核心的队友每有一只在阵上，核心的攻击、气血各加一截，全队也加一点。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
+const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], jinwu: [.08, .08, .02, .02], zhurong: [.12, .12, .05, .04], yinglong: [.15, .15, .05, .05] };   // 每有一只队友在阵上：[核心的攻击, 核心的气血, 全队的攻击, 全队的气血]
 const BONDS = {}; for (const p of PRESETS) BONDS[p.god] = { n: p.n, mates: p.team.map(t => t.k).filter(k => k !== p.god) };
-// 两只辅助神品（凤皇、帝江）是百搭的：在哪一套里都算队友（用户：两个辅助不管在哪个队伍都该是很重要的角色）。一套最多算五只
-const BOND_WILD = ['fenghuang', 'dijiang'];
-const bondN = (k, ks) => BONDS[k] ? Math.min(5, BONDS[k].mates.filter(q => ks.includes(q)).length + BOND_WILD.filter(q => q !== k && ks.includes(q) && !BONDS[k].mates.includes(q)).length) : 0;
+const bondN = (k, ks) => BONDS[k] ? Math.min(5, BONDS[k].mates.filter(q => ks.includes(q)).length + BOND_WILD.filter(q => ks.includes(q)).length) : 0;
 const bondSpec = (k, ks) => { const n = bondN(k, ks), x = BOND_X[k]; return n ? { bondN: n, batk: x[0] * n, bhp: x[1] * n } : null; };
 // 一队人各自吃到的羁绊：神品吃自己那份，全队再吃神品带来的那份（两只神品各带各的，叠着算）
-const bondTeam = L0 => { const L = L0.map(s => s.batk || s.bhp || s.bondN ? { ...s, batk: 0, bhp: 0, bondN: 0 } : s), ks = L.map(s => s.k); let ta = 0, th = 0; const out = L.map(s => { const b = BONDS[s.k] && bondSpec(s.k, ks); if (b) { ta += BOND_X[s.k][2] * b.bondN; th += BOND_X[s.k][3] * b.bondN; } return b ? { ...s, ...b } : s; }); return ta || th ? out.map(s => ({ ...s, batk: (s.batk || 0) + ta, bhp: (s.bhp || 0) + th })) : out; };
+const bondTeam = L0 => { const L = L0.map(s => s.batk || s.bhp || s.bondN ? { ...s, batk: 0, bhp: 0, bondN: 0 } : s), ks = L.map(s => s.k); let ta = 0, th = 0; for (const w of BOND_WILD) if (ks.includes(w)) { ta += WILD_AURA[w][0]; th += WILD_AURA[w][1]; } const out = L.map(s => { const b = BONDS[s.k] && bondSpec(s.k, ks); if (b) { ta += BOND_X[s.k][2] * b.bondN; th += BOND_X[s.k][3] * b.bondN; } return b ? { ...s, ...b } : s; }); return ta || th ? out.map(s => ({ ...s, batk: (s.batk || 0) + ta, bhp: (s.bhp || 0) + th })) : out; };
 // 羁绊写成一句话：n 只队友在阵上，加了多少
 const bondTxt = (k, n) => { const x = BOND_X[k], pc = v => Math.round(v * n * 100) + '%', two = (a, h) => a && h ? (a === h ? `攻击、气血 +${pc(a)}` : `攻击 +${pc(a)}、气血 +${pc(h)}`) : a ? `攻击 +${pc(a)}` : h ? `气血 +${pc(h)}` : ''; return [two(x[0], x[1]) && BK[k].n + two(x[0], x[1]), two(x[2], x[3]) && '全队' + two(x[2], x[3])].filter(Boolean).join('，'); };
 
@@ -3589,7 +3646,7 @@ function shapeHTML(sh) {
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
-  godW: { qiongqi: 1, kui: 1, zhulong: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品只有这六只：两战、一射、一盾、两辅，各占一份
+  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品七只：两战、一射、一袭、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],
@@ -3636,8 +3693,8 @@ function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; 
 /* ---------- 抽卡 ---------- */
 // 限时池：三天一换（照越南时间的零点）。主打一只神品、一只仙品，再加这只神品那一套流派里灵品、凡品的队友。
 // 各档的概率和常驻一样、保底通用；只是抽到神品时一半是主打的那只（歪了下一只神品必是它），抽到仙品时一半是主打的仙品，抽到灵、凡时三成半是那一套的队友
-const UP_DAYS = 3, UP_LIST = [['qiongqi', 'rushou'], ['dijiang', 'yinglong'], ['fenghuang', 'zhurong'], ['luwu', 'goumang'], ['kui', 'yingzhao'], ['zhulong', 'luanniao'], ['qiongqi', 'zouwu'], ['dijiang', 'yuqiang'], ['fenghuang', 'chenghuang'], ['luwu', 'kaiming'], ['kui', 'yinglong'], ['zhulong', 'zhurong']];
-function upNow() { const i = Math.floor(day3() / UP_DAYS), [god, xian] = UP_LIST[i % UP_LIST.length], p = PRESETS.find(x => x.god === god); return { i, god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [], left: (i + 1) * UP_DAYS * 864e5 - 7 * 36e5 - Date.now() }; }
+const UP_DAYS = 3, UP_LIST = [['qiongqi', 'rushou'], ['dijiang', 'yinglong'], ['jinwu', 'zhurong'], ['luwu', 'goumang'], ['kui', 'yingzhao'], ['zhulong', 'luanniao'], ['fenghuang', 'zhurong'], ['qiongqi', 'zouwu'], ['dijiang', 'yuqiang'], ['jinwu', 'chenghuang'], ['luwu', 'kaiming'], ['kui', 'yinglong'], ['zhulong', 'zhurong'], ['fenghuang', 'yinglong']];   // 十四期一轮：七只神品各两期；仙品里两只核心（应龙、祝融）各出现三回
+function upNow() { const i = Math.floor(day3() / UP_DAYS), [god, xian] = UP_LIST[i % UP_LIST.length], p = PRESETS.find(x => x.god === god) || PRESETS.find(x => x.god === xian); return { i, god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [], left: (i + 1) * UP_DAYS * 864e5 - 7 * 36e5 - Date.now() }; }
 function rollOne(rnd = Math.random, up = null) {
   if (S.pity.length < 3) S.pity[2] = 0;
   S.pity[0]++; S.pity[1]++; S.pity[2]++; S.pulls++;
@@ -3797,7 +3854,7 @@ const HELL3 = {
   thunder: { n: '雷狱', rule: '妖物暴击多三成', a: ['xiniu', 'si', 'shenmu', 'jiaojing', 'wugong'], el: 'weichen', c: ['xiageng', 'weichen', 'xuanhu', 'shenmu', 'wugong', 'jiaojing'], boss: 'leishen', d: ['xiageng', 'weichen', 'zhi', 'leishen', 'shenmu', 'wugong'] },
   wind: { n: '风狱', rule: '妖物出手快三成', a: ['lielie', 'pingpeng', 'xuanshe', 'dafeng', 'xu'], el: 'luoluo', c: ['bingfeng', 'lielie', 'pingpeng', 'shebishi', 'xuanshe', 'yanwei'], boss: 'xingtian', d: ['xingtian', 'bingfeng', 'pingpeng', 'shebishi', 'yanwei', 'xuanshe'] },
 };
-const HELL_MUL = { fire: [12.2, 13.96, 15.54, 17.62, 16.73, 17.79, 19.93, 22.74, 25.67, 27.31], ice: [9.49, 11.11, 12.61, 14.43, 13.29, 15.86, 18.07, 20.76, 23.98, 16.83], thunder: [14.03, 16.41, 18.77, 21.95, 20.98, 22.06, 24.18, 26.83, 30.44, 25.15], wind: [8.24, 9.52, 11.05, 12.46, 11.84, 11.82, 14.11, 17.06, 20.38, 15.31] };   // tools/hell13.js 量的（2026-12-07）
+const HELL_MUL = { fire: [12.06, 14.05, 16.38, 19.11, 19.82, 21.13, 24.49, 28.44, 32.14, 33.22], ice: [10.18, 11.92, 13.53, 15.34, 13.5, 19.91, 23.83, 28.69, 33.74, 17.51], thunder: [16.54, 18.85, 21.46, 24.25, 23.59, 23.66, 27.77, 32.51, 38.13, 28.14], wind: [8.48, 9.81, 11.49, 13.58, 13.25, 12.79, 15.33, 18.76, 23.2, 16.45] };   // tools/hell13.js 量的（2026-12-07，神品重排以后重量的）
 function hellStage(mk, n) { const H = HELL3[mk], ks = n < 4 ? H.a : n === 4 ? H.a.concat(H.el) : n < 9 ? H.c : H.d, ex = { [H.el]: { hpx: 1.4 }, [H.boss]: { hpx: 2.6, boss: 1 } };
   return { mk, hell: 1, L: n, lv: 64 + n * 4, title: `${LAND3[mk][0]} · 炼狱${cnNum(n + 1)}层`, n: LAND3[mk][0], team: foeTeam(ks, ex).map(t => Object.assign({ adv: 3, sl: [3, 3, 3] }, t)), mul: HELL_MUL[mk][n], hpx: 1.7, env: mk, boss: n === 9, elite: n === 4, drop: 24 + n * 4, rare: 1 + Math.floor((n + 1) / 2), fu: n === 9 ? 10 : n === 4 ? 5 : 2 }; }
 function winHell(mk, n) { if (S.tries < 1) return null; S.tries--; const st = hellStage(mk, n), first = n === S.hell[mk]; if (first) S.hell[mk] = n + 1; S.mats[mk] += st.drop; S.rare[mk] += st.rare; const out = { first, exp: 500 + n * 120, fu: first ? st.fu : 0, hun: 0, mats: { [mk]: st.drop }, rare: { [mk]: st.rare } }; S.fu += out.fu; out.ups = addExp(out.exp); save3(); return out; }
@@ -4145,6 +4202,8 @@ const FIGHT3 = (() => {
   function fxGather(x, y, col, d = .42) { const sd = Math.random() * 999 | 0; fx(d, u => { const r = rng(sd), k = ease(u); c.globalAlpha = u < .2 ? u / .2 : 1 - Math.max(0, u - .75) / .25; c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const an = r() * TAU, l0 = (70 + r() * 44) * (1 - k) + 18, l1 = l0 + 12 + r() * 14; c.strokeStyle = i % 2 ? col : '#fff6da'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + Math.cos(an) * l0, y + Math.sin(an) * l0); c.lineTo(x + Math.cos(an) * l1, y + Math.sin(an) * l1); c.stroke(); } c.globalAlpha = 1; }); }
   function fxShock(x, y, col, n = 3, R = 130, d = .62) { fx(d, u => { for (let i = 0; i < n; i++) { const q = u * 1.3 - i * .15; if (q <= 0 || q >= 1) continue; c.globalAlpha = (1 - q) * .9; c.strokeStyle = col; c.lineWidth = 3 * (1 - q) + .6; c.beginPath(); c.ellipse(x, y, R * ease(q), R * ease(q) * .42, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1; }, 1); }
   function fxBeam(x0, y0, x1, y1, col, d = .45, w = 14) { fx(d, u => { const k = ease(Math.min(1, u / .3)), al = u < .3 ? 1 : 1 - (u - .3) / .7, ex = lerp(x0, x1, k), ey = lerp(y0, y1, k), an = Math.atan2(ey - y0, ex - x0) + Math.PI / 2, wx = Math.cos(an) * w, wy = Math.sin(an) * w; c.globalAlpha = al * .75; c.fillStyle = lgrad(x0, y0, ex, ey, [[0, rgba(col, .95)], [1, rgba(col, .12)]]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(ex + wx, ey + wy); c.lineTo(ex - wx, ey - wy); c.closePath(); c.fill(); c.globalAlpha = 1; }); }
+  // 金乌的太阳：一个小日头从这里飞到那里，后面拖一道光
+  function fxSun(x0, y0, x1, y1, d = .24) { fx(d, u => { const k = u * u, x = lerp(x0, x1, k), y = lerp(y0, y1, k), k0 = Math.max(0, k - .32); c.globalAlpha = .8; c.strokeStyle = 'rgba(248,210,122,.75)'; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(lerp(x0, x1, k0), lerp(y0, y1, k0)); c.lineTo(x, y); c.stroke(); c.globalAlpha = 1; glow(x, y, 17, 'rgba(250,180,80,.85)'); c.fillStyle = '#e4492b'; c.beginPath(); c.arc(x, y, 5.6, 0, TAU); c.fill(); c.fillStyle = '#f8d468'; c.beginPath(); c.arc(x - 1.2, y - 1.2, 3, 0, TAU); c.fill(); }); }
   function fxRing(x, y, col, R = 30) { fx(.3, u => { c.strokeStyle = col; c.globalAlpha = 1 - u; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 14 + u * R, 0, TAU); c.stroke(); c.globalAlpha = 1; }); }
   function fxSlash(x, y, a, col) { fx(.3, u => { c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = 1 - u * u; brushP(qPts(-26, -8, 0, 6, -26 + 52 * Math.min(1, u * 2.4), -8, 10), W_LEAF(7), col); c.restore(); }); }
   function fxLink(x, y, x1, y1) { fx(.3, u => { c.strokeStyle = `rgba(232,212,138,${1 - u})`; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x, y); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); }); }
@@ -4334,6 +4393,10 @@ const FIGHT3 = (() => {
       async (a, ts) => { const f = ts[ts.length - 1]; await go(a, 'cast', .7, null, .6, 12); fxBreath(a.x + (a.u.side ? -18 : 18), by(a) - 30 * a.sc, f.x, by(f), '#4b9fbd', '#f4fbff'); await sleep(210); for (const t of ts) { fxHit(bx(t), by(t), '#4b9fbd', 1.1); fxRing(bx(t), by(t), 'rgba(168,220,236,.95)'); } },
       async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#4b9fbd', 1); await go(a, 'spin', .9, null, .4); shake = .16; fxSweep(ts[0].y, ts[0].sc, ['#2f86a6', '#a8dcec', '#f4fbff'], 9, dirX(a)); await sleep(180); for (const t of ts) fxRing(bx(t), by(t), 'rgba(244,251,255,.95)', 30); },
       async (a, ts) => { const sd = ts[0].u.side, seen = {}; fxDim(2); fxCircle(a.x, a.y, 2, '#4b9fbd', 1.8); await go(a, 'cast', 1.3, null, .5, 46); fxStorm(sd, 1.6); await sleep(520); fxFlash('#a8dcec', .35); shake = .45; hitFx = d => { if (seen[d.u.id]) { fxHit(bx(d), by(d), '#f4fbff', 1.5); fxRing(bx(d), by(d), 'rgba(244,251,255,.95)', 40); } seen[d.u.id] = 1; }; }],
+    jinwu: [ // 金乌：飞过去啄一下；把小日头分给每个队友；十个太阳从天上一个个砸下来
+      async (a, ts) => { const t = ts[0]; await go(a, 'dive', .64, near(a, [t.x, t.y], 30), .5); fxHit(bx(t), by(t), '#f09a3c', 1.1); fxRing(bx(t), by(t), 'rgba(248,212,104,.95)', 34); },
+      async a => { fxCircle(a.x, a.y, 1.5, '#f8d468', 1.1); await go(a, 'cast', .9, null, .6, 30); for (const v of V) if (!v.dead && !v.u.side === !a.u.side && v !== a) fxSun(a.x, by(a) - 20, v.x, by(v) - 30, .34); await sleep(330); for (const v of V) if (!v.dead && !v.u.side === !a.u.side && v !== a) fxRing(v.x, by(v) - 30, 'rgba(248,212,104,.95)', 22); },
+      async (a, ts) => { const sd = ts[0].u.side, c0 = cen(ts), top = Math.min(...ts.map(t => by(t))) - 86; fxDim(2.2); fxCircle(a.x, a.y, 1.9, '#f8d468', 1.8); fxGather(a.x, a.y - 30, '#f8d468', .5); await go(a, 'cast', 1.1, null, .6, 44); let n = 0; hitFx = d => { const i = n++, x0 = c0[0] + (i - 4.5) * 26; fxSun(x0, top, bx(d), by(d), .2); setTimeout(() => { fxBurst(bx(d), by(d), 46, 'rgba(250,190,90,.8)'); fxSpikes(bx(d), by(d), '#f09a3c', 8, 34, .26); }, 190 / spd); return 150; }; }],
     kui: [ // 夔：一足跃起踏下去；落地一声雷，一排都被震晕；风雨大作，雷一道道劈遍全场
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
@@ -4544,6 +4607,7 @@ const FIGHT3 = (() => {
       case 'shield': V[e.d].sh = e.sh; await sleep(40); break;
       case 'st': if (e.on) { v.st[e.k] = 1; await sleep(50); } else delete v.st[e.k]; break;
       case 'guard': fxShell(bx(V[e.g]), by(V[e.g]), .8 * V[e.g].sc); fxLink(V[e.g].x, V[e.g].y - 30, V[e.d].x, V[e.d].y - 30); break;
+      case 'follow': { const A0 = V[e.a], d = V[e.d]; if (A0 && d && !fast) { fxSun(A0.x, by(A0) - 22, bx(d), by(d), .2); await sleep(190); fxBurst(bx(d), by(d), 32, 'rgba(250,190,90,.75)'); } break; }   // 金乌补刀：一个小日头从它那儿飞到挨打的身上
       case 'talent': pop(v, e.n, H3.jinL); await sleep(160); break;
       case 'resist': pop(v, '不中招', '#7fe0a8'); await sleep(80); break;
       case 'pull': drawOrder(); await sleep(40); break;
@@ -5121,8 +5185,9 @@ function pageBeast(m) {
 }
 // 卡详情里的羁绊：神品——它那一套的五只队友（有的亮着、没有的灰着，点了看那一只）和加多少；队友——它在哪几套里帮哪只神品
 function bondHTML(k) {
-  if (BONDS[k]) { const B0 = BONDS[k], on = S.team.some(t => t.k === k) ? bondN(k, S.team.map(t => t.k)) : 0; return `<div class="bdb"><div class="sos"><b>羁绊 · ${B0.n}</b><small>${on ? '现在阵上 ' + on + '/5：' + bondTxt(k, on) : '每有一只队友在阵上：' + bondTxt(k, 1)}</small></div><div class="bdm">${B0.mates.map(q => `<button class="bm${S.own[q] ? '' : ' no'}${S.team.some(t => t.k === q) ? ' in' : ''}" data-card="${q}"><img src="${tokenURL3(q)}" alt=""><small>${BK[q].n}</small></button>`).join('')}</div><div class="bdw"><span>百搭：${BOND_WILD.includes(k) ? BK[k].n + '在别的流派里也算队友' : '这两只辅助神品在哪一套里都算队友'}</span>${BOND_WILD.filter(q => q !== k).map(q => `<button class="bm${S.own[q] ? '' : ' no'}${S.team.some(t => t.k === q) ? ' in' : ''}" data-card="${q}"><img src="${tokenURL3(q)}" alt=""><small>${BK[q].n}</small></button>`).join('')}</div></div>`; }
-  const L = PRESETS.filter(p => BONDS[p.god].mates.includes(k)); return L.length ? `<div class="bdb"><div class="sos"><b>羁绊</b><small>它在阵上，这几只神品会变强</small></div><div class="bdm">${L.map(p => `<button class="bm${S.own[p.god] ? '' : ' no'}" data-card="${p.god}"><img src="${tokenURL3(p.god)}" alt=""><small>${BK[p.god].n}·${p.n}</small></button>`).join('')}</div></div>` : '';
+  if (BONDS[k]) { const B0 = BONDS[k], on = S.team.some(t => t.k === k) ? bondN(k, S.team.map(t => t.k)) : 0; return `<div class="bdb"><div class="sos"><b>羁绊 · ${B0.n}</b><small>${on ? '现在阵上 ' + on + '/5：' + bondTxt(k, on) : '每有一只队友在阵上：' + bondTxt(k, 1)}</small></div><div class="bdm">${B0.mates.map(q => `<button class="bm${S.own[q] ? '' : ' no'}${S.team.some(t => t.k === q) ? ' in' : ''}" data-card="${q}"><img src="${tokenURL3(q)}" alt=""><small>${BK[q].n}</small></button>`).join('')}</div><div class="bdw"><span>通用：陆吾、凤皇、帝江在哪一套里都算队友</span>${BOND_WILD.map(q => `<button class="bm${S.own[q] ? '' : ' no'}${S.team.some(t => t.k === q) ? ' in' : ''}" data-card="${q}"><img src="${tokenURL3(q)}" alt=""><small>${BK[q].n}</small></button>`).join('')}</div></div>`; }
+  if (BOND_WILD.includes(k)) { const au = WILD_AURA[k], on = S.team.some(t => t.k === k); return `<div class="bdb"><div class="sos"><b>通用</b><small>放进哪一套流派都算一只队友，核心的羁绊不掉${au[0] || au[1] ? `；它在阵上，全队${au[0] ? '攻击 +' + Math.round(au[0] * 100) + '%' : ''}${au[0] && au[1] ? '、' : ''}${au[1] ? '气血 +' + Math.round(au[1] * 100) + '%' : ''}` : ''}</small></div><div class="bdm">${PRESETS.map(p => `<button class="bm${S.own[p.god] ? '' : ' no'}${on && S.team.some(t => t.k === p.god) ? ' in' : ''}" data-card="${p.god}"><img src="${tokenURL3(p.god)}" alt=""><small>${BK[p.god].n}·${p.n}</small></button>`).join('')}</div></div>`; }
+  const L = PRESETS.filter(p => BONDS[p.god].mates.includes(k)); return L.length ? `<div class="bdb"><div class="sos"><b>羁绊</b><small>它在阵上，这几套的核心会变强</small></div><div class="bdm">${L.map(p => `<button class="bm${S.own[p.god] ? '' : ' no'}" data-card="${p.god}"><img src="${tokenURL3(p.god)}" alt=""><small>${BK[p.god].n}·${p.n}</small></button>`).join('')}</div></div>` : '';
 }
 function openCard(k) {
   const b = BK[k], kit = KITS[k], ty = TYPES[kit.ty], o = !b.foe && S.own[k], st = gridStats({ k, lv: S.lv, adv: o ? o.adv : 0, gear: o ? gearOf(k) : null }), nd = o && advNeed(k);
@@ -5142,9 +5207,9 @@ function say(lines, done) { let i = 0; const show = () => { $('#sheet').innerHTM
 /* ---------- 召唤 ---------- */
 let GTAB = 'up';
 function pageGacha(m) {
-  const up = GTAB === 'up' ? upNow() : null, pv = up && PRESETS.find(p => p.god === up.god), lf = up ? Math.max(0, up.left) : 0, lft = lf >= 864e5 ? `${Math.floor(lf / 864e5)} 天 ${Math.floor(lf % 864e5 / 36e5)} 时` : `${Math.floor(lf / 36e5)} 时 ${Math.floor(lf % 36e5 / 6e4)} 分`;
+  const up = GTAB === 'up' ? upNow() : null, pv = up && (PRESETS.find(p => p.god === up.god) || PRESETS.find(p => p.god === up.xian)), lf = up ? Math.max(0, up.left) : 0, lft = lf >= 864e5 ? `${Math.floor(lf / 864e5)} 天 ${Math.floor(lf % 864e5 / 36e5)} 时` : `${Math.floor(lf / 36e5)} 时 ${Math.floor(lf % 36e5 / 6e4)} 分`;
   m.innerHTML = `<div class="gch"><div class="seg"><button class="hb${up ? ' on' : ''}" data-a="gtab" data-k="up">限时</button><button class="hb${up ? '' : ' on'}" data-a="gtab" data-k="std">常驻</button></div>
-    <div class="altar"><canvas id="altCv"></canvas>${up ? `<div class="upt"><b>${BK[up.god].n}</b><i>限时</i><small>还剩 ${lft}</small></div><div class="pool"><small>抽到神品，一半是<em>${BK[up.god].n}</em>${S.upMiss ? '（上一只歪了，下一只神品必是它）' : '；歪了的话下一只神品必是它'}<br>抽到仙品，一半是<em>${BK[up.xian].n}</em>${pv ? `；「${pv.n}」这一套的队友也更容易出` : ''}</small></div>` : `<div class="pool"><small>神品只有六只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div>`}</div>
+    <div class="altar"><canvas id="altCv"></canvas>${up ? `<div class="upt"><b>${BK[up.god].n}</b><i>限时</i><small>还剩 ${lft}</small></div><div class="pool"><small>抽到神品，一半是<em>${BK[up.god].n}</em>${S.upMiss ? '（上一只歪了，下一只神品必是它）' : '；歪了的话下一只神品必是它'}<br>抽到仙品，一半是<em>${BK[up.xian].n}</em>${pv ? `；「${pv.n}」这一套的队友也更容易出` : ''}</small></div>` : `<div class="pool"><small>神品只有七只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div>`}</div>
     <div class="rates">凡 69%　灵 25%　仙 5%　神 1%${up ? '（和常驻一样，保底通用）' : ''}<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶　<button class="hb" data-a="hun2fu" ${S.hun >= G3.hunFu ? '' : 'disabled'}>${G3.hunFu} 兽魂换 1 张符</button></div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1"${up ? ' data-up="1"' : ''}>免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1"${up ? ' data-up="1"' : ''} ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10"${up ? ' data-up="1"' : ''} ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
@@ -5380,7 +5445,7 @@ document.addEventListener('click', e => {
   else if (a === 'auto') { setTM(bestTeam(inRogue() ? rogueAlive : null)); SEL = null; save3(); render(); toast('挑了最强的六只，盾和近战在前，其余在后'); }
   else if (a === 'pre') { const okk = k => S.own[k] && (!inRogue() || rogueAlive(k)), p = PRESETS[+d.i], [pt, swaps] = presetTeam(p, okk), team = pt.filter(s => okk(s.k)).map(s => ({ ...s })), lack = pt.filter(s => !okk(s.k)).map(s => BK[s.k].n);   // 有凤皇、帝江的话先让它们顶进来（百搭，羁绊不掉）   // 有的照样板站，缺的拿最强的别的顶上
     for (const k of Object.keys(S.own).filter(q => okk(q) && !team.some(s => s.k === q)).sort((x, y) => power3(y) - power3(x))) { if (team.length >= 6) break; const fr = KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'; let ok = 0; for (const row of fr ? [0, 1] : [1, 0]) { for (const col of [1, 0, 2]) if (!team.some(s => s.row === row && s.col === col)) { team.push({ k, row, col }); ok = 1; break; } if (ok) break; } }
-    setTM(team); SEL = null; save3(); render(); toast(`${BK[p.god].n} · ${p.n}：` + (S.own[p.god] ? '' : `还没有${BK[p.god].n}，这一套成不了型。`) + p.d + (swaps.length ? '。' + swaps.map(([g, q]) => BK[g].n + '替了' + BK[q].n).join('、') + '（辅助神品在哪一套里都算队友）' : '') + (lack.length ? '（还差' + lack.join('、') + '，先拿别的顶上）' : ''), 6500); }
+    setTM(team); SEL = null; save3(); render(); toast(`${BK[p.god].n} · ${p.n}：` + (S.own[p.god] ? '' : `还没有${BK[p.god].n}，这一套成不了型。`) + p.d + (swaps.length ? '。' + swaps.map(([g, q]) => BK[g].n + '替了' + BK[q].n).join('、') + '（陆吾、凤皇、帝江在哪一套里都算队友）' : '') + (lack.length ? '（还差' + lack.join('、') + '，先拿别的顶上）' : ''), 6500); }
   else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && TM().find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); } }
   else if (a === 'fight') { if (!TM().length) return toast('先上阵至少一只'); startFight(); }
   else if (a === 'raid') { if (S.raid.left < 1) return toast('今天的次数用完了'); enter('raid', raidStage()); }

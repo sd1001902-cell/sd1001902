@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
-  godW: { qiongqi: 1, kui: 1, zhulong: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品只有这六只：两战、一射、一盾、两辅，各占一份
+  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品七只：两战、一射、一袭、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],
@@ -50,8 +50,8 @@ function claimIdle() { const p = idlePending(); if (p.h < 1 / 120) return null; 
 /* ---------- 抽卡 ---------- */
 // 限时池：三天一换（照越南时间的零点）。主打一只神品、一只仙品，再加这只神品那一套流派里灵品、凡品的队友。
 // 各档的概率和常驻一样、保底通用；只是抽到神品时一半是主打的那只（歪了下一只神品必是它），抽到仙品时一半是主打的仙品，抽到灵、凡时三成半是那一套的队友
-const UP_DAYS = 3, UP_LIST = [['qiongqi', 'rushou'], ['dijiang', 'yinglong'], ['fenghuang', 'zhurong'], ['luwu', 'goumang'], ['kui', 'yingzhao'], ['zhulong', 'luanniao'], ['qiongqi', 'zouwu'], ['dijiang', 'yuqiang'], ['fenghuang', 'chenghuang'], ['luwu', 'kaiming'], ['kui', 'yinglong'], ['zhulong', 'zhurong']];
-function upNow() { const i = Math.floor(day3() / UP_DAYS), [god, xian] = UP_LIST[i % UP_LIST.length], p = PRESETS.find(x => x.god === god); return { i, god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [], left: (i + 1) * UP_DAYS * 864e5 - 7 * 36e5 - Date.now() }; }
+const UP_DAYS = 3, UP_LIST = [['qiongqi', 'rushou'], ['dijiang', 'yinglong'], ['jinwu', 'zhurong'], ['luwu', 'goumang'], ['kui', 'yingzhao'], ['zhulong', 'luanniao'], ['fenghuang', 'zhurong'], ['qiongqi', 'zouwu'], ['dijiang', 'yuqiang'], ['jinwu', 'chenghuang'], ['luwu', 'kaiming'], ['kui', 'yinglong'], ['zhulong', 'zhurong'], ['fenghuang', 'yinglong']];   // 十四期一轮：七只神品各两期；仙品里两只核心（应龙、祝融）各出现三回
+function upNow() { const i = Math.floor(day3() / UP_DAYS), [god, xian] = UP_LIST[i % UP_LIST.length], p = PRESETS.find(x => x.god === god) || PRESETS.find(x => x.god === xian); return { i, god, xian, mates: p ? p.team.map(t => t.k).filter(k => BK[k].r < 2) : [], left: (i + 1) * UP_DAYS * 864e5 - 7 * 36e5 - Date.now() }; }
 function rollOne(rnd = Math.random, up = null) {
   if (S.pity.length < 3) S.pity[2] = 0;
   S.pity[0]++; S.pity[1]++; S.pity[2]++; S.pulls++;
@@ -211,7 +211,7 @@ const HELL3 = {
   thunder: { n: '雷狱', rule: '妖物暴击多三成', a: ['xiniu', 'si', 'shenmu', 'jiaojing', 'wugong'], el: 'weichen', c: ['xiageng', 'weichen', 'xuanhu', 'shenmu', 'wugong', 'jiaojing'], boss: 'leishen', d: ['xiageng', 'weichen', 'zhi', 'leishen', 'shenmu', 'wugong'] },
   wind: { n: '风狱', rule: '妖物出手快三成', a: ['lielie', 'pingpeng', 'xuanshe', 'dafeng', 'xu'], el: 'luoluo', c: ['bingfeng', 'lielie', 'pingpeng', 'shebishi', 'xuanshe', 'yanwei'], boss: 'xingtian', d: ['xingtian', 'bingfeng', 'pingpeng', 'shebishi', 'yanwei', 'xuanshe'] },
 };
-const HELL_MUL = { fire: [12.2, 13.96, 15.54, 17.62, 16.73, 17.79, 19.93, 22.74, 25.67, 27.31], ice: [9.49, 11.11, 12.61, 14.43, 13.29, 15.86, 18.07, 20.76, 23.98, 16.83], thunder: [14.03, 16.41, 18.77, 21.95, 20.98, 22.06, 24.18, 26.83, 30.44, 25.15], wind: [8.24, 9.52, 11.05, 12.46, 11.84, 11.82, 14.11, 17.06, 20.38, 15.31] };   // tools/hell13.js 量的（2026-12-07）
+const HELL_MUL = { fire: [12.06, 14.05, 16.38, 19.11, 19.82, 21.13, 24.49, 28.44, 32.14, 33.22], ice: [10.18, 11.92, 13.53, 15.34, 13.5, 19.91, 23.83, 28.69, 33.74, 17.51], thunder: [16.54, 18.85, 21.46, 24.25, 23.59, 23.66, 27.77, 32.51, 38.13, 28.14], wind: [8.48, 9.81, 11.49, 13.58, 13.25, 12.79, 15.33, 18.76, 23.2, 16.45] };   // tools/hell13.js 量的（2026-12-07，神品重排以后重量的）
 function hellStage(mk, n) { const H = HELL3[mk], ks = n < 4 ? H.a : n === 4 ? H.a.concat(H.el) : n < 9 ? H.c : H.d, ex = { [H.el]: { hpx: 1.4 }, [H.boss]: { hpx: 2.6, boss: 1 } };
   return { mk, hell: 1, L: n, lv: 64 + n * 4, title: `${LAND3[mk][0]} · 炼狱${cnNum(n + 1)}层`, n: LAND3[mk][0], team: foeTeam(ks, ex).map(t => Object.assign({ adv: 3, sl: [3, 3, 3] }, t)), mul: HELL_MUL[mk][n], hpx: 1.7, env: mk, boss: n === 9, elite: n === 4, drop: 24 + n * 4, rare: 1 + Math.floor((n + 1) / 2), fu: n === 9 ? 10 : n === 4 ? 5 : 2 }; }
 function winHell(mk, n) { if (S.tries < 1) return null; S.tries--; const st = hellStage(mk, n), first = n === S.hell[mk]; if (first) S.hell[mk] = n + 1; S.mats[mk] += st.drop; S.rare[mk] += st.rare; const out = { first, exp: 500 + n * 120, fu: first ? st.fu : 0, hun: 0, mats: { [mk]: st.drop }, rare: { [mk]: st.rare } }; S.fu += out.fu; out.ups = addExp(out.exp); save3(); return out; }
