@@ -6,6 +6,7 @@ const ST3 = {
   burn: ['灼', '#e0672c', '灼烧：每次轮到它先掉一口血（血越厚掉得越多）', 0], frz: ['冰', '#4b9fbd', '冰冻：出手变慢', 0], brk: ['破', '#b08a4a', '破甲：防御少四成', 0],
   psn: ['疫', '#7a9a3a', '染疫：每次轮到它先掉一口血', 0], stun: ['晕', '#d8b23a', '眩晕：跳过一次出手', 0], charm: ['魅', '#d06a9a', '魅惑：下一次出手打自己人', 0], down: ['衰', '#7a7468', '攻击降低', 0],
   taunt: ['嘲', '#c9a24b', '嘲讽：敌人的单体招式只能打它', 1], up: ['奋', '#de5d3e', '攻击提高', 1], thorn: ['刺', '#8a6a2a', '反伤：谁打它谁挨三成', 1],
+  storm: ['雷', '#7a66d0', '雷暴：雷兽还手的雷重三倍，出手那只左右挨着的也一起劈', 1],
 };
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
@@ -141,6 +142,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (m.fx) m.fx(X, u, ts, o); else for (const d of ts) hit(u, d, m.mul, o);
     if (m.add) for (const d of ts) for (const k in m.add) addSt(u, d, k, m.add[k]);
     if (m.self) for (const k in m.self) addSt(u, u, k, m.self[k]);
+    if (mvKind(m).includes('伤害') && ts.some(d => d.side !== u.side)) for (const p of foes(u)) if (p.kit.tal.foeAct) p.kit.tal.foeAct(X, p, u);   // foeAct：对面出手打了我方（雷兽：雷劈回出手的那只）
     for (const p of pals(u)) if (p.kit.tal.pal) p.kit.tal.pal(X, p, u);   // pal：我方（连自己）每出完一次手（金乌：天上多一个太阳）
     endTurn(u);
   }

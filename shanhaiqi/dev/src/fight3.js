@@ -270,6 +270,10 @@ const FIGHT3 = (() => {
       async (a, ts) => { const t = ts[0]; await go(a, 'dive', .64, near(a, [t.x, t.y], 30), .5); fxHit(bx(t), by(t), '#f09a3c', 1.1); fxRing(bx(t), by(t), 'rgba(248,212,104,.95)', 34); },
       async a => { fxCircle(a.x, a.y, 1.5, '#f8d468', 1.1); await go(a, 'cast', .9, null, .6, 30); for (const v of V) if (!v.dead && !v.u.side === !a.u.side && v !== a) fxSun(a.x, by(a) - 20, v.x, by(v) - 30, .34); await sleep(330); for (const v of V) if (!v.dead && !v.u.side === !a.u.side && v !== a) fxRing(v.x, by(v) - 30, 'rgba(248,212,104,.95)', 22); },
       async (a, ts) => { const sd = ts[0].u.side, c0 = cen(ts), top = Math.min(...ts.map(t => by(t))) - 86; fxDim(2.2); fxCircle(a.x, a.y, 1.9, '#f8d468', 1.8); fxGather(a.x, a.y - 30, '#f8d468', .5); await go(a, 'cast', 1.1, null, .6, 44); let n = 0; hitFx = d => { const i = n++, x0 = c0[0] + (i - 4.5) * 26; fxSun(x0, top, bx(d), by(d), .2); setTimeout(() => { fxBurst(bx(d), by(d), 46, 'rgba(250,190,90,.8)'); fxSpikes(bx(d), by(d), '#f09a3c', 8, 34, .26); }, 190 / spd); return 150; }; }],
+    leishou: [ // 雷兽：一道雷劈下去；擂肚子上的鼓，一圈圈震开；雷泽翻起来，乌云压在对面头上，雷一道道劈遍全场
+      async (a, ts) => { const t = ts[0]; fxCircle(a.x, a.y, 1, '#b0a0f0', .8); await go(a, 'cast', .6, null, .6, 10); fxBolt(bx(t), by(t), 1, 0); await sleep(150); fxHit(bx(t), by(t), '#d8d0ff', 1.1); },
+      async a => { await go(a, 'cast', .7, null, .6, 16); fxShock(a.x, by(a), 'rgba(200,184,255,.85)', 3, 70, .6); fxRing(a.x, by(a), 'rgba(232,200,96,.95)', 40); await sleep(260); },
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.8); fxCircle(a.x, a.y, 1.9, '#9a88e8', 1.6); await go(a, 'cast', 1, null, .55, 36); fxShock(a.x, by(a), 'rgba(200,184,255,.8)', 3, 90, .7); fxStorm(sd, 1.5); await sleep(380); ts.forEach((t, i) => fxBolt(bx(t), by(t), 1.15, i * .07)); await sleep(240); }],
     kui: [ // 夔：一足跃起踏下去；落地一声雷，一排都被震晕；风雨大作，雷一道道劈遍全场
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
@@ -482,7 +486,8 @@ const FIGHT3 = (() => {
       case 'st': if (e.on) { v.st[e.k] = 1; await sleep(50); } else delete v.st[e.k]; break;
       case 'guard': fxShell(bx(V[e.g]), by(V[e.g]), .8 * V[e.g].sc); fxLink(V[e.g].x, V[e.g].y - 30, V[e.d].x, V[e.d].y - 30); break;
       case 'sun': if (V[e.u]) V[e.u].sun = e.n; break;   // 金乌身上攒了几个日
-      case 'sunfall': { const d = V[e.d]; if (d && !fast) { fxSun(bx(d) + (Math.random() - .5) * 60, by(d) - 220, bx(d), by(d), .16); await sleep(110); } break; }   // 十日并出：一个日从天上砸到这只身上
+      case 'sunfall': break;   // 十日并出：日从天上砸下来在金乌自己的出招（CH.jinwu）里一个个画，这里不再另画
+      case 'bolt': { const d = V[e.d]; if (d && !fast) { for (let k = 0; k < 10 && d.mo; k++) await sleep(45); fxBolt(bx(d), by(d), e.big ? 1.05 : .72, 0, e.big ? '#f4f0ff' : '#e8e4ff'); await sleep(e.big ? 130 : 90); } break; }   // 雷兽还手：一道雷从天上劈到出手的那只身上，雷兽自己不动
       case 'follow': { const A0 = V[e.a], d = V[e.d]; if (A0 && d && !fast) { fxSun(A0.x, by(A0) - 22, bx(d), by(d), .2); await sleep(190); fxBurst(bx(d), by(d), 32, 'rgba(250,190,90,.75)'); } break; }   // 金乌补刀：一个小日头从它那儿飞到挨打的身上
       case 'talent': pop(v, e.n, H3.jinL); await sleep(160); break;
       case 'resist': pop(v, '不中招', '#7fe0a8'); await sleep(80); break;

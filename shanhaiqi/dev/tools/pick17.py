@@ -23,8 +23,9 @@ async def main():
             if s['seg'] != ['自选*', '常驻'] or '限时' in s['txt'] or '还剩' in s['txt'] or [s['pick']['god'], s['pick']['xian']] != s['old']: bad.append((tag, '召唤页', s))
             # 点「换一只」
             await pg.click('.altar .upc'); await pg.wait_for_timeout(600); await pg.screenshot(path=f'{OUT}/p{tag}_pick0.png')
+            GODS = await pg.evaluate('Object.keys(G3.godW)')
             s = await pg.evaluate("({ on: document.querySelector('#sheet').classList.contains('on'), g: document.querySelectorAll('.pkg.g4 .pk').length, x: document.querySelectorAll('.pkg.g5 .pk').length, sel: [...document.querySelectorAll('.pk.on')].map(e => e.dataset.k), fit: (() => { const bd = document.querySelector('#sheet .bd'); return [bd.scrollHeight, bd.clientHeight]; })(), cut: [...document.querySelectorAll('.pk')].filter(e => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; }).length, no: [...document.querySelectorAll('.pk i')].length })"); print(tag, '挑', s)
-            if not (s['on'] and s['g'] == 7 and s['x'] == 10 and len(s['sel']) == 2 and s['cut'] == 0 and s['no'] == 15): bad.append((tag, '挑的单子', s))
+            if not (s['on'] and s['g'] == len(GODS) and s['x'] == 10 and len(s['sel']) == 2 and s['cut'] == 0 and s['no'] == len(GODS) + 10 - 2): bad.append((tag, '挑的单子', s))
             await pg.click('.pk[data-k=jinwu]'); await pg.wait_for_timeout(250); await pg.click('.pk[data-k=yinglong]'); await pg.wait_for_timeout(250); await pg.screenshot(path=f'{OUT}/p{tag}_pick1.png')
             s = await pg.evaluate("({ on: document.querySelector('#sheet').classList.contains('on'), sel: [...document.querySelectorAll('.pk.on')].map(e => e.dataset.k), pick: S.pick, saved: JSON.parse(localStorage.getItem(SAVE3)).pick })")
             if not (s['on'] and s['sel'] == ['jinwu', 'yinglong'] and s['pick'] == {'god': 'jinwu', 'xian': 'yinglong'} and s['saved'] == s['pick']): bad.append((tag, '点了没选上', s))

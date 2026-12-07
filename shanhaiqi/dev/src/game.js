@@ -3,7 +3,7 @@
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
-  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品七只：两战、一射、一袭、一盾、两辅，各占一份
+  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, leishou: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品八只：三战、两射、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],

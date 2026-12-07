@@ -2599,6 +2599,67 @@ ART.jinwu = (s, t) => {
 };
 Object.assign(ART_SCALE, { jinwu: .9 }); Object.assign(ART_FRAME, { jinwu: [-4, -15, .9] });
 
+/* ===== art_ls.js ===== */
+/* ================= 雷兽：第八只神品的立绘 =================
+   《海内东经》雷泽中的雷神：龙身，鼓其腹则雷（郭璞注：雷兽即雷神）。规矩是人面的兽画兽头，所以画成龙头。
+   盘着的龙身，肚子是一面朱漆大鼓（金钉一圈、当中雷纹），近侧的前爪按在鼓面上，出招时抬起来擂下去；身后三道不动的闪电。
+   坐标照老规矩：脚踩在 y=30，脸朝右；s.atk 出招、s.fx 挨打变色、s.st 眩晕。 */
+ART.leishou = (s, t) => {
+  const a = s.atk || 0, sw = Math.sin(t * 1.5) * 1.5, Q1 = FX(s, '#8f80dc', '#f4b0a0'), Q2 = FX(s, '#4a3c98', '#c0604e'), Q3 = FX(s, '#1e1844', '#7a2a20'), Gd = '#e8c860', Wt = '#f4efe0', GJ = 'rgba(232,200,96,.9)';
+  shadow(-4, 30, 50, 6);
+  // 身后的闪电：折线，外面一层淡光、里面一道亮芯，不动
+  const bolt = (x, y, L, ang, w, seed) => { const p = []; let px = x, py = y; const nx = Math.cos(ang + Math.PI / 2), ny = Math.sin(ang + Math.PI / 2);
+    for (let i = 0; i <= 7; i++) { p.push([px, py]); const k = (i + seed) % 2 ? 1 : -1, j = 4 + ((i * 7 + seed * 3) % 4); px += Math.cos(ang) * L / 7 + nx * k * j; py += Math.sin(ang) * L / 7 + ny * k * j; }
+    brushP(p, W_TAPER(w * 2.4, .8), 'rgba(176,160,240,.28)'); brushP(p, W_TAPER(w, .4), 'rgba(250,240,200,.95)'); };
+  glow(-6, -20, 64, 'rgba(120,100,220,.22)');
+  bolt(-44, -78, 46, 1.25, 3.2, 0); bolt(34, -80, 38, 1.9, 2.6, 1); bolt(-60, -40, 30, 1.0, 2.2, 1);
+  yunqi(-36, 27, 7, -1.2, 1, 'rgba(150,130,220,.55)', 1.6, 2); yunqi(24, 28, 6, -1.6, -1, 'rgba(150,130,220,.5)', 1.5, 1.8);
+  c.save(); c.translate(a * 4, -a * 3);
+  // 龙身：尾在左上卷着，落到地上，绕到右边立起来，颈再往上
+  const hx = 22 + a * 3, hy = -44 + sw * .5 - a * 2;
+  const p = [].concat(cPts(-50, -40 + sw, -68, -14, -56, 20, -30, 25, 12), cPts(-30, 25, -10, 31, 16, 31, 28, 16, 8).slice(1), cPts(28, 16, 36, 2, 30, -14, 20, -22, 8).slice(1), cPts(20, -22, 12, -30, 14, -40, hx - 4, hy + 5, 8).slice(1)), n = p.length - 1;
+  const wf = u => u < .3 ? 2.5 + u / .3 * 12.5 : u < .75 ? 15 + Math.sin((u - .3) / .45 * Math.PI) * 2.5 : 15 - (u - .75) / .25 * 5;
+  leg(-24, 20, -32, 25, -30, 29, 6.5, Q3); claws(-30, 29, .9, Wt);
+  brushP(p, u => wf(u) + 3, Q3); brushP(p, wf, lgrad(-60, -30, 24, -40, [[0, Q2], [.3, Q1], [.65, Q2], [1, Q1]]));
+  for (let i = 2; i < n - 1; i++) { const [x, y] = p[i], [x2, y2] = p[i + 1], dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy) || 1, w = wf(i / n) / 2; let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }
+    if (i % 2) brushP(qPts(x - nx * w * .9, y - ny * w * .9, x - nx * w * .3 + dx * .5, y - ny * w * .3 + dy * .5, x - nx * w * .9 + dx, y - ny * w * .9 + dy, 4), W_LEAF(2), 'rgba(232,200,96,.75)');
+    if (i % 3 === 0) tuft(x + nx * w * .8, y + ny * w * .8, Math.atan2(ny, nx) - .5, 6 + (i % 2) * 2.5, 2.6, i % 2 ? '#c9bdf2' : Wt, .2); }
+  for (let i = 0; i < 4; i++) tuft(-50, -40 + sw, -1.2 - i * .5, 10, 3, i % 2 ? Wt : '#c9bdf2', .2);
+  // 远侧的前爪：搭在鼓边上
+  leg(16, -12, 8, -18, -16, -14, 5.5, Q3); claws(-17, -14, .8, Wt);
+  // 鼓腹：朱漆大鼓，金钉一圈，当中雷纹
+  const dx0 = -4, dy0 = 4, R = 21;
+  c.fillStyle = Q3; c.beginPath(); c.ellipse(dx0 + 1.5, dy0 + 1.5, R + 2.6, R + 3, 0, 0, TAU); c.fill();
+  c.fillStyle = rgrad(dx0 - 7, dy0 - 8, 2, R * 1.2, [[0, FX(s, '#e8603c', '#f4b0a0')], [.55, FX(s, '#b8301c', '#c0604e')], [1, '#6a1408']]); c.beginPath(); c.ellipse(dx0, dy0, R, R + .6, 0, 0, TAU); c.fill();
+  c.strokeStyle = Gd; c.lineWidth = 2; c.beginPath(); c.ellipse(dx0, dy0, R, R + .6, 0, 0, TAU); c.stroke();
+  c.fillStyle = Gd; for (let i = 0; i < 16; i++) { const an = i / 16 * TAU; c.beginPath(); c.arc(dx0 + Math.cos(an) * (R - 3.4), dy0 + Math.sin(an) * (R - 3.2), 1.25, 0, TAU); c.fill(); }
+  c.strokeStyle = 'rgba(232,200,96,.55)'; c.lineWidth = 1; c.beginPath(); c.ellipse(dx0, dy0, R - 6.5, R - 6.2, 0, 0, TAU); c.stroke();
+  leiwen(dx0 - 9, dy0 - 4.5, 18, 8.5, 'rgba(240,212,120,.9)', 1.3);
+  yunqi(dx0 - 6, dy0 + 10, 3.4, 0, 1, 'rgba(240,212,120,.7)', 1, 1.2); yunqi(dx0 + 7, dy0 + 10, 3.4, 2, -1, 'rgba(240,212,120,.7)', 1, 1.2);
+  // 近侧的后腿
+  leg(18, 20, 24, 25, 20, 29, 7.5, Q2); claws(21, 29, 1, Wt);
+  // 近侧的前爪：按在鼓面上，出招时抬起来擂下去
+  const px = 6 - a * 2, py = -2 - a * 12; leg(20, -14, 18 + a * 4, -6 - a * 8, px, py, 7.2, Q2); claws(px - 1, py, 1.05, Wt);
+  yunqi(20, -14, 4.2, 2.4, 1, GJ, 1.2, 1.1);
+  // 头：鬣、两支角、长吻、须
+  for (let i = 0; i < 7; i++) tuft(hx - 6, hy - 6 + i * 2.4, Math.PI + .5 - i * .16 + Math.sin(t * 2 + i) * .07, 16 - i * 1.3, 4, i % 2 ? Wt : '#c9bdf2', .12);
+  brushP(qPts(hx - 1, hy - 8, hx - 6, hy - 20, hx - 16, hy - 27, 10), W_TAPER(3.6, .6), Gd); brushP(qPts(hx - 6, hy - 19, hx - 5, hy - 27, hx, hy - 31, 6), W_TAPER(2.2, .5), Gd);
+  brushP(qPts(hx + 5, hy - 9, hx + 3, hy - 18, hx - 4, hy - 23, 8), W_TAPER(2.6, .5), '#d0a848');
+  c.fillStyle = '#5a1410'; c.beginPath(); c.moveTo(hx + 2, hy + 4); c.lineTo(hx + 23, hy + 2.4); c.lineTo(hx + 19, hy + 7 + a * 7); c.closePath(); c.fill();
+  c.fillStyle = Q2; c.beginPath(); c.moveTo(hx + 1, hy + 5.6); c.quadraticCurveTo(hx + 11, hy + 6.6 + a * 5, hx + 21, hy + 5.4 + a * 7.4); c.quadraticCurveTo(hx + 11, hy + 10.8 + a * 6, hx - 2, hy + 9.4); c.fill();
+  c.fillStyle = lgrad(hx, hy - 12, hx + 10, hy + 6, [[0, Q1], [1, Q2]]); c.beginPath(); c.moveTo(hx - 8, hy - 2); c.bezierCurveTo(hx - 8, hy - 12, hx + 4, hy - 13, hx + 10, hy - 8.5); c.bezierCurveTo(hx + 15, hy - 8, hx + 22, hy - 6.8, hx + 25.5, hy - 3.6); c.bezierCurveTo(hx + 28, hy - 1, hx + 27, hy + 3, hx + 23.5, hy + 3); c.bezierCurveTo(hx + 16, hy + 3, hx + 9, hy + 4, hx + 4, hy + 5); c.bezierCurveTo(hx - 2, hy + 6.4, hx - 8, hy + 5, hx - 8, hy - 2); c.fill();
+  c.fillStyle = Wt; for (const x of [hx + 20, hx + 15.5, hx + 11]) { c.beginPath(); c.moveTo(x - 1.2, hy + 3); c.lineTo(x + 1.2, hy + 3); c.lineTo(x, hy + 6.2); c.fill(); }
+  ovl(hx + 24.6, hy - 2.2, 2.4, 2, 0, Q1); ovl(hx + 25.4, hy - 2.4, .9, .7, 0, '#140e2a');
+  eyeAlmond(hx + 6.6, hy - 4.6, 3.6, 1.9, -.15, s.st ? '#d8d0c0' : '#fff0a0', '#140e0c', true);
+  brushP(qPts(hx + 1, hy - 7.6, hx + 7, hy - 9.4, hx + 13, hy - 6.4, 6), W_TAPER(2.6, .8), Q3);
+  // 须：两根长须往后飘
+  brushP(qPts(hx + 22, hy + .5, hx + 30, hy + 8, hx + 26 + Math.sin(t * 2) * 2, hy + 18, 10), W_TAPER(1.6, .3), Gd);
+  brushP(qPts(hx + 18, hy + 2, hx + 22, hy + 12, hx + 14 + Math.sin(t * 2 + 1) * 2, hy + 20, 10), W_TAPER(1.4, .3), Gd);
+  c.restore();
+  if (s.st) stunStars(22 + a * 4, -78, t);
+};
+Object.assign(ART_SCALE, { leishou: .9 }); Object.assign(ART_FRAME, { leishou: [-4, -20, .88] });
+
 /* ===== grid.js ===== */
 /* ================= 九宫格回合制 =================
    站位：两排三列。row 0 前排 / 1 后排；col 0 左 / 1 中 / 2 右。双方同一列正对着。
@@ -2608,6 +2669,7 @@ const ST3 = {
   burn: ['灼', '#e0672c', '灼烧：每次轮到它先掉一口血（血越厚掉得越多）', 0], frz: ['冰', '#4b9fbd', '冰冻：出手变慢', 0], brk: ['破', '#b08a4a', '破甲：防御少四成', 0],
   psn: ['疫', '#7a9a3a', '染疫：每次轮到它先掉一口血', 0], stun: ['晕', '#d8b23a', '眩晕：跳过一次出手', 0], charm: ['魅', '#d06a9a', '魅惑：下一次出手打自己人', 0], down: ['衰', '#7a7468', '攻击降低', 0],
   taunt: ['嘲', '#c9a24b', '嘲讽：敌人的单体招式只能打它', 1], up: ['奋', '#de5d3e', '攻击提高', 1], thorn: ['刺', '#8a6a2a', '反伤：谁打它谁挨三成', 1],
+  storm: ['雷', '#7a66d0', '雷暴：雷兽还手的雷重三倍，出手那只左右挨着的也一起劈', 1],
 };
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
 const ALLY_SH = { self: 1, allies: 1, rowA: 1 };
@@ -2743,6 +2805,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (m.fx) m.fx(X, u, ts, o); else for (const d of ts) hit(u, d, m.mul, o);
     if (m.add) for (const d of ts) for (const k in m.add) addSt(u, d, k, m.add[k]);
     if (m.self) for (const k in m.self) addSt(u, u, k, m.self[k]);
+    if (mvKind(m).includes('伤害') && ts.some(d => d.side !== u.side)) for (const p of foes(u)) if (p.kit.tal.foeAct) p.kit.tal.foeAct(X, p, u);   // foeAct：对面出手打了我方（雷兽：雷劈回出手的那只）
     for (const p of pals(u)) if (p.kit.tal.pal) p.kit.tal.pal(X, p, u);   // pal：我方（连自己）每出完一次手（金乌：天上多一个太阳）
     endTurn(u);
   }
@@ -3282,8 +3345,8 @@ if (typeof ARTB !== 'undefined') {
 }
 
 /* ===== more.js ===== */
-// 几只核心的倍数统一放这里（量出来的，见 tools/core18.js；工具里可以临时改了再量）。sun、sunUlt、fen：金乌补的一下、大招每个日、分日打一排；zr、boom：祝融几招整体乘几、引爆时每回合的火是祝融攻击的几成；yl、kui：应龙、夔几招整体乘几
-const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: 1.15, boom: 9, yl: 1.95, kui: 1.3 };   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
+// 几只核心的倍数统一放这里（量出来的，见 tools/core18.js；工具里可以临时改了再量）。sun、sunUlt、fen：金乌补的一下、大招每个日、分日打一排；zr、boom：祝融几招整体乘几、引爆时每回合的火是祝融攻击的几成；yl、kui：应龙、夔几招整体乘几；lei、storm、leiUlt、lk：雷兽还手的一下、雷暴里还手乘几、大招劈全场、普攻乘几；lhurt、lsh：雷兽自己受的伤害乘几、鸣鼓的盾是气血的几成
+const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: 1.15, boom: 9, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3 };   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
 /* ================= 后加的异兽：名录、类型、天赋、三个招；后加的流派 ================= */
 function addBeast(b, kit) { BEASTS.push({ role: '', m: {}, mv: [], aw: '', ...b }); BK[b.k] = BEASTS[BEASTS.length - 1]; BK[b.k].i = BEASTS.length - 1; KITS[b.k] = kit; }
 addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: 'ice', jing: '大荒东经', zz: '龙身有翼', yuan: '大荒东北隅中，有山名曰凶犁土丘。应龙处南极，杀蚩尤与夸父，不得复上，故下数旱。旱而为应龙之状，乃得大雨。' },
@@ -3314,6 +3377,20 @@ addBeast({ k: 'kui', n: '夔', py: 'kuí', r: 2, spd: 98, mat: 'ice', jing: '大
     mv: [{ n: '一足踏', sh: 'one', get mul() { return 1.6 * TUNE.kui; }, d: '跳起来一脚踏下去，打正对面那一列最前面的。' },
       { n: '雷鼓', sh: 'row', cd: 3, get mul() { return 1.12 * TUNE.kui; }, add: { stun: 1 }, d: '一声雷，横扫一排，全部震晕。' },
       { n: '风雨雷', sh: 'all', d: '风雨大作，雷一道道劈下来：敌方全体重伤，晕着的必定暴击；我方全队攻击提高。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, 1.82 * TUNE.kui, { ult: 1 }); for (const p of X.pals(u)) X.addSt(u, p, 'up', 2); } }] });
+// 雷兽：第八只神品，战，惊雷（用户 12-07：神品里火的太多、补一只雷的；挑了「挨打还手」这一版）。
+// 《海内东经》雷泽中的雷神「龙身而人头，鼓其腹则雷」；郭璞注雷兽即雷神。敌人那边的雷神（不周山、讨伐、雷狱的首领）不动，我方这只叫雷兽。
+// 量下来：还手的强弱全看它活多久（站前排、还嘲讽），所以给了一成半减伤、鸣鼓的盾三成；当康站正中替它挡。
+// 打法：我方随便哪只挨打，雷兽站在原地肚子一鼓，一道雷劈回出手的那只（一次出手只劈一下，群攻打中几只也只劈一下）。晕着的时候劈不出来。
+// 还手吃养成：技能「鸣鼓」每级重 8%，二阶起重两成半（鸣鼓不打人，二阶那一档挪到还手上）。大招「雷泽」开场就能放：先劈全场一下，再开两回合雷暴
+const leiMul = u => TUNE.lei * (1 + .08 * (u.sl[1] || 0)) * (u.adv >= 2 ? 1.25 : 1);
+addBeast({ k: 'leishou', n: '雷兽', py: 'léi shòu', r: 2, spd: 92, mat: 'thunder', jing: '海内东经', zz: '龙身，鼓其腹则雷', yuan: '雷泽中有雷神，龙身而人头，鼓其腹则雷。（郭璞注：雷兽即雷神也。黄帝以夔皮为鼓，橛以雷兽之骨，声闻五百里。）' },
+  { ty: 'zhan', spd: 92, tal: { n: '鼓腹', d: '龙身皮厚，自己受到的伤害少一成半。我方随便哪只挨了打，雷兽肚子一鼓，一道雷劈回出手的那只。一次出手只劈一下；身上有雷暴时，这道雷重三倍，出手那只左右挨着的也一起劈。晕着的时候劈不出来。二阶起雷重两成半。',
+      hurt: () => TUNE.lhurt,
+      foeAct(X, u, a) { if (!a.alive || X.B.over || u.st.stun || u.st.charm) return; const storm = !!u.st.storm, L = storm ? X.foes(u).filter(v => v === a || (v.row === a.row && Math.abs(v.col - a.col) === 1)) : [a], m = leiMul(u) * (storm ? TUNE.storm : 1);
+        for (const d of L) { X.E({ e: 'bolt', a: u.id, d: d.id, big: storm ? 1 : 0 }); X.hit(u, d, m); } } },
+    mv: [{ n: '雷击', sh: 'one', get mul() { return 1.1 * TUNE.lk; }, d: '一道雷劈在正对面那一列最前面的身上。' },
+      { n: '鸣鼓', sh: 'self', cd: 3, d: '擂响肚子上的鼓：自己嘲讽两回合，身上一层厚盾。敌人的单体招式都打它，打它的每一下都要挨雷。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * TUNE.lsh); } },
+      { n: '雷泽', sh: 'all', d: '雷泽翻起来：雷劈遍敌方全体，再开两回合雷暴（还手的雷重三倍、连旁边的一起劈）。开场就能放。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, TUNE.leiUlt, { ult: 1 }); X.addSt(u, u, 'storm', 3); } }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -3519,8 +3596,8 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
       { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
       { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
 
-/* ---------- 品级：凡、灵、仙、神。神品七只：两战（穷奇、夔）、一射（烛龙）、一袭（金乌）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
-const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'luwu', 'fenghuang', 'dijiang'];
+/* ---------- 品级：凡、灵、仙、神。神品八只：三战（穷奇、夔、雷兽）、两射（烛龙、金乌）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
+const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'leishou', 'luwu', 'fenghuang', 'dijiang'];
 for (const k of GODS) BK[k].r = 3;
 /* ---------- 流派：六套，一套一个核心，其余五只都是来帮它的。
    用户 12-07 定的：防御、辅助的三只神品（陆吾、凤皇、帝江）本来就是帮别人的，不带流派，是通用的；
@@ -3533,7 +3610,8 @@ PRESETS.push(
   { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
   { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：开场带满九个日，第一手就十个日一起砸；之后队友每出一次手，太阳跟着补一下，身上再攒一个日。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
   { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
-  { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } });
+  { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } },
+  { n: '雷鼓', god: 'leishou', d: '核心雷兽，挨打还手：我方谁挨打，雷就劈回出手的那只，大招开两回合雷暴。当康嘲讽、豪彘一身硬毛，挨打还带反伤；武罗让对面破甲，酸与压低对面的攻击，九尾狐魅惑一只', team: T6(['dangkang', 'leishou', 'haozhi'], ['wuluo', 'suanyu', 'jiuwei']), sup: { luwu: 'haozhi', fenghuang: 'jiuwei', dijiang: 'suanyu' } });
 // 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉
 const BOND_WILD = ['luwu', 'fenghuang', 'dijiang'];
 // 通用的三只自己带的光环：它在阵上，全队的 [攻击, 气血] 加这么多（不管是哪一套、凑没凑成）。帝江的本事在抢出手上，不另加
@@ -3541,7 +3619,7 @@ const WILD_AURA = { luwu: [.05, .15], fenghuang: [.12, .08], dijiang: [0, 0] };
 // sup：手里有陆吾、凤皇、帝江的时候，它替掉这一套里的哪一只（一只只换着量出来的）。presetTeam：一套流派照手里有哪几只通用的排出来的阵
 const presetTeam = (p, has) => { const S2 = p.sup || {}, swaps = [], team = p.team.map(t => ({ ...t })); for (const w of BOND_WILD) { const t = has(w) && S2[w] && team.find(x => x.k === S2[w]); if (t) { swaps.push([w, t.k]); t.k = w; } } return [team, swaps]; };
 /* ---------- 羁绊：流派里核心的队友每有一只在阵上，核心的攻击、气血各加一截，全队也加一点。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
-const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], jinwu: [.08, .08, .02, .02], zhurong: [.12, .12, .05, .04], yinglong: [.15, .15, .05, .05] };   // 每有一只队友在阵上：[核心的攻击, 核心的气血, 全队的攻击, 全队的气血]
+const BOND_X = { leishou: [.1, .1, .03, .03], qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], jinwu: [.08, .08, .02, .02], zhurong: [.12, .12, .05, .04], yinglong: [.15, .15, .05, .05] };   // 每有一只队友在阵上：[核心的攻击, 核心的气血, 全队的攻击, 全队的气血]
 const BONDS = {}; for (const p of PRESETS) BONDS[p.god] = { n: p.n, mates: p.team.map(t => t.k).filter(k => k !== p.god) };
 const bondN = (k, ks) => BONDS[k] ? Math.min(5, BONDS[k].mates.filter(q => ks.includes(q)).length + BOND_WILD.filter(q => ks.includes(q)).length) : 0;
 const bondSpec = (k, ks) => { const n = bondN(k, ks), x = BOND_X[k]; return n ? { bondN: n, batk: x[0] * n, bhp: x[1] * n } : null; };
@@ -3662,7 +3740,7 @@ function shapeHTML(sh) {
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
-  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品七只：两战、一射、一袭、一盾、两辅，各占一份
+  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, leishou: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品八只：三战、两射、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],
@@ -4462,6 +4540,10 @@ const FIGHT3 = (() => {
       async (a, ts) => { const t = ts[0]; await go(a, 'dive', .64, near(a, [t.x, t.y], 30), .5); fxHit(bx(t), by(t), '#f09a3c', 1.1); fxRing(bx(t), by(t), 'rgba(248,212,104,.95)', 34); },
       async a => { fxCircle(a.x, a.y, 1.5, '#f8d468', 1.1); await go(a, 'cast', .9, null, .6, 30); for (const v of V) if (!v.dead && !v.u.side === !a.u.side && v !== a) fxSun(a.x, by(a) - 20, v.x, by(v) - 30, .34); await sleep(330); for (const v of V) if (!v.dead && !v.u.side === !a.u.side && v !== a) fxRing(v.x, by(v) - 30, 'rgba(248,212,104,.95)', 22); },
       async (a, ts) => { const sd = ts[0].u.side, c0 = cen(ts), top = Math.min(...ts.map(t => by(t))) - 86; fxDim(2.2); fxCircle(a.x, a.y, 1.9, '#f8d468', 1.8); fxGather(a.x, a.y - 30, '#f8d468', .5); await go(a, 'cast', 1.1, null, .6, 44); let n = 0; hitFx = d => { const i = n++, x0 = c0[0] + (i - 4.5) * 26; fxSun(x0, top, bx(d), by(d), .2); setTimeout(() => { fxBurst(bx(d), by(d), 46, 'rgba(250,190,90,.8)'); fxSpikes(bx(d), by(d), '#f09a3c', 8, 34, .26); }, 190 / spd); return 150; }; }],
+    leishou: [ // 雷兽：一道雷劈下去；擂肚子上的鼓，一圈圈震开；雷泽翻起来，乌云压在对面头上，雷一道道劈遍全场
+      async (a, ts) => { const t = ts[0]; fxCircle(a.x, a.y, 1, '#b0a0f0', .8); await go(a, 'cast', .6, null, .6, 10); fxBolt(bx(t), by(t), 1, 0); await sleep(150); fxHit(bx(t), by(t), '#d8d0ff', 1.1); },
+      async a => { await go(a, 'cast', .7, null, .6, 16); fxShock(a.x, by(a), 'rgba(200,184,255,.85)', 3, 70, .6); fxRing(a.x, by(a), 'rgba(232,200,96,.95)', 40); await sleep(260); },
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.8); fxCircle(a.x, a.y, 1.9, '#9a88e8', 1.6); await go(a, 'cast', 1, null, .55, 36); fxShock(a.x, by(a), 'rgba(200,184,255,.8)', 3, 90, .7); fxStorm(sd, 1.5); await sleep(380); ts.forEach((t, i) => fxBolt(bx(t), by(t), 1.15, i * .07)); await sleep(240); }],
     kui: [ // 夔：一足跃起踏下去；落地一声雷，一排都被震晕；风雨大作，雷一道道劈遍全场
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
@@ -4674,7 +4756,8 @@ const FIGHT3 = (() => {
       case 'st': if (e.on) { v.st[e.k] = 1; await sleep(50); } else delete v.st[e.k]; break;
       case 'guard': fxShell(bx(V[e.g]), by(V[e.g]), .8 * V[e.g].sc); fxLink(V[e.g].x, V[e.g].y - 30, V[e.d].x, V[e.d].y - 30); break;
       case 'sun': if (V[e.u]) V[e.u].sun = e.n; break;   // 金乌身上攒了几个日
-      case 'sunfall': { const d = V[e.d]; if (d && !fast) { fxSun(bx(d) + (Math.random() - .5) * 60, by(d) - 220, bx(d), by(d), .16); await sleep(110); } break; }   // 十日并出：一个日从天上砸到这只身上
+      case 'sunfall': break;   // 十日并出：日从天上砸下来在金乌自己的出招（CH.jinwu）里一个个画，这里不再另画
+      case 'bolt': { const d = V[e.d]; if (d && !fast) { for (let k = 0; k < 10 && d.mo; k++) await sleep(45); fxBolt(bx(d), by(d), e.big ? 1.05 : .72, 0, e.big ? '#f4f0ff' : '#e8e4ff'); await sleep(e.big ? 130 : 90); } break; }   // 雷兽还手：一道雷从天上劈到出手的那只身上，雷兽自己不动
       case 'follow': { const A0 = V[e.a], d = V[e.d]; if (A0 && d && !fast) { fxSun(A0.x, by(A0) - 22, bx(d), by(d), .2); await sleep(190); fxBurst(bx(d), by(d), 32, 'rgba(250,190,90,.75)'); } break; }   // 金乌补刀：一个小日头从它那儿飞到挨打的身上
       case 'talent': pop(v, e.n, H3.jinL); await sleep(160); break;
       case 'resist': pop(v, '不中招', '#7fe0a8'); await sleep(80); break;
@@ -5280,7 +5363,7 @@ let GTAB = 'up';
 function pageGacha(m) {
   const up = GTAB === 'up' ? upNow() : null, pv = up && (PRESETS.find(p => p.god === up.god) || PRESETS.find(p => p.god === up.xian));
   m.innerHTML = `<div class="gch"><div class="seg"><button class="hb${up ? ' on' : ''}" data-a="gtab" data-k="up">自选</button><button class="hb${up ? '' : ' on'}" data-a="gtab" data-k="std">常驻</button></div>
-    <div class="altar"${up ? ' data-a="uppick"' : ''}><canvas id="altCv"></canvas>${up ? `<div class="upt"><b>${BK[up.god].n}</b><i>自选</i></div><button class="hb upc" data-a="uppick">换一只</button><div class="pool"><small>抽到神品，一半是<em>${BK[up.god].n}</em>${S.upMiss ? '（上一只歪了，下一只神品必是它）' : '；歪了的话下一只神品必是它'}<br>抽到仙品，一半是<em>${BK[up.xian].n}</em>${pv ? `；「${pv.n}」这一套的队友也更容易出` : ''}</small></div>` : `<div class="pool"><small>神品只有七只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div>`}</div>
+    <div class="altar"${up ? ' data-a="uppick"' : ''}><canvas id="altCv"></canvas>${up ? `<div class="upt"><b>${BK[up.god].n}</b><i>自选</i></div><button class="hb upc" data-a="uppick">换一只</button><div class="pool"><small>抽到神品，一半是<em>${BK[up.god].n}</em>${S.upMiss ? '（上一只歪了，下一只神品必是它）' : '；歪了的话下一只神品必是它'}<br>抽到仙品，一半是<em>${BK[up.xian].n}</em>${pv ? `；「${pv.n}」这一套的队友也更容易出` : ''}</small></div>` : `<div class="pool"><small>神品只有${cnNum(CORES.length)}只 · 每抽百分之一</small><b>${CORES.map(k => BK[k].n).join('　')}</b></div>`}</div>
     <div class="rates">凡 69%　灵 25%　仙 5%　神 1%${up ? '（和常驻一样，保底通用）' : ''}<br>再 ${G3.pity10 - S.pity[0]} 抽必出灵以上　再 ${G3.pity60 - S.pity[1]} 抽必出仙以上　再 ${G3.pityGod - (S.pity[2] || 0)} 抽必出神<br>抽到重复的变成契印，用来进阶　<button class="hb" data-a="hun2fu" ${S.hun >= G3.hunFu ? '' : 'disabled'}>${G3.hunFu} 兽魂换 1 张符</button></div>
     <div class="acts">${S.free ? `<button class="btn" data-a="pull" data-n="1" data-free="1"${up ? ' data-up="1"' : ''}>免费一抽<small>还有 ${S.free} 次</small></button>` : ''}<button class="btn" data-a="pull" data-n="1"${up ? ' data-up="1"' : ''} ${S.fu >= 1 ? '' : 'disabled'}>抽一次<small>1 张灵符</small></button><button class="btn red" data-a="pull" data-n="10"${up ? ' data-up="1"' : ''} ${S.fu >= 10 ? '' : 'disabled'}>十连<small>10 张灵符</small></button></div></div>`;
   const cv = $('#altCv'), w = cv.clientWidth || 340, h = cv.clientHeight || 300, cw = Math.min(w * .29, h * .42), ch = cw * 1.4, K = Math.min(3, window.devicePixelRatio || 1); cv.width = w * K; cv.height = h * K; const g = cv.getContext('2d'); g.scale(K, K);
@@ -5291,7 +5374,7 @@ function pageGacha(m) {
       const xw = gw * .62, xh = xw * 1.4; c.save(); c.translate(gx - gw * .74, gy + gh * .16); c.rotate(-.12); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 14; c.drawImage(cardCanvas3(up.xian), -xw / 2, -xh / 2, xw, xh); c.restore();
       up.mates.slice(0, 5).forEach((k, i) => { const im = new Image(); im.onload = () => { if (!cv.isConnected) return; const s2 = Math.min(40, h * .12), x = gx + gw * .78 - s2 / 2, y = gy - gh * .42 + i * (s2 + 5); g.drawImage(im, x, y, s2, s2); }; im.src = tokenURL3(k); });
       c.save(); c.translate(gx, gy); c.shadowColor = 'rgba(255,190,80,.9)'; c.shadowBlur = 26; c.drawImage(cardCanvas3(up.god), -gw / 2, -gh / 2, gw, gh); c.restore(); }
-    else for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
+    else for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * Math.min(cw * (CORES.length > 4 ? .52 : .8), (w - 12 - cw) / (CORES.length - 1)), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
 const CORES = Object.keys(G3.godW);
 // 自选池挑哪一只：神品七张、仙品十张都摆出来，点哪张就是哪张（不用再点确定），底下写它是哪一套的核心、还是通用
