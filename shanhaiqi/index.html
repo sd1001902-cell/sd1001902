@@ -220,6 +220,15 @@ button:disabled{cursor:default}
 .mv p.lvl{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--mute)}.mv p.lvl b{font:11.5px/1.5 var(--B);font-weight:400;color:var(--jinL)}
 .st3 span.no{opacity:.45}
 .sc>span:last-child>b>s{margin-left:6px;font:10.5px var(--B);text-decoration:none;color:var(--qc)}.sc{border-left:2px solid var(--qc,rgba(201,162,75,.3))}.sod .py em,.land small em,.tip em{font-style:normal}
+/* 布阵：点了哪一只，属性就摆在阵下面（和提示＋阵容两行一样高，画面不跳） */
+.bzm{flex:none;height:58px;display:flex;flex-direction:column;justify-content:space-between}
+.bzi{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;text-align:left;border:1px solid var(--jinD);background:#120d0a;box-shadow:inset 0 0 0 2px #0c0907,inset 0 0 0 3px rgba(201,162,75,.22)}
+.bzn{display:flex;align-items:center;gap:5px}.bzn b{margin-right:3px;font:19px/1 var(--T);font-weight:400;color:var(--jinL)}
+.bzn i{padding:3px 5px;font:11.5px/1 var(--T);font-style:normal;color:#f4ecd9;background:#4a3a2c}.bzn i.rr3{background:var(--zhu)}.bzn i.rr2{background:#6a3fa0}.bzn i.rr1{background:var(--qing)}
+.bzn u{margin-left:auto;padding:3px 7px;font:12.5px/1 var(--T);text-decoration:none;color:var(--jinL);border:1px solid var(--jinD)}
+.bzs{display:grid;grid-template-columns:repeat(6,1fr)}.bzs span{font-size:10px;line-height:1.1;color:var(--mute);text-align:center}.bzs b{display:block;font:13px/1.25 var(--B);color:var(--txt)}
+/* 卡详情：六项属性一排，放在最上面，一点开就看得到 */
+.st3.s6{grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:8px}.st3.s6 span{padding:5px 0 4px;font-size:10.5px}.st3.s6 b{font-size:13.5px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -4435,7 +4444,8 @@ const FIGHT3 = (() => {
     $('#res').classList.add('on');
   }
   function start() {
-    tok++; fast = false; spd = S.set.spd || 1; EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
+    tok++; fast = false; spd = [1, 1.5, 2].includes(S.set.spd) ? S.set.spd : S.set.spd > 2 ? 2 : 1;   // 倍速三档：1、1.5、2（老存档里的 3 倍收成 2 倍）
+     EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
     B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual, maxTurn: foe.maxTurn, raid: foe.raid });
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
     V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
@@ -4456,7 +4466,7 @@ const FIGHT3 = (() => {
     const f = el.dataset.f; SND.play('tap');
     if (f === 'mv') { if (onPick) onPick(+el.dataset.i); }
     else if (f === 'mode') { S.set.manual = S.set.manual ? 0 : 1; saveYB(); hud(); if (!S.set.manual && onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
-    else if (f === 'spd') { spd = spd >= 3 ? 1 : spd + 1; S.set.spd = spd; saveYB(); hud(); }
+    else if (f === 'spd') { spd = spd === 1 ? 1.5 : spd === 1.5 ? 2 : 1; S.set.spd = spd; saveYB(); hud(); }
     else if (f === 'skip') { fast = true; EF = []; NUM = []; if (onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
     else if (f === 'quit' || f === 'bz') close();
     else if (f === 'again') start();
@@ -4654,7 +4664,7 @@ function openCard(k) {
   const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
   $('#sheet').innerHTML = `<div class="sh"><div class="hd"><div class="card r${b.r}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})"></div><div class="inf"><h2>${b.n}</h2><div class="py">${b.py || (b.foe ? '妖物' : '')}</div>
     <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
-    <div class="bd">${adv}${o ? soulBlock(k) : ''}<div class="st3 s3"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>
+    <div class="bd"><div class="st3 s6"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>${adv}${o ? soulBlock(k) : ''}
     <div class="mv"><i class="tl">天赋</i><div><b>${kit.tal.n}</b><p>${kit.tal.d}</p></div></div>
     ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 开场就能放一次，之后怒气攒满再放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p>${o ? `<p class="lvl">${o.sl[i] ? `现在 ${o.sl[i]} 级：${skillTxt(m, o.sl[i])}` : '还没升过'}${o.sl[i] < G3.slMax ? `　<b>升一级：${skillTxt(m, o.sl[i] + 1)}</b>` : '　已经满级'}${i === 1 && o.adv >= 2 && mvKind(m).length ? '　二阶另加 25%' : ''}${i === 2 && o.adv >= 5 && mvKind(m).length ? '　觉醒另加 30%' : ''}</p>` : ''}</div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}</small></button>` : ''}</div>`).join('')}</div>
     <button class="x" data-a="close">合上</button></div>`;
@@ -4729,12 +4739,17 @@ function pageBZ(m) {
     return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}${s && s.boss ? ' bs' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
   const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前排', '后排'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
   const bench = Object.keys(S.own).sort((a, b) => power3(b) - power3(a));
-  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级，你 ${S.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点敌人能看本事</small></div><button class="hb" data-a="bzback">返回</button></div>
+  // 点了哪一只，它的属性马上摆在阵下面（占的是提示和阵容那两行的地方，高度一样，画面不跳）；再点这一条才是看招式
+  const selS = SEL && !SEL.k ? T.find(v => v.row === SEL.row && v.col === SEL.col) : null, selK = SEL ? SEL.k || (selS && selS.k) : null;
+  const info = k => { const b = BK[k], ty = TYPES[KITS[k].ty], st = gridStats(rg ? rogueSpec({ k }) : spec3({ k }));
+    return `<button class="bzi" data-a="look" aria-label="${b.n}的属性，点开看招式"><span class="bzn"><b>${b.n}</b><i class="rr${b.r}">${RAR_N[b.r]}品</i><i style="background:${ty[2]}">${ty[1]}</i><i>${ADV_N[S.own[k].adv].slice(0, 2)}</i><u>看招式</u></span><span class="bzs"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></span></button>`; };
+  const hint = selK ? (SEL.k ? `选了${BK[selK].n}：点一个格子把它放上去${T.some(s => s.k === selK) ? '；再点它一下是下阵' : ''}` : `选了${BK[selK].n}：点另一格换位置，或者点下面一只来替它`) : '';
+  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级，你 ${S.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`}</small></div><button class="hb" data-a="bzback">返回</button></div>
     <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>阵线</span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
-    <div class="tip">${SEL ? (SEL.k ? `选了${BK[SEL.k].n}：点一个格子放上去；再点它一下是下阵` : '点下面一只异兽放进这一格，或者点另一格换位置') : `点格子或者点异兽来排阵，最多六只（现在 ${T.length} 只）`}</div>
-    <div class="pre"><span>阵容</span>${pre.map(([p, i, n]) => `<button class="hb${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}">${p.n}<small>${n}/${p.team.length}</small></button>`).join('')}</div>
+    <div class="bzm">${selK ? info(selK) : `<div class="tip">${SEL ? '点下面一只异兽放进这一格，或者点另一格换位置' : `点一只异兽，它的属性就摆在这里；最多上六只（现在 ${T.length} 只）`}</div>
+    <div class="pre"><span>阵容</span>${pre.map(([p, i, n]) => `<button class="hb${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}">${p.n}<small>${n}/${p.team.length}</small></button>`).join('')}</div>`}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; const hp = rg ? S.rogue.hp[k] ?? 1 : 1; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}${hp ? '' : ' dead'}" data-bench="${k}" ${hp ? '' : 'disabled'}><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${hp ? BK[k].n : '倒下了'}</small>${rg && hp ? `<u><i style="width:${hp * 100}%"></i></u>` : ''}</button>`; }).join('')}</div>
-    <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn" data-a="look">看本事</button><button class="btn red" data-a="fight">出战</button></div></div>`;
+    <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn red" data-a="fight">出战</button></div></div>`;
 }
 function place(k, row, col) {
   const T = TM(), occ = T.find(s => s.row === row && s.col === col), me = T.find(s => s.k === k);
@@ -4846,7 +4861,7 @@ document.addEventListener('click', e => {
   else if (a === 'pre') { const okk = k => S.own[k] && (!inRogue() || rogueAlive(k)), p = PRESETS[+d.i], team = p.team.filter(s => okk(s.k)).map(s => ({ ...s })), lack = p.team.filter(s => !okk(s.k)).map(s => BK[s.k].n);   // 有的照样板站，缺的拿最强的别的顶上
     for (const k of Object.keys(S.own).filter(q => okk(q) && !team.some(s => s.k === q)).sort((x, y) => power3(y) - power3(x))) { if (team.length >= 6) break; const fr = KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'; let ok = 0; for (const row of fr ? [0, 1] : [1, 0]) { for (const col of [1, 0, 2]) if (!team.some(s => s.row === row && s.col === col)) { team.push({ k, row, col }); ok = 1; break; } if (ok) break; } }
     setTM(team); SEL = null; save3(); render(); toast(p.n + '：' + p.d + (lack.length ? '（还差' + lack.join('、') + '，先拿别的顶上）' : '')); }
-  else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && TM().find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); else toast('先点一只异兽，再点「看本事」'); } }
+  else if (a === 'look') { if (SEL && SEL.k) openCard(SEL.k); else { const s = SEL && TM().find(v => v.row === SEL.row && v.col === SEL.col); if (s) openCard(s.k); } }
   else if (a === 'fight') { if (!TM().length) return toast('先上阵至少一只'); startFight(); }
   else if (a === 'raid') { if (S.raid.left < 1) return toast('今天的次数用完了'); enter('raid', raidStage()); }
   else if (a === 'arena') { if (S.arena.left < 1) return toast('今天的场次用完了'); enter('arena', arenaFoe(+d.i)); }

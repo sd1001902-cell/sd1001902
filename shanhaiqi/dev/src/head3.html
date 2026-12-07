@@ -220,6 +220,15 @@ button:disabled{cursor:default}
 .mv p.lvl{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--mute)}.mv p.lvl b{font:11.5px/1.5 var(--B);font-weight:400;color:var(--jinL)}
 .st3 span.no{opacity:.45}
 .sc>span:last-child>b>s{margin-left:6px;font:10.5px var(--B);text-decoration:none;color:var(--qc)}.sc{border-left:2px solid var(--qc,rgba(201,162,75,.3))}.sod .py em,.land small em,.tip em{font-style:normal}
+/* 布阵：点了哪一只，属性就摆在阵下面（和提示＋阵容两行一样高，画面不跳） */
+.bzm{flex:none;height:58px;display:flex;flex-direction:column;justify-content:space-between}
+.bzi{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 10px;text-align:left;border:1px solid var(--jinD);background:#120d0a;box-shadow:inset 0 0 0 2px #0c0907,inset 0 0 0 3px rgba(201,162,75,.22)}
+.bzn{display:flex;align-items:center;gap:5px}.bzn b{margin-right:3px;font:19px/1 var(--T);font-weight:400;color:var(--jinL)}
+.bzn i{padding:3px 5px;font:11.5px/1 var(--T);font-style:normal;color:#f4ecd9;background:#4a3a2c}.bzn i.rr3{background:var(--zhu)}.bzn i.rr2{background:#6a3fa0}.bzn i.rr1{background:var(--qing)}
+.bzn u{margin-left:auto;padding:3px 7px;font:12.5px/1 var(--T);text-decoration:none;color:var(--jinL);border:1px solid var(--jinD)}
+.bzs{display:grid;grid-template-columns:repeat(6,1fr)}.bzs span{font-size:10px;line-height:1.1;color:var(--mute);text-align:center}.bzs b{display:block;font:13px/1.25 var(--B);color:var(--txt)}
+/* 卡详情：六项属性一排，放在最上面，一点开就看得到 */
+.st3.s6{grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:8px}.st3.s6 span{padding:5px 0 4px;font-size:10.5px}.st3.s6 b{font-size:13.5px;line-height:1.3}
 </style>
 </head>
 <body>

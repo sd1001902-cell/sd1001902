@@ -554,7 +554,8 @@ const FIGHT3 = (() => {
     $('#res').classList.add('on');
   }
   function start() {
-    tok++; fast = false; spd = S.set.spd || 1; EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
+    tok++; fast = false; spd = [1, 1.5, 2].includes(S.set.spd) ? S.set.spd : S.set.spd > 2 ? 2 : 1;   // 倍速三档：1、1.5、2（老存档里的 3 倍收成 2 倍）
+     EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
     B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual, maxTurn: foe.maxTurn, raid: foe.raid });
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
     V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
@@ -575,7 +576,7 @@ const FIGHT3 = (() => {
     const f = el.dataset.f; SND.play('tap');
     if (f === 'mv') { if (onPick) onPick(+el.dataset.i); }
     else if (f === 'mode') { S.set.manual = S.set.manual ? 0 : 1; saveYB(); hud(); if (!S.set.manual && onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
-    else if (f === 'spd') { spd = spd >= 3 ? 1 : spd + 1; S.set.spd = spd; saveYB(); hud(); }
+    else if (f === 'spd') { spd = spd === 1 ? 1.5 : spd === 1.5 ? 2 : 1; S.set.spd = spd; saveYB(); hud(); }
     else if (f === 'skip') { fast = true; EF = []; NUM = []; if (onPick) { const u = askU; onPick = null; askU = null; B.manual = false; B.input(B.ai(u)); loop(tok); } }
     else if (f === 'quit' || f === 'bz') close();
     else if (f === 'again') start();
