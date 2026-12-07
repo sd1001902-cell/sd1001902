@@ -16,7 +16,7 @@ async def main():
         await pg.click('[data-a=pull][data-n="10"]'); await pg.wait_for_timeout(1500); await pg.evaluate('(()=>{while(typeof GODQ!==\"undefined\"&&GODQ)GODQ()})()'); await pg.screenshot(path=OUT + '/g_pull.png'); await pg.click('[data-a=close]')
         await pg.click('[data-tab=main]'); await pg.wait_for_timeout(400); await pg.screenshot(path=OUT + '/g_main.png')
         for n in range(3):
-            await pg.click('.stg.cur'); await pg.wait_for_timeout(300)
+            await pg.click('.msi [data-a=stage]'); await pg.wait_for_timeout(300)
             for i in range(4):
                 if await pg.is_visible('.dlg'): await pg.click('.dlg'); await pg.wait_for_timeout(150)
             await pg.click('[data-a=auto]'); await pg.wait_for_timeout(200)

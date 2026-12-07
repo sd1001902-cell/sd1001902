@@ -288,6 +288,21 @@ button:disabled{cursor:default}
 .td{display:flex;align-items:center;gap:9px;margin-bottom:7px;padding:6px 8px;background:var(--xuan2) var(--tex-lacq2);border:1px solid rgba(201,162,75,.3);box-shadow:inset 0 0 0 2px #120d0a}
 .td img{flex:none;width:56px;height:42px;object-fit:contain;border:1px solid var(--jinD);background:#120d0a}.td span{flex:1;min-width:0}.td b{display:block;font:19px/1.15 var(--T);font-weight:400;color:var(--txt)}.td small{font-size:11px;color:var(--mute)}
 .td .hb{height:34px;min-width:46px;font-size:16px}.td.done{opacity:.55}
+/* 主线：一章一张图 */
+.page.pmain{display:flex;flex-direction:column;overflow:hidden;padding-bottom:10px}.pmain .chtabs{margin-bottom:8px}
+.mmap{position:relative;flex:1;min-height:0;background:#120d0a center/100% 100% no-repeat;border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #120d0a,0 3px 8px #0008;overflow:hidden}
+.mmap>b{position:absolute;left:8px;top:8px;padding:8px 4px 7px;writing-mode:vertical-rl;font:21px/1.15 var(--T);font-weight:400;letter-spacing:2px;color:#fff3d6;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL),0 2px 6px #000a}
+.mmap>small{position:absolute;right:8px;top:8px;padding:3px 7px;font-size:11px;color:#f0e2c0;background:rgba(18,13,10,.72)}
+@keyframes mnp{0%,100%{box-shadow:0 0 0 3px rgba(239,213,140,.3),0 0 8px rgba(240,110,50,.6)}50%{box-shadow:0 0 0 6px rgba(239,213,140,.15),0 0 18px rgba(240,110,50,.95)}}
+.mn{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;padding:0;border-radius:50%;font:17px/33px var(--T);text-align:center;color:#2a1a10;background:var(--bo);border:1.5px solid #2a1a10;box-shadow:0 2px 5px #0009}.mn i{display:block;font-style:normal}
+.mn.done{color:#fff3d6;background:var(--jinD);border-color:var(--jinL)}.mn.cur{color:#fff3d6;background:var(--zhu);border-color:var(--jinL);animation:mnp 1.8s ease-in-out infinite}.mn.lock{color:#9a8a76;background:#3a2c22;border-color:#17120f}
+.mn.elite{border-radius:5px;transform:rotate(45deg)}.mn.elite i{transform:rotate(-45deg)}
+.mn.boss{width:58px;height:58px;margin:-29px 0 0 -29px;background:#2a1512;border:2px solid var(--zhuL)}.mn.boss img{width:100%;height:100%;display:block;border-radius:50%}.mn.boss.lock img{filter:grayscale(.8) brightness(.6)}.mn.boss.done{border-color:var(--jinL)}
+.mn.sel::after{content:"";position:absolute;inset:-7px;border:2px solid var(--jinL);border-radius:inherit;box-shadow:0 0 8px rgba(239,213,140,.6)}
+@media (max-height:700px){.mn{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:15px;line-height:27px}.mn.boss{width:46px;height:46px;margin:-23px 0 0 -23px}.mmap>b{font-size:17px;padding:6px 3px 5px}.msr{margin:3px 0 6px}}
+.msi{flex:none;margin-top:8px;padding:8px 9px 9px;background:var(--xuan2) var(--tex-lacq2);border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #120d0a}
+.msh{display:flex;align-items:center;gap:8px}.msh>span:first-child{flex:1;min-width:0}.msh b{display:block;font:22px/1.15 var(--T);font-weight:400;color:var(--jinL);white-space:nowrap}.msh small{font-size:11px;color:var(--mute)}.msh .tk{flex:none;display:flex}.msh .tk img{width:30px;height:30px;margin-left:-7px}
+.msr{margin:5px 0 8px;font-size:11.5px;color:var(--txt)}.msr img{width:15px;height:15px;margin-right:2px;vertical-align:-3px}
 </style>
 </head>
 <body>
@@ -4748,6 +4763,34 @@ const SCN3 = (() => {
       if (n >= 0 && n < N) { const [x, y] = pt(n); flag(x, y - 3 * u, 1.1 * u); }
     },
   };
+  // 主线每一章的底子：[天顶, 天边, 地（近天）, 地（近脚下）, 山顶, 山脚, 地貌, 日还是月]
+  const TH = [['#0e2733', '#2a6a80', '#e6d6b2', '#c9b184', '#2f86a6', '#2f7f6a', 'land', 'sun'], ['#2a1410', '#9a5230', '#e2c394', '#b88a58', '#c05a34', '#7c3a20', 'land', 'sun'], ['#0a1620', '#3a5a70', '#eef2f2', '#b4c6ce', '#bcd8e2', '#4a7088', 'snow', 'moon'],
+    ['#102838', '#d08a50', '#e6d6b2', '#c2a570', '#3791b0', '#35896f', 'sea', 'sun'], ['#0e2a24', '#3a7a60', '#dfe0b0', '#a8b070', '#3f9a78', '#1c4f43', 'land', 'sun'], ['#2a0e08', '#b84a20', '#e4b888', '#a86838', '#c8502a', '#6c2410', 'sea', 'sun'],
+    ['#201408', '#a87838', '#ead4a0', '#c09850', '#b88a48', '#7c5a28', 'sand', 'sun'], ['#060d0c', '#1c4a40', '#a4b8a8', '#4a6a5a', '#2a5a4a', '#0f2a22', 'swamp', 'moon'], ['#14283a', '#e0a060', '#e6d6b2', '#c2a570', '#3791b0', '#2f7f6a', 'sea', 'sun'],
+    ['#0a1a12', '#2a6a48', '#ccd4a4', '#7a9060', '#2f8a5a', '#124030', 'swamp', 'sun'], ['#0a1420', '#4a80a0', '#f2f2ea', '#c0c8c8', '#fbf3df', '#7ab0c0', 'snow', 'sun'], ['#100a18', '#3a2a58', '#b8b0c8', '#5a4a70', '#6a55b0', '#2c1848', 'ghost', 'moon'],
+    ['#050505', '#2a1a14', '#948474', '#3a2c22', '#4a382c', '#120d0a', 'ghost', 'moon'], ['#0e2030', '#e08a50', '#e6d6b2', '#c2a570', '#2f86a6', '#2f7f6a', 'sea', 'sun'], ['#1a0e10', '#a04a30', '#dcbc94', '#8c6f44', '#3791b0', '#256a7a', 'land', 'sun']];
+  // 主线的图：上面一条天，下面是地；十关的路从脚下盘上去，山让在路的另一边。关卡的点是页面上的按钮，不画在图里
+  P.chap = o => {
+    const T = TH[o.ci % TH.length], v = W / 370, r = rng(o.ci * 13 + 7), sk = H * .17, pts = o.pts, dark = T[6] === 'ghost' || T[6] === 'swamp';
+    c.fillStyle = lgrad(0, 0, 0, sk, [[0, T[0]], [1, T[1]]]); c.fillRect(0, 0, W, sk + 2); u = v; stars(26, sk * .8, o.ci + 3);
+    if (T[7] === 'sun') sun(W * .5, sk * .45, 11 * v, .45); else moon(W * .5, sk * .42, 9 * v);
+    c.globalAlpha = .85; for (let x = -10; x < W + 30; x += 42 * v) pk(x + r() * 14 * v, sk + 2, (62 + r() * 26) * v, sk * (.5 + r() * .4), T[4], T[5], null, (r() - .5) * 10 * v); c.globalAlpha = 1;
+    c.fillStyle = lgrad(0, sk, 0, H, [[0, T[2]], [1, T[3]]]); c.fillRect(0, sk, W, H - sk); c.globalAlpha = .5; c.drawImage(silk(), 0, sk, W, H - sk); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(60,42,24,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, sk); c.lineTo(W, sk); c.stroke();
+    // 地貌
+    const side = j => pts[j][0] < .5 ? 1 : -1;
+    if (T[6] === 'sea') for (const j of [1, 4, 7]) { const s = side(j), x0 = s > 0 ? W + 4 : -4, y = pts[j][1] * H; c.beginPath(); c.moveTo(x0, y - 70 * v); c.bezierCurveTo(x0 - s * 120 * v, y - 60 * v, x0 - s * 150 * v, y + 20 * v, x0 - s * 60 * v, y + 60 * v); c.lineTo(x0, y + 70 * v); c.closePath(); c.fillStyle = lgrad(0, y - 70 * v, 0, y + 70 * v, [[0, '#4b9fbd'], [1, '#123c4e']]); c.fill(); c.strokeStyle = 'rgba(18,60,78,.8)'; c.stroke(); for (let i = 0; i < 4; i++) yunqi(x0 - s * (24 + r() * 80) * v, y - 40 * v + r() * 80 * v, (4 + r() * 2) * v, -1.3, s, 'rgba(230,246,250,.75)', 1.1 * v, 2.2); }
+    if (T[6] === 'swamp') for (let i = 0; i < 7; i++) { const x = r() * W, y = sk + 30 * v + r() * (H - sk - 50 * v), rx = (26 + r() * 30) * v; c.fillStyle = 'rgba(14,48,40,.55)'; c.beginPath(); c.ellipse(x, y, rx, rx * .36, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(160,220,180,.3)'; c.lineWidth = .8; c.beginPath(); c.ellipse(x, y, rx * .7, rx * .24, 0, 0, TAU); c.stroke(); }
+    if (T[6] === 'sand') for (let i = 0; i < 9; i++) { const y = sk + 24 * v + i * (H - sk) / 9, x = r() * W * .5; brushP(qPts(x, y, x + 70 * v, y - 12 * v, x + 150 * v, y + 4 * v, 12), W_LEAF(2.4 * v, .6), 'rgba(124,90,40,.35)'); }
+    if (T[6] === 'snow') for (let i = 0; i < 8; i++) { const y = sk + 30 * v + i * (H - sk) / 8, x = r() * W * .6; brushP(qPts(x, y, x + 60 * v, y - 8 * v, x + 130 * v, y + 3 * v, 12), W_LEAF(3 * v, .6), 'rgba(255,255,255,.7)'); }
+    if (T[6] === 'ghost') for (let i = 0; i < 12; i++) yunqi(r() * W, sk + 20 * v + r() * (H - sk - 30 * v), (7 + r() * 9) * v, r() * TAU, r() < .5 ? 1 : -1, o.ci === 12 ? 'rgba(20,12,8,.4)' : 'rgba(90,70,150,.35)', 1.6 * v, 2.4);
+    // 山：从远到近，一关配一座，让在路的另一边
+    for (let j = 9; j >= 0; j--) { const s = side(j), x = (pts[j][0] + s * (.3 + r() * .08)) * W, y = pts[j][1] * H + 16 * v, w = (64 + r() * 34) * v, h = (52 + r() * 38) * v; pk(x, y, w, h, T[4], T[5], dark ? 'rgba(239,213,140,.45)' : G, s * -4 * v); if (r() < .6) pk(x + s * w * .52, y + 4 * v, w * .62, h * .6, T[4], T[5], dark ? 'rgba(239,213,140,.35)' : G2, s * 3 * v); }
+    for (let i = 0; i < 4; i++) yunduo(W * (.12 + r() * .76), sk + 30 * v + r() * (H - sk - 60 * v), (.8 + r() * .4) * v, dark ? 'rgba(200,220,210,.35)' : 'rgba(150,108,50,.5)', i + 2);
+    // 路
+    c.setLineDash([4 * v, 3.4 * v]); c.strokeStyle = dark ? 'rgba(239,213,140,.8)' : 'rgba(40,26,14,.8)'; c.lineWidth = 1.6 * v; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = rgrad(W * .5, H * .55, H * .3, Math.max(W, H) * .8, [[0, 'rgba(20,12,6,0)'], [1, 'rgba(20,12,6,.42)']]); c.fillRect(0, 0, W, H);
+  };
   function url(k, w, h, o = {}) {
     const key = [k, w, h, JSON.stringify(o), window.FONT_OK ? 1 : 0].join('|'); if (cache[key]) return cache[key];
     W = w; H = h; u = h / 140; KK = Math.min(3, Math.max(2, 460 / w)); const [cv, g] = mkCv(w, h, KK);
@@ -5009,12 +5052,20 @@ function showPull(res) {
 }
 /* ---------- 主线 ---------- */
 const stgHTML = (st, act, arg, state, note) => `<button class="stg${state === 1 ? ' done' : state === 2 ? ' cur' : ''}${st.boss ? ' boss' : ''}" data-a="${act}" ${arg} ${state === 0 ? 'disabled' : ''}><i class="no">${st.code || st.n}</i><span><b>${st.code ? st.n : st.title.split(' · ')[0]}</b><small>${note || (st.boss ? '首领 · ' + BK[st.team[0].k].n : st.elite ? '精英' : '妖物') + ' · ' + st.lv + ' 级'}</small></span><span class="tk">${st.team.slice(0, 5).map(t => `<img src="${tokenURL3(t.k, 1)}" alt="">`).join('')}</span>${state === 1 ? '<em>已过</em>' : state === 0 ? '<em>未开</em>' : ''}</button>`;
+// 主线：一章一张图，十关是图上一条路上的十个点。点哪一关，下面就是它的妖物、等级、奖励和「打」
+let MSEL = -1;
+const chapPts = ci => { const r = rng(ci * 7 + 3); return Array.from({ length: 10 }, (_, j) => [.5 + (.27 + r() * .05) * Math.sin((j + ci) * Math.PI / 2) + (r() - .5) * .05, .9 - j * .078]); };   // 左、中、右、中地盘上去：相邻两关左右总隔着小半张图，屏幕矮也不会叠在一起
 function pageMain(m) {
-  const ci = Math.min(CHV, Math.floor(Math.min(S.main, MAIN_N - 1) / 10)), C = CH3[ci];
-  m.innerHTML = `<div class="page"><div class="chtabs">${CH3.map((x, i) => `<button class="hb${i === ci ? ' on' : ''}" data-a="ch" data-i="${i}" ${i * 10 > S.main ? 'disabled' : ''}>${x.n}</button>`).join('')}</div><div class="h1">${C.n} <small>${C.sub} · 打过首领送${BK[C.gift].n}</small></div>
-    <div class="stgs">${Array.from({ length: 10 }, (_, j) => { const i = ci * 10 + j; return stgHTML(mainStage(i), 'stage', `data-i="${i}"`, i < S.main ? 1 : i === S.main ? 2 : 0); }).join('')}</div></div>`;
+  const ci = Math.min(CHV, Math.floor(Math.min(S.main, MAIN_N - 1) / 10)), C = CH3[ci], lo = ci * 10, pts = chapPts(ci);
+  if (MSEL < lo || MSEL > lo + 9) MSEL = S.main >= lo && S.main <= lo + 9 ? S.main : lo + 9;
+  const st = mainStage(MSEL), state = MSEL < S.main ? 1 : MSEL === S.main ? 2 : 0, R0 = st.rew, canAuto = state === 2 && st.j > 0 && st.j < 9;
+  m.innerHTML = `<div class="page pmain"><div class="chtabs">${CH3.map((x, i) => `<button class="hb${i === ci ? ' on' : ''}" data-a="ch" data-i="${i}" ${i * 10 > S.main ? 'disabled' : ''}>${x.n}</button>`).join('')}</div>
+    <div class="mmap"><b>${C.n}</b><small>${C.sub} · 打过首领送${BK[C.gift].n}</small>${pts.map(([x, y], j) => { const i = lo + j, s2 = mainStage(i), cls = (i < S.main ? ' done' : i === S.main ? ' cur' : ' lock') + (s2.boss ? ' boss' : s2.elite ? ' elite' : '') + (i === MSEL ? ' sel' : ''); return `<button class="mn${cls}" style="left:${x * 100}%;top:${y * 100}%" data-a="msel" data-i="${i}" aria-label="${s2.code} ${s2.n}">${s2.boss ? `<img src="${tokenURL3(s2.team[0].k, 1)}" alt="">` : `<i>${cnNum(j + 1)}</i>`}</button>`; }).join('')}</div>
+    <div class="msi"><div class="msh"><span><b>${st.n}</b><small>${st.code} · ${st.boss ? '首领 ' + BK[st.team[0].k].n : st.elite ? '精英' : '妖物'} · ${st.lv} 级${state === 1 ? ' · 已过' : state === 0 ? ' · 还没开' : ''}</small></span><span class="tk">${st.team.slice(0, 6).map(t => `<img src="${tokenURL3(t.k, 1)}" alt="${BK[t.k].n}" data-card="${t.k}">`).join('')}</span></div>
+      <div class="msr">${state === 1 ? '重打只给三成经验' : `首通：<img src="${iconURL('fu')}" alt="灵符">${R0.fu}　经验 ${R0.exp}${R0.mat ? '　材料 ' + R0.mat : ''}${st.boss ? '　' + BK[C.gift].n + '来投' : ''}`}</div>
+      <div class="acts">${canAuto ? `<button class="btn" data-a="autoclimb" data-k="main">连推</button>` : ''}<button class="btn red" data-a="stage" data-i="${MSEL}" ${state ? '' : 'disabled'}>${state === 1 ? '再打一次' : state === 2 ? '打' : '还没开'}</button></div></div></div>`;
   const on = m.querySelector('.chtabs .on'), tb = m.querySelector('.chtabs'); if (on && tb) tb.scrollLeft = on.offsetLeft - tb.clientWidth / 2 + on.clientWidth / 2;
-  const cur = m.querySelector('.stg.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+  const mp = m.querySelector('.mmap'), w = Math.round(mp.clientWidth / 10) * 10, h = Math.round(mp.clientHeight / 10) * 10; if (w > 50 && h > 50) mp.style.backgroundImage = `url(${SCN3.url('chap', w, h, { ci, pts })})`;
 }
 /* ---------- 挑战：先是一屏入口，点进去是各个玩法 ---------- */
 let CHT = null;
@@ -5105,9 +5156,10 @@ const MODES = {
   raid: {}, arena: {}, rogue: { more: () => !S.rogue.over && !S.rogue.pick, next: () => rogueStage(S.rogue.node), nx: '下一场' },
 };
 const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
-const autoSum = () => `<p class="rw up">这一趟${AUTO.mode === 'tower' ? '爬' : '下'}了 ${AUTO.n} 层：灵符 +${AUTO.fu}${AUTO.yu ? '　玉屑 +' + AUTO.yu : ''}${AUTO.souls ? '　御魂 ' + AUTO.souls + ' 件' : ''}</p>`;
+const AUTO_N = { tower: ['自动爬塔', '爬了', '层'], abyss: ['自动下潜', '下了', '重'], main: ['连推', '推了', '关'] };
+const autoSum = () => `<p class="rw up">这一趟${AUTO_N[AUTO.mode][1]} ${AUTO.n} ${AUTO_N[AUTO.mode][2]}：灵符 +${AUTO.fu}${AUTO.yu ? '　玉屑 +' + AUTO.yu : ''}${AUTO.souls ? '　御魂 ' + AUTO.souls + ' 件' : ''}</p>`;
 function startFight() {
-  const { mode, st } = BZ, M = MODES[mode]; let ending = null; if (AUTO && AUTO.mode !== mode) AUTO = null; clearTimeout(AUTOT);
+  const { mode, st } = BZ, M = MODES[mode]; let ending = null; if (AUTO && AUTO.mode !== mode) AUTO = null; clearTimeout(AUTOT); if (mode === 'main') { MSEL = -1; CHV = st.ci; }
   const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main)) : null); return true; } };
   MUS = st.team.some(s => s.boss) ? 'boss' : 'battle';
   FIGHT3.open(TM().map(mode === 'rogue' ? rogueSpec : spec3), st, {
@@ -5118,14 +5170,14 @@ function startFight() {
       if (mode === 'raid') { const o = winRaid(raidScore(B)), n = Math.floor(o.score * 10) / 10; return { big: '伐', h4: `打掉 ${n} 条命`, html: `<p class="rw">${o.t1 > o.t0 ? '到了第 ' + o.t1 + ' 档 · ' : o.t1 ? '今天已经领到第 ' + Math.max(o.t0, o.t1) + ' 档 · ' : '还没到第一档（要打掉 ' + RAID_T[0] + ' 条命） · '}今天最好 ${Math.floor(S.raid.best * 10) / 10} 条</p>${rewHTML(o)}`, btns: bk }; }
       if (mode === 'arena') { const o = endArena(st.ar, win); return { h4: win ? '赢了' + st.who : '输给了' + st.who, html: `<p class="rw">积分 ${o.d > 0 ? '+' : ''}${o.d}，现在 ${S.arena.r} 分 · ${ARENA_N[arenaTier(S.arena.r)]}</p>${o.up ? `<p class="rw up">升到「${ARENA_N[o.up]}」</p>` : ''}${win ? rewHTML(o) : ''}`, btns: bk }; }
       if (mode === 'rogue') { const o = endRogue(win, B), G = S.rogue; return { h4: win ? '打赢了' : '这几只倒下了', html: win ? rewHTML(o) + (G.over === 2 ? '<p class="rw up">十二场都走完了</p>' : '<p class="rw">回去挑一个加持</p>') : `<p class="rw">${G.over ? '能上的都倒下了，这一趟到此为止。' : '倒下的这一趟不能再上。换别的异兽再打这一场。'}</p>`, btns: bk }; }
-      if (!win && AUTO) { const sum = AUTO.n ? autoSum() : ''; AUTO = null; return { h4: `自动${mode === 'tower' ? '爬塔' : '下潜'}停在${st.n || st.title}`, html: sum + '<p class="rw">这一层没打过。换阵、养一养再来。</p>', btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="back">回去</button>' }; }
+      if (!win && AUTO) { const sum = AUTO.n ? autoSum() : ''; AUTO = null; return { h4: `${AUTO_N[mode][0]}停在${st.n || st.title}`, html: sum + '<p class="rw">这一关没打过。换阵、养一养再来。</p>', btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="back">回去</button>' }; }
       const full = B.turn >= (st.maxTurn || 160) && mode !== 'raid';   // 打满了手数
       if (!win && mode !== 'arena' && mode !== 'rogue') return { h4: full ? '打满一百六十手，没拿下' : '', html: `<p class="rw">${full ? '拖满了手数：对面还剩一半以上的气血，或者剩得比你多，就算没打过。伤害不够，给打手换攻击、暴击的御魂。' : S.main >= SOUL_OPEN ? '先看御魂：四个位置穿齐了没有、强化了没有（相柳之渊掉）。再看进阶、站位，或者换个流派。' : '有契印了去进阶，材料够了升技能；也可以换个站位、换个流派，或者再抽几只。'}</p>`, btns: '<button class="btn" data-f="bz">换阵</button><button class="btn red" data-f="again">再打一次</button>' };
       const o = M.win(st);
       if (AUTO) { AUTO.n++; AUTO.fu += o.fu || 0; AUTO.yu += o.yu || 0; AUTO.souls += (o.souls || []).length;
-        if (M.more(st) && !AUTO.stop) { const my = AUTO; AUTOT = setTimeout(() => { const b = document.querySelector('#res.on [data-f=next]'); if (b && AUTO === my) b.click(); }, AUTO.skip ? 450 : 1300);
-          return { h4: `自动${mode === 'tower' ? '爬塔' : '下潜'} · 这一趟第 ${AUTO.n} 层`, html: rewHTML(o) + `<p class="rw">马上打下一层……</p>`, btns: `<button class="btn" data-f="back">停下</button><button class="btn red" data-f="next">${M.nx}</button>` }; }
-        const sum = autoSum(); AUTO = null; return { h4: M.more(st) ? '停下了' : '到顶了', html: rewHTML(o) + sum, btns: `<button class="btn red" data-f="back">回去</button>` }; } if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci;
+        if (M.more(st) && !AUTO.stop && !(mode === 'main' && st.j >= 8)) { const my = AUTO; AUTOT = setTimeout(() => { const b = document.querySelector('#res.on [data-f=next]'); if (b && AUTO === my) b.click(); }, AUTO.skip ? 450 : 1300);
+          return { h4: `${AUTO_N[mode][0]} · 这一趟第 ${AUTO.n} ${AUTO_N[mode][2]}`, html: rewHTML(o) + `<p class="rw">马上打下一${AUTO_N[mode][2]}……</p>`, btns: `<button class="btn" data-f="back">停下</button><button class="btn red" data-f="next">${M.nx}</button>` }; }
+        const sum = autoSum(), boss = mode === 'main' && st.j === 8; AUTO = null; return { h4: boss ? '到首领跟前了' : M.more(st) ? '停下了' : '到顶了', html: rewHTML(o) + sum, btns: `<button class="btn${boss ? '' : ' red'}" data-f="back">回去</button>${boss ? `<button class="btn red" data-f="next">打首领</button>` : ''}` }; } if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci;
       return { h4: full ? '打满一百六十手，对面剩得比你少，算赢' : '', html: rewHTML(o), btns: `<button class="btn" data-f="back">回去</button>${M.more(st) ? `<button class="btn red" data-f="next">${M.nx}</button>` : ''}` };
     },
     next() { if (after('next')) return; if (AUTO) { BZ = { mode, st: M.next(st) }; return startFight(); } enter(mode, M.next(st)); },
@@ -5144,7 +5196,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !GODQ && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
-  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
+  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') { CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); MSEL = -1; } return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
@@ -5169,9 +5221,10 @@ document.addEventListener('click', e => {
   else if (a === 'gomain') { if (S.main < MAIN_N) enter('main', mainStage(S.main)); else { TAB = 'chal'; render(); } }
   else if (a === 'gtab') { GTAB = d.k; render(); }
   else if (a === 'pull') { const res = pull3(+d.n, !!d.free, d.up ? upNow() : null); if (!res) return toast('灵符不够。主线首通、不周山、归墟、每日悬赏和签到都给，兽魂也能换'); render(); showPull(res); }
-  else if (a === 'ch') { CHV = +d.i; render(); }
+  else if (a === 'ch') { CHV = +d.i; MSEL = -1; render(); }
   else if (a === 'stage') enter('main', mainStage(+d.i));
-  else if (a === 'autoclimb') { if (!S.team.length) setTM(bestTeam()); if (!S.team.length) return toast('先上阵至少一只'); const mode = d.k === 'abyss' ? 'abyss' : 'tower'; if (mode === 'tower' && S.tower >= TOWER_N) return; AUTO = { mode, n: 0, fu: 0, yu: 0, souls: 0, skip: 0, stop: 0 }; BZ = { mode, st: mode === 'tower' ? towerStage(S.tower) : abyssStage(S.abyss) }; SEL = null; startFight(); }
+  else if (a === 'autoclimb') { if (!S.team.length) setTM(bestTeam()); if (!S.team.length) return toast('先上阵至少一只'); const mode = d.k === 'abyss' ? 'abyss' : d.k === 'main' ? 'main' : 'tower'; if (mode === 'tower' && S.tower >= TOWER_N || mode === 'main' && S.main >= MAIN_N) return; AUTO = { mode, n: 0, fu: 0, yu: 0, souls: 0, skip: 0, stop: 0 }; BZ = { mode, st: mode === 'tower' ? towerStage(S.tower) : mode === 'main' ? mainStage(S.main) : abyssStage(S.abyss) }; SEL = null; startFight(); }
+  else if (a === 'msel') { MSEL = +d.i; render(); }
   else if (a === 'tower') enter('tower', towerStage(S.tower));
   else if (a === 'abyss') enter('abyss', abyssStage(S.abyss));
   else if (a === 'bounty') enter('bounty', bountyStage(+d.i));

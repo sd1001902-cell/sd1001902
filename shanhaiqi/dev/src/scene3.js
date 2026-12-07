@@ -181,6 +181,34 @@ const SCN3 = (() => {
       if (n >= 0 && n < N) { const [x, y] = pt(n); flag(x, y - 3 * u, 1.1 * u); }
     },
   };
+  // 主线每一章的底子：[天顶, 天边, 地（近天）, 地（近脚下）, 山顶, 山脚, 地貌, 日还是月]
+  const TH = [['#0e2733', '#2a6a80', '#e6d6b2', '#c9b184', '#2f86a6', '#2f7f6a', 'land', 'sun'], ['#2a1410', '#9a5230', '#e2c394', '#b88a58', '#c05a34', '#7c3a20', 'land', 'sun'], ['#0a1620', '#3a5a70', '#eef2f2', '#b4c6ce', '#bcd8e2', '#4a7088', 'snow', 'moon'],
+    ['#102838', '#d08a50', '#e6d6b2', '#c2a570', '#3791b0', '#35896f', 'sea', 'sun'], ['#0e2a24', '#3a7a60', '#dfe0b0', '#a8b070', '#3f9a78', '#1c4f43', 'land', 'sun'], ['#2a0e08', '#b84a20', '#e4b888', '#a86838', '#c8502a', '#6c2410', 'sea', 'sun'],
+    ['#201408', '#a87838', '#ead4a0', '#c09850', '#b88a48', '#7c5a28', 'sand', 'sun'], ['#060d0c', '#1c4a40', '#a4b8a8', '#4a6a5a', '#2a5a4a', '#0f2a22', 'swamp', 'moon'], ['#14283a', '#e0a060', '#e6d6b2', '#c2a570', '#3791b0', '#2f7f6a', 'sea', 'sun'],
+    ['#0a1a12', '#2a6a48', '#ccd4a4', '#7a9060', '#2f8a5a', '#124030', 'swamp', 'sun'], ['#0a1420', '#4a80a0', '#f2f2ea', '#c0c8c8', '#fbf3df', '#7ab0c0', 'snow', 'sun'], ['#100a18', '#3a2a58', '#b8b0c8', '#5a4a70', '#6a55b0', '#2c1848', 'ghost', 'moon'],
+    ['#050505', '#2a1a14', '#948474', '#3a2c22', '#4a382c', '#120d0a', 'ghost', 'moon'], ['#0e2030', '#e08a50', '#e6d6b2', '#c2a570', '#2f86a6', '#2f7f6a', 'sea', 'sun'], ['#1a0e10', '#a04a30', '#dcbc94', '#8c6f44', '#3791b0', '#256a7a', 'land', 'sun']];
+  // 主线的图：上面一条天，下面是地；十关的路从脚下盘上去，山让在路的另一边。关卡的点是页面上的按钮，不画在图里
+  P.chap = o => {
+    const T = TH[o.ci % TH.length], v = W / 370, r = rng(o.ci * 13 + 7), sk = H * .17, pts = o.pts, dark = T[6] === 'ghost' || T[6] === 'swamp';
+    c.fillStyle = lgrad(0, 0, 0, sk, [[0, T[0]], [1, T[1]]]); c.fillRect(0, 0, W, sk + 2); u = v; stars(26, sk * .8, o.ci + 3);
+    if (T[7] === 'sun') sun(W * .5, sk * .45, 11 * v, .45); else moon(W * .5, sk * .42, 9 * v);
+    c.globalAlpha = .85; for (let x = -10; x < W + 30; x += 42 * v) pk(x + r() * 14 * v, sk + 2, (62 + r() * 26) * v, sk * (.5 + r() * .4), T[4], T[5], null, (r() - .5) * 10 * v); c.globalAlpha = 1;
+    c.fillStyle = lgrad(0, sk, 0, H, [[0, T[2]], [1, T[3]]]); c.fillRect(0, sk, W, H - sk); c.globalAlpha = .5; c.drawImage(silk(), 0, sk, W, H - sk); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(60,42,24,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, sk); c.lineTo(W, sk); c.stroke();
+    // 地貌
+    const side = j => pts[j][0] < .5 ? 1 : -1;
+    if (T[6] === 'sea') for (const j of [1, 4, 7]) { const s = side(j), x0 = s > 0 ? W + 4 : -4, y = pts[j][1] * H; c.beginPath(); c.moveTo(x0, y - 70 * v); c.bezierCurveTo(x0 - s * 120 * v, y - 60 * v, x0 - s * 150 * v, y + 20 * v, x0 - s * 60 * v, y + 60 * v); c.lineTo(x0, y + 70 * v); c.closePath(); c.fillStyle = lgrad(0, y - 70 * v, 0, y + 70 * v, [[0, '#4b9fbd'], [1, '#123c4e']]); c.fill(); c.strokeStyle = 'rgba(18,60,78,.8)'; c.stroke(); for (let i = 0; i < 4; i++) yunqi(x0 - s * (24 + r() * 80) * v, y - 40 * v + r() * 80 * v, (4 + r() * 2) * v, -1.3, s, 'rgba(230,246,250,.75)', 1.1 * v, 2.2); }
+    if (T[6] === 'swamp') for (let i = 0; i < 7; i++) { const x = r() * W, y = sk + 30 * v + r() * (H - sk - 50 * v), rx = (26 + r() * 30) * v; c.fillStyle = 'rgba(14,48,40,.55)'; c.beginPath(); c.ellipse(x, y, rx, rx * .36, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(160,220,180,.3)'; c.lineWidth = .8; c.beginPath(); c.ellipse(x, y, rx * .7, rx * .24, 0, 0, TAU); c.stroke(); }
+    if (T[6] === 'sand') for (let i = 0; i < 9; i++) { const y = sk + 24 * v + i * (H - sk) / 9, x = r() * W * .5; brushP(qPts(x, y, x + 70 * v, y - 12 * v, x + 150 * v, y + 4 * v, 12), W_LEAF(2.4 * v, .6), 'rgba(124,90,40,.35)'); }
+    if (T[6] === 'snow') for (let i = 0; i < 8; i++) { const y = sk + 30 * v + i * (H - sk) / 8, x = r() * W * .6; brushP(qPts(x, y, x + 60 * v, y - 8 * v, x + 130 * v, y + 3 * v, 12), W_LEAF(3 * v, .6), 'rgba(255,255,255,.7)'); }
+    if (T[6] === 'ghost') for (let i = 0; i < 12; i++) yunqi(r() * W, sk + 20 * v + r() * (H - sk - 30 * v), (7 + r() * 9) * v, r() * TAU, r() < .5 ? 1 : -1, o.ci === 12 ? 'rgba(20,12,8,.4)' : 'rgba(90,70,150,.35)', 1.6 * v, 2.4);
+    // 山：从远到近，一关配一座，让在路的另一边
+    for (let j = 9; j >= 0; j--) { const s = side(j), x = (pts[j][0] + s * (.3 + r() * .08)) * W, y = pts[j][1] * H + 16 * v, w = (64 + r() * 34) * v, h = (52 + r() * 38) * v; pk(x, y, w, h, T[4], T[5], dark ? 'rgba(239,213,140,.45)' : G, s * -4 * v); if (r() < .6) pk(x + s * w * .52, y + 4 * v, w * .62, h * .6, T[4], T[5], dark ? 'rgba(239,213,140,.35)' : G2, s * 3 * v); }
+    for (let i = 0; i < 4; i++) yunduo(W * (.12 + r() * .76), sk + 30 * v + r() * (H - sk - 60 * v), (.8 + r() * .4) * v, dark ? 'rgba(200,220,210,.35)' : 'rgba(150,108,50,.5)', i + 2);
+    // 路
+    c.setLineDash([4 * v, 3.4 * v]); c.strokeStyle = dark ? 'rgba(239,213,140,.8)' : 'rgba(40,26,14,.8)'; c.lineWidth = 1.6 * v; c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H)); c.stroke(); c.setLineDash([]);
+    c.fillStyle = rgrad(W * .5, H * .55, H * .3, Math.max(W, H) * .8, [[0, 'rgba(20,12,6,0)'], [1, 'rgba(20,12,6,.42)']]); c.fillRect(0, 0, W, H);
+  };
   function url(k, w, h, o = {}) {
     const key = [k, w, h, JSON.stringify(o), window.FONT_OK ? 1 : 0].join('|'); if (cache[key]) return cache[key];
     W = w; H = h; u = h / 140; KK = Math.min(3, Math.max(2, 460 / w)); const [cv, g] = mkCv(w, h, KK);

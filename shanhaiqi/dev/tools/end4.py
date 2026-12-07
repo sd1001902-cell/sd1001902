@@ -11,7 +11,7 @@ async def main():
         await pg.goto(URL + '?nointro=1&tab=main'); await pg.wait_for_function('window.READY', timeout=15000)
         await pg.evaluate("(()=>{S.lv=100;S.main=MAIN_N-1;for(let i=0;i<20;i++){S.seen['ch'+i]=1}for(const k of ['luwu','qiongqi','kui','zhulong','fenghuang','dijiang'])S.own[k]={adv:5,yin:0,sl:[5,5,5]};S.team=autoPlace(['luwu','qiongqi','kui','zhulong','fenghuang','dijiang']);gearAll(6,15);TAB='main';CHV=14;render()})()")
         await pg.screenshot(path=OUT + '/end_main.png')
-        await pg.click('.stg.cur'); await pg.wait_for_timeout(300); txt = []
+        await pg.click('.msi [data-a=stage]'); await pg.wait_for_timeout(300); txt = []
         while await pg.is_visible('.dlg'): txt.append(await pg.inner_text('.dlg p')); await pg.click('.dlg'); await pg.wait_for_timeout(150)
         print('首领前:', ' / '.join(txt))
         await pg.click('[data-a=fight]'); await pg.wait_for_timeout(1500); await pg.evaluate("FIGHT3.B.units.forEach(u=>{if(u.side){u.hp=1}})"); await pg.click('[data-f=skip]'); await pg.wait_for_selector('#res.on', timeout=20000)
