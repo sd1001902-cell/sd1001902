@@ -26,6 +26,14 @@ function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'nu
 function save3() { try { localStorage.setItem(SAVE3, JSON.stringify(S)); } catch (e) { } }
 function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.free = Math.min(G3.freeCap, S.free + n); S.tries = Math.max(S.tries, Math.min(G3.tryCap, S.tries + n * G3.tryDay)); S.stry = Math.max(S.stry, Math.min(G3.soulCap, S.stry + n * G3.soulDay)); S.day = d; S.fu += G3.signFu; S.signT = 1; S.bounty = [0, 0, 0]; S.raid = null; if (S.arena) { const A = S.arena, t = arenaTier(A.r); A.left = ARENA_TRY; A.seed++; if (S.main >= ARENA_OPEN) { S.fu += 1 + Math.floor(t / 2); S.yu += 30 + 20 * t; S.arenaT = 1; } } }
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
+// 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。现在只有一种：把每天的活动、挑战次数重置，能反复用（用户自己要的，试玩用）
+const codeH = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return h; };
+const CODES3 = { 2488503972: 'day', 296998225: 'day' };
+// 重置的是：悬赏三张榜、讨伐、演武、山海游（这一趟走完了才重开，走到一半的不动）、相柳之渊和秘境的次数回到上限。免费抽、签到、挂机不动
+function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); if (CODES3[codeH(s)] !== 'day') return null; daily3();
+  S.bounty = [0, 0, 0]; S.raid = { best: 0, got: 0, left: RAID_TRY }; S.arena.left = ARENA_TRY; S.arena.seed++;
+  const on = S.rogue && S.rogue.day === S.day, mid = !!on && !S.rogue.over; if (on && !mid) S.rogue = null;
+  S.stry = Math.max(S.stry, G3.soulCap); S.tries = Math.max(S.tries, G3.tryCap); save3(); return { mid }; }
 // 一只异兽上场时的样子
 const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl, gear: gearOf(t.k) });
 // 战斗力：一只的气血、攻击（连暴击、速度一起折进去）、防御合成一个数，技能每级多半成，凑齐四件套多 6%。

@@ -238,10 +238,12 @@ function startFight() {
 function openSet() {
   const sw = (k, n, d) => `<div class="mv"><div><b>${n}</b><p>${d}</p></div><button class="hb${S.set[k] ? ' on' : ''}" data-a="sw" data-k="${k}">${S.set[k] ? '开' : '关'}</button></div>`;
   $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">设置</div>${sw('sfx', '音效', '出招、命中、翻牌的声音')}${sw('bgm', '配乐', '山海图、召唤、战斗、首领战各一段')}${sw('manual', '手动出招', '轮到我方时自己点招式；关着就是自动')}${sw('fast', '挂机加速 ×30', '试玩用：一分钟当半小时。正式玩请关掉')}
+    <div class="mv"><div><b>兑换码</b><p>有码就填在这里</p></div><input id="codebox" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="填码"><button class="hb" data-a="code">兑换</button></div>
     <div class="mv"><div><b>存档</b><p>换手机、清缓存之前，先把存档抄走</p></div><button class="hb" data-a="exp">导出</button><button class="hb" data-a="imp">导入</button></div><textarea id="savebox" placeholder="导出的存档会出现在这里；要导入就把存档贴进来再点导入"></textarea>
     <div class="mv"><div><b>从头再来</b><p>清掉这个号的所有进度</p></div><button class="hb" data-a="reset">重置</button></div></div><button class="x" data-a="close">合上</button></div>`;
   $('#sheet').classList.add('on');
 }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'codebox') { e.target.blur(); const b = $('#sheet [data-a=code]'); if (b) b.click(); } });   // 手机键盘上点「完成」就兑
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !GODQ && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
@@ -257,6 +259,7 @@ document.addEventListener('click', e => {
   else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); if (d.k === 'bgm') tune(); openSet(); }
   else if (a === 'exp') { $('#savebox').value = JSON.stringify(S); $('#savebox').select(); toast('存档在框里了，全选复制走'); }
   else if (a === 'imp') { try { const x = JSON.parse($('#savebox').value); if (x.v !== 3) throw 0; localStorage.setItem(SAVE3, JSON.stringify(x)); load3(); closeSheet(); render(); toast('存档读进来了'); } catch (err) { toast('这段存档读不了'); } }
+  else if (a === 'code') { const r = redeem3($('#codebox').value); if (!r) return toast('这个码不对'); BZ = null; closeSheet(); render(); SND.play('coin'); toast(`每天的次数重置了：悬赏三张榜、讨伐、演武${r.mid ? '' : '、山海游'}重新开，相柳之渊 ${S.stry} 次、秘境 ${S.tries} 次${r.mid ? '。山海游这一趟还没走完，没动' : ''}`, 6500); }
   else if (a === 'reset') { if (el.dataset.sure) { localStorage.removeItem(SAVE3); load3(); closeSheet(); TAB = 'home'; render(); intro(); } else { el.dataset.sure = 1; el.textContent = '再点一下确认'; } }
   else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.yu ? '　玉屑 +' + p.yu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
   else if (a === 'gofree') { TAB = 'gacha'; render(); }
