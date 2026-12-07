@@ -31,7 +31,7 @@ const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].
 // 战斗力：一只的气血、攻击（连暴击、速度一起折进去）、防御合成一个数，技能每级多半成，凑齐四件套多 6%。
 // 权重是量出来的（各个号在各处五成胜率的那个倍数上，我方战力 ÷ 妖物战力最不散的一组）；妖物的战力再乘 .75，这样两边一样大差不多是五五开——只是差不多，上下能差三四成
 const powerOf = sp => { const st = gridStats(sp), off = st.atk * (1 + Math.min(1, st.crit) * (st.cdmg - 1)) * Math.sqrt(st.spd / 100); return (st.hp * .06 + off * 3 + st.def * 1.5) * (1 + .05 * ((sp.sl || [0, 0, 0]).reduce((a, b) => a + b, 0))) * (st.s4 ? 1.06 : 1); };
-const power3 = k => Math.round(powerOf(spec3({ k }))), teamPower = (T = S.team) => T.reduce((a, t) => a + (S.own[t.k] ? power3(t.k) : 0), 0);
+const power3 = k => Math.round(powerOf(spec3({ k }))), teamPower = (T = S.team) => bondTeam(T.filter(t => S.own[t.k]).map(spec3)).reduce((a, sp) => a + Math.round(powerOf(sp)), 0);   // 小队的战力连羁绊一起算
 const foePower = st => Math.round(st.team.reduce((a, s) => a + powerOf({ ...s, lv: st.lv, mul: st.mul, hpx: (s.hpx || 1) * (st.hpx || 1) }), 0) * .75);
 function addExp(n) { const ups = []; S.exp += Math.round(n); while (S.lv < G3.maxLv && S.exp >= G3.expNeed(S.lv)) { S.exp -= G3.expNeed(S.lv); S.lv++; ups.push(S.lv); } return ups; }
 function addMats(n, ks = MAT_K, rnd = Math.random) { const got = {}; for (let i = 0; i < n; i++) { const k = ks[Math.floor(rnd() * ks.length)]; S.mats[k]++; got[k] = (got[k] || 0) + 1; } return got; }

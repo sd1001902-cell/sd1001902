@@ -228,3 +228,12 @@ PRESETS.push(
   { n: '铁壁', god: 'luwu', d: '核心陆吾，守住中路：旋龟、当康两边顶着，三面盾打不穿；肥遗让对面一直烧着，句芒每轮给全队回血，蛊雕专收残血，慢慢磨死对面', team: T6(['luwu', 'xuangui', 'dangkang'], ['goumang', 'feiyi', 'gudiao']) },
   { n: '灼烧', god: 'fenghuang', d: '核心凤皇，让全队烧不死：肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌加攻，当康顶着，谁倒下凤皇把谁拉起来', team: T6(['dangkang', 'zhuyan', 'fenghuang'], ['zhurong', 'bifang', 'feiyi']) },
   { n: '冰封', god: 'dijiang', d: '核心帝江，让对面出不了手：帝江把对面的出手一次次往后推；化蛇开场冻住全体，水马、虎蛟边打边冻，应龙打带冰的多三成半；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'dijiang']) });
+/* ---------- 羁绊：流派里神品的队友每有一只在阵上，神品的攻击、气血各加一截。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
+const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], luwu: [.1, .1, .03, .08], fenghuang: [.08, .08, .07, .03], dijiang: [0, .06, 0, 0] };   // 每有一只队友在阵上：[神品的攻击, 神品的气血, 全队的攻击, 全队的气血]
+const BONDS = {}; for (const p of PRESETS) BONDS[p.god] = { n: p.n, mates: p.team.map(t => t.k).filter(k => k !== p.god) };
+const bondN = (k, ks) => BONDS[k] ? BONDS[k].mates.filter(q => ks.includes(q)).length : 0;
+const bondSpec = (k, ks) => { const n = bondN(k, ks), x = BOND_X[k]; return n ? { bondN: n, batk: x[0] * n, bhp: x[1] * n } : null; };
+// 一队人各自吃到的羁绊：神品吃自己那份，全队再吃神品带来的那份（两只神品各带各的，叠着算）
+const bondTeam = L0 => { const L = L0.map(s => s.batk || s.bhp || s.bondN ? { ...s, batk: 0, bhp: 0, bondN: 0 } : s), ks = L.map(s => s.k); let ta = 0, th = 0; const out = L.map(s => { const b = BONDS[s.k] && bondSpec(s.k, ks); if (b) { ta += BOND_X[s.k][2] * b.bondN; th += BOND_X[s.k][3] * b.bondN; } return b ? { ...s, ...b } : s; }); return ta || th ? out.map(s => ({ ...s, batk: (s.batk || 0) + ta, bhp: (s.bhp || 0) + th })) : out; };
+// 羁绊写成一句话：n 只队友在阵上，加了多少
+const bondTxt = (k, n) => { const x = BOND_X[k], pc = v => Math.round(v * n * 100) + '%', two = (a, h) => a && h ? (a === h ? `攻击、气血 +${pc(a)}` : `攻击 +${pc(a)}、气血 +${pc(h)}`) : a ? `攻击 +${pc(a)}` : h ? `气血 +${pc(h)}` : ''; return [two(x[0], x[1]) && BK[k].n + two(x[0], x[1]), two(x[2], x[3]) && '全队' + two(x[2], x[3])].filter(Boolean).join('，'); };

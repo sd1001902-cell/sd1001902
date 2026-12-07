@@ -563,6 +563,7 @@ const FIGHT3 = (() => {
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
     V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
+    for (const v of V) if (v.u.bond && typeof BONDS !== 'undefined' && BONDS[v.u.k]) pop(v, `${BONDS[v.u.k].n} ${v.u.bond}/5`);   // 开场在神品头上报一声羁绊
     B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud(); loop(tok);
   }
   function hud() { const au = ctx && ctx.auto;   // 自动爬塔的时候：没有手动，多一个「停」；点了跳过就一路跳过

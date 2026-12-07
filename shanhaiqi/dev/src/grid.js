@@ -17,16 +17,18 @@ function mvKind(m) { if (!m._k) { const s = m.fx ? String(m.fx) : ''; m._k = [m.
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
   // 妖物的倍数：气血全吃，攻击只吃六成，防御只吃一半。攻击全吃的话后期妖物一下一个，只有带奶带控的阵容活得下来；
   // 防御全吃的话伤害按攻击的平方掉，除了神品谁都打不动
-  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
+  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0)) * (1 + (sp.bhp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)) * (1 + (sp.batk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
   const E = e => { B.ev.push(e); };
   const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp);
-    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
+    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], bond: sp.bondN || 0, boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
       rage: 100, keep: Math.min(70, ((sp.adv || 0) >= 4 ? 30 : 0) + (sp.rage || 0) + (s.s4 === 'jiaguo' ? 30 : 0)), cd: 2,   // 开场怒气是满的，第一次出手就能放大招；keep：每次放完大招留多少怒气（四阶、嘉果四件、山海游的加持、归墟的天象）
       av: 1000 / s.spd * (.92 + R() * .08) * (s.s4 === 'duheng' ? .3 : 1), shield: Math.round(s.hp * ((s.s4 === 'jinyu' ? .2 : 0) + (sp.sh0 || 0))), st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: s.s4 === 'migu' ? { immune: 3 } : s.s4 === 'duheng' ? { dh: 1 } : {} }); };
-  teamA.forEach(s => add(s, 0)); teamB.forEach(s => add(s, 1));
+  // 羁绊：一边的阵上有神品、又有它那一套流派的队友，神品的攻击、气血按在场的队友数加（more.js 的 BONDS）。两边都算
+  const bd = L => typeof BONDS === 'undefined' ? L : bondTeam(L);
+  bd(teamA).forEach(s => add(s, 0)); bd(teamB).forEach(s => add(s, 1));
   const foes = u => B.units.filter(v => v.alive && v.side !== u.side), pals = u => B.units.filter(v => v.alive && v.side === u.side), dead = u => B.units.filter(v => !v.alive && v.side === u.side);
   const ATK = a => a.atk * (a.st.up ? 1.25 : 1) * (a.st.down ? .75 : 1), DEF = d => d.def * (d.st.brk ? .6 : 1);
   const lowOf = L => L.length ? L.reduce((a, b) => a.hp / a.maxhp <= b.hp / b.maxhp ? a : b) : null, lowPal = u => lowOf(pals(u));

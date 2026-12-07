@@ -305,6 +305,11 @@ button:disabled{cursor:default}
 .tpw{position:absolute;left:10px;bottom:7px;font:12px/1 var(--T);color:rgba(244,236,217,.85);text-shadow:0 1px 2px #000;pointer-events:none}.tpw b{margin-left:5px;font:19px/1 var(--T);font-weight:400;color:var(--jinL)}
 .bz .line{height:16px}.bz .line span{font-size:12.5px;color:var(--mute);white-space:nowrap}.bz .line b{font:16px/1 var(--T);font-weight:400;color:#f4ecd9}.bz .line b.ok{color:var(--jinL)}.bz .line b.lo{color:var(--zhuL)}
 .bzn em{font:11px var(--B);font-style:normal;color:var(--jinL)}
+/* 羁绊 */
+.bdb{margin:2px 0 10px;padding:9px 10px 8px;background:#120d0a;border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #0c0907}.bdb .sos{flex-wrap:wrap;margin-bottom:7px}.bdb .sos small{line-height:1.5}
+.bdm{display:flex;gap:7px}.bm{flex:1;min-width:0;max-width:64px;padding:3px 0 2px;text-align:center;background:#1d1511;border:1px solid rgba(201,162,75,.3)}.bm img{width:38px;height:38px;display:block;margin:0 auto}.bm small{display:block;font:12px/1.2 var(--T);color:var(--txt);white-space:nowrap}
+.bm.no img{filter:grayscale(1) brightness(.5)}.bm.no small{color:var(--mute)}.bm.in{border-color:var(--jinL);box-shadow:0 0 6px rgba(239,213,140,.4)}
+.bzn i.bd{background:var(--jinD);color:#fff3d6}.pv small.bd{color:var(--jinL)}.bzh small em{font:13px var(--T);font-style:normal;color:var(--jinL)}
 </style>
 </head>
 <body>
@@ -2554,16 +2559,18 @@ function mvKind(m) { if (!m._k) { const s = m.fx ? String(m.fx) : ''; m._k = [m.
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
   // 妖物的倍数：气血全吃，攻击只吃六成，防御只吃一半。攻击全吃的话后期妖物一下一个，只有带奶带控的阵容活得下来；
   // 防御全吃的话伤害按攻击的平方掉，除了神品谁都打不动
-  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
+  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0)) * (1 + (sp.bhp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)) * (1 + (sp.batk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0), s4: g.s4 || null }; }
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
   const E = e => { B.ev.push(e); };
   const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp);
-    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
+    B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], bond: sp.bondN || 0, boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
       rage: 100, keep: Math.min(70, ((sp.adv || 0) >= 4 ? 30 : 0) + (sp.rage || 0) + (s.s4 === 'jiaguo' ? 30 : 0)), cd: 2,   // 开场怒气是满的，第一次出手就能放大招；keep：每次放完大招留多少怒气（四阶、嘉果四件、山海游的加持、归墟的天象）
       av: 1000 / s.spd * (.92 + R() * .08) * (s.s4 === 'duheng' ? .3 : 1), shield: Math.round(s.hp * ((s.s4 === 'jinyu' ? .2 : 0) + (sp.sh0 || 0))), st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: s.s4 === 'migu' ? { immune: 3 } : s.s4 === 'duheng' ? { dh: 1 } : {} }); };
-  teamA.forEach(s => add(s, 0)); teamB.forEach(s => add(s, 1));
+  // 羁绊：一边的阵上有神品、又有它那一套流派的队友，神品的攻击、气血按在场的队友数加（more.js 的 BONDS）。两边都算
+  const bd = L => typeof BONDS === 'undefined' ? L : bondTeam(L);
+  bd(teamA).forEach(s => add(s, 0)); bd(teamB).forEach(s => add(s, 1));
   const foes = u => B.units.filter(v => v.alive && v.side !== u.side), pals = u => B.units.filter(v => v.alive && v.side === u.side), dead = u => B.units.filter(v => !v.alive && v.side === u.side);
   const ATK = a => a.atk * (a.st.up ? 1.25 : 1) * (a.st.down ? .75 : 1), DEF = d => d.def * (d.st.brk ? .6 : 1);
   const lowOf = L => L.length ? L.reduce((a, b) => a.hp / a.maxhp <= b.hp / b.maxhp ? a : b) : null, lowPal = u => lowOf(pals(u));
@@ -3440,6 +3447,15 @@ PRESETS.push(
   { n: '铁壁', god: 'luwu', d: '核心陆吾，守住中路：旋龟、当康两边顶着，三面盾打不穿；肥遗让对面一直烧着，句芒每轮给全队回血，蛊雕专收残血，慢慢磨死对面', team: T6(['luwu', 'xuangui', 'dangkang'], ['goumang', 'feiyi', 'gudiao']) },
   { n: '灼烧', god: 'fenghuang', d: '核心凤皇，让全队烧不死：肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌加攻，当康顶着，谁倒下凤皇把谁拉起来', team: T6(['dangkang', 'zhuyan', 'fenghuang'], ['zhurong', 'bifang', 'feiyi']) },
   { n: '冰封', god: 'dijiang', d: '核心帝江，让对面出不了手：帝江把对面的出手一次次往后推；化蛇开场冻住全体，水马、虎蛟边打边冻，应龙打带冰的多三成半；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'dijiang']) });
+/* ---------- 羁绊：流派里神品的队友每有一只在阵上，神品的攻击、气血各加一截。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
+const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], luwu: [.1, .1, .03, .08], fenghuang: [.08, .08, .07, .03], dijiang: [0, .06, 0, 0] };   // 每有一只队友在阵上：[神品的攻击, 神品的气血, 全队的攻击, 全队的气血]
+const BONDS = {}; for (const p of PRESETS) BONDS[p.god] = { n: p.n, mates: p.team.map(t => t.k).filter(k => k !== p.god) };
+const bondN = (k, ks) => BONDS[k] ? BONDS[k].mates.filter(q => ks.includes(q)).length : 0;
+const bondSpec = (k, ks) => { const n = bondN(k, ks), x = BOND_X[k]; return n ? { bondN: n, batk: x[0] * n, bhp: x[1] * n } : null; };
+// 一队人各自吃到的羁绊：神品吃自己那份，全队再吃神品带来的那份（两只神品各带各的，叠着算）
+const bondTeam = L0 => { const L = L0.map(s => s.batk || s.bhp || s.bondN ? { ...s, batk: 0, bhp: 0, bondN: 0 } : s), ks = L.map(s => s.k); let ta = 0, th = 0; const out = L.map(s => { const b = BONDS[s.k] && bondSpec(s.k, ks); if (b) { ta += BOND_X[s.k][2] * b.bondN; th += BOND_X[s.k][3] * b.bondN; } return b ? { ...s, ...b } : s; }); return ta || th ? out.map(s => ({ ...s, batk: (s.batk || 0) + ta, bhp: (s.bhp || 0) + th })) : out; };
+// 羁绊写成一句话：n 只队友在阵上，加了多少
+const bondTxt = (k, n) => { const x = BOND_X[k], pc = v => Math.round(v * n * 100) + '%', two = (a, h) => a && h ? (a === h ? `攻击、气血 +${pc(a)}` : `攻击 +${pc(a)}、气血 +${pc(h)}`) : a ? `攻击 +${pc(a)}` : h ? `气血 +${pc(h)}` : ''; return [two(x[0], x[1]) && BK[k].n + two(x[0], x[1]), two(x[2], x[3]) && '全队' + two(x[2], x[3])].filter(Boolean).join('，'); };
 
 /* ===== card.js ===== */
 /* ================= 卡面：一张小帛画 =================
@@ -3581,7 +3597,7 @@ const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].
 // 战斗力：一只的气血、攻击（连暴击、速度一起折进去）、防御合成一个数，技能每级多半成，凑齐四件套多 6%。
 // 权重是量出来的（各个号在各处五成胜率的那个倍数上，我方战力 ÷ 妖物战力最不散的一组）；妖物的战力再乘 .75，这样两边一样大差不多是五五开——只是差不多，上下能差三四成
 const powerOf = sp => { const st = gridStats(sp), off = st.atk * (1 + Math.min(1, st.crit) * (st.cdmg - 1)) * Math.sqrt(st.spd / 100); return (st.hp * .06 + off * 3 + st.def * 1.5) * (1 + .05 * ((sp.sl || [0, 0, 0]).reduce((a, b) => a + b, 0))) * (st.s4 ? 1.06 : 1); };
-const power3 = k => Math.round(powerOf(spec3({ k }))), teamPower = (T = S.team) => T.reduce((a, t) => a + (S.own[t.k] ? power3(t.k) : 0), 0);
+const power3 = k => Math.round(powerOf(spec3({ k }))), teamPower = (T = S.team) => bondTeam(T.filter(t => S.own[t.k]).map(spec3)).reduce((a, sp) => a + Math.round(powerOf(sp)), 0);   // 小队的战力连羁绊一起算
 const foePower = st => Math.round(st.team.reduce((a, s) => a + powerOf({ ...s, lv: st.lv, mul: st.mul, hpx: (s.hpx || 1) * (st.hpx || 1) }), 0) * .75);
 function addExp(n) { const ups = []; S.exp += Math.round(n); while (S.lv < G3.maxLv && S.exp >= G3.expNeed(S.lv)) { S.exp -= G3.expNeed(S.lv); S.lv++; ups.push(S.lv); } return ups; }
 function addMats(n, ks = MAT_K, rnd = Math.random) { const got = {}; for (let i = 0; i < n; i++) { const k = ks[Math.floor(rnd() * ks.length)]; S.mats[k]++; got[k] = (got[k] || 0) + 1; } return got; }
@@ -4573,6 +4589,7 @@ const FIGHT3 = (() => {
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
     V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
+    for (const v of V) if (v.u.bond && typeof BONDS !== 'undefined' && BONDS[v.u.k]) pop(v, `${BONDS[v.u.k].n} ${v.u.bond}/5`);   // 开场在神品头上报一声羁绊
     B.ev.length = 0; drawTeam(); drawOrder(); drawPlates(B.units[B.order(1)[0]], -1); hud(); loop(tok);
   }
   function hud() { const au = ctx && ctx.auto;   // 自动爬塔的时候：没有手动，多一个「停」；点了跳过就一路跳过
@@ -5030,13 +5047,18 @@ function pageBeast(m) {
   m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length}</small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>
     <div class="cards">${ks.map(k => { const o = S.own[k]; return `<button class="card r${BK[k].r}${o ? '' : ' no'}" data-card="${k}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})" aria-label="${BK[k].n}">${o ? `<i class="adv">${dots(o.adv)}</i>${canAdv(k) ? '<i class="dot"></i>' : ''}` : '<i class="lk">未得</i>'}</button>`; }).join('')}</div></div>`;
 }
+// 卡详情里的羁绊：神品——它那一套的五只队友（有的亮着、没有的灰着，点了看那一只）和加多少；队友——它在哪几套里帮哪只神品
+function bondHTML(k) {
+  if (BONDS[k]) { const B0 = BONDS[k], on = S.team.some(t => t.k === k) ? bondN(k, S.team.map(t => t.k)) : 0; return `<div class="bdb"><div class="sos"><b>羁绊 · ${B0.n}</b><small>${on ? '现在阵上 ' + on + '/5：' + bondTxt(k, on) : '每有一只队友在阵上：' + bondTxt(k, 1)}</small></div><div class="bdm">${B0.mates.map(q => `<button class="bm${S.own[q] ? '' : ' no'}${S.team.some(t => t.k === q) ? ' in' : ''}" data-card="${q}"><img src="${tokenURL3(q)}" alt=""><small>${BK[q].n}</small></button>`).join('')}</div></div>`; }
+  const L = PRESETS.filter(p => BONDS[p.god].mates.includes(k)); return L.length ? `<div class="bdb"><div class="sos"><b>羁绊</b><small>它在阵上，这几只神品会变强</small></div><div class="bdm">${L.map(p => `<button class="bm${S.own[p.god] ? '' : ' no'}" data-card="${p.god}"><img src="${tokenURL3(p.god)}" alt=""><small>${BK[p.god].n}·${p.n}</small></button>`).join('')}</div></div>` : '';
+}
 function openCard(k) {
   const b = BK[k], kit = KITS[k], ty = TYPES[kit.ty], o = !b.foe && S.own[k], st = gridStats({ k, lv: S.lv, adv: o ? o.adv : 0, gear: o ? gearOf(k) : null }), nd = o && advNeed(k);
   const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
   $('#sheet').innerHTML = `<div class="sh"><div class="hd"><div class="card r${b.r}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})"></div><div class="inf"><h2>${b.n}</h2><div class="py">${b.py || (b.foe ? '妖物' : '')}</div>${o ? `<div class="pw">战斗力<b>${fmt(power3(k))}</b></div>` : ''}
     <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
     <div class="bd"><div class="st3 s6"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>${adv}${o ? soulBlock(k) : ''}
-    <div class="mv"><i class="tl">天赋</i><div><b>${kit.tal.n}</b><p>${kit.tal.d}</p></div></div>
+    ${bondHTML(k)}<div class="mv"><i class="tl">天赋</i><div><b>${kit.tal.n}</b><p>${kit.tal.d}</p></div></div>
     ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 开场就能放一次，之后怒气攒满再放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p>${o ? `<p class="lvl">${o.sl[i] ? `现在 ${o.sl[i]} 级：${skillTxt(m, o.sl[i])}` : '还没升过'}${o.sl[i] < G3.slMax ? `　<b>升一级：${skillTxt(m, o.sl[i] + 1)}</b>` : '　已经满级'}${i === 1 && o.adv >= 2 && mvKind(m).length ? '　二阶另加 25%' : ''}${i === 2 && o.adv >= 5 && mvKind(m).length ? '　觉醒另加 30%' : ''}</p>` : ''}</div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}</small></button>` : ''}</div>`).join('')}</div>
     <button class="x" data-a="close">合上</button></div>`;
   $('#sheet').classList.add('on'); SCTX = null; SBACK = null;
@@ -5133,19 +5155,19 @@ function pageChal(m) {
 }
 /* ---------- 布阵 ---------- */
 function pageBZ(m) {
-  const F = BZ.st, T = TM(), rg = inRogue(), myP = T.reduce((a, t) => a + Math.round(powerOf(rg ? rogueSpec(t) : spec3(t))), 0), foeP = foePower(F), pre = PRESETS.map((p, i) => [p, i, p.team.filter(t => S.own[t.k]).length]);
+  const F = BZ.st, T = TM(), rg = inRogue(), TS = bondTeam(T.map(rg ? rogueSpec : spec3)), myP = TS.reduce((a, sp) => a + Math.round(powerOf(sp)), 0), foeP = foePower(F), bonds = TS.filter(sp => sp.bondN && BONDS[sp.k]), pre = PRESETS.map((p, i) => [p, i, p.team.filter(t => S.own[t.k]).length]);
   const cell = (list, row, col, foe) => { const s = list.find(v => v.row === row && v.col === col), ty = s && TYPES[KITS[s.k].ty];
     return `<button class="cell${s ? ' has' : ''}${!foe && SEL && SEL.row === row && SEL.col === col ? ' sel' : ''}${s && s.boss ? ' bs' : ''}" ${foe ? (s ? `data-card="${s.k}"` : 'disabled') : `data-cell="${row},${col}"`} aria-label="${['前', '后'][row]}排第${col + 1}格${s ? BK[s.k].n : '空'}">${s ? `<img src="${tokenURL3(s.k, foe)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em>` : ''}</button>`; };
   const rows = (list, order, foe) => order.map(r => `<span class="rl">${['前排', '后排'][r]}</span>${[0, 1, 2].map(cc => cell(list, r, cc, foe)).join('')}`).join('');
   const bench = Object.keys(S.own).sort((a, b) => power3(b) - power3(a));
   // 点了哪一只，它的属性马上摆在阵下面（占的是提示和阵容那两行的地方，高度一样，画面不跳）；再点这一条才是看招式
   const selS = SEL && !SEL.k ? T.find(v => v.row === SEL.row && v.col === SEL.col) : null, selK = SEL ? SEL.k || (selS && selS.k) : null;
-  const info = k => { const b = BK[k], ty = TYPES[KITS[k].ty], st = gridStats(rg ? rogueSpec({ k }) : spec3({ k }));
-    return `<button class="bzi" data-a="look" aria-label="${b.n}的属性，点开看招式"><span class="bzn"><b>${b.n}</b><i class="rr${b.r}">${RAR_N[b.r]}品</i><i style="background:${ty[2]}">${ty[1]}</i><i>${ADV_N[S.own[k].adv].slice(0, 2)}</i><em>战力 ${fmt(Math.round(powerOf(rg ? rogueSpec({ k }) : spec3({ k }))))}</em><u>看招式</u></span><span class="bzs"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></span></button>`; };
+  const info = k => { const b = BK[k], ty = TYPES[KITS[k].ty], sp = TS.find(q => q.k === k) || (rg ? rogueSpec({ k }) : spec3({ k })), st = gridStats(sp);
+    return `<button class="bzi" data-a="look" aria-label="${b.n}的属性，点开看招式"><span class="bzn"><b>${b.n}</b><i class="rr${b.r}">${RAR_N[b.r]}品</i><i style="background:${ty[2]}">${ty[1]}</i><i>${ADV_N[S.own[k].adv].slice(0, 2)}</i>${sp.bondN && BONDS[k] ? `<i class="bd">羁绊 ${sp.bondN}/5</i>` : ''}<em>战力 ${fmt(Math.round(powerOf(sp)))}</em><u>看招式</u></span><span class="bzs"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></span></button>`; };
   const hint = SEL && !selK ? '点下面一只异兽放进这一格，或者点另一格换位置' : selK ? (SEL.k ? `选了${BK[selK].n}：点一个格子把它放上去${T.some(s => s.k === selK) ? '；再点它一下是下阵' : ''}` : `选了${BK[selK].n}：点另一格换位置，或者点下面一只来替它`) : '';
-  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`}</small></div><button class="hb" data-a="bzback">返回</button></div>
+  m.innerHTML = `<div class="bz"><div class="bzh"><div><b>${F.title}</b><small>${hint || (bonds.length ? bonds.map(sp => `<em>${BONDS[sp.k].n} ${sp.bondN}/5</em> ${bondTxt(sp.k, sp.bondN)}`).join('；') : `${BZ.mode === 'arena' ? '对面' : '妖物'} ${F.lv} 级${typeof F.star === 'number' && F.star ? ' · 建议御魂 ' + F.star + ' 星' : ''}。点谁看谁`)}</small></div><button class="hb" data-a="bzback">返回</button></div>
     <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>${BZ.mode === 'arena' ? '对面' : '妖物'}战力 <b>${fmt(foeP)}</b>　我方 <b class="${myP >= foeP ? 'ok' : 'lo'}">${fmt(myP)}</b></span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
-    <div class="bzm">${selK ? info(selK) : `<div class="pre"><span>流派</span>${pre.map(([p, i, n]) => `<button class="pv${S.own[p.god] ? '' : ' no'}${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}" aria-label="${BK[p.god].n}${p.n}"><img src="${tokenURL3(p.god)}" alt=""><b>${p.n}</b><small>${n}/${p.team.length}</small></button>`).join('')}</div>`}</div>
+    <div class="bzm">${selK ? info(selK) : `<div class="pre"><span>流派</span>${pre.map(([p, i, n]) => `<button class="pv${S.own[p.god] ? '' : ' no'}${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}" aria-label="${BK[p.god].n}${p.n}"><img src="${tokenURL3(p.god)}" alt=""><b>${p.n}</b>${T.some(t => t.k === p.god) ? `<small class="bd">羁 ${bondN(p.god, T.map(t => t.k))}/5</small>` : `<small>有 ${n}/${p.team.length}</small>`}</button>`).join('')}</div>`}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; const hp = rg ? S.rogue.hp[k] ?? 1 : 1; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}${hp ? '' : ' dead'}" data-bench="${k}" ${hp ? '' : 'disabled'}><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${hp ? BK[k].n : '倒下了'}</small>${rg && hp ? `<u><i style="width:${hp * 100}%"></i></u>` : ''}</button>`; }).join('')}</div>
     <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn red" data-a="fight">出战</button></div></div>`;
 }
