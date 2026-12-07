@@ -4048,7 +4048,7 @@ const HOME3 = (() => {
    动作只动整只兽（位移、转、压扁拉长），不依赖兽是怎么画的，以后换成图片立绘也照用。 */
 const FIGHT3 = (() => {
   let B, cv, g, W = 360, H = 480, K = 2, V = [], raf = 0, T = 0, last = 0, spd = 1, fast = false, tok = 0, bgCv = null, foe = null, team = null;
-  let ctx = null, EF = [], NUM = [], banner = null, cut = null, hl = null, cur = -1, askU = null, selT = null, shake = 0, onPick = null, hitFx = null, killN = 0, actSide = -1;
+  let ctx = null, EF = [], NUM = [], banner = null, cut = null, hl = null, cur = -1, askU = null, selT = null, shake = 0, onPick = null, hitFx = null, killN = 0, actSide = -1, stop = 0, ultHit = 0;   // stop：顿帧还剩多久；ultHit：这一招大招顿过了没有
   // 战场上每只就是它自己那张卡片。四排从上到下：敌后、敌前、我前、我后；卡片多大按战场的高矮算
   let CWd = 60, CHt = 84, COLG = 96, MIDY = 300; const ROWY = [[0, 0], [0, 0]], TOPY = 74;   // ROWY[哪边][哪排]：这一排卡片的底边；TOPY：顶上让开标题和出手顺序
   function layout() { const bot = 8, use = H - TOPY - bot;   // 卡片只占一小半地方，四周和两排之间都留白；两边前排中间空得最多
@@ -4112,6 +4112,12 @@ const FIGHT3 = (() => {
 
   /* ---------- 特效：都是「持续多久 + 每一帧怎么画」；under 的画在兽的脚下 ---------- */
   const fx = (d, draw, under) => { if (!fast) EF.push({ t: 0, d, draw, under }); };
+  // 大招用的几样（用户：出招要酷，但不要震屏、不要整屏闪）：一团只罩住一小块的光；迸出去的一圈细线；往身上收的细线；一圈圈荡开的波；一道从这里照到那里的光
+  function fxBurst(x, y, R, col, d = .28) { fx(d, u => { c.globalAlpha = (1 - u) * .9; glow(x, y, R * (.55 + .55 * ease(u)), col); c.globalAlpha = 1; }); }
+  function fxSpikes(x, y, col, n = 12, L = 54, d = .32) { const sd = Math.random() * 999 | 0; fx(d, u => { const r = rng(sd), k = ease(u); c.globalAlpha = 1 - u * u; c.lineCap = 'round'; for (let i = 0; i < n; i++) { const an = i / n * TAU + r() * .4, l0 = 12 + r() * 10 + L * .5 * k, l1 = l0 + (L * .35 + r() * L * .4) * (1 - k * .5); c.strokeStyle = i % 3 ? col : '#fff6da'; c.lineWidth = i % 3 ? 2.2 : 1.2; c.beginPath(); c.moveTo(x + Math.cos(an) * l0, y + Math.sin(an) * l0 * .8); c.lineTo(x + Math.cos(an) * l1, y + Math.sin(an) * l1 * .8); c.stroke(); } c.globalAlpha = 1; }); }
+  function fxGather(x, y, col, d = .42) { const sd = Math.random() * 999 | 0; fx(d, u => { const r = rng(sd), k = ease(u); c.globalAlpha = u < .2 ? u / .2 : 1 - Math.max(0, u - .75) / .25; c.lineCap = 'round'; for (let i = 0; i < 16; i++) { const an = r() * TAU, l0 = (70 + r() * 44) * (1 - k) + 18, l1 = l0 + 12 + r() * 14; c.strokeStyle = i % 2 ? col : '#fff6da'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + Math.cos(an) * l0, y + Math.sin(an) * l0); c.lineTo(x + Math.cos(an) * l1, y + Math.sin(an) * l1); c.stroke(); } c.globalAlpha = 1; }); }
+  function fxShock(x, y, col, n = 3, R = 130, d = .62) { fx(d, u => { for (let i = 0; i < n; i++) { const q = u * 1.3 - i * .15; if (q <= 0 || q >= 1) continue; c.globalAlpha = (1 - q) * .9; c.strokeStyle = col; c.lineWidth = 3 * (1 - q) + .6; c.beginPath(); c.ellipse(x, y, R * ease(q), R * ease(q) * .42, 0, 0, TAU); c.stroke(); } c.globalAlpha = 1; }, 1); }
+  function fxBeam(x0, y0, x1, y1, col, d = .45, w = 14) { fx(d, u => { const k = ease(Math.min(1, u / .3)), al = u < .3 ? 1 : 1 - (u - .3) / .7, ex = lerp(x0, x1, k), ey = lerp(y0, y1, k), an = Math.atan2(ey - y0, ex - x0) + Math.PI / 2, wx = Math.cos(an) * w, wy = Math.sin(an) * w; c.globalAlpha = al * .75; c.fillStyle = lgrad(x0, y0, ex, ey, [[0, rgba(col, .95)], [1, rgba(col, .12)]]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(ex + wx, ey + wy); c.lineTo(ex - wx, ey - wy); c.closePath(); c.fill(); c.globalAlpha = 1; }); }
   function fxRing(x, y, col, R = 30) { fx(.3, u => { c.strokeStyle = col; c.globalAlpha = 1 - u; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 14 + u * R, 0, TAU); c.stroke(); c.globalAlpha = 1; }); }
   function fxSlash(x, y, a, col) { fx(.3, u => { c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = 1 - u * u; brushP(qPts(-26, -8, 0, 6, -26 + 52 * Math.min(1, u * 2.4), -8, 10), W_LEAF(7), col); c.restore(); }); }
   function fxLink(x, y, x1, y1) { fx(.3, u => { c.strokeStyle = `rgba(232,212,138,${1 - u})`; c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x, y); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); }); }
@@ -4173,7 +4179,7 @@ const FIGHT3 = (() => {
     luwu: [ // 陆吾：扑上去三道金爪；旋身九尾横扫；人立一吼，昆仑从天上压下来
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y]), .5, 64); shake = .1; fxClaw(bx(t), by(t), ang(a, t) + 1.2, H3.jinL, 3, 58, 7.5); fxHit(bx(t), by(t), '#c9a24b', .9); },
       async (a, ts) => { await go(a, 'spin', .82, near(a, cen(ts), 64), .36); shake = .16; fxSweep(ts[0].y, ts[0].sc, ['#d9a94a', '#f4dc94', '#8a5a2a'], 9, a.x <= W / 2 ? 1 : -1); await sleep(140); },
-      async (a, ts) => { fxDim(1.5); fxCircle(a.x, a.y, 1.8, H3.jinL, 1.5); await go(a, 'rear', 1, null, .5); fxSound(a.x, a.y - 40, fwd(a), H3.jinL, 6, 260); fxMountain(ts[0].u.side); await sleep(350); shake = .4; fxFlash('#f4dc94', .3); }],
+      async (a, ts) => { fxDim(1.5); fxCircle(a.x, a.y, 1.8, H3.jinL, 1.5); await go(a, 'rear', 1, null, .5); fxSound(a.x, a.y - 40, fwd(a), H3.jinL, 6, 260); fxMountain(ts[0].u.side); await sleep(350); { const c0 = cen(ts); fxShock(c0[0], c0[1] + 6, 'rgba(244,220,148,.95)', 3, 175); for (const t of ts) fxSpikes(bx(t), by(t), '#c9a24b', 8, 40); } }],
     zheng: [ // 狰：低头猛撞；旋身五条赤尾横扫；人立砸地，一道裂缝贯过去
       async (a, ts) => { const t = ts[0], p = near(a, [t.x, t.y]); fxSpeed(a.x, a.y, p[0], p[1]); await go(a, 'charge', .56, p, .4); shake = .1; fxHit(bx(t), by(t), '#d9502f', 1.2); },
       async (a, ts) => { await go(a, 'spin', .78, near(a, cen(ts), 64), .36); shake = .14; fxSweep(ts[0].y, ts[0].sc, ['#d9502f', '#f09a5c', '#7c2014'], 5, a.x <= W / 2 ? 1 : -1); await sleep(120); },
@@ -4181,7 +4187,7 @@ const FIGHT3 = (() => {
     qiongqi: [ // 穷奇：冲上去一口；人立抖身，蝟毛成片射出去；高高扑起，一张巨口咬下来
       async (a, ts) => { const t = ts[0], p = near(a, [t.x, t.y]); fxSpeed(a.x, a.y, p[0], p[1]); await go(a, 'charge', .6, p, .4); fxJaws(bx(t), by(t), .62 * t.sc); await sleep(130); shake = .1; },
       async (a, ts) => { await go(a, 'rear', .74, null, .6); for (let i = 0; i < 14; i++) { const t = ts[i % ts.length]; fxShot(a.x + (i - 7) * 4, by(a) - 20, t.x + (Math.random() - .5) * 50, by(t) + (Math.random() - .5) * 24, '#3a2c28', '#efe2c4', .17, 1, i * .018); } await sleep(230); shake = .14; fxRing(a.x, by(a), 'rgba(239,226,196,.9)', 46); },
-      async a => { fxDim(2.4); fxFlash('#7c2014', .3); let n = 0; hitFx = d => { const p = near(a, [d.x, d.y], 30), w = n ? 300 : 460; a.mo = { t: 0, d: n ? .6 : .92, f: M.leap(p[0] - a.x, p[1] - a.y, n ? 70 : 120) }; n++; setTimeout(() => { fxJaws(bx(d), by(d), 1.45 * d.sc); }, (w - 235) / spd); setTimeout(() => { shake = .36; fxHit(bx(d), by(d), '#d23a22', 2); fxFlash('#d23a22', .18); }, w / spd); return w; }; }],
+      async a => { fxDim(2.4); fxFlash('#7c2014', .3); let n = 0; hitFx = d => { const p = near(a, [d.x, d.y], 30), w = n ? 300 : 460; a.mo = { t: 0, d: n ? .6 : .92, f: M.leap(p[0] - a.x, p[1] - a.y, n ? 70 : 120) }; n++; setTimeout(() => { fxJaws(bx(d), by(d), 1.45 * d.sc); }, (w - 235) / spd); setTimeout(() => { fxHit(bx(d), by(d), '#d23a22', 2); fxSpikes(bx(d), by(d), '#d23a22', 14, 66); }, w / spd); return w; }; }],
     gudiao: [ // 蛊雕：拔高了斜着扎向后排；悬在半空一声婴啼；从天上扑下来双爪交错
       async (a, ts) => { const t = ts[0]; await go(a, 'dive', .8, near(a, [t.x, t.y], 30), .5); shake = .1; fxClaw(bx(t), by(t), ang(a, t) + .9, '#d9a94a', 2, 46, 7); fxHit(bx(t), by(t), INKC, .9); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.1, '#b08ad0'); await go(a, 'cast', .84, null, .7, 46); shake = .16; fxSound(a.x, a.y - 76, fwd(a), '#b08ad0', 6, 280); await sleep(160); },
@@ -4197,17 +4203,17 @@ const FIGHT3 = (() => {
     fenghuang: [ // 凤皇：一根金羽射出去；自歌自舞，五彩的羽毛落在一排队友身上；展开一对大翼，火光里重生
       async (a, ts) => { const t = ts[0]; await go(a, 'hop', .5, null, .4); fxShot(a.x, by(a) - 10, bx(t), by(t), '#efd58c', '#fff6da', .22, 1); await sleep(220); fxHit(bx(t), by(t), '#c9a24b', .9); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.2, H3.jinL); await go(a, 'hop', .84, null, .6); for (const t of ts) { fxFeathers(t.x, t.y - 16, FIVE, 7); fxRing(bx(t), by(t), 'rgba(127,224,168,.9)'); } await sleep(200); },
-      async a => { fxDim(1.7); fxFlash('#f8d27a', .34); fxCircle(a.x, a.y, 1.9, H3.jinL, 1.6); fxWings(a.x, a.y - 12, 1.05, PHX, 1.5); await go(a, 'cast', 1.25, null, .62, 44); shake = .2; for (const v of V) if (!v.u.side === !a.u.side) fxPillar(v.x, v.y, '#f2b25a', .9, .8); }],
+      async a => { fxDim(1.7); fxFlash('#f8d27a', .34); fxCircle(a.x, a.y, 1.9, H3.jinL, 1.6); fxWings(a.x, a.y - 12, 1.05, PHX, 1.5); await go(a, 'cast', 1.25, null, .62, 44); fxBurst(a.x, a.y - 30, 120, 'rgba(248,210,122,.7)', .55); fxSpikes(a.x, a.y - 30, '#f6c452', 16, 84, .45); for (const v of V) if (!v.u.side === !a.u.side && !v.dead) { fxPillar(v.x, v.y, '#f2b25a', .9, .8); fxFeathers(v.x, v.y - 16, ['#e4492b', '#f6c452', '#fff3d0'], 5); } }],
     dijiang: [ // 帝江：踩着拍子唱一声；转着圈舞，彩带绕身、队友脚下起风；浑沌一开，五色云气把对面卷进去
       async (a, ts) => { const t = ts[0]; await go(a, 'hop', .56, null, .45); fxSound(a.x, by(a), ang(a, t), '#f8d27a', 4, Math.hypot(t.x - a.x, t.y - a.y)); await sleep(180); fxHit(bx(t), by(t), '#e4492b', .9); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.4, '#de5d3e', 1); await go(a, 'spin', .95, null, .4); fxVortex(a.x, by(a) + 10, 64, FIVE, .85); for (const t of ts) fxPillar(t.x, t.y, '#de5d3e', .7, .6); await sleep(200); },
-      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.6); fxCircle(a.x, a.y, 1.9, '#f8d27a', 1.5); await go(a, 'cast', 1.1, null, .62, 38); fxFlash('#1b1511', .3); fxVortex(W / 2, H * (sd ? .4 : .76), 165, FIVE.concat(['#1b1511']), 1.15); await sleep(380); shake = .4; }],
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.6); fxCircle(a.x, a.y, 1.9, '#f8d27a', 1.5); await go(a, 'cast', 1.1, null, .62, 38); { const c0 = cen(ts); fxVortex(c0[0], c0[1] - 20, 165, FIVE.concat(['#1b1511']), 1.15); await sleep(380); fxShock(c0[0], c0[1] - 14, 'rgba(248,210,122,.9)', 4, 185, .8); ts.forEach((t, i) => fxSpikes(bx(t), by(t), FIVE[i % 5], 8, 38)); } }],
   };
   Object.assign(CH, {
     zhulong: [ // 烛龙：一口寒气贯穿一列；呼一口热风，对面全场起火；闭眼天黑，一只巨眼睁开，天亮，全场重伤
       async (a, ts) => { const f = ts[ts.length - 1]; await go(a, 'cast', .7, null, .6, 10); fxBreath(a.x + (a.u.side ? -18 : 18), by(a) - 30 * a.sc, f.x, by(f), '#a8dcec', '#f4fbff'); await sleep(210); for (const t of ts) fxHit(bx(t), by(t), '#4b9fbd', 1.1); },
       async (a, ts) => { const sd = ts[0].u.side, d = a.x <= W / 2 ? 1 : -1; fxCircle(a.x, a.y, 1.4, '#de5d3e', 1); await go(a, 'cast', .9, null, .7, 20); for (const row of [0, 1]) { const [, y, s] = pos(sd, row, 1); fxSweep(y, s, ['#de5d3e', '#f8d27a', '#f09a5c'], 4, d); } await sleep(260); shake = .2; ts.forEach((t, i) => fxFlame(t.x, t.y, .7 * t.sc, '#de5d3e', '#f2b25a', i * .03)); },
-      async (a, ts) => { const sd = ts[0].u.side; fxNight(2.2); fxCircle(a.x, a.y, 2, '#de5d3e', 1.9); await go(a, 'cast', 1.6, null, .5, 50); fxEye(W / 2, H * (sd ? .4 : .76), 1, 1.05); await sleep(500); fxFlash('#fff3d0', .45); shake = .55; for (const t of ts) fxHit(bx(t), by(t), '#f8d27a', 1.7); }],
+      async (a, ts) => { const sd = ts[0].u.side; fxNight(2.2); fxCircle(a.x, a.y, 2, '#de5d3e', 1.9); await go(a, 'cast', 1.6, null, .5, 50); { const c0 = cen(ts), ey = c0[1] - 30; fxEye(c0[0], ey, 1, 1.25); await sleep(500); fxSpikes(c0[0], ey, '#f8d27a', 18, 96, .45); for (const t of ts) { fxBeam(c0[0], ey, bx(t), by(t), '#f8d27a', .5, 15); fxHit(bx(t), by(t), '#f8d27a', 1.7); } } }],
     // 敌人里排过的几段，其余用默认的
     gonggong: [
       async (a, ts) => { const t = ts[0], p = near(a, [t.x, t.y], 60); fxSpeed(a.x, a.y, p[0], p[1]); await go(a, 'charge', .7, p, .4); shake = .2; fxHit(bx(t), by(t), '#3f93b4', 1.6); },
@@ -4304,7 +4310,7 @@ const FIGHT3 = (() => {
     kui: [ // 夔：一足跃起踏下去；落地一声雷，一排都被震晕；风雨大作，雷一道道劈遍全场
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
-      async (a, ts) => { const sd = ts[0].u.side; fxNight(2); fxCircle(a.x, a.y, 2, '#bcd4ff', 1.8); await go(a, 'rear', 1.2, null, .5); fxStorm(sd, 1.4); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, 1.2, .15 + i * .09)); await sleep(420); fxFlash('#eef6ff', .4); shake = .55; await sleep(120 + ts.length * 60); }],
+      async (a, ts) => { const sd = ts[0].u.side; fxNight(2); fxCircle(a.x, a.y, 2, '#bcd4ff', 1.8); await go(a, 'rear', 1.2, null, .5); fxStorm(sd, 1.4); fxShock(a.x, a.y, 'rgba(188,212,255,.95)', 3, 150); ts.forEach((t, i) => { fxBolt(bx(t), t.y - 6, 1.2, .15 + i * .09); setTimeout(() => { fxBurst(bx(t), t.y - 14, 60, 'rgba(238,246,255,.8)'); fxSpikes(bx(t), t.y - 10, '#bcd4ff', 8, 34); }, (450 + i * 90) / spd); }); await sleep(540 + ts.length * 60); }],
   });
   /* ---------- 第二批八只 ---------- */
   Object.assign(CH, {
@@ -4491,11 +4497,12 @@ const FIGHT3 = (() => {
   async function handle(e) {
     const v = e.u != null ? V[e.u] : null;
     switch (e.e) {
-      case 'turn': cur = e.u; hitFx = null; killN = 0; actSide = -1; drawOrder(); drawPlates(V[e.u].u, -1); await sleep(140); break;
+      case 'turn': cur = e.u; hitFx = null; killN = 0; actSide = -1; for (const q of V) q.trail = null; drawOrder(); drawPlates(V[e.u].u, -1); await sleep(140); break;
       case 'act': {
         const a = V[e.a], ts = e.ts.map(i => V[i]); a.rage = e.rage != null ? e.rage : a.rage; hitFx = null; killN = 0; actSide = a.u.side; drawPlates(a.u, e.m); drawTeam();
         const big = e.m === 2 && ((!a.u.side && a.u.r === 3 && !BK[a.u.k].foe) || a.u.boss);   // 大招特写只给神品和首领；别的只在头上挂个招名
-        if (e.m === 2) { SND.play('ult'); if (big) { cut = { u: a.u, n: e.n, t: 0 }; await sleep(600); cut = null; } }
+        ultHit = 0; if (e.m === 2) a.trail = [];   // 大招：出手的那只带残影
+        if (e.m === 2) { SND.play('ult'); if (big) { const col = (EL_COL[BK[a.u.k].mat] || EL_COL.fire)[1]; cut = { u: a.u, n: e.n, t: 0, d: 1.05 }; fxGather(a.x, a.y - 30, col); fxBurst(a.x, a.y - 30, 78, rgba(col, .5), .5); await sleep(380); } }   // 窄幅自己会收，不用等它
         banner = (e.m > 0 && !big) || e.charm ? { n: e.n, v: a, t: 0, ult: e.m === 2, charm: e.charm } : null;   // 普攻不报招名；特写里报过的不再报一遍
         hl = { sh: e.sh, ts, ally: e.ally, side: ts.length ? ts[0].u.side : a.u.side, t: 0 };
         if (!ts.length && !e.ally) break;
@@ -4503,7 +4510,7 @@ const FIGHT3 = (() => {
       case 'hit': {
         const d = V[e.d]; d.hp = e.hp; d.sh = e.sh; d.rage = e.rage; d.flash = .16; d.kick = .18;
         if (e.k === 'burn') { num(d, e.v, '#f08a3a', 12); fxFlame(d.x, d.y, .42 * d.sc, '#de5d3e', '#f2b25a'); } else if (e.k === 'psn') num(d, e.v, '#9ac84a', 12); else if (e.k === 'thorn') num(d, e.v, '#d8b23a', 12); else if (e.k === 'guard') num(d, e.v, '#cfc4a8', 12);
-        else { if (hitFx) { const w = hitFx(d); if (w) await sleep(w); } if (e.ult) shake = Math.max(shake, .16); num(d, e.v, e.crit ? '#ffd76a' : d.u.side ? '#fff6e0' : '#ff8a70', e.crit ? 19 : 14); fxSlash(bx(d), by(d), Math.random() * 1.2 - .6, e.ult ? 'rgba(222,93,62,.95)' : INKC); if (e.crit) { shake = Math.max(shake, .14); fxHit(bx(d), by(d), '#ffd76a', 1.1); } }
+        else { if (hitFx) { const w = hitFx(d); if (w) await sleep(w); } if (e.ult) { const A0 = V[e.a], col = (A0 && EL_COL[BK[A0.u.k].mat] || EL_COL.fire)[1]; d.kick = .26; d.kickA = 9; fxBurst(bx(d), by(d), 56 * d.sc, rgba(col, .75)); if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } } num(d, e.v, e.crit ? '#ffd76a' : d.u.side ? '#fff6e0' : '#ff8a70', e.crit ? 19 : 14); fxSlash(bx(d), by(d), Math.random() * 1.2 - .6, e.ult ? 'rgba(222,93,62,.95)' : INKC); if (e.crit) { shake = Math.max(shake, .14); fxHit(bx(d), by(d), '#ffd76a', 1.1); } }
         SND.play(e.crit ? 'crit' : 'hit'); drawTeam(); await sleep(e.k ? 70 : 55); break; }
       case 'heal': { const d = V[e.d]; d.hp = e.hp; num(d, '+' + e.v, '#7fe0a8', 15); fxRing(bx(d), by(d), 'rgba(127,224,168,.9)'); SND.play('heal'); drawTeam(); await sleep(70); break; }
       // 盾、中了什么状态、替人挡、出手提前推后：都不再往头上冒字（一场下来这几样冒的字比伤害数字还多）。盾看血条上面那道金线，状态看血条下面的小圆牌，提前推后看顶上的出手顺序
@@ -4533,7 +4540,7 @@ const FIGHT3 = (() => {
   const runFx = (dt, under) => { EF = EF.filter(f => { if (!f.under !== !under) return true; f.t += dt; const u = f.t / f.d; if (u >= 1) return false; f.draw(u); return true; }); };
   function frame(now) {
     raf = requestAnimationFrame(frame); if (!cv || !cv.isConnected) return;
-    const dt = Math.min(.05, (now - last) / 1000 || 0) * (fast ? 3 : spd); last = now; T += dt;
+    const raw = Math.min(.05, (now - last) / 1000 || 0); let dt = raw * (fast ? 3 : spd); last = now; if (stop > 0) { stop -= raw; dt *= .08; } T += dt;   // 顿帧：大招砸中的那一下，画面慢到快停住，一眨眼再放开
     g.setTransform(K, 0, 0, K, 0, 0); shake = 0;   // 整个画面不再跟着抖（用户：一直抖来抖去，眼睛累）。各招里写的 shake 留着没删，这里不用它；挨打只动挨打的那张卡
     g.drawImage(bgCv, 0, 0, W, H);
     onC(g, () => {
@@ -4547,8 +4554,10 @@ const FIGHT3 = (() => {
         const u = v.u; if (v.dead) { v.alpha = Math.max(0, v.alpha - dt * 2.4); if (v.alpha <= 0) continue; }
         let x = v.x, y = v.y, atk = 0, rot = 0, sx = 1, sy = 1;
         if (v.mo) { v.mo.t += dt; const m = v.mo.f(Math.min(1, v.mo.t / v.mo.d)); x += m.dx || 0; y += m.dy || 0; atk = m.atk || 0; rot = m.rot || 0; sx = (m.sx || 1) * (m.spinx != null ? m.spinx : 1); sy = m.sy || 1; if (v.mo.t >= v.mo.d) v.mo = null; }
-        if (v.kick > 0) { v.kick -= dt; y += (u.side ? -1 : 1) * 3 * Math.max(0, v.kick) / .18; } if (v.flash > 0) v.flash -= dt;   // 挨打：往后顿三个点，不压扁
+        if (v.kick > 0) { v.kick -= dt; y += (u.side ? -1 : 1) * (v.kickA || 3) * Math.min(1, Math.max(0, v.kick) / .18); if (v.kick <= 0) v.kickA = 0; } if (v.flash > 0) v.flash -= dt;   // 挨打：往后顿三个点，不压扁
         const dir = u.side ? -1 : 1, cw = v.cw, ch = v.ch;
+        if (v.trail) { const L = v.trail; if (v.mo) { const q = L[L.length - 1]; if (!q || Math.hypot(q[0] - x, q[1] - y) > 8) { L.push([x, y, rot]); if (L.length > 5) L.shift(); } } else if (L.length) L.shift();   // 残影：放大招的那只，走过的地方留几张淡的
+          L.forEach((q, i) => { if (i === L.length - 1 && v.mo) return; c.save(); c.globalAlpha = v.alpha * (.07 + .17 * i / L.length); c.translate(q[0], q[1] - 30); c.rotate(q[2] * dir); c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.restore(); }); }
         if (v.st.stun && !v.dead) rot += (u.id % 2 ? .07 : -.07);   // 晕着：歪着不动（原来一直晃；闲着的卡片也不再上下浮）
         c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
         c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
@@ -4575,13 +4584,15 @@ const FIGHT3 = (() => {
       // 招名
       if (banner) { banner.t += dt; const u = banner.t / .8; if (u >= 1) banner = null; else { const v = banner.v, al = u < .1 ? u / .1 : u > .75 ? (1 - u) / .25 : 1, y = Math.max(TOPY + 16, v.y - 30 - v.ch / 2 - 26); c.globalAlpha = al; c.font = `19px ${FT}`; const tw = c.measureText(banner.n).width + 18, x = clamp(v.x, tw / 2 + 6, W - tw / 2 - 6);
           c.fillStyle = banner.charm ? '#b04a7a' : banner.ult ? H3.zhu : 'rgba(23,18,15,.92)'; c.fillRect(x - tw / 2, y - 14, tw, 28); c.strokeStyle = H3.jinL; c.lineWidth = 1; c.strokeRect(x - tw / 2 + 2, y - 12, tw - 4, 24); c.fillStyle = '#fff3d6'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(banner.n, x, y + 1); c.globalAlpha = 1; } }
-      // 大招特写：一道漆带，兽的大像，招名
-      if (cut) { cut.t += dt; const u = Math.min(1, cut.t / .6), al = u < .12 ? u / .12 : u > .85 ? (1 - u) / .15 : 1, e = cut.u.side, y0 = H * .4, hh = 104, sl = (1 - Math.min(1, u / .18)) * 60 * (e ? 1 : -1);
-        c.globalAlpha = al * .28; c.fillStyle = '#0c0907'; c.fillRect(-10, -10, W + 20, H + 20); c.globalAlpha = al;
-        c.fillStyle = lgrad(0, y0, 0, y0 + hh, [[0, '#2a1a14'], [.5, '#17120f'], [1, '#2a1a14']]); c.fillRect(-10, y0, W + 20, hh); c.fillStyle = H3.zhu; c.fillRect(-10, y0, W + 20, 4); c.fillRect(-10, y0 + hh - 4, W + 20, 4); c.fillStyle = H3.jinL; c.fillRect(-10, y0 + 4, W + 20, 1); c.fillRect(-10, y0 + hh - 5, W + 20, 1);
-        for (let i = 0; i < 7; i++) yunqi(30 + i * 52 + sl * .3, y0 + hh / 2 + (i % 2 ? 22 : -22), 12, i, 1, 'rgba(184,50,31,.3)', 2.4, 2);
-        { const bw2 = 100, bh2 = bw2 * CARD_H / CARD_W; c.save(); c.translate((e ? W - 72 : 72) + sl, y0 + hh / 2); c.rotate(e ? .07 : -.07); glow(0, 0, 96, 'rgba(240,186,84,.45)'); c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -bw2 / 2 + 3, -bh2 / 2 + 5, bw2, bh2, 5); c.fill(); c.drawImage(bcard(cut.u), -bw2 / 2, -bh2 / 2, bw2, bh2); c.restore(); }
-        c.font = `40px ${FT}`; c.textAlign = e ? 'left' : 'right'; c.textBaseline = 'middle'; const tx = (e ? 16 : W - 16) - sl * .6; c.lineWidth = 5; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, tx, y0 + hh / 2 + 2); c.fillStyle = H3.jinL; c.fillText(cut.n, tx, y0 + hh / 2 + 2); c.globalAlpha = 1; }   // 只留招名，底下那行小字（谁、打哪一片）去掉了：打哪一片有红框标着
+      // 大招的招名（只有神品和首领有）：两边前排中间那条空道上滑出一条窄幅，一张小卡、一个招名，尾巴淡出去。不压暗、不挡卡片（用户：中间的横幅太抢眼，要有但别抢眼）
+      if (cut) { cut.t += dt; const u = cut.t / cut.d; if (u >= 1) cut = null; else { const e = cut.u.side, lane = ROWY[0][0] - CHt - ROWY[1][0] - 12, hh = Math.max(26, Math.min(38, lane - 8)), yc = ROWY[1][0] + lane / 2, al = u < .1 ? u / .1 : u > .72 ? (1 - u) / .28 : 1, sl = (1 - ease(Math.min(1, u / .16))) * 70, LW = W * .64, sx = e ? -1 : 1;
+        c.save(); c.translate(e ? W : 0, yc); c.scale(sx, 1); c.translate(-sl, 0); c.globalAlpha = al;
+        c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(23,18,15,.88)'], [.62, 'rgba(23,18,15,.8)'], [1, 'rgba(23,18,15,0)']]); c.fillRect(-10, -hh / 2, LW + 10, hh);
+        c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(239,213,140,.95)'], [.7, 'rgba(239,213,140,.6)'], [1, 'rgba(239,213,140,0)']]); c.fillRect(-10, -hh / 2, LW + 10, 1.2); c.fillRect(-10, hh / 2 - 1.2, LW + 10, 1.2);
+        c.fillStyle = lgrad(0, 0, LW, 0, [[0, 'rgba(184,50,31,.9)'], [.5, 'rgba(184,50,31,.5)'], [1, 'rgba(184,50,31,0)']]); c.fillRect(-10, -hh / 2 + 3, LW * .8, 1.6);
+        { const bh2 = hh + 12, bw2 = bh2 * CARD_W / CARD_H; c.save(); c.translate(12 + bw2 / 2, 0); c.scale(sx, 1); c.rotate(e ? .06 : -.06); c.fillStyle = 'rgba(0,0,0,.4)'; rrect(c, -bw2 / 2 + 2, -bh2 / 2 + 3, bw2, bh2, 3); c.fill(); c.drawImage(bcard(cut.u), -bw2 / 2, -bh2 / 2, bw2, bh2); c.restore();
+          c.save(); c.translate(22 + bw2, 1); c.scale(sx, 1); c.font = `${Math.round(hh * .68)}px ${FT}`; c.textAlign = e ? 'right' : 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#0c0907'; c.strokeText(cut.n, 0, 0); c.fillStyle = H3.jinL; c.fillText(cut.n, 0, 0); c.restore(); }
+        c.restore(); c.globalAlpha = 1; } }
     });
   }
   /* ---------- 下面的栏 ---------- */
