@@ -109,9 +109,9 @@ function makeGrid(teamA, teamB, opt = {}) {
   }
   function clearBad(d) { for (const k in d.st) if (!ST3[k][3]) { delete d.st[k]; E({ e: 'st', u: d.id, k, on: 0 }); } }
   function addRage(u, n) { if (!u.alive) return; u.rage = Math.min(100, u.rage + n); E({ e: 'rage', u: u.id, v: u.rage }); }
-  function pull(u, f) { u.av *= 1 - f; E({ e: 'pull', u: u.id }); }
-  function push(u, f) { const k = u.f.pn || 0; u.av += 1000 / u.spd * f * Math.pow(.5, k); u.f.pn = k + 1; E({ e: 'push', u: u.id }); }   // 推后不能一直叠：同一只在它下一次出手之前，第二次被推只算一半，第三次四分之一（帝江加夫诸两只都推全场，原来能把对面推到出不了手）
-  function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp }); }
+  function pull(u, f) { u.av *= 1 - f; E({ e: 'pull', u: u.id, av: u.av }); }
+  function push(u, f) { const k = u.f.pn || 0; u.av += 1000 / u.spd * f * Math.pow(.5, k); u.f.pn = k + 1; E({ e: 'push', u: u.id, av: u.av }); }   // 推后不能一直叠：同一只在它下一次出手之前，第二次被推只算一半，第三次四分之一（帝江加夫诸两只都推全场，原来能把对面推到出不了手）
+  function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp, av: d.av }); }
   const X = { B, R, E, hit, take, ATK, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)) };   // take：不算防御直接掉血（祝融引爆火用）
   for (const u of B.units) if (u.kit.tal.start) u.kit.tal.start(X, u);
   if (env === 'ice') for (const u of B.units) if (u.side === 0) addSt(NOBODY, u, 'frz', 2);
@@ -149,7 +149,7 @@ function makeGrid(teamA, teamB, opt = {}) {
   function step() {
     if (B.over || B.wait != null) return;
     const al = B.units.filter(u => u.alive), u = al.reduce((a, b) => a.av <= b.av ? a : b), dt = u.av; for (const v of al) v.av -= dt;
-    B.turn++; u.turns++; B.cur = u.id; u.f.pn = 0; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn });
+    B.turn++; u.turns++; B.cur = u.id; u.f.pn = 0; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn, av: B.units.map(x => x.alive ? Math.round(x.av * 10) / 10 : -1) });   // av：这时每只离出手还差多少（行动条照这个画）
     if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) + u.maxhp * .04) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
     if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);
