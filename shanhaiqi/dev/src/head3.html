@@ -66,7 +66,22 @@ button:disabled{cursor:default}
 .h1::after{content:"";flex:1;height:9px;background:var(--tex-band) repeat-x;background-size:auto 9px;opacity:.75}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .card{position:relative;display:block;width:100%;aspect-ratio:150/210;background-size:cover;border-radius:5px;box-shadow:0 3px 9px #000b;overflow:hidden}
-.card.r2::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,240,190,.5) 50%,transparent 62%);background-size:260% 100%;animation:sheen 3.8s infinite;mix-blend-mode:screen;pointer-events:none}
+/* 仙品：一道淡淡的紫白流光。神品：金边上一圈光在转、一道更亮的金光扫过去、整张卡一呼一吸地发金光 */
+.card.r2::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(226,206,255,.42) 50%,transparent 60%);background-size:260% 100%;animation:sheen 4.6s infinite;mix-blend-mode:screen;pointer-events:none}
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes gspin{to{--ga:360deg}}
+@keyframes gglow{0%,100%{box-shadow:0 3px 9px #000b,0 0 5px 0 rgba(255,196,90,.5)}50%{box-shadow:0 3px 9px #000b,0 0 16px 3px rgba(255,176,64,.95)}}
+.card.r3{animation:gglow 2.6s ease-in-out infinite}
+.card.r3::before{content:"";position:absolute;inset:0;padding:3.5px;border-radius:inherit;background:conic-gradient(from var(--ga),rgba(255,240,180,0) 0 56%,rgba(255,236,170,.9) 70%,#fff 76%,rgba(255,206,110,.9) 82%,rgba(255,240,180,0) 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gspin 3.2s linear infinite;pointer-events:none}
+.card.r3::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 43%,rgba(255,226,150,.55) 47.5%,rgba(255,255,255,.95) 50%,rgba(255,226,150,.55) 52.5%,transparent 57%);background-size:300% 100%;animation:sheen 3s infinite;mix-blend-mode:screen;pointer-events:none}
+.card.no{animation:none}.card.no::before,.card.no::after{display:none}
+/* 抽到神品 */
+@keyframes rspin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes godin{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(1deg);opacity:1}100%{transform:none}}
+.godv{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:radial-gradient(circle at 50% 44%,#5a2a10 0,#1c0f0a 58%,#0c0806 100%)}
+.godv .rays{position:absolute;left:50%;top:44%;width:170vmax;height:170vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,206,110,.2) 0 6deg,transparent 6deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 58%);mask:radial-gradient(circle,#000 0,transparent 58%);animation:rspin 16s linear infinite}
+.godv .card{position:relative;width:62%;max-width:270px;flex:none;animation:godin .7s cubic-bezier(.2,.9,.3,1.2) both,gglow 2.2s ease-in-out .7s infinite}
+.godv b{position:relative;font:46px/1.1 var(--T);font-weight:400;color:var(--jinL);text-shadow:0 0 14px rgba(255,180,70,.8),0 2px 4px #000}.godv small{position:relative;font:15px var(--T);color:#f4ecd9}.godv small.top{font-size:22px;letter-spacing:6px;color:#ffd98a}
+.godv i{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;font:12px var(--B);font-style:normal;color:var(--mute)}
 /* 卡详情：从下面升上来 */
 #sheet{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(8,5,3,.74)}#sheet.on{display:flex}
 .sh{position:relative;width:100%;max-height:94%;display:flex;flex-direction:column;background:var(--xuan2) var(--tex-lacq2);border-top:1px solid var(--jinL);box-shadow:0 -4px 0 #0c0907,0 -5px 0 var(--jinD),0 -10px 34px #000;animation:up .22s}

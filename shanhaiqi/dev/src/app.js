@@ -57,7 +57,11 @@ function pageGacha(m) {
     for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
 const CORES = Object.keys(G3.godW);
+// 抽到神品：先单独亮一下——大卡片、转着的金芒，点一下再看这一抽的全部
+let GODQ = null;
 function showPull(res) {
+  const gods = res.filter(x => x.r === 3); if (gods.length && !showPull.skip) { let i = 0; const one = () => { const x = gods[i], b = BK[x.k]; $('#sheet').innerHTML = `<div class="godv" data-a="godnext"><div class="rays"></div><small class="top">神品降世</small><div class="card r3" style="background-image:url(${cardURL3(x.k)})"></div><b>${b.n}</b><small>${JING[b.jing] || b.jing} · ${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</small><i>点一下继续</i></div>`; $('#sheet').classList.add('on'); SND.play('r2'); };
+    GODQ = () => { i++; if (i < gods.length) one(); else { GODQ = null; showPull.skip = 1; showPull(res); showPull.skip = 0; } }; return one(); }
   $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
   $('#sheet').classList.add('on'); SND.play(res.some(x => x.r >= 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');
 }
@@ -196,13 +200,14 @@ function openSet() {
   $('#sheet').classList.add('on');
 }
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
+  const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !GODQ && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
   if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
+  if (a === 'godnext') { if (GODQ) GODQ(); return; }
   if (a === 'close') { SGOT = null; closeSheet(); render(); }
   else if (a === 'saynext') { if (say.next) say.next(); }
   else if (a === 'set') openSet();

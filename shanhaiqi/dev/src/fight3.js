@@ -508,8 +508,11 @@ const FIGHT3 = (() => {
         if (v.st.stun && !v.dead) rot += Math.sin(T * 7 + u.id) * .05;   // 晕着：晃
         c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
         c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
+        const god = u.r === 3 && !BK[u.k].foe && !v.dead;   // 神品：身后一团金光一呼一吸，卡面上一道流光扫过去
+        if (god) glow(0, 0, ch * .8, `rgba(255,196,90,${.2 + .12 * Math.sin(T * 2.6 + u.id)})`);
         if (u.id === cur && !v.dead) { c.shadowColor = 'rgba(255,224,140,.95)'; c.shadowBlur = 14 * K; }
         c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.shadowBlur = 0;
+        if (god) { const ph = ((T * .3 + u.id * .23) % 1) * 3.4 - 1.2, sx0 = -cw / 2 + ph * cw; c.save(); rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.clip(); c.globalCompositeOperation = 'lighter'; c.fillStyle = lgrad(sx0 - cw * .16, -ch / 2, sx0 + cw * .16, ch / 2, [[0, 'rgba(255,240,190,0)'], [.5, 'rgba(255,240,196,.42)'], [1, 'rgba(255,240,190,0)']]); c.fillRect(-cw / 2, -ch / 2, cw, ch); c.restore(); c.strokeStyle = `rgba(255,226,150,${.55 + .3 * Math.sin(T * 2.6 + u.id)})`; c.lineWidth = 1.2; rrect(c, -cw / 2 - 1, -ch / 2 - 1, cw + 2, ch + 2, cw * .06); c.stroke(); }
         if (u.side) { c.strokeStyle = 'rgba(214,66,40,.95)'; c.lineWidth = 1.6; rrect(c, -cw / 2 - .5, -ch / 2 - .5, cw + 1, ch + 1, cw * .05); c.stroke(); }   // 敌人：描一圈红
         if (u.id === cur && !v.dead) { c.strokeStyle = 'rgba(255,230,160,.95)'; c.lineWidth = 2; rrect(c, -cw / 2 - 1.5, -ch / 2 - 1.5, cw + 3, ch + 3, cw * .06); c.stroke(); }
         if (v.st.frz && !v.dead) { c.fillStyle = 'rgba(120,200,235,.34)'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }

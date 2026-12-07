@@ -66,7 +66,22 @@ button:disabled{cursor:default}
 .h1::after{content:"";flex:1;height:9px;background:var(--tex-band) repeat-x;background-size:auto 9px;opacity:.75}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .card{position:relative;display:block;width:100%;aspect-ratio:150/210;background-size:cover;border-radius:5px;box-shadow:0 3px 9px #000b;overflow:hidden}
-.card.r2::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgba(255,240,190,.5) 50%,transparent 62%);background-size:260% 100%;animation:sheen 3.8s infinite;mix-blend-mode:screen;pointer-events:none}
+/* 仙品：一道淡淡的紫白流光。神品：金边上一圈光在转、一道更亮的金光扫过去、整张卡一呼一吸地发金光 */
+.card.r2::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(226,206,255,.42) 50%,transparent 60%);background-size:260% 100%;animation:sheen 4.6s infinite;mix-blend-mode:screen;pointer-events:none}
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes gspin{to{--ga:360deg}}
+@keyframes gglow{0%,100%{box-shadow:0 3px 9px #000b,0 0 5px 0 rgba(255,196,90,.5)}50%{box-shadow:0 3px 9px #000b,0 0 16px 3px rgba(255,176,64,.95)}}
+.card.r3{animation:gglow 2.6s ease-in-out infinite}
+.card.r3::before{content:"";position:absolute;inset:0;padding:3.5px;border-radius:inherit;background:conic-gradient(from var(--ga),rgba(255,240,180,0) 0 56%,rgba(255,236,170,.9) 70%,#fff 76%,rgba(255,206,110,.9) 82%,rgba(255,240,180,0) 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gspin 3.2s linear infinite;pointer-events:none}
+.card.r3::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 43%,rgba(255,226,150,.55) 47.5%,rgba(255,255,255,.95) 50%,rgba(255,226,150,.55) 52.5%,transparent 57%);background-size:300% 100%;animation:sheen 3s infinite;mix-blend-mode:screen;pointer-events:none}
+.card.no{animation:none}.card.no::before,.card.no::after{display:none}
+/* 抽到神品 */
+@keyframes rspin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes godin{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.08) rotate(1deg);opacity:1}100%{transform:none}}
+.godv{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:radial-gradient(circle at 50% 44%,#5a2a10 0,#1c0f0a 58%,#0c0806 100%)}
+.godv .rays{position:absolute;left:50%;top:44%;width:170vmax;height:170vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,206,110,.2) 0 6deg,transparent 6deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 58%);mask:radial-gradient(circle,#000 0,transparent 58%);animation:rspin 16s linear infinite}
+.godv .card{position:relative;width:62%;max-width:270px;flex:none;animation:godin .7s cubic-bezier(.2,.9,.3,1.2) both,gglow 2.2s ease-in-out .7s infinite}
+.godv b{position:relative;font:46px/1.1 var(--T);font-weight:400;color:var(--jinL);text-shadow:0 0 14px rgba(255,180,70,.8),0 2px 4px #000}.godv small{position:relative;font:15px var(--T);color:#f4ecd9}.godv small.top{font-size:22px;letter-spacing:6px;color:#ffd98a}
+.godv i{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;font:12px var(--B);font-style:normal;color:var(--mute)}
 /* 卡详情：从下面升上来 */
 #sheet{position:absolute;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(8,5,3,.74)}#sheet.on{display:flex}
 .sh{position:relative;width:100%;max-height:94%;display:flex;flex-direction:column;background:var(--xuan2) var(--tex-lacq2);border-top:1px solid var(--jinL);box-shadow:0 -4px 0 #0c0907,0 -5px 0 var(--jinD),0 -10px 34px #000;animation:up .22s}
@@ -3413,6 +3428,8 @@ function cardCanvas3(k, o = {}) {
     else if (r >= 1) { leiwen(8, 1.6, W - 16, 4, 'rgba(206,236,244,.85)', .7); leiwen(8, H - 5.6, W - 16, 4, 'rgba(206,236,244,.85)', .7); c.fillStyle = 'rgba(206,236,244,.6)'; for (let y = 12; y < H - 10; y += 6) { c.fillRect(2.6, y, 1.6, 3); c.fillRect(W - 4.2, y, 1.6, 3); } }
     c.restore();
     c.strokeStyle = r === 3 ? H3.jinL : r === 2 ? '#dcc8f4' : r === 1 ? '#bfe4ee' : H3.bo3; c.lineWidth = .8; rrect(g, .6, .6, W - 1.2, H - 1.2, 6.5); c.stroke();
+    const god = r === 3 && !b.foe, foil = (x0, y0, x1, y1) => lgrad(x0, y0, x1, y1, [[0, '#fff3c4'], [.3, '#efd58c'], [.55, '#c9902b'], [.78, '#f6e2a0'], [1, '#b8862a']]);
+    if (god) { c.strokeStyle = foil(0, 0, W, H); c.lineWidth = 2.2; rrect(g, 1.1, 1.1, W - 2.2, H - 2.2, 6.2); c.stroke(); }
     // 画心
     const X0 = 7, Y0 = 7, WW = W - 14, HH = H - 14;
     c.save(); rrect(g, X0, Y0, WW, HH, 2.5); c.clip();
@@ -3422,7 +3439,8 @@ function cardCanvas3(k, o = {}) {
     c.fillStyle = 'rgba(70,90,80,.14)'; c.beginPath(); c.moveTo(X0, 150); c.bezierCurveTo(30, 118, 44, 140, 62, 126); c.bezierCurveTo(84, 108, 104, 140, W - 7, 122); c.lineTo(W - 7, 170); c.lineTo(X0, 170); c.fill();
     // 身后的圆光
     const cx = W / 2 - 4, cy = 97;
-    if (r === 3) { glow(cx, cy, 78, 'rgba(240,186,84,.6)'); c.strokeStyle = 'rgba(184,50,31,.3)'; c.lineWidth = .8; c.save(); c.translate(cx, cy); for (let i = 0; i < 28; i++) { c.rotate(TAU / 28); c.beginPath(); c.moveTo(50, 0); c.lineTo(i % 2 ? 76 : 96, 0); c.stroke(); } c.restore();
+    if (r === 3) { glow(cx, cy, god ? 88 : 78, god ? 'rgba(248,196,84,.66)' : 'rgba(240,186,84,.6)'); c.strokeStyle = god ? 'rgba(201,140,40,.55)' : 'rgba(184,50,31,.3)'; c.lineWidth = god ? 1 : .8; c.save(); c.translate(cx, cy); for (let i = 0; i < (god ? 36 : 28); i++) { c.rotate(TAU / (god ? 36 : 28)); c.beginPath(); c.moveTo(50, 0); c.lineTo(i % 2 ? (god ? 84 : 76) : (god ? 118 : 96), 0); c.stroke(); } c.restore();
+      if (god) { const rr = rng(b.i * 7 + 3); for (let i = 0; i < 46; i++) { const px = X0 + rr() * WW, py = Y0 + rr() * HH, ps = .35 + rr() * .9; c.fillStyle = `rgba(255,${226 + Math.floor(rr() * 24)},${150 + Math.floor(rr() * 60)},${.45 + rr() * .5})`; c.beginPath(); c.arc(px, py, ps, 0, TAU); c.fill(); if (ps > 1) { c.strokeStyle = 'rgba(255,244,200,.7)'; c.lineWidth = .4; c.beginPath(); c.moveTo(px - ps * 2.6, py); c.lineTo(px + ps * 2.6, py); c.moveTo(px, py - ps * 2.6); c.lineTo(px, py + ps * 2.6); c.stroke(); } } }
       c.fillStyle = 'rgba(250,226,160,.55)'; c.beginPath(); c.arc(cx, cy, 47, 0, TAU); c.fill(); c.strokeStyle = H3.zhu; c.lineWidth = 1.1; c.beginPath(); c.arc(cx, cy, 47, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(201,162,75,.9)'; c.lineWidth = .7; c.beginPath(); c.arc(cx, cy, 43.5, 0, TAU); c.stroke(); }
     else if (r >= 1) { glow(cx, cy, 66, (r === 2 ? 'rgba(150,110,210,.4)' : 'rgba(75,159,189,.34)')); c.fillStyle = (r === 2 ? 'rgba(232,220,246,.45)' : 'rgba(214,236,236,.4)'); c.beginPath(); c.arc(cx, cy, 44, 0, TAU); c.fill(); c.strokeStyle = (r === 2 ? 'rgba(98,58,150,.75)' : 'rgba(31,100,128,.75)'); c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, 44, 0, TAU); c.stroke(); }
     else { c.fillStyle = 'rgba(70,52,34,.09)'; c.beginPath(); c.arc(cx, cy, 42, 0, TAU); c.fill(); c.strokeStyle = 'rgba(70,52,34,.35)'; c.lineWidth = .7; c.beginPath(); c.arc(cx, cy, 42, 0, TAU); c.stroke(); }
@@ -3442,10 +3460,12 @@ function cardCanvas3(k, o = {}) {
     c.strokeStyle = 'rgba(50,30,12,.5)'; c.lineWidth = 2.4; rrect(g, X0, Y0, WW, HH, 2.5); c.stroke();
     c.restore();
     c.strokeStyle = r === 3 ? H3.jinL : r === 2 ? '#dcc8f4' : r === 1 ? '#bfe4ee' : H3.bo3; c.lineWidth = .7; rrect(g, X0 - .4, Y0 - .4, WW + .8, HH + .8, 2.8); c.stroke();
+    // 神品：四个角各压一块金的火云角
+    if (god) for (const [qx, qy, sx, sy] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) { c.save(); c.translate(qx, qy); c.scale(sx, sy); c.fillStyle = foil(0, 0, 26, 26); c.beginPath(); c.moveTo(1.2, 7); c.quadraticCurveTo(1.2, 1.2, 7, 1.2); c.lineTo(27, 1.2); c.quadraticCurveTo(21, 5.5, 19, 9.5); c.quadraticCurveTo(13, 10, 10, 13); c.quadraticCurveTo(9.5, 19, 5.5, 21); c.quadraticCurveTo(4.6, 24, 1.2, 27); c.closePath(); c.fill(); c.strokeStyle = 'rgba(124,32,20,.9)'; c.lineWidth = .6; c.stroke(); yunqi(8.2, 8.2, 3.3, .9, 1, 'rgba(140,30,16,.95)', 1, 1.4); c.restore(); }
     // 榜题
     const nm = b.n, bh = nm.length * 15.5 + 9, bx = W - 7 - 5 - 20, by = 12;
-    c.fillStyle = r === 3 ? H3.zhu : r === 2 ? '#55327c' : r === 1 ? H3.qingD : '#3a2f25'; c.fillRect(bx, by, 20, bh); c.strokeStyle = r === 3 ? H3.jinL : 'rgba(244,236,217,.75)'; c.lineWidth = .8; c.strokeRect(bx + 1.6, by + 1.6, 16.8, bh - 3.2);
-    c.fillStyle = H3.bai; c.font = `15px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < nm.length; i++) c.fillText(nm[i], bx + 10, by + 12.5 + i * 15.5);
+    c.fillStyle = god ? foil(bx, by, bx + 20, by + bh) : r === 3 ? H3.zhu : r === 2 ? '#55327c' : r === 1 ? H3.qingD : '#3a2f25'; c.fillRect(bx, by, 20, bh); c.strokeStyle = god ? H3.zhuD : r === 3 ? H3.jinL : 'rgba(244,236,217,.75)'; c.lineWidth = .8; c.strokeRect(bx + 1.6, by + 1.6, 16.8, bh - 3.2);
+    c.fillStyle = god ? '#5c120a' : H3.bai; c.font = `15px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < nm.length; i++) c.fillText(nm[i], bx + 10, by + 12.5 + i * 15.5);
     // 出自哪一经
     const jn = (JING[b.jing] || b.jing); c.fillStyle = 'rgba(58,40,22,.72)'; c.font = `8.5px ${FB}`; for (let i = 0; i < jn.length; i++) c.fillText(jn[i], 14.5, 17 + i * 9.6);
     const zz = b.zz || (b.yuan.match(/其状如[^，；。]+/) || [''])[0]; if (zz) { c.font = `9.5px ${FB}`; c.fillStyle = 'rgba(20,12,6,.75)'; c.fillText(zz, W / 2 + .6, H - 21.4); c.fillStyle = 'rgba(250,240,214,.95)'; c.fillText(zz, W / 2, H - 22); }
@@ -3453,8 +3473,8 @@ function cardCanvas3(k, o = {}) {
     const ty = TYPES[kit ? kit.ty : 'zhan']; c.fillStyle = H3.mo; c.beginPath(); c.arc(21.5, H - 22.5, 12.2, 0, TAU); c.fill(); c.fillStyle = ty[2]; c.beginPath(); c.arc(21.5, H - 22.5, 11, 0, TAU); c.fill(); c.strokeStyle = 'rgba(244,236,217,.85)'; c.lineWidth = .9; c.beginPath(); c.arc(21.5, H - 22.5, 9, 0, TAU); c.stroke();
     c.fillStyle = H3.bai; c.font = `13px ${FT}`; c.fillText(ty[0], 21.5, H - 22);
     // 品质印
-    c.save(); c.translate(W - 21, H - 22); c.rotate(-.07); c.fillStyle = r === 0 ? '#6b5846' : H3.zhu; c.fillRect(-10.5, -10.5, 21, 21); c.strokeStyle = r === 3 ? H3.jinL : 'rgba(244,236,217,.8)'; c.lineWidth = .9; c.strokeRect(-8.6, -8.6, 17.2, 17.2);
-    c.fillStyle = H3.bai; c.font = `14px ${FT}`; c.fillText(b.foe ? (r >= 2 ? '首' : r === 1 ? '精' : '妖') : RAR_N[r], 0, .8); c.restore();
+    c.save(); c.translate(W - 21, H - 22); c.rotate(-.07); c.fillStyle = god ? foil(-10.5, -10.5, 10.5, 10.5) : r === 0 ? '#6b5846' : H3.zhu; c.fillRect(-10.5, -10.5, 21, 21); c.strokeStyle = god ? H3.zhuD : r === 3 ? H3.jinL : 'rgba(244,236,217,.8)'; c.lineWidth = .9; c.strokeRect(-8.6, -8.6, 17.2, 17.2);
+    c.fillStyle = god ? '#5c120a' : H3.bai; c.font = `14px ${FT}`; c.fillText(b.foe ? (r >= 2 ? '首' : r === 1 ? '精' : '妖') : RAR_N[r], 0, .8); c.restore();
     if (o.aw) { c.fillStyle = H3.jin; c.beginPath(); c.arc(W - 44, H - 22, 8.5, 0, TAU); c.fill(); c.fillStyle = H3.zhuD; c.font = `11px ${FT}`; c.fillText('觉', W - 44, H - 21.6); }
   });
   return CARD3[key] = cv;
@@ -4425,8 +4445,11 @@ const FIGHT3 = (() => {
         if (v.st.stun && !v.dead) rot += Math.sin(T * 7 + u.id) * .05;   // 晕着：晃
         c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
         c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
+        const god = u.r === 3 && !BK[u.k].foe && !v.dead;   // 神品：身后一团金光一呼一吸，卡面上一道流光扫过去
+        if (god) glow(0, 0, ch * .8, `rgba(255,196,90,${.2 + .12 * Math.sin(T * 2.6 + u.id)})`);
         if (u.id === cur && !v.dead) { c.shadowColor = 'rgba(255,224,140,.95)'; c.shadowBlur = 14 * K; }
         c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.shadowBlur = 0;
+        if (god) { const ph = ((T * .3 + u.id * .23) % 1) * 3.4 - 1.2, sx0 = -cw / 2 + ph * cw; c.save(); rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.clip(); c.globalCompositeOperation = 'lighter'; c.fillStyle = lgrad(sx0 - cw * .16, -ch / 2, sx0 + cw * .16, ch / 2, [[0, 'rgba(255,240,190,0)'], [.5, 'rgba(255,240,196,.42)'], [1, 'rgba(255,240,190,0)']]); c.fillRect(-cw / 2, -ch / 2, cw, ch); c.restore(); c.strokeStyle = `rgba(255,226,150,${.55 + .3 * Math.sin(T * 2.6 + u.id)})`; c.lineWidth = 1.2; rrect(c, -cw / 2 - 1, -ch / 2 - 1, cw + 2, ch + 2, cw * .06); c.stroke(); }
         if (u.side) { c.strokeStyle = 'rgba(214,66,40,.95)'; c.lineWidth = 1.6; rrect(c, -cw / 2 - .5, -ch / 2 - .5, cw + 1, ch + 1, cw * .05); c.stroke(); }   // 敌人：描一圈红
         if (u.id === cur && !v.dead) { c.strokeStyle = 'rgba(255,230,160,.95)'; c.lineWidth = 2; rrect(c, -cw / 2 - 1.5, -ch / 2 - 1.5, cw + 3, ch + 3, cw * .06); c.stroke(); }
         if (v.st.frz && !v.dead) { c.fillStyle = 'rgba(120,200,235,.34)'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
@@ -4907,7 +4930,11 @@ function pageGacha(m) {
     for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * cw * (CORES.length > 4 ? .52 : .8), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
 const CORES = Object.keys(G3.godW);
+// 抽到神品：先单独亮一下——大卡片、转着的金芒，点一下再看这一抽的全部
+let GODQ = null;
 function showPull(res) {
+  const gods = res.filter(x => x.r === 3); if (gods.length && !showPull.skip) { let i = 0; const one = () => { const x = gods[i], b = BK[x.k]; $('#sheet').innerHTML = `<div class="godv" data-a="godnext"><div class="rays"></div><small class="top">神品降世</small><div class="card r3" style="background-image:url(${cardURL3(x.k)})"></div><b>${b.n}</b><small>${JING[b.jing] || b.jing} · ${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</small><i>点一下继续</i></div>`; $('#sheet').classList.add('on'); SND.play('r2'); };
+    GODQ = () => { i++; if (i < gods.length) one(); else { GODQ = null; showPull.skip = 1; showPull(res); showPull.skip = 0; } }; return one(); }
   $('#sheet').innerHTML = `<div class="pullv"><div class="pgrid n${res.length}">${res.map((x, i) => `<div class="pc r${x.r}" style="animation-delay:${i * .09}s"><div class="card r${x.r}" style="background-image:url(${cardURL3(x.k)})"></div><em>${x.tag === 'new' ? '新得' : x.tag === 'yin' ? '契印 +1' : '兽魂 +' + x.hun}</em></div>`).join('')}</div><button class="btn red" data-a="close">收下</button></div>`;
   $('#sheet').classList.add('on'); SND.play(res.some(x => x.r >= 2) ? 'r2' : res.some(x => x.r === 1) ? 'r1' : 'flip');
 }
@@ -5046,13 +5073,14 @@ function openSet() {
   $('#sheet').classList.add('on');
 }
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
+  const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !GODQ && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
   if (d.tab) { TAB = d.tab; BZ = null; SEL = null; if (d.cht) CHT = d.cht; if (TAB === 'main') CHV = Math.floor(Math.min(S.main, MAIN_N - 1) / 10); return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
+  if (a === 'godnext') { if (GODQ) GODQ(); return; }
   if (a === 'close') { SGOT = null; closeSheet(); render(); }
   else if (a === 'saynext') { if (say.next) say.next(); }
   else if (a === 'set') openSet();
