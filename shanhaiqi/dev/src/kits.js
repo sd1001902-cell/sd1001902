@@ -2,7 +2,7 @@
    sh 是招式的范围（见 grid.js 的 SHAPES）；mul 是倍率；cd 是冷却；add/pre/self 是挂状态；fx 是自己写的效果。
    天赋 tal 里的钩子：start 开场、turn 轮到自己、guard+share 替人挡、aura 同列减伤、block 挡贯穿、dmg 增伤、crit 必暴、spread 火蔓延。 */
 // 样板里新加的一只：烛龙（原文出自《海外北经》）
-BEASTS.push({ k: 'zhulong', n: '烛龙', py: 'zhú lóng', r: 2, role: '输出', spd: 96, mat: 'fire', jing: '海外北经', m: {}, mv: [], aw: '', zz: '人面蛇身，赤色', yuan: '钟山之神，名曰烛阴，视为昼，瞑为夜，吹为冬，呼为夏，不饮，不食，不息，息为风。身长千里。其为物，人面，蛇身，赤色，居钟山下。' });
+BEASTS.push({ k: 'zhulong', n: '烛龙', py: 'zhú lóng', r: 2, role: '输出', spd: 96, mat: 'ice',   /* 12-07 用户说神品里火的太多：烛龙「吹为冬，呼为夏」，改成玄冰 */ jing: '海外北经', m: {}, mv: [], aw: '', zz: '人面蛇身，赤色', yuan: '钟山之神，名曰烛阴，视为昼，瞑为夜，吹为冬，呼为夏，不饮，不食，不息，息为风。身长千里。其为物，人面，蛇身，赤色，居钟山下。' });
 BK.zhulong = BEASTS[BEASTS.length - 1]; BK.zhulong.i = BEASTS.length - 1;
 const KITS = {
   xuangui: { ty: 'dun', spd: 86,
