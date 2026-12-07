@@ -11,7 +11,7 @@ function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal"
 function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv) || soulHint(), gacha: S.free > 0 || S.fu >= 10, chal: CH_MODES.some(x => S.main >= x[4] && x[5]()) };
   $('#tabs').innerHTML = [['home', '居', '山海图'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['main', '征', '主线'], ['chal', '塔', '挑战']].map(([k, ch, n]) => `<button data-tab="${k}" class="${TAB === k && !BZ ? 'on' : ''}"><b>${ch}</b>${n}${red[k] ? '<i class="dot"></i>' : ''}</button>`).join(''); }
 let MUS = null;   // 战斗里放哪一段
-function tune() { SND.music($('#bt').classList.contains('on') && MUS ? MUS : TAB === 'gacha' && !BZ ? 'gacha' : 'home'); }
+function tune() { const fight = $('#bt').classList.contains('on') && MUS; SND.music(fight ? MUS : TAB === 'gacha' && !BZ ? 'gacha' : 'home'); if (!fight) SND.pre(BZ && BZ.st && (BZ.st.hell || BZ.st.env) ? 'hell' : BZ && BZ.st && BZ.st.team && BZ.st.team.some(s => s.boss) ? 'boss' : 'battle'); }   // 不在战斗里：把下一场要放的曲子先备好
 function render() { daily3(); if (S.signT) { S.signT = 0; save3(); const at = S.arenaT; S.arenaT = 0; setTimeout(() => toast(`新的一天：签到灵符 +${G3.signFu}${at ? '，演武场段位奖励也发了' : ''}，悬赏换了三张新榜`), 400); } tune(); renderTop(); renderTabs(); const m = $('#main'); if (BZ) pageBZ(m); else ({ home: pageHome, beast: pageBeast, gacha: pageGacha, main: pageMain, chal: pageChal })[TAB](m); setTimeout(soulIntro, 80); }
 
 /* ---------- 山海图 ---------- */
@@ -225,7 +225,7 @@ const autoSum = () => `<p class="rw up">这一趟${AUTO_N[AUTO.mode][1]} ${AUTO.
 function startFight() {
   const { mode, st } = BZ, M = MODES[mode]; let ending = null; if (AUTO && AUTO.mode !== mode) AUTO = null; clearTimeout(AUTOT); if (mode === 'main' || mode === 'mainh') { MSEL = -1; CHV = st.ci; MH = mode === 'mainh' ? 1 : 0; }
   const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main)) : null); return true; } };
-  MUS = st.team.some(s => s.boss) ? 'boss' : 'battle';
+  MUS = st.hell || st.env ? 'hell' : st.team.some(s => s.boss) ? 'boss' : 'battle';   // 炼狱（主线的、秘境的）放《炼狱》
   FIGHT3.open(TM().map(mode === 'rogue' ? rogueSpec : spec3), st, {
     auto: AUTO,
     quit() { AUTO = null; clearTimeout(AUTOT); },

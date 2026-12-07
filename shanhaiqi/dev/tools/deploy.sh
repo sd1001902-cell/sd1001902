@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 python3 tools/font.py fonts/mashan.woff2 >/dev/null && python3 tools/build3.py dist/index.html
 R=/home/claude/sd1001902/shanhaiqi
 cp dist/index.html dist/mashan.woff2 $R/
+mkdir -p $R/music $R/dev/music && cp music/*.mp3 $R/music/ && cp musicsrc/*.py $R/dev/music/   # 配乐：曲子和谱曲源码
 rm -rf $R/dev/src $R/dev/tools && mkdir -p $R/dev/src $R/dev/tools
 ORDER=$(python3 -c "
 import re;s=open('tools/build3.py',encoding='utf8').read();print(' '.join(re.findall(r\"'([a-z0-9_]+\.js)'\", re.search(r\"\[[^\]]*'core\.js'[^\]]*\]\", s).group(0))))")

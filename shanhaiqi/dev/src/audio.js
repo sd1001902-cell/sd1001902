@@ -1,4 +1,6 @@
-/* ================= 声音：合成音效 + 自己生成的五声配乐 ================= */
+/* ================= 声音：合成音效 + 配乐 =================
+   配乐（12-07 用户说原来的太难听）：正经谱的曲子，真乐器音色渲染成 music/*.mp3，前奏放一遍、后面无缝循环（源码在 dev/music/）。
+   曲子加载不到（比如直接打开本地文件）就退回下面原来的合成配乐。 */
 const SND = (() => {
   let ac = null, master = null, musBus = null;
   const init = () => { if (ac) return true; try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); musBus = ac.createGain(); musBus.gain.value = .35; musBus.connect(master); } catch (e) { return false; } return true; };
@@ -60,14 +62,39 @@ const SND = (() => {
       next += beat; step++;
     }
   }
-  function music(k) {
-    if (!S || !S.set.bgm || !k) { mode = null; clearInterval(timer); timer = 0; return; }
-    if (!init()) return; if (ac.state === 'suspended') ac.resume();
-    if (mode === k) return; mode = k; step = 0; next = ac.currentTime + .1; pos = 7;
-    if (!timer) timer = setInterval(tick, 120);
+  function synth(k) { if (mode === k) return; mode = MODES[k] ? k : 'battle'; step = 0; next = ac.currentTime + .1; pos = 7; if (!timer) timer = setInterval(tick, 120); }
+  function synthStop() { mode = null; clearInterval(timer); timer = 0; }
+  // 曲子：ls/le 是循环起止的秒数（render.py 算的）。首页《山海图》、召唤《召唤》、战斗《斗》、首领《首领》、炼狱《炼狱》
+  const MF = { home: { ls: 6.3158, le: 82.1053 }, gacha: { ls: 7.2727, le: 65.4545 }, battle: { ls: 3.6364, le: 61.8182 }, boss: { ls: 6.4, le: 57.6 }, hell: { ls: 8, le: 72 } };
+  const MB = { key: null, src: null, g: null, buf: {}, load: {}, order: [] };
+  let mfBus = null;
+  function mfGet(k) {
+    if (MB.buf[k]) return Promise.resolve(MB.buf[k]); if (MB.load[k]) return MB.load[k];
+    if (location.protocol === 'file:') { MF[k].bad = 1; return Promise.resolve(null); }   // 直接打开本地文件读不了曲子：用合成配乐
+    const p = fetch('music/' + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).then(b => {
+      MB.buf[k] = b; delete MB.load[k]; MB.order = MB.order.filter(x => x !== k); MB.order.push(k);
+      while (MB.order.length > 3) { const o = MB.order.find(x => x !== MB.key); if (!o) break; MB.order = MB.order.filter(x => x !== o); delete MB.buf[o]; }   // 解码后的曲子占内存大，最多留三首
+      return b; }).catch(() => { delete MB.load[k]; MF[k].bad = 1; return null; });
+    return (MB.load[k] = p);
   }
+  function mfStop(fade = .7) { if (MB.src) { const s = MB.src, g = MB.g, t = ac.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); try { s.stop(t + fade + .05); } catch (e) { } MB.src = null; MB.g = null; } MB.key = null; }
+  function music(k) {
+    if (!S || !S.set.bgm || !k) { synthStop(); if (ac) mfStop(); return; }
+    if (!init()) return; if (ac.state === 'suspended') ac.resume();
+    if (!mfBus) { mfBus = ac.createGain(); mfBus.gain.value = .8; mfBus.connect(master); }
+    if (MF[k] && !MF[k].bad) {
+      synthStop(); if (MB.key === k) return; mfStop(); MB.key = k;
+      mfGet(k).then(b => { if (MB.key !== k || MB.src) return; if (!b) { MB.key = null; synth(k); return; }
+        const m = MF[k], sh = b.duration - m.le > .015 ? 1105 / 44100 : 0, s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime;   // sh：MP3 编码在开头垫的一小段静音
+        s.buffer = b; s.loop = true; s.loopStart = m.ls + sh; s.loopEnd = m.le + sh; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .5); s.connect(g); g.connect(mfBus); s.start(t, sh); MB.src = s; MB.g = g; });
+      return;
+    }
+    if (MB.key) mfStop(); synth(k);
+  }
+  // 预先把下一首可能要放的曲子下载、解码好（比如首页先把战斗曲备着），进战斗不用等
+  function pre(k) { if (ac && MF[k] && !MF[k].bad && S && S.set.bgm) mfGet(k); }
   return {
     play(n) { if (ok() && fx[n]) try { fx[n](); } catch (e) { } },
-    music, vol(v) { if (master) master.gain.value = v; }, stop() { mode = null; }, get cur() { return mode; },
+    music, pre, vol(v) { if (master) master.gain.value = v; }, stop() { synthStop(); if (ac) mfStop(); }, get cur() { return MB.key || mode; },
   };
 })();
