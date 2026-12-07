@@ -222,16 +222,21 @@ for (const k of GODS) BK[k].r = 3;
    队友是照 tools/arch12.js 搜出来、tools/arch11.js 量过的。有的照着站，缺的布阵页会拿别的顶上；没有那只神品就成不了型 ---------- */
 const T6 = (f, b) => f.map((k, i) => ({ k, row: 0, col: [1, 0, 2][i] })).concat(b.map((k, i) => ({ k, row: 1, col: [1, 0, 2][i] })));   // 前排三只、后排三只，各自先写的站正中
 PRESETS.push(
-  { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']) },
-  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']) },
-  { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']) },
-  { n: '铁壁', god: 'luwu', d: '核心陆吾，守住中路：旋龟、当康两边顶着，三面盾打不穿；肥遗让对面一直烧着，句芒每轮给全队回血，蛊雕专收残血，慢慢磨死对面', team: T6(['luwu', 'xuangui', 'dangkang'], ['goumang', 'feiyi', 'gudiao']) },
-  { n: '灼烧', god: 'fenghuang', d: '核心凤皇，让全队烧不死：肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌加攻，当康顶着，谁倒下凤皇把谁拉起来', team: T6(['dangkang', 'zhuyan', 'fenghuang'], ['zhurong', 'bifang', 'feiyi']) },
-  { n: '冰封', god: 'dijiang', d: '核心帝江，让对面出不了手：帝江把对面的出手一次次往后推；化蛇开场冻住全体，水马、虎蛟边打边冻，应龙打带冰的多三成半；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'dijiang']) });
+  { n: '收割', god: 'qiongqi', d: '核心穷奇，出手最慢：肥遗开场把对面全点着、朱厌加攻，先把血压下来；酸与压低对面的攻击，当康顶着；文鳐鱼攒怒气，让穷奇多咬几轮', team: T6(['dangkang', 'qiongqi', 'zhuyan'], ['feiyi', 'wenyao', 'suanyu']), sup: { f: 'wenyao', d: 'zhuyan' } },
+  { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['guanguan', 'suanyu', 'jiuwei']), sup: { f: 'guanguan', d: 'zhuyan' } },
+  { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { f: 'zhuyan', d: 'zhuyan', fd: ['zhuyan', 'jiliang'] } },
+  { n: '铁壁', god: 'luwu', d: '核心陆吾，守住中路：旋龟、当康两边顶着，三面盾打不穿；肥遗让对面一直烧着，句芒每轮给全队回血，蛊雕专收残血，慢慢磨死对面', team: T6(['luwu', 'xuangui', 'dangkang'], ['goumang', 'feiyi', 'gudiao']), sup: { f: 'xuangui', d: 'gudiao' } },
+  { n: '灼烧', god: 'fenghuang', d: '核心凤皇，让全队烧不死：肥遗开场把对面全点着，毕方让火蔓延，祝融专打烧着的；朱厌加攻，当康顶着，谁倒下凤皇把谁拉起来', team: T6(['dangkang', 'zhuyan', 'fenghuang'], ['zhurong', 'bifang', 'feiyi']), sup: { d: 'bifang' } },
+  { n: '冰封', god: 'dijiang', d: '核心帝江，让对面出不了手：帝江把对面的出手一次次往后推；化蛇开场冻住全体，水马、虎蛟边打边冻，应龙打带冰的多三成半；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'dijiang']), sup: { f: 'shuima' } });
+// sup：手里有凤皇（f）、帝江（d）的时候，它替掉这一套里的哪一只（两只都有、换法又不一样的写在 fd 里）。是 /tmp 里的脚本一只只换着量出来的，替完羁绊不掉（百搭）
+// 一套流派照手里有没有两只辅助神品排出来的阵
+const presetTeam = (p, has) => { const f = p.god !== 'fenghuang' && has('fenghuang'), d = p.god !== 'dijiang' && has('dijiang'), S2 = p.sup || {}, rf = f && d && S2.fd ? S2.fd[0] : S2.f, rd = f && d && S2.fd ? S2.fd[1] : S2.d, swaps = []; return [p.team.map(t => f && t.k === rf ? (swaps.push(['fenghuang', t.k]), { ...t, k: 'fenghuang' }) : d && t.k === rd && !(f && rf === rd) ? (swaps.push(['dijiang', t.k]), { ...t, k: 'dijiang' }) : { ...t }), swaps]; };
 /* ---------- 羁绊：流派里神品的队友每有一只在阵上，神品的攻击、气血各加一截。每套加多少是量出来的（tools/arch11.js），量到六套差不多强 ---------- */
 const BOND_X = { qiongqi: [.12, .12, .03, .03], kui: [.1, .1, .02, .02], zhulong: [.15, .15, .05, .05], luwu: [.1, .1, .03, .08], fenghuang: [.08, .08, .07, .03], dijiang: [0, .06, 0, 0] };   // 每有一只队友在阵上：[神品的攻击, 神品的气血, 全队的攻击, 全队的气血]
 const BONDS = {}; for (const p of PRESETS) BONDS[p.god] = { n: p.n, mates: p.team.map(t => t.k).filter(k => k !== p.god) };
-const bondN = (k, ks) => BONDS[k] ? BONDS[k].mates.filter(q => ks.includes(q)).length : 0;
+// 两只辅助神品（凤皇、帝江）是百搭的：在哪一套里都算队友（用户：两个辅助不管在哪个队伍都该是很重要的角色）。一套最多算五只
+const BOND_WILD = ['fenghuang', 'dijiang'];
+const bondN = (k, ks) => BONDS[k] ? Math.min(5, BONDS[k].mates.filter(q => ks.includes(q)).length + BOND_WILD.filter(q => q !== k && ks.includes(q) && !BONDS[k].mates.includes(q)).length) : 0;
 const bondSpec = (k, ks) => { const n = bondN(k, ks), x = BOND_X[k]; return n ? { bondN: n, batk: x[0] * n, bhp: x[1] * n } : null; };
 // 一队人各自吃到的羁绊：神品吃自己那份，全队再吃神品带来的那份（两只神品各带各的，叠着算）
 const bondTeam = L0 => { const L = L0.map(s => s.batk || s.bhp || s.bondN ? { ...s, batk: 0, bhp: 0, bondN: 0 } : s), ks = L.map(s => s.k); let ta = 0, th = 0; const out = L.map(s => { const b = BONDS[s.k] && bondSpec(s.k, ks); if (b) { ta += BOND_X[s.k][2] * b.bondN; th += BOND_X[s.k][3] * b.bondN; } return b ? { ...s, ...b } : s; }); return ta || th ? out.map(s => ({ ...s, batk: (s.batk || 0) + ta, bhp: (s.bhp || 0) + th })) : out; };
