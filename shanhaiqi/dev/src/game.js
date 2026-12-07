@@ -7,7 +7,7 @@ const G3 = {
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],
-  slMax: 5, slCost: l => 5 + l * 5,
+  slMax: 5, slCost: l => !HELL_ON || l < 3 ? 5 + l * 5 : l === 3 ? 40 : 60, slRare: l => !HELL_ON || l < 3 ? 0 : l === 3 ? 8 : 16,   // 升技能要的材料：零到三级 5、10、15；三升四 40 外加 8 个精，四升五 60 外加 16 个精（用户：三升四起就要稀有材料，数量也要提上去）。精只有秘境的炼狱掉
 };
 const ADV_N = ['未进阶', '一阶', '二阶', '三阶', '四阶', '五阶 · 觉醒'];
 const ADV_D = ['气血、攻击、防御各 +12%', '再 +12%；技能效果 +25%', '再 +12%', '再 +12%；每次放完大招留 30 怒气', '再 +12%；觉醒换形态，大招效果 +30%'];
@@ -18,7 +18,7 @@ const now3 = () => Date.now(), day3 = () => Math.floor((Date.now() + 7 * 36e5) /
 function newState() {
   const own = {}; for (const k of ['lili', 'xingxing', 'lushu']) own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 };
   return { v: 3, soulV: 2, lv: 1, exp: 0, fu: 12, hun: 0, mats: { fire: 0, ice: 0, thunder: 0, wind: 0 }, own, team: [{ k: 'lili', row: 0, col: 1 }, { k: 'xingxing', row: 1, col: 0 }, { k: 'lushu', row: 1, col: 1 }],
-    main: 0, tower: 0, yu: 0, souls: [], soulId: 0, soulWant: 'dansu', soulF: 0, stry: 20, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 20, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
+    main: 0, tower: 0, yu: 0, souls: [], soulId: 0, soulWant: 'dansu', soulF: 0, stry: 20, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, hell: { fire: 0, ice: 0, thunder: 0, wind: 0 }, rare: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 20, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
 }
 function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } if (!d.soulV) { S.soulV = 2; if (S.main >= 30) { grantSouls(); S.soulNew = 1; } }
     else if (d.soulV < 2) { S.soulV = 2; for (const p of S.souls) for (let e = Math.floor(p.lv / SUB_STEP) - Math.floor(p.lv / 5); e > 0; e--) soulEvent(p); }   // 原来是每五级涨一条、一共只有两条副属性；改成每三级以后，已经强化过的把少的那几次补上
@@ -71,10 +71,10 @@ function advNeed(k) { const o = S.own[k], b = BK[k]; return o.adv >= G3.advMax ?
 function canAdv(k) { const n = advNeed(k), o = S.own[k]; return !!n && o.yin >= n.yin && S.mats[n.mk] >= n.mat; }
 function doAdv(k) { if (!canAdv(k)) return false; const n = advNeed(k), o = S.own[k]; o.yin -= n.yin; S.mats[n.mk] -= n.mat; o.adv++; save3(); return true; }
 function buyYin(k) { const n = advNeed(k); if (!n || S.hun < n.hun) return false; S.hun -= n.hun; S.own[k].yin++; save3(); return true; }
-function canSkill(k, i) { const o = S.own[k]; return o.sl[i] < G3.slMax && S.mats[BK[k].mat] >= G3.slCost(o.sl[i]); }
+function canSkill(k, i) { const o = S.own[k]; return o.sl[i] < G3.slMax && S.mats[BK[k].mat] >= G3.slCost(o.sl[i]) && S.rare[BK[k].mat] >= G3.slRare(o.sl[i]); }
 // 技能等级带来什么，写成一句话。lv 是几级
 const skillTxt = (m, lv) => { const ks = mvKind(m); return ks.length ? `${ks.join('、')} +${lv * 8}%` : `放完多攒 ${lv * 5} 点怒气`; };
-function doSkill(k, i) { if (!canSkill(k, i)) return false; const o = S.own[k]; S.mats[BK[k].mat] -= G3.slCost(o.sl[i]); o.sl[i]++; save3(); return true; }
+function doSkill(k, i) { if (!canSkill(k, i)) return false; const o = S.own[k]; S.mats[BK[k].mat] -= G3.slCost(o.sl[i]); S.rare[BK[k].mat] -= G3.slRare(o.sl[i]); o.sl[i]++; save3(); return true; }
 // 一键上阵：挑战力最高的五只，按类型站
 function bestTeam(ok) { const ks = Object.keys(S.own).filter(k => !ok || ok(k)).sort((a, b) => power3(b) - power3(a)), pick = []; for (const want of ['dun', 'fu', null, null, null, null]) { const k = ks.find(q => !pick.includes(q) && (!want || KITS[q].ty === want)) || ks.find(q => !pick.includes(q)); if (k) pick.push(k); } return autoPlace(pick); }
 
@@ -198,7 +198,23 @@ function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = {
 const LAND_MUL = [.9, .85, 1.1, 1.2, 2.5, 3.95, 5.66, 6.3, 8.73, 9.3];
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = 4 + L * 4; return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: LAND_MUL[L], hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
-function sweepLand(mk) { const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }
+function sweepLand(mk) { if (S.hell[mk] > 0) return winHell(mk, S.hell[mk] - 1); const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }   // 扫荡：打过炼狱的扫炼狱最高那层（材料更多，还出精）
+/* ---------- 秘境 · 炼狱（用户：普通的太容易打通，加一个炼狱难度） ----------
+   每处秘境普通十层打通以后开炼狱十层，用的还是秘境的次数。掉这一处的材料（比普通多），另外掉这一处的「精」——技能三升四、四升五要用。
+   四处各有一条规矩（env，打的时候引擎里生效）；妖物是这一系里后面几章的，第五层有精英，第十层是首领。
+   强度 HELL_MUL 是量出来的：第十层要成型的流派加一只辅助神品才打得穿（tools/hell13.js） */
+const HELL_ON = false;   // 炼狱还没做完（界面、强度没量），先关着：关着的时候技能的花费还是老样子
+const HELL_N = 10, RARE_N = { fire: '丹火精', ice: '玄冰精', thunder: '惊雷精', wind: '长风精' };
+const HELL3 = {
+  fire: { n: '炎狱', rule: '妖物打中谁，谁就灼烧两回合', a: ['tianquan', 'tianquan', 'mingshe', 'kuangniao', 'huoshu'], el: 'yanhuo', c: ['kuafu', 'tianquan', 'tianquan', 'yanhuo', 'mingshe', 'kuangniao'], boss: 'jiufeng', d: ['kuafu', 'tianquan', 'tianquan', 'jiufeng', 'yanhuo', 'kuangniao'] },
+  ice: { n: '寒狱', rule: '开场我方全体冰冻两回合', a: ['zhuhuai', 'zhuhuai', 'yimu', 'jiaolong', 'mei'], el: 'xiaoyang', c: ['jubishi', 'zhuhuai', 'zhuhuai', 'heyu', 'jiaolong', 'xuanhuli'], boss: 'bingyi', d: ['jubishi', 'zhuhuai', 'zhuhuai', 'bingyi', 'xiaoyang', 'yimu'] },
+  thunder: { n: '雷狱', rule: '妖物暴击多三成', a: ['xiniu', 'si', 'shenmu', 'jiaojing', 'wugong'], el: 'weichen', c: ['xiageng', 'weichen', 'xuanhu', 'shenmu', 'wugong', 'jiaojing'], boss: 'leishen', d: ['xiageng', 'weichen', 'zhi', 'leishen', 'shenmu', 'wugong'] },
+  wind: { n: '风狱', rule: '妖物出手快三成', a: ['lielie', 'pingpeng', 'xuanshe', 'dafeng', 'xu'], el: 'luoluo', c: ['bingfeng', 'lielie', 'pingpeng', 'shebishi', 'xuanshe', 'yanwei'], boss: 'xingtian', d: ['xingtian', 'bingfeng', 'pingpeng', 'shebishi', 'yanwei', 'xuanshe'] },
+};
+const HELL_MUL = { fire: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], ice: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], thunder: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], wind: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] };
+function hellStage(mk, n) { const H = HELL3[mk], ks = n < 4 ? H.a : n === 4 ? H.a.concat(H.el) : n < 9 ? H.c : H.d, ex = { [H.el]: { hpx: 1.4 }, [H.boss]: { hpx: 2.6, boss: 1 } };
+  return { mk, hell: 1, L: n, lv: 64 + n * 4, title: `${LAND3[mk][0]} · 炼狱${cnNum(n + 1)}层`, n: LAND3[mk][0], team: foeTeam(ks, ex).map(t => Object.assign({ adv: 3, sl: [3, 3, 3] }, t)), mul: HELL_MUL[mk][n], hpx: 1.7, env: mk, boss: n === 9, elite: n === 4, drop: 24 + n * 4, rare: 1 + Math.floor((n + 1) / 2), fu: n === 9 ? 10 : n === 4 ? 5 : 2 }; }
+function winHell(mk, n) { if (S.tries < 1) return null; S.tries--; const st = hellStage(mk, n), first = n === S.hell[mk]; if (first) S.hell[mk] = n + 1; S.mats[mk] += st.drop; S.rare[mk] += st.rare; const out = { first, exp: 500 + n * 120, fu: first ? st.fu : 0, hun: 0, mats: { [mk]: st.drop }, rare: { [mk]: st.rare } }; S.fu += out.fu; out.ups = addExp(out.exp); save3(); return out; }
 
 /* ================= 御魂：每只四个位置，两件加属性、四件出套装效果。成长主要靠它，不靠等级 ================= */
 const SOULS = {   // 名字、一个字、颜色、两件套 [属性, 值]、四件套、出处

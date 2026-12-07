@@ -206,6 +206,9 @@ button:disabled{cursor:default}
 .st3.s3{grid-template-columns:repeat(3,1fr)}
 .sor{gap:13px;padding:9px 9px 10px 11px}.sor.cur{border-color:var(--jinL);box-shadow:inset 0 0 0 2px #120d0a,0 0 8px rgba(239,213,140,.3)}.sor>span>b{color:var(--jinL)}.sor>span>b s{margin-left:7px;font:11px var(--B);text-decoration:none}.sor>span>b small{margin-left:8px;font:11px var(--B);color:var(--mute)}
 .sor>span>u{display:block;margin-top:1px;font:13px/1.5 var(--B);text-decoration:none;color:#fff3d6}.sor>span>small{display:block;line-height:1.5}.sor>span>small i{display:inline-block;margin-right:10px;font-style:normal;white-space:nowrap}.sor>.hb{height:36px;min-width:52px;font-size:16px}
+.sqr{display:flex;gap:5px;margin:0 0 8px}.sqr .hb{flex:1;min-width:0;height:30px;padding:0;font-size:14px;line-height:28px}.sqr .hb.fr{flex:1.6}
+.sqn{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 7px;font-size:12px;color:var(--mute);white-space:nowrap}.sqn span{font-size:11px}.sqn .g{flex:1}.sqn .hb{height:28px;line-height:26px;padding:0 7px;font-size:13px}
+.so.rec::after{content:"";position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;background:var(--jinL);box-shadow:0 0 0 2px #120d0a}
 .want{display:flex;align-items:center;gap:10px;margin-bottom:8px}.want>span{flex:none;font:19px var(--T);color:var(--mute)}.want .so{width:36px;height:36px}.want .so b{font-size:18px;line-height:36px}
 .wg{flex:1;display:grid;grid-template-columns:repeat(6,36px);gap:7px 4px;justify-content:space-between}.wg.w7{grid-template-columns:repeat(7,36px)}
 /* 一件御魂连属性：左边圆牌，右边名字、主属性、副属性。两列摆 */
@@ -2567,7 +2570,9 @@ function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
   const E = e => { B.ev.push(e); };
-  const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp);
+  // env：秘境炼狱四处各一条规矩。fire 妖物打中谁谁灼烧两回合；ice 开场我方全体冰冻两回合；thunder 妖物暴击多三成；wind 妖物出手快三成
+  const env = opt.env || '';
+  const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp); if (side === 1 && env === 'thunder') s.crit = (s.crit || .1) + .3; if (side === 1 && env === 'wind') s.spd *= 1.3;
     B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], bond: sp.bondN || 0, boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
       rage: 100, keep: Math.min(70, ((sp.adv || 0) >= 4 ? 30 : 0) + (sp.rage || 0) + (s.s4 === 'jiaguo' ? 30 : 0)), cd: 2,   // 开场怒气是满的，第一次出手就能放大招；keep：每次放完大招留多少怒气（四阶、嘉果四件、山海游的加持、归墟的天象）
       av: 1000 / s.spd * (.92 + R() * .08) * (s.s4 === 'duheng' ? .3 : 1), shield: Math.round(s.hp * ((s.s4 === 'jinyu' ? .2 : 0) + (sp.sh0 || 0))), st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: s.s4 === 'migu' ? { immune: 3 } : s.s4 === 'duheng' ? { dh: 1 } : {} }); };
@@ -2627,7 +2632,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
     if (g) { const part = v * g.kit.tal.share; v -= part; E({ e: 'guard', g: g.id, d: d.id }); take(a, g, part * .7, { k: 'guard' }); }
-    take(a, d, v, { crit, ult: o.ult }); if (a.s4 === 'kuigu' && a === B.actor && B.mi === 0 && d.alive && R() < .2) addSt(a, d, 'stun', 1); return v;
+    take(a, d, v, { crit, ult: o.ult }); if (a.s4 === 'kuigu' && a === B.actor && B.mi === 0 && d.alive && R() < .2) addSt(a, d, 'stun', 1); if (env === 'fire' && a.side === 1 && d.side === 0 && d.alive) addSt(a, d, 'burn', 2); return v;
   }
   function die(d, a) {
     if (d.raid) { d.f.lives = (d.f.lives || 0) + 1; d.maxhp = Math.round(d.maxhp * 1.08); d.hp = d.maxhp; d.st = {}; d.atk *= 1.1; E({ e: 'talent', u: d.id, n: '第' + (d.f.lives + 1) + '条命' }); E({ e: 'revive', u: d.id, hp: d.hp }); return; }   // 讨伐的凶神打不死：打空一条命，再来一条，下手更重
@@ -2655,6 +2660,7 @@ function makeGrid(teamA, teamB, opt = {}) {
   function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp }); }
   const X = { B, R, E, hit, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)) };
   for (const u of B.units) if (u.kit.tal.start) u.kit.tal.start(X, u);
+  if (env === 'ice') for (const u of B.units) if (u.side === 0) addSt(NOBODY, u, 'frz', 2);
 
   function ai(u) { const mv = u.kit.mv; if (u.rage >= 100 && (!mv[2].ok || mv[2].ok(X, u))) return 2; if (u.cd <= 0 && (!mv[1].ok || mv[1].ok(X, u))) return 1; return 0; }
   function endTurn(u) {
@@ -3582,7 +3588,7 @@ const G3 = {
   maxLv: 100, expNeed: l => l < 40 ? Math.round(45 * Math.pow(1.12, l - 1)) : Math.round(3338 * (1 + (l - 39) * .12)),   // 四十级以后不再翻着倍涨
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],
-  slMax: 5, slCost: l => 5 + l * 5,
+  slMax: 5, slCost: l => !HELL_ON || l < 3 ? 5 + l * 5 : l === 3 ? 40 : 60, slRare: l => !HELL_ON || l < 3 ? 0 : l === 3 ? 8 : 16,   // 升技能要的材料：零到三级 5、10、15；三升四 40 外加 8 个精，四升五 60 外加 16 个精（用户：三升四起就要稀有材料，数量也要提上去）。精只有秘境的炼狱掉
 };
 const ADV_N = ['未进阶', '一阶', '二阶', '三阶', '四阶', '五阶 · 觉醒'];
 const ADV_D = ['气血、攻击、防御各 +12%', '再 +12%；技能效果 +25%', '再 +12%', '再 +12%；每次放完大招留 30 怒气', '再 +12%；觉醒换形态，大招效果 +30%'];
@@ -3593,7 +3599,7 @@ const now3 = () => Date.now(), day3 = () => Math.floor((Date.now() + 7 * 36e5) /
 function newState() {
   const own = {}; for (const k of ['lili', 'xingxing', 'lushu']) own[k] = { adv: 0, sl: [0, 0, 0], yin: 0 };
   return { v: 3, soulV: 2, lv: 1, exp: 0, fu: 12, hun: 0, mats: { fire: 0, ice: 0, thunder: 0, wind: 0 }, own, team: [{ k: 'lili', row: 0, col: 1 }, { k: 'xingxing', row: 1, col: 0 }, { k: 'lushu', row: 1, col: 1 }],
-    main: 0, tower: 0, yu: 0, souls: [], soulId: 0, soulWant: 'dansu', soulF: 0, stry: 20, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 20, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
+    main: 0, tower: 0, yu: 0, souls: [], soulId: 0, soulWant: 'dansu', soulF: 0, stry: 20, land: { fire: 0, ice: 0, thunder: 0, wind: 0 }, hell: { fire: 0, ice: 0, thunder: 0, wind: 0 }, rare: { fire: 0, ice: 0, thunder: 0, wind: 0 }, tries: 20, free: 1, day: day3(), idleT: now3(), pity: [0, 0], pulls: 0, seen: {}, set: { sfx: 1, bgm: 1, bgmV: 1, vol: .5, spd: 1, manual: 0, fast: 0 } };
 }
 function load3() { try { const d = JSON.parse(localStorage.getItem(SAVE3) || 'null'); if (d && d.v === 3) { S = Object.assign(newState(), d); S.set = Object.assign(newState().set, d.set || {}); S.team = S.team.filter(t => S.own[t.k] && t.row < 2); if (!(d.set || {}).bgmV) { S.set.bgm = 1; S.set.bgmV = 1; } if (!d.soulV) { S.soulV = 2; if (S.main >= 30) { grantSouls(); S.soulNew = 1; } }
     else if (d.soulV < 2) { S.soulV = 2; for (const p of S.souls) for (let e = Math.floor(p.lv / SUB_STEP) - Math.floor(p.lv / 5); e > 0; e--) soulEvent(p); }   // 原来是每五级涨一条、一共只有两条副属性；改成每三级以后，已经强化过的把少的那几次补上
@@ -3646,10 +3652,10 @@ function advNeed(k) { const o = S.own[k], b = BK[k]; return o.adv >= G3.advMax ?
 function canAdv(k) { const n = advNeed(k), o = S.own[k]; return !!n && o.yin >= n.yin && S.mats[n.mk] >= n.mat; }
 function doAdv(k) { if (!canAdv(k)) return false; const n = advNeed(k), o = S.own[k]; o.yin -= n.yin; S.mats[n.mk] -= n.mat; o.adv++; save3(); return true; }
 function buyYin(k) { const n = advNeed(k); if (!n || S.hun < n.hun) return false; S.hun -= n.hun; S.own[k].yin++; save3(); return true; }
-function canSkill(k, i) { const o = S.own[k]; return o.sl[i] < G3.slMax && S.mats[BK[k].mat] >= G3.slCost(o.sl[i]); }
+function canSkill(k, i) { const o = S.own[k]; return o.sl[i] < G3.slMax && S.mats[BK[k].mat] >= G3.slCost(o.sl[i]) && S.rare[BK[k].mat] >= G3.slRare(o.sl[i]); }
 // 技能等级带来什么，写成一句话。lv 是几级
 const skillTxt = (m, lv) => { const ks = mvKind(m); return ks.length ? `${ks.join('、')} +${lv * 8}%` : `放完多攒 ${lv * 5} 点怒气`; };
-function doSkill(k, i) { if (!canSkill(k, i)) return false; const o = S.own[k]; S.mats[BK[k].mat] -= G3.slCost(o.sl[i]); o.sl[i]++; save3(); return true; }
+function doSkill(k, i) { if (!canSkill(k, i)) return false; const o = S.own[k]; S.mats[BK[k].mat] -= G3.slCost(o.sl[i]); S.rare[BK[k].mat] -= G3.slRare(o.sl[i]); o.sl[i]++; save3(); return true; }
 // 一键上阵：挑战力最高的五只，按类型站
 function bestTeam(ok) { const ks = Object.keys(S.own).filter(k => !ok || ok(k)).sort((a, b) => power3(b) - power3(a)), pick = []; for (const want of ['dun', 'fu', null, null, null, null]) { const k = ks.find(q => !pick.includes(q) && (!want || KITS[q].ty === want)) || ks.find(q => !pick.includes(q)); if (k) pick.push(k); } return autoPlace(pick); }
 
@@ -3773,7 +3779,23 @@ function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = {
 const LAND_MUL = [.9, .85, 1.1, 1.2, 2.5, 3.95, 5.66, 6.3, 8.73, 9.3];
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = 4 + L * 4; return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: LAND_MUL[L], hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
-function sweepLand(mk) { const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }
+function sweepLand(mk) { if (S.hell[mk] > 0) return winHell(mk, S.hell[mk] - 1); const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }   // 扫荡：打过炼狱的扫炼狱最高那层（材料更多，还出精）
+/* ---------- 秘境 · 炼狱（用户：普通的太容易打通，加一个炼狱难度） ----------
+   每处秘境普通十层打通以后开炼狱十层，用的还是秘境的次数。掉这一处的材料（比普通多），另外掉这一处的「精」——技能三升四、四升五要用。
+   四处各有一条规矩（env，打的时候引擎里生效）；妖物是这一系里后面几章的，第五层有精英，第十层是首领。
+   强度 HELL_MUL 是量出来的：第十层要成型的流派加一只辅助神品才打得穿（tools/hell13.js） */
+const HELL_ON = false;   // 炼狱还没做完（界面、强度没量），先关着：关着的时候技能的花费还是老样子
+const HELL_N = 10, RARE_N = { fire: '丹火精', ice: '玄冰精', thunder: '惊雷精', wind: '长风精' };
+const HELL3 = {
+  fire: { n: '炎狱', rule: '妖物打中谁，谁就灼烧两回合', a: ['tianquan', 'tianquan', 'mingshe', 'kuangniao', 'huoshu'], el: 'yanhuo', c: ['kuafu', 'tianquan', 'tianquan', 'yanhuo', 'mingshe', 'kuangniao'], boss: 'jiufeng', d: ['kuafu', 'tianquan', 'tianquan', 'jiufeng', 'yanhuo', 'kuangniao'] },
+  ice: { n: '寒狱', rule: '开场我方全体冰冻两回合', a: ['zhuhuai', 'zhuhuai', 'yimu', 'jiaolong', 'mei'], el: 'xiaoyang', c: ['jubishi', 'zhuhuai', 'zhuhuai', 'heyu', 'jiaolong', 'xuanhuli'], boss: 'bingyi', d: ['jubishi', 'zhuhuai', 'zhuhuai', 'bingyi', 'xiaoyang', 'yimu'] },
+  thunder: { n: '雷狱', rule: '妖物暴击多三成', a: ['xiniu', 'si', 'shenmu', 'jiaojing', 'wugong'], el: 'weichen', c: ['xiageng', 'weichen', 'xuanhu', 'shenmu', 'wugong', 'jiaojing'], boss: 'leishen', d: ['xiageng', 'weichen', 'zhi', 'leishen', 'shenmu', 'wugong'] },
+  wind: { n: '风狱', rule: '妖物出手快三成', a: ['lielie', 'pingpeng', 'xuanshe', 'dafeng', 'xu'], el: 'luoluo', c: ['bingfeng', 'lielie', 'pingpeng', 'shebishi', 'xuanshe', 'yanwei'], boss: 'xingtian', d: ['xingtian', 'bingfeng', 'pingpeng', 'shebishi', 'yanwei', 'xuanshe'] },
+};
+const HELL_MUL = { fire: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], ice: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], thunder: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], wind: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] };
+function hellStage(mk, n) { const H = HELL3[mk], ks = n < 4 ? H.a : n === 4 ? H.a.concat(H.el) : n < 9 ? H.c : H.d, ex = { [H.el]: { hpx: 1.4 }, [H.boss]: { hpx: 2.6, boss: 1 } };
+  return { mk, hell: 1, L: n, lv: 64 + n * 4, title: `${LAND3[mk][0]} · 炼狱${cnNum(n + 1)}层`, n: LAND3[mk][0], team: foeTeam(ks, ex).map(t => Object.assign({ adv: 3, sl: [3, 3, 3] }, t)), mul: HELL_MUL[mk][n], hpx: 1.7, env: mk, boss: n === 9, elite: n === 4, drop: 24 + n * 4, rare: 1 + Math.floor((n + 1) / 2), fu: n === 9 ? 10 : n === 4 ? 5 : 2 }; }
+function winHell(mk, n) { if (S.tries < 1) return null; S.tries--; const st = hellStage(mk, n), first = n === S.hell[mk]; if (first) S.hell[mk] = n + 1; S.mats[mk] += st.drop; S.rare[mk] += st.rare; const out = { first, exp: 500 + n * 120, fu: first ? st.fu : 0, hun: 0, mats: { [mk]: st.drop }, rare: { [mk]: st.rare } }; S.fu += out.fu; out.ups = addExp(out.exp); save3(); return out; }
 
 /* ================= 御魂：每只四个位置，两件加属性、四件出套装效果。成长主要靠它，不靠等级 ================= */
 const SOULS = {   // 名字、一个字、颜色、两件套 [属性, 值]、四件套、出处
@@ -4875,6 +4897,12 @@ const SCN3 = (() => {
 /* ===== soului.js ===== */
 /* ================= 御魂的界面：异兽详情里的四个位置、挑一件、看一件、御魂包、相柳之渊 ================= */
 let BTAB = 'beast', SFLT = -1, SSET = '', SCTX = null, SBACK = null, SGOT = null;   // 异兽页看哪一半；御魂包按位置筛；SCTX：正在给谁挑哪个位置；SBACK：御魂详情点「返回」回哪儿
+// 筛选（用户：御魂太多了，要有筛选）。御魂包里：位置 SFLT、种类 SSET，再加 SQ 的品级、带哪条属性、只看没穿的；给某一只挑的时候另用一套 PQ，换一只、换一格就清掉
+let SQ = { tier: -1, st: '', free: 0 }, PQ = { set: '', tier: -1, st: '', free: 0 };
+const soulPass = (p, Q) => (Q.tier < 0 || soulTier(p.star) === Q.tier) && (!Q.st || p.m === Q.st || p.subs.some(([k]) => k === Q.st)) && (!Q.free || !p.on) && (!Q.set || p.set === Q.set);
+const sqTier = (Q, pk) => `<div class="sqr">${[-1, 0, 1, 2, 3].map(t => `<button class="hb${Q.tier === t ? ' on' : ''}" data-a="sq" data-p="${pk}" data-t="${t}"${t >= 0 && Q.tier !== t ? ` style="color:${TIER_C[t]}"` : ''}>${t < 0 ? '全' : RAR_N[t] + '品'}</button>`).join('')}<button class="hb fr${Q.free ? ' on' : ''}" data-a="sq" data-p="${pk}" data-f="1">没穿的</button></div>`;
+const sqStat = (Q, pk) => `<div class="sqr">${['', 'atk', 'hp', 'def', 'spd', 'crit', 'cdmg'].map(st => `<button class="hb${Q.st === st ? ' on' : ''}" data-a="sq" data-p="${pk}" data-st="${st}">${st ? STAT_N[st] : '全'}</button>`).join('')}</div>`;
+const sqSets = (cur, act, rec) => `<div class="want"><div class="wg w7"><button class="so no${cur ? '' : ' sel'}" data-a="${act}" data-k="" aria-label="不分种类"><b>全</b></button>${SOUL_K.map(k => `<button class="so${cur === k ? ' sel' : ''}${rec && rec.includes(k) ? ' rec' : ''}" data-a="${act}" data-k="${k}" style="--sc:${SOULS[k][2]}" aria-label="只看${SOULS[k][0]}"><b>${SOULS[k][1]}</b></button>`).join('')}</div></div>`;
 const pct = v => (v * 100).toFixed(v < .0995 ? 1 : 0).replace(/\.0$/, '') + '%';
 const soulName = p => `${SOULS[p.set][0]} · ${SLOT_N[p.slot]}`, tierName = star => `${RAR_N[soulTier(star)]}品${star}星`;
 // 一层掉什么品级，写成带颜色的一句：「灵品～仙品（4～5★）」
@@ -4898,9 +4926,10 @@ function soulBlock(k) {
 }
 // 给某一只挑某个位置的御魂
 function openSoulPick(k, slot) {
-  SCTX = { k, slot }; const L = S.souls.filter(p => p.slot === slot).sort((a, b) => (b.on === k) - (a.on === k) || soulScore(b, k) - soulScore(a, k));
-  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">${BK[k].n} · 第${SLOT_N[slot]}位 <small>这个位置的主属性：${SLOT_MAIN[slot].map(s => STAT_N[s]).join('、')}</small></div>
-    ${L.length ? `<div class="lands">${L.slice(0, 60).map(p => `<div class="land sor${p.on === k ? ' cur' : ''}">${soulChip(p)}<span><b>${SOULS[p.set][0]}<s style="color:${TIER_C[soulTier(p.star)]}">${RAR_N[soulTier(p.star)]}品</s>${p.on && p.on !== k ? `<small>${BK[p.on].n}穿着</small>` : ''}</b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u><small>${p.subs.map(([s2, v]) => `<i>${STAT_N[s2]} +${pct(v)}</i>`).join('')}</small></span>${p.on === k ? `<button class="hb" data-a="souloff" data-id="${p.id}">卸下</button>` : `<button class="hb on" data-a="soulwear" data-id="${p.id}" data-k="${k}">穿上</button>`}</div>`).join('')}</div><div class="tip" style="margin-top:8px">排在前面的更合适${BK[k].n}。点左边的圆牌看细的、去强化。</div>` : '<div class="tip">这个位置还没有御魂。去「挑战」里的相柳之渊打。</div>'}
+  SCTX = { k, slot }; const all = S.souls.filter(p => p.slot === slot), L = all.filter(p => soulPass(p, PQ)).sort((a, b) => (b.on === k) - (a.on === k) || soulScore(b, k) - soulScore(a, k)), flt = PQ.set || PQ.tier >= 0 || PQ.st || PQ.free;
+  $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">${BK[k].n} · 第${SLOT_N[slot]}位${SLOT_MAIN[slot].length === 1 ? ` <small>主属性：${STAT_N[SLOT_MAIN[slot][0]]}</small>` : ''}</div>
+    ${all.length ? sqSets(PQ.set, 'pset', roleSet(k)) + sqTier(PQ, 1) + (slot === 3 || PQ.st ? sqStat(PQ, 1) : '') + `<div class="sqn">${flt ? '筛出' : '共'} ${L.length} 件${L.length > 60 ? '，先列前 60 件' : ''}<span>带金点的种类最合适${BK[k].n}</span></div>` : ''}
+    ${L.length ? `<div class="lands">${L.slice(0, 60).map(p => `<div class="land sor${p.on === k ? ' cur' : ''}">${soulChip(p)}<span><b>${SOULS[p.set][0]}<s style="color:${TIER_C[soulTier(p.star)]}">${RAR_N[soulTier(p.star)]}品</s>${p.on && p.on !== k ? `<small>${BK[p.on].n}穿着</small>` : ''}</b><u>${STAT_N[p.m]} +${pct(soulMain(p))}</u><small>${p.subs.map(([s2, v]) => `<i>${STAT_N[s2]} +${pct(v)}</i>`).join('')}</small></span>${p.on === k ? `<button class="hb" data-a="souloff" data-id="${p.id}">卸下</button>` : `<button class="hb on" data-a="soulwear" data-id="${p.id}" data-k="${k}">穿上</button>`}</div>`).join('')}</div><div class="tip" style="margin-top:8px">排在前面的更合适${BK[k].n}。点左边的圆牌看细的、去强化。</div>` : `<div class="tip">${all.length ? '照这样筛，一件也没有。把上面的筛选放宽一点。' : '这个位置还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
     </div><button class="x" data-a="soulback">返回</button></div>`;
   $('#sheet').classList.add('on'); SBACK = () => openCard(k);
 }
@@ -4925,13 +4954,13 @@ function openBulk() {
 }
 const beastSeg = () => S.main >= SOUL_OPEN ? `<div class="seg">${[['beast', '异兽'], ['soul', '御魂']].map(([k, n]) => `<button class="hb${BTAB === k ? ' on' : ''}" data-a="btab" data-k="${k}">${n}</button>`).join('')}</div>` : '';
 function pageSouls(m) {
-  const L = S.souls.filter(p => (SFLT < 0 || p.slot === SFLT) && (!SSET || p.set === SSET)).sort((a, b) => b.star - a.star || b.lv - a.lv || (a.set < b.set ? -1 : a.set > b.set ? 1 : 0) || a.slot - b.slot);
+  const L = S.souls.filter(p => (SFLT < 0 || p.slot === SFLT) && (!SSET || p.set === SSET) && soulPass(p, SQ)).sort((a, b) => b.star - a.star || b.lv - a.lv || (a.set < b.set ? -1 : a.set > b.set ? 1 : 0) || a.slot - b.slot);
   m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">御魂 <small>${S.souls.length} / ${SOUL_CAP} 件 · 玉屑 ${S.yu}</small></div>
     <div class="seg">${[-1, 0, 1, 2, 3].map(i => `<button class="hb${SFLT === i ? ' on' : ''}" data-a="sflt" data-i="${i}">${i < 0 ? '全部' : SLOT_N[i]}</button>`).join('')}</div>
-    <div class="want"><div class="wg w7"><button class="so no${SSET ? '' : ' sel'}" data-a="sset" data-k="" aria-label="不分种类"><b>全</b></button>${SOUL_K.map(k => `<button class="so${SSET === k ? ' sel' : ''}" data-a="sset" data-k="${k}" style="--sc:${SOULS[k][2]}" aria-label="只看${SOULS[k][0]}"><b>${SOULS[k][1]}</b></button>`).join('')}</div></div>
+    ${sqTier(SQ, 0)}${sqSets(SSET, 'sset')}${sqStat(SQ, 0)}
     ${SSET ? `<div class="sob"><p><b>${SOULS[SSET][0]}</b>　两件：${set2(SSET)}<br>四件：${SOULS[SSET][4]}</p></div>` : ''}
-    <div class="acts" style="margin-bottom:8px"><button class="btn" data-a="soulteam">给上阵的一键配</button><button class="btn" data-a="soulbulk">化掉品级低的</button></div>
-    ${L.length ? `<div class="scg">${L.map(p => soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '这一类一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
+    ${S.souls.length ? `<div class="sqn">${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '筛出' : '共'} ${L.length} 件<span class="g"></span>${SFLT >= 0 || SSET || SQ.tier >= 0 || SQ.st || SQ.free ? '<button class="hb" data-a="sqclear">清掉筛选</button>' : ''}<button class="hb" data-a="soulteam">上阵的一键配</button><button class="hb" data-a="soulbulk">化掉低品</button></div>` : ''}
+    ${L.length ? `<div class="scg">${L.map(p => soulCard(p, `data-a="soul" data-id="${p.id}"`, { who: 1 })).join('')}</div>` : `<div class="tip">${S.souls.length ? '照这样筛，一件也没有。' : '还没有御魂。去「挑战」里的相柳之渊打。'}</div>`}
     <div class="tip" style="margin-top:10px">每一件右边第一行是主属性，下面几行是副属性（强化每满三级多一条，最多四条）；圆牌外圈的颜色和底下的字是品级和星，左上是位置，右上是强化到几。点一件进去强化、化掉。</div></div>`;
 }
 // 有上阵的异兽空着位置、包里又正好有能穿的
@@ -5312,7 +5341,10 @@ document.addEventListener('click', e => {
   else if (a === 'btab') { BTAB = d.k; render(); }
   else if (a === 'sflt') { SFLT = +d.i; render(); }
   else if (a === 'sset') { SSET = d.k || ''; render(); }
-  else if (a === 'soulslot') openSoulPick(d.k, +d.s);
+  else if (a === 'sq') { const Q = d.p === '1' ? PQ : SQ; if (d.t !== undefined) Q.tier = +d.t; else if (d.f) Q.free = Q.free ? 0 : 1; else Q.st = d.st || ''; if (d.p === '1' && SCTX) openSoulPick(SCTX.k, SCTX.slot); else render(); }
+  else if (a === 'pset') { PQ.set = d.k || ''; if (SCTX) openSoulPick(SCTX.k, SCTX.slot); }
+  else if (a === 'sqclear') { SFLT = -1; SSET = ''; SQ = { tier: -1, st: '', free: 0 }; render(); }
+  else if (a === 'soulslot') { PQ = { set: '', tier: -1, st: '', free: 0 }; openSoulPick(d.k, +d.s); }
   else if (a === 'soul') { const pick = SCTX, got = SGOT && $('#sheet').classList.contains('on') && !pick ? SGOT : null; openSoul(+d.id, pick ? () => openSoulPick(pick.k, pick.slot) : got ? () => showSouls(got.L, got.title, got.extra) : () => { closeSheet(); render(); }); }
   else if (a === 'soulback') { const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } }
   else if (a === 'soulwear') { soulWear(+d.id, d.k); SND.play('coin'); renderTabs(); if (SCTX) openSoulPick(SCTX.k, SCTX.slot); else openCard(d.k); }

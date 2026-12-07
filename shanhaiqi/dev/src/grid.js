@@ -22,7 +22,9 @@ function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
   const E = e => { B.ev.push(e); };
-  const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp);
+  // env：秘境炼狱四处各一条规矩。fire 妖物打中谁谁灼烧两回合；ice 开场我方全体冰冻两回合；thunder 妖物暴击多三成；wind 妖物出手快三成
+  const env = opt.env || '';
+  const add = (sp, side) => { const kit = KITS[sp.k], s = gridStats(sp); if (side === 1 && env === 'thunder') s.crit = (s.crit || .1) + .3; if (side === 1 && env === 'wind') s.spd *= 1.3;
     B.units.push({ id: B.units.length, k: sp.k, name: BK[sp.k].n, r: BK[sp.k].r, kit, ty: kit.ty, side, row: sp.row, col: sp.col, adv: sp.adv || 0, sl: sp.sl || [0, 0, 0], bond: sp.bondN || 0, boss: !!sp.boss, raid: !!sp.raid, aw: (sp.adv || 0) >= 5, maxhp: s.hp, hp: sp.hp0 != null ? Math.max(1, Math.round(s.hp * sp.hp0)) : s.hp, atk: s.atk, def: s.def, spd: s.spd, crit: s.crit, cdmg: s.cdmg, s4: s.s4,
       rage: 100, keep: Math.min(70, ((sp.adv || 0) >= 4 ? 30 : 0) + (sp.rage || 0) + (s.s4 === 'jiaguo' ? 30 : 0)), cd: 2,   // 开场怒气是满的，第一次出手就能放大招；keep：每次放完大招留多少怒气（四阶、嘉果四件、山海游的加持、归墟的天象）
       av: 1000 / s.spd * (.92 + R() * .08) * (s.s4 === 'duheng' ? .3 : 1), shield: Math.round(s.hp * ((s.s4 === 'jinyu' ? .2 : 0) + (sp.sh0 || 0))), st: {}, alive: true, dealt: 0, taken: 0, healed: 0, turns: 0, f: s.s4 === 'migu' ? { immune: 3 } : s.s4 === 'duheng' ? { dh: 1 } : {} }); };
@@ -82,7 +84,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     for (const p of pals(d)) if (p.kit.tal.aura) v *= p.kit.tal.aura(p, d);
     const g = pals(d).find(p => p !== d && p.kit.tal.guard && p.kit.tal.guard(p, d));
     if (g) { const part = v * g.kit.tal.share; v -= part; E({ e: 'guard', g: g.id, d: d.id }); take(a, g, part * .7, { k: 'guard' }); }
-    take(a, d, v, { crit, ult: o.ult }); if (a.s4 === 'kuigu' && a === B.actor && B.mi === 0 && d.alive && R() < .2) addSt(a, d, 'stun', 1); return v;
+    take(a, d, v, { crit, ult: o.ult }); if (a.s4 === 'kuigu' && a === B.actor && B.mi === 0 && d.alive && R() < .2) addSt(a, d, 'stun', 1); if (env === 'fire' && a.side === 1 && d.side === 0 && d.alive) addSt(a, d, 'burn', 2); return v;
   }
   function die(d, a) {
     if (d.raid) { d.f.lives = (d.f.lives || 0) + 1; d.maxhp = Math.round(d.maxhp * 1.08); d.hp = d.maxhp; d.st = {}; d.atk *= 1.1; E({ e: 'talent', u: d.id, n: '第' + (d.f.lives + 1) + '条命' }); E({ e: 'revive', u: d.id, hp: d.hp }); return; }   // 讨伐的凶神打不死：打空一条命，再来一条，下手更重
@@ -110,6 +112,7 @@ function makeGrid(teamA, teamB, opt = {}) {
   function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp }); }
   const X = { B, R, E, hit, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)) };
   for (const u of B.units) if (u.kit.tal.start) u.kit.tal.start(X, u);
+  if (env === 'ice') for (const u of B.units) if (u.side === 0) addSt(NOBODY, u, 'frz', 2);
 
   function ai(u) { const mv = u.kit.mv; if (u.rage >= 100 && (!mv[2].ok || mv[2].ok(X, u))) return 2; if (u.cd <= 0 && (!mv[1].ok || mv[1].ok(X, u))) return 1; return 0; }
   function endTurn(u) {

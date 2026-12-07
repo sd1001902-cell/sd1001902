@@ -285,7 +285,10 @@ document.addEventListener('click', e => {
   else if (a === 'btab') { BTAB = d.k; render(); }
   else if (a === 'sflt') { SFLT = +d.i; render(); }
   else if (a === 'sset') { SSET = d.k || ''; render(); }
-  else if (a === 'soulslot') openSoulPick(d.k, +d.s);
+  else if (a === 'sq') { const Q = d.p === '1' ? PQ : SQ; if (d.t !== undefined) Q.tier = +d.t; else if (d.f) Q.free = Q.free ? 0 : 1; else Q.st = d.st || ''; if (d.p === '1' && SCTX) openSoulPick(SCTX.k, SCTX.slot); else render(); }
+  else if (a === 'pset') { PQ.set = d.k || ''; if (SCTX) openSoulPick(SCTX.k, SCTX.slot); }
+  else if (a === 'sqclear') { SFLT = -1; SSET = ''; SQ = { tier: -1, st: '', free: 0 }; render(); }
+  else if (a === 'soulslot') { PQ = { set: '', tier: -1, st: '', free: 0 }; openSoulPick(d.k, +d.s); }
   else if (a === 'soul') { const pick = SCTX, got = SGOT && $('#sheet').classList.contains('on') && !pick ? SGOT : null; openSoul(+d.id, pick ? () => openSoulPick(pick.k, pick.slot) : got ? () => showSouls(got.L, got.title, got.extra) : () => { closeSheet(); render(); }); }
   else if (a === 'soulback') { const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } }
   else if (a === 'soulwear') { soulWear(+d.id, d.k); SND.play('coin'); renderTabs(); if (SCTX) openSoulPick(SCTX.k, SCTX.slot); else openCard(d.k); }
