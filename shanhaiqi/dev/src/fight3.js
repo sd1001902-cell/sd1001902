@@ -509,13 +509,10 @@ const FIGHT3 = (() => {
         c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
         c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
         const god = u.r === 3 && !BK[u.k].foe && !v.dead;   // 神品：身后一团金光一呼一吸，卡面上一道流光扫过去
-        if (god) glow(0, 0, ch * .78, `rgba(255,196,90,${.16 + .08 * Math.sin(T * 2.6 + u.id)})`);   // 身后一团淡淡的金光，在卡片后面，不盖卡面
+        if (god) glow(0, 0, ch * .78, 'rgba(255,196,90,.2)');   // 身后一团不动的淡金光，在卡片后面
         if (u.id === cur && !v.dead) { c.shadowColor = 'rgba(255,224,140,.95)'; c.shadowBlur = 14 * K; }
         c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.shadowBlur = 0;
-        if (god) {   // 卡面上什么都不盖（用户说白光盖在卡上很丑）：只描一圈金线，一点金光顺着边跑
-          c.strokeStyle = 'rgba(239,213,140,.9)'; c.lineWidth = 1.3; rrect(c, -cw / 2 - 1.2, -ch / 2 - 1.2, cw + 2.4, ch + 2.4, cw * .06); c.stroke();
-          const P2 = 2 * (cw + ch), at = f => { let d = ((f % 1) + 1) % 1 * P2; if (d < cw) return [-cw / 2 + d, -ch / 2]; d -= cw; if (d < ch) return [cw / 2, -ch / 2 + d]; d -= ch; if (d < cw) return [cw / 2 - d, ch / 2]; d -= cw; return [-cw / 2, ch / 2 - d]; }, f0 = T * .22 + u.id * .37;
-          for (let q = 9; q >= 0; q--) { const [px, py] = at(f0 - q * .012); c.fillStyle = `rgba(255,240,190,${.95 - q * .09})`; c.beginPath(); c.arc(px, py, 2.1 - q * .15, 0, TAU); c.fill(); } const [hx, hy] = at(f0); glow(hx, hy, 6, 'rgba(255,226,150,.8)'); }
+        if (god) { c.strokeStyle = 'rgba(239,213,140,.92)'; c.lineWidth = 1.4; rrect(c, -cw / 2 - 1.2, -ch / 2 - 1.2, cw + 2.4, ch + 2.4, cw * .06); c.stroke(); }   // 神品：卡面上什么都不盖、也没有会跑的光（用户说丑、费电），只在外面描一圈金线
         if (u.side) { c.strokeStyle = 'rgba(214,66,40,.95)'; c.lineWidth = 1.6; rrect(c, -cw / 2 - .5, -ch / 2 - .5, cw + 1, ch + 1, cw * .05); c.stroke(); }   // 敌人：描一圈红
         if (u.id === cur && !v.dead) { c.strokeStyle = 'rgba(255,230,160,.95)'; c.lineWidth = 2; rrect(c, -cw / 2 - 1.5, -ch / 2 - 1.5, cw + 3, ch + 3, cw * .06); c.stroke(); }
         if (v.st.frz && !v.dead) { c.fillStyle = 'rgba(120,200,235,.34)'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
