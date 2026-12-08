@@ -426,7 +426,9 @@ const TRK={};for(const id in TRIAL)TRK[TRIAL[id].k]=id;
 const CHARS=[
  {id:'dao',n:'刀客',d:'一刀 150，三刀。稳。',cost:0},
  {id:'qiang',n:'枪客',d:'一枪 210、扎得宽，但只有两枪；弹反后下一枪必穿盾。',cost:200},
- {id:'shuang',n:'双刀',d:'一刀只有 110，四刀；斩中后会自己追向下一只妖。',cost:300}];
+ {id:'shuang',n:'双刀',d:'一刀只有 110，四刀；斩中后会自己追向下一只妖。',cost:300},
+ {id:'quan',n:'拳师',d:'一拳只有 120，但盾妖、石甲虫一拳就破；往下砸落地有一圈震波。',cost:400},
+ {id:'jian',n:'御剑',d:'一剑 140，三剑；每一剑出去，飞剑会沿原路飞回来再斩一遍。',cost:500}];
 const META=[
  {id:'reroll',n:'刷新',d:'奖励三选一可以刷新一次',cost:80},
  {id:'shop4',n:'货架',d:'茶铺多摆一个刀诀',cost:60}];
@@ -446,7 +448,7 @@ const EVENTS=[
  {t:'旧战场',d:'满地断刀残甲，一面破旗还插在土里。',a:[{l:'在残甲里翻找（得一个凡品刀诀）',f:()=>giftPerk(0)},{l:'替他们埋了（回一盏灯，+20 铜钱）',f:()=>{heal(1);addCoin(20)}}]}];
 
 /* ================= 状态 ================= */
-const S={mode:'title',sc:null,si:0,plats:[],cam:0,ts:1,focus:1,hitStop:0,shake:0,flashR:0,yiFlash:0,combo:0,comboT:0,yi:0,over:false,endT:0,slowT:0,clearT:0,still:false,wave:0,wt:0,gap:0,queue:[],waves:[],sceneT:0,sceneHurt:0,sceneParry:0,banner:null,hint:null,cpop:null,tt:0,
+const S={fsw:[],mode:'title',sc:null,si:0,plats:[],cam:0,ts:1,focus:1,hitStop:0,shake:0,flashR:0,yiFlash:0,combo:0,comboT:0,yi:0,over:false,endT:0,slowT:0,clearT:0,still:false,wave:0,wt:0,gap:0,queue:[],waves:[],sceneT:0,sceneHurt:0,sceneParry:0,fsw:[],banner:null,hint:null,cpop:null,tt:0,
  grav:1,gravT:0,dark:0,noSlow:0,gust:null,scroll:null,tut:null,jz:0,dashN:0,airKills:0,jieli:0,pierce:0,node:null,
  hintQ:[],ens:[],shots:[],parts:[],corps:[],slashes:[],decals:[],pops:[],ghosts:[],warns:[],rings:[],echo:[],wx:[],winds:[],souls:[],food:[],inks:[],rings2:[],waves2:[]};
 const P={x:180,y:0,vx:0,vy:0,ground:null,dash:null,ch:3,hp:3,maxhp:3,inv:0,face:1,dead:false,parry:0,pcd:0,land:0,lastDy:0,windCd:0};
@@ -454,7 +456,7 @@ const RN={mode:'juan',j:0,char:'dao',map:[],layer:-1,path:[],coins:0,perks:{},or
 let aim=null,boss=null,last=performance.now();
 const CEIL={ceil:1,y:0,x:-60,w:480};
 const L=id=>RN.perks[id]||0;
-const CHB={dao:{d:150,ch:3,w:0},qiang:{d:210,ch:2,w:6},shuang:{d:110,ch:4,w:0}};
+const CHB={dao:{d:150,ch:3,w:0},qiang:{d:210,ch:2,w:6},shuang:{d:110,ch:4,w:0},quan:{d:120,ch:3,w:5},jian:{d:140,ch:3,w:0}};
 function maxCh(){return CHB[RN.char].ch+L('si')}
 function dashLen(){let d=CHB[RN.char].d*(1+.2*L('chang'));if(L('cheng')&&S.combo>=5)d*=1+[0,.25,.45][L('cheng')];if(S.jieli)d*=[1,1.5,1.8][L('jieli')];if(L('yiqi'))d*=1+Math.min(.6,S.airKills*[0,.1,.15][L('yiqi')]);return Math.min(d,360)}
 function yiLen(){return L('tianzhan')?420:270}
@@ -562,7 +564,7 @@ ET.dun={r:17,s:1.25,walk:1,
    if(Math.abs(dx)<e.r+PR+10&&Math.abs(dy)<32){if(attack(e.x+e.face*14,e.y,true,()=>{e.stun=1.6;e.broken=3.2;e.st='walk';e.cd=2;sparks(e.x+e.face*14,e.y,16);pop('破盾',e.x,e.y-34,GOLD)}))e.lt=0}
    if(e.lt<=0&&e.st==='bash'){e.st='walk';e.cd=1.6}}},
  eta(e,d){const dx=Math.abs(P.x-e.x)-(e.r+PR+10);if(e.st==='wind')return e.wt+Math.max(0,dx)/320;if(e.st==='bash')return Math.max(0,dx)/320;return 9},
- act(e,d){return(!d.yi&&!L('po')&&!(RN.char==='qiang'&&S.pierce)&&e.broken<=0&&e.stun<=0&&d.dx*e.face<-.3&&Math.abs(d.dy)<.8)?'blk':'kill'},draw:(s,t)=>bDun(s,t)};
+ act(e,d){return(!d.yi&&!L('po')&&RN.char!=='quan'&&!(RN.char==='qiang'&&S.pierce)&&e.broken<=0&&e.stun<=0&&d.dx*e.face<-.3&&Math.abs(d.dy)<.8)?'blk':'kill'},draw:(s,t)=>bDun(s,t)};
 /* --- 刺妖 --- */
 ET.ci={r:14,s:1.2,
  upd(e,dt,dx,dy,dist){if(dist>70){e.x+=dx/dist*24*dt;e.y+=dy/dist*24*dt}e.y=clamp(e.y+Math.sin(e.t*1.8)*6*dt,50,F-e.r-6);if(e.x>XL&&e.x<XR)e.entering=false;
@@ -653,7 +655,7 @@ ET.jiachong={r:16,s:1.25,walk:1,
   const v=e.entering?(e.x<180?40:-40):Math.abs(dx)>20?Math.sign(dx)*40:0;if(Math.abs(dx)>6)e.face=Math.sign(dx);walkerPhys(e,dt,e.ground?v:e.vx);e.cd-=dt;
   if(!e.entering&&e.ground&&e.cd<=0&&Math.abs(dx)<170&&Math.abs(dy)<40&&!S.over){e.st='wind';e.wt=.6}},
  eta(e){const dx=Math.abs(P.x-e.x)-(e.r+PR+4);if(Math.abs(P.y-e.y)>30)return 9;if(e.st==='wind')return e.wt+Math.max(0,dx)/300;if(e.st==='roll')return Math.max(0,dx)/300;return 9},
- act:(e,d)=>(e.st==='flip'||d.yi||L('po')||e.stun>0)?'kill':'blk',draw:(s,t)=>bJiachong(s,t)};
+ act:(e,d)=>(e.st==='flip'||d.yi||L('po')||e.stun>0||RN.char==='quan')?'kill':'blk',draw:(s,t)=>bJiachong(s,t)};
 /* --- 滚石（卷三）：斩不动，能压扁妖物 --- */
 ET.rock={r:20,s:1,neutral:1,
  init(e,side,pos){if(side==='P'){e.x=pos[0];e.y=F-20;e.ground=S.plats[0];e.dir=1}else{const top=S.plats.filter(p=>!p.floor).sort((a,b)=>a.y-b.y)[0]||S.plats[0];e.x=side==='L'?top.x+10:top.x+top.w-10;e.y=top.y-20;e.ground=top;e.dir=side==='L'?1:-1}e.st='roll';e.entering=false;e.bounce=0;e.walk=true},
@@ -894,7 +896,7 @@ function startDash(dx,dy,free,len){if(S.over||P.dead||S.clearT>0)return;if(!free
  S.dashId=(S.dashId||0)+1;P.dash={dx,dy,rem:len||(yi?yiLen():dashLen()),v:yi?2300:DASH_V,yi,sx:P.x,sy:P.y,hit:new Set(),from:P.ground&&!P.ground.floor&&!P.ground.ceil?P.ground:null,chain:free?(P.chain||0):0,killed:false,id:S.dashId};
  S.jieli=0;P.ground=null;P.vx=P.vy=0;if(Math.abs(dx)>.1)P.face=dx>0?1:-1;
  for(const e of S.ens)if(e.alive&&ET[e.type].mirror)ET[e.type].mirror(e,P.dash)}
-function endDash(carry,silent){const d=P.dash;if(!d)return;S.slashes.push({x1:d.sx,y1:d.sy,x2:P.x,y2:P.y,t:0,w:d.yi?18:8,l:d.yi?.8:.4,yi:d.yi});P.lastDy=d.dy;S.pierce=0;
+function endDash(carry,silent){const d=P.dash;if(!d)return;if(RN.char==='jian'&&Math.hypot(P.x-d.sx,P.y-d.sy)>30)S.fsw.push({x0:P.x,y0:P.y-6,x1:d.sx,y1:d.sy-6,t:-.06,dur:.3,hit:new Set(),yi:d.yi});S.slashes.push({x1:d.sx,y1:d.sy,x2:P.x,y2:P.y,t:0,w:d.yi?18:8,l:d.yi?.8:.4,yi:d.yi});P.lastDy=d.dy;S.pierce=0;
  if(d.yi){S.hitStop=Math.max(S.hitStop,.1);S.shake=Math.max(S.shake,12);stain((d.sx+P.x)/2,(d.sy+P.y)/2,6,1.4);if(L('fenshen')){const n=Math.max(2,Math.floor(Math.hypot(P.x-d.sx,P.y-d.sy)/60));for(let k=0;k<=n;k++){const x=lerp(d.sx,P.x,k/n),y=lerp(d.sy,P.y,k/n);const Rr=(L('fenshen')>1?65:45)*expMul();S.rings.push({x,y,t:0,R:Rr,col:RED});for(const o of S.ens)if(o.alive&&!o.neutral&&o.st!=='down'&&Math.hypot(o.x-x,o.y-y)<Rr)kill(o,0,-1,'boom')}sfx('boom')}}
  if(!silent){if(L('qi'))S.shots.push({x:P.x,y:P.y,vx:d.dx*620,vy:d.dy*620,r:9,t:0,kind:'qi',fr:true,life:L('qi')>1?.42:.24,pierce:L('qi')>1,hits:new Set()});
   S.dashN++;const q=[0,3,2][L('qiguan')];if(q&&S.dashN%q===0)for(const[ux,uy]of[[1,0],[-1,0],[0,1],[0,-1]])S.shots.push({x:P.x,y:P.y,vx:ux*600,vy:uy*600,r:9,t:0,kind:'qi',fr:true,life:.3,pierce:1,hits:new Set()});
@@ -903,8 +905,8 @@ function endDash(carry,silent){const d=P.dash;if(!d)return;S.slashes.push({x1:d.
  if(carry){P.vx=d.dx*160;P.vy=d.dy<0?d.dy*330*S.grav:d.dy*200}else{P.vx=0;P.vy=0}P.dash=null;
  if(!silent&&RN.char==='shuang'&&d.killed&&d.chain<3){let best=null,bd=150;for(const e of S.ens){if(!e.alive||e.neutral||e.st==='down')continue;const dd=Math.hypot(e.x-P.x,e.y-P.y);if(dd<bd&&dd>8){const a=act(e,{dx:(e.x-P.x)/dd,dy:(e.y-P.y)/dd,yi:0});if(a==='kill'||a==='kick'){bd=dd;best=e}}}
   if(best){P.chain=d.chain+1;const dd=Math.hypot(best.x-P.x,best.y-P.y);startDash((best.x-P.x)/dd,(best.y-P.y)/dd,true,Math.min(dd+20,95))}}}
-function land(pl,fromDash){P.ground=pl;if(P.vy>250||fromDash)dust(P.x,P.y+PR);P.vy=0;P.vx=0;P.ch=maxCh();P.land=.12;S.airKills=0;sfx('land');if(fromDash&&L('zhen')&&P.lastDy>.5)quake()}
-function quake(){const Rr=L('zhen')>1?120:80;S.rings.push({x:P.x,y:P.y+PR,t:0,R:Rr,col:INK});S.shake=Math.max(S.shake,7);dust(P.x-10,P.y+PR);dust(P.x+10,P.y+PR);
+function land(pl,fromDash){P.ground=pl;if(P.vy>250||fromDash)dust(P.x,P.y+PR);P.vy=0;P.vx=0;P.ch=maxCh();P.land=.12;S.airKills=0;sfx('land');if(fromDash&&L('zhen')&&P.lastDy>.5)quake();else if(fromDash&&RN.char==='quan'&&P.lastDy>.3)quake(62)}
+function quake(r0){const Rr=r0||(L('zhen')>1?120:80);S.rings.push({x:P.x,y:P.y+PR,t:0,R:Rr,col:INK});S.shake=Math.max(S.shake,7);dust(P.x-10,P.y+PR);dust(P.x+10,P.y+PR);
  for(const e of S.ens){if(!e.alive||e.st==='down'||e.neutral)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d>Rr)continue;const ux=(e.x-P.x)/(d||1),uy=(e.y-P.y)/(d||1);
   if(e.type==='dun'||e.type==='jiachong'){e.stun=1.2;e.broken=2.5;if(e.type==='jiachong'){e.st='flip';e.wt=2.5}}else if(e.type==='bao'){kick(e,{dx:ux||1,dy:-.6})}else if(e.type==='ci'&&e.spk>.5){}else if(e.type==='shuigui'&&e.st==='under'){}else kill(e,ux,uy)}}
 function doParry(){if(S.over||P.dead||P.pcd>0||P.parry>0)return;P.parry=parryWin();sfx('guard')}
@@ -999,6 +1001,10 @@ function updFx(dt){
  for(let i=S.slashes.length-1;i>=0;i--){S.slashes[i].t+=dt;if(S.slashes[i].t>S.slashes[i].l)S.slashes.splice(i,1)}
  for(let i=S.ghosts.length-1;i>=0;i--){S.ghosts[i].t+=dt;if(S.ghosts[i].t>.22)S.ghosts.splice(i,1)}
  for(let i=S.rings.length-1;i>=0;i--){S.rings[i].t+=dt;if(S.rings[i].t>.45)S.rings.splice(i,1)}
+ for(let i=S.fsw.length-1;i>=0;i--){const f=S.fsw[i];f.t+=dt;if(f.t<0)continue;const u=Math.min(1,f.t/f.dur),x=lerp(f.x0,f.x1,u),y=lerp(f.y0,f.y1,u),dx=f.x1-f.x0,dy=f.y1-f.y0,Ln=Math.hypot(dx,dy)||1;f.x=x;f.y=y;
+  for(const o of S.ens)if(o.alive&&o.st!=='down'&&!o.neutral&&!f.hit.has(o)&&Math.hypot(o.x-x,o.y-y)<o.r+12){f.hit.add(o);const a=act(o,{dx:dx/Ln,dy:dy/Ln,yi:f.yi});if(a==='kick')kick(o,{dx:dx/Ln,dy:dy/Ln});else if(a==='kill'){kill(o,dx/Ln,dy/Ln);sparks(x,y,4)}else if(a==='blk'){sfx('tink');sparks(x,y,5)}}
+  if(boss&&boss.alive&&!f.bh)for(const tg of bossTargets(boss))if(!tg.off&&Math.hypot(tg.x-x,tg.y-y)<(tg.r||30)+10){f.bh=1;hitBoss(f.yi?2:1,dx/Ln,dy/Ln,false,tg);break}
+  if(u>=1)S.fsw.splice(i,1)}
  for(let i=S.echo.length-1;i>=0;i--){const e=S.echo[i];e.t-=dt;if(e.t>0)continue;S.echo.splice(i,1);S.slashes.push({x1:e.x1,y1:e.y1,x2:e.x2,y2:e.y2,t:0,w:6,l:.35,ghost:1});sfx('slash');
   const dx=e.x2-e.x1,dy=e.y2-e.y1,Ln=Math.hypot(dx,dy)||1;for(const o of S.ens)if(o.alive&&o.st!=='down'&&!o.neutral&&segDist(o.x,o.y,e.x1,e.y1,e.x2,e.y2)<o.r+8){const a=act(o,{dx:dx/Ln,dy:dy/Ln,yi:0});if(a==='kick')kick(o,{dx:dx/Ln,dy:dy/Ln});else if(a==='kill')kill(o,dx/Ln,dy/Ln)}
   if(boss&&boss.alive)for(const t of bossTargets(boss))if(!t.off&&segDist(t.x,t.y,e.x1,e.y1,e.x2,e.y2)<t.r+8){hitBoss(1,dx/Ln,dy/Ln,true,t);break}}}
@@ -1037,7 +1043,7 @@ function body(s){const t=s.t||0;if(s.type==='boss'){const B=BT[s.key];if(B&&B.dr
 
 /* ================= 绘制：剑客 ================= */
 function hero(pose,f,t,sd,ghost,ch){const sk=ghost?INK:SKIN,rd=ghost?INK:RED,air=pose==='air'||pose==='dash',cr=pose==='aim'||P.land>0?3:0,sw=Math.sin(t*9);ch=ch||RN.char;
- const sash=ch==='qiang'?'#3d5f7a':ch==='shuang'?'#7a3d6a':rd;
+ const sash=ch==='qiang'?'#3d5f7a':ch==='shuang'?'#7a3d6a':ch==='quan'?'#9a6a2a':ch==='jian'?'#3d7a72':rd;
  if(!ghost){let tx,ty;if(sd&&pose==='dash'){tx=-sd[0]*f*24;ty=-27-sd[1]*24}else{tx=-16+sw*1.5;ty=-24+sw*2+(air?-P.vy*.015:0)}
   c.strokeStyle=sash;c.lineCap='round';c.lineWidth=2.8;c.beginPath();c.moveTo(-1,-26+cr);c.quadraticCurveTo(tx*.5,-28+sw*3+cr,tx,ty+cr);c.stroke();c.lineWidth=1.6;c.beginPath();c.moveTo(-1,-26+cr);c.quadraticCurveTo(tx*.4,-24-sw*2+cr,tx*.85,ty+6+cr);c.stroke()}
  c.save();c.translate(0,cr);c.strokeStyle=INK;c.fillStyle=INK;c.lineCap='round';c.lineJoin='round';c.lineWidth=3;c.beginPath();
@@ -1047,7 +1053,9 @@ function hero(pose,f,t,sd,ghost,ch){const sk=ghost?INK:SKIN,rd=ghost?INK:RED,air
  c.fillStyle=sk;c.beginPath();c.moveTo(-2.6,-27.6);c.lineTo(2.6,-27.6);c.lineTo(0,-22.4);c.closePath();c.fill();
  c.fillStyle=ghost?INK:sash;c.fillRect(-6,-17.6,12,2.8);c.beginPath();c.moveTo(-5,-16.4);c.quadraticCurveTo(-10,-14+sw,-13.5,-9+sw*2);c.lineTo(-11.5,-9+sw*2);c.quadraticCurveTo(-8,-12.5,-4,-15);c.fill();
  c.fillStyle=sk;c.beginPath();c.arc(1.2,-30.5,3.7,0,TAU);c.fill();c.fillStyle=INK;
- if(ch==='shuang'){c.beginPath();c.arc(0,-33,4.2,Math.PI,TAU);c.fill();c.beginPath();c.arc(-1,-38,2.6,0,TAU);c.fill();c.strokeStyle=rd;c.lineWidth=1.2;c.beginPath();c.moveTo(-3,-38);c.quadraticCurveTo(-9,-36+sw,-12,-31+sw);c.stroke()}
+ if(ch==='quan'){c.fillStyle=sk;c.beginPath();c.arc(1.2,-31,4.1,0,TAU);c.fill();c.fillStyle=ghost?INK:RED;c.fillRect(-3,-33.6,8.4,1.9);c.strokeStyle=ghost?INK:RED;c.lineWidth=1.3;c.beginPath();c.moveTo(-3,-33);c.quadraticCurveTo(-9,-32+sw,-12,-28+sw);c.moveTo(-3,-32.4);c.quadraticCurveTo(-8,-29+sw,-10,-25+sw);c.stroke();if(!ghost){c.fillStyle='#6b4a2a';for(let k=0;k<5;k++){c.beginPath();c.arc(-3.6+k*1.9,-26+Math.abs(k-2)*.5,.9,0,TAU);c.fill()}}}
+ else if(ch==='jian'){c.beginPath();c.arc(0.6,-32.6,4.2,Math.PI*1.02,Math.PI*1.98);c.fill();c.beginPath();c.ellipse(0.4,-37.2,2.2,2.9,0,0,TAU);c.fill();c.fillStyle=ghost?INK:'#e8ecea';c.fillRect(-1.6,-36.4,4,1.3);c.strokeStyle=ghost?INK:'#e8ecea';c.lineWidth=1.1;c.beginPath();c.moveTo(-1.5,-35.8);c.quadraticCurveTo(-9,-35+sw*1.4,-14,-29+sw*1.6);c.stroke()}
+ else if(ch==='shuang'){c.beginPath();c.arc(0,-33,4.2,Math.PI,TAU);c.fill();c.beginPath();c.arc(-1,-38,2.6,0,TAU);c.fill();c.strokeStyle=rd;c.lineWidth=1.2;c.beginPath();c.moveTo(-3,-38);c.quadraticCurveTo(-9,-36+sw,-12,-31+sw);c.stroke()}
  else if(ch==='qiang'){c.beginPath();c.arc(0.6,-32.5,4.3,Math.PI*1.05,Math.PI*1.95);c.fill();c.fillStyle=ghost?INK:'#3d5f7a';c.fillRect(-4.2,-33.5,8.6,1.8);c.strokeStyle=ghost?INK:'#3d5f7a';c.lineWidth=1.3;c.beginPath();c.moveTo(-4,-33);c.quadraticCurveTo(-10,-31+sw,-13,-27+sw);c.stroke()}
  else{c.beginPath();c.moveTo(-15.5,-31);c.quadraticCurveTo(0,-46,15.5,-31);c.quadraticCurveTo(0,-34.6,-15.5,-31);c.fill();c.strokeStyle=rd;c.lineWidth=1.2;c.beginPath();c.moveTo(-13.5,-31.5);c.lineTo(-14.5+sw*.8,-25);c.stroke();c.fillStyle=rd;c.beginPath();c.arc(-14.5+sw*.8,-24.4,1.4,0,TAU);c.fill()}
  const drawn=sd&&(pose==='aim'||pose==='dash'||pose==='parry');c.strokeStyle=INK;c.lineWidth=2.6;
@@ -1055,6 +1063,12 @@ function hero(pose,f,t,sd,ghost,ch){const sk=ghost?INK:SKIN,rd=ghost?INK:RED,air
  if(ch==='qiang'){const lx=drawn?sd[0]*f:.45,ly=drawn?sd[1]:-.9,hx=drawn?4+lx*4:6,hy=drawn?-20+ly*4:-14;c.beginPath();c.moveTo(4,-25);c.lineTo(hx,hy);c.moveTo(-4,-25);c.lineTo(hx-lx*8,hy-ly*8);c.stroke();
   c.strokeStyle='#4a3a2a';c.lineWidth=2.2;c.beginPath();c.moveTo(hx-lx*18,hy-ly*18);c.lineTo(hx+lx*34,hy+ly*34);c.stroke();c.fillStyle=ghost?INK:'#d9dcd6';c.beginPath();c.moveTo(hx+lx*34-ly*2.6,hy+ly*34+lx*2.6);c.lineTo(hx+lx*44,hy+ly*44);c.lineTo(hx+lx*34+ly*2.6,hy+ly*34-lx*2.6);c.fill();
   if(!ghost){c.fillStyle=RED;c.beginPath();c.arc(hx+lx*32,hy+ly*32,2.6,0,TAU);c.fill()}}
+ else if(ch==='quan'){const fist=(x,y,r)=>{if(!ghost)glow(x,y,r*2.4,'rgba(240,190,80,.35)');c.fillStyle=INK;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();if(!ghost){c.strokeStyle='#e8dcc4';c.lineWidth=.9;c.beginPath();c.arc(x,y,r-1,Math.PI*1.1,Math.PI*1.9);c.stroke()}};
+  if(drawn){const lx=sd[0]*f,ly=sd[1],hx=4+lx*13,hy=-21+ly*13;c.lineWidth=3.2;c.beginPath();c.moveTo(4,-25);c.lineTo(hx,hy);c.moveTo(-4,-25);c.lineTo(-6+lx*3,-18+ly*2);c.stroke();fist(hx,hy,3.6);fist(-6+lx*3,-18+ly*2,2.8)}
+  else{c.lineWidth=3;c.beginPath();c.moveTo(-4,-25);c.lineTo(-8,-19);c.lineTo(-5,-14);c.moveTo(4,-25);c.lineTo(8,-19);c.lineTo(6,-14);c.stroke();fist(-5,-14,2.8);fist(6,-14,2.8)}}
+ else if(ch==='jian'){const jb=(hx,hy,lx,ly,Ln)=>{c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+lx*Ln,hy+ly*Ln);c.stroke();if(!ghost){c.strokeStyle='#eef4f2';c.lineWidth=.9;c.beginPath();c.moveTo(hx+lx*4,hy+ly*4);c.lineTo(hx+lx*(Ln-.5),hy+ly*(Ln-.5));c.stroke();c.strokeStyle=GOLD;c.lineWidth=2;c.beginPath();c.moveTo(hx+lx*3-ly*3,hy+ly*3+lx*3);c.lineTo(hx+lx*3+ly*3,hy+ly*3-lx*3);c.stroke();c.strokeStyle=RED;c.lineWidth=1;c.beginPath();c.moveTo(hx-lx*2,hy-ly*2);c.quadraticCurveTo(hx-lx*6+sw,hy+5,hx-lx*5,hy+9);c.stroke()}};
+  if(drawn){const lx=sd[0]*f,ly=sd[1],hx=5+lx*4,hy=-20+ly*4;c.beginPath();c.moveTo(4,-25);c.lineTo(hx,hy);c.moveTo(-4,-25);c.lineTo(-7,-19);c.stroke();jb(hx,hy,lx,ly,30)}
+  else{c.beginPath();c.moveTo(-4,-25);c.lineTo(-6,-16);c.moveTo(4,-25);c.lineTo(6.5,-17);c.stroke();jb(-8,-30,.55,-.84,0);if(!ghost){const fy=-44+Math.sin(t*3)*2;c.save();c.translate(-12,fy);c.rotate(Math.PI/2+Math.sin(t*2)*.1);glow(0,8,10,'rgba(170,240,230,.35)');jb(0,-2,0,1,20);c.restore()}}}
  else if(ch==='shuang'){if(drawn){const lx=sd[0]*f,ly=sd[1];c.beginPath();c.moveTo(4,-25);c.lineTo(6+lx*4,-20+ly*4);c.moveTo(-4,-25);c.lineTo(2+lx*3,-16+ly*3);c.stroke();blade(6+lx*4,-20+ly*4,lx,ly,20,2.6);blade(2+lx*3,-16+ly*3,lx*.9-ly*.4,ly*.9+lx*.4,18,2.6)}
   else{c.beginPath();c.moveTo(-4,-25);c.lineTo(-7,-16);c.moveTo(4,-25);c.lineTo(7,-16);c.stroke();blade(-7,-16,-.3,.95,16,2.4);blade(7,-16,.3,.95,16,2.4)}}
  else if(drawn){const lx=sd[0]*f,ly=sd[1],hx=5+lx*4,hy=-20+ly*4;c.beginPath();c.moveTo(4,-25);c.lineTo(hx,hy);c.moveTo(-4,-25);c.lineTo(hx-1,hy+1.5);c.stroke();c.lineWidth=1.8;c.beginPath();c.moveTo(6,-17);c.lineTo(-13,-9);c.stroke();blade(hx,hy,lx,ly,31)}
@@ -1185,7 +1199,7 @@ function draw(t){c.setTransform(SC*DPR,0,0,SC*DPR,0,0);const si=S.mode==='play'|
  if(S.mode!=='play'&&S.mode!=='pause'&&S.mode!=='over'){drawWeather();c.drawImage(SCN.fg,0,TOP-S.cam,W,WH-TOP);c.fillStyle=grainPat;c.fillRect(0,0,W,VH);return}
  const k=clamp((1-S.ts)/(1-SLOW),0,1);if(k>.02){c.globalCompositeOperation='saturation';c.globalAlpha=k*.92;c.fillStyle='#808080';c.fillRect(0,0,W,VH);c.globalCompositeOperation='source-over';c.globalAlpha=1}
  c.save();if(S.shake>0)c.translate((R()-.5)*S.shake,(R()-.5)*S.shake);c.translate(0,-S.cam);drawWorld(t);c.drawImage(SCN.fg,0,TOP,W,WH-TOP);c.restore();
- drawWeather();drawDark();drawUlt(t);drawGest();
+ drawWeather();drawDark();drawFsw();drawUlt(t);drawGest();
  if(k>.02){const g=c.createRadialGradient(W/2,VH/2,VH*.25,W/2,VH/2,VH*.75);g.addColorStop(0,'rgba(28,25,21,0)');g.addColorStop(1,`rgba(28,25,21,${.3*k})`);c.fillStyle=g;c.fillRect(0,0,W,VH)}
  if(S.flashR>0){c.fillStyle=`rgba(179,57,43,${S.flashR*.35})`;c.fillRect(0,0,W,VH)}
  if(S.yiFlash>0){c.fillStyle=`rgba(255,250,240,${Math.min(.7,S.yiFlash*1.6)})`;c.fillRect(0,0,W,VH)}
@@ -1575,7 +1589,8 @@ function bDiandao(s,t){c.save();c.rotate(Math.sin(t*2)*.12);c.scale(1,-1);bGui(O
  c.strokeStyle=RED;c.lineWidth=1.6;for(const k of[0,1]){c.save();c.rotate(t*2+k*Math.PI);c.beginPath();c.arc(0,0,18,.2,1.5);c.stroke();c.beginPath();c.moveTo(18*Math.cos(1.5)+3,18*Math.sin(1.5)-2);c.lineTo(18*Math.cos(1.5),18*Math.sin(1.5));c.lineTo(18*Math.cos(1.5)+3.5,18*Math.sin(1.5)+2.5);c.stroke();c.restore()}}
 
 /* ================= 绝技（每个剑客一个大招）：攒满「绝」气，在屏幕上画一个圈放出来 ================= */
-const ULT={dao:{n:'十方斩',d:'月轮绕身一圈，圈里的妖全灭',dur:1.35},qiang:{n:'游龙',d:'一条墨龙一只一只穿过场上的妖',dur:2},shuang:{n:'千刃',d:'分身瞬移斩遍全场，最后落一记大叉',dur:1.8}};
+const ULT={dao:{n:'十方斩',d:'月轮绕身一圈，圈里的妖全灭',dur:1.35},qiang:{n:'游龙',d:'一条墨龙一只一只穿过场上的妖',dur:2},shuang:{n:'千刃',d:'分身瞬移斩遍全场，最后落一记大叉',dur:1.8},
+ quan:{n:'罗汉降世',d:'一只金色巨掌从天拍下，地上和身边的妖全灭',dur:1.5},jian:{n:'万剑归宗',d:'满天飞剑落下，每只妖一把，首领一把巨剑',dur:2}};
 function addUlt(n){if(S.ult||S.tut||(RN.ult||0)>=100)return;RN.ult=Math.min(100,(RN.ult||0)+n);if(RN.ult>=100){sfx('ready');pop('绝技已满',P.x,P.y-64,RED);
  if(!SV.seen.ult){SV.seen.ult=1;S.hintQ.push('绝技满了 · 在屏幕上画一个圈，放出「'+ULT[RN.char].n+'」');save()}}}
 // 手势：转过的角度够一整圈、画得够大够圆
@@ -1586,7 +1601,7 @@ function ultTargets(){if(!boss||!boss.alive)return[];const ts=bossTargets(boss).
 function ultKill(e){if(!e.alive||e.st==='down')return;e.hp=1;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;kill(e,dx/d,dy/d,'ult');addScore(20)}
 function ultBoss(t,dmg){if(!boss||!boss.alive)return;hitBoss(dmg,0,-1,'ult',t);burst(t.x,t.y,30,INK,300);burst(t.x,t.y,14,RED,260);S.shake=Math.max(S.shake,14)}
 function castUlt(){const k=RN.char;RN.ult=0;aim=null;if(P.dash)endDash(false,true);
- const order=[];if(k!=='dao'){const pool=S.ens.filter(e=>e.alive&&!e.neutral&&e.st!=='down'&&e.st!=='under');let cur={x:P.x,y:P.y};while(pool.length&&order.length<12){let bi=0,bd=1e9;pool.forEach((e,i)=>{const d=Math.hypot(e.x-cur.x,e.y-cur.y);if(d<bd){bd=d;bi=i}});const e=pool.splice(bi,1)[0];order.push({e,x:e.x,y:e.y});cur=e}}
+ const order=[];if(k!=='dao'&&k!=='quan'){const pool=S.ens.filter(e=>e.alive&&!e.neutral&&e.st!=='down'&&e.st!=='under');let cur={x:P.x,y:P.y};while(pool.length&&order.length<(k==='jian'?16:12)){let bi=0,bd=1e9;pool.forEach((e,i)=>{const d=Math.hypot(e.x-cur.x,e.y-cur.y);if(d<bd){bd=d;bi=i}});const e=pool.splice(bi,1)[0];order.push({e,x:e.x,y:e.y});cur=e}}
  const bt=ultTargets().map(t=>({t,x:t.x,y:t.y}));
  S.ult={k,t:0,hit:false,x:P.x,y:P.y,seq:order,bt,trail:[],ghosts:[],i:0,hx:P.x,hy:P.y,nt:.25,xs:[]};P.inv=Math.max(P.inv,ULT[k].dur+.8);
  S.banner={t:0,big:ULT[k].n,small:'绝技'};sfx('yi');sfx('gong');buzz(90);S.shake=10;S.yiFlash=.25}
@@ -1599,7 +1614,12 @@ function updUlt(dt){const u=S.ult;u.t+=dt;P.inv=Math.max(P.inv,.6);const T=ULT[u
    u.trail.push([u.hx,u.hy]);if(u.trail.length>34)u.trail.shift();if(u.i>=u.path.length&&u.end==null)u.end=u.t}}
  else if(u.k==='shuang'){const step=.085;while(u.t>=u.nt&&u.i<u.seq.length){const w=u.seq[u.i];u.ghosts.push({x:w.x,y:w.y,t:u.t,f:w.x>P.x?-1:1,a:R()*TAU});ultKill(w.e);sfx('slash');u.i++;u.nt+=step}
   if(u.i>=u.seq.length&&!u.hit&&u.t>=u.nt+.15){u.hit=true;const b=u.bt[0];const x=b?b.x:P.x,y=b?b.y:P.y-160;u.xs={x,y,t:u.t};for(const o of u.bt)ultBoss(o.t,5);sfx('boom');S.shake=16;S.yiFlash=.4;buzz(70)}}
- if(u.t>=T.dur+(u.k==='qiang'&&u.end==null?1:0)||(u.k==='qiang'&&u.end!=null&&u.t>u.end+.35)){S.ult=null;S.slowT=Math.max(S.slowT,.3)}}
+ else if(u.k==='quan'){if(!u.hit&&u.t>=.72){u.hit=true;S.yiFlash=.5;S.shake=20;sfx('boom');sfx('gong');buzz(120);
+   for(const e of S.ens)if(e.alive&&!e.neutral&&(e.y>P.y-200||Math.hypot(e.x-P.x,e.y-P.y)<230))ultKill(e);for(const b of u.bt)ultBoss(b.t,4);dust(P.x-30,P.y+PR);dust(P.x+30,P.y+PR)}}
+ else if(u.k==='jian'){if(!u.sw){u.sw=u.seq.map((w,i)=>({e:w.e,tx:w.x,ty:w.y,x0:w.x+(R()-.5)*60,y0:S.cam-40-R()*60,d:.3+i*.06,done:0}));const n=u.sw.length;for(const b of u.bt)u.sw.push({t:b.t,tx:b.x,ty:b.y,x0:b.x,y0:S.cam-120,d:.4+n*.06+.15,big:1,done:0})}
+  for(const w of u.sw){if(w.done||u.t<w.d+.22)continue;w.done=1;sparks(w.tx,w.ty,6);if(w.e){ultKill(w.e);sfx('kill',3)}else{ultBoss(w.t,5);sfx('boom');S.shake=16;S.yiFlash=.35}}
+  if(u.sw.every(w=>w.done)&&u.end==null)u.end=u.t}
+ if(u.t>=T.dur+((u.k==='qiang'||u.k==='jian')&&u.end==null?1.2:0)||((u.k==='qiang'||u.k==='jian')&&u.end!=null&&u.t>u.end+.45)){S.ult=null;S.slowT=Math.max(S.slowT,.3)}}
 
 function drawUlt(t){const u=S.ult;if(!u)return;const T=ULT[u.k],fade=u.t>T.dur-.25?Math.max(0,(T.dur-u.t)/.25):1;
  c.fillStyle=`rgba(18,14,10,${Math.min(.5,u.t*2)*fade})`;c.fillRect(0,0,W,VH);c.save();c.translate(0,-S.cam);
@@ -1624,7 +1644,22 @@ function drawUlt(t){const u=S.ult;if(!u)return;const T=ULT[u.k],fade=u.t>T.dur-.
    c.globalAlpha=al;for(const s of[-1,1]){const a=g.a+s*.8;brushP(qPts(g.x-Math.cos(a)*26,g.y-Math.sin(a)*26,g.x,g.y,g.x+Math.cos(a)*26,g.y+Math.sin(a)*26,8),W_LEAF(5,.8),s<0?RED:'rgba(255,250,235,.95)')}c.globalAlpha=1}
   if(u.hit&&u.xs){const age=u.t-u.xs.t,k=Math.min(1,age/.18),al=Math.max(0,1-Math.max(0,age-.4)/.4),L=150*k;c.globalAlpha=al;
    for(const s of[-1,1]){const pts=qPts(u.xs.x-L,u.xs.y-L*s,u.xs.x,u.xs.y+s*4,u.xs.x+L,u.xs.y+L*s,14);brushP(pts,W_LEAF(26,.7),'rgba(20,16,12,.9)');brushP(pts,W_LEAF(12,.7),s<0?RED:'#fff6e0')}c.globalAlpha=1}}
+ else if(u.k==='quan'){const x=P.x,gy=P.y+PR,k=Math.min(1,u.t/.72),ease=k*k*k,py=lerp(S.cam-260,gy-70,ease),al=u.t>1.1?Math.max(0,1-(u.t-1.1)/.4):1;c.globalAlpha=al;
+  if(u.t<.72){glow(x,gy-40,90*k,'rgba(255,200,90,.35)')}palm(x,py,1.25);c.globalAlpha=1;
+  if(u.hit){const age=u.t-.72;for(let j=0;j<3;j++){const r=age*620-j*50;if(r<=0)continue;c.strokeStyle=`rgba(240,190,80,${Math.max(0,.9-age*1.4)})`;c.lineWidth=5-j;c.beginPath();c.ellipse(x,gy,r,r*.16,0,0,TAU);c.stroke()}
+   for(let i=0;i<14;i++){const a=-Math.PI*(i/13),r=40+age*300;c.strokeStyle=`rgba(255,220,140,${Math.max(0,.6-age)})`;c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(a)*30,gy-40+Math.sin(a)*30);c.lineTo(x+Math.cos(a)*r,gy-40+Math.sin(a)*r);c.stroke()}}}
+ else if(u.k==='jian'&&u.sw){for(const w of u.sw){if(u.t<w.d-.15)continue;const k=Math.max(0,Math.min(1,(u.t-w.d)/.22)),x=lerp(w.x0,w.tx,k),y=lerp(w.y0,w.ty,k),a=Math.atan2(w.ty-w.y0,w.tx-w.x0),L=w.big?100:40,al=w.done?Math.max(0,1-(u.t-w.d-.22)/.35):1;if(al<=0)continue;c.globalAlpha=al;
+   if(!w.done){c.strokeStyle='rgba(170,240,230,.35)';c.lineWidth=w.big?10:4;c.beginPath();c.moveTo(x-Math.cos(a)*L*2.2,y-Math.sin(a)*L*2.2);c.lineTo(x,y);c.stroke()}
+   flySword(x,y,a,L);if(w.done){glow(w.tx,w.ty,w.big?60:22,'rgba(200,250,240,.6)')}c.globalAlpha=1}}
  c.restore()}
+function palm(x,y,s){c.save();c.translate(x,y);c.scale(s,s);const g=lgrad(0,-80,0,60,[[0,'#ffe9a8'],[.5,'#e8b84a'],[1,'#b8782a']]);c.fillStyle=g;c.strokeStyle=INK;c.lineWidth=3;
+ for(const[fx,fl,fw]of[[-30,58,15],[-11,70,16],[8,66,16],[26,52,14]]){c.beginPath();c.moveTo(fx-fw/2,-20);c.lineTo(fx-fw/2,-20-fl+fw/2);c.arc(fx,-20-fl+fw/2,fw/2,Math.PI,0);c.lineTo(fx+fw/2,-20);c.closePath();c.fill();c.stroke()}
+ c.beginPath();c.moveTo(-40,-24);c.quadraticCurveTo(-46,30,-10,46);c.quadraticCurveTo(26,50,40,24);c.lineTo(46,-8);c.quadraticCurveTo(58,-24,66,-14);c.quadraticCurveTo(62,6,46,30);c.lineTo(36,-24);c.closePath();c.fill();c.stroke();
+ c.strokeStyle='rgba(120,70,20,.6)';c.lineWidth=1.6;c.beginPath();c.moveTo(-26,4);c.quadraticCurveTo(0,14,28,0);c.moveTo(-20,22);c.quadraticCurveTo(4,26,22,16);c.stroke();
+ c.fillStyle=RED;c.fillRect(-13,-6,26,26);c.fillStyle='#fbf3e3';c.font=FB(19);c.textAlign='center';c.textBaseline='middle';c.fillText('镇',0,8);c.restore()}
+function flySword(x,y,a,L){c.save();c.translate(x,y);c.rotate(a);c.strokeStyle=INK;c.lineWidth=L>40?6:2.6;c.beginPath();c.moveTo(-L,0);c.lineTo(0,0);c.stroke();c.strokeStyle='#eef6f4';c.lineWidth=L>40?2.4:1;c.beginPath();c.moveTo(-L*.82,0);c.lineTo(-1,0);c.stroke();
+ c.strokeStyle=GOLD;c.lineWidth=L>40?5:2;c.beginPath();c.moveTo(-L*.85,-L*.12);c.lineTo(-L*.85,L*.12);c.stroke();c.strokeStyle=RED;c.lineWidth=L>40?2:1;c.beginPath();c.moveTo(-L*1.05,0);c.quadraticCurveTo(-L*1.2,4,-L*1.3,9);c.stroke();c.restore()}
+function drawFsw(){if(!S.fsw||!S.fsw.length)return;c.save();c.translate(0,-S.cam);for(const f of S.fsw){if(f.t<0||f.x==null)continue;const a=Math.atan2(f.y1-f.y0,f.x1-f.x0);glow(f.x,f.y,14,'rgba(170,240,230,.45)');c.strokeStyle='rgba(170,240,230,.4)';c.lineWidth=3;c.beginPath();c.moveTo(f.x-Math.cos(a)*40,f.y-Math.sin(a)*40);c.lineTo(f.x,f.y);c.stroke();flySword(f.x,f.y,a,22)}c.restore()}
 // 画圈时屏幕上留下的墨迹
 function drawGest(){if(!aim||!aim.pts||aim.pts.length<5||Math.abs(aim.turn||0)<Math.PI*.6)return;const full=(RN.ult||0)>=100,p=aim.pts;c.save();c.globalAlpha=.75;brushP(p,u=>1.5+Math.sin(Math.PI*u)*5,full?'rgba(179,57,43,.85)':'rgba(28,25,21,.55)');c.restore();
  if(Math.abs(aim.turn)>=TAU*.78){c.fillStyle=full?RED:'#6b6258';c.font=FB(16);c.textAlign='center';c.textBaseline='middle';const q=p[p.length-1];c.fillText(full?ULT[RN.char].n:'绝技未满',q[0],q[1]-26)}}
