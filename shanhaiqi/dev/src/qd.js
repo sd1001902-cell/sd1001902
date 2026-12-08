@@ -316,7 +316,7 @@ const QD = (() => {
   /* ---------- 出牌 ---------- */
   function play(G, i, pos, tgt) {
     const s = G.cur, P = G.P[s], cid = P.hand[i], c = C[cid], t = resolve(G, tgt);
-    P.mana -= costOf(G, s, cid); P.hand.splice(i, 1); P.played++;
+    P.mana -= costOf(G, s, cid); P.hand.splice(i, 1); P.played++; { const T = P.tot || (P.tot = { sp: 0, mi: 0, tb: {} }); if (c.kind === 'm') { T.mi++; if (c.tribe) T.tb[c.tribe] = (T.tb[c.tribe] || 0) + 1; } else if (c.kind !== 'w') T.sp++; }
     ev(G, { e: 'play', s, cid, kind: c.kind, tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null, tc: t && !isH(t) ? t.cid : null });
     if (c.kind === 'm') {
       const m = summon(G, s, cid, pos);

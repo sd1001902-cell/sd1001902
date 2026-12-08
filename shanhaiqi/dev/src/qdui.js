@@ -76,6 +76,24 @@ const QDUI = (() => {
   }
 
   const dayN = () => { const d = S.day; return typeof d === 'number' ? d : String(d).split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7); };
+  // 每日任务：每天三条，打完一局就记进度，做满自动给奖励
+  const QTPL = [
+    ['cls', k => `用${QD.CLS[k].n}赢一局`, 1], ['sp', () => '打出 8 张法术或伏', 8], ['mi', () => '让随从上场 12 次', 12], ['win', () => '赢 2 局', 2], ['tb', t => `让${t}族随从上场 6 次`, 6],
+  ];
+  function quests() {
+    const s = st(); if (s.q && s.q.day === S.day) return s.q.list;
+    const rnd = (() => { let x = (dayN() >>> 0) || 7; return () => (x = (x * 16807) % 2147483647) / 2147483647; })(), L = [], used = new Set();
+    while (L.length < 3) { const i = Math.floor(rnd() * QTPL.length); if (used.has(i)) continue; used.add(i); const [t, , n] = QTPL[i]; const arg = t === 'cls' ? ON()[Math.floor(rnd() * ON().length)] : t === 'tb' ? ['羽', '毛', '鳞', '介', '倮'][Math.floor(rnd() * 5)] : null; L.push({ t, arg, n, p: 0, done: 0 }); }
+    s.q = { day: S.day, list: L }; save3(); return L;
+  }
+  const qText = q => QTPL.find(x => x[0] === q.t)[1](q.arg);
+  function questTick(win) {
+    const L = quests(), T = G.P[0].tot || { sp: 0, mi: 0, tb: {} }, out = [];
+    for (const q of L) { if (q.done) continue;
+      q.p += q.t === 'cls' ? (win && G.P[0].cls === q.arg ? 1 : 0) : q.t === 'sp' ? T.sp : q.t === 'mi' ? T.mi : q.t === 'win' ? (win ? 1 : 0) : (T.tb[q.arg] || 0);
+      if (q.p >= q.n) { q.p = q.n; q.done = 1; S.yu += 60; S.hun += 10; out.push(`任务「${qText(q)}」完成：玉屑 60、兽魂 10`); } }
+    return out.join('<br>');
+  }
   function modesHTML() {
     const s = st(), A = s.arena, b = QD.brawlToday(dayN()), solved = s.puz || {}, ns = QD.PUZ.filter((_, i) => solved[i]).length;
     const ar = !A ? `<small>选一个职业，三选一抓满 30 张，打到 7 胜或 3 负。进场 50 玉屑；按胜场给兽魂、玉屑，5 胜以上还给灵符。</small><button class="btn red" data-q="arena">开始</button>`
@@ -83,7 +101,9 @@ const QDUI = (() => {
       : `<small>${QD.CLS[A.cls].n} · ${A.w} 胜 ${A.l} 负（7 胜或 3 负结束）</small><button class="btn" data-q="adeck">看牌组</button><button class="btn red" data-q="aplay">开打</button>`;
     const bw = s.bday === S.day;
     const puz = QD.PUZ.map((P, i) => `<button class="hb${solved[i] ? ' on' : ''}" data-q="puz" data-i="${i}">${solved[i] ? '✓ ' : ''}${P.n}</button>`).join('');
-    return `<div class="qmo"><b>竞技</b>${ar}</div>
+    const qs = quests().map(q => `<div class="qq${q.done ? ' done' : ''}"><span>${qText(q)}</span><i style="--p:${q.p / q.n * 100}%"></i><em>${q.done ? '✓' : q.p + '/' + q.n}</em></div>`).join('');
+    return `<div class="qmo col"><b>今日任务 <small>每条玉屑 60、兽魂 10，打完一局自动记</small></b>${qs}</div>
+      <div class="qmo"><b>竞技</b>${ar}</div>
       <div class="qmo"><b>乱斗</b><small>今天：<em>${b.n}</em>——${b.d}${bw ? '（今天的奖励领过了）' : '　今天首胜：兽魂 30、玉屑 150'}</small><button class="btn red" data-q="brawl">开打</button></div>
       <div class="qmo col"><b>残局 <small>${ns}/${QD.PUZ.length}</small></b><small>摆好的局面，这一回合要打死对面。每道第一次解出：玉屑 80、兽魂 10。</small><div class="qpz">${puz}</div></div>`;
   }
@@ -313,6 +333,7 @@ const QDUI = (() => {
       const i = MODE.ci, R = QD.ADVREW[i];
       if (win) { const k = QD.ADV[i].boss; s.boss[k] = 1; if (i === s.adv) { s.adv++; S.fu += R[0]; S.hun += R[1]; S.yu += R[2]; rew = `首通：灵符 ${R[0]}、兽魂 ${R[1]}、玉屑 ${R[2]}`; } }
     } else if (win && MODE.kind === 'spar') { if (s.day !== S.day) { s.day = S.day; s.dw = 0; } if (s.dw < 3) { s.dw++; S.hun += 20; S.yu += 100; rew = `今天第 ${s.dw} 场：兽魂 20、玉屑 100`; } }
+    if (MODE.kind !== 'puzzle') { const qr = questTick(win); if (qr) rew += (rew ? '<br>' : '') + qr; }
     save3(); renderTop && renderTop();
     const lv = lvOf(cls), fx = $q('.qfx'); if (!fx) return;
     fx.innerHTML = RES = `<div class="qres"><div class="big${win ? '' : ' lose'}">${win ? '胜' : '负'}</div><h4>${win ? '赢了' : '输给了'}${heroName(1)}</h4><p>${MODE.kind === 'puzzle' ? '' : `${QD.CLS[cls].n}经验 +${win ? 3 : 1}（${lv} 级）`}${rew ? (MODE.kind === 'puzzle' ? '' : '<br>') + rew : ''}</p><div class="btns"><button class="btn" data-q="back">回去</button><button class="btn red" data-q="again">再来一局</button></div></div>`;
