@@ -15,7 +15,12 @@ function play(c0, d0, c1, d1, seed, first, hp1) {
   return { win: G.over, t: G.t, used };
 }
 const t0 = Date.now();
-if (MODE === 'boss') {
+if (MODE === 'combo') {
+  // 每副 combo 牌组打各职业的入门牌组；看胜率、combo 牌打出来的那局赢了多少
+  for (const c of ON) for (const [n, d] of Q.COMBO[c]) { let w = 0, k = 0, cw = 0, cn = 0; const T = [];
+    for (const o of ON) for (let i = 0; i < N; i++) { const r = play(c, d, o, Q.STARTER[o], i * 53 + 11, i % 2); k++; if (r.win === 0) w++; T.push(r.t); const used = [...r.used[0]].some(x => Q.C[x].combo); if (used) { cn++; if (r.win === 0) cw++; } }
+    T.sort((a, b) => a - b); console.log(Q.CLS[c].n, n.padEnd(4, '　'), '胜率', (w / k * 100).toFixed(0) + '%', '打出 combo 牌的局', cn + '/' + k, '其中赢', cn ? (cw / cn * 100).toFixed(0) + '%' : '-', '半回合中位', T[T.length >> 1]); }
+} else if (MODE === 'boss') {
   for (const A of Q.ADV) { const bd = Q.bossDeck(A.ci); let w = 0, n = 0; const T = [];
     for (const c of ON) for (let k = 0; k < N; k++) { const r = play(c, Q.STARTER[c], 'boss:' + A.boss, bd, k * 31 + A.ci + 7, k % 2, Q.BOSS[A.boss].hp); n++; if (r.win === 0) w++; T.push(r.t); }
     T.sort((a, b) => a - b); console.log('第', A.ci + 1, '章', A.boss, '玩家胜率', (w / n * 100).toFixed(0) + '%', '半回合中位', T[T.length >> 1]); }

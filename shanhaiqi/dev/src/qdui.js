@@ -3,7 +3,7 @@
    对战、组牌是横的：#qd 盖满屏；手机竖着拿时整块转 90 度（把手机横过来就是正的），真横屏就照横屏摆。
    左边一条两个主将（对面在上），中间一排七格，底下手牌，右边一条说明栏和结束回合。 */
 const QDUI = (() => {
-  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false;
+  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false;
   const $q = s => document.querySelector('#qd ' + s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
@@ -11,7 +11,7 @@ const QDUI = (() => {
   const lvOf = cls => Math.min(10, 1 + Math.floor((st().xp[cls] || 0) / 4));
   const C = k => QD.C[k];
   const art = k => { const c = C(k); return c ? c.art : k; };
-  const imgOf = k => { const a = art(k); return a === 'icon:fu' ? iconURL('fu') : cardURL3(a); };
+  const imgOf = k => { if (typeof SPART !== 'undefined' && SPART.has(k)) return SPART.url(k); const a = art(k); return a === 'icon:fu' ? iconURL('fu') : cardURL3(a); };
 
   /* ---------- 收集：式神抽到才有，妖物主线打到才有，职业卡按职业等级 ---------- */
   let FOE_AT = null;
@@ -75,11 +75,11 @@ const QDUI = (() => {
     const s = st(); MODE = mode; VIEW = 'battle'; const me = mode.cls, deck = mode.cards;
     let o;
     if (mode.kind === 'adv') { const A = QD.ADV[mode.ci]; o = { cls: [me, 'boss'], hero: [QD.CLS[me].hero, A.boss], decks: [deck, QD.bossDeck(mode.ci)], hp: [30, QD.BOSS[A.boss].hp] }; }
-    else { const L = ON().filter(k => k !== me); const op = L[Math.floor(Math.random() * L.length)] || me; mode.op = op; o = { cls: [me, op], hero: [QD.CLS[me].hero, QD.CLS[op].hero], decks: [deck, QD.STARTER[op]] }; }
+    else { const L = ON().filter(k => k !== me); const op = L[Math.floor(Math.random() * L.length)] || me; mode.op = op; const D = [['', QD.STARTER[op]]].concat(QD.COMBO[op] || []), pick = D[Math.floor(Math.random() * D.length)]; mode.opName = pick[0]; o = { cls: [me, op], hero: [QD.CLS[me].hero, QD.CLS[op].hero], decks: [deck, pick[1]] }; }
     G = QD.newGame(Object.assign(o, { seed: (Date.now() & 0xffffff) + 1, first: Math.random() < .5 ? 0 : 1, ai: [0, 1] }));
-    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; closeSheet && closeSheet(); open();
+    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; closeSheet && closeSheet(); open();
     MUS = mode.kind === 'adv' ? 'boss' : 'battle'; tune && tune(); draw();
-    if (G.cur === 1) aiTurn(); else banner('你先手');
+    const vs = mode.kind === 'adv' ? '' : `对面：${QD.CLS[mode.op].n}${mode.opName ? ' · ' + mode.opName : ''}`; if (G.cur === 1) { banner('对面先手', vs); aiTurn(); } else banner('你先手', vs);
     s.cls = me; save3();
   }
   const heroCls = s => G.P[s].cls;
@@ -151,7 +151,7 @@ const QDUI = (() => {
       <div class="qrow me${SEL && SEL.kind === 'place' ? ' placing' : ''}">${rowHTML(0)}</div>
       <div class="qhand">${handHTML()}</div>
       <div class="qrail r"><div class="qinfo">${infoHTML()}</div><small class="qdc">牌堆 ${G.P[0].deck.length} · 手牌 ${G.P[0].hand.length}/10</small><button class="btn red qend${my && !hasMove ? ' hot' : ''}" data-q="end" ${my ? '' : 'disabled'}>结束回合</button></div>
-      <button class="hb qquit" data-q="quit">认输</button><div class="qfx"></div>`;
+      <button class="hb qquit" data-q="quit">认输</button><div class="qfx">${RES}</div>`;
   }
 
   /* ---------- 动画 ---------- */
@@ -198,7 +198,7 @@ const QDUI = (() => {
     } else if (win) { if (s.day !== S.day) { s.day = S.day; s.dw = 0; } if (s.dw < 3) { s.dw++; S.hun += 20; S.yu += 100; rew = `今天第 ${s.dw} 场：兽魂 20、玉屑 100`; } }
     save3(); renderTop && renderTop();
     const lv = lvOf(cls), fx = $q('.qfx'); if (!fx) return;
-    fx.innerHTML = `<div class="qres"><div class="big${win ? '' : ' lose'}">${win ? '胜' : '负'}</div><h4>${win ? '赢了' : '输给了'}${heroName(1)}</h4><p>${QD.CLS[cls].n}经验 +${win ? 3 : 1}（${lv} 级）${rew ? '<br>' + rew : ''}</p><div class="btns"><button class="btn" data-q="back">回去</button><button class="btn red" data-q="again">再来一局</button></div></div>`;
+    fx.innerHTML = RES = `<div class="qres"><div class="big${win ? '' : ' lose'}">${win ? '胜' : '负'}</div><h4>${win ? '赢了' : '输给了'}${heroName(1)}</h4><p>${QD.CLS[cls].n}经验 +${win ? 3 : 1}（${lv} 级）${rew ? '<br>' + rew : ''}</p><div class="btns"><button class="btn" data-q="back">回去</button><button class="btn red" data-q="again">再来一局</button></div></div>`;
   }
 
   /* ---------- 组牌（横的） ---------- */
@@ -217,6 +217,7 @@ const QDUI = (() => {
       <div class="qbl"><div class="seg qbt2">${tabs}</div><div class="qgrid">${grid}</div></div>
       <div class="qbr"><div class="qbh"><img src="${QDART.url(QD.CLS[B.cls].hero, 44)}" alt=""><div><b>${B.n}</b><small>${B.cards.length} / 30 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length}</small></div></div>
         <div class="qlist">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
+        <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}</div>
         <div class="qbb"><button class="hb" data-q="fill">一键补满</button><button class="hb" data-q="clear">清空</button>${st().decks.some(x => x.id === B.id) ? '<button class="hb" data-q="del">删掉</button>' : ''}</div>
         <div class="qbb"><button class="btn" data-q="bback">返回</button><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
       <div class="qfx"></div>`;
@@ -240,6 +241,7 @@ const QDUI = (() => {
       else if (k === 'rm') { const i = B.cards.indexOf(d.k); if (i >= 0) B.cards.splice(i, 1); const g = $q('.qgrid'); BF.y = g ? g.scrollTop : 0; }
       else if (k === 'fill') { const n = B.cards.length; B.cards = autoFill(B.cls, B.cards); if (B.cards.length < 30) toast(`手里的卡只够 ${B.cards.length} 张，先用入门牌组打`); else if (n === 30) toast('已经满了'); }
       else if (k === 'clear') B.cards = [];
+      else if (k === 'tpl') { const [n, L] = QD.COMBO[B.cls][+d.i], out = [], miss = new Set(); for (const c of L) { if (out.filter(x => x === c).length < own(c).n) out.push(c); else if (!own(c).n) miss.add(c); } B.cards = autoFill(B.cls, out); B.n = QD.CLS[B.cls].n + '·' + n; toast(miss.size ? `照「${n}」组好了；还没有的 ${miss.size} 种换成了手里的：${[...miss].slice(0, 4).map(QD.nameOf).join('、')}${miss.size > 4 ? '……' : ''}` : `照「${n}」组好了`); }
       else if (k === 'del') { if (el.dataset.sure) { s.decks = s.decks.filter(x => x.id !== B.id); s.deck = 'starter'; save3(); VIEW = 'battle'; B = null; return close(); } el.dataset.sure = 1; el.textContent = '再点删掉'; return; }
       else if (k === 'bback') { VIEW = 'battle'; B = null; return close(); }
       else if (k === 'bsave') { const i = s.decks.findIndex(x => x.id === B.id); const dk = { id: B.id, cls: B.cls, n: B.n, cards: B.cards.slice() }; if (i >= 0) s.decks[i] = dk; else s.decks.push(dk); s.deck = B.id; s.cls = B.cls; save3(); toast('存好了'); VIEW = 'battle'; B = null; return close(); }

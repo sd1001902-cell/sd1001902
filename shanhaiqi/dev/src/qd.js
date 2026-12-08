@@ -63,9 +63,11 @@ const QD = (() => {
   function stun(G, m) { if (!m || isH(m) || m.hp <= 0 || ctlFree(G, m) || auraOn(G, m.side, 'antiStun')) return; m.st.stun = G.cur === m.side ? 2 : 1; ev(G, { e: 'st', u: m.uid, k: 'stun' }); }
   const BURN_CAP = 5;
   function burn(G, t, n) {
-    if (!t || n <= 0) return; if (isH(t)) { const P = G.P[t.hero]; P.burn = Math.min(BURN_CAP, (P.burn || 0) + n); ev(G, { e: 'st', hero: t.hero, k: 'burn', v: P.burn }); return; }
-    if (t.hp <= 0) return; t.st.burn = Math.min(BURN_CAP, (t.st.burn || 0) + n); ev(G, { e: 'st', u: t.uid, k: 'burn', v: t.st.burn });
+    if (!t || n <= 0) return; if (isH(t)) { const P = G.P[t.hero]; P.burn = Math.min(capFor(G, t.hero), (P.burn || 0) + n); ev(G, { e: 'st', hero: t.hero, k: 'burn', v: P.burn }); return; }
+    if (t.hp <= 0) return; t.st.burn = Math.min(capFor(G, t.side), (t.st.burn || 0) + n); ev(G, { e: 'st', u: t.uid, k: 'burn', v: t.st.burn });
   }
+  // 当前出手的一方开了「聚火」，给对面上的灼这回合不封顶
+  function capFor(G, side) { return side !== G.cur && G.P[G.cur].noCap ? 99 : BURN_CAP; }
   const burnOf = t => !t ? 0 : isH(t) ? 0 : t.st.burn || 0;
   function plague(G, m, n = 1) { if (!m || isH(m) || m.hp <= 0) return; m.st.psn = Math.min(5, (m.st.psn || 0) + n); ev(G, { e: 'st', u: m.uid, k: 'psn', v: m.st.psn }); }
   function charm(G, s, m) { const P = G.P[s]; if (!m || m.hp <= 0 || P.board.length >= 7 || m.side === s) return; const O = G.P[m.side]; O.board.splice(O.board.indexOf(m), 1); m.charm = m.side; m.side = s; m.sick = 0; m.atks = 0; P.board.push(m); ev(G, { e: 'charm', u: m.uid, s }); }
@@ -101,7 +103,7 @@ const QD = (() => {
     if (t.hp <= 0) return; const v = Math.min(n, t.maxhp - t.hp); if (v > 0) { t.hp += v; ev(G, { e: 'heal', u: t.uid, v }); }
   }
   // 法术、主将技打的伤害：加法术伤害；有禺强时打中的随从冻住
-  function sdmg(G, s, t, n) { const v = dmg(G, t, n + spellDmg(G, s), { side: s, sp: 1 }); if (t && !isH(t) && t.hp > 0 && auraOn(G, s, 'frzSpell')) freeze(G, t); return v; }
+  function sdmg(G, s, t, n) { const v = dmg(G, t, (n + spellDmg(G, s)) * (G.P[s].spMul || 1), { side: s, sp: 1 }); if (t && !isH(t) && t.hp > 0 && auraOn(G, s, 'frzSpell')) freeze(G, t); return v; }
   function armor(G, s, n) { const P = G.P[s]; P.armor += n; ev(G, { e: 'armor', s, v: P.armor }); }
   function buff(G, m, a, h) { if (!m || m.hp <= 0) return; m.atk = Math.max(0, m.atk + a); if (h) { m.maxhp += h; m.hp += h; } ev(G, { e: 'buff', u: m.uid, a, h }); }
   function destroy(G, m) { if (!m || m.hp <= 0) return; m.hp = 0; m.killed = 1; ev(G, { e: 'hit', u: m.uid, v: 0, hp: 0, kill: 1 }); }
@@ -125,7 +127,7 @@ const QD = (() => {
   }
   function weapon(G, s, cid, atk, dur) { const c = C[cid]; G.P[s].weapon = { cid, atk: atk != null ? atk : c.atk, dur: dur != null ? dur : c.dur }; ev(G, { e: 'weapon', s, cid, atk: G.P[s].weapon.atk, dur: G.P[s].weapon.dur }); }
   function drum(G, s, n = 1) {
-    const P = G.P[s]; P.drum = (P.drum || 0) + n; ev(G, { e: 'drum', s, v: Math.min(3, P.drum) });
+    const P = G.P[s]; P.drum = (P.drum || 0) + n; P.drumAll = (P.drumAll || 0) + n; ev(G, { e: 'drum', s, v: Math.min(3, P.drum) });
     while (P.drum >= 3) { P.drum -= 3; thunder(G, s); }
   }
   // 落雷：随机一个敌方随从打 3 并晕；对面没随从就打主将 3
@@ -186,7 +188,7 @@ const QD = (() => {
   }
   function startTurn(G) {
     const s = G.cur, P = G.P[s]; G.t++;
-    P.max = Math.min(10, P.max + 1); P.mana = P.max; P.pw = 0; P.ult = 0; P.hatk = 0; P.tAtk = 0; P.played = 0;
+    P.max = Math.min(10, P.max + 1); P.mana = P.max; P.pw = 0; P.ult = 0; P.hatk = 0; P.tAtk = 0; P.played = 0; P.noCap = 0; P.spMul = 0; P.hwind = 0;
     ev(G, { e: 'turn', s, t: G.t, mana: P.mana, max: P.max });
     draw(G, s, 1);
     // 灼：自己回合开始烧一次，然后少一层（对面有祝融就不少）
@@ -203,7 +205,7 @@ const QD = (() => {
     const s = G.cur, P = G.P[s];
     for (const m of live(G, s).slice()) if (!m.sil && C[m.cid].end && m.hp > 0) { C[m.cid].end(G, s, m); deaths(G); if (G.over != null) return; }
     for (const m of live(G, s)) { if (m.st.frz) m.st.frz--; if (m.st.stun) m.st.stun--; if (m.st.brk) m.st.brk = 0; }
-    if (P.frz) P.frz--; P.tAtk = 0;
+    if (P.frz) P.frz--; P.tAtk = 0; P.noCap = 0; P.spMul = 0; P.hwind = 0;
     // 魅惑过来的还回去
     for (const m of P.board.slice()) if (m.charm != null) { P.board.splice(P.board.indexOf(m), 1); m.side = m.charm; m.charm = null; if (G.P[m.side].board.length < 7) G.P[m.side].board.push(m); }
     G.cur = 1 - s; startTurn(G);
@@ -218,7 +220,7 @@ const QD = (() => {
     const L = (T.length ? T : live(G, 1 - s)).map(x => ({ u: x.uid }));
     if (!T.length && !(m.sick && !m.kw.charge)) L.push(hero(1 - s)); return L;
   }
-  const canHeroAttack = G => { const P = G.P[G.cur]; return G.over == null && heroAtk(P) > 0 && !P.hatk && !P.frz; };
+  const canHeroAttack = G => { const P = G.P[G.cur]; return G.over == null && heroAtk(P) > 0 && (P.hatk || 0) < (P.hwind ? 2 : 1) && !P.frz; };
   // 目标：em 敌方随从、fm 己方随从、am 任意随从、ec 敌人（含主将）、ac 任意角色、emd 受伤的敌方随从、amd 受伤的随从、emf 冻着的敌方随从、ecb 带灼的敌人、ems 晕着的敌方随从
   function targetsFor(G, s, spec) {
     if (!spec) return null; const E = live(G, 1 - s), F = live(G, s), u = m => ({ u: m.uid });
@@ -237,6 +239,7 @@ const QD = (() => {
     const P = G.P[G.cur], cid = P.hand[i], c = C[cid]; if (!c || G.over != null || costOf(G, G.cur, cid) > P.mana) return false;
     if (c.kind === 'm' && P.board.length >= 7) return false;
     if (c.kind === 's' && c.tgt && !(targetsFor(G, G.cur, c.tgt) || []).length) return false;
+    if (c.need && !c.need(G, G.cur)) return false;
     return true;
   }
   function canPower(G) { const P = G.P[G.cur], pw = powerOf(P); if (G.over != null || P.pw || pw[1] > P.mana) return false; return !pw[2] || (targetsFor(G, G.cur, pw[2]) || []).length > 0; }
@@ -247,7 +250,7 @@ const QD = (() => {
     const s = G.cur, P = G.P[s];
     const isHA = A === 'hero', aRef = isHA ? hero(s) : A;
     let a = isHA ? heroAtk(P) : atkOf(G, A);
-    if (!isHA) { A.atks++; const c = C[A.cid]; if (!A.sil && c.vs) a += c.vs(G, A, T) || 0; } else P.hatk = 1;
+    if (!isHA) { A.atks++; const c = C[A.cid]; if (!A.sil && c.vs) a += c.vs(G, A, T) || 0; } else P.hatk = (P.hatk || 0) + 1;
     ev(G, { e: 'atk', u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null });
     if (!isHA && !A.sil && C[A.cid].reap && !isH(T) && T.hp < T.maxhp) destroy(G, T);
     else dmg(G, T, a, { side: s, m: isHA ? null : A });
@@ -330,10 +333,19 @@ const QD = (() => {
     return v;
   }
   const strip = G => { const g = Object.assign({}, G, { ev: null }); return structuredClone(g); };
+  // combo：只在 combo 牌、大招、主将技、主将和随从打人这几样里往下搜三四步，看能不能打死或者大赚
+  const comboAct = (G, a) => a.t === 'ult' || a.t === 'pw' || a.t === 'atk' && a.tg && a.tg.hero != null || (a.t === 'play' && C[G.P[G.cur].hand[a.i]].combo);
+  function comboSearch(G, s, depth) {
+    if (G.over != null || G.cur !== s || depth <= 0) return { v: score(G, s), path: [] };
+    let best = { v: score(G, s), path: [] };
+    for (const a of legal(G).filter(x => comboAct(G, x))) { const g = strip(G); act(g, a); const r = comboSearch(g, s, depth - 1); if (r.v > best.v) best = { v: r.v, path: [a].concat(r.path) }; if (best.v >= 1e4) break; }
+    return best;
+  }
   function aiStep(G) {
     const s = G.cur, L = legal(G); if (!L.length) return { t: 'end' };
+    if (G.P[s].hand.some(k => C[k].combo)) { const r = comboSearch(strip(G), s, 4); if (r.path.length && (r.v >= 1e4 || r.v > score(G, s) + 9)) return r.path[0]; }
     const base = strip(G); const s0 = score(base, s); let best = null, bv = -1e9;
-    for (const a of L) { const g = strip(G); act(g, a); const v = score(g, s) + (a.t === 'play' ? .05 : 0); if (v > bv) { bv = v; best = a; } }
+    for (const a of L) { if (a.t === 'play' && C[G.P[s].hand[a.i]].setup) continue; const g = strip(G); act(g, a); const v = score(g, s) + (a.t === 'play' ? .05 : 0); if (v > bv) { bv = v; best = a; } }
     // 「什么都不做」也比一比：不亏才动
     return bv > s0 + .1 ? best : { t: 'end' };
   }

@@ -49,8 +49,10 @@ const QD_CLS_OF = {
   M('gu', 'huo', 3, 7, 6, 6, '', '化为鵕鸟，见则大旱。登场：对面所有角色上两层灼。', { play: (G, s) => { foe(G, s).forEach(m => burn(G, m, 2)); burn(G, hero(1 - s), 2); }, val: 1 });
   S('qd_huoxing', 'huo', 0, 'quru', '火星', 1, '对一个敌人打 1，上一层灼。', 'ec', (G, s, t) => { sdmg(G, s, t, 1); burn(G, t, 1); });
   S('qd_liaoyuan', 'huo', 0, 'feiyi', '燎原', 2, '对面所有随从上一层灼。', null, (G, s) => foe(G, s).forEach(m => burn(G, m, 1)));
-  S('qd_yinhuo', 'huo', 1, 'bifang', '引火', 2, '一个带灼的敌人：灼的层数翻倍（最多五层）。', 'ecb', (G, s, t) => burn(G, t, isH(t) ? G.P[t.hero].burn : t.st.burn));
+  S('qd_yinhuo', 'huo', 1, 'bifang', '引火', 2, '一个带灼的敌人：灼的层数翻倍（最多五层；有聚火不封顶）。', 'ecb', (G, s, t) => burn(G, t, isH(t) ? G.P[t.hero].burn : t.st.burn), { combo: 1 });
   S('qd_yinxin', 'huo', 1, 'wuhui', '引薪', 2, '抽一张牌；对面每有一只带灼的随从，再抽一张（最多再抽两张）。', null, (G, s) => draw(G, s, 1 + Math.min(2, foe(G, s).filter(m => m.st.burn).length)));
+  S('qd_zuanmu', 'huo', 0, 'chishu', '钻木', 1, '抽一张牌；对面有带灼的角色，再抽一张。', null, (G, s) => draw(G, s, 1 + (foe(G, s).some(m => m.st.burn) || G.P[1 - s].burn ? 1 : 0)));
+  S('qd_juhuo', 'huo', 2, 'gu', '聚火', 2, '这回合你上的灼没有上限（不止五层），抽一张牌。（combo「焚天」：主将身上叠灼 → 聚火 → 引火翻倍 → 离火引爆）', null, (G, s) => { G.P[s].noCap = 1; draw(G, s, 1); }, { setup: 1, combo: 1 });
   S('qd_rongyan', 'huo', 0, 'yanhuo', '熔岩', 3, '对一个随从打 3；它带灼，再打 2。', 'am', (G, s, t) => { const b = t.st.burn; sdmg(G, s, t, 3); if (b && t.hp > 0) sdmg(G, s, t, 2); });
   S('qd_huoqiang', 'huo', 1, 'conglong', '火墙', 3, '召两堵 0/3 的火墙：盾，谁打它谁上一层灼。', null, (G, s) => { summon(G, s, 'tk_wall'); summon(G, s, 'tk_wall'); });
   S('qd_dahan', 'huo', 1, 'gu', '大旱', 4, '对面所有随从各打 2，上一层灼。', null, (G, s) => foe(G, s).forEach(m => { sdmg(G, s, m, 2); burn(G, m, 1); }));
@@ -68,22 +70,24 @@ const QD_CLS_OF = {
   M('heluo', 'yu', 1, 3, 1, 2, '', '一首十身。登场：召两只 1/1 的鱼身。', { play: (G, s, me) => { const B = G.P[s].board, i = B.indexOf(me); summon(G, s, 'tk_fish', i + 1); summon(G, s, 'tk_fish', i); } });
   M('huashe', 'yu', 1, 3, 3, 4, '', '登场：冻住一个敌方随从和它两边的。', { tgt: 'em', play: (G, s, me, t) => { const A = adj(G, t); freeze(G, t); A.forEach(n => freeze(G, n)); } });
   M('mengji', 'yu', 1, 4, 3, 3, '袭', '袭。打冻着的随从，直接把它打倒。', { vs: (G, me, t) => !isH(t) && t.st.frz ? 99 : 0 });
-  M('fuzhu', 'yu', 1, 4, 3, 5, '', '每回合结束：冻着的敌方随从各打 1。', { end: (G, s) => foe(G, s).forEach(m => m.st.frz && dmg(G, m, 1, { side: s, sp: 1 })), val: 1 });
+  M('fuzhu', 'yu', 1, 4, 4, 5, '', '每回合结束：冻着的敌方随从各打 1。', { end: (G, s) => foe(G, s).forEach(m => m.st.frz && dmg(G, m, 1, { side: s, sp: 1 })), val: 1 });
   M('jimeng', 'yu', 1, 4, 3, 4, '射', '射。每回合结束：随机一个敌人打 1，冻住它。', { end: (G, s) => { const t = pick(G, foe(G, s).concat([hero(1 - s)])); dmg(G, t, 1, { side: s, sp: 1 }); freeze(G, t); }, val: 2 });
-  M('jiaolong', 'yu', 0, 4, 3, 5, '', '兴水。登场：冻住攻击最高的敌方随从。', { play: (G, s) => freeze(G, topAtk(G, foe(G, s))) });
+  M('jiaolong', 'yu', 0, 4, 4, 5, '', '兴水。登场：冻住攻击最高的敌方随从。', { play: (G, s) => freeze(G, topAtk(G, foe(G, s))) });
   M('yuqiang', 'yu', 2, 5, 4, 5, '', '法术伤害 +1。你的法术打中的随从会冻住。', { aura: { sp: 1, frzSpell: 1 }, val: 2 });
   M('heyu', 'yu', 2, 6, 4, 6, '', '见则大水。登场：冻住对面所有随从。', { play: (G, s) => foe(G, s).forEach(m => freeze(G, m)) });
   M('yinglong', 'yu', 3, 7, 6, 6, '', '畜水。登场：对面每只冻着的随从打 4。', { play: (G, s) => foe(G, s).forEach(m => m.st.frz && dmg(G, m, 4, { side: s, sp: 1 })) });
   M('bingyi', 'yu', 3, 7, 5, 7, '', '从极之渊。每回合结束：冻住两个随机敌方随从。', { end: (G, s) => { const L = foe(G, s).filter(m => !m.st.frz); for (let i = 0; i < 2 && L.length; i++) { const t = pick(G, L); L.splice(L.indexOf(t), 1); freeze(G, t); } }, val: 3 });
   M('gonggong', 'yu', 3, 8, 7, 7, '', '登场：对其他所有随从打 2，冻住它们。', { play: (G, s, me) => { for (const m of own(G, s).concat(foe(G, s))) if (m !== me) { dmg(G, m, 2, { side: s, sp: 1 }); freeze(G, m); } } });
-  S('qd_bingjian', 'yu', 0, 'shuima', '冰裂', 1, '冻住一个敌人；它已经冻着，改打 4。', 'ec', (G, s, t) => { const fz = isH(t) ? G.P[t.hero].frz : t.st.frz; if (fz) sdmg(G, s, t, 4); else freeze(G, t); });
-  S('qd_bingling', 'yu', 0, 'hujiao', '冰凌', 2, '对一个角色打 3，冻住它。', 'ac', (G, s, t) => { sdmg(G, s, t, 3); freeze(G, t); });
+  S('qd_bingjian', 'yu', 0, 'shuima', '冰裂', 1, '冻住一个敌人；它已经冻着，改打 4。', 'ec', (G, s, t) => { const fz = isH(t) ? G.P[t.hero].frz : t.st.frz; if (fz) sdmg(G, s, t, 4); else freeze(G, t); }, { combo: 1 });
+  S('qd_bingling', 'yu', 0, 'hujiao', '冰凌', 2, '对一个角色打 3，冻住它。', 'ac', (G, s, t) => { sdmg(G, s, t, 3); freeze(G, t); }, { combo: 1 });
   S('qd_buyun', 'yu', 0, 'jimeng', '布云', 3, '抽两张牌。', null, (G, s) => draw(G, s, 2));
   S('qd_hanchao', 'yu', 1, 'heyu', '寒潮', 3, '冻住对面所有随从。', null, (G, s) => foe(G, s).forEach(m => freeze(G, m)));
   S('qd_chenyuan', 'yu', 1, 'lingyu', '沉渊', 2, '把一个随从放回它主人的手里。', 'am', (G, s, t) => { const P = G.P[t.side], B = P.board; B.splice(B.indexOf(t), 1); ev(G, { e: 'bounce', u: t.uid, s: t.side }); if (P.hand.length < 10) P.hand.push(t.cid); });
   S('qd_bingbao', 'yu', 1, 'fuzhu', '冰雹', 4, '随机打敌人五下，每下 1 点，打中的冻住。', null, (G, s) => { for (let i = 0; i < 5 + E.spellDmg(G, s); i++) { const t = pick(G, foe(G, s).filter(m => m.hp > 0).concat([hero(1 - s)])); dmg(G, t, 1, { side: s, sp: 1 }); freeze(G, t); } });
   S('qd_hongtao', 'yu', 2, 'yinglong', '洪涛', 6, '对面所有随从各打 2，冻住。', null, (G, s) => foe(G, s).forEach(m => { sdmg(G, s, m, 2); freeze(G, m); }));
   S('qd_jiyuan', 'yu', 2, 'bingyi', '极渊', 7, '冻着的随从全部倒下。', null, (G, s) => own(G, s).concat(foe(G, s)).forEach(m => m.st.frz && destroy(G, m)));
+  S('qd_guanyun', 'yu', 0, 'yushiqie', '观云', 1, '抽一张法术；随机冻住一个敌方随从。', null, (G, s) => { drawWhere(G, s, c => c.kind === 's'); freeze(G, pick(G, foe(G, s))); });
+  S('qd_jihan', 'yu', 2, 'bingyi', '极寒', 3, '对面主将冻着才能打：这回合你的法术伤害翻倍，抽一张牌。（combo「冰裂」：冰凌冻住主将 → 极寒 → 冰裂连打脸）', null, (G, s) => { G.P[s].spMul = 2; draw(G, s, 1); }, { setup: 1, combo: 1, need: (G, s) => G.P[1 - s].frz > 0 });
   S('qd_yulu', 'yu', 0, 'wenyao', '雨露', 1, '给一个角色回 4 血，抽一张牌。', 'ac', (G, s, t) => { heal(G, t, 4); draw(G, s, 1); });
 
   /* ================= 鼓师：擂鼓攒点、晕、挨打还手 ================= */
@@ -108,6 +112,8 @@ const QD_CLS_OF = {
   S('qd_minggu', 'gu', 1, 'lili', '鸣鼓', 2, '一个友方随从 +1/+3，得盾。', 'fm', (G, s, t) => { buff(G, t, 1, 3); give(G, t, 'taunt'); });
   S('qd_guzhen', 'gu', 1, 'haozhi', '雷鼓阵', 3, '你的随从都得「谁打它，谁挨 1」；鼓点 +1。', null, (G, s) => { own(G, s).forEach(m => { m.kw.thorn1 = true; ev(G, { e: 'kw', u: m.uid, k: 'thorn1' }); }); drum(G, s, 1); });
   S('qd_gujiao', 'gu', 1, 'wuluo', '鼓角', 3, '召一只 2/3 的鼓手：每回合开始鼓点 +1。', null, (G, s) => summon(G, s, 'tk_drum'));
+  S('qd_lvguan', 'gu', 0, 'wuluo', '律管', 3, '抽两张牌，鼓点 +1。', null, (G, s) => { draw(G, s, 2); drum(G, s, 1); });
+  S('qd_xuanyuangu', 'gu', 3, 'leishou', '轩辕鼓', 7, '黄帝以夔皮为鼓、雷兽之骨为桴。落雷：这一局你攒过的鼓点每有两点，落一道（最多九道），每道随机劈对面一个角色 3 点。（combo：整局攒鼓点）', null, (G, s) => { const n = Math.min(9, Math.floor((G.P[s].drumAll || 0) / 2)); for (let i = 0; i < n && G.over == null; i++) { const t = pick(G, foe(G, s).filter(m => m.hp > 0).concat([hero(1 - s)])); ev(G, { e: 'thunder', s, u: t && !isH(t) ? t.uid : null, hero: t && isH(t) ? t.hero : null }); dmg(G, t, 3 + E.auraSum(G, s, 'thunderUp'), { side: s, sp: 1 }); deaths(G); } }, { combo: 1 });
   S('qd_pili', 'gu', 1, 'leishou', '霹雳', 4, '对一个随从打 4，晕住它；鼓点满了（3 点）改打 8。', 'am', (G, s, t) => { sdmg(G, s, t, (G.P[s].drum || 0) >= 2 ? 8 : 4); stun(G, t); });
   S('qd_kuigu', 'gu', 2, 'kui', '夔鼓', 5, '落两道雷，鼓点 +1。', null, (G, s) => { thunder(G, s); deaths(G); thunder(G, s); deaths(G); drum(G, s, 1); });
   S('qd_zhentian', 'gu', 2, 'leishen', '震天', 6, '晕住对面所有随从，对面每只随从打 2。', null, (G, s) => foe(G, s).forEach(m => { sdmg(G, s, m, 2); stun(G, m); }));
@@ -136,8 +142,12 @@ const QD_CLS_OF = {
   S('qd_zhan', 'wu', 0, 'qiongqi', '斩', 2, '一个受伤的随从倒下。', 'amd', (G, s, t) => destroy(G, t));
   S('qd_xirang', 'wu', 0, 'zaochi', '息壤', 3, '加 5 点护甲，抽一张牌。', null, (G, s) => { armor(G, s, 5); draw(G, s, 1); });
   S('qd_zhucheng', 'wu', 0, 'xiniu', '筑城', 2, '召一堵 0/5 的息壤：盾。', null, (G, s) => summon(G, s, 'tk_xirang'));
+  S('qd_dianjiang', 'wu', 0, 'zhangfu', '点将', 2, '抽一张牌；每有一只受伤的友方随从，再抽一张（最多再抽三张）。', null, (G, s) => draw(G, s, 1 + Math.min(3, own(G, s).filter(m => m.hp < m.maxhp).length)));
+  S('qd_zhengzhao', 'wu', 0, 'tianquan', '征召', 1, '抽一张兵刃；牌堆里没有兵刃就抽一张牌。加 2 点护甲。', null, (G, s) => { drawWhere(G, s, c => c.kind === 'w'); armor(G, s, 2); });
+  S('qd_jueji', 'wu', 2, 'gonggong', '决九川', 6, '禹决九川距四海。对所有随从打 3，你加 5 点护甲。', null, (G, s) => { own(G, s).concat(foe(G, s)).forEach(m => sdmg(G, s, m, 3)); armor(G, s, 5); });
+  S('qd_yuwangcha', 'wu', 3, 'zaochi', '禹王锸', 6, '这回合主将攻击加上你的护甲值，能打两下。（combo：整局攒护甲，一回合打出去）', null, (G, s) => { const P = G.P[s]; P.tAtk = (P.tAtk || 0) + P.armor; P.hwind = 1; ev(G, { e: 'buffHero', s, v: P.tAtk }); }, { setup: 1, combo: 1, need: (G, s) => G.P[s].armor >= 5 });
   S('qd_hengsao', 'wu', 1, 'tulou', '横扫', 4, '对一个敌方随从打 4，对面其他随从各打 1。', 'em', (G, s, t) => { const L = foe(G, s).filter(m => m !== t); sdmg(G, s, t, 4); L.forEach(m => sdmg(G, s, m, 1)); });
-  S('qd_aozhan', 'wu', 1, 'chiyou', '鏖战', 2, '所有随从各打 1，你加 3 点护甲。', null, (G, s) => { own(G, s).concat(foe(G, s)).forEach(m => sdmg(G, s, m, 1)); armor(G, s, 3); });
+  S('qd_aozhan', 'wu', 1, 'chiyou', '鏖战', 2, '所有随从各打 1，你加 3 点护甲。（combo「穷奇收割」：鏖战让全场掉血，穷奇打掉血的一下一只）', null, (G, s) => { own(G, s).concat(foe(G, s)).forEach(m => sdmg(G, s, m, 1)); armor(G, s, 3); }, { combo: 1 });
   S('qd_shishi', 'wu', 1, 'zhuyan', '誓师', 3, '所有友方随从 +1/+1，抽一张牌。', null, (G, s) => { own(G, s).forEach(m => buff(G, m, 1, 1)); draw(G, s, 1); });
 
   /* ================= 公共 ================= */
@@ -216,10 +226,22 @@ const QD_CLS_OF = {
   /* ---------- 入门牌组（每个职业 30 张，不用凑卡） ---------- */
   const D = (...L) => L.flatMap(x => Array.isArray(x) ? Array(x[1]).fill(x[0]) : [x]);
   QD.STARTER = {
-    huo: D(['quru', 2], ['huoshu', 2], ['qd_huoxing', 2], ['conglong', 2], ['chishu', 1], ['qd_liaoyuan', 2], ['feiyi', 2], ['bifang', 2], ['qd_rongyan', 2], ['kuangniao', 1], ['wuhui', 2], ['qd_dahan', 1], ['yanhuo', 2], ['qd_lieyan', 2], ['zhurong', 1], ['qd_yinxin', 1], ['xuangui', 1], 'zhuhuai', 'fenghuang'),
+    huo: D(['quru', 2], ['huoshu', 2], ['qd_huoxing', 2], ['conglong', 2], ['chishu', 1], ['qd_liaoyuan', 2], ['feiyi', 2], ['bifang', 2], ['qd_rongyan', 2], ['kuangniao', 1], ['wuhui', 2], ['qd_dahan', 1], ['yanhuo', 2], ['qd_lieyan', 2], ['zhurong', 1], ['qd_zuanmu', 2], 'zhuhuai', 'fenghuang'),
     yu: D(['changyou', 2], ['lingyu', 1], ['shuima', 2], ['hujiao', 2], ['qd_bingjian', 2], ['qd_bingling', 2], ['huashe', 2], ['mengji', 2], ['qd_buyun', 2], ['fuzhu', 2], ['jiaolong', 1], ['qd_hanchao', 1], ['yuqiang', 1], ['qd_hongtao', 2], ['heyu', 1], ['yinglong', 1], ['xuangui', 2], 'wanghai', 'luwu'),
-    gu: D(['shusi', 2], ['lili', 2], ['qd_jigu', 2], ['jufu', 2], ['zhunv', 1], ['qd_jinglei', 2], ['haozhi', 2], ['wuluo', 2], ['shenmu', 1], ['qd_gujiao', 1], ['qd_pili', 2], ['xiaoyang', 2], ['xiageng', 1], ['leishou', 1], ['qd_kuigu', 1], ['kui', 1], ['dangkang', 2], 'zhuhuai', 'goumang', 'qd_minggu'),
-    wu: D(['zhangfu', 2], ['juru', 2], ['tianquan', 2], ['qd_qingtongge', 2], ['yibi', 2], ['qd_zhan', 2], ['xiniu', 2], ['si', 2], ['bo', 1], ['qd_wuganqi', 1], ['zhuyan', 2], ['qd_ganqi', 1], ['tulou', 1], ['weichen', 1], ['rushou', 2], ['qd_xirang', 1], ['zaochi', 1], ['qiongqi', 1], 'xingtian', 'dangkang'),
+    gu: D(['shusi', 2], ['lili', 2], ['qd_jigu', 2], ['jufu', 2], ['zhunv', 1], ['qd_jinglei', 2], ['haozhi', 2], ['wuluo', 2], ['shenmu', 1], ['qd_gujiao', 1], ['qd_pili', 2], ['xiaoyang', 2], ['xiageng', 1], ['leishou', 1], ['qd_kuigu', 1], ['kui', 1], ['dangkang', 2], 'zhuhuai', 'goumang', 'qd_lvguan'),
+    wu: D(['zhangfu', 2], ['juru', 2], ['tianquan', 2], ['qd_qingtongge', 2], ['yibi', 2], ['qd_zhan', 2], ['xiniu', 2], ['si', 2], ['qd_dianjiang', 1], ['bo', 1], ['weichen', 1], ['zhuyan', 2], ['qd_ganqi', 1], ['tulou', 1], ['rushou', 2], ['qd_xirang', 1], ['zaochi', 1], ['qiongqi', 1], 'xingtian', 'dangkang'),
+  };
+
+  // combo 牌组：电脑对练时会拿来打你，也是组牌的样子
+  QD.COMBO = {
+    huo: [['焚天', D(['quru', 2], ['chishu', 2], ['qd_huoxing', 2], ['qd_zuanmu', 2], ['qd_yinhuo', 2], ['qd_juhuo', 2], ['qd_yinxin', 2], ['qd_rongyan', 2], ['qd_huoqiang', 2], ['qd_dahan', 2], ['qd_lieyan', 2], 'qd_suihuo', ['conglong', 2], ['qiezhi', 2], ['wenyao', 2], 'zhurong')],
+          ['连焚', D(['bifang', 2], ['feiyi', 2], ['qd_liaoyuan', 2], ['qd_dahan', 2], ['qd_rongyan', 2], 'qd_fenshan', ['mingshe', 2], ['wuhui', 2], ['yanhuo', 2], 'jiufeng', 'zhurong', ['huoshu', 2], ['conglong', 2], ['qd_zuanmu', 2], ['qd_yinxin', 2], ['qd_huoxing', 2], 'xuangui')]],
+    yu: [['冰裂', D(['qd_bingling', 2], ['qd_bingjian', 2], ['qd_jihan', 2], ['qd_buyun', 2], ['qd_hanchao', 2], ['qd_hongtao', 2], 'qd_yulu', 'yuqiang', ['huashe', 2], ['fuzhu', 2], ['jiaolong', 2], ['jimeng', 2], ['shuima', 2], ['xuangui', 2], ['shengyu', 2], 'yinglong', 'bingyi')],
+         ['冰封千里', D(['qd_hanchao', 2], 'heyu', 'bingyi', ['qd_chenyuan', 2], ['huashe', 2], ['fuzhu', 2], ['jiaolong', 2], ['shuima', 2], ['mengji', 2], ['qd_bingling', 2], ['qd_bingjian', 2], ['qd_buyun', 2], ['qd_hongtao', 2], 'yinglong', 'gonggong', ['jimeng', 2], ['dangkang', 2])]],
+    gu: [['轩辕鼓', D(['shusi', 2], ['lili', 2], ['qd_jigu', 2], ['qd_lvguan', 2], ['wuluo', 2], ['qd_gujiao', 2], ['qd_jinglei', 2], ['qd_pili', 2], 'qd_xuanyuangu', 'leishou', ['qd_kuigu', 2], ['dangkang', 2], ['haozhi', 2], ['xiaoyang', 2], 'qd_zhentian', 'leishen', ['zhunv', 2])],
+         ['雷鼓阵', D(['haozhi', 2], 'leishou', ['qd_guzhen', 2], ['qd_minggu', 2], ['dangkang', 2], ['xuangui', 2], ['wuluo', 2], ['lili', 2], 'xiageng', 'leishen', 'qd_pili', ['qd_jigu', 2], ['qd_lvguan', 2], ['qd_jinglei', 2], 'qd_zhentian', 'luwu', 'kui', ['xiaoyang', 2], 'zhunv')]],
+    wu: [['禹王锸', D(['zhangfu', 2], ['xiniu', 2], ['qd_zhengzhao', 2], ['qd_xirang', 2], ['qd_zhucheng', 2], 'qd_jueji', 'qd_yuwangcha', ['qd_ganqi', 2], 'qd_qingtongge', 'zaochi', ['qd_zhan', 2], ['qd_hengsao', 2], ['qd_dianjiang', 2], ['qd_aozhan', 2], ['dangkang', 2], ['xuangui', 2], 'daren', 'luwu')],
+         ['穷奇收割', D(['qd_aozhan', 2], 'qiongqi', ['yibi', 2], 'weichen', ['qd_zhan', 2], ['rushou', 2], ['qd_hengsao', 2], 'tulou', ['qd_dianjiang', 2], ['si', 2], ['xiniu', 2], ['qd_qingtongge', 2], ['zhuyan', 2], ['qd_ganqi', 1], 'xingtian', ['dangkang', 2], 'chiyou', 'zaochi', 'qd_jueji')]],
   };
 
   /* ---------- 冒险首领（第一版的五章，改成新规则） ---------- */

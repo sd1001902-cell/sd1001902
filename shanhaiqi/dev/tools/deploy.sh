@@ -15,6 +15,7 @@ for f in tools/*.py; do sed "s#os.path.join(HERE, '..', 'dist', 'index.html')#os
 [ -f README_dev.md ] && cp README_dev.md $R/dev/README.md
 cd /home/claude/sd1001902 && git add -A shanhaiqi
 printf '%s\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HFCwjiVRQF4puqHUrFidEf\n' "$1" "${2:-}" | git commit -q -F -
+git fetch -q origin && git rebase -q origin/main   # 别的会话（一刀斩等）也往这个仓库推，先接上再推
 git -c push.negotiate=true push origin HEAD:main 2>&1 | tail -1
 SZ=$(wc -c < $R/index.html); B=https://sd1001902-cell.github.io/sd1001902/shanhaiqi
 for i in $(seq 1 12); do sleep 25; curl -s "$B/?v=$RANDOM" -o /tmp/live.html; if [ "$(wc -c < /tmp/live.html)" = "$SZ" ]; then echo "live $SZ"; exit 0; fi; done; echo "not live yet ($SZ)"
