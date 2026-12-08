@@ -47,7 +47,7 @@ const DUELUI = (() => {
     const el = $('#duel'); el.classList.add('on'); el.style.setProperty('--bg', `url(${SCN3.url('chap', 390, 844, { ci: CI, pts: Array.from({ length: 10 }, (_, j) => [.5, .9 - j * .078]) })})`);
     MUS = 'boss'; tune && tune(); draw(); if (G.cur === 1) aiTurn(); else banner('你先手');
   }
-  function sizes() { const h = innerHeight, cw = Math.max(46, Math.min(66, Math.floor((h - 318) / 6.3))); document.querySelector('#duel').style.setProperty('--cw', cw + 'px'); return cw; }
+  function sizes() { const h = innerHeight, cw = Math.max(46, Math.min(74, Math.floor((h - 318) / 6.3))); document.querySelector('#duel').style.setProperty('--cw', cw + 'px'); return cw; }
   const minHTML = (m, side, cls = '') => { const c = DUEL.C[m.cid], kw = KWN.filter(([k]) => m.kw[k]).map(([, t, b]) => `<i style="background:${b}">${t}</i>`).join(''), st = Object.keys(STN).filter(k => m.st[k]).map(k => `<i style="background:${STN[k][1]}">${STN[k][0]}${m.st[k] > 1 ? m.st[k] : ''}</i>`).join('');
     return `<button class="dq${cls}" data-d="m" data-u="${m.uid}"><img src="${cardURL3(art(m.cid))}" alt="${cname(m.cid)}"><span class="kw">${kw}</span><span class="st">${st}</span><b class="a${m.atk > c.atk ? ' up' : m.atk < c.atk ? ' dn' : ''}">${m.atk}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`; };
   function boardHTML(s) {
@@ -69,7 +69,7 @@ const DUELUI = (() => {
     if (!INFO) return G.cur === 0 ? `<span class="dhint">${SEL ? (SEL.kind === 'cell' ? '点一个亮着的空格放下去' : '点一个红框的目标') : '点手牌出牌，点自己发亮的随从去打'}</span>` : '<span class="dhint">对面在想……</span>';
     if (INFO.pw != null) { const H = DUEL.H[G.P[INFO.pw].hero]; return `<b>${INFO.ult ? '大招「' + H.ult[0] + '」' : '主将技「' + H.pw[0] + '」 ' + H.pw[1] + ' 符力'}</b>${INFO.ult ? H.ult[1] : H.pw[3]}`; }
     const c = DUEL.C[INFO.cid], m = INFO.u && DUEL.byUid(G, INFO.u);
-    return `<b>${cname(INFO.cid)}</b><i class="ic">${c.cost}</i>${c.kind === 'm' ? `<i class="ia">${m ? m.atk : c.atk}</i><i class="ih">${m ? m.hp : c.hp}</i>` : '<i class="is">法术</i>'}${c.txt || '没有别的本事。'}${m && (m.st.burn || m.st.du || m.st.frz || m.st.stun) ? `　<span class="dst">${Object.keys(STN).filter(k => m.st[k]).map(k => STN[k][0] + (m.st[k] > 1 ? m.st[k] : '')).join(' ')}</span>` : ''}`;
+    return `<b>${cname(INFO.cid)}</b><i class="ic">${c.cost}</i>${c.kind === 'm' ? `<i class="ia">${m ? m.atk : c.atk}</i><i class="ih">${m ? m.hp : c.hp}</i>` : '<i class="is">法术</i>'}${c.txt || '没有别的本事。'}${m && (m.st.burn || m.st.du || m.st.frz || m.st.stun) ? `　<span class="dst">${Object.keys(STN).filter(k => m.st[k]).map(k => STN[k][0] + (m.st[k] > 1 ? m.st[k] : '')).join(' ')}</span>` : ''}${SEL && SEL.i != null && G.cur === 0 ? `　<span class="dhint">${{ cell: '点亮着的空格放下', cellTg: '再点一个红框的目标', tg: '点一个红框的目标', cast: '再点这张牌打出' }[SEL.kind] || ''}</span>` : SEL && SEL.kind === 'atk' && INFO.u === SEL.u ? '　<span class="dhint">点一个红框的去打</span>' : ''}`;
   }
   function draw() {
     if (!G) return; sizes(); const P = G.P[0], O = G.P[1], H = DUEL.H[P.hero], my = G.cur === 0 && !BUSY && G.over == null;
@@ -77,7 +77,7 @@ const DUELUI = (() => {
     $('#duel').innerHTML = `<div class="dbg"></div><div class="dwrap">
       <div class="dtop">${heroHTML(1)}<div class="dfo"><span class="dhb">${Array.from({ length: O.hand.length }, () => '<i></i>').join('')}</span><span class="drg s"><i style="--p:${O.rage}"></i>${DUEL.H[O.hero].ult[0]}</span><button class="hb" data-d="quit">认输</button></div></div>
       <div class="dbd foe">${boardHTML(1)}</div><div class="dmid"><i></i><span>${G.cur === 0 ? '你的回合' : '对面的回合'} · 第 ${Math.ceil(G.t / 2)} 轮</span><i></i></div><div class="dbd me">${boardHTML(0)}</div>
-      <div class="dme">${heroHTML(0)}<div class="dbtn"><button class="dpwb${pwOk ? ' ok' : ''}${SEL && SEL.kind === 'pw' ? ' sel' : ''}" data-d="pw"><b>${H.pw[0]}</b><small>${H.pw[1]}</small></button><button class="dult${ultOk ? ' ok' : ''}" data-d="ult" style="--p:${P.rage}"><b>${H.ult[0]}</b></button><button class="btn red dend${my && !hasMoves() ? ' hot' : ''}" data-d="end" ${my ? '' : 'disabled'}>结束回合</button></div></div>
+      <div class="dme">${heroHTML(0)}<div class="dbtn"><button class="dpwb${pwOk ? ' ok' : ''}${SEL && SEL.kind === 'pw' ? ' sel' : ''}" data-d="pw"><b>${H.pw[0]}</b><small>${H.pw[1]}</small></button><button class="dult${ultOk ? ' ok' : ''}" data-d="ult" style="--p:${P.rage}"><b>${H.ult[0].length > 2 ? H.ult[0].slice(0, Math.ceil(H.ult[0].length / 2)) + '<br>' + H.ult[0].slice(Math.ceil(H.ult[0].length / 2)) : H.ult[0]}</b></button><button class="btn red dend${my && !hasMoves() ? ' hot' : ''}" data-d="end" ${my ? '' : 'disabled'}>结束回合</button></div></div>
       <div class="dinfo">${infoHTML()}</div>
       <div class="dhand">${P.hand.map((c, i) => cardHTML(c, i, P.hand.length)).join('')}</div><div class="dfx"></div></div>`;
   }
@@ -146,9 +146,9 @@ const DUELUI = (() => {
     if (BUSY || G.cur !== 0 || G.over != null) { if (k === 'm') { const m = DUEL.byUid(G, +d.u); if (m) { INFO = { cid: m.cid, u: m.uid }; draw(); } } return; }
     SND.play('tap');
     if (k === 'end') { SEL = null; INFO = null; step({ t: 'end' }).then(() => { if (G && G.cur === 1) aiTurn(); }); return; }
-    if (k === 'card') { const i = +d.i, cid = G.P[0].hand[i], c = DUEL.C[cid]; INFO = { cid }; if (SEL && SEL.i === i) { SEL = null; return draw(); }
+    if (k === 'card') { const i = +d.i, cid = G.P[0].hand[i], c = DUEL.C[cid]; INFO = { cid }; if (SEL && SEL.i === i) { const s0 = SEL; SEL = null; if (s0.kind === 'cast' && DUEL.canPlay(G, i)) return step({ t: 'play', i }); return draw(); }
       if (!DUEL.canPlay(G, i)) { SEL = null; return draw(); }
-      if (c.kind === 'm') SEL = { kind: 'cell', i }; else if (c.tgt) SEL = { kind: 'tg', i }; else { SEL = null; return step({ t: 'play', i }); }
+      if (c.kind === 'm') SEL = { kind: 'cell', i }; else if (c.tgt) SEL = { kind: 'tg', i }; else SEL = { kind: 'cast', i };
       return draw(); }
     if (k === 'cell' && SEL && SEL.kind === 'cell') { const c = DUEL.C[G.P[0].hand[SEL.i]], cell = +d.c; if (c.tgt && (DUEL.targetsFor(G, 0, c.tgt) || []).length) { SEL = { kind: 'cellTg', i: SEL.i, cell }; INFO = { cid: G.P[0].hand[SEL.i] }; draw(); return; } const i = SEL.i; SEL = null; return step({ t: 'play', i, cell }); }
     if (k === 'pw') { INFO = { pw: 0 }; if (!DUEL.canPower(G)) { SEL = null; return draw(); } const pw = DUEL.H[G.P[0].hero].pw; if (SEL && SEL.kind === 'pw') { SEL = null; return draw(); } if (pw[2]) { SEL = { kind: 'pw' }; return draw(); } return step({ t: 'pw' }); }

@@ -24,14 +24,16 @@ async def main():
                     await pg.wait_for_timeout(250)
                     if await tap('.de.dpl'): did=True; log.append('play')
                     elif await tap('.dq.tg, .dhero.tg'): did=True; log.append('spell')
-                    elif await pg.evaluate("!!document.querySelector('.dc.sel')"): await tap('.dc.sel'); log.append('unsel')
+                    elif await pg.evaluate("!!document.querySelector('.dc.sel')"): await tap('.dc.sel'); did=True; log.append('cast')
                     else: did=True; log.append('instant')
                     await pg.wait_for_timeout(900)
                 if not did and await tap('.dbd.me .dq.can'):
                     await pg.wait_for_timeout(200)
                     if await tap('.dhero.tg') or await tap('.dq.tg'): did=True; log.append('atk'); await pg.wait_for_timeout(1000)
                 if not did: break
-            await pg.click('[data-d=end]'); await pg.wait_for_timeout(500)
+            await pg.wait_for_function('DUELUI.G.over!=null || !document.querySelector(".dend[disabled]")', timeout=30000)
+            if await pg.evaluate('DUELUI.G.over!=null'): break
+            await tap('[data-d=end]'); await pg.wait_for_timeout(500)
         await pg.wait_for_timeout(3000); 
         print(' '.join(log)[:400])
         print(await pg.evaluate("(()=>{const G=DUELUI.G;return 'turn '+G.t+' hp '+G.P[0].hp+':'+G.P[1].hp+' over '+G.over+' duel '+JSON.stringify(S.duel)+' fu '+S.fu})()"))
