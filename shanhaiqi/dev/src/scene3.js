@@ -139,6 +139,13 @@ const SCN3 = (() => {
       c.strokeStyle = '#080403'; c.lineCap = 'round'; for (const [fx, a, L] of [[.1, -1.25, 30], [.2, -1.75, 22], [.84, -1.85, 28], [.93, -1.3, 20]]) { const x0 = W * fx, y0 = H * .99; c.lineWidth = 1.6 * u; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + Math.cos(a) * L * u, y0 + Math.sin(a) * L * u); c.stroke(); }
     },
     // 演武场：一座台，台上一面鼓，两边两杆旗，一朱一青
+    // 契斗：一张漆案，上面扇开三张牌（金乌、烛龙、夔），左右两摞牌背
+    duel() {
+      c.fillStyle = lgrad(0, 0, 0, H, [[0, '#1a0e08'], [1, '#3a1a10']]); c.fillRect(0, 0, W, H); glow(W * .5, H * .55, H * .9, 'rgba(184,50,31,.35)');
+      c.strokeStyle = 'rgba(239,213,140,.35)'; c.lineWidth = 1; c.strokeRect(6, 6, W - 12, H - 12);
+      const ch = H * .74, cw = ch * CARD_W / CARD_H; [['zhulong', -1], ['jinwu', 0], ['kui', 1]].forEach(([k, i]) => { c.save(); c.translate(W * .5 + i * cw * .62, H * .6); c.rotate(i * .2); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 12; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); });
+      for (const sd of [-1, 1]) for (let j = 0; j < 4; j++) { const x = W * .5 + sd * (W * .36) - cw * .3, y = H * .36 - j * 2; c.fillStyle = lgrad(x, y, x + cw * .6, y + ch * .6, [[0, '#7c2014'], [1, '#3a0e08']]); c.fillRect(x, y, cw * .6, ch * .6); c.strokeStyle = '#c9a24b'; c.strokeRect(x + .5, y + .5, cw * .6 - 1, ch * .6 - 1); }
+    },
     arena() {
       c.fillStyle = lgrad(0, 0, 0, H, [[0, '#0e2733'], [.34, '#2a6a80'], [.62, '#d9b27a'], [1, '#f0dcae']]); c.fillRect(0, 0, W, H); stars(16, H * .2, 6);
       const cx = W * .5, r = rng(41), tw = Math.min(W * .47, 122 * u), y0 = H * .62, y1 = H * .8;

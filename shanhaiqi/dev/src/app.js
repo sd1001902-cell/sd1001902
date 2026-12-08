@@ -143,21 +143,22 @@ const CH_MODES = [
   ['raid', '伐', '讨伐凶神', () => `${raidStage().n} · 剩 ${S.raid.left} 次`, RAID_OPEN, () => S.raid.left > 0],
   ['arena', '武', '演武场', () => `${ARENA_N[arenaTier(S.arena.r)]} ${S.arena.r} 分 · 剩 ${S.arena.left} 场`, ARENA_OPEN, () => S.arena.left > 0],
   ['rogue', '游', '山海游', () => !S.rogue || S.rogue.day !== S.day ? '每天一趟 · 还没出发' : S.rogue.over ? '今天这一趟走完了' : `走到第 ${S.rogue.node + 1} / ${ROGUE_N} 场`, ROGUE_OPEN, () => !S.rogue || S.rogue.day !== S.day || !S.rogue.over],
+  ['duel', '斗', '契斗', () => `卡牌对战 · 山海冒险 ${(S.duel && S.duel.adv) || 0}/5`, 10, () => 0],
 ];
 const chOpenTxt = n => n % 10 ? `主线打过「${mainStage(n - 1).code}」以后开` : `打过${CH3[n / 10 - 1].n}的首领后开`;
 // 挑战各处的画要的参数：爬到哪、今天榜上是谁、今天的凶神是谁、山海游走到第几场
 const chArt = { tower: () => ({ p: Math.floor(S.tower / TOWER_N * 10) / 10 }), abyss: () => ({ p: Math.min(1, Math.floor(S.abyss / 6) * 6 / 108) }), bounty: () => ({ ks: [0, 1, 2].map(i => bountyStage(i).team[0].k), done: S.bounty.map(x => x ? 1 : 0) }), land: () => ({}), soul: () => ({}),
-  raid: () => ({ k: raidStage().team[0].k }), arena: () => ({}), rogue: () => S.rogue && S.rogue.day === S.day ? { n: S.rogue.over === 2 ? ROGUE_N : S.rogue.node } : {} };
+  raid: () => ({ k: raidStage().team[0].k }), arena: () => ({}), duel: () => ({}), rogue: () => S.rogue && S.rogue.day === S.day ? { n: S.rogue.over === 2 ? ROGUE_N : S.rogue.node } : {} };
 // 各玩法页顶上的横幅：一幅画，左下名字，右下一个大数
 // 画照屏幕的大小画：高的屏幕横幅高一点，牌子也照实际的格子大小画，不靠裁
-const chBH = () => innerHeight >= 780 ? 210 : innerHeight >= 690 ? 170 : 124, chBW = () => Math.round(Math.min(480, innerWidth - 20) / 10) * 10, chTW = () => Math.round((Math.min(480, innerWidth) - 29) / 2 / 4) * 4, chTH = () => Math.max(84, Math.round((innerHeight - 208) / 4 / 4) * 4);
+const chBH = () => innerHeight >= 780 ? 210 : innerHeight >= 690 ? 170 : 124, chBW = () => Math.round(Math.min(480, innerWidth - 20) / 10) * 10, chTW = () => Math.round((Math.min(480, innerWidth) - 29) / 2 / 4) * 4, chTH = () => Math.max(84, Math.round((innerHeight - 208) / Math.ceil(CH_MODES.length / 2) / 4) * 4);
 const chBan = (k, name, sub, big) => `<div class="chb" style="height:${chBH()}px;background-image:url(${SCN3.url(k, chBW(), chBH(), chArt[k]())})"><span><b>${name}</b><small>${sub}</small></span>${big ? `<u>${big}</u>` : ''}</div>`;
 // 接下来几层：一层一个头像，首领描红、精英描金
 const nextStrip = (fn, from, n) => `<div class="nxs">${Array.from({ length: n }, (_, i) => { const st = fn(from + i); return `<span class="${st.boss ? 'b' : st.elite ? 'e' : ''}"><img src="${tokenURL3(st.team[0].k, 1)}" alt=""><i>${from + i + 1}</i></span>`; }).join('')}</div>`;
 function pageChal(m) {
   const M = CH_MODES.find(x => x[0] === CHT);
   if (!M || S.main < M[4]) { CHT = null;
-    m.innerHTML = `<div class="page chm"><div class="h1">挑战 <small>主线之外能一直打的</small></div><div class="mts">${CH_MODES.map(([k, ch, n, sub, need, red]) => { const ok = S.main >= need; return `<button class="mt${ok ? '' : ' no'}" data-a="cht" data-k="${k}" ${ok ? '' : 'disabled'} style="background-image:url(${SCN3.url(k, chTW(), chTH(), ok ? chArt[k]() : {})})"><b>${n}</b><small>${ok ? sub() : chOpenTxt(need)}</small>${ok && red() ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div></div>`; return; }
+    m.innerHTML = `<div class="page chm"><div class="h1">挑战 <small>主线之外能一直打的</small></div><div class="mts">${CH_MODES.map(([k, ch, n, sub, need, red]) => { const ok = S.main >= need; return `<button class="mt${ok ? '' : ' no'}" data-a="cht" data-k="${k}" ${ok ? '' : 'disabled'} style="background-image:url(${SCN3.url(k, k === 'duel' ? chTW() * 2 + 8 : chTW(), chTH(), ok ? chArt[k]() : {})})"><b>${n}</b><small>${ok ? sub() : chOpenTxt(need)}</small>${ok && red() ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div></div>`; return; }
   const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, as = abyssStage(S.abyss), auto = (k, n) => `<div class="acts ac1"><button class="btn red" data-a="autoclimb" data-k="${k}">${n}<small>赢了接着打，输了才停</small></button></div>`;
   const body = CHT === 'tower' ? `${chBan('tower', '不周山', `${cnNum(TOWER_N)}层 · 每十层一个首领`, `${S.tower}<s>层</s>`)}
     ${ts ? stgHTML(ts, 'tower', '', 2) + auto('tower', '自动爬塔') + nextStrip(towerStage, S.tower, Math.min(8, TOWER_N - S.tower)) : `<div class="tip">${cnNum(TOWER_N)}层都登顶了</div>`}
@@ -168,7 +169,7 @@ function pageChal(m) {
     : CHT === 'bounty' ? `<div class="h1">悬赏 <small>每天三张榜，过了零点换新的</small></div>
     <div class="bts">${[0, 1, 2].map(i => { const b = bountyStage(i), k = b.team[0].k, dn = S.bounty[i]; return `<button class="bt${dn ? ' done' : ''}" data-a="bounty" data-i="${i}" aria-label="${BK[k].n}"><span class="card" style="background-image:url(${cardURL3(k)})"></span><em>${['易', '中', '难'][i]}</em><b>${BK[k].n}</b><small>${b.lv} 级</small><small class="rw2">灵符 +${b.rew.fu}${b.star ? ' · 御魂' : ''}</small>${dn ? '<u>已揭</u>' : ''}</button>`; }).join('')}</div>
     <div class="tip" style="margin-top:12px">榜上的首领是从你打过的章节里挑的。当天可以反复打，赏只给一次。</div>`
-    : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
+    : CHT === 'duel' ? DUELUI.page() : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
     : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
     <div class="lgs">${MAT_K.map(mk => { const L = S.land[mk], hl = HELL_ON && L >= 10, h = S.hell[mk]; return `<div class="lg${hl ? ' hl' : ''}"><div class="lgp" style="background-image:url(${SCN3.url('land', 170, 112, hl ? { mk, hell: 1 } : { mk })})">${hl ? `<em>${HELL3[mk].n}</em>` : ''}<b>${LAND3[mk][0]}</b><small><i style="background:${MAT_C[mk]}"></i>${MAT_N[mk]} ${S.mats[mk]}${hl ? `　精 ${S.rare[mk]}` : ''}</small><u>${hl ? (h ? '炼狱 ' + h + ' 层' : '炼狱开了') : L ? '到第 ' + L + ' 层' : '还没进过'}</u></div><p class="lgr">${hl ? HELL3[mk].rule : HELL_ON ? '打通十层开炼狱' : '掉' + MAT_N[mk]}</p><div class="lgb"><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && (hl ? h < HELL_N : L < 10) ? '' : 'disabled'}>${hl ? (h < HELL_N ? '炼狱' + cnNum(h + 1) + '层' : '炼狱通了') : L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div></div>`; }).join('')}</div>${HELL_ON ? `<div class="tip" style="margin-top:9px">普通十层打通的那一处会开<b>炼狱</b>十层：材料掉得多，另外掉「精」——技能三级往上升要用。四处各有一条规矩，写在图下面。</div>` : ''}`;
   m.innerHTML = `<div class="page chp">${body}</div><button class="hb chx" data-a="cht" data-k="">返回</button>`;   // 返回放右上角：和布阵页的返回一个地方（原来一个右下一个右上）

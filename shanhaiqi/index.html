@@ -236,6 +236,7 @@ button:disabled{cursor:default}
 /* 挑战页：八块牌子，一块一幅画，名字压在画的下沿 */
 .page.chm{display:flex;flex-direction:column;overflow:hidden}
 .mts{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:9px}
+.mt[data-k=duel]{grid-column:span 2}
 .mt{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;background:#120d0a center/cover no-repeat;border:1px solid var(--jinD);box-shadow:inset 0 0 0 2px #120d0a,0 3px 8px #0008}
 .mt b{position:absolute;left:6px;top:6px;padding:7px 3px 6px;writing-mode:vertical-rl;font:19px/1.2 var(--T);font-weight:400;letter-spacing:1px;color:#fff3d6;background:var(--zhu);box-shadow:inset 0 0 0 1px var(--jinL),0 2px 6px #000a}
 .mt small{display:block;padding:14px 8px 5px;font-size:10.5px;line-height:1.3;color:#f0e2c0;background:linear-gradient(rgba(18,13,10,0),rgba(18,13,10,.88) 62%)}
@@ -345,10 +346,133 @@ button:disabled{cursor:default}
 .bdw{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(201,162,75,.25)}.bdw span{flex:1;font-size:11px;line-height:1.5;color:var(--mute)}.bdw .bm{flex:none;width:56px}
 .bm.no img{filter:grayscale(1) brightness(.5)}.bm.no small{color:var(--mute)}.bm.in{border-color:var(--jinL);box-shadow:0 0 6px rgba(239,213,140,.4)}
 .bzn i.bd{background:var(--jinD);color:#fff3d6}.pv small.bd{color:var(--jinL)}.bzh small em{font:13px var(--T);font-style:normal;color:var(--jinL)}
+
+/* ---------- 契斗 ---------- */
+#duel{position:absolute;inset:0;z-index:42;display:none;background:#0c0907;overflow:hidden;--cw:60px}
+#duel.on{display:block}
+.dbg{position:absolute;inset:0;background:var(--bg) center/cover}
+.dbg{filter:blur(1.5px) saturate(.75)}
+.dbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,10,6,.82),rgba(16,10,6,.6) 26%,rgba(16,10,6,.6) 58%,rgba(16,10,6,.9))}
+.dwrap{position:relative;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.dtop,.dme{display:flex;align-items:center;gap:8px;padding:6px 12px}
+.dhero{position:relative;flex:none;width:46px;height:46px;border-radius:50%;padding:0;border:2px solid #4fb08a;background:none;box-shadow:0 0 8px rgba(79,176,138,.4)}
+.dtop .dhero{border-color:#b8321f;box-shadow:0 0 8px rgba(184,50,31,.5)}
+.dhero img{width:100%;height:100%;border-radius:50%;display:block}
+.dhero b{position:absolute;right:-8px;bottom:-5px;min-width:24px;height:21px;padding:0 3px;border-radius:11px;background:#7c2014;border:1.5px solid #efd58c;color:#fff;font:700 13px/18px Georgia}
+.dhero.tg{box-shadow:0 0 0 3px #de5d3e,0 0 14px #de5d3e}
+.dhero.kick{animation:dkick .25s}
+.dhn b{display:block;font:15px/1.15 var(--T);color:#efd58c;font-weight:400}
+.dmana{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:3px}
+.dmana i{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:rgba(31,100,128,.28);border:1px solid rgba(239,213,140,.55)}
+.dmana i.on{background:linear-gradient(#6ac0e0,#1f6480)}
+.dmana em{font:11px Georgia;color:#9ad0e8;font-style:normal;margin-left:3px}
+.dfo{margin-left:auto;display:flex;align-items:center;gap:8px}
+.dhb i{display:inline-block;width:9px;height:14px;margin-left:2px;border-radius:2px;background:linear-gradient(135deg,#7c2014,#3a0e08);border:1px solid #c9a24b}
+.drg{font:11px var(--T);color:#efd58c;display:flex;align-items:center;gap:3px}
+.drg i{width:16px;height:16px;border-radius:50%;background:conic-gradient(#de5d3e calc(var(--p)*1%),rgba(0,0,0,.45) 0);border:1px solid rgba(239,213,140,.5)}
+.dbd{display:flex;flex-direction:column;gap:calc(var(--cw)*.14);padding:3px 0}
+.drow{display:flex;justify-content:center;gap:calc(var(--cw)*.24)}
+.dq,.de{position:relative;flex:none;width:var(--cw);height:calc(var(--cw)*1.41);padding:0;border:0;background:none;border-radius:4px;transition:transform .15s}
+.de{border:1px dashed rgba(239,213,140,.18)}
+.de.dpl{border:1.5px solid #4fb08a;background:rgba(79,176,138,.16)}
+.dq img{width:100%;height:100%;display:block;border-radius:4px;box-shadow:0 3px 6px #000a}
+.dq.can img{box-shadow:0 0 0 2px #4fb08a,0 3px 6px #000a}
+.dq.sel{transform:translateY(-6px)}
+.dq.sel img{box-shadow:0 0 0 2px #efd58c,0 0 12px #efd58c}
+.dq.tg img{box-shadow:0 0 0 2.5px #de5d3e,0 0 12px #de5d3e}
+.dq.zz img{filter:brightness(.82)}
+.dq b.a,.dq b.h,.dc b.a,.dc b.h{position:absolute;bottom:-6px;width:20px;height:20px;border-radius:50%;border:1.5px solid #efd58c;color:#fff;font:700 12px/17px Georgia;text-align:center;text-shadow:0 1px 1px #000}
+.dq b.a,.dc b.a{left:-5px;background:#a87a28}
+.dq b.h,.dc b.h{right:-5px;background:#7c2014}
+.dq b.a.up,.dq b.h.up{color:#a8f0b8}
+.dq b.a.dn,.dq b.h.hurt{color:#ffb0a0}
+.dq .kw{position:absolute;top:-7px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.dq .st{position:absolute;top:24%;left:-4px;display:flex;flex-direction:column;gap:2px}
+.dq .kw i,.dq .st i{font:normal 9px/14px var(--T);min-width:14px;height:14px;padding:0 2px;border-radius:7px;color:#fff;box-shadow:0 1px 2px #000;text-align:center}
+.dq.dying{opacity:0;transform:scale(.8);transition:all .25s}
+.dq.kick{animation:dkick .25s}
+@keyframes dkick{30%{transform:translateX(-3px)}60%{transform:translateX(3px)}}
+.dq.new{animation:dnew .3s}
+@keyframes dnew{from{transform:scale(1.25);opacity:0}}
+.dq.zap img{box-shadow:0 0 0 2px #c8b8ff,0 0 14px #9a88e8}
+.dmid{display:flex;align-items:center;gap:6px;margin:1px 16px}
+.dmid i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#b8321f,transparent)}
+.dmid span{font:11px var(--T);color:#de9a7a}
+.dbtn{margin-left:auto;display:flex;align-items:center;gap:7px}
+.dpwb,.dult{position:relative;flex:none;width:44px;height:44px;border-radius:50%;padding:0;border:2px solid rgba(239,213,140,.35);background:#2a1a10;color:#8a7a62;font:13px/1 var(--T)}
+.dpwb.ok{border-color:#efd58c;background:radial-gradient(#f0a050,#8a2a10);color:#fff3d6}
+.dpwb.sel{box-shadow:0 0 0 2px #efd58c,0 0 12px #efd58c}
+.dpwb small{position:absolute;left:-5px;top:-5px;width:17px;height:17px;border-radius:50%;background:#1f6480;border:1px solid #efd58c;color:#fff;font:700 10px/15px Georgia}
+.dult{background:conic-gradient(#de5d3e calc(var(--p)*1%),#1a120c 0)}
+.dult b{display:block;margin:4px;width:32px;height:32px;line-height:32px;border-radius:50%;background:#2a1410;color:#cdb48a;font-size:11px;font-weight:400}
+.dult.ok{border-color:#efd58c;box-shadow:0 0 10px #de5d3e}
+.dult.ok b{color:#efd58c}
+.dend{height:40px;padding:0 12px;font-size:15px}
+.dend.hot{box-shadow:0 0 0 2px #efd58c,0 0 12px rgba(239,213,140,.6)}
+.dend[disabled]{opacity:.55}
+.dinfo{min-height:36px;margin:2px 10px 0;padding:5px 8px;font:12px/1.4 var(--B);color:#eadfc6;background:rgba(12,9,7,.62);border:1px solid rgba(201,162,75,.35)}
+.dinfo b{font:14px var(--T);color:#efd58c;margin-right:6px;font-weight:400}
+.dinfo i{display:inline-block;min-width:17px;height:17px;margin-right:4px;padding:0 3px;border-radius:9px;font:700 11px/17px Georgia;color:#fff;text-align:center;font-style:normal}
+.dinfo .ic{background:#1f6480}.dinfo .ia{background:#a87a28}.dinfo .ih{background:#7c2014}.dinfo .is{background:#5b3f86;font:11px/17px var(--T)}
+.dinfo .dhint{color:#a8967a}
+.dinfo .dst{color:#de9a7a}
+.dhand{position:relative;flex:1;min-height:calc(var(--cw)*1.7);display:flex;justify-content:center;align-items:flex-start;padding:12px 10px 0}
+.dc{position:relative;flex:none;width:calc(var(--cw)*1.1);height:calc(var(--cw)*1.55);margin:0 calc(var(--cw)*-.14);padding:0;border:0;background:none;transform-origin:50% 130%;transition:transform .15s}
+.dc img{width:100%;height:100%;display:block;border-radius:5px;box-shadow:0 4px 10px #000c;filter:brightness(.62) saturate(.8)}
+.dc.ok img,.dc.ok .spf{filter:none}
+.dc.ok img{box-shadow:0 0 0 2px #4fb08a,0 4px 10px #000c}
+.dc.sel{z-index:3}
+.dc.sel img,.dc.sel .spf{box-shadow:0 0 0 2px #efd58c,0 0 14px #efd58c}
+.dc i.cost{position:absolute;left:-6px;top:-7px;width:22px;height:22px;font:700 13px/22px Georgia;color:#fff;font-style:normal;text-align:center;z-index:1}
+.dc i.cost::before{content:"";position:absolute;inset:1px;z-index:-1;transform:rotate(45deg);background:linear-gradient(#3f93b4,#1f4a70);border:1.5px solid #efd58c}
+.spf{display:block;width:100%;height:100%;border-radius:45% 45% 6px 6px/28% 28% 6px 6px;border:2px solid #c9a24b;background:#e6d6b2 center 32%/128% no-repeat;box-shadow:0 4px 10px #000c;filter:brightness(.62) saturate(.8)}
+.dc.sp em,.dshow em{position:absolute;left:0;right:0;bottom:7px;font:13px var(--T);color:#fff3d6;text-shadow:0 0 3px #000,0 0 4px #000;font-style:normal;text-align:center}
+.dfx{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:8}
+.dban{position:absolute;top:44%;padding:8px 26px;background:linear-gradient(90deg,transparent,rgba(124,32,20,.92) 20%,rgba(124,32,20,.92) 80%,transparent);text-align:center;animation:dban 1.1s forwards}
+.dban b{display:block;font:24px var(--T);color:#fff3d6;font-weight:400}
+.dban small{font:11px var(--B);color:#efd58c}
+@keyframes dban{0%{opacity:0;transform:scaleX(.6)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.dshow{position:absolute;top:30%;width:calc(var(--cw)*1.9);height:calc(var(--cw)*2.68);animation:dshow .9s forwards}
+.dshow img,.dshow .spf{width:100%;height:100%;filter:none;border-radius:7px}
+.dshow small{position:absolute;left:-30px;right:-30px;top:calc(100% + 6px);font:12px/1.35 var(--B);color:#eadfc6;text-align:center;text-shadow:0 0 3px #000}
+@keyframes dshow{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.dnum{position:fixed;z-index:60;transform:translate(-50%,-50%);font:700 18px Georgia;text-shadow:0 2px 3px #000,0 0 2px #000;pointer-events:none;white-space:nowrap;animation:dnum .9s forwards}
+.dnum.big{font-size:24px}
+@keyframes dnum{0%{opacity:1;transform:translate(-50%,-40%)}100%{opacity:0;transform:translate(-50%,-160%)}}
+.dsun{position:fixed;z-index:60;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:radial-gradient(#fff3d0,#f09a3c);box-shadow:0 0 10px #f8d468;pointer-events:none;animation:dsun .45s forwards}
+@keyframes dsun{0%{transform:translateY(-140px) scale(.6);opacity:.3}100%{transform:none;opacity:1}}
+.dres{pointer-events:auto;width:78%;max-width:320px;padding:16px 14px 14px;text-align:center;background:linear-gradient(#e9dcbc,#d9c79c);border:1px solid #8a6a2a;box-shadow:0 0 0 4px #1b1511,0 10px 30px #000}
+.dres .big{display:inline-block;width:64px;height:64px;line-height:62px;font:44px/62px var(--T);color:#fff3d6;background:#b8321f;transform:rotate(-4deg);box-shadow:inset 0 0 0 3px #7c2014}
+.dres .big.lose{background:#3a2c22}
+.dres h4{margin:10px 0 6px;font:17px var(--T);color:#2a1f17;font-weight:400}
+.dres .btns{display:flex;gap:8px;margin-top:10px}
+.dres .btns .btn{flex:1}
+.davs{display:flex;flex-direction:column;gap:8px}
+.dav{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(12,9,7,.45);border:1px solid rgba(201,162,75,.35)}
+.dav.no{opacity:.5}
+.dav img{width:46px;height:46px;border-radius:50%;border:2px solid #b8321f}
+.dav div{flex:1;min-width:0}
+.dav b{display:block;font:16px var(--T);color:#efd58c;font-weight:400}
+.dav small{display:block;font:11px/1.35 var(--B);color:#a8967a}
+.dav small.drw{color:#efd58c}
+.dav .btn{flex:none;height:38px;padding:0 14px;font-size:15px}
+.dhs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.dh{padding:0;border:0;background:none;text-align:center}
+.dh img{width:100%;display:block;border-radius:4px;opacity:.75}
+.dh.on img{opacity:1;box-shadow:0 0 0 2px #efd58c,0 0 10px #efd58c}
+.dh small{font:11px var(--T);color:#a8967a}
+.dh.on small{color:#efd58c}
+.dpw{margin:10px 0 8px;padding:7px 9px;font:12px/1.5 var(--B);color:#eadfc6;background:rgba(12,9,7,.45);border:1px solid rgba(201,162,75,.35)}
+.dpw b{font:14px var(--T);color:#efd58c;margin-right:6px;font-weight:400}
+.dsg{margin:6px 0 0}
+.dck{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:70px}
+.dch{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 3px;font:12px var(--T);color:#eadfc6;background:rgba(12,9,7,.5);border:1px solid rgba(201,162,75,.3);border-radius:12px}
+.dch i{width:17px;height:17px;border-radius:50%;background:#1f6480;color:#fff;font:700 10px/17px Georgia;text-align:center;font-style:normal}
+.dch.sp{border-color:rgba(91,63,134,.7)}
 </style>
 </head>
 <body>
-<div id="app"><header id="top"></header><main id="main"></main><nav id="tabs"></nav><div id="sheet"></div><div id="bt"></div><div id="toast" role="status"></div></div>
+<div id="app"><header id="top"></header><main id="main"></main><nav id="tabs"></nav><div id="sheet"></div><div id="bt"></div><div id="duel"></div><div id="toast" role="status"></div></div>
 <script>
 'use strict';
 /* ===== core.js ===== */
@@ -5511,6 +5635,13 @@ const SCN3 = (() => {
       c.strokeStyle = '#080403'; c.lineCap = 'round'; for (const [fx, a, L] of [[.1, -1.25, 30], [.2, -1.75, 22], [.84, -1.85, 28], [.93, -1.3, 20]]) { const x0 = W * fx, y0 = H * .99; c.lineWidth = 1.6 * u; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + Math.cos(a) * L * u, y0 + Math.sin(a) * L * u); c.stroke(); }
     },
     // 演武场：一座台，台上一面鼓，两边两杆旗，一朱一青
+    // 契斗：一张漆案，上面扇开三张牌（金乌、烛龙、夔），左右两摞牌背
+    duel() {
+      c.fillStyle = lgrad(0, 0, 0, H, [[0, '#1a0e08'], [1, '#3a1a10']]); c.fillRect(0, 0, W, H); glow(W * .5, H * .55, H * .9, 'rgba(184,50,31,.35)');
+      c.strokeStyle = 'rgba(239,213,140,.35)'; c.lineWidth = 1; c.strokeRect(6, 6, W - 12, H - 12);
+      const ch = H * .74, cw = ch * CARD_W / CARD_H; [['zhulong', -1], ['jinwu', 0], ['kui', 1]].forEach(([k, i]) => { c.save(); c.translate(W * .5 + i * cw * .62, H * .6); c.rotate(i * .2); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 12; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); });
+      for (const sd of [-1, 1]) for (let j = 0; j < 4; j++) { const x = W * .5 + sd * (W * .36) - cw * .3, y = H * .36 - j * 2; c.fillStyle = lgrad(x, y, x + cw * .6, y + ch * .6, [[0, '#7c2014'], [1, '#3a0e08']]); c.fillRect(x, y, cw * .6, ch * .6); c.strokeStyle = '#c9a24b'; c.strokeRect(x + .5, y + .5, cw * .6 - 1, ch * .6 - 1); }
+    },
     arena() {
       c.fillStyle = lgrad(0, 0, 0, H, [[0, '#0e2733'], [.34, '#2a6a80'], [.62, '#d9b27a'], [1, '#f0dcae']]); c.fillRect(0, 0, W, H); stars(16, H * .2, 6);
       const cx = W * .5, r = rng(41), tw = Math.min(W * .47, 122 * u), y0 = H * .62, y1 = H * .8;
@@ -5700,6 +5831,542 @@ const BG3 = (() => {
   function hell() { c.fillStyle = lgrad(0, 0, 0, H, [[0, 'rgba(96,12,6,.55)'], [.5, 'rgba(52,9,5,.45)'], [1, 'rgba(18,5,3,.6)']]); c.fillRect(0, 0, W, H); for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(${240 - (i % 3) * 20},${120 + (i % 4) * 22},60,${.3 + r() * .4})`; c.beginPath(); c.arc(r() * W, r() * H, .6 + r() * 1.2, 0, TAU); c.fill(); } }
   function paint(sc, w, h) { W = w; H = h; sc = sc || { k: 'chap', ci: 0 }; r = rng(((sc.ci || 0) + 1) * 97 + (sc.k || '').length * 13); (P[sc.k] || chap)(sc); if (sc.hell && sc.k !== 'land') hell(); }
   return { paint };
+})();
+
+/* ===== duel.js ===== */
+/* ================= 契斗：炉石那样的卡牌对战（用户 12-09：「我还是想做成炉石类的」） =================
+   只管算，不碰画面：一局的状态 G 是纯数据（能 structuredClone），每一步把发生的事记进 G.ev，界面（duelui.js）一条条演；电脑也拿它来试走。
+   规矩：
+   - 双方 25 血（冒险里的首领另算），牌组 20 张；先手起手 3 张，后手 4 张外加一张「一符」（0 费：这回合符力 +1）。每回合抽一张，符力 1 涨到 10，手牌最多 8 张（多抽的烧掉）。牌抽光了再抽扣血，一次比一次多。
+   - 场地两排三格（格子 0～2 前排、3～5 后排，同一列上下对着）。前排挡着后排：近身的只能打对面前排，对面前排空了才能打后排和主将。
+     射：能打对面任何一只和主将，打过去对面不还手（对面也是射才还手）。袭：下场当回合就能动、能越过前排打随从（打不了主将；下场那一回合不能打主将）。
+     盾（嘲讽）：对面有盾，不管近身还是射都得先打盾。护：挡掉一次伤害。
+   - 主将：每回合一次主将技（多半 2 符力）；怒气满 100 放一次不花符力的大招（我方随从打出伤害、我方随从倒下都涨）。
+   - 状态：灼（回合开始按层数掉血，掉完少一层；对面有祝融就不减层、最多六层，没有最多三层）；鸩毒（回合开始掉「层数 + 已经少掉的血的一半」，不减层，最多五层）；
+     身上灼和鸩毒都有的，两样都多烧一半（鸩的天赋）；冰、晕：下一个自己的回合不能攻击；破：挨打多 1；疫：回合开始按层数掉血，不减层。 */
+const DUEL = (() => {
+  /* ---------------- 牌 ---------------- */
+  // 随从：[费, 攻, 血, 关键词, 说明, 钩子]。关键词：盾 护 袭 射 刺N 免N 风（一回合打两次） 三（打三次）
+  // 钩子：play(G, me, t) 登场（t 是选的目标）、tgt 登场要选什么目标、turn 自己回合开始、death 倒下、boost(G, me, t, dmg) 攻击前改伤害、after(G, me, t, killed) 攻击后、hurt(G, me, n, src) 挨打前改伤害、aura 场上一直有的
+  const C = {};
+  const M = (k, cost, atk, hp, kw, txt, hk = {}) => { C[k] = Object.assign({ k, kind: 'm', cost, atk, hp, kw: kw || '', txt }, hk); };
+  const S = (id, art, n, cost, txt, hk) => { C[id] = Object.assign({ k: id, art, n, kind: 's', cost, txt }, hk); };
+  /* 凡品 */
+  M('xingxing', 1, 2, 1, '袭', '袭');
+  M('lushu', 2, 1, 3, '', '每回合开始：血最少的友方随从回 2。', { turn(G, me) { const t = lowAlly(G, me.side); if (t) heal(G, t, 2, me); } });
+  M('guanguan', 2, 2, 2, '免9', '不会被冻、被晕。登场：晕一只敌方随从。', { tgt: 'foeMin', play(G, me, t) { if (t) stun(G, t); } });
+  M('lili', 2, 1, 4, '盾', '盾');
+  M('jufu', 2, 2, 2, '射', '射。登场：随机一只敌方随从受 1。', { play(G, me) { const t = rand(G, foeMins(G, me.side)); if (t) dmg(G, t, 1, me); } });
+  M('manman', 1, 1, 2, '', '登场：同一列的友方随从获得护。', { play(G, me) { const o = G.P[me.side].board[(me.cell + 3) % 6]; if (o) give(G, o, 'shield'); } });
+  M('tiangou', 1, 2, 1, '', '打有盾或护的随从多 1。', { boost: (G, me, t, n) => t.uid && (t.kw.taunt || t.kw.shield) ? n + 1 : n });
+  M('baiyuan', 2, 2, 2, '袭', '袭。攻击后目标攻击 -1。', { after(G, me, t) { if (t.uid && t.hp > 0) buff(G, t, -1, 0); } });
+  M('conglong', 3, 2, 4, '盾刺1', '盾。刺 1（打它的挨 1）。');
+  M('changyou', 3, 2, 3, '免2', '免控两次。登场：冻住一只敌方随从。', { tgt: 'foeMin', play(G, me, t) { if (t) freeze(G, t); } });
+  M('xibian', 2, 2, 3, '', '登场：同一列的友方随从免控一次。', { play(G, me) { const o = G.P[me.side].board[(me.cell + 3) % 6]; if (o) o.kw.ward = (o.kw.ward || 0) + 1; } });
+  M('shuima', 3, 3, 3, '', '攻击时冻住目标。', { after(G, me, t) { if (t.uid && t.hp > 0) freeze(G, t); } });
+  M('shusi', 3, 3, 2, '射', '射。打后排的随从多 1。', { boost: (G, me, t, n) => t.uid && t.cell > 2 ? n + 1 : n });
+  M('quru', 2, 2, 2, '射', '射。登场：一只敌方随从上一层灼。', { tgt: 'foeMin', play(G, me, t) { if (t) burn(G, t, 1, me.side); } });
+  M('lei', 2, 2, 3, '', '每回合开始：自己回 2。', { turn(G, me) { heal(G, me, 2, me); } });
+  M('hujiao', 3, 3, 3, '', '攻击后，目标身后那只（同一列后排）受 2。', { after(G, me, t) { if (t.uid && t.cell < 3) { const b = G.P[t.side].board[t.cell + 3]; if (b) dmg(G, b, 2, me); } } });
+  M('haozhi', 3, 2, 4, '盾刺2', '盾。刺 2。');
+  M('menghuai', 2, 1, 3, '盾护', '盾、护。');
+  M('feishu', 2, 2, 1, '袭护', '袭、护。');
+  M('congcong', 3, 2, 3, '风', '一回合能攻击两次。');
+  /* 灵品 */
+  M('jiuwei', 4, 3, 3, '', '登场：魅惑一只攻击不超过 3 的敌方随从——这回合归你，能马上打，回合结束还回去。', { tgt: 'foeMinAtk3', play(G, me, t) { if (t) charm(G, t, me.side); } });
+  M('xuangui', 3, 1, 4, '盾护', '盾、护。');
+  M('gudiao', 3, 3, 2, '袭', '袭。第一次攻击多 2。', { boost: (G, me, t, n) => me.f.hit ? n : n + 2 });
+  M('bifang', 3, 2, 3, '射', '射。烧着的敌方随从倒下时，火蔓延给它同一排的（各一层灼）。', { aura: 'spread' });
+  M('zheng', 3, 3, 3, '', '攻击后目标破甲（以后挨打多 1）。', { after(G, me, t) { if (t.uid && t.hp > 0) t.st.brk = 1; } });
+  M('jingwei', 4, 3, 4, '射', '射。你每放一张法术，它攻击 +1。', { aura: 'spellAtk' });
+  M('huashe', 4, 2, 4, '', '登场：冻住敌方前排所有随从。', { play(G, me) { for (const t of foeMins(G, me.side).filter(m => m.cell < 3)) freeze(G, t); } });
+  M('zhuyan', 3, 3, 3, '', '登场：其他友方随从攻击 +1。', { play(G, me) { for (const t of allyMins(G, me.side)) if (t !== me) buff(G, t, 1, 0); } });
+  M('fuzhu', 4, 3, 4, '', '每回合开始：随机冻住一只敌方随从。', { turn(G, me) { const t = rand(G, foeMins(G, me.side)); if (t) freeze(G, t); } });
+  M('wenyao', 3, 2, 3, '', '每回合开始：你的主将怒气 +12。', { turn(G, me) { rage(G, me.side, 12); } });
+  M('dangkang', 3, 2, 5, '盾', '盾。');
+  M('mengji', 3, 3, 2, '袭', '袭。打冻住、晕着的随从伤害翻倍。', { boost: (G, me, t, n) => t.uid && (t.st.frz || t.st.stun) ? n * 2 : n });
+  M('jiao', 3, 2, 3, '袭', '袭。打死一只随从后，你的主将回 3。', { after(G, me, t, k) { if (k) healHero(G, me.side, 3); } });
+  M('bo', 4, 4, 4, '', '打攻击比自己高的随从多 2。', { boost: (G, me, t, n) => t.uid && t.atk > me.atk ? n + 2 : n });
+  M('qinggeng', 2, 1, 3, '', '每回合开始：清掉一只友方随从身上的灼、毒、冻、晕，回 1。', { turn(G, me) { const L = allyMins(G, me.side).filter(m => m.st.burn || m.st.du || m.st.psn || m.st.frz || m.st.stun); const t = L[0]; if (t) { cleanse(G, t); heal(G, t, 1, me); } } });
+  M('qiezhi', 3, 2, 3, '', '登场：偷走对面主将 25 点怒气。', { play(G, me) { const o = G.P[1 - me.side], n = Math.min(25, o.rage); o.rage -= n; rage(G, me.side, n); ev(G, { e: 'steal', a: me.uid, n }); } });
+  M('tianma', 4, 3, 3, '袭免2', '袭。免控两次。');
+  M('ershu', 3, 2, 3, '', '登场：清掉所有友方随从身上的坏状态。你的随从不会中鸩毒、疫。', { aura: 'noPoison', play(G, me) { for (const t of allyMins(G, me.side)) cleanse(G, t); } });
+  M('wuluo', 3, 2, 3, '', '每回合开始：攻击最高的敌方随从破甲。', { turn(G, me) { const t = topAtk(foeMins(G, me.side)); if (t) { t.st.brk = 1; ev(G, { e: 'st', u: t.uid, k: 'brk', on: 1 }); } } });
+  M('jiliang', 3, 2, 3, '', '每回合开始：攻击最高的友方随从攻击 +1。', { turn(G, me) { const t = topAtk(allyMins(G, me.side)); if (t) buff(G, t, 1, 0); } });
+  M('jimeng', 4, 3, 3, '射', '射。每回合开始：随机一个敌人受 1。', { turn(G, me) { const t = rand(G, foeMins(G, me.side).concat([{ hero: 1 - me.side }])); if (t) t.hero != null ? hitHero(G, t.hero, 1, me) : dmg(G, t, 1, me); } });
+  M('heluo', 4, 1, 4, '射三', '射。一次攻击连打三下。');
+  M('feiyi', 3, 2, 2, '射', '射。登场：所有敌方随从上一层灼。', { play(G, me) { for (const t of foeMins(G, me.side)) burn(G, t, 1, me.side); } });
+  M('suanyu', 3, 2, 3, '', '登场：所有敌方随从攻击 -1。', { play(G, me) { for (const t of foeMins(G, me.side)) buff(G, t, -1, 0); } });
+  /* 仙品 */
+  M('yinglong', 6, 4, 5, '射', '射。打冻住的随从多 3；打死一只，主将怒气 +20。', { boost: (G, me, t, n) => t.uid && t.st.frz ? n + 3 : n, after(G, me, t, k) { if (k) rage(G, me.side, 20); } });
+  M('yingzhao', 5, 4, 3, '袭', '袭。打死一只随从后可以再攻击一次。', { after(G, me, t, k) { if (k) me.atks = Math.max(0, me.atks - 1); } });
+  M('zhurong', 6, 4, 5, '射', '射。你上的灼不会减层、最多六层；打烧着的随从多 2。', { aura: 'fire', boost: (G, me, t, n) => t.uid && t.st.burn ? n + 2 : n });
+  M('rushou', 5, 5, 4, '', '打血不到一半的随从伤害翻倍。', { boost: (G, me, t, n) => t.uid && t.hp * 2 < t.maxhp ? n * 2 : n });
+  M('zouwu', 5, 4, 5, '', '登场：所有友方随从解冻、解晕，这回合下场的也能马上打。', { play(G, me) { for (const t of allyMins(G, me.side)) { t.st.frz = 0; t.st.stun = 0; t.sick = false; } ev(G, { e: 'rally', a: me.uid }); } });
+  M('yuqiang', 6, 4, 4, '射', '射。每回合开始：冻住攻击最高的敌方随从。', { turn(G, me) { const t = topAtk(foeMins(G, me.side)); if (t) freeze(G, t); } });
+  M('goumang', 5, 3, 5, '', '每回合开始：所有友方随从和主将各回 1。', { turn(G, me) { for (const t of allyMins(G, me.side)) heal(G, t, 1, me); healHero(G, me.side, 1); } });
+  M('luanniao', 5, 3, 4, '', '登场：所有友方随从获得护。', { play(G, me) { for (const t of allyMins(G, me.side)) give(G, t, 'shield'); } });
+  M('kaiming', 6, 4, 7, '盾', '盾。你后排的随从挨打少 1。', { aura: 'guardBack' });
+  M('chenghuang', 6, 3, 5, '', '本局第一只倒下的友方随从，下回合开始时带一半血站起来。', { aura: 'revive' });
+  /* 神品 */
+  M('fenghuang', 7, 4, 6, '', '每回合开始：所有友方随从和主将各回 2。倒下：让一只倒下的友方随从满血站起来。', { turn(G, me) { for (const t of allyMins(G, me.side)) heal(G, t, 2, me); healHero(G, me.side, 2); }, death(G, me) { reviveOne(G, me.side, 1, me.k); } });
+  M('dijiang', 7, 4, 5, '', '登场：其他友方随从这回合能再打一次；主将怒气 +30。', { play(G, me) { for (const t of allyMins(G, me.side)) if (t !== me) { t.atks = Math.max(0, t.atks - 1); t.sick = false; } rage(G, me.side, 30); } });
+  M('qiongqi', 8, 7, 6, '', '打死一只随从后可以再攻击（一回合最多五次）。', { after(G, me, t, k) { if (k && (me.f.kills = (me.f.kills || 0) + 1) < 5) me.atks = Math.max(0, me.atks - 1); } });
+  M('luwu', 7, 4, 9, '盾', '盾。同一列的友方随从挨打少 1，自己也少 1。', { aura: 'guardCol' });
+  M('zhulong', 8, 5, 7, '射', '射。登场：所有敌方随从受 2。每打死一只，攻击 +2。', { play(G, me) { for (const t of foeMins(G, me.side)) dmg(G, t, 2, me); }, after(G, me, t, k) { if (k) buff(G, me, 2, 0); } });
+  M('jinwu', 8, 5, 5, '射', '射。登场：六个日随机砸向敌人，每个 1。你每打出一张随从牌，再砸一个。', { aura: 'sun', play(G, me) { suns(G, me, 6); } });
+  M('kui', 7, 5, 6, '', '登场：晕住敌方前排所有随从。打晕着的随从伤害翻倍。', { play(G, me) { for (const t of foeMins(G, me.side).filter(m => m.cell < 3)) stun(G, t); }, boost: (G, me, t, n) => t.uid && t.st.stun ? n * 2 : n });
+  M('leishou', 8, 5, 8, '', '友方随从每挨一次打，雷劈打它的那只 2。', { aura: 'thunder' });
+  M('zhen', 7, 5, 5, '射', '射。登场：所有敌方随从上两层鸩毒。身上又有灼又有毒的，两样都多烧一半。', { aura: 'poisonFire', play(G, me) { for (const t of foeMins(G, me.side)) { poison(G, t, 2, me.side); } } });
+  /* 法术：照山海经的事来。画借现成的异兽、首领 */
+  S('s_dahan', 'feiyi', '大旱', 3, '所有敌方随从受 1，上一层灼。', { play(G, side) { for (const t of foeMins(G, side)) { dmg(G, t, 1, null, side); if (t.hp > 0) burn(G, t, 1, side); } } });
+  S('s_dashui', 'huashe', '大水', 3, '冻住敌方一排（选一只，冻住它那一排）。', { tgt: 'foeMin', play(G, side, t) { for (const m of foeMins(G, side).filter(m => (m.cell < 3) === (t.cell < 3))) freeze(G, m); } });
+  S('s_jingwei', 'jingwei', '精卫填海', 2, '抽两张牌。', { play(G, side) { draw(G, side, 2); } });
+  S('s_xingtian', 'xingtian', '刑天舞干戚', 2, '一只友方随从攻击 +3、血 +1。', { tgt: 'allyMin', play(G, side, t) { buff(G, t, 3, 1); } });
+  S('s_kuafu', 'kuafu', '夸父逐日', 0, '这回合符力 +2。', { play(G, side) { G.P[side].mana += 2; ev(G, { e: 'mana', s: side }); } });
+  S('s_xirang', 'lili', '息壤', 2, '一只友方随从攻击 +1、血 +3。', { tgt: 'allyMin', play(G, side, t) { buff(G, t, 1, 3); } });
+  S('s_butian', 'luanniao', '女娲补天', 6, '主将回 8，所有友方随从获得护。', { play(G, side) { healHero(G, side, 8); for (const t of allyMins(G, side)) give(G, t, 'shield'); } });
+  S('s_sheri', 'jinwu', '后羿射日', 4, '消灭一只攻击不低于 5 的随从。', { tgt: 'anyMinAtk5', play(G, side, t) { kill(G, t); } });
+  S('s_chushan', 'gonggong', '共工触山', 7, '消灭所有随从。', { play(G) { for (const s of [0, 1]) for (const t of allyMins(G, s)) kill(G, t); } });
+  S('s_leize', 'leishou', '雷泽', 3, '随机三只敌方随从各受 2。', { play(G, side) { for (let i = 0; i < 3; i++) { const t = rand(G, foeMins(G, side).filter(m => m.hp > 0)); if (t) dmg(G, t, 2, null, side); } } });
+  S('s_zhuzhao', 'zhulong', '烛照', 2, '对一只随从打 3。', { tgt: 'anyMin', play(G, side, t) { dmg(G, t, 3, null, side); } });
+  S('s_zhenjiu', 'zhen', '鸩酒', 3, '一只敌方随从上三层鸩毒。', { tgt: 'foeMin', play(G, side, t) { poison(G, t, 3, side); } });
+  S('s_kunlun', 'luwu', '昆仑玉', 1, '主将回 5。', { play(G, side) { healHero(G, side, 5); } });
+  S('s_shanhaitu', 'dijiang', '山海图', 1, '从牌组里抽一张随从牌。', { play(G, side) { const P = G.P[side], i = P.deck.findIndex(c => C[c].kind === 'm'); if (i >= 0) { const [c] = P.deck.splice(i, 1); P.deck.unshift(c); draw(G, side, 1); } } });
+  S('s_qiyin', 'xuangui', '契印', 2, '一只友方随从获得盾和护。', { tgt: 'allyMin', play(G, side, t) { give(G, t, 'taunt'); give(G, t, 'shield'); } });
+  S('s_fenghuo', 'bifang', '烽火', 2, '对一只敌方随从打 2，上一层灼。', { tgt: 'foeMin', play(G, side, t) { dmg(G, t, 2, null, side); if (t.hp > 0) burn(G, t, 1, side); } });
+  S('s_hanfeng', 'yuqiang', '寒风', 2, '对一个敌人打 2，冻住它。', { tgt: 'foeAny', play(G, side, t) { if (t.hero != null) hitHero(G, t.hero, 2, null, side); else { dmg(G, t, 2, null, side); if (t.hp > 0) freeze(G, t); } } });
+  S('s_jinglei', 'kui', '惊雷', 4, '对一个敌人打 5。', { tgt: 'foeAny', play(G, side, t) { if (t.hero != null) hitHero(G, t.hero, 5, null, side); else dmg(G, t, 5, null, side); } });
+  S('s_changfeng', 'zouwu', '长风', 3, '所有友方随从攻击 +1、血 +1。', { play(G, side) { for (const t of allyMins(G, side)) buff(G, t, 1, 1); } });
+  S('s_yifu', 'fu', '一符', 0, '这回合符力 +1。', { play(G, side) { G.P[side].mana += 1; ev(G, { e: 'mana', s: side }); } });
+  const SPELLS = Object.keys(C).filter(k => C[k].kind === 's' && k !== 's_yifu');
+
+  /* ---------------- 妖物牌（冒险里电脑用）：照妖物的定位和这一章配数 ---------------- */
+  const TYS = { dun: [.3, '盾'], zhan: [.5, ''], she: [.55, '射'], xi: [.55, '袭'], kong: [.45, ''], fu: [.4, ''] };
+  function foeCard(k, cost, plus = 0) {
+    const id = 'f_' + k + (plus ? '_' + plus : ''); if (C[id]) return id; const ty = KITS[k].ty, [ra, kw] = TYS[ty], b = 2 * cost - (kw === '射' || kw === '袭' ? 1 : 0) + plus;
+    let atk = Math.max(1, Math.round(b * ra)), hp = Math.max(1, b - atk), txt = kw, hk = {};
+    if (ty === 'kong' && cost >= 3) { txt = '登场：冻住随机一只敌方随从。'; hk.play = (G, me) => { const t = rand(G, foeMins(G, me.side)); if (t) freeze(G, t); }; hp = Math.max(1, hp - 1); }
+    if (ty === 'fu') { txt = '每回合开始：随机一只友方随从回 2。'; hk.turn = (G, me) => { const t = rand(G, allyMins(G, me.side).filter(m => m.hp < m.maxhp)); if (t) heal(G, t, 2, me); }; }
+    C[id] = Object.assign({ k: id, art: k, foe: 1, kind: 'm', cost, atk, hp, kw, txt: txt || '' }, hk); return id;
+  }
+
+  /* ---------------- 主将 ---------------- */
+  // pw：主将技 [名字, 费, 目标, 说明, 做什么]；ult：大招 [名字, 说明, 做什么]
+  const H = {
+    qiongqi: { n: '穷奇', pw: ['爪', 2, 'anyMin', '对一只随从打 2；打死了，这回合还能再用一次。', (G, s, t) => { dmg(G, t, 2, null, s); if (t.hp <= 0) G.P[s].pwFree = 1; }], ult: ['凶噬', '受过伤的敌方随从各受 5。', (G, s) => { for (const t of foeMins(G, s)) if (t.hp < t.maxhp) dmg(G, t, 5, null, s); }] },
+    kui: { n: '夔', pw: ['雷鼓', 2, 'foeMin', '对一只敌方随从打 1，晕住它。', (G, s, t) => { dmg(G, t, 1, null, s); if (t.hp > 0) stun(G, t); }], ult: ['风雨雷', '晕住所有敌方随从，各受 3。', (G, s) => { for (const t of foeMins(G, s)) { dmg(G, t, 3, null, s); if (t.hp > 0) stun(G, t); } }] },
+    zhulong: { n: '烛龙', pw: ['烛照', 2, 'anyMin', '对一只随从打 1；打死了，主将怒气 +25。', (G, s, t) => { dmg(G, t, 1, null, s); if (t.hp <= 0) rage(G, s, 20); }], ult: ['瞑', '所有敌人（连主将）各受 2。', (G, s) => { for (const t of foeMins(G, s)) dmg(G, t, 2, null, s); hitHero(G, 1 - s, 2, null, s); }] },
+    jinwu: { n: '金乌', pw: ['分日', 2, null, '两个日随机砸向敌人，各 1。', (G, s) => suns(G, { side: s }, 2)], ult: ['十日并出', '八个日随机砸向敌人，各 1。', (G, s) => suns(G, { side: s }, 8)] },
+    leishou: { n: '雷兽', pw: ['鸣鼓', 2, 'allyMin', '一只友方随从攻击 +1、血 +2，到你下回合开始前谁打它谁挨 2。', (G, s, t) => { buff(G, t, 1, 2); t.f.drum = 1; }], ult: ['雷泽', '所有敌方随从各受 3；你的随从到下回合开始前谁打谁挨 2。', (G, s) => { for (const t of foeMins(G, s)) dmg(G, t, 3, null, s); for (const t of allyMins(G, s)) t.f.drum = 1; }] },
+    zhurong: { n: '祝融', pw: ['燎', 2, 'foeMin', '一只敌方随从上两层灼。', (G, s, t) => burn(G, t, 2, s)], ult: ['离火', '敌方随从身上的灼按层数一口气烧完（每层 2），火不灭。', (G, s) => { for (const t of foeMins(G, s)) if (t.st.burn) dmg(G, t, t.st.burn * 2, null, s, 'boom'); }] },
+    yinglong: { n: '应龙', pw: ['水', 2, 'foeAny', '对一个敌人打 1；是随从的话冻住它。', (G, s, t) => { if (t.hero != null) hitHero(G, t.hero, 1, null, s); else { dmg(G, t, 1, null, s); if (t.hp > 0) freeze(G, t); } }], ult: ['大雨', '所有敌方随从各受 3、冻住；本来就冻住的再多受 2。', (G, s) => { for (const t of foeMins(G, s)) { const was = t.st.frz; dmg(G, t, was ? 5 : 3, null, s); if (t.hp > 0) freeze(G, t); } }] },
+    // 冒险里的首领
+    huahuai: { n: '猾褢', boss: 1, hp: 22, pw: ['钻地', 2, 'foeBack', '对一只敌方后排随从打 2。', (G, s, t) => dmg(G, t, 2, null, s)], ult: ['大繇', '所有敌方随从各受 1、攻击 -1。', (G, s) => { for (const t of foeMins(G, s)) { dmg(G, t, 1, null, s); if (t.hp > 0) buff(G, t, -1, 0); } }] },
+    gu: { n: '鼓', boss: 1, hp: 27, pw: ['赤喙', 2, 'foeAny', '对一个敌人打 1，是随从的话上一层灼。', (G, s, t) => { if (t.hero != null) hitHero(G, t.hero, 1, null, s); else { dmg(G, t, 1, null, s); if (t.hp > 0) burn(G, t, 1, s); } }], ult: ['大旱', '所有敌方随从各上两层灼。', (G, s) => { for (const t of foeMins(G, s)) burn(G, t, 2, s); }] },
+    paoxiao: { n: '狍鸮', boss: 1, hp: 24, pw: ['虎齿', 2, 'anyMin', '对一只随从打 1，主将回 2。', (G, s, t) => { dmg(G, t, 1, null, s); healHero(G, s, 2); }], ult: ['吞', '消灭血最少的那只敌方随从，主将回 6。', (G, s) => { const t = lowOf(foeMins(G, s)); if (t) kill(G, t); healHero(G, s, 6); }] },
+    fei: { n: '蜚', boss: 1, hp: 29, pw: ['疫气', 2, 'foeMin', '一只敌方随从和它同一排的都染一层疫。', (G, s, t) => { for (const m of foeMins(G, s).filter(m => (m.cell < 3) === (t.cell < 3))) plague(G, m, 1); }], ult: ['行水则竭', '所有敌方随从各染两层疫、攻击 -1。', (G, s) => { for (const t of foeMins(G, s)) { plague(G, t, 2); buff(G, t, -1, 0); } }] },
+    jiaochong: { n: '骄虫', boss: 1, hp: 24, pw: ['蜂群', 2, null, '随机螫两下，各 1，螫到的随从染疫。', (G, s) => { for (let i = 0; i < 2; i++) { const t = rand(G, foeMins(G, s).filter(m => m.hp > 0).concat([{ hero: 1 - s }])); if (!t) continue; if (t.hero != null) hitHero(G, t.hero, 1, null, s); else { dmg(G, t, 1, null, s); if (t.hp > 0) plague(G, t, 1); } } }], ult: ['蜂蜜之庐', '所有敌方随从各受 2，后排的晕住。', (G, s) => { for (const t of foeMins(G, s)) { dmg(G, t, 2, null, s); if (t.hp > 0 && t.cell > 2) stun(G, t); } }] },
+  };
+  const HEROES = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'leishou', 'zhurong', 'yinglong'];
+
+  /* ---------------- 入门牌组：每个主将一副，照它那一套流派配 ---------------- */
+  const D = (...L) => L.flatMap(x => Array.isArray(x) ? Array(x[1]).fill(x[0]) : [x]);
+  const STARTER = {
+    qiongqi: D(['xingxing', 2], ['tiangou', 2], ['dangkang', 2], ['zhuyan', 2], ['feiyi', 2], ['suanyu', 2], ['gudiao', 2], ['wenyao', 1], 'qiongqi', ['s_xingtian', 2], ['s_zhuzhao', 2]),
+    kui: D(['guanguan', 2], ['lili', 2], ['xuangui', 2], ['zhuyan', 2], ['suanyu', 2], ['jiuwei', 2], ['mengji', 2], 'kui', ['s_jinglei', 2], ['s_hanfeng', 2], 's_xingtian'),
+    zhulong: D(['jufu', 2], ['quru', 2], ['xuangui', 2], ['dangkang', 2], ['zhuyan', 2], ['wenyao', 2], ['jiliang', 2], 'zhulong', ['s_dahan', 2], ['s_leize', 2], 's_jingwei'),
+    jinwu: D(['manman', 2], ['tiangou', 2], ['dangkang', 2], ['xuangui', 2], ['zhuyan', 2], ['feiyi', 2], ['suanyu', 2], 'jinwu', ['s_jingwei', 2], ['s_zhuzhao', 2], 's_kunlun'),
+    leishou: D(['conglong', 2], ['haozhi', 2], ['dangkang', 2], ['wuluo', 2], ['suanyu', 2], ['jiuwei', 2], ['lushu', 2], 'leishou', ['s_qiyin', 2], ['s_xirang', 2], 's_kunlun'),
+    zhurong: D(['quru', 2], ['menghuai', 2], ['dangkang', 2], ['xuangui', 2], ['bifang', 2], ['feiyi', 2], 'zhen', ['zhuyan', 2], ['s_fenghuo', 2], ['s_dahan', 2], 's_zhenjiu'),
+    yinglong: D(['shuima', 2], ['hujiao', 2], ['xuangui', 2], ['huashe', 2], ['mengji', 2], ['dangkang', 2], ['jimeng', 2], 'yinglong', 's_dashui', ['s_hanfeng', 2], ['s_zhuzhao', 2]),
+  };
+
+  /* ---------------- 山海冒险：前五章，首领当主将、带那一章的妖物 ---------------- */
+  function bossDeck(ci) {
+    const Ch = CH3[ci], L = [], mons = Ch.mons.slice(0, 7), up = [0, 0, 1, 1, 1][ci] ?? 1, costs = [1, 2, 2, 3, 3, 4, 5].map(c => Math.min(7, c + up));
+    mons.forEach((k, i) => { const id = foeCard(k, costs[i] || 3, up); L.push(id, id); });
+    if (Ch.elite) { const e = foeCard(Ch.elite, 5, 1 + up); L.push(e, e); }
+    L.push(foeCard(Ch.boss, 7, 2 + up));
+    const sp = [['s_zhuzhao', 's_dahan', 's_kunlun'], ['s_fenghuo', 's_dahan', 's_kunlun'], ['s_xirang', 's_kunlun', 's_zhuzhao'], ['s_leize', 's_hanfeng', 's_kunlun'], ['s_leize', 's_jinglei', 's_dashui']][ci] || ['s_zhuzhao', 's_kunlun', 's_jingwei'];
+    return L.concat(sp).slice(0, 20);
+  }
+  const ADV = [0, 1, 2, 3, 4].map(ci => ({ ci, boss: CH3[ci].boss }));
+
+  /* ---------------- 状态的小工具 ---------------- */
+  const ev = (G, e) => { G.ev.push(e); };
+  const R = G => { G.rs = (G.rs * 1664525 + 1013904223) >>> 0; return G.rs / 4294967296; };
+  const rand = (G, L) => L.length ? L[Math.floor(R(G) * L.length)] : null;
+  const mins = (G, s) => G.P[s].board.filter(Boolean);
+  const allyMins = (G, s) => mins(G, s);
+  const foeMins = (G, s) => mins(G, 1 - s);
+  const topAtk = L => L.length ? L.reduce((a, b) => b.atk > a.atk ? b : a) : null;
+  const lowOf = L => L.length ? L.reduce((a, b) => b.hp < a.hp ? b : a) : null;
+  const lowAlly = (G, s) => { const L = allyMins(G, s).filter(m => m.hp < m.maxhp); return L.length ? L.reduce((a, b) => b.hp / b.maxhp < a.hp / a.maxhp ? b : a) : null; };
+  const auraOn = (G, s, a) => mins(G, s).some(m => C[m.cid].aura === a);
+  const kwOf = s => ({ taunt: /盾/.test(s), shield: /护/.test(s), rush: /袭/.test(s), ranged: /射/.test(s), thorn: +((s.match(/刺(\d)/) || [])[1] || 0), ward: +((s.match(/免(\d)/) || [])[1] || 0), wind: /风/.test(s), triple: /三/.test(s) });
+  function give(G, m, k) { m.kw[k] = true; ev(G, { e: 'kw', u: m.uid, k }); }
+  function buff(G, m, a, h) { m.atk = Math.max(0, m.atk + a); if (h) { m.maxhp += h; m.hp += h; } ev(G, { e: 'buff', u: m.uid, atk: m.atk, hp: m.hp, a, h }); }
+  function heal(G, m, n) { if (!m || m.hp <= 0) return; const v = Math.min(n, m.maxhp - m.hp); if (v <= 0) return; m.hp += v; ev(G, { e: 'heal', u: m.uid, v, hp: m.hp }); }
+  function healHero(G, s, n) { const P = G.P[s], v = Math.min(n, P.maxhp - P.hp); if (v <= 0) return; P.hp += v; ev(G, { e: 'heal', hero: s, v, hp: P.hp }); }
+  function rage(G, s, n) { const P = G.P[s]; P.rage = Math.min(100, P.rage + n); ev(G, { e: 'rage', s, v: P.rage }); }
+  function resist(G, m) { if (m.kw.ward > 0) { m.kw.ward--; ev(G, { e: 'resist', u: m.uid }); return true; } return false; }
+  function freeze(G, m) { if (!m || m.hp <= 0 || resist(G, m)) return; m.st.frz = 1; ev(G, { e: 'st', u: m.uid, k: 'frz', on: 1 }); }
+  function stun(G, m) { if (!m || m.hp <= 0 || resist(G, m)) return; m.st.stun = 1; ev(G, { e: 'st', u: m.uid, k: 'stun', on: 1 }); }
+  function burn(G, m, n, by) { if (!m || m.hp <= 0) return; const cap = auraOn(G, by, 'fire') ? 6 : 3; m.st.burn = Math.min(cap, (m.st.burn || 0) + n); m.f.burnBy = by; ev(G, { e: 'st', u: m.uid, k: 'burn', on: 1, n: m.st.burn }); }
+  function poison(G, m, n) { if (!m || m.hp <= 0) return; if (auraOn(G, m.side, 'noPoison')) { ev(G, { e: 'resist', u: m.uid }); return; } m.st.du = Math.min(5, (m.st.du || 0) + n); ev(G, { e: 'st', u: m.uid, k: 'du', on: 1, n: m.st.du }); }
+  function plague(G, m, n) { if (!m || m.hp <= 0) return; if (auraOn(G, m.side, 'noPoison')) { ev(G, { e: 'resist', u: m.uid }); return; } m.st.psn = Math.min(4, (m.st.psn || 0) + n); ev(G, { e: 'st', u: m.uid, k: 'psn', on: 1, n: m.st.psn }); }
+  function cleanse(G, m) { for (const k of ['burn', 'du', 'psn', 'frz', 'stun', 'brk']) if (m.st[k]) { m.st[k] = 0; ev(G, { e: 'st', u: m.uid, k, on: 0 }); } }
+  function charm(G, m, s) { const P0 = G.P[m.side], P1 = G.P[s], cell = P1.board.indexOf(null); if (cell < 0) return; P0.board[m.cell] = null; m.f.home = [m.side, m.cell]; m.side = s; m.cell = cell; P1.board[cell] = m; m.sick = false; m.atks = 0; ev(G, { e: 'move', u: m.uid, s, cell }); }
+  function kill(G, m) { if (!m || m.hp <= 0) return; m.hp = 0; ev(G, { e: 'hit', u: m.uid, v: 0, hp: 0, kill: 1 }); }
+  // 打随从：护挡一次；破多 1；陆吾、开明兽少 1；雷兽、鸣鼓还手
+  function dmg(G, m, n, src, side, kind) {
+    if (!m || m.hp <= 0 || n <= 0) return 0;
+    if (m.kw.shield) { m.kw.shield = false; ev(G, { e: 'shield', u: m.uid }); return 0; }
+    if (m.st.brk) n += 1;
+    const P = G.P[m.side]; if (mins(G, m.side).some(o => C[o.cid].aura === 'guardCol' && (o === m || o.cell % 3 === m.cell % 3))) n -= 1; if (m.cell > 2 && auraOn(G, m.side, 'guardBack')) n -= 1;
+    n = Math.max(0, n); if (!n) { ev(G, { e: 'hit', u: m.uid, v: 0, hp: m.hp }); return 0; }
+    m.hp -= n; ev(G, { e: 'hit', u: m.uid, v: n, hp: m.hp, k: kind });
+    const s = src ? src.side : side; if (s != null && s !== m.side) rage(G, s, n * 2);
+    return n;
+  }
+  function hitHero(G, s, n, src, side) { const P = G.P[s]; if (n <= 0) return; P.hp -= n; ev(G, { e: 'hit', hero: s, v: n, hp: P.hp }); const a = src ? src.side : side; if (a != null && a !== s) rage(G, a, n * 2); if (P.hp <= 0 && G.over == null) { G.over = 1 - s; ev(G, { e: 'over', win: 1 - s }); } }
+  function suns(G, me, n) { for (let i = 0; i < n; i++) { const L = foeMins(G, me.side).filter(m => m.hp > 0).concat([{ hero: 1 - me.side }]), t = rand(G, L); ev(G, { e: 'sun', a: me.uid, t: t.hero != null ? { hero: t.hero } : { u: t.uid } }); if (t.hero != null) hitHero(G, t.hero, 1, me); else dmg(G, t, 1, me); } }
+  function reviveOne(G, s, full, not) { const P = G.P[s], cell = P.board.findIndex((x, i) => !x && i < 6); const k = [...P.dead].reverse().find(c => c !== not); if (cell < 0 || !k) return; P.dead.splice(P.dead.lastIndexOf(k), 1); const m = summon(G, s, k, cell); if (!full) m.hp = Math.ceil(m.maxhp / 2); ev(G, { e: 'revive', u: m.uid, hp: m.hp }); }
+  function summon(G, s, cid, cell) { const c = C[cid], m = { uid: ++G.seq, cid, k: c.art || c.k, side: s, cell, atk: c.atk, hp: c.hp, maxhp: c.hp, kw: kwOf(c.kw), st: {}, f: {}, sick: true, atks: 0 }; G.P[s].board[cell] = m; ev(G, { e: 'summon', u: m.uid, s, cell, cid, atk: m.atk, hp: m.hp }); return m; }
+  function draw(G, s, n = 1) { const P = G.P[s]; for (let i = 0; i < n; i++) { if (!P.deck.length) { P.fat++; ev(G, { e: 'fatigue', s, n: P.fat }); hitHero(G, s, P.fat); continue; } const c = P.deck.shift(); if (P.hand.length >= 8) { ev(G, { e: 'burnCard', s, cid: c }); continue; } P.hand.push(c); ev(G, { e: 'draw', s, cid: c }); } }
+  // 结算倒下的：毕方的火蔓延、凤皇倒下、乘黄记下第一只、怒气
+  function deaths(G) {
+    for (let guard = 0; guard < 20; guard++) {
+      const dead = []; for (const s of [0, 1]) for (const m of G.P[s].board) if (m && m.hp <= 0) dead.push(m); if (!dead.length) return;
+      for (const m of dead) {
+        const P = G.P[m.side]; P.board[m.cell] = null; ev(G, { e: 'die', u: m.uid }); if (!C[m.cid].token) P.dead.push(m.cid); rage(G, m.side, 10);
+        if (m.st.burn && auraOn(G, 1 - m.side, 'spread')) for (const o of mins(G, m.side).filter(o => (o.cell < 3) === (m.cell < 3))) burn(G, o, 1, 1 - m.side);
+        if (auraOn(G, m.side, 'revive') && !P.revived) { P.revived = 1; P.pend = m.cid; }
+        if (C[m.cid].death) C[m.cid].death(G, m);
+      }
+    }
+  }
+
+  /* ---------------- 回合 ---------------- */
+  function newGame(o) {
+    // o: { heroes: [h0, h1], decks: [[cid…], [cid…]], seed, first }
+    const G = { t: 0, cur: o.first || 0, over: null, seq: 0, ev: [], rs: (o.seed || 1) >>> 0, P: [0, 1].map(s => { const h = H[o.heroes[s]]; return { hero: o.heroes[s], hp: h.hp || 25, maxhp: h.hp || 25, mana: 0, max: 0, deck: o.decks[s].slice(), hand: [], board: [null, null, null, null, null, null], pw: 0, pwFree: 0, rage: 0, fat: 0, dead: [], ai: !!(o.ai && o.ai[s]) }; }) };
+    for (const P of G.P) for (let i = P.deck.length - 1; i > 0; i--) { const j = Math.floor(R(G) * (i + 1)); [P.deck[i], P.deck[j]] = [P.deck[j], P.deck[i]]; }
+    draw(G, G.cur, 3); draw(G, 1 - G.cur, 4); G.P[1 - G.cur].hand.push('s_yifu');
+    startTurn(G); return G;
+  }
+  function startTurn(G) {
+    const s = G.cur, P = G.P[s]; G.t++; P.max = Math.min(10, P.max + 1); P.mana = P.max; P.pw = 0; P.pwFree = 0; ev(G, { e: 'turn', s, t: G.t, mana: P.mana });
+    for (const m of mins(G, s)) { m.sick = false; m.atks = 0; m.f.kills = 0; m.f.drum = 0; }
+    if (P.pend) { const k = P.pend; P.pend = null; const cell = P.board.indexOf(null); if (cell >= 0) { const i = P.dead.lastIndexOf(k); if (i >= 0) P.dead.splice(i, 1); const m = summon(G, s, k, cell); m.hp = Math.ceil(m.maxhp / 2); ev(G, { e: 'revive', u: m.uid, hp: m.hp }); } }
+    // 灼、鸩毒、疫
+    for (const m of mins(G, s)) {
+      const both = m.st.burn && m.st.du && (auraOn(G, 1 - s, 'poisonFire'));
+      if (m.st.burn) { const n = Math.ceil(m.st.burn * (both ? 1.5 : 1)); dmg(G, m, n, null, 1 - s, 'burn'); if (!auraOn(G, 1 - s, 'fire')) { m.st.burn--; if (!m.st.burn) ev(G, { e: 'st', u: m.uid, k: 'burn', on: 0 }); else ev(G, { e: 'st', u: m.uid, k: 'burn', on: 1, n: m.st.burn }); } }
+      if (m.hp > 0 && m.st.du) { const n = Math.ceil((m.st.du + Math.floor((m.maxhp - m.hp) / 2)) * (both ? 1.5 : 1)); dmg(G, m, n, null, 1 - s, 'du'); }
+      if (m.hp > 0 && m.st.psn) dmg(G, m, m.st.psn, null, 1 - s, 'psn');
+    }
+    deaths(G); if (G.over != null) return;
+    draw(G, s, 1); if (G.over != null) return;
+    for (const m of mins(G, s)) if (m.hp > 0 && C[m.cid].turn) { C[m.cid].turn(G, m); deaths(G); if (G.over != null) return; }
+  }
+  function endTurn(G) {
+    if (G.over != null) return; const s = G.cur, P = G.P[s];
+    for (const m of mins(G, s)) { if (m.st.frz) { m.st.frz = 0; ev(G, { e: 'st', u: m.uid, k: 'frz', on: 0 }); } if (m.st.stun) { m.st.stun = 0; ev(G, { e: 'st', u: m.uid, k: 'stun', on: 0 }); } }
+    // 魅惑来的还回去
+    for (const m of mins(G, s)) if (m.f.home) { const [hs, hc] = m.f.home; m.f.home = null; P.board[m.cell] = null; const B = G.P[hs].board, cell = B[hc] ? B.indexOf(null) : hc; if (cell < 0) { ev(G, { e: 'die', u: m.uid }); continue; } m.side = hs; m.cell = cell; B[cell] = m; ev(G, { e: 'move', u: m.uid, s: hs, cell }); }
+    ev(G, { e: 'end', s }); G.cur = 1 - s; startTurn(G);
+  }
+
+  /* ---------------- 能做什么 ---------------- */
+  const tauntsOf = (G, s) => mins(G, s).filter(m => m.kw.taunt);
+  const frontOf = (G, s) => mins(G, s).filter(m => m.cell < 3);
+  // 这只随从能打谁：[{u}|{hero}]
+  function attackTargets(G, m) {
+    if (!m || m.side !== G.cur || m.atk <= 0 || m.st.frz || m.st.stun) return [];
+    const maxA = m.kw.triple ? 1 : m.kw.wind ? 2 : 1; if (m.atks >= maxA) return [];
+    if (m.sick && !m.kw.rush) return [];
+    const o = 1 - m.side, T = tauntsOf(G, o); if (T.length) return T.map(t => ({ u: t.uid }));
+    const all = mins(G, o), fr = frontOf(G, o), out = [];
+    if (m.kw.ranged) { for (const t of all) out.push({ u: t.uid }); if (!m.sick) out.push({ hero: o }); return out; }
+    if (m.kw.rush) { for (const t of all) out.push({ u: t.uid }); if (!m.sick) out.push({ hero: o }); return out; }
+    for (const t of (fr.length ? fr : all)) out.push({ u: t.uid }); out.push({ hero: o }); return out;
+  }
+  // 牌、主将技要的目标
+  function targetsFor(G, s, kind) {
+    const o = 1 - s; if (!kind) return null;
+    const F = mins(G, o), A = mins(G, s);
+    switch (kind) {
+      case 'foeMin': return F.map(t => ({ u: t.uid }));
+      case 'foeMinAtk3': return F.filter(t => t.atk <= 3).map(t => ({ u: t.uid }));
+      case 'foeFront': return F.filter(t => t.cell < 3).map(t => ({ u: t.uid }));
+      case 'foeBack': { const b = F.filter(t => t.cell > 2); return (b.length ? b : F).map(t => ({ u: t.uid })); }
+      case 'foeAny': return F.map(t => ({ u: t.uid })).concat([{ hero: o }]);
+      case 'allyMin': return A.map(t => ({ u: t.uid }));
+      case 'anyMin': return F.concat(A).map(t => ({ u: t.uid }));
+      case 'anyMinAtk5': return F.concat(A).filter(t => t.atk >= 5).map(t => ({ u: t.uid }));
+    }
+    return [];
+  }
+  const byUid = (G, u) => { for (const s of [0, 1]) for (const m of G.P[s].board) if (m && m.uid === u) return m; return null; };
+  const resolveT = (G, t) => !t ? null : t.hero != null ? { hero: t.hero } : byUid(G, t.u);
+  const pwCost = G => H[G.P[G.cur].hero].pw[1];
+  function canPlay(G, i) { const P = G.P[G.cur], c = C[P.hand[i]]; if (!c || c.cost > P.mana) return false; if (c.kind === 'm') return P.board.includes(null); if (c.tgt) return targetsFor(G, G.cur, c.tgt).length > 0; return true; }
+  function canPower(G) { const P = G.P[G.cur], pw = H[P.hero].pw; if (P.pw && !P.pwFree) return false; if (pw[1] > P.mana) return false; return !pw[2] || targetsFor(G, G.cur, pw[2]).length > 0; }
+  const canUlt = G => G.P[G.cur].rage >= 100;
+
+  /* ---------------- 动作 ---------------- */
+  // a: {t:'play', i, cell, tg} {t:'atk', u, tg} {t:'pw', tg} {t:'ult'} {t:'end'}
+  function act(G, a) {
+    if (G.over != null) return false; const s = G.cur, P = G.P[s];
+    if (a.t === 'end') { endTurn(G); return true; }
+    if (a.t === 'play') {
+      if (!canPlay(G, a.i)) return false; const cid = P.hand[a.i], c = C[cid];
+      if (c.kind === 'm') { if (P.board[a.cell] !== null || a.cell == null) return false; }
+      let tg = null; if (c.tgt) { const L = targetsFor(G, s, c.tgt); if (L.length) { if (!a.tg || !L.some(x => (x.u && x.u === a.tg.u) || (x.hero != null && x.hero === a.tg.hero))) { if (c.kind === 's') return false; } else tg = resolveT(G, a.tg); } }
+      P.mana -= c.cost; P.hand.splice(a.i, 1); ev(G, { e: 'play', s, cid, i: a.i, tg: a.tg || null });
+      if (c.kind === 'm') { const m = summon(G, s, cid, a.cell); if (c.play) c.play(G, m, tg); if (cid !== 'jinwu') for (const j of mins(G, s)) if (j !== m && C[j.cid].aura === 'sun') suns(G, j, 1); }
+      else { c.play(G, s, tg); for (const j of mins(G, s)) if (C[j.cid].aura === 'spellAtk') buff(G, j, 1, 0); }
+      deaths(G); return true;
+    }
+    if (a.t === 'pw') {
+      if (!canPower(G)) return false; const pw = H[P.hero].pw; let tg = null;
+      if (pw[2]) { const L = targetsFor(G, s, pw[2]); if (!a.tg || !L.some(x => (x.u && x.u === a.tg.u) || (x.hero != null && x.hero === a.tg.hero))) return false; tg = resolveT(G, a.tg); }
+      P.mana -= pw[1]; if (P.pwFree) P.pwFree = 0; else P.pw = 1; ev(G, { e: 'power', s, tg: a.tg || null }); pw[4](G, s, tg); deaths(G); return true;
+    }
+    if (a.t === 'ult') { if (!canUlt(G)) return false; P.rage = 0; ev(G, { e: 'ult', s }); H[P.hero].ult[2](G, s); deaths(G); return true; }
+    if (a.t === 'atk') {
+      const m = byUid(G, a.u); const L = attackTargets(G, m); if (!L.some(x => (x.u && x.u === a.tg.u) || (x.hero != null && x.hero === a.tg.hero))) return false;
+      const t = resolveT(G, a.tg); m.atks++; ev(G, { e: 'attack', a: m.uid, tg: a.tg });
+      const hits = m.kw.triple ? 3 : 1;
+      for (let h = 0; h < hits; h++) {
+        if (t.hero != null) { let n = m.atk; if (C[m.cid].boost) n = C[m.cid].boost(G, m, t, n); hitHero(G, t.hero, n, m); if (G.over != null) return true; continue; }
+        if (t.hp <= 0) break;
+        let n = m.atk; if (C[m.cid].boost) n = C[m.cid].boost(G, m, t, n);
+        dmg(G, t, n, m);
+        // 还手：对面是射才还手打射；刺、鸣鼓、雷兽
+        if (h === 0) {
+          if (!m.kw.ranged || t.kw.ranged) { if (t.atk > 0) dmg(G, m, t.atk, t); }
+          if (t.kw.thorn) dmg(G, m, t.kw.thorn, t);
+          if (t.f.drum) dmg(G, m, 2, t);
+          if (auraOn(G, t.side, 'thunder')) { ev(G, { e: 'bolt', s: t.side, u: m.uid }); dmg(G, m, 2, null, t.side); }
+        }
+      }
+      m.f.hit = 1; const killed = t.hero == null && t.hp <= 0;
+      if (C[m.cid].after && m.hp > 0) C[m.cid].after(G, m, t, killed);
+      deaths(G); return true;
+    }
+    return false;
+  }
+
+  /* ---------------- 电脑：每一步把能做的都试一遍，挑局面分最高的 ---------------- */
+  function legal(G) {
+    const s = G.cur, P = G.P[s], out = [], cells = P.board.map((x, i) => x ? -1 : i).filter(i => i >= 0);
+    P.hand.forEach((cid, i) => { if (!canPlay(G, i)) return; const c = C[cid], T = c.tgt ? targetsFor(G, s, c.tgt) : [null];
+      const cs = c.kind === 'm' ? pickCells(c, cells) : [null]; for (const cell of cs) for (const tg of (T.length ? T : [null])) out.push({ t: 'play', i, cell, tg }); });
+    for (const m of mins(G, s)) for (const tg of attackTargets(G, m)) out.push({ t: 'atk', u: m.uid, tg });
+    if (canPower(G)) { const pw = H[P.hero].pw; const T = pw[2] ? targetsFor(G, s, pw[2]) : [null]; for (const tg of T) out.push({ t: 'pw', tg }); }
+    if (canUlt(G)) out.push({ t: 'ult' });
+    return out;
+  }
+  // 放哪儿：盾和近身的放前排、射和怕死的放后排；每种只试两个格子，省得试太多
+  function pickCells(c, cells) { const kw = c.kw || '', back = /射/.test(kw) || (!/盾/.test(kw) && c.hp <= 2); const pref = cells.slice().sort((a, b) => ((a > 2) === back ? 0 : 1) - ((b > 2) === back ? 0 : 1) || Math.abs(a % 3 - 1) - Math.abs(b % 3 - 1)); return pref.slice(0, 2); }
+  function mval(m) { const c = C[m.cid]; let v = m.atk * 1.1 + m.hp * .9 + (m.kw.taunt ? 1.5 : 0) + (m.kw.shield ? m.atk * .6 + 1 : 0) + (m.kw.ranged ? .8 : 0) + (c.turn || c.aura ? c.cost * .35 : 0); if (m.st.frz || m.st.stun) v -= m.atk * .5; v -= (m.st.burn || 0) * .8 + (m.st.du || 0) * 1.2 + (m.st.psn || 0) * .8; return Math.max(.2, v); }
+  function score(G, s) {
+    if (G.over != null) return G.over === s ? 1e6 : -1e6;
+    const me = G.P[s], op = G.P[1 - s]; let v = 0;
+    for (const m of me.board) if (m) v += mval(m); for (const m of op.board) if (m) v -= mval(m);
+    v += me.hp * .45 - op.hp * (op.hp < 12 ? .9 : .55) + me.hand.length * .5 - op.hand.length * .3 + (me.rage - op.rage) * .04;
+    return v;
+  }
+  function aiStep(G) {
+    const s = G.cur, base = score(G, s), L = legal(G); let best = null, bv = base + .15;
+    for (const a of L) { const H2 = structuredClone(G); H2.ev = []; if (!act(H2, a)) continue; const v = score(H2, s); if (v > bv) { bv = v; best = a; } }
+    return best || { t: 'end' };
+  }
+
+  // 「我的牌组」：照手里有的式神，给一个主将自动配 20 张（这一套的队友先放，凡灵两张、仙神一张，法术补齐）
+  function myDeck(hero, own) {
+    const P = PRESETS.find(p => p.god === hero), mates = P ? P.team.map(t => t.k) : [], L = [];
+    const has = k => C[k] && C[k].kind === 'm' && own[k];
+    const pool = Object.keys(C).filter(has).sort((a, b) => (mates.includes(b) - mates.includes(a)) || (BK[b].r - BK[a].r) || (C[a].cost - C[b].cost));
+    for (const k of pool) { const n = BK[k].r >= 2 ? 1 : 2; for (let i = 0; i < n && L.length < 16; i++) L.push(k); }
+    const sp = STARTER[hero].filter(c => C[c].kind === 's'); for (const c of sp) if (L.length < 20) L.push(c);
+    for (const c of SPELLS) for (let i = 0; i < 2 && L.length < 20; i++) L.push(c);
+    return L.slice(0, 20);
+  }
+
+  return { C, H, HEROES, STARTER, ADV, bossDeck, newGame, act, legal, aiStep, attackTargets, targetsFor, canPlay, canPower, canUlt, byUid, score, myDeck, SPELLS, foeCard };
+})();
+
+/* ===== duelui.js ===== */
+/* ================= 契斗的界面：挑战里的入口页、选主将和牌组、对战画面 =================
+   对战画面照样图：上面对面主将（血、符力、手牌背面），中间两边各两排三格（前排靠中间），下面我方主将、主将技、大招圈、符力、结束回合，最底下一把手牌扇开。
+   点一张手牌：随从就亮出能放的空格，要选目标的法术亮出能选的；点自己能动的随从：亮出能打的目标（红框）；点了再点同一个是放下。点谁都在手牌上面那条写说明。
+   每一步做完把 G.ev 一条条演：冲过去撞、冒数字、倒下淡掉、日从天上砸、法术放大亮一下；演完照状态整个重画一遍。电脑那边一步一停。 */
+const DUELUI = (() => {
+  let G = null, CI = 0, SEL = null, BUSY = false, PICK = { hero: null, deck: 'starter' }, INFO = null, ENDED = false;
+  const D = () => DUEL, $d = s => document.querySelector('#duel ' + s);
+  const art = cid => { const c = DUEL.C[cid]; return c.art || c.k; };
+  const cname = cid => { const c = DUEL.C[cid]; return c.n || (BK[art(cid)] || {}).n || cid; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const KWN = [['taunt', '盾', '#8a6a2a'], ['shield', '护', '#c9a24b'], ['rush', '袭', '#5b3f86'], ['ranged', '射', '#1f6480'], ['wind', '风', '#3f9a78'], ['triple', '三', '#1f6480']];
+  const STN = { burn: ['灼', '#e0672c'], du: ['鸩', '#8a4ab0'], psn: ['疫', '#7a9a3a'], frz: ['冰', '#4b9fbd'], stun: ['晕', '#d8b23a'], brk: ['破', '#b08a4a'] };
+  const REW = [[3, 30, 150], [4, 40, 200], [5, 50, 250], [6, 60, 300], [8, 80, 400]];
+  const st0 = () => { if (!S.duel) S.duel = { adv: 0, win: 0, lose: 0 }; return S.duel; };
+
+  /* ---------------- 挑战里的入口页 ---------------- */
+  function page() {
+    const d = st0(), rows = DUEL.ADV.map(A => { const ok = A.ci <= d.adv, done = A.ci < d.adv, R = REW[A.ci], H = DUEL.H[A.boss];
+      return `<div class="dav${ok ? '' : ' no'}"><img src="${tokenURL3(A.boss, 1)}" alt=""><div><b>${CH3[A.ci].n} · ${H.n}</b><small>${H.hp} 血 · 主将技「${H.pw[0]}」${H.pw[3]}</small><small class="drw">${done ? '已过' : `首通：灵符 ${R[0]}　兽魂 ${R[1]}　玉屑 ${R[2]}`}</small></div><button class="btn${ok && !done ? ' red' : ''}" data-d="adv" data-i="${A.ci}" ${ok ? '' : 'disabled'}>${done ? '再打' : ok ? '挑战' : '未开'}</button></div>`; }).join('');
+    return `${chBan('duel', '契斗', '炉石那样的卡牌对战', `${d.adv}<s>/5</s>`)}
+      <div class="h1" style="font-size:19px">山海冒险 <small>各章首领带着那一章的妖物</small></div><div class="davs">${rows}</div>
+      <div class="tip">怎么打：双方各 25 血，牌组 20 张，每回合抽一张、符力加一。场上两排三格，前排挡着后排：近身的只能打对面前排，前排空了才能打后排。射什么都能打、对面不还手；袭下场就能动；盾要先打。主将技每回合一次；怒气满了放一次大招。</div>`;
+  }
+  // 选主将和牌组
+  function openPick(ci) {
+    CI = ci; st0(); if (!PICK.hero) PICK.hero = DUEL.HEROES.find(h => S.own[h]) || 'zhurong';
+    const own = h => !!S.own[h], my = DUEL.myDeck(PICK.hero, S.own), myOk = my.filter(c => DUEL.C[c].kind === 'm').length >= 10;
+    if (PICK.deck === 'mine' && !myOk) PICK.deck = 'starter';
+    const deck = PICK.deck === 'mine' ? my : DUEL.STARTER[PICK.hero], H = DUEL.H[PICK.hero];
+    const cnt = {}; for (const c of deck) cnt[c] = (cnt[c] || 0) + 1;
+    const list = Object.keys(cnt).sort((a, b) => DUEL.C[a].cost - DUEL.C[b].cost).map(c => `<span class="dch${DUEL.C[c].kind === 's' ? ' sp' : ''}"><i>${DUEL.C[c].cost}</i>${cname(c)}${cnt[c] > 1 ? ' ×' + cnt[c] : ''}</span>`).join('');
+    $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">选主将 <small>对 ${CH3[ci].n} · ${DUEL.H[DUEL.ADV[ci].boss].n}</small></div>
+      <div class="dhs">${DUEL.HEROES.map(h => `<button class="dh${h === PICK.hero ? ' on' : ''}" data-d="hero" data-k="${h}"><img src="${cardURL3(h)}" alt="${BK[h].n}"><small>${BK[h].n}</small></button>`).join('')}</div>
+      <div class="dpw"><b>主将技「${H.pw[0]}」${H.pw[1]} 符力</b>${H.pw[3]}<br><b>大招「${H.ult[0]}」</b>${H.ult[1]}</div>
+      <div class="seg dsg"><button class="hb${PICK.deck === 'starter' ? ' on' : ''}" data-d="deck" data-k="starter">入门牌组</button><button class="hb${PICK.deck === 'mine' ? ' on' : ''}" data-d="deck" data-k="mine" ${myOk ? '' : 'disabled'}>我的牌组${myOk ? '' : '（式神不够）'}</button></div>
+      <div class="tip" style="margin:4px 0 6px">${PICK.deck === 'mine' ? '照你手里有的式神自动配：这一套的队友先放，凡品、灵品两张，仙品、神品一张，剩下的拿法术补。' : '照这一套流派配好的，不用凑卡。'}</div>
+      <div class="dck">${list}</div></div>
+      <div class="acts" style="position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom))"><button class="btn" data-a="close">算了</button><button class="btn red" data-d="go">开打</button></div></div>`;
+    $('#sheet').classList.add('on');
+  }
+
+  /* ---------------- 对战画面 ---------------- */
+  function start() {
+    const deck = PICK.deck === 'mine' ? DUEL.myDeck(PICK.hero, S.own) : DUEL.STARTER[PICK.hero], A = DUEL.ADV[CI];
+    G = DUEL.newGame({ heroes: [PICK.hero, A.boss], decks: [deck, DUEL.bossDeck(CI)], seed: (Date.now() & 0xffffff) + 1, first: Math.random() < .5 ? 0 : 1, ai: [0, 1] });
+    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; closeSheet();
+    const el = $('#duel'); el.classList.add('on'); el.style.setProperty('--bg', `url(${SCN3.url('chap', 390, 844, { ci: CI, pts: Array.from({ length: 10 }, (_, j) => [.5, .9 - j * .078]) })})`);
+    MUS = 'boss'; tune && tune(); draw(); if (G.cur === 1) aiTurn(); else banner('你先手');
+  }
+  function sizes() { const h = innerHeight, cw = Math.max(46, Math.min(66, Math.floor((h - 318) / 6.3))); document.querySelector('#duel').style.setProperty('--cw', cw + 'px'); return cw; }
+  const minHTML = (m, side, cls = '') => { const c = DUEL.C[m.cid], kw = KWN.filter(([k]) => m.kw[k]).map(([, t, b]) => `<i style="background:${b}">${t}</i>`).join(''), st = Object.keys(STN).filter(k => m.st[k]).map(k => `<i style="background:${STN[k][1]}">${STN[k][0]}${m.st[k] > 1 ? m.st[k] : ''}</i>`).join('');
+    return `<button class="dq${cls}" data-d="m" data-u="${m.uid}"><img src="${cardURL3(art(m.cid))}" alt="${cname(m.cid)}"><span class="kw">${kw}</span><span class="st">${st}</span><b class="a${m.atk > c.atk ? ' up' : m.atk < c.atk ? ' dn' : ''}">${m.atk}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`; };
+  function boardHTML(s) {
+    const P = G.P[s], rows = s ? [[3, 4, 5], [0, 1, 2]] : [[0, 1, 2], [3, 4, 5]];
+    const cell = i => { const m = P.board[i]; const tg = SEL && targetsNow().find(t => t.u && m && t.u === m.uid), place = SEL && SEL.kind === 'cell' && s === 0 && !m;
+      if (m) return minHTML(m, s, (tg ? ' tg' : '') + (SEL && SEL.u === m.uid ? ' sel' : '') + (!s && G.cur === 0 && !BUSY && DUEL.attackTargets(G, m).length ? ' can' : '') + (m.sick && !m.kw.rush && !s ? ' zz' : ''));
+      return `<button class="de${place ? ' dpl' : ''}" data-d="cell" data-s="${s}" data-c="${i}" ${place ? '' : 'disabled'}></button>`; };
+    return rows.map(r => `<div class="drow">${r.map(cell).join('')}</div>`).join('');
+  }
+  const heroHTML = s => { const P = G.P[s], H = DUEL.H[P.hero], tg = SEL && targetsNow().find(t => t.hero === s);
+    return `<button class="dhero${tg ? ' tg' : ''}" data-d="hero" data-s="${s}"><img src="${tokenURL3(P.hero, s ? 1 : 0)}" alt=""><b>${P.hp}</b></button><div class="dhn"><b>${s ? H.n : '契主 · ' + H.n}</b><span class="dmana">${Array.from({ length: Math.max(P.max, P.mana) }, (_, i) => `<i class="${i < P.mana ? 'on' : ''}"></i>`).join('')}<em>${P.mana}/${P.max}</em></span></div>`; };
+  function cardHTML(cid, i, n) {
+    const c = DUEL.C[cid], ok = G.cur === 0 && !BUSY && DUEL.canPlay(G, i), rot = (i - (n - 1) / 2) * Math.min(5, 22 / n), dy = Math.abs(i - (n - 1) / 2) * 3.5;
+    const face = c.kind === 'm' ? `<img src="${cardURL3(art(cid))}" alt=""><b class="a">${c.atk}</b><b class="h">${c.hp}</b>` : cid === 's_yifu' ? `<span class="spf" style="background-image:url(${iconURL('fu')})"></span><em>${c.n}</em>` : `<span class="spf" style="background-image:url(${cardURL3(art(cid))})"></span><em>${c.n}</em>`;
+    const cwH = parseFloat(getComputedStyle(document.querySelector('#duel')).getPropertyValue('--cw')) * 1.1, room = Math.min(innerWidth, 480) - 24, mg = n > 1 ? Math.min(-cwH * .14, (room - cwH * n) / (2 * (n - 1)) * (n - 1) / n) : 0;
+    return `<button class="dc${c.kind === 's' ? ' sp' : ''}${ok ? ' ok' : ''}${SEL && SEL.i === i ? ' sel' : ''}" data-d="card" data-i="${i}" style="margin:0 ${mg}px;transform:rotate(${rot}deg) translateY(${dy - (SEL && SEL.i === i ? 22 : 0)}px)">${face}<i class="cost">${c.cost}</i></button>`;
+  }
+  function infoHTML() {
+    if (!INFO) return G.cur === 0 ? `<span class="dhint">${SEL ? (SEL.kind === 'cell' ? '点一个亮着的空格放下去' : '点一个红框的目标') : '点手牌出牌，点自己发亮的随从去打'}</span>` : '<span class="dhint">对面在想……</span>';
+    if (INFO.pw != null) { const H = DUEL.H[G.P[INFO.pw].hero]; return `<b>${INFO.ult ? '大招「' + H.ult[0] + '」' : '主将技「' + H.pw[0] + '」 ' + H.pw[1] + ' 符力'}</b>${INFO.ult ? H.ult[1] : H.pw[3]}`; }
+    const c = DUEL.C[INFO.cid], m = INFO.u && DUEL.byUid(G, INFO.u);
+    return `<b>${cname(INFO.cid)}</b><i class="ic">${c.cost}</i>${c.kind === 'm' ? `<i class="ia">${m ? m.atk : c.atk}</i><i class="ih">${m ? m.hp : c.hp}</i>` : '<i class="is">法术</i>'}${c.txt || '没有别的本事。'}${m && (m.st.burn || m.st.du || m.st.frz || m.st.stun) ? `　<span class="dst">${Object.keys(STN).filter(k => m.st[k]).map(k => STN[k][0] + (m.st[k] > 1 ? m.st[k] : '')).join(' ')}</span>` : ''}`;
+  }
+  function draw() {
+    if (!G) return; sizes(); const P = G.P[0], O = G.P[1], H = DUEL.H[P.hero], my = G.cur === 0 && !BUSY && G.over == null;
+    const pwOk = my && DUEL.canPower(G), ultOk = my && DUEL.canUlt(G);
+    $('#duel').innerHTML = `<div class="dbg"></div><div class="dwrap">
+      <div class="dtop">${heroHTML(1)}<div class="dfo"><span class="dhb">${Array.from({ length: O.hand.length }, () => '<i></i>').join('')}</span><span class="drg s"><i style="--p:${O.rage}"></i>${DUEL.H[O.hero].ult[0]}</span><button class="hb" data-d="quit">认输</button></div></div>
+      <div class="dbd foe">${boardHTML(1)}</div><div class="dmid"><i></i><span>${G.cur === 0 ? '你的回合' : '对面的回合'} · 第 ${Math.ceil(G.t / 2)} 轮</span><i></i></div><div class="dbd me">${boardHTML(0)}</div>
+      <div class="dme">${heroHTML(0)}<div class="dbtn"><button class="dpwb${pwOk ? ' ok' : ''}${SEL && SEL.kind === 'pw' ? ' sel' : ''}" data-d="pw"><b>${H.pw[0]}</b><small>${H.pw[1]}</small></button><button class="dult${ultOk ? ' ok' : ''}" data-d="ult" style="--p:${P.rage}"><b>${H.ult[0]}</b></button><button class="btn red dend${my && !hasMoves() ? ' hot' : ''}" data-d="end" ${my ? '' : 'disabled'}>结束回合</button></div></div>
+      <div class="dinfo">${infoHTML()}</div>
+      <div class="dhand">${P.hand.map((c, i) => cardHTML(c, i, P.hand.length)).join('')}</div><div class="dfx"></div></div>`;
+  }
+  const hasMoves = () => DUEL.legal(G).length > 0;
+  // 现在选着的东西能打谁、能放哪
+  function targetsNow() {
+    if (!SEL || !G) return [];
+    if (SEL.kind === 'atk') return DUEL.attackTargets(G, DUEL.byUid(G, SEL.u));
+    if (SEL.kind === 'tg') { const c = DUEL.C[G.P[0].hand[SEL.i]]; return DUEL.targetsFor(G, 0, c.tgt) || []; }
+    if (SEL.kind === 'pw') return DUEL.targetsFor(G, 0, DUEL.H[G.P[0].hero].pw[2]) || [];
+    if (SEL.kind === 'cellTg') { const c = DUEL.C[G.P[0].hand[SEL.i]]; return DUEL.targetsFor(G, 0, c.tgt) || []; }
+    return [];
+  }
+  /* ---------------- 演一步 ---------------- */
+  const elOf = t => t == null ? null : t.hero != null ? $d(`.dhero[data-s="${t.hero}"]`) : $d(`[data-u="${t.u != null ? t.u : t}"]`);
+  function floatNum(el, txt, col, big) { if (!el) return; const r = el.getBoundingClientRect(), f = document.createElement('div'); f.className = 'dnum' + (big ? ' big' : ''); f.textContent = txt; f.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height * .35}px;color:${col}`; document.body.appendChild(f); setTimeout(() => f.remove(), 900); }
+  function banner(t, sub) { const fx = $d('.dfx'); if (!fx) return; const b = document.createElement('div'); b.className = 'dban'; b.innerHTML = `<b>${t}</b>${sub ? `<small>${sub}</small>` : ''}`; fx.appendChild(b); setTimeout(() => b.remove(), 1100); }
+  function showCard(cid) { const fx = $d('.dfx'); if (!fx) return; const c = DUEL.C[cid], b = document.createElement('div'); b.className = 'dshow'; b.innerHTML = c.kind === 'm' ? `<img src="${cardURL3(art(cid))}">` : `<span class="spf" style="background-image:url(${cid === 's_yifu' ? iconURL('fu') : cardURL3(art(cid))})"></span><em>${c.n}</em><small>${c.txt}</small>`; fx.appendChild(b); setTimeout(() => b.remove(), 900); }
+  async function play(evs) {
+    for (const e of evs) {
+      if (e.e === 'attack') { const a = elOf(e.a), t = elOf(e.tg); if (a && t) { const ra = a.getBoundingClientRect(), rt = t.getBoundingClientRect(); a.style.transition = 'transform .18s ease-in'; a.style.zIndex = 5; a.style.transform = `translate(${(rt.left - ra.left) * .8}px,${(rt.top - ra.top) * .8}px) scale(1.08)`; await sleep(190); a.style.transition = 'transform .16s ease-out'; a.style.transform = ''; await sleep(60); } }
+      else if (e.e === 'hit') { const el = elOf(e.hero != null ? { hero: e.hero } : e.u); if (el) { const hb = el.querySelector('b.h') || el.querySelector('b'); if (hb) { hb.textContent = Math.max(0, e.hp); hb.classList.add('hurt'); } el.classList.remove('kick'); void el.offsetWidth; el.classList.add('kick'); }
+        floatNum(el, e.kill ? '消灭' : e.v ? '-' + e.v : '0', e.k === 'burn' ? '#f2a050' : e.k === 'du' ? '#c89ae8' : e.k === 'psn' ? '#9ac84a' : e.k === 'boom' ? '#ffb060' : '#ff8a70', e.v >= 5 || e.k === 'boom'); await sleep(e.k ? 160 : 120); }
+      else if (e.e === 'heal') { const el = elOf(e.hero != null ? { hero: e.hero } : e.u); if (el) { const hb = el.querySelector('b.h') || el.querySelector('b'); if (hb) hb.textContent = e.hp; } floatNum(el, '+' + e.v, '#7fe0a8'); await sleep(100); }
+      else if (e.e === 'shield') { floatNum(elOf(e.u), '护', '#efd58c'); await sleep(90); }
+      else if (e.e === 'resist') { floatNum(elOf(e.u), '免', '#cfc4a8'); await sleep(80); }
+      else if (e.e === 'die') { const el = elOf(e.u); if (el) el.classList.add('dying'); await sleep(260); }
+      else if (e.e === 'summon') { const cell = $d(`.de[data-s="${e.s}"][data-c="${e.cell}"]`); if (cell) { const tmp = document.createElement('div'); tmp.innerHTML = minHTML({ uid: e.u, cid: e.cid, atk: e.atk, hp: e.hp, maxhp: e.hp, kw: {}, st: {} }, e.s, ' new'); cell.replaceWith(tmp.firstChild); } await sleep(220); }
+      else if (e.e === 'play') { if (e.s === 1 || DUEL.C[e.cid].kind === 's') { showCard(e.cid); await sleep(e.s === 1 ? 700 : 450); } }
+      else if (e.e === 'power') { const H = DUEL.H[G.P[e.s].hero]; banner(H.pw[0], (e.s ? '对面' : '') + '主将技'); await sleep(e.s ? 500 : 250); }
+      else if (e.e === 'ult') { const H = DUEL.H[G.P[e.s].hero]; banner(H.ult[0], (e.s ? '对面' : '') + '大招'); await sleep(650); }
+      else if (e.e === 'sun') { const t = elOf(e.t.hero != null ? { hero: e.t.hero } : e.t.u); if (t) { const r = t.getBoundingClientRect(), s = document.createElement('div'); s.className = 'dsun'; s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`; document.body.appendChild(s); setTimeout(() => s.remove(), 500); } await sleep(90); }
+      else if (e.e === 'bolt') { const t = elOf(e.u); if (t) { t.classList.add('zap'); setTimeout(() => t.classList.remove('zap'), 300); } await sleep(120); }
+      else if (e.e === 'turn') { if (e.s === 0 && G.over == null) { banner('你的回合'); await sleep(400); } }
+      else if (e.e === 'fatigue') { floatNum(elOf({ hero: e.s }), '牌抽光了', '#de5d3e'); await sleep(300); }
+    }
+  }
+  async function step(a) {
+    if (!G || G.over != null) return false; G.ev = []; const ok = DUEL.act(G, a); const evs = G.ev; G.ev = []; if (!ok) return false;
+    BUSY = true; await play(evs); BUSY = false; SEL = null; draw(); if (G.over != null) await finish(); return true;
+  }
+  async function aiTurn() {
+    BUSY = true; draw(); await sleep(500);
+    for (let n = 0; n < 40 && G && G.cur === 1 && G.over == null; n++) { const a = DUEL.aiStep(G); G.ev = []; if (!DUEL.act(G, a)) DUEL.act(G, { t: 'end' }); const evs = G.ev; G.ev = []; await play(evs); draw(); BUSY = true; await sleep(a.t === 'end' ? 100 : 380); }
+    BUSY = false; draw(); if (G && G.over != null) await finish();
+  }
+  async function finish() {
+    if (ENDED) return; ENDED = true; const win = G.over === 0, d = st0(); let rew = '';
+    if (win) { d.win++; if (CI === d.adv) { const R = REW[CI]; d.adv++; S.fu += R[0]; S.hun += R[1]; S.yu += R[2]; rew = `首通：灵符 +${R[0]}　兽魂 +${R[1]}　玉屑 +${R[2]}`; } } else d.lose++;
+    save3(); renderTop && renderTop(); await sleep(500);
+    const fx = $d('.dfx'); if (!fx) return; fx.innerHTML = `<div class="dres"><div class="big${win ? '' : ' lose'}">${win ? '胜' : '负'}</div><h4>${win ? '赢了' + DUEL.H[G.P[1].hero].n : '输给了' + DUEL.H[G.P[1].hero].n}</h4>${rew ? `<p class="rw up">${rew}</p>` : ''}<div class="btns"><button class="btn" data-d="back">回去</button><button class="btn red" data-d="again">再来一局</button></div></div>`;
+  }
+  function close() { G = null; SEL = null; $('#duel').classList.remove('on'); $('#duel').innerHTML = ''; render(); }
+
+  /* ---------------- 点 ---------------- */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-d]'); if (!el) return; const d = el.dataset, k = d.d;
+    if (k === 'adv') return openPick(+d.i);
+    if (k === 'hero' && !G) { PICK.hero = d.k; return openPick(CI); }
+    if (k === 'deck') { PICK.deck = d.k; return openPick(CI); }
+    if (k === 'go') return start();
+    if (!G) return;
+    if (k === 'back') return close();
+    if (k === 'again') { close(); return openPick(CI); }
+    if (k === 'quit') { if (el.dataset.sure) { G.over = 1; finish(); } else { el.dataset.sure = 1; el.textContent = '再点认输'; } return; }
+    if (BUSY || G.cur !== 0 || G.over != null) { if (k === 'm') { const m = DUEL.byUid(G, +d.u); if (m) { INFO = { cid: m.cid, u: m.uid }; draw(); } } return; }
+    SND.play('tap');
+    if (k === 'end') { SEL = null; INFO = null; step({ t: 'end' }).then(() => { if (G && G.cur === 1) aiTurn(); }); return; }
+    if (k === 'card') { const i = +d.i, cid = G.P[0].hand[i], c = DUEL.C[cid]; INFO = { cid }; if (SEL && SEL.i === i) { SEL = null; return draw(); }
+      if (!DUEL.canPlay(G, i)) { SEL = null; return draw(); }
+      if (c.kind === 'm') SEL = { kind: 'cell', i }; else if (c.tgt) SEL = { kind: 'tg', i }; else { SEL = null; return step({ t: 'play', i }); }
+      return draw(); }
+    if (k === 'cell' && SEL && SEL.kind === 'cell') { const c = DUEL.C[G.P[0].hand[SEL.i]], cell = +d.c; if (c.tgt && (DUEL.targetsFor(G, 0, c.tgt) || []).length) { SEL = { kind: 'cellTg', i: SEL.i, cell }; INFO = { cid: G.P[0].hand[SEL.i] }; draw(); return; } const i = SEL.i; SEL = null; return step({ t: 'play', i, cell }); }
+    if (k === 'pw') { INFO = { pw: 0 }; if (!DUEL.canPower(G)) { SEL = null; return draw(); } const pw = DUEL.H[G.P[0].hero].pw; if (SEL && SEL.kind === 'pw') { SEL = null; return draw(); } if (pw[2]) { SEL = { kind: 'pw' }; return draw(); } return step({ t: 'pw' }); }
+    if (k === 'ult') { INFO = { pw: 0, ult: 1 }; if (DUEL.canUlt(G)) return step({ t: 'ult' }); return draw(); }
+    // 点随从或主将：有选着的就当目标；没有就选自己的去打，或者看说明
+    const tgt = k === 'm' ? { u: +d.u } : k === 'hero' ? { hero: +d.s } : null; if (!tgt) return;
+    if (SEL && SEL.kind !== 'cell') { const ok = targetsNow().find(t => (t.u && t.u === tgt.u) || (t.hero != null && t.hero === tgt.hero));
+      if (ok) { const s0 = SEL; SEL = null; if (s0.kind === 'atk') return step({ t: 'atk', u: s0.u, tg: tgt }); if (s0.kind === 'tg') return step({ t: 'play', i: s0.i, tg: tgt }); if (s0.kind === 'cellTg') return step({ t: 'play', i: s0.i, cell: s0.cell, tg: tgt }); if (s0.kind === 'pw') return step({ t: 'pw', tg: tgt }); }
+      if (s0IsSame(tgt)) { SEL = null; return draw(); } }
+    if (k === 'm') { const m = DUEL.byUid(G, +d.u); if (!m) return; INFO = { cid: m.cid, u: m.uid }; if (m.side === 0 && DUEL.attackTargets(G, m).length) SEL = { kind: 'atk', u: m.uid }; else if (!SEL || SEL.kind !== 'cellTg') SEL = null; return draw(); }
+    if (k === 'hero') { INFO = { pw: +d.s }; SEL = null; return draw(); }
+  });
+  const s0IsSame = t => SEL && SEL.kind === 'atk' && t.u === SEL.u;
+  addEventListener('resize', () => { if (G) draw(); });
+  return { page, openPick, get G() { return G; }, step, draw };
 })();
 
 /* ===== soului.js ===== */
@@ -6015,21 +6682,22 @@ const CH_MODES = [
   ['raid', '伐', '讨伐凶神', () => `${raidStage().n} · 剩 ${S.raid.left} 次`, RAID_OPEN, () => S.raid.left > 0],
   ['arena', '武', '演武场', () => `${ARENA_N[arenaTier(S.arena.r)]} ${S.arena.r} 分 · 剩 ${S.arena.left} 场`, ARENA_OPEN, () => S.arena.left > 0],
   ['rogue', '游', '山海游', () => !S.rogue || S.rogue.day !== S.day ? '每天一趟 · 还没出发' : S.rogue.over ? '今天这一趟走完了' : `走到第 ${S.rogue.node + 1} / ${ROGUE_N} 场`, ROGUE_OPEN, () => !S.rogue || S.rogue.day !== S.day || !S.rogue.over],
+  ['duel', '斗', '契斗', () => `卡牌对战 · 山海冒险 ${(S.duel && S.duel.adv) || 0}/5`, 10, () => 0],
 ];
 const chOpenTxt = n => n % 10 ? `主线打过「${mainStage(n - 1).code}」以后开` : `打过${CH3[n / 10 - 1].n}的首领后开`;
 // 挑战各处的画要的参数：爬到哪、今天榜上是谁、今天的凶神是谁、山海游走到第几场
 const chArt = { tower: () => ({ p: Math.floor(S.tower / TOWER_N * 10) / 10 }), abyss: () => ({ p: Math.min(1, Math.floor(S.abyss / 6) * 6 / 108) }), bounty: () => ({ ks: [0, 1, 2].map(i => bountyStage(i).team[0].k), done: S.bounty.map(x => x ? 1 : 0) }), land: () => ({}), soul: () => ({}),
-  raid: () => ({ k: raidStage().team[0].k }), arena: () => ({}), rogue: () => S.rogue && S.rogue.day === S.day ? { n: S.rogue.over === 2 ? ROGUE_N : S.rogue.node } : {} };
+  raid: () => ({ k: raidStage().team[0].k }), arena: () => ({}), duel: () => ({}), rogue: () => S.rogue && S.rogue.day === S.day ? { n: S.rogue.over === 2 ? ROGUE_N : S.rogue.node } : {} };
 // 各玩法页顶上的横幅：一幅画，左下名字，右下一个大数
 // 画照屏幕的大小画：高的屏幕横幅高一点，牌子也照实际的格子大小画，不靠裁
-const chBH = () => innerHeight >= 780 ? 210 : innerHeight >= 690 ? 170 : 124, chBW = () => Math.round(Math.min(480, innerWidth - 20) / 10) * 10, chTW = () => Math.round((Math.min(480, innerWidth) - 29) / 2 / 4) * 4, chTH = () => Math.max(84, Math.round((innerHeight - 208) / 4 / 4) * 4);
+const chBH = () => innerHeight >= 780 ? 210 : innerHeight >= 690 ? 170 : 124, chBW = () => Math.round(Math.min(480, innerWidth - 20) / 10) * 10, chTW = () => Math.round((Math.min(480, innerWidth) - 29) / 2 / 4) * 4, chTH = () => Math.max(84, Math.round((innerHeight - 208) / Math.ceil(CH_MODES.length / 2) / 4) * 4);
 const chBan = (k, name, sub, big) => `<div class="chb" style="height:${chBH()}px;background-image:url(${SCN3.url(k, chBW(), chBH(), chArt[k]())})"><span><b>${name}</b><small>${sub}</small></span>${big ? `<u>${big}</u>` : ''}</div>`;
 // 接下来几层：一层一个头像，首领描红、精英描金
 const nextStrip = (fn, from, n) => `<div class="nxs">${Array.from({ length: n }, (_, i) => { const st = fn(from + i); return `<span class="${st.boss ? 'b' : st.elite ? 'e' : ''}"><img src="${tokenURL3(st.team[0].k, 1)}" alt=""><i>${from + i + 1}</i></span>`; }).join('')}</div>`;
 function pageChal(m) {
   const M = CH_MODES.find(x => x[0] === CHT);
   if (!M || S.main < M[4]) { CHT = null;
-    m.innerHTML = `<div class="page chm"><div class="h1">挑战 <small>主线之外能一直打的</small></div><div class="mts">${CH_MODES.map(([k, ch, n, sub, need, red]) => { const ok = S.main >= need; return `<button class="mt${ok ? '' : ' no'}" data-a="cht" data-k="${k}" ${ok ? '' : 'disabled'} style="background-image:url(${SCN3.url(k, chTW(), chTH(), ok ? chArt[k]() : {})})"><b>${n}</b><small>${ok ? sub() : chOpenTxt(need)}</small>${ok && red() ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div></div>`; return; }
+    m.innerHTML = `<div class="page chm"><div class="h1">挑战 <small>主线之外能一直打的</small></div><div class="mts">${CH_MODES.map(([k, ch, n, sub, need, red]) => { const ok = S.main >= need; return `<button class="mt${ok ? '' : ' no'}" data-a="cht" data-k="${k}" ${ok ? '' : 'disabled'} style="background-image:url(${SCN3.url(k, k === 'duel' ? chTW() * 2 + 8 : chTW(), chTH(), ok ? chArt[k]() : {})})"><b>${n}</b><small>${ok ? sub() : chOpenTxt(need)}</small>${ok && red() ? '<em class="dot"></em>' : ''}</button>`; }).join('')}</div></div>`; return; }
   const ts = S.tower < TOWER_N ? towerStage(S.tower) : null, as = abyssStage(S.abyss), auto = (k, n) => `<div class="acts ac1"><button class="btn red" data-a="autoclimb" data-k="${k}">${n}<small>赢了接着打，输了才停</small></button></div>`;
   const body = CHT === 'tower' ? `${chBan('tower', '不周山', `${cnNum(TOWER_N)}层 · 每十层一个首领`, `${S.tower}<s>层</s>`)}
     ${ts ? stgHTML(ts, 'tower', '', 2) + auto('tower', '自动爬塔') + nextStrip(towerStage, S.tower, Math.min(8, TOWER_N - S.tower)) : `<div class="tip">${cnNum(TOWER_N)}层都登顶了</div>`}
@@ -6040,7 +6708,7 @@ function pageChal(m) {
     : CHT === 'bounty' ? `<div class="h1">悬赏 <small>每天三张榜，过了零点换新的</small></div>
     <div class="bts">${[0, 1, 2].map(i => { const b = bountyStage(i), k = b.team[0].k, dn = S.bounty[i]; return `<button class="bt${dn ? ' done' : ''}" data-a="bounty" data-i="${i}" aria-label="${BK[k].n}"><span class="card" style="background-image:url(${cardURL3(k)})"></span><em>${['易', '中', '难'][i]}</em><b>${BK[k].n}</b><small>${b.lv} 级</small><small class="rw2">灵符 +${b.rew.fu}${b.star ? ' · 御魂' : ''}</small>${dn ? '<u>已揭</u>' : ''}</button>`; }).join('')}</div>
     <div class="tip" style="margin-top:12px">榜上的首领是从你打过的章节里挑的。当天可以反复打，赏只给一次。</div>`
-    : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
+    : CHT === 'duel' ? DUELUI.page() : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
     : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
     <div class="lgs">${MAT_K.map(mk => { const L = S.land[mk], hl = HELL_ON && L >= 10, h = S.hell[mk]; return `<div class="lg${hl ? ' hl' : ''}"><div class="lgp" style="background-image:url(${SCN3.url('land', 170, 112, hl ? { mk, hell: 1 } : { mk })})">${hl ? `<em>${HELL3[mk].n}</em>` : ''}<b>${LAND3[mk][0]}</b><small><i style="background:${MAT_C[mk]}"></i>${MAT_N[mk]} ${S.mats[mk]}${hl ? `　精 ${S.rare[mk]}` : ''}</small><u>${hl ? (h ? '炼狱 ' + h + ' 层' : '炼狱开了') : L ? '到第 ' + L + ' 层' : '还没进过'}</u></div><p class="lgr">${hl ? HELL3[mk].rule : HELL_ON ? '打通十层开炼狱' : '掉' + MAT_N[mk]}</p><div class="lgb"><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && (hl ? h < HELL_N : L < 10) ? '' : 'disabled'}>${hl ? (h < HELL_N ? '炼狱' + cnNum(h + 1) + '层' : '炼狱通了') : L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div></div>`; }).join('')}</div>${HELL_ON ? `<div class="tip" style="margin-top:9px">普通十层打通的那一处会开<b>炼狱</b>十层：材料掉得多，另外掉「精」——技能三级往上升要用。四处各有一条规矩，写在图下面。</div>` : ''}`;
   m.innerHTML = `<div class="page chp">${body}</div><button class="hb chx" data-a="cht" data-k="">返回</button>`;   // 返回放右上角：和布阵页的返回一个地方（原来一个右下一个右上）
