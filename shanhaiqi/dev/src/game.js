@@ -96,63 +96,63 @@ function bestTeam(ok) { const ks = Object.keys(S.own).filter(k => !ok || ok(k)).
 
 /* ---------- 主线：三章，每章十关，第十关是首领 ---------- */
 const CH3 = [
-  { n: '南山经', sub: '山野成精', hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '尧光之山'], mons: ['yelang', 'yezhu', 'shanxiao', 'shujing', 'huoshu'], elite: 'zhi', boss: 'huahuai', gift: 'jiuwei', mats: ['fire', 'wind'],
+  { n: '南山经', sub: '山野成精', hills: ['招摇之山', '堂庭之山', '猨翼之山', '杻阳之山', '柢山', '亶爰之山', '基山', '青丘之山', '箕尾之山', '尧光之山'], mons: ['yelang', 'yezhu', 'shanxiao', 'shujing', 'huoshu', 'shangao', 'danghu'], elite: 'zhi', boss: 'huahuai', gift: 'jiuwei', mats: ['fire', 'wind'],
     say: ['南山多怪木，多野兽。成了精的，夜里下山祸害人。', '你是契主：和山海经里的异兽立契，带着它们一座山一座山清过去。'],
     bossSay: ['尧光之山。有东西住在洞里，冬天不出来。', '其状如人而彘鬣，名曰猾褢。它一出洞，这一县的人就要被征去服大役。', '趁它还没下山。'],
     endSay: ['猾褢倒了。洞口的雪地上，一只白狐站着看了很久。', '九条尾巴。它走过来，在你的契书上按了个爪印。', '往西，是西山。'] },
-  { n: '西山经', sub: '尸鬼夜行', hills: ['钱来之山', '松果之山', '太华之山', '小华之山', '符禺之山', '石脆之山', '英山', '竹山', '浮山', '钟山'], mons: ['jiangshi', 'zhiren', 'baigu', 'guiya', 'shuigui'], elite: 'tulou', boss: 'gu', gift: 'zheng', mats: ['thunder', 'ice'],
+  { n: '西山经', sub: '尸鬼夜行', hills: ['钱来之山', '松果之山', '太华之山', '小华之山', '符禺之山', '石脆之山', '英山', '竹山', '浮山', '钟山'], mons: ['jiangshi', 'zhiren', 'baigu', 'guiya', 'shuigui', 'xiaoyuan', 'shengyu'], elite: 'tulou', boss: 'gu', gift: 'zheng', mats: ['thunder', 'ice'],
     say: ['西山道上，入夜就有东西一跳一跳地走。', '符掉了的僵尸、陪葬的纸人、拼得回去的白骨。钟山上还盘着一个鼓。'],
     bossSay: ['钟山。山神的儿子叫鼓，人面而龙身。', '他伙同别人杀了葆江，被帝戮在这座山的东面。', '死了也不安分。他一露面，这一带就要大旱。'],
     endSay: ['鼓散了，山上的旱气也散了。', '章莪山那边跑来一头赤豹：五条尾巴，一只角，叫声像敲石头。', '狰认了你。往北，是北山。'] },
-  { n: '北山经', sub: '毒物盘踞', hills: ['单狐之山', '求如之山', '带山', '谯明之山', '涿光之山', '虢山', '丹熏之山', '石者之山', '边春之山', '钩吾之山'], mons: ['dushe', 'hama', 'zhunv', 'shijing', 'guiya'], elite: 'zhuhuai', boss: 'paoxiao', gift: 'huashe', mats: ['wind', 'ice'],
+  { n: '北山经', sub: '毒物盘踞', hills: ['单狐之山', '求如之山', '带山', '谯明之山', '涿光之山', '虢山', '丹熏之山', '石者之山', '边春之山', '钩吾之山'], mons: ['dushe', 'hama', 'zhunv', 'shijing', 'guiya', 'changshe', 'zhujian'], elite: 'zhuhuai', boss: 'paoxiao', gift: 'huashe', mats: ['wind', 'ice'],
     say: ['北山多水，多毒物。蛇立起来比人高。', '钩吾之山上的狍鸮，羊身人面，眼睛长在腋下，是食人的。'],
     bossSay: ['钩吾之山。羊身人面，眼睛长在腋下，虎齿人爪。', '名曰狍鸮，是食人。后来的人叫它另一个名字：饕餮。', '它吃东西，从不剩下什么。'],
     endSay: ['狍鸮倒下的地方，水漫了上来。', '水里游出一条化蛇：人面，豺身，鸟翼，蛇行。', '往东，疫气正从太山上往下漫。'] },
-  { n: '东山经', sub: '疫行千里', hills: ['岳山', '勃齐之山', '番条之山', '姑儿之山', '高氏之山', '独山', '空桑之山', '余峨之山', '剡山', '太山'], mons: ['qiuyu', 'yishu', 'feihuang', 'zhanggui'], elite: 'heyu', boss: 'fei', gift: 'jingwei', mats: ['wind', 'thunder'],
+  { n: '东山经', sub: '疫行千里', hills: ['岳山', '勃齐之山', '番条之山', '姑儿之山', '高氏之山', '独山', '空桑之山', '余峨之山', '剡山', '太山'], mons: ['qiuyu', 'yishu', 'feihuang', 'zhanggui', 'jingjing', 'chishu'], elite: 'heyu', boss: 'fei', gift: 'jingwei', mats: ['wind', 'thunder'],
     say: ['东山临海。太山上有一头白首独眼的牛，蛇尾。', '它走过水，水就干；走过草，草就死。见则天下大疫。', '疫气已经下山了：老鼠成群，飞蝗蔽日。'],
     bossSay: ['太山。', '其状如牛而白首，一目而蛇尾，其名曰蜚。行水则竭，行草则死。', '它一开场就放疫，带上能清坏状态的。'],
     endSay: ['蜚倒了，山下的井水重新涨了上来。', '东海边，一只文首白喙的小鸟衔着石子飞过，在你肩上停了一下。', '精卫认了你。再往里走，是中山。'] },
-  { n: '中山经', sub: '虫豸之长', hills: ['甘枣之山', '牛首之山', '霍山', '鲜山', '蔓渠之山', '昆吾之山', '敖岸之山', '青要之山', '和山', '平逢之山'], mons: ['wenwen', 'mingshe', 'xiezi', 'wugong'], elite: 'mafu', boss: 'jiaochong', gift: 'fuzhu', mats: ['fire', 'wind'],
+  { n: '中山经', sub: '虫豸之长', hills: ['甘枣之山', '牛首之山', '霍山', '鲜山', '蔓渠之山', '昆吾之山', '敖岸之山', '青要之山', '和山', '平逢之山'], mons: ['wenwen', 'mingshe', 'xiezi', 'wugong', 'juru', 'xiqu'], elite: 'mafu', boss: 'jiaochong', gift: 'fuzhu', mats: ['fire', 'wind'],
     say: ['中山在天地之中，山多，神也多。', '平逢之山上有个神，人身而二首，名曰骄虫。天下的螫虫都归他管。', '蜂、蝎、蜈蚣，成群结队地下了山。'],
     bossSay: ['平逢之山。山上是一座蜂蜜之庐。', '骄虫两个头，各看一边，各管各的。', '他一轮能出手两次，身上的疫要随时清。'],
     endSay: ['蜂群散了。骄虫的两个头，头一回朝着同一个方向低了下去。', '敖岸之山下来一头白鹿，四只角。它走过的地方，地上渗出水来。', '夫诸认了你。山经五篇走完了，再往外，是海外。'] },
-  { n: '海外南经', sub: '寿华之野', hills: ['结匈国', '羽民国', '二八神', '贯匈国', '厌火国', '交胫国', '不死民', '岐舌国', '长臂国', '寿华之野'], mons: ['yumin', 'guanxiong', 'jiaojing', 'changbi'], elite: 'yanhuo', boss: 'zaochi', gift: 'bo', mats: ['fire', 'thunder'],
+  { n: '海外南经', sub: '寿华之野', hills: ['结匈国', '羽民国', '二八神', '贯匈国', '厌火国', '交胫国', '不死民', '岐舌国', '长臂国', '寿华之野'], mons: ['yumin', 'guanxiong', 'jiaojing', 'changbi', 'biyi', 'zhourao'], elite: 'yanhuo', boss: 'zaochi', gift: 'bo', mats: ['fire', 'thunder'],
     say: ['山经走完了。海外，是另一番天地。', '从西南隅到东南隅：羽民、贯匈、交胫、长臂……人长得各不一样。', '寿华之野上有个凿齿，牙长得像凿子，手里一面盾。当年和羿打过一场。'],
     bossSay: ['寿华之野。', '凿齿持盾。羿持弓矢，射杀之——那是从前的事。他又站起来了。', '他举着盾的时候很难打动。带上专打带盾的。'],
     endSay: ['盾裂成了两半。凿齿看着自己的牙，没有再站起来。', '远处一声鼓响。一匹白身黑尾的马踏过来，独角，虎牙。', '驳认了你。往西，是海外西经。'] },
-  { n: '海外西经', sub: '常羊之山', hills: ['大运山', '大乐之野', '三身国', '一臂国', '巫咸国', '奇肱之国', '丈夫国', '轩辕之国', '诸夭之野', '常羊之山'], mons: ['yibi', 'qigong', 'zhangfu', 'xuanyuan'], elite: 'bingfeng', boss: 'xingtian', gift: 'jiao', mats: ['thunder', 'ice'],
+  { n: '海外西经', sub: '常羊之山', hills: ['大运山', '大乐之野', '三身国', '一臂国', '巫咸国', '奇肱之国', '丈夫国', '轩辕之国', '诸夭之野', '常羊之山'], mons: ['yibi', 'qigong', 'zhangfu', 'xuanyuan', 'longyu', 'nvchou'], elite: 'bingfeng', boss: 'xingtian', gift: 'jiao', mats: ['thunder', 'ice'],
     say: ['从西南隅到西北隅。这里的人，缺的缺，多的多。', '一臂国的人只有半边身子；奇肱国的人一条胳膊三只眼，会造飞车。', '常羊之山下埋着一颗头。没了头的那个，还在山上舞。'],
     bossSay: ['常羊之山。', '刑天与帝争神，帝断其首。乃以乳为目，以脐为口，操干戚以舞。', '他倒下一次还会再站起来。伤得越重，打得越狠。'],
     endSay: ['干和戚落在地上。刑天朝着埋头的方向，慢慢坐了下来。', '玉山那边跑来一只豹纹的犬，头上一对牛角。它到的地方，年成都好。', '狡认了你。往北，是海外北经。'] },
-  { n: '海外北经', sub: '九首之泽', hills: ['无启国', '一目国', '柔利国', '深目国', '北海', '无肠国', '聂耳国', '博父国', '欧丝之野', '众帝之台'], mons: ['yimu', 'shenmu', 'wuchang', 'nieer'], elite: 'luoluo', boss: 'xiangliu', gift: 'mengji', mats: ['ice', 'wind'],
+  { n: '海外北经', sub: '九首之泽', hills: ['无启国', '一目国', '柔利国', '深目国', '北海', '无肠国', '聂耳国', '博父国', '欧丝之野', '众帝之台'], mons: ['yimu', 'shenmu', 'wuchang', 'nieer', 'ousi', 'qiongqiong'], elite: 'luoluo', boss: 'xiangliu', gift: 'mengji', mats: ['ice', 'wind'],
     say: ['从西北隅到东北隅。越往北，人长得越怪。', '一目国的人一只眼长在脸正中；聂耳国的人两只手托着自己的耳朵走路。', '共工有个臣子叫相柳，九个头，各吃一座山。他碰过的地方，都成了泽。'],
     bossSay: ['众帝之台。', '相柳者，九首人面，蛇身而青。他待过的地方腥臭，种不了五谷。', '每一轮全队都会染疫。带上能清的，带上能奶的。'],
     endSay: ['九个头一个一个垂了下去。禹当年在这里筑台，镇的就是它。', '雪地里伏着一只白豹，额上有纹。它等了你很久。', '孟极认了你。往东，是海外东经。'] },
-  { n: '海外东经', sub: '朝阳之谷', hills: ['嗟丘', '大人国', '君子国', '青丘国', '奢比之尸', '黑齿国', '汤谷', '雨师妾', '毛民国', '朝阳之谷'], mons: ['daren', 'heichi', 'maomin', 'yushiqie'], elite: 'shebishi', boss: 'tianwu', gift: 'tianma', mats: ['wind', 'fire'],
+  { n: '海外东经', sub: '朝阳之谷', hills: ['嗟丘', '大人国', '君子国', '青丘国', '奢比之尸', '黑齿国', '汤谷', '雨师妾', '毛民国', '朝阳之谷'], mons: ['daren', 'heichi', 'maomin', 'yushiqie', 'shuhai', 'honghong'], elite: 'shebishi', boss: 'tianwu', gift: 'tianma', mats: ['wind', 'fire'],
     say: ['从东南隅到东北隅。日头就是从这边出来的。', '汤谷上有扶桑，十日所浴。大人国的人坐着削船；黑齿国的人牙是黑的，吃稻子，也吃蛇。', '朝阳之谷里住着水伯天吴：八首人面，八足八尾。'],
     bossSay: ['朝阳之谷。两水之间。', '天吴，是为水伯。其为兽也，八首人面，八足八尾，皆青黄。', '他每轮自己回血，大招会把全队的出手往后推。要打得快。'],
     endSay: ['水退了。八张脸上，头一回都是同一个表情。', '天上落下一只白身黑头的犬。它见了人本该飞走，这回没有。', '天马认了你。海外四经走完了，往里，是海内。'] },
-  { n: '海内南经', sub: '巴蛇吞象', hills: ['瓯闽', '三天子鄣', '桂林八树', '离耳国', '枭阳国', '苍梧之山', '伯虑国', '建木', '氐人国', '巴蛇之野'], mons: ['diren', 'xiniu', 'si', 'fushe'], elite: 'xiaoyang', boss: 'bashe', gift: 'ershu', mats: ['wind', 'thunder'],
+  { n: '海内南经', sub: '巴蛇吞象', hills: ['瓯闽', '三天子鄣', '桂林八树', '离耳国', '枭阳国', '苍梧之山', '伯虑国', '建木', '氐人国', '巴蛇之野'], mons: ['diren', 'xiniu', 'si', 'fushe', 'maoma', 'mengtu'], elite: 'xiaoyang', boss: 'bashe', gift: 'ershu', mats: ['wind', 'thunder'],
     say: ['海内东南隅以西。林子密得不见天，树底下全是会咬人的东西。', '枭阳国的人黑身有毛，脚跟朝前，见了人就笑；一笑，嘴唇能翻上去盖住眼。', '再往里有一条蛇，吞了一头象，三年才把骨头吐出来。'],
     bossSay: ['巴蛇之野。地上那道青黄赤黑的「山梁」动了一下。', '巴蛇食象，三岁而出其骨。', '它每吞下一个就回血、涨攻击。别让血少的落在它嘴边。'],
     endSay: ['巴蛇吐出最后一根象骨，盘回洞里去了。', '丹熏山上滑下来一只小东西，兔子的头，拿尾巴当翅膀。', '耳鼠认了你。有它在，全队百毒不侵。往西，是海内西经。'] },
-  { n: '海内西经', sub: '疏属之山', hills: ['大泽', '雁门', '高柳', '流沙', '疏属之山', '孟鸟', '赤水', '弱水', '不死树', '昆仑南渊'], mons: ['jiaolong', 'shirou', 'shuniao', 'santou'], elite: 'weichen', boss: 'erfu', gift: 'wuluo', mats: ['thunder', 'fire'],
+  { n: '海内西经', sub: '疏属之山', hills: ['大泽', '雁门', '高柳', '流沙', '疏属之山', '孟鸟', '赤水', '弱水', '不死树', '昆仑南渊'], mons: ['jiaolong', 'shirou', 'shuniao', 'santou', 'wupeng', 'mengniao'], elite: 'weichen', boss: 'erfu', gift: 'wuluo', mats: ['thunder', 'fire'],
     say: ['海内西南隅以北。大泽方百里，群鸟在这里生，也在这里换毛。', '疏属之山上绑着一个人：右脚上着桎，两手和头发反捆在树上。他叫危。', '当年他和贰负一起杀了窫窳。帝把他留在了这里。'],
     bossSay: ['昆仑南渊，深三百仞。', '贰负神，人面蛇身。他的刀比他的话快。', '他专挑血最少的下手，打倒一个还要再动一次。护好后排。'],
     endSay: ['刀落进了渊里。贰负朝疏属之山望了一眼，沉了下去。', '青要山那边传来一阵响，像玉碰着玉。来的是位细腰的女神，颊上有豹纹。', '武罗认了你。昆仑上头，有东西一直在往下看。往北，是海内北经。'] },
-  { n: '海内北经', sub: '鬼国', hills: ['蛇巫之山', '犬封国', '鬼国', '帝尧台', '据比之尸', '环狗', '林氏国', '列姑射', '蓬莱山', '从极之渊'], mons: ['guiguo', 'huangou', 'mei', 'dafeng'], elite: 'jubishi', boss: 'bingyi', gift: 'jiliang', mats: ['ice', 'wind'],
+  { n: '海内北经', sub: '鬼国', hills: ['蛇巫之山', '犬封国', '鬼国', '帝尧台', '据比之尸', '环狗', '林氏国', '列姑射', '蓬莱山', '从极之渊'], mons: ['guiguo', 'huangou', 'mei', 'dafeng', 'lingyu', 'rong'], elite: 'jubishi', boss: 'bingyi', gift: 'jiliang', mats: ['ice', 'wind'],
     say: ['海内西北隅以东。这一路，活的少，死了还站着的多。', '鬼国的东西人面一目，打倒了还会再爬起来一回；袜是黑脑袋、竖眼睛，被它盯上的会回头打自己人。', '据比之尸折着脖子、披着头发，少了一只手，就那么立在路当中。'],
     bossSay: ['从极之渊，深三百仞。', '冰夷人面，乘两龙。河里的事，都归他管。', '他每一轮都要冻住两只，冻着的还要多挨一下。带上不怕冻的，带上能解的。'],
     endSay: ['两条龙沉回渊底，水面合上了，像什么都没来过。', '犬封国那边跑来一匹白马，朱红的鬃，眼睛像黄金。', '吉量认了你。它驮着谁，谁就先动。往里，是海内经。'] },
-  { n: '海内经', sub: '幽都之山', hills: ['朝云之国', '不死之山', '肇山', '都广之野', '苗民', '九丘', '蛇山', '大玄之山', '幽都之山', '雷泽'], mons: ['xuanshe', 'xuanbao', 'xuanhu', 'xuanhuli'], elite: 'yanwei', boss: 'leishen', gift: 'jimeng', mats: ['thunder', 'ice'],
+  { n: '海内经', sub: '幽都之山', hills: ['朝云之国', '不死之山', '肇山', '都广之野', '苗民', '九丘', '蛇山', '大玄之山', '幽都之山', '雷泽'], mons: ['xuanshe', 'xuanbao', 'xuanhu', 'xuanhuli', 'dingling', 'yiniao'], elite: 'yanwei', boss: 'leishen', gift: 'jimeng', mats: ['thunder', 'ice'],
     say: ['北海之内有山，名曰幽都。黑水从那里流出来。', '山上的东西全是黑的：玄蛇、玄豹、玄虎，还有一条尾巴蓬蓬的玄狐。', '苗民那里有个神叫延维，人首蛇身，左右各一个头，穿紫衣。哪位人主得了它，就能称霸天下。'],
     bossSay: ['雷泽。水是静的，天是响的。', '雷泽中有雷神，龙身而人头，鼓其腹则雷。', '他拍一下肚皮落一道雷，大招会把后排劈晕。带上不会晕的。'],
     endSay: ['最后一声雷滚远了。雷神摸了摸肚皮，沉进泽里。', '光山上起了一阵风雨，风雨里走出一个人身龙首的神。', '计蒙认了你。海内走完了，再往外，是大荒。'] },
-  { n: '大荒东经', sub: '凶犁土丘', hills: ['大壑', '甘渊', '大言之山', '合虚', '成都载天', '司幽之国', '明星山', '鞠陵于天', '流波山', '凶犁土丘'], mons: ['lielie', 'qinchong', 'feizhi', 'tianquan'], elite: 'kuafu', boss: 'chiyou', gift: 'feiyi', mats: ['fire', 'thunder'],
+  { n: '大荒东经', sub: '凶犁土丘', hills: ['大壑', '甘渊', '大言之山', '合虚', '成都载天', '司幽之国', '明星山', '鞠陵于天', '流波山', '凶犁土丘'], mons: ['lielie', 'qinchong', 'feizhi', 'tianquan', 'wucainiao', 'wanghai'], elite: 'kuafu', boss: 'chiyou', gift: 'feiyi', mats: ['fire', 'thunder'],
     say: ['东海之外有大壑。日月从大言之山出来，也从合虚出来。', '大荒是打过仗的地方。蚩尤作兵伐黄帝，请来风伯雨师；黄帝令应龙蓄水，又下天女魃止雨。', '夸父还在追他的太阳。他越追越快，谁挡路谁倒霉。'],
     bossSay: ['凶犁土丘。应龙当年就落在这南边。', '蚩尤作兵伐黄帝。五样兵器他轮着使，每一样带一种伤。', '书里说，应龙杀蚩尤与夸父。带着应龙来，打他们多五成。'],
     endSay: ['最后一样兵器也断了。蚩尤坐在土丘上，看着南边的天。', '太华山那边热浪滚过来，浪里游着一条六足四翼的蛇。', '肥遗认了你。只剩最后一处了：不周之山。'] },
-  { n: '大荒西经', sub: '不周之山', hills: ['寒暑之水', '淑士国', '女娲之肠', '丰沮玉门', '北极天柜', '灵山', '日月山', '轩辕之台', '共工之台', '不周之山'], mons: ['xiageng', 'xu', 'pingpeng', 'kuangniao'], elite: 'jiufeng', boss: 'gonggong', gift: 'heluo', mats: ['ice', 'fire'],
+  { n: '大荒西经', sub: '不周之山', hills: ['寒暑之水', '淑士国', '女娲之肠', '丰沮玉门', '北极天柜', '灵山', '日月山', '轩辕之台', '共工之台', '不周之山'], mons: ['xiageng', 'xu', 'pingpeng', 'kuangniao', 'yufu', 'wuhui'], elite: 'jiufeng', boss: 'gonggong', gift: 'heluo', mats: ['ice', 'fire'],
     say: ['西北海之外，大荒之隅，有山而不合，名曰不周。', '这座山是撞断的。撞它的那个，还在山底下。', '北极天柜上落着九凤：九个头，人面鸟身。它替山底下那位看着门。'],
     bossSay: ['不周之山。天往西北斜，地往东南陷，都是从这儿开始的。', '共工与颛顼争为帝，怒而触不周之山，天柱折，地维绝。', '九凤在他身后。先想好打谁——他血掉得越多，下手越重。'],
     endSay: ['共工松开了攥着的拳头。山还是合不上，可是不再往下塌了。', '谯明山下的水里浮上来一条鱼：一个头，十个身子，叫起来像狗。', '何罗鱼认了你。十五卷山海走完了。你契下的每一只，都记得这一路。'] }];
@@ -166,7 +166,7 @@ const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.
 // 第六章起还要过一道「流派线」（tools/cal10.js arch）：七个流派照这一章该有的养成各能扛多少，取第四强的——至少四套流派过得去。两个数取小的。
 // 每章开头几关再松两成。
 // 每章 [普通关, 精英关, 首领关]。12-08 升级放慢以后 tools/cal10.js auto 重量（tools/apply11.py 填）；首领关第四章起照 tools/cal10.js wall 加码：原来的首领数乘「下一章开头的号 ÷ 本章开头的号」能扛的比，要多长一章（一天上下）才打得过——用户要「有卡关，而不是一路平推」
-const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1.4, 2, 1.8], [2.05, 2.12, 3.52], [2.57, 2.83, 2.69], [3.15, 3.46, 3.99], [3.68, 4.48, 3.4], [5.85, 6.08, 4.94], [6.76, 8.49, 5.45], [8.55, 9.79, 7.56], [11.68, 9.76, 10.32], [9.35, 8.08, 7.65], [8.29, 9.54, 8.09], [9.75, 11.45, 6.45], [9.84, 9.29, 6.97]];
+const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1.4, 2, 1.8], [2.18, 2.31, 3.45], [2.85, 3.24, 2.65], [3.17, 2.86, 3.92], [2.35, 4.68, 3.19], [4.69, 3.92, 4.24], [7.32, 8.35, 5.65], [6.1, 11.08, 9.44], [11.99, 12.47, 9.75], [7.86, 9.63, 7.86], [6.35, 9.76, 7.44], [9.87, 14.67, 6.98], [9.54, 9.73, 6.1]];
 function mainStage(i) {
   const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = Math.max(1, Math.round(lvQ(i / 10))), adv = ci < 9 ? Math.floor(ci / 3) : ci < 11 ? 2 : 3;   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
@@ -196,7 +196,7 @@ const TOWER_N = 500, ALL_MON = Object.keys(MONS), T_BOSS = ['huahuai', 'gu', 'pa
 const flankOf = (r, n, pool) => { const L = pool.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : pool, n, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };
 const back2Of = (r, pool) => { const L = pool.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'); return pickN(L.length ? L : pool, 2, r).map((k, q) => ({ k, row: 1, col: q * 2 })); };
 const lerpT = (T, x) => { const i = Math.max(0, Math.min(T.length - 2, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)); return T[i] + (T[i + 1] - T[i]) * f; };
-const TOWER_MUL = [.8, 1.8, 2.3, 4.24, 4.55, 5.48, 5.43, 4.39, 6.98, 6.78, 6.78, 8.37, 10.34, 12.77, 15.76, 19.46, 24.03, 27.66];   // 每三十层一个点，中间连直线。前三百层 tools/cal10.js tower 量的；三百层往上 tools/tower19.js：第五百层照「七套流派带三只通用、养满，六成胜率，第三强」，中间按层数几何地涨
+const TOWER_MUL = [.8, 1.8, 2.3, 4.19, 4.26, 5.29, 5.36, 4.9, 5.83, 5.9, 5.9, 7.44, 9.38, 11.83, 14.91, 18.8, 23.7, 27.66];   // 每三十层一个点，中间连直线。前三百层 tools/cal10.js tower 量的；三百层往上 tools/tower19.js：第五百层照「七套流派带三只通用、养满，六成胜率，第三强」，中间按层数几何地涨
 // 不周山：五百层。前三十层照旧；往上每十层一个首领、逢五一个精英，一百九十层妖物满级，再往上靠倍数涨
 function towerStage(f) {
   const r = rng(f * 977 + 3), boss = f % 10 === 9, pool = f < 30 ? ALL_MON.slice(0, 30) : ALL_MON;
@@ -209,7 +209,7 @@ function winTower(f) { const st = towerStage(f), first = f === S.tower, out = { 
 const LAND3 = { fire: ['丹穴', ['huoshu', 'yelang', 'shanxiao', 'yezhu']], ice: ['弱水', ['shuigui', 'shujing', 'baigu', 'guiya']], thunder: ['雷泽', ['zhunv', 'shijing', 'yelang', 'guiya']], wind: ['风穴', ['dushe', 'hama', 'jiangshi', 'zhiren']] };
 /* ---------- 归墟：没有底。每下一重妖物强一点，带「天象」；每五重一个首领 ---------- */
 const AFFIX = [['狂', '妖物放完大招留四成怒气', { rage: 40 }], ['坚', '妖物气血多五成', { hpx: 1.5 }], ['疾', '妖物出手快两成', { spdx: 1.2 }], ['凶', '妖物攻击高两成半', { atkx: 1.25 }]];
-const ABYSS_MUL = [1.3, 1.64, 3.7, 7.32, 7.32, 7.79, 6.25, 6.25, 6.25];   // 每十二重一个点，九十六重以后每重再涨千分之六
+const ABYSS_MUL = [1.3, 3.15, 3.49, 6.07, 6.07, 6.07, 6.06, 6.06, 6.06];   // 每十二重一个点，九十六重以后每重再涨千分之六
 function abyssStage(d) {
   const r = rng(d * 613 + 11), boss = d % 5 === 4, lv = Math.round(d < 91 ? lvQ(3 + d / 7) : Math.min(100, 73 + (d - 91) * .3)), adv = Math.min(5, Math.floor(d / 20)), mul = lerpT(ABYSS_MUL, Math.min(8, d / 12)) * (d > 96 ? 1 + (d - 96) * .006 : 1), afs = [AFFIX[d % 4]].concat(d >= 20 && Math.floor(d / 4) % 4 !== d % 4 ? [AFFIX[Math.floor(d / 4) % 4]] : []);
   const bk = boss ? T_BOSS[Math.floor(r() * T_BOSS.length)] : null, ek = T_ELITE[Math.floor(r() * T_ELITE.length)];
@@ -218,13 +218,13 @@ function abyssStage(d) {
 function winAbyss(d) { const st = abyssStage(d), first = d === S.abyss, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.abyss++; S.fu += out.fu; S.hun += out.hun; out.yu = st.rew.yu; S.yu += out.yu; if (st.boss) out.souls = dropSouls(1, st.star, st.star + 1); } out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 悬赏：每天三张榜，一易一中一难。首领从打过的章节里挑，等级跟着契主走 ---------- */
 const SOUL_OPEN = 20;
-const BOUNTY_M = [[.83, .8, .43], [1.43, 1.38, .86], [1.43, 1.31, .78], [2.31, 1.65, .75], [2.88, 2.35, 1.33], [5.74, 3.39, 2.93], [8.21, 5.85, 2.87], [6.04, 6.37, 3.96], [5.41, 5.25, 3.26], [9.26, 6.69, 4.39], [7.69, 7.03, 4.73], [6.19, 5.65, 4.99], [6.92, 4.55, 4.41], [11.72, 5.38, 2.98], [7.9, 6.43, 3.22]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
+const BOUNTY_M = [[.9, .74, .44], [1.22, 1.22, .82], [1.35, 1.13, .73], [2.01, 1.51, 1.01], [2.43, 2.3, 1.33], [3.91, 3.18, 2.89], [6.39, 6.12, 3.14], [4.92, 6.14, 3.96], [4.48, 4.28, 2.57], [9.08, 5.87, 4.31], [6.65, 9.02, 4.61], [4.54, 5.65, 4.76], [4.76, 5.13, 4.61], [10.29, 6.85, 3.08], [7.59, 7.02, 3.11]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
 function bountyStage(i) {
   const r = rng(S.day * 31 + i * 7 + 1), nc = Math.max(1, Math.min(CH3.length, Math.floor(S.main / 10))), C = CH3[Math.floor(r() * nc)], lv = Math.max(5, S.lv + [-3, 0, 2][i]), adv = Math.min(5, Math.floor(nc / 3) + (i === 2 ? 1 : 0));
   const team = [{ k: C.boss, row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, C.mons), i ? flankOf(r, i, C.mons) : [], i === 2 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { bi: i, boss: 1, lv, title: `${BK[C.boss].n} · 悬赏`, n: ['易', '中', '难'][i], team, mul: BOUNTY_M[nc - 1][i], hpx: 1.8, star: S.main >= SOUL_OPEN ? starAt(S.main / 10) : 0, rew: { yu: [10, 20, 40][i], fu: [1, 2, 3][i], hun: [5, 10, 20][i], exp: Math.round(expOld(lvOldMain(Math.min(149, S ? S.main : 0))) * [.15, .25, .4][i]) } }; }
 function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.bounty[i] = 1; S.fu += out.fu; S.hun += out.hun; if (st.star) { out.yu = st.rew.yu; S.yu += out.yu; out.souls = dropSouls(i === 2 ? 2 : 1, st.star, st.star + 1); } } out.ups = addExp(out.exp); save3(); return out; }
-const LAND_MUL = [.9, .85, 1.1, 1.2, 1.67, 2.19, 2.81, 3.04, 3.92, 4.12];
+const LAND_MUL = [.9, .85, 1.1, 1.2, 1.65, 2.16, 2.75, 2.98, 3.83, 4.03];
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = Math.round(lvQ((4 + L * 6) / 10)); return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: LAND_MUL[L], hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
 function sweepLand(mk) { if (S.hell[mk] > 0) return winHell(mk, S.hell[mk] - 1); const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }   // 扫荡：打过炼狱的扫炼狱最高那层（材料更多，还出精）
@@ -295,7 +295,7 @@ const SET4 = { dun: ['jinyu', 'migu', 'zhuyu'], zhan: ['dansu', 'xionghuang', 'd
 function soulPlan(k) {
   const W = soulW(k), ty = KITS[k].ty, rec = mySet(k)[0], b2 = st => { const [a, v] = SOULS[st][3]; return (W[a] || 0) * v / S_MAIN[a] * 4.5; }, b4 = st => st === rec ? 5 : SET4[ty].includes(st) ? 3.5 : 2;
   // 每个位置、每一种里最好的那一件；然后四个位置各挑一种，全排一遍（最多 12⁴ 种）
-  const best = [0, 1, 2, 3].map(sl => { const m = {}; for (const p of S.souls) if (p.slot === sl && (!p.on || p.on === k)) { const v = soulBase(p, k, W); if (!m[p.set] || v > m[p.set][0]) m[p.set] = [v, p]; } return Object.values(m); });
+  const best = [0, 1, 2, 3].map(sl => { const m = {}; for (const p of S.souls) if (p.slot === sl && (!p.on || p.on === k || (SOUL_LEND && !SOUL_LEND.has(p.on)))) { const v = soulBase(p, k, W); if (!m[p.set] || v > m[p.set][0]) m[p.set] = [v, p]; } return Object.values(m); });
   let top = -1, pick = [null, null, null, null]; const cur = [null, null, null, null];
   const go = (sl, sum) => { if (sl === 4) { const cnt = {}; for (const q of cur) if (q) cnt[q[1].set] = (cnt[q[1].set] || 0) + 1; let v = sum; for (const st in cnt) v += cnt[st] >= 4 ? b4(st) + b2(st) : cnt[st] >= 2 ? b2(st) : 0; if (v > top) { top = v; pick = cur.map(q => q && q[1]); } return; }
     if (!best[sl].length) { cur[sl] = null; return go(sl + 1, sum); } for (const q of best[sl]) { cur[sl] = q; go(sl + 1, sum + q[0]); } };
@@ -304,6 +304,9 @@ function soulPlan(k) {
 function soulWear(id, k) { const p = S.souls.find(q => q.id === id); if (!p) return; for (const q of S.souls) if (q.on === k && q.slot === p.slot) q.on = null; p.on = k; save3(); }
 function soulOff(id) { const p = S.souls.find(q => q.id === id); if (p) { p.on = null; save3(); } }
 // 配上，回一句配成了什么：「雄黄四件」「丹粟两件、砥砺两件」「没凑出套装」
+// 上阵的几只一起配（布阵页「配御魂」）：先把这几只身上的都卸了，强的先挑；没上阵的身上穿着的也算能用的（被拿走的那只就空着那一格）
+let SOUL_LEND = null;
+function soulTeam(ks) { const ord = ks.slice().sort((a, b) => power3(b) - power3(a)), on = new Set(ks); for (const p of S.souls) if (on.has(p.on)) p.on = null; SOUL_LEND = on; try { return ord.map(k => [k, soulAuto(k)]); } finally { SOUL_LEND = null; save3(); } }
 function soulAuto(k) { const pick = soulPlan(k), cnt = {}; for (let sl = 0; sl < 4; sl++) { const p = pick[sl]; if (!p) continue; for (const q of S.souls) if (q.on === k && q.slot === sl) q.on = null; p.on = k; cnt[p.set] = (cnt[p.set] || 0) + 1; } save3();
   const L = Object.keys(cnt).filter(st => cnt[st] >= 2).map(st => SOULS[st][0] + (cnt[st] >= 4 ? '四件' : '两件')); return L.length ? L.join('、') : '没凑出套装（同一种的不够两件）'; }
 const soulCost = p => Math.round((6 + 1.6 * Math.pow(p.lv, 1.7)) * (.4 + .3 * p.star));   // 强化一次要多少玉屑：越往后越贵，星越高越贵。六星强到十五，一件两千上下
@@ -330,7 +333,7 @@ function grantSouls() { const p = S.main / 10, ks = S.team.map(t => t.k).concat(
 function gearAll(star, lv) { S.souls = []; for (const k of Object.keys(S.own)) suitUp(k, star, lv); S.soulGift = 1; S.seen.intro = 1; save3(); }
 /* ---------- 御魂副本：相柳之渊，十层。层数越高掉的星越高；能指定求哪一种 ---------- */
 const SOUL_FN = 10, soulOpenAt = f => SOUL_OPEN + f * 13, SOUL_STAR = [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6, .2], [5, 6, .4]];   // 每层掉 [低的星, 高的星, 出高的那一档的机会（不写是三成二）]。六星：第九层两成、第十层四成，其余是五星（用户 12-07：六星不能到第十层就必出，机会往上提，最多四成）
-const SOUL_MUL = [.9, 1.25, 1.55, 1.76, 3.6, 4.28, 3.98, 6.01, 3.92, 4.71];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
+const SOUL_MUL = [.9, 1.2, 1.5, 1.78, 3.4, 4.05, 3.77, 5.9, 3.92, 4.65];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
 function soulStage(f) { const r = rng(f * 71 + 5), adv = Math.min(4, Math.floor(f / 2)), pool = ALL_MON.slice(f * 4, f * 4 + 26);
   const team = [{ k: 'xiangliu', row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, pool), flankOf(r, f < 3 ? 1 : 2, pool)).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { sf: f, boss: 1, lv: Math.round(lvQ((20 + 13 * f) / 10)), title: `相柳之渊 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: SOUL_MUL[f], hpx: 1.8, star: SOUL_STAR[f], yu: 20 + f * 8 }; }

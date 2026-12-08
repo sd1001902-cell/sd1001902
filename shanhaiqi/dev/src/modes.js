@@ -39,7 +39,7 @@ function chalArena() { const A = S.arena, t = arenaTier(A.r), nx = ARENA_T[t + 1
 
 /* ---------- 山海游：一趟十二场，气血带着走，每赢一场三选一拿个加持；谁倒下了这一趟就不能再上 ---------- */
 const ROGUE_OPEN = 50, ROGUE_N = 12, ROGUE_K = [.7, .75, .8, .95, .85, .9, .95, 1.1, 1, 1.05, 1.1, 1.25];
-const ROGUE_M = [.9, 1.77, 1.68, 2.33, 4.67, 4.61, 5.09, 6.38, 8.25, 8.94, 11.28, 9.51, 9.18, 10.3, 10.5];   // 出发时打完了第几章，妖物就按哪一格的倍数。tools/sim9.js rcal 量的：只靠上阵的六只，平均能走到第八九场
+const ROGUE_M = [.9, 1.5, 1.63, 2.29, 3.96, 4.4, 4.48, 6.55, 7.36, 9.56, 9.31, 9.39, 8.85, 9.26, 10.28];   // 出发时打完了第几章，妖物就按哪一格的倍数。tools/sim9.js rcal 量的：只靠上阵的六只，平均能走到第八九场
 const BLESS = { atk: ['锐', '攻击 +15%'], hp: ['厚', '气血上限 +20%'], spd: ['疾', '速度 +8%'], crit: ['狠', '暴击 +12%'], cdmg: ['裂', '暴击伤害 +30%'], def: ['坚', '防御 +30%'], rage: ['怒', '每次放完大招多留 20 怒气'], sh: ['护', '开场身上一层盾，顶气血的一成半'], regen: ['养', '每打赢一场，活着的回一成半气血'], heal: ['愈', '马上：活着的回四成气血'], rev: ['苏', '马上：倒下的都站起来，带四成气血'] };
 function rogueNew() { S.rogue = { day: S.day, node: 0, seed: Math.floor(Math.random() * 1e9), hp: {}, bl: [], pick: null, over: 0, team: S.team.map(t => ({ ...t })), p: S.main / 10, lv: S.lv }; save3(); }
 const rogueBl = () => { const b = { atk: 0, hp: 0, spd: 0, crit: 0, cdmg: 0, def: 0, rage: 0, sh: 0, regen: 0 }, V = { atk: .15, hp: .2, spd: .08, crit: .12, cdmg: .3, def: .3, rage: 20, sh: .15, regen: .15 }; for (const k of S.rogue.bl) if (k in b) b[k] += V[k]; return b; };

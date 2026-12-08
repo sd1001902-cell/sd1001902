@@ -59,6 +59,7 @@ function bondHTML(k) {
   if (BOND_WILD.includes(k)) { const au = WILD_AURA[k], on = S.team.some(t => t.k === k); return `<div class="bdb"><div class="sos"><b>通用</b><small>放进哪一套流派都算一只队友，核心的羁绊不掉${au[0] || au[1] ? `；它在阵上，全队${au[0] ? '攻击 +' + Math.round(au[0] * 100) + '%' : ''}${au[0] && au[1] ? '、' : ''}${au[1] ? '气血 +' + Math.round(au[1] * 100) + '%' : ''}` : ''}</small></div><div class="bdm">${PRESETS.map(p => `<button class="bm${S.own[p.god] ? '' : ' no'}${on && S.team.some(t => t.k === p.god) ? ' in' : ''}" data-card="${p.god}"><img src="${tokenURL3(p.god)}" alt=""><small>${BK[p.god].n}·${p.n}</small></button>`).join('')}</div></div>`; }
   const L = PRESETS.filter(p => BONDS[p.god].mates.includes(k)); return L.length ? `<div class="bdb"><div class="sos"><b>羁绊</b><small>它在阵上，这几套的核心会变强</small></div><div class="bdm">${L.map(p => `<button class="bm${S.own[p.god] ? '' : ' no'}" data-card="${p.god}"><img src="${tokenURL3(p.god)}" alt=""><small>${BK[p.god].n}·${p.n}</small></button>`).join('')}</div></div>` : '';
 }
+let CARDY = null;   // 从一只的详情点进御魂再回来，停回原来翻到的地方
 function openCard(k) {
   const b = BK[k], kit = KITS[k], ty = TYPES[kit.ty], o = !b.foe && S.own[k], st = gridStats({ k, lv: S.lv, adv: o ? o.adv : 0, gear: o ? gearOf(k) : null }), nd = o && advNeed(k);
   const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
@@ -69,6 +70,7 @@ function openCard(k) {
     ${kit.mv.map((m, i) => `<div class="mv">${shapeHTML(m.sh)}<div><b>${m.n}</b> <small>${['普攻', '技能 · 冷却 ' + m.cd + ' 回合', '大招 · 开场就能放一次，之后怒气攒满再放'][i]} · ${SHAPES[m.sh]}${o ? ' · ' + o.sl[i] + ' 级' : ''}</small><p>${m.d}</p>${o ? `<p class="lvl">${o.sl[i] ? `现在 ${o.sl[i]} 级：${skillTxt(m, o.sl[i])}` : '还没升过'}${o.sl[i] < G3.slMax ? `　<b>升一级：${skillTxt(m, o.sl[i] + 1)}</b>` : '　已经满级'}${i === 1 && o.adv >= 2 && mvKind(m).length ? '　二阶另加 25%' : ''}${i === 2 && o.adv >= 5 && mvKind(m).length ? '　觉醒另加 30%' : ''}${o.sl[i] < G3.slMax && G3.slRare(o.sl[i]) ? `<br><i class="need${S.rare[b.mat] >= G3.slRare(o.sl[i]) ? '' : ' lo'}">三级往上要${RARE_N[b.mat]}：手里 ${S.rare[b.mat]}，秘境的炼狱掉</i>` : ''}</p>` : ''}</div>${o && o.sl[i] < G3.slMax ? `<button class="hb up" data-a="sk" data-k="${k}" data-i="${i}" ${canSkill(k, i) ? '' : 'disabled'}>升级<small>${MAT_N[b.mat]} ${G3.slCost(o.sl[i])}${G3.slRare(o.sl[i]) ? `<br>${RARE_N[b.mat]} ${G3.slRare(o.sl[i])}` : ''}</small></button>` : ''}</div>`).join('')}</div>
     <button class="x" data-a="close">合上</button></div>`;
   $('#sheet').classList.add('on'); SCTX = null; SBACK = null;
+  if (CARDY && CARDY.k === k) { const bd = $('#sheet .bd'); if (bd) bd.scrollTop = CARDY.y; } CARDY = null;
 }
 function closeSheet() { $('#sheet').classList.remove('on'); $('#sheet').innerHTML = ''; }
 // 一段话：点一下往下走
@@ -169,7 +171,7 @@ function pageChal(m) {
     : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
     : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
     <div class="lgs">${MAT_K.map(mk => { const L = S.land[mk], hl = HELL_ON && L >= 10, h = S.hell[mk]; return `<div class="lg${hl ? ' hl' : ''}"><div class="lgp" style="background-image:url(${SCN3.url('land', 170, 112, hl ? { mk, hell: 1 } : { mk })})">${hl ? `<em>${HELL3[mk].n}</em>` : ''}<b>${LAND3[mk][0]}</b><small><i style="background:${MAT_C[mk]}"></i>${MAT_N[mk]} ${S.mats[mk]}${hl ? `　精 ${S.rare[mk]}` : ''}</small><u>${hl ? (h ? '炼狱 ' + h + ' 层' : '炼狱开了') : L ? '到第 ' + L + ' 层' : '还没进过'}</u></div><p class="lgr">${hl ? HELL3[mk].rule : HELL_ON ? '打通十层开炼狱' : '掉' + MAT_N[mk]}</p><div class="lgb"><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && (hl ? h < HELL_N : L < 10) ? '' : 'disabled'}>${hl ? (h < HELL_N ? '炼狱' + cnNum(h + 1) + '层' : '炼狱通了') : L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div></div>`; }).join('')}</div>${HELL_ON ? `<div class="tip" style="margin-top:9px">普通十层打通的那一处会开<b>炼狱</b>十层：材料掉得多，另外掉「精」——技能三级往上升要用。四处各有一条规矩，写在图下面。</div>` : ''}`;
-  m.innerHTML = `<div class="page pb">${body}</div><button class="x" data-a="cht" data-k="">返回</button>`;
+  m.innerHTML = `<div class="page chp">${body}</div><button class="hb chx" data-a="cht" data-k="">返回</button>`;   // 返回放右上角：和布阵页的返回一个地方（原来一个右下一个右上）
 }
 /* ---------- 布阵 ---------- */
 function pageBZ(m) {
@@ -187,7 +189,7 @@ function pageBZ(m) {
     <div class="grid3 foe">${rows(F.team, [1, 0], 1)}</div><div class="line"><span>${BZ.mode === 'arena' ? '对面' : '妖物'}战力 <b>${fmt(foeP)}</b>　我方 <b class="${myP >= foeP ? 'ok' : 'lo'}">${fmt(myP)}</b></span></div><div class="grid3 me">${rows(T, [0, 1], 0)}</div>
     <div class="bzm">${selK ? info(selK) : `<div class="pre"><span>流派</span>${pre.map(([p, i, n]) => `<button class="pv${S.own[p.god] ? '' : ' no'}${n === p.team.length ? ' on' : ''}" data-a="pre" data-i="${i}" aria-label="${BK[p.god].n}${p.n}"><img src="${tokenURL3(p.god)}" alt=""><b>${p.n}</b>${T.some(t => t.k === p.god) ? `<small class="bd">羁 ${bondN(p.god, T.map(t => t.k))}/5</small>` : `<small>有 ${n}/${p.team.length}</small>`}</button>`).join('')}</div>`}</div>
     <div class="bench">${bench.map(k => { const on = T.some(s => s.k === k), ty = TYPES[KITS[k].ty]; const hp = rg ? S.rogue.hp[k] ?? 1 : 1; return `<button class="bn${on ? ' in' : ''}${SEL && SEL.k === k ? ' sel' : ''}${hp ? '' : ' dead'}" data-bench="${k}" ${hp ? '' : 'disabled'}><img src="${tokenURL3(k)}" alt=""><em style="background:${ty[2]}">${ty[0]}</em><small>${hp ? BK[k].n : '倒下了'}</small>${rg && hp ? `<u><i style="width:${hp * 100}%"></i></u>` : ''}</button>`; }).join('')}</div>
-    <div class="acts"><button class="btn" data-a="auto">一键上阵</button><button class="btn red" data-a="fight">出战</button></div></div>`;
+    <div class="acts"><button class="btn" data-a="auto">一键上阵</button>${S.main >= SOUL_OPEN ? '<button class="btn" data-a="soulteam">配御魂</button>' : ''}<button class="btn red" data-a="fight">出战</button></div></div>`;
 }
 function place(k, row, col) {
   const T = TM(), occ = T.find(s => s.row === row && s.col === col), me = T.find(s => s.k === k);
@@ -206,7 +208,8 @@ function clickBench(k) {
   else SEL = { k };
 }
 // 进一关：第一次进这一章先说两句
-function enter(mode, st) { const go = () => { BZ = { mode, st }; SEL = null; if (!TM().length) setTM(bestTeam(inRogue() ? rogueAlive : null)); render(); }; if (mode === 'main' && st.j === 0 && !S.seen['ch' + st.ci]) { S.seen['ch' + st.ci] = 1; save3(); say(CH3[st.ci].say, go); } else if (mode === 'main' && st.j === 9 && !S.seen['bs' + st.ci] && CH3[st.ci].bossSay) { S.seen['bs' + st.ci] = 1; save3(); say(CH3[st.ci].bossSay, go); } else go(); }
+// direct：结果页点「下一关」「再打一次」，阵不变就直接打，不再停在布阵那一页（用户 12-08：多此一举）。山海游不这样：倒下的得换
+function enter(mode, st, direct) { const go = () => { BZ = { mode, st }; SEL = null; if (!TM().length) setTM(bestTeam(inRogue() ? rogueAlive : null)); if (direct && mode !== 'rogue' && TM().length) return startFight(); render(); }; if (mode === 'main' && st.j === 0 && !S.seen['ch' + st.ci]) { S.seen['ch' + st.ci] = 1; save3(); say(CH3[st.ci].say, go); } else if (mode === 'main' && st.j === 9 && !S.seen['bs' + st.ci] && CH3[st.ci].bossSay) { S.seen['bs' + st.ci] = 1; save3(); say(CH3[st.ci].bossSay, go); } else go(); }
 // 各个玩法打赢了怎么算、还能不能接着打、接着打哪一关、按钮上写什么
 const MODES = {
   main: { win: st => winMain(st.i), more: () => S.main < MAIN_N, next: () => mainStage(S.main), nx: '下一关' },
@@ -224,7 +227,7 @@ const AUTO_N = { tower: ['自动爬塔', '爬了', '层'], abyss: ['自动下潜
 const autoSum = () => `<p class="rw up">这一趟${AUTO_N[AUTO.mode][1]} ${AUTO.n} ${AUTO_N[AUTO.mode][2]}：灵符 +${AUTO.fu}${AUTO.yu ? '　玉屑 +' + AUTO.yu : ''}${AUTO.souls ? '　御魂 ' + AUTO.souls + ' 件' : ''}</p>`;
 function startFight() {
   const { mode, st } = BZ, M = MODES[mode]; let ending = null; if (AUTO && AUTO.mode !== mode) AUTO = null; clearTimeout(AUTOT); if (mode === 'main' || mode === 'mainh') { MSEL = -1; CHV = st.ci; MH = mode === 'mainh' ? 1 : 0; }
-  const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main)) : null); return true; } };
+  const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main), 1) : null); return true; } };
   MUS = st.hell || st.env ? 'hell' : st.team.some(s => s.boss) ? 'boss' : 'battle';   // 炼狱（主线的、秘境的）放《炼狱》
   FIGHT3.open(TM().map(mode === 'rogue' ? rogueSpec : spec3), st, {
     auto: AUTO,
@@ -244,7 +247,7 @@ function startFight() {
         const sum = autoSum(), boss = (mode === 'main' || mode === 'mainh') && st.j === 8; AUTO = null; return { h4: boss ? '到首领跟前了' : M.more(st) ? '停下了' : '到顶了', html: rewHTML(o) + sum, btns: `<button class="btn${boss ? '' : ' red'}" data-f="back">回去</button>${boss ? `<button class="btn red" data-f="next">打首领</button>` : ''}` }; } if (mode === 'main' && o.first && st.j === 9 && CH3[st.ci].endSay) ending = st.ci;
       return { h4: full ? '打满一百六十手，对面剩得比你少，算赢' : '', html: rewHTML(o), btns: `<button class="btn" data-f="back">回去</button>${M.more(st) ? `<button class="btn red" data-f="next">${M.nx}</button>` : ''}` };
     },
-    next() { if (after('next')) return; if (AUTO) { BZ = { mode, st: M.next(st) }; return startFight(); } enter(mode, M.next(st)); },
+    next() { if (after('next')) return; if (AUTO) { BZ = { mode, st: M.next(st) }; return startFight(); } enter(mode, M.next(st), 1); },
     back() { AUTO = null; clearTimeout(AUTOT); if (after('back')) return; BZ = null; render(); if (mode === 'rogue') openBless(); },
   });
   tune();
@@ -262,7 +265,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-tab],[data-a],[data-card],[data-cell],[data-bench],[data-f]'); if (!el) { if (e.target.id === 'sheet' && !say.next && !GODQ && !(S.rogue && S.rogue.pick && $('#sheet [data-a=bless]'))) closeSheet(); return; }
   if (el.dataset.f) return;   // 战斗里的按钮归 fight3.js 管
   SND.play('tap'); const d = el.dataset, a = d.a;
-  if (d.tab) { TAB = d.tab; BZ = null; SEL = null; SPICK = null; if (d.cht) CHT = d.cht; if (TAB === 'main') { MH = S.main >= MAIN_N ? 1 : 0; CHV = Math.floor(Math.min(MH ? S.mainH : S.main, MAIN_N - 1) / 10); MSEL = -1; } return render(); }
+  if (d.tab) { if (d.tab === 'chal' && TAB === 'chal' && !BZ && !d.cht) CHT = null; TAB = d.tab; BZ = null; SEL = null; SPICK = null; if (d.cht) CHT = d.cht; if (TAB === 'main') { MH = S.main >= MAIN_N ? 1 : 0; CHV = Math.floor(Math.min(MH ? S.mainH : S.main, MAIN_N - 1) / 10); MSEL = -1; } return render(); }
   if (d.card) return openCard(d.card);
   if (d.cell) { const [r, cc] = d.cell.split(',').map(Number); clickCell(r, cc); return render(); }
   if (d.bench) { clickBench(d.bench); return render(); }
@@ -310,16 +313,16 @@ document.addEventListener('click', e => {
   else if (a === 'sq') { const Q = d.p === '1' ? PQ : SQ; if (d.t !== undefined) Q.tier = +d.t; else if (d.f) Q.free = Q.free ? 0 : 1; else Q.st = d.st || ''; if (d.p === '1' && SCTX) openSoulPick(SCTX.k, SCTX.slot); else render(); }
   else if (a === 'pset') { PQ.set = d.k || ''; if (SCTX) openSoulPick(SCTX.k, SCTX.slot); }
   else if (a === 'sqclear') { SFLT = -1; SSET = ''; SQ = { tier: -1, st: '', free: 0 }; render(); }
-  else if (a === 'soulslot') { PQ = { set: '', tier: -1, st: '', free: 0 }; openSoulPick(d.k, +d.s); }
+  else if (a === 'soulslot') { PQ = { set: '', tier: -1, st: '', free: 0 }; const bd = $('#sheet .bd'); CARDY = { k: d.k, y: bd ? bd.scrollTop : 0 }; openSoulPick(d.k, +d.s); }
   else if (a === 'soul') { const pick = SCTX, got = SGOT && $('#sheet').classList.contains('on') && !pick ? SGOT : null; openSoul(+d.id, pick ? () => openSoulPick(pick.k, pick.slot) : got ? () => showSouls(got.L, got.title, got.extra) : () => { closeSheet(); render(); }); }
   else if (a === 'soulback') { const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } }
-  else if (a === 'soulwear') { soulWear(+d.id, d.k); SND.play('coin'); renderTabs(); if (SCTX) openSoulPick(SCTX.k, SCTX.slot); else openCard(d.k); }
+  else if (a === 'soulwear') { const p = S.souls.find(q => q.id === +d.id); soulWear(+d.id, d.k); SND.play('coin'); renderTabs(); openCard(d.k); if (p) toast(`${BK[d.k].n}穿上了${soulName(p)}`); }   // 穿上了就回这只的详情（原来回挑的单子，还得再点返回）
   else if (a === 'souloff') { soulOff(+d.id); if (SCTX) openSoulPick(SCTX.k, SCTX.slot); else { const f = SBACK; openSoul(+d.id, f); } }
   else if (a === 'soulup') { let n = 0, lv = 0; const evs = []; for (let q = 0; q < +d.n; q++) { const r = soulUp(+d.id); if (!r) break; n++; lv = r.lv; if (r.ev) evs.push(r.ev[0] === 'new' ? `多出一条 ${STAT_N[r.ev[1]]} +${pct(r.ev[2])}` : `${STAT_N[r.ev[1]]} 再涨 ${pct(r.ev[2])}`); }
     if (!n) return toast('玉屑不够。相柳之渊给得最多，化掉用不上的御魂也还'); SND.play(evs.length ? 'lv' : 'coin'); openSoul(+d.id); toast(`强化到 ${lv}：${evs.length ? evs.join('；') : '主属性涨了'}`); }
   else if (a === 'soulbreak') { if (el.dataset.sure) { const y = soulBreak([+d.id]); toast(`化掉了，玉屑 +${y}`); const f = SBACK; SBACK = null; if (f) f(); else { closeSheet(); render(); } } else { el.dataset.sure = 1; el.textContent = '再点确认'; } }
-  else if (a === 'soulauto') { const r = soulAuto(d.k); SND.play('coin'); renderTabs(); openCard(d.k); toast(`配成了：${r}。套装优先，同样成套的挑星高的。新换上的记得强化`); }
-  else if (a === 'soulteam') { const bits = []; for (const t of S.team.slice().sort((x, y) => power3(y.k) - power3(x.k))) bits.push(BK[t.k].n + '：' + soulAuto(t.k).replace('（同一种的不够两件）', '')); SND.play('coin'); render(); toast('上阵的都配好了，强的先挑，套装优先。' + bits.join('；')); }
+  else if (a === 'soulauto') { const r = soulAuto(d.k), bd = $('#sheet .bd'); CARDY = { k: d.k, y: bd ? bd.scrollTop : 0 }; SND.play('coin'); renderTabs(); openCard(d.k); toast(`配成了：${r}。套装优先，同样成套的挑星高的。新换上的记得强化`); }
+  else if (a === 'soulteam') { const ks = (BZ ? TM() : S.team).map(t => t.k).filter(k => S.own[k]); if (!ks.length) return toast('先上阵'); soulTeam(ks); SND.play('coin'); renderTabs(); render(); toast('上阵的都配好了：强的先挑，套装优先；没上阵的身上穿着的也拿来用'); }
   else if (a === 'soulbulk') openBulk();
   else if (a === 'soulbulkdo') { const ids = S.souls.filter(p => !p.on && !p.lv && p.star <= +d.s).map(p => p.id), y = soulBreak(ids); SND.play('coin'); closeSheet(); render(); toast(`化掉 ${ids.length} 件，玉屑 +${y}`); }
   else if (a === 'soulwant') { S.soulWant = d.k; save3(); render(); }
