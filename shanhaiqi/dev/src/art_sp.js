@@ -331,6 +331,39 @@ const SPART = (() => {
     qd_wanshou: () => { bg('shou', { ly: 110, li: .5 }); sunDisc(100, 70, 20, { crow: 0, gl: .4 }); ridge(130, 20, '#1a1e08'); const K = ['deer', 'tiger', 'horse', 'fox', 'dog', 'deer', 'horse']; for (let i = 0; i < 7; i++) beast(26 + (i % 4) * 50 + (i >= 4 ? 24 : 0), 170 + Math.floor(i / 4) * 56, .8, K[i], { col: ['#e0b860', '#c88a3a', '#d8a858', '#b89a58'][i % 4] }); fin(); },
     qd_fu: null,
   };
+
+  /* ---------- 对战的台面：漆案、中间一块织锦棋盘、两个主将的铜座 ---------- */
+  const MATC = [['#5a2414', '#2a0e08'], ['#4a2a14', '#22120a'], ['#1e3a3a', '#0c1a1a'], ['#3a2448', '#160c1e'], ['#2e3a1e', '#121a0a']];
+  const matCache = {};
+  function mat(w, h, L, ci = -1) {
+    const key = [w, h, L.LW, L.BW, L.y1, L.y2, L.th, ci].join(','); if (matCache[key]) return matCache[key];
+    const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2); SEED = 99 + ci * 7;
+    try {
+      c.fillStyle = lgrad(0, 0, 0, h, [[0, '#24160e'], [.5, '#1a100a'], [1, '#0e0805']]); c.fillRect(0, 0, w, h);
+      c.globalAlpha = .1; c.strokeStyle = '#c89a60'; c.lineWidth = .8; for (let i = 0; i < 40; i++) { const y = rr(0, h); c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= w; x += 40) c.lineTo(x, y + Math.sin(x / 70 + i) * 3); c.stroke(); } c.globalAlpha = 1;
+      // 两边的栏
+      for (const [x0, x1] of [[0, L.LW], [w - L.RW, w]]) { c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x0, 0, x1 - x0, h); c.strokeStyle = 'rgba(201,162,75,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0 === 0 ? x1 - 1 : x0 + 1, 6); c.lineTo(x0 === 0 ? x1 - 1 : x0 + 1, h - 6); c.stroke(); }
+      // 织锦棋盘
+      const bx = L.LW + 6, bw = L.BW - 12, by = L.y1 - 9, bh = L.y2 + L.th + 9 - by, r = 18, [ca, cb] = MATC[ci < 0 ? 0 : Math.floor(ci / 3) % MATC.length];
+      const rr2 = (x, y, ww, hh, rad) => { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + ww, y, x + ww, y + hh, rad); c.arcTo(x + ww, y + hh, x, y + hh, rad); c.arcTo(x, y + hh, x, y, rad); c.arcTo(x, y, x + ww, y, rad); c.closePath(); };
+      c.save(); c.shadowColor = '#000'; c.shadowBlur = 18; c.shadowOffsetY = 6; rr2(bx, by, bw, bh, r); c.fillStyle = ca; c.fill(); c.restore();
+      c.save(); rr2(bx, by, bw, bh, r); c.clip();
+      c.fillStyle = rgrad(bx + bw / 2, by + bh / 2, 10, Math.max(bw, bh) * .7, [[0, ca], [1, cb]]); c.fillRect(bx, by, bw, bh);
+      c.globalAlpha = .1; for (let i = 0; i < 26; i++) scroll(rr(bx - 20, bx + bw), rr(by, by + bh), rr(26, 46), rr(-.5, .5) + (R() < .5 ? Math.PI : 0), '#f0c870', rr(2, 3.2), R() < .5 ? 1 : -1); c.globalAlpha = 1;
+      // 中线一条回纹带
+      const my = L.y1 + L.th + 6; c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(bx, my - 5, bw, 10); c.globalAlpha = .55; for (let x = bx + 20; x < bx + bw - 20; x += 16) leiwen(x, my - 3, 6, '#d8b060', 1); c.globalAlpha = 1;
+      c.fillStyle = 'rgba(255,240,210,.04)'; for (let i = 0; i < 600; i++) c.fillRect(rr(bx, bx + bw), rr(by, by + bh), 1, 1);
+      c.restore();
+      rr2(bx + .5, by + .5, bw - 1, bh - 1, r); c.strokeStyle = '#c9a24b'; c.lineWidth = 2; c.stroke(); rr2(bx + 5, by + 5, bw - 10, bh - 10, r - 4); c.strokeStyle = 'rgba(201,162,75,.45)'; c.lineWidth = 1; c.stroke();
+      for (const [x, y, a] of [[bx + 8, by + 8, 0], [bx + bw - 8, by + 8, Math.PI / 2], [bx + bw - 8, by + bh - 8, Math.PI], [bx + 8, by + bh - 8, -Math.PI / 2]]) { c.save(); c.translate(x, y); c.rotate(a); scroll(0, 0, 22, .25, '#e2c070', 2.2, 1, 1.7); c.restore(); }
+      // 主将的铜座
+      for (const y of [L.y0 + L.HZ / 2, L.yhm + L.HZ / 2]) { const x = L.LW + L.BW / 2, rad = L.HZ * .78; glow(x, y, rad * 1.5, 'rgba(240,190,110,.18)'); c.fillStyle = rgrad(x, y - rad * .3, rad * .2, rad, [[0, '#6a4a22'], [1, '#2a1a0c']]); c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); ring(x, y, rad, '#c9a24b', 1.6); ring(x, y, rad - 4, 'rgba(201,162,75,.4)', 1);
+        for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; c.strokeStyle = 'rgba(226,192,112,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x + Math.cos(a) * (rad - 4), y + Math.sin(a) * (rad - 4)); c.lineTo(x + Math.cos(a) * (rad - 1), y + Math.sin(a) * (rad - 1)); c.stroke(); } }
+      // 手牌那一截压暗
+      c.fillStyle = lgrad(0, L.yh - 10, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.55)']]); c.fillRect(L.LW, L.yh - 10, L.BW, h - L.yh + 10);
+    } finally { c = oc; }
+    return matCache[key] = cv.toDataURL('image/jpeg', .85);
+  }
   const cache = {};
   function url(k) {
     if (cache[k]) return cache[k]; const f = P[k]; if (!f) return null;
@@ -339,5 +372,5 @@ const SPART = (() => {
     try { f(); } finally { c = oc; }
     return cache[k] = cv.toDataURL('image/jpeg', .88);
   }
-  return { url, has: k => !!P[k] };
+  return { url, mat, has: k => !!P[k] };
 })();
