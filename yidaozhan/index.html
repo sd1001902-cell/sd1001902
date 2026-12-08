@@ -74,7 +74,8 @@ h3{font:26px/1.2 "Ma Shan Zheng","KaiTi",serif;font-weight:400;text-align:center
 .perks em sup{position:absolute;right:-4px;top:-6px;font:11px/14px "Noto Serif SC",serif;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:7px;padding:0 3px}
 .stat{display:flex;gap:14px;justify-content:center;align-items:center;font-size:15px}
 .stat b{font:20px "Ma Shan Zheng","KaiTi",serif;color:var(--red);font-weight:400}
-.map{width:100%;display:flex;flex-direction:column-reverse;gap:11px;padding:4px 0 16px}
+.mapbox{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.map{width:100%;display:flex;flex-direction:column-reverse;gap:9px;padding:20px 0 22px}
 .lay{display:flex;justify-content:center;gap:18px;position:relative}
 .nd{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:rgba(250,245,232,.95);font:23px/44px "Ma Shan Zheng","KaiTi",serif;text-align:center;position:relative}
 .nd small{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font:11px "Noto Serif SC",serif;white-space:nowrap;color:var(--mute)}
@@ -472,7 +473,11 @@ function perkOffers(kind,n=3){const w=kind==='jing'?[30,50,20]:kind==='shop'?[50
  while(out.length<n&&guard++<200&&cand.length){let x=rs()*100,r=x<w[0]?0:x<w[0]+w[1]?1:2;if(kind==='jing'&&out.length===0)r=Math.max(1,r);let cs=cand.filter(p=>p.r===r&&!out.includes(p));if(!cs.length)cs=cand.filter(p=>!out.includes(p));if(!cs.length)break;out.push(pickR(cs))}
  return out}
 /* ---------- 地图 ---------- */
-function genMap(){const sh=a=>shuffle(a.slice());return[['zhan'],sh(['zhan','qi','cha']),sh(['zhan','jing']).concat(rs()<.4?['qi']:[]),sh(['xie','cha','qi','zhan']).slice(0,3),sh(['zhan','jing']),sh(['zhan','qi','xie','cha']).slice(0,3),sh(['jing','zhan']).concat(rs()<.5?['xie']:[]),['shou']]}
+/* 一卷 15 层：0 起手 … 7 中途歇脚 … 13 首领前最后一站，14 首领 */
+function genMap(){const sh=a=>shuffle(a.slice()),pick3=a=>sh(a).slice(0,3);return[['zhan'],sh(['zhan','qi','cha']),sh(['zhan','jing']).concat(rs()<.4?['qi']:[]),pick3(['xie','cha','qi','zhan']),sh(['zhan','jing']),
+ pick3(['zhan','qi','xie','cha']),sh(['zhan','jing','qi']),sh(['xie','cha']).concat(rs()<.5?['zhan']:[]),sh(['zhan','jing']),pick3(['zhan','qi','cha','xie']),
+ sh(['jing','zhan']).concat(rs()<.4?['qi']:[]),pick3(['zhan','qi','xie','cha']),sh(['jing','zhan']),sh(['xie','cha','zhan']),['shou']]}
+function layerD(li){return li*6.5/Math.max(1,(RN.map?RN.map.length:15)-2)}
 /* ---------- 波次 ---------- */
 function genWaves(j,d,elite){const J=JUAN[j],pool=J.pool.filter(p=>p.d<=d),nW=elite?3:(d<1?2:3),waves=[];
  for(let w=0;w<nW;w++){let bud=5+d*1.45+w*1.3;const list=[],cnt={};let t=0;
@@ -1699,10 +1704,11 @@ function showStory(){setMode('story');const J=JUAN[RN.j];S.bgScene=J.sc[0];paint
 /* ================= 岔路地图 ================= */
 function showMap(){setMode('map');S.bgScene=JUAN[RN.j].sc[0];const nx=RN.layer+1;{const J=JUAN[RN.j],last=nx>=RN.map.length-1;musGo(last?BOSS_MUS[RN.j]:SCN_MUS[J.sc[nx%2]],true,RN.j);mfPre(last?null:SCN_MUS[J.sc[(nx+1)%2]]);if(nx>=RN.map.length-3)mfPre(BOSS_MUS[RN.j])}
  const rows=RN.map.map((lay,li)=>'<div class="lay">'+lay.map((t,i)=>{const N=NODE[t],took=RN.path[li]===i,past=li<nx&&!took,on=li===nx;return`<button class="nd ${t}${took?' took':''}${past?' past':''}${on?' on':''}" data-act="node" data-arg="${li},${i}"${on?'':' disabled'}>${N.g}${on?'<small>'+N.n+'</small>':''}</button>`}).join('')+'</div>').join('');
- ov(`<h3>${JUAN[RN.j].no} · ${JUAN[RN.j].boss}${RN.mode==='daily'?' · 每日':''}</h3>${statRow()}${perksRow()}<div class="grow"></div><div class="map">${rows}</div><div class="grow"></div><p class="note">从下往上走，每层选一处。精英给好刀诀，茶铺花铜钱，歇脚回灯。</p><div class="row"><button class="tg" data-act="pausemap">暂停 / 设置</button></div>`,'dim')}
+ ov(`<h3>${JUAN[RN.j].no} · ${JUAN[RN.j].boss}${RN.mode==='daily'?' · 每日':''}</h3>${statRow()}${perksRow()}<div class="mapbox"><div class="map">${rows}</div></div><p class="note">从下往上走，每层选一处（共 ${RN.map.length} 层，第 ${Math.min(nx+1,RN.map.length)} 层）。精英给好刀诀，茶铺花铜钱，歇脚回灯。</p><div class="row"><button class="tg" data-act="pausemap">暂停 / 设置</button></div>`,'dim');
+ requestAnimationFrame(()=>{const on=OV.querySelector('.nd.on')||OV.querySelector('.nd.took');if(on)on.scrollIntoView({block:'center'})})}
 function enterNode(li,i){RN.layer=li;RN.path[li]=i;const t=RN.map[li][i],J=JUAN[RN.j];
  if(t==='zhan'||t==='jing'||t==='shou'){const tut=RN.mode==='juan'&&RN.j===0&&li===0&&!SV.tut;const scene=t==='shou'?J.bs:J.sc[li%2];
-  loadBattle({scene,kind:t,boss:t==='shou'?J.bk:null,waves:t==='shou'?[[[0,'boss','T',180]]]:tut?TUT_WAVES:genWaves(RN.j,li,t==='jing'),hints:tut?TUT_HINTS:(t==='jing'?['精英 · '+'看它头上的字']:null),hint:t==='shou'?{qiongqi:'等它扑下来 · 弹反或趁晕狠斩',jiuwei:'只有地上有影子的才是真身',taowu:'弹反它的冲锋，趁晕敲碎石甲',jiuying:'一刀串两个头，才不会长回来',taotie:'喂它一只爆妖',hundun:'每一阶段规矩都会变'}[J.bk]:null,
+  loadBattle({scene,kind:t,boss:t==='shou'?J.bk:null,waves:t==='shou'?[[[0,'boss','T',180]]]:tut?TUT_WAVES:genWaves(RN.j,layerD(li),t==='jing'),hints:tut?TUT_HINTS:(t==='jing'?['精英 · '+'看它头上的字']:null),hint:t==='shou'?{qiongqi:'等它扑下来 · 弹反或趁晕狠斩',jiuwei:'只有地上有影子的才是真身',taowu:'弹反它的冲锋，趁晕敲碎石甲',jiuying:'一刀串两个头，才不会长回来',taotie:'喂它一只爆妖',hundun:'每一阶段规矩都会变'}[J.bk]:null,
    title:J.no+' · '+SCENES[scene].name+(t==='jing'?' · 精英':''),tut,wind:J.wind&&rs()<J.wind&&li>=1});return}
  if(t==='cha'){showShop(true);return}
  if(t==='qi'){showEvent();return}
