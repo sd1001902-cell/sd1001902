@@ -496,6 +496,8 @@ button:disabled{cursor:default}
 .qt.shd::after{content:"";position:absolute;inset:-4px;border-radius:10px;border:2px solid rgba(255,232,160,.95);box-shadow:inset 0 0 12px rgba(255,220,120,.75),0 0 10px rgba(255,220,120,.6);pointer-events:none}
 .qhz .qhero.tg img{box-shadow:0 0 0 3px #ff6a3c,0 0 16px #ff6a3c}
 .qhz .qhero.can img{box-shadow:0 0 0 3px #7ad0a0,0 0 14px #7ad0a0}
+.qt .tb,.qc .tb{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:15px;height:15px;border-radius:3px;font:10px/13px var(--T);font-style:normal;color:#fff6e0;text-align:center;border:1px solid #efd58c;box-shadow:0 1px 2px #000;z-index:1}
+.tb[data-t="羽"]{background:#b8421f}.tb[data-t="毛"]{background:#8a6224}.tb[data-t="鳞"]{background:#1f6a80}.tb[data-t="介"]{background:#4a6a3a}.tb[data-t="倮"]{background:#8a4a5a}
 .qt.new{animation:qland .38s cubic-bezier(.2,.8,.3,1.2)}
 @keyframes qland{0%{transform:translateY(-26px) scale(1.3);opacity:.2}70%{opacity:1}100%{transform:none}}
 .qban{position:absolute;left:var(--LW);width:var(--BW);top:40%;padding:8px 0;background:linear-gradient(90deg,transparent,rgba(124,32,20,.92) 20%,rgba(124,32,20,.92) 80%,transparent);text-align:center;animation:qban 1.1s forwards}
@@ -521,6 +523,7 @@ button:disabled{cursor:default}
 .qres .btns{display:flex;gap:8px;margin-top:10px}.qres .btns .btn{flex:1}
 /* 入口页 */
 .qcls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.qlv{display:flex;gap:3px;margin-right:6px}.qlv .hb{padding:0 8px;height:30px;font-size:12px}
 .qpw .qcd{font:15px var(--T);font-weight:400;color:#efd58c;margin-right:6px}
 .qcl{position:relative;padding:4px 2px 5px;border:1px solid rgba(201,162,75,.3);background:rgba(12,9,7,.45);text-align:center;color:#eadfc6}
 .qcl img{width:52px;height:52px;display:block;margin:0 auto 3px}
@@ -532,7 +535,7 @@ button:disabled{cursor:default}
 .qpw{padding:7px 9px;font:12px/1.55 var(--B);color:#eadfc6;background:rgba(12,9,7,.45);border:1px solid rgba(201,162,75,.35)}
 .qpw b{font:14px var(--T);color:#efd58c;margin-right:6px;font-weight:400}
 .qdk{margin:8px 0 6px;flex-wrap:wrap}
-.qgo{display:flex;align-items:center;gap:10px;margin:6px 0 4px}
+.qgo{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .qgo .btn{flex:none;height:42px;padding:0 22px;font-size:17px}
 .qgo small{font:11px/1.45 var(--B);color:#a8967a}
 .qavs{display:flex;flex-direction:column;gap:8px;margin-top:6px}

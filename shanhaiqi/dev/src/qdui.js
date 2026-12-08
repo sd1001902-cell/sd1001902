@@ -50,7 +50,7 @@ const QDUI = (() => {
       <div class="qcls">${cls}</div>
       <div class="qpw"><b class="qcd">${QD.CLS[s.cls].n} · ${QD.CLS[s.cls].hn}</b>${QD.CLS[s.cls].d || ''}<br><b>主将技「${H.pw[0]}」${H.pw[1]} 符力</b>${H.pw[3]}<br><b>大招「${H.ult[0]}」</b>怒气满了放：${H.ult[1]}</div>
       <div class="seg qdk">${decks}</div>
-      <div class="qgo"><button class="btn red" data-q="spar">对练</button><small>和电脑随便一个职业打 · 赢一局职业经验 +3，输 +1 · 每天头三场赢给兽魂、玉屑（今天 ${s.day === S.day ? s.dw : 0}/3）</small></div>
+      <div class="qgo"><span class="seg qlv">${[[1, '新手'], [2, '熟手'], [3, '高手']].map(([v, n]) => `<button class="hb${(s.lv || 2) === v ? ' on' : ''}" data-q="lv" data-k="${v}">${n}</button>`).join('')}</span><button class="btn red" data-q="spar">对练</button><small>和电脑随便一个职业打 · 赢一局职业经验 +3，输 +1 · 每天头三场赢给兽魂、玉屑（今天 ${s.day === S.day ? s.dw : 0}/3）</small></div>
       <div class="h2">山海冒险 <small>各章首领带着那一章的妖物</small></div><div class="qavs">${adv}</div>
       <p class="tip">怎么打：双方 30 血，牌 30 张，每回合抽一张、符力加一（最多 10）。点手牌，再点场上的空当放随从；点自己发亮的随从，再点红框的去打。盾挡在前头，谁都得先打它；射打随从不挨还手；袭上场就能打随从，疾连主将也能打。主将技每回合一次；怒气满了放大招。灼、疫每回合掉血（疫不会少）；伏是扣着的牌，对面做了那件事才翻开。<br>牌从哪来：式神抽到才有，妖物主线打到才有，职业卡用这个职业打契斗升级解锁。</p>`;
   }
@@ -80,6 +80,7 @@ const QDUI = (() => {
     if (mode.kind === 'adv') { const A = QD.ADV[mode.ci]; o = { cls: [me, 'boss'], hero: [QD.CLS[me].hero, A.boss], decks: [deck, QD.bossDeck(mode.ci)], hp: [30, QD.BOSS[A.boss].hp] }; }
     else { const L = ON().filter(k => k !== me); const op = L[Math.floor(Math.random() * L.length)] || me; mode.op = op; const D = [['', QD.STARTER[op]]].concat(QD.COMBO[op] || []), pick = D[Math.floor(Math.random() * D.length)]; mode.opName = pick[0]; o = { cls: [me, op], hero: [QD.CLS[me].hero, QD.CLS[op].hero], decks: [deck, pick[1]] }; }
     G = QD.newGame(Object.assign(o, { seed: (Date.now() & 0xffffff) + 1, first: Math.random() < .5 ? 0 : 1, ai: [0, 1] }));
+    G.aiLv = mode.kind === 'adv' ? (mode.ci < 3 ? 1 : mode.ci < 8 ? 2 : 3) : (s.lv || 2);
     G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; closeSheet && closeSheet(); open();
     MUS = mode.kind === 'adv' ? 'boss' : 'battle'; tune && tune(); draw();
     const vs = mode.kind === 'adv' ? '' : `对面：${QD.CLS[mode.op].n}${mode.opName ? ' · ' + mode.opName : ''}`; if (G.cur === 1) { banner('对面先手', vs); aiTurn(); } else banner('你先手', vs);
@@ -104,7 +105,7 @@ const QDUI = (() => {
     const kw = KWN.filter(([k]) => m.kw[k]).map(([, t, b]) => `<i style="background:${b}">${t}</i>`).join('') + (c.poison && !m.sil ? '<i style="background:#4a7a2a">毒</i>' : '') + (c.lifesteal && !m.sil ? '<i style="background:#8a2a4a">吸</i>' : '');
     const stt = Object.keys(STN).filter(k => m.st[k]).map(k => `<i style="background:${STN[k][1]}">${STN[k][0]}${k === 'burn' || k === 'psn' ? m.st[k] : ''}</i>`).join('');
     const nw = !SEEN.has(m.uid);
-    return `<button class="qt${nw ? ' new' : ''}${m.kw.shield ? ' shd' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}"><img src="${imgOf(m.cid)}" alt="${QD.nameOf(m.cid)}"><span class="kw">${kw}</span><span class="st">${stt}</span><b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
+    return `<button class="qt${nw ? ' new' : ''}${m.kw.shield ? ' shd' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}"><img src="${imgOf(m.cid)}" alt="${QD.nameOf(m.cid)}">${c.tribe ? `<i class="tb" data-t="${c.tribe}">${c.tribe}</i>` : ''}<span class="kw">${kw}</span><span class="st">${stt}</span><b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
   }
   function rowHTML(s) {
     const B = G.P[s].board.filter(m => m.hp > 0);
@@ -113,7 +114,7 @@ const QDUI = (() => {
   }
   function cardFace(k, w) {
     const c = C(k);
-    if (c.kind === 'm') return `<img src="${imgOf(k)}" alt=""><b class="a">${c.atk}</b><b class="h">${c.hp}</b>`;
+    if (c.kind === 'm') return `<img src="${imgOf(k)}" alt="">${c.tribe ? `<i class="tb" data-t="${c.tribe}">${c.tribe}</i>` : ''}<b class="a">${c.atk}</b><b class="h">${c.hp}</b>`;
     if (c.kind === 'w') return `<span class="wpf" style="background-image:url(${imgOf(k)})"></span><em>${QD.nameOf(k)}</em><b class="a">${c.atk}</b><b class="d">${c.dur}</b>`;
     return `<span class="spf" style="background-image:url(${imgOf(k)})"></span><em>${QD.nameOf(k)}</em>`;
   }
@@ -145,7 +146,7 @@ const QDUI = (() => {
     const c = C(INFO.k), m = INFO.u && QD.byUid(G, INFO.u);
     const chips = `<i class="ic">${c.cost}</i>${c.kind === 'm' ? `<i class="ia">${m ? QD.atkOf(G, m) : c.atk}</i><i class="ih">${m ? m.hp : c.hp}</i>` : c.kind === 'w' ? `<i class="ia">${c.atk}</i><i class="id">${c.dur}</i>` : ''}`;
     const sts = m ? Object.keys(STN).filter(k => m.st[k]).map(k => STN[k][0] + (k === 'burn' || k === 'psn' ? m.st[k] + ' 层' : '')).join('、') : '';
-    return `<img class="qdi" src="${imgOf(INFO.k)}" alt=""><div class="qdt"><b class="n">${QD.nameOf(INFO.k)}</b>${chips}<small>${QD.CLS[c.cls] ? QD.CLS[c.cls].n : ''} · ${QD.RAR[c.rar] || ''} · ${c.kind === 'm' ? '随从' : c.kind === 'w' ? '兵刃' : c.kind === 't' ? '伏（扣着，对面做了那件事才翻开）' : '法术'}</small><p>${m && m.sil ? '（被沉默了）' : c.txt || '没有别的本事。'}</p>${sts ? `<p class="qsts">身上：${sts}</p>` : ''}</div>`;
+    return `<img class="qdi" src="${imgOf(INFO.k)}" alt=""><div class="qdt"><b class="n">${QD.nameOf(INFO.k)}</b>${chips}<small>${QD.CLS[c.cls] ? QD.CLS[c.cls].n : ''} · ${QD.RAR[c.rar] || ''} · ${c.kind === 'm' ? (c.tribe ? c.tribe + '族随从' : '随从') : c.kind === 'w' ? '兵刃' : c.kind === 't' ? '伏（扣着，对面做了那件事才翻开）' : '法术'}</small><p>${m && m.sil ? '（被沉默了）' : c.txt || '没有别的本事。'}</p>${sts ? `<p class="qsts">身上：${sts}</p>` : ''}</div>`;
   }
   function draw() {
     if (!G || VIEW !== 'battle') return; stage();
@@ -301,6 +302,7 @@ const QDUI = (() => {
     const d = el.dataset, k = d.q, s = st();
     if (k === 'cls') { s.cls = d.k; s.deck = 'starter'; save3(); return render(); }
     if (k === 'deck') { s.deck = d.k; save3(); return render(); }
+    if (k === 'lv') { s.lv = +d.k; save3(); return render(); }
     if (k === 'build') return openBuild(d.k);
     if (k === 'spar') return start({ kind: 'spar', cls: s.cls, cards: curDeck().cards });
     if (k === 'adv') return start({ kind: 'adv', ci: +d.i, cls: s.cls, cards: curDeck().cards });

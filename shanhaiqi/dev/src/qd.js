@@ -49,6 +49,8 @@ const QD = (() => {
   function atkOf(G, m) {
     let a = m.atk + (m.ta || 0) + auraSum(G, m.side, 'allAtk', m);
     for (const n of adj(G, m)) if (!n.sil && C[n.cid].aura && C[n.cid].aura.adjAtk) a += C[n.cid].aura.adjAtk;
+    // 族群光环：你的其他某族 +n 攻
+    const tb = C[m.cid].tribe; if (tb) for (const n of G.P[m.side].board) if (n !== m && n.hp > 0 && !n.sil && C[n.cid].aura && C[n.cid].aura.tribeAtk && C[n.cid].aura.tribeAtk[0] === tb) a += C[n.cid].aura.tribeAtk[1];
     return Math.max(0, a);
   }
   // 日官攒的日：每三个，法术伤害 +1
@@ -174,20 +176,20 @@ const QD = (() => {
   const HP = {
     huo: { pw: ['燎', 2, 'ec', '一个敌人上两层灼（自己回合开始烧，烧一次少一层）。', (G, s, t) => burn(G, t, 2)],
       ult: ['离火', '对面身上每有一层灼，打 2 点（随从和主将都算）；灼不清。', (G, s) => { const P = G.P[1 - s]; for (const m of live(G, 1 - s)) if (m.st.burn) dmg(G, m, m.st.burn * 2, { side: s, sp: 1 }); if (P.burn) dmg(G, hero(1 - s), P.burn * 2, { side: s, sp: 1 }); }] },
-    yu: { pw: ['寒露', 2, 'ec', '对一个敌人打 1；它冻着，改打 3。', (G, s, t) => { const fz = isH(t) ? G.P[t.hero].frz : t.st.frz; dmg(G, t, fz ? 3 : 1, { side: s, sp: 1 }); }],
+    yu: { pw: ['寒露', 1, 'ec', '对一个敌人打 1；它冻着，改打 3。', (G, s, t) => { const fz = isH(t) ? G.P[t.hero].frz : t.st.frz; dmg(G, t, fz ? 3 : 1, { side: s, sp: 1 }); }],
       ult: ['大水', '对面所有随从各打 2，冻住。', (G, s) => { for (const m of live(G, 1 - s)) { dmg(G, m, 2, { side: s, sp: 1 }); freeze(G, m); } }] },
-    gu: { pw: ['擂鼓', 2, null, '鼓点加一；鼓点满三，落一道雷：随机一个敌方随从打 3 并晕住。', (G, s) => drum(G, s, 1)],
+    gu: { pw: ['擂鼓', 2, null, '鼓点加二；鼓点满三，落一道雷：随机一个敌方随从打 3 并晕住。', (G, s) => drum(G, s, 2)],
       ult: ['雷泽', '对面所有随从晕住，再落两道雷。', (G, s) => { for (const m of live(G, 1 - s)) stun(G, m); thunder(G, s); deaths(G); thunder(G, s); }] },
-    wu: { pw: ['息壤', 2, null, '加 2 点护甲。', (G, s) => armor(G, s, 2)],
+    wu: { pw: ['息壤', 2, null, '加 2 点护甲，主将这回合 +1 攻。', (G, s) => { armor(G, s, 2); G.P[s].tAtk = (G.P[s].tAtk || 0) + 1; }],
       ult: ['伐', '对面受过伤的随从全部倒下；加 5 点护甲。', (G, s) => { for (const m of live(G, 1 - s)) if (m.hp < m.maxhp) destroy(G, m); armor(G, s, 5); }] },
     ri: { pw: ['浴日', 2, null, '攒一个日（最多九个），随机一个敌人打 1。', (G, s) => { sun(G, s, 1); sunfall(G, s, 1, 1); }],
       ult: ['十日并出', '攒了几个日就落几个，再多落一个，各随机打一个敌人 2 点；日清零。', (G, s) => { const n = (G.P[s].sun || 0) + 1; G.P[s].sun = 0; ev(G, { e: 'sun', s, v: 0 }); sunfall(G, s, n, 2); }] },
     wux: { pw: ['血祭', 2, null, '你掉 2 血，抽一张牌。', (G, s) => { dmg(G, hero(s), 2, { side: s, self: 1 }); draw(G, s, 1); }],
-      ult: ['不死药', '本局倒下的己方随从里，最贵的两只回来。', (G, s) => { revive(G, s, 2, 1); }] },
+      ult: ['不死药', '本局倒下的己方随从里，随机两只回来。', (G, s) => { revive(G, s, 2, 0); }] },
     she: { pw: ['射', 2, null, '对面主将打 2。', (G, s) => dmg(G, hero(1 - s), 2 + (auraOn(G, s, 'pwUp') ? 1 : 0) + (G.P[s].weapon && C[G.P[s].weapon.cid].pwUp || 0), { side: s, sp: 1 })],
       ult: ['射九日', '射九箭，每箭随机打对面一个角色 2 点。', (G, s) => sunfall(G, s, 9, 2)] },
     shou: { pw: ['驯', 2, null, '召一只 1/1 的小兽。', (G, s) => summon(G, s, 'tk_cub')],
-      ult: ['百兽率舞', '所有友方随从 +1/+1，这回合就能打。', (G, s) => { for (const m of live(G, s)) { buff(G, m, 1, 1); m.sick = 0; } }] },
+      ult: ['百兽率舞', '所有友方随从 +1/+1，得袭（刚上场也能打随从）。', (G, s) => { for (const m of live(G, s)) { buff(G, m, 1, 1); give(G, m, 'rush'); } }] },
   };
   // 冒险首领：主将技是它自己的，大招统一「妖王之怒」
   const BOSS = {};
@@ -352,7 +354,7 @@ const QD = (() => {
     let v = hv(me) - hv(op);
     v += live(G, s).reduce((a, m) => a + mval(G, m), 0) * 1.1 - live(G, 1 - s).reduce((a, m) => a + mval(G, m), 0) * 1.15;
     v += (me.hand.length - op.hand.length) * .6 + (me.rage - op.rage) * .03 + ((me.drum || 0) - (op.drum || 0)) * .8;
-    v += ((me.traps || []).length - (op.traps || []).length) * 1.6 + ((me.sun || 0) - (op.sun || 0)) * .45;
+    v += ((me.traps || []).length - (op.traps || []).length) * 2.6 + ((me.sun || 0) - (op.sun || 0)) * .45;
     if (me.weapon) v += me.weapon.atk * me.weapon.dur * .5; if (op.weapon) v -= op.weapon.atk * op.weapon.dur * .5;
     // 场上的攻击力就是下回合要挨的打：对面的威胁扣分，能斩杀加分
     const myA = live(G, s).reduce((a, m) => a + (m.st.frz || m.st.stun ? 0 : atkOf(G, m)), 0) + heroAtk(me), opA = live(G, 1 - s).reduce((a, m) => a + (m.st.frz > 1 || m.st.stun > 1 ? 0 : atkOf(G, m)), 0) + heroAtk(op);
@@ -369,8 +371,33 @@ const QD = (() => {
     for (const a of legal(G).filter(x => comboAct(G, x))) { const g = strip(G); act(g, a); const r = comboSearch(g, s, depth - 1); if (r.v > best.v) best = { v: r.v, path: [a].concat(r.path) }; if (best.v >= 1e4) break; }
     return best;
   }
+  // 一回合整体算：从现在起每步留最好的几条路（beam），每条路收尾时把回合结束也模拟了再打分（灼、疫、回合末效果都算进去）。
+  // 规则里的随机都跟着状态里的种子走，算出来的路走一遍结果一样，所以一回合只算一次，后面照着走（PLAN）。
+  const sig = G => G.t + '|' + G.seq + '|' + G.rs + '|' + G.P[0].hp + '|' + G.P[1].hp + '|' + G.P[G.cur].mana + '|' + G.P[G.cur].hand.join() + '|' + G.P[0].board.map(m => m.uid + ':' + m.hp).join() + '|' + G.P[1].board.map(m => m.uid + ':' + m.hp).join();
+  let PLAN = null;
+  function leafV(g, s) { if (g.over != null) return score(g, s); const e = strip(g); act(e, { t: 'end' }); return score(e, s) + (e.over == null ? 0 : 0); }
+  function plan(G, W, D, K) {
+    const s = G.cur; let beam = [{ g: strip(G), path: [], sg: [] }], best = { v: leafV(G, s), path: [], sg: [] };
+    for (let d = 0; d < D && beam.length; d++) {
+      const next = [];
+      for (const n of beam) { const kids = [];
+        for (const a of legal(n.g)) { const g = strip(n.g); act(g, a); if (g.over === s) return { v: 1e5, path: n.path.concat([a]), sg: n.sg.concat([sig(g)]) }; if (g.over != null) continue; kids.push({ g, path: n.path.concat([a]), sg: n.sg.concat([sig(g)]), q: score(g, s) }); }
+        kids.sort((x, y) => y.q - x.q); for (const k of kids.slice(0, K)) next.push(k); }
+      next.sort((x, y) => y.q - x.q); beam = [];
+      const seen = new Set(); for (const n of next) { const k = sig(n.g); if (seen.has(k)) continue; seen.add(k); beam.push(n); if (beam.length >= W) break; }
+      for (const n of beam) { const v = leafV(n.g, s); if (v > best.v + .05) best = { v, path: n.path, sg: n.sg }; }
+    }
+    return best;
+  }
   function aiStep(G) {
     const s = G.cur, L = legal(G); if (!L.length) return { t: 'end' };
+    const lv = G.aiLv != null ? G.aiLv : 3;
+    if (lv >= 2) {
+      const k = sig(G);
+      if (!(PLAN && PLAN.at === k && PLAN.i < PLAN.path.length)) { const r = plan(G, lv >= 3 ? 8 : 5, lv >= 3 ? 9 : 7, lv >= 3 ? 10 : 7); PLAN = { path: r.path, sg: r.sg, i: 0, at: k }; }
+      if (PLAN.i >= PLAN.path.length) { PLAN = null; return { t: 'end' }; }
+      const a = PLAN.path[PLAN.i]; PLAN.at = PLAN.sg[PLAN.i]; PLAN.i++; return a;
+    }
     if (G.P[s].hand.some(k => C[k].combo)) { const r = comboSearch(strip(G), s, 4); if (r.path.length && (r.v >= 1e4 || r.v > score(G, s) + 9)) return r.path[0]; }
     const base = strip(G); const s0 = score(base, s); let best = null, bv = -1e9;
     for (const a of L) { if (a.t === 'play' && C[G.P[s].hand[a.i]].setup) continue; const g = strip(G); act(g, a); const v = score(g, s) + (a.t === 'play' ? .05 : 0); if (v > bv) { bv = v; best = a; } }
