@@ -28,7 +28,7 @@ if (mode === 'rogue') { const out = []; const run = (sn, q, i) => { const team =
 if (mode === 'tw') { for (const f of process.argv.slice(4).map(Number)) { const st = towerStage(f); console.log('层', f + 1, st.boss ? '首领' : st.elite ? '精英' : '', '现在倍数', st.mul.toFixed(2), '| 打完十四章的要', needAll(14, st).toFixed(2), ' 打完主线第六天的要', needAll(15, st).toFixed(2), ' 第四十天的要', needAll(16, st).toFixed(2), '|', st.team.map(t => A.BK[t.k].n).join(' ')); } }
 
 // 七个流派照「玩到这一章该有的养成」（非神品几阶、神品几阶、御魂几星强化到几）各能扛多大的倍数；第四强的那个就是「至少四套过得去」的线
-if (mode === 'arch') { const AT = { 5: [66, 3, 0, 2, 8], 6: [75, 3, 0, 3, 8], 7: [85, 4, 0, 3, 10], 8: [95, 4, 0, 4, 9], 9: [100, 5, 1, 4, 11], 10: [100, 5, 1, 4, 13], 11: [100, 5, 2, 5, 12], 12: [100, 5, 2, 5, 14], 13: [100, 5, 3, 5, 15], 14: [100, 5, 3, 6, 13] }, out = {};
+if (mode === 'arch') { const AT = { 5: [30, 3, 0, 2, 8], 6: [35, 3, 0, 3, 8], 7: [39, 4, 0, 3, 10], 8: [43, 4, 0, 4, 9], 9: [48, 5, 1, 4, 11], 10: [52, 5, 1, 4, 13], 11: [56, 5, 2, 5, 12], 12: [60, 5, 2, 5, 14], 13: [63, 5, 3, 5, 15], 14: [68, 5, 3, 6, 13] }, out = {};
   console.log('章 关 | ' + A.PRESETS.map(p => p.n).join(' ') + ' | 第四强  照自动玩的号量的');
   for (let ci = 5; ci < 15; ci++) { const [L, ang, ag, star, slv] = AT[ci], row = []; for (const j of [7, 8, 4, 9]) { const st = mainStage(ci * 10 + j), ns = A.PRESETS.map(p => needMul(p.team.map(t => { const a2 = A.BK[t.k].r === 3 ? ag : ang; return { ...t, lv: L, adv: a2, sl: [a2, a2, a2], gear: A.stdGear(t.k, star, slv) }; }), st, .4)), s4 = ns.slice().sort((a, b) => b - a)[3], bot = needAll(ci, st, .4); row.push(s4);
       console.log(String(ci + 1).padStart(2), st.code.padEnd(5), '|', ns.map(x => x.toFixed(1).padStart(5)).join(''), '|', s4.toFixed(2).padStart(6), bot.toFixed(2).padStart(7)); } out[ci] = [r2(Math.min(row[0], row[1]) * .92), r2(row[2] * .9), r2(row[3])]; }
@@ -37,7 +37,7 @@ if (mode === 'arch') { const AT = { 5: [66, 3, 0, 2, 8], 6: [75, 3, 0, 3, 8], 7:
 // 一口气把所有表量出来、照规矩压好，写到 out/auto.json；tools/apply10.py 再填进源码。规矩都写在这一段里
 if (mode === 'auto') { const T0 = Date.now(), out = {}, log = m => console.log(((Date.now() - T0) / 1000).toFixed(0) + 's', m);
   // 主线：前三章给定的低数（再不许超过量出来的七成半）；第四到十章量出来的数打折（六成一路松到九成）；第六章起和流派线取小的
-  const AT = { 5: [66, 3, 0, 2, 8], 6: [75, 3, 0, 3, 8], 7: [85, 4, 0, 3, 10], 8: [95, 4, 0, 4, 9], 9: [100, 5, 1, 4, 11], 10: [100, 5, 1, 4, 13], 11: [100, 5, 2, 5, 12], 12: [100, 5, 2, 5, 14], 13: [100, 5, 3, 5, 15], 14: [100, 5, 3, 6, 13] };
+  const AT = { 5: [30, 3, 0, 2, 8], 6: [35, 3, 0, 3, 8], 7: [39, 4, 0, 3, 10], 8: [43, 4, 0, 4, 9], 9: [48, 5, 1, 4, 11], 10: [52, 5, 1, 4, 13], 11: [56, 5, 2, 5, 12], 12: [60, 5, 2, 5, 14], 13: [63, 5, 3, 5, 15], 14: [68, 5, 3, 6, 13] };
   const EASY = [[.85, .9, .85], [.9, 1.3, .75], [1, 1.6, 1.4]], EASE = { 3: .6, 4: .7, 5: .68, 6: .68, 7: .75, 8: .85, 9: .9 }; out.MAIN_MUL = []; out.mainRaw = []; out.archLine = {};
   for (let ci = 0; ci < 15; ci++) { const nd = j => needAll(ci, mainStage(ci * 10 + j), .4), raw = [Math.min(nd(7), nd(8)) * .92, nd(4) * .9, nd(9)]; let row = ci < 3 ? raw.map((x, i) => Math.min(EASY[ci][i], x * .75)) : raw.map(x => x * (EASE[ci] || 1));
     if (ci >= 5) { const [L, ang, ag, star, slv] = AT[ci], an = j => { const st = mainStage(ci * 10 + j); return A.PRESETS.map(p => needMul(p.team.map(t => { const a2 = A.BK[t.k].r === 3 ? ag : ang; return { ...t, lv: L, adv: a2, sl: [a2, a2, a2], gear: A.stdGear(t.k, star, slv) }; }), st, .4)).sort((a, b) => b - a)[3]; }, line = [Math.min(an(7), an(8)) * .92, an(4) * .9, an(9)]; out.archLine[ci] = line.map(r2); row = row.map((x, i) => Math.min(x, line[i])); }
@@ -59,3 +59,15 @@ if (mode === 'auto') { const T0 = Date.now(), out = {}, log = m => console.log((
       while (!G.over && g++ < 40) { const st = A.rogueStage(G.node), tm = G.team.map(A.rogueSpec); if (!tm.length) break; const B = makeGrid(tm, foeOf(st), { rnd: rng(i * 31 + g) }).run(); A.endRogue(B.win, B); if (G.pick) A.roguePick(['rev', 'heal', 'atk', 'regen', 'hp', 'crit', 'def', 'cdmg', 'spd', 'sh', 'rage'].find(k => G.pick.includes(k))); } return G.node; };
     out.ROGUE_M = []; for (let nc = 1; nc <= 15; nc++) { let lo = .3, hi = 60; for (let it = 0; it < 11; it++) { const m = Math.sqrt(lo * hi); A.ROGUE_M[nc - 1] = m; if (low(SN.map(sn => { let t = 0; for (let i = 0; i < 4; i++) t += run(sn, nc, i); return t / 4; })) >= 8.5) lo = m; else hi = m; } out.ROGUE_M.push(r2(lo * (nc <= 4 ? .7 : .9))); A.ROGUE_M[nc - 1] = out.ROGUE_M[nc - 1]; } A.fix(null); log('山海游 ' + JSON.stringify(out.ROGUE_M)); }
   fs.writeFileSync(path.join(dir, 'auto.json'), JSON.stringify(out, null, 1)); log('写好了 out/auto.json'); }
+
+// 守关首领卡一下（用户 12-08：「让我们玩的人，有卡关，而不是一路平推」）：第四章起，每章第十关的首领照「下一章开头的号」（多长了一天上下）四成胜率定，
+// 第六章起再和流派线（用下一章该有的养成，第四强的流派四成胜率）取小的。node tools/cal10.js wall [场数] → 打出十五章首领的倍数
+if (mode === 'wall') { const AT = { 5: [30, 3, 0, 2, 8], 6: [35, 3, 0, 3, 8], 7: [39, 4, 0, 3, 10], 8: [43, 4, 0, 4, 9], 9: [48, 5, 1, 4, 11], 10: [52, 5, 1, 4, 13], 11: [56, 5, 2, 5, 12], 12: [60, 5, 2, 5, 14], 13: [63, 5, 3, 5, 15], 14: [68, 5, 3, 6, 13], 15: [72, 5, 3, 6, 14] }, out = [];
+  for (let ci = 0; ci < 15; ci++) { const st = mainStage(ci * 10 + 9), now = needAll(ci, st, .4); if (ci < 3) { out.push(null); console.log('第', ci + 1, '章 不卡'); continue; }
+    let w = needAll(Math.min(16, ci + 1), st, .4); if (ci >= 5) { const [L, ang, ag, star, slv] = AT[ci + 1]; const line = A.PRESETS.map(p => needMul(p.team.map(t => { const a2 = A.BK[t.k].r === 3 ? ag : ang; return { ...t, lv: L, adv: a2, sl: [a2, a2, a2], gear: A.stdGear(t.k, star, slv) }; }), st, .4)).sort((a, b) => b - a)[3]; w = Math.min(w, line); }
+    w = Math.max(w, now); out.push(r2(w)); const wrNow = low(SN.map(sn => wr(snap(sn, ci), st, w))); console.log('第', ci + 1, '章 首领', A.BK[st.team.find(t => t.boss) ? st.team.find(t => t.boss).k : st.team[0].k].n, '本章开头的号四成胜率', r2(now), '→ 卡关的数', r2(w), ' 本章开头的号（第三弱）胜率', (wrNow * 100).toFixed(0) + '%'); }
+  console.log('WALL =', JSON.stringify(out)); }
+// 看卡关的数松紧：node tools/cal10.js wallwr 场数 '[每章卡关的数，不卡的写 null]'
+if (mode === 'wallwr') { const W = JSON.parse(process.argv[4]); for (let ci = 3; ci < 15; ci++) { const st = mainStage(ci * 10 + 9), m = W[ci]; if (m == null) continue;
+  const f = q => SN.map(sn => wr(snap(sn, q), st, m)).sort((a, b) => a - b), a = f(ci), b = f(ci + 1);
+  console.log('第', ci + 1, '章', m, '｜本章开头的七个号胜率', a.map(x => (x * 100).toFixed(0)).join(' '), '｜下一章开头的', b.map(x => (x * 100).toFixed(0)).join(' ')); } }

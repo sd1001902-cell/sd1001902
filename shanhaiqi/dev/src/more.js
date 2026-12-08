@@ -1,5 +1,5 @@
 // 几只核心的倍数统一放这里（量出来的，见 tools/core18.js；工具里可以临时改了再量）。sun、sunUlt、fen：金乌补的一下、大招每个日、分日打一排；zr、boom：祝融几招整体乘几、引爆时每回合的火是祝融攻击的几成；yl、kui：应龙、夔几招整体乘几；lei、storm、leiUlt、lk：雷兽还手的一下、雷暴里还手乘几、大招劈全场、普攻乘几；lhurt、lsh：雷兽自己受的伤害乘几、鸣鼓的盾是气血的几成
-const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: 1.15, boom: 9, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3 };   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
+const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: 1.15, boom: 9, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3, bsk: 0, bmax: 5, bbk: 0, bhs: 1 };   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
 /* ================= 后加的异兽：名录、类型、天赋、三个招；后加的流派 ================= */
 function addBeast(b, kit) { BEASTS.push({ role: '', m: {}, mv: [], aw: '', ...b }); BK[b.k] = BEASTS[BEASTS.length - 1]; BK[b.k].i = BEASTS.length - 1; KITS[b.k] = kit; }
 addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: 'ice', jing: '大荒东经', zz: '龙身有翼', yuan: '大荒东北隅中，有山名曰凶犁土丘。应龙处南极，杀蚩尤与夸父，不得复上，故下数旱。旱而为应龙之状，乃得大雨。' },
@@ -87,10 +87,10 @@ addBeast({ k: 'changyou', n: '长右', py: 'cháng yòu', r: 0, spd: 100, mat: '
       { n: '郡县大水', sh: 'all', mul: .5, add: { frz: 2 }, d: '敌方全体受伤，全部冰冻。' }] });
 /* ---------- 第三批：祝融、蓐收、驺吾、孟极、狡、溪边、驳、水马 ---------- */
 addBeast({ k: 'zhurong', n: '祝融', py: 'zhù róng', r: 2, spd: 102, mat: 'fire', jing: '海外南经', zz: '南方之神，乘两龙', yuan: '南方祝融，兽身人面，乘两龙。' },
-  { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多四成半。', dmg: (a, d) => d.st.burn ? 1.45 : 1 },
+  { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多四成半。', burnStack: 1, dmg: (a, d) => d.st.burn ? 1.45 : 1 },
     mv: [{ n: '火', sh: 'one', get mul() { return .95 * TUNE.zr; }, add: { burn: 2 }, d: '打正对面那一列最前面的，点着它。' },
       { n: '燎', sh: 'row', cd: 2, get mul() { return .85 * TUNE.zr; }, add: { burn: 2 }, d: '火燎过一排，全部点着。' },
-      { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的，把身上剩下几回合的火一口气烧完（按祝融的攻击算），火不灭。', fx(X, u, ts) { for (const d of ts) { const left = d.st.burn || 0; X.hit(u, d, .8 * TUNE.zr, { ult: 1 }); if (left && d.alive) X.take(u, d, left * (X.ATK(u) * TUNE.boom * (1 + .08 * (u.sl[2] || 0)) * (u.adv >= 5 ? 1.3 : 1) + d.maxhp * .04), { k: 'boom', ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });   // 引爆跟大招一样吃技能等级和五阶
+      { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的，把身上剩下几回合的火一口气烧完（按祝融的攻击算），火不灭。', fx(X, u, ts) { for (const d of ts) { const left = d.st.burn || 0; X.hit(u, d, .8 * TUNE.zr, { ult: 1 }); if (left && d.alive) X.take(u, d, left * (1 + ((d.f.burnN || 1) - 1) * TUNE.bbk) * (X.ATK(u) * TUNE.boom * (1 + .08 * (u.sl[2] || 0)) * (u.adv >= 5 ? 1.3 : 1) + d.maxhp * .04), { k: 'boom', ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });   // 引爆跟大招一样吃技能等级和五阶
 addBeast({ k: 'rushou', n: '蓐收', py: 'rù shōu', r: 2, spd: 100, mat: 'thunder', jing: '海外西经', zz: '左耳有蛇，乘两龙', yuan: '西方蓐收，左耳有蛇，乘两龙。' },
   { ty: 'zhan', spd: 100, tal: { n: '司刑', d: '打气血不到三成的敌人，伤害翻倍。', dmg: (a, d) => d.hp / d.maxhp < .3 ? 2 : 1 },
     mv: [{ n: '钺', sh: 'one', mul: 1.15, d: '一钺劈在正对面那一列最前面的身上。' },

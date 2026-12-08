@@ -3,7 +3,7 @@ import asyncio, sys, os
 from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); URL = 'file://' + os.path.abspath(os.path.join(HERE, '..', '..', 'index.html')); OUT = os.path.join(HERE, '..', 'out')
 async def win(pg):
-    await pg.wait_for_timeout(1200); await pg.evaluate("FIGHT3.B.units.forEach(u=>{if(u.side){u.hp=1}})"); await pg.evaluate("document.querySelector('#res.on')||document.querySelector('[data-f=skip]').click()"); await pg.wait_for_selector('#res.on', timeout=20000)
+    await pg.wait_for_timeout(1200); await pg.evaluate("FIGHT3.B.units.forEach(u=>{if(u.side){u.hp=1;u.f.und=1}})"); await pg.evaluate("document.querySelector('#res.on')||document.querySelector('[data-f=skip]').click()"); await pg.wait_for_selector('#res.on', timeout=20000)
     t = (await pg.inner_text('#res')).replace('\n', ' ')[:110]; await pg.click('[data-f=back]'); await pg.wait_for_timeout(300); return t
 async def main():
     async with async_playwright() as p:

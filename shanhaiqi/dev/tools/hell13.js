@@ -13,7 +13,7 @@ const dir = path.join(__dirname, '..', 'out'), SN = fs.readdirSync(dir).filter(f
 function wr(team, st, mul) { let w = 0; const foe = st.team.map(s => ({ ...s, lv: st.lv, mul, hpx: (s.hpx || 1) * (st.hpx || 1) })); for (let i = 0; i < N; i++) w += A.makeGrid(team, foe, { rnd: A.rng(i * 13 + 5), env: st.env }).run().win ? 1 : 0; return w / N; }
 function needMul(team, st, goal) { let lo = .3, hi = 400; for (let q = 0; q < 13; q++) { const m = Math.sqrt(lo * hi); if (wr(team, st, m) >= goal) lo = m; else hi = m; } return lo; }
 const lowTeams = SN.map(sn => sn[7].map(s => ({ ...s, sl: s.sl.map(x => Math.min(3, x)) })));
-const inv = t => ({ ...t, lv: 100, adv: 5, sl: [5, 5, 5], gear: A.stdGear(t.k, 6, 15) });
+const inv = t => ({ ...t, lv: 70, adv: 5, sl: [5, 5, 5], gear: A.stdGear(t.k, 6, 15) });   // 12-08 升级放慢以后：走到秘境炼狱第十层的时候大约七十级
 const variants = p => { const out = { none: p.team.map(inv) }; for (const [tag, own] of [['l', ['luwu']], ['f', ['fenghuang']], ['d', ['dijiang']], ['all', ['luwu', 'fenghuang', 'dijiang']]]) { const [t] = A.presetTeam(p, k => own.includes(k)); out[tag] = t.map(inv); } return out; };
 const r2 = x => +x.toFixed(2), out = [], T0 = Date.now();
 for (let n = 0; n < 10; n++) { const st = A.hellStage(mk, n);

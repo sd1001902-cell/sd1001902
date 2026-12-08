@@ -16,6 +16,7 @@ const FIGHT3 = (() => {
   const pos = (side, row, col) => [W / 2 + (col - 1) * COLG, ROWY[side][row] - CHt / 2 + 30, 1];
   // 战场用的小卡片：只留着这一场用得上的
   const bcard = u => cardCanvas3(u.k, { aw: u.aw, k: 1.7 });
+  const bossS = u => u.boss ? (u.row === 0 ? 1.4 : 1.2) : 1, bossY = (u, y0, bs) => u.row === 0 ? y0 + (u.side ? 1 : -1) * (bs - 1) * CHt / 2 : y0;   // 守关首领的卡片大一截（用户：首领的卡片要大，才够耀眼）：前排的往两边中间那条空道长，不压到后排
   const cardBox = (v, pad = 0) => [v.x - v.cw / 2 - pad, v.y - 30 - v.ch / 2 - pad, v.cw + pad * 2, v.ch + pad * 2];
   const sleep = ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms / spd));
   const ease = k => 1 - Math.pow(1 - k, 3), rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
@@ -534,10 +535,12 @@ const FIGHT3 = (() => {
         c.save(); c.globalAlpha = v.alpha; c.translate(x, y - 30 - (u.id === cur && !v.dead && !v.mo ? 4 : 0)); c.rotate(rot * dir + atk * .1 * dir * (v.x < W / 2 ? 1 : v.x > W / 2 ? -1 : 0) + (v.dead ? (1 - v.alpha) * .5 * dir : 0)); c.scale(Math.abs(sx) * (1 + atk * .07), sy * (1 + atk * .07));
         c.fillStyle = 'rgba(20,10,4,.38)'; rrect(c, -cw / 2 + 2.5, -ch / 2 + 4.5, cw, ch, cw * .05); c.fill();   // 卡片底下的影子
         const god = u.r === 3 && !BK[u.k].foe && !v.dead;   // 神品：身后一团金光一呼一吸，卡面上一道流光扫过去
-        if (god) glow(0, 0, ch * .78, 'rgba(255,196,90,.2)');   // 身后一团不动的淡金光，在卡片后面
+        if (god) glow(0, 0, ch * .78, 'rgba(255,196,90,.2)');
+        if (u.boss && !v.dead) { glow(0, 0, ch * .86, 'rgba(206,60,34,.3)'); glow(0, 0, ch * .6, 'rgba(255,196,90,.16)'); }   // 首领：身后一团不动的红金光（不闪、不跑、不盖卡面）   // 身后一团不动的淡金光，在卡片后面
         if (u.id === cur && !v.dead) { c.shadowColor = 'rgba(255,224,140,.95)'; c.shadowBlur = 14 * K; }
         c.drawImage(bcard(u), -cw / 2, -ch / 2, cw, ch); c.shadowBlur = 0;
         if (god) { c.strokeStyle = 'rgba(239,213,140,.92)'; c.lineWidth = 1.4; rrect(c, -cw / 2 - 1.2, -ch / 2 - 1.2, cw + 2.4, ch + 2.4, cw * .06); c.stroke(); }   // 神品：卡面上什么都不盖、也没有会跑的光（用户说丑、费电），只在外面描一圈金线
+        if (u.boss && !v.dead) { c.strokeStyle = 'rgba(239,213,140,.95)'; c.lineWidth = 2.2; rrect(c, -cw / 2 - 3.5, -ch / 2 - 3.5, cw + 7, ch + 7, cw * .06); c.stroke(); c.strokeStyle = 'rgba(206,60,34,.9)'; c.lineWidth = 1.2; rrect(c, -cw / 2 - 6.5, -ch / 2 - 6.5, cw + 13, ch + 13, cw * .07); c.stroke(); }   // 首领：外面再描一道金、一道朱
         if (u.side) { c.strokeStyle = 'rgba(214,66,40,.95)'; c.lineWidth = 1.6; rrect(c, -cw / 2 - .5, -ch / 2 - .5, cw + 1, ch + 1, cw * .05); c.stroke(); }   // 敌人：描一圈红
         if (u.id === cur && !v.dead) { c.strokeStyle = 'rgba(255,230,160,.95)'; c.lineWidth = 2; rrect(c, -cw / 2 - 1.5, -ch / 2 - 1.5, cw + 3, ch + 3, cw * .06); c.stroke(); }
         if (v.st.frz && !v.dead) { c.fillStyle = 'rgba(120,200,235,.34)'; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * .05); c.fill(); }
@@ -605,7 +608,7 @@ const FIGHT3 = (() => {
      EF = []; NUM = []; banner = cut = hl = null; cur = -1; askU = null; onPick = null; hitFx = null; $('#res').classList.remove('on');
     B = makeGrid(team.map(s => ({ ...s })), foe.team.map(s => ({ ...s, lv: foe.lv, mul: foe.mul, hpx: (s.hpx || 1) * (foe.hpx || 1) })), { manual: !!S.set.manual && !(ctx && ctx.auto), maxTurn: foe.maxTurn, raid: foe.raid, env: foe.env });
     const live = {}; for (const u of B.units) live[u.k + (u.aw ? 'a' : '') + (window.FONT_OK ? 'f' : '') + '@1.7'] = 1; for (const key in CARD3) if (key.endsWith('@1.7') && !live[key]) delete CARD3[key];   // 上一场的小卡片扔掉
-    V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = u.boss ? 1.12 : 1, sc = 1, y = y0 - (bs - 1) * CHt / 2; return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
+    V = B.units.map(u => { const [x, y0] = pos(u.side, u.row, u.col), bs = bossS(u), sc = 1, y = bossY(u, y0, bs); return { u, x, y, sc, cw: CWd * bs, ch: CHt * bs, hp: u.hp, sh: 0, rage: u.rage, st: {}, alpha: 1, dead: 0, flash: 0, kick: 0, mo: null }; });
     $('#bt .plates').classList.toggle('mini', !(S.set.manual && !(ctx && ctx.auto))); $('#bt .team').innerHTML = V.filter(v => !v.u.side).map(v => `<div class="tm" data-u="${v.u.id}"><img src="${tokenURL3(v.u.k)}" alt="${v.u.name}"><div class="bars"><div class="hp"><i></i></div><div class="rg"><i></i></div></div></div>`).join('');
     drawPlates(B.units[B.order(1)[0]], -1); fit();   // 队伍条、招式牌都摆上以后再量画布：原来是空着量的，量出来比实际高，整个战场被压扁了一成半到两成
     { const bs = V.filter(v => v.u.bond && typeof BONDS !== 'undefined' && BONDS[v.u.k]).sort((a, b) => b.u.bond - a.u.bond || a.u.side - b.u.side); for (const v of bs.filter(v => v.u.bond === bs[0].u.bond)) pop(v, `${BONDS[v.u.k].n} ${v.u.bond}/5`); }   // 开场在神品头上报一声羁绊：只报最成型的那一套（辅助神品顶进来以后一队有两三套，全报太挤）
@@ -617,7 +620,7 @@ const FIGHT3 = (() => {
   // 底下的招式牌：手动是三块带说明的大牌，自动只留一行招名，战场跟着高一截。换了以后画布和站位重新排一遍
   function fit() { const pl = $('#bt .plates'); if (!pl || !cv) return; pl.classList.toggle('mini', !(S.set.manual && !(ctx && ctx.auto)));
     const bw = cv.clientWidth || 360, bh = cv.clientHeight || 480; W = 360; H = Math.round(360 * bh / bw); K = Math.min(3, (window.devicePixelRatio || 1) * bw / 360); cv.width = Math.round(W * K); cv.height = Math.round(H * K); layout(); paintBg();
-    for (const v of V) { const [x, y0] = pos(v.u.side, v.u.row, v.u.col), bs = v.u.boss ? 1.12 : 1; v.x = x; v.y = y0 - (bs - 1) * CHt / 2; v.cw = CWd * bs; v.ch = CHt * bs; } EF = []; }
+    for (const v of V) { const [x, y0] = pos(v.u.side, v.u.row, v.u.col), bs = bossS(v.u); v.x = x; v.y = bossY(v.u, y0, bs); v.cw = CWd * bs; v.ch = CHt * bs; } EF = []; }
   function hud() { const au = ctx && ctx.auto;   // 自动爬塔的时候：没有手动，多一个「停」；点了跳过就一路跳过
     $('#bt .hrow').innerHTML = `<h3>${foe.title || foe.n}</h3>${au ? `<button class="hb${au.stop ? ' on' : ''}" data-f="stop">${au.stop ? '打完就停' : '停'}</button>` : `<button class="hb${S.set.manual ? ' on' : ''}" data-f="mode">${S.set.manual ? '手动' : '自动'}</button>`}<button class="hb" data-f="spd">${spd}倍</button><button class="hb" data-f="skip">跳过</button><button class="hb" data-f="quit">撤</button>`; }
   function open(t, f, cx) {
