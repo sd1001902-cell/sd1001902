@@ -143,7 +143,7 @@ const CH_MODES = [
   ['raid', '伐', '讨伐凶神', () => `${raidStage().n} · 剩 ${S.raid.left} 次`, RAID_OPEN, () => S.raid.left > 0],
   ['arena', '武', '演武场', () => `${ARENA_N[arenaTier(S.arena.r)]} ${S.arena.r} 分 · 剩 ${S.arena.left} 场`, ARENA_OPEN, () => S.arena.left > 0],
   ['rogue', '游', '山海游', () => !S.rogue || S.rogue.day !== S.day ? '每天一趟 · 还没出发' : S.rogue.over ? '今天这一趟走完了' : `走到第 ${S.rogue.node + 1} / ${ROGUE_N} 场`, ROGUE_OPEN, () => !S.rogue || S.rogue.day !== S.day || !S.rogue.over],
-  ['duel', '斗', '契斗', () => `山海经版炉石 · 四个御魂师 · 冒险 ${S.qd ? S.qd.adv : (S.duel && S.duel.adv) || 0}/5`, 10, () => 0],
+  ['duel', '斗', '契斗', () => `山海经版炉石 · 八个御魂师 · 冒险 ${S.qd ? S.qd.adv : (S.duel && S.duel.adv) || 0}/15`, 10, () => 0],
 ];
 const chOpenTxt = n => n % 10 ? `主线打过「${mainStage(n - 1).code}」以后开` : `打过${CH3[n / 10 - 1].n}的首领后开`;
 // 挑战各处的画要的参数：爬到哪、今天榜上是谁、今天的凶神是谁、山海游走到第几场

@@ -383,6 +383,17 @@ button:disabled{cursor:default}
 .qbk em{font:10.5px var(--B);color:#a8967a;font-style:normal;margin-left:5px}
 .qbk em::before{content:"牌堆 "}
 .qdrum{display:flex;gap:4px}
+.qsun{position:relative;display:flex;align-items:center;gap:3px;padding:0;background:none;border:0;color:#f3d27a;font:700 12px var(--B)}
+.qsun i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff3c0,#f2b23a 45%,#c0521c 80%);box-shadow:0 0 0 2px rgba(242,178,58,.25)}
+.qsun small{font:10px var(--B);color:#c8a86a}
+.qtrap{display:flex;gap:3px}
+.qult .n3{writing-mode:vertical-rl;letter-spacing:-1px;font-size:.82em;line-height:1}
+.qtrap i,.qtrap button{width:16px;height:20px;border-radius:2px;font:600 10px/18px var(--B);font-style:normal;text-align:center;color:#f0e2c0;background:linear-gradient(135deg,#5a3a24,#2a1a10);border:1px solid #c9a24b;padding:0}
+.qc.tp::before{content:"伏";position:absolute;left:3px;top:3px;z-index:2;font:600 9px/14px var(--B);width:14px;height:14px;text-align:center;border-radius:2px;background:#3a2414;color:#efd58c;border:1px solid #c9a24b}
+.qfl{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;animation:qfl .5s forwards}
+.qfl.sun{background:radial-gradient(#fff6c8,#f2b23a 50%,rgba(200,80,30,0) 72%)}
+.qfl.arw{border-radius:0;width:6px;height:44px;margin:-44px 0 0 -3px;background:linear-gradient(#e8dcc0 0 70%,#6a4a2a 70%);clip-path:polygon(50% 100%,100% 82%,70% 82%,70% 0,30% 0,30% 82%,0 82%)}
+@keyframes qfl{0%{opacity:0;transform:translateY(-30px) scale(.6)}40%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.3)}}
 .qdrum i{width:13px;height:11px;border-radius:50%/40%;background:#2a1a10;border:1.5px solid #7c2014}
 .qdrum i.on{background:radial-gradient(#f0d090,#b8321f);border-color:#efd58c}
 .qbt{display:flex;align-items:center;gap:7px}
@@ -478,6 +489,7 @@ button:disabled{cursor:default}
 .qres .btns{display:flex;gap:8px;margin-top:10px}.qres .btns .btn{flex:1}
 /* 入口页 */
 .qcls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.qpw .qcd{font:15px var(--T);font-weight:400;color:#efd58c;margin-right:6px}
 .qcl{position:relative;padding:4px 2px 5px;border:1px solid rgba(201,162,75,.3);background:rgba(12,9,7,.45);text-align:center;color:#eadfc6}
 .qcl img{width:52px;height:52px;display:block;margin:0 auto 3px}
 .qcl i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 3px;border-radius:50%;border:1px dashed rgba(201,162,75,.35);font:10px var(--B);color:#8a7a62;font-style:normal}

@@ -6,14 +6,14 @@
 const QD = (() => {
   const C = {};
   const CLS = {
-    huo: { n: '火正', hero: 'suiren', hn: '燧人', col: '#c8442c', on: 1 },
-    yu: { n: '雨师', hero: 'pingyi', hn: '屏翳', col: '#2a6a98', on: 1 },
-    gu: { n: '鼓师', hero: 'linglun', hn: '伶伦', col: '#6a4aa0', on: 1 },
-    wu: { n: '武将', hero: 'yu', hn: '禹', col: '#8a6a2a', on: 1 },
-    ri: { n: '日官', hero: 'xihe', hn: '羲和', col: '#d8902a' },
-    wux: { n: '巫', hero: 'wuxian', hn: '巫咸', col: '#5a7a3a' },
-    she: { n: '射师', hero: 'yi', hn: '羿', col: '#3a7a6a' },
-    shou: { n: '驭兽', hero: 'boyi', hn: '伯益', col: '#7a5a3a' },
+    huo: { n: '火正', hero: 'suiren', hn: '燧人', col: '#c8442c', on: 1, d: '灼一层层叠上去，最后一把引爆。' },
+    yu: { n: '雨师', hero: 'pingyi', hn: '屏翳', col: '#2a6a98', on: 1, d: '冻住、拖住，等对面耗光。' },
+    gu: { n: '鼓师', hero: 'linglun', hn: '伶伦', col: '#6a4aa0', on: 1, d: '攒鼓点落雷，晕住对面。' },
+    wu: { n: '武将', hero: 'yu', hn: '禹', col: '#8a6a2a', on: 1, d: '护甲加兵刃，一路砍过去。' },
+    ri: { n: '日官', hero: 'xihe', hn: '羲和', col: '#d8902a', on: 1, d: '攒日：日越多法术越痛，大招把日一口气砸下来。' },
+    wux: { n: '巫', hero: 'wuxian', hn: '巫咸', col: '#5a7a3a', on: 1, d: '疫一层层染，拿血换牌，倒下的还能拉回来。' },
+    she: { n: '射师', hero: 'yi', hn: '羿', col: '#3a7a6a', on: 1, d: '主将技直接打脸；扣着伏，等对面踩。' },
+    shou: { n: '驭兽', hero: 'boyi', hn: '伯益', col: '#7a5a3a', on: 1, d: '小兽铺满场，喂大一只骑着冲。' },
     n: { n: '公共', col: '#6a6058' },
   };
   const RAR = ['普通', '稀有', '史诗', '传说'];
@@ -47,11 +47,12 @@ const QD = (() => {
   const auraSum = (G, s, k, not) => G.P[s].board.reduce((a, m) => a + (m !== not && m.hp > 0 && !m.sil && C[m.cid].aura && C[m.cid].aura[k] ? C[m.cid].aura[k] : 0), 0);
   const auraOn = (G, s, k) => auraSum(G, s, k) > 0;
   function atkOf(G, m) {
-    let a = m.atk + auraSum(G, m.side, 'allAtk', m);
+    let a = m.atk + (m.ta || 0) + auraSum(G, m.side, 'allAtk', m);
     for (const n of adj(G, m)) if (!n.sil && C[n.cid].aura && C[n.cid].aura.adjAtk) a += C[n.cid].aura.adjAtk;
     return Math.max(0, a);
   }
-  const spellDmg = (G, s) => auraSum(G, s, 'sp');
+  // 日官攒的日：每三个，法术伤害 +1
+  const spellDmg = (G, s) => auraSum(G, s, 'sp') + Math.floor((G.P[s].sun || 0) / 3);
   const heroAtk = P => (P.weapon ? P.weapon.atk : 0) + (P.tAtk || 0);
 
   /* ---------- 状态 ---------- */
@@ -69,7 +70,7 @@ const QD = (() => {
   // 当前出手的一方开了「聚火」，给对面上的灼这回合不封顶
   function capFor(G, side) { return side !== G.cur && G.P[G.cur].noCap ? 99 : BURN_CAP; }
   const burnOf = t => !t ? 0 : isH(t) ? 0 : t.st.burn || 0;
-  function plague(G, m, n = 1) { if (!m || isH(m) || m.hp <= 0) return; m.st.psn = Math.min(5, (m.st.psn || 0) + n); ev(G, { e: 'st', u: m.uid, k: 'psn', v: m.st.psn }); }
+  function plague(G, m, n = 1) { if (!m || isH(m) || m.hp <= 0) return; m.st.psn = Math.min(4, (m.st.psn || 0) + n); ev(G, { e: 'st', u: m.uid, k: 'psn', v: m.st.psn }); }
   function charm(G, s, m) { const P = G.P[s]; if (!m || m.hp <= 0 || P.board.length >= 7 || m.side === s) return; const O = G.P[m.side]; O.board.splice(O.board.indexOf(m), 1); m.charm = m.side; m.side = s; m.sick = 0; m.atks = 0; P.board.push(m); ev(G, { e: 'charm', u: m.uid, s }); }
   function give(G, m, k) { if (!m || m.hp <= 0) return; m.kw[k] = true; ev(G, { e: 'kw', u: m.uid, k }); }
   function silence(G, m) { if (!m) return; m.sil = 1; m.kw = {}; m.st = {}; m.atk = Math.min(m.atk, C[m.cid].atk); ev(G, { e: 'sil', u: m.uid }); }
@@ -80,7 +81,7 @@ const QD = (() => {
     if (!t || n <= 0) return 0;
     if (isH(t)) {
       const P = G.P[t.hero]; let v = n; const a = Math.min(P.armor, v); P.armor -= a; v -= a; P.hp -= v;
-      ev(G, { e: 'hit', hero: t.hero, v: n, arm: a, hp: P.hp, sp: src.sp ? 1 : 0 }); rage(G, t.hero, n * 2);
+      ev(G, { e: 'hit', hero: t.hero, v: n, arm: a, hp: P.hp, sp: src.sp ? 1 : 0 }); if (!src.self) rage(G, t.hero, n * 2);
       if (src.m && !src.m.sil && C[src.m.cid].lifesteal) heal(G, hero(src.m.side), n); return n;
     }
     const m = t; if (m.hp <= 0) return 0;
@@ -126,6 +127,13 @@ const QD = (() => {
     ev(G, { e: 'summon', s, u: m.uid, cid, pos, atk: m.atk, hp: m.hp }); return m;
   }
   function weapon(G, s, cid, atk, dur) { const c = C[cid]; G.P[s].weapon = { cid, atk: atk != null ? atk : c.atk, dur: dur != null ? dur : c.dur }; ev(G, { e: 'weapon', s, cid, atk: G.P[s].weapon.atk, dur: G.P[s].weapon.dur }); }
+  function sun(G, s, n = 1) { const P = G.P[s]; P.sun = Math.max(0, Math.min(9, (P.sun || 0) + n)); ev(G, { e: 'sun', s, v: P.sun }); }
+  // 落日：n 个日，各随机打对面一个角色 d 点
+  function sunfall(G, s, n, d = 1) { for (let i = 0; i < n && G.over == null; i++) { const L = live(G, 1 - s).concat([hero(1 - s)]), t = L[Math.floor(R(G) * L.length)]; ev(G, { e: 'sunhit', s, u: t && !isH(t) ? t.uid : null, hero: t && isH(t) ? t.hero : null }); dmg(G, t, d, { side: s, sp: 1 }); deaths(G); } }
+  // 拉回本局倒下的己方随从：best 挑最贵的，不然随机；hp 给了就只带这么多血
+  function revive(G, s, n = 1, best, hp) { const P = G.P[s], L = P.dead.filter(k => C[k]), out = []; for (let i = 0; i < n && L.length && P.board.length < 7; i++) { const j = best ? L.reduce((bi, k, ii) => C[k].cost > C[L[bi]].cost ? ii : bi, 0) : Math.floor(R(G) * L.length); const cid = L.splice(j, 1)[0]; P.dead.splice(P.dead.indexOf(cid), 1); const m = summon(G, s, cid); if (m) { if (hp) m.hp = Math.min(m.hp, hp); ev(G, { e: 'reborn', u: m.uid, hp: m.hp, atk: m.atk }); out.push(m); } } return out; }
+  // 变形：把随从变成另一张卡（身上的东西都清掉）
+  function transform(G, m, cid) { if (!m || m.hp <= 0) return; const c = C[cid]; m.cid = cid; m.atk = c.atk; m.hp = c.hp; m.maxhp = c.hp; m.kw = Object.assign({}, c.kw); m.st = {}; m.sil = 0; ev(G, { e: 'transform', u: m.uid, cid }); }
   function drum(G, s, n = 1) {
     const P = G.P[s]; P.drum = (P.drum || 0) + n; P.drumAll = (P.drumAll || 0) + n; ev(G, { e: 'drum', s, v: Math.min(3, P.drum) });
     while (P.drum >= 3) { P.drum -= 3; thunder(G, s); }
@@ -138,6 +146,10 @@ const QD = (() => {
     for (const m of live(G, s)) if (!m.sil && C[m.cid].onThunder) C[m.cid].onThunder(G, s, m);
   }
 
+  // 伏（射师）：扣着的机关，最多三个、不重名；对面做了某件事才翻开。when：heroAtk 对面打你主将、guard 对面打你的随从、minion 对面出随从、spell 对面放法术
+  function setTrap(G, s, cid) { const P = G.P[s]; P.traps = P.traps || []; if (P.traps.length >= 3 || P.traps.includes(cid)) return false; P.traps.push(cid); ev(G, { e: 'trap', s, n: P.traps.length }); return true; }
+  function trap(G, s, when, ctx) { const P = G.P[s]; if (!P.traps || !P.traps.length || G.cur === s) return false; const i = P.traps.findIndex(k => C[k].when === when); if (i < 0) return false; const cid = P.traps.splice(i, 1)[0]; ev(G, { e: 'trapOn', s, cid }); C[cid].fire(G, s, ctx); for (const m of live(G, s)) if (!m.sil && C[m.cid].onTrap) C[m.cid].onTrap(G, s, m); return true; }
+
   /* ---------- 死亡结算 ---------- */
   function deaths(G) {
     for (let guard = 0; guard < 20; guard++) {
@@ -147,6 +159,7 @@ const QD = (() => {
       for (const [m] of dead) { const B = G.P[m.side].board; B.splice(B.indexOf(m), 1); }
       for (const [m, pos] of dead) {
         const c = C[m.cid], s = m.side; G.P[s].dead.push(m.cid); rage(G, s, 8); ev(G, { e: 'die', u: m.uid });
+        { const dh = auraSum(G, s, 'deathHeal'); if (dh) heal(G, hero(s), dh); }
         if (m.st.burn && !m.killed && auraOn(G, 1 - s, 'spread')) { const B = G.P[s].board; [B[pos - 1], B[pos]].forEach(n => n && burn(G, n, 1)); }
         if (!m.sil && c.death) c.death(G, s, m, Math.min(pos, G.P[s].board.length));
         if (!m.sil && c.reborn && !m.reborn) { const n = summon(G, s, m.cid, Math.min(pos, G.P[s].board.length)); if (n) { n.reborn = 1; n.hp = Math.min(n.maxhp, c.reborn.hp || 1); n.atk += c.reborn.atk || 0; ev(G, { e: 'reborn', u: n.uid, hp: n.hp, atk: n.atk }); } }
@@ -167,6 +180,14 @@ const QD = (() => {
       ult: ['雷泽', '对面所有随从晕住，再落两道雷。', (G, s) => { for (const m of live(G, 1 - s)) stun(G, m); thunder(G, s); deaths(G); thunder(G, s); }] },
     wu: { pw: ['息壤', 2, null, '加 2 点护甲。', (G, s) => armor(G, s, 2)],
       ult: ['伐', '对面受过伤的随从全部倒下；加 5 点护甲。', (G, s) => { for (const m of live(G, 1 - s)) if (m.hp < m.maxhp) destroy(G, m); armor(G, s, 5); }] },
+    ri: { pw: ['浴日', 2, null, '攒一个日（最多九个），随机一个敌人打 1。', (G, s) => { sun(G, s, 1); sunfall(G, s, 1, 1); }],
+      ult: ['十日并出', '攒了几个日就落几个，再多落一个，各随机打一个敌人 2 点；日清零。', (G, s) => { const n = (G.P[s].sun || 0) + 1; G.P[s].sun = 0; ev(G, { e: 'sun', s, v: 0 }); sunfall(G, s, n, 2); }] },
+    wux: { pw: ['血祭', 2, null, '你掉 2 血，抽一张牌。', (G, s) => { dmg(G, hero(s), 2, { side: s, self: 1 }); draw(G, s, 1); }],
+      ult: ['不死药', '本局倒下的己方随从里，最贵的两只回来。', (G, s) => { revive(G, s, 2, 1); }] },
+    she: { pw: ['射', 2, null, '对面主将打 2。', (G, s) => dmg(G, hero(1 - s), 2 + (auraOn(G, s, 'pwUp') ? 1 : 0) + (G.P[s].weapon && C[G.P[s].weapon.cid].pwUp || 0), { side: s, sp: 1 })],
+      ult: ['射九日', '射九箭，每箭随机打对面一个角色 2 点。', (G, s) => sunfall(G, s, 9, 2)] },
+    shou: { pw: ['驯', 2, null, '召一只 1/1 的小兽。', (G, s) => summon(G, s, 'tk_cub')],
+      ult: ['百兽率舞', '所有友方随从 +1/+1，这回合就能打。', (G, s) => { for (const m of live(G, s)) { buff(G, m, 1, 1); m.sick = 0; } }] },
   };
   // 冒险首领：主将技是它自己的，大招统一「妖王之怒」
   const BOSS = {};
@@ -181,14 +202,14 @@ const QD = (() => {
     for (const s of [0, 1]) {
       const deck = o.decks[s].slice(), hp = (o.hp && o.hp[s]) || 30;
       for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(R(G) * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-      G.P[s] = { cls: o.cls[s], hero: o.hero[s], hp, maxhp: hp, armor: 0, mana: 0, max: 0, deck, hand: [], board: [], dead: [], weapon: null, tAtk: 0, hatk: 0, pw: 0, ult: 0, rage: 0, drum: 0, burn: 0, frz: 0, fat: 0, played: 0 };
+      G.P[s] = { cls: o.cls[s], hero: o.hero[s], hp, maxhp: hp, armor: 0, mana: 0, max: 0, deck, hand: [], board: [], dead: [], weapon: null, tAtk: 0, hatk: 0, pw: 0, ult: 0, rage: 0, drum: 0, burn: 0, frz: 0, fat: 0, played: 0, sun: 0, traps: [], pwMax: 1 };
     }
     draw(G, G.cur, 3); draw(G, 1 - G.cur, 4); G.P[1 - G.cur].hand.push('qd_fu');
     G.ev = []; startTurn(G); return G;
   }
   function startTurn(G) {
     const s = G.cur, P = G.P[s]; G.t++;
-    P.max = Math.min(10, P.max + 1); P.mana = P.max; P.pw = 0; P.ult = 0; P.hatk = 0; P.tAtk = 0; P.played = 0; P.noCap = 0; P.spMul = 0; P.hwind = 0;
+    P.max = Math.min(10, P.max + 1); P.mana = P.max; P.pw = 0; P.ult = 0; P.hatk = 0; P.tAtk = 0; P.played = 0; P.noCap = 0; P.spMul = 0; P.hwind = 0; P.pwMax = 1; P.pwFree = 0;
     ev(G, { e: 'turn', s, t: G.t, mana: P.mana, max: P.max });
     draw(G, s, 1);
     // 灼：自己回合开始烧一次，然后少一层（对面有祝融就不少）
@@ -204,8 +225,9 @@ const QD = (() => {
   function endTurn(G) {
     const s = G.cur, P = G.P[s];
     for (const m of live(G, s).slice()) if (!m.sil && C[m.cid].end && m.hp > 0) { C[m.cid].end(G, s, m); deaths(G); if (G.over != null) return; }
-    for (const m of live(G, s)) { if (m.st.frz) m.st.frz--; if (m.st.stun) m.st.stun--; if (m.st.brk) m.st.brk = 0; }
-    if (P.frz) P.frz--; P.tAtk = 0; P.noCap = 0; P.spMul = 0; P.hwind = 0;
+    for (const m of live(G, s)) { if (m.st.frz) m.st.frz--; if (m.st.stun) m.st.stun--; if (m.st.brk) m.st.brk = 0; m.ta = 0; }
+    for (const m of live(G, 1 - s)) m.ta = 0;
+    if (P.frz) P.frz--; P.tAtk = 0; P.noCap = 0; P.spMul = 0; P.hwind = 0; P.pwMax = 1; P.pwFree = 0;
     // 魅惑过来的还回去
     for (const m of P.board.slice()) if (m.charm != null) { P.board.splice(P.board.indexOf(m), 1); m.side = m.charm; m.charm = null; if (G.P[m.side].board.length < 7) G.P[m.side].board.push(m); }
     G.cur = 1 - s; startTurn(G);
@@ -238,11 +260,12 @@ const QD = (() => {
   function canPlay(G, i) {
     const P = G.P[G.cur], cid = P.hand[i], c = C[cid]; if (!c || G.over != null || costOf(G, G.cur, cid) > P.mana) return false;
     if (c.kind === 'm' && P.board.length >= 7) return false;
+    if (c.kind === 't' && ((P.traps || []).length >= 3 || (P.traps || []).includes(cid))) return false;
     if (c.kind === 's' && c.tgt && !(targetsFor(G, G.cur, c.tgt) || []).length) return false;
     if (c.need && !c.need(G, G.cur)) return false;
     return true;
   }
-  function canPower(G) { const P = G.P[G.cur], pw = powerOf(P); if (G.over != null || P.pw || pw[1] > P.mana) return false; return !pw[2] || (targetsFor(G, G.cur, pw[2]) || []).length > 0; }
+  function canPower(G) { const P = G.P[G.cur], pw = powerOf(P); if (G.over != null || (P.pw || 0) >= (P.pwMax || 1) || (P.pwFree ? 0 : pw[1]) > P.mana) return false; return !pw[2] || (targetsFor(G, G.cur, pw[2]) || []).length > 0; }
   const canUlt = G => { const P = G.P[G.cur]; return G.over == null && P.rage >= 100 && !P.ult; };
 
   /* ---------- 攻击 ---------- */
@@ -252,6 +275,7 @@ const QD = (() => {
     let a = isHA ? heroAtk(P) : atkOf(G, A);
     if (!isHA) { A.atks++; const c = C[A.cid]; if (!A.sil && c.vs) a += c.vs(G, A, T) || 0; } else P.hatk = (P.hatk || 0) + 1;
     ev(G, { e: 'atk', u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null });
+    if (trap(G, 1 - s, isH(T) ? 'heroAtk' : 'guard', { a: aRef, am: isHA ? null : A, t: T })) { deaths(G); if (G.over != null || (!isHA && (A.hp <= 0 || A.side !== s || !byUid(G, A.uid))) || (!isH(T) && T.hp <= 0)) return; }
     if (!isHA && !A.sil && C[A.cid].reap && !isH(T) && T.hp < T.maxhp) destroy(G, T);
     else dmg(G, T, a, { side: s, m: isHA ? null : A });
     if (!isH(T)) {
@@ -280,7 +304,10 @@ const QD = (() => {
     if (c.kind === 'm') {
       const m = summon(G, s, cid, pos);
       if (m && c.play) { const ok = !c.tgt || (t && (targetsFor(G, s, c.tgt) || []).some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)); if (ok) c.play(G, s, m, t); }
+      if (m && m.hp > 0) { deaths(G); trap(G, 1 - s, 'minion', { m }); }
+    } else if (c.kind === 't') { setTrap(G, s, cid);
     } else if (c.kind === 's') {
+      trap(G, 1 - s, 'spell', { cid });
       c.fn(G, s, t);
       for (const m of live(G, s)) if (!m.sil && C[m.cid].onSpell) C[m.cid].onSpell(G, s, m, c);
     } else if (c.kind === 'w') { weapon(G, s, cid); if (c.play) c.play(G, s, t); }
@@ -293,7 +320,7 @@ const QD = (() => {
     else if (a.t === 'atk') {
       if (a.u === 'hero') { if (canHeroAttack(G)) { const t = resolve(G, a.tg); if (t && attackTargets(G, 'hero').some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)) attack(G, 'hero', t); } }
       else { const m = byUid(G, a.u), t = resolve(G, a.tg); if (m && t && attackTargets(G, m).some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)) attack(G, m, t); }
-    } else if (a.t === 'pw') { if (canPower(G)) { const P = G.P[G.cur], pw = powerOf(P), t = resolve(G, a.tg); if (!pw[2] || t) { P.mana -= pw[1]; P.pw = 1; ev(G, { e: 'pw', s: G.cur, n: pw[0], tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null }); pw[4](G, G.cur, t); deaths(G); } } }
+    } else if (a.t === 'pw') { if (canPower(G)) { const P = G.P[G.cur], pw = powerOf(P), t = resolve(G, a.tg); if (!pw[2] || t) { P.mana -= P.pwFree ? 0 : pw[1]; P.pw = (P.pw || 0) + 1; ev(G, { e: 'pw', s: G.cur, n: pw[0], tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null }); pw[4](G, G.cur, t); deaths(G); } } }
     else if (a.t === 'ult') { if (canUlt(G)) { const P = G.P[G.cur], u = ultOf(P); P.rage = 0; P.ult = 1; ev(G, { e: 'ult', s: G.cur, n: u[0] }); u[2](G, G.cur); deaths(G); } }
     else if (a.t === 'end') endTurn(G);
     return G;
@@ -325,6 +352,7 @@ const QD = (() => {
     let v = hv(me) - hv(op);
     v += live(G, s).reduce((a, m) => a + mval(G, m), 0) * 1.1 - live(G, 1 - s).reduce((a, m) => a + mval(G, m), 0) * 1.15;
     v += (me.hand.length - op.hand.length) * .6 + (me.rage - op.rage) * .03 + ((me.drum || 0) - (op.drum || 0)) * .8;
+    v += ((me.traps || []).length - (op.traps || []).length) * 1.6 + ((me.sun || 0) - (op.sun || 0)) * .45;
     if (me.weapon) v += me.weapon.atk * me.weapon.dur * .5; if (op.weapon) v -= op.weapon.atk * op.weapon.dur * .5;
     // 场上的攻击力就是下回合要挨的打：对面的威胁扣分，能斩杀加分
     const myA = live(G, s).reduce((a, m) => a + (m.st.frz || m.st.stun ? 0 : atkOf(G, m)), 0) + heroAtk(me), opA = live(G, 1 - s).reduce((a, m) => a + (m.st.frz > 1 || m.st.stun > 1 ? 0 : atkOf(G, m)), 0) + heroAtk(op);
@@ -351,6 +379,6 @@ const QD = (() => {
   }
 
   return { C, CLS, RAR, HP, BOSS, def, nameOf, newGame, act, legal, aiStep, score, attackTargets, targetsFor, canPlay, canPower, canUlt, canAttack, canHeroAttack, byUid, atkOf, heroAtk, costOf, powerOf, ultOf, spellDmg, live,
-    E: { R, pick, ev, mins, live, hero, isH, adj, auraOn, auraSum, freeze, stun, burn, burnOf, plague, give, silence, charm, dmg, sdmg, heal, armor, buff, destroy, draw, drawWhere, summon, weapon, drum, thunder, deaths, atkOf, spellDmg } };
+    E: { sun, sunfall, revive, transform, setTrap, trap, R, pick, ev, mins, live, hero, isH, adj, auraOn, auraSum, freeze, stun, burn, burnOf, plague, give, silence, charm, dmg, sdmg, heal, armor, buff, destroy, draw, drawWhere, summon, weapon, drum, thunder, deaths, atkOf, spellDmg } };
 })();
 if (typeof module !== 'undefined') module.exports = QD;
