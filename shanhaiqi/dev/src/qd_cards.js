@@ -245,7 +245,7 @@ const QD_CLS_OF = {
   TR('qd_qunfu', 'she', 1, '群伏', 2, '伏：对面打你的随从时，召三只 1/1 的伏兵。', 'guard', (G, s) => { for (let i = 0; i < 3; i++) summon(G, s, 'tk_ambush'); }, (G, s) => { for (let i = 0; i < 3; i++) summon(G, s, 'tk_ambush'); });
   W('qd_wuhao', 'she', 1, 'tiangou', '乌号弓', 3, 2, 2, '黄帝之弓。你的主将技多打 1。', { pwUp: 1 });
   S('qd_xunzong', 'she', 0, 'changbi', '寻踪', 1, '从牌堆里抽一张伏，再抽一张牌。', null, (G, s) => { drawWhere(G, s, c => c.kind === 't'); draw(G, s, 1); });
-  S('qd_chuanyang', 'she', 0, 'zheng', '穿杨', 2, '对一个随从打 4。', 'am', (G, s, t) => sdmg(G, s, t, 4));
+  S('qd_chuanyang', 'she', 0, 'zheng', '穿杨', 2, '对一个随从打 4。连（这回合已经出过别的牌）：再抽一张牌。', 'am', (G, s, t) => { sdmg(G, s, t, 4); if (G.P[s].played > 1) draw(G, s, 1); }, { lian: 1 });
   S('qd_lianzhu', 'she', 0, 'shuniao', '连珠', 3, '随机打两个敌方随从，各 3 点。', null, (G, s) => { const L = foe(G, s).slice(); for (let i = 0; i < 2 && L.length; i++) { const t = pick(G, L); L.splice(L.indexOf(t), 1); sdmg(G, s, t, 3); } });
   S('qd_qushou', 'she', 0, 'huangou', '驱兽', 3, '召两只 2/2 的猎犬，它们有袭。', null, (G, s) => { summon(G, s, 'tk_hound'); summon(G, s, 'tk_hound'); });
   S('qd_jianyu', 'she', 1, 'qigong', '箭雨', 4, '对面所有随从各打 2。', null, (G, s) => foe(G, s).forEach(m => sdmg(G, s, m, 2)));
@@ -262,7 +262,7 @@ const QD_CLS_OF = {
   M('jingjing', 'shou', 0, 2, 2, 3, '', '皮厚。');
   M('menghuai', 'shou', 0, 3, 2, 5, '盾', '御凶。盾。');
   M('qiongqiong', 'shou', 0, 3, 3, 3, '袭', '袭。');
-  M('jiliang', 'shou', 1, 3, 2, 3, '', '乘之寿千岁。登场：一个友方随从 +2 攻，得袭。', { tgt: 'fm', play: (G, s, me, t) => { buff(G, t, 2, 0); give(G, t, 'rush'); } });
+  M('jiliang', 'shou', 1, 3, 2, 3, '', '乘之寿千岁。登场：一个友方随从 +2 攻，得袭。连：自己也 +1/+1。', { lian: 1, tgt: 'fm', play: (G, s, me, t) => { buff(G, t, 2, 0); give(G, t, 'rush'); if (G.P[s].played > 1) buff(G, me, 1, 1); } });
   M('maoma', 'shou', 0, 4, 4, 4, '袭', '袭。');
   M('zouwu', 'shou', 2, 5, 4, 5, '', '日行千里。登场：其他毛族 +1/+1；你的随从这回合都能打。', { play: (G, s, me) => own(G, s).forEach(m => { if (m !== me && C[m.cid].tribe === '毛') buff(G, m, 1, 1); m.sick = 0; }), val: 1 });
   M('chenghuang', 'shou', 2, 5, 3, 5, '', '寿二千岁。登场：本局倒下的友方随从里最贵的一只回来。', { play: (G, s) => E.revive(G, s, 1, 1) });
@@ -311,8 +311,8 @@ const QD_CLS_OF = {
   M('wugong', N, 0, 3, 3, 2, '射', '射。');
   M('xiqu', N, 0, 4, 4, 5, '', '食人。打倒一个随从，回 3 血。', { kill: (G, me) => heal(G, me, 3) });
   M('guanxiong', N, 0, 3, 2, 5, '盾', '盾。');
-  M('jiaojing', N, 0, 2, 3, 2, '');
-  M('zhourao', N, 0, 1, 1, 1, '护', '短小。护。');
+  M('jiaojing', N, 1, 2, 2, 3, '', '交胫国人。你每放一个法术：+1 攻。', { onSpell: (G, s, me) => buff(G, me, 1, 0), val: 1 });
+  M('zhourao', N, 1, 1, 1, 1, '护', '短小。护。你每放一个法术：随机打一个敌人 1。', { onSpell: (G, s) => dmg(G, pick(G, foe(G, s).concat([hero(1 - s)])), 1, { side: s, sp: 1 }), val: 1 });
   M('xuanyuan', N, 0, 3, 2, 4, '', '不寿者八百岁。倒下：所有友方随从 +0/+2。', { death: (G, s) => own(G, s).forEach(m => buff(G, m, 0, 2)) });
   M('longyu', N, 0, 4, 3, 3, '射', '射。登场：给一个友方随从护。', { tgt: 'fm', play: (G, s, me, t) => give(G, t, 'shield') });
   M('bingfeng', N, 2, 5, 3, 6, '风盾', '前后皆有首。盾，风（一回合能打两次）。');

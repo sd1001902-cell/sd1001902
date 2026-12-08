@@ -94,9 +94,9 @@ const QDUI = (() => {
     sg.style.width = STW + 'px'; sg.style.height = STH + 'px'; sg.style.transform = ROT ? `translate(${vw}px,0) rotate(90deg)` : 'none';
     // 左边一栏说明（大卡），右边一栏符力、牌堆、结束回合；中间是棋盘：对面主将、对面一排、我方一排、我方主将，手牌压在最底下露一截
     const LW = Math.max(104, Math.min(170, Math.round(STW * .17))), RW = Math.max(88, Math.min(128, Math.round(STW * .135))), BW = STW - LW - RW;
-    const HZ = STH < 375 ? 48 : 54, hv = Math.round(STH * .135), avail = STH - 4 - HZ - 4 - 12 - 4 - HZ - hv;
+    const HZ = STH < 375 ? 48 : 54, hv = Math.round(STH * .135), avail = STH - 4 - HZ - 4 - 12 - 12 - HZ - hv;
     const tw = Math.max(40, Math.floor(Math.min(avail / 2 / 1.41, (BW - 14 - 6 * 6) / 7))), th = Math.round(tw * 1.41);
-    const y0 = 4, y1 = y0 + HZ + 4, y2 = y1 + th + 12, yhm = y2 + th + 4, yh = yhm + HZ + 2, hw = Math.max(50, Math.min(84, Math.round(tw * 1.08)));
+    const y0 = 4, y1 = y0 + HZ + 4, y2 = y1 + th + 12, yhm = y2 + th + 12, yh = yhm + HZ + 2, hw = Math.max(50, Math.min(84, Math.round(tw * 1.08)));
     LAY = { LW, RW, BW, HZ, tw, th, y0, y1, y2, yhm, yh, hw };
     Object.entries({ '--LW': LW, '--RW': RW, '--BW': BW, '--CW': BW, '--HZ': HZ, '--tw': tw, '--th': th, '--hw': hw, '--y0': y0, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
   }
@@ -174,7 +174,7 @@ const QDUI = (() => {
     const P = G.P[0], n = P.hand.length, hw = parseFloat(getComputedStyle($q('.qds')).getPropertyValue('--hw')), room = parseFloat(getComputedStyle($q('.qds')).getPropertyValue('--CW')) - 10;
     const mg = n > 1 ? Math.min(2, (room - hw * n) / (n - 1)) : 0;
     return P.hand.map((k, i) => { const c = C(k), ok = G.cur === 0 && !BUSY && QD.canPlay(G, i), sel = SEL && SEL.i === i, off = i - (n - 1) / 2, rot = off * Math.min(4, 20 / n), dy = Math.abs(off) * 3 + (sel ? -Math.round(hw * .5) : 0);
-      return `<button class="qc${c.kind === 's' ? ' sp' : c.kind === 'w' ? ' wp' : c.kind === 't' ? ' sp tp' : ''}${ok ? ' ok' : ''}${sel && !(SEL && SEL.drag) ? ' sel' : ''}${SEL && SEL.drag && SEL.i === i ? ' gone' : ''}" data-q="card" data-i="${i}" style="margin-left:${i ? mg : 0}px;transform:rotate(${rot}deg) translateY(${dy}px);--cc:${QD.CLS[c.cls] ? QD.CLS[c.cls].col : '#6a6058'}">${cardFace(k)}<i class="cost">${QD.costOf(G, 0, k)}</i></button>`; }).join('');
+      return `<button class="qc${c.kind === 's' ? ' sp' : c.kind === 'w' ? ' wp' : c.kind === 't' ? ' sp tp' : ''}${ok ? ' ok' : ''}${sel && !(SEL && SEL.drag) ? ' sel' : ''}${SEL && SEL.drag && SEL.i === i ? ' gone' : ''}${c.lian && P.played > 0 && ok ? ' lian' : ''}" data-q="card" data-i="${i}" style="margin-left:${i ? mg : 0}px;transform:rotate(${rot}deg) translateY(${dy}px);--cc:${QD.CLS[c.cls] ? QD.CLS[c.cls].col : '#6a6058'}">${cardFace(k)}<i class="cost">${QD.costOf(G, 0, k)}</i></button>`; }).join('');
   }
   function heroZone(s) {
     const P = G.P[s], pw = QD.powerOf(P), u = QD.ultOf(P), my = s === 0 && G.cur === 0 && !BUSY && G.over == null, tg = SEL && isTg({ hero: s }), hatk = s === 0 && my && QD.canHeroAttack(G);
@@ -226,18 +226,24 @@ const QDUI = (() => {
   function num(el, txt, col, big) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qnum' + (big ? ' big' : ''); d.style.cssText = `left:${p.x}px;top:${p.y}px;color:${col}`; d.textContent = txt; fx.appendChild(d); setTimeout(() => d.remove(), 900); }
   function banner(t, sub) { const fx = $q('.qfx'); if (!fx) return; const d = document.createElement('div'); d.className = 'qban'; d.innerHTML = `<b>${t}</b>${sub ? `<small>${sub}</small>` : ''}`; fx.appendChild(d); setTimeout(() => d.remove(), 1100); }
   function show(k, txt) { const fx = $q('.qfx'); if (!fx) return; const d = document.createElement('div'); d.className = 'qshow'; d.innerHTML = `<div class="qc${C(k).kind === 's' ? ' sp' : C(k).kind === 'w' ? ' wp' : C(k).kind === 't' ? ' sp tp' : ''}">${cardFace(k)}<i class="cost">${C(k).cost}</i></div><small>${txt || ''}</small>`; fx.appendChild(d); setTimeout(() => d.remove(), 1000); }
+  // 法术打出去：从对面/自己那边飞一道光到目标
+  function fx1(e) { if (e.kind === 'm') return; const t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (!t) return; const p = at(t), fx = $q('.qfx'); if (!p || !fx) return;
+    const from = { x: LAY.LW + LAY.BW / 2, y: e.s === 0 ? LAY.yh : LAY.y0 + 20 }, d = document.createElement('div'); d.className = 'qorb'; d.style.cssText = `left:${from.x}px;top:${from.y}px;--dx:${p.x - from.x}px;--dy:${p.y - from.y}px;--c:${QD.CLS[C(e.cid).cls] ? QD.CLS[C(e.cid).cls].col : '#efd58c'}`; fx.appendChild(d); setTimeout(() => { d.remove(); flash(t, 'hit'); }, 380); }
   // 落日、射箭：一点金光（或一支箭）落到目标上
   function flash(el, kind) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qfl ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 500); }
   function bolt(el) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qbolt'; d.style.cssText = `left:${p.x}px;top:0;height:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 450); }
   async function playEv(evs) {
     for (const e of evs) {
       if (!G) return;
-      if (e.e === 'play' && e.s === 1) { show(e.cid, C(e.cid).txt); await sleep(900); draw(); }
-      else if (e.e === 'atk') { const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .16s'; a.style.zIndex = 5; const dx = (pt.x - pa.x) * .7, dy = (pt.y - pa.y) * .7; a.style.transform = ROT ? `translate(${dx}px,${dy}px)` : `translate(${dx}px,${dy}px)`; await sleep(170); a.style.transform = ''; await sleep(120); } }
+      if (e.e === 'play' && e.s === 1) { show(e.cid, C(e.cid).txt); fx1(e); await sleep(900); draw(); }
+      else if (e.e === 'atk') { const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .16s'; a.style.zIndex = 5; const dx = (pt.x - pa.x) * .7, dy = (pt.y - pa.y) * .7; a.style.transform = `translate(${dx}px,${dy}px)`; await sleep(170); flash(t, 'hit'); a.style.transform = ''; await sleep(120); } }
       else if (e.e === 'hit') { const el = elOf(e); if (el) { if (e.v > 0 || e.kill) { num(el, e.kill && !e.v ? '倒' : '-' + e.v, e.sp ? '#c8b8ff' : '#ff8a6a', e.v >= 5); el.classList.add('kick'); setTimeout(() => el.classList.remove('kick'), 260); } else num(el, '挡', '#efd58c'); } await sleep(150); }
       else if (e.e === 'heal') { num(elOf(e), '+' + e.v, '#8ae0a0'); await sleep(110); }
       else if (e.e === 'shield') { num(elOfU(e.u), '护', '#efd58c'); await sleep(110); }
-      else if (e.e === 'die') { const el = elOfU(e.u); if (el) el.classList.add('dying'); await sleep(200); }
+      else if (e.e === 'die') { const el = elOfU(e.u); if (el) { flash(el, 'ink'); el.classList.add('dying'); } await sleep(220); }
+      else if (e.e === 'buff' && (e.a > 0 || e.h > 0)) { num(elOfU(e.u), `+${e.a}/+${e.h}`, '#f6d77a'); const el = elOfU(e.u); if (el) flash(el, 'up'); await sleep(90); }
+      else if (e.e === 'tick') { const el = elOfU(e.u); if (el) flash(el, e.k === 'psn' ? 'psn' : 'burn'); await sleep(80); }
+      else if (e.e === 'play' && e.s === 0 && e.kind !== 'm') { show(e.cid, ''); fx1(e); await sleep(560); }
       else if (e.e === 'sun') { if (e.v) num(elOfH(e.s), '日 ' + e.v, '#f3c457'); await sleep(70); if (e.s === 0 || G.P[e.s].cls === 'ri') draw(); }
       else if (e.e === 'sunhit') { flash(e.u != null ? elOfU(e.u) : elOfH(e.hero), G.P[e.s].cls === 'she' ? 'arw' : 'sun'); await sleep(170); }
       else if (e.e === 'trap') { draw(); await sleep(120); }
