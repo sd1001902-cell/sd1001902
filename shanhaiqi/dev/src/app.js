@@ -50,7 +50,7 @@ function pageHome(m) {
 function pageBeast(m) {
   if (BTAB === 'soul' && S.main >= SOUL_OPEN) return pageSouls(m);
   const ks = POOL3.slice().sort((a, b) => (S.own[b] ? 1e9 + power3(b) : BK[b].r) - (S.own[a] ? 1e9 + power3(a) : BK[a].r));
-  m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length}</small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>${HELL_ON && MAT_K.some(k => S.land[k] >= 10 || S.rare[k] > 0) ? `<div class="matrow rr">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${RARE_N[k]} ${S.rare[k]}</span>`).join('')}</div>` : ''}
+  m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length} · <b class="fanb">凡品图鉴 全队 +${(fanBonus() * 100).toFixed(1).replace(/\.0$/, '')}%</b></small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>${HELL_ON && MAT_K.some(k => S.land[k] >= 10 || S.rare[k] > 0) ? `<div class="matrow rr">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${RARE_N[k]} ${S.rare[k]}</span>`).join('')}</div>` : ''}
     <div class="cards">${ks.map(k => { const o = S.own[k]; return `<button class="card r${BK[k].r}${o ? '' : ' no'}" data-card="${k}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})" aria-label="${BK[k].n}">${o ? `<i class="adv">${dots(o.adv)}</i>${canAdv(k) ? '<i class="dot"></i>' : ''}` : '<i class="lk">未得</i>'}</button>`; }).join('')}</div></div>`;
 }
 // 卡详情里的羁绊：神品——它那一套的五只队友（有的亮着、没有的灰着，点了看那一只）和加多少；队友——它在哪几套里帮哪只神品
@@ -62,7 +62,7 @@ function bondHTML(k) {
 let CARDY = null;   // 从一只的详情点进御魂再回来，停回原来翻到的地方
 function openCard(k) {
   const b = BK[k], kit = KITS[k], ty = TYPES[kit.ty], o = !b.foe && S.own[k], st = gridStats({ k, lv: S.lv, adv: o ? o.adv : 0, gear: o ? gearOf(k) : null }), nd = o && advNeed(k);
-  const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
+  const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${b.r === 0 ? `<p class="fanp">凡品图鉴：凡品每进一阶，我方全队攻击、气血永久 +0.1%（现在 +${(fanBonus() * 100).toFixed(1).replace(/\.0$/, '')}%）</p>` : ''}${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
   $('#sheet').innerHTML = `<div class="sh"><div class="hd"><div class="card r${b.r}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})"></div><div class="inf"><h2>${b.n}</h2><div class="py">${b.py || (b.foe ? '妖物' : '')}</div>${o ? `<div class="pw">战斗力<b>${fmt(power3(k))}</b></div>` : ''}
     <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
     <div class="bd"><div class="st3 s6"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>${adv}${o ? soulBlock(k) : ''}
@@ -95,12 +95,12 @@ function pageGacha(m) {
     else for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * Math.min(cw * (CORES.length > 4 ? .52 : .8), (w - 12 - cw) / (CORES.length - 1)), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
 const CORES = Object.keys(G3.godW);
-// 自选池挑哪一只：神品七张、仙品十张都摆出来，点哪张就是哪张（不用再点确定），底下写它是哪一套的核心、还是通用
+// 自选池挑哪一只：神品九张、仙品十张都摆出来，点哪张就是哪张（不用再点确定），底下写它是哪一套的核心、还是通用
 function openPick() {
-  const up = upNow(), tag = k => { const p = PRESETS.find(x => x.god === k); return p ? p.n : BOND_WILD.includes(k) ? '通用' : ''; };
+  const up = upNow(), tag = k => { const p = PRESETS.find(x => x.god === k) || (BK[k].r === 3 && !BOND_WILD.includes(k) && PRESETS.find(x => x.team.some(t => t.k === k))); return p ? p.n : BOND_WILD.includes(k) ? '通用' : ''; };   // 鸩不是核心，写它在哪一套
   const cd = k => { const on = k === up.god || k === up.xian; return `<button class="pk${on ? ' on' : ''}" data-a="pick" data-k="${k}"><img src="${cardURL3(k)}" alt="${BK[k].n}">${S.own[k] ? '' : '<i>未得</i>'}<small>${tag(k) || (on ? '选中' : '&nbsp;')}</small></button>`; };
   $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">自选</div>
-    <p class="pkh"><b>神品</b>抽到神品，一半是选的这只</p><div class="pkg g4">${PICK_G().map(cd).join('')}</div>
+    <p class="pkh"><b>神品</b>抽到神品，一半是选的这只</p><div class="pkg g5">${PICK_G().map(cd).join('')}</div>
     <p class="pkh"><b>仙品</b>抽到仙品，一半是选的这只</p><div class="pkg g5">${PICK_X().map(cd).join('')}</div></div><button class="x" data-a="close">就这样</button></div>`;
   $('#sheet').classList.add('on');
 }
@@ -225,9 +225,12 @@ const MODES = {
 const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats), rareTxt(o.rare)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
 const AUTO_N = { tower: ['自动爬塔', '爬了', '层'], abyss: ['自动下潜', '下了', '重'], main: ['连推', '推了', '关'], mainh: ['连推', '推了', '关'] };
 const autoSum = () => `<p class="rw up">这一趟${AUTO_N[AUTO.mode][1]} ${AUTO.n} ${AUTO_N[AUTO.mode][2]}：灵符 +${AUTO.fu}${AUTO.yu ? '　玉屑 +' + AUTO.yu : ''}${AUTO.souls ? '　御魂 ' + AUTO.souls + ' 件' : ''}</p>`;
+// 战场画哪儿（bg3.js）：主线、主线炼狱照章；悬赏照打到的那一章；秘境、秘境炼狱照哪一处
+const sceneOf = (mode, st) => mode === 'main' || mode === 'mainh' ? { k: 'chap', ci: st.ci, hell: mode === 'mainh' ? 1 : 0 } : mode === 'tower' ? { k: 'tower', p: Math.min(1, st.f / TOWER_N) } : mode === 'abyss' ? { k: 'abyss' } : mode === 'land' || mode === 'hell' ? { k: 'land', mk: st.mk, hell: mode === 'hell' ? 1 : 0 } : mode === 'soul' || mode === 'raid' || mode === 'arena' || mode === 'rogue' ? { k: mode } : { k: 'chap', ci: Math.min(14, Math.floor(Math.max(0, S.main - 1) / 10)) };
 function startFight() {
   const { mode, st } = BZ, M = MODES[mode]; let ending = null; if (AUTO && AUTO.mode !== mode) AUTO = null; clearTimeout(AUTOT); if (mode === 'main' || mode === 'mainh') { MSEL = -1; CHV = st.ci; MH = mode === 'mainh' ? 1 : 0; }
   const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main), 1) : null); return true; } };
+  st.scene = sceneOf(mode, st);
   MUS = st.hell || st.env ? 'hell' : st.team.some(s => s.boss) ? 'boss' : 'battle';   // 炼狱（主线的、秘境的）放《炼狱》
   FIGHT3.open(TM().map(mode === 'rogue' ? rogueSpec : spec3), st, {
     auto: AUTO,

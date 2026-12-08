@@ -6,6 +6,7 @@ const ST3 = {
   burn: ['灼', '#e0672c', '灼烧：每次轮到它先掉一口血（血越厚掉得越多；祝融在的时候能叠层，几层就烧几倍上下）', 0], frz: ['冰', '#4b9fbd', '冰冻：出手变慢', 0], brk: ['破', '#b08a4a', '破甲：防御少四成', 0],
   psn: ['疫', '#7a9a3a', '染疫：每次轮到它先掉一口血', 0], stun: ['晕', '#d8b23a', '眩晕：跳过一次出手', 0], charm: ['魅', '#d06a9a', '魅惑：下一次出手打自己人', 0], down: ['衰', '#7a7468', '攻击降低', 0],
   taunt: ['嘲', '#c9a24b', '嘲讽：敌人的单体招式只能打它', 1], up: ['奋', '#de5d3e', '攻击提高', 1], thorn: ['刺', '#8a6a2a', '反伤：谁打它谁挨三成', 1],
+  du: ['鸩', '#8a4ab0', '鸩毒：每次轮到它先掉一口血，少掉的气血越多掉得越多；能叠层。身上又有火的，火和毒都多烧五成', 0],
   storm: ['雷', '#7a66d0', '雷暴：雷兽还手的雷重三倍，出手那只左右挨着的也一起劈', 1],
 };
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
@@ -19,7 +20,7 @@ function mvKind(m) { if (!m._k) { const s = m.fx ? String(m.fx) : ''; m._k = [m.
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
   // 妖物的倍数：气血全吃，攻击只吃六成，防御只吃一半。攻击全吃的话后期妖物一下一个，只有带奶带控的阵容活得下来；
   // 防御全吃的话伤害按攻击的平方掉，除了神品谁都打不动
-  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0)) * (1 + (sp.bhp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)) * (1 + (sp.batk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0) + (g.s4 === 'wenyu' ? .4 : 0), s4: g.s4 || null }; }   // 文玉四件：暴击伤害多四成（以前只写在说明里，战斗里没算）
+  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0)) * (1 + (sp.bhp || 0)) * (1 + (sp.fan || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)) * (1 + (sp.batk || 0)) * (1 + (sp.fan || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0) + (g.s4 === 'wenyu' ? .4 : 0), s4: g.s4 || null }; }   // 文玉四件：暴击伤害多四成（以前只写在说明里，战斗里没算）
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
@@ -104,22 +105,26 @@ function makeGrid(teamA, teamB, opt = {}) {
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
     if (a.s4 === 'yanhuo' && k === 'burn' || a.s4 === 'shuiyu' && k === 'frz') n++;
     if (!ST3[k][3]) for (const p of pals(d)) if (p.kit.tal.ward && p.kit.tal.ward(p, d, k)) { E({ e: 'resist', u: d.id }); return; }   // ward：队友替它挡掉某种坏状态
-    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') { d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); const zr = TUNE.bsk ? B.units.find(v => v.alive && v.side === a.side && v.kit.tal.burnStack) : null, cap = zr ? Math.min(TUNE.bmax, TUNE.b0 + Math.floor((zr.adv || 0) * TUNE.badv)) : 1; if (zr) d.f.burnG = cap; else if (!had) d.f.burnG = 0; d.f.burnN = zr ? Math.min(cap, (had ? d.f.burnN || 1 : 0) + (had ? TUNE.bhit : 1)) : had ? d.f.burnN || 1 : 1; } if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
-    E({ e: 'st', u: d.id, k, on: 1, n: k === 'burn' ? d.f.burnN || 1 : 1 });
+    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') { d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); const zr = TUNE.bsk ? B.units.find(v => v.alive && v.side === a.side && v.kit.tal.burnStack) : null, cap = zr ? Math.min(TUNE.bmax, TUNE.b0 + Math.floor((zr.adv || 0) * TUNE.badv)) : 1; if (zr) d.f.burnG = cap; else if (!had) d.f.burnG = 0; d.f.burnN = zr ? Math.min(cap, (had ? d.f.burnN || 1 : 0) + (had ? TUNE.bhit : 1)) : had ? d.f.burnN || 1 : 1; } if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'du') { d.f.duP = Math.max(d.f.duP || 0, ATK(a) * (a.kit.tal.duX ? a.kit.tal.duX(a) : 1)); const cap = Math.min(5, 3 + Math.floor((a.adv || 0) / 2)); d.f.duN = Math.min(cap, (had ? d.f.duN || 1 : 0) + 1); } if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
+    E({ e: 'st', u: d.id, k, on: 1, n: k === 'burn' ? d.f.burnN || 1 : k === 'du' ? d.f.duN || 1 : 1 });
   }
   function clearBad(d) { for (const k in d.st) if (!ST3[k][3]) { delete d.st[k]; E({ e: 'st', u: d.id, k, on: 0 }); } }
   function addRage(u, n) { if (!u.alive) return; u.rage = Math.min(100, u.rage + n); E({ e: 'rage', u: u.id, v: u.rage }); }
   function pull(u, f) { u.av *= 1 - f; E({ e: 'pull', u: u.id, av: u.av }); }
   function push(u, f) { const k = u.f.pn || 0; u.av += 1000 / u.spd * f * Math.pow(.5, k); u.f.pn = k + 1; E({ e: 'push', u: u.id, av: u.av }); }   // 推后不能一直叠：同一只在它下一次出手之前，第二次被推只算一半，第三次四分之一（帝江加夫诸两只都推全场，原来能把对面推到出不了手）
   function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp, av: d.av }); }
-  const X = { B, R, E, hit, take, ATK, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)) };   // take：不算防御直接掉血（祝融引爆火用）
+  const X = { B, R, E, hit, take, ATK, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)), burnTick, duTick };   // take：不算防御直接掉血（祝融引爆火用）
   for (const u of B.units) if (u.kit.tal.start) u.kit.tal.start(X, u);
   if (env === 'ice') for (const u of B.units) if (u.side === 0) addSt(NOBODY, u, 'frz', 2);
 
   function ai(u) { const mv = u.kit.mv; if (u.rage >= 100 && (!mv[2].ok || mv[2].ok(X, u))) return 2; if (u.cd <= 0 && (!mv[1].ok || mv[1].ok(X, u))) return 1; return 0; }
+  // 火、鸩毒每回合烧一口：火按点火那只的攻击和自己的气血上限、乘层数；鸩毒按鸩的攻击、加「已经少掉的气血」的五分、乘层数（TUNE.zdC 是「少掉的那一份」一层最多几倍鸩攻击，量下来不封顶才磨得动首领，留着 99）。火和毒都在身上，两样都多烧五成（鸩的天赋「毒火」）
+  const dotX = u => u.st.burn && u.st.du ? TUNE.zdx : 1;
+  function burnTick(u) { take(NOBODY, u, ((u.f.burnP || 10) * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk) + u.maxhp * TUNE.bh * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk * TUNE.bhs)) * (env === 'fire' && u.side === 0 ? 2 : 1) * dotX(u), { k: 'burn' }); }
+  function duTick(u) { const P = u.f.duP || 10; take(NOBODY, u, (u.f.duN || 1) * (P * TUNE.zdP + Math.min(P * TUNE.zdC, (u.maxhp - u.hp) * TUNE.zdL)) * dotX(u), { k: 'du' }); }
   function endTurn(u) {
     B.actor = null; u.f.dh = 0;   // 杜衡四件：只管头一次出手
-    if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; E({ e: 'st', u: u.id, k, on: 0 }); }
+    if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; if (k === 'du') u.f.duN = 0; E({ e: 'st', u: u.id, k, on: 0 }); }
       u.av = u.f.again ? 0 : 1000 / (u.spd * (u.st.frz ? .7 : 1)); u.f.again = 0; }
     if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .5 && left(0) > left(1)); }   // 打满了手数：对面合起来剩不到一半的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
     if (B.over) E({ e: 'end', win: B.win });
@@ -150,8 +155,9 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (B.over || B.wait != null) return;
     const al = B.units.filter(u => u.alive), u = al.reduce((a, b) => a.av <= b.av ? a : b), dt = u.av; for (const v of al) v.av -= dt;
     B.turn++; u.turns++; B.cur = u.id; u.f.pn = 0; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn, av: B.units.map(x => x.alive ? Math.round(x.av * 10) / 10 : -1) });   // av：这时每只离出手还差多少（行动条照这个画）
-    if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk) + u.maxhp * TUNE.bh * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk * TUNE.bhs)) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); if (u.f.burnG && TUNE.bgrow) u.f.burnN = Math.min(u.f.burnG, (u.f.burnN || 1) + TUNE.bgrow); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
+    if (u.st.burn) { burnTick(u); if (!u.alive) return endTurn(u); if (u.f.burnG && TUNE.bgrow) u.f.burnN = Math.min(u.f.burnG, (u.f.burnN || 1) + TUNE.bgrow); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
+    if (u.st.du) { duTick(u); if (!u.alive) return endTurn(u); }
     if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);
     if (u.raid) u.atk *= 1.05;   // 凶神每出一次手，攻击涨半成：拖得越久越难顶
     if (u.kit.tal.turn) u.kit.tal.turn(X, u);

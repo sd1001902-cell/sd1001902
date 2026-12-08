@@ -272,7 +272,9 @@ button:disabled{cursor:default}
 .matrow.rr{margin-top:-6px}.matrow.rr span{font-size:11px;color:#e6d6b2}
 .lvl .need{font-style:normal;color:var(--jinL)}.lvl .need.lo{color:#e08a70}
 .lgb{display:flex;gap:6px;padding:6px}.lgb .hb{flex:1;height:34px;padding:0;font-size:15px}
-.page.pb{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.page.fanb{font-weight:400;color:var(--jinL)}
+.fanp{color:#9a3418!important;font-size:11.5px}
+.pb{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .chx{position:absolute;top:22px;right:14px;z-index:3;box-shadow:0 2px 8px #000c}
 .chp .h1{padding-right:70px}
 /* 讨伐、演武、山海游 */
@@ -2675,6 +2677,32 @@ ART.leishou = (s, t) => {
 };
 Object.assign(ART_SCALE, { leishou: .9 }); Object.assign(ART_FRAME, { leishou: [-4, -20, .88] });
 
+/* ===== art_zhen.js ===== */
+/* ================= 鸩：第九只神品的立绘 =================
+   《中山经》女几之山「其鸟多鸩」；郭璞注：鸩大如雕，紫绿色，长颈赤喙，食蝮蛇头。
+   画成一只张开双翼的大鸟：翅膀从玄紫过到孔雀绿、羽梢泛白；脖子长，红嘴里叼着一条蝮蛇，蛇身垂下来；
+   冠上三根翎，尾羽长；脚下一圈淡淡的紫绿毒雾，几滴毒从蛇口落下（动得很慢）。 */
+ART.zhen = birdRig2({
+  c: ['#a888d8', '#5a3a8a', '#1c1238'], headC: '#3aa07e', bellyC: '#24164a',
+  wing: [[0, '#120a26'], [.32, '#46287a'], [.58, '#2a8a6c'], [.84, '#9ad8b4'], [1, '#f2fff0']],
+  wingA: [-.62, -2.25], wingS: [-1.02, -1.18], wingL: 1.28, pitch: -.04,
+  neck: 1.3, beakL: 1.35, beak: '#d0281a', eye: '#f2e44a', eyeRing: '#160c22', legC: '#3a2618', legL: 1.15,
+  tail: 'long', tailC: ['#120a26', '#46287a', '#2a8a6c', '#8a4ab0', '#2a8a6c'],
+  crest: ['#2a8a6c', '#b070e0', '#2a8a6c'], crestL: 11, k: 1.04, mk: 'rgba(190,244,214,.9)',
+  extra(s, t, a, hx, hy) {
+    // 红嘴里叼着的蝮蛇：头被叼住，身子垂下来慢慢晃
+    const bx = hx + 5 + 9.5 * 1.35, by = hy + 1.5 - a, sw = Math.sin(t * 1.8) * 2.4;
+    const P = cPts(bx - 1, by + 1, bx + 9 + sw * .4, by + 12, bx - 6 + sw, by + 24, bx + 4 + sw * 1.4, by + 40, 20);
+    brushP(P, u => 6.2 - u * 3.8, '#16220c'); brushP(P, u => 4.8 - u * 3.1, lgrad(bx, by, bx, by + 40, [[0, '#a8b84a'], [.6, '#6a8a2a'], [1, '#3a5218']]));
+    c.fillStyle = 'rgba(28,36,12,.85)'; for (let i = 2; i < 18; i += 2) { const [x, y] = P[i], w = 2.2 - i * .08; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x, y - w * .8); c.lineTo(x + w, y); c.lineTo(x, y + w * .8); c.fill(); }
+    // 蛇口往下滴的毒：一滴一滴，慢
+    for (let i = 0; i < 2; i++) { const ph = (t * .35 + i * .5) % 1, [x, y] = P[P.length - 1]; c.globalAlpha = (1 - ph) * .85; c.fillStyle = '#9ae0a8'; c.beginPath(); c.ellipse(x, y + 3 + ph * 16, 1.4, 2, 0, 0, TAU); c.fill(); } c.globalAlpha = 1;
+  },
+});
+// 脚下的毒雾画在身子后面：包一层
+{ const body = ART.zhen; ART.zhen = (s, t) => { const a = s.atk || 0; c.save(); c.globalAlpha = .55; for (let i = 0; i < 4; i++) { const x = -26 + i * 18 + Math.sin(t * .8 + i) * 3; glow(x, 26, 20, i % 2 ? 'rgba(120,70,170,.45)' : 'rgba(60,160,120,.45)'); } c.restore(); body(s, t); }; }
+Object.assign(ART_FRAME, { zhen: [5, -16, .82] });
+
 /* ===== grid.js ===== */
 /* ================= 九宫格回合制 =================
    站位：两排三列。row 0 前排 / 1 后排；col 0 左 / 1 中 / 2 右。双方同一列正对着。
@@ -2684,6 +2712,7 @@ const ST3 = {
   burn: ['灼', '#e0672c', '灼烧：每次轮到它先掉一口血（血越厚掉得越多；祝融在的时候能叠层，几层就烧几倍上下）', 0], frz: ['冰', '#4b9fbd', '冰冻：出手变慢', 0], brk: ['破', '#b08a4a', '破甲：防御少四成', 0],
   psn: ['疫', '#7a9a3a', '染疫：每次轮到它先掉一口血', 0], stun: ['晕', '#d8b23a', '眩晕：跳过一次出手', 0], charm: ['魅', '#d06a9a', '魅惑：下一次出手打自己人', 0], down: ['衰', '#7a7468', '攻击降低', 0],
   taunt: ['嘲', '#c9a24b', '嘲讽：敌人的单体招式只能打它', 1], up: ['奋', '#de5d3e', '攻击提高', 1], thorn: ['刺', '#8a6a2a', '反伤：谁打它谁挨三成', 1],
+  du: ['鸩', '#8a4ab0', '鸩毒：每次轮到它先掉一口血，少掉的气血越多掉得越多；能叠层。身上又有火的，火和毒都多烧五成', 0],
   storm: ['雷', '#7a66d0', '雷暴：雷兽还手的雷重三倍，出手那只左右挨着的也一起劈', 1],
 };
 const SHAPES = { one: '正对一列最前', row: '横扫一排', col: '贯穿一列', back: '后排一只', backrow: '后排全体', low: '血最少的', all: '敌方全体', atk: '攻击最高的', rand: '随机多下', self: '自己', allies: '我方全队', rowA: '我方一排' };
@@ -2697,7 +2726,7 @@ function mvKind(m) { if (!m._k) { const s = m.fx ? String(m.fx) : ''; m._k = [m.
 function gridStats(sp) { const kit = KITS[sp.k], tb = TYPE_BASE[kit.ty], g = sp.gear || {}, x = sp.mul || 1, m = RARM[BK[sp.k].r] * Math.pow(LVG, (sp.lv || 20) - 1) * Math.pow(1.12, sp.adv || 0);   // gear：御魂加起来的百分比；mul：这一关妖物的倍数；atkx、spdx：归墟的天象用
   // 妖物的倍数：气血全吃，攻击只吃六成，防御只吃一半。攻击全吃的话后期妖物一下一个，只有带奶带控的阵容活得下来；
   // 防御全吃的话伤害按攻击的平方掉，除了神品谁都打不动
-  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0)) * (1 + (sp.bhp || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)) * (1 + (sp.batk || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0) + (g.s4 === 'wenyu' ? .4 : 0), s4: g.s4 || null }; }   // 文玉四件：暴击伤害多四成（以前只写在说明里，战斗里没算）
+  return { hp: Math.round(tb.hp * m * x * (sp.hpx || 1) * (1 + (g.hp || 0)) * (1 + (sp.bhp || 0)) * (1 + (sp.fan || 0))), atk: tb.atk * m * Math.pow(x, MUL_ATK) * (sp.atkx || 1) * (1 + (g.atk || 0)) * (1 + (sp.batk || 0)) * (1 + (sp.fan || 0)), def: tb.def * m * Math.pow(x, MUL_DEF) * (1 + (g.def || 0)), spd: Math.round(kit.spd * (sp.spdx || 1) * (1 + (g.spd || 0))), crit: .1 + (g.crit || 0), cdmg: 1.5 + (g.cdmg || 0) + (g.s4 === 'wenyu' ? .4 : 0), s4: g.s4 || null }; }   // 文玉四件：暴击伤害多四成（以前只写在说明里，战斗里没算）
 
 function makeGrid(teamA, teamB, opt = {}) {
   const R = opt.rnd || Math.random, B = { units: [], ev: [], turn: 0, over: false, win: null, manual: !!opt.manual, wait: null, cur: -1 };
@@ -2782,22 +2811,26 @@ function makeGrid(teamA, teamB, opt = {}) {
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
     if (a.s4 === 'yanhuo' && k === 'burn' || a.s4 === 'shuiyu' && k === 'frz') n++;
     if (!ST3[k][3]) for (const p of pals(d)) if (p.kit.tal.ward && p.kit.tal.ward(p, d, k)) { E({ e: 'resist', u: d.id }); return; }   // ward：队友替它挡掉某种坏状态
-    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') { d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); const zr = TUNE.bsk ? B.units.find(v => v.alive && v.side === a.side && v.kit.tal.burnStack) : null, cap = zr ? Math.min(TUNE.bmax, TUNE.b0 + Math.floor((zr.adv || 0) * TUNE.badv)) : 1; if (zr) d.f.burnG = cap; else if (!had) d.f.burnG = 0; d.f.burnN = zr ? Math.min(cap, (had ? d.f.burnN || 1 : 0) + (had ? TUNE.bhit : 1)) : had ? d.f.burnN || 1 : 1; } if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
-    E({ e: 'st', u: d.id, k, on: 1, n: k === 'burn' ? d.f.burnN || 1 : 1 });
+    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') { d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); const zr = TUNE.bsk ? B.units.find(v => v.alive && v.side === a.side && v.kit.tal.burnStack) : null, cap = zr ? Math.min(TUNE.bmax, TUNE.b0 + Math.floor((zr.adv || 0) * TUNE.badv)) : 1; if (zr) d.f.burnG = cap; else if (!had) d.f.burnG = 0; d.f.burnN = zr ? Math.min(cap, (had ? d.f.burnN || 1 : 0) + (had ? TUNE.bhit : 1)) : had ? d.f.burnN || 1 : 1; } if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'du') { d.f.duP = Math.max(d.f.duP || 0, ATK(a) * (a.kit.tal.duX ? a.kit.tal.duX(a) : 1)); const cap = Math.min(5, 3 + Math.floor((a.adv || 0) / 2)); d.f.duN = Math.min(cap, (had ? d.f.duN || 1 : 0) + 1); } if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
+    E({ e: 'st', u: d.id, k, on: 1, n: k === 'burn' ? d.f.burnN || 1 : k === 'du' ? d.f.duN || 1 : 1 });
   }
   function clearBad(d) { for (const k in d.st) if (!ST3[k][3]) { delete d.st[k]; E({ e: 'st', u: d.id, k, on: 0 }); } }
   function addRage(u, n) { if (!u.alive) return; u.rage = Math.min(100, u.rage + n); E({ e: 'rage', u: u.id, v: u.rage }); }
   function pull(u, f) { u.av *= 1 - f; E({ e: 'pull', u: u.id, av: u.av }); }
   function push(u, f) { const k = u.f.pn || 0; u.av += 1000 / u.spd * f * Math.pow(.5, k); u.f.pn = k + 1; E({ e: 'push', u: u.id, av: u.av }); }   // 推后不能一直叠：同一只在它下一次出手之前，第二次被推只算一半，第三次四分之一（帝江加夫诸两只都推全场，原来能把对面推到出不了手）
   function revive(d, f) { d.alive = true; d.hp = Math.round(d.maxhp * f); d.st = {}; d.rage = 0; d.av = 1000 / d.spd; E({ e: 'revive', u: d.id, hp: d.hp, av: d.av }); }
-  const X = { B, R, E, hit, take, ATK, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)) };   // take：不算防御直接掉血（祝融引爆火用）
+  const X = { B, R, E, hit, take, ATK, heal, shield, addSt, clearBad, addRage, pull, push, revive, foes, pals, dead, one, lowPal, lowFoe: u => lowOf(foes(u)), burnTick, duTick };   // take：不算防御直接掉血（祝融引爆火用）
   for (const u of B.units) if (u.kit.tal.start) u.kit.tal.start(X, u);
   if (env === 'ice') for (const u of B.units) if (u.side === 0) addSt(NOBODY, u, 'frz', 2);
 
   function ai(u) { const mv = u.kit.mv; if (u.rage >= 100 && (!mv[2].ok || mv[2].ok(X, u))) return 2; if (u.cd <= 0 && (!mv[1].ok || mv[1].ok(X, u))) return 1; return 0; }
+  // 火、鸩毒每回合烧一口：火按点火那只的攻击和自己的气血上限、乘层数；鸩毒按鸩的攻击、加「已经少掉的气血」的五分、乘层数（TUNE.zdC 是「少掉的那一份」一层最多几倍鸩攻击，量下来不封顶才磨得动首领，留着 99）。火和毒都在身上，两样都多烧五成（鸩的天赋「毒火」）
+  const dotX = u => u.st.burn && u.st.du ? TUNE.zdx : 1;
+  function burnTick(u) { take(NOBODY, u, ((u.f.burnP || 10) * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk) + u.maxhp * TUNE.bh * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk * TUNE.bhs)) * (env === 'fire' && u.side === 0 ? 2 : 1) * dotX(u), { k: 'burn' }); }
+  function duTick(u) { const P = u.f.duP || 10; take(NOBODY, u, (u.f.duN || 1) * (P * TUNE.zdP + Math.min(P * TUNE.zdC, (u.maxhp - u.hp) * TUNE.zdL)) * dotX(u), { k: 'du' }); }
   function endTurn(u) {
     B.actor = null; u.f.dh = 0;   // 杜衡四件：只管头一次出手
-    if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; E({ e: 'st', u: u.id, k, on: 0 }); }
+    if (u.alive) { for (const k in u.st) if (k !== 'stun' && k !== 'charm' && --u.st[k] <= 0) { delete u.st[k]; if (k === 'du') u.f.duN = 0; E({ e: 'st', u: u.id, k, on: 0 }); }
       u.av = u.f.again ? 0 : 1000 / (u.spd * (u.st.frz ? .7 : 1)); u.f.again = 0; }
     if (!B.over && B.turn >= (opt.maxTurn || 160)) { const left = sd => { const L = B.units.filter(u => u.side === sd); return L.reduce((x, u) => x + (u.alive ? u.hp : 0), 0) / L.reduce((x, u) => x + u.maxhp, 0); }; B.over = true; B.win = !!opt.raid || (left(1) < .5 && left(0) > left(1)); }   // 打满了手数：对面合起来剩不到一半的血、我方剩得比它多，算赢。讨伐是打满就算完，看打掉几条命
     if (B.over) E({ e: 'end', win: B.win });
@@ -2828,8 +2861,9 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (B.over || B.wait != null) return;
     const al = B.units.filter(u => u.alive), u = al.reduce((a, b) => a.av <= b.av ? a : b), dt = u.av; for (const v of al) v.av -= dt;
     B.turn++; u.turns++; B.cur = u.id; u.f.pn = 0; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn, av: B.units.map(x => x.alive ? Math.round(x.av * 10) / 10 : -1) });   // av：这时每只离出手还差多少（行动条照这个画）
-    if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk) + u.maxhp * TUNE.bh * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk * TUNE.bhs)) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); if (u.f.burnG && TUNE.bgrow) u.f.burnN = Math.min(u.f.burnG, (u.f.burnN || 1) + TUNE.bgrow); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
+    if (u.st.burn) { burnTick(u); if (!u.alive) return endTurn(u); if (u.f.burnG && TUNE.bgrow) u.f.burnN = Math.min(u.f.burnG, (u.f.burnN || 1) + TUNE.bgrow); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
+    if (u.st.du) { duTick(u); if (!u.alive) return endTurn(u); }
     if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);
     if (u.raid) u.atk *= 1.05;   // 凶神每出一次手，攻击涨半成：拖得越久越难顶
     if (u.kit.tal.turn) u.kit.tal.turn(X, u);
@@ -3731,7 +3765,7 @@ Object.assign(ART_FRAME, { xingtian: [0, -18, .86], chiyou: [4, -30, .8], gonggo
 
 /* ===== more.js ===== */
 // 几只核心的倍数统一放这里（量出来的，见 tools/core18.js；工具里可以临时改了再量）。sun、sunUlt、fen：金乌补的一下、大招每个日、分日打一排；zr、boom：祝融几招整体乘几、引爆时每回合的火是祝融攻击的几成；yl、kui：应龙、夔几招整体乘几；lei、storm、leiUlt、lk：雷兽还手的一下、雷暴里还手乘几、大招劈全场、普攻乘几；lhurt、lsh：雷兽自己受的伤害乘几、鸣鼓的盾是气血的几成
-const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: .7, boom: 4, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3, bsk: .8, bmax: 5, bbk: .5, bhs: 1, bh: .04, bhit: 1, bgrow: 0, sfk: 0, badv: .6, b0: 2};   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
+const TUNE = { zd: 1, zdP: .45, zdL: .05, zdC: 99, zdx: 1.5, sun: .36, sunUlt: 1.2, fen: .9, zr: .7, boom: 4, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3, bsk: .8, bmax: 5, bbk: .5, bhs: 1, bh: .04, bhit: 1, bgrow: 0, sfk: 0, badv: .6, b0: 2};   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
 /* ================= 后加的异兽：名录、类型、天赋、三个招；后加的流派 ================= */
 function addBeast(b, kit) { BEASTS.push({ role: '', m: {}, mv: [], aw: '', ...b }); BK[b.k] = BEASTS[BEASTS.length - 1]; BK[b.k].i = BEASTS.length - 1; KITS[b.k] = kit; }
 addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: 'ice', jing: '大荒东经', zz: '龙身有翼', yuan: '大荒东北隅中，有山名曰凶犁土丘。应龙处南极，杀蚩尤与夸父，不得复上，故下数旱。旱而为应龙之状，乃得大雨。' },
@@ -3776,6 +3810,17 @@ addBeast({ k: 'leishou', n: '雷兽', py: 'léi shòu', r: 2, spd: 92, mat: 'thu
     mv: [{ n: '雷击', sh: 'one', get mul() { return 1.1 * TUNE.lk; }, d: '一道雷劈在正对面那一列最前面的身上。' },
       { n: '鸣鼓', sh: 'self', cd: 3, d: '擂响肚子上的鼓：自己嘲讽两回合，身上一层厚盾。敌人的单体招式都打它，打它的每一下都要挨雷。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * TUNE.lsh); } },
       { n: '雷泽', sh: 'all', d: '雷泽翻起来：雷劈遍敌方全体，再开两回合雷暴（还手的雷重三倍、连旁边的一起劈）。开场就能放。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, TUNE.leiUlt, { ult: 1 }); X.addSt(u, u, 'storm', 3); } }] });
+// 鸩：第九只神品，射，长风（用户 12-08：「再做一只持续伤害的神级式神，配合灼烧持续伤害流派」，两个方案里挑了「鸩·毒」。火神品已经两只，用户说过火的太多，所以不做火的）。
+// 《中山经》女几之山「其鸟多鸩」；郭璞注：鸩大如雕，紫绿色，长颈赤喙，食蝮蛇头。
+// 打法：给敌人上鸩毒（能叠层：刚抽到三层、二阶四层、四阶五层），每回合按鸩的攻击、再加「敌人已经少掉的气血」的五分烧一口，乘层数——敌人越残血越疼，专磨首领。
+// 灼烧那一套里鸩顶掉肥遗（tools 里量的，/tmp/zv.js 的 c 阵）：四档 一群 13.8 16.4 25.3 30.1、首领 6.6 8.6 13.5 28.5；原来那一套一群 14.8 17.8 26.6 29.1、首领 5.2 6.7 11.2 21.4（同一回量的别的六套：一群 9.4～11.4、11.6～13.9、16.9～22.0、25.7～35.3，首领 4.7～8.3、5.7～11.1、8.7～16.3、18.4～30.6）。首领拉到中上，一群还是偏强（原来就最强）
+// 天赋「毒火」：敌人身上又有火又有毒，火和毒每回合都多烧五成（grid.js 的 dotX），和祝融那套火叠着用。大招「鸩酒」开场就能放：全场各上两层毒，再把身上的火和毒当场各烧一口
+addBeast({ k: 'zhen', n: '鸩', py: 'zhèn', r: 2, spd: 104, mat: 'wind', jing: '中山经', zz: '紫绿色，长颈赤喙', yuan: '女几之山，其上多玉，其下多黄金，其兽多豹虎，多闾麋麖麂，其鸟多白鷮，多翟，多鸩。（郭璞注：鸩大如雕，紫绿色，长颈赤喙，食蝮蛇头。）' },
+  { ty: 'she', spd: 104, tal: { n: '毒火', d: '鸩上的毒能叠（刚抽到三层，二阶四层，四阶五层），每层每回合烧一口：按鸩的攻击，再加敌人已经少掉的气血的五分——越残血越疼。敌人身上又有火又有毒，火和毒每回合都多烧五成。技能「啄」每升一级毒重 8%，二阶起毒重两成半。',
+      duX: u => (1 + .08 * ((u.sl && u.sl[0]) || 0)) * (u.adv >= 2 ? 1.25 : 1) },
+    mv: [{ n: '啄', sh: 'one', get mul() { return .95 * TUNE.zd; }, add: { du: 3 }, d: '长颈一探，红嘴啄在正对面那一列最前面的身上，上一层鸩毒。' },
+      { n: '落羽', sh: 'row', cd: 2, d: '振翅抖落一排毒羽：一排都受伤、上一层鸩毒；身上已经着火的，再多上一层。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .6 * TUNE.zd); X.addSt(u, d, 'du', 3); if (d.st.burn) X.addSt(u, d, 'du', 3); } } },
+      { n: '鸩酒', sh: 'all', d: '把毒羽浸的酒泼向对面：敌方全体受伤、各上两层鸩毒，再把身上的火和毒当场各烧一口。开场就能放。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .55 * TUNE.zd, { ult: 1 }); X.addSt(u, d, 'du', 3); X.addSt(u, d, 'du', 3); } for (const d of ts) { if (d.alive && d.st.burn) X.burnTick(d); if (d.alive && d.st.du) X.duTick(d); } } }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -3981,8 +4026,8 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
       { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
       { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
 
-/* ---------- 品级：凡、灵、仙、神。神品八只：三战（穷奇、夔、雷兽）、两射（烛龙、金乌）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
-const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'leishou', 'luwu', 'fenghuang', 'dijiang'];
+/* ---------- 品级：凡、灵、仙、神。神品九只：三战（穷奇、夔、雷兽）、三射（烛龙、金乌、鸩）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
+const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'leishou', 'zhen', 'luwu', 'fenghuang', 'dijiang'];
 for (const k of GODS) BK[k].r = 3;
 /* ---------- 流派：六套，一套一个核心，其余五只都是来帮它的。
    用户 12-07 定的：防御、辅助的三只神品（陆吾、凤皇、帝江）本来就是帮别人的，不带流派，是通用的；
@@ -3994,7 +4039,7 @@ PRESETS.push(
   { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['suanyu', 'guanguan', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
   { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
   { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：开场带满九个日，第一手就十个日一起砸；之后队友每出一次手，太阳跟着补一下，身上再攒一个日。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
-  { n: '灼烧', god: 'zhurong', d: '核心祝融，火越烧越旺：祝融在，我方点的火能一层层叠上去，每层每回合都烧；肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火按层数一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
+  { n: '灼烧', god: 'zhurong', d: '核心祝融，火越烧越旺：祝融在，我方点的火能一层层叠上去，每层每回合都烧；神品鸩给对面上毒，敌人越残血毒越疼，又有火又有毒的两样都多烧五成，专磨首领；毕方让火蔓延，祝融的大招把身上的火按层数一口气引爆；朱厌加攻，当康、旋龟顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'zhen', 'bifang']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
   { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } },
   { n: '雷鼓', god: 'leishou', d: '核心雷兽，挨打还手：我方谁挨打，雷就劈回出手的那只，大招开两回合雷暴。当康嘲讽、豪彘一身硬毛，挨打还带反伤；武罗让对面破甲，酸与压低对面的攻击，九尾狐魅惑一只', team: T6(['dangkang', 'leishou', 'haozhi'], ['wuluo', 'suanyu', 'jiuwei']), sup: { luwu: 'haozhi', fenghuang: 'jiuwei', dijiang: 'suanyu' } });
 // 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉
@@ -4125,7 +4170,7 @@ function shapeHTML(sh) {
 const SAVE3 = 'shq_v3';
 const G3 = {
   rate: [.69, .25, .05, .01], pity10: 10, pity60: 60, pityGod: 180,   // 凡 / 灵 / 仙 / 神；十抽必出灵以上，六十抽必出仙以上，一百八十抽必出神
-  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, leishou: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品八只：三战、两射、一盾、两辅，各占一份
+  godW: { qiongqi: 1, kui: 1, zhulong: 1, jinwu: 1, leishou: 1, zhen: 1, luwu: 1, fenghuang: 1, dijiang: 1 },   // 神品九只：三战、三射（烛龙、金乌、鸩）、一盾、两辅，各占一份
   maxLv: 100, expNeed: l => Math.round(12.75 * (3 * l * l + 3 * l + 1)),   // 用户 12-08：主线推完七十级上下。到 l 级一共要 12.75×(l³−1)：照进度表玩的号第一天十三级、主线通关七十级；七十级往后靠主线炼狱、不周山三百层往上（一关五分之一级）
   idleCap: 12, freeCap: 3, tryDay: 10, tryCap: 30, soulDay: 20, soulCap: 60, signFu: 5, hunFu: 30,   // 每天签到给几张符；几个兽魂换一张符
   advMax: 5, advYin: [1, 1, 2, 2, 3], advMat: [4, 8, 12, 18, 25], yinPrice: [6, 25, 150, 600], dupHun: [2, 8, 30, 120],
@@ -4166,7 +4211,9 @@ function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '')
   const on = S.rogue && S.rogue.day === S.day, mid = !!on && !S.rogue.over; if (on && !mid) S.rogue = null;
   S.stry = Math.max(S.stry, G3.soulCap); S.tries = Math.max(S.tries, G3.tryCap); save3(); return { mid }; }
 // 一只异兽上场时的样子
-const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl, gear: gearOf(t.k) });
+// 凡品图鉴（用户 12-08：最普通的式神从头到尾用不到、太浪费，挑了「收集进阶给全队加成」）：手里每只凡品每进一阶，我方全队攻击、气血永久 +0.1%；二十只全进满五阶合起来 +10%
+const FAN_STEP = .001, fanBonus = () => { let n = 0; for (const k in S.own) if (BK[k] && BK[k].r === 0) n += S.own[k].adv || 0; return n * FAN_STEP; };
+const spec3 = t => ({ k: t.k, row: t.row, col: t.col, lv: S.lv, adv: S.own[t.k].adv, sl: S.own[t.k].sl, gear: gearOf(t.k), fan: fanBonus() });
 // 战斗力：一只的气血、攻击（连暴击、速度一起折进去）、防御合成一个数，技能每级多半成，凑齐四件套多 6%。
 // 权重是量出来的（各个号在各处五成胜率的那个倍数上，我方战力 ÷ 妖物战力最不散的一组）；妖物的战力再乘 .75，这样两边一样大差不多是五五开——只是差不多，上下能差三四成
 const powerOf = sp => { const st = gridStats(sp), off = st.atk * (1 + Math.min(1, st.crit) * (st.cdmg - 1)) * Math.sqrt(st.spd / 100); return (st.hp * .06 + off * 3 + st.def * 1.5) * (1 + .05 * ((sp.sl || [0, 0, 0]).reduce((a, b) => a + b, 0))) * (st.s4 ? 1.06 : 1); };
@@ -4288,7 +4335,8 @@ const pickN = (L, n, r) => Array.from({ length: n }, () => L[Math.floor(r() * L.
 // 第六章起还要过一道「流派线」（tools/cal10.js arch）：七个流派照这一章该有的养成各能扛多少，取第四强的——至少四套流派过得去。两个数取小的。
 // 每章开头几关再松两成。
 // 每章 [普通关, 精英关, 首领关]。12-08 升级放慢以后 tools/cal10.js auto 重量（tools/apply11.py 填）；首领关第四章起照 tools/cal10.js wall 加码：原来的首领数乘「下一章开头的号 ÷ 本章开头的号」能扛的比，要多长一章（一天上下）才打得过——用户要「有卡关，而不是一路平推」
-const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1.4, 2, 1.8], [2.18, 2.31, 3.45], [2.85, 3.24, 2.65], [3.17, 2.86, 3.92], [2.35, 4.68, 3.19], [4.69, 3.92, 4.24], [7.32, 8.35, 5.65], [6.1, 11.08, 9.44], [11.99, 12.47, 9.75], [7.86, 9.63, 7.86], [6.35, 9.76, 7.44], [9.87, 14.67, 6.98], [9.54, 9.73, 6.1]];
+// 12-08 第二回重量（凡品图鉴、鸩进来以后）：重量出来的一格和上一回比，限在 0.95～1.15 倍之间、普通关和精英关最多 1.06 倍（图鉴大约多扛 1.12 倍，普通、精英只收回一半，养了凡品的号推图松一点；首领卡关照旧；精英那一列量出来跳得厉害，第十二章一下高了三成多，模拟号在精英那儿卡了八九天）
+const MAIN_MUL = [[.85, .9, .85], [.9, 1.3, .75], [1.4, 2, 1.8], [2.29, 2.39, 3.74], [3.02, 3.23, 2.71], [3.22, 3.03, 3.72], [2.23, 4.45, 3.39], [4.97, 4.16, 4.21], [7.59, 8.18, 6.07], [5.97, 11.74, 9.44], [11.99, 12.47, 9.27], [8.33, 10.21, 8.79], [6.73, 10.35, 8.56], [10.46, 14.67, 7.17], [10.11, 9.58, 7.01]];
 function mainStage(i) {
   const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 131 + 7), boss = j === 9, elite = j === 4, lv = Math.max(1, Math.round(lvQ(i / 10))), adv = ci < 9 ? Math.floor(ci / 3) : ci < 11 ? 2 : 3;   // 前三章一关一级多；往后慢下来，改成每三章妖物多一阶
   const back2 = () => pickN(C.mons.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'), 2, r).map((k, q) => ({ k, row: 1, col: q * 2 }));
@@ -4304,7 +4352,8 @@ function winMain(i) { const st = mainStage(i), first = i === S.main, R = st.rew,
 /* ---------- 主线 · 炼狱（用户 12-07：主线推完，开炼狱级别） ----------
    十五章打完以后，同样的十五章再走一遍炼狱：妖物都是一百级、五阶、技能五级，站满六只；首通给灵符、「精」，精英和首领给五到六星的御魂。
    进度记在 S.mainH。强度 MAINH_MUL 是量出来的（tools/mainh15.js）：第一章照刚打完普通十五章的号定，第十五章照「成型流派、三只通用的都带上、养满」定，中间一章一章挪过去 */
-const MAINH_MUL = [[8.68, 7.97, 7.28], [11.91, 11.71, 8.26], [9.56, 10.09, 9.89], [10.24, 8.54, 7.69], [10.14, 8.25, 6.66], [7.75, 12.11, 10.76], [13.01, 13.87, 8.16], [13.38, 12.77, 10.5], [15.4, 17.89, 12.45], [17.63, 18.1, 15.51], [14.2, 19.1, 12.22], [19.76, 19.1, 14.27], [19.23, 20.06, 15.16], [15.3, 17.29, 18.71], [26.93, 20.59, 14.73]];   // 每章 [普通关, 精英关, 首领关]，tools/mainh15.js 量的（2026-12-08 升级放慢以后重量：第一章照主线打完又玩了几天的号、七十出头级）
+// 12-08 凡品图鉴（全队攻击、气血最多 +10%）进来以后：顶上「七套带三只通用养满」的号多扛 1.11～1.14 倍（/tmp/fanr.js），这张表整体乘 1.12（不周山是第五百层 27.66→30.98、三百层往上重新连）；照快照量的那几张表（主线、不周山前三百层、归墟、相柳之渊、秘境、悬赏、山海游）重跑过 pace 快照和 cal10 auto，快照里带着图鉴的加成
+const MAINH_MUL = [[9.72, 8.93, 8.15], [13.34, 13.12, 9.25], [10.71, 11.3, 11.08], [11.47, 9.56, 8.61], [11.36, 9.24, 7.46], [8.68, 13.56, 12.05], [14.57, 15.53, 9.14], [14.99, 14.3, 11.76], [17.25, 20.04, 13.94], [19.75, 20.27, 17.37], [15.9, 21.39, 13.69], [22.13, 21.39, 15.98], [21.54, 22.47, 16.98], [17.14, 19.36, 20.96], [30.16, 23.06, 16.5]];   // 每章 [普通关, 精英关, 首领关]，tools/mainh15.js 量的（2026-12-08 升级放慢以后重量：第一章照主线打完又玩了几天的号、七十出头级）
 function mainHellStage(i) { const ci = Math.floor(i / 10), j = i % 10, C = CH3[ci], r = rng(i * 137 + 11), boss = j === 9, elite = j === 4, fr = C.mons.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'), bk = C.mons.filter(k => !fr.includes(k));
   const back2 = () => pickN(bk.length ? bk : C.mons, 2, r).map((k, q) => ({ k, row: 1, col: q * 2 })), flank = () => pickN(fr.length ? fr : C.mons, 2, r).map((k, q) => ({ k, row: 0, col: q * 2 }));
   const team = (boss ? [{ k: C.boss, row: 0, col: 1, hpx: 3, boss: 1 }].concat(back2(), flank(), C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []) : elite && C.elite ? [{ k: C.elite, row: 0, col: 1, hpx: 2 }].concat(back2(), flank()) : foeTeam(pickN(C.mons, 6, r))).map(t => Object.assign(t, { adv: 5, sl: [5, 5, 5] }));
@@ -4318,7 +4367,8 @@ const TOWER_N = 500, ALL_MON = Object.keys(MONS), T_BOSS = ['huahuai', 'gu', 'pa
 const flankOf = (r, n, pool) => { const L = pool.filter(k => KITS[k].ty === 'dun' || KITS[k].ty === 'zhan'); return pickN(L.length ? L : pool, n, r).map((k, q) => ({ k, row: 0, col: q * 2 })); };
 const back2Of = (r, pool) => { const L = pool.filter(k => KITS[k].ty !== 'dun' && KITS[k].ty !== 'zhan'); return pickN(L.length ? L : pool, 2, r).map((k, q) => ({ k, row: 1, col: q * 2 })); };
 const lerpT = (T, x) => { const i = Math.max(0, Math.min(T.length - 2, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)); return T[i] + (T[i + 1] - T[i]) * f; };
-const TOWER_MUL = [.8, 1.8, 2.3, 4.19, 4.26, 5.29, 5.36, 4.9, 5.83, 5.9, 5.9, 7.44, 9.38, 11.83, 14.91, 18.8, 23.7, 27.66];   // 每三十层一个点，中间连直线。前三百层 tools/cal10.js tower 量的；三百层往上 tools/tower19.js：第五百层照「七套流派带三只通用、养满，六成胜率，第三强」，中间按层数几何地涨
+// 12-08 凡品图鉴（全队攻击、气血最多 +10%）进来以后：顶上「七套带三只通用养满」的号多扛 1.11～1.14 倍（/tmp/fanr.js），这张表整体乘 1.12（不周山是第五百层 27.66→30.98、三百层往上重新连）；照快照量的那几张表（主线、不周山前三百层、归墟、相柳之渊、秘境、悬赏、山海游）重跑过 pace 快照和 cal10 auto，快照里带着图鉴的加成
+const TOWER_MUL = [.8, 1.8, 2.3, 4.39, 4.77, 5.75, 5.49, 4.94, 6.92, 6.75, 6.75, 8.48, 10.66, 13.4, 16.84, 21.17, 26.6, 30.98];   // 每三十层一个点，中间连直线。前三百层 tools/cal10.js tower 量的；三百层往上 tools/tower19.js：第五百层照「七套流派带三只通用、养满，六成胜率，第三强」，中间按层数几何地涨
 // 不周山：五百层。前三十层照旧；往上每十层一个首领、逢五一个精英，一百九十层妖物满级，再往上靠倍数涨
 function towerStage(f) {
   const r = rng(f * 977 + 3), boss = f % 10 === 9, pool = f < 30 ? ALL_MON.slice(0, 30) : ALL_MON;
@@ -4331,7 +4381,7 @@ function winTower(f) { const st = towerStage(f), first = f === S.tower, out = { 
 const LAND3 = { fire: ['丹穴', ['huoshu', 'yelang', 'shanxiao', 'yezhu']], ice: ['弱水', ['shuigui', 'shujing', 'baigu', 'guiya']], thunder: ['雷泽', ['zhunv', 'shijing', 'yelang', 'guiya']], wind: ['风穴', ['dushe', 'hama', 'jiangshi', 'zhiren']] };
 /* ---------- 归墟：没有底。每下一重妖物强一点，带「天象」；每五重一个首领 ---------- */
 const AFFIX = [['狂', '妖物放完大招留四成怒气', { rage: 40 }], ['坚', '妖物气血多五成', { hpx: 1.5 }], ['疾', '妖物出手快两成', { spdx: 1.2 }], ['凶', '妖物攻击高两成半', { atkx: 1.25 }]];
-const ABYSS_MUL = [1.3, 3.15, 3.49, 6.07, 6.07, 6.07, 6.06, 6.06, 6.06];   // 每十二重一个点，九十六重以后每重再涨千分之六
+const ABYSS_MUL = [1.3, 3.5, 3.55, 6.56, 6.56, 6.61, 6.87, 6.87, 6.87];   // 每十二重一个点，九十六重以后每重再涨千分之六
 function abyssStage(d) {
   const r = rng(d * 613 + 11), boss = d % 5 === 4, lv = Math.round(d < 91 ? lvQ(3 + d / 7) : Math.min(100, 73 + (d - 91) * .3)), adv = Math.min(5, Math.floor(d / 20)), mul = lerpT(ABYSS_MUL, Math.min(8, d / 12)) * (d > 96 ? 1 + (d - 96) * .006 : 1), afs = [AFFIX[d % 4]].concat(d >= 20 && Math.floor(d / 4) % 4 !== d % 4 ? [AFFIX[Math.floor(d / 4) % 4]] : []);
   const bk = boss ? T_BOSS[Math.floor(r() * T_BOSS.length)] : null, ek = T_ELITE[Math.floor(r() * T_ELITE.length)];
@@ -4340,13 +4390,13 @@ function abyssStage(d) {
 function winAbyss(d) { const st = abyssStage(d), first = d === S.abyss, out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.abyss++; S.fu += out.fu; S.hun += out.hun; out.yu = st.rew.yu; S.yu += out.yu; if (st.boss) out.souls = dropSouls(1, st.star, st.star + 1); } out.ups = addExp(out.exp); save3(); return out; }
 /* ---------- 悬赏：每天三张榜，一易一中一难。首领从打过的章节里挑，等级跟着契主走 ---------- */
 const SOUL_OPEN = 20;
-const BOUNTY_M = [[.9, .74, .44], [1.22, 1.22, .82], [1.35, 1.13, .73], [2.01, 1.51, 1.01], [2.43, 2.3, 1.33], [3.91, 3.18, 2.89], [6.39, 6.12, 3.14], [4.92, 6.14, 3.96], [4.48, 4.28, 2.57], [9.08, 5.87, 4.31], [6.65, 9.02, 4.61], [4.54, 5.65, 4.76], [4.76, 5.13, 4.61], [10.29, 6.85, 3.08], [7.59, 7.02, 3.11]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
+const BOUNTY_M = [[.9, .74, .44], [1.25, 1.24, .84], [1.39, 1.18, .77], [2.23, 1.59, 1.01], [2.27, 2.36, 1.34], [4.31, 3.39, 3.07], [7.93, 6.9, 1.98], [5.53, 5.73, 3.05], [5.03, 5.24, 2.86], [6.8, 5.92, 4.36], [7.41, 7.82, 4.98], [4.76, 6, 5.04], [4.42, 4.74, 4.99], [11.4, 4.56, 3.04], [7.72, 8.05, 3.32]];   // 打完第几章，三张榜各多强。tools/cal10.js bounty 量的   // 主线打过第二章（二十关）开御魂
 function bountyStage(i) {
   const r = rng(S.day * 31 + i * 7 + 1), nc = Math.max(1, Math.min(CH3.length, Math.floor(S.main / 10))), C = CH3[Math.floor(r() * nc)], lv = Math.max(5, S.lv + [-3, 0, 2][i]), adv = Math.min(5, Math.floor(nc / 3) + (i === 2 ? 1 : 0));
   const team = [{ k: C.boss, row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, C.mons), i ? flankOf(r, i, C.mons) : [], i === 2 && C.elite ? [{ k: C.elite, row: 1, col: 1, hpx: 1.2 }] : []).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { bi: i, boss: 1, lv, title: `${BK[C.boss].n} · 悬赏`, n: ['易', '中', '难'][i], team, mul: BOUNTY_M[nc - 1][i], hpx: 1.8, star: S.main >= SOUL_OPEN ? starAt(S.main / 10) : 0, rew: { yu: [10, 20, 40][i], fu: [1, 2, 3][i], hun: [5, 10, 20][i], exp: Math.round(expOld(lvOldMain(Math.min(149, S ? S.main : 0))) * [.15, .25, .4][i]) } }; }
 function winBounty(i) { const st = bountyStage(i), first = !S.bounty[i], out = { first, exp: first ? st.rew.exp : 0, fu: first ? st.rew.fu : 0, hun: first ? st.rew.hun : 0, mats: {} }; if (first) { S.bounty[i] = 1; S.fu += out.fu; S.hun += out.hun; if (st.star) { out.yu = st.rew.yu; S.yu += out.yu; out.souls = dropSouls(i === 2 ? 2 : 1, st.star, st.star + 1); } } out.ups = addExp(out.exp); save3(); return out; }
-const LAND_MUL = [.9, .85, 1.1, 1.2, 1.65, 2.16, 2.75, 2.98, 3.83, 4.03];
+const LAND_MUL = [.9, .85, 1.1, 1.2, 1.69, 2.25, 2.9, 3.14, 4.07, 4.29];
 function landStage(mk, L) { const r = rng(L * 53 + mk.length * 17), lv = Math.round(lvQ((4 + L * 6) / 10)); return { mk, L, lv, title: `${LAND3[mk][0]} · 第${cnNum(L + 1)}层`, n: LAND3[mk][0], team: foeTeam(pickN(LAND3[mk][1], 5, r)), mul: LAND_MUL[L], hpx: 1.7, drop: 3 + L * 2 }; }
 function winLand(mk, L) { if (S.tries < 1) return null; S.tries--; const st = landStage(mk, L), first = L === S.land[mk]; if (first && L < 9) S.land[mk]++; else if (first) S.land[mk] = 10; S.mats[mk] += st.drop; const out = { first, exp: 20 + L * 12, fu: 0, hun: 0, mats: { [mk]: st.drop } }; out.ups = addExp(out.exp); save3(); return out; }
 function sweepLand(mk) { if (S.hell[mk] > 0) return winHell(mk, S.hell[mk] - 1); const top = Math.min(9, S.land[mk] - 1); if (top < 0 || S.tries < 1) return null; return winLand(mk, top); }   // 扫荡：打过炼狱的扫炼狱最高那层（材料更多，还出精）
@@ -4362,7 +4412,8 @@ const HELL3 = {
   thunder: { n: '雷狱', rule: '妖物暴击多三成', a: ['xiniu', 'si', 'shenmu', 'jiaojing', 'wugong'], el: 'weichen', c: ['xiageng', 'weichen', 'xuanhu', 'shenmu', 'wugong', 'jiaojing'], boss: 'leishen', d: ['xiageng', 'weichen', 'zhi', 'leishen', 'shenmu', 'wugong'] },
   wind: { n: '风狱', rule: '妖物出手快三成', a: ['lielie', 'pingpeng', 'xuanshe', 'dafeng', 'xu'], el: 'luoluo', c: ['bingfeng', 'lielie', 'pingpeng', 'shebishi', 'xuanshe', 'yanwei'], boss: 'xingtian', d: ['xingtian', 'bingfeng', 'pingpeng', 'shebishi', 'yanwei', 'xuanshe'] },
 };
-const HELL_MUL = { fire: [5.37, 6.84, 8.92, 11.22, 12.56, 15.95, 21.05, 27.84, 36.28, 42.67], ice: [5.8, 7.17, 9.4, 11.4, 11, 15.67, 20.06, 26.26, 32.69, 22.02], thunder: [7.96, 10.14, 13.15, 15.73, 16.53, 18.07, 22.76, 29.24, 36.87, 34.83], wind: [5.06, 6.19, 7.73, 9.25, 7.39, 10.49, 14.35, 19.57, 26.44, 19.1] };   // tools/hell13.js 量的（2026-12-07，神品重排以后重量的）
+// 12-08 凡品图鉴（全队攻击、气血最多 +10%）进来以后：顶上「七套带三只通用养满」的号多扛 1.11～1.14 倍（/tmp/fanr.js），这张表整体乘 1.12（不周山是第五百层 27.66→30.98、三百层往上重新连）；照快照量的那几张表（主线、不周山前三百层、归墟、相柳之渊、秘境、悬赏、山海游）重跑过 pace 快照和 cal10 auto，快照里带着图鉴的加成
+const HELL_MUL = { fire: [6.01, 7.66, 9.99, 12.57, 14.07, 17.86, 23.58, 31.18, 40.63, 47.79], ice: [6.5, 8.03, 10.53, 12.77, 12.32, 17.55, 22.47, 29.41, 36.61, 24.66], thunder: [8.92, 11.36, 14.73, 17.62, 18.51, 20.24, 25.49, 32.75, 41.29, 39.01], wind: [5.67, 6.93, 8.66, 10.36, 8.28, 11.75, 16.07, 21.92, 29.61, 21.39] };   // tools/hell13.js 量的（2026-12-07，神品重排以后重量的）
 function hellStage(mk, n) { const H = HELL3[mk], ks = n < 4 ? H.a : n === 4 ? H.a.concat(H.el) : n < 9 ? H.c : H.d, ex = { [H.el]: { hpx: 1.4 }, [H.boss]: { hpx: 2.6, boss: 1 } };
   return { mk, hell: 1, L: n, lv: Math.round(lvQ(7 + n * .9)), title: `${LAND3[mk][0]} · 炼狱${cnNum(n + 1)}层`, n: LAND3[mk][0], team: foeTeam(ks, ex).map(t => Object.assign({ adv: 3, sl: [3, 3, 3] }, t)), mul: HELL_MUL[mk][n], hpx: 1.7, env: mk, boss: n === 9, elite: n === 4, drop: 24 + n * 4, rare: 1 + Math.floor((n + 1) / 2), fu: n === 9 ? 10 : n === 4 ? 5 : 2 }; }
 function winHell(mk, n) { if (S.tries < 1) return null; S.tries--; const st = hellStage(mk, n), first = n === S.hell[mk]; if (first) S.hell[mk] = n + 1; S.mats[mk] += st.drop; S.rare[mk] += st.rare; const out = { first, exp: 500 + n * 120, fu: first ? st.fu : 0, hun: 0, mats: { [mk]: st.drop }, rare: { [mk]: st.rare } }; S.fu += out.fu; out.ups = addExp(out.exp); save3(); return out; }
@@ -4455,7 +4506,7 @@ function grantSouls() { const p = S.main / 10, ks = S.team.map(t => t.k).concat(
 function gearAll(star, lv) { S.souls = []; for (const k of Object.keys(S.own)) suitUp(k, star, lv); S.soulGift = 1; S.seen.intro = 1; save3(); }
 /* ---------- 御魂副本：相柳之渊，十层。层数越高掉的星越高；能指定求哪一种 ---------- */
 const SOUL_FN = 10, soulOpenAt = f => SOUL_OPEN + f * 13, SOUL_STAR = [[1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6, .2], [5, 6, .4]];   // 每层掉 [低的星, 高的星, 出高的那一档的机会（不写是三成二）]。六星：第九层两成、第十层四成，其余是五星（用户 12-07：六星不能到第十层就必出，机会往上提，最多四成）
-const SOUL_MUL = [.9, 1.2, 1.5, 1.78, 3.4, 4.05, 3.77, 5.9, 3.92, 4.65];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
+const SOUL_MUL = [.9, 1.26, 1.64, 1.78, 3.88, 3.95, 3.79, 6.41, 3.88, 5.64];   // tools/cal10.js soul 量的：开这一层时手里的队伍，胜率八九成
 function soulStage(f) { const r = rng(f * 71 + 5), adv = Math.min(4, Math.floor(f / 2)), pool = ALL_MON.slice(f * 4, f * 4 + 26);
   const team = [{ k: 'xiangliu', row: 0, col: 1, hpx: 2.6, boss: 1 }].concat(back2Of(r, pool), flankOf(r, f < 3 ? 1 : 2, pool)).map(t => adv ? Object.assign(t, { adv, sl: [adv, adv, adv] }) : t);
   return { sf: f, boss: 1, lv: Math.round(lvQ((20 + 13 * f) / 10)), title: `相柳之渊 · 第${cnNum(f + 1)}层`, n: `第${cnNum(f + 1)}层`, team, mul: SOUL_MUL[f], hpx: 1.8, star: SOUL_STAR[f], yu: 20 + f * 8 }; }
@@ -4696,15 +4747,7 @@ const FIGHT3 = (() => {
 
   function paintBg() {
     const [b, q] = mkCv(W, H, K); onC(q, () => {
-      c.fillStyle = lgrad(0, 0, 0, H * .2, [[0, '#0d2230'], [1, '#2a6a80']]); c.fillRect(0, 0, W, H * .2);
-      const r = rng(9), G = 'rgba(239,213,140,.8)';
-      const pk = (x, yb, w, h, top, bot, line) => { c.fillStyle = lgrad(0, yb - h, 0, yb, [[0, top], [1, bot]]); c.beginPath(); c.moveTo(x - w / 2, yb); c.bezierCurveTo(x - w * .3, yb - h * .35, x - w * .1, yb - h * .75, x, yb - h); c.bezierCurveTo(x + w * .09, yb - h * .8, x + w * .32, yb - h * .4, x + w / 2, yb); c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 1; c.stroke(); } };
-      for (let i = 0; i < 7; i++) pk(i * 60 + r() * 20, H * .2, 100, H * (.07 + r() * .05), '#2c6274', '#4a8088');
-      for (let i = 0; i < 6; i++) pk(i * 72 + 10 + r() * 16, H * .215, 110, H * (.06 + r() * .07), '#2f86a6', '#2f7f6a', G);
-      c.fillStyle = lgrad(0, H * .2, 0, H, [[0, '#dcc596'], [.45, '#c2a570'], [1, '#8c6f44']]); c.fillRect(0, H * .205, W, H);
-      c.globalAlpha = .4; c.drawImage(silkTex(360, 360, 4, 'rgba(0,0,0,0)'), 0, H * .2, W, H * .8); c.globalAlpha = 1;
-      c.fillStyle = lgrad(0, H * .2, 0, H * .29, [[0, 'rgba(244,236,217,.75)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, H * .2, W, H * .1);
-      for (let i = 0; i < 46; i++) { const x = r() * W, y = H * (.26 + r() * .72); tuft(x, y, -1.4 - r() * .4, 5 + r() * 5, 1.6, 'rgba(70,90,50,.32)', .3); }
+      BG3.paint(foe && foe.scene, W, H);   // 在哪儿打画哪儿（bg3.js）：主线各章、不周山、归墟、秘境四处、相柳之渊、讨伐、演武场、山海游；炼狱罩一层暗红
       for (const side of [0, 1]) for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) { const [x, y] = pos(side, row, col); c.fillStyle = side ? 'rgba(150,40,24,.08)' : 'rgba(31,100,128,.08)'; c.strokeStyle = side ? 'rgba(124,32,20,.3)' : 'rgba(22,66,86,.3)'; c.lineWidth = 1; c.setLineDash([3, 4]); rrect(c, x - CWd / 2, y - 30 - CHt / 2, CWd, CHt, CWd * .05); c.fill(); c.stroke(); c.setLineDash([]); }
       for (const [x, y, s, sd] of [[24, H * .4, 1.3, 1], [W - 20, H * .3, 1.1, 2], [20, H * .76, 1.4, 3], [W - 24, H * .93, 1.5, 4]]) yunduo(x, y, s, 'rgba(250,244,226,.8)', sd);
       const ly = MIDY; c.fillStyle = lgrad(0, ly - 16, 0, ly + 16, [[0, 'rgba(244,236,217,0)'], [.5, 'rgba(244,236,217,.5)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, ly - 16, W, 32);
@@ -4931,6 +4974,10 @@ const FIGHT3 = (() => {
   function fxBolt(x, y, s = 1, delay = 0, col = '#f4fbff') { const D = .34 + delay, sd = Math.random() * 999 | 0; fx(D, u => { const q = (u * D - delay) / .34; if (q <= 0) return; const r = rng(sd), x0 = x + (r() - .5) * 70, p = [[x0, y - 320]]; for (let i = 1; i < 8; i++) p.push([lerp(x0, x, i / 8) + (r() - .5) * 34, lerp(y - 320, y, i / 8)]); p.push([x, y]);
     c.globalAlpha = q < .3 ? 1 : 1 - (q - .3) / .7; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.strokeStyle = 'rgba(150,185,255,.7)'; c.lineWidth = 9 * s; c.stroke(); c.strokeStyle = col; c.lineWidth = 3 * s; c.stroke(); glow(x, y, 42 * s, 'rgba(205,225,255,.85)'); c.globalAlpha = 1; }); }
   // 乌云压在对面半场上头，下雨
+  // 鸩：一根紫绿的毒羽飘落到卡片上、身边泛一小团紫光（鸩毒烧的时候也是这个，不冒别的）；落羽是一根根毒羽飞过去；鸩酒是对面那一半罩一层紫绿的毒雾，过一会儿散掉
+  function fxDu(v) { const x = bx(v), y = by(v), sd = Math.random() * 6; fx(.55, u => { const k = ease(u); c.globalAlpha = u < .8 ? 1 : (1 - u) / .2; glow(x, y + 6, 18 * (.6 + .5 * k), 'rgba(150,90,210,.32)'); c.save(); c.translate(x + Math.sin(u * 6 + sd) * 6, y - 30 + k * 26); c.rotate(.5 + Math.sin(u * 5 + sd) * .5); c.fillStyle = lgrad(0, -8, 0, 8, [[0, '#2a8a6c'], [.5, '#8a4ab0'], [1, '#f2fff0']]); c.beginPath(); c.ellipse(0, 0, 2.4, 8, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(18,10,38,.7)'; c.lineWidth = .8; c.beginPath(); c.moveTo(0, -8); c.lineTo(0, 9); c.stroke(); c.restore(); c.globalAlpha = 1; }); }
+  function fxFeather(x0, y0, x1, y1, d = .32) { fx(d, u => { const k = ease(u), x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 18; c.globalAlpha = u > .85 ? (1 - u) / .15 : 1; c.save(); c.translate(x, y); c.rotate(Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2); c.fillStyle = lgrad(0, -9, 0, 9, [[0, '#2a8a6c'], [.6, '#8a4ab0'], [1, '#f2fff0']]); c.beginPath(); c.ellipse(0, 0, 2.6, 9, 0, 0, TAU); c.fill(); c.restore(); c.globalAlpha = 1; }); }
+  function fxMiasma(side, d = 1.4) { const y0 = side ? H * .18 : H * .54, sd = Math.random() * 99; fx(d, u => { const al = u < .18 ? u / .18 : u > .7 ? (1 - u) / .3 : 1; c.globalAlpha = al * .85; c.fillStyle = lgrad(0, y0, 0, y0 + H * .3, [[0, 'rgba(60,30,90,0)'], [.35, 'rgba(70,40,110,.38)'], [.7, 'rgba(40,110,90,.3)'], [1, 'rgba(40,110,90,0)']]); c.fillRect(-10, y0, W + 20, H * .3); for (let i = 0; i < 7; i++) glow(20 + i * 56 + Math.sin(u * 2 + i + sd) * 10, y0 + H * (.08 + (i % 3) * .07), 34, i % 2 ? 'rgba(150,90,210,.35)' : 'rgba(60,170,130,.3)'); c.globalAlpha = 1; }); }
   function fxStorm(side, d = 1.5) { const y0 = side ? H * .2 : H * .56; fx(d, u => { const al = u < .15 ? u / .15 : u > .8 ? (1 - u) / .2 : 1; c.globalAlpha = al; c.fillStyle = lgrad(0, y0 - 10, 0, y0 + 70, [[0, 'rgba(20,30,46,.9)'], [1, 'rgba(20,30,46,0)']]); c.fillRect(-10, y0 - 10, W + 20, 80); for (let i = 0; i < 6; i++) yunduo(30 + i * 64 + Math.sin(u * 3 + i) * 8, y0 + 8 + (i % 2) * 10, 1.5, 'rgba(190,210,230,.85)', i + 3); c.globalAlpha = 1; }); fxRain(side, '#4b9fbd', '#f4fbff', 26); }
   Object.assign(CH, {
     yinglong: [ // 应龙：一道水柱贯穿一列；龙尾划地成江，冲过一排；乌云压顶大雨倾盆，带冰的应声碎开
@@ -4949,6 +4996,12 @@ const FIGHT3 = (() => {
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
       async (a, ts) => { const sd = ts[0].u.side; fxNight(2); fxCircle(a.x, a.y, 2, '#bcd4ff', 1.8); await go(a, 'rear', 1.2, null, .5); fxStorm(sd, 1.4); fxShock(a.x, a.y, 'rgba(188,212,255,.95)', 3, 150); ts.forEach((t, i) => { fxBolt(bx(t), t.y - 6, 1.2, .15 + i * .09); setTimeout(() => { fxBurst(bx(t), t.y - 14, 60, 'rgba(238,246,255,.8)'); fxSpikes(bx(t), t.y - 10, '#bcd4ff', 8, 34); }, (450 + i * 90) / spd); }); await sleep(540 + ts.length * 60); }],
+  });
+  Object.assign(CH, {
+    zhen: [ // 鸩：长颈一探，红嘴啄下去、毒羽飘落；振翅抖落一排毒羽飞过去；双翼张开、对面罩上一层紫绿的毒雾，每只身上落一根毒羽
+      async (a, ts) => { const t = ts[0]; await go(a, 'dive', .6, near(a, [t.x, t.y], 32), .5); fxHit(bx(t), by(t), '#b070e0', 1.1); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.2, '#2a8a6c', 1); await go(a, 'cast', .8, null, .55, 22); for (const t of ts) for (let i = 0; i < 3; i++) setTimeout(() => fxFeather(a.x + (i - 1) * 10, by(a) - 20, bx(t) + (i - 1) * 8, by(t)), i * 60 / spd); await sleep(330); for (const t of ts) fxRing(bx(t), by(t), 'rgba(176,112,224,.9)', 26); },
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.7); fxWings(a.x, a.y - 12, .85, [[0, '#120a26'], [.45, '#46287a'], [.8, '#2a8a6c'], [1, '#f2fff0']], 1.2); fxCircle(a.x, a.y, 1.8, '#8a4ab0', 1.6); await go(a, 'cast', 1, null, .55, 34); fxMiasma(sd, 1.5); await sleep(340); hitFx = d => { fxDu(d); }; }],
   });
   /* ---------- 第二批八只 ---------- */
   Object.assign(CH, {
@@ -5148,7 +5201,7 @@ const FIGHT3 = (() => {
       case 'hit': {
         const d = V[e.d]; d.hp = e.hp; d.sh = e.sh; d.rage = e.rage; d.flash = .16; d.kick = .18;
         if (e.k === 'burn') { num(d, e.v, '#f08a3a', 12); fxFlame(d.x, d.y, .42 * d.sc, '#de5d3e', '#f2b25a'); }
-        else if (e.k === 'boom') { num(d, e.v, '#ffb060', 20); fxFlame(d.x, d.y, .9 * d.sc, '#de5d3e', '#ffd27a'); fxBurst(bx(d), by(d), 60 * d.sc, 'rgba(240,120,50,.8)'); d.kick = .26; d.kickA = 9; if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } }   // 祝融引爆：身上的火一口气烧完 else if (e.k === 'psn') num(d, e.v, '#9ac84a', 12); else if (e.k === 'thorn') num(d, e.v, '#d8b23a', 12); else if (e.k === 'guard') num(d, e.v, '#cfc4a8', 12);
+        else if (e.k === 'boom') { num(d, e.v, '#ffb060', 20); fxFlame(d.x, d.y, .9 * d.sc, '#de5d3e', '#ffd27a'); fxBurst(bx(d), by(d), 60 * d.sc, 'rgba(240,120,50,.8)'); d.kick = .26; d.kickA = 9; if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } } else if (e.k === 'psn') num(d, e.v, '#9ac84a', 12); else if (e.k === 'du') { num(d, e.v, '#c89ae8', 12); fxDu(d); } else if (e.k === 'thorn') num(d, e.v, '#d8b23a', 12); else if (e.k === 'guard') num(d, e.v, '#cfc4a8', 12);   // boom：祝融引爆，身上的火一口气烧完；du：鸩毒（紫的数字，卡片上飘下一根毒羽）
         else { if (hitFx) { const w = hitFx(d); if (w) await sleep(w); } if (e.ult) { const A0 = V[e.a], col = (A0 && EL_COL[BK[A0.u.k].mat] || EL_COL.fire)[1]; d.kick = .26; d.kickA = 9; fxBurst(bx(d), by(d), 56 * d.sc, rgba(col, .75)); if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } } num(d, e.v, e.crit ? '#ffd76a' : d.u.side ? '#fff6e0' : '#ff8a70', e.crit ? 19 : 14); fxSlash(bx(d), by(d), Math.random() * 1.2 - .6, e.ult ? 'rgba(222,93,62,.95)' : INKC); if (e.crit) { shake = Math.max(shake, .14); fxHit(bx(d), by(d), '#ffd76a', 1.1); } }
         SND.play(e.crit ? 'crit' : 'hit'); drawTeam(); await sleep(e.k ? 70 : 55); break; }
       case 'heal': { const d = V[e.d]; d.hp = e.hp; num(d, '+' + e.v, '#7fe0a8', 15); fxRing(bx(d), by(d), 'rgba(127,224,168,.9)'); SND.play('heal'); drawTeam(); await sleep(70); break; }
@@ -5537,7 +5590,116 @@ const SCN3 = (() => {
     onC(g, () => { c.save(); P[k](o); c.restore(); c.globalAlpha = .1; c.drawImage(silk(), 0, 0, w, h); c.globalAlpha = 1; });
     return cache[key] = cv.toDataURL('image/jpeg', .9);
   }
-  return { url, clear() { for (const q in cache) delete cache[q]; } };
+  return { url, TH, clear() { for (const q in cache) delete cache[q]; } };
+})();
+
+/* ===== bg3.js ===== */
+/* ================= 战场的底子：哪里打就画哪里 =================
+   用户 12-08：「战斗背景也好好画一下，多场景，看起来才好看。不然单调。」原来一场战斗不管在哪儿都是同一张：一条青山、一片黄地。
+   现在照在哪儿打来画：主线十五章各用自己那一章的天色、地色和地貌（和主线地图一套颜色，scene3.js 的 TH），几章另有一样远处的东西
+   （海外东经的扶桑、海外北经的九首、大荒西经折断的不周山……）；挑战里不周山、归墟、秘境四处、相柳之渊、讨伐、演武场、山海游各一套。炼狱的再罩一层暗红。
+   只画一次（开打、转屏的时候），不会动。地面保持中间色调、细节淡，卡片压在上面看得清；上面一条天大半被顶上的招名、出手顺序挡着，远处的东西放低一点。
+   格子、两军中间那条线、四角的云、四边压暗留在 fight3.js 里画。 */
+const BG3 = (() => {
+  let W = 360, H = 480, r = Math.random;
+  const ha = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
+  function peak(x, yb, w, h, top, bot, line, lean = 0) { c.fillStyle = lgrad(0, yb - h, 0, yb, [[0, top], [1, bot]]); c.beginPath(); c.moveTo(x - w / 2, yb); c.bezierCurveTo(x - w * .3, yb - h * .35, x - w * .1 + lean, yb - h * .75, x + lean, yb - h); c.bezierCurveTo(x + w * .09 + lean, yb - h * .8, x + w * .32, yb - h * .4, x + w / 2, yb); c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = .9; c.stroke(); } }
+  function range(yb, n, wMin, hMin, hVar, top, bot, line, alpha = 1) { c.globalAlpha = alpha; for (let i = 0; i < n; i++) peak(i * W / (n - 1) + (r() - .5) * 26, yb, wMin + r() * 30, hMin + r() * hVar, top, bot, line, (r() - .5) * 8); c.globalAlpha = 1; }
+  function sky(sk, a, b, stars) { c.fillStyle = lgrad(0, 0, 0, sk, [[0, a], [1, b]]); c.fillRect(0, 0, W, sk + 2); if (stars) for (let i = 0; i < stars; i++) { c.fillStyle = `rgba(240,220,160,${.2 + r() * .5})`; c.beginPath(); c.arc(r() * W, r() * sk * .85, .5 + r() * .9, 0, TAU); c.fill(); } }
+  function orb(x, y, R, sun) { if (sun) { glow(x, y, R * 3.4, 'rgba(244,116,52,.4)'); c.fillStyle = rgrad(x - R * .25, y - R * .25, R * .1, R * 1.2, [[0, '#f8a060'], [1, '#d8401c']]); } else { glow(x, y, R * 2.8, 'rgba(232,228,200,.3)'); c.fillStyle = '#efe7cb'; } c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); }
+  function ground(sk, a, b, tex = .4) { c.fillStyle = lgrad(0, sk, 0, H, [[0, a], [1, b]]); c.fillRect(0, sk, W, H - sk); if (tex) { c.globalAlpha = tex; c.drawImage(silkTex(360, 360, 4, 'rgba(0,0,0,0)'), 0, sk, W, H - sk); c.globalAlpha = 1; } c.fillStyle = lgrad(0, sk, 0, sk + H * .09, [[0, 'rgba(244,236,217,.42)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, sk, W, H * .09); }
+  // 地上的零碎：都很淡，避开正中两军站的那几列，多放在两边
+  const side = () => r() < .5 ? r() * W * .2 : W - r() * W * .2, any = () => r() * W, gy = sk => sk + 14 + r() * (H - sk - 20);
+  function grass(sk, n, col) { for (let i = 0; i < n; i++) { const x = r() < .6 ? side() : any(), y = gy(sk); for (let j = 0; j < 3; j++) tuft(x + j * 2.2, y, -1.6 + (j - 1) * .35, 4 + r() * 5, 1.4, col, .3); } }
+  function stones(sk, n, col) { for (let i = 0; i < n; i++) { const x = side(), y = gy(sk), w = 4 + r() * 8; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, w, w * .45, 0, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,246,220,.18)'; c.beginPath(); c.ellipse(x - w * .2, y - w * .12, w * .5, w * .18, 0, 0, TAU); c.fill(); } }
+  function strokes(sk, n, col, w = 2.4, len = 90) { for (let i = 0; i < n; i++) { const y = sk + 20 + i * (H - sk - 20) / n + r() * 10, x = r() * W - 40, L = len * (.6 + r() * .6); brushP(qPts(x, y, x + L * .5, y - 7 - r() * 6, x + L, y + 2, 12), W_LEAF(w, .6), col); } }
+  function pools(sk, n, col, hi) { for (let i = 0; i < n; i++) { const x = side(), y = gy(sk), rx = 18 + r() * 26; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, rx * .32, 0, 0, TAU); c.fill(); c.strokeStyle = hi; c.lineWidth = .8; c.beginPath(); c.ellipse(x - rx * .12, y - rx * .04, rx * .6, rx * .16, 0, 3.6, 5.8); c.stroke(); } }
+  function reeds(sk, n, col) { for (let i = 0; i < n; i++) { const x = side(), y = gy(sk); for (let j = 0; j < 4; j++) { const a = -1.57 + (j - 1.5) * .16; tuft(x + j * 2, y, a, 10 + r() * 8, 1.2, col, .15); } c.fillStyle = col; c.beginPath(); c.ellipse(x + 3, y - 15, 1.4, 3.4, 0, 0, TAU); c.fill(); } }
+  function reeds0(x, y, s, col) { for (let j = 0; j < 6; j++) tuft(x + (j - 3) * 2.4 * s, y, -1.57 + (j - 2.5) * .14, (14 + (j % 3) * 5) * s, 1.4 * s, col, .15); }
+  function ripples(sk, n, col) { c.strokeStyle = col; c.lineWidth = .9; for (let i = 0; i < n; i++) { const x = any(), y = gy(sk), w = 14 + r() * 26; c.beginPath(); c.ellipse(x, y, w, w * .22, 0, 3.4, 6); c.stroke(); } }
+  function wisps(sk, n, col) { for (let i = 0; i < n; i++) yunqi(any(), gy(sk), 5 + r() * 7, r() * TAU, r() < .5 ? 1 : -1, col, 1.3, 2.4); }
+  function sparks(sk, n, col, rad = 1.1) { for (let i = 0; i < n; i++) { c.fillStyle = col; c.beginPath(); c.arc(any(), gy(sk), rad * (.5 + r()), 0, TAU); c.fill(); } }
+  function cracks(sk, n, col, glowCol) { for (let i = 0; i < n; i++) { let x = side(), y = gy(sk); const pts = [[x, y]]; for (let j = 0; j < 4; j++) { x += 6 + r() * 10; y += (r() - .5) * 9; pts.push([x, y]); } if (glowCol) { c.strokeStyle = glowCol; c.lineWidth = 3.4; c.beginPath(); pts.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); } c.strokeStyle = col; c.lineWidth = 1.1; c.beginPath(); pts.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); } }
+  function deadTree(x, yb, s, col) { c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = 2.4 * s; c.beginPath(); c.moveTo(x, yb); c.quadraticCurveTo(x - 2 * s, yb - 14 * s, x + 1 * s, yb - 26 * s); c.stroke(); c.lineWidth = 1.2 * s; for (const [a, l] of [[-.6, 10], [.5, 12], [-.2, 8]]) { c.beginPath(); c.moveTo(x, yb - 16 * s); c.lineTo(x + Math.sin(a) * l * s, yb - 16 * s - Math.cos(a) * l * s); c.stroke(); } }
+  function seaBand(sk, top, bot, foam) { c.fillStyle = lgrad(0, sk - 12, 0, sk + 6, [[0, top], [1, bot]]); c.fillRect(0, sk - 12, W, 18); c.strokeStyle = foam; c.lineWidth = .9; for (let i = 0; i < 9; i++) { const x = r() * W, y = sk - 9 + r() * 12; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 8, y - 2.4, x + 16, y); c.stroke(); } }
+  function shore(sk, col, line) { for (const sd of [-1, 1]) { const x0 = sd < 0 ? -4 : W + 4, y0 = sk + (H - sk) * (.25 + r() * .3); c.fillStyle = col; c.beginPath(); c.moveTo(x0, y0 - 60); c.bezierCurveTo(x0 - sd * 50, y0 - 40, x0 - sd * 60, y0 + 30, x0 - sd * 18, y0 + 70); c.lineTo(x0, y0 + 80); c.closePath(); c.fill(); c.strokeStyle = line; c.lineWidth = 1; c.stroke(); } }
+  // 两边的大件（像戏台两翼，一眼看出是在哪儿）：左右各两三件，越靠下越大；只占边上，正中站人的地方不放
+  function pine(x, yb, s, col) { c.fillStyle = col; c.fillRect(x - 1.4 * s, yb - 14 * s, 2.8 * s, 14 * s); for (let i = 0; i < 4; i++) { const y = yb - 12 * s - i * 9 * s, w = (16 - i * 3) * s; c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x - w * .3, y - 4 * s, x, y - 12 * s); c.quadraticCurveTo(x + w * .3, y - 4 * s, x + w, y); c.closePath(); c.fill(); } }
+  function rock(x, yb, s, top, bot) { c.fillStyle = lgrad(0, yb - 18 * s, 0, yb, [[0, top], [1, bot]]); c.beginPath(); c.moveTo(x - 16 * s, yb); c.bezierCurveTo(x - 18 * s, yb - 10 * s, x - 8 * s, yb - 20 * s, x + 2 * s, yb - 18 * s); c.bezierCurveTo(x + 12 * s, yb - 17 * s, x + 18 * s, yb - 8 * s, x + 16 * s, yb); c.closePath(); c.fill(); c.strokeStyle = 'rgba(255,246,220,.22)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 8 * s, yb - 14 * s); c.quadraticCurveTo(x, yb - 17 * s, x + 7 * s, yb - 13 * s); c.stroke(); }
+  function shard(x, yb, s, col) { for (const [dx, h, a] of [[-5, 22, -.2], [0, 32, 0], [6, 18, .25]]) { c.save(); c.translate(x + dx * s, yb); c.rotate(a); c.fillStyle = lgrad(0, -h * s, 0, 0, [[0, '#ffffff'], [1, col]]); c.beginPath(); c.moveTo(-4 * s, 0); c.lineTo(0, -h * s); c.lineTo(4 * s, 0); c.closePath(); c.fill(); c.restore(); } }
+  function column(x, yb, s, col, glowCol) { for (const [dx, h] of [[-7, 26], [0, 36], [7, 20]]) { c.fillStyle = col; c.fillRect(x + (dx - 3.4) * s, yb - h * s, 6.8 * s, h * s); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x + (dx - 3.4) * s, yb - h * s, 2 * s, h * s); } if (glowCol) glow(x, yb, 22 * s, glowCol); }
+  function kelp(x, yb, s, col) { c.strokeStyle = col; c.lineCap = 'round'; for (let i = 0; i < 4; i++) { c.lineWidth = 2.4 * s; c.beginPath(); c.moveTo(x + i * 4 * s, yb); for (let k = 1; k <= 6; k++) c.lineTo(x + i * 4 * s + Math.sin(k * 1.3 + i) * 4 * s, yb - k * (6 + i) * s); c.stroke(); } }
+  function wings(f) { for (const sd of [0, 1]) for (let i = 0; i < 3; i++) { const t = (i + r() * .4) / 3, y = H * (.42 + t * .56), s = .8 + t * .9, x = sd ? W - 6 - r() * 16 : 6 + r() * 16; f(x, y, s, i); } }
+  // 远处的几样标志
+  function fusang(x, yb) { c.strokeStyle = '#3a2414'; c.lineCap = 'round'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, yb); c.quadraticCurveTo(x + 2, yb - 22, x - 1, yb - 40); c.stroke(); c.lineWidth = 1.4; for (let i = 0; i < 7; i++) { const a = -1.57 + (i - 3) * .42; c.beginPath(); c.moveTo(x, yb - 30); c.quadraticCurveTo(x + Math.cos(a) * 10, yb - 30 + Math.sin(a) * 8, x + Math.cos(a) * 20, yb - 34 + Math.sin(a) * 14); c.stroke(); } for (let i = 0; i < 4; i++) orb(x - 18 + i * 12 + (i % 2) * 3, yb - 46 - (i % 2) * 6 + i * 2, 3.2, 1); }
+  function nineHeads(x, yb, col) { c.strokeStyle = col; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = -1.57 + (i - 4) * .2, L = 26 + (4 - Math.abs(i - 4)) * 3; c.lineWidth = 3.2; c.beginPath(); c.moveTo(x, yb); c.quadraticCurveTo(x + Math.cos(a) * L * .5 + (i % 2 ? 4 : -4), yb + Math.sin(a) * L * .55, x + Math.cos(a) * L, yb + Math.sin(a) * L); c.stroke(); c.fillStyle = col; c.beginPath(); c.ellipse(x + Math.cos(a) * L + 2, yb + Math.sin(a) * L, 3.4, 2.2, a + 1.57, 0, TAU); c.fill(); } }
+  function brokenPeak(x, yb, h, top, bot) { c.fillStyle = lgrad(0, yb - h, 0, yb, [[0, top], [1, bot]]); c.beginPath(); c.moveTo(x - 26, yb); c.bezierCurveTo(x - 16, yb - h * .4, x - 9, yb - h * .8, x - 6, yb - h); c.lineTo(x - 1, yb - h * .9); c.lineTo(x + 3, yb - h * .97); c.lineTo(x + 7, yb - h * .78); c.bezierCurveTo(x + 10, yb - h * .45, x + 18, yb - h * .2, x + 28, yb); c.fill(); c.strokeStyle = 'rgba(239,213,140,.55)'; c.lineWidth = .9; c.stroke(); c.save(); c.translate(x + 20, yb - h * 1.05); c.rotate(.7); c.fillStyle = top; c.beginPath(); c.moveTo(0, -8); c.lineTo(5, 5); c.lineTo(-4, 5); c.closePath(); c.fill(); c.restore(); }
+  function gates(x, yb, col) { c.fillStyle = col; c.fillRect(x - 20, yb - 22, 6, 22); c.fillRect(x + 14, yb - 22, 6, 22); c.fillRect(x - 25, yb - 27, 50, 5); c.fillRect(x - 21, yb - 20, 42, 3); }
+  function banners(sk, cols) { for (let i = 0; i < 6; i++) { const x = 22 + i * (W - 44) / 5, y = sk + 4; c.strokeStyle = '#2a1a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 34); c.stroke(); c.fillStyle = cols[i % cols.length]; c.beginPath(); c.moveTo(x, y - 34); c.lineTo(x + 12, y - 32); c.lineTo(x + 10, y - 18); c.lineTo(x + 12, y - 12); c.lineTo(x, y - 14); c.closePath(); c.fill(); } }
+
+  /* ---------- 主线十五章：天色、地色、地貌照 scene3.js 的 TH；地貌再多分几种 ---------- */
+  function chap(o) {
+    const T = SCN3.TH[o.ci % SCN3.TH.length], sk = H * .26, kind = T[6], dark = kind === 'ghost' || kind === 'swamp', ci = o.ci;
+    sky(sk, T[0], T[1], dark || T[7] === 'moon' ? 30 : 8); orb(W * (.3 + (ci % 3) * .2), sk * .52, T[7] === 'sun' ? 9 : 7, T[7] === 'sun');
+    if (ci === 13) orb(W * .5, sk - 4, 22, 1);   // 大荒东经：日月所出，地平线上一轮大日
+    range(sk + 2, 8, 70, sk * .26, sk * .3, T[4], T[5], dark ? 'rgba(239,213,140,.35)' : null, .55);
+    if (kind === 'sea') seaBand(sk, ha(T[4], .9), ha(T[5], .9), 'rgba(244,251,255,.6)');
+    else range(sk + 3, 7, 80, sk * .16, sk * .22, T[4], T[5], 'rgba(239,213,140,.5)', .9);
+    if (ci === 8) fusang(W * .9, sk + 2);
+    if (ci === 7) nineHeads(W * .88, sk + 2, 'rgba(20,40,34,.8)');
+    if (ci === 14) brokenPeak(W * .9, sk + 3, sk * .7, '#3791b0', '#256a7a');
+    if (ci === 11 || ci === 12) { gates(W * .1, sk + 3, ci === 12 ? 'rgba(10,6,4,.8)' : 'rgba(40,24,70,.75)'); deadTree(W * .92, sk + 3, 1.2, 'rgba(20,12,20,.75)'); }
+    if (ci === 4 || ci === 9) for (let i = 0; i < 12; i++) { const x = r() * W, h = 12 + r() * 14; c.fillStyle = ha(T[5], .85); c.beginPath(); c.moveTo(x - 6, sk + 3); c.lineTo(x, sk + 3 - h); c.lineTo(x + 6, sk + 3); c.fill(); }   // 中山经、海内南经：远处一排林子
+    ground(sk, T[2], T[3], dark ? .25 : .4);
+    if (kind === 'land') { grass(sk, 26, 'rgba(70,90,50,.36)'); stones(sk, 7, 'rgba(90,70,44,.3)'); wings((x, y, s, i) => i % 2 ? rock(x, y, s, ha(T[4], .8), ha(T[5], .9)) : pine(x, y, s, ci === 1 || ci === 14 ? 'rgba(90,40,20,.6)' : 'rgba(28,70,52,.6)')); }
+    if (kind === 'sea') { shore(sk, ha(T[4], .38), 'rgba(244,251,255,.5)'); ripples(sk, 10, 'rgba(255,255,255,.4)'); stones(sk, 5, 'rgba(90,70,44,.25)'); wings((x, y, s) => rock(x, y, s * .9, '#6a6458', '#3a3428')); }
+    if (kind === 'sand') { strokes(sk, 9, 'rgba(124,90,40,.34)'); stones(sk, 6, 'rgba(110,80,40,.28)'); wings((x, y, s, i) => i % 2 ? deadTree(x, y, s * 1.3, 'rgba(70,46,24,.6)') : rock(x, y, s, '#c09850', '#7c5a28')); }
+    if (kind === 'snow') { strokes(sk, 9, 'rgba(255,255,255,.75)', 3); sparks(sk, 26, 'rgba(255,255,255,.75)'); stones(sk, 5, 'rgba(70,90,110,.3)'); wings((x, y, s, i) => i % 2 ? shard(x, y, s, '#9ac0d0') : pine(x, y, s, 'rgba(40,70,80,.6)')); }
+    if (kind === 'swamp') { pools(sk, 8, 'rgba(14,48,40,.55)', 'rgba(160,220,180,.4)'); reeds(sk, 10, 'rgba(30,60,40,.6)'); wings((x, y, s, i) => i % 2 ? deadTree(x, y, s * 1.3, 'rgba(14,30,24,.7)') : reeds0(x, y, s, 'rgba(24,54,36,.7)')); }
+    if (kind === 'ghost') { wisps(sk, 14, ci === 12 ? 'rgba(20,12,8,.4)' : 'rgba(120,100,190,.35)'); sparks(sk, 10, ci === 12 ? 'rgba(200,120,80,.4)' : 'rgba(170,200,255,.45)', 1.6); wings((x, y, s) => deadTree(x, y, s * 1.4, ci === 12 ? 'rgba(10,6,4,.7)' : 'rgba(30,20,50,.7)')); }
+  }
+  /* ---------- 挑战 ---------- */
+  const P = {
+    chap,
+    // 不周山：山顶上打。脚下一片云海，远处几个山尖从云里冒出来，那根折断的天柱在一边；地是青灰的石头，有裂缝。越往上天越黑、星越多
+    tower(o) { const p = o.p || 0, sk = H * .26; sky(sk, p > .5 ? '#04080e' : '#07131d', p > .5 ? '#2a3e5a' : '#16425a', 20 + Math.round(p * 60)); orb(W * .24, sk * .45, 8, 1);
+      range(sk + 2, 6, 60, sk * .3, sk * .3, '#28596a', '#4a8088', null, .7); brokenPeak(W * .9, sk + 4, sk * .9, '#3791b0', '#1f5f52');
+      c.fillStyle = 'rgba(240,236,224,.85)'; for (let i = 0; i < 10; i++) { const x = i * 40 - 10 + r() * 10; c.beginPath(); c.ellipse(x, sk + 2, 30, 7, 0, 0, TAU); c.fill(); }
+      ground(sk, '#a8b4b0', '#5a6a6a', .35); cracks(sk, 12, 'rgba(30,40,44,.45)'); stones(sk, 8, 'rgba(50,64,68,.3)'); wings((x, y, s, i) => i % 2 ? rock(x, y, s, '#8a9a98', '#4a5a5a') : column(x, y, s * .9, 'rgba(70,90,96,.75)')); for (const sd of [0, 1]) for (let i = 0; i < 4; i++) yunduo(sd ? W - 14 - r() * 20 : 14 + r() * 20, sk + 40 + i * (H - sk) / 4, 1.3, 'rgba(250,246,236,.7)', i + sd * 5); },
+    // 归墟：「八纮九野之水、天汉之流，莫不注之，而无增无减焉」。远处一个大漩涡，地是深海底，一圈圈的水纹、海草、气泡
+    abyss() { const sk = H * .26; sky(sk, '#02080c', '#0c3040', 12);
+      c.save(); c.translate(W * .5, sk - 2); c.scale(1, .22); for (let i = 7; i > 0; i--) { c.strokeStyle = `rgba(120,200,220,${.08 + i * .05})`; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, i * 22, 0, TAU); c.stroke(); } c.restore(); glow(W * .5, sk - 2, 40, 'rgba(10,20,30,.9)');
+      ground(sk, '#2a5a64', '#0c2228', .25); ripples(sk, 16, 'rgba(160,220,230,.25)'); reeds(sk, 12, 'rgba(40,110,90,.45)'); sparks(sk, 30, 'rgba(200,240,250,.35)', 1.4); stones(sk, 6, 'rgba(4,16,20,.4)'); wings((x, y, s, i) => i % 2 ? kelp(x, y, s, 'rgba(40,120,96,.55)') : rock(x, y, s, '#1c4a54', '#08181c')); },
+    // 秘境四处：丹穴（火山、熔岩裂缝）、弱水（鸿毛不浮的水，水面上漂着往下沉的羽毛）、雷泽（紫天、远处的雷、沼泽芦苇）、风穴（峡谷、风卷的沙）
+    land(o) { const sk = H * .26, mk = o.mk;
+      if (mk === 'fire') { sky(sk, '#1a0604', '#8a2a10', 6); peak(W * .86, sk + 3, 120, sk * .7, '#3a1408', '#1a0804', 'rgba(240,120,50,.6)'); glow(W * .86, sk - sk * .66, 26, 'rgba(250,130,50,.75)'); range(sk + 3, 7, 70, sk * .14, sk * .18, '#4a1a0c', '#2a0c06', null, .9);
+        ground(sk, '#6a3a24', '#2a1410', .3); cracks(sk, 16, 'rgba(30,10,4,.7)', 'rgba(250,120,40,.55)'); sparks(sk, 24, 'rgba(255,170,80,.6)', 1.2); stones(sk, 6, 'rgba(20,8,4,.45)'); wings((x, y, s) => column(x, y, s, 'rgba(34,14,8,.85)', 'rgba(250,120,40,.35)')); }
+      else if (mk === 'ice') { sky(sk, '#1a3040', '#a8c8d8', 0); range(sk + 2, 7, 70, sk * .2, sk * .2, '#e8f2f4', '#9ab8c8', 'rgba(255,255,255,.6)', .8); seaBand(sk, 'rgba(170,210,226,.9)', 'rgba(120,170,196,.9)', 'rgba(255,255,255,.7)');
+        ground(sk, '#cfe2ea', '#7ea4b8', .3); ripples(sk, 18, 'rgba(255,255,255,.5)'); cracks(sk, 8, 'rgba(255,255,255,.65)'); for (let i = 0; i < 9; i++) { const x = side(), y = gy(sk); c.save(); c.translate(x, y); c.rotate(r() * 3); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(0, 0, 1.6, 6, 0, 0, TAU); c.fill(); c.restore(); } wings((x, y, s) => shard(x, y, s, '#8ab4c8')); }
+      else if (mk === 'thunder') { sky(sk, '#0c0818', '#4a3a7a', 10); range(sk + 2, 7, 70, sk * .2, sk * .2, '#2a2048', '#1a1430', 'rgba(200,184,255,.35)', .9);
+        for (const x of [W * .2, W * .66]) { c.strokeStyle = 'rgba(220,210,255,.8)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 6, sk * .3); c.lineTo(x - 4, sk * .5); c.lineTo(x + 5, sk * .8); c.stroke(); glow(x + 5, sk * .8, 14, 'rgba(200,184,255,.4)'); }
+        ground(sk, '#6a6a5a', '#2a2a30', .3); pools(sk, 9, 'rgba(40,30,70,.45)', 'rgba(200,184,255,.35)'); reeds(sk, 12, 'rgba(40,50,40,.55)'); wings((x, y, s, i) => i % 2 ? deadTree(x, y, s * 1.3, 'rgba(30,24,50,.75)') : reeds0(x, y, s, 'rgba(40,50,40,.7)')); }
+      else { sky(sk, '#3a2410', '#c8a060', 0); for (const sd of [-1, 1]) { const x0 = sd < 0 ? 0 : W; c.fillStyle = lgrad(0, 0, 0, sk + 10, [[0, '#7a4a20'], [1, '#4a2c14']]); c.beginPath(); c.moveTo(x0, 0); c.lineTo(x0 - sd * 70, sk * .3); c.lineTo(x0 - sd * 50, sk * .6); c.lineTo(x0 - sd * 80, sk + 4); c.lineTo(x0, sk + 4); c.closePath(); c.fill(); }
+        ground(sk, '#d8b480', '#8a6034', .35); for (let i = 0; i < 12; i++) yunqi(any(), gy(sk), 7 + r() * 8, r() * TAU, r() < .5 ? 1 : -1, 'rgba(120,80,30,.32)', 1.4, 3); strokes(sk, 7, 'rgba(255,244,220,.4)', 2, 120); wings((x, y, s) => rock(x, y, s * 1.1, '#a8784a', '#5a3818')); }
+      if (o.hell) hell(); },
+    // 相柳之渊：九首蛇身，「其所歍所尼，即为源泽」。远处九个蛇头的影子，地是一汪汪毒水、白骨
+    soul() { const sk = H * .26; sky(sk, '#040c08', '#1c4a34', 16); orb(W * .2, sk * .45, 7, 0); nineHeads(W * .88, sk + 4, 'rgba(10,26,20,.85)'); range(sk + 3, 7, 70, sk * .12, sk * .14, '#163a2c', '#0c2018', null, .9);
+      ground(sk, '#5a7a5a', '#1c3024', .25); pools(sk, 11, 'rgba(80,140,60,.45)', 'rgba(200,250,170,.4)'); for (let i = 0; i < 8; i++) { const x = side(), y = gy(sk); c.strokeStyle = 'rgba(240,236,220,.45)'; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 5, y); c.lineTo(x + 5, y - 2); c.stroke(); } reeds(sk, 8, 'rgba(20,40,24,.55)'); wings((x, y, s, i) => i % 2 ? deadTree(x, y, s * 1.3, 'rgba(10,26,16,.75)') : reeds0(x, y, s, 'rgba(30,60,30,.7)')); },
+    // 讨伐凶神：一片打过仗的野地，天是红的，远处几股烟；地上插着断戟、倒着旗
+    raid() { const sk = H * .26; sky(sk, '#1a0604', '#a04020', 0); orb(W * .7, sk * .55, 14, 1); for (const x of [W * .15, W * .42, W * .9]) for (let i = 0; i < 5; i++) glow(x + Math.sin(i) * 6, sk - i * 12, 14 + i * 2, 'rgba(40,24,20,.35)'); range(sk + 3, 8, 70, sk * .16, sk * .2, '#3a1a10', '#1a0c08', null, .9);
+      ground(sk, '#8a6a48', '#3a2418', .35); cracks(sk, 8, 'rgba(30,16,8,.45)'); for (let i = 0; i < 9; i++) { const x = side(), y = gy(sk), a = -1.57 + (r() - .5) * .9; c.strokeStyle = 'rgba(40,24,14,.6)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22); c.stroke(); if (r() < .4) { c.fillStyle = 'rgba(150,40,24,.5)'; c.beginPath(); c.moveTo(x + Math.cos(a) * 22, y + Math.sin(a) * 22); c.lineTo(x + Math.cos(a) * 22 + 9, y + Math.sin(a) * 22 + 3); c.lineTo(x + Math.cos(a) * 14 + 8, y + Math.sin(a) * 14 + 4); c.fill(); } } wings((x, y, s) => rock(x, y, s, '#5a3a28', '#2a1a10')); },
+    // 演武场：铺石的台子，后面一排旗、两面鼓
+    arena() { const sk = H * .26; sky(sk, '#16303e', '#6aa0b0', 0); range(sk - 6, 7, 70, sk * .2, sk * .2, '#2f7f6a', '#1c4f43', null, .6); c.fillStyle = '#6a2818'; c.fillRect(0, sk - 6, W, 10); banners(sk - 4, ['#b8321f', '#d8a23c', '#1f6480']);
+      for (const x of [W * .1, W * .9]) { c.fillStyle = '#7a2414'; c.beginPath(); c.ellipse(x, sk - 4, 12, 9, 0, 0, TAU); c.fill(); c.strokeStyle = '#e8c860'; c.lineWidth = 1.2; c.stroke(); }
+      ground(sk, '#c8b494', '#7a6448', .3); c.strokeStyle = 'rgba(60,40,24,.3)'; c.lineWidth = 1; for (let i = 1; i < 9; i++) { const y = sk + (H - sk) * (i / 9); c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(W / 2 + i * 26, sk); c.lineTo(W / 2 + i * 70, H); c.stroke(); } wings((x, y, s, i) => { if (i === 1) { c.fillStyle = '#7a2414'; c.beginPath(); c.ellipse(x, y - 8 * s, 10 * s, 8 * s, 0, 0, TAU); c.fill(); c.strokeStyle = '#e8c860'; c.lineWidth = 1.2; c.stroke(); } else rock(x, y, s, '#9a8468', '#5a4830'); }); },
+    // 山海游：走在半路上。远山一层层淡下去，两边一条河，地上一条小路的虚线
+    rogue() { const sk = H * .26; sky(sk, '#1a2a30', '#d8b890', 0); orb(W * .5, sk * .6, 10, 1); range(sk - 4, 8, 70, sk * .3, sk * .3, 'rgba(90,120,120,.6)', 'rgba(130,150,140,.6)', null, 1); range(sk + 3, 7, 80, sk * .2, sk * .24, '#4a7a6a', '#2f5a4a', 'rgba(239,213,140,.4)', .9);
+      ground(sk, '#d8c8a0', '#9a8458', .4); shore(sk, 'rgba(75,159,189,.35)', 'rgba(244,251,255,.5)'); grass(sk, 22, 'rgba(70,90,50,.3)'); c.setLineDash([4, 4]); c.strokeStyle = 'rgba(60,40,24,.35)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(W * .1, H); c.bezierCurveTo(W * .3, H * .7, W * .7, H * .5, W * .9, sk); c.stroke(); c.setLineDash([]); wings((x, y, s, i) => i % 2 ? pine(x, y, s, 'rgba(40,80,60,.6)') : rock(x, y, s, '#8a8a6a', '#4a4a34')); },
+  };
+  // 炼狱：整张罩一层暗红，飘着火星
+  function hell() { c.fillStyle = lgrad(0, 0, 0, H, [[0, 'rgba(96,12,6,.55)'], [.5, 'rgba(52,9,5,.45)'], [1, 'rgba(18,5,3,.6)']]); c.fillRect(0, 0, W, H); for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(${240 - (i % 3) * 20},${120 + (i % 4) * 22},60,${.3 + r() * .4})`; c.beginPath(); c.arc(r() * W, r() * H, .6 + r() * 1.2, 0, TAU); c.fill(); } }
+  function paint(sc, w, h) { W = w; H = h; sc = sc || { k: 'chap', ci: 0 }; r = rng(((sc.ci || 0) + 1) * 97 + (sc.k || '').length * 13); (P[sc.k] || chap)(sc); if (sc.hell && sc.k !== 'land') hell(); }
+  return { paint };
 })();
 
 /* ===== soului.js ===== */
@@ -5678,7 +5840,7 @@ function chalArena() { const A = S.arena, t = arenaTier(A.r), nx = ARENA_T[t + 1
 
 /* ---------- 山海游：一趟十二场，气血带着走，每赢一场三选一拿个加持；谁倒下了这一趟就不能再上 ---------- */
 const ROGUE_OPEN = 50, ROGUE_N = 12, ROGUE_K = [.7, .75, .8, .95, .85, .9, .95, 1.1, 1, 1.05, 1.1, 1.25];
-const ROGUE_M = [.9, 1.5, 1.63, 2.29, 3.96, 4.4, 4.48, 6.55, 7.36, 9.56, 9.31, 9.39, 8.85, 9.26, 10.28];   // 出发时打完了第几章，妖物就按哪一格的倍数。tools/sim9.js rcal 量的：只靠上阵的六只，平均能走到第八九场
+const ROGUE_M = [.9, 1.65, 1.85, 2.09, 3.74, 4.72, 4.58, 5.44, 5.91, 8.22, 10.58, 9.74, 8.18, 9.29, 10.69];   // 出发时打完了第几章，妖物就按哪一格的倍数。tools/sim9.js rcal 量的：只靠上阵的六只，平均能走到第八九场
 const BLESS = { atk: ['锐', '攻击 +15%'], hp: ['厚', '气血上限 +20%'], spd: ['疾', '速度 +8%'], crit: ['狠', '暴击 +12%'], cdmg: ['裂', '暴击伤害 +30%'], def: ['坚', '防御 +30%'], rage: ['怒', '每次放完大招多留 20 怒气'], sh: ['护', '开场身上一层盾，顶气血的一成半'], regen: ['养', '每打赢一场，活着的回一成半气血'], heal: ['愈', '马上：活着的回四成气血'], rev: ['苏', '马上：倒下的都站起来，带四成气血'] };
 function rogueNew() { S.rogue = { day: S.day, node: 0, seed: Math.floor(Math.random() * 1e9), hp: {}, bl: [], pick: null, over: 0, team: S.team.map(t => ({ ...t })), p: S.main / 10, lv: S.lv }; save3(); }
 const rogueBl = () => { const b = { atk: 0, hp: 0, spd: 0, crit: 0, cdmg: 0, def: 0, rage: 0, sh: 0, regen: 0 }, V = { atk: .15, hp: .2, spd: .08, crit: .12, cdmg: .3, def: .3, rage: 20, sh: .15, regen: .15 }; for (const k of S.rogue.bl) if (k in b) b[k] += V[k]; return b; };
@@ -5760,7 +5922,7 @@ function pageHome(m) {
 function pageBeast(m) {
   if (BTAB === 'soul' && S.main >= SOUL_OPEN) return pageSouls(m);
   const ks = POOL3.slice().sort((a, b) => (S.own[b] ? 1e9 + power3(b) : BK[b].r) - (S.own[a] ? 1e9 + power3(a) : BK[a].r));
-  m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length}</small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>${HELL_ON && MAT_K.some(k => S.land[k] >= 10 || S.rare[k] > 0) ? `<div class="matrow rr">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${RARE_N[k]} ${S.rare[k]}</span>`).join('')}</div>` : ''}
+  m.innerHTML = `<div class="page">${beastSeg()}<div class="h1">异兽 <small>收了 ${Object.keys(S.own).length} / ${POOL3.length} · <b class="fanb">凡品图鉴 全队 +${(fanBonus() * 100).toFixed(1).replace(/\.0$/, '')}%</b></small></div><div class="matrow">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${MAT_N[k]} ${S.mats[k]}</span>`).join('')}</div>${HELL_ON && MAT_K.some(k => S.land[k] >= 10 || S.rare[k] > 0) ? `<div class="matrow rr">${MAT_K.map(k => `<span><i style="background:${MAT_C[k]}"></i>${RARE_N[k]} ${S.rare[k]}</span>`).join('')}</div>` : ''}
     <div class="cards">${ks.map(k => { const o = S.own[k]; return `<button class="card r${BK[k].r}${o ? '' : ' no'}" data-card="${k}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})" aria-label="${BK[k].n}">${o ? `<i class="adv">${dots(o.adv)}</i>${canAdv(k) ? '<i class="dot"></i>' : ''}` : '<i class="lk">未得</i>'}</button>`; }).join('')}</div></div>`;
 }
 // 卡详情里的羁绊：神品——它那一套的五只队友（有的亮着、没有的灰着，点了看那一只）和加多少；队友——它在哪几套里帮哪只神品
@@ -5772,7 +5934,7 @@ function bondHTML(k) {
 let CARDY = null;   // 从一只的详情点进御魂再回来，停回原来翻到的地方
 function openCard(k) {
   const b = BK[k], kit = KITS[k], ty = TYPES[kit.ty], o = !b.foe && S.own[k], st = gridStats({ k, lv: S.lv, adv: o ? o.adv : 0, gear: o ? gearOf(k) : null }), nd = o && advNeed(k);
-  const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
+  const adv = o ? `<div class="advb"><div class="advi"><b>${ADV_N[o.adv]}</b> <span>${dots(o.adv)}</span><p>${nd ? '下一阶：' + ADV_D[o.adv] : '已经到顶了'}</p>${b.r === 0 ? `<p class="fanp">凡品图鉴：凡品每进一阶，我方全队攻击、气血永久 +0.1%（现在 +${(fanBonus() * 100).toFixed(1).replace(/\.0$/, '')}%）</p>` : ''}${nd ? `<p class="cost">契印 ${o.yin}/${nd.yin}　${MAT_N[nd.mk]} ${S.mats[nd.mk]}/${nd.mat}</p>` : ''}</div>${nd ? `<div class="advbt"><button class="btn red" data-a="adv" data-k="${k}" ${canAdv(k) ? '' : 'disabled'}>进阶</button><button class="hb" data-a="yin" data-k="${k}" ${S.hun >= nd.hun ? '' : 'disabled'}>${nd.hun} 魂换一枚契印</button></div>` : ''}</div>` : b.foe ? '' : '<div class="advb"><div class="advi"><p>还没收到。去召唤，或者打过首领关。</p></div></div>';
   $('#sheet').innerHTML = `<div class="sh"><div class="hd"><div class="card r${b.r}" style="background-image:url(${cardURL3(k, { aw: o && o.adv >= 5 })})"></div><div class="inf"><h2>${b.n}</h2><div class="py">${b.py || (b.foe ? '妖物' : '')}</div>${o ? `<div class="pw">战斗力<b>${fmt(power3(k))}</b></div>` : ''}
     <div class="tags"><span style="background:${ty[2]}">${ty[1]}</span>${b.foe ? '' : `<span class="rr${b.r}">${RAR_N[b.r]}品</span>`}<span>${JING[b.jing] || b.jing}</span></div><div class="jw">${b.yuan}</div></div></div>
     <div class="bd"><div class="st3 s6"><span>气血<b>${fmt(st.hp)}</b></span><span>攻击<b>${fmt(st.atk)}</b></span><span>防御<b>${fmt(st.def)}</b></span><span>速度<b>${st.spd}</b></span><span>暴击<b>${pct(Math.min(1, st.crit))}</b></span><span>暴伤<b>${pct(st.cdmg)}</b></span></div>${adv}${o ? soulBlock(k) : ''}
@@ -5805,12 +5967,12 @@ function pageGacha(m) {
     else for (const [k, dx, rot] of CORES.map((k, i) => [k, (i - (CORES.length - 1) / 2) * Math.min(cw * (CORES.length > 4 ? .52 : .8), (w - 12 - cw) / (CORES.length - 1)), (i - (CORES.length - 1) / 2) * .07])) { c.save(); c.translate(w / 2 + dx, h * .44); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; c.drawImage(cardCanvas3(k), -cw / 2, -ch / 2, cw, ch); c.restore(); } });
 }
 const CORES = Object.keys(G3.godW);
-// 自选池挑哪一只：神品七张、仙品十张都摆出来，点哪张就是哪张（不用再点确定），底下写它是哪一套的核心、还是通用
+// 自选池挑哪一只：神品九张、仙品十张都摆出来，点哪张就是哪张（不用再点确定），底下写它是哪一套的核心、还是通用
 function openPick() {
-  const up = upNow(), tag = k => { const p = PRESETS.find(x => x.god === k); return p ? p.n : BOND_WILD.includes(k) ? '通用' : ''; };
+  const up = upNow(), tag = k => { const p = PRESETS.find(x => x.god === k) || (BK[k].r === 3 && !BOND_WILD.includes(k) && PRESETS.find(x => x.team.some(t => t.k === k))); return p ? p.n : BOND_WILD.includes(k) ? '通用' : ''; };   // 鸩不是核心，写它在哪一套
   const cd = k => { const on = k === up.god || k === up.xian; return `<button class="pk${on ? ' on' : ''}" data-a="pick" data-k="${k}"><img src="${cardURL3(k)}" alt="${BK[k].n}">${S.own[k] ? '' : '<i>未得</i>'}<small>${tag(k) || (on ? '选中' : '&nbsp;')}</small></button>`; };
   $('#sheet').innerHTML = `<div class="sh"><div class="bd" style="padding-top:14px"><div class="h1">自选</div>
-    <p class="pkh"><b>神品</b>抽到神品，一半是选的这只</p><div class="pkg g4">${PICK_G().map(cd).join('')}</div>
+    <p class="pkh"><b>神品</b>抽到神品，一半是选的这只</p><div class="pkg g5">${PICK_G().map(cd).join('')}</div>
     <p class="pkh"><b>仙品</b>抽到仙品，一半是选的这只</p><div class="pkg g5">${PICK_X().map(cd).join('')}</div></div><button class="x" data-a="close">就这样</button></div>`;
   $('#sheet').classList.add('on');
 }
@@ -5935,9 +6097,12 @@ const MODES = {
 const rewHTML = o => { const bits = [o.exp ? `经验 +${o.exp}` : '', o.fu ? `灵符 +${o.fu}` : '', o.hun ? `兽魂 +${o.hun}` : '', o.yu ? `玉屑 +${o.yu}` : '', matsTxt(o.mats), rareTxt(o.rare)].filter(Boolean); return `<p class="rw">${o.first === false ? '重打 · ' : ''}${bits.join('　')}</p>${o.souls && o.souls.length ? `<div class="scg rwso">${o.souls.map(p => soulCard(p)).join('')}</div>` : ''}${o.ups && o.ups.length ? `<p class="rw up">契主升到 ${S.lv} 级</p>` : ''}${o.gift ? `<p class="rw up">${BK[o.gift].n}来投，立了契</p>` : ''}`; };
 const AUTO_N = { tower: ['自动爬塔', '爬了', '层'], abyss: ['自动下潜', '下了', '重'], main: ['连推', '推了', '关'], mainh: ['连推', '推了', '关'] };
 const autoSum = () => `<p class="rw up">这一趟${AUTO_N[AUTO.mode][1]} ${AUTO.n} ${AUTO_N[AUTO.mode][2]}：灵符 +${AUTO.fu}${AUTO.yu ? '　玉屑 +' + AUTO.yu : ''}${AUTO.souls ? '　御魂 ' + AUTO.souls + ' 件' : ''}</p>`;
+// 战场画哪儿（bg3.js）：主线、主线炼狱照章；悬赏照打到的那一章；秘境、秘境炼狱照哪一处
+const sceneOf = (mode, st) => mode === 'main' || mode === 'mainh' ? { k: 'chap', ci: st.ci, hell: mode === 'mainh' ? 1 : 0 } : mode === 'tower' ? { k: 'tower', p: Math.min(1, st.f / TOWER_N) } : mode === 'abyss' ? { k: 'abyss' } : mode === 'land' || mode === 'hell' ? { k: 'land', mk: st.mk, hell: mode === 'hell' ? 1 : 0 } : mode === 'soul' || mode === 'raid' || mode === 'arena' || mode === 'rogue' ? { k: mode } : { k: 'chap', ci: Math.min(14, Math.floor(Math.max(0, S.main - 1) / 10)) };
 function startFight() {
   const { mode, st } = BZ, M = MODES[mode]; let ending = null; if (AUTO && AUTO.mode !== mode) AUTO = null; clearTimeout(AUTOT); if (mode === 'main' || mode === 'mainh') { MSEL = -1; CHV = st.ci; MH = mode === 'mainh' ? 1 : 0; }
   const after = f => { if (ending != null) { const ci = ending; ending = null; BZ = null; render(); say(CH3[ci].endSay, f === 'next' && S.main < MAIN_N ? () => enter('main', mainStage(S.main), 1) : null); return true; } };
+  st.scene = sceneOf(mode, st);
   MUS = st.hell || st.env ? 'hell' : st.team.some(s => s.boss) ? 'boss' : 'battle';   // 炼狱（主线的、秘境的）放《炼狱》
   FIGHT3.open(TM().map(mode === 'rogue' ? rogueSpec : spec3), st, {
     auto: AUTO,

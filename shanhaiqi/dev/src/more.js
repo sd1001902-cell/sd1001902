@@ -1,5 +1,5 @@
 // 几只核心的倍数统一放这里（量出来的，见 tools/core18.js；工具里可以临时改了再量）。sun、sunUlt、fen：金乌补的一下、大招每个日、分日打一排；zr、boom：祝融几招整体乘几、引爆时每回合的火是祝融攻击的几成；yl、kui：应龙、夔几招整体乘几；lei、storm、leiUlt、lk：雷兽还手的一下、雷暴里还手乘几、大招劈全场、普攻乘几；lhurt、lsh：雷兽自己受的伤害乘几、鸣鼓的盾是气血的几成
-const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: .7, boom: 4, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3, bsk: .8, bmax: 5, bbk: .5, bhs: 1, bh: .04, bhit: 1, bgrow: 0, sfk: 0, badv: .6, b0: 2};   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
+const TUNE = { zd: 1, zdP: .45, zdL: .05, zdC: 99, zdx: 1.5, sun: .36, sunUlt: 1.2, fen: .9, zr: .7, boom: 4, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3, bsk: .8, bmax: 5, bbk: .5, bhs: 1, bh: .04, bhit: 1, bgrow: 0, sfk: 0, badv: .6, b0: 2};   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
 /* ================= 后加的异兽：名录、类型、天赋、三个招；后加的流派 ================= */
 function addBeast(b, kit) { BEASTS.push({ role: '', m: {}, mv: [], aw: '', ...b }); BK[b.k] = BEASTS[BEASTS.length - 1]; BK[b.k].i = BEASTS.length - 1; KITS[b.k] = kit; }
 addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: 'ice', jing: '大荒东经', zz: '龙身有翼', yuan: '大荒东北隅中，有山名曰凶犁土丘。应龙处南极，杀蚩尤与夸父，不得复上，故下数旱。旱而为应龙之状，乃得大雨。' },
@@ -44,6 +44,17 @@ addBeast({ k: 'leishou', n: '雷兽', py: 'léi shòu', r: 2, spd: 92, mat: 'thu
     mv: [{ n: '雷击', sh: 'one', get mul() { return 1.1 * TUNE.lk; }, d: '一道雷劈在正对面那一列最前面的身上。' },
       { n: '鸣鼓', sh: 'self', cd: 3, d: '擂响肚子上的鼓：自己嘲讽两回合，身上一层厚盾。敌人的单体招式都打它，打它的每一下都要挨雷。', ok: (X, u) => !u.st.taunt, fx(X, u) { X.addSt(u, u, 'taunt', 2); X.shield(u, u, u.maxhp * TUNE.lsh); } },
       { n: '雷泽', sh: 'all', d: '雷泽翻起来：雷劈遍敌方全体，再开两回合雷暴（还手的雷重三倍、连旁边的一起劈）。开场就能放。', fx(X, u, ts) { for (const d of ts) X.hit(u, d, TUNE.leiUlt, { ult: 1 }); X.addSt(u, u, 'storm', 3); } }] });
+// 鸩：第九只神品，射，长风（用户 12-08：「再做一只持续伤害的神级式神，配合灼烧持续伤害流派」，两个方案里挑了「鸩·毒」。火神品已经两只，用户说过火的太多，所以不做火的）。
+// 《中山经》女几之山「其鸟多鸩」；郭璞注：鸩大如雕，紫绿色，长颈赤喙，食蝮蛇头。
+// 打法：给敌人上鸩毒（能叠层：刚抽到三层、二阶四层、四阶五层），每回合按鸩的攻击、再加「敌人已经少掉的气血」的五分烧一口，乘层数——敌人越残血越疼，专磨首领。
+// 灼烧那一套里鸩顶掉肥遗（tools 里量的，/tmp/zv.js 的 c 阵）：四档 一群 13.8 16.4 25.3 30.1、首领 6.6 8.6 13.5 28.5；原来那一套一群 14.8 17.8 26.6 29.1、首领 5.2 6.7 11.2 21.4（同一回量的别的六套：一群 9.4～11.4、11.6～13.9、16.9～22.0、25.7～35.3，首领 4.7～8.3、5.7～11.1、8.7～16.3、18.4～30.6）。首领拉到中上，一群还是偏强（原来就最强）
+// 天赋「毒火」：敌人身上又有火又有毒，火和毒每回合都多烧五成（grid.js 的 dotX），和祝融那套火叠着用。大招「鸩酒」开场就能放：全场各上两层毒，再把身上的火和毒当场各烧一口
+addBeast({ k: 'zhen', n: '鸩', py: 'zhèn', r: 2, spd: 104, mat: 'wind', jing: '中山经', zz: '紫绿色，长颈赤喙', yuan: '女几之山，其上多玉，其下多黄金，其兽多豹虎，多闾麋麖麂，其鸟多白鷮，多翟，多鸩。（郭璞注：鸩大如雕，紫绿色，长颈赤喙，食蝮蛇头。）' },
+  { ty: 'she', spd: 104, tal: { n: '毒火', d: '鸩上的毒能叠（刚抽到三层，二阶四层，四阶五层），每层每回合烧一口：按鸩的攻击，再加敌人已经少掉的气血的五分——越残血越疼。敌人身上又有火又有毒，火和毒每回合都多烧五成。技能「啄」每升一级毒重 8%，二阶起毒重两成半。',
+      duX: u => (1 + .08 * ((u.sl && u.sl[0]) || 0)) * (u.adv >= 2 ? 1.25 : 1) },
+    mv: [{ n: '啄', sh: 'one', get mul() { return .95 * TUNE.zd; }, add: { du: 3 }, d: '长颈一探，红嘴啄在正对面那一列最前面的身上，上一层鸩毒。' },
+      { n: '落羽', sh: 'row', cd: 2, d: '振翅抖落一排毒羽：一排都受伤、上一层鸩毒；身上已经着火的，再多上一层。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .6 * TUNE.zd); X.addSt(u, d, 'du', 3); if (d.st.burn) X.addSt(u, d, 'du', 3); } } },
+      { n: '鸩酒', sh: 'all', d: '把毒羽浸的酒泼向对面：敌方全体受伤、各上两层鸩毒，再把身上的火和毒当场各烧一口。开场就能放。', fx(X, u, ts) { for (const d of ts) { X.hit(u, d, .55 * TUNE.zd, { ult: 1 }); X.addSt(u, d, 'du', 3); X.addSt(u, d, 'du', 3); } for (const d of ts) { if (d.alive && d.st.burn) X.burnTick(d); if (d.alive && d.st.du) X.duTick(d); } } }] });
 /* ---------- 第二批：英招、朱厌、夫诸、文鳐鱼、当康、白猿、葱聋、长右 ---------- */
 addBeast({ k: 'yingzhao', n: '英招', py: 'yīng sháo', r: 2, spd: 126, mat: 'wind', jing: '西山经', zz: '马身虎文，鸟翼', yuan: '槐江之山，实惟帝之平圃，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海，其音如榴。' },
   { ty: 'xi', spd: 126, tal: { n: '徇于四海', d: '开场抢先出手；每打倒一个，马上再动一次。', start(X, u) { u.av *= .25; }, kill(X, u) { u.f.again = 1; } },
@@ -249,8 +260,8 @@ addBeast({ k: 'congcong', n: '从从', py: 'cóng cóng', r: 0, spd: 122, mat: '
       { n: '绕', sh: 'one', cd: 2, mul: 1.3, add: { down: 2 }, d: '绕着正对面的咬一圈，攻击降低。' },
       { n: '追', sh: 'low', mul: 2.1, d: '追着血最少的咬。' }] });
 
-/* ---------- 品级：凡、灵、仙、神。神品八只：三战（穷奇、夔、雷兽）、两射（烛龙、金乌）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
-const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'leishou', 'luwu', 'fenghuang', 'dijiang'];
+/* ---------- 品级：凡、灵、仙、神。神品九只：三战（穷奇、夔、雷兽）、三射（烛龙、金乌、鸩）、一盾（陆吾）、两辅（凤皇、帝江）。其余原来的神品都是仙品 ---------- */
+const GODS = ['qiongqi', 'kui', 'zhulong', 'jinwu', 'leishou', 'zhen', 'luwu', 'fenghuang', 'dijiang'];
 for (const k of GODS) BK[k].r = 3;
 /* ---------- 流派：六套，一套一个核心，其余五只都是来帮它的。
    用户 12-07 定的：防御、辅助的三只神品（陆吾、凤皇、帝江）本来就是帮别人的，不带流派，是通用的；
@@ -262,7 +273,7 @@ PRESETS.push(
   { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['suanyu', 'guanguan', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
   { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
   { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：开场带满九个日，第一手就十个日一起砸；之后队友每出一次手，太阳跟着补一下，身上再攒一个日。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
-  { n: '灼烧', god: 'zhurong', d: '核心祝融，火越烧越旺：祝融在，我方点的火能一层层叠上去，每层每回合都烧；肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火按层数一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
+  { n: '灼烧', god: 'zhurong', d: '核心祝融，火越烧越旺：祝融在，我方点的火能一层层叠上去，每层每回合都烧；神品鸩给对面上毒，敌人越残血毒越疼，又有火又有毒的两样都多烧五成，专磨首领；毕方让火蔓延，祝融的大招把身上的火按层数一口气引爆；朱厌加攻，当康、旋龟顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'zhen', 'bifang']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
   { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } },
   { n: '雷鼓', god: 'leishou', d: '核心雷兽，挨打还手：我方谁挨打，雷就劈回出手的那只，大招开两回合雷暴。当康嘲讽、豪彘一身硬毛，挨打还带反伤；武罗让对面破甲，酸与压低对面的攻击，九尾狐魅惑一只', team: T6(['dangkang', 'leishou', 'haozhi'], ['wuluo', 'suanyu', 'jiuwei']), sup: { luwu: 'haozhi', fenghuang: 'jiuwei', dijiang: 'suanyu' } });
 // 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉

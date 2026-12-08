@@ -218,5 +218,5 @@ const SCN3 = (() => {
     onC(g, () => { c.save(); P[k](o); c.restore(); c.globalAlpha = .1; c.drawImage(silk(), 0, 0, w, h); c.globalAlpha = 1; });
     return cache[key] = cv.toDataURL('image/jpeg', .9);
   }
-  return { url, clear() { for (const q in cache) delete cache[q]; } };
+  return { url, TH, clear() { for (const q in cache) delete cache[q]; } };
 })();

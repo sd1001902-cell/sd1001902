@@ -26,15 +26,7 @@ const FIGHT3 = (() => {
 
   function paintBg() {
     const [b, q] = mkCv(W, H, K); onC(q, () => {
-      c.fillStyle = lgrad(0, 0, 0, H * .2, [[0, '#0d2230'], [1, '#2a6a80']]); c.fillRect(0, 0, W, H * .2);
-      const r = rng(9), G = 'rgba(239,213,140,.8)';
-      const pk = (x, yb, w, h, top, bot, line) => { c.fillStyle = lgrad(0, yb - h, 0, yb, [[0, top], [1, bot]]); c.beginPath(); c.moveTo(x - w / 2, yb); c.bezierCurveTo(x - w * .3, yb - h * .35, x - w * .1, yb - h * .75, x, yb - h); c.bezierCurveTo(x + w * .09, yb - h * .8, x + w * .32, yb - h * .4, x + w / 2, yb); c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 1; c.stroke(); } };
-      for (let i = 0; i < 7; i++) pk(i * 60 + r() * 20, H * .2, 100, H * (.07 + r() * .05), '#2c6274', '#4a8088');
-      for (let i = 0; i < 6; i++) pk(i * 72 + 10 + r() * 16, H * .215, 110, H * (.06 + r() * .07), '#2f86a6', '#2f7f6a', G);
-      c.fillStyle = lgrad(0, H * .2, 0, H, [[0, '#dcc596'], [.45, '#c2a570'], [1, '#8c6f44']]); c.fillRect(0, H * .205, W, H);
-      c.globalAlpha = .4; c.drawImage(silkTex(360, 360, 4, 'rgba(0,0,0,0)'), 0, H * .2, W, H * .8); c.globalAlpha = 1;
-      c.fillStyle = lgrad(0, H * .2, 0, H * .29, [[0, 'rgba(244,236,217,.75)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, H * .2, W, H * .1);
-      for (let i = 0; i < 46; i++) { const x = r() * W, y = H * (.26 + r() * .72); tuft(x, y, -1.4 - r() * .4, 5 + r() * 5, 1.6, 'rgba(70,90,50,.32)', .3); }
+      BG3.paint(foe && foe.scene, W, H);   // 在哪儿打画哪儿（bg3.js）：主线各章、不周山、归墟、秘境四处、相柳之渊、讨伐、演武场、山海游；炼狱罩一层暗红
       for (const side of [0, 1]) for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) { const [x, y] = pos(side, row, col); c.fillStyle = side ? 'rgba(150,40,24,.08)' : 'rgba(31,100,128,.08)'; c.strokeStyle = side ? 'rgba(124,32,20,.3)' : 'rgba(22,66,86,.3)'; c.lineWidth = 1; c.setLineDash([3, 4]); rrect(c, x - CWd / 2, y - 30 - CHt / 2, CWd, CHt, CWd * .05); c.fill(); c.stroke(); c.setLineDash([]); }
       for (const [x, y, s, sd] of [[24, H * .4, 1.3, 1], [W - 20, H * .3, 1.1, 2], [20, H * .76, 1.4, 3], [W - 24, H * .93, 1.5, 4]]) yunduo(x, y, s, 'rgba(250,244,226,.8)', sd);
       const ly = MIDY; c.fillStyle = lgrad(0, ly - 16, 0, ly + 16, [[0, 'rgba(244,236,217,0)'], [.5, 'rgba(244,236,217,.5)'], [1, 'rgba(244,236,217,0)']]); c.fillRect(0, ly - 16, W, 32);
@@ -261,6 +253,10 @@ const FIGHT3 = (() => {
   function fxBolt(x, y, s = 1, delay = 0, col = '#f4fbff') { const D = .34 + delay, sd = Math.random() * 999 | 0; fx(D, u => { const q = (u * D - delay) / .34; if (q <= 0) return; const r = rng(sd), x0 = x + (r() - .5) * 70, p = [[x0, y - 320]]; for (let i = 1; i < 8; i++) p.push([lerp(x0, x, i / 8) + (r() - .5) * 34, lerp(y - 320, y, i / 8)]); p.push([x, y]);
     c.globalAlpha = q < .3 ? 1 : 1 - (q - .3) / .7; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) c.lineTo(p[i][0], p[i][1]); c.strokeStyle = 'rgba(150,185,255,.7)'; c.lineWidth = 9 * s; c.stroke(); c.strokeStyle = col; c.lineWidth = 3 * s; c.stroke(); glow(x, y, 42 * s, 'rgba(205,225,255,.85)'); c.globalAlpha = 1; }); }
   // 乌云压在对面半场上头，下雨
+  // 鸩：一根紫绿的毒羽飘落到卡片上、身边泛一小团紫光（鸩毒烧的时候也是这个，不冒别的）；落羽是一根根毒羽飞过去；鸩酒是对面那一半罩一层紫绿的毒雾，过一会儿散掉
+  function fxDu(v) { const x = bx(v), y = by(v), sd = Math.random() * 6; fx(.55, u => { const k = ease(u); c.globalAlpha = u < .8 ? 1 : (1 - u) / .2; glow(x, y + 6, 18 * (.6 + .5 * k), 'rgba(150,90,210,.32)'); c.save(); c.translate(x + Math.sin(u * 6 + sd) * 6, y - 30 + k * 26); c.rotate(.5 + Math.sin(u * 5 + sd) * .5); c.fillStyle = lgrad(0, -8, 0, 8, [[0, '#2a8a6c'], [.5, '#8a4ab0'], [1, '#f2fff0']]); c.beginPath(); c.ellipse(0, 0, 2.4, 8, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(18,10,38,.7)'; c.lineWidth = .8; c.beginPath(); c.moveTo(0, -8); c.lineTo(0, 9); c.stroke(); c.restore(); c.globalAlpha = 1; }); }
+  function fxFeather(x0, y0, x1, y1, d = .32) { fx(d, u => { const k = ease(u), x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 18; c.globalAlpha = u > .85 ? (1 - u) / .15 : 1; c.save(); c.translate(x, y); c.rotate(Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2); c.fillStyle = lgrad(0, -9, 0, 9, [[0, '#2a8a6c'], [.6, '#8a4ab0'], [1, '#f2fff0']]); c.beginPath(); c.ellipse(0, 0, 2.6, 9, 0, 0, TAU); c.fill(); c.restore(); c.globalAlpha = 1; }); }
+  function fxMiasma(side, d = 1.4) { const y0 = side ? H * .18 : H * .54, sd = Math.random() * 99; fx(d, u => { const al = u < .18 ? u / .18 : u > .7 ? (1 - u) / .3 : 1; c.globalAlpha = al * .85; c.fillStyle = lgrad(0, y0, 0, y0 + H * .3, [[0, 'rgba(60,30,90,0)'], [.35, 'rgba(70,40,110,.38)'], [.7, 'rgba(40,110,90,.3)'], [1, 'rgba(40,110,90,0)']]); c.fillRect(-10, y0, W + 20, H * .3); for (let i = 0; i < 7; i++) glow(20 + i * 56 + Math.sin(u * 2 + i + sd) * 10, y0 + H * (.08 + (i % 3) * .07), 34, i % 2 ? 'rgba(150,90,210,.35)' : 'rgba(60,170,130,.3)'); c.globalAlpha = 1; }); }
   function fxStorm(side, d = 1.5) { const y0 = side ? H * .2 : H * .56; fx(d, u => { const al = u < .15 ? u / .15 : u > .8 ? (1 - u) / .2 : 1; c.globalAlpha = al; c.fillStyle = lgrad(0, y0 - 10, 0, y0 + 70, [[0, 'rgba(20,30,46,.9)'], [1, 'rgba(20,30,46,0)']]); c.fillRect(-10, y0 - 10, W + 20, 80); for (let i = 0; i < 6; i++) yunduo(30 + i * 64 + Math.sin(u * 3 + i) * 8, y0 + 8 + (i % 2) * 10, 1.5, 'rgba(190,210,230,.85)', i + 3); c.globalAlpha = 1; }); fxRain(side, '#4b9fbd', '#f4fbff', 26); }
   Object.assign(CH, {
     yinglong: [ // 应龙：一道水柱贯穿一列；龙尾划地成江，冲过一排；乌云压顶大雨倾盆，带冰的应声碎开
@@ -279,6 +275,12 @@ const FIGHT3 = (() => {
       async (a, ts) => { const t = ts[0]; await go(a, 'leap', .7, near(a, [t.x, t.y], 40), .5, 80); shake = .16; fxRing(bx(t), t.y, 'rgba(200,225,255,.95)', 44); fxHit(bx(t), by(t), '#bcd4ff', 1.3); },
       async (a, ts) => { fxCircle(a.x, a.y, 1.3, '#bcd4ff', 1); await go(a, 'leap', .8, null, .5, 60); shake = .3; fxSound(a.x, by(a), toC(a, ts), '#f4fbff', 6, 240); ts.forEach((t, i) => fxBolt(bx(t), t.y - 6, .9, i * .06)); await sleep(240); },
       async (a, ts) => { const sd = ts[0].u.side; fxNight(2); fxCircle(a.x, a.y, 2, '#bcd4ff', 1.8); await go(a, 'rear', 1.2, null, .5); fxStorm(sd, 1.4); fxShock(a.x, a.y, 'rgba(188,212,255,.95)', 3, 150); ts.forEach((t, i) => { fxBolt(bx(t), t.y - 6, 1.2, .15 + i * .09); setTimeout(() => { fxBurst(bx(t), t.y - 14, 60, 'rgba(238,246,255,.8)'); fxSpikes(bx(t), t.y - 10, '#bcd4ff', 8, 34); }, (450 + i * 90) / spd); }); await sleep(540 + ts.length * 60); }],
+  });
+  Object.assign(CH, {
+    zhen: [ // 鸩：长颈一探，红嘴啄下去、毒羽飘落；振翅抖落一排毒羽飞过去；双翼张开、对面罩上一层紫绿的毒雾，每只身上落一根毒羽
+      async (a, ts) => { const t = ts[0]; await go(a, 'dive', .6, near(a, [t.x, t.y], 32), .5); fxHit(bx(t), by(t), '#b070e0', 1.1); },
+      async (a, ts) => { fxCircle(a.x, a.y, 1.2, '#2a8a6c', 1); await go(a, 'cast', .8, null, .55, 22); for (const t of ts) for (let i = 0; i < 3; i++) setTimeout(() => fxFeather(a.x + (i - 1) * 10, by(a) - 20, bx(t) + (i - 1) * 8, by(t)), i * 60 / spd); await sleep(330); for (const t of ts) fxRing(bx(t), by(t), 'rgba(176,112,224,.9)', 26); },
+      async (a, ts) => { const sd = ts[0].u.side; fxDim(1.7); fxWings(a.x, a.y - 12, .85, [[0, '#120a26'], [.45, '#46287a'], [.8, '#2a8a6c'], [1, '#f2fff0']], 1.2); fxCircle(a.x, a.y, 1.8, '#8a4ab0', 1.6); await go(a, 'cast', 1, null, .55, 34); fxMiasma(sd, 1.5); await sleep(340); hitFx = d => { fxDu(d); }; }],
   });
   /* ---------- 第二批八只 ---------- */
   Object.assign(CH, {
@@ -478,7 +480,7 @@ const FIGHT3 = (() => {
       case 'hit': {
         const d = V[e.d]; d.hp = e.hp; d.sh = e.sh; d.rage = e.rage; d.flash = .16; d.kick = .18;
         if (e.k === 'burn') { num(d, e.v, '#f08a3a', 12); fxFlame(d.x, d.y, .42 * d.sc, '#de5d3e', '#f2b25a'); }
-        else if (e.k === 'boom') { num(d, e.v, '#ffb060', 20); fxFlame(d.x, d.y, .9 * d.sc, '#de5d3e', '#ffd27a'); fxBurst(bx(d), by(d), 60 * d.sc, 'rgba(240,120,50,.8)'); d.kick = .26; d.kickA = 9; if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } }   // 祝融引爆：身上的火一口气烧完 else if (e.k === 'psn') num(d, e.v, '#9ac84a', 12); else if (e.k === 'thorn') num(d, e.v, '#d8b23a', 12); else if (e.k === 'guard') num(d, e.v, '#cfc4a8', 12);
+        else if (e.k === 'boom') { num(d, e.v, '#ffb060', 20); fxFlame(d.x, d.y, .9 * d.sc, '#de5d3e', '#ffd27a'); fxBurst(bx(d), by(d), 60 * d.sc, 'rgba(240,120,50,.8)'); d.kick = .26; d.kickA = 9; if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } } else if (e.k === 'psn') num(d, e.v, '#9ac84a', 12); else if (e.k === 'du') { num(d, e.v, '#c89ae8', 12); fxDu(d); } else if (e.k === 'thorn') num(d, e.v, '#d8b23a', 12); else if (e.k === 'guard') num(d, e.v, '#cfc4a8', 12);   // boom：祝融引爆，身上的火一口气烧完；du：鸩毒（紫的数字，卡片上飘下一根毒羽）
         else { if (hitFx) { const w = hitFx(d); if (w) await sleep(w); } if (e.ult) { const A0 = V[e.a], col = (A0 && EL_COL[BK[A0.u.k].mat] || EL_COL.fire)[1]; d.kick = .26; d.kickA = 9; fxBurst(bx(d), by(d), 56 * d.sc, rgba(col, .75)); if (!ultHit) { ultHit = 1; if (!fast) stop = .1; } } num(d, e.v, e.crit ? '#ffd76a' : d.u.side ? '#fff6e0' : '#ff8a70', e.crit ? 19 : 14); fxSlash(bx(d), by(d), Math.random() * 1.2 - .6, e.ult ? 'rgba(222,93,62,.95)' : INKC); if (e.crit) { shake = Math.max(shake, .14); fxHit(bx(d), by(d), '#ffd76a', 1.1); } }
         SND.play(e.crit ? 'crit' : 'hit'); drawTeam(); await sleep(e.k ? 70 : 55); break; }
       case 'heal': { const d = V[e.d]; d.hp = e.hp; num(d, '+' + e.v, '#7fe0a8', 15); fxRing(bx(d), by(d), 'rgba(127,224,168,.9)'); SND.play('heal'); drawTeam(); await sleep(70); break; }
