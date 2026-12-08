@@ -11,6 +11,25 @@ const QDUI = (() => {
   const lvOf = cls => Math.min(10, 1 + Math.floor((st().xp[cls] || 0) / 4));
   const C = k => QD.C[k];
   const art = k => { const c = C(k); return c ? c.art : k; };
+  // 场上的随从：照炉石画成椭圆头像（妖物本身的画，金边按品级）
+  const OVAL = {};
+  function ovalOf(k, side) {
+    const a = art(k), key = a + (side ? 'e' : ''); if (OVAL[key]) return OVAL[key];
+    if (typeof ART === 'undefined' || !ART[a]) return OVAL[key] = imgOf(k);
+    const W = 80, H = 100, [cv, g] = mkCv(W, H, 3), b = (typeof BK !== 'undefined' && BK[a]) || { r: 0 }, f = ART_FRAME[a] || [0, 0, 1.2], sc = f[2] * .78, r = C(k).rar;
+    onC(g, () => {
+      c.save(); c.beginPath(); c.ellipse(40, 50, 37, 47, 0, 0, TAU); c.clip();
+      c.fillStyle = lgrad(0, 0, 0, H, [[0, side ? '#d8c2a0' : '#e8dcc0'], [1, side ? '#9a7a58' : '#b09a74']]); c.fillRect(0, 0, W, H);
+      glow(40, 52, 46, r === 3 ? 'rgba(240,186,84,.7)' : r === 2 ? 'rgba(150,110,210,.5)' : r === 1 ? 'rgba(90,160,200,.4)' : 'rgba(255,250,235,.45)');
+      c.globalAlpha = .18; c.strokeStyle = '#7a5a3a'; c.lineWidth = 1.2; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(14 + i * 14, 88 - (i % 2) * 6, 6, Math.PI * .2, Math.PI * 1.8); c.stroke(); } c.globalAlpha = 1;
+      c.translate(40 - f[0] * sc * (side ? -1 : 1), 60 - f[1] * sc); c.scale(side ? -sc : sc, sc); ART[a]({}, 1.3); c.restore();
+      c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(40, 50, 37, 47, 0, 0, TAU); c.ellipse(40, 46, 33, 41, 0, 0, TAU); c.fill('evenodd');
+      c.strokeStyle = r === 3 ? '#f0c860' : r === 2 ? '#b894e8' : r === 1 ? '#7ab8d8' : '#c9a24b'; c.lineWidth = 3.2; c.beginPath(); c.ellipse(40, 50, 37, 47, 0, 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(40,24,10,.7)'; c.lineWidth = 1; c.beginPath(); c.ellipse(40, 50, 34.5, 44.5, 0, 0, TAU); c.stroke();
+      if (r === 3) { c.fillStyle = '#f0c860'; c.beginPath(); c.moveTo(40, 0); c.lineTo(46, 6); c.lineTo(40, 12); c.lineTo(34, 6); c.fill(); c.strokeStyle = '#5a3a10'; c.lineWidth = 1; c.stroke(); }
+    });
+    return OVAL[key] = cv.toDataURL();
+  }
   const imgOf = k => { if (typeof SPART !== 'undefined' && SPART.has(k)) return SPART.url(k); const a = art(k); return a === 'icon:fu' ? iconURL('fu') : cardURL3(a); };
 
   /* ---------- 收集：式神抽到才有，妖物主线打到才有，职业卡按职业等级 ---------- */
@@ -157,7 +176,7 @@ const QDUI = (() => {
     const kw = KWN.filter(([k]) => m.kw[k]).map(([, t, b]) => `<i style="background:${b}">${t}</i>`).join('') + (c.poison && !m.sil ? '<i style="background:#4a7a2a">毒</i>' : '') + (c.lifesteal && !m.sil ? '<i style="background:#8a2a4a">吸</i>' : '');
     const stt = Object.keys(STN).filter(k => m.st[k]).map(k => `<i style="background:${STN[k][1]}">${STN[k][0]}${k === 'burn' || k === 'psn' ? m.st[k] : ''}</i>`).join('');
     const nw = !SEEN.has(m.uid);
-    return `<button class="qt${nw ? ' new' : ''}${m.kw.shield ? ' shd' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}"><img src="${imgOf(m.cid)}" alt="${QD.nameOf(m.cid)}">${c.tribe ? `<i class="tb" data-t="${c.tribe}">${c.tribe}</i>` : ''}<span class="kw">${kw}</span><span class="st">${stt}</span><b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
+    return `<button class="qt${nw ? ' new' : ''}${m.kw.shield ? ' shd' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}"><img src="${ovalOf(m.cid, m.side)}" alt="${QD.nameOf(m.cid)}">${c.tribe ? `<i class="tb" data-t="${c.tribe}">${c.tribe}</i>` : ''}<span class="kw">${kw}</span><span class="st">${stt}</span><b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
   }
   function rowHTML(s) {
     const B = G.P[s].board.filter(m => m.hp > 0);
@@ -250,7 +269,7 @@ const QDUI = (() => {
       if (!G) return;
       if (typeof SND !== 'undefined' && SF[e.e] && !(e.e === 'tick' && e.k === 'psn')) SND.play(SF[e.e]);
       if (e.e === 'play' && e.s === 1) { show(e.cid, C(e.cid).txt); fx1(e); await sleep(900); draw(); }
-      else if (e.e === 'atk') { const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .16s'; a.style.zIndex = 5; const dx = (pt.x - pa.x) * .7, dy = (pt.y - pa.y) * .7; a.style.transform = `translate(${dx}px,${dy}px)`; await sleep(170); flash(t, 'hit'); typeof SND !== 'undefined' && SND.play('hit'); a.style.transform = ''; await sleep(120); } }
+      else if (e.e === 'atk') { const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); if (e.s === 1 && a && t) { const ov = $q('.qov'); if (ov) { const d = document.createElement('div'); d.className = 'qarw'; d.innerHTML = arrowSVG(at(a), at(t), 1); ov.appendChild(d); await sleep(330); d.remove(); } } const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .16s'; a.style.zIndex = 5; const dx = (pt.x - pa.x) * .7, dy = (pt.y - pa.y) * .7; a.style.transform = `translate(${dx}px,${dy}px)`; await sleep(170); flash(t, 'hit'); typeof SND !== 'undefined' && SND.play('hit'); a.style.transform = ''; await sleep(120); } }
       else if (e.e === 'hit') { const el = elOf(e); if (el) { if (e.v > 0 || e.kill) { num(el, e.kill && !e.v ? '倒' : '-' + e.v, e.sp ? '#c8b8ff' : '#ff8a6a', e.v >= 5); el.classList.add('kick'); setTimeout(() => el.classList.remove('kick'), 260); } else num(el, '挡', '#efd58c'); } await sleep(150); }
       else if (e.e === 'heal') { num(elOf(e), '+' + e.v, '#8ae0a0'); await sleep(110); }
       else if (e.e === 'shield') { num(elOfU(e.u), '护', '#efd58c'); await sleep(110); }
