@@ -484,7 +484,7 @@ const FIGHT3 = (() => {
       case 'heal': { const d = V[e.d]; d.hp = e.hp; num(d, '+' + e.v, '#7fe0a8', 15); fxRing(bx(d), by(d), 'rgba(127,224,168,.9)'); SND.play('heal'); drawTeam(); await sleep(70); break; }
       // 盾、中了什么状态、替人挡、出手提前推后：都不再往头上冒字（一场下来这几样冒的字比伤害数字还多）。盾看血条上面那道金线，状态看血条下面的小圆牌，提前推后看顶上的出手顺序
       case 'shield': V[e.d].sh = e.sh; await sleep(40); break;
-      case 'st': if (e.on) { v.st[e.k] = 1; await sleep(50); } else delete v.st[e.k]; break;
+      case 'st': if (e.on) { v.st[e.k] = e.n || 1; await sleep(50); } else delete v.st[e.k]; break;
       case 'guard': fxShell(bx(V[e.g]), by(V[e.g]), .8 * V[e.g].sc); fxLink(V[e.g].x, V[e.g].y - 30, V[e.d].x, V[e.d].y - 30); break;
       case 'sun': if (V[e.u]) V[e.u].sun = e.n; break;   // 金乌身上攒了几个日
       case 'sunfall': break;   // 十日并出：日从天上砸下来在金乌自己的出招（CH.jinwu）里一个个画，这里不再另画
@@ -551,7 +551,7 @@ const FIGHT3 = (() => {
         const bw = cw - 6, hx = v.x - bw / 2, hy = v.y - 30 - ch / 2 - 9;
         c.fillStyle = 'rgba(12,9,7,.85)'; c.fillRect(hx - 1, hy - 1, bw + 2, 7); c.fillStyle = u.side ? '#d9482f' : '#4fb08a'; c.fillRect(hx, hy, bw * Math.max(0, v.hp / u.maxhp), 5);
         if (v.sh > 0) { c.fillStyle = 'rgba(239,213,140,.95)'; c.fillRect(hx, hy - 2.5, bw * Math.min(1, v.sh / u.maxhp * 2), 2); }
-        let i = 0; for (const k in v.st) { if (i > 4) break; const qx = hx + 6 + i * 12.5; c.fillStyle = 'rgba(12,9,7,.8)'; c.beginPath(); c.arc(qx, hy + 15, 6.6, 0, TAU); c.fill(); c.fillStyle = ST3[k][1]; c.beginPath(); c.arc(qx, hy + 15, 5.6, 0, TAU); c.fill(); c.fillStyle = '#fff6e0'; c.font = `9px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ST3[k][0], qx, hy + 15.5); i++; }
+        let i = 0; for (const k in v.st) { if (i > 4) break; const qx = hx + 6 + i * 12.5; c.fillStyle = 'rgba(12,9,7,.8)'; c.beginPath(); c.arc(qx, hy + 15, 6.6, 0, TAU); c.fill(); c.fillStyle = ST3[k][1]; c.beginPath(); c.arc(qx, hy + 15, 5.6, 0, TAU); c.fill(); c.fillStyle = '#fff6e0'; c.font = `9px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ST3[k][0], qx, hy + 15.5); if (v.st[k] > 1) { c.font = '700 8px Georgia,serif'; c.lineWidth = 2.4; c.strokeStyle = 'rgba(12,9,7,.95)'; c.strokeText(v.st[k], qx + 5, hy + 20); c.fillStyle = '#ffd27a'; c.fillText(v.st[k], qx + 5, hy + 20); } i++; }   // 灼烧叠了几层：右下角一个小数
         if (v.sun > 0) { const n = v.sun, r = 3.1, gap = Math.min(7.4, (cw - 6) / 9), y0 = v.y - 30 + ch / 2 + 9, x0 = v.x - (n - 1) * gap / 2; for (let j = 0; j < n; j++) { c.fillStyle = 'rgba(12,9,7,.85)'; c.beginPath(); c.arc(x0 + j * gap, y0, r + 1.2, 0, TAU); c.fill(); c.fillStyle = j === 8 ? '#fff0b0' : '#f2b04a'; c.beginPath(); c.arc(x0 + j * gap, y0, r, 0, TAU); c.fill(); } }   // 金乌攒的日：卡片底下一排小日头，不闪不动
         if (askU && u.side === 1 && u.id === selT) { c.fillStyle = H3.zhuL; c.beginPath(); c.moveTo(v.x - 7, hy - 16); c.lineTo(v.x + 7, hy - 16); c.lineTo(v.x, hy - 5); c.fill(); }
       }

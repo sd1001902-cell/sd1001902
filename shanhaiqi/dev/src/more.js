@@ -1,5 +1,5 @@
 // 几只核心的倍数统一放这里（量出来的，见 tools/core18.js；工具里可以临时改了再量）。sun、sunUlt、fen：金乌补的一下、大招每个日、分日打一排；zr、boom：祝融几招整体乘几、引爆时每回合的火是祝融攻击的几成；yl、kui：应龙、夔几招整体乘几；lei、storm、leiUlt、lk：雷兽还手的一下、雷暴里还手乘几、大招劈全场、普攻乘几；lhurt、lsh：雷兽自己受的伤害乘几、鸣鼓的盾是气血的几成
-const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: 1.15, boom: 9, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3, bsk: 0, bmax: 5, bbk: 0, bhs: 1 };   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
+const TUNE = { sun: .36, sunUlt: 1.2, fen: .9, zr: .7, boom: 4, yl: 1.95, kui: 1.3, lei: 1.05, storm: 3, leiUlt: 1, lk: 1, lhurt: .85, lsh: .3, bsk: .8, bmax: 5, bbk: .5, bhs: 1, bh: .04, bhit: 1, bgrow: 0, sfk: 0, badv: .6, b0: 2};   // 12-07 深夜量的：六套在刚抽到、核心二阶、全养满、全养满带三只通用四档上差不多强
 /* ================= 后加的异兽：名录、类型、天赋、三个招；后加的流派 ================= */
 function addBeast(b, kit) { BEASTS.push({ role: '', m: {}, mv: [], aw: '', ...b }); BK[b.k] = BEASTS[BEASTS.length - 1]; BK[b.k].i = BEASTS.length - 1; KITS[b.k] = kit; }
 addBeast({ k: 'yinglong', n: '应龙', py: 'yìng lóng', r: 2, spd: 100, mat: 'ice', jing: '大荒东经', zz: '龙身有翼', yuan: '大荒东北隅中，有山名曰凶犁土丘。应龙处南极，杀蚩尤与夸父，不得复上，故下数旱。旱而为应龙之状，乃得大雨。' },
@@ -87,10 +87,10 @@ addBeast({ k: 'changyou', n: '长右', py: 'cháng yòu', r: 0, spd: 100, mat: '
       { n: '郡县大水', sh: 'all', mul: .5, add: { frz: 2 }, d: '敌方全体受伤，全部冰冻。' }] });
 /* ---------- 第三批：祝融、蓐收、驺吾、孟极、狡、溪边、驳、水马 ---------- */
 addBeast({ k: 'zhurong', n: '祝融', py: 'zhù róng', r: 2, spd: 102, mat: 'fire', jing: '海外南经', zz: '南方之神，乘两龙', yuan: '南方祝融，兽身人面，乘两龙。' },
-  { ty: 'she', spd: 102, tal: { n: '司火', d: '打烧着的敌人，伤害多四成半。', burnStack: 1, dmg: (a, d) => d.st.burn ? 1.45 : 1 },
+  { ty: 'she', spd: 102, tal: { n: '司火', d: '祝融在阵上，我方点的火能叠：同一个敌人再被点一次多一层，每层每回合都烧（刚抽到最多两层，进阶越多叠得越高，五阶五层）。打烧着的敌人，伤害多四成半。', burnStack: 1, dmg: (a, d) => d.st.burn ? 1.45 + ((d.f.burnN || 1) - 1) * TUNE.sfk : 1 },
     mv: [{ n: '火', sh: 'one', get mul() { return .95 * TUNE.zr; }, add: { burn: 2 }, d: '打正对面那一列最前面的，点着它。' },
       { n: '燎', sh: 'row', cd: 2, get mul() { return .85 * TUNE.zr; }, add: { burn: 2 }, d: '火燎过一排，全部点着。' },
-      { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的，把身上剩下几回合的火一口气烧完（按祝融的攻击算），火不灭。', fx(X, u, ts) { for (const d of ts) { const left = d.st.burn || 0; X.hit(u, d, .8 * TUNE.zr, { ult: 1 }); if (left && d.alive) X.take(u, d, left * (1 + ((d.f.burnN || 1) - 1) * TUNE.bbk) * (X.ATK(u) * TUNE.boom * (1 + .08 * (u.sl[2] || 0)) * (u.adv >= 5 ? 1.3 : 1) + d.maxhp * .04), { k: 'boom', ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });   // 引爆跟大招一样吃技能等级和五阶
+      { n: '离火', sh: 'all', d: '敌方全体受伤、点着；已经烧着的，把身上剩下几回合的火按层数一口气烧完（按祝融的攻击算，层数越多烧得越狠），火不灭。', fx(X, u, ts) { for (const d of ts) { const left = d.st.burn || 0; X.hit(u, d, .8 * TUNE.zr, { ult: 1 }); if (left && d.alive) X.take(u, d, left * (1 + ((d.f.burnN || 1) - 1) * TUNE.bbk) * (X.ATK(u) * TUNE.boom * (1 + .08 * (u.sl[2] || 0)) * (u.adv >= 5 ? 1.3 : 1) + d.maxhp * .04), { k: 'boom', ult: 1 }); X.addSt(u, d, 'burn', 2); } } }] });   // 引爆跟大招一样吃技能等级和五阶
 addBeast({ k: 'rushou', n: '蓐收', py: 'rù shōu', r: 2, spd: 100, mat: 'thunder', jing: '海外西经', zz: '左耳有蛇，乘两龙', yuan: '西方蓐收，左耳有蛇，乘两龙。' },
   { ty: 'zhan', spd: 100, tal: { n: '司刑', d: '打气血不到三成的敌人，伤害翻倍。', dmg: (a, d) => d.hp / d.maxhp < .3 ? 2 : 1 },
     mv: [{ n: '钺', sh: 'one', mul: 1.15, d: '一钺劈在正对面那一列最前面的身上。' },
@@ -262,7 +262,7 @@ PRESETS.push(
   { n: '雷震', god: 'kui', d: '核心夔，打晕着的必暴击：灌灌喝晕、酸与吓晕，九尾狐再魅惑一只，对面出不了几次手；朱厌加攻，旋龟顶在前面', team: T6(['xuangui', 'kui', 'zhuyan'], ['suanyu', 'guanguan', 'jiuwei']), sup: { luwu: 'xuangui', fenghuang: 'guanguan', dijiang: 'zhuyan' } },
   { n: '清场', god: 'zhulong', d: '核心烛龙，打全场、越杀越凶：吉量驮着它抢先出手，给它加攻、加怒气，文鳐鱼给全队攒怒气，朱厌开场加攻；旋龟、当康顶在前面', team: T6(['xuangui', 'zhuyan', 'dangkang'], ['zhulong', 'wenyao', 'jiliang']), sup: { luwu: 'xuangui', fenghuang: 'dangkang', dijiang: 'wenyao' } },
   { n: '十日', god: 'jinwu', d: '核心金乌，六只一起打：开场带满九个日，第一手就十个日一起砸；之后队友每出一次手，太阳跟着补一下，身上再攒一个日。肥遗开场点火、朱厌加攻，酸与压着对面，当康、旋龟顶在前面', team: T6(['dangkang', 'xuangui', 'zhuyan'], ['jinwu', 'suanyu', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'zhuyan', dijiang: 'xuangui' } },
-  { n: '灼烧', god: 'zhurong', d: '核心祝融，专打烧着的：肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
+  { n: '灼烧', god: 'zhurong', d: '核心祝融，火越烧越旺：祝融在，我方点的火能一层层叠上去，每层每回合都烧；肥遗开场把对面全点着，毕方让火蔓延，祝融的大招把身上的火按层数一口气引爆；朱厌加攻，当康顶着', team: T6(['dangkang', 'zhuyan', 'xuangui'], ['zhurong', 'bifang', 'feiyi']), sup: { luwu: 'dangkang', fenghuang: 'xuangui', dijiang: 'zhuyan' } },
   { n: '冰封', god: 'yinglong', d: '核心应龙，打带冰的多三成半：化蛇开场冻住全体，水马、虎蛟边打边冻；旋龟顶在前面', team: T6(['xuangui', 'shuima', 'hujiao'], ['yinglong', 'huashe', 'fuzhu']), sup: { luwu: 'xuangui', fenghuang: 'shuima', dijiang: 'fuzhu' } },
   { n: '雷鼓', god: 'leishou', d: '核心雷兽，挨打还手：我方谁挨打，雷就劈回出手的那只，大招开两回合雷暴。当康嘲讽、豪彘一身硬毛，挨打还带反伤；武罗让对面破甲，酸与压低对面的攻击，九尾狐魅惑一只', team: T6(['dangkang', 'leishou', 'haozhi'], ['wuluo', 'suanyu', 'jiuwei']), sup: { luwu: 'haozhi', fenghuang: 'jiuwei', dijiang: 'suanyu' } });
 // 三只通用的神品：放进哪一套都算一只队友（一套最多算五只），核心的羁绊不掉

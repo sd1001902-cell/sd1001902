@@ -3,7 +3,7 @@
    这个文件不碰画面：只管算，把发生的事一条条记进 B.ev，画面和模拟脚本各自去读。 */
 const TYPES = { dun: ['盾', '前排盾', '#8a6a2a'], zhan: ['战', '近战', '#b8321f'], she: ['射', '远程', '#1f6480'], xi: ['袭', '突袭', '#5b3f86'], kong: ['控', '控制', '#2f7f6a'], fu: ['辅', '治疗辅助', '#c0851c'] };
 const ST3 = {
-  burn: ['灼', '#e0672c', '灼烧：每次轮到它先掉一口血（血越厚掉得越多）', 0], frz: ['冰', '#4b9fbd', '冰冻：出手变慢', 0], brk: ['破', '#b08a4a', '破甲：防御少四成', 0],
+  burn: ['灼', '#e0672c', '灼烧：每次轮到它先掉一口血（血越厚掉得越多；祝融在的时候能叠层，几层就烧几倍上下）', 0], frz: ['冰', '#4b9fbd', '冰冻：出手变慢', 0], brk: ['破', '#b08a4a', '破甲：防御少四成', 0],
   psn: ['疫', '#7a9a3a', '染疫：每次轮到它先掉一口血', 0], stun: ['晕', '#d8b23a', '眩晕：跳过一次出手', 0], charm: ['魅', '#d06a9a', '魅惑：下一次出手打自己人', 0], down: ['衰', '#7a7468', '攻击降低', 0],
   taunt: ['嘲', '#c9a24b', '嘲讽：敌人的单体招式只能打它', 1], up: ['奋', '#de5d3e', '攻击提高', 1], thorn: ['刺', '#8a6a2a', '反伤：谁打它谁挨三成', 1],
   storm: ['雷', '#7a66d0', '雷暴：雷兽还手的雷重三倍，出手那只左右挨着的也一起劈', 1],
@@ -104,8 +104,8 @@ function makeGrid(teamA, teamB, opt = {}) {
     if ((k === 'stun' || k === 'charm' || k === 'frz') && d.f.immune > 0) { d.f.immune--; E({ e: 'resist', u: d.id }); return; }
     if (a.s4 === 'yanhuo' && k === 'burn' || a.s4 === 'shuiyu' && k === 'frz') n++;
     if (!ST3[k][3]) for (const p of pals(d)) if (p.kit.tal.ward && p.kit.tal.ward(p, d, k)) { E({ e: 'resist', u: d.id }); return; }   // ward：队友替它挡掉某种坏状态
-    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') { d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); const sk = TUNE.bsk && B.units.some(v => v.alive && v.side === a.side && v.kit.tal.burnStack); d.f.burnN = sk ? Math.min(TUNE.bmax, (had ? d.f.burnN || 1 : 0) + 1) : had ? d.f.burnN || 1 : 1; } if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
-    E({ e: 'st', u: d.id, k, on: 1 });
+    const had = !!d.st[k]; d.st[k] = Math.max(d.st[k] || 0, n); if (k === 'burn') { d.f.burnP = Math.max(d.f.burnP || 0, ATK(a) * .9); const zr = TUNE.bsk ? B.units.find(v => v.alive && v.side === a.side && v.kit.tal.burnStack) : null, cap = zr ? Math.min(TUNE.bmax, TUNE.b0 + Math.floor((zr.adv || 0) * TUNE.badv)) : 1; if (zr) d.f.burnG = cap; else if (!had) d.f.burnG = 0; d.f.burnN = zr ? Math.min(cap, (had ? d.f.burnN || 1 : 0) + (had ? TUNE.bhit : 1)) : had ? d.f.burnN || 1 : 1; } if (k === 'psn') d.f.psnP = Math.max(d.f.psnP || 0, ATK(a) * .45); if (k === 'frz' && !had) d.av += 1000 / d.spd * .4;   // 冰冻把出手往后推：只在刚冻上的那一下推。原来已经冻着的再挨一次冰又推一次，三四只带冰的轮着打能把对面锁到出不了手（冰封那一套比别的强出一大截就是因为这个）
+    E({ e: 'st', u: d.id, k, on: 1, n: k === 'burn' ? d.f.burnN || 1 : 1 });
   }
   function clearBad(d) { for (const k in d.st) if (!ST3[k][3]) { delete d.st[k]; E({ e: 'st', u: d.id, k, on: 0 }); } }
   function addRage(u, n) { if (!u.alive) return; u.rage = Math.min(100, u.rage + n); E({ e: 'rage', u: u.id, v: u.rage }); }
@@ -150,7 +150,7 @@ function makeGrid(teamA, teamB, opt = {}) {
     if (B.over || B.wait != null) return;
     const al = B.units.filter(u => u.alive), u = al.reduce((a, b) => a.av <= b.av ? a : b), dt = u.av; for (const v of al) v.av -= dt;
     B.turn++; u.turns++; B.cur = u.id; u.f.pn = 0; if (u.cd > 0) u.cd--; E({ e: 'turn', u: u.id, n: B.turn, av: B.units.map(x => x.alive ? Math.round(x.av * 10) / 10 : -1) });   // av：这时每只离出手还差多少（行动条照这个画）
-    if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk) + u.maxhp * .04 * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk * TUNE.bhs)) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
+    if (u.st.burn) { take(NOBODY, u, ((u.f.burnP || 10) * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk) + u.maxhp * TUNE.bh * (1 + ((u.f.burnN || 1) - 1) * TUNE.bsk * TUNE.bhs)) * (env === 'fire' && u.side === 0 ? 2 : 1), { k: 'burn' }); if (!u.alive) return endTurn(u); if (u.f.burnG && TUNE.bgrow) u.f.burnN = Math.min(u.f.burnG, (u.f.burnN || 1) + TUNE.bgrow); }   // 炎狱：我方身上的火烧得加倍（丹穴的妖物本来多半就带火，光是「打中就点着」差别不大）
     if (u.st.psn) { take(NOBODY, u, u.f.psnP || 10, { k: 'psn' }); if (!u.alive) return endTurn(u); }
     if (u.s4 === 'zhuyu' && u.hp < u.maxhp) heal(u, u, u.maxhp * .06);
     if (u.raid) u.atk *= 1.05;   // 凶神每出一次手，攻击涨半成：拖得越久越难顶
