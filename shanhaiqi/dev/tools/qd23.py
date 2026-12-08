@@ -14,6 +14,9 @@ async def main():
         tap = lambda sel: pg.evaluate("s=>{const e=document.querySelector(s); if(!e) return false; e.click(); return true}", sel)
         await tap('[data-q=cls][data-k=wu]'); await pg.wait_for_timeout(200)
         await tap('[data-q=spar]'); await pg.wait_for_timeout(1500)
+        # 换牌：点第一张换掉，再开打
+        mt = await pg.evaluate("!!document.querySelector('.qmul')"); await tap('[data-q=mul][data-i="0"]'); await pg.wait_for_timeout(200); await tap('[data-q=go]'); await pg.wait_for_timeout(1200)
+        print('换牌页：', mt, '开打后', await pg.evaluate("!document.querySelector('.qmul') && !QDUI.G.mull"))
         log = []
         for t in range(40):
             await pg.wait_for_function('QDUI.G && (QDUI.G.over!=null || (QDUI.G.cur===0 && !document.querySelector(".qend[disabled]")))', timeout=90000); await pg.wait_for_timeout(300)
@@ -58,7 +61,7 @@ async def main():
         await tap('[data-q=bsave]'); await pg.wait_for_timeout(500)
         print('存的牌组：', await pg.evaluate("JSON.stringify(S.qd.decks.map(d=>[d.cls,d.n,d.cards.length]))"), '列表行数', n, '选中', await pg.evaluate('S.qd.deck'))
         # 用这副进冒险第一章，认输
-        await tap('[data-q=adv][data-i="0"]'); await pg.wait_for_timeout(1500)
+        await tap('[data-q=adv][data-i="0"]'); await pg.wait_for_timeout(1500); await tap('[data-q=go]'); await pg.wait_for_timeout(1000)
         print('冒险开打：', await pg.evaluate("QDUI.G ? QDUI.G.P[1].hero + ' ' + QDUI.G.P[1].hp + ' 我方牌 ' + (QDUI.G.P[0].deck.length + QDUI.G.P[0].hand.length + 1) : 'no'"))
         await tap('[data-q=quit]'); await tap('[data-q=quit]'); await pg.wait_for_timeout(600)
         print('认输后：', await pg.evaluate("QDUI.G.over"), await pg.evaluate("!!document.querySelector('.qres')"))

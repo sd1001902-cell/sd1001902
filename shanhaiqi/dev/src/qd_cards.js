@@ -424,4 +424,46 @@ const QD_CLS_OF = {
     for (let i = 0; L.length < 30; i++) L.push(fill[i % fill.length]);
     return L.slice(0, 30);
   };
+
+  /* ================= 新玩法：残局、乱斗、竞技 ================= */
+  // 残局：摆好的局面，这一回合要打死对面。me/foe：[卡, {改的值}]；sick:0 表示这回合能打
+  QD.PUZ = [
+    { n: '十日并出', cls: 'ri', foe: 'wu', tip: '日越多，「日中」越痛。', hp: [12, 16], mana: 6, sun: 7, hand: ['qd_lieri', 'qd_yanggu', 'qd_rizhong', 'qd_zhi'], me: [], foeB: [['xuangui'], ['dangkang']] },
+    { n: '百鸟朝凤', cls: 'huo', foe: 'yu', tip: '凤皇在场，别的羽族都 +1 攻。', hp: [10, 10], mana: 8, hand: ['fenghuang', 'mengniao', 'qd_huoxing'], me: [['quru', { sick: 0 }], ['qiezhi', { sick: 0 }], ['kuangniao', { sick: 0 }]], foeB: [['changyou']] },
+    { n: '射九日', cls: 'she', foe: 'gu', tip: '先射一箭，再挽弓。', hp: [14, 16], mana: 4, weapon: ['qd_wuhao', 2, 2], hand: ['qd_wangong', 'qd_chuanyang'], me: [['yimu', { sick: 0 }]], foeB: [['dangkang'], ['xuangui'], ['zhujian']] },
+    { n: '百兽率舞', cls: 'shou', foe: 'huo', tip: '虎啸让毛族 +1 攻，群兽奔突让大家都能冲。', hp: [9, 15], mana: 7, hand: ['qd_benjin', 'xuanhu', 'qd_weishi'], me: [['lushu', { sick: 0 }], ['lei', { sick: 0 }], ['feishu', { sick: 0 }], ['congcong', { sick: 0 }]], foeB: [['xuangui']] },
+    { n: '疫变', cls: 'wux', foe: 'wu', tip: '疫叠满了再变。', hp: [8, 5], mana: 4, hand: ['qd_yibian', 'qd_yi', 'qd_gu'], me: [['guiguo', { sick: 0 }], ['jiangshi', { sick: 0 }], ['baigu', { sick: 0, kw: {} }]], foeB: [['zhujian', { st: { psn: 2 } }], ['xuangui', { st: { psn: 1 } }]] },
+    { n: '伏兵四起', cls: 'she', foe: 'yu', tip: '两只玄豹看着呢，伏全翻开。', hp: [6, 20], mana: 5, traps: ['qd_funu', 'qd_bansuo', 'qd_luowang'], hand: ['qd_tianwang', 'qd_jianyu'], me: [['xuanbao', { sick: 1 }], ['xuanbao', { sick: 1 }]], foeB: [['xuangui'], ['dangkang'], ['zhujian']] },
+    { n: '禹王锸', cls: 'wu', foe: 'shou', tip: '护甲越厚，锸越重。顺序要对。', hp: [20, 28], armor: 12, mana: 8, hand: ['qd_yuwangcha', 'qd_zhan', 'qd_xirang'], me: [], foeB: [['maoma'], ['lushu']] },
+  ];
+  // 乱斗：每天换一条规矩
+  QD.BRAWL = [
+    { n: '群魔乱舞', d: '两边的牌组都是从所有卡里随机抓的 30 张，职业照选。', rnd: 1 },
+    { n: '五符开局', d: '两边一开始就有五点符力。', mods: { start: 4 } },
+    { n: '主将齐出', d: '主将技不花符力（每回合还是一次）。', mods: { pw0: 1 } },
+    { n: '山海膏腴', d: '所有随从上场时 +1/+1。', mods: { buff: 1 } },
+    { n: '镜中斗', d: '两边拿同一副 combo 牌组对打。', mirror: 1 },
+  ];
+  QD.brawlToday = day => QD.BRAWL[(Math.abs(day | 0)) % QD.BRAWL.length];
+  // 竞技选牌：每次给同一品级的三张，品级按 普通 60、稀有 25、史诗 11、传说 4
+  QD.draftPool = cls => Object.values(C).filter(c => c.collect && (c.cls === cls || c.cls === 'n') && c.k !== 'qd_fu');
+  QD.draftOpts = (cls, deck, rnd) => {
+    const r = rnd(), rar = r < .6 ? 0 : r < .85 ? 1 : r < .96 ? 2 : 3, cnt = {}; deck.forEach(k => cnt[k] = (cnt[k] || 0) + 1);
+    let L = QD.draftPool(cls).filter(c => c.rar === rar && (cnt[c.k] || 0) < (rar === 3 ? 1 : 2)); if (L.length < 3) L = QD.draftPool(cls).filter(c => (cnt[c.k] || 0) < (c.rar === 3 ? 1 : 2));
+    const out = []; while (out.length < 3 && L.length) { const i = Math.floor(rnd() * L.length); out.push(L.splice(i, 1)[0].k); } return out;
+  };
+  // 电脑选：看身材、本事、费用曲线
+  QD.draftScore = (k, deck) => { const c = C[k], n = deck.filter(x => C[x].cost === c.cost).length, cls = c.cls !== 'n' ? 1 : 0;
+    const body = c.kind === 'm' ? (c.atk + c.hp) / Math.max(1, c.cost) : 1.6; return body + (c.val || 0) * .5 + c.rar * .4 + cls * .3 - Math.max(0, n - 4) * .5 - (c.cost >= 7 ? .4 : 0) + (c.txt && c.txt.includes('抽') ? .3 : 0); };
+  QD.aiDraft = (cls, rnd) => { const d = []; for (let i = 0; i < 30; i++) { const o = QD.draftOpts(cls, d, rnd); o.sort((a, b) => QD.draftScore(b, d) - QD.draftScore(a, d)); d.push(o[0]); } return d; };
+  QD.randomDeck = (rnd) => { const L = Object.values(C).filter(c => c.collect && c.k !== 'qd_fu' && (c.cls === 'n' || QD.CLS[c.cls].on)), d = []; while (d.length < 30) { const c = L[Math.floor(rnd() * L.length)]; if (d.filter(x => x === c.k).length < (c.rar === 3 ? 1 : 2)) d.push(c.k); } return d; };
+  // 把残局摆出来
+  QD.setupPuzzle = (P) => {
+    const G = QD.newGame({ cls: [P.cls, P.foe], hero: [QD.CLS[P.cls].hero, QD.CLS[P.foe].hero], decks: [QD.STARTER[P.cls], QD.STARTER[P.foe]], seed: 4242, first: 0, ai: [0, 1], hp: P.hp, mull: 1 });
+    const A = G.P[0], B = G.P[1]; G.mull = 0; G.puz = 1; G.t = 9;
+    A.hand = P.hand.slice(); A.max = A.mana = P.mana; A.sun = P.sun || 0; A.traps = (P.traps || []).slice(); A.armor = P.armor || 0; A.rage = P.rage || 0; B.hand = ['xuangui', 'dangkang', 'shangao']; B.max = B.mana = P.mana;
+    if (P.weapon) A.weapon = { cid: P.weapon[0], atk: P.weapon[1], dur: P.weapon[2] };
+    const put = (s, L) => L.forEach(([k, o]) => { const m = E.summon(G, s, k); if (m && o) { for (const f of Object.keys(o)) if (f === 'st') Object.assign(m.st, o.st); else if (f === 'kw') m.kw = Object.assign({}, C[k].kw, o.kw); else m[f] = o[f]; } if (m && s === 1) m.sick = 0; });
+    put(0, P.me); put(1, P.foeB); G.ev = []; return G;
+  };
 })();

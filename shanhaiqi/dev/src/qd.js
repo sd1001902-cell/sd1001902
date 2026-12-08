@@ -125,6 +125,7 @@ const QD = (() => {
   function summon(G, s, cid, pos) {
     const P = G.P[s]; if (P.board.length >= 7) return null; const c = C[cid];
     const m = { uid: ++G.seq, cid, side: s, atk: c.atk, hp: c.hp, maxhp: c.hp, kw: Object.assign({}, c.kw), st: {}, sick: 1, atks: 0, born: G.t };
+    if (G.mods && G.mods.buff) { m.atk++; m.hp++; m.maxhp++; }
     if (pos == null || pos > P.board.length) pos = P.board.length; P.board.splice(pos, 0, m);
     ev(G, { e: 'summon', s, u: m.uid, cid, pos, atk: m.atk, hp: m.hp }); return m;
   }
@@ -200,14 +201,28 @@ const QD = (() => {
   /* ---------- 开局、回合 ---------- */
   // o: { cls:[c0,c1], hero:[h0,h1], decks:[[..],[..]], seed, first, ai:[0,1], hp:[30,30] }
   function newGame(o) {
-    const G = { P: [], cur: o.first || 0, t: 0, seq: 0, rs: o.seed || 1, ev: [], over: null, ai: o.ai || [0, 1] };
+    const G = { P: [], cur: o.first || 0, t: 0, seq: 0, rs: o.seed || 1, ev: [], over: null, ai: o.ai || [0, 1], mods: o.mods || null };
     for (const s of [0, 1]) {
       const deck = o.decks[s].slice(), hp = (o.hp && o.hp[s]) || 30;
       for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(R(G) * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
       G.P[s] = { cls: o.cls[s], hero: o.hero[s], hp, maxhp: hp, armor: 0, mana: 0, max: 0, deck, hand: [], board: [], dead: [], weapon: null, tAtk: 0, hatk: 0, pw: 0, ult: 0, rage: 0, drum: 0, burn: 0, frz: 0, fat: 0, played: 0, sun: 0, traps: [], pwMax: 1 };
     }
+    if (G.mods && G.mods.start) for (const P of G.P) P.max = G.mods.start;
     draw(G, G.cur, 3); draw(G, 1 - G.cur, 4); G.P[1 - G.cur].hand.push('qd_fu');
+    if (o.mull) { G.mull = 1; G.ev = []; return G; }
     G.ev = []; startTurn(G); return G;
+  }
+  // 换牌：开局挑几张放回牌堆，换同样多张（换回去的不会马上又摸到）
+  function mulligan(G, s, idx) {
+    const P = G.P[s], back = idx.slice().sort((a, b) => b - a).map(i => P.hand.splice(i, 1)[0]).filter(k => k && k !== 'qd_fu');
+    const fu = P.hand.indexOf('qd_fu'); if (fu >= 0) P.hand.splice(fu, 1);
+    for (let i = 0; i < back.length && P.deck.length; i++) P.hand.push(P.deck.shift());
+    for (const k of back) P.deck.splice(Math.floor(R(G) * (P.deck.length + 1)), 0, k);
+    if (fu >= 0) P.hand.push('qd_fu');
+  }
+  function begin(G) {
+    for (const s of [0, 1]) if (G.ai[s]) { const idx = G.P[s].hand.map((k, i) => C[k].cost >= 5 ? i : -1).filter(i => i >= 0); if (idx.length) mulligan(G, s, idx); }
+    G.mull = 0; G.ev = []; startTurn(G);
   }
   function startTurn(G) {
     const s = G.cur, P = G.P[s]; G.t++;
@@ -267,7 +282,7 @@ const QD = (() => {
     if (c.need && !c.need(G, G.cur)) return false;
     return true;
   }
-  function canPower(G) { const P = G.P[G.cur], pw = powerOf(P); if (G.over != null || (P.pw || 0) >= (P.pwMax || 1) || (P.pwFree ? 0 : pw[1]) > P.mana) return false; return !pw[2] || (targetsFor(G, G.cur, pw[2]) || []).length > 0; }
+  function canPower(G) { const P = G.P[G.cur], pw = powerOf(P); if (G.over != null || (P.pw || 0) >= (P.pwMax || 1) || (P.pwFree || G.mods && G.mods.pw0 ? 0 : pw[1]) > P.mana) return false; return !pw[2] || (targetsFor(G, G.cur, pw[2]) || []).length > 0; }
   const canUlt = G => { const P = G.P[G.cur]; return G.over == null && P.rage >= 100 && !P.ult; };
 
   /* ---------- 攻击 ---------- */
@@ -322,7 +337,7 @@ const QD = (() => {
     else if (a.t === 'atk') {
       if (a.u === 'hero') { if (canHeroAttack(G)) { const t = resolve(G, a.tg); if (t && attackTargets(G, 'hero').some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)) attack(G, 'hero', t); } }
       else { const m = byUid(G, a.u), t = resolve(G, a.tg); if (m && t && attackTargets(G, m).some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)) attack(G, m, t); }
-    } else if (a.t === 'pw') { if (canPower(G)) { const P = G.P[G.cur], pw = powerOf(P), t = resolve(G, a.tg); if (!pw[2] || t) { P.mana -= P.pwFree ? 0 : pw[1]; P.pw = (P.pw || 0) + 1; ev(G, { e: 'pw', s: G.cur, n: pw[0], tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null }); pw[4](G, G.cur, t); deaths(G); } } }
+    } else if (a.t === 'pw') { if (canPower(G)) { const P = G.P[G.cur], pw = powerOf(P), t = resolve(G, a.tg); if (!pw[2] || t) { P.mana -= P.pwFree || G.mods && G.mods.pw0 ? 0 : pw[1]; P.pw = (P.pw || 0) + 1; ev(G, { e: 'pw', s: G.cur, n: pw[0], tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null }); pw[4](G, G.cur, t); deaths(G); } } }
     else if (a.t === 'ult') { if (canUlt(G)) { const P = G.P[G.cur], u = ultOf(P); P.rage = 0; P.ult = 1; ev(G, { e: 'ult', s: G.cur, n: u[0] }); u[2](G, G.cur); deaths(G); } }
     else if (a.t === 'end') endTurn(G);
     return G;
@@ -405,7 +420,7 @@ const QD = (() => {
     return bv > s0 + .1 ? best : { t: 'end' };
   }
 
-  return { C, CLS, RAR, HP, BOSS, def, nameOf, newGame, act, legal, aiStep, score, attackTargets, targetsFor, canPlay, canPower, canUlt, canAttack, canHeroAttack, byUid, atkOf, heroAtk, costOf, powerOf, ultOf, spellDmg, live,
+  return { C, CLS, RAR, HP, BOSS, def, nameOf, newGame, mulligan, begin, act, legal, aiStep, score, attackTargets, targetsFor, canPlay, canPower, canUlt, canAttack, canHeroAttack, byUid, atkOf, heroAtk, costOf, powerOf, ultOf, spellDmg, live,
     E: { sun, sunfall, revive, transform, setTrap, trap, R, pick, ev, mins, live, hero, isH, adj, auraOn, auraSum, freeze, stun, burn, burnOf, plague, give, silence, charm, dmg, sdmg, heal, armor, buff, destroy, draw, drawWhere, summon, weapon, drum, thunder, deaths, atkOf, spellDmg } };
 })();
 if (typeof module !== 'undefined') module.exports = QD;

@@ -498,6 +498,15 @@ button:disabled{cursor:default}
 .qhz .qhero.can img{box-shadow:0 0 0 3px #7ad0a0,0 0 14px #7ad0a0}
 .qt .tb,.qc .tb{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);width:15px;height:15px;border-radius:3px;font:10px/13px var(--T);font-style:normal;color:#fff6e0;text-align:center;border:1px solid #efd58c;box-shadow:0 1px 2px #000;z-index:1}
 .tb[data-t="羽"]{background:#b8421f}.tb[data-t="毛"]{background:#8a6224}.tb[data-t="鳞"]{background:#1f6a80}.tb[data-t="介"]{background:#4a6a3a}.tb[data-t="倮"]{background:#8a4a5a}
+.qmul{position:absolute;left:var(--LW);width:var(--BW);top:0;bottom:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 50% 50%,rgba(20,12,8,.9),rgba(8,5,3,.96))}
+.qmul .t{font:20px var(--T);color:#efd58c;font-weight:400}
+.qmul small{font:11.5px var(--B);color:#c8b898}
+.qmr{display:flex;gap:12px;margin:4px 0 6px}
+.qmr .qc{width:calc(var(--hw)*1.25);height:calc(var(--hw)*1.25*1.41);transition:transform .15s}
+.qmr .qc.out{transform:translateY(8px) scale(.94)}
+.qmr .qc.out>*:not(.qx):not(.cost){filter:grayscale(.8) brightness(.55)}
+.qmul .btn{flex:none;height:40px;width:150px;font-size:17px}
+.qmr .qx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:26px var(--T);color:#ff8a6a;text-shadow:0 0 4px #000,0 0 8px #000}
 .qt.new{animation:qland .38s cubic-bezier(.2,.8,.3,1.2)}
 @keyframes qland{0%{transform:translateY(-26px) scale(1.3);opacity:.2}70%{opacity:1}100%{transform:none}}
 .qban{position:absolute;left:var(--LW);width:var(--BW);top:40%;padding:8px 0;background:linear-gradient(90deg,transparent,rgba(124,32,20,.92) 20%,rgba(124,32,20,.92) 80%,transparent);text-align:center;animation:qban 1.1s forwards}
@@ -524,6 +533,35 @@ button:disabled{cursor:default}
 /* 入口页 */
 .qcls{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
 .qlv{display:flex;gap:3px;margin-right:6px}.qlv .hb{padding:0 8px;height:30px;font-size:12px}
+.qmos{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.qmo{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(201,162,75,.3);background:rgba(12,9,7,.45)}
+.qmo.col{flex-direction:column;align-items:stretch}
+.qmo>b{flex:none;font:17px var(--T);color:#efd58c;font-weight:400}
+.qmo>b small{font:11px var(--B);color:#a8967a}
+.qmo>small{flex:1;font:11.5px/1.5 var(--B);color:#c8b898}
+.qmo>small em{font-style:normal;color:#efd58c}
+.qmo .btn{flex:none;height:32px;padding:0 12px;font-size:14px}
+.qpz{display:flex;flex-wrap:wrap;gap:5px}
+.qpz .hb{height:28px;padding:0 9px;font-size:12px}
+.qarena{position:absolute;left:var(--LW);width:var(--BW);top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.qat{font:18px var(--T);color:#efd58c;font-weight:400;text-align:center}
+.qat small{display:block;font:11px var(--B);color:#a8967a;margin-top:2px}
+.qao{display:flex;gap:16px;align-items:flex-end}
+.qacw{display:flex;flex-direction:column;align-items:center;gap:8px}
+.qacw .qc{width:calc(var(--hw)*1.5);height:calc(var(--hw)*1.5*1.41)}
+.qacw .btn{height:32px;padding:0 14px;font-size:14px}
+.qac{display:flex;flex-direction:column;align-items:center;gap:2px;width:calc(var(--BW)/3.6);padding:6px;border:1px solid rgba(201,162,75,.45);background:rgba(12,9,7,.6);color:#eadfc6;border-radius:6px}
+.qac img{width:100%;border-radius:4px}
+.qac b{font:18px var(--T);color:#efd58c;font-weight:400}
+.qac small{font:11px var(--B);color:#a8967a}
+.qac em{font:11px/1.4 var(--B);color:#c8b898;font-style:normal;text-align:center}
+.qal{padding:8px 8px 8px 4px;display:flex;flex-direction:column;gap:6px}
+.qal .hb{flex:none;height:28px}
+.qcurve{display:flex;align-items:flex-end;gap:2px;height:60px;flex:none}
+.qcurve i{flex:1;position:relative;background:linear-gradient(#5aa0c8,#1f4a70);border-radius:2px 2px 0 0;min-height:3px}
+.qcurve i b{position:absolute;top:-13px;left:0;right:0;text-align:center;font:9px Georgia;color:#cfe8f6}
+.qcurve i small{position:absolute;bottom:-12px;left:0;right:0;text-align:center;font:9px Georgia;color:#a8967a}
+.qal .qlist{flex:1;min-height:0;overflow:auto;margin-top:12px}
 .qpw .qcd{font:15px var(--T);font-weight:400;color:#efd58c;margin-right:6px}
 .qcl{position:relative;padding:4px 2px 5px;border:1px solid rgba(201,162,75,.3);background:rgba(12,9,7,.45);text-align:center;color:#eadfc6}
 .qcl img{width:52px;height:52px;display:block;margin:0 auto 3px}
