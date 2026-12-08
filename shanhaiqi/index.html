@@ -7803,6 +7803,15 @@ const QDUI = (() => {
     });
     return OVAL[key] = cv.toDataURL();
   }
+  // 冒险首领当主将：画一个大一点的圆头像（原来的小圆放大会糊）
+  const BOSSI = {};
+  function bossImg(k) {
+    if (BOSSI[k]) return BOSSI[k]; if (typeof ART === 'undefined' || !ART[k]) return BOSSI[k] = tokenURL3(k, 1);
+    const S = 112, [cv, g] = mkCv(S, S, 2), f = ART_FRAME[k] || [0, 0, 1.2], sc = f[2] * 1.08;
+    onC(g, () => { c.save(); c.beginPath(); c.arc(56, 56, 54, 0, TAU); c.clip(); c.fillStyle = rgrad(56, 50, 8, 70, [[0, '#e8d2a8'], [1, '#8a5a34']]); c.fillRect(0, 0, S, S); glow(56, 60, 60, 'rgba(200,60,30,.35)');
+      c.translate(56 + f[0] * sc, 66 - f[1] * sc); c.scale(-sc, sc); ART[k]({}, 1.3); c.restore(); });
+    return BOSSI[k] = cv.toDataURL();
+  }
   const imgOf = k => { if (typeof SPART !== 'undefined' && SPART.has(k)) return SPART.url(k); const a = art(k); return a === 'icon:fu' ? iconURL('fu') : cardURL3(a); };
 
   /* ---------- 收集：式神抽到才有，妖物主线打到才有，职业卡按职业等级 ---------- */
@@ -7955,7 +7964,7 @@ const QDUI = (() => {
       <button class="btn red" data-q="go">开打</button></div>`;
   }
   const heroCls = s => G.P[s].cls;
-  const heroImg = (s, sz) => { const P = G.P[s]; return P.cls === 'boss' ? tokenURL3(P.hero, 1) : QDART.has(P.hero) ? QDART.url(P.hero, sz) : tokenURL3(P.hero, s); };
+  const heroImg = (s, sz) => { const P = G.P[s]; return P.cls === 'boss' ? bossImg(P.hero) : QDART.has(P.hero) ? QDART.url(P.hero, sz) : tokenURL3(P.hero, s); };
   const heroName = s => { const P = G.P[s]; return P.cls === 'boss' ? BK[P.hero].n : QD.CLS[P.cls].hn; };
   const heroTitle = s => { const P = G.P[s]; return P.cls === 'boss' ? '首领' : QD.CLS[P.cls].n; };
   const targetsNow = () => {
