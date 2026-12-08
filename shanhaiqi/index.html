@@ -7262,7 +7262,7 @@ const QD_CLS_OF = {
   S('qd_dianjiang', 'wu', 0, 'zhangfu', '点将', 2, '抽一张牌；每有一只受伤的友方随从，再抽一张（最多再抽三张）。', null, (G, s) => draw(G, s, 1 + Math.min(3, own(G, s).filter(m => m.hp < m.maxhp).length)));
   S('qd_zhengzhao', 'wu', 0, 'tianquan', '征召', 1, '抽一张兵刃；牌堆里没有兵刃就抽一张牌。加 2 点护甲。', null, (G, s) => { drawWhere(G, s, c => c.kind === 'w'); armor(G, s, 2); });
   S('qd_jueji', 'wu', 2, 'gonggong', '决九川', 6, '禹决九川距四海。对所有随从打 3，你加 5 点护甲。', null, (G, s) => { own(G, s).concat(foe(G, s)).forEach(m => sdmg(G, s, m, 3)); armor(G, s, 5); });
-  S('qd_yuwangcha', 'wu', 3, 'zaochi', '禹王锸', 6, '这回合主将攻击加上你的护甲值，能打两下。（combo：整局攒护甲，一回合打出去）', null, (G, s) => { const P = G.P[s]; P.tAtk = (P.tAtk || 0) + P.armor; P.hwind = 1; ev(G, { e: 'buffHero', s, v: P.tAtk }); }, { setup: 1, combo: 1, need: (G, s) => G.P[s].armor >= 5 });
+  S('qd_yuwangcha', 'wu', 3, 'zaochi', '禹王锸', 6, '把护甲全砸出去：这回合主将攻击加上你的护甲值，护甲清零。（combo：整局攒护甲，一回合打出去）', null, (G, s) => { const P = G.P[s]; P.tAtk = (P.tAtk || 0) + P.armor; P.armor = 0; ev(G, { e: 'buffHero', s, v: P.tAtk }); }, { setup: 1, combo: 1, need: (G, s) => G.P[s].armor >= 5 });
   S('qd_hengsao', 'wu', 1, 'tulou', '横扫', 4, '对一个敌方随从打 4，对面其他随从各打 1。', 'em', (G, s, t) => { const L = foe(G, s).filter(m => m !== t); sdmg(G, s, t, 4); L.forEach(m => sdmg(G, s, m, 1)); });
   S('qd_aozhan', 'wu', 1, 'chiyou', '鏖战', 2, '所有随从各打 1，你加 2 点护甲。（combo「穷奇收割」：鏖战让全场掉血，穷奇打掉血的一下一只）', null, (G, s) => { own(G, s).concat(foe(G, s)).forEach(m => sdmg(G, s, m, 1)); armor(G, s, 2); }, { combo: 1 });
   S('qd_shishi', 'wu', 1, 'zhuyan', '誓师', 3, '所有友方随从 +1/+1，抽一张牌。', null, (G, s) => { own(G, s).forEach(m => buff(G, m, 1, 1)); draw(G, s, 1); });
@@ -7358,7 +7358,7 @@ const QD_CLS_OF = {
   TR('qd_funu', 'she', 0, '伏弩', 2, '伏：对面打你的主将时，对出手的打 4。', 'heroAtk', (G, s, x) => dmg(G, x.a, 4, { side: s, sp: 1 }), (G, s) => dmg(G, rndFoe(G, s), 4, { side: s, sp: 1 }));
   TR('qd_xiankeng', 'she', 1, '陷坑', 2, '伏：对面的随从打你的主将时，把它放回主人手里。', 'heroAtk', (G, s, x) => x.am && bounce(G, x.am), (G, s) => bounce(G, rndFoe(G, s)));
   TR('qd_bansuo', 'she', 0, '绊索', 2, '伏：对面出随从时，对它打 4。', 'minion', (G, s, x) => dmg(G, x.m, 4, { side: s, sp: 1 }), (G, s) => dmg(G, rndFoe(G, s), 4, { side: s, sp: 1 }));
-  TR('qd_luowang', 'she', 1, '罗网', 2, '伏：对面放法术时，召两只 2/2 的猎犬（袭）。', 'spell', (G, s) => { summon(G, s, 'tk_hound'); summon(G, s, 'tk_hound'); }, (G, s) => { summon(G, s, 'tk_hound'); summon(G, s, 'tk_hound'); });
+  TR('qd_luowang', 'she', 1, '罗网', 2, '伏：对面放法术时，召三只 2/2 的猎犬（袭）。', 'spell', (G, s) => { for (let i = 0; i < 3; i++) summon(G, s, 'tk_hound'); }, (G, s) => { for (let i = 0; i < 3; i++) summon(G, s, 'tk_hound'); });
   TR('qd_qunfu', 'she', 1, '群伏', 2, '伏：对面打你的随从时，召三只 1/1 的伏兵。', 'guard', (G, s) => { for (let i = 0; i < 3; i++) summon(G, s, 'tk_ambush'); }, (G, s) => { for (let i = 0; i < 3; i++) summon(G, s, 'tk_ambush'); });
   W('qd_wuhao', 'she', 1, 'tiangou', '乌号弓', 3, 2, 2, '黄帝之弓。你的主将技多打 1。', { pwUp: 1 });
   S('qd_xunzong', 'she', 0, 'changbi', '寻踪', 1, '从牌堆里抽一张伏，再抽一张牌。', null, (G, s) => { drawWhere(G, s, c => c.kind === 't'); draw(G, s, 1); });
@@ -7367,7 +7367,7 @@ const QD_CLS_OF = {
   S('qd_qushou', 'she', 0, 'huangou', '驱兽', 3, '召两只 2/2 的猎犬，它们有袭。', null, (G, s) => { summon(G, s, 'tk_hound'); summon(G, s, 'tk_hound'); });
   S('qd_jianyu', 'she', 1, 'qigong', '箭雨', 4, '对面所有随从各打 2。', null, (G, s) => foe(G, s).forEach(m => sdmg(G, s, m, 2)));
   S('qd_wangong', 'she', 2, 'yimu', '挽弓', 2, '这回合你的主将技能再用三次，不花符力。（combo「射九日」：一目、乌号弓让每一箭多打）', null, (G, s) => { const P = G.P[s]; P.pwMax = (P.pw || 0) + 3; P.pwFree = 1; }, { setup: 1, combo: 1 });
-  S('qd_tianwang', 'she', 2, 'xuanbao', '天网', 3, '至少扣着两个伏才能打：把你扣着的伏全部翻开发动，抽一张牌。（combo「伏兵」）', null, (G, s) => { const P = G.P[s], L = P.traps.splice(0); L.forEach(k => { ev(G, { e: 'trapOn', s, cid: k }); C[k].force(G, s); for (const m of own(G, s)) if (!m.sil && C[m.cid].onTrap) C[m.cid].onTrap(G, s, m); deaths(G); }); draw(G, s, 1); }, { combo: 1, need: (G, s) => (G.P[s].traps || []).length >= 2 });
+  S('qd_tianwang', 'she', 2, 'xuanbao', '天网', 2, '至少扣着两个伏才能打：把你扣着的伏全部翻开发动，抽一张牌。（combo「伏兵」）', null, (G, s) => { const P = G.P[s], L = P.traps.splice(0); L.forEach(k => { ev(G, { e: 'trapOn', s, cid: k }); C[k].force(G, s); for (const m of own(G, s)) if (!m.sil && C[m.cid].onTrap) C[m.cid].onTrap(G, s, m); deaths(G); }); draw(G, s, 1); }, { combo: 1, need: (G, s) => (G.P[s].traps || []).length >= 2 });
 
   /* ---------- 驭兽：一群小兽、喂大、变身 ---------- */
   M('feishu', 'shou', 0, 1, 1, 1, '护袭', '以其背飞。护，袭。');
@@ -7506,7 +7506,7 @@ const QD_CLS_OF = {
           ['以命换命', D(['zhiren', 2], ['qd_xueqi', 2], ['qd_shengji', 2], ['jiangshi', 2], ['yufu', 2], ['guiguo', 2], ['baigu', 2], ['qd_xueyu', 2], ['wupeng', 2], 'jubishi', 'kaiming', 'qd_jiangshen', ['qd_zhaohun', 2], ['qd_caiyao', 2], ['guiya', 2], 'shirou', ['qd_gu', 2])]],
     she: [['射九日', D(['yimu', 2], ['qd_wangong', 2], 'qd_wuhao', ['tiangou', 2], ['xiaoyuan', 2], ['yelang', 2], ['qd_funu', 2], ['qd_xiankeng', 2], ['changbi', 2], ['qd_xunzong', 2], ['qd_chuanyang', 2], ['huangou', 2], 'luoluo', 'mafu', ['xuangui', 2], ['dangkang', 2], 'zhuhuai')],
           ['伏兵', D(['qd_funu', 2], ['qd_bansuo', 2], ['qd_qunfu', 2], 'qd_xiankeng', ['qd_tianwang', 2], ['changbi', 2], ['qd_xunzong', 2], ['xuanbao', 2], ['yelang', 2], ['xiaoyuan', 2], ['tiangou', 2], ['zheng', 2], ['huangou', 2], 'qd_jianyu', 'mafu', 'erfu', ['xuangui', 2])]],
-    shou: [['百兽率舞', D(['feishu', 2], ['lushu', 2], ['lei', 2], ['biyi', 2], ['manman', 2], 'qd_qunshou', ['qd_benjin', 2], 'zouwu', 'huahuai', ['congcong', 2], 'qd_weishi', ['qd_maolin', 2], 'jiliang', ['qd_shishou', 2], ['qiongqiong', 2], ['maoma', 2], ['menghuai', 2], 'qd_pusha')],
+    shou: [['百兽率舞', D(['feishu', 2], ['lushu', 2], ['lei', 2], ['xuanhu', 2], ['zhujian', 2], 'qd_qunshou', ['qd_benjin', 2], 'zouwu', 'huahuai', ['congcong', 2], 'qd_weishi', ['qd_maolin', 2], 'jiliang', ['qd_shishou', 2], ['qiongqiong', 2], ['maoma', 2], ['menghuai', 2], 'qd_pusha')],
            ['独养', D(['qd_weishi', 2], ['jiliang', 2], ['qd_chenghuangjia', 2], 'bashe', 'paoxiao', ['jingjing', 2], ['menghuai', 2], ['maoma', 2], ['qd_huaxing', 2], ['qd_pusha', 2], ['qd_shishou', 2], ['tianma', 2], ['qiongqiong', 2], ['lushu', 2], 'feishu', 'zouwu', ['xuangui', 2])]],
   };
 
@@ -7551,7 +7551,7 @@ const QD_CLS_OF = {
     { n: '百兽率舞', cls: 'shou', foe: 'huo', tip: '虎啸让毛族 +1 攻，群兽奔突让大家都能冲。', hp: [9, 15], mana: 7, hand: ['qd_benjin', 'xuanhu', 'qd_weishi'], me: [['lushu', { sick: 0 }], ['lei', { sick: 0 }], ['feishu', { sick: 0 }], ['congcong', { sick: 0 }]], foeB: [['xuangui']] },
     { n: '疫变', cls: 'wux', foe: 'wu', tip: '疫叠满了再变。', hp: [8, 5], mana: 4, hand: ['qd_yibian', 'qd_yi', 'qd_gu'], me: [['guiguo', { sick: 0 }], ['jiangshi', { sick: 0 }], ['baigu', { sick: 0, kw: {} }]], foeB: [['zhujian', { st: { psn: 2 } }], ['xuangui', { st: { psn: 1 } }]] },
     { n: '伏兵四起', cls: 'she', foe: 'yu', tip: '两只玄豹看着呢，伏全翻开。', hp: [6, 20], mana: 5, traps: ['qd_funu', 'qd_bansuo', 'qd_luowang'], hand: ['qd_tianwang', 'qd_jianyu'], me: [['xuanbao', { sick: 1 }], ['xuanbao', { sick: 1 }]], foeB: [['xuangui'], ['dangkang'], ['zhujian']] },
-    { n: '禹王锸', cls: 'wu', foe: 'shou', tip: '护甲越厚，锸越重。顺序要对。', hp: [20, 28], armor: 12, mana: 8, hand: ['qd_yuwangcha', 'qd_zhan', 'qd_xirang'], me: [], foeB: [['maoma'], ['lushu']] },
+    { n: '禹王锸', cls: 'wu', foe: 'shou', tip: '护甲越厚，锸越重。顺序要对。', hp: [20, 15], armor: 12, mana: 8, hand: ['qd_yuwangcha', 'qd_zhan', 'qd_xirang'], me: [], foeB: [['maoma'], ['lushu']] },
   ];
   // 乱斗：每天换一条规矩
   QD.BRAWL = [
