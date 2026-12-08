@@ -282,3 +282,5 @@
   - 竞技：`S.qd.arena = {cls, copt, deck, opts, w, l}`，进场 50 玉屑；先三选一职业，再 30 次三选一（`QD.draftOpts`：同品级三张，普通 60/稀有 25/史诗 11/传说 4），不要求收集。对手随机职业、电脑抓的牌组（`QD.aiDraft`）。7 胜或 3 负结束：兽魂 10×胜、玉屑 40×胜，5 胜灵符 1、7 胜灵符 3。抓牌画面是 `VIEW='arena'` 的 `drawArena`。
   - 乱斗：`QD.BRAWL` 按天轮（`QD.brawlToday`）：群魔乱舞（随机 30 张）、五符开局（`mods.start`）、主将齐出（`mods.pw0`）、山海膏腴（`mods.buff` 随从上场 +1/+1）、镜中斗（同一副 combo 牌组）。每天首胜兽魂 30、玉屑 150（`S.qd.bday`）。
   - 残局：`QD.PUZ` 七道本回合斩杀（十日并出、百鸟朝凤、射九日、百兽率舞、疫变、伏兵四起、禹王锸），`QD.setupPuzzle` 摆局面，结束回合就算没解出。`/tmp/puzsolve.js` 那样暴力搜一遍确认有解。第一次解出玉屑 80、兽魂 10（`S.qd.puz`）。
+- **契斗动效、战报、声音**：攻击打中 `flash(el,'hit')`、倒下 `'ink'`、加成 `'up'`、灼/疫跳血；法术从手里飞一道光 `fx1(e)`（`.qorb`）。左栏没选东西时显示最近 7 步（`HIST`，`hist(e)` 用事件里的 `ac/tc` 卡名）。声音借 `SND`：出牌 flip、打中 hit、倒下 die、大招 ult、主将技 combo、雷 crit、输赢 win/lose。
+  - 新卡机制：`onSpell`（交胫、周饶：你每放一个法术触发）、`lian`（穿杨、吉量：这回合出过别的牌更强，手里亮金边 `.qc.lian`）。

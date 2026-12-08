@@ -291,7 +291,7 @@ const QD = (() => {
     const isHA = A === 'hero', aRef = isHA ? hero(s) : A;
     let a = isHA ? heroAtk(P) : atkOf(G, A);
     if (!isHA) { A.atks++; const c = C[A.cid]; if (!A.sil && c.vs) a += c.vs(G, A, T) || 0; } else P.hatk = (P.hatk || 0) + 1;
-    ev(G, { e: 'atk', u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null });
+    ev(G, { e: 'atk', s, u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null, ac: isHA ? null : A.cid, tc: isH(T) ? null : T.cid });
     if (trap(G, 1 - s, isH(T) ? 'heroAtk' : 'guard', { a: aRef, am: isHA ? null : A, t: T })) { deaths(G); if (G.over != null || (!isHA && (A.hp <= 0 || A.side !== s || !byUid(G, A.uid))) || (!isH(T) && T.hp <= 0)) return; }
     if (!isHA && !A.sil && C[A.cid].reap && !isH(T) && T.hp < T.maxhp) destroy(G, T);
     else dmg(G, T, a, { side: s, m: isHA ? null : A });
@@ -317,7 +317,7 @@ const QD = (() => {
   function play(G, i, pos, tgt) {
     const s = G.cur, P = G.P[s], cid = P.hand[i], c = C[cid], t = resolve(G, tgt);
     P.mana -= costOf(G, s, cid); P.hand.splice(i, 1); P.played++;
-    ev(G, { e: 'play', s, cid, kind: c.kind, tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null });
+    ev(G, { e: 'play', s, cid, kind: c.kind, tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null, tc: t && !isH(t) ? t.cid : null });
     if (c.kind === 'm') {
       const m = summon(G, s, cid, pos);
       if (m && c.play) { const ok = !c.tgt || (t && (targetsFor(G, s, c.tgt) || []).some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)); if (ok) c.play(G, s, m, t); }

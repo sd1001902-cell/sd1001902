@@ -3,7 +3,7 @@
    对战、组牌是横的：#qd 盖满屏；手机竖着拿时整块转 90 度（把手机横过来就是正的），真横屏就照横屏摆。
    左边一条两个主将（对面在上），中间一排七格，底下手牌，右边一条说明栏和结束回合。 */
 const QDUI = (() => {
-  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
+  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, HIST = [], MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
   const $q = s => document.querySelector('#qd ' + s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
@@ -118,7 +118,7 @@ const QDUI = (() => {
     else { const L = ON().filter(k => k !== me); const op = L[Math.floor(Math.random() * L.length)] || me; mode.op = op; const D = [['', QD.STARTER[op]]].concat(QD.COMBO[op] || []), pick = D[Math.floor(Math.random() * D.length)]; mode.opName = pick[0]; o = { cls: [me, op], hero: [QD.CLS[me].hero, QD.CLS[op].hero], decks: [deck, pick[1]] }; }
     G = QD.newGame(Object.assign(o, { seed: (Date.now() & 0xffffff) + 1, first: Math.random() < .5 ? 0 : 1, ai: [0, 1], mull: 1 })); MUL = new Set();
     G.aiLv = mode.kind === 'adv' ? (mode.ci < 3 ? 1 : mode.ci < 8 ? 2 : 3) : mode.kind === 'spar' ? (s.lv || 2) : 2;
-    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; closeSheet && closeSheet(); open();
+    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; HIST = []; closeSheet && closeSheet(); open();
     MUS = mode.kind === 'adv' ? 'boss' : 'battle'; tune && tune(); draw();
     s.cls = me; save3();
   }
@@ -192,6 +192,7 @@ const QDUI = (() => {
   }
   function manaHTML(s) { const P = G.P[s]; return `<div class="qmn ${s ? 'foe' : 'me'}"><em><i class="gem"></i>${P.mana}<small>/${P.max}</small></em><span>${Array.from({ length: Math.max(P.max, P.mana) }, (_, i) => `<i class="${i < P.mana ? 'on' : 'em'}"></i>`).join('')}</span><small class="dk">牌堆 ${P.deck.length}${s ? ' · 手牌 ' + P.hand.length : ''}</small></div>`; }
   function infoHTML() {
+    if (!INFO && HIST.length && !SEL) return `<div class="qhis"><b>最近</b>${HIST.slice().reverse().map((h, i) => `<p class="${h.s ? 'f' : 'm'}" style="opacity:${1 - i * .1}">${h.t}</p>`).join('')}</div>`;
     if (!INFO) return `<p class="qhint">${G.cur !== 0 ? '对面在想……' : SEL ? ({ place: '点场上一个亮着的空当放下去', tg: '点一个红框的目标', placeTg: '再点一个红框的目标', atk: '点一个红框的去打', pw: '点一个红框的目标', cast: '再点这张牌打出' }[SEL.kind] || '') : '把手牌拖到场上松手就出；把自己发亮的随从拖到目标上就打（点一下再点也行）。点什么都能在这里看说明。'}</p>`;
     if (INFO.hero != null) { const P = G.P[INFO.hero], pw = QD.powerOf(P), u = QD.ultOf(P);
       return `<img class="qdi r" src="${heroImg(INFO.hero, 120)}" alt=""><div class="qdt"><b class="n">${heroName(INFO.hero)}</b><small>${heroTitle(INFO.hero)} · ${P.hp} 血${P.armor ? ' · 护甲 ' + P.armor : ''}</small><p><b>主将技「${pw[0]}」${pw[1]} 符力</b>${pw[3]}</p><p><b>大招「${u[0]}」</b>${u[1]}（怒气 ${P.rage}/100）</p>${P.cls === 'ri' ? `<p><b>日 ${P.sun || 0}/9</b>每三个日，法术多打 1；大招把日全落下来。</p>` : ''}${(P.traps || []).length ? `<p><b>扣着 ${P.traps.length} 个伏</b>${INFO.hero === 0 ? P.traps.map(QD.nameOf).join('、') : '对面做了某件事才会翻开。'}</p>` : ''}${P.weapon ? `<p><b>${QD.nameOf(P.weapon.cid)}</b> 兵刃 ${P.weapon.atk} 攻，还能打 ${P.weapon.dur} 下。${C(P.weapon.cid).txt || ''}</p>` : ''}</div>`; }
@@ -232,11 +233,24 @@ const QDUI = (() => {
   // 落日、射箭：一点金光（或一支箭）落到目标上
   function flash(el, kind) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qfl ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 500); }
   function bolt(el) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qbolt'; d.style.cssText = `left:${p.x}px;top:0;height:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 450); }
+  // 战报：左栏没选东西的时候显示最近几步
+  function hist(e) {
+    const who = s => s === 0 ? '你' : '对面', tn = (cid, h) => cid ? QD.nameOf(cid) : h != null ? (h === 0 ? '你的主将' : '对面主将') : '';
+    let t = '';
+    if (e.e === 'play') t = `${who(e.s)}出了「${QD.nameOf(e.cid)}」${e.tc || e.th != null ? ' → ' + tn(e.tc, e.th) : ''}`;
+    else if (e.e === 'atk') t = `${e.ac ? QD.nameOf(e.ac) : (e.s === 0 ? '你的主将' : '对面主将')} 打 ${tn(e.tc, e.th)}`;
+    else if (e.e === 'pw' || e.e === 'ult') t = `${who(e.s)}${e.e === 'ult' ? '放了大招' : '用了'}「${e.n}」`;
+    else if (e.e === 'trapOn') t = `${who(e.s)}的伏翻开：「${QD.nameOf(e.cid)}」`;
+    if (t) { HIST.push({ s: e.s, t }); if (HIST.length > 7) HIST.shift(); }
+  }
   async function playEv(evs) {
+    for (const e of evs) hist(e);
+    const SF = { play: 'flip', die: 'die', heal: 'heal', ult: 'ult', pw: 'combo', thunder: 'crit', trapOn: 'combo', sunhit: 'hit', tick: 'burn' };
     for (const e of evs) {
       if (!G) return;
+      if (typeof SND !== 'undefined' && SF[e.e] && !(e.e === 'tick' && e.k === 'psn')) SND.play(SF[e.e]);
       if (e.e === 'play' && e.s === 1) { show(e.cid, C(e.cid).txt); fx1(e); await sleep(900); draw(); }
-      else if (e.e === 'atk') { const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .16s'; a.style.zIndex = 5; const dx = (pt.x - pa.x) * .7, dy = (pt.y - pa.y) * .7; a.style.transform = `translate(${dx}px,${dy}px)`; await sleep(170); flash(t, 'hit'); a.style.transform = ''; await sleep(120); } }
+      else if (e.e === 'atk') { const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .16s'; a.style.zIndex = 5; const dx = (pt.x - pa.x) * .7, dy = (pt.y - pa.y) * .7; a.style.transform = `translate(${dx}px,${dy}px)`; await sleep(170); flash(t, 'hit'); typeof SND !== 'undefined' && SND.play('hit'); a.style.transform = ''; await sleep(120); } }
       else if (e.e === 'hit') { const el = elOf(e); if (el) { if (e.v > 0 || e.kill) { num(el, e.kill && !e.v ? '倒' : '-' + e.v, e.sp ? '#c8b8ff' : '#ff8a6a', e.v >= 5); el.classList.add('kick'); setTimeout(() => el.classList.remove('kick'), 260); } else num(el, '挡', '#efd58c'); } await sleep(150); }
       else if (e.e === 'heal') { num(elOf(e), '+' + e.v, '#8ae0a0'); await sleep(110); }
       else if (e.e === 'shield') { num(elOfU(e.u), '护', '#efd58c'); await sleep(110); }
@@ -269,7 +283,7 @@ const QDUI = (() => {
     if (G && G.over != null) finish();
   }
   function finish() {
-    if (ENDED || !G) return; ENDED = true; const s = st(), win = G.over === 0, cls = G.P[0].cls; let rew = '';
+    if (ENDED || !G) return; ENDED = true; const s = st(), win = G.over === 0, cls = G.P[0].cls; let rew = ''; typeof SND !== 'undefined' && SND.play(win ? 'win' : 'lose');
     if (MODE.kind !== 'puzzle') { s.xp[cls] = (s.xp[cls] || 0) + (win ? 3 : 1); if (win) s.win++; else s.lose++; }
     if (MODE.kind === 'puzzle') { s.puz = s.puz || {}; if (win && !s.puz[MODE.i]) { s.puz[MODE.i] = 1; S.yu += 80; S.hun += 10; rew = '第一次解出：玉屑 80、兽魂 10'; } else if (!win) rew = '没打死。再想想：' + QD.PUZ[MODE.i].tip; }
     else if (MODE.kind === 'arena') { const A = s.arena; if (win) A.w++; else A.l++;
