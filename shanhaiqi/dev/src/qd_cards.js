@@ -434,6 +434,8 @@ const QD_CLS_OF = {
     { n: '百兽率舞', cls: 'shou', foe: 'huo', tip: '虎啸让毛族 +1 攻，群兽奔突让大家都能冲。', hp: [9, 15], mana: 7, hand: ['qd_benjin', 'xuanhu', 'qd_weishi'], me: [['lushu', { sick: 0 }], ['lei', { sick: 0 }], ['feishu', { sick: 0 }], ['congcong', { sick: 0 }]], foeB: [['xuangui']] },
     { n: '疫变', cls: 'wux', foe: 'wu', tip: '疫叠满了再变。', hp: [8, 5], mana: 4, hand: ['qd_yibian', 'qd_yi', 'qd_gu'], me: [['guiguo', { sick: 0 }], ['jiangshi', { sick: 0 }], ['baigu', { sick: 0, kw: {} }]], foeB: [['zhujian', { st: { psn: 2 } }], ['xuangui', { st: { psn: 1 } }]] },
     { n: '伏兵四起', cls: 'she', foe: 'yu', tip: '两只玄豹看着呢，伏全翻开。', hp: [6, 20], mana: 5, traps: ['qd_funu', 'qd_bansuo', 'qd_luowang'], hand: ['qd_tianwang', 'qd_jianyu'], me: [['xuanbao', { sick: 1 }], ['xuanbao', { sick: 1 }]], foeB: [['xuangui'], ['dangkang'], ['zhujian']] },
+    { n: '冰裂', cls: 'yu', foe: 'huo', tip: '先把主将冻住，极寒让法术翻倍。', hp: [10, 14], mana: 7, hand: ['qd_buyun', 'qd_bingjian', 'qd_jihan', 'qd_bingling'], me: [], foeB: [['dangkang'], ['xuangui']] },
+    { n: '焚天', cls: 'huo', foe: 'wu', tip: '灼最多五层——除非先聚火。离火按层数烧。', hp: [12, 25], mana: 7, rage: 100, fburn: 3, hand: ['qd_yinhuo', 'qd_huoxing', 'qd_juhuo', 'qd_rongyan'], me: [], foeB: [['dangkang'], ['zhujian']] },
     { n: '禹王锸', cls: 'wu', foe: 'shou', tip: '护甲越厚，锸越重。顺序要对。', hp: [20, 15], armor: 12, mana: 8, hand: ['qd_yuwangcha', 'qd_zhan', 'qd_xirang'], me: [], foeB: [['maoma'], ['lushu']] },
   ];
   // 乱斗：每天换一条规矩
@@ -461,7 +463,7 @@ const QD_CLS_OF = {
   QD.setupPuzzle = (P) => {
     const G = QD.newGame({ cls: [P.cls, P.foe], hero: [QD.CLS[P.cls].hero, QD.CLS[P.foe].hero], decks: [QD.STARTER[P.cls], QD.STARTER[P.foe]], seed: 4242, first: 0, ai: [0, 1], hp: P.hp, mull: 1 });
     const A = G.P[0], B = G.P[1]; G.mull = 0; G.puz = 1; G.t = 9;
-    A.hand = P.hand.slice(); A.max = A.mana = P.mana; A.sun = P.sun || 0; A.traps = (P.traps || []).slice(); A.armor = P.armor || 0; A.rage = P.rage || 0; B.hand = ['xuangui', 'dangkang', 'shangao']; B.max = B.mana = P.mana;
+    A.hand = P.hand.slice(); A.max = A.mana = P.mana; A.sun = P.sun || 0; A.traps = (P.traps || []).slice(); A.armor = P.armor || 0; A.rage = P.rage || 0; B.burn = P.fburn || 0; B.hand = ['xuangui', 'dangkang', 'shangao']; B.max = B.mana = P.mana;
     if (P.weapon) A.weapon = { cid: P.weapon[0], atk: P.weapon[1], dur: P.weapon[2] };
     const put = (s, L) => L.forEach(([k, o]) => { const m = E.summon(G, s, k); if (m && o) { for (const f of Object.keys(o)) if (f === 'st') Object.assign(m.st, o.st); else if (f === 'kw') m.kw = Object.assign({}, C[k].kw, o.kw); else m[f] = o[f]; } if (m && s === 1) m.sick = 0; });
     put(0, P.me); put(1, P.foeB); G.ev = []; return G;
