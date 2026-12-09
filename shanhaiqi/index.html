@@ -348,10 +348,10 @@ button:disabled{cursor:default}
 .bzn i.bd{background:var(--jinD);color:#fff3d6}.pv small.bd{color:var(--jinL)}.bzh small em{font:13px var(--T);font-style:normal;color:var(--jinL)}
 
 /* ---------- 契斗第二版（横的） ---------- */
-#qd{position:fixed;inset:0;z-index:42;display:none;background:#0c0907;overflow:hidden;touch-action:manipulation}
+#qd{position:fixed;inset:0;z-index:42;display:none;background:#0c0907;overflow:hidden;overflow:clip;touch-action:manipulation}
 #qd.on{display:block}
 /* ---- 契斗对战第五版：帛画工笔（一卷手卷：裱边 + 山水帛画；海棠随从、团扇主将、朱印结束回合） ---- */
-.qds{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:#2a1f17;font-family:var(--B)}
+.qds{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;overflow:clip;color:#2a1f17;font-family:var(--B)}
 .qds img{-webkit-user-drag:none;user-select:none;display:block}
 .qds.qbat{touch-action:none}
 .qbg{position:absolute;inset:-6px;background:center/cover;filter:blur(2px) saturate(.7)}
@@ -470,8 +470,10 @@ button:disabled{cursor:default}
 .qzz{position:absolute;right:2%;top:0;font:italic 700 14px/1 Georgia,serif;color:rgba(40,30,22,.75);text-shadow:0 0 3px #f2e8cf}
 .qzz small{font-size:10px}
 .qgap{flex:none;width:calc(var(--mw)*.42);height:var(--mh);padding:0;border:1.5px dashed rgba(47,154,92,.9);border-radius:8px;background:rgba(80,190,120,.15)}
+.qnote{position:absolute;left:50%;top:calc(var(--y2) - 18px);transform:translate(-50%,-50%);z-index:60;padding:6px 14px;border-radius:4px;background:rgba(18,12,8,.9);border:1px solid #c9a24b;color:#f4e8d0;font:14px/1.3 var(--B);white-space:nowrap;pointer-events:none;animation:qnote 1.5s ease forwards}@keyframes qnote{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
 .qt.qghost{pointer-events:none;opacity:.9;box-shadow:0 0 0 2px #2f9a5c,0 0 14px 4px rgba(80,190,120,.55);border-radius:8px;animation:qgp .7s infinite alternate}
-.qgh.aim{opacity:.35;transform-origin:50% 50%}
+.qgh.aim{opacity:0}
+.qgap.aimg{width:var(--mw);display:flex;align-items:center;justify-content:center;overflow:hidden}.qgap.aimg img{width:92%;opacity:.9}
 .qarw.idle{opacity:.55;animation:qaidle 1s ease-in-out infinite alternate}@keyframes qaidle{from{opacity:.25}to{opacity:.7}}
 .qgap.hot{width:calc(var(--mw)*.7);background:rgba(80,190,120,.3);animation:qgp .6s infinite alternate}
 @keyframes qgp{to{background:rgba(80,190,120,.45)}}
@@ -565,7 +567,9 @@ button:disabled{cursor:default}
 /* 拖着的牌影 */
 .qgh{position:absolute;left:0;top:0;width:0;height:0;z-index:55;pointer-events:none}
 .qgh>.qc{position:absolute;left:0;top:0;transform:translate(-50%,-62%) rotate(-3deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));opacity:.96}
-.qgh.up>.qc{transform:translate(-50%,-50%) scale(.82)}
+.qgh.up>.qc{transform:translate(-50%,-72%) scale(.82)}
+.qhand .qc.press{translate:0 -14px;filter:brightness(1.08) drop-shadow(0 0 6px rgba(120,220,150,.8));transition:translate .08s}
+.qt.press{scale:1.06;transition:scale .08s}
 /* 特效：墨 */
 .qnum{position:absolute;z-index:31;transform:translate(-50%,-50%);font:900 30px/1 Georgia,serif;color:#fff6e6;-webkit-text-stroke:1.4px #3a0a04;paint-order:stroke fill;text-shadow:0 2px 0 #2a0804,0 0 8px rgba(60,10,0,.6);animation:qnum 1.4s ease-out forwards;white-space:nowrap;z-index:3}
 .qnum.big{font-size:42px}
@@ -9961,7 +9965,7 @@ const QDUI = (() => {
       else if (e.e === 'st' && e.k === 'burn') { const el0 = elOf(e); if (el0) await hitLine(e, el0, '#d0601c'); num(el0, '上灼', 'st burn'); await sleep(120); }
       else if (e.e === 'st' && (e.k === 'frz' || e.k === 'stun')) { const el0 = elOf(e); if (el0) await hitLine(e, el0, e.k === 'frz' ? '#4aa8d0' : '#c8a030'); num(el0, e.k === 'frz' ? '冻住' : '晕', 'st ' + e.k); await sleep(140); }
       else if (e.e === 'summon' || e.e === 'weapon' || e.e === 'reborn') { draw(); const el0 = elOfU(e.u); if (el0 && e.cz && e.cz.t !== 'play') flash(el0, 'up'); await sleep(e.cz && e.cz.t !== 'play' ? 260 : 140); }
-      else if (e.e === 'turn' && e.s === 0) { draw(); banner('你的回合'); await sleep(520); }
+      else if (e.e === 'turn' && e.s === 0) { draw(); banner('你的回合'); await sleep(360); }
     }
     if (CZK) { const k0 = CZK; setTimeout(() => { if (CZK === k0 && !BUSY) { CZK = ''; CZC = null; czOff(); mark(); } }, 900); }
   }
@@ -9981,8 +9985,8 @@ const QDUI = (() => {
     EVQ.length = 0; BUSY = false; ENDQ = false; if (G) draw(); if (G && G.over != null) finish();
   }
   async function aiTurn() {
-    await sleep(700); const g0 = G;
-    for (let k = 0; k < 40 && G && G === g0 && G.cur === 1 && G.over == null; k++) { const a = QD.aiStep(G); await step(a); if (a.t === 'end') break; await sleep(560); }
+    await sleep(450); const g0 = G;
+    for (let k = 0; k < 40 && G && G === g0 && G.cur === 1 && G.over == null; k++) { const a = QD.aiStep(G); await step(a); if (a.t === 'end') break; await sleep(420); }
     if (G && G.over != null) finish();
   }
   function finish() {
@@ -10070,9 +10074,9 @@ const QDUI = (() => {
       if (d.c.kind === 'm' && d.c.tgt && d.tgs && d.tgs.length && p.y < LAY.y2 - 4 && G.P[0].board.length < 7) { // 越过自己那排往上：箭头从空当指向目标
         const t = tgUnder(e.clientX, e.clientY), ok = t && d.tgs.some(x => x.hero != null ? t.hero === x.hero : t.u === x.u); d.t = ok ? t : null; if (d.pos == null) d.pos = G.P[0].board.length;
         let gp = $q('.qrow.me .qgap'); if (!gp) { const row = $q('.qrow.me'), L = row.querySelectorAll('.qt'); gp = document.createElement('i'); gp.className = 'qgap hot'; row.insertBefore(gp, L[d.pos] || null); }
-        d.g.classList.add('aim'); document.querySelectorAll('#qd .hv').forEach(x => x.classList.remove('hv')); if (ok) { const el = t.u != null ? elOfU(t.u) : elOfH(t.hero); if (el) el.classList.add('hv'); }
+        if (!gp.classList.contains('aimg')) { gp.classList.add('aimg'); gp.innerHTML = `<img src="${BOART.minion(G.P[0].hand[d.i], 0)}" alt="">`; } d.g.classList.add('aim'); document.querySelectorAll('#qd .hv').forEach(x => x.classList.remove('hv')); if (ok) { const el = t.u != null ? elOfU(t.u) : elOfH(t.hero); if (el) el.classList.add('hv'); }
         let sv = ov.querySelector('.qarw'); if (!sv) { sv = document.createElement('div'); sv.className = 'qarw'; ov.appendChild(sv); } sv.innerHTML = arrowSVG(at(gp), p, ok); return; }
-      if (d.g.classList.contains('aim')) { d.g.classList.remove('aim'); d.t = null; const sv = ov.querySelector('.qarw'); if (sv) sv.remove(); document.querySelectorAll('#qd .hv').forEach(x => x.classList.remove('hv')); }
+      if (d.g.classList.contains('aim')) { d.g.classList.remove('aim'); d.t = null; const gq = $q('.qrow.me .qgap.aimg'); if (gq) { gq.classList.remove('aimg'); gq.innerHTML = ''; } const sv = ov.querySelector('.qarw'); if (sv) sv.remove(); document.querySelectorAll('#qd .hv').forEach(x => x.classList.remove('hv')); }
       if (d.c.kind === 'm') { const row = $q('.qrow.me'), pos = up && G.P[0].board.length < 7 ? slotAt(p.x) : null; if (pos !== d.pos) { row.querySelectorAll('.qgap').forEach(x => x.remove()); if (pos != null) { const L = row.querySelectorAll('.qt'), gap = document.createElement('i'); gap.className = 'qgap hot'; row.insertBefore(gap, L[pos] || null); } d.pos = pos; } } return; }
     const t = tgUnder(e.clientX, e.clientY), ok = t && isTg(t); d.t = ok ? t : null;
     document.querySelectorAll('#qd .hv').forEach(x => x.classList.remove('hv')); if (ok) { const el = t.u != null ? elOfU(t.u) : elOfH(t.hero); if (el) el.classList.add('hv'); }
@@ -10093,6 +10097,16 @@ const QDUI = (() => {
       if (s0.kind === 'placeTg') return step({ t: 'play', i: s0.i, pos: s0.pos, tg: d.t }); if (s0.kind === 'tg') return step({ t: 'play', i: s0.i, tg: d.t });
       if (s0.kind === 'atk') return step({ t: 'atk', u: s0.u, tg: d.t }); if (s0.kind === 'pw') return step({ t: 'pw', tg: d.t }); return draw(); }
   }
+  // 点了不能出的牌、不能动的随从：说一句为什么
+  function hint(t) { const fx = $q('.qfx'); if (!fx) return; fx.querySelectorAll('.qnote').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'qnote'; d.textContent = t; fx.appendChild(d); setTimeout(() => d.remove(), 1500); }
+  function whyNot(i) { const P = G.P[0], k = P.hand[i], c = C(k); if (!c) return; const cost = QD.costOf(G, 0, k);
+    if (cost > P.mana) return hint(`符力不够：要 ${cost}，现在 ${P.mana}`);
+    if (c.kind === 'm' && P.board.length >= 7) return hint('场上满了，最多七只');
+    if (c.kind === 't') return hint((P.traps || []).includes(k) ? '这张伏已经扣着了' : '伏最多扣三张');
+    if (c.kind === 's' && c.tgt) return hint('现在没有能打的目标');
+    return hint('现在还不能打：' + (c.txt || '').split(/[。：]/)[0]); }
+  function whyIdle(m) { if (!m || m.side !== 0 || G.cur !== 0) return; if (m.st.frz) return hint('冻住了，这回合动不了'); if (m.st.stun) return hint('晕着，这回合动不了');
+    if (QD.atkOf(G, m) <= 0) return hint('没有攻击力'); if (m.sick && !m.kw.charge && !m.kw.rush) return hint('刚上场，下回合才能打'); if (m.atks) return hint('这回合打过了'); }
   // 放下战吼随从以后，箭头先从虚影伸出来一截，告诉你「从这里拖到目标」
   function hintAim() { const gh = $q('.qghost'), ov = $q('.qov'); if (!gh || !ov) return; const a = at(gh), b = { x: a.x + (LAY.cx > a.x ? 40 : -40), y: a.y - LAY.mh * .9 }; const sv = document.createElement('div'); sv.className = 'qarw idle'; sv.innerHTML = arrowSVG(a, b, false); ov.appendChild(sv); }
   document.addEventListener('pointerdown', e => {
@@ -10103,11 +10117,12 @@ const QDUI = (() => {
     else if (k === 'hero' && +el.dataset.s === 0 && QD.canHeroAttack(G)) src = { kind: 'atk', u: 'hero' };
     else if (k === 'pw' && +el.dataset.s === 0 && QD.canPower(G) && QD.powerOf(G.P[0])[2]) src = { kind: 'pw' };
     if (aimOn && !/^(card|end|pw|ult|log|field|hist|concede|awpick|awno|disc)$/.test(k)) src = { kind: 'aim', sel: SEL };
-    if (!src) return; DR = Object.assign(src, { x0: e.clientX, y0: e.clientY, s0: toStage(e.clientX, e.clientY), on: false, id: e.pointerId, el });
+    if (!src) return; DR = Object.assign(src, { x0: e.clientX, y0: e.clientY, s0: toStage(e.clientX, e.clientY), on: false, id: e.pointerId, el }); if (el && (src.kind === 'card' || src.kind === 'atk')) { el.classList.add('press'); PRESS = el; }
   });
   document.addEventListener('pointermove', e => { if (!DR || e.pointerId !== DR.id) return; if (!DR.on && Math.hypot(e.clientX - DR.x0, e.clientY - DR.y0) < 15) return; if (!DR.on) dragStart(); dragMove(e); if (e.cancelable) e.preventDefault(); }, { passive: false });
-  document.addEventListener('pointerup', e => { if (!DR || e.pointerId !== DR.id) return; const d = DR; DR = null; if (!d.on) return; NOCLICK = Date.now(); dragEnd(d); });
-  document.addEventListener('pointercancel', () => { if (DR && DR.on) { DR = null; dragClear(); SEL = null; draw(); } DR = null; });
+  let PRESS = null; const unpress = () => { if (PRESS) { PRESS.classList.remove('press'); PRESS = null; } };
+  document.addEventListener('pointerup', e => { unpress(); if (!DR || e.pointerId !== DR.id) return; const d = DR; DR = null; if (!d.on) return; NOCLICK = Date.now(); dragEnd(d); });
+  document.addEventListener('pointercancel', () => { unpress(); if (DR && DR.on) { DR = null; dragClear(); SEL = null; draw(); } DR = null; });
   // 手机上点一下：pointerup 没拖动就当点（不等 click，click 来了也不重复）
   document.addEventListener('pointerup', e => { if (DR || !G || VIEW !== 'battle') return; const el = e.target.closest && e.target.closest('#qd .qds.qbat [data-q]'); if (!el || e.pointerType === 'mouse') return; NOCLICK = Date.now(); onTap(el); });
 
@@ -10192,11 +10207,11 @@ const QDUI = (() => {
     if (k === 'card') {
       const i = +d.i, cid = G.P[0].hand[i], c = C(cid); INFO = { k: cid };
       if (SEL && SEL.i === i) { const s0 = SEL; SEL = null; if (s0.kind === 'cast' && QD.canPlay(G, i)) return step({ t: 'play', i }); return draw(); }
-      if (!QD.canPlay(G, i)) { SEL = null; return draw(); }
+      if (!QD.canPlay(G, i)) { SEL = null; draw(); return whyNot(i); }
       SEL = c.kind === 'm' ? { kind: 'place', i } : c.tgt ? { kind: 'tg', i } : { kind: 'cast', i }; return draw();
     }
     if (k === 'gap' && SEL && SEL.kind === 'place') { const i = SEL.i, c = C(G.P[0].hand[i]), pos = +d.p; if (c.tgt && (QD.targetsFor(G, 0, c.tgt) || []).length) { SEL = { kind: 'placeTg', i, pos }; return draw(); } SEL = null; return step({ t: 'play', i, pos }); }
-    if (k === 'pw') { INFO = { hero: 0 }; if (!QD.canPower(G)) { SEL = null; return draw(); } const pw = QD.powerOf(G.P[0]); if (SEL && SEL.kind === 'pw') { SEL = null; return draw(); } if (pw[2]) { SEL = { kind: 'pw' }; return draw(); } return step({ t: 'pw' }); }
+    if (k === 'pw') { INFO = { hero: 0 }; if (!QD.canPower(G)) { SEL = null; draw(); const P = G.P[0], pw = QD.powerOf(P); return hint((P.pw || 0) >= (P.pwMax || 1) ? '主将技这回合用过了' : pw[1] > P.mana ? `符力不够：要 ${pw[1]}，现在 ${P.mana}` : '现在没有能打的目标'); } const pw = QD.powerOf(G.P[0]); if (SEL && SEL.kind === 'pw') { SEL = null; return draw(); } if (pw[2]) { SEL = { kind: 'pw' }; return draw(); } return step({ t: 'pw' }); }
     if (k === 'ult') { if (QD.canUlt(G)) { INFO = null; SEL = SEL && SEL.kind === 'aw' ? null : { kind: 'aw' }; return draw(); } INFO = { hero: 0 }; SEL = null; return draw(); }
     if (k === 'disc' && G && G.P[0].disc) { SEL = null; INFO = null; return step({ t: 'disc', i: +d.i }); }
     if (k === 'awpick' && SEL && SEL.kind === 'aw') { SEL = null; return step({ t: 'ult', i: +d.i }); }
@@ -10205,8 +10220,10 @@ const QDUI = (() => {
     if (SEL && SEL.kind !== 'place' && SEL.kind !== 'cast' && isTg(tgt)) { const s0 = SEL; SEL = null;
       if (s0.kind === 'atk') return step({ t: 'atk', u: s0.u, tg: tgt }); if (s0.kind === 'tg') return step({ t: 'play', i: s0.i, tg: tgt }); if (s0.kind === 'placeTg') return step({ t: 'play', i: s0.i, pos: s0.pos, tg: tgt }); if (s0.kind === 'pw') return step({ t: 'pw', tg: tgt }); }
     if (k === 'hero') { if (+d.s === 0 && QD.canHeroAttack(G)) { INFO = { hero: 0 }; SEL = SEL && SEL.kind === 'atk' && SEL.u === 'hero' ? null : { kind: 'atk', u: 'hero' }; return draw(); } INFO = { hero: +d.s }; SEL = null; return draw(); }
-    if (k === 'm') { const m = QD.byUid(G, +d.u); if (!m) return; INFO = { k: m.cid, u: m.uid }; if (SEL && SEL.kind === 'atk' && SEL.u === m.uid) SEL = null; else if (m.side === 0 && QD.canAttack(G, m)) SEL = { kind: 'atk', u: m.uid }; else if (!SEL || SEL.kind !== 'placeTg') SEL = null; return draw(); }
+    if (k === 'm') { const m = QD.byUid(G, +d.u); if (!m) return; INFO = { k: m.cid, u: m.uid }; if (SEL && SEL.kind === 'atk' && SEL.u === m.uid) SEL = null; else if (m.side === 0 && QD.canAttack(G, m)) SEL = { kind: 'atk', u: m.uid }; else { if (!SEL) whyIdle(m); if (!SEL || SEL.kind !== 'placeTg') SEL = null; } return draw(); }
   }
+  // 别让浏览器把整个舞台滚走（点到半露在屏幕外的手牌时会发生）
+  document.addEventListener('scroll', e => { const t = e.target; if (t && t.id === 'qd' && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; } }, true);
   addEventListener('resize', () => { if (!$('#qd.on')) return; if (VIEW === 'build' && B) drawBuild(); else if (VIEW === 'arena') drawArena(); else if (VIEW === 'hall') drawHall(); else if (G) draw(); });
 
   return { hall, exit, start, close, get G() { return G; }, get SEL() { return SEL; }, get BUSY() { return BUSY; }, step, draw, own, autoFill, openBuild, cardHTML, st };

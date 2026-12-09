@@ -348,10 +348,10 @@ button:disabled{cursor:default}
 .bzn i.bd{background:var(--jinD);color:#fff3d6}.pv small.bd{color:var(--jinL)}.bzh small em{font:13px var(--T);font-style:normal;color:var(--jinL)}
 
 /* ---------- 契斗第二版（横的） ---------- */
-#qd{position:fixed;inset:0;z-index:42;display:none;background:#0c0907;overflow:hidden;touch-action:manipulation}
+#qd{position:fixed;inset:0;z-index:42;display:none;background:#0c0907;overflow:hidden;overflow:clip;touch-action:manipulation}
 #qd.on{display:block}
 /* ---- 契斗对战第五版：帛画工笔（一卷手卷：裱边 + 山水帛画；海棠随从、团扇主将、朱印结束回合） ---- */
-.qds{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:#2a1f17;font-family:var(--B)}
+.qds{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;overflow:clip;color:#2a1f17;font-family:var(--B)}
 .qds img{-webkit-user-drag:none;user-select:none;display:block}
 .qds.qbat{touch-action:none}
 .qbg{position:absolute;inset:-6px;background:center/cover;filter:blur(2px) saturate(.7)}
@@ -470,8 +470,10 @@ button:disabled{cursor:default}
 .qzz{position:absolute;right:2%;top:0;font:italic 700 14px/1 Georgia,serif;color:rgba(40,30,22,.75);text-shadow:0 0 3px #f2e8cf}
 .qzz small{font-size:10px}
 .qgap{flex:none;width:calc(var(--mw)*.42);height:var(--mh);padding:0;border:1.5px dashed rgba(47,154,92,.9);border-radius:8px;background:rgba(80,190,120,.15)}
+.qnote{position:absolute;left:50%;top:calc(var(--y2) - 18px);transform:translate(-50%,-50%);z-index:60;padding:6px 14px;border-radius:4px;background:rgba(18,12,8,.9);border:1px solid #c9a24b;color:#f4e8d0;font:14px/1.3 var(--B);white-space:nowrap;pointer-events:none;animation:qnote 1.5s ease forwards}@keyframes qnote{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
 .qt.qghost{pointer-events:none;opacity:.9;box-shadow:0 0 0 2px #2f9a5c,0 0 14px 4px rgba(80,190,120,.55);border-radius:8px;animation:qgp .7s infinite alternate}
-.qgh.aim{opacity:.35;transform-origin:50% 50%}
+.qgh.aim{opacity:0}
+.qgap.aimg{width:var(--mw);display:flex;align-items:center;justify-content:center;overflow:hidden}.qgap.aimg img{width:92%;opacity:.9}
 .qarw.idle{opacity:.55;animation:qaidle 1s ease-in-out infinite alternate}@keyframes qaidle{from{opacity:.25}to{opacity:.7}}
 .qgap.hot{width:calc(var(--mw)*.7);background:rgba(80,190,120,.3);animation:qgp .6s infinite alternate}
 @keyframes qgp{to{background:rgba(80,190,120,.45)}}
@@ -565,7 +567,9 @@ button:disabled{cursor:default}
 /* 拖着的牌影 */
 .qgh{position:absolute;left:0;top:0;width:0;height:0;z-index:55;pointer-events:none}
 .qgh>.qc{position:absolute;left:0;top:0;transform:translate(-50%,-62%) rotate(-3deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6));opacity:.96}
-.qgh.up>.qc{transform:translate(-50%,-50%) scale(.82)}
+.qgh.up>.qc{transform:translate(-50%,-72%) scale(.82)}
+.qhand .qc.press{translate:0 -14px;filter:brightness(1.08) drop-shadow(0 0 6px rgba(120,220,150,.8));transition:translate .08s}
+.qt.press{scale:1.06;transition:scale .08s}
 /* 特效：墨 */
 .qnum{position:absolute;z-index:31;transform:translate(-50%,-50%);font:900 30px/1 Georgia,serif;color:#fff6e6;-webkit-text-stroke:1.4px #3a0a04;paint-order:stroke fill;text-shadow:0 2px 0 #2a0804,0 0 8px rgba(60,10,0,.6);animation:qnum 1.4s ease-out forwards;white-space:nowrap;z-index:3}
 .qnum.big{font-size:42px}
