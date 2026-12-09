@@ -228,6 +228,7 @@ const BOART = (() => {
     gr = g.createRadialGradient(r, r * .7, 0, r, r * .7, r * 1.1); gr.addColorStop(0, tint + '55'); gr.addColorStop(1, tint + '00'); g.fillStyle = gr; g.fillRect(0, 0, D, D);
     SEED = 17; g.globalAlpha = .45; mountain(g, ridge(0, D, D * .78, [[D * .15, D * .2, D * .3], [D * .75, D * .26, D * .35]]), D * .78, 8, { c0: '#3f708a', c1: '#6a9a80', c2: '#c4a070', ink: '#2a3030', moss: 'rgba(20,40,30,.4)', a: .7, cun: 4, s: .6 }); g.globalAlpha = 1;
     if (boss) portrait(g, k, r, r * 1.18, D / 92, 1);
+    else if (typeof HERO !== 'undefined' && HERO.has(k)) { g.fillStyle = (HERO.TONE[k] || ['#efe4cc'])[0]; g.fillRect(0, 0, D, D); HERO.drawFan(g, k, D); }
     else if (typeof QDART !== 'undefined' && QDART.P[k]) { g.save(); g.translate(r, D * .64); const s = D / 112; g.scale(s, s); inC(g, () => QDART.P[k](0)); g.restore(); }
     g.restore();
     g.save(); g.beginPath(); g.arc(r, r, r - 4.5, 0, TAU); g.clip(); weave(g, D, D, .45); gr = g.createRadialGradient(r, r, r * .6, r, r, r); gr.addColorStop(0, 'rgba(50,30,14,0)'); gr.addColorStop(1, 'rgba(50,30,14,.35)'); g.fillStyle = gr; g.fillRect(0, 0, D, D); g.restore();
@@ -349,7 +350,26 @@ const BOART = (() => {
     g.fillStyle = '#c9a24b'; g.font = `${w * .62}px "Ma Shan Zheng"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('墨', 0, 1); g.restore();
     return cache[key] = cv.toDataURL();
   }
+  // 冒险章节的画：这一章的帛画做底，首领站在河岸上
+  function bossArt(k, ci, w, h) {
+    const key = ['ba', k, ci, w, h].join(); if (cache[key]) return cache[key];
+    const [cv, g] = CV(w, h, 2), th = themeOf(ci), sc = new Image();
+    // 底：同步画一幅小山水（scroll 返回 dataURL，这里直接再画一次到画布上）
+    const L = { y1: Math.round(h * .45), y2: Math.round(h * .7), mh: Math.round(h * .16) };
+    SEED = 23 + ci; const T = TH[th] || TH.spring; silk(g, w, h, T.base);
+    let gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, T.sky); gr.addColorStop(.5, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    if (T.storm) { inkCloud(g, w * .3, h * .1, w * .6, h * .2, .9); bolt(g, w * .2, h * .08, h * .2, .9); }
+    if (T.sun) sun(g, w * .78, h * .14, h * .05, T.sun === 3 ? '196,74,40' : '184,54,38'); if (T.moon) moon(g, w * .8, h * .13, h * .045);
+    const mk = (o, a) => Object.assign({ ink: '#24302c', moss: 'rgba(28,58,44,.8)', a, cun: 3, s: .8 }, o);
+    mountain(g, ridge(-6, w + 6, h * .5, [[w * .1, h * .3, w * .3], [w * .5, h * .2, w * .3], [w * .9, h * .34, w * .3]]), h * .5, 14, mk(T.far, .55));
+    mountain(g, ridge(-6, w + 6, h * .62, [[w * .05, h * .22, w * .3], [w * .95, h * .26, w * .3]]), h * .62, 12, mk(T.mid, .8));
+    water(g, 0, w, h * .66, h * .8, .45); if (T.snowfall) snowDots(g, w, h, 40);
+    gr = g.createRadialGradient(w / 2, h * .55, 4, w / 2, h * .55, w * .6); gr.addColorStop(0, 'rgba(255,246,226,.7)'); gr.addColorStop(1, 'rgba(255,246,226,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const f = (typeof ART_FRAME !== 'undefined' && ART_FRAME[k]) || [0, 0, 1.2]; portrait(g, k, w / 2, h * .66, Math.min(w / 80, h / 104) * .95, 1);
+    weave(g, w, h, .6); edgeAge(g, w, h, Math.min(w, h) * .14, .25);
+    return cache[key] = cv.toDataURL('image/jpeg', .9);
+  }
   // 卡图读成图（自动配的妖物没有工笔画时用）
   function want(k, url) { if (!IMG[k] && url) { const im = new Image(); im.src = url; IMG[k] = im; } }
-  return { scroll, mount, minion, tauntRing, hero, frame, cardArt, seal, bi, splash, swash, pack, shell, inkStick, themeOf, want, WIN, TH };
+  return { scroll, mount, minion, tauntRing, hero, frame, cardArt, seal, bi, splash, swash, pack, shell, inkStick, bossArt, themeOf, want, WIN, TH };
 })();

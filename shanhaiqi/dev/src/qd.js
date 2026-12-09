@@ -37,7 +37,8 @@ const QD = (() => {
   /* ---------- 随机、事件 ---------- */
   const R = G => { let t = G.rs = (G.rs + 0x6D2B79F5) | 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const pick = (G, L) => L.length ? L[Math.floor(R(G) * L.length)] : null;
-  const ev = (G, e) => { if (G.ev) G.ev.push(e); };
+  const ev = (G, e) => { if (G.ev) { if (G.cz && e.cz === undefined) e.cz = G.cz; G.ev.push(e); } };
+  const why = (G, cz, f) => { if (!G.ev) return f(); const o = G.cz; G.cz = cz; try { return f(); } finally { G.cz = o; } };
   const mins = (G, s) => G.P[s].board;
   const live = (G, s) => G.P[s].board.filter(m => m.hp > 0);
   const hero = s => ({ hero: s });
@@ -154,7 +155,7 @@ const QD = (() => {
 
   // 伏（射师）：扣着的机关，最多三个、不重名；对面做了某件事才翻开。when：heroAtk 对面打你主将、guard 对面打你的随从、minion 对面出随从、spell 对面放法术
   function setTrap(G, s, cid) { const P = G.P[s]; P.traps = P.traps || []; if (P.traps.length >= 3 || P.traps.includes(cid)) return false; P.traps.push(cid); ev(G, { e: 'trap', s, n: P.traps.length }); return true; }
-  function trap(G, s, when, ctx) { const P = G.P[s]; if (!P.traps || !P.traps.length || G.cur === s) return false; const i = P.traps.findIndex(k => C[k].when === when); if (i < 0) return false; const cid = P.traps.splice(i, 1)[0]; ev(G, { e: 'trapOn', s, cid }); C[cid].fire(G, s, ctx); for (const m of live(G, s)) if (!m.sil && C[m.cid].onTrap) C[m.cid].onTrap(G, s, m); return true; }
+  function trap(G, s, when, ctx) { const P = G.P[s]; if (!P.traps || !P.traps.length || G.cur === s) return false; const i = P.traps.findIndex(k => C[k].when === when); if (i < 0) return false; const cid = P.traps.splice(i, 1)[0]; why(G, { t: 'trap', k: cid, s }, () => { ev(G, { e: 'trapOn', s, cid }); C[cid].fire(G, s, ctx); for (const m of live(G, s)) if (!m.sil && C[m.cid].onTrap) why(G, { t: 'trig', k: m.cid, s, u: m.uid }, () => C[m.cid].onTrap(G, s, m)); }); return true; }
 
   /* ---------- 死亡结算 ---------- */
   function deaths(G) {
@@ -167,7 +168,7 @@ const QD = (() => {
         const c = C[m.cid], s = m.side; G.P[s].dead.push(m.cid); rage(G, s, 8); ev(G, { e: 'die', u: m.uid });
         { const dh = auraSum(G, s, 'deathHeal') + (fld(G, 'dieHeal') ? 1 : 0); if (dh) heal(G, hero(s), dh); }
         if (m.st.burn && !m.killed && auraOn(G, 1 - s, 'spread')) { const B = G.P[s].board; [B[pos - 1], B[pos]].forEach(n => n && burn(G, n, 1)); }
-        if (!m.sil && c.death) c.death(G, s, m, Math.min(pos, G.P[s].board.length));
+        if (!m.sil && c.death) why(G, { t: 'death', k: m.cid, s, u: m.uid }, () => c.death(G, s, m, Math.min(pos, G.P[s].board.length)));
         if (!m.sil && c.reborn && !m.reborn) { const n = summon(G, s, m.cid, Math.min(pos, G.P[s].board.length)); if (n) { n.reborn = 1; n.hp = Math.min(n.maxhp, c.reborn.hp || 1); n.atk += c.reborn.atk || 0; ev(G, { e: 'reborn', u: n.uid, hp: n.hp, atk: n.atk }); } }
       }
     }
@@ -267,18 +268,18 @@ const QD = (() => {
     draw(G, s, 1);
     // 灼：自己回合开始烧一次，然后少一层（对面有祝融就不少）
     const keep = auraOn(G, 1 - s, 'burnKeep');
-    for (const m of live(G, s)) if (m.st.burn) { const n = m.st.burn; ev(G, { e: 'tick', u: m.uid, k: 'burn' }); dmg(G, m, n, { side: 1 - s, dot: 1 }); if (!keep) m.st.burn = Math.max(0, n - 1); }
-    if (P.burn) { const n = P.burn; dmg(G, hero(s), n, { side: 1 - s, dot: 1 }); if (!keep) P.burn = n - 1; }
-    for (const m of live(G, s)) if (m.st.psn) { ev(G, { e: 'tick', u: m.uid, k: 'psn' }); dmg(G, m, m.st.psn, { side: 1 - s, dot: 1 }); }
+    why(G, { t: 'burn', s: 1 - s }, () => { for (const m of live(G, s)) if (m.st.burn) { const n = m.st.burn; ev(G, { e: 'tick', u: m.uid, k: 'burn' }); dmg(G, m, n, { side: 1 - s, dot: 1 }); if (!keep) m.st.burn = Math.max(0, n - 1); }
+    if (P.burn) { const n = P.burn; dmg(G, hero(s), n, { side: 1 - s, dot: 1 }); if (!keep) P.burn = n - 1; } });
+    why(G, { t: 'psn', s: 1 - s }, () => { for (const m of live(G, s)) if (m.st.psn) { ev(G, { e: 'tick', u: m.uid, k: 'psn' }); dmg(G, m, m.st.psn, { side: 1 - s, dot: 1 }); } });
     deaths(G); if (G.over != null) return;
     for (const m of live(G, s)) { m.sick = 0; m.atks = 0; m.extra = 0; }
-    for (const m of live(G, s).slice()) if (!m.sil && C[m.cid].start && m.hp > 0) C[m.cid].start(G, s, m);
+    for (const m of live(G, s).slice()) if (!m.sil && C[m.cid].start && m.hp > 0) why(G, { t: 'start', k: m.cid, s, u: m.uid }, () => C[m.cid].start(G, s, m));
     deaths(G); if (G.over != null) return;
-    { const ft = fld(G, 'turn'); if (ft) { ft(G, s); deaths(G); } }
+    { const ft = fld(G, 'turn'); if (ft) why(G, { t: 'field', n: FIELD[G.field].n, d: FIELD[G.field].d, s }, () => { ft(G, s); deaths(G); }); }
   }
   function endTurn(G) {
     const s = G.cur, P = G.P[s];
-    for (const m of live(G, s).slice()) if (!m.sil && C[m.cid].end && m.hp > 0) { C[m.cid].end(G, s, m); deaths(G); if (G.over != null) return; }
+    for (const m of live(G, s).slice()) if (!m.sil && C[m.cid].end && m.hp > 0) { why(G, { t: 'end', k: m.cid, s, u: m.uid }, () => { C[m.cid].end(G, s, m); deaths(G); }); if (G.over != null) return; }
     for (const m of live(G, s)) { if (m.st.frz) m.st.frz--; if (m.st.stun) m.st.stun--; if (m.st.brk) m.st.brk = 0; m.ta = 0; }
     for (const m of live(G, 1 - s)) m.ta = 0;
     if (P.frz) P.frz--; P.tAtk = 0; P.noCap = 0; P.spMul = 0; P.hwind = 0; P.pwMax = 1; P.pwFree = 0;
@@ -358,25 +359,31 @@ const QD = (() => {
     ev(G, { e: 'play', s, cid, kind: c.kind, tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null, tc: t && !isH(t) ? t.cid : null });
     if (c.kind === 'm') {
       const m = summon(G, s, cid, pos);
-      if (m && c.play) { const ok = !c.tgt || (t && (targetsFor(G, s, c.tgt) || []).some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)); if (ok) c.play(G, s, m, t); }
+      if (m && c.play) { const ok = !c.tgt || (t && (targetsFor(G, s, c.tgt) || []).some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)); if (ok) why(G, { t: 'bc', k: cid, s, u: m.uid }, () => c.play(G, s, m, t)); }
       if (m && m.hp > 0) { deaths(G); trap(G, 1 - s, 'minion', { m }); }
     } else if (c.kind === 't') { setTrap(G, s, cid);
     } else if (c.kind === 's') {
       trap(G, 1 - s, 'spell', { cid });
       c.fn(G, s, t);
-      for (const m of live(G, s)) if (!m.sil && C[m.cid].onSpell) C[m.cid].onSpell(G, s, m, c);
+      for (const m of live(G, s)) if (!m.sil && C[m.cid].onSpell) why(G, { t: 'trig', k: m.cid, s, u: m.uid }, () => C[m.cid].onSpell(G, s, m, c));
     } else if (c.kind === 'w') { weapon(G, s, cid); if (c.play) c.play(G, s, t); }
     deaths(G);
   }
 
   function act(G, a) {
     if (G.over != null) return G;
+    const s0 = G.cur, P0 = G.P[s0];
+    const cz = a.t === 'play' ? { t: 'play', k: P0.hand[a.i], s: s0 } : a.t === 'atk' ? { t: 'atk', s: s0, u: a.u === 'hero' ? null : a.u } : a.t === 'pw' ? { t: 'pw', n: powerOf(P0)[0], d: powerOf(P0)[3], s: s0 } : a.t === 'ult' ? { t: 'aw', s: s0 } : null;
+    if (cz && G.ev) return why(G, cz, () => act0(G, a));
+    return act0(G, a);
+  }
+  function act0(G, a) {
     if (a.t === 'play') { if (canPlay(G, a.i)) play(G, a.i, a.pos, a.tg); }
     else if (a.t === 'atk') {
       if (a.u === 'hero') { if (canHeroAttack(G)) { const t = resolve(G, a.tg); if (t && attackTargets(G, 'hero').some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)) attack(G, 'hero', t); } }
       else { const m = byUid(G, a.u), t = resolve(G, a.tg); if (m && t && attackTargets(G, m).some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)) attack(G, m, t); }
     } else if (a.t === 'pw') { if (canPower(G)) { const P = G.P[G.cur], pw = powerOf(P), t = resolve(G, a.tg); if (!pw[2] || t) { P.mana -= P.pwFree || G.mods && G.mods.pw0 ? 0 : pw[1]; P.pw = (P.pw || 0) + 1; ev(G, { e: 'pw', s: G.cur, n: pw[0], tu: t && !isH(t) ? t.uid : null, th: t && isH(t) ? t.hero : null }); pw[4](G, G.cur, t); deaths(G); } } }
-    else if (a.t === 'ult') { if (canUlt(G)) { const P = G.P[G.cur], U = ultOf(P), u = U[a.i] || U[0]; P.aw = 1; P.awn = u[0]; ev(G, { e: 'ult', s: G.cur, n: u[0], d: u[1] }); u[2](G, G.cur); deaths(G); } }
+    else if (a.t === 'ult') { if (canUlt(G)) { const P = G.P[G.cur], U = ultOf(P), u = U[a.i] || U[0]; P.aw = 1; P.awn = u[0]; if (G.cz && G.cz.t === 'aw') { G.cz.n = u[0]; G.cz.d = u[1]; } ev(G, { e: 'ult', s: G.cur, n: u[0], d: u[1] }); u[2](G, G.cur); deaths(G); } }
     else if (a.t === 'end') endTurn(G);
     return G;
   }
