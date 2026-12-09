@@ -7,7 +7,7 @@ const QDUI = (() => {
   const $q = s => document.querySelector('#qd ' + s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
-  const st = () => { if (!S.qd) S.qd = { adv: (S.duel && S.duel.adv) || 0, xp: {}, decks: [], cls: 'huo', deck: 'starter', boss: {}, day: '', dw: 0, win: 0, lose: 0 }; if (!S.qd.v5 || S.qd.colv !== ON().join()) ledger(S.qd); return S.qd; };
+  const st = () => { if (!S.qd) S.qd = { adv: (S.duel && S.duel.adv) || 0, xp: {}, decks: [], cls: 'huo', deck: 'starter', boss: {}, day: '', dw: 0, win: 0, lose: 0 }; if (!S.qd.v5 || S.qd.colv !== COLV()) ledger(S.qd); return S.qd; };
   const lvOf = cls => Math.min(10, 1 + Math.floor((st().xp[cls] || 0) / 4));
   const C = k => QD.C[k];
   const art = k => { const c = C(k); return c ? c.art : k; };
@@ -207,6 +207,7 @@ const QDUI = (() => {
         <div class="hxodds"><span style="--c:${RARC[0]}"><b>普通</b>72%</span><span style="--c:${RARC[1]}"><b>稀有</b>21%</span><span style="--c:${RARC[2]}"><b>史诗</b>5.5%</span><span style="--c:${RARC[3]}"><b>传说</b>1.5%</span></div>
         <p>有了的传说不会再开出来；三十包没出传说，下一包必出（还差 ${30 - (s.pity || 0)} 包）。</p>
         <div class="hxpb"><button class="hgo red" data-q="popen" ${s.packs ? '' : 'disabled'}><b>开一包</b><small>还有 ${s.packs} 包</small></button><button class="hgo" data-q="pbuy" data-n="1" ${s.bei >= PACK_PRICE ? '' : 'disabled'}><b>买一包</b><small>${cur(PACK_PRICE)}</small></button><button class="hgo" data-q="pbuy" data-n="5" ${s.bei >= PACK_PRICE * 5 ? '' : 'disabled'}><b>买五包</b><small>${cur(PACK_PRICE * 5)}</small></button></div>
+        <div class="hxcode"><input id="qdcode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="有兑换码填这里"><button class="hb" data-q="qcode">兑换</button></div>
         <small class="hxph">贝从哪来：对练、天梯、冒险首通、每日任务、竞技、残局。卡包还能从冒险首通、天梯升品、乱斗首胜、竞技里拿。</small></div></div></div>`;
   }
   // 开包：五张扣着，点一张翻一张（扣着的背面按品级发光）
@@ -766,6 +767,9 @@ const QDUI = (() => {
     if (k === 'pflip' && PK) { const i = +d.i; PK.op[i] = 1; const c = C(PK.L[i].k); SND && SND.play && SND.play(c.rar >= 2 ? 'lv' : 'flip'); drawHall(); if (c.rar === 3) banner('传说', QD.nameOf(PK.L[i].k)); return; }
     if (k === 'pall' && PK) { PK.op = PK.op.map(() => 1); SND && SND.play && SND.play('flip'); drawHall(); const lg = PK.L.find(x => C(x.k).rar === 3); if (lg) banner('传说', QD.nameOf(lg.k)); return; }
     if (k === 'pdone') { PK = null; return drawHall(); }
+    if (k === 'qcode') { const box = document.getElementById('qdcode'), r = typeof redeem3 === 'function' ? redeem3(box ? box.value : '') : null;
+      if (!r) return toast('这个码不对'); if (r.used) return toast('这个码已经用过了', 3000); if (r.off) return toast('这个码停了', 3000); if (r.today) return toast('今天已经重置过一次了，明天再来', 3000);
+      if (r.packs) { SND && SND.play && SND.play('lv'); toast(`卡包 +${r.packs}`, 3000); return drawHall(); } toast('每天的次数重置了（闯关模式里的）', 3000); return drawHall(); }
     if (k === 'mv') { MV = d.k || null; return drawHall(); }
     if (k === 'dtip') { GD = tipOf(s.cls, curDeck()); return drawHall(); }
     if (k === 'gdx') { GD = null; if (VIEW === 'build' && B) return drawBuild(); return drawHall(); }

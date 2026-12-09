@@ -1081,6 +1081,8 @@ button:disabled{cursor:default}
 .qbb .hb{white-space:nowrap;padding:0 4px;min-width:0}
 .qbb.qbtip{align-items:center;font:12px/1.3 var(--B);color:#efd58c}.qbtip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbb.qbtip .hb{flex:none;padding:0 10px}
 .hxgdn{margin:0;padding:4px 8px;font:11.5px/1.5 var(--B);color:#7a1c10;background:rgba(179,48,31,.08);border-left:3px solid #b3301f}
+.hxcode{display:flex;gap:6px;align-items:center}.hxcode input{flex:1;min-width:0;height:28px;box-sizing:border-box;padding:0 8px;border:1px solid #9a7a40;background:#fffaf0;font:13px var(--B);color:#2a1f17;border-radius:2px}
+.hxsc.T .hxcode input{height:36px;font-size:16px}
 /* ---- 第七版：看得清是谁干的（起因牌、出处发光、墨线、倒下印、战报） ---- */
 .qcz{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:30;animation:qczin .22s ease-out;pointer-events:none}
 .qcz.out{animation:qczout .3s ease-in forwards}
@@ -6565,10 +6567,12 @@ function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.fr
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
 // 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。用户 12-08 定的规矩：兑换码不给抽式神的灵符（以前给灵符的三个都停了），重置次数的码一天最多用一次（记在 S.codes.dayAt）
 const codeH = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return h; };
-const CODES3 = { 2488503972: 'day', 296998225: 'day', 2536070670: 'off', 2475864874: 'off', 2406282412: 'off', 201819671: 'off', 2488500650: 'off', 3763823561: 'off' };
+const CODES3 = { 2488503972: 'day', 296998225: 'day', 3410558579: 'qd50', 2955781133: 'qd50', 2536070670: 'off', 2475864874: 'off', 2406282412: 'off', 201819671: 'off', 2488500650: 'off', 3763823561: 'off' };
 // 重置的是：悬赏三张榜、讨伐、演武、山海游（这一趟走完了才重开，走到一半的不动）、相柳之渊和秘境的次数回到上限。免费抽、签到、挂机不动
 function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); const t = CODES3[codeH(s)]; if (!t) return null;
   if (t === 'off') return { off: 1 };
+  // 契斗卡包码（用户 12-10 要的）：一个存档只能用一次
+  if (t === 'qd50') { if (!S.codes) S.codes = {}; if (S.codes.qd50) return { used: 1 }; const q = typeof QDUI !== 'undefined' && QDUI.st ? QDUI.st() : (S.qd = S.qd || {}); q.packs = (q.packs || 0) + 50; S.codes.qd50 = 1; save3(); return { packs: 50 }; }
   daily3(); if (!S.codes) S.codes = {}; if (S.codes.dayAt === S.day) return { today: 1 }; S.codes.dayAt = S.day;
   S.bounty = [0, 0, 0]; S.raid = { best: 0, got: 0, left: RAID_TRY }; S.arena.left = ARENA_TRY; S.arena.seed++;
   const on = S.rogue && S.rogue.day === S.day, mid = !!on && !S.rogue.over; if (on && !mid) S.rogue = null;
@@ -9291,7 +9295,7 @@ const QDUI = (() => {
   const $q = s => document.querySelector('#qd ' + s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
-  const st = () => { if (!S.qd) S.qd = { adv: (S.duel && S.duel.adv) || 0, xp: {}, decks: [], cls: 'huo', deck: 'starter', boss: {}, day: '', dw: 0, win: 0, lose: 0 }; if (!S.qd.v5 || S.qd.colv !== ON().join()) ledger(S.qd); return S.qd; };
+  const st = () => { if (!S.qd) S.qd = { adv: (S.duel && S.duel.adv) || 0, xp: {}, decks: [], cls: 'huo', deck: 'starter', boss: {}, day: '', dw: 0, win: 0, lose: 0 }; if (!S.qd.v5 || S.qd.colv !== COLV()) ledger(S.qd); return S.qd; };
   const lvOf = cls => Math.min(10, 1 + Math.floor((st().xp[cls] || 0) / 4));
   const C = k => QD.C[k];
   const art = k => { const c = C(k); return c ? c.art : k; };
@@ -9491,6 +9495,7 @@ const QDUI = (() => {
         <div class="hxodds"><span style="--c:${RARC[0]}"><b>普通</b>72%</span><span style="--c:${RARC[1]}"><b>稀有</b>21%</span><span style="--c:${RARC[2]}"><b>史诗</b>5.5%</span><span style="--c:${RARC[3]}"><b>传说</b>1.5%</span></div>
         <p>有了的传说不会再开出来；三十包没出传说，下一包必出（还差 ${30 - (s.pity || 0)} 包）。</p>
         <div class="hxpb"><button class="hgo red" data-q="popen" ${s.packs ? '' : 'disabled'}><b>开一包</b><small>还有 ${s.packs} 包</small></button><button class="hgo" data-q="pbuy" data-n="1" ${s.bei >= PACK_PRICE ? '' : 'disabled'}><b>买一包</b><small>${cur(PACK_PRICE)}</small></button><button class="hgo" data-q="pbuy" data-n="5" ${s.bei >= PACK_PRICE * 5 ? '' : 'disabled'}><b>买五包</b><small>${cur(PACK_PRICE * 5)}</small></button></div>
+        <div class="hxcode"><input id="qdcode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="有兑换码填这里"><button class="hb" data-q="qcode">兑换</button></div>
         <small class="hxph">贝从哪来：对练、天梯、冒险首通、每日任务、竞技、残局。卡包还能从冒险首通、天梯升品、乱斗首胜、竞技里拿。</small></div></div></div>`;
   }
   // 开包：五张扣着，点一张翻一张（扣着的背面按品级发光）
@@ -10050,6 +10055,9 @@ const QDUI = (() => {
     if (k === 'pflip' && PK) { const i = +d.i; PK.op[i] = 1; const c = C(PK.L[i].k); SND && SND.play && SND.play(c.rar >= 2 ? 'lv' : 'flip'); drawHall(); if (c.rar === 3) banner('传说', QD.nameOf(PK.L[i].k)); return; }
     if (k === 'pall' && PK) { PK.op = PK.op.map(() => 1); SND && SND.play && SND.play('flip'); drawHall(); const lg = PK.L.find(x => C(x.k).rar === 3); if (lg) banner('传说', QD.nameOf(lg.k)); return; }
     if (k === 'pdone') { PK = null; return drawHall(); }
+    if (k === 'qcode') { const box = document.getElementById('qdcode'), r = typeof redeem3 === 'function' ? redeem3(box ? box.value : '') : null;
+      if (!r) return toast('这个码不对'); if (r.used) return toast('这个码已经用过了', 3000); if (r.off) return toast('这个码停了', 3000); if (r.today) return toast('今天已经重置过一次了，明天再来', 3000);
+      if (r.packs) { SND && SND.play && SND.play('lv'); toast(`卡包 +${r.packs}`, 3000); return drawHall(); } toast('每天的次数重置了（闯关模式里的）', 3000); return drawHall(); }
     if (k === 'mv') { MV = d.k || null; return drawHall(); }
     if (k === 'dtip') { GD = tipOf(s.cls, curDeck()); return drawHall(); }
     if (k === 'gdx') { GD = null; if (VIEW === 'build' && B) return drawBuild(); return drawHall(); }
@@ -10413,7 +10421,7 @@ document.addEventListener('click', e => {
   else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); if (d.k === 'bgm') tune(); openSet(); }
   else if (a === 'exp') { $('#savebox').value = JSON.stringify(S); $('#savebox').select(); toast('存档在框里了，全选复制走'); }
   else if (a === 'imp') { try { const x = JSON.parse($('#savebox').value); if (x.v !== 3) throw 0; localStorage.setItem(SAVE3, JSON.stringify(x)); load3(); closeSheet(); render(); toast('存档读进来了'); } catch (err) { toast('这段存档读不了'); } }
-  else if (a === 'code') { const r = redeem3($('#codebox').value); if (!r) return toast('这个码不对'); if (r.off) return toast('这个码停了：兑换码不再给灵符', 4000); if (r.today) return toast('今天已经重置过一次了，明天再来', 4000); BZ = null; closeSheet(); render(); SND.play('coin'); toast(`每天的次数重置了：悬赏三张榜、讨伐、演武${r.mid ? '' : '、山海游'}重新开，相柳之渊 ${S.stry} 次、秘境 ${S.tries} 次${r.mid ? '。山海游这一趟还没走完，没动' : ''}`, 6500); }
+  else if (a === 'code') { const r = redeem3($('#codebox').value); if (!r) return toast('这个码不对'); if (r.off) return toast('这个码停了：兑换码不再给灵符', 4000); if (r.used) return toast('这个码已经用过了', 3000); if (r.packs) { closeSheet(); SND.play('coin'); return toast(`契斗卡包 +${r.packs}：去「契斗」的卡包页开`, 4000); } if (r.today) return toast('今天已经重置过一次了，明天再来', 4000); BZ = null; closeSheet(); render(); SND.play('coin'); toast(`每天的次数重置了：悬赏三张榜、讨伐、演武${r.mid ? '' : '、山海游'}重新开，相柳之渊 ${S.stry} 次、秘境 ${S.tries} 次${r.mid ? '。山海游这一趟还没走完，没动' : ''}`, 6500); }
   else if (a === 'reset') { if (el.dataset.sure) { localStorage.removeItem(SAVE3); load3(); closeSheet(); TAB = 'home'; render(); intro(); } else { el.dataset.sure = 1; el.textContent = '再点一下确认'; } }
   else if (a === 'idle') { const p = claimIdle(); if (!p) toast('刚收过，再攒一会儿'); else { toast(`经验 +${p.exp}${p.fu ? '　灵符 +' + p.fu : ''}${p.yu ? '　玉屑 +' + p.yu : ''}${p.mat ? '　' + matsTxt(p.mats) : ''}${p.ups.length ? '　升到 ' + S.lv + ' 级' : ''}`); SND.play(p.ups.length ? 'lv' : 'coin'); render(); } }
   else if (a === 'gofree') { TAB = 'gacha'; render(); }
