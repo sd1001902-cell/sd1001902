@@ -529,6 +529,8 @@ button:disabled{cursor:default}
 /* 左边放大 */
 .qzoom{position:absolute;top:50%;transform:translateY(-52%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;animation:qzin .15s}
 @keyframes qzin{from{opacity:0}}
+.qzc{position:absolute;left:calc(var(--LM) + 8px);bottom:calc(var(--HV) + 6px);z-index:40;box-sizing:border-box;width:min(230px,calc(var(--cx) - var(--LM) - var(--PD) * 2.6 - 24px));display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-radius:4px;background:rgba(18,12,8,.88);border:1px solid #8a6a2a;color:#eadfc6;font:12px/1.4 var(--B);pointer-events:none;animation:qzin .15s}
+.qzc b{font:15px var(--T);font-weight:400;color:#efd58c}.qzc span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.qzc em{font-style:normal;color:#8fd0a8}
 .qzoom>.qc{filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
 .qzs{max-width:180px;margin:0;padding:4px 10px;background:#efe4c6;border:1px solid #8a6a2a;border-radius:2px;font:12px/1.45 var(--B);color:#2a1f17;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .qzs.tip{background:#2a1f17;color:#efd58c}
@@ -9745,10 +9747,16 @@ const QDUI = (() => {
     const hs = HIST.slice(-nH).map((h, i, A) => { const j = HIST.length - A.length + i; return `<button class="qhi${h.s ? ' foe' : ''}" data-q="hist" data-i="${j}">${h.cid ? `<img src="${C(h.cid).kind === 'm' ? BOART.minion(h.cid, 0) : imgOf(h.cid)}" alt="">` : `<b>${(h.n || '').slice(0, 1)}</b>`}</button>`; }).join('');
     return `<div class="qleft"><button class="qquit" data-q="quit">认输</button><div class="qturn"><small>第</small><b>${cnum(r)}</b><small>回合</small></div><div class="qhist">${hs}<button class="qlogb${INFO && INFO.log ? ' on' : ''}" data-q="log"><b>报</b><small>战报</small></button></div></div>`;
   }
-  const TIPS = { place: '点亮着的空当放下去（或者直接拖上去）', tg: '点一个红圈的目标（或者拖过去）', placeTg: '从发光的那格拖到红圈的目标（点也行）', atk: '点一个红圈的去打（或者拖过去）', pw: '拖到或点一个红圈的目标', cast: '再点一下这张牌打出（或者拖到场上）' };
+  const TIPS = { place: '点亮着的空当放下去，或者直接拖上去', tg: '拖到或点一个红圈的目标', placeTg: '从发光的那格拖到红圈的目标（点也行）', atk: '拖到或点一个红圈的去打', pw: '拖到或点一个红圈的目标', cast: '再点一下这张牌打出（或者拖到场上）' };
   // 左边放大：点了牌、随从、主将、地利、战报
   function zoomHTML() {
-    const zw = Math.round(Math.min(STH * .5, 150)), side = !canIn() ? `right:${LAY.RM + 8}px` : `left:${LAY.LM + 8}px`;
+    const zw = Math.round(Math.min(STH * .5, 150)); let side = !canIn() ? `right:${LAY.RM + 8}px` : `left:${LAY.LM + 8}px`;
+    // 正在选目标 / 选空当：不放大整张牌（会挡住目标），左下角一个小条写这张牌干什么、下一步怎么做
+    if (SEL && !SEL.drag && SEL.kind !== 'cast' && SEL.kind !== 'aw') { let n = '', t = '';
+      if (SEL.i != null) { const k = G.P[0].hand[SEL.i]; if (!k) return ''; n = QD.nameOf(k); t = C(k).txt || ''; }
+      else if (SEL.kind === 'pw') { const pw = QD.powerOf(G.P[0]); n = `主将技「${pw[0]}」`; t = pw[3]; }
+      else if (SEL.kind === 'atk') { if (SEL.u === 'hero') n = '主将出手'; else { const m = QD.byUid(G, SEL.u); if (!m) return ''; n = QD.nameOf(m.cid) + ' 去打'; t = `${QD.atkOf(G, m)} 攻`; } }
+      return `<div class="qzc"><b>${n}</b>${t ? `<span>${t}</span>` : ''}<em>${TIPS[SEL.kind] || ''}</em></div>`; }
     if (SEL && SEL.i != null && !SEL.drag) { const k = G.P[0].hand[SEL.i]; if (!k) return '';
       return `<div class="qzoom" style="${side}">${cardHTML(k, zw, { cost: QD.costOf(G, 0, k) })}<p class="qzs tip">${TIPS[SEL.kind] || ''}</p></div>`; }
     if (SEL && SEL.kind === 'pw' && !SEL.drag) { const pw = QD.powerOf(G.P[0]); return `<div class="qzoom" style="${side}"><div class="qhp"><b class="n">主将技「${pw[0]}」</b><p>${pw[3]}</p><p class="tip">${TIPS.pw}</p></div></div>`; }
@@ -10110,6 +10118,7 @@ const QDUI = (() => {
   // 放下战吼随从以后，箭头先从虚影伸出来一截，告诉你「从这里拖到目标」
   function hintAim() { const gh = $q('.qghost'), ov = $q('.qov'); if (!gh || !ov) return; const a = at(gh), b = { x: a.x + (LAY.cx > a.x ? 40 : -40), y: a.y - LAY.mh * .9 }; const sv = document.createElement('div'); sv.className = 'qarw idle'; sv.innerHTML = arrowSVG(a, b, false); ov.appendChild(sv); }
   document.addEventListener('pointerdown', e => {
+    if (G && VIEW === 'battle' && CZK && !BUSY) { CZK = ''; CZC = null; czOff(); mark(); }
     if (!G || VIEW !== 'battle' || !canIn() || DR) return;
     const el = e.target.closest('#qd [data-q]'), aimOn = SEL && /^(placeTg|tg|atk|pw)$/.test(SEL.kind) && e.target.closest('#qd .qds.qbat'); if (!el && !aimOn) return; const k = el ? el.dataset.q : ''; let src = null;
     if (k === 'card') { const i = +el.dataset.i; if (QD.canPlay(G, i)) src = { kind: 'card', i }; }
@@ -10210,7 +10219,7 @@ const QDUI = (() => {
       if (!QD.canPlay(G, i)) { SEL = null; draw(); return whyNot(i); }
       SEL = c.kind === 'm' ? { kind: 'place', i } : c.tgt ? { kind: 'tg', i } : { kind: 'cast', i }; return draw();
     }
-    if (k === 'gap' && SEL && SEL.kind === 'place') { const i = SEL.i, c = C(G.P[0].hand[i]), pos = +d.p; if (c.tgt && (QD.targetsFor(G, 0, c.tgt) || []).length) { SEL = { kind: 'placeTg', i, pos }; return draw(); } SEL = null; return step({ t: 'play', i, pos }); }
+    if (k === 'gap' && SEL && SEL.kind === 'place') { const i = SEL.i, c = C(G.P[0].hand[i]), pos = +d.p; if (c.tgt && (QD.targetsFor(G, 0, c.tgt) || []).length) { SEL = { kind: 'placeTg', i, pos }; draw(); return hintAim(); } SEL = null; return step({ t: 'play', i, pos }); }
     if (k === 'pw') { INFO = { hero: 0 }; if (!QD.canPower(G)) { SEL = null; draw(); const P = G.P[0], pw = QD.powerOf(P); return hint((P.pw || 0) >= (P.pwMax || 1) ? '主将技这回合用过了' : pw[1] > P.mana ? `符力不够：要 ${pw[1]}，现在 ${P.mana}` : '现在没有能打的目标'); } const pw = QD.powerOf(G.P[0]); if (SEL && SEL.kind === 'pw') { SEL = null; return draw(); } if (pw[2]) { SEL = { kind: 'pw' }; return draw(); } return step({ t: 'pw' }); }
     if (k === 'ult') { if (QD.canUlt(G)) { INFO = null; SEL = SEL && SEL.kind === 'aw' ? null : { kind: 'aw' }; return draw(); } INFO = { hero: 0 }; SEL = null; return draw(); }
     if (k === 'disc' && G && G.P[0].disc) { SEL = null; INFO = null; return step({ t: 'disc', i: +d.i }); }
