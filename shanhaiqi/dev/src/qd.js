@@ -99,7 +99,7 @@ const QD = (() => {
     m.hp -= v; ev(G, { e: 'hit', u: m.uid, v, hp: m.hp, sp: src.sp ? 1 : 0 }); rage(G, m.side, v * 2);
     if (src.m && !src.m.sil && C[src.m.cid].poison && m.hp > 0) destroy(G, m);
     if (src.m && !src.m.sil && C[src.m.cid].lifesteal) heal(G, hero(src.m.side), v);
-    if (m.hp > 0 && !m.sil && C[m.cid].hurt) C[m.cid].hurt(G, m, v, src);
+    if (m.hp > 0 && !m.sil && C[m.cid].hurt) why(G, { t: 'trig', k: m.cid, s: m.side, u: m.uid }, () => C[m.cid].hurt(G, m, v, src));
     return v;
   }
   function heal(G, t, n) {
@@ -122,6 +122,16 @@ const QD = (() => {
       P.hand.push(cid); ev(G, { e: 'draw', s, cid: s === 0 || !G.ai[s] ? cid : null });
     }
   }
+  function toHand(G, s, cid) { const P = G.P[s]; if (P.hand.length >= 10) { ev(G, { e: 'burnCard', s, cid }); return; } P.hand.push(cid); ev(G, { e: 'draw', s, cid: s === 0 || !G.ai[s] ? cid : null, gen: 1 }); }
+  // 发现：从一堆里随机三张不一样的，挑一张放进手里。人在打就停下来等挑（P.disc），电脑和推演直接挑最值的
+  function discover(G, s, f) {
+    const pool = Object.keys(C).filter(k => C[k].collect !== false && f(C[k])), opts = [];
+    for (let i = 0; i < 3 && pool.length; i++) opts.push(pool.splice(Math.floor(R(G) * pool.length), 1)[0]);
+    if (!opts.length) return;
+    if (G.ev && !G.ai[s] && !G.sim) { G.P[s].disc = opts; G.P[s].dz = G.cz ? Object.assign({}, G.cz) : null; ev(G, { e: 'disc', s, opts }); return; }
+    const best = opts.slice().sort((a, b) => dval(G, s, b) - dval(G, s, a))[0]; toHand(G, s, best);
+  }
+  const dval = (G, s, k) => { const c = C[k], m = G.P[s].max || 1; return c.rar * 1.2 + Math.min(c.cost, m + 2) * .8 - Math.max(0, c.cost - m - 2) * .6 + (c.val || 0); };
   function drawWhere(G, s, f) { const P = G.P[s], i = P.deck.findIndex(k => f(C[k])); if (i < 0) return draw(G, s, 1); const [cid] = P.deck.splice(i, 1); P.deck.push(cid); draw(G, s, 1); }
   function summon(G, s, cid, pos) {
     const P = G.P[s]; if (P.board.length >= 7) return null; const c = C[cid];
@@ -169,6 +179,7 @@ const QD = (() => {
         { const dh = auraSum(G, s, 'deathHeal') + (fld(G, 'dieHeal') ? 1 : 0); if (dh) heal(G, hero(s), dh); }
         if (m.st.burn && !m.killed && auraOn(G, 1 - s, 'spread')) { const B = G.P[s].board; [B[pos - 1], B[pos]].forEach(n => n && burn(G, n, 1)); }
         if (!m.sil && c.death) why(G, { t: 'death', k: m.cid, s, u: m.uid }, () => c.death(G, s, m, Math.min(pos, G.P[s].board.length)));
+        for (const o of G.P[s].board) if (o.hp > 0 && !o.sil && C[o.cid].allyDie) why(G, { t: 'trig', k: o.cid, s, u: o.uid }, () => C[o.cid].allyDie(G, s, o, m));
         if (!m.sil && c.reborn && !m.reborn) { const n = summon(G, s, m.cid, Math.min(pos, G.P[s].board.length)); if (n) { n.reborn = 1; n.hp = Math.min(n.maxhp, c.reborn.hp || 1); n.atk += c.reborn.atk || 0; ev(G, { e: 'reborn', u: n.uid, hp: n.hp, atk: n.atk }); } }
       }
     }
@@ -348,7 +359,8 @@ const QD = (() => {
     const killed = !isH(T) && T.hp <= 0, aDied = !isHA && !isH(T) && A.hp <= 0;
     deaths(G);
     if (!isHA && killed) merit(G, s); if (aDied) merit(G, 1 - s);
-    if (killed && !isHA && A.hp > 0 && !A.sil && C[A.cid].kill) C[A.cid].kill(G, A, T);
+    if (killed && !isHA && A.hp > 0 && !A.sil && C[A.cid].kill) why(G, { t: 'trig', k: A.cid, s, u: A.uid }, () => C[A.cid].kill(G, A, T));
+    if (isH(T) && !isHA && A.hp > 0 && !A.sil && C[A.cid].hitHero) why(G, { t: 'trig', k: A.cid, s, u: A.uid }, () => C[A.cid].hitHero(G, s, A));
     deaths(G);
   }
 
@@ -373,11 +385,12 @@ const QD = (() => {
   function act(G, a) {
     if (G.over != null) return G;
     const s0 = G.cur, P0 = G.P[s0];
-    const cz = a.t === 'play' ? { t: 'play', k: P0.hand[a.i], s: s0 } : a.t === 'atk' ? { t: 'atk', s: s0, u: a.u === 'hero' ? null : a.u } : a.t === 'pw' ? { t: 'pw', n: powerOf(P0)[0], d: powerOf(P0)[3], s: s0 } : a.t === 'ult' ? { t: 'aw', s: s0 } : null;
+    const cz = a.t === 'play' ? { t: 'play', k: P0.hand[a.i], s: s0 } : a.t === 'atk' ? { t: 'atk', s: s0, u: a.u === 'hero' ? null : a.u } : a.t === 'pw' ? { t: 'pw', n: powerOf(P0)[0], d: powerOf(P0)[3], s: s0 } : a.t === 'ult' ? { t: 'aw', s: s0 } : a.t === 'disc' ? P0.dz || null : null;
     if (cz && G.ev) return why(G, cz, () => act0(G, a));
     return act0(G, a);
   }
   function act0(G, a) {
+    { const P = G.P[G.cur]; if (P.disc) { if (a.t === 'disc' || a.t === 'end') { const k = P.disc[a.t === 'disc' ? Math.max(0, Math.min(P.disc.length - 1, a.i | 0)) : 0]; P.disc = null; toHand(G, G.cur, k); if (a.t === 'disc') return G; } else return G; } }
     if (a.t === 'play') { if (canPlay(G, a.i)) play(G, a.i, a.pos, a.tg); }
     else if (a.t === 'atk') {
       if (a.u === 'hero') { if (canHeroAttack(G)) { const t = resolve(G, a.tg); if (t && attackTargets(G, 'hero').some(x => isH(x) ? isH(t) && x.hero === t.hero : !isH(t) && x.u === t.uid)) attack(G, 'hero', t); } }
@@ -391,6 +404,7 @@ const QD = (() => {
   /* ---------- 电脑 ---------- */
   function legal(G) {
     const s = G.cur, P = G.P[s], L = [];
+    if (P.disc) return P.disc.map((k, i) => ({ t: 'disc', i }));
     P.hand.forEach((cid, i) => {
       if (!canPlay(G, i)) return; const c = C[cid];
       const ts = c.tgt ? targetsFor(G, s, c.tgt) : [null];
@@ -466,6 +480,6 @@ const QD = (() => {
   }
 
   return { C, CLS, RAR, HP, BOSS, FIELD, awAt, def, nameOf, newGame, mulligan, begin, act, legal, aiStep, score, attackTargets, targetsFor, canPlay, canPower, canUlt, canAttack, canHeroAttack, byUid, atkOf, heroAtk, costOf, powerOf, ultOf, spellDmg, live,
-    E: { merit, sun, sunfall, revive, transform, setTrap, trap, R, pick, ev, mins, live, hero, isH, adj, auraOn, auraSum, freeze, stun, burn, burnOf, plague, give, silence, charm, dmg, sdmg, heal, armor, buff, destroy, draw, drawWhere, summon, weapon, drum, thunder, deaths, atkOf, spellDmg } };
+    E: { toHand, discover, merit, sun, sunfall, revive, transform, setTrap, trap, R, pick, ev, mins, live, hero, isH, adj, auraOn, auraSum, freeze, stun, burn, burnOf, plague, give, silence, charm, dmg, sdmg, heal, armor, buff, destroy, draw, drawWhere, summon, weapon, drum, thunder, deaths, atkOf, spellDmg } };
 })();
 if (typeof module !== 'undefined') module.exports = QD;

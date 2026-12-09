@@ -62,13 +62,15 @@ const QDUI = (() => {
   const PACK_PRICE = 100, CRAFT = [40, 100, 400, 1200], MELT = [5, 20, 100, 300], RARN = ['普通', '稀有', '史诗', '传说'], RARC = ['#a8967a', '#5aa0c8', '#a07ad8', '#e8b84a'];
   const packPool = () => Object.values(QD.C).filter(c => c.collect && c.k !== 'qd_fu' && (c.cls === 'n' || (QD.CLS[c.cls] && QD.CLS[c.cls].on)));
   // 入门牌组：八个职业的都给（同一张取几副里用得最多的张数）
-  function grantStarters(s) { for (const cl of ON()) { const cnt = {}; QD.STARTER[cl].forEach(k => cnt[k] = (cnt[k] || 0) + 1); for (const k in cnt) s.col[k] = Math.max(s.col[k] || 0, Math.min(maxCopies(k), cnt[k])); } s.colv = ON().join(); }
+  function grantStarters(s) { for (const cl of ON()) { const cnt = {}; QD.STARTER[cl].forEach(k => cnt[k] = (cnt[k] || 0) + 1); for (const k in cnt) s.col[k] = Math.max(s.col[k] || 0, Math.min(maxCopies(k), cnt[k])); } s.colv = COLV(); }
+  // 入门牌组改过一次就换一个记号，换了的牌补发（第九版：过牌随从）
+  const COLV = () => ON().join() + '|d9';
   function ledger(s) {
     if (!s.v5) { s.v5 = 1; s.col = s.col || {}; s.bei = (s.bei || 0) + 200; s.mo = s.mo || 0; s.packs = (s.packs || 0) + 5; s.pity = 0; grantStarters(s);
       // 以前自己组过的牌组：里面的牌都算有，牌组不作废
       for (const d of s.decks || []) { const cnt = {}; d.cards.forEach(k => cnt[k] = (cnt[k] || 0) + 1); for (const k in cnt) if (C(k)) s.col[k] = Math.max(s.col[k] || 0, Math.min(maxCopies(k), cnt[k])); }
       s.gift = 1; }
-    if (s.colv !== ON().join()) grantStarters(s);
+    if (s.colv !== COLV()) grantStarters(s);
   }
   const have = k => Math.min(maxCopies(k), st().col[k] || 0);
   // 收进收藏：满了（两张，传说一张）就化成墨
@@ -347,7 +349,7 @@ const QDUI = (() => {
     const trig = m.sil ? '' : c.death ? '魂' : c.end || c.start ? '时' : c.aura || c.onSpell || c.onTrap || c.onThunder ? '环' : '';
     const zz = m.side === 0 && m.sick && !m.kw.charge && !m.kw.rush && G.cur === 0;
     const nw = !SEEN.has(m.uid);
-    return `<button class="qt${nw ? ' new' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}">${m.kw.taunt ? `<img class="qtau" src="${BOART.tauntRing()}" alt="">` : ''}<img class="qta" src="${BOART.minion(m.cid, m.side)}" alt="${QD.nameOf(m.cid)}">${m.kw.shield ? '<i class="qshd"></i>' : ''}${m.st.frz ? '<i class="qfrz"></i>' : ''}${m.st.stun ? '<i class="qstun">晕</i>' : ''}${tags ? `<i class="qtag">${tags}</i>` : ''}${m.st.burn ? `<i class="qbn">${m.st.burn}</i>` : ''}${m.st.psn ? `<i class="qps">${m.st.psn}</i>` : ''}${m.st.brk ? '<i class="qbk2">破</i>' : ''}${trig ? `<i class="qtr">${trig}</i>` : ''}${zz ? '<i class="qzz">z<small>z</small></i>' : ''}<b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
+    return `<button class="qt${nw ? ' new' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}">${m.kw.taunt ? `<img class="qtau" src="${BOART.tauntRing()}" alt="">` : ''}<img class="qta" src="${BOART.minion(m.cid, m.side)}" alt="${QD.nameOf(m.cid)}">${m.kw.shield ? '<i class="qshd"></i>' : ''}${m.st.frz ? '<i class="qfrz"></i>' : ''}${m.st.stun ? '<i class="qstun">晕</i>' : ''}${tags ? `<i class="qtag">${tags}</i>` : ''}${m.st.burn || m.st.psn ? `<span class="qsts">${m.st.burn ? `<i class="qsx qsb">灼<b>${m.st.burn}</b></i>` : ''}${m.st.psn ? `<i class="qsx qsp">疫<b>${m.st.psn}</b></i>` : ''}</span>` : ''}${m.st.brk ? '<i class="qbk2">破</i>' : ''}${trig ? `<i class="qtr">${trig}</i>` : ''}${zz ? '<i class="qzz">z<small>z</small></i>' : ''}<b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
   }
   function rowHTML(s) {
     const B = G.P[s].board.filter(m => m.hp > 0);
@@ -408,6 +410,10 @@ const QDUI = (() => {
     return `<div class="qzoom" data-q="zx" style="${side}">${cardHTML(INFO.k, zw)}${m ? `<p class="qzs">现在 ${QD.atkOf(G, m)} 攻 ${m.hp} 血${sts ? ' · ' + sts : ''}${m.sil ? ' · 被沉默' : ''}</p>` : ''}</div>`;
   }
   // 觉醒：二选一
+  function discHTML() {
+    const P = G && G.P[0]; if (!P || !P.disc || G.cur !== 0 || BUSY || G.over != null) return ''; const w = Math.round(Math.min(STH * .44, 160));
+    return `<div class="qawp qdisc"><b class="qawt">发现 · 三选一<small>挑一张放进手里</small></b><div>${P.disc.map((k, i) => `<button class="qdso" data-q="disc" data-i="${i}">${cardHTML(k, w)}</button>`).join('')}</div></div>`;
+  }
   function awPickHTML() {
     if (!SEL || SEL.kind !== 'aw') return ''; const P = G.P[0], U = QD.ultOf(P);
     return `<div class="qawp"><b class="qawt">觉醒 · 二选一<small>一局只有这一次</small></b><div>${U.map((u, i) => `<button class="qawo" data-q="awpick" data-i="${i}"><b>${u[0]}</b><p>${u[1]}</p></button>`).join('')}</div><button class="qawx" data-q="awno">先不放</button></div>`;
@@ -436,7 +442,7 @@ const QDUI = (() => {
       <span class="qpile foe" title="对面牌堆"><i></i><i></i><b>${G.P[1].deck.length}</b></span>${manaHTML(1)}
       <button class="qend${my && !hasMove ? ' hot' : ''}${my ? '' : ' wait'}" data-q="end" ${my ? '' : 'disabled'}><img src="${sealSrc}" alt="结束回合"><small>${G.over != null ? '结束' : my ? '' : G.mull ? '换牌中' : '对面回合'}</small></button>
       ${manaHTML(0)}<span class="qpile me" title="你的牌堆"><i></i><i></i><b>${G.P[0].deck.length}</b></span>
-      ${zoomHTML()}${awPickHTML()}<div class="qfx">${RES}</div>${G.mull && MUL ? mullHTML() : ''}`;
+      ${zoomHTML()}${awPickHTML()}${discHTML()}<div class="qfx">${RES}</div>${G.mull && MUL ? mullHTML() : ''}`;
     for (const P of G.P) for (const m of P.board) { SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
     mark();
   }
@@ -510,7 +516,7 @@ const QDUI = (() => {
   function mark() { const lb = $q('.qlgb'); if (lb) lb.scrollTop = lb.scrollHeight; const fx = document.querySelectorAll('#qd .qsrc'); fx.forEach(x => x.classList.remove('qsrc')); const el = czSrc(CZC); if (el) el.classList.add('qsrc'); }
   function origin(c) { const el = czSrc(c); if (el) return at(el); if (CZP && CZP.isConnected) { const im = CZP.querySelector('.qc') || CZP.querySelector('img'); return at(im || CZP); } if (c && (c.t === 'play' || c.t === 'trap')) return at(elOfH(c.s)); return null; }
   const PANEL = { bc: 1, death: 1, start: 1, end: 1, trig: 1, trap: 1, field: 1, burn: 1, psn: 1, aw: 1 };
-  const TRIG = { hit: 1, heal: 1, buff: 1, die: 1, st: 1, transform: 1, bounce: 1, summon: 1, charm: 1, sil: 1, shield: 1, armor: 1, sunhit: 1, thunder: 1, tick: 1, quake: 1, pw: 1, ult: 1, play: 1, trapOn: 1, weapon: 1, kw: 1 };
+  const TRIG = { hit: 1, heal: 1, buff: 1, die: 1, st: 1, transform: 1, bounce: 1, summon: 1, charm: 1, sil: 1, shield: 1, armor: 1, sunhit: 1, thunder: 1, tick: 1, quake: 1, pw: 1, ult: 1, play: 1, trapOn: 1, weapon: 1, kw: 1, draw: 1, burnCard: 1 };
   async function czStart(c, e) {
     CZC = c; STK = new Set();
     if (c.t === 'atk') { czOff(); mark(); return; }
@@ -580,6 +586,10 @@ const QDUI = (() => {
       else if (e.e === 'play' && e.s === 0 && e.kind !== 'm') { fx1(e); await sleep(420); }
       else if (e.e === 'sun') { if (e.v) num(elOfH(e.s), '日 ' + e.v, 'buff'); await sleep(70); if (G && (e.s === 0 || G.P[e.s].cls === 'ri' || G.P[e.s].sun)) draw(); }
       else if (e.e === 'sunhit') { FXT = e.u != null ? 'u' + e.u : 'h' + e.hero; flash(e.u != null ? elOfU(e.u) : elOfH(e.hero), G.P[e.s] && G.P[e.s].cls === 'she' ? 'arw' : 'sun'); await sleep(170); }
+      else if (e.e === 'draw' && e.cz) { let n = 1; while (evs[i + 1] && evs[i + 1].e === 'draw' && evs[i + 1].s === e.s && evs[i + 1].cz && czKey(evs[i + 1].cz) === czKey(e.cz)) { n++; i++; }
+        const h = elOfH(e.s); draw(); if (h) num(h, (e.gen ? '得 ' : '抽 ') + n + ' 张', 'buff'); const by = czShort(e.cz, e); lg(e.s, `${whoS(e.s)}${e.gen ? (e.cid && n === 1 ? `拿到「${nm(e.cid)}」` : `拿到 ${n} 张牌`) : `抽了 ${n} 张牌`}${by ? '　← ' + by : ''}`, 'dr'); await sleep(260); }
+      else if (e.e === 'burnCard') { const h = elOfH(e.s); if (h) num(h, '手满，烧掉一张', 'st'); lg(e.s, `${whoS(e.s)}手牌满了，「${nm(e.cid)}」烧掉了`, 'die'); await sleep(300); }
+      else if (e.e === 'disc') { draw(); }
       else if (e.e === 'trap') { draw(); await sleep(120); }
       else if (e.e === 'trapOn') { await sleep(500); draw(); }
       else if (e.e === 'transform') { const el0 = elOfU(e.u); if (el0) await hitLine(e, el0); draw(); num(elOfU(e.u), '变', 'st'); await sleep(320); }
@@ -799,6 +809,7 @@ const QDUI = (() => {
     if (k === 'gap' && SEL && SEL.kind === 'place') { const i = SEL.i, c = C(G.P[0].hand[i]), pos = +d.p; if (c.tgt && (QD.targetsFor(G, 0, c.tgt) || []).length) { SEL = { kind: 'placeTg', i, pos }; return draw(); } SEL = null; return step({ t: 'play', i, pos }); }
     if (k === 'pw') { INFO = { hero: 0 }; if (!QD.canPower(G)) { SEL = null; return draw(); } const pw = QD.powerOf(G.P[0]); if (SEL && SEL.kind === 'pw') { SEL = null; return draw(); } if (pw[2]) { SEL = { kind: 'pw' }; return draw(); } return step({ t: 'pw' }); }
     if (k === 'ult') { if (QD.canUlt(G)) { INFO = null; SEL = SEL && SEL.kind === 'aw' ? null : { kind: 'aw' }; return draw(); } INFO = { hero: 0 }; SEL = null; return draw(); }
+    if (k === 'disc' && G && G.P[0].disc) { SEL = null; INFO = null; return step({ t: 'disc', i: +d.i }); }
     if (k === 'awpick' && SEL && SEL.kind === 'aw') { SEL = null; return step({ t: 'ult', i: +d.i }); }
     if (k === 'awno') { SEL = null; return draw(); }
     const tgt = k === 'm' ? { u: +d.u } : k === 'hero' ? { hero: +d.s } : null; if (!tgt) return;

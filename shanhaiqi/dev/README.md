@@ -338,3 +338,9 @@
   - 战报：左下角「报」，`LOG` 记出牌、主将技、觉醒、伏、倒下（← 谁干的）、主将掉血（← 谁干的），按回合分段。
   - 电脑一步一步慢一点：动作间隔 560ms；对面出牌先立牌 650ms 再动。
 - 截图脚本：`/tmp/q2/fx7.py WxH TAG CLS` 打一局，抓起因牌、墨线、倒下印、战报。
+
+## 契斗：主将第二版（真人比例）+ 大厅画板（2026-12-09 傍晚）
+- `art_hero.js` 整个重写：Path2D/SVG 路径画半身像，`SPEC[k]` 里写肤色、眉、须、袍色、背景、`front`（手和东西）、`head`（发型冠帽）。部件：`robe` `armR` `fist` `foldedSleeves` `pibo` `face` `beard` `hairMale` `hairFemaleFront/Back` 和各种道具。预览：`/tmp/hero/render.py`。
+- 大厅：`viewBox()` 算画板 `V`（手机高 380、iPad 高 700，宽随屏），`.hxsc` 整块 `transform:scale(V.k)`。页面类名都是 `hx` 开头（老的 `.hav/.hcb/.hct/.hmo` 不再用）。`V.w<600` 加 `.N`（小手机再紧一点）。
+- 残局改成玩法页里的子页面：`data-q=mv data-k=puz`，`MV` 记着。
+- 排版检查：`/tmp/q2/fit.py`（8 种屏幕，查切字和出界）。
