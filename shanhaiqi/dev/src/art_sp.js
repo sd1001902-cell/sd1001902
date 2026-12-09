@@ -362,7 +362,7 @@ const SPART = (() => {
       // 手牌那一截压暗
       c.fillStyle = lgrad(0, L.yh - 10, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.55)']]); c.fillRect(L.LW, L.yh - 10, L.BW, h - L.yh + 10);
     } finally { c = oc; }
-    return matCache[key] = cv.toDataURL('image/jpeg', .85);
+    return matCache[key] = cvURL(cv, 'image/jpeg', .85);
   }
 
   /* ---------- 对战台面第二版（照炉石）：一整块帛面棋盘，漆框金边，上下正中各一个托主将的圆座 ---------- */
@@ -406,7 +406,7 @@ const SPART = (() => {
       // 手牌那一截压暗
       c.fillStyle = lgrad(0, L.yh - 6, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.55)']]); c.fillRect(0, L.yh - 6, w, h - L.yh + 6);
     } finally { c = oc; }
-    return mat2Cache[key] = cv.toDataURL('image/jpeg', .86);
+    return mat2Cache[key] = cvURL(cv, 'image/jpeg', .86);
   }
 
   /* ---------- 对战台面第三版：漆盘 + 帛面 + 玉璧托主将 ---------- */
@@ -421,7 +421,7 @@ const SPART = (() => {
       c.fillStyle = rgrad(W2 / 2, H2 / 2, 2, 15, [[0, '#d8402a'], [1, '#8a1a0c']]); c.beginPath(); c.arc(W2 / 2, H2 / 2, 13, 0, TAU); c.fill(); ring(W2 / 2, H2 / 2, 13, '#e8c060', 1.4);
       c.fillStyle = '#f6e0a8'; c.font = `15px ${typeof FT !== 'undefined' ? FT : 'serif'}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('契', W2 / 2, H2 / 2 + 1);
     } finally { c = oc; }
-    return BACK = cv.toDataURL('image/png');
+    return BACK = cvURL(cv, 'image/png');
   }
   const mat3Cache = {};
   function mat3(w, h, L, ci = -1) {
@@ -477,7 +477,7 @@ const SPART = (() => {
       // 7 手牌那一截压暗
       c.fillStyle = lgrad(0, L.yh - 4, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.6)']]); c.fillRect(0, L.yh - 4, w, h - L.yh + 4);
     } finally { c = oc; }
-    return mat3Cache[key] = cv.toDataURL('image/jpeg', .88);
+    return mat3Cache[key] = cvURL(cv, 'image/jpeg', .88);
   }
   const cache = {};
   function url(k) {
@@ -485,7 +485,7 @@ const SPART = (() => {
     const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2);
     SEED = 7; for (const ch of k) SEED = (SEED * 31 + ch.charCodeAt(0)) % 2147483646 + 1;
     try { f(); } finally { c = oc; }
-    return cache[k] = cv.toDataURL('image/jpeg', .88);
+    return cache[k] = cvURL(cv, 'image/jpeg', .88);
   }
   return { url, mat, mat2, mat3, back, has: k => !!P[k] };
 })();

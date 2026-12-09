@@ -313,7 +313,7 @@ const QDART = (() => {
     g.restore();
     if (shape === 'round') { g.strokeStyle = '#efd58c'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); g.stroke(); }
     else { g.strokeStyle = '#c9a24b'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2); }
-    c = oc; return cache[key] = cv.toDataURL();
+    c = oc; return cache[key] = cvURL(cv);
   }
   return { url, P, has: k => !!P[k] };
 })();

@@ -1,3 +1,9 @@
+// 画好的图转成 blob: 短地址，不把几十 KB 的 base64 塞进 HTML（整页重画快很多，手机上不卡）
+function cvURL(cv, type, q) {
+  const d = cv.toDataURL(type || 'image/png', q);
+  if (typeof URL === 'undefined' || !URL.createObjectURL || typeof Blob === 'undefined' || typeof atob === 'undefined') return d;
+  try { const i = d.indexOf(','), b = atob(d.slice(i + 1)), a = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) a[j] = b.charCodeAt(j); return URL.createObjectURL(new Blob([a], { type: d.slice(5, d.indexOf(';')) })); } catch (e) { return d; }
+}
 /* ================= 基础工具 ================= */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;

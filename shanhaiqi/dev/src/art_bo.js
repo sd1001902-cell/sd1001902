@@ -160,7 +160,7 @@ const BOART = (() => {
     for (const [x, y, s] of [[w * .25, yB + 10, .7], [w * .72, yB + 14, .65]]) cloud(g, x, y, s, .85, cf, ink);
     if (T.snowfall) snowDots(g, w, h, 140);
     weave(g, w, h, .9); edgeAge(g, w, h, Math.min(w, h) * .12, .22);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
 
   /* ---------- 裱边：深色绫子，暗云纹，画心槽 ---------- */
@@ -175,9 +175,9 @@ const BOART = (() => {
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6);
     g.strokeStyle = '#b08d44'; g.lineWidth = 1.4; g.strokeRect(x0 - 1.6, y0 - 1.6, x1 - x0 + 3.2, y1 - y0 + 3.2);
     // 右边结束回合下面一圈暗朱的托
-    if (L.noSeat) return cache[key] = cv.toDataURL('image/jpeg', .9);
+    if (L.noSeat) return cache[key] = cvURL(cv, 'image/jpeg', .9);
     const ex = w - L.RM / 2, ey = h / 2, er = L.RM * .46; gr = g.createRadialGradient(ex, ey, 0, ex, ey, er); gr.addColorStop(0, 'rgba(120,30,16,.35)'); gr.addColorStop(1, 'rgba(120,30,16,0)'); g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.fill();
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
 
   /* ---------- 随从：海棠开光 ---------- */
@@ -203,7 +203,7 @@ const BOART = (() => {
     g.save(); haitang(g, x0, y0, x1, y1, r, b); g.clip(); weave(g, W, H, .5); gr = g.createRadialGradient(40, 52, 30, 40, 52, 58); gr.addColorStop(0, 'rgba(60,36,16,0)'); gr.addColorStop(1, 'rgba(60,36,16,.32)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
     haitang(g, x0, y0, x1, y1, r, b); g.strokeStyle = 'rgba(30,20,12,.85)'; g.lineWidth = .9; g.stroke();
     if (rar === 3) { g.fillStyle = '#e8c060'; g.beginPath(); g.moveTo(40, 0); g.lineTo(45, 5); g.lineTo(40, 10); g.lineTo(35, 5); g.fill(); g.strokeStyle = '#5a3a10'; g.lineWidth = .8; g.stroke(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 没有工笔立绘的（自动配的妖物）：先把它原来的卡图读成图
   const IMG = {};
@@ -215,7 +215,7 @@ const BOART = (() => {
     g.strokeStyle = '#c3a052'; g.lineWidth = 1.2; g.stroke();
     haitang(g, 7, 7, W - 7, H - 7, 9, 6); g.strokeStyle = 'rgba(20,20,20,.7)'; g.lineWidth = 1; g.stroke();
     for (const [x, y] of [[W / 2, 2.5], [W / 2, H - 2.5], [2.5, H / 2], [W - 2.5, H / 2]]) { g.fillStyle = '#c3a052'; g.beginPath(); g.arc(x, y, 2.6, 0, TAU); g.fill(); g.fillStyle = 'rgba(80,50,10,.8)'; g.beginPath(); g.arc(x + .5, y + .5, 1, 0, TAU); g.fill(); }
-    return cache.taunt = cv.toDataURL();
+    return cache.taunt = cvURL(cv);
   }
 
   /* ---------- 主将：团扇 ---------- */
@@ -234,7 +234,7 @@ const BOART = (() => {
     g.save(); g.beginPath(); g.arc(r, r, r - 4.5, 0, TAU); g.clip(); weave(g, D, D, .45); gr = g.createRadialGradient(r, r, r * .6, r, r, r); gr.addColorStop(0, 'rgba(50,30,14,0)'); gr.addColorStop(1, 'rgba(50,30,14,.35)'); g.fillStyle = gr; g.fillRect(0, 0, D, D); g.restore();
     g.strokeStyle = boss ? '#d0603a' : '#c3a052'; g.lineWidth = 1.6; g.beginPath(); g.arc(r, r, r - 2.2, 0, TAU); g.stroke();
     g.strokeStyle = 'rgba(20,14,8,.9)'; g.lineWidth = 1; g.beginPath(); g.arc(r, r, r - 4.5, 0, TAU); g.stroke();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
 
   /* ---------- 牌框：职业漆色外框，画窗是空的（画垫在下面） ---------- */
@@ -262,7 +262,7 @@ const BOART = (() => {
     winPath(g, kind); g.strokeStyle = '#1c140e'; g.lineWidth = 1.4; g.stroke();
     // 品级珠
     if (rar) { const col = ['', '#5aa0c8', '#a07ad8', '#e8b84a'][rar]; gr = g.createRadialGradient(W / 2 - 1, WIN[3] + 1, .5, W / 2, WIN[3] + 2, 4.4); gr.addColorStop(0, '#fff'); gr.addColorStop(.4, col); gr.addColorStop(1, '#2a1a0a'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, WIN[3] + 2, 4, 0, TAU); g.fill(); g.strokeStyle = '#1c140e'; g.lineWidth = .7; g.stroke(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 随从牌画窗里的画：帛底 + 立绘（102×74）
   function cardArt(k) {
@@ -272,7 +272,7 @@ const BOART = (() => {
     SEED = 13; cloud(g, W * .14, H - 8, .6, .4); cloud(g, W * .78, H - 6, .5, .35);
     if (typeof ART !== 'undefined' && ART[C.art]) portrait(g, C.art, W / 2, H * .66, W / 100 * .82, 0);
     weave(g, W, H, .45);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
 
   /* ---------- 印 ---------- */
@@ -288,7 +288,7 @@ const BOART = (() => {
     else if (ch.length === 2) { g.font = `${s * .46}px "Ma Shan Zheng"`; ch.forEach((t, i) => g.fillText(t, D / 2, m + s * (i + .5) / 2 + 1)); }
     else { g.font = `${s * .7}px "Ma Shan Zheng"`; g.fillText(txt, D / 2, D / 2 + 1); }
     g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 90 * D / 60; i++) { g.fillStyle = `rgba(0,0,0,${rr(.2, .9)})`; g.beginPath(); g.arc(m + R() * s, m + R() * s, rr(.3, 1.3) * D / 60, 0, TAU); g.fill(); }
-    g.restore(); return cache[key] = cv.toDataURL();
+    g.restore(); return cache[key] = cvURL(cv);
   }
 
   /* ---------- 青玉璧（符力） ---------- */
@@ -297,7 +297,7 @@ const BOART = (() => {
     let gr = g.createRadialGradient(r * .7, r * .6, 1, r, r, r); gr.addColorStop(0, on ? '#bfe0d4' : '#5a6a66'); gr.addColorStop(.6, on ? '#4f9c88' : '#34403e'); gr.addColorStop(1, on ? '#1f5a4c' : '#1c2422'); g.fillStyle = gr; g.beginPath(); g.arc(r, r, r - .6, 0, TAU); g.arc(r, r, r * .32, 0, TAU, true); g.fill();
     g.strokeStyle = on ? 'rgba(220,250,236,.5)' : 'rgba(150,170,160,.25)'; g.lineWidth = .6; g.beginPath(); g.arc(r, r, r * .7, 0, TAU); g.stroke();
     if (on) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(r * .7, r * .55, r * .22, r * .1, -.6, 0, TAU); g.fill(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
 
   /* ---------- 溅：打中的一团朱砂、倒下的一团墨 ---------- */
@@ -307,7 +307,7 @@ const BOART = (() => {
     for (let i = 0; i < 9; i++) { const a = rr(0, TAU), d = rr(r * .15, r * .35); g.beginPath(); g.arc(r + Math.cos(a) * d, r + Math.sin(a) * d, rr(r * .22, r * .34), 0, TAU); g.fill(); }
     for (let i = 0; i < 16; i++) { const a = rr(0, TAU), d0 = rr(r * .3, r * .5), d1 = rr(r * .6, r * .95), w = rr(1.2, 3.2); g.beginPath(); g.moveTo(r + Math.cos(a - .06) * d0, r + Math.sin(a - .06) * d0); g.quadraticCurveTo(r + Math.cos(a) * d1 * .8, r + Math.sin(a) * d1 * .8, r + Math.cos(a) * d1, r + Math.sin(a) * d1); g.lineTo(r + Math.cos(a + .06) * d0, r + Math.sin(a + .06) * d0); g.fill(); g.beginPath(); g.arc(r + Math.cos(a) * d1, r + Math.sin(a) * d1, w, 0, TAU); g.fill(); }
     for (let i = 0; i < 24; i++) { const a = rr(0, TAU), d = rr(r * .55, r * .98); g.beginPath(); g.arc(r + Math.cos(a) * d, r + Math.sin(a) * d, rr(.5, 1.8), 0, TAU); g.fill(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 一大笔横扫（觉醒字后面垫的）
   function swash(w, h, col) {
@@ -315,7 +315,7 @@ const BOART = (() => {
     inC(g, () => { const P = []; for (let i = 0; i <= 40; i++) { const u = i / 40; P.push([w * .04 + u * w * .92, h * .55 + Math.sin(u * 3.2) * h * .08 - u * h * .1]); } brushP(P, u => h * .62 * (u < .1 ? .4 + u * 6 : 1 - (u - .1) * .75), col); });
     g.globalCompositeOperation = 'destination-out'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1.2;
     for (let k = 0; k < 14; k++) { const y0 = h * rr(.3, .8); g.beginPath(); g.moveTo(w * rr(.3, .6), y0); g.lineTo(w * rr(.8, 1), y0 + rr(-4, 4)); g.stroke(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
 
   /* ---------- 卡包：黑漆描金，朱印封口 ---------- */
@@ -331,7 +331,7 @@ const BOART = (() => {
     g.fillStyle = '#2a1f17'; g.font = `${bw * .62}px "Ma Shan Zheng"`; g.textAlign = 'center'; g.textBaseline = 'middle'; [...'山海卡包'].forEach((t, i) => g.fillText(t, w / 2, by + bh * (i + .5) / 4 + 1));
     // 封口的朱印
     const sd = w * .3, sx = w / 2 - sd / 2, sy = h * .76; g.save(); g.translate(sx + sd / 2, sy + sd / 2); g.rotate(-.1); g.fillStyle = '#b3301f'; g.fillRect(-sd / 2, -sd / 2, sd, sd); g.fillStyle = '#f4e8d0'; g.font = `${sd * .7}px "Ma Shan Zheng"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('契', 0, 1); g.restore();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 贝（契斗的钱）：一枚贝壳；墨：一块墨锭
   function shell(D) {
@@ -340,7 +340,7 @@ const BOART = (() => {
     g.strokeStyle = '#4a2a10'; g.lineWidth = D / 18; g.beginPath(); g.moveTo(r, r * .3); g.quadraticCurveTo(r * 1.08, r, r, r * 1.7); g.stroke();
     g.lineWidth = D / 40; for (let i = 0; i < 6; i++) { const y = r * (.45 + i * .22); g.beginPath(); g.moveTo(r - r * .12, y); g.lineTo(r - r * .02, y); g.moveTo(r + r * .04, y + r * .05); g.lineTo(r + r * .14, y + r * .05); g.stroke(); }
     g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(r * .72, r * .62, r * .12, r * .22, -.3, 0, TAU); g.fill();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   function inkStick(D) {
     const key = 'ink' + D; if (cache[key]) return cache[key]; const [cv, g] = CV(D, D, 3);
@@ -348,7 +348,7 @@ const BOART = (() => {
     let gr = g.createLinearGradient(-w / 2, 0, w / 2, 0); gr.addColorStop(0, '#3a3634'); gr.addColorStop(.5, '#1a1816'); gr.addColorStop(1, '#0a0908'); g.fillStyle = gr; rrect(g, -w / 2, -h / 2, w, h, 2); g.fill();
     g.strokeStyle = '#c9a24b'; g.lineWidth = D / 30; rrect(g, -w / 2 + D * .05, -h / 2 + D * .08, w - D * .1, h - D * .16, 1.5); g.stroke();
     g.fillStyle = '#c9a24b'; g.font = `${w * .62}px "Ma Shan Zheng"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('墨', 0, 1); g.restore();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 冒险章节的画：这一章的帛画做底，首领站在河岸上
   function bossArt(k, ci, w, h) {
@@ -367,7 +367,7 @@ const BOART = (() => {
     gr = g.createRadialGradient(w / 2, h * .55, 4, w / 2, h * .55, w * .6); gr.addColorStop(0, 'rgba(255,246,226,.7)'); gr.addColorStop(1, 'rgba(255,246,226,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const f = (typeof ART_FRAME !== 'undefined' && ART_FRAME[k]) || [0, 0, 1.2]; portrait(g, k, w / 2, h * .66, Math.min(w / 80, h / 104) * .95, 1);
     weave(g, w, h, .6); edgeAge(g, w, h, Math.min(w, h) * .14, .25);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
   // 卡图读成图（自动配的妖物没有工笔画时用）
   function want(k, url) { if (!IMG[k] && url) { const im = new Image(); im.src = url; IMG[k] = im; } }

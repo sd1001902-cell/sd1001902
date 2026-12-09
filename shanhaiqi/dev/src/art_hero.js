@@ -384,7 +384,7 @@ const HERO = (() => {
     const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); g.scale(w * 2 / 240, h * 2 / 320);
     figure(g, k);
     g.fillStyle = rad(g, 120, 150, 110, 230, [[0, 'rgba(40,24,12,0)'], [1, 'rgba(40,24,12,.35)']]); g.fillRect(0, 0, 240, 320);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
   // 团扇：以脸为中心
   function drawFan(g, k, D) { g.save(); const s = D / 150; g.translate(D / 2 - 120 * s, D / 2 - 108 * s); g.scale(s, s); figure(g, k); g.restore(); }

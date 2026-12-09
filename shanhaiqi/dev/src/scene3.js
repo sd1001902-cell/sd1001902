@@ -223,7 +223,7 @@ const SCN3 = (() => {
     const key = [k, w, h, JSON.stringify(o), window.FONT_OK ? 1 : 0].join('|'); if (cache[key]) return cache[key];
     W = w; H = h; u = h / 140; KK = Math.min(3, Math.max(2, 460 / w)); const [cv, g] = mkCv(w, h, KK);
     onC(g, () => { c.save(); P[k](o); c.restore(); c.globalAlpha = .1; c.drawImage(silk(), 0, 0, w, h); c.globalAlpha = 1; });
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
   return { url, TH, clear() { for (const q in cache) delete cache[q]; } };
 })();

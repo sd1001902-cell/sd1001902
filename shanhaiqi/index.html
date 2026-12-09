@@ -971,7 +971,7 @@ button:disabled{cursor:default}
 .hxrow .hl{flex:none;font:13px var(--T);color:#6a5a44}
 .hxseg{display:flex;gap:4px;flex-wrap:wrap}
 .hxbtn{flex:none;display:flex;flex-direction:column;gap:6px}
-.hxbtn .hgo{margin:0;min-width:136px;height:34px}.hxsc.W .hxgo .hb{height:26px;line-height:24px}
+.hxbtn .hgo{margin:0;min-width:136px;height:34px}.hxsc.W .hxgo .hb{height:26px;line-height:24px;padding:0 7px}.hxsc.W .hxseg{gap:3px}
 .hxsc.W .hxinfo{padding:8px 10px;gap:5px}.hxsc.W .hxaw{padding:4px 8px;align-items:center}.hxsc.W .hxaw img{width:30px;height:30px}.hxsc.W .hxaw b{display:inline;font-size:15px;margin-right:6px}.hxsc.W .hxaw small{display:inline;font-size:11px;line-height:1.45}.hxsc.W .hxpw img{width:34px;height:34px}.hxsc.W .hxpw small{font-size:11px}
 .hxsc.N .hxbtn .hgo{min-width:96px;height:32px}.hxsc.N .hxbtn .hgo small{display:none}.hxsc.N .hxpn{padding:20px 50px 8px 8px}.hxsc.N .hxpn b{font-size:22px;letter-spacing:2px}.hxsc.N .hxpn small{display:none}.hxsc.N .hxps{width:38px;height:38px;right:6px;bottom:8px}
 .hxsc.N .hxmt p{font-size:10.5px;line-height:1.4}.hxsc.N .hxmh>b{font-size:15px}.hxsc.N .hxat small{font-size:10.5px}.hxsc.W .hxgo{padding:8px 10px}.hxsc.W .hxsel{gap:5px}
@@ -1066,6 +1066,21 @@ button:disabled{cursor:default}
 .qsx b{font:700 max(13px,calc(var(--mw)*.23))/1 Georgia,serif;margin-left:1px}
 .qsx.qsb{background:linear-gradient(#e0702e,#a8300f)}
 .qsx.qsp{background:linear-gradient(#5a9a3a,#245012)}
+/* 牌组打法 */
+.hxgd{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.62)}
+.hxgdc{box-sizing:border-box;max-width:94%;max-height:96%;overflow:auto;padding:12px 16px 10px;background:rgba(247,240,222,.98);border:1px solid #8a6a2a;box-shadow:0 0 0 3px rgba(29,22,18,.9),0 0 0 4px rgba(176,141,68,.6),0 12px 24px rgba(0,0,0,.5);color:#2a1f17;display:flex;flex-direction:column;gap:6px}
+.hxgdh{display:flex;align-items:center;gap:10px}.hxgdh img{width:46px;height:46px;flex:none}
+.hxgdh b{display:block;font:20px/1.2 var(--T);font-weight:400;color:#7a1c10}.hxgdh em{display:block;font:15px/1.3 var(--T);font-style:normal;color:#1f5a4c}
+.hxgdd{margin:0;font:12.5px/1.5 var(--B)}
+.hxgdc ol{margin:0;padding-left:20px;font:12.5px/1.6 var(--B)}.hxgdc li::marker{color:#9a2a1a;font-weight:700}
+.hxgdk>small{font:12px var(--T);color:#6a5a44}.hxgdk>div{display:flex;gap:6px;margin-top:3px;overflow-x:auto}
+.hxgdx{align-self:center;font:11px var(--B);color:#8a7a5a}
+.hxsc.T .hxgdc{padding:20px 24px 14px;gap:10px}.hxsc.T .hxgdh img{width:64px;height:64px}.hxsc.T .hxgdh b{font-size:28px}.hxsc.T .hxgdh em{font-size:20px}.hxsc.T .hxgdd,.hxsc.T .hxgdc ol{font-size:16px}.hxsc.T .hxgdk>small{font-size:15px}.hxsc.T .hxgdk>div{gap:10px}
+.qgdw{position:absolute;inset:0;z-index:80}
+.hb.hbtip{color:#1f5a4c!important;border-color:#2a7a6a!important}
+.qbb .hb{white-space:nowrap;padding:0 4px;min-width:0}
+.qbb.qbtip{align-items:center;font:12px/1.3 var(--B);color:#efd58c}.qbtip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbb.qbtip .hb{flex:none;padding:0 10px}
+.hxgdn{margin:0;padding:4px 8px;font:11.5px/1.5 var(--B);color:#7a1c10;background:rgba(179,48,31,.08);border-left:3px solid #b3301f}
 /* ---- 第七版：看得清是谁干的（起因牌、出处发光、墨线、倒下印、战报） ---- */
 .qcz{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:30;animation:qczin .22s ease-out;pointer-events:none}
 .qcz.out{animation:qczout .3s ease-in forwards}
@@ -1079,8 +1094,14 @@ button:disabled{cursor:default}
 .qczt.big{padding:10px 12px}
 @keyframes qczin{0%{opacity:0;transform:translateY(-50%) translateX(-24px) scale(.9)}100%{opacity:1;transform:translateY(-50%)}}
 @keyframes qczout{to{opacity:0;transform:translateY(-50%) translateX(-16px)}}
-.qsrc{z-index:20;animation:qsrc .7s ease-in-out infinite alternate}
-@keyframes qsrc{0%{filter:drop-shadow(0 0 3px rgba(255,214,110,.95)) drop-shadow(0 0 6px rgba(255,190,80,.5))}100%{filter:drop-shadow(0 0 8px rgba(255,222,120,1)) drop-shadow(0 0 18px rgba(255,160,50,.9))}}
+.qslot{display:contents}
+/* 合成层：背景单独一层，飘字、光圈、印、起因牌、珠子各自一层，动起来不重画底下的大图 */
+.qmat{will-change:transform;transform:translateZ(0)}
+.qnum,.qring,.qdie,.qcz,.qbead,.qsmk,.qspl{will-change:transform,opacity}
+.qsrc{z-index:20}
+.qsrc::after{content:'';position:absolute;inset:-5px;border-radius:14px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,222,120,.95),0 0 16px 6px rgba(255,170,60,.8);animation:qsrc .7s ease-in-out infinite alternate;will-change:opacity}
+.qhero.qsrc::after{border-radius:50%}
+@keyframes qsrc{0%{opacity:.45}100%{opacity:1}}
 .qdie{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:32;pointer-events:none;animation:qdie 1.5s ease-out forwards}
 .qdie img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .qdie small{padding:1px 6px;background:rgba(28,20,14,.92);color:#ffd6c4;font:12px/1.45 var(--B);white-space:nowrap;border:1px solid #9a3a2a}
@@ -1103,6 +1124,12 @@ button:disabled{cursor:default}
 <script>
 'use strict';
 /* ===== core.js ===== */
+// 画好的图转成 blob: 短地址，不把几十 KB 的 base64 塞进 HTML（整页重画快很多，手机上不卡）
+function cvURL(cv, type, q) {
+  const d = cv.toDataURL(type || 'image/png', q);
+  if (typeof URL === 'undefined' || !URL.createObjectURL || typeof Blob === 'undefined' || typeof atob === 'undefined') return d;
+  try { const i = d.indexOf(','), b = atob(d.slice(i + 1)), a = new Uint8Array(b.length); for (let j = 0; j < b.length; j++) a[j] = b.charCodeAt(j); return URL.createObjectURL(new Blob([a], { type: d.slice(5, d.indexOf(';')) })); } catch (e) { return d; }
+}
 /* ================= 基础工具 ================= */
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -3770,7 +3797,7 @@ const QDART = (() => {
     g.restore();
     if (shape === 'round') { g.strokeStyle = '#efd58c'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, W / 2 - 2, 0, TAU); g.stroke(); }
     else { g.strokeStyle = '#c9a24b'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2); }
-    c = oc; return cache[key] = cv.toDataURL();
+    c = oc; return cache[key] = cvURL(cv);
   }
   return { url, P, has: k => !!P[k] };
 })();
@@ -4162,7 +4189,7 @@ const HERO = (() => {
     const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'); g.scale(w * 2 / 240, h * 2 / 320);
     figure(g, k);
     g.fillStyle = rad(g, 120, 150, 110, 230, [[0, 'rgba(40,24,12,0)'], [1, 'rgba(40,24,12,.35)']]); g.fillRect(0, 0, 240, 320);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
   // 团扇：以脸为中心
   function drawFan(g, k, D) { g.save(); const s = D / 150; g.translate(D / 2 - 120 * s, D / 2 - 108 * s); g.scale(s, s); figure(g, k); g.restore(); }
@@ -4534,7 +4561,7 @@ const SPART = (() => {
       // 手牌那一截压暗
       c.fillStyle = lgrad(0, L.yh - 10, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.55)']]); c.fillRect(L.LW, L.yh - 10, L.BW, h - L.yh + 10);
     } finally { c = oc; }
-    return matCache[key] = cv.toDataURL('image/jpeg', .85);
+    return matCache[key] = cvURL(cv, 'image/jpeg', .85);
   }
 
   /* ---------- 对战台面第二版（照炉石）：一整块帛面棋盘，漆框金边，上下正中各一个托主将的圆座 ---------- */
@@ -4578,7 +4605,7 @@ const SPART = (() => {
       // 手牌那一截压暗
       c.fillStyle = lgrad(0, L.yh - 6, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.55)']]); c.fillRect(0, L.yh - 6, w, h - L.yh + 6);
     } finally { c = oc; }
-    return mat2Cache[key] = cv.toDataURL('image/jpeg', .86);
+    return mat2Cache[key] = cvURL(cv, 'image/jpeg', .86);
   }
 
   /* ---------- 对战台面第三版：漆盘 + 帛面 + 玉璧托主将 ---------- */
@@ -4593,7 +4620,7 @@ const SPART = (() => {
       c.fillStyle = rgrad(W2 / 2, H2 / 2, 2, 15, [[0, '#d8402a'], [1, '#8a1a0c']]); c.beginPath(); c.arc(W2 / 2, H2 / 2, 13, 0, TAU); c.fill(); ring(W2 / 2, H2 / 2, 13, '#e8c060', 1.4);
       c.fillStyle = '#f6e0a8'; c.font = `15px ${typeof FT !== 'undefined' ? FT : 'serif'}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('契', W2 / 2, H2 / 2 + 1);
     } finally { c = oc; }
-    return BACK = cv.toDataURL('image/png');
+    return BACK = cvURL(cv, 'image/png');
   }
   const mat3Cache = {};
   function mat3(w, h, L, ci = -1) {
@@ -4649,7 +4676,7 @@ const SPART = (() => {
       // 7 手牌那一截压暗
       c.fillStyle = lgrad(0, L.yh - 4, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.6)']]); c.fillRect(0, L.yh - 4, w, h - L.yh + 4);
     } finally { c = oc; }
-    return mat3Cache[key] = cv.toDataURL('image/jpeg', .88);
+    return mat3Cache[key] = cvURL(cv, 'image/jpeg', .88);
   }
   const cache = {};
   function url(k) {
@@ -4657,7 +4684,7 @@ const SPART = (() => {
     const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2);
     SEED = 7; for (const ch of k) SEED = (SEED * 31 + ch.charCodeAt(0)) % 2147483646 + 1;
     try { f(); } finally { c = oc; }
-    return cache[k] = cv.toDataURL('image/jpeg', .88);
+    return cache[k] = cvURL(cv, 'image/jpeg', .88);
   }
   return { url, mat, mat2, mat3, back, has: k => !!P[k] };
 })();
@@ -4825,7 +4852,7 @@ const BOART = (() => {
     for (const [x, y, s] of [[w * .25, yB + 10, .7], [w * .72, yB + 14, .65]]) cloud(g, x, y, s, .85, cf, ink);
     if (T.snowfall) snowDots(g, w, h, 140);
     weave(g, w, h, .9); edgeAge(g, w, h, Math.min(w, h) * .12, .22);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
 
   /* ---------- 裱边：深色绫子，暗云纹，画心槽 ---------- */
@@ -4840,9 +4867,9 @@ const BOART = (() => {
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6);
     g.strokeStyle = '#b08d44'; g.lineWidth = 1.4; g.strokeRect(x0 - 1.6, y0 - 1.6, x1 - x0 + 3.2, y1 - y0 + 3.2);
     // 右边结束回合下面一圈暗朱的托
-    if (L.noSeat) return cache[key] = cv.toDataURL('image/jpeg', .9);
+    if (L.noSeat) return cache[key] = cvURL(cv, 'image/jpeg', .9);
     const ex = w - L.RM / 2, ey = h / 2, er = L.RM * .46; gr = g.createRadialGradient(ex, ey, 0, ex, ey, er); gr.addColorStop(0, 'rgba(120,30,16,.35)'); gr.addColorStop(1, 'rgba(120,30,16,0)'); g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, er, 0, TAU); g.fill();
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
 
   /* ---------- 随从：海棠开光 ---------- */
@@ -4868,7 +4895,7 @@ const BOART = (() => {
     g.save(); haitang(g, x0, y0, x1, y1, r, b); g.clip(); weave(g, W, H, .5); gr = g.createRadialGradient(40, 52, 30, 40, 52, 58); gr.addColorStop(0, 'rgba(60,36,16,0)'); gr.addColorStop(1, 'rgba(60,36,16,.32)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
     haitang(g, x0, y0, x1, y1, r, b); g.strokeStyle = 'rgba(30,20,12,.85)'; g.lineWidth = .9; g.stroke();
     if (rar === 3) { g.fillStyle = '#e8c060'; g.beginPath(); g.moveTo(40, 0); g.lineTo(45, 5); g.lineTo(40, 10); g.lineTo(35, 5); g.fill(); g.strokeStyle = '#5a3a10'; g.lineWidth = .8; g.stroke(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 没有工笔立绘的（自动配的妖物）：先把它原来的卡图读成图
   const IMG = {};
@@ -4880,7 +4907,7 @@ const BOART = (() => {
     g.strokeStyle = '#c3a052'; g.lineWidth = 1.2; g.stroke();
     haitang(g, 7, 7, W - 7, H - 7, 9, 6); g.strokeStyle = 'rgba(20,20,20,.7)'; g.lineWidth = 1; g.stroke();
     for (const [x, y] of [[W / 2, 2.5], [W / 2, H - 2.5], [2.5, H / 2], [W - 2.5, H / 2]]) { g.fillStyle = '#c3a052'; g.beginPath(); g.arc(x, y, 2.6, 0, TAU); g.fill(); g.fillStyle = 'rgba(80,50,10,.8)'; g.beginPath(); g.arc(x + .5, y + .5, 1, 0, TAU); g.fill(); }
-    return cache.taunt = cv.toDataURL();
+    return cache.taunt = cvURL(cv);
   }
 
   /* ---------- 主将：团扇 ---------- */
@@ -4899,7 +4926,7 @@ const BOART = (() => {
     g.save(); g.beginPath(); g.arc(r, r, r - 4.5, 0, TAU); g.clip(); weave(g, D, D, .45); gr = g.createRadialGradient(r, r, r * .6, r, r, r); gr.addColorStop(0, 'rgba(50,30,14,0)'); gr.addColorStop(1, 'rgba(50,30,14,.35)'); g.fillStyle = gr; g.fillRect(0, 0, D, D); g.restore();
     g.strokeStyle = boss ? '#d0603a' : '#c3a052'; g.lineWidth = 1.6; g.beginPath(); g.arc(r, r, r - 2.2, 0, TAU); g.stroke();
     g.strokeStyle = 'rgba(20,14,8,.9)'; g.lineWidth = 1; g.beginPath(); g.arc(r, r, r - 4.5, 0, TAU); g.stroke();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
 
   /* ---------- 牌框：职业漆色外框，画窗是空的（画垫在下面） ---------- */
@@ -4927,7 +4954,7 @@ const BOART = (() => {
     winPath(g, kind); g.strokeStyle = '#1c140e'; g.lineWidth = 1.4; g.stroke();
     // 品级珠
     if (rar) { const col = ['', '#5aa0c8', '#a07ad8', '#e8b84a'][rar]; gr = g.createRadialGradient(W / 2 - 1, WIN[3] + 1, .5, W / 2, WIN[3] + 2, 4.4); gr.addColorStop(0, '#fff'); gr.addColorStop(.4, col); gr.addColorStop(1, '#2a1a0a'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, WIN[3] + 2, 4, 0, TAU); g.fill(); g.strokeStyle = '#1c140e'; g.lineWidth = .7; g.stroke(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 随从牌画窗里的画：帛底 + 立绘（102×74）
   function cardArt(k) {
@@ -4937,7 +4964,7 @@ const BOART = (() => {
     SEED = 13; cloud(g, W * .14, H - 8, .6, .4); cloud(g, W * .78, H - 6, .5, .35);
     if (typeof ART !== 'undefined' && ART[C.art]) portrait(g, C.art, W / 2, H * .66, W / 100 * .82, 0);
     weave(g, W, H, .45);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
 
   /* ---------- 印 ---------- */
@@ -4953,7 +4980,7 @@ const BOART = (() => {
     else if (ch.length === 2) { g.font = `${s * .46}px "Ma Shan Zheng"`; ch.forEach((t, i) => g.fillText(t, D / 2, m + s * (i + .5) / 2 + 1)); }
     else { g.font = `${s * .7}px "Ma Shan Zheng"`; g.fillText(txt, D / 2, D / 2 + 1); }
     g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 90 * D / 60; i++) { g.fillStyle = `rgba(0,0,0,${rr(.2, .9)})`; g.beginPath(); g.arc(m + R() * s, m + R() * s, rr(.3, 1.3) * D / 60, 0, TAU); g.fill(); }
-    g.restore(); return cache[key] = cv.toDataURL();
+    g.restore(); return cache[key] = cvURL(cv);
   }
 
   /* ---------- 青玉璧（符力） ---------- */
@@ -4962,7 +4989,7 @@ const BOART = (() => {
     let gr = g.createRadialGradient(r * .7, r * .6, 1, r, r, r); gr.addColorStop(0, on ? '#bfe0d4' : '#5a6a66'); gr.addColorStop(.6, on ? '#4f9c88' : '#34403e'); gr.addColorStop(1, on ? '#1f5a4c' : '#1c2422'); g.fillStyle = gr; g.beginPath(); g.arc(r, r, r - .6, 0, TAU); g.arc(r, r, r * .32, 0, TAU, true); g.fill();
     g.strokeStyle = on ? 'rgba(220,250,236,.5)' : 'rgba(150,170,160,.25)'; g.lineWidth = .6; g.beginPath(); g.arc(r, r, r * .7, 0, TAU); g.stroke();
     if (on) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(r * .7, r * .55, r * .22, r * .1, -.6, 0, TAU); g.fill(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
 
   /* ---------- 溅：打中的一团朱砂、倒下的一团墨 ---------- */
@@ -4972,7 +4999,7 @@ const BOART = (() => {
     for (let i = 0; i < 9; i++) { const a = rr(0, TAU), d = rr(r * .15, r * .35); g.beginPath(); g.arc(r + Math.cos(a) * d, r + Math.sin(a) * d, rr(r * .22, r * .34), 0, TAU); g.fill(); }
     for (let i = 0; i < 16; i++) { const a = rr(0, TAU), d0 = rr(r * .3, r * .5), d1 = rr(r * .6, r * .95), w = rr(1.2, 3.2); g.beginPath(); g.moveTo(r + Math.cos(a - .06) * d0, r + Math.sin(a - .06) * d0); g.quadraticCurveTo(r + Math.cos(a) * d1 * .8, r + Math.sin(a) * d1 * .8, r + Math.cos(a) * d1, r + Math.sin(a) * d1); g.lineTo(r + Math.cos(a + .06) * d0, r + Math.sin(a + .06) * d0); g.fill(); g.beginPath(); g.arc(r + Math.cos(a) * d1, r + Math.sin(a) * d1, w, 0, TAU); g.fill(); }
     for (let i = 0; i < 24; i++) { const a = rr(0, TAU), d = rr(r * .55, r * .98); g.beginPath(); g.arc(r + Math.cos(a) * d, r + Math.sin(a) * d, rr(.5, 1.8), 0, TAU); g.fill(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 一大笔横扫（觉醒字后面垫的）
   function swash(w, h, col) {
@@ -4980,7 +5007,7 @@ const BOART = (() => {
     inC(g, () => { const P = []; for (let i = 0; i <= 40; i++) { const u = i / 40; P.push([w * .04 + u * w * .92, h * .55 + Math.sin(u * 3.2) * h * .08 - u * h * .1]); } brushP(P, u => h * .62 * (u < .1 ? .4 + u * 6 : 1 - (u - .1) * .75), col); });
     g.globalCompositeOperation = 'destination-out'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 1.2;
     for (let k = 0; k < 14; k++) { const y0 = h * rr(.3, .8); g.beginPath(); g.moveTo(w * rr(.3, .6), y0); g.lineTo(w * rr(.8, 1), y0 + rr(-4, 4)); g.stroke(); }
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
 
   /* ---------- 卡包：黑漆描金，朱印封口 ---------- */
@@ -4996,7 +5023,7 @@ const BOART = (() => {
     g.fillStyle = '#2a1f17'; g.font = `${bw * .62}px "Ma Shan Zheng"`; g.textAlign = 'center'; g.textBaseline = 'middle'; [...'山海卡包'].forEach((t, i) => g.fillText(t, w / 2, by + bh * (i + .5) / 4 + 1));
     // 封口的朱印
     const sd = w * .3, sx = w / 2 - sd / 2, sy = h * .76; g.save(); g.translate(sx + sd / 2, sy + sd / 2); g.rotate(-.1); g.fillStyle = '#b3301f'; g.fillRect(-sd / 2, -sd / 2, sd, sd); g.fillStyle = '#f4e8d0'; g.font = `${sd * .7}px "Ma Shan Zheng"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('契', 0, 1); g.restore();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 贝（契斗的钱）：一枚贝壳；墨：一块墨锭
   function shell(D) {
@@ -5005,7 +5032,7 @@ const BOART = (() => {
     g.strokeStyle = '#4a2a10'; g.lineWidth = D / 18; g.beginPath(); g.moveTo(r, r * .3); g.quadraticCurveTo(r * 1.08, r, r, r * 1.7); g.stroke();
     g.lineWidth = D / 40; for (let i = 0; i < 6; i++) { const y = r * (.45 + i * .22); g.beginPath(); g.moveTo(r - r * .12, y); g.lineTo(r - r * .02, y); g.moveTo(r + r * .04, y + r * .05); g.lineTo(r + r * .14, y + r * .05); g.stroke(); }
     g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(r * .72, r * .62, r * .12, r * .22, -.3, 0, TAU); g.fill();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   function inkStick(D) {
     const key = 'ink' + D; if (cache[key]) return cache[key]; const [cv, g] = CV(D, D, 3);
@@ -5013,7 +5040,7 @@ const BOART = (() => {
     let gr = g.createLinearGradient(-w / 2, 0, w / 2, 0); gr.addColorStop(0, '#3a3634'); gr.addColorStop(.5, '#1a1816'); gr.addColorStop(1, '#0a0908'); g.fillStyle = gr; rrect(g, -w / 2, -h / 2, w, h, 2); g.fill();
     g.strokeStyle = '#c9a24b'; g.lineWidth = D / 30; rrect(g, -w / 2 + D * .05, -h / 2 + D * .08, w - D * .1, h - D * .16, 1.5); g.stroke();
     g.fillStyle = '#c9a24b'; g.font = `${w * .62}px "Ma Shan Zheng"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('墨', 0, 1); g.restore();
-    return cache[key] = cv.toDataURL();
+    return cache[key] = cvURL(cv);
   }
   // 冒险章节的画：这一章的帛画做底，首领站在河岸上
   function bossArt(k, ci, w, h) {
@@ -5032,7 +5059,7 @@ const BOART = (() => {
     gr = g.createRadialGradient(w / 2, h * .55, 4, w / 2, h * .55, w * .6); gr.addColorStop(0, 'rgba(255,246,226,.7)'); gr.addColorStop(1, 'rgba(255,246,226,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const f = (typeof ART_FRAME !== 'undefined' && ART_FRAME[k]) || [0, 0, 1.2]; portrait(g, k, w / 2, h * .66, Math.min(w / 80, h / 104) * .95, 1);
     weave(g, w, h, .6); edgeAge(g, w, h, Math.min(w, h) * .14, .25);
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
   // 卡图读成图（自动配的妖物没有工笔画时用）
   function want(k, url) { if (!IMG[k] && url) { const im = new Image(); im.src = url; IMG[k] = im; } }
@@ -7931,7 +7958,7 @@ const SCN3 = (() => {
     const key = [k, w, h, JSON.stringify(o), window.FONT_OK ? 1 : 0].join('|'); if (cache[key]) return cache[key];
     W = w; H = h; u = h / 140; KK = Math.min(3, Math.max(2, 460 / w)); const [cv, g] = mkCv(w, h, KK);
     onC(g, () => { c.save(); P[k](o); c.restore(); c.globalAlpha = .1; c.drawImage(silk(), 0, 0, w, h); c.globalAlpha = 1; });
-    return cache[key] = cv.toDataURL('image/jpeg', .9);
+    return cache[key] = cvURL(cv, 'image/jpeg', .9);
   }
   return { url, TH, clear() { for (const q in cache) delete cache[q]; } };
 })();
@@ -8966,6 +8993,50 @@ const QD_CLS_OF = {
     [a, b] = CB('shou'); sw(a, 'zhujian', 'baiyuan'); sw(a, 'zhujian', 'xingxing'); sw(b, 'xuangui', 'xiqu'); sw(b, 'xuangui', 'baiyuan');
   }
 
+  // 每副推荐牌组的打法：t 一句话、s 三步、k 关键牌（写牌名，界面里按名字找牌）
+  QD.DECKTIP = {
+    huo: {
+      入门: { t: '烧场', d: '给对面随从一层层上灼，灼在它们回合开始自己烧。', s: ['前期瞿如、蚩鼠、主将技「燎」点灼', '中期肥遗、大旱给全场上灼；毕方在场时，带灼的一倒，火往两边蔓延', '手里牌少就打引薪、钻木（对面带灼的越多抽越多）；后期祝融让灼不减层'], k: ['瞿如', '肥遗', '毕方', '引薪', '祝融'] },
+      焚天: { t: '灼叠在主将身上打脸', d: '把对面主将身上的灼叠得很高，一回合引爆。', s: ['火星、燎、火墙往对面主将身上叠灼', '打聚火（这回合灼不封顶），再引火把层数翻倍', '燧火（每个带灼的敌人多打 2）或觉醒「离火」收尾；窃脂推迟对面觉醒'], k: ['火星', '聚火', '引火', '燧火', '窃脂'] },
+      连焚: { t: '全场铺灼，一串串烧', d: '对面全场都带灼，死一只烧两边。', s: ['肥遗、大旱给对面全场上灼', '毕方在场：带灼的随从一倒，火烧到它两边', '焚山一打三，九凤、厌火打带灼的多打；引薪越烧越抽'], k: ['肥遗', '毕方', '大旱', '焚山', '九凤'] },
+    },
+    yu: {
+      入门: { t: '冻住再打', d: '先把对面要紧的随从冻住，再慢慢收拾。', s: ['冰裂、冰凌、化蛇冻住对面的大怪', '孟极直接打死冻着的，夫诸每回合打冻着的；寒潮、洪涛一冻全场', '交胫让你每放一个法术抽一张；后期应龙按冻着的个数打'], k: ['冰凌', '化蛇', '孟极', '寒潮', '应龙'] },
+      冰裂: { t: '冻住主将连打脸', d: '主将冻着时法术翻倍，三张连打。', s: ['冰凌打对面主将并冻住', '极寒：这回合法术伤害翻倍', '冰裂打冻着的改打 4，翻倍就是 8；凑齐之前用寒潮、化蛇拖住'], k: ['冰凌', '极寒', '冰裂', '布云', '寒潮'] },
+      冰封千里: { t: '一直冻着，打慢仗', d: '对面的随从大部分时间都动不了。', s: ['寒潮、合窳、共工、洪涛轮流冻全场', '冰夷、计蒙每回合补冻；沉渊把大怪送回手里', '嘘、玄狐保证手里有牌，等应龙收场'], k: ['寒潮', '合窳', '冰夷', '沉渊', '应龙'] },
+    },
+    gu: {
+      入门: { t: '攒鼓落雷', d: '鼓点满三点就落一道雷（打 3 并晕住）。', s: ['主将技「擂鼓」每回合鼓点 +2；武罗、鼓角每回合自己加', '鼓点满了，霹雳改打 8；枭阳、夔把对面晕住', '晕着的随从打起来更疼；急鼓、律管、石怪补牌'], k: ['武罗', '鼓角', '霹雳', '枭阳', '夔'] },
+      轩辕鼓: { t: '整局攒鼓，一张劈九道雷', d: '这局攒过的鼓点越多，轩辕鼓落的雷越多。', s: ['数斯、狸力、急鼓、律管攒鼓点，武罗、鼓角每回合自己加', '轩辕鼓：攒过的鼓点每两点落一道雷，最多九道，每道 3 点', '雷兽在场每道雷多打 1；震天、枭阳拖时间'], k: ['急鼓', '武罗', '轩辕鼓', '雷兽', '震天'] },
+      雷鼓阵: { t: '守住阵地让对面撞', d: '谁打你的随从谁挨打。', s: ['雷鼓阵：你的随从都变成「谁打它谁挨 1」', '雷兽在场挨打就劈回去；鸣鼓给随从加血上盾，当康、旋龟当墙', '震天、夔晕住对面全场再收拾'], k: ['雷鼓阵', '鸣鼓', '雷兽', '当康', '震天'] },
+    },
+    wu: {
+      入门: { t: '护甲和兵刃', d: '主将越来越硬，随从越打越凶。', s: ['主将技每回合加 3 甲；丈夫、犀加甲，天犬、驳给你戈', '朱厌、一臂、危越打越凶；蓐收直接消灭受伤的随从，穷奇专吃受伤的', '蜈蚣精挨打就抽牌、犀渠打死随从就抽牌、点将按受伤随从抽牌'], k: ['犀', '驳', '蓐收', '蜈蚣精', '穷奇'] },
+      禹王锸: { t: '整局攒甲，一下砸出去', d: '护甲攒到二三十，主将一下打脸。', s: ['犀、征召、息壤、筑城、凿齿、决九川拼命加甲', '当康、陆吾挡在前面拖时间', '禹王锸：这回合主将攻击加上全部护甲，一下打对面主将'], k: ['筑城', '凿齿', '决九川', '禹王锸', '陆吾'] },
+      穷奇收割: { t: '先让全场掉血，再一只只收', d: '受伤的随从是穷奇的饭。', s: ['鏖战、横扫、土蝼让对面全场都受伤', '穷奇打受伤的随从直接打倒，打倒了还能再打一次', '蓐收、觉醒「伐」一次清掉受过伤的'], k: ['鏖战', '横扫', '土蝼', '穷奇', '蓐收'] },
+    },
+    ri: {
+      入门: { t: '攒日', d: '日攒得越多，清场越狠。', s: ['主将技、咸池、十日炙、扶桑攒日（最多九个）', '大荒落日按日数打对面全场；觉醒「十日并出」攒几个落几个', '延维、夸父撑场；烛龙清场还能攒日'], k: ['咸池', '十日炙', '大荒落日', '夸父', '烛龙'] },
+      十日并出: { t: '攒满九个日一口气打出去', d: '九个日 = 十八点伤害。', s: ['咸池、汤谷、夸父、主将技拼命攒日', '鸾鸟给随从上护，旋龟、当康挡着，拖到攒满', '日中每个日打 2；金乌攒满再落十个'], k: ['咸池', '汤谷', '夸父', '日中', '金乌'] },
+      烛照清场: { t: '反复清场打慢仗', d: '对面铺多少清多少。', s: ['十日炙、大荒落日、烛龙轮流清对面全场', '羲和驭日拿两个日换两张牌', '鸾鸟、延维保住自己的随从，后期金乌收尾'], k: ['十日炙', '大荒落日', '烛龙', '羲和驭日', '金乌'] },
+    },
+    wux: {
+      入门: { t: '拿血换牌，疫慢慢磨', d: '疫每回合掉层数那么多血，而且不会少。', s: ['主将技掉 1 血抽一张；纸人、血契也是拿血换牌', '水鬼、疫、大疫给对面染疫；僵尸、鬼国、鱼妇死了还能站起来', '巫彭、蛊、白骨把血补回来；咒杀点掉大怪'], k: ['纸人', '水鬼', '大疫', '鬼国', '咒杀'] },
+      疫爆: { t: '叠疫，一张引爆', d: '疫叠满了再变。', s: ['疫、水鬼、大疫、蜚、相柳给对面随从一层层叠疫', '酸与、据比尸拖住场面', '疫变：按每只的疫层数 ×2 打一下'], k: ['水鬼', '大疫', '蜚', '疫变', '相柳'] },
+      以命换命: { t: '先让自己的死，最后一起拉回来', d: '血越少，巫咸降神越便宜。', s: ['牲祭、血雨让自己的随从倒下（顺便抽牌），长蛇在你的随从倒下时抽牌', '招魂先拉回一只；灵山采药回血', '巫咸降神：拉回四只最贵的'], k: ['牲祭', '血雨', '长蛇', '招魂', '巫咸降神'] },
+    },
+    she: {
+      入门: { t: '箭和伏', d: '主将技每回合射一箭，伏扣着等对面踩。', s: ['一目、乌号弓让每一箭更疼；伏弩、绊索扣着，对面一动就翻开', '狰、玄豹、罗罗有袭，上场就能打随从', '箭雨清小怪，贰负杀最大的；寻踪、长臂专抽伏'], k: ['一目', '乌号弓', '伏弩', '玄豹', '贰负'] },
+      射九日: { t: '一回合射很多箭', d: '主将技一回合用四次。', s: ['场上放一目、乌号弓，每一箭多打', '挽弓：这回合主将技再用三次、不花符力', '钉灵、马腹打脸收尾'], k: ['一目', '乌号弓', '挽弓', '马腹', '钉灵'] },
+      伏兵: { t: '扣满伏，一口气全翻开', d: '伏越多，天网一下越疼。', s: ['伏弩、绊索、群伏、陷坑先扣着', '天网：把扣着的伏全部翻开发动', '玄豹在场：每翻一个伏随机打 3；寻踪、长臂专抽伏'], k: ['群伏', '陷坑', '天网', '玄豹', '长臂'] },
+    },
+    shou: {
+      入门: { t: '铺场', d: '小兽越多越强。', s: ['主将技每回合召一只小兽；鹿蜀、类一张召两只', '蛮蛮让两边的随从 +1 攻；茂林、驺吾全体加强', '狍鸮、巴蛇当大哥；精精、白猿、狌狌边铺边抽'], k: ['鹿蜀', '蛮蛮', '茂林', '驺吾', '狍鸮'] },
+      百兽率舞: { t: '铺满一回合冲脸', d: '小兽铺满，全体加攻一起打。', s: ['鹿蜀、类、群兽把场铺满', '群兽奔突全体 +2 攻得袭；驺吾让刚上场的也能打', '觉醒「百兽率舞」再全体 +1/+1'], k: ['群兽', '群兽奔突', '驺吾', '猾褢', '茂林'] },
+      独养: { t: '喂大一只，一回合打两次', d: '一只养到十几攻，再给它风。', s: ['喂食、吉量把一只随从喂大', '乘黄之驾给它风（一回合打两次），这回合就能打', '化形把对面的大怪变成小兽；狍鸮、巴蛇越吃越大'], k: ['喂食', '吉量', '乘黄之驾', '化形', '巴蛇'] },
+    },
+  };
+
   /* ---------- 冒险首领（第一版的五章，改成新规则） ---------- */
   BOSS.huahuai = { hp: 22, pw: ['钻地', 2, 'em', '对一个敌方随从打 2。', (G, s, t) => dmg(G, t, 2, { side: s, sp: 1 })] };
   BOSS.gu = { hp: 18, pw: ['赤喙', 2, 'ec', '对一个敌人打 1，上一层灼。', (G, s, t) => { dmg(G, t, 1, { side: s, sp: 1 }); burn(G, t, 1); }] };
@@ -9216,7 +9287,7 @@ function chalRogue() { const G = S.rogue;
    对战、组牌是横的：#qd 盖满屏；手机竖着拿时整块转 90 度（把手机横过来就是正的），真横屏就照横屏摆。
    左边一条两个主将（对面在上），中间一排七格，底下手牌，右边一条说明栏和结束回合。 */
 const QDUI = (() => {
-  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, HIST = [], LOG = [], UIDC = {}, KILL = {}, CZK = '', CZC = null, CZP = null, CZPK = '', ATK = null, STK = null, FXT = '', MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
+  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, HIST = [], LASTH = '', SLOT = [], LOG = [], UIDC = {}, KILL = {}, CZK = '', CZC = null, CZP = null, CZPK = '', ATK = null, STK = null, FXT = '', MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
   const $q = s => document.querySelector('#qd ' + s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
@@ -9241,7 +9312,7 @@ const QDUI = (() => {
       c.strokeStyle = 'rgba(40,24,10,.7)'; c.lineWidth = 1; c.beginPath(); c.ellipse(40, 50, 34.5, 44.5, 0, 0, TAU); c.stroke();
       if (r === 3) { c.fillStyle = '#f0c860'; c.beginPath(); c.moveTo(40, 0); c.lineTo(46, 6); c.lineTo(40, 12); c.lineTo(34, 6); c.fill(); c.strokeStyle = '#5a3a10'; c.lineWidth = 1; c.stroke(); }
     });
-    return OVAL[key] = cv.toDataURL();
+    return OVAL[key] = cvURL(cv);
   }
   // 冒险首领当主将：画一个大一点的圆头像（原来的小圆放大会糊）
   const BOSSI = {};
@@ -9250,7 +9321,7 @@ const QDUI = (() => {
     const S = 112, [cv, g] = mkCv(S, S, 2), f = ART_FRAME[k] || [0, 0, 1.2], sc = f[2] * 1.08;
     onC(g, () => { c.save(); c.beginPath(); c.arc(56, 56, 54, 0, TAU); c.clip(); c.fillStyle = rgrad(56, 50, 8, 70, [[0, '#e8d2a8'], [1, '#8a5a34']]); c.fillRect(0, 0, S, S); glow(56, 60, 60, 'rgba(200,60,30,.35)');
       c.translate(56 + f[0] * sc, 66 - f[1] * sc); c.scale(-sc, sc); ART[k]({}, 1.3); c.restore(); });
-    return BOSSI[k] = cv.toDataURL();
+    return BOSSI[k] = cvURL(cv);
   }
   const imgOf = k => { if (typeof SPART !== 'undefined' && SPART.has(k)) return SPART.url(k); const a = art(k); return a === 'icon:fu' ? iconURL('fu') : cardURL3(a); };
 
@@ -9309,7 +9380,7 @@ const QDUI = (() => {
     const s = st(); stage(); const sg = $q('.qds'); sg.classList.remove('qbat'); if (SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`); const L = HL(), PW = STW - L.LM - L.RM, PH = STH - 8;
     Object.entries({ '--HLM': L.LM, '--HRM': L.RM }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
     const nav = [['fight', '斗', '对战'], ['adv', '险', '冒险'], ['modes', '玩', '玩法'], ['col', '藏', '收藏'], ['pack', '包', '卡包']].map(([k, ch, n]) => `<button class="hnb${HT === k ? ' on' : ''}" data-q="ht" data-k="${k}"><b>${ch}</b><small>${n}</small>${k === 'pack' && s.packs ? `<i class="hdot">${s.packs}</i>` : ''}${k === 'modes' && quests().some(q => !q.done) ? '<i class="hdot sm"></i>' : ''}</button>`).join('');
-    viewBox(); const body = PK ? packOpenHTML() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight();
+    viewBox(); const body = (PK ? packOpenHTML() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight()) + (GD ? guideHTML(GD, V.tall ? 120 : 84) : '');
     sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll hs" src="${BOART.scroll(PW, PH, { y1: Math.round(PH * .2), y2: Math.round(PH * .56), mh: Math.round(PH * .2) }, 'spring')}" alt="" style="left:${L.LM}px;width:${PW}px"></div>
       <div class="hnav">${nav}<button class="hnb ex" data-q="exit"><b>返</b><small>换模式</small></button></div>
       <div class="hbody${PK ? ' hopen' : ''}"><div class="hxsc${V.tall ? ' T' : ' W'}${V.w < 600 ? ' N' : ''}" style="width:${V.w}px;height:${V.h}px;transform:scale(${V.k});left:${Math.round((V.bw - V.w * V.k) / 2)}px">${body}</div></div>
@@ -9332,7 +9403,7 @@ const QDUI = (() => {
     const tw = Math.floor(Math.min(T ? 100 : 46, (V.w - gap * 7) / 8)), th = Math.round(tw * 4 / 3), rowH = th + (T ? 26 : 16);
     const ph = V.h - rowH - (T ? 18 : 8), pw = Math.round(Math.min(ph * .75, V.w * (T ? .44 : V.w < 600 ? .28 : .34))), ph2 = Math.round(pw * 4 / 3);
     const cls = ons.map(k => `<button class="hxc${k === s.cls ? ' on' : ''}" data-q="cls" data-k="${k}" style="width:${tw}px"><img src="${HERO.card(QD.CLS[k].hero, tw, th)}" alt="" style="height:${th}px"><b>${QD.CLS[k].n}</b></button>`).join('');
-    const decks = deckList(s.cls).map(x => `<button class="hb${x.id === d.id ? ' on' : ''}" data-q="deck" data-k="${x.id}">${x.n}</button>`).join('') + `<button class="hb" data-q="build" data-k="${d.id === 'starter' ? '' : d.id}">${d.id === 'starter' ? '＋组一副' : '改这副'}</button>`;
+    const tip = tipOf(s.cls, d), decks = deckList(s.cls).map(x => `<button class="hb${x.id === d.id ? ' on' : ''}" data-q="deck" data-k="${x.id}">${x.n}</button>`).join('') + `<button class="hb" data-q="build" data-k="${d.id === 'starter' ? '' : d.id}">${d.id === 'starter' ? '＋组牌' : '改这副'}</button>` + (tip ? '<button class="hb hbtip" data-q="dtip">打法</button>' : '');
     const aw = H.aw.map(u => `<div class="hxaw"><img src="${BOART.seal(u[0].slice(0, 2), 48, '#b3301f', -.06)}" alt=""><span><b>${u[0]}</b><small>${u[1]}</small></span></div>`).join('');
     return `<div class="hxf">
       <div class="hxcls" style="height:${rowH}px">${cls}</div>
@@ -9359,7 +9430,16 @@ const QDUI = (() => {
   }
   const advBei = i => 60 + i * 20;
   // 玩法：左边今日任务，右边四块（天梯、竞技、乱斗、残局），每块一幅画
-  let MV = null;
+  let MV = null, GD = null;
+  // 牌组打法：入门牌组、照某副组的牌组都有；自己从头组的没有
+  const NIDX = {}; const byName = n => { if (!Object.keys(NIDX).length) for (const k in QD.C) if (QD.C[k].collect !== false && !NIDX[QD.nameOf(k)]) NIDX[QD.nameOf(k)] = k; return NIDX[n]; };
+  const tipOf = (cls, d) => { const T = QD.DECKTIP && QD.DECKTIP[cls]; if (!T || !d) return null; const n = d.id === 'starter' ? '入门' : d.tpl; return n && T[n] ? { cls, n, ...T[n] } : null; };
+  function guideHTML(g, cw) {
+    const ks = g.k.map(byName).filter(Boolean);
+    return `<div class="hxgd" data-q="gdx"><div class="hxgdc"><div class="hxgdh"><img src="${BOART.hero(QD.CLS[g.cls].hero, 56)}" alt=""><span><b>${QD.CLS[g.cls].n} · ${g.n === '入门' ? '入门牌组' : g.n}</b><em>${g.t}</em></span></div>
+      <p class="hxgdd">${g.d}</p>${g.note ? `<p class="hxgdn">${g.note}</p>` : ''}<ol>${g.s.map(x => `<li>${x}</li>`).join('')}</ol>
+      <div class="hxgdk"><small>关键牌</small><div>${ks.map(k => cardHTML(k, cw)).join('')}</div></div><small class="hxgdx">点任意处关掉</small></div></div>`;
+  }
   function hallModes() {
     const s = st(); if (MV === 'puz') return hallPuz();
     const A = s.arena, b = QD.brawlToday(dayN()), solved = s.puz || {}, ns = QD.PUZ.filter((_, i) => solved[i]).length, bw = s.bday === S.day, T = V.tall;
@@ -9498,13 +9578,21 @@ const QDUI = (() => {
     else { const L = ON().filter(k => k !== me); const op = L[Math.floor(Math.random() * L.length)] || me; mode.op = op; const D = [['', QD.STARTER[op]]].concat(QD.COMBO[op] || []), pick = D[Math.floor(Math.random() * D.length)]; mode.opName = pick[0]; o = { cls: [me, op], hero: [QD.CLS[me].hero, QD.CLS[op].hero], decks: [deck, pick[1]] }; }
     G = QD.newGame(Object.assign(o, { seed: (Date.now() & 0xffffff) + 1, first: Math.random() < .5 ? 0 : 1, ai: [0, 1], mull: 1 })); MUL = new Set();
     G.aiLv = mode.kind === 'adv' ? (mode.ci < 3 ? 1 : mode.ci < 8 ? 2 : 3) : mode.kind === 'spar' ? (s.lv || 2) : mode.kind === 'ladder' ? (rk().r >= 8 ? 1 : rk().r >= 4 ? 2 : 3) : 2;
-    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; HIST = []; LOG = []; UIDC = {}; KILL = {}; CZK = ''; CZC = null; CZP = null; CZPK = ''; ATK = null; closeSheet && closeSheet(); open();
-    MUS = mode.kind === 'adv' ? 'boss' : 'battle'; tune && tune(); draw();
+    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; HIST = []; LOG = []; LASTH = ''; { const fx = document.querySelector('#qd .qfx'); if (fx) fx.innerHTML = ''; } UIDC = {}; KILL = {}; CZK = ''; CZC = null; CZP = null; CZPK = ''; ATK = null; closeSheet && closeSheet(); open();
+    MUS = mode.kind === 'adv' ? 'boss' : 'battle'; tune && tune(); draw(); warm();
     s.cls = me; save3();
+  }
+  // 开局趁着换牌的空当，把两边牌组里每张牌的画先画好：打出去、召出来的时候就不用现画，不卡
+  function warm() {
+    const gen = G, ks = [...new Set(G.P[0].deck.concat(G.P[0].hand, G.P[1].deck, G.P[1].hand))], Q = [];
+    for (const k of ks) { if (!C(k)) continue; Q.push(() => cardHTML(k, LAY.hw || 80)); if (C(k).kind === 'm') { Q.push(() => BOART.minion(k, 0)); Q.push(() => BOART.minion(k, 1)); } }
+    for (const r of [-.12, -.04, .05, .13]) Q.push(() => BOART.seal('倒', 60, '#b3301f', r));
+    const tick = () => { if (G !== gen || !Q.length) return; if (BUSY) return setTimeout(tick, 120); const t0 = performance.now(); while (Q.length && performance.now() - t0 < 8) { try { Q.shift()(); } catch (e) { } } setTimeout(tick, 30); };
+    setTimeout(tick, 250);
   }
   function startPuzzle(mode) {
     const P = QD.PUZ[mode.i]; G = QD.setupPuzzle(P); G.aiLv = 0; MUL = null;
-    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; closeSheet && closeSheet(); open(); MUS = 'battle'; tune && tune(); draw();
+    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; LASTH = ''; { const fx = document.querySelector('#qd .qfx'); if (fx) fx.innerHTML = ''; } closeSheet && closeSheet(); open(); MUS = 'battle'; tune && tune(); draw(); warm();
     banner('残局 · ' + P.n, '这一回合打死对面 · ' + P.tip);
   }
   // 换完牌才开打
@@ -9571,7 +9659,7 @@ const QDUI = (() => {
   }
   function handHTML() {
     const P = G.P[0], n = P.hand.length, cw = LAY.hw, span = Math.min(LAY.PW * .62, Math.max(cw, n * cw * .74)), step = n > 1 ? (span - cw) / (n - 1) : 0, x0 = LAY.cx - span / 2;
-    return P.hand.map((k, i) => { const c = C(k), ok = G.cur === 0 && !BUSY && QD.canPlay(G, i), sel = SEL && SEL.i === i && !SEL.drag, t = n > 1 ? i / (n - 1) - .5 : 0, rot = sel ? 0 : t * Math.min(16, 4 * n), dy = Math.round(t * t * 18 + (sel ? -LAY.HV * .38 : 0));
+    return P.hand.map((k, i) => { const c = C(k), ok = G.cur === 0 && !BUSY && QD.canPlay(G, i), sel = SEL && SEL.i === i && !SEL.drag || INFO && INFO.hand === i && (G.cur !== 0 || BUSY), t = n > 1 ? i / (n - 1) - .5 : 0, rot = sel ? 0 : t * Math.min(16, 4 * n), dy = Math.round(t * t * 18 + (sel ? -LAY.HV * .38 : 0));
       return cardHTML(k, cw, { tag: 'button', cls: `${ok ? ' ok' : ''}${sel ? ' sel' : ''}${SEL && SEL.drag && SEL.i === i ? ' gone' : ''}${c.lian && P.played > 0 && ok ? ' lian' : ''}`, attrs: `data-q="card" data-i="${i}"`, cost: QD.costOf(G, 0, k), style: `;left:${Math.round(x0 + i * step)}px;top:${LAY.H - LAY.HV + dy}px;transform:rotate(${rot.toFixed(1)}deg);z-index:${sel ? 30 : 10 + i}` }); }).join('');
   }
   const heroFan = s => { const P = G.P[s]; return BOART.hero(P.hero, LAY.HD, P.cls === 'boss'); };
@@ -9602,7 +9690,7 @@ const QDUI = (() => {
   const TIPS = { place: '点亮着的空当放下去（或者直接拖上去）', tg: '点一个红圈的目标（或者拖过去）', placeTg: '再点一个红圈的目标', atk: '点一个红圈的去打（或者拖过去）', pw: '点一个红圈的目标', cast: '再点一下这张牌打出（或者拖到场上）' };
   // 左边放大：点了牌、随从、主将、地利、战报
   function zoomHTML() {
-    const zw = Math.round(Math.min(STH * .5, 150)), side = `left:${LAY.LM + 8}px`;
+    const zw = Math.round(Math.min(STH * .5, 150)), side = G.cur !== 0 || BUSY ? `right:${LAY.RM + 8}px` : `left:${LAY.LM + 8}px`;
     if (SEL && SEL.i != null && !SEL.drag) { const k = G.P[0].hand[SEL.i]; if (!k) return '';
       return `<div class="qzoom" style="${side}">${cardHTML(k, zw, { cost: QD.costOf(G, 0, k) })}<p class="qzs tip">${TIPS[SEL.kind] || ''}</p></div>`; }
     if (SEL && SEL.kind === 'pw' && !SEL.drag) { const pw = QD.powerOf(G.P[0]); return `<div class="qzoom" style="${side}"><div class="qhp"><b class="n">主将技「${pw[0]}」</b><p>${pw[3]}</p><p class="tip">${TIPS.pw}</p></div></div>`; }
@@ -9640,22 +9728,21 @@ const QDUI = (() => {
     const mk = [STW, STH, th].join(), sg = $q('.qds'); sg.classList.add('qbat');
     if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { sg.dataset.mk = mk;
       const L = LAY, sc = BOART.scroll(L.PW, L.PH, { y1: L.y1 - L.TB, y2: L.y2 - L.TB, mh: L.mh }, th);
-      sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll" src="${sc}" alt=""></div><div class="qdyn"></div><div class="qov"></div>`; }
+      sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll" src="${sc}" alt=""></div><div class="qdyn"></div><div class="qfx"></div><div class="qov"></div>`; LASTH = ''; }
     if (typeof SPART !== 'undefined' && SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`);
     const F = G.field != null ? QD.FIELD[G.field] : null, fh = G.P[1].hand.length;
     const sealSrc = BOART.seal('结束回合', LAY.E, '#b3301f', -.05);
-    sg.querySelector('.qdyn').innerHTML = `${leftHTML()}
+    // 分块重画：哪块的字变了才换哪块，没变的不动（手机上省掉大量重排重绘）
+    const PARTS = [`${leftHTML()}
       ${fh ? `<div class="qfh">${Array.from({ length: fh }, (_, i) => `<i style="left:${i * Math.min(13, 70 / fh)}px;transform:rotate(${((i - (fh - 1) / 2) * -4).toFixed(1)}deg)"></i>`).join('')}</div>` : ''}
-      ${F ? `<button class="qfld" data-q="field"><i>地利</i>${F.n}</button>` : ''}
-      ${heroZone(1)}
-      <div class="qrow foe">${rowHTML(1)}</div>
-      <div class="qrow me">${rowHTML(0)}</div>
-      ${heroZone(0)}
-      <div class="qhand">${handHTML()}</div>
-      <span class="qpile foe" title="对面牌堆"><i></i><i></i><b>${G.P[1].deck.length}</b></span>${manaHTML(1)}
+      ${F ? `<button class="qfld" data-q="field"><i>地利</i>${F.n}</button>` : ''}`,
+      heroZone(1), `<div class="qrow foe">${rowHTML(1)}</div>`, `<div class="qrow me">${rowHTML(0)}</div>`, heroZone(0), `<div class="qhand">${handHTML()}</div>`,
+      `<span class="qpile foe" title="对面牌堆"><i></i><i></i><b>${G.P[1].deck.length}</b></span>${manaHTML(1)}
       <button class="qend${my && !hasMove ? ' hot' : ''}${my ? '' : ' wait'}" data-q="end" ${my ? '' : 'disabled'}><img src="${sealSrc}" alt="结束回合"><small>${G.over != null ? '结束' : my ? '' : G.mull ? '换牌中' : '对面回合'}</small></button>
-      ${manaHTML(0)}<span class="qpile me" title="你的牌堆"><i></i><i></i><b>${G.P[0].deck.length}</b></span>
-      ${zoomHTML()}${awPickHTML()}${discHTML()}<div class="qfx">${RES}</div>${G.mull && MUL ? mullHTML() : ''}`;
+      ${manaHTML(0)}<span class="qpile me" title="你的牌堆"><i></i><i></i><b>${G.P[0].deck.length}</b></span>`,
+      `${zoomHTML()}${awPickHTML()}${discHTML()}${G.mull && MUL ? mullHTML() : ''}`];
+    { const dyn = sg.querySelector('.qdyn'); if (dyn.children.length !== PARTS.length || !LASTH) { dyn.innerHTML = PARTS.map(() => '<div class="qslot"></div>').join(''); SLOT = []; }
+      PARTS.forEach((h, k) => { if (SLOT[k] !== h) { dyn.children[k].innerHTML = h; SLOT[k] = h; } }); LASTH = 'x'; }
     for (const P of G.P) for (const m of P.board) { SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
     mark();
   }
@@ -9748,7 +9835,7 @@ const QDUI = (() => {
   function dieFx(e) { const el = elOfU(e.u), fx = $q('.qfx'); if (!el || !fx) return; const p = at(el), r = el.getBoundingClientRect(), w = Math.min(r.width, r.height) * .62;
     smoke(el); el.classList.add('dying');
     const d = document.createElement('div'); d.className = 'qdie'; d.style.cssText = `left:${p.x}px;top:${p.y}px`; const by = KILL[e.u];
-    d.innerHTML = `<img src="${BOART.seal('倒', 60, '#b3301f', (Math.random() - .5) * .3)}" alt="" style="width:${Math.max(44, w)}px">${by ? `<small>${by}</small>` : ''}`;
+    d.innerHTML = `<img src="${BOART.seal('倒', 60, '#b3301f', [-.12, -.04, .05, .13][e.u % 4])}" alt="" style="width:${Math.max(44, w)}px">${by ? `<small>${by}</small>` : ''}`;
     fx.appendChild(d); setTimeout(() => d.remove(), 1500); }
   function lg(s, t, k) { LOG.push({ s, t, k }); if (LOG.length > 120) LOG.shift(); }
   // 法术、主将技打出去：一笔墨痕从出手的一边画到目标
@@ -9857,7 +9944,7 @@ const QDUI = (() => {
   /* ---------- 组牌（横的） ---------- */
   function openBuild(id) {
     const s = st(), d = id && s.decks.find(x => x.id === id);
-    B = d ? { id: d.id, cls: d.cls, n: d.n, cards: d.cards.slice() } : { id: 'd' + Date.now().toString(36), cls: s.cls, n: QD.CLS[s.cls].n + '牌组 ' + (s.decks.filter(x => x.cls === s.cls).length + 1), cards: [] };
+    B = d ? { id: d.id, cls: d.cls, n: d.n, cards: d.cards.slice(), tpl: d.tpl || null } : { id: 'd' + Date.now().toString(36), cls: s.cls, n: QD.CLS[s.cls].n + '牌组 ' + (s.decks.filter(x => x.cls === s.cls).length + 1), cards: [] };
     VIEW = 'build'; INFO = null; open(); drawBuild();
   }
   function drawBuild() {
@@ -9871,9 +9958,10 @@ const QDUI = (() => {
       <div class="qbr"><div class="qbh"><img src="${BOART.hero(QD.CLS[B.cls].hero, 44)}" alt=""><div><b>${B.n}</b><small>${B.cards.length} / 30 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length} · 墨 ${st().mo}</small></div></div>
         <div class="qlist">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
         <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}</div>
+        ${B.tpl && tipOf(B.cls, { tpl: B.tpl }) ? `<div class="qbb qbtip"><span>打法：${tipOf(B.cls, { tpl: B.tpl }).t}</span><button class="hb" data-q="bgd">怎么玩</button></div>` : ''}
         <div class="qbb"><button class="hb" data-q="fill">一键补满</button><button class="hb" data-q="clear">清空</button>${st().decks.some(x => x.id === B.id) ? '<button class="hb" data-q="del">删掉</button>' : ''}</div>
         <div class="qbb"><button class="btn" data-q="bback">返回</button><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
-      <div class="qfx"></div>`;
+      <div class="qfx"></div>${GD ? `<div class="qgdw">${guideHTML(GD, Math.round(Math.min(96, STH * .24)))}</div>` : ''}`;
     const gr = $q('.qgrid'); if (gr && BF.y) gr.scrollTop = BF.y;
   }
   function addCard(k) {
@@ -9953,9 +10041,9 @@ const QDUI = (() => {
     const d = el.dataset, k = d.q, s = st();
     if (k === 'zx') { INFO = null; return draw(); }
     if (k === 'cls') { s.cls = d.k; s.deck = 'starter'; save3(); return drawHall(); }
-    if (k === 'deck') { s.deck = d.k; save3(); return drawHall(); }
+    if (k === 'deck') { s.deck = d.k; save3(); const t = tipOf(s.cls, curDeck()); if (t) toast(`${t.n === '入门' ? '入门牌组' : t.n}：${t.t}`); return drawHall(); }
     if (k === 'lv') { s.lv = +d.k; save3(); return drawHall(); }
-    if (k === 'ht') { HT = d.k; PK = null; COLC = null; MV = null; return drawHall(); }
+    if (k === 'ht') { HT = d.k; PK = null; COLC = null; MV = null; GD = null; return drawHall(); }
     if (k === 'exit') return exit();
     if (k === 'pbuy') { const n = +d.n || 1; if (s.bei < PACK_PRICE * n) return toast(`贝不够：要 ${PACK_PRICE * n}，现在 ${s.bei}`); s.bei -= PACK_PRICE * n; s.packs += n; save3(); SND && SND.play && SND.play('coin'); toast(`买了 ${n} 包`); return drawHall(); }
     if (k === 'popen') { if (!s.packs) return toast('没有卡包了'); openPack(); SND && SND.play && SND.play('flip'); return drawHall(); }
@@ -9963,6 +10051,8 @@ const QDUI = (() => {
     if (k === 'pall' && PK) { PK.op = PK.op.map(() => 1); SND && SND.play && SND.play('flip'); drawHall(); const lg = PK.L.find(x => C(x.k).rar === 3); if (lg) banner('传说', QD.nameOf(lg.k)); return; }
     if (k === 'pdone') { PK = null; return drawHall(); }
     if (k === 'mv') { MV = d.k || null; return drawHall(); }
+    if (k === 'dtip') { GD = tipOf(s.cls, curDeck()); return drawHall(); }
+    if (k === 'gdx') { GD = null; if (VIEW === 'build' && B) return drawBuild(); return drawHall(); }
     if (k === 'colc') { COLC = d.k || null; return drawHall(); }
     if (k === 'newdeck') { s.cls = d.k; save3(); return openBuild(''); }
     if (k === 'edeck') return openBuild(d.k);
@@ -9988,11 +10078,12 @@ const QDUI = (() => {
       else if (k === 'add') { const g = $q('.qgrid'); BF.y = g ? g.scrollTop : 0; addCard(d.k); }
       else if (k === 'rm') { const i = B.cards.indexOf(d.k); if (i >= 0) B.cards.splice(i, 1); const g = $q('.qgrid'); BF.y = g ? g.scrollTop : 0; }
       else if (k === 'fill') { const n = B.cards.length; B.cards = autoFill(B.cls, B.cards); if (B.cards.length < 30) toast(`手里的卡只够 ${B.cards.length} 张，先用入门牌组打`); else if (n === 30) toast('已经满了'); }
-      else if (k === 'clear') B.cards = [];
-      else if (k === 'tpl') { const [n, L] = QD.COMBO[B.cls][+d.i], out = [], miss = new Set(); for (const c of L) { if (out.filter(x => x === c).length < own(c).n) out.push(c); else if (!own(c).n) miss.add(c); } B.cards = autoFill(B.cls, out); B.n = QD.CLS[B.cls].n + '·' + n; toast(miss.size ? `照「${n}」组好了；还没有的 ${miss.size} 种换成了手里的：${[...miss].slice(0, 4).map(QD.nameOf).join('、')}${miss.size > 4 ? '……' : ''}` : `照「${n}」组好了`); }
+      else if (k === 'clear') { B.cards = []; B.tpl = null; }
+      else if (k === 'bgd') { GD = tipOf(B.cls, { tpl: B.tpl }); }
+      else if (k === 'tpl') { const [n, L] = QD.COMBO[B.cls][+d.i], out = [], miss = new Set(); for (const c of L) { if (out.filter(x => x === c).length < own(c).n) out.push(c); else if (!own(c).n) miss.add(c); } B.cards = autoFill(B.cls, out); B.n = QD.CLS[B.cls].n + '·' + n; B.tpl = n; GD = tipOf(B.cls, { tpl: n }); if (GD) GD.note = miss.size ? `你还没有的 ${miss.size} 种先换成了手里的：${[...miss].slice(0, 5).map(QD.nameOf).join('、')}${miss.size > 5 ? '……' : ''}（开包或者用墨合成以后再照着换回来）` : ''; if (!GD) toast(miss.size ? `照「${n}」组好了；还没有的 ${miss.size} 种换成了手里的：${[...miss].slice(0, 4).map(QD.nameOf).join('、')}${miss.size > 4 ? '……' : ''}` : `照「${n}」组好了`); }
       else if (k === 'del') { if (el.dataset.sure) { s.decks = s.decks.filter(x => x.id !== B.id); s.deck = 'starter'; save3(); VIEW = 'battle'; B = null; return close(); } el.dataset.sure = 1; el.textContent = '再点删掉'; return; }
-      else if (k === 'bback') { VIEW = 'battle'; B = null; return close(); }
-      else if (k === 'bsave') { const i = s.decks.findIndex(x => x.id === B.id); const dk = { id: B.id, cls: B.cls, n: B.n, cards: B.cards.slice() }; if (i >= 0) s.decks[i] = dk; else s.decks.push(dk); s.deck = B.id; s.cls = B.cls; save3(); toast('存好了'); VIEW = 'battle'; B = null; return close(); }
+      else if (k === 'bback') { VIEW = 'battle'; B = null; GD = null; return close(); }
+      else if (k === 'bsave') { const i = s.decks.findIndex(x => x.id === B.id); const dk = { id: B.id, cls: B.cls, n: B.n, cards: B.cards.slice(), tpl: B.tpl || null }; if (i >= 0) s.decks[i] = dk; else s.decks.push(dk); s.deck = B.id; s.cls = B.cls; save3(); toast('存好了'); VIEW = 'battle'; B = null; return close(); }
       return drawBuild();
     }
     if (!G) return;
@@ -10009,7 +10100,10 @@ const QDUI = (() => {
     if (k === 'log') { SEL = null; INFO = INFO && INFO.log ? null : { log: 1 }; return draw(); }
     if (k === 'hist') { SEL = null; INFO = INFO && INFO.hist === +d.i ? null : { hist: +d.i }; return draw(); }
     if (k === 'trapi') { INFO = { k: d.k }; return draw(); }
-    if (BUSY || G.cur !== 0 || G.over != null) { if (k === 'm') { const m = QD.byUid(G, +d.u); if (m) { INFO = { k: m.cid, u: m.uid }; draw(); } } return; }
+    if (BUSY || G.cur !== 0 || G.over != null) { if (k === 'm') { const m = QD.byUid(G, +d.u); if (m) { INFO = { k: m.cid, u: m.uid }; draw(); } }
+      else if (k === 'card') { const i = +d.i, cid = G.P[0].hand[i]; if (cid) { INFO = INFO && INFO.hand === i ? null : { k: cid, hand: i }; draw(); } }
+      else if (k === 'zx') { INFO = null; draw(); }
+      return; }
     SND && SND.play && SND.play('tap');
     if (k === 'end' && MODE && MODE.kind === 'puzzle') { G.over = 1; draw(); return finish(); }
     if (k === 'end') { SEL = null; INFO = null; return step({ t: 'end' }).then(() => { if (G && G.cur === 1) aiTurn(); }); }

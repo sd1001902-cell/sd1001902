@@ -3,7 +3,7 @@
    对战、组牌是横的：#qd 盖满屏；手机竖着拿时整块转 90 度（把手机横过来就是正的），真横屏就照横屏摆。
    左边一条两个主将（对面在上），中间一排七格，底下手牌，右边一条说明栏和结束回合。 */
 const QDUI = (() => {
-  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, HIST = [], LOG = [], UIDC = {}, KILL = {}, CZK = '', CZC = null, CZP = null, CZPK = '', ATK = null, STK = null, FXT = '', MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
+  let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, HIST = [], LASTH = '', SLOT = [], LOG = [], UIDC = {}, KILL = {}, CZK = '', CZC = null, CZP = null, CZPK = '', ATK = null, STK = null, FXT = '', MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
   const $q = s => document.querySelector('#qd ' + s);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
@@ -28,7 +28,7 @@ const QDUI = (() => {
       c.strokeStyle = 'rgba(40,24,10,.7)'; c.lineWidth = 1; c.beginPath(); c.ellipse(40, 50, 34.5, 44.5, 0, 0, TAU); c.stroke();
       if (r === 3) { c.fillStyle = '#f0c860'; c.beginPath(); c.moveTo(40, 0); c.lineTo(46, 6); c.lineTo(40, 12); c.lineTo(34, 6); c.fill(); c.strokeStyle = '#5a3a10'; c.lineWidth = 1; c.stroke(); }
     });
-    return OVAL[key] = cv.toDataURL();
+    return OVAL[key] = cvURL(cv);
   }
   // 冒险首领当主将：画一个大一点的圆头像（原来的小圆放大会糊）
   const BOSSI = {};
@@ -37,7 +37,7 @@ const QDUI = (() => {
     const S = 112, [cv, g] = mkCv(S, S, 2), f = ART_FRAME[k] || [0, 0, 1.2], sc = f[2] * 1.08;
     onC(g, () => { c.save(); c.beginPath(); c.arc(56, 56, 54, 0, TAU); c.clip(); c.fillStyle = rgrad(56, 50, 8, 70, [[0, '#e8d2a8'], [1, '#8a5a34']]); c.fillRect(0, 0, S, S); glow(56, 60, 60, 'rgba(200,60,30,.35)');
       c.translate(56 + f[0] * sc, 66 - f[1] * sc); c.scale(-sc, sc); ART[k]({}, 1.3); c.restore(); });
-    return BOSSI[k] = cv.toDataURL();
+    return BOSSI[k] = cvURL(cv);
   }
   const imgOf = k => { if (typeof SPART !== 'undefined' && SPART.has(k)) return SPART.url(k); const a = art(k); return a === 'icon:fu' ? iconURL('fu') : cardURL3(a); };
 
@@ -96,7 +96,7 @@ const QDUI = (() => {
     const s = st(); stage(); const sg = $q('.qds'); sg.classList.remove('qbat'); if (SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`); const L = HL(), PW = STW - L.LM - L.RM, PH = STH - 8;
     Object.entries({ '--HLM': L.LM, '--HRM': L.RM }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
     const nav = [['fight', '斗', '对战'], ['adv', '险', '冒险'], ['modes', '玩', '玩法'], ['col', '藏', '收藏'], ['pack', '包', '卡包']].map(([k, ch, n]) => `<button class="hnb${HT === k ? ' on' : ''}" data-q="ht" data-k="${k}"><b>${ch}</b><small>${n}</small>${k === 'pack' && s.packs ? `<i class="hdot">${s.packs}</i>` : ''}${k === 'modes' && quests().some(q => !q.done) ? '<i class="hdot sm"></i>' : ''}</button>`).join('');
-    viewBox(); const body = PK ? packOpenHTML() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight();
+    viewBox(); const body = (PK ? packOpenHTML() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight()) + (GD ? guideHTML(GD, V.tall ? 120 : 84) : '');
     sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll hs" src="${BOART.scroll(PW, PH, { y1: Math.round(PH * .2), y2: Math.round(PH * .56), mh: Math.round(PH * .2) }, 'spring')}" alt="" style="left:${L.LM}px;width:${PW}px"></div>
       <div class="hnav">${nav}<button class="hnb ex" data-q="exit"><b>返</b><small>换模式</small></button></div>
       <div class="hbody${PK ? ' hopen' : ''}"><div class="hxsc${V.tall ? ' T' : ' W'}${V.w < 600 ? ' N' : ''}" style="width:${V.w}px;height:${V.h}px;transform:scale(${V.k});left:${Math.round((V.bw - V.w * V.k) / 2)}px">${body}</div></div>
@@ -119,7 +119,7 @@ const QDUI = (() => {
     const tw = Math.floor(Math.min(T ? 100 : 46, (V.w - gap * 7) / 8)), th = Math.round(tw * 4 / 3), rowH = th + (T ? 26 : 16);
     const ph = V.h - rowH - (T ? 18 : 8), pw = Math.round(Math.min(ph * .75, V.w * (T ? .44 : V.w < 600 ? .28 : .34))), ph2 = Math.round(pw * 4 / 3);
     const cls = ons.map(k => `<button class="hxc${k === s.cls ? ' on' : ''}" data-q="cls" data-k="${k}" style="width:${tw}px"><img src="${HERO.card(QD.CLS[k].hero, tw, th)}" alt="" style="height:${th}px"><b>${QD.CLS[k].n}</b></button>`).join('');
-    const decks = deckList(s.cls).map(x => `<button class="hb${x.id === d.id ? ' on' : ''}" data-q="deck" data-k="${x.id}">${x.n}</button>`).join('') + `<button class="hb" data-q="build" data-k="${d.id === 'starter' ? '' : d.id}">${d.id === 'starter' ? '＋组一副' : '改这副'}</button>`;
+    const tip = tipOf(s.cls, d), decks = deckList(s.cls).map(x => `<button class="hb${x.id === d.id ? ' on' : ''}" data-q="deck" data-k="${x.id}">${x.n}</button>`).join('') + `<button class="hb" data-q="build" data-k="${d.id === 'starter' ? '' : d.id}">${d.id === 'starter' ? '＋组牌' : '改这副'}</button>` + (tip ? '<button class="hb hbtip" data-q="dtip">打法</button>' : '');
     const aw = H.aw.map(u => `<div class="hxaw"><img src="${BOART.seal(u[0].slice(0, 2), 48, '#b3301f', -.06)}" alt=""><span><b>${u[0]}</b><small>${u[1]}</small></span></div>`).join('');
     return `<div class="hxf">
       <div class="hxcls" style="height:${rowH}px">${cls}</div>
@@ -146,7 +146,16 @@ const QDUI = (() => {
   }
   const advBei = i => 60 + i * 20;
   // 玩法：左边今日任务，右边四块（天梯、竞技、乱斗、残局），每块一幅画
-  let MV = null;
+  let MV = null, GD = null;
+  // 牌组打法：入门牌组、照某副组的牌组都有；自己从头组的没有
+  const NIDX = {}; const byName = n => { if (!Object.keys(NIDX).length) for (const k in QD.C) if (QD.C[k].collect !== false && !NIDX[QD.nameOf(k)]) NIDX[QD.nameOf(k)] = k; return NIDX[n]; };
+  const tipOf = (cls, d) => { const T = QD.DECKTIP && QD.DECKTIP[cls]; if (!T || !d) return null; const n = d.id === 'starter' ? '入门' : d.tpl; return n && T[n] ? { cls, n, ...T[n] } : null; };
+  function guideHTML(g, cw) {
+    const ks = g.k.map(byName).filter(Boolean);
+    return `<div class="hxgd" data-q="gdx"><div class="hxgdc"><div class="hxgdh"><img src="${BOART.hero(QD.CLS[g.cls].hero, 56)}" alt=""><span><b>${QD.CLS[g.cls].n} · ${g.n === '入门' ? '入门牌组' : g.n}</b><em>${g.t}</em></span></div>
+      <p class="hxgdd">${g.d}</p>${g.note ? `<p class="hxgdn">${g.note}</p>` : ''}<ol>${g.s.map(x => `<li>${x}</li>`).join('')}</ol>
+      <div class="hxgdk"><small>关键牌</small><div>${ks.map(k => cardHTML(k, cw)).join('')}</div></div><small class="hxgdx">点任意处关掉</small></div></div>`;
+  }
   function hallModes() {
     const s = st(); if (MV === 'puz') return hallPuz();
     const A = s.arena, b = QD.brawlToday(dayN()), solved = s.puz || {}, ns = QD.PUZ.filter((_, i) => solved[i]).length, bw = s.bday === S.day, T = V.tall;
@@ -285,13 +294,21 @@ const QDUI = (() => {
     else { const L = ON().filter(k => k !== me); const op = L[Math.floor(Math.random() * L.length)] || me; mode.op = op; const D = [['', QD.STARTER[op]]].concat(QD.COMBO[op] || []), pick = D[Math.floor(Math.random() * D.length)]; mode.opName = pick[0]; o = { cls: [me, op], hero: [QD.CLS[me].hero, QD.CLS[op].hero], decks: [deck, pick[1]] }; }
     G = QD.newGame(Object.assign(o, { seed: (Date.now() & 0xffffff) + 1, first: Math.random() < .5 ? 0 : 1, ai: [0, 1], mull: 1 })); MUL = new Set();
     G.aiLv = mode.kind === 'adv' ? (mode.ci < 3 ? 1 : mode.ci < 8 ? 2 : 3) : mode.kind === 'spar' ? (s.lv || 2) : mode.kind === 'ladder' ? (rk().r >= 8 ? 1 : rk().r >= 4 ? 2 : 3) : 2;
-    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; HIST = []; LOG = []; UIDC = {}; KILL = {}; CZK = ''; CZC = null; CZP = null; CZPK = ''; ATK = null; closeSheet && closeSheet(); open();
-    MUS = mode.kind === 'adv' ? 'boss' : 'battle'; tune && tune(); draw();
+    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; HIST = []; LOG = []; LASTH = ''; { const fx = document.querySelector('#qd .qfx'); if (fx) fx.innerHTML = ''; } UIDC = {}; KILL = {}; CZK = ''; CZC = null; CZP = null; CZPK = ''; ATK = null; closeSheet && closeSheet(); open();
+    MUS = mode.kind === 'adv' ? 'boss' : 'battle'; tune && tune(); draw(); warm();
     s.cls = me; save3();
+  }
+  // 开局趁着换牌的空当，把两边牌组里每张牌的画先画好：打出去、召出来的时候就不用现画，不卡
+  function warm() {
+    const gen = G, ks = [...new Set(G.P[0].deck.concat(G.P[0].hand, G.P[1].deck, G.P[1].hand))], Q = [];
+    for (const k of ks) { if (!C(k)) continue; Q.push(() => cardHTML(k, LAY.hw || 80)); if (C(k).kind === 'm') { Q.push(() => BOART.minion(k, 0)); Q.push(() => BOART.minion(k, 1)); } }
+    for (const r of [-.12, -.04, .05, .13]) Q.push(() => BOART.seal('倒', 60, '#b3301f', r));
+    const tick = () => { if (G !== gen || !Q.length) return; if (BUSY) return setTimeout(tick, 120); const t0 = performance.now(); while (Q.length && performance.now() - t0 < 8) { try { Q.shift()(); } catch (e) { } } setTimeout(tick, 30); };
+    setTimeout(tick, 250);
   }
   function startPuzzle(mode) {
     const P = QD.PUZ[mode.i]; G = QD.setupPuzzle(P); G.aiLv = 0; MUL = null;
-    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; closeSheet && closeSheet(); open(); MUS = 'battle'; tune && tune(); draw();
+    G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; LASTH = ''; { const fx = document.querySelector('#qd .qfx'); if (fx) fx.innerHTML = ''; } closeSheet && closeSheet(); open(); MUS = 'battle'; tune && tune(); draw(); warm();
     banner('残局 · ' + P.n, '这一回合打死对面 · ' + P.tip);
   }
   // 换完牌才开打
@@ -358,7 +375,7 @@ const QDUI = (() => {
   }
   function handHTML() {
     const P = G.P[0], n = P.hand.length, cw = LAY.hw, span = Math.min(LAY.PW * .62, Math.max(cw, n * cw * .74)), step = n > 1 ? (span - cw) / (n - 1) : 0, x0 = LAY.cx - span / 2;
-    return P.hand.map((k, i) => { const c = C(k), ok = G.cur === 0 && !BUSY && QD.canPlay(G, i), sel = SEL && SEL.i === i && !SEL.drag, t = n > 1 ? i / (n - 1) - .5 : 0, rot = sel ? 0 : t * Math.min(16, 4 * n), dy = Math.round(t * t * 18 + (sel ? -LAY.HV * .38 : 0));
+    return P.hand.map((k, i) => { const c = C(k), ok = G.cur === 0 && !BUSY && QD.canPlay(G, i), sel = SEL && SEL.i === i && !SEL.drag || INFO && INFO.hand === i && (G.cur !== 0 || BUSY), t = n > 1 ? i / (n - 1) - .5 : 0, rot = sel ? 0 : t * Math.min(16, 4 * n), dy = Math.round(t * t * 18 + (sel ? -LAY.HV * .38 : 0));
       return cardHTML(k, cw, { tag: 'button', cls: `${ok ? ' ok' : ''}${sel ? ' sel' : ''}${SEL && SEL.drag && SEL.i === i ? ' gone' : ''}${c.lian && P.played > 0 && ok ? ' lian' : ''}`, attrs: `data-q="card" data-i="${i}"`, cost: QD.costOf(G, 0, k), style: `;left:${Math.round(x0 + i * step)}px;top:${LAY.H - LAY.HV + dy}px;transform:rotate(${rot.toFixed(1)}deg);z-index:${sel ? 30 : 10 + i}` }); }).join('');
   }
   const heroFan = s => { const P = G.P[s]; return BOART.hero(P.hero, LAY.HD, P.cls === 'boss'); };
@@ -389,7 +406,7 @@ const QDUI = (() => {
   const TIPS = { place: '点亮着的空当放下去（或者直接拖上去）', tg: '点一个红圈的目标（或者拖过去）', placeTg: '再点一个红圈的目标', atk: '点一个红圈的去打（或者拖过去）', pw: '点一个红圈的目标', cast: '再点一下这张牌打出（或者拖到场上）' };
   // 左边放大：点了牌、随从、主将、地利、战报
   function zoomHTML() {
-    const zw = Math.round(Math.min(STH * .5, 150)), side = `left:${LAY.LM + 8}px`;
+    const zw = Math.round(Math.min(STH * .5, 150)), side = G.cur !== 0 || BUSY ? `right:${LAY.RM + 8}px` : `left:${LAY.LM + 8}px`;
     if (SEL && SEL.i != null && !SEL.drag) { const k = G.P[0].hand[SEL.i]; if (!k) return '';
       return `<div class="qzoom" style="${side}">${cardHTML(k, zw, { cost: QD.costOf(G, 0, k) })}<p class="qzs tip">${TIPS[SEL.kind] || ''}</p></div>`; }
     if (SEL && SEL.kind === 'pw' && !SEL.drag) { const pw = QD.powerOf(G.P[0]); return `<div class="qzoom" style="${side}"><div class="qhp"><b class="n">主将技「${pw[0]}」</b><p>${pw[3]}</p><p class="tip">${TIPS.pw}</p></div></div>`; }
@@ -427,22 +444,21 @@ const QDUI = (() => {
     const mk = [STW, STH, th].join(), sg = $q('.qds'); sg.classList.add('qbat');
     if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { sg.dataset.mk = mk;
       const L = LAY, sc = BOART.scroll(L.PW, L.PH, { y1: L.y1 - L.TB, y2: L.y2 - L.TB, mh: L.mh }, th);
-      sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll" src="${sc}" alt=""></div><div class="qdyn"></div><div class="qov"></div>`; }
+      sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll" src="${sc}" alt=""></div><div class="qdyn"></div><div class="qfx"></div><div class="qov"></div>`; LASTH = ''; }
     if (typeof SPART !== 'undefined' && SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`);
     const F = G.field != null ? QD.FIELD[G.field] : null, fh = G.P[1].hand.length;
     const sealSrc = BOART.seal('结束回合', LAY.E, '#b3301f', -.05);
-    sg.querySelector('.qdyn').innerHTML = `${leftHTML()}
+    // 分块重画：哪块的字变了才换哪块，没变的不动（手机上省掉大量重排重绘）
+    const PARTS = [`${leftHTML()}
       ${fh ? `<div class="qfh">${Array.from({ length: fh }, (_, i) => `<i style="left:${i * Math.min(13, 70 / fh)}px;transform:rotate(${((i - (fh - 1) / 2) * -4).toFixed(1)}deg)"></i>`).join('')}</div>` : ''}
-      ${F ? `<button class="qfld" data-q="field"><i>地利</i>${F.n}</button>` : ''}
-      ${heroZone(1)}
-      <div class="qrow foe">${rowHTML(1)}</div>
-      <div class="qrow me">${rowHTML(0)}</div>
-      ${heroZone(0)}
-      <div class="qhand">${handHTML()}</div>
-      <span class="qpile foe" title="对面牌堆"><i></i><i></i><b>${G.P[1].deck.length}</b></span>${manaHTML(1)}
+      ${F ? `<button class="qfld" data-q="field"><i>地利</i>${F.n}</button>` : ''}`,
+      heroZone(1), `<div class="qrow foe">${rowHTML(1)}</div>`, `<div class="qrow me">${rowHTML(0)}</div>`, heroZone(0), `<div class="qhand">${handHTML()}</div>`,
+      `<span class="qpile foe" title="对面牌堆"><i></i><i></i><b>${G.P[1].deck.length}</b></span>${manaHTML(1)}
       <button class="qend${my && !hasMove ? ' hot' : ''}${my ? '' : ' wait'}" data-q="end" ${my ? '' : 'disabled'}><img src="${sealSrc}" alt="结束回合"><small>${G.over != null ? '结束' : my ? '' : G.mull ? '换牌中' : '对面回合'}</small></button>
-      ${manaHTML(0)}<span class="qpile me" title="你的牌堆"><i></i><i></i><b>${G.P[0].deck.length}</b></span>
-      ${zoomHTML()}${awPickHTML()}${discHTML()}<div class="qfx">${RES}</div>${G.mull && MUL ? mullHTML() : ''}`;
+      ${manaHTML(0)}<span class="qpile me" title="你的牌堆"><i></i><i></i><b>${G.P[0].deck.length}</b></span>`,
+      `${zoomHTML()}${awPickHTML()}${discHTML()}${G.mull && MUL ? mullHTML() : ''}`];
+    { const dyn = sg.querySelector('.qdyn'); if (dyn.children.length !== PARTS.length || !LASTH) { dyn.innerHTML = PARTS.map(() => '<div class="qslot"></div>').join(''); SLOT = []; }
+      PARTS.forEach((h, k) => { if (SLOT[k] !== h) { dyn.children[k].innerHTML = h; SLOT[k] = h; } }); LASTH = 'x'; }
     for (const P of G.P) for (const m of P.board) { SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
     mark();
   }
@@ -535,7 +551,7 @@ const QDUI = (() => {
   function dieFx(e) { const el = elOfU(e.u), fx = $q('.qfx'); if (!el || !fx) return; const p = at(el), r = el.getBoundingClientRect(), w = Math.min(r.width, r.height) * .62;
     smoke(el); el.classList.add('dying');
     const d = document.createElement('div'); d.className = 'qdie'; d.style.cssText = `left:${p.x}px;top:${p.y}px`; const by = KILL[e.u];
-    d.innerHTML = `<img src="${BOART.seal('倒', 60, '#b3301f', (Math.random() - .5) * .3)}" alt="" style="width:${Math.max(44, w)}px">${by ? `<small>${by}</small>` : ''}`;
+    d.innerHTML = `<img src="${BOART.seal('倒', 60, '#b3301f', [-.12, -.04, .05, .13][e.u % 4])}" alt="" style="width:${Math.max(44, w)}px">${by ? `<small>${by}</small>` : ''}`;
     fx.appendChild(d); setTimeout(() => d.remove(), 1500); }
   function lg(s, t, k) { LOG.push({ s, t, k }); if (LOG.length > 120) LOG.shift(); }
   // 法术、主将技打出去：一笔墨痕从出手的一边画到目标
@@ -644,7 +660,7 @@ const QDUI = (() => {
   /* ---------- 组牌（横的） ---------- */
   function openBuild(id) {
     const s = st(), d = id && s.decks.find(x => x.id === id);
-    B = d ? { id: d.id, cls: d.cls, n: d.n, cards: d.cards.slice() } : { id: 'd' + Date.now().toString(36), cls: s.cls, n: QD.CLS[s.cls].n + '牌组 ' + (s.decks.filter(x => x.cls === s.cls).length + 1), cards: [] };
+    B = d ? { id: d.id, cls: d.cls, n: d.n, cards: d.cards.slice(), tpl: d.tpl || null } : { id: 'd' + Date.now().toString(36), cls: s.cls, n: QD.CLS[s.cls].n + '牌组 ' + (s.decks.filter(x => x.cls === s.cls).length + 1), cards: [] };
     VIEW = 'build'; INFO = null; open(); drawBuild();
   }
   function drawBuild() {
@@ -658,9 +674,10 @@ const QDUI = (() => {
       <div class="qbr"><div class="qbh"><img src="${BOART.hero(QD.CLS[B.cls].hero, 44)}" alt=""><div><b>${B.n}</b><small>${B.cards.length} / 30 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length} · 墨 ${st().mo}</small></div></div>
         <div class="qlist">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
         <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}</div>
+        ${B.tpl && tipOf(B.cls, { tpl: B.tpl }) ? `<div class="qbb qbtip"><span>打法：${tipOf(B.cls, { tpl: B.tpl }).t}</span><button class="hb" data-q="bgd">怎么玩</button></div>` : ''}
         <div class="qbb"><button class="hb" data-q="fill">一键补满</button><button class="hb" data-q="clear">清空</button>${st().decks.some(x => x.id === B.id) ? '<button class="hb" data-q="del">删掉</button>' : ''}</div>
         <div class="qbb"><button class="btn" data-q="bback">返回</button><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
-      <div class="qfx"></div>`;
+      <div class="qfx"></div>${GD ? `<div class="qgdw">${guideHTML(GD, Math.round(Math.min(96, STH * .24)))}</div>` : ''}`;
     const gr = $q('.qgrid'); if (gr && BF.y) gr.scrollTop = BF.y;
   }
   function addCard(k) {
@@ -740,9 +757,9 @@ const QDUI = (() => {
     const d = el.dataset, k = d.q, s = st();
     if (k === 'zx') { INFO = null; return draw(); }
     if (k === 'cls') { s.cls = d.k; s.deck = 'starter'; save3(); return drawHall(); }
-    if (k === 'deck') { s.deck = d.k; save3(); return drawHall(); }
+    if (k === 'deck') { s.deck = d.k; save3(); const t = tipOf(s.cls, curDeck()); if (t) toast(`${t.n === '入门' ? '入门牌组' : t.n}：${t.t}`); return drawHall(); }
     if (k === 'lv') { s.lv = +d.k; save3(); return drawHall(); }
-    if (k === 'ht') { HT = d.k; PK = null; COLC = null; MV = null; return drawHall(); }
+    if (k === 'ht') { HT = d.k; PK = null; COLC = null; MV = null; GD = null; return drawHall(); }
     if (k === 'exit') return exit();
     if (k === 'pbuy') { const n = +d.n || 1; if (s.bei < PACK_PRICE * n) return toast(`贝不够：要 ${PACK_PRICE * n}，现在 ${s.bei}`); s.bei -= PACK_PRICE * n; s.packs += n; save3(); SND && SND.play && SND.play('coin'); toast(`买了 ${n} 包`); return drawHall(); }
     if (k === 'popen') { if (!s.packs) return toast('没有卡包了'); openPack(); SND && SND.play && SND.play('flip'); return drawHall(); }
@@ -750,6 +767,8 @@ const QDUI = (() => {
     if (k === 'pall' && PK) { PK.op = PK.op.map(() => 1); SND && SND.play && SND.play('flip'); drawHall(); const lg = PK.L.find(x => C(x.k).rar === 3); if (lg) banner('传说', QD.nameOf(lg.k)); return; }
     if (k === 'pdone') { PK = null; return drawHall(); }
     if (k === 'mv') { MV = d.k || null; return drawHall(); }
+    if (k === 'dtip') { GD = tipOf(s.cls, curDeck()); return drawHall(); }
+    if (k === 'gdx') { GD = null; if (VIEW === 'build' && B) return drawBuild(); return drawHall(); }
     if (k === 'colc') { COLC = d.k || null; return drawHall(); }
     if (k === 'newdeck') { s.cls = d.k; save3(); return openBuild(''); }
     if (k === 'edeck') return openBuild(d.k);
@@ -775,11 +794,12 @@ const QDUI = (() => {
       else if (k === 'add') { const g = $q('.qgrid'); BF.y = g ? g.scrollTop : 0; addCard(d.k); }
       else if (k === 'rm') { const i = B.cards.indexOf(d.k); if (i >= 0) B.cards.splice(i, 1); const g = $q('.qgrid'); BF.y = g ? g.scrollTop : 0; }
       else if (k === 'fill') { const n = B.cards.length; B.cards = autoFill(B.cls, B.cards); if (B.cards.length < 30) toast(`手里的卡只够 ${B.cards.length} 张，先用入门牌组打`); else if (n === 30) toast('已经满了'); }
-      else if (k === 'clear') B.cards = [];
-      else if (k === 'tpl') { const [n, L] = QD.COMBO[B.cls][+d.i], out = [], miss = new Set(); for (const c of L) { if (out.filter(x => x === c).length < own(c).n) out.push(c); else if (!own(c).n) miss.add(c); } B.cards = autoFill(B.cls, out); B.n = QD.CLS[B.cls].n + '·' + n; toast(miss.size ? `照「${n}」组好了；还没有的 ${miss.size} 种换成了手里的：${[...miss].slice(0, 4).map(QD.nameOf).join('、')}${miss.size > 4 ? '……' : ''}` : `照「${n}」组好了`); }
+      else if (k === 'clear') { B.cards = []; B.tpl = null; }
+      else if (k === 'bgd') { GD = tipOf(B.cls, { tpl: B.tpl }); }
+      else if (k === 'tpl') { const [n, L] = QD.COMBO[B.cls][+d.i], out = [], miss = new Set(); for (const c of L) { if (out.filter(x => x === c).length < own(c).n) out.push(c); else if (!own(c).n) miss.add(c); } B.cards = autoFill(B.cls, out); B.n = QD.CLS[B.cls].n + '·' + n; B.tpl = n; GD = tipOf(B.cls, { tpl: n }); if (GD) GD.note = miss.size ? `你还没有的 ${miss.size} 种先换成了手里的：${[...miss].slice(0, 5).map(QD.nameOf).join('、')}${miss.size > 5 ? '……' : ''}（开包或者用墨合成以后再照着换回来）` : ''; if (!GD) toast(miss.size ? `照「${n}」组好了；还没有的 ${miss.size} 种换成了手里的：${[...miss].slice(0, 4).map(QD.nameOf).join('、')}${miss.size > 4 ? '……' : ''}` : `照「${n}」组好了`); }
       else if (k === 'del') { if (el.dataset.sure) { s.decks = s.decks.filter(x => x.id !== B.id); s.deck = 'starter'; save3(); VIEW = 'battle'; B = null; return close(); } el.dataset.sure = 1; el.textContent = '再点删掉'; return; }
-      else if (k === 'bback') { VIEW = 'battle'; B = null; return close(); }
-      else if (k === 'bsave') { const i = s.decks.findIndex(x => x.id === B.id); const dk = { id: B.id, cls: B.cls, n: B.n, cards: B.cards.slice() }; if (i >= 0) s.decks[i] = dk; else s.decks.push(dk); s.deck = B.id; s.cls = B.cls; save3(); toast('存好了'); VIEW = 'battle'; B = null; return close(); }
+      else if (k === 'bback') { VIEW = 'battle'; B = null; GD = null; return close(); }
+      else if (k === 'bsave') { const i = s.decks.findIndex(x => x.id === B.id); const dk = { id: B.id, cls: B.cls, n: B.n, cards: B.cards.slice(), tpl: B.tpl || null }; if (i >= 0) s.decks[i] = dk; else s.decks.push(dk); s.deck = B.id; s.cls = B.cls; save3(); toast('存好了'); VIEW = 'battle'; B = null; return close(); }
       return drawBuild();
     }
     if (!G) return;
@@ -796,7 +816,10 @@ const QDUI = (() => {
     if (k === 'log') { SEL = null; INFO = INFO && INFO.log ? null : { log: 1 }; return draw(); }
     if (k === 'hist') { SEL = null; INFO = INFO && INFO.hist === +d.i ? null : { hist: +d.i }; return draw(); }
     if (k === 'trapi') { INFO = { k: d.k }; return draw(); }
-    if (BUSY || G.cur !== 0 || G.over != null) { if (k === 'm') { const m = QD.byUid(G, +d.u); if (m) { INFO = { k: m.cid, u: m.uid }; draw(); } } return; }
+    if (BUSY || G.cur !== 0 || G.over != null) { if (k === 'm') { const m = QD.byUid(G, +d.u); if (m) { INFO = { k: m.cid, u: m.uid }; draw(); } }
+      else if (k === 'card') { const i = +d.i, cid = G.P[0].hand[i]; if (cid) { INFO = INFO && INFO.hand === i ? null : { k: cid, hand: i }; draw(); } }
+      else if (k === 'zx') { INFO = null; draw(); }
+      return; }
     SND && SND.play && SND.play('tap');
     if (k === 'end' && MODE && MODE.kind === 'puzzle') { G.over = 1; draw(); return finish(); }
     if (k === 'end') { SEL = null; INFO = null; return step({ t: 'end' }).then(() => { if (G && G.cur === 1) aiTurn(); }); }

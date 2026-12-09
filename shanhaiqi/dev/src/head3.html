@@ -971,7 +971,7 @@ button:disabled{cursor:default}
 .hxrow .hl{flex:none;font:13px var(--T);color:#6a5a44}
 .hxseg{display:flex;gap:4px;flex-wrap:wrap}
 .hxbtn{flex:none;display:flex;flex-direction:column;gap:6px}
-.hxbtn .hgo{margin:0;min-width:136px;height:34px}.hxsc.W .hxgo .hb{height:26px;line-height:24px}
+.hxbtn .hgo{margin:0;min-width:136px;height:34px}.hxsc.W .hxgo .hb{height:26px;line-height:24px;padding:0 7px}.hxsc.W .hxseg{gap:3px}
 .hxsc.W .hxinfo{padding:8px 10px;gap:5px}.hxsc.W .hxaw{padding:4px 8px;align-items:center}.hxsc.W .hxaw img{width:30px;height:30px}.hxsc.W .hxaw b{display:inline;font-size:15px;margin-right:6px}.hxsc.W .hxaw small{display:inline;font-size:11px;line-height:1.45}.hxsc.W .hxpw img{width:34px;height:34px}.hxsc.W .hxpw small{font-size:11px}
 .hxsc.N .hxbtn .hgo{min-width:96px;height:32px}.hxsc.N .hxbtn .hgo small{display:none}.hxsc.N .hxpn{padding:20px 50px 8px 8px}.hxsc.N .hxpn b{font-size:22px;letter-spacing:2px}.hxsc.N .hxpn small{display:none}.hxsc.N .hxps{width:38px;height:38px;right:6px;bottom:8px}
 .hxsc.N .hxmt p{font-size:10.5px;line-height:1.4}.hxsc.N .hxmh>b{font-size:15px}.hxsc.N .hxat small{font-size:10.5px}.hxsc.W .hxgo{padding:8px 10px}.hxsc.W .hxsel{gap:5px}
@@ -1066,6 +1066,21 @@ button:disabled{cursor:default}
 .qsx b{font:700 max(13px,calc(var(--mw)*.23))/1 Georgia,serif;margin-left:1px}
 .qsx.qsb{background:linear-gradient(#e0702e,#a8300f)}
 .qsx.qsp{background:linear-gradient(#5a9a3a,#245012)}
+/* 牌组打法 */
+.hxgd{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.62)}
+.hxgdc{box-sizing:border-box;max-width:94%;max-height:96%;overflow:auto;padding:12px 16px 10px;background:rgba(247,240,222,.98);border:1px solid #8a6a2a;box-shadow:0 0 0 3px rgba(29,22,18,.9),0 0 0 4px rgba(176,141,68,.6),0 12px 24px rgba(0,0,0,.5);color:#2a1f17;display:flex;flex-direction:column;gap:6px}
+.hxgdh{display:flex;align-items:center;gap:10px}.hxgdh img{width:46px;height:46px;flex:none}
+.hxgdh b{display:block;font:20px/1.2 var(--T);font-weight:400;color:#7a1c10}.hxgdh em{display:block;font:15px/1.3 var(--T);font-style:normal;color:#1f5a4c}
+.hxgdd{margin:0;font:12.5px/1.5 var(--B)}
+.hxgdc ol{margin:0;padding-left:20px;font:12.5px/1.6 var(--B)}.hxgdc li::marker{color:#9a2a1a;font-weight:700}
+.hxgdk>small{font:12px var(--T);color:#6a5a44}.hxgdk>div{display:flex;gap:6px;margin-top:3px;overflow-x:auto}
+.hxgdx{align-self:center;font:11px var(--B);color:#8a7a5a}
+.hxsc.T .hxgdc{padding:20px 24px 14px;gap:10px}.hxsc.T .hxgdh img{width:64px;height:64px}.hxsc.T .hxgdh b{font-size:28px}.hxsc.T .hxgdh em{font-size:20px}.hxsc.T .hxgdd,.hxsc.T .hxgdc ol{font-size:16px}.hxsc.T .hxgdk>small{font-size:15px}.hxsc.T .hxgdk>div{gap:10px}
+.qgdw{position:absolute;inset:0;z-index:80}
+.hb.hbtip{color:#1f5a4c!important;border-color:#2a7a6a!important}
+.qbb .hb{white-space:nowrap;padding:0 4px;min-width:0}
+.qbb.qbtip{align-items:center;font:12px/1.3 var(--B);color:#efd58c}.qbtip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbb.qbtip .hb{flex:none;padding:0 10px}
+.hxgdn{margin:0;padding:4px 8px;font:11.5px/1.5 var(--B);color:#7a1c10;background:rgba(179,48,31,.08);border-left:3px solid #b3301f}
 /* ---- 第七版：看得清是谁干的（起因牌、出处发光、墨线、倒下印、战报） ---- */
 .qcz{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:30;animation:qczin .22s ease-out;pointer-events:none}
 .qcz.out{animation:qczout .3s ease-in forwards}
@@ -1079,8 +1094,14 @@ button:disabled{cursor:default}
 .qczt.big{padding:10px 12px}
 @keyframes qczin{0%{opacity:0;transform:translateY(-50%) translateX(-24px) scale(.9)}100%{opacity:1;transform:translateY(-50%)}}
 @keyframes qczout{to{opacity:0;transform:translateY(-50%) translateX(-16px)}}
-.qsrc{z-index:20;animation:qsrc .7s ease-in-out infinite alternate}
-@keyframes qsrc{0%{filter:drop-shadow(0 0 3px rgba(255,214,110,.95)) drop-shadow(0 0 6px rgba(255,190,80,.5))}100%{filter:drop-shadow(0 0 8px rgba(255,222,120,1)) drop-shadow(0 0 18px rgba(255,160,50,.9))}}
+.qslot{display:contents}
+/* 合成层：背景单独一层，飘字、光圈、印、起因牌、珠子各自一层，动起来不重画底下的大图 */
+.qmat{will-change:transform;transform:translateZ(0)}
+.qnum,.qring,.qdie,.qcz,.qbead,.qsmk,.qspl{will-change:transform,opacity}
+.qsrc{z-index:20}
+.qsrc::after{content:'';position:absolute;inset:-5px;border-radius:14px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,222,120,.95),0 0 16px 6px rgba(255,170,60,.8);animation:qsrc .7s ease-in-out infinite alternate;will-change:opacity}
+.qhero.qsrc::after{border-radius:50%}
+@keyframes qsrc{0%{opacity:.45}100%{opacity:1}}
 .qdie{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;z-index:32;pointer-events:none;animation:qdie 1.5s ease-out forwards}
 .qdie img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .qdie small{padding:1px 6px;background:rgba(28,20,14,.92);color:#ffd6c4;font:12px/1.45 var(--B);white-space:nowrap;border:1px solid #9a3a2a}
