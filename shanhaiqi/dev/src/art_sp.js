@@ -364,6 +364,50 @@ const SPART = (() => {
     } finally { c = oc; }
     return matCache[key] = cv.toDataURL('image/jpeg', .85);
   }
+
+  /* ---------- 对战台面第二版（照炉石）：一整块帛面棋盘，漆框金边，上下正中各一个托主将的圆座 ---------- */
+  const mat2Cache = {};
+  function mat2(w, h, L, ci = -1) {
+    const key = [w, h, L.SW, L.H, L.y1, L.y2, L.mh, ci].join(','); if (mat2Cache[key]) return mat2Cache[key];
+    const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2); SEED = 31 + ci * 5;
+    const TONE = [['#e2cfa6', '#bf9f6c'], ['#dccaa2', '#b89868'], ['#d2d0b0', '#9aa080'], ['#d8c6b4', '#a8907c'], ['#d6cca0', '#a8a070']][ci < 0 ? 0 : Math.floor(ci / 3) % 5];
+    const rr2 = (x, y, ww, hh, rad) => { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + ww, y, x + ww, y + hh, rad); c.arcTo(x + ww, y + hh, x, y + hh, rad); c.arcTo(x, y + hh, x, y, rad); c.arcTo(x, y, x + ww, y, rad); c.closePath(); };
+    try {
+      // 桌面：深色木纹
+      c.fillStyle = lgrad(0, 0, 0, h, [[0, '#24170e'], [1, '#100a06']]); c.fillRect(0, 0, w, h);
+      c.globalAlpha = .09; c.strokeStyle = '#d0a060'; c.lineWidth = .8; for (let i = 0; i < 34; i++) { const y = rr(0, h); c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= w; x += 30) c.lineTo(x, y + Math.sin(x / 60 + i) * 3); c.stroke(); } c.globalAlpha = 1;
+      const x0 = L.SW + 2, x1 = w - L.SW - 2, cx = w / 2, R = L.H * .5 + 9, ty = L.y0 + L.H * .5, by = L.yhm + L.H * .5;
+      const top = ty + R * .35, bot = by - R * .35, rad = 22;
+      // 外框：漆
+      c.save(); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 16; c.shadowOffsetY = 5; c.fillStyle = '#2a1408';
+      rr2(x0, top - 10, x1 - x0, bot - top + 20, rad + 8); c.fill(); for (const y of [ty, by]) { c.beginPath(); c.arc(cx, y, R + 10, 0, TAU); c.fill(); } c.restore();
+      c.fillStyle = lgrad(0, top, 0, bot, [[0, '#3a1c0c'], [.5, '#4a2410'], [1, '#2a1408']]); rr2(x0 + 2, top - 8, x1 - x0 - 4, bot - top + 16, rad + 6); c.fill();
+      for (const y of [ty, by]) { c.beginPath(); c.arc(cx, y, R + 8, 0, TAU); c.fill(); }
+      // 帛面
+      c.save(); rr2(x0 + 9, top - 1, x1 - x0 - 18, bot - top + 2, rad); c.clip();
+      c.fillStyle = rgrad(cx, (top + bot) / 2, 20, Math.max(x1 - x0, bot - top) * .65, [[0, TONE[0]], [1, TONE[1]]]); c.fillRect(x0, top, x1 - x0, bot - top);
+      c.globalAlpha = .13; for (let i = 0; i < 26; i++) scroll(rr(x0 - 20, x1), rr(top, bot), rr(26, 48), rr(-.5, .5) + (R < 0 ? 0 : (i % 2 ? Math.PI : 0)), '#7a4e22', rr(2, 3.2), i % 3 ? 1 : -1); c.globalAlpha = 1;
+      for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? 'rgba(120,80,30,.06)' : 'rgba(255,250,235,.08)'; c.fillRect(rr(x0, x1), rr(top, bot), 1.2, 1.2); }
+      // 中线：一道淡回纹
+      const my = L.cy; c.fillStyle = 'rgba(110,70,30,.12)'; c.fillRect(x0 + 9, my - 6, x1 - x0 - 18, 12); c.globalAlpha = .35; for (let x = x0 + 30; x < x1 - 30; x += 15) leiwen(x, my - 3, 6, '#6a4218', 1); c.globalAlpha = 1;
+      c.fillStyle = lgrad(0, top, 0, top + 18, [[0, 'rgba(60,30,10,.3)'], [1, 'rgba(60,30,10,0)']]); c.fillRect(x0, top, x1 - x0, 18);
+      c.restore();
+      // 金线
+      c.strokeStyle = '#d8b060'; c.lineWidth = 2; rr2(x0 + 9, top - 1, x1 - x0 - 18, bot - top + 2, rad); c.stroke();
+      c.strokeStyle = 'rgba(216,176,96,.45)'; c.lineWidth = 1; rr2(x0 + 4, top - 6, x1 - x0 - 8, bot - top + 12, rad + 5); c.stroke();
+      // 主将的圆座：漆圆、金圈、一圈刻度
+      for (const y of [ty, by]) { c.fillStyle = rgrad(cx, y - 6, 4, R + 6, [[0, '#5a3016'], [1, '#2a1408']]); c.beginPath(); c.arc(cx, y, R + 6, 0, TAU); c.fill();
+        ring(cx, y, R + 6, '#d8b060', 2); ring(cx, y, R + 2, 'rgba(216,176,96,.5)', 1);
+        for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; c.strokeStyle = 'rgba(232,200,120,.55)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(cx + Math.cos(a) * (R + 3), y + Math.sin(a) * (R + 3)); c.lineTo(cx + Math.cos(a) * (R + 6), y + Math.sin(a) * (R + 6)); c.stroke(); } }
+      // 四角金卷
+      for (const [x, y, a] of [[x0 + 14, top + 4, 0], [x1 - 14, top + 4, Math.PI / 2], [x1 - 14, bot - 4, Math.PI], [x0 + 14, bot - 4, -Math.PI / 2]]) { c.save(); c.translate(x, y); c.rotate(a); scroll(0, 0, 24, .25, '#a8742e', 2.4, 1, 1.7); c.restore(); }
+      // 右边结束回合的托
+      const ey = L.cy; c.fillStyle = '#2a1408'; rr2(w - L.SW + 2, ey - 36, L.SW - 6, 72, 16); c.fill(); c.strokeStyle = 'rgba(216,176,96,.55)'; c.lineWidth = 1.2; c.stroke();
+      // 手牌那一截压暗
+      c.fillStyle = lgrad(0, L.yh - 6, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.55)']]); c.fillRect(0, L.yh - 6, w, h - L.yh + 6);
+    } finally { c = oc; }
+    return mat2Cache[key] = cv.toDataURL('image/jpeg', .86);
+  }
   const cache = {};
   function url(k) {
     if (cache[k]) return cache[k]; const f = P[k]; if (!f) return null;
@@ -372,5 +416,5 @@ const SPART = (() => {
     try { f(); } finally { c = oc; }
     return cache[k] = cv.toDataURL('image/jpeg', .88);
   }
-  return { url, mat, has: k => !!P[k] };
+  return { url, mat, mat2, has: k => !!P[k] };
 })();

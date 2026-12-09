@@ -509,8 +509,6 @@ button:disabled{cursor:default}
 /* ---- 对战第二版：两边窄条，说明点了才弹 ---- */
 .qdyn{position:absolute;inset:0}
 .qquit{position:absolute;left:6px;top:6px;height:24px;padding:0 9px;border:1px solid rgba(201,162,75,.45);border-radius:12px;background:rgba(12,9,7,.6);color:#a8967a;font:11.5px var(--B);z-index:2}
-.qdk{position:absolute;left:8px;bottom:8px;font:10.5px var(--B);color:#8a7a62}
-.qdk.foe{bottom:auto;top:38px}
 .qmn{position:absolute;right:8px;width:calc(var(--RW) - 14px);display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none}
 .qmn.foe{top:8px}.qmn.me{bottom:8px}
 .qend{position:absolute;right:8px;top:calc(var(--y2) - 32px);width:calc(var(--RW) - 14px);height:52px;padding:0;border-radius:26px;border:2px solid #efd58c;background:linear-gradient(#e8a848,#b05a1e 55%,#7a2a10);color:#fff6dc;font:16px/1.15 var(--T);box-shadow:0 4px 10px #000b,inset 0 1px 0 rgba(255,240,200,.55);z-index:2}
@@ -519,8 +517,8 @@ button:disabled{cursor:default}
 .qtip{position:absolute;left:50%;top:calc(var(--y2) - 8px);transform:translate(-50%,-50%);max-width:min(70%,460px);padding:6px 14px;border-radius:12px;background:rgba(12,9,7,.9);border:1px solid rgba(239,213,140,.6);color:#eadfc6;font:12px/1.45 var(--B);text-align:center;pointer-events:none;z-index:6;box-shadow:0 6px 16px #000a}
 .qtip b{font:14px var(--T);color:#efd58c;font-weight:400;margin-right:6px}
 .qtip small{font:11.5px var(--B);color:#efd58c}
-.qzoom{position:absolute;left:8px;top:8px;z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:10px;max-width:min(52%,400px);padding:10px;border:1px solid rgba(239,213,140,.55);border-radius:10px;background:rgba(14,9,6,.94);box-shadow:0 10px 30px #000;animation:qzin .15s}
-@keyframes qzin{from{opacity:0;transform:translateY(10px)}}
+.qzoom{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:10px;max-width:min(52%,400px);padding:10px;border:1px solid rgba(239,213,140,.55);border-radius:10px;background:rgba(14,9,6,.94);box-shadow:0 10px 30px #000;animation:qzin .15s}
+@keyframes qzin{from{opacity:0}}
 .qzoom>.qc{flex:none;width:calc(var(--hw)*1.3);height:calc(var(--hw)*1.3*1.41)}
 .qzoom .qzh{flex:none;width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 3px #c9a24b}
 .qzoom .qdt{flex:1;min-width:140px;max-height:calc(var(--hw)*1.3*1.41);padding:2px 2px;background:none;border:0}
@@ -538,6 +536,29 @@ button:disabled{cursor:default}
 .qgh{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:10}
 .qgh>.qc{position:absolute;left:0;top:0;width:calc(var(--hw)*1.4);height:calc(var(--hw)*1.4*1.41);transform:translate(-50%,-62%) rotate(-3deg);transition:transform .1s;filter:drop-shadow(0 12px 16px rgba(0,0,0,.75))}
 .qgh.up>.qc{transform:translate(-50%,-55%) scale(.9)}
+/* ---- 对战第三版（照炉石的摆法）：主将嵌在棋盘上下边正中，技能贴着头像，右边一条：牌堆、结束回合、符力 ---- */
+.qhz{left:var(--SW);width:var(--BW);height:var(--H);gap:0;justify-content:center}
+.qhl,.qhr{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
+.qhl{justify-content:flex-end;padding-right:10px}.qhr{justify-content:flex-start;padding-left:10px}
+.qhz .qhero{width:var(--H);height:var(--H)}
+.qhz .qpwb{width:calc(var(--H)*.72);height:calc(var(--H)*.72);font-size:calc(var(--H)*.22)}
+.qhz .qult{width:calc(var(--H)*.64);height:calc(var(--H)*.64);font-size:calc(var(--H)*.2)}
+.qhz .qwp{width:calc(var(--H)*.6);height:calc(var(--H)*.72)}
+.qhz .qwp0{display:none}
+.qhx.foe{position:absolute;left:calc(var(--SW) + 16px);top:2px;height:auto}
+.qbk i{width:16px;height:23px;margin-right:-7px}
+.qend{right:6px;width:calc(var(--SW) - 12px);top:calc(var(--cy) - 27px);height:54px;font-size:15px}
+.qpile{position:absolute;right:calc((var(--SW) - 30px) / 2);width:30px;height:40px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.qpile i{position:absolute;inset:0;border-radius:3px;background:linear-gradient(135deg,#3a5a7a,#0e1e30);border:1.5px solid #c9a24b;box-shadow:2px 2px 0 #1a2a3a,4px 4px 0 #0e1a28,0 4px 8px #000}
+.qpile b{position:relative;margin-bottom:-8px;min-width:22px;height:18px;padding:0 3px;border-radius:9px;background:#1c140e;border:1px solid #c9a24b;color:#efd58c;font:700 11px/16px Georgia;text-align:center}
+.qpile.foe{top:calc(var(--cy) - 86px)}.qpile.me{top:calc(var(--cy) + 42px)}
+.qmn{right:6px;width:calc(var(--SW) - 10px)}
+.qmn.foe{top:6px}.qmn.me{bottom:6px}
+.qmn em{font-size:18px}
+.qquit{left:6px;top:6px}
+.qhand{left:var(--SW);width:var(--BW)}
+.qtip{top:var(--cy)}
+
 .qfx{position:absolute;inset:0;pointer-events:none;z-index:8}
 .qnum{position:absolute;transform:translate(-50%,-50%);font:700 18px Georgia;text-shadow:0 2px 3px #000,0 0 2px #000;white-space:nowrap;animation:qnum .9s forwards}
 .qnum.big{font-size:24px}

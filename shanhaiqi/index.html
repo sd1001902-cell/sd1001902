@@ -509,8 +509,6 @@ button:disabled{cursor:default}
 /* ---- 对战第二版：两边窄条，说明点了才弹 ---- */
 .qdyn{position:absolute;inset:0}
 .qquit{position:absolute;left:6px;top:6px;height:24px;padding:0 9px;border:1px solid rgba(201,162,75,.45);border-radius:12px;background:rgba(12,9,7,.6);color:#a8967a;font:11.5px var(--B);z-index:2}
-.qdk{position:absolute;left:8px;bottom:8px;font:10.5px var(--B);color:#8a7a62}
-.qdk.foe{bottom:auto;top:38px}
 .qmn{position:absolute;right:8px;width:calc(var(--RW) - 14px);display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none}
 .qmn.foe{top:8px}.qmn.me{bottom:8px}
 .qend{position:absolute;right:8px;top:calc(var(--y2) - 32px);width:calc(var(--RW) - 14px);height:52px;padding:0;border-radius:26px;border:2px solid #efd58c;background:linear-gradient(#e8a848,#b05a1e 55%,#7a2a10);color:#fff6dc;font:16px/1.15 var(--T);box-shadow:0 4px 10px #000b,inset 0 1px 0 rgba(255,240,200,.55);z-index:2}
@@ -519,8 +517,8 @@ button:disabled{cursor:default}
 .qtip{position:absolute;left:50%;top:calc(var(--y2) - 8px);transform:translate(-50%,-50%);max-width:min(70%,460px);padding:6px 14px;border-radius:12px;background:rgba(12,9,7,.9);border:1px solid rgba(239,213,140,.6);color:#eadfc6;font:12px/1.45 var(--B);text-align:center;pointer-events:none;z-index:6;box-shadow:0 6px 16px #000a}
 .qtip b{font:14px var(--T);color:#efd58c;font-weight:400;margin-right:6px}
 .qtip small{font:11.5px var(--B);color:#efd58c}
-.qzoom{position:absolute;left:8px;top:8px;z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:10px;max-width:min(52%,400px);padding:10px;border:1px solid rgba(239,213,140,.55);border-radius:10px;background:rgba(14,9,6,.94);box-shadow:0 10px 30px #000;animation:qzin .15s}
-@keyframes qzin{from{opacity:0;transform:translateY(10px)}}
+.qzoom{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:12;pointer-events:none;display:flex;align-items:flex-start;gap:10px;max-width:min(52%,400px);padding:10px;border:1px solid rgba(239,213,140,.55);border-radius:10px;background:rgba(14,9,6,.94);box-shadow:0 10px 30px #000;animation:qzin .15s}
+@keyframes qzin{from{opacity:0}}
 .qzoom>.qc{flex:none;width:calc(var(--hw)*1.3);height:calc(var(--hw)*1.3*1.41)}
 .qzoom .qzh{flex:none;width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 3px #c9a24b}
 .qzoom .qdt{flex:1;min-width:140px;max-height:calc(var(--hw)*1.3*1.41);padding:2px 2px;background:none;border:0}
@@ -538,6 +536,29 @@ button:disabled{cursor:default}
 .qgh{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;z-index:10}
 .qgh>.qc{position:absolute;left:0;top:0;width:calc(var(--hw)*1.4);height:calc(var(--hw)*1.4*1.41);transform:translate(-50%,-62%) rotate(-3deg);transition:transform .1s;filter:drop-shadow(0 12px 16px rgba(0,0,0,.75))}
 .qgh.up>.qc{transform:translate(-50%,-55%) scale(.9)}
+/* ---- 对战第三版（照炉石的摆法）：主将嵌在棋盘上下边正中，技能贴着头像，右边一条：牌堆、结束回合、符力 ---- */
+.qhz{left:var(--SW);width:var(--BW);height:var(--H);gap:0;justify-content:center}
+.qhl,.qhr{flex:1;display:flex;align-items:center;gap:7px;min-width:0}
+.qhl{justify-content:flex-end;padding-right:10px}.qhr{justify-content:flex-start;padding-left:10px}
+.qhz .qhero{width:var(--H);height:var(--H)}
+.qhz .qpwb{width:calc(var(--H)*.72);height:calc(var(--H)*.72);font-size:calc(var(--H)*.22)}
+.qhz .qult{width:calc(var(--H)*.64);height:calc(var(--H)*.64);font-size:calc(var(--H)*.2)}
+.qhz .qwp{width:calc(var(--H)*.6);height:calc(var(--H)*.72)}
+.qhz .qwp0{display:none}
+.qhx.foe{position:absolute;left:calc(var(--SW) + 16px);top:2px;height:auto}
+.qbk i{width:16px;height:23px;margin-right:-7px}
+.qend{right:6px;width:calc(var(--SW) - 12px);top:calc(var(--cy) - 27px);height:54px;font-size:15px}
+.qpile{position:absolute;right:calc((var(--SW) - 30px) / 2);width:30px;height:40px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.qpile i{position:absolute;inset:0;border-radius:3px;background:linear-gradient(135deg,#3a5a7a,#0e1e30);border:1.5px solid #c9a24b;box-shadow:2px 2px 0 #1a2a3a,4px 4px 0 #0e1a28,0 4px 8px #000}
+.qpile b{position:relative;margin-bottom:-8px;min-width:22px;height:18px;padding:0 3px;border-radius:9px;background:#1c140e;border:1px solid #c9a24b;color:#efd58c;font:700 11px/16px Georgia;text-align:center}
+.qpile.foe{top:calc(var(--cy) - 86px)}.qpile.me{top:calc(var(--cy) + 42px)}
+.qmn{right:6px;width:calc(var(--SW) - 10px)}
+.qmn.foe{top:6px}.qmn.me{bottom:6px}
+.qmn em{font-size:18px}
+.qquit{left:6px;top:6px}
+.qhand{left:var(--SW);width:var(--BW)}
+.qtip{top:var(--cy)}
+
 .qfx{position:absolute;inset:0;pointer-events:none;z-index:8}
 .qnum{position:absolute;transform:translate(-50%,-50%);font:700 18px Georgia;text-shadow:0 2px 3px #000,0 0 2px #000;white-space:nowrap;animation:qnum .9s forwards}
 .qnum.big{font-size:24px}
@@ -3688,6 +3709,50 @@ const SPART = (() => {
     } finally { c = oc; }
     return matCache[key] = cv.toDataURL('image/jpeg', .85);
   }
+
+  /* ---------- 对战台面第二版（照炉石）：一整块帛面棋盘，漆框金边，上下正中各一个托主将的圆座 ---------- */
+  const mat2Cache = {};
+  function mat2(w, h, L, ci = -1) {
+    const key = [w, h, L.SW, L.H, L.y1, L.y2, L.mh, ci].join(','); if (mat2Cache[key]) return mat2Cache[key];
+    const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2); SEED = 31 + ci * 5;
+    const TONE = [['#e2cfa6', '#bf9f6c'], ['#dccaa2', '#b89868'], ['#d2d0b0', '#9aa080'], ['#d8c6b4', '#a8907c'], ['#d6cca0', '#a8a070']][ci < 0 ? 0 : Math.floor(ci / 3) % 5];
+    const rr2 = (x, y, ww, hh, rad) => { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + ww, y, x + ww, y + hh, rad); c.arcTo(x + ww, y + hh, x, y + hh, rad); c.arcTo(x, y + hh, x, y, rad); c.arcTo(x, y, x + ww, y, rad); c.closePath(); };
+    try {
+      // 桌面：深色木纹
+      c.fillStyle = lgrad(0, 0, 0, h, [[0, '#24170e'], [1, '#100a06']]); c.fillRect(0, 0, w, h);
+      c.globalAlpha = .09; c.strokeStyle = '#d0a060'; c.lineWidth = .8; for (let i = 0; i < 34; i++) { const y = rr(0, h); c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= w; x += 30) c.lineTo(x, y + Math.sin(x / 60 + i) * 3); c.stroke(); } c.globalAlpha = 1;
+      const x0 = L.SW + 2, x1 = w - L.SW - 2, cx = w / 2, R = L.H * .5 + 9, ty = L.y0 + L.H * .5, by = L.yhm + L.H * .5;
+      const top = ty + R * .35, bot = by - R * .35, rad = 22;
+      // 外框：漆
+      c.save(); c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 16; c.shadowOffsetY = 5; c.fillStyle = '#2a1408';
+      rr2(x0, top - 10, x1 - x0, bot - top + 20, rad + 8); c.fill(); for (const y of [ty, by]) { c.beginPath(); c.arc(cx, y, R + 10, 0, TAU); c.fill(); } c.restore();
+      c.fillStyle = lgrad(0, top, 0, bot, [[0, '#3a1c0c'], [.5, '#4a2410'], [1, '#2a1408']]); rr2(x0 + 2, top - 8, x1 - x0 - 4, bot - top + 16, rad + 6); c.fill();
+      for (const y of [ty, by]) { c.beginPath(); c.arc(cx, y, R + 8, 0, TAU); c.fill(); }
+      // 帛面
+      c.save(); rr2(x0 + 9, top - 1, x1 - x0 - 18, bot - top + 2, rad); c.clip();
+      c.fillStyle = rgrad(cx, (top + bot) / 2, 20, Math.max(x1 - x0, bot - top) * .65, [[0, TONE[0]], [1, TONE[1]]]); c.fillRect(x0, top, x1 - x0, bot - top);
+      c.globalAlpha = .13; for (let i = 0; i < 26; i++) scroll(rr(x0 - 20, x1), rr(top, bot), rr(26, 48), rr(-.5, .5) + (R < 0 ? 0 : (i % 2 ? Math.PI : 0)), '#7a4e22', rr(2, 3.2), i % 3 ? 1 : -1); c.globalAlpha = 1;
+      for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? 'rgba(120,80,30,.06)' : 'rgba(255,250,235,.08)'; c.fillRect(rr(x0, x1), rr(top, bot), 1.2, 1.2); }
+      // 中线：一道淡回纹
+      const my = L.cy; c.fillStyle = 'rgba(110,70,30,.12)'; c.fillRect(x0 + 9, my - 6, x1 - x0 - 18, 12); c.globalAlpha = .35; for (let x = x0 + 30; x < x1 - 30; x += 15) leiwen(x, my - 3, 6, '#6a4218', 1); c.globalAlpha = 1;
+      c.fillStyle = lgrad(0, top, 0, top + 18, [[0, 'rgba(60,30,10,.3)'], [1, 'rgba(60,30,10,0)']]); c.fillRect(x0, top, x1 - x0, 18);
+      c.restore();
+      // 金线
+      c.strokeStyle = '#d8b060'; c.lineWidth = 2; rr2(x0 + 9, top - 1, x1 - x0 - 18, bot - top + 2, rad); c.stroke();
+      c.strokeStyle = 'rgba(216,176,96,.45)'; c.lineWidth = 1; rr2(x0 + 4, top - 6, x1 - x0 - 8, bot - top + 12, rad + 5); c.stroke();
+      // 主将的圆座：漆圆、金圈、一圈刻度
+      for (const y of [ty, by]) { c.fillStyle = rgrad(cx, y - 6, 4, R + 6, [[0, '#5a3016'], [1, '#2a1408']]); c.beginPath(); c.arc(cx, y, R + 6, 0, TAU); c.fill();
+        ring(cx, y, R + 6, '#d8b060', 2); ring(cx, y, R + 2, 'rgba(216,176,96,.5)', 1);
+        for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; c.strokeStyle = 'rgba(232,200,120,.55)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(cx + Math.cos(a) * (R + 3), y + Math.sin(a) * (R + 3)); c.lineTo(cx + Math.cos(a) * (R + 6), y + Math.sin(a) * (R + 6)); c.stroke(); } }
+      // 四角金卷
+      for (const [x, y, a] of [[x0 + 14, top + 4, 0], [x1 - 14, top + 4, Math.PI / 2], [x1 - 14, bot - 4, Math.PI], [x0 + 14, bot - 4, -Math.PI / 2]]) { c.save(); c.translate(x, y); c.rotate(a); scroll(0, 0, 24, .25, '#a8742e', 2.4, 1, 1.7); c.restore(); }
+      // 右边结束回合的托
+      const ey = L.cy; c.fillStyle = '#2a1408'; rr2(w - L.SW + 2, ey - 36, L.SW - 6, 72, 16); c.fill(); c.strokeStyle = 'rgba(216,176,96,.55)'; c.lineWidth = 1.2; c.stroke();
+      // 手牌那一截压暗
+      c.fillStyle = lgrad(0, L.yh - 6, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.55)']]); c.fillRect(0, L.yh - 6, w, h - L.yh + 6);
+    } finally { c = oc; }
+    return mat2Cache[key] = cv.toDataURL('image/jpeg', .86);
+  }
   const cache = {};
   function url(k) {
     if (cache[k]) return cache[k]; const f = P[k]; if (!f) return null;
@@ -3696,7 +3761,7 @@ const SPART = (() => {
     try { f(); } finally { c = oc; }
     return cache[k] = cv.toDataURL('image/jpeg', .88);
   }
-  return { url, mat, has: k => !!P[k] };
+  return { url, mat, mat2, has: k => !!P[k] };
 })();
 
 /* ===== grid.js ===== */
@@ -7921,13 +7986,14 @@ const QDUI = (() => {
     const vw = innerWidth, vh = innerHeight; ROT = vh > vw; STW = ROT ? vh : vw; STH = ROT ? vw : vh;
     const el = $('#qd'), sg = el.querySelector('.qds');
     sg.style.width = STW + 'px'; sg.style.height = STH + 'px'; sg.style.transform = ROT ? `translate(${vw}px,0) rotate(90deg)` : 'none';
-    // 左边一栏说明（大卡），右边一栏符力、牌堆、结束回合；中间是棋盘：对面主将、对面一排、我方一排、我方主将，手牌压在最底下露一截
-    const LW = Math.max(74, Math.min(112, Math.round(STW * .115))), RW = LW, BW = STW - LW - RW;
-    const HZ = STH < 375 ? 48 : 54, hv = Math.round(STH * .135), avail = STH - 4 - HZ - 4 - 12 - 12 - HZ - hv;
-    const tw = Math.max(40, Math.floor(Math.min(avail / 2 / 1.41, (BW - 14 - 6 * 6) / 7))), th = Math.round(tw * 1.41);
-    const y0 = 4, y1 = y0 + HZ + 4, y2 = y1 + th + 12, yhm = y2 + th + 12, yh = yhm + HZ + 2, hw = Math.max(50, Math.min(84, Math.round(tw * 1.08)));
-    LAY = { LW, RW, BW, HZ, tw, th, y0, y1, y2, yhm, yh, hw };
-    Object.entries({ '--LW': LW, '--RW': RW, '--BW': BW, '--CW': BW, '--HZ': HZ, '--tw': tw, '--th': th, '--hw': hw, '--y0': y0, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
+    // 照炉石：两边窄条（左：认输；右：牌堆、结束回合、符力），中间一整块棋盘；主将嵌在棋盘上下边正中，手牌压在最底下露一截
+    const SW = Math.max(66, Math.min(104, Math.round(STW * .115))), BW = STW - 2 * SW;
+    const H = Math.max(48, Math.min(66, Math.round(STH * .158))), hv = Math.round(STH * .135);
+    const yho = 3, yhm = STH - hv - H - 1, yA = yho + H + 6, yB = yhm - 6, cy = (yA + yB) / 2;
+    let mh = Math.floor((yB - yA - 16) / 2), mw = Math.round(mh * .76); const mwMax = Math.floor((BW - 24) / 7) - 8; if (mw > mwMax) { mw = mwMax; mh = Math.round(mw / .76); }
+    const y1 = Math.round(cy - 8 - mh), y2 = Math.round(cy + 8), hw = Math.max(48, Math.min(78, Math.round(mw * .92))), yh = STH - hv;
+    LAY = { LW: SW, RW: SW, SW, BW, HZ: H, H, tw: mw, th: mh, mw, mh, y0: yho, y1, y2, yhm, yh, hw, cy, fy0: Math.round(yho + H * .5), fy1: Math.round(yhm + H * .5) };
+    Object.entries({ '--LW': SW, '--RW': SW, '--SW': SW, '--BW': BW, '--CW': BW, '--HZ': H - 4, '--H': H, '--tw': mw, '--th': mh, '--hw': hw, '--y0': yho, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh, '--cy': Math.round(cy) }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
   }
   // 元素中心在舞台里的坐标（转了 90 度也对）
   function at(el) { if (!el) return null; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; return ROT ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy }; }
@@ -8021,7 +8087,7 @@ const QDUI = (() => {
     if (P.cls === 'ri') ex = `<button class="qsun" data-q="sun" data-s="${s}"><i></i><b>${P.sun || 0}</b>${P.sun >= 3 ? `<small>法+${Math.floor(P.sun / 3)}</small>` : ''}</button>`;
     if ((P.traps || []).length) ex += `<span class="qtrap">${P.traps.map(k => s === 0 ? `<button data-q="trapi" data-k="${k}">${QD.nameOf(k).slice(0, 1)}</button>` : '<i>伏</i>').join('')}</span>`;
     const side = s === 1 ? `<span class="qbk">${Array.from({ length: P.hand.length }, () => '<i></i>').join('')}</span>` : '';
-    return `<div class="qhz ${s ? 'foe' : 'me'}">${wp}${por}${pwb}${ub}</div><div class="qhx ${s ? 'foe' : 'me'}">${side}${ex}</div>`;
+    return `<div class="qhz ${s ? 'foe' : 'me'}"><span class="qhl">${ex}${wp}</span>${por}<span class="qhr">${pwb}${ub}</span></div>${side ? `<div class="qhx foe">${side}</div>` : ''}`;
   }
   function manaHTML(s) { const P = G.P[s]; return `<div class="qmn ${s ? 'foe' : 'me'}"><em><i class="gem"></i>${P.mana}<small>/${P.max}</small></em><span>${Array.from({ length: Math.max(P.max, P.mana) }, (_, i) => `<i class="${i < P.mana ? 'on' : 'em'}"></i>`).join('')}</span></div>`; }
   const TIPS = { place: '点亮着的空当放下去（或者直接拖上去）', tg: '点一个红圈的目标', placeTg: '再点一个红圈的目标', atk: '点一个红圈的去打', pw: '点一个红圈的目标', cast: '再点一下这张牌打出（或者拖到场上）' };
@@ -8040,7 +8106,7 @@ const QDUI = (() => {
     if (!G || VIEW !== 'battle') return; stage();
     const my = G.cur === 0 && !BUSY && G.over == null && !G.mull, hasMove = my && QD.legal(G).length > 0;
     const mk = [STW, STH, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1].join(), sg = $q('.qds'); sg.classList.add('qbat');
-    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat ? SPART.mat(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
+    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat2 ? SPART.mat2(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
       sg.innerHTML = `<div class="qmat" style="background-image:url(${mat})"></div><div class="qdyn"></div><div class="qov"></div>`; }
     const hk = SEL && SEL.i != null ? G.P[0].hand[SEL.i] : null;
     const tip = my && SEL && !SEL.drag && TIPS[SEL.kind] ? `<div class="qtip">${hk ? `<b>${QD.nameOf(hk)}</b>${C(hk).txt || ''}<br>` : ''}<small>${TIPS[SEL.kind]}</small></div>` : '';
@@ -8049,7 +8115,7 @@ const QDUI = (() => {
       <div class="qrow me">${rowHTML(0)}</div>
       ${heroZone(0)}
       <div class="qhand">${handHTML()}</div>
-      <button class="qquit" data-q="quit">认输</button><small class="qdk">牌堆 ${G.P[0].deck.length}</small><small class="qdk foe">牌堆 ${G.P[1].deck.length}</small>
+      <button class="qquit" data-q="quit">认输</button><span class="qpile foe" title="对面牌堆"><i></i><b>${G.P[1].deck.length}</b></span><span class="qpile me" title="你的牌堆"><i></i><b>${G.P[0].deck.length}</b></span>
       ${manaHTML(1)}<button class="qend${my && !hasMove ? ' hot' : ''}${my ? '' : ' wait'}" data-q="end" ${my ? '' : 'disabled'}>${G.over != null ? '结束' : my ? '结束<br>回合' : G.mull ? '换牌' : '对面<br>回合'}</button>${manaHTML(0)}
       ${tip}${zoomHTML()}<div class="qfx">${RES}</div>${G.mull && MUL ? mullHTML() : ''}`;
     for (const P of G.P) for (const m of P.board) SEEN.add(m.uid);
@@ -8063,7 +8129,7 @@ const QDUI = (() => {
   function show(k, txt) { const fx = $q('.qfx'); if (!fx) return; const d = document.createElement('div'); d.className = 'qshow'; d.innerHTML = `<div class="qc${C(k).kind === 's' ? ' sp' : C(k).kind === 'w' ? ' wp' : C(k).kind === 't' ? ' sp tp' : ''}">${cardFace(k)}<i class="cost">${C(k).cost}</i></div><small>${txt || ''}</small>`; fx.appendChild(d); setTimeout(() => d.remove(), 1000); }
   // 法术打出去：从对面/自己那边飞一道光到目标
   function fx1(e) { if (e.kind === 'm') return; const t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (!t) return; const p = at(t), fx = $q('.qfx'); if (!p || !fx) return;
-    const from = { x: LAY.LW + LAY.BW / 2, y: e.s === 0 ? LAY.yh : LAY.y0 + 20 }, d = document.createElement('div'); d.className = 'qorb'; d.style.cssText = `left:${from.x}px;top:${from.y}px;--dx:${p.x - from.x}px;--dy:${p.y - from.y}px;--c:${QD.CLS[C(e.cid).cls] ? QD.CLS[C(e.cid).cls].col : '#efd58c'}`; fx.appendChild(d); setTimeout(() => { d.remove(); flash(t, 'hit'); }, 380); }
+    const from = { x: STW / 2, y: e.s === 0 ? LAY.yh : LAY.y0 + 20 }, d = document.createElement('div'); d.className = 'qorb'; d.style.cssText = `left:${from.x}px;top:${from.y}px;--dx:${p.x - from.x}px;--dy:${p.y - from.y}px;--c:${QD.CLS[C(e.cid).cls] ? QD.CLS[C(e.cid).cls].col : '#efd58c'}`; fx.appendChild(d); setTimeout(() => { d.remove(); flash(t, 'hit'); }, 380); }
   // 落日、射箭：一点金光（或一支箭）落到目标上
   function flash(el, kind) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qfl ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 500); }
   function bolt(el) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qbolt'; d.style.cssText = `left:${p.x}px;top:0;height:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 450); }

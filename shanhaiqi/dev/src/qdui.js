@@ -145,13 +145,14 @@ const QDUI = (() => {
     const vw = innerWidth, vh = innerHeight; ROT = vh > vw; STW = ROT ? vh : vw; STH = ROT ? vw : vh;
     const el = $('#qd'), sg = el.querySelector('.qds');
     sg.style.width = STW + 'px'; sg.style.height = STH + 'px'; sg.style.transform = ROT ? `translate(${vw}px,0) rotate(90deg)` : 'none';
-    // 左边一栏说明（大卡），右边一栏符力、牌堆、结束回合；中间是棋盘：对面主将、对面一排、我方一排、我方主将，手牌压在最底下露一截
-    const LW = Math.max(74, Math.min(112, Math.round(STW * .115))), RW = LW, BW = STW - LW - RW;
-    const HZ = STH < 375 ? 48 : 54, hv = Math.round(STH * .135), avail = STH - 4 - HZ - 4 - 12 - 12 - HZ - hv;
-    const tw = Math.max(40, Math.floor(Math.min(avail / 2 / 1.41, (BW - 14 - 6 * 6) / 7))), th = Math.round(tw * 1.41);
-    const y0 = 4, y1 = y0 + HZ + 4, y2 = y1 + th + 12, yhm = y2 + th + 12, yh = yhm + HZ + 2, hw = Math.max(50, Math.min(84, Math.round(tw * 1.08)));
-    LAY = { LW, RW, BW, HZ, tw, th, y0, y1, y2, yhm, yh, hw };
-    Object.entries({ '--LW': LW, '--RW': RW, '--BW': BW, '--CW': BW, '--HZ': HZ, '--tw': tw, '--th': th, '--hw': hw, '--y0': y0, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
+    // 照炉石：两边窄条（左：认输；右：牌堆、结束回合、符力），中间一整块棋盘；主将嵌在棋盘上下边正中，手牌压在最底下露一截
+    const SW = Math.max(66, Math.min(104, Math.round(STW * .115))), BW = STW - 2 * SW;
+    const H = Math.max(48, Math.min(66, Math.round(STH * .158))), hv = Math.round(STH * .135);
+    const yho = 3, yhm = STH - hv - H - 1, yA = yho + H + 6, yB = yhm - 6, cy = (yA + yB) / 2;
+    let mh = Math.floor((yB - yA - 16) / 2), mw = Math.round(mh * .76); const mwMax = Math.floor((BW - 24) / 7) - 8; if (mw > mwMax) { mw = mwMax; mh = Math.round(mw / .76); }
+    const y1 = Math.round(cy - 8 - mh), y2 = Math.round(cy + 8), hw = Math.max(48, Math.min(78, Math.round(mw * .92))), yh = STH - hv;
+    LAY = { LW: SW, RW: SW, SW, BW, HZ: H, H, tw: mw, th: mh, mw, mh, y0: yho, y1, y2, yhm, yh, hw, cy, fy0: Math.round(yho + H * .5), fy1: Math.round(yhm + H * .5) };
+    Object.entries({ '--LW': SW, '--RW': SW, '--SW': SW, '--BW': BW, '--CW': BW, '--HZ': H - 4, '--H': H, '--tw': mw, '--th': mh, '--hw': hw, '--y0': yho, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh, '--cy': Math.round(cy) }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
   }
   // 元素中心在舞台里的坐标（转了 90 度也对）
   function at(el) { if (!el) return null; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; return ROT ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy }; }
@@ -245,7 +246,7 @@ const QDUI = (() => {
     if (P.cls === 'ri') ex = `<button class="qsun" data-q="sun" data-s="${s}"><i></i><b>${P.sun || 0}</b>${P.sun >= 3 ? `<small>法+${Math.floor(P.sun / 3)}</small>` : ''}</button>`;
     if ((P.traps || []).length) ex += `<span class="qtrap">${P.traps.map(k => s === 0 ? `<button data-q="trapi" data-k="${k}">${QD.nameOf(k).slice(0, 1)}</button>` : '<i>伏</i>').join('')}</span>`;
     const side = s === 1 ? `<span class="qbk">${Array.from({ length: P.hand.length }, () => '<i></i>').join('')}</span>` : '';
-    return `<div class="qhz ${s ? 'foe' : 'me'}">${wp}${por}${pwb}${ub}</div><div class="qhx ${s ? 'foe' : 'me'}">${side}${ex}</div>`;
+    return `<div class="qhz ${s ? 'foe' : 'me'}"><span class="qhl">${ex}${wp}</span>${por}<span class="qhr">${pwb}${ub}</span></div>${side ? `<div class="qhx foe">${side}</div>` : ''}`;
   }
   function manaHTML(s) { const P = G.P[s]; return `<div class="qmn ${s ? 'foe' : 'me'}"><em><i class="gem"></i>${P.mana}<small>/${P.max}</small></em><span>${Array.from({ length: Math.max(P.max, P.mana) }, (_, i) => `<i class="${i < P.mana ? 'on' : 'em'}"></i>`).join('')}</span></div>`; }
   const TIPS = { place: '点亮着的空当放下去（或者直接拖上去）', tg: '点一个红圈的目标', placeTg: '再点一个红圈的目标', atk: '点一个红圈的去打', pw: '点一个红圈的目标', cast: '再点一下这张牌打出（或者拖到场上）' };
@@ -264,7 +265,7 @@ const QDUI = (() => {
     if (!G || VIEW !== 'battle') return; stage();
     const my = G.cur === 0 && !BUSY && G.over == null && !G.mull, hasMove = my && QD.legal(G).length > 0;
     const mk = [STW, STH, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1].join(), sg = $q('.qds'); sg.classList.add('qbat');
-    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat ? SPART.mat(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
+    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat2 ? SPART.mat2(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
       sg.innerHTML = `<div class="qmat" style="background-image:url(${mat})"></div><div class="qdyn"></div><div class="qov"></div>`; }
     const hk = SEL && SEL.i != null ? G.P[0].hand[SEL.i] : null;
     const tip = my && SEL && !SEL.drag && TIPS[SEL.kind] ? `<div class="qtip">${hk ? `<b>${QD.nameOf(hk)}</b>${C(hk).txt || ''}<br>` : ''}<small>${TIPS[SEL.kind]}</small></div>` : '';
@@ -273,7 +274,7 @@ const QDUI = (() => {
       <div class="qrow me">${rowHTML(0)}</div>
       ${heroZone(0)}
       <div class="qhand">${handHTML()}</div>
-      <button class="qquit" data-q="quit">认输</button><small class="qdk">牌堆 ${G.P[0].deck.length}</small><small class="qdk foe">牌堆 ${G.P[1].deck.length}</small>
+      <button class="qquit" data-q="quit">认输</button><span class="qpile foe" title="对面牌堆"><i></i><b>${G.P[1].deck.length}</b></span><span class="qpile me" title="你的牌堆"><i></i><b>${G.P[0].deck.length}</b></span>
       ${manaHTML(1)}<button class="qend${my && !hasMove ? ' hot' : ''}${my ? '' : ' wait'}" data-q="end" ${my ? '' : 'disabled'}>${G.over != null ? '结束' : my ? '结束<br>回合' : G.mull ? '换牌' : '对面<br>回合'}</button>${manaHTML(0)}
       ${tip}${zoomHTML()}<div class="qfx">${RES}</div>${G.mull && MUL ? mullHTML() : ''}`;
     for (const P of G.P) for (const m of P.board) SEEN.add(m.uid);
@@ -287,7 +288,7 @@ const QDUI = (() => {
   function show(k, txt) { const fx = $q('.qfx'); if (!fx) return; const d = document.createElement('div'); d.className = 'qshow'; d.innerHTML = `<div class="qc${C(k).kind === 's' ? ' sp' : C(k).kind === 'w' ? ' wp' : C(k).kind === 't' ? ' sp tp' : ''}">${cardFace(k)}<i class="cost">${C(k).cost}</i></div><small>${txt || ''}</small>`; fx.appendChild(d); setTimeout(() => d.remove(), 1000); }
   // 法术打出去：从对面/自己那边飞一道光到目标
   function fx1(e) { if (e.kind === 'm') return; const t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (!t) return; const p = at(t), fx = $q('.qfx'); if (!p || !fx) return;
-    const from = { x: LAY.LW + LAY.BW / 2, y: e.s === 0 ? LAY.yh : LAY.y0 + 20 }, d = document.createElement('div'); d.className = 'qorb'; d.style.cssText = `left:${from.x}px;top:${from.y}px;--dx:${p.x - from.x}px;--dy:${p.y - from.y}px;--c:${QD.CLS[C(e.cid).cls] ? QD.CLS[C(e.cid).cls].col : '#efd58c'}`; fx.appendChild(d); setTimeout(() => { d.remove(); flash(t, 'hit'); }, 380); }
+    const from = { x: STW / 2, y: e.s === 0 ? LAY.yh : LAY.y0 + 20 }, d = document.createElement('div'); d.className = 'qorb'; d.style.cssText = `left:${from.x}px;top:${from.y}px;--dx:${p.x - from.x}px;--dy:${p.y - from.y}px;--c:${QD.CLS[C(e.cid).cls] ? QD.CLS[C(e.cid).cls].col : '#efd58c'}`; fx.appendChild(d); setTimeout(() => { d.remove(); flash(t, 'hit'); }, 380); }
   // 落日、射箭：一点金光（或一支箭）落到目标上
   function flash(el, kind) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qfl ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 500); }
   function bolt(el) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qbolt'; d.style.cssText = `left:${p.x}px;top:0;height:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 450); }
