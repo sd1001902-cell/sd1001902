@@ -7,7 +7,7 @@ function toast(t, ms) { const el = $('#toast'); el.textContent = t; el.classList
 const dots = n => '●'.repeat(n) + '○'.repeat(G3.advMax - n);
 const matsTxt = m => Object.keys(m || {}).map(k => `${MAT_N[k]} +${m[k]}`).join('　'), rareTxt = m => Object.keys(m || {}).map(k => `${RARE_N[k]} +${m[k]}`).join('　');
 
-function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear" data-a="set" aria-label="设置">设</button>`; }
+function renderTop() { $('#top').innerHTML = `<div class="lv"><span class="seal">契</span><div><b>契主</b> <small>${S.lv} 级</small><div class="bar"><i style="width:${Math.min(100, S.exp / G3.expNeed(S.lv) * 100)}%"></i></div></div></div><span class="res"><i class="f">符</i>${S.fu}</span><span class="res"><i class="s">魂</i>${S.hun}</span><button class="gear md" data-a="mode" aria-label="换模式">换</button><button class="gear" data-a="set" aria-label="设置">设</button>`; }
 function renderTabs() { const red = { home: idlePending().exp > 30, beast: Object.keys(S.own).some(canAdv) || soulHint(), gacha: S.free > 0 || S.fu >= 10, chal: CH_MODES.some(x => S.main >= x[4] && x[5]()) };
   $('#tabs').innerHTML = [['home', '居', '山海图'], ['beast', '兽', '异兽'], ['gacha', '召', '召唤'], ['main', '征', '主线'], ['chal', '塔', '挑战']].map(([k, ch, n]) => `<button data-tab="${k}" class="${TAB === k && !BZ ? 'on' : ''}"><b>${ch}</b>${n}${red[k] ? '<i class="dot"></i>' : ''}</button>`).join(''); }
 let MUS = null;   // 战斗里放哪一段
@@ -143,7 +143,6 @@ const CH_MODES = [
   ['raid', '伐', '讨伐凶神', () => `${raidStage().n} · 剩 ${S.raid.left} 次`, RAID_OPEN, () => S.raid.left > 0],
   ['arena', '武', '演武场', () => `${ARENA_N[arenaTier(S.arena.r)]} ${S.arena.r} 分 · 剩 ${S.arena.left} 场`, ARENA_OPEN, () => S.arena.left > 0],
   ['rogue', '游', '山海游', () => !S.rogue || S.rogue.day !== S.day ? '每天一趟 · 还没出发' : S.rogue.over ? '今天这一趟走完了' : `走到第 ${S.rogue.node + 1} / ${ROGUE_N} 场`, ROGUE_OPEN, () => !S.rogue || S.rogue.day !== S.day || !S.rogue.over],
-  ['duel', '斗', '契斗', () => `山海经版炉石 · 八个御魂师 · 冒险 ${S.qd ? S.qd.adv : (S.duel && S.duel.adv) || 0}/15`, 10, () => 0],
 ];
 const chOpenTxt = n => n % 10 ? `主线打过「${mainStage(n - 1).code}」以后开` : `打过${CH3[n / 10 - 1].n}的首领后开`;
 // 挑战各处的画要的参数：爬到哪、今天榜上是谁、今天的凶神是谁、山海游走到第几场
@@ -169,7 +168,7 @@ function pageChal(m) {
     : CHT === 'bounty' ? `<div class="h1">悬赏 <small>每天三张榜，过了零点换新的</small></div>
     <div class="bts">${[0, 1, 2].map(i => { const b = bountyStage(i), k = b.team[0].k, dn = S.bounty[i]; return `<button class="bt${dn ? ' done' : ''}" data-a="bounty" data-i="${i}" aria-label="${BK[k].n}"><span class="card" style="background-image:url(${cardURL3(k)})"></span><em>${['易', '中', '难'][i]}</em><b>${BK[k].n}</b><small>${b.lv} 级</small><small class="rw2">灵符 +${b.rew.fu}${b.star ? ' · 御魂' : ''}</small>${dn ? '<u>已揭</u>' : ''}</button>`; }).join('')}</div>
     <div class="tip" style="margin-top:12px">榜上的首领是从你打过的章节里挑的。当天可以反复打，赏只给一次。</div>`
-    : CHT === 'duel' ? QDUI.page() : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
+    : CHT === 'soul' ? chalSoul() : CHT === 'raid' ? chalRaid() : CHT === 'arena' ? chalArena() : CHT === 'rogue' ? chalRogue()
     : `<div class="h1">秘境 <small>今天还剩 ${S.tries} 次 · 掉进阶和升技能的材料</small></div>
     <div class="lgs">${MAT_K.map(mk => { const L = S.land[mk], hl = HELL_ON && L >= 10, h = S.hell[mk]; return `<div class="lg${hl ? ' hl' : ''}"><div class="lgp" style="background-image:url(${SCN3.url('land', 170, 112, hl ? { mk, hell: 1 } : { mk })})">${hl ? `<em>${HELL3[mk].n}</em>` : ''}<b>${LAND3[mk][0]}</b><small><i style="background:${MAT_C[mk]}"></i>${MAT_N[mk]} ${S.mats[mk]}${hl ? `　精 ${S.rare[mk]}` : ''}</small><u>${hl ? (h ? '炼狱 ' + h + ' 层' : '炼狱开了') : L ? '到第 ' + L + ' 层' : '还没进过'}</u></div><p class="lgr">${hl ? HELL3[mk].rule : HELL_ON ? '打通十层开炼狱' : '掉' + MAT_N[mk]}</p><div class="lgb"><button class="hb" data-a="sweep" data-k="${mk}" ${L > 0 && S.tries > 0 ? '' : 'disabled'}>扫荡</button><button class="hb on" data-a="land" data-k="${mk}" ${S.tries > 0 && (hl ? h < HELL_N : L < 10) ? '' : 'disabled'}>${hl ? (h < HELL_N ? '炼狱' + cnNum(h + 1) + '层' : '炼狱通了') : L < 10 ? '打第 ' + (L + 1) + ' 层' : '打通了'}</button></div></div>`; }).join('')}</div>${HELL_ON ? `<div class="tip" style="margin-top:9px">普通十层打通的那一处会开<b>炼狱</b>十层：材料掉得多，另外掉「精」——技能三级往上升要用。四处各有一条规矩，写在图下面。</div>` : ''}`;
   m.innerHTML = `<div class="page chp">${body}</div><button class="hb chx" data-a="cht" data-k="">返回</button>`;   // 返回放右上角：和布阵页的返回一个地方（原来一个右下一个右上）
@@ -277,6 +276,7 @@ document.addEventListener('click', e => {
   if (a === 'close') { SGOT = null; closeSheet(); render(); }
   else if (a === 'saynext') { if (say.next) say.next(); }
   else if (a === 'set') openSet();
+  else if (a === 'mode') showMode();
   else if (a === 'sw') { S.set[d.k] = S.set[d.k] ? 0 : 1; if (d.k === 'fast') S.idleT = now3(); save3(); if (d.k === 'bgm') tune(); openSet(); }
   else if (a === 'exp') { $('#savebox').value = JSON.stringify(S); $('#savebox').select(); toast('存档在框里了，全选复制走'); }
   else if (a === 'imp') { try { const x = JSON.parse($('#savebox').value); if (x.v !== 3) throw 0; localStorage.setItem(SAVE3, JSON.stringify(x)); load3(); closeSheet(); render(); toast('存档读进来了'); } catch (err) { toast('这段存档读不了'); } }
@@ -354,10 +354,21 @@ document.addEventListener('click', e => {
 });
 let RZ = 0; window.addEventListener('resize', () => { clearTimeout(RZ); RZ = setTimeout(() => { if (!$('#bt').classList.contains('on')) render(); }, 200); });
 setInterval(() => { if (TAB === 'home' && !BZ && !$('#bt').classList.contains('on') && !$('#sheet').classList.contains('on')) { renderTabs(); const p = idlePending(), el = document.querySelector('[data-a=idle] small'); if (el) el.textContent = p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600); } }, 5000);
+/* ---------- 一打开先选：山海契（闯关）还是契斗（卡牌对战） ---------- */
+function showMode() {
+  const el = $('#mode'); if (!el) return; const land = innerWidth > innerHeight, w = land ? Math.round(Math.min(380, (innerWidth - 60) / 2)) : Math.min(420, innerWidth - 32), h = land ? Math.round(Math.min(innerHeight - 120, 260)) : Math.round(Math.min(230, (innerHeight - 170) / 2));
+  const cw = Math.round(h * .42), fan = ['fenghuang', 'qd_lieyan', 'jiuwei'].filter(k => QD.C[k]).map((k, i) => QDUI.cardHTML(k, cw, { style: `;transform:rotate(${(i - 1) * 9}deg) translateY(${Math.abs(i - 1) * 6}px);margin-left:${i ? -cw * .45 : 0}px` })).join('');
+  el.innerHTML = `<div class="mdw"><div class="mdh"><b>山海契</b><small>选一个玩法</small></div><div class="mdl">
+    <button class="mdc" data-m="main" style="width:${w}px;height:${h}px"><span class="art" style="background-image:url(${SCN3.url('chap', w, h, { ci: 0, pts: Array.from({ length: 10 }, (_, j) => [.08 + j * .09, .7 - (j % 2) * .1]) })})"></span><img class="cd" src="${cardURL3('jiuwei')}" alt=""><b>山海契 · 闯关</b><small>抽式神、排阵容，一章一章打下去</small></button>
+    <button class="mdc qd" data-m="qd" style="width:${w}px;height:${h}px"><span class="art" style="background-image:url(${BOART.scroll(w, h, { y1: Math.round(h * .3), y2: Math.round(h * .55), mh: Math.round(h * .2) }, 'spring')})"></span><span class="fan">${fan}</span><b>契斗 · 卡牌对战</b><small>开卡包、组牌组，和八个御魂师对打</small></button></div></div>`;
+  el.classList.add('on');
+}
+document.addEventListener('click', e => { const b = e.target.closest('#mode [data-m]'); if (!b) return; const m = b.dataset.m; $('#mode').classList.remove('on'); S.mode = m; save3();
+  if (m === 'qd') QDUI.hall(); else { render(); intro(); } });
 function intro() { if (S.seen.intro) return; S.seen.intro = 1; save3(); say(['《山海经》里记着的异兽，都还在山里、海里。', '你是契主。和异兽立了契，它们就跟着你走。', '先给你三只：狸力顶在前面，狌狌专扑后排，鹿蜀管回血。', '手里有十二张灵符，去「召唤」抽一个十连，再去「主线」。']); }
 function boot() {
   installTextures(); load3(); const q = new URLSearchParams(location.search); if (q.get('tab')) TAB = q.get('tab'); render();
-  const done = () => { if (window.FONT_OK) return; window.FONT_OK = 1; for (const k in CARD3) delete CARD3[k]; for (const k in CARDURL3) delete CARDURL3[k]; render(); window.READY = 1; if (!q.get('nointro')) intro(); };
+  const done = () => { if (window.FONT_OK) return; window.FONT_OK = 1; for (const k in CARD3) delete CARD3[k]; for (const k in CARDURL3) delete CARDURL3[k]; render(); window.READY = 1; if (q.get('mode') === 'qd') QDUI.hall(); else if (q.get('mode') === 'main' || q.get('tab')) { if (!q.get('nointro')) intro(); } else if (!q.get('nointro')) showMode(); };
   if (document.fonts && document.fonts.load) document.fonts.load(`20px "Ma Shan Zheng"`, '山海契九尾狐神灵凡').then(done, done); else done();
   setTimeout(done, 2500);
 }

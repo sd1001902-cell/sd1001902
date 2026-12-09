@@ -10,7 +10,7 @@ async def main():
         pg = await (await b.new_context(viewport={'width': VW, 'height': VH}, is_mobile=True, has_touch=True)).new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append('CONSOLE ' + m.text))
         await pg.goto(URL + '?nointro=1'); await pg.wait_for_function('window.READY', timeout=15000)
-        await pg.evaluate("(()=>{S.main=40;for(const k of ['zhurong','bifang','feiyi','dangkang','xuangui','jiuwei','wenyao','goumang'])S.own[k]={adv:1,yin:0,sl:[1,1,1]};save3();TAB='chal';CHT='duel';render()})()")
+        await pg.evaluate("(()=>{S.main=40;for(const k of ['zhurong','bifang','feiyi','dangkang','xuangui','jiuwei','wenyao','goumang'])S.own[k]={adv:1,yin:0,sl:[1,1,1]};save3();QDUI.hall('fight')})()")
         tap = lambda sel: pg.evaluate("s=>{const e=document.querySelector(s); if(!e) return false; e.click(); return true}", sel)
         await tap('[data-q=cls][data-k=wu]'); await pg.wait_for_timeout(200)
         await tap('[data-q=spar]'); await pg.wait_for_timeout(1500)
@@ -63,11 +63,12 @@ async def main():
         await tap('[data-q=bsave]'); await pg.wait_for_timeout(500)
         print('存的牌组：', await pg.evaluate("JSON.stringify(S.qd.decks.map(d=>[d.cls,d.n,d.cards.length]))"), '列表行数', n, '选中', await pg.evaluate('S.qd.deck'))
         # 用这副进冒险第一章，认输
+        await tap('[data-q=ht][data-k=adv]'); await pg.wait_for_timeout(300)
         await tap('[data-q=adv][data-i="0"]'); await pg.wait_for_timeout(1500); await tap('[data-q=go]'); await pg.wait_for_timeout(1000)
         print('冒险开打：', await pg.evaluate("QDUI.G ? QDUI.G.P[1].hero + ' ' + QDUI.G.P[1].hp + ' 我方牌 ' + (QDUI.G.P[0].deck.length + QDUI.G.P[0].hand.length + 1) : 'no'"))
         await tap('[data-q=quit]'); await tap('[data-q=quit]'); await pg.wait_for_timeout(600)
         print('认输后：', await pg.evaluate("QDUI.G.over"), await pg.evaluate("!!document.querySelector('.qres')"))
         await tap('.qres [data-q=back]'); await pg.wait_for_timeout(500)
-        print('回到入口：', await pg.evaluate("!!document.querySelector('.qav') && !document.querySelector('#qd.on')"))
+        print('回到大厅：', await pg.evaluate("!!document.querySelector('.hav') && !!document.querySelector('#qd.on')"), '贝', await pg.evaluate('S.qd.bei'))
         print('\n'.join(errs[:6]) or 'no errors'); await b.close()
 asyncio.run(main())
