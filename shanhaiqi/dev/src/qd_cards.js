@@ -165,9 +165,9 @@ const QD_CLS_OF = {
 
   /* ---------- 日官：攒日，一口气砸下去；清场 ---------- */
   M('yumin', 'ri', 0, 1, 1, 2, '射', '射。登场：攒一个日。', { play: (G, s) => E.sun(G, s, 1) });
-  M('danghu', 'ri', 0, 2, 2, 1, '袭', '以其髯飞。袭。登场：攒一个日。', { play: (G, s) => E.sun(G, s, 1) });
-  M('wucainiao', 'ri', 0, 2, 2, 3, '', '每回合结束：攒一个日。', { end: (G, s) => E.sun(G, s, 1), val: 1 });
-  M('nvchou', 'ri', 0, 3, 3, 3, '', '十日炙杀。倒下：每有一个日，随机打一个敌人 1 点（最多五下）。', { death: (G, s) => E.sunfall(G, s, Math.min(5, sunN(G, s)), 1) });
+  M('danghu', 'ri', 0, 2, 2, 2, '袭', '以其髯飞。袭。登场：攒一个日。', { play: (G, s) => E.sun(G, s, 1) });
+  M('wucainiao', 'ri', 0, 2, 2, 4, '', '每回合结束：攒一个日。', { end: (G, s) => E.sun(G, s, 1), val: 1 });
+  M('nvchou', 'ri', 0, 3, 3, 4, '', '十日炙杀。倒下：每有一个日，随机打一个敌人 1 点（最多五下）。', { death: (G, s) => E.sunfall(G, s, Math.min(5, sunN(G, s)), 1) });
   M('yiniao', 'ri', 0, 3, 3, 3, '射', '飞蔽一乡。射。登场：对面所有随从 -1 攻。', { play: (G, s) => foe(G, s).forEach(m => buff(G, m, -1, 0)) });
   M('yingzhao', 'ri', 2, 4, 4, 3, '袭', '徇于四海。袭。打倒随从以后还能再打一次。', { kill: (G, me) => { me.extra = (me.extra || 0) + 1; } });
   M('luanniao', 'ri', 2, 5, 4, 5, '', '见则安宁。登场：所有友方随从得护。', { play: (G, s) => own(G, s).forEach(m => give(G, m, 'shield')), val: 1 });
@@ -432,6 +432,36 @@ const QD_CLS_OF = {
   }
 
   // 每副推荐牌组的打法：t 一句话、s 三步、k 关键牌（写牌名，界面里按名字找牌）
+  // 第十一版：推荐牌组多放公共牌。电脑用随机牌组对打七千局，看每张公共牌带进去多赢多少；
+  // 再给每副牌组试换 2～14 张，挑在新环境里打得最好的（日官另外加强了三张）。打法说明里会列出带了哪些公共牌、各干什么。
+  {
+    QD.STARTER.huo = D(['quru', 2], ['qd_yinxin', 2], 'baiyuan', 'shujing', ['qd_huoxing', 2], ['conglong', 2], 'chishu', ['xuangui', 2], 'feizhi', ['feiyi', 2], ['bifang', 2], ['wuhui', 2], 'qd_dahan', ['zhuhuai', 2], 'qd_lieyan', 'zhurong', ['qd_zuanmu', 2], 'nieer', 'xiqu', 'fenghuang');
+    QD.COMBO.huo.find(x => x[0] === '连焚')[1] = D(['bifang', 2], ['feiyi', 2], ['xuangui', 2], ['qd_dahan', 2], ['xiqu', 2], 'qd_fenshan', 'heichi', 'mingshe', ['zhuhuai', 2], ['feizhi', 2], ['yanhuo', 2], 'jiufeng', ['nieer', 2], ['conglong', 2], ['xingxing', 2], ['qd_yinxin', 2], ['qd_huoxing', 2]);
+    QD.COMBO.huo.find(x => x[0] === '焚天')[1] = D(['nieer', 2], ['chishu', 2], ['qd_huoxing', 2], ['qd_zuanmu', 2], ['qd_yinhuo', 2], ['qd_juhuo', 2], ['qd_yinxin', 2], ['xuangui', 2], ['qd_huoqiang', 2], ['qd_dahan', 2], ['qd_lieyan', 2], 'qd_suihuo', ['conglong', 2], 'feizhi', 'qiezhi', 'zhuhuai', 'wenyao', 'zhurong');
+    QD.STARTER.yu = D(['changyou', 2], 'shujing', ['feizhi', 2], 'shuima', 'nieer', ['qd_bingjian', 2], ['qd_bingling', 2], ['huashe', 2], ['mengji', 2], ['qd_buyun', 2], ['fuzhu', 2], 'jiaolong', 'qd_hanchao', 'xiqu', ['zhuhuai', 2], 'qd_hongtao', 'baiyuan', 'yinglong', ['xuangui', 2], 'luwu');
+    QD.COMBO.yu.find(x => x[0] === '冰裂')[1] = D(['qd_bingling', 2], ['qd_bingjian', 2], ['qd_jihan', 2], ['qd_buyun', 2], ['qd_hanchao', 2], ['qd_hongtao', 2], 'nieer', ['xiqu', 2], ['huashe', 2], 'fuzhu', ['jiaolong', 2], ['zhuhuai', 2], ['feizhi', 2], 'heichi', 'baiyuan', ['xuangui', 2], 'yinglong', 'tianwu');
+    QD.COMBO.yu.find(x => x[0] === '冰封千里')[1] = D(['qd_hanchao', 2], 'heyu', 'bingyi', ['qd_chenyuan', 2], ['xuangui', 2], ['xiqu', 2], ['heichi', 2], ['jiaolong', 2], ['feizhi', 2], ['zhuhuai', 2], ['qd_bingling', 2], ['qd_bingjian', 2], ['qd_buyun', 2], ['qd_hongtao', 2], 'yinglong', 'gonggong', ['jimeng', 2]);
+    QD.STARTER.gu = D(['shusi', 2], ['xuangui', 2], ['qd_jigu', 2], ['jufu', 2], 'nieer', ['qd_jinglei', 2], ['haozhi', 2], ['wuluo', 2], ['shijing', 2], 'qd_gujiao', ['qd_pili', 2], ['xiaoyang', 2], 'leishou', 'qd_kuigu', 'kui', ['dangkang', 2], ['zhuhuai', 2], 'qd_lvguan');
+    QD.COMBO.gu.find(x => x[0] === '雷鼓阵')[1] = D(['haozhi', 2], 'leishou', ['qd_guzhen', 2], ['qd_minggu', 2], ['xiqu', 2], ['xuangui', 2], ['wuluo', 2], ['lili', 2], 'xiageng', 'leishen', 'qd_pili', ['qd_jigu', 2], ['qd_lvguan', 2], ['qd_jinglei', 2], 'qd_zhentian', 'tianwu', 'kui', 'zhuhuai', 'xiaoyang', 'nieer');
+    QD.COMBO.gu.find(x => x[0] === '轩辕鼓')[1] = D(['shusi', 2], ['lili', 2], ['qd_jigu', 2], ['qd_lvguan', 2], ['wuluo', 2], ['qd_gujiao', 2], ['xuangui', 2], 'feizhi', ['qd_pili', 2], 'qd_xuanyuangu', 'leishou', ['zhuhuai', 2], ['dangkang', 2], ['haozhi', 2], ['xiaoyang', 2], 'qd_zhentian', 'tianwu', 'nieer');
+    QD.STARTER.wu = D(['zhangfu', 2], 'zhuhuai', ['xiqu', 2], ['tianquan', 2], ['xuangui', 2], ['yibi', 2], ['qd_zhan', 2], ['xiniu', 2], ['si', 2], 'qd_dianjiang', 'bo', 'weichen', ['zhuyan', 2], 'qd_ganqi', 'tulou', ['rushou', 2], 'feizhi', 'zaochi', 'qiongqi', 'tianwu');
+    QD.COMBO.wu.find(x => x[0] === '禹王锸')[1] = D(['zhangfu', 2], ['xiniu', 2], ['qd_zhengzhao', 2], ['qd_xirang', 2], ['qd_zhucheng', 2], 'qd_jueji', 'qd_yuwangcha', ['qd_ganqi', 2], 'qd_qingtongge', 'zaochi', ['qd_zhan', 2], ['qd_hengsao', 2], ['qd_dianjiang', 2], ['qd_aozhan', 2], ['dangkang', 2], ['xuangui', 2], 'zhuhuai', 'tianwu');
+    QD.COMBO.wu.find(x => x[0] === '穷奇收割')[1] = D(['qd_aozhan', 2], 'qiongqi', ['yibi', 2], 'weichen', ['qd_zhan', 2], ['rushou', 2], ['qd_hengsao', 2], 'tulou', ['qd_dianjiang', 2], ['si', 2], ['xiniu', 2], ['qd_qingtongge', 2], ['zhuyan', 2], 'qd_ganqi', 'tianwu', 'wugong', 'xiqu', 'bo', 'zaochi', 'zhuhuai');
+    QD.STARTER.ri = D('feihuang', 'yumin', 'nieer', 'danghu', ['qd_zhi', 2], 'qd_yanggu', ['wucainiao', 2], ['nvchou', 2], ['yiniao', 2], ['qd_fusang', 2], ['qd_lieri', 2], 'dangkang', ['qd_shirizhi', 2], 'luanniao', 'yanwei', 'kuafu', 'qd_daluori', 'zhulong', 'shujing', 'baiyuan', 'xuangui', 'zhuhuai', 'fenghuang');
+    QD.COMBO.ri.find(x => x[0] === '烛照清场')[1] = D(['qd_shirizhi', 2], ['qd_daluori', 2], 'zhulong', 'jinwu', ['luanniao', 2], 'yanwei', ['yiniao', 2], ['xuangui', 2], 'xiqu', 'dangkang', ['qd_fusang', 2], ['qd_xiheyuri', 2], ['wucainiao', 2], ['qd_yanggu', 2], ['qd_lieri', 2], 'kuafu', 'luwu', 'zhuhuai', ['yumin', 2]);
+    QD.COMBO.ri.find(x => x[0] === '十日并出')[1] = D(['yumin', 2], ['danghu', 2], ['qd_yanggu', 2], ['qd_zhi', 2], ['wucainiao', 2], ['qd_tanggu', 2], ['qd_fusang', 2], ['xuangui', 2], 'xiqu', ['qd_lieri', 2], ['qd_shirizhi', 2], ['qd_rizhong', 2], 'luanniao', 'kuafu', 'xuanhuli', 'jinwu', ['dangkang', 2], 'baiyuan');
+    QD.STARTER.wux = D(['guiya', 2], ['zhiren', 2], ['feizhi', 2], 'qd_xueqi', 'qd_yi', ['jiangshi', 2], ['shuigui', 2], ['baigu', 2], ['qd_gu', 2], 'xiqu', ['xuangui', 2], 'nieer', 'wupeng', ['guiguo', 2], 'yufu', 'qd_daiyi', 'shebishi', ['zhuhuai', 2], 'qd_zhousha', 'tianwu');
+    QD.COMBO.wux.find(x => x[0] === '疫爆')[1] = D(['qd_yi', 2], ['shuigui', 2], ['guiya', 2], ['nieer', 2], 'xingxing', ['qd_xueqi', 2], ['xiqu', 2], ['xuangui', 2], ['qd_yibian', 2], ['qd_daiyi', 2], ['qd_gu', 2], 'shebishi', ['zhuhuai', 2], 'fei', 'xiangliu', ['feizhi', 2], 'suanyu', 'jubishi');
+    QD.COMBO.wux.find(x => x[0] === '以命换命')[1] = D(['nieer', 2], ['feizhi', 2], ['qd_xueqi', 2], ['qd_shengji', 2], ['jiangshi', 2], ['yufu', 2], ['xuangui', 2], 'baigu', ['qd_xueyu', 2], ['wupeng', 2], 'jubishi', ['zhuhuai', 2], 'qd_jiangshen', ['qd_zhaohun', 2], ['qd_caiyao', 2], 'shirou', ['qd_gu', 2]);
+    QD.STARTER.she = D('qd_xunzong', 'feihuang', ['nieer', 2], 'xingxing', ['xiaoyuan', 2], ['yimu', 2], ['qd_funu', 2], ['qd_bansuo', 2], ['qd_chuanyang', 2], ['qigong', 2], ['zheng', 2], ['xuangui', 2], 'changbi', 'qd_wuhao', ['xuanbao', 2], 'qd_jianyu', 'luoluo', ['zhuhuai', 2], 'erfu');
+    QD.COMBO.she.find(x => x[0] === '伏兵')[1] = D(['qd_funu', 2], ['qd_bansuo', 2], ['qd_qunfu', 2], 'qd_xiankeng', ['qd_tianwang', 2], ['changbi', 2], ['qd_xunzong', 2], ['xuanbao', 2], ['xingxing', 2], 'feizhi', ['xiaoyuan', 2], ['nieer', 2], ['xuangui', 2], ['xiqu', 2], ['zhuhuai', 2], 'tianwu', 'feihuang');
+    QD.COMBO.she.find(x => x[0] === '射九日')[1] = D(['yimu', 2], ['qd_wangong', 2], 'qd_wuhao', ['nieer', 2], ['xingxing', 2], ['xiaoyuan', 2], 'shangao', ['qd_funu', 2], ['xuangui', 2], 'feizhi', 'changbi', ['qd_xunzong', 2], ['qd_chuanyang', 2], ['huangou', 2], 'zhuhuai', 'mafu', 'dingling', 'feihuang', ['dangkang', 2]);
+    QD.STARTER.shou = D(['xingxing', 2], ['shangao', 2], ['lushu', 2], 'qd_weishi', 'lei', ['manman', 2], ['jingjing', 2], ['jiuwei', 2], ['xiqu', 2], ['zhujian', 2], ['xuangui', 2], 'dangkang', 'jiliang', 'qd_pusha', ['zhuhuai', 2], 'qd_maolin', 'zouwu', 'paoxiao', 'bashe', 'xuanhu');
+    QD.COMBO.shou.find(x => x[0] === '百兽率舞')[1] = D(['xingxing', 2], 'feishu', ['lushu', 2], ['lei', 2], ['xuanhu', 2], 'jiuwei', 'qd_qunshou', ['qd_benjin', 2], 'zouwu', 'huahuai', ['congcong', 2], 'qd_weishi', ['qd_maolin', 2], 'jiliang', ['xuangui', 2], ['qiongqiong', 2], ['zhuhuai', 2], ['xiqu', 2], 'qd_pusha');
+    QD.COMBO.shou.find(x => x[0] === '独养')[1] = D(['qd_weishi', 2], ['jiliang', 2], ['qd_chenghuangjia', 2], 'bashe', 'paoxiao', ['xuanhu', 2], ['xiqu', 2], ['xuangui', 2], ['zhuhuai', 2], ['qd_huaxing', 2], ['qd_pusha', 2], ['jiuwei', 2], ['feizhi', 2], ['qiongqiong', 2], ['zhujian', 2], 'xingxing', 'zouwu');
+  }
+  // 打法说明里「公共牌」那一行：每张公共牌带进来是干什么的
+  QD.NEUWHY = { yezhu: '1 费挡一下', shanxiao: '上场就能换随从', zhourao: '法术多就点人', feihuang: '便宜过牌', guanguan: '不怕晕冻', xibian: '护住要紧随从', wenyao: '觉醒提前', ershu: '解掉灼冻晕疫', xingxing: '发现一张公共随从', shujing: '2 费盾', shangao: '削对面攻', dushe: '鳞族多就变大', qiuyu: '护，抗一下', wenwen: '给人加身材', nieer: '倒下抽一张', baiyuan: '上场抽一张', maomin: '倮族多就抽牌', diren: '回血', mengniao: '羽族多就变大', jiuwei: '倒下留两只狐火', xuangui: '盾+护，前期挡得住', dangkang: '盾，两边少挨打', jingwei: '每回合点一下', qinggeng: '全队解状态', hama: '介族加身材', xiezi: '毒，换掉大怪', wugong: '挨打就抽牌', guanxiong: '3 费盾', xuanyuan: '倒下全队 +2 血', wuchang: '倒下抽两张', heichi: '带护甲', shuhai: '给人袭', honghong: '鳞族加身材', mengtu: '沉默对面大怪', rong: '挨打变疼', xuanhuli: '手里没牌就补', dingling: '打脸抽牌', feizhi: '吸血', zhi: '打倒随从回满血', changshe: '自己随从死就抽牌', zhujian: '毛族多就变大', xiqu: '打倒随从就抽牌', longyu: '给人护', santou: '全队不被晕', mei: '借对面随从打', xuanshe: '专打大怪', xuanhu: '毛族 +1 攻', lielie: '倒下全队得护', xu: '上场抽一张', pingpeng: '风，打两次', dijiang: '全队马上能打', goumang: '全队每回合回血', zhuhuai: '难打死，还回血', jiaojing: '放法术就抽牌', bingfeng: '盾+风', wanghai: '上场抽两张', fenghuang: '全队回血', daren: '倮族全加', luwu: '全队少挨打', tianwu: '8 费清场' };
   QD.DECKTIP = {
     huo: {
       入门: { t: '烧场', d: '给对面随从一层层上灼，灼在它们回合开始自己烧。', s: ['前期瞿如、蚩鼠、主将技「燎」点灼', '中期肥遗、大旱给全场上灼；毕方在场时，带灼的一倒，火往两边蔓延', '手里牌少就打引薪、钻木（对面带灼的越多抽越多）；后期祝融让灼不减层'], k: ['瞿如', '肥遗', '毕方', '引薪', '祝融'] },
@@ -439,18 +469,18 @@ const QD_CLS_OF = {
       连焚: { t: '全场铺灼，一串串烧', d: '对面全场都带灼，死一只烧两边。', s: ['肥遗、大旱给对面全场上灼', '毕方在场：带灼的随从一倒，火烧到它两边', '焚山一打三，九凤、厌火打带灼的多打；引薪越烧越抽'], k: ['肥遗', '毕方', '大旱', '焚山', '九凤'] },
     },
     yu: {
-      入门: { t: '冻住再打', d: '先把对面要紧的随从冻住，再慢慢收拾。', s: ['冰裂、冰凌、化蛇冻住对面的大怪', '孟极直接打死冻着的，夫诸每回合打冻着的；寒潮、洪涛一冻全场', '交胫让你每放一个法术抽一张；后期应龙按冻着的个数打'], k: ['冰凌', '化蛇', '孟极', '寒潮', '应龙'] },
+      入门: { t: '冻住再打', d: '先把对面要紧的随从冻住，再慢慢收拾。', s: ['冰裂、冰凌、化蛇冻住对面的大怪', '孟极直接打死冻着的，夫诸每回合打冻着的；寒潮、洪涛一冻全场', '旋龟、诸怀挡在前面，聂耳、犀渠补牌；后期应龙按冻着的个数打'], k: ['冰凌', '化蛇', '孟极', '寒潮', '应龙'] },
       冰裂: { t: '冻住主将连打脸', d: '主将冻着时法术翻倍，三张连打。', s: ['冰凌打对面主将并冻住', '极寒：这回合法术伤害翻倍', '冰裂打冻着的改打 4，翻倍就是 8；凑齐之前用寒潮、化蛇拖住'], k: ['冰凌', '极寒', '冰裂', '布云', '寒潮'] },
-      冰封千里: { t: '一直冻着，打慢仗', d: '对面的随从大部分时间都动不了。', s: ['寒潮、合窳、共工、洪涛轮流冻全场', '冰夷、计蒙每回合补冻；沉渊把大怪送回手里', '嘘、玄狐保证手里有牌，等应龙收场'], k: ['寒潮', '合窳', '冰夷', '沉渊', '应龙'] },
+      冰封千里: { t: '一直冻着，打慢仗', d: '对面的随从大部分时间都动不了。', s: ['寒潮、合窳、共工、洪涛轮流冻全场', '冰夷、计蒙每回合补冻；沉渊把大怪送回手里', '旋龟、黑齿、诸怀挡着，犀渠打死随从就抽牌，等应龙收场'], k: ['寒潮', '合窳', '冰夷', '沉渊', '应龙'] },
     },
     gu: {
       入门: { t: '攒鼓落雷', d: '鼓点满三点就落一道雷（打 3 并晕住）。', s: ['主将技「擂鼓」每回合鼓点 +2；武罗、鼓角每回合自己加', '鼓点满了，霹雳改打 8；枭阳、夔把对面晕住', '晕着的随从打起来更疼；急鼓、律管、石怪补牌'], k: ['武罗', '鼓角', '霹雳', '枭阳', '夔'] },
       轩辕鼓: { t: '整局攒鼓，一张劈九道雷', d: '这局攒过的鼓点越多，轩辕鼓落的雷越多。', s: ['数斯、狸力、急鼓、律管攒鼓点，武罗、鼓角每回合自己加', '轩辕鼓：攒过的鼓点每两点落一道雷，最多九道，每道 3 点', '雷兽在场每道雷多打 1；震天、枭阳拖时间'], k: ['急鼓', '武罗', '轩辕鼓', '雷兽', '震天'] },
-      雷鼓阵: { t: '守住阵地让对面撞', d: '谁打你的随从谁挨打。', s: ['雷鼓阵：你的随从都变成「谁打它谁挨 1」', '雷兽在场挨打就劈回去；鸣鼓给随从加血上盾，当康、旋龟当墙', '震天、夔晕住对面全场再收拾'], k: ['雷鼓阵', '鸣鼓', '雷兽', '当康', '震天'] },
+      雷鼓阵: { t: '守住阵地让对面撞', d: '谁打你的随从谁挨打。', s: ['雷鼓阵：你的随从都变成「谁打它谁挨 1」', '雷兽在场挨打就劈回去；鸣鼓给随从加血上盾，旋龟、诸怀当墙', '震天、夔晕住对面全场再收拾'], k: ['雷鼓阵', '鸣鼓', '雷兽', '旋龟', '震天'] },
     },
     wu: {
-      入门: { t: '护甲和兵刃', d: '主将越来越硬，随从越打越凶。', s: ['主将技每回合加 3 甲；丈夫、犀加甲，天犬、驳给你戈', '朱厌、一臂、危越打越凶；蓐收直接消灭受伤的随从，穷奇专吃受伤的', '蜈蚣精挨打就抽牌、犀渠打死随从就抽牌、点将按受伤随从抽牌'], k: ['犀', '驳', '蓐收', '蜈蚣精', '穷奇'] },
-      禹王锸: { t: '整局攒甲，一下砸出去', d: '护甲攒到二三十，主将一下打脸。', s: ['犀、征召、息壤、筑城、凿齿、决九川拼命加甲', '当康、陆吾挡在前面拖时间', '禹王锸：这回合主将攻击加上全部护甲，一下打对面主将'], k: ['筑城', '凿齿', '决九川', '禹王锸', '陆吾'] },
+      入门: { t: '护甲和兵刃', d: '主将越来越硬，随从越打越凶。', s: ['主将技每回合加 3 甲；丈夫、犀加甲，天犬、驳给你戈', '朱厌、一臂、危越打越凶；蓐收直接消灭受伤的随从，穷奇专吃受伤的', '犀渠打死随从就抽牌、点将按受伤随从抽牌；天吴八费一下清场'], k: ['犀', '驳', '蓐收', '犀渠', '穷奇'] },
+      禹王锸: { t: '整局攒甲，一下砸出去', d: '护甲攒到二三十，主将一下打脸。', s: ['犀、征召、息壤、筑城、凿齿、决九川拼命加甲', '当康、旋龟、诸怀挡在前面拖时间，天吴清场', '禹王锸：这回合主将攻击加上全部护甲，一下打对面主将'], k: ['筑城', '凿齿', '决九川', '禹王锸', '天吴'] },
       穷奇收割: { t: '先让全场掉血，再一只只收', d: '受伤的随从是穷奇的饭。', s: ['鏖战、横扫、土蝼让对面全场都受伤', '穷奇打受伤的随从直接打倒，打倒了还能再打一次', '蓐收、觉醒「伐」一次清掉受过伤的'], k: ['鏖战', '横扫', '土蝼', '穷奇', '蓐收'] },
     },
     ri: {
@@ -461,7 +491,7 @@ const QD_CLS_OF = {
     wux: {
       入门: { t: '拿血换牌，疫慢慢磨', d: '疫每回合掉层数那么多血，而且不会少。', s: ['主将技掉 1 血抽一张；纸人、血契也是拿血换牌', '水鬼、疫、大疫给对面染疫；僵尸、鬼国、鱼妇死了还能站起来', '巫彭、蛊、白骨把血补回来；咒杀点掉大怪'], k: ['纸人', '水鬼', '大疫', '鬼国', '咒杀'] },
       疫爆: { t: '叠疫，一张引爆', d: '疫叠满了再变。', s: ['疫、水鬼、大疫、蜚、相柳给对面随从一层层叠疫', '酸与、据比尸拖住场面', '疫变：按每只的疫层数 ×2 打一下'], k: ['水鬼', '大疫', '蜚', '疫变', '相柳'] },
-      以命换命: { t: '先让自己的死，最后一起拉回来', d: '血越少，巫咸降神越便宜。', s: ['牲祭、血雨让自己的随从倒下（顺便抽牌），长蛇在你的随从倒下时抽牌', '招魂先拉回一只；灵山采药回血', '巫咸降神：拉回四只最贵的'], k: ['牲祭', '血雨', '长蛇', '招魂', '巫咸降神'] },
+      以命换命: { t: '先让自己的死，最后一起拉回来', d: '血越少，巫咸降神越便宜。', s: ['牲祭、血雨让自己的随从倒下（顺便抽牌），聂耳倒下也抽一张', '招魂先拉回一只；灵山采药回血', '巫咸降神：拉回四只最贵的'], k: ['牲祭', '血雨', '聂耳', '招魂', '巫咸降神'] },
     },
     she: {
       入门: { t: '箭和伏', d: '主将技每回合射一箭，伏扣着等对面踩。', s: ['一目、乌号弓让每一箭更疼；伏弩、绊索扣着，对面一动就翻开', '狰、玄豹、罗罗有袭，上场就能打随从', '箭雨清小怪，贰负杀最大的；寻踪、长臂专抽伏'], k: ['一目', '乌号弓', '伏弩', '玄豹', '贰负'] },
@@ -469,7 +499,7 @@ const QD_CLS_OF = {
       伏兵: { t: '扣满伏，一口气全翻开', d: '伏越多，天网一下越疼。', s: ['伏弩、绊索、群伏、陷坑先扣着', '天网：把扣着的伏全部翻开发动', '玄豹在场：每翻一个伏随机打 3；寻踪、长臂专抽伏'], k: ['群伏', '陷坑', '天网', '玄豹', '长臂'] },
     },
     shou: {
-      入门: { t: '铺场', d: '小兽越多越强。', s: ['主将技每回合召一只小兽；鹿蜀、类一张召两只', '蛮蛮让两边的随从 +1 攻；茂林、驺吾全体加强', '狍鸮、巴蛇当大哥；精精、白猿、狌狌边铺边抽'], k: ['鹿蜀', '蛮蛮', '茂林', '驺吾', '狍鸮'] },
+      入门: { t: '铺场', d: '小兽越多越强。', s: ['主将技每回合召一只小兽；鹿蜀、类一张召两只', '蛮蛮让两边的随从 +1 攻；茂林、驺吾全体加强', '狍鸮、巴蛇当大哥；精精、狌狌边铺边抽，诸犍、玄虎吃毛族加成'], k: ['鹿蜀', '蛮蛮', '茂林', '驺吾', '狍鸮'] },
       百兽率舞: { t: '铺满一回合冲脸', d: '小兽铺满，全体加攻一起打。', s: ['鹿蜀、类、群兽把场铺满', '群兽奔突全体 +2 攻得袭；驺吾让刚上场的也能打', '觉醒「百兽率舞」再全体 +1/+1'], k: ['群兽', '群兽奔突', '驺吾', '猾褢', '茂林'] },
       独养: { t: '喂大一只，一回合打两次', d: '一只养到十几攻，再给它风。', s: ['喂食、吉量把一只随从喂大', '乘黄之驾给它风（一回合打两次），这回合就能打', '化形把对面的大怪变成小兽；狍鸮、巴蛇越吃越大'], k: ['喂食', '吉量', '乘黄之驾', '化形', '巴蛇'] },
     },

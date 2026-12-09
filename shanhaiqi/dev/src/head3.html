@@ -470,6 +470,9 @@ button:disabled{cursor:default}
 .qzz{position:absolute;right:2%;top:0;font:italic 700 14px/1 Georgia,serif;color:rgba(40,30,22,.75);text-shadow:0 0 3px #f2e8cf}
 .qzz small{font-size:10px}
 .qgap{flex:none;width:calc(var(--mw)*.42);height:var(--mh);padding:0;border:1.5px dashed rgba(47,154,92,.9);border-radius:8px;background:rgba(80,190,120,.15)}
+.qt.qghost{pointer-events:none;opacity:.9;box-shadow:0 0 0 2px #2f9a5c,0 0 14px 4px rgba(80,190,120,.55);border-radius:8px;animation:qgp .7s infinite alternate}
+.qgh.aim{opacity:.35;transform-origin:50% 50%}
+.qarw.idle{opacity:.55;animation:qaidle 1s ease-in-out infinite alternate}@keyframes qaidle{from{opacity:.25}to{opacity:.7}}
 .qgap.hot{width:calc(var(--mw)*.7);background:rgba(80,190,120,.3);animation:qgp .6s infinite alternate}
 @keyframes qgp{to{background:rgba(80,190,120,.45)}}
 /* 右边裱：牌堆、符力、朱印 */
@@ -1081,6 +1084,10 @@ button:disabled{cursor:default}
 .hxgdd{margin:0;font:12.5px/1.5 var(--B)}
 .hxgdc ol{margin:0;padding-left:20px;font:12.5px/1.6 var(--B)}.hxgdc li::marker{color:#9a2a1a;font-weight:700}
 .hxgdk>small{font:12px var(--T);color:#6a5a44}.hxgdk>div{display:flex;gap:6px;margin-top:3px;overflow-x:auto}
+.hxgdu>small{font:12px var(--T);color:#6a5a44}.hxgdu>div{display:flex;flex-wrap:wrap;gap:3px 5px;margin-top:2px}
+.hxgdu span{display:inline-flex;align-items:baseline;gap:3px;padding:1px 6px;border-radius:3px;background:rgba(31,90,76,.08);border:1px solid rgba(31,90,76,.3);font:11px/1.35 var(--B);color:#2a1f17}
+.hxgdu b{font:12.5px var(--T);font-weight:400;color:#1f5a4c}.hxgdu i{font:700 10px Georgia;font-style:normal;color:#7a1c10}.hxgdu em{font-style:normal;color:#6a5a44}
+.hxsc.T .hxgdu>small{font-size:15px}.hxsc.T .hxgdu span{font-size:14px}.hxsc.T .hxgdu b{font-size:16px}
 .hxgdx{align-self:center;font:11px var(--B);color:#8a7a5a}
 .hxsc.T .hxgdc{padding:20px 24px 14px;gap:10px}.hxsc.T .hxgdh img{width:64px;height:64px}.hxsc.T .hxgdh b{font-size:28px}.hxsc.T .hxgdh em{font-size:20px}.hxsc.T .hxgdd,.hxsc.T .hxgdc ol{font-size:16px}.hxsc.T .hxgdk>small{font-size:15px}.hxsc.T .hxgdk>div{gap:10px}
 .qgdw{position:absolute;inset:0;z-index:80}
