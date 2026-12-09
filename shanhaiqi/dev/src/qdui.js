@@ -152,7 +152,7 @@ const QDUI = (() => {
     let mh = Math.floor((yB - yA - 16) / 2), mw = Math.round(mh * .76); const mwMax = Math.floor((BW - 24) / 7) - 8; if (mw > mwMax) { mw = mwMax; mh = Math.round(mw / .76); }
     const y1 = Math.round(cy - 8 - mh), y2 = Math.round(cy + 8), hw = Math.max(48, Math.min(78, Math.round(mw * .92))), yh = STH - hv;
     LAY = { LW: SW, RW: SW, SW, BW, HZ: H, H, tw: mw, th: mh, mw, mh, y0: yho, y1, y2, yhm, yh, hw, cy, fy0: Math.round(yho + H * .5), fy1: Math.round(yhm + H * .5) };
-    Object.entries({ '--LW': SW, '--RW': SW, '--SW': SW, '--BW': BW, '--CW': BW, '--HZ': H - 4, '--H': H, '--tw': mw, '--th': mh, '--hw': hw, '--y0': yho, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh, '--cy': Math.round(cy) }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
+    Object.entries({ '--LW': SW, '--RW': SW, '--SW': SW, '--BW': BW, '--CW': BW, '--HZ': H - 4, '--H': H, '--tw': mw, '--th': mh, '--hw': hw, '--y0': yho, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh, '--cy': Math.round(cy), '--E': Math.min(SW - 14, 74) }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
   }
   // 元素中心在舞台里的坐标（转了 90 度也对）
   function at(el) { if (!el) return null; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; return ROT ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy }; }
@@ -265,9 +265,10 @@ const QDUI = (() => {
     if (!G || VIEW !== 'battle') return; stage();
     const my = G.cur === 0 && !BUSY && G.over == null && !G.mull, hasMove = my && QD.legal(G).length > 0;
     const mk = [STW, STH, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1].join(), sg = $q('.qds'); sg.classList.add('qbat');
-    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat2 ? SPART.mat2(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
+    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat3 ? SPART.mat3(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
       sg.innerHTML = `<div class="qmat" style="background-image:url(${mat})"></div><div class="qdyn"></div><div class="qov"></div>`; }
     const hk = SEL && SEL.i != null ? G.P[0].hand[SEL.i] : null;
+    if (typeof SPART !== 'undefined' && SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`);
     const tip = my && SEL && !SEL.drag && TIPS[SEL.kind] ? `<div class="qtip">${hk ? `<b>${QD.nameOf(hk)}</b>${C(hk).txt || ''}<br>` : ''}<small>${TIPS[SEL.kind]}</small></div>` : '';
     sg.querySelector('.qdyn').innerHTML = `${heroZone(1)}
       <div class="qrow foe">${rowHTML(1)}</div>

@@ -551,13 +551,55 @@ button:disabled{cursor:default}
 .qpile{position:absolute;right:calc((var(--SW) - 30px) / 2);width:30px;height:40px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 .qpile i{position:absolute;inset:0;border-radius:3px;background:linear-gradient(135deg,#3a5a7a,#0e1e30);border:1.5px solid #c9a24b;box-shadow:2px 2px 0 #1a2a3a,4px 4px 0 #0e1a28,0 4px 8px #000}
 .qpile b{position:relative;margin-bottom:-8px;min-width:22px;height:18px;padding:0 3px;border-radius:9px;background:#1c140e;border:1px solid #c9a24b;color:#efd58c;font:700 11px/16px Georgia;text-align:center}
-.qpile.foe{top:calc(var(--cy) - 86px)}.qpile.me{top:calc(var(--cy) + 42px)}
+.qpile.foe{top:calc(var(--cy) - var(--E) / 2 - 58px)}.qpile.me{top:calc(var(--cy) + var(--E) / 2 + 12px)}
 .qmn{right:6px;width:calc(var(--SW) - 10px)}
 .qmn.foe{top:6px}.qmn.me{bottom:6px}
 .qmn em{font-size:18px}
 .qquit{left:6px;top:6px}
 .qhand{left:var(--SW);width:var(--BW)}
 .qtip{top:var(--cy)}
+
+/* ---- 对战第四版：把每个零件做成实物（漆、铜、玉） ---- */
+.qhz .qhero img{box-shadow:0 0 0 2px #e8cf8a,0 3px 8px rgba(0,0,0,.6)}
+.qhz.foe .qhero img{box-shadow:0 0 0 2px #e07a5a,0 3px 8px rgba(0,0,0,.6)}
+.qhz .qhero.tg img{box-shadow:0 0 0 3px #ff6a3c,0 0 18px #ff6a3c}
+.qhz .qhero.can img{box-shadow:0 0 0 3px #8ae0a8,0 0 16px #4fb08a}
+.qhero b.hp{right:-9px;bottom:-7px;min-width:28px;height:28px;padding:0 3px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;background:radial-gradient(circle at 40% 32%,#ff8a6a,#c8301c 55%,#6a0e06);border:2px solid #f6dfa0;font:700 15px/24px Georgia;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;box-shadow:0 2px 5px rgba(0,0,0,.7)}
+.qhero b.ar{left:-9px;bottom:-7px;min-width:26px;height:28px;border-radius:4px 4px 50% 50%/4px 4px 60% 60%;background:linear-gradient(#d8dde2,#7a828c 60%,#3a4048);border:2px solid #f0f2f4;font:700 14px/24px Georgia;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
+.qhero b.at{left:-9px;bottom:-7px;min-width:26px;height:26px;background:radial-gradient(circle at 40% 32%,#ffe9a0,#d8a030 55%,#7a4a0e);border:2px solid #fff0c0;font:700 14px/22px Georgia;text-shadow:0 0 2px #000,0 1px 2px #000}
+.qhz .qpwb{border:2px solid #f2dc98;background:radial-gradient(circle at 38% 32%,#f8e2a0,#c08a38 50%,#5a3412 90%);color:#3a1a06;box-shadow:0 3px 8px rgba(0,0,0,.65),inset 0 -3px 6px rgba(60,30,6,.5);font-weight:400}
+.qhz .qpwb b{display:block;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.qhz .qpwb:not(.ok){filter:saturate(.35) brightness(.62)}
+.qhz .qpwb.ok{animation:qpwg 1.6s infinite alternate}
+@keyframes qpwg{to{box-shadow:0 0 0 2px rgba(255,220,140,.6),0 0 16px rgba(255,200,100,.8),inset 0 -3px 6px rgba(60,30,6,.5)}}
+.qhz .qpwb small{left:-6px;top:-6px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfeaff,#2f8abc 55%,#12405e);border:1.5px solid #f2dc98;font:700 11px/16px Georgia;color:#fff}
+.qhz .qult{border:2px solid #b8d8c0;background:conic-gradient(from -90deg,#ff7a3c calc(var(--p)*1%),#2a3a30 0);box-shadow:0 3px 8px rgba(0,0,0,.65)}
+.qhz .qult b{margin:4px;width:calc(100% - 8px);height:calc(100% - 8px);background:radial-gradient(circle at 40% 35%,#3a2a20,#140a06);color:#c8b48a;font-size:calc(var(--H)*.18)}
+.qhz .qult.ok{border-color:#ffe08a;animation:qultg 1s infinite alternate}
+.qhz .qult.ok b{color:#ffe8a0}
+@keyframes qultg{to{box-shadow:0 0 0 3px rgba(255,140,60,.55),0 0 22px rgba(255,120,40,.9)}}
+.qbk i{width:17px;height:24px;margin-right:-8px;border:1px solid #c9a24b;background:#1a0c06 var(--back) center/cover;border-radius:2px;box-shadow:1px 1px 3px #000}
+.qbk i:nth-child(odd){transform:rotate(-4deg)}.qbk i:nth-child(even){transform:rotate(3deg) translateY(1px)}
+.qpile{width:30px;height:42px}
+.qpile i{background:#1a0c06 var(--back) center/cover;border:1px solid #c9a24b;box-shadow:2px 2px 0 #2a1408,4px 4px 0 #1a0c06,0 4px 10px #000}
+.qmn{top:auto}.qmn.foe{top:10px}.qmn.me{bottom:10px}
+.qmn em{gap:5px;font:700 20px/1 Georgia;color:#d8f2ff;text-shadow:0 0 3px #0a3a5a,0 1px 2px #000}
+.qmn em .gem{width:17px;height:17px;border-radius:3px;background:radial-gradient(circle at 35% 30%,#e8fbff,#48b0dc 50%,#145078);border:1.5px solid #f2dc98;box-shadow:0 0 8px rgba(100,200,250,.7)}
+.qmn span i{width:7px;height:7px;border-radius:50%;transform:none;margin:0 1px;background:#0e1a22;border:1px solid rgba(120,180,210,.4)}
+.qmn span i.on{background:radial-gradient(circle at 35% 30%,#e8fbff,#48b0dc 55%,#145078);border-color:#bfe8fa;box-shadow:0 0 5px rgba(100,200,250,.8)}
+.qend{left:auto;right:calc((var(--SW) - var(--E)) / 2);width:var(--E);height:var(--E);top:calc(var(--cy) - var(--E) / 2);border-radius:50%;border:3px solid #f2dc98;background:radial-gradient(circle at 38% 30%,#fbe3a0,#d08a30 45%,#7a3a10 85%);color:#3a1406;font:calc(var(--E) * .2)/1.1 var(--T);text-shadow:0 1px 0 rgba(255,240,200,.6);box-shadow:0 5px 12px rgba(0,0,0,.75),inset 0 -4px 8px rgba(60,24,4,.55);padding:0}
+.qend.wait{background:radial-gradient(circle at 38% 30%,#8a7a62,#4a3a2a 55%,#1e140c);border-color:#8a7a5a;color:#d8c8a8;text-shadow:0 1px 2px #000}
+.qend.hot{background:radial-gradient(circle at 38% 30%,#d8ffd0,#5ac07a 45%,#1a6a3a 85%);border-color:#e8ffd8;color:#0a3a18;animation:qhot2 1.2s infinite alternate}
+@keyframes qhot2{to{box-shadow:0 0 0 4px rgba(150,240,170,.45),0 0 24px rgba(120,230,150,.9),inset 0 -4px 8px rgba(10,60,20,.5)}}
+.qquit{background:rgba(26,14,8,.85);border-color:rgba(201,162,75,.6);color:#c8b48a}
+.qrow .qt b.a,.qrow .qt b.h{width:26px;height:26px;font:700 15px/22px Georgia;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000;border:2px solid #f6dfa0;box-shadow:0 2px 5px rgba(0,0,0,.75)}
+.qrow .qt b.a{left:-6px;background:radial-gradient(circle at 40% 32%,#ffe9a0,#d8a030 55%,#7a4a0e)}
+.qrow .qt b.h{right:-6px;background:radial-gradient(circle at 40% 32%,#ff8a6a,#c8301c 55%,#6a0e06)}
+.qrow .qt b.up{color:#b8ffc8}.qrow .qt b.hurt,.qrow .qt b.dn{color:#ffd0c0}
+.qrow .qt img{filter:drop-shadow(0 6px 6px rgba(40,20,6,.55))}
+.qrow .qt .kw i{font:10px/15px var(--T);min-width:15px;height:15px;border-radius:3px;border:1px solid #f2dc98}
+.qhand .qc img,.qhand .qc .spf,.qhand .qc .wpf{filter:brightness(.82) saturate(.75)}
+.qhand .qc.ok img,.qhand .qc.ok .spf,.qhand .qc.ok .wpf{filter:none;box-shadow:0 0 0 2px #7ae0a0,0 0 10px rgba(120,230,160,.7),0 4px 10px #000c}
 
 .qfx{position:absolute;inset:0;pointer-events:none;z-index:8}
 .qnum{position:absolute;transform:translate(-50%,-50%);font:700 18px Georgia;text-shadow:0 2px 3px #000,0 0 2px #000;white-space:nowrap;animation:qnum .9s forwards}
@@ -3753,6 +3795,77 @@ const SPART = (() => {
     } finally { c = oc; }
     return mat2Cache[key] = cv.toDataURL('image/jpeg', .86);
   }
+
+  /* ---------- 对战台面第三版：漆盘 + 帛面 + 玉璧托主将 ---------- */
+  // 卡背：黑漆、朱边、金云气，中间一枚朱印「契」
+  let BACK = null;
+  function back() {
+    if (BACK) return BACK; const W2 = 64, H2 = 90, cv = document.createElement('canvas'); cv.width = W2 * 3; cv.height = H2 * 3; const g = cv.getContext('2d'), oc = c; c = g; g.scale(3, 3); SEED = 77;
+    try {
+      c.fillStyle = lgrad(0, 0, W2, H2, [[0, '#2e1a10'], [1, '#0e0705']]); c.fillRect(0, 0, W2, H2);
+      c.strokeStyle = '#a8301c'; c.lineWidth = 2.4; c.strokeRect(4, 4, W2 - 8, H2 - 8); c.strokeStyle = '#d8b060'; c.lineWidth = .8; c.strokeRect(7, 7, W2 - 14, H2 - 14);
+      c.globalAlpha = .55; for (let i = 0; i < 6; i++) scroll(10 + (i % 2) * 22, 16 + Math.floor(i / 2) * 26, 18, i % 2 ? Math.PI : 0, '#d8b060', 1.6, i % 3 ? 1 : -1, 1.6); c.globalAlpha = 1;
+      c.fillStyle = rgrad(W2 / 2, H2 / 2, 2, 15, [[0, '#d8402a'], [1, '#8a1a0c']]); c.beginPath(); c.arc(W2 / 2, H2 / 2, 13, 0, TAU); c.fill(); ring(W2 / 2, H2 / 2, 13, '#e8c060', 1.4);
+      c.fillStyle = '#f6e0a8'; c.font = `15px ${typeof FT !== 'undefined' ? FT : 'serif'}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('契', W2 / 2, H2 / 2 + 1);
+    } finally { c = oc; }
+    return BACK = cv.toDataURL('image/png');
+  }
+  const mat3Cache = {};
+  function mat3(w, h, L, ci = -1) {
+    const key = [w, h, L.SW, L.H, L.y1, L.y2, L.mh, ci].join(','); if (mat3Cache[key]) return mat3Cache[key];
+    const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2); SEED = 41 + ci * 3;
+    const rr2 = (x, y, ww, hh, rad) => { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + ww, y, x + ww, y + hh, rad); c.arcTo(x + ww, y + hh, x, y + hh, rad); c.arcTo(x, y + hh, x, y, rad); c.arcTo(x, y, x + ww, y, rad); c.closePath(); };
+    const SILK = [['#f0e2bf', '#c9a873'], ['#eee0c0', '#c4a676'], ['#e6e4c8', '#aeb08a'], ['#ece0cc', '#bea48c'], ['#e8e2bc', '#b4ac7c']][ci < 0 ? 0 : Math.floor(ci / 3) % 5];
+    try {
+      // 1 漆案：黑里透红，满铺淡金云气纹
+      c.fillStyle = rgrad(w / 2, h * .45, 40, Math.max(w, h) * .8, [[0, '#2c1610'], [1, '#0a0504']]); c.fillRect(0, 0, w, h);
+      c.globalAlpha = .1; for (let y = 10; y < h; y += 42) for (let x = (y / 42 % 2) * 40 - 20; x < w + 40; x += 80) scroll(x, y, 30, 0, '#d8a858', 2.2, (x / 80 | 0) % 2 ? 1 : -1, 1.6); c.globalAlpha = 1;
+      const x0 = L.SW + 4, x1 = w - L.SW - 4, cx = w / 2, ty = L.y0 + L.H / 2, by = L.yhm + L.H / 2, Rm = L.H / 2 + 11;
+      const top = ty + Rm * .2, bot = by - Rm * .2, RIM = 13, rad = 26;
+      // 2 漆盘外沿：投影、黑漆厚边、上沿一道高光、朱红一圈、金线
+      c.save(); c.shadowColor = 'rgba(0,0,0,.85)'; c.shadowBlur = 22; c.shadowOffsetY = 8; rr2(x0, top, x1 - x0, bot - top, rad); c.fillStyle = '#120806'; c.fill(); c.restore();
+      rr2(x0, top, x1 - x0, bot - top, rad); c.fillStyle = lgrad(0, top, 0, bot, [[0, '#3a2016'], [.08, '#1e100a'], [.92, '#170c07'], [1, '#2a160e']]); c.fill();
+      c.strokeStyle = 'rgba(255,214,160,.28)'; c.lineWidth = 1.2; rr2(x0 + .6, top + .6, x1 - x0 - 1.2, bot - top - 1.2, rad); c.stroke();
+      c.strokeStyle = '#9a2a16'; c.lineWidth = 4; rr2(x0 + 6, top + 6, x1 - x0 - 12, bot - top - 12, rad - 5); c.stroke();
+      c.fillStyle = '#e0b860'; for (let x = x0 + 30; x < x1 - 30; x += 22) for (const y of [top + 6, bot - 6]) { c.beginPath(); c.arc(x, y, .9, 0, TAU); c.fill(); }
+      // 3 帛面
+      const fx0 = x0 + RIM, fy0 = top + RIM, fw = x1 - x0 - 2 * RIM, fh = bot - top - 2 * RIM;
+      c.save(); rr2(fx0, fy0, fw, fh, rad - 10); c.clip();
+      c.fillStyle = rgrad(cx, (fy0 + fy0 + fh) / 2 - fh * .1, 10, Math.max(fw, fh) * .62, [[0, SILK[0]], [.7, SILK[1]], [1, '#9a7a4a']]); c.fillRect(fx0, fy0, fw, fh);
+      c.globalAlpha = .045; c.fillStyle = '#5a3a18'; for (let y = fy0; y < fy0 + fh; y += 2) c.fillRect(fx0, y, fw, .5); c.globalAlpha = .035; c.fillStyle = '#fff8e8'; for (let x = fx0; x < fx0 + fw; x += 2) c.fillRect(x, fy0, .5, fh); c.globalAlpha = 1;
+      for (let i = 0; i < 14; i++) { const sx = rr(fx0, fx0 + fw), sy = rr(fy0, fy0 + fh), sr = rr(20, 70); c.fillStyle = rgrad(sx, sy, 0, sr, [[0, 'rgba(120,80,30,.07)'], [1, 'rgba(120,80,30,0)']]); c.fillRect(sx - sr, sy - sr, sr * 2, sr * 2); }
+      // 帛上淡淡画的山水：左右两头的远山、几缕云
+      c.globalAlpha = .13; for (const [mx, fl] of [[fx0 + 40, 1], [fx0 + fw - 40, -1]]) { for (let k = 0; k < 3; k++) peak(mx + fl * k * 22, fy0 + fh * (.5 + k * .04), 70 - k * 10, 46 - k * 8, '#4a3a28'); }
+      c.globalAlpha = .1; for (let i = 0; i < 6; i++) scroll(rr(fx0 + 20, fx0 + fw - 60), rr(fy0 + 14, fy0 + fh - 14), rr(30, 50), rr(-.3, .3) + (i % 2 ? Math.PI : 0), '#a83a1e', 3, i % 3 ? 1 : -1); c.globalAlpha = 1;
+      // 中线：朱底黑回纹一道带子，金边
+      const my = L.cy, bh2 = 11; c.fillStyle = '#7a2412'; c.fillRect(fx0, my - bh2 / 2, fw, bh2); c.globalAlpha = .8; for (let x = fx0 + 8; x < fx0 + fw - 8; x += 13) leiwen(x, my - 3.2, 5.5, '#1a0a04', 1.1); c.globalAlpha = 1;
+      c.fillStyle = '#e0b860'; c.fillRect(fx0, my - bh2 / 2 - 1.5, fw, 1.2); c.fillRect(fx0, my + bh2 / 2 + .3, fw, 1.2);
+      // 帛面四周压暗一点、上方一团光
+      c.fillStyle = lgrad(0, fy0, 0, fy0 + 26, [[0, 'rgba(40,20,6,.35)'], [1, 'rgba(40,20,6,0)']]); c.fillRect(fx0, fy0, fw, 26);
+      c.fillStyle = lgrad(0, fy0 + fh - 22, 0, fy0 + fh, [[0, 'rgba(40,20,6,0)'], [1, 'rgba(40,20,6,.3)']]); c.fillRect(fx0, fy0 + fh - 22, fw, 22);
+      for (const [a0, a1] of [[fx0, fx0 + 26], [fx0 + fw, fx0 + fw - 26]]) { c.fillStyle = lgrad(a0, 0, a1, 0, [[0, 'rgba(40,20,6,.3)'], [1, 'rgba(40,20,6,0)']]); c.fillRect(Math.min(a0, a1), fy0, 26, fh); }
+      c.restore();
+      c.strokeStyle = '#d8b060'; c.lineWidth = 1.6; rr2(fx0, fy0, fw, fh, rad - 10); c.stroke();
+      // 4 四角铜包角
+      for (const [x, y, a] of [[x0, top, 0], [x1, top, Math.PI / 2], [x1, bot, Math.PI], [x0, bot, -Math.PI / 2]]) { c.save(); c.translate(x, y); c.rotate(a);
+        c.fillStyle = lgrad(0, 0, 30, 30, [[0, '#f0d890'], [.5, '#b8873a'], [1, '#6a4416']]); c.beginPath(); c.moveTo(4, 4); c.lineTo(38, 4); c.quadraticCurveTo(30, 9, 26, 12); c.quadraticCurveTo(20, 16, 14, 14); c.quadraticCurveTo(16, 20, 12, 26); c.quadraticCurveTo(9, 30, 4, 38); c.closePath(); c.fill(); c.strokeStyle = 'rgba(40,20,6,.8)'; c.lineWidth = 1; c.stroke();
+        c.strokeStyle = 'rgba(60,30,8,.7)'; c.lineWidth = 1; c.beginPath(); c.arc(14, 14, 4, Math.PI * .2, Math.PI * 1.8); c.stroke(); c.fillStyle = '#fff0c0'; c.beginPath(); c.arc(9, 9, 1.4, 0, TAU); c.fill(); c.restore(); }
+      // 5 玉璧：托两边主将
+      for (const y of [ty, by]) {
+        c.save(); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 10; c.shadowOffsetY = 3; c.fillStyle = '#1a2a20'; c.beginPath(); c.arc(cx, y, Rm, 0, TAU); c.fill(); c.restore();
+        c.fillStyle = rgrad(cx - Rm * .3, y - Rm * .4, 4, Rm * 1.1, [[0, '#e4f0dc'], [.5, '#8fb498'], [1, '#3e6a52']]); c.beginPath(); c.arc(cx, y, Rm, 0, TAU); c.arc(cx, y, Rm - 9, 0, TAU, true); c.fill();
+        c.fillStyle = 'rgba(30,60,40,.35)'; for (let i = 0; i < 30; i++) { const a = i / 30 * TAU; c.beginPath(); c.arc(cx + Math.cos(a) * (Rm - 4.5), y + Math.sin(a) * (Rm - 4.5), 1.3, 0, TAU); c.fill(); }
+        ring(cx, y, Rm, '#d8b060', 1.4); ring(cx, y, Rm - 9, 'rgba(20,40,28,.8)', 1.2);
+        c.fillStyle = '#0e0806'; c.beginPath(); c.arc(cx, y, Rm - 9.5, 0, TAU); c.fill(); }
+      // 6 右边：结束回合的铜座、两个牌堆的托；符力的牌子
+      const ex = w - L.SW / 2, er = Math.min(L.SW - 14, 74) / 2 + 2;
+      c.fillStyle = rgrad(ex, my - 6, 4, er + 4, [[0, '#4a2a14'], [1, '#1a0c06']]); c.beginPath(); c.arc(ex, my, er + 3, 0, TAU); c.fill(); ring(ex, my, er + 3, '#c9a24b', 1.6); ring(ex, my, er - 1, 'rgba(201,162,75,.4)', 1);
+      for (const [yy, hh] of [[6, 46], [h - 52, 46]]) { rr2(w - L.SW + 2, yy, L.SW - 6, hh, 10); c.fillStyle = 'rgba(20,10,6,.75)'; c.fill(); c.strokeStyle = 'rgba(201,162,75,.5)'; c.lineWidth = 1; c.stroke(); }
+      // 7 手牌那一截压暗
+      c.fillStyle = lgrad(0, L.yh - 4, 0, h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.6)']]); c.fillRect(0, L.yh - 4, w, h - L.yh + 4);
+    } finally { c = oc; }
+    return mat3Cache[key] = cv.toDataURL('image/jpeg', .88);
+  }
   const cache = {};
   function url(k) {
     if (cache[k]) return cache[k]; const f = P[k]; if (!f) return null;
@@ -3761,7 +3874,7 @@ const SPART = (() => {
     try { f(); } finally { c = oc; }
     return cache[k] = cv.toDataURL('image/jpeg', .88);
   }
-  return { url, mat, mat2, has: k => !!P[k] };
+  return { url, mat, mat2, mat3, back, has: k => !!P[k] };
 })();
 
 /* ===== grid.js ===== */
@@ -7993,7 +8106,7 @@ const QDUI = (() => {
     let mh = Math.floor((yB - yA - 16) / 2), mw = Math.round(mh * .76); const mwMax = Math.floor((BW - 24) / 7) - 8; if (mw > mwMax) { mw = mwMax; mh = Math.round(mw / .76); }
     const y1 = Math.round(cy - 8 - mh), y2 = Math.round(cy + 8), hw = Math.max(48, Math.min(78, Math.round(mw * .92))), yh = STH - hv;
     LAY = { LW: SW, RW: SW, SW, BW, HZ: H, H, tw: mw, th: mh, mw, mh, y0: yho, y1, y2, yhm, yh, hw, cy, fy0: Math.round(yho + H * .5), fy1: Math.round(yhm + H * .5) };
-    Object.entries({ '--LW': SW, '--RW': SW, '--SW': SW, '--BW': BW, '--CW': BW, '--HZ': H - 4, '--H': H, '--tw': mw, '--th': mh, '--hw': hw, '--y0': yho, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh, '--cy': Math.round(cy) }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
+    Object.entries({ '--LW': SW, '--RW': SW, '--SW': SW, '--BW': BW, '--CW': BW, '--HZ': H - 4, '--H': H, '--tw': mw, '--th': mh, '--hw': hw, '--y0': yho, '--y1': y1, '--y2': y2, '--yhm': yhm, '--yh': yh, '--cy': Math.round(cy), '--E': Math.min(SW - 14, 74) }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
   }
   // 元素中心在舞台里的坐标（转了 90 度也对）
   function at(el) { if (!el) return null; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; return ROT ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy }; }
@@ -8106,9 +8219,10 @@ const QDUI = (() => {
     if (!G || VIEW !== 'battle') return; stage();
     const my = G.cur === 0 && !BUSY && G.over == null && !G.mull, hasMove = my && QD.legal(G).length > 0;
     const mk = [STW, STH, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1].join(), sg = $q('.qds'); sg.classList.add('qbat');
-    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat2 ? SPART.mat2(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
+    if (!sg.querySelector('.qdyn') || sg.dataset.mk !== mk) { const mat = typeof SPART !== 'undefined' && SPART.mat3 ? SPART.mat3(STW, STH, LAY, MODE && MODE.kind === 'adv' ? QD.ADV[MODE.ci].ci : -1) : ''; sg.dataset.mk = mk;
       sg.innerHTML = `<div class="qmat" style="background-image:url(${mat})"></div><div class="qdyn"></div><div class="qov"></div>`; }
     const hk = SEL && SEL.i != null ? G.P[0].hand[SEL.i] : null;
+    if (typeof SPART !== 'undefined' && SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`);
     const tip = my && SEL && !SEL.drag && TIPS[SEL.kind] ? `<div class="qtip">${hk ? `<b>${QD.nameOf(hk)}</b>${C(hk).txt || ''}<br>` : ''}<small>${TIPS[SEL.kind]}</small></div>` : '';
     sg.querySelector('.qdyn').innerHTML = `${heroZone(1)}
       <div class="qrow foe">${rowHTML(1)}</div>

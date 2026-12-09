@@ -551,13 +551,55 @@ button:disabled{cursor:default}
 .qpile{position:absolute;right:calc((var(--SW) - 30px) / 2);width:30px;height:40px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 .qpile i{position:absolute;inset:0;border-radius:3px;background:linear-gradient(135deg,#3a5a7a,#0e1e30);border:1.5px solid #c9a24b;box-shadow:2px 2px 0 #1a2a3a,4px 4px 0 #0e1a28,0 4px 8px #000}
 .qpile b{position:relative;margin-bottom:-8px;min-width:22px;height:18px;padding:0 3px;border-radius:9px;background:#1c140e;border:1px solid #c9a24b;color:#efd58c;font:700 11px/16px Georgia;text-align:center}
-.qpile.foe{top:calc(var(--cy) - 86px)}.qpile.me{top:calc(var(--cy) + 42px)}
+.qpile.foe{top:calc(var(--cy) - var(--E) / 2 - 58px)}.qpile.me{top:calc(var(--cy) + var(--E) / 2 + 12px)}
 .qmn{right:6px;width:calc(var(--SW) - 10px)}
 .qmn.foe{top:6px}.qmn.me{bottom:6px}
 .qmn em{font-size:18px}
 .qquit{left:6px;top:6px}
 .qhand{left:var(--SW);width:var(--BW)}
 .qtip{top:var(--cy)}
+
+/* ---- 对战第四版：把每个零件做成实物（漆、铜、玉） ---- */
+.qhz .qhero img{box-shadow:0 0 0 2px #e8cf8a,0 3px 8px rgba(0,0,0,.6)}
+.qhz.foe .qhero img{box-shadow:0 0 0 2px #e07a5a,0 3px 8px rgba(0,0,0,.6)}
+.qhz .qhero.tg img{box-shadow:0 0 0 3px #ff6a3c,0 0 18px #ff6a3c}
+.qhz .qhero.can img{box-shadow:0 0 0 3px #8ae0a8,0 0 16px #4fb08a}
+.qhero b.hp{right:-9px;bottom:-7px;min-width:28px;height:28px;padding:0 3px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;background:radial-gradient(circle at 40% 32%,#ff8a6a,#c8301c 55%,#6a0e06);border:2px solid #f6dfa0;font:700 15px/24px Georgia;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000;box-shadow:0 2px 5px rgba(0,0,0,.7)}
+.qhero b.ar{left:-9px;bottom:-7px;min-width:26px;height:28px;border-radius:4px 4px 50% 50%/4px 4px 60% 60%;background:linear-gradient(#d8dde2,#7a828c 60%,#3a4048);border:2px solid #f0f2f4;font:700 14px/24px Georgia;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
+.qhero b.at{left:-9px;bottom:-7px;min-width:26px;height:26px;background:radial-gradient(circle at 40% 32%,#ffe9a0,#d8a030 55%,#7a4a0e);border:2px solid #fff0c0;font:700 14px/22px Georgia;text-shadow:0 0 2px #000,0 1px 2px #000}
+.qhz .qpwb{border:2px solid #f2dc98;background:radial-gradient(circle at 38% 32%,#f8e2a0,#c08a38 50%,#5a3412 90%);color:#3a1a06;box-shadow:0 3px 8px rgba(0,0,0,.65),inset 0 -3px 6px rgba(60,30,6,.5);font-weight:400}
+.qhz .qpwb b{display:block;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.qhz .qpwb:not(.ok){filter:saturate(.35) brightness(.62)}
+.qhz .qpwb.ok{animation:qpwg 1.6s infinite alternate}
+@keyframes qpwg{to{box-shadow:0 0 0 2px rgba(255,220,140,.6),0 0 16px rgba(255,200,100,.8),inset 0 -3px 6px rgba(60,30,6,.5)}}
+.qhz .qpwb small{left:-6px;top:-6px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfeaff,#2f8abc 55%,#12405e);border:1.5px solid #f2dc98;font:700 11px/16px Georgia;color:#fff}
+.qhz .qult{border:2px solid #b8d8c0;background:conic-gradient(from -90deg,#ff7a3c calc(var(--p)*1%),#2a3a30 0);box-shadow:0 3px 8px rgba(0,0,0,.65)}
+.qhz .qult b{margin:4px;width:calc(100% - 8px);height:calc(100% - 8px);background:radial-gradient(circle at 40% 35%,#3a2a20,#140a06);color:#c8b48a;font-size:calc(var(--H)*.18)}
+.qhz .qult.ok{border-color:#ffe08a;animation:qultg 1s infinite alternate}
+.qhz .qult.ok b{color:#ffe8a0}
+@keyframes qultg{to{box-shadow:0 0 0 3px rgba(255,140,60,.55),0 0 22px rgba(255,120,40,.9)}}
+.qbk i{width:17px;height:24px;margin-right:-8px;border:1px solid #c9a24b;background:#1a0c06 var(--back) center/cover;border-radius:2px;box-shadow:1px 1px 3px #000}
+.qbk i:nth-child(odd){transform:rotate(-4deg)}.qbk i:nth-child(even){transform:rotate(3deg) translateY(1px)}
+.qpile{width:30px;height:42px}
+.qpile i{background:#1a0c06 var(--back) center/cover;border:1px solid #c9a24b;box-shadow:2px 2px 0 #2a1408,4px 4px 0 #1a0c06,0 4px 10px #000}
+.qmn{top:auto}.qmn.foe{top:10px}.qmn.me{bottom:10px}
+.qmn em{gap:5px;font:700 20px/1 Georgia;color:#d8f2ff;text-shadow:0 0 3px #0a3a5a,0 1px 2px #000}
+.qmn em .gem{width:17px;height:17px;border-radius:3px;background:radial-gradient(circle at 35% 30%,#e8fbff,#48b0dc 50%,#145078);border:1.5px solid #f2dc98;box-shadow:0 0 8px rgba(100,200,250,.7)}
+.qmn span i{width:7px;height:7px;border-radius:50%;transform:none;margin:0 1px;background:#0e1a22;border:1px solid rgba(120,180,210,.4)}
+.qmn span i.on{background:radial-gradient(circle at 35% 30%,#e8fbff,#48b0dc 55%,#145078);border-color:#bfe8fa;box-shadow:0 0 5px rgba(100,200,250,.8)}
+.qend{left:auto;right:calc((var(--SW) - var(--E)) / 2);width:var(--E);height:var(--E);top:calc(var(--cy) - var(--E) / 2);border-radius:50%;border:3px solid #f2dc98;background:radial-gradient(circle at 38% 30%,#fbe3a0,#d08a30 45%,#7a3a10 85%);color:#3a1406;font:calc(var(--E) * .2)/1.1 var(--T);text-shadow:0 1px 0 rgba(255,240,200,.6);box-shadow:0 5px 12px rgba(0,0,0,.75),inset 0 -4px 8px rgba(60,24,4,.55);padding:0}
+.qend.wait{background:radial-gradient(circle at 38% 30%,#8a7a62,#4a3a2a 55%,#1e140c);border-color:#8a7a5a;color:#d8c8a8;text-shadow:0 1px 2px #000}
+.qend.hot{background:radial-gradient(circle at 38% 30%,#d8ffd0,#5ac07a 45%,#1a6a3a 85%);border-color:#e8ffd8;color:#0a3a18;animation:qhot2 1.2s infinite alternate}
+@keyframes qhot2{to{box-shadow:0 0 0 4px rgba(150,240,170,.45),0 0 24px rgba(120,230,150,.9),inset 0 -4px 8px rgba(10,60,20,.5)}}
+.qquit{background:rgba(26,14,8,.85);border-color:rgba(201,162,75,.6);color:#c8b48a}
+.qrow .qt b.a,.qrow .qt b.h{width:26px;height:26px;font:700 15px/22px Georgia;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 2px #000;border:2px solid #f6dfa0;box-shadow:0 2px 5px rgba(0,0,0,.75)}
+.qrow .qt b.a{left:-6px;background:radial-gradient(circle at 40% 32%,#ffe9a0,#d8a030 55%,#7a4a0e)}
+.qrow .qt b.h{right:-6px;background:radial-gradient(circle at 40% 32%,#ff8a6a,#c8301c 55%,#6a0e06)}
+.qrow .qt b.up{color:#b8ffc8}.qrow .qt b.hurt,.qrow .qt b.dn{color:#ffd0c0}
+.qrow .qt img{filter:drop-shadow(0 6px 6px rgba(40,20,6,.55))}
+.qrow .qt .kw i{font:10px/15px var(--T);min-width:15px;height:15px;border-radius:3px;border:1px solid #f2dc98}
+.qhand .qc img,.qhand .qc .spf,.qhand .qc .wpf{filter:brightness(.82) saturate(.75)}
+.qhand .qc.ok img,.qhand .qc.ok .spf,.qhand .qc.ok .wpf{filter:none;box-shadow:0 0 0 2px #7ae0a0,0 0 10px rgba(120,230,160,.7),0 4px 10px #000c}
 
 .qfx{position:absolute;inset:0;pointer-events:none;z-index:8}
 .qnum{position:absolute;transform:translate(-50%,-50%);font:700 18px Georgia;text-shadow:0 2px 3px #000,0 0 2px #000;white-space:nowrap;animation:qnum .9s forwards}
