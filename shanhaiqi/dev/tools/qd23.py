@@ -43,7 +43,9 @@ async def main():
                     await pg.wait_for_timeout(150)
                     if await pg.evaluate("!!document.querySelector('.qpwb.sel')"): await tap('.qt.tg, .qhero.tg')
                     did = True; log.append('pw'); await pg.wait_for_timeout(600)
-                if not did and await tap('.qult.ok'): did = True; log.append('ult'); await pg.wait_for_timeout(900)
+                if not did and await tap('.qult.ok'):
+                    await pg.wait_for_timeout(200)
+                    if await tap('[data-q=awpick]'): did = True; log.append('ult'); await pg.wait_for_timeout(1700)
                 if not did: break
             await pg.wait_for_function('QDUI.G.over!=null || !document.querySelector(".qend[disabled]")', timeout=30000)
             if await pg.evaluate('QDUI.G.over!=null'): break
