@@ -206,7 +206,7 @@ const QDUI = (() => {
   const targetsNow = () => {
     if (!SEL || !G) return [];
     if (SEL.kind === 'atk') return SEL.u === 'hero' ? QD.attackTargets(G, 'hero') : QD.attackTargets(G, QD.byUid(G, SEL.u));
-    if (SEL.kind === 'tg' || SEL.kind === 'placeTg') return QD.targetsFor(G, 0, C(G.P[0].hand[SEL.i]).tgt) || [];
+    if (SEL.kind === 'tg' || SEL.kind === 'placeTg') { const k = G.P[0].hand[SEL.i]; return k ? QD.targetsFor(G, 0, C(k).tgt) || [] : []; }
     if (SEL.kind === 'pw') return QD.targetsFor(G, 0, QD.powerOf(G.P[0])[2]) || [];
     return [];
   };
@@ -398,7 +398,7 @@ const QDUI = (() => {
     }
   }
   async function step(a) {
-    if (!G || BUSY) return; BUSY = true; G.ev = []; QD.act(G, a); const evs = G.ev; G.ev = [];
+    if (!G || BUSY) return; BUSY = true; SEL = null; G.ev = []; QD.act(G, a); const evs = G.ev; G.ev = [];
     await playEv(evs); BUSY = false; SEL = null; if (G) draw(); if (G && G.over != null) finish();
   }
   async function aiTurn() {
