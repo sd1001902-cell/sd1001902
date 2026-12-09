@@ -378,8 +378,9 @@ button:disabled{cursor:default}
 .qhi img{width:100%;height:100%;object-fit:cover}
 .qhi b{font:18px/38px var(--T);color:#7a1c10;font-weight:400}
 /* 对面手牌（顶上露一截）、地利签 */
-.qfh{position:absolute;left:calc(var(--LM) + 12px);top:-14px;width:120px;height:36px;z-index:3;pointer-events:none}
-.qfh i{position:absolute;top:0;width:22px;height:32px;border-radius:3px;background:var(--back) center/cover;box-shadow:0 0 0 1px #8a6a2a,0 2px 3px rgba(0,0,0,.6);transform-origin:50% 0}
+.qfh{position:absolute;left:calc(var(--LM) + 14px);top:7px;width:130px;height:34px;z-index:3;pointer-events:none}
+.qfh b{position:absolute;top:6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:rgba(18,12,8,.8);border:1px solid #8a6a2a;color:#efd58c;font:700 11px/16px Georgia;text-align:center}
+.qfh i{position:absolute;top:0;width:21px;height:30px;border-radius:3px;background:var(--back) center/cover;box-shadow:0 0 0 1px #8a6a2a,0 2px 3px rgba(0,0,0,.6);transform-origin:50% 100%}
 .qfld{position:absolute;right:calc(var(--RM) + 8px);top:calc(var(--TB) + 6px);z-index:6;display:flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 0;background:#efe4c6;border:1px solid #8a6a2a;border-radius:2px;color:#2a1f17;font:13px var(--T);box-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden}
 .qfld i{height:100%;display:flex;align-items:center;padding:0 5px;background:#9a2a1a;color:#fbf0da;font:12px var(--T);font-style:normal}
 /* 主将：团扇；右边主将技，左边觉醒 */
@@ -487,7 +488,7 @@ button:disabled{cursor:default}
 .qmn span img.no{opacity:.15}
 .qend{position:absolute;left:calc(100% - var(--RM)/2 - var(--E)/2);top:calc(50% - var(--E)/2);width:var(--E);height:var(--E);padding:0;z-index:6;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(220,80,40,.4));transition:transform .15s,filter .3s}
 .qend img{width:100%;height:100%}
-.qend small{position:absolute;left:-12px;right:-12px;top:100%;margin-top:2px;font:12px var(--T);color:#a8967a;text-align:center;white-space:nowrap}
+.qend small{position:absolute;left:-8px;right:-8px;top:100%;margin-top:2px;font:12px var(--T);color:#a8967a;text-align:center;white-space:nowrap}
 .qend.wait{filter:grayscale(1) brightness(.5)}
 .qend[disabled]{pointer-events:none}
 .qend.hot{animation:qhot 1s ease-in-out infinite alternate}
@@ -636,7 +637,7 @@ button:disabled{cursor:default}
 .qq.done span{color:#8a7a62;text-decoration:line-through}.qq.done em{color:#4fb08a}
 .qpz{display:flex;flex-wrap:wrap;gap:5px}
 .qpz .hb{height:28px;padding:0 9px;font-size:12px}
-.qarena{position:absolute;left:0;width:calc(100% - max(var(--RW),120px));top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.qarena{position:absolute;left:var(--LM);width:calc(100% - var(--LM) - var(--RW));top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .qat{font:18px var(--T);color:#efd58c;font-weight:400;text-align:center}
 .qat small{display:block;font:11px var(--B);color:#a8967a;margin-top:2px}
 .qao{display:flex;gap:16px;align-items:flex-end}
@@ -647,7 +648,7 @@ button:disabled{cursor:default}
 .qac b{font:18px var(--T);color:#efd58c;font-weight:400}
 .qac small{font:11px var(--B);color:#a8967a}
 .qac em{font:11px/1.4 var(--B);color:#c8b898;font-style:normal;text-align:center}
-.qal{position:absolute;right:0;top:0;bottom:0;width:max(var(--RW),120px);box-sizing:border-box;padding:8px 8px 8px 4px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25)}
+.qal{position:absolute;right:0;top:0;bottom:0;width:var(--RW);box-sizing:border-box;padding:8px 6px 8px 6px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.25)}
 .qatx{max-width:min(80%,520px);min-height:40px;padding:6px 14px;border-radius:10px;background:rgba(12,9,7,.85);border:1px solid rgba(239,213,140,.45);font:12.5px/1.5 var(--B);color:#eadfc6;text-align:center}
 .qatx b{font:15px var(--T);color:#efd58c;font-weight:400;margin-right:6px}.qatx small{color:#a8967a;margin-right:8px}
 .qatx.dim{color:#a8967a;border-color:rgba(201,162,75,.25)}
@@ -681,7 +682,7 @@ button:disabled{cursor:default}
 .qav small.drw{color:#efd58c}
 .qav .btn{flex:none;height:36px;padding:0 12px;font-size:14px}
 /* 组牌 */
-.qbl{position:absolute;left:8px;top:6px;bottom:6px;right:calc(var(--RW) + 66px);display:flex;flex-direction:column;gap:6px}
+.qbl{position:absolute;left:8px;top:6px;bottom:6px;right:calc(var(--RW) + 94px);display:flex;flex-direction:column;gap:6px}
 .qbt2{flex-wrap:nowrap;overflow:auto}
 .qbt2 .hb{flex:none;height:28px;padding:0 9px;font-size:13px}
 .qbt2 .hb.cst{padding:0 7px;font:12px Georgia}
@@ -691,17 +692,23 @@ button:disabled{cursor:default}
 .qbc.full .qc{opacity:.5}
 .qbc>em{position:absolute;right:2px;top:2px;padding:0 4px;border-radius:7px;background:#4fb08a;color:#fff;font:700 10px/15px Georgia;font-style:normal}
 .qbc>small{font:10px var(--B);color:#a8967a;margin-top:4px}
-.qbr{position:absolute;right:8px;top:6px;bottom:8px;width:calc(var(--RW) + 56px);display:flex;flex-direction:column;gap:6px}
-.qbh{display:flex;align-items:center;gap:8px}
-.qbh img{width:44px;height:44px}
-.qbh b{display:block;font:15px var(--T);color:#efd58c;font-weight:400}
-.qbh small{font:11px var(--B);color:#a8967a}
+.qbr{position:absolute;right:8px;top:6px;bottom:8px;width:calc(var(--RW) + 84px);display:flex;flex-direction:column;gap:5px}
+.qbh{display:flex;align-items:center;gap:6px;flex:none}
+.qbh img{width:32px;height:32px;flex:none}
+.qbh b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:15px var(--T);color:#efd58c;font-weight:400}
+.qbh .qbx{flex:none;height:28px;padding:0 10px;font-size:13px}
+.qbs{flex:none;font:11px var(--B);color:#a8967a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbr .qlist.q2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:23px;align-content:start;gap:3px}
+.qbr .q2 .qli{height:auto;min-width:0;gap:3px;padding:0 3px 0 2px;font-size:12px}
+.qbr .q2 .qli span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbr .q2 .qli i{flex:none;width:16px;height:16px;font-size:9.5px;line-height:16px}
 .qlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:3px;padding-right:2px}
 .qli{display:flex;align-items:center;gap:6px;height:24px;padding:0 6px 0 2px;border:1px solid rgba(201,162,75,.3);background:rgba(12,9,7,.55);color:#eadfc6;font:13px var(--T)}
 .qli.leg{border-color:#d89a3a}
 .qli i{width:18px;height:18px;border-radius:50%;background:#1f6480;color:#fff;font:700 10px/18px Georgia;text-align:center;font-style:normal}
 .qli span{flex:1;text-align:left}.qli b{font:11px Georgia;color:#efd58c}
-.qbb{display:flex;gap:6px}.qbb .hb,.qbb .btn{flex:1;height:32px;font-size:14px}
+.qbb{display:flex;gap:5px;flex:none}.qbb .hb,.qbb .btn{flex:1;height:30px;font-size:14px}.qbb .qbtp{flex:none;padding:0 8px}
+.qds .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.qds .btn small{margin-top:2px}
 /* ---- 契斗大厅（横的手卷） ---- */
 .qscroll.hs{top:4px;height:calc(100% - 8px)}
 .hnav{position:absolute;left:0;top:0;bottom:0;width:var(--HLM);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;z-index:5}
@@ -812,7 +819,7 @@ button:disabled{cursor:default}
 @keyframes hflip{0%{transform:perspective(600px) rotateY(90deg)}100%{transform:none}}
 .hpc>small{font:13px var(--T);text-shadow:0 1px 2px #000,0 0 4px #000}
 .hnew{position:absolute;right:-6px;top:-8px;z-index:3;font:12px/1 var(--T);font-style:normal;color:#fff;background:#b3301f;padding:3px 5px;border-radius:3px;box-shadow:0 0 0 1px #efd58c}
-.hmelt{position:absolute;left:50%;top:40%;z-index:3;transform:translate(-50%,-50%) rotate(-8deg);font:13px var(--T);font-style:normal;color:#f4e8d0;background:rgba(20,18,16,.88);padding:3px 8px;border-radius:3px;white-space:nowrap;box-shadow:0 0 0 1px #c9a24b}
+.hmelt{display:inline-block;margin-left:6px;font:12px/1 var(--B);font-style:normal;color:#f4e8d0;background:rgba(20,18,16,.85);padding:3px 6px;border-radius:3px;white-space:nowrap;box-shadow:0 0 0 1px #c9a24b;vertical-align:1px}
 /* ---- 一打开：选模式 ---- */
 #mode{position:fixed;inset:0;z-index:95;display:none;background:#0c0907 radial-gradient(ellipse at 50% 30%,#2e1e15,#0c0907 70%);overflow:auto}
 #mode.on{display:flex;align-items:center;justify-content:center}
@@ -1028,12 +1035,12 @@ button:disabled{cursor:default}
 .hxt2{padding:0;background:none;border:0;display:flex;flex-direction:column;align-items:stretch;gap:3px}
 .hxt2>img,.hxcn{display:block;width:100%;border-radius:3px;box-shadow:0 0 0 1px #8a6a2a,0 3px 8px rgba(0,0,0,.45)}
 .hxcn{position:relative;background:linear-gradient(#3a2a20,#1e1610);overflow:hidden}
-.hxt2 b{font:15px/1.2 var(--T);font-weight:400;color:#2a1f17;text-align:center;text-shadow:0 0 3px #f6eed8,0 0 6px #f6eed8}
-.hxt2 b i{font:11px var(--B);font-style:normal;color:#1f5a4c;margin-left:4px}
+.hxt2>b{font:15px/1.2 var(--T);font-weight:400;color:#2a1f17;text-align:center;text-shadow:0 0 3px #f6eed8,0 0 6px #f6eed8}
+.hxt2>b i{font:11px var(--B);font-style:normal;color:#1f5a4c;margin-left:4px}
 .hxpg{display:flex;align-items:center;gap:5px}
 .hxpg i{flex:1;height:5px;border-radius:3px;background:linear-gradient(90deg,#b3301f var(--p),rgba(0,0,0,.15) var(--p))}
 .hxpg em{font:700 11px Georgia,serif;font-style:normal;color:#2a1f17;text-shadow:0 0 3px #f6eed8}
-.hxsc.T .hxt2{gap:6px}.hxsc.T .hxt2 b{font-size:21px}.hxsc.T .hxt2 b i{font-size:14px}.hxsc.T .hxpg i{height:7px}.hxsc.T .hxpg em{font-size:14px}
+.hxsc.T .hxt2{gap:6px}.hxsc.T .hxt2>b{font-size:21px}.hxsc.T .hxt2>b i{font-size:14px}.hxsc.T .hxpg i{height:7px}.hxsc.T .hxpg em{font-size:14px}
 .hxccs{display:flex;flex-wrap:wrap;gap:var(--g);align-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 4px 12px}
 .hxcc{display:flex;flex-direction:column;align-items:center;gap:3px}
 .hxcc em{font:12px var(--T);font-style:normal;color:#2a1f17;background:rgba(247,240,222,.9);padding:0 6px;border-radius:2px}
@@ -1051,9 +1058,9 @@ button:disabled{cursor:default}
 .hxodds span{flex:1;display:flex;flex-direction:column;align-items:center;padding:5px 0;border:1px solid var(--c);background:rgba(255,252,240,.75);font:700 13px Georgia,serif;color:#2a1f17}
 .hxodds b{font:13px var(--T);font-weight:400;color:var(--c)}
 .hxpt .hxpb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-start}
-.hxpt .hgo{margin:0}
+.hxpt .hgo{margin:0}.hxpt .hxpb .hgo{flex:1;min-width:0;padding:0 6px}.hxsc.T .hxpt .hxpb{flex-wrap:nowrap}.hxsc.T .hxpt .hxpb .hgo{min-width:0}
 .hxph{font:11px/1.5 var(--B);color:#6a5a44}
-.hxsc.T .hxpt{max-width:560px;gap:14px;padding:20px 24px}.hxsc.T .hxpt>b{font-size:30px}.hxsc.T .hxpt p{font-size:16px}.hxsc.T .hxodds span{font-size:17px;padding:8px 0}.hxsc.T .hxodds b{font-size:17px}.hxsc.T .hxph{font-size:14px}.hxsc.T .hxpt .hgo{min-width:150px;height:60px}
+.hxsc.T .hxpt{max-width:520px;gap:14px;padding:20px 24px}.hxsc.T .hxpt>b{font-size:30px}.hxsc.T .hxpt p{font-size:16px}.hxsc.T .hxodds span{font-size:17px;padding:8px 0}.hxsc.T .hxodds b{font-size:17px}.hxsc.T .hxph{font-size:14px}.hxsc.T .hxpt .hgo{min-width:150px;height:60px}
 .hxpo{width:100%;justify-content:center}
 .qawp.qdisc{background:rgba(20,14,10,.78)}
 .qdisc>div{display:flex;gap:16px;justify-content:center;align-items:flex-end}
@@ -9473,7 +9480,7 @@ const QDUI = (() => {
     if (COLC) return colView(COLC);
     const bh = V.h - (T ? 50 : 34), gw = T ? 14 : 8, meta = T ? 46 : 34, tw0 = Math.floor((V.w - gw * 4) / 5), th0 = Math.floor((bh - gw - meta * 2) / 2) - 4, tw = Math.min(tw0, Math.floor(th0 * .75)), th = Math.round(tw * 4 / 3);
     const tile = cl => { const L = P.filter(c => c.cls === cl), n = L.filter(c => have(c.k)).length, D = cl === 'n' ? [] : s.decks.filter(d => d.cls === cl);
-      const img = cl === 'n' ? `<span class="hxcn" style="height:${th}px">${L.slice(0, 3).map((c, i) => cardHTML(c.k, Math.round(tw * .66), { style: `;position:absolute;left:${Math.round(tw * .04 + i * tw * .13)}px;top:${Math.round(th * .06 + i * th * .04)}px;transform:rotate(${(i - 1) * 8}deg)` })).join('')}</span>` : `<img src="${HERO.card(QD.CLS[cl].hero, tw, th)}" alt="" style="height:${th}px">`;
+      const img = cl === 'n' ? `<span class="hxcn" style="height:${th}px">${(() => { const pick = ['fenghuang', 'jiuwei', 'dijiang'].filter(k => QD.C[k]), F = (pick.length === 3 ? pick : L.slice(0, 3).map(c => c.k)), cw = Math.round(Math.min(tw * .78, th / 1.4 * .86)); return [[F[1], -14, -.17], [F[2], 14, .17], [F[0], 0, 0]].map(([k, r, dx]) => cardHTML(k, cw, { style: `;position:absolute;left:${Math.round((tw - cw) / 2 + dx * tw)}px;top:${Math.round((th - cw * 1.4) / 2 + (r ? th * .03 : 0))}px;transform:rotate(${r}deg)${r ? ';filter:brightness(.7)' : ''}` })).join(''); })()}</span>` : `<img src="${HERO.card(QD.CLS[cl].hero, tw, th)}" alt="" style="height:${th}px">`;
       return `<button class="hxt2" data-q="colc" data-k="${cl}" style="width:${tw}px">${img}<b>${cl === 'n' ? '公共' : QD.CLS[cl].n}${D.length ? `<i>${D.length} 副</i>` : ''}</b><span class="hxpg"><i style="--p:${n / L.length * 100}%"></i><em>${n}/${L.length}</em></span></button>`; };
     const all = ON().concat(['n']);
     return `<div class="hxv">${ttl('收藏', `${got}/${tot} 种 · 点一个职业看它的牌、组牌`, `墨 ${s.mo}`)}<div class="hxcols" style="height:${bh}px;--g:${gw}px"><div class="hxcr">${all.slice(0, 5).map(tile).join('')}</div><div class="hxcr">${all.slice(5).map(tile).join('')}</div></div></div>`;
@@ -9501,7 +9508,7 @@ const QDUI = (() => {
   // 开包：五张扣着，点一张翻一张（扣着的背面按品级发光）
   function packOpenHTML() {
     const T = V.tall, w = Math.floor(Math.min((V.w - 4 * (T ? 18 : 12)) / 5, (V.h - (T ? 140 : 90)) / 1.4, T ? 170 : 116)), all = PK.op.every(x => x);
-    const cards = PK.L.map((c, i) => PK.op[i] ? `<div class="hpc op">${cardHTML(c.k, w)}${c.fresh ? '<i class="hnew">新</i>' : ''}${c.melt ? `<i class="hmelt">化墨 +${c.melt}</i>` : ''}<small style="color:${RARC[C(c.k).rar]}">${RARN[C(c.k).rar]}</small></div>`
+    const cards = PK.L.map((c, i) => PK.op[i] ? `<div class="hpc op">${cardHTML(c.k, w)}${c.fresh ? '<i class="hnew">新</i>' : ''}<small style="color:${RARC[C(c.k).rar]}">${RARN[C(c.k).rar]}${c.melt ? `<i class="hmelt">化墨 +${c.melt}</i>` : ''}</small></div>`
       : `<button class="hpc bk r${C(c.k).rar}" data-q="pflip" data-i="${i}" style="width:${w}px;height:${Math.round(w * 1.4)}px"><i></i></button>`).join('');
     return `<div class="hpo hxpo" style="height:${V.h}px"><div class="hpr">${cards}</div><div class="hpb">${all ? `${st().packs ? '<button class="hgo red" data-q="popen"><b>再开一包</b></button>' : ''}<button class="hgo" data-q="pdone"><b>收好</b></button>` : '<button class="hgo" data-q="pall"><b>全部翻开</b></button>'}</div></div>`;
   }
@@ -9537,7 +9544,7 @@ const QDUI = (() => {
     if (!A.cls) { if (!A.copt) { const L = ON().slice(); A.copt = []; while (A.copt.length < 3) A.copt.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); save3(); }
       mid = `<b class="qat">挑一个职业</b><div class="qao">${A.copt.map(k => `<button class="qac" data-q="acls" data-k="${k}"><img src="${HERO.card(QD.CLS[k].hero, 150, 200)}" alt=""><b>${QD.CLS[k].n}</b><small>${QD.CLS[k].hn}</small><em>${QD.CLS[k].d}</em></button>`).join('')}</div>`; }
     else { if (!A.opts || !A.opts.length) { A.opts = QD.draftOpts(A.cls, A.deck, Math.random); save3(); }
-      mid = `<b class="qat">第 ${A.deck.length + 1} 张：三选一 <small>点一张看说明，点下面的「要这张」</small></b><div class="qao">${A.opts.map(k => `<div class="qacw">${cardHTML(k, Math.round(Math.min(STH * .48, 132)), { tag: 'button', attrs: `data-q="ainfo" data-k="${k}"` })}<button class="btn red" data-q="apick" data-k="${k}">要这张</button></div>`).join('')}</div>`; }
+      mid = `<b class="qat">第 ${A.deck.length + 1} 张：三选一 <small>点一张看说明，点下面的「要这张」</small></b><div class="qao">${A.opts.map(k => `<div class="qacw">${cardHTML(k, Math.round(Math.min(STH * .48, STH > 520 ? 215 : 132)), { tag: 'button', attrs: `data-q="ainfo" data-k="${k}"` })}<button class="btn red" data-q="apick" data-k="${k}">要这张</button></div>`).join('')}</div>`; }
     const cur = A.deck.slice().sort((a, b) => C(a).cost - C(b).cost), cnt = {}; cur.forEach(k => cnt[k] = (cnt[k] || 0) + 1);
     const list = [...new Set(cur)].map(k => `<div class="qli"><i>${C(k).cost}</i><span>${QD.nameOf(k)}</span>${cnt[k] > 1 ? `<em>×${cnt[k]}</em>` : ''}</div>`).join('');
     const curve = [0, 1, 2, 3, 4, 5, 6, 7].map(c => cur.filter(k => Math.min(7, C(k).cost) === c).length);
@@ -9555,10 +9562,10 @@ const QDUI = (() => {
     // 一卷手卷：左右绫子裱边（左：认输、回合、战报；右：牌堆、符力、结束回合的印），中间一幅帛画是棋盘。
     // 主将（团扇）在画的上下边正中，两排随从隔着一条河，手牌从底下露半截。
     const W = STW, H = STH, TB = 4, LM = Math.max(40, Math.min(58, Math.round(W * .062))), RM = Math.max(74, Math.min(100, Math.round(W * .11)));
-    const PW = W - LM - RM, PH = H - TB * 2, HD = Math.max(50, Math.min(80, Math.round(H * .19))), HV = Math.round(H * .15);
+    const tall = H > 520, PW = W - LM - RM, PH = H - TB * 2, HD = tall ? Math.min(112, Math.round(H * .135)) : Math.max(50, Math.min(80, Math.round(H * .19))), HV = Math.round(H * (tall ? .17 : .15));
     const yE = TB + 2, yM = H - HV - HD - 2, yA = yE + HD + 4, yB = yM - 4;
     let mh = Math.floor((yB - yA - 12) / 2), mw = Math.round(mh * .77); const gap = Math.max(5, Math.round(mw * .13)), mwMax = Math.floor((PW - 16) / 7) - gap; if (mw > mwMax) { mw = mwMax; mh = Math.round(mw / .77); }
-    const cy = (yA + yB) / 2, y1 = Math.round(cy - 6 - mh), y2 = Math.round(cy + 6), cx = Math.round(LM + PW / 2), hw = Math.round(HV * 1.42), PD = Math.round(HD * .56), E = Math.round(Math.min(RM * .8, H * .2));
+    const rv = Math.round(Math.min(22, Math.max(0, (yB - yA - 12) - 2 * mh) * .15)), cy = (yA + yB) / 2, y1 = Math.round(cy - 6 - rv - mh), y2 = Math.round(cy + 6 + rv), cx = Math.round(LM + PW / 2), hw = Math.round(HV * 1.42), PD = Math.round(HD * .56), E = Math.round(Math.min(RM * .8, H * .2));
     LAY = { W, H, TB, LM, RM, PW, PH, HD, HV, yE, yM, mw, mh, gap, y1, y2, cy, cx, hw, PD, E,
       // 旧名字（竞技页的底图还在用）
       SW: RM, BW: PW, LW: LM, RW: RM, y0: yE, yh: H - HV, yhm: yM, tw: mw, th: mh };
@@ -9606,7 +9613,7 @@ const QDUI = (() => {
     const vs = MODE.kind === 'adv' ? '' : `对面：${QD.CLS[MODE.op].n}${MODE.opName ? ' · ' + MODE.opName : ''}`; if (G.cur === 1) { banner('对面先手', vs); aiTurn(); } else banner('你先手', vs);
   }
   function mullHTML() {
-    const P = G.P[0], first = G.cur === 0, L = P.hand.map((k, i) => [k, i]).filter(([k]) => k !== 'qd_fu'), n = L.length, w = Math.round(Math.min(STH * .44, (STW - 120) / (n + .4), 150));
+    const P = G.P[0], first = G.cur === 0, L = P.hand.map((k, i) => [k, i]).filter(([k]) => k !== 'qd_fu'), n = L.length, w = Math.round(Math.min(STH * .44, (STW - 120) / (n + .4), STH > 520 ? 215 : 150));
     const cards = L.map(([k, i], j) => { const off = j - (n - 1) / 2;
       return cardHTML(k, w, { tag: 'button', cls: ' qmc' + (MUL.has(i) ? ' out' : ''), attrs: `data-q="mul" data-i="${i}"`, style: `;transform:rotate(${off * 3}deg) translateY(${Math.abs(off) * 6}px)`, extra: MUL.has(i) ? `<span class="qx"><img src="${BOART.seal('换', 60, '#b3301f', -.12)}" alt="换"></span>` : '' }); }).join('');
     return `<div class="qmul"><div class="qmh"><i></i><b>起手</b><i></i></div>
@@ -9739,7 +9746,7 @@ const QDUI = (() => {
     const sealSrc = BOART.seal('结束回合', LAY.E, '#b3301f', -.05);
     // 分块重画：哪块的字变了才换哪块，没变的不动（手机上省掉大量重排重绘）
     const PARTS = [`${leftHTML()}
-      ${fh ? `<div class="qfh">${Array.from({ length: fh }, (_, i) => `<i style="left:${i * Math.min(13, 70 / fh)}px;transform:rotate(${((i - (fh - 1) / 2) * -4).toFixed(1)}deg)"></i>`).join('')}</div>` : ''}
+      ${fh ? `<div class="qfh">${Array.from({ length: fh }, (_, i) => `<i style="left:${i * Math.min(12, 66 / fh)}px;transform:rotate(${((i - (fh - 1) / 2) * 5).toFixed(1)}deg)"></i>`).join('')}<b style="left:${(fh - 1) * Math.min(12, 66 / fh) + 28}px">${fh}</b></div>` : ''}
       ${F ? `<button class="qfld" data-q="field"><i>地利</i>${F.n}</button>` : ''}`,
       heroZone(1), `<div class="qrow foe">${rowHTML(1)}</div>`, `<div class="qrow me">${rowHTML(0)}</div>`, heroZone(0), `<div class="qhand">${handHTML()}</div>`,
       `<span class="qpile foe" title="对面牌堆"><i></i><i></i><b>${G.P[1].deck.length}</b></span>${manaHTML(1)}
@@ -9960,12 +9967,12 @@ const QDUI = (() => {
     const tabs = [['cls', QD.CLS[B.cls].n], ['n', '公共'], ['all', '全部']].map(([k, n]) => `<button class="hb${BF.tab === k ? ' on' : ''}" data-q="tab" data-k="${k}">${n}</button>`).join('') + [-1, 0, 1, 2, 3, 4, 5, 6, 7].map(c => `<button class="hb cst${BF.cost === c ? ' on' : ''}" data-q="cost" data-k="${c}">${c < 0 ? '全部费' : c >= 7 ? '7+' : c + ' 费'}</button>`).join('') + `<button class="hb${BF.tb ? ' on' : ''}" data-q="tbf">${BF.tb ? BF.tb + '族' : '族群'}</button>`;
     $q('.qds').innerHTML = `<div class="qbg" style="background-image:url(${SCN3.url('chap', 844, 390, { ci: 6, pts: Array.from({ length: 10 }, (_, j) => [.1 + j * .09, .6]) })})"></div>
       <div class="qbl"><div class="seg qbt2">${tabs}</div><div class="qgrid">${grid}</div></div>
-      <div class="qbr"><div class="qbh"><img src="${BOART.hero(QD.CLS[B.cls].hero, 44)}" alt=""><div><b>${B.n}</b><small>${B.cards.length} / 30 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length} · 墨 ${st().mo}</small></div></div>
-        <div class="qlist">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
-        <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}</div>
-        ${B.tpl && tipOf(B.cls, { tpl: B.tpl }) ? `<div class="qbb qbtip"><span>打法：${tipOf(B.cls, { tpl: B.tpl }).t}</span><button class="hb" data-q="bgd">怎么玩</button></div>` : ''}
+      <div class="qbr"><div class="qbh"><img src="${BOART.hero(QD.CLS[B.cls].hero, 44)}" alt=""><b>${B.n}</b><button class="hb qbx" data-q="bback">返回</button></div>
+        <small class="qbs">${B.cards.length} / 30 张 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length} · 墨 ${st().mo}</small>
+        <div class="qlist${list ? ' q2' : ''}">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
+        <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}${B.tpl && tipOf(B.cls, { tpl: B.tpl }) ? '<button class="hb qbtp" data-q="bgd">打法</button>' : ''}</div>
         <div class="qbb"><button class="hb" data-q="fill">一键补满</button><button class="hb" data-q="clear">清空</button>${st().decks.some(x => x.id === B.id) ? '<button class="hb" data-q="del">删掉</button>' : ''}</div>
-        <div class="qbb"><button class="btn" data-q="bback">返回</button><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
+        <div class="qbb"><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
       <div class="qfx"></div>${GD ? `<div class="qgdw">${guideHTML(GD, Math.round(Math.min(96, STH * .24)))}</div>` : ''}`;
     const gr = $q('.qgrid'); if (gr && BF.y) gr.scrollTop = BF.y;
   }
@@ -10497,7 +10504,7 @@ let RZ = 0; window.addEventListener('resize', () => { clearTimeout(RZ); RZ = set
 setInterval(() => { if (TAB === 'home' && !BZ && !$('#bt').classList.contains('on') && !$('#sheet').classList.contains('on')) { renderTabs(); const p = idlePending(), el = document.querySelector('[data-a=idle] small'); if (el) el.textContent = p.h < .02 ? '刚收过' : '攒了' + fmtDur(p.h * 3600); } }, 5000);
 /* ---------- 一打开先选：山海契（闯关）还是契斗（卡牌对战） ---------- */
 function showMode() {
-  const el = $('#mode'); if (!el) return; const land = innerWidth > innerHeight, w = land ? Math.round(Math.min(380, (innerWidth - 60) / 2)) : Math.min(420, innerWidth - 32), h = land ? Math.round(Math.min(innerHeight - 120, 260)) : Math.round(Math.min(230, (innerHeight - 170) / 2));
+  const el = $('#mode'); if (!el) return; const land = innerWidth > innerHeight, w = land ? Math.round(Math.min(540, (innerWidth - 60) / 2)) : Math.min(560, innerWidth - 32), h = land ? Math.round(Math.min(innerHeight - 120, Math.max(260, w * .68))) : Math.round(Math.min(Math.max(230, w * .62), (innerHeight - 170) / 2));
   const cw = Math.round(h * .42), fan = ['fenghuang', 'qd_lieyan', 'jiuwei'].filter(k => QD.C[k]).map((k, i) => QDUI.cardHTML(k, cw, { style: `;transform:rotate(${(i - 1) * 9}deg) translateY(${Math.abs(i - 1) * 6}px);margin-left:${i ? -cw * .45 : 0}px` })).join('');
   el.innerHTML = `<div class="mdw"><div class="mdh"><b>山海契</b><small>选一个玩法</small></div><div class="mdl">
     <button class="mdc" data-m="main" style="width:${w}px;height:${h}px"><span class="art" style="background-image:url(${SCN3.url('chap', w, h, { ci: 0, pts: Array.from({ length: 10 }, (_, j) => [.08 + j * .09, .7 - (j % 2) * .1]) })})"></span><img class="cd" src="${cardURL3('jiuwei')}" alt=""><b>山海契 · 闯关</b><small>抽式神、排阵容，一章一章打下去</small></button>

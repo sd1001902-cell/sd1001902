@@ -185,7 +185,7 @@ const QDUI = (() => {
     if (COLC) return colView(COLC);
     const bh = V.h - (T ? 50 : 34), gw = T ? 14 : 8, meta = T ? 46 : 34, tw0 = Math.floor((V.w - gw * 4) / 5), th0 = Math.floor((bh - gw - meta * 2) / 2) - 4, tw = Math.min(tw0, Math.floor(th0 * .75)), th = Math.round(tw * 4 / 3);
     const tile = cl => { const L = P.filter(c => c.cls === cl), n = L.filter(c => have(c.k)).length, D = cl === 'n' ? [] : s.decks.filter(d => d.cls === cl);
-      const img = cl === 'n' ? `<span class="hxcn" style="height:${th}px">${L.slice(0, 3).map((c, i) => cardHTML(c.k, Math.round(tw * .66), { style: `;position:absolute;left:${Math.round(tw * .04 + i * tw * .13)}px;top:${Math.round(th * .06 + i * th * .04)}px;transform:rotate(${(i - 1) * 8}deg)` })).join('')}</span>` : `<img src="${HERO.card(QD.CLS[cl].hero, tw, th)}" alt="" style="height:${th}px">`;
+      const img = cl === 'n' ? `<span class="hxcn" style="height:${th}px">${(() => { const pick = ['fenghuang', 'jiuwei', 'dijiang'].filter(k => QD.C[k]), F = (pick.length === 3 ? pick : L.slice(0, 3).map(c => c.k)), cw = Math.round(Math.min(tw * .78, th / 1.4 * .86)); return [[F[1], -14, -.17], [F[2], 14, .17], [F[0], 0, 0]].map(([k, r, dx]) => cardHTML(k, cw, { style: `;position:absolute;left:${Math.round((tw - cw) / 2 + dx * tw)}px;top:${Math.round((th - cw * 1.4) / 2 + (r ? th * .03 : 0))}px;transform:rotate(${r}deg)${r ? ';filter:brightness(.7)' : ''}` })).join(''); })()}</span>` : `<img src="${HERO.card(QD.CLS[cl].hero, tw, th)}" alt="" style="height:${th}px">`;
       return `<button class="hxt2" data-q="colc" data-k="${cl}" style="width:${tw}px">${img}<b>${cl === 'n' ? '公共' : QD.CLS[cl].n}${D.length ? `<i>${D.length} 副</i>` : ''}</b><span class="hxpg"><i style="--p:${n / L.length * 100}%"></i><em>${n}/${L.length}</em></span></button>`; };
     const all = ON().concat(['n']);
     return `<div class="hxv">${ttl('收藏', `${got}/${tot} 种 · 点一个职业看它的牌、组牌`, `墨 ${s.mo}`)}<div class="hxcols" style="height:${bh}px;--g:${gw}px"><div class="hxcr">${all.slice(0, 5).map(tile).join('')}</div><div class="hxcr">${all.slice(5).map(tile).join('')}</div></div></div>`;
@@ -213,7 +213,7 @@ const QDUI = (() => {
   // 开包：五张扣着，点一张翻一张（扣着的背面按品级发光）
   function packOpenHTML() {
     const T = V.tall, w = Math.floor(Math.min((V.w - 4 * (T ? 18 : 12)) / 5, (V.h - (T ? 140 : 90)) / 1.4, T ? 170 : 116)), all = PK.op.every(x => x);
-    const cards = PK.L.map((c, i) => PK.op[i] ? `<div class="hpc op">${cardHTML(c.k, w)}${c.fresh ? '<i class="hnew">新</i>' : ''}${c.melt ? `<i class="hmelt">化墨 +${c.melt}</i>` : ''}<small style="color:${RARC[C(c.k).rar]}">${RARN[C(c.k).rar]}</small></div>`
+    const cards = PK.L.map((c, i) => PK.op[i] ? `<div class="hpc op">${cardHTML(c.k, w)}${c.fresh ? '<i class="hnew">新</i>' : ''}<small style="color:${RARC[C(c.k).rar]}">${RARN[C(c.k).rar]}${c.melt ? `<i class="hmelt">化墨 +${c.melt}</i>` : ''}</small></div>`
       : `<button class="hpc bk r${C(c.k).rar}" data-q="pflip" data-i="${i}" style="width:${w}px;height:${Math.round(w * 1.4)}px"><i></i></button>`).join('');
     return `<div class="hpo hxpo" style="height:${V.h}px"><div class="hpr">${cards}</div><div class="hpb">${all ? `${st().packs ? '<button class="hgo red" data-q="popen"><b>再开一包</b></button>' : ''}<button class="hgo" data-q="pdone"><b>收好</b></button>` : '<button class="hgo" data-q="pall"><b>全部翻开</b></button>'}</div></div>`;
   }
@@ -249,7 +249,7 @@ const QDUI = (() => {
     if (!A.cls) { if (!A.copt) { const L = ON().slice(); A.copt = []; while (A.copt.length < 3) A.copt.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]); save3(); }
       mid = `<b class="qat">挑一个职业</b><div class="qao">${A.copt.map(k => `<button class="qac" data-q="acls" data-k="${k}"><img src="${HERO.card(QD.CLS[k].hero, 150, 200)}" alt=""><b>${QD.CLS[k].n}</b><small>${QD.CLS[k].hn}</small><em>${QD.CLS[k].d}</em></button>`).join('')}</div>`; }
     else { if (!A.opts || !A.opts.length) { A.opts = QD.draftOpts(A.cls, A.deck, Math.random); save3(); }
-      mid = `<b class="qat">第 ${A.deck.length + 1} 张：三选一 <small>点一张看说明，点下面的「要这张」</small></b><div class="qao">${A.opts.map(k => `<div class="qacw">${cardHTML(k, Math.round(Math.min(STH * .48, 132)), { tag: 'button', attrs: `data-q="ainfo" data-k="${k}"` })}<button class="btn red" data-q="apick" data-k="${k}">要这张</button></div>`).join('')}</div>`; }
+      mid = `<b class="qat">第 ${A.deck.length + 1} 张：三选一 <small>点一张看说明，点下面的「要这张」</small></b><div class="qao">${A.opts.map(k => `<div class="qacw">${cardHTML(k, Math.round(Math.min(STH * .48, STH > 520 ? 215 : 132)), { tag: 'button', attrs: `data-q="ainfo" data-k="${k}"` })}<button class="btn red" data-q="apick" data-k="${k}">要这张</button></div>`).join('')}</div>`; }
     const cur = A.deck.slice().sort((a, b) => C(a).cost - C(b).cost), cnt = {}; cur.forEach(k => cnt[k] = (cnt[k] || 0) + 1);
     const list = [...new Set(cur)].map(k => `<div class="qli"><i>${C(k).cost}</i><span>${QD.nameOf(k)}</span>${cnt[k] > 1 ? `<em>×${cnt[k]}</em>` : ''}</div>`).join('');
     const curve = [0, 1, 2, 3, 4, 5, 6, 7].map(c => cur.filter(k => Math.min(7, C(k).cost) === c).length);
@@ -267,10 +267,10 @@ const QDUI = (() => {
     // 一卷手卷：左右绫子裱边（左：认输、回合、战报；右：牌堆、符力、结束回合的印），中间一幅帛画是棋盘。
     // 主将（团扇）在画的上下边正中，两排随从隔着一条河，手牌从底下露半截。
     const W = STW, H = STH, TB = 4, LM = Math.max(40, Math.min(58, Math.round(W * .062))), RM = Math.max(74, Math.min(100, Math.round(W * .11)));
-    const PW = W - LM - RM, PH = H - TB * 2, HD = Math.max(50, Math.min(80, Math.round(H * .19))), HV = Math.round(H * .15);
+    const tall = H > 520, PW = W - LM - RM, PH = H - TB * 2, HD = tall ? Math.min(112, Math.round(H * .135)) : Math.max(50, Math.min(80, Math.round(H * .19))), HV = Math.round(H * (tall ? .17 : .15));
     const yE = TB + 2, yM = H - HV - HD - 2, yA = yE + HD + 4, yB = yM - 4;
     let mh = Math.floor((yB - yA - 12) / 2), mw = Math.round(mh * .77); const gap = Math.max(5, Math.round(mw * .13)), mwMax = Math.floor((PW - 16) / 7) - gap; if (mw > mwMax) { mw = mwMax; mh = Math.round(mw / .77); }
-    const cy = (yA + yB) / 2, y1 = Math.round(cy - 6 - mh), y2 = Math.round(cy + 6), cx = Math.round(LM + PW / 2), hw = Math.round(HV * 1.42), PD = Math.round(HD * .56), E = Math.round(Math.min(RM * .8, H * .2));
+    const rv = Math.round(Math.min(22, Math.max(0, (yB - yA - 12) - 2 * mh) * .15)), cy = (yA + yB) / 2, y1 = Math.round(cy - 6 - rv - mh), y2 = Math.round(cy + 6 + rv), cx = Math.round(LM + PW / 2), hw = Math.round(HV * 1.42), PD = Math.round(HD * .56), E = Math.round(Math.min(RM * .8, H * .2));
     LAY = { W, H, TB, LM, RM, PW, PH, HD, HV, yE, yM, mw, mh, gap, y1, y2, cy, cx, hw, PD, E,
       // 旧名字（竞技页的底图还在用）
       SW: RM, BW: PW, LW: LM, RW: RM, y0: yE, yh: H - HV, yhm: yM, tw: mw, th: mh };
@@ -318,7 +318,7 @@ const QDUI = (() => {
     const vs = MODE.kind === 'adv' ? '' : `对面：${QD.CLS[MODE.op].n}${MODE.opName ? ' · ' + MODE.opName : ''}`; if (G.cur === 1) { banner('对面先手', vs); aiTurn(); } else banner('你先手', vs);
   }
   function mullHTML() {
-    const P = G.P[0], first = G.cur === 0, L = P.hand.map((k, i) => [k, i]).filter(([k]) => k !== 'qd_fu'), n = L.length, w = Math.round(Math.min(STH * .44, (STW - 120) / (n + .4), 150));
+    const P = G.P[0], first = G.cur === 0, L = P.hand.map((k, i) => [k, i]).filter(([k]) => k !== 'qd_fu'), n = L.length, w = Math.round(Math.min(STH * .44, (STW - 120) / (n + .4), STH > 520 ? 215 : 150));
     const cards = L.map(([k, i], j) => { const off = j - (n - 1) / 2;
       return cardHTML(k, w, { tag: 'button', cls: ' qmc' + (MUL.has(i) ? ' out' : ''), attrs: `data-q="mul" data-i="${i}"`, style: `;transform:rotate(${off * 3}deg) translateY(${Math.abs(off) * 6}px)`, extra: MUL.has(i) ? `<span class="qx"><img src="${BOART.seal('换', 60, '#b3301f', -.12)}" alt="换"></span>` : '' }); }).join('');
     return `<div class="qmul"><div class="qmh"><i></i><b>起手</b><i></i></div>
@@ -451,7 +451,7 @@ const QDUI = (() => {
     const sealSrc = BOART.seal('结束回合', LAY.E, '#b3301f', -.05);
     // 分块重画：哪块的字变了才换哪块，没变的不动（手机上省掉大量重排重绘）
     const PARTS = [`${leftHTML()}
-      ${fh ? `<div class="qfh">${Array.from({ length: fh }, (_, i) => `<i style="left:${i * Math.min(13, 70 / fh)}px;transform:rotate(${((i - (fh - 1) / 2) * -4).toFixed(1)}deg)"></i>`).join('')}</div>` : ''}
+      ${fh ? `<div class="qfh">${Array.from({ length: fh }, (_, i) => `<i style="left:${i * Math.min(12, 66 / fh)}px;transform:rotate(${((i - (fh - 1) / 2) * 5).toFixed(1)}deg)"></i>`).join('')}<b style="left:${(fh - 1) * Math.min(12, 66 / fh) + 28}px">${fh}</b></div>` : ''}
       ${F ? `<button class="qfld" data-q="field"><i>地利</i>${F.n}</button>` : ''}`,
       heroZone(1), `<div class="qrow foe">${rowHTML(1)}</div>`, `<div class="qrow me">${rowHTML(0)}</div>`, heroZone(0), `<div class="qhand">${handHTML()}</div>`,
       `<span class="qpile foe" title="对面牌堆"><i></i><i></i><b>${G.P[1].deck.length}</b></span>${manaHTML(1)}
@@ -672,12 +672,12 @@ const QDUI = (() => {
     const tabs = [['cls', QD.CLS[B.cls].n], ['n', '公共'], ['all', '全部']].map(([k, n]) => `<button class="hb${BF.tab === k ? ' on' : ''}" data-q="tab" data-k="${k}">${n}</button>`).join('') + [-1, 0, 1, 2, 3, 4, 5, 6, 7].map(c => `<button class="hb cst${BF.cost === c ? ' on' : ''}" data-q="cost" data-k="${c}">${c < 0 ? '全部费' : c >= 7 ? '7+' : c + ' 费'}</button>`).join('') + `<button class="hb${BF.tb ? ' on' : ''}" data-q="tbf">${BF.tb ? BF.tb + '族' : '族群'}</button>`;
     $q('.qds').innerHTML = `<div class="qbg" style="background-image:url(${SCN3.url('chap', 844, 390, { ci: 6, pts: Array.from({ length: 10 }, (_, j) => [.1 + j * .09, .6]) })})"></div>
       <div class="qbl"><div class="seg qbt2">${tabs}</div><div class="qgrid">${grid}</div></div>
-      <div class="qbr"><div class="qbh"><img src="${BOART.hero(QD.CLS[B.cls].hero, 44)}" alt=""><div><b>${B.n}</b><small>${B.cards.length} / 30 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length} · 墨 ${st().mo}</small></div></div>
-        <div class="qlist">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
-        <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}</div>
-        ${B.tpl && tipOf(B.cls, { tpl: B.tpl }) ? `<div class="qbb qbtip"><span>打法：${tipOf(B.cls, { tpl: B.tpl }).t}</span><button class="hb" data-q="bgd">怎么玩</button></div>` : ''}
+      <div class="qbr"><div class="qbh"><img src="${BOART.hero(QD.CLS[B.cls].hero, 44)}" alt=""><b>${B.n}</b><button class="hb qbx" data-q="bback">返回</button></div>
+        <small class="qbs">${B.cards.length} / 30 张 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length} · 墨 ${st().mo}</small>
+        <div class="qlist${list ? ' q2' : ''}">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
+        <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}${B.tpl && tipOf(B.cls, { tpl: B.tpl }) ? '<button class="hb qbtp" data-q="bgd">打法</button>' : ''}</div>
         <div class="qbb"><button class="hb" data-q="fill">一键补满</button><button class="hb" data-q="clear">清空</button>${st().decks.some(x => x.id === B.id) ? '<button class="hb" data-q="del">删掉</button>' : ''}</div>
-        <div class="qbb"><button class="btn" data-q="bback">返回</button><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
+        <div class="qbb"><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
       <div class="qfx"></div>${GD ? `<div class="qgdw">${guideHTML(GD, Math.round(Math.min(96, STH * .24)))}</div>` : ''}`;
     const gr = $q('.qgrid'); if (gr && BF.y) gr.scrollTop = BF.y;
   }
