@@ -94,10 +94,10 @@ const QDUI = (() => {
     const s = st(); stage(); const sg = $q('.qds'); sg.classList.remove('qbat'); if (SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`); const L = HL(), PW = STW - L.LM - L.RM, PH = STH - 8;
     Object.entries({ '--HLM': L.LM, '--HRM': L.RM }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
     const nav = [['fight', '斗', '对战'], ['adv', '险', '冒险'], ['modes', '玩', '玩法'], ['col', '藏', '收藏'], ['pack', '包', '卡包']].map(([k, ch, n]) => `<button class="hnb${HT === k ? ' on' : ''}" data-q="ht" data-k="${k}"><b>${ch}</b><small>${n}</small>${k === 'pack' && s.packs ? `<i class="hdot">${s.packs}</i>` : ''}${k === 'modes' && quests().some(q => !q.done) ? '<i class="hdot sm"></i>' : ''}</button>`).join('');
-    const body = PK ? packOpenHTML() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight();
+    viewBox(); const body = PK ? packOpenHTML() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight();
     sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll hs" src="${BOART.scroll(PW, PH, { y1: Math.round(PH * .2), y2: Math.round(PH * .56), mh: Math.round(PH * .2) }, 'spring')}" alt="" style="left:${L.LM}px;width:${PW}px"></div>
       <div class="hnav">${nav}<button class="hnb ex" data-q="exit"><b>返</b><small>换模式</small></button></div>
-      <div class="hbody${PK ? ' hopen' : ''}">${body}</div>
+      <div class="hbody${PK ? ' hopen' : ''}"><div class="hxsc${V.tall ? ' T' : ' W'}${V.w < 600 ? ' N' : ''}" style="width:${V.w}px;height:${V.h}px;transform:scale(${V.k});left:${Math.round((V.bw - V.w * V.k) / 2)}px">${body}</div></div>
       <div class="hside"><div class="hlogo"><b>契斗</b><small>卡牌对战</small></div>
         <button class="hres" data-q="ht" data-k="pack"><img src="${BOART.shell(26)}" alt=""><b>${s.bei}</b><small>贝</small></button>
         <button class="hres" data-q="ht" data-k="col"><img src="${BOART.inkStick(26)}" alt=""><b>${s.mo}</b><small>墨</small></button>
@@ -105,84 +105,105 @@ const QDUI = (() => {
       <div class="qfx"></div>`;
     if (s.gift && !PK) { s.gift = 0; save3(); setTimeout(() => banner('送你五包', '契斗的卡从卡包里开；八个职业的入门牌组已经都给你了'), 300); }
   }
-  // 大厅里画的尺寸：按中间那块的高来定（iPad 大，手机小）
-  const HB = () => { const L = HL(); return { w: STW - L.LM - L.RM - 16, h: STH - 20 }; };
-  // 对战：左边一张大的御魂师像，右边八个职业的小像、主将技和两个觉醒、牌组、开打
+  // 大厅的画板：高固定（手机 380、iPad 700），宽按屏幕来，整块等比放大到中间那一格。每页都在这块板上排。
+  let V = { w: 640, h: 380, tall: 0, k: 1 };
+  function viewBox() { const L = HL(), bw = STW - L.LM - L.RM - 16, bh = STH - 20, tall = bh > 520 ? 1 : 0, h = tall ? 700 : 380, k = bh / h; V = { w: Math.floor(bw / k), h, tall, k, bw, bh }; return V; }
+  const HB = () => ({ w: V.w, h: V.h });
+  const ttl = (t, sub, right) => `<div class="hxt"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}${right ? `<span class="hxtr">${right}</span>` : ''}</div>`;
+  // 对战：上面一排八个职业，下面左边大立像，右边主将技、觉醒、牌组和开打
   function hallFight() {
     const s = st(), ons = ON(); if (!ons.includes(s.cls)) s.cls = ons[0];
-    const H = QD.HP[s.cls], d = curDeck(), td = s.day === S.day ? s.dw : 0, B0 = HB(), tall = B0.h > 520 && B0.h > B0.w * .55;
-    let bw, bh, tw, th;
-    if (tall) { tw = Math.round(Math.min((B0.w - 7 * 8) / 8, 132)); th = Math.round(tw * 4 / 3); bh = Math.round(B0.h - th - 40); bw = Math.round(Math.min(bh * .75, B0.w * .46)); bh = Math.round(bw * 4 / 3); }
-    else { bw = Math.round(Math.min(B0.h * .62, B0.w * .3)); bh = Math.round(Math.min(B0.h - 4, bw * 4 / 3)); tw = Math.round(Math.min((B0.w - bw - 40) / 8 - 6, 120)); th = Math.round(tw * 4 / 3); }
-    const cls = ons.map(k => `<button class="hcb${k === s.cls ? ' on' : ''}" data-q="cls" data-k="${k}" style="width:${tw}px"><img src="${HERO.card(QD.CLS[k].hero, tw, th)}" alt="" style="height:${th}px"><b>${QD.CLS[k].n}</b></button>`).join('');
+    const H = QD.HP[s.cls], d = curDeck(), td = s.day === S.day ? s.dw : 0, T = V.tall, gap = T ? 12 : 8;
+    const tw = Math.floor(Math.min(T ? 100 : 46, (V.w - gap * 7) / 8)), th = Math.round(tw * 4 / 3), rowH = th + (T ? 26 : 16);
+    const ph = V.h - rowH - (T ? 18 : 8), pw = Math.round(Math.min(ph * .75, V.w * (T ? .44 : V.w < 600 ? .28 : .34))), ph2 = Math.round(pw * 4 / 3);
+    const cls = ons.map(k => `<button class="hxc${k === s.cls ? ' on' : ''}" data-q="cls" data-k="${k}" style="width:${tw}px"><img src="${HERO.card(QD.CLS[k].hero, tw, th)}" alt="" style="height:${th}px"><b>${QD.CLS[k].n}</b></button>`).join('');
     const decks = deckList(s.cls).map(x => `<button class="hb${x.id === d.id ? ' on' : ''}" data-q="deck" data-k="${x.id}">${x.n}</button>`).join('') + `<button class="hb" data-q="build" data-k="${d.id === 'starter' ? '' : d.id}">${d.id === 'starter' ? '＋组一副' : '改这副'}</button>`;
-    const aw = H.aw.map(u => `<div class="haw"><img src="${BOART.seal(u[0].slice(0, 2), 44, '#b3301f', -.06)}" alt=""><span><b>${u[0]}</b><small>${u[1]}</small></span></div>`).join('');
-    const BIG = `<div class="hbig" style="width:${bw}px;height:${bh}px"><img src="${HERO.card(QD.CLS[s.cls].hero, bw, bh)}" alt=""><div class="hbn2"><b>${QD.CLS[s.cls].hn}</b><small>${QD.CLS[s.cls].n}</small></div><img class="hsl" src="${BOART.seal(QD.CLS[s.cls].n.slice(0, 2), 46, '#b3301f', .06)}" alt=""></div>
-      `, INF = `<div class="hpan hinfo"><p class="hd">${QD.CLS[s.cls].d || ''}</p>
-          <div class="hpw"><img src="${BOART.seal(H.pw[0][0], 44, '#2a1f17', 0)}" alt=""><span><b>主将技「${H.pw[0]}」<i class="c">${H.pw[1]} 符力</i></b><small>${H.pw[3]}</small></span></div>
-          <div class="hawt">觉醒 <small>第 6 回合起，二选一，一局一次</small></div><div class="haws">${aw}</div></div>
-        <div class="hpan hgo2"><div class="hgol"><div class="hrow"><span class="hl">牌组</span><div class="seg hdk">${decks}</div></div>
-          <div class="hrow"><span class="hl">对手</span><span class="seg">${[[1, '新手'], [2, '熟手'], [3, '高手']].map(([v, n]) => `<button class="hb${(s.lv || 2) === v ? ' on' : ''}" data-q="lv" data-k="${v}">${n}</button>`).join('')}</span></div></div>
-            <div class="hgob"><button class="hgo" data-q="spar"><b>对练</b><small>赢一局 ${cur(25)}${td < 3 ? `，今天头三胜 ${cur(50)}（${td}/3）` : ''}</small></button>
-            <button class="hgo red" data-q="ladder"><b>天梯</b><small>${rkName(rk().r)} ${rk().r ? '★'.repeat(rk().st) + '☆'.repeat(3 - rk().st) : ''}</small></button></div></div>`;
-    if (tall) return `<div class="hfight tall"><div class="hcls">${cls}</div><div class="hfrow">${BIG}<div class="hfr">${INF}</div></div></div>`;
-    return `<div class="hfight">${BIG}<div class="hfr"><div class="hcls">${cls}</div>${INF}</div></div>`;
+    const aw = H.aw.map(u => `<div class="hxaw"><img src="${BOART.seal(u[0].slice(0, 2), 48, '#b3301f', -.06)}" alt=""><span><b>${u[0]}</b><small>${u[1]}</small></span></div>`).join('');
+    return `<div class="hxf">
+      <div class="hxcls" style="height:${rowH}px">${cls}</div>
+      <div class="hxfb">
+        <div class="hxp" style="width:${pw}px;height:${ph2}px"><img src="${HERO.card(QD.CLS[s.cls].hero, pw, ph2)}" alt=""><div class="hxpn"><b>${QD.CLS[s.cls].hn}</b><small>${QD.CLS[s.cls].n} · ${QD.CLS[s.cls].d || ''}</small></div><img class="hxps" src="${BOART.seal(QD.CLS[s.cls].n.slice(0, 2), 52, '#b3301f', .06)}" alt=""></div>
+        <div class="hxr">
+          <div class="hxcard hxinfo">
+            <div class="hxpw"><img src="${BOART.seal(H.pw[0][0], 48, '#2a1f17', 0)}" alt=""><span><b>主将技「${H.pw[0]}」<i>${H.pw[1]} 符力</i></b><small>${H.pw[3]}</small></span></div>
+            <div class="hxawt"><b>觉醒</b><small>第 6 回合起，二选一，一局一次</small></div><div class="hxaws">${aw}</div></div>
+          <div class="hxcard hxgo">
+            <div class="hxsel"><div class="hxrow"><span class="hl">牌组</span><div class="hxseg">${decks}</div></div>
+              <div class="hxrow"><span class="hl">对手</span><div class="hxseg">${[[1, '新手'], [2, '熟手'], [3, '高手']].map(([v, n]) => `<button class="hb${(s.lv || 2) === v ? ' on' : ''}" data-q="lv" data-k="${v}">${n}</button>`).join('')}</div></div></div>
+            <div class="hxbtn"><button class="hgo" data-q="spar"><b>对练</b><small>赢一局 ${cur(25)}${td < 3 ? ` · 今天头三胜 ${cur(50)}` : ''}</small></button>
+              <button class="hgo red" data-q="ladder"><b>天梯</b><small>${rkName(rk().r)} ${rk().r ? '★'.repeat(rk().st) + '☆'.repeat(3 - rk().st) : ''}</small></button></div></div>
+        </div></div></div>`;
   }
-  // 冒险：十五章，每章一幅画（这一章的山水 + 首领）
+  // 冒险：十五章，每章一幅画（这一章的山水 + 首领），往右滑
   function hallAdv() {
-    const s = st(), B0 = HB(), ch = B0.h - 46, cw = Math.round(Math.min(ch * .5, 250)), ah = Math.round(Math.max(ch * .42, ch - 178));
+    const s = st(), T = V.tall, ch = V.h - (T ? 50 : 34), cw = Math.round(ch * (T ? .44 : .5)), ah = Math.round(ch - (T ? 246 : 170));
     const L = QD.ADV.map((A, i) => { const ok = i <= s.adv, done = i < s.adv, b = QD.BOSS[A.boss], F = QD.FIELD[A.ci];
-      return `<div class="hav${ok ? '' : ' no'}${done ? ' done' : ''}" style="width:${cw}px"><div class="hava" style="height:${ah}px"><img src="${BOART.bossArt(A.boss, A.ci, cw - 12, ah)}" alt=""><img class="hcn3" src="${BOART.seal(CH3[A.ci].n.length > 3 ? CH3[A.ci].n.slice(0, 4) : CH3[A.ci].n.slice(0, 2), 44, done ? '#4a5a4a' : '#b3301f', -.06)}" alt="">${done ? `<img class="hdone" src="${BOART.seal('已过', 40, '#2a5a4a', .1)}" alt="">` : ''}</div>
-        <b>${CH3[A.ci].n}</b><small class="hbn">${BK[A.boss].n} · ${b.hp} 血 · 主将技「${b.pw[0]}」</small><small class="fl"><i>地利</i>${F.n}</small><small class="fd">${F.d}</small><small class="rw">${done ? '再打不再给奖励' : `首通：卡包 ×1、${cur(advBei(i))}`}</small><button class="hb${ok ? ' red' : ''}" data-q="adv" data-i="${i}" ${ok ? '' : 'disabled'}>${ok ? (done ? '再打' : '挑战') : '未开'}</button></div>`; }).join('');
-    return `<div class="hpan wide"><div class="htt">山海冒险 <small>${s.adv}/${QD.ADV.length} · 往右滑看后面的章</small></div><div class="havs">${L}</div></div>`;
+      return `<div class="hxa${ok ? '' : ' no'}${done ? ' done' : ''}" style="width:${cw}px;height:${ch}px"><div class="hxaa" style="height:${ah}px"><img src="${BOART.bossArt(A.boss, A.ci, cw - 2, ah)}" alt=""><img class="hxan" src="${BOART.seal(CH3[A.ci].n.length > 3 ? CH3[A.ci].n.slice(0, 4) : CH3[A.ci].n.slice(0, 2), T ? 54 : 42, done ? '#4a5a4a' : '#b3301f', -.06)}" alt="">${done ? `<img class="hxad" src="${BOART.seal('已过', T ? 50 : 38, '#2a5a4a', .1)}" alt="">` : ''}</div>
+        <div class="hxat"><b>${CH3[A.ci].n}</b><small class="hxbn">${BK[A.boss].n} · ${b.hp} 血 · 主将技「${b.pw[0]}」</small><small class="hxfl"><i>地利</i>${F.n}</small><small class="hxfd">${F.d}</small><small class="hxrw">${done ? '再打不再给奖励' : `首通：卡包 ×1、${cur(advBei(i))}`}</small><button class="hb${ok ? ' red' : ''}" data-q="adv" data-i="${i}" ${ok ? '' : 'disabled'}>${ok ? (done ? '再打' : '挑战') : '未开'}</button></div></div>`; }).join('');
+    return `<div class="hxv">${ttl('山海冒险', `${s.adv}/${QD.ADV.length} 章 · 往右滑看后面的章`)}<div class="hxas">${L}</div></div>`;
   }
   const advBei = i => 60 + i * 20;
-  // 玩法：每样一幅画
+  // 玩法：左边今日任务，右边四块（天梯、竞技、乱斗、残局），每块一幅画
+  let MV = null;
   function hallModes() {
-    const s = st(), A = s.arena, b = QD.brawlToday(dayN()), solved = s.puz || {}, ns = QD.PUZ.filter((_, i) => solved[i]).length, bw = s.bday === S.day, B0 = HB(), iw = Math.round((B0.w - 40) / 2), ih = Math.round(Math.min((B0.h - 40) / 2 * .5, iw * .42));
-    const pic = (k, o) => `<img class="hmi" src="${SCN3.url(k, iw, ih, o || {})}" alt="" style="height:${ih}px">`;
-    const qs = quests().map(q => `<div class="hq${q.done ? ' done' : ''}"><span>${qText(q)}</span><i style="--p:${q.p / q.n * 100}%"></i><em>${q.done ? '✓' : q.p + '/' + q.n}</em></div>`).join('');
-    const ar = !A ? `<small>三选一抓满 30 张（用所有的牌），打到 7 胜或 3 负。进场 ${cur(150)}，每胜 ${cur(30)}，结束送卡包。</small><button class="hb red" data-q="arena">进场</button>`
-      : A.deck.length < 30 ? `<small>${A.cls ? QD.CLS[A.cls].n + ' · 已抓 ' + A.deck.length + '/30' : '还没挑职业'}</small><button class="hb red" data-q="arena">接着抓牌</button>`
-      : `<small>${QD.CLS[A.cls].n} · ${A.w} 胜 ${A.l} 负</small><span class="hbb"><button class="hb" data-q="adeck">看牌组</button><button class="hb red" data-q="aplay">开打</button></span>`;
-    return `<div class="hpan wide hmods">
-      <div class="hmo">${pic('bounty', { ks: ['jiuwei', 'bifang', 'kui'], done: quests().map(q => q.done ? 1 : 0) })}<b>今日任务 <small>每条 ${cur(60)}</small></b>${qs}</div>
-      <div class="hmo">${pic('tower', { p: (10 - rk().r) / 10 })}<b>天梯 <small>${rkName(rk().r)} ${rk().r ? '★'.repeat(rk().st) + '☆'.repeat(3 - rk().st) : ''}</small></b><small>赢一局一颗星、${cur(30)}，三颗星满了再赢升一品；第一次到某一品送一包。</small><button class="hb red" data-q="ladder">开打</button></div>
-      <div class="hmo">${pic('arena')}<b>竞技</b>${ar}</div>
-      <div class="hmo">${pic('rogue', { n: 3 })}<b>乱斗 <small>今天：${b.n}</small></b><small>${b.d}${bw ? '（今天的首胜领过了）' : '　今天首胜送一包'}</small><button class="hb red" data-q="brawl">开打</button></div>
-      <div class="hmo col">${pic('duel')}<b>残局 <small>${ns}/${QD.PUZ.length} · 这一回合要打死对面，第一次解出 ${cur(60)}</small></b><div class="hpz">${QD.PUZ.map((P, i) => `<button class="hb${solved[i] ? ' on' : ''}" data-q="puz" data-i="${i}">${solved[i] ? '✓ ' : ''}${P.n}</button>`).join('')}</div></div></div>`;
+    const s = st(); if (MV === 'puz') return hallPuz();
+    const A = s.arena, b = QD.brawlToday(dayN()), solved = s.puz || {}, ns = QD.PUZ.filter((_, i) => solved[i]).length, bw = s.bday === S.day, T = V.tall;
+    const bh = V.h - (T ? 50 : 34), qw = T ? 280 : 196, mw = Math.floor((V.w - qw - (T ? 28 : 18)) / 2), mh = Math.floor((bh - (T ? 14 : 8)) / 2), ih = Math.round(mh * (T ? .5 : .44));
+    const pic = (k, w, h, o) => `<img class="hxmi" src="${SCN3.url(k, w, h, o || {})}" alt="" style="height:${h}px">`;
+    const qs = quests().map(q => `<div class="hxq${q.done ? ' done' : ''}"><span>${qText(q)}</span><span class="hxqb"><i style="--p:${q.p / q.n * 100}%"></i><em>${q.done ? '✓' : q.p + '/' + q.n}</em></span></div>`).join('');
+    const ar = !A ? [`三选一抓满 30 张，打到 7 胜或 3 负。进场 ${cur(150)}，每胜 ${cur(30)}，结束送卡包。`, '<button class="hb red" data-q="arena">进场</button>']
+      : A.deck.length < 30 ? [`${A.cls ? QD.CLS[A.cls].n + ' · 已抓 ' + A.deck.length + '/30' : '还没挑职业'}`, '<button class="hb red" data-q="arena">接着抓牌</button>']
+      : [`${QD.CLS[A.cls].n} · ${A.w} 胜 ${A.l} 负`, '<button class="hb" data-q="adeck">看牌组</button><button class="hb red" data-q="aplay">开打</button>'];
+    const box = (k, o, t, sub, txt, btn) => `<div class="hxm" style="width:${mw}px;height:${mh}px">${pic(k, mw, ih, o)}<div class="hxmt"><div class="hxmh"><b>${t}${sub ? ` <small>${sub}</small>` : ''}</b><span class="hxmb">${btn}</span></div><p>${txt}</p></div></div>`;
+    return `<div class="hxv">${ttl('玩法', '每天的任务，和四种打法')}<div class="hxmods" style="height:${bh}px">
+      <div class="hxcard hxquest" style="width:${qw}px">${pic('bounty', qw, Math.round(bh * .36), { ks: ['jiuwei', 'bifang', 'kui'], done: quests().map(q => q.done ? 1 : 0) })}<div class="hxqt"><b>今日任务</b><small>每条 ${cur(60)}，做满自动给</small></div>${qs}</div>
+      <div class="hxmg">${box('tower', { p: (10 - rk().r) / 10 }, '天梯', `${rkName(rk().r)} ${rk().r ? '★'.repeat(rk().st) + '☆'.repeat(3 - rk().st) : ''}`, `赢一局一颗星、${cur(30)}；三颗星满了再赢升一品，第一次到某一品送一包。`, '<button class="hb red" data-q="ladder">开打</button>')}
+        ${box('arena', {}, '竞技', A ? '进行中' : '', ar[0], ar[1])}
+        ${box('rogue', { n: 3 }, '乱斗', '今天：' + b.n, b.d + (bw ? '（今天的首胜领过了）' : ' 今天首胜送一包。'), '<button class="hb red" data-q="brawl">开打</button>')}
+        ${box('duel', {}, '残局', `${ns}/${QD.PUZ.length}`, `摆好的一盘：这一回合要打死对面。第一次解出 ${cur(60)}。`, '<button class="hb red" data-q="mv" data-k="puz">挑一局</button>')}</div></div></div>`;
+  }
+  function hallPuz() {
+    const s = st(), solved = s.puz || {}, T = V.tall, n = QD.PUZ.length, cols = T ? 3 : 3, rows = Math.ceil(n / cols), bh = V.h - (T ? 50 : 34), gw = T ? 12 : 8, cw = Math.floor((V.w - gw * (cols - 1)) / cols), chh = Math.floor((bh - gw * (rows - 1)) / rows), D = Math.min(chh - 12, T ? 120 : 64);
+    const L = QD.PUZ.map((P, i) => `<button class="hxz${solved[i] ? ' ok' : ''}" data-q="puz" data-i="${i}" style="width:${cw}px;height:${chh}px"><img src="${BOART.hero(QD.CLS[P.cls].hero, D)}" alt="" style="width:${D}px;height:${D}px"><span><b>${P.n}</b><small>${QD.CLS[P.cls].n} 对 ${QD.CLS[P.foe].n} · 对面 ${P.hp[1]} 血</small><small class="tp">${P.tip}</small></span>${solved[i] ? `<img class="hxzs" src="${BOART.seal('解', T ? 44 : 32, '#2a5a4a', .08)}" alt="">` : ''}</button>`).join('');
+    return `<div class="hxv">${ttl('残局', `${QD.PUZ.filter((_, i) => solved[i]).length}/${n} · 这一回合要把对面打死`, '<button class="hb" data-q="mv" data-k="">← 返回</button>')}<div class="hxzs0" style="height:${bh}px">${L}</div></div>`;
   }
   // 收藏：八个职业的像 + 公共；点一个看这一类的牌
   let COLC = null;
   function hallCol() {
-    const s = st(), P = packPool(), tot = P.length, got = P.filter(c => have(c.k)).length, B0 = HB();
+    const s = st(), P = packPool(), tot = P.length, got = P.filter(c => have(c.k)).length, T = V.tall;
     if (COLC) return colView(COLC);
-    const tw = Math.round(Math.min((B0.w - 40) / 5 - 10, (B0.h - 80) / 2 * .75)), th = Math.round(tw * 4 / 3);
+    const bh = V.h - (T ? 50 : 34), gw = T ? 14 : 8, meta = T ? 46 : 34, tw0 = Math.floor((V.w - gw * 4) / 5), th0 = Math.floor((bh - gw - meta * 2) / 2) - 4, tw = Math.min(tw0, Math.floor(th0 * .75)), th = Math.round(tw * 4 / 3);
     const tile = cl => { const L = P.filter(c => c.cls === cl), n = L.filter(c => have(c.k)).length, D = cl === 'n' ? [] : s.decks.filter(d => d.cls === cl);
-      const img = cl === 'n' ? `<span class="hcnn" style="height:${th}px">${L.slice(0, 3).map((c, i) => cardHTML(c.k, Math.round(tw * .62), { style: `;position:absolute;left:${8 + i * tw * .14}px;top:${10 + i * 8}px;transform:rotate(${(i - 1) * 8}deg)` })).join('')}</span>` : `<img src="${HERO.card(QD.CLS[cl].hero, tw, th)}" alt="" style="height:${th}px">`;
-      return `<button class="hct" data-q="colc" data-k="${cl}" style="width:${tw}px">${img}<b>${cl === 'n' ? '公共' : QD.CLS[cl].n}</b><span class="hcp"><i style="--p:${n / L.length * 100}%"></i><em>${n}/${L.length}</em></span>${D.length ? `<small>${D.length} 副牌组</small>` : ''}</button>`; };
-    return `<div class="hpan wide"><div class="htt">收藏 <small>${got}/${tot} 种 · 点一个职业看它的牌、组牌 · 墨 ${s.mo}</small></div><div class="hcts">${ON().concat(['n']).map(tile).join('')}</div></div>`;
+      const img = cl === 'n' ? `<span class="hxcn" style="height:${th}px">${L.slice(0, 3).map((c, i) => cardHTML(c.k, Math.round(tw * .66), { style: `;position:absolute;left:${Math.round(tw * .04 + i * tw * .13)}px;top:${Math.round(th * .06 + i * th * .04)}px;transform:rotate(${(i - 1) * 8}deg)` })).join('')}</span>` : `<img src="${HERO.card(QD.CLS[cl].hero, tw, th)}" alt="" style="height:${th}px">`;
+      return `<button class="hxt2" data-q="colc" data-k="${cl}" style="width:${tw}px">${img}<b>${cl === 'n' ? '公共' : QD.CLS[cl].n}${D.length ? `<i>${D.length} 副</i>` : ''}</b><span class="hxpg"><i style="--p:${n / L.length * 100}%"></i><em>${n}/${L.length}</em></span></button>`; };
+    const all = ON().concat(['n']);
+    return `<div class="hxv">${ttl('收藏', `${got}/${tot} 种 · 点一个职业看它的牌、组牌`, `墨 ${s.mo}`)}<div class="hxcols" style="height:${bh}px;--g:${gw}px"><div class="hxcr">${all.slice(0, 5).map(tile).join('')}</div><div class="hxcr">${all.slice(5).map(tile).join('')}</div></div></div>`;
   }
   function colView(cl) {
-    const s = st(), L = packPool().filter(c => c.cls === cl).sort((a, b) => a.cost - b.cost || (a.k < b.k ? -1 : 1)), B0 = HB(), cw = Math.round(Math.max(92, Math.min(130, B0.h * .26)));
+    const s = st(), L = packPool().filter(c => c.cls === cl).sort((a, b) => a.cost - b.cost || (a.k < b.k ? -1 : 1)), T = V.tall, per = T ? 6 : 5, gw = T ? 12 : 8, cw = Math.floor((V.w - 14 - gw * (per - 1)) / per), bh = V.h - (T ? 50 : 34);
     const D = cl === 'n' ? [] : s.decks.filter(d => d.cls === cl);
-    const grid = L.map(c => { const n = have(c.k); return `<div class="hcc${n ? '' : ' no'}">${cardHTML(c.k, cw)}<em>${n ? '×' + n : `合成 ${CRAFT[c.rar]} 墨`}</em></div>`; }).join('');
-    return `<div class="hpan wide"><div class="htt"><button class="hb" data-q="colc" data-k="">← 返回</button> ${cl === 'n' ? '公共牌' : QD.CLS[cl].n + '的牌'} <small>${L.filter(c => have(c.k)).length}/${L.length} · 灰着的还没有：开包，或者在组牌时用墨合成</small>${cl === 'n' ? '' : `<span class="hcd">${D.map(d => `<button class="hb" data-q="edeck" data-k="${d.id}">${d.n}</button>`).join('')}<button class="hb red" data-q="newdeck" data-k="${cl}">＋组一副</button></span>`}</div><div class="hccs" style="--cw:${cw}px">${grid}</div></div>`;
+    const grid = L.map(c => { const n = have(c.k); return `<div class="hxcc${n ? '' : ' no'}" style="width:${cw}px">${cardHTML(c.k, cw)}<em>${n ? '×' + n : `合成 ${CRAFT[c.rar]} 墨`}</em></div>`; }).join('');
+    const right = `<button class="hb" data-q="colc" data-k="">← 返回</button>${cl === 'n' ? '' : D.map(d => `<button class="hb" data-q="edeck" data-k="${d.id}">${d.n}</button>`).join('') + `<button class="hb red" data-q="newdeck" data-k="${cl}">＋组一副</button>`}`;
+    return `<div class="hxv">${ttl(cl === 'n' ? '公共牌' : QD.CLS[cl].n + '的牌', `${L.filter(c => have(c.k)).length}/${L.length} · 灰着的还没有：开包，或者组牌时用墨合成`, right)}<div class="hxccs" style="height:${bh}px;--g:${gw}px">${grid}</div></div>`;
   }
-  // 卡包：买、开
+  // 卡包：左边一个大包，右边说明和按钮
   function hallPack() {
-    const s = st();
-    return `<div class="hpan hpk"><img class="hpimg" src="${BOART.pack(120, 168)}" alt="山海卡包"><div class="hpt"><b>山海卡包 <small>×${s.packs}</small></b>
-      <p>一包五张，至少一张稀有以上。<br>出牌机会：普通 72% · 稀有 21% · 史诗 5.5% · 传说 1.5%。<br>有了的传说不会再开出来；三十包没出传说，下一包必出（还差 ${30 - (s.pity || 0)} 包）。</p>
-      <div class="hpb"><button class="hgo red" data-q="popen" ${s.packs ? '' : 'disabled'}><b>开一包</b><small>还有 ${s.packs} 包</small></button><button class="hgo" data-q="pbuy" data-n="1" ${s.bei >= PACK_PRICE ? '' : 'disabled'}><b>买一包</b><small>${cur(PACK_PRICE)}</small></button><button class="hgo" data-q="pbuy" data-n="5" ${s.bei >= PACK_PRICE * 5 ? '' : 'disabled'}><b>买五包</b><small>${cur(PACK_PRICE * 5)}</small></button></div>
-      <small class="hph">贝从哪来：对练、天梯、冒险首通、每日任务、竞技、残局。卡包还能从冒险首通、天梯升品、乱斗首胜、竞技里拿。</small></div></div>`;
+    const s = st(), T = V.tall, bh = V.h - (T ? 50 : 34), ph = Math.round(bh * (T ? .8 : .9)), pw = Math.round(ph * .7);
+    return `<div class="hxv">${ttl('卡包', `一包五张 · 现在有 ${s.packs} 包`)}<div class="hxpk" style="height:${bh}px">
+      <div class="hxpi" style="width:${pw}px;height:${ph}px"><img src="${BOART.pack(pw, ph)}" alt="山海卡包">${s.packs ? `<i>×${s.packs}</i>` : ''}</div>
+      <div class="hxcard hxpt"><b>山海卡包</b>
+        <p>一包五张，至少一张稀有以上。</p>
+        <div class="hxodds"><span style="--c:${RARC[0]}"><b>普通</b>72%</span><span style="--c:${RARC[1]}"><b>稀有</b>21%</span><span style="--c:${RARC[2]}"><b>史诗</b>5.5%</span><span style="--c:${RARC[3]}"><b>传说</b>1.5%</span></div>
+        <p>有了的传说不会再开出来；三十包没出传说，下一包必出（还差 ${30 - (s.pity || 0)} 包）。</p>
+        <div class="hxpb"><button class="hgo red" data-q="popen" ${s.packs ? '' : 'disabled'}><b>开一包</b><small>还有 ${s.packs} 包</small></button><button class="hgo" data-q="pbuy" data-n="1" ${s.bei >= PACK_PRICE ? '' : 'disabled'}><b>买一包</b><small>${cur(PACK_PRICE)}</small></button><button class="hgo" data-q="pbuy" data-n="5" ${s.bei >= PACK_PRICE * 5 ? '' : 'disabled'}><b>买五包</b><small>${cur(PACK_PRICE * 5)}</small></button></div>
+        <small class="hxph">贝从哪来：对练、天梯、冒险首通、每日任务、竞技、残局。卡包还能从冒险首通、天梯升品、乱斗首胜、竞技里拿。</small></div></div></div>`;
   }
   // 开包：五张扣着，点一张翻一张（扣着的背面按品级发光）
   function packOpenHTML() {
-    const w = Math.round(Math.min(STH * .4, (STW - 260) / 5.4, 128)), all = PK.op.every(x => x);
+    const T = V.tall, w = Math.floor(Math.min((V.w - 4 * (T ? 18 : 12)) / 5, (V.h - (T ? 140 : 90)) / 1.4, T ? 170 : 116)), all = PK.op.every(x => x);
     const cards = PK.L.map((c, i) => PK.op[i] ? `<div class="hpc op">${cardHTML(c.k, w)}${c.fresh ? '<i class="hnew">新</i>' : ''}${c.melt ? `<i class="hmelt">化墨 +${c.melt}</i>` : ''}<small style="color:${RARC[C(c.k).rar]}">${RARN[C(c.k).rar]}</small></div>`
       : `<button class="hpc bk r${C(c.k).rar}" data-q="pflip" data-i="${i}" style="width:${w}px;height:${Math.round(w * 1.4)}px"><i></i></button>`).join('');
-    return `<div class="hpo"><div class="hpr">${cards}</div><div class="hpb">${all ? `${st().packs ? '<button class="hgo red" data-q="popen"><b>再开一包</b></button>' : ''}<button class="hgo" data-q="pdone"><b>收好</b></button>` : '<button class="hgo" data-q="pall"><b>全部翻开</b></button>'}</div></div>`;
+    return `<div class="hpo hxpo" style="height:${V.h}px"><div class="hpr">${cards}</div><div class="hpb">${all ? `${st().packs ? '<button class="hgo red" data-q="popen"><b>再开一包</b></button>' : ''}<button class="hgo" data-q="pdone"><b>收好</b></button>` : '<button class="hgo" data-q="pall"><b>全部翻开</b></button>'}</div></div>`;
   }
 
   const dayN = () => { const d = S.day; return typeof d === 'number' ? d : String(d).split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7); };
@@ -711,13 +732,14 @@ const QDUI = (() => {
     if (k === 'cls') { s.cls = d.k; s.deck = 'starter'; save3(); return drawHall(); }
     if (k === 'deck') { s.deck = d.k; save3(); return drawHall(); }
     if (k === 'lv') { s.lv = +d.k; save3(); return drawHall(); }
-    if (k === 'ht') { HT = d.k; PK = null; COLC = null; return drawHall(); }
+    if (k === 'ht') { HT = d.k; PK = null; COLC = null; MV = null; return drawHall(); }
     if (k === 'exit') return exit();
     if (k === 'pbuy') { const n = +d.n || 1; if (s.bei < PACK_PRICE * n) return toast(`贝不够：要 ${PACK_PRICE * n}，现在 ${s.bei}`); s.bei -= PACK_PRICE * n; s.packs += n; save3(); SND && SND.play && SND.play('coin'); toast(`买了 ${n} 包`); return drawHall(); }
     if (k === 'popen') { if (!s.packs) return toast('没有卡包了'); openPack(); SND && SND.play && SND.play('flip'); return drawHall(); }
     if (k === 'pflip' && PK) { const i = +d.i; PK.op[i] = 1; const c = C(PK.L[i].k); SND && SND.play && SND.play(c.rar >= 2 ? 'lv' : 'flip'); drawHall(); if (c.rar === 3) banner('传说', QD.nameOf(PK.L[i].k)); return; }
     if (k === 'pall' && PK) { PK.op = PK.op.map(() => 1); SND && SND.play && SND.play('flip'); drawHall(); const lg = PK.L.find(x => C(x.k).rar === 3); if (lg) banner('传说', QD.nameOf(lg.k)); return; }
     if (k === 'pdone') { PK = null; return drawHall(); }
+    if (k === 'mv') { MV = d.k || null; return drawHall(); }
     if (k === 'colc') { COLC = d.k || null; return drawHall(); }
     if (k === 'newdeck') { s.cls = d.k; save3(); return openBuild(''); }
     if (k === 'edeck') return openBuild(d.k);

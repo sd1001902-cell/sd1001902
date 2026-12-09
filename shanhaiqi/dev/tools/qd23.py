@@ -69,6 +69,6 @@ async def main():
         await tap('[data-q=quit]'); await tap('[data-q=quit]'); await pg.wait_for_timeout(600)
         print('认输后：', await pg.evaluate("QDUI.G.over"), await pg.evaluate("!!document.querySelector('.qres')"))
         await tap('.qres [data-q=back]'); await pg.wait_for_timeout(500)
-        print('回到大厅：', await pg.evaluate("!!document.querySelector('.hav') && !!document.querySelector('#qd.on')"), '贝', await pg.evaluate('S.qd.bei'))
+        print('回到大厅：', await pg.evaluate("!!document.querySelector('.hxa') && !!document.querySelector('#qd.on')"), '贝', await pg.evaluate('S.qd.bei'))
         print('\n'.join(errs[:6]) or 'no errors'); await b.close()
 asyncio.run(main())
