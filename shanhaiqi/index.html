@@ -9719,7 +9719,7 @@ const QDUI = (() => {
   }
   function handHTML() {
     const P = G.P[0], n = P.hand.length, cw = LAY.hw, span = Math.min(LAY.PW * .62, Math.max(cw, n * cw * .74)), step = n > 1 ? (span - cw) / (n - 1) : 0, x0 = LAY.cx - span / 2;
-    return P.hand.map((k, i) => { const c = C(k), ok = canIn() && QD.canPlay(G, i), sel = SEL && SEL.i === i && !SEL.drag || INFO && INFO.hand === i && !canIn(), t = n > 1 ? i / (n - 1) - .5 : 0, rot = sel ? 0 : t * Math.min(16, 4 * n), dy = Math.round(t * t * 18 + (sel ? -LAY.HV * .38 : 0));
+    return P.hand.map((k, i) => { const c = C(k), ok = canIn() && QD.canPlay(G, i), sel = SEL && SEL.i === i && !SEL.drag || INFO && INFO.hand === i && !canIn(), t = n > 1 ? i / (n - 1) - .5 : 0, rot = sel ? 0 : t * Math.min(16, 4 * n), dy = Math.round(t * t * 18 + (sel && !(SEL && /^(tg|placeTg)$/.test(SEL.kind)) ? -LAY.HV * .38 : 0));
       return cardHTML(k, cw, { tag: 'button', cls: `${ok ? ' ok' : ''}${sel ? ' sel' : ''}${SEL && SEL.drag && SEL.i === i ? ' gone' : ''}${c.lian && P.played > 0 && ok ? ' lian' : ''}`, attrs: `data-q="card" data-i="${i}"`, cost: QD.costOf(G, 0, k), style: `;left:${Math.round(x0 + i * step)}px;top:${LAY.H - LAY.HV + dy}px;transform:rotate(${rot.toFixed(1)}deg);z-index:${sel ? 30 : 10 + i}` }); }).join('');
   }
   const heroFan = s => { const P = G.P[s]; return BOART.hero(P.hero, LAY.HD, P.cls === 'boss'); };
@@ -9772,7 +9772,7 @@ const QDUI = (() => {
         <h5>觉醒 <small>${P.aw ? '已放：' + P.awn : left <= 0 ? '现在就能放（一局一次，二选一）' : `第 ${at} 回合能放（还差 ${left} 回合）`}${!P.aw && P.merit ? ` · 战功 ${P.merit}/4` : ''}</small></h5>${aw}
         ${!P.aw ? '<small>战功：你的随从每打倒对面两只随从，觉醒提前一回合，最早第 4 回合。</small>' : ''}
         ${P.sun ? `<p><b>日 ${P.sun}/9</b>每三个日，法术多打 1。</p>` : ''}${(P.traps || []).length ? `<p><b>扣着 ${P.traps.length} 个伏</b>${s === 0 ? P.traps.map(QD.nameOf).join('、') : '对面做了某件事才会翻开。'}</p>` : ''}${P.weapon ? `<p><b>${QD.nameOf(P.weapon.cid)}</b>兵刃 ${P.weapon.atk} 攻，还能打 ${P.weapon.dur} 下。${C(P.weapon.cid).txt || ''}</p>` : ''}</div></div>`; }
-    const c = C(INFO.k), m = INFO.u && QD.byUid(G, INFO.u);
+    if (!INFO.k || !C(INFO.k)) return ''; const c = C(INFO.k), m = INFO.u && QD.byUid(G, INFO.u);
     const sts = m ? Object.keys(STN).filter(k => m.st[k]).map(k => STN[k][0] + (k === 'burn' || k === 'psn' ? ' ' + m.st[k] + ' 层' : '')).join('、') : '';
     return `<div class="qzoom" data-q="zx" style="${side}">${cardHTML(INFO.k, zw)}${m ? `<p class="qzs">现在 ${QD.atkOf(G, m)} 攻 ${m.hp} 血${sts ? ' · ' + sts : ''}${m.sil ? ' · 被沉默' : ''}</p>` : ''}</div>`;
   }
@@ -10214,7 +10214,7 @@ const QDUI = (() => {
     if (k === 'end' && MODE && MODE.kind === 'puzzle') { G.over = 1; draw(); return finish(); }
     if (k === 'end') { SEL = null; INFO = null; return step({ t: 'end' }).then(() => { if (G && G.cur === 1) aiTurn(); }); }
     if (k === 'card') {
-      const i = +d.i, cid = G.P[0].hand[i], c = C(cid); INFO = { k: cid };
+      const i = +d.i, cid = G.P[0].hand[i], c = C(cid); if (!cid || !c) { SEL = null; return draw(); } INFO = { k: cid };
       if (SEL && SEL.i === i) { const s0 = SEL; SEL = null; if (s0.kind === 'cast' && QD.canPlay(G, i)) return step({ t: 'play', i }); return draw(); }
       if (!QD.canPlay(G, i)) { SEL = null; draw(); return whyNot(i); }
       SEL = c.kind === 'm' ? { kind: 'place', i } : c.tgt ? { kind: 'tg', i } : { kind: 'cast', i }; return draw();
