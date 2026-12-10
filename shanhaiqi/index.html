@@ -10033,7 +10033,7 @@ const QDUI = (() => {
     if (!G) return Promise.resolve(); if (BUSY && !(G.cur === 0 && canIn())) return Promise.resolve();
     const me = G.cur === 0; SEL = null; G.ev = []; QD.act(G, a); const evs = G.ev; G.ev = []; if (me && a.t === 'end') ENDQ = true;
     const pr = new Promise(r => EVQ.push([evs, r, me]));
-    if (BUSY) { draw([5, 6]); return pr; }
+    if (BUSY) { draw([4, 5, 6]); return pr; }
     runQ(); return pr;
   }
   async function runQ() {
@@ -10179,10 +10179,12 @@ const QDUI = (() => {
   });
   document.addEventListener('pointermove', e => { if (!DR || e.pointerId !== DR.id) return; if (!DR.on && Math.hypot(e.clientX - DR.x0, e.clientY - DR.y0) < 15) return; if (!DR.on) dragStart(); dragMove(e); if (e.cancelable) e.preventDefault(); }, { passive: false });
   let PRESS = null; const unpress = () => { if (PRESS) { PRESS.classList.remove('press'); PRESS = null; } };
-  document.addEventListener('pointerup', e => { unpress(); if (!DR || e.pointerId !== DR.id) return; const d = DR; DR = null; if (!d.on) return; NOCLICK = Date.now(); dragEnd(d); });
+  // 拖完松手的这一下不能再当成「点」：不然会把起手那张牌（或那只随从）又点一下，选中别的东西，下一步就失灵
+  let DRAGUP = null;
+  document.addEventListener('pointerup', e => { unpress(); if (!DR || e.pointerId !== DR.id) return; const d = DR; DR = null; if (!d.on) return; DRAGUP = e; NOCLICK = Date.now(); dragEnd(d); });
   document.addEventListener('pointercancel', () => { unpress(); if (DR && DR.on) { DR = null; dragClear(); SEL = null; draw(); } DR = null; });
   // 手机上点一下：pointerup 没拖动就当点（不等 click，click 来了也不重复）
-  document.addEventListener('pointerup', e => { if (DR || !G || VIEW !== 'battle') return; const el = e.target.closest && e.target.closest('#qd .qds.qbat [data-q]'); if (!el || e.pointerType === 'mouse') return; NOCLICK = Date.now(); onTap(el); });
+  document.addEventListener('pointerup', e => { if (DR || e === DRAGUP || !G || VIEW !== 'battle') return; const el = e.target.closest && e.target.closest('#qd .qds.qbat [data-q]'); if (!el || e.pointerType === 'mouse') return; NOCLICK = Date.now(); onTap(el); });
 
   document.addEventListener('click', e => {
     if (Date.now() - NOCLICK < 450 && e.target.closest('#qd .qds.qbat')) return;
