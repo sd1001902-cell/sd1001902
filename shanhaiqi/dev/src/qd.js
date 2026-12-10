@@ -340,7 +340,7 @@ const QD = (() => {
     const isHA = A === 'hero', aRef = isHA ? hero(s) : A;
     let a = isHA ? heroAtk(P) : atkOf(G, A);
     if (!isHA) { A.atks++; const c = C[A.cid]; if (!A.sil && c.vs) a += c.vs(G, A, T) || 0; } else P.hatk = (P.hatk || 0) + 1;
-    ev(G, { e: 'atk', s, u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null, ac: isHA ? null : A.cid, tc: isH(T) ? null : T.cid });
+    ev(G, { e: 'atk', s, u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null, ac: isHA ? null : A.cid, tc: isH(T) ? null : T.cid, w: isHA && P.weapon ? P.weapon.cid : null, cls: P.cls });
     if (trap(G, 1 - s, isH(T) ? 'heroAtk' : 'guard', { a: aRef, am: isHA ? null : A, t: T })) { deaths(G); if (G.over != null || (!isHA && (A.hp <= 0 || A.side !== s || !byUid(G, A.uid))) || (!isH(T) && T.hp <= 0)) return; }
     if (!isHA && !A.sil && C[A.cid].reap && !isH(T) && T.hp < T.maxhp) destroy(G, T);
     else dmg(G, T, a, { side: s, m: isHA ? null : A });

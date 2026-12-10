@@ -419,6 +419,7 @@ button:disabled{cursor:default}
 .qmer{position:absolute;left:50%;bottom:-30%;transform:translateX(-50%);font:10px/1 var(--T);font-style:normal;color:#fbf0da;background:#9a2a1a;border:1px solid #efd58c;border-radius:6px;padding:2px 3px 1px;white-space:nowrap}
 .qwp{position:relative;flex:none;width:calc(var(--PD)*.9);height:calc(var(--PD)*.9);padding:0}
 .qwp img{width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 0 0 1.5px #8a8a92,0 0 0 3px #2a1f17}
+.qwp{border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4430,#1e140c 70%);box-shadow:0 0 0 1.5px #8a8a92,0 0 0 3px #2a1f17}.qwp img.wpi{object-fit:contain;border-radius:0;box-shadow:none;transform:rotate(38deg) scale(1.05);filter:drop-shadow(0 1px 1px #000)}.qwp img.wpi.bow{transform:rotate(-20deg) scale(1)}
 .qdrum{display:flex;gap:4px}
 .qdrum i{width:13px;height:11px;border-radius:50%/40%;background:#2a1a10;border:1.5px solid #7c2014}
 .qdrum i.on{background:radial-gradient(#f0d090,#b8321f);border-color:#efd58c}
@@ -452,11 +453,11 @@ button:disabled{cursor:default}
 .qt.hv{transform:scale(1.08)}
 .qt.zz .qta{filter:saturate(.75) brightness(.92) drop-shadow(0 2px 2px rgba(40,24,10,.45))}
 .qt.sil .qta{filter:grayscale(.85)}
-.qt.new{animation:qland .35s ease-out}
+.qt.new{animation:qland .38s cubic-bezier(.5,0,.6,1)}
 .qt.dying{opacity:0;transform:scale(.88) translateY(6px);filter:grayscale(1) brightness(.6);transition:opacity .45s .4s,transform .7s .15s,filter .3s}
 .qt.kick,.qhero.kick{animation:qkick .25s}
 @keyframes qkick{30%{transform:translateX(-3px)}60%{transform:translateX(3px)}}
-@keyframes qland{0%{transform:translateY(-22px) scale(1.25);opacity:.2}70%{opacity:1}100%{transform:none}}
+@keyframes qland{0%{transform:translateY(-34px) scale(1.3);opacity:.15}55%{transform:translateY(3px) scale(.96);opacity:1}75%{transform:translateY(-2px) scale(1.01)}100%{transform:none}}
 .qshd{position:absolute;left:-4%;top:-3%;width:108%;height:106%;border-radius:46%/40%;border:1.6px solid rgba(255,236,170,.95);box-shadow:inset 0 0 10px rgba(255,214,110,.85),0 0 9px rgba(255,214,110,.8);background:radial-gradient(ellipse at 50% 30%,rgba(255,250,220,.25),rgba(255,230,150,.06) 60%,rgba(255,220,120,.2));pointer-events:none}
 .qfrz{position:absolute;left:8%;top:7%;width:84%;height:86%;border-radius:22%;background:linear-gradient(160deg,rgba(200,232,250,.75),rgba(120,180,220,.35) 50%,rgba(210,240,252,.7));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8);pointer-events:none}
 .qhero .qfrz{left:4%;top:4%;width:92%;height:92%;border-radius:50%}
@@ -471,6 +472,44 @@ button:disabled{cursor:default}
 .qzz small{font-size:10px}
 .qgap{flex:none;width:calc(var(--mw)*.42);height:var(--mh);padding:0;border:1.5px dashed rgba(47,154,92,.9);border-radius:8px;background:rgba(80,190,120,.15)}
 .qnote{position:absolute;left:50%;top:calc(var(--y2) - 18px);transform:translate(-50%,-50%);z-index:60;padding:6px 14px;border-radius:4px;background:rgba(18,12,8,.9);border:1px solid #c9a24b;color:#f4e8d0;font:14px/1.3 var(--B);white-space:nowrap;pointer-events:none;animation:qnote 1.5s ease forwards}@keyframes qnote{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0}}
+.qmk{position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:62;animation:qmkf calc(.6s * var(--sl,1)) ease-out forwards}.qmk svg{position:relative;overflow:visible;display:block;filter:drop-shadow(0 0 5px rgba(255,226,160,.85)) drop-shadow(0 1px 1px rgba(30,16,8,.8))}
+.qmk .bl{position:absolute;left:50%;top:50%;width:var(--S);height:var(--S);margin:calc(var(--S) / -2) 0 0 calc(var(--S) / -2);border-radius:50%;background:radial-gradient(circle,rgba(255,250,225,.95),rgba(255,214,140,.55) 30%,rgba(255,180,90,0) 62%);animation:qmkb calc(.32s * var(--sl,1)) ease-out forwards}
+.qmk path{stroke:none}.qmk .o{fill:rgba(255,206,120,.75)}.qmk .c{fill:#fff4da}.qmk .w{fill:#fff}.qmk .k{fill:none;stroke:rgba(40,22,10,.85);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.qmk.claw .o{fill:rgba(196,40,20,.9)}.qmk.claw .w{fill:#ffe8d8}.qmk.claw .bl{background:radial-gradient(circle,rgba(255,220,200,.9),rgba(220,70,40,.45) 32%,rgba(200,40,20,0) 62%)}
+.qmk.bite .c{fill:#fff8ec;stroke:rgba(120,20,10,.9);stroke-width:2}.qmk.bite .bl{background:radial-gradient(circle,rgba(255,230,210,.9),rgba(200,50,30,.45) 32%,rgba(200,40,20,0) 62%)}
+.qmk.peck .c{fill:#f4fbff}.qmk.peck svg{filter:drop-shadow(0 0 5px rgba(150,210,255,.9)) drop-shadow(0 1px 1px rgba(20,30,40,.8))}.qmk.peck .bl{background:radial-gradient(circle,#fff,rgba(150,210,255,.5) 30%,rgba(120,190,255,0) 62%)}
+.qmk.pierce .c{fill:#fff}.qmk .rg{fill:none;stroke:rgba(255,236,190,.95);stroke-width:7;transform-origin:0 0;animation:qmkr calc(.34s * var(--sl,1)) ease-out forwards}
+.qmk .rv{transform-origin:-50% 0;animation:qmkv calc(.1s * var(--sl,1)) cubic-bezier(.2,.7,.3,1) forwards}.qmk .sp{transform-origin:0 0;animation:qmks calc(.16s * var(--sl,1)) cubic-bezier(.2,.8,.3,1) forwards}.qmk .ck{animation:qmkc calc(.1s * var(--sl,1)) ease-out forwards}
+.qmk .jt{animation:qjt calc(.14s * var(--sl,1)) cubic-bezier(.6,0,.9,.5) forwards}.qmk .jb{animation:qjb calc(.14s * var(--sl,1)) cubic-bezier(.6,0,.9,.5) forwards}
+@keyframes qmkf{0%{opacity:1;scale:1}60%{opacity:1}100%{opacity:0;scale:1.08}}@keyframes qmkb{from{transform:scale(.3);opacity:1}to{transform:scale(1.25);opacity:0}}@keyframes qmkr{from{transform:scale(.2);opacity:1}to{transform:scale(1.35);opacity:0}}
+@keyframes qmkv{from{transform:scaleX(0)}to{transform:none}}@keyframes qmks{from{transform:scale(.15)}to{transform:none}}@keyframes qmkc{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes qjt{from{transform:translateY(-30%)}to{transform:none}}@keyframes qjb{from{transform:translateY(30%)}to{transform:none}}
+.qpj{position:absolute;left:0;top:0;z-index:63;pointer-events:none;width:0;height:0}
+.qpj::before{content:'';position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0 20%,var(--c) 45%,rgba(0,0,0,0) 72%);box-shadow:0 0 14px 6px var(--c)}
+.qpj.fire::before{left:-17px;top:-17px;width:34px;height:34px;background:radial-gradient(circle at 60% 50%,#fffbe0 0 16%,#ffd04a 30%,#ff7a1c 52%,rgba(200,40,10,0) 74%);box-shadow:0 0 18px 8px rgba(255,120,30,.75)}
+.qpj.fire::after{content:'';position:absolute;left:-40px;top:-9px;width:34px;height:18px;border-radius:50%;background:radial-gradient(ellipse at 100% 50%,rgba(255,170,60,.85),rgba(220,60,20,.4) 50%,rgba(200,40,10,0) 75%)}
+.qpj.ice::before{left:-26px;top:-10px;width:52px;height:20px;border-radius:0;clip-path:polygon(100% 50%,60% 0,0 35%,0 65%,60% 100%);background:linear-gradient(90deg,rgba(160,220,255,.4),#e8f8ff 60%,#fff);box-shadow:none;filter:drop-shadow(0 0 6px #7cc8f0)}
+.qpj.blade::before{left:-14px;top:-26px;width:28px;height:52px;border-radius:0;background:linear-gradient(90deg,rgba(242,200,112,0),#fff6d8 70%,#fff);clip-path:path('M0,0 Q34,26 0,52 Q20,26 0,0Z');box-shadow:none;filter:drop-shadow(0 0 8px #f2c870)}
+.qpj.poison::before{left:-16px;top:-16px;width:32px;height:32px;background:radial-gradient(circle,#e8ffd0 0 14%,#7ac05a 40%,rgba(90,40,120,.5) 60%,rgba(60,20,80,0) 75%);box-shadow:0 0 14px 6px rgba(110,170,70,.6)}
+.qtr{position:absolute;z-index:62;pointer-events:none;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;animation:qtr .42s ease-out forwards}
+.qtr.fire{background:radial-gradient(circle,#ffe08a,#ff6a1a 55%,rgba(200,40,10,0) 72%)}.qtr.ice{background:radial-gradient(circle,#fff,#a8dcf8 50%,rgba(120,200,240,0) 72%);width:6px;height:6px}
+.qtr.poison{width:16px;height:16px;margin:-8px 0 0 -8px;background:radial-gradient(circle,rgba(120,180,80,.6),rgba(70,40,90,.35) 55%,rgba(40,20,60,0) 72%)}.qtr.ink{background:radial-gradient(circle,rgba(47,110,136,.7),rgba(47,110,136,0) 70%)}
+@keyframes qtr{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.3) translateY(-6px)}}
+.qbeam{position:absolute;z-index:63;pointer-events:none;height:14px;margin-top:-7px;transform-origin:0 50%;border-radius:7px;background:linear-gradient(180deg,rgba(255,220,120,0),#fff6d0 35%,#fff 50%,#fff6d0 65%,rgba(255,220,120,0));box-shadow:0 0 16px 6px rgba(255,200,90,.7);animation:qbeam .5s ease-out forwards}
+@keyframes qbeam{0%{clip-path:inset(0 100% 0 0);opacity:1}25%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 0);opacity:0;height:4px;margin-top:-2px}}
+.qbst{position:absolute;z-index:63;pointer-events:none;width:0;height:0}
+.qbst .core{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0 18%,var(--c) 42%,rgba(0,0,0,0) 70%);animation:qbcore .45s ease-out forwards}
+.qbst .rg{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 10px var(--c);animation:qbrg .5s ease-out forwards}
+.qbst b{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);animation:qbp .5s cubic-bezier(.2,.7,.3,1) forwards}
+.qbst.ice b{width:5px;height:14px;border-radius:1px;background:linear-gradient(#fff,#9ad8f8)}.qbst.sun b{width:3px;height:20px;border-radius:2px;background:linear-gradient(#fff6c8,#ffcf5a)}
+.qbst.poison b{width:18px;height:18px;left:-9px;top:-9px;background:radial-gradient(circle,rgba(130,190,90,.7),rgba(80,40,100,.3) 60%,rgba(0,0,0,0) 72%);box-shadow:none}
+.qbst.thunder .core{background:radial-gradient(circle,#fff 0 22%,#d8c4ff 45%,rgba(120,80,220,0) 70%)}
+@keyframes qbcore{from{transform:scale(.3);opacity:1}to{transform:scale(1.3);opacity:0}}@keyframes qbrg{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+@keyframes qbp{from{transform:rotate(var(--a)) translateY(0) scale(1);opacity:1}to{transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(.4);opacity:0}}
+.qdust{position:absolute;z-index:3;pointer-events:none;height:26px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(120,90,50,.5),rgba(120,90,50,.2) 50%,rgba(120,90,50,0) 72%);animation:qdust .55s ease-out forwards}
+@keyframes qdust{from{transform:translate(-50%,-50%) scale(.4);opacity:.9}to{transform:translate(-50%,-50%) scale(1.25,1.6);opacity:0}}
+.qshot{position:absolute;z-index:63;pointer-events:none;width:0;height:0}.qshot svg{position:absolute;left:-44px;top:-6px;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.qwpn{position:absolute;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .qt.qghost{pointer-events:none;opacity:.9;box-shadow:0 0 0 2px #2f9a5c,0 0 14px 4px rgba(80,190,120,.55);border-radius:8px;animation:qgp .7s infinite alternate}
 .qgh.aim{opacity:0}
 .qgap.aimg{width:var(--mw);display:flex;align-items:center;justify-content:center;overflow:hidden}.qgap.aimg img{width:92%;opacity:.9}
@@ -4716,7 +4755,17 @@ const SPART = (() => {
     try { f(); } finally { c = oc; }
     return cache[k] = cvURL(cv, 'image/jpeg', .88);
   }
-  return { url, mat, mat2, mat3, back, has: k => !!P[k] };
+  // 出手时拿在主将手里挥的兵器：透明底，刃朝上，握把在下面（140×200，握点约在 x 中线偏右、y 90%）
+  const spCache = {};
+  function sprite(kind) {
+    if (spCache[kind]) return spCache[kind]; const cv = document.createElement('canvas'); cv.width = 280; cv.height = 400; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2); SEED = 11;
+    try {
+      if (kind === 'yue') axe(95, 42, 1.4, 0, 1); else if (kind === 'qi') { axe(95, 42, 1.45, 0); } else if (kind === 'spade') spade(70, 50, 1.2, 0);
+      else if (kind === 'bow') bow(88, 100, 1.3, 0, 0); else ge(95, 36, 1.4, 0);
+    } finally { c = oc; }
+    return spCache[kind] = cv.toDataURL('image/png');
+  }
+  return { url, mat, mat2, mat3, back, sprite, has: k => !!P[k] };
 })();
 
 /* ===== art_bo.js ===== */
@@ -8447,7 +8496,7 @@ const QD = (() => {
     const isHA = A === 'hero', aRef = isHA ? hero(s) : A;
     let a = isHA ? heroAtk(P) : atkOf(G, A);
     if (!isHA) { A.atks++; const c = C[A.cid]; if (!A.sil && c.vs) a += c.vs(G, A, T) || 0; } else P.hatk = (P.hatk || 0) + 1;
-    ev(G, { e: 'atk', s, u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null, ac: isHA ? null : A.cid, tc: isH(T) ? null : T.cid });
+    ev(G, { e: 'atk', s, u: isHA ? null : A.uid, hero: isHA ? s : null, tu: isH(T) ? null : T.uid, th: isH(T) ? T.hero : null, ac: isHA ? null : A.cid, tc: isH(T) ? null : T.cid, w: isHA && P.weapon ? P.weapon.cid : null, cls: P.cls });
     if (trap(G, 1 - s, isH(T) ? 'heroAtk' : 'guard', { a: aRef, am: isHA ? null : A, t: T })) { deaths(G); if (G.over != null || (!isHA && (A.hp <= 0 || A.side !== s || !byUid(G, A.uid))) || (!isH(T) && T.hp <= 0)) return; }
     if (!isHA && !A.sil && C[A.cid].reap && !isH(T) && T.hp < T.maxhp) destroy(G, T);
     else dmg(G, T, a, { side: s, m: isHA ? null : A });
@@ -9351,7 +9400,8 @@ function chalRogue() { const G = S.rogue;
 const QDUI = (() => {
   let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, HIST = [], LASTH = '', SLOT = [], LOG = [], UIDC = {}, KILL = {}, CZK = '', CZC = null, CZP = null, CZPK = '', ATK = null, STK = null, FXT = '', MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
   const $q = s => document.querySelector('#qd ' + s);
-  let SPD = 1; const sleep = ms => new Promise(r => setTimeout(r, ms * SPD));
+  const SEENT = {};
+  let SPD = 1; const SLOW = () => (typeof window !== 'undefined' && window.QDSLOW) || 1; const sleep = ms => new Promise(r => setTimeout(r, ms * SPD * SLOW()));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
   const st = () => { if (!S.qd) S.qd = { adv: (S.duel && S.duel.adv) || 0, xp: {}, decks: [], cls: 'huo', deck: 'starter', boss: {}, day: '', dw: 0, win: 0, lose: 0 }; if (!S.qd.v5 || S.qd.colv !== COLV()) ledger(S.qd); return S.qd; };
   const lvOf = cls => Math.min(10, 1 + Math.floor((st().xp[cls] || 0) / 4));
@@ -9716,8 +9766,9 @@ const QDUI = (() => {
     const tags = KWN.filter(([k]) => m.kw[k]).map(([, t]) => t).join('') + (c.poison && !m.sil ? '毒' : '') + (c.lifesteal && !m.sil ? '吸' : '');
     const trig = m.sil ? '' : c.death ? '魂' : c.end || c.start ? '时' : c.aura || c.onSpell || c.onTrap || c.onThunder ? '环' : '';
     const zz = m.side === 0 && m.sick && !m.kw.charge && !m.kw.rush && G.cur === 0;
-    const nw = !SEEN.has(m.uid);
-    return `<button class="qt${nw ? ' new' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}">${m.kw.taunt ? `<img class="qtau" src="${BOART.tauntRing()}" alt="">` : ''}<img class="qta" src="${BOART.minion(m.cid, m.side)}" alt="${QD.nameOf(m.cid)}">${m.kw.shield ? '<i class="qshd"></i>' : ''}${m.st.frz ? '<i class="qfrz"></i>' : ''}${m.st.stun ? '<i class="qstun">晕</i>' : ''}${tags ? `<i class="qtag">${tags}</i>` : ''}${m.st.burn || m.st.psn ? `<span class="qsts">${m.st.burn ? `<i class="qsx qsb">灼<b>${m.st.burn}</b></i>` : ''}${m.st.psn ? `<i class="qsx qsp">疫<b>${m.st.psn}</b></i>` : ''}</span>` : ''}${m.st.brk ? '<i class="qbk2">破</i>' : ''}${trig ? `<i class="qtr">${trig}</i>` : ''}${zz ? '<i class="qzz">z<small>z</small></i>' : ''}<b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
+    const nw = !SEEN.has(m.uid) || (SEENT[m.uid] && performance.now() - SEENT[m.uid] < 380);
+    const nwd = nw && SEENT[m.uid] ? ` style="animation-delay:-${Math.round(performance.now() - SEENT[m.uid])}ms"` : '';
+    return `<button${nwd} class="qt${nw ? ' new' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}">${m.kw.taunt ? `<img class="qtau" src="${BOART.tauntRing()}" alt="">` : ''}<img class="qta" src="${BOART.minion(m.cid, m.side)}" alt="${QD.nameOf(m.cid)}">${m.kw.shield ? '<i class="qshd"></i>' : ''}${m.st.frz ? '<i class="qfrz"></i>' : ''}${m.st.stun ? '<i class="qstun">晕</i>' : ''}${tags ? `<i class="qtag">${tags}</i>` : ''}${m.st.burn || m.st.psn ? `<span class="qsts">${m.st.burn ? `<i class="qsx qsb">灼<b>${m.st.burn}</b></i>` : ''}${m.st.psn ? `<i class="qsx qsp">疫<b>${m.st.psn}</b></i>` : ''}</span>` : ''}${m.st.brk ? '<i class="qbk2">破</i>' : ''}${trig ? `<i class="qtr">${trig}</i>` : ''}${zz ? '<i class="qzz">z<small>z</small></i>' : ''}<b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
   }
   function rowHTML(s) {
     const B = G.P[s].board.filter(m => m.hp > 0);
@@ -9734,7 +9785,7 @@ const QDUI = (() => {
   function heroZone(s) {
     const P = G.P[s], pw = QD.powerOf(P), my = s === 0 && canIn(), tg = SEL && isTg({ hero: s }), hatk = s === 0 && my && QD.canHeroAttack(G);
     const atk = QD.heroAtk(P), at = QD.awAt(G, s), left = at - (P.turns || 0), awOk = s === G.cur && QD.canUlt(G) && my, pct = P.aw ? 100 : Math.min(100, Math.round((P.turns || 0) / Math.max(1, at) * 100));
-    const wp = P.weapon ? `<button class="qwp" data-q="hero" data-s="${s}"><img src="${imgOf(P.weapon.cid)}" alt=""><b class="a">${P.weapon.atk}</b><b class="d">${P.weapon.dur}</b></button>` : '';
+    const wp = P.weapon ? `<button class="qwp" data-q="hero" data-s="${s}"><img class="wpi ${wpnKind({ w: P.weapon.cid })}" src="${SPART.sprite(wpnKind({ w: P.weapon.cid }))}" alt=""><b class="a">${P.weapon.atk}</b><b class="d">${P.weapon.dur}</b></button>` : '';
     const por = `<button class="qhero${tg ? ' tg' : ''}${hatk ? ' can' : ''}${SEL && SEL.kind === 'atk' && SEL.u === 'hero' && s === 0 ? ' sel' : ''}" data-q="hero" data-s="${s}"><img src="${heroFan(s)}" alt="${heroName(s)}"><b class="hp${P.hp < P.maxhp ? ' hurt' : ''}">${P.hp}</b>${P.armor ? `<b class="ar">${P.armor}</b>` : ''}${atk > 0 && s === G.cur ? `<b class="at">${atk}</b>` : ''}${P.burn ? `<i class="qbn">${P.burn}</i>` : ''}${P.frz ? '<i class="qfrz"></i>' : ''}</button>`;
     const pcost = P.pwFree || G.mods && G.mods.pw0 ? 0 : pw[1];
     const pwb = `<button class="qpwb${s === 0 && my && QD.canPower(G) ? ' ok' : ''}${SEL && SEL.kind === 'pw' && s === 0 ? ' sel' : ''}${P.pw && P.pw >= (P.pwMax || 1) ? ' used' : ''}" data-q="pw" data-s="${s}"><b>${pw[0][0]}</b><i>${pcost}</i>${(P.pwMax || 1) > 1 ? `<small>${Math.max(0, P.pwMax - (P.pw || 0))}</small>` : ''}</button>`;
@@ -9858,7 +9909,8 @@ const QDUI = (() => {
       `${zoomHTML()}${awPickHTML()}${discHTML()}${G.mull && MUL ? mullHTML() : ''}`];
     { const dyn = sg.querySelector('.qdyn'); if (dyn.children.length !== PARTS.length || !LASTH) { dyn.innerHTML = PARTS.map(() => '<div class="qslot"></div>').join(''); SLOT = []; }
       PARTS.forEach((h, k) => { if (only && !only.includes(k)) return; if (SLOT[k] !== h) { dyn.children[k].innerHTML = h; SLOT[k] = h; } }); LASTH = 'x'; }
-    for (const P of G.P) for (const m of P.board) { SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
+    const fresh = []; for (const P of G.P) for (const m of P.board) { if (!SEEN.has(m.uid)) { SEENT[m.uid] = performance.now(); fresh.push(m); } SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
+    if (fresh.length && fresh.length < 4) requestAnimationFrame(() => fresh.forEach(m => landFx(m)));
     mark();
   }
   /* ---------- 动画 ---------- */
@@ -9944,8 +9996,58 @@ const QDUI = (() => {
     const c = e.cz; if (!c || !el || c.t === 'atk' || c.t === 'burn' || c.t === 'psn' || c.t === 'field') return;
     const key = e.u != null ? 'u' + e.u : 'h' + e.hero; if (FXT === key) { FXT = ''; return; } if (STK && STK.has(key)) return;
     const o = origin(c), p = at(el); if (!o || !p || Math.hypot(p.x - o.x, p.y - o.y) < 24) return;
-    STK && STK.add(key); stroke(o, p, col || (c.s ? '#b8301c' : '#2f7e98')); await sleep(STK && STK.size > 1 ? 110 : 230);
+    STK && STK.add(key); const ck = !col && c.k && C(c.k) ? ELEM[C(c.k).cls] : null;
+    if (ck) castFx(o, p, ck, c.s, el); else stroke(o, p, col || (c.s ? '#b8301c' : '#2f7e98')); await sleep(STK && STK.size > 1 ? 110 : 230);
   }
+  /* ---------- 出手：蓄力 → 冲过去 → 打中（按族/兵器留痕，被打的一震一闪，重的震屏，顿一下）→ 回来；射的原地放箭 ---------- */
+  const anim = (el, kf, d, ez) => new Promise(r => { if (!el || !el.animate) return r(); let done = false; const k = SPD * SLOW(), A = el.animate(kf, { duration: Math.max(1, d * k), easing: ez || 'ease', fill: 'forwards' }); const f = () => { if (!done) { done = true; r(A); } }; A.onfinish = f; setTimeout(f, d * k + 60); });
+  const unanim = el => { if (el && el.getAnimations) el.getAnimations().forEach(x => x.cancel()); };
+  const TRIBE_FX = { '毛': 'claw', '羽': 'peck', '鳞': 'bite', '介': 'bash', '倮': 'blade' };
+  function wpnKind(e) { const w = e.w || ''; if (w) return /wuhao/.test(w) ? 'bow' : /yue/.test(w) ? 'yue' : /ganqi/.test(w) ? 'qi' : 'ge'; return e.cls === 'wu' ? 'spade' : e.cls === 'she' ? 'bow' : null; }
+  function markFx(p, kind, deg, big, w0) { const fx = $q('.qfx'); if (!fx || !p) return; const S = Math.max(84, w0 * 1.7) * (big ? 1.2 : 1), h = S / 2, f = x => x.toFixed(1); let body = '';
+    // 月牙：沿 x 轴从 -L 到 L，中间厚 T（往上鼓）
+    const cres = (L, T, y = 0, cls = '') => `<path class="${cls}" d="M${f(-L)},${f(y)} Q0,${f(y - T * 2.1)} ${f(L)},${f(y)} Q0,${f(y - T * .55)} ${f(-L)},${f(y)}Z"/>`;
+    if (kind === 'blade') body = `<g class="rv">${cres(h * 1.02, h * .2, h * .12, 'o')}${cres(h * .98, h * .13, h * .1, 'c')}${cres(h * .8, h * .05, h * .06, 'w')}</g>`;
+    else if (kind === 'claw') { body = '<g class="rv">'; for (const y of [-.3, 0, .3]) body += cres(h * .78, h * .085, h * y + h * .1, 'o') + cres(h * .74, h * .04, h * y + h * .08, 'w'); body += '</g>'; }
+    else if (kind === 'bite') { const jaw = (dir) => { let d = `M${f(-h * .78)},0 Q0,${f(-dir * h * 1.05)} ${f(h * .78)},0`; for (let k = 6; k >= 0; k--) { const x = -h * .78 + k * h * .26; d += ` L${f(x)},0` + (k ? ` L${f(x - h * .13)},${f(dir * h * .2)}` : ''); } return `<path class="c" d="${d}Z"/>`; }; body = `<g class="jt">${jaw(1)}</g><g class="jb">${jaw(-1)}</g>`; }
+    else if (kind === 'peck' || kind === 'pierce') { const n = kind === 'peck' ? 9 : 7; body = '<g class="sp">'; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + .2, r1 = h * (kind === 'peck' ? (k % 2 ? .62 : .95) : (k % 2 ? .45 : .7)), wd = h * .07, ca = Math.cos(a), sa = Math.sin(a);
+      body += `<path class="c" d="M${f(ca * h * .12 - sa * wd)},${f(sa * h * .12 + ca * wd)} L${f(ca * r1)},${f(sa * r1)} L${f(ca * h * .12 + sa * wd)},${f(sa * h * .12 - ca * wd)}Z"/>`; } body += '</g>'; }
+    else if (kind === 'bash') { body = `<circle r="${f(h * .55)}" class="rg"/><g class="ck">`; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .3, r = h * (k % 2 ? .62 : .85); body += `<path class="k" d="M0,0 L${f(Math.cos(a) * r * .45 + 4)},${f(Math.sin(a) * r * .45 - 3)} L${f(Math.cos(a + .18) * r * .75)},${f(Math.sin(a + .18) * r * .75)} L${f(Math.cos(a + .05) * r)},${f(Math.sin(a + .05) * r)}"/>`; } body += '</g>'; }
+    const d = document.createElement('div'), sl = SLOW(); d.className = 'qmk ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px;--sl:${sl};--S:${f(S)}px`;
+    d.innerHTML = `<i class="bl"></i><svg width="${f(S)}" height="${f(S)}" viewBox="${f(-h)} ${f(-h)} ${f(S)} ${f(S)}"><g transform="rotate(${f(deg)})">${body}</g></svg>`; fx.appendChild(d); setTimeout(() => d.remove(), 620 * sl); }
+  function shoot(from, to, kind) { const fx = $q('.qfx'); if (!fx || !from || !to) return Promise.resolve(); const deg = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI, d = document.createElement('div');
+    d.className = 'qshot ' + (kind || 'arrow'); d.style.cssText = `left:${from.x}px;top:${from.y}px`; d.innerHTML = '<svg width="54" height="12" viewBox="-44 -6 54 12"><path d="M-42,0 L4,0" stroke="#3a2412" stroke-width="2.4"/><path d="M-42,0 L-34,-5 M-42,0 L-34,5 M-38,0 L-30,-5 M-38,0 L-30,5" stroke="#b8301c" stroke-width="1.8"/><path d="M10,0 L0,-4.5 L2,0 L0,4.5 Z" fill="#d8c07a" stroke="#4a3010" stroke-width=".8"/></svg>';
+    fx.appendChild(d); const A = d.animate([{ transform: `rotate(${deg}deg) translateX(0)` }, { transform: `rotate(${deg}deg) translateX(${Math.hypot(to.x - from.x, to.y - from.y) - 8}px)` }], { duration: 170 * SPD, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'forwards' });
+    return new Promise(r => { A.onfinish = () => { setTimeout(() => d.remove(), 160); r(); }; setTimeout(r, 170 * SPD + 60); }); }
+  function shake(n) { const sg = $q('.qds'); if (!sg || !sg.animate) return; const a = Math.min(7, 2 + n * .6), K = []; for (let k = 0; k < 6; k++) K.push({ translate: `${((k % 2) ? -1 : 1) * a * (1 - k / 6)}px ${((k % 3) - 1) * a * .6 * (1 - k / 6)}px` }); K.push({ translate: '0 0' }); sg.animate(K, { duration: 260, easing: 'linear' }); }
+  function knock(t, ux, uy, big) { if (!t) return; const m = big ? 16 : 10; t.animate([{ transform: 'none', filter: 'none' }, { transform: `translate(${ux * m}px,${uy * m}px) rotate(${(ux >= 0 ? 1 : -1) * (big ? 6 : 3)}deg) scale(.96)`, filter: 'brightness(2.3) saturate(.4)', offset: .22 }, { transform: 'none', filter: 'none' }], { duration: 320, easing: 'ease-out' }); }
+  // 撞上的那一下就把伤害数字打出来（后面那条 hit 事件不再重复出数字）
+  function hitNow(x, el) { if (!x || !el || x._shown) return; x._shown = 1; if (x.v > 0 || x.kill) { num(el, x.kill && !x.v ? '灭' : '-' + x.v, 'dmg', x.v >= 5 || (x.kill && !x.v)); el.classList.add('kick'); setTimeout(() => el.classList.remove('kick'), 300); } else num(el, '挡', 'st'); }
+  async function atkFx(e, a, t, dmgV, hv, rv) {
+    if (!a || !t) { await sleep(120); return; } const pa = at(a), pt = at(t); if (!pa || !pt) return;
+    const dx = pt.x - pa.x, dy = pt.y - pa.y, D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D, deg = Math.atan2(uy, ux) * 180 / Math.PI;
+    const isHA = e.u == null, c = isHA ? null : C(e.ac), wk = isHA ? wpnKind(e) : null, ranged = isHA ? wk === 'bow' : !!(c && c.kw && c.kw.ranged);
+    const mark = ranged ? 'pierce' : isHA ? (wk ? (wk === 'spade' ? 'bash' : 'blade') : 'bash') : (TRIBE_FX[c && c.tribe] || 'blade'), big = dmgV >= 5, tw = t.getBoundingClientRect().width;
+    a.style.zIndex = 30; let wp = null;
+    if (isHA && wk) { const HD = LAY.HD, w = HD * (wk === 'bow' ? .85 : 1.05), h = w * 200 / 140; wp = document.createElement('img'); wp.className = 'qwpn'; wp.src = SPART.sprite(wk);
+      const gx = wk === 'bow' ? .63 : wk === 'spade' ? .5 : .68, gy = wk === 'bow' ? .5 : .93; wp.style.cssText = `width:${w}px;height:${h}px;left:${HD / 2 - gx * w}px;top:${HD / 2 - gy * h}px;transform-origin:${gx * 100}% ${gy * 100}%`; a.appendChild(wp); }
+    const base = wk === 'bow' ? deg + 180 : deg + 90, back = `translate(${-ux * 10}px,${-uy * 10}px) scale(1.12)`;
+    if (wp) wp.animate([{ transform: `rotate(${base}deg) scale(.6)`, opacity: 0 }, { transform: `rotate(${base + (wk === 'bow' ? 0 : 58)}deg) scale(1)`, opacity: 1 }], { duration: 130 * SPD, easing: 'ease-out', fill: 'forwards' });
+    await anim(a, [{ transform: 'none' }, { transform: back }], 130, 'cubic-bezier(.2,.8,.3,1)');
+    if (ranged) {
+      if (wp) wp.animate([{ transform: `rotate(${base}deg) scaleX(1)` }, { transform: `rotate(${base}deg) scaleX(.82)`, offset: .6 }, { transform: `rotate(${base}deg) scaleX(1)` }], { duration: 160 * SPD, fill: 'forwards' });
+      await shoot({ x: pa.x + ux * 20, y: pa.y + uy * 20 }, pt); markFx(pt, 'pierce', deg, big, tw); knock(t, ux, uy, big); hitNow(hv, t); hitNow(rv, a); splat(t, 'rgba(176,40,22,.8)'); typeof SND !== 'undefined' && SND.play('hit'); if (big) shake(dmgV);
+      await sleep(60); await anim(a, [{ transform: back }, { transform: 'none' }], 150);
+    } else {
+      const reach = Math.max(0, D - tw * .55), to = `translate(${ux * reach}px,${uy * reach}px) scale(1.1)`;
+      await anim(a, [{ transform: back }, { transform: to }], isHA ? 150 : 130, 'cubic-bezier(.55,0,.85,.45)');
+      if (wp) wp.animate([{ transform: `rotate(${base + 58}deg)` }, { transform: `rotate(${base - 78}deg)` }], { duration: 110 * SPD, easing: 'cubic-bezier(.25,0,.2,1)', fill: 'forwards' });
+      markFx(pt, mark, mark === 'blade' || mark === 'claw' ? deg + 118 : deg + 90, big || isHA, tw); knock(t, ux, uy, big); hitNow(hv, t); hitNow(rv, a); splat(t, 'rgba(176,40,22,.85)'); typeof SND !== 'undefined' && SND.play('hit'); if (big || (isHA && dmgV >= 3)) shake(dmgV);
+      await sleep(big ? 90 : 60);
+      await anim(a, [{ transform: to }, { transform: 'none' }], 190, 'cubic-bezier(.3,.7,.4,1)');
+    }
+    if (wp) wp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 }).onfinish = () => wp.remove(); setTimeout(() => wp && wp.remove(), 260);
+    unanim(a); a.style.zIndex = ''; }
   // 倒下：盖一个朱印“倒”，底下写被谁打倒，牌褪色散成墨
   function dieFx(e) { const el = elOfU(e.u), fx = $q('.qfx'); if (!el || !fx) return; const p = at(el), r = el.getBoundingClientRect(), w = Math.min(r.width, r.height) * .62;
     smoke(el); el.classList.add('dying');
@@ -9961,7 +10063,32 @@ const QDUI = (() => {
     requestAnimationFrame(go); setTimeout(() => { d.classList.add('out'); cb && cb(); }, 320); setTimeout(() => d.remove(), 700); }
   function ring(p, col) { const fx = $q('.qfx'); if (!fx || !p) return; const d = document.createElement('i'); d.className = 'qring'; d.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${col}`; fx.appendChild(d); setTimeout(() => d.remove(), 520); }
   function fx1(e) { if (e.kind === 'm') return; const t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (!t) return; const from = e.s === 0 ? { x: LAY.cx, y: LAY.H - LAY.HV } : { x: LAY.cx, y: LAY.yE + LAY.HD / 2 };
-    stroke(from, at(t), e.s === 0 ? '#2f6e88' : '#9a2a1a', () => splat(t, 'rgba(47,110,136,.75)', .8)); }
+    const c = C(e.cid), kind = ELEM[c && c.cls] || 'ink'; castFx(from, at(t), kind, e.s, t); if (STK) STK.add(e.tu != null ? 'u' + e.tu : 'h' + e.th); }
+  // 各职业的法术长什么样：火正火球、雨师冰棱、鼓师落雷、武将刀气、日官日光、巫毒雾、射师箭、驭兽兽爪；公共的是一笔墨
+  const ELEM = { huo: 'fire', yu: 'ice', gu: 'thunder', wu: 'blade', ri: 'sun', wux: 'poison', she: 'arrow', shou: 'claw' };
+  const ELCOL = { fire: '#ff7a1c', ice: '#7cc8f0', thunder: '#c9a6ff', blade: '#f2c870', sun: '#ffcf5a', poison: '#7ac05a', arrow: '#d8c07a', claw: '#c8442a', ink: '#2f6e88' };
+  function castFx(from, to, kind, s, tEl, cb) { const fx = $q('.qfx'); if (!fx || !from || !to) { cb && cb(); return; } const col = ELCOL[kind] || ELCOL.ink;
+    if (kind === 'thunder') { bolt(tEl); burst(to, 'thunder'); tEl && knock(tEl, 0, 1, true); shake(3); cb && cb(); return; }
+    if (kind === 'arrow') { shoot(from, to).then(() => { markFx(to, 'pierce', 0, 0, 60); tEl && knock(tEl, (to.x - from.x) / 300, (to.y - from.y) / 300); cb && cb(); }); return; }
+    if (kind === 'sun') { const d = document.createElement('div'), dx = to.x - from.x, dy = to.y - from.y, L = Math.hypot(dx, dy); d.className = 'qbeam'; d.style.cssText = `left:${from.x}px;top:${from.y}px;width:${L}px;transform:rotate(${Math.atan2(dy, dx)}rad)`; fx.appendChild(d); setTimeout(() => d.remove(), 520);
+      setTimeout(() => { burst(to, 'sun'); tEl && knock(tEl, dx / L, dy / L); cb && cb(); }, 140); return; }
+    if (kind === 'claw') { setTimeout(() => { markFx(to, 'claw', -60, 1, 70); tEl && knock(tEl, 0, -1, true); cb && cb(); }, 60); return; }
+    // 有弹道的：火球、冰棱、刀气、毒雾、墨
+    const D = Math.hypot(to.x - from.x, to.y - from.y), mx = (from.x + to.x) / 2 + (to.y - from.y) * .15, my = (from.y + to.y) / 2 - Math.abs(to.x - from.x) * .1 - D * .08;
+    const b = document.createElement('i'); b.className = 'qpj ' + kind; b.style.setProperty('--c', col); fx.appendChild(b);
+    const T = (kind === 'blade' ? 190 : 260) * SPD * SLOW(), t0 = performance.now(); let lastT = 0;
+    const go = now => { const k = Math.min(1, (now - t0) / T), q = kind === 'blade' ? k : 1 - (1 - k) * (1 - k), u = 1 - q, x = u * u * from.x + 2 * u * q * mx + q * q * to.x, y = u * u * from.y + 2 * u * q * my + q * q * to.y;
+      const tx = 2 * u * (mx - from.x) + 2 * q * (to.x - mx), ty = 2 * u * (my - from.y) + 2 * q * (to.y - my); b.style.transform = `translate(${x}px,${y}px) rotate(${Math.atan2(ty, tx)}rad)`;
+      if (now - lastT > 28 && kind !== 'blade') { lastT = now; const e = document.createElement('i'); e.className = 'qtr ' + kind; e.style.cssText = `left:${x + (Math.random() - .5) * 8}px;top:${y + (Math.random() - .5) * 8}px`; fx.appendChild(e); setTimeout(() => e.remove(), 420); }
+      if (k < 1 && b.isConnected) requestAnimationFrame(go); else { b.remove(); burst(to, kind); if (kind === 'blade') markFx(to, 'blade', Math.atan2(ty, tx) * 180 / Math.PI + 118, 1, 70); tEl && knock(tEl, tx / (Math.hypot(tx, ty) || 1), ty / (Math.hypot(tx, ty) || 1)); cb && cb(); } };
+    requestAnimationFrame(go); }
+  // 落点：火炸开、冰碎、雷闪、日光一圈、毒烟一团、墨点
+  function burst(p, kind) { const fx = $q('.qfx'); if (!fx || !p) return; const d = document.createElement('div'); d.className = 'qbst ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${ELCOL[kind] || ELCOL.ink}`;
+    let h = '<i class="core"></i><i class="rg"></i>'; const n = kind === 'ice' ? 8 : kind === 'fire' ? 10 : kind === 'sun' ? 12 : kind === 'poison' ? 6 : 6;
+    for (let k = 0; k < n; k++) { const a = k / n * 360 + Math.random() * 20, r = 26 + Math.random() * 22; h += `<b style="--a:${a.toFixed(0)}deg;--r:${r.toFixed(0)}px"></b>`; }
+    d.innerHTML = h; fx.appendChild(d); setTimeout(() => d.remove(), 700); }
+  function landFx(m) { const el = elOfU(m.uid), fx = $q('.qfx'); if (!el || !fx) return; const r = el.getBoundingClientRect(), p = at(el); const d = document.createElement('div'); d.className = 'qdust'; d.style.cssText = `left:${p.x}px;top:${p.y + (ROT ? r.width : r.height) * .42}px;width:${(ROT ? r.height : r.width) * 1.5}px`; fx.appendChild(d); setTimeout(() => d.remove(), 600);
+    const c = C(m.cid); if (c && c.cost >= 6) setTimeout(() => shake(c.cost), 120); }
   // 落日、射箭、灼、疫、加成：小一点的闪
   function flash(el, kind) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qfl ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 520); }
   function bolt(el) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qbolt'; d.style.cssText = `left:${p.x}px;top:0;height:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 480); }
@@ -9987,9 +10114,13 @@ const QDUI = (() => {
       else if (!e.cz && (e.e === 'turn' || e.e === 'draw')) { if (CZK) { CZK = ''; CZC = null; czOff(); mark(); } }
       if (typeof SND !== 'undefined' && SF[e.e] && !(e.e === 'tick' && e.k === 'psn')) SND.play(SF[e.e]);
       if (e.e === 'play' && e.s === 1) { await sleep(C(e.cid).kind === 'm' ? 250 : 150); fx1(e); if (e.tu != null) STK && STK.add('u' + e.tu); if (e.th != null) STK && STK.add('h' + e.th); await sleep(C(e.cid).kind === 'm' ? 350 : 520); draw(); }
-      else if (e.e === 'atk') { ATK = e; const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); if (e.s === 1 && a && t) { const ov = $q('.qov'); if (ov) { const d = document.createElement('div'); d.className = 'qarw'; d.innerHTML = arrowSVG(at(a), at(t), 1); ov.appendChild(d); await sleep(330); d.remove(); } } const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .15s cubic-bezier(.5,0,.8,.4)'; a.style.zIndex = 25; const dx = (pt.x - pa.x) * .72, dy = (pt.y - pa.y) * .72; a.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`; await sleep(160); splat(t, 'rgba(176,40,22,.85)'); typeof SND !== 'undefined' && SND.play('hit'); a.style.transition = 'transform .2s'; a.style.transform = ''; await sleep(150); a.style.zIndex = ''; } }
+      else if (e.e === 'atk') { ATK = e; const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th);
+        if (e.s === 1 && a && t) { const ov = $q('.qov'); if (ov) { const d = document.createElement('div'); d.className = 'qarw'; d.innerHTML = arrowSVG(at(a), at(t), 1); ov.appendChild(d); await sleep(300); d.remove(); } }
+        const nx = evs.slice(i + 1, i + 10), hv = nx.find(x => x.e === 'hit' && (e.tu != null ? x.u === e.tu : x.hero === e.th)), rv = nx.find(x => x.e === 'hit' && x !== hv && (e.u != null ? x.u === e.u : x.hero === e.hero));
+        await atkFx(e, a, t, hv ? hv.v || 0 : 0, hv, rv); }
       else if (e.e === 'hit') { const el = elOf(e);
         if ((e.v > 0 || e.kill) && e.cz) { const by = czShort(e.cz, e); if (e.u != null) KILL[e.u] = by ? '被' + by + (e.cz.t === 'burn' ? '烧死' : '打倒') : ''; else if (e.v > 0 && by) lg(e.cz.s === 0 && e.cz.t !== 'atk' ? 0 : 1, `${e.hero === 0 ? '你' : '对面'}的主将 -${e.v}　← ${by}`, 'hh'); }
+        if (e._shown) { await sleep(40); continue; }
         if (el) { if (e.v > 0 || e.kill) { await hitLine(e, el); num(el, e.kill && !e.v ? '灭' : '-' + e.v, 'dmg', e.v >= 5 || (e.kill && !e.v)); if (e.sp || (e.cz && e.cz.t !== 'atk')) splat(el, e.cz && e.cz.s === 1 ? 'rgba(154,42,26,.7)' : 'rgba(47,110,136,.7)', .75); el.classList.add('kick'); setTimeout(() => el.classList.remove('kick'), 300); } else num(el, '挡', 'st'); } await sleep(e.v > 0 || e.kill ? 230 : 160); }
       else if (e.e === 'heal') { num(elOf(e), '+' + e.v, 'heal'); flash(elOf(e), 'up'); await sleep(110); }
       else if (e.e === 'shield') { num(elOfU(e.u), '护', 'st'); await sleep(110); }
@@ -10014,7 +10145,7 @@ const QDUI = (() => {
       else if (e.e === 'st' && e.k === 'psn') { const el0 = elOf(e); if (el0) await hitLine(e, el0, '#5a8a2a'); num(el0, '上疫', 'st psn'); await sleep(120); }
       else if (e.e === 'thunder') { FXT = e.u != null ? 'u' + e.u : 'h' + e.hero; bolt(e.u != null ? elOfU(e.u) : elOfH(e.hero)); await sleep(220); }
       else if (e.e === 'quake') { quake(); banner('天倾', '不周之山：所有随从各打 1'); await sleep(500); }
-      else if (e.e === 'pw') { const from = elOfH(e.s), t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (t && from) { stroke(at(from), at(t), e.s ? '#9a2a1a' : '#2f6e88'); STK && STK.add(e.tu != null ? 'u' + e.tu : 'h' + e.th); await sleep(320); } else await sleep(e.s ? 300 : 200); }
+      else if (e.e === 'pw') { const from = elOfH(e.s), t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (t && from) { const P = G.P[e.s]; castFx(at(from), at(t), ELEM[P && P.cls] || 'ink', e.s, t); STK && STK.add(e.tu != null ? 'u' + e.tu : 'h' + e.th); await sleep(320); } else { const h = elOfH(e.s); if (h) burst(at(h), ELEM[G.P[e.s] && G.P[e.s].cls] || 'ink'); await sleep(e.s ? 300 : 200); } }
       else if (e.e === 'ult') { draw(); awFx(e); await sleep(1250); }
       else if (e.e === 'merit') { const h = elOfH(e.s); if (h) num(h, '战功', 'buff'); if (e.s === 0) draw(); await sleep(120); }
       else if (e.e === 'awDelay') { const h = elOfH(e.s); if (h) num(h, '觉醒推迟', 'st'); draw(); await sleep(200); }
@@ -10038,7 +10169,7 @@ const QDUI = (() => {
   }
   async function runQ() {
     BUSY = true; const g0 = G;
-    while (EVQ.length && G === g0) { const [evs, r, me] = EVQ.shift(); SPD = !me ? 1 : EVQ.length ? .45 : .8; try { await playEv(evs); } catch (e) { } SPD = 1; r(); }
+    while (EVQ.length && G === g0) { const [evs, r, me] = EVQ.shift(); SPD = !me ? 1 : EVQ.length ? .45 : .8; try { await playEv(evs); } catch (err) { console.error('playEv', err && err.stack || err); } SPD = 1; r(); }
     EVQ.length = 0; BUSY = false; ENDQ = false; if (G) draw(); if (G && G.over != null) finish();
   }
   async function aiTurn() {

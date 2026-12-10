@@ -487,5 +487,15 @@ const SPART = (() => {
     try { f(); } finally { c = oc; }
     return cache[k] = cvURL(cv, 'image/jpeg', .88);
   }
-  return { url, mat, mat2, mat3, back, has: k => !!P[k] };
+  // 出手时拿在主将手里挥的兵器：透明底，刃朝上，握把在下面（140×200，握点约在 x 中线偏右、y 90%）
+  const spCache = {};
+  function sprite(kind) {
+    if (spCache[kind]) return spCache[kind]; const cv = document.createElement('canvas'); cv.width = 280; cv.height = 400; const g = cv.getContext('2d'), oc = c; c = g; g.scale(2, 2); SEED = 11;
+    try {
+      if (kind === 'yue') axe(95, 42, 1.4, 0, 1); else if (kind === 'qi') { axe(95, 42, 1.45, 0); } else if (kind === 'spade') spade(70, 50, 1.2, 0);
+      else if (kind === 'bow') bow(88, 100, 1.3, 0, 0); else ge(95, 36, 1.4, 0);
+    } finally { c = oc; }
+    return spCache[kind] = cv.toDataURL('image/png');
+  }
+  return { url, mat, mat2, mat3, back, sprite, has: k => !!P[k] };
 })();

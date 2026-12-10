@@ -5,7 +5,8 @@
 const QDUI = (() => {
   let G = null, SEL = null, INFO = null, BUSY = false, MODE = null, ENDED = false, RES = '', VIEW = 'battle', B = null, BF = { tab: 'cls', cost: -1 }, STW = 0, STH = 0, ROT = false, HIST = [], LASTH = '', SLOT = [], LOG = [], UIDC = {}, KILL = {}, CZK = '', CZC = null, CZP = null, CZPK = '', ATK = null, STK = null, FXT = '', MUL = null, LAY = {}, DR = null, NOCLICK = 0, SEEN = new Set();
   const $q = s => document.querySelector('#qd ' + s);
-  let SPD = 1; const sleep = ms => new Promise(r => setTimeout(r, ms * SPD));
+  const SEENT = {};
+  let SPD = 1; const SLOW = () => (typeof window !== 'undefined' && window.QDSLOW) || 1; const sleep = ms => new Promise(r => setTimeout(r, ms * SPD * SLOW()));
   const ON = () => Object.keys(QD.CLS).filter(k => QD.CLS[k].on);
   const st = () => { if (!S.qd) S.qd = { adv: (S.duel && S.duel.adv) || 0, xp: {}, decks: [], cls: 'huo', deck: 'starter', boss: {}, day: '', dw: 0, win: 0, lose: 0 }; if (!S.qd.v5 || S.qd.colv !== COLV()) ledger(S.qd); return S.qd; };
   const lvOf = cls => Math.min(10, 1 + Math.floor((st().xp[cls] || 0) / 4));
@@ -370,8 +371,9 @@ const QDUI = (() => {
     const tags = KWN.filter(([k]) => m.kw[k]).map(([, t]) => t).join('') + (c.poison && !m.sil ? '毒' : '') + (c.lifesteal && !m.sil ? '吸' : '');
     const trig = m.sil ? '' : c.death ? '魂' : c.end || c.start ? '时' : c.aura || c.onSpell || c.onTrap || c.onThunder ? '环' : '';
     const zz = m.side === 0 && m.sick && !m.kw.charge && !m.kw.rush && G.cur === 0;
-    const nw = !SEEN.has(m.uid);
-    return `<button class="qt${nw ? ' new' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}">${m.kw.taunt ? `<img class="qtau" src="${BOART.tauntRing()}" alt="">` : ''}<img class="qta" src="${BOART.minion(m.cid, m.side)}" alt="${QD.nameOf(m.cid)}">${m.kw.shield ? '<i class="qshd"></i>' : ''}${m.st.frz ? '<i class="qfrz"></i>' : ''}${m.st.stun ? '<i class="qstun">晕</i>' : ''}${tags ? `<i class="qtag">${tags}</i>` : ''}${m.st.burn || m.st.psn ? `<span class="qsts">${m.st.burn ? `<i class="qsx qsb">灼<b>${m.st.burn}</b></i>` : ''}${m.st.psn ? `<i class="qsx qsp">疫<b>${m.st.psn}</b></i>` : ''}</span>` : ''}${m.st.brk ? '<i class="qbk2">破</i>' : ''}${trig ? `<i class="qtr">${trig}</i>` : ''}${zz ? '<i class="qzz">z<small>z</small></i>' : ''}<b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
+    const nw = !SEEN.has(m.uid) || (SEENT[m.uid] && performance.now() - SEENT[m.uid] < 380);
+    const nwd = nw && SEENT[m.uid] ? ` style="animation-delay:-${Math.round(performance.now() - SEENT[m.uid])}ms"` : '';
+    return `<button${nwd} class="qt${nw ? ' new' : ''}${m.kw.taunt ? ' tau' : ''}${can ? ' can' : ''}${tg ? ' tg' : ''}${sel ? ' sel' : ''}${m.st.frz || m.st.stun ? ' zz' : ''}${m.sil ? ' sil' : ''}" data-q="m" data-u="${m.uid}">${m.kw.taunt ? `<img class="qtau" src="${BOART.tauntRing()}" alt="">` : ''}<img class="qta" src="${BOART.minion(m.cid, m.side)}" alt="${QD.nameOf(m.cid)}">${m.kw.shield ? '<i class="qshd"></i>' : ''}${m.st.frz ? '<i class="qfrz"></i>' : ''}${m.st.stun ? '<i class="qstun">晕</i>' : ''}${tags ? `<i class="qtag">${tags}</i>` : ''}${m.st.burn || m.st.psn ? `<span class="qsts">${m.st.burn ? `<i class="qsx qsb">灼<b>${m.st.burn}</b></i>` : ''}${m.st.psn ? `<i class="qsx qsp">疫<b>${m.st.psn}</b></i>` : ''}</span>` : ''}${m.st.brk ? '<i class="qbk2">破</i>' : ''}${trig ? `<i class="qtr">${trig}</i>` : ''}${zz ? '<i class="qzz">z<small>z</small></i>' : ''}<b class="a${a > c.atk ? ' up' : a < c.atk ? ' dn' : ''}">${a}</b><b class="h${m.hp < m.maxhp ? ' hurt' : m.maxhp > c.hp ? ' up' : ''}">${m.hp}</b></button>`;
   }
   function rowHTML(s) {
     const B = G.P[s].board.filter(m => m.hp > 0);
@@ -388,7 +390,7 @@ const QDUI = (() => {
   function heroZone(s) {
     const P = G.P[s], pw = QD.powerOf(P), my = s === 0 && canIn(), tg = SEL && isTg({ hero: s }), hatk = s === 0 && my && QD.canHeroAttack(G);
     const atk = QD.heroAtk(P), at = QD.awAt(G, s), left = at - (P.turns || 0), awOk = s === G.cur && QD.canUlt(G) && my, pct = P.aw ? 100 : Math.min(100, Math.round((P.turns || 0) / Math.max(1, at) * 100));
-    const wp = P.weapon ? `<button class="qwp" data-q="hero" data-s="${s}"><img src="${imgOf(P.weapon.cid)}" alt=""><b class="a">${P.weapon.atk}</b><b class="d">${P.weapon.dur}</b></button>` : '';
+    const wp = P.weapon ? `<button class="qwp" data-q="hero" data-s="${s}"><img class="wpi ${wpnKind({ w: P.weapon.cid })}" src="${SPART.sprite(wpnKind({ w: P.weapon.cid }))}" alt=""><b class="a">${P.weapon.atk}</b><b class="d">${P.weapon.dur}</b></button>` : '';
     const por = `<button class="qhero${tg ? ' tg' : ''}${hatk ? ' can' : ''}${SEL && SEL.kind === 'atk' && SEL.u === 'hero' && s === 0 ? ' sel' : ''}" data-q="hero" data-s="${s}"><img src="${heroFan(s)}" alt="${heroName(s)}"><b class="hp${P.hp < P.maxhp ? ' hurt' : ''}">${P.hp}</b>${P.armor ? `<b class="ar">${P.armor}</b>` : ''}${atk > 0 && s === G.cur ? `<b class="at">${atk}</b>` : ''}${P.burn ? `<i class="qbn">${P.burn}</i>` : ''}${P.frz ? '<i class="qfrz"></i>' : ''}</button>`;
     const pcost = P.pwFree || G.mods && G.mods.pw0 ? 0 : pw[1];
     const pwb = `<button class="qpwb${s === 0 && my && QD.canPower(G) ? ' ok' : ''}${SEL && SEL.kind === 'pw' && s === 0 ? ' sel' : ''}${P.pw && P.pw >= (P.pwMax || 1) ? ' used' : ''}" data-q="pw" data-s="${s}"><b>${pw[0][0]}</b><i>${pcost}</i>${(P.pwMax || 1) > 1 ? `<small>${Math.max(0, P.pwMax - (P.pw || 0))}</small>` : ''}</button>`;
@@ -512,7 +514,8 @@ const QDUI = (() => {
       `${zoomHTML()}${awPickHTML()}${discHTML()}${G.mull && MUL ? mullHTML() : ''}`];
     { const dyn = sg.querySelector('.qdyn'); if (dyn.children.length !== PARTS.length || !LASTH) { dyn.innerHTML = PARTS.map(() => '<div class="qslot"></div>').join(''); SLOT = []; }
       PARTS.forEach((h, k) => { if (only && !only.includes(k)) return; if (SLOT[k] !== h) { dyn.children[k].innerHTML = h; SLOT[k] = h; } }); LASTH = 'x'; }
-    for (const P of G.P) for (const m of P.board) { SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
+    const fresh = []; for (const P of G.P) for (const m of P.board) { if (!SEEN.has(m.uid)) { SEENT[m.uid] = performance.now(); fresh.push(m); } SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
+    if (fresh.length && fresh.length < 4) requestAnimationFrame(() => fresh.forEach(m => landFx(m)));
     mark();
   }
   /* ---------- 动画 ---------- */
@@ -598,8 +601,58 @@ const QDUI = (() => {
     const c = e.cz; if (!c || !el || c.t === 'atk' || c.t === 'burn' || c.t === 'psn' || c.t === 'field') return;
     const key = e.u != null ? 'u' + e.u : 'h' + e.hero; if (FXT === key) { FXT = ''; return; } if (STK && STK.has(key)) return;
     const o = origin(c), p = at(el); if (!o || !p || Math.hypot(p.x - o.x, p.y - o.y) < 24) return;
-    STK && STK.add(key); stroke(o, p, col || (c.s ? '#b8301c' : '#2f7e98')); await sleep(STK && STK.size > 1 ? 110 : 230);
+    STK && STK.add(key); const ck = !col && c.k && C(c.k) ? ELEM[C(c.k).cls] : null;
+    if (ck) castFx(o, p, ck, c.s, el); else stroke(o, p, col || (c.s ? '#b8301c' : '#2f7e98')); await sleep(STK && STK.size > 1 ? 110 : 230);
   }
+  /* ---------- 出手：蓄力 → 冲过去 → 打中（按族/兵器留痕，被打的一震一闪，重的震屏，顿一下）→ 回来；射的原地放箭 ---------- */
+  const anim = (el, kf, d, ez) => new Promise(r => { if (!el || !el.animate) return r(); let done = false; const k = SPD * SLOW(), A = el.animate(kf, { duration: Math.max(1, d * k), easing: ez || 'ease', fill: 'forwards' }); const f = () => { if (!done) { done = true; r(A); } }; A.onfinish = f; setTimeout(f, d * k + 60); });
+  const unanim = el => { if (el && el.getAnimations) el.getAnimations().forEach(x => x.cancel()); };
+  const TRIBE_FX = { '毛': 'claw', '羽': 'peck', '鳞': 'bite', '介': 'bash', '倮': 'blade' };
+  function wpnKind(e) { const w = e.w || ''; if (w) return /wuhao/.test(w) ? 'bow' : /yue/.test(w) ? 'yue' : /ganqi/.test(w) ? 'qi' : 'ge'; return e.cls === 'wu' ? 'spade' : e.cls === 'she' ? 'bow' : null; }
+  function markFx(p, kind, deg, big, w0) { const fx = $q('.qfx'); if (!fx || !p) return; const S = Math.max(84, w0 * 1.7) * (big ? 1.2 : 1), h = S / 2, f = x => x.toFixed(1); let body = '';
+    // 月牙：沿 x 轴从 -L 到 L，中间厚 T（往上鼓）
+    const cres = (L, T, y = 0, cls = '') => `<path class="${cls}" d="M${f(-L)},${f(y)} Q0,${f(y - T * 2.1)} ${f(L)},${f(y)} Q0,${f(y - T * .55)} ${f(-L)},${f(y)}Z"/>`;
+    if (kind === 'blade') body = `<g class="rv">${cres(h * 1.02, h * .2, h * .12, 'o')}${cres(h * .98, h * .13, h * .1, 'c')}${cres(h * .8, h * .05, h * .06, 'w')}</g>`;
+    else if (kind === 'claw') { body = '<g class="rv">'; for (const y of [-.3, 0, .3]) body += cres(h * .78, h * .085, h * y + h * .1, 'o') + cres(h * .74, h * .04, h * y + h * .08, 'w'); body += '</g>'; }
+    else if (kind === 'bite') { const jaw = (dir) => { let d = `M${f(-h * .78)},0 Q0,${f(-dir * h * 1.05)} ${f(h * .78)},0`; for (let k = 6; k >= 0; k--) { const x = -h * .78 + k * h * .26; d += ` L${f(x)},0` + (k ? ` L${f(x - h * .13)},${f(dir * h * .2)}` : ''); } return `<path class="c" d="${d}Z"/>`; }; body = `<g class="jt">${jaw(1)}</g><g class="jb">${jaw(-1)}</g>`; }
+    else if (kind === 'peck' || kind === 'pierce') { const n = kind === 'peck' ? 9 : 7; body = '<g class="sp">'; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + .2, r1 = h * (kind === 'peck' ? (k % 2 ? .62 : .95) : (k % 2 ? .45 : .7)), wd = h * .07, ca = Math.cos(a), sa = Math.sin(a);
+      body += `<path class="c" d="M${f(ca * h * .12 - sa * wd)},${f(sa * h * .12 + ca * wd)} L${f(ca * r1)},${f(sa * r1)} L${f(ca * h * .12 + sa * wd)},${f(sa * h * .12 - ca * wd)}Z"/>`; } body += '</g>'; }
+    else if (kind === 'bash') { body = `<circle r="${f(h * .55)}" class="rg"/><g class="ck">`; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .3, r = h * (k % 2 ? .62 : .85); body += `<path class="k" d="M0,0 L${f(Math.cos(a) * r * .45 + 4)},${f(Math.sin(a) * r * .45 - 3)} L${f(Math.cos(a + .18) * r * .75)},${f(Math.sin(a + .18) * r * .75)} L${f(Math.cos(a + .05) * r)},${f(Math.sin(a + .05) * r)}"/>`; } body += '</g>'; }
+    const d = document.createElement('div'), sl = SLOW(); d.className = 'qmk ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px;--sl:${sl};--S:${f(S)}px`;
+    d.innerHTML = `<i class="bl"></i><svg width="${f(S)}" height="${f(S)}" viewBox="${f(-h)} ${f(-h)} ${f(S)} ${f(S)}"><g transform="rotate(${f(deg)})">${body}</g></svg>`; fx.appendChild(d); setTimeout(() => d.remove(), 620 * sl); }
+  function shoot(from, to, kind) { const fx = $q('.qfx'); if (!fx || !from || !to) return Promise.resolve(); const deg = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI, d = document.createElement('div');
+    d.className = 'qshot ' + (kind || 'arrow'); d.style.cssText = `left:${from.x}px;top:${from.y}px`; d.innerHTML = '<svg width="54" height="12" viewBox="-44 -6 54 12"><path d="M-42,0 L4,0" stroke="#3a2412" stroke-width="2.4"/><path d="M-42,0 L-34,-5 M-42,0 L-34,5 M-38,0 L-30,-5 M-38,0 L-30,5" stroke="#b8301c" stroke-width="1.8"/><path d="M10,0 L0,-4.5 L2,0 L0,4.5 Z" fill="#d8c07a" stroke="#4a3010" stroke-width=".8"/></svg>';
+    fx.appendChild(d); const A = d.animate([{ transform: `rotate(${deg}deg) translateX(0)` }, { transform: `rotate(${deg}deg) translateX(${Math.hypot(to.x - from.x, to.y - from.y) - 8}px)` }], { duration: 170 * SPD, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'forwards' });
+    return new Promise(r => { A.onfinish = () => { setTimeout(() => d.remove(), 160); r(); }; setTimeout(r, 170 * SPD + 60); }); }
+  function shake(n) { const sg = $q('.qds'); if (!sg || !sg.animate) return; const a = Math.min(7, 2 + n * .6), K = []; for (let k = 0; k < 6; k++) K.push({ translate: `${((k % 2) ? -1 : 1) * a * (1 - k / 6)}px ${((k % 3) - 1) * a * .6 * (1 - k / 6)}px` }); K.push({ translate: '0 0' }); sg.animate(K, { duration: 260, easing: 'linear' }); }
+  function knock(t, ux, uy, big) { if (!t) return; const m = big ? 16 : 10; t.animate([{ transform: 'none', filter: 'none' }, { transform: `translate(${ux * m}px,${uy * m}px) rotate(${(ux >= 0 ? 1 : -1) * (big ? 6 : 3)}deg) scale(.96)`, filter: 'brightness(2.3) saturate(.4)', offset: .22 }, { transform: 'none', filter: 'none' }], { duration: 320, easing: 'ease-out' }); }
+  // 撞上的那一下就把伤害数字打出来（后面那条 hit 事件不再重复出数字）
+  function hitNow(x, el) { if (!x || !el || x._shown) return; x._shown = 1; if (x.v > 0 || x.kill) { num(el, x.kill && !x.v ? '灭' : '-' + x.v, 'dmg', x.v >= 5 || (x.kill && !x.v)); el.classList.add('kick'); setTimeout(() => el.classList.remove('kick'), 300); } else num(el, '挡', 'st'); }
+  async function atkFx(e, a, t, dmgV, hv, rv) {
+    if (!a || !t) { await sleep(120); return; } const pa = at(a), pt = at(t); if (!pa || !pt) return;
+    const dx = pt.x - pa.x, dy = pt.y - pa.y, D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D, deg = Math.atan2(uy, ux) * 180 / Math.PI;
+    const isHA = e.u == null, c = isHA ? null : C(e.ac), wk = isHA ? wpnKind(e) : null, ranged = isHA ? wk === 'bow' : !!(c && c.kw && c.kw.ranged);
+    const mark = ranged ? 'pierce' : isHA ? (wk ? (wk === 'spade' ? 'bash' : 'blade') : 'bash') : (TRIBE_FX[c && c.tribe] || 'blade'), big = dmgV >= 5, tw = t.getBoundingClientRect().width;
+    a.style.zIndex = 30; let wp = null;
+    if (isHA && wk) { const HD = LAY.HD, w = HD * (wk === 'bow' ? .85 : 1.05), h = w * 200 / 140; wp = document.createElement('img'); wp.className = 'qwpn'; wp.src = SPART.sprite(wk);
+      const gx = wk === 'bow' ? .63 : wk === 'spade' ? .5 : .68, gy = wk === 'bow' ? .5 : .93; wp.style.cssText = `width:${w}px;height:${h}px;left:${HD / 2 - gx * w}px;top:${HD / 2 - gy * h}px;transform-origin:${gx * 100}% ${gy * 100}%`; a.appendChild(wp); }
+    const base = wk === 'bow' ? deg + 180 : deg + 90, back = `translate(${-ux * 10}px,${-uy * 10}px) scale(1.12)`;
+    if (wp) wp.animate([{ transform: `rotate(${base}deg) scale(.6)`, opacity: 0 }, { transform: `rotate(${base + (wk === 'bow' ? 0 : 58)}deg) scale(1)`, opacity: 1 }], { duration: 130 * SPD, easing: 'ease-out', fill: 'forwards' });
+    await anim(a, [{ transform: 'none' }, { transform: back }], 130, 'cubic-bezier(.2,.8,.3,1)');
+    if (ranged) {
+      if (wp) wp.animate([{ transform: `rotate(${base}deg) scaleX(1)` }, { transform: `rotate(${base}deg) scaleX(.82)`, offset: .6 }, { transform: `rotate(${base}deg) scaleX(1)` }], { duration: 160 * SPD, fill: 'forwards' });
+      await shoot({ x: pa.x + ux * 20, y: pa.y + uy * 20 }, pt); markFx(pt, 'pierce', deg, big, tw); knock(t, ux, uy, big); hitNow(hv, t); hitNow(rv, a); splat(t, 'rgba(176,40,22,.8)'); typeof SND !== 'undefined' && SND.play('hit'); if (big) shake(dmgV);
+      await sleep(60); await anim(a, [{ transform: back }, { transform: 'none' }], 150);
+    } else {
+      const reach = Math.max(0, D - tw * .55), to = `translate(${ux * reach}px,${uy * reach}px) scale(1.1)`;
+      await anim(a, [{ transform: back }, { transform: to }], isHA ? 150 : 130, 'cubic-bezier(.55,0,.85,.45)');
+      if (wp) wp.animate([{ transform: `rotate(${base + 58}deg)` }, { transform: `rotate(${base - 78}deg)` }], { duration: 110 * SPD, easing: 'cubic-bezier(.25,0,.2,1)', fill: 'forwards' });
+      markFx(pt, mark, mark === 'blade' || mark === 'claw' ? deg + 118 : deg + 90, big || isHA, tw); knock(t, ux, uy, big); hitNow(hv, t); hitNow(rv, a); splat(t, 'rgba(176,40,22,.85)'); typeof SND !== 'undefined' && SND.play('hit'); if (big || (isHA && dmgV >= 3)) shake(dmgV);
+      await sleep(big ? 90 : 60);
+      await anim(a, [{ transform: to }, { transform: 'none' }], 190, 'cubic-bezier(.3,.7,.4,1)');
+    }
+    if (wp) wp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 }).onfinish = () => wp.remove(); setTimeout(() => wp && wp.remove(), 260);
+    unanim(a); a.style.zIndex = ''; }
   // 倒下：盖一个朱印“倒”，底下写被谁打倒，牌褪色散成墨
   function dieFx(e) { const el = elOfU(e.u), fx = $q('.qfx'); if (!el || !fx) return; const p = at(el), r = el.getBoundingClientRect(), w = Math.min(r.width, r.height) * .62;
     smoke(el); el.classList.add('dying');
@@ -615,7 +668,32 @@ const QDUI = (() => {
     requestAnimationFrame(go); setTimeout(() => { d.classList.add('out'); cb && cb(); }, 320); setTimeout(() => d.remove(), 700); }
   function ring(p, col) { const fx = $q('.qfx'); if (!fx || !p) return; const d = document.createElement('i'); d.className = 'qring'; d.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${col}`; fx.appendChild(d); setTimeout(() => d.remove(), 520); }
   function fx1(e) { if (e.kind === 'm') return; const t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (!t) return; const from = e.s === 0 ? { x: LAY.cx, y: LAY.H - LAY.HV } : { x: LAY.cx, y: LAY.yE + LAY.HD / 2 };
-    stroke(from, at(t), e.s === 0 ? '#2f6e88' : '#9a2a1a', () => splat(t, 'rgba(47,110,136,.75)', .8)); }
+    const c = C(e.cid), kind = ELEM[c && c.cls] || 'ink'; castFx(from, at(t), kind, e.s, t); if (STK) STK.add(e.tu != null ? 'u' + e.tu : 'h' + e.th); }
+  // 各职业的法术长什么样：火正火球、雨师冰棱、鼓师落雷、武将刀气、日官日光、巫毒雾、射师箭、驭兽兽爪；公共的是一笔墨
+  const ELEM = { huo: 'fire', yu: 'ice', gu: 'thunder', wu: 'blade', ri: 'sun', wux: 'poison', she: 'arrow', shou: 'claw' };
+  const ELCOL = { fire: '#ff7a1c', ice: '#7cc8f0', thunder: '#c9a6ff', blade: '#f2c870', sun: '#ffcf5a', poison: '#7ac05a', arrow: '#d8c07a', claw: '#c8442a', ink: '#2f6e88' };
+  function castFx(from, to, kind, s, tEl, cb) { const fx = $q('.qfx'); if (!fx || !from || !to) { cb && cb(); return; } const col = ELCOL[kind] || ELCOL.ink;
+    if (kind === 'thunder') { bolt(tEl); burst(to, 'thunder'); tEl && knock(tEl, 0, 1, true); shake(3); cb && cb(); return; }
+    if (kind === 'arrow') { shoot(from, to).then(() => { markFx(to, 'pierce', 0, 0, 60); tEl && knock(tEl, (to.x - from.x) / 300, (to.y - from.y) / 300); cb && cb(); }); return; }
+    if (kind === 'sun') { const d = document.createElement('div'), dx = to.x - from.x, dy = to.y - from.y, L = Math.hypot(dx, dy); d.className = 'qbeam'; d.style.cssText = `left:${from.x}px;top:${from.y}px;width:${L}px;transform:rotate(${Math.atan2(dy, dx)}rad)`; fx.appendChild(d); setTimeout(() => d.remove(), 520);
+      setTimeout(() => { burst(to, 'sun'); tEl && knock(tEl, dx / L, dy / L); cb && cb(); }, 140); return; }
+    if (kind === 'claw') { setTimeout(() => { markFx(to, 'claw', -60, 1, 70); tEl && knock(tEl, 0, -1, true); cb && cb(); }, 60); return; }
+    // 有弹道的：火球、冰棱、刀气、毒雾、墨
+    const D = Math.hypot(to.x - from.x, to.y - from.y), mx = (from.x + to.x) / 2 + (to.y - from.y) * .15, my = (from.y + to.y) / 2 - Math.abs(to.x - from.x) * .1 - D * .08;
+    const b = document.createElement('i'); b.className = 'qpj ' + kind; b.style.setProperty('--c', col); fx.appendChild(b);
+    const T = (kind === 'blade' ? 190 : 260) * SPD * SLOW(), t0 = performance.now(); let lastT = 0;
+    const go = now => { const k = Math.min(1, (now - t0) / T), q = kind === 'blade' ? k : 1 - (1 - k) * (1 - k), u = 1 - q, x = u * u * from.x + 2 * u * q * mx + q * q * to.x, y = u * u * from.y + 2 * u * q * my + q * q * to.y;
+      const tx = 2 * u * (mx - from.x) + 2 * q * (to.x - mx), ty = 2 * u * (my - from.y) + 2 * q * (to.y - my); b.style.transform = `translate(${x}px,${y}px) rotate(${Math.atan2(ty, tx)}rad)`;
+      if (now - lastT > 28 && kind !== 'blade') { lastT = now; const e = document.createElement('i'); e.className = 'qtr ' + kind; e.style.cssText = `left:${x + (Math.random() - .5) * 8}px;top:${y + (Math.random() - .5) * 8}px`; fx.appendChild(e); setTimeout(() => e.remove(), 420); }
+      if (k < 1 && b.isConnected) requestAnimationFrame(go); else { b.remove(); burst(to, kind); if (kind === 'blade') markFx(to, 'blade', Math.atan2(ty, tx) * 180 / Math.PI + 118, 1, 70); tEl && knock(tEl, tx / (Math.hypot(tx, ty) || 1), ty / (Math.hypot(tx, ty) || 1)); cb && cb(); } };
+    requestAnimationFrame(go); }
+  // 落点：火炸开、冰碎、雷闪、日光一圈、毒烟一团、墨点
+  function burst(p, kind) { const fx = $q('.qfx'); if (!fx || !p) return; const d = document.createElement('div'); d.className = 'qbst ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px;--c:${ELCOL[kind] || ELCOL.ink}`;
+    let h = '<i class="core"></i><i class="rg"></i>'; const n = kind === 'ice' ? 8 : kind === 'fire' ? 10 : kind === 'sun' ? 12 : kind === 'poison' ? 6 : 6;
+    for (let k = 0; k < n; k++) { const a = k / n * 360 + Math.random() * 20, r = 26 + Math.random() * 22; h += `<b style="--a:${a.toFixed(0)}deg;--r:${r.toFixed(0)}px"></b>`; }
+    d.innerHTML = h; fx.appendChild(d); setTimeout(() => d.remove(), 700); }
+  function landFx(m) { const el = elOfU(m.uid), fx = $q('.qfx'); if (!el || !fx) return; const r = el.getBoundingClientRect(), p = at(el); const d = document.createElement('div'); d.className = 'qdust'; d.style.cssText = `left:${p.x}px;top:${p.y + (ROT ? r.width : r.height) * .42}px;width:${(ROT ? r.height : r.width) * 1.5}px`; fx.appendChild(d); setTimeout(() => d.remove(), 600);
+    const c = C(m.cid); if (c && c.cost >= 6) setTimeout(() => shake(c.cost), 120); }
   // 落日、射箭、灼、疫、加成：小一点的闪
   function flash(el, kind) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qfl ' + kind; d.style.cssText = `left:${p.x}px;top:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 520); }
   function bolt(el) { const p = at(el), fx = $q('.qfx'); if (!p || !fx) return; const d = document.createElement('div'); d.className = 'qbolt'; d.style.cssText = `left:${p.x}px;top:0;height:${p.y}px`; fx.appendChild(d); setTimeout(() => d.remove(), 480); }
@@ -641,9 +719,13 @@ const QDUI = (() => {
       else if (!e.cz && (e.e === 'turn' || e.e === 'draw')) { if (CZK) { CZK = ''; CZC = null; czOff(); mark(); } }
       if (typeof SND !== 'undefined' && SF[e.e] && !(e.e === 'tick' && e.k === 'psn')) SND.play(SF[e.e]);
       if (e.e === 'play' && e.s === 1) { await sleep(C(e.cid).kind === 'm' ? 250 : 150); fx1(e); if (e.tu != null) STK && STK.add('u' + e.tu); if (e.th != null) STK && STK.add('h' + e.th); await sleep(C(e.cid).kind === 'm' ? 350 : 520); draw(); }
-      else if (e.e === 'atk') { ATK = e; const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th); if (e.s === 1 && a && t) { const ov = $q('.qov'); if (ov) { const d = document.createElement('div'); d.className = 'qarw'; d.innerHTML = arrowSVG(at(a), at(t), 1); ov.appendChild(d); await sleep(330); d.remove(); } } const pa = at(a), pt = at(t); if (a && pa && pt) { a.style.transition = 'transform .15s cubic-bezier(.5,0,.8,.4)'; a.style.zIndex = 25; const dx = (pt.x - pa.x) * .72, dy = (pt.y - pa.y) * .72; a.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`; await sleep(160); splat(t, 'rgba(176,40,22,.85)'); typeof SND !== 'undefined' && SND.play('hit'); a.style.transition = 'transform .2s'; a.style.transform = ''; await sleep(150); a.style.zIndex = ''; } }
+      else if (e.e === 'atk') { ATK = e; const a = e.u != null ? elOfU(e.u) : elOfH(e.hero), t = e.tu != null ? elOfU(e.tu) : elOfH(e.th);
+        if (e.s === 1 && a && t) { const ov = $q('.qov'); if (ov) { const d = document.createElement('div'); d.className = 'qarw'; d.innerHTML = arrowSVG(at(a), at(t), 1); ov.appendChild(d); await sleep(300); d.remove(); } }
+        const nx = evs.slice(i + 1, i + 10), hv = nx.find(x => x.e === 'hit' && (e.tu != null ? x.u === e.tu : x.hero === e.th)), rv = nx.find(x => x.e === 'hit' && x !== hv && (e.u != null ? x.u === e.u : x.hero === e.hero));
+        await atkFx(e, a, t, hv ? hv.v || 0 : 0, hv, rv); }
       else if (e.e === 'hit') { const el = elOf(e);
         if ((e.v > 0 || e.kill) && e.cz) { const by = czShort(e.cz, e); if (e.u != null) KILL[e.u] = by ? '被' + by + (e.cz.t === 'burn' ? '烧死' : '打倒') : ''; else if (e.v > 0 && by) lg(e.cz.s === 0 && e.cz.t !== 'atk' ? 0 : 1, `${e.hero === 0 ? '你' : '对面'}的主将 -${e.v}　← ${by}`, 'hh'); }
+        if (e._shown) { await sleep(40); continue; }
         if (el) { if (e.v > 0 || e.kill) { await hitLine(e, el); num(el, e.kill && !e.v ? '灭' : '-' + e.v, 'dmg', e.v >= 5 || (e.kill && !e.v)); if (e.sp || (e.cz && e.cz.t !== 'atk')) splat(el, e.cz && e.cz.s === 1 ? 'rgba(154,42,26,.7)' : 'rgba(47,110,136,.7)', .75); el.classList.add('kick'); setTimeout(() => el.classList.remove('kick'), 300); } else num(el, '挡', 'st'); } await sleep(e.v > 0 || e.kill ? 230 : 160); }
       else if (e.e === 'heal') { num(elOf(e), '+' + e.v, 'heal'); flash(elOf(e), 'up'); await sleep(110); }
       else if (e.e === 'shield') { num(elOfU(e.u), '护', 'st'); await sleep(110); }
@@ -668,7 +750,7 @@ const QDUI = (() => {
       else if (e.e === 'st' && e.k === 'psn') { const el0 = elOf(e); if (el0) await hitLine(e, el0, '#5a8a2a'); num(el0, '上疫', 'st psn'); await sleep(120); }
       else if (e.e === 'thunder') { FXT = e.u != null ? 'u' + e.u : 'h' + e.hero; bolt(e.u != null ? elOfU(e.u) : elOfH(e.hero)); await sleep(220); }
       else if (e.e === 'quake') { quake(); banner('天倾', '不周之山：所有随从各打 1'); await sleep(500); }
-      else if (e.e === 'pw') { const from = elOfH(e.s), t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (t && from) { stroke(at(from), at(t), e.s ? '#9a2a1a' : '#2f6e88'); STK && STK.add(e.tu != null ? 'u' + e.tu : 'h' + e.th); await sleep(320); } else await sleep(e.s ? 300 : 200); }
+      else if (e.e === 'pw') { const from = elOfH(e.s), t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (t && from) { const P = G.P[e.s]; castFx(at(from), at(t), ELEM[P && P.cls] || 'ink', e.s, t); STK && STK.add(e.tu != null ? 'u' + e.tu : 'h' + e.th); await sleep(320); } else { const h = elOfH(e.s); if (h) burst(at(h), ELEM[G.P[e.s] && G.P[e.s].cls] || 'ink'); await sleep(e.s ? 300 : 200); } }
       else if (e.e === 'ult') { draw(); awFx(e); await sleep(1250); }
       else if (e.e === 'merit') { const h = elOfH(e.s); if (h) num(h, '战功', 'buff'); if (e.s === 0) draw(); await sleep(120); }
       else if (e.e === 'awDelay') { const h = elOfH(e.s); if (h) num(h, '觉醒推迟', 'st'); draw(); await sleep(200); }
@@ -692,7 +774,7 @@ const QDUI = (() => {
   }
   async function runQ() {
     BUSY = true; const g0 = G;
-    while (EVQ.length && G === g0) { const [evs, r, me] = EVQ.shift(); SPD = !me ? 1 : EVQ.length ? .45 : .8; try { await playEv(evs); } catch (e) { } SPD = 1; r(); }
+    while (EVQ.length && G === g0) { const [evs, r, me] = EVQ.shift(); SPD = !me ? 1 : EVQ.length ? .45 : .8; try { await playEv(evs); } catch (err) { console.error('playEv', err && err.stack || err); } SPD = 1; r(); }
     EVQ.length = 0; BUSY = false; ENDQ = false; if (G) draw(); if (G && G.over != null) finish();
   }
   async function aiTurn() {
