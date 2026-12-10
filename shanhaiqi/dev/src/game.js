@@ -35,12 +35,12 @@ function daily3() { const d = day3(); if (d > S.day) { const n = d - S.day; S.fr
   if (!S.bounty) S.bounty = [0, 0, 0]; if (S.abyss == null) S.abyss = 0; if (!S.raid) S.raid = { best: 0, got: 0, left: RAID_TRY }; if (!S.arena) S.arena = { r: 1000, left: ARENA_TRY, seed: 1, top: 0 }; }   // 新的一天：免费抽、秘境次数、签到灵符、三张新悬赏
 // 兑换码（设置里填）。码不明写在这里，只比对算出来的一个数；空格、横杠、大小写不管。用户 12-08 定的规矩：兑换码不给抽式神的灵符（以前给灵符的三个都停了），重置次数的码一天最多用一次（记在 S.codes.dayAt）
 const codeH = s => { let h = 5381; for (const c of s) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return h; };
-const CODES3 = { 2488503972: 'day', 296998225: 'day', 3410558579: 'qd50', 2955781133: 'qd50', 2536070670: 'off', 2475864874: 'off', 2406282412: 'off', 201819671: 'off', 2488500650: 'off', 3763823561: 'off' };
+const CODES3 = { 2488503972: 'day', 296998225: 'day', 3410558579: 'qd50', 2955781133: 'qd50', 1123958043: 'qd50b', 1316499534: 'qd50b', 2536070670: 'off', 2475864874: 'off', 2406282412: 'off', 201819671: 'off', 2488500650: 'off', 3763823561: 'off' };
 // 重置的是：悬赏三张榜、讨伐、演武、山海游（这一趟走完了才重开，走到一半的不动）、相柳之渊和秘境的次数回到上限。免费抽、签到、挂机不动
 function redeem3(raw) { const s = String(raw || '').replace(/[\s\-—_·]/g, '').toUpperCase(); const t = CODES3[codeH(s)]; if (!t) return null;
   if (t === 'off') return { off: 1 };
   // 契斗卡包码（用户 12-10 要的）：一个存档只能用一次
-  if (t === 'qd50') { if (!S.codes) S.codes = {}; if (S.codes.qd50) return { used: 1 }; const q = typeof QDUI !== 'undefined' && QDUI.st ? QDUI.st() : (S.qd = S.qd || {}); q.packs = (q.packs || 0) + 50; S.codes.qd50 = 1; save3(); return { packs: 50 }; }
+  if (/^qd50/.test(t)) { if (!S.codes) S.codes = {}; if (S.codes[t]) return { used: 1 }; const q = typeof QDUI !== 'undefined' && QDUI.st ? QDUI.st() : (S.qd = S.qd || {}); q.packs = (q.packs || 0) + 50; S.codes[t] = 1; save3(); return { packs: 50 }; }
   daily3(); if (!S.codes) S.codes = {}; if (S.codes.dayAt === S.day) return { today: 1 }; S.codes.dayAt = S.day;
   S.bounty = [0, 0, 0]; S.raid = { best: 0, got: 0, left: RAID_TRY }; S.arena.left = ARENA_TRY; S.arena.seed++;
   const on = S.rogue && S.rogue.day === S.day, mid = !!on && !S.rogue.over; if (on && !mid) S.rogue = null;
