@@ -65,7 +65,7 @@ const QDUI = (() => {
   // 入门牌组：八个职业的都给（同一张取几副里用得最多的张数）
   function grantStarters(s) { for (const cl of ON()) { const cnt = {}; QD.STARTER[cl].forEach(k => cnt[k] = (cnt[k] || 0) + 1); for (const k in cnt) s.col[k] = Math.max(s.col[k] || 0, Math.min(maxCopies(k), cnt[k])); } s.colv = COLV(); }
   // 入门牌组改过一次就换一个记号，换了的牌补发（第九版：过牌随从）
-  const COLV = () => ON().join() + '|d11';
+  const COLV = () => ON().join() + '|d12';
   function ledger(s) {
     if (!s.v5) { s.v5 = 1; s.col = s.col || {}; s.bei = (s.bei || 0) + 200; s.mo = s.mo || 0; s.packs = (s.packs || 0) + 5; s.pity = 0; grantStarters(s);
       // 以前自己组过的牌组：里面的牌都算有，牌组不作废
