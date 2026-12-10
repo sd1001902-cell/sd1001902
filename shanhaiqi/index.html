@@ -529,6 +529,14 @@ button:disabled{cursor:default}
 /* 左边放大 */
 .qzoom{position:absolute;top:50%;transform:translateY(-52%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;animation:qzin .15s}
 @keyframes qzin{from{opacity:0}}
+.qzoom.qzw{flex-direction:row;align-items:flex-start;gap:8px}.qzoom.qzw.rev{flex-direction:row-reverse}
+.qzl{display:flex;flex-direction:column;align-items:center;gap:8px}
+.qkw{width:168px;display:flex;flex-direction:column;gap:4px;max-height:calc(var(--H) * .9);overflow:hidden}
+.qkw>small{align-self:flex-start;font:11px/1.5 var(--B);color:#efd58c;background:rgba(18,12,8,.85);border-radius:3px;padding:1px 7px}
+.qkw p{margin:0;padding:5px 8px;border-radius:3px;background:rgba(240,230,202,.96);border:1px solid #8a6a2a;box-shadow:0 2px 6px rgba(0,0,0,.5);font:11.5px/1.45 var(--B);color:#2a1f17}
+.qkw p b{display:block;font:13px var(--T);font-weight:400;color:#7a1c10}
+.qkwt{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.qkwt small{font:11px/1.5 var(--B);color:#efd58c;background:rgba(18,12,8,.85);border-radius:3px;padding:1px 7px}
+.qds.tall .qkw{width:220px}.qds.tall .qkw p{font-size:13.5px}.qds.tall .qkw p b{font-size:15px}
 .qzc{position:absolute;left:calc(var(--LM) + 8px);bottom:calc(var(--HV) + 6px);z-index:40;box-sizing:border-box;width:min(230px,calc(var(--cx) - var(--LM) - var(--PD) * 2.6 - 24px));display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-radius:4px;background:rgba(18,12,8,.88);border:1px solid #8a6a2a;color:#eadfc6;font:12px/1.4 var(--B);pointer-events:none;animation:qzin .15s}
 .qzc b{font:15px var(--T);font-weight:400;color:#efd58c}.qzc span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.qzc em{font-style:normal;color:#8fd0a8}
 .qzoom>.qc{filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))}
@@ -9616,7 +9624,7 @@ const QDUI = (() => {
     LAY = { W, H, TB, LM, RM, PW, PH, HD, HV, yE, yM, mw, mh, gap, y1, y2, cy, cx, hw, PD, E,
       // 旧名字（竞技页的底图还在用）
       SW: RM, BW: PW, LW: LM, RW: RM, y0: yE, yh: H - HV, yhm: yM, tw: mw, th: mh };
-    Object.entries({ '--LM': LM, '--RM': RM, '--PW': PW, '--TB': TB, '--HD': HD, '--HV': HV, '--yE': yE, '--yM': yM, '--mw': mw, '--mh': mh, '--gap': gap, '--y1': y1, '--y2': y2, '--cx': cx, '--hw': hw, '--PD': PD, '--E': E, '--SW': RM, '--RW': RM, '--BW': PW, '--hwO': hw }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
+    Object.entries({ '--LM': LM, '--RM': RM, '--PW': PW, '--TB': TB, '--HD': HD, '--HV': HV, '--yE': yE, '--yM': yM, '--mw': mw, '--mh': mh, '--gap': gap, '--y1': y1, '--y2': y2, '--cx': cx, '--hw': hw, '--PD': PD, '--E': E, '--SW': RM, '--RW': RM, '--BW': PW, '--hwO': hw, '--H': H }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px')); sg.classList.toggle('tall', H > 520);
   }
   // 元素中心在舞台里的坐标（转了 90 度也对）
   function at(el) { if (!el) return null; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; return ROT ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy }; }
@@ -9749,22 +9757,63 @@ const QDUI = (() => {
   }
   const TIPS = { place: '点亮着的空当放下去，或者直接拖上去', tg: '拖到或点一个红圈的目标', placeTg: '从发光的那格拖到红圈的目标（点也行）', atk: '拖到或点一个红圈的去打', pw: '拖到或点一个红圈的目标', cast: '再点一下这张牌打出（或者拖到场上）' };
   // 左边放大：点了牌、随从、主将、地利、战报
+  // 像炉石那样点开一张牌：大图 + 旁边把牌上的词一条条解释清楚 + 会召出来的那张小牌
+  const GLOSS = [
+    ['盾', (c, t, k) => k.taunt || /(^|[。，；）\s])盾[，。；（]/.test(t), '对面要先打掉有盾的随从，才能打别的随从或主将（被晕住的盾不算）。'],
+    ['护', (c, t, k) => k.shield || /(^|[。，；）\s「])护(?!甲)[，。；（」]/.test(t) || /得护/.test(t), '挡掉下一次受到的伤害，挡完就没了。'],
+    ['袭', (c, t, k) => k.rush || /袭/.test(t), '刚上场这回合就能去打随从（这回合还不能打主将）。'],
+    ['疾', (c, t, k) => k.charge || /疾/.test(t), '刚上场这回合就能打，打主将也行。'],
+    ['风', (c, t, k) => k.wind || /(^|[。，；）\s「得有])风[，。；（」]/.test(t), '一回合能打两次。'],
+    ['射', (c, t, k) => k.ranged || /(得|有|「)射[，。；」（]/.test(t), '自己出手打别人时，不挨还手。'],
+    ['定', (c, t, k) => k.noCtl || (c.aura && c.aura.noCtl), '不会被冻、晕、夺走。'],
+    ['灼', (c, t) => /灼/.test(t), '有几层，它那边回合开始就掉几点血，然后少一层；最多 5 层。'],
+    ['疫', (c, t) => /疫/.test(t), '有几层，它那边回合开始就掉几点血；不会自己消，最多 4 层。'],
+    ['冻', (c, t) => /冻/.test(t), '下一次轮到它时动不了。'],
+    ['晕', (c, t) => /晕/.test(t), '下一次轮到它时动不了；晕着的时候盾也不算。'],
+    ['毒', (c, t) => c.poison || /毒/.test(t), '打伤哪只随从，哪只就直接死。'],
+    ['吸血', (c, t) => c.lifesteal || /吸血/.test(t), '打出几点伤害，自己主将就回几点血。'],
+    ['登场', (c, t) => /登场/.test(t), '从手里打出来的那一下发动。'],
+    ['倒下', (c, t) => c.death || /倒下：/.test(t), '这只随从死的时候发动。'],
+    ['连', (c, t) => c.lian || /连[：（]/.test(t), '这回合已经出过别的牌，再出它才有这个效果。'],
+    ['发现', (c, t) => /发现/.test(t), '从随机三张里挑一张，放进手里。'],
+    ['伏', (c, t) => c.kind === 't' || /伏/.test(t), '扣在你这边，对面做了对应的事才翻开；最多扣三张，同一张只能扣一张。'],
+    ['沉默', (c, t) => /沉默/.test(t), '去掉它身上所有的词条和状态，加过的攻也没了。'],
+    ['护甲', (c, t) => /护甲/.test(t), '主将挨打先扣护甲，扣完再扣血。'],
+    ['兵刃', (c, t) => /兵刃/.test(t), '主将拿在手里的兵器：主将能用它出手，打一次少一点耐久。'],
+    ['鼓点', (c, t) => /鼓点/.test(t), '攒满三点就落一次雷。'],
+    ['落雷', (c, t) => /落雷|鼓点/.test(t), '随机打一个敌方随从 3 点并晕住；对面没随从就打主将。'],
+    ['日', (c, t) => c.cls === 'ri' && /日/.test(t.replace(/日官|十日|羲和/g, '')), '日官攒的「日」，最多 9 个；每 3 个，你的法术多打 1。'],
+    ['战功', (c, t) => /战功/.test(t), '每攒两点，觉醒提前一回合（最早第 4 回合）。'],
+    ['觉醒', (c, t) => /觉醒/.test(t), '主将的大招：到了回合数，二选一放一次。'],
+  ];
+  function kwTips(k, m) { const c = C(k); if (!c) return ''; const t = (c.txt || '') + (m ? (m.st.burn ? ' 灼' : '') + (m.st.psn ? ' 疫' : '') + (m.st.frz ? ' 冻' : '') + (m.st.stun ? ' 晕' : '') : ''), kw = Object.assign({}, c.kw || {}, m && !m.sil ? m.kw : {});
+    const L = GLOSS.filter(([, f]) => { try { return f(c, t, kw); } catch (e) { return false; } }).slice(0, 6);
+    const tk = Object.keys(QD.C).filter(x => x.startsWith('tk_') && t.includes(QD.nameOf(x)) && QD.nameOf(x).length > 1).slice(0, 1);
+    const meta = [QD.CLS[c.cls] ? QD.CLS[c.cls].n : '', ['普通', '稀有', '史诗', '传说'][c.rar] || '', c.tribe ? c.tribe + '族' : '', c.kind === 'm' ? '随从' : c.kind === 't' ? '伏' : c.kind === 'w' ? '兵刃' : '法术'].filter(Boolean).join(' · ');
+    if (!L.length && !tk.length) return `<div class="qkw"><small>${meta}</small></div>`;
+    return `<div class="qkw"><small>${meta}</small>${L.map(([n, , d]) => `<p><b>${n}</b>${d}</p>`).join('')}${tk.map(x => `<div class="qkwt"><small>会召出来</small>${cardHTML(x, 74)}</div>`).join('')}</div>`; }
   function zoomHTML() {
-    const zw = Math.round(Math.min(STH * .5, 150)); let side = !canIn() ? `right:${LAY.RM + 8}px` : `left:${LAY.LM + 8}px`;
-    // 正在选目标 / 选空当：不放大整张牌（会挡住目标），左下角一个小条写这张牌干什么、下一步怎么做
-    if (SEL && !SEL.drag && SEL.kind !== 'cast' && SEL.kind !== 'aw') { let n = '', t = '';
+    const zw = Math.round(Math.min(STH * .5, STH > 520 ? 250 : 150)); let side = !canIn() ? `right:${LAY.RM + 8}px` : `left:${LAY.LM + 8}px`, rev = !canIn();
+    // 拿着箭头指目标的时候（放下战吼随从后、随从去打、主将技）：只在左下角放一个小条，不挡棋盘
+    if (SEL && !SEL.drag && /^(placeTg|atk|pw)$/.test(SEL.kind)) { let n = '', t = '';
       if (SEL.i != null) { const k = G.P[0].hand[SEL.i]; if (!k) return ''; n = QD.nameOf(k); t = C(k).txt || ''; }
       else if (SEL.kind === 'pw') { const pw = QD.powerOf(G.P[0]); n = `主将技「${pw[0]}」`; t = pw[3]; }
       else if (SEL.kind === 'atk') { if (SEL.u === 'hero') n = '主将出手'; else { const m = QD.byUid(G, SEL.u); if (!m) return ''; n = QD.nameOf(m.cid) + ' 去打'; t = `${QD.atkOf(G, m)} 攻`; } }
       return `<div class="qzc"><b>${n}</b>${t ? `<span>${t}</span>` : ''}<em>${TIPS[SEL.kind] || ''}</em></div>`; }
+    // 点了手里的牌：整张大图 + 词条解释；放在挡住目标少的那一边，点得穿
     if (SEL && SEL.i != null && !SEL.drag) { const k = G.P[0].hand[SEL.i]; if (!k) return '';
-      return `<div class="qzoom" style="${side}">${cardHTML(k, zw, { cost: QD.costOf(G, 0, k) })}<p class="qzs tip">${TIPS[SEL.kind] || ''}</p></div>`; }
+      if (SEL.kind === 'tg' || SEL.kind === 'place') { const xs = []; const rx0 = n => i => LAY.cx + (i - (n - 1) / 2) * (LAY.mw + LAY.gap);
+        if (SEL.kind === 'place') { const n = G.P[0].board.length; for (let i = 0; i <= n; i++) xs.push(LAY.cx + (i - n / 2) * (LAY.mw + LAY.gap)); }
+        else for (const t of targetsNow()) { if (t.hero != null) { xs.push(LAY.cx); continue; } const m = QD.byUid(G, t.u); if (!m) continue; const B = G.P[m.side].board.filter(x => x.hp > 0); xs.push(rx0(B.length)(B.indexOf(m))); }
+        const wz = zw + 170, nl = xs.filter(x => x < LAY.LM + 8 + wz).length, nr = xs.filter(x => x > STW - LAY.RM - 8 - wz).length;
+        if (nr < nl) { side = `right:${LAY.RM + 8}px`; rev = true; } }
+      return `<div class="qzoom qzw${rev ? ' rev' : ''}" style="${side};pointer-events:none"><div class="qzl">${cardHTML(k, zw, { cost: QD.costOf(G, 0, k) })}<p class="qzs tip">${TIPS[SEL.kind] || ''}</p></div>${kwTips(k)}</div>`; }
     if (SEL && SEL.kind === 'pw' && !SEL.drag) { const pw = QD.powerOf(G.P[0]); return `<div class="qzoom" style="${side}"><div class="qhp"><b class="n">主将技「${pw[0]}」</b><p>${pw[3]}</p><p class="tip">${TIPS.pw}</p></div></div>`; }
     if (!INFO || SEL || G.mull) return '';
     if (INFO.field) { const F = QD.FIELD[G.field]; return `<div class="qzoom" data-q="zx" style="${side}"><div class="qhp"><b class="n">地利 · ${F.n}</b><p>${F.d}</p><small>这一章的规矩，两边都吃。</small></div></div>`; }
     if (INFO.log) { const L = LOG.slice(-60).map(x => x.s < 0 ? `<h6>${x.t}</h6>` : `<p class="${x.s ? 'foe' : 'me'}${x.k ? ' ' + x.k : ''}">${x.t}</p>`).join('');
       return `<div class="qlog" data-q="zx" style="${side};width:${Math.round(Math.min(330, STW * .42))}px"><div class="qlgh"><b>战报</b><small>点一下关掉 · 最新的在最下面</small></div><div class="qlgb">${L || '<p>还没有动静。</p>'}</div></div>`; }
-    if (INFO.hist != null) { const h = HIST[INFO.hist]; if (!h) return ''; if (h.cid) return `<div class="qzoom" data-q="zx" style="${side}">${cardHTML(h.cid, zw)}<p class="qzs">${h.t}</p></div>`; return `<div class="qzoom" data-q="zx" style="${side}"><div class="qhp"><b class="n">${h.n || ''}</b><p>${h.t}</p>${h.d ? `<small>${h.d}</small>` : ''}</div></div>`; }
+    if (INFO.hist != null) { const h = HIST[INFO.hist]; if (!h) return ''; if (h.cid) return `<div class="qzoom qzw${rev ? ' rev' : ''}" data-q="zx" style="${side}"><div class="qzl">${cardHTML(h.cid, zw)}<p class="qzs">${h.t}</p></div>${kwTips(h.cid)}</div>`; return `<div class="qzoom" data-q="zx" style="${side}"><div class="qhp"><b class="n">${h.n || ''}</b><p>${h.t}</p>${h.d ? `<small>${h.d}</small>` : ''}</div></div>`; }
     if (INFO.hero != null) { const s = INFO.hero, P = G.P[s], pw = QD.powerOf(P), U = QD.ultOf(P), at = QD.awAt(G, s), left = at - (P.turns || 0);
       const aw = U.map(u => `<p class="${P.awn === u[0] ? 'on' : P.aw ? 'off' : ''}"><b>「${u[0]}」</b>${u[1]}</p>`).join('');
       return `<div class="qzoom" data-q="zx" style="${side}"><div class="qhp"><b class="n">${heroName(s)}</b><small>${heroTitle(s)} · ${P.hp} 血${P.armor ? ' · 护甲 ' + P.armor : ''} · 牌堆 ${P.deck.length} · 手牌 ${P.hand.length}</small>
@@ -9774,7 +9823,7 @@ const QDUI = (() => {
         ${P.sun ? `<p><b>日 ${P.sun}/9</b>每三个日，法术多打 1。</p>` : ''}${(P.traps || []).length ? `<p><b>扣着 ${P.traps.length} 个伏</b>${s === 0 ? P.traps.map(QD.nameOf).join('、') : '对面做了某件事才会翻开。'}</p>` : ''}${P.weapon ? `<p><b>${QD.nameOf(P.weapon.cid)}</b>兵刃 ${P.weapon.atk} 攻，还能打 ${P.weapon.dur} 下。${C(P.weapon.cid).txt || ''}</p>` : ''}</div></div>`; }
     if (!INFO.k || !C(INFO.k)) return ''; const c = C(INFO.k), m = INFO.u && QD.byUid(G, INFO.u);
     const sts = m ? Object.keys(STN).filter(k => m.st[k]).map(k => STN[k][0] + (k === 'burn' || k === 'psn' ? ' ' + m.st[k] + ' 层' : '')).join('、') : '';
-    return `<div class="qzoom" data-q="zx" style="${side}">${cardHTML(INFO.k, zw)}${m ? `<p class="qzs">现在 ${QD.atkOf(G, m)} 攻 ${m.hp} 血${sts ? ' · ' + sts : ''}${m.sil ? ' · 被沉默' : ''}</p>` : ''}</div>`;
+    return `<div class="qzoom qzw${rev ? ' rev' : ''}" data-q="zx" style="${side}"><div class="qzl">${cardHTML(INFO.k, zw)}${m ? `<p class="qzs">现在 ${QD.atkOf(G, m)} 攻 ${m.hp} 血${sts ? ' · ' + sts : ''}${m.sil ? ' · 被沉默' : ''}</p>` : ''}</div>${kwTips(INFO.k, m)}</div>`;
   }
   // 觉醒：二选一
   function discHTML() {
