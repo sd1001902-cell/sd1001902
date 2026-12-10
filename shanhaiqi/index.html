@@ -10206,6 +10206,8 @@ const QDUI = (() => {
     if (k === 'log') { SEL = null; INFO = INFO && INFO.log ? null : { log: 1 }; return draw(); }
     if (k === 'hist') { SEL = null; INFO = INFO && INFO.hist === +d.i ? null : { hist: +d.i }; return draw(); }
     if (k === 'trapi') { INFO = { k: d.k }; return draw(); }
+    // 发现：这时候 canIn() 是假的（等你选），所以要放在它前面
+    if (k === 'disc' && G.cur === 0 && G.P[0].disc && !BUSY) { SEL = null; INFO = null; SND && SND.play && SND.play('tap'); return step({ t: 'disc', i: +d.i }); }
     if (!canIn()) { if (k === 'm') { const m = QD.byUid(G, +d.u); if (m) { INFO = { k: m.cid, u: m.uid }; draw(); } }
       else if (k === 'card') { const i = +d.i, cid = G.P[0].hand[i]; if (cid) { INFO = INFO && INFO.hand === i ? null : { k: cid, hand: i }; draw(); } }
       else if (k === 'zx') { INFO = null; draw(); }
@@ -10222,7 +10224,6 @@ const QDUI = (() => {
     if (k === 'gap' && SEL && SEL.kind === 'place') { const i = SEL.i, c = C(G.P[0].hand[i]), pos = +d.p; if (c.tgt && (QD.targetsFor(G, 0, c.tgt) || []).length) { SEL = { kind: 'placeTg', i, pos }; draw(); return hintAim(); } SEL = null; return step({ t: 'play', i, pos }); }
     if (k === 'pw') { INFO = { hero: 0 }; if (!QD.canPower(G)) { SEL = null; draw(); const P = G.P[0], pw = QD.powerOf(P); return hint((P.pw || 0) >= (P.pwMax || 1) ? '主将技这回合用过了' : pw[1] > P.mana ? `符力不够：要 ${pw[1]}，现在 ${P.mana}` : '现在没有能打的目标'); } const pw = QD.powerOf(G.P[0]); if (SEL && SEL.kind === 'pw') { SEL = null; return draw(); } if (pw[2]) { SEL = { kind: 'pw' }; return draw(); } return step({ t: 'pw' }); }
     if (k === 'ult') { if (QD.canUlt(G)) { INFO = null; SEL = SEL && SEL.kind === 'aw' ? null : { kind: 'aw' }; return draw(); } INFO = { hero: 0 }; SEL = null; return draw(); }
-    if (k === 'disc' && G && G.P[0].disc) { SEL = null; INFO = null; return step({ t: 'disc', i: +d.i }); }
     if (k === 'awpick' && SEL && SEL.kind === 'aw') { SEL = null; return step({ t: 'ult', i: +d.i }); }
     if (k === 'awno') { SEL = null; return draw(); }
     const tgt = k === 'm' ? { u: +d.u } : k === 'hero' ? { hero: +d.s } : null; if (!tgt) return;
