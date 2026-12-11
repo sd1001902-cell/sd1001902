@@ -98,8 +98,8 @@ const QDUI = (() => {
   function drawHall() {
     const s = st(); stage(); const sg = $q('.qds'); sg.classList.remove('qbat'); if (SPART.back && !sg.style.getPropertyValue('--back')) sg.style.setProperty('--back', `url(${SPART.back()})`); const L = HL(), PW = STW - L.LM - L.RM, PH = STH - 8;
     Object.entries({ '--HLM': L.LM, '--HRM': L.RM }).forEach(([k, v]) => sg.style.setProperty(k, v + 'px'));
-    const nav = [['fight', '斗', '对战'], ['adv', '险', '冒险'], ['modes', '玩', '玩法'], ['col', '藏', '收藏'], ['pack', '包', '卡包']].map(([k, ch, n]) => `<button class="hnb${HT === k ? ' on' : ''}" data-q="ht" data-k="${k}"><b>${ch}</b><small>${n}</small>${k === 'pack' && s.packs ? `<i class="hdot">${s.packs}</i>` : ''}${k === 'modes' && quests().some(q => !q.done) ? '<i class="hdot sm"></i>' : ''}</button>`).join('');
-    viewBox(); const body = (PK ? packOpenHTML() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight()) + (GD ? guideHTML(GD, V.tall ? 120 : 72) : '');
+    const nav = [['fight', '斗', '对战'], ['adv', '险', '冒险'], ['modes', '玩', '玩法'], ['col', '藏', '收藏'], ['pack', '包', '卡包']].map(([k, ch, n]) => `<button class="hnb${HT === k || (k === 'fight' && HT === 'net') ? ' on' : ''}" data-q="ht" data-k="${k}"><b>${ch}</b><small>${n}</small>${k === 'pack' && s.packs ? `<i class="hdot">${s.packs}</i>` : ''}${k === 'modes' && quests().some(q => !q.done) ? '<i class="hdot sm"></i>' : ''}</button>`).join('');
+    viewBox(); const body = (PK ? packOpenHTML() : HT === 'net' ? hallNet() : HT === 'adv' ? hallAdv() : HT === 'modes' ? hallModes() : HT === 'col' ? hallCol() : HT === 'pack' ? hallPack() : hallFight()) + (GD ? guideHTML(GD, V.tall ? 120 : 72) : '');
     sg.innerHTML = `<div class="qmat"><img class="qmount" src="${BOART.mount(STW, STH, L)}" alt=""><img class="qscroll hs" src="${BOART.scroll(PW, PH, { y1: Math.round(PH * .2), y2: Math.round(PH * .56), mh: Math.round(PH * .2) }, 'spring')}" alt="" style="left:${L.LM}px;width:${PW}px"></div>
       <div class="hnav">${nav}<button class="hnb ex" data-q="exit"><b>返</b><small>换模式</small></button></div>
       <div class="hbody${PK ? ' hopen' : ''}"><div class="hxsc${V.tall ? ' T' : ' W'}${V.w < 600 ? ' N' : ''}" style="width:${V.w}px;height:${V.h}px;transform:scale(${V.k});left:${Math.round((V.bw - V.w * V.k) / 2)}px">${body}</div></div>
@@ -136,6 +136,7 @@ const QDUI = (() => {
             <div class="hxsel"><div class="hxrow"><span class="hl">牌组</span><div class="hxseg">${decks}</div></div>
               <div class="hxrow"><span class="hl">对手</span><div class="hxseg">${[[1, '新手'], [2, '熟手'], [3, '高手']].map(([v, n]) => `<button class="hb${(s.lv || 2) === v ? ' on' : ''}" data-q="lv" data-k="${v}">${n}</button>`).join('')}</div></div></div>
             <div class="hxbtn"><button class="hgo" data-q="spar"><b>对练</b><small>赢一局 ${cur(25)}${td < 3 ? ` · 今天头三胜 ${cur(50)}` : ''}</small></button>
+              <button class="hgo hgf" data-q="netgo"><b>好友</b><small>和朋友对战</small></button>
               <button class="hgo red" data-q="ladder"><b>天梯</b><small>${rkName(rk().r)} ${rk().r ? '★'.repeat(rk().st) + '☆'.repeat(3 - rk().st) : ''}</small></button></div></div>
         </div></div></div>`;
   }
@@ -287,7 +288,7 @@ const QDUI = (() => {
   function at(el) { if (!el) return null; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; return ROT ? { x: cy, y: innerWidth - cx } : { x: cx, y: cy }; }
   function open() { const el = $('#qd'); el.classList.add('on'); if (!el.querySelector('.qds')) el.innerHTML = '<div class="qds"></div>'; stage(); }
   function close() { G = null; MODE = null; B = null; RES = ''; hall(); }
-  function exit() { const el = $('#qd'); el.classList.remove('on'); el.innerHTML = ''; G = null; MODE = null; B = null; PK = null; VIEW = 'battle'; if (typeof showMode === 'function') showMode(); else render(); }
+  function exit() { if (NET) netLeave(); const el = $('#qd'); el.classList.remove('on'); el.innerHTML = ''; G = null; MODE = null; B = null; PK = null; VIEW = 'battle'; if (typeof showMode === 'function') showMode(); else render(); }
 
   /* ---------- 对战 ---------- */
   function start(mode) {
@@ -321,6 +322,7 @@ const QDUI = (() => {
   }
   // 换完牌才开打
   function go() {
+    if (MODE.kind === 'net') { const N = NET; if (!N) return; N.mull[N.me] = [...MUL]; MUL = null; nsend({ t: 'mull', s: N.me, idx: N.mull[N.me] }); draw(); netBadge(); netMullDone(); return; }
     QD.mulligan(G, 0, [...MUL]); QD.begin(G); MUL = null; draw();
     const vs = MODE.kind === 'adv' ? '' : `对面：${QD.CLS[MODE.op].n}${MODE.opName ? ' · ' + MODE.opName : ''}`; if (G.cur === 1) { banner('对面先手', vs); aiTurn(); } else banner('你先手', vs);
   }
@@ -521,7 +523,8 @@ const QDUI = (() => {
       PARTS.forEach((h, k) => { if (only && !only.includes(k)) return; if (SLOT[k] !== h) { dyn.children[k].innerHTML = h; SLOT[k] = h; } }); LASTH = 'x'; }
     const fresh = []; for (const P of G.P) for (const m of P.board) { if (!SEEN.has(m.uid)) { SEENT[m.uid] = performance.now(); fresh.push(m); } SEEN.add(m.uid); UIDC[m.uid] = { k: m.cid, s: m.side }; }
     if (fresh.length && fresh.length < 4) requestAnimationFrame(() => fresh.forEach(m => landFx(m)));
-    mark();
+    mark(); if (MODE && MODE.kind === 'net') netBadge(NET && !!NET.peerId && Date.now() - NET.seen > 12000);
+    if (G.over != null && RES) { const fx = sg.querySelector('.qfx'); if (fx && !fx.querySelector('.qres')) fx.insertAdjacentHTML('beforeend', RES); }   // 结算框被重画冲掉了就放回去
   }
   /* ---------- 动画 ---------- */
   const elOfU = u => u == null ? null : $q(`[data-u="${u}"]`);
@@ -779,6 +782,7 @@ const QDUI = (() => {
   function step(a) {
     if (!G) return Promise.resolve(); if (BUSY && !(G.cur === 0 && canIn())) return Promise.resolve();
     const me = G.cur === 0; SEL = null; G.ev = []; QD.act(G, a); const evs = G.ev; G.ev = []; if (me && a.t === 'end') ENDQ = true;
+    if (netOn()) { if (me && !a._net) netOut(a); for (const e of evs) if (e.e === 'draw' && e.s === 1) e.cid = null; }
     const pr = new Promise(r => EVQ.push([evs, r, me]));
     if (BUSY) { draw([4, 5, 6]); return pr; }
     runQ(); return pr;
@@ -796,7 +800,7 @@ const QDUI = (() => {
   function finish() {
     if (ENDED || !G) return; ENDED = true; const s = st(), win = G.over === 0, cls = G.P[0].cls, L = []; typeof SND !== 'undefined' && SND.play(win ? 'win' : 'lose');
     const bei = n => { s.bei += n; L.push(`贝 +${n}`); }, pack = (n, why) => { s.packs += n; L.push(`${why}卡包 ×${n}`); };
-    if (MODE.kind !== 'puzzle') { s.xp[cls] = (s.xp[cls] || 0) + (win ? 3 : 1); if (win) s.win++; else s.lose++; }
+    if (MODE.kind !== 'puzzle' && MODE.kind !== 'net') { s.xp[cls] = (s.xp[cls] || 0) + (win ? 3 : 1); if (win) s.win++; else s.lose++; }
     if (MODE.kind === 'puzzle') { s.puz = s.puz || {}; if (win && !s.puz[MODE.i]) { s.puz[MODE.i] = 1; L.push('第一次解出'); bei(60); } else if (!win) L.push('没打死。再想想：' + QD.PUZ[MODE.i].tip); }
     else if (MODE.kind === 'arena') { const A = s.arena; if (win) { A.w++; bei(30); } else A.l++;
       if (A.w >= 7 || A.l >= 3) { L.push(`竞技结束：${A.w} 胜 ${A.l} 负`); pack(A.w >= 7 ? 2 : 1, ''); s.arena = null; } else L.push(`竞技：${A.w} 胜 ${A.l} 负`); }
@@ -807,12 +811,205 @@ const QDUI = (() => {
     else if (MODE.kind === 'brawl') { if (win && s.bday !== S.day) { s.bday = S.day; pack(1, '乱斗今天首胜：'); } }
     else if (MODE.kind === 'adv') { const i = MODE.ci;
       if (win) { const k = QD.ADV[i].boss; s.boss[k] = 1; if (i === s.adv) { s.adv++; pack(1, '首通：'); bei(advBei(i)); } } }
+    else if (MODE.kind === 'net') { s.net = s.net || { w: 0, l: 0 }; if (win) s.net.w++; else s.net.l++; const N = NET; if (N) { N.ph = 'over'; N.wins[win ? 0 : 1]++; if (N.note) L.push(N.note); L.push(`和朋友这几局：你 ${N.wins[0]} 胜 ${N.wins[1]} 负`); } netSave(1); }
     else if (win && MODE.kind === 'spar') { if (s.day !== S.day) { s.day = S.day; s.dw = 0; } if (s.dw < 3) { s.dw++; L.push(`今天第 ${s.dw} 胜`); bei(50); } else bei(25); }
-    if (MODE.kind !== 'puzzle') { const qr = questTick(win); if (qr) L.push(qr); }
+    if (MODE.kind !== 'puzzle' && MODE.kind !== 'net') { const qr = questTick(win); if (qr) L.push(qr); }
     save3();
     const fx = $q('.qfx'); if (!fx) return;
-    fx.innerHTML = RES = `<div class="qres"><img class="big" src="${BOART.seal(win ? '胜' : '负', 96, win ? '#b3301f' : '#3a3632', -.08)}" alt="${win ? '胜' : '负'}"><h4>${win ? '赢了' : '输给了'}${heroName(1)}</h4><p>${L.join('<br>') || (win ? '' : '下回再来')}</p><div class="btns"><button class="btn" data-q="back">回大厅</button><button class="btn red" data-q="again">再来一局</button></div></div>`;
+    fx.innerHTML = RES = `<div class="qres"><img class="big" src="${BOART.seal(win ? '胜' : '负', 96, win ? '#b3301f' : '#3a3632', -.08)}" alt="${win ? '胜' : '负'}"><h4>${win ? '赢了' : '输给了'}${MODE.kind === 'net' ? '朋友' : heroName(1)}</h4><p>${L.join('<br>') || (win ? '' : '下回再来')}</p><div class="btns">${MODE.kind === 'net' ? '<button class="btn" data-q="nback">离开房间</button><button class="btn red" data-q="nagain">再来一局</button>' : '<button class="btn" data-q="back">回大厅</button><button class="btn red" data-q="again">再来一局</button>'}</div></div>`;
   }
+
+  /* ---------- 好友对战 ----------
+     房主开房间（6 位数），朋友在自己手机上输房间号进来；两边选牌组、点准备，房主发开局（种子、先后手、两副牌）。
+     两台手机都把自己放在 0 号位：房主用原局面，朋友用镜像局面（QD.mirror）。之后只传操作（按原局面的坐标，房主是 0 号），
+     两边各自算。每步带局面指纹，对不上就由房主把整局操作发过来重放。换牌两边都到齐了才按 0 号、1 号的顺序一起换。 */
+  const NV = (() => { const h = JSON.stringify(Object.values(QD.C).map(c => [c.k, c.cost, c.atk, c.hp, c.txt])); let x = 2166136261; for (let i = 0; i < h.length; i++) { x ^= h.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); })();
+  const NID = (() => { try { let x = localStorage.getItem('qdnid'); if (!x) { x = Math.random().toString(36).slice(2, 10); localStorage.setItem('qdnid', x); } return x; } catch (e) { return Math.random().toString(36).slice(2, 10); } })(), LOST_S = 90;   // NID：这台手机的记号，刷新了还是同一个人，房间认得
+  let TURN_S = 75;   // 每回合秒数（测试时可用 window.QDTURN 改）
+  let NET = null, NET_T = null, KP = '';
+  const netOn = () => !!(MODE && MODE.kind === 'net' && NET);
+  const nsend = m => QDNET.send(Object.assign({ id: NID, gid: NET ? NET.gid : 0 }, m));
+  function netNew(role, code) { return { role, code, me: role === 'host' ? 0 : 1, peer: null, peerId: null, ready: 0, ph: 'conn', gid: 0, start: null, mull: [null, null], log: [], hs: [], inq: {}, seen: Date.now(), turnAt: 0, err: '', note: '', pump: 0, wins: [0, 0], did: NETD }; }
+  // 好友对战能选的牌组：自己的（入门 + 组好的）+ 这个职业的推荐牌组（全卡，不用有这些牌）
+  const netDecks = cls => deckList(cls).concat((QD.COMBO[cls] || []).map(([n, cards]) => ({ id: 'rc:' + n, n: n + '·全卡', cards })));
+  const netDeck = () => { const s = st(), L = netDecks(s.cls), id = (NET && NET.did) || NETD; return L.find(d => d.id === id) || L.find(d => d.id === s.deck) || L[0]; };
+  function netInfoMsg() { const d = netDeck(); return { cls: st().cls, dn: d.id === 'starter' ? '入门牌组' : d.n, cards: d.cards, ready: NET.ready }; }
+  function netHello() { const N = NET; nsend(Object.assign({ t: 'hello', role: N.role, v: NV, rejoin: N.ph === 'play' ? 1 : 0, n: N.log.length, k: N.peerId ? 1 : 0 }, netInfoMsg())); }
+  const hallRedraw = () => { if (VIEW === 'hall' && HT === 'net') drawHall(); };
+  function netErr(t) { if (NET) NET.err = t; else toast(t); hallRedraw(); }
+  async function netJoin() {
+    const N = NET; N.ph = N.start ? 'play' : 'conn'; hallRedraw();
+    const ok = await QDNET.join(N.code, netMsg, s => { if (NET === N) { N.link = s; } });
+    if (NET !== N) return;
+    if (!ok) { NET = null; KP = ''; toast('连不上联网服务：检查一下网络，再试一次'); hallRedraw(); return; }
+    if (N.ph === 'conn') N.ph = 'lobby'; N.seen = Date.now(); netHello(); netTick(); hallRedraw();
+  }
+  function netLeave(quiet) { if (NET) { if (!quiet) nsend({ t: 'bye' }); QDNET.leave(); } NET = null; KP = ''; clearInterval(NET_T); netSave(1); }
+  function netMsg(m) {
+    const N = NET; if (!N || !m || m.id === NID) return;
+    if (window.QDDROP && (m.t === 'act' || m.t === 'hb') && Math.random() < window.QDDROP) return;   // 测试：故意丢一些消息
+    if (m.t === 'full') { if (m.to === NID && !N.peerId) { netLeave(1); toast('这个房间已经有两个人了'); hallRedraw(); } return; }
+    if (N.peerId && m.id !== N.peerId) { if (m.t === 'hello' && N.role === 'host') nsend({ t: 'full', to: m.id }); return; }
+    if (m.t === 'hello' && m.role === N.role) { if (N.role === 'host') nsend({ t: 'full', to: m.id }); return; }
+    N.seen = Date.now();
+    if (m.t === 'hello') {
+      if (m.v !== NV) { N.err = '两边的版本不一样：两个人都刷新一下页面，再进房间'; hallRedraw(); return; }
+      const first = !N.peerId; N.peerId = m.id; N.peer = { cls: m.cls, dn: m.dn, cards: m.cards, ready: m.ready }; N.err = '';
+      if (first || !m.k) netHello();   // 对面还不认识我（刚进来、刷新回来）就回一声
+      if (N.ph === 'play' && N.start && m.rejoin && m.n < N.log.length) netResend(m.n);
+      if (N.ph === 'lobby' && N.role === 'host' && N.ready && N.peer.ready) netStart();
+      return hallRedraw();
+    }
+    if (m.t === 'info') { N.peer = { cls: m.cls, dn: m.dn, cards: m.cards, ready: m.ready }; if (N.role === 'host' && N.ph === 'lobby' && N.ready && m.ready) netStart(); return hallRedraw(); }
+    if (m.t === 'bye') { const playing = N.ph === 'play' && G && MODE && MODE.kind === 'net' && G.over == null; N.peer = null; N.peerId = null; N.ready = 0; if (playing) { G.over = 0; N.note = '朋友离开了房间'; draw(); finish(); } else { N.err = '朋友离开了房间'; hallRedraw(); } return; }
+    if (m.t === 'start') { if (N.role === 'guest' && m.gid > N.gid) netBegin(m); return; }
+    if (m.t === 'needstart') { if (N.role === 'host' && N.start && N.ph !== 'lobby') nsend(N.start); return; }
+    if (m.t === 'again') { if (N.peer) N.peer.ready = 0; return hallRedraw(); }
+    if (m.gid !== N.gid) { if (m.t === 'hb' && N.role === 'guest' && m.gid > N.gid && m.ph === 'play') nsend({ t: 'needstart' }); return; }
+    if (m.t === 'mull') { if (!N.mull[m.s]) { N.mull[m.s] = m.idx; netMullDone(); } return; }
+    if (m.t === 'act') { if (m.n >= N.log.length) N.inq[m.n] = m; return netPump(); }
+    if (m.t === 'need') return netResend(m.from);
+    if (m.t === 'syncreq') { if (N.role === 'host' && N.start && N.ph === 'play') nsend({ t: 'sync', start: N.start, mull: N.mull, log: N.log }); return; }
+    if (m.t === 'sync') { if (N.role === 'guest' && N.ph === 'play' && G && G.over == null) netRebuild(m.start, m.mull, m.log, '对齐了'); return; }
+    if (m.t === 'concede') { if (G && MODE && MODE.kind === 'net' && G.over == null) { G.over = 0; N.note = '朋友认输了'; draw(); finish(); } return; }
+    if (m.t === 'hb') {
+      if (m.ph === 'play' && N.ph === 'play') {
+        if (m.mu && !N.mull[1 - N.me]) { N.mull[1 - N.me] = m.mu; netMullDone(); }
+        if (m.n < N.log.length) netResend(m.n);
+        else if (m.n > N.log.length && !N.inq[N.log.length]) nsend({ t: 'need', from: N.log.length });
+      }
+      if (m.ph === 'lobby' && N.peer) { N.peer.ready = m.ready; if (N.role === 'host' && N.ph === 'lobby' && N.ready && m.ready) netStart(); }
+    }
+  }
+  function netStart() {
+    const N = NET; if (!N.peer || !N.peer.cards || N.peer.cards.length !== 30) return;
+    const my = netDeck(), S0 = { t: 'start', id: NID, gid: N.gid + 1, seed: (Math.random() * 1e9 | 0) + 1, first: Math.random() < .5 ? 0 : 1, cls: [st().cls, N.peer.cls], decks: [my.cards.slice(), N.peer.cards.slice()] };
+    QDNET.send(S0); netBegin(S0);
+  }
+  function netGame(m) { let g = QD.newGame({ cls: m.cls, hero: m.cls.map(c => QD.CLS[c].hero), decks: m.decks, seed: m.seed, first: m.first, ai: [0, 0], mull: 1 }); if (NET.me) g = QD.mirror(g); return g; }
+  function netReset() { G.ev = []; SEL = null; INFO = null; BUSY = false; ENDED = false; RES = ''; HIST = []; LOG = []; LASTH = ''; { const fx = document.querySelector('#qd .qfx'); if (fx) fx.innerHTML = ''; } UIDC = {}; KILL = {}; CZK = ''; CZC = null; CZP = null; CZPK = ''; ATK = null; EVQ.length = 0; ENDQ = false; closeSheet && closeSheet(); }
+  function netBegin(m) {
+    const N = NET; N.gid = m.gid; N.start = m; N.mull = [null, null]; N.log = []; N.hs = []; N.inq = {}; N.ph = 'play'; N.ready = 0; if (N.peer) N.peer.ready = 0; N.turnAt = 0; N.note = ''; N.err = '';
+    const me = N.me; MODE = { kind: 'net', cls: m.cls[me], op: m.cls[1 - me], opName: '朋友' }; VIEW = 'battle';
+    G = netGame(m); MUL = new Set(); netReset(); open(); MUS = 'battle'; tune && tune(); draw(); warm(); netSave();
+    banner('好友对战', `朋友：${QD.CLS[MODE.op].n}　·　${G.cur === 0 ? '你先手' : '朋友先手'}`);
+  }
+  // 换牌：两边都到齐了，按原局面 0 号、1 号的顺序换（两台手机抽到的一样）
+  function netMullDone() {
+    const N = NET; if (!N || !G || !G.mull || !N.mull[0] || !N.mull[1]) return;
+    for (const s of [0, 1]) QD.mulligan(G, s === N.me ? 0 : 1, N.mull[s]);
+    QD.begin(G); MUL = null; N.turnAt = Date.now(); draw(); netSave();
+    banner(G.cur === 0 ? '你先手' : '朋友先手', `朋友：${QD.CLS[MODE.op].n}`);
+    netPump();
+  }
+  // 自己的操作：记下、发出去
+  function netOut(a) {
+    const N = NET, c = N.me ? QD.mirrorAct(a) : structuredClone(a); delete c._net; N.log.push(c); const h = QD.fp(G, N.me); N.hs.push(h);
+    nsend({ t: 'act', n: N.log.length - 1, a: c, h }); if (a.t === 'end') N.turnAt = Date.now(); netSave();
+  }
+  function netResend(from) {
+    const N = NET; if (!N || !N.start) return; const now = Date.now(); if (N.rsAt && now - N.rsAt < 900 && N.rsFrom === from) return; N.rsAt = now; N.rsFrom = from;
+    if (!N.mull[N.me]) return; if (G && G.mull) nsend({ t: 'mull', s: N.me, idx: N.mull[N.me] });
+    for (let n = Math.max(0, from); n < N.log.length; n++) nsend({ t: 'act', n, a: N.log[n], h: N.hs[n] });
+  }
+  // 对面的操作：按编号一条条放（动画放完一条再放下一条）
+  async function netPump() {
+    const N = NET; if (!N || N.pump) return; N.pump = 1;
+    try {
+      while (NET === N && G && MODE && MODE.kind === 'net' && N.inq[N.log.length]) {
+        if (BUSY || G.mull) { if (G.mull) break; await new Promise(r => setTimeout(r, 80)); continue; }
+        const m = N.inq[N.log.length]; delete N.inq[m.n];
+        if (G.cur !== 1 && G.over == null) { netDesync('轮次 ' + JSON.stringify(m.a)); break; }
+        N.log.push(m.a); const a = N.me ? QD.mirrorAct(m.a) : structuredClone(m.a); a._net = 1;
+        await step(a); const h = QD.fp(G, N.me); N.hs.push(h); if (a.t === 'end') N.turnAt = Date.now(); netSave();
+        if (m.h && m.h !== h && G.over == null) { netDesync('指纹 ' + JSON.stringify(m.a)); break; }   // 这边已经认输/结束了就不比
+      }
+    } finally { N.pump = 0; }
+    if (NET === N && Object.keys(N.inq).length && !N.inq[N.log.length] && (!N.needAt || Date.now() - N.needAt > 2500)) { N.needAt = Date.now(); nsend({ t: 'need', from: N.log.length }); }
+  }
+  // 不同步：朋友这边找房主要整局操作重放；房主这边把整局发过去
+  function netDesync(why) { const N = NET; if (!N || !G || G.over != null) return; console.warn('好友对战：不同步 ' + (why || '') + ' n=' + N.log.length + ' cur=' + (G && G.cur) + ' over=' + (G && G.over)); banner('对一下局面', '两边算的不一样，正在对齐'); if (N.role === 'host') nsend({ t: 'sync', start: N.start, mull: N.mull, log: N.log }); else nsend({ t: 'syncreq' }); }
+  // 按开局 + 换牌 + 整局操作重放一遍（不放动画）：对齐、刷新后回到对战都用它
+  function netRebuild(start, mull, log, msg) {
+    const N = NET; if (!N || !start) return; N.gid = start.gid; N.start = start; N.mull = mull || [null, null]; N.ph = 'play'; N.inq = {};
+    const me = N.me; MODE = { kind: 'net', cls: start.cls[me], op: start.cls[1 - me], opName: '朋友' }; VIEW = 'battle';
+    G = netGame(start); netReset(); N.log = []; N.hs = [];
+    if (N.mull[0] && N.mull[1]) { for (const s of [0, 1]) QD.mulligan(G, s === me ? 0 : 1, N.mull[s]); QD.begin(G); MUL = null;
+      for (const c of log || []) { G.ev = []; QD.act(G, me ? QD.mirrorAct(c) : structuredClone(c)); N.log.push(c); N.hs.push(QD.fp(G, me)); } G.ev = []; }
+    else MUL = N.mull[me] ? null : new Set();
+    N.turnAt = Date.now(); open(); MUS = 'battle'; tune && tune(); draw(); warm(); netSave(); if (msg) banner(msg);
+    if (G.over != null) finish();
+  }
+  // 存一份，刷新了能回来（半小时内）
+  function netSave(clear) { try { if (clear || !NET || !NET.start || NET.ph !== 'play' || (G && G.over != null)) { if (clear || (G && G.over != null)) localStorage.removeItem('qdnet'); return; }
+    const N = NET; localStorage.setItem('qdnet', JSON.stringify({ code: N.code, role: N.role, start: N.start, mull: N.mull, log: N.log, at: Date.now() })); } catch (e) { } }
+  function netSaved() { try { const o = JSON.parse(localStorage.getItem('qdnet') || 'null'); return o && Date.now() - o.at < 30 * 60e3 ? o : null; } catch (e) { return null; } }
+  async function netResume() { const o = netSaved(); if (!o) return; NET = netNew(o.role, o.code); NET.start = o.start; NET.gid = o.start.gid; netRebuild(o.start, o.mull, o.log, '回到对战'); await netJoin(); }
+  // 每秒：心跳、回合计时（75 秒自动结束）、朋友掉线（90 秒算赢）
+  function netTick() {
+    clearInterval(NET_T); NET_T = setInterval(() => {
+      TURN_S = window.QDTURN || 75; const N = NET; if (!N) return clearInterval(NET_T); const now = Date.now();
+      if (!N.hbAt || now - N.hbAt > 3000) { N.hbAt = now; nsend({ t: 'hb', n: N.log.length, ph: N.ph, mu: N.mull[N.me], ready: N.ready }); }
+      const lost = !!N.peerId && now - N.seen > 12000;
+      if (N.ph === 'play' && G && netOn() && G.over == null) {
+        if (!G.mull && G.cur === 0 && N.turnAt && now - N.turnAt > TURN_S * 1000 && !BUSY) { N.turnAt = now; SEL = null; step({ t: 'end' }); }
+        if (N.peerId && now - N.seen > LOST_S * 1000) { G.over = 0; N.note = '朋友掉线太久，算你赢'; draw(); finish(); }
+      }
+      if (VIEW === 'battle') netBadge(lost); else if (lost !== !!N.lostShown) { N.lostShown = lost; hallRedraw(); }
+    }, 1000);
+  }
+  // 战斗里右上角一个小牌子：轮到谁、还剩几秒、朋友掉线
+  function netBadge(lost) {
+    const sg = $q('.qds'); if (!sg) return; let b = sg.querySelector('.qnt');
+    if (!netOn() || !G || G.over != null) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.className = 'qnt'; sg.appendChild(b); }
+    const N = NET, left = Math.max(0, Math.ceil(TURN_S - (Date.now() - N.turnAt) / 1000));
+    let t, c = '';
+    if (lost) { t = `朋友掉线了，等他回来 · ${Math.max(0, Math.ceil(LOST_S - (Date.now() - N.seen) / 1000))}`; c = ' warn'; }
+    else if (G.mull) t = MUL ? '换牌' : '等朋友换牌…';
+    else if (G.cur === 0) { t = `你的回合 · ${left}`; if (left <= 15) c = ' hot'; }
+    else t = `朋友的回合 · ${left}`;
+    b.className = 'qnt' + c; b.textContent = t;
+  }
+  // 大厅里的好友对战页
+  function hallNet() {
+    const s = st(), N = NET, sv = !N && netSaved();
+    const head = ttl('好友对战', '两个人各用自己的手机，进同一个房间', `<button class="hb" data-q="nexit">返回</button>`);
+    const d = netDeck(), clsSeg = ON().map(k => `<button class="hb${k === s.cls ? ' on' : ''}" data-q="ncls" data-k="${k}">${QD.CLS[k].n}</button>`).join('');
+    const deckSeg = netDecks(s.cls).map(x => `<button class="hb${x.id === d.id ? ' on' : ''}" data-q="ndeck" data-k="${x.id}">${x.id === 'starter' ? '入门' : x.id.startsWith('rc:') ? x.id.slice(3) + '<small>全卡</small>' : x.n}</button>`).join('');
+    const hero = (cls, w) => `<img class="hnh" src="${HERO.card(QD.CLS[cls].hero, w, Math.round(w * 4 / 3))}" alt="">`;
+    const meCard = `<div class="hxcard hnme"><div class="hnt">${hero(s.cls, 58)}<span><b>我 · ${QD.CLS[s.cls].hn}</b><small>${QD.CLS[s.cls].n} · ${d.id === 'starter' ? '入门牌组' : d.n}</small></span>${N && N.ready ? `<img class="hnok" src="${BOART.seal('准备', 40, '#b3301f', -.06)}" alt="已准备">` : ''}</div>
+      <div class="hnseg">${clsSeg}</div><div class="hnseg dk">${deckSeg}</div>
+      ${N && N.ph === 'lobby' ? `<button class="hgo${N.ready ? '' : ' red'} hnrd" data-q="nready"><b>${N.ready ? '取消准备' : '准备'}</b><small>${N.ready ? (N.peer && N.peer.ready ? '马上开打' : '等朋友准备') : '两个人都点了就开打'}</small></button>` : ''}</div>`;
+    const P = N && N.peer, peerCard = !N ? `<div class="hxcard hnhow"><b>怎么玩</b><ol><li>一个人点「开房间」，拿到 6 位房间号</li><li>把房间号发给朋友（微信、Zalo 都行）</li><li>朋友也打开契斗 → 对战 → 好友，输房间号</li><li>两个人选好牌组、点准备，就开打</li></ol><p>每回合 75 秒；掉线了 90 秒内回来接着打。「全卡」的推荐牌组不用自己有这些牌。</p></div>` : `<div class="hxcard hnpe">${P ? `<div class="hnt">${hero(P.cls, 58)}<span><b>朋友 · ${QD.CLS[P.cls] ? QD.CLS[P.cls].hn : ''}</b><small>${QD.CLS[P.cls] ? QD.CLS[P.cls].n : ''} · ${P.dn || ''}</small></span>${P.ready ? `<img class="hnok" src="${BOART.seal('准备', 40, '#b3301f', .06)}" alt="已准备">` : ''}</div><p class="hnst">${N.lostShown ? '朋友好像掉线了…' : P.ready ? '朋友准备好了' : '朋友还在选牌组'}</p>`
+      : `<div class="hnwait"><b>等朋友进来</b><small>${N.role === 'host' ? '把房间号发给他：契斗 → 对战 → 好友 → 输房间号' : '正在找房主…'}</small></div>`}</div>`;
+    const code = c => `<span class="hncode">${c.slice(0, 3)}<i></i>${c.slice(3)}</span>`;
+    let mid;
+    if (!N) {
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(k => `<button class="hnk${k === 'ok' ? ' ok' : ''}" data-q="nk" data-k="${k}"${k === 'ok' && KP.length !== 6 ? ' disabled' : ''}>${k === 'del' ? '删' : k === 'ok' ? '进房间' : k}</button>`).join('');
+      mid = `<div class="hxcard hnmid">${sv ? `<button class="hgo red hnmk" data-q="nresume"><b>回到刚才的对战</b><small>房间 ${sv.code} · 半小时内能回去</small></button>` : `<button class="hgo red hnmk" data-q="nmk"><b>开房间</b><small>拿到房间号，发给朋友</small></button>`}
+        <div class="hnor"><i></i><small>或者输朋友的房间号</small><i></i></div><div class="hnin">${(KP + '______').slice(0, 6).split('').map(ch => `<span>${ch === '_' ? '' : ch}</span>`).join('')}</div><div class="hnkp">${keys}</div></div>`;
+    } else if (N.ph === 'conn') mid = `<div class="hxcard hnmid"><p class="hnbig">正在连…</p><small>房间 ${N.code}</small></div>`;
+    else mid = `<div class="hxcard hnmid"><small>房间号</small>${code(N.code)}<button class="hb" data-q="ncopy">复制房间号</button><small class="hntip">${N.role === 'host' ? '微信、Zalo 发给朋友都行' : '你是朋友，房主开局'}</small>${N.err ? `<p class="hnerr">${N.err}</p>` : ''}<button class="hb hnlv" data-q="nleave">离开房间</button>${N.wins[0] + N.wins[1] ? `<small>这局之前：你 ${N.wins[0]} 胜 ${N.wins[1]} 负</small>` : ''}</div>`;
+    return `<div class="hn">${head}<div class="hnbd">${meCard}${mid}${peerCard}</div></div>`;
+  }
+  function netTap(k, d) {
+    const s = st();
+    if (k === 'netgo') { HT = 'net'; GD = null; return drawHall(), true; }
+    if (k === 'nexit') { if (NET && NET.ph !== 'play') netLeave(); HT = 'fight'; return drawHall(), true; }
+    if (k === 'nmk') { NET = netNew('host', String(100000 + Math.floor(Math.random() * 900000))); netJoin(); return true; }
+    if (k === 'nk') { if (d.k === 'del') KP = KP.slice(0, -1); else if (d.k === 'ok') { if (KP.length === 6) { NET = netNew('guest', KP); netJoin(); return true; } } else if (KP.length < 6) KP += d.k; return hallRedraw(), true; }
+    if (k === 'nresume') { netResume(); return true; }
+    if (k === 'ncls') { s.cls = d.k; NETD = null; if (NET) NET.did = null; s.deck = 'starter'; save3(); if (NET) { NET.ready = 0; nsend(Object.assign({ t: 'info' }, netInfoMsg())); } return hallRedraw(), true; }
+    if (k === 'ndeck') { if (!d.k.startsWith('rc:')) { s.deck = d.k; save3(); } NETD = d.k; if (NET) { NET.did = d.k; NET.ready = 0; nsend(Object.assign({ t: 'info' }, netInfoMsg())); } return hallRedraw(), true; }
+    if (k === 'nready') { const N = NET; N.ready = N.ready ? 0 : 1; nsend(Object.assign({ t: 'info' }, netInfoMsg())); if (N.role === 'host' && N.ready && N.peer && N.peer.ready) netStart(); else hallRedraw(); return true; }
+    if (k === 'ncopy') { const c = NET && NET.code; if (c) { try { navigator.clipboard.writeText(c).then(() => toast('房间号复制好了：' + c), () => toast('房间号：' + c)); } catch (e) { toast('房间号：' + c); } } return true; }
+    if (k === 'nleave') { netLeave(); return hallRedraw(), true; }
+    if (k === 'nagain') { const N = NET; if (!N || !N.peerId) { toast('朋友已经不在房间里了'); netLeave(1); G = null; MODE = null; HT = 'net'; hall(); return true; } N.ph = 'lobby'; N.ready = 0; nsend({ t: 'again' }); G = null; MODE = null; RES = ''; HT = 'net'; hall(); return true; }
+    if (k === 'nback') { netLeave(); G = null; MODE = null; RES = ''; HT = 'fight'; hall(); return true; }
+    return false;
+  }
+  let NETD = null;
 
   /* ---------- 组牌（横的） ---------- */
   function openBuild(id) {
@@ -940,6 +1137,7 @@ const QDUI = (() => {
   });
   function onTap(el) {
     const d = el.dataset, k = d.q, s = st();
+    if (/^(netgo|nexit|nmk|nk|nresume|ncls|ndeck|nready|ncopy|nleave|nagain|nback)$/.test(k) && netTap(k, d)) return;
     if (k === 'zx') { INFO = null; return draw(); }
     if (k === 'cls') { s.cls = d.k; s.deck = 'starter'; save3(); return drawHall(); }
     if (k === 'deck') { s.deck = d.k; save3(); const t = tipOf(s.cls, curDeck()); if (t) toast(`${t.n === '入门' ? '入门牌组' : t.n}：${t.t}`); return drawHall(); }
@@ -996,7 +1194,7 @@ const QDUI = (() => {
     if (k === 'go' && MUL) return go();
     if (G.mull) return;
     if (k === 'again') { const m = MODE; close(); if (m.kind === 'arena' && !st().arena) return; return start(m); }
-    if (k === 'quit') { if (el.dataset.sure) { G.over = 1; draw(); return finish(); } el.dataset.sure = 1; el.textContent = '再点认输'; return; }
+    if (k === 'quit') { if (el.dataset.sure) { if (netOn()) nsend({ t: 'concede' }); G.over = 1; draw(); return finish(); } el.dataset.sure = 1; el.textContent = '再点认输'; return; }
     if (k === 'hero' && (!canIn() || !SEL || !isTg({ hero: +d.s }))) { if (!(canIn() && +d.s === 0 && QD.canHeroAttack(G) && !SEL)) { INFO = { hero: +d.s }; SEL = null; return draw(); } }
     if (k === 'pw' && +d.s === 1 || k === 'ult' && +d.s === 1) { INFO = { hero: 1 }; return draw(); }
     if (k === 'sun') { INFO = { hero: +d.s }; return draw(); }
@@ -1012,7 +1210,7 @@ const QDUI = (() => {
       return; }
     SND && SND.play && SND.play('tap');
     if (k === 'end' && MODE && MODE.kind === 'puzzle') { G.over = 1; draw(); return finish(); }
-    if (k === 'end') { SEL = null; INFO = null; return step({ t: 'end' }).then(() => { if (G && G.cur === 1) aiTurn(); }); }
+    if (k === 'end') { SEL = null; INFO = null; return step({ t: 'end' }).then(() => { if (G && G.cur === 1 && !netOn()) aiTurn(); }); }
     if (k === 'card') {
       const i = +d.i, cid = G.P[0].hand[i], c = C(cid); if (!cid || !c) { SEL = null; return draw(); } INFO = { k: cid };
       if (SEL && SEL.i === i) { const s0 = SEL; SEL = null; if (s0.kind === 'cast' && QD.canPlay(G, i)) return step({ t: 'play', i }); return draw(); }
@@ -1034,5 +1232,5 @@ const QDUI = (() => {
   document.addEventListener('scroll', e => { const t = e.target; if (t && t.id === 'qd' && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; } }, true);
   addEventListener('resize', () => { if (!$('#qd.on')) return; if (VIEW === 'build' && B) drawBuild(); else if (VIEW === 'arena') drawArena(); else if (VIEW === 'hall') drawHall(); else if (G) draw(); });
 
-  return { hall, exit, start, close, get G() { return G; }, get SEL() { return SEL; }, get BUSY() { return BUSY; }, step, draw, own, autoFill, openBuild, cardHTML, st };
+  return { hall, exit, start, close, get NET() { return NET; }, netTap, get G() { return G; }, get SEL() { return SEL; }, get BUSY() { return BUSY; }, step, draw, own, autoFill, openBuild, cardHTML, st };
 })();

@@ -171,7 +171,7 @@ const QD = (() => {
   function deaths(G) {
     for (let guard = 0; guard < 20; guard++) {
       const dead = [];
-      for (const s of [0, 1]) G.P[s].board.forEach((m, i) => { if (m.hp <= 0) dead.push([m, i]); });
+      for (const s of [G.cur, 1 - G.cur]) G.P[s].board.forEach((m, i) => { if (m.hp <= 0) dead.push([m, i]); }); // 当前方先处理：两边看到的顺序一样（好友对战两台手机要算得一模一样）
       if (!dead.length) break;
       for (const [m] of dead) { const B = G.P[m.side].board; B.splice(B.indexOf(m), 1); }
       for (const [m, pos] of dead) {
@@ -183,7 +183,7 @@ const QD = (() => {
         if (!m.sil && c.reborn && !m.reborn) { const n = summon(G, s, m.cid, Math.min(pos, G.P[s].board.length)); if (n) { n.reborn = 1; n.hp = Math.min(n.maxhp, c.reborn.hp || 1); n.atk += c.reborn.atk || 0; ev(G, { e: 'reborn', u: n.uid, hp: n.hp, atk: n.atk }); } }
       }
     }
-    for (const s of [0, 1]) if (G.P[s].hp <= 0 && G.over == null) G.over = 1 - s;
+    for (const s of [G.cur, 1 - G.cur]) if (G.P[s].hp <= 0 && G.over == null) G.over = 1 - s;
     if (G.P[0].hp <= 0 && G.P[1].hp <= 0) G.over = G.cur;
   }
 
@@ -238,9 +238,9 @@ const QD = (() => {
     { n: '巴蛇吞象', d: '每有随从倒下：它的主人回 1 血。', dieHeal: 1 },
     { n: '昆仑之虚', d: '每有随从登场：它 +1 攻。', bornAtk: 1 },
     { n: '从极之渊', d: '每有随从登场：它 +0/+1。', bornHp: 1 },
-    { n: '雷泽', d: '每三轮落一道雷：随机劈一只随从（两边都算）3 点并晕住。', turn: (G, s) => { if (G.t % 6) return; const L = live(G, 0).concat(live(G, 1)), t = pick(G, L); if (!t) return; ev(G, { e: 'thunder', s: 1 - t.side, u: t.uid }); dmg(G, t, 3, {}); stun(G, t); } },
+    { n: '雷泽', d: '每三轮落一道雷：随机劈一只随从（两边都算）3 点并晕住。', turn: (G, s) => { if (G.t % 6) return; const L = live(G, s).concat(live(G, 1 - s)), t = pick(G, L); if (!t) return; ev(G, { e: 'thunder', s: 1 - t.side, u: t.uid }); dmg(G, t, 3, {}); stun(G, t); } },
     { n: '涿鹿之野', d: '所有随从 +1 攻。', atkAll: 1 },
-    { n: '不周之山', d: '每四轮天倾一次：所有随从各打 1。', turn: (G, s) => { if (G.t % 8) return; ev(G, { e: 'quake' }); for (const m of live(G, 0).concat(live(G, 1))) dmg(G, m, 1, {}); } },
+    { n: '不周之山', d: '每四轮天倾一次：所有随从各打 1。', turn: (G, s) => { if (G.t % 8) return; ev(G, { e: 'quake' }); for (const m of live(G, s).concat(live(G, 1 - s))) dmg(G, m, 1, {}); } },
   ];
   function fld(G, k) { const f = G.field != null && FIELD[G.field]; return f ? f[k] : null; }
   const powerOf = P => P.cls === 'boss' ? BOSS[P.hero].pw : HP[P.cls].pw;
@@ -269,7 +269,7 @@ const QD = (() => {
     if (fu >= 0) P.hand.push('qd_fu');
   }
   function begin(G) {
-    for (const s of [0, 1]) if (G.ai[s]) { const idx = G.P[s].hand.map((k, i) => C[k].cost >= 5 ? i : -1).filter(i => i >= 0); if (idx.length) mulligan(G, s, idx); }
+    for (const s of [G.cur, 1 - G.cur]) if (G.ai[s]) { const idx = G.P[s].hand.map((k, i) => C[k].cost >= 5 ? i : -1).filter(i => i >= 0); if (idx.length) mulligan(G, s, idx); }
     G.mull = 0; G.ev = []; startTurn(G);
   }
   function startTurn(G) {
@@ -479,7 +479,21 @@ const QD = (() => {
     return bv > s0 + .1 ? best : { t: 'end' };
   }
 
-  return { C, CLS, RAR, HP, BOSS, FIELD, awAt, def, nameOf, newGame, mulligan, begin, act, legal, aiStep, score, attackTargets, targetsFor, canPlay, canPower, canUlt, canAttack, canHeroAttack, byUid, atkOf, heroAtk, costOf, powerOf, ultOf, spellDmg, live,
+  /* ---------- 好友对战：镜像 ----------
+     两台手机各自都把「自己」放在 0 号位。房主的局面就是原样，客人的局面是左右对调的镜像；
+     规则对两边一视同仁，所以对镜像局面做「镜像过的操作」，结果正好是原局面结果的镜像。
+     要对调的只有：两边玩家、当前方、胜者、随从的 side / charm、目标里的 hero。 */
+  function mirror(G) {
+    const g = structuredClone(Object.assign({}, G, { ev: null })); g.P.reverse(); g.cur = 1 - g.cur; if (g.over != null) g.over = 1 - g.over; g.ai = [g.ai[1], g.ai[0]];
+    for (const P of g.P) { for (const m of P.board) { m.side = 1 - m.side; if (m.charm != null) m.charm = 1 - m.charm; } if (P.dz && P.dz.s != null) P.dz.s = 1 - P.dz.s; }
+    if (g.cz && g.cz.s != null) g.cz.s = 1 - g.cz.s;
+    g.ev = []; return g;
+  }
+  function mirrorAct(a) { const b = structuredClone(a); for (const k of ['tg', 'tg2']) if (b[k] && b[k].hero != null) b[k].hero = 1 - b[k].hero; if (b.s != null) b.s = 1 - b.s; return b; }
+  // 局面指纹：两台手机每步对一下，不一样就是不同步了（me：从谁的角度看，0 = 原样）
+  function fp(G, me) { const g = me ? mirror(G) : G; const h = JSON.stringify([g.cur, g.t, g.seq, g.rs, g.over, g.P.map(P => [P.hp, P.armor, P.mana, P.max, P.hand.length, P.deck.length, P.board.map(m => [m.uid, m.cid, m.atk, m.hp, m.side]), P.weapon && [P.weapon.cid, P.weapon.atk, P.weapon.dur]])]); let x = 2166136261; for (let i = 0; i < h.length; i++) { x ^= h.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0).toString(36); }
+
+  return { mirror, mirrorAct, fp, C, CLS, RAR, HP, BOSS, FIELD, awAt, def, nameOf, newGame, mulligan, begin, act, legal, aiStep, score, attackTargets, targetsFor, canPlay, canPower, canUlt, canAttack, canHeroAttack, byUid, atkOf, heroAtk, costOf, powerOf, ultOf, spellDmg, live,
     E: { toHand, discover, merit, sun, sunfall, revive, transform, setTrap, trap, R, pick, ev, mins, live, hero, isH, adj, auraOn, auraSum, freeze, stun, burn, burnOf, plague, give, silence, charm, dmg, sdmg, heal, armor, buff, destroy, draw, drawWhere, summon, weapon, drum, thunder, deaths, atkOf, spellDmg } };
 })();
 if (typeof module !== 'undefined') module.exports = QD;
