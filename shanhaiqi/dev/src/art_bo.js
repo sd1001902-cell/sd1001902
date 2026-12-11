@@ -188,7 +188,7 @@ const BOART = (() => {
     inC(g, () => { try { if (typeof ART !== 'undefined' && ART[a]) ART[a]({}, 1.3); } catch (e) { } }); g.restore();
   }
   function minion(k, flip) {
-    const C = QD.C[k], a = C ? C.art : k, key = 'm' + a + (C ? C.rar : 0) + (flip ? 'f' : ''); if (cache[key]) return cache[key];
+    const C = QD.C[k], a = C ? C.art : k, key = 'm2' + a + (C ? C.rar : 0) + (flip ? 'f' : ''); if (cache[key]) return cache[key];
     const rar = C ? C.rar : 0, W = 80, H = 104, [cv, g] = CV(W, H, 3);
     const x0 = 6, y0 = 6, x1 = W - 6, y1 = H - 6, r = 7, b = 5;
     haitang(g, x0 - 3, y0 - 3, x1 + 3, y1 + 3, r + 2, b + 1); g.fillStyle = '#2a1f17'; g.fill();
@@ -202,8 +202,37 @@ const BOART = (() => {
     g.restore();
     g.save(); haitang(g, x0, y0, x1, y1, r, b); g.clip(); weave(g, W, H, .5); gr = g.createRadialGradient(40, 52, 30, 40, 52, 58); gr.addColorStop(0, 'rgba(60,36,16,0)'); gr.addColorStop(1, 'rgba(60,36,16,.32)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
     haitang(g, x0, y0, x1, y1, r, b); g.strokeStyle = 'rgba(30,20,12,.85)'; g.lineWidth = .9; g.stroke();
-    if (rar === 3) { g.fillStyle = '#e8c060'; g.beginPath(); g.moveTo(40, 0); g.lineTo(45, 5); g.lineTo(40, 10); g.lineTo(35, 5); g.fill(); g.strokeStyle = '#5a3a10'; g.lineWidth = .8; g.stroke(); }
+    if (rar === 3) { haitang(g, x0 - 3, y0 - 3, x1 + 3, y1 + 3, r + 2, b + 1); gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#fff0b0'); gr.addColorStop(.3, '#e2b040'); gr.addColorStop(.6, '#a87418'); gr.addColorStop(1, '#f0cc66'); g.strokeStyle = gr; g.lineWidth = 2.6; g.stroke();
+      haitang(g, x0 + 1.2, y0 + 1.2, x1 - 1.2, y1 - 1.2, r - 1, b - .5); g.strokeStyle = 'rgba(232,184,74,.9)'; g.lineWidth = .9; g.stroke(); }
     return cache[key] = cvURL(cv);
+  }
+  /* ---------- 传说：金如意云头 ---------- */
+  // 一朵如意云头，(x,y) 是中心，sz 是宽，朝上；先描深边再填金，几块合成一个轮廓
+  function ruyi(g, x, y, sz, rot = 0) {
+    const L = [[0, -.12, .36], [-.34, .06, .27], [.34, .06, .27]], tip = [[-.2, .22], [0, .52], [.2, .22]];
+    const path = () => { g.beginPath(); for (const [a, b, r] of L) { g.moveTo(a * sz + r * sz, b * sz); g.arc(a * sz, b * sz, r * sz, 0, TAU); } g.moveTo(tip[0][0] * sz, tip[0][1] * sz); g.lineTo(tip[1][0] * sz, tip[1][1] * sz); g.lineTo(tip[2][0] * sz, tip[2][1] * sz); g.closePath(); };
+    g.save(); g.translate(x, y); g.rotate(rot);
+    path(); g.strokeStyle = '#3a2208'; g.lineWidth = Math.max(1.4, sz * .11); g.lineJoin = 'round'; g.stroke();
+    const gr = g.createLinearGradient(0, -sz * .5, 0, sz * .55); gr.addColorStop(0, '#fff1b8'); gr.addColorStop(.35, '#f0c454'); gr.addColorStop(.75, '#c08a22'); gr.addColorStop(1, '#8a5a10'); path(); g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(90,56,10,.85)'; g.lineWidth = Math.max(.6, sz * .045); g.lineCap = 'round';
+    for (const [a, b, r] of L) { g.beginPath(); g.arc(a * sz, b * sz, r * sz * .5, Math.PI * .9, Math.PI * 2.3); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,240,.7)'; g.beginPath(); g.ellipse(-sz * .08, -sz * .26, sz * .1, sz * .05, -.4, 0, TAU); g.fill();
+    g.restore();
+  }
+  // 两道卷草，从中间往两边伸
+  function scrollArm(g, x, y, len, dir, w) {
+    g.save(); g.translate(x, y); g.scale(dir, 1); g.lineCap = 'round';
+    const P = () => { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * .35, -w * .2, len * .65, w * .9, len * .86, w * .1); g.arc(len * .8, w * .02, len * .07, 0, -Math.PI * 1.6, true); };
+    P(); g.strokeStyle = '#3a2208'; g.lineWidth = w * .75; g.stroke(); P(); g.strokeStyle = '#e8b848'; g.lineWidth = w * .42; g.stroke(); P(); g.strokeStyle = 'rgba(255,244,200,.8)'; g.lineWidth = w * .12; g.stroke();
+    g.restore();
+  }
+  // 场上传说随从头顶那顶金冠（另画一张，叠在随从上面，好让它冒出边）
+  function legCrest() {
+    if (cache.legc) return cache.legc; const W = 100, H = 40, [cv, g] = CV(W, H, 3);
+    scrollArm(g, W / 2 - 6, 24, 40, -1, 6); scrollArm(g, W / 2 + 6, 24, 40, 1, 6);
+    ruyi(g, W / 2, 17, 26);
+    const gr = g.createRadialGradient(W / 2 - 1, 15, .5, W / 2, 16, 4.2); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#e8b84a'); gr.addColorStop(1, '#7a3a08'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, 16, 3.8, 0, TAU); g.fill(); g.strokeStyle = '#3a2208'; g.lineWidth = .8; g.stroke();
+    return cache.legc = cvURL(cv);
   }
   // 没有工笔立绘的（自动配的妖物）：先把它原来的卡图读成图
   const IMG = {};
@@ -250,7 +279,7 @@ const BOART = (() => {
     else { const q = 8; g.beginPath(); g.moveTo(ax0 + q, ay0); g.lineTo(ax1 - q, ay0); g.lineTo(ax1, ay0 + q); g.lineTo(ax1, ay1 - q); g.lineTo(ax1 - q, ay1); g.lineTo(ax0 + q, ay1); g.lineTo(ax0, ay1 - q); g.lineTo(ax0, ay0 + q); g.closePath(); }
   }
   function frame(cls, kind, rar) {
-    const key = ['cf2', cls, kind, rar].join(); if (cache[key]) return cache[key];
+    const key = ['cf4', cls, kind, rar].join(); if (cache[key]) return cache[key];
     const W = 120, H = 168, [cv, g] = CV(W, H, 2.5), [d1, d2] = CLSC[cls] || CLSC.n;
     rrect(g, 0, 0, W, H, 8); let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.fill();
     g.save(); rrect(g, 0, 0, W, H, 8); g.clip(); g.strokeStyle = 'rgba(230,200,120,.12)'; g.lineWidth = .8; for (let y = 6; y < H; y += 9) for (let x = (y / 9 % 2) * 7; x < W; x += 14) { g.beginPath(); g.arc(x, y, 2.6, Math.PI * .2, Math.PI * 1.8); g.stroke(); } g.restore();
@@ -258,8 +287,9 @@ const BOART = (() => {
     rrect(g, 2.5, 2.5, W - 5, H - 5, 6.5); g.strokeStyle = rar === 3 ? '#efd58c' : isN ? '#a8a296' : '#d8b25a'; g.lineWidth = rar === 3 ? 1.6 : 1.1; g.stroke();
     // 名签：职业牌的名签染一点本职业的色，左头盖一方职业印；公共牌的名签是素的灰白
     rrect(g, 24, 6, W - 31, 18, 3); g.fillStyle = isN ? '#e4e0d6' : '#f2e8cf'; g.fill();
-    if (!isN) { g.save(); rrect(g, 24, 6, W - 31, 18, 3); g.clip(); gr = g.createLinearGradient(24, 0, W - 7, 0); gr.addColorStop(0, d2 + '66'); gr.addColorStop(.55, d2 + '22'); gr.addColorStop(1, d2 + '10'); g.fillStyle = gr; g.fillRect(24, 6, W - 31, 18); g.restore(); }
-    rrect(g, 24, 6, W - 31, 18, 3); g.strokeStyle = isN ? '#6a665e' : '#7a5a2a'; g.lineWidth = 1; g.stroke(); rrect(g, 26, 8, W - 35, 14, 2); g.strokeStyle = isN ? 'rgba(90,86,78,.45)' : 'rgba(122,90,42,.45)'; g.lineWidth = .6; g.stroke();
+    if (rar === 3) { gr = g.createLinearGradient(0, 6, 0, 24); gr.addColorStop(0, '#fff4c8'); gr.addColorStop(.5, '#f0cc66'); gr.addColorStop(1, '#c8962e'); rrect(g, 24, 6, W - 31, 18, 3); g.fillStyle = gr; g.fill(); }
+    else if (!isN) { g.save(); rrect(g, 24, 6, W - 31, 18, 3); g.clip(); gr = g.createLinearGradient(24, 0, W - 7, 0); gr.addColorStop(0, d2 + '66'); gr.addColorStop(.55, d2 + '22'); gr.addColorStop(1, d2 + '10'); g.fillStyle = gr; g.fillRect(24, 6, W - 31, 18); g.restore(); }
+    rrect(g, 24, 6, W - 31, 18, 3); g.strokeStyle = rar === 3 ? '#5a3a0a' : isN ? '#6a665e' : '#7a5a2a'; g.lineWidth = rar === 3 ? 1.3 : 1; g.stroke(); rrect(g, 26, 8, W - 35, 14, 2); g.strokeStyle = isN ? 'rgba(90,86,78,.45)' : 'rgba(122,90,42,.45)'; g.lineWidth = .6; g.stroke();
     if (!isN) { // 职业印：名签左头，压在符力珠右边
       const x = 25, y = 4.5, D = 20; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 2; rrect(g, x, y, D, D, 2.5); gr = g.createLinearGradient(0, y, 0, y + D); gr.addColorStop(0, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.fill(); g.restore();
       rrect(g, x + 1.6, y + 1.6, D - 3.2, D - 3.2, 1.5); g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = .7; g.stroke();
@@ -269,6 +299,14 @@ const BOART = (() => {
     // 挖空画窗，描边
     g.save(); g.globalCompositeOperation = 'destination-out'; winPath(g, kind); g.fill(); g.restore();
     winPath(g, kind); g.strokeStyle = '#1c140e'; g.lineWidth = 1.4; g.stroke();
+    // 传说：外框两道金边，画窗上头两角各一朵金如意，四角压金云
+    if (rar === 3) {
+      rrect(g, 1.2, 1.2, W - 2.4, H - 2.4, 7.5); gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#fff0b0'); gr.addColorStop(.35, '#e2b040'); gr.addColorStop(.65, '#a87418'); gr.addColorStop(1, '#f0cc66'); g.strokeStyle = gr; g.lineWidth = 2.4; g.stroke();
+      rrect(g, 4.6, 4.6, W - 9.2, H - 9.2, 5.5); g.strokeStyle = 'rgba(239,213,140,.75)'; g.lineWidth = .7; g.stroke();
+      winPath(g, kind); g.strokeStyle = '#e8b848'; g.lineWidth = 2; g.stroke(); winPath(g, kind); g.strokeStyle = '#3a2208'; g.lineWidth = .6; g.stroke();
+      ruyi(g, WIN[0] + 6, WIN[1] + 5, 18, -.6); ruyi(g, WIN[2] - 6, WIN[1] + 5, 18, .6);
+      for (const [x, y, rt] of [[6, H - 6, -2.4], [W - 6, H - 6, 2.4]]) ruyi(g, x, y, 10, rt);
+    }
     // 品级珠
     if (rar) { const col = ['', '#5aa0c8', '#a07ad8', '#e8b84a'][rar]; gr = g.createRadialGradient(W / 2 - 1, WIN[3] + 1, .5, W / 2, WIN[3] + 2, 4.4); gr.addColorStop(0, '#fff'); gr.addColorStop(.4, col); gr.addColorStop(1, '#2a1a0a'); g.fillStyle = gr; g.beginPath(); g.arc(W / 2, WIN[3] + 2, 4, 0, TAU); g.fill(); g.strokeStyle = '#1c140e'; g.lineWidth = .7; g.stroke(); }
     return cache[key] = cvURL(cv);
@@ -380,5 +418,5 @@ const BOART = (() => {
   }
   // 卡图读成图（自动配的妖物没有工笔画时用）
   function want(k, url) { if (!IMG[k] && url) { const im = new Image(); im.src = url; IMG[k] = im; } }
-  return { scroll, mount, minion, tauntRing, hero, frame, cardArt, seal, bi, splash, swash, pack, shell, inkStick, bossArt, themeOf, want, WIN, TH };
+  return { scroll, mount, minion, tauntRing, legCrest, hero, frame, cardArt, seal, bi, splash, swash, pack, shell, inkStick, bossArt, themeOf, want, WIN, TH };
 })();

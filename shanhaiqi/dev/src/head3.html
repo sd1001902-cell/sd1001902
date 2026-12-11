@@ -445,6 +445,12 @@ button:disabled{cursor:default}
 .qt{position:relative;flex:none;width:var(--mw);height:var(--mh);padding:0;transition:transform .15s}
 .qta{position:absolute;left:0;top:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(40,24,10,.45))}
 .qtau{position:absolute;left:-7.5%;top:-5.8%;width:115%;height:111.6%;filter:drop-shadow(0 2px 2px rgba(40,24,10,.5))}
+/* 传说随从：头顶一顶金如意冠，冒出边；身后一圈很淡的金光 */
+.qlegc{position:absolute;left:-12%;top:-21%;width:124%;height:auto;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1.5px rgba(40,20,4,.6))}
+.qt:has(.qlegc) .qtag{top:3%;z-index:3}
+.qt:has(.qlegc)::before{content:'';position:absolute;inset:-6%;border-radius:22%;background:radial-gradient(closest-side,rgba(255,214,110,.45),rgba(255,214,110,0));pointer-events:none}
+.qlegb{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,240,190,.0) 30%,rgba(255,214,110,.75) 52%,rgba(232,170,50,.35) 66%,rgba(255,214,110,0) 72%);animation:qlegb .9s ease-out forwards}
+@keyframes qlegb{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
 .qt.can{transform:translateY(-2px)}
 .qt.can .qta{filter:drop-shadow(0 0 1.5px #2f9a5c) drop-shadow(0 0 5px rgba(60,190,110,.95)) drop-shadow(0 0 9px rgba(60,190,110,.6))}
 .qt.sel{transform:translateY(-6px) scale(1.05)}
