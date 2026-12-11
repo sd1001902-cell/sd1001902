@@ -450,6 +450,11 @@ button:disabled{cursor:default}
 .qt:has(.qlegc) .qtag{top:3%;z-index:3}
 .qt:has(.qlegc)::before{content:'';position:absolute;inset:-6%;border-radius:22%;background:radial-gradient(closest-side,rgba(255,214,110,.45),rgba(255,214,110,0));pointer-events:none}
 .qlegb{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,240,190,.0) 30%,rgba(255,214,110,.75) 52%,rgba(232,170,50,.35) 66%,rgba(255,214,110,0) 72%);animation:qlegb .9s ease-out forwards}
+/* 涿鹿：随从来回冲撞；留下的那只金光一闪 */
+.qt.qbrawl{animation:qbrawl .17s ease-in-out 3 alternate}
+@keyframes qbrawl{0%{translate:0 0;rotate:0deg}50%{translate:var(--bx) var(--by);rotate:4deg}100%{translate:calc(var(--bx) * -.6) calc(var(--by) * -1);rotate:-3deg}}
+.qt.qkeep{animation:qkeep 1.3s ease-out}
+@keyframes qkeep{0%{filter:brightness(1)}25%{filter:brightness(1.7) drop-shadow(0 0 10px #ffd870)}100%{filter:brightness(1)}}
 @keyframes qlegb{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}70%{opacity:.9}100%{transform:translate(-50%,-50%) scale(1.15);opacity:0}}
 .qt.can{transform:translateY(-2px)}
 .qt.can .qta{filter:drop-shadow(0 0 1.5px #2f9a5c) drop-shadow(0 0 5px rgba(60,190,110,.95)) drop-shadow(0 0 9px rgba(60,190,110,.6))}

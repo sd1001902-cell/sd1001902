@@ -72,6 +72,8 @@ const QDUI = (() => {
       for (const d of s.decks || []) { const cnt = {}; d.cards.forEach(k => cnt[k] = (cnt[k] || 0) + 1); for (const k in cnt) if (C(k)) s.col[k] = Math.max(s.col[k] || 0, Math.min(maxCopies(k), cnt[k])); }
       s.gift = 1; }
     if (s.colv !== COLV()) grantStarters(s);
+    // 第十三版新卡「涿鹿」：老玩家送两张
+    if (!s.gzl) { s.gzl = 1; s.col = s.col || {}; s.col.qd_zhuolu = Math.max(s.col.qd_zhuolu || 0, 2); }
   }
   const have = k => Math.min(maxCopies(k), st().col[k] || 0);
   // 收进收藏：满了（两张，传说一张）就化成墨
@@ -351,10 +353,10 @@ const QDUI = (() => {
   const cnum = n => n <= 10 ? CN[n] : n < 20 ? '十' + CN[n - 10] : CN[Math.floor(n / 10)] + '十' + (n % 10 ? CN[n % 10] : '');
   const clsKey = c => QD.CLS[c.cls] && c.cls !== 'boss' ? c.cls : 'n';
   // 牌面说明：关键词加粗，开头的雅号（如「御凶。」）淡一点
-  const KW1 = /(登场|倒下|每回合结束|每回合开始|连|伏|吸血|毒)(?=：|（)/g, KW2 = /(^|。|，)(盾|护|袭|疾|射|风|不屈)(?=。|，|（|$)/g;
+  const KW1 = /(登场|回响|复生|斩获|受伤|每放一个法术|每回合结束|每回合开始|连|伏|吸血|毒)(?=：|（)/g, KW2 = /(^|。|，)(盾|护|袭|疾|射|风|不屈)(?=。|，|（|$)/g;
   function ruleHTML(c, sil) {
     if (sil) return '（被沉默了）'; let t = c.txt || '';
-    let lead = ''; const m = c.kind === 'm' && t.match(/^([^。（]{1,6})。(?=.)/); if (m && !/(盾|护|袭|疾|射|风|登场|倒下|每回合|你的|对面|随从|主将)/.test(m[1])) { lead = `<em>${m[1]}。</em>`; t = t.slice(m[0].length); }
+    let lead = ''; const m = c.kind === 'm' && t.match(/^([^。（]{1,6})。(?=.)/); if (m && !/(盾|护|袭|疾|射|风|登场|回响|复生|斩获|受伤|每回合|你的|对面|随从|主将)/.test(m[1])) { lead = `<em>${m[1]}。</em>`; t = t.slice(m[0].length); }
     return lead + t.replace(KW1, '<u>$1</u>').replace(KW2, '$1<u>$2</u>');
   }
   function artOf(k) { const c = C(k); if (c.kind === 'm' && typeof ART !== 'undefined' && ART[c.art]) return BOART.cardArt(k); return imgOf(k); }
@@ -429,7 +431,10 @@ const QDUI = (() => {
     ['毒', (c, t) => c.poison || /毒/.test(t), '打伤哪只随从，哪只就直接死。'],
     ['吸血', (c, t) => c.lifesteal || /吸血/.test(t), '打出几点伤害，自己主将就回几点血。'],
     ['登场', (c, t) => /登场/.test(t), '从手里打出来的那一下发动。'],
-    ['倒下', (c, t) => c.death || /倒下：/.test(t), '这只随从死的时候发动。'],
+    ['回响', (c, t) => c.death || /回响：/.test(t), '这只随从倒下（死）的时候发动。'],
+    ['复生', (c, t) => /复生/.test(t), '第一次倒下以后，原地站起来一次（括号里写站起来时几血、加几攻）。'],
+    ['斩获', (c, t) => /斩获/.test(t), '这只随从出手打倒一个随从、自己还活着，就发动。'],
+    ['受伤', (c, t) => /受伤：/.test(t), '这只随从每挨一次伤害（没死）就发动一次。'],
     ['连', (c, t) => c.lian || /连[：（]/.test(t), '这回合已经出过别的牌，再出它才有这个效果。'],
     ['发现', (c, t) => /发现/.test(t), '从随机三张里挑一张，放进手里。'],
     ['伏', (c, t) => c.kind === 't' || /伏/.test(t), '扣在你这边，对面做了对应的事才翻开；最多扣三张，同一张只能扣一张。'],
@@ -541,7 +546,7 @@ const QDUI = (() => {
       case 'show': return c.txt || '';
       case 'play': return C(c.k).kind === 'm' ? `${whoS(c.s)}派出「${nm(c.k)}」` : `${whoS(c.s)}出了「${nm(c.k)}」`;
       case 'bc': return `${w}「${nm(c.k)}」登场`;
-      case 'death': return `${w}「${nm(c.k)}」倒下时`;
+      case 'death': return `${w}「${nm(c.k)}」回响`;
       case 'start': return `${w}「${nm(c.k)}」· 回合开始`;
       case 'end': return `${w}「${nm(c.k)}」· 回合结束`;
       case 'trig': return `${w}「${nm(c.k)}」被引动`;
@@ -750,6 +755,11 @@ const QDUI = (() => {
       else if (e.e === 'sil') { const el0 = elOfU(e.u); if (el0) { await hitLine(e, el0); num(el0, '沉默', 'st'); } await sleep(260); }
       else if (e.e === 'st' && e.k === 'psn') { const el0 = elOf(e); if (el0) await hitLine(e, el0, '#5a8a2a'); num(el0, '上疫', 'st psn'); await sleep(120); }
       else if (e.e === 'thunder') { FXT = e.u != null ? 'u' + e.u : 'h' + e.hero; bolt(e.u != null ? elOfU(e.u) : elOfH(e.hero)); await sleep(220); }
+      else if (e.e === 'brawl') { // 涿鹿：全场随从互相冲撞，留下的那只发金光
+        banner('涿鹿', '全场混战，只留一只'); const els = [...document.querySelectorAll('#qd .qrow .qt')];
+        els.forEach((x, j) => { x.style.setProperty('--bx', ((j % 2 ? -1 : 1) * (6 + (j * 7) % 9)) + 'px'); x.style.setProperty('--by', (((j * 5) % 7) - 3) + 'px'); x.classList.add('qbrawl'); });
+        for (let k = 0; k < 3; k++) { shake(6); await sleep(170); } els.forEach(x => x.classList.remove('qbrawl'));
+        const kp = elOfU(e.u); if (kp) { kp.classList.add('qkeep'); setTimeout(() => kp.classList.remove('qkeep'), 1400); } await sleep(160); }
       else if (e.e === 'quake') { quake(); banner('天倾', '不周之山：所有随从各打 1'); await sleep(500); }
       else if (e.e === 'pw') { const from = elOfH(e.s), t = e.tu != null ? elOfU(e.tu) : e.th != null ? elOfH(e.th) : null; if (t && from) { const P = G.P[e.s]; castFx(at(from), at(t), ELEM[P && P.cls] || 'ink', e.s, t); STK && STK.add(e.tu != null ? 'u' + e.tu : 'h' + e.th); await sleep(320); } else { const h = elOfH(e.s); if (h) burst(at(h), ELEM[G.P[e.s] && G.P[e.s].cls] || 'ink'); await sleep(e.s ? 300 : 200); } }
       else if (e.e === 'ult') { draw(); awFx(e); await sleep(1250); }
