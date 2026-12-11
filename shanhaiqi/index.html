@@ -555,6 +555,9 @@ button:disabled{cursor:default}
 .qc i.cost.dn{color:#b8ffc8}.qc i.cost.up{color:#ffc0b0}
 .qcn{position:absolute;left:calc(var(--s)*24px);right:calc(var(--s)*7px);top:calc(var(--s)*7px);height:calc(var(--s)*16px);font:calc(var(--s)*13px)/calc(var(--s)*16px) var(--T);font-weight:400;color:#2a1a0e;text-align:center;white-space:nowrap;overflow:hidden}
 .qcn.l{font-size:calc(var(--s)*11px)}
+.qc.cl .qcn{left:calc(var(--s)*46px);right:calc(var(--s)*8px)}
+.qc.cl .qcn.l{left:calc(var(--s)*45px);font-size:calc(var(--s)*10.5px)}
+.qc.cn .qcn{color:#3a3630}
 .qct{position:absolute;left:calc(var(--s)*12px);right:calc(var(--s)*12px);top:calc(var(--s)*110px);bottom:calc(var(--s)*14px);margin:0;font-size:calc(var(--s)*8.6px);line-height:1.3;color:#2a1f17;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .qct>span{display:block}
 .qct.sm{font-size:calc(var(--s)*7.6px);line-height:1.25}.qct.xs{font-size:calc(var(--s)*6.8px);line-height:1.2}
@@ -763,6 +766,11 @@ button:disabled{cursor:default}
 .qli.leg{border-color:#d89a3a}
 .qli i{width:18px;height:18px;border-radius:50%;background:#1f6480;color:#fff;font:700 10px/18px Georgia;text-align:center;font-style:normal}
 .qli span{flex:1;text-align:left}.qli b{font:11px Georgia;color:#efd58c}
+/* 组牌页右边的清单：职业牌左边一道本职业的色，公共牌一道灰 */
+.qli{--lc:#77726a;box-shadow:inset 5px 0 0 var(--lc);padding-left:9px}
+.qli.huo{--lc:#c8401e;--lb:rgba(200,64,30,.22)}.qli.ri{--lc:#d49a1a;--lb:rgba(212,154,26,.2)}.qli.shou{--lc:#8a9c2a;--lb:rgba(138,156,42,.22)}.qli.wux{--lc:#2e8a4c;--lb:rgba(46,138,76,.24)}.qli.she{--lc:#22908a;--lb:rgba(34,144,138,.24)}.qli.yu{--lc:#3a70c0;--lb:rgba(58,112,192,.26)}.qli.gu{--lc:#7a44c0;--lb:rgba(122,68,192,.26)}.qli.wu{--lc:#b8305c;--lb:rgba(184,48,92,.26)}
+.qli.cl{background:linear-gradient(90deg,var(--lb),rgba(12,9,7,.55) 70%)}.qli.cn{background:rgba(40,38,35,.6);border-color:rgba(150,145,135,.3)}
+.qli.cn span{color:#c9c3b6}
 .qbb{display:flex;gap:5px;flex:none}.qbb .hb,.qbb .btn{flex:1;height:30px;font-size:14px}.qbb .qbtp{flex:none;padding:0 8px}
 .qds .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.qds .btn small{margin-top:2px}
 /* ---- 契斗大厅（横的手卷） ---- */
@@ -1145,7 +1153,7 @@ button:disabled{cursor:default}
 .hxsc.T .hxgdc{padding:20px 24px 14px;gap:10px}.hxsc.T .hxgdh img{width:64px;height:64px}.hxsc.T .hxgdh b{font-size:28px}.hxsc.T .hxgdh em{font-size:20px}.hxsc.T .hxgdd,.hxsc.T .hxgdc ol{font-size:16px}.hxsc.T .hxgdk>small{font-size:15px}.hxsc.T .hxgdk>div{gap:10px}
 .qgdw{position:absolute;inset:0;z-index:80}
 .hb.hbtip{color:#1f5a4c!important;border-color:#2a7a6a!important}
-.qbb .hb{white-space:nowrap;padding:0 4px;min-width:0}
+.qbb .hb{white-space:nowrap;padding:0 4px;min-width:0}.qbb.tp3 .hb{flex:1 1 auto;font-size:12px;letter-spacing:0;padding:0 3px}.qbb.tp3 .qbtp{flex:none;padding:0 6px}
 .qbb.qbtip{align-items:center;font:12px/1.3 var(--B);color:#efd58c}.qbtip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbb.qbtip .hb{flex:none;padding:0 10px}
 .hxgdn{margin:0;padding:4px 8px;font:11.5px/1.5 var(--B);color:#7a1c10;background:rgba(179,48,31,.08);border-left:3px solid #b3301f}
 .hxcode{display:flex;gap:6px;align-items:center}.hxcode input{flex:1;min-width:0;height:28px;box-sizing:border-box;padding:0 8px;border:1px solid #9a7a40;background:#fffaf0;font:13px var(--B);color:#2a1f17;border-radius:2px}
@@ -5010,7 +5018,9 @@ const BOART = (() => {
 
   /* ---------- 牌框：职业漆色外框，画窗是空的（画垫在下面） ---------- */
   // 牌 120×168：名签 (24,6)-(113,24)；画窗 (9,28)-(111,102)；说明 (9,108)-(111,159)
-  const CLSC = { huo: ['#5a1a10', '#8a2a18'], yu: ['#12304a', '#1e4a6a'], gu: ['#2a1a46', '#46306a'], wu: ['#3a2a10', '#5a4418'], ri: ['#5a2a08', '#8a4a14'], wux: ['#16301e', '#285036'], she: ['#12302a', '#1e4a40'], shou: ['#2e2e12', '#4a4a1e'], n: ['#2e241c', '#4a3a2c'] };
+  // 职业漆色：八个职业八种色相，拉开；公共牌是灰的，不上色。CLSI 是名签左边那方印上的字
+  const CLSC = { huo: ['#6a1406', '#b8381a'], ri: ['#6a4006', '#c48a16'], shou: ['#3a460c', '#7a8c24'], wux: ['#0c3a1c', '#2a7c44'], she: ['#083a3a', '#1c7c76'], yu: ['#0c285a', '#2a5eaa'], gu: ['#2a0e52', '#6a38a8'], wu: ['#4a081c', '#a02a52'], n: ['#2e2c29', '#57534d'] };
+  const CLSI = { huo: '火', ri: '日', shou: '兽', wux: '巫', she: '射', yu: '雨', gu: '鼓', wu: '武' };
   const WIN = [9, 28, 111, 102];
   function winPath(g, kind) {
     const [ax0, ay0, ax1, ay1] = WIN;
@@ -5019,13 +5029,20 @@ const BOART = (() => {
     else { const q = 8; g.beginPath(); g.moveTo(ax0 + q, ay0); g.lineTo(ax1 - q, ay0); g.lineTo(ax1, ay0 + q); g.lineTo(ax1, ay1 - q); g.lineTo(ax1 - q, ay1); g.lineTo(ax0 + q, ay1); g.lineTo(ax0, ay1 - q); g.lineTo(ax0, ay0 + q); g.closePath(); }
   }
   function frame(cls, kind, rar) {
-    const key = ['cf', cls, kind, rar].join(); if (cache[key]) return cache[key];
+    const key = ['cf2', cls, kind, rar].join(); if (cache[key]) return cache[key];
     const W = 120, H = 168, [cv, g] = CV(W, H, 2.5), [d1, d2] = CLSC[cls] || CLSC.n;
     rrect(g, 0, 0, W, H, 8); let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.fill();
     g.save(); rrect(g, 0, 0, W, H, 8); g.clip(); g.strokeStyle = 'rgba(230,200,120,.12)'; g.lineWidth = .8; for (let y = 6; y < H; y += 9) for (let x = (y / 9 % 2) * 7; x < W; x += 14) { g.beginPath(); g.arc(x, y, 2.6, Math.PI * .2, Math.PI * 1.8); g.stroke(); } g.restore();
-    rrect(g, 2.5, 2.5, W - 5, H - 5, 6.5); g.strokeStyle = rar === 3 ? '#efd58c' : '#c3a052'; g.lineWidth = rar === 3 ? 1.6 : 1.1; g.stroke();
-    // 名签
-    rrect(g, 24, 6, W - 31, 18, 3); g.fillStyle = '#f2e8cf'; g.fill(); g.strokeStyle = '#7a5a2a'; g.lineWidth = 1; g.stroke(); rrect(g, 26, 8, W - 35, 14, 2); g.strokeStyle = 'rgba(122,90,42,.45)'; g.lineWidth = .6; g.stroke();
+    const isN = !CLSI[cls];
+    rrect(g, 2.5, 2.5, W - 5, H - 5, 6.5); g.strokeStyle = rar === 3 ? '#efd58c' : isN ? '#a8a296' : '#d8b25a'; g.lineWidth = rar === 3 ? 1.6 : 1.1; g.stroke();
+    // 名签：职业牌的名签染一点本职业的色，左头盖一方职业印；公共牌的名签是素的灰白
+    rrect(g, 24, 6, W - 31, 18, 3); g.fillStyle = isN ? '#e4e0d6' : '#f2e8cf'; g.fill();
+    if (!isN) { g.save(); rrect(g, 24, 6, W - 31, 18, 3); g.clip(); gr = g.createLinearGradient(24, 0, W - 7, 0); gr.addColorStop(0, d2 + '66'); gr.addColorStop(.55, d2 + '22'); gr.addColorStop(1, d2 + '10'); g.fillStyle = gr; g.fillRect(24, 6, W - 31, 18); g.restore(); }
+    rrect(g, 24, 6, W - 31, 18, 3); g.strokeStyle = isN ? '#6a665e' : '#7a5a2a'; g.lineWidth = 1; g.stroke(); rrect(g, 26, 8, W - 35, 14, 2); g.strokeStyle = isN ? 'rgba(90,86,78,.45)' : 'rgba(122,90,42,.45)'; g.lineWidth = .6; g.stroke();
+    if (!isN) { // 职业印：名签左头，压在符力珠右边
+      const x = 25, y = 4.5, D = 20; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 2; rrect(g, x, y, D, D, 2.5); gr = g.createLinearGradient(0, y, 0, y + D); gr.addColorStop(0, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.fill(); g.restore();
+      rrect(g, x + 1.6, y + 1.6, D - 3.2, D - 3.2, 1.5); g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = .7; g.stroke();
+      g.fillStyle = '#fff6e2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `15px "Ma Shan Zheng"`; g.fillText(CLSI[cls], x + D / 2, y + D / 2 + 1); }
     // 说明：素帛
     const ty0 = WIN[3] + 6, ty1 = H - 9; rrect(g, 9, ty0, W - 18, ty1 - ty0, 4); gr = g.createLinearGradient(0, ty0, 0, ty1); gr.addColorStop(0, '#efe5ca'); gr.addColorStop(1, '#ddcda6'); g.fillStyle = gr; g.fill(); g.save(); g.clip(); weave(g, W, H, .6); g.restore(); g.strokeStyle = 'rgba(60,40,20,.6)'; g.lineWidth = .8; g.stroke();
     // 挖空画窗，描边
@@ -9758,7 +9775,7 @@ const QDUI = (() => {
   function cardHTML(k, w, o = {}) {
     const c = C(k), kind = c.kind === 't' ? 's' : c.kind, tag = o.tag || 'div', cost = o.cost != null ? o.cost : c.cost, nm = QD.nameOf(k);
     const stats = c.kind === 'm' ? `<b class="a">${c.atk}</b><b class="h">${c.hp}</b>${c.tribe ? `<i class="tb">${c.tribe}族</i>` : ''}` : c.kind === 'w' ? `<b class="a">${c.atk}</b><b class="d">${c.dur}</b><i class="tb">兵刃</i>` : `<i class="tb">${c.kind === 't' ? '伏' : '法术'}</i>`;
-    return `<${tag} class="qc k${kind}${o.cls || ''}" style="width:${w}px;height:${Math.round(w * 1.4)}px;--s:${(w / 120).toFixed(3)}${o.style || ''}" ${o.attrs || ''}><img class="qca${c.kind === 'm' ? '' : ' sp'}" src="${artOf(k)}" alt=""><img class="qcf" src="${BOART.frame(clsKey(c), kind, c.rar)}" alt=""><i class="cost${cost < c.cost ? ' dn' : cost > c.cost ? ' up' : ''}">${cost}</i><b class="qcn${nm.length > 4 ? ' l' : ''}">${nm}</b><p class="qct${(c.txt || '').length > 44 ? ' xs' : (c.txt || '').length > 32 ? ' sm' : ''}"><span>${ruleHTML(c)}</span></p>${stats}${o.extra || ''}</${tag}>`;
+    return `<${tag} class="qc k${kind}${clsKey(c) !== 'n' ? ' cl' : ' cn'}${o.cls || ''}" style="width:${w}px;height:${Math.round(w * 1.4)}px;--s:${(w / 120).toFixed(3)}${o.style || ''}" ${o.attrs || ''}><img class="qca${c.kind === 'm' ? '' : ' sp'}" src="${artOf(k)}" alt=""><img class="qcf" src="${BOART.frame(clsKey(c), kind, c.rar)}" alt=""><i class="cost${cost < c.cost ? ' dn' : cost > c.cost ? ' up' : ''}">${cost}</i><b class="qcn${nm.length > 4 ? ' l' : ''}">${nm}</b><p class="qct${(c.txt || '').length > 44 ? ' xs' : (c.txt || '').length > 32 ? ' sm' : ''}"><span>${ruleHTML(c)}</span></p>${stats}${o.extra || ''}</${tag}>`;
   }
   // 兼容旧的调用（show 之类）
   const cardFace = k => cardHTML(k, 120);
@@ -10209,14 +10226,14 @@ const QDUI = (() => {
     stage(); const cnt = {}, BCW = Math.round(Math.max(86, Math.min(112, STH * .27))); B.cards.forEach(k => cnt[k] = (cnt[k] || 0) + 1); $q('.qds').style.setProperty('--bcw', BCW + 'px');
     const L = poolFor(B.cls).filter(c => BF.tab === 'all' || (BF.tab === 'cls' ? c.cls === B.cls : c.cls === 'n')).filter(c => BF.cost < 0 || (BF.cost >= 7 ? c.cost >= 7 : c.cost === BF.cost)).filter(c => !BF.tb || c.tribe === BF.tb).sort((a, b) => a.cost - b.cost || (own(b.k).n > 0) - (own(a.k).n > 0) || (a.k < b.k ? -1 : 1));
     const grid = L.map(c => { const o = own(c.k), n = cnt[c.k] || 0, full = n >= o.n; return `<button class="qbc${o.n ? '' : ' lock'}${full && o.n ? ' full' : ''}" data-q="add" data-k="${c.k}">${cardHTML(c.k, BCW)}${o.n ? (n ? `<em>${n}/${o.n}</em>` : '') : `<small>${o.why}</small>`}</button>`; }).join('');
-    const list = Object.keys(cnt).sort((a, b) => C(a).cost - C(b).cost || (a < b ? -1 : 1)).map(k => `<button class="qli${C(k).rar === 3 ? ' leg' : ''}" data-q="rm" data-k="${k}"><i>${C(k).cost}</i><span>${QD.nameOf(k)}</span>${cnt[k] > 1 ? `<b>×${cnt[k]}</b>` : ''}</button>`).join('');
+    const list = Object.keys(cnt).sort((a, b) => C(a).cost - C(b).cost || (a < b ? -1 : 1)).map(k => `<button class="qli${C(k).rar === 3 ? ' leg' : ''}${C(k).cls === 'n' ? ' cn' : ' cl ' + C(k).cls}" data-q="rm" data-k="${k}"><i>${C(k).cost}</i><span>${QD.nameOf(k)}</span>${cnt[k] > 1 ? `<b>×${cnt[k]}</b>` : ''}</button>`).join('');
     const tabs = [['cls', QD.CLS[B.cls].n], ['n', '公共'], ['all', '全部']].map(([k, n]) => `<button class="hb${BF.tab === k ? ' on' : ''}" data-q="tab" data-k="${k}">${n}</button>`).join('') + [-1, 0, 1, 2, 3, 4, 5, 6, 7].map(c => `<button class="hb cst${BF.cost === c ? ' on' : ''}" data-q="cost" data-k="${c}">${c < 0 ? '全部费' : c >= 7 ? '7+' : c + ' 费'}</button>`).join('') + `<button class="hb${BF.tb ? ' on' : ''}" data-q="tbf">${BF.tb ? BF.tb + '族' : '族群'}</button>`;
     $q('.qds').innerHTML = `<div class="qbg" style="background-image:url(${SCN3.url('chap', 844, 390, { ci: 6, pts: Array.from({ length: 10 }, (_, j) => [.1 + j * .09, .6]) })})"></div>
       <div class="qbl"><div class="seg qbt2">${tabs}</div><div class="qgrid">${grid}</div></div>
       <div class="qbr"><div class="qbh"><img src="${BOART.hero(QD.CLS[B.cls].hero, 44)}" alt=""><b>${B.n}</b><button class="hb qbx" data-q="bback">返回</button></div>
         <small class="qbs">${B.cards.length} / 30 张 · 职业卡 ${B.cards.filter(k => C(k).cls === B.cls).length} · 墨 ${st().mo}</small>
         <div class="qlist${list ? ' q2' : ''}">${list || '<p class="qhint">点左边的牌加进来；点这里的牌拿出去。同一张最多两张，传说一张。</p>'}</div>
-        <div class="qbb">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}组</button>`).join('')}${B.tpl && tipOf(B.cls, { tpl: B.tpl }) ? '<button class="hb qbtp" data-q="bgd">打法</button>' : ''}</div>
+        ${(() => { const tp = B.tpl && tipOf(B.cls, { tpl: B.tpl }); return `<div class="qbb${tp ? ' tp3' : ''}">${(QD.COMBO[B.cls] || []).map(([n], i) => `<button class="hb" data-q="tpl" data-i="${i}">照${n}${tp ? '' : '组'}</button>`).join('')}${tp ? '<button class="hb qbtp" data-q="bgd">打法</button>' : ''}</div>`; })()}
         <div class="qbb"><button class="hb" data-q="fill">一键补满</button><button class="hb" data-q="clear">清空</button>${st().decks.some(x => x.id === B.id) ? '<button class="hb" data-q="del">删掉</button>' : ''}</div>
         <div class="qbb"><button class="btn red" data-q="bsave" ${B.cards.length === 30 ? '' : 'disabled'}>${B.cards.length === 30 ? '存好' : `还差 ${30 - B.cards.length} 张`}</button></div></div>
       <div class="qfx"></div>${GD ? `<div class="qgdw">${guideHTML(GD, Math.round(Math.min(STH > 520 ? 110 : 76, STH * .24)))}</div>` : ''}`;

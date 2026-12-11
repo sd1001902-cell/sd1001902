@@ -239,7 +239,9 @@ const BOART = (() => {
 
   /* ---------- 牌框：职业漆色外框，画窗是空的（画垫在下面） ---------- */
   // 牌 120×168：名签 (24,6)-(113,24)；画窗 (9,28)-(111,102)；说明 (9,108)-(111,159)
-  const CLSC = { huo: ['#5a1a10', '#8a2a18'], yu: ['#12304a', '#1e4a6a'], gu: ['#2a1a46', '#46306a'], wu: ['#3a2a10', '#5a4418'], ri: ['#5a2a08', '#8a4a14'], wux: ['#16301e', '#285036'], she: ['#12302a', '#1e4a40'], shou: ['#2e2e12', '#4a4a1e'], n: ['#2e241c', '#4a3a2c'] };
+  // 职业漆色：八个职业八种色相，拉开；公共牌是灰的，不上色。CLSI 是名签左边那方印上的字
+  const CLSC = { huo: ['#6a1406', '#b8381a'], ri: ['#6a4006', '#c48a16'], shou: ['#3a460c', '#7a8c24'], wux: ['#0c3a1c', '#2a7c44'], she: ['#083a3a', '#1c7c76'], yu: ['#0c285a', '#2a5eaa'], gu: ['#2a0e52', '#6a38a8'], wu: ['#4a081c', '#a02a52'], n: ['#2e2c29', '#57534d'] };
+  const CLSI = { huo: '火', ri: '日', shou: '兽', wux: '巫', she: '射', yu: '雨', gu: '鼓', wu: '武' };
   const WIN = [9, 28, 111, 102];
   function winPath(g, kind) {
     const [ax0, ay0, ax1, ay1] = WIN;
@@ -248,13 +250,20 @@ const BOART = (() => {
     else { const q = 8; g.beginPath(); g.moveTo(ax0 + q, ay0); g.lineTo(ax1 - q, ay0); g.lineTo(ax1, ay0 + q); g.lineTo(ax1, ay1 - q); g.lineTo(ax1 - q, ay1); g.lineTo(ax0 + q, ay1); g.lineTo(ax0, ay1 - q); g.lineTo(ax0, ay0 + q); g.closePath(); }
   }
   function frame(cls, kind, rar) {
-    const key = ['cf', cls, kind, rar].join(); if (cache[key]) return cache[key];
+    const key = ['cf2', cls, kind, rar].join(); if (cache[key]) return cache[key];
     const W = 120, H = 168, [cv, g] = CV(W, H, 2.5), [d1, d2] = CLSC[cls] || CLSC.n;
     rrect(g, 0, 0, W, H, 8); let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.fill();
     g.save(); rrect(g, 0, 0, W, H, 8); g.clip(); g.strokeStyle = 'rgba(230,200,120,.12)'; g.lineWidth = .8; for (let y = 6; y < H; y += 9) for (let x = (y / 9 % 2) * 7; x < W; x += 14) { g.beginPath(); g.arc(x, y, 2.6, Math.PI * .2, Math.PI * 1.8); g.stroke(); } g.restore();
-    rrect(g, 2.5, 2.5, W - 5, H - 5, 6.5); g.strokeStyle = rar === 3 ? '#efd58c' : '#c3a052'; g.lineWidth = rar === 3 ? 1.6 : 1.1; g.stroke();
-    // 名签
-    rrect(g, 24, 6, W - 31, 18, 3); g.fillStyle = '#f2e8cf'; g.fill(); g.strokeStyle = '#7a5a2a'; g.lineWidth = 1; g.stroke(); rrect(g, 26, 8, W - 35, 14, 2); g.strokeStyle = 'rgba(122,90,42,.45)'; g.lineWidth = .6; g.stroke();
+    const isN = !CLSI[cls];
+    rrect(g, 2.5, 2.5, W - 5, H - 5, 6.5); g.strokeStyle = rar === 3 ? '#efd58c' : isN ? '#a8a296' : '#d8b25a'; g.lineWidth = rar === 3 ? 1.6 : 1.1; g.stroke();
+    // 名签：职业牌的名签染一点本职业的色，左头盖一方职业印；公共牌的名签是素的灰白
+    rrect(g, 24, 6, W - 31, 18, 3); g.fillStyle = isN ? '#e4e0d6' : '#f2e8cf'; g.fill();
+    if (!isN) { g.save(); rrect(g, 24, 6, W - 31, 18, 3); g.clip(); gr = g.createLinearGradient(24, 0, W - 7, 0); gr.addColorStop(0, d2 + '66'); gr.addColorStop(.55, d2 + '22'); gr.addColorStop(1, d2 + '10'); g.fillStyle = gr; g.fillRect(24, 6, W - 31, 18); g.restore(); }
+    rrect(g, 24, 6, W - 31, 18, 3); g.strokeStyle = isN ? '#6a665e' : '#7a5a2a'; g.lineWidth = 1; g.stroke(); rrect(g, 26, 8, W - 35, 14, 2); g.strokeStyle = isN ? 'rgba(90,86,78,.45)' : 'rgba(122,90,42,.45)'; g.lineWidth = .6; g.stroke();
+    if (!isN) { // 职业印：名签左头，压在符力珠右边
+      const x = 25, y = 4.5, D = 20; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 2; rrect(g, x, y, D, D, 2.5); gr = g.createLinearGradient(0, y, 0, y + D); gr.addColorStop(0, d2); gr.addColorStop(1, d1); g.fillStyle = gr; g.fill(); g.restore();
+      rrect(g, x + 1.6, y + 1.6, D - 3.2, D - 3.2, 1.5); g.strokeStyle = 'rgba(255,240,210,.7)'; g.lineWidth = .7; g.stroke();
+      g.fillStyle = '#fff6e2'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `15px "Ma Shan Zheng"`; g.fillText(CLSI[cls], x + D / 2, y + D / 2 + 1); }
     // 说明：素帛
     const ty0 = WIN[3] + 6, ty1 = H - 9; rrect(g, 9, ty0, W - 18, ty1 - ty0, 4); gr = g.createLinearGradient(0, ty0, 0, ty1); gr.addColorStop(0, '#efe5ca'); gr.addColorStop(1, '#ddcda6'); g.fillStyle = gr; g.fill(); g.save(); g.clip(); weave(g, W, H, .6); g.restore(); g.strokeStyle = 'rgba(60,40,20,.6)'; g.lineWidth = .8; g.stroke();
     // 挖空画窗，描边
