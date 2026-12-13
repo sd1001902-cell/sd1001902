@@ -7,9 +7,9 @@ function spawnPoint(minD = 100, maxD = 240) {
   return [inArenaX(G.px > 0 ? G.px - 160 : G.px + 160), inArenaY(G.py > 0 ? G.py - 160 : G.py + 160)];
 }
 function spawnEnemy(id, x, y, o) {
-  const T = ENEMIES[id], w = G.wave, ST = G.ST, D = G.D;
-  const e = { id, T, x: inArenaX(x, T.r), y: inArenaY(y, T.r), r: T.r, hp: 0, mhp: 0, spd: T.spd * SPD_K * D.sp * (1 + .008 * w), dmg: T.dmg * ST.dm * D.dm * waveDmg(w), xp: T.xp, ai: T.ai, t: rnd() * 10, ph: 0, pt: rr(1, 3), kx: 0, ky: 0, stun: 0, frz: 0, slowT: 0, slowF: 0, burn: 0, burnD: 0, burnS: '', psn: 0, psnT: 0, psnD: 0, psnS: '', plague: 0, vul: 0, vulF: 0, flash: 0, born: 0, hc: new Float32Array(10), face: 1, elite: false, boss: false, dead: false, vx: 0, vy: 0, w: rnd() * 6 };
-  e.mhp = e.hp = T.hp * waveHp(w) * (1 + (ST.hp * D.hp - 1) * Math.min(1, .3 + w / 6));   // 山头和难度的加成头几波慢慢加满
+  const T = ENEMIES[id], w = G.wave, ST = G.ST, D = G.D, af = G.aff;
+  const e = { id, T, x: inArenaX(x, T.r), y: inArenaY(y, T.r), r: T.r, hp: 0, mhp: 0, spd: T.spd * SPD_K * D.sp * (1 + .008 * Math.min(w, WAVES) + .025 * endN(w)) * (af && af.spd || 1), dmg: T.dmg * ST.dm * D.dm * waveDmg(w) * (af && af.dmg || 1), xp: T.xp, ai: T.ai, t: rnd() * 10, ph: 0, pt: rr(1, 3), kx: 0, ky: 0, stun: 0, frz: 0, slowT: 0, slowF: 0, burn: 0, burnD: 0, burnS: '', psn: 0, psnT: 0, psnD: 0, psnS: '', plague: 0, vul: 0, vulF: 0, flash: 0, born: 0, hc: new Float32Array(10), face: 1, elite: false, boss: false, dead: false, vx: 0, vy: 0, w: rnd() * 6 };
+  e.mhp = e.hp = T.hp * waveHp(w) * (1 + (ST.hp * D.hp - 1) * Math.min(1, .3 + w / 6)) * (af && af.hp || 1);   // 山头和难度的加成头几波慢慢加满
   if (o && o.elite) { e.elite = true; e.mhp = e.hp = e.hp * (8 + w); e.r *= 1.6; e.dmg *= 1.25; e.spd *= .92 }
   if (o && o.rush) { e.ai = 'rush'; e.vx = o.vx; e.vy = o.vy; e.pt = o.dur || 3 }
   G.enemies.push(e); return e;
@@ -70,8 +70,8 @@ function updEnemyShots(dt) {
 
 /* —— 凶兽 —— */
 function spawnBoss(id, x, y) {
-  const B = BOSSES[id], slot = BOSS_W[G.wave] || 0, hp = BOSS_K[slot] * waveHp(G.wave) * BOSS_STAGE[G.stageIdx] * G.D.hp;
-  const e = { id, T: B, B, x, y, r: B.r, hp, mhp: hp, spd: B.spd * 1.15 * G.D.sp, dmg: BOSS_DMG[slot] * G.ST.dm * G.D.dm, xp: 0, ai: 'boss', t: 0, ph: 0, pt: 0, kx: 0, ky: 0, stun: 0, frz: 0, slowT: 0, slowF: 0, burn: 0, burnD: 0, burnS: '', psn: 0, psnT: 0, psnD: 0, psnS: '', plague: 0, vul: 0, vulF: 0, flash: 0, born: 0, hc: new Float32Array(10), face: 1, elite: false, boss: true, final: slot === 2, pass: slot < 2, slot, dead: false, cur: null, cool: 1.2, pi: 0, ps: null, hitP: false, tele: null, beam: null, st: 'idle', fb: 1 };
+  const B = BOSSES[id], slot = bossAt(G.wave) || 0, fin = G.wave === WAVES, hp = BOSS_K[slot] * waveHp(G.wave) * BOSS_STAGE[G.stageIdx] * G.D.hp;
+  const e = { id, T: B, B, x, y, r: B.r, hp, mhp: hp, spd: B.spd * 1.15 * G.D.sp, dmg: BOSS_DMG[slot] * G.ST.dm * G.D.dm * (G.wave > WAVES ? 1.5 : 1), xp: 0, ai: 'boss', t: 0, ph: 0, pt: 0, kx: 0, ky: 0, stun: 0, frz: 0, slowT: 0, slowF: 0, burn: 0, burnD: 0, burnS: '', psn: 0, psnT: 0, psnD: 0, psnS: '', plague: 0, vul: 0, vulF: 0, flash: 0, born: 0, hc: new Float32Array(10), face: 1, elite: false, boss: true, final: fin, pass: !fin, slot, dead: false, cur: null, cool: 1.2, pi: 0, ps: null, hitP: false, tele: null, beam: null, st: 'idle', fb: 1 };
   G.enemies.push(e); G.boss = e; if (HOOK.onBoss) HOOK.onBoss(e, true); HOOK.banner((e.final ? '山主 · ' : '凶兽 · ') + B.n, 3); HOOK.sfx('boss'); HOOK.shake(8); fxPart('ink', x, y, 20, '#1c1915', 170); return e;
 }
 function bossDown(e) {
@@ -153,8 +153,8 @@ function director(dt) {
   updMarks(dt); if (G.finalDead) return;
   const w = G.wave, es = G.enemies, final = w === WAVES, T = G.waveT || 60, u = Math.min(1, G.wt / T);
   G.enrage = final && G.wt > 100 ? 1 + (G.wt - 100) / 40 : 1;
-  let rate = waveRate(w) * (.7 + .6 * u), cap = waveCap(w);
-  if (G.boss) { rate *= final ? .5 : .6; cap *= .65 } else if (BOSS_W[w] !== undefined) rate *= .5;
+  let rate = waveRate(Math.min(w, 22)) * (.7 + .6 * u), cap = waveCap(w); const af = G.aff; if (af) { rate *= af.rate || 1; cap = Math.min(250, cap * (af.cap || 1)) }
+  if (G.boss) { rate *= final ? .5 : .6; cap *= .65 } else if (bossAt(w) !== undefined) rate *= .5;
   if (!final && G.wt > T - 1) rate = 0;
   G.spawnAcc += dt * rate; if (G.spawnAcc > 8) G.spawnAcc = 8;
   if (G.spawnAcc >= 3 && es.length + G.marks.length < cap) {

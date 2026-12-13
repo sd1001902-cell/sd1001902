@@ -1,7 +1,7 @@
 /* ================= 界面：存档、标题、出征、战斗界面、开匣子、加属性、集市、暂停、结算、图鉴、功绩、设置 ================= */
 const $ = s => document.querySelector(s);
 const SAVE_KEY = 'dyl_v2', OLD_KEY = 'dyl_v1';
-let SV = { v: 2, clear: {}, heroes: H_START.slice(), beasts: W_START.slice(), avatars: ['bo'], feats: {}, totalKills: 0, runs: 0, wins: 0, best: {}, seen: {}, bseen: {}, last: { hero: 'houyi', stage: 0, diff: 0, av: 'bo', sw: {} }, opt: { vm: .6, vs: .7, dmg: true, shake: true } };
+let SV = { v: 2, clear: {}, heroes: H_START.slice(), beasts: W_START.slice(), avatars: ['bo'], feats: {}, totalKills: 0, runs: 0, wins: 0, best: {}, endless: {}, seen: {}, bseen: {}, last: { hero: 'houyi', stage: 0, diff: 0, av: 'bo', sw: {} }, opt: { vm: .6, vs: .7, dmg: true, shake: true } };
 const R0 = { kills: 0, wave: 0, lvl: 1, bossKills: 0, passKills: 0, cleanBoss: 0, maxSyn: 0, maxTier: 0, gods: 0, maxCrit: 0, maxGold: 0, goldTot: 0, maxHp: 0, maxSpd: 0, items: 0, same: 0, time: 0, win: false, seen: {} };
 // 第一版的存档：通关记录、化身、见过的妖物、设置带过来，其余按新规则重新算
 function fromOld(o) { if (!o || o.v !== 1) return; for (const k of ['clear', 'seen', 'bseen', 'opt']) if (o[k]) Object.assign(SV[k], o[k]); if (Array.isArray(o.avatars)) for (const a of o.avatars) if (AVATARS[a] && !SV.avatars.includes(a)) SV.avatars.push(a); SV.totalKills = Math.max(SV.totalKills, o.totalKills || 0); featScan(R0, null) }
@@ -53,7 +53,7 @@ function modHtml(m) { return Object.keys(m).map(k => { const v = m[k], S = STATS
 function statVal(k) { const v = Math.round(G.attr[k]); return v + (STATS[k].pct ? '%' : '') }
 function itemDesc(id) { const I = ITEMS[id]; return (Object.keys(I.m).length ? `<div class="mods">${modHtml(I.m)}</div>` : '') + (I.fx ? `<div class="fx">${I.fx}</div>` : '') }
 // 契兽的数：伤害怎么算、多久一次、几只
-function scaleText(id) { const W = WEAPONS[id]; return id === 'dangkang' ? '30% 幸运' : id === 'chenghuang' ? '10% 生命上限' : id === 'zouwu' ? '70% 脚力' : Math.round(W.sc * 100) + '% ' + STATS[FORMS[W.form].st].n }
+function scaleText(id) { const W = WEAPONS[id]; return id === 'dangkang' ? '36% 幸运' : id === 'chenghuang' ? '16% 生命上限' : id === 'zouwu' ? '100% 脚力' : Math.round(W.sc * 100) + '% ' + STATS[FORMS[W.form].st].n }
 function numUnit(id) { const W = WEAPONS[id]; return id === 'bashe' ? '节' : W.form === 'proj' ? '发' : W.form === 'zone' ? '处' : '只' }
 function wShort(id, tier) { const W = WEAPONS[id], a = ['伤害 ' + Math.round(wdmg({ id, tier }))]; if (W.cd) a.push('每 ' + (W.cd[tier] * G.S.cd).toFixed(1) + ' 秒'); if (W.num) a.push(W.num[tier] + ' ' + numUnit(id)); return a.join(' · ') }
 function wTable(id, cur) { const W = WEAPONS[id]; let h = `<table class="wt"><tr><th></th>${TIERS.map((t, i) => `<th style="color:${TIER_C[i]}"${i === cur ? ' class="cur"' : ''}>${t}</th>`).join('')}</tr><tr><td>基础伤害</td>${W.base.map((v, i) => `<td${i === cur ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr>`; for (const [k, n] of [['cd', '间隔（秒）'], ['num', '数量'], ['pierce', '穿透'], ['bounce', '弹射'], ['rad', '范围'], ['dur', '持续（秒）']]) if (W[k] && new Set(W[k]).size > 1) h += `<tr><td>${n}</td>${W[k].map((v, i) => `<td${i === cur ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr>`; if (W.vuln) h += `<tr><td>妖物多挨</td>${W.vuln.map((v, i) => `<td${i === cur ? ' class="cur"' : ''}>${Math.round(v * 100)}%</td>`).join('')}</tr>`; return h + `</table><div class="sm2">伤害 = 基础伤害 + ${scaleText(id)}，再乘各项加成</div>` }
@@ -61,13 +61,17 @@ function wInfo(id, tier) { const W = WEAPONS[id]; return `<h3>${tier === 3 ? W.e
 function iInfo(id) { const I = ITEMS[id], n = G ? G.items[id] || 0 : 0; return `<h3>${I.n} ${tierSeal(I.t)}</h3>${itemDesc(id)}${n ? `<div class="sm2">已经带着 ${n} 件${I.max ? '（最多 ' + I.max + ' 件）' : '，可以叠'}</div>` : ''}${I.src ? `<div class="q">${I.src}</div>` : ''}` }
 function sigTags(Sg) { return (ELS[Sg.el] ? `<span class="tag" style="background:${ELS[Sg.el].c}">${ELS[Sg.el].n}</span>` : '') + `<span class="tag form">${FORMS[Sg.form].n}</span>` }
 function sigShort() { const Sg = G.H.sig, t = G.sig.tier, a = ['伤害 ' + Math.round(sdmg())]; if (Sg.num) a.push(Sg.num[t] + (Sg.form === 'proj' ? ' 发' : Sg.form === 'orbit' ? ' 轮' : ' 只')); return a.join(' · ') }
+// 三次升阶各有哪两条路；ups 里是这一局已经挑了的
+function sigPaths(h, ups) { return `<div class="paths"><div class="ph">升阶时二选一</div>${SIG_UP[h].map((ops, i) => { const u = ups && ups.find(x => x.t === i + 1); return `<div class="pr"><em style="background:${TIER_C[i + 1]}">${SIG_LV[i + 1]} 级</em>${ops.map((o, c) => `<span class="${u ? (u.c === c ? 'got' : 'no') : ''}"><b>${o.n}</b>${o.d}</span>`).join('')}</div>` }).join('')}</div>` }
 function sigInfo() {
   const H = G.H, Sg = H.sig, t = G.sig.tier, nx = t < 3 ? SIG_LV[t + 1] : 0;
   let h = `<h3>${t === 3 ? Sg.evo.n : Sg.n} ${tierSeal(t)}<small class="own">${H.n}的本命兵器</small></h3><div>${sigTags(Sg)}</div><div class="ds">${Sg.d}</div><div class="ev${t === 3 ? ' on' : ''}"><span class="seal">觉醒</span> <b>${Sg.evo.n}</b>：${Sg.evo.d}</div>`;
   h += `<table class="wt"><tr><th></th>${TIERS.map((x, i) => `<th style="color:${TIER_C[i]}"${i === t ? ' class="cur"' : ''}>${x}</th>`).join('')}</tr><tr><td>要几级</td>${SIG_LV.map((v, i) => `<td${i === t ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr><tr><td>基础伤害</td>${Sg.base.map((v, i) => `<td${i === t ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr>`;
   for (const [k, n] of [['cd', '间隔（秒）'], ['num', '数量'], ['rad', '范围']]) if (Sg[k] && new Set(Sg[k]).size > 1) h += `<tr><td>${n}</td>${Sg[k].map((v, i) => `<td${i === t ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr>`;
-  return h + `</table><div class="sm2">伤害 = 基础伤害 + ${Math.round(Sg.sc * 100)}% ${STATS[FORMS[Sg.form].st].n}，再乘各项加成；每升一级再 +${Math.round(SIG_GROW * 100)}%（现在 ${G.lvl} 级，+${Math.round(SIG_GROW * (G.lvl - 1) * 100)}%）。不占契兽的位置，也算一只凑羁绊。</div><div class="num">现在：${sigShort()}${nx ? `　升到 ${nx} 级进${TIERS[t + 1]}阶` : ''}</div>`;
+  h += `</table>${sigPaths(G.hero, G.sig.ups)}`;
+  return h + `<div class="sm2">伤害 = 基础伤害 + ${Math.round(Sg.sc * 100)}% ${STATS[FORMS[Sg.form].st].n}，再乘各项加成；每升一级再 +${Math.round(SIG_GROW * 100)}%（现在 ${G.lvl} 级，+${Math.round(SIG_GROW * (G.lvl - 1) * 100)}%）。不占契兽的位置，也算一只凑羁绊。</div><div class="num">现在：${sigShort()}${nx ? `　升到 ${nx} 级进${TIERS[t + 1]}阶` : ''}</div>`;
 }
+function synHit(W) { return [W.el, W.form].some(k => { const n = (G.synC[k] || 0) + 1; return n === 2 || n === 4 || n === 6 }) }      // 买下它正好凑成一档羁绊
 function synNote(W) { const a = []; for (const k of [W.el, W.form]) { const n = (G.synC[k] || 0) + 1, nm = (ELS[k] || FORMS[k]).n; if (n === 2) a.push(`凑成「${SYN[k].n}」`); else if (n === 4 || n === 6) a.push(`「${SYN[k].n}」升到${n === 4 ? '四' : '六'}只`); else a.push(`${nm} ${n}/${n < 2 ? 2 : n < 4 ? 4 : 6}`) } return a.join('　') }
 
 /* —— 山水画：标题页、每座山的小画 —— */
@@ -126,12 +130,13 @@ function stageOpen(i) { return i === 0 || !!SV.clear[STAGES[i - 1].id] }
 function curStart() { const s = MENU.sel, o = startOpts(s.hero); return o.includes(s.sw[s.hero]) ? s.sw[s.hero] : o[0] }
 function refreshPrep() {
   const s = MENU.sel, ST = STAGES[s.stage], cl = SV.clear[ST.id] || 0;
-  document.querySelectorAll('#stgs .stg').forEach(b => { const i = +b.dataset.i, c1 = SV.clear[STAGES[i].id] || 0; b.classList.toggle('sel', i === s.stage); b.classList.toggle('lock', !stageOpen(i)); b.querySelector('.st').innerHTML = ['通', '凶', '煞'].slice(0, c1).map(x => `<span class="seal">${x}</span>`).join('') });
+  document.querySelectorAll('#stgs .stg').forEach(b => { const i = +b.dataset.i, c1 = SV.clear[STAGES[i].id] || 0; b.classList.toggle('sel', i === s.stage); b.classList.toggle('lock', !stageOpen(i)); b.querySelector('.st').innerHTML = ['通', '凶', '煞'].slice(0, c1).map(x => `<span class="seal">${x}</span>`).join('') + (SV.endless[STAGES[i].id] ? `<span class="seal end">无尽${SV.endless[STAGES[i].id]}</span>` : '') });
   $('#diffs').innerHTML = '难度' + DIFFS.map((d, i) => `<button class="chip${i === s.diff ? ' sel' : ''}" data-i="${i}" ${i > cl ? 'disabled' : ''}>${d.n}</button>`).join('') + (cl < 2 ? `<span style="color:var(--ink2);font-size:11.5px">通关后开更高难度</span>` : '');
   document.querySelectorAll('#diffs .chip').forEach(b => b.onclick = () => { click(); s.diff = +b.dataset.i; refreshPrep() });
   document.querySelectorAll('#heads .hd').forEach(b => { b.classList.toggle('sel', b.dataset.h === s.hero); b.classList.toggle('lock', !SV.heroes.includes(b.dataset.h)) });
   const H = HEROES[s.hero], ok = SV.heroes.includes(s.hero), hb = $('#heroBox'); hb.classList.toggle('lock', !ok);
-  hb.querySelector('.info').innerHTML = `<h3>${H.n}<small>${H.t}</small></h3><div class="sg"><img src="${gIcon(s.hero)}" alt=""><div><b>${H.sig.n}</b>${sigTags(H.sig)}<br>${H.sig.d}</div></div>${H.pro.map(x => `<div class="pro">＋ ${x}</div>`).join('')}${H.con.map(x => `<div class="con">－ ${x}</div>`).join('')}${ok ? `<div class="lore">${H.lore}</div>` : `<div class="lk">未解锁：${H.unlock}</div>`}`;
+  hb.querySelector('.info').innerHTML = `<h3>${H.n}<small>${H.t}</small></h3><button class="sg" id="sgBtn"><img src="${gIcon(s.hero)}" alt=""><div><b>${H.sig.n}</b>${sigTags(H.sig)}<i>升阶二选一 ›</i><br>${H.sig.d}</div></button>${H.pro.map(x => `<div class="pro">＋ ${x}</div>`).join('')}${H.con.map(x => `<div class="con">－ ${x}</div>`).join('')}${ok ? `<div class="lore">${H.lore}</div>` : `<div class="lk">未解锁：${H.unlock}</div>`}`;
+  $('#sgBtn').onclick = () => { click(); const Sg = H.sig; showInfo(`<h3>${Sg.n}<small class="own">${H.n}的本命兵器</small></h3><div>${sigTags(Sg)}</div><div class="ds">${Sg.d}</div><div class="ev"><span class="seal">觉醒</span> <b>${Sg.evo.n}</b>：${Sg.evo.d}</div>${sigPaths(s.hero)}<div class="sm2">人物自己出手，不占契兽的位置。跟着等级升阶：5、10 级各升一阶，15 级觉醒；每次升阶，从两条路里挑一条。</div>`, []) };
   const opts = startOpts(s.hero), cur = curStart(), W = WEAPONS[cur];
   $('#startRow').innerHTML = `<div class="lab">起手契兽</div><div class="opts">${opts.map(id => `<button class="so${id === cur ? ' sel' : ''}" data-id="${id}" style="border-color:${ELS[WEAPONS[id].el].c}"><img src="${wIcon(id)}" alt=""><span>${WEAPONS[id].n}</span></button>`).join('')}</div><div class="sd">${tagHtml(W)}${W.d}</div>`;
   document.querySelectorAll('#startRow .so').forEach(b => b.onclick = () => { click(); s.sw[s.hero] = b.dataset.id; refreshPrep() });
@@ -147,7 +152,7 @@ function hudReset() { for (const k in HUDS) delete HUDS[k]; $('#build').innerHTM
 function hudUpdate() {
   const H = HUDS, final = G.wave === WAVES, sec = final ? -1 : Math.max(0, Math.ceil(G.waveT - G.wt));
   if (sec !== H.sec) { H.sec = sec; const t = $('#timer'); t.textContent = final ? '决战' : sec; t.classList.toggle('hot', !final && sec <= 5) }
-  if (G.wave !== H.wave) { H.wave = G.wave; $('#wave').textContent = '第' + cnNum(G.wave) + '波' }
+  if (G.wave !== H.wave) { H.wave = G.wave; $('#wave').innerHTML = '第' + cnNum(G.wave) + '波' + (G.aff ? `<i>${G.aff.n}</i>` : '') }
   if (G.kills !== H.kills) { H.kills = G.kills; $('#kills').textContent = '斩 ' + G.kills }
   if (G.lvl !== H.lvl || G.pend !== H.pend) { H.lvl = G.lvl; H.pend = G.pend; $('#lvl').innerHTML = cnNum(G.lvl) + '级' + (G.pend ? `<em>↑${G.pend}</em>` : '') }
   if (G.gold !== H.gold) { H.gold = G.gold; $('#gold span').textContent = G.gold }
@@ -163,31 +168,40 @@ function banner(text, kind) { const box = $('#banner'); if (G && G.nofx) return;
 /* —— 波间：开匣子 → 加属性 → 集市 —— */
 let ARMED = false;
 function arm(ms = 280) { ARMED = false; setTimeout(() => ARMED = true, ms) }      // 刚弹出来的一瞬间不收点击，免得走位的手指误点
-function onStep(kind) { joyEnd(); popsOff(); hudUpdate(); if (kind === 'crate') showCrate(); else if (kind === 'levelup') showUp(); else showShop() }
-function showCrate() {
-  const id = G.crate, I = ITEMS[id], el = $('#s-crate');
-  el.innerHTML = `<div class="box"><img src="${pIcon('chest')}" style="width:100%;height:100%" alt=""></div><h2>灵物匣${G.crateQ.length > 1 ? `<small>还有 ${G.crateQ.length - 1} 个</small>` : ''}</h2><div class="card paper t${I.t}"><div class="pic"><img src="${iIcon(id)}" alt=""></div><div class="mid"><div><b>${I.n}</b>${tierSeal(I.t)}</div>${itemDesc(id)}</div></div><div class="lvBtns"><button class="btn sm" id="crSell">不要，换 ${gm(crateValue(id))}</button><button class="btn red" id="crTake">收下</button></div>`;
-  $('#crTake').onclick = () => { if (!ARMED) return; sfx('buy'); crateTake(true) }; $('#crSell').onclick = () => { if (!ARMED) return; sfx('click'); crateTake(false) };
-  pop('s-crate', true); arm(450); sfx('chest');
+let STEPK = '';
+function onStep(kind) { joyEnd(); const first = STEPK !== 'loot' || !$('#s-level').classList.contains('on'); STEPK = kind; if (kind !== 'loot' || first) popsOff(); hudUpdate(); if (kind === 'sigup') showSigUp(); else if (kind === 'loot') showLoot(first); else showShop() }
+// 本命兵器升阶：两条路挑一条
+function upsText() { return G.sig.ups.map(u => SIG_UP[G.hero][u.t - 1][u.c].n).join('、') }
+function showSigUp() {
+  const el = $('#s-level'), t = G.sigQ[0], Sg = G.H.sig, ops = SIG_UP[G.hero][t - 1], had = upsText();
+  el.innerHTML = `<div class="sgh"><img src="${gIcon(G.hero)}" alt="" style="border-color:${TIER_C[t]}"><h2>${t === 3 ? '本命觉醒' : '本命升阶'}<small>${t === 3 ? `「${Sg.n}」觉醒为「${Sg.evo.n}」：${Sg.evo.d}` : `「${Sg.n}」升到${TIERS[t]}阶，基础伤害 ${Sg.base[t - 1]} → ${Sg.base[t]}`}</small></h2></div><div class="sgq">再挑一条路，挑了这一局就定了${had ? `　已选：${had}` : ''}</div><div class="cards">${ops.map((o, i) => `<button class="card paper sgc" data-i="${i}" style="--tc:${TIER_C[t]}"><div class="sq${o.n.length === 1 ? ' one' : ''}">${o.n}</div><div class="mid"><p>${o.d}</p></div></button>`).join('')}</div>`;
+  el.querySelectorAll('.sgc').forEach(b => b.onclick = () => { if (!ARMED) return; sfx('evo'); sigPick(+b.dataset.i) });
+  pop('s-level', true); arm(550); sfx('evo'); G.sigNew = 0;
 }
-function showUp() {
-  const el = $('#s-level'), n = G.lvl - G.pend + 1, c = upRerollCost();
-  el.innerHTML = `<h2>升到 ${cnNum(n)} 级<small>挑一项${G.pend > 1 ? `（还能再挑 ${G.pend - 1} 次）` : ''}</small></h2><div class="sgup${G.sigNew ? ' new' : ''}"><img src="${gIcon(G.hero)}" alt="">${G.sigNew ? `本命「${G.H.sig.n}」${G.sigNew === 3 ? '觉醒：' + G.H.sig.evo.n : '升到' + TIERS[G.sigNew] + '阶'}！` : `本命「${G.H.sig.n}」${TIERS[G.sig.tier]}阶`}　伤害 +${Math.round(SIG_GROW * (G.lvl - 1) * 100)}%${G.sig.tier < 3 ? `　${SIG_LV[G.sig.tier + 1]} 级进${TIERS[G.sig.tier + 1]}阶` : ''}</div><div class="ups">${G.choices.map((ch, i) => { const S = STATS[ch.k]; return `<button class="up paper t${ch.t}" data-i="${i}"><img src="${sIcon(ch.k)}" alt=""><div class="mid"><b>${S.n} <span>+${ch.v}${S.pct ? '%' : ''}</span></b><p>${S.d}　现在 ${statVal(ch.k)}</p></div>${tierSeal(ch.t)}</button>` }).join('')}</div><div class="lvBtns"><button class="btn sm" id="upRe" ${G.gold >= c ? '' : 'disabled'}>换一批 ${gm(c)}</button><span class="have">${gm(G.gold)}</span></div>`;
-  el.querySelectorAll('.up').forEach(b => b.onclick = () => { if (!ARMED) return; sfx('level'); choose(+b.dataset.i) });
-  $('#upRe').onclick = () => { if (ARMED && rerollUps()) { sfx('reroll'); showUp() } };
-  pop('s-level', true); arm(); G.sigNew = 0;
+// 开匣和升级并在一页：上面是灵物匣，下面是升级
+const LOOT = { c: '', u: '' };
+function showLoot(first) {
+  const el = $('#s-level'), id = G.crate, ch = G.choices, ss = FORMS[G.H.sig.form].st; let h = '';
+  const ck = id ? id + '/' + G.crateQ.length : '', uk = ch ? G.pend + '/' + G.upRe + '/' + ch.map(x => x.k + x.t).join() : '', fc = first || ck !== LOOT.c ? ' fresh' : '', fu = first || uk !== LOOT.u ? ' fresh' : ''; LOOT.c = ck; LOOT.u = uk;
+  if (id) { const I = ITEMS[id], more = G.crateQ.length - 1; h += `<div class="lsec${fc}"><div class="lh"><img src="${pIcon('chest')}" alt=""><b>灵物匣</b>${more > 0 ? `<small>还有 ${more} 个</small>` : ''}</div><div class="card paper t${I.t} crc"><div class="pic"><img src="${iIcon(id)}" alt=""></div><div class="mid"><div><b>${I.n}</b>${tierSeal(I.t)}${I.m[ss] > 0 ? '<i class="bm">本命</i>' : ''}</div>${itemDesc(id)}</div></div><div class="lvBtns"><button class="btn sm" id="crSell">不要，换 ${gm(crateValue(id))}</button><button class="btn red sm" id="crTake">收下</button></div></div>` }
+  if (ch) { const n = G.lvl - G.pend + 1, c = upRerollCost(); h += `<div class="lsec${fu}"><div class="lh"><b>升到 ${cnNum(n)} 级</b><small>挑一项${G.pend > 1 ? `，还能再挑 ${G.pend - 1} 次` : ''}</small><span class="have">${gm(G.gold)}</span></div><div class="ups">${ch.map((x, i) => { const S = STATS[x.k]; return `<button class="up paper t${x.t}" data-i="${i}"><img src="${sIcon(x.k)}" alt=""><div class="mid"><b>${S.n} <span>+${x.v}${S.pct ? '%' : ''}</span>${x.k === ss ? '<i class="bm">本命</i>' : ''}</b><p>${S.d}　现在 ${statVal(x.k)}</p></div>${tierSeal(x.t)}</button>` }).join('')}</div><div class="lvBtns"><button class="btn sm" id="upRe" ${G.gold >= c ? '' : 'disabled'}>换一批 ${gm(c)}</button></div></div>` }
+  el.innerHTML = h;
+  if (id) { $('#crTake').onclick = () => { if (!ARMED) return; sfx('buy'); crateTake(true) }; $('#crSell').onclick = () => { if (!ARMED) return; sfx('click'); crateTake(false) } }
+  if (ch) { el.querySelectorAll('.up').forEach(b => b.onclick = () => { if (!ARMED) return; sfx('level'); choose(+b.dataset.i) }); $('#upRe').onclick = () => { if (ARMED && rerollUps()) { sfx('reroll'); showLoot(false) } } }
+  pop('s-level', true); arm(first ? 450 : 200); if (first && id) sfx('chest'); el.classList.toggle('again', !first);
 }
 function goodHtml(g, i) {
   if (g.sold) return `<div class="good sold"><span>已买下</span></div>`;
   const ok = canBuy(g); let pic, name, tags, body, note = '';
-  if (g.k === 'w') { const W = WEAPONS[g.id], full = G.weapons.length >= G.slots, mt = mergeTarget(g.id, g.tier); pic = wIcon(g.id); name = g.tier === 3 ? W.evo.n : W.n; tags = tagHtml(W); body = `<p>${W.d}</p><div class="num">${wShort(g.id, g.tier)}</div>${g.tier < 3 ? `<div class="evt">合到神阶：${W.evo.d}</div>` : `<div class="evt on">已觉醒：${W.evo.d}</div>`}`; note = full ? (mt ? '买下直接合成升阶' : '位置满了，先卖一只或合成') : (mt ? '有同名同阶的，可以合成　' : '') + synNote(W) }
-  else { const I = ITEMS[g.id], n = G.items[g.id] || 0; pic = iIcon(g.id); name = I.n; tags = '<span class="tag form">灵物</span>'; body = itemDesc(g.id); note = n ? '已有 ' + n + ' 件' : '' }
-  return `<div class="good paper t${g.tier}${g.lock ? ' lk' : ''}"><button class="gi" data-i="${i}"><div class="top"><div class="pic"><img src="${pic}" alt=""></div><div class="nm"><b>${name}</b><div>${tierSeal(g.tier)}${tags}</div></div></div>${body}<div class="note">${note}</div></button><div class="act"><button class="lockb${g.lock ? ' on' : ''}" data-i="${i}">${g.lock ? '已留' : '留着'}</button><button class="buy${ok ? '' : ' no'}" data-i="${i}">${gm(g.price)}</button></div></div>`;
+  let bd = '';
+  if (g.k === 'w') { const W = WEAPONS[g.id], full = G.weapons.length >= G.slots, mt = mergeTarget(g.id, g.tier); pic = wIcon(g.id); if (mt) bd += '<u class="mg">合</u>'; if (!full && synHit(W)) bd += '<u class="sy">羁</u>'; name = g.tier === 3 ? W.evo.n : W.n; tags = tagHtml(W); body = `<p>${W.d}</p><div class="num">${wShort(g.id, g.tier)}</div>${g.tier < 3 ? `<div class="evt">合到神阶：${W.evo.d}</div>` : `<div class="evt on">已觉醒：${W.evo.d}</div>`}`; note = full ? (mt ? '买下直接合成升阶' : '位置满了，先卖一只或合成') : (mt ? '可合成　' : '') + synNote(W) }
+  else { const I = ITEMS[g.id], n = G.items[g.id] || 0; pic = iIcon(g.id); name = I.n; if (I.m[FORMS[G.H.sig.form].st] > 0) bd += '<u class="bm">本</u>'; tags = '<span class="tag form">灵物</span>'; body = itemDesc(g.id); note = n ? '已有 ' + n + ' 件' : '' }
+  return `<div class="good paper t${g.tier}${g.lock ? ' lk' : ''}"><button class="gi" data-i="${i}"><div class="top"><div class="pic"><img src="${pic}" alt="">${bd}</div><div class="nm"><b>${name}</b><div>${tierSeal(g.tier)}${tags}</div></div></div>${body}<div class="note">${note}</div></button><div class="act"><button class="lockb${g.lock ? ' on' : ''}" data-i="${i}">${g.lock ? '已留' : '留着'}</button><button class="buy${ok ? '' : ' no'}" data-i="${i}">${gm(g.price)}</button></div></div>`;
 }
 function showShop() {
-  const el = $('#s-shop'), nx = G.wave + 1, bw = BOSS_W[nx], rc = rerollCost();
-  el.innerHTML = `<div class="shead"><h2>集市</h2><div class="nx">第${cnNum(G.wave)}波已平${G.lastHarvest ? `，收获 +${G.lastHarvest}` : ''}<br>下一波：<b>第${cnNum(nx)}波</b>${bw === 2 ? ' <span class="seal">山主</span>' : bw !== undefined ? ' <span class="seal">凶兽路过</span>' : ''}</div><div class="gold">${gm(G.gold)}</div></div>
-  ${SV.runs < 2 && G.wave <= 2 ? '<div class="tipbar">魂玉既是钱，也是经验。人物靠本命兵器自己出手，升级就变强；契兽是帮手，两只同名同阶的可以合成升一阶。</div>' : ''}
+  const el = $('#s-shop'), nx = G.wave + 1, bw = bossAt(nx), rc = rerollCost(), af = G.nextAff ? AFFIX[G.nextAff] : null;
+  el.innerHTML = `<div class="shead"><h2>集市</h2><div class="nx">第${cnNum(G.wave)}波已平${G.lastHarvest ? `，收获 +${G.lastHarvest}` : ''}${G.affGold ? `，词条赏 +${G.affGold}` : ''}<br>下一波：<b>${G.endless ? '无尽 · ' : ''}第${cnNum(nx)}波</b>${nx === WAVES ? ' <span class="seal">山主</span>' : bw !== undefined ? ' <span class="seal">凶兽路过</span>' : ''}${af ? `<br><span class="aff"><i>${af.n}</i>${af.d}</span>` : ''}</div><div class="gold">${gm(G.gold)}</div></div>
+  ${SV.runs < 2 && G.wave <= 2 && !af ? '<div class="tipbar">魂玉既是钱，也是经验。人物靠本命兵器自己出手，升级就变强；契兽是帮手，两只同名同阶的可以合成升一阶。</div>' : ''}
   <div class="goods">${G.shop.map(goodHtml).join('')}</div>
   <div class="mine"><div class="lab">本命 + 契兽 ${G.weapons.length}/${G.slots}<small>点一下看详情、合成、卖出</small></div><div class="ws"><button class="w sig" id="shSig" style="border-color:${TIER_C[G.sig.tier]}"><img src="${gIcon(G.hero)}" alt=""><em style="background:${TIER_C[G.sig.tier]}">${TIERS[G.sig.tier]}</em><s>本命</s></button>${G.weapons.map((w, i) => `<button class="w" data-i="${i}" style="border-color:${TIER_C[w.tier]}"><img src="${wIcon(w.id)}" alt=""><em style="background:${TIER_C[w.tier]}">${TIERS[w.tier]}</em>${canMerge(i) ? '<u>合</u>' : ''}</button>`).join('')}${Array.from({ length: Math.max(0, G.slots - G.weapons.length) }, () => '<i class="w empty"></i>').join('')}</div>
   <div class="syn2">${Object.keys(SYN).filter(k => G.synC[k] > 0).sort((a, b) => G.synC[b] - G.synC[a]).map(k => { const n = G.synC[k], t = G.syn[k]; return `<span class="${t ? 'on' : ''}" style="${t ? 'background:' + (ELS[k] || { c: '#6a5a44' }).c : ''}">${(ELS[k] || FORMS[k]).n} ${n}/${n < 2 ? 2 : n < 4 ? 4 : 6}${t ? ' ' + SYN[k].n : ''}</span>` }).join('')}</div>
@@ -203,7 +217,7 @@ function showShop() {
   $('#shStat').onclick = () => { sfx('click'); showInfo(statsHtml(), []) };
   $('#shRe').onclick = () => { if (ARMED && rerollShop()) showShop() };
   $('#shGo').onclick = () => { if (!ARMED) return; sfx('boss'); nextWave() };
-  if (!el.classList.contains('on')) { scr('s-shop'); $('#hud').classList.add('hide'); arm(350) }
+  if (!el.classList.contains('on')) { scr('s-shop'); $('#hud').classList.add('hide'); arm(350); musGo('shop') }
 }
 function showInfo(html, acts) {
   const el = $('#s-info'); el.innerHTML = `<div class="panel paper"><div class="sc info">${html}</div><div class="row2"><button class="btn sm" id="inX">关闭</button>${acts.map((a, i) => `<button class="btn ${a[3] || 'red'}" data-i="${i}" ${a[1] ? '' : 'disabled'}>${a[0]}</button>`).join('')}</div></div>`;
@@ -217,12 +231,12 @@ function statsHtml() {
 }
 
 /* —— 暂停 / 结算 —— */
-function buildHtml() { return `<div class="blist"><div class="it sig" style="border-color:${TIER_C[G.sig.tier]}"><img src="${gIcon(G.hero)}" alt="">${G.sig.tier === 3 ? G.H.sig.evo.n : G.H.sig.n} ${tierSeal(G.sig.tier)}</div>${G.weapons.map(w => `<div class="it" style="border-color:${TIER_C[w.tier]}"><img src="${wIcon(w.id)}" alt="">${w.tier === 3 ? WEAPONS[w.id].evo.n : WEAPONS[w.id].n} ${tierSeal(w.tier)}</div>`).join('')}</div>${G.itemN ? `<div class="its">${Object.keys(G.items).map(id => `<i class="it t${ITEMS[id].t}"><img src="${iIcon(id)}" alt="">${G.items[id] > 1 ? `<em>${G.items[id]}</em>` : ''}</i>`).join('')}</div>` : ''}` }
+function buildHtml() { return `<div class="blist"><div class="it sig" style="border-color:${TIER_C[G.sig.tier]}"><img src="${gIcon(G.hero)}" alt="">${G.sig.tier === 3 ? G.H.sig.evo.n : G.H.sig.n} ${tierSeal(G.sig.tier)}${G.sig.ups.length ? `<small>${upsText()}</small>` : ''}</div>${G.weapons.map(w => `<div class="it" style="border-color:${TIER_C[w.tier]}"><img src="${wIcon(w.id)}" alt="">${w.tier === 3 ? WEAPONS[w.id].evo.n : WEAPONS[w.id].n} ${tierSeal(w.tier)}</div>`).join('')}</div>${G.itemN ? `<div class="its">${Object.keys(G.items).map(id => `<i class="it t${ITEMS[id].t}"><img src="${iIcon(id)}" alt="">${G.items[id] > 1 ? `<em>${G.items[id]}</em>` : ''}</i>`).join('')}</div>` : ''}` }
 function barsHtml() { const e = Object.entries(G.dmgBy).filter(x => x[0] !== 'self').sort((a, b) => b[1] - a[1]).slice(0, 8), tot = Object.values(G.dmgBy).reduce((a, b) => a + b, 0) || 1, mx = e.length ? e[0][1] : 1; return `<div class="bars">${e.map(([k, v]) => `<div class="bar"><span>${srcName(k)}</span><div><i style="width:${(v / mx * 100).toFixed(0)}%;background:${WEAPONS[k] ? ELS[WEAPONS[k].el].c : k === 'sig' ? '#b3392b' : '#6a5a44'}"></i></div><em>${fmtNum(v)}　${Math.round(v / tot * 100)}%</em></div>`).join('')}</div>` }
 function synHtml() { const ks = Object.keys(SYN).filter(k => G.synC[k] > 0); return `<h3>羁绊</h3><div class="synl">${ks.length ? ks.map(k => { const n = G.synC[k] || 0, t = G.syn[k]; return `<div class="${t ? 'on' : ''}"><span class="tag" style="background:${(ELS[k] || { c: '#6a5a44' }).c}">${(ELS[k] || FORMS[k]).n} ${n}</span>「${SYN[k].n}」${SYN[k].d.map((d, i) => `<span class="${t > i ? 'got' : 'no'}">${[2, 4, 6][i]} 只：${d}</span>`).join('')}</div>` }).join('') : '还没有契兽。'}</div><div class="sm2">同属性或同形态凑够 2 / 4 / 6 只生效，同名的重复带也算，人物的本命兵器也算一只。</div>` }
 function openPause() {
   if (!G || G.state !== 'play') return; G.state = 'paused'; joyEnd();
-  $('#s-pause').innerHTML = `<div class="panel paper"><h2>歇一歇</h2><div class="sc"><div class="stats"><div><b>${G.wave}/${WAVES}</b>波</div><div><b>${G.kills}</b>斩妖</div><div><b>${G.lvl}</b>等级</div><div><b>${G.gold}</b>魂玉</div></div>${buildHtml()}${synHtml()}${statsHtml()}${barsHtml()}</div><div class="row2"><button class="btn sm" id="pzQuit">放弃这局</button><button class="btn sm" id="pzSet">设置</button><button class="btn red" id="pzGo">继续</button></div></div>`;
+  $('#s-pause').innerHTML = `<div class="panel paper"><h2>歇一歇</h2><div class="sc"><div class="stats"><div><b>${G.endless ? '无尽 ' + G.wave : G.wave + '/' + WAVES}</b>波</div><div><b>${G.kills}</b>斩妖</div><div><b>${G.lvl}</b>等级</div><div><b>${G.gold}</b>魂玉</div></div>${buildHtml()}${synHtml()}${statsHtml()}${barsHtml()}</div><div class="row2"><button class="btn sm" id="pzQuit">放弃这局</button><button class="btn sm" id="pzSet">设置</button><button class="btn red" id="pzGo">继续</button></div></div>`;
   $('#pzGo').onclick = () => { click(); pop('s-pause', false); G.state = 'play' }; $('#pzSet').onclick = () => { click(); openSet(true) };
   let q = 0; $('#pzQuit').onclick = e => { click(); if (!q) { q = 1; e.target.textContent = '再点一次确认' } else { pop('s-pause', false); G.state = 'dead'; G.run.time = G.t; showResult(false) } };
   pop('s-pause', true);
@@ -236,20 +250,25 @@ function featScan(R, news) {
   }
 }
 function settle(win) {
-  const R = G.run, news = [], id = G.ST.id; SV.runs++; if (win) SV.wins++; SV.totalKills += G.kills; SV.best[id] = Math.max(SV.best[id] || 0, win ? WAVES : G.wave);
-  for (const k in R.seen) { if (ENEMIES[k]) SV.seen[k] = (SV.seen[k] || 0) + R.seen[k]; else if (BOSSES[k]) SV.bseen[k] = (SV.bseen[k] || 0) + R.seen[k] }
+  const R = G.run, news = [], id = G.ST.id, was = G.settled || { kills: 0, seen: {} };      // 通关后接着打无尽，会结算两回：第二回只补差额
+  if (!G.settled) { SV.runs++; if (win) SV.wins++ } SV.totalKills += G.kills - was.kills; SV.best[id] = Math.max(SV.best[id] || 0, R.win ? WAVES : G.wave);
+  if (G.endless) { G.endRec = R.wave > Math.max(WAVES, SV.endless[id] || 0); SV.endless[id] = Math.max(SV.endless[id] || 0, R.wave) }
+  for (const k in R.seen) { const v = R.seen[k] - (was.seen[k] || 0); if (ENEMIES[k]) SV.seen[k] = (SV.seen[k] || 0) + v; else if (BOSSES[k]) SV.bseen[k] = (SV.bseen[k] || 0) + v }
+  G.settled = { kills: G.kills, seen: Object.assign({}, R.seen) };
   [5, 10, 15].forEach((w, i) => { const b = G.ST.bosses[i]; if (G.wave >= w && SV.bseen[b] === undefined) SV.bseen[b] = 0 });
-  if (win) { SV.clear[id] = Math.max(SV.clear[id] || 0, G.diff + 1); if (!SV.avatars.includes(G.ST.av)) { SV.avatars.push(G.ST.av); news.push({ pic: aIcon(G.ST.av), t: `新化身「${AVATARS[G.ST.av].n}」`, d: AVATARS[G.ST.av].d }) } if (G.stageIdx < 4 && G.diff === 0 && SV.clear[id] === 1) news.push({ pic: bIcon(STAGES[G.stageIdx + 1].bosses[2]), t: `新的山头「${STAGES[G.stageIdx + 1].n}」`, d: STAGES[G.stageIdx + 1].d }) }
+  if (win && !G.endless) { SV.clear[id] = Math.max(SV.clear[id] || 0, G.diff + 1); if (!SV.avatars.includes(G.ST.av)) { SV.avatars.push(G.ST.av); news.push({ pic: aIcon(G.ST.av), t: `新化身「${AVATARS[G.ST.av].n}」`, d: AVATARS[G.ST.av].d }) } if (G.stageIdx < 4 && G.diff === 0 && SV.clear[id] === 1) news.push({ pic: bIcon(STAGES[G.stageIdx + 1].bosses[2]), t: `新的山头「${STAGES[G.stageIdx + 1].n}」`, d: STAGES[G.stageIdx + 1].d }) }
   featScan(R, news); saveStore(); return news;
 }
 function showResult(win) {
-  const news = settle(win), R = G.run; popsOff(); joyEnd(); musGo(''); if (win) sfx('win'); $('#hud').classList.add('hide');
-  $('#s-result').innerHTML = `<div class="panel paper"><div class="big${win ? ' win' : ''}">${win ? '荡平' : '力竭'}</div><div class="sub">${G.ST.n} · ${G.D.n} · ${G.H.n}${win ? '' : `（倒在第${cnNum(G.wave)}波）`}</div>
-  <div class="sc"><div class="stats"><div><b>${win ? WAVES : G.wave - 1}/${WAVES}</b>打完的波</div><div><b>${G.kills}</b>斩妖</div><div><b>${G.lvl}</b>等级</div><div><b>${R.goldTot}</b>魂玉</div></div>
+  const news = settle(win), R = G.run, end = G.endless, more = win && !end; popsOff(); joyEnd(); musGo(''); if (win) sfx('win'); $('#hud').classList.add('hide');
+  $('#s-result').innerHTML = `<div class="panel paper"><div class="big${win || end ? ' win' : ''}">${end ? '无尽' : win ? '荡平' : '力竭'}</div><div class="sub">${G.ST.n} · ${G.D.n} · ${G.H.n}${end ? `（止于第${cnNum(G.wave)}波${G.endRec ? '，新纪录' : ''}）` : win ? '' : `（倒在第${cnNum(G.wave)}波）`}</div>
+  <div class="sc"><div class="stats"><div><b>${end ? R.wave : (win ? WAVES : G.wave - 1) + '/' + WAVES}</b>打完的波</div><div><b>${G.kills}</b>斩妖</div><div><b>${G.lvl}</b>等级</div><div><b>${R.goldTot}</b>魂玉</div></div>
+  ${more ? '<div class="endtip">还没打够？可以带着这一身接着打<b>无尽</b>：每波都带词条，妖物一波比一波狠，看能撑到第几波。倒下也不丢这次通关。</div>' : ''}
   ${news.length ? `<div class="unl"><h3>新得</h3>${news.map(n => `<div class="u">${n.pic ? `<img src="${n.pic}" alt="">` : `<img src="${hIcon(n.hero)}" alt="">`}<div><b>${n.t}</b><br>${n.d}</div></div>`).join('')}</div>` : ''}
-  ${buildHtml()}${barsHtml()}</div><div class="row2"><button class="btn sm" id="rsBack">回营</button><button class="btn red" id="rsAgain">再来一局</button></div></div>`;
+  ${buildHtml()}${barsHtml()}</div><div class="row2"><button class="btn sm" id="rsBack">回营</button><button class="btn ${more ? 'sm' : 'red'}" id="rsAgain">再来一局</button>${more ? '<button class="btn red" id="rsEnd">打无尽</button>' : ''}</div></div>`;
   let armed = false; setTimeout(() => armed = true, 700);
   $('#rsAgain').onclick = () => { if (!armed) return; click(); startRun(G.hero, G.stageIdx, G.diff, G.avatar, G.startW) }; $('#rsBack').onclick = () => { if (!armed) return; click(); openPrep() };
+  if (more) $('#rsEnd').onclick = () => { if (!armed || G.state !== 'win') return; sfx('boss'); scr(''); $('#hud').classList.remove('hide'); musGo(STG_MUS[G.stageIdx]); goEndless() };
   scr('s-result');
 }
 

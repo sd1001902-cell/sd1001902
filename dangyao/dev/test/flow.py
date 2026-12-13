@@ -1,4 +1,4 @@
-# 真点真拖走一遍：标题 → 出征 → 出发 → 拖着走位打完第一波 → 开匣子/加属性 → 集市买东西 → 第二波
+# 真点真拖走一遍：标题 → 出征 → 出发 → 拖着走位打完第一波 → 开匣和升级（并在一页）→ 集市买东西 → 第二波
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
@@ -26,8 +26,8 @@ async def main():
         await pg.wait_for_timeout(600); await pg.screenshot(path='out/shots/flow_1.png')
         for k in range(8):
             st = await pg.evaluate("G.state")
-            if st == 'crate': await pg.click('#crTake')
-            elif st == 'levelup': await pg.click('.ups .up')
+            if st == 'sigup': await pg.click('.sgc')
+            elif st == 'loot': await pg.click('#crTake' if await pg.evaluate('!!G.crate') else '.ups .up')
             else: break
             await pg.wait_for_timeout(500)
         print('进集市:', await pg.evaluate("G.state+' 魂玉='+G.gold+' 货='+G.shop.map(g=>g.id+':'+g.price).join()+' 集市页显示='+document.querySelector('#s-shop').classList.contains('on')"))

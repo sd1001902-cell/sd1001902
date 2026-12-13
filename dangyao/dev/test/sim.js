@@ -2,12 +2,14 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const dir = path.join(__dirname, '..', 'src');
 const code = ['00_util.js', '10_data.js', '40_game.js', '41_weapons.js', '42_enemies.js'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') +
-  '\n;if(process.env.HPG)HP_G=+process.env.HPG;if(process.env.BK)BEAST_K=+process.env.BK;if(process.env.DK)DMG_K=+process.env.DK;globalThis.__api={newRun,update,choose,crateTake,useUlt,seed,buy,canBuy,merge,canMerge,sell,rerollShop,rerollCost,nextWave,recalc,addMat,nextStep,get G(){return G},WEAPONS,ITEMS,HEROES,STAGES,BOSSES,ENEMIES,FORMS,forNear,W_KEYS,W_START,H_KEYS,VIEW,ARENA,HOOK,WAVES,STATS};';
+  '\n;if(process.env.HPG)HP_G=+process.env.HPG;if(process.env.BK)BEAST_K=+process.env.BK;if(process.env.DK)DMG_K=+process.env.DK;if(process.env.AFFP)AFF_P=+process.env.AFFP;if(process.env.HPG2)HP_G2=+process.env.HPG2;if(process.env.DG2)DMG_G2=+process.env.DG2;globalThis.__api={sigPick,goEndless,SIG_UP,newRun,update,choose,crateTake,useUlt,seed,buy,canBuy,merge,canMerge,sell,rerollShop,rerollCost,nextWave,recalc,addMat,nextStep,get G(){return G},WEAPONS,ITEMS,HEROES,STAGES,BOSSES,ENEMIES,FORMS,forNear,W_KEYS,W_START,H_KEYS,VIEW,ARENA,HOOK,WAVES,STATS};';
 vm.runInThisContext(code);
 const A = globalThis.__api;
 const N = +process.argv[2] || 6, STG = +process.argv[3] || 0, DIFF = +process.argv[4] || 0, HERO = process.argv[5] || 'all', POL = process.argv[6] || 'syn', DET = +process.argv[7] || 0;
 const SKILL = process.env.SKILL ? +process.env.SKILL : 1;   // 机器人走位水平：1 正常，0.5 半吊子
 const START = process.env.START || '';
+const SIGPICK = process.env.SIGPICK || 'r';   // 升阶二选一怎么挑：0 都挑第一条，1 都挑第二条，r 随机
+const ENDLESS = !!process.env.ENDLESS;       // 通关后接着打无尽，看能撑到第几波
 function mainStat(G) { let bf = 'proj', bc = -1; for (const f of ['proj', 'orbit', 'summon', 'zone']) if (G.synC[f] > bc) { bc = G.synC[f]; bf = f } return A.FORMS[bf].st }
 function statW(G) {
   const ms = mainStat(G), w = G.wave, low = G._minHp < .35 ? 1.6 : 1;
@@ -69,12 +71,13 @@ function runOne(hero, seed0) {
   for (let step = 0; step < 30 * 60 * 30; step++) {
     const s = G.state;
     if (s === 'shop' && GRANT && G._granted !== G.wave) { G._granted = G.wave; const t = GRANT[G.wave - 1] || 0; G.gold = 0; G.run.goldTot -= 0; A.addMat(t); if (G.pend > 0) { A.nextStep(); continue } }
-    if (s === 'crate') { A.crateTake(true); continue }
-    if (s === 'levelup') { A.choose(upBot(G)); continue }
+    if (s === 'sigup') { A.sigPick(SIGPICK === 'r' ? (Math.random() < .5 ? 0 : 1) : +SIGPICK); continue }
+    if (s === 'loot') { if (G.crate) A.crateTake(true); else A.choose(upBot(G)); continue }
+    if (s === 'win' && ENDLESS && !G.endless) { A.goEndless(); continue }
     if (s === 'shop') {
       const td = Object.values(G.dmgBy).reduce((a, b) => a + b, 0);
       log.g.push(G.run.goldTot - lastGold); lastGold = G.run.goldTot; log.lv.push(G.lvl); log.k.push(G.kills - lastK); lastK = G.kills; log.mh.push(Math.round(minHp * 100)); log.dps.push(Math.round((td - lastD) / Math.max(1, G.t - wt0))); lastD = td; wt0 = G.t; log.n.push(maxE); maxE = 0; G._minHp = minHp; minHp = 1;
-      shopBot(G); log.w.push(G.weapons.map(w => w.tier + 1).join('')); A.nextWave(); lastHp = G.hp; continue;
+      shopBot(G); log.w.push(G.weapons.map(w => w.tier + 1).join('')); if (process.env.AFF && G.wave + 1 >= 3 && (G.wave + 1) % 5) G.nextAff = process.env.AFF; A.nextWave(); lastHp = G.hp; continue;
     }
     if (s !== 'play' && s !== 'waveEnd') break;
     if (s === 'play') bot(G, st); A.update(dt);
@@ -83,18 +86,19 @@ function runOne(hero, seed0) {
   }
   const tot = Object.values(G.dmgBy).reduce((a, b) => a + b, 0) || 1;
   SIGSH.push((G.dmgBy.sig || 0) / tot); for (const k in G.dmgBy) { if (!A.WEAPONS[k]) continue; const cnt = G.weapons.filter(w => w.id === k).length || 1; (AGG[k] = AGG[k] || []).push(G.dmgBy[k] / tot / cnt * G.weapons.length) }
-  return { win: G.state === 'win', wave: G.state === 'win' ? 15 : G.wave, t: G.t, lvl: G.lvl, kills: G.kills, gold: G.run.goldTot, log, hits, build: G.weapons.map(w => A.WEAPONS[w.id].n + '凡灵仙神'[w.tier]).join(' '), items: G.itemN, syn: Object.entries(G.syn).filter(e => e[1]).map(e => e[0] + e[1] * 2).join(','), dmg: Object.entries(G.dmgBy).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => (A.WEAPONS[k] ? A.WEAPONS[k].n : k === 'sig' ? '本命' + G.H.sig.n : k) + Math.round(v / tot * 100) + '%').join(' '), bossAlive: G.boss ? Math.round(G.boss.hp / G.boss.mhp * 100) : -1, ult: G.ult.uses, last: G.lastHit, hitBy: Object.entries(G.hitBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ':' + Math.round(v)).join(' '), attr: Object.entries(G.attr).filter(e => e[1]).map(e => A.STATS[e[0]].n + Math.round(e[1])).join(' ') };
+  return { win: G.run.win, wave: G.state === 'win' ? 15 : G.wave, endW: G.run.wave, ups: G.sig.ups.map(u => A.SIG_UP[hero][u.t - 1][u.c].n).join('/'), affs: G._affs || '', t: G.t, lvl: G.lvl, kills: G.kills, gold: G.run.goldTot, log, hits, build: G.weapons.map(w => A.WEAPONS[w.id].n + '凡灵仙神'[w.tier]).join(' '), items: G.itemN, syn: Object.entries(G.syn).filter(e => e[1]).map(e => e[0] + e[1] * 2).join(','), dmg: Object.entries(G.dmgBy).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => (A.WEAPONS[k] ? A.WEAPONS[k].n : k === 'sig' ? '本命' + G.H.sig.n : k) + Math.round(v / tot * 100) + '%').join(' '), bossAlive: G.boss ? Math.round(G.boss.hp / G.boss.mhp * 100) : -1, ult: G.ult.uses, last: G.lastHit, hitBy: Object.entries(G.hitBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ':' + Math.round(v)).join(' '), attr: Object.entries(G.attr).filter(e => e[1]).map(e => A.STATS[e[0]].n + Math.round(e[1])).join(' ') };
 }
-const AGG = {}, SIGSH = [];
+const AGG = {}, SIGSH = [], ALLR = [];
 const heroes = HERO === 'all' ? A.H_KEYS : HERO.split(',');
 const t0 = Date.now(); let wins = 0, n = 0;
 for (const h of heroes) {
   let w = 0; const rs = [];
-  for (let i = 0; i < N; i++) { const r = runOne(h, 1000 + i * 77 + STG * 13); rs.push(r); if (r.win) w++; n++; if (r.win) wins++ }
+  for (let i = 0; i < N; i++) { const r = runOne(h, 1000 + i * 77 + STG * 13); rs.push(r); ALLR.push(r); if (r.win) w++; n++; if (r.win) wins++ }
   const avg = f => (rs.reduce((a, r) => a + f(r), 0) / rs.length);
   const dw = {}; for (const r of rs) if (!r.win) dw[r.wave] = (dw[r.wave] || 0) + 1; const sgs = SIGSH.slice(-rs.length), sg = Math.round(sgs.reduce((a, b) => a + b, 0) / sgs.length * 100);
   console.log(`${A.HEROES[h].n} 山${STG} 难${DIFF} ${POL}: 通关 ${w}/${N}  平均打到第 ${avg(r => r.wave).toFixed(1)} 波  用时 ${(avg(r => r.t) / 60).toFixed(1)}分  等级 ${avg(r => r.lvl).toFixed(0)}  击杀 ${avg(r => r.kills).toFixed(0)}  魂玉 ${avg(r => r.gold).toFixed(0)}  挨打 ${avg(r => r.hits).toFixed(0)}次  本命 ${sg}%  倒在: ${Object.entries(dw).map(e => '第' + e[0] + '波×' + e[1]).join(' ') || '无'}`);
-  if (DET) for (const r of rs) console.log(`   ${r.win ? '胜' : '败@第' + r.wave + '波'} 魂玉/波:${r.log.g.join(',')}\n     等级:${r.log.lv.join(',')} 击杀:${r.log.k.join(',')}\n     最低血%:${r.log.mh.join(',')} 场上最多:${r.log.n.join(',')}\n     秒伤:${r.log.dps.join(',')} 凶兽:${r.log.boss.join('/')} 化身${r.ult}次\n     阵容变化:${r.log.w.join(' ')}\n     ${r.build} | 灵物${r.items}件 | ${r.syn}\n     ${r.attr}\n     ${r.dmg}${r.bossAlive >= 0 ? ' 首领剩' + r.bossAlive + '%' : ''}\n     挨打来源: ${r.hitBy}  最后一下: ${r.last}`);
+  if (DET) for (const r of rs) console.log(`   ${r.win ? '胜' : '败@第' + r.wave + '波'} 魂玉/波:${r.log.g.join(',')}\n     等级:${r.log.lv.join(',')} 击杀:${r.log.k.join(',')}\n     最低血%:${r.log.mh.join(',')} 场上最多:${r.log.n.join(',')}\n     秒伤:${r.log.dps.join(',')} 凶兽:${r.log.boss.join('/')} 化身${r.ult}次\n     阵容变化:${r.log.w.join(' ')}\n     ${r.build} | 灵物${r.items}件 | ${r.syn} | 升阶选了 ${r.ups}\n     ${r.attr}\n     ${r.dmg}${r.bossAlive >= 0 ? ' 首领剩' + r.bossAlive + '%' : ''}\n     挨打来源: ${r.hitBy}  最后一下: ${r.last}`);
 }
+if (ENDLESS) console.log('无尽：通关的那些局打完的波数 ' + ALLR.filter(r => r.win).map(r => r.endW).sort((a, b) => a - b).join(' '));
 console.log(`共 ${n} 局，通关 ${wins}，本命兵器占输出 ${(SIGSH.reduce((a, b) => a + b, 0) / SIGSH.length * 100).toFixed(0)}%，用时 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
 if (process.env.AGG) { const rows = Object.entries(AGG).map(([k, v]) => [A.WEAPONS[k].n + '(' + A.WEAPONS[k].el[0] + '/' + A.WEAPONS[k].form[0] + ')', v.length, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[2] - a[2]); console.log(rows.map(r => `${r[0]} ×${r[1]} ${(r[2] * 100).toFixed(0)}%`).join('\n')) }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>山海荡妖录</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="山海荡妖录：一款《山海经》背景的割草肉鸽小游戏，玩法类似土豆兄弟（Brotato）。单指拖动走位，契兽自动出招；十五波一局，每波打完加属性、逛集市，买契兽和灵物，同名契兽合成升阶，凑羁绊配流派。二十八只契兽、五十四件灵物、十二个人物。水墨工笔画风，竖屏单手玩。">
+<meta name="claude:search" content="山海荡妖录：一款《山海经》背景的割草肉鸽小游戏，玩法类似土豆兄弟（Brotato）。单指拖动走位，人物用本命兵器自己出手，契兽帮手自动出招；十五波一局，每波打完加属性、逛集市，买契兽和灵物，同名契兽合成升阶，凑羁绊配流派；本命兵器升阶时二选一，部分波次带词条，通关后可以接着打无尽。二十八只契兽、五十四件灵物、十二个人物。水墨工笔画风，竖屏单手玩。">
 <style>
 /* 设计语言：纸（#efe6d3）、墨（#1c1915）、朱砂（#b3392b）、金（#c39a3a）；标题用毛笔字，正文用宋体 */
 @font-face{font-family:Brush;src:url(mashan.woff2) format('woff2');font-display:swap}
@@ -108,7 +108,7 @@ h1,h2,h3{font-family:var(--brush);font-weight:400;margin:0}
 .stg b{position:absolute;left:8px;top:6px;font-family:var(--brush);font-size:30px;font-weight:400;color:var(--ink);text-shadow:0 0 8px #efe6d3,0 0 2px #efe6d3;line-height:1}
 .stg b small{font-size:13px;font-family:var(--serif);margin-left:6px;color:var(--ink2)}
 .stg p{position:absolute;left:8px;right:8px;bottom:4px;margin:0;font-size:12px;color:var(--ink);text-shadow:0 0 5px #efe6d3,0 0 2px #efe6d3}
-.stg .st{position:absolute;right:6px;top:6px;display:flex;gap:3px}
+.stg .st{position:absolute;right:6px;top:6px;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:96px}
 .stg.lock canvas{filter:grayscale(1) brightness(.55)}
 .stg.lock::after{content:'先通关上一座山';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--paper);font-family:var(--brush);font-size:20px;text-shadow:0 1px 3px #000}
 .diffs{display:flex;gap:8px;padding:0 14px;align-items:center;font-size:13px;flex:none}
@@ -341,6 +341,56 @@ h1,h2,h3{font-family:var(--brush);font-weight:400;margin:0}
 textarea{width:100%;height:58px;font:11px monospace;background:rgba(255,255,255,.5);border:1px solid rgba(28,25,21,.4);border-radius:3px;padding:4px;user-select:text;-webkit-user-select:text;resize:none}
 #toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:rgba(28,25,21,.9);color:var(--paper);padding:7px 16px;border-radius:3px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;white-space:nowrap}
 #load{position:absolute;inset:0;background:#d9cba6;display:flex;align-items:center;justify-content:center;font-family:var(--brush);font-size:30px;z-index:30}
+/* —— 2.2：升阶二选一、开匣升级并页、词条、无尽 —— */
+.sgh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sgh img{flex:none;width:64px;height:64px;background:#fff3c8;border:3px solid var(--gold);border-radius:6px;box-shadow:0 0 18px rgba(240,190,80,.8);animation:boxin .5s both}
+.sgh h2{text-align:left!important;margin:0!important;font-size:34px!important;line-height:1.05}
+.sgh h2 small{line-height:1.4;margin-top:3px}
+.sgq{color:#ffe9c0;font-size:13px;margin:0 0 8px;text-shadow:0 1px 3px #000}
+.sgc{min-height:96px;padding:10px 12px;border-color:var(--tc);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4.5px var(--tc),0 4px 14px rgba(0,0,0,.45)}
+.sgc .sq{flex:none;width:70px;height:70px;display:flex;align-items:center;justify-content:center;font-family:var(--brush);font-size:31px;line-height:1.02;letter-spacing:1px;color:#fff3dc;background:var(--red);border-radius:5px;box-shadow:inset 0 0 0 2px rgba(255,220,180,.5),0 2px 0 #5a1410;text-align:center}
+.sgc .sq.one{font-size:46px}
+.sgc p{font-size:15px;line-height:1.45;color:var(--ink);margin:0}
+.lsec{margin-top:10px}
+.lsec:first-child{margin-top:0}
+.lsec:not(.fresh) .card,.lsec:not(.fresh) .up{animation:none}
+.lh{display:flex;align-items:baseline;gap:8px;color:#ffe9c0;text-shadow:0 2px 6px #000;margin-bottom:6px}
+.lh img{width:30px;height:30px;align-self:center;margin-right:-2px}
+.lh b{font-family:var(--brush);font-size:28px;font-weight:400;line-height:1}
+.lh small{font-size:13.5px;opacity:.9}
+.lh .have{margin-left:auto;font-weight:700;font-size:16px}
+.crc{min-height:76px;padding:7px 10px;border-color:var(--tc);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4.5px var(--tc),0 4px 12px rgba(0,0,0,.4)}
+.crc .pic{width:54px;height:54px}
+.crc b{font-size:23px}
+.lsec .lvBtns{margin-top:7px}
+.lsec .up{min-height:60px;padding:6px 10px}
+.lsec .ups{gap:6px}
+i.bm{display:inline-block;font:400 12px/1 var(--brush);font-style:normal;color:#fff3dc;background:var(--red);padding:2px 4px;border-radius:2px;margin-left:5px;vertical-align:middle}
+.good .pic{position:relative}
+.good .pic u{position:absolute;left:0;top:0;text-decoration:none;font:400 12px/1 var(--brush);color:#fff;border-radius:3px 0 6px 0;width:18px;height:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.good .pic u.mg{background:var(--red);animation:pulse 1s infinite}
+.good .pic u.sy{background:#3f8f6b}
+.good .pic u.bm{background:#b3392b}
+.good .pic u+u{left:auto;right:0;border-radius:0 3px 0 6px}
+.shead .aff{color:var(--red);font-weight:700}
+.shead .aff i{display:inline-block;font:400 13px/1 var(--brush);font-style:normal;color:#fff3dc;background:var(--red);padding:2px 4px;border-radius:2px;margin-right:4px}
+#wave i{display:inline-block;font-style:normal;font-size:14px;line-height:1;letter-spacing:0;color:#fff3dc;background:var(--red);padding:2px 4px;border-radius:2px;margin-left:4px;vertical-align:1px}
+.paths{margin:7px 0 2px;border:1px solid rgba(28,25,21,.3);border-radius:3px;padding:5px 7px;background:rgba(255,255,255,.3)}
+.paths .ph{font-family:var(--brush);font-size:17px;line-height:1.1;margin-bottom:3px}
+.paths .pr{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px;align-items:start;padding:4px 0;border-top:1px dashed rgba(28,25,21,.2);font-size:12px;line-height:1.4}
+.paths .pr em{font:400 13px/1 var(--brush);font-style:normal;color:#fff;padding:3px 4px;border-radius:2px;white-space:nowrap}
+.paths .pr span{color:var(--ink2)}
+.paths .pr span b{display:block;font-family:var(--brush);font-size:16px;font-weight:400;color:var(--ink);line-height:1.15}
+.paths .pr span.got{color:var(--ink);background:#fff3c8;outline:1.5px solid var(--gold);outline-offset:2px;border-radius:2px}
+.paths .pr span.got b{color:var(--red)}
+.paths .pr span.no{opacity:.4}
+.blist .it small{font-size:11px;color:var(--red);margin-left:2px}
+.seal.end{background:#3f6f8f;font-size:12px}
+.endtip{margin:8px 0;padding:6px 9px;font-size:13px;line-height:1.5;border:1.5px solid var(--red);border-radius:3px;background:rgba(179,57,43,.08)}
+.endtip b{color:var(--red)}
+button.sg{width:100%;text-align:left;font-family:inherit;color:inherit}
+.heroBox .sg i{font-style:normal;font-size:11px;color:var(--red);font-weight:700;white-space:nowrap}
+@media (max-height:700px){.good p{-webkit-line-clamp:1}.lsec .up{min-height:54px;padding:4px 10px}.lsec .up b{font-size:22px}.crc{min-height:68px}.lh b{font-size:25px}}
 </style>
 </head>
 <body>

@@ -6,13 +6,18 @@ const HOOK = { sfx() { }, shake() { }, banner() { }, onStep() { }, onEnd() { }, 
 const PR = 8, SPD_K = 1.25, WAVES = 15;
 const WAVE_T = [20, 25, 30, 30, 35, 35, 40, 40, 45, 45, 50, 50, 55, 60, 0];   // 每波多少秒；最后一波打死山主为止
 const BOSS_W = { 5: 0, 10: 1, 15: 2 };
+// 无尽：第 15 波之后每波 60 秒，每五波来一只凶兽路过（三只轮着来）
+function waveTime(w) { return w <= WAVES ? WAVE_T[w - 1] : 60 }
+function bossAt(w) { return w <= WAVES ? BOSS_W[w] : w % 5 === 0 ? (w / 5 - 1) % 3 : undefined }
 const BOSS_K = [340, 340, 420], BOSS_DMG = [12, 16, 20], BOSS_STAGE = [1, 1.12, 1.25, 1.4, 1.55];
 const ROST_W = [1, 2, 3, 5, 7, 9], ROST_WT = [10, 6, 6, 4, 4, 1.6];
 function xpNeed(l) { return (l + 3) * (l + 3) }
-let HP_G = 1.52;
-function waveHp(w) { return Math.pow(HP_G, w - 1) }
-let DMG_K = 1.5;
-function waveDmg(w) { return 1 + DMG_K * (.2 * (w - 1) + .012 * (w - 1) * (w - 1)) }
+let HP_G = 1.56, HP_G2 = 1.3;        // 每波血量的倍率；HP_G2 是无尽（第 15 波之后）的
+function endN(w) { const n = Math.max(0, w - WAVES); return n + Math.max(0, n - 8) }      // 无尽的深度：过了第 23 波，每波按两波算，越往后越陡
+function waveHp(w) { return w <= WAVES ? Math.pow(HP_G, w - 1) : Math.pow(HP_G, WAVES - 1) * Math.pow(HP_G2, endN(w)) }
+let DMG_K = 1.5, AFF_P = .5;       // AFF_P：一波带词条的几率
+let DMG_G2 = 1.22;                   // 无尽里妖物下手每波再重两成多、还越跑越快、越来越不吃控制：堆再多护甲、跑得再快也总有撑不住的时候
+function waveDmg(w) { const x = Math.min(w, WAVES) - 1; return (1 + DMG_K * (.2 * x + .012 * x * x)) * (w > WAVES ? Math.pow(DMG_G2, endN(w)) : 1) }
 function waveRate(w) { return 3.2 + .5 * w + .1 * w * w }
 function waveCap(w) { return Math.min(230, 26 + 12 * w + .5 * w * w) }
 
@@ -24,14 +29,14 @@ function newRun(heroId, stageIdx, diff, avatarId, pool, startW) {
     t: 0, wt: 0, wave: 1, waveT: WAVE_T[0], hero: heroId, H, stageIdx, ST, diff, D: DIFFS[diff], avatar: avatarId || 'bo', pool: pool || W_KEYS,
     px: 0, py: 0, face: 1, moving: false, aim: 0, input: { x: 0, y: 0 },
     hp: H.hp, mhp: H.hp, lvl: 1, xp: 0, need: xpNeed(1), gold: 0, kills: 0, inv: 0,
-    weapons: [], sig: { tier: 0, t: .4, n: 0, atk: 0, face: 1, aim: 0, st: {} }, sigNew: 0, gemC: 0, gemT: -9, items: {}, itemN: 0, up: {}, hpB: 0, harvB: 0, attr: null, S: null, syn: {}, synC: {}, synN: 0, slots: 6,
+    weapons: [], sig: { tier: 0, t: .4, n: 0, atk: 0, face: 1, aim: 0, st: {}, ups: [], m: null }, sigQ: [], sigNew: 0, ccK: 1, aff: null, nextAff: null, affGold: 0, endless: false, gemC: 0, gemT: -9, items: {}, itemN: 0, up: {}, hpB: 0, harvB: 0, attr: null, S: null, syn: {}, synC: {}, synN: 0, slots: 6,
     enemies: [], shots: [], zones: [], minions: [], gems: [], picks: [], eb: [], ez: [], booms: [], marks: [],
     bolts: [], parts: [], texts: [], decals: [], rings: [], slashes: [],
     boss: null, spawnAcc: 0, eliteQ: [], evAt: -1, dotT: 0, synT: { thunder: 3, wind: 4 }, itT: { jw: 2.5, qn: 5 }, sid: 1, dropP: 1, waveCrates: 0,
     ult: { c: 0, need: 80, on: 0, uses: 0, st: {} }, leechB: 10,
     crateQ: [], crate: null, pend: 0, choices: null, shop: null, rerollN: 0, upRe: 0, freeRe: 0,
     revUsed: false, nvwaUsed: false, dmgBy: {}, state: 'play', endT: 0, finalDead: false, nofx: false,
-    run: { kills: 0, wave: 0, lvl: 1, bossKills: 0, passKills: 0, cleanBoss: 0, maxSyn: 0, maxTier: 0, gods: 0, maxCrit: 0, maxGold: 0, goldTot: 0, maxHp: 0, maxSpd: 0, items: 0, same: 0, sig: 0, time: 0, win: false, seen: {} },
+    run: { kills: 0, wave: 0, lvl: 1, bossKills: 0, passKills: 0, cleanBoss: 0, maxSyn: 0, maxTier: 0, gods: 0, maxCrit: 0, maxGold: 0, goldTot: 0, maxHp: 0, maxSpd: 0, items: 0, same: 0, sig: 0, time: 0, win: false, endless: false, seen: {} },
   };
   const sw = startW && WEAPONS[startW] ? startW : H.start.find(id => G.pool.includes(id)) || G.pool[0];
   G.startW = sw;
@@ -46,6 +51,9 @@ function recalc() {
   const H = G.H, A = {}, it = G.items; for (const k of S_KEYS) A[k] = (H.m[k] || 0) + (G.up[k] || 0);
   A.crit += 3;
   for (const id in it) { const n = it[id], m = ITEMS[id].m; for (const k in m) A[k] += m[k] * n }
+  const sm = { dmg: 1, cd: 1, rad: 1, num: 0, pierce: 0, crit: 0, cmul: 0, burn: 0, frz: 0, stun: 0, vul: 0, exec: 0, lh: 0, kboom: 0, beast: 0, f: {} };
+  for (const u of G.sig.ups) { const m = SIG_UP[G.hero][u.t - 1][u.c].m; for (const k in m) { const v = m[k]; if (k === 'a') { for (const s in v) A[s] += v[s] } else if (k === 'f') sm.f[v] = 1; else if (k === 'cd' || k === 'rad') sm[k] *= v; else sm[k] += v } }
+  G.sig.m = sm;
   const c = {}; for (const k of SYN_KEYS) c[k] = 0; const seen = {}; let gods = 0, same = 0; G.dkEvo = G.chEvo = false;
   for (const w of G.weapons) { const W = WEAPONS[w.id]; c[W.el]++; c[W.form]++; w.ph = (seen[w.id] || 0) * 2.399; seen[w.id] = (seen[w.id] || 0) + 1; same = Math.max(same, seen[w.id]); if (w.tier === 3) { gods++; if (w.id === 'xuanwu') A.armor += 5; if (w.id === 'dangkang') G.dkEvo = true; if (w.id === 'chenghuang') G.chEvo = true } }
   c[H.sig.form]++; if (ELS[H.sig.el]) c[H.sig.el]++;
@@ -59,12 +67,12 @@ function recalc() {
     armorK: A.armor >= 0 ? 15 / (15 + A.armor) : (15 - 2 * A.armor) / (15 - A.armor), dodge: Math.min(G.hero === 'change' ? 75 : 60, Math.max(0, A.dodge)) / 100,
     crit: Math.max(0, A.crit) / 100, critMul: G.hero === 'xiwangmu' ? 2.6 : 2, regen: Math.max(0, A.regen) * .25, leech: Math.max(0, A.leech) / 100, luck: A.luck,
     el: { fire: 1, thunder: 1, poison: 1, wind: 1, ice: 1, earth: 1, odd: 1, phys: 1 }, fm: { proj: 1, orbit: 1, summon: 1, zone: 1 },
-    projAdd: 0, pierceAdd: 0, summonAdd: 0, orbitSpd: 1, orbitArea: 1, zoneArea: 1, zoneSlow: 0, zoneDur: 1, kb: 1, burnMul: 1, thCrit: 0, projCrit: 0, psnMax: 0, takeMul: 1, slowB: 0,
+    beast: 1 + sm.beast, projAdd: 0, pierceAdd: 0, summonAdd: 0, orbitSpd: 1, orbitArea: 1, zoneArea: 1, zoneSlow: 0, zoneDur: 1, kb: 1, burnMul: 1, thCrit: 0, projCrit: 0, psnMax: 0, takeMul: 1, slowB: 0,
   };
   if (G.hero === 'houyi') S.pierceAdd += 1; if (G.hero === 'nvba') S.el.fire *= 1.3; if (G.hero === 'shennong') S.el.poison *= 1.3; if (G.hero === 'dayu') S.el.ice *= 1.3;
   if (G.hero === 'jingwei') { S.summonAdd += 1; S.fm.proj *= .7; S.fm.orbit *= .7; S.fm.zone *= .7 }
   if (G.hero === 'kuafu') S.dmg += Math.max(0, A.spd) * .005;
-  if (syn.fire >= 1) S.burnMul = 1.3; if (syn.fire >= 3) S.burnMul = 1.95;
+  if (syn.fire >= 1) S.burnMul = 1.3; if (syn.fire >= 3) S.burnMul = 1.95; if (sm.f.blaze) S.burnMul *= 1.5;
   if (syn.thunder >= 1) S.thCrit = .1; if (syn.poison >= 1) S.psnMax = 3; if (syn.wind >= 3) S.kb = 2; if (syn.ice >= 1) S.slowB = .15;
   if (syn.earth >= 3) S.dmg += Math.floor(A.mhp / 20) * .01;
   if (syn.proj >= 1) S.pierceAdd += 1; if (syn.proj >= 2) S.projAdd += 1; if (syn.proj >= 3) { S.projAdd += 1; S.projCrit = .15 }
@@ -76,7 +84,7 @@ function recalc() {
   G.attr = A; G.S = S;
   const r = G.run; r.maxSyn = Math.max(r.maxSyn, n); r.maxTier = Math.max(r.maxTier, mt); r.gods = Math.max(r.gods, gods); r.maxCrit = Math.max(r.maxCrit, A.crit); r.maxHp = Math.max(r.maxHp, A.mhp); r.maxSpd = Math.max(r.maxSpd, A.spd); r.items = Math.max(r.items, G.itemN); r.same = same;
 }
-function heroDyn() { return G.hero === 'xingtian' ? 1 + .5 * (1 - G.hp / G.mhp) : 1 }
+function heroDyn() { return G.hero === 'xingtian' ? 1 + (G.sig.m.f.rage2 ? 1 : .5) * (1 - G.hp / G.mhp) : 1 }
 // 改了阵容之后：重算，并报出新凑成的羁绊
 function rebuild() { const old = G.syn; recalc(); for (const k in G.syn) if (G.syn[k] > (old[k] || 0)) { HOOK.banner('羁绊 · ' + SYN[k].n + ['', '', ' · 四', ' · 六'][G.syn[k]], 1); HOOK.sfx('evo') } }
 function heal(v) { G.hp = Math.min(G.mhp, G.hp + v) }
@@ -93,25 +101,27 @@ function fxSlash(x, y, a, r, half, col, life = .18) { if (G.nofx) return; G.slas
 /* —— 伤害与状态 —— */
 function hurt(e, d, src, o) {
   if (e.dead || d <= 0) return 0;
-  const S = G.S, dot = o && o.dot; let crit = false;
-  if (!dot) { let cc = S.crit; if (o) { if (o.el === 'thunder') cc += S.thCrit; if (o.proj) cc += S.projCrit } if (rnd() < cc) { d *= S.critMul; crit = true } }
+  const S = G.S, dot = o && o.dot, sg = src === 'sig' ? G.sig.m : null; let crit = false;
+  if (!dot) { let cc = S.crit; if (o) { if (o.el === 'thunder') cc += S.thCrit; if (o.proj) cc += S.projCrit } if (sg) cc += sg.crit; if (rnd() < cc) { d *= S.critMul + (sg ? sg.cmul : 0); crit = true } }
   if (e.vul > 0) d *= 1 + e.vulF;
   if (e.psn > 0 && G.syn.poison >= 3) d *= 1.3;
   if (G.syn.ice >= 2 && (e.slowT > 0 || e.frz > 0)) d *= 1.25;
+  if (sg && sg.exec && !dot && !e.boss && !e.elite && e.hp - d < e.mhp * sg.exec) d = e.hp;       // 斩杀线
   if (e.hp < d) d = Math.max(1, e.hp);
   e.hp -= d; e.flash = .1; G.dmgBy[src] = (G.dmgBy[src] || 0) + d;
   if (S.leech > 0 && !dot && G.leechB >= 2 && G.hp < G.mhp && rnd() < S.leech) { G.leechB -= 2; heal(2) }
   if (!dot || d > 30) fxText(e, d, crit);
   if (src === 'sig' && !dot && !G.nofx) fxPart('spark', e.x, e.y - 2, crit ? 4 : 2, crit ? '#ffd24a' : '#fff3c8', 80);
   if (e.hp <= 0) kill(e, src);
+  else if (sg && !dot) { if (sg.burn) burn(e, d * sg.burn, 'sig'); if (sg.frz && rnd() < sg.frz) freeze(e, 1); if (sg.stun && rnd() < sg.stun) stun(e, .6); if (sg.vul) { e.vul = 3; if (e.vulF < sg.vul) e.vulF = sg.vul } }
   return d;
 }
-function knock(e, ax, ay, f) { if (e.boss) return; if (e.elite) f *= .3; f *= G.S.kb; e.kx += ax * f; e.ky += ay * f }
+function knock(e, ax, ay, f) { if (e.boss) return; if (e.elite) f *= .3; f *= G.S.kb * G.ccK; e.kx += ax * f; e.ky += ay * f }
 function burn(e, dps, src) { e.burn = 3; const v = dps * G.S.burnMul; if (v > e.burnD) e.burnD = v; e.burnS = src }
 function poison(e, dps, src, max = 5, n = 1) { e.psn = Math.min(max + G.S.psnMax, e.psn + n); e.psnT = 4; if (dps > e.psnD) e.psnD = dps; e.psnS = src }
-function stun(e, t) { if (!e.boss && t > e.stun) e.stun = e.elite ? t * .4 : t }
-function slow(e, f, t) { f = Math.min(.85, f + G.S.slowB); if (e.boss) f *= .4; if (f >= e.slowF || e.slowT <= 0) { e.slowF = f; e.slowT = t } }
-function freeze(e, t) { if (e.boss) { slow(e, .7, t); return } if (e.elite) t *= .4; if (t > e.frz) e.frz = t; if (t > e.stun) e.stun = t }
+function stun(e, t) { t *= G.ccK; if (!e.boss && t > e.stun) e.stun = e.elite ? t * .4 : t }
+function slow(e, f, t) { f = Math.min(.85, f + G.S.slowB) * G.ccK; if (e.boss) f *= .4; if (f >= e.slowF || e.slowT <= 0) { e.slowF = f; e.slowT = t } }
+function freeze(e, t) { if (e.boss) { slow(e, .7, t); return } t *= G.ccK; if (e.elite) t *= .4; if (t > e.frz) e.frz = t; if (t > e.stun) e.stun = t }
 // 一下子打一圈
 function boom(x, y, r, d, src, el, o) { forNear(x, y, r, e => { hurt(e, d, src, { el }); if (e.dead) return; if (o) { if (o.burn) burn(e, o.burn, src); if (o.psn) poison(e, o.psn, src, o.pmax || 5); if (o.kb) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; knock(e, dx / l, dy / l, o.kb) } if (o.stun) stun(e, o.stun); if (o.slow) slow(e, o.slow, o.slowT || 1.2); if (o.frz) freeze(e, o.frz); if (o.vul) { e.vul = 3; if (e.vulF < o.vul) e.vulF = o.vul } if (o.plague) e.plague = 1.5 } }) }
 
@@ -126,11 +136,12 @@ function kill(e, src) {
   if (G.syn.ice >= 3 && (e.frz > 0 || e.slowT > 0)) G.booms.push({ x: e.x, y: e.y, r: 46, d: (6 + w * 2.5) * S.dmg * S.el.ice, src: 'syn_ice', el: 'ice', t: .08, k: 'ice', slow: .5 });
   const eh = G.items.ehuo; if (eh && !e.boss && rnd() < 1 - Math.pow(.8, eh)) G.booms.push({ x: e.x, y: e.y, r: 36, d: (6 + w * 2) * S.dmg, src: 'ehuo', el: 'fire', t: .1, k: 'fire' });
   if (T.split && G.enemies.length < 260) for (let i = 0; i < 3; i++) spawnEnemy(T.split, e.x + rr(-10, 10), e.y + rr(-10, 10));
+  if (src === 'sig') { const sg = G.sig.m; if (sg.lh && rnd() < sg.lh) heal(1); if (sg.kboom && !e.boss) { const el = G.H.sig.el, d = sdmg(sg.kboom); G.booms.push({ x: e.x, y: e.y, r: 44, d, src: 'sig', el, t: .1, k: el === 'poison' ? 'poison' : 'fire', burn: el === 'fire' ? d * .3 : 0, psn: el === 'poison' ? d * .3 : 0 }) } }
   if (src === 'chenghuang' && G.chEvo) { G.chK = (G.chK || 0) + 1; if (G.chK >= 10) { G.chK = 0; heal(2) } }
   // 掉落
   if (e.boss) bossDown(e);
   else {
-    let v = e.xp; if (G.hero === 'rushou' && rnd() < .3) v++; if (src === 'dangkang' && G.dkEvo) v++; if (src === 'sig' && G.hero === 'rushou' && rnd() < (G.sig.tier === 3 ? 1 : .4)) v++;
+    let v = e.xp; if (G.hero === 'rushou' && rnd() < .2) v++; if (src === 'dangkang' && G.dkEvo) v++; if (src === 'sig' && G.hero === 'rushou' && rnd() < (G.sig.tier === 3 ? .5 : .25)) v++;
     if (e.elite) { for (let i = 0; i < 6; i++) dropGem(e.x + rr(-16, 16), e.y + rr(-16, 16), 2 + Math.floor(w / 5)); G.picks.push({ k: 'chest', x: e.x, y: e.y, t: 0, n: 1 }) }
     else {
       if (rnd() < G.dropP) dropGem(e.x, e.y, v);
@@ -145,7 +156,7 @@ function dropGem(x, y, v) { if (G.gems.length > 280) { const g = G.gems[Math.flo
 function addMat(v) {
   G.gold += v; G.run.goldTot += v; G.xp += v; let up = false;
   while (G.xp >= G.need) { G.xp -= G.need; G.lvl++; G.need = xpNeed(G.lvl); G.pend++; G.run.lvl = G.lvl; up = true }
-  if (up) { const nt = sigTier(G.lvl), sg = G.sig; if (nt > sg.tier) { sg.tier = nt; sg.st = {}; G.sigNew = nt; G.run.sig = nt; if (G.state === 'play') { HOOK.banner(nt === 3 ? '本命觉醒 · ' + G.H.sig.evo.n : G.H.sig.n + ' · 升到' + TIERS[nt] + '阶', 1); HOOK.sfx('evo') } } recalc(); if (G.state === 'play') { HOOK.sfx('level'); fxWord(G.px, G.py - 22, '升级', '#c39a3a'); fxRing(G.px, G.py, 6, 44, '#c39a3a', .4, 3) } }
+  if (up) { const nt = sigTier(G.lvl), sg = G.sig; if (nt > sg.tier) { for (let t = sg.tier + 1; t <= nt; t++) G.sigQ.push(t); sg.tier = nt; sg.st = {}; G.sigNew = nt; G.run.sig = nt; if (G.state === 'play') { HOOK.banner(nt === 3 ? '本命觉醒 · ' + G.H.sig.evo.n : G.H.sig.n + ' · 升到' + TIERS[nt] + '阶', 1); HOOK.sfx('evo') } } recalc(); if (G.state === 'play') { HOOK.sfx('level'); fxWord(G.px, G.py - 22, '升级', '#c39a3a'); fxRing(G.px, G.py, 6, 44, '#c39a3a', .4, 3) } }
 }
 
 function hurtPlayer(d, from) {
@@ -161,7 +172,7 @@ function hurtPlayer(d, from) {
   if (G.syn.earth >= 2) { boom(G.px, G.py, 80, (10 + w * 3) * S.dmg * S.el.earth, 'syn_earth', 'earth', { kb: 260, stun: .4 }); fxRing(G.px, G.py, 10, 80, '#9a7a3a', .35, 4) }
   const hc = G.items.haoci; if (hc) { boom(G.px, G.py, 70, (8 + w * 4) * hc * S.dmg, 'haoci', 'phys', { kb: 120 }); fxRing(G.px, G.py, 8, 70, '#efe6d3', .3, 3) }
   if (G.hp <= 0) {
-    if (G.hero === 'nvwa' && !G.nvwaUsed) { G.nvwaUsed = true; G.hp = Math.ceil(G.mhp * .5); G.inv = 1.5; fxRing(G.px, G.py, 10, 120, '#c39a3a', .6, 6); HOOK.banner('炼石补天', 1); HOOK.sfx('evo'); return }
+    if (G.hero === 'nvwa' && !G.nvwaUsed) { G.nvwaUsed = true; G.hp = Math.ceil(G.mhp * .4); G.inv = 1.5; fxRing(G.px, G.py, 10, 120, '#c39a3a', .6, 6); HOOK.banner('炼石补天', 1); HOOK.sfx('evo'); return }
     if (G.items.busi && !G.revUsed) { G.revUsed = true; G.hp = Math.ceil(G.mhp * .5); G.inv = 2.5; boom(G.px, G.py, 160, (40 + w * 12) * S.dmg, 'busi', 'phys', { kb: 300 }); fxRing(G.px, G.py, 10, 160, '#f4ecd9', .6, 6); HOOK.banner('不死药 · 起死回生', 1); HOOK.sfx('evo'); return }
     G.hp = 0; G.state = 'dead'; G.run.time = G.t; G.run.lvl = G.lvl; HOOK.sfx('dead'); HOOK.onEnd(false);
   }
@@ -169,14 +180,14 @@ function hurtPlayer(d, from) {
 
 /* —— 一波的开始和结束 —— */
 function beginWave() {
-  const w = G.wave; G.wt = 0; G.waveT = WAVE_T[w - 1]; G.px = 0; G.py = 0; G.input.x = G.input.y = 0; G.inv = 1; G.nvwaUsed = false; G.waveCrates = 0; G.endT = 0;
-  G.spawnAcc = 7; G.dropP = clamp(1.05 - .065 * w, .17, 1); G.boss = null;
+  const w = G.wave; G.wt = 0; G.waveT = waveTime(w); G.ccK = 1 / (1 + .08 * endN(w));      /* 无尽里妖物越来越不吃击退、眩晕、减速 */ const af = G.aff = G.nextAff ? AFFIX[G.nextAff] : null; G.affId = G.nextAff; G.nextAff = null; G.px = 0; G.py = 0; G.input.x = G.input.y = 0; G.inv = 1; G.nvwaUsed = false; G.waveCrates = 0; G.endT = 0;
+  G.spawnAcc = 7; G.dropP = clamp(1.05 - .065 * w, .17, 1) * (af && af.drop || 1); G.boss = null;
   for (const x of G.weapons) { x.st = {}; x.t = rr(.1, .5) } G.sig.st = {}; G.sig.t = .35; G.sig.atk = 0;
   if (G.items.ditaiqi) { for (let i = 0; i < 3 * G.items.ditaiqi; i++) { const k = pick(['dmg', 'wu', 'she', 'fa', 'yu', 'aspd', 'crit', 'armor', 'spd', 'range']); G.up[k] = (G.up[k] || 0) + 2 } }
   recalc(); G.hp = G.mhp;
-  G.eliteQ = []; G.evAt = -1; const bi = BOSS_W[w];
-  if (bi !== undefined) { G.marks.push({ boss: G.ST.bosses[bi], x: 0, y: -ARENA.hh + 130, t: 2.2, w0: 2.2 }); HOOK.banner(bi === 2 ? '山主将至' : '凶兽将至', 0); HOOK.sfx('event'); if (HOOK.onWarn) HOOK.onWarn(bi) }
-  else { if (w >= 3) G.eliteQ.push(G.waveT * .35); if (w >= 9) G.eliteQ.push(G.waveT * .65); if (w >= 4) G.evAt = G.waveT * rr(.4, .7) }
+  G.eliteQ = []; G.evAt = -1; const bi = bossAt(w), fin = w === WAVES;
+  if (bi !== undefined) { G.marks.push({ boss: G.ST.bosses[bi], x: 0, y: -ARENA.hh + 130, t: 2.2, w0: 2.2 }); HOOK.banner(fin ? '山主将至' : '凶兽将至', 0); HOOK.sfx('event'); if (HOOK.onWarn) HOOK.onWarn(fin ? 2 : 0) }
+  else { if (af && af.elite) G.eliteQ.push(G.waveT * .15); if (w >= 3) G.eliteQ.push(G.waveT * .35); if (w >= 9) G.eliteQ.push(G.waveT * .65); G.eliteQ.sort((a, b) => a - b); if (w >= 4) G.evAt = G.waveT * rr(.4, .7) }
   G.state = 'play'; if (HOOK.onWave) HOOK.onWave(w);
 }
 function endWave() {
@@ -190,17 +201,24 @@ function endWave() {
 function finishWave() {
   for (const g of G.gems) addMat(g.v); G.gems.length = 0; for (const p of G.picks) if (p.k === 'chest') G.crateQ.push(p.n || 0); G.picks.length = 0;
   const hv = Math.max(0, Math.round(G.attr.harvest)); if (hv > 0) { addMat(hv); G.harvB += Math.ceil(hv * .05) }
-  G.lastHarvest = hv; G.run.wave = G.wave; if (G.hero === 'nvwa') G.hpB += 10;
+  G.affGold = 0; const af = G.aff; if (af) { if (af.crate) G.crateQ.push(0); if (af.gold) { G.affGold = 10 + G.wave * 6; addMat(G.affGold) } }
+  G.lastHarvest = hv; G.run.wave = G.wave; if (G.hero === 'nvwa') G.hpB += 10; rollAffix();
   recalc(); G.hp = G.mhp; G.shop = (G.shop || []).filter(g => g.lock && !g.sold); G.shopNew = true; G.rerollN = 0; G.upRe = 0; G.freeRe = G.items.shicao || 0;
   nextStep();
 }
 // 波间：先开匣子，再加属性，最后进集市
 function nextStep() {
-  if (G.crateQ.length) { G.state = 'crate'; G.crate = rollItem(G.crateQ[0]); HOOK.onStep('crate') }
-  else if (G.pend > 0) { G.state = 'levelup'; G.choices = rollUps(); HOOK.onStep('levelup') }
+  if (G.sigQ.length) { G.state = 'sigup'; HOOK.onStep('sigup') }
+  else if (G.crateQ.length || G.pend > 0) { G.state = 'loot'; if (G.crateQ.length && !G.crate) G.crate = rollItem(G.crateQ[0]); if (G.pend > 0 && !G.choices) G.choices = rollUps(); HOOK.onStep('loot') }
   else { G.state = 'shop'; if (G.shopNew) { rollShop(); G.shopNew = false } G.run.maxGold = Math.max(G.run.maxGold, G.gold); HOOK.onStep('shop') }
 }
 function nextWave() { if (G.state !== 'shop') return; G.wave++; beginWave() }
+// 本命兵器升阶：两条路挑一条
+function sigPick(c) { if (G.state !== 'sigup' || !G.sigQ.length) return; const t = G.sigQ.shift(); G.sig.ups.push({ t, c: c ? 1 : 0 }); recalc(); nextStep() }
+// 下一波带不带词条
+function rollAffix() { const w = G.wave + 1; G.nextAff = null; if (w < 3 || bossAt(w) !== undefined) return; if (w > WAVES || rnd() < AFF_P) G.nextAff = pick(AF_KEYS.filter(k => k !== G.affId)) }
+// 通关之后接着打：无尽
+function goEndless() { if (G.state !== 'win') return false; G.endless = G.run.endless = true; G.finalDead = false; G.boss = null; G.enrage = 1; G.endT = 0; G.eb.length = 0; G.ez.length = 0; G.marks.length = 0; G.shots.length = 0; G.zones.length = 0; G.minions.length = 0; G.booms.length = 0; G.enemies.length = 0; G.affId = null; G.aff = null; finishWave(); return true }
 
 /* —— 品级、价钱 —— */
 function rollTier(min = 0) { const w = G.wave, L = 1 + Math.max(-.5, G.S.luck / 100), p3 = clamp((w - 6) * .012, 0, .12) * L, p2 = clamp((w - 2) * .03, 0, .33) * L, p1 = clamp(w * .07, 0, .6) * L, r = rnd(); return Math.max(min, r < p3 ? 3 : r < p3 + p2 ? 2 : r < p3 + p2 + p1 ? 1 : 0) }
@@ -212,13 +230,13 @@ function addItem(id) { G.items[id] = (G.items[id] || 0) + 1; G.itemN++; recalc()
 
 /* —— 开匣子 —— */
 function crateValue(id) { return Math.max(1, Math.round(ITEMS[id].p * priceK() * .25)) }
-function crateTake(take) { if (G.state !== 'crate') return; const id = G.crate; if (take) addItem(id); else { G.gold += crateValue(id) } G.crateQ.shift(); G.crate = null; nextStep() }
+function crateTake(take) { if (G.state !== 'loot' || !G.crate) return; const id = G.crate; if (take) addItem(id); else { G.gold += crateValue(id) } G.crateQ.shift(); G.crate = null; nextStep() }
 
 /* —— 升级：四项属性挑一项 —— */
 function rollUps() { const ks = shuffle(S_KEYS.slice()).slice(0, 4); return ks.map(k => { const t = rollTier(); return { k, t, v: UPS[k][t] } }) }
-function choose(i) { if (G.state !== 'levelup') return; const c = G.choices[i]; G.up[c.k] = (G.up[c.k] || 0) + c.v; G.pend--; G.choices = null; recalc(); nextStep() }
+function choose(i) { if (G.state !== 'loot' || !G.choices) return; const c = G.choices[i]; G.up[c.k] = (G.up[c.k] || 0) + c.v; G.pend--; G.choices = null; recalc(); nextStep() }
 function upRerollCost() { return Math.max(1, Math.ceil((1 + G.wave) * .5 * (1 + .5 * G.upRe) * (G.hero === 'rushou' ? .5 : 1))) }
-function rerollUps() { if (G.state !== 'levelup') return false; const c = upRerollCost(); if (G.gold < c) return false; G.gold -= c; G.upRe++; G.choices = rollUps(); return true }
+function rerollUps() { if (G.state !== 'loot' || !G.choices) return false; const c = upRerollCost(); if (G.gold < c) return false; G.gold -= c; G.upRe++; G.choices = rollUps(); return true }
 
 /* —— 集市 —— */
 function rollShopWeapon() {
