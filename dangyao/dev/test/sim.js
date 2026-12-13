@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const dir = path.join(__dirname, '..', 'src');
 const code = ['00_util.js', '10_data.js', '40_game.js', '41_weapons.js', '42_enemies.js'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') +
-  '\n;if(process.env.HPG)HP_G=+process.env.HPG;if(process.env.BK)BEAST_K=+process.env.BK;if(process.env.DK)DMG_K=+process.env.DK;if(process.env.AFFP)AFF_P=+process.env.AFFP;if(process.env.HPG2)HP_G2=+process.env.HPG2;if(process.env.DG2)DMG_G2=+process.env.DG2;globalThis.__api={sigPick,goEndless,SIG_UP,newRun,update,choose,crateTake,useUlt,seed,buy,canBuy,merge,canMerge,sell,rerollShop,rerollCost,nextWave,recalc,addMat,nextStep,get G(){return G},WEAPONS,ITEMS,HEROES,STAGES,BOSSES,ENEMIES,FORMS,forNear,W_KEYS,W_START,H_KEYS,VIEW,ARENA,HOOK,WAVES,STATS};';
+  '\n;if(process.env.HPG)HP_G=+process.env.HPG;if(process.env.BK)BEAST_K=+process.env.BK;if(process.env.DK)DMG_K=+process.env.DK;if(process.env.AFFP)AFF_P=+process.env.AFFP;if(process.env.HPG2)HP_G2=+process.env.HPG2;if(process.env.DG2)DMG_G2=+process.env.DG2;if(process.env.HPOOL)HELL_POOL=+process.env.HPOOL;if(process.env.HRISE)HELL_RISE=+process.env.HRISE;globalThis.__api={sigPick,goEndless,SIG_UP,newRun,update,choose,crateTake,useUlt,seed,buy,canBuy,merge,canMerge,sell,rerollShop,rerollCost,nextWave,recalc,addMat,nextStep,get G(){return G},WEAPONS,ITEMS,HEROES,STAGES,BOSSES,ENEMIES,FORMS,forNear,W_KEYS,W_START,H_KEYS,VIEW,ARENA,HOOK,WAVES,STATS};';
 vm.runInThisContext(code);
 const A = globalThis.__api;
 const N = +process.argv[2] || 6, STG = +process.argv[3] || 0, DIFF = +process.argv[4] || 0, HERO = process.argv[5] || 'all', POL = process.argv[6] || 'syn', DET = +process.argv[7] || 0;

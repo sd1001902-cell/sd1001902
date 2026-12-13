@@ -4,12 +4,13 @@ const SPR = { mon: {}, fx: {}, pick: {}, gem: [], decal: [], ground: {}, decor: 
 function mkCv(w, h) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h)); return cv }
 // 画一张小图：w,h 是世界单位，原点在正中
 function bake(w, h, fn, ss = SS) { const cv = mkCv(w * ss, h * ss), g = cv.getContext('2d'); g.translate(w * ss / 2, h * ss / 2); g.scale(ss, ss); withCtx(g, fn); return { cv, w, h } }
-function tintWhite(sp) { const cv = mkCv(sp.cv.width, sp.cv.height), g = cv.getContext('2d'); g.drawImage(sp.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,246,225,.82)'; g.fillRect(0, 0, cv.width, cv.height); return { cv, w: sp.w, h: sp.h } }
+function tintWhite(sp, col) { const cv = mkCv(sp.cv.width, sp.cv.height), g = cv.getContext('2d'); g.drawImage(sp.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = col || 'rgba(255,246,225,.82)'; g.fillRect(0, 0, cv.width, cv.height); return { cv, w: sp.w, h: sp.h } }
 function monScale(id) { const a = MART[id]; return (a[2] || 1) * (ENEMIES[id].r >= 13 ? 1.18 : 1) }
-function bakeMonster(id) {
-  if (SPR.mon[id]) return SPR.mon[id]; const [fn, p] = MART[id], s = monScale(id), W = 54, H = 50, f = [];
-  for (let i = 0; i < 4; i++) f.push(bake(W, H, () => { c.scale(s, s); fn(p, i / 4 * (TAU / 10) + .01) }));
-  return SPR.mon[id] = { f, fl: tintWhite(f[0]), w: W, h: H };
+// hell：炼狱里染了尸毒的样子（另存一套）
+function bakeMonster(id, hell) {
+  const key = hell ? id + '~' : id; if (SPR.mon[key]) return SPR.mon[key]; const [fn, p0] = MART[id], p = hell ? Object.assign({}, p0, { hot: 1 }) : p0, s = monScale(id), W = 54, H = 50, f = [];
+  for (let i = 0; i < 4; i++) { const sp = bake(W, H, () => { c.scale(s, s); fn(p, i / 4 * (TAU / 10) + .01) }); f.push(hell ? tintHell(sp, id.length * 7 + id.charCodeAt(0)) : sp) }
+  return SPR.mon[key] = { f, fl: tintWhite(f[0]), w: W, h: H };
 }
 const EB_COL = { ink: ['#1c1915', '#5a4a3a'], fire: ['#c8452d', '#f0c060'], water: ['#2f6f8f', '#bfe0ee'], poison: ['#3a6a2a', '#a8d070'], thunder: ['#3a4fa0', '#dfe8ff'], fox: ['#6a3a8a', '#e0b0f0'], quill: ['#3a2a1c', '#efe6d3'] };
 
@@ -87,8 +88,14 @@ const GROUND = {
   gouwu: { base: '#dde2e2', blot: ['rgba(140,160,180,.13)', 'rgba(255,255,255,.3)', 'rgba(100,120,150,.07)'], ink: 'rgba(70,84,100,.45)', deco: ['snow', 'snow', 'deadtree', 'rock', 'ice', 'snow'] },
   donghai: { base: '#d2cba8', blot: ['rgba(70,130,140,.11)', 'rgba(250,244,210,.16)', 'rgba(60,110,120,.08)'], ink: 'rgba(50,90,100,.5)', deco: ['pool', 'shell', 'reed', 'pool', 'rock', 'shell'] },
   buzhou: { base: '#c2a68a', blot: ['rgba(120,50,30,.12)', 'rgba(240,210,170,.14)', 'rgba(40,24,20,.1)'], ink: 'rgba(70,34,24,.55)', deco: ['crack', 'pillar', 'rock', 'ember', 'crack', 'bone'] },
+  kunlun: { base: '#e2e6dc', blot: ['rgba(90,150,120,.12)', 'rgba(255,255,255,.3)', 'rgba(120,140,150,.08)'], ink: 'rgba(60,96,84,.5)', deco: ['snow', 'jade', 'crag', 'ice', 'jade', 'rock'] },
+  daze: { base: '#b4bd9c', blot: ['rgba(40,80,70,.16)', 'rgba(220,230,190,.12)', 'rgba(60,70,40,.12)'], ink: 'rgba(40,64,48,.55)', deco: ['pool', 'reed', 'reed', 'pool', 'deadtree', 'bone'] },
+  lingqiu: { base: '#cf9c76', blot: ['rgba(150,40,20,.16)', 'rgba(250,200,140,.14)', 'rgba(30,16,12,.14)'], ink: 'rgba(80,30,18,.6)', deco: ['ember', 'crack', 'ember', 'rock', 'deadtree', 'crack'] },
+  youdu: { base: '#a8a2a6', blot: ['rgba(20,16,26,.2)', 'rgba(230,226,236,.1)', 'rgba(60,50,80,.12)'], ink: 'rgba(24,20,30,.65)', deco: ['crag', 'bone', 'deadtree', 'pillar', 'bone', 'rock'] },
+  beiming: { base: '#cddce4', blot: ['rgba(40,90,130,.15)', 'rgba(255,255,255,.3)', 'rgba(30,60,100,.1)'], ink: 'rgba(40,76,110,.5)', deco: ['ice', 'snow', 'pool', 'ice', 'shell', 'ice'] },
 };
 const DECO = {
+  jade(col) { for (let k = 0; k < 3; k++) { const x = -7 + k * 6 + rr(-1, 1), h = rr(6, 12); poly([x - 2.6, 5, x - .6, -h, x + 2.6, 5], 'rgba(70,150,120,.75)'); poly([x - .6, -h, x + 2.6, 5, x + .4, 5], 'rgba(200,240,220,.55)') } ell(0, 6, 10, 2.4, 'rgba(60,96,84,.25)') },
   grass(col) { for (let i = 0; i < 6; i++) tuft(rr(-5, 5), 4, -1.57 + rr(-.6, .6), rr(5, 11), 1.6, col, rr(-.3, .3)) },
   flower(col) { for (let i = 0; i < 4; i++) tuft(rr(-4, 4), 5, -1.57 + rr(-.5, .5), rr(5, 9), 1.4, col); for (let i = 0; i < 3; i++) { const x = rr(-6, 6), y = rr(-8, -2); dot(x, y, 2, 'rgba(200,90,90,.8)'); dot(x, y, .8, '#f4e0a0') } },
   bush(col) { for (let i = 0; i < 5; i++) dot(rr(-8, 8), rr(-4, 3), rr(4, 7), i % 2 ? 'rgba(80,110,60,.5)' : 'rgba(60,90,50,.45)'); for (let i = 0; i < 4; i++) dot(rr(-8, 8), rr(-5, 2), 1.2, 'rgba(180,60,50,.7)') },
@@ -106,17 +113,19 @@ const DECO = {
   ember(col) { glow(0, 0, 12, 'rgba(224,117,45,.25)'); for (let i = 0; i < 4; i++) dot(rr(-6, 6), rr(-4, 4), rr(.8, 1.8), 'rgba(240,150,60,.85)'); ell(0, 2, 8, 3, 'rgba(30,18,14,.4)') },
 };
 const GT = 256;                         // 地面图案一格多少世界单位
-function bakeGround(id) {
-  if (SPR.ground[id]) return SPR.ground[id]; const P = GROUND[id], px = 2, cv = mkCv(GT * px, GT * px), g = cv.getContext('2d'); g.scale(px, px); seed(4242 + id.length * 97 + id.charCodeAt(0));
+function bakeGround(id, hell) {
+  const key = hell ? id + '~' : id; if (SPR.ground[key]) return SPR.ground[key]; const P = GROUND[id], px = 2, cv = mkCv(GT * px, GT * px), g = cv.getContext('2d'); g.scale(px, px); seed(4242 + id.length * 97 + id.charCodeAt(0));
   g.fillStyle = P.base; g.fillRect(0, 0, GT, GT);
   // 大块墨渍（接缝处画九宫，保证能平铺）
   for (let i = 0; i < 26; i++) { const x = rnd() * GT, y = rnd() * GT, r = 18 + rnd() * 46, col = P.blot[i % 3]; for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) { const gx = x + ox * GT, gy = y + oy * GT; if (gx < -r || gx > GT + r || gy < -r || gy > GT + r) continue; const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, r, 0, TAU); g.fill() } }
   // 纸的纤维、细点
   for (let i = 0; i < 900; i++) { g.fillStyle = i % 3 ? 'rgba(60,50,40,.07)' : 'rgba(255,255,255,.13)'; g.fillRect(rnd() * GT, rnd() * GT, .6 + rnd() * 1.6, .5) }
   for (let i = 0; i < 46; i++) { const x = 6 + rnd() * (GT - 12), y = 6 + rnd() * (GT - 12); g.strokeStyle = P.ink.replace(/[\d.]+\)$/, '.16)'); g.lineWidth = .8; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 2, y - 4, x + rnd() * 4, y - 5 - rnd() * 3); g.stroke() }
+  // 炼狱：整片地发暗发青，渗着一滩滩尸水
+  if (hell) { g.fillStyle = 'rgba(26,42,30,.5)'; g.fillRect(0, 0, GT, GT); for (let i = 0; i < 16; i++) { const x = rnd() * GT, y = rnd() * GT, r = 12 + rnd() * 30; for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) { const gx = x + ox * GT, gy = y + oy * GT; if (gx < -r || gx > GT + r || gy < -r || gy > GT + r) continue; const gr = g.createRadialGradient(gx, gy, 0, gx, gy, r); gr.addColorStop(0, i % 4 ? 'rgba(46,92,40,.5)' : 'rgba(10,16,10,.5)'); gr.addColorStop(1, 'rgba(46,92,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, r, 0, TAU); g.fill() } } for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(160,210,90,.3)'; g.fillRect(rnd() * GT, rnd() * GT, 1 + rnd() * 1.4, 1) } }
   const pat = { cv, deco: {} };
-  for (const k of new Set(P.deco)) pat.deco[k] = [0, 1, 2].map(v => { seed(900 + v * 13 + k.length * 7 + k.charCodeAt(1)); return bake(46, 46, () => DECO[k](P.ink), 2) });
+  for (const k of new Set(P.deco)) pat.deco[k] = [0, 1, 2].map(v => { seed(900 + v * 13 + k.length * 7 + k.charCodeAt(1)); const sp = bake(46, 46, () => DECO[k](P.ink), 2); return hell ? tintWhite(sp, 'rgba(24,44,28,.55)') : sp });
   seed((Date.now() ^ 0x1234567) >>> 0);
-  return SPR.ground[id] = pat;
+  return SPR.ground[key] = pat;
 }
 function hash2(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }

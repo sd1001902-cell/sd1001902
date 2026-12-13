@@ -9,7 +9,7 @@ const BOSS_W = { 5: 0, 10: 1, 15: 2 };
 // 无尽：第 15 波之后每波 60 秒，每五波来一只凶兽路过（三只轮着来）
 function waveTime(w) { return w <= WAVES ? WAVE_T[w - 1] : 60 }
 function bossAt(w) { return w <= WAVES ? BOSS_W[w] : w % 5 === 0 ? (w / 5 - 1) % 3 : undefined }
-const BOSS_K = [340, 340, 420], BOSS_DMG = [12, 16, 20], BOSS_STAGE = [1, 1.12, 1.25, 1.4, 1.55];
+const BOSS_K = [340, 340, 420], BOSS_DMG = [12, 16, 20], BOSS_STAGE = [1, 1.12, 1.25, 1.4, 1.55, 1.65, 1.75, 1.85, 1.95, 2.1];
 const ROST_W = [1, 2, 3, 5, 7, 9], ROST_WT = [10, 6, 6, 4, 4, 1.6];
 function xpNeed(l) { return (l + 3) * (l + 3) }
 let HP_G = 1.56, HP_G2 = 1.3;        // 每波血量的倍率；HP_G2 是无尽（第 15 波之后）的
@@ -100,7 +100,7 @@ function fxSlash(x, y, a, r, half, col, life = .18) { if (G.nofx) return; G.slas
 
 /* —— 伤害与状态 —— */
 function hurt(e, d, src, o) {
-  if (e.dead || d <= 0) return 0;
+  if (e.dead || d <= 0 || e.down > 0) return 0;
   const S = G.S, dot = o && o.dot, sg = src === 'sig' ? G.sig.m : null; let crit = false;
   if (!dot) { let cc = S.crit; if (o) { if (o.el === 'thunder') cc += S.thCrit; if (o.proj) cc += S.projCrit } if (sg) cc += sg.crit; if (rnd() < cc) { d *= S.critMul + (sg ? sg.cmul : 0); crit = true } }
   if (e.vul > 0) d *= 1 + e.vulF;
@@ -112,6 +112,7 @@ function hurt(e, d, src, o) {
   if (S.leech > 0 && !dot && G.leechB >= 2 && G.hp < G.mhp && rnd() < S.leech) { G.leechB -= 2; heal(2) }
   if (!dot || d > 30) fxText(e, d, crit);
   if (src === 'sig' && !dot && !G.nofx) fxPart('spark', e.x, e.y - 2, crit ? 4 : 2, crit ? '#ffd24a' : '#fff3c8', 80);
+  if (e.hp <= 0 && G.D.hell && !e.risen && !e.boss && !e.elite && rnd() < HELL_RISE) { e.risen = 1; e.down = 1.8; e.hp = e.mhp * .5; e.burn = e.psn = e.psnT = e.frz = e.stun = e.slowT = e.vul = 0; e.burnD = e.psnD = 0; e.kx = e.ky = 0; if (!G.nofx) fxPart('ink', e.x, e.y, 4, '#3f6a34', 90); return d }
   if (e.hp <= 0) kill(e, src);
   else if (sg && !dot) { if (sg.burn) burn(e, d * sg.burn, 'sig'); if (sg.frz && rnd() < sg.frz) freeze(e, 1); if (sg.stun && rnd() < sg.stun) stun(e, .6); if (sg.vul) { e.vul = 3; if (e.vulF < sg.vul) e.vulF = sg.vul } }
   return d;
@@ -135,6 +136,7 @@ function kill(e, src) {
   if (e.plague > 0 && G.plagueD) G.booms.push({ x: e.x, y: e.y, r: G.plagueR, d: G.plagueD, src: 'qizhong', el: 'poison', t: .12, plague: 1, psn: G.plagueD * .15, k: 'poison' });
   if (G.syn.ice >= 3 && (e.frz > 0 || e.slowT > 0)) G.booms.push({ x: e.x, y: e.y, r: 46, d: (6 + w * 2.5) * S.dmg * S.el.ice, src: 'syn_ice', el: 'ice', t: .08, k: 'ice', slow: .5 });
   const eh = G.items.ehuo; if (eh && !e.boss && rnd() < 1 - Math.pow(.8, eh)) G.booms.push({ x: e.x, y: e.y, r: 36, d: (6 + w * 2) * S.dmg, src: 'ehuo', el: 'fire', t: .1, k: 'fire' });
+  if (!e.boss && G.ez.length < 18 && (T.puddle || (G.D.hell && (e.elite || rnd() < HELL_POOL)))) G.ez.push({ x: e.x, y: e.y, r: (e.elite ? 40 : 19) + e.r * .5, warn: 0, w0: 1, d: e.dmg * .55, kind: 'corpse', linger: e.elite ? 6 : 4.5, fb: 0, tt: .7, done: true });
   if (T.split && G.enemies.length < 260) for (let i = 0; i < 3; i++) spawnEnemy(T.split, e.x + rr(-10, 10), e.y + rr(-10, 10));
   if (src === 'sig') { const sg = G.sig.m; if (sg.lh && rnd() < sg.lh) heal(1); if (sg.kboom && !e.boss) { const el = G.H.sig.el, d = sdmg(sg.kboom); G.booms.push({ x: e.x, y: e.y, r: 44, d, src: 'sig', el, t: .1, k: el === 'poison' ? 'poison' : 'fire', burn: el === 'fire' ? d * .3 : 0, psn: el === 'poison' ? d * .3 : 0 }) } }
   if (src === 'chenghuang' && G.chEvo) { G.chK = (G.chK || 0) + 1; if (G.chK >= 10) { G.chK = 0; heal(2) } }
@@ -332,7 +334,7 @@ function update(dt) {
   if (G.state === 'waveEnd') { G.endT += dt; updGems(dt, true); updFx(dt); if ((G.endT > .9 && !G.gems.length && !G.picks.length) || G.endT > 2.2) finishWave(); return }
   if (G.state !== 'play') return;
   G.t += dt; G.wt += dt; G.run.time = G.t; const S = G.S, w = G.wave;
-  grClear(); const es = G.enemies; for (let i = 0; i < es.length; i++) if (!es[i].dead) grAdd(es[i]);
+  grClear(); const es = G.enemies; for (let i = 0; i < es.length; i++) if (!es[i].dead && !(es[i].down > 0)) grAdd(es[i]);
   updPlayer(dt); updWeapons(dt); updShots(dt); updZones(dt); updMinions(dt);
   director(dt); updEnemies(dt); updEnemyShots(dt);
   // 排队的连锁爆炸

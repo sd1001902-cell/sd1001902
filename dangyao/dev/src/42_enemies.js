@@ -22,6 +22,7 @@ function updEnemies(dt) {
   for (let i = 0; i < es.length; i++) {
     const e = es[i]; if (e.dead) continue; e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.frz > 0) e.frz -= dt;
     if (e.boss) { updBoss(e, dt); continue }
+    if (e.down > 0) { e.down -= dt; if (e.down <= 0) { e.born = .4; e.pt = rr(1, 2.5); e.ph = 0; if (!G.nofx) { fxRing(e.x, e.y, 4, 26, '#6fbf4a', .3, 3); fxPart('ink', e.x, e.y, 4, '#3f6a34', 100) } } continue }      // 炼狱：躺着等诈尸
     let dx = px - e.x, dy = py - e.y; const d2 = dx * dx + dy * dy, d = Math.sqrt(d2) || 1; dx /= d; dy /= d;
     let sp = e.spd; if (e.slowT > 0) { e.slowT -= dt; sp *= 1 - e.slowF; if (e.slowT <= 0) e.slowF = 0 }
     let mx = 0, my = 0;
@@ -31,15 +32,16 @@ function updEnemies(dt) {
       case 'weave': { const w = Math.sin(e.t * 4 + e.w) * .8; mx = (dx - dy * w) * sp; my = (dy + dx * w) * sp; break }
       case 'hop': { const f = (e.t % 1) < .45 ? 1.9 : .12; mx = dx * sp * f; my = dy * sp * f; break }
       case 'charge':
-        if (e.ph === 0) { mx = dx * sp; my = dy * sp; e.pt -= dt; if (e.pt <= 0 && d < 150) { e.ph = 1; e.pt = .65; e.vx = dx; e.vy = dy } }
+        if (e.ph === 0) { if (e.T.orb) { const k = d > 115 ? 1 : d < 80 ? -.7 : 0, sd = e.w > 3 ? 1 : -1; mx = (dx * k - dy * sd) * sp; my = (dy * k + dx * sd) * sp } else { mx = dx * sp; my = dy * sp } e.pt -= dt; if (e.pt <= 0 && d < 150) { e.ph = 1; e.pt = .65; e.vx = dx; e.vy = dy } }      // orb：先绕着人转，再俯冲
         else if (e.ph === 1) { e.pt -= dt; if (e.pt <= 0) { e.ph = 2; e.pt = .55 } }
         else { mx = e.vx * sp * 3.6; my = e.vy * sp * 3.6; e.pt -= dt; if (e.pt <= 0) { e.ph = 0; e.pt = rr(2.5, 4.5) } }
         break;
-      case 'shoot': { const f = d > 130 ? 1 : d < 85 ? -.8 : 0; mx = dx * sp * f; my = dy * sp * f; e.pt -= dt; if (e.pt <= 0 && d < 180) { e.pt = rr(3.2, 4.6); e.ph = .3; if (G.eb.length < 46) ebullet(e.x, e.y, dx * 125, dy * 125, e.dmg * .8, 'quill', 5, 3.5) } if (e.ph > 0) e.ph -= dt; break }
+      case 'shoot': { const f = d > 130 ? 1 : d < 85 ? -.8 : 0; mx = dx * sp * f; my = dy * sp * f; e.pt -= dt; if (e.pt <= 0 && d < 180) { e.pt = rr(3.2, 4.6); e.ph = .3; if (G.eb.length < 46) { const n = e.T.fan || 1, a0 = Math.atan2(dy, dx); for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * .34; ebullet(e.x, e.y, Math.cos(a) * 125, Math.sin(a) * 125, e.dmg * .8, 'quill', 5, 3.5) } } } if (e.ph > 0) e.ph -= dt; break }
       case 'bomb':
         if (e.ph === 0) { mx = dx * sp; my = dy * sp; if (d < 40) { e.ph = 1; e.pt = .5 } }
         else { e.pt -= dt; if (e.pt <= 0) { if (d < 58) hurtPlayer(e.dmg, e); fxRing(e.x, e.y, 6, 54, '#b3392b', .3, 4); fxPart('fire', e.x, e.y, 8, '#b3392b', 130); HOOK.sfx('boom'); e.hp = 0; kill(e, 'self'); continue } }
         break;
+      case 'blink': { mx = dx * sp * .75; my = dy * sp * .75; e.pt -= dt; if (e.pt <= 0 && d > 60 && d < 240) { e.pt = rr(3, 4.6); if (!G.nofx) fxPart('ink', e.x, e.y, 5, '#1c1915', 90); const a = rnd() * TAU; e.x = inArenaX(px + Math.cos(a) * 58, e.r); e.y = inArenaY(py + Math.sin(a) * 58, e.r); e.born = .55; e.kx = e.ky = 0; if (!G.nofx) { fxPart('ink', e.x, e.y, 5, '#1c1915', 90); fxRing(e.x, e.y, 3, 18, '#1c1915', .3, 2) } } break }      // 一闪：隔几秒闪到人身边，落地半秒内不伤人
       case 'rush': mx = e.vx; my = e.vy; e.pt -= dt; if (e.pt <= 0) e.ai = e.T.ai; break;
     }
     e.x += (mx + e.kx) * dt; e.y += (my + e.ky) * dt;

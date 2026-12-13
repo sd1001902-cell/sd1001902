@@ -240,7 +240,7 @@ const AVATARS = {
   jiuwei: { n: '九尾', d: '九条尾巴横扫一大圈，扫到的妖物被迷住走不动', unlock: '打败九尾狐', lore: '青丘之山有兽焉，其状如狐而九尾，其音如婴儿，能食人。' },
   qiongqi: { n: '穷奇', d: '朝前方连续撕咬，每杀一只多撑一会儿', unlock: '打败穷奇', lore: '邽山其上有兽焉，其状如牛，猬毛，名曰穷奇，音如獆狗，是食人。' },
   taotie: { n: '饕餮', d: '张口把周围的妖物吸过来吞掉，吞了回血', unlock: '打败饕餮', lore: '钩吾之山有兽焉，其状如羊身人面，其目在腋下，虎齿人爪，名曰狍鸮，是食人。' },
-  kunpeng: { n: '鲲鹏', d: '化鹏高飞，每扇一次翅膀掀起一圈巨浪', unlock: '打败鲲鹏', lore: '北冥有鱼，其名为鲲。化而为鸟，其名为鹏，怒而飞，其翼若垂天之云。' },
+  kunpeng: { n: '鲲鹏', d: '化鹏高飞，每扇一次翅膀掀起一圈巨浪', unlock: '打败鹏（通关东海）', lore: '北冥有鱼，其名为鲲。化而为鸟，其名为鹏，怒而飞，其翼若垂天之云。' },
   hundun: { n: '混沌', d: '身边塌成一个黑洞，全屏的妖物被吸进来碾碎', unlock: '打败混沌', lore: '天山有神焉，其状如黄囊，赤如丹火，六足四翼，浑敦无面目，是识歌舞，实为帝江也。' },
 };
 const A_KEYS = Object.keys(AVATARS);
@@ -283,6 +283,41 @@ const ENEMIES = {
   fuzhu: { n: '夫诸', hp: 32, spd: 54, dmg: 9, r: 11, xp: 2, ai: 'charge', src: '其状如白鹿而四角，名曰夫诸，见则其邑大水。' },
   jiaochong: { n: '骄虫', hp: 7, spd: 90, dmg: 5, r: 7, xp: 1, ai: 'weave', src: '有神焉，其状如人而二首，名曰骄虫，是为螫虫，实惟蜂蜜之庐。' },
   juru: { n: '狙如', hp: 15, spd: 84, dmg: 17, r: 9, xp: 2, ai: 'bomb', src: '其状如鼣鼠，白耳白喙，名曰狙如，见则其国有大兵。' },
+  // —— 2.3 新加的五座山 ——
+  // 昆仑
+  tiangou: { n: '天狗', hp: 11, spd: 56, dmg: 7, r: 9, xp: 1, ai: 'chase', src: '有兽焉，其状如狸而白首，名曰天狗，其音如榴榴，可以御凶。' },
+  shengyu: { n: '胜遇', hp: 7, spd: 84, dmg: 6, r: 7, xp: 1, ai: 'weave', src: '有鸟焉，其状如翟而赤，名曰胜遇，是食鱼，其音如录，见则其国大水。' },
+  huan: { n: '讙', hp: 15, spd: 60, dmg: 8, r: 9, xp: 2, ai: 'blink', src: '有兽焉，其状如狸，一目而三尾，名曰讙，其音如夺百声。' },
+  jufu: { n: '举父', hp: 20, spd: 44, dmg: 9, r: 10, xp: 2, ai: 'shoot', src: '有兽焉，其状如禺而文臂，豹尾而善投，名曰举父。' },
+  qitu: { n: '鵸䳜', hp: 14, spd: 70, dmg: 8, r: 9, xp: 2, ai: 'charge', orb: 1, src: '有鸟焉，其状如乌，三首六尾而善笑，名曰鵸䳜。' },
+  aoye: { n: '獓狠', hp: 95, spd: 32, dmg: 13, r: 13, xp: 4, ai: 'chase', src: '有兽焉，其状如牛，白身四角，其豪如披蓑，其名曰獓狠，是食人。' },
+  // 大泽
+  huashe: { n: '化蛇', hp: 12, spd: 54, dmg: 7, r: 9, xp: 1, ai: 'chase', src: '其状如人面而豺身，鸟翼而蛇行，其音如叱呼，见则其邑大水。' },
+  jiegou: { n: '絜钩', hp: 7, spd: 82, dmg: 6, r: 7, xp: 1, ai: 'weave', puddle: 1, src: '有鸟焉，其状如凫而鼠尾，善登木，其名曰絜钩，见则其国多疫。' },
+  geyu: { n: '鮯鮯鱼', hp: 14, spd: 62, dmg: 8, r: 9, xp: 2, ai: 'hop', src: '有鱼焉，其状如鲤，而六足鸟尾，名曰鮯鮯之鱼。' },
+  yu: { n: '蜮', hp: 16, spd: 46, dmg: 8, r: 8, xp: 2, ai: 'shoot', fan: 3, src: '有蜮山者，有蜮民之国。蜮，短狐也，含沙射人。' },
+  suanyu: { n: '酸与', hp: 18, spd: 72, dmg: 9, r: 9, xp: 2, ai: 'charge', orb: 1, src: '有鸟焉，其状如蛇，而四翼、六目、三足，名曰酸与，见则其邑有恐。' },
+  bingfeng: { n: '并封', hp: 90, spd: 34, dmg: 13, r: 13, xp: 4, ai: 'charge', src: '并封在巫咸东，其状如彘，前后皆有首，黑。' },
+  // 令丘
+  yiji: { n: '㺔即', hp: 12, spd: 60, dmg: 8, r: 9, xp: 1, ai: 'chase', src: '有兽焉，其状如膜犬，赤喙、赤目、白尾，见则其邑有火，名曰㺔即。' },
+  bibi: { n: '獙獙', hp: 14, spd: 74, dmg: 8, r: 9, xp: 2, ai: 'charge', orb: 1, src: '有兽焉，其状如狐而有翼，其音如鸿雁，其名曰獙獙，见则天下大旱。' },
+  shangao: { n: '山膏', hp: 26, spd: 52, dmg: 10, r: 11, xp: 2, ai: 'charge', src: '有兽焉，名曰山膏，其状如逐，赤若丹火，善骂。' },
+  chishu: { n: '蚩鼠', hp: 14, spd: 84, dmg: 16, r: 9, xp: 2, ai: 'bomb', src: '有鸟焉，其状如鸡而鼠毛，其名曰蚩鼠，见则其邑大旱。' },
+  yonghe: { n: '雍和', hp: 88, spd: 34, dmg: 13, r: 13, xp: 4, ai: 'chase', src: '有兽焉，其状如猿，赤目、赤喙、黄身，名曰雍和，见则国有大恐。' },
+  // 幽都
+  xuanshe: { n: '玄蛇', hp: 12, spd: 56, dmg: 8, r: 9, xp: 1, ai: 'chase', src: '北海之内，有山，名曰幽都之山，黑水出焉。其上有玄鸟、玄蛇、玄豹、玄虎、玄狐蓬尾。' },
+  xuanhu: { n: '玄狐', hp: 8, spd: 84, dmg: 6, r: 8, xp: 1, ai: 'weave', src: '幽都之山，其上有玄狐蓬尾。' },
+  qique: { n: '鬿雀', hp: 15, spd: 64, dmg: 9, r: 9, xp: 2, ai: 'hop', src: '有鸟焉，其状如鸡而白首，鼠足而虎爪，其名曰鬿雀，亦食人。' },
+  xuanbao: { n: '玄豹', hp: 24, spd: 56, dmg: 10, r: 10, xp: 2, ai: 'charge', src: '幽都之山，其上有玄豹。' },
+  heju: { n: '猲狙', hp: 16, spd: 70, dmg: 9, r: 9, xp: 2, ai: 'blink', src: '有兽焉，其状如狼，赤首鼠目，其音如豚，名曰猲狙，是食人。' },
+  xuanhuT: { n: '玄虎', hp: 100, spd: 36, dmg: 14, r: 13, xp: 4, ai: 'chase', src: '幽都之山，其上有玄虎。' },
+  // 北冥
+  ranyi: { n: '冉遗鱼', hp: 13, spd: 56, dmg: 8, r: 9, xp: 1, ai: 'chase', src: '是多冉遗之鱼，鱼身蛇首六足，其目如马耳，食之使人不眯。' },
+  xixi: { n: '鳛鳛鱼', hp: 8, spd: 86, dmg: 6, r: 7, xp: 1, ai: 'weave', src: '其中多鳛鳛之鱼，其状如鹊而十翼，鳞皆在羽端，其音如鹊。' },
+  tiaoyu: { n: '鯈鱼', hp: 15, spd: 80, dmg: 16, r: 9, xp: 2, ai: 'bomb', src: '其中多鯈鱼，其状如鸡而赤毛，三尾、六足、四首，其音如鹊。' },
+  lingyu: { n: '陵鱼', hp: 18, spd: 46, dmg: 9, r: 9, xp: 2, ai: 'shoot', fan: 3, src: '陵鱼人面，手足，鱼身，在海中。' },
+  shuima: { n: '水马', hp: 26, spd: 56, dmg: 10, r: 11, xp: 2, ai: 'charge', src: '其中多水马，其状如马，文臂牛尾，其音如呼。' },
+  longgui: { n: '龙龟', hp: 105, spd: 30, dmg: 14, r: 13, xp: 4, ai: 'chase', src: '堤水出焉，而东流注于泰泽，其中多龙龟。' },
 };
 
 /* 凶兽（首领）。hp 是基数，按时间点和难度再乘。pats 是招式表。 */
@@ -298,10 +333,25 @@ const BOSSES = {
   taotieB: { n: '饕餮', hp: 10000, spd: 54, dmg: 22, r: 36, final: 1, pats: [['pull', {}], ['ring', { n: 22, v: 3 }], ['slam', { n: 6, r: 54 }], ['dash', { n: 2 }], ['summon', { type: 'nafu', n: 4 }]], src: '钩吾之山有兽焉，其状如羊身人面，其目在腋下，虎齿人爪，其音如婴儿，名曰狍鸮，是食人。' },
   fei: { n: '蜚', hp: 1800, spd: 50, dmg: 18, r: 30, pats: [['trail', { kind: 'poison' }], ['ring', { n: 14, v: 2, kind: 'poison' }], ['dash', {}], ['slam', { n: 4, r: 56, kind: 'poison' }]], src: '太山有兽焉，其状如牛而白首，一目而蛇尾，其名曰蜚，行水则竭，行草则死，见则天下大疫。' },
   kui: { n: '夔', hp: 5000, spd: 56, dmg: 21, r: 32, pats: [['leap', {}], ['beam', { n: 3 }], ['slam', { n: 6, r: 46, kind: 'thunder' }], ['ring', { n: 18, v: 3, kind: 'thunder' }], ['leap', {}]], src: '东海中有流波山，其上有兽，状如牛，苍身而无角，一足，出入水则必风雨，其光如日月，其声如雷，其名曰夔。' },
-  kunpengB: { n: '鲲鹏', hp: 12000, spd: 64, dmg: 23, r: 38, final: 1, pats: [['dash', { n: 3 }], ['spiral', { dur: 3.5, kind: 'water' }], ['slam', { n: 7, r: 52, kind: 'water' }], ['summon', { type: 'luoyu', n: 14 }], ['fan', { n: 11, spread: 1.8, v: 3, kind: 'water' }], ['leap', {}]], src: '北冥有鱼，其名为鲲……化而为鸟，其名为鹏。' },
+  kunpengB: { n: '鹏', hp: 12000, spd: 64, dmg: 23, r: 38, final: 1, pats: [['dash', { n: 3 }], ['spiral', { dur: 3.5, kind: 'water' }], ['slam', { n: 7, r: 52, kind: 'water' }], ['summon', { type: 'luoyu', n: 14 }], ['fan', { n: 11, spread: 1.8, v: 3, kind: 'water' }], ['leap', {}]], src: '化而为鸟，其名为鹏。鹏之背，不知其几千里也；怒而飞，其翼若垂天之云。' },
   gonggong: { n: '共工', hp: 2100, spd: 54, dmg: 20, r: 30, pats: [['beam', { n: 2 }], ['slam', { n: 5, r: 54, kind: 'water' }], ['fan', { n: 9, spread: 1.5, v: 2, kind: 'water' }], ['trail', { kind: 'water' }]], src: '共工与颛顼争为帝，怒而触不周之山，天柱折，地维绝。' },
   chiyou: { n: '蚩尤', hp: 5800, spd: 60, dmg: 23, r: 32, pats: [['dash', { n: 3 }], ['ring', { n: 20, v: 3 }], ['summon', { type: 'mafu', n: 7 }], ['slam', { n: 6, r: 50 }], ['beam', { n: 4 }]], src: '蚩尤作兵伐黄帝，黄帝乃令应龙攻之冀州之野。' },
   hundunB: { n: '混沌', hp: 14000, spd: 58, dmg: 25, r: 36, final: 1, pats: [['spiral', { dur: 4 }], ['pull', {}], ['slam', { n: 8, r: 50 }], ['beam', { n: 5 }], ['leap', {}], ['ring', { n: 26, v: 4 }], ['summon', { type: 'mafu', n: 8 }]], src: '天山有神焉，其状如黄囊，赤如丹火，六足四翼，浑敦无面目，是识歌舞，实为帝江也。' },
+  // —— 2.3 新加的凶兽 ——
+  qinpi: { n: '钦䲹', hp: 2400, spd: 64, dmg: 16, r: 26, pats: [['dash', {}], ['fan', { n: 7, spread: 1.1, v: 2 }], ['dash', { n: 2 }], ['summon', { type: 'shengyu', n: 8 }]], src: '钦䲹化为大鹗，其状如雕而黑文白首，赤喙而虎爪，其音如晨鹄，见则有大兵。' },
+  gu: { n: '鼓', hp: 5200, spd: 60, dmg: 21, r: 28, pats: [['leap', {}], ['ring', { n: 16, v: 3, kind: 'fire' }], ['dash', { n: 2 }], ['fan', { n: 7, spread: 1.2, v: 2, kind: 'fire' }]], src: '鼓亦化为鵕鸟，其状如鸱，赤足而直喙，黄文而白首，其音如鹄，见则其邑大旱。' },
+  yayu: { n: '窫窳', hp: 14500, spd: 60, dmg: 25, r: 36, final: 1, pats: [['dash', { n: 3 }], ['slam', { n: 6, r: 50, kind: 'water' }], ['spiral', { dur: 3.5, kind: 'water' }], ['summon', { type: 'huan', n: 6 }], ['beam', { n: 3 }], ['leap', {}]], src: '窫窳龙首，居弱水中，在狌狌知人名之西，其状如龙首，食人。' },
+  dashe: { n: '大蛇', hp: 2500, spd: 62, dmg: 16, r: 26, pats: [['dash', { n: 2 }], ['fan', { n: 7, spread: 1.2, v: 2, kind: 'poison' }], ['trail', { kind: 'poison' }], ['summon', { type: 'huashe', n: 8 }]], src: '有蛇焉，赤首白身，其音如牛，见则其邑大旱。' },
+  tuo: { n: '鼍', hp: 5400, spd: 56, dmg: 21, r: 30, pats: [['leap', {}], ['slam', { n: 5, r: 50, kind: 'water' }], ['dash', { n: 2 }], ['ring', { n: 18, v: 3, kind: 'water' }]], src: '江水出焉，东北流注于海，其中多良龟，多鼍。' },
+  xiangliu: { n: '相柳', hp: 15000, spd: 56, dmg: 25, r: 38, final: 1, pats: [['fan', { n: 9, spread: 1.7, v: 3, kind: 'poison' }], ['trail', { kind: 'poison' }], ['slam', { n: 8, r: 50, kind: 'poison' }], ['spiral', { dur: 4, kind: 'poison' }], ['summon', { type: 'suanyu', n: 6 }], ['beam', { n: 4 }], ['dash', { n: 2 }]], src: '共工之臣曰相柳氏，九首，以食于九山。相柳之所抵，厥为泽溪。' },
+  yong: { n: '颙', hp: 2600, spd: 64, dmg: 16, r: 26, pats: [['dash', {}], ['ring', { n: 14, v: 3, kind: 'fire' }], ['dash', { n: 2 }], ['summon', { type: 'feiyi', n: 8 }]], src: '有鸟焉，其状如枭，人面四目而有耳，其名曰颙，其鸣自号也，见则天下大旱。' },
+  lei2: { n: '鸓', hp: 5600, spd: 62, dmg: 21, r: 28, pats: [['fan', { n: 9, spread: 1.4, v: 2, kind: 'fire' }], ['dash', { n: 2 }], ['slam', { n: 5, r: 46, kind: 'fire' }], ['leap', {}]], src: '有鸟焉，其状如鹊，赤黑而两首四足，可以御火，名曰鸓。' },
+  zhurong: { n: '祝融', hp: 15500, spd: 58, dmg: 26, r: 36, final: 1, pats: [['beam', { n: 4 }], ['slam', { n: 8, r: 52, kind: 'fire' }], ['trail', { kind: 'fire' }], ['ring', { n: 24, v: 4, kind: 'fire' }], ['dash', { n: 3 }], ['summon', { type: 'chishu', n: 6 }], ['spiral', { dur: 3.5, kind: 'fire' }]], src: '南方祝融，兽身人面，乘两龙。' },
+  xiqu: { n: '犀渠', hp: 2700, spd: 60, dmg: 17, r: 28, pats: [['dash', { n: 2 }], ['slam', { n: 4, r: 48 }], ['dash', {}], ['summon', { type: 'xuanshe', n: 8 }]], src: '有兽焉，其状如牛，苍身，其音如婴儿，是食人，其名曰犀渠。' },
+  longchi: { n: '蠪蚳', hp: 5800, spd: 60, dmg: 22, r: 30, pats: [['leap', {}], ['dash', { n: 3 }], ['ring', { n: 18, v: 3 }], ['slam', { n: 5, r: 50 }]], src: '有兽焉，其状如彘而有角，其音如号，名曰蠪蚳。' },
+  jiufeng: { n: '九凤', hp: 16000, spd: 62, dmg: 26, r: 38, final: 1, pats: [['fan', { n: 9, spread: 2, v: 3, kind: 'thunder' }], ['dash', { n: 3 }], ['spiral', { dur: 4 }], ['beam', { n: 5 }], ['summon', { type: 'xuanhu', n: 12 }], ['ring', { n: 26, v: 4, kind: 'thunder' }], ['leap', {}]], src: '大荒之中，有山名曰北极天柜，海水北注焉。有神，九首人面鸟身，名曰九凤。' },
+  daxie: { n: '大蟹', hp: 2800, spd: 58, dmg: 17, r: 30, pats: [['dash', { n: 2 }], ['slam', { n: 5, r: 48, kind: 'water' }], ['fan', { n: 7, spread: 1.3, v: 2, kind: 'water' }], ['dash', {}]], src: '大蟹在海中。' },
+  kun: { n: '鲲', hp: 18000, spd: 60, dmg: 28, r: 42, final: 1, pats: [['dash', { n: 4 }], ['spiral', { dur: 4.5, kind: 'water' }], ['slam', { n: 9, r: 54, kind: 'water' }], ['pull', {}], ['ring', { n: 28, v: 4, kind: 'water' }], ['summon', { type: 'xixi', n: 14 }], ['beam', { n: 5 }], ['leap', {}]], src: '北冥有鱼，其名为鲲。鲲之大，不知其几千里也。' },
 };
 
 /* 五座山。roster 按出场先后；bosses 是第 5 波、第 10 波路过的两只凶兽和第 15 波的山主 */
@@ -311,8 +361,16 @@ const STAGES = [
   { id: 'gouwu', n: '钩吾', sub: '北山经', d: '雪深三尺，有东西在雪下喘气。', roster: ['menghuai', 'ershu', 'changshe', 'zhujian', 'youyan', 'nafu'], bosses: ['zhuhuai', 'jiuying', 'taotieB'], hp: 1.42, dm: 1.1, av: 'taotie' },
   { id: 'donghai', n: '东海', sub: '东山经', d: '潮退了，滩上全是眼睛。', roster: ['heluo', 'luoyu', 'zhuru', 'qiuyu', 'zhubie', 'heyu'], bosses: ['fei', 'kui', 'kunpengB'], hp: 2.85, dm: 1.85, av: 'kunpeng' },
   { id: 'buzhou', n: '不周', sub: '大荒经', d: '天柱已折，天往西北倾。', roster: ['mafu', 'jiaochong', 'fuzhu', 'mingshe', 'juru', 'zaochi'], bosses: ['gonggong', 'chiyou', 'hundunB'], hp: 1.8, dm: 1.06, av: 'hundun' },
+  // 2.3 新加的五座山：昆仑、大泽、令丘、幽都、北冥（最后一座的山主是鲲）
+  { id: 'kunlun', n: '昆仑', sub: '西山经', d: '帝之下都。雪线之上，有东西在笑。', roster: ['tiangou', 'shengyu', 'huan', 'jufu', 'qitu', 'aoye'], bosses: ['qinpi', 'gu', 'yayu'], hp: 2, dm: 1.14 },
+  { id: 'daze', n: '大泽', sub: '海外北经', d: '相柳所过之处，尽成泽溪，腥不可闻。', roster: ['huashe', 'jiegou', 'geyu', 'yu', 'suanyu', 'bingfeng'], bosses: ['dashe', 'tuo', 'xiangliu'], hp: 1.78, dm: .98 },
+  { id: 'lingqiu', n: '令丘', sub: '南山经', d: '无草木，多火。连风都是烫的。', roster: ['yiji', 'feiyi', 'bibi', 'shangao', 'chishu', 'yonghe'], bosses: ['yong', 'lei2', 'zhurong'], hp: 1.75, dm: 1 },
+  { id: 'youdu', n: '幽都', sub: '海内经', d: '黑水出焉。山上的东西，全是黑的。', roster: ['xuanshe', 'xuanhu', 'qique', 'xuanbao', 'heju', 'xuanhuT'], bosses: ['xiqu', 'longchi', 'jiufeng'], hp: 2.15, dm: 1.15 },
+  { id: 'beiming', n: '北冥', sub: '逍遥游', d: '冰海无边。水下有一道影子，不知其几千里。', roster: ['ranyi', 'xixi', 'tiaoyu', 'lingyu', 'shuima', 'longgui'], bosses: ['daxie', 'kunpengB', 'kun'], hp: 1.95, dm: 1.06 },
 ];
-const DIFFS = [{ n: '寻常', hp: 1, dm: 1, sp: 1 }, { n: '凶', hp: 1.4, dm: 1.25, sp: 1.05 }, { n: '煞', hp: 1.9, dm: 1.45, sp: 1.1 }];
+// 第三档「炼狱」：妖物全染了尸毒——样子和地面都变，倒下的地方有几率留一滩毒水，一部分妖物会诈尸再起来一次
+const DIFFS = [{ n: '寻常', hp: 1, dm: 1, sp: 1 }, { n: '凶', hp: 1.4, dm: 1.25, sp: 1.05 }, { n: '炼狱', hp: 1.45, dm: 1.25, sp: 1.05, hell: 1 }];
+let HELL_POOL = .1, HELL_RISE = .18;      // 炼狱里留毒水、诈尸的几率
 
 /* 功绩：做到了就解锁。chk(这一局, 存档)。rw 是奖励列表：['h',人物] / ['w',契兽] */
 const FEATS = [
@@ -321,7 +379,13 @@ const FEATS = [
   { id: 'c2', n: '邽山平', d: '通关邽山', rw: [['h', 'jingwei'], ['w', 'zheng'], ['w', 'luwu'], ['w', 'kaiming'], ['w', 'xuanwu']], chk: (r, s) => s.clear.guishan >= 1 },
   { id: 'c3', n: '钩吾平', d: '通关钩吾', rw: [['h', 'dayu']], chk: (r, s) => s.clear.gouwu >= 1 },
   { id: 'c4', n: '东海平', d: '通关东海', rw: [['h', 'change']], chk: (r, s) => s.clear.donghai >= 1 },
-  { id: 'c5', n: '荡平山海', d: '通关不周', rw: [['h', 'huangdi']], chk: (r, s) => s.clear.buzhou >= 1 },
+  { id: 'c5', n: '不周平', d: '通关不周', rw: [['h', 'huangdi']], chk: (r, s) => s.clear.buzhou >= 1 },
+  { id: 'c6', n: '昆仑平', d: '通关昆仑', rw: [], chk: (r, s) => s.clear.kunlun >= 1 },
+  { id: 'c7', n: '大泽平', d: '通关大泽', rw: [], chk: (r, s) => s.clear.daze >= 1 },
+  { id: 'c8', n: '令丘平', d: '通关令丘', rw: [], chk: (r, s) => s.clear.lingqiu >= 1 },
+  { id: 'c9', n: '幽都平', d: '通关幽都', rw: [], chk: (r, s) => s.clear.youdu >= 1 },
+  { id: 'c10', n: '荡平山海', d: '通关北冥，诛鲲', rw: [], chk: (r, s) => s.clear.beiming >= 1 },
+  { id: 'hell10', n: '十殿皆空', d: '十座山的「炼狱」全部通关', rw: [], chk: (r, s) => STAGES.every(t => s.clear[t.id] >= 3) },
   { id: 'crit30', n: '司天之厉', d: '一局里把暴击堆到 30%', rw: [['h', 'xiwangmu']], chk: r => r.maxCrit >= 30 },
   { id: 'xiong', n: '凶', d: '在「凶」难度通关任意一座山', rw: [['h', 'nvwa']], chk: (r, s) => Object.values(s.clear).some(v => v >= 2) },
   { id: 'gold300', n: '金玉满堂', d: '集市里一次攒到 300 魂玉', rw: [['h', 'rushou']], chk: r => r.maxGold >= 300 },
@@ -338,7 +402,7 @@ const FEATS = [
   { id: 'nohit', n: '片叶不沾', d: '打败一只凶兽，全程没被它碰到', rw: [], chk: r => r.cleanBoss >= 1 },
   { id: 'items20', n: '博物', d: '一局里带上 20 件灵物', rw: [], chk: r => r.items >= 20 },
   { id: 'same6', n: '一脉', d: '带着六只同名的契兽通关', rw: [], chk: r => r.win && r.same >= 6 },
-  { id: 'sha', n: '煞', d: '在「煞」难度通关任意一座山', rw: [], chk: (r, s) => Object.values(s.clear).some(v => v >= 3) },
+  { id: 'sha', n: '炼狱', d: '在「炼狱」难度通关任意一座山', rw: [], chk: (r, s) => Object.values(s.clear).some(v => v >= 3) },
   { id: 'end18', n: '意犹未尽', d: '通关后接着打无尽，撑过第 18 波', rw: [], chk: r => r.endless && r.wave >= 18 },
   { id: 'end22', n: '不知疲倦', d: '无尽里撑过第 22 波', rw: [], chk: r => r.endless && r.wave >= 22 },
   { id: 'end26', n: '与天地同寿', d: '无尽里撑过第 26 波', rw: [], chk: r => r.endless && r.wave >= 26 },

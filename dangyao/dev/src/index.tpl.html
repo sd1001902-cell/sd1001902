@@ -111,7 +111,7 @@ h1,h2,h3{font-family:var(--brush);font-weight:400;margin:0}
 .stg .st{position:absolute;right:6px;top:6px;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:96px}
 .stg.lock canvas{filter:grayscale(1) brightness(.55)}
 .stg.lock::after{content:'先通关上一座山';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--paper);font-family:var(--brush);font-size:20px;text-shadow:0 1px 3px #000}
-.diffs{display:flex;gap:8px;padding:0 14px;align-items:center;font-size:13px;flex:none}
+.diffs{display:flex;gap:8px;padding:0 14px;align-items:center;font-size:13px;flex:none;flex-wrap:wrap}
 .chip{font-family:var(--brush);font-size:17px;padding:3px 13px;border:1.5px solid var(--ink);border-radius:20px;background:var(--paper2)}
 .chip.sel{background:var(--ink);color:var(--paper)}
 .chip[disabled]{opacity:.35}
@@ -391,6 +391,8 @@ i.bm{display:inline-block;font:400 12px/1 var(--brush);font-style:normal;color:#
 button.sg{width:100%;text-align:left;font-family:inherit;color:inherit}
 .heroBox .sg i{font-style:normal;font-size:11px;color:var(--red);font-weight:700;white-space:nowrap}
 @media (max-height:700px){.good p{-webkit-line-clamp:1}.lsec .up{min-height:54px;padding:4px 10px}.lsec .up b{font-size:22px}.crc{min-height:68px}.lh b{font-size:25px}}
+.hellnote{flex-basis:100%;font-size:11.5px;line-height:1.4;color:#2f5a2a;background:rgba(60,110,50,.12);border:1px solid rgba(60,110,50,.6);border-radius:3px;padding:3px 7px;margin-top:2px}
+.chip.sel.hellc{background:#2f5a2a;border-color:#16281a}
 </style>
 </head>
 <body>

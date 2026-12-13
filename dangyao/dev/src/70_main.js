@@ -1,6 +1,6 @@
 /* ================= 启动、主循环、操作 ================= */
 let RUNNING = false, LASTT = 0;
-const STG_MUS = ['s1', 's2', 's3', 's4', 's5'];
+const STG_MUS = ['s1', 's2', 's3', 's4', 's5', 's2', 's4', 's5', 's3', 's1'];      // 新加的五座山先借前面的曲子：昆仑借邽山、大泽借东海、令丘借不周、幽都借钩吾、北冥借青丘
 HOOK.sfx = (n, a) => { if (n === 'hurt') HITFLASH = 1; sfx(n, a) };
 HOOK.shake = n => { SHAKE = Math.max(SHAKE, n * DPR * 1.3) };
 const JUICE = { slow: 0 };            // 慢镜头：首领倒下、觉醒、化身的一瞬
@@ -11,7 +11,7 @@ HOOK.onEnd = win => setTimeout(() => showResult(win), win ? 500 : 900);
 HOOK.onBoss = (b, alive) => { if (alive) musGo(b.final ? 'final' : 'boss'); else { JUICE.slow = b.final ? 1.5 : b.dead ? .45 : 0; if (!b.final) musGo(STG_MUS[G.stageIdx]) } };
 HOOK.onWave = w => { if (!RUNNING) return; STEPK = ''; scr(''); popsOff(); $('#hud').classList.remove('hide'); resizeCanvas(); HUDS.wave = 0; hudUpdate(); const af = G.aff; if (w > 1) banner((G.endless ? '无尽 · ' : '') + '第' + cnNum(w) + '波' + (af ? ' · ' + af.n : ''), 3); if (af) setTimeout(() => { if (G && G.aff === af && G.state === 'play') banner(af.d, 0) }, 500); if (!G.boss) musGo(bossAt(w) === undefined ? STG_MUS[G.stageIdx] : '') };      // 凶兽那几波：集市的曲子先停，等它现身再起首领曲
 function startRun(hero, stage, diff, av, sw) {
-  sndInit(); RUNNING = false; newRun(hero, stage, diff, av, SV.beasts.slice(), sw); const ST = STAGES[stage]; bakeGround(ST.id); for (const id of ST.roster) { bakeMonster(id); if (ENEMIES[id].split) bakeMonster(ENEMIES[id].split) } for (const b of BOSSES[ST.bosses[2]].pats) if (b[0] === 'summon') bakeMonster(b[1].type);
+  sndInit(); RUNNING = false; newRun(hero, stage, diff, av, SV.beasts.slice(), sw); const ST = STAGES[stage], hl = !!DIFFS[diff].hell; bakeGround(ST.id, hl); for (const id of ST.roster) { bakeMonster(id, hl); if (ENEMIES[id].split) bakeMonster(ENEMIES[id].split, hl) } for (const bid of ST.bosses) for (const b of BOSSES[bid].pats) if (b[0] === 'summon') bakeMonster(b[1].type, hl);
   scr(''); popsOff(); $('#hud').classList.remove('hide'); MENU.prep = false; RUNNING = true; JUICE.slow = 0; resizeCanvas(); hudReset(); hudUpdate(); musGo(STG_MUS[stage]); musPre('boss'); banner(ST.n + ' · ' + ST.sub, 3); setTimeout(() => { if (G && G.wave === 1 && G.state === 'play') banner('撑过十五波，诛杀山主', 0) }, 2300);
 }
 /* 摇杆：屏幕上任意位置按住拖。推出一点点就是全速；底座紧跟手指，掉头只要回拉一小段；后按的手指说了算 */

@@ -90,10 +90,11 @@ function paintTitle(cv) {
   g.strokeStyle = 'rgba(28,25,21,.7)'; g.lineWidth = u * 1.2; g.lineCap = 'round'; seed(3); for (let i = 0; i < 9; i++) { const x = w * (.1 + rnd() * .5), y = h * (.26 + rnd() * .12), s = u * (3 + rnd() * 4); g.beginPath(); g.moveTo(x - s, y - s * .4); g.quadraticCurveTo(x - s * .3, y - s * .8, x, y); g.quadraticCurveTo(x + s * .3, y - s * .8, x + s, y - s * .4); g.stroke() }
   seed((Date.now() ^ 99) >>> 0);
 }
-const STG_TONE = { qingqiu: ['#dfe0b4', 'rgba(70,110,70,.55)', 'rgba(40,70,44,.75)'], guishan: ['#ddd6c6', 'rgba(110,100,90,.5)', 'rgba(60,54,48,.78)'], gouwu: ['#e6ecee', 'rgba(120,140,165,.45)', 'rgba(60,76,96,.7)'], donghai: ['#d6e0d2', 'rgba(60,120,130,.45)', 'rgba(30,76,86,.72)'], buzhou: ['#d8b494', 'rgba(130,60,40,.5)', 'rgba(60,24,18,.8)'] };
+const STG_TONE = { qingqiu: ['#dfe0b4', 'rgba(70,110,70,.55)', 'rgba(40,70,44,.75)'], guishan: ['#ddd6c6', 'rgba(110,100,90,.5)', 'rgba(60,54,48,.78)'], gouwu: ['#e6ecee', 'rgba(120,140,165,.45)', 'rgba(60,76,96,.7)'], donghai: ['#d6e0d2', 'rgba(60,120,130,.45)', 'rgba(30,76,86,.72)'], buzhou: ['#d8b494', 'rgba(130,60,40,.5)', 'rgba(60,24,18,.8)'],
+  kunlun: ['#e4ece6', 'rgba(90,150,130,.45)', 'rgba(50,90,80,.72)'], daze: ['#c8d2b4', 'rgba(60,100,80,.5)', 'rgba(34,60,46,.78)'], lingqiu: ['#e0aa80', 'rgba(160,60,30,.5)', 'rgba(70,24,14,.8)'], youdu: ['#b4aeb6', 'rgba(50,44,64,.55)', 'rgba(20,16,28,.82)'], beiming: ['#d2e2ec', 'rgba(60,110,150,.45)', 'rgba(30,60,96,.75)'] };
 function paintStage(cv, i) {
   const ST = STAGES[i], w = cv.width = 640, h = cv.height = 360, g = cv.getContext('2d'), T = STG_TONE[ST.id]; g.fillStyle = T[0]; g.fillRect(0, 0, w, h);
-  g.fillStyle = i === 2 ? '#f6f6f0' : '#c2402c'; g.globalAlpha = i === 2 ? .9 : .85; g.beginPath(); g.arc(w * .2, h * .3, 34, 0, TAU); g.fill(); g.globalAlpha = 1;
+  const pale = i === 2 || i === 5 || i === 9; g.fillStyle = pale ? '#f6f6f0' : i === 8 ? '#3a3440' : '#c2402c'; g.globalAlpha = pale ? .9 : .85; g.beginPath(); g.arc(w * .2, h * .3, 34, 0, TAU); g.fill(); g.globalAlpha = 1;
   ridge(g, w, h * .62, 70, 30 + i * 7, T[1], T[1].replace(/[\d.]+\)$/, '0)'), h);
   g.save(); g.translate(w * .68, h * .56); g.scale(1.55, 1.55); withCtx(g, () => { glow(0, 0, 80, 'rgba(255,250,235,.45)'); drawBossArt(ST.bosses[2], { face: -1, st: 'idle', flinch: 0, b: { mouth: .5, armor: 4, heads: [] }, tails: 9 }, 1.2) }); g.restore();
   ridge(g, w, h * .95, 44, 60 + i * 5, T[2], T[2], h); seed((Date.now() ^ 7) >>> 0);
@@ -130,8 +131,8 @@ function stageOpen(i) { return i === 0 || !!SV.clear[STAGES[i - 1].id] }
 function curStart() { const s = MENU.sel, o = startOpts(s.hero); return o.includes(s.sw[s.hero]) ? s.sw[s.hero] : o[0] }
 function refreshPrep() {
   const s = MENU.sel, ST = STAGES[s.stage], cl = SV.clear[ST.id] || 0;
-  document.querySelectorAll('#stgs .stg').forEach(b => { const i = +b.dataset.i, c1 = SV.clear[STAGES[i].id] || 0; b.classList.toggle('sel', i === s.stage); b.classList.toggle('lock', !stageOpen(i)); b.querySelector('.st').innerHTML = ['通', '凶', '煞'].slice(0, c1).map(x => `<span class="seal">${x}</span>`).join('') + (SV.endless[STAGES[i].id] ? `<span class="seal end">无尽${SV.endless[STAGES[i].id]}</span>` : '') });
-  $('#diffs').innerHTML = '难度' + DIFFS.map((d, i) => `<button class="chip${i === s.diff ? ' sel' : ''}" data-i="${i}" ${i > cl ? 'disabled' : ''}>${d.n}</button>`).join('') + (cl < 2 ? `<span style="color:var(--ink2);font-size:11.5px">通关后开更高难度</span>` : '');
+  document.querySelectorAll('#stgs .stg').forEach(b => { const i = +b.dataset.i, c1 = SV.clear[STAGES[i].id] || 0; b.classList.toggle('sel', i === s.stage); b.classList.toggle('lock', !stageOpen(i)); b.querySelector('.st').innerHTML = ['通', '凶', '狱'].slice(0, c1).map(x => `<span class="seal">${x}</span>`).join('') + (SV.endless[STAGES[i].id] ? `<span class="seal end">无尽${SV.endless[STAGES[i].id]}</span>` : '') });
+  $('#diffs').innerHTML = '难度' + DIFFS.map((d, i) => `<button class="chip${i === s.diff ? ' sel' : ''}" data-i="${i}" ${i > cl ? 'disabled' : ''}>${d.n}</button>`).join('') + (cl < 2 ? `<span style="color:var(--ink2);font-size:11.5px">通关后开更高难度</span>` : '') + (DIFFS[s.diff].hell ? '<div class="hellnote">炼狱：妖物全染了尸毒。倒下的地方会留一滩毒水，有的还会诈尸再起来一次。</div>' : '');
   document.querySelectorAll('#diffs .chip').forEach(b => b.onclick = () => { click(); s.diff = +b.dataset.i; refreshPrep() });
   document.querySelectorAll('#heads .hd').forEach(b => { b.classList.toggle('sel', b.dataset.h === s.hero); b.classList.toggle('lock', !SV.heroes.includes(b.dataset.h)) });
   const H = HEROES[s.hero], ok = SV.heroes.includes(s.hero), hb = $('#heroBox'); hb.classList.toggle('lock', !ok);
@@ -256,7 +257,7 @@ function settle(win) {
   for (const k in R.seen) { const v = R.seen[k] - (was.seen[k] || 0); if (ENEMIES[k]) SV.seen[k] = (SV.seen[k] || 0) + v; else if (BOSSES[k]) SV.bseen[k] = (SV.bseen[k] || 0) + v }
   G.settled = { kills: G.kills, seen: Object.assign({}, R.seen) };
   [5, 10, 15].forEach((w, i) => { const b = G.ST.bosses[i]; if (G.wave >= w && SV.bseen[b] === undefined) SV.bseen[b] = 0 });
-  if (win && !G.endless) { SV.clear[id] = Math.max(SV.clear[id] || 0, G.diff + 1); if (!SV.avatars.includes(G.ST.av)) { SV.avatars.push(G.ST.av); news.push({ pic: aIcon(G.ST.av), t: `新化身「${AVATARS[G.ST.av].n}」`, d: AVATARS[G.ST.av].d }) } if (G.stageIdx < 4 && G.diff === 0 && SV.clear[id] === 1) news.push({ pic: bIcon(STAGES[G.stageIdx + 1].bosses[2]), t: `新的山头「${STAGES[G.stageIdx + 1].n}」`, d: STAGES[G.stageIdx + 1].d }) }
+  if (win && !G.endless) { SV.clear[id] = Math.max(SV.clear[id] || 0, G.diff + 1); if (G.ST.av && !SV.avatars.includes(G.ST.av)) { SV.avatars.push(G.ST.av); news.push({ pic: aIcon(G.ST.av), t: `新化身「${AVATARS[G.ST.av].n}」`, d: AVATARS[G.ST.av].d }) } if (G.stageIdx < STAGES.length - 1 && G.diff === 0 && SV.clear[id] === 1) news.push({ pic: bIcon(STAGES[G.stageIdx + 1].bosses[2]), t: `新的山头「${STAGES[G.stageIdx + 1].n}」`, d: STAGES[G.stageIdx + 1].d }) }
   featScan(R, news); saveStore(); return news;
 }
 function showResult(win) {
