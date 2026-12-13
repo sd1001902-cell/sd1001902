@@ -1,0 +1,206 @@
+/* ================= 契兽十六只 + 本命招六种（只管打，不管画） ================= */
+function wv(w, k) { return WEAPONS[w.id][k][w.lv - 1] }
+function wdmg(w) { const W = WEAPONS[w.id], S = G.S; return W.dmg[w.lv - 1] * S.might * S.el[W.el] * S.fm[W.form] * (w.evo ? 1.45 : 1) * heroDyn() }
+function shot(o) { o.id = G.sid++; o.rot = o.rot || 0; o.v = Math.hypot(o.vx, o.vy) || 1; if (o.pierce > 1) o.hit = new Set(); G.shots.push(o); return o }
+function addZone(o) { o.tt = 0; o.ml = o.life; G.zones.push(o); return o }
+function orbHit(slot, x, y, r, d, src, el, fn) { forNear(x, y, r, e => { if (G.t < e.hc[slot]) return; e.hc[slot] = G.t + .32; hurt(e, d, src, { el }); if (!e.dead && fn) fn(e) }) }
+function focus(x, y, r, r0) { const b = G.boss; if (b && !b.dead && rnd() < .5 && dist2(b.x, b.y, x, y) < r * r) return b; return densest(x, y, r, r0) }
+function away(e, f) { const dx = e.x - G.px, dy = e.y - G.py, l = Math.hypot(dx, dy) || 1; knock(e, dx / l, dy / l, f) }
+
+function updShots(dt) {
+  const a = G.shots;
+  for (let i = a.length - 1; i >= 0; i--) {
+    const s = a[i]; s.life -= dt;
+    if (s.home) { let t = s.tg; if (!t || t.dead) t = s.tg = nearest(s.x, s.y, 170); if (t) { const a2 = Math.atan2(t.y - s.y, t.x - s.x); let da = a2 - s.a; da = Math.atan2(Math.sin(da), Math.cos(da)); s.a += clamp(da, -10 * dt, 10 * dt); s.vx = Math.cos(s.a) * s.v; s.vy = Math.sin(s.a) * s.v } }
+    if (s.ret) { s.rt -= dt; if (s.rt <= 0 && !s.back) { s.back = true; if (s.hit) s.hit.clear() } if (s.back) { const dx = G.px - s.x, dy = G.py - s.y, d = Math.hypot(dx, dy) || 1; s.vx = dx / d * s.v * 1.2; s.vy = dy / d * s.v * 1.2; if (d < 18) s.life = 0 } }
+    s.x += s.vx * dt; s.y += s.vy * dt; s.rot += dt * (s.spin || 0);
+    if (s.life > 0) forNear(s.x, s.y, s.r, e => {
+      if (s.pierce <= 0) return; if (s.hit) { if (s.hit.has(e)) return; s.hit.add(e) }
+      hurt(e, s.d, s.src, { el: s.el });
+      if (!e.dead) { if (s.burn) burn(e, s.burn, s.src); if (s.psn) poison(e, s.psn, s.src, s.pmax || 5); if (s.kb) knock(e, s.vx / s.v, s.vy / s.v, s.kb) }
+      if (s.boom) G.booms.push({ x: s.x, y: s.y, r: s.boom.r, d: s.boom.d, src: s.src, el: s.el, t: 0, k: 'fire', burn: s.burn });
+      if (--s.pierce <= 0) s.life = 0;
+    });
+    if (s.life <= 0) { a[i] = a[a.length - 1]; a.pop() }
+  }
+}
+function updZones(dt) {
+  const a = G.zones;
+  for (let i = a.length - 1; i >= 0; i--) {
+    const z = a[i]; z.life -= dt;
+    if (z.vx) { z.x += z.vx * dt; z.y += z.vy * dt }
+    if (z.pull) forNear(z.x, z.y, z.r * 1.7, (e, d2) => { if (e.boss) return; const d = Math.sqrt(d2) || 1, f = z.pull * dt / d * (e.elite ? .3 : 1); e.x += (z.x - e.x) * f; e.y += (z.y - e.y) * f });
+    z.tt -= dt; if (z.tt <= 0) { z.tt = z.tick; const sl = Math.max(z.slow || 0, G.S.zoneSlow); forNear(z.x, z.y, z.r, e => { hurt(e, z.d, z.src, { el: z.el, dot: 1 }); if (e.dead) return; if (z.burn) burn(e, z.burn, z.src); if (z.psn) poison(e, z.psn, z.src); if (sl) slow(e, sl, .6) }) }
+    if (z.life <= 0) { a[i] = a[a.length - 1]; a.pop() }
+  }
+}
+function updMinions(dt) {
+  const a = G.minions;
+  for (let i = a.length - 1; i >= 0; i--) {
+    const m = a[i]; let dead = false;
+    if (m.k === 'stone' || m.k === 'dive') { m.t -= dt; if (m.t <= 0) { dead = true; boom(m.x, m.y, m.r, m.d, m.src, m.el, m.o); fxRing(m.x, m.y, 4, m.r, m.col, .25, 3); fxPart(m.k === 'stone' ? 'ink' : 'poison', m.x, m.y, 5, m.col, 100); if (m.pool) addZone(m.pool) } }
+    else if (m.k === 'dragon') {
+      m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt; m.go += m.v * dt; m.tr.push(m.x, m.y); if (m.tr.length > 40) m.tr.splice(0, 2);
+      forNear(m.x, m.y, 34, e => { if (m.hit.has(e)) return; m.hit.add(e); hurt(e, m.d, m.src, { el: 'thunder' }); if (!e.dead) stun(e, .25) });
+      m.st -= dt; if (m.st <= 0) { m.st = .07; const e = randNear(m.x, m.y, 95); if (e) { fxBolt(m.x, m.y, e.x, e.y, '#4a6fc0', 2); hurt(e, m.d * .45, m.src, { el: 'thunder' }) } }
+      if (m.go > m.range) dead = true;
+    } else if (m.k === 'roc') {
+      m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt; m.go += m.v * dt;
+      forNear(m.x, m.y, m.w, e => { if (!e.boss) { const f = e.elite ? .2 : .75; e.x += m.dx * m.v * dt * f; e.y += m.dy * m.v * dt * f } if (m.hit.has(e)) return; m.hit.add(e); hurt(e, m.d, m.src, { el: 'wind' }); if (!e.dead) knock(e, m.dx, m.dy, 260) });
+      if (m.go > m.range) { if (m.evo && !m.back) { m.back = true; m.dx = -m.dx; m.dy = -m.dy; m.go = 0; m.hit.clear() } else dead = true }
+    }
+    if (dead) { a[i] = a[a.length - 1]; a.pop() }
+  }
+}
+
+const WFN = {
+  /* —— 火 —— */
+  fenghuang(w, dt) {
+    w.t -= dt; if (w.t > 0) return; const tg = nearest(G.px, G.py, 300); if (!tg) { w.t = .15; return } w.t = wv(w, 'cd') * G.S.cd;
+    const n = wv(w, 'num') + G.S.projAdd + (w.evo ? 2 : 0), a0 = Math.atan2(tg.y - G.py, tg.x - G.px), d = wdmg(w);
+    for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * .15; shot({ x: G.px, y: G.py, vx: Math.cos(a) * 340, vy: Math.sin(a) * 340, a, r: 8, d, src: w.id, el: 'fire', pierce: wv(w, 'pierce') + G.S.pierceAdd, life: 1.1, kind: 'feather', burn: d * .35, boom: w.evo ? { r: 40, d: d * .6 } : null }) }
+    HOOK.sfx('fire');
+  },
+  jinwu(w, dt, i) {
+    const st = w.st; st.a = (st.a || 0) + dt * 3.2 * G.S.orbitSpd; const d = wdmg(w), R = wv(w, 'rad') * G.S.area * G.S.orbitArea, pos = st.pos = [];
+    const rings = w.evo ? [[4, R * .58, 1], [6, R * 1.12, -1]] : [[wv(w, 'num'), R, 1]];
+    for (const [n, r, dir] of rings) for (let k = 0; k < n; k++) { const a = st.a * dir + k * TAU / n, x = G.px + Math.cos(a) * r, y = G.py + Math.sin(a) * r; pos.push(x, y); orbHit(i, x, y, 16, d, w.id, 'fire', e => burn(e, d * .8, w.id)) }
+    if (w.evo) { st.p = (st.p || 3) - dt; if (st.p <= 0) { st.p = 3; boom(G.px, G.py, 150 * G.S.area, d * 1.6, w.id, 'fire', { burn: d * .5 }); fxRing(G.px, G.py, 20, 150 * G.S.area, '#e0752d', .4, 6); HOOK.sfx('fire') } }
+  },
+  huodou(w, dt) {
+    const st = w.st, n = wv(w, 'num') + G.S.summonAdd, d = wdmg(w); if (!st.m) st.m = []; while (st.m.length < n) st.m.push({ x: G.px + rr(-20, 20), y: G.py + rr(-20, 20), tg: null, rest: rr(0, .5), f: 1, tr: 0 }); st.m.length = n;
+    for (const m of st.m) {
+      if (m.rest > 0) { m.rest -= dt; const dx = G.px - m.x, dy = G.py - m.y, l = Math.hypot(dx, dy); if (l > 46) { m.x += dx / l * 200 * dt; m.y += dy / l * 200 * dt; m.f = dx > 0 ? 1 : -1 } continue }
+      if (!m.tg || m.tg.dead) { m.tg = nearest(m.x, m.y, 150) || randNear(G.px, G.py, 230); if (!m.tg) { m.rest = .2; continue } }
+      const t = m.tg, dx = t.x - m.x, dy = t.y - m.y, l = Math.hypot(dx, dy) || 1; m.f = dx > 0 ? 1 : -1;
+      if (dist2(m.x, m.y, G.px, G.py) > 340 * 340) { m.tg = null; m.rest = .5; continue }
+      if (l < t.r + 14) { const r = (w.evo ? 56 : 30) * G.S.area; boom(m.x, m.y, r, d, w.id, 'fire', { burn: d * .3 }); fxRing(m.x, m.y, 5, r, '#e0752d', .25, 3); fxPart('fire', m.x, m.y, 4, '#e0752d', 90); m.rest = wv(w, 'cd') * G.S.cd; m.tg = null; HOOK.sfx('bite') }
+      else { m.x += dx / l * 310 * dt; m.y += dy / l * 310 * dt; if (w.evo) { m.tr -= dt; if (m.tr <= 0) { m.tr = .1; addZone({ x: m.x, y: m.y, r: 15, life: 1.3, tick: .4, d: d * .22, src: w.id, el: 'fire', kind: 'ember', burn: d * .2 }) } } }
+    }
+  },
+  zhulong(w, dt) {
+    w.t -= dt; if (w.t > 0) return; w.t = wv(w, 'cd') * G.S.cd; const n = wv(w, 'num'), d = wdmg(w), r = wv(w, 'rad') * G.S.area * G.S.zoneArea * (w.evo ? 1.3 : 1);
+    for (let k = 0; k < n; k++) { const e = focus(G.px, G.py, 250, r); const x = e ? e.x : G.px + rr(-120, 120), y = e ? e.y : G.py + rr(-120, 120); addZone({ x: x + rr(-12, 12), y: y + rr(-12, 12), r, life: wv(w, 'dur') * (w.evo ? 1.8 : 1), tick: .4, d, src: w.id, el: 'fire', kind: 'scorch', burn: d * .5 }) }
+    HOOK.sfx('fire');
+  },
+  /* —— 雷 —— */
+  leishen(w, dt) {
+    w.t -= dt; if (w.t > 0) return; const first = nearest(G.px, G.py, 270); if (!first) { w.t = .15; return } w.t = wv(w, 'cd') * G.S.cd;
+    const n = wv(w, 'num') + G.S.projAdd, d = wdmg(w), bn = wv(w, 'bounce') + G.S.pierceAdd * 2;
+    for (let c = 0; c < n; c++) {
+      let cur = c === 0 ? first : randNear(G.px, G.py, 240); if (!cur) break; const hit = new Set(); let lx = G.px, ly = G.py;
+      for (let b = 0; b <= bn && cur; b++) { hit.add(cur); fxBolt(lx, ly, cur.x, cur.y, '#4a6fc0', 2.5); lx = cur.x; ly = cur.y; hurt(cur, d * (w.evo ? 1 : Math.pow(.93, b)), w.id, { el: 'thunder' }); if (!cur.dead) stun(cur, .15); if (w.evo) { boom(lx, ly, 32, d * .3, w.id, 'thunder'); fxRing(lx, ly, 4, 32, '#4a6fc0', .2, 2) } cur = nearest(lx, ly, 100, hit) }
+    }
+    HOOK.sfx('thunder');
+  },
+  yingzhao(w, dt, i) {
+    const st = w.st; st.a = (st.a || 0) + dt * 3.1 * G.S.orbitSpd; const d = wdmg(w), R = wv(w, 'rad') * G.S.area * G.S.orbitArea, n = wv(w, 'num'), pos = st.pos = [];
+    for (let k = 0; k < n; k++) { const a = st.a + k * TAU / n, x = G.px + Math.cos(a) * R, y = G.py + Math.sin(a) * R; pos.push(x, y, a); orbHit(i, x, y, 15, d, w.id, 'thunder', e => stun(e, .12)) }
+    st.p = (st.p === undefined ? 2 : st.p) - dt; if (st.p <= 0) { st.p = wv(w, 'cd') * G.S.cd * (w.evo ? .6 : 1); const r = (104 + w.lv * 8) * G.S.area * (w.evo ? 1.5 : 1); boom(G.px, G.py, r, d * 2.2, w.id, 'thunder', { stun: w.evo ? .7 : .2, kb: 120 }); fxRing(G.px, G.py, 16, r, '#4a6fc0', .4, 5); HOOK.sfx('thunder') }
+  },
+  yinglong(w, dt, i) {
+    const d = wdmg(w), st = w.st;
+    if (w.evo) { st.a = (st.a || 0) + dt * 1.7; const n = 1 + G.S.summonAdd, pos = st.pos = []; for (let k = 0; k < n; k++) { const a = st.a + k * TAU / n, x = G.px + Math.cos(a) * 135 * G.S.area, y = G.py + Math.sin(a) * 135 * G.S.area; pos.push(x, y, a); orbHit(i, x, y, 30, d * .8, w.id, 'thunder', e => stun(e, .2)) } st.s = (st.s || 0) - dt; if (st.s <= 0) { st.s = .22; for (let k = 0; k < n; k++) { const e = randNear(pos[k * 3], pos[k * 3 + 1], 115); if (e) { fxBolt(pos[k * 3], pos[k * 3 + 1], e.x, e.y, '#4a6fc0', 2); hurt(e, d * .5, w.id, { el: 'thunder' }) } } } return }
+    w.t -= dt; if (w.t > 0) return; w.t = wv(w, 'cd') * G.S.cd; const n = wv(w, 'num') + G.S.summonAdd;
+    for (let k = 0; k < n; k++) { const e = focus(G.px, G.py, 240, 70), tx = e ? e.x : G.px, ty = e ? e.y : G.py, a = rnd() * TAU, dx = Math.cos(a), dy = Math.sin(a); G.minions.push({ k: 'dragon', x: tx - dx * 400, y: ty - dy * 400, dx, dy, v: 540, go: 0, range: 800, d, src: w.id, hit: new Set(), st: 0, tr: [] }) }
+    HOOK.sfx('dragon');
+  },
+  jimeng(w, dt) {
+    const st = w.st, d = wdmg(w), R = wv(w, 'rad') * G.S.area * G.S.zoneArea * (w.evo ? 1.3 : 1); if (st.x === undefined) { st.x = G.px; st.y = G.py - 40; st.rt = 0 }
+    st.rt -= dt; if (st.rt <= 0) { st.rt = 1.1; const e = focus(G.px, G.py, 220, R * .7); st.tx = e ? e.x : G.px; st.ty = e ? e.y : G.py }
+    if (dist2(st.tx, st.ty, G.px, G.py) > 250 * 250) { st.tx = G.px; st.ty = G.py }
+    const dx = st.tx - st.x, dy = st.ty - st.y, l = Math.hypot(dx, dy); if (l > 4) { const v = Math.min(l, (l > 300 ? 600 : 110) * dt); st.x += dx / l * v; st.y += dy / l * v } st.r = R;
+    w.t -= dt; if (w.t <= 0) { w.t = wv(w, 'cd') * G.S.cd; const n = wv(w, 'num') * (w.evo ? 2 : 1); let any = false; for (let k = 0; k < n; k++) { const e = randNear(st.x, st.y, R); if (!e) break; any = true; fxBolt(st.x + rr(-20, 20), st.y - 30, e.x, e.y, '#4a6fc0', 2.5); boom(e.x, e.y, 20, d, w.id, 'thunder', { stun: .12 }); fxRing(e.x, e.y, 3, 20, '#4a6fc0', .2, 2) } if (any) HOOK.sfx('zap') }
+    if (w.evo || G.S.zoneSlow) { st.sl = (st.sl || 0) - dt; if (st.sl <= 0) { st.sl = .3; const f = Math.max(w.evo ? .3 : 0, G.S.zoneSlow); forNear(st.x, st.y, R, e => slow(e, f, .5)) } }
+  },
+  /* —— 毒 —— */
+  qinyuan(w, dt) {
+    w.t -= dt; if (w.t > 0) return; if (!nearest(G.px, G.py, 260)) { w.t = .15; return } w.t = wv(w, 'cd') * G.S.cd; const n = (wv(w, 'num') + G.S.projAdd) * (w.evo ? 2 : 1), d = wdmg(w);
+    for (let k = 0; k < n; k++) { const tg = randNear(G.px, G.py, 250), a = tg ? Math.atan2(tg.y - G.py, tg.x - G.px) + rr(-.5, .5) : rnd() * TAU; shot({ x: G.px, y: G.py, vx: Math.cos(a) * 360, vy: Math.sin(a) * 360, a, r: 6, d, src: w.id, el: 'poison', pierce: (w.evo ? 3 : 1) + G.S.pierceAdd, life: 1.3, kind: 'sting', home: 1, tg, psn: d * .35, pmax: w.evo ? 10 : 5 }) }
+    HOOK.sfx('sting');
+  },
+  bashe(w, dt, i) {
+    const st = w.st; st.a = (st.a || 0) + dt * 1.9 * G.S.orbitSpd; const d = wdmg(w), R = wv(w, 'rad') * G.S.area * G.S.orbitArea * (w.evo ? 1.15 : 1), n = wv(w, 'num') + (w.evo ? 4 : 0), pos = st.pos = [], step = 15 / R;
+    for (let k = 0; k < n; k++) { const a = st.a - k * step, rr1 = R + Math.sin(st.a * 3 - k * .7) * 4, x = G.px + Math.cos(a) * rr1, y = G.py + Math.sin(a) * rr1; pos.push(x, y); orbHit(i, x, y, k === 0 ? 16 : 14, d, w.id, 'poison', e => { poison(e, d * .3, w.id, 5, 2); slow(e, .5, .9); if (w.evo && !e.boss && !e.elite && e.hp < e.mhp * .3) { hurt(e, e.hp + 1, w.id); G.hp = Math.min(G.mhp, G.hp + .5) } }) }
+  },
+  zhen(w, dt) {
+    const st = w.st, n = wv(w, 'num') + G.S.summonAdd, d = wdmg(w); if (!st.m) st.m = []; while (st.m.length < n) st.m.push({ t: rr(.2, 1.2), a: rnd() * TAU, dv: 0, x: G.px, y: G.py }); st.m.length = n;
+    for (let k = 0; k < n; k++) {
+      const m = st.m[k]; m.a += dt * 1.4; m.dv = Math.max(0, m.dv - dt * 3); const hx = G.px + Math.cos(m.a + k * TAU / n) * 34, hy = G.py - 40 + Math.sin(m.a + k * TAU / n) * 12; m.x = lerp(hx, m.tx || hx, m.dv); m.y = lerp(hy, m.ty || hy, m.dv);
+      m.t -= dt; if (m.t <= 0) { const e = randNear(G.px, G.py, 230); if (!e) { m.t = .2; continue } m.t = wv(w, 'cd') * G.S.cd * (w.evo ? .5 : 1); m.tx = e.x; m.ty = e.y; m.dv = 1; const pr = (w.evo ? 46 : 30) * G.S.area; G.minions.push({ k: 'dive', x: e.x, y: e.y, t: .16, r: 34 * G.S.area, d, src: w.id, el: 'poison', col: '#4f8f4a', o: { psn: d * .25 }, pool: { x: e.x, y: e.y, r: pr, life: w.evo ? 5 : 3, tick: .5, d: d * .2, src: w.id, el: 'poison', kind: 'pool', psn: d * .2 } }) }
+    }
+  },
+  qizhong(w, dt) {
+    const st = w.st, d = wdmg(w), R = wv(w, 'rad') * G.S.area * G.S.zoneArea * (w.evo ? 1.4 : 1); st.r = R; G.plagueD = d * 1.2; G.plagueR = (w.evo ? 62 : 46) * G.S.area;
+    st.t = (st.t || 0) - dt; if (st.t <= 0) { st.t = .5; const sl = Math.max(w.evo ? .25 : 0, G.S.zoneSlow); forNear(G.px, G.py, R, e => { hurt(e, d, w.id, { el: 'poison', dot: 1 }); if (e.dead) return; e.plague = 1.5; poison(e, d * .25, w.id, 2); if (sl) slow(e, sl, .7) }) }
+  },
+  /* —— 风 —— */
+  feilian(w, dt) {
+    w.t -= dt; if (w.t > 0) return; const tg = nearest(G.px, G.py, 280); if (!tg) { w.t = .15; return } w.t = wv(w, 'cd') * G.S.cd;
+    const d = wdmg(w), a0 = Math.atan2(tg.y - G.py, tg.x - G.px), n = w.evo ? 8 + G.S.projAdd : wv(w, 'num') + G.S.projAdd;
+    for (let k = 0; k < n; k++) { const a = w.evo ? a0 + k * TAU / n : a0 + (k - (n - 1) / 2) * .3; shot({ x: G.px, y: G.py, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, a, r: (w.evo ? 19 : 14) * G.S.area, d, src: w.id, el: 'wind', pierce: 999, life: 3, kind: 'blade', ret: 1, rt: w.evo ? .85 : .7, kb: 150, spin: 14 }) }
+    HOOK.sfx('wind');
+  },
+  luan(w, dt, i) {
+    const st = w.st; st.a = (st.a || 0) + dt * 3.4 * G.S.orbitSpd; const d = wdmg(w), n = wv(w, 'num'), pos = st.pos = []; let R = wv(w, 'rad') * G.S.area * G.S.orbitArea;
+    const rings = w.evo ? [[n, R * (1 + Math.sin(G.t * 2) * .2), 1], [n, R * (.55 - Math.sin(G.t * 2) * .12), -1]] : [[n, R, 1]];
+    for (const [nn, r, dir] of rings) for (let k = 0; k < nn; k++) { const a = st.a * dir + k * TAU / nn, x = G.px + Math.cos(a) * r, y = G.py + Math.sin(a) * r; pos.push(x, y, a + dir * 1.57); orbHit(i, x, y, 15, d, w.id, 'wind', e => away(e, 170)) }
+  },
+  dafeng(w, dt) {
+    w.t -= dt; if (w.t > 0) return; w.t = wv(w, 'cd') * G.S.cd; const d = wdmg(w), n = 1 + G.S.summonAdd;
+    const e = focus(G.px, G.py, 240, 80), tx = e ? e.x : G.px, ty = e ? e.y : G.py, a = rnd() * TAU, dx = Math.cos(a), dy = Math.sin(a), wd = (w.evo ? 100 : 72) * G.S.area;
+    for (let k = 0; k < n; k++) { const off = (k - (n - 1) / 2) * wd * 1.6; G.minions.push({ k: 'roc', x: tx - dx * 420 - dy * off, y: ty - dy * 420 + dx * off, dx, dy, v: 470, go: 0, range: 840, w: wd, d, src: w.id, hit: new Set(), evo: w.evo }) }
+    HOOK.sfx('wind'); HOOK.shake(3);
+  },
+  yuqiang(w, dt) {
+    const d = wdmg(w), st = w.st, R = wv(w, 'rad') * G.S.area * G.S.zoneArea;
+    if (w.evo) {
+      if (st.x === undefined) { st.x = G.px; st.y = G.py; st.rt = 0 } st.rt -= dt; if (st.rt <= 0) { st.rt = .9; const e = focus(G.px, G.py, 230, 80); st.tx = e ? e.x : G.px + rr(-60, 60); st.ty = e ? e.y : G.py + rr(-60, 60) }
+      const dx = st.tx - st.x, dy = st.ty - st.y, l = Math.hypot(dx, dy); if (l > 3) { const v = Math.min(l, (l > 320 ? 600 : 95) * dt); st.x += dx / l * v; st.y += dy / l * v } const r = st.r = R * 1.5;
+      forNear(st.x, st.y, r * 1.7, (e, d2) => { if (e.boss) return; const dd = Math.sqrt(d2) || 1, f = 130 * dt / dd * (e.elite ? .3 : 1); e.x += (st.x - e.x) * f; e.y += (st.y - e.y) * f });
+      st.t = (st.t || 0) - dt; if (st.t <= 0) { st.t = .3; forNear(st.x, st.y, r, e => { hurt(e, d * 1.2, w.id, { el: 'wind', dot: 1 }); if (!e.dead && G.S.zoneSlow) slow(e, G.S.zoneSlow, .6) }) } return;
+    }
+    w.t -= dt; if (w.t > 0) return; w.t = wv(w, 'cd') * G.S.cd; const n = wv(w, 'num');
+    for (let k = 0; k < n; k++) { const e = focus(G.px, G.py, 230, 80), x = e ? e.x : G.px + rr(-100, 100), y = e ? e.y : G.py + rr(-100, 100), a = rnd() * TAU; addZone({ x, y, r: R, life: wv(w, 'dur'), tick: .32, d, src: w.id, el: 'wind', kind: 'tornado', pull: 105, vx: Math.cos(a) * 16, vy: Math.sin(a) * 16 }) }
+    HOOK.sfx('wind');
+  },
+};
+
+/* 本命招：lv 1~5 */
+const SIGFN = {
+  houyi(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const tg = nearest(G.px, G.py, 320); if (!tg) { s.t = .12; return } s.t = Math.max(.42, .82 - s.lv * .06) * G.S.cd;
+    const n = 1 + Math.floor(s.lv / 2) + G.S.projAdd, a0 = Math.atan2(tg.y - G.py, tg.x - G.px), d = (10 + s.lv * 11) * G.S.might * G.S.fm.proj;
+    for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * .1; shot({ x: G.px, y: G.py, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, a, r: 6, d, src: 'sig', el: 'phys', pierce: 2 + G.S.pierceAdd + (s.lv >= 4 ? 1 : 0), life: .9, kind: 'arrow' }) }
+    G.aim = a0; HOOK.sfx('arrow');
+  },
+  xingtian(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const tg = nearest(G.px, G.py, 130); if (!tg) { s.t = .1; return } s.t = .9 * G.S.cd;
+    const a0 = Math.atan2(tg.y - G.py, tg.x - G.px), half = s.lv >= 3 ? Math.PI : 1.5, r = (72 + s.lv * 8) * G.S.area * G.S.orbitArea, d = (30 + s.lv * 24) * G.S.might * G.S.fm.orbit * heroDyn();
+    forNear(G.px, G.py, r, e => { let da = Math.atan2(e.y - G.py, e.x - G.px) - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) <= half) { hurt(e, d, 'sig', { el: 'phys' }); if (!e.dead) away(e, 190) } });
+    fxSlash(G.px, G.py, a0, r, half, '#1c1915', .2); G.aim = a0; s.st.sw = .2; HOOK.sfx('slash');
+  },
+  kuafu(s, dt) {
+    s.t -= dt; if (s.t > 0) return; s.t = G.moving ? .16 : .4; const d = (10 + s.lv * 8.5) * G.S.might * G.S.fm.zone * G.S.el.fire;
+    addZone({ x: G.px + rr(-4, 4), y: G.py + 6, r: (24 + s.lv * 3) * G.S.area * G.S.zoneArea, life: 1.9, tick: .3, d, src: 'sig', el: 'fire', kind: 'foot', burn: d * .5 });
+  },
+  nvba(s, dt) {
+    const r = (70 + s.lv * 8) * G.S.area * G.S.zoneArea; s.st.r = r; s.t -= dt; if (s.t > 0) return; s.t = .4; const d = (10 + s.lv * 9) * G.S.might * G.S.fm.zone * G.S.el.fire, sl = G.S.zoneSlow;
+    forNear(G.px, G.py, r, e => { hurt(e, d, 'sig', { el: 'fire', dot: 1 }); if (!e.dead) { burn(e, d * .6, 'sig'); if (sl) slow(e, sl, .6) } });
+  },
+  jingwei(s, dt) {
+    const st = s.st, n = 2 + Math.floor(s.lv / 2) + G.S.summonAdd; if (!st.m) st.m = []; while (st.m.length < n) st.m.push({ t: rr(.2, 1.2), a: rnd() * TAU, x: G.px, y: G.py }); st.m.length = n;
+    const d = (16 + s.lv * 13) * G.S.might * G.S.fm.summon;
+    for (let k = 0; k < n; k++) { const m = st.m[k]; m.a += dt * 2; m.x = G.px + Math.cos(m.a + k * TAU / n) * 26; m.y = G.py - 34 + Math.sin(m.a * 1.3 + k) * 8; m.t -= dt; if (m.t <= 0) { const e = randNear(G.px, G.py, 235); if (!e) { m.t = .2; continue } m.t = 1.15 * G.S.cd; G.minions.push({ k: 'stone', x: e.x, y: e.y, t: .28, T: .28, fx: m.x, fy: m.y, r: (30 + s.lv * 2.5) * G.S.area, d, src: 'sig', el: 'phys', col: '#5a4a3a' }) } }
+  },
+  shennong(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const tg = nearest(G.px, G.py, 200); if (!tg) { s.t = .12; return } s.t = .8 * G.S.cd;
+    const a0 = Math.atan2(tg.y - G.py, tg.x - G.px), L = (150 + s.lv * 14) * G.S.area, d = (18 + s.lv * 16) * G.S.might * G.S.fm.proj * G.S.el.poison, cx = Math.cos(a0), cy = Math.sin(a0);
+    forNear(G.px + cx * L / 2, G.py + cy * L / 2, L / 2 + 10, e => { const ex = e.x - G.px, ey = e.y - G.py, al = ex * cx + ey * cy, pr = Math.abs(-ex * cy + ey * cx); if (al > -6 && al < L && pr < 20 + e.r) { hurt(e, d, 'sig', { el: 'poison' }); if (!e.dead) poison(e, d * .25, 'sig', 5, 2) } });
+    s.st.wa = a0; s.st.wl = L; s.st.wt = .22; G.aim = a0; HOOK.sfx('whip');
+  },
+};
+function updWeapons(dt) {
+  const s = G.sig; if (s.st.sw > 0) s.st.sw -= dt; if (s.st.wt > 0) s.st.wt -= dt; SIGFN[G.hero](s, dt);
+  const ws = G.weapons; for (let i = 0; i < ws.length; i++) WFN[ws[i].id](ws[i], dt, i);
+}
