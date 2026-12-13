@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const dir = path.join(__dirname, '..', 'src');
 const code = ['00_util.js', '10_data.js', '40_game.js', '41_weapons.js', '42_enemies.js'].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n') +
-  '\n;if(process.env.HPG)HP_G=+process.env.HPG;globalThis.__api={newRun,update,choose,crateTake,useUlt,seed,buy,canBuy,merge,canMerge,sell,rerollShop,rerollCost,nextWave,recalc,addMat,nextStep,get G(){return G},WEAPONS,ITEMS,HEROES,STAGES,BOSSES,ENEMIES,FORMS,forNear,W_KEYS,W_START,H_KEYS,VIEW,ARENA,HOOK,WAVES,STATS};';
+  '\n;if(process.env.HPG)HP_G=+process.env.HPG;if(process.env.BK)BEAST_K=+process.env.BK;if(process.env.DK)DMG_K=+process.env.DK;globalThis.__api={newRun,update,choose,crateTake,useUlt,seed,buy,canBuy,merge,canMerge,sell,rerollShop,rerollCost,nextWave,recalc,addMat,nextStep,get G(){return G},WEAPONS,ITEMS,HEROES,STAGES,BOSSES,ENEMIES,FORMS,forNear,W_KEYS,W_START,H_KEYS,VIEW,ARENA,HOOK,WAVES,STATS};';
 vm.runInThisContext(code);
 const A = globalThis.__api;
 const N = +process.argv[2] || 6, STG = +process.argv[3] || 0, DIFF = +process.argv[4] || 0, HERO = process.argv[5] || 'all', POL = process.argv[6] || 'syn', DET = +process.argv[7] || 0;
@@ -12,7 +12,7 @@ function mainStat(G) { let bf = 'proj', bc = -1; for (const f of ['proj', 'orbit
 function statW(G) {
   const ms = mainStat(G), w = G.wave, low = G._minHp < .35 ? 1.6 : 1;
   const W = { mhp: .045 * low, regen: .16 * low, leech: .16 * low, dmg: .13, wu: .12, she: .12, fa: .12, yu: .12, aspd: .11, crit: .07, range: .03, armor: .5 * low, dodge: .07 * low, spd: .03, luck: .012, harvest: w <= 5 ? .16 : w <= 9 ? .06 : 0 };
-  W[ms] = .5; for (const x of G.weapons) { if (x.id === 'dangkang') W.luck += .06; if (x.id === 'chenghuang') W.mhp += .03; if (x.id === 'zouwu') W.spd += .1 }
+  W[ms] = .4; const ss = A.FORMS[G.H.sig.form].st; W[ss] = ss === ms ? .6 : .5; for (const x of G.weapons) { if (x.id === 'dangkang') W.luck += .06; if (x.id === 'chenghuang') W.mhp += .03; if (x.id === 'zouwu') W.spd += .1 }
   return W;
 }
 function tagOK(W, G) { if (POL.startsWith('mono:')) { const t = POL.slice(5); return W.el === t || W.form === t } return true }
@@ -82,19 +82,19 @@ function runOne(hero, seed0) {
     if (G.boss && !hadBoss) { hadBoss = G.boss; bossT = G.t } if (hadBoss && hadBoss.dead) { log.boss.push((G.t - bossT).toFixed(0)); hadBoss = null } else if (hadBoss && !G.boss) { log.boss.push('跑' + Math.round(hadBoss.hp / hadBoss.mhp * 100) + '%'); hadBoss = null }
   }
   const tot = Object.values(G.dmgBy).reduce((a, b) => a + b, 0) || 1;
-  for (const k in G.dmgBy) { if (!A.WEAPONS[k]) continue; const cnt = G.weapons.filter(w => w.id === k).length || 1; (AGG[k] = AGG[k] || []).push(G.dmgBy[k] / tot / cnt * G.weapons.length) }
-  return { win: G.state === 'win', wave: G.state === 'win' ? 15 : G.wave, t: G.t, lvl: G.lvl, kills: G.kills, gold: G.run.goldTot, log, hits, build: G.weapons.map(w => A.WEAPONS[w.id].n + '凡灵仙神'[w.tier]).join(' '), items: G.itemN, syn: Object.entries(G.syn).filter(e => e[1]).map(e => e[0] + e[1] * 2).join(','), dmg: Object.entries(G.dmgBy).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => (A.WEAPONS[k] ? A.WEAPONS[k].n : k) + Math.round(v / tot * 100) + '%').join(' '), bossAlive: G.boss ? Math.round(G.boss.hp / G.boss.mhp * 100) : -1, ult: G.ult.uses, last: G.lastHit, hitBy: Object.entries(G.hitBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ':' + Math.round(v)).join(' '), attr: Object.entries(G.attr).filter(e => e[1]).map(e => A.STATS[e[0]].n + Math.round(e[1])).join(' ') };
+  SIGSH.push((G.dmgBy.sig || 0) / tot); for (const k in G.dmgBy) { if (!A.WEAPONS[k]) continue; const cnt = G.weapons.filter(w => w.id === k).length || 1; (AGG[k] = AGG[k] || []).push(G.dmgBy[k] / tot / cnt * G.weapons.length) }
+  return { win: G.state === 'win', wave: G.state === 'win' ? 15 : G.wave, t: G.t, lvl: G.lvl, kills: G.kills, gold: G.run.goldTot, log, hits, build: G.weapons.map(w => A.WEAPONS[w.id].n + '凡灵仙神'[w.tier]).join(' '), items: G.itemN, syn: Object.entries(G.syn).filter(e => e[1]).map(e => e[0] + e[1] * 2).join(','), dmg: Object.entries(G.dmgBy).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k, v]) => (A.WEAPONS[k] ? A.WEAPONS[k].n : k === 'sig' ? '本命' + G.H.sig.n : k) + Math.round(v / tot * 100) + '%').join(' '), bossAlive: G.boss ? Math.round(G.boss.hp / G.boss.mhp * 100) : -1, ult: G.ult.uses, last: G.lastHit, hitBy: Object.entries(G.hitBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + ':' + Math.round(v)).join(' '), attr: Object.entries(G.attr).filter(e => e[1]).map(e => A.STATS[e[0]].n + Math.round(e[1])).join(' ') };
 }
-const AGG = {};
+const AGG = {}, SIGSH = [];
 const heroes = HERO === 'all' ? A.H_KEYS : HERO.split(',');
 const t0 = Date.now(); let wins = 0, n = 0;
 for (const h of heroes) {
   let w = 0; const rs = [];
   for (let i = 0; i < N; i++) { const r = runOne(h, 1000 + i * 77 + STG * 13); rs.push(r); if (r.win) w++; n++; if (r.win) wins++ }
   const avg = f => (rs.reduce((a, r) => a + f(r), 0) / rs.length);
-  const dw = {}; for (const r of rs) if (!r.win) dw[r.wave] = (dw[r.wave] || 0) + 1;
-  console.log(`${A.HEROES[h].n} 山${STG} 难${DIFF} ${POL}: 通关 ${w}/${N}  平均打到第 ${avg(r => r.wave).toFixed(1)} 波  用时 ${(avg(r => r.t) / 60).toFixed(1)}分  等级 ${avg(r => r.lvl).toFixed(0)}  击杀 ${avg(r => r.kills).toFixed(0)}  魂玉 ${avg(r => r.gold).toFixed(0)}  挨打 ${avg(r => r.hits).toFixed(0)}次  倒在: ${Object.entries(dw).map(e => '第' + e[0] + '波×' + e[1]).join(' ') || '无'}`);
+  const dw = {}; for (const r of rs) if (!r.win) dw[r.wave] = (dw[r.wave] || 0) + 1; const sgs = SIGSH.slice(-rs.length), sg = Math.round(sgs.reduce((a, b) => a + b, 0) / sgs.length * 100);
+  console.log(`${A.HEROES[h].n} 山${STG} 难${DIFF} ${POL}: 通关 ${w}/${N}  平均打到第 ${avg(r => r.wave).toFixed(1)} 波  用时 ${(avg(r => r.t) / 60).toFixed(1)}分  等级 ${avg(r => r.lvl).toFixed(0)}  击杀 ${avg(r => r.kills).toFixed(0)}  魂玉 ${avg(r => r.gold).toFixed(0)}  挨打 ${avg(r => r.hits).toFixed(0)}次  本命 ${sg}%  倒在: ${Object.entries(dw).map(e => '第' + e[0] + '波×' + e[1]).join(' ') || '无'}`);
   if (DET) for (const r of rs) console.log(`   ${r.win ? '胜' : '败@第' + r.wave + '波'} 魂玉/波:${r.log.g.join(',')}\n     等级:${r.log.lv.join(',')} 击杀:${r.log.k.join(',')}\n     最低血%:${r.log.mh.join(',')} 场上最多:${r.log.n.join(',')}\n     秒伤:${r.log.dps.join(',')} 凶兽:${r.log.boss.join('/')} 化身${r.ult}次\n     阵容变化:${r.log.w.join(' ')}\n     ${r.build} | 灵物${r.items}件 | ${r.syn}\n     ${r.attr}\n     ${r.dmg}${r.bossAlive >= 0 ? ' 首领剩' + r.bossAlive + '%' : ''}\n     挨打来源: ${r.hitBy}  最后一下: ${r.last}`);
 }
-console.log(`共 ${n} 局，通关 ${wins}，用时 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
+console.log(`共 ${n} 局，通关 ${wins}，本命兵器占输出 ${(SIGSH.reduce((a, b) => a + b, 0) / SIGSH.length * 100).toFixed(0)}%，用时 ${((Date.now() - t0) / 1000).toFixed(1)} 秒`);
 if (process.env.AGG) { const rows = Object.entries(AGG).map(([k, v]) => [A.WEAPONS[k].n + '(' + A.WEAPONS[k].el[0] + '/' + A.WEAPONS[k].form[0] + ')', v.length, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[2] - a[2]); console.log(rows.map(r => `${r[0]} ×${r[1]} ${(r[2] * 100).toFixed(0)}%`).join('\n')) }

@@ -9,12 +9,14 @@ const BOSS_W = { 5: 0, 10: 1, 15: 2 };
 const BOSS_K = [340, 340, 420], BOSS_DMG = [12, 16, 20], BOSS_STAGE = [1, 1.12, 1.25, 1.4, 1.55];
 const ROST_W = [1, 2, 3, 5, 7, 9], ROST_WT = [10, 6, 6, 4, 4, 1.6];
 function xpNeed(l) { return (l + 3) * (l + 3) }
-let HP_G = 1.43;
+let HP_G = 1.52;
 function waveHp(w) { return Math.pow(HP_G, w - 1) }
-function waveDmg(w) { return 1 + .2 * (w - 1) + .012 * (w - 1) * (w - 1) }
+let DMG_K = 1.5;
+function waveDmg(w) { return 1 + DMG_K * (.2 * (w - 1) + .012 * (w - 1) * (w - 1)) }
 function waveRate(w) { return 3.2 + .5 * w + .1 * w * w }
 function waveCap(w) { return Math.min(230, 26 + 12 * w + .5 * w * w) }
 
+function sigTier(l) { let t = 0; for (let i = 1; i < 4; i++) if (l >= SIG_LV[i]) t = i; return t }
 function mkW(id, tier) { return { id, tier, evo: tier === 3, t: rr(.1, .5), st: {}, ph: 0 } }
 function newRun(heroId, stageIdx, diff, avatarId, pool, startW) {
   const H = HEROES[heroId], ST = STAGES[stageIdx];
@@ -22,14 +24,14 @@ function newRun(heroId, stageIdx, diff, avatarId, pool, startW) {
     t: 0, wt: 0, wave: 1, waveT: WAVE_T[0], hero: heroId, H, stageIdx, ST, diff, D: DIFFS[diff], avatar: avatarId || 'bo', pool: pool || W_KEYS,
     px: 0, py: 0, face: 1, moving: false, aim: 0, input: { x: 0, y: 0 },
     hp: H.hp, mhp: H.hp, lvl: 1, xp: 0, need: xpNeed(1), gold: 0, kills: 0, inv: 0,
-    weapons: [], items: {}, itemN: 0, up: {}, hpB: 0, harvB: 0, attr: null, S: null, syn: {}, synC: {}, synN: 0, slots: 6,
+    weapons: [], sig: { tier: 0, t: .4, n: 0, atk: 0, face: 1, aim: 0, st: {} }, sigNew: 0, gemC: 0, gemT: -9, items: {}, itemN: 0, up: {}, hpB: 0, harvB: 0, attr: null, S: null, syn: {}, synC: {}, synN: 0, slots: 6,
     enemies: [], shots: [], zones: [], minions: [], gems: [], picks: [], eb: [], ez: [], booms: [], marks: [],
     bolts: [], parts: [], texts: [], decals: [], rings: [], slashes: [],
     boss: null, spawnAcc: 0, eliteQ: [], evAt: -1, dotT: 0, synT: { thunder: 3, wind: 4 }, itT: { jw: 2.5, qn: 5 }, sid: 1, dropP: 1, waveCrates: 0,
     ult: { c: 0, need: 80, on: 0, uses: 0, st: {} }, leechB: 10,
     crateQ: [], crate: null, pend: 0, choices: null, shop: null, rerollN: 0, upRe: 0, freeRe: 0,
     revUsed: false, nvwaUsed: false, dmgBy: {}, state: 'play', endT: 0, finalDead: false, nofx: false,
-    run: { kills: 0, wave: 0, lvl: 1, bossKills: 0, passKills: 0, cleanBoss: 0, maxSyn: 0, maxTier: 0, gods: 0, maxCrit: 0, maxGold: 0, goldTot: 0, maxHp: 0, maxSpd: 0, items: 0, same: 0, time: 0, win: false, seen: {} },
+    run: { kills: 0, wave: 0, lvl: 1, bossKills: 0, passKills: 0, cleanBoss: 0, maxSyn: 0, maxTier: 0, gods: 0, maxCrit: 0, maxGold: 0, goldTot: 0, maxHp: 0, maxSpd: 0, items: 0, same: 0, sig: 0, time: 0, win: false, seen: {} },
   };
   const sw = startW && WEAPONS[startW] ? startW : H.start.find(id => G.pool.includes(id)) || G.pool[0];
   G.startW = sw;
@@ -46,13 +48,14 @@ function recalc() {
   for (const id in it) { const n = it[id], m = ITEMS[id].m; for (const k in m) A[k] += m[k] * n }
   const c = {}; for (const k of SYN_KEYS) c[k] = 0; const seen = {}; let gods = 0, same = 0; G.dkEvo = G.chEvo = false;
   for (const w of G.weapons) { const W = WEAPONS[w.id]; c[W.el]++; c[W.form]++; w.ph = (seen[w.id] || 0) * 2.399; seen[w.id] = (seen[w.id] || 0) + 1; same = Math.max(same, seen[w.id]); if (w.tier === 3) { gods++; if (w.id === 'xuanwu') A.armor += 5; if (w.id === 'dangkang') G.dkEvo = true; if (w.id === 'chenghuang') G.chEvo = true } }
+  c[H.sig.form]++; if (ELS[H.sig.el]) c[H.sig.el]++;
   const syn = {}; let n = 0, mt = 0; for (const k in c) { syn[k] = c[k] >= 6 ? 3 : c[k] >= 4 ? 2 : c[k] >= 2 ? 1 : 0; if (syn[k]) n++; mt = Math.max(mt, syn[k]) }
   G.syn = syn; G.synC = c; G.synN = n;
   if (syn.wind >= 1) A.spd += 10; if (syn.earth >= 1) A.armor += 3; if (syn.odd >= 1) A.luck += 20; if (syn.odd >= 2) A.harvest += 12; if (syn.odd >= 3) { A.wu += 6; A.she += 6; A.fa += 6; A.yu += 6 }
   A.harvest += G.harvB;
   A.mhp = Math.max(10, Math.round(H.hp + (G.lvl - 1) * 3 + G.hpB + A.mhp));
   const S = {
-    dmg: Math.max(.1, 1 + A.dmg / 100), cd: 100 / (100 + Math.max(-60, A.aspd)), area: Math.max(.5, 1 + A.range / 100), spd: H.spd * Math.max(.4, 1 + A.spd / 100), magnet: 38 * (1 + .8 * (it.cishi || 0)),
+    dmg: Math.max(.1, 1 + A.dmg / 100), cd: 100 / (100 + Math.max(-60, A.aspd)), area: Math.max(.5, 1 + A.range / 100), spd: H.spd * Math.max(.4, 1 + A.spd / 100), magnet: 54 * (1 + .8 * (it.cishi || 0)),
     armorK: A.armor >= 0 ? 15 / (15 + A.armor) : (15 - 2 * A.armor) / (15 - A.armor), dodge: Math.min(G.hero === 'change' ? 75 : 60, Math.max(0, A.dodge)) / 100,
     crit: Math.max(0, A.crit) / 100, critMul: G.hero === 'xiwangmu' ? 2.6 : 2, regen: Math.max(0, A.regen) * .25, leech: Math.max(0, A.leech) / 100, luck: A.luck,
     el: { fire: 1, thunder: 1, poison: 1, wind: 1, ice: 1, earth: 1, odd: 1, phys: 1 }, fm: { proj: 1, orbit: 1, summon: 1, zone: 1 },
@@ -99,6 +102,7 @@ function hurt(e, d, src, o) {
   e.hp -= d; e.flash = .1; G.dmgBy[src] = (G.dmgBy[src] || 0) + d;
   if (S.leech > 0 && !dot && G.leechB >= 2 && G.hp < G.mhp && rnd() < S.leech) { G.leechB -= 2; heal(2) }
   if (!dot || d > 30) fxText(e, d, crit);
+  if (src === 'sig' && !dot && !G.nofx) fxPart('spark', e.x, e.y - 2, crit ? 4 : 2, crit ? '#ffd24a' : '#fff3c8', 80);
   if (e.hp <= 0) kill(e, src);
   return d;
 }
@@ -109,7 +113,7 @@ function stun(e, t) { if (!e.boss && t > e.stun) e.stun = e.elite ? t * .4 : t }
 function slow(e, f, t) { f = Math.min(.85, f + G.S.slowB); if (e.boss) f *= .4; if (f >= e.slowF || e.slowT <= 0) { e.slowF = f; e.slowT = t } }
 function freeze(e, t) { if (e.boss) { slow(e, .7, t); return } if (e.elite) t *= .4; if (t > e.frz) e.frz = t; if (t > e.stun) e.stun = t }
 // 一下子打一圈
-function boom(x, y, r, d, src, el, o) { forNear(x, y, r, e => { hurt(e, d, src, { el }); if (e.dead) return; if (o) { if (o.burn) burn(e, o.burn, src); if (o.psn) poison(e, o.psn, src, o.pmax || 5); if (o.kb) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; knock(e, dx / l, dy / l, o.kb) } if (o.stun) stun(e, o.stun); if (o.slow) slow(e, o.slow, o.slowT || 1.2); if (o.frz) freeze(e, o.frz); if (o.plague) e.plague = 1.5 } }) }
+function boom(x, y, r, d, src, el, o) { forNear(x, y, r, e => { hurt(e, d, src, { el }); if (e.dead) return; if (o) { if (o.burn) burn(e, o.burn, src); if (o.psn) poison(e, o.psn, src, o.pmax || 5); if (o.kb) { const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; knock(e, dx / l, dy / l, o.kb) } if (o.stun) stun(e, o.stun); if (o.slow) slow(e, o.slow, o.slowT || 1.2); if (o.frz) freeze(e, o.frz); if (o.vul) { e.vul = 3; if (e.vulF < o.vul) e.vulF = o.vul } if (o.plague) e.plague = 1.5 } }) }
 
 function kill(e, src) {
   e.dead = true; G.kills++; G.run.kills = G.kills; const T = e.T, S = G.S, w = G.wave, u = G.ult;
@@ -120,13 +124,13 @@ function kill(e, src) {
   if (G.syn.poison >= 2 && e.psn > 0) { const st = e.psn, pd = e.psnD, ps = e.psnS; forNear(e.x, e.y, 50, o => { if (o !== e) poison(o, pd, ps, 5, Math.ceil(st / 2)) }); fxRing(e.x, e.y, 8, 50, '#4f8f4a', .3, 2) }
   if (e.plague > 0 && G.plagueD) G.booms.push({ x: e.x, y: e.y, r: G.plagueR, d: G.plagueD, src: 'qizhong', el: 'poison', t: .12, plague: 1, psn: G.plagueD * .15, k: 'poison' });
   if (G.syn.ice >= 3 && (e.frz > 0 || e.slowT > 0)) G.booms.push({ x: e.x, y: e.y, r: 46, d: (6 + w * 2.5) * S.dmg * S.el.ice, src: 'syn_ice', el: 'ice', t: .08, k: 'ice', slow: .5 });
-  const eh = G.items.ehuo; if (eh && !e.boss && rnd() < 1 - Math.pow(.8, eh)) G.booms.push({ x: e.x, y: e.y, r: 40, d: (8 + w * 3) * S.dmg, src: 'ehuo', el: 'fire', t: .1, k: 'fire' });
+  const eh = G.items.ehuo; if (eh && !e.boss && rnd() < 1 - Math.pow(.8, eh)) G.booms.push({ x: e.x, y: e.y, r: 36, d: (6 + w * 2) * S.dmg, src: 'ehuo', el: 'fire', t: .1, k: 'fire' });
   if (T.split && G.enemies.length < 260) for (let i = 0; i < 3; i++) spawnEnemy(T.split, e.x + rr(-10, 10), e.y + rr(-10, 10));
   if (src === 'chenghuang' && G.chEvo) { G.chK = (G.chK || 0) + 1; if (G.chK >= 10) { G.chK = 0; heal(2) } }
   // 掉落
   if (e.boss) bossDown(e);
   else {
-    let v = e.xp; if (G.hero === 'rushou' && rnd() < .3) v++; if (src === 'dangkang' && G.dkEvo) v++;
+    let v = e.xp; if (G.hero === 'rushou' && rnd() < .3) v++; if (src === 'dangkang' && G.dkEvo) v++; if (src === 'sig' && G.hero === 'rushou' && rnd() < (G.sig.tier === 3 ? 1 : .4)) v++;
     if (e.elite) { for (let i = 0; i < 6; i++) dropGem(e.x + rr(-16, 16), e.y + rr(-16, 16), 2 + Math.floor(w / 5)); G.picks.push({ k: 'chest', x: e.x, y: e.y, t: 0, n: 1 }) }
     else {
       if (rnd() < G.dropP) dropGem(e.x, e.y, v);
@@ -134,14 +138,14 @@ function kill(e, src) {
     }
   }
   G.run.seen[e.id] = (G.run.seen[e.id] || 0) + 1;
-  if (!G.nofx) { fxPart('ink', e.x, e.y, e.elite ? 12 : e.boss ? 40 : 4, '#1c1915', e.elite ? 150 : 100); fxDecal(e.x, e.y, e.r * (e.elite ? 2.2 : 1.3), 0); HOOK.sfx(e.boss ? 'bossdie' : e.elite ? 'elite' : 'kill') }
+  if (!G.nofx) { fxPart('ink', e.x, e.y, e.elite ? 14 : e.boss ? 40 : 6, '#1c1915', e.elite ? 160 : 120); fxDecal(e.x, e.y, e.r * (e.elite ? 2.2 : 1.3), 0); HOOK.sfx(e.boss ? 'bossdie' : e.elite ? 'elite' : 'kill') }
 }
 function dropGem(x, y, v) { if (G.gems.length > 280) { const g = G.gems[Math.floor(rnd() * G.gems.length)]; g.v += v; return } G.gems.push({ x: clamp(x + rr(-4, 4), -ARENA.hw + 6, ARENA.hw - 6), y: clamp(y + rr(-4, 4), -ARENA.hh + 6, ARENA.hh - 6), v, pull: false, t: 0 }) }
 // 魂玉：既是钱也是经验
 function addMat(v) {
   G.gold += v; G.run.goldTot += v; G.xp += v; let up = false;
   while (G.xp >= G.need) { G.xp -= G.need; G.lvl++; G.need = xpNeed(G.lvl); G.pend++; G.run.lvl = G.lvl; up = true }
-  if (up) { recalc(); if (G.state === 'play') { HOOK.sfx('level'); fxWord(G.px, G.py - 22, '升级', '#c39a3a'); fxRing(G.px, G.py, 6, 44, '#c39a3a', .4, 3) } }
+  if (up) { const nt = sigTier(G.lvl), sg = G.sig; if (nt > sg.tier) { sg.tier = nt; sg.st = {}; G.sigNew = nt; G.run.sig = nt; if (G.state === 'play') { HOOK.banner(nt === 3 ? '本命觉醒 · ' + G.H.sig.evo.n : G.H.sig.n + ' · 升到' + TIERS[nt] + '阶', 1); HOOK.sfx('evo') } } recalc(); if (G.state === 'play') { HOOK.sfx('level'); fxWord(G.px, G.py - 22, '升级', '#c39a3a'); fxRing(G.px, G.py, 6, 44, '#c39a3a', .4, 3) } }
 }
 
 function hurtPlayer(d, from) {
@@ -150,7 +154,8 @@ function hurtPlayer(d, from) {
   if (S.dodge > 0 && rnd() < S.dodge) { G.inv = .35; fxWord(G.px, G.py - 20, '闪', '#3f9a98'); HOOK.sfx('dodge'); return }
   d = Math.max(1, Math.round(d * S.armorK * S.takeMul * (G.enrage || 1))); G.hp -= d; G.inv = .5;
   { const k = from ? (from.boss ? 'B:' + from.id : from.fb ? 'b:' + (from.kind || 'zone') : from.id ? (from.elite ? 'E:' : '') + from.id : from.kind || '?') : '?'; G.hitBy = G.hitBy || {}; G.hitBy[k] = (G.hitBy[k] || 0) + d; G.lastHit = k }
-  HOOK.shake(6); HOOK.sfx('hurt'); if (G.boss && from && (from.boss || from.fb)) G.boss.hitP = true;
+  HOOK.shake(9); HOOK.sfx('hurt'); if (G.boss && from && (from.boss || from.fb)) G.boss.hitP = true;
+  forNear(G.px, G.py, 38, e => { if (!e.boss) { const dx = e.x - G.px, dy = e.y - G.py, l = Math.hypot(dx, dy) || 1; knock(e, dx / l, dy / l, 150) } }); fxRing(G.px, G.py, 8, 44, '#b3392b', .25, 3);
   if (!G.nofx) { fxPart('ink', G.px, G.py, 6, '#b3392b', 120); fxWord(G.px, G.py - 20, '-' + d, '#b3392b') }
   const w = G.wave;
   if (G.syn.earth >= 2) { boom(G.px, G.py, 80, (10 + w * 3) * S.dmg * S.el.earth, 'syn_earth', 'earth', { kb: 260, stun: .4 }); fxRing(G.px, G.py, 10, 80, '#9a7a3a', .35, 4) }
@@ -166,7 +171,7 @@ function hurtPlayer(d, from) {
 function beginWave() {
   const w = G.wave; G.wt = 0; G.waveT = WAVE_T[w - 1]; G.px = 0; G.py = 0; G.input.x = G.input.y = 0; G.inv = 1; G.nvwaUsed = false; G.waveCrates = 0; G.endT = 0;
   G.spawnAcc = 7; G.dropP = clamp(1.05 - .065 * w, .17, 1); G.boss = null;
-  for (const x of G.weapons) { x.st = {}; x.t = rr(.1, .5) }
+  for (const x of G.weapons) { x.st = {}; x.t = rr(.1, .5) } G.sig.st = {}; G.sig.t = .35; G.sig.atk = 0;
   if (G.items.ditaiqi) { for (let i = 0; i < 3 * G.items.ditaiqi; i++) { const k = pick(['dmg', 'wu', 'she', 'fa', 'yu', 'aspd', 'crit', 'armor', 'spd', 'range']); G.up[k] = (G.up[k] || 0) + 2 } }
   recalc(); G.hp = G.mhp;
   G.eliteQ = []; G.evAt = -1; const bi = BOSS_W[w];
@@ -283,7 +288,7 @@ function updGems(dt, fast) {
     if (!g.pull && d2 < mr2) g.pull = true;
     if (g.pull) { g.t += dt; const d = Math.sqrt(d2) || 1, v = (fast ? 520 : 260) + g.t * 900; g.x += dx / d * v * dt; g.y += dy / d * v * dt; if (d < 14 || v * dt > d) { got += g.v; gs[i] = gs[gs.length - 1]; gs.pop() } }
   }
-  if (got) { addMat(got); HOOK.sfx('gem') }
+  if (got) { addMat(got); G.gemC = G.t - G.gemT < .45 ? Math.min(14, G.gemC + 1) : 0; G.gemT = G.t; HOOK.sfx('gem', G.gemC) }
   const ps = G.picks;
   for (let i = ps.length - 1; i >= 0; i--) {
     const p = ps[i]; if (!p) continue; p.t += dt; let d2 = dist2(p.x, p.y, px, py);
@@ -313,7 +318,7 @@ function update(dt) {
   updPlayer(dt); updWeapons(dt); updShots(dt); updZones(dt); updMinions(dt);
   director(dt); updEnemies(dt); updEnemyShots(dt);
   // 排队的连锁爆炸
-  const bs = G.booms; for (let i = bs.length - 1; i >= 0; i--) { const b = bs[i]; b.t -= dt; if (b.t <= 0) { bs.splice(i, 1); boom(b.x, b.y, b.r, b.d, b.src, b.el, b); const col = b.k === 'fire' ? '#e0752d' : b.k === 'ice' ? '#8ac4e0' : b.k === 'earth' ? '#9a7a3a' : '#4f8f4a'; fxRing(b.x, b.y, 6, b.r, col, .28, 3); if (b.k === 'fire') fxPart('fire', b.x, b.y, 4, '#e0752d', 110) } } if (bs.length > 80) bs.length = 80;
+  const bs = G.booms; for (let i = bs.length - 1; i >= 0; i--) { const b = bs[i]; b.t -= dt; if (b.t <= 0) { bs.splice(i, 1); boom(b.x, b.y, b.r, b.d, b.src, b.el, b); const col = b.k === 'fire' ? '#e0752d' : b.k === 'ice' ? '#8ac4e0' : b.k === 'earth' ? '#9a7a3a' : b.k === 'gold' ? '#c39a3a' : '#4f8f4a'; fxRing(b.x, b.y, 6, b.r, col, .28, 3); if (b.k === 'fire') fxPart('fire', b.x, b.y, 4, '#e0752d', 110) } } if (bs.length > 80) bs.length = 80;
   // 灼烧 / 中毒
   G.dotT -= dt; if (G.dotT <= 0) { G.dotT = .3; for (let i = 0; i < es.length; i++) { const e = es[i]; if (e.dead) continue; if (e.burn > 0) { e.burn -= .3; hurt(e, e.burnD * .3, e.burnS, { dot: 1 }); if (e.burn <= 0) e.burnD = 0 } if (e.psnT > 0 && !e.dead) { e.psnT -= .3; hurt(e, e.psnD * e.psn * .3, e.psnS, { dot: 1 }); if (e.psnT <= 0) { e.psn = 0; e.psnD = 0 } } if (e.plague > 0) e.plague -= .3; if (e.vul > 0) e.vul -= .3 } }
   // 羁绊定时

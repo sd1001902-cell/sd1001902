@@ -1,6 +1,6 @@
 /* ================= 预先画好的小图：妖物几帧、招式特效、掉落、地面 ================= */
 const SS = 3.2;                          // 小图每个世界单位多少像素
-const SPR = { mon: {}, fx: {}, pick: {}, gem: [], decal: [], ground: {}, decor: {}, wicon: {}, iicon: {}, sicon: {}, eb: {} };
+const SPR = { mon: {}, fx: {}, pick: {}, gem: [], decal: [], ground: {}, decor: {}, wicon: {}, iicon: {}, sicon: {}, gicon: {}, eb: {} };
 function mkCv(w, h) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h)); return cv }
 // 画一张小图：w,h 是世界单位，原点在正中
 function bake(w, h, fn, ss = SS) { const cv = mkCv(w * ss, h * ss), g = cv.getContext('2d'); g.translate(w * ss / 2, h * ss / 2); g.scale(ss, ss); withCtx(g, fn); return { cv, w, h } }
@@ -65,6 +65,17 @@ function bakeAll() {
   F.km = [0, 1, 2, 3].map(i => bake(58, 50, () => WART.kaiming(i / 4 * TAU / 10)));
   F.dk = [0, 1, 2, 3].map(i => bake(54, 46, () => WART.dangkang(i / 4 * TAU / 10)));
   F.zw = bake(86, 50, () => { c.translate(8, 0); WART.zouwu(.16) });
+  F.heat = bake(128, 128, () => { c.fillStyle = rgrad(0, 0, 8, 62, [[0, 'rgba(255,200,110,0)'], [.5, 'rgba(240,150,60,.14)'], [.85, 'rgba(210,90,40,.42)'], [1, 'rgba(160,40,24,0)']]); c.beginPath(); c.arc(0, 0, 62, 0, TAU); c.fill(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; c.save(); c.rotate(a); tuft(52, 0, .5, 9, 4, 'rgba(255,190,90,.7)', .3); c.restore() } }, 2);
+  F.jw = [0, 1, 2, 3].map(i => bake(40, 36, () => { c.scale(.7, .7); mBird({ d: '#1c1915', m: '#3a2e26', bk: '#efe6d3', belly: '#efe6d3', crest: '#efe6d3', fs: 14 }, i / 4 * TAU / 14) }));
+  // —— 本命兵器 ——
+  F.sword = bake(36, 14, () => { glow(4, 0, 7, 'rgba(240,210,120,.45)'); poly([-6, -1.8, 12, -1.3, 16, 0, 12, 1.3, -6, 1.8], '#dfe6e6'); poly([-6, -1.8, 12, -1.3, 16, 0, -6, 0], '#ffffff'); c.fillStyle = GOLD; c.fillRect(-8.4, -4.4, 2.4, 8.8); c.fillStyle = '#7a1a14'; c.fillRect(-14.4, -1.4, 6, 2.8) });
+  F.axe = bake(40, 40, () => { glow(0, 0, 14, 'rgba(240,210,120,.35)'); c.strokeStyle = '#6a4a2c'; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-11, 11); c.lineTo(6, -8); c.stroke(); c.fillStyle = '#e8c860'; c.beginPath(); c.moveTo(1, -12); c.quadraticCurveTo(17, -17, 15, 1); c.quadraticCurveTo(9, -4, 4, -2.6); c.closePath(); c.fill(); c.strokeStyle = '#8a6a18'; c.lineWidth = 1; c.stroke() });
+  F.sunarrow = bake(52, 22, () => { glow(8, 0, 11, 'rgba(255,190,80,.7)'); brushP(qPts(-24, 0, -4, -3, 22, 0, 10), W_LEAF(10), lgrad(-24, 0, 22, 0, [[0, 'rgba(200,69,45,0)'], [.5, '#f0a030'], [1, '#fff2c0']])); c.strokeStyle = '#fff8e0'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-10, 0); c.lineTo(20, 0); c.stroke(); poly([18, -4.4, 25, 0, 18, 4.4], '#fff8e0') });
+  F.moon = bake(40, 40, () => { glow(0, 0, 17, 'rgba(210,230,255,.55)'); c.fillStyle = rgrad(-3, -3, 1, 12, [[0, '#ffffff'], [.7, '#dfeaf6'], [1, '#9ab8d8']]); c.beginPath(); c.arc(0, 0, 10.5, 0, TAU); c.fill(); dot(3, -2, 3, 'rgba(120,150,190,.3)'); dot(-3.4, 3, 2, 'rgba(120,150,190,.3)') });
+  F.wave = bake(70, 110, () => { for (let k = 0; k < 3; k++) { const x = 14 - k * 13; brushP(cPts(x - 6, -44 + k * 6, x + 12, -20, x + 12, 20, x - 6, 44 - k * 6, 14), W_LEAF(9 - k * 2), k === 0 ? 'rgba(234,246,252,.92)' : k === 1 ? 'rgba(120,180,220,.75)' : 'rgba(60,120,170,.5)') } }, 2);
+  F.fireball = bake(28, 28, () => { glow(0, 0, 13, 'rgba(240,150,50,.6)'); dot(0, 0, 7, '#e0752d'); dot(-1, -1, 4, '#ffd070'); tuft(0, -5, -1.57, 7, 4, '#f0a030', .2) });
+  STONE5.forEach((col, i) => { F['s5_' + i] = bake(20, 20, () => { glow(0, 0, 9, i === 4 ? 'rgba(40,36,30,.5)' : col + '88'); poly([-5, 1, -3, -5, 3, -5.5, 6, -1, 4, 5, -2, 5.5], col); poly([-3, -5, 3, -5.5, 1, -1, -4, 0], 'rgba(255,255,255,.38)'); c.strokeStyle = 'rgba(20,16,12,.5)'; c.lineWidth = .6; c.beginPath(); c.moveTo(-5, 1); c.lineTo(-3, -5); c.lineTo(3, -5.5); c.lineTo(6, -1); c.lineTo(4, 5); c.lineTo(-2, 5.5); c.closePath(); c.stroke() }) });
+  for (const h in SGART) SPR.gicon[h] = bake(30, 30, () => SGART[h](), 3);
   for (const id in ITEMS) SPR.iicon[id] = bake(34, 34, () => { const ic = ITEMS[id].ic; IART[ic[0]](ic[1]) }, 3);
   for (const k in SART) SPR.sicon[k] = bake(28, 28, () => SART[k](), 3);
 }

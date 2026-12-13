@@ -150,6 +150,24 @@ const HEROES = {
 };
 const H_KEYS = Object.keys(HEROES);
 const H_START = ['houyi', 'xingtian', 'kuafu', 'shennong'];
+/* 本命兵器：人物自己出手，是输出的核心。阶位跟着等级走：1 级凡、5 级灵、10 级仙、15 级神（觉醒）；每升一级伤害再 +3%。
+   算一个形态（带属性的也算一个属性）凑羁绊。base 四阶基础伤害，sc 吃对应四系属性的系数。 */
+const SIG_LV = [1, 5, 10, 15], SIG_GROW = .03;
+const SIGS = {
+  houyi: { n: '彤弓', form: 'proj', el: 'phys', d: '朝最近的妖物连射，一箭穿两只', base: [22, 29, 37, 48], sc: 1.94, cd: [.6, .56, .52, .46], num: [1, 2, 2, 3], evo: { n: '射日', d: '每第四轮射出一支贯日箭，穿透一切，一路炸开' } },
+  xingtian: { n: '干戚', form: 'orbit', el: 'phys', d: '抡斧横劈身前一大片，把妖物劈退', base: [13, 17, 22, 29], sc: .86, cd: [.85, .8, .75, .68], rad: [62, 68, 74, 84], evo: { n: '舞干戚', d: '横劈变成整圈横扫；每第三下举盾一震，震晕周围' } },
+  kuafu: { n: '逐日', form: 'zone', el: 'fire', d: '跑过的地方留下灼热脚印；每隔几秒顿足一震', base: [7, 9, 12, 15], sc: .41, cd: [2.6, 2.4, 2.2, 1.8], rad: [56, 62, 68, 78], evo: { n: '弃杖成林', d: '脚印更大更久，顿足处燃起一片火林' } },
+  shennong: { n: '赭鞭', form: 'proj', el: 'poison', d: '赭鞭抽出一条线，抽到的妖物中毒', base: [30, 39, 51, 66], sc: 2.91, cd: [.75, .7, .66, .6], rad: [130, 142, 156, 180], evo: { n: '百草', d: '一鞭两响，第二鞭斜着再抽一道，毒叠得更高' } },
+  nvba: { n: '赤地', form: 'zone', el: 'fire', d: '周身一圈旱气灼烧靠近的妖物；每隔几秒往妖物最密处掷一团旱火', base: [6, 8, 10, 13], sc: .44, cd: [3, 2.7, 2.4, 2], rad: [58, 66, 74, 88], evo: { n: '赤地千里', d: '旱气铺得更远，旱火落处留下一片焦土' } },
+  jingwei: { n: '衔石', form: 'summon', el: 'earth', d: '唤来小鸟衔石往妖物头上砸，砸一片', base: [23, 30, 39, 51], sc: 1.81, cd: [1.15, 1.08, 1, .9], num: [2, 3, 3, 4], evo: { n: '填海', d: '每隔几秒落下一块巨石，砸晕一大片' } },
+  dayu: { n: '疏浚', form: 'zone', el: 'ice', d: '一耒掘开水渠，水浪冲向妖物最密处，冲退并冻慢', base: [10, 13, 17, 22], sc: .39, cd: [1.6, 1.5, 1.4, 1.25], rad: [40, 44, 48, 54], evo: { n: '定九州', d: '三道水浪齐发' } },
+  change: { n: '月轮', form: 'orbit', el: 'ice', d: '月轮绕身飞旋，碰到的妖物变慢；每隔几秒落下一道月华，冻住一片', base: [16, 21, 27, 35], sc: 1.26, cd: [4.2, 3.9, 3.6, 3], num: [1, 2, 2, 3], rad: [54, 56, 60, 66], evo: { n: '广寒', d: '月华更大、冻得更久' } },
+  huangdi: { n: '轩辕剑', form: 'proj', el: 'phys', d: '飞剑直刺妖物最密处，穿阵而过再飞回', base: [11, 14, 19, 24], sc: .59, cd: [1.1, 1.04, .98, .9], num: [1, 1, 2, 3], evo: { n: '万剑归宗', d: '飞剑折返的地方炸开一片剑气' } },
+  xiwangmu: { n: '厉爪', form: 'orbit', el: 'phys', d: '虎爪三连，撕向最近的妖物；暴击时迸出一圈爪风', base: [34, 44, 58, 75], sc: 3.45, cd: [.95, .9, .85, .78], rad: [60, 64, 68, 76], evo: { n: '司天之厉', d: '每隔几秒一声长啸，震晕周围，被啸到的妖物多挨三成打' } },
+  nvwa: { n: '五色石', form: 'zone', el: 'phys', d: '五色石轮番砸向妖物最密处：赤烧、黄晕、青毒、白冻、玄破甲', base: [21, 27, 36, 46], sc: 1.41, cd: [1.3, 1.22, 1.14, 1.02], rad: [34, 38, 42, 50], evo: { n: '补天', d: '每第三次五石齐落' } },
+  rushou: { n: '金钺', form: 'proj', el: 'phys', d: '掷出金钺，飞一圈回到手里；它砍死的妖物有四成多掉一颗魂玉', base: [34, 44, 58, 75], sc: 3.24, cd: [1.3, 1.22, 1.14, 1.02], num: [1, 1, 2, 2], evo: { n: '金神', d: '三柄金钺齐出，砍死的妖物必定多掉一颗' } },
+};
+for (const h in SIGS) HEROES[h].sig = SIGS[h];
 
 /* 化身：杀够妖物攒满，按一下变身 8 秒，期间无敌 */
 const AVATARS = {
@@ -223,11 +241,11 @@ const BOSSES = {
 
 /* 五座山。roster 按出场先后；bosses 是第 5 波、第 10 波路过的两只凶兽和第 15 波的山主 */
 const STAGES = [
-  { id: 'qingqiu', n: '青丘', sub: '南山经', d: '草木葱茏，狐鸣如婴。', roster: ['xingxing', 'guanguan', 'chiru', 'lushu', 'lei', 'xuangui'], bosses: ['gudiao', 'bifang', 'jiuweihu'], hp: 1, dm: .72, av: 'jiuwei' },
+  { id: 'qingqiu', n: '青丘', sub: '南山经', d: '草木葱茏，狐鸣如婴。', roster: ['xingxing', 'guanguan', 'chiru', 'lushu', 'lei', 'xuangui'], bosses: ['gudiao', 'bifang', 'jiuweihu'], hp: 1, dm: .68, av: 'jiuwei' },
   { id: 'guishan', n: '邽山', sub: '西山经', d: '乱石嶙峋，风里有獆狗声。', roster: ['xianyang', 'min', 'feiyi', 'tulou', 'haozhi', 'jiao'], bosses: ['zhuyan', 'taowu', 'qiongqiB'], hp: 1.25, dm: .95, av: 'qiongqi' },
-  { id: 'gouwu', n: '钩吾', sub: '北山经', d: '雪深三尺，有东西在雪下喘气。', roster: ['menghuai', 'ershu', 'changshe', 'zhujian', 'youyan', 'nafu'], bosses: ['zhuhuai', 'jiuying', 'taotieB'], hp: 1.42, dm: 1, av: 'taotie' },
-  { id: 'donghai', n: '东海', sub: '东山经', d: '潮退了，滩上全是眼睛。', roster: ['heluo', 'luoyu', 'zhuru', 'qiuyu', 'zhubie', 'heyu'], bosses: ['fei', 'kui', 'kunpengB'], hp: 2.1, dm: 1.3, av: 'kunpeng' },
-  { id: 'buzhou', n: '不周', sub: '大荒经', d: '天柱已折，天往西北倾。', roster: ['mafu', 'jiaochong', 'fuzhu', 'mingshe', 'juru', 'zaochi'], bosses: ['gonggong', 'chiyou', 'hundunB'], hp: 1.85, dm: 1.1, av: 'hundun' },
+  { id: 'gouwu', n: '钩吾', sub: '北山经', d: '雪深三尺，有东西在雪下喘气。', roster: ['menghuai', 'ershu', 'changshe', 'zhujian', 'youyan', 'nafu'], bosses: ['zhuhuai', 'jiuying', 'taotieB'], hp: 1.35, dm: .9, av: 'taotie' },
+  { id: 'donghai', n: '东海', sub: '东山经', d: '潮退了，滩上全是眼睛。', roster: ['heluo', 'luoyu', 'zhuru', 'qiuyu', 'zhubie', 'heyu'], bosses: ['fei', 'kui', 'kunpengB'], hp: 2.7, dm: 1.7, av: 'kunpeng' },
+  { id: 'buzhou', n: '不周', sub: '大荒经', d: '天柱已折，天往西北倾。', roster: ['mafu', 'jiaochong', 'fuzhu', 'mingshe', 'juru', 'zaochi'], bosses: ['gonggong', 'chiyou', 'hundunB'], hp: 1.65, dm: 1, av: 'hundun' },
 ];
 const DIFFS = [{ n: '寻常', hp: 1, dm: 1, sp: 1 }, { n: '凶', hp: 1.4, dm: 1.25, sp: 1.05 }, { n: '煞', hp: 1.9, dm: 1.45, sp: 1.1 }];
 
@@ -246,6 +264,7 @@ const FEATS = [
   { id: 'hp200', n: '寿二千岁', d: '一局里把生命上限堆到 200', rw: [['w', 'chenghuang']], chk: r => r.maxHp >= 200 },
   { id: 'spd40', n: '日行千里', d: '一局里把脚力堆到 +40%', rw: [['w', 'zouwu']], chk: r => r.maxSpd >= 40 },
   { id: 'syn3', n: '达于万物之情', d: '一局里同时凑出三个羁绊', rw: [['w', 'baize']], chk: r => r.maxSyn >= 3 },
+  { id: 'sig3', n: '人器合一', d: '一局里把本命兵器练到觉醒（升到 15 级）', rw: [], chk: r => r.sig >= 3 },
   { id: 'god1', n: '通神', d: '把一只契兽合到神阶', rw: [], chk: r => r.gods >= 1 },
   { id: 'god3', n: '三神', d: '一局里同时带三只神阶契兽', rw: [], chk: r => r.gods >= 3 },
   { id: 'syn6', n: '六合', d: '凑出任意一个六只的羁绊', rw: [], chk: r => r.maxTier >= 3 },

@@ -112,3 +112,19 @@ const SART = {
   luck() { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + .78; ell(Math.cos(a) * 4.6, Math.sin(a) * 4.6, 4.4, 3.4, '#3f8f4a', a) } stroke2(0, 0, 3, 6, 5, 10, 1.4, .8, '#2a5a2a') },
   harvest() { poly([0, -9, 6, 0, 0, 9, -6, 0], '#2f8f8a'); poly([0, -9, 6, 0, 0, 0], '#bff0e6') },
 };
+
+/* 十二件本命兵器的小图标 */
+const SGART = {
+  houyi() { c.strokeStyle = '#8a5a2c'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.arc(-4, 0, 10, -1.15, 1.15); c.stroke(); c.strokeStyle = 'rgba(60,40,30,.8)'; c.lineWidth = .7; c.beginPath(); c.moveTo(.2, -9.2); c.lineTo(-3, 0); c.lineTo(.2, 9.2); c.stroke(); c.strokeStyle = '#3a2a1c'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-6, 0); c.lineTo(9, 0); c.stroke(); poly([8, -2.6, 12.5, 0, 8, 2.6], '#b3392b') },
+  xingtian() { ell(-4, 3, 6, 7.4, '#3a1810'); c.strokeStyle = GOLD; c.lineWidth = 1; c.beginPath(); c.ellipse(-4, 3, 4.4, 5.8, 0, 0, TAU); c.stroke(); dot(-4, 3, 1.5, RED); c.strokeStyle = '#6a4a2c'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(1, 10); c.lineTo(7, -8); c.stroke(); c.fillStyle = '#b9c0c0'; c.beginPath(); c.moveTo(4.4, -5); c.quadraticCurveTo(14, -7, 12, -13.5); c.quadraticCurveTo(7.4, -11.5, 5.6, -8.4); c.closePath(); c.fill() },
+  kuafu() { c.save(); c.translate(2, -4); sunDisc(5.6); c.restore(); for (const [x, y] of [[-6, 6], [3, 9]]) { ell(x, y, 2.8, 4, '#7a2a18', .3); for (let k = 0; k < 3; k++) dot(x - 2.4 + k * 2.2, y - 5.2, .9, '#7a2a18') } },
+  shennong() { brushP(cPts(-9, 8, -2, -9, 6, 6, 11, -8, 14), W_TAPER(2.6, .6), '#a8402d'); stroke2(-9, 8, -10, 10, -11, 12, 3.2, 2.6, '#6a4a2c'); for (const [x, y] of [[1, -3], [8, 1]]) brushP(qPts(x, y, x + 2, y - 4, x + 5, y - 5, 5), W_LEAF(2.8), '#4f8f4a') },
+  nvba() { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; tuft(Math.cos(a) * 7.6, Math.sin(a) * 7.6, a, 5, 2.4, '#e0752d', .2) } sunDisc(6.4) },
+  jingwei() { c.save(); c.translate(-3, -3); c.scale(.6, .6); mBird({ d: '#1c1915', m: '#3a2e26', bk: '#efe6d3', belly: '#efe6d3', crest: '#efe6d3', fs: 14 }, .2); c.restore(); poly([2, 8, 4, 4.4, 8, 4, 10.4, 8, 7, 11.4, 3, 11], '#5a4a3a'); poly([4, 4.4, 8, 4, 6, 7.4], '#8a7a66') },
+  dayu() { c.strokeStyle = '#6a4a2c'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-8, -10); c.lineTo(1, 5); c.stroke(); poly([-2, 4, 4, 2, 6, 10, 1, 11.4], '#b9c0c0'); for (let k = 0; k < 2; k++) brushP(qPts(-1 + k * 4, -6 + k * 5, 6 + k * 3, -10 + k * 5, 12, -3 + k * 5, 6), W_LEAF(2.8), k ? 'rgba(60,120,170,.85)' : '#8ac4e0') },
+  change() { glow(0, 0, 13, 'rgba(210,230,255,.6)'); c.fillStyle = '#eef4fb'; c.beginPath(); c.arc(0, 0, 9.4, .7, 5.6); c.arc(4.4, 0, 7.6, 5.05, 1.24, true); c.closePath(); c.fill(); c.strokeStyle = '#9ab8d8'; c.lineWidth = .8; c.stroke(); dot(8, -7, 1, '#ffffff'); dot(9.5, 5, .7, '#ffffff') },
+  huangdi() { glow(3, -5, 8, 'rgba(240,210,120,.35)'); c.save(); c.rotate(.75); poly([-1.9, 6, -1.5, -10, 0, -13.4, 1.5, -10, 1.9, 6], '#dfe6e6'); poly([-1.9, 6, -1.5, -10, 0, -13.4, 0, 6], '#ffffff'); c.fillStyle = GOLD; c.fillRect(-5, 6, 10, 2.2); c.fillStyle = '#7a1a14'; c.fillRect(-1.4, 8.2, 2.8, 5); c.restore() },
+  xiwangmu() { for (let k = 0; k < 3; k++) brushP(qPts(-9 + k * 5.4, -9, -5 + k * 5.4, 0, -6 + k * 5.4, 9.5, 7), W_LEAF(3.4), k === 1 ? '#c8452d' : '#7a1a14') },
+  nvwa() { [[0, -6.4], [-6.2, -1.4], [6.2, -1.4], [-3.8, 6], [3.8, 6]].forEach(([x, y], i) => { dot(x, y, 3.7, STONE5[i]); c.strokeStyle = 'rgba(20,16,12,.45)'; c.lineWidth = .6; c.beginPath(); c.arc(x, y, 3.7, 0, TAU); c.stroke(); dot(x - 1, y - 1, 1.1, 'rgba(255,255,255,.5)') }) },
+  rushou() { c.strokeStyle = '#6a4a2c'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-6, 11); c.lineTo(2, -10); c.stroke(); c.fillStyle = '#e8c860'; c.beginPath(); c.moveTo(0, -8.4); c.quadraticCurveTo(13.4, -12.4, 12, 2.4); c.quadraticCurveTo(6, -3, 1.6, -3); c.closePath(); c.fill(); c.strokeStyle = '#8a6a18'; c.lineWidth = .9; c.stroke() },
+};

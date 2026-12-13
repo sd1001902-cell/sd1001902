@@ -1,35 +1,46 @@
 /* ================= 启动、主循环、操作 ================= */
 let RUNNING = false, LASTT = 0;
 const STG_MUS = ['s1', 's2', 's3', 's4', 's5'];
-HOOK.sfx = n => { if (n === 'hurt') HITFLASH = 1; sfx(n) };
+HOOK.sfx = (n, a) => { if (n === 'hurt') HITFLASH = 1; sfx(n, a) };
 HOOK.shake = n => { SHAKE = Math.max(SHAKE, n * DPR * 1.3) };
 const JUICE = { slow: 0 };            // 慢镜头：首领倒下、觉醒、化身的一瞬
-HOOK.banner = (t, k) => { if (!RUNNING || (G.state !== 'play' && G.state !== 'waveEnd')) { if (k === 1 && G && G.state === 'shop') toast(t); return } if (k === 1) JUICE.slow = Math.max(JUICE.slow, .45); else if (k === 2) JUICE.slow = Math.max(JUICE.slow, .3); banner(t, k) };
+HOOK.banner = (t, k) => { if (!RUNNING || (G.state !== 'play' && G.state !== 'waveEnd')) { if (k === 1 && G && G.state === 'shop') toast(t); return } if (k === 2) JUICE.slow = Math.max(JUICE.slow, G.state === 'waveEnd' ? .3 : .12); banner(t, k) };
 HOOK.onStep = onStep;
 HOOK.onWarn = i => musPre(i === 2 ? 'final' : 'boss');
 HOOK.onEnd = win => setTimeout(() => showResult(win), win ? 500 : 900);
-HOOK.onBoss = (b, alive) => { if (alive) musGo(b.final ? 'final' : 'boss'); else { JUICE.slow = b.final ? 1.5 : b.dead ? .8 : 0; if (!b.final) musGo(STG_MUS[G.stageIdx]) } };
+HOOK.onBoss = (b, alive) => { if (alive) musGo(b.final ? 'final' : 'boss'); else { JUICE.slow = b.final ? 1.5 : b.dead ? .45 : 0; if (!b.final) musGo(STG_MUS[G.stageIdx]) } };
 HOOK.onWave = w => { if (!RUNNING) return; scr(''); popsOff(); $('#hud').classList.remove('hide'); resizeCanvas(); hudUpdate(); if (w > 1) banner('第' + cnNum(w) + '波', 3); if (!G.boss && BOSS_W[w] === undefined) musGo(STG_MUS[G.stageIdx]) };
 function startRun(hero, stage, diff, av, sw) {
   sndInit(); RUNNING = false; newRun(hero, stage, diff, av, SV.beasts.slice(), sw); const ST = STAGES[stage]; bakeGround(ST.id); for (const id of ST.roster) { bakeMonster(id); if (ENEMIES[id].split) bakeMonster(ENEMIES[id].split) } for (const b of BOSSES[ST.bosses[2]].pats) if (b[0] === 'summon') bakeMonster(b[1].type);
   scr(''); popsOff(); $('#hud').classList.remove('hide'); MENU.prep = false; RUNNING = true; JUICE.slow = 0; resizeCanvas(); hudReset(); hudUpdate(); musGo(STG_MUS[stage]); musPre('boss'); banner(ST.n + ' · ' + ST.sub, 3); setTimeout(() => { if (G && G.wave === 1 && G.state === 'play') banner('撑过十五波，诛杀山主', 0) }, 2300);
 }
-/* 摇杆：屏幕上任意位置按住拖 */
-const JOY = { on: false, id: -1, ox: 0, oy: 0 }, KEYS = {};
-function joyStart(e) { if (!RUNNING || !G || G.state !== 'play' || JOY.on) return; sndInit(); const r = $('#app').getBoundingClientRect(); JOY.on = true; JOY.id = e.pointerId; JOY.ox = e.clientX - r.left; JOY.oy = e.clientY - r.top; const j = $('#joy'); j.style.display = 'block'; j.style.left = JOY.ox + 'px'; j.style.top = JOY.oy + 'px'; j.firstElementChild.style.transform = ''; try { CV.setPointerCapture(e.pointerId) } catch (er) { } }
-function joyMove(e) { if (!JOY.on || e.pointerId !== JOY.id || !G) return; const r = $('#app').getBoundingClientRect(), R = 44; let dx = e.clientX - r.left - JOY.ox, dy = e.clientY - r.top - JOY.oy; const l = Math.hypot(dx, dy); if (l > R * 1.5) { const k = (l - R * 1.5) / l; JOY.ox += dx * k; JOY.oy += dy * k; dx -= dx * k; dy -= dy * k; const j = $('#joy'); j.style.left = JOY.ox + 'px'; j.style.top = JOY.oy + 'px' } const l2 = Math.hypot(dx, dy), m = Math.min(1, l2 / R); if (l2 > 4) { G.input.x = dx / l2 * m; G.input.y = dy / l2 * m } else { G.input.x = 0; G.input.y = 0 } const kx = l2 > R ? dx / l2 * R : dx, ky = l2 > R ? dy / l2 * R : dy; $('#joy').firstElementChild.style.transform = `translate(${kx}px,${ky}px)` }
+/* 摇杆：屏幕上任意位置按住拖。推出一点点就是全速；底座紧跟手指，掉头只要回拉一小段；后按的手指说了算 */
+const JOY = { on: false, id: -1, ox: 0, oy: 0, rx: 0, ry: 0, kx: 0, ky: 0, dirty: false }, KEYS = {}, JR = 26, JDEAD = 5;
+function joyStart(e) {
+  if (!RUNNING || !G || G.state !== 'play') return; sndInit(); const r = $('#app').getBoundingClientRect();
+  JOY.on = true; JOY.id = e.pointerId; JOY.rx = r.left; JOY.ry = r.top; JOY.ox = e.clientX - r.left; JOY.oy = e.clientY - r.top; JOY.kx = JOY.ky = 0; JOY.dirty = true;
+  $('#joy').style.display = 'block'; try { CV.setPointerCapture(e.pointerId) } catch (er) { }
+}
+function joyMove(e) {
+  if (!JOY.on || e.pointerId !== JOY.id || !G) return;
+  let dx = e.clientX - JOY.rx - JOY.ox, dy = e.clientY - JOY.ry - JOY.oy; const l = Math.hypot(dx, dy);
+  if (l > JR) { const k = (l - JR) / l; JOY.ox += dx * k; JOY.oy += dy * k; dx -= dx * k; dy -= dy * k }
+  const l2 = Math.hypot(dx, dy); if (G.state === 'play') { if (l2 > JDEAD) { G.input.x = dx / l2; G.input.y = dy / l2 } else { G.input.x = 0; G.input.y = 0 } }
+  JOY.kx = dx; JOY.ky = dy; JOY.dirty = true;
+}
 function joyEnd(e) { if (e && e.pointerId !== JOY.id) return; JOY.on = false; if (G) { G.input.x = 0; G.input.y = 0 } $('#joy').style.display = 'none' }
+function joyDraw() { JOY.dirty = false; const j = $('#joy'); j.style.transform = `translate(${JOY.ox}px,${JOY.oy}px)`; j.firstElementChild.style.transform = `translate(${JOY.kx}px,${JOY.ky}px)` }
 function keyInput() { const x = (KEYS.d || KEYS.arrowright ? 1 : 0) - (KEYS.a || KEYS.arrowleft ? 1 : 0), y = (KEYS.s || KEYS.arrowdown ? 1 : 0) - (KEYS.w || KEYS.arrowup ? 1 : 0); if (!JOY.on && G && G.state === 'play') { const l = Math.hypot(x, y) || 1; G.input.x = x / l; G.input.y = y / l } }
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (now - LASTT) / 1000); LASTT = now;
+  requestAnimationFrame(frame); const dt = Math.min(.05, (now - LASTT) / 1000); LASTT = now; if (JOY.dirty) joyDraw();
   if (RUNNING && G && G.state === 'play' && dt < .05) { PERF.ema += (dt * 1000 - PERF.ema) * .03; if (PERF.ema > 27) { if (++PERF.bad > 150 && PERF.q < 2) { PERF.q++; PERF.bad = 0; PERF.ema = 16; OPT.fxLow = true; resizeCanvas() } } else PERF.bad = Math.max(0, PERF.bad - 2) }
   if (RUNNING && G) { const live = s => s === 'play' || s === 'waveEnd'; if (live(G.state)) { let rem = dt; if (JUICE.slow > 0) { JUICE.slow -= dt; rem *= .28 } while (rem > 1e-4) { const st = Math.min(rem, 1 / 45); update(st); rem -= st; if (!live(G.state)) break } if (live(G.state)) hudUpdate() } if (G.state !== 'shop') render(now) }
   else if (MENU.prep) drawHeroPreview(now);
 }
 function boot() {
   CV = $('#cv'); CX = CV.getContext('2d'); saveLoad(); bakeAll(); $('#app').style.setProperty('--gem', 'url(' + gemIcon() + ')'); buildTitle(); resizeCanvas(); openTitle();
-  CV.addEventListener('pointerdown', joyStart); CV.addEventListener('pointermove', joyMove); CV.addEventListener('pointerup', joyEnd); CV.addEventListener('pointercancel', joyEnd);
-  $('#ultBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); sndInit(); if (G && useUlt()) hudUpdate() });
+  CV.addEventListener('pointerdown', joyStart); CV.addEventListener('pointermove', joyMove); CV.addEventListener('pointerup', joyEnd); CV.addEventListener('pointercancel', joyEnd); CV.addEventListener('lostpointercapture', joyEnd);
+  $('#ultBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); sndInit(); if (G && useUlt()) hudUpdate(); joyStart(e) });
   $('#pauseBtn').addEventListener('click', () => { click(); openPause() });
   window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); KEYS[k] = 1; if (k === ' ' && G) { useUlt(); e.preventDefault() } if (k === 'escape') openPause(); keyInput() }); window.addEventListener('keyup', e => { KEYS[e.key.toLowerCase()] = 0; keyInput() });
   document.addEventListener('visibilitychange', () => { if (document.hidden && RUNNING) openPause() });

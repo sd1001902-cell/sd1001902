@@ -1,9 +1,10 @@
 /* ================= 契兽二十八只（只管打，不管画） ================= */
+let BEAST_K = .75;     // 契兽是辅助：伤害整体打个折，输出的大头留给人物的本命兵器
 function wv(w, k) { return WEAPONS[w.id][k][w.tier] }
 function wdmg(w) {
   const W = WEAPONS[w.id], S = G.S, A = G.attr; let b = W.base[w.tier];
   if (w.id === 'dangkang') b += Math.max(0, A.luck) * .3; else if (w.id === 'chenghuang') b += G.mhp * .1; else if (w.id === 'zouwu') b += Math.max(0, A.spd) * .7; else b += W.sc * A[FORMS[W.form].st];
-  return Math.max(1, b) * S.dmg * S.el[W.el] * S.fm[W.form] * heroDyn();
+  return Math.max(1, b) * BEAST_K * S.dmg * S.el[W.el] * S.fm[W.form] * heroDyn();
 }
 function shot(o) { o.id = G.sid++; o.rot = o.rot || 0; o.v = Math.hypot(o.vx, o.vy) || 1; if (o.pierce > 1) o.hit = new Set(); G.shots.push(o); return o }
 function addZone(o) { o.life *= G.S.zoneDur; o.tt = 0; o.ml = o.life; G.zones.push(o); return o }
@@ -16,7 +17,7 @@ function updShots(dt) {
   for (let i = a.length - 1; i >= 0; i--) {
     const s = a[i]; s.life -= dt;
     if (s.home) { let t = s.tg; if (!t || t.dead) t = s.tg = nearest(s.x, s.y, 150); if (t) { const a2 = Math.atan2(t.y - s.y, t.x - s.x); let da = a2 - s.a; da = Math.atan2(Math.sin(da), Math.cos(da)); s.a += clamp(da, -10 * dt, 10 * dt); s.vx = Math.cos(s.a) * s.v; s.vy = Math.sin(s.a) * s.v } }
-    if (s.ret) { s.rt -= dt; if (s.rt <= 0 && !s.back) { s.back = true; if (s.hit) s.hit.clear() } if (s.back) { const dx = G.px - s.x, dy = G.py - s.y, d = Math.hypot(dx, dy) || 1; s.vx = dx / d * s.v * 1.2; s.vy = dy / d * s.v * 1.2; if (d < 18) s.life = 0 } }
+    if (s.ret) { s.rt -= dt; if (s.rt <= 0 && !s.back) { s.back = true; if (s.hit) s.hit.clear(); if (s.turn) G.booms.push({ x: s.x, y: s.y, r: s.turn.r, d: s.turn.d, src: s.src, el: s.el, t: 0, k: 'gold', kb: 120 }) } if (s.back) { const dx = G.px - s.x, dy = G.py - s.y, d = Math.hypot(dx, dy) || 1; s.vx = dx / d * s.v * 1.2; s.vy = dy / d * s.v * 1.2; if (d < 18) s.life = 0 } }
     s.x += s.vx * dt; s.y += s.vy * dt; s.rot += dt * (s.spin || 0);
     if (s.life > 0) forNear(s.x, s.y, s.r, e => {
       if (s.pierce <= 0) return; if (s.hit) { if (s.hit.has(e)) return; s.hit.add(e) }
@@ -54,6 +55,11 @@ function updMinions(dt) {
       forNear(m.x, m.y, m.w, e => { if (!e.boss) { const f = e.elite ? .2 : .75; e.x += m.dx * m.v * dt * f; e.y += m.dy * m.v * dt * f } if (m.hit.has(e)) return; m.hit.add(e); hurt(e, m.d, m.src, { el: 'wind' }); if (!e.dead) knock(e, m.dx, m.dy, 260) });
       if (m.go > m.range) { if (m.evo && !m.back) { m.back = true; m.dx = -m.dx; m.dy = -m.dy; m.go = 0; m.hit.clear() } else dead = true }
     }
+    else if (m.k === 'wave') {
+      m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt; m.go += m.v * dt;
+      forNear(m.x, m.y, m.w, e => { if (!e.boss) { const f = e.elite ? .2 : .7; e.x += m.dx * m.v * dt * f; e.y += m.dy * m.v * dt * f } if (m.hit.has(e)) return; m.hit.add(e); hurt(e, m.d, m.src, { el: 'ice' }); if (!e.dead) slow(e, Math.max(.5, G.S.zoneSlow), 1.6) });
+      if (m.go > m.range || Math.abs(m.x) > ARENA.hw + 20 || Math.abs(m.y) > ARENA.hh + 20) dead = true;
+    } else if (m.k === 'beam') { m.t -= dt; if (m.t <= 0) { dead = true; boom(m.x, m.y, m.r, m.d, m.src, 'ice', { frz: m.frz }); fxRing(m.x, m.y, 6, m.r, '#dfeaf2', .35, 4); fxPart('ice', m.x, m.y, 6, '#bfe0ee', 110) } }
     if (dead) { a[i] = a[a.length - 1]; a.pop() }
   }
 }
@@ -243,4 +249,98 @@ const WFN = {
   },
 };
 
-function updWeapons(dt) { const ws = G.weapons; for (let i = 0; i < ws.length; i++) WFN[ws[i].id](ws[i], dt, i) }
+
+/* ================= 本命兵器：人物自己出手 ================= */
+const STONE5 = ['#c8452d', '#d9a514', '#3f8f6b', '#eaf2f6', '#2a2620'];
+function sv(k) { return G.H.sig[k][G.sig.tier] }
+function sdmg(m = 1) { const Sg = G.H.sig, S = G.S; return Math.max(1, Sg.base[G.sig.tier] + Sg.sc * G.attr[FORMS[Sg.form].st]) * S.dmg * S.el[Sg.el] * S.fm[Sg.form] * heroDyn() * (1 + SIG_GROW * (G.lvl - 1)) * m }
+// 出手的一瞬：人物朝那边探一下身
+function sigAtk(a) { const s = G.sig; s.atk = .2; if (a !== undefined) { s.aim = a; const cx = Math.cos(a); if (Math.abs(cx) > .15) s.face = cx > 0 ? 1 : -1; else s.face = G.face } else { s.face = G.face; s.aim = 1.571 } }
+function whip(a0) {
+  const s = G.sig, st = s.st, L = sv('rad') * G.S.area, d = sdmg(), cx = Math.cos(a0), cy = Math.sin(a0), evo = s.tier === 3;
+  forNear(G.px + cx * L / 2, G.py + cy * L / 2, L / 2 + 10, e => { const ex = e.x - G.px, ey = e.y - G.py, al = ex * cx + ey * cy, pr = Math.abs(-ex * cy + ey * cx); if (al > -6 && al < L && pr < 28 + e.r) { hurt(e, d, 'sig', { el: 'poison', proj: 1 }); if (!e.dead) poison(e, d * .25, 'sig', evo ? 10 : 5, 2) } });
+  st.wa = a0; st.wl = L; st.wt = .22; sigAtk(a0); HOOK.sfx('whip');
+}
+function claw(a0, R) {
+  const d = sdmg(), px = G.px, py = G.py; let n = 0;
+  forNear(px, py, R, e => { let da = Math.atan2(e.y - py, e.x - px) - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) <= .85) { hurt(e, d, 'sig', { el: 'phys' }); n++; if (!e.dead) away(e, 60) } });
+  fxSlash(px, py, a0, R, .8, '#b3392b', .13); sigAtk(a0); HOOK.sfx('slash');
+  if (n && rnd() < G.S.crit) { const x = px + Math.cos(a0) * R * .55, y = py + Math.sin(a0) * R * .55; boom(x, y, 46 * G.S.area, d * G.S.critMul * .6, 'sig', 'phys', { kb: 140 }); fxRing(x, y, 6, 46 * G.S.area, '#ffd24a', .28, 4) }
+}
+const SIGFN = {
+  houyi(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const tg = nearest(G.px, G.py, 240); if (!tg) { s.t = .1; return } s.t = sv('cd') * G.S.cd; s.n++;
+    const a0 = Math.atan2(tg.y - G.py, tg.x - G.px), d = sdmg();
+    if (s.tier === 3 && s.n % 4 === 0) { shot({ x: G.px, y: G.py, vx: Math.cos(a0) * 560, vy: Math.sin(a0) * 560, a: a0, r: 13, d: d * 3, src: 'sig', el: 'fire', pierce: 999, life: .7, kind: 'sunarrow', burn: d * .6, boom: { r: 44, d: d } }); HOOK.sfx('fire') }
+    else { const n = sv('num') + G.S.projAdd; for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * .1; shot({ x: G.px, y: G.py, vx: Math.cos(a) * 500, vy: Math.sin(a) * 500, a, r: 6, d, src: 'sig', el: 'phys', pierce: 2 + G.S.pierceAdd, life: .75, kind: 'arrow' }) } }
+    sigAtk(a0); HOOK.sfx('arrow');
+  },
+  xingtian(s, dt) {
+    const st = s.st; if (st.sw > 0) st.sw -= dt; s.t -= dt; if (s.t > 0) return; const r = sv('rad') * G.S.area * G.S.orbitArea, tg = nearest(G.px, G.py, r + 8); if (!tg) { s.t = .08; return } s.t = sv('cd') * G.S.cd; s.n++;
+    const a0 = Math.atan2(tg.y - G.py, tg.x - G.px), evo = s.tier === 3, half = evo ? Math.PI : [1.2, 1.35, 1.5][s.tier], d = sdmg(); let hit = 0;
+    forNear(G.px, G.py, r, e => { let da = Math.atan2(e.y - G.py, e.x - G.px) - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) <= half) { hurt(e, d, 'sig', { el: 'phys' }); hit++; if (!e.dead) away(e, 200) } });
+    fxSlash(G.px, G.py, a0, r, half, '#1c1915', .2); st.sw = .2; sigAtk(a0); HOOK.sfx('slash'); if (hit >= 3) HOOK.shake(2.5);
+    if (evo && s.n % 3 === 0) { boom(G.px, G.py, r * 1.15, d * .8, 'sig', 'phys', { stun: .7, kb: 120 }); fxRing(G.px, G.py, 12, r * 1.15, '#c39a3a', .35, 5); HOOK.sfx('slam') }
+  },
+  kuafu(s, dt) {
+    const st = s.st, evo = s.tier === 3, d = sdmg(); st.ft = (st.ft || 0) - dt;
+    if (st.ft <= 0) { st.ft = G.moving ? .15 : .45; addZone({ x: G.px + rr(-4, 4), y: G.py + 6, r: (evo ? 30 : 22) * G.S.area * G.S.zoneArea, life: evo ? 2.6 : 1.8, tick: .3, d, src: 'sig', el: 'fire', kind: 'foot', burn: d * .5 }) }
+    s.t -= dt; if (s.t > 0) return; const R = sv('rad') * G.S.area * G.S.zoneArea; if (!countNear(G.px, G.py, R)) { s.t = .15; return } s.t = sv('cd') * G.S.cd;
+    boom(G.px, G.py, R, d * 3.2, 'sig', 'fire', { burn: d * .8, kb: 150 }); fxRing(G.px, G.py, 10, R, '#e0752d', .35, 5); if (evo) addZone({ x: G.px, y: G.py, r: R * .8, life: 3, tick: .4, d: d * 1.2, src: 'sig', el: 'fire', kind: 'scorch', burn: d * .6 });
+    sigAtk(); st.stomp = .25; HOOK.sfx('slam'); HOOK.shake(2.5);
+  },
+  shennong(s, dt) {
+    const st = s.st; if (st.wt > 0) st.wt -= dt; if (st.w2 > 0) { st.w2 -= dt; if (st.w2 <= 0) whip(st.wa + (chance(.5) ? .5 : -.5)) }
+    s.t -= dt; if (s.t > 0) return; const tg = nearest(G.px, G.py, sv('rad') * G.S.area); if (!tg) { s.t = .1; return } s.t = sv('cd') * G.S.cd;
+    whip(Math.atan2(tg.y - G.py, tg.x - G.px)); if (s.tier === 3) st.w2 = .16;
+  },
+  nvba(s, dt) {
+    const st = s.st, evo = s.tier === 3, d = sdmg(), R = sv('rad') * G.S.area * G.S.zoneArea; st.r = R;
+    st.tk = (st.tk || 0) - dt; if (st.tk <= 0) { st.tk = .4; const sl = G.S.zoneSlow; forNear(G.px, G.py, R, e => { hurt(e, d, 'sig', { el: 'fire', dot: 1 }); if (!e.dead) { burn(e, d * .6, 'sig'); if (sl) slow(e, sl, .6) } }) }
+    s.t -= dt; if (s.t > 0) return; const e = focus(G.px, G.py, 190, 50); if (!e) { s.t = .15; return } s.t = sv('cd') * G.S.cd;
+    G.minions.push({ k: 'stone', x: e.x, y: e.y, t: .32, T: .32, fx: G.px, fy: G.py - 10, r: 50 * G.S.area, d: d * 4, src: 'sig', el: 'fire', col: '#e0752d', o: { burn: d * 1.2 }, spr: 'fireball', pool: evo ? { x: e.x, y: e.y, r: 46 * G.S.area, life: 3.5, tick: .4, d: d * 1.2, src: 'sig', el: 'fire', kind: 'scorch', burn: d * .6 } : null });
+    sigAtk(Math.atan2(e.y - G.py, e.x - G.px)); HOOK.sfx('fire');
+  },
+  jingwei(s, dt) {
+    const st = s.st, n = sv('num') + G.S.summonAdd, d = sdmg(); if (!st.m) st.m = []; while (st.m.length < n) st.m.push({ t: rr(.2, 1), a: rnd() * TAU, x: G.px, y: G.py }); st.m.length = n;
+    for (let k = 0; k < n; k++) { const m = st.m[k]; m.a += dt * 2; m.x = G.px + Math.cos(m.a + k * TAU / n) * 26; m.y = G.py - 34 + Math.sin(m.a * 1.3 + k) * 8; m.t -= dt; if (m.t <= 0) { const e = randNear(G.px, G.py, 200); if (!e) { m.t = .2; continue } m.t = sv('cd') * G.S.cd; G.minions.push({ k: 'stone', x: e.x, y: e.y, t: .28, T: .28, fx: m.x, fy: m.y, r: 30 * G.S.area, d, src: 'sig', el: 'earth', col: '#5a4a3a' }); if (s.atk <= 0) sigAtk(Math.atan2(e.y - G.py, e.x - G.px)) } }
+    if (s.tier === 3) { st.big = (st.big === undefined ? 3 : st.big) - dt; if (st.big <= 0) { const e = focus(G.px, G.py, 200, 80); if (e) { st.big = 5 * G.S.cd; G.minions.push({ k: 'stone', x: e.x, y: e.y, t: .5, T: .5, fx: e.x, fy: e.y - 240, r: 84 * G.S.area, d: d * 5, src: 'sig', el: 'earth', col: '#5a4a3a', o: { stun: 1 }, big: 1 }); HOOK.shake(4) } else st.big = .3 } }
+  },
+  dayu(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const e = focus(G.px, G.py, 190, 60) || nearest(G.px, G.py, 200); if (!e) { s.t = .12; return } s.t = sv('cd') * G.S.cd;
+    const a0 = Math.atan2(e.y - G.py, e.x - G.px), d = sdmg(), w = sv('rad') * G.S.area * G.S.zoneArea, dirs = s.tier === 3 ? [-.5, 0, .5] : [0];
+    for (const o of dirs) { const a = a0 + o; G.minions.push({ k: 'wave', x: G.px, y: G.py, dx: Math.cos(a), dy: Math.sin(a), v: 300, go: 0, range: 200 * G.S.area, w, d, src: 'sig', hit: new Set() }) }
+    sigAtk(a0); HOOK.sfx('wind');
+  },
+  change(s, dt) {
+    const st = s.st; st.a = (st.a || 0) + dt * 3 * G.S.orbitSpd; const evo = s.tier === 3, d = sdmg(), R = sv('rad') * G.S.area * G.S.orbitArea, n = sv('num'), pos = st.pos = [];
+    for (let k = 0; k < n; k++) { const a = st.a + k * TAU / n, x = G.px + Math.cos(a) * R, y = G.py + Math.sin(a) * R; pos.push(x, y, a); orbHit(9, x, y, 16, d, 'sig', 'ice', e => slow(e, .3, 1.2)) }
+    s.t -= dt; if (s.t > 0) return; const e = focus(G.px, G.py, 190, 60); if (!e) { s.t = .15; return } s.t = sv('cd') * G.S.cd;
+    G.minions.push({ k: 'beam', x: e.x, y: e.y, t: .3, T: .3, r: (evo ? 72 : 52) * G.S.area, d: d * 3, src: 'sig', frz: evo ? 1.5 : .8 }); sigAtk(Math.atan2(e.y - G.py, e.x - G.px)); HOOK.sfx('ice');
+  },
+  huangdi(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const e = focus(G.px, G.py, 200, 60) || nearest(G.px, G.py, 220); if (!e) { s.t = .12; return } s.t = sv('cd') * G.S.cd;
+    const a0 = Math.atan2(e.y - G.py, e.x - G.px), d = sdmg(), n = sv('num') + G.S.projAdd;
+    for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * .28; shot({ x: G.px, y: G.py, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, a, r: 11, d, src: 'sig', el: 'phys', pierce: 999, life: 2.4, kind: 'sword', ret: 1, rt: .42, turn: s.tier === 3 ? { r: 54, d: d * 1.5 } : null }) }
+    sigAtk(a0); HOOK.sfx('slash');
+  },
+  xiwangmu(s, dt) {
+    const st = s.st, R = sv('rad') * G.S.area * G.S.orbitArea; if (st.rv > 0) st.rv -= dt;
+    if (st.q > 0) { st.qt -= dt; if (st.qt <= 0) { st.q--; st.qt = .11; claw(st.qa + (st.q - 1) * .35, R) } }
+    if (s.tier === 3) { st.roar = (st.roar === undefined ? 3 : st.roar) - dt; if (st.roar <= 0) { const rr2 = 110 * G.S.area; if (countNear(G.px, G.py, rr2)) { st.roar = 5 * G.S.cd; forNear(G.px, G.py, rr2, e => { stun(e, .5); e.vul = 3; if (e.vulF < .3) e.vulF = .3 }); fxRing(G.px, G.py, 14, rr2, '#c39a3a', .45, 6); st.rv = .45; HOOK.sfx('boss'); HOOK.shake(4) } else st.roar = .3 } }
+    s.t -= dt; if (s.t > 0 || st.q > 0) return; const tg = nearest(G.px, G.py, R + 6); if (!tg) { s.t = .08; return } s.t = sv('cd') * G.S.cd; st.q = 3; st.qt = 0; st.qa = Math.atan2(tg.y - G.py, tg.x - G.px);
+  },
+  nvwa(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const e = focus(G.px, G.py, 200, 50); if (!e) { s.t = .12; return } s.t = sv('cd') * G.S.cd; s.n++;
+    const d = sdmg(), r = sv('rad') * G.S.area * G.S.zoneArea, all = s.tier === 3 && s.n % 3 === 0, cols = all ? [0, 1, 2, 3, 4] : [s.n % 5];
+    cols.forEach((c5, k) => { const tx = all && k ? e.x + Math.cos(k * 1.571) * r * 1.2 : e.x, ty = all && k ? e.y + Math.sin(k * 1.571) * r * 1.2 : e.y, T = .34 + k * .05; G.minions.push({ k: 'stone', x: tx, y: ty, t: T, T, fx: G.px, fy: G.py - 12, r, d, src: 'sig', el: ['fire', 'earth', 'poison', 'ice', 'phys'][c5], col: STONE5[c5], o: [{ burn: d * .8 }, { stun: .7 }, { psn: d * .3, pmax: 8 }, { frz: .8 }, { vul: .25 }][c5], spr: 's5_' + c5 }) });
+    sigAtk(Math.atan2(e.y - G.py, e.x - G.px)); HOOK.sfx('throw');
+  },
+  rushou(s, dt) {
+    s.t -= dt; if (s.t > 0) return; const tg = nearest(G.px, G.py, 220); if (!tg) { s.t = .12; return } s.t = sv('cd') * G.S.cd;
+    const a0 = Math.atan2(tg.y - G.py, tg.x - G.px), d = sdmg(), n = (s.tier === 3 ? 3 : sv('num')) + G.S.projAdd;
+    for (let k = 0; k < n; k++) { const a = a0 + (k - (n - 1) / 2) * .4; shot({ x: G.px, y: G.py, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, a, r: 15 * G.S.area, d, src: 'sig', el: 'phys', pierce: 999, life: 3, kind: 'axe', ret: 1, rt: .55, kb: 120, spin: 16 }) }
+    sigAtk(a0); HOOK.sfx('wind');
+  },
+};
+function updWeapons(dt) { const s = G.sig; if (s.atk > 0) s.atk -= dt; SIGFN[G.hero](s, dt); const ws = G.weapons; for (let i = 0; i < ws.length; i++) WFN[ws[i].id](ws[i], dt, i) }
