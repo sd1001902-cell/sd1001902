@@ -33,9 +33,12 @@ const SFX = {
   boom() { noiz(.35, .35, 600, 80, .7, 'lowpass'); tone(120, 40, .25, 'sine', .3) }, heal() { tone(659, 880, .25, 'sine', .14); tone(880, 1175, .3, 'sine', .1, .1) }, vac() { noiz(.5, .12, 300, 4000, 2); tone(300, 1200, .45, 'sine', .08) },
   nuke() { noiz(.8, .4, 4000, 200, .6); tone(80, 30, .8, 'sine', .5); tone(1175, 587, .6, 'triangle', .12) }, event() { for (let i = 0; i < 3; i++) { tone(98, 60, .18, 'sine', .35, i * .14); noiz(.1, .12, 300, 120, 1, 'lowpass', i * .14) } },
   elitecome() { tone(82, 50, .3, 'sine', .4); tone(82, 50, .3, 'sine', .4, .22) }, click() { tone(900, 600, .04, 'triangle', .1); noiz(.03, .06, 2500, 1500, 2) },
+  dodge() { noiz(.1, .1, 2500, 5000, 2) }, waveend() { for (let i = 0; i < 5; i++) tone(PENT[i + 1], PENT[i + 1], .35, 'triangle', .16, i * .07); tone(146.8, 146.8, 1.2, 'triangle', .2, .1) },
+  buy() { tone(880, 1320, .08, 'triangle', .14); tone(1320, 1760, .1, 'triangle', .1, .06) }, merge() { for (let i = 0; i < 4; i++) tone(PENT[i * 2], PENT[i * 2] * 1.01, .3, 'sine', .14, i * .05); noiz(.3, .08, 4000, 8000, 2) }, reroll() { for (let i = 0; i < 3; i++) noiz(.04, .1, 2000 + i * 600, 1200, 2, 'bandpass', i * .05) },
+  ice() { tone(1800, 2600, .08, 'triangle', .06); noiz(.1, .08, 5000, 8000, 3) }, throw() { noiz(.16, .12, 400, 1400, 1) },
   win() { const m = [587.3, 740, 880, 1174.7, 880, 1174.7, 1480]; m.forEach((f, i) => { tone(f, f, .5, 'triangle', .2, i * .16); tone(f / 2, f / 2, .5, 'sine', .12, i * .16) }); tone(146.8, 146.8, 2.4, 'triangle', .2, 1.1) },
 };
-const SLIM = { kill: .045, gem: .06, fire: .12, zap: .12, sting: .1, arrow: .09, thunder: .15, wind: .2, bite: .1, eshot: .15, slam: .1, boom: .1, hurt: .2, slash: .1, whip: .1, elite: .1 };
+const SLIM = { ice: .12, throw: .12, dodge: .15, kill: .045, gem: .06, fire: .12, zap: .12, sting: .1, arrow: .09, thunder: .15, wind: .2, bite: .1, eshot: .15, slam: .1, boom: .1, hurt: .2, slash: .1, whip: .1, elite: .1 };
 function sfx(n) { const a = SND.ctx; if (!a || a.state !== 'running' || SND.vs <= 0) return; const now = a.currentTime, lim = SLIM[n] || .02; if (now - (SND.last[n] || -1) < lim) return; SND.last[n] = now; const f = SFX[n]; if (f) try { f() } catch (e) { } }
 
 /* —— 配乐 —— */

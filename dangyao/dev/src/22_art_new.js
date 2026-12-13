@@ -169,7 +169,7 @@ function bZhuhuai(s, t) { c.save(); c.scale((s.face || 1) * 2.8, 2.8); c.transla
 const SKIN = '#e9d3b4';
 function heroBase(o, t, mv) {
   const run = mv ? Math.sin(t * 14) : 0, bob = mv ? -Math.abs(run) * 1.2 : Math.sin(t * 2.4) * .5, sw = run * 4; c.lineCap = 'round';
-  stroke2(-2.6, 7, -2.6 - sw * .5, 11, -2.6 - sw, 15, 3.3, 2.3, o.leg || INK); stroke2(2.6, 7, 2.6 + sw * .5, 11, 2.6 + sw, 15, 3.3, 2.3, o.leg || INK);
+  if (!o.noleg) { stroke2(-2.6, 7, -2.6 - sw * .5, 11, -2.6 - sw, 15, 3.3, 2.3, o.leg || INK); stroke2(2.6, 7, 2.6 + sw * .5, 11, 2.6 + sw, 15, 3.3, 2.3, o.leg || INK) }
   c.save(); c.translate(0, bob); if (o.back) o.back(t, run);
   c.fillStyle = lgrad(0, -6, 0, 9, [[0, o.c1], [1, o.c2]]); c.beginPath(); c.moveTo(-5.6, -5); c.quadraticCurveTo(0, -7.4, 5.6, -5); c.lineTo(6.8 + (o.wide || 0), 8); c.quadraticCurveTo(0, 10.4, -6.8 - (o.wide || 0), 8); c.closePath(); c.fill();
   if (o.belt !== 0) { c.fillStyle = o.belt || GOLD; c.fillRect(-6.2, 2.2, 12.4, 1.8) }

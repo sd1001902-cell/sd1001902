@@ -2,7 +2,7 @@
 """拼成一个 index.html：python3 build.py  → out/index.html（+ out/mashan.woff2 毛笔字子集、out/music/*.mp3）"""
 import re, os, subprocess, sys, glob
 ROOT = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(ROOT, 'src'); OUT = os.path.join(ROOT, 'out')
-order = ['00_util', '10_data', '20_art_base', '21_art_old', '22_art_new', '30_sprites', '35_audio', '36_music', '40_game', '41_weapons', '42_enemies', '50_render', '60_ui', '70_main']
+order = ['00_util', '10_data', '20_art_base', '21_art_old', '22_art_new', '23_art_v2', '30_sprites', '35_audio', '36_music', '40_game', '41_weapons', '42_enemies', '50_render', '60_ui', '70_main']
 js = '\n'.join(open(os.path.join(SRC, f + '.js'), encoding='utf8').read() for f in order)
 tpl = open(os.path.join(SRC, 'index.tpl.html'), encoding='utf8').read()
 html = tpl.replace('/*__SCRIPT__*/', js)

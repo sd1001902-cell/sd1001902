@@ -1,6 +1,6 @@
 /* ================= 预先画好的小图：妖物几帧、招式特效、掉落、地面 ================= */
-const SS = 2.5;                          // 小图每个世界单位多少像素
-const SPR = { mon: {}, fx: {}, pick: {}, gem: [], decal: [], ground: {}, decor: {}, wicon: {}, ricon: {}, eb: {} };
+const SS = 3.2;                          // 小图每个世界单位多少像素
+const SPR = { mon: {}, fx: {}, pick: {}, gem: [], decal: [], ground: {}, decor: {}, wicon: {}, iicon: {}, sicon: {}, eb: {} };
 function mkCv(w, h) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h)); return cv }
 // 画一张小图：w,h 是世界单位，原点在正中
 function bake(w, h, fn, ss = SS) { const cv = mkCv(w * ss, h * ss), g = cv.getContext('2d'); g.translate(w * ss / 2, h * ss / 2); g.scale(ss, ss); withCtx(g, fn); return { cv, w, h } }
@@ -16,7 +16,7 @@ const EB_COL = { ink: ['#1c1915', '#5a4a3a'], fire: ['#c8452d', '#f0c060'], wate
 function bakeAll() {
   // 魂玉三色
   for (const [a, b] of [['#2f8f8a', '#bff0e6'], ['#c8452d', '#ffc0a0'], ['#d9a514', '#fff2b0']]) SPR.gem.push(bake(10, 12, () => { glow(0, 0, 5.5, a + '55'); poly([0, -4.6, 3.2, 0, 0, 4.6, -3.2, 0], a); poly([0, -4.6, 3.2, 0, 0, 0], b); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(-1, -2.4, 1, 1.6) }));
-  for (const k in PART) SPR.pick[k] = bake(44, 44, () => PART[k](0));
+  for (const k of ['chest', 'heal']) SPR.pick[k] = bake(44, 44, () => PART[k](0));
   // 墨渍（妖物死后留在地上）
   for (let v = 0; v < 4; v++) SPR.decal.push(bake(48, 48, () => { seed(77 + v * 31); c.fillStyle = 'rgba(24,20,16,.5)'; c.beginPath(); for (let i = 0; i <= 14; i++) { const a = i / 14 * TAU, r = 9 + rnd() * 7; i ? c.lineTo(Math.cos(a) * r, Math.sin(a) * r * .7) : c.moveTo(Math.cos(a) * r, Math.sin(a) * r * .7) } c.fill(); for (let i = 0; i < 9; i++) { const a = rnd() * TAU, r = 12 + rnd() * 10; dot(Math.cos(a) * r, Math.sin(a) * r * .7, .6 + rnd() * 1.8, 'rgba(24,20,16,.45)') } }));
   seed((Date.now() ^ 0x5bd1e995) >>> 0);
@@ -37,7 +37,6 @@ function bakeAll() {
   F.ember = bake(50, 50, () => { c.fillStyle = rgrad(0, 0, 2, 23, [[0, 'rgba(255,220,130,.8)'], [.5, 'rgba(224,117,45,.6)'], [1, 'rgba(160,40,24,0)']]); c.beginPath(); c.arc(0, 0, 23, 0, TAU); c.fill() }, 2);
   F.pool = bake(104, 104, () => { c.fillStyle = rgrad(0, 0, 4, 50, [[0, 'rgba(150,200,90,.7)'], [.6, 'rgba(70,130,60,.6)'], [.9, 'rgba(40,80,40,.5)'], [1, 'rgba(30,60,30,0)']]); c.beginPath(); c.arc(0, 0, 50, 0, TAU); c.fill(); for (const [x, y, r] of [[-14, -8, 5], [10, 12, 4], [16, -14, 3], [-6, 18, 3.4], [0, -2, 2.6]]) { c.strokeStyle = 'rgba(210,240,160,.75)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke() } }, 2);
   F.miasma = bake(128, 128, () => { c.fillStyle = rgrad(0, 0, 10, 62, [[0, 'rgba(110,160,70,0)'], [.55, 'rgba(90,150,70,.16)'], [.86, 'rgba(60,120,50,.4)'], [1, 'rgba(40,90,40,0)']]); c.beginPath(); c.arc(0, 0, 62, 0, TAU); c.fill(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; c.save(); c.rotate(a); brushP(qPts(50, -6, 57, 0, 52, 8, 6), W_LEAF(4), 'rgba(70,130,60,.55)'); c.restore() } }, 2);
-  F.heat = bake(128, 128, () => { c.fillStyle = rgrad(0, 0, 8, 62, [[0, 'rgba(255,200,110,0)'], [.5, 'rgba(240,150,60,.14)'], [.85, 'rgba(210,90,40,.42)'], [1, 'rgba(160,40,24,0)']]); c.beginPath(); c.arc(0, 0, 62, 0, TAU); c.fill(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; c.save(); c.rotate(a); tuft(52, 0, .5, 9, 4, 'rgba(255,190,90,.7)', .3); c.restore() } }, 2);
   F.tornado = bake(110, 110, () => { for (let k = 0; k < 4; k++) { c.save(); c.rotate(k * TAU / 4); for (let j = 0; j < 3; j++) { const r0 = 10 + j * 13; brushP(cPts(r0, 0, r0 + 6, r0 * .9, -r0 * .4, r0 * 1.25, -r0 * 1.05, r0 * .5, 14), W_LEAF(5 + j * 1.5), j % 2 ? 'rgba(228,246,240,.6)' : 'rgba(63,154,152,.55)') } c.restore() } }, 2);
   F.cloud = bake(96, 56, () => { c.scale(1.9, 1.9); cloudPuff(20, 'rgba(48,58,84,.92)', 'rgba(24,32,52,.9)') });
   F.fire = bake(18, 22, () => { brushP(qPts(0, 8, -5, 0, 0, -9, 8), W_LEAF(8), '#c8452d'); brushP(qPts(0, 7, 2.6, 1, 0, -5, 8), W_LEAF(4.4), '#f0c060') });
@@ -49,12 +48,25 @@ function bakeAll() {
   // 召唤物几帧
   F.hound = [0, 1, 2, 3].map(i => bake(54, 44, () => WART.huodou(i / 4 * TAU / 10)));
   F.zhen = [0, 1, 2, 3].map(i => bake(50, 44, () => WART.zhen(i / 4 * TAU / 12)));
-  F.jw = [0, 1, 2, 3].map(i => bake(40, 36, () => { c.scale(.7, .7); mBird({ d: '#1c1915', m: '#3a2e26', bk: '#efe6d3', belly: '#efe6d3', crest: '#efe6d3', fs: 14 }, i / 4 * TAU / 14) }));
   F.yz = [0, 1, 2, 3].map(i => bake(58, 50, () => WART.yingzhao(i / 4 * TAU / 10)));
   F.roc = [0, 1, 2, 3].map(i => bake(130, 120, () => { c.scale(3, 3); WART.dafeng(i / 4 * TAU / 7) }, 1.6));
   F.dragonHead = bake(40, 30, () => { c.fillStyle = lgrad(0, -9, 0, 9, [[0, '#8a6a18'], [1, '#d9a514']]); c.beginPath(); c.moveTo(-12, -7); c.quadraticCurveTo(8, -11, 16, 0); c.quadraticCurveTo(8, 10, -12, 7); c.closePath(); c.fill(); stroke2(-4, -7, -9, -11, -15, -12, 2.4, .4, '#f4ecd9'); stroke2(-4, 7, -9, 11, -15, 12, 2.4, .4, '#f4ecd9'); mEye(5, -4, 3, 1.8, -.2, 1); mEye(5, 4, 3, 1.8, .2, 1); c.strokeStyle = '#f4ecd9'; c.lineWidth = .9; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(14, k * 2); c.quadraticCurveTo(20, k * 5, 24, k * 10); c.stroke() } });
   for (const id in WART) SPR.wicon[id] = bake(60, 54, () => { c.scale(1.2, 1.2); WART[id](.4) }, 3);
-  for (const id in RART) SPR.ricon[id] = bake(34, 34, () => RART[id](0), 3);
+  // —— 第二版新增 ——
+  F.icicle = bake(26, 10, () => { glow(2, 0, 6, 'rgba(160,210,240,.5)'); poly([-11, 0, -3, -3.2, 12, 0, -3, 3.2], '#9ccfe8'); poly([-11, 0, -3, -3.2, 12, 0], '#f4fbff') });
+  F.shard = bake(14, 8, () => { poly([-6, 0, -1, -2.4, 6, 0, -1, 2.4], '#dff0fa') });
+  F.frost = bake(110, 110, () => { c.fillStyle = rgrad(0, 0, 4, 52, [[0, 'rgba(244,251,255,.7)'], [.5, 'rgba(160,205,232,.5)'], [.88, 'rgba(110,160,200,.4)'], [1, 'rgba(90,140,190,0)']]); c.beginPath(); c.arc(0, 0, 52, 0, TAU); c.fill(); c.strokeStyle = 'rgba(244,251,255,.85)'; c.lineWidth = 1.6; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; c.beginPath(); c.moveTo(-Math.cos(a) * 34, -Math.sin(a) * 34); c.lineTo(Math.cos(a) * 34, Math.sin(a) * 34); c.stroke(); for (const sg of [-1, 1]) for (const d of [16, 26]) { const x = Math.cos(a) * d * sg, y = Math.sin(a) * d * sg; c.beginPath(); c.moveTo(x + Math.cos(a + 1) * 6 * sg, y + Math.sin(a + 1) * 6 * sg); c.lineTo(x, y); c.lineTo(x + Math.cos(a - 1) * 6 * sg, y + Math.sin(a - 1) * 6 * sg); c.stroke() } } c.strokeStyle = 'rgba(90,140,190,.6)'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 47, 0, TAU); c.stroke() }, 2);
+  F.aura = bake(128, 128, () => { c.fillStyle = rgrad(0, 0, 10, 62, [[0, 'rgba(255,250,230,0)'], [.6, 'rgba(255,244,210,.10)'], [.88, 'rgba(217,165,20,.28)'], [1, 'rgba(217,165,20,0)']]); c.beginPath(); c.arc(0, 0, 62, 0, TAU); c.fill(); for (let i = 0; i < 8; i++) { c.save(); c.rotate(i / 8 * TAU); c.translate(54, 0); c.rotate(Math.PI / 2); mEye(0, 0, 4.4, 2.4, 0, 1); c.restore() } }, 2);
+  F.quake = bake(128, 128, () => { c.strokeStyle = 'rgba(122,90,44,.6)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 58, 0, TAU); c.stroke(); c.lineWidth = 1.2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, b = a + TAU / 6; c.beginPath(); c.moveTo(Math.cos(a) * 58, Math.sin(a) * 58); c.lineTo(Math.cos(a) * 30, Math.sin(a) * 30); c.lineTo(Math.cos(b) * 30, Math.sin(b) * 30); c.stroke() } }, 2);
+  F.mark = bake(26, 26, () => { brushP(qPts(-8, -8, 0, -1, 8, 8, 8), W_LEAF(4.4), 'rgba(179,57,43,.92)'); brushP(qPts(8, -8, 1, 0, -8, 8, 8), W_LEAF(4.4), 'rgba(179,57,43,.92)') });
+  F.xn = [0, 1, 2, 3].map(i => bake(50, 44, () => WART.xuanniao(i / 4 * TAU / 13)));
+  F.ch = [0, 1, 2, 3].map(i => bake(58, 50, () => WART.chenghuang(i / 4 * TAU / 10)));
+  F.tw = [0, 1, 2, 3].map(i => bake(58, 50, () => WART.tianwu(i / 4 * TAU / 10)));
+  F.km = [0, 1, 2, 3].map(i => bake(58, 50, () => WART.kaiming(i / 4 * TAU / 10)));
+  F.dk = [0, 1, 2, 3].map(i => bake(54, 46, () => WART.dangkang(i / 4 * TAU / 10)));
+  F.zw = bake(86, 50, () => { c.translate(8, 0); WART.zouwu(.16) });
+  for (const id in ITEMS) SPR.iicon[id] = bake(34, 34, () => { const ic = ITEMS[id].ic; IART[ic[0]](ic[1]) }, 3);
+  for (const k in SART) SPR.sicon[k] = bake(28, 28, () => SART[k](), 3);
 }
 
 /* —— 地面：每座山一种纸色、墨渍和点缀 —— */

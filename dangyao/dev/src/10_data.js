@@ -1,71 +1,155 @@
-/* ================= 数据：属性 / 形态 / 契兽 / 灵物 / 羁绊 / 人物 / 化身 / 妖物 / 凶兽 / 五座山 / 功绩 ================= */
-const ELS = { fire: { n: '火', c: '#c8452d' }, thunder: { n: '雷', c: '#4a6fc0' }, poison: { n: '毒', c: '#4f8f4a' }, wind: { n: '风', c: '#3f9a98' } };
-const FORMS = { proj: { n: '弹道', c: '#8a5a2c' }, orbit: { n: '环绕', c: '#8a5a2c' }, summon: { n: '召唤', c: '#8a5a2c' }, zone: { n: '领域', c: '#8a5a2c' } };
-const EL_KEYS = ['fire', 'thunder', 'poison', 'wind'], FORM_KEYS = ['proj', 'orbit', 'summon', 'zone'];
-const WMAX = 6, RMAX = 3, SLOTS = 6;
+/* ================= 数据（土豆兄弟式）：属性 / 契兽 / 灵物 / 羁绊 / 人物 / 化身 / 妖物 / 凶兽 / 五座山 / 功绩 ================= */
+const ELS = { fire: { n: '火', c: '#c8452d' }, thunder: { n: '雷', c: '#4a6fc0' }, poison: { n: '毒', c: '#4f8f4a' }, wind: { n: '风', c: '#3f9a98' }, ice: { n: '冰', c: '#5a9ac8' }, earth: { n: '土', c: '#9a7a3a' }, odd: { n: '奇', c: '#8a5a9a' } };
+const FORMS = { proj: { n: '弹道', st: 'she' }, orbit: { n: '环绕', st: 'wu' }, summon: { n: '召唤', st: 'yu' }, zone: { n: '领域', st: 'fa' } };
+const EL_KEYS = ['fire', 'thunder', 'poison', 'wind', 'ice', 'earth', 'odd'], FORM_KEYS = ['proj', 'orbit', 'summon', 'zone'];
+const TIERS = ['凡', '灵', '仙', '神'], TIER_C = ['#8a8474', '#3f7ab0', '#8a4ab0', '#c8452d'];
+const WPRICE = [20, 44, 90, 180];
 
-/* 契兽：4 属性 × 4 形态，一格一只。数组是 1~6 级的数值。 */
+/* 十六项属性。pct=百分比。武/射/法/驭 四系：环绕吃武力、弹道吃射术、领域吃法力、召唤吃驭兽 */
+const STATS = {
+  mhp: { n: '生命', d: '生命上限' }, regen: { n: '回血', d: '每 4 点每秒回 1 点血' }, leech: { n: '吸血', pct: 1, d: '打中妖物时有这么大几率回 2 点血' },
+  dmg: { n: '伤害', pct: 1, d: '所有伤害' }, wu: { n: '武力', d: '环绕契兽的伤害' }, she: { n: '射术', d: '弹道契兽的伤害' }, fa: { n: '法力', d: '领域契兽的伤害' }, yu: { n: '驭兽', d: '召唤契兽的伤害' },
+  aspd: { n: '攻速', pct: 1, d: '出招更勤' }, crit: { n: '暴击', pct: 1, d: '暴击两倍伤害' }, range: { n: '范围', pct: 1, d: '招式范围' },
+  armor: { n: '护甲', d: '每点少挨约 6% 的伤' }, dodge: { n: '闪避', pct: 1, d: '躲开攻击的几率（最多 60%）' }, spd: { n: '脚力', pct: 1, d: '跑得更快' },
+  luck: { n: '幸运', d: '集市和升级更容易出好货，更容易掉桃' }, harvest: { n: '收获', d: '每波打完白拿这么多魂玉，并且越拿越多' },
+};
+const S_KEYS = Object.keys(STATS);
+/* 升级四选一：每项属性四档 */
+const UPS = { mhp: [10, 18, 26, 36], regen: [2, 3, 4, 5], leech: [1, 2, 3, 4], dmg: [5, 8, 12, 16], wu: [2, 4, 6, 8], she: [2, 4, 6, 8], fa: [2, 4, 6, 8], yu: [2, 4, 6, 8], aspd: [5, 10, 15, 20], crit: [3, 5, 7, 9], range: [5, 8, 12, 16], armor: [1, 2, 3, 4], dodge: [3, 6, 9, 12], spd: [3, 6, 9, 12], luck: [5, 10, 15, 20], harvest: [5, 8, 10, 12] };
+
+/* 契兽 28 只：六属性 × 四形态 + 四只异兽。数组是 凡/灵/仙/神 四阶的数。base 基础伤害，sc 吃对应四系属性的系数。神阶即觉醒形态。 */
 const WEAPONS = {
-  fenghuang: { n: '凤凰', el: 'fire', form: 'proj', d: '朝最近的妖物连射火羽，点燃它们', dmg: [9, 11, 13, 16, 19, 23], cd: [1.1, 1.05, 1, .95, .9, .8], num: [1, 2, 2, 3, 3, 4], pierce: [1, 1, 2, 2, 3, 3], evo: { n: '涅槃火凤', d: '火羽命中就炸开；倒下时浴火重生一次' }, src: '丹穴之山有鸟焉，其状如鸡，五采而文，名曰凤皇。' },
-  jinwu: { n: '金乌', el: 'fire', form: 'orbit', d: '三足乌绕着你飞，灼烧碰到的妖物', dmg: [20, 25, 30, 38, 45, 55], num: [2, 2, 3, 3, 4, 5], rad: [58, 60, 64, 68, 72, 78], evo: { n: '十日并出', d: '十只金乌分内外两圈，隔几秒喷出一圈日焰' }, src: '汤谷上有扶桑，十日所浴……皆载于乌。' },
-  huodou: { n: '祸斗', el: 'fire', form: 'summon', d: '火犬来回扑咬，咬到就炸一小片', dmg: [34, 41, 50, 60, 72, 86], num: [1, 1, 2, 2, 3, 3], cd: [.9, .82, .8, .72, .7, .6], evo: { n: '祸斗·食火', d: '火犬跑过留下火路，咬一口炸一大片' }, src: '厌火国兽，身黑色，火出其口中。' },
-  zhulong: { n: '烛龙', el: 'fire', form: 'zone', d: '烛龙睁眼，把妖物最密的地方照成一片灼地', dmg: [5, 6, 8, 10, 12, 14], cd: [4.4, 4.1, 3.9, 3.6, 3.3, 3], num: [1, 1, 2, 2, 3, 3], rad: [46, 50, 54, 58, 62, 68], dur: [3, 3, 3.2, 3.4, 3.6, 4], evo: { n: '烛龙·永昼', d: '灼地大一圈、烧得更久，一片接一片不灭' }, src: '钟山之神，名曰烛阴，视为昼，瞑为夜，吹为冬，呼为夏。' },
-  leishen: { n: '雷神', el: 'thunder', form: 'proj', d: '鼓腹成雷，雷链在妖物之间弹射', dmg: [10, 12, 14, 17, 20, 24], cd: [1.5, 1.4, 1.3, 1.2, 1.1, 1], bounce: [3, 4, 5, 6, 7, 9], num: [1, 1, 1, 2, 2, 2], evo: { n: '雷神·震', d: '雷链每跳一下都炸开一圈，越跳越不减' }, src: '雷泽中有雷神，龙身而人头，鼓其腹则雷。' },
-  yingzhao: { n: '英招', el: 'thunder', form: 'orbit', d: '英招踏雷绕行，隔几秒放出一圈雷震', dmg: [9, 11, 13, 16, 19, 23], num: [1, 1, 2, 2, 2, 3], rad: [76, 78, 80, 84, 88, 92], cd: [5, 4.8, 4.5, 4.2, 3.8, 3.4], evo: { n: '英招·巡天', d: '雷震又快又大，震到的妖物眩晕' }, src: '槐江之山，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海。' },
-  yinglong: { n: '应龙', el: 'thunder', form: 'summon', d: '应龙穿过妖群，沿路降下雷电', dmg: [48, 58, 70, 85, 100, 120], cd: [6.5, 6.2, 5.8, 5.4, 5, 4.5], num: [1, 1, 1, 2, 2, 2], evo: { n: '应龙·行雨', d: '应龙盘旋不去，绕着你一圈圈巡游降雷' }, src: '应龙处南极，杀蚩尤与夸父……故下数旱，旱而为应龙之状，乃得大雨。' },
-  jimeng: { n: '计蒙', el: 'thunder', form: 'zone', d: '头顶一片雷云，落雷劈打云下的妖物', dmg: [13, 16, 19, 23, 27, 33], cd: [.7, .65, .6, .55, .5, .42], num: [1, 1, 2, 2, 3, 3], rad: [100, 105, 110, 120, 130, 140], evo: { n: '计蒙·暴雨', d: '雷云大一圈，落雷加倍，云下妖物走不快' }, src: '光山，神计蒙处之，其状人身而龙首，出入必有飘风暴雨。' },
-  qinyuan: { n: '钦原', el: 'poison', form: 'proj', d: '毒蜂针追着妖物螫，一针叠一层毒', dmg: [5, 6, 7, 8, 10, 12], cd: [.9, .85, .8, .75, .7, .6], num: [2, 2, 3, 3, 4, 5], evo: { n: '钦原·万蜂', d: '蜂针翻倍还能穿透，毒叠得更高' }, src: '昆仑之丘有鸟焉，其状如蜂，大如鸳鸯，名曰钦原，蠚鸟兽则死，蠚木则枯。' },
-  bashe: { n: '巴蛇', el: 'poison', form: 'orbit', d: '巴蛇绕着你游走，蛇身碰到的妖物受伤中毒', dmg: [21, 27, 33, 39, 48, 57], num: [7, 8, 9, 10, 12, 14], rad: [52, 54, 56, 60, 64, 68], evo: { n: '巴蛇·吞象', d: '蛇身更长，一口吞掉残血的小妖，吞了还回血' }, src: '巴蛇食象，三岁而出其骨。' },
-  zhen: { n: '鸩', el: 'poison', form: 'summon', d: '鸩鸟俯冲啄击，落点留下一滩毒', dmg: [12, 14, 18, 21, 25, 30], num: [1, 1, 2, 2, 3, 3], cd: [1.8, 1.7, 1.6, 1.5, 1.4, 1.2], evo: { n: '鸩·千羽', d: '俯冲快一倍，毒潭更大更久' }, src: '女几之山，其鸟多白鷮，多翟，多鸩。' },
-  qizhong: { n: '跂踵', el: 'poison', form: 'zone', d: '周身一圈瘟气，染疫的妖物死后疫气炸开', dmg: [4, 5, 6, 7, 9, 11], rad: [62, 68, 74, 80, 88, 96], evo: { n: '跂踵·大疫', d: '瘟气铺开一大片，染疫的妖物走不快' }, src: '复州之山有鸟焉，其状如鸮，而一足彘尾，其名曰跂踵，见则其国大疫。' },
-  feilian: { n: '飞廉', el: 'wind', form: 'proj', d: '风刃穿过妖群再飞回来，一路吹退', dmg: [14, 17, 21, 25, 30, 35], cd: [1.7, 1.6, 1.5, 1.4, 1.3, 1.15], num: [1, 2, 2, 3, 3, 4], evo: { n: '飞廉·八风', d: '风刃朝八方齐发，更大更远' }, src: '飞廉，神禽，能致风气。' },
-  luan: { n: '鸾鸟', el: 'wind', form: 'orbit', d: '鸾羽绕着你飞旋，割伤并弹开妖物', dmg: [14, 16, 20, 24, 28, 34], num: [3, 3, 4, 4, 5, 6], rad: [88, 90, 94, 98, 102, 108], evo: { n: '鸾鸟·羽岚', d: '内外两圈羽刃反着转，一张一缩' }, src: '女床之山有鸟焉，其状如翟而五采文，名曰鸾鸟，见则天下安宁。' },
-  dafeng: { n: '大风', el: 'wind', form: 'summon', d: '巨鸟大风横扫而过，把一路的妖物卷走', dmg: [20, 24, 30, 35, 42, 50], cd: [7, 6.6, 6.2, 5.8, 5.4, 4.8], num: [1, 1, 1, 1, 1, 1], evo: { n: '大风·垂天', d: '去了又回，来回扫两趟，更宽更狠' }, src: '尧使羿……缴大风于青丘之泽。' },
-  yuqiang: { n: '禺强', el: 'wind', form: 'zone', d: '卷起龙卷风，把妖物吸到一处绞杀', dmg: [5, 6, 7, 9, 11, 13], cd: [5.5, 5.2, 4.9, 4.6, 4.3, 3.8], num: [1, 1, 1, 2, 2, 2], rad: [70, 74, 78, 84, 90, 98], dur: [3.5, 3.6, 3.8, 4, 4.2, 4.5], evo: { n: '禺强·飓', d: '一道巨大的龙卷风常驻身边，自己找妖物' }, src: '北方禺强，人面鸟身，珥两青蛇，践两青蛇。' },
+  // —— 火 ——
+  fenghuang: { n: '凤凰', el: 'fire', form: 'proj', d: '朝最近的妖物连射火羽，点燃它们', base: [10, 15, 22, 34], sc: .8, cd: [1, .92, .85, .75], num: [1, 1, 2, 3], pierce: [1, 1, 2, 2], evo: { n: '涅槃火凤', d: '火羽命中就炸开' }, src: '丹穴之山有鸟焉，其状如鸡，五采而文，名曰凤皇。' },
+  jinwu: { n: '金乌', el: 'fire', form: 'orbit', d: '三足乌绕着你飞，灼烧碰到的妖物', base: [8, 12, 17, 25], sc: .7, num: [2, 2, 3, 4], rad: [48, 50, 54, 58], evo: { n: '十日并出', d: '金乌分内外两圈，隔几秒喷出一圈日焰' }, src: '汤谷上有扶桑，十日所浴……皆载于乌。' },
+  huodou: { n: '祸斗', el: 'fire', form: 'summon', d: '火犬来回扑咬，咬到就炸一小片', base: [14, 20, 30, 46], sc: 1.2, num: [1, 1, 2, 2], cd: [1, .9, .8, .7], evo: { n: '祸斗·食火', d: '火犬跑过留下火路，咬一口炸一大片' }, src: '厌火国兽，身黑色，火出其口中。' },
+  zhulong: { n: '烛龙', el: 'fire', form: 'zone', d: '烛龙睁眼，把妖物最密的地方照成一片灼地', base: [6, 9, 13, 19], sc: .35, cd: [4.2, 3.9, 3.5, 3], num: [1, 1, 2, 2], rad: [40, 44, 48, 54], dur: [3, 3.2, 3.4, 4], evo: { n: '烛龙·永昼', d: '灼地大一圈、烧得更久' }, src: '钟山之神，名曰烛阴，视为昼，瞑为夜，吹为冬，呼为夏。' },
+  // —— 雷 ——
+  leishen: { n: '雷神', el: 'thunder', form: 'proj', d: '鼓腹成雷，雷链在妖物之间弹射', base: [9, 13, 19, 28], sc: .8, cd: [1.25, 1.15, 1.05, .9], bounce: [2, 3, 5, 7], num: [1, 1, 1, 2], evo: { n: '雷神·震', d: '雷链每跳一下都炸开一圈，越跳越不减' }, src: '雷泽中有雷神，龙身而人头，鼓其腹则雷。' },
+  yingzhao: { n: '英招', el: 'thunder', form: 'orbit', d: '英招踏雷绕行，隔几秒放出一圈雷震', base: [8, 12, 17, 24], sc: .7, num: [1, 1, 2, 2], rad: [60, 62, 66, 70], cd: [5, 4.6, 4.2, 3.6], evo: { n: '英招·巡天', d: '雷震又快又大，震到的妖物眩晕' }, src: '槐江之山，神英招司之，其状马身而人面，虎文而鸟翼，徇于四海。' },
+  yinglong: { n: '应龙', el: 'thunder', form: 'summon', d: '应龙穿过妖群，沿路降下雷电', base: [24, 34, 50, 76], sc: 1.6, cd: [5, 4.6, 4.2, 3.6], num: [1, 1, 1, 2], evo: { n: '应龙·行雨', d: '应龙盘旋不去，绕着你一圈圈巡游降雷' }, src: '应龙处南极，杀蚩尤与夸父……旱而为应龙之状，乃得大雨。' },
+  jimeng: { n: '计蒙', el: 'thunder', form: 'zone', d: '头顶一片雷云，落雷劈打云下的妖物', base: [11, 15, 22, 32], sc: .7, cd: [.75, .68, .6, .5], num: [1, 1, 2, 3], rad: [78, 84, 92, 102], evo: { n: '计蒙·暴雨', d: '雷云大一圈，落雷加倍，云下妖物走不快' }, src: '光山，神计蒙处之，其状人身而龙首，出入必有飘风暴雨。' },
+  // —— 毒 ——
+  qinyuan: { n: '钦原', el: 'poison', form: 'proj', d: '毒蜂针追着妖物螫，一针叠一层毒', base: [5, 7, 10, 15], sc: .5, cd: [.85, .8, .72, .62], num: [2, 3, 4, 5], evo: { n: '钦原·万蜂', d: '蜂针翻倍还能穿透，毒叠得更高' }, src: '昆仑之丘有鸟焉，其状如蜂，大如鸳鸯，名曰钦原，蠚鸟兽则死，蠚木则枯。' },
+  bashe: { n: '巴蛇', el: 'poison', form: 'orbit', d: '巴蛇绕着你游走，缠住碰到的妖物让它中毒', base: [10, 14, 20, 30], sc: .7, num: [6, 7, 9, 11], rad: [44, 46, 50, 54], evo: { n: '巴蛇·吞象', d: '蛇身更长，一口吞掉残血的小妖，吞了还回血' }, src: '巴蛇食象，三岁而出其骨。' },
+  zhen: { n: '鸩', el: 'poison', form: 'summon', d: '鸩鸟俯冲啄击，落点留下一滩毒', base: [9, 13, 18, 27], sc: 1, num: [1, 1, 2, 2], cd: [1.7, 1.6, 1.45, 1.25], evo: { n: '鸩·千羽', d: '俯冲快一倍，毒潭更大更久' }, src: '女几之山，其鸟多白鷮，多翟，多鸩。' },
+  qizhong: { n: '跂踵', el: 'poison', form: 'zone', d: '周身一圈瘟气，染疫的妖物死后疫气炸开', base: [4, 5, 7, 10], sc: .3, rad: [54, 60, 68, 78], evo: { n: '跂踵·大疫', d: '瘟气铺开一大片，染疫的妖物走不快' }, src: '复州之山有鸟焉，其状如鸮，而一足彘尾，其名曰跂踵，见则其国大疫。' },
+  // —— 风 ——
+  feilian: { n: '飞廉', el: 'wind', form: 'proj', d: '风刃穿过妖群再飞回来，一路吹退', base: [11, 15, 22, 32], sc: .9, cd: [1.6, 1.5, 1.4, 1.2], num: [1, 1, 2, 3], evo: { n: '飞廉·八风', d: '风刃朝八方齐发，更大更远' }, src: '飞廉，神禽，能致风气。' },
+  luan: { n: '鸾鸟', el: 'wind', form: 'orbit', d: '鸾羽绕着你飞旋，割伤并弹开妖物', base: [8, 11, 15, 22], sc: .6, num: [3, 3, 4, 5], rad: [68, 70, 74, 80], evo: { n: '鸾鸟·羽岚', d: '内外两圈羽刃反着转，一张一缩' }, src: '女床之山有鸟焉，其状如翟而五采文，名曰鸾鸟，见则天下安宁。' },
+  dafeng: { n: '大风', el: 'wind', form: 'summon', d: '巨鸟大风横扫而过，把一路的妖物卷走', base: [20, 29, 42, 62], sc: 1.4, cd: [4.4, 4, 3.6, 3.2], num: [1, 1, 1, 2], evo: { n: '大风·垂天', d: '去了又回，来回扫两趟，更宽更狠' }, src: '尧使羿……缴大风于青丘之泽。' },
+  yuqiang: { n: '禺强', el: 'wind', form: 'zone', d: '卷起龙卷风，把妖物吸到一处绞杀', base: [5, 7, 10, 14], sc: .3, cd: [5.2, 4.8, 4.4, 3.8], num: [1, 1, 1, 2], rad: [56, 60, 66, 74], dur: [3.5, 3.7, 4, 4.5], evo: { n: '禺强·飓', d: '一道巨大的龙卷风常驻身边，自己找妖物' }, src: '北方禺强，人面鸟身，珥两青蛇，践两青蛇。' },
+  // —— 冰 ——
+  bingyi: { n: '冰夷', el: 'ice', form: 'proj', d: '射出一排冰锥，穿过三只妖物，冻得它们走不动', base: [11, 16, 23, 34], sc: .8, cd: [1.05, .95, .85, .75], num: [1, 2, 2, 3], evo: { n: '冰夷·渊', d: '冰锥打中后裂成三片碎冰' }, src: '从极之渊，深三百仞，维冰夷恒都焉。冰夷人面，乘两龙。' },
+  xuanniao: { n: '玄鸟', el: 'ice', form: 'orbit', d: '玄鸟衔霜绕飞，碰到的妖物结霜变慢', base: [8, 12, 17, 25], sc: .7, num: [2, 2, 3, 4], rad: [54, 56, 60, 64], evo: { n: '玄鸟·霜降', d: '隔几秒炸开一圈寒气，把近处的妖物冻住' }, src: '北海之内，有山名曰幽都之山，黑水出焉。其上有玄鸟、玄蛇、玄豹、玄虎。' },
+  tianwu: { n: '天吴', el: 'ice', form: 'summon', d: '水伯天吴扑进妖群，溅起一片冰水', base: [13, 19, 28, 44], sc: 1.2, num: [1, 1, 1, 2], cd: [1.5, 1.4, 1.25, 1.1], evo: { n: '天吴·八首', d: '扑一下冻住一大片' }, src: '朝阳之谷，神曰天吴，是为水伯。其为兽也，八首人面，八足八尾，背青黄。' },
+  xuanming: { n: '玄冥', el: 'ice', form: 'zone', d: '在妖物最密处降下一片霜域，里面的妖物寸步难行', base: [5, 7, 10, 15], sc: .35, cd: [4.5, 4.2, 3.8, 3.3], num: [1, 1, 2, 2], rad: [46, 50, 56, 62], dur: [3.5, 3.7, 4, 4.5], evo: { n: '玄冥·大寒', d: '霜域落下的一瞬把里面的妖物全冻住' }, src: '北方之极，其帝颛顼，其神玄冥。' },
+  // —— 土 ——
+  zheng: { n: '狰', el: 'earth', form: 'proj', d: '抛出巨石砸向妖物，砸到的一小片都被震晕', base: [14, 20, 30, 46], sc: 1, cd: [1.5, 1.4, 1.3, 1.15], num: [1, 1, 1, 2], evo: { n: '狰·击石', d: '巨石落地后碎成四块再弹开' }, src: '章莪之山有兽焉，其状如赤豹，五尾一角，其音如击石，其名曰狰。' },
+  luwu: { n: '陆吾', el: 'earth', form: 'orbit', d: '九条虎尾横扫身前一大片，把妖物抽飞', base: [16, 23, 34, 52], sc: 1.2, cd: [1.1, 1, .9, .8], rad: [62, 66, 72, 80], evo: { n: '陆吾·九部', d: '九尾扫满一整圈' }, src: '昆仑之丘，神陆吾司之。其神状虎身而九尾，人面而虎爪。' },
+  kaiming: { n: '开明兽', el: 'earth', form: 'summon', d: '开明兽撞进妖群，撞到的妖物被震晕', base: [16, 24, 36, 54], sc: 1.3, num: [1, 1, 1, 2], cd: [1.6, 1.5, 1.35, 1.2], evo: { n: '开明兽·九首', d: '每撞一下再震出一圈' }, src: '昆仑南渊深三百仞。开明兽身大类虎而九首，皆人面，东向立昆仑上。' },
+  xuanwu: { n: '玄武', el: 'earth', form: 'zone', d: '脚下大地隔几秒一震，震伤并震晕周围的妖物', base: [14, 20, 29, 44], sc: 1.1, cd: [2.6, 2.4, 2.2, 1.9], rad: [70, 76, 84, 96], evo: { n: '玄武·镇岳', d: '震得更远，并且护甲 +5' }, src: '北方七宿，其形龟蛇，曰玄武。' },
+  // —— 异兽：各吃一项别的属性 ——
+  dangkang: { n: '当康', el: 'odd', form: 'summon', d: '当康满场跑着拱妖物，顺路把魂玉叼回来。伤害吃幸运', base: [12, 17, 25, 37], sc: 0, num: [1, 1, 1, 2], cd: [1, .9, .8, .7], evo: { n: '当康·大穰', d: '它拱死的妖物多掉一颗魂玉' }, src: '钦山有兽焉，其状如豚而有牙，其名曰当康，其鸣自叫，见则天下大穰。' },
+  chenghuang: { n: '乘黄', el: 'odd', form: 'orbit', d: '乘黄绕着你奔跑冲撞。伤害吃生命上限', base: [8, 11, 16, 23], sc: 0, num: [1, 1, 2, 2], rad: [52, 54, 58, 62], evo: { n: '乘黄·千岁', d: '每撞死十只妖物回 2 点血' }, src: '白民之国有乘黄，其状如狐，其背上有角，乘之寿二千岁。' },
+  zouwu: { n: '驺吾', el: 'odd', form: 'proj', d: '驺吾的影子朝妖物最密的方向冲出去，撞穿一路妖物。伤害吃脚力', base: [16, 23, 33, 48], sc: 0, cd: [1.4, 1.25, 1.1, .95], num: [1, 1, 1, 1], evo: { n: '驺吾·千里', d: '冲得更远更宽，冲过的路上留一道风' }, src: '林氏国有珍兽，大若虎，五采毕具，尾长于身，名曰驺吾，乘之日行千里。' },
+  baize: { n: '白泽', el: 'odd', form: 'zone', d: '白泽通万物之情：它看着的妖物，挨谁的打都更疼', base: [4, 6, 8, 12], sc: .25, rad: [80, 88, 96, 110], vuln: [.15, .2, .25, .33], evo: { n: '白泽·精怪图', d: '被看着的妖物还会变慢' }, src: '帝巡狩，东至海，登桓山，于海滨得白泽神兽，能言，达于万物之情。' },
 };
 const W_KEYS = Object.keys(WEAPONS);
-const W_START = ['fenghuang', 'jinwu', 'leishen', 'jimeng', 'qinyuan', 'qizhong', 'feilian', 'luan'];
+const W_START = W_KEYS.filter(k => ['fire', 'thunder', 'poison', 'wind'].includes(WEAPONS[k].el));   // 开局就有的十六只
 
-/* 灵物：被动，最多 3 级。前四个是属性珠，也是同属性契兽觉醒的钥匙。 */
-const RELICS = {
-  huojing: { n: '火精', d: '火属性伤害 +{v}%', v: [15, 30, 45], key: 'fire', src: '觉醒钥匙：火' },
-  leizhu: { n: '雷珠', d: '雷属性伤害 +{v}%', v: [15, 30, 45], key: 'thunder', src: '觉醒钥匙：雷' },
-  zhangyu: { n: '瘴玉', d: '毒属性伤害 +{v}%', v: [15, 30, 45], key: 'poison', src: '觉醒钥匙：毒' },
-  fengling: { n: '风翎', d: '风属性伤害 +{v}%', v: [15, 30, 45], key: 'wind', src: '觉醒钥匙：风' },
-  yugao: { n: '玉膏', d: '所有伤害 +{v}%', v: [10, 20, 30], src: '丹水出焉，其中多白玉，是有玉膏，黄帝是食是飨。' },
-  pincao: { n: '薲草', d: '出招间隔 -{v}%', v: [8, 16, 24], src: '昆仑之丘有草焉，名曰薲草，食之已劳。' },
-  zhuyu: { n: '祝余', d: '生命上限 +{v}%，并缓缓回血', v: [20, 40, 60], src: '招摇之山有草焉，其状如韭而青华，其名曰祝余，食之不饥。' },
-  migu: { n: '迷榖', d: '拾取范围 +{v}%，魂玉多得一些', v: [35, 70, 105], src: '有木焉，其状如榖而黑理，其华四照，其名曰迷榖，佩之不迷。' },
-  jinyu: { n: '瑾瑜', d: '受到的伤害 -{v}%', v: [8, 16, 24], src: '瑾瑜之玉为良，坚粟精密……君子服之，以御不祥。' },
-  shatang: { n: '沙棠', d: '跑得更快 +{v}%', v: [8, 16, 24], src: '有木焉，其状如棠，黄华赤实，名曰沙棠，可以御水，食之使人不溺。' },
-  jianmu: { n: '建木', d: '招式范围 +{v}%', v: [10, 20, 30], src: '有木，其状如牛，引之有皮，若缨、黄蛇，其名曰建木。' },
-  ditaiqi: { n: '帝台棋', d: '暴击率 +{v}%（暴击两倍伤害）', v: [8, 16, 24], src: '休与之山，其上有石焉，名曰帝台之棋，五色而文，服之不蛊。' },
+/* 灵物：t 阶(0-3) p 价 m 属性增减 fx 特效 max 最多带几件 ic [图形, 颜色] */
+const ITEMS = {
+  zhuyu: { n: '祝余', t: 0, p: 20, m: { mhp: 12 }, ic: ['grass', '#3f8f6b'], src: '食之不饥。' },
+  danmu: { n: '丹木果', t: 0, p: 20, m: { regen: 3 }, ic: ['fruit', '#c8452d'], src: '其味如饴，食之不饥。' },
+  dishi: { n: '砥石', t: 0, p: 22, m: { wu: 2 }, ic: ['stone', '#8a8474'] },
+  zhenshi: { n: '箴石', t: 0, p: 22, m: { she: 2 }, ic: ['stone', '#e4dcc8'] },
+  dansha: { n: '丹砂', t: 0, p: 22, m: { fa: 2 }, ic: ['stone', '#c8452d'] },
+  shouling: { n: '驯兽铃', t: 0, p: 22, m: { yu: 2 }, ic: ['orb', '#d9a514'] },
+  qinghuo: { n: '青雘', t: 0, p: 22, m: { aspd: 5 }, ic: ['stone', '#2f6f8f'] },
+  wenjing: { n: '文茎', t: 0, p: 22, m: { crit: 3 }, ic: ['fruit', '#8a4ab0'] },
+  guijia: { n: '旋龟甲', t: 0, p: 22, m: { armor: 1 }, ic: ['shell', '#31443a'], src: '佩之不聋。' },
+  xingmao: { n: '狌狌毛', t: 0, p: 20, m: { spd: 4 }, ic: ['feather', '#6a4a36'], src: '食之善走。' },
+  migu: { n: '迷榖', t: 0, p: 20, m: { range: 6 }, ic: ['tree', '#1c1915'], src: '佩之不迷。' },
+  guanyu: { n: '灌灌羽', t: 0, p: 20, m: { dodge: 4 }, ic: ['feather', '#e4dcc8'], src: '佩之不惑。' },
+  jiaguo: { n: '嘉果', t: 0, p: 18, m: { luck: 8 }, ic: ['fruit', '#d9a514'] },
+  huangguan: { n: '黄雚', t: 0, p: 18, m: { harvest: 5 }, ic: ['grass', '#d9a514'] },
+  pincao: { n: '薲草', t: 0, p: 22, m: { dmg: 4 }, ic: ['grass', '#5a8a3a'], src: '食之已劳。' },
+  chilin: { n: '赤鱬鳞', t: 0, p: 22, m: { leech: 2 }, ic: ['shell', '#c8452d'], src: '食之不疥。' },
+  mangcao: { n: '莽草', t: 0, p: 20, m: { dmg: 8, mhp: -8 }, ic: ['grass', '#8a4ab0'], src: '可以毒鱼。' },
+  xipi: { n: '犀渠皮', t: 0, p: 20, m: { armor: 2, spd: -4 }, ic: ['hide', '#3a3630'] },
+  yugao: { n: '玉膏', t: 1, p: 46, m: { dmg: 9 }, ic: ['jade', '#f4ecd9'], src: '黄帝是食是飨。' },
+  jinyu: { n: '瑾瑜', t: 1, p: 46, m: { armor: 3 }, ic: ['jade', '#7ab08a'], src: '君子服之，以御不祥。' },
+  shatang: { n: '沙棠', t: 1, p: 44, m: { spd: 8, dodge: 3 }, ic: ['fruit', '#e0603a'], src: '食之使人不溺。' },
+  diwu: { n: '帝屋', t: 1, p: 44, m: { mhp: 25 }, ic: ['tree', '#8a2a18'], src: '可以御凶。' },
+  lushupi: { n: '鹿蜀皮', t: 1, p: 46, m: { mhp: 15, regen: 2 }, ic: ['hide', '#8a5a2c'], src: '佩之宜子孙。' },
+  hujiao: { n: '虎蛟牙', t: 1, p: 44, m: { wu: 5, she: -2 }, ic: ['fang', '#e4dcc8'] },
+  danghu: { n: '当扈羽', t: 1, p: 44, m: { she: 5, wu: -2 }, ic: ['feather', '#d9a514'] },
+  minyu: { n: '鴖羽', t: 1, p: 44, m: { fa: 5, armor: -1 }, ic: ['feather', '#3f9a98'], src: '可以御火。' },
+  ershuwei: { n: '耳鼠尾', t: 1, p: 44, m: { yu: 5, spd: -3 }, ic: ['hide', '#8a7a66'], src: '可以御百毒。' },
+  wenyao: { n: '文鳐翼', t: 1, p: 46, m: { aspd: 10, dmg: -4 }, ic: ['feather', '#2f6f8f'], src: '食之已狂。' },
+  tiangou: { n: '天狗牙', t: 1, p: 46, m: { crit: 6, aspd: -3 }, ic: ['fang', '#3a3630'], src: '可以御凶。' },
+  huanmu: { n: '讙目', t: 1, p: 44, m: { range: 12, mhp: -8 }, ic: ['orb', '#d9a514'] },
+  leimao: { n: '类毛', t: 1, p: 42, m: { luck: 15, harvest: 3 }, ic: ['hide', '#7a5a3c'], src: '食者不妒。' },
+  sanzugui: { n: '三足龟', t: 1, p: 46, m: { leech: 4 }, ic: ['shell', '#4f8f4a'], src: '食者无大疾。' },
+  cishi: { n: '磁石', t: 1, p: 40, m: {}, fx: '拾取范围 +80%', ic: ['stone', '#1c1915'] },
+  tiaocao: { n: '条草', t: 1, p: 42, m: { harvest: 10, dmg: -3 }, ic: ['grass', '#c8a030'] },
+  chjiao: { n: '乘黄角', t: 2, p: 88, m: { mhp: 40, spd: -5 }, ic: ['fang', '#d9a514'] },
+  jwqiu: { n: '九尾裘', t: 2, p: 88, m: { dodge: 10, armor: -2 }, ic: ['hide', '#efe6d3'], src: '食者不蛊。' },
+  kuigu: { n: '夔皮鼓', t: 2, p: 92, m: { aspd: 15, range: 8, armor: -2 }, ic: ['drum', '#b3392b'], src: '声闻五百里，以威天下。' },
+  langgan: { n: '琅玕', t: 2, p: 92, m: { crit: 10, dmg: 5, mhp: -15 }, ic: ['jade', '#3f9a98'] },
+  baijin: { n: '白金', t: 2, p: 90, m: { wu: 8, she: 8, fa: -4, yu: -4 }, ic: ['stone', '#f4f0e4'] },
+  xirang: { n: '息壤', t: 2, p: 90, m: { fa: 8, yu: 8, wu: -4, she: -4 }, ic: ['stone', '#7a5a2c'], src: '鲧窃帝之息壤以堙洪水。' },
+  feiyidan: { n: '肥遗胆', t: 2, p: 92, m: { dmg: 18, regen: -4 }, ic: ['orb', '#4f8f4a'] },
+  ehuo: { n: '讹火', t: 2, p: 95, m: {}, fx: '妖物死时有两成几率炸开', ic: ['orb', '#e0752d'], src: '见则其邑有讹火。' },
+  jwshi: { n: '精卫石', t: 2, p: 95, m: {}, fx: '每 2.5 秒往妖物最密处砸一块石头', ic: ['stone', '#5a4a3a'], src: '常衔西山之木石，以堙于东海。' },
+  haoci: { n: '豪彘刺', t: 2, p: 90, m: { armor: 2 }, fx: '挨打时把伤害弹给周围的妖物', ic: ['fang', '#efe6d3'] },
+  shicao: { n: '蓍草', t: 2, p: 85, m: { luck: 30 }, fx: '每次进集市白送一次刷新', ic: ['grass', '#efe6d3'] },
+  qingniao: { n: '青鸟', t: 2, p: 90, m: { harvest: 15 }, fx: '每 5 秒把全场的魂玉叼回来', ic: ['bird', '#2f6f8f'], src: '三青鸟，为西王母取食。' },
+  busi: { n: '不死药', t: 3, p: 170, m: {}, fx: '倒下时原地复活一次', max: 1, ic: ['orb', '#f4ecd9'], src: '开明东有巫彭……皆操不死之药以距之。' },
+  jianmu: { n: '建木', t: 3, p: 150, m: { wu: 6, she: 6, fa: 6, yu: 6, mhp: 20 }, ic: ['tree', '#3f8f6b'], src: '众帝所自上下。' },
+  ditaiqi: { n: '帝台棋', t: 3, p: 140, m: {}, fx: '每波开始随机三项属性各 +2', ic: ['jade', '#d9a514'], src: '帝台之棋，五色而文。' },
+  zhulongmu: { n: '烛龙目', t: 3, p: 160, m: { dmg: 25, aspd: 10, mhp: -30 }, ic: ['orb', '#c8452d'] },
+  yinglonglin: { n: '应龙鳞', t: 3, p: 150, m: { armor: 6, mhp: 30, spd: -8 }, ic: ['shell', '#d9a514'] },
+  fusang: { n: '扶桑枝', t: 3, p: 155, m: { aspd: 25, crit: 8 }, ic: ['tree', '#e0752d'], src: '汤谷上有扶桑，十日所浴。' },
+  pantao: { n: '西王母桃', t: 3, p: 150, m: { regen: 8, leech: 5, mhp: 30 }, ic: ['fruit', '#e0607a'] },
+  kunlunyu: { n: '昆仑玉', t: 3, p: 180, m: {}, fx: '多带一只契兽', max: 1, ic: ['jade', '#bfe0ee'], src: '昆仑之虚，方八百里，高万仞。' },
 };
-const R_KEYS = Object.keys(RELICS);
-const KEY_RELIC = { fire: 'huojing', thunder: 'leizhu', poison: 'zhangyu', wind: 'fengling' };
+const I_KEYS = Object.keys(ITEMS);
 
-/* 羁绊：同标签的契兽凑 3 只、4 只 */
+/* 羁绊：同属性或同形态凑 2 / 4 / 6 只 */
 const SYN = {
-  fire: { n: '燎原', d3: '烧着的妖物死后炸开', d4: '炸得更大，灼烧伤害 +60%' },
-  thunder: { n: '天罚', d3: '每 3 秒天雷劈 3 只妖物', d4: '天雷劈 6 只，雷击暴击 +25%' },
-  poison: { n: '瘟疫', d3: '中毒的妖物死后把毒传给周围', d4: '中毒的妖物多受 30% 伤害' },
-  wind: { n: '扶摇', d3: '跑得快 15%，每 4 秒周身起一阵风', d4: '所有吹退更远，起风更勤' },
-  proj: { n: '连珠', d3: '弹道契兽多发 1 枚', d4: '再多 1 枚，穿透 +1' },
-  orbit: { n: '护体', d3: '环绕转得快 30%，受伤 -15%', d4: '环绕范围 +25%，受伤 -30%' },
-  summon: { n: '兽潮', d3: '召唤契兽多 1 只', d4: '召唤伤害 +50%' },
-  zone: { n: '天地', d3: '领域范围 +25%', d4: '领域里的妖物减速 35%' },
+  fire: { n: '燎原', d: ['灼烧伤害 +30%', '烧着的妖物死后炸开', '炸得更大，灼烧再 +50%'] },
+  thunder: { n: '天罚', d: ['雷击暴击率 +10%', '每 3 秒天雷劈 3 只妖物', '天雷劈 8 只，劈中眩晕'] },
+  poison: { n: '瘟疫', d: ['毒多叠 3 层', '中毒的妖物死后把毒传给周围', '中毒的妖物多受 30% 伤害'] },
+  wind: { n: '扶摇', d: ['脚力 +10%', '每 4 秒周身起一阵风', '吹退加倍，妖物撞上擂台边受伤'] },
+  ice: { n: '凝霜', d: ['减速更狠', '变慢或冻住的妖物多受 25% 伤害', '变慢或冻住的妖物死后碎冰四溅'] },
+  earth: { n: '厚土', d: ['护甲 +3', '挨打时把周围的妖物震开', '每 20 点生命上限，伤害 +1%'] },
+  odd: { n: '异兽', d: ['幸运 +20', '收获 +12', '武力、射术、法力、驭兽各 +6'] },
+  proj: { n: '连珠', d: ['弹道穿透 +1', '弹道多发 1 枚', '再多 1 枚，弹道暴击率 +15%'] },
+  orbit: { n: '护体', d: ['环绕转得快 25%', '受到的伤害 -15%', '环绕范围 +30%，受伤再 -15%'] },
+  summon: { n: '兽潮', d: ['召唤伤害 +20%', '召唤物多 1 只', '召唤物再多 1 只'] },
+  zone: { n: '天地', d: ['领域范围 +15%', '领域里的妖物减速 30%', '领域持续时间 +50%'] },
 };
+const SYN_KEYS = Object.keys(SYN);
 
-/* 人物：本命招随等级自己长（8/16/24/32 级各强一档），算一个形态标签 */
+/* 人物 12 个：m 是开局属性增减，pro/con 是长短板（写给人看的），start 是可选的起手契兽 */
 const HEROES = {
-  houyi: { n: '后羿', t: '射日者', hp: 100, spd: 118, sig: { n: '彤弓', form: 'proj', d: '朝最近的妖物射箭，一箭穿两只' }, pas: '弹道伤害 +20%', lore: '尧之时十日并出，羿射九日，杀六害。' },
-  xingtian: { n: '刑天', t: '无首战神', hp: 140, spd: 110, sig: { n: '干戚', form: 'orbit', d: '抡斧横扫身前一大片，把妖物劈退' }, pas: '血越少伤害越高（最多 +50%）', lore: '刑天与帝争神，帝断其首，乃以乳为目，以脐为口，操干戚以舞。' },
-  kuafu: { n: '夸父', t: '逐日巨人', hp: 120, spd: 142, sig: { n: '逐日', form: 'zone', d: '跑过的地方留下一串灼热的脚印' }, pas: '天生跑得快 20%', lore: '夸父与日逐走，入日，渴，欲得饮，饮于河渭。', unlock: '通关青丘' },
-  nvba: { n: '女魃', t: '旱神', hp: 90, spd: 118, sig: { n: '赤地', form: 'zone', d: '周身一圈旱气，持续灼烧靠近的妖物' }, pas: '火属性伤害 +25%', lore: '有人衣青衣，名曰黄帝女魃，所居不雨。', unlock: '累计击杀 5000 妖物' },
-  jingwei: { n: '精卫', t: '填海之鸟', hp: 85, spd: 128, sig: { n: '衔石', form: 'summon', d: '小鸟衔石往妖物头上砸，砸一片' }, pas: '召唤伤害 +25%', lore: '炎帝之少女，游于东海，溺而不返，故为精卫，常衔西山之木石，以堙于东海。', unlock: '通关钩吾' },
-  shennong: { n: '神农', t: '尝百草者', hp: 110, spd: 118, sig: { n: '赭鞭', form: 'proj', d: '赭鞭抽出一条线，抽到的妖物中毒' }, pas: '毒伤害 +25%，自己缓缓回血', lore: '神农以赭鞭鞭百草，尽知其平毒寒温之性。', unlock: '通关东海' },
+  houyi: { n: '后羿', t: '射日者', hp: 100, spd: 150, m: { she: 5, wu: -4 }, pro: ['射术 +5', '弹道契兽穿透 +1'], con: ['武力 -4'], start: ['fenghuang', 'feilian', 'qinyuan', 'leishen'], lore: '尧之时十日并出，羿射九日，杀六害。' },
+  xingtian: { n: '刑天', t: '无首战神', hp: 135, spd: 142, m: { wu: 5, she: -6 }, pro: ['生命 135', '武力 +5', '血越少伤害越高（最多 +50%）'], con: ['射术 -6'], start: ['jinwu', 'luan', 'bashe', 'yingzhao'], lore: '刑天与帝争神，帝断其首，乃以乳为目，以脐为口，操干戚以舞。' },
+  kuafu: { n: '夸父', t: '逐日巨人', hp: 110, spd: 150, m: { spd: 25, armor: -3 }, pro: ['脚力 +25%', '每 1% 脚力，伤害 +0.5%'], con: ['护甲 -3'], start: ['luan', 'feilian', 'jinwu', 'huodou'], lore: '夸父与日逐走，入日，渴，欲得饮，饮于河渭。' },
+  shennong: { n: '神农', t: '尝百草者', hp: 110, spd: 148, m: { regen: 5, leech: 3, dmg: -10 }, pro: ['回血 +5，吸血 +3%', '毒属性伤害 +30%'], con: ['伤害 -10%'], start: ['qizhong', 'qinyuan', 'bashe', 'zhen'], lore: '神农以赭鞭鞭百草，尽知其平毒寒温之性。' },
+  nvba: { n: '女魃', t: '旱神', hp: 75, spd: 150, m: { fa: 5 }, pro: ['法力 +5', '火属性伤害 +30%'], con: ['生命只有 75'], start: ['zhulong', 'jinwu', 'fenghuang', 'huodou'], lore: '有人衣青衣，名曰黄帝女魃，所居不雨。', unlock: '通关青丘' },
+  jingwei: { n: '精卫', t: '填海之鸟', hp: 85, spd: 156, m: { yu: 5 }, pro: ['驭兽 +5', '召唤物多 1 只'], con: ['生命只有 85', '不是召唤的契兽伤害 -30%'], start: ['zhen', 'huodou', 'yinglong', 'dafeng'], lore: '炎帝之少女，游于东海，溺而不返，故为精卫，常衔西山之木石，以堙于东海。', unlock: '通关邽山' },
+  dayu: { n: '大禹', t: '治水者', hp: 130, spd: 150, m: { armor: 4, spd: -10 }, pro: ['生命 130，护甲 +4', '冰属性伤害 +30%'], con: ['脚力 -10%'], start: ['bingyi', 'xuanniao', 'tianwu', 'xuanming'], lore: '禹治洪水，通轘辕山，化为熊。', unlock: '通关钩吾' },
+  change: { n: '嫦娥', t: '奔月者', hp: 70, spd: 154, m: { dodge: 20, luck: 20 }, pro: ['闪避 +20%，上限提到 75%', '幸运 +20'], con: ['生命只有 70'], start: ['feilian', 'luan', 'qinyuan', 'jimeng'], lore: '羿请不死之药于西王母，姮娥窃以奔月。', unlock: '通关东海' },
+  huangdi: { n: '黄帝', t: '轩辕', hp: 100, spd: 150, m: {}, slots: 8, priceMul: 1.2, pro: ['能带 8 只契兽', '开局多送一只随机契兽'], con: ['集市所有东西贵两成'], start: ['yinglong', 'leishen', 'jinwu', 'feilian'], lore: '黄帝乃令应龙攻之冀州之野。', unlock: '通关不周' },
+  xiwangmu: { n: '西王母', t: '司天之厉', hp: 95, spd: 150, m: { crit: 12, aspd: -12 }, pro: ['暴击 +12%', '暴击伤害从两倍提到 2.6 倍'], con: ['攻速 -12%'], start: ['leishen', 'fenghuang', 'jimeng', 'yingzhao'], lore: '西王母其状如人，豹尾虎齿而善啸，蓬发戴胜，是司天之厉及五残。', unlock: '一局里把暴击堆到 30%' },
+  nvwa: { n: '女娲', t: '补天者', hp: 90, spd: 148, m: { dmg: -15 }, pro: ['每过一波，生命上限 +10', '每波一次，本该倒下时改为回一半血'], con: ['伤害 -15%'], start: ['zhulong', 'qizhong', 'jimeng', 'yuqiang'], lore: '女娲炼五色石以补苍天，断鳌足以立四极。', unlock: '在「凶」难度通关任意一座山' },
+  rushou: { n: '蓐收', t: '金神', hp: 80, spd: 150, m: { wu: -2, she: -2, fa: -2, yu: -2, harvest: 8 }, pro: ['魂玉有三成几率多掉一颗', '集市刷新半价', '收获 +8'], con: ['生命只有 80', '武力、射术、法力、驭兽各 -2'], start: ['qinyuan', 'huodou', 'luan', 'zhulong'], lore: '泑山，神蓐收居之。其上多婴短之玉，其阳多瑾瑜之玉。', unlock: '集市里一次攒到 300 魂玉' },
 };
 const H_KEYS = Object.keys(HEROES);
+const H_START = ['houyi', 'xingtian', 'kuafu', 'shennong'];
 
 /* 化身：杀够妖物攒满，按一下变身 8 秒，期间无敌 */
 const AVATARS = {
@@ -137,35 +221,38 @@ const BOSSES = {
   hundunB: { n: '混沌', hp: 14000, spd: 58, dmg: 25, r: 36, final: 1, pats: [['spiral', { dur: 4 }], ['pull', {}], ['slam', { n: 8, r: 50 }], ['beam', { n: 5 }], ['leap', {}], ['ring', { n: 26, v: 4 }], ['summon', { type: 'mafu', n: 8 }]], src: '天山有神焉，其状如黄囊，赤如丹火，六足四翼，浑敦无面目，是识歌舞，实为帝江也。' },
 };
 
-/* 五座山。roster 按出场先后；bosses 是 4:00 / 8:00 / 12:00 的三只 */
+/* 五座山。roster 按出场先后；bosses 是第 5 波、第 10 波路过的两只凶兽和第 15 波的山主 */
 const STAGES = [
-  { id: 'qingqiu', n: '青丘', sub: '南山经', d: '草木葱茏，狐鸣如婴。', roster: ['xingxing', 'guanguan', 'chiru', 'lushu', 'lei', 'xuangui'], bosses: ['gudiao', 'bifang', 'jiuweihu'], hp: 1, dm: .8, av: 'jiuwei' },
-  { id: 'guishan', n: '邽山', sub: '西山经', d: '乱石嶙峋，风里有獆狗声。', roster: ['xianyang', 'min', 'feiyi', 'tulou', 'haozhi', 'jiao'], bosses: ['zhuyan', 'taowu', 'qiongqiB'], hp: 1.25, dm: 1, av: 'qiongqi' },
-  { id: 'gouwu', n: '钩吾', sub: '北山经', d: '雪深三尺，有东西在雪下喘气。', roster: ['menghuai', 'ershu', 'changshe', 'zhujian', 'youyan', 'nafu'], bosses: ['zhuhuai', 'jiuying', 'taotieB'], hp: 1.4, dm: 1, av: 'taotie' },
-  { id: 'donghai', n: '东海', sub: '东山经', d: '潮退了，滩上全是眼睛。', roster: ['heluo', 'luoyu', 'zhuru', 'qiuyu', 'zhubie', 'heyu'], bosses: ['fei', 'kui', 'kunpengB'], hp: 1.6, dm: 1.15, av: 'kunpeng' },
-  { id: 'buzhou', n: '不周', sub: '大荒经', d: '天柱已折，天往西北倾。', roster: ['mafu', 'jiaochong', 'fuzhu', 'mingshe', 'juru', 'zaochi'], bosses: ['gonggong', 'chiyou', 'hundunB'], hp: 1.65, dm: 1, av: 'hundun' },
+  { id: 'qingqiu', n: '青丘', sub: '南山经', d: '草木葱茏，狐鸣如婴。', roster: ['xingxing', 'guanguan', 'chiru', 'lushu', 'lei', 'xuangui'], bosses: ['gudiao', 'bifang', 'jiuweihu'], hp: 1, dm: .72, av: 'jiuwei' },
+  { id: 'guishan', n: '邽山', sub: '西山经', d: '乱石嶙峋，风里有獆狗声。', roster: ['xianyang', 'min', 'feiyi', 'tulou', 'haozhi', 'jiao'], bosses: ['zhuyan', 'taowu', 'qiongqiB'], hp: 1.25, dm: .95, av: 'qiongqi' },
+  { id: 'gouwu', n: '钩吾', sub: '北山经', d: '雪深三尺，有东西在雪下喘气。', roster: ['menghuai', 'ershu', 'changshe', 'zhujian', 'youyan', 'nafu'], bosses: ['zhuhuai', 'jiuying', 'taotieB'], hp: 1.42, dm: 1, av: 'taotie' },
+  { id: 'donghai', n: '东海', sub: '东山经', d: '潮退了，滩上全是眼睛。', roster: ['heluo', 'luoyu', 'zhuru', 'qiuyu', 'zhubie', 'heyu'], bosses: ['fei', 'kui', 'kunpengB'], hp: 2.1, dm: 1.3, av: 'kunpeng' },
+  { id: 'buzhou', n: '不周', sub: '大荒经', d: '天柱已折，天往西北倾。', roster: ['mafu', 'jiaochong', 'fuzhu', 'mingshe', 'juru', 'zaochi'], bosses: ['gonggong', 'chiyou', 'hundunB'], hp: 1.85, dm: 1.1, av: 'hundun' },
 ];
-const DIFFS = [{ n: '寻常', hp: 1, dm: 1, sp: 1 }, { n: '凶', hp: 1.5, dm: 1.25, sp: 1.06 }, { n: '煞', hp: 2.1, dm: 1.5, sp: 1.12 }];
-const RUN_LEN = 720, BOSS_T = [240, 480, 720];
+const DIFFS = [{ n: '寻常', hp: 1, dm: 1, sp: 1 }, { n: '凶', hp: 1.4, dm: 1.25, sp: 1.05 }, { n: '煞', hp: 1.9, dm: 1.45, sp: 1.1 }];
 
-/* 功绩：做到了就解锁。chk(run, save) 在每局结算时查 */
+/* 功绩：做到了就解锁。chk(这一局, 存档)。rw 是奖励列表：['h',人物] / ['w',契兽] */
 const FEATS = [
-  { id: 'k500', n: '初试锋芒', d: '一局里击杀 500 只妖物', rw: ['w', 'huodou'], chk: r => r.kills >= 500 },
-  { id: 'lv15', n: '渐入佳境', d: '一局里升到 15 级', rw: ['w', 'bashe'], chk: r => r.lvl >= 15 },
-  { id: 'boss1', n: '第一只凶兽', d: '打败任意一只凶兽', rw: ['w', 'zhen'], chk: r => r.bossKills >= 1 },
-  { id: 'evo1', n: '觉醒', d: '让任意一只契兽觉醒', rw: ['w', 'yingzhao'], chk: r => r.evos >= 1 },
-  { id: 'syn2', n: '相生', d: '一局里同时凑出两个羁绊', rw: ['w', 'yuqiang'], chk: r => r.maxSyn >= 2 },
-  { id: 'k2000', n: '割草', d: '一局里击杀 2000 只妖物', rw: ['w', 'zhulong'], chk: r => r.kills >= 2000 },
-  { id: 'c1', n: '青丘平', d: '通关青丘', rw: ['w', 'yinglong'], rw2: ['h', 'kuafu'], chk: (r, s) => s.clear.qingqiu >= 1 },
-  { id: 'c2', n: '邽山平', d: '通关邽山', rw: ['w', 'dafeng'], chk: (r, s) => s.clear.guishan >= 1 },
-  { id: 'kt5000', n: '旱魃现世', d: '累计击杀 5000 只妖物', rw: ['h', 'nvba'], chk: (r, s) => s.totalKills >= 5000 },
-  { id: 'c3', n: '钩吾平', d: '通关钩吾', rw: ['h', 'jingwei'], chk: (r, s) => s.clear.gouwu >= 1 },
-  { id: 'c4', n: '东海平', d: '通关东海', rw: ['h', 'shennong'], chk: (r, s) => s.clear.donghai >= 1 },
-  { id: 'c5', n: '荡平山海', d: '通关不周', rw: null, chk: (r, s) => s.clear.buzhou >= 1 },
-  { id: 'evo3', n: '三兽齐鸣', d: '一局里觉醒 3 只契兽', rw: null, chk: r => r.evos >= 3 },
-  { id: 'syn4', n: '四象', d: '凑出任意一个四只的羁绊', rw: null, chk: r => r.maxTier >= 2 },
-  { id: 'k5000', n: '万妖辟易', d: '一局里击杀 5000 只妖物', rw: null, chk: r => r.kills >= 5000 },
-  { id: 'nohit', n: '片叶不沾', d: '打败一只凶兽，全程没被它碰到', rw: null, chk: r => r.cleanBoss >= 1 },
-  { id: 'xiong', n: '凶', d: '在「凶」难度通关任意一座山', rw: null, chk: (r, s) => Object.values(s.clear).some(v => v >= 2) },
-  { id: 'sha', n: '煞', d: '在「煞」难度通关任意一座山', rw: null, chk: (r, s) => Object.values(s.clear).some(v => v >= 3) },
+  { id: 'w5', n: '初试锋芒', d: '撑过第 5 波', rw: [], chk: r => r.wave >= 5 },
+  { id: 'c1', n: '青丘平', d: '通关青丘', rw: [['h', 'nvba'], ['w', 'bingyi'], ['w', 'xuanniao'], ['w', 'tianwu'], ['w', 'xuanming']], chk: (r, s) => s.clear.qingqiu >= 1 },
+  { id: 'c2', n: '邽山平', d: '通关邽山', rw: [['h', 'jingwei'], ['w', 'zheng'], ['w', 'luwu'], ['w', 'kaiming'], ['w', 'xuanwu']], chk: (r, s) => s.clear.guishan >= 1 },
+  { id: 'c3', n: '钩吾平', d: '通关钩吾', rw: [['h', 'dayu']], chk: (r, s) => s.clear.gouwu >= 1 },
+  { id: 'c4', n: '东海平', d: '通关东海', rw: [['h', 'change']], chk: (r, s) => s.clear.donghai >= 1 },
+  { id: 'c5', n: '荡平山海', d: '通关不周', rw: [['h', 'huangdi']], chk: (r, s) => s.clear.buzhou >= 1 },
+  { id: 'crit30', n: '司天之厉', d: '一局里把暴击堆到 30%', rw: [['h', 'xiwangmu']], chk: r => r.maxCrit >= 30 },
+  { id: 'xiong', n: '凶', d: '在「凶」难度通关任意一座山', rw: [['h', 'nvwa']], chk: (r, s) => Object.values(s.clear).some(v => v >= 2) },
+  { id: 'gold300', n: '金玉满堂', d: '集市里一次攒到 300 魂玉', rw: [['h', 'rushou']], chk: r => r.maxGold >= 300 },
+  { id: 'gold2000', n: '天下大穰', d: '一局里一共拿到 2000 魂玉', rw: [['w', 'dangkang']], chk: r => r.goldTot >= 2000 },
+  { id: 'hp200', n: '寿二千岁', d: '一局里把生命上限堆到 200', rw: [['w', 'chenghuang']], chk: r => r.maxHp >= 200 },
+  { id: 'spd40', n: '日行千里', d: '一局里把脚力堆到 +40%', rw: [['w', 'zouwu']], chk: r => r.maxSpd >= 40 },
+  { id: 'syn3', n: '达于万物之情', d: '一局里同时凑出三个羁绊', rw: [['w', 'baize']], chk: r => r.maxSyn >= 3 },
+  { id: 'god1', n: '通神', d: '把一只契兽合到神阶', rw: [], chk: r => r.gods >= 1 },
+  { id: 'god3', n: '三神', d: '一局里同时带三只神阶契兽', rw: [], chk: r => r.gods >= 3 },
+  { id: 'syn6', n: '六合', d: '凑出任意一个六只的羁绊', rw: [], chk: r => r.maxTier >= 3 },
+  { id: 'k2000', n: '割草', d: '一局里击杀 2000 只妖物', rw: [], chk: r => r.kills >= 2000 },
+  { id: 'boss2', n: '一个都别走', d: '一局里把路过的两只凶兽都留下', rw: [], chk: r => r.passKills >= 2 },
+  { id: 'nohit', n: '片叶不沾', d: '打败一只凶兽，全程没被它碰到', rw: [], chk: r => r.cleanBoss >= 1 },
+  { id: 'items20', n: '博物', d: '一局里带上 20 件灵物', rw: [], chk: r => r.items >= 20 },
+  { id: 'same6', n: '一脉', d: '带着六只同名的契兽通关', rw: [], chk: r => r.win && r.same >= 6 },
+  { id: 'sha', n: '煞', d: '在「煞」难度通关任意一座山', rw: [], chk: (r, s) => Object.values(s.clear).some(v => v >= 3) },
 ];

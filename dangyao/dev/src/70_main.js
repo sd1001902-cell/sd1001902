@@ -4,28 +4,30 @@ const STG_MUS = ['s1', 's2', 's3', 's4', 's5'];
 HOOK.sfx = n => { if (n === 'hurt') HITFLASH = 1; sfx(n) };
 HOOK.shake = n => { SHAKE = Math.max(SHAKE, n * DPR * 1.3) };
 const JUICE = { slow: 0 };            // 慢镜头：首领倒下、觉醒、化身的一瞬
-HOOK.banner = (t, k) => { if (k === 1) JUICE.slow = Math.max(JUICE.slow, .45); else if (k === 2) JUICE.slow = Math.max(JUICE.slow, .3); banner(t, k) }; HOOK.onLevel = showLevel; HOOK.onChest = showChest;
+HOOK.banner = (t, k) => { if (!RUNNING || (G.state !== 'play' && G.state !== 'waveEnd')) { if (k === 1 && G && G.state === 'shop') toast(t); return } if (k === 1) JUICE.slow = Math.max(JUICE.slow, .45); else if (k === 2) JUICE.slow = Math.max(JUICE.slow, .3); banner(t, k) };
+HOOK.onStep = onStep;
 HOOK.onWarn = i => musPre(i === 2 ? 'final' : 'boss');
 HOOK.onEnd = win => setTimeout(() => showResult(win), win ? 500 : 900);
-HOOK.onBoss = (b, alive) => { if (alive) musGo(b.final ? 'final' : 'boss'); else { JUICE.slow = b.final ? 1.5 : .8; if (!b.final) musGo(STG_MUS[G.stageIdx]) } };
-function startRun(hero, stage, diff, av) {
-  sndInit(); newRun(hero, stage, diff, av, SV.beasts.slice()); const ST = STAGES[stage]; bakeGround(ST.id); for (const id of ST.roster) { bakeMonster(id); if (ENEMIES[id].split) bakeMonster(ENEMIES[id].split) }
-  scr(''); for (const s of document.querySelectorAll('.scr.pop')) s.classList.remove('on'); $('#hud').classList.remove('hide'); MENU.prep = false; RUNNING = true; JUICE.slow = 0; resizeCanvas(); hudReset(); musGo(STG_MUS[stage]); musPre('boss'); banner(ST.n + ' · ' + ST.sub, 3); setTimeout(() => { if (G && G.t < 8) banner('撑过十二分钟，诛杀山主', 0) }, 2300);
+HOOK.onBoss = (b, alive) => { if (alive) musGo(b.final ? 'final' : 'boss'); else { JUICE.slow = b.final ? 1.5 : b.dead ? .8 : 0; if (!b.final) musGo(STG_MUS[G.stageIdx]) } };
+HOOK.onWave = w => { if (!RUNNING) return; scr(''); popsOff(); $('#hud').classList.remove('hide'); resizeCanvas(); hudUpdate(); if (w > 1) banner('第' + cnNum(w) + '波', 3); if (!G.boss && BOSS_W[w] === undefined) musGo(STG_MUS[G.stageIdx]) };
+function startRun(hero, stage, diff, av, sw) {
+  sndInit(); RUNNING = false; newRun(hero, stage, diff, av, SV.beasts.slice(), sw); const ST = STAGES[stage]; bakeGround(ST.id); for (const id of ST.roster) { bakeMonster(id); if (ENEMIES[id].split) bakeMonster(ENEMIES[id].split) } for (const b of BOSSES[ST.bosses[2]].pats) if (b[0] === 'summon') bakeMonster(b[1].type);
+  scr(''); popsOff(); $('#hud').classList.remove('hide'); MENU.prep = false; RUNNING = true; JUICE.slow = 0; resizeCanvas(); hudReset(); hudUpdate(); musGo(STG_MUS[stage]); musPre('boss'); banner(ST.n + ' · ' + ST.sub, 3); setTimeout(() => { if (G && G.wave === 1 && G.state === 'play') banner('撑过十五波，诛杀山主', 0) }, 2300);
 }
 /* 摇杆：屏幕上任意位置按住拖 */
 const JOY = { on: false, id: -1, ox: 0, oy: 0 }, KEYS = {};
 function joyStart(e) { if (!RUNNING || !G || G.state !== 'play' || JOY.on) return; sndInit(); const r = $('#app').getBoundingClientRect(); JOY.on = true; JOY.id = e.pointerId; JOY.ox = e.clientX - r.left; JOY.oy = e.clientY - r.top; const j = $('#joy'); j.style.display = 'block'; j.style.left = JOY.ox + 'px'; j.style.top = JOY.oy + 'px'; j.firstElementChild.style.transform = ''; try { CV.setPointerCapture(e.pointerId) } catch (er) { } }
 function joyMove(e) { if (!JOY.on || e.pointerId !== JOY.id || !G) return; const r = $('#app').getBoundingClientRect(), R = 44; let dx = e.clientX - r.left - JOY.ox, dy = e.clientY - r.top - JOY.oy; const l = Math.hypot(dx, dy); if (l > R * 1.5) { const k = (l - R * 1.5) / l; JOY.ox += dx * k; JOY.oy += dy * k; dx -= dx * k; dy -= dy * k; const j = $('#joy'); j.style.left = JOY.ox + 'px'; j.style.top = JOY.oy + 'px' } const l2 = Math.hypot(dx, dy), m = Math.min(1, l2 / R); if (l2 > 4) { G.input.x = dx / l2 * m; G.input.y = dy / l2 * m } else { G.input.x = 0; G.input.y = 0 } const kx = l2 > R ? dx / l2 * R : dx, ky = l2 > R ? dy / l2 * R : dy; $('#joy').firstElementChild.style.transform = `translate(${kx}px,${ky}px)` }
 function joyEnd(e) { if (e && e.pointerId !== JOY.id) return; JOY.on = false; if (G) { G.input.x = 0; G.input.y = 0 } $('#joy').style.display = 'none' }
-function keyInput() { const x = (KEYS.d || KEYS.arrowright ? 1 : 0) - (KEYS.a || KEYS.arrowleft ? 1 : 0), y = (KEYS.s || KEYS.arrowdown ? 1 : 0) - (KEYS.w || KEYS.arrowup ? 1 : 0); if (!JOY.on && G) { const l = Math.hypot(x, y) || 1; G.input.x = x / l; G.input.y = y / l } }
+function keyInput() { const x = (KEYS.d || KEYS.arrowright ? 1 : 0) - (KEYS.a || KEYS.arrowleft ? 1 : 0), y = (KEYS.s || KEYS.arrowdown ? 1 : 0) - (KEYS.w || KEYS.arrowup ? 1 : 0); if (!JOY.on && G && G.state === 'play') { const l = Math.hypot(x, y) || 1; G.input.x = x / l; G.input.y = y / l } }
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - LASTT) / 1000); LASTT = now;
   if (RUNNING && G && G.state === 'play' && dt < .05) { PERF.ema += (dt * 1000 - PERF.ema) * .03; if (PERF.ema > 27) { if (++PERF.bad > 150 && PERF.q < 2) { PERF.q++; PERF.bad = 0; PERF.ema = 16; OPT.fxLow = true; resizeCanvas() } } else PERF.bad = Math.max(0, PERF.bad - 2) }
-  if (RUNNING && G) { if (G.state === 'play') { let rem = dt; if (JUICE.slow > 0) { JUICE.slow -= dt; rem *= .28 } while (rem > 1e-4) { const st = Math.min(rem, 1 / 45); update(st); rem -= st; if (G.state !== 'play') break } hudUpdate() } render(now) }
+  if (RUNNING && G) { const live = s => s === 'play' || s === 'waveEnd'; if (live(G.state)) { let rem = dt; if (JUICE.slow > 0) { JUICE.slow -= dt; rem *= .28 } while (rem > 1e-4) { const st = Math.min(rem, 1 / 45); update(st); rem -= st; if (!live(G.state)) break } if (live(G.state)) hudUpdate() } if (G.state !== 'shop') render(now) }
   else if (MENU.prep) drawHeroPreview(now);
 }
 function boot() {
-  CV = $('#cv'); CX = CV.getContext('2d'); saveLoad(); bakeAll(); buildTitle(); resizeCanvas(); openTitle();
+  CV = $('#cv'); CX = CV.getContext('2d'); saveLoad(); bakeAll(); $('#app').style.setProperty('--gem', 'url(' + gemIcon() + ')'); buildTitle(); resizeCanvas(); openTitle();
   CV.addEventListener('pointerdown', joyStart); CV.addEventListener('pointermove', joyMove); CV.addEventListener('pointerup', joyEnd); CV.addEventListener('pointercancel', joyEnd);
   $('#ultBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); sndInit(); if (G && useUlt()) hudUpdate() });
   $('#pauseBtn').addEventListener('click', () => { click(); openPause() });
@@ -35,15 +37,29 @@ function boot() {
   document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('pointerdown', () => sndInit(), { once: true });
   $('#load').remove(); requestAnimationFrame(frame); cloudInit();
 }
-/* 调试用：__dbg.start('houyi',0,0,'bo'); __dbg.ff(120) 让机器人替你打两分钟 */
+/* 调试用：__dbg.start('houyi',0,0,'bo'); __dbg.auto(3) 让机器人替你打三波（连集市一起逛） */
 function dbgBot(st) {
-  let fx = 0, fy = 0, near = 0; forNear(G.px, G.py, 85, (e, d2) => { const d = Math.sqrt(d2) || 1, w = (e.boss ? 3 : 1) * Math.pow(Math.max(0, 1 - (d - e.r) / 85), 2) * 3; fx += (G.px - e.x) / d * w; fy += (G.py - e.y) / d * w; near++ });
+  let fx = 0, fy = 0, near = 0; forNear(G.px, G.py, 75, (e, d2) => { const d = Math.sqrt(d2) || 1, w = (e.boss ? 3 : 1) * Math.pow(Math.max(0, 1 - (d - e.r) / 75), 2) * 3; fx += (G.px - e.x) / d * w; fy += (G.py - e.y) / d * w; near++ });
   for (const b of G.eb) { const dx = G.px - b.x, dy = G.py - b.y, d = Math.hypot(dx, dy); if (d < 70) { fx += dx / d * 4 * (1 - d / 70); fy += dy / d * 4 * (1 - d / 70) } } for (const z of G.ez) { const dx = G.px - z.x, dy = G.py - z.y, d = Math.hypot(dx, dy) || 1; if (d < z.r + 26) { fx += dx / d * 6; fy += dy / d * 6 } }
+  const ex = ARENA.hw - Math.abs(G.px), ey = ARENA.hh - Math.abs(G.py); if (ex < 70) fx -= Math.sign(G.px) * (1 - ex / 70) * 4; if (ey < 70) fy -= Math.sign(G.py) * (1 - ey / 70) * 4;
   if (G.gems.length) { const g = G.gems[0], d = Math.hypot(g.x - G.px, g.y - G.py) || 1; fx += (g.x - G.px) / d; fy += (g.y - G.py) / d } st.a = (st.a || 0) + .004; fx += Math.cos(st.a) * .3; fy += Math.sin(st.a) * .3; const l = Math.hypot(fx, fy) || 1; G.input.x = fx / l; G.input.y = fy / l; if (G.ult.c >= G.ult.need && (near > 8 || G.boss)) useUlt();
 }
+function dbgShop() { let m = true; while (m) { m = false; for (let i = 0; i < G.weapons.length; i++) if (canMerge(i)) { merge(i); m = true; break } } for (let r = 0; r < 8; r++) { const i = G.shop.findIndex(g => canBuy(g)); if (i < 0) break; buy(i) } }
 window.__dbg = {
-  start(h = 'houyi', s = 0, d = 0, a = 'bo') { startRun(h, s, d, a) }, get G() { return G }, get SV() { return SV }, unlockAll() { SV.heroes = H_KEYS.slice(); SV.beasts = W_KEYS.slice(); SV.avatars = A_KEYS.slice(); for (const s of STAGES) SV.clear[s.id] = 3; saveStore() },
-  ff(sec, pick) { const st = {}, hk = [HOOK.onLevel, HOOK.onChest, HOOK.sfx]; HOOK.onLevel = HOOK.onChest = HOOK.sfx = () => { }; G.nofx = true; const end = G.t + sec; let guard = 0; while (G.t < end && guard++ < 1e6) { if (G.state === 'levelup') { const i = pick ? Math.max(0, G.choices.findIndex(pick)) : 0; choose(i); continue } if (G.state === 'chest') { closeChest(); continue } if (G.state !== 'play') break; dbgBot(st); update(1 / 30) } G.nofx = false;[HOOK.onLevel, HOOK.onChest, HOOK.sfx] = hk; G.input.x = G.input.y = 0; for (let i = 0; i < 20 && G.state === 'play'; i++) update(1 / 60); hudUpdate(); return G.state + ' t=' + G.t.toFixed(0) + ' lv=' + G.lvl + ' k=' + G.kills + ' n=' + G.enemies.length },
-  give(id, lv = 1, evo) { let w = owned(id); if (!w) { w = { id, lv: 1, evo: false, t: 0, st: {} }; G.weapons.push(w) } w.lv = lv; if (evo) { w.evo = true; w.st = {} } recalc(); hudUpdate() }, relic(id, lv = 1) { let r = G.relics.find(r => r.id === id); if (!r) { r = { id, lv }; G.relics.push(r) } r.lv = lv; recalc(); hudUpdate() },
+  start(h = 'houyi', s = 0, d = 0, a = 'bo', w) { startRun(h, s, d, a, w) }, get G() { return G }, get SV() { return SV }, unlockAll() { SV.heroes = H_KEYS.slice(); SV.beasts = W_KEYS.slice(); SV.avatars = A_KEYS.slice(); for (const s of STAGES) SV.clear[s.id] = 3; saveStore() },
+  // 快进：打到第 toWave 波开头（或进到那一波之前的集市，stopAt='shop'/'levelup'/'crate'），secInto 再往里打几秒
+  auto(toWave, stopAt, secInto = 0) {
+    const st = {}, hk = [HOOK.onStep, HOOK.sfx, HOOK.onWave, HOOK.banner]; HOOK.onStep = HOOK.sfx = HOOK.onWave = HOOK.banner = () => { }; G.nofx = true; let guard = 0, done = false;
+    while (!done && guard++ < 2e6) {
+      const s = G.state; if (s === 'dead' || s === 'win') break;
+      if (G.wave === toWave - 1 && stopAt && s === stopAt) break;
+      if (G.wave >= toWave && s === 'play' && G.wt >= secInto) break;
+      if (s === 'crate') crateTake(true); else if (s === 'levelup') choose(0); else if (s === 'shop') { dbgShop(); nextWave() } else { if (s === 'play') dbgBot(st); update(1 / 30) }
+    }
+    G.nofx = false;[HOOK.onStep, HOOK.sfx, HOOK.onWave, HOOK.banner] = hk; G.input.x = G.input.y = 0;
+    if (G.state === 'play' || G.state === 'waveEnd') { HOOK.onWave(G.wave); for (let i = 0; i < 20 && G.state === 'play'; i++) update(1 / 60); hudUpdate() } else if (G.state === 'shop' || G.state === 'levelup' || G.state === 'crate') onStep(G.state === 'levelup' ? 'levelup' : G.state);
+    return G.state + ' wave=' + G.wave + ' wt=' + G.wt.toFixed(0) + ' lv=' + G.lvl + ' k=' + G.kills + ' n=' + G.enemies.length + ' gold=' + G.gold;
+  },
+  give(id, tier = 0) { if (G.weapons.length < 9) G.weapons.push(mkW(id, tier)); rebuild(); hudUpdate() }, item(id, n = 1) { for (let i = 0; i < n; i++) addItem(id); hudUpdate() }, gold(n) { G.gold += n; hudUpdate() },
 };
 if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
