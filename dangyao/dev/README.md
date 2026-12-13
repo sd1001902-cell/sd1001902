@@ -29,6 +29,10 @@
 - `src/50_render.js` 战场绘制；`60_ui.js` 各页面和存档；`70_main.js` 启动、主循环、操作、调试口 `__dbg`
 - `music/` 谱子（compose）和渲染（render，libfluidsynth + MuseScore 的 MS Basic.sf3）
 
+## 桌面图标
+
+`tools/icon.py` 用游戏自己的画法画一张图标（宣纸底、红日、远山、后羿张弓），出 `icon-512.png`、`icon-192.png`、`apple-touch-icon.png`、`icon-32.png`、`maskable-512.png`（四周留白，安卓裁成圆也不露边）。页面头部（`src/index.tpl.html`）声明了这些图标和 `manifest.webmanifest`。清单里 `display` 故意写 `browser`：从桌面点开还是普通网页，存档和在浏览器里玩的是同一份；改成 `standalone` 的话，苹果手机上会另开一份存档。想换人物：改 `icon.py` 里的 `'houyi'`。
+
 ## 调数值
 
 - 每波的强度在 `40_game.js` 开头：`HP_G`（妖物血量每波乘多少）、`DMG_K` / `waveDmg`、`waveRate`（每秒出几只）、`waveCap`（场上最多几只）、`WAVE_T`（每波几秒）、`BOSS_K`
