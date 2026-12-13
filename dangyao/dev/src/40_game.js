@@ -91,7 +91,7 @@ function heal(v) { G.hp = Math.min(G.mhp, G.hp + v) }
 
 /* —— 画面用的零碎（模拟时 nofx 直接跳过） —— */
 function fxPart(kind, x, y, n, col, sp = 90) { if (G.nofx || G.parts.length > 260) return; for (let i = 0; i < n; i++) { const a = rnd() * TAU, v = sp * (.3 + rnd() * .9); G.parts.push({ k: kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: .25 + rnd() * .35, ml: .6, s: 1.5 + rnd() * 2.5, col }) } }
-function fxText(e, d, crit) { if (G.nofx) return; if (e.tx && e.tx.life > .25) { e.tx.v += d; e.tx.life = .6; e.tx.crit = e.tx.crit || crit; return } if (G.texts.length > 46 && !crit) return; const t = { x: e.x + rr(-5, 5), y: e.y - e.r - 4, v: d, life: .6, crit }; e.tx = t; G.texts.push(t) }
+function fxText(e, d, crit) { if (G.nofx) return; if (e.tx && e.tx.life > .25) { e.tx.v += d; e.tx.life = .6; e.tx.crit = e.tx.crit || crit; return } if (G.texts.length > (crit ? 22 : 10)) return; const t = { x: e.x + rr(-5, 5), y: e.y - e.r - 4, v: d, life: .6, crit }; e.tx = t; G.texts.push(t) }
 function fxWord(x, y, s, col) { if (G.nofx) return; G.texts.push({ x, y, s, col, life: .7 }) }
 function fxBolt(x0, y0, x1, y1, col, w = 2) { if (G.nofx || G.bolts.length > 60) return; const p = [x0, y0], n = Math.max(2, Math.floor(Math.hypot(x1 - x0, y1 - y0) / 16)); for (let i = 1; i < n; i++) { const u = i / n; p.push(lerp(x0, x1, u) + rr(-7, 7), lerp(y0, y1, u) + rr(-7, 7)) } p.push(x1, y1); G.bolts.push({ p, life: .16, ml: .16, col, w }) }
 function fxRing(x, y, r0, r1, col, life = .35, w = 3) { if (G.nofx || G.rings.length > 50) return; G.rings.push({ x, y, r0, r1, col, life, ml: life, w }) }
