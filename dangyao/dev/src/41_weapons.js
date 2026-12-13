@@ -1,5 +1,5 @@
 /* ================= 契兽二十八只（只管打，不管画） ================= */
-let BEAST_K = .75;     // 契兽是辅助：伤害整体打个折，输出的大头留给人物的本命兵器
+let BEAST_K = 1.15;    // 契兽伤害的总倍率。2.3.2 起人物和契兽对半分：本命兵器占总输出一半上下
 function wv(w, k) { return WEAPONS[w.id][k][w.tier] }
 function wdmg(w) {
   const W = WEAPONS[w.id], S = G.S, A = G.attr; let b = W.base[w.tier];

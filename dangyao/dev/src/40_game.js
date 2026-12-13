@@ -12,7 +12,7 @@ function bossAt(w) { return w <= WAVES ? BOSS_W[w] : w % 5 === 0 ? (w / 5 - 1) %
 const BOSS_K = [340, 340, 420], BOSS_DMG = [12, 16, 20], BOSS_STAGE = [1, 1.12, 1.25, 1.4, 1.55, 1.65, 1.75, 1.85, 1.95, 2.1];
 const ROST_W = [1, 2, 3, 5, 7, 9], ROST_WT = [10, 6, 6, 4, 4, 1.6];
 function xpNeed(l) { return (l + 3) * (l + 3) }
-let HP_G = 1.56, HP_G2 = 1.3;        // 每波血量的倍率；HP_G2 是无尽（第 15 波之后）的
+let HP_G = 1.55, HP_G2 = 1.3;        // 每波血量的倍率；HP_G2 是无尽（第 15 波之后）的
 function endN(w) { const n = Math.max(0, w - WAVES); return n + Math.max(0, n - 8) }      // 无尽的深度：过了第 23 波，每波按两波算，越往后越陡
 function waveHp(w) { return w <= WAVES ? Math.pow(HP_G, w - 1) : Math.pow(HP_G, WAVES - 1) * Math.pow(HP_G2, endN(w)) }
 let DMG_K = 1.5, AFF_P = .5;       // AFF_P：一波带词条的几率

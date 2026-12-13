@@ -69,7 +69,7 @@ function sigInfo() {
   h += `<table class="wt"><tr><th></th>${TIERS.map((x, i) => `<th style="color:${TIER_C[i]}"${i === t ? ' class="cur"' : ''}>${x}</th>`).join('')}</tr><tr><td>要几级</td>${SIG_LV.map((v, i) => `<td${i === t ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr><tr><td>基础伤害</td>${Sg.base.map((v, i) => `<td${i === t ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr>`;
   for (const [k, n] of [['cd', '间隔（秒）'], ['num', '数量'], ['rad', '范围']]) if (Sg[k] && new Set(Sg[k]).size > 1) h += `<tr><td>${n}</td>${Sg[k].map((v, i) => `<td${i === t ? ' class="cur"' : ''}>${v}</td>`).join('')}</tr>`;
   h += `</table>${sigPaths(G.hero, G.sig.ups)}`;
-  return h + `<div class="sm2">伤害 = 基础伤害 + ${Math.round(Sg.sc * 100)}% ${STATS[FORMS[Sg.form].st].n}，再乘各项加成；每升一级再 +${Math.round(SIG_GROW * 100)}%（现在 ${G.lvl} 级，+${Math.round(SIG_GROW * (G.lvl - 1) * 100)}%）。不占契兽的位置，也算一只凑羁绊。</div><div class="num">现在：${sigShort()}${nx ? `　升到 ${nx} 级进${TIERS[t + 1]}阶` : ''}</div>`;
+  return h + `<div class="sm2">伤害 = 基础伤害 + ${Math.round(Sg.sc * 100)}% ${STATS[FORMS[Sg.form].st].n}，再乘各项加成；每升一级再 +${+(SIG_GROW * 100).toFixed(1)}%（现在 ${G.lvl} 级，+${Math.round(SIG_GROW * (G.lvl - 1) * 100)}%）。不占契兽的位置，也算一只凑羁绊。</div><div class="num">现在：${sigShort()}${nx ? `　升到 ${nx} 级进${TIERS[t + 1]}阶` : ''}</div>`;
 }
 function synHit(W) { return [W.el, W.form].some(k => { const n = (G.synC[k] || 0) + 1; return n === 2 || n === 4 || n === 6 }) }      // 买下它正好凑成一档羁绊
 function synNote(W) { const a = []; for (const k of [W.el, W.form]) { const n = (G.synC[k] || 0) + 1, nm = (ELS[k] || FORMS[k]).n; if (n === 2) a.push(`凑成「${SYN[k].n}」`); else if (n === 4 || n === 6) a.push(`「${SYN[k].n}」升到${n === 4 ? '四' : '六'}只`); else a.push(`${nm} ${n}/${n < 2 ? 2 : n < 4 ? 4 : 6}`) } return a.join('　') }

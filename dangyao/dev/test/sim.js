@@ -14,7 +14,7 @@ function mainStat(G) { let bf = 'proj', bc = -1; for (const f of ['proj', 'orbit
 function statW(G) {
   const ms = mainStat(G), w = G.wave, low = G._minHp < .35 ? 1.6 : 1;
   const W = { mhp: .045 * low, regen: .16 * low, leech: .16 * low, dmg: .13, wu: .12, she: .12, fa: .12, yu: .12, aspd: .11, crit: .07, range: .03, armor: .5 * low, dodge: .07 * low, spd: .03, luck: .012, harvest: w <= 5 ? .16 : w <= 9 ? .06 : 0 };
-  W[ms] = .4; const ss = A.FORMS[G.H.sig.form].st; W[ss] = ss === ms ? .6 : .5; for (const x of G.weapons) { if (x.id === 'dangkang') W.luck += .06; if (x.id === 'chenghuang') W.mhp += .03; if (x.id === 'zouwu') W.spd += .1 }
+  W[ms] = .4; const ss = A.FORMS[G.H.sig.form].st; W[ss] = process.env.FOCUS ? 1.5 : ss === ms ? .6 : .5;      // FOCUS=1：像真人那样一门心思堆本命兵器吃的属性 for (const x of G.weapons) { if (x.id === 'dangkang') W.luck += .06; if (x.id === 'chenghuang') W.mhp += .03; if (x.id === 'zouwu') W.spd += .1 }
   return W;
 }
 function tagOK(W, G) { if (POL.startsWith('mono:')) { const t = POL.slice(5); return W.el === t || W.form === t } return true }
