@@ -424,6 +424,7 @@ function mechTick(G, dt) {
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
+  if (u.skill !== undefined && !G.skD) return skillDuty(G, u);      /* 子：有水平的电脑——机制反应慢、偶尔漏、点名了往人堆里跑（21_skill.js） */
   if (G.m6) { const d6 = mech6Duty(G, u); if (d6) return d6 }      /* 第五个小副本 */
   if (G.raid) { const d3 = mech3Duty(G, u); if (d3) return d3 }      /* 团本 */
   const d5 = mech5Duty(G, u); if (d5) return d5;      /* 第四个小副本 */
@@ -707,6 +708,7 @@ function escapeZone(G, u, z) {
 function wantIntr(G, u) {
   const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
   if (u === G.player) return (I.who === 'player' ? fr >= .35 : fr >= .9) ? e : null;
+  if (u.skill !== undefined) return skillIntr(G, u, I, e, fr);      /* 子：打断归一个人，他可能晚了、漏了（21_skill.js） */
   return (I.who === 'bots' ? fr >= I.at : (I.backup > 0 && fr >= I.backup)) ? e : null;
 }
 function botPos(G, u, tg, A) {
@@ -740,6 +742,7 @@ function botPos(G, u, tg, A) {
   return true;
 }
 function botAct(G, u, tg, foes, still) {
+  if (u.skill !== undefined && skillHold(G, u)) return;      /* 子：发呆的时候不出手（21_skill.js） */
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
@@ -812,6 +815,7 @@ function botAct(G, u, tg, foes, still) {
 }
 function botAI(G, u, dt) {
   const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  if (u.skill !== undefined && skillAI(G, u, dt)) return;      /* 子：发呆、开怪前乱跑、新来的人从入口跑进来（21_skill.js） */
   if (C.buff && !(G.pb[C.buff] > 30) && u.sk.indexOf(C.buff) >= 0 && !(u.cds[C.buff] > 0)) castSk(G, u, C.buff);
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
   if (!foes.length) {      // 开打前：坦克等一会儿去拉怪，其他人原地
@@ -822,6 +826,7 @@ function botAI(G, u, dt) {
   let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
   if (dz && !(u === G.tank && dz.kind === 'cone')) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
+    if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react += skillReact(G, u) }      /* 子：反应慢的多站一会儿才走（21_skill.js） */
     ai.react -= dt;
     if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false); return }
   } else ai.dz = 0;
@@ -838,6 +843,7 @@ function botAI(G, u, dt) {
   if (u !== G.tank && G.t - G.pullT < .9) return;
   if (C.role === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false); return } }
   let still = botPos(G, u, tg, A);
+  if (u.skill !== undefined) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
   botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);
 }
@@ -985,6 +991,7 @@ function tickG(G) {
     if (hit && src) { G.traps.splice(i, 1); ev(G, { k: 'trap', x: tr.x, y: tr.y, boom: tr.boom ? 1 : 0 }); dealDmg(G, src, hit, tr.dmg, { raw: 1 }); if (hit.alive && hit.kind === 'mob') addBuff(hit, 'root', tr.root); if (tr.boom) for (const e of G.units) if (e.team === 1 && e.alive && e !== hit && len2(e.x - tr.x, e.y - tr.y) - e.r <= 110) dealDmg(G, src, e, tr.boom, { raw: 1 }) }
     else if (tr.t <= 0) G.traps.splice(i, 1);
   }
+  if (G.kind === 'dungeon') skillTick(G, dt);      /* 子：失误统计，只数数（21_skill.js） */
   if (G.state !== 'play') return;
   if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);
   // 尸体留 6 秒就清掉

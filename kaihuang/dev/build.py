@@ -2,7 +2,7 @@
 """拼成一个 index.html：python3 build.py → out/index.html（发布时把它放到 kaihuang/index.html）"""
 import os
 ROOT = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(ROOT, 'src'); OUT = os.path.join(ROOT, 'out')
-order = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '14_zone3', '15_raid', '16_anim', '14_dg4', '14_dg5', '20_sim', '22_arena', '23_mech4', '23_mech5', '23_mech6', '25_char', '28_dy', '29_fig', '29b_wear', '30_art', '31_scene', '32_city', '33_icon', '34_stage', '34c_liubo', '35_audio', '40_render', '41_anim', '45_mech4', '45_mech5', '45_mech6', '50_hud', '60_ui', '65_arena', '70_main', '75_zone2', '75_zone3']
+order = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '14_zone3', '15_raid', '16_anim', '14_dg4', '14_dg5', '20_sim', '21_skill', '22_arena', '23_mech4', '23_mech5', '23_mech6', '25_char', '26_social', '28_dy', '29_fig', '29b_wear', '30_art', '31_scene', '32_city', '33_icon', '34_stage', '34c_liubo', '35_audio', '40_render', '41_anim', '45_mech4', '45_mech5', '45_mech6', '50_hud', '60_ui', '65_arena', '66_social', '67_party', '70_main', '75_zone2', '75_zone3']
 js = '\n'.join(open(os.path.join(SRC, f + '.js'), encoding='utf8').read() for f in order)
 html = open(os.path.join(SRC, 'index.tpl.html'), encoding='utf8').read().replace('/*__SCRIPT__*/', js)
 os.makedirs(OUT, exist_ok=True)

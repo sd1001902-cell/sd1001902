@@ -3,7 +3,7 @@
 页：0–5 六个职业（上排西陆、下排东土：白装、绿装五档、每件蓝装单穿、全套蓝装）；6 动作和种族；7 蓝装特写；8 游戏里的大小"""
 import os, subprocess, sys
 R = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(R, '..', 'src'); O = os.path.join(R, '..', 'out'); os.makedirs(O, exist_ok=True)
-js = '\n'.join(open(os.path.join(S, f + '.js'), encoding='utf8').read() for f in ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '15_raid', '29_fig', '29b_wear'])
+js = '\n'.join(open(os.path.join(S, f + '.js'), encoding='utf8').read() for f in ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '14_zone3', '15_raid', '16_anim', '14_dg4', '29_fig', '29b_wear'])
 page = '''<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#1b1a18"><canvas id=c></canvas><script>''' + js + r'''
 const CV = document.getElementById('c'), c = CV.getContext('2d'), FONT = '"Noto Serif CJK SC","Songti SC","Source Han Serif SC",serif', SANS = '"Noto Sans CJK SC","PingFang SC",sans-serif';
 const CL = ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'mage'], FACS = [['seal', 'human', '西陆 · 封星'], ['star', 'zhong', '东土 · 逐星']];
