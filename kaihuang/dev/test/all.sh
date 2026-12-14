@@ -37,6 +37,10 @@ echo "== 精英新招：飞钩真拉一次、荒原三只精英单挑 =="
 node test/pull.js | tail -n 1
 node test/elite.js 2 | grep -E "——|打赢 [01]/" || true
 
+echo "== 电脑队友的水平：经常犯错的队伍同种子两遍一致；各种水平打星陨遗迹 =="
+HASH=1 node test/skill.js ruins,xiong
+node test/skill.js ruins 1 none,ok,sloppy | tail -n 7
+
 echo "== 战场：指纹、全电脑打几局不报错 =="
 node test/bg.js hash
 node test/bg.js sim 4
