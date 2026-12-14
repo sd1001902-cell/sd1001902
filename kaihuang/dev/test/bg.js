@@ -2,6 +2,7 @@
 //   sim [N=40]      打 N 局：两边胜率（应该五五开）、一局多久、据点易手几次、击杀、各职业的击杀和死亡。LV=10 / 20 指定等级，不指定就 10 级和 20 级轮着来
 //   hash            同一个种子跑两遍，指纹要一样
 //   one [种子]      看一局的经过（占点、拔点、每分钟的比分）
+//   pair [N=20]     成对打：同一个阵容打一局、两队对调再打一局，看「玩家那一边」「哪个阵营」本身占不占便宜
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const names = 'TICK,SK,CLS,CLS_LIST,TREE,BG,BG_SLOT,BG_PICK,mkRng,tickG,fightHash,newBg,bgTeams,bgMate,FAC';
 const src = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '20_sim', '22_arena', '23_bg', '25_char'].map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n') + '\nmodule.exports = {' + names + ', setRnd: f => { MRND = f } };';
@@ -40,6 +41,18 @@ if (mode === 'sim') {
   const row = (n, T) => n.padEnd(4, '　') + ' 每局 致命一击 ' + (T.kb / T.n).toFixed(2) + '  参与击杀 ' + (T.hk / T.n).toFixed(2) + '  死 ' + (T.dd / T.n).toFixed(2) + '  占点 ' + (T.caps / T.n).toFixed(2) + '  伤害 ' + Math.round(T.dmg / T.n) + '  治疗 ' + Math.round(T.heal / T.n) + '（' + T.n + ' 人次）';
   console.log('各职业：'); for (const c of CLS_LIST) console.log(row(CLS[c].n, C[c]));
   console.log('各位置：'); for (const r of ['tank', 'heal', 'dps']) console.log(row({ tank: '坦克', heal: '治疗', dps: '输出' }[r], Rl[r]));
+}
+/* 成对打：同一个种子的两队，打一局，再把两队对调（连阵营一起换，原来对面的第一个人当「玩家」）再打一局。阵容好坏两局里抵消掉，剩下的才是「玩家那一边」「哪个阵营」本身占没占便宜 */
+if (mode === 'pair') {
+  const N = +process.argv[3] || 20, seed0 = +process.env.SEED || 500; let w0 = 0, wSeal = 0, n = 0, same = 0; const t0 = Date.now();
+  for (let i = 0; i < N; i++) {
+    const seed = seed0 + i * 97, lv = LV || (i % 2 ? 20 : 10), R = K.mkRng(seed * 7 + 3); K.setRnd(R);
+    const fac = R() < .5 ? 'seal' : 'star', slot = K.BG_SLOT[Math.floor(R() * 8)], pk = K.BG_PICK[slot][Math.floor(R() * K.BG_PICK[slot].length)], me = K.bgMate(fac, pk[0], pk[1], lv, '玩家', K.FAC[fac].races[Math.floor(R() * 3)]), T = K.bgTeams({ lv, fac, name: '玩家', cls: pk[0] }, R, me);
+    const rs = [];
+    for (const [A, B] of [[T.a, T.b], [T.b, T.a]]) { const G = K.newBg(A, B, seed, { auto: true }); let k = 0; while (G.state !== 'over' && k++ < 30 * 720) { K.tickG(G); G.ev.length = 0 } const r = G.result; rs.push(r); n++; if (r === 'win') w0++; if ((r === 'win' && G.bg.fac[0] === 'seal') || (r === 'lose' && G.bg.fac[1] === 'seal')) wSeal++ }
+    if (rs[0] !== rs[1]) same++;      // 两局是同一队赢（对调以后结果翻过来）
+  }
+  console.log('成对打 ' + N + ' 对（' + n + ' 局），用时 ' + ((Date.now() - t0) / 1000).toFixed(0) + ' 秒：「玩家那一边」胜 ' + pc(w0 / n) + '，西陆胜 ' + pc(wSeal / n) + '；两局都是同一队赢的 ' + same + ' 对（阵容定输赢的比例）');
 }
 if (mode === 'hash') { const run = () => { const G = game(4242, 10); return K.fightHash(G) + ':' + G.result + ':' + G.tick + ':' + Math.round(G.bg.sc[0]) + '-' + Math.round(G.bg.sc[1]) }; const a = run(), b = run(); console.log('战场同种子两遍', a, b, a === b ? '一致' : '不一致！') }
 if (mode === 'one') {
