@@ -10,7 +10,7 @@ const ctx = { module: { exports: {} }, console, process, localStorage: { getItem
 const K = ctx.module.exports, { CLS, CLS_LIST, TREE } = K;
 const mode = process.argv[2] || 'matrix';
 if (process.env.ARENA_SET) { const o = JSON.parse(process.env.ARENA_SET); for (const k in o) if (typeof o[k] === 'object') Object.assign(K.ARENA[k], o[k]); else K.ARENA[k] = o[k] }      // 试系数用：ARENA_SET='{"healK":.5,"heal":{"priest":1.3}}'
-// 测试用的角色：lv 级、一身这个等级的绿装、主修 tree 这一系（点数全花掉）。LV=10 / 20 指定等级；不指定就 10 级和 20 级各打一半
+// 测试用的角色：lv 级、一身这个等级的绿装、主修 tree 这一系（点数全花掉：一系点到底、剩下的点下一系）。LV=10 / 20 / 30 / 40 指定等级；不指定就 10 级和 20 级各打一半
 const LV = +process.env.LV || 0;
 const hero = (cls, tree, fac, lv) => { const ch = K.testChar(fac || 'seal', fac === 'star' ? 'zhong' : 'human', cls); ch.lv = lv || LV || 10; for (const s of K.SLOTS) if (s !== 'trinket') ch.eq[s] = K.greenFor(cls, s, K.tierOf(ch.lv)); return K.arenaBuild(ch, tree, ch.lv - 1) };
 function fight(pa, pb, seed, opts, log) {
@@ -51,14 +51,14 @@ function show(R, N, lvl) {
 if (mode === 'matrix') { const N = +process.argv[3] || 36, lvl = process.argv[4] === undefined ? 2 : +process.argv[4]; show(matrix(N, lvl, +process.env.SEED || 9000), N, lvl) }
 /* 调系数：跑一遍 → 胜率高的职业生命调低、胜率高的那套天赋伤害调低 → 再跑。跑完把 ARENA.hp / ARENA.tree 打出来，抄回 22_arena.js */
 if (mode === 'tune') {
-  if (LV !== 10 && LV !== 20) { console.log('要指定调哪一套：LV=10 或 LV=20'); process.exit(1) }
+  if (!K.ARENA.band[LV]) { console.log('要指定调哪一套：LV=10 / 20 / 30 / 40'); process.exit(1) }
   const N = +process.argv[3] || 36, IT = +process.argv[4] || 10, A = K.ARENA.band[LV], r2 = v => Math.round(v * 100) / 100, cl = (v, a, b) => Math.min(b, Math.max(a, v));
   for (const a of CLS_LIST) { A.vs[a] = A.vs[a] || {}; for (const b of CLS_LIST) if (a !== b && !A.vs[a][b]) A.vs[a][b] = 1 }
   for (let it = 0; it < IT; it++) {
     const R = matrix(N, 2, 20000 + it * 7717), step = (it < IT * .6 ? 1 : .6) * (+process.env.STEP || 1); let sd = 0, dn = 0, sh = 0, mx = 0;
     for (const c of CLS_LIST) {
       A.hp[c] = cl(A.hp[c] * Math.exp(-.25 * step * R.cmar[c]), .6, 1.6); sh += A.hp[c];
-      if (LV === 20) {      // 20 级：主修 t 的人点满了 t 和 t+1 两系，系数是这两系各一半——先算三种搭配各该是多少，再解回三系各自的数
+      if (LV === 20 && process.env.TWO) {      // 旧的：主修 t 的人点满了 t 和 t+1 两系，系数是这两系各一半（天赋每系 22 点以后不这么点了，TWO=1 才走）
         const T = A.tree[c], B = [0, 1, 2].map(t => (T[t] + T[(t + 1) % 3]) / 2 * Math.exp(-.5 * step * R.bmar[c][t]));
         T[0] = cl(B[0] - B[1] + B[2], .3, 2.8); T[1] = cl(B[0] + B[1] - B[2], .3, 2.8); T[2] = cl(-B[0] + B[1] + B[2], .3, 2.8); for (let t = 0; t < 3; t++) { sd += T[t]; dn++ }
       } else for (let t = 0; t < 3; t++) { A.tree[c][t] = cl(A.tree[c][t] * Math.exp(-.5 * step * R.bmar[c][t]), .5, 2.2); sd += A.tree[c][t]; dn++ }
