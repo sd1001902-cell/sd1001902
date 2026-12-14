@@ -3,6 +3,8 @@
 import os
 ROOT = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(ROOT, 'src'); OUT = os.path.join(ROOT, 'out')
 order = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '20_sim', '22_arena', '25_char', '28_dy', '29_fig', '29b_wear', '30_art', '31_scene', '32_city', '33_icon', '34_stage', '35_audio', '40_render', '50_hud', '60_ui', '65_arena', '70_main', '75_zone2']
+order.insert(order.index('20_sim') + 1, '21_tal2')      # 天赋第二层以后的内核（庚）：要在 20_sim 后面、22_arena 前面
+order.insert(order.index('40_render') + 1, '41_tal2fx')      # 天赋第二层以后的画面和天赋页（庚）：要在 40_render 后面
 js = '\n'.join(open(os.path.join(SRC, f + '.js'), encoding='utf8').read() for f in order)
 html = open(os.path.join(SRC, 'index.tpl.html'), encoding='utf8').read().replace('/*__SCRIPT__*/', js)
 os.makedirs(OUT, exist_ok=True)
