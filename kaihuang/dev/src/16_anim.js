@@ -77,7 +77,8 @@ function eliteAbil(G, e, ab, tg) {
   const a = ab.a, K = e.pow * e.dmgK, d = dist(e, tg) - tg.r, ang = datan2(tg.y - e.y, tg.x - e.x);
   if (a.k === 'leap') {            // 跃扑：落点就是那人这一刻站的地方
     if (d < a.min || d > a.max) return false; e.face = ang;
-    e.bc = { id: 'leap', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1, ab: a, el: 1, x: tg.x, y: tg.y, end: G.t + a.wind };
+    const D = dist(e, tg), L = Math.max(0, D - e.r - 12);      /* 落在那人跟前（不压在他身上）：从自己到落点的方向上，离圈心差一个身位 */
+    e.bc = { id: 'leap', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1, ab: a, el: 1, x: tg.x, y: tg.y, lx: e.x + dcos(ang) * L, ly: e.y + dsin(ang) * L, end: G.t + a.wind };
     addZone(G, { kind: 'circle', x: tg.x, y: tg.y, r: a.r, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n });
   } else if (a.k === 'pull') {     // 飞钩：一条线，钩中的人拉到跟前
     if (d < a.min || d > a.len - 40) return false; e.face = ang;
@@ -92,15 +93,17 @@ function eliteAbil(G, e, ab, tg) {
 }
 function eliteCastDone(G, e, c) {
   const a = c.ab; if (G.t - c.end > .25) return;      // 蓄的时候被打晕过：这一招作废（地上的范围已经结算过了）
-  if (c.id === 'leap') { const ox = e.x, oy = e.y, dx = c.x - ox, dy = c.y - oy, d = len2(dx, dy) || 1, L = Math.max(0, d - 8); e.x += dx / d * L; e.y += dy / d * L; clampB(G, e); ev(G, { k: 'leap', u: e.id, ox, oy }) }
+  if (c.id === 'leap') { const ox = e.x, oy = e.y; e.x = c.lx; e.y = c.ly; clampB(G, e); ev(G, { k: 'leap', u: e.id, ox, oy }) }
   else if (c.id === 'pull') {
     const z = { kind: 'line', x: e.x, y: e.y, a: c.ang, len: a.len, w: a.w }, cs = dcos(c.ang), sn = dsin(c.ang); let got = 0;
     for (const u of G.party) if (u.alive && inZone(z, u.x, u.y, 0)) {
-      const ox = u.x, oy = u.y, k = e.r + u.r + 12 + got * 14; u.x = e.x + cs * k; u.y = e.y + sn * k; clampB(G, u);
+      const ox = u.x, oy = u.y, k = e.r + u.r + 20 + got * 14; u.x = e.x + cs * k; u.y = e.y + sn * k; pullFree(G, u); clampB(G, u);
       u.stun = Math.max(u.stun, a.stun); if (u.cast) cancelCast(G, u); u.chase = null; u.dash = null; got++; ev(G, { k: 'pulled', u: e.id, t: u.id, ox, oy });
     }
     if (got) for (const b of e.abil) if (b.a.k === 'cone') b.t = Math.min(b.t, a.follow);      // 拉到跟前，紧接一记横钩
   }
 }
+/* 拉过来的人别落进柱子里：落点在哪根（没碎的）柱子里，就顺着柱心往外推到柱子边上。野外没有挡路的东西，界外由 clampB 管 */
+function pullFree(G, u) { for (const p of G.pillars) { if (p.t > 0) continue; const dx = u.x - p.x, dy = u.y - p.y, d = len2(dx, dy), m = p.r + u.r + 2; if (d < m) { const k = d > .5 ? m / d : 0; u.x = d > .5 ? p.x + dx * k : p.x + m; u.y = d > .5 ? p.y + dy * k : p.y } } }
 /* 电脑躲「裂地」：一排圈连着，朝圆心外面跑会顺着线跑进下一个圈，所以往线的侧面跨 */
 function escapeSide(G, u, z) { const sd = angDiff(z.side, datan2(u.y - z.oy, u.x - z.ox)) >= 0 ? 1 : -1; u.mx = -dsin(z.side) * sd; u.my = dcos(z.side) * sd }
