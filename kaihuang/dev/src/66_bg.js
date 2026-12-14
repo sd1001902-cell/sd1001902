@@ -39,27 +39,44 @@ function bgCss() {
 .bgm .rw{font-size:13.5px}.bgm .gold{color:#f0d488}`;
   document.head.appendChild(st);
 }
-/* —— 小图标（线条 + 一层淡淡的填色，跟 drawUiIcon 一个画法）：旗、荣誉、三个据点 —— */
+/* —— 小图标：旗、荣誉、三个据点。跟主线界面小图标（33_icon.js 的 UIP）一个画法：墨线勾边、平涂、亮面暗面、点一点金；都画在 ±12.5 里。
+   旗面的颜色用 col（阵营色）；col 传灰（#8a8272）就整个灰着画（没到等级时） —— */
 function bgIcon(c, k, x, y, s, col) {
-  c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
-  const L = (...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke() }, soft = f => { c.globalAlpha *= .3; f(); c.fill(); c.globalAlpha /= .3; f(); c.stroke() };
+  const K = '#17110d', dim = col === '#8a8272', G = '#f2c452';
+  const P = (d, fill, w) => { const p = new Path2D(d); if (fill) { c.fillStyle = fill; c.fill(p) } if (w) { c.strokeStyle = K; c.lineWidth = w; c.stroke(p) } };
+  const star = (cx, cy, r, n, fill) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = -PI / 2 + i * PI / n, q = i % 2 ? r * .42 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * q).toFixed(2) + ' ' + (cy + Math.sin(a) * q).toFixed(2) } P(d + 'Z', fill, .8) };
+  c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = 'round'; c.lineCap = 'round';
   switch (k) {
-    case 'flag': L(-7, 12, -7, -11); soft(() => { c.beginPath(); c.moveTo(-6, -10); c.quadraticCurveTo(2, -14, 10, -9); c.lineTo(10, 2); c.quadraticCurveTo(2, -3, -6, 1); c.closePath() }); break;
-    case 'honor': L(-6, -12, 0, -2, 6, -12); soft(() => { c.beginPath(); c.arc(0, 4, 7.5, 0, TAU) }); c.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, r = i % 2 ? 1.8 : 4.4; c.lineTo(Math.cos(a) * r, 4 + Math.sin(a) * r) } c.closePath(); c.fill(); break;
-    case 'que': for (const sx of [-1, 1]) { soft(() => { c.beginPath(); c.rect(sx * 7 - 3.5, -4, 7, 15) }); L(sx * 7 - 6, -4, sx * 7, -10, sx * 7 + 6, -4) } L(-3, 1, 3, 1); break;
-    case 'xing': soft(() => { c.beginPath(); c.moveTo(0, -12); c.lineTo(7, -2); c.lineTo(3, 11); c.lineTo(-4, 11); c.lineTo(-7, -2); c.closePath() }); L(0, -12, -1, 11); L(-7, -2, 7, -2); break;
-    case 'feng': soft(() => { c.beginPath(); c.moveTo(-7, 12); c.lineTo(-4, -1); c.lineTo(4, -1); c.lineTo(7, 12); c.closePath() }); c.beginPath(); c.moveTo(0, -13); c.quadraticCurveTo(6, -7, 3.5, -3); c.lineTo(-3.5, -3); c.quadraticCurveTo(-6, -7, 0, -13); c.fill(); break;
+    case 'flag': { const cl = dim ? '#6a645a' : col || '#c8442c';
+      c.strokeStyle = K; c.lineWidth = 3.8; c.beginPath(); c.moveTo(-7, 12); c.lineTo(-7, -10); c.stroke(); c.strokeStyle = '#8a5a34'; c.lineWidth = 1.9; c.stroke();
+      const d = 'M-6 -9.8C-1 -12.6 4 -7.2 10.6 -9.8V1.6C4 4.4 -1 -.8 -6 1.8Z'; P(d, cl, 0); P('M-6 -3.2C-1 -6 4 -.6 10.6 -3.2V1.6C4 4.4 -1 -.8 -6 1.8Z', 'rgba(0,0,0,.26)', 0); P('M-6 -9.8C-1 -12.6 4 -7.2 10.6 -9.8V-8C4 -5.6 -1 -10.6 -6 -8.2Z', 'rgba(255,255,255,.18)', 0); P(d, null, 1.5);
+      star(2.2, -4.4, 3.2, 4, G); P('M-9 -11.2A2 2 0 1 0 -5 -11.2A2 2 0 1 0 -9 -11.2Z', G, 1.1) } break;
+    case 'honor':
+      P('M-6.4 -12L-1.4 -1.4L-4 -.2L-9.4 -10.4Z', '#b23a2a', 1.2); P('M6.4 -12L1.4 -1.4L4 -.2L9.4 -10.4Z', '#832920', 1.2);
+      P('M-7.4 4.4A7.4 7.4 0 1 0 7.4 4.4A7.4 7.4 0 1 0 -7.4 4.4Z', G, 0); P('M0 -3A7.4 7.4 0 0 1 0 11.8A5 7.4 0 0 0 0 -3Z', '#b5802a', 0); P('M-7.4 4.4A7.4 7.4 0 1 0 7.4 4.4A7.4 7.4 0 1 0 -7.4 4.4Z', null, 1.5);
+      star(0, 4.6, 4, 5, '#fff3b8'); break;
+    case 'que':
+      for (const sx of [-1, 1]) { const x0 = sx * 6.2; P('M' + (x0 - 3.6) + ' 11.6V-2.6H' + (x0 + 3.6) + 'V11.6Z', '#9aa2ac', 0); P('M' + x0 + ' 11.6V-2.6H' + (x0 + 3.6) + 'V11.6Z', '#6e747e', 0); P('M' + (x0 - 3.6) + ' 11.6V-2.6H' + (x0 + 3.6) + 'V11.6Z', null, 1.4);
+        P('M' + (x0 - 6) + ' -2.4L' + (x0 - 3) + ' -8.2H' + (x0 + 3) + 'L' + (x0 + 6) + ' -2.4Z', '#3a3630', 1.3); P('M' + (x0 - 2.4) + ' -8.2L' + (x0 - 1.4) + ' -10.6H' + (x0 + 1.4) + 'L' + (x0 + 2.4) + ' -8.2Z', '#4e4a44', 1.1) }
+      P('M-2.6 1H2.6V3.4H-2.6Z', '#8a5a34', 1); P('M-12 11.4H12', null, 1.4); break;
+    case 'xing':
+      P('M0 -12L7.4 -2.4L3.6 11.2H-3.6L-7.4 -2.4Z', '#8fd8ff', 0); P('M0 -12L7.4 -2.4L3.6 11.2H0Z', '#4a8ad0', 0); P('M0 -12L-7.4 -2.4H-2.6Z', '#e8f8ff', 0);
+      P('M0 -12L7.4 -2.4L3.6 11.2H-3.6L-7.4 -2.4Z', null, 1.5); P('M-7.4 -2.4H7.4', null, .8); star(7.6, -9, 2.4, 4, '#fffbe8'); break;
+    case 'feng':
+      P('M-7.6 12L-4.8 -1.6H4.8L7.6 12Z', '#a8845a', 0); P('M0 -1.6H4.8L7.6 12H0Z', '#8f6c47', 0); c.strokeStyle = 'rgba(60,40,20,.55)'; c.lineWidth = .9; c.beginPath(); c.moveTo(-6.6, 4); c.lineTo(6.6, 4); c.moveTo(-7.2, 8); c.lineTo(7.2, 8); c.stroke(); P('M-7.6 12L-4.8 -1.6H4.8L7.6 12Z', null, 1.5);
+      P('M-5.6 -1.6L-4.4 -4.4H4.4L5.6 -1.6Z', '#5a4434', 1.2); P('M0 -13C4.6 -9.6 5 -6.6 3.6 -4.4H-3.6C-5 -6.6 -3.6 -9.2 0 -13Z', '#f08a3c', 1.2); P('M0 -10.2C2 -8.4 2.2 -6.4 1.4 -4.6H-1.4C-2 -6.2 -1.4 -8 0 -10.2Z', '#ffe070', 0); break;
   }
+  if (dim) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(24,22,20,.55)'; c.fillRect(-14, -14, 28, 28); c.globalCompositeOperation = 'source-over' }      // 灰着画：只在单独的小画布上用（主城热点没到等级）
   c.restore();
 }
-function bgPaint(root) { for (const cv of root.querySelectorAll('canvas[data-bgi]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); bgIcon(c, cv.dataset.bgi, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col || '#e8c860') } }
+function bgPaint(root) { for (const cv of root.querySelectorAll('canvas[data-bgi]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); bgIcon(c, cv.dataset.bgi, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) } }
 const bgTile = (k, label, val, col) => '<div class="tile">' + cvs('data-bgi="' + k + '"' + (col ? ' data-col="' + col + '"' : ''), 20) + '<span><small>' + label + '</small><b>' + val + '</b></span></div>';
 /* —— 主城里的热点（buildCity 每次都叫一下）—— */
 function bgSpot() {
   bgCss(); let e = $('#sp-bg');
   if (!e) { e = document.createElement('button'); e.id = 'sp-bg'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { if (bgOpen(CH)) { sfx('click'); openBg() } else { sfx('fail'); e.querySelector('small').textContent = BG.minLv + ' 级以后能进（你现在 ' + CH.lv + ' 级）' } } }
   const p = BG_SPOT[CH.fac], open = bgOpen(CH), rec = bgRec(CH); e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; e.className = 'spot' + (open ? '' : ' lock');
-  e.innerHTML = cvs('data-bgi="flag" data-col="' + (open ? '#f0c890' : '#8a8272') + '"', 26) + '<span>战场<small>' + (open ? '八对八 · ' + (rec.n ? '荣誉 ' + rec.h : '还没打过') : BG.minLv + ' 级以后能进') + '</small></span>';
+  e.innerHTML = cvs('data-bgi="flag"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>战场<small>' + (open ? '八对八 · ' + (rec.n ? '荣誉 ' + rec.h : '还没打过') : BG.minLv + ' 级以后能进') + '</small></span>';
   bgPaint(e);
 }
 /* —— 进场前：左边一张地图（三个据点、两边的旗、你从哪边出来），右边战绩和「开始」—— */
@@ -84,7 +101,7 @@ function bgBadge(c, p, x, y, r, t, fight, id) {
   c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = own < 0 ? 'rgba(30,28,24,.92)' : 'rgba(' + rgb + ',.32)'; c.fill(); c.strokeStyle = 'rgba(' + rgb + ',.95)'; c.lineWidth = 1.6; c.stroke();
   if (p && k > .01 && k < .999) { c.beginPath(); c.arc(x, y, r + 2.6, -PI / 2, -PI / 2 + TAU * k); c.strokeStyle = p.v > 0 ? BG_COL.me : BG_COL.foe; c.lineWidth = 2.6; c.stroke() }
   if (fight) { c.beginPath(); c.arc(x, y, r + 5, 0, TAU); c.strokeStyle = 'rgba(255,240,200,' + (.35 + .45 * (.5 + .5 * Math.sin(t * 9))) + ')'; c.lineWidth = 1.6; c.stroke() }
-  bgIcon(c, id || BG.pts[p.i].id, x, y + .5, r / 15, own < 0 ? '#d8cfbd' : own === 0 ? '#bff5e6' : '#ffc8b8');
+  bgIcon(c, id || BG.pts[p.i].id, x, y + .5, r / 15.5);
 }
 function bgThumb(cv) {
   const W = cv.clientWidth || 560, H = cv.clientHeight || 300; cv.width = W * 2; cv.height = H * 2; const c = cv.getContext('2d'); c.scale(2, 2);
