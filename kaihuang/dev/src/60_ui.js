@@ -139,6 +139,7 @@ function buildCity() {
   $('#cbar').innerHTML = TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); openMenu(b.dataset.k) };
   arenaSpot();      // 竞技场的热点（65_arena.js）
+  socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
   paintIcons($('#s-city'));
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */
@@ -170,11 +171,7 @@ function buildMenu() {
       '<div class="skd">' + cvs('data-sk="' + id + '"', 64) + '<div><h4>' + sk.n + (ok ? '' : '<em>' + sk.lv + ' 级学会</em>') + '</h4><div class="rws">' + '<span class="rw">' + cvs('data-ui="cast"', 18) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 18) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') + (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 18) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 18) + '能打断</span>' : '') + '</div><p>' + sk.d + '</p>' +
       (isSpare ? '<div class="swp"><span>换上去，顶掉：</span>' + CH.bar.map((x, i) => '<button class="btn sm" data-swap="' + i + '">' + SK[x].n + '</button>').join('') + '</div>' : spare.length && SK_SEL < nb ? '<p class="dim">技能键只有六个。点上面写着「没带上」的技能，可以把它换上来。</p>' : '') + '</div></div>';
   } else if (MENU_TAB === 'tal') {
-    const left = talLeft(CH), spent = talSpent(CH), T = TAL[TAL_SEL] && TAL[TAL_SEL].cls === CH.cls ? TAL[TAL_SEL] : null;
-    const node = t => { const n = CH.tal[t.id] || 0; return '<button class="tn' + (talCan(CH, t.id) ? ' can' : '') + (n ? ' has' : '') + (n >= t.max ? ' max' : '') + (T === t ? ' on' : '') + '" data-id="' + t.id + '"><span class="ring">' + cvs('data-ic="' + talIc(t) + '" data-col="' + (n || talCan(CH, t.id) ? talCol(t) : '#6a645a') + '"', 44) + '<i>' + n + '/' + t.max + '</i></span><b>' + t.n + '</b></button>' };
-    h = '<div class="bagtop"><span>' + (CH.lv < 2 ? '<span class="dim">2 级开始，每升一级给一点天赋</span>' : '<span class="rw gold">' + cvs('data-ui="tal" data-col="#e8c860"', 18) + '能用的点：<b style="font:700 15px var(--num)">' + left + '</b></span>') + (TREE[CH.cls].some(t => t.role) ? '<span class="rw" style="margin-left:14px">进副本的位置：<b class="role r-' + roleOfChar(CH) + '" style="font-style:normal;font-size:11px;padding:1px 6px">' + ROLE_N[roleOfChar(CH)] + '</b><span class="dim" style="margin-left:6px">哪一系点得多就按哪一系</span></span>' : '') + '</span><span style="flex:1"></span><button class="btn sm" id="treset"' + (spent && CH.gold >= respecCost(CH) ? '' : ' disabled') + '>全部重置（' + respecCost(CH) + ' 金币）</button></div><div class="trees">' +
-      TREE[CH.cls].map((tr, ti) => '<div class="tree"><h4>' + tr.n + '<small>' + tr.d + '</small><em>' + talSpent(CH, ti) + '</em></h4><div class="trow">' + tr.t.filter(t => !t.row).map(node).join('') + '</div><div class="tlink' + (talSpent(CH, ti) >= 3 ? ' on' : '') + '"></div><div class="trow">' + tr.t.filter(t => t.row).map(node).join('') + '</div></div>').join('') + '</div>' +
-      '<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + (T.row ? '　<span class="dim">这一系先投 ' + talNeed(T) + ' 点才能点</span>' : '') + '<br>' + T.d + (T.max > 1 ? '（每点）' : '') : '<span class="dim">点一个天赋看它是干什么的，再点「加一点」。每系下面一排：左边那个要这一系先投 3 点，是这一系的打法；右边那个要 5 点，是一个新技能。</span>') + '</div>' + (T ? '<button class="big" id="tadd"' + (talCan(CH, T.id) ? '' : ' disabled') + '>加一点</button>' : '') + '</div>';
+    h = talPageHtml();      /* 天赋页：三系的牌 + 摊开一系的六层（42_tal2fx.js） */
   } else if (MENU_TAB === 'quest') {
     const act = Object.keys(CH.q).map(id => QBY[id]), av = QUEST.filter(Q => qState(CH, Q) === 'avail'), dn = Object.keys(CH.qd).length, all = act.concat(av), S = QBY[Q_SEL] && all.indexOf(QBY[Q_SEL]) >= 0 ? QBY[Q_SEL] : all[0];
     h = '<div class="qcs scroll">' + (all.length ? all.map(Q => { const s = CH.q[Q.id], nd = qNeed(Q), done = s && s.n >= nd; return '<button class="qc' + (Q === S ? ' on' : '') + (s ? '' : ' av') + '" data-id="' + Q.id + '">' + qPic(Q, 132, 78) + '<b>' + Q.n + '</b><span>' + qObj(Q) + '</span>' + (s ? '<div class="pb' + (done ? ' ok' : '') + '"><i style="width:' + (s.n / nd * 100) + '%"></i><u>' + (done ? '回去交' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</u></div>' : '<div class="pb new"><u>去营地接</u></div>') + '</button>' }).join('') : '<div class="dim" style="margin:auto">手上没有任务' + (dn >= QUEST.length ? '，这一版的任务做完了' : '。出城就是营地，头上有「！」的人有任务') + '</div>') + '</div>' +
@@ -190,6 +187,7 @@ function buildMenu() {
   for (const b of B.querySelectorAll('.skb')) b.onclick = () => { sfx('click'); SK_SEL = +b.dataset.i; buildMenu() };
   for (const b of B.querySelectorAll('[data-swap]')) b.onclick = () => { const sp = knownSkills(CH).filter(x => CH.bar.indexOf(x) < 0), id = CH.bar.concat(sp)[SK_SEL]; if (!id) return; barSwap(CH, +b.dataset.swap, id); SK_SEL = +b.dataset.swap; sfx('quest', .6); saveGame(); if (G) syncHero(); buildMenu() };
   for (const b of B.querySelectorAll('.tn')) b.onclick = () => { sfx('click'); TAL_SEL = b.dataset.id; buildMenu() };
+  talPageBind(B);      /* 天赋页换系（42_tal2fx.js） */
   for (const b of B.querySelectorAll('.qc')) b.onclick = () => { sfx('click'); Q_SEL = b.dataset.id; buildMenu() };
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('#bbest', () => { equipBest(CH); sfx('loot'); ITEM_SEL = null; buildMenu() }); on('#bjunk', () => { sellJunk(CH); sfx('coin'); ITEM_SEL = null; buildMenu() });
@@ -263,11 +261,13 @@ function rollHtml(rolls, boss) {
 }
 function showRoll(boss, done) {
   const rolls = rollLoot(CH, boss, G.party); for (const r of rolls) if (r.won && r.up) { const i = CH.bag.lastIndexOf(r.id); if (i >= 0 && equip(CH, i)) r.worn = 1 }
+  socialLoot(rolls, boss);      /* 记下公会成员拿了什么，打完在公会频道里说（26_social.js） */
   PAUSED = true; sfx('dice'); saveGame(); const lost = rolls.some(r => !r.won && r.rolls.some(x => x.me && x.v > 0) && !r.greed);
   popup((G.stage.boss === boss && G.stage.bn || MOB[boss].n.split(' · ').pop()) + ' 的掉落', rollHtml(rolls, boss) + (lost && CH.pity ? '<div class="note dim">这次没掷到。下次用得上的装备，你的点数 +' + CH.pity + '。</div>' : ''), [{ t: '继续', big: 1, fn: () => { syncHero(); done() } }]);
   return rolls;
 }
 function showResult() {
+  crewAfterRun(G);      /* 子：记住每个队友这趟打得怎么样（67_party.js） */
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; CH.gold += 40; saveGame(); sfx('win');

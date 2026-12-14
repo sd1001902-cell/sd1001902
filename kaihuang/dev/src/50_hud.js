@@ -44,6 +44,7 @@ function drawMap(c, G, m, big, t) {
 }
 /* 副本里的伤害统计：右上角一张小表，点一下换着看（这一关的伤害 / 全程的伤害 / 全程的治疗） */
 function drawMeter(c, G) {
+  if (HUD.meter === 3) return drawMissMeter(c, G);      /* 子：第四页「失误」（67_party.js） */
   const R = LW - SAFE.r, w = 148, x = R - w - 8, y0 = 46, mode = HUD.meter || 0, base = HUD.mBase || {}, T = Math.max(1, mode === 0 ? G.t - G.stageT : G.t);
   const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v).filter((r, i) => i < 6 || r.u === G.player), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
   HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };

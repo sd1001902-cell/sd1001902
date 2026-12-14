@@ -4,11 +4,13 @@ let wins = 0, deaths = 0, pdeaths = 0, T = 0;
 const who = (G, id) => id === G.player.id ? '(玩家)' : '(队友)';
 for (let i = 0; i < N; i++) {
   const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, dg), dg, 500 + i * 977, { auto: !lazy }); if (lazy) G.input.hold[0] = 1; let t0 = 0;
+  if (process.env.SKILL) { const T = K.SK_TIER[process.env.SKILL], R = K.mkRng(77 + i); let j = 0; for (const u of G.party) if (u.kind === 'bot') { u.name += j++; u.skill = T ? T.lo + (T.hi - T.lo) * R() : +process.env.SKILL } }      /* 子：SKILL=steady|ok|sloppy 或一个 0–1 的数，电脑队友带上水平 */
   for (let n = 0; n < 30 * 60 * (K.DUNGEON[dg].raid ? 45 : 25) && G.state !== 'done'; n++) {
     K.tickG(G);
     for (const e of G.ev) {
       let k = e.k; if (k === 'clear') { st[e.i] += G.t - t0; continue }
-      if (k === 'die') { if (e.u === G.player.id) pdeaths++; continue }
+      if (k === 'die') { if (e.u === G.player.id) pdeaths++; else if (G.byId[e.u] && G.byId[e.u].team === 0) tot['die(队友)'] = (tot['die(队友)'] || 0) + 1; continue }
+      if (k === 'oops') k += '(' + e.why + ')';
       if (k === 'soaked') k += e.n >= 3 ? '(三人以上)' : e.n ? '(一两人)' : '(没人)';
       else if (k === 'fixate' || k === 'pcharge') k += e.t === G.player.id ? '(点玩家)' : '(点队友)';
       else if (k === 'beamHit' || k === 'losHit' || k === 'halfHit') k += who(G, e.t);
@@ -46,7 +48,7 @@ for (let i = 0; i < N; i++) {
       else if (k === 'm5foam') k += e.ids.indexOf(G.player.id) >= 0 ? '(点到玩家)' : '(只点队友)';
       else if (k === 'm5pop') k += e.save ? '(救出人)' : '(半路打破)';
       else if (k === 'm5markBoom') k += e.bad ? '(' + e.bad + '人挨·混' + e.mix + '·落单' + e.lone + ')' : '(全站对)';
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|m4(?!sunk)|m5(?!thorn|stomp|boneOn))/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
+      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|m4(?!sunk)|m5(?!thorn|stomp|boneOn)|die|oops)/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
     }
     G.ev.length = 0;
     if (G.state === 'wipe') { K.retryStage(G); t0 = G.t }
