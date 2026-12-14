@@ -1,0 +1,98 @@
+/* ================= 妖物的攻击动作（数据）＋ 三只野外精英的新招（数据和内核） =================
+   这个文件 node 里也要装（test/load.js），所以不碰画面。画法在 41_anim.js。
+
+   一、每一招用哪个动作
+   - 招式上写 an: '动作名'；普通攻击在怪物上写 atkAn: '动作名'。不想改 12_mobs.js 那几行长的，就用下面的 anSet(怪, { atk: 动作, 招式名: 动作 })。
+   - 没写的会自动挑（41_anim.js 的 anPick）：扇形→横扫，身边一圈→砸地 / 甩尾，点人脚下→扑咬 / 投掷 / 喷吐，直线→冲撞，读条→蓄力，召唤→咆哮 / 嗥叫……
+     挑的时候看体型：AN_BODY 按画法分了四脚的（quad）、立着的（ape）、飞的（bird）、蛇形的（snake）、鱼（fish）、龟（turtle）；
+     新妖物不在表里就当四脚的，也可以在怪物上直接写 body: 'bird'。
+   - 能写的动作名（AN_NAMES）：
+     扑咬   后腿一蹲，整个身子扑出去咬一口再落回来（近身；普通攻击也能用）
+     跃扑   隔着老远跳过去落在圈里（要配 leap 这种会真的挪位置的招）
+     横扫   身子拧过去，爪 / 臂 / 尾划出一道弧（扇形）
+     抡臂   左右两臂轮着抡（立着的妖物的普通攻击）
+     砸地   人立起来砸下去，一圈震波、裂地、碎石（身边一圈、分摊圈）
+     冲撞   低头刨地，冲出去带速度线和尘土；撞上柱子有撞击的一下（直线、冲锋）
+     咆哮   仰头张嘴，一圈圈声浪（召唤、发狂、狂暴）
+     嗥叫   鼻子朝天长嗥（狼、狗一类的召唤）
+     喷吐   张嘴往前喷一片（持续伤害、远处的圈）
+     顶角   低头，猛地往上一挑（长角的妖物的普通攻击）
+     甩尾   身子转一整圈，尾巴扫一圈（蛇、鱼、龟的身边一圈）
+     蓄力   压低身子发抖，墨点往嘴里聚，读完往后一坐放出去（读条）
+     捶胸   立直了左右捶胸，接着红着眼追人（追猎）
+     抡钩 / 甩钩 / 投掷   人形的：抡兵器、甩出钩链把人拉回来、扔个冒火星的土雷
+     晶刺   身子往下一沉，地里冒出晶刺（裂片一类）
+
+   二、三只精英各加一招（内核在本文件末尾，挂进 20_sim.js 的只有三行）
+     灰鬃「跃扑」 leap ：隔着老远盯住你脚下，蹲一下整个跳过来。落点有圈，走开就扑空。
+     铁钩「飞钩」 pull ：先在头顶抡两圈，顺着一条线甩出去；被钩中的拉到他跟前晕一下，他紧接着就是一记横钩。侧移能躲。
+     晶母「裂地」 row  ：晶刺从它脚下朝你一路冒过去，一个接一个。往旁边跨一步就躲开了。 */
+const AN_NAMES = ['扑咬', '跃扑', '横扫', '抡臂', '砸地', '冲撞', '咆哮', '嗥叫', '喷吐', '顶角', '甩尾', '蓄力', '捶胸', '抡钩', '甩钩', '投掷', '晶刺'];
+/* 体型：照 28_dy.js 里每只妖物用的画法函数分的（mQuad / mApe / mBird / mSnake / mFish / mTurtle…；凶兽看它长什么样） */
+const AN_BODY = {};
+{ const T = {
+    quad: 'lushu lei xianyang haozhi tulou jiao menghuai ershu zhujian nafu zhuru heyu qiuyu mafu fuzhu juru tiangou huan aoye huashe yu yiji bibi shangao xuanhu xuanbao heju shuima bingfeng jiaochong ' +
+      'zhuhuai jiuweihu taowu qiongqiB fei kui taotieB hundunB yayu tuo xiqu longchi bo',
+    ape: 'xingxing youyan jufu yonghe zaochi zhuyan chiyou xingtian zhurong',
+    bird: 'guanguan min shengyu jiegou chishu qique qitu tiaoyu gudiao bifang qinpi gu jiufeng kunpengB',
+    snake: 'feiyi changshe mingshe suanyu xuanshe jiuying gonggong dashe xiangliu',
+    fish: 'chiru heluo heluo_s zhubie luoyu geyu ranyi xixi lingyu kun',
+    turtle: 'xuangui longgui daxie',
+  }; for (const k in T) for (const id of T[k].split(' ')) AN_BODY[id] = k }
+function anBodyOf(D) { const a = D.art || []; return D.body || (a[0] === 'human' ? 'man' : a[0] === 'shard' ? 'shard' : a[0] === 'golem' ? 'golem' : AN_BODY[a[1]] || 'quad') }
+/* 给一只怪配动作：anSet('badger', { atk: '抡臂', 横臂: '横扫' })——atk 是普通攻击，其余按招式的名字（n）对 */
+function anSet(mob, map) { const D = MOB[mob]; if (!D) return; if (map.atk) D.atkAn = map.atk; for (const a of D.abil || []) if (a.n && map[a.n]) a.an = map[a.n] }
+
+/* —— 三只精英的新招。数值是 10 级时的数（跟别的招一样按等级缩放）；野外的怪伤害还要 ×0.85 —— */
+MOB.greymane.abil.unshift({ k: 'leap', n: '跃扑', min: 95, max: 430, r: 56, wind: 1.05, dmg: 320, cd: 9, first: 0 });
+MOB.hook.abil.unshift({ k: 'pull', n: '飞钩', min: 85, len: 330, w: 42, wind: 1.15, dmg: 240, stun: .5, follow: .5, cd: 11, first: 0 });
+MOB.shardmom.abil.push({ k: 'row', n: '裂地', cnt: 5, r: 34, gap: 56, delay: 1.05, step: .14, dmg: 320, max: 300, cd: 9, first: 5.5 });
+
+/* —— 现有的首领和精英：各有各的动作 —— */
+anSet('badger', { atk: '抡臂', 横臂: '横扫', 追猎: '捶胸', 啸聚: '咆哮' });                 // 朱厌：两臂轮着抡；横臂是一整条胳膊扫过去
+anSet('tusk', { atk: '顶角', 冲撞: '冲撞', 震地: '砸地', 瘴气: '喷吐' });                   // 诸怀：低头顶角；发狂（frenzy）自动是咆哮
+anSet('greymane', { atk: '扑咬', 跃扑: '跃扑', 扑杀: '扑咬', 嗥叫: '嗥叫' });               // 灰鬃
+anSet('hook', { atk: '抡钩', 飞钩: '甩钩', 横钩: '抡钩', 土雷: '投掷' });                   // 铁钩（人形：FIG 现有的动作 + 外面叠的钩链、土雷）
+anSet('shardmom', { atk: '扑咬', 晶刺: '晶刺', 裂地: '晶刺', 分裂: '咆哮' });               // 晶母（只在外面做位移和叠特效，不改 drawShard）
+/* 任务里提一句新招，免得第一次见不知道怎么躲 */
+for (const Q of QUEST) {
+  const add = Q.id === 'q5' ? '它还会隔着老远一跃扑过来，看见地上的圈就闪开。' : Q.id === 'q8' ? '离远了他会甩飞钩把人拉回去，看见地上的红线就往旁边跨一步。' : '';
+  if (add) { Q.s += add; Q.t += add }
+}
+
+/* ---------- 精英的招式（内核）：跃扑、飞钩、裂地 ----------
+   挂进 20_sim.js 的地方只有三行：mobAbil 开头（出招）、mobCastDone 开头（蓄完出手）、escapeZone 开头（电脑怎么躲「裂地」）。
+   跟别的招一样：预警是地上的范围（addZone），伤害由范围到点结算；这里只管多出来的那部分——挪位置、把人拉过来。
+   全是确定性的：没有用随机数，三角函数用 dsin / dcos / datan2。 */
+const ELITE_K = { leap: 1, pull: 1, row: 1 };
+function eliteAbil(G, e, ab, tg) {
+  const a = ab.a, K = e.pow * e.dmgK, d = dist(e, tg) - tg.r, ang = datan2(tg.y - e.y, tg.x - e.x);
+  if (a.k === 'leap') {            // 跃扑：落点就是那人这一刻站的地方
+    if (d < a.min || d > a.max) return false; e.face = ang;
+    e.bc = { id: 'leap', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1, ab: a, el: 1, x: tg.x, y: tg.y, end: G.t + a.wind };
+    addZone(G, { kind: 'circle', x: tg.x, y: tg.y, r: a.r, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n });
+  } else if (a.k === 'pull') {     // 飞钩：一条线，钩中的人拉到跟前
+    if (d < a.min || d > a.len - 40) return false; e.face = ang;
+    e.bc = { id: 'pull', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1, ab: a, el: 1, ang, end: G.t + a.wind };
+    addZone(G, { kind: 'line', x: e.x, y: e.y, a: ang, len: a.len, w: a.w, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n });
+  } else {                         // 裂地：一排圈，从脚下朝那人一个接一个冒出来。side / ox / oy 是给电脑看的：往线的侧面躲
+    if (d > a.max) return false; e.face = ang;
+    for (let i = 0; i < a.cnt; i++) { const L = e.r + a.r * .6 + i * a.gap; addZone(G, { kind: 'circle', x: e.x + dcos(ang) * L, y: e.y + dsin(ang) * L, r: a.r, t: a.delay + i * a.step, dmg: a.dmg * K, s: e.id, n: a.n, side: ang, ox: e.x, oy: e.y }) }
+    e.act = 'raise'; e.actT = 0; ev(G, { k: 'mcast', id: 'row', u: e.id, n: a.n, eff: '', intr: 0 }); return true;
+  }
+  e.swing = null; e.act = a.k; e.actT = 0; ev(G, { k: 'mcast', id: a.k, u: e.id, n: a.n, eff: '', intr: 0 }); return true;
+}
+function eliteCastDone(G, e, c) {
+  const a = c.ab; if (G.t - c.end > .25) return;      // 蓄的时候被打晕过：这一招作废（地上的范围已经结算过了）
+  if (c.id === 'leap') { const ox = e.x, oy = e.y, dx = c.x - ox, dy = c.y - oy, d = len2(dx, dy) || 1, L = Math.max(0, d - 8); e.x += dx / d * L; e.y += dy / d * L; clampB(G, e); ev(G, { k: 'leap', u: e.id, ox, oy }) }
+  else if (c.id === 'pull') {
+    const z = { kind: 'line', x: e.x, y: e.y, a: c.ang, len: a.len, w: a.w }, cs = dcos(c.ang), sn = dsin(c.ang); let got = 0;
+    for (const u of G.party) if (u.alive && inZone(z, u.x, u.y, 0)) {
+      const ox = u.x, oy = u.y, k = e.r + u.r + 12 + got * 14; u.x = e.x + cs * k; u.y = e.y + sn * k; clampB(G, u);
+      u.stun = Math.max(u.stun, a.stun); if (u.cast) cancelCast(G, u); u.chase = null; u.dash = null; got++; ev(G, { k: 'pulled', u: e.id, t: u.id, ox, oy });
+    }
+    if (got) for (const b of e.abil) if (b.a.k === 'cone') b.t = Math.min(b.t, a.follow);      // 拉到跟前，紧接一记横钩
+  }
+}
+/* 电脑躲「裂地」：一排圈连着，朝圆心外面跑会顺着线跑进下一个圈，所以往线的侧面跨 */
+function escapeSide(G, u, z) { const sd = angDiff(z.side, datan2(u.y - z.oy, u.x - z.ox)) >= 0 ? 1 : -1; u.mx = -dsin(z.side) * sd; u.my = dcos(z.side) * sd }
