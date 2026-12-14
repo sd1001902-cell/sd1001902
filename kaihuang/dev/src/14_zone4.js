@@ -115,3 +115,9 @@ QUEST.push(
 );
 /* 第五个小副本做好以后（DUNGEON 里有 DG5_KEY），自动加一个「进去打倒最后一个首领」的任务（14_dg5.js 要排在这个文件前面） */
 if (DUNGEON[DG5_KEY]) { const S = DUNGEON[DG5_KEY].stages.filter(s => s.boss).pop(); if (S) QUEST.push({ id: 'z15', zone: 'zhuolu', n: MOB[S.boss].n.split(' · ').pop(), npc: 'cap4', lv: DUNGEON[DG5_KEY].lv, pre: 'z14', obj: { k: 'boss', mob: S.boss, at: 'gate5' }, rew: { xp: 0, gold: 500, slot: 'chest', t: 19 }, s: '断戟门后面就是星骸最后落脚的地方。五个人一起进去，把守着它的东西打倒。', t: '断戟门后面就是星骸最后落脚的地方。五个人一起进去，把守着它的东西打倒，星骸就是咱们的。' }) }
+/* —— 三只精英的攻击动作（甲配的；16_anim.js 排在这个文件前面，所以写在这儿）：戍魁拿戈捅、举盾冲、扔短戈；洪彘咬、人立践踏、低头啃尸骨；啼虎扑一爪、伏身扑撕、学婴儿哭 —— */
+if (typeof anSet === 'function') {
+  anSet('e_shukui', { atk: '戈刺', 盾冲: '盾冲', 投戈: '投戈' });
+  anSet('e_heyu', { atk: '扑咬', 践踏: '砸地', 啖尸: '啃食' });
+  anSet('e_mafu', { atk: '爪击', 扑噬: '横扫', 婴啼: '嗥叫' });
+}
