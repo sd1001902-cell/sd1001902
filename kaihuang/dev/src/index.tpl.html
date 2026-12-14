@@ -197,6 +197,13 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .dgc.lock .dgp{filter:grayscale(1) brightness(.55)}
 .dgc.lock .dgl{color:#8a8272}
 .dgc.shake{animation:dgshake .28s}
+/* 选副本的牌多了（第三个小副本，以后还有团本）：一排放不下就每张一起变窄，画像和小像跟着缩，不换行、不滚动（辛） */
+.dgs .dgc{flex:0 1 auto;min-width:0}
+.dgc .dgp{width:100%!important;height:auto!important;aspect-ratio:216/118}
+.dgc .dgp>canvas{width:100%!important;height:100%!important}
+.dgc .dgf canvas{width:23%!important;height:auto!important;aspect-ratio:50/42}
+.dgc .dgf{right:3px}
+.dgc b{white-space:nowrap}
 @keyframes dgshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .loot{display:flex;gap:9px;align-items:stretch;justify-content:center}
 .lboss{flex:0 0 auto;display:flex;align-items:center;background:rgba(18,16,14,.7);border:1px solid #3a342c;border-radius:3px}
@@ -259,7 +266,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.8.3</div>
+      <div class="ver">0.8.4</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>

@@ -104,6 +104,7 @@ function drainEvents(G) {
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
     case 'fail': { const rn = CLS[P.cls].res.n, m = { range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
   }
+  for (const e of G.ev) mech4Events(G, e);      /* 第三个小副本的事件（45_mech4.js）：放在大 switch 后面，它的大字压过前面的 */
   G.ev.length = 0;
 }
 function zonePath(c, z, k) {
@@ -132,15 +133,17 @@ function drawUnit(c, G, u, al, t, dt) {
     const art = u.def.art, k = art[0], jx = hit ? (Math.random() - .5) * 1.5 : 0;
     if (k === 'golem') { drawGolem(c, X + jx, Y, { s: Z, a: r.a, t, act: u.act, at, mv: r.mv, walk: u.walk, bc: u.bc, dead: r.dead, enr: u.enr, wind: 1.4 }); if (u.bc && u.bc.id === 'cast' && !FX.low) { const a = Math.random() * TAU, d = 110 + Math.random() * 60; part({ x: wx + Math.cos(a) * d, y: wy + Math.sin(a) * d, z: 40 + Math.random() * 90, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.6, life: .55, r: 5, c: 'violet' }) } return }
     if (r.dead >= 1) return; c.globalAlpha = 1 - r.dead;
-    if (k === 'dy') drawDy(c, X + jx, Y, art[1], { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead });
-    else if (k === 'dyb') drawDyBoss(c, X + jx, Y, art[1], { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead });
+    const an = anBegin(c, G, u, al, X + jx, Y);      /* 攻击动作（41_anim.js）：按这一刻的姿势把画布挪好；anArg 关掉自带的「往前一探」；anEnd 收回来再叠特效 */
+    if (k === 'dy') drawDy(c, X + jx, Y, art[1], anArg(an, { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead }));
+    else if (k === 'dyb') drawDyBoss(c, X + jx, Y, art[1], anArg(an, { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead }));
     else if (k === 'shard') drawShard(c, X + jx, Y, { s: Z * (art[1] || 1), t, mv: r.mv, walk: u.walk, idx: u.id, stun: u.stun > 0 });
     else if (k === 'beast') { const sc = Z * (art[2] || 1); if (r.dead > 0) { c.save(); c.translate(X, Y); c.scale(1, 1 - r.dead * .5); drawBeast(c, 0, 0, art[1], { s: sc, a: r.a, t: 0, walk: u.walk, mv: 0, act: 'stag', at: .6 }); c.restore() } else drawBeast(c, X + jx, Y, art[1], { s: sc, a: r.a, t, walk: u.walk, mv: r.mv, act: u.act, at, wind: u.bc ? u.bc.dur : u.wind || 1.2, idx: u.id }) }
     else {
       const sc = Z * (art[2] || 1), L = LOOK[art[1]]; let a = r.a; if (u.act === 'spin' && u.wind && at > u.wind && at < u.wind + .5) a += (at - u.wind) * 26;
-      const o = { s: sc, a, dir: r.dir, cp: u.bc ? u.bc.t / u.bc.dur : 0, walk: u.walk, mv: r.mv, t, act: u.act, at, hit: hit ? u.hitT / .2 * .6 : 0, wind: u.wind || 1.3 };
+      const o = { s: sc, a, dir: r.dir, cp: u.bc ? u.bc.t / u.bc.dur : 0, walk: u.walk, mv: r.mv, t, act: u.act, at, hit: hit ? u.hitT / .2 * .6 : 0, wind: u.wind || 1.3 }; anArg(an, o);
       if (r.dead > 0) { c.save(); c.translate(X, Y); c.rotate(r.dead * PI / 2 * (u.id % 2 ? 1 : -1)); o.act = ''; o.mv = 0; drawHuman(c, 0, -2 * r.dead, L, o); c.restore() } else drawHuman(c, X + jx, Y, L, o);
     }
+    anEnd(c, G, u, an);
     c.globalAlpha = 1;
     if (u.alive && (hasBuff(u, 'root') || hasBuff(u, 'slow'))) { c.strokeStyle = 'rgba(160,225,255,.8)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, (u.r + 6) * Z, (u.r + 6) * Z * KY, 0, 0, TAU); c.stroke() }
     if (u.alive && hasBuff(u, 'poison') && Math.random() < dt * 6) part({ x: wx + (Math.random() - .5) * 16, y: wy, z: 10 + Math.random() * 20, vz: 30, life: .6, r: 3.5, c: 'green' });
@@ -206,8 +209,9 @@ function render(G, al) {
   }
   for (let i = FX.rings.length - 1; i >= 0; i--) { const r = FX.rings[i]; r.t += dt; if (r.t >= r.life) { FX.rings.splice(i, 1); continue } const k = r.t / r.life, rr = lerp(r.r0, r.r1, 1 - (1 - k) * (1 - k)) * Z, [X, Y] = W2S(r.x, r.y); c.strokeStyle = 'rgba(' + r.col + ',' + (1 - k) * .85 + ')'; c.lineWidth = r.w * (1 - k * .6); c.beginPath(); if (r.half) c.ellipse(X, Y, rr, rr * KY, 0, r.a - r.half, r.a + r.half); else c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
   // 影子、脚下的圈
+  anGround(c, G, al);      /* 攻击动作落在地上的那部分：裂地、震波、尘土（41_anim.js） */
   const list = [];
-  for (const u of G.units) { const ux = lerp(u.px, u.x, al), uy = lerp(u.py, u.y, al); if (!vis(ux, uy, 170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if (!u.alive && u.mob !== 'golem') continue; const [X, Y] = W2S(ux, uy), rr = (u.mob === 'golem' ? 62 : u.r + 4) * Z; c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
+  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, 170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if (!u.alive && u.mob !== 'golem') continue; const [X, Y] = W2S(ux, uy), rr = (u.mob === 'golem' ? 62 : u.r + 4) * Z; c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
   if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
   if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
   if (tg && tg.alive && P.alive) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
@@ -215,6 +219,7 @@ function render(G, al) {
   if (P.alive) { const [X, Y] = W2S(pxw, pyw), rr = (P.r + 7) * Z, col = inDanger ? '255,70,50' : '255,214,120', pu = inDanger ? .5 + .5 * Math.sin(t * 18) : 0; c.fillStyle = 'rgba(' + col + ',' + (.14 + pu * .2) + ')'; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(' + col + ',.98)'; c.lineWidth = 2.2 + pu * 1.5; c.stroke(); for (const u of G.party) if (hasBuff(u, 'burn') && u.alive) { const [x2, y2] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)); c.strokeStyle = 'rgba(255,150,60,.7)'; c.lineWidth = 1.4; c.setLineDash([3, 4]); c.beginPath(); c.ellipse(x2, y2, (u.r + 2) * Z, (u.r + 2) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } }
   // 按远近排着画：景物、人、怪、飞行物
   for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) list.push([p.y, 5, p]); for (const u of G.party) if (u.pet && u.alive) list.push([u.pet.y, 6, u]); for (const p of G.proj) list.push([p.y + 4, 2, p]);
+  anList(list);      /* 攻击动作里立着的特效（晶刺、水柱、落羽）和打在人身上的（咬、爪痕），跟人一起按远近排（41_anim.js） */
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
     if (k === 0) {
@@ -228,6 +233,7 @@ function render(G, al) {
     } else if (k === 1) drawUnit(c, G, o, al, t, dt);
     else if (k === 5) drawPillar(c, o, t);
     else if (k === 6) { const p = o.pet, [X, Y] = W2S(lerp(p.px, p.x, al), lerp(p.py, p.y, al)); c.strokeStyle = 'rgba(140,220,140,.7)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(X, Y, 13 * Z, 13 * Z * KY, 0, 0, TAU); c.stroke(); drawDy(c, X, Y, 'tiangou', { s: Z * .82, dir: Math.cos(p.face) >= 0 ? 1 : -1, t, walk: p.walk, mv: p.mv, act: p.act, at: p.actT }) }      // 猎人的契兽
+    else if (k === 7) anTall(c, o);      /* 41_anim.js */
     else if (k === 3) { const [X, Y] = W2S(o.x, o.y); drawHuman(c, X, Y, o.L, { s: Z, a: o.face, walk: 0, mv: 0, t: t + o.ph, act: '' }) }
     else if (k === 4) { const [X, Y] = W2S(o.x, o.y), sp = o.spr && PIC_SPR[o.spr] ? spr('pic_' + o.spr, PIC_SPR[o.spr]) : spr('relic', () => bakeRelic(2)); c.drawImage(sp.cv, X - sp.ax * Z, Y - sp.ay * Z, sp.w * Z, sp.h * Z); LIGHTS.push({ x: X, y: Y - 12 * Z, r: (30 + Math.sin(t * 3 + o.x) * 6) * Z, c: 'gold', a: .7 }); if (Math.random() < dt * 4) part({ x: o.x + (Math.random() - .5) * 14, y: o.y, z: 6, vz: 40, life: .8, r: 2.5, c: 'gold' }) }
     else {
@@ -302,6 +308,7 @@ function drawPillar(c, p, t) {
 function drawMech(c, G, t) {
   drawMech2(c, G, t);      // 第二个副本的（在文件末尾）
   if (G.raid) drawMech3(c, G, t);      /* 团本的（在文件末尾） */
+  drawMech4(c, G, t);      /* 第三个小副本（45_mech4.js） */
   const Z = VIEW.z;
   for (const p of G.pads) {
     const [X, Y] = W2S(p.x, p.y), r = p.r * Z, on = p.on > 0;
@@ -334,6 +341,7 @@ function drawMechTop(c, G, t) {
   }
   drawMechTop2(c, G, t);
   if (G.raid) drawMechTop3(c, G, t);
+  drawMechTop4(c, G, t);      /* 第三个小副本 */
 }
 
 /* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */
