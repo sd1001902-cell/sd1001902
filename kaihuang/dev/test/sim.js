@@ -1,5 +1,5 @@
 // 自动打：node test/sim.js field|dg|level|hash [职业|all] [局数] [详情 1]
-//   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死（三张图都跑；ZONE=wastes / marsh / youdu 只跑一张）
+//   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死（三张图都跑；ZONE=wastes / marsh / youshan 只跑一张）
 //   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人（DG=xiong 换成凶水泽，LAZY=1 玩家站着不动）
 //   level：从 1 级做任务做到满级（30 级），一天一天地过：当天打怪的足额经验拿满就收工，第二天接着来。
 //          看每个职业 1→10、10→20、20→30 级各打了多少怪、战斗多少分钟、死几次、用了几天。
@@ -25,7 +25,7 @@ if (mode === 'field') {
   // 青岚泽、幽都山的几档带着这个等级该有的天赋（先点输出系）；陨星荒原照旧不点天赋，跟以前的结果好比
   const tests = [['wastes', 1, ['wolf']], ['wastes', 3, ['boar']], ['wastes', 5, ['robber', 'xbow']], ['wastes', 7, ['shard', 'cboar']], ['wastes', 9, ['zealot', 'acolyte']],
     ['marsh', 10, ['chiru', 'luoyu', 'guanguan']], ['marsh', 11, ['geyu', 'ranyi', 'jiegou']], ['marsh', 13, ['fuzhu', 'lushu', 'xianyang']], ['marsh', 15, ['lei', 'zhujian', 'youyan', 'jufu']], ['marsh', 16, ['zhubie', 'heluo', 'shuima', 'lingyu']], ['marsh', 18, ['changshe', 'feiyi', 'xuanshe', 'yu']],
-    ['youdu', 20, ['ershu', 'xuanhu', 'min'], 'snowW'], ['youdu', 21, ['xixi', 'min', 'ershu'], 'black'], ['youdu', 23, ['huan', 'xuanhu', 'yiji'], 'pine'], ['youdu', 24, ['yiji', 'chishu', 'min'], 'fire'], ['youdu', 26, ['jiaochong', 'qique', 'ershu'], 'hive'], ['youdu', 28, ['xuanbao', 'huan', 'xuanhu'], 'leop']].filter(t => !process.env.ZONE || process.env.ZONE === t[0]);
+    ['youshan', 20, ['ershu', 'xuanhu', 'min'], 'snowW'], ['youshan', 21, ['xixi', 'min', 'ershu'], 'black'], ['youshan', 23, ['huan', 'xuanhu', 'yiji'], 'pine'], ['youshan', 24, ['yiji', 'chishu', 'min'], 'fire'], ['youshan', 26, ['jiaochong', 'qique', 'ershu'], 'hive'], ['youshan', 28, ['xuanbao', 'huan', 'xuanhu'], 'leop']].filter(t => !process.env.ZONE || process.env.ZONE === t[0]);
   for (const cls of list) for (const [zid, lv, mobs, aid] of tests) {
     let kills = 0, deaths = 0, tt = 0;
     for (let i = 0; i < N; i++) {
@@ -107,8 +107,8 @@ if (mode === 'level') {
   if (sum.length > 1) for (const [j, nm] of [[0, '10→20'], [1, '20→' + TO]]) if (j === 0 || TO > 20) console.log(`${nm} 级平均：${avg(j, 0).toFixed(1)} 天，打怪 ${Math.round(avg(j, 1))} 只，战斗 ${Math.round(avg(j, 2))} 分钟，死 ${avg(j, 3).toFixed(1)} 次（每天离线挂机 ${IDLE_H} 小时）`);
 }
 if (mode === 'elite') {
-  // 青岚泽、幽都山的精英（ZONE=marsh 或 ZONE=youdu 只跑一张）：每个职业在接任务的那个等级上单挑（带 10 瓶药水），看几趟能打赢、多久、中间死几次
-  const ezs = ['marsh', 'youdu'].filter(z => !process.env.ZONE || process.env.ZONE === z);
+  // 青岚泽、幽都山的精英（ZONE=marsh 或 ZONE=youshan 只跑一张）：每个职业在接任务的那个等级上单挑（带 10 瓶药水），看几趟能打赢、多久、中间死几次
+  const ezs = ['marsh', 'youshan'].filter(z => !process.env.ZONE || process.env.ZONE === z);
   for (const cls of list) { const out = [];
     for (const zid of ezs) for (const e of K.ZONES[zid].elites) { let win = 0, tsum = 0, deaths = 0; const use = {};
       for (let i = 0; i < N; i++) { const ch = charAt(cls, e.lv, 'lv'); ch.pot = 10; const G = K.newField(K.charStats(ch), 'seal', 500 + i * 37, { auto: true, at: [e.x + 150, e.y], zone: zid }); G.autoMob = [e.mob]; let done = 0, n = 0;

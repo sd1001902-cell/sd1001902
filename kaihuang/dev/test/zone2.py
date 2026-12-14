@@ -1,7 +1,7 @@
 # 第二、三张野外地图（青岚泽、幽都山）和出城选图的检查（真点真截图）。先起本地服务，再：python3 test/zone2.py [网址]
 #   青岚泽：出城选图 → 进青岚泽 → 营地的人和任务指引 → 捡灵芝 → 探路到古祭坛 → 大地图 → 自动打怪 → 三只精英各打一场（按等级点上天赋）→ 低等级角色出城不弹选图
 #   凶水泽的门：20 级在古祭坛跟前出「进入 凶水泽」、接「九婴」任务指向祭坛
-#   幽都山：25 级出城弹三张图 → 进幽都山 → 采雪莲 → 探路到幽都之门（还封着）→ 七片区域各截一张 → 自动打怪 → 三只精英各打一场
+#   幽都山：25 级出城弹三张图 → 进幽都山 → 采雪莲 → 探路到黑水之门（还封着）→ 七片区域各截一张 → 自动打怪 → 三只精英各打一场
 #   建角色页的试玩牌子：点 20 → 创建 → 20 级、荒原和青岚泽的任务算做完、青岚泽的九婴和幽都山的没做
 import asyncio, json, sys
 from playwright.async_api import async_playwright
@@ -36,24 +36,24 @@ async def main():
         await ev("__dbg.auto(0); __dbg.mkLv('hunter','human','seal',25)"); await pg.wait_for_timeout(400)
         print('25 级主城的出城牌子：', await ev("document.querySelector('#sp-gate').textContent"))
         await pg.tap('#sp-gate'); await pg.wait_for_timeout(600); await shot('pick3'); print('点出城 → 弹出几张图：', await ev("document.querySelectorAll('.zc').length"), '｜标了「合适」的：', await ev("document.querySelector('.zc.on b').textContent"), '｜牌子宽', await ev("Math.round(document.querySelector('.zc').getBoundingClientRect().width)"), '｜弹窗宽', await ev("Math.round(document.querySelector('#s-pop .pop').getBoundingClientRect().width)"))
-        await pg.tap('.zc[data-z=youdu]'); await pg.wait_for_timeout(900); await shot('youdu_camp')
+        await pg.tap('.zc[data-z=youshan]'); await pg.wait_for_timeout(900); await shot('youdu_camp')
         print('进了：', await ev("JSON.stringify([__dbg.G.zone.n, SCENE.key, SCENE.props.length + ' 件景物', __dbg.G.npcs.map(n => n.n + n.mark), __dbg.G.units.filter(u => u.team === 1).length + ' 只怪'])"))
         await ev("delete __dbg.CH.qd.y6; qAccept(__dbg.CH, 'y6'); hudMeta()"); print('接了「雪莲」：指引指向', await ev("JSON.stringify(HUD.mark)"), '地上', await ev("__dbg.G.relics.length"), '朵')
         for x, y in [(-1010, 150), (-780, -120), (-1090, -40), (-700, 120), (-900, 260), (-960, -210)]: await ev("__dbg.tp(%d,%d)" % (x, y)); await pg.wait_for_timeout(450)
         await shot('lotus'); print('采完：', await ev("JSON.stringify([__dbg.CH.q.y6.n, HUD.track.map(t => t.txt)])"))
-        await ev("__dbg.lv(26); __dbg.CH.qd.y10 = 1; qAccept(__dbg.CH, 'y13'); hudMeta(); __dbg.tp(20, -900)"); await pg.wait_for_timeout(700); await shot('ydoor'); print('走到幽都之门：', await ev("JSON.stringify([__dbg.CH.q.y13.n, HUD.track.map(t => t.txt), __dbg.S.ctx])"))
+        await ev("__dbg.lv(26); __dbg.CH.qd.y10 = 1; qAccept(__dbg.CH, 'y13'); hudMeta(); __dbg.tp(20, -900)"); await pg.wait_for_timeout(700); await shot('ydoor'); print('走到黑水之门：', await ev("JSON.stringify([__dbg.CH.q.y13.n, HUD.track.map(t => t.txt), __dbg.S.ctx])"))
         await ev("HUD.mapBig = true"); await pg.wait_for_timeout(300); await shot('youdu_map'); await ev("HUD.mapBig = false")
         for aid in ['snowW', 'black', 'pine', 'fire', 'hive', 'leop']:
             await ev("(() => { const A = ZONE.areas.find(a => a.id === '%s'); __dbg.tp(A.x, A.y + A.r * .6) })()" % aid); await pg.wait_for_timeout(500); await shot('youdu_' + aid)
         await ev("__dbg.lv(24); __dbg.tp(880, 260); __dbg.auto(1)"); r = await ev("(() => { const k0 = __dbg.CH.kills; __dbg.ff(120); return [__dbg.CH.kills - k0, __dbg.CH.lv, Math.round(__dbg.G.player.hp / __dbg.G.player.hpMax * 100)] })()"); print('地火谷自动打 2 分钟：杀了', r[0], '只，', r[1], '级，剩血', r[2], '%')
         for mob, lv in [('baishou', 22), ('wulie', 25), ('fengjun', 28)]:
-            r = await ev("(() => { const e0 = ZONE.elites.find(e => e.mob === '%s'); __dbg.lv(%d); __dbg.CH.pot = 10; for (let go = true; go;) { go = false; for (const tr of TREE[__dbg.CH.cls]) for (const t of tr.t) if (!go && talAdd(__dbg.CH, t.id)) go = true } __dbg.zone('youdu'); __dbg.tp(e0.x + 140, e0.y); __dbg.auto(1); __dbg.G.autoOpt.r = 1e6; const E = __dbg.G.units.find(u => u.mob === '%s'); __dbg.G.player.pick = E.id; let t = 0; while (E.alive && t < 120) { __dbg.ff(1); t++; if (!__dbg.G.player.pick) __dbg.G.player.pick = E.id } return [MOB['%s'].n, t + ' 秒', E.alive ? '没打死' : '打死了', __dbg.CH.bag.map(id => ITEM[id].n).filter(n => n.indexOf(MOB['%s'].n) >= 0)] })()" % (mob, lv, mob, mob, mob)); print('精英', r)
+            r = await ev("(() => { const e0 = ZONE.elites.find(e => e.mob === '%s'); __dbg.lv(%d); __dbg.CH.pot = 10; for (let go = true; go;) { go = false; for (const tr of TREE[__dbg.CH.cls]) for (const t of tr.t) if (!go && talAdd(__dbg.CH, t.id)) go = true } __dbg.zone('youshan'); __dbg.tp(e0.x + 140, e0.y); __dbg.auto(1); __dbg.G.autoOpt.r = 1e6; const E = __dbg.G.units.find(u => u.mob === '%s'); __dbg.G.player.pick = E.id; let t = 0; while (E.alive && t < 120) { __dbg.ff(1); t++; if (!__dbg.G.player.pick) __dbg.G.player.pick = E.id } return [MOB['%s'].n, t + ' 秒', E.alive ? '没打死' : '打死了', __dbg.CH.bag.map(id => ITEM[id].n).filter(n => n.indexOf(MOB['%s'].n) >= 0)] })()" % (mob, lv, mob, mob, mob)); print('精英', r)
         # —— 建角色页：试玩牌子 ——
         await ev("__dbg.auto(0); __dbg.city(); toTitle(); SAVE.chars = []; saveGame(); openCreate()"); await pg.wait_for_timeout(500)
         print('试玩牌子：', await ev("[...document.querySelectorAll('#ctlv button')].map(b => b.textContent).join(' / ')"))
         await pg.tap('#ctlv button[data-lv=\"20\"]'); await pg.wait_for_timeout(400); await shot('create20')
         await pg.tap('#cok'); await pg.wait_for_timeout(700)
-        print('点 20 建出来的：', await ev("(() => { const c = __dbg.CH, dz = z => QUEST.filter(Q => qZone(Q) === z && c.qd[Q.id]).length + '/' + QUEST.filter(Q => qZone(Q) === z).length; return JSON.stringify([c.lv + ' 级', '荒原 ' + dz('wastes'), '青岚泽 ' + dz('marsh'), '幽都山 ' + dz('youdu'), '九婴 ' + (c.qd.m14 ? '做完' : '没做'), 'qfix ' + c.qfix, ITEM[c.eq.chest].n, ITEM[c.eq.trinket].n]) })()"), '（应该是 20 级、荒原 11/12、青岚泽 13/14、幽都山 0/13）')
+        print('点 20 建出来的：', await ev("(() => { const c = __dbg.CH, dz = z => QUEST.filter(Q => qZone(Q) === z && c.qd[Q.id]).length + '/' + QUEST.filter(Q => qZone(Q) === z).length; return JSON.stringify([c.lv + ' 级', '荒原 ' + dz('wastes'), '青岚泽 ' + dz('marsh'), '幽都山 ' + dz('youshan'), '九婴 ' + (c.qd.m14 ? '做完' : '没做'), 'qfix ' + c.qfix, ITEM[c.eq.chest].n, ITEM[c.eq.trinket].n]) })()"), '（应该是 20 级、荒原 11/12、青岚泽 13/14、幽都山 0/13）')
         for e in errs[:10]: print('ERR>', e[:300])
         print('全程没有报错' if not errs else '有 %d 条报错' % len(errs)); await b.close()
 asyncio.run(main())

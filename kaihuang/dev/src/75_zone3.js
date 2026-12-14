@@ -1,7 +1,7 @@
 /* ================= 第三张野外地图「幽都山」的画面 =================
    数据在 14_zone3.js。画法跟 31_scene.js、75_zone2.js 一个路子：先勾深色的边，再平涂，亮面在左、暗面在右，点一点金和朱红。
    · 地皮：灰蓝的积雪，露出黑石头和枯草；色调图：雪坡偏白、黑水滩和黑水是墨色、寒松岭青黑、地火谷赭红、蜂崖土黄、玄豹岭紫黑
-   · 景物：雪松、戴雪的黑石、冰凌、地火口（冒火光）、挂蜂巢的石柱、兽骨、石灯；北边山顶一道封着的石门「幽都之门」，黑水从门底下流出来
+   · 景物：雪松、戴雪的黑石、冰凌、地火口（冒火光）、挂蜂巢的石柱、兽骨、石灯；北边山顶一道封着的石门「黑水之门」，黑水从门底下流出来
    · 东土的营地：有丙的 campStar（34_stage.js）就用它（跟另外两张图一样的东方营地），没有就先用帐篷 */
 /* —— 地皮：640×640 一块，四边接得上。灰蓝的雪，风吹出来的雪棱、露出来的黑石头和枯草 —— */
 function bakeTileYoudu(BS) {
@@ -119,7 +119,7 @@ function bakeLotus(BS) {
   c.fillStyle = '#f0c860'; c.beginPath(); c.arc(cx, by - 7, 2.2, 0, TAU); c.fill();
   return { cv, ax: cx, ay: by, w: W, h: H };
 }
-/* 幽都之门：山顶一道黑石门，两扇门板上缠着锁链、贴着朱红的封条，门缝里往外渗黑水和紫光 */
+/* 黑水之门：山顶一道黑石门，两扇门板上缠着锁链、贴着朱红的封条，门缝里往外渗黑水和紫光 */
 function bakeYDoor(BS) {
   const W = 320, H = 280, cv = mkCv(W * BS, H * BS), c = cv.getContext('2d'); c.scale(BS, BS); const cx = W / 2, by = H - 24, R = mkRng(77); c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INKC; c.lineWidth = 1.8;
   c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(cx, by + 4, 150, 24, 0, 0, TAU); c.fill();
@@ -131,7 +131,7 @@ function bakeYDoor(BS) {
   const post = (x) => { c.beginPath(); c.rect(x - 14, by - 170, 28, 170); c.fillStyle = '#34333c'; c.fill(); c.strokeStyle = INKC; c.lineWidth = 1.8; c.stroke(); c.fillStyle = '#4a4954'; c.fillRect(x - 13, by - 169, 10, 168); c.fillStyle = '#e4ecf4'; c.fillRect(x - 15, by - 174, 30, 5) };
   post(cx - 78); post(cx + 78);
   c.beginPath(); c.moveTo(cx - 108, by - 168); c.lineTo(cx + 108, by - 168); c.lineTo(cx + 98, by - 190); c.lineTo(cx - 98, by - 190); c.closePath(); c.fillStyle = '#2c2b34'; c.fill(); c.strokeStyle = INKC; c.lineWidth = 1.8; c.stroke(); c.fillStyle = '#e4ecf4'; c.beginPath(); c.moveTo(cx - 100, by - 190); c.lineTo(cx + 100, by - 190); c.lineTo(cx + 94, by - 196); c.lineTo(cx - 94, by - 196); c.closePath(); c.fill();
-  c.fillStyle = '#c8a050'; c.font = '700 14px serif'; c.textAlign = 'center'; c.fillText('幽　都', cx, by - 174);
+  c.fillStyle = '#c8a050'; c.font = '700 14px serif'; c.textAlign = 'center'; c.fillText('黑　水', cx, by - 174);
   // 两扇门板
   for (const sx of [-1, 1]) { const x0 = cx + sx * 64, x1 = cx + sx * 2; c.beginPath(); c.moveTo(x0, by); c.lineTo(x0, by - 164); c.lineTo(x1, by - 164); c.lineTo(x1, by); c.closePath(); c.fillStyle = sx < 0 ? '#1e1d26' : '#16151c'; c.fill(); c.stroke();
     for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) { c.fillStyle = '#5a5866'; c.beginPath(); c.arc(cx + sx * (14 + j * 18), by - 30 - k * 36, 2.4, 0, TAU); c.fill() } }
@@ -150,7 +150,7 @@ PIC_SPR.lotus = () => bakeLotus(2); PIC_SPR.ydoor = () => bakeYDoor(1.2);
 
 /* —— 换场地：幽都山 —— */
 function sceneYoudu(fac) {
-  const Z = ZONES.youdu, key = 'field_' + Z.id; if (SCENE.key === key) return; youduGateN(); const [BS, SB] = sceneBS(), R = mkRng(4041); SCENE.kind = 'field'; SCENE.key = key; SCENE.tile = spr('tile_' + Z.id, () => bakeTileYoudu(Math.min(BS, 1.5))); SCENE.tint = spr('tint_' + Z.id, () => bakeTintYoudu(Z)); SCENE.props = [];
+  const Z = ZONES.youshan, key = 'field_' + Z.id; if (SCENE.key === key) return; youshanGateN(); const [BS, SB] = sceneBS(), R = mkRng(4041); SCENE.kind = 'field'; SCENE.key = key; SCENE.tile = spr('tile_' + Z.id, () => bakeTileYoudu(Math.min(BS, 1.5))); SCENE.tint = spr('tint_' + Z.id, () => bakeTintYoudu(Z)); SCENE.props = [];
   SCENE.lim = { x0: -Z.w / 2, x1: Z.w / 2, y0: -Z.h / 2, y1: Z.h / 2 };
   const P = SCENE.props, add = (k, x, y, sp, o) => P.push(Object.assign({ k, x, y, sp }, o)), dr = Z.gate, AR = id => Z.areas.find(a => a.id === id), inA = (x, y) => Z.areas.find(a => len2(a.x - x, a.y - y) < a.r);
   const far = (x, y, d) => { for (const f of ['seal', 'star']) if (len2(x - Z.camp[f][0], y - Z.camp[f][1]) < d) return false; for (const e of Z.elites) if (len2(x - e.x, y - e.y) < 170) return false; return len2(x - dr[0], y - dr[1]) > d };      // 营地、石门、精英站的地方不放东西
@@ -181,19 +181,19 @@ function sceneYoudu(fac) {
   // 营地：西陆是帐篷（盖着雪）；东土有丙的东方营地就用它
   const cr = spr('crate', () => bakeCrate(SB)), bz = spr('braz', () => bakeBrazier(SB));
   for (const f of ['seal', 'star']) { const [cx, cy] = Z.camp[f], col = f === 'seal' ? '#3e5278' : '#7a3a2c', tn = spr('tent_' + f, () => bakeTent(f === 'seal' ? '#4a5a78' : '#7a4a36', SB)), bn = spr('ban_' + f, () => bakeBanner(col, f === 'seal' ? '#d8c070' : '#f0c890', SB));
-    if (f === 'star' && typeof campStar === 'function' && campStar(add, cx, cy, 'youdu')) { add('tree', cx - 300, cy - 130, pines[1], { sc: .9 }); add('tree', cx + 310, cy - 140, pines[2], { sc: .9 }); continue }      /* 东土的营地换成东方样子（34_stage.js，合并丙以后有） */
+    if (f === 'star' && typeof campStar === 'function' && campStar(add, cx, cy, 'youshan')) { add('tree', cx - 300, cy - 130, pines[1], { sc: .9 }); add('tree', cx + 310, cy - 140, pines[2], { sc: .9 }); continue }      /* 东土的营地换成东方样子（34_stage.js，合并丙以后有） */
     add('p', cx - 150, cy - 95, tn); add('p', cx + 20, cy - 150, tn); add('p', cx + 170, cy - 85, tn); add('p', cx - 60, cy - 70, bn); add('p', cx + 100, cy - 60, bn); add('brazier', cx + 10, cy + 20, bz, { ph: 1, big: 1 }); add('p', cx - 190, cy + 10, cr); add('p', cx + 215, cy + 30, cr);
     add('p', cx - 240, cy - 30, lan, { glow: ['gold', 48, 64, .5], ph: 1 }); add('p', cx + 250, cy - 20, lan, { glow: ['gold', 48, 64, .5], ph: 3 }); add('tree', cx - 300, cy - 130, pines[1], { sc: .9 }); add('tree', cx + 310, cy - 140, pines[2], { sc: .9 }) }
   // 路口的石灯
   for (const [x, y] of [[-260, 600], [260, 600], [-220, 200], [220, 200], [-160, -420], [180, -440], [-150, -820], [190, -840]]) add('p', x, y, lan, { glow: ['gold', 48, 64, .5], ph: x });
   // 白首的石台：一圈戴雪的黑石
   { const e = Z.elites[0]; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .3; add('p', e.x + Math.cos(a) * 200, e.y + Math.sin(a) * 120, rocks[i % 5], { sc: 1.1 }) } }
-  // 幽都之门
+  // 黑水之门
   add('p', dr[0], dr[1] - 40, spr('pic_ydoor_f', () => bakeYDoor(Math.min(SB, 1.8))), { glow: ['violet', 70, 160, .55], ph: 0 });
   for (const sx of [-1, 1]) { add('p', dr[0] + sx * 220, dr[1] + 50, lan, { glow: ['gold', 48, 64, .5], ph: sx }); add('p', dr[0] + sx * 150, dr[1] + 90, ice[sx > 0 ? 1 : 2], { sc: .65, glow: ['ice', 14, 26, .25] }) }
   SCENE.props = P.filter(o => !Z.elites.some(e => len2(o.x - e.x, o.y - e.y) < 170)); SCENE.props.sort((a, b) => a.y - b.y);      // 精英站的地方清出一块空地
 }
-SCENE_FN.youdu = sceneYoudu; TINT_FN.youdu = Z => bakeTintYoudu(Z); ZONE_BG.youdu = '#5e6874';
+SCENE_FN.youshan = sceneYoudu; TINT_FN.youshan = Z => bakeTintYoudu(Z); ZONE_BG.youshan = '#5e6874';
 
 /* —— 建角色页的试玩牌子：TEST_LV 里不超过等级上限的几档（现在 10 / 20 / 30，开到 40 级自己多出一个）。
    每个牌子是那一级的胸甲图标加数字，看图不看字；选中描金边，右边的人换上那一级的一身绿装；再点一下取消（就是从 1 级开始的新角色） —— */
