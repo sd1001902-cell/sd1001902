@@ -87,24 +87,25 @@ function drawMechTop6(c, G, t) {
 function mech6Events(G, e) {
   if (e.k.charCodeAt(0) !== 109 || e.k.charCodeAt(1) !== 54) return;
   const P = G.player, me = id => id === P.id, nm = id => { const u = G.byId[id]; return u ? (u === P ? '你' : u.name) : '' }, U = G.byId[e.u], role = roleOf(P);
+  const an = (name, o) => { if (U && U.alive && typeof anStart === 'function') anStart(G, U, name, o || {}) };      /* 首领的动作（己的 41_anim.js）：m6 的机制不在 abil 里，这里直接起 */
   switch (e.k) {
-    case 'm6still': banner(e.boss ? (U && U.mob === 'tg_jiufeng' ? '九首环顾——九个头都盯过来了：站着别动！' : '伏听——它在听动静：松开摇杆，站着别动！') : '长蛇伏地听动静——站着别动', '#ffd766', 3); sfx('growl', .8); break;
+    case 'm6still': an('蓄力', { W: e.warn + e.t, bc: U && U.bc }); banner(e.boss ? (U && U.mob === 'tg_jiufeng' ? '九首环顾——九个头都盯过来了：站着别动！' : '伏听——它在听动静：松开摇杆，站着别动！') : '长蛇伏地听动静——站着别动', '#ffd766', 3); sfx('growl', .8); break;
     case 'm6listen': sfx('warn', .7); FX.shake = Math.max(FX.shake, 2); break;
-    case 'm6stillHit': { const u = G.byId[e.t]; sfx('smash', u === P ? 1 : .4); if (u) { burst(u.x, u.y, 30, 12, 'red', 120, 5, .45, 40); ftext(u.x, u.y, 96, '动了！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) { banner('你动了——被它咬了一口', '#ff5a48', 2); FX.flash = .3; FX.flashC = '255,50,30' } } break;
+    case 'm6stillHit': { const u = G.byId[e.t]; an(U && U.mob === 'tg_jiufeng' ? '啄' : '扑咬', { W: 0, tid: e.t }); sfx('smash', u === P ? 1 : .4); if (u) { burst(u.x, u.y, 30, 12, 'red', 120, 5, .45, 40); ftext(u.x, u.y, 96, '动了！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) { banner('你动了——被它咬了一口', '#ff5a48', 2); FX.flash = .3; FX.flashC = '255,50,30' } } break;
     case 'm6stillEnd': if (!e.n) toast('谁都没动，它什么也没听见', 'still'); break;
-    case 'm6trail': banner(me(e.t) ? '巴蛇记住了你的气味——往没人的地方走，别穿过队友！' : '巴蛇盯上了' + nm(e.t) + '的气味——别站在他走过的路上', me(e.t) ? '#c8f0a0' : '#ffd766', 3.4); sfx('growl', .9); break;
-    case 'm6trailGo': banner(me(e.t) ? '巴蛇顺着气味滑过来了——最后会冲到你脚下，让开！' : '巴蛇顺着气味滑过来了——躲开红线！', '#ff8a70', 2.8); sfx('rush', 1); FX.shake = Math.max(FX.shake, 4); break;
+    case 'm6trail': an('嗥叫', { W: .35 }); banner(me(e.t) ? '巴蛇记住了你的气味——往没人的地方走，别穿过队友！' : '巴蛇盯上了' + nm(e.t) + '的气味——别站在他走过的路上', me(e.t) ? '#c8f0a0' : '#ffd766', 3.4); sfx('growl', .9); break;
+    case 'm6trailGo': an('冲撞', { W: 1.3 }); banner(me(e.t) ? '巴蛇顺着气味滑过来了——最后会冲到你脚下，让开！' : '巴蛇顺着气味滑过来了——躲开红线！', '#ff8a70', 2.8); sfx('rush', 1); FX.shake = Math.max(FX.shake, 4); break;
     case 'm6trailHit': if (me(e.t)) toast('被巴蛇撞了个正着', 'trail'); break;
     case 'm6trailEnd': if (!e.n) toast('谁都没被撞到', 'trail'); break;
     case 'm6flankWarn': if (e.boss) { sfx('warn', .4); toast('鳞缝要翻了——看黄虚线那面', 'flank') } break;
-    case 'm6flank': { sfx('clang', .8); if (U) burst(U.x, U.y, 50, 12, 'rgba(90,110,120,.8)', 120, 4, .45, 60); const tell = role === 'dps' && P.alive; if (e.boss) { if (tell) banner('翻鳞——鳞缝翻到它' + m6SideN(e.d) + '了，绕到绿色那面打', '#c8ffd0', 2.6); else toast('鳞缝翻到它' + m6SideN(e.d) + '了', 'flank') } else if (tell) toast('肥遗翻鳞了——绕到绿色那面打', 'flank') } break;
-    case 'm6seal': banner(role === 'tank' ? '镇龙符——站到金符的另一边，引它踩上去！' : '地上亮了镇龙符——坦克会把它引上去', '#ffd766', 3.2); sfx('holy', .9); break;
+    case 'm6flank': { if (e.boss) an('咆哮', { W: .25 }); sfx('clang', .8); if (U) burst(U.x, U.y, 50, 12, 'rgba(90,110,120,.8)', 120, 4, .45, 60); const tell = role === 'dps' && P.alive; if (e.boss) { if (tell) banner('翻鳞——鳞缝翻到它' + m6SideN(e.d) + '了，绕到绿色那面打', '#c8ffd0', 2.6); else toast('鳞缝翻到它' + m6SideN(e.d) + '了', 'flank') } else if (tell) toast('肥遗翻鳞了——绕到绿色那面打', 'flank') } break;
+    case 'm6seal': an('嗥叫', { W: .3 }); banner(role === 'tank' ? '镇龙符——站到金符的另一边，引它踩上去！' : '地上亮了镇龙符——坦克会把它引上去', '#ffd766', 3.2); sfx('holy', .9); break;
     case 'm6sealOk': sfx('levelup', .6); FX.shake = 6; ring(e.x, e.y, 20, 140, .5, M6C.gold, 8); burst(e.x, e.y, 20, 24, 'gold', 180, 6, .6, 120); banner('镇住了——晕 ' + e.t + ' 秒，全力打！', '#ffd766', 3); break;
-    case 'm6sealFail': banner('没把它引上符——龙螭更凶了', '#ff5a48', 2.6); sfx('roar', 1); FX.shake = 5; break;
-    case 'm6scorch': sfx('fire', .7); ring(e.x, e.y, 10, e.r, .4, '255,150,70', 5); if (role === 'tank' && P.alive) toast('脚下起火了——牵着它挪开', 'scorch'); break;
+    case 'm6sealFail': an('咆哮', { W: .2 }); banner('没把它引上符——龙螭更凶了', '#ff5a48', 2.6); sfx('roar', 1); FX.shake = 5; break;
+    case 'm6scorch': an('振翅', { W: .2 }); sfx('fire', .7); ring(e.x, e.y, 10, e.r, .4, '255,150,70', 5); if (role === 'tank' && P.alive) toast('脚下起火了——牵着它挪开', 'scorch'); break;
     case 'm6scorchHit': if (me(e.t)) toast('站在火里——出来', 'scorchHit'); break;
     case 'm6egg': banner('九凤涅槃——' + 15 + ' 秒内打碎火茧！' + (role === 'heal' ? '它一直在烧全队，顶住' : ''), '#ffb060', 3.6); sfx('roar', 1); FX.flash = .5; FX.flashC = '255,170,80'; FX.shake = 6; break;
     case 'm6eggPulse': { sfx('fire', .5); FX.flash = Math.max(FX.flash, .1); FX.flashC = '255,120,40'; if (U) ring(U.x, U.y, 40, 520, .5, '255,150,70', 6) } break;
-    case 'm6reborn': banner('没打碎——九凤浴火重生了，更凶了', '#ff5a48', 3.2); sfx('roar', 1); FX.flash = .6; FX.flashC = '255,190,90'; FX.shake = 8; if (U) { ring(U.x, U.y, 30, 400, .6, '255,190,90', 10); burst(U.x, U.y, 60, 40, 'fire', 260, 8, .8, 160) } break;
+    case 'm6reborn': an('振翅', { W: .3 }); banner('没打碎——九凤浴火重生了，更凶了', '#ff5a48', 3.2); sfx('roar', 1); FX.flash = .6; FX.flashC = '255,190,90'; FX.shake = 8; if (U) { ring(U.x, U.y, 30, 400, .6, '255,190,90', 10); burst(U.x, U.y, 60, 40, 'fire', 260, 8, .8, 160) } break;
   }
 }

@@ -171,3 +171,10 @@ function m6CleanSpot(G, e) {      // 首领该挪到哪：离它 230 码左右�
     let md = 600; for (const f of M.fire) md = Math.min(md, len2(g.x - f.x, g.y - f.y) - f.r); const sc = md + (tk ? -len2(g.x - tk.x, g.y - tk.y) * .2 : 0); if (sc > bs) { bs = sc; best = { x: g.x, y: g.y } } }
   if (!best) return null; const dx = best.x - e.x, dy = best.y - e.y, l = len2(dx, dy) || 1, q = { x: best.x + dx / l * 70, y: best.y + dy / l * 70, r: 20 }; clampB(G, q); return { x: q.x, y: q.y, t: G.t + 4 };
 }
+/* —— 攻击动作（己的 16_anim.js）：普通的招按名字配；m6 的机制在 45_mech6.js 的 mech6Events 里直接 anStart —— */
+if (typeof anSet === 'function') {
+  anSet('tg_dashe', { atk: '扑咬', 吞象: '扑咬' });                                  // 巴蛇：探头咬；吞象是张大嘴往前一吞
+  anSet('tg_longchi', { atk: '顶角', 螭爪: ['爪击', { claw: 3 }], 龙吟: '咆哮' });   // 龙螭：低头顶角；螭爪三道爪痕；龙吟仰头长吼
+  anSet('tg_jiufeng', { atk: '啄', 九首啄: '啄', 落焰: '喷吐' });                   // 九凤：探颈啄；落焰是九个头朝天喷火
+  anSet('tg_changshe', { atk: '扑咬' }); anSet('tg_feiyi', { atk: '扑咬' }); anSet('tg_gui', { atk: '扑咬', 缩壳一撞: '甩尾' });
+}
