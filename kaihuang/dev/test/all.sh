@@ -17,6 +17,9 @@ node test/dycheck.js | tail -n 2
 echo "== 六个职业打副本 =="
 node test/sim.js dg all 1
 
+echo "== 六个职业打第四个小副本（流波海墟，34 级） =="
+DG=liubo node test/sim.js dg all 1
+
 echo "== 六个职业打十人团本（幽都狱，40 级） =="
 DG=youdu node test/sim.js dg all 1
 
@@ -33,5 +36,9 @@ node test/arena.js low 40
 echo "== 精英新招：飞钩真拉一次、荒原三只精英单挑 =="
 node test/pull.js | tail -n 1
 node test/elite.js 2 | grep -E "——|打赢 [01]/" || true
+
+echo "== 电脑队友的水平：经常犯错的队伍同种子两遍一致；各种水平打星陨遗迹 =="
+HASH=1 node test/skill.js ruins,xiong
+node test/skill.js ruins 1 none,ok,sloppy | tail -n 7
 
 echo "== 全部跑完，没有报错 =="
