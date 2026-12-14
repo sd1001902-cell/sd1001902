@@ -1,6 +1,7 @@
-/* ================= 战斗内核：固定节拍，不碰画面 =================
+/* ================= 战斗内核：固定节拍，不碰画面，不碰存档 =================
    一秒 30 拍。同一个种子、同样的操作，算出来的结果一位不差（随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2）。
-   画面那边只读状态，再把 G.ev 里的事件拿去放特效和声音。 */
+   野外（field）和副本（dungeon）是同一套：单位、技能、仇恨、地上的范围、怪的招式、电脑队友。
+   经验、掉落、任务这些不在这里算：内核只往 G.ev 里报事件（kill、clear……），外面拿去结算、放特效。 */
 const TICK = 1 / 30;
 function hasBuff(u, id) { for (const b of u.buffs) if (b.id === id) return b; return null }
 function addBuff(u, id, t, o) { let b = hasBuff(u, id); if (!b) { b = { id, t }; u.buffs.push(b) } b.t = t; if (o) Object.assign(b, o); return b }
@@ -9,131 +10,198 @@ function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) { if (!G.opts.noev) G.ev.push(o) }
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
 function gainRes(u, v) { u.res = Math.min(u.resMax, u.res + v) }
-function clampArena(u) { const d = len2(u.x, u.y), lim = ARENA_R - u.r; if (d > lim) { u.x *= lim / d; u.y *= lim / d } }
+function clampB(G, u) {
+  const B = G.bounds;
+  if (B.t === 'c') { const d = len2(u.x, u.y), lim = B.r - u.r; if (d > lim) { u.x *= lim / d; u.y *= lim / d } }
+  else { const hw = B.w / 2 - u.r, hh = B.h / 2 - u.r; if (u.x < -hw) u.x = -hw; else if (u.x > hw) u.x = hw; if (u.y < -hh) u.y = -hh; else if (u.y > hh) u.y = hh }
+}
+function baseG(kind, seed, opts) {
+  return { kind, tick: 0, t: 0, seed: seed >>> 0, rnd: mkRng(seed), units: [], byId: {}, party: [], proj: [], zones: [], fz: [], traps: [], ev: [], nid: 1, state: 'play', result: '', endIn: 0, opts: opts || {}, auto: !!(opts && opts.auto),
+    input: { mx: 0, my: 0, press: [], hold: [0, 0, 0, 0, 0, 0], target: 0, ftarget: -1, cycle: 0, pot: 0 }, bounds: { t: 'c', r: 500 }, pull: false, pullT: 0, castN: 0, intr: null, boss: null, tank: null, calm: 9, respawn: [], cleared: false, stageT: 0,
+    st: { intr: 0, miss: 0, hitZone: 0, shock: 0, deaths: 0 } };
+}
 function mkUnit(G, o) {
-  const u = Object.assign({ id: G.nid++, team: 0, kind: 'pc', cls: '', name: '', x: 0, y: 0, px: 0, py: 0, r: 12, face: -PI / 2, mx: 0, my: 0, moving: 0, walk: 0, spd: 150, alive: true, hp: 1, hpMax: 1, res: 0, resMax: 0, resRegen: 0, armor: 0, thr: 1, dmgK: 1,
-    gcd: 0, cds: {}, cast: null, bc: null, queue: null, autoT: 0, buffs: [], shield: 0, shieldT: 0, target: 0, ftarget: 0, threat: null, act: '', actT: 9, actId: '', hitT: 0, stun: 0, dash: null, swing: null, dmg: 0, heal: 0, taken: 0, ai: null }, o);
+  const u = Object.assign({ id: G.nid++, team: 0, kind: 'pc', cls: '', name: '', lv: 1, x: 0, y: 0, px: 0, py: 0, r: 12, face: -PI / 2, mx: 0, my: 0, moving: 0, walk: 0, spd: 150, alive: true, hp: 1, hpMax: 1, res: 0, resMax: 0, resRegen: 0, armor: 0, thr: 1, pow: 1, crit: 0, dmgK: 1,
+    gcd: 0, cds: {}, cast: null, bc: null, queue: null, autoT: 0, buffs: [], shield: 0, shieldT: 0, target: 0, ftarget: 0, threat: null, act: '', actT: 9, actId: '', hitT: 0, stun: 0, dash: null, swing: null, dmg: 0, heal: 0, taken: 0, ai: null, sk: null, mods: null, flags: {}, potCd: 0, pot: 0, combat: false, deadT: 0 }, o);
   u.px = u.x; u.py = u.y; G.units.push(u); G.byId[u.id] = u; return u;
 }
-function newFight(pcls, seed, opts) {
-  const G = { tick: 0, t: 0, seed: seed >>> 0, rnd: mkRng(seed), units: [], byId: {}, party: [], proj: [], zones: [], ev: [], nid: 1, state: 'fight', result: '', endIn: 0, opts: opts || {}, auto: !!(opts && opts.auto),
-    input: { mx: 0, my: 0, press: [], hold: [0, 0, 0, 0, 0, 0], target: 0, ftarget: -1, cycle: 0 }, pull: false, pullT: 0, castN: 0, intr: null, addsT: 0, st: { intr: 0, miss: 0, hitZone: 0, shock: 0, deaths: 0 } };
-  const pos = { warrior: [0, 215], rogue: [70, 255], priest: [-45, 335], mage: [85, 345], hunter: [-135, 320] }, slot = { priest: 0, mage: .85, hunter: -.85, rogue: .4 };
-  for (const c of ['warrior', 'priest', 'mage', 'hunter', 'rogue']) {
-    const C = CLS[c], me = c === pcls;
-    const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: c, name: me ? '你' : BOT_NAME[c], x: pos[c][0], y: pos[c][1], r: C.r, spd: C.spd, hp: C.hp, hpMax: C.hp, armor: C.armor, thr: C.thr, res: C.res ? C.res.start : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen : 0,
-      ai: { dz: 0, react: 0, goal: null, slot: slot[c] || 0, addDelay: .8 + G.rnd() * 1.2, dsp: 0 } });
-    G.party.push(u); if (me) G.player = u;
-  }
-  const b = G.boss = mkUnit(G, { team: 1, kind: 'boss', cls: 'boss', name: BOSS.n, x: 0, y: -70, r: BOSS.r, spd: BOSS.spd, hp: BOSS.hp, hpMax: BOSS.hp, face: PI / 2, threat: {}, phase: 1, stacks: 0, lock: 0, enr: 0, starN: 0,
-    tm: { cleave: 7, star: 5, shock: BOSS.shock.first, dot: BOSS.dot.first }, autoT: 1 });
-  for (const u of G.party) u.target = b.id;
-  return G;
+/* ps：角色面板算好的一张表 {cls,name,lv,race,fac,look,pow,hpMax,armor,crit,sk,mods,flags,thrK,spdK,regenK,rageK,pot} */
+function mkHero(G, ps, x, y, me) {
+  const C = CLS[ps.cls];
+  const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow,
+    thr: C.thr * (1 + (ps.thrK || 0)), res: C.res ? C.res.start : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (ps.regenK || 0)) : 0, rageK: 1 + (ps.rageK || 0), sk: ps.sk.slice(), mods: ps.mods || {}, flags: ps.flags || {}, pot: ps.pot || 0,
+    ai: { dz: 0, react: 0, goal: null, slot: 0, addDelay: .6 + G.rnd() * 1, dsp: 0 } });
+  G.party.push(u); if (me) G.player = u; return u;
+}
+const BOT_ARM = { warrior: .35, paladin: .35, priest: .03, mage: .03, hunter: .12, rogue: .12 };
+function botSheet(cls, lv) { const C = CLS[cls], L = lv || 10; return { cls, name: BOT_NAME[cls], lv: L, pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L) } }
+/* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
+function refreshHero(G, ps) {
+  const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = Math.max(1, Math.round(ps.hpMax * k)); u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
+  u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0);
+}
+function mkMob(G, id, lv, x, y, o) {
+  const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1, hp = Math.round(D.hp * k * hk);
+  const e = mkUnit(G, { team: 1, kind: D.boss ? 'boss' : 'mob', cls: 'mob', mob: id, def: D, name: D.n, lv, elite: D.elite || 0, x, y, r: D.r, spd: D.spd, hp, hpMax: hp, pow: k * dk, face: PI / 2, threat: {}, hx: x, hy: y, reset: false, aggro: D.aggro || 190, autoT: .5, lock: 0, stacks: 0, enr: 0, atkK: 1, sumI: 0, frz: 0, starN: 0, combatT: 0,
+    wand: { t: 2 + G.rnd() * 6, x, y }, spawnI: o && o.spawnI !== undefined ? o.spawnI : -1, pack: o && o.pack !== undefined ? o.pack : -1, sumBy: (o && o.sumBy) || 0,
+    abil: (D.abil || []).map(a => ({ a, t: a.first !== undefined ? a.first : a.cd ? a.cd * (.35 + G.rnd() * .4) : 0 })) });
+  if (o && o.face !== undefined) e.face = o.face; return e;
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
-function doPull(G, by) { G.pull = true; G.pullT = G.t; const b = G.boss; if (by && !(b.threat[by.id] > 0)) addThreat(b, by, 1); ev(G, { k: 'pull' }) }
+function engage(G, e, p) {
+  if (e.combat || !e.alive || e.reset) return; e.combat = true; e.combatT = G.t; if (p && !(e.threat[p.id] > 0)) addThreat(e, p, 1);
+  if (!G.pull) { G.pull = true; G.pullT = G.t; ev(G, { k: 'pull' }) }
+  for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && (G.kind === 'dungeon' || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
+}
 function dealDmg(G, src, tg, amt, o) {
-  if (!tg.alive || G.state !== 'fight') return 0; o = o || {};
-  let d = amt * (src ? src.dmgK : 1);
+  if (!tg.alive || G.state !== 'play') return 0; o = o || {};
+  if (tg.reset) return 0;
+  if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
+  let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
   if (hasBuff(tg, 'wall')) d *= .5;
-  let crit = false; if (src && src.team === 0 && !o.nocrit && G.rnd() < .15) { d *= 1.6; crit = true }
+  let crit = false; if (src && src.team === 0 && !o.nocrit && G.rnd() < src.crit) { d *= 1.6; crit = true }
   d = Math.floor(d + .5); let abs = 0;
-  if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs }
+  if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) wardEnd(G, tg) }
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
-  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1)); if (!G.pull) doPull(G, src) }
-  if (tg.cls === 'warrior' && d > 0) gainRes(tg, 2 + d / 60);
+  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1)); if (!tg.combat) engage(G, tg, src) }
+  if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
+  if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: o.av ? 1 : 0 });
   if (o.av && tg === G.player) G.st.hitZone++;
-  if (tg.hp <= 0) kill(G, tg);
-  return d;
+  if (tg.team === 0) G.calm = 0;
+  if (tg.hp <= 0) kill(G, tg, src);
+  return crit ? -d - 1 : d;
 }
-function healU(G, src, tg, amt) {
-  if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor(amt + .5)); tg.hp += v;
-  if (src) { src.heal += v; if (v > 0) for (const e of G.units) if (e.team === 1 && e.alive) addThreat(e, src, v * .25) }
+function healU(G, src, tg, amt, raw) {
+  if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor((raw ? amt : amt * src.pow) + .5)); tg.hp += v;
+  if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v }); return v;
 }
-function kill(G, u) {
-  u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null;
+function wardEnd(G, u) { u.shield = 0; if (u.wardBy) { const s = G.byId[u.wardBy]; u.wardBy = 0; if (s && u.alive) healU(G, s, u, 300) } }
+function kill(G, u, src) {
+  u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
   ev(G, { k: 'die', u: u.id });
-  if (u.kind === 'boss') { for (const a of G.units) if (a.kind === 'add' && a.alive) kill(G, a); G.zones.length = 0; G.proj.length = 0; G.result = 'win'; G.state = 'ending'; G.endIn = 2.8 }
-  else if (u.team === 0) { G.st.deaths++; if (!G.party.some(p => p.alive)) { G.result = 'lose'; G.state = 'ending'; G.endIn = 2.2 } }
+  if (u.team === 1) {
+    for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === u.id) G.zones.splice(i, 1);
+    const D = u.def; if (D.burst) addZone(G, { kind: 'circle', x: u.x, y: u.y, r: D.burst.r, t: D.burst.delay, dmg: D.burst.dmg * u.pow, s: 0, n: '碎裂' });
+    ev(G, { k: 'kill', mob: u.mob, lv: u.lv, elite: u.elite, boss: D.boss ? 1 : 0, x: u.x, y: u.y, sum: u.sumBy ? 1 : 0 });
+    if (D.boss) for (const a of G.units) if (a.team === 1 && a.alive && a.sumBy === u.id) kill(G, a, null);
+    if (u.spawnI >= 0) G.respawn.push({ i: u.spawnI, t: u.elite ? 150 : 45 });
+  } else {
+    G.st.deaths++;
+    if (G.kind === 'dungeon' && !G.party.some(p => p.alive)) { G.state = 'wipe'; ev(G, { k: 'wipe' }) }
+    if (G.kind === 'field' && u === G.player) G.pdead = 3.5;
+  }
 }
-/* ---------- 地上的范围（圈、扇形） ---------- */
+/* ---------- 地上的范围：圈、扇形、直线；己方的持续区域；猎人的兽夹 ---------- */
 function inZone(z, x, y, m) {
   const dx = x - z.x, dy = y - z.y, d = len2(dx, dy);
   if (z.kind === 'circle') return d <= z.r + m;
+  if (z.kind === 'line') { const c = dcos(z.a), s = dsin(z.a), al = dx * c + dy * s, pe = -dx * s + dy * c; return al >= -m && al <= z.len + m && Math.abs(pe) <= z.w / 2 + m }
   if (d > z.r + m) return false; if (d < 1) return true;
   return Math.abs(angDiff(z.a, datan2(dy, dx))) <= z.half + (m > 0 ? m / d : 0);
 }
 function addZone(G, o) { const z = Object.assign({ id: G.nid++, team: 0, t: 1, dur: 1 }, o); z.dur = z.t; G.zones.push(z); return z }
 function addProj(G, src, tg, kind, spd, o) { G.proj.push(Object.assign({ id: G.nid++, k: kind, x: src.x, y: src.y, px: src.x, py: src.y, tid: tg.id, s: src.id, spd, dmg: 0, phys: 0, slow: 0 }, o)) }
 /* ---------- 放技能 ---------- */
-function nearestEnemy(G, u) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
+function skv(u, id, k) {
+  let v = SK[id][k]; const m = u.mods && u.mods[id]; if (!m) return v;
+  if (k === 'cd') { if (m.cdSet !== undefined) v = m.cdSet; return Math.max(0, v + (m.cd || 0)) }
+  if (k === 'cast') { if (v <= 0) return 0; return Math.max(.3, v + (m.cast || 0)) }
+  if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
+  return v;
+}
+const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
+function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
   const inR = p => p.alive && dist(u, p) <= HEAL_RANGE, ft = G.byId[u.ftarget];
   let best = null, bv = 9;
   if (id === 'p_purify') { if (ft && inR(ft) && hasBuff(ft, 'dot')) return ft; for (const p of G.party) if (inR(p) && hasBuff(p, 'dot')) { const v = p.hp / p.hpMax; if (v < bv) { bv = v; best = p } } return best }
-  if (ft && inR(ft)) return ft;
-  for (const p of G.party) if (inR(p)) { let v = p.hp / p.hpMax; if (id === 'p_hot' && hasBuff(p, 'hot')) v += .5; if (id === 'p_ward' && p.shield > 0) v += .5; if (CLS[p.cls].role === 'tank') v -= .001; if (v < bv) { bv = v; best = p } }
+  if (ft && ft.team === 0 && inR(ft)) return ft;
+  for (const p of G.party) if (inR(p)) { let v = p.hp / p.hpMax; if (id === 'p_hot' && hasBuff(p, 'hot')) v += .5; if ((id === 'p_ward' || id === 'pl_ward') && p.shield > 0) v += .5; if (p === G.tank) v -= .001; if (v < bv) { bv = v; best = p } }
   return best;
 }
+function setIntrDuty(G, e) {
+  const P = G.player, can = P.alive && !!INTR_SK[P.cls] && P.sk.indexOf(INTR_SK[P.cls]) >= 0; G.castN++;
+  const mine = can && (G.party.length === 1 || G.castN % 2 === 1);      // 副本里第 1、3、5 次读条归玩家打断，电脑只在最后关头补一下，还不一定补得上
+  G.intr = { eid: e.id, who: mine ? 'player' : 'bots', at: .3 + G.rnd() * .35, backup: mine ? (G.rnd() < .6 ? .87 : 0) : 0, done: 0 };
+}
 function tryIntr(G, u, tg) {
-  if (tg.bc && tg.bc.intr) { const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
+  if (tg.bc && tg.bc.intr) { const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
 function cancelCast(G, u) { if (u.cast) { u.cast = null; u.act = ''; ev(G, { k: 'cancel', u: u.id }) } }
 function castSk(G, u, id, loud) {
   const sk = SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
-  if (!u.alive) return 'dead'; if (u.stun > 0 || u.dash) return fail('stun');
+  if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
   if ((u.cds[id] || 0) > 0) return fail('cd');
   if (sk.gcd && u.gcd > 0) { if (loud && u.gcd <= .45) u.queue = { id, t: .7 }; return fail('gcd') }
   if (u.cast && (sk.gcd || sk.cast > 0)) { if (loud && u.cast.dur - u.cast.t <= .45) u.queue = { id, t: .7 }; return fail('busy') }
-  if (u.res < sk.cost) return fail('res');
+  const cost = skv(u, id, 'cost'); if (u.res < cost) return fail('res');
   let tg = null;
   if (sk.tg === 'enemy') {
-    tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team) { tg = nearestEnemy(G, u); if (tg) u.target = tg.id }
+    tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || nearestEnemy(G, u); if (tg) u.target = tg.id }
     if (!tg) return fail('notarget');
     const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + 34 : sk.range;
     if (d > rg) return fail('range'); if (sk.minRange && d < sk.minRange) return fail('close');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
-  if (sk.cast > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
+  let ct = skv(u, id, 'cast'); if (id === 'm_bolt' && u.hot) ct = 0;
+  if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (sk.gcd) u.gcd = GCD;
-  if (sk.cast > 0) { u.cast = { id, sk, t: 0, dur: sk.cast, tid: tg ? tg.id : 0 }; u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id }) }
-  else { u.res -= sk.cost; u.cds[id] = sk.cd; doSkill(G, u, id, tg) }
+  if (ct > 0) { u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost }; u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id }) }
+  else { if (id === 'm_bolt') u.hot = 0; u.res -= cost; u.cds[id] = skv(u, id, 'cd'); doSkill(G, u, id, tg) }
   return 'ok';
 }
 function finishCast(G, u) {
-  const c = u.cast; u.cast = null; const sk = c.sk; let tg = c.tid ? G.byId[c.tid] : null;
+  const c = u.cast; u.cast = null; let tg = c.tid ? G.byId[c.tid] : null;
   if (c.tid && (!tg || !tg.alive)) { u.act = ''; ev(G, { k: 'cancel', u: u.id }); return }
-  if (u.res < sk.cost) { u.act = ''; return }
-  u.res -= sk.cost; u.cds[c.id] = sk.cd; doSkill(G, u, c.id, tg);
+  if (u.res < c.cost) { u.act = ''; return }
+  u.res -= c.cost; u.cds[c.id] = skv(u, c.id, 'cd'); doSkill(G, u, c.id, tg);
 }
+function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function doSkill(G, u, id, tg) {
-  u.act = 'skill'; u.actT = 0; u.actId = id;
+  u.act = 'skill'; u.actT = 0; u.actId = id; const m = 1 + skb(u, id, 'dmg'), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   switch (id) {
-    case 'w_slash': dealDmg(G, u, tg, 190, { phys: 1, thr: 1.5 }); gainRes(u, 15); u.act = 'atk'; break;
-    case 'w_bash': dealDmg(G, u, tg, 70, { phys: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
-    case 'w_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let m = 0; for (const k in tg.threat) if (tg.threat[k] > m) m = tg.threat[k]; tg.threat[u.id] = m * 1.2 + 400; tg.target = u.id; if (!G.pull) doPull(G, u) } break;
-    case 'w_quake': for (const e of G.units) if (e.team === 1 && e.alive && dist(u, e) - e.r <= 135) { dealDmg(G, u, e, 260, { phys: 1, thr: 3 }); if (e.kind === 'add' && e.alive) e.stun = 2 } break;
+    case 'w_slash': dealDmg(G, u, tg, 230 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 15); u.act = 'atk'; break;
+    case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
+    case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
+    case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
-    case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20); break;
-    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 430 }); break;
-    case 'm_counter': tryIntr(G, u, tg); break;
-    case 'm_ice': addProj(G, u, tg, 'ice', 780, { dmg: 150, slow: 3 }); break;
-    case 'm_ring': for (const e of G.units) if (e.team === 1 && e.alive && dist(u, e) - e.r <= 150) { dealDmg(G, u, e, 180, {}); if (e.kind === 'add' && e.alive) addBuff(e, 'root', 3) } break;
-    case 'm_blink': { let dx = u.mx, dy = u.my; if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face) } const ox = u.x, oy = u.y; u.x += dx * 175; u.y += dy * 175; clampArena(u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
-    case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id }); break;
-    case 'p_mend': healU(G, u, tg, 620); break;
+    case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20); engage(G, tg, u); break;
+    case 'pl_strike': dealDmg(G, u, tg, 245 * m, { melee: 1, thr: 1.6 }); u.act = 'atk'; break;
+    case 'pl_light': healU(G, u, tg, 520 * m); break;
+    case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
+    case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
+    case 'pl_ward': tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
+    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow }); break;
+    case 'p_mend': healU(G, u, tg, 620 * m); break;
     case 'p_purify': rmBuff(tg, 'dot'); break;
-    case 'p_hot': addBuff(tg, 'hot', 8, { hps: 120, by: u.id, acc: 0 }); break;
-    case 'p_ward': tg.shield = 700; tg.shieldT = 12; break;
-    case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380); break;
-    case 'p_grace': healU(G, u, tg, tg.hpMax * .45); break;
-    case 'h_pierce': addProj(G, u, tg, 'arrow', 900, { dmg: 420, phys: 1, big: 1 }); u.act = 'shoot'; break;
-    case 'r_stab': dealDmg(G, u, tg, 340, { phys: 1 }); u.act = 'atk'; break;
-    case 'r_kick': dealDmg(G, u, tg, 50, { phys: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
+    case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'p_ward': tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = u.flags.wardheal ? u.id : 0; break;
+    case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
+    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 430 * m * u.pow, hs: u.flags.hotstreak ? 1 : 0 }); break;
+    case 'm_counter': tryIntr(G, u, tg); engage(G, tg, u); break;
+    case 'm_ice': addProj(G, u, tg, 'ice', 780, { dmg: 150 * m * u.pow, slow: 3 }); break;
+    case 'm_ring': for (const e of foes(150)) { dealDmg(G, u, e, 180 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 3) } break;
+    case 'm_blink': case 'h_roll': {
+      let dx = u.mx, dy = u.my; const L = id === 'h_roll' ? 150 : 175;
+      if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face); if (id === 'h_roll') { dx = -dx; dy = -dy } }
+      const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
+    } break;
+    case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1050 * m * u.pow }); engage(G, tg, u); break;
+    case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1 }); u.act = 'shoot'; break;
+    case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1 }); u.act = 'shoot'; break;
+    case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
+    case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
+    case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
+    case 'r_cut': dealDmg(G, u, tg, 200 * m, { phys: 1, melee: 1 }); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison'); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) } break;
+    case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); u.act = 'atk'; break;
+    case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
+    case 'r_step': { const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
+    case 'r_evade': addBuff(u, 'evade', 4 + skb(u, id, 'dur')); break;
+    case 'r_exec': dealDmg(G, u, tg, 420 * m * (tg.hp < tg.hpMax * .35 ? 1.6 : 1), { phys: 1, melee: 1 }); u.act = 'atk'; break;
   }
   ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 });
 }
@@ -148,95 +216,120 @@ function pickTarget(G, e) {
   if (best !== cur && bv > (e.threat[cur.id] || 0) * 1.15 + 60) { e.target = best.id; return best }
   return cur;
 }
-/* ---------- 首领 ---------- */
-function setIntrDuty(G) {
-  const P = G.player, mine = P.alive && (P.cls === 'warrior' || P.cls === 'mage') && G.castN % 2 === 1;      // 第 1、3、5 次读条归玩家打断，电脑只在最后关头补一下，还不一定补得上
-  G.intr = { who: mine ? 'player' : 'bots', at: .3 + G.rnd() * .35, backup: mine ? (G.rnd() < .6 ? .87 : 0) : 0, done: 0 };
-}
-function starfall(G, b) {
-  const pool = G.party.filter(p => p.alive && p.id !== b.target), S = BOSS.star; b.starN++;
-  if (!pool.length) { const t = G.byId[b.target]; if (t && t.alive) pool.push(t) }
-  let n = Math.min(pool.length, (b.phase === 2 ? 3 : 2) + (G.rnd() < .4 ? 1 : 0));
-  for (let i = 0; i < n; i++) { const j = i + Math.floor(G.rnd() * (pool.length - i)), t = pool[i]; pool[i] = pool[j]; pool[j] = t }
-  const P = G.player; if (b.starN % 2 === 1 && P.alive && P.id !== b.target && pool.indexOf(P) >= n) pool[0] = P;      // 隔一次必点玩家一次
-  for (let i = 0; i < n; i++) { const p = pool[i]; addZone(G, { kind: 'circle', x: p.x, y: p.y, r: S.r, t: S.delay + i * .12, dmg: S.dmg, s: b.id, n: S.n, star: 1 }) }
-  b.act = 'raise'; b.actT = 0; ev(G, { k: 'bcast', id: 'star' });
-}
-function spawnAdds(G, b) {
-  const A = BOSS.adds, P = G.player;
-  for (let i = 0; i < A.n; i++) {
-    const a = b.face + PI + (i - 1) * 1.15, ad = mkUnit(G, { team: 1, kind: 'add', cls: 'add', name: A.name, x: b.x + dcos(a) * 135, y: b.y + dsin(a) * 135, r: A.r, spd: A.spd, hp: A.hp, hpMax: A.hp, threat: {}, autoT: 1 + i * .3, stun: .9, idx: i, face: a });
-    clampArena(ad); ad.px = ad.x; ad.py = ad.y;
-    const pool = G.party.filter(p => p.alive && CLS[p.cls].role !== 'tank');
-    const p = i === 0 && P.alive && CLS[P.cls].role !== 'tank' ? P : pool.length ? pool[Math.floor(G.rnd() * pool.length)] : null; if (p) addThreat(ad, p, 150);
+/* ---------- 怪：闲逛、被惊动、追人、放招、脱战回家 ---------- */
+function spawnAdds(G, e, a) {
+  const P = G.player;
+  for (let i = 0; i < a.cnt; i++) {
+    const ang = e.face + PI + (i - (a.cnt - 1) / 2) * 1.15, ad = mkMob(G, a.mob, e.lv, e.x + dcos(ang) * (e.r + 90), e.y + dsin(ang) * (e.r + 90), { hpK: a.hpK || 1, dmgK: e.pow / lvK(e.lv), sumBy: e.id, face: ang });
+    ad.stun = .9; ad.idx = i; ad.prio = 2; clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = e.hx; ad.hy = e.hy; ad.combat = true; ad.combatT = G.t;
+    const pool = G.party.filter(p => p.alive && p !== G.tank), p = i === 0 && P.alive && P !== G.tank ? P : pool.length ? pool[Math.floor(G.rnd() * pool.length)] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
   }
-  G.addsT = G.t; ev(G, { k: 'adds' });
+  G.addsT = G.t; ev(G, { k: 'adds', by: e.id });
 }
-function bossCastDone(G, b, c) {
-  if (c.id === 'shock') {
-    G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++;
-    ev(G, { k: 'shock' }); for (const p of G.party) if (p.alive) dealDmg(G, b, p, p.hpMax * BOSS.shock.pct, {});
-    b.stacks++; b.dmgK *= 1.08;
-  } else if (c.id === 'shatter') spawnAdds(G, b);
+function mobCastDone(G, e, c) {
+  const a = c.ab;
+  if (c.id === 'line') { const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
+  else if (c.id === 'cast') {
+    if (a.eff === 'bolt') { const t = G.byId[c.tid]; if (t && t.alive) addProj(G, e, t, 'vbolt', 560, { dmg: a.dmg * e.pow * e.dmgK }) }
+    else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1 }); e.stacks++; e.dmgK *= 1.08 }
+    else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of G.units) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
+  } else if (c.id === 'summon') spawnAdds(G, e, a);
 }
-function bossAI(G, b, dt) {
-  b.mx = b.my = 0;
-  if (!G.pull) { for (const p of G.party) if (p.alive && dist(p, b) < 235) { doPull(G, p); break } if (!G.pull) return }
-  if (!b.enr && G.t - G.pullT >= BOSS.enrage) { b.enr = 1; b.dmgK *= 2.5; ev(G, { k: 'enrage' }) }
-  if (b.swing) { b.swing.t -= dt; if (b.swing.t <= 0) { const t = G.byId[b.swing.tid]; b.swing = null; if (t && t.alive && dist(b, t) - t.r <= b.r + 60) { dealDmg(G, b, t, BOSS.melee.dmg, { phys: 1 }); ev(G, { k: 'smash', t: t.id }) } } }
-  if (b.stun > 0) return;
-  const tg = pickTarget(G, b); if (!tg) return;
-  if (b.bc) { const c = b.bc; c.t += dt; if (c.t >= c.dur) { b.bc = null; bossCastDone(G, b, c) } return }
-  const dx = tg.x - b.x, dy = tg.y - b.y, d = len2(dx, dy), want = datan2(dy, dx);
-  b.face += clamp(angDiff(b.face, want), -2.6 * dt, 2.6 * dt);
-  if (b.phase === 1 && b.hp <= b.hpMax * BOSS.shatter.at) { b.phase = 2; b.swing = null; b.bc = { id: 'shatter', n: BOSS.shatter.n, t: 0, dur: BOSS.shatter.cast, intr: 0 }; b.act = 'cast'; b.actT = 0; ev(G, { k: 'bcast', id: 'shatter' }); return }
-  const T = b.tm; T.cleave -= dt; T.star -= dt; T.shock -= dt; T.dot -= dt; b.lock -= dt;
-  const reach = d - tg.r <= b.r + 38;
-  if (b.lock <= 0 && !b.swing) {
-    if (T.shock <= 0) { T.shock = BOSS.shock.cd; b.lock = 1.2; G.castN++; b.bc = { id: 'shock', n: BOSS.shock.n, t: 0, dur: BOSS.shock.cast, intr: 1 }; setIntrDuty(G); b.act = 'cast'; b.actT = 0; ev(G, { k: 'bcast', id: 'shock' }); return }
-    if (T.cleave <= 0 && reach) {
-      const K = BOSS.cleave; T.cleave = K.cd + G.rnd() * 2; b.lock = 1; b.bc = { id: 'cleave', n: K.n, t: 0, dur: K.wind, intr: 0 };
-      addZone(G, { kind: 'cone', x: b.x, y: b.y, r: K.range, a: b.face, half: K.half, t: K.wind, dmg: K.dmg, phys: 1, s: b.id, n: K.n }); b.act = 'cleave'; b.actT = 0; ev(G, { k: 'bcast', id: 'cleave' }); return;
+function mobAbil(G, e, ab, tg, reach) {
+  const a = ab.a, K = e.pow * e.dmgK, P = G.player; e.wind = a.wind || a.cast || 1.2;
+  switch (a.k) {
+    case 'cone': if (!reach) return false; e.bc = { id: 'cone', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1 }; addZone(G, { kind: 'cone', x: e.x, y: e.y, r: a.range, a: e.face, half: a.half, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n }); e.act = 'cleave'; break;
+    case 'pbaoe': if (!reach) return false; e.bc = { id: 'pbaoe', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1 }; addZone(G, { kind: 'circle', x: e.x, y: e.y, r: a.r, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n }); e.act = 'spin'; break;
+    case 'circleT': {
+      let pool = G.party.filter(p => p.alive && (a.self || p.id !== e.target)); if (!pool.length) pool = G.party.filter(p => p.alive); if (!pool.length) return false; e.starN++;
+      const n = Math.min(pool.length, a.cnt + (a.more && G.rnd() < a.more ? 1 : 0) + (a.star && e.sumI > 0 ? 1 : 0));
+      for (let i = 0; i < n; i++) { const j = i + Math.floor(G.rnd() * (pool.length - i)), t = pool[i]; pool[i] = pool[j]; pool[j] = t }
+      if (e.starN % 2 === 1 && P.alive && (a.self || P.id !== e.target) && pool.indexOf(P) >= n) pool[0] = P;      // 隔一次必点玩家一次
+      for (let i = 0; i < n; i++) addZone(G, { kind: 'circle', x: pool[i].x, y: pool[i].y, r: a.r, t: a.delay + i * .12, dmg: a.dmg * K, s: e.id, n: a.n, star: a.star ? 1 : 0 });
+      e.act = 'raise'; e.actT = 0; ev(G, { k: 'mcast', id: 'circleT', u: e.id, n: a.n }); return true;
     }
-    if (T.star <= 0) { T.star = b.phase === 2 ? BOSS.star.cd2 : BOSS.star.cd; b.lock = 1; starfall(G, b) }
-    else if (T.dot <= 0) {
-      T.dot = BOSS.dot.cd; b.lock = .6; const pool = G.party.filter(p => p.alive && p.id !== b.target && !hasBuff(p, 'dot'));
-      if (pool.length) { const p = pool[Math.floor(G.rnd() * pool.length)]; addBuff(p, 'dot', BOSS.dot.t, { pct: BOSS.dot.pct, acc: 0 }); ev(G, { k: 'dot', t: p.id }) }
-    }
+    case 'line': {
+      let t = tg; if (a.pick === 'far') { let bd = -1; for (const p of G.party) if (p.alive) { const d = dist(e, p); if (d > bd) { bd = d; t = p } } }
+      const ang = datan2(t.y - e.y, t.x - e.x); e.face = ang; e.bc = { id: 'line', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1, ang, ab: a };
+      addZone(G, { kind: 'line', x: e.x, y: e.y, a: ang, len: a.len, w: a.w, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n, stun: a.stun || 0 }); e.act = 'charge';
+    } break;
+    case 'cast':
+      if (a.eff === 'heal') { let need = false; for (const m of G.units) if (m.team === 1 && m.alive && m.hp < m.hpMax * .7) need = true; if (!need) { ab.t = 1.5; return false } }
+      e.bc = { id: 'cast', n: a.n, t: 0, dur: a.cast, intr: a.intr ? 1 : 0, ab: a, tid: tg.id }; if (a.intr) setIntrDuty(G, e); e.act = 'cast'; break;
+    case 'dot': { const pool = G.party.filter(p => p.alive && p.id !== e.target && !hasBuff(p, 'dot')); if (!pool.length) return false; const p = pool[Math.floor(G.rnd() * pool.length)]; addBuff(p, 'dot', a.t, { pct: a.pct, acc: 0 }); ev(G, { k: 'dot', t: p.id, n: a.n }); return true }
+    default: return false;
   }
-  if (!reach) { b.mx = dx / d; b.my = dy / d }
-  else { b.autoT -= dt; if (b.autoT <= 0 && !b.swing && Math.abs(angDiff(b.face, want)) < .9) { b.autoT = BOSS.melee.iv; b.act = 'atk'; b.actT = 0; b.swing = { t: .42, tid: tg.id } } }
+  e.actT = 0; ev(G, { k: 'mcast', id: a.k, u: e.id, n: a.n, eff: a.eff || '', intr: a.intr ? 1 : 0 });
+  return true;
 }
-function addAI(G, a, dt) {
-  a.mx = a.my = 0; if (a.stun > 0) return;
-  const tg = pickTarget(G, a); if (!tg) return;
-  const dx = tg.x - a.x, dy = tg.y - a.y, d = len2(dx, dy);
-  if (d - tg.r > a.r + 20) { a.mx = dx / d; a.my = dy / d }
-  else { a.face = datan2(dy, dx); a.autoT -= dt; if (a.autoT <= 0) { a.autoT = BOSS.adds.iv; a.act = 'atk'; a.actT = 0; dealDmg(G, a, tg, BOSS.adds.dmg, { phys: 1 }) } }
+function mobReset(G, e) {
+  e.combat = false; e.threat = {}; e.reset = true; e.bc = null; e.swing = null; e.target = 0; e.buffs.length = 0; e.sumI = 0; e.frz = 0; e.atkK = 1;
+  for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === e.id) G.zones.splice(i, 1);
+  for (const ab of e.abil) ab.t = ab.a.first !== undefined ? ab.a.first : ab.a.cd ? ab.a.cd * .5 : 0;
+  if (e.sumBy) kill(G, e, null);
+}
+function mobAI(G, e, dt) {
+  const D = e.def; e.mx = e.my = 0;
+  if (e.reset) {      // 脱战：跑回原地，回满血
+    const dx = e.hx - e.x, dy = e.hy - e.y, d = len2(dx, dy); e.hp = Math.min(e.hpMax, e.hp + e.hpMax * .25 * dt);
+    if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
+  }
+  if (!e.combat) {
+    if (G.kind === 'field') {
+      const P = G.player, dx = P.x - e.x, dy = P.y - e.y;
+      if (dx > 900 || dx < -900 || dy > 700 || dy < -700) return;
+      if (P.alive && len2(dx, dy) < e.aggro * (P.lv - e.lv >= 4 ? .45 : 1)) { engage(G, e, P); return }
+      const w = e.wand; w.t -= dt; if (w.t <= 0) { w.t = 4 + G.rnd() * 7; const a = G.rnd() * TAU, r = G.rnd() * 70; w.x = e.hx + dcos(a) * r; w.y = e.hy + dsin(a) * r }
+      const wx = w.x - e.x, wy = w.y - e.y, wd = len2(wx, wy); if (wd > 6) { e.mx = wx / wd * .4; e.my = wy / wd * .4 }
+    } else for (const p of G.party) if (p.alive && dist(p, e) < 235) { engage(G, e, p); break }
+    return;
+  }
+  if (!e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
+  if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, D.dmg, { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
+  if (e.stun > 0) return;
+  const tg = pickTarget(G, e); if (!tg) { mobReset(G, e); return }
+  if (G.kind === 'field' && len2(e.x - e.hx, e.y - e.hy) > 620) { mobReset(G, e); return }
+  if (e.bc) { const c = e.bc; c.t += dt; if (c.t >= c.dur) { e.bc = null; mobCastDone(G, e, c) } return }
+  const dx = tg.x - e.x, dy = tg.y - e.y, d = len2(dx, dy), want = datan2(dy, dx), tr = D.boss ? 2.6 : 7;
+  e.face += clamp(angDiff(e.face, want), -tr * dt, tr * dt);
+  // 血量到线：召小怪、发狂
+  for (const ab of e.abil) {
+    const a = ab.a;
+    if (a.k === 'summon' && e.sumI < a.at.length && e.hp <= e.hpMax * a.at[e.sumI]) { e.sumI++; e.swing = null; e.bc = { id: 'summon', n: a.n, t: 0, dur: a.cast || 1.2, intr: 0, hard: 1, ab: a }; e.act = 'cast'; e.actT = 0; ev(G, { k: 'mcast', id: 'summon', u: e.id, n: a.n }); return }
+    if (a.k === 'frenzy' && !e.frz && e.hp <= e.hpMax * a.at) { e.frz = 1; e.atkK = 1.5; ev(G, { k: 'frenzy', u: e.id }) }
+  }
+  const rg = D.ranged || 0, reach = rg ? d - tg.r <= rg : d - tg.r <= e.r + (D.boss ? 38 : 22);
+  e.lock -= dt; for (const ab of e.abil) if (ab.a.cd) ab.t -= dt;
+  if (e.lock <= 0 && !e.swing) for (const ab of e.abil) { const a = ab.a; if (a.cd && ab.t <= 0 && mobAbil(G, e, ab, tg, reach)) { ab.t = (a.cd2 && e.sumI > 0 ? a.cd2 : a.cd) + G.rnd() * (D.boss ? 2 : 1.5); e.lock = D.boss ? 1 : .6; return } }
+  if (!reach) { if (!hasBuff(e, 'root')) { e.mx = dx / d; e.my = dy / d } return }
+  if (D.noauto && rg) return;
+  e.autoT -= dt * e.atkK;
+  if (e.autoT <= 0 && !e.swing && Math.abs(angDiff(e.face, want)) < .9) {
+    e.autoT = D.iv; e.act = rg ? 'shoot' : 'atk'; e.actT = 0;
+    if (rg) addProj(G, e, tg, D.proj || 'arrow', 620, { dmg: D.dmg * e.pow * e.dmgK, phys: 1 });
+    else e.swing = { t: D.boss ? .42 : .22, tid: tg.id };
+  }
 }
 /* ---------- 电脑队友（开自动时玩家的角色也走这一套） ---------- */
 function moveTo(u, x, y, stop) { const dx = x - u.x, dy = y - u.y, d = len2(dx, dy); if (d <= (stop || 6)) return true; u.mx = dx / d; u.my = dy / d; return false }
 function escapeZone(G, u, z) {
   let dx = u.x - z.x, dy = u.y - z.y; const d = len2(dx, dy);
   if (z.kind === 'circle') {
-    if (d < 3) {      // 正站在圈心：贴着首领就背着它跑，不然往场地中间跑
-      const b = G.boss, bx = u.x - b.x, by = u.y - b.y, bd = len2(bx, by), c = len2(u.x, u.y);
-      if (b.alive && bd < 170 && bd > 1) { dx = bx / bd; dy = by / bd } else if (c > 2) { dx = -u.x / c; dy = -u.y / c } else { dx = 1; dy = 0 }
-    } else { dx /= d; dy /= d }
-  }
-  else { const side = angDiff(z.a, datan2(dy, dx)) >= 0 ? 1 : -1; dx = -dsin(z.a) * side; dy = dcos(z.a) * side }
+    if (d < 3) { const b = G.byId[z.s], bx = b ? u.x - b.x : 0, by = b ? u.y - b.y : 0, bd = len2(bx, by), c = len2(u.x, u.y); if (b && b.alive && bd < 170 && bd > 1) { dx = bx / bd; dy = by / bd } else if (c > 2) { dx = -u.x / c; dy = -u.y / c } else { dx = 1; dy = 0 } }
+    else { dx /= d; dy /= d }
+  } else { const side = angDiff(z.a, datan2(dy, dx)) >= 0 ? 1 : -1; dx = -dsin(z.a) * side; dy = dcos(z.a) * side }
   u.mx = dx; u.my = dy;
 }
 function wantIntr(G, u) {
-  const b = G.boss, I = G.intr; if (!I || I.done || !b.bc || !b.bc.intr) return false; const fr = b.bc.t / b.bc.dur;
-  if (u === G.player) return I.who === 'player' ? fr >= .35 : fr >= .9;
-  return I.who === 'bots' ? fr >= I.at : (I.backup > 0 && fr >= I.backup);
+  const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
+  if (u === G.player) return (I.who === 'player' ? fr >= .35 : fr >= .9) ? e : null;
+  return (I.who === 'bots' ? fr >= I.at : (I.backup > 0 && fr >= I.backup)) ? e : null;
 }
-function botPos(G, u, tg) {
-  const ai = u.ai, C = CLS[u.cls], b = G.boss;
-  if (C.role === 'tank') {
+function botPos(G, u, tg, A) {
+  const ai = u.ai, C = CLS[u.cls];
+  if (u === G.tank) {
     let cx = 0, cy = 0, n = 0; for (const p of G.party) if (p.alive && p !== u) { cx += p.x; cy += p.y; n++ }
-    if (!n) return moveTo(u, tg.x, tg.y, tg.r + u.r + 20);
+    if (!n) { if (dist(u, tg) - tg.r > u.r + 26) moveTo(u, tg.x, tg.y, 8); return true }
     let dx = tg.x - cx / n, dy = tg.y - cy / n; const l = len2(dx, dy) || 1; dx /= l; dy /= l;
     const gx = tg.x + dx * (tg.r + u.r + 8), gy = tg.y + dy * (tg.r + u.r + 8);
     if (len2(gx - u.x, gy - u.y) > 30) moveTo(u, gx, gy, 8);
@@ -249,104 +342,147 @@ function botPos(G, u, tg) {
     if (len2(gx - u.x, gy - u.y) > 24) moveTo(u, gx, gy, 8);
     return true;
   }
-  const dxb = u.x - b.x, dyb = u.y - b.y, db = len2(dxb, dyb), front = db < 310 && Math.abs(angDiff(b.face, datan2(dyb, dxb))) < 1.05;
+  const dxb = u.x - A.x, dyb = u.y - A.y, db = len2(dxb, dyb), front = A.kind === 'boss' && db < 310 && Math.abs(angDiff(A.face, datan2(dyb, dxb))) < 1.05;
   if (ai.goal && len2(ai.goal.x - u.x, ai.goal.y - u.y) < 14) ai.goal = null;
   if (!ai.goal) {
-    if (tg !== b && dist(u, tg) - tg.r > C.rng - 30) { const dx = u.x - tg.x, dy = u.y - tg.y, l = len2(dx, dy) || 1, k = Math.min(l, 300); ai.goal = { x: tg.x + dx / l * k, y: tg.y + dy / l * k } }
-    else if (b.alive && (db < 215 || db > 395 || front)) {
-      const ga = b.face + PI + ai.slot + (G.rnd() - .5) * .3; let gx = b.x + dcos(ga) * 310, gy = b.y + dsin(ga) * 310; const l = len2(gx, gy), lim = ARENA_R - 45; if (l > lim) { gx *= lim / l; gy *= lim / l }
-      ai.goal = { x: gx, y: gy };
+    if (tg !== A && dist(u, tg) - tg.r > C.rng - 30) { const dx = u.x - tg.x, dy = u.y - tg.y, l = len2(dx, dy) || 1, k = Math.min(l, 300); ai.goal = { x: tg.x + dx / l * k, y: tg.y + dy / l * k } }
+    else if (A.alive && (db < 215 || db > 395 || front)) {
+      const tk = G.tank, back = A.kind === 'boss' ? A.face + PI : (tk && tk.alive && tk !== u ? datan2(A.y - tk.y, A.x - tk.x) + PI : datan2(dyb, dxb)), ga = back + ai.slot + (G.rnd() - .5) * .3;
+      const g = { x: A.x + dcos(ga) * 310, y: A.y + dsin(ga) * 310, r: 20 }; clampB(G, g); const l = len2(g.x - A.x, g.y - A.y);
+      if (l >= 200 && len2(g.x - u.x, g.y - u.y) > 40) ai.goal = g;
     }
   }
   if (ai.goal) { moveTo(u, ai.goal.x, ai.goal.y, 8); return false }
   return true;
 }
-function botAct(G, u, tg, adds, still) {
-  const b = G.boss;
+function botAct(G, u, tg, foes, still) {
+  const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
+  if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+  const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   switch (u.cls) {
-    case 'warrior': {
-      if (wantIntr(G, u)) castSk(G, u, 'w_bash');
-      let near = 0;
-      if (adds) for (const a of adds) { if (dist(u, a) - a.r <= 135) near++; if (a.target !== u.id && !hasBuff(a, 'taunt')) { const keep = u.target; u.target = a.id; castSk(G, u, 'w_taunt'); u.target = keep } }
-      if (b.alive && b.target !== u.id && !hasBuff(b, 'taunt') && G.t - G.pullT > 1) { u.target = b.id; castSk(G, u, 'w_taunt') }
-      if ((b.bc && b.bc.id === 'cleave') || u.hp < u.hpMax * .45) castSk(G, u, 'w_wall');
-      if (dist(u, tg) - tg.r > u.r + 60) castSk(G, u, 'w_charge');
-      if (u.res >= 40 && (near > 0 || u.res >= 78)) castSk(G, u, 'w_quake');
-      castSk(G, u, 'w_slash');
+    case 'warrior': case 'paladin': {
+      const W = u.cls === 'warrior';
+      if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !hasBuff(f, 'taunt') && G.t - f.combatT > .8) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
+      if (W) {
+        if ((tg.bc && tg.bc.hard) || u.hp < u.hpMax * .45) castSk(G, u, 'w_wall');
+        if (dist(u, tg) - tg.r > u.r + 60) castSk(G, u, 'w_charge');
+        if (u.res >= 40 && (near(135) > 1 || u.res >= 78)) castSk(G, u, 'w_quake');
+        castSk(G, u, 'w_slash');
+      } else {
+        if (u.hp < u.hpMax * .5) { u.ftarget = u.id; castSk(G, u, 'pl_ward') }
+        if (u.cast || u.gcd > 0) return;
+        if (still && u.hp < u.hpMax * .45 && G.party.length === 1) { u.ftarget = u.id; if (castSk(G, u, 'pl_light') === 'ok') return }
+        if (near(100) > 0 && castSk(G, u, 'pl_ground') === 'ok') return;
+        castSk(G, u, 'pl_strike');
+      }
     } break;
     case 'mage': {
-      if (wantIntr(G, u)) castSk(G, u, 'm_counter');
       if (u.cast || u.gcd > 0) return;
       if (!still) { castSk(G, u, 'm_ice'); return }
-      let near = 0; if (adds) for (const a of adds) if (dist(u, a) - a.r <= 120) near++;
-      if (near > 0 && castSk(G, u, 'm_ring') === 'ok') return;
-      if (tg.hp > 1500 && castSk(G, u, 'm_meteor') === 'ok') return;
+      if (near(120) > 0 && castSk(G, u, 'm_ring') === 'ok') return;
+      if (tg.hp > 1500 * tg.pow && castSk(G, u, 'm_meteor') === 'ok') return;
       if (castSk(G, u, 'm_bolt') !== 'ok') castSk(G, u, 'm_ice');
     } break;
     case 'priest': {
       const ai = u.ai; let low = null, lv = 9, hurt = 0, dot = null;
       for (const p of G.party) if (p.alive) { const v = p.hp / p.hpMax; if (v < .72) hurt++; if (v < lv) { lv = v; low = p } if (!dot && hasBuff(p, 'dot')) dot = p }
-      if (!low) return;
-      if (lv < .32) { u.ftarget = low.id; if (castSk(G, u, 'p_grace') === 'ok') return }
-      if (u.cast || u.gcd > 0) return;
+      if (!low || u.cast || u.gcd > 0) return;
       if (dot) { if (!ai.dsp) ai.dsp = G.t + .9 + G.rnd() * 1.2; if (G.t >= ai.dsp) { u.ftarget = dot.id; if (castSk(G, u, 'p_purify') === 'ok') { ai.dsp = 0; return } } } else ai.dsp = 0;
       if (still && hurt >= 3 && castSk(G, u, 'p_prayer') === 'ok') return;
-      const tk = G.party[0];
-      if (tk.alive && tk.shield <= 0 && tk.hp < tk.hpMax * .9) { u.ftarget = tk.id; if (castSk(G, u, 'p_ward') === 'ok') return }
+      const tk = G.tank || u;
+      if (tk.alive && tk.shield <= 0 && tk.hp < tk.hpMax * .9 && foes.length) { u.ftarget = tk.id; if (castSk(G, u, 'p_ward') === 'ok') return }
       if (tk.alive && !hasBuff(tk, 'hot') && tk.hp < tk.hpMax * .95) { u.ftarget = tk.id; if (castSk(G, u, 'p_hot') === 'ok') return }
       u.ftarget = low.id;
-      if (lv < .82) { if (still) { if (castSk(G, u, 'p_mend') === 'ok') return } if (!hasBuff(low, 'hot') && lv < .7) castSk(G, u, 'p_hot') }
+      if (G.party.length === 1) {      // 一个人练级：血掉到一半再加，其余时间打
+        if (lv < .5) { if (!hasBuff(u, 'hot') && castSk(G, u, 'p_hot') === 'ok') return; if (still && castSk(G, u, 'p_mend') === 'ok') return }
+        if (still) castSk(G, u, 'p_smite'); return;
+      }
+      if (lv < .82) { if (still && castSk(G, u, 'p_mend') === 'ok') return; if (!hasBuff(low, 'hot') && lv < .7 && castSk(G, u, 'p_hot') === 'ok') return }
+      if (still && lv >= .82 && u.res > u.resMax * .6) castSk(G, u, 'p_smite');
     } break;
-    case 'hunter': if (still && !u.cast && u.gcd <= 0) castSk(G, u, 'h_pierce'); break;
-    case 'rogue': if (wantIntr(G, u)) castSk(G, u, 'r_kick'); castSk(G, u, 'r_stab'); break;
+    case 'hunter': {
+      if (u.cast || u.gcd > 0) return;
+      if (!still) { castSk(G, u, 'h_quick'); return }
+      if (tg.hp > 1200 * tg.pow && castSk(G, u, 'h_rain') === 'ok') return;
+      if (castSk(G, u, 'h_aim') !== 'ok') castSk(G, u, 'h_quick');
+    } break;
+    case 'rogue': {
+      if (u.hp < u.hpMax * .85 && tg.target === u.id) castSk(G, u, 'r_evade');
+      if (dist(u, tg) - tg.r > 120) castSk(G, u, 'r_step');
+      if (u.gcd > 0) return;
+      if (!hasBuff(tg, 'poison') && tg.hp > 500 * tg.pow && castSk(G, u, 'r_poison') === 'ok') return;
+      if (castSk(G, u, 'r_exec') === 'ok') return;
+      castSk(G, u, 'r_cut');
+    } break;
   }
 }
 function botAI(G, u, dt) {
-  const ai = u.ai, C = CLS[u.cls], b = G.boss; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
-  if (!G.pull) { if (C.role === 'tank' && G.t > 2) { u.target = b.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, b.x, b.y, 60) } return }
-  let adds = null; for (const e of G.units) if (e.kind === 'add' && e.alive) { adds = adds || []; adds.push(e) }
+  const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
+  if (!foes.length) {      // 开打前：坦克等一会儿去拉怪，其他人原地
+    if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
+    return;
+  }
   let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
-  if (dz && !(C.role === 'tank' && dz.kind === 'cone')) {
+  if (dz && !(u === G.tank && dz.kind === 'cone')) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
     ai.react -= dt;
-    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); botAct(G, u, G.byId[u.target] || b, adds, false); return }
+    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false); return }
   } else ai.dz = 0;
-  let tg = b; if (C.role === 'dps' && adds && G.t - G.addsT > ai.addDelay) tg = adds[0];
-  if (!tg.alive) return; u.target = tg.id;
-  if (C.role !== 'tank' && G.t - G.pullT < .9) return;
-  // 治疗够不着要加的人，就往他那边靠
-  if (C.role === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, adds, false); return } }
-  let still = botPos(G, u, tg);
-  // 要去的地方正好在圈里：先在圈外等它炸完
-  if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = C.role === 'tank' || !!(C.auto && C.auto.melee); break }
-  botAct(G, u, tg, adds, still && u.mx === 0 && u.my === 0);
+  // 目标：会加血的怪 > 会读条的怪和召出来的小怪 > 别的 > 首领
+  let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
+  if (u === G.tank) tg = boss || tg;
+  else if (tg.sumBy && G.t - (G.addsT || 0) < ai.addDelay) tg = boss || tg;
+  u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
+  if (u !== G.tank && G.t - G.pullT < .9) return;
+  if (C.role === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false); return } }
+  let still = botPos(G, u, tg, A);
+  if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
+  botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);
+}
+/* 野外自动练级（测试用）：挑 G.autoMob 指定的怪打，血少了歇着 */
+function soloAI(G, u, dt) {
+  const C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
+  if (u.hp < u.hpMax * .35 && foes.length) G.input.pot = 1;
+  let dz = null; for (const z of G.zones) if (z.team === 0 && inZone(z, u.x, u.y, 16)) { dz = z; break }
+  if (dz) { escapeZone(G, u, dz); if (u.cast) cancelCast(G, u); if (foes.length) botAct(G, u, foes[0], foes, false); return }
+  let tg = foes[0];
+  if (!tg) { if (u.hp < u.hpMax * .85 || (u.resRegen && C.res.max > 100 && u.res < u.resMax * .4)) return; let bd = 1e9; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && (!G.autoMob || G.autoMob.indexOf(e.mob) >= 0)) { const d = dist(u, e); if (d < bd) { bd = d; tg = e } } }
+  if (!tg) return; u.target = tg.id;
+  const d = dist(u, tg) - tg.r, rg = C.auto && C.auto.melee ? u.r + 26 : C.rng - 50;
+  if (d > rg) { moveTo(u, tg.x, tg.y, 4); botAct(G, u, tg, foes, false); return }
+  botAct(G, u, tg, foes.length ? foes : [tg], true);
 }
 /* ---------- 每一拍 ---------- */
-function cycleTarget(G, P) { const es = G.units.filter(e => e.team === 1 && e.alive); if (!es.length) return; const i = es.findIndex(e => e.id === P.target); P.target = es[(i + 1) % es.length].id }
+function cycleTarget(G, P) { const es = G.units.filter(e => e.team === 1 && e.alive && !e.reset && (e.combat || dist(P, e) < 520)); if (!es.length) return; es.sort((a, b) => dist(P, a) - dist(P, b)); const i = es.findIndex(e => e.id === P.target); P.target = es[(i + 1) % es.length].id }
+function usePotion(G, P) { if (!P.alive || P.pot <= 0 || P.potCd > 0 || P.hp >= P.hpMax) return false; P.pot--; P.potCd = 45; healU(G, P, P, P.hpMax * .35, 1); ev(G, { k: 'pot', u: P.id }); return true }
 function applyInput(G, P, I) {
   let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l }
   P.mx = mx; P.my = my;
   if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) P.target = t.id; I.target = 0 }
   if (I.cycle) { cycleTarget(G, P); I.cycle = 0 }
   if (I.ftarget >= 0) { P.ftarget = P.ftarget === I.ftarget ? 0 : I.ftarget; I.ftarget = -1 }
-  const cur = G.byId[P.target]; if (!cur || !cur.alive) { const e = nearestEnemy(G, P); P.target = e ? e.id : 0 }
+  if (I.pot) { I.pot = 0; usePotion(G, P) }
+  const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
   const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
-  const sk = CLS[P.cls].sk;
-  for (const i of I.press) if (sk[i]) castSk(G, P, sk[i], true);
+  for (const i of I.press) if (P.sk[i]) castSk(G, P, P.sk[i], true);
   I.press.length = 0;
-  for (let i = 0; i < 6; i++) if (I.hold[i] && sk[i] && SK[sk[i]].gcd) castSk(G, P, sk[i], false);      // 按住不放：一好就接着放（只管占公共冷却的那几个）
+  for (let i = 0; i < 6; i++) if (I.hold[i] && P.sk[i] && SK[P.sk[i]].gcd) castSk(G, P, P.sk[i], false);      // 按住不放：一好就接着放
 }
 function unitUpdate(G, u, dt) {
-  if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt;
+  if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.potCd > 0) u.potCd -= dt;
   if (u.hitT > 0) u.hitT -= dt; u.actT += dt; if (u.stun > 0) u.stun -= dt;
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i]; bf.t -= dt;
-    if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by], u, bf.hps) } }
-    else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, {}); if (!u.alive) return } }
+    if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1) } }
+    else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
+    else if (bf.id === 'poison') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) dealDmg(G, s, u, bf.dps, { raw: 1 }); if (!u.alive) return } }
     if (bf.t <= 0) u.buffs.splice(i, 1);
   }
-  if (u.shield > 0) { u.shieldT -= dt; if (u.shieldT <= 0) u.shield = 0 }
+  if (u.shield > 0) { u.shieldT -= dt; if (u.shieldT <= 0) wardEnd(G, u) }
   if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resRegen * dt);
+  if (u.team === 0 && G.calm > 4) { u.hp = Math.min(u.hpMax, u.hp + u.hpMax * .07 * dt); if (u.cls === 'warrior') u.res = Math.max(0, u.res - 4 * dt); else if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resMax * .06 * dt) }
   u.moving = 0;
   if (u.dash) {
     const tg = G.byId[u.dash.tid]; u.dash.t += dt;
@@ -355,58 +491,129 @@ function unitUpdate(G, u, dt) {
   } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
     if (u.cast) cancelCast(G, u);
     let sp = u.spd; if (hasBuff(u, 'slow')) sp *= .6;
-    u.x += u.mx * sp * dt; u.y += u.my * sp * dt; u.moving = 1; u.walk += sp * dt * .11;
-    if (u.kind !== 'boss') u.face = datan2(u.my, u.mx);
+    u.x += u.mx * sp * dt; u.y += u.my * sp * dt; u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
+    if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
   }
-  clampArena(u);
-  const b = G.boss; if (u !== b && b.alive) { const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy), min = b.r * .8 + u.r * .6; if (d < min) { if (d < .01) { u.y += min } else { u.x = b.x + dx / d * min; u.y = b.y + dy / d * min } } }
+  clampB(G, u);
+  const b = G.boss; if (b && u !== b && b.alive) { const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy), min = b.r * .8 + u.r * .6; if (d < min) { if (d < .01) u.y += min; else { u.x = b.x + dx / d * min; u.y = b.y + dy / d * min } } }
+  if (u.team !== 0) return;
   if (u.cast) { u.cast.t += dt; if (u.cast.t >= u.cast.dur) finishCast(G, u) }
   if (u.queue) { u.queue.t -= dt; if (castSk(G, u, u.queue.id, false) === 'ok' || u.queue.t <= 0) u.queue = null }
-  // 普攻
-  const C = CLS[u.cls], A = C && C.auto; if (!A) return;
+  // 普攻：只打已经开打的怪
+  const A = CLS[u.cls].auto; if (!A) return;
   if (u.autoT > 0) u.autoT -= dt;
   if (u.cast || u.stun > 0 || u.dash || u.autoT > 0) return;
-  if (!G.pull && C.role !== 'tank') return;
-  if (G.pull && u.kind === 'bot' && C.role !== 'tank' && G.t - G.pullT < .9) return;
-  const tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team) return;
+  const tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || !tg.combat) return;
+  if (u.kind === 'bot' && u !== G.tank && G.t - G.pullT < .9) return;
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + 34 : A.range)) return;
   if (!A.melee && u.moving) return;
   u.autoT = A.iv; if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
-  if (A.melee) { dealDmg(G, u, tg, A.dmg, { phys: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
-  else { addProj(G, u, tg, A.proj, 840, { dmg: A.dmg, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
+  if (A.melee) { dealDmg(G, u, tg, A.dmg, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
+  else { addProj(G, u, tg, A.proj, 840, { dmg: A.dmg * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
 }
-function tickFight(G) {
+function tickG(G) {
   const dt = TICK; if (G.state === 'done') return;
   G.tick++; G.t += dt;
   for (const u of G.units) { u.px = u.x; u.py = u.y }
-  if (G.state === 'ending') { for (const u of G.units) u.actT += dt; G.endIn -= dt; if (G.endIn <= 0) G.state = 'done'; return }
-  const P = G.player;
-  if (P.alive && !G.auto) applyInput(G, P, G.input); else { G.input.press.length = 0; G.input.target = 0; G.input.cycle = 0; G.input.ftarget = -1 }
-  for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (!u.alive) { u.actT += dt; continue } if (u.kind === 'boss') bossAI(G, u, dt); else if (u.kind === 'add') addAI(G, u, dt); else if (u !== P || G.auto) botAI(G, u, dt) }
-  for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'fight') unitUpdate(G, u, dt) }
+  if (G.state !== 'play') { for (const u of G.units) u.actT += dt; if (G.state === 'ending') { G.endIn -= dt; if (G.endIn <= 0) G.state = 'done' } return }
+  const P = G.player, I = G.input; G.calm += dt;
+  if (P.alive && !G.auto) applyInput(G, P, I); else { I.press.length = 0; I.target = 0; I.cycle = 0; I.ftarget = -1; if (I.pot) { I.pot = 0; usePotion(G, P) } }
+  for (let i = 0; i < G.units.length; i++) {
+    const u = G.units[i]; if (!u.alive) { u.actT += dt; u.deadT += dt; continue }
+    if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (G.auto) { if (G.kind === 'field') soloAI(G, u, dt); else botAI(G, u, dt) }
+  }
+  for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') unitUpdate(G, u, dt) }
   // 飞行物
   for (let i = G.proj.length - 1; i >= 0; i--) {
-    const p = G.proj[i]; if (G.state !== 'fight') break;
-    if (p.k === 'meteor') { p.t -= dt; if (p.t <= 0) { G.proj.splice(i, 1); const src = G.byId[p.s]; ev(G, { k: 'boom', x: p.x, y: p.y, r: 95, fire: 1 }); for (const e of G.units) if (e.team === 1 && e.alive && len2(e.x - p.x, e.y - p.y) - e.r <= 95) dealDmg(G, src, e, e.id === p.tid ? 1050 : 520, {}) } continue }
-    const tg = G.byId[p.tid]; if (!tg || !tg.alive) { G.proj.splice(i, 1); continue }
+    const p = G.proj[i]; if (G.state !== 'play') break; const src = G.byId[p.s];
+    if (p.k === 'meteor') { p.t -= dt; if (p.t <= 0) { G.proj.splice(i, 1); ev(G, { k: 'boom', x: p.x, y: p.y, r: 95, fire: 1 }); if (src) for (const e of G.units) if (e.team === 1 && e.alive && len2(e.x - p.x, e.y - p.y) - e.r <= 95) dealDmg(G, src, e, e.id === p.tid ? p.dmg : p.dmg * .5, { raw: 1 }) } continue }
+    const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
-    if (d <= st + tg.r * .6) { G.proj.splice(i, 1); const src = G.byId[p.s]; ev(G, { k: 'hit', p: p.k, t: tg.id }); dealDmg(G, src, tg, p.dmg, { phys: p.phys }); if (p.slow && tg.kind === 'add' && tg.alive) addBuff(tg, 'slow', p.slow) }
-    else { p.x += dx / d * st; p.y += dy / d * st }
+    if (d <= st + tg.r * .6) {
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = dealDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
+      if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
+    } else { p.x += dx / d * st; p.y += dy / d * st }
   }
   // 地上的范围到点就炸
   for (let i = G.zones.length - 1; i >= 0; i--) {
     const z = G.zones[i]; z.t -= dt; if (z.t > 0) continue;
-    G.zones.splice(i, 1); const src = G.byId[z.s]; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r, cone: z.kind === 'cone' ? 1 : 0, a: z.a, half: z.half, star: z.star ? 1 : 0 });
-    if (src && !src.alive) continue;
+    G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
       // 坠星：吃一个留「灼伤」30 秒，带着灼伤再吃一个伤害翻倍——失误一次能救回来，连着失误就倒
       const bn = z.star ? hasBuff(u, 'burn') : null, k = bn ? 1 + bn.n : 1;
-      dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1 }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 });
+      dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1 }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
     }
-    if (G.state !== 'fight') break;
+    if (G.state !== 'play') break;
   }
+  // 己方的持续区域（灼地、箭雨）：每半秒伤一次
+  for (let i = G.fz.length - 1; i >= 0; i--) {
+    const f = G.fz[i]; f.t -= dt; f.acc += dt; const src = G.byId[f.by];
+    if (f.acc >= .5 && src) { f.acc -= .5; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - f.x, e.y - f.y) - e.r <= f.r) dealDmg(G, src, e, f.dmg, { thr: f.thr, nocrit: 1 }) }
+    if (f.t <= 0 || !src) G.fz.splice(i, 1);
+  }
+  for (let i = G.traps.length - 1; i >= 0; i--) {
+    const tr = G.traps[i]; tr.t -= dt; let hit = null; const src = G.byId[tr.by];
+    for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - tr.x, e.y - tr.y) - e.r <= tr.r) { hit = e; break }
+    if (hit && src) { G.traps.splice(i, 1); ev(G, { k: 'trap', x: tr.x, y: tr.y, boom: tr.boom ? 1 : 0 }); dealDmg(G, src, hit, tr.dmg, { raw: 1 }); if (hit.alive && hit.kind === 'mob') addBuff(hit, 'root', tr.root); if (tr.boom) for (const e of G.units) if (e.team === 1 && e.alive && e !== hit && len2(e.x - tr.x, e.y - tr.y) - e.r <= 110) dealDmg(G, src, e, tr.boom, { raw: 1 }) }
+    else if (tr.t <= 0) G.traps.splice(i, 1);
+  }
+  if (G.state !== 'play') return;
+  if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);
+  // 尸体留 6 秒就清掉
+  if (G.tick % 30 === 0) for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1 && !u.alive && u.deadT > 6) { G.units.splice(i, 1); delete G.byId[u.id] } }
+}
+/* ---------- 野外 ---------- */
+const FIELD_DMG = .85;      // 野外的怪手轻一点：练级是放松的，难的留给精英和副本
+function zoneSpawns(Z) {      // 按地图数据把怪摆出来：每片区域几窝，一窝一到两只，窝和窝之间隔开，免得一拉拉一串（位置是定死的）
+  const R = mkRng(4711), out = [], cs = []; let pack = 0;
+  for (const A of Z.areas) for (let i = 0; i < A.packs; i++) {
+    let cx = 0, cy = 0;
+    for (let k = 0; k < 60; k++) { const a = R() * TAU, d = Math.sqrt(R()) * A.r; cx = A.x + dcos(a) * d; cy = A.y + dsin(a) * d; const min = 250 - k * 2.5; let ok = len2(cx - Z.camp.seal[0], cy - Z.camp.seal[1]) > 430 && len2(cx - Z.camp.star[0], cy - Z.camp.star[1]) > 430; for (const c of cs) if (len2(c[0] - cx, c[1] - cy) < min) { ok = false; break } if (ok) break }
+    cs.push([cx, cy]); const n = A.size[1] > A.size[0] && R() < .35 ? A.size[1] : A.size[0]; pack++;
+    for (let j = 0; j < n; j++) out.push({ mob: A.mobs[Math.floor(R() * A.mobs.length)], lv: A.lv[0] + Math.floor(R() * (A.lv[1] - A.lv[0] + 1)), x: cx + (j ? (R() - .5) * 90 : 0), y: cy + (j ? 30 + R() * 40 : 0), pack, area: A.id });
+  }
+  for (const e of Z.elites) { pack++; out.push({ mob: e.mob, lv: e.lv, x: e.x, y: e.y, pack, elite: 1 }) }
+  return out;
+}
+function newField(ps, fac, seed, opts) {
+  const G = baseG('field', seed, opts), Z = ZONE; G.zone = Z; G.fac = fac; G.bounds = { t: 'r', w: Z.w, h: Z.h }; G.camp = Z.camp[fac];
+  const at = (opts && opts.at) || [G.camp[0], G.camp[1] + 70]; mkHero(G, ps, at[0], at[1], true);
+  G.spawns = zoneSpawns(Z); G.spawns.forEach((s, i) => mkMob(G, s.mob, s.lv, s.x, s.y, { spawnI: i, pack: s.pack, dmgK: FIELD_DMG }));
+  G.pull = true; return G;
+}
+function fieldTick(G, dt) {
+  // 怪到点重新刷出来；人正站在跟前就晚十来秒再刷，不会一直不刷
+  const P = G.player;
+  for (let i = G.respawn.length - 1; i >= 0; i--) { const r = G.respawn[i]; r.t -= dt; if (r.t <= 0) { const s = G.spawns[r.i]; if (len2(P.x - s.x, P.y - s.y) < 260 && (r.hold || 0) < 3) { r.t = 4; r.hold = (r.hold || 0) + 1; continue } G.respawn.splice(i, 1); mkMob(G, s.mob, s.lv, s.x, s.y, { spawnI: r.i, pack: s.pack, dmgK: FIELD_DMG }) } }
+  if (!P.alive) { G.pdead -= dt; if (G.pdead <= 0) { P.alive = true; P.hp = Math.round(P.hpMax * .6); P.x = P.px = G.camp[0]; P.y = P.py = G.camp[1] + 70; P.act = ''; P.buffs.length = 0; P.res = CLS[P.cls].res.start; P.target = 0; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) mobReset(G, e); G.zones.length = 0; ev(G, { k: 'respawn' }) } }
+}
+/* ---------- 副本 ---------- */
+function newDungeon(ps, id, seed, opts) {
+  const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1;
+  const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls);
+  const order = role === 'tank' ? [ps, botSheet('priest', L), botSheet('mage', L), botSheet('hunter', L), botSheet('rogue', L)] : role === 'heal' ? [botSheet('warrior', L), ps, botSheet('mage', L), botSheet('hunter', L), botSheet('rogue', L)] : [botSheet('warrior', L), botSheet('priest', L), ps, botSheet(dps[0], L), botSheet(dps[1], L)];
+  let si = 0;
+  for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = CLS[u.cls].role, A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
+  nextStage(G); return G;
+}
+function nextStage(G) {
+  G.stageI++; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: 1160, h: 800 };
+  for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
+  G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.pull = false; G.cleared = false; G.boss = null; G.intr = null; G.state = 'play'; G.stageT = G.t; G.calm = 9;
+  const sy = S.room === 'seal' ? 250 : 230, pos = [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
+  G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
+  for (const [m, x, y] of S.mobs) { const e = mkMob(G, m, G.dg.lv, x, y, { hpK: S.hpK || 1, dmgK: S.dmgK || 1 }); if (e.kind === 'boss') G.boss = e }
+  ev(G, { k: 'stage', i: G.stageI });
+}
+function retryStage(G) { G.stageI--; nextStage(G) }
+function dungeonTick(G, dt) {
+  if (G.cleared || !G.pull) return;
+  for (const u of G.units) if (u.team === 1 && u.alive) return;
+  G.cleared = true; G.zones.length = 0; const last = G.stageI >= G.dg.stages.length - 1;
+  for (const u of G.party) if (!u.alive) { u.alive = true; u.hp = Math.round(u.hpMax * .5); u.act = ''; u.buffs.length = 0 }
+  ev(G, { k: 'clear', i: G.stageI, boss: G.stage.boss || '', last: last ? 1 : 0 });
+  if (last) { G.result = 'win'; G.state = 'ending'; G.endIn = 2.8 }
 }
 /* 局面指纹：两边对一下就知道算得一不一样 */
 function fightHash(G) { let h = G.tick | 0; const mix = v => { h = (Math.imul(h ^ (v | 0), 0x9E3779B1) + 0x7F4A7C15) | 0 }; for (const u of G.units) { mix(u.hp); mix(Math.floor(u.x * 64)); mix(Math.floor(u.y * 64)); mix(Math.floor(u.res * 16)) } return h >>> 0 }
-if (typeof module !== 'undefined') module.exports = { newFight, tickFight, fightHash, CLS, SK, BOSS, TICK };

@@ -45,5 +45,14 @@ function sfx(n, v) {
     case 'win': [392, 523, 659, 784].forEach((f, i) => tone(f, f, .5, 'triangle', .11, i * .14)); break;
     case 'lose': [330, 262, 220, 165].forEach((f, i) => tone(f, f, .6, 'sawtooth', .07, i * .2)); break;
     case 'roar': noise(.8, .3 * k, 300, .9, 0, 'bandpass', 140); tone(95, 60, .8, 'sawtooth', .2 * k); break;
+    case 'coin': tone(1560, 1560, .08, 'square', .05 * k); tone(2080, 2080, .14, 'square', .05 * k, .07); break;
+    case 'loot': tone(784, 784, .1, 'triangle', .1 * k); tone(1047, 1047, .1, 'triangle', .1 * k, .09); tone(1319, 1319, .22, 'triangle', .1 * k, .18); break;
+    case 'levelup': [392, 494, 587, 784, 988].forEach((f, i) => tone(f, f, .42, 'triangle', .12 * k, i * .1)); noise(.6, .06 * k, 5000, 2, .3); break;
+    case 'quest': [523, 659, 784].forEach((f, i) => tone(f, f, .3, 'sine', .11 * k, i * .11)); break;
+    case 'dice': for (let i = 0; i < 5; i++) noise(.04, .16 * k, 1800 + i * 300, 3, i * .07); break;
+    case 'growl': noise(.3, .2 * k, 240, 1.2, 0, 'bandpass', 160); tone(110, 80, .3, 'sawtooth', .1 * k); break;
+    case 'rush': noise(.35, .26 * k, 400, .7, 0, 'bandpass', 1400); break;
+    case 'poison': tone(300, 180, .2, 'sine', .08 * k); noise(.2, .08 * k, 2600, 4); break;
+    case 'open': tone(196, 262, .3, 'sine', .08 * k); break;
   }
 }

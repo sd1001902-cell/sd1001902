@@ -1,0 +1,72 @@
+/* ================= 数据：怪物、野外地图、任务、副本 =================
+   怪的血和伤害是 10 级时的数，按等级系数缩放。招式（abil）是通用的几种：
+   cone 面前扇形 / pbaoe 身边一圈 / circleT 点人脚下的圈 / line 直线冲撞 / cast 读条（bolt 打一个人、shock 全队掉血、heal 给同伴加血）
+   dot 持续伤害 / summon 血量到线召小怪 / frenzy 血量到线发狂；burst 是死后留一个会炸的圈 */
+const MOB = {
+  wolf:    { n: '荒原狼', art: ['beast', 'wolf'], hp: 1300, dmg: 95, iv: 1.7, spd: 150, r: 14, aggro: 150 },
+  boar:    { n: '刺鬃野猪', art: ['beast', 'boar'], hp: 1900, dmg: 120, iv: 2, spd: 128, r: 16, aggro: 140, abil: [{ k: 'line', n: '冲撞', wind: 1.2, len: 250, w: 46, dmg: 280, cd: 10, first: 3.5 }] },
+  robber:  { n: '盗墓贼', art: ['human', 'robber'], hp: 2200, dmg: 150, iv: 1.6, spd: 140, r: 13, aggro: 150 },
+  xbow:    { n: '盗墓弩手', art: ['human', 'xbow'], hp: 1700, dmg: 125, iv: 2.1, spd: 130, r: 12, aggro: 190, ranged: 320, proj: 'arrow' },
+  shard:   { n: '星骸裂片', art: ['shard'], hp: 2000, dmg: 145, iv: 1.4, spd: 120, r: 15, aggro: 140, burst: { r: 62, delay: 1.1, dmg: 260 } },
+  cboar:   { n: '晶化野猪', art: ['beast', 'cboar'], hp: 2900, dmg: 165, iv: 2, spd: 128, r: 17, aggro: 140, abil: [{ k: 'line', n: '冲撞', wind: 1.2, len: 250, w: 46, dmg: 350, cd: 10, first: 3 }, { k: 'pbaoe', n: '践踏', r: 110, wind: 1.3, dmg: 300, cd: 13, first: 8 }] },
+  zealot:  { n: '星骸信徒', art: ['human', 'zealot'], hp: 2300, dmg: 150, iv: 1.4, spd: 145, r: 13, aggro: 150, abil: [{ k: 'frenzy', at: .4 }] },
+  acolyte: { n: '星骸祭徒', art: ['human', 'acolyte'], hp: 1800, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 2, abil: [{ k: 'cast', n: '星火', eff: 'bolt', cast: 2.2, dmg: 400, cd: 4.6, first: 1.2, intr: 1 }] },
+  hpriest: { n: '星骸祭司', art: ['human', 'hpriest'], hp: 2000, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 3, abil: [{ k: 'cast', n: '愈合祷言', eff: 'heal', cast: 2.4, pct: .3, cd: 8, first: 3.5, intr: 1 }, { k: 'cast', n: '星火', eff: 'bolt', cast: 2.2, dmg: 360, cd: 6, first: 1, intr: 1 }] },
+  // —— 野外精英 ——
+  greymane: { n: '灰鬃', elite: 1, art: ['beast', 'wolf', 1.55], hp: 4400, dmg: 150, iv: 1.6, spd: 150, r: 20, aggro: 180, abil: [{ k: 'circleT', n: '扑杀', cnt: 1, self: 1, r: 62, delay: 1.2, dmg: 380, cd: 8, first: 4 }, { k: 'summon', at: [.5], mob: 'wolf', cnt: 1, n: '嗥叫', hpK: .8 }] },
+  hook:     { n: '铁钩', elite: 1, art: ['human', 'hook', 1.3], hp: 5200, dmg: 165, iv: 1.7, spd: 135, r: 17, aggro: 180, abil: [{ k: 'cone', n: '横钩', range: 150, half: 1, wind: 1.3, dmg: 420, cd: 9, first: 4 }, { k: 'circleT', n: '土雷', cnt: 1, self: 1, r: 66, delay: 1.5, dmg: 400, cd: 11, first: 7 }] },
+  shardmom: { n: '晶母', elite: 1, art: ['shard', 2.3], hp: 5600, dmg: 165, iv: 1.6, spd: 105, r: 24, aggro: 180, abil: [{ k: 'circleT', n: '晶刺', cnt: 2, self: 1, r: 60, delay: 1.3, dmg: 380, cd: 7, first: 3 }, { k: 'summon', at: [.5], mob: 'shard', cnt: 2, n: '分裂', hpK: .6 }] },
+  // —— 副本首领（星陨遗迹，10 级，五人） ——
+  badger: { n: '掘墓头子 · 老獾', boss: 1, art: ['human', 'badger', 1.55], hp: 105000, dmg: 620, iv: 1.8, spd: 100, r: 24, enrage: 240,
+    abil: [{ k: 'pbaoe', n: '旋风铲', r: 150, wind: 1.7, dmg: 800, cd: 13, first: 8 }, { k: 'circleT', n: '土雷', cnt: 2, r: 70, delay: 1.7, dmg: 900, cd: 10, first: 4 }, { k: 'summon', at: [.66, .33], mob: 'robber', cnt: 2, n: '喊人', hpK: 1.8 }] },
+  tusk: { n: '晶化巨兽 · 碎牙', boss: 1, art: ['beast', 'bigboar', 2.5], hp: 125000, dmg: 640, iv: 1.9, spd: 105, r: 38, enrage: 240,
+    abil: [{ k: 'line', n: '冲撞', pick: 'far', wind: 1.6, len: 560, w: 84, dmg: 1000, cd: 12, first: 6, stun: 1.5 }, { k: 'pbaoe', n: '践踏', r: 175, wind: 1.6, dmg: 850, cd: 15, first: 11 }, { k: 'dot', n: '晶毒', pct: .025, t: 12, cd: 18, first: 9 }, { k: 'frenzy', at: .3 }] },
+  golem: { n: '碎星巨像', boss: 1, art: ['golem'], hp: 165000, dmg: 680, iv: 1.8, spd: 92, r: 46, enrage: 280,
+    abil: [{ k: 'cast', n: '星骸震荡', eff: 'shock', cast: 3, pct: .3, cd: 24, first: 15, intr: 1 }, { k: 'cone', n: '横扫', range: 220, half: .95, wind: 1.4, dmg: 900, cd: 12, first: 7 },
+      { k: 'circleT', n: '坠星', cnt: 2, more: .4, r: 72, delay: 1.8, dmg: 1050, cd: 14, first: 5, star: 1, cd2: 10.5 }, { k: 'dot', n: '蚀星', pct: .025, t: 12, cd: 20, first: 9 }, { k: 'summon', at: [.5], mob: 'shard', cnt: 3, n: '崩解', cast: 2.2, hpK: 2.1 }] },
+};
+/* —— 野外：陨星荒原（1–10 级），两个阵营共用一张，营地分在西南、东南 —— */
+const ZONE = {
+  id: 'wastes', n: '陨星荒原', w: 3400, h: 2600, camp: { seal: [-1300, 950], star: [1300, 950] }, gate: [0, -1130],
+  areas: [
+    { id: 'wolfW', n: '狼窝坡', mobs: ['wolf'], lv: [1, 2], x: -760, y: 700, r: 340, packs: 8, size: [1, 1] },
+    { id: 'wolfE', n: '狼窝坡', mobs: ['wolf'], lv: [1, 2], x: 760, y: 700, r: 340, packs: 8, size: [1, 1] },
+    { id: 'wolfM', n: '枯河床', mobs: ['wolf', 'boar'], lv: [2, 3], x: 0, y: 980, r: 290, packs: 5, size: [1, 2] },
+    { id: 'boar', n: '刺鬃草甸', mobs: ['boar'], lv: [2, 4], x: 0, y: 330, r: 420, packs: 9, size: [1, 1] },
+    { id: 'dig', n: '盗墓坑', mobs: ['robber', 'xbow'], lv: [4, 6], x: -1000, y: -160, r: 380, packs: 9, size: [1, 2] },
+    { id: 'cry', n: '晶簇地', mobs: ['shard', 'shard', 'cboar'], lv: [5, 8], x: 1000, y: -180, r: 380, packs: 10, size: [1, 2] },
+    { id: 'cult', n: '信徒营地', mobs: ['zealot', 'acolyte'], lv: [7, 9], x: 0, y: -640, r: 430, packs: 10, size: [1, 2] },
+  ],
+  elites: [{ mob: 'greymane', lv: 3, x: 0, y: 610 }, { mob: 'hook', lv: 6, x: -1250, y: -420 }, { mob: 'shardmom', lv: 8, x: 1280, y: -470 }],
+  relics: [[-1080, -30], [-900, -290], [-1150, -230], [-820, -80], [-980, -380], [-1240, -120], [-760, -250], [-1060, -480]],
+};
+const NPC = {
+  seal: [{ id: 'cap', n: '队长 海因', look: 'warrior', race: 'human', dx: 0, dy: -40 }, { id: 'shop', n: '军需官 朵拉', look: 'priest', race: 'dwarf', dx: -90, dy: 20 }, { id: 'scout', n: '斥候 老乔', look: 'hunter', race: 'human', dx: 90, dy: 25 }],
+  star: [{ id: 'cap', n: '头领 格萝卡', look: 'warrior', race: 'orc', dx: 0, dy: -40 }, { id: 'shop', n: '货郎 细枝', look: 'mage', race: 'elf', dx: -90, dy: 20 }, { id: 'scout', n: '猎手 石肩', look: 'hunter', race: 'giant', dx: 90, dy: 25 }],
+};
+/* 任务。obj：kill 杀够数（mobs 里任一种都算）/ collect 怪身上掉 / relic 地上捡 / elite 杀精英 / talk 对话 / reach 走到地方 / boss 打掉副本首领
+   rew：经验、金币、装备（部位 + 绿装的档；q5 是按职业发的蓝武器）。两个阵营任务一样，说法不同：s 是封星的话，t 是逐星的话 */
+const QUEST = [
+  { id: 'q1', n: '报到', npc: 'cap', lv: 1, obj: { k: 'talk' }, rew: { xp: 150, gold: 5, pot: 3 }, s: '新来的？荒原上落了星骸，野兽都疯了。先领几瓶药水，然后去东边坡上练练手。', t: '新来的？星骸落在这片荒原上，谁先拿到算谁的。领几瓶药水，去坡上试试刀。' },
+  { id: 'q2', n: '狼患', npc: 'cap', lv: 1, pre: 'q1', obj: { k: 'kill', mobs: ['wolf'], n: 8, at: 'wolf' }, rew: { xp: 500, gold: 12, slot: 'hands', t: 0 }, s: '狼窝坡的狼沾了星骸的气，见人就咬。清掉八只。', t: '狼窝坡的狼挡着咱们的路。清掉八只。' },
+  { id: 'q3', n: '狼皮', npc: 'shop', lv: 2, pre: 'q1', obj: { k: 'collect', mobs: ['wolf', 'greymane'], n: 5, p: .65, item: '狼皮' }, rew: { xp: 550, gold: 18, slot: 'feet', t: 0 }, s: '营地缺皮子。带五张狼皮回来，给你换双鞋。', t: '营地缺皮子。带五张狼皮回来，给你换双鞋。' },
+  { id: 'q4', n: '刺鬃', npc: 'cap', lv: 2, pre: 'q2', obj: { k: 'kill', mobs: ['boar'], n: 8, at: 'boar' }, rew: { xp: 850, gold: 22, slot: 'legs', t: 1 }, s: '草甸上的野猪会冲撞，地上起红线就往旁边闪。杀八头。', t: '草甸上的野猪会冲撞，地上起红线就往旁边闪。杀八头，肉归营地。' },
+  { id: 'q5', n: '灰鬃', npc: 'scout', lv: 3, pre: 'q2', obj: { k: 'elite', mob: 'greymane', at: 'greymane' }, rew: { xp: 1200, gold: 40, q5: 1 }, s: '草甸南边有头叫灰鬃的头狼，比别的狼大一圈，血到一半会嗥叫喊帮手。它会扑人，脚下起圈就走开。', t: '草甸南边有头叫灰鬃的头狼，比别的狼大一圈，血到一半会嗥叫喊帮手。脚下起圈就走开。' },
+  { id: 'q6', n: '盗墓的', npc: 'cap', lv: 4, pre: 'q4', obj: { k: 'kill', mobs: ['robber', 'xbow'], n: 10, at: 'dig' }, rew: { xp: 1700, gold: 45, slot: 'chest', t: 2 }, s: '西边有伙盗墓的在挖遗迹，星骸让他们挖出去就完了。赶走十个。', t: '西边有伙盗墓的在挖遗迹，那是咱们看上的东西。赶走十个。' },
+  { id: 'q7', n: '被挖走的遗物', npc: 'shop', lv: 5, pre: 'q4', obj: { k: 'relic', n: 6, at: 'dig', item: '遗物' }, rew: { xp: 2000, gold: 60, slot: 'head', t: 2 }, s: '盗墓坑里散着他们挖出来的遗物，地上发光的就是。捡六件回来。', t: '盗墓坑里散着他们挖出来的遗物，地上发光的就是。捡六件回来。' },
+  { id: 'q8', n: '铁钩', npc: 'scout', lv: 6, pre: 'q6', obj: { k: 'elite', mob: 'hook', at: 'hook' }, rew: { xp: 2600, gold: 80, slot: 'weapon', t: 3 }, s: '盗墓贼的头子叫铁钩，躲在坑的西北角。他的钩子横着扫一片，还会扔土雷。', t: '盗墓贼的头子叫铁钩，躲在坑的西北角。他的钩子横着扫一片，还会扔土雷。' },
+  { id: 'q9', n: '晶簇地', npc: 'cap', lv: 6, pre: 'q6', obj: { k: 'kill', mobs: ['shard', 'cboar'], n: 10, at: 'cry' }, rew: { xp: 3000, gold: 70, slot: 'hands', t: 3 }, s: '东边的地里长出了晶簇，裂片满地爬，死了还会炸。清掉十只，别站在它尸体上。', t: '东边的地里长出了晶簇，裂片满地爬，死了还会炸。清掉十只，别站在它尸体上。' },
+  { id: 'q10', n: '信徒', npc: 'cap', lv: 8, pre: 'q9', obj: { k: 'kill', mobs: ['zealot', 'acolyte'], n: 12, at: 'cult' }, rew: { xp: 4700, gold: 110, trk: 'g_trk_2' }, s: '北边扎了一营拜星骸的信徒。祭徒读条的时候打断他，不然疼得很。清掉十二个。', t: '北边扎了一营拜星骸的疯子，挡在遗迹门口。祭徒读条的时候打断他。清掉十二个。' },
+  { id: 'q11', n: '遗迹的门', npc: 'cap', lv: 9, pre: 'q10', obj: { k: 'reach', at: 'gate' }, rew: { xp: 3200, gold: 60 }, s: '信徒守着的是一座遗迹，星骸就封在里面。去北边找到入口。', t: '信徒守着的是一座遗迹，最大的一块星骸就在里面。去北边找到入口。' },
+  { id: 'q12', n: '看守者', npc: 'cap', lv: 10, pre: 'q11', obj: { k: 'boss', mob: 'golem', at: 'gate' }, rew: { xp: 0, gold: 300, slot: 'chest', t: 4 }, s: '遗迹最深处有个石头巨像守着星骸。一个人打不过，五个人一起下去。把它打倒，封印才能重新合上。', t: '遗迹最深处有个石头巨像守着星骸。一个人打不过，五个人一起下去。把它打倒，星骸就是咱们的。' },
+];
+/* —— 副本：星陨遗迹（五关：小怪、首领、小怪、首领、首领） —— */
+const DUNGEON = {
+  ruins: { n: '星陨遗迹', lv: 10, stages: [
+    { n: '前厅', room: 'hall', mobs: [['zealot', -90, -120], ['zealot', 90, -120], ['acolyte', -150, -230], ['hpriest', 120, -250]], hpK: 3, dmgK: 1.5 },
+    { n: '掘墓人的营火', room: 'hall', boss: 'badger', mobs: [['badger', 0, -150]] },
+    { n: '晶廊', room: 'hall', mobs: [['shard', -110, -110], ['shard', 110, -110], ['shard', 0, -200], ['cboar', -40, -280], ['acolyte', 160, -270]], hpK: 3, dmgK: 1.5 },
+    { n: '兽栏', room: 'hall', boss: 'tusk', mobs: [['tusk', 0, -170]] },
+    { n: '封印大厅', room: 'seal', boss: 'golem', mobs: [['golem', 0, -70]] },
+  ] },
+};
