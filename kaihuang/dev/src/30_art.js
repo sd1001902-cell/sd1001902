@@ -154,3 +154,30 @@ function drawBeast(c, x, y, kind, o) {
   for (const g of legs) if (g.z < 0) drawLeg(g);
   if (sa >= -.15) { drawTail(); drawBody(); for (const g of legs) if (g.z >= 0) drawLeg(g); drawHead() } else { drawHead(); drawBody(); for (const g of legs) if (g.z >= 0) drawLeg(g); drawTail() }
 }
+
+/* —— 山海经的妖物和凶兽：画法在 28_dy.js（DY，从《山海荡妖录》搬来）。这里把妖物烤成四帧小图、对齐到脚底，加出手、挨打、倒下的样子；凶兽每帧现画 —— */
+const DYS = {}, DYB = {}, DY_SS = 3, DY_W = 64, DY_H = 60, DY_K = 1.5;
+function dyBox(cv, ss, W, H) { const w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 70) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y } if (x1 < x0) return [-10, -10, 20, 20]; return [x0 / ss - W / 2, y0 / ss - H / 2, (x1 - x0) / ss, (y1 - y0) / ss] }
+function dySprite(id) {
+  if (DYS[id]) return DYS[id]; const f = [];
+  for (let i = 0; i < 4; i++) { const cv = document.createElement('canvas'); cv.width = DY_W * DY_SS; cv.height = DY_H * DY_SS; const g = cv.getContext('2d'); g.translate(cv.width / 2, cv.height / 2); g.scale(DY_SS, DY_SS); DY.mon(g, id, i / 4 * (TAU / 10) + .01); f.push(cv) }
+  const fl = document.createElement('canvas'); fl.width = f[0].width; fl.height = f[0].height; { const g = fl.getContext('2d'); g.drawImage(f[0], 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,240,220,.7)'; g.fillRect(0, 0, fl.width, fl.height) }
+  return DYS[id] = { f, fl, bb: dyBox(f[0], DY_SS, DY_W, DY_H) };
+}
+/* o: { s, dir, t, walk, mv, act, at, hit, dead } */
+function drawDy(c, x, y, id, o) {
+  const S = dySprite(id), k = (o.s || 1) * DY_K, bb = S.bb, dir = o.dir || 1, at = o.at === undefined ? 9 : o.at;
+  const fr = o.hit ? S.fl : o.mv > .2 ? S.f[Math.floor((o.walk || 0) * 1.6) & 3] : S.f[Math.floor((o.t || 0) * 1.6 + id.length) & 1];
+  let lunge = 0, tip = 0; if (o.act && o.act !== 'die' && o.act !== 'stag' && o.act !== 'cast' && at < .34) { const p = at / .34; lunge = Math.sin(p * PI) * 9; tip = Math.sin(p * PI) * .16 }
+  if (o.act === 'cast' || o.act === 'raise') tip = -.1 + Math.sin((o.t || 0) * 18) * .03;      // 蓄力：身子往后压，微微发抖
+  c.save(); c.translate(x + lunge * dir * k, y); c.scale(dir * k, k); if (o.dead > 0) { c.globalAlpha *= 1 - o.dead * .55; c.scale(1 + o.dead * .1, 1 - o.dead * .6) } c.rotate(tip);
+  c.drawImage(fr, -DY_W / 2 - (bb[0] + bb[2] / 2), -DY_H / 2 - (bb[1] + bb[3]), DY_W, DY_H); c.restore();
+}
+function dyBossBox(id) { if (DYB[id]) return DYB[id]; const W = 190, H = 160, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.translate(W / 2, H / 2); DY.boss(g, id, 1.2); return DYB[id] = dyBox(cv, 1, W, H) }
+function drawDyBoss(c, x, y, id, o) {
+  const bb = dyBossBox(id), k = (o.s || 1) * DY_K, dir = o.dir || 1, at = o.at === undefined ? 9 : o.at; let lunge = 0, tip = 0;
+  if (o.act && o.act !== 'die' && o.act !== 'stag' && o.act !== 'cast' && o.act !== 'raise' && at < .4) { const p = at / .4; lunge = Math.sin(p * PI) * 12; tip = Math.sin(p * PI) * .1 }
+  if (o.act === 'cast' || o.act === 'raise' || o.act === 'charge') tip = -.07 + Math.sin((o.t || 0) * 16) * .025;
+  c.save(); c.translate(x + lunge * dir * k, y); c.scale(dir * k, k); if (o.dead > 0) { c.globalAlpha *= 1 - o.dead * .5; c.scale(1 + o.dead * .08, 1 - o.dead * .5) } c.rotate(tip);
+  c.translate(-(bb[0] + bb[2] / 2), -(bb[1] + bb[3])); DY.boss(c, id, o.t || 0, { flinch: o.hit ? 1 : 0 }); c.restore();
+}

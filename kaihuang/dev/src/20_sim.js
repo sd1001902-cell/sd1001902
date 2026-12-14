@@ -17,7 +17,7 @@ function clampB(G, u) {
 }
 function baseG(kind, seed, opts) {
   return { kind, tick: 0, t: 0, seed: seed >>> 0, rnd: mkRng(seed), units: [], byId: {}, party: [], proj: [], zones: [], fz: [], traps: [], ev: [], nid: 1, state: 'play', result: '', endIn: 0, opts: opts || {}, auto: !!(opts && opts.auto),
-    input: { mx: 0, my: 0, press: [], hold: [0, 0, 0, 0, 0, 0], target: 0, ftarget: -1, cycle: 0, pot: 0 }, bounds: { t: 'c', r: 500 }, pull: false, pullT: 0, castN: 0, intr: null, boss: null, tank: null, calm: 9, respawn: [], cleared: false, stageT: 0,
+    input: { mx: 0, my: 0, press: [], hold: [0, 0, 0, 0, 0, 0], target: 0, ftarget: -1, cycle: 0, pot: 0 }, bounds: { t: 'c', r: 500 }, pull: false, pullT: 0, castN: 0, intr: null, boss: null, tank: null, calm: 9, respawn: [], cleared: false, pillars: [], pads: [], beam: null, stageT: 0,
     st: { intr: 0, miss: 0, hitZone: 0, shock: 0, deaths: 0 } };
 }
 function mkUnit(G, o) {
@@ -57,6 +57,7 @@ function engage(G, e, p) {
 function dealDmg(G, src, tg, amt, o) {
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (tg.reset) return 0;
+  if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
@@ -98,7 +99,7 @@ function kill(G, u, src) {
 /* ---------- 地上的范围：圈、扇形、直线；己方的持续区域；猎人的兽夹 ---------- */
 function inZone(z, x, y, m) {
   const dx = x - z.x, dy = y - z.y, d = len2(dx, dy);
-  if (z.kind === 'circle') return d <= z.r + m;
+  if (z.kind === 'circle' || z.kind === 'soak') return d <= z.r + m;
   if (z.kind === 'line') { const c = dcos(z.a), s = dsin(z.a), al = dx * c + dy * s, pe = -dx * s + dy * c; return al >= -m && al <= z.len + m && Math.abs(pe) <= z.w / 2 + m }
   if (d > z.r + m) return false; if (d < 1) return true;
   return Math.abs(angDiff(z.a, datan2(dy, dx))) <= z.half + (m > 0 ? m / d : 0);
@@ -229,7 +230,11 @@ function spawnAdds(G, e, a) {
 }
 function mobCastDone(G, e, c) {
   const a = c.ab;
-  if (c.id === 'line') { const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
+  if (c.id === 'pcharge') {      // 冲出去：路上有柱子就撞在柱子上，晕、露破绽，柱子碎一阵子
+    const ox = e.x, oy = e.y, L = Math.max(0, c.len - e.r); e.x += dcos(c.ang) * L; e.y += dsin(c.ang) * L; clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy });
+    if (c.pil >= 0) { const p = G.pillars[c.pil]; p.t = 22; e.stun = a.stun; e.vulnT = a.stun; e.vulnK = a.vuln; e.swing = null; e.act = 'stag'; e.actT = 0; ev(G, { k: 'pillar', u: e.id, x: p.x, y: p.y }) }
+  }
+  else if (c.id === 'line') { const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
   else if (c.id === 'cast') {
     if (a.eff === 'bolt') { const t = G.byId[c.tid]; if (t && t.alive) addProj(G, e, t, 'vbolt', 560, { dmg: a.dmg * e.pow * e.dmgK }) }
     else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1 }); e.stacks++; e.dmgK *= 1.08 }
@@ -258,16 +263,99 @@ function mobAbil(G, e, ab, tg, reach) {
       if (a.eff === 'heal') { let need = false; for (const m of G.units) if (m.team === 1 && m.alive && m.hp < m.hpMax * .7) need = true; if (!need) { ab.t = 1.5; return false } }
       e.bc = { id: 'cast', n: a.n, t: 0, dur: a.cast, intr: a.intr ? 1 : 0, ab: a, tid: tg.id }; if (a.intr) setIntrDuty(G, e); e.act = 'cast'; break;
     case 'dot': { const pool = G.party.filter(p => p.alive && p.id !== e.target && !hasBuff(p, 'dot')); if (!pool.length) return false; const p = pool[Math.floor(G.rnd() * pool.length)]; addBuff(p, 'dot', a.t, { pct: a.pct, acc: 0 }); ev(G, { k: 'dot', t: p.id, n: a.n }); return true }
+    case 'fixate': {      // 追猎：隔一次必盯玩家一次（玩家是坦克就不盯）
+      const pool = G.party.filter(p => p.alive && p !== G.tank); if (!pool.length) return false; e.fixN = (e.fixN || 0) + 1;
+      let t = pool[Math.floor(G.rnd() * pool.length)]; if (e.fixN % 2 === 1 && P.alive && P !== G.tank) t = P;
+      e.fix = { id: t.id, t: a.t, a }; e.spd *= a.spdK; e.vulnT = a.t; e.vulnK = a.vuln; e.act = 'raise'; e.actT = 0; ev(G, { k: 'fixate', u: e.id, t: t.id, n: a.n }); return true;
+    }
+    case 'pcharge': {     // 冲撞：先瞄，瞄的时候线跟着人转；最后半秒锁死
+      let pool = G.party.filter(p => p.alive && p !== G.tank); if (!pool.length) pool = G.party.filter(p => p.alive); if (!pool.length) return false; e.pcN = (e.pcN || 0) + 1;
+      let t = pool[Math.floor(G.rnd() * pool.length)]; if (e.pcN % 2 === 1 && P.alive && P !== G.tank) t = P;
+      const ang = datan2(t.y - e.y, t.x - e.x); e.face = ang; e.bc = { id: 'pcharge', n: a.n, t: 0, dur: a.aim, intr: 0, hard: 1, ang, ab: a, tid: t.id, len: a.len, pil: -1 };
+      addZone(G, { kind: 'line', x: e.x, y: e.y, a: ang, len: a.len, w: a.w, t: a.aim, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n, stun: 1.5, pc: 1 }); e.act = 'charge'; e.actT = 0; ev(G, { k: 'pcharge', u: e.id, t: t.id, n: a.n }); return true;
+    }
+    case 'soak': {
+      const pool = G.party.filter(p => p.alive && p !== G.tank), t = pool.length ? pool[Math.floor(G.rnd() * pool.length)] : G.party.find(p => p.alive); if (!t) return false;
+      addZone(G, { kind: 'soak', x: t.x, y: t.y, r: a.r, t: a.delay, dmg: a.dmg * K, s: e.id, n: a.n }); e.act = 'raise'; e.actT = 0; ev(G, { k: 'soak', u: e.id, n: a.n }); return true;
+    }
+    case 'pads': {
+      const free = G.pads.filter(p => !(p.on > 0)); if (free.length < a.cnt) return false; const n = a.cnt + (e.hp < e.hpMax * .5 ? 1 : 0), lit = [];
+      for (let i = 0; i < n && free.length; i++) { const p = free.splice(Math.floor(G.rnd() * free.length), 1)[0]; p.on = p.dur = a.t; p.p = 0; p.need = a.need; p.pct = a.pct * e.dmgK; p.by = 0; p.me = 0; p.s = e.id; lit.push(p) }
+      if (P.alive && P !== G.tank) { let b = lit[0]; for (const p of lit) if (len2(p.x - P.x, p.y - P.y) < len2(b.x - P.x, b.y - P.y)) b = p; b.me = 1 }      // 离玩家最近的那块留给玩家
+      e.act = 'raise'; e.actT = 0; ev(G, { k: 'pads', u: e.id, n: a.n }); return true;
+    }
+    case 'beam': G.beam = { x: e.x, y: e.y, a: e.face, om: a.om * (G.rnd() < .5 ? 1 : -1), half: a.half, len: a.len, warm: a.warm, t: a.t, pct: a.pct * e.dmgK, acc: 0, s: e.id }; e.bc = { id: 'beam', n: a.n, t: 0, dur: a.warm + a.t, intr: 0, hard: 1, ab: a }; e.act = 'cast'; ev(G, { k: 'beam', u: e.id }); break;
     default: return false;
   }
   e.actT = 0; ev(G, { k: 'mcast', id: a.k, u: e.id, n: a.n, eff: a.eff || '', intr: a.intr ? 1 : 0 });
   return true;
 }
 function mobReset(G, e) {
-  e.combat = false; e.threat = {}; e.reset = true; e.bc = null; e.swing = null; e.target = 0; e.buffs.length = 0; e.sumI = 0; e.frz = 0; e.atkK = 1;
+  e.combat = false; e.threat = {}; e.reset = true; e.bc = null; e.swing = null; e.target = 0; e.buffs.length = 0; e.sumI = 0; e.frz = 0; e.atkK = 1; if (e.fix) { e.spd /= e.fix.a.spdK; e.fix = null } e.vulnT = 0; e.addsN = 0; e.guardK = 0; if (e.kind === 'boss') { G.beam = null; for (const p of G.pads) p.on = 0 }
   for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === e.id) G.zones.splice(i, 1);
   for (const ab of e.abil) ab.t = ab.a.first !== undefined ? ab.a.first : ab.a.cd ? ab.a.cd * .5 : 0;
   if (e.sumBy) kill(G, e, null);
+}
+/* ---------- 首领的机制（0.5）：追猎、帮手、冲撞撞柱、分摊、踩水晶、扫场光束、核心暴露 ---------- */
+function bossAdds(G, e, D) {      // 召出来的小怪还活着几只：活着时首领减伤（guard）；死光那一下露破绽（expose）
+  if (e.sumAb === undefined) e.sumAb = (D.abil || []).find(a => a.k === 'summon') || null; const sa = e.sumAb; if (!sa || !(sa.guard || sa.expose)) return;
+  let n = 0; for (const m of G.units) if (m.alive && m.sumBy === e.id) n++;
+  if (e.addsN > 0 && n === 0 && sa.expose) { e.vulnT = sa.expose; e.vulnK = sa.vuln; ev(G, { k: 'expose', u: e.id, t: sa.expose }) }
+  e.addsN = n; e.guardK = n > 0 && sa.guard ? sa.guard : 0;
+}
+function aimCharge(G, e, c) {     // 瞄准：线跟着人转；路上最近的那根柱子会把线截短（柱子后面是安全的）
+  const a = c.ab, t = G.byId[c.tid]; if (t && t.alive) { c.ang = datan2(t.y - e.y, t.x - e.x); e.face = c.ang }
+  const cs = dcos(c.ang), sn = dsin(c.ang); let L = a.len, pi = -1;
+  for (let i = 0; i < G.pillars.length; i++) { const p = G.pillars[i]; if (p.t > 0) continue; const dx = p.x - e.x, dy = p.y - e.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if (al > e.r && al < L && pe < p.r + a.w * .5 - 10) { L = al; pi = i } }
+  c.len = pi >= 0 ? L - 4 : a.len; c.pil = pi;
+  for (const z of G.zones) if (z.pc && z.s === e.id) { z.a = c.ang; z.len = c.len }
+}
+function soakHit(G, z) {
+  const src = G.byId[z.s] || null, ins = G.party.filter(u => u.alive && len2(u.x - z.x, u.y - z.y) <= z.r + 6); ev(G, { k: 'soaked', n: ins.length, x: z.x, y: z.y, r: z.r });
+  if (ins.length) for (const u of ins) dealDmg(G, src, u, z.dmg / ins.length, { raw: 1 }); else for (const u of G.party) if (u.alive) dealDmg(G, src, u, z.dmg * .5, { raw: 1 });
+}
+function mechTick(G, dt) {
+  for (const p of G.pillars) if (p.t > 0) p.t -= dt;
+  const P = G.player;
+  for (const p of G.pads) if (p.on > 0) {
+    // 派人去踩：电脑队友里挑最近的（治疗尽量不派）；开着自动时玩家也算。手动时留给玩家的那块先等 3.5 秒，玩家没去再派电脑
+    const by = G.byId[p.by];
+    if ((!by || !by.alive) && !(p.me && !G.auto && p.dur - p.on < 3.5 && P.alive && p.p <= 0)) {
+      let best = null, bd = 1e9; for (const q of G.party) if (q.alive && q !== G.tank && (q.kind === 'bot' || G.auto) && !G.pads.some(o => o !== p && o.on > 0 && o.by === q.id)) { const d = len2(q.x - p.x, q.y - p.y) + (CLS[q.cls].role === 'heal' ? 170 : 0); if (d < bd) { bd = d; best = q } }
+      p.by = best ? best.id : 0;
+    }
+    let st = false; for (const u of G.party) if (u.alive && len2(u.x - p.x, u.y - p.y) <= p.r) { st = true; break }
+    if (st) { p.p += dt; if (p.p >= p.need) { p.on = 0; p.by = 0; ev(G, { k: 'padOk', i: p.i, x: p.x, y: p.y }); continue } }
+    p.on -= dt; if (p.on <= 0) { p.on = 0; p.by = 0; const src = G.byId[p.s] || null; ev(G, { k: 'padBoom', i: p.i, x: p.x, y: p.y }); for (const u of G.party) if (u.alive) dealDmg(G, src, u, u.hpMax * p.pct, { raw: 1 }) }
+  }
+  const b = G.beam; if (b) {
+    const src = G.byId[b.s]; if (!src || !src.alive || G.state !== 'play') G.beam = null; else if (b.warm > 0) b.warm -= dt;
+    else { b.a += b.om * dt; b.t -= dt; b.acc += dt;
+      if (b.acc >= .3) { b.acc -= .3; for (const u of G.party) if (u.alive) { const d = len2(u.x - b.x, u.y - b.y); if (d < b.len && d > 24 && Math.abs(angDiff(b.a, datan2(u.y - b.y, u.x - b.x))) < b.half + u.r / Math.max(70, d)) { dealDmg(G, src, u, u.hpMax * b.pct, { raw: 1 }); ev(G, { k: 'beamHit', t: u.id }) } } }
+      if (b.t <= 0) G.beam = null }
+  }
+}
+/* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
+function mechDuty(G, u) {
+  const b = G.beam;
+  if (b) { const d = len2(u.x - b.x, u.y - b.y), ua = datan2(u.y - b.y, u.x - b.x), sg = b.om > 0 ? 1 : -1, rel = angDiff(b.a, ua) * sg;      // 我在光前面多少弧度（顺着它转的方向）
+    if (rel > -.05 && rel < 1.25 && d < b.len + 40) { const na = ua + sg * .55, r = clamp(d, 130, 220); moveTo(u, b.x + dcos(na) * r, b.y + dsin(na) * r, 3); return 1 } }
+  for (const e of G.units) if (e.team === 1 && e.alive) {
+    if (e.bc && e.bc.id === 'pcharge' && e.bc.tid === u.id) {      // 冲撞瞄着我：躲到离我最近的柱子背后
+      let best = null, bd = 1e9; for (const p of G.pillars) if (p.t <= 0) { const d = len2(p.x - u.x, p.y - u.y); if (d < bd) { bd = d; best = p } }
+      if (best) { const dx = best.x - e.x, dy = best.y - e.y, l = len2(dx, dy) || 1; return moveTo(u, best.x + dx / l * (best.r + 30), best.y + dy / l * (best.r + 30), 5) ? 2 : 1 }
+    }
+    if (e.fix && e.fix.id === u.id) {      // 被追：背着它跑，快到墙了就贴着墙切过去
+      const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1, B = G.bounds, lim = (B.t === 'c' ? B.r : Math.min(B.w, B.h) / 2) - 110, cd = len2(u.x, u.y) || 1; let vx = dx / d, vy = dy / d;
+      if (cd > lim) { const tx = -u.y / cd, ty = u.x / cd, sg = tx * vx + ty * vy >= 0 ? 1 : -1; vx = tx * sg - u.x / cd * .6; vy = ty * sg - u.y / cd * .6 }
+      const l = len2(vx, vy) || 1; u.mx = vx / l; u.my = vy / l; return 1;
+    }
+  }
+  if (u !== G.tank) {
+    for (const z of G.zones) if (z.kind === 'soak') { if (len2(u.x - z.x, u.y - z.y) > z.r * .5) { moveTo(u, z.x + (u.id % 3 - 1) * 24, z.y + (u.id % 2 ? 18 : -18), 5); return 1 } return 2 }
+    for (const p of G.pads) if (p.on > 0 && p.by === u.id) { if (len2(u.x - p.x, u.y - p.y) > p.r * .45) { moveTo(u, p.x, p.y, 5); return 1 } return 2 }
+  }
+  return 0;
 }
 function mobAI(G, e, dt) {
   const D = e.def; e.mx = e.my = 0;
@@ -286,11 +374,13 @@ function mobAI(G, e, dt) {
     return;
   }
   if (!e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
-  if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, D.dmg, { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
+  if (e.vulnT > 0) e.vulnT -= dt; if (D.boss) bossAdds(G, e, D);
+  if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, D.dmg * (e.fix && e.fix.id === t.id ? e.fix.a.hitK : 1), { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
   if (e.stun > 0) return;
-  const tg = pickTarget(G, e); if (!tg) { mobReset(G, e); return }
+  let tg = pickTarget(G, e); if (!tg) { mobReset(G, e); return }
+  if (e.fix) { e.fix.t -= dt; const f = G.byId[e.fix.id]; if (e.fix.t <= 0 || !f || !f.alive) { e.spd /= e.fix.a.spdK; e.fix = null } else tg = f }
   if (G.kind === 'field' && len2(e.x - e.hx, e.y - e.hy) > 620) { mobReset(G, e); return }
-  if (e.bc) { const c = e.bc; c.t += dt; if (c.t >= c.dur) { e.bc = null; mobCastDone(G, e, c) } return }
+  if (e.bc) { const c = e.bc; c.t += dt; if (c.id === 'pcharge' && c.t < c.dur - .45) aimCharge(G, e, c); if (c.t >= c.dur) { e.bc = null; mobCastDone(G, e, c) } return }
   const dx = tg.x - e.x, dy = tg.y - e.y, d = len2(dx, dy), want = datan2(dy, dx), tr = D.boss ? 2.6 : 7;
   e.face += clamp(angDiff(e.face, want), -tr * dt, tr * dt);
   // 血量到线：召小怪、发狂
@@ -424,7 +514,8 @@ function botAI(G, u, dt) {
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
     return;
   }
-  let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
+  if (G.kind === 'dungeon') { const md = mechDuty(G, u); if (md) { ai.goal = null; ai.dz = 0; if (md === 1 && u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, md === 2); return } }
+  let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
   if (dz && !(u === G.tank && dz.kind === 'cone')) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
     ai.react -= dt;
@@ -549,9 +640,11 @@ function tickG(G) {
       if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
+  if (G.kind === 'dungeon') mechTick(G, dt);
   // 地上的范围到点就炸
   for (let i = G.zones.length - 1; i >= 0; i--) {
     const z = G.zones[i]; z.t -= dt; if (z.t > 0) continue;
+    if (z.kind === 'soak') { G.zones.splice(i, 1); soakHit(G, z); if (G.state !== 'play') break; continue }
     G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
       // 坠星：吃一个留「灼伤」30 秒，带着灼伤再吃一个伤害翻倍——失误一次能救回来，连着失误就倒
@@ -613,6 +706,7 @@ function newDungeon(ps, id, seed, opts) {
 }
 function nextStage(G) {
   G.stageI++; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: 1160, h: 800 };
+  G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
   for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
   G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.pull = false; G.cleared = false; G.boss = null; G.intr = null; G.state = 'play'; G.stageT = G.t; G.calm = 9;
   const sy = S.room === 'seal' ? 250 : 230, pos = [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];

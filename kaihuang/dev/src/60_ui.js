@@ -24,7 +24,9 @@ function paintMob(cv, id) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, art = MOB[id].art, k = art[0]; c.clearRect(0, 0, W, H); LIGHTS.length = 0;
   const g = c.createRadialGradient(W / 2, H * .6, 4, W / 2, H * .6, H * .8); g.addColorStop(0, 'rgba(84,70,56,.85)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(W / 2, H * .86, W * .3, H * .07, 0, 0, TAU); c.fill();
-  if (k === 'beast') drawBeast(c, W * .47, H * .84, art[1], { s: Math.min(W / 60, H / 46), a: .42, t: 1, walk: .6, mv: 0 });
+  if (k === 'dy') { const bb = dySprite(art[1]).bb, u = Math.min(W * .78 / bb[2], H * .7 / bb[3]) / DY_K; drawDy(c, W / 2, H * .86, art[1], { s: u, dir: 1, t: 1 }) }
+  else if (k === 'dyb') { const bb = dyBossBox(art[1]), u = Math.min(W * .84 / bb[2], H * .74 / bb[3]) / DY_K; drawDyBoss(c, W / 2, H * .88, art[1], { s: u, dir: 1, t: 1.2 }) }
+  else if (k === 'beast') drawBeast(c, W * .47, H * .84, art[1], { s: Math.min(W / 60, H / 46), a: .42, t: 1, walk: .6, mv: 0 });
   else if (k === 'shard') drawShard(c, W / 2, H * .86, { s: Math.min(W / 46, H / 50), t: 1, idx: 1 });
   else if (k === 'golem') drawGolem(c, W / 2, H * .94, { s: H * .9 / 165, a: PI / 2 - .3, t: 1, act: '', at: 9 });
   else { const L = LOOK[art[1]], u = Math.min(H * .8 / (FIG.height(L.B) + FIG.top(L) - L.B.hd), W / 44); FIG.draw(c, W / 2 - 2 * u, H * .88, L, { t: 1, s: u, dir: 1, noShadow: 1 }) }
@@ -217,7 +219,7 @@ function showTut(kind, done) {
   // 一格一张图，下面只留一句话；点哪格，底下才出那一格的细说明
   const C = CLS[CH.cls], rows = kind === 'dg' ? [
     ['five', '五人', '四个电脑队友', '你加四个电脑队友：一个坦克、一个治疗、三个输出。你的位置按你的职业来。'],
-    ['zone', '红圈', '圈满前走出去', '地上的红色范围到点就炸，圈满之前走出去。连吃两个基本就倒了。'],
+    ['zone', '红圈', '圈满前走出去', '地上的红色范围到点就炸，圈满之前走出去。首领各有各的招：金圈要大家站进去，被盯上要跑，被瞄着躲柱子，水晶要踩——出招时屏幕中间有大字告诉你。'],
     C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
     ['dice', '掷点', '点大的拿装备', '首领倒了会掉蓝装，用得上的人掷点，点数大的拿走。没掷到，下次你的点数 +10。'],
     ['skull', '团灭', '从这一关重来', '全倒了可以从这一关重来，不用从头打。'],

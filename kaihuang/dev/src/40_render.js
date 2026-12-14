@@ -78,7 +78,7 @@ function drainEvents(G) {
     } break;
     case 'intr': { const b = G.byId[e.t]; sfx('intr', 1); if (b) { ftext(b.x, b.y, utop(b) + 14, '打断！', '#ffffff', b.kind === 'boss' ? 22 : 15, { life: 1.2, vx: 0 }); burst(b.x, b.y, uz(b), 14, 'white', 150, 5, .35, 0) } if (e.by === me && b && b.kind === 'boss') banner('断得好', '#ffd766', 1.2); else if (FX.banner && b && b.kind === 'boss') FX.banner.life = Math.min(FX.banner.life, FX.banner.t + .35) } break;
     case 'shock': { const u = G.byId[e.u]; sfx('shock', 1); FX.flash = .5; FX.flashC = '150,190,255'; FX.shake = 7; if (u) ring(u.x, u.y, 40, 640, .7, '150,200,255', 10); banner('震荡放出来了——全队掉血，首领变强', '#ff8a70', 2.4) } break;
-    case 'adds': { const u = G.byId[e.by]; if (u && u.kind === 'boss') banner(role === 'tank' ? '小怪出来了——把它们拉住' : role === 'heal' ? '小怪出来了——盯紧被咬的队友' : '小怪出来了——先杀小怪', '#9fd8ff', 3); sfx('roar', .6); for (const a of G.units) if (a.sumBy === e.by && a.alive) burst(a.x, a.y, 10, 12, u && u.mob === 'golem' ? 'cyan' : 'rgba(130,120,104,.75)', 120, 6, .5, 80) } break;
+    case 'adds': { const u = G.byId[e.by]; if (u && u.kind === 'boss') banner(u.def.abil.some(a => a.guard) ? '帮手活着它打不动——先杀小的！' : role === 'tank' ? '小怪出来了——把它们拉住' : role === 'heal' ? '小怪出来了——盯紧被咬的队友' : '小怪出来了——先杀小怪', '#9fd8ff', 3); sfx('roar', .6); for (const a of G.units) if (a.sumBy === e.by && a.alive) burst(a.x, a.y, 10, 12, u && u.mob === 'golem' ? 'cyan' : 'rgba(130,120,104,.75)', 120, 6, .5, 80) } break;
     case 'dot': if (e.t === me) toast(P.cls === 'priest' ? '你中了「' + e.n + '」，按净化' : G.party.length > 1 ? '你中了「' + e.n + '」，牧师会净化' : '你中了「' + e.n + '」', 'dot'); else if (P.cls === 'priest') toast('有人中了「' + e.n + '」，按净化', 'dot'); break;
     case 'frenzy': { const u = G.byId[e.u]; if (u) { ftext(u.x, u.y, utop(u) + 10, '发狂', '#ff7050', 14, { vx: 0 }); sfx('growl', .8) } } break;
     case 'die': {
@@ -87,6 +87,16 @@ function drainEvents(G) {
       else if (u.team === 1) { if (u.def.art[0] === 'shard') { burst(u.x, u.y, 14, 16, 'cyan', 160, 6, .5, 90); sfx('ice', .7) } else sfx('die', .45) }
       else { sfx('die', 1); if (u === P) banner('你倒下了', '#ff5a48', 3); else toast(u.name + '（' + clsN(u.cls, u.fac) + '）倒下了') }
     } break;
+    case 'fixate': { const me = e.t === P.id, f = G.byId[e.t]; banner(me ? '它盯上你了——绕着跑，别让它追上！' : '它在追' + (f ? f.name : '队友') + '——趁现在打它！', me ? '#ff5a48' : '#ffd766', 3); sfx('growl', .9) } break;
+    case 'pcharge': { const me = e.t === P.id; banner(me ? '它瞄着你——躲到柱子后面！' : '它要冲了——别站在线上', me ? '#ff5a48' : '#ffb040', 2.6); sfx('growl', .9) } break;
+    case 'pillar': banner('撞在柱子上了——晕 5 秒，全力打！', '#ffd766', 3); sfx('roar', .8); break;
+    case 'soak': banner('金圈：大家站进去，一起分摊！', '#ffd766', 3); sfx('warn', .8); break;
+    case 'soaked': if (!e.n) banner('没人站进金圈，全队都挨了一下', '#ff5a48', 2.4); break;
+    case 'pads': banner(G.pads.some(p => p.on > 0 && p.me) && !G.auto ? '水晶亮了——写着「你来踩」的那块归你！' : '水晶亮了——站上去踩灭它！', '#8fe2ff', 3.2); sfx('warn', .8); break;
+    case 'padOk': sfx('quest', .5); break;
+    case 'padBoom': banner('有水晶没踩灭，炸了！', '#ff5a48', 2.4); sfx('roar', .8); break;
+    case 'beam': banner('光束要转了——赶在它前面跑！', '#8fe2ff', 3.2); sfx('warn', .9); break;
+    case 'expose': banner('核心露出来了——全力打！', '#ffd766', 3.2); sfx('levelup', .6); break;
     case 'enrage': banner('首领狂暴了！', '#ff5a48', 3); sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
@@ -98,7 +108,7 @@ function zonePath(c, z, k) {
   const [X, Y] = W2S(z.x, z.y), Z = VIEW.z; c.beginPath();
   if (z.kind === 'line') { const ca = Math.cos(z.a), sa = Math.sin(z.a), L = z.len * k, w = z.w / 2, pt = (al, pe) => [X + (al * ca - pe * sa) * Z, Y + (al * sa + pe * ca) * Z * KY], p = [pt(0, -w), pt(L, -w), pt(L, w), pt(0, w)]; c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < 4; i++) c.lineTo(p[i][0], p[i][1]); c.closePath(); return }
   const rx = z.r * Z * k, ry = rx * KY;
-  if (z.kind === 'circle') c.ellipse(X, Y, rx, ry, 0, 0, TAU); else { c.moveTo(X, Y); c.ellipse(X, Y, rx, ry, 0, z.a - z.half, z.a + z.half); c.closePath() }
+  if (z.kind === 'circle' || z.kind === 'soak') c.ellipse(X, Y, rx, ry, 0, 0, TAU); else { c.moveTo(X, Y); c.ellipse(X, Y, rx, ry, 0, z.a - z.half, z.a + z.half); c.closePath() }
 }
 function drawFlame(c, X, Y, s, t, ph) {
   c.globalCompositeOperation = 'lighter';
@@ -116,7 +126,9 @@ function drawUnit(c, G, u, al, t, dt) {
     const art = u.def.art, k = art[0], jx = hit ? (Math.random() - .5) * 1.5 : 0;
     if (k === 'golem') { drawGolem(c, X + jx, Y, { s: Z, a: r.a, t, act: u.act, at, mv: r.mv, walk: u.walk, bc: u.bc, dead: r.dead, enr: u.enr, wind: 1.4 }); if (u.bc && u.bc.id === 'cast' && !FX.low) { const a = Math.random() * TAU, d = 110 + Math.random() * 60; part({ x: wx + Math.cos(a) * d, y: wy + Math.sin(a) * d, z: 40 + Math.random() * 90, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.6, life: .55, r: 5, c: 'violet' }) } return }
     if (r.dead >= 1) return; c.globalAlpha = 1 - r.dead;
-    if (k === 'shard') drawShard(c, X + jx, Y, { s: Z * (art[1] || 1), t, mv: r.mv, walk: u.walk, idx: u.id, stun: u.stun > 0 });
+    if (k === 'dy') drawDy(c, X + jx, Y, art[1], { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead });
+    else if (k === 'dyb') drawDyBoss(c, X + jx, Y, art[1], { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead });
+    else if (k === 'shard') drawShard(c, X + jx, Y, { s: Z * (art[1] || 1), t, mv: r.mv, walk: u.walk, idx: u.id, stun: u.stun > 0 });
     else if (k === 'beast') { const sc = Z * (art[2] || 1); if (r.dead > 0) { c.save(); c.translate(X, Y); c.scale(1, 1 - r.dead * .5); drawBeast(c, 0, 0, art[1], { s: sc, a: r.a, t: 0, walk: u.walk, mv: 0, act: 'stag', at: .6 }); c.restore() } else drawBeast(c, X + jx, Y, art[1], { s: sc, a: r.a, t, walk: u.walk, mv: r.mv, act: u.act, at, wind: u.bc ? u.bc.dur : u.wind || 1.2, idx: u.id }) }
     else {
       const sc = Z * (art[2] || 1), L = LOOK[art[1]]; let a = r.a; if (u.act === 'spin' && u.wind && at > u.wind && at < u.wind + .5) a += (at - u.wind) * 26;
@@ -167,10 +179,18 @@ function render(G, al) {
   // 己方铺在地上的：圣骑士的灼地、猎人的箭雨和冰夹
   for (const f of G.fz) { const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7); c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
   for (const tr of G.traps) { const [X, Y] = W2S(tr.x, tr.y); c.strokeStyle = 'rgba(160,225,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y, 15 * Z, 15 * Z * KY, 0, 0, TAU); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.moveTo(X + Math.cos(a) * 9 * Z, Y + Math.sin(a) * 9 * Z * KY); c.lineTo(X + Math.cos(a) * 15 * Z, Y + Math.sin(a) * 15 * Z * KY - 4) } c.stroke(); LIGHTS.push({ x: X, y: Y, r: 22 * Z, c: 'ice', a: .5 }) }
+  if (G.kind === 'dungeon') drawMech(c, G, t);
   // 地上的危险区：全场最显眼的红
   let inDanger = false;
   for (const z of G.zones) {
-    const p = 1 - z.t / z.dur, pulse = .5 + .5 * Math.sin(t * 14), hot = p > .72 ? 1 : 0; if (P.alive && inZone(z, pxw, pyw, 0)) inDanger = true;
+    const p = 1 - z.t / z.dur, pulse = .5 + .5 * Math.sin(t * 14), hot = p > .72 ? 1 : 0;
+    if (z.kind === 'soak') {      // 分摊：金圈，要人站进来
+      const [X, Y] = W2S(z.x, z.y), n = G.party.filter(u => u.alive && len2(u.x - z.x, u.y - z.y) <= z.r + 6).length;
+      zonePath(c, z, 1); c.fillStyle = 'rgba(255,200,60,' + (.16 + .06 * pulse) + ')'; c.fill(); zonePath(c, z, Math.max(.05, p)); c.fillStyle = 'rgba(255,214,102,.26)'; c.fill();
+      zonePath(c, z, 1); c.strokeStyle = 'rgba(255,224,130,.98)'; c.lineWidth = 2.6 + hot * pulse * 1.4; c.setLineDash([10, 6]); c.stroke(); c.setLineDash([]);
+      txt(c, '分摊 · 站进来', X, Y - 4, '700 13px ' + FONT, '#ffe9a8', 'center', 3); txt(c, n + ' 人在圈里', X, Y + 12, '11px ' + FONT, n >= 3 ? '#9fe08a' : '#ffb090', 'center', 3); continue;
+    }
+    if (P.alive && inZone(z, pxw, pyw, 0)) inDanger = true;
     zonePath(c, z, 1); c.fillStyle = 'rgba(215,36,20,' + (.2 + .07 * pulse + hot * .1) + ')'; c.fill();
     zonePath(c, z, Math.max(.05, p)); c.fillStyle = 'rgba(255,84,40,' + (.3 + hot * .14) + ')'; c.fill();
     zonePath(c, z, 1); c.strokeStyle = 'rgba(255,' + (120 + hot * 90) + ',70,.96)'; c.lineWidth = 2.4 + hot * pulse * 1.4; c.stroke();
@@ -186,7 +206,7 @@ function render(G, al) {
   const ft = G.byId[P.ftarget]; if (ft && ft.alive && ft !== P) { const [X, Y] = W2S(lerp(ft.px, ft.x, al), lerp(ft.py, ft.y, al)), rr = (ft.r + 8) * Z; c.strokeStyle = 'rgba(127,224,138,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
   if (P.alive) { const [X, Y] = W2S(pxw, pyw), rr = (P.r + 7) * Z, col = inDanger ? '255,70,50' : '255,214,120', pu = inDanger ? .5 + .5 * Math.sin(t * 18) : 0; c.fillStyle = 'rgba(' + col + ',' + (.14 + pu * .2) + ')'; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(' + col + ',.98)'; c.lineWidth = 2.2 + pu * 1.5; c.stroke(); for (const u of G.party) if (hasBuff(u, 'burn') && u.alive) { const [x2, y2] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)); c.strokeStyle = 'rgba(255,150,60,.7)'; c.lineWidth = 1.4; c.setLineDash([3, 4]); c.beginPath(); c.ellipse(x2, y2, (u.r + 2) * Z, (u.r + 2) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } }
   // 按远近排着画：景物、人、怪、飞行物
-  for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.proj) list.push([p.y + 4, 2, p]);
+  for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) list.push([p.y, 5, p]); for (const p of G.proj) list.push([p.y + 4, 2, p]);
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
     if (k === 0) {
@@ -197,6 +217,7 @@ function render(G, al) {
       else if (o.k === 'totem') LIGHTS.push({ x: X, y: Y - 58 * Z, r: 44 * Z, c: 'cyan', a: .4 + Math.sin(t * 2 + o.ph) * .12 });
       else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cyan', a: .5 + Math.sin(t * 1.6) * .1 }); if (!FX.low && Math.random() < dt * 8) part({ x: o.x + (Math.random() - .5) * 80, y: o.y + 4, z: 10 + Math.random() * 70, vz: 30, life: 1.2, r: 3, c: 'cyan' }) }
     } else if (k === 1) drawUnit(c, G, o, al, t, dt);
+    else if (k === 5) drawPillar(c, o, t);
     else if (k === 3) { const [X, Y] = W2S(o.x, o.y); drawHuman(c, X, Y, o.L, { s: Z, a: o.face, walk: 0, mv: 0, t: t + o.ph, act: '' }) }
     else if (k === 4) { const [X, Y] = W2S(o.x, o.y), sp = spr('relic', () => bakeRelic(2)); c.drawImage(sp.cv, X - sp.ax * Z, Y - sp.ay * Z, sp.w * Z, sp.h * Z); LIGHTS.push({ x: X, y: Y - 12 * Z, r: (30 + Math.sin(t * 3 + o.x) * 6) * Z, c: 'gold', a: .7 }); if (Math.random() < dt * 4) part({ x: o.x + (Math.random() - .5) * 14, y: o.y, z: 6, vz: 40, life: .8, r: 2.5, c: 'gold' }) }
     else {
@@ -211,6 +232,7 @@ function render(G, al) {
     }
   }
   // 自己站到大个子身后被挡住了：再描一遍自己，不然找不到人
+  if (G.kind === 'dungeon') drawMechTop(c, G, t);
   if (P.alive && B && B.alive && B.r > 30 && pyw < B.y && B.y - pyw < B.r * 5 && Math.abs(pxw - B.x) < B.r * 1.8) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .62; drawHuman(c, X, Y, heroLook(P), { s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: P.actT }); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,214,120,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
   for (let i = FX.beams.length - 1; i >= 0; i--) { const b = FX.beams[i]; b.t += dt; if (b.t >= b.life) { FX.beams.splice(i, 1); continue } const k = 1 - b.t / b.life, p0 = W2S(b.a[0], b.a[1]), p1 = W2S(b.b[0], b.b[1]); c.strokeStyle = 'rgba(' + b.col + ',' + k * .8 + ')'; c.lineWidth = 3 * k + 1; c.beginPath(); c.moveTo(p0[0], p0[1] - b.a[2] * Z); c.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 70 * Z, p1[0], p1[1] - b.b[2] * Z); c.stroke() }
   // 光
@@ -250,3 +272,50 @@ function render(G, al) {
   if (RS.size > 400) for (const id of RS.keys()) if (!G.byId[id]) RS.delete(id);
 }
 function bakeVignette() { VIG = mkCv(256, 128); const g = VIG.getContext('2d'), gr = g.createRadialGradient(128, 60, 30, 128, 64, 150); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.55, 'rgba(0,0,0,.12)'); gr.addColorStop(1, 'rgba(0,0,0,.72)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128) }
+
+/* —— 首领机制的画面（0.5）：柱子、水晶、光束；头顶的记号（被追、被瞄、有帮手、破绽） —— */
+function drawPillar(c, p, t) {
+  const [X, Y] = W2S(p.x, p.y), Z = VIEW.z, r = p.r * Z;
+  if (p.t > 0) {      // 撞碎了：一堆石块，过一阵子重新立起来
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(X, Y, r * 1.2, r * .5, 0, 0, TAU); c.fill();
+    for (let i = 0; i < 5; i++) { const a = i * 1.3 + p.x, x = X + Math.cos(a) * r * .7, y = Y + Math.sin(a) * r * .3; c.fillStyle = i % 2 ? '#5a554c' : '#484440'; c.beginPath(); c.moveTo(x - 7 * Z, y); c.lineTo(x - 2 * Z, y - 9 * Z); c.lineTo(x + 6 * Z, y - 5 * Z); c.lineTo(x + 7 * Z, y); c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 1; c.stroke() }
+    return;
+  }
+  const h = 92 * Z; c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(X, Y + 2, r * 1.25, r * .5, 0, 0, TAU); c.fill();
+  const g = c.createLinearGradient(X - r, 0, X + r, 0); g.addColorStop(0, '#3e3a34'); g.addColorStop(.45, '#8a8272'); g.addColorStop(1, '#4a463e');
+  c.fillStyle = g; c.strokeStyle = '#17110d'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(X - r * .8, Y); c.lineTo(X - r * .8, Y - h); c.lineTo(X + r * .8, Y - h); c.lineTo(X + r * .8, Y); c.ellipse(X, Y, r * .8, r * .32, 0, 0, PI); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = 1; for (const k of [-.4, 0, .4]) { c.beginPath(); c.moveTo(X + r * k, Y + (k ? 2 : 6) * Z); c.lineTo(X + r * k, Y - h); c.stroke() }
+  c.strokeStyle = '#17110d'; c.lineWidth = 1.4; c.fillStyle = '#6e685c'; c.beginPath(); c.ellipse(X, Y - h, r, r * .4, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#857e6e'; c.beginPath(); c.ellipse(X, Y - h - 3 * Z, r * .8, r * .3, 0, 0, TAU); c.fill();
+}
+function drawMech(c, G, t) {
+  const Z = VIEW.z;
+  for (const p of G.pads) {
+    const [X, Y] = W2S(p.x, p.y), r = p.r * Z, on = p.on > 0;
+    c.lineWidth = on ? 2.4 : 1.2; c.strokeStyle = on ? 'rgba(120,225,255,' + (.75 + .25 * Math.sin(t * 8)) + ')' : 'rgba(120,160,180,.22)'; c.beginPath(); c.ellipse(X, Y, r, r * KY, 0, 0, TAU); c.stroke();
+    c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + (on ? t * .8 : 0), x = X + Math.cos(a) * r * .62, y = Y + Math.sin(a) * r * .62 * KY; i ? c.lineTo(x, y) : c.moveTo(x, y) } c.closePath(); c.stroke();
+    if (!on) continue;
+    c.fillStyle = 'rgba(90,200,255,.16)'; c.beginPath(); c.ellipse(X, Y, r, r * KY, 0, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: r * 2.2, c: 'cyan', a: .5 + .2 * Math.sin(t * 8) });
+    c.strokeStyle = '#ffd766'; c.lineWidth = 4; c.beginPath(); c.ellipse(X, Y, r * .8, r * .8 * KY, 0, -PI / 2, -PI / 2 + TAU * Math.min(1, p.p / p.need)); c.stroke();           // 踩了多少（金）
+    c.strokeStyle = 'rgba(255,90,60,.9)'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(X, Y, r * 1.18, r * 1.18 * KY, 0, -PI / 2, -PI / 2 + TAU * (p.on / p.dur)); c.stroke();      // 还剩多久（红）
+    const mine = p.me && !G.auto; txt(c, mine ? '你来踩' : '踩灭它', X, Y - r * KY - 9, '700 ' + (mine ? 14 : 12) + 'px ' + FONT, mine ? '#ffd766' : '#bfeeff', 'center', 3); txt(c, Math.ceil(p.on) + '', X, Y + 5, '700 15px ' + FONTN, '#fff', 'center', 3);
+  }
+  const b = G.beam; if (b) {
+    const [X, Y] = W2S(b.x, b.y), L = b.len * Z, ex = X + Math.cos(b.a) * L, ey = Y + Math.sin(b.a) * L * KY, a1 = b.a + (b.om > 0 ? 1 : -1);
+    c.fillStyle = 'rgba(255,90,50,' + (b.warm > 0 ? .1 + .05 * Math.sin(t * 14) : .09) + ')'; c.beginPath(); c.moveTo(X, Y); c.ellipse(X, Y, L, L * KY, 0, Math.min(b.a, a1), Math.max(b.a, a1)); c.closePath(); c.fill();      // 光马上要扫到的那一片
+    if (b.warm > 0) { c.setLineDash([9, 7]); c.strokeStyle = 'rgba(255,130,90,' + (.6 + .4 * Math.sin(t * 16)) + ')'; c.lineWidth = 3; c.beginPath(); c.moveTo(X, Y); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]) }
+    else { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; for (const [w, col] of [[30, 'rgba(70,170,255,.22)'], [13, 'rgba(140,220,255,.6)'], [4.5, 'rgba(255,255,255,.95)']]) { c.strokeStyle = col; c.lineWidth = w * Z; c.beginPath(); c.moveTo(X, Y); c.lineTo(ex, ey); c.stroke() } c.restore(); LIGHTS.push({ x: (X + ex) / 2, y: (Y + ey) / 2, r: 120 * Z, c: 'cyan', a: .5 }) }
+    for (let i = 0; i < 3; i++) { const a = b.a + (b.om > 0 ? 1 : -1) * (.22 + i * .2), ax = X + Math.cos(a) * L * .55, ay = Y + Math.sin(a) * L * .55 * KY, ta = Math.atan2(Math.cos(a) * KY * (b.om > 0 ? 1 : -1), -Math.sin(a) * (b.om > 0 ? 1 : -1)); c.save(); c.translate(ax, ay); c.rotate(ta); c.fillStyle = 'rgba(255,170,120,' + (.75 - i * .2) + ')'; c.beginPath(); c.moveTo(9, 0); c.lineTo(-5, 7); c.lineTo(-1, 0); c.lineTo(-5, -7); c.closePath(); c.fill(); c.restore() }      // 往哪边转
+  }
+}
+function drawMechTop(c, G, t) {
+  const Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9);
+  const mark = (u, s, col) => { const [X, Y] = W2S(u.x, u.y), y = Y - (uz(u) + 86) * Z - pu * 3; c.fillStyle = col; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(X, y + 13); c.lineTo(X - 9, y); c.lineTo(X + 9, y); c.closePath(); c.fill(); c.stroke(); txt(c, s, X, y - 5, '700 13px ' + FONT, col, 'center', 3) };
+  for (const e of G.units) if (e.team === 1 && e.alive) {
+    const [X, Y] = W2S(e.x, e.y);
+    if (e.fix) { const f = G.byId[e.fix.id]; if (f && f.alive) { const [X1, Y1] = W2S(f.x, f.y); c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,70,50,.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X, Y - 20 * Z); c.lineTo(X1, Y1 - 20 * Z); c.stroke(); c.setLineDash([]); mark(f, f === G.player ? '盯上你了 · 跑' : '被追', '#ff5a48') } }
+    if (e.bc && e.bc.id === 'pcharge') { const f = G.byId[e.bc.tid]; if (f && f.alive) mark(f, f === G.player ? '瞄着你 · 躲柱子' : '被瞄', '#ffb040') }
+    if (e.kind !== 'boss') continue;
+    if (e.guardK > 0) { c.strokeStyle = 'rgba(120,190,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 30 * Z, (e.r + 44) * Z, (e.r + 56) * Z, 0, 0, TAU); c.stroke(); txt(c, '帮手活着 · 打不动', X, Y - (e.r * 2 + 96) * Z, '700 12px ' + FONT, '#9fd0ff', 'center', 3) }
+    if (e.vulnT > 0) { c.strokeStyle = 'rgba(255,214,102,' + (.55 + .4 * pu) + ')'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(X, Y, (e.r + 30) * Z, (e.r + 30) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); txt(c, '破绽 ' + Math.ceil(e.vulnT), X, Y - (e.r * 2 + 96) * Z, '700 14px ' + FONT, '#ffd766', 'center', 3) }
+  }
+}
