@@ -18,6 +18,7 @@ const uz = u => u.kind === 'boss' ? (u.mob === 'golem' ? 85 : 60) : u.team === 1
 const utop = u => u.team === 0 ? 76 : u.mob === 'golem' ? 150 : u.def.art[0] === 'human' ? 74 * (u.def.art[2] || 1) : u.def.art[0] === 'beast' ? 36 * (u.def.art[2] || 1) : 40 * (u.def.art[1] || 1);
 function drainEvents(G) {
   const P = G.player, me = P.id, role = CLS[P.cls].role;
+  tal2Events(G);      /* 天赋第二层以后的事件（42_tal2fx.js） */
   if (G.kind === 'dungeon') crewEvents(G);      /* 子：队友犯了错头顶冒一句（67_party.js） */
   for (const e of G.ev) switch (e.k) {
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
@@ -191,6 +192,7 @@ function render(G, al) {
   // 己方铺在地上的：圣骑士的灼地、猎人的箭雨和冰夹
   for (const f of G.fz) { const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7); c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
   for (const tr of G.traps) { const [X, Y] = W2S(tr.x, tr.y); c.strokeStyle = 'rgba(160,225,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y, 15 * Z, 15 * Z * KY, 0, 0, TAU); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.moveTo(X + Math.cos(a) * 9 * Z, Y + Math.sin(a) * 9 * Z * KY); c.lineTo(X + Math.cos(a) * 15 * Z, Y + Math.sin(a) * 15 * Z * KY - 4) } c.stroke(); LIGHTS.push({ x: X, y: Y, r: 22 * Z, c: 'ice', a: .5 }) }
+  tal2Ground(c, G, t);      /* 天赋第二层以后铺在地上的：圣泉、灵木、北冥、火遁的火（42_tal2fx.js） */
   if (G.kind === 'dungeon') drawMech(c, G, t);
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
   if (G.kind === 'bg') drawBg(c, G, t);      /* 战场：据点的圈、对面铺在地上的东西（66_bg.js） */
@@ -235,7 +237,7 @@ function render(G, al) {
       else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cyan', a: .5 + Math.sin(t * 1.6) * .1 }); if (!FX.low && Math.random() < dt * 8) part({ x: o.x + (Math.random() - .5) * 80, y: o.y + 4, z: 10 + Math.random() * 70, vz: 30, life: 1.2, r: 3, c: 'cyan' }) }
     } else if (k === 1) drawUnit(c, G, o, al, t, dt);
     else if (k === 5) drawPillar(c, o, t);
-    else if (k === 6) { const p = o.pet, [X, Y] = W2S(lerp(p.px, p.x, al), lerp(p.py, p.y, al)); c.strokeStyle = 'rgba(140,220,140,.7)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(X, Y, 13 * Z, 13 * Z * KY, 0, 0, TAU); c.stroke(); drawDy(c, X, Y, 'tiangou', { s: Z * .82, dir: Math.cos(p.face) >= 0 ? 1 : -1, t, walk: p.walk, mv: p.mv, act: p.act, at: p.actT }) }      // 猎人的契兽
+    else if (k === 6) { const p = o.pet, [X, Y] = W2S(lerp(p.px, p.x, al), lerp(p.py, p.y, al)); c.strokeStyle = 'rgba(140,220,140,.7)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(X, Y, 13 * Z, 13 * Z * KY, 0, 0, TAU); c.stroke(); drawDy(c, X, Y, 'tiangou', { s: Z * .82 * (p.sz || 1), dir: Math.cos(p.face) >= 0 ? 1 : -1, t, walk: p.walk, mv: p.mv, act: p.act, at: p.actT }) }      // 猎人的契兽
     else if (k === 7) anTall(c, o);      /* 41_anim.js */
     else if (k === 3) { const [X, Y] = W2S(o.x, o.y); drawHuman(c, X, Y, o.L, { s: Z, a: o.face, walk: 0, mv: 0, t: t + o.ph, act: '' }) }
     else if (k === 4) { const [X, Y] = W2S(o.x, o.y), sp = o.spr && PIC_SPR[o.spr] ? spr('pic_' + o.spr, PIC_SPR[o.spr]) : spr('relic', () => bakeRelic(2)); c.drawImage(sp.cv, X - sp.ax * Z, Y - sp.ay * Z, sp.w * Z, sp.h * Z); LIGHTS.push({ x: X, y: Y - 12 * Z, r: (30 + Math.sin(t * 3 + o.x) * 6) * Z, c: 'gold', a: .7 }); if (Math.random() < dt * 4) part({ x: o.x + (Math.random() - .5) * 14, y: o.y, z: 6, vz: 40, life: .8, r: 2.5, c: 'gold' }) }
@@ -255,6 +257,7 @@ function render(G, al) {
   if (G.kind === 'arena') drawArenaTop(c, G, t, al);      // 竞技场：对手的护盾和状态、倒计时
   if (G.kind === 'bg') drawBgTop(c, G, t, al);      /* 战场：头顶的名字和血条、烽火、倒计时（66_bg.js） */
   drawSys(c, G, t);
+  tal2Draw(c, G, t);      /* 天赋第二层以后：朱雀、镇岳、头顶的状态字（42_tal2fx.js） */
   if (P.alive && B && B.alive && B.r > 30 && pyw < B.y && B.y - pyw < B.r * 5 && Math.abs(pxw - B.x) < B.r * 1.8) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .62; drawHuman(c, X, Y, heroLook(P), { s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: P.actT }); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,214,120,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
   for (let i = FX.beams.length - 1; i >= 0; i--) { const b = FX.beams[i]; b.t += dt; if (b.t >= b.life) { FX.beams.splice(i, 1); continue } const k = 1 - b.t / b.life, p0 = W2S(b.a[0], b.a[1]), p1 = W2S(b.b[0], b.b[1]); c.strokeStyle = 'rgba(' + b.col + ',' + k * .8 + ')'; c.lineWidth = 3 * k + 1; c.beginPath(); c.moveTo(p0[0], p0[1] - b.a[2] * Z); c.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 70 * Z, p1[0], p1[1] - b.b[2] * Z); c.stroke() }
   // 光
@@ -355,7 +358,7 @@ function drawMechTop(c, G, t) {
 function drawSys(c, G, t) {
   const P = G.player, Z = VIEW.z; if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
   if (P.cls === 'rogue') { const n = P.cp || 0; for (let i = 0; i < 5; i++) { const x = X + (i - 2) * 9, y = Y + 17 * Z; c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + 3.6, y); c.lineTo(x, y + 4); c.lineTo(x - 3.6, y); c.closePath(); c.fillStyle = i < n ? (n >= 4 ? '#ff6a48' : '#ffd766') : 'rgba(0,0,0,.5)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1; c.stroke() } }
-  if (P.stk) txt(c, (P.stk.id === 'fury' ? '血怒 ' : '充能 ') + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
+  if (P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
   for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '必暴击'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
   if (P.hot) txt(c, '连珠 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
   const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder'), sl = hasBuff(tg, 'seal'), b = sd && sd.by === P.id ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }

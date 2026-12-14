@@ -110,6 +110,7 @@ function arenaHealK(G, src) {
 function arenaDmg(G, src, tg, amt, o) {
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (src && src !== tg) amt *= heroMul(G, src, tg, o) * (src.aK || 1) * (src.aV || 1);      // 天赋的各种加成 × 竞技场的天赋系数 × 职业对职业的系数
+  if (G.t2on) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤（21_tal2.js） */
   if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                   // 圣盾
   if (hasBuff(tg, 'bell')) amt *= .4;                                                                                                       // 金钟
   if (o.melee && src && src !== tg && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; arenaDmg(G, tg, src, amt, { nocrit: 1 }) }          // 盾反：减半，弹回去
@@ -117,13 +118,14 @@ function arenaDmg(G, src, tg, amt, o) {
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if (o.phys && tg.armor) d *= 1 - tg.armor * ARENA.armK;
   if (hasBuff(tg, 'wall')) d *= .5;
-  let crit = false; if (src && src !== tg && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6; crit = true; if (src.flags && src.flags.fury) addStk(src, 'fury', 5, 8) }
+  let crit = false; if (src && src !== tg && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0); crit = true; if (src.flags && src.flags.fury) addStk(src, 'fury', 5 + (src.flags.t_furymax || 0), 8) }
   d = Math.floor(d + .5); let abs = 0;
   if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) wardEnd(G, tg) }
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow * ARENA.hpK)) * (tg.rageK || 1));      // 生命乘了 2.5、伤害没乘：挨打涨的怒气按原来的比例算
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
+  if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后（21_tal2.js） */
   if (tg.hp <= 0) arenaKill(G, tg);
   return crit ? -d - 1 : d;
 }
@@ -283,7 +285,9 @@ function arenaProj(G, dt) {
     const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
+      if (src.t2) src.t2p = p;      /* 天赋第二层以后：这一下是哪种飞行物（21_tal2.js） */
       G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = arenaDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
+      if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); arenaCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
       if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
     } else { p.x += dx / d * st; p.y += dy / d * st }
