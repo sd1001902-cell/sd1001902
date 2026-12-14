@@ -21,6 +21,7 @@ function drainEvents(G) {
   tal2Events(G);      /* 天赋第二层以后的事件（42_tal2fx.js） */
   if (G.kind === 'dungeon') crewEvents(G);      /* 子：队友犯了错头顶冒一句（67_party.js） */
   if (G.m6) for (const e of G.ev) mech6Events(G, e);      /* 第五个小副本的大字和声音（45_mech6.js） */
+  if (G.m7) for (const e of G.ev) mech7Events(G, e);      /* 第二个团本「天倾墟」的大字和声音（45_mech7.js） */
   for (const e of G.ev) switch (e.k) {
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
     case 'dmg': {
@@ -321,6 +322,7 @@ function drawMech(c, G, t) {
   drawMech4(c, G, t);      /* 第三个小副本（45_mech4.js） */
   drawMech5(c, G, t);      /* 第四个小副本（45_mech5.js） */
   drawMech6(c, G, t);      /* 第五个小副本（45_mech6.js） */
+  drawMech7(c, G, t);      /* 第二个团本「天倾墟」（45_mech7.js） */
   const Z = VIEW.z;
   for (const p of G.pads) {
     const [X, Y] = W2S(p.x, p.y), r = p.r * Z, on = p.on > 0;
@@ -356,6 +358,7 @@ function drawMechTop(c, G, t) {
   drawMechTop4(c, G, t);      /* 第三个小副本 */
   drawMechTop5(c, G, t);      /* 第四个小副本 */
   drawMechTop6(c, G, t);      /* 第五个小副本（45_mech6.js） */
+  drawMechTop7(c, G, t);      /* 第二个团本「天倾墟」（45_mech7.js） */
 }
 
 /* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */

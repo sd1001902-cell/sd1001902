@@ -116,6 +116,7 @@ function skMarked(G, u) {
   if (G.marks && G.marks.some(m => m.id === u.id)) return true;
   const R = G.r3; if (R && ((R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id === u.id))) return true;
   const M4 = G.m4; if (M4 && ((M4.chain && (M4.chain.a === u.id || M4.chain.b === u.id)) || (M4.dive && M4.dive.v === u.id))) return true;      /* 黑水玄宫：桎梏、潜渊 */
+  const M7 = G.m7; if (M7 && (M7.teth.some(T => T.a === u.id || T.b === u.id) || (M7.gore && M7.gore.id === u.id))) return true;      /* 天倾墟：连着羽线、被拦角盯上 */
   for (const w of G.units) if (w.alive && w.def && w.def.orb && w.orbT === u.id) return true;
   return false;
 }
@@ -150,6 +151,7 @@ function skillTick(G, dt) {
       case 'm4shackleHit': for (const id of e.ids || []) { const t = G.byId[id]; if (t) skMis(G, t, 'hit') } break;      // 锁在一起没拉开
       case 'm4leak': { const b = G.m4 && G.m4.beam; if (b && !b.skB) { b.skB = 1; const t = G.byId[b.by]; if (t) skMis(G, t, 'hit') } } break;      // 药光没人挡：记在派去挡的人头上（一次药光只记一次）
       case 'm4drain': case 'm4pounce': skLateMis(G); break;      // 被迷住的人没人拉、幻身没找到真身：记在正「没反应过来」的人头上
+      case 'm7hit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;      /* 天倾墟（23_mech7.js）：被吓跑、撞结界、线没做对、拦角挡的人太少 */
     }
   }
 }
