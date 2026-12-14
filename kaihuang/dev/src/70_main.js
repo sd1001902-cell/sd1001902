@@ -17,6 +17,7 @@ function press(i) { if (!live() || G.state !== 'play') return; G.input.press.pus
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
+  if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
   if (G.kind === 'field') { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
@@ -56,7 +57,7 @@ function enterCity() {
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   if (r) showIdle(r, () => { saveGame(); buildCity(); uiShow('city') }); else uiShow('city');
 }
-function syncHero() { if (!G) return; refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
+function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {
   HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv), thin: CH.day.k === dayKey(Date.now()) && CH.day.xp >= DAY_XP }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
   HUD.track = qTrack(CH); let m = null; const act = Object.keys(CH.q).map(id => QBY[id]), on = act.find(Q => qState(CH, Q) === 'on'), rd = act.find(Q => qState(CH, Q) === 'ready'), av = QUEST.find(Q => qState(CH, Q) === 'avail');
@@ -79,6 +80,7 @@ function enterDungeon() {
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); if (CH.lv >= LV_CAP) feed('满级了。这一版到 10 级，去打星陨遗迹吧', '#ffd766') }
 function metaEvents() {
+  if (G.kind === 'arena') return arenaMeta();      // 竞技场：没有杀怪和掉落，另算（65_arena.js）
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
   for (const e of G.ev) switch (e.k) {
     case 'kill': {

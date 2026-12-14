@@ -87,6 +87,7 @@ function engage(G, e, p) {
   for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && (G.kind === 'dungeon' || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
 }
 function dealDmg(G, src, tg, amt, o) {
+  if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (tg.reset) return 0;
   if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
@@ -114,6 +115,7 @@ function dealDmg(G, src, tg, amt, o) {
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw) {
+  if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor((raw ? amt : amt * src.pow) + .5)); tg.hp += v;
   if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
@@ -169,6 +171,7 @@ function setIntrDuty(G, e) {
   G.intr = { eid: e.id, who: mine ? 'player' : 'bots', at: .3 + G.rnd() * .35, backup: mine ? (G.rnd() < .6 ? .87 : 0) : 0, done: 0 };
 }
 function tryIntr(G, u, tg) {
+  if (G.kind === 'arena') return arenaIntr(G, u, tg);               // 竞技场：断的是英雄的读条
   if (tg.bc && tg.bc.intr) { const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
@@ -696,6 +699,7 @@ function unitUpdate(G, u, dt) {
   else { addProj(G, u, tg, A.proj, 840, { dmg: A.dmg * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
 }
 function tickG(G) {
+  if (G.kind === 'arena') return arenaTick(G);                      // 竞技场：自己的一拍（22_arena.js）
   const dt = TICK; if (G.state === 'done') return;
   G.tick++; G.t += dt;
   for (const u of G.units) { u.px = u.x; u.py = u.y }
