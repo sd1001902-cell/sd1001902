@@ -974,6 +974,7 @@ function zoneSpawns(Z) {      // 按地图数据把怪摆出来：每片区域�
   return out;
 }
 function newField(ps, fac, seed, opts) {
+  if (opts && opts.zone) setZone(opts.zone);      // 去哪张图（不写就是当前这一张）
   const G = baseG('field', seed, opts), Z = ZONE; G.zone = Z; G.fac = fac; G.bounds = { t: 'r', w: Z.w, h: Z.h }; G.camp = Z.camp[fac];
   const at = (opts && opts.at) || [G.camp[0], G.camp[1] + 70]; mkHero(G, ps, at[0], at[1], true);
   G.spawns = zoneSpawns(Z); G.spawns.forEach((s, i) => mkMob(G, s.mob, s.lv, s.x, s.y, { spawnI: i, pack: s.pack, dmgK: FIELD_DMG }));
