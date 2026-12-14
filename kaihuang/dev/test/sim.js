@@ -1,25 +1,35 @@
 // 自动打：node test/sim.js field|dg|level|hash [职业|all] [局数] [详情 1]
-//   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死
+//   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死（两张图都跑；ZONE=wastes 或 ZONE=marsh 只跑一张）
 //   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人
-//   level：从 1 级做任务做到 10 级，看要打多少怪、花多少分钟
-const K = require('./load.js'), { CLS, CLS_LIST, MOB, ZONE, QUEST } = K;
+//   level：从 1 级做任务做到满级（20 级），一天一天地过：当天打怪的足额经验拿满就收工，第二天接着来。
+//          看每个职业到 10 级、到 20 级各打了多少怪、战斗多少分钟、死几次、用了几天。
+//          IDLE=小时 每天离线挂机几小时（默认 12，0 是不挂机）；TO=级数 练到几级停；TAL=old 天赋按三系的先后顺序点（默认先点输出那一系）
+const K = require('./load.js'), { CLS, CLS_LIST, MOB, QUEST } = K;
 const mode = process.argv[2] || 'dg', who = process.argv[3] || 'all', N = +process.argv[4] || 10, detail = process.argv[5] === '1';
 const list = who === 'all' ? CLS_LIST : [who];
+/* 练级时怎么点天赋：先把输出那一系点满，再点别的；新学的技能要是把主要的输出技能顶掉了，就换回来 */
+function talOrder(cls) { const tr = K.TREE[cls].map((t, i) => i); if (process.env.TAL === 'old') return tr; const d = tr.find(i => K.TREE[cls][i].role === 'dps'); return d === undefined ? tr : [d].concat(tr.filter(i => i !== d)) }
+function spendTal(ch) {
+  const main = CLS[ch.cls].sk[0]; let go = true;
+  while (go) { go = false; for (const ti of talOrder(ch.cls)) for (const t of K.TREE[ch.cls][ti].t) if (!go && K.talAdd(ch, t.id)) { go = true; if (ch.bar.indexOf(main) < 0) K.barSwap(ch, ch.bar.indexOf(t.learn), main) } }
+}
 function charAt(cls, lv, tal) {      // 这个等级上大概会有的装备：比等级低一档的绿装
   const ch = K.newChar('seal', 'human', cls, 't'); ch.lv = lv; ch.pot = 0;
-  if (lv >= 2) for (const s of K.SLOTS) if (s !== 'trinket' && !(s === 'ring' && lv < 4) && !(s === 'head' && lv < 5)) ch.eq[s] = K.greenFor(cls, s, Math.max(0, K.tierOf(lv) - (lv >= 9 ? 0 : 1)));
-  if (tal) { let go = true; while (go) { go = false; for (const t of K.TREE[cls][tal - 1].t) if (K.talAdd(ch, t.id)) go = true } }
+  if (lv >= 2) for (const s of K.SLOTS) if (s !== 'trinket' && !(s === 'ring' && lv < 4) && !(s === 'head' && lv < 5)) ch.eq[s] = K.greenFor(cls, s, Math.max(0, K.tierOf(lv) - (lv >= 9 && lv <= 10 ? 0 : 1)));
+  if (tal === 'lv') spendTal(ch); else if (tal) { let go = true; while (go) { go = false; for (const t of K.TREE[cls][tal - 1].t) if (K.talAdd(ch, t.id)) go = true } }
   return ch;
 }
 if (mode === 'field') {
-  const tests = [[1, ['wolf']], [3, ['boar']], [5, ['robber', 'xbow']], [7, ['shard', 'cboar']], [9, ['zealot', 'acolyte']]];
-  for (const cls of list) for (const [lv, mobs] of tests) {
+  // 青岚泽的几档带着这个等级该有的天赋（先点输出系）；陨星荒原照旧不点天赋，跟以前的结果好比
+  const tests = [['wastes', 1, ['wolf']], ['wastes', 3, ['boar']], ['wastes', 5, ['robber', 'xbow']], ['wastes', 7, ['shard', 'cboar']], ['wastes', 9, ['zealot', 'acolyte']],
+    ['marsh', 10, ['chiru', 'luoyu', 'guanguan']], ['marsh', 11, ['geyu', 'ranyi', 'jiegou']], ['marsh', 13, ['fuzhu', 'lushu', 'xianyang']], ['marsh', 15, ['lei', 'zhujian', 'youyan', 'jufu']], ['marsh', 16, ['zhubie', 'heluo', 'shuima', 'lingyu']], ['marsh', 18, ['changshe', 'feiyi', 'xuanshe', 'yu']]].filter(t => !process.env.ZONE || process.env.ZONE === t[0]);
+  for (const cls of list) for (const [zid, lv, mobs] of tests) {
     let kills = 0, deaths = 0, tt = 0;
     for (let i = 0; i < N; i++) {
-      const ch = charAt(cls, lv), A = ZONE.areas.find(a => a.mobs.indexOf(mobs[0]) >= 0), G = K.newField(K.charStats(ch), 'seal', 77 + i * 131, { auto: true, noev: false, at: [A.x, A.y] }); G.autoMob = mobs;
+      const ch = charAt(cls, lv, zid === 'marsh' ? 'lv' : 0), A = K.ZONES[zid].areas.find(a => a.mobs.indexOf(mobs[0]) >= 0), G = K.newField(K.charStats(ch), 'seal', 77 + i * 131, { auto: true, noev: false, at: [A.x, A.y], zone: zid }); G.autoMob = mobs;
       for (let n = 0; n < 30 * 240; n++) { K.tickG(G); for (const e of G.ev) if (e.k === 'kill') kills++; else if (e.k === 'respawn') deaths++; G.ev.length = 0 } tt += 240;
     }
-    console.log(`${CLS[cls].n} ${lv} 级 打 ${mobs.map(m => MOB[m].n).join('/')}：${(tt / kills).toFixed(1)} 秒一只，每 10 分钟死 ${(deaths / tt * 600).toFixed(1)} 次`);
+    console.log(`${CLS[cls].n} ${lv} 级 ${K.ZONES[zid].n} 打 ${mobs.map(m => MOB[m].n).join('/')}：${(tt / kills).toFixed(1)} 秒一只，每 10 分钟死 ${(deaths / tt * 600).toFixed(1)} 次`);
   }
 }
 if (mode === 'dg') {
@@ -42,28 +52,60 @@ if (mode === 'dg') {
   }
 }
 if (mode === 'level') {
+  const TO = +process.env.TO || K.LV_CAP, IDLE_H = process.env.IDLE === undefined ? 12 : +process.env.IDLE; let sum = [];
   for (const cls of list) {
     let seed = 99; K.setRnd(K.mkRng(4242));
-    const ch = K.newChar('seal', 'human', cls, 't'); let G = K.newField(K.charStats(ch), 'seal', seed, { auto: true }), time = 0, kills = 0, deaths = 0, walk = 0; const log = [];
+    const ch = K.newChar('seal', 'human', cls, 't'); let zid = 'wastes', G = K.newField(K.charStats(ch), 'seal', seed, { auto: true, zone: zid }), time = 0, kills = 0, deaths = 0, walk = 0, day = 1, at10 = null, stuck = ''; const log = [];
+    const Z = () => K.ZONES[zid], camp = () => Z().camp.seal, mins = () => Math.round((time + walk) / 60);
     const sync = () => K.refreshHero(G, K.charStats(ch));
-    const camp = ZONE.camp.seal, tp = (x, y) => { const P = G.player; walk += K.len2(P.x - x, P.y - y) / P.spd; P.x = P.px = x; P.y = P.py = y; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) K.mobReset(G, e) };
-    const turnIn = () => { for (const Q of QUEST) if (K.qState(ch, Q) === 'ready') { const r = K.qTurnIn(ch, Q.id); log.push(`${Q.n} 交了 → ${ch.lv} 级，${Math.round((time + walk) / 60)} 分`) } for (const Q of QUEST) if (K.qState(ch, Q) === 'avail') { K.qAccept(ch, Q.id); if (K.qState(ch, Q) === 'ready') K.qTurnIn(ch, Q.id) } for (const Q of QUEST) if (K.qState(ch, Q) === 'avail') K.qAccept(ch, Q.id); K.equipBest(ch); K.sellJunk(ch); K.buyPot(ch, 10); let go = true; while (go) { go = false; for (const tr of K.TREE[cls]) for (const t of tr.t) if (!go && K.talAdd(ch, t.id)) go = true } sync() };
+    const tp = (x, y) => { const P = G.player; walk += K.len2(P.x - x, P.y - y) / P.spd; P.x = P.px = x; P.y = P.py = y; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) K.mobReset(G, e) };
+    const here = Q => K.qZone(Q) === zid;
+    const turnIn = () => {
+      for (const Q of QUEST) if (here(Q) && K.qState(ch, Q) === 'ready') { K.qTurnIn(ch, Q.id); log.push(`第 ${day} 天　${Q.n} 交了 → ${ch.lv} 级，${mins()} 分`) }
+      for (const Q of QUEST) if (here(Q) && K.qState(ch, Q) === 'avail') { K.qAccept(ch, Q.id); if (K.qState(ch, Q) === 'ready') K.qTurnIn(ch, Q.id) }
+      for (const Q of QUEST) if (here(Q) && K.qState(ch, Q) === 'avail') K.qAccept(ch, Q.id);
+      K.equipBest(ch); K.sellJunk(ch); K.buyPot(ch, 10); spendTal(ch); sync(); mark();
+    };
+    const mark = () => { if (!at10 && ch.lv >= 10) at10 = { kills, time, walk, deaths, day } };
+    const capped = () => ch.day.xp >= K.dayXp(ch.lv);
+    /* 当天的足额经验拿满了就收工：过一夜（离线挂机 IDLE 小时），第二天接着来 */
+    const nextDay = () => { day++; ch.day.xp = 0; if (IDLE_H > 0) { ch.last = Date.now() - IDLE_H * 3600e3; const r = K.idleCalc(ch, Date.now()); K.equipBest(ch); spendTal(ch); sync(); mark(); if (detail && r) log.push(`　　过夜挂机 ${IDLE_H} 小时：经验 +${r.xp}${r.up ? '，升到 ' + ch.lv + ' 级' : ''}`) } log.push(`—— 第 ${day} 天（${ch.lv} 级）——`) };
+    const goZone = id => { zid = id; G = K.newField(K.charStats(ch), 'seal', ++seed, { auto: true, zone: id }); walk += 20; log.push(`第 ${day} 天　去 ${Z().n}（${ch.lv} 级，${mins()} 分）`) };
+    const doing = () => Object.keys(ch.q).map(id => K.QBY[id]).filter(Q => here(Q) && K.qState(ch, Q) === 'on' && Q.obj.k !== 'boss');
     turnIn(); let guard = 0;
-    while (ch.lv < 10 && guard++ < 60) {
-      const act = Object.keys(ch.q).map(id => K.QBY[id]).filter(Q => K.qState(ch, Q) === 'on'); if (!act.length) { tp(camp[0], camp[1]); turnIn(); if (!Object.keys(ch.q).length) { // 没任务了还没到 10 级：刷同级怪
-          const A = ZONE.areas.filter(a => a.lv[0] <= ch.lv).pop(); G.autoMob = A.mobs; tp(A.x, A.y); const l0 = ch.lv; for (let n = 0; n < 30 * 3600 && ch.lv === l0; n++) step(); log.push(`刷怪 → ${ch.lv} 级，${Math.round((time + walk) / 60)} 分`); sync() } continue }
+    while (ch.lv < TO && guard++ < 600) {
+      if (capped()) nextDay();
+      let act = doing(); if (!act.length) { tp(camp()[0], camp()[1]); turnIn(); act = doing() }
+      if (!act.length) {
+        const nz = K.zoneFor(ch); if (nz !== zid) { goZone(nz); turnIn(); continue }      // 等级够了、这张图的事办完了：去下一张
+        // 手上没任务：找一片跟自己等级差不多的怪刷，刷到升级或者今天的足额经验拿满
+        const As = Z().areas.filter(a => a.lv[0] <= ch.lv && a.lv[1] <= ch.lv + 1), A = As.length ? As[As.length - 1] : Z().areas.filter(a => a.lv[0] <= ch.lv).pop() || Z().areas[0];
+        G.autoMob = A.mobs; tp(A.x, A.y); const l0 = ch.lv; for (let n = 0; n < 30 * 3600 && ch.lv === l0 && !capped(); n++) step(); if (ch.lv !== l0) { log.push(`第 ${day} 天　在${A.n}刷怪 → ${ch.lv} 级，${mins()} 分`); spendTal(ch) } sync(); mark(); continue }
       const Q = act[0], o = Q.obj;
-      if (o.k === 'relic') { tp(ZONE.relics[0][0], ZONE.relics[0][1]); K.qBump(ch, Q.id, 6); time += 90; continue }
-      if (o.k === 'reach') { tp(ZONE.gate[0], ZONE.gate[1]); K.qBump(ch, Q.id); continue }
-      if (o.k === 'boss') break;
+      if (o.k === 'relic') { tp(Z().relics[0][0], Z().relics[0][1]); K.qBump(ch, Q.id, K.qNeed(Q)); time += 90; continue }
+      if (o.k === 'reach') { const w = K.qWhere(ch, Q); tp(w[0], w[1]); K.qBump(ch, Q.id); continue }
       const w = K.qWhere(ch, Q); tp(w[0] + (o.k === 'elite' ? 150 : 0), w[1]); G.autoMob = o.k === 'elite' ? [o.mob] : o.mobs; let n = 0;
       while (K.qState(ch, Q) === 'on' && n++ < 30 * 1500) step();
-      if (n >= 30 * 1500) { log.push(Q.n + ' 卡住了'); break }
+      if (n >= 30 * 1500) { stuck = Q.n; log.push(Q.n + ' 卡住了'); break }
     }
-    function step() { K.tickG(G); time += K.TICK; for (const e of G.ev) { if (e.k === 'kill') { kills++; const l0 = ch.lv; K.onKill(ch, e, false); if (ch.lv !== l0) sync() } else if (e.k === 'respawn') deaths++ } G.ev.length = 0; G.player.pot = ch.pot = Math.min(ch.pot, G.player.pot) }
-    console.log(`${CLS[cls].n}：${ch.lv} 级，打怪 ${kills} 只，战斗 ${Math.round(time / 60)} 分钟 + 赶路约 ${Math.round(walk / 60)} 分钟，死 ${deaths} 次，金币 ${ch.gold}，装等 ${K.charStats(ch).il}`);
+    function step() { K.tickG(G); time += K.TICK; for (const e of G.ev) { if (e.k === 'kill') { kills++; const l0 = ch.lv; K.onKill(ch, e, false); if (ch.lv !== l0) { spendTal(ch); sync(); mark() } } else if (e.k === 'respawn') deaths++ } G.ev.length = 0; G.player.pot = ch.pot = Math.min(ch.pot, G.player.pot) }
+    const a = at10 || { kills, time, walk, deaths, day }, st = K.charStats(ch);
+    console.log(`${CLS[cls].n}：${ch.lv} 级${stuck ? '（卡在「' + stuck + '」）' : ''}，共 ${day} 天，打怪 ${kills} 只，战斗 ${Math.round(time / 60)} 分钟 + 赶路约 ${Math.round(walk / 60)} 分钟，死 ${deaths} 次，金币 ${ch.gold}，装等 ${st.il}`);
+    console.log(`   1→10 级：${a.day} 天，打怪 ${a.kills} 只，战斗 ${Math.round(a.time / 60)} 分钟，死 ${a.deaths} 次｜10→${ch.lv} 级：${day - a.day + 1} 天，打怪 ${kills - a.kills} 只，战斗 ${Math.round((time - a.time) / 60)} 分钟，死 ${deaths - a.deaths} 次`);
+    sum.push([day - a.day + 1, kills - a.kills, Math.round((time - a.time) / 60), deaths - a.deaths]);
     if (detail) console.log('   ' + log.join('\n   '));
   }
+  if (sum.length > 1) console.log(`10→${TO} 级平均：${(sum.reduce((s, v) => s + v[0], 0) / sum.length).toFixed(1)} 天，打怪 ${Math.round(sum.reduce((s, v) => s + v[1], 0) / sum.length)} 只，战斗 ${Math.round(sum.reduce((s, v) => s + v[2], 0) / sum.length)} 分钟，死 ${(sum.reduce((s, v) => s + v[3], 0) / sum.length).toFixed(1)} 次（每天离线挂机 ${IDLE_H} 小时）`);
+}
+if (mode === 'elite') {
+  // 青岚泽的三只精英：每个职业在接任务的那个等级上单挑（带 10 瓶药水），看几趟能打赢、多久、中间死几次
+  for (const cls of list) { const out = [];
+    for (const e of K.ZONES.marsh.elites) { let win = 0, tsum = 0, deaths = 0; const use = {};
+      for (let i = 0; i < N; i++) { const ch = charAt(cls, e.lv, 'lv'); ch.pot = 10; const G = K.newField(K.charStats(ch), 'seal', 500 + i * 37, { auto: true, at: [e.x + 150, e.y], zone: 'marsh' }); G.autoMob = [e.mob]; let done = 0, n = 0;
+        for (; n < 30 * 400 && !done; n++) { K.tickG(G); for (const v of G.ev) if (v.k === 'kill' && v.mob === e.mob) done = 1; else if (v.k === 'respawn') deaths++; else if ((v.k === 'mcast' || v.k === 'tele') && v.n) use[v.n] = (use[v.n] || 0) + 1; G.ev.length = 0 }
+        if (done) { win++; tsum += n / 30 } }
+      out.push(`${MOB[e.mob].n}（${e.lv} 级）赢 ${win}/${N}，${win ? Math.round(tsum / win) : '—'} 秒，死 ${deaths} 次，每趟出招 ${Object.keys(use).map(k => k + ' ' + (use[k] / N).toFixed(1)).join('、') || '—'}`) }
+    console.log(`${CLS[cls].n}：` + out.join('｜')) }
 }
 if (mode === 'hash') {
   const run = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.charStats(ch), 'ruins', 4242, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const a = run(), b = run(); console.log('同种子两遍指纹', a, b, a === b ? '一致' : '不一致！');
