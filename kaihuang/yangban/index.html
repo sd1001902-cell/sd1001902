@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>开荒 · 人物样板</title>
+<style>
+html,body{margin:0;height:100%;background:#0c0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#app{position:fixed;left:0;top:0;transform-origin:0 0}
+canvas{display:block}
+</style>
+</head>
+<body>
+<div id="app"><canvas id="cv"></canvas></div>
+<script src="fig.js"></script>
+<script src="mobs.js"></script>
+<script>
+/* 样板页：点屏幕右半边下一页，左半边上一页。只是给人看画法，正式的游戏没动。 */
+const CV = document.getElementById('cv'), CX = CV.getContext('2d'), APP = document.getElementById('app');
+let LW = 866, LH = 400, K = 1, ROT = false, PAGE = 0, T = 0, FROZEN = null;
+const SERIF = '"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,serif', SANS = '-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+function resize() {
+  const w = innerWidth, h = innerHeight; ROT = h > w; const W = ROT ? h : w, H = ROT ? w : h; LH = 400; LW = Math.max(700, Math.round(W / H * 400)); K = Math.min(W / LW, H / LH);
+  const dpr = Math.min(2.5, devicePixelRatio || 1); CV.width = Math.round(LW * K * dpr); CV.height = Math.round(LH * K * dpr); CV.style.width = LW * K + 'px'; CV.style.height = LH * K + 'px';
+  APP.style.transform = ROT ? 'translate(' + w + 'px,0) rotate(90deg)' : 'none'; APP.style.left = ROT ? '0' : (w - LW * K) / 2 + 'px'; APP.style.top = ROT ? (h - LW * K) / 2 + 'px' : (h - LH * K) / 2 + 'px';
+  CX.setTransform(K * dpr, 0, 0, K * dpr, 0, 0);
+}
+addEventListener('resize', resize); resize();
+const PAGES = ['种族：高矮胖瘦各不一样', '西方 · 普通装和高阶装', '东方 · 普通装和高阶装', '放进战斗里的样子'];
+addEventListener('pointerdown', e => { const fwd = ROT ? e.clientY > innerHeight / 2 : e.clientX > innerWidth / 2; PAGE = (PAGE + (fwd ? 1 : PAGES.length - 1)) % PAGES.length });
+function txt(s, x, y, font, col, al) { CX.font = font; CX.textAlign = al || 'center'; CX.lineJoin = 'round'; CX.lineWidth = 3; CX.strokeStyle = 'rgba(0,0,0,.75)'; CX.strokeText(s, x, y); CX.fillStyle = col; CX.fillText(s, x, y) }
+function ground(y0, tone) {
+  const g = CX.createLinearGradient(0, 0, 0, LH); if (tone === 'e') { g.addColorStop(0, '#16201f'); g.addColorStop(.62, '#27332c'); g.addColorStop(1, '#141a16') } else if (tone === 'w') { g.addColorStop(0, '#161a24'); g.addColorStop(.62, '#2a2c34'); g.addColorStop(1, '#15161a') } else { g.addColorStop(0, '#191613'); g.addColorStop(.62, '#2e2a24'); g.addColorStop(1, '#161412') }
+  CX.fillStyle = g; CX.fillRect(0, 0, LW, LH);
+  const f = CX.createLinearGradient(0, y0 - 46, 0, LH); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(.25, 'rgba(70,62,48,.5)'); f.addColorStop(1, 'rgba(34,30,24,.9)'); CX.fillStyle = f; CX.fillRect(0, y0 - 46, LW, LH);
+  CX.strokeStyle = 'rgba(0,0,0,.2)'; CX.lineWidth = 1; for (let i = 0; i < 26; i++) { const x = (i * 97.3) % LW, y = y0 - 20 + ((i * 53.7) % 90); CX.beginPath(); CX.moveTo(x, y); CX.lineTo(x + 26 + (i % 3) * 12, y + 1.5); CX.stroke() }
+}
+function header(sub) {
+  txt('开荒 · 人物样板', 18, 26, '700 17px ' + SERIF, '#f0e4c4', 'left'); txt(PAGES[PAGE], 164, 26, '14px ' + SERIF, '#d8b464', 'left'); if (sub) txt(sub, 18, 45, '11.5px ' + SANS, 'rgba(220,210,190,.82)', 'left');
+  for (let i = 0; i < PAGES.length; i++) { CX.beginPath(); CX.arc(LW - 22 - (PAGES.length - 1 - i) * 14, 22, i === PAGE ? 4.4 : 3, 0, 6.3); CX.fillStyle = i === PAGE ? '#ffd766' : 'rgba(255,255,255,.3)'; CX.fill() }
+  txt('点右边下一页 · 点左边上一页', LW - 16, 45, '10.5px ' + SANS, 'rgba(220,210,190,.6)', 'right');
+}
+/* 一个人循环做动作：站一会 → 走几步 → 出手 */
+function loopPose(t, off, kind, dur) { const u = (t + off) % 6.2; if (u < 1.3) return { mv: 0, ph: 0 }; if (u < 3) return { mv: 1, ph: (u - 1.3) * 7.6 }; if (u < 3.5) return { mv: 0, ph: 0 }; const p = (u - 3.5) / dur; return p < 1 ? { mv: 0, ph: 0, act: { k: kind, p } } : { mv: 0, ph: 0 } }
+const TRAIT = { human: ['样样都行', '全属性 +2%'], dwarf: ['石肤', '护甲 +5%，生命 +5%'], elf: ['轻身', '移动 +6%，暴击 +2%'], zhong: ['养气', '法力、能量回得快 10%'], kuafu: ['逐日', '生命 +10%，近战够得远'], qingqiu: ['狐步', '位移技能冷却 −15%'] };
+function pageRace() {
+  ground(306); header('左边三个是西方阵营，右边三个是东方阵营。同一件布衣，只看身量和长相。括号里是种族特色的草案。');
+  const ids = ['dwarf', 'human', 'elf', 'qingqiu', 'zhong', 'kuafu'], S = 2.5, y = 306, x0 = LW / 2 - 330, dx = 132;
+  CX.setLineDash([3, 5]); for (const h of [35, 50, 65]) { CX.strokeStyle = 'rgba(255,255,255,.09)'; CX.beginPath(); CX.moveTo(x0 - 60, y - h * S); CX.lineTo(x0 + dx * 5 + 60, y - h * S); CX.stroke() } CX.setLineDash([]);
+  CX.strokeStyle = 'rgba(216,180,100,.35)'; CX.beginPath(); CX.moveTo(LW / 2, 70); CX.lineTo(LW / 2, y + 12); CX.stroke(); txt('西方', LW / 2 - 16, 76, '700 13px ' + SERIF, '#9fc0ee', 'right'); txt('东方', LW / 2 + 16, 76, '700 13px ' + SERIF, '#ee9f8a', 'left');
+  ids.forEach((id, i) => { const L = FIG.look(id, 'plain'); L.seed = i; const x = x0 + i * dx, u = (T + i * .9) % 5, walking = u > 2.6; FIG.draw(CX, x, y, L, { t: T, s: S, dir: 1, mv: walking ? 1 : 0, ph: walking ? u * 7.6 : 0 }); txt(FIG.BUILD[id].n, x, y + 26, '700 15px ' + SERIF, '#f0e4c4'); txt('「' + TRAIT[id][0] + '」', x, y + 42, '11px ' + SANS, '#d8b464'); txt(TRAIT[id][1], x, y + 56, '10.5px ' + SANS, 'rgba(220,210,190,.85)') });
+}
+function pageCls(fac) {
+  ground(322, fac); header(fac === 'w' ? '左边普通装，右边高阶装：换了甲、盔缨、披风，兵器会发光。每个人轮流走几步、出一次手。' : '东方的三个职业：甲士（札甲环首刀）、方士（宽袖拂尘，掐诀画符）、射师（角弓）。');
+  const set = fac === 'w' ? [['human', 'w_war'], ['elf', 'w_mag'], ['dwarf', 'w_hun']] : [['kuafu', 'e_war'], ['zhong', 'e_mag'], ['qingqiu', 'e_hun']], S = 2.5, y = 322, gw = (LW - 60) / 3;
+  set.forEach(([race, cls], i) => { for (let tier = 0; tier < 2; tier++) { const L = FIG.look(race, cls, tier); L.seed = i * 2 + tier; const x = 30 + gw * i + gw * (.2 + tier * .52), kind = L.O.act, P = loopPose(T, i * 1.1 + tier * .45, kind, kind === 'cast' ? 1.5 : kind === 'shoot' ? 1.1 : .75); FIG.draw(CX, x, y, L, Object.assign({ t: T, s: S, dir: 1 }, P)); txt(tier ? '高阶' : '普通', x, y + 34, '11.5px ' + SANS, tier ? '#ffd766' : 'rgba(220,210,190,.85)') } txt(FIG.BUILD[race].n + ' · ' + FIG.OUTFIT[cls][0].n, 30 + gw * i + gw * .46, y + 56, '700 15px ' + SERIF, '#f0e4c4') });
+}
+const IMG = {}; function img(id) { if (!IMG[id]) { const im = IMG[id] = new Image(); im.onload = () => { const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y } im.bb = [x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)] }; im.src = MOBIMG[id].src } return IMG[id] }
+function mob(id, x, y, w, flip, bobK) { const im = img(id); if (!im.bb) return; const B = im.bb, h = w * B[3] / B[2], b = Math.sin(T * 3 + x) * (bobK || 1.2); CX.fillStyle = 'rgba(0,0,0,.4)'; CX.beginPath(); CX.ellipse(x, y, w * .4, w * .09, 0, 0, 6.3); CX.fill(); CX.save(); CX.translate(x, y + b); if (flip) CX.scale(-1, 1); CX.drawImage(im, B[0], B[1], B[2], B[3], -w / 2, -h, w, h); CX.restore() }
+function pageFight() {
+  ground(250); header('游戏里大概这么大。右边是从《山海荡妖录》搬过来的妖物和凶兽，一共 60 种妖物、29 只凶兽可以用。');
+  const y = 262, S = 1.12;
+  mob('qiongqi', LW * .72, y + 14, 200, true, 2); mob('tianGou', LW * .56, y + 46, 50, true); mob('xuanhu', LW * .6, y - 26, 52, true); mob('zhuyan', LW * .88, y + 50, 60, true);
+  const team = [['kuafu', 'e_war', 1, LW * .46, y + 6, 0, .75], ['human', 'w_war', 1, LW * .43, y + 44, .5, .75], ['qingqiu', 'e_hun', 0, LW * .27, y - 22, 1.2, 1.1], ['zhong', 'e_mag', 1, LW * .2, y + 22, 2, 1.5], ['elf', 'w_mag', 0, LW * .3, y + 56, 2.9, 1.5]];
+  team.sort((a, b) => a[4] - b[4]).forEach(([race, cls, tier, x, yy, off, dur], i) => { const L = FIG.look(race, cls, tier), u = (T + off) % 2.6, p = u / dur; L.seed = i; FIG.draw(CX, x, yy, L, { t: T, s: S, dir: 1, act: p < 1 ? { k: L.O.act, p } : null }) });
+  const row = ['xingxing', 'lei', 'tulou', 'zhuru', 'huashe', 'mafu', 'zaochi', 'fuzhu', 'xuanhu2', 'bifang', 'jiuwei', 'taowu'], n = row.length, gw = (LW - 40) / n;
+  row.forEach((id, i) => { if (!MOBIMG[id]) return; const x = 20 + gw * (i + .5); mob(id, x, LH - 24, MOBIMG[id].boss ? gw * .9 : gw * .62, false, .6); txt(MOBIMG[id].n, x, LH - 8, '10.5px ' + SERIF, 'rgba(232,220,196,.9)') });
+}
+function frame(now) {
+  requestAnimationFrame(frame); T = FROZEN === null ? now / 1000 : FROZEN; CX.clearRect(0, 0, LW, LH);
+  if (PAGE === 0) pageRace(); else if (PAGE === 1) pageCls('w'); else if (PAGE === 2) pageCls('e'); else pageFight();
+}
+requestAnimationFrame(frame);
+window.__yb = { page(n) { PAGE = n }, freeze(t) { FROZEN = t } };
+</script>
+</body>
+</html>
