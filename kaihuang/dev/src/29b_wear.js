@@ -1230,6 +1230,45 @@ const WEAR = (() => {
     },
   });
 
+  /* ================= 蜚（乙正在加的首领，2026-12-15 先照乙工作区里的 d 画好；主题：枯白、疫绿；独眼、蛇尾、枯草） ================= */
+  const FEC = { bone: '#e8e2cc', boneD: '#b4ab92', boneL: '#f8f4e8', grn: '#8ee04a', grnD: '#3e8a2a', straw: '#c8b070', strawD: '#8a7444', patch: '#8a7a64' };
+  Object.assign(WEAR_U, { r0_head: { u: 'r0_head', pal: [FEC.bone, FEC.boneD, FEC.grn, YG] }, r0_head2: { u: 'r0_head2', pal: [FEC.bone, FEC.boneD, FEC.grn, YG] }, r0_head3: { u: 'r0_head3', pal: [FEC.bone, FEC.boneD, FEC.grn, YG] } });
+  Object.assign(UHM, { r0_head: ['hood', 1.75], r0_head2: ['helm', 1.7], r0_head3: ['helm', 2.45] });
+  /* 疫目：一只碧绿的独眼，竖瞳，隔一会儿眨一下，带一圈绿光 */
+  function plagueEye(x, y, w, h, t) { const b = .5 + .5 * Math.sin(t * 1.7), bl = frac(t * .23 + x * .01) > .955 ? .14 : 1; glow(x, y, w * 2.8, 'rgba(150,240,90,.9)', .3 + .25 * b); c.beginPath(); c.moveTo(x - w, y); c.quadraticCurveTo(x, y - h * 1.6 * bl, x + w, y); c.quadraticCurveTo(x, y + h * 1.6 * bl, x - w, y); c.closePath(); fs('#eaffd2', .8); if (bl === 1) { ell(x, y, w * .46, h * .88, FEC.grn, 0); ell(x, y, w * .13, h * .78, '#0e1c06', 0); ell(x + w * .16, y - h * .3, w * .1, w * .1, '#fff', 0) } }
+  Object.assign(UHEAD, {
+    /* 疫目兜帽（布）：枯白麻布兜帽、针脚粗粗的，帽沿描金；额前缝一只碧绿的独眼；帽尾拖一条蛇尾似的布带，带梢一点疫绿 */
+    r0_head(s, t, B, r) {
+      const A = s.c1, hx = X(0), hy = Y(0), e = ribbonP(hx - r * .9, hy - r * .3, r * 2, 3.8, t, A, s.c2, 0, .5, -1.05);
+      poly([e[0] - 1.6, e[1] - 1, e[0] - 4.2, e[1] + 1.6, e[0] + .4, e[1] + 1.4], FEC.grn, .8);
+      fr(hx, hy, r); S('M-.92 -.72Q-1.34 -.86 -1.42 -.48Q-1.34 -.28 -1.16 -.2Z', A, 1.1); S(HOOD, A, 1.3);
+      inside(HOOD, () => { dark(-1.5, -1.5, .7, 2.6, .18); c.setLineDash([1.2, 1.4]); T('M-1.1 -.9Q-.2 -1.5 .9 -.8', 'rgba(90,80,60,.6)', .8); T('M-1.2 .2Q-1 -.6 -.5 -1.2', 'rgba(90,80,60,.6)', .8); c.setLineDash([]); poly([X(-.95), Y(-.4), X(-.6), Y(-.5), X(-.62), Y(-.1), X(-.96), Y(-.02)], 'rgba(120,110,90,.35)', .6) });
+      TI(HOODRIM, YG, 1.3);
+      plagueEye(X(.42), Y(-.84), r * .27, r * .13, t); for (const [a, b] of [[.08, -.98], [.18, -1.08], [.66, -1.06], [.76, -.96]]) T('M' + a + ' ' + b + 'L' + (a + (a < .4 ? -.08 : .08)) + ' ' + (b - .1), 'rgba(60,50,30,.7)', .7);
+      ygem(X(-.52), Y(.52), .95, t); fringe(B);
+    },
+    /* 独目皮盔（皮）：白牛皮盔，几块牛皮斑，盔沿描金；正中嵌一颗独眼形的疫绿宝石；两侧垂着枯草编的流苏，拿朱绳扎着 */
+    r0_head2(s, t, B, r) {
+      const A = s.c1;
+      for (let i = 0; i < 6; i++) { const x = X(-1.02 + i * .07), y = Y(-.2), w = Math.sin(t * 2.4 + i) * .9; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 1 + w * .5, y + r * .5, x - 1.4 + w, y + r * (.95 + (i % 2) * .15)); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke(); c.strokeStyle = i % 2 ? FEC.strawD : FEC.straw; c.lineWidth = 1.1; c.stroke() }
+      S(CAP, A, 1.3); inside(CAP, () => { dark(-1.3, -1.4, .62, 2, .16); for (const [x, y, a, b] of [[-.5, -1.06, .3, .18], [.55, -1.12, .22, .14], [-.1, -.7, .18, .12]]) { c.fillStyle = FEC.patch; c.beginPath(); c.ellipse(X(x), Y(y), KX * a, KX * b, .3, 0, TAU); c.fill() } });
+      S('M-1.05 -.12L-.58 -.38 -.54 .56 -.8 .7 -.98 .4Z', sh(A, .86), 1.1); limb([X(-.86), Y(.1), X(-.7), Y(.06)], 1.2, RED);
+      TI('M-1.02 -.5Q0 -.86 1.02 -.44', YG, 1.7);
+      plagueEye(X(.38), Y(-.84), r * .3, r * .15, t); ygem(X(-.78), Y(.3), .9, t);
+    },
+    /* 蜚角重盔（板）：骨白色的重盔，顶上一对往外往上弯的牛角；面甲一直盖到鼻子，正中一道独眼形的绿缝透着光；盔沿描金、铆钉 */
+    r0_head3(s, t, B, r) {
+      const A = s.c1, D = s.c2;
+      taper([X(.2), Y(-1.2), X(.6), Y(-1.7), X(1.2), Y(-1.8), X(1.1), Y(-2.42)], r * .22, .35, dk(A, .82), 1, [.3, .55], dk(D, .8), FEC.boneD);
+      const HM = 'M-1.1 .76C-1.46 -1.66 1.42 -1.74 1.12 .02Q1.06 .34 .9 .5L-.44 .54L-.5 .8Z';
+      S(HM, A, 1.3); inside(HM, () => { dark(-1.6, -1.8, .66, 2.8, .2); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.4; c.beginPath(); c.arc(X(.06), Y(-.4), KX * .8, PI * 1.24, PI * 1.58); c.stroke(); T('M-.44 -.42Q.3 -.52 1.1 -.26', 'rgba(0,0,0,.3)', 1); T('M-.44 .54L-.46 -.42', 'rgba(0,0,0,.3)', 1) });
+      T('M1.12 .02Q1.06 .34 .9 .5L-.44 .54', YG, 1.3); for (const [x, y] of [[-.3, .36], [.9, .3], [-.3, -.2]]) dot(x, y, .55, YG, .4);
+      plagueEye(X(.42), Y(.06), r * .34, r * .1, t);
+      taper([X(-.66), Y(-.9), X(-1.4), Y(-1.04), X(-1.9), Y(-1.5), X(-1.6), Y(-2.2)], r * .25, .35, A, 1.1, [.3, .55], D, FEC.boneD);
+      ygem(X(-.64), Y(.14), 1.05, t);
+    },
+  });
+
   /* ================= 饕餮：胸（连肩、披风、袖口、下摆） ================= */
   const ttK = (K, wy) => Math.min(K.sw / 8.4, (wy - K.shY) / 15);
   Object.assign(UCH, {

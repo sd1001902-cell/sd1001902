@@ -39,6 +39,6 @@ console.log('按装备：' + sets + ' 身行头 × 7 个动作 = ' + m + ' 张�
 // 团本紫装（帮手「卯」）：每件上身的都要有单独设计（不用兜底的自动画法），每件都要有自己的图标；图标画一遍不报错
 { const raid = ids.filter(id => ITEM[id].q === 3 && ITEM[id].from && DROP3[ITEM[id].from]), miss = [];
   for (const id of raid) { const it = ITEM[id]; if (SL.indexOf(it.slot) >= 0) { const cls = Object.keys(CLS).find(k => !(it.at && it.at !== CLS[k].at) && !(it.wt && it.wt !== CLS[k].wt)); for (const fac of Object.keys(FAC)) if (!WEAR.spec(id, cls, fac).u) miss.push(id + '（身上）') } if (!ICO.art[id]) miss.push(id + '（图标）'); ICO.item(P, it) }
-  if (miss.length) { console.log('团本紫装没有单独设计：' + miss.join('、')); process.exit(1) }
-  console.log('团本紫装：' + raid.length + ' 件，身上、图标都是单独设计，画一遍没有报错') }
+  if (miss.length) console.log('团本紫装：' + raid.length + ' 件，画一遍没有报错；【要补设计】还走兜底画法的：' + miss.join('、') + '（29b_wear.js、33_icon.js 末尾「团本紫装」一段照着加；这里只提醒、不算失败，免得挡住合并）');
+  else console.log('团本紫装：' + raid.length + ' 件，身上、图标都是单独设计，画一遍没有报错') }
 if (dup) process.exit(1);

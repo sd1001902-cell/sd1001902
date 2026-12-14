@@ -386,6 +386,26 @@ const ICO = (() => {
       S('M-5.6 -2.6Q-6 -7.6 0 -8.4Q6 -7.6 5.6 -2.6Q3 -4.6 0 -4.6Q-3 -4.6 -5.6 -2.6Z', RC.brz, 1.1); S('M-5.4 -1.8Q-3 -.2 0 -.4Q3 -.2 5.4 -1.8Q4 1.2 0 1.4Q-4 1.2 -5.4 -1.8Z', RC.brzD, 1); for (const x of [-3.6, -1.2, 1.2, 3.6]) { F('M' + (x - .5) + ' -4.4L' + x + ' -3.2L' + (x + .5) + ' -4.4Z', RC.tooth); F('M' + (x - .5) + ' -.6L' + x + ' -1.8L' + (x + .5) + ' -.6Z', RC.tooth) }
       glow(0, -2.6, 5, '230,60,40', .6); E(0, -2.6, 2.4, 2.4, RC.blood, 1); E(-.7, -3.3, .8, .8, '#ff9a80', 0); for (const sx of [-1, 1]) E(sx * 2.6, -6.4, .8, .6, RC.giltL, .5); vgem(4.6, 7.8, 1.1) },      // 饕餮的戒：青铜戒面是一张张开的兽口，衔着一颗血红的珠子
   });
+  /* —— 蜚（枯白、疫绿；独眼、蛇尾、枯草）：乙正在加的首领，先照乙工作区里的 d 画好 —— */
+  const FEI = { bone: '#e8e2cc', boneD: '#b4ab92', grn: '#8ee04a', grnD: '#3e8a2a', straw: '#c8b070', strawD: '#8a7444', patch: '#8a7a64' };
+  const ieye = (x, y, w, h) => { glow(x, y, w * 2.6, '150,240,90', .7); S('M' + (x - w) + ' ' + y + 'Q' + x + ' ' + (y - h * 1.6) + ' ' + (x + w) + ' ' + y + 'Q' + x + ' ' + (y + h * 1.6) + ' ' + (x - w) + ' ' + y + 'Z', '#eaffd2', .8); E(x, y, w * .46, h * .9, FEI.grn, 0); E(x, y, w * .13, h * .8, '#0e1c06', 0) };
+  Object.assign(ITEM_ART, {
+    r0_head: it => { pglow(); c.beginPath(); c.moveTo(6, 6); c.bezierCurveTo(10, 8, 8, 11, 11.6, 12); c.strokeStyle = K; c.lineWidth = 4; c.stroke(); c.strokeStyle = tone(FEI.bone); c.lineWidth = 2.4; c.stroke(); S('M10.4 11L12.6 12.8L9.6 12.6Z', FEI.grn, .7);
+      const d = 'M0 -10.6C6 -10.6 9.6 -5 9.6 1C9.6 5 8.6 8 7.4 10H-7.4C-8.6 8 -9.6 5 -9.6 1C-9.6 -5 -6 -10.6 0 -10.6Z'; S(d, FEI.bone, 0); F('M0 -10.6C6 -10.6 9.6 -5 9.6 1C9.6 5 8.6 8 7.4 10H3.6C5 6 5.6 2 4.4 -1C3.4 -3.6 1.6 -4.6 0 -4.6Z', FEI.boneD); S(d, null);
+      F('M3.6 10C5.4 6 5.6 2 4.4 -1C3.4 -3.6 1.6 -4.6 0 -4.6C-1.6 -4.6 -3.4 -3.6 -4.4 -1C-5.6 2 -5.4 6 -3.6 10Z', '#1e1814'); L('M-3.6 10C-5.4 6 -5.6 2 -4.4 -1C-3.4 -3.6 -1.6 -4.6 0 -4.6C1.6 -4.6 3.4 -3.6 4.4 -1C5.6 2 5.4 6 3.6 10', RC.gilt, 1.3);
+      c.setLineDash([1.2, 1.3]); L('M-7.6 -5Q0 -9.6 7.6 -5', FEI.strawD, .8); c.setLineDash([]); ieye(0, -7.4, 2.6, 1.3); vgem(-6.4, 4, 1.1) },      // 疫目兜帽：枯白麻布兜帽，额前缝一只碧绿的独眼，帽尾拖一条蛇尾似的布带
+    r0_head2: it => { pglow(); for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) LL('M' + sx * (7.4 + i * .6) + ' 1Q' + sx * (8.6 + i) + ' 5 ' + sx * (8 + i * 1.2) + ' 10.6', i % 2 ? FEI.strawD : FEI.straw, .9);
+      const d = 'M-8.4 2.6C-8.4 -5 -5 -9.6 0 -9.6C5 -9.6 8.4 -5 8.4 2.6L7.4 9.6H3.4L3 3.4H-3L-3.4 9.6H-7.4Z'; S(d, FEI.bone, 0); F('M0 -9.6C5 -9.6 8.4 -5 8.4 2.6L7.4 9.6H3.4L3 3.4H0Z', FEI.boneD); for (const [x, y, a, b] of [[-4.6, -5.4, 2.2, 1.4], [4.4, -6.6, 1.6, 1], [-1.6, -1.6, 1.2, .8]]) E(x, y, a, b, FEI.patch, 0, .3); S(d, null);
+      S('M-9 .6H9V3.4H-9Z', RC.gilt, 1.1); for (const sx of [-1, 1]) LL('M' + sx * 7.2 + ' 1H' + sx * 9.2, RED, 1); ieye(0, -3.6, 3.2, 1.6); vgem(0, 2, 1.2) },      // 独目皮盔：白牛皮盔，正中嵌一颗独眼形的疫绿宝石，两侧垂着枯草流苏
+    r0_head3: it => { pglow(); for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 6.4, -6.4); c.bezierCurveTo(sx * 10.4, -7, sx * 12.4, -9.4, sx * 10.6, -12.6); c.strokeStyle = K; c.lineWidth = 4.4; c.lineCap = 'round'; c.stroke(); c.strokeStyle = tone(FEI.bone); c.lineWidth = 2.8; c.stroke(); L('M' + sx * 11.4 + ' -11L' + sx * 10.6 + ' -12.6', FEI.boneD, 2) }
+      const d = 'M-8.4 9.6V-1C-8.4 -7 -5 -10 0 -10C5 -10 8.4 -7 8.4 -1V9.6H3.6V5.6H-3.6V9.6Z'; S(d, FEI.bone, 0); F('M0 -10C5 -10 8.4 -7 8.4 -1V9.6H3.6V5.6H0Z', FEI.boneD); F('M0 -10C-3.4 -10 -6 -8.4 -7.4 -5.6C-5 -7.6 -2.6 -8 0 -8Z', '#fbf8ee'); S(d, null);
+      F('M-3.6 5.6H3.6V9.6H-3.6Z', '#1e1814'); L('M-3.6 5.6V9.6M3.6 5.6V9.6', K, 1.2); S('M-9.2 -3.8H9.2V-1.6H-9.2Z', RC.gilt, 1); for (const x of [-6.6, 6.6]) E(x, 2, .8, .8, RC.gilt, 0); ieye(0, 1.4, 3.6, 1.1); vgem(0, -7, 1.1) },      // 蜚角重盔：骨白重盔，顶上一对弯牛角，面甲正中一道独眼形的绿缝
+    r0_ring: it => { pglow(); c.beginPath(); for (let i = 0; i <= 40; i++) { const k = i / 40, a = -PI * .5 + k * TAU * 1.08, r = 6.2 - k * .6; i ? c.lineTo(Math.cos(a) * r, 3 + Math.sin(a) * r) : c.moveTo(Math.cos(a) * r, 3 + Math.sin(a) * r) } c.strokeStyle = K; c.lineWidth = 5.4; c.stroke(); c.strokeStyle = tone(FEI.bone); c.lineWidth = 3.2; c.stroke(); c.strokeStyle = tone(FEI.boneD); c.lineWidth = .7; c.setLineDash([1, 1.3]); c.stroke(); c.setLineDash([]);
+      S('M-1.4 -4.4Q1.6 -6.4 4.6 -5.6Q2.6 -4 -.2 -2.4Z', FEI.bone, .9); S('M2.4 -5.8Q4.6 -6.6 6.2 -5.2Q4.6 -4.4 3.6 -4.6Z', FEI.grn, .7); glow(5, -5.4, 4, '150,240,90', .6); vgem(-5.2, 8.4, 1.1) },      // 蛇尾指环：一条细细的白蛇尾绕成的戒指，尾尖一点疫绿
+    r0_trk: it => { pglow(); cord(FEI.strawD); c.save(); c.globalAlpha *= .75; LL('M2 -2Q6 -6 3.6 -9.6Q7.6 -8 7 -4', FEI.grn, 1); c.restore(); glow(4, -6, 5, '150,240,90', .5);
+      const d = 'M-3.6 -3.4H3.6L4.6 2Q6.4 6.4 7.2 9.4H-7.2Q-6.4 6.4 -4.6 2Z'; S(d, FEI.bone, 0); F('M0 -3.4H3.6L4.6 2Q6.4 6.4 7.2 9.4H0Z', FEI.boneD); S(d, null, 1.2); S('M-7.6 8.6H7.6V10.6H-7.6Z', FEI.boneD, 1); L('M-4 1H4', RC.gilt, 1.1);
+      for (const x of [-3, -1, 1, 3]) LL('M' + x + ' 10.4L' + (x * 1.3) + ' 12.6', FEI.straw, .8); E(0, 10.6, 1.4, 1.1, FEI.grnD, .8); vgem(0, -1, 1.1) },      // 枯泉之铃：骨白牛铃，里面一撮枯草，冒一缕疫绿的烟
+  });
   function item(g, it) {
     const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     const A = ITEM_ART[it.id];
