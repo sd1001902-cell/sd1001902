@@ -524,6 +524,7 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
       if (ready('r_phantom') && big && go('r_phantom')) return true;
       if (f.t_windshadow && ready('r_flurry') && big && dist(u, tg) - tg.r < 120) castSk(G, u, 'r_flurry');      // 风影：疾风成了爆发，好了就开
       if (f.t_poisonstep && ready('r_step') && foes.length >= 2 && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');
+      if (f.t_ghost && ready('r_step') && tg.target === u.id && u.hp < u.hpMax * .8 && dist(u, tg) - tg.r < 200) castSk(G, u, 'r_step');      // 鬼影：被怪盯着打就影步到它背后，躲几秒
       if (f.t_poisonstack && u.gcd <= 0 && tg.hp > 500 * tg.pow) { const b = hasBuff(tg, 'poison'); if ((!b || b.by !== u.id || (b.n || 1) < t2pcap(u) || b.t < 4) && (u.cp || 0) < 5 && go('r_poison')) return true }
       break;
     case 'priest': {

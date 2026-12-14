@@ -94,6 +94,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (tg.reset) return 0;
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
+  if (tg.fly || (tg.swal > 0 && !o.swal)) return 0;      /* 团本：飞上狱墙的穷奇、被饕餮吞进肚子的坦克打不到 */
   if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
   if (G.t2on && tg.team === 0) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤、转伤（21_tal2.js） */
   if (src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
@@ -124,6 +125,7 @@ function healU(G, src, tg, amt, raw) {
   if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if (src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
+  if (tg.habs > 0) { amt = habsEat(G, src, tg, amt, raw); if (amt <= 0) return 0 }      /* 团本：噬心先吃掉治疗 */
   if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor((raw ? amt : amt * src.pow) + .5)); tg.hp += v;
   if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
   if (src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
@@ -134,6 +136,7 @@ function kill(G, u, src) {
   if (u.team === 1 && u.def.twin && twinDown(G, u)) return;      // 同命：先垂死，另一只也倒了才真死（第二个副本）
   u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
   ev(G, { k: 'die', u: u.id });
+  if (G.raid) mech3Kill(G, u, src);      /* 团本 */
   if (u.team === 1) {
     for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === u.id) G.zones.splice(i, 1);
     const D = u.def; if (D.burst) addZone(G, { kind: 'circle', x: u.x, y: u.y, r: D.burst.r, t: D.burst.delay, dmg: D.burst.dmg * u.pow, s: 0, n: '碎裂' });
@@ -306,6 +309,7 @@ function spawnAdds(G, e, a) {
 }
 function mobCastDone(G, e, c) {
   const a = c.ab;
+  if (c.el) return eliteCastDone(G, e, c);      /* 精英的新招：跃扑、飞钩（16_anim.js） */
   if (c.id === 'pcharge') {      // 冲出去：路上有柱子就撞在柱子上，晕、露破绽，柱子碎一阵子
     const ox = e.x, oy = e.y, L = Math.max(0, c.len - e.r); e.x += dcos(c.ang) * L; e.y += dsin(c.ang) * L; clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy });
     if (c.pil >= 0) { const p = G.pillars[c.pil]; p.t = 22; e.stun = a.stun; e.vulnT = a.stun; e.vulnK = a.vuln; e.swing = null; e.act = 'stag'; e.actT = 0; ev(G, { k: 'pillar', u: e.id, x: p.x, y: p.y }) }
@@ -317,9 +321,11 @@ function mobCastDone(G, e, c) {
     else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of G.units) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
   } else if (c.id === 'summon') spawnAdds(G, e, a);
   else if (c.id === 'los' || c.id === 'chain') mech2CastDone(G, e, c);
+  else if (G.raid) mech3CastDone(G, e, c);      /* 团本的读条 */
 }
 function mobAbil(G, e, ab, tg, reach) {
   const a = ab.a, K = e.pow * e.dmgK, P = G.player; e.wind = a.wind || a.cast || 1.2;
+  if (ELITE_K[a.k]) return eliteAbil(G, e, ab, tg);      /* 精英的新招：跃扑、飞钩、裂地（16_anim.js） */
   switch (a.k) {
     case 'cone': if (!reach) return false; e.bc = { id: 'cone', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1 }; addZone(G, { kind: 'cone', x: e.x, y: e.y, r: a.range, a: e.face, half: a.half, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n }); e.act = 'cleave'; break;
     case 'pbaoe': if (!reach) return false; e.bc = { id: 'pbaoe', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1 }; addZone(G, { kind: 'circle', x: e.x, y: e.y, r: a.r, t: a.wind, dmg: a.dmg * K, phys: 1, s: e.id, n: a.n }); e.act = 'spin'; break;
@@ -370,6 +376,8 @@ function mobAbil(G, e, ab, tg, reach) {
 function mobReset(G, e) {
   e.combat = false; e.threat = {}; e.reset = true; e.bc = null; e.swing = null; e.target = 0; e.buffs.length = 0; e.sumI = 0; e.frz = 0; e.atkK = 1; if (e.fix) { e.spd /= e.fix.a.spdK; e.fix = null } e.vulnT = 0; e.addsN = 0; e.guardK = 0; if (e.kind === 'boss') { G.beam = null; for (const p of G.pads) p.on = 0 }
   if (e.kind === 'boss' && G.marks) mech2Reset(G, e);
+  if (e.kind === 'boss' && G.raid) mech3Reset(G, e);
+  if (e.kind === 'boss') mech4Reset(G, e);      /* 第三个小副本 */
   for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === e.id) G.zones.splice(i, 1);
   for (const ab of e.abil) ab.t = ab.a.first !== undefined ? ab.a.first : ab.a.cd ? ab.a.cd * .5 : 0;
   if (e.sumBy) kill(G, e, null);
@@ -413,10 +421,14 @@ function mechTick(G, dt) {
       if (b.t <= 0) G.beam = null }
   }
   mech2Tick(G, dt);
+  if (G.raid) mech3Tick(G, dt);
+  mech4Tick(G, dt);      /* 第三个小副本「黑水玄宫」（23_mech4.js） */
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
+  if (G.raid) { const d3 = mech3Duty(G, u); if (d3) return d3 }      /* 团本 */
   const d2 = mech2Duty(G, u); if (d2) return d2;
+  const d4 = mech4Duty(G, u); if (d4) return d4;      /* 第三个小副本 */
   const b = G.beam;
   if (b) { const d = len2(u.x - b.x, u.y - b.y), ua = datan2(u.y - b.y, u.x - b.x), sg = b.om > 0 ? 1 : -1, rel = angDiff(b.a, ua) * sg;      // 我在光前面多少弧度（顺着它转的方向）
     if (rel > -.05 && rel < 1.25 && d < b.len + 40) { const na = ua + sg * .55, r = clamp(d, 130, 220); moveTo(u, b.x + dcos(na) * r, b.y + dsin(na) * r, 3); return 1 } }
@@ -484,7 +496,7 @@ function mech2Abil(G, e, ab, tg) {
       e.act = 'raise'; e.actT = 0; ev(G, { k: 'orbs', u: e.id, ids: who.map(p => p.id), n: a.n }); return true;
     }
   }
-  return false;
+  return mech3Abil(G, e, ab, tg);      /* 团本的机制 */
 }
 function chainStep(G, e, dt) {      // 一声读完（或者被打断、晕完）接下一声
   const ch = e.chain, a = ch.a;
@@ -684,6 +696,7 @@ function mobAI(G, e, dt) {
 /* ---------- 电脑队友（开自动时玩家的角色也走这一套） ---------- */
 function moveTo(u, x, y, stop) { const dx = x - u.x, dy = y - u.y, d = len2(dx, dy); if (d <= (stop || 6)) return true; u.mx = dx / d; u.my = dy / d; return false }
 function escapeZone(G, u, z) {
+  if (z.side !== undefined) return escapeSide(G, u, z);      /* 一排连着的圈：往线的侧面躲（16_anim.js） */
   let dx = u.x - z.x, dy = u.y - z.y; const d = len2(dx, dy);
   if (z.kind === 'circle') {
     if (d < 3) { const b = G.byId[z.s], bx = b ? u.x - b.x : 0, by = b ? u.y - b.y : 0, bd = len2(bx, by), c = len2(u.x, u.y); if (b && b.alive && bd < 170 && bd > 1) { dx = bx / bd; dy = by / bd } else if (c > 2) { dx = -u.x / c; dy = -u.y / c } else { dx = 1; dy = 0 } }
@@ -744,7 +757,7 @@ function botAct(G, u, tg, foes, still) {
   switch (u.cls) {
     case 'warrior': case 'paladin': {
       const W = u.cls === 'warrior';
-      if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !hasBuff(f, 'taunt') && G.t - f.combatT > .8) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
+      if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !hasBuff(f, 'taunt') && G.t - f.combatT > .8 && !(G.tanks && G.tanks.indexOf(G.byId[f.target]) >= 0)) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
       if (W) {
         if ((tg.bc && tg.bc.hard) || u.hp < u.hpMax * .45) castSk(G, u, 'w_wall');
         if (dist(u, tg) - tg.r > u.r + 60) castSk(G, u, 'w_charge');
@@ -818,6 +831,8 @@ function botAI(G, u, dt) {
   if (u === G.tank) tg = boss || tg;
   else if (tg.sumBy && G.t - (G.addsT || 0) < ai.addDelay) tg = boss || tg;
   if (G.kind === 'dungeon') tg = mech2Target(G, u, tg, foes) || tg;      // 第二个副本：该打哪只
+  if (G.raid) tg = mech3Target(G, u, tg, foes) || tg;      /* 团本：该打哪只 */
+  if (G.kind === 'dungeon') tg = mech4Target(G, u, tg, foes) || tg;      /* 第三个小副本：幻身时只打真身 */
   if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;
@@ -1006,6 +1021,7 @@ function fieldTick(G, dt) {
 }
 /* ---------- 副本 ---------- */
 function newDungeon(ps, id, seed, opts) {
+  if (DUNGEON[id].size > 5) return newRaid(ps, id, seed, opts);      /* 十人团本（首领的机制（三）一段） */
   const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1;
   const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls), bs = c => botSheet(c, L, ps.fac);
   const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
@@ -1014,14 +1030,16 @@ function newDungeon(ps, id, seed, opts) {
   nextStage(G); return G;
 }
 function nextStage(G) {
-  G.stageI++; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: 1160, h: 800 };
+  G.stageI++; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
   for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
   G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.pull = false; G.cleared = false; G.boss = null; G.intr = null; G.state = 'play'; G.stageT = G.t; G.calm = 9;
-  const sy = S.room === 'seal' ? 250 : 230, pos = [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
+  const sy = S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
   G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   for (const [m, x, y] of S.mobs) { const e = mkMob(G, m, G.dg.lv, x, y, { hpK: S.hpK || 1, dmgK: S.dmgK || 1 }); if (e.kind === 'boss') G.boss = e }
   mech2Stage(G);
+  if (G.raid) mech3Stage(G);
+  mech4Stage(G);      /* 第三个小副本 */
   ev(G, { k: 'stage', i: G.stageI });
 }
 function retryStage(G) { G.stageI--; nextStage(G) }
@@ -1035,3 +1053,262 @@ function dungeonTick(G, dt) {
 }
 /* 局面指纹：两边对一下就知道算得一不一样 */
 function fightHash(G) { let h = G.tick | 0; const mix = v => { h = (Math.imul(h ^ (v | 0), 0x9E3779B1) + 0x7F4A7C15) | 0 }; for (const u of G.units) { mix(u.hp); mix(Math.floor(u.x * 64)); mix(Math.floor(u.y * 64)); mix(Math.floor(u.res * 16)) } return h >>> 0 }
+/* ---------- 首领的机制（三）：第一个十人团本「幽都狱」 ----------
+   十个人：两个坦克（G.tanks）、两个治疗（G.heals，ai.heal 是 'tank' 专管坦克或 'raid' 管全团）、六个输出。G.tank 一直是「现在拉着首领的那个」，换坦以后跟着换。
+   换坦叠层（碎骨）、全员分散（凶顽）、全团掉血（震狱、饥饿）、两组分摊（噬义）、移动的旋风（风旋）、转阶段（腾空、饥饿）、两个治疗分工（噬心）、全团集合分摊（坍缩）、四块地轮流起火（乱舞）、往嘴里吸（吞噬）、吞掉主坦（吞坦）。
+   写法跟（二）一样：mech3Abil 出招、mech3CastDone 读条读完、mech3Tick 每拍结算、mech3Duty 电脑（和开着自动的玩家）该去哪、mech3Target 该打谁。状态都在 G.r3 里，进关时 mech3Stage 清掉。
+   随机数只在团本里调 G.rnd()，五人本的指纹不受影响。 */
+const RAID_SLOT = { melee: [.45, -.45, .9, -.9], range: [.85, -.85, .45, -.45, 1.25, -1.25, .15, -.15] };
+function raidSheet(cls, lv, fac, k) { const s = botSheet(cls, lv, fac); s.name = RAID_NAME[cls][k % 2]; s.race = (RAID_RACE[fac] || RAID_RACE.seal)[cls][k % 2]; return s }
+/* 十人队伍：按玩家的位置补齐两坦（战士 + 圣骑士）、两治疗（牧师）、六输出（法师、猎人、刺客各两个，玩家占掉自己那一个） */
+function newRaid(ps, id, seed, opts) {
+  const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv, cnt = {}; G.dg = DG; G.dgId = id; G.raid = 1;
+  cnt[ps.cls] = 1; const bs = c => { cnt[c] = (cnt[c] || 0) + 1; return raidSheet(c, L, ps.fac, cnt[c] - 1) };
+  const tanks = role === 'tank' ? [ps, bs(ps.cls === 'warrior' ? 'paladin' : 'warrior')] : [bs('warrior'), bs('paladin')];
+  const heals = role === 'heal' ? [ps, bs('priest')] : [bs('priest'), bs('priest')];
+  const pool = ['mage', 'hunter', 'rogue', 'mage', 'hunter', 'rogue']; if (role === 'dps') { const i = pool.indexOf(ps.cls); pool.splice(i >= 0 ? i : pool.length - 1, 1) }
+  const dps = (role === 'dps' ? [ps] : []).concat(pool.map(bs));
+  G.tanks = []; G.heals = []; let mi = 0, ri = 0;
+  for (const s of tanks.concat(heals, dps)) {
+    const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto;
+    if (r === 'tank') G.tanks.push(u); else if (r === 'heal') { u.ai.heal = G.heals.length ? 'raid' : 'tank'; G.heals.push(u) }
+    u.ai.slot = r === 'tank' ? 0 : A && A.melee ? RAID_SLOT.melee[mi++ % 4] : RAID_SLOT.range[ri++ % 8];
+  }
+  G.tank = G.tanks[0]; G.stageI = Math.max(0, (opts && opts.from) || 0) - 1; nextStage(G); return G;
+}
+const isTank = (G, u) => !!G.tanks && G.tanks.indexOf(u) >= 0;
+function mech3Stage(G) {
+  G.r3 = { spread: null, splits: [], splitG: {}, gales: [], quake: null, eat: null, gather: null, dance: null, inhale: null, swal: null, hunger: null, swap: null, tauntMe: 0, hold: 0 };
+  G.tank = G.tanks.find(u => u.alive) || G.tanks[0]; for (const u of G.party) { u.swal = 0; u.habs = 0; u.ai.tq = 0 }
+}
+function mech3Reset(G, e) { const R = G.r3; if (!R) return; for (const u of G.party) { if (u.swal > 0) { u.swal = 0; u.stun = 0 } u.habs = 0 } mech3Stage(G); e.fly = null }
+/* 点 n 个人（不点两个坦克、不点被吞的）；隔一次必点玩家一次 */
+function pickMarks3(G, e, n, key) {
+  const P = G.player, pool = G.party.filter(p => p.alive && !isTank(G, p) && !(p.swal > 0)); n = Math.min(n, pool.length); e[key] = (e[key] || 0) + 1;
+  for (let i = 0; i < n; i++) { const j = i + Math.floor(G.rnd() * (pool.length - i)), t = pool[i]; pool[i] = pool[j]; pool[j] = t }
+  if (e[key] % 2 === 1 && P.alive && !isTank(G, P) && pool.indexOf(P) >= n) pool[0] = P;
+  pool.length = n; return pool;
+}
+/* 噬心：治疗先被吃掉（算在治疗的人头上），吃满了才真的加上 */
+function habsEat(G, src, tg, amt, raw) {
+  const h = raw ? amt : amt * (src ? src.pow : 1), a = Math.min(tg.habs, h); tg.habs -= a; if (src) src.heal += Math.round(a);
+  if (tg.habs <= 0) { tg.habs = 0; ev(G, { k: 'habsOff', t: tg.id }) }
+  return a >= h ? 0 : raw ? h - a : (h - a) / src.pow;
+}
+const raidHit = (G, src, p, pct) => dealDmg(G, src, p, p.hpMax * pct, { raw: 1 });
+const liveP = G => G.party.filter(p => p.alive && !(p.swal > 0));
+function mech3Abil(G, e, ab, tg) {
+  if (!G.raid || !G.r3) return false;
+  const a = ab.a, K = e.pow * e.dmgK, R = G.r3, busy = !!(R.spread || R.splits.length || R.gather || R.dance || R.quake || R.eat || R.inhale || R.swal || e.fly);
+  const go = (act, o) => { e.act = act; e.actT = 0; e.actId = a.k; e.swing = null; ev(G, Object.assign({ k: a.k, u: e.id, n: a.n }, o || {})); return true };
+  switch (a.k) {
+    case 'gnaw': {      // 碎骨：对着拉住它的那个人蓄一下力，重重一口，叠一层
+      const t = G.byId[e.target]; if (!t || !t.alive || dist(e, t) - t.r > e.r + 40) return false;
+      e.face = datan2(t.y - e.y, t.x - e.x); e.wind = a.wind; e.bc = { id: 'gnaw', n: a.n, t: 0, dur: a.wind, intr: 0, hard: 1, ab: a, tid: t.id }; return go('cleave', { t: t.id });
+    }
+    case 'spread3': {   // 凶顽：每个人脚下一个圈，几秒后一起炸
+      if (busy) return false; R.spread = { t: a.t, dur: a.t, r: a.r, pct: a.pct * e.dmgK, self: a.self * e.dmgK, s: e.id, n: a.n, spots: spreadSpots(G, e, a.r) }; return go('raise');
+    }
+    case 'quake3': {    // 震狱：读条，读完连着震几下
+      if (busy) return false; e.wind = a.cast; e.bc = { id: 'quake3', n: a.n, t: 0, dur: a.cast, intr: 0, hard: 1, ab: a }; return go('cast');
+    }
+    case 'split3': {    // 噬义：点两个人，其余的人分两组过去分摊
+      if (busy) return false; const who = pickMarks3(G, e, a.cnt, 'spN'); if (who.length < 2) return false;
+      R.splits = who.map((p, i) => ({ id: p.id, t: a.t, dur: a.t, r: a.r, tot: a.tot, cap: a.cap, need: a.need, s: e.id, side: i ? -1 : 1 }));
+      const P = G.player, man = !G.auto && P.alive ? P : null; R.splitG = {}; let k = 0;
+      if (man && who.indexOf(man) >= 0) { const B = e, tk = G.tank || P, dx = tk.x - B.x, dy = tk.y - B.y, l = len2(dx, dy) || 1, s = (P.x - B.x) * -dy / l + (P.y - B.y) * dx / l; R.splits[who.indexOf(man)].side = s >= 0 ? 1 : -1; R.splits[1 - who.indexOf(man)].side = s >= 0 ? -1 : 1 }      // 玩家被点了：电脑那一个去另一侧
+      for (const p of G.party) if (p.alive && p !== G.tank && p !== man && who.indexOf(p) < 0 && !(p.swal > 0)) R.splitG[p.id] = k++ % 2;      // 只按电脑的人头轮流分，手动的玩家不算
+      return go('raise', { ids: who.map(p => p.id) });
+    }
+    case 'gale': {      // 风旋：几股旋风从墙边朝人刮过来，先画出路线
+      if (R.gales.length) return false; const B = G.bounds, pool = G.party.filter(p => p.alive && !isTank(G, p) && !(p.swal > 0)); if (!pool.length) return false;
+      for (let i = 0; i < a.cnt; i++) {
+        const t = pool[Math.floor(G.rnd() * pool.length)], hw = B.w / 2 - a.r, hh = B.h / 2 - a.r; let an = G.rnd() * TAU, L = 0;
+        for (let k = 0; k < 9; k++, an += .7) { const c = dcos(an), sn = dsin(an); L = Math.min(c > .01 ? (hw - t.x) / c : c < -.01 ? (-hw - t.x) / c : 1e9, sn > .01 ? (hh - t.y) / sn : sn < -.01 ? (-hh - t.y) / sn : 1e9); if (L >= 450) break }      // 从墙边起刮：离被瞄的人至少 450，留出躲的时间
+        const sx = clamp(t.x + dcos(an) * L, -hw, hw), sy = clamp(t.y + dsin(an) * L, -hh, hh), dx = t.x - sx, dy = t.y - sy, l = len2(dx, dy) || 1; R.gales.push({ x: sx, y: sy, px: sx, py: sy, dx: dx / l, dy: dy / l, r: a.r, spd: a.spd, warm: a.warm + i * .35, life: 9, pct: a.pct * e.dmgK, push: a.push, hit: {}, s: e.id });
+      }
+      return go('raise');
+    }
+    case 'eat': {       // 噬心：主坦身上一层吃治疗的盾，全团跟着掉血
+      if (busy) return false; const t = G.byId[e.target]; if (!t || !t.alive || !isTank(G, t)) return false;
+      t.habs = t.habsMax = Math.round(t.hpMax * a.pct); R.eat = { id: t.id, t: a.t, dur: a.t, acc: 0, gap: a.gap, raid: a.raid * e.dmgK, s: e.id, n: a.n }; return go('cast', { t: t.id });
+    }
+    case 'gather': {    // 坍缩：点一个人，全团挤过去
+      if (busy) return false; const who = pickMarks3(G, e, 1, 'gaN'); if (!who.length) return false;
+      R.gather = { id: who[0].id, t: a.t, dur: a.t, r: a.r, tot: a.tot, cap: a.cap, s: e.id, n: a.n }; return go('raise', { t: who[0].id });
+    }
+    case 'dance': {     // 乱舞：以它为中心分四块，三块起火一块安全，一拍一拍转
+      if (busy) return false; R.dance = { x: e.x, y: e.y, q: Math.floor(G.rnd() * 4), dir: G.rnd() < .5 ? 1 : -1, beat: 1, beats: a.beats, w: a.warm, wd: a.warm, gap: a.gap, pct: a.pct * e.dmgK, s: e.id, n: a.n }; return go('spin');
+    }
+    case 'inhale': {    // 吞噬：张嘴往里吸
+      if (busy) return false; e.wind = a.warn; e.bc = { id: 'inhale', n: a.n, t: 0, dur: a.t, intr: 0, hard: 1, ab: a }; R.inhale = { s: e.id, acc: 0, a, pct: a.pct * e.dmgK }; return go('cast');
+    }
+    case 'swallow': {   // 吞坦：先张嘴扑一下（蓄势），咬住就吞进肚子
+      if (busy) return false; const t = G.byId[e.target], o = G.tanks.find(x => x !== t && x.alive); if (!t || !t.alive || !isTank(G, t) || !o || dist(e, t) - t.r > e.r + 50) return false;
+      e.face = datan2(t.y - e.y, t.x - e.x); e.wind = 1.1; e.bc = { id: 'swallow', n: a.n, t: 0, dur: 1.1, intr: 0, hard: 1, ab: a, tid: t.id }; return go('cleave', { t: t.id });
+    }
+  }
+  return false;
+}
+function mech3CastDone(G, e, c) {
+  const a = c.ab, R = G.r3; if (!R) return;
+  if (c.id === 'gnaw') { const t = G.byId[c.tid]; if (t && t.alive && dist(e, t) - t.r <= e.r + 70) { const b = hasBuff(t, 'gnaw'), n = b ? b.n : 0; e.act = 'atk'; e.actT = 0; dealDmg(G, e, t, a.dmg * (1 + a.stk * n), { phys: 1, melee: 1 }); if (t.alive) addBuff(t, 'gnaw', a.dur, { n: n + 1 }); ev(G, { k: 'gnawHit', u: e.id, t: t.id, n: n + 1 }) } }
+  else if (c.id === 'quake3') { R.quake = { left: a.cnt, acc: 1, pct: a.pct * e.dmgK, s: e.id }; e.act = 'spin'; e.actT = 0 }
+  else if (c.id === 'inhale') { R.inhale = null; ev(G, { k: 'inhaleEnd', u: e.id }) }
+  else if (c.id === 'swallow') {
+    const t = G.byId[c.tid], o = G.tanks.find(x => x !== t && x.alive); if (!t || !t.alive || !o || dist(e, t) - t.r > e.r + 80) return;
+    e.act = 'atk'; e.actT = 0; R.swal = { id: t.id, t: a.t, dur: a.t, acc: 0, pct: a.pct * e.dmgK, s: e.id, by: o.id, at: G.t + .5 + G.rnd() * .6 };
+    t.swal = a.t; t.stun = a.t; cancelCast(G, t); t.dash = null; t.mx = t.my = 0; t.chase = null; e.threat[t.id] = 0; rmBuff(e, 'taunt'); ev(G, { k: 'swallowed', u: e.id, t: t.id, by: o.id });
+  }
+}
+/* 凶顽的落脚点：主坦不动、手动的玩家不动；其余的人在首领周围三圈里挑离自己近、离别人都够远的点 */
+function spreadSpots(G, e, r) {
+  const P = G.player, fixed = [], out = {}, B = G.bounds, cs = [], need = r + 32;
+  if (G.tank && G.tank.alive) fixed.push(G.tank); if (P.alive && !G.auto && P !== G.tank) fixed.push(P);
+  for (const [R0, n] of [[175, 6], [330, 9], [470, 12]]) for (let i = 0; i < n; i++) { const an = e.face + PI + i * TAU / n + (R0 > 200 ? PI / n : 0); cs.push({ x: clamp(e.x + dcos(an) * R0, -B.w / 2 + 30, B.w / 2 - 30), y: clamp(e.y + dsin(an) * R0, -B.h / 2 + 30, B.h / 2 - 30) }) }
+  const who = G.party.filter(p => p.alive && fixed.indexOf(p) < 0 && !(p.swal > 0)); who.sort((p, q) => (CLS[q.cls].auto && CLS[q.cls].auto.melee ? 1 : 0) - (CLS[p.cls].auto && CLS[p.cls].auto.melee ? 1 : 0));
+  const taken = fixed.map(p => ({ x: p.x, y: p.y }));
+  for (const p of who) {
+    let best = null, bd = 1e9, alt = null, ad = -1;
+    for (const c of cs) { if (c.used) continue; let md = 1e9; for (const q of taken) md = Math.min(md, len2(c.x - q.x, c.y - q.y)); const d = len2(c.x - p.x, c.y - p.y); if (md >= need && d < bd) { bd = d; best = c } if (md > ad) { ad = md; alt = c } }
+    const c = best || alt; if (!c) break; c.used = 1; taken.push(c); out[p.id] = { x: c.x, y: c.y };
+  }
+  return out;
+}
+/* 噬义：被点的人站到首领的左右两侧（避开首领正面） */
+function splitSpot(G, m) {
+  const B = G.byId[m.s] || G.boss, tk = G.tank && G.tank.alive ? G.tank : null; let dx = tk ? tk.x - B.x : dcos(B.face), dy = tk ? tk.y - B.y : dsin(B.face); const l = len2(dx, dy) || 1; dx /= l; dy /= l;
+  const g = { x: B.x - dy * 215 * m.side - dx * 50, y: B.y + dx * 215 * m.side - dy * 50, r: 14 }; clampB(G, g); return g;
+}
+/* 坍缩：被点的人走到首领背后贴着站，全团好挤在一起又能接着打 */
+function gatherSpot(G, B) { const tk = G.tank && G.tank.alive ? G.tank : null; let dx = tk ? B.x - tk.x : 0, dy = tk ? B.y - tk.y : 1; const l = len2(dx, dy) || 1; const g = { x: B.x + dx / l * (B.r + 44), y: B.y + dy / l * (B.r + 44), r: 14 }; clampB(G, g); return g }
+const danceIn = (D, x, y) => { const dx = x - D.x, dy = y - D.y; return len2(dx, dy) >= 24 && Math.abs(angDiff(D.q * PI / 2, datan2(dy, dx))) < PI / 4 };
+function danceSpot(G, u, D) {
+  const tank = u === G.tank, mel = !tank && CLS[u.cls].auto && CLS[u.cls].auto.melee, base = D.q * PI / 2, off = clamp(u.ai.slot || 0, -.5, .5) * .6, g = { x: 0, y: 0, r: u.r };
+  for (const d of tank ? [150, 110, 80] : mel ? [115, 90, 70] : [215, 160, 110, 80]) { const an = base + (tank ? 0 : off); g.x = D.x + dcos(an) * d; g.y = D.y + dsin(an) * d; clampB(G, g); if (danceIn(D, g.x, g.y) && Math.abs(angDiff(base, datan2(g.y - D.y, g.x - D.x))) < PI / 4 - .12) return g }
+  return g;
+}
+function mech3Tick(G, dt) {
+  const R = G.r3; if (!R) return; const P = G.player, B = G.boss;
+  if (G.tank && (!G.tank.alive || G.tank.swal > 0)) { const o = G.tanks.find(u => u.alive && !(u.swal > 0)); if (o) G.tank = o }
+  for (const e of G.units) if (e.team === 1 && e.alive && e.kind === 'boss' && e.combat) {
+    const D = e.def;
+    if (!e.r3a) { e.r3a = {}; for (const a of D.abil || []) e.r3a[a.k] = a }
+    const h = G.byId[e.target];      // 拉着首领的那个坦克：嘲讽换过去了就跟着换
+    if (h && h.alive && isTank(G, h) && !(h.swal > 0) && !e.fly) {
+      if (h !== G.tank) { const old = G.tank; G.tank = h; if (old && old.alive) e.threat[old.id] = Math.min(e.threat[old.id] || 0, (e.threat[h.id] || 0) * .6); if (R.swap && R.swap.by === h.id) { R.swap = null; ev(G, { k: 'swapped', u: h.id, o: old ? old.id : 0 }) } }
+      for (const o of G.tanks) if (o !== h && o.alive && !hasBuff(e, 'taunt') && (e.threat[o.id] || 0) > (e.threat[h.id] || 0) * 1.05) e.threat[o.id] = (e.threat[h.id] || 0) * .9;      // 副坦打得再狠也别把首领抢回去（换坦靠嘲讽）
+    }
+    const gA = e.r3a.gnaw; if (gA && h && isTank(G, h)) {      // 碎骨叠到线：另一个坦克该嘲讽了
+      const b = hasBuff(h, 'gnaw'), o = G.tanks.find(x => x !== h && x.alive && !(x.swal > 0)), ob = o ? hasBuff(o, 'gnaw') : null;
+      if (b && b.n >= gA.swap && o && (!ob || ob.n < b.n)) { if (!R.swap || R.swap.by !== o.id) { R.swap = { by: o.id, from: h.id, n: b.n, at: G.t + .4 + G.rnd() * .8 }; ev(G, { k: 'swapNeed', u: o.id, from: h.id, n: b.n }) } }
+      else if (R.swap && R.swap.from === h.id && !(b && b.n >= gA.swap)) R.swap = null;
+    }
+    const F = e.r3a.fly; if (F && !e.flyDone && !e.fly && e.hp <= e.hpMax * F.at && !e.bc) flyStart(G, e, F);
+    if (e.fly) flyTick(G, e, dt);
+    const Hn = e.r3a.hunger; if (Hn && !R.hunger && e.hp <= e.hpMax * Hn.at) { R.hunger = { acc: 0, n: 0, a: Hn, s: e.id }; if (!e.bc) { e.act = 'raise'; e.actT = 0; e.actId = 'hunger' } ev(G, { k: 'hunger', u: e.id }) }
+  }
+  // 该你嘲讽了（玩家是坦克、手动）
+  { let me = 0; if (P.alive && isTank(G, P) && !(P.swal > 0) && (!G.auto || G.manual) && B && B.alive && B.combat && !B.fly && B.target !== P.id) { const tt = G.byId[B.target]; me = (R.swap && R.swap.by === P.id) || (R.swal && R.swal.by === P.id) || (tt && tt.alive && !isTank(G, tt)) ? 1 : 0 } if (me && !R.tauntMe) ev(G, { k: 'tauntMe', why: R.swal ? 'swal' : R.swap ? 'swap' : 'loose' }); R.tauntMe = me }
+  const S = R.spread; if (S) { const src = G.byId[S.s]; if (!src || !src.alive) R.spread = null; else if ((S.t -= dt) <= 0) {      // 凶顽：圈里每多一个别人，多挨一下
+    R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
+  const Q = R.quake; if (Q) { const src = G.byId[Q.s]; if (!src || !src.alive || G.state !== 'play') R.quake = null; else if ((Q.acc += dt) >= 1) { Q.acc -= 1; Q.left--; src.act = 'spin'; src.actT = 0; src.actId = 'quake3'; ev(G, { k: 'quakeHit', u: Q.s }); for (const p of liveP(G)) raidHit(G, src, p, Q.pct); if (Q.left <= 0) R.quake = null } }
+  if (R.splits.length) { const m0 = R.splits[0]; if ((m0.t -= dt) <= 0) {      // 噬义：两个圈一起结算
+    const src = G.byId[m0.s]; for (const m of R.splits) { const u = G.byId[m.id]; if (!u || !u.alive || !src) continue; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= m.r); ev(G, { k: 'splitBoom', u: u.id, n: ins.length, need: m.need, x: u.x, y: u.y, r: m.r }); for (const p of ins) raidHit(G, src, p, Math.min(m.cap, m.tot / ins.length) * src.dmgK) }
+    R.splits = []; R.splitG = {} } else for (const m of R.splits) m.t = m0.t }
+  for (let i = R.gales.length - 1; i >= 0; i--) {      // 风旋：先停在墙边亮路线，然后一直刮过去
+    const w = R.gales[i], src = G.byId[w.s]; w.px = w.x; w.py = w.y; if (!src || !src.alive) { R.gales.splice(i, 1); continue }
+    if (w.warm > 0) { w.warm -= dt; continue } w.x += w.dx * w.spd * dt; w.y += w.dy * w.spd * dt; w.life -= dt; const Bd = G.bounds;
+    if (w.life <= 0 || Math.abs(w.x) > Bd.w / 2 + w.r || Math.abs(w.y) > Bd.h / 2 + w.r) { R.gales.splice(i, 1); continue }
+    for (const p of liveP(G)) if (!w.hit[p.id] && len2(p.x - w.x, p.y - w.y) <= w.r + p.r) { w.hit[p.id] = 1; const sg = (-(p.x - w.x) * w.dy + (p.y - w.y) * w.dx) >= 0 ? 1 : -1; p.x += -w.dy * sg * w.push + w.dx * 30; p.y += w.dx * sg * w.push + w.dy * 30; clampB(G, p); cancelCast(G, p); ev(G, { k: 'galeHit', t: p.id }); raidHit(G, src, p, w.pct) }
+  }
+  const E = R.eat; if (E) { const u = G.byId[E.id], src = G.byId[E.s];      // 噬心：吃治疗的盾；全团每隔一会儿掉血；时间到没吃满的变成伤害
+    if (!src || !src.alive || !u || !u.alive) { if (u) u.habs = 0; R.eat = null }
+    else { E.t -= dt; E.acc += dt; if (E.acc >= E.gap) { E.acc -= E.gap; ev(G, { k: 'songHit', u: E.s }); for (const p of liveP(G)) raidHit(G, src, p, E.raid) }
+      if (E.t <= 0 || u.habs <= 0) { const left = u.habs; u.habs = 0; R.eat = null; ev(G, { k: 'eatEnd', t: u.id, left: Math.round(left / u.hpMax * 100) }); if (left > 0) dealDmg(G, src, u, left, { raw: 1 }) } } }
+  const Ga = R.gather; if (Ga) { const u = G.byId[Ga.id], src = G.byId[Ga.s]; if (!u || !u.alive || !src || !src.alive) R.gather = null; else if ((Ga.t -= dt) <= 0) {      // 坍缩：圈里的人平分
+    R.gather = null; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= Ga.r); ev(G, { k: 'gatherBoom', u: u.id, n: ins.length, x: u.x, y: u.y, r: Ga.r }); for (const p of ins) raidHit(G, src, p, Math.min(Ga.cap, Ga.tot / ins.length) * src.dmgK) } }
+  const Da = R.dance; if (Da) { const src = G.byId[Da.s]; if (!src || !src.alive) R.dance = null; else if ((Da.w -= dt) <= 0) {      // 乱舞：一拍——不在安全那块的都挨
+    let n = 0; for (const p of liveP(G)) if (!danceIn(Da, p.x, p.y)) { n++; ev(G, { k: 'danceHit', t: p.id }); raidHit(G, src, p, Da.pct) } src.act = 'spin'; src.actT = 0; ev(G, { k: 'danceBeat', u: Da.s, i: Da.beat, n, x: Da.x, y: Da.y, q: Da.q });
+    if (++Da.beat > Da.beats) R.dance = null; else { Da.q = (Da.q + Da.dir + 4) % 4; Da.w = Da.wd = Da.gap } } }
+  const I = R.inhale; if (I) { const e = G.byId[I.s];      // 吞噬：把人往嘴里拽；嘴边一圈每秒咬一口
+    if (!e || !e.alive || !e.bc || e.bc.id !== 'inhale') R.inhale = null;
+    else if (e.bc.t > I.a.warn) { const ps = liveP(G); for (const p of ps) { const dx = e.x - p.x, dy = e.y - p.y, d = len2(dx, dy); if (d > e.r + p.r + 4) { const st = Math.min(d - e.r - p.r - 4, I.a.pull * dt); p.x += dx / d * st; p.y += dy / d * st; clampB(G, p) } }
+      if ((I.acc += dt) >= 1) { I.acc -= 1; for (const p of ps) if (dist(e, p) - p.r <= e.r + I.a.r) { ev(G, { k: 'inhaleHit', t: p.id }); raidHit(G, e, p, I.pct) } } } }
+  const W = R.swal; if (W) { const u = G.byId[W.id], e = G.byId[W.s];      // 吞坦：在肚子里每秒掉血；时间到（或者它死了）吐出来
+    if (!u || !u.alive) R.swal = null;
+    else if (!e || !e.alive || (W.t -= dt) <= 0) { R.swal = null; u.swal = 0; u.stun = .6; const an = e ? e.face : -PI / 2; if (e) { u.x = e.x + dcos(an) * (e.r + u.r + 40); u.y = e.y + dsin(an) * (e.r + u.r + 40) } clampB(G, u); u.px = u.x; u.py = u.y; if (e) { e.act = 'shoot'; e.actT = 0; e.actId = 'spit' } ev(G, { k: 'spit', t: u.id }) }
+    else { u.swal = W.t; u.x = e.x; u.y = e.y; u.stun = Math.max(u.stun, .1); if ((W.acc += dt) >= 1) { W.acc -= 1; dealDmg(G, e, u, u.hpMax * W.pct, { raw: 1, swal: 1 }) } } }
+  const Hg = R.hunger; if (Hg) { const src = G.byId[Hg.s]; if (!src || !src.alive || G.state !== 'play') R.hunger = null; else if ((Hg.acc += dt) >= Hg.a.gap) {      // 饥饿：越来越疼
+    Hg.acc -= Hg.a.gap; const p = Math.min(Hg.a.max, Hg.a.pct + Hg.a.ramp * Hg.n++) * src.dmgK; ev(G, { k: 'hungerHit', u: Hg.s, p: Math.round(p * 1000) / 10 }); for (const q of liveP(G)) raidHit(G, src, q, p) } }
+}
+/* 腾空：半血飞上狱墙（打不到），放小怪、扔羽刃；时间到或者小怪死光落回来砸一圈；没杀掉的小怪被它吃了，让它更凶 */
+function flyStart(G, e, F) {
+  const B = G.bounds; e.fly = { t: F.t, a: F, x0: e.x, y0: e.y, tx: clamp(e.x * .4, -B.w / 2 + 120, B.w / 2 - 120), ty: -B.h / 2 + 70, k: 0, fc: 2.5, land: null }; e.bc = null; e.swing = null; e.act = 'raise'; e.actT = 0; e.actId = 'fly'; e.stun = .3;
+  const pool = G.party.filter(p => p.alive && !isTank(G, p)); let i = 0;
+  for (const [m, n] of F.adds) for (let j = 0; j < n; j++, i++) {
+    const sd = i % 2 ? 1 : -1, ad = mkMob(G, m, e.lv, sd * (B.w / 2 - 90), -120 + i * 70, { hpK: F.hpK, dmgK: e.pow / lvK(e.lv), sumBy: e.id, face: sd > 0 ? PI : 0 });
+    clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = e.hx; ad.hy = e.hy; ad.stun = .9; ad.prio = 2; ad.combat = true; ad.combatT = G.t; const p = pool.length ? pool[Math.floor(G.rnd() * pool.length)] : null; if (p) addThreat(ad, p, 150);
+  }
+  G.addsT = G.t; ev(G, { k: 'fly', u: e.id, n: F.n });
+}
+function flyTick(G, e, dt) {
+  const f = e.fly, F = f.a, K = e.pow * e.dmgK; e.stun = Math.max(e.stun, .2); e.vulnT = 0; e.swing = null;
+  if (f.k < 1) { f.k = Math.min(1, f.k + dt / .9); e.x = lerp(f.x0, f.tx, f.k); e.y = lerp(f.y0, f.ty, f.k); e.face = PI / 2 }
+  if (f.land) { f.land.t -= dt; if (f.land.t <= 0) { e.x = f.land.x; e.y = f.land.y; clampB(G, e); e.fly = null; e.flyDone = 1; e.stun = .5; e.act = 'spin'; e.actT = 0; e.actId = 'land'; let n = 0; for (const m of G.units) if (m.alive && m.sumBy === e.id) { n++; kill(G, m, null) } if (n) e.dmgK *= 1 + F.buff * n; ev(G, { k: 'flyEnd', u: e.id, left: n }) } return }
+  f.t -= dt; f.fc -= dt; let adds = 0; for (const m of G.units) if (m.alive && m.sumBy === e.id) adds++;
+  if (f.fc <= 0 && f.t > 2) { f.fc = F.feather.cd; const pool = G.party.filter(p => p.alive && !isTank(G, p)); for (let i = 0; i < F.feather.cnt && pool.length; i++) { const p = pool.splice(Math.floor(G.rnd() * pool.length), 1)[0]; addZone(G, { kind: 'circle', x: p.x, y: p.y, r: F.feather.r, t: F.feather.delay + i * .15, dmg: F.feather.dmg * K, s: e.id, n: '羽刃' }) } e.act = 'shoot'; e.actT = 0; e.actId = 'feather'; ev(G, { k: 'feather', u: e.id }) }
+  if (f.t <= 0 || (adds === 0 && F.t - f.t > 8)) { const tk = G.tank && G.tank.alive ? G.tank : null, L = F.land; f.land = { x: tk ? tk.x : 0, y: tk ? tk.y : 0, t: L.delay }; addZone(G, { kind: 'circle', x: f.land.x, y: f.land.y, r: L.r, t: L.delay, dmg: L.dmg * K, s: e.id, n: '落地' }); e.act = 'charge'; e.actT = 0; e.actId = 'land'; ev(G, { k: 'flyLand', u: e.id, left: adds }) }
+}
+function mech3Kill(G, u, src) {
+  const R = G.r3; if (!R) return;
+  if (u.kind === 'boss') { const W = R.swal; if (W && W.s === u.id) { const t = G.byId[W.id]; if (t) { t.swal = 0; t.stun = .4; t.x = u.x; t.y = u.y + u.r + 30; clampB(G, t); t.px = t.x; t.py = t.y } R.swal = null } for (const k of ['spread', 'quake', 'eat', 'gather', 'dance', 'inhale', 'hunger']) if (R[k] && R[k].s === u.id) { if (k === 'eat') { const t = G.byId[R.eat.id]; if (t) t.habs = 0 } R[k] = null } R.splits = []; R.gales.length = 0; R.swap = null }
+  if (u.team === 0) { u.habs = 0; if (u === G.tank) { const o = G.tanks.find(t => t !== u && t.alive); if (o) G.tank = o } }
+}
+/* 该打谁：穷奇飞上去时打小怪（坦克先拉打着别人的）；副坦先拉打着别人的小怪，没有就打首领 */
+function mech3Target(G, u, tg, foes) {
+  const B = G.boss, tank = isTank(G, u);
+  if (B && B.alive && B.fly) { let best = null, bv = -1e9; for (const f of foes) if (f !== B && !f.fly) { let v = -dist(u, f); const t = G.byId[f.target]; if (tank) { if (t && t.alive && !isTank(G, t)) v += 2000; else if (f.target === u.id) v += 1000 } else if (f.prio) v += 300; if (v > bv) { bv = v; best = f } } return best }
+  if (tank && u !== G.tank) { for (const f of foes) if (f !== B && !f.fly) { const t = G.byId[f.target]; if (t && t.alive && !isTank(G, t)) return f } for (const f of foes) if (f !== B && f.target === u.id) return f; return B && B.alive && B.combat ? B : null }
+  return null;
+}
+/* 电脑（和开着自动的玩家）该干的活。返回 1 = 正在赶路或在躲；2 = 到位了站着打；0 = 没活 */
+function mech3Duty(G, u) {
+  const R = G.r3; if (!R || u.swal > 0) return 0; const B = G.boss, tank = isTank(G, u);
+  // 坦克：该嘲讽就嘲讽（换坦、主坦被吞、首领打着别人）
+  if (tank && B && B.alive && B.combat && !B.fly && B.target !== u.id) {
+    const tt = G.byId[B.target]; let need = (R.swap && R.swap.by === u.id && G.t >= R.swap.at) || (R.swal && R.swal.by === u.id && G.t >= R.swal.at);
+    if (tt && tt.alive && !isTank(G, tt) && !hasBuff(B, 'taunt')) { if (!u.ai.tq) u.ai.tq = G.t + .5 + G.rnd() * .6; if (G.t >= u.ai.tq) need = true } else u.ai.tq = 0;
+    if (need) { u.target = B.id; if (dist(u, B) - B.r > 320) { moveTo(u, B.x, B.y, B.r + 40); return 1 } if (castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') === 'ok') { u.ai.tq = 0; ev(G, { k: 'taunt3', u: u.id }) } }
+  }
+  // 躲旋风：看它的路线会不会扫到我
+  for (const w of R.gales) { const al = (u.x - w.x) * w.dx + (u.y - w.y) * w.dy, pe = -(u.x - w.x) * w.dy + (u.y - w.y) * w.dx, lim = w.r + u.r + 26;
+    if (al > -lim && Math.abs(pe) < lim && al / w.spd + Math.max(0, w.warm) < 2.6) { let sg = pe >= 0 ? 1 : -1; const B2 = G.bounds, tx = u.x - w.dy * sg * 70, ty = u.y + w.dx * sg * 70; if (Math.abs(tx) > B2.w / 2 - 20 || Math.abs(ty) > B2.h / 2 - 20) sg = -sg; dutyHold(u); u.mx = -w.dy * sg; u.my = w.dx * sg; return 1 } }
+  const I = R.inhale; if (I) { const e = G.byId[I.s]; if (e && e.alive) { const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1; if (d < e.r + I.a.r + u.r + 90) { dutyHold(u); u.mx = dx / d; u.my = dy / d; return 1 } u.target = e.id; return dutyStand(G, u) } }
+  const D = R.dance; if (D) { const g = danceSpot(G, u, D); if (len2(g.x - u.x, g.y - u.y) > 14) { dutyHold(u); moveTo(u, g.x, g.y, 8); return 1 } return dutyStand(G, u) }
+  const S = R.spread; if (S && S.spots[u.id]) { const g = S.spots[u.id]; dutyHold(u); if (len2(g.x - u.x, g.y - u.y) > 12) { moveTo(u, g.x, g.y, 6); return 1 } return dutyStand(G, u) }
+  if (R.splits.length) {
+    const mi = R.splits.findIndex(m => m.id === u.id);
+    if (mi >= 0) { const g = splitSpot(G, R.splits[mi]); dutyHold(u); if (len2(g.x - u.x, g.y - u.y) > 14) { moveTo(u, g.x, g.y, 8); return 1 } return dutyStand(G, u) }
+    const gi = R.splitG[u.id]; if (gi !== undefined) { const m = G.byId[R.splits[gi].id]; if (m && m.alive) { const an = (u.id % 6) * 1.05, gx = m.x + dcos(an) * 24, gy = m.y + dsin(an) * 18; dutyHold(u); if (len2(gx - u.x, gy - u.y) > 16) { moveTo(u, gx, gy, 8); return 1 } return dutyStand(G, u) } }
+  }
+  const Ga = R.gather; if (Ga) { const m = G.byId[Ga.id];
+    if (m && m.alive) { if (m === u) { const g = gatherSpot(G, G.byId[Ga.s] || B); dutyHold(u); if (len2(g.x - u.x, g.y - u.y) > 12) { moveTo(u, g.x, g.y, 6); return 1 } return dutyStand(G, u) }
+      if (u !== G.tank) { const an = (u.id % 7) * .9, gx = m.x + dcos(an) * 30, gy = m.y + dsin(an) * 22; dutyHold(u); if (len2(gx - u.x, gy - u.y) > 18) { moveTo(u, gx, gy, 8); return 1 } return dutyStand(G, u) } } }
+  // 噬心：专管坦克的治疗一直给主坦读大治疗，把盾吃穿；另一个在最后几秒也来帮
+  const E = R.eat; if (E && roleOf(u) === 'heal') { const tk = G.byId[E.id];
+    if (tk && tk.alive && tk.habs > 0 && (u.ai.heal === 'tank' || (E.t < 5 && tk.habs > tk.habsMax * .3))) {
+      if (dist(u, tk) > HEAL_RANGE - 40) { moveTo(u, tk.x, tk.y, HEAL_RANGE - 80); return 1 }
+      if (!u.cast && !(u.gcd > 0)) { u.ftarget = tk.id; const id = u.cls === 'priest' ? (hasBuff(tk, 'hot') ? 'p_mend' : 'p_hot') : 'pl_light'; castSk(G, u, id) }
+      return u.cast || u.gcd > 0 ? dutyStand(G, u) : 0;
+    } }
+  // 副坦：先拉打着别人的小怪；打首领时站在首领侧面（不吃正面的扇形），随时准备接手
+  if (tank && u !== G.tank) {
+    for (const f of G.units) if (f.team === 1 && f.alive && f.combat && f !== B && !f.fly) { const t = G.byId[f.target]; if (t && t.alive && !isTank(G, t) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8) { const k = u.target; u.target = f.id; if (castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') !== 'ok') u.target = k; return 0 } }
+    if (B && B.alive && B.combat && !B.fly && !G.units.some(f => f.team === 1 && f.alive && f !== B && f.target === u.id)) {
+      const cx = -dsin(B.face), cy = dcos(B.face), sd = (u.x - B.x) * cx + (u.y - B.y) * cy >= 0 ? 1 : -1, g = { x: B.x + cx * sd * (B.r + u.r + 14), y: B.y + cy * sd * (B.r + u.r + 14), r: u.r }; clampB(G, g); u.target = B.id;
+      if (len2(g.x - u.x, g.y - u.y) > 22) { moveTo(u, g.x, g.y, 8); return 1 } return dutyStand(G, u);
+    }
+  }
+  return 0;
+}

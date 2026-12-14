@@ -1,12 +1,13 @@
 // 十八套天赋各跑几趟副本（玩家交给电脑打）：位置、通关、玩家自己的每秒伤害 / 治疗。node test/builds.js [趟数=2] [职业]；DG=xiong 换副本
 //   LV=20：20 级的点法（19 点：主修那一系从上往下点到底），进凶水泽
 //   LV=30：30 级的点法（29 点：主修那一系点满 22 点，剩下 7 点从上往下点副系），进「凶水泽放大到 30 级」（团本还没合进来，先拿它代替）
+//   LV=40：满级的点法（39 点：主修点满 22 点，副系 17 点），进十人团本「幽都狱」（40 级）。
 //   LV 不写就是原来的 10 级（9 点）。副系：主修是输出就挑另一个输出系，不然挑下一系（见 sub）。
 //   角色的强度和血量都按副本等级的等级系数从 10 级一身绿装放大（跟 test/load.js 的 dgStats 一样），怪和电脑队友也按副本等级算。
 const K = require('./load.js'), N = +process.argv[2] || 2, only = process.argv[3];
 const LV = +process.env.LV || 10;
 K.DUNGEON.xiong30 = Object.assign({}, K.DUNGEON.xiong, { lv: 30, n: '凶水泽（放大到 30 级）' });
-const DG = process.env.DG || (LV >= 30 ? 'xiong30' : LV >= 20 ? 'xiong' : 'ruins');      // DG=xiong：换成第二个副本「凶水泽」
+const DG = process.env.DG || (LV >= 40 ? 'youdu' : LV >= 30 ? 'xiong30' : LV >= 20 ? 'xiong' : 'ruins');      // DG=xiong：换成第二个副本「凶水泽」
 function fill(ch, ti) { for (const t of K.TREE[ch.cls][ti].t) for (let i = 0; i < t.max; i++) K.talAdd(ch, t.id) }      // 这一系从上往下点（点数用完为止）
 function build(ch, ti) {
   if (LV <= 10) { const T = K.TREE[ch.cls]; for (const t of T[ti].t) for (let i = 0; i < t.max; i++) K.talAdd(ch, t.id); const o = T[(ti + 1) % 3].t[0]; while (K.talLeft(ch) > 0 && K.talAdd(ch, o.id)); return }
