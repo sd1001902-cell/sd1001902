@@ -33,4 +33,8 @@ echo "== 竞技场：指纹、低等级随机对局不报错 =="
 node test/arena.js hash
 node test/arena.js low 40
 
+echo "== 精英新招：飞钩真拉一次、荒原三只精英单挑 =="
+node test/pull.js | tail -n 1
+node test/elite.js 2 | grep -E "——|打赢 [01]/" || true
+
 echo "== 全部跑完，没有报错 =="
