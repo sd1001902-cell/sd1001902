@@ -68,7 +68,7 @@ if (mode === 'tune') {
     const all = [].concat(...CLS_LIST.map(c => R.build[c])), pw = []; for (const a of CLS_LIST) for (const b of CLS_LIST) if (a !== b) pw.push(R.W[a + '|' + b]);
     console.log('第 ' + (it + 1) + ' 轮：职业 ' + CLS_LIST.map(c => CLS[c].n + pc(R.cls[c])).join(' ') + ' ｜十八套 ' + pc(Math.min(...all)) + '～' + pc(Math.max(...all)) + ' ｜两两对打 ' + pc(Math.min(...pw)) + '～' + pc(Math.max(...pw)) + '，血量差最大 ' + Math.round(mx * 100) + ' ｜一场 ' + R.avgT.toFixed(0) + ' 秒，到时限 ' + Math.round(R.tout * 100) + '%');
   }
-  console.log("python3 /tmp/setk.py " + LV + " '" + JSON.stringify(A.hp) + "' '" + JSON.stringify(A.tree) + "' '" + JSON.stringify(A.vs) + "'");
+  console.log("python3 test/arena_setk.py " + LV + " '" + JSON.stringify(A.hp) + "' '" + JSON.stringify(A.tree) + "' '" + JSON.stringify(A.vs) + "'");
 }
 if (mode === 'tier') {
   const N = +process.argv[3] || 40;

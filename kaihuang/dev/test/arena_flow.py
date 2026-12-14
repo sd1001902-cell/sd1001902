@@ -31,6 +31,10 @@ async def main():
         hp0 = await ev('__dbg.G.arena.b.hp'); await touch('touchStart', [(786, 330, 2)]); await pg.wait_for_timeout(2600); await touch('touchEnd', [])
         print('按住主技能 2.6 秒（近战会自己追上去）：对手掉血', hp0 - await ev('__dbg.G.arena.b.hp'), '｜离对手', round(await ev('dist(__dbg.G.arena.a, __dbg.G.arena.b)')))
         await pg.screenshot(path='out/af_fight.png')
+        # 对手站在屏幕左半边：点它是选中它，不是推摇杆（摇杆是「按住左边哪儿就在哪儿」）
+        await ev('(()=>{const A=__dbg.G.arena;A.b.x=A.b.px=-230;A.b.y=A.b.py=-40;A.a.x=A.a.px=150;A.a.y=A.a.py=40;HUD.lastPick=0})()'); await pg.wait_for_timeout(700)
+        xy = await ev('(()=>{const b=__dbg.G.arena.b,s=W2S(b.x,b.y),k=innerWidth/LW;return [s[0]*k,(s[1]-12)*k]})()'); px = await ev('Math.round(__dbg.G.player.x)'); await pg.touchscreen.tap(xy[0], xy[1]); await pg.wait_for_timeout(150)
+        print('点左半边的对手（屏幕 x=%d）：选中了吗' % xy[0], await ev('HUD.lastPick === __dbg.G.arena.b.id'), '｜摇杆动了吗', await ev('JOY.on'), '｜人挪了', await ev('Math.round(__dbg.G.player.x)') - px)
         await pg.touchscreen.tap(615, 349); await pg.wait_for_timeout(200); print('点药水键：', await ev('FX.toast ? FX.toast.s : ""'))
         await pg.touchscreen.tap(822, 22); await pg.wait_for_timeout(300); print('点右上角 →', await ev('JSON.stringify([__dbg.S.SCREEN, __dbg.S.PAUSED])'), await pg.inner_text('#ptitle')); await pg.tap('#pbtns .big'); await pg.wait_for_timeout(200)
         print('接着打 →', await ev('JSON.stringify([__dbg.S.SCREEN, __dbg.S.PAUSED])'))
