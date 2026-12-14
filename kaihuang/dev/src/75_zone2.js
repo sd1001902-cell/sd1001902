@@ -179,6 +179,8 @@ function sceneMarsh(fac) {
   SCENE.props = P.filter(o => !Z.elites.some(e => len2(o.x - e.x, o.y - e.y) < 170)); SCENE.props.sort((a, b) => a.y - b.y);      // 精英站的地方清出一块空地，别让芦苇、树挡住它
 }
 const SCENE_FN = { marsh: sceneMarsh };
+/* 每张图的色调图画法（小地图、大地图、出城选图的牌都用它）和牌子的底色；新图在自己的文件里往这两张表里加 */
+const TINT_FN = { wastes: Z => bakeTint(Z), marsh: Z => bakeTintMarsh(Z) }, ZONE_BG = { wastes: '#25231f', marsh: '#213229' };
 
 /* —— 「探路」任务：走到地图上写的那个地方就算 —— */
 function fieldSpots(P) {
@@ -186,33 +188,69 @@ function fieldSpots(P) {
   for (const id in CH.q) { const Q = QBY[id], o = Q.obj, w = ZONE.spots[o.at]; if (o.k !== 'reach' || !w || qZone(Q) !== ZONE.id || CH.q[id].n >= qNeed(Q)) continue; if (len2(P.x - w[0], P.y - w[1]) < 180) { const b = qBump(CH, id); if (b) { feed(o.done || '找到了　回去交', '#7fe08a'); sfx('quest'); hudMeta() } } }
 }
 
+/* —— 野外的副本门（荒原「遗迹的门」以外的）：地图上写 gate（门的坐标）和 dg（副本的键名）。走到跟前出「进入 副本名」；
+   副本还没做（DUNGEON 里没有这个键）就出「门名 · 还封着」。荒原那扇门照旧在 70_main.js 的 slowTick 里 —— */
+function fieldGate(P) {
+  const Z = ZONE; if (!Z.gate || !Z.dg || Z.dg === 'ruins' || HUD.ctxOn || len2(P.x - Z.gate[0], P.y - Z.gate[1]) >= 170) return;
+  const D = DUNGEON[Z.dg], nm = Z.doorN || (D ? D.n : '副本');
+  if (!D) { HUD.ctxOn = { s: nm + ' · 还封着', fn: () => toast(nm + '还封着，以后会开') }; return }
+  const why = dgWhy(Z.dg); HUD.ctxOn = why ? { s: D.n + ' · ' + why, fn: () => toast('这是五人副本，' + why) } : { s: '进入 ' + D.n + (CH.lv < D.lv ? '（建议 ' + D.lv + ' 级）' : ''), fn: () => { saveGame(); enterDungeon(Z.dg) } };
+}
+/* 升级时的那句提示：到了新地图的起始等级、到了副本能进的等级、满级了以后该干什么（按数据走，不写死几张图） */
+function zoneNote(ch) {
+  if (ch.lv >= LV_CAP) {
+    const boss = QUEST.find(Q => Q.obj.k === 'boss' && !ch.qd[Q.id] && ZONES[qZone(Q)] && ZONES[qZone(Q)].dg === DUNGEON_OF[Q.obj.mob]);
+    if (boss) { const Z = ZONES[qZone(boss)], D = DUNGEON[Z.dg]; return ['满级了（这一版到 ' + LV_CAP + ' 级）。下一步：去' + Z.n + '的' + (Z.doorN || Z.gateN || '副本门') + '，进' + D.n + '打倒' + MOB[boss.obj.mob].n.split(' · ').pop(), '#ffd766'] }
+    const left = ZONE_LIST.filter(id => QUEST.some(Q => qZone(Q) === id && !ch.qd[Q.id] && Q.obj.k !== 'boss'));
+    if (left.length) return ['满级了（这一版到 ' + LV_CAP + ' 级）。下一步：把' + ZONES[left[left.length - 1]].n + '剩下的任务做完，精英掉的蓝装别落下', '#ffd766'];
+    return ['满级了（这一版到 ' + LV_CAP + ' 级）。下一步：副本多打几趟，凑一身蓝装', '#ffd766'];
+  }
+  const nz = ZONE_LIST.find(id => id !== ZONE_LIST[0] && ZONES[id].lv[0] === ch.lv); if (nz) return ['可以去新地图「' + ZONES[nz].n + '」了：回主城，出城时选', '#7fe08a'];
+  const dz = ZONE_LIST.find(id => { const Z = ZONES[id]; return Z.dg && Z.dg !== 'ruins' && DUNGEON[Z.dg] && DUNGEON[Z.dg].min === ch.lv });
+  if (dz) { const Z = ZONES[dz], D = DUNGEON[Z.dg]; return [D.n + '能进了：' + Z.n + '的' + (Z.doorN || '副本门') + '就是门，主城里也能选', '#7fe08a'] }
+  return null;
+}
+/* 副本首领 → 哪个副本（任务「打倒九婴」要找门在哪） */
+const DUNGEON_OF = {}; for (const id in DUNGEON) for (const S of DUNGEON[id].stages) if (S.boss) DUNGEON_OF[S.boss] = id;
+
 /* —— 出城：能去的图只有一张就直接去；不止一张，弹出来一张图一个，点哪张去哪张 —— */
 const lvSpan = Z => Z.lv[0] + '–' + Z.lv[1] + ' 级';
-function gateLabel(ch) { const open = zonesOpen(ch), Z = ZONES[zoneFor(ch)]; return open.length > 1 ? open.map(id => ZONES[id].n).join(' / ') : Z.n + ' · ' + lvSpan(Z) }
+function gateLabel(ch) { const open = zonesOpen(ch), Z = ZONES[zoneFor(ch)]; return open.length > 2 ? open.length + ' 张图 · ' + Z.n : open.length > 1 ? open.map(id => ZONES[id].n).join(' / ') : Z.n + ' · ' + lvSpan(Z) }      // 图多了只写张数和最合适的那张
 function leaveCity() { const open = zonesOpen(CH); if (open.length < 2) return enterField(null, open[0]); showZonePick() }
 /* 一张图的画：底下是这张图的地图（跟小地图同一张），前面站着这里的三种妖物 */
 function paintZoneCard(cv, id) {
-  const Z = ZONES[id], c = cv.getContext('2d'), W = cv.width, H = cv.height, tint = spr(id === 'wastes' ? 'tint' : 'tint_' + id, () => id === 'wastes' ? bakeTint(Z) : bakeTintMarsh(Z)); c.clearRect(0, 0, W, H); LIGHTS.length = 0;
-  c.fillStyle = id === 'wastes' ? '#25231f' : '#213229'; c.fillRect(0, 0, W, H); const k = Math.max(W / tint.width, H / tint.height) * 1.02, tw = tint.width * k, th = tint.height * k; c.drawImage(tint, (W - tw) / 2, (H - th) / 2, tw, th);
+  const Z = ZONES[id], c = cv.getContext('2d'), W = cv.width, H = cv.height, tint = spr(id === 'wastes' ? 'tint' : 'tint_' + id, () => (TINT_FN[id] || bakeTint)(Z)); c.clearRect(0, 0, W, H); LIGHTS.length = 0;
+  c.fillStyle = ZONE_BG[id] || '#25231f'; c.fillRect(0, 0, W, H); const k = Math.max(W / tint.width, H / tint.height) * 1.02, tw = tint.width * k, th = tint.height * k; c.drawImage(tint, (W - tw) / 2, (H - th) / 2, tw, th);
   const g = c.createLinearGradient(0, H * .35, 0, H); g.addColorStop(0, 'rgba(8,7,6,0)'); g.addColorStop(1, 'rgba(8,7,6,.82)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   (Z.pick || []).forEach((m, i) => { const art = MOB[m].art; if (art[0] !== 'dy') return; const bb = dySprite(art[1]).bb, hh = H * [.44, .52, .44][i % 3], u = Math.min(W * .3 / bb[2], hh / bb[3]) / DY_K, x = W * [.2, .5, .8][i % 3], y = H * [.9, .95, .9][i % 3]; c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(x, y, W * .09, H * .04, 0, 0, TAU); c.fill(); drawDy(c, x, y, art[1], { s: u, dir: i === 2 ? -1 : 1, t: 1 + i }) });
   flushLights(c);
 }
 function showZonePick() {
   const open = zonesOpen(CH), rec = zoneFor(CH);
-  const card = id => { const Z = ZONES[id], qs = QUEST.filter(Q => qZone(Q) === id), dn = qs.filter(Q => CH.qd[Q.id]).length; return '<button class="zc' + (id === rec ? ' on' : '') + '" data-z="' + id + '">' + cvs('data-zone="' + id + '"', 236, 112) + '<b>' + Z.n + '</b><span>' + lvSpan(Z) + '</span><i>' + cvs('data-ui="quest"', 14) + dn + ' / ' + qs.length + '</i>' + (id === rec ? '<u>合适</u>' : '') + '</button>' };
+  const cw = open.length >= 3 ? Math.floor(Math.min(236, (LW - 150) / open.length - 14)) : 236, ch2 = Math.round(cw * .475);      // 三张以上缩一点，一排放得下
+  const card = id => { const Z = ZONES[id], qs = QUEST.filter(Q => qZone(Q) === id), dn = qs.filter(Q => CH.qd[Q.id]).length; return '<button class="zc' + (id === rec ? ' on' : '') + '" data-z="' + id + '">' + cvs('data-zone="' + id + '"', cw, ch2) + '<b>' + Z.n + '</b><span>' + lvSpan(Z) + '</span><i>' + cvs('data-ui="quest"', 14) + dn + ' / ' + qs.length + '</i>' + (id === rec ? '<u>合适</u>' : '') + '</button>' };
   popup('', '<div class="zpick">' + open.map(card).join('') + '</div>', [{ t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
   for (const cv of $$('#pbody canvas[data-zone]')) paintZoneCard(cv, cv.dataset.zone);
   for (const b of $$('#pbody .zc')) b.onclick = () => { sfx('click'); saveGame(); enterField(null, b.dataset.z) };
 }
 
 /* —— 调试口：zone('marsh') 直接去某张图；mkLv('mage','human','seal',15) 建一个指定等级的试玩角色（一身这个等级的绿装、之前的任务算做完） —— */
+/* 试玩角色（建角色页选的 10 / 20 / 30 级，调试口 mkLv 也用它）：
+   · 一身这个等级的绿装；饰品是做完的任务里给的最好的那件
+   · 选几级，就把「整张图都在这一级以下」的那几张图上的任务算做完（10 级只算荒原；20 级算荒原和青岚泽；30 级再加幽都山）；打副本首领的任务不算。
+     调试口建 13、25 级这种的，所在那张图上任务等级低于它的也算做完
+   · 等级上限、地图张数都不写死：以后开到 40 级、第四张图，这里不用改 */
+const TEST_LV = [10, 20, 30, 40];      // 建角色页的试玩牌子（大于 LV_CAP 的不出）
+const testLvs = () => TEST_LV.filter(l => l <= LV_CAP);
 function testCharAt(fac, race, cls, lv) {
   const ch = testChar(fac, race, cls); ch.lv = clamp(lv || 10, 1, LV_CAP); ch.name = '试玩' + ch.lv;
-  for (const s of SLOTS) ch.eq[s] = s === 'trinket' ? (ch.lv >= 18 ? 'g_trk_4' : ch.lv >= 13 ? 'g_trk_3' : 'g_trk_2') : greenFor(cls, s, tierOf(ch.lv));
-  ch.qd = {}; for (const Q of QUEST) if (Q.lv < ch.lv && Q.obj.k !== 'boss') ch.qd[Q.id] = 1;
-  return ch;
+  ch.qd = {}; for (const Q of QUEST) { const Z = ZONES[qZone(Q)]; if (Z && (Z.lv[1] <= ch.lv || Q.lv < ch.lv) && Q.obj.k !== 'boss') ch.qd[Q.id] = 1 }
+  let trk = 'g_trk_1'; for (const Q of QUEST) { const t = Q.rew.trk; if (ch.qd[Q.id] && t && ITEM[t] && ITEM[t].il > ITEM[trk].il) trk = t }
+  for (const s of SLOTS) ch.eq[s] = s === 'trinket' ? trk : greenFor(cls, s, tierOf(ch.lv));
+  ch.gold = Math.max(ch.gold, 20 * ch.lv); ch.qfix = 1; return ch;
 }
+/* 建角色页预览用：试玩那一级身上穿的（部位 → 装备 id） */
+function testEq(cls, lv) { const eq = {}; for (const s of SLOTS) eq[s] = greenFor(cls, s, tierOf(lv)); return eq }
 if (typeof window !== 'undefined' && window.__dbg) {
   window.__dbg.mkLv = (cls, race, fac, lv) => { for (const k of ['field', 'dg']) try { localStorage.setItem('kh_tut_' + k, '1') } catch (e) { } const ch = testCharAt(fac || 'seal', race || 'human', cls || 'mage', lv); SAVE.chars = SAVE.chars.filter(c => c.name !== ch.name); addChar(ch); enterCity(); return ch.name };
   window.__dbg.pick = () => leaveCity();

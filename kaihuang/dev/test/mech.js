@@ -38,7 +38,16 @@ for (let i = 0; i < N; i++) {
       else if (k === 'flyEnd') k += e.left ? '(小怪没杀完)' : '(小怪杀光)';
       else if (k === 'danceBeat') k += e.n ? '(有人站错)' : '(全站对)';
       else if (k === 'galeHit' || k === 'danceHit' || k === 'inhaleHit') k += who(G, e.t);
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|plague|respawn3|revive|seal$|gateOpen|m4(?!sunk))/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
+      // —— 流波海墟（第四个小副本） ——
+      else if (k === 'm5ringHit' || k === 'm5tideHit' || k === 'm5markHit' || k === 'm5trap' || k === 'm5crush' || k === 'm5boneBoom') k += who(G, e.t);
+      else if (k === 'm5ringEnd') k += e.hits ? '(挨了' + Math.min(e.hits, 9) + '下)' : '(全进缺口)';
+      else if (k === 'm5bone') k += e.t === G.player.id ? '(点玩家)' : '(点队友)';
+      else if (k === 'm5boneEnd') k += '(传了' + e.passes + '次)';
+      else if (k === 'm5unshell') k += e.hits ? '(有' + e.who + '人打壳·' + e.hits + '下)' : '(全停手)';
+      else if (k === 'm5foam') k += e.ids.indexOf(G.player.id) >= 0 ? '(点到玩家)' : '(只点队友)';
+      else if (k === 'm5pop') k += e.save ? '(救出人)' : '(半路打破)';
+      else if (k === 'm5markBoom') k += e.bad ? '(' + e.bad + '人挨·混' + e.mix + '·落单' + e.lone + ')' : '(全站对)';
+      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|plague|respawn3|revive|seal$|gateOpen|m4(?!sunk)|m5(?!thorn|stomp|boneOn))/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
     }
     G.ev.length = 0;
     if (G.state === 'wipe') { K.retryStage(G); t0 = G.t }

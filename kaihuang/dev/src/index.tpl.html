@@ -61,6 +61,10 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .opt.pc .role{font-style:normal;font-size:10px;padding:2px 5px;margin-top:2px}
 .crn{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;font-size:12px}
 .ck{display:flex;align-items:center;gap:5px;margin-left:auto;color:#e8d8ac}.ck input{width:16px;height:16px;padding:0}
+/* 建角色页的试玩牌子（10 / 20 / 30 级）：一件那一级的胸甲图标加数字，选中描金边；再点一下取消 */
+.ctl{display:flex;align-items:center;gap:5px;margin-left:auto}.ctl>i{font-style:normal;font-size:11px;color:#a89f8c;margin-right:1px}
+.ctl button{display:flex;align-items:center;gap:2px;height:30px;padding:0 6px 0 3px;border:1px solid #4a4136;border-radius:3px;background:rgba(20,18,16,.88);color:#cfc6b2;font:700 14px var(--num)}
+.ctl button.on{border-color:#c8a86a;color:#ffe2a0;box-shadow:0 0 0 1px #c8a86a,0 0 10px rgba(200,168,106,.3)}.ctl button canvas{display:block}
 .crR{flex:0 0 236px;display:flex;flex-direction:column;align-items:center;border:1px solid #4a4136;border-radius:4px;background:linear-gradient(rgba(30,27,24,.93),rgba(18,16,15,.93));padding:4px 10px 8px}
 #cport{width:136px;height:200px}
 #cinfo{font-size:11px;line-height:1.45;color:#bdb4a0;flex:1;min-height:0;overflow:hidden;width:100%}
@@ -200,6 +204,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .dgc .dgf canvas{width:23%!important;height:auto!important;aspect-ratio:50/42}
 .dgc .dgf{right:3px}
 .dgc b{white-space:nowrap}
+.dgs.sm .dgc b{font-size:15px;letter-spacing:2px;margin-top:2px}.dgs.sm .dgc .dgt{font-size:11px}.dgs.sm .dgc .dgl{font-size:20px}
+.dgs.two{flex-wrap:wrap;max-width:520px;margin:0 auto;row-gap:8px;gap:8px 10px}.dgs.two .dgc{padding:5px 6px 6px}
 @keyframes dgshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .loot{display:flex;gap:9px;align-items:stretch;justify-content:center}
 .lboss{flex:0 0 auto;display:flex;align-items:center;background:rgba(18,16,14,.7);border:1px solid #3a342c;border-radius:3px}
@@ -271,7 +277,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
         <h3>阵营</h3><div class="opts" id="cfac"></div>
         <h3>种族</h3><div class="opts" id="crace"></div>
         <h3>职业</h3><div class="opts" id="ccls"></div>
-        <div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button><label class="ck"><input type="checkbox" id="ctest">直接 10 级试玩</label></div>
+        <div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button><div class="ctl" id="ctlv"></div></div>
       </div>
       <div class="crR"><canvas id="cport" width="340" height="500"></canvas><div id="cinfo"></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
     </div>
