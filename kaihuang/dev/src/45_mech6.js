@@ -54,7 +54,7 @@ function drawMechTop6(c, G, t) {
     for (let i = 0; i < 14; i++) { const a = e.face + i * TAU / 14; if (Math.abs(angDiff(e.face + F.dir, a)) < F.a.arc * .8) continue; if (!big && i % 2) continue; const px = X + Math.cos(a) * R, py = Y - hy + Math.sin(a) * R * .55, s = (big ? 9 : 6) * Z;
       c.save(); c.translate(px, py); c.rotate(a + PI / 2); c.fillStyle = i % 2 ? '#3a4a52' : '#2c3a42'; c.strokeStyle = M6C.ink; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-s, -s * .4); c.quadraticCurveTo(0, -s * 1.3, s, -s * .4); c.lineTo(0, s * .9); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(200,220,230,.35)'; c.beginPath(); c.moveTo(-s * .5, -s * .45); c.quadraticCurveTo(0, -s, s * .3, -s * .55); c.lineTo(0, -s * .2); c.closePath(); c.fill(); c.restore() }
     const a = e.face + F.dir, gx = X + Math.cos(a) * R * .95, gy = Y - hy + Math.sin(a) * R * .52; c.strokeStyle = 'rgba(255,90,60,' + (.7 + .3 * pu) + ')'; c.lineWidth = 4 * Z; c.lineCap = 'round'; c.beginPath(); c.moveTo(gx - Math.sin(a) * 9 * Z, gy - 12 * Z); c.lineTo(gx + Math.sin(a) * 9 * Z, gy + 8 * Z); c.stroke(); LIGHTS.push({ x: gx, y: gy, r: (big ? 46 : 26) * Z, c: 'red', a: .55 + .3 * pu });      // 鳞缝：一道发红的口子
-    if (P.alive && P.target === e.id && roleOf(P) === 'dps' && !m6FlankOk(e, P)) { m6Mark(c, P, '打不进去 · 站到绿色那面', '#ff9a60', 1); mine = 1 } }
+    if (P.alive && P.target === e.id && roleOf(P) === 'dps' && !m6FlankOk(e, P, undefined, 0)) { m6Mark(c, P, '打不进去 · 站到绿色那面', '#ff9a60', 1); mine = 1 } }
   /* —— 火茧：把九凤裹住的一枚火卵（墨线勾边、外面一圈火舌、一道道火丝，越打越裂） —— */
   for (const e of M.us) if (e.alive && e.m6egg) {
     const E = e.m6egg, [X, Y] = W2S(e.x, e.y), w = (e.r + 44) * Z, h = (e.r * 3 + 50) * Z, cy = Y - h * .5, br = 1 - E.t / E.dur, fr = Math.max(0, e.hp / Math.max(1, E.hp0));

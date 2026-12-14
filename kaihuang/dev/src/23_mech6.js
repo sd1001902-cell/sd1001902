@@ -76,7 +76,7 @@ function m6Trail(G, dt) {
     if (u && u.alive) { const L = T.pts[T.pts.length - 1]; if (len2(u.x - L[0], u.y - L[1]) > 8) T.pts.push([u.x, u.y]); u.ai.m6flee = null }
     const path = [[src.x, src.y]].concat(T.pts), cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + len2(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const K = src.pow * src.dmgK, total = cum[cum.length - 1];
-    for (let i = 1; i < path.length; i++) { const p0 = path[i - 1], p1 = path[i], sl = cum[i] - cum[i - 1]; if (sl < 1) continue; addZone(G, { kind: 'line', x: p0[0], y: p0[1], a: datan2(p1[1] - p0[1], p1[0] - p0[0]), len: sl, w: a.w, t: a.warn + cum[i] / a.spd, dmg: a.dmg * K, s: src.id, n: a.n, m6tr: 1 }) }
+    for (let i = 1; i < path.length; i++) { const p0 = path[i - 1], p1 = path[i], sl = cum[i] - cum[i - 1]; if (sl < 1) continue; addZone(G, { kind: 'line', x: p0[0], y: p0[1], a: datan2(p1[1] - p0[1], p1[0] - p0[0]), len: sl, w: a.w, t: a.warn + cum[i - 1] / a.spd + .03, dmg: a.dmg * K, s: src.id, n: a.n, m6tr: 1 }) }      /* 蛇头一进这一段就砸（等它滑到段尾再砸，人已经被它的身子挤开了） */
     T.go = { path, cum, total, t: -a.warn };
     src.bc = { id: 'trail', n: a.n, t: 0, dur: a.warn + total / a.spd + .3, intr: 0, hard: 1 }; src.swing = null; src.act = 'charge'; src.actT = 0; src.actId = 'trail';
     ev(G, { k: 'm6trailGo', u: src.id, t: T.id, len: Math.round(total) }); return;
@@ -101,7 +101,7 @@ function m6FlankK(tg, src) {      /* 挂在 dealDmg 里：打它的人站在鳞�
   const F = tg.m6fl; if (!F || !tg.alive) return 1; const ok = Math.abs(angDiff(tg.face + F.dir, datan2(src.y - tg.y, src.x - tg.x))) <= F.a.arc, k = src.kind === 'pc' ? 'p' : 'b';      // 记一笔：打在鳞缝上的有多少（统计用，不影响结算）
   F[k + (ok ? 'g' : 'x')] = (F[k + (ok ? 'g' : 'x')] || 0) + 1; return ok ? F.a.good : F.a.bad;
 }
-const m6FlankOk = (e, u, dir) => { const F = e.m6fl; return !F || Math.abs(angDiff(e.face + (dir === undefined ? F.dir : dir), datan2(u.y - e.y, u.x - e.x))) <= F.a.arc - .12 };
+const m6FlankOk = (e, u, dir, m) => { const F = e.m6fl; return !F || Math.abs(angDiff(e.face + (dir === undefined ? F.dir : dir), datan2(u.y - e.y, u.x - e.x))) <= F.a.arc - (m === undefined ? .12 : m) };      // 电脑留 0.12 的余量，画面提示不留
 /* —— 镇龙符：亮 t 秒；它的身子进了符的圈就被镇住（晕 stun 秒，多挨 vuln）；到时没引上去，它更凶一截 —— */
 function m6Seal(G, dt) {
   const M = G.m6, S = M.seal; if (!S) return; const src = G.byId[S.s]; if (!src || !src.alive || src.reset) { M.seal = null; return }
@@ -138,7 +138,9 @@ function m6Egg(G, dt) {
 /* —— 电脑队友（和开着自动的玩家）。返回 1 = 正在赶路；2 = 到位了站着打；0 = 没活 —— */
 function mech6Duty(G, u) {
   const M = G.m6; if (!M) return 0; const ai = u.ai, late = G.t < (ai.m6r || 0), tank = u === G.tank;
-  if (M.still && !late) { dutyHold(u); u.mx = u.my = 0; return 2 }      // 伏听：一步都别动（预警的时候就站住）
+  if (M.still && !late) {      // 伏听：一步都别动（预警的时候先从火里出来，再站住）
+    const g = M.still.warn > .5 && M.fire.length && m6InFire(M, u.x, u.y, u.r) ? m6FireOut(G, u) : null; if (g) { dutyHold(u); moveTo(u, g.x, g.y, 4); return 1 }
+    dutyHold(u); u.mx = u.my = 0; return 2 }
   const T = M.trail; if (T && !T.go && T.id === u.id) {      // 循迹：被盯的往离大家最远的地方走（隔一会儿重挑一次），一路别穿过人堆
     dutyHold(u); if (!ai.m6flee || G.t >= (ai.m6ft || 0) || len2(ai.m6flee.x - u.x, ai.m6flee.y - u.y) < 20) { ai.m6flee = m6FarSpot(G, u); ai.m6ft = G.t + 1.5 } moveTo(u, ai.m6flee.x, ai.m6flee.y, 6); return 1;
   }
@@ -148,8 +150,8 @@ function mech6Duty(G, u) {
   }
   if (M.fire.length) {
     if (tank) { const e = M.us.find(q => q.alive && q.def.m6.some(o => o.k === 'scorch'));      // 火迹：首领站进火里了，坦克牵着它挪到干净的地方（走到那儿为止）
-      if (e && !e.m6egg) { if (!M.go && m6InFire(M, e.x, e.y, 6)) M.go = m6CleanSpot(G, e); const g = M.go; if (g) { if (G.t > g.t || len2(g.x - u.x, g.y - u.y) < 14) M.go = null; else { dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } } } }
-    else { const f = m6InFire(M, u.x, u.y, u.r + 4); if (f) { const dx = u.x - f.x, dy = u.y - f.y, l = len2(dx, dy) || 1; dutyHold(u); moveTo(u, f.x + dx / l * (f.r + u.r + 24), f.y + dy / l * (f.r + u.r + 24), 4); return 1 } }      // 站在火里的往火外走
+      if (e && !e.m6egg) { if (!M.go && (m6InFire(M, e.x, e.y, 6) || m6InFire(M, u.x, u.y, u.r))) M.go = m6CleanSpot(G, e);      /* 首领或者坦克自己站在火里都挪 */ const g = M.go; if (g) { if (G.t > g.t || len2(g.x - u.x, g.y - u.y) < 14) M.go = null; else { dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } } } }
+    else if (m6InFire(M, u.x, u.y, u.r)) { const g = m6FireOut(G, u); if (g) { dutyHold(u); moveTo(u, g.x, g.y, 4); return 1 } }      // 站在火里的往火外走（挑最近的、不挨着别的火的地方；治疗往坦克那边挑）
   }
   if (!tank && roleOf(u) !== 'heal' && !late) {      // 翻鳞：输出站到鳞缝那一面（快翻的时候提前过去）
     const e = G.byId[u.target]; if (e && e.alive && e.m6fl && e.combat) { const F = e.m6fl, dir = F.nd !== null && F.t < .9 ? F.nd : F.dir;
@@ -158,6 +160,12 @@ function mech6Duty(G, u) {
   }
   return 0;
 }
+function m6FireOut(G, u) {      // 从火里出来往哪走：一圈圈找最近的、离所有火都有一个身位的地方；治疗偏向坦克，别的偏向首领
+  const M = G.m6, B = G.boss, aim = roleOf(u) === 'heal' && G.tank && G.tank.alive ? G.tank : B && B.alive ? B : null, g = { x: 0, y: 0, r: u.r }; let best = null, bs = 1e9;
+  for (const R of [50, 100, 160, 230]) { for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.x = u.x + dcos(a) * R; g.y = u.y + dsin(a) * R; clampB(G, g); if (m6InFire(M, g.x, g.y, u.r + 10)) continue;
+      const sc = len2(g.x - u.x, g.y - u.y) + (aim ? len2(g.x - aim.x, g.y - aim.y) * .3 : 0); if (sc < bs) { bs = sc; best = { x: g.x, y: g.y } } } if (best) break }
+  return best;
+}
 function m6FarSpot(G, u) {      // 离队友和首领都远、又不贴墙角的地方
   let best = null, bs = -1e9; const B = G.boss, g = { x: 0, y: 0, r: 60 };
   for (let i = 0; i < 16; i++) for (const k of [1, 1.8]) { const a = i * TAU / 16; g.x = u.x + dcos(a) * 160 * k; g.y = u.y + dsin(a) * 160 * k; clampB(G, g);
@@ -165,11 +173,13 @@ function m6FarSpot(G, u) {      // 离队友和首领都远、又不贴墙角的
     const sc = md - len2(g.x - u.x, g.y - u.y) * .15; if (sc > bs) { bs = sc; best = { x: g.x, y: g.y } } }
   return best;
 }
-function m6CleanSpot(G, e) {      // 首领该挪到哪：离它 230 码左右、离火最远的地方；坦克站在那儿再往外一点（首领追到跟前正好停在那儿）
-  const M = G.m6, tk = G.tank; let best = null, bs = -1e9; const g = { x: 0, y: 0, r: 110 };
-  for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.x = e.x + dcos(a) * 230; g.y = e.y + dsin(a) * 230; clampB(G, g);
-    let md = 600; for (const f of M.fire) md = Math.min(md, len2(g.x - f.x, g.y - f.y) - f.r); const sc = md + (tk ? -len2(g.x - tk.x, g.y - tk.y) * .2 : 0); if (sc > bs) { bs = sc; best = { x: g.x, y: g.y } } }
-  if (!best) return null; const dx = best.x - e.x, dy = best.y - e.y, l = len2(dx, dy) || 1, q = { x: best.x + dx / l * 70, y: best.y + dy / l * 70, r: 20 }; clampB(G, q); return { x: q.x, y: q.y, t: G.t + 4 };
+function m6CleanSpot(G, e) {      // 首领该挪到哪：离它 230 码左右、首领落脚的地方和坦克站的地方（再往外 70 码，首领追到跟前正好停在落脚处）都离火远、离队友远
+  const M = G.m6, tk = G.tank; let best = null, bs = -1e9; const g = { x: 0, y: 0, r: 110 }, q = { x: 0, y: 0, r: 20 };
+  for (let i = 0; i < 12; i++) { const a = i * TAU / 12; g.x = e.x + dcos(a) * 230; g.y = e.y + dsin(a) * 230; clampB(G, g); const dx = g.x - e.x, dy = g.y - e.y, l = len2(dx, dy) || 1; q.x = g.x + dx / l * 70; q.y = g.y + dy / l * 70; clampB(G, q);
+    let md = 600; for (const f of M.fire) md = Math.min(md, len2(g.x - f.x, g.y - f.y) - f.r, (len2(q.x - f.x, q.y - f.y) - f.r) * 1.5); let sc = md + (tk ? -len2(q.x - tk.x, q.y - tk.y) * .2 : 0);
+    for (const p of G.party) if (p.alive && p !== tk) { const d = len2(g.x - p.x, g.y - p.y); if (d < 200) sc -= (200 - d) * 1.5 }      /* 别把它拖到人跟前（它在那儿站久了要起火） */
+    if (sc > bs) { bs = sc; best = { x: q.x, y: q.y, t: G.t + 4 } } }
+  return best;
 }
 /* —— 攻击动作（己的 16_anim.js）：普通的招按名字配；m6 的机制在 45_mech6.js 的 mech6Events 里直接 anStart —— */
 if (typeof anSet === 'function') {

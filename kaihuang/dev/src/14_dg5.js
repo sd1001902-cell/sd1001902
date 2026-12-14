@@ -22,7 +22,7 @@ MOB.tg_suanyu = { n: '惊鸣酸与', art: ['dy', 'suanyu', 1.45], hp: 2200, dmg:
 MOB.tg_shengyu = { n: '赤羽胜遇', art: ['dy', 'shengyu', 1.35], hp: 1900, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 2, abil: [{ k: 'cast', n: '赤羽', eff: 'bolt', cast: 2.1, dmg: 430, cd: 4.8, first: 1.4, intr: 1 }] };
 MOB.tg_qitu = { n: '三首鵸䳜', art: ['dy', 'qitu', 1.35], hp: 2000, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 3, abil: [{ k: 'cast', n: '怪笑', eff: 'heal', cast: 2.4, pct: .3, cd: 8, first: 3.5, intr: 1 }] };
 // —— 一号：巴蛇 ——
-MOB.tg_dashe = { n: '食象巴蛇 · 巴蛇', boss: 1, art: ['dyb', 'dashe', 1.3], hp: 140000, dmg: 830, iv: 1.8, spd: 105, r: 38, enrage: 330,
+MOB.tg_dashe = { n: '食象巴蛇 · 巴蛇', boss: 1, art: ['dyb', 'dashe', 1.3], hp: 128000, dmg: 830, iv: 1.8, spd: 105, r: 38, enrage: 330,
   abil: [{ k: 'cone', n: '吞象', range: 185, half: .8, wind: 1.3, dmg: 1150, cd: 12, first: 6 }],
   m6: [{ k: 'still', n: '伏听', cd: 25, first: 10, warn: 2.2, t: 3.6, pct: .38 },      // 伏地听 2.2 秒（预警），然后 3.6 秒里谁挪一步就被咬（三成八的血，每人每次最多一口）；它自己这时不打人
     { k: 'trail', n: '循迹', cd: 30, first: 20, rec: 6, step: 40, spd: 520, w: 66, warn: 1.3, dmg: 1500 }] };      // 盯一个人（不盯坦克，隔一次必盯玩家）6 秒：记下他走过的路；然后巴蛇从自己那儿出发、沿这条路滑过去（每秒 520 码），路上一段段红线到点就砸（这一下 1500）
@@ -33,10 +33,10 @@ MOB.tg_longchi = { n: '鳞甲龙螭 · 龙螭', boss: 1, art: ['dyb', 'longchi',
   m6: [{ k: 'flank', n: '翻鳞', first: 14, cd: 15, warn: 2.5, arc: 1.05, good: 1.3, bad: .35 },      // 一开打鳞缝在背后；每 15～17 秒翻到另一面（背后、左侧、右侧里换一个，先预告 2.5 秒）。站在鳞缝那一面（左右各 60°）打 ×1.3，别的地方 ×0.35
     { k: 'seal', n: '镇龙符', cd: 32, first: 20, t: 13, r: 72, dist: 330, stun: 6, vuln: 1.4, fail: 1.2 }] };      // 在它侧面 330 码亮一道符 13 秒：它的身子踩进符的圈（72 码）就被镇住——晕 6 秒、多挨四成；没引上去，它的伤害多两成（一次次叠）
 // —— 三号：九凤 ——
-MOB.tg_jiufeng = { n: '九首人面 · 九凤', boss: 1, art: ['dyb', 'jiufeng', 1.2], hp: 175000, dmg: 880, iv: 1.7, spd: 110, r: 34, enrage: 390,
+MOB.tg_jiufeng = { n: '九首人面 · 九凤', boss: 1, art: ['dyb', 'jiufeng', 1.2], hp: 150000, dmg: 880, iv: 1.7, spd: 110, r: 34, enrage: 390,
   abil: [{ k: 'cone', n: '九首啄', range: 190, half: 1, wind: 1.3, dmg: 1200, cd: 12, first: 7 },
     { k: 'circleT', n: '落焰', cnt: 2, r: 62, delay: 1.6, dmg: 760, cd: 13, first: 5 }],
-  m6: [{ k: 'scorch', n: '火迹', dwell: 6, r: 84, life: 40, max: 7, pct: .045, tick: .5 },      // 在一个地方（30 码以内）站满 6 秒，脚下起一片火（半径 84，烧 40 秒，最多 7 片）；站在火里每半秒掉 4.5%
+  m6: [{ k: 'scorch', n: '火迹', dwell: 6, r: 76, life: 40, max: 7, pct: .04, tick: .5 },      // 在一个地方（30 码以内）站满 6 秒，脚下起一片火（半径 76，烧 40 秒，最多 7 片）；站在火里每半秒掉 4%
     { k: 'still', n: '九首环顾', cd: 26, first: 8, below: .5, warn: 2, t: 3, pct: .32 },      // 半血以后才有：九个头一齐扭过来盯着——跟巴蛇的伏听一样，谁动啄谁（三成二）
     { k: 'rebirth', n: '涅槃', hp: .08, t: 15, pulse: 1.5, pct: .065, back: .25, enr: 1.15, weak: .75 }] };      // 血打空了不死：化成火茧（剩 8% 的血），每 1.5 秒全队掉 6.5%；15 秒内打碎才算赢，不然浴火重生——回到两成半血、伤害多一成半（下一个火茧的血少四分之一）
 /* 副本。scene：用丙的场景（34_stage.js）；th：没有场景时的方厅样子 */
