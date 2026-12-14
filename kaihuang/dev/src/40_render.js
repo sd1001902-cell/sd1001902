@@ -117,7 +117,11 @@ function drawFlame(c, X, Y, s, t, ph) {
   for (let i = 0; i < 3; i++) { const w = (9 - i * 2.4) * s, h = (24 - i * 5.5) * s * (1 + Math.sin(t * (9 + i * 3) + ph + i) * .13), sw = Math.sin(t * (6 + i * 2) + ph * 2 + i) * 3 * s; c.fillStyle = ['rgba(200,70,20,.8)', 'rgba(245,140,40,.8)', 'rgba(255,228,150,.85)'][i]; c.beginPath(); c.moveTo(X - w, Y); c.quadraticCurveTo(X - w * 1.1, Y - h * .5, X + sw, Y - h); c.quadraticCurveTo(X + w * 1.1, Y - h * .5, X + w, Y); c.quadraticCurveTo(X, Y + w * .5, X - w, Y); c.fill() }
   c.globalCompositeOperation = 'source-over';
 }
-function heroLook(u) { const t = u.gear ? (u.gear.look || 0) : u.eq ? charStats(u).gear.look : (u.lv >= 8 ? 1 : 0); return mkLook(u.cls, u.race || 'human', u.fac || 'seal', t) }
+/* 一个人长什么样：按身上实际穿的一件件画（WEAR.look，29b_wear.js）。
+   u 可以是场上的单位（u.gear.eq）、存档里的角色（ch.eq）；电脑队友和对手没有装备，按职业、等级、名字配一身（u.gear.look 是 2 就当他穿得好）。 */
+const BOT_EQ = {};
+function heroEq(u) { if (u.gear && u.gear.eq) return u.gear.eq; if (u.eq) return u.eq; const hint = u.gear ? u.gear.look || 0 : 0, k = u.cls + '|' + (u.name || '') + '|' + (u.lv || 1) + '|' + hint; return BOT_EQ[k] || (BOT_EQ[k] = WEAR.botEq(u.cls, u.lv || 1, u.name, hint)) }
+function heroLook(u) { return CLS[u.cls] ? WEAR.look(u.cls, u.race || 'human', u.fac || 'seal', heroEq(u)) : mkLook(u.cls, u.race || 'human', u.fac || 'seal', u.gear ? u.gear.look || 0 : 0) }
 function drawUnit(c, G, u, al, t, dt) {
   const r = rs(u), wx = lerp(u.px, u.x, al), wy = lerp(u.py, u.y, al), [X, Y] = W2S(wx, wy), Z = VIEW.z;
   r.a += angDiff(r.a, u.face) * (1 - Math.exp(-dt * (u.kind === 'boss' ? 30 : 15))); r.mv += ((u.moving ? 1 : 0) - r.mv) * (1 - Math.exp(-dt * 12));
