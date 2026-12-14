@@ -17,6 +17,7 @@ function press(i) { if (!live() || G.state !== 'play') return; G.input.press.pus
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
+  if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
   if (G.kind === 'field') { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
@@ -27,16 +28,20 @@ function onDown(e) {
   if (G.kind === 'dungeon' && HUD.meterBox) { const m = HUD.meterBox; if (p.x >= m.x && p.x <= m.x + m.w && p.y >= m.y && p.y <= m.y + m.h) { HUD.meter = ((HUD.meter || 0) + 1) % 3; sfx('click', .6); return } }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
-  if (Math.hypot(p.x - HUD.joy.x, p.y - HUD.joy.y) <= JGRAB) { JOY.on = true; JOY.id = e.pointerId; JOY.ox = HUD.joy.x; JOY.oy = HUD.joy.y; HUD.joyTip = 0; PT.set(e.pointerId, { role: 'joy' }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } joyMove(p); return }      // 轮盘固定在左下角，按在它附近才是走路；屏幕别处（左半边也算）点的是怪
-  let best = null, bd = 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset) { const [X, Y] = W2S(u.x, u.y), big = u.kind === 'boss', d = Math.hypot(p.x - X, p.y - (Y - uz(u) * VIEW.z)) - (big ? u.r : 0); if (d < bd) { bd = d; best = u } }
+  /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
+  const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset) { const [X, Y] = W2S(u.x, u.y), big = u.kind === 'boss', d = Math.hypot(p.x - X, p.y - (Y - uz(u) * VIEW.z)) - (big ? u.r : 0); if (d < bd) { bd = d; best = u } }
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
+  if (left) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
+function startJoy(id, p) { JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
-  if (!JOY.on || e.pointerId !== JOY.id || !G) return; joyMove(toLog(e));
+  if (!G) return; const r = PT.get(e.pointerId);
+  if (r && r.role === 'tap' && !JOY.on) { const p = toLog(e); if (Math.hypot(p.x - r.x, p.y - r.y) > 14) { startJoy(e.pointerId, r); joyMove(p) } return }      // 按在怪身上、又拖开了：还是要走路
+  if (!JOY.on || e.pointerId !== JOY.id) return; joyMove(toLog(e));
 }
 function joyMove(p) {
   let dx = p.x - JOY.ox, dy = p.y - JOY.oy; const l = Math.hypot(dx, dy);
-  if (l > JR) { dx *= JR / l; dy *= JR / l }      // 底座不动，摇头最多伸到圈边
+  if (l > JR) { const k = (l - JR) / l; JOY.ox += dx * k; JOY.oy += dy * k; dx -= dx * k; dy -= dy * k }      // 底座跟着手指走：一推就全速，回拉一小段就掉头
   const l2 = Math.hypot(dx, dy); if (l2 > JDEAD) { G.input.mx = dx / l2; G.input.my = dy / l2 } else { G.input.mx = G.input.my = 0 } JOY.kx = dx; JOY.ky = dy;
 }
 function onUp(e) {
@@ -56,7 +61,7 @@ function enterCity() {
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   if (r) showIdle(r, () => { saveGame(); buildCity(); uiShow('city') }); else uiShow('city');
 }
-function syncHero() { if (!G) return; refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
+function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {
   HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv), thin: CH.day.k === dayKey(Date.now()) && CH.day.xp >= dayXp(CH.lv) }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
   const here = Q => qZone(Q) === ZONE.id;      // 指引只管这张图上的任务
@@ -81,6 +86,7 @@ function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不�
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); if (CH.lv >= LV_CAP) feed('满级了。这一版到 ' + LV_CAP + ' 级', '#ffd766'); else if (CH.lv === ZONES.marsh.lv[0]) feed('可以去新地图「' + ZONES.marsh.n + '」了：回主城，出城时选', '#7fe08a') }
 function metaEvents() {
+  if (G.kind === 'arena') return arenaMeta();      // 竞技场：没有杀怪和掉落，另算（65_arena.js）
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
   for (const e of G.ev) switch (e.k) {
     case 'kill': {
