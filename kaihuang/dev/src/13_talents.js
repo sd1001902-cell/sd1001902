@@ -167,7 +167,7 @@ const TREE_MORE = {
   ],
   rogue: [
     [ // 奇袭：影步更勤、背刺更省，背后终结返连击点，招牌是连闪三刀
-      { id: 'r15', n: '绕后', max: 3, row: 1, sk: 'r_step', cd: -2, d: '影步的冷却缩短 2 秒' },
+      { id: 'r15', n: '绕后', max: 3, row: 1, flag: 't_daze', sk: 'r_step', cd: -2, d: '影步的冷却缩短 2 秒；落到背后时小怪愣住 0.3 秒、转不过身来（首领不吃）' },
       { id: 'r16', n: '透心', max: 3, row: 2, sk: 'r_stab', cd: -.5, d: '背刺的冷却缩短 0.5 秒' },
       { id: 'r17', n: '连杀', max: 1, row: 3, flag: 't_chainkill', ic: 'exec', col: '#f0603c', on: 'r_exec', d: '在目标背后用处决花满 5 个连击点，立刻还你 3 个' },
       { id: 'r18', n: '鬼影', max: 3, row: 3, flag: 't_ghost', ic: 'evade', col: '#b58cf0', on: 'r_step', d: '影步之后 1 秒内躲开所有近身攻击' },

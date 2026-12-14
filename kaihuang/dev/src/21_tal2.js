@@ -403,6 +403,7 @@ function tal2After(G, u, id, tg) {
     case 'h_bomb': if (f.t_toxicburst && foe) u.t2z.push({ k: 'tox', x: foe.x, y: foe.y, r: 95, t: 1, dur: 1 }); break;
     case 'r_step':
       if (f.t_ghost) addBuff(u, 'evade', Math.max(t2n(u, 't_ghost'), (hasBuff(u, 'evade') || { t: 0 }).t));
+      if (f.t_daze && foe) stunMob(foe, .3 * f.t_daze);
       if (f.t_shadowlong) { const b = hasBuff(u, 'shcrit'); if (b) b.t += f.t_shadowlong }
       if (f.t_shadowenergy) { gainRes(u, 15 * f.t_shadowenergy); addBuff(u, 't_glide', 6) }
       if (f.t_poisonstep && foe) { for (const e of t2foes(G, u, foe.x, foe.y, 120)) t2poison(G, u, e, 1); ev(G, { k: 't2', e: 'poisonstep', u: u.id, x: foe.x, y: foe.y }) }
@@ -524,7 +525,7 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
       if (ready('r_phantom') && big && go('r_phantom')) return true;
       if (f.t_windshadow && ready('r_flurry') && big && dist(u, tg) - tg.r < 120) castSk(G, u, 'r_flurry');      // 风影：疾风成了爆发，好了就开
       if (f.t_poisonstep && ready('r_step') && foes.length >= 2 && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');
-      if (f.t_ghost && ready('r_step') && tg.target === u.id && u.hp < u.hpMax * .8 && dist(u, tg) - tg.r < 200) castSk(G, u, 'r_step');      // 鬼影：被怪盯着打就影步到它背后，躲几秒
+      if ((f.t_ghost || f.t_daze) && ready('r_step') && tg.target === u.id && (f.t_daze || u.hp < u.hpMax * .8) && dist(u, tg) - tg.r < 200) castSk(G, u, 'r_step');      // 绕后、鬼影：被怪盯着打就影步到它背后（愣住、躲几秒）
       if (f.t_poisonstack && u.gcd <= 0 && tg.hp > 500 * tg.pow) { const b = hasBuff(tg, 'poison'); if ((!b || b.by !== u.id || (b.n || 1) < t2pcap(u) || b.t < 4) && (u.cp || 0) < 5 && go('r_poison')) return true }
       break;
     case 'priest': {
