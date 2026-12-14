@@ -290,7 +290,46 @@ const ICO = (() => {
     if (A) A(it); else { if (it.q >= 2) { const n = parseInt((QCOL[it.q] || '#4a8ae8').slice(1), 16); glow(0, 0, 13.5, (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255), it.q >= 3 ? .5 : .32) } gen(it) }
     c.restore(); c = o;
   }
-  return { skill, item, has: ic => !!SKP[ic], art: ITEM_ART, list: () => Object.keys(SKP) };
+  /* ================= 界面小图标（不带圆牌，帮手「丙」2026-12-15）：属性、面板页签、主城热点、教学、结算，还有战斗界面的「菜单」「换目标」 =================
+     跟技能图标一套画法：墨线勾边、平涂、亮面暗面，点金和朱红。都画在 ±12.5 里；大多只有 16～22 像素，所以轮廓粗、细节少。col 只有 pot 用（药水的颜色 / 资源的颜色）。 */
+  const coin = (x, y, k) => T(x, y, 0, k, () => { E(0, 0, 10.4, 10.4, GOLD, 1.6); F('M0 -10.4A10.4 10.4 0 0 1 0 10.4A8 10.4 0 0 0 0 -10.4Z', GOLD_D); E(0, 0, 10.4, 10.4, null, 1.6); arc(0, 0, 7.6, 0, TAU, '#b5802a', 1.1); S('M-3 -3H3V3H-3Z', '#3a2a14', 1.3); for (const [px, py] of [[0, -5.6], [0, 5.6], [-5.6, 0], [5.6, 0]]) E(px, py, 1, 1, '#8a5a18', 0); arc(0, 0, 8.6, 3.5, 4.4, '#fff3c4', 1.3) });
+  const fig2 = (x, y, k, robe, robeD) => T(x, y, 0, k, () => { S('M-9 11C-9 3 -5.4 .6 0 .6C5.4 .6 9 3 9 11Z', robe, 0); F('M0 .6C5.4 .6 9 3 9 11H2Z', robeD); S('M-9 11C-9 3 -5.4 .6 0 .6C5.4 .6 9 3 9 11Z', null, 1.4); L('M-3 1L0 5L3 1', GOLD, 1.4); E(0, -5, 4.8, 5.4, '#f0cfae', 1.4); S('M-5 -5.6C-5.4 -10.4 5.4 -10.4 5 -5.6C3 -7.6 -3 -7.6 -5 -5.6Z', '#2a1c14', 1.2); E(0, -11, 2.2, 1.8, '#2a1c14', 1) });
+  const UIP = {
+    hp: () => heart(0, 1, 1.95, '#d8452e', '#ff9a80'),
+    pow: () => { T(-5.4, 6.4, .78, 1.12, () => sword(15, 2.4, { g: GOLD })); burst(6.4, -6.4, 4.6, 1.9, 6, '#ffe070', 1.1) },
+    arm: () => shield(0, -.6, 1.42, 0, '#c9d4e0', '#8c9cb0', GOLD),
+    crit: () => { burst(0, 0, 12, 4.4, 4, '#f2c452', 1.5); burst(0, 0, 6.4, 2.4, 4, '#fff3b8', 0); E(0, 0, 1.8, 1.8, RED, 0) },
+    il: () => { S('M-11.6 -5H5C8.6 -5 11 -7 12 -9C12.4 -3 9 0 4.6 0H3V4L7 8V10.6H-7V8L-3 4V0H-11.6Z', '#9aa2ac', 0); F('M3 0V4L7 8V10.6H0V0Z', '#5e646e'); F('M-11.6 -5H5C8.6 -5 11 -7 12 -9C11.4 -6 9 -3.6 5 -3.4H-11.6Z', '#d0d8e0'); S('M-11.6 -5H5C8.6 -5 11 -7 12 -9C12.4 -3 9 0 4.6 0H3V4L7 8V10.6H-7V8L-3 4V0H-11.6Z', null, 1.5); star4(-5, -9.6, 2.6, '#ffe070') },
+    gold: () => coin(0, 0, 1.08),
+    shop: () => { S('M-8.4 -1C-11.6 3 -11 10 -5 11.4H5C11 10 11.6 3 8.4 -1Z', '#a8683a', 0); F('M0 -1H8.4C11.6 3 11 10 5 11.4H0Z', '#7a4826'); S('M-8.4 -1C-11.6 3 -11 10 -5 11.4H5C11 10 11.6 3 8.4 -1Z', null, 1.5); S('M-5.6 -1L-7.6 -6.6L-3 -4.6L0 -7.6L3 -4.6L7.6 -6.6L5.6 -1Z', '#c8945a', 1.3); L('M-7 -1.2H7', RED, 2); L('M-4 4.4C-2 6 2 6 4 4.4', '#5a3418', 1.1); coin(7.4, 7.6, .46) },
+    xp: () => { const d = 'M0 -11.6L10.4 -.6H4.6V11H-4.6V-.6H-10.4Z'; S(d, '#a882f0', 0); F('M0 -11.6L10.4 -.6H4.6V11H0Z', '#6a44b0'); F('M0 -11.6L-10.4 -.6H-7.6L0 -8.6Z', '#dccaff'); S(d, null, 1.5); star4(6.6, -8, 2.4, '#fffbe8') },
+    day: () => { burst(0, 0, 12.2, 8.4, 12, '#f0a050', 1.2); E(0, 0, 7, 7, '#ffd45c', 1.5); E(-2, -2.2, 3, 3, '#fff3b8', 0) },
+    char: () => fig2(0, .4, 1.02, '#b23a2a', '#832920'),
+    bag: () => { S('M-8 -2C-11.4 2 -11 9.6 -5.6 11.4H5.6C11 9.6 11.4 2 8 -2Z', '#a87a4a', 0); F('M0 -2H8C11.4 2 11 9.6 5.6 11.4H0Z', '#7a5432'); S('M-8 -2C-11.4 2 -11 9.6 -5.6 11.4H5.6C11 9.6 11.4 2 8 -2Z', null, 1.5); S('M-5 -2L-7.4 -8L-2.6 -5.6L0 -9.4L2.6 -5.6L7.4 -8L5 -2Z', '#c8945a', 1.3); L('M-6.4 -2.2H6.4', RED, 2); E(6.6, -2, 1.6, 1.6, GOLD, .9); patch(-6, 3, 3.6) },
+    skill: () => { burst(0, .6, 12, 4.8, 5, '#ffd45c', 1.5); burst(0, .6, 6, 2.4, 5, '#fff3b8', 0); star4(8.6, -8.4, 2.2, '#fffbe8') },
+    tal: () => { LL('M0 11.4V2M0 4L-7.6 -3.6M0 4L7.6 -3.6M0 2V-6', '#8a5a34', 2.2); E(-7.6, -4.6, 3.4, 3.4, '#86d058', 1.3); E(7.6, -4.6, 3.4, 3.4, '#86d058', 1.3); E(0, -8, 3.8, 3.8, GOLD, 1.4); E(-.8, -9, 1.4, 1.4, '#fff3b8', 0); E(-8.4, -5.4, 1.2, 1.2, '#d8f4b0', 0); E(6.8, -5.4, 1.2, 1.2, '#d8f4b0', 0) },
+    quest: () => { S('M-7 -10.4H8.4V9C8.4 11 6.6 11.6 4.6 10.6H-8.4V-8.4C-8.4 -9.6 -8 -10.4 -7 -10.4Z', '#efe0bc', 1.5); F('M4.6 -10.4H8.4V9C8.4 11 6.6 11.6 4.6 10.6Z', '#d0bc92'); S('M-9.6 -12H9.6V-8.6H-9.6Z', '#8a5a34', 1.3); L('M-4.6 -5H4.2M-4.6 -1.4H4.2M-4.6 2.2H1', '#8a6a44', 1.3); S('M1.6 4.6H6.4V9.4H1.6Z', RED, 1.2); L('M3 6H5M4 6V8.2', '#ffd8c8', .8) },
+    set: () => { const gp = () => { c.beginPath(); for (let i = 0; i < 32; i++) { const a = i / 32 * TAU + .1, r = (i % 4 < 2) ? 11.4 : 8.4; c.lineTo(Math.cos(a) * r, Math.sin(a) * r) } c.closePath() }; gp(); c.fillStyle = tone('#9aa2ac'); c.fill(); c.save(); c.clip(); c.fillStyle = tone('#d8dee4'); c.beginPath(); c.arc(-4, -4, 9, 0, TAU); c.fill(); c.fillStyle = tone('#9aa2ac'); c.beginPath(); c.arc(-1, -1, 8.4, 0, TAU); c.fill(); c.fillStyle = tone('#6a727c'); c.beginPath(); c.arc(7, 7, 7, 0, TAU); c.fill(); c.restore(); gp(); c.strokeStyle = K; c.lineWidth = 1.5; c.stroke(); E(0, 0, 3.8, 3.8, '#3a3e44', 1.4) },
+    gate: () => { S('M-11 11.4V-1.6H11V11.4Z', '#a8845a', 0); F('M0 -1.6H11V11.4H0Z', '#8f6c47'); S('M-11 11.4V-1.6H11V11.4Z', null, 1.5); L('M-11 3H11M-11 7.4H11', 'rgba(60,40,20,.5)', .9); S('M-4.4 11.4V4C-4.4 .8 4.4 .8 4.4 4V11.4Z', '#1a1210', 1.3); S('M-12.6 -1.6L-9.4 -7.4H9.4L12.6 -1.6Z', '#34474d', 1.4); L('M-11.6 -2.4H11.6', '#b23a2a', 1.6); S('M-3 -7.4V-11H3V-7.4Z', '#b23a2a', 1.1); E(0, -11.6, 1.4, 1.4, GOLD, .9) },
+    dg: () => { S('M-11.4 11.4L-9.6 -3L-4.4 -9.6L4 -10.6L10 -4.4L11.4 11.4Z', '#6a675e', 0); F('M4 -10.6L10 -4.4L11.4 11.4H3Z', '#48453f'); F('M-11.4 11.4L-9.6 -3L-4.4 -9.6L-3 -7.6L-7.6 -2L-8.6 11.4Z', '#8a867c'); S('M-11.4 11.4L-9.6 -3L-4.4 -9.6L4 -10.6L10 -4.4L11.4 11.4Z', null, 1.5); S('M-4.6 11.4V2.6C-4.6 -2 4.6 -2 4.6 2.6V11.4Z', '#06070a', 1.3); glow(0, 6, 7, '110,205,255', .8); L('M-8 -4L-6.4 0L-8 3.6M8 -3L6.6 1L8.4 4', '#8fe2ff', 1.2) },
+    joy: () => { E(0, 0, 11.4, 11.4, '#3a3630', 1.5); arc(0, 0, 8.4, 0, TAU, '#6a645a', 1); for (let i = 0; i < 4; i++) T(0, 0, i * PI / 2, 1, () => F('M0 -10.6L1.8 -8.4H-1.8Z', '#8a8272')); E(3.4, -3.4, 5.4, 5.4, '#d8452e', 1.5); E(1.8, -5, 2, 1.6, '#ffb0a0', 0) },
+    btn: () => { E(0, 0, 11, 11, '#8e3226', 1.5); E(-1.2, -3, 8.6, 7, '#b84a36', 0); arc(0, 0, 9.4, 0, TAU, GOLD, 1.2); star4(0, 0, 5.4, '#fff1d2'); arc(0, 0, 13, 3.6, 4.6, '#fff3c4', 1.3) },
+    cast: () => { S('M-12 -4H12V4H-12Z', '#2a2620', 1.5); F('M-11 -3H3.6V3H-11Z', '#f2c452'); F('M-11 -3H3.6V-.8H-11Z', '#fff0b0'); L('M3.6 -4.6V4.6', '#fffbe8', 1.4); star4(3.6, 0, 3.4, '#fffbe8') },
+    mark: () => { S('M-3 -11.4H3L1.8 3.4H-1.8Z', '#ffd766', 1.5); F('M0 -11.4H3L1.8 3.4H0Z', '#d8a020'); E(0, 8.4, 2.8, 2.8, '#ffd766', 1.5) },
+    zone: () => { E(0, 4.4, 11.6, 6.8, '#c8382a', 1.5); E(0, 4.4, 7.6, 4, '#ff7a50', 0); E(0, 4.4, 3.6, 1.8, '#ffc0a0', 0); S('M0 -11.6L5.4 -5.4H2.2V1.6H-2.2V-5.4H-5.4Z', '#f4f0e0', 1.3) },
+    five: () => { fig(-6.8, 3, 1.15, '#6f8fb8'); fig(6.8, 3, 1.15, '#b85a48'); fig(0, 1.4, 1.38, '#d8c070') },
+    dice: () => { S('M0 -11.4L10.4 -6.2L0 -1L-10.4 -6.2Z', '#fffaf0', 1.4); S('M-10.4 -6.2L0 -1V11.4L-10.4 6.2Z', '#e4dccc', 1.4); S('M10.4 -6.2L0 -1V11.4L10.4 6.2Z', '#bcb4a4', 1.4); E(0, -6.2, 2, 1.2, RED, 0); for (const [x, y] of [[-7.4, -1], [-3, 6.4]]) E(x, y, 1.3, 1.7, '#201612', 0); for (const [x, y] of [[3, 1.6], [5.2, 4.6], [7.4, 7.6]]) E(x, y, 1.3, 1.7, '#201612', 0) },
+    skull: () => skull(0, 0, 1.62),
+    time: () => { S('M-8 -12H8V-9.4H-8Z', '#8a5a34', 1.3); S('M-8 9.4H8V12H-8Z', '#8a5a34', 1.3); const g = 'M-6 -9.4H6C6 -4.4 1.6 -1.6 1.6 0C1.6 1.6 6 4.4 6 9.4H-6C-6 4.4 -1.6 1.6 -1.6 0C-1.6 -1.6 -6 -4.4 -6 -9.4Z'; S(g, '#dcf0f6', 0); F('M-4.4 -5H4.4C3.6 -3 1.6 -1.6 1 0H-1C-1.6 -1.6 -3.6 -3 -4.4 -5Z', GOLD); F('M-5.8 9.4C-5.6 6 -2 4.4 0 4C2 4.4 5.6 6 5.8 9.4Z', GOLD); L('M0 0V4', GOLD, 1); S(g, null, 1.4); L('M-4 -7.6C-4.4 -5.6 -3 -4 -2 -3', '#ffffff', .9) },
+    auto: () => { for (const a of [0, PI]) T(0, 0, a, 1, () => { c.beginPath(); c.arc(0, 0, 8.6, .55, PI * .92); c.strokeStyle = K; c.lineWidth = 4.6; c.stroke(); c.strokeStyle = tone(GOLD); c.lineWidth = 2.4; c.stroke(); S('M-10.6 1.6L-8.4 7.4L-4.4 2.6Z', GOLD, 1.2) }); star4(0, 0, 3.6, '#fff3c4') },
+    pot: col => { const liq = col && col[0] === '#' && col.length === 7 ? col : '#e0452e', d = 'M-2.6 -9.4H2.6V-4.4C6.6 -2.6 8.4 1 7.4 5C6.4 8.6 3.4 10.4 0 10.4C-3.4 10.4 -6.4 8.6 -7.4 5C-8.4 1 -6.6 -2.6 -2.6 -4.4Z'; S(d, '#f4ecdc', 0); F('M-7.2 1.4C-4 .2 4 2.6 7.2 1.4C7.6 2.8 7.6 4 7.4 5C6.4 8.6 3.4 10.4 0 10.4C-3.4 10.4 -6.4 8.6 -7.4 5C-7.6 4 -7.6 2.6 -7.2 1.4Z', liq); F('M2 2.2C4 2.4 6 2 7.2 1.4C7.6 2.8 7.6 4 7.4 5C6.4 8.6 3.4 10.4 0 10.4C3 8 3.6 5 2 2.2Z', mix(liq, .62)); S(d, null, 1.4); S('M-3.4 -11.6H3.4V-8.8H-3.4Z', '#b98a54', 1.2); F('M-4.6 2.6C-4.6 1.4 -4 1 -3.4 1C-3.4 2.8 -3.6 4.8 -2.6 6.6C-3.8 6 -4.6 4.4 -4.6 2.6Z', 'rgba(255,255,255,.55)') },
+    /* 战斗界面右上：菜单——三根竹简，一道红绳穿着 */
+    h_menu: () => { for (const y of [-7, 0, 7]) { S('M-10.4 ' + (y - 2.6) + 'H10.4V' + (y + 2.6) + 'H-10.4Z', '#e8d6a4', 0); F('M-10.4 ' + (y + .6) + 'H10.4V' + (y + 2.6) + 'H-10.4Z', '#b89a62'); S('M-10.4 ' + (y - 2.6) + 'H10.4V' + (y + 2.6) + 'H-10.4Z', null, 1.4) } L('M-6.6 -11V11M6.6 -11V11', K, 3.2); L('M-6.6 -11V11M6.6 -11V11', RED, 1.6) },
+    /* 换目标：一个红圈准星，右上一道转过来的金箭头 */
+    h_target: () => { arc(0, 1, 8, 0, TAU, K, 4.4); arc(0, 1, 8, 0, TAU, '#d8452e', 2.4); for (let i = 0; i < 4; i++) T(0, 1, i * PI / 2, 1, () => { L('M0 -11.6V-5', K, 3.4); L('M0 -11.6V-5', GOLD, 1.6) }); E(0, 1, 2.2, 2.2, '#ffd766', 1.1); c.beginPath(); c.arc(1.6, .4, 12, -1.45, -.35); c.strokeStyle = K; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = tone('#fff3c4'); c.lineWidth = 1.6; c.stroke(); S('M11.6 -6.6L13 -1.4L8.4 -3Z', '#fff3c4', 1.1) },
+  };
+  function ui(g, k, col, dim) { const p = UIP[k]; if (!p) return false; const o = c, d0 = DIM; c = g; DIM = dim ? 1 : 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; p(col); c.restore(); c = o; DIM = d0; return true }
+  return { skill, item, ui, hasUi: k => !!UIP[k], has: ic => !!SKP[ic], art: ITEM_ART, list: () => Object.keys(SKP), uiList: () => Object.keys(UIP) };
 })();
 /* 同一个 ic 原来给好几个技能共用，这里给它们各配一张自己的画（只换画的代号，别的都没动） */
 const SK_ART = {
@@ -305,5 +344,11 @@ const ICON_DIM = { '#6a645a': 1, '#b8b0a0': 1, '#8a8272': 1 }, ICON_SPR = new Ma
 function drawSkillTile(c, ic, x, y, s, col) {
   const m = c.getTransform(), k = Math.hypot(m.a, m.b) * s, px = Math.max(8, Math.min(240, Math.ceil(k * 27))), key = ic + '|' + col + '|' + px; let sp = ICON_SPR.get(key);
   if (!sp) { if (ICON_SPR.size > 400) ICON_SPR.clear(); sp = document.createElement('canvas'); sp.width = sp.height = px; const g = sp.getContext('2d'); g.translate(px / 2, px / 2); g.scale(px / 27, px / 27); ICO.skill(g, ic, col, !!ICON_DIM[col]); ICON_SPR.set(key, sp) }
+  c.drawImage(sp, x - 13.5 * s, y - 13.5 * s, 27 * s, 27 * s);
+}
+/* 界面小图标（不带圆牌）：战斗界面每帧画的（菜单、换目标）也按屏幕像素烤成小图存着 */
+function drawUiTile(c, k, x, y, s, col) {
+  const m = c.getTransform(), kk = Math.hypot(m.a, m.b) * s, px = Math.max(8, Math.min(240, Math.ceil(kk * 27))), key = 'ui|' + k + '|' + col + '|' + px; let sp = ICON_SPR.get(key);
+  if (!sp) { if (ICON_SPR.size > 400) ICON_SPR.clear(); sp = document.createElement('canvas'); sp.width = sp.height = px; const g = sp.getContext('2d'); g.translate(px / 2, px / 2); g.scale(px / 27, px / 27); ICO.ui(g, k, col, !!ICON_DIM[col]); ICON_SPR.set(key, sp) }
   c.drawImage(sp, x - 13.5 * s, y - 13.5 * s, 27 * s, 27 * s);
 }

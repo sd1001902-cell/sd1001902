@@ -37,6 +37,7 @@ function drawItemIcon(c, it, x, y, s) { c.save(); c.translate(x, y); c.scale(s, 
 /* 界面上的小图标：属性、按钮、提示 */
 const UI_COL = { hp: '#d85a4a', pow: '#e0b860', arm: '#9fb2c6', crit: '#f0d060', il: '#58c060', gold: '#e8c860', xp: '#a882f0', day: '#f0a050', pot: '#e06a58', gate: '#e8d8ac', dg: '#8fe2ff', shop: '#e8c860', mark: '#ffd766', zone: '#ff6040' };
 function drawUiIcon(c, k, x, y, s, col) {
+  if (ICO.hasUi(k)) { c.save(); c.translate(x, y); c.scale(s, s); ICO.ui(c, k, col || UI_COL[k], !!ICON_DIM[col]); c.restore(); return }      /* 画成跟技能图标一套的小图（33_icon.js 的 UIP）；下面的线条记号留着当兜底 */
   c.save(); c.translate(x, y); c.scale(s, s); col = col || UI_COL[k] || '#d8cfbd'; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
   const L = (...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke() }, soft = f => { c.globalAlpha *= .3; f(); c.fill(); c.globalAlpha /= .3; f(); c.stroke() };
   switch (k) {
