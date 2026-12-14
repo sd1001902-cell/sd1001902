@@ -11,7 +11,7 @@ echo "== 指纹（同一局跑两遍要一样）=="
 node test/sim.js hash
 
 echo "== 人物、妖物画法 =="
-node test/figcheck.js | tail -n 2
+node test/figcheck.js | tail -n 3
 node test/dycheck.js | tail -n 2
 
 echo "== 六个职业打副本 =="
