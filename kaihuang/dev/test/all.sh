@@ -17,6 +17,9 @@ node test/dycheck.js | tail -n 2
 echo "== 六个职业打副本 =="
 node test/sim.js dg all 1
 
+echo "== 六个职业打第五个小副本（北极天柜，40 级） =="
+DG=tiangui node test/sim.js dg all 1
+
 echo "== 六个职业打十人团本（幽都狱，40 级） =="
 DG=youdu node test/sim.js dg all 1
 

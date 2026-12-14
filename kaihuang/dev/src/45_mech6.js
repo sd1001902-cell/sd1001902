@@ -79,9 +79,10 @@ function drawMechTop6(c, G, t) {
   if (B.m6egg) { s = '涅槃 · 火茧 ' + Math.ceil(B.m6egg.t) + ' 秒内打碎它'; col = '#ffb060' }
   else if (T && T.s === B.id) { const u = G.byId[T.id]; s = T.go ? '循迹 · 巴蛇顺着气味滑过来了，躲开红线' : '循迹 · 记着' + (u ? u.name : '') + '的气味 ' + Math.ceil(T.rec) + ' 秒'; col = '#c8f0a0' }
   else if (Se) s = '镇龙符 · ' + Math.ceil(Se.t) + ' 秒内把它引上去';
+  else if (B.stun > 0 && B.actId === 'sealed') { s = '镇住了 · ' + Math.ceil(B.stun) + ' 秒，全力打'; col = '#ffd766' }
   else if (B.m6fl) { const F = B.m6fl; s = F.nd !== null ? '翻鳞 · 鳞缝 ' + Math.ceil(F.t) + ' 秒后翻到' + m6SideN(m6Side(F.nd)) : '翻鳞 · 鳞缝在它' + m6SideN(m6Side(F.dir)) + '，站绿色那面打'; col = F.nd !== null ? '#ffe9a8' : '#c8ffd0'; if (B.m6sf) s += '　凶 ×' + B.m6sf }
   else if (M.fire.length && B.def.m6.some(a => a.k === 'scorch')) { s = '火迹 ' + M.fire.length + ' 片' + (B.m6re ? '　浴火重生 ×' + B.m6re : ''); col = B.m6re ? '#ff8a70' : '#ffb090' }
-  if (!s) return; c.font = '600 11.5px ' + FONT; const w = c.measureText(s).width + 22, y = B.bc ? 50 : 32; rr(c, LW / 2 - w / 2, y, w, 17, 4); c.fillStyle = 'rgba(14,13,12,.82)'; c.fill(); c.strokeStyle = 'rgba(120,100,70,.8)'; c.lineWidth = 1; c.stroke(); txt(c, s, LW / 2, y + 12.5, c.font, col, 'center', 0);
+  if (!s) return; c.font = '600 11.5px ' + FONT; const w = c.measureText(s).width + 22, y = B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32; rr(c, LW / 2 - w / 2, y, w, 17, 4); c.fillStyle = 'rgba(14,13,12,.82)'; c.fill(); c.strokeStyle = 'rgba(120,100,70,.8)'; c.lineWidth = 1; c.stroke(); txt(c, s, LW / 2, y + 12.5, c.font, col, 'center', 0);
 }
 /* 第五个小副本的事件 → 屏幕中间的大字、声音、特效（drainEvents 开头一行转过来，只认 m6 开头的） */
 function mech6Events(G, e) {

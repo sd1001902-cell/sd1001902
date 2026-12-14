@@ -106,7 +106,7 @@ const m6FlankOk = (e, u, dir, m) => { const F = e.m6fl; return !F || Math.abs(an
 function m6Seal(G, dt) {
   const M = G.m6, S = M.seal; if (!S) return; const src = G.byId[S.s]; if (!src || !src.alive || src.reset) { M.seal = null; return }
   S.t -= dt; const a = S.a;
-  if (len2(src.x - S.x, src.y - S.y) <= S.r) { M.seal = null; src.stun = Math.max(src.stun, a.stun); src.vulnT = a.stun; src.vulnK = a.vuln; src.bc = null; src.swing = null; src.act = 'stag'; src.actT = 0; src.actId = 'sealed'; ev(G, { k: 'm6sealOk', u: src.id, x: S.x, y: S.y, t: a.stun }); return }
+  if (len2(src.x - S.x, src.y - S.y) <= S.r) { M.seal = null; src.stun = Math.max(src.stun, a.stun); src.vulnT = a.stun; src.vulnK = a.vuln; src.bc = null; src.swing = null; src.act = ''; src.actT = 0; src.actId = 'sealed'; ev(G, { k: 'm6sealOk', u: src.id, x: S.x, y: S.y, t: a.stun }); return }
   if (S.t <= 0) { M.seal = null; src.dmgK *= a.fail; src.m6sf = (src.m6sf || 0) + 1; src.act = 'raise'; src.actT = 0; src.actId = 'sealFail'; ev(G, { k: 'm6sealFail', u: src.id, n: src.m6sf }) }
 }
 /* —— 火迹：九凤在一个地方站满 dwell 秒，脚下起一片火（留 life 秒，最多 max 片）；站在火里每 tick 秒掉 pct（伏听的时候不起火，免得逼人动） —— */
@@ -151,7 +151,10 @@ function mech6Duty(G, u) {
   if (M.fire.length) {
     if (tank) { const e = M.us.find(q => q.alive && q.def.m6.some(o => o.k === 'scorch'));      // 火迹：首领站进火里了，坦克牵着它挪到干净的地方（走到那儿为止）
       if (e && !e.m6egg) { if (!M.go && (m6InFire(M, e.x, e.y, 6) || m6InFire(M, u.x, u.y, u.r))) M.go = m6CleanSpot(G, e);      /* 首领或者坦克自己站在火里都挪 */ const g = M.go; if (g) { if (G.t > g.t || len2(g.x - u.x, g.y - u.y) < 14) M.go = null; else { dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } } } }
-    else if (m6InFire(M, u.x, u.y, u.r)) { const g = m6FireOut(G, u); if (g) { dutyHold(u); moveTo(u, g.x, g.y, 4); return 1 } }      // 站在火里的往火外走（挑最近的、不挨着别的火的地方；治疗往坦克那边挑）
+    else if (m6InFire(M, u.x, u.y, u.r)) {      // 站在火里的往火外走（挑最近的、不挨着别的火的地方；治疗往坦克那边挑）。路过不算：站着不动的 0.25 秒、走着的 0.8 秒还在火里才让开；治疗够不着要奶的人时照直穿过去
+      ai.m6fire = (ai.m6fire || 0) + TICK; let far = false; if (roleOf(u) === 'heal') for (const p of G.party) if (p.alive && p.hp < p.hpMax * .8 && dist(u, p) > HEAL_RANGE - 20) far = true;
+      if ((ai.m6fire > .8 || (ai.m6fire > .25 && !u.moving)) && !far) { const g = m6FireOut(G, u); if (g) { dutyHold(u); moveTo(u, g.x, g.y, 4); return 1 } } }
+    else ai.m6fire = 0;
   }
   if (!tank && roleOf(u) !== 'heal' && !late) {      // 翻鳞：输出站到鳞缝那一面（快翻的时候提前过去）
     const e = G.byId[u.target]; if (e && e.alive && e.m6fl && e.combat) { const F = e.m6fl, dir = F.nd !== null && F.t < .9 ? F.nd : F.dir;
