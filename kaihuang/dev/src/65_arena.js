@@ -6,7 +6,7 @@
      50_hud.js  drawHud → drawArenaHud()（原来画小地图的地方）
    热点的按钮、对阵页、样式都是这里用代码加进页面的，没动 index.tpl.html（几个人同时改那几行容易撞）。 */
 const ARENA_UI = { foe: null, sel: '', css: false, pt: null };
-const ARENA_SPOT = { seal: [.5, .47], star: [.4, .45] };      // 主城画面上「竞技场」热点的位置（按画面宽高的比例）
+const ARENA_SPOT = { seal: [.5, .47], star: [.4, .44] };      // 主城画面上「竞技场」热点的位置（按画面宽高的比例）
 const ARENA_E = 560;                                          // 斗场那张地皮画多大（世界坐标的半边长）
 function arenaCss() {
   if (ARENA_UI.css) return; ARENA_UI.css = true; const st = document.createElement('style');

@@ -1,8 +1,9 @@
 // 自动打：node test/sim.js field|dg|level|hash [职业|all] [局数] [详情 1]
 //   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死
-//   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人
+//   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人（DG=xiong 换成凶水泽，LAZY=1 玩家站着不动）
 //   level：从 1 级做任务做到 10 级，看要打多少怪、花多少分钟
 const K = require('./load.js'), { CLS, CLS_LIST, MOB, ZONE, QUEST } = K;
+const DG = process.env.DG || 'ruins';      // DG=xiong：换成第二个副本「凶水泽」（角色按 20 级算）
 const mode = process.argv[2] || 'dg', who = process.argv[3] || 'all', N = +process.argv[4] || 10, detail = process.argv[5] === '1';
 const list = who === 'all' ? CLS_LIST : [who];
 function charAt(cls, lv, tal) {      // 这个等级上大概会有的装备：比等级低一档的绿装
@@ -26,7 +27,7 @@ if (mode === 'dg') {
   for (const cls of list) {
     let win = 0, tsum = 0, dead = 0, wipes = 0, pd = 0; const st = [0, 0, 0, 0, 0], sd = [0, 0, 0, 0, 0], dps = {};
     for (let i = 0; i < N; i++) {
-      const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.charStats(ch), 'ruins', 1000 + i * 7919, { auto: !process.env.LAZY }); let t0 = 0, d0 = 0, w = 0, n = 0; if (process.env.LAZY) G.input.hold[0] = 1;      // LAZY=1：玩家站着不动只按第一个技能，看电脑队友带不带得动
+      const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, DG), DG, 1000 + i * 7919, { auto: !process.env.LAZY }); let t0 = 0, d0 = 0, w = 0, n = 0; if (process.env.LAZY) G.input.hold[0] = 1;      // LAZY=1：玩家站着不动只按第一个技能，看电脑队友带不带得动
       while (G.state !== 'done' && n++ < 30 * 1500) {
         K.tickG(G);
         for (const e of G.ev) if (e.k === 'clear') { st[e.i] += G.t - t0; sd[e.i] += G.st.deaths - d0; if (detail) console.log(' ', cls, '关', e.i + 1, (G.t - t0).toFixed(0) + 's', '倒', G.st.deaths - d0, G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ')) }
@@ -37,7 +38,7 @@ if (mode === 'dg') {
       if (G.result === 'win') { win++; tsum += G.t } dead += G.st.deaths; wipes += w; pd += G.player.taken > 0 && !G.player.alive ? 1 : 0;
       for (const u of G.party) dps[u.cls] = (dps[u.cls] || 0) + u.dmg / G.t;
     }
-    console.log(`${CLS[cls].n}：通关 ${win}/${N}，平均 ${(tsum / Math.max(1, win) / 60).toFixed(1)} 分钟，每趟倒 ${(dead / N).toFixed(1)} 人次，团灭 ${(wipes / N).toFixed(1)} 次`);
+    console.log(`${K.DUNGEON[DG].n} · ${CLS[cls].n}：通关 ${win}/${N}，平均 ${(tsum / Math.max(1, win) / 60).toFixed(1)} 分钟，每趟倒 ${(dead / N).toFixed(1)} 人次，团灭 ${(wipes / N).toFixed(1)} 次`);
     console.log('   各关秒数', st.map(v => Math.round(v / N)).join(' / '), '｜各关倒人', sd.map(v => (v / N).toFixed(1)).join(' / '), '｜每秒伤害', Object.keys(dps).map(k => CLS[k].n + Math.round(dps[k] / N)).join(' '));
   }
 }
@@ -67,5 +68,6 @@ if (mode === 'level') {
 }
 if (mode === 'hash') {
   const run = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.charStats(ch), 'ruins', 4242, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const a = run(), b = run(); console.log('同种子两遍指纹', a, b, a === b ? '一致' : '不一致！');
+  for (const st of [2, 4, 5]) { const run2 = () => { const ch = K.testChar('seal', 'human', 'hunter'), G = K.newDungeon(K.dgStats(ch, 'xiong'), 'xiong', 977, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run2(), y = run2(); console.log('凶水泽第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }
   const runF = () => { const ch = K.newChar('seal', 'human', 'hunter', 't'), G = K.newField(K.charStats(ch), 'seal', 7, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const c = runF(), d = runF(); console.log('野外同种子两遍', c, d, c === d ? '一致' : '不一致！');
 }

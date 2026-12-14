@@ -117,7 +117,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .bagtop{display:flex;align-items:center;gap:10px;margin-bottom:7px;font-size:12.5px}
 .bag{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;flex:1;min-height:0;align-content:start}
 .it{position:relative;aspect-ratio:1;max-height:62px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);display:flex;align-items:center;justify-content:center}
-.it canvas{width:34px;height:34px}
+.it canvas{width:46px;height:46px}
 .it.e{border-style:dashed;border-color:#2a2620}
 .it u{position:absolute;right:2px;top:0;text-decoration:none;color:#7fe08a;font:700 12px var(--num)}
 .it em{position:absolute;left:3px;bottom:0;font:600 10px var(--num);font-style:normal;color:#a89f8c}
@@ -177,6 +177,23 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .nq.ok,.nq.dim{display:block}
 /* —— 掷点、结算、离线 —— */
 .lhead{display:flex;justify-content:center;margin:-6px 0 2px}
+/* 选副本的牌 */
+.dgs{display:flex;gap:12px;justify-content:center;padding:2px 2px 4px}
+.dgc{flex:0 0 auto;width:232px;padding:7px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(18,16,14,.85);border:1px solid #c8a86a;border-radius:4px;box-shadow:0 0 16px rgba(200,168,106,.18);color:#f0e4c4}
+.dgc:active{filter:brightness(1.25)}
+.dgc .dgp{position:relative;width:216px;height:118px;border:1px solid #3a342c;border-radius:3px;background:radial-gradient(ellipse at 50% 70%,#3a2f26,#141210);overflow:hidden}
+.dgc .dgf{position:absolute;left:3px;bottom:3px;display:flex;gap:3px}
+.dgc .dgf canvas{border:1px solid #5a4f3c;border-radius:3px;background:rgba(12,11,10,.8)}
+.dgc .dgl{position:absolute;right:5px;top:4px;font:700 24px var(--num);font-style:normal;color:#ffd766;text-shadow:0 1px 3px #000,0 0 6px #000}
+.dgc .dgl small{font:11px var(--serif);margin-left:1px;color:#e8d8ac}
+.dgc .dgl.low{color:#ff9a60}
+.dgc b{font:700 17px var(--serif);letter-spacing:4px;margin-top:4px}
+.dgc .dgt{font-size:11.5px;color:#a89f8c}.dgc .dgt.ok{color:#7fe08a}.dgc .dgt.bad{color:#d86a58}
+.dgc.lock{border-color:#4a4238;box-shadow:none;color:#8a8272}
+.dgc.lock .dgp{filter:grayscale(1) brightness(.55)}
+.dgc.lock .dgl{color:#8a8272}
+.dgc.shake{animation:dgshake .28s}
+@keyframes dgshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .loot{display:flex;gap:9px;align-items:stretch;justify-content:center}
 .lboss{flex:0 0 auto;display:flex;align-items:center;background:rgba(18,16,14,.7);border:1px solid #3a342c;border-radius:3px}
 .lc{flex:1 1 0;min-width:210px;max-width:270px;padding:8px 9px 7px;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:3px;font-size:12px}
@@ -221,7 +238,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.6</div>
+      <div class="ver">0.6.2</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
