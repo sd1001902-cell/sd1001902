@@ -16,6 +16,8 @@ const live = () => G && SCREEN === 'play' && !PAUSED;
 function press(i) { if (!live() || G.state !== 'play') return; G.input.press.push(i); G.input.hold[i] = 1; HUD.down[i] = NOW }
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
+  if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
+  if (G.kind === 'field') { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   for (let i = 0; i < 6; i++) if (hit(HUD.btn[i], 5)) { press(i); PT.set(e.pointerId, { role: 'btn', i }); return }
@@ -23,13 +25,16 @@ function onDown(e) {
   if (hit(HUD.auto, 5)) { toggleAuto(); return }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
-  if (p.x < LW * .46) { JOY.on = true; JOY.id = e.pointerId; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(e.pointerId, { role: 'joy' }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } return }      // 后按的手指说了算
+  if (Math.hypot(p.x - HUD.joy.x, p.y - HUD.joy.y) <= JGRAB) { JOY.on = true; JOY.id = e.pointerId; JOY.ox = HUD.joy.x; JOY.oy = HUD.joy.y; HUD.joyTip = 0; PT.set(e.pointerId, { role: 'joy' }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } joyMove(p); return }      // 轮盘固定在左下角，按在它附近才是走路；屏幕别处（左半边也算）点的是怪
   let best = null, bd = 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset) { const [X, Y] = W2S(u.x, u.y), big = u.kind === 'boss', d = Math.hypot(p.x - X, p.y - (Y - uz(u) * VIEW.z)) - (big ? u.r : 0); if (d < bd) { bd = d; best = u } }
-  if (best) { I.target = best.id; sfx('click', .5) }
+  if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
 }
 function onMove(e) {
-  if (!JOY.on || e.pointerId !== JOY.id || !G) return; const p = toLog(e); let dx = p.x - JOY.ox, dy = p.y - JOY.oy; const l = Math.hypot(dx, dy);
-  if (l > JR) { const k = (l - JR) / l; JOY.ox += dx * k; JOY.oy += dy * k; dx -= dx * k; dy -= dy * k }      // 底座跟着手指走：一推就全速，回拉一小段就掉头
+  if (!JOY.on || e.pointerId !== JOY.id || !G) return; joyMove(toLog(e));
+}
+function joyMove(p) {
+  let dx = p.x - JOY.ox, dy = p.y - JOY.oy; const l = Math.hypot(dx, dy);
+  if (l > JR) { dx *= JR / l; dy *= JR / l }      // 底座不动，摇头最多伸到圈边
   const l2 = Math.hypot(dx, dy); if (l2 > JDEAD) { G.input.mx = dx / l2; G.input.my = dy / l2 } else { G.input.mx = G.input.my = 0 } JOY.kx = dx; JOY.ky = dy;
 }
 function onUp(e) {
@@ -43,7 +48,7 @@ function autoAnchor() { const P = G.player; if (G.kind !== 'field') return; cons
 function setAuto(on) { G.auto = !!on; G.player.pick = 0; if (on) autoAnchor() }
 function toggleAuto() { setAuto(!G.auto); SAVE.set.auto = G.auto ? 1 : 0; sfx('click'); toast(G.auto ? (G.kind === 'field' ? '自动战斗：开。就在这附近打，动摇杆随时接手' : '自动战斗：开。动摇杆随时接手') : '自动战斗：关', 'auto'); FX.hint.auto = 0 }
 /* —— 场景 —— */
-function resetPlay() { fxReset(); ACC = 0; PAUSED = false; JOY.on = false; PT.clear(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
+function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; JOY.on = false; PT.clear(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { G = null; CH = null; SAVE.cur = -1; buildTitle(); uiShow('title') }
 function enterCity() {
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
@@ -124,7 +129,7 @@ function frame(now) {
 function boot() {
   CV = $('#cv'); CX = CV.getContext('2d'); loadGame(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = !!SAVE.set.low; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
-  document.addEventListener('click', e => { if (performance.now() - UI_T < 320) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', e => { if (JOY.on && e.pointerId === JOY.id) onUp(e) });
   window.addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'r' && live()) toggleAuto(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
