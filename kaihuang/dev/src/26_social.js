@@ -317,7 +317,7 @@ function socStarter(W, f) {
   const say = (s, follow) => { for (let tries = 0; tries < 4 && SOC.recent.indexOf(s) >= 0; tries++) s = socStyle(socFill(follow, p, W, o), p); socSay(W, f, p.i, s) };
   if (topic === 'hi') { const L = h < 10 && h >= 5 ? SOC_T.hiAm : h >= 11 && h < 14 ? SOC_T.hiNoon : SOC_T.hi, t = socPickT(L, R); say(socStyle(t, p), t); if (R() < .5) socFollow(W, f, 'w', SOC_T.hiR, {}, 1 + Math.floor(R() * 2), p.i) }
   else if (topic === 'late') { const t = socPickT(SOC_T.late, R); say(socStyle(t, p), t); if (R() < .35) socFollow(W, f, 'w', ['早点睡', '晚安', '我也困了', '哈哈 熬着'], {}, 1, p.i) }
-  else if (topic === 'chat') { o.name = socPick(on0.filter(q => q !== p), R).n; const t = socPickT(lv < 7 && R() < .5 ? SOC_T.chatLow : SOC_T.chat, R), q = /[吗？]$/.test(t); say(socStyle(socFill(t, p, W, o), p), t); if (R() < (q ? .7 : .4)) socFollow(W, f, 'w', q ? SOC_T.chatQ : SOC_T.chatR, {}, 1, p.i) }
+  else if (topic === 'chat') { o.name = (socPick(on0.filter(q => q !== p), R) || { n: '大家' }).n; const t = socPickT(lv < 7 && R() < .5 ? SOC_T.chatLow : SOC_T.chat, R), q = /[吗？]$/.test(t); say(socStyle(socFill(t, p, W, o), p), t); if (R() < (q ? .7 : .4)) socFollow(W, f, 'w', q ? SOC_T.chatQ : SOC_T.chatR, {}, 1, p.i) }
   else if (topic === 'lfg') {
     o.dg = socDgFor(lv, R); if (!o.dg) return;
     const good = on0.filter(q => q.i !== p.i && socRep(q) === '很稳' && socLv(W, q, now) >= (DUNGEON[o.dg].min || 1));

@@ -1,8 +1,8 @@
 // 自动打：node test/sim.js field|dg|level|hash [职业|all] [局数] [详情 1]
-//   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死（三张图都跑；ZONE=wastes / marsh / youshan 只跑一张）
-//   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人（DG=xiong 换成凶水泽、DG=xuangong 换成黑水玄宫，LAZY=1 玩家站着不动）
-//   level：从 1 级做任务做到满级（30 级），一天一天地过：当天打怪的足额经验拿满就收工，第二天接着来。
-//          看每个职业 1→10、10→20、20→30 级各打了多少怪、战斗多少分钟、死几次、用了几天。
+//   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死（四张图都跑；ZONE=wastes / marsh / youshan / zhuolu 只跑一张）
+//   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人（DG=xiong 换成凶水泽、DG=xuangong 换成黑水玄宫、DG=tiangui 换成北极天柜，LAZY=1 玩家站着不动）
+//   level：从 1 级做任务做到满级（40 级），一天一天地过：当天打怪的足额经验拿满就收工，第二天接着来。
+//          看每个职业 1→10、10→20、20→30、30→40 级各打了多少怪、战斗多少分钟、死几次、用了几天。
 //          IDLE=小时 每天离线挂机几小时（默认 12，0 是不挂机）；TO=级数 练到几级停；TAL=old 天赋按三系的先后顺序点（默认先点输出那一系）
 //          刷怪、做杀怪任务照游戏里的自动战斗只在那一片打，从营地那边的边上走进去（ENTER=center：原来的办法，直接落在区域正中）
 const K = require('./load.js'), { CLS, CLS_LIST, MOB, QUEST } = K;
@@ -25,7 +25,8 @@ if (mode === 'field') {
   // 青岚泽、幽都山的几档带着这个等级该有的天赋（先点输出系）；陨星荒原照旧不点天赋，跟以前的结果好比
   const tests = [['wastes', 1, ['wolf']], ['wastes', 3, ['boar']], ['wastes', 5, ['robber', 'xbow']], ['wastes', 7, ['shard', 'cboar']], ['wastes', 9, ['zealot', 'acolyte']],
     ['marsh', 10, ['chiru', 'luoyu', 'guanguan']], ['marsh', 11, ['geyu', 'ranyi', 'jiegou']], ['marsh', 13, ['fuzhu', 'lushu', 'xianyang']], ['marsh', 15, ['lei', 'zhujian', 'youyan', 'jufu']], ['marsh', 16, ['zhubie', 'heluo', 'shuima', 'lingyu']], ['marsh', 18, ['changshe', 'feiyi', 'xuanshe', 'yu']],
-    ['youshan', 20, ['ershu', 'xuanhu', 'min'], 'snowW'], ['youshan', 21, ['xixi', 'min', 'ershu'], 'black'], ['youshan', 23, ['huan', 'xuanhu', 'yiji'], 'pine'], ['youshan', 24, ['yiji', 'chishu', 'min'], 'fire'], ['youshan', 26, ['jiaochong', 'qique', 'ershu'], 'hive'], ['youshan', 28, ['xuanbao', 'huan', 'xuanhu'], 'leop']].filter(t => !process.env.ZONE || process.env.ZONE === t[0]);
+    ['youshan', 20, ['ershu', 'xuanhu', 'min'], 'snowW'], ['youshan', 21, ['xixi', 'min', 'ershu'], 'black'], ['youshan', 23, ['huan', 'xuanhu', 'yiji'], 'pine'], ['youshan', 24, ['yiji', 'chishu', 'min'], 'fire'], ['youshan', 26, ['jiaochong', 'qique', 'ershu'], 'hive'], ['youshan', 28, ['xuanbao', 'huan', 'xuanhu'], 'leop'],
+    ['zhuolu', 30, ['kuju', 'zhuisuan', 'yejuru'], 'warW'], ['zhuolu', 31, ['shuzao', 'toujufu', 'jiaxing'], 'trench'], ['zhuolu', 33, ['chebing', 'haozhu', 'mingdi'], 'drum'], ['zhuolu', 34, ['yaling', 'leibie', 'langge'], 'coast'], ['zhuolu', 36, ['zhongqi', 'zhongyu', 'hanfei', 'cihao'], 'mound'], ['zhuolu', 38, ['silou', 'chimeng', 'jiajiao'], 'fort']].filter(t => !process.env.ZONE || process.env.ZONE === t[0]);
   for (const cls of list) for (const [zid, lv, mobs, aid] of tests) {
     let kills = 0, deaths = 0, tt = 0;
     for (let i = 0; i < N; i++) {
@@ -39,10 +40,11 @@ if (mode === 'dg') {
   for (const cls of list) {
     let win = 0, tsum = 0, dead = 0, wipes = 0, pd = 0; const nS = K.DUNGEON[DG].stages.length, st = Array(nS).fill(0), sd = Array(nS).fill(0), dps = {};
     for (let i = 0; i < N; i++) {
-      const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, DG), DG, 1000 + i * 7919, { auto: !process.env.LAZY }); let t0 = 0, d0 = 0, w = 0, n = 0; if (process.env.LAZY) G.input.hold[0] = 1;      // LAZY=1：玩家站着不动只按第一个技能，看电脑队友带不带得动
+      const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, DG), DG, 1000 + i * 7919, { auto: !process.env.LAZY, lead: process.env.LAZY ? 1 : 0 }); let t0 = 0, d0 = 0, w = 0, n = 0; if (process.env.LAZY) G.input.hold[0] = 1;      // LAZY=1：玩家站着不动只按第一个技能，看电脑队友带不带得动
       while (G.state !== 'done' && n++ < 30 * (K.DUNGEON[DG].raid ? 3000 : 1500)) {
+        if (process.env.LAZY && G.big) K.raidLazy(G);      // 大地图：站着不动的玩家不打的时候跟着走
         K.tickG(G);
-        for (const e of G.ev) if (e.k === 'clear') { st[e.i] += G.t - t0; sd[e.i] += G.st.deaths - d0; if (detail) console.log(' ', cls, '关', e.i + 1, (G.t - t0).toFixed(0) + 's', '倒', G.st.deaths - d0, G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ')) }
+        for (const e of G.ev) if (e.k === 'clear') { st[e.i] += G.t - t0; sd[e.i] += G.st.deaths - d0; if (G.big) { t0 = G.t; d0 = G.st.deaths } if (detail) console.log(' ', cls, '关', e.i + 1, (G.t - t0).toFixed(0) + 's', '倒', G.st.deaths - d0, G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ')) }
         G.ev.length = 0;
         if (G.state === 'wipe') { w++; if (detail) console.log(' ', cls, '关', G.stageI + 1, '团灭', (G.t - t0).toFixed(0) + 's', G.units.filter(u => u.team === 1 && u.alive).map(u => u.mob + Math.round(u.hp / u.hpMax * 100)).join(' ')); if (w > 3) break; K.retryStage(G); t0 = G.t; d0 = G.st.deaths }
         else if (G.cleared && G.state === 'play') { K.nextStage(G); t0 = G.t; d0 = G.st.deaths }
@@ -58,7 +60,7 @@ if (mode === 'level') {
   const TO = +process.env.TO || K.LV_CAP, IDLE_H = process.env.IDLE === undefined ? 12 : +process.env.IDLE; let sum = [];
   for (const cls of list) {
     let seed = 99; K.setRnd(K.mkRng(4242));
-    const ch = K.newChar('seal', 'human', cls, 't'); let zid = 'wastes', G = K.newField(K.charStats(ch), 'seal', seed, { auto: true, zone: zid }), time = 0, kills = 0, deaths = 0, walk = 0, day = 1, at10 = null, at20 = null, stuck = ''; const log = [];
+    const ch = K.newChar('seal', 'human', cls, 't'); let zid = 'wastes', G = K.newField(K.charStats(ch), 'seal', seed, { auto: true, zone: zid }), time = 0, kills = 0, deaths = 0, walk = 0, day = 1, stuck = ''; const marks = {}; const log = [];
     const Z = () => K.ZONES[zid], camp = () => Z().camp.seal, mins = () => Math.round((time + walk) / 60);
     const sync = () => K.refreshHero(G, K.charStats(ch));
     const tp = (x, y) => { const P = G.player; walk += K.len2(P.x - x, P.y - y) / P.spd; P.x = P.px = x; P.y = P.py = y; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) K.mobReset(G, e) };
@@ -69,7 +71,7 @@ if (mode === 'level') {
       for (const Q of QUEST) if (here(Q) && K.qState(ch, Q) === 'avail') K.qAccept(ch, Q.id);
       K.equipBest(ch); K.sellJunk(ch); K.buyPot(ch, 10); spendTal(ch); sync(); mark();
     };
-    const mark = () => { if (!at10 && ch.lv >= 10) at10 = { kills, time, walk, deaths, day }; if (!at20 && ch.lv >= 20) at20 = { kills, time, walk, deaths, day } };
+    const mark = () => { for (let L = 10; L < K.LV_CAP; L += 10) if (!marks[L] && ch.lv >= L) marks[L] = { kills, time, walk, deaths, day } };      // 每到 10、20、30 级记一下，分段报
     const capped = () => ch.day.xp >= K.dayXp(ch.lv);
     /* 当天的足额经验拿满了就收工：过一夜（离线挂机 IDLE 小时），第二天接着来 */
     const nextDay = () => { day++; ch.day.xp = 0; if (IDLE_H > 0) { ch.last = Date.now() - IDLE_H * 3600e3; const r = K.idleCalc(ch, Date.now()); K.equipBest(ch); spendTal(ch); sync(); mark(); if (detail && r) log.push(`　　过夜挂机 ${IDLE_H} 小时：经验 +${r.xp}${r.up ? '，升到 ' + ch.lv + ' 级' : ''}`) } log.push(`—— 第 ${day} 天（${ch.lv} 级）——`) };
@@ -97,18 +99,19 @@ if (mode === 'level') {
       if (n >= 30 * 1500) { stuck = Q.n; log.push(Q.n + ' 卡住了'); break }
     }
     function step() { K.tickG(G); time += K.TICK; for (const e of G.ev) { if (e.k === 'kill') { kills++; const l0 = ch.lv; K.onKill(ch, e, false); if (ch.lv !== l0) { spendTal(ch); sync(); mark() } } else if (e.k === 'respawn') deaths++ } G.ev.length = 0; G.player.pot = ch.pot = Math.min(ch.pot, G.player.pot) }
-    const now = { kills, time, walk, deaths, day }, a = at10 || now, b = at20 || now, st = K.charStats(ch), seg = (x, y) => `${y.day - x.day + 1} 天，打怪 ${y.kills - x.kills} 只，战斗 ${Math.round((y.time - x.time) / 60)} 分钟，死 ${y.deaths - x.deaths} 次`;
+    const now = { kills, time, walk, deaths, day }, st = K.charStats(ch), z0 = { kills: 0, time: 0, walk: 0, deaths: 0, day: 1 }, seg = (x, y) => `${y.day - x.day + 1} 天，打怪 ${y.kills - x.kills} 只，战斗 ${Math.round((y.time - x.time) / 60)} 分钟，死 ${y.deaths - x.deaths} 次`;
+    const pts = [[1, z0]]; for (let L = 10; L < K.LV_CAP; L += 10) if (marks[L]) pts.push([L, marks[L]]); pts.push([ch.lv, now]);
     console.log(`${CLS[cls].n}：${ch.lv} 级${stuck ? '（卡在「' + stuck + '」）' : ''}，共 ${day} 天，打怪 ${kills} 只，战斗 ${Math.round(time / 60)} 分钟 + 赶路约 ${Math.round(walk / 60)} 分钟，死 ${deaths} 次，金币 ${ch.gold}，装等 ${st.il}`);
-    console.log(`   1→10 级：${a.day} 天，打怪 ${a.kills} 只，战斗 ${Math.round(a.time / 60)} 分钟，死 ${a.deaths} 次｜10→${Math.min(ch.lv, 20)} 级：${seg(a, b)}` + (ch.lv > 20 ? `｜20→${ch.lv} 级：${seg(b, now)}` : ''));
-    const sg = (x, y) => [y.day - x.day + 1, y.kills - x.kills, Math.round((y.time - x.time) / 60), y.deaths - x.deaths]; sum.push([sg(a, b), sg(b, now)]);
+    console.log('   ' + pts.slice(1).map((p, i) => `${pts[i][0]}→${p[0]} 级：${i === 0 ? `${p[1].day} 天，打怪 ${p[1].kills} 只，战斗 ${Math.round(p[1].time / 60)} 分钟，死 ${p[1].deaths} 次` : seg(pts[i][1], p[1])}`).filter((t, i) => pts[i + 1][0] > pts[i][0]).join('｜'));
+    const sg = (x, y) => [y.day - x.day + 1, y.kills - x.kills, Math.round((y.time - x.time) / 60), y.deaths - x.deaths]; sum.push(pts.slice(2).map((p, i) => [pts[i + 1][0] + '→' + p[0], sg(pts[i + 1][1], p[1])]));
     if (detail) console.log('   ' + log.join('\n   '));
   }
-  const avg = (j, k) => sum.reduce((s, v) => s + v[j][k], 0) / sum.length;
-  if (sum.length > 1) for (const [j, nm] of [[0, '10→20'], [1, '20→' + TO]]) if (j === 0 || TO > 20) console.log(`${nm} 级平均：${avg(j, 0).toFixed(1)} 天，打怪 ${Math.round(avg(j, 1))} 只，战斗 ${Math.round(avg(j, 2))} 分钟，死 ${avg(j, 3).toFixed(1)} 次（每天离线挂机 ${IDLE_H} 小时）`);
+  if (sum.length > 1) { const segs = {}; for (const one of sum) for (const [nm, v] of one) (segs[nm] || (segs[nm] = [])).push(v);
+    for (const nm in segs) { const L = segs[nm], avg = k => L.reduce((t, v) => t + v[k], 0) / L.length; console.log(`${nm} 级平均（${L.length} 个职业）：${avg(0).toFixed(1)} 天，打怪 ${Math.round(avg(1))} 只，战斗 ${Math.round(avg(2))} 分钟，死 ${avg(3).toFixed(1)} 次（每天离线挂机 ${IDLE_H} 小时）`) } }
 }
 if (mode === 'elite') {
   // 青岚泽、幽都山的精英（ZONE=marsh 或 ZONE=youshan 只跑一张）：每个职业在接任务的那个等级上单挑（带 10 瓶药水），看几趟能打赢、多久、中间死几次
-  const ezs = ['marsh', 'youshan'].filter(z => !process.env.ZONE || process.env.ZONE === z);
+  const ezs = ['marsh', 'youshan', 'zhuolu'].filter(z => !process.env.ZONE || process.env.ZONE === z);
   for (const cls of list) { const out = [];
     for (const zid of ezs) for (const e of K.ZONES[zid].elites) { let win = 0, tsum = 0, deaths = 0; const use = {};
       for (let i = 0; i < N; i++) { const ch = charAt(cls, e.lv, 'lv'); ch.pot = 10; const G = K.newField(K.charStats(ch), 'seal', 500 + i * 37, { auto: true, at: [e.x + 150, e.y], zone: zid }); G.autoMob = [e.mob]; let done = 0, n = 0;
@@ -120,8 +123,9 @@ if (mode === 'elite') {
 if (mode === 'hash') {
   const run = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.charStats(ch), 'ruins', 4242, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const a = run(), b = run(); console.log('同种子两遍指纹', a, b, a === b ? '一致' : '不一致！');
   for (const st of [2, 4, 5]) { const run2 = () => { const ch = K.testChar('seal', 'human', 'hunter'), G = K.newDungeon(K.dgStats(ch, 'xiong'), 'xiong', 977, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run2(), y = run2(); console.log('凶水泽第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }
-  for (const st of [1, 2, 4, 6, 7]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'rogue'), G = K.newDungeon(K.dgStats(ch, 'youdu'), 'youdu', 1977, { auto: true, from: st - 1 }); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('幽都狱第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 十人团本
+  for (const sec of [90, 420]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'rogue'), G = K.newDungeon(K.dgStats(ch, 'youdu'), 'youdu', 1977, { auto: true }); for (let n = 0; n < 30 * sec; n++) { K.tickG(G); G.ev.length = 0; if (G.state === 'wipe') K.retryStage(G) } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('幽都狱（大地图）跑 ' + sec + ' 秒同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 十人团本
   for (const st of [2, 4, 5]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'priest'), G = K.newDungeon(K.dgStats(ch, 'xuangong'), 'xuangong', 2611, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('黑水玄宫第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 第三个小副本（辛）
   for (const st of [2, 4, 5]) { const run4 = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.dgStats(ch, 'liubo'), 'liubo', 3407, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run4(), y = run4(); console.log('流波海墟第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 第四个小副本
+  for (const st of [1, 2, 3, 4, 5]) { const run5 = () => { const ch = K.testChar('seal', 'human', 'hunter'), G = K.newDungeon(K.dgStats(ch, 'tiangui'), 'tiangui', 4013, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 100; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run5(), y = run5(); console.log('北极天柜第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 第五个小副本（寅）
   const runF = () => { const ch = K.newChar('seal', 'human', 'hunter', 't'), G = K.newField(K.charStats(ch), 'seal', 7, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const c = runF(), d = runF(); console.log('野外同种子两遍', c, d, c === d ? '一致' : '不一致！');
 }

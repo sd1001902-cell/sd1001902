@@ -156,6 +156,10 @@ function arenaIntr(G, u, tg) {
    四件事，各有各的反应时间：打断、开保命技能、走位（躲地上的东西、近战贴人、远程拉开）、出手（复用 botAct 的出手顺序）。 */
 function arenaAway(G, u, f) {      // 背着对面跑；快到墙了就贴着墙切过去
   let vx = u.x - f.x, vy = u.y - f.y; const d = len2(vx, vy); if (d < 1) { vx = 1; vy = 0 } else { vx /= d; vy /= d }
+  if (G.bounds.t === 'r') {      /* 方形的场地（战场）：快到边了就别再往边上跑，贴着边切过去；挤在角上就往中间跑 */
+    const hw = G.bounds.w / 2 - 110, hh = G.bounds.h / 2 - 110; if (u.x > hw && vx > 0 || u.x < -hw && vx < 0) vx = 0; if (u.y > hh && vy > 0 || u.y < -hh && vy < 0) vy = 0;
+    const l = len2(vx, vy); if (l < .2) { const c = len2(u.x, u.y) || 1; return [-u.x / c, -u.y / c] } return [vx / l, vy / l];
+  }
   const cd = len2(u.x, u.y), lim = G.bounds.r - 80, a = u.aa;
   if (cd > lim) { const nx = u.x / cd, ny = u.y / cd, tx = -ny, ty = nx, dot = tx * vx + ty * vy, sg = dot > .2 ? 1 : dot < -.2 ? -1 : (a.side || (u.id % 2 ? 1 : -1)); a.side = sg; vx = tx * sg - nx * .45; vy = ty * sg - ny * .45; const l = len2(vx, vy); vx /= l; vy /= l } else a.side = 0;
   return [vx, vy];
@@ -212,7 +216,8 @@ function arenaDef(G, u, f, d) {
   }
   return '';
 }
-function arenaAI(G, u, f, dt) {
+/* X 是给战场（23_bg.js）留的口子，竞技场里不传：X.mv 换一种走位、X.foes 身边的一群敌人（范围技能看它数人）、X.hk 治疗折扣怎么算 */
+function arenaAI(G, u, f, dt, X) {
   const a = u.aa, D = a.d, rnd = G.rnd; u.mx = u.my = 0; u.target = f.id; if (u.dash || u.stun > 0) return;
   const d = dist(u, f) - f.r, ik = INTR_SK[u.cls], rdy = id => u.sk.indexOf(id) >= 0 && !((u.cds[id] || 0) > 0);
   // —— 打断：看见对面抬手，决定断不断（大招和治疗更想断）、多久反应过来；反应慢了它就读完了
@@ -231,7 +236,7 @@ function arenaAI(G, u, f, dt) {
     }
   } else a.defId = '';
   // —— 走位
-  if (u.mx === 0 && u.my === 0) arenaMove(G, u, f, d, dt);
+  if (u.mx === 0 && u.my === 0) (X && X.mv || arenaMove)(G, u, f, d, dt);
   // —— 出手：公共冷却转完以后还要等一小会儿（人不是每一拍都按得上），偶尔发个呆
   if (a.busy && !u.cast && a.think > .25) a.think = Math.min(a.think, lerp(D.gap[0], D.gap[1], rnd()) + u.gcd);      // 读条断了（被打断，或者自己走开了）：别傻等到原来读完的时候
   a.busy = !!u.cast; a.think -= dt; if (a.think > 0) return;
@@ -245,7 +250,7 @@ function arenaAI(G, u, f, dt) {
   if (u.cls === 'priest') {      // botAct 里牧师掉到半血就一直读愈合：一对一里光加血不打人是等死。只有加得比挨得快的时候才停手加血，加到七成再接着打；对面的打断在手上就先不读
     a.inT = (a.inT || 0) + dt; if (a.inT >= 3) { a.inDps = (u.taken - (a.tk0 || 0)) / a.inT; a.tk0 = u.taken; a.inT = 0 }
     const hp = u.hp / u.hpMax, fik = INTR_SK[f.cls], safe = D.lvl < 2 || !fik || f.sk.indexOf(fik) < 0 || (f.cds[fik] || 0) > 1.2;
-    const mendHps = 620 * (1 + skb(u, 'p_mend', 'dmg')) * u.pow * arenaHealK(G, u) / skv(u, 'p_mend', 'cast'), worth = mendHps > (a.inDps === undefined ? 300 : a.inDps) * 1.1;
+    const mendHps = 620 * (1 + skb(u, 'p_mend', 'dmg')) * u.pow * (X && X.hk ? X.hk(G, u) : arenaHealK(G, u)) / skv(u, 'p_mend', 'cast'), worth = mendHps > (a.inDps === undefined ? 300 : a.inDps) * 1.1;
     if (hp < .45 && worth) a.heal = true; else if (hp > .72 || !worth) a.heal = false;
     if (u.gcd <= 0 && !u.cast) {
       u.ftarget = u.id;
@@ -254,7 +259,7 @@ function arenaAI(G, u, f, dt) {
     }
   }
   const ft = f.target; if (!aMelee(f)) f.target = 0;      // botAct 里刺客看「目标在打我」就开闪避：对面不是近战就别开
-  botAct(G, u, f, [f], still); f.target = ft;
+  botAct(G, u, f, X && X.foes && X.foes.length ? X.foes : [f], still); f.target = ft;
   if (u.gcd > g0 + .3 || (u.cast && u.cast !== c0)) { a.think = Math.max(u.gcd, u.cast ? u.cast.dur : 0) + lerp(D.gap[0], D.gap[1], rnd()) + (rnd() < D.idleP ? lerp(D.idle[0], D.idle[1], rnd()) : 0) }
 }
 /* ---------- 每一拍 ---------- */

@@ -206,6 +206,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .dgc b{white-space:nowrap}
 .dgs.sm .dgc b{font-size:15px;letter-spacing:2px;margin-top:2px}.dgs.sm .dgc .dgt{font-size:11px}.dgs.sm .dgc .dgl{font-size:20px}
 .dgs.two{flex-wrap:wrap;max-width:520px;margin:0 auto;row-gap:8px;gap:8px 10px}.dgs.two .dgc{padding:5px 6px 6px}
+.dgs.two .dgc .dgp{aspect-ratio:216/100}.dgs.two .dgc b{margin-top:2px}.dgs.two{gap:6px 10px}  /* 六张牌两行时画面压扁一点，第二行底边不再被裁 */
 @keyframes dgshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .loot{display:flex;gap:9px;align-items:stretch;justify-content:center}
 .lboss{flex:0 0 auto;display:flex;align-items:center;background:rgba(18,16,14,.7);border:1px solid #3a342c;border-radius:3px}
@@ -268,7 +269,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.9.2</div>
+      <div class="ver">0.9.4</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
