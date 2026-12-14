@@ -49,9 +49,6 @@ for (let i = 0; i < N; i++) {
       else if (k === 'm5foam') k += e.ids.indexOf(G.player.id) >= 0 ? '(点到玩家)' : '(只点队友)';
       else if (k === 'm5pop') k += e.save ? '(救出人)' : '(半路打破)';
       else if (k === 'm5markBoom') k += e.bad ? '(' + e.bad + '人挨·混' + e.mix + '·落单' + e.lone + ')' : '(全站对)';
-<<<<<<< HEAD
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|plague|respawn3|revive|seal$|gateOpen|m4(?!sunk)|m5(?!thorn|stomp|boneOn)|die|oops)/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
-=======
       // —— 北极天柜（第五个小副本）：小怪身上的「小样」记成 (小怪) ——
       else if (k === 'm6still' || k === 'm6flank') k += e.boss ? '' : '(小怪)';
       else if (k === 'm6stillHit' || k === 'm6trailHit' || k === 'm6scorchHit') k += who(G, e.t);
@@ -61,8 +58,7 @@ for (let i = 0; i < N; i++) {
       else if (k === 'm6sealFail') k += '(第' + e.n + '次)';
       else if (k === 'm6reborn' || k === 'm6egg') k += '(第' + e.n + '次)';
       else if (k === 'm6flankStat') { k += e.boss ? '' : '(小怪)'; const a = fl[k] = fl[k] || [0, 0, 0, 0]; a[0] += e.bg; a[1] += e.bx; a[2] += e.pg; a[3] += e.px; continue }
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|m4(?!sunk)|m5(?!thorn|stomp|boneOn)|m6(?!listen|eggPulse|flankWarn|trailGo)|die|oops)/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
->>>>>>> yin
+      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|plague|respawn3|revive|seal$|gateOpen|m4(?!sunk)|m5(?!thorn|stomp|boneOn)|m6(?!listen|eggPulse|flankWarn|trailGo)|die|oops)/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
     }
     G.ev.length = 0;
     if (G.state === 'wipe') { K.retryStage(G); t0 = G.t }
