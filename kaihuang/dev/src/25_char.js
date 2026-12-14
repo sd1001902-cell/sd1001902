@@ -39,7 +39,7 @@ function charStats(ch) {
   for (const id in ch.tal) {
     const t = TAL[id], n = ch.tal[id]; if (!t || !n) continue;
     if (t.stat === 'arm') arm += t.v * n * 100; else if (t.stat === 'crit') crit += t.v * n * 100; else if (t.stat) o[t.stat + 'K'] += t.v * n;
-    if (t.flag) o.flags[t.flag] = 1;
+    if (t.flag) o.flags[t.flag] = (o.flags[t.flag] || 0) + n;      // 多点的 flag：值就是点了几点（0.6 的都是 1 点，照旧是 1）
     if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
   }
   o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
@@ -67,11 +67,11 @@ function sellJunk(ch) { let g = 0, n = 0; for (let i = ch.bag.length - 1; i >= 0
 function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / POT_PRICE)); if (n <= 0) return 0; ch.pot += n; ch.gold -= n * POT_PRICE; return n }
 /* —— 天赋 —— */
 const talLeft = ch => talPoints(ch.lv) - talSpent(ch);
-const talNeed = t => t.row === 2 ? 5 : t.row ? 3 : 0;      // 这一系要先投几点才能点它
+const talNeed = t => TAL_NEED[t.row || 0];      // 这一系要先投几点才能点它（3 / 5 / 10 / 15 / 20，表在 13_talents.js）
 function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; return talSpent(ch, t.tree) >= talNeed(t) }
 function talAdd(ch, id) {
   if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
-  if (t.learn && ch.bar.indexOf(t.learn) < 0) { let i = ch.bar.indexOf(t.rep); if (i < 0) i = ch.bar.length - 1; ch.bar[i] = t.learn }      // 新学的技能先顶掉一个，技能页里可以自己换
+  if (t.learn && ch.bar.indexOf(t.learn) < 0) { let i = ch.bar.indexOf(t.rep); if (i < 0) i = talRepSlot(ch, t); if (i >= 0) ch.bar[i] = t.learn }      // 新学的技能先顶掉一个，技能页里可以自己换
   return true;
 }
 /* 现在会的主动技能：职业的六个 + 天赋学到的 */

@@ -1,10 +1,15 @@
-/* ================= 数据：天赋（0.6 重做） =================
-   每个职业三系 = 三种打法。2 级起每升一级给一点（10 级 9 点）。每一系四个天赋：
-     第一层 两个被动（3 点、2 点）
-     第二层 row:1  这一系投够 3 点才能点——这一系的「体系」：改掉某个技能的用法（flag）
-     第三层 row:2  这一系投够 5 点才能点——学一个新的主动技能（learn），默认顶掉技能栏上的 rep
+/* ================= 数据：天赋（0.6 重做，补到满级见文件后半） =================
+   每个职业三系 = 三种打法。2 级起每升一级给一点（10 级 9 点、20 级 19 点、30 级 29 点、40 级 39 点）。每一系六层：
+     第一层 row:0  两个被动（3 点、2 点）
+     第二层 row:1  这一系投够 3 点——这一系的「体系」（flag），外加一个把体系加深的（3 点）
+     第三层 row:2  投够 5 点——学一个新的主动技能（learn，默认顶掉技能栏上的 rep），外加一个把它加强的（3 点）
+     第四层 row:3  投够 10 点——体系再推一步（1 点）+ 跟这一系打法有关的保命或机动（3 点）
+     第五层 row:4  投够 15 点——改一个已有技能的用法（1 点）+ 一个强一点的被动（3 点）
+     第六层 row:5  投够 20 点——招牌（1 点）：新的主动技能或彻底改打法的被动
+   一系一共 22 点，三系 66 点：满级 39 点只够点满一系、第二系点到第五层的门口，必须取舍。
    带 role 的系决定进副本站哪个位置：哪一系点得最多，就按那一系的位置（一样多取靠前的；一点没点按职业默认）。
-   效果写成数据：sk + dmg / cd / cost / cast / dur 是改某个技能（每点的量）；stat 是改属性；flag 是特殊效果（内核里按名字找）。
+   效果写成数据：sk + dmg / cd / cost / cast / dur 是改某个技能（每点的量）；stat 是改属性；flag 是特殊效果（内核里按名字找，
+   多点的 flag 在面板里的值就是点了几点）。0.6 的 flag 写在 20_sim.js 里；第二层以后新加的 flag 都以 t_ 开头，写在 21_tal2.js 里。
    名字、招式都是自己编的；思路是常见的那几种：攒层数再终结、挂持续伤害、触发、爆发期。 */
 const TREE = {
   warrior: [
@@ -74,8 +79,196 @@ const TREE = {
       { id: 'm33', n: '充能', max: 1, row: 1, flag: 'charge', ic: 'quick', d: '每放一个技能叠一层「充能」（最多 4 层，4 秒不出手就散），每层伤害 +5%' }, { id: 'm34', n: '连环电', max: 1, row: 2, learn: 'm_chain', rep: 'm_ice', d: '学会「连环电」：一道电在最多 4 个怪之间跳' }] },
   ],
 };
+/* ================= 天赋补到满级（2026-12-15，帮手「庚」） =================
+   每系往下加三层（第四、五、六层），第二、三层各添一个 3 点的——不然前三层只有 7 点，够不着第四层要的 10 点。
+   每一系七个新天赋，顺序固定：[第二层加深, 第三层加深, 第四层体系推进, 第四层保命机动, 第五层改用法, 第五层强被动, 第六层招牌]。
+   on 是这个天赋改的是哪个技能（天赋学来的新技能顶技能栏时不顶它，见 talRepSlot）。
+   id 接着原来的往下排（w15…w1b），原来的 id 一个没动，旧存档多出来的点数可以直接投到新层。
+   内核效果都在 21_tal2.js（按 flag 名字找）；新学的主动技能在下面的 SK 里（t2: 1）。col 是天赋页上图标圈的颜色。 */
+const TAL_NEED = [0, 3, 5, 10, 15, 20];      // 第几层（row）要这一系先投几点
+const TREE_MORE = {
+  warrior: [
+    [ // 铁壁：盾击减伤、一盾震一圈，扔盾嘲讽一串，招牌是替队友扛伤害
+      { id: 'w15', n: '砺盾', max: 3, row: 1, flag: 't_bastion', ic: 'bash', col: '#e0b860', on: 'w_bash', d: '盾击打中后 6 秒内，受到的伤害 −4%' },
+      { id: 'w16', n: '铁誓', max: 3, row: 2, sk: 'w_reflect', cd: -3, d: '盾反的冷却缩短 3 秒' },
+      { id: 'w17', n: '震怒', max: 1, row: 3, flag: 't_bashaoe', ic: 'quake', col: '#e0b860', on: 'w_bash', d: '盾击改成震一圈：身边 120 码的怪都挨一下、读条都被打断，小怪全转过来打你 3 秒' },
+      { id: 'w18', n: '不退', max: 3, row: 3, flag: 't_laststand', ic: 'wall', col: '#c0d0e0', d: '挨了要命的一下时不倒：留一成血、立刻铁壁 4 秒。冷却 120 / 90 / 60 秒（点 1 / 2 / 3 点）' },
+      { id: 'w19', n: '回旋盾', max: 1, row: 4, flag: 't_throwtaunt', ic: 'throwham', col: '#d8583c', on: 'w_taunt', d: '挑衅改成扔盾：打中目标后在身边的怪之间再弹两下，三只怪都被嘲讽 5 秒' },
+      { id: 'w1a', n: '蓄怒', max: 3, row: 4, flag: 't_ragearmor', ic: 'st_rage', d: '身上的怒气每有 20 点，受到的伤害 −1%——攒着怒气就是一层甲（满怒、点满 −15%）' },
+      { id: 'w1b', n: '镇岳', max: 1, row: 5, flag: 't_cap', learn: 'w_mount', rep: 'w_charge', d: '学会「镇岳」：立地 10 秒，身边队友挨的伤害三成转到你身上，你自己只挨六成，身边的怪都来打你' }],
+    [ // 破阵：破甲叠得更深、叠满了一刀引爆，断岳横着扫，招牌是跳进人堆
+      { id: 'w25', n: '深创', max: 3, row: 1, flag: 't_sunder5', ic: 'rend', col: '#e0a070', d: '破甲最多叠的层数 +1（3 层 → 6 层）' },
+      { id: 'w26', n: '岳势', max: 3, row: 2, sk: 'w_cleave', cost: -.143, d: '断岳耗的怒气 −5' },
+      { id: 'w27', n: '崩甲', max: 1, row: 3, flag: 't_shatter', ic: 'exec', col: '#f0a060', d: '破甲叠满以后，下一记重斩把它引爆：每层再打一截伤害，小怪晕 1.5 秒；破甲掉一半接着叠' },
+      { id: 'w28', n: '踏阵', max: 3, row: 3, flag: 't_chargesunder', sk: 'w_charge', cd: -2, d: '冲锋的冷却缩短 2 秒；冲锋撞上的目标直接叠两层破甲' },
+      { id: 'w29', n: '横岳', max: 1, row: 4, flag: 't_sweep', ic: 'cleave', col: '#f0a060', on: 'w_cleave', d: '断岳改成横着一扫：身前的怪全挨，每只按它自己身上的破甲算' },
+      { id: 'w2a', n: '战意', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每引爆一次破甲，8 秒内你的伤害 +3%' },
+      { id: 'w2b', n: '破军', max: 1, row: 5, flag: 't_cap', learn: 'w_army', rep: 'w_wall', d: '学会「破军」：跳到目标身边砸地，身边的怪全部叠满破甲；之后 6 秒断岳不耗怒气' }],
+    [ // 狂澜：血怒叠得更高、叠满了一刀两下，震地连震三下，招牌是狂暴越打越长
+      { id: 'w35', n: '嗜血', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
+      { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
+      { id: 'w37', n: '血浪', max: 1, row: 3, flag: 't_furywave', ic: 'slash', col: '#f0603c', d: '血怒叠满时，重斩连砍两刀（第二刀一成），血怒的时间刷新' },
+      { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
+      { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下三成半伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
+      { id: 'w3a', n: '狂血', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '暴击的伤害 +3%' },
+      { id: 'w3b', n: '怒海', max: 1, row: 5, flag: 't_ragesea', ic: 'rage', col: '#ff5030', d: '狂暴期间每暴击一次，狂暴多 0.5 秒（最多多 2.5 秒）；狂暴结束时炸开一圈怒浪，这次狂暴里暴击越多越疼' }],
+  ],
+  paladin: [
+    [ // 守誓：站在灼地里更硬、怪在灼地里手软，一声喝令拉一片，招牌是圣盾挨的伤害变成治疗和圣火
+      { id: 'l15', n: '圣壤', max: 3, row: 1, flag: 't_holyground', ic: 'ground', col: '#f0c060', on: 'pl_ground', d: '站在自己的灼地里时，受到的伤害 −4%' },
+      { id: 'l16', n: '长誓', max: 3, row: 2, sk: 'pl_shield', cd: -8, d: '圣盾的冷却缩短 8 秒' },
+      { id: 'l17', n: '炽壤', max: 1, row: 3, flag: 't_scorch', ic: 'ground', col: '#ff9a50', on: 'pl_ground', d: '站在你灼地里的怪打人伤害 −15%；灼地里每有一只怪，你每秒回 6 点法力' },
+      { id: 'l18', n: '护持', max: 3, row: 3, flag: 't_autoward', ic: 'ward', col: '#fff0b0', d: '生命掉到三成五以下时，自动给自己套一层圣佑。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },
+      { id: 'l19', n: '号令', max: 1, row: 4, flag: 't_masstaunt', ic: 'taunt', col: '#d8583c', on: 'pl_taunt', d: '喝令改成号令全场：身边 220 码的怪全部来打你 5 秒' },
+      { id: 'l1a', n: '圣甲', max: 3, row: 4, flag: 't_holyarmor', ic: 'st_arm', on: 'pl_strike', d: '裁决每打中一次攒一层「圣甲」（最多 5 层，10 秒），每层受到的伤害 −1%' },
+      { id: 'l1b', n: '还光', max: 1, row: 5, flag: 't_returnlight', ic: 'aegis', col: '#fff0b0', on: 'pl_shield', d: '圣盾改成 5 秒：照样不掉血，但挨的伤害都记下来，结束时一半变成治疗分给身边的队友、一半变成圣火砸在身边的怪身上' }],
+    [ // 圣疗：圣疗攒光蕴、普照一次放光，灼地变圣泉，招牌是一段圣疗不读条
+      { id: 'l25', n: '光蕴', max: 3, row: 1, flag: 't_glow', ic: 'dawn', col: '#f0e0a0', on: 'pl_dawn', d: '每读完一次圣疗攒一层「光蕴」（最多 5 层），普照把它花掉：每层多加 8%' },
+      { id: 'l26', n: '普济', max: 3, row: 2, sk: 'pl_dawn', cd: -4, d: '普照的冷却缩短 4 秒' },
+      { id: 'l27', n: '满溢', max: 1, row: 3, flag: 't_overflow', ic: 'mend', col: '#fff4c8', on: 'pl_light', d: '光蕴攒满 5 层时，下一次圣疗不用读条，还同时加给血最少的另一个人（用掉光蕴）' },
+      { id: 'l28', n: '自省', max: 3, row: 3, flag: 't_selfheal', ic: 'mend', col: '#e0d0a0', d: '你给别人加血时，自己也回这口血的 10%' },
+      { id: 'l29', n: '圣泉', max: 1, row: 4, flag: 't_holyspring', ic: 'ground', col: '#9fe0f0', on: 'pl_ground', d: '灼地改成圣泉：在血最少的队友脚下涌出 8 秒泉水，站在里面的队友每秒回血（不再烧怪）' },
+      { id: 'l2a', n: '援危', max: 3, row: 4, flag: 't_rescue', ic: 'st_regen', d: '给血量低于三成五的人加血，多加 10%' },
+      { id: 'l2b', n: '日冕', max: 1, row: 5, flag: 't_cap', learn: 'pl_corona', rep: 'pl_hammer', d: '学会「日冕」：10 秒内圣疗不用读条、不耗法力，每一下还溅给身边的队友各两成' }],
+    [ // 惩戒：圣印叠得快、审判炸一片，灼地跟着人走，招牌是一道光柱
+      { id: 'l35', n: '连印', max: 3, row: 1, flag: 't_sealx', ic: 'judge', col: '#f0c060', d: '裁决有 20% 几率一下叠两层圣印' },
+      { id: 'l36', n: '速判', max: 3, row: 2, sk: 'pl_judge', cd: -1, dmg: .05, d: '审判的冷却缩短 1 秒、伤害 +5%' },
+      { id: 'l37', n: '印爆', max: 1, row: 3, flag: 't_sealburst', ic: 'judge', col: '#ffd766', on: 'pl_judge', d: '审判引爆 3 层圣印时，圣光溅到目标身边的怪（各挨一半），并给它们各叠一层圣印' },
+      { id: 'l38', n: '护印', max: 3, row: 3, flag: 't_sealward', ic: 'ward', col: '#fff0b0', on: 'pl_judge', d: '审判打中时给你套一层护盾，能挡 200 伤害（按强度算），8 秒' },
+      { id: 'l39', n: '随焰', max: 1, row: 4, flag: 't_followground', ic: 'ground', col: '#ffb060', on: 'pl_ground', d: '灼地改成跟着你走：你走到哪烧到哪' },
+      { id: 'l3a', n: '神裁', max: 3, row: 4, flag: 't_judgecrit', ic: 'st_crit', d: '被你审判过的目标（多挨 8% 的那 8 秒），你打它暴击 +12%' },
+      { id: 'l3b', n: '陨光', max: 1, row: 5, flag: 't_cap', learn: 'pl_ray', rep: 'pl_ward', d: '学会「陨光」：天上落下一道光柱砸目标（身边的怪挨一半），目标身上每层圣印再疼一截、圣印不用掉；之后 8 秒裁决伤害 +40%、每下叠两层' }],
+  ],
+  hunter: [
+    [ // 精准：蓄势那一箭更狠、接着速射，翻滚后一箭瞬发，箭雨钉在身上，招牌是第四箭穿杨
+      { id: 'h15', n: '凝神', max: 3, row: 1, flag: 't_steadydmg', ic: 'aim', col: '#f0e0a0', on: 'h_aim', d: '蓄势触发的那一发瞄射少耗 8 点专注、伤害 +12%' },
+      { id: 'h16', n: '透甲', max: 3, row: 2, sk: 'h_pierce', cast: -.3, dmg: .1, d: '穿云箭的读条缩短 0.3 秒、伤害 +10%' },
+      { id: 'h17', n: '连弦', max: 1, row: 3, flag: 't_chainstring', ic: 'quick', col: '#f0e0a0', on: 'h_aim', d: '蓄势的瞄射打出去，速射立刻冷却好、还你 10 点专注——速射、瞄射、速射、瞄射连成一串' },
+      { id: 'h18', n: '退射', max: 3, row: 3, flag: 't_rollshot', sk: 'h_roll', cd: -1, d: '翻滚的冷却缩短 1 秒；翻滚之后下一发瞄射不用读条' },
+      { id: 'h19', n: '追雨', max: 1, row: 4, flag: 't_followrain', ic: 'rain', col: '#d8c890', on: 'h_rain', d: '箭雨改成钉在目标身上：它走到哪下到哪，时间 3 秒 → 4 秒' },
+      { id: 'h1a', n: '鹰目', max: 3, row: 4, flag: 't_eagle', ic: 'st_crit', d: '离目标远（260 码以外）时，伤害 +6%' },
+      { id: 'h1b', n: '穿杨', max: 1, row: 5, flag: 't_hundred', ic: 'pierce', col: '#9fd8ff', d: '每第三发瞄射变成「穿杨」：读条减半、必定暴击、打穿一条线上所有的怪' }],
+    [ // 驭兽：契兽咬得快、跟着速射补口，护主，招牌是契兽长成兽王
+      { id: 'h25', n: '野性', max: 3, row: 1, flag: 't_petspeed', ic: 'paw', col: '#d8a060', d: '契兽咬得更快：每口的间隔 −0.1 秒（1.4 秒 → 1.1 秒）' },
+      { id: 'h26', n: '猛咬', max: 3, row: 2, sk: 'h_bite', cd: -1.5, d: '扑咬的冷却缩短 1.5 秒' },
+      { id: 'h27', n: '呼应', max: 1, row: 3, flag: 't_echo', ic: 'bite', col: '#e0b070', on: 'h_quick', d: '你的速射一出手，契兽马上跟着补咬一口' },
+      { id: 'h28', n: '护主', max: 3, row: 3, flag: 't_guardian', ic: 'paw', col: '#c0d0e0', d: '契兽替你挡着：受到的伤害 −5%' },
+      { id: 'h29', n: '扑断', max: 1, row: 4, flag: 't_petintr', ic: 'conc', col: '#e0b860', on: 'h_conc', d: '震箭改成契兽扑上去打断：伤害翻倍；断成了契兽狂咬 4 秒（咬得快一倍）' },
+      { id: 'h2a', n: '同心', max: 3, row: 4, flag: 't_bond', ic: 'paw', col: '#f0d070', d: '契兽每咬一口，你叠一层「同心」（最多 5 层，6 秒），每层伤害 +1%' },
+      { id: 'h2b', n: '兽王', max: 1, row: 5, flag: 't_beastking', ic: 'bite', col: '#ffb040', on: 'h_bite', d: '契兽长大一圈成了「兽王」：伤害 +20%，每咬一口溅到目标身边的怪（各一半），扑咬让身边的怪都流血' }],
+    [ // 游猎：中毒的怪更脆，陷阱引爆毒，速射一次两箭，招牌是一阵飞蝗箭
+      { id: 'h35', n: '蚀骨', max: 3, row: 1, flag: 't_venomdmg', ic: 'poison', col: '#90d060', d: '中了你的毒的目标，挨你的伤害 +4%' },
+      { id: 'h36', n: '连环陷', max: 3, row: 2, sk: 'h_bomb', cd: -2, d: '爆裂陷阱的冷却缩短 2 秒' },
+      { id: 'h37', n: '毒爆', max: 1, row: 3, flag: 't_toxicburst', ic: 'bomb', col: '#b0e060', on: 'h_bomb', d: '爆裂陷阱炸到中毒的怪，把毒一下引爆（剩下的毒伤立刻全打出来），并把毒传给炸到的每一只；每引爆一只回 5 点专注' },
+      { id: 'h38', n: '蛇行', max: 3, row: 3, flag: 't_snake', ic: 'roll', col: '#90d060', on: 'h_roll', d: '翻滚之后 4 秒内受到的伤害 −8%' },
+      { id: 'h39', n: '双飞', max: 1, row: 4, flag: 't_twinshot', ic: 'quick', col: '#b0e060', on: 'h_quick', d: '速射改成一次两箭（各六成）：第二箭射向目标身边另一只怪（没有就还射它），两箭都上毒' },
+      { id: 'h3a', n: '百毒', max: 3, row: 4, flag: 't_plague', ic: 'poison', col: '#c0f080', on: 'h_bomb', d: '每只中了你的毒的怪，每秒有 10% 几率让爆裂陷阱立刻冷却好' },
+      { id: 'h3b', n: '飞蝗', max: 1, row: 5, flag: 't_cap', learn: 'h_locust', rep: 'h_rain', d: '学会「飞蝗」：4 秒内朝目标那一片不停放箭（能边走边放），身边 200 码的怪每半秒挨一箭、都中毒' }],
+  ],
+  rogue: [
+    [ // 奇袭：影步更勤、背刺更省，背后终结返连击点，招牌是连闪三刀
+      { id: 'r15', n: '绕后', max: 3, row: 1, flag: 't_daze', sk: 'r_step', cd: -2, d: '影步的冷却缩短 2 秒；落到背后时小怪愣住 0.3 秒、转不过身来（首领不吃）' },
+      { id: 'r16', n: '透心', max: 3, row: 2, sk: 'r_stab', cd: -.5, d: '背刺的冷却缩短 0.5 秒' },
+      { id: 'r17', n: '连杀', max: 1, row: 3, flag: 't_chainkill', ic: 'exec', col: '#f0603c', on: 'r_exec', d: '在目标背后用处决花满 5 个连击点，立刻还你 3 个' },
+      { id: 'r18', n: '鬼影', max: 3, row: 3, flag: 't_ghost', ic: 'evade', col: '#b58cf0', on: 'r_step', d: '影步之后 1 秒内躲开所有近身攻击' },
+      { id: 'r19', n: '背割', max: 1, row: 4, flag: 't_backcut', ic: 'rend', col: '#e0d0c0', on: 'r_cut', d: '撕裂在目标背后出手时多得 1 个连击点' },
+      { id: 'r1a', n: '夺命', max: 3, row: 4, flag: 't_ruthless', ic: 'st_crit', d: '近身暴击时有 20% 几率多得 1 个连击点' },
+      { id: 'r1b', n: '无影', max: 1, row: 5, flag: 't_cap', learn: 'r_phantom', rep: 'r_poison', d: '学会「无影」：连闪三下，在身边三只怪（不够就同一只）背后各刺一刀、必定暴击，最后回到目标背后，连击点攒满' }],
+    [ // 淬毒：毒能叠层、处决引爆毒，影步带毒，招牌是毒雾跟着人走
+      { id: 'r25', n: '叠毒', max: 3, row: 1, flag: 't_poisonstack', ic: 'poison', col: '#90d060', on: 'r_poison', d: '淬毒能叠层：最多 2 / 3 / 4 层（点 1 / 2 / 3 点），每多一层毒伤多三成' },
+      { id: 'r26', n: '毒瘴', max: 3, row: 2, sk: 'r_cloud', cd: -1.5, d: '毒雾的冷却缩短 1.5 秒' },
+      { id: 'r27', n: '蚀心', max: 1, row: 3, flag: 't_envenom', ic: 'exec', col: '#90d060', on: 'r_exec', d: '处决引爆目标身上你的毒：立刻打出 1.2 秒的毒伤（毒还留着）' },
+      { id: 'r28', n: '虚脱', max: 3, row: 3, flag: 't_weaken', ic: 'cloud', col: '#c0d0e0', d: '中了你的毒的怪，打人的伤害 −4%' },
+      { id: 'r29', n: '毒步', max: 1, row: 4, flag: 't_poisonstep', ic: 'shadow', col: '#90d060', on: 'r_step', d: '影步改成带毒：闪到背后的同时，给目标和它身边的怪各叠一层淬毒' },
+      { id: 'r2a', n: '腐骨', max: 3, row: 4, flag: 't_rot', ic: 'rend', col: '#b0e060', on: 'r_cut', d: '目标身上你的毒每有一层，你的撕裂伤害 +2%' },
+      { id: 'r2b', n: '蛊身', max: 1, row: 5, flag: 't_plaguebody', ic: 'cloud', col: '#c0f080', on: 'r_cloud', d: '毒雾改成跟着你走、更大（半径 150），烟里的怪每秒叠一层淬毒；中了毒的怪一死，毒跳到身边最近的两只身上' }],
+    [ // 影遁：必暴击的时间更长、暴击缩影步，撕裂扫一片，招牌是疾风里来去无形
+      { id: 'r35', n: '残影', max: 3, row: 1, flag: 't_shadowlong', ic: 'shadow', col: '#b58cf0', on: 'r_step', d: '影步之后必定暴击的时间 +1 秒（4 秒 → 7 秒）' },
+      { id: 'r36', n: '御风', max: 3, row: 2, sk: 'r_flurry', cd: -4, d: '疾风的冷却缩短 4 秒' },
+      { id: 'r37', n: '影返', max: 1, row: 3, flag: 't_shadowloop', ic: 'shadow', col: '#d0b0ff', on: 'r_step', d: '必定暴击的那几秒里，暴击的伤害再 +20%，每暴击一次影步的冷却 −1 秒、回 4 点能量' },
+      { id: 'r38', n: '遁形', max: 3, row: 3, flag: 't_vanish', ic: 'evade', col: '#c0d0e0', d: '生命掉到四成以下时，自动闪避 3 秒。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },
+      { id: 'r39', n: '风刃', max: 1, row: 4, flag: 't_windblade', ic: 'flurry', col: '#d8c040', on: 'r_cut', d: '撕裂改成风刃：身前的怪一刀全砍到（连击点还是 1 个）' },
+      { id: 'r3a', n: '掠影', max: 3, row: 4, flag: 't_shadowenergy', ic: 'st_regen', on: 'r_step', d: '每次影步回 15 点能量，之后 6 秒伤害 +5%' },
+      { id: 'r3b', n: '风影', max: 1, row: 5, flag: 't_windshadow', ic: 'flurry', col: '#ffe070', on: 'r_flurry', d: '疾风多 4 秒；疾风期间伤害 +12%，每一刀出手前先绕到目标背后，必定暴击' }],
+  ],
+  priest: [
+    [ // 祈愈：抚慰攒春意、群愈一次大加，庇护改成春芽，招牌是回春种出灵木
+      { id: 'p15', n: '春意', max: 3, row: 1, flag: 't_spring', ic: 'hot', col: '#9fe08a', on: 'p_prayer', d: '抚慰、回春每跳一次给你攒一层「春意」（最多 10 层），群愈把它花掉：每层多加 4%' },
+      { id: 'p16', n: '繁生', max: 3, row: 2, sk: 'p_bloom', cd: -2, d: '回春的冷却缩短 2 秒' },
+      { id: 'p17', n: '生生', max: 1, row: 3, flag: 't_rebirth', ic: 'prayer', col: '#c0f0a0', on: 'p_prayer', d: '春意攒满 10 层时，群愈不用读条，还给每个人挂上一层抚慰' },
+      { id: 'p18', n: '护身', max: 3, row: 3, flag: 't_selfhot', ic: 'hot', col: '#c0d0e0', d: '你自己身上挂着抚慰时，受到的伤害 −5%' },
+      { id: 'p19', n: '春芽', max: 1, row: 4, flag: 't_sprout', ic: 'bloom', col: '#9fe08a', on: 'p_ward', d: '庇护改成种下春芽：12 秒内持续回血；他的血一掉到一半以下，春芽立刻绽开回一大口' },
+      { id: 'p1a', n: '滋养', max: 3, row: 4, flag: 't_nourish', ic: 'st_regen', d: '你的抚慰、回春给血量低于一半的人，加得多 15%' },
+      { id: 'p1b', n: '灵木', max: 1, row: 5, flag: 't_grove', ic: 'bloom', col: '#7fe08a', on: 'p_bloom', d: '回春改成种下一棵灵木：12 秒，树下 200 码的队友每秒回血，每秒给你攒一层春意' }],
+    [ // 护佑：庇护碎了回血、套五次全队一起套，群愈变成全队薄盾，招牌是金钟罩一片
+      { id: 'p25', n: '反哺', max: 3, row: 1, flag: 't_wardbreak', ic: 'ward', col: '#f0e0a0', on: 'p_ward', d: '你的庇护被打碎时，给被护的人回 3% 生命' },
+      { id: 'p26', n: '钟鸣', max: 3, row: 2, sk: 'p_bell', cd: -5, d: '金钟的冷却缩短 5 秒' },
+      { id: 'p27', n: '普护', max: 1, row: 3, flag: 't_massward', ic: 'ward', col: '#ffe8a0', on: 'p_ward', d: '每套 4 次庇护，第 5 次变成全队一起套上（别人各六成）' },
+      { id: 'p28', n: '守身', max: 3, row: 3, flag: 't_autobell', ic: 'bell', col: '#c0d0e0', d: '生命掉到四成以下时，自动给自己罩上金钟。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },
+      { id: 'p29', n: '众护', max: 1, row: 4, flag: 't_prayershield', ic: 'prayer', col: '#ffe8a0', on: 'p_prayer', d: '群愈改成不读条：给身边所有队友各套一层薄盾（庇护的四成）' },
+      { id: 'p2a', n: '坚信', max: 3, row: 4, flag: 't_faith', ic: 'st_arm', on: 'p_ward', d: '套着你的庇护的人，受到的伤害 −4%' },
+      { id: 'p2b', n: '万钟', max: 1, row: 5, flag: 't_massbell', ic: 'bell', col: '#ffd766', on: 'p_bell', d: '金钟罩在一个人身上时，他身边 200 码的队友也一起罩上 3 秒' }],
+    [ // 咒：灼痕催圣击、两道灼一起烧更疼，群愈变咒焰，招牌是一下烧尽
+      { id: 'p35', n: '燎魂', max: 3, row: 1, flag: 't_searproc', ic: 'smite', col: '#c090ff', d: '身上有你灼痕的怪，每秒有 5% 几率让你下一发圣击不用读条' },
+      { id: 'p36', n: '噬魂', max: 3, row: 2, sk: 'p_drain', cd: -2, d: '灼魂的冷却缩短 2 秒' },
+      { id: 'p37', n: '双灼', max: 1, row: 3, flag: 't_twinsear', ic: 'drain', col: '#e0a0ff', on: 'p_smite', d: '目标身上同时有你的灼痕和灼魂时，圣击伤害 +25%' },
+      { id: 'p38', n: '饮魂', max: 3, row: 3, flag: 't_leech', ic: 'mend', col: '#c090ff', d: '你的持续伤害每跳回你这一跳的 10% 生命' },
+      { id: 'p39', n: '咒焰', max: 1, row: 4, flag: 't_hexflame', ic: 'pyro', col: '#c090ff', on: 'p_prayer', d: '群愈改成咒焰：读条 1.5 秒，在目标身上炸开一团咒火（半径 150），炸到的怪都挂上灼痕' },
+      { id: 'p3a', n: '黯心', max: 3, row: 4, flag: 't_shadowheart', ic: 'st_crit', d: '目标身上每有一道你的持续伤害（灼痕、灼魂），你打它 +3%' },
+      { id: 'p3b', n: '焚魄', max: 1, row: 5, flag: 't_cap', learn: 'p_soulburn', rep: 'p_ward', d: '学会「焚魄」：把目标身上你的灼痕、灼魂剩下的伤害一下全烧出来（两倍半），再给它身边的怪都挂上灼痕' }],
+  ],
+  mage: [
+    [ // 炎：没暴击就越来越烫，连珠追一发，霜环变炎环，招牌是朱雀
+      { id: 'm15', n: '薪火', max: 3, row: 1, flag: 't_kindling', ic: 'flame', col: '#f0a050', on: 'm_bolt', d: '炎弹没暴击，下一发炎弹暴击 +1%——一直叠到暴击为止' },
+      { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', cd: -.5, d: '炎爆的冷却缩短 0.5 秒' },
+      { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_bolt', d: '连珠触发的那一发（不用读条的炎弹或炎爆）打中以后，再追一团火（两成伤害）' },
+      { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '瞬步的冷却缩短 2 秒；瞬步的地方留下一圈火，烧 4 秒' },
+      { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'ring', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，还给你一次连珠' },
+      { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
+      { id: 'm1b', n: '朱雀', max: 1, row: 5, flag: 't_cap', learn: 'm_phoenix', rep: 'm_meteor', d: '学会「朱雀」：召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（能暴击、能触发连珠）' }],
+    [ // 冰：冰刺更勤，暴击炸开寒气，炎弹变寒弹，招牌是北冥寒潮
+      { id: 'm25', n: '冰棱', max: 3, row: 1, sk: 'm_ice', cd: -.3, d: '冰刺的冷却缩短 0.3 秒' },
+      { id: 'm26', n: '凝寒', max: 3, row: 2, sk: 'm_freeze', cd: -2, d: '冰封的冷却缩短 2 秒' },
+      { id: 'm27', n: '冰裂', max: 1, row: 3, flag: 't_icesplit', ic: 'ice', col: '#c0f0ff', on: 'm_ice', d: '冰刺、寒弹打带寒气的目标打出暴击时，寒气炸开：身边的怪各挨一半，都带上寒气' },
+      { id: 'm28', n: '冰甲', max: 3, row: 3, flag: 't_icearmor', ic: 'freeze', col: '#c0d0e0', d: '受到的伤害 −3%；近身打你的怪带上寒气' },
+      { id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒、伤害多两成半，打中带上寒气（小怪还减速）' },
+      { id: 'm2a', n: '冰心', max: 3, row: 4, flag: 't_frozenheart', ic: 'st_crit', d: '带着寒气的目标挨你的伤害 +6%' },
+      { id: 'm2b', n: '北冥', max: 1, row: 5, flag: 't_cap', learn: 'm_abyss', rep: 'm_ring', d: '学会「北冥」：在目标脚下招来 8 秒寒潮（半径 160），里面的怪每秒挨冻、一直带着寒气，小怪被减速' }],
+    [ // 雷：充能叠得更高、叠满放电，断咒带雷，招牌是九霄落雷
+      { id: 'm35', n: '蓄电', max: 3, row: 1, flag: 't_chargemax', ic: 'quick', col: '#b58cf0', d: '充能最多叠的层数 +1（4 层 → 7 层）' },
+      { id: 'm36', n: '多跳', max: 3, row: 2, sk: 'm_chain', cd: -1, d: '连环电的冷却缩短 1 秒' },
+      { id: 'm37', n: '放电', max: 1, row: 3, flag: 't_discharge', ic: 'chain', col: '#d0b0ff', d: '充能叠满以后再出手，放出一道雷：打目标和它身边的怪，充能有几层就有几份；放完充能清零' },
+      { id: 'm38', n: '雷遁', max: 3, row: 3, flag: 't_blinkguard', sk: 'm_blink', cd: -2, d: '瞬步的冷却缩短 2 秒；瞬步之后 3 秒内受到的伤害 −8%' },
+      { id: 'm39', n: '雷锁', max: 1, row: 4, flag: 't_thunderlock', ic: 'counter', col: '#b58cf0', on: 'm_counter', d: '断咒改成雷锁：打断的同时劈一道雷，小怪定住 3 秒（首领减速），充能直接叠满' },
+      { id: 'm3a', n: '雷心', max: 3, row: 4, flag: 't_stormheart', ic: 'st_regen', d: '充能 8 秒不出手才散（原来 4 秒），每层充能再 +1% 伤害' },
+      { id: 'm3b', n: '九霄', max: 1, row: 5, flag: 't_cap', learn: 'm_storm', rep: 'm_meteor', d: '学会「九霄」：10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散' }],
+  ],
+};
+for (const c in TREE_MORE) TREE_MORE[c].forEach((a, ti) => { for (const t of a) TREE[c][ti].t.push(t) });
+/* 招牌和天赋学到的新主动技能（t2: 1 的效果在 21_tal2.js 的 tal2Do） */
+Object.assign(SK, {
+  w_mount:    TS('镇岳', 'wall', '#ffd766', { cd: 60, gcd: 0, tg: 'self', t2: 1 }, '立地 10 秒：身边 160 码的队友挨的伤害三成转到你身上，你自己只挨六成；身边的怪都转过来打你。'),
+  w_army:     TS('破军', 'quake', '#f0a060', { cd: 40, cost: 0, range: 420, t2: 1 }, '跳到目标身边砸地，身边的怪全挨一下、全部叠满破甲；之后 6 秒断岳不耗怒气。'),
+  pl_corona:  TS('日冕', 'dawn', '#fff4c8', { cd: 50, gcd: 0, tg: 'self', t2: 1 }, '10 秒内圣疗不用读条、不耗法力，每一下还溅给身边的队友各两成。'),
+  pl_ray:     TS('陨光', 'judge', '#ffe890', { cd: 20, cost: 60, range: 400, t2: 1 }, '天上落下一道光柱砸目标，身边的怪挨一半；目标身上每层圣印再疼一截，圣印不用掉。之后 8 秒裁决伤害 +40%、每下叠两层圣印。'),
+  h_locust:   TS('飞蝗', 'rain', '#b0e060', { cd: 30, cost: 40, gcd: 1, range: 480, t2: 1 }, '4 秒内朝目标那一片不停放箭（能边走边放）：目标身边 200 码的怪每半秒挨一箭，都中毒。'),
+  r_phantom:  TS('无影', 'shadow', '#e0d0ff', { cd: 40, cost: 30, range: 300, t2: 1 }, '连闪三下，在身边三只怪（不够就同一只）背后各刺一刀、必定暴击，最后回到目标背后，连击点攒满。'),
+  p_soulburn: TS('焚魄', 'drain', '#d090ff', { cd: 20, cost: 60, range: 440, t2: 1 }, '把目标身上你的灼痕、灼魂剩下的伤害一下全烧出来（两倍半），再给它身边的怪都挂上灼痕。'),
+  m_phoenix:  TS('朱雀', 'pyro', '#ff8040', { cd: 45, cost: 100, tg: 'self', t2: 1 }, '召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（能暴击、能触发连珠）。'),
+  m_abyss:    TS('北冥', 'freeze', '#9fd8ff', { cd: 40, cost: 90, range: 440, t2: 1 }, '在目标脚下招来 8 秒寒潮（半径 160）：里面的怪每秒挨冻、一直带着寒气，小怪被减速。'),
+  m_storm:    TS('九霄', 'chain', '#d0b0ff', { cd: 45, gcd: 0, tg: 'self', t2: 1 }, '10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散。'),
+});
 const TAL = {}; for (const c in TREE) TREE[c].forEach((tr, ti) => tr.t.forEach(t => { t.tree = ti; t.cls = c; TAL[t.id] = t }));
 const talPoints = lv => Math.max(0, lv - 1);
+/* 新学的技能写的 rep 不在技能栏上（已经被别的天赋技能顶掉了）时，顶哪一格：从后往前找一个职业自带的技能，
+   不顶主技能（第一个）、不顶打断技能、不顶天赋学来的、不顶打法离不开的（TAL_CORE）、不顶点了的天赋正在加强或改用法的（天赋上写的 sk / on）。
+   一个都找不到就返回 -1：不上技能栏，放在技能页「没带上」那一排，自己换 */
+const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'] };      // 打法离不开的，新技能不顶它们
+function talRepSlot(ch, t) {
+  const C = CLS[ch.cls], ik = INTR_SK[ch.cls], keep = {}; for (const id of TAL_CORE[ch.cls]) keep[id] = 1; for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id]) { if (TAL[id].sk) keep[TAL[id].sk] = 1; if (TAL[id].on) keep[TAL[id].on] = 1 }
+  for (let i = ch.bar.length - 1; i > 0; i--) { const id = ch.bar[i]; if (id && C.sk.indexOf(id) > 0 && id !== ik && !keep[id]) return i }
+  return -1;
+}
 const TAL_VER = 2;                                                 // 存档里的天赋是哪一版的；不是这一版就清掉、退点
-const OFF_DPS = { warrior: 1.2, paladin: 1.3, priest: 1.45 };       // 本来不是输出的职业点了输出系：伤害乘这么多，补上基础技能的差距
+const OFF_DPS = { warrior: 1.2, paladin: 1.3, priest: 1.1 };       // 本来不是输出的职业点了输出系：伤害乘这么多，补上基础技能的差距
 const OFF_HEAL = { paladin: 1.5 };

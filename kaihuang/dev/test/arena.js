@@ -5,7 +5,7 @@
 //   one 职业A 职业B [系A] [系B] [种子]   看一场的经过
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const names = 'TICK,SK,CLS,CLS_LIST,TREE,TAL,ARENA,ARENA_AI,mkRng,tickG,fightHash,newChar,testChar,charStats,arenaStats,newArena,arenaFoe,arenaBuild,arenaRec,arenaTier,arenaDone,arenaGold,talPoints,hasBuff,SLOTS,greenFor,tierOf';
-const src = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '20_sim', '22_arena', '25_char'].map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n') + '\nmodule.exports = {' + names + ', setRnd: f => { MRND = f } };';
+const src = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '20_sim', '21_tal2', '22_arena', '25_char'].map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n') + '\nmodule.exports = {' + names + ', setRnd: f => { MRND = f } };';
 const ctx = { module: { exports: {} }, console, process, localStorage: { getItem: () => null, setItem: () => { } } }; vm.createContext(ctx); vm.runInContext(src, ctx);
 const K = ctx.module.exports, { CLS, CLS_LIST, TREE } = K;
 const mode = process.argv[2] || 'matrix';
