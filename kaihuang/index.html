@@ -269,7 +269,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.9.3</div>
+      <div class="ver">0.9.4</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -1798,6 +1798,7 @@ function engage(G, e, p) {
 }
 function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
+  if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);            /* 战场：十六个英雄，另算（23_bg.js） */
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (tg.reset) return 0;
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
@@ -1832,6 +1833,7 @@ function dealDmg(G, src, tg, amt, o) {
 }
 function healU(G, src, tg, amt, raw) {
   if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
+  if (G.kind === 'bg') amt *= bgHealK(G, src);                      /* 战场：治疗打折（23_bg.js） */
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if (src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
   if (tg.habs > 0) { amt = habsEat(G, src, tg, amt, raw); if (amt <= 0) return 0 }      /* 团本：噬心先吃掉治疗 */
@@ -1896,6 +1898,7 @@ function setIntrDuty(G, e) {
 }
 function tryIntr(G, u, tg) {
   if (G.kind === 'arena') return arenaIntr(G, u, tg);               // 竞技场：断的是英雄的读条
+  if (G.kind === 'bg') return bgIntr(G, u, tg);                     /* 战场：断的是英雄的读条（23_bg.js） */
   if (tg.bc && tg.bc.intr) { const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
@@ -2662,6 +2665,7 @@ function unitUpdate(G, u, dt) {
 }
 function tickG(G) {
   if (G.kind === 'arena') return arenaTick(G);                      // 竞技场：自己的一拍（22_arena.js）
+  if (G.kind === 'bg') return bgTick(G);                            /* 战场：自己的一拍（23_bg.js） */
   const dt = TICK; if (G.state === 'done') return;
   G.tick++; G.t += dt;
   for (const u of G.units) { u.px = u.x; u.py = u.y }
@@ -4093,6 +4097,10 @@ function arenaIntr(G, u, tg) {
    四件事，各有各的反应时间：打断、开保命技能、走位（躲地上的东西、近战贴人、远程拉开）、出手（复用 botAct 的出手顺序）。 */
 function arenaAway(G, u, f) {      // 背着对面跑；快到墙了就贴着墙切过去
   let vx = u.x - f.x, vy = u.y - f.y; const d = len2(vx, vy); if (d < 1) { vx = 1; vy = 0 } else { vx /= d; vy /= d }
+  if (G.bounds.t === 'r') {      /* 方形的场地（战场）：快到边了就别再往边上跑，贴着边切过去；挤在角上就往中间跑 */
+    const hw = G.bounds.w / 2 - 110, hh = G.bounds.h / 2 - 110; if (u.x > hw && vx > 0 || u.x < -hw && vx < 0) vx = 0; if (u.y > hh && vy > 0 || u.y < -hh && vy < 0) vy = 0;
+    const l = len2(vx, vy); if (l < .2) { const c = len2(u.x, u.y) || 1; return [-u.x / c, -u.y / c] } return [vx / l, vy / l];
+  }
   const cd = len2(u.x, u.y), lim = G.bounds.r - 80, a = u.aa;
   if (cd > lim) { const nx = u.x / cd, ny = u.y / cd, tx = -ny, ty = nx, dot = tx * vx + ty * vy, sg = dot > .2 ? 1 : dot < -.2 ? -1 : (a.side || (u.id % 2 ? 1 : -1)); a.side = sg; vx = tx * sg - nx * .45; vy = ty * sg - ny * .45; const l = len2(vx, vy); vx /= l; vy /= l } else a.side = 0;
   return [vx, vy];
@@ -4149,7 +4157,8 @@ function arenaDef(G, u, f, d) {
   }
   return '';
 }
-function arenaAI(G, u, f, dt) {
+/* X 是给战场（23_bg.js）留的口子，竞技场里不传：X.mv 换一种走位、X.foes 身边的一群敌人（范围技能看它数人）、X.hk 治疗折扣怎么算 */
+function arenaAI(G, u, f, dt, X) {
   const a = u.aa, D = a.d, rnd = G.rnd; u.mx = u.my = 0; u.target = f.id; if (u.dash || u.stun > 0) return;
   const d = dist(u, f) - f.r, ik = INTR_SK[u.cls], rdy = id => u.sk.indexOf(id) >= 0 && !((u.cds[id] || 0) > 0);
   // —— 打断：看见对面抬手，决定断不断（大招和治疗更想断）、多久反应过来；反应慢了它就读完了
@@ -4168,7 +4177,7 @@ function arenaAI(G, u, f, dt) {
     }
   } else a.defId = '';
   // —— 走位
-  if (u.mx === 0 && u.my === 0) arenaMove(G, u, f, d, dt);
+  if (u.mx === 0 && u.my === 0) (X && X.mv || arenaMove)(G, u, f, d, dt);
   // —— 出手：公共冷却转完以后还要等一小会儿（人不是每一拍都按得上），偶尔发个呆
   if (a.busy && !u.cast && a.think > .25) a.think = Math.min(a.think, lerp(D.gap[0], D.gap[1], rnd()) + u.gcd);      // 读条断了（被打断，或者自己走开了）：别傻等到原来读完的时候
   a.busy = !!u.cast; a.think -= dt; if (a.think > 0) return;
@@ -4182,7 +4191,7 @@ function arenaAI(G, u, f, dt) {
   if (u.cls === 'priest') {      // botAct 里牧师掉到半血就一直读愈合：一对一里光加血不打人是等死。只有加得比挨得快的时候才停手加血，加到七成再接着打；对面的打断在手上就先不读
     a.inT = (a.inT || 0) + dt; if (a.inT >= 3) { a.inDps = (u.taken - (a.tk0 || 0)) / a.inT; a.tk0 = u.taken; a.inT = 0 }
     const hp = u.hp / u.hpMax, fik = INTR_SK[f.cls], safe = D.lvl < 2 || !fik || f.sk.indexOf(fik) < 0 || (f.cds[fik] || 0) > 1.2;
-    const mendHps = 620 * (1 + skb(u, 'p_mend', 'dmg')) * u.pow * arenaHealK(G, u) / skv(u, 'p_mend', 'cast'), worth = mendHps > (a.inDps === undefined ? 300 : a.inDps) * 1.1;
+    const mendHps = 620 * (1 + skb(u, 'p_mend', 'dmg')) * u.pow * (X && X.hk ? X.hk(G, u) : arenaHealK(G, u)) / skv(u, 'p_mend', 'cast'), worth = mendHps > (a.inDps === undefined ? 300 : a.inDps) * 1.1;
     if (hp < .45 && worth) a.heal = true; else if (hp > .72 || !worth) a.heal = false;
     if (u.gcd <= 0 && !u.cast) {
       u.ftarget = u.id;
@@ -4191,7 +4200,7 @@ function arenaAI(G, u, f, dt) {
     }
   }
   const ft = f.target; if (!aMelee(f)) f.target = 0;      // botAct 里刺客看「目标在打我」就开闪避：对面不是近战就别开
-  botAct(G, u, f, [f], still); f.target = ft;
+  botAct(G, u, f, X && X.foes && X.foes.length ? X.foes : [f], still); f.target = ft;
   if (u.gcd > g0 + .3 || (u.cast && u.cast !== c0)) { a.think = Math.max(u.gcd, u.cast ? u.cast.dur : 0) + lerp(D.gap[0], D.gap[1], rnd()) + (rnd() < D.idleP ? lerp(D.idle[0], D.idle[1], rnd()) : 0) }
 }
 /* ---------- 每一拍 ---------- */
@@ -5001,6 +5010,374 @@ if (typeof anSet === 'function') {
   anSet('tg_longchi', { atk: '顶角', 螭爪: ['爪击', { claw: 3 }], 龙吟: '咆哮' });   // 龙螭：低头顶角；螭爪三道爪痕；龙吟仰头长吼
   anSet('tg_jiufeng', { atk: '啄', 九首啄: '啄', 落焰: '喷吐' });                   // 九凤：探颈啄；落焰是九个头朝天喷火
   anSet('tg_changshe', { atk: '扑咬' }); anSet('tg_feiyi', { atk: '扑咬' }); anSet('tg_gui', { atk: '扑咬', 缩壳一撞: '甩尾' });
+}
+
+/* ================= 战场「裂星原」：阵营对阵营，8 对 8，抢三个据点 =================
+   内核那一半（确定性的，node 里能直接跑）+ 文件末尾角色那一层（谁上场、战绩、荣誉）。画面和页面在 66_bg.js。
+   做法跟竞技场一样是「换边」：轮到哪一边，就把这一边的八个人临时当成队伍 0 的英雄、对面八个当成队伍 1 的怪，
+   原封不动地跑 castSk / doSkill / botAct / unitUpdate，跑完换回来（bgAs）。场外（画面、点选）的时候玩家这一边永远是队伍 0。
+   电脑出手用的就是竞技场对手那一套脑子（arenaAI：打断、保命、躲地上的东西、出手顺序、反应时间和失误），
+   这里只加三样「战场才有」的：每边一个排兵的（bgPlan：谁守点、谁抢点、谁去帮快丢的点）、挑打谁（bgPick：追残血、先打治疗）、站哪儿（bgMove：守点的远程站在圈里打）。
+   内核里加了四个入口（20_sim.js 各一行，都是「G.kind === 'bg' 才走」）：tickG → bgTick；dealDmg → bgDmg；healU → bgHealK；tryIntr → bgIntr。
+   确定性的规矩照旧：只用 G.rnd、dsin / dcos / datan2。平衡只调这一页的 BG（战场专用系数），不动野外、副本、竞技场的数值。 */
+const BG = {
+  w: 3200, h: 1700,                                                  // 场地多大（世界坐标，正中是原点；西陆在左、东土在右）
+  spawn: { seal: [-1400, 0], star: [1400, 0] }, spR: 170,            // 两边的出生点；圈里对面的人进不来，自己人回血
+  pts: [{ id: 'que', n: '石阙', x: -700, y: -300 }, { id: 'xing', n: '星骸坑', x: 0, y: 140 }, { id: 'feng', n: '烽燧台', x: 700, y: -300 }],      // 三个据点：西边、正中、东边
+  R: 120,                                                            // 据点的圈
+  capT: 7, capN: .35, capMax: 2,                                     // 一个人把空点占下来要 7 秒（对面的点先拔掉再占，14 秒）；圈里每多一个人快 35%，最多两倍
+  back: .08,                                                         // 圈里没人：每秒往原来的主人那边回 8%（没主人就回到空）
+  win: 1000, rate: 1.5, all: 1.5,                                    // 先到 1000 分的赢；每个据点每秒 1.5 分；三个全占再乘 1.5（全电脑模拟一局平均 7 分钟）
+  time: 480, cd: 4, respawn: 8,                                      // 时限 8 分钟（到点分高的赢）；开局倒计时 4 秒；死了 8 秒后在出生点出来
+  hpK: 2, healK: .6, shieldK: .6, armK: .5,                          // 生命乘 2（再乘竞技场那张按职业的表）；治疗、护盾打六折；护甲只算一半
+  stunK: .75, rootK: .7, slowK: .7, ccGap: 7, lock: 3,               // 控制打折、解开后 7 秒内不会再中同一种；读条被断锁 3 秒（跟竞技场一样）
+  heal: { warrior: 1, paladin: 1, hunter: 1, rogue: 1, priest: 1, mage: 1 },      // 各职业的治疗系数（留着调）
+  regen: .08,                                                        // 站在自家出生点里每秒回 8% 生命
+  lvl: 1, minLv: 10, team: 8,                                        // 电脑用竞技场「老手」那一档的脑子；10 级起能进；一边 8 个人
+};
+/* 一边 8 个人的位置：1 坦克、2 治疗、5 输出。每个位置能出哪些职业和天赋系（[职业, 主修哪一系]） */
+const BG_SLOT = ['tank', 'heal', 'heal', 'dps', 'dps', 'dps', 'dps', 'dps'];
+const BG_PICK = {
+  tank: [['warrior', 0], ['paladin', 0]],
+  heal: [['priest', 0], ['priest', 1], ['paladin', 1]],
+  dps: [['mage', 0], ['mage', 1], ['mage', 2], ['hunter', 0], ['hunter', 1], ['hunter', 2], ['rogue', 0], ['rogue', 1], ['rogue', 2], ['warrior', 1], ['warrior', 2], ['paladin', 2], ['priest', 2], ['mage', 0], ['hunter', 2], ['rogue', 1]],
+};
+const bgSafe = (G, e) => { const sp = BG.spawn[G.bg.fac[e.side]]; return len2(e.x - sp[0], e.y - sp[1]) < BG.spR + 30 };      // 站在自家出生点里：不追进去
+/* 战场里的面板：不带全队增益、不带药水；生命 = 平时 × 2 × 竞技场那张按职业的表（板甲本来就厚，布甲补一点） */
+function bgSheet(ps) { const o = Object.assign({}, ps); o.sk = ps.sk.slice(0, 6); o.sk.push(''); o.pot = 0; o.hpMax = Math.round(ps.hpMax * BG.hpK * arenaHpK(ps)); return o }
+/* A、B：两边各 8 张面板（charStats 那种，带 atw）。A[0] 是玩家。opts.lvl 电脑是第几档的脑子；opts.lvlP 开自动时替玩家打的那一档 */
+function newBg(A, B, seed, opts) {
+  opts = opts || {}; const G = baseG('bg', seed, opts); G.bounds = { t: 'r', w: BG.w, h: BG.h };
+  const fa = A[0].fac === 'star' ? 'star' : 'seal', fb = fa === 'seal' ? 'star' : 'seal', lvl = opts.lvl !== undefined ? opts.lvl : BG.lvl, lvlP = opts.lvlP !== undefined ? opts.lvlP : BG.lvl;
+  const S = G.bg = { fac: [fa, fb], sides: [[], []], pts: BG.pts.map((p, i) => ({ i, x: p.x, y: p.y, own: -1, last: -1, v: 0, n: [0, 0] })), sc: [0, 0], t: 0, cd: BG.cd, why: '', caps: 0, flips: 0, lost: 0, kills: [0, 0], planT: [.3, .8], ord: [], snap: [], X: null, Xh: null };
+  [A, B].forEach((L, s) => {
+    const sp = BG.spawn[S.fac[s]], dir = sp[0] < 0 ? 1 : -1;
+    L.forEach((ps, i) => {
+      const me = s === 0 && i === 0, u = mkHero(G, bgSheet(ps), sp[0] + dir * (Math.floor(i / 4) * 50 - 25), sp[1] + (i % 4 - 1.5) * 46, me);
+      u.side = s; u.team = s; u.bk = u.kind; u.nm = ps.name; if (s === 0 && !me) u.name = '';      // 自己人的名字由 66_bg.js 用蓝绿色画（原来那一行灰字就不画了）
+      u.threat = {}; u.combat = true; u.ccI = 0; u.rtI = 0; u.face = dir > 0 ? 0 : PI; u.aK = arenaTreeK(ps); u.aH = 1;
+      u.def = { n: ps.name, art: ['human', 'bg' + u.id, 1] }; u.mob = ''; u.elite = 0; u.reset = false;      // 画面那一层把队伍 1 当怪画：LOOK['bg' + id] 由 66_bg.js 填
+      u.aa = arenaBrain(ARENA_AI[me ? lvlP : lvl]); u.bgai = { goal: -1, next: -1, wait: 0, ox: 0, oy: 0, tid: 0, tT: 0, dz: 0, dzGo: false, dzT: 0, hx: sp[0], hy: sp[1], hm: false };
+      u.kb = 0; u.hk = 0; u.dd = 0; u.caps = 0; u.resT = 0; u.hitBy = {};
+      S.sides[s].push(u);
+    });
+  });
+  G.party = [G.player]; G.pull = true; G.calm = 0;
+  S.ord = [0, 1].map(s => { const sp = BG.spawn[S.fac[s]]; return [0, 1, 2].sort((a, b) => len2(BG.pts[a].x - sp[0], BG.pts[a].y - sp[1]) - len2(BG.pts[b].x - sp[0], BG.pts[b].y - sp[1])) });      // 离自家近的在前：自家门口、正中、对面门口
+  S.X = { mv: bgMove, foes: null, hk: bgHealK }; S.Xh = { mv: bgHealMove, foes: null, hk: bgHealK };
+  for (const s of [0, 1]) { bgPlan(G, s); for (const u of S.sides[s]) { u.bgai.wait = 0; bgTake(G, u) } }      // 开局就知道去哪，不用等
+  return G;
+}
+/* 升级、换装、改天赋以后（开过面板回来）：场上的玩家换成新面板，还是战场的算法 */
+function bgRefresh(G, ps) { refreshHero(G, bgSheet(ps)); G.player.aK = arenaTreeK(ps) }
+/* 换边：把 s 这一边当成队伍 0 的英雄、对面当成队伍 1 的怪，跑一段内核代码，跑完换回来。
+   顺手把战场的折扣补上：这一边给对面上的眩晕 / 定身 / 减速按战场的系数缩短；这一边身上新套的护盾打折 */
+function bgAs(G, s, fn) {
+  const S = G.bg, U = G.units, sn = S.snap, pt = G.party; let k = 0;
+  for (const v of U) { if (v.side === s) { v.team = 0; v.kind = v.bk; sn[k++] = v.shield } else { v.team = 1; v.kind = 'mob'; const rb = hasBuff(v, 'root'), sb = hasBuff(v, 'slow'); sn[k++] = v.stun; sn[k++] = rb ? rb.t : 0; sn[k++] = sb ? sb.t : 0 } }
+  G.party = S.sides[s];
+  try { fn() } finally { for (const v of U) { v.team = v.side; v.kind = v.bk } G.party = pt }
+  k = 0;
+  for (const v of U) {
+    if (v.side === s) { const sh0 = sn[k++]; if (v.shield > sh0 + 1e-6) v.shield = Math.max(sh0, v.shield * BG.shieldK); continue }
+    const st0 = sn[k++], rt0 = sn[k++], sl0 = sn[k++]; if (!v.alive) continue;
+    if (v.stun > st0 + 1e-6) bgCC(G, v, 'stun', v.stun, st0);
+    const r = hasBuff(v, 'root'); if (r && r.t > rt0 + 1e-6) bgCC(G, v, 'root', r.t, rt0);
+    const sl = hasBuff(v, 'slow'); if (sl && sl.t > sl0 + 1e-6) bgCC(G, v, 'slow', sl.t, sl0);
+  }
+}
+/* 给 f 上一个控制：t 是内核按打怪算的时间，old 是原来还剩多久。眩晕和定身解开以后有几秒不会再中（跟 arenaCC 一个算法，系数用战场的） */
+function bgCC(G, f, k, t, old) {
+  if (k === 'stun') {
+    if (f.ccI > 0) { f.stun = old; ev(G, { k: 'bgCc', t: f.id, cc: 'imm' }); return }
+    f.stun = Math.max(old, t * BG.stunK); f.ccI = f.stun + BG.ccGap; if (f.cast) cancelCast(G, f); f.dash = null; f.act = 'stag'; f.actT = 0; ev(G, { k: 'bgCc', t: f.id, cc: 'stun', d: f.stun });
+  } else if (k === 'root') {
+    if (f.rtI > 0) { if (old > 0) addBuff(f, 'root', old); else rmBuff(f, 'root'); ev(G, { k: 'bgCc', t: f.id, cc: 'imm' }); return }
+    const d = Math.max(old, t * BG.rootK); addBuff(f, 'root', d); f.rtI = d + BG.ccGap; ev(G, { k: 'bgCc', t: f.id, cc: 'root', d });
+  } else addBuff(f, 'slow', Math.max(old, t * BG.slowK));
+}
+function bgHealK(G, src) { return BG.healK * (src ? BG.heal[src.cls] || 1 : 1) }
+/* 伤害：跟 arenaDmg 一个算法——攻的一方吃天赋加成和竞技场那张天赋系数，守的一方的圣盾、金钟、盾反、闪避、铁壁都算；另记「最后 10 秒谁打过它」（算参与击杀） */
+function bgDmg(G, src, tg, amt, o) {
+  if (!tg.alive || G.state !== 'play') return 0; o = o || {};
+  if (src && src !== tg && src.side === tg.side) return 0;
+  if (src && src !== tg) amt *= heroMul(G, src, tg, o) * (src.aK || 1);
+  if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
+  if (hasBuff(tg, 'bell')) amt *= .4;
+  if (o.melee && src && src !== tg && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; bgDmg(G, tg, src, amt, { nocrit: 1 }) }
+  if (o.melee && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
+  let d = o.raw ? amt : amt * src.pow * src.dmgK;
+  if (o.phys && tg.armor) d *= 1 - tg.armor * BG.armK;
+  if (hasBuff(tg, 'wall')) d *= .5;
+  let crit = false; if (src && src !== tg && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6; crit = true; if (src.flags && src.flags.fury) addStk(src, 'fury', 5, 8) }
+  d = Math.floor(d + .5); let abs = 0;
+  if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) wardEnd(G, tg) }
+  tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) { src.dmg += d + abs; if (src !== tg && d + abs > 0) tg.hitBy[src.id] = G.t }
+  if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow * BG.hpK)) * (tg.rageK || 1));      // 生命乘了、伤害没乘：挨打涨的怒气按原来的比例算
+  if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
+  ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
+  if (tg.hp <= 0) bgKill(G, tg, src);
+  return crit ? -d - 1 : d;
+}
+/* 倒下：记击杀（致命一击 kb、参与击杀 hk = 最后 10 秒里打过它的对面的人），8 秒后在自家出生点出来 */
+function bgKill(G, u, src) {
+  u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.deadT = 0; u.chase = null;
+  u.resT = BG.respawn; u.dd++; if (u === G.player) G.st.deaths++;
+  const S = G.bg, k = src && src.side !== u.side ? src : null, ids = [];
+  if (k) k.kb++;
+  for (const id in u.hitBy) if (G.t - u.hitBy[id] <= 10) { const a = G.byId[id]; if (a && a.side !== u.side) { a.hk++; ids.push(a.id) } }
+  if (k && ids.indexOf(k.id) < 0) { k.hk++; ids.push(k.id) }
+  u.hitBy = {}; S.kills[1 - u.side]++;
+  ev(G, { k: 'bgKill', u: u.id, by: k ? k.id : 0, ids });
+}
+/* 在自家出生点出来：满血、冷却清零（打法简单点，玩家也好理解） */
+function bgSpawn(G, u) {
+  const S = G.bg, sp = BG.spawn[S.fac[u.side]], a = G.rnd() * TAU, r = 18 + G.rnd() * 60;
+  u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = sp[0] + dcos(a) * r; u.y = u.py = sp[1] + dsin(a) * r * .7;
+  u.buffs.length = 0; u.shield = 0; u.cast = null; u.bc = null; u.queue = null; u.dash = null; u.stun = 0; u.act = ''; u.actT = 9; u.target = 0; u.cds = {}; u.gcd = 0; u.cp = 0; u.stk = null; u.hot = 0; u.steady = 0;
+  u.ccI = 0; u.rtI = 0; u.deadT = 0; u.mx = u.my = 0; u.chase = null; u.pick = 0; u.face = sp[0] < 0 ? 0 : PI; u.hitBy = {}; u.autoT = 0;
+  if (u.pet) { u.pet.x = u.pet.px = u.x - 30; u.pet.y = u.pet.py = u.y + 20; u.pet.tid = 0 }
+  u.aa = arenaBrain(u.aa.d); const ai = u.bgai; ai.tid = 0; ai.tT = 0; ai.dz = 0; ai.hm = false;
+  ev(G, { k: 'bgSpawn', u: u.id });
+}
+/* 打断：断掉读条，所有要读条的技能锁几秒 */
+function bgIntr(G, u, tg) {
+  const c = tg.cast; if (!c) return false;
+  tg.cast = null; tg.queue = null; tg.act = 'stag'; tg.actT = 0; tg.bc = null; G.st.intr++;
+  for (const id of tg.sk) if (id && SK[id].cast > 0) tg.cds[id] = Math.max(tg.cds[id] || 0, BG.lock);
+  ev(G, { k: 'intr', by: u.id, t: tg.id, n: c.sk.n }); return true;
+}
+/* ---------- 每一拍 ---------- */
+function bgTick(G) {
+  const dt = TICK, S = G.bg, P = G.player, I = G.input, U = G.units; if (G.state === 'over') return;
+  G.tick++; G.t += dt; for (const u of U) { u.px = u.x; u.py = u.y }
+  if (G.state !== 'play') { for (const u of U) u.actT += dt; if (G.state === 'ending') { G.endIn -= dt; if (G.endIn <= 0) G.state = 'over' } return }
+  G.calm = 0; I.pot = 0;
+  if (S.cd > 0) {      // 开局倒计时：都在出生点里，谁也不能动
+    const n0 = Math.ceil(S.cd - 1e-9); S.cd -= dt; I.press.length = 0; I.cycle = 0; I.target = 0; I.ftarget = -1; for (const u of U) u.actT += dt;
+    if (S.cd <= 1e-9) { S.cd = 0; ev(G, { k: 'bgGo' }) } else { const n = Math.ceil(S.cd - 1e-9); if (n !== n0) ev(G, { k: 'bgCount', n }) }
+    return;
+  }
+  S.t += dt;
+  for (const u of U) { if (u.ccI > 0) u.ccI -= dt; if (u.rtI > 0) u.rtI -= dt; if (!u.alive) { u.actT += dt; u.deadT += dt; if ((u.resT -= dt) <= 0) bgSpawn(G, u) } }
+  for (const s of [0, 1]) if ((S.planT[s] -= dt) <= 0) { S.planT[s] = lerp(1.1, 1.9, G.rnd()); bgPlan(G, s) }      // 每边一个排兵的：一秒多看一次局面
+  const manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.manual = manual;
+  if (!P.alive) { I.press.length = 0; I.target = 0; I.cycle = 0; I.ftarget = -1 }
+  // 出手和走位：两边轮流先手（单数拍这边先，双数拍那边先），谁也不占便宜
+  const s0 = G.tick & 1;
+  for (const s of [s0, 1 - s0]) bgAs(G, s, () => {
+    for (const u of S.sides[s]) {
+      if (!u.alive) continue;
+      if (u !== P) { bgBot(G, u, dt); continue }
+      if (manual) { applyInput(G, P, I); const t = G.byId[P.target]; if (t && dist(P, t) > 760) P.target = 0 }      // 手动：自动选的目标别是地图那头的人
+      else { inputPick(G, P, I, true); for (const i of I.press) if (P.sk[i]) castSk(G, P, P.sk[i], true); I.press.length = 0; bgBot(G, P, dt) }
+    }
+  });
+  for (const s of [1 - s0, s0]) bgAs(G, s, () => { for (const u of S.sides[s]) if (u.alive && G.state === 'play') unitUpdate(G, u, dt) });
+  bgProj(G, dt); bgGround(G, dt); bgSep(G, dt); bgPoints(G, dt);
+  for (const u of U) u.bc = u.alive && u.cast ? { id: 'cast', n: u.cast.sk.n, t: u.cast.t, dur: u.cast.dur, intr: 1 } : null;      // 给画面看的：头上的读条、技能盘上的「打断！」
+  if (G.state === 'play') {
+    const a = S.sc[0], b = S.sc[1];
+    if (a >= BG.win || b >= BG.win) bgEnd(G, a > b ? 'win' : b > a ? 'lose' : 'draw', 'score');
+    else if (S.t >= BG.time) bgEnd(G, a > b + .5 ? 'win' : b > a + .5 ? 'lose' : 'draw', 'time');      // 到时间：分高的赢
+  }
+}
+function bgEnd(G, res, why) { if (G.state !== 'play') return; const S = G.bg; S.sc[0] = Math.min(BG.win, S.sc[0]); S.sc[1] = Math.min(BG.win, S.sc[1]); G.result = res; S.why = why; G.state = 'ending'; G.endIn = 2.4; ev(G, { k: 'bgEnd', res, why }) }
+/* 据点：圈里只有一边的人就往这一边占（人多占得快）；两边都有人谁也占不动；没人就慢慢回到原来的样子。占下的点每秒给分 */
+function bgPoints(G, dt) {
+  const S = G.bg, R = BG.R, held = [0, 0];
+  for (const p of S.pts) {
+    let n0 = 0, n1 = 0; for (const u of G.units) if (u.alive && len2(u.x - p.x, u.y - p.y) <= R) { if (u.side) n1++; else n0++ }
+    p.n[0] = n0; p.n[1] = n1;
+    if (n0 && n1) { /* 两边都有人：僵住 */ }
+    else if (n0 || n1) {
+      const s = n1 ? 1 : 0, dir = s ? -1 : 1, k = Math.min(BG.capMax, 1 + BG.capN * (n0 + n1 - 1)) / BG.capT, v0 = p.v; p.v = clamp(p.v + dir * k * dt, -1, 1);
+      if (p.own === 1 - s && v0 * dir < 0 && p.v * dir >= 0) { p.own = -1; S.lost++; ev(G, { k: 'bgLost', i: p.i, s: 1 - s }) }      // 对面的点被拔掉了，变成空的
+      if (p.own !== s && p.v * dir >= 1) {      // 占下来了：圈里这一边的人都记一次占点
+        const ids = []; for (const u of S.sides[s]) if (u.alive && len2(u.x - p.x, u.y - p.y) <= R) { u.caps++; ids.push(u.id) }
+        const fl = p.last === 1 - s ? 1 : 0; S.flips += fl; S.caps++; p.own = s; p.last = s; ev(G, { k: 'bgCap', i: p.i, s, ids, fl });
+      }
+    } else { const tv = p.own < 0 ? 0 : p.own ? -1 : 1; p.v += clamp(tv - p.v, -BG.back * dt, BG.back * dt) }
+    if (p.own >= 0) held[p.own]++;
+  }
+  for (const s of [0, 1]) if (held[s]) S.sc[s] += BG.rate * held[s] * (held[s] === 3 ? BG.all : 1) * dt;
+}
+/* 飞行物：追着目标飞；坠焰和爆裂陷阱到点炸一片（打的是放的人的对面） */
+function bgProj(G, dt) {
+  for (let i = G.proj.length - 1; i >= 0; i--) {
+    const p = G.proj[i]; if (G.state !== 'play') break; const src = G.byId[p.s];
+    if (p.k === 'meteor') { p.t -= dt; if (p.t <= 0) { G.proj.splice(i, 1); ev(G, { k: 'boom', x: p.x, y: p.y, r: 95, fire: 1 }); if (src) for (const e of G.units) if (e.side !== src.side && e.alive && len2(e.x - p.x, e.y - p.y) - e.r <= 95) bgDmg(G, src, e, e.id === p.tid ? p.dmg : p.dmg * .5, { raw: 1 }) } continue }
+    const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
+    p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
+    if (d <= st + tg.r * .6) {
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = bgDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
+      if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); bgCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
+      if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
+    } else { p.x += dx / d * st; p.y += dy / d * st }
+  }
+}
+/* 地上的：灼地、箭雨、毒雾每半秒伤一次（伤放的人的对面）；夹子是对面的人踩上就定住，爆裂陷阱再炸一圈 */
+function bgGround(G, dt) {
+  for (let i = G.fz.length - 1; i >= 0; i--) {
+    const f = G.fz[i]; f.t -= dt; f.acc += dt; const src = G.byId[f.by];
+    if (f.acc >= .5 && src) { f.acc -= .5; for (const e of G.units) if (e.side !== src.side && e.alive && len2(e.x - f.x, e.y - f.y) - e.r <= f.r) bgDmg(G, src, e, f.dmg, { nocrit: 1 }) }
+    if (f.t <= 0 || !src) G.fz.splice(i, 1);
+  }
+  for (let i = G.traps.length - 1; i >= 0; i--) {
+    const tr = G.traps[i]; tr.t -= dt; const src = G.byId[tr.by]; let hit = null;
+    if (src && G.state === 'play') for (const e of G.units) if (e.side !== src.side && e.alive && len2(e.x - tr.x, e.y - tr.y) - e.r <= tr.r) { hit = e; break }
+    if (hit) {
+      G.traps.splice(i, 1); ev(G, { k: 'trap', x: tr.x, y: tr.y, boom: tr.boom ? 1 : 0 }); bgDmg(G, src, hit, tr.dmg, { raw: 1 });
+      if (hit.alive) { const r = hasBuff(hit, 'root'); bgCC(G, hit, 'root', tr.root, r ? r.t : 0) }
+      if (tr.boom) for (const e of G.units) if (e !== hit && e.side !== src.side && e.alive && len2(e.x - tr.x, e.y - tr.y) - e.r <= 110) bgDmg(G, src, e, tr.boom, { raw: 1 });
+    } else if (tr.t <= 0 || !src) G.traps.splice(i, 1);
+  }
+}
+/* 人和人别叠成一个；出生点：对面的人推出去，自己人回血 */
+function bgSep(G, dt) {
+  const U = G.units, n = U.length, S = G.bg;
+  for (let i = 0; i < n; i++) { const a = U[i]; if (!a.alive) continue;
+    for (let j = i + 1; j < n; j++) { const b = U[j]; if (!b.alive) continue; const dx = b.x - a.x, dy = b.y - a.y, m = (a.r + b.r) * .8; if (dx > m || dx < -m || dy > m || dy < -m) continue; const d = len2(dx, dy); if (d >= m) continue; const k = (m - d) * .25; if (d < .01) { a.x -= k; b.x += k } else { a.x -= dx / d * k; a.y -= dy / d * k; b.x += dx / d * k; b.y += dy / d * k } } }
+  for (const u of U) { if (!u.alive) continue;
+    for (const s of [0, 1]) { const sp = BG.spawn[S.fac[s]], dx = u.x - sp[0], dy = u.y - sp[1], d = len2(dx, dy); if (d >= BG.spR) continue;
+      if (s !== u.side) { if (d < .01) u.x += BG.spR * (sp[0] < 0 ? 1 : -1); else { u.x = sp[0] + dx / d * BG.spR; u.y = sp[1] + dy / d * BG.spR } }
+      else if (u.hp < u.hpMax) u.hp = Math.min(u.hpMax, u.hp + u.hpMax * BG.regen * dt) }
+    clampB(G, u) }
+}
+/* ---------- 排兵：每边一秒多看一次局面，给每个人派一个据点 ----------
+   先定「这会儿主攻哪个点」：没占的点里挑最好打的——跟前敌人少、离自家近、正中优先一点；上一次定的那个再优先一点（别来回换）。
+   自家门口的点没占、跟前又没敌人（开局，或者被偷了以后对面走了）：派两个人顺手拿下，主攻的从别的点里挑。
+   一边能派的人（治疗不算，手动的玩家不算）按这个顺序挑活，离那个点近的先去，原来就派在那儿的算近一截：
+     ① 自己的点上来了敌人：去帮着守（敌人几个就去几个再多一个）
+     ② 自己的点没人打：留人看着（正中留两个，别处一个）
+     ③ 主攻的点：人数 = 那儿的敌人 + 2，至少 3 个
+     ④ 剩下的人都去主攻的点（已经有两个点了，主攻的就是第三个——压着对面打）
+   治疗跟着人最多的那一拨走（第二个治疗跟第二大的一拨，那一拨不到 3 个人就也跟最大的）。 */
+function bgPlan(G, s) {
+  const S = G.bg, P = G.player, pts = S.pts, ord = S.ord[s], me = S.sides[s], foe = S.sides[1 - s], sp = BG.spawn[S.fac[s]];
+  const en = pts.map(p => { let n = 0; for (const u of foe) if (u.alive && len2(u.x - p.x, u.y - p.y) <= BG.R + 260) n++; return n });
+  const own = pts.map(p => p.own === s), home = ord[0], mid = ord[1], grab = !own[home] && !en[home];      // 自家门口没占、跟前也没敌人：派两个顺手拿下，主攻的另挑
+  const pool = me.filter(u => roleOf(u) !== 'heal' && !(u === P && G.manual)), cnt = [0, 0, 0], jobs = [];
+  let main = -1, bc = 1e9; S.main = S.main || [-1, -1];
+  for (const i of ord) if (!own[i] && !(grab && i === home && own.filter(x => !x).length > 1)) { const p = pts[i], c = en[i] + len2(p.x - sp[0], p.y - sp[1]) / 900 - (i === mid ? .4 : 0) - (p.own < 0 ? .3 : 0) - (i === S.main[s] ? 1.2 : 0); if (c < bc) { bc = c; main = i } }
+  S.main[s] = main;
+  for (const i of ord) if (own[i] && en[i] > 0) jobs.push([i, en[i] + 1]);
+  for (const i of ord) if (own[i] && !en[i]) jobs.push([i, i === mid ? 2 : 1]);
+  if (grab && main !== home) jobs.push([home, 2]);
+  if (main >= 0) jobs.push([main, Math.max(3, en[main] + 2)], [main, 99]);
+  jobs.push([mid, 99]);      // 三个点全占了：剩下的人都去正中
+  const at = u => { if (u.alive) return [u.x, u.y]; return [sp[0], sp[1]] }, free = pool.slice();
+  for (const [i, n] of jobs) {
+    const p = pts[i];
+    while (cnt[i] < n && free.length) {
+      let bj = 0, bv = 1e9; for (let j = 0; j < free.length; j++) { const u = free[j], q = at(u), c = len2(q[0] - p.x, q[1] - p.y) + (u.alive ? 0 : 200 + u.resT * 150) - (u.bgai.next === i ? 420 : 0) + G.rnd() * 90; if (c < bv) { bv = c; bj = j } }
+      const u = free.splice(bj, 1)[0]; cnt[i]++; bgSend(G, u, i);
+    }
+  }
+  // 治疗：跟着人最多的那一拨；站在那一拨人中间往自家这边退一点
+  const big = [0, 1, 2].sort((a, b) => cnt[b] - cnt[a] || (a === mid ? -1 : b === mid ? 1 : a - b)); let hi = 0;
+  for (const u of me) if (roleOf(u) === 'heal' && !(u === P && G.manual)) { const i = hi > 0 && cnt[big[1]] >= 3 ? big[1] : big[0]; hi++; bgSend(G, u, i) }
+  for (const u of me) if (roleOf(u) === 'heal') {
+    const g = pts[u.bgai.next < 0 ? mid : u.bgai.next]; let x = 0, y = 0, n = 0;
+    for (const v of me) if (v.alive && v !== u && roleOf(v) !== 'heal' && v.bgai.next === g.i && len2(v.x - g.x, v.y - g.y) < 800) { x += v.x; y += v.y; n++ }
+    if (n) { x /= n; y /= n } else { x = g.x; y = g.y }
+    const dx = sp[0] - x, dy = sp[1] - y, l = len2(dx, dy) || 1; u.bgai.hx = x + dx / l * 80; u.bgai.hy = y + dy / l * 80;
+  }
+}
+/* 派 u 去 i 号点：换了点要反应一下才走（0.3～1.2 秒） */
+function bgSend(G, u, i) { const ai = u.bgai; if (ai.next === i) return; ai.next = i; ai.wait = ai.goal < 0 ? 0 : lerp(.3, 1.2, G.rnd()) }
+function bgTake(G, u) { const ai = u.bgai; if (ai.goal === ai.next) return; ai.goal = ai.next; const a = G.rnd() * TAU, r = BG.R * (.15 + .5 * G.rnd()); ai.ox = dcos(a) * r; ai.oy = dsin(a) * r * .8 }      // 在圈里挑个自己站的地方，免得都挤在正中
+/* 该打谁：够得着的、在我要守 / 要抢的点上的；残血的、治疗、在读条的、在打我的优先；残血的追远一点。治疗挑离得最近的（拿来当打断和保命的对象，加血看自己人） */
+function bgPick(G, u, heal) {
+  const S = G.bg, ai = u.bgai, g = S.pts[ai.goal], P = G.player;
+  if (u === P && u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.side !== u.side) return pk; u.pick = 0 }
+  const melee = aMelee(u), rng = melee ? 330 : (CLS[u.cls].rng || 440) + 40, ug = g ? len2(u.x - g.x, u.y - g.y) : 1e9;
+  let best = null, bs = 1e9;
+  for (const e of S.sides[1 - u.side]) {
+    if (!e.alive || bgSafe(G, e)) continue; const d = dist(u, e) - e.r;
+    if (heal) { if (d < bs) { bs = d; best = e } continue }
+    const low = e.hp / e.hpMax, onPt = g && ug <= BG.R + 420 && len2(e.x - g.x, e.y - g.y) <= BG.R + 160;
+    if (!(d <= rng || onPt || (low < .3 && d <= rng + 260))) continue;
+    const sc = d - (low < .3 ? 260 : low < .55 ? 90 : 0) - (roleOf(e) === 'heal' ? 110 : 0) - (e.cast ? 50 : 0) - (e.target === u.id ? 70 : 0) - (e.id === ai.tid ? 120 : 0) + G.rnd() * 40;
+    if (sc < bs) { bs = sc; best = e }
+  }
+  return best;
+}
+function bgFoes(G, u, r) { const out = []; for (const e of G.bg.sides[1 - u.side]) if (e.alive && dist(u, e) - e.r <= r) out.push(e); return out }
+/* 这个点还要不要人在圈里站着：没占满、或者跟前有敌人 */
+function bgHot(G, p, s) { if (p.own !== s || Math.abs(p.v) < .999 || p.n[1 - s] > 0) return true; for (const e of G.bg.sides[1 - s]) if (e.alive && len2(e.x - p.x, e.y - p.y) < BG.R + 300) return true; return false }
+/* 打起来以后怎么站：在自己的点跟前、这个点还没稳——远程站在圈里打（够不着就换人打，别追出去），近战追出圈太远就回来；别的时候照竞技场的走位 */
+function bgMove(G, u, f, d, dt) {
+  const ai = u.bgai, g = G.bg.pts[ai.goal];
+  if (g && len2(u.x - g.x, u.y - g.y) <= BG.R + 260 && bgHot(G, g, u.side)) {
+    const sx = g.x + ai.ox, sy = g.y + ai.oy;
+    if (!aMelee(u)) { if (len2(u.x - g.x, u.y - g.y) > BG.R * .75) moveTo(u, sx, sy, 8); return }
+    if (len2(f.x - g.x, f.y - g.y) > BG.R + 170) { moveTo(u, sx, sy, 8); return }
+  }
+  arenaMove(G, u, f, d, dt);
+}
+/* 治疗的走位：近战贴脸就跑开；离自己人那一拨太远就跟上去（到了就站住，免得读不了条）；血最少的那个够不着就往他那边靠 */
+function bgHealMove(G, u, f, d, dt) {
+  const ai = u.bgai;
+  if (aMelee(f) && d < 100 && f.target === u.id && !hasBuff(u, 'root')) { const v = arenaAway(G, u, f); u.mx = v[0]; u.my = v[1]; return }
+  let low = null, lv = .7; for (const p of G.party) if (p.alive && p !== u && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p }
+  if (low && dist(u, low) > HEAL_RANGE - 40) { moveTo(u, low.x, low.y, 300); return }
+  const dh = len2(u.x - ai.hx, u.y - ai.hy); if (dh > 170) ai.hm = true; else if (dh < 60) ai.hm = false;
+  if (ai.hm) moveTo(u, ai.hx, ai.hy, 10);
+}
+/* 没人可打：去自己的点（治疗去那一拨人那儿） */
+function bgGo(G, u, heal) {
+  const ai = u.bgai, g = G.bg.pts[ai.goal]; if (!g) return;
+  if (heal) { const dh = len2(u.x - ai.hx, u.y - ai.hy); if (dh > 120) moveTo(u, ai.hx, ai.hy, 10); return }
+  moveTo(u, g.x + ai.ox, g.y + ai.oy, 8);
+}
+/* 躲别人铺在地上的东西（对着打的那个人铺的，arenaMove 自己会躲）：看没看见、多久反应过来按这一档的脑子 */
+function bgDodge(G, u, f, dt) {
+  const ai = u.bgai, D = u.aa.d; let dz = null, dr = 0;
+  for (const z of G.fz) { const src = G.byId[z.by]; if (src && src.side !== u.side && src !== f && len2(u.x - z.x, u.y - z.y) <= z.r + 8) { dz = z; dr = z.r; break } }
+  if (!dz) for (const p of G.proj) if (p.k === 'meteor' && p.t > .12) { const src = G.byId[p.s]; if (src && src.side !== u.side && src !== f && len2(u.x - p.x, u.y - p.y) <= 95 + u.r + 8) { dz = p; dr = 95 + u.r; break } }
+  if (!dz) { ai.dz = 0; return }
+  if (ai.dz !== dz.id) { ai.dz = dz.id; ai.dzGo = G.rnd() < D.dodgeP; ai.dzT = lerp(D.dodgeT[0], D.dodgeT[1], G.rnd()) }
+  ai.dzT -= dt; if (!ai.dzGo || ai.dzT > 0 || hasBuff(u, 'root')) return;
+  let vx = u.x - dz.x, vy = u.y - dz.y; const l = len2(vx, vy); if (l < 4) { vx = u.side ? 1 : -1; vy = 0 } else { vx /= l; vy /= l }
+  u.mx = vx; u.my = vy;
+}
+/* 一个电脑（开着自动的玩家也走这个）一拍里的事：换点要反应一下；挑打谁；打起来交给竞技场那一套（arenaAI），没人打就去自己的点 */
+function bgBot(G, u, dt) {
+  const S = G.bg, ai = u.bgai; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  if (ai.next !== ai.goal) { ai.wait -= dt; if (ai.wait <= 0) bgTake(G, u) }
+  const heal = roleOf(u) === 'heal';
+  let f = ai.tid ? G.byId[ai.tid] : null; if (f && (!f.alive || bgSafe(G, f))) f = null;
+  if ((ai.tT -= dt) <= 0 || !f) { f = bgPick(G, u, heal); ai.tid = f ? f.id : 0; ai.tT = lerp(.45, 1.1, G.rnd()) }
+  if (f) { const X = heal ? S.Xh : S.X; X.foes = bgFoes(G, u, 220); arenaAI(G, u, f, dt, X) }      // 治疗的 f 是离得最近的敌人（再远也算）：走位看自己人（bgHealMove），加血看自己人（botAct）
+  else bgGo(G, u, heal);
+  bgDodge(G, u, f, dt);
+}
+/* ================= 战场的角色那一层：谁上场、战绩、荣誉（不在确定性范围里，随机数从外面传进来） ================= */
+const BG_NAME = { seal: ['柯恩', '薇尔', '巴隆', '艾汶', '葛雷', '洛珊', '诺拉', '布兰', '米拉', '罗克', '塞拉', '杜恩', '伊芙', '哈尔', '奥丁斯', '莉娅'], star: ['云岫', '赤松', '白蘅', '玄戈', '青梧', '阿蛮', '孤山', '夜雨', '长庚', '落霞', '石泓', '照影', '听澜', '苍耳', '鸣镝', '木樨'] };
+const BG_HONOR = { win: 30, draw: 18, lose: 12, kill: 2, cap: 4 };      // 荣誉：赢 30、平 18、输 12，每个参与击杀 +2，每次占点 +4；中途离开不给
+function bgRec(ch) { return ch.bg || (ch.bg = { n: 0, w: 0, l: 0, d: 0, h: 0, k: 0, c: 0 }) }      // 打了几场、胜负平、荣誉、参与击杀、占点：存在角色存档里
+const bgOpen = ch => !!ch && ch.lv >= BG.minLv;
+function bgStats(ch) { return arenaStats(ch) }      // 玩家的面板：charStats 再带上三系各投了几点（按它取竞技场那张天赋系数）
+/* 一个电脑：lv 级、一身这个等级的绿装（数值用）；身上的样子交给 WEAR.botEq 按名字配一身（八级以上带一两件蓝装）；天赋点满，主修 tree 这一系 */
+function bgMate(fac, cls, tree, lv, name, race) {
+  const o = newChar(fac, race, cls, name); o.lv = lv;
+  for (const s of SLOTS) { const id = s === 'trinket' ? (lv >= 9 ? 'g_trk_2' : '') : greenFor(cls, s, tierOf(lv)); if (id && ITEM[id]) o.eq[s] = id }
+  arenaBuild(o, tree, talPoints(lv)); const ps = charStats(o); ps.atw = TREE[cls].map((t, i) => talSpent(o, i)); ps.gear = { look: 1, tier: ps.gear.tier }; return ps;
+}
+/* 两边各 8 个：玩家那一边按玩家的位置补齐（玩家是坦克就少一个电脑坦克……），对面 8 个都是电脑。等级都按玩家的。返回 { a: [8 张面板，第一张是玩家], b: [8 张] } */
+function bgTeams(ch, rnd, me) {
+  me = me || bgStats(ch); const lv = ch.lv, fa = ch.fac === 'star' ? 'star' : 'seal', fb = fa === 'seal' ? 'star' : 'seal', pick = a => a[Math.floor(rnd() * a.length)];
+  const used = { [ch.name]: 1 }, nameOf = f => { const L = BG_NAME[f].filter(n => !used[n]); const n = L.length ? pick(L) : f + Math.floor(rnd() * 99); used[n] = 1; return n };
+  const side = (fac, skip) => { const slots = BG_SLOT.slice(); if (skip) slots.splice(slots.indexOf(skip), 1); return slots.map(r => { const [cls, tree] = pick(BG_PICK[r]); return bgMate(fac, cls, tree, lv, nameOf(fac), pick(FAC[fac].races)) }) };
+  return { a: [me].concat(side(fa, me.role || CLS[ch.cls].role)), b: side(fb, '') };
+}
+/* 打完记一笔：返回 { honor, rec }。quit = 中途离开（算输，不给荣誉） */
+function bgDone(ch, G, quit) {
+  const rec = bgRec(ch), P = G.player, res = quit ? 'lose' : G.result; let honor = 0;
+  if (!quit) honor = BG_HONOR[res] + P.hk * BG_HONOR.kill + P.caps * BG_HONOR.cap;
+  rec.n++; if (res === 'win') rec.w++; else if (res === 'lose') rec.l++; else rec.d++; rec.h += honor; rec.k += P.hk; rec.c += P.caps;
+  return { honor, rec };
 }
 
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
@@ -7033,17 +7410,17 @@ const WEAR = (() => {
   /* —— 配色跟背包里的图标一套（抄自 33_icon.js 的 MAT / BLADE，那套图标玩家点过头；那边改了这里要跟着改，figcheck 会对）——
      MAT：[主色, 亮面, 暗面, 边饰]；第 0 套白装，1–5 五个档次，6–8 给更高的档次轮着用。 */
   const IMAT = {
-    cloth: [['#9a8c74', '#b4a68c', '#746852', '#5e5444'], ['#b09a72', '#c8b48c', '#8a7654', '#6e5c40'], ['#d8ceb4', '#ece4cc', '#aca088', '#7a8ca0'], ['#5f84b8', '#80a2d0', '#43628e', '#e8dcb8'], ['#a83a48', '#c85c64', '#7a2632', '#f0c860'], ['#3c3f8c', '#5a5eb0', '#282a66', '#b4ecff'], ['#3f8a6e', '#5cac8c', '#2a6450', '#f0d880'], ['#7a4aa8', '#9a6cc8', '#56307e', '#f2c452'], ['#c8ccd8', '#e8ecf4', '#989eb0', '#6fa8f0']],
-    leather: [['#84664a', '#9c7e60', '#624a34', '#4e3a28'], ['#c09a6a', '#d8b486', '#96744a', '#7a5a38'], ['#9a6a3a', '#b88850', '#744c26', '#3e2c1c'], ['#a04e30', '#c06c48', '#78361e', '#e8c88a'], ['#7c7a78', '#a09e9a', '#565452', '#e8e0d0'], ['#3e3550', '#5c5270', '#28223a', '#b08cf0'], ['#4a6a48', '#688a62', '#324c32', '#e8c070'], ['#5a2c28', '#7c4640', '#3c1a18', '#f09050'], ['#b8c4c8', '#dce6ea', '#8a989e', '#5a9ee0']],
-    plate: [['#858b92', '#a0a6ac', '#62686e', '#4c5258'], ['#7e7a78', '#9a9692', '#5c5856', '#4a4644'], ['#5e646e', '#7a828e', '#424852', '#9aa4b0'], ['#9aa8b6', '#bccad6', '#70808e', '#56646e'], ['#c0ccd8', '#e4ecf4', '#8c9aac', '#e0b860'], ['#8ea6d8', '#bcd0f4', '#5e78b0', '#b4ecff'], ['#b89858', '#dcc080', '#8a6c34', '#fff0c0'], ['#3c3a48', '#5a5868', '#26242e', '#e05a4a'], ['#7ab0a0', '#a4d4c4', '#4e8474', '#f2c452']],
+    cloth: [['#9a8c74', '#b4a68c', '#746852', '#5e5444'], ['#b09a72', '#c8b48c', '#8a7654', '#6e5c40'], ['#d8ceb4', '#ece4cc', '#aca088', '#7a8ca0'], ['#5f84b8', '#80a2d0', '#43628e', '#e8dcb8'], ['#a83a48', '#c85c64', '#7a2632', '#f0c860'], ['#3c3f8c', '#5a5eb0', '#282a66', '#b4ecff'], ['#3f8a6e', '#5cac8c', '#2a6450', '#f0d880'], ['#7a4aa8', '#9a6cc8', '#56307e', '#f2c452'], ['#c8ccd8', '#e8ecf4', '#989eb0', '#6fa8f0'], ['#b8d4e4', '#dceaf2', '#7e9cb4', '#f4f8ff'], ['#2a2c3e', '#44485e', '#16182a', '#c8d0e0'], ['#eef0f2', '#ffffff', '#c4c8cc', '#6fa8e0'], ['#3e4a6e', '#5a6890', '#262e4a', '#8ef0d8'], ['#1e3a6a', '#30548e', '#12244a', '#f4e8b0']],
+    leather: [['#84664a', '#9c7e60', '#624a34', '#4e3a28'], ['#c09a6a', '#d8b486', '#96744a', '#7a5a38'], ['#9a6a3a', '#b88850', '#744c26', '#3e2c1c'], ['#a04e30', '#c06c48', '#78361e', '#e8c88a'], ['#7c7a78', '#a09e9a', '#565452', '#e8e0d0'], ['#3e3550', '#5c5270', '#28223a', '#b08cf0'], ['#4a6a48', '#688a62', '#324c32', '#e8c070'], ['#5a2c28', '#7c4640', '#3c1a18', '#f09050'], ['#b8c4c8', '#dce6ea', '#8a989e', '#5a9ee0'], ['#d8d0c4', '#ece6dc', '#a89e8e', '#8a6a4a'], ['#2e2a26', '#4a443e', '#1a1714', '#d8a84a'], ['#7aa8b8', '#a0c8d4', '#527a8a', '#e8f4f8'], ['#3a3048', '#56486a', '#221c2e', '#7ae0c8'], ['#24406a', '#38608e', '#162a48', '#f0e0a0']],
+    plate: [['#858b92', '#a0a6ac', '#62686e', '#4c5258'], ['#7e7a78', '#9a9692', '#5c5856', '#4a4644'], ['#5e646e', '#7a828e', '#424852', '#9aa4b0'], ['#9aa8b6', '#bccad6', '#70808e', '#56646e'], ['#c0ccd8', '#e4ecf4', '#8c9aac', '#e0b860'], ['#8ea6d8', '#bcd0f4', '#5e78b0', '#b4ecff'], ['#b89858', '#dcc080', '#8a6c34', '#fff0c0'], ['#3c3a48', '#5a5868', '#26242e', '#e05a4a'], ['#7ab0a0', '#a4d4c4', '#4e8474', '#f2c452'], ['#a8b8c8', '#ccd8e4', '#7a8a9c', '#e8f2ff'], ['#3a4048', '#566070', '#22262c', '#d8b860'], ['#c4e4f0', '#e4f6fc', '#8cb8cc', '#5aa8e0'], ['#4a4660', '#686284', '#2e2a40', '#7ae8d0'], ['#3c5a8c', '#5a7cb4', '#243c64', '#f4f0c0']],
   };
-  const IBLADE = [['#a8aeb4', '#7c848c'], ['#e4eaf0', '#98a6b6'], ['#f2f8ff', '#a8c0e0'], ['#bcd0f4', '#6e88c0'], ['#e8d8a8', '#b09858'], ['#5a5868', '#3a3846'], ['#a4d4c4', '#5e9484']];
+  const IBLADE = [['#a8aeb4', '#7c848c'], ['#e4eaf0', '#98a6b6'], ['#f2f8ff', '#a8c0e0'], ['#bcd0f4', '#6e88c0'], ['#e8d8a8', '#b09858'], ['#5a5868', '#3a3846'], ['#a4d4c4', '#5e9484'], ['#d4e4f0', '#8aa4bc'], ['#3e4c60', '#222a38'], ['#f4f8fc', '#b8c8d8'], ['#9a7ad8', '#5a4290'], ['#b4d8ff', '#5a88d0']];
   const IWOOD = { sword: ['#6a4424', '#3e2c1c', '#5a2a2a', '#2a3a5a', '#4a3a7a'], dagger: ['#4a3226', '#6a2a22', '#2a2a32', '#3e2c1c', '#3a2a5a'], bow: ['#9a6a3c', '#7a4a26', '#a05a2c', '#5e4a3a', '#4a5a9a'], staff: ['#9a6a3c', '#7a5230', '#6a5a4a', '#4a3a6a', '#3a4a8a'], mace: ['#9a6a3c', '#9a6a3c', '#9a6a3c', '#9a6a3c', '#3a4a7a'] };
   /* 图标那边怎么挑的，这里一样挑（33_icon.js 的 gen）：pi 第几套配色，Lv 讲究到几档，alt 换一种形状，sh 武器的样子，bi 刃的配色 */
   function iconOf(it) {
     const h = hash(it.id), old = it.q <= 0, byT = !old && (it.tier !== undefined || it.q === 1), t = old ? -1 : it.tier !== undefined ? it.tier : Math.max(0, Math.round((it.il || 2) / 2) - 1), known = byT && t < 5, hi = byT ? (t - 5) % 3 : 0;
     const pm = (v, n) => ((v % n) + n) % n;      // h >> 3 可能是负数（图标那边有几件蓝武器因此取不到刃的配色，见汇报），这里取正的余数
-    return { h, old, t, known, Lv: old ? 0 : byT ? Math.min(5, 1 + t) : 3 + pm(h >> 5, 3), alt: old ? 0 : byT ? t % 2 : pm(h >> 3, 2), pi: old ? 0 : known ? t + 1 : byT ? 6 + hi : 1 + h % 8, sh: old ? 0 : byT ? t % 5 : h % 5, bi: old ? 0 : known ? [1, 1, 1, 2, 3][t] : byT ? 4 + hi : 1 + pm(h >> 3, 6) };
+    return { h, old, t, known, Lv: old ? 0 : byT ? Math.min(5, 1 + t) : 3 + pm(h >> 5, 3), alt: old ? 0 : byT ? t % 2 : pm(h >> 3, 2), pi: old ? 0 : known ? t + 1 : byT ? (t >= 10 ? 9 + (t - 10) % 5 : 6 + hi) : 1 + h % 8, sh: old ? 0 : byT ? t % 5 : h % 5, bi: old ? 0 : known ? [1, 1, 1, 2, 3][t] : byT ? (t >= 10 ? 7 + (t - 10) % 5 : 4 + hi) : 1 + pm(h >> 3, 6) };      /* 十档起一档一套新配色（卯，2026-12-15） */
   }
   /* 首领 / 精英的味道：没单独设计的蓝装，底子走通用画法，再按出处添这只妖物的东西（羽毛、火、水、角） */
   const THEME = { bifang: { a: '#2f9a8e', b: '#e0452e', g: '255,140,60' }, qinpi: { a: '#2a2630', b: '#e8b83a', g: '255,210,90' }, jiuying: { a: '#3f8ad8', b: '#e8552e', g: '120,200,255' }, baisuo: { a: '#f2ecdc', b: '#b8a888', g: '255,244,220' } }, TH_PRE = { b_m9_: 'baisuo' };
@@ -7096,7 +7473,7 @@ const WEAR = (() => {
     const e = U && U.e !== undefined ? U.e : it.q <= 0 ? 0 : it.q === 1 ? Math.min(5, 1 + IK.t) : it.q === 2 ? 6 : 7;
     const M = slot === 'weapon' ? null : IMAT[IMAT[it.at] ? it.at : MAT[I.O.body] || 'plate'][IK.pi], acc = palAt(I, e).c4;
     let p = slot === 'weapon' ? { c1: IBLADE[IK.bi][0], c2: IBLADE[IK.bi][1], c3: IK.Lv >= 4 || it.q >= 2 ? '#f2c452' : IK.Lv >= 2 ? '#8a96a4' : '#6a6258', c4: acc } : { c1: M[0], c2: M[2], c3: M[3], c4: acc };
-    if (M && it.q === 1 && IK.t >= 8) { p.c1 = hueRot(p.c1, 24); p.c2 = hueRot(p.c2, 24) }      // 八档以上的绿装，图标跟五、六档是同一套配色（三套轮着用）；身上把色相偏一点，免得两档穿起来一个样
+    { const hr = it.q === 1 ? (IK.t >= 8 && IK.t < 10 ? 24 : IK.t >= 15 ? 36 * Math.floor((IK.t - 10) / 5) : 0) : 0; if (M && hr) { p.c1 = hueRot(p.c1, hr); p.c2 = hueRot(p.c2, hr) } }      /* 八、九档偏一点色相（戊）；十五档以后五档一轮、再转一点（卯） */      // 八档以上的绿装，图标跟五、六档是同一套配色（三套轮着用）；身上把色相偏一点，免得两档穿起来一个样
     if (U && U.pal) p = { c1: U.pal[0], c2: U.pal[1], c3: U.pal[2], c4: U.pal[3] || p.c4 };
     const thk = (U && U.th && THEME[U.th] ? U.th : null) || (it.from && THEME[it.from] ? it.from : null) || Object.keys(TH_PRE).reduce((a, k) => a || (id.indexOf(k) === 0 ? TH_PRE[k] : null), null);
     const s = { id, slot, e, hi: e >= 5 ? 2 : e >= 3 ? 1 : 0, v, u: U && U.u || null, q: it.q, c1: p.c1, c2: p.c2, c3: p.c3, c4: p.c4, acc, E: I.E, fl: I.fl, fx: U && U.fx || null, mat: it.at || null, alt: IK.alt, th: thk ? THEME[thk] : null, thk };
@@ -7107,6 +7484,7 @@ const WEAR = (() => {
     s.c1f = dk(s.c1, .8);
     if (slot === 'hands' || slot === 'feet') { s.ca = s.c1; s.caf = s.c1f }
     if (slot === 'legs') { s.pants = s.k === 'lamellar' ? '#2a2420' : s.k === 'plate' ? s.c2 : s.k === 'robe' || s.k === 'hanfu' ? dk(s.c1, .6) : s.u ? s.c1 : dk(s.c1, .86); s.pantsF = dk(s.pants, .8) }
+    s.dk = U && U.dk || (it.q === 1 && IK.t >= 10 ? 'gh' : null); s.gt = IK.t;      /* 装饰（卯）：蓝装按 id 叠一层自己的东西，十档以上的绿装叠一层按档次的（DECO） */
     if (U && U.x) Object.assign(s, typeof U.x === 'function' ? U.x(s) : U.x);      /* 团本紫装（卯）：单独设计自己定披风、披风色等 */
     return SC[key] = s;
   }
@@ -7166,6 +7544,7 @@ const WEAR = (() => {
     if (ch.u === 'zhuhuai') { /* 远侧肩上的两只角 */ for (const [dx, k] of [[0, 1], [3.2, .72]]) { const bx = -sw * .86 + dx, by = shY + 1.5; c.beginPath(); c.moveTo(bx - 1.6, by); c.quadraticCurveTo(bx - 7 * k, by - 2 * k, bx - 6.5 * k, by - 9 * k); c.quadraticCurveTo(bx - 3 * k, by - 4 * k, bx + 1.6, by - 1); c.closePath(); fs(dx ? dk(BONE, .86) : BONE, 1.1) } }
     if (ch.u === 'shell') { for (const [dx, dy, a, l] of [[-.9, 1, -.7, 9], [-.6, 0, -.25, 7]]) { c.save(); c.translate(sw * dx, shY + dy); c.rotate(a); shard(0, 0, 2.2, l, ch.c3); c.restore() } }
     if (UBACK[ch.u]) UBACK[ch.u](ch, K);      /* 团本紫装（卯）：远侧肩上的、身后的 */
+    deco(ch, 'back', ch, K); deco(G.legs, 'back', G.legs, K);
   }
   /* 一根晶刺：底在 (x,y)，朝上长 l */
   function shard(x, y, w, l, col) { poly([x - w, y, x - w * .7, y - l * .62, x, y - l, x + w * .8, y - l * .55, x + w, y], col, 1); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = .8; c.beginPath(); c.moveTo(x - w * .1, y - l * .9); c.lineTo(x - w * .25, y - 1); c.stroke() }
@@ -7187,6 +7566,7 @@ const WEAR = (() => {
     else if ((body === 'leather' || body === 'duanda') && e >= 3 && !G.hands) { cuffBand(A, .45, 2.4 * lim, ch.c3, 1.2); cuffBand(A, .7, 2.4 * lim, ch.c3, 1.2) }
     else if (body === 'lamellar' && e >= 4) cuffBand(A, .12, 2.5 * lim, ch.c3, 1.2);
     if (UARM[ch.u]) UARM[ch.u](ch, K, A, far);      /* 团本紫装（卯）：袖口、护臂 */
+    deco(ch, 'arm', ch, K, A, far);
   }
   function hand(K, A, far, only) {
     const { G, B, lim } = K, hs = G.hands, hx = A[4], hy = A[5], r = (far ? 2.5 : 2.7) * lim;
@@ -7204,6 +7584,7 @@ const WEAR = (() => {
     if (m === 'plate') { c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(hx - r * .25, hy - r * .3, r * .32, 0, TAU); c.fill() }
     if (e >= 5 && !far && !hs.u) { ell(hx, hy, 1, 1, m === 'plate' ? '#7fd0ff' : hs.c3, .5) }
     if (UHAND2[hs.u]) UHAND2[hs.u](hs, K, A, far, r);      /* 团本紫装（卯）：拳头上面的东西（獠牙、爪、链环） */
+    deco(hs, 'hand', hs, K, A, far, r, !!only);
   }
   const UHAND = {
     /* 拾荒者手套：东拼西凑的布条，打着补丁，露着手指 */
@@ -7232,6 +7613,7 @@ const WEAR = (() => {
       else if (k === 'leather' || k === 'duanda') { if (e >= 3) ell(kx + .5, ky, 2.4 * lim, 2.2 * lim, far ? sh('#5a3e28', .8) : '#5a3e28', 1); if (e >= 5) ell(kx + .5, ky, .9, .9, lg.c3, 0); if (e === 2) { c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1; c.beginPath(); c.moveTo(kx - 2.2 * lim, ky - 3); c.lineTo(kx + 2.4 * lim, ky - 2.2); c.stroke() } }
       else if (e <= 0 && !far) { /* 旧裤子：膝盖一块补丁 */ poly([kx - 1.6, ky - 1.8, kx + 1.8, ky - 1.4, kx + 1.4, ky + 1.8, kx - 1.8, ky + 1.4], lt(lg.pants, .16), .7) }
     }
+    if (!long) deco(lg, 'leg', lg, K, P, far);
     boot(K, P, far);
   }
   function boot(K, P, far) {
@@ -7263,6 +7645,7 @@ const WEAR = (() => {
       else { if (e >= 3) shaft(.7, .86, 4.6, ca); toe(ca, e >= 5 && !E ? .9 : -.2, E); if (e >= 3) ring(.72, 2.3, c3, 1.1); if (e >= 4) ell(fx + (E ? 6.3 : 5) * L, fy - (E ? 4 : 1.6), 1, 1, c3, .5); if (e >= 5) { c.strokeStyle = c3; c.lineWidth = .9; c.beginPath(); c.moveTo(fx - 1.6 * L, fy - 2.2); c.quadraticCurveTo(fx + 1.5 * L, fy - 1, fx + 4 * L, fy - 2); c.stroke() } }
       if (E) sole('rgba(240,232,214,.8)');
     }
+    deco(ft, 'boot', ft, K, P, far, { toe, shaft, ring, sole });      /* 装饰（卯） */
   }
 
   /* ================= 躯干、下摆 ================= */
@@ -7271,9 +7654,9 @@ const WEAR = (() => {
     const shape = () => { c.beginPath(); c.moveTo(-sw * .82, shY + 1.5); c.quadraticCurveTo(-sw * .2, shY - 1.2, sw * .66, shY + 1.2); c.quadraticCurveTo(sw * .82, (shY + wy) / 2, hw * .82, wy); c.lineTo(-hw * .86, wy); c.quadraticCurveTo(-sw * .96, (shY + wy) / 2, -sw * .82, shY + 1.5); c.closePath() };
     if (long) skirt(K, wy);
     shape(); fs(ch.c1, 1.3); c.save(); shape(); c.clip(); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(-sw * 1.2, shY - 2, sw * .75, 60);
-    fr(0, shY, sw, wy - shY); (CHEST[body] || CHEST.tunic)(ch, K, wy); if (ch.u && UCH[ch.u]) UCH[ch.u](ch, K, wy, 0);
+    fr(0, shY, sw, wy - shY); (CHEST[body] || CHEST.tunic)(ch, K, wy); if (ch.u && UCH[ch.u]) UCH[ch.u](ch, K, wy, 0); deco(ch, 'chest', ch, K, wy, 0);
     c.restore(); shape(); fs(null, 1.3);
-    belt(K, wy); if (!long) flaps(K, wy); over(K, wy); if (ch.u && UCH[ch.u]) UCH[ch.u](ch, K, wy, 1);
+    belt(K, wy); if (!long) flaps(K, wy); over(K, wy); if (ch.u && UCH[ch.u]) UCH[ch.u](ch, K, wy, 1); fr(0, shY, sw, wy - shY); deco(ch, 'chest', ch, K, wy, 1);
   }
   const lineC = (x0, y0, x1, y1, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() };
   /* 胸口的花纹（已经剪在躯干的形状里；框：横 ±1 = 肩宽，竖 0–1 = 肩到腰） */
@@ -7339,6 +7722,7 @@ const WEAR = (() => {
     if (e >= 5 && !ch.u) { if (E) { c.strokeStyle = ch.c3; c.lineWidth = .9; for (const [ox, oy] of [[-hw * 1.05, -leg * .42], [hw * 1.15, -leg * .3]]) { c.beginPath(); c.arc(ox + sway * .5, oy, 2, 0, PI * 1.5); c.stroke(); c.beginPath(); c.moveTo(ox + sway * .5 + 2, oy); c.quadraticCurveTo(ox + sway * .5 + 4.5, oy + 1.5, ox + sway * .5 + 6, oy - .5); c.stroke() } } else for (const [ox, oy] of [[-hw * 1.1, -leg * .4], [-hw * .7, -leg * .68], [hw * 1.2, -leg * .32], [hw * .98, -leg * .6]]) spark(ox + sway * .5, oy, 1.7, '#f0d070') }
     if (ch.u === 'dust') dustSpark(K, -hw * 1.6, hw * 1.7, wy + 2, hemY, sway, 9, 3);
     if (USKIRT[ch.u]) USKIRT[ch.u](ch, K, hem, sway, fl, hemY, wy);      /* 团本紫装（卯）：袍子下摆的纹 */
+    deco(ch, 'skirt', ch, K, hem, sway, fl, hemY, wy);
     /* 前襟里的下裳 */
     if (lg && lg !== PLAIN.legs) {
       const le = lg.e, x0 = -hw * .28, x1 = hw * .64, b0 = -hw * .56 + sway * .8, b1 = hw * 1.14 + sway + fl * .6, pan = () => { c.beginPath(); c.moveTo(x0, wy - 2); c.lineTo(x1, wy - 2); c.lineTo(b1, 4); c.lineTo(b0, 4); c.closePath() };
@@ -7353,6 +7737,7 @@ const WEAR = (() => {
         if (le >= 3) lineC(px(.5, .06), py(.06), px(.5, .86), py(.86), lg.c3, le >= 5 ? 1.6 : 1.1);
         if (le >= 5) { if (E) for (const v of [.3, .6]) { c.strokeStyle = GOLD; c.lineWidth = .8; c.beginPath(); c.arc(px(.5, v), py(v), 1.7, 0, PI * 1.5); c.stroke() } else for (const [u, v] of [[.22, .34], [.78, .52], [.3, .74]]) spark(px(u, v), py(v), 1.6, '#f0d070') }
       }
+      deco(lg, 'pan', lg, K, px, py, wy, hemY);
       if (le >= 2 || lg.u) hem(lg.u ? lg.c3 : le >= 4 ? (E ? GOLD : lg.c3) : le >= 3 ? lg.c3 : lg.c2, le >= 4 || lg.u ? 5 : 3.6); else hem('rgba(0,0,0,.3)', 2);
       if (le >= 4 && !lg.u) { c.save(); c.translate(0, -3.2); hem(lg.c2, .9); c.restore() }
       c.restore(); pan(); c.strokeStyle = INK; c.lineWidth = .9; c.stroke();
@@ -7391,6 +7776,7 @@ const WEAR = (() => {
     if (lam && e >= 4) { limb([hw * .52, wy + len, hw * .52 + Math.sin(ph) * mv, wy + len + 3.5], 1.6, '#b8321f') }
     if (zy) fur(-hw * 1, wy + .4, hw * 1, wy + .4, 6, 3, lg.c3, 0, 1, .9);
     if (lg.th && !lg.u) legTheme(K, lg, -hw * .95, hw * .95, wy + .8, wy + len);          // 朱厌：白头——腰下一圈白毛
+    deco(lg, 'flap', lg, K, wy, len);
     if (k === 'leather' && e >= 3 && !lg.u) { /* 腰包 */ poly([-hw * .9, wy + .6, -hw * .3, wy + .6, -hw * .34, wy + 4.2, -hw * .86, wy + 4.2], '#5a3e28', 1); ell(-hw * .6, wy + 2, .7, .7, c3, 0) }
   }
   function legTheme(K, lg, x0, x1, y0, y1) {
@@ -7452,7 +7838,7 @@ const WEAR = (() => {
   const CAP = 'M-1.05 -.1C-1.2 -1.34 1.14 -1.36 1.05 -.24Q.3 -.62 -.3 -.5Q-.7 -.4 -1.05 -.1Z';
   const ZHOU = 'M-1.08 .5C-1.2 -1.3 1.16 -1.34 1.06 -.26L-.5 -.42 -.52 .62Z';
   const fringe = B => { P('M-.26 -.5L-.1 -.2 .2 -.56 .5 -.34 .7 -.66Z'); c.fillStyle = B.hair; c.fill() };
-  function head(s, B, hx, hy, r, t) { fr(hx, hy, r); (s.u && UHEAD[s.u] || HEADP[s.k] || HEADP.band)(s, t, B, r) }
+  function head(s, B, hx, hy, r, t) { fr(hx, hy, r); (s.u && UHEAD[s.u] || HEADP[s.k] || HEADP.band)(s, t, B, r); deco(s, 'head', s, t, B, r) }
   const HEADP = {
     /* 西陆战士：铁盔。铁片拼的 → 带护鼻 → 加护颊短缨 → 长缨镶金 → 星钢带角 */
     helm(s, t) {
@@ -7870,7 +8256,7 @@ const WEAR = (() => {
       const y = -17 + ((t * 1.3) % 1) * 5; c.globalAlpha *= .8; ell(4.6, y, .9, 1.3, '#bfe8ff', .4); c.globalAlpha /= .8; glow(0, -25, 10 + g * 9, 'rgba(' + s.th.g + ',.9)', .3 + g * .5); ell(0, 9.4, 1.9, 1.9, '#f2c452', .9);
     },
   };
-  function weapon(s, t, g, off) { (s.u && UWP[s.u] || WP[s.k] || WP.sword)(s, t, g, off) }
+  function weapon(s, t, g, off) { (s.u && UWP[s.u] || WP[s.k] || WP.sword)(s, t, g, off); deco(s, 'wp', s, t, g, off) }
   /* 一只带棱的角：根在原点，朝上长 l，往 bend 那边弯 */
   function horn(l, w, bend, col) { c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(-w * .9 + bend * .3, -l * .6, bend, -l); c.quadraticCurveTo(w * .7 + bend * .5, -l * .5, w, 0); c.closePath(); fs(col, 1.1); c.strokeStyle = 'rgba(90,70,40,.45)'; c.lineWidth = .7; for (const k of [.18, .38, .58, .76]) { c.beginPath(); c.moveTo(-w * (1 - k) + bend * k * k, -l * k); c.lineTo(w * (1 - k) + bend * k * k * 1.1, -l * k - .6); c.stroke() } }
   /* 一条蛇颈一只头：从原点朝 ang 伸出 l */
@@ -7907,9 +8293,9 @@ const WEAR = (() => {
   function front(K, A1, A2, SH1, wa, bowK, draw_, gk) {
     const { G, t } = K, wp = G.wp, H1 = [A1[4], A1[5]], H2 = [A2[4], A2[5]], isBow = wp && (wp.k === 'bow' || wp.k === 'jiaogong');
     if (wp && wp.off === 'dagger') { c.save(); c.translate(H2[0], H2[1]); c.rotate(.9); weapon(wp, t, 0, 1); c.restore(); hand(K, A2, 1, 1) }
-    else if (wp && wp.off) { c.save(); c.translate(H2[0] + 3.5, H2[1] - 1); fr(0, 0, 1); shield(wp, t); c.restore() }
+    else if (wp && wp.off) { c.save(); c.translate(H2[0] + 3.5, H2[1] - 1); fr(0, 0, 1); shield(wp, t); fr(0, 0, 1); deco(wp, 'shd', wp, t); c.restore() }
     if (isBow) { c.save(); c.translate(H2[0], H2[1]); c.rotate(lerp(.32, 0, bowK)); weapon(wp, t, draw_); c.restore(); hand(K, A2, 1, 1) }
-    arm(K, A1, 0); pauldron(K, SH1);
+    arm(K, A1, 0); pauldron(K, SH1); deco(G.chest, 'paul', G.chest, K, SH1[0] - 2.2, SH1[1] + 1.6);
     if (wp && !isBow) { c.save(); c.translate(H1[0], H1[1]); c.rotate(wa); weapon(wp, t, gk); c.restore() }
     hand(K, A1, 0);
   }
@@ -8423,6 +8809,242 @@ const WEAR = (() => {
     ygem(0, kite ? -9.4 : -9.6, 1, t);
   }
   const USHD = { r4_sword(s, t) { ttShield(s, t, !s.E) }, r4_mace(s, t) { ttShield(s, t, 0) } };
+
+  /* ================= 蓝装逐件、高档绿装（帮手「卯」第二轮，2026-12-15） =================
+     DECO：在通用画法上面再叠一层（不替换）——蓝装按 id（WEAR_U 写 dk: id），十档以上的绿装按档次（dk 自动是 'gh'）。
+     一件的装饰按部位分：head 头、chest 胸（ph 0 胸口、1 外面）、paul 近侧肩、back 身后、arm 手臂、hand 手（拳头上面）、leg 腿、flap 腰下的裙甲、pan 长袍里的下裳、skirt 袍子下摆、boot 鞋、wp 兵器、shd 盾。
+     挂进旧流程的地方都是一行 deco(…)（搜「deco(」）。头盔和兵器这种最显眼的，跟紫装一样整件单独画（UHEAD / UWP，u 写 id）。
+     蓝装比紫装低一档：没有紫晶，嵌的是一粒青蓝的星骸（bgem）；轮廓小一圈，没有大披风。 */
+  const DECO = {};
+  const deco = (s, k, ...a) => { const D = s && s.dk && DECO[s.dk]; if (D && D[k]) D[k](...a) };
+  const bgem = (x, y, r, far) => { if (!far) glow(x, y, r * 2.6, 'rgba(120,210,255,.85)', .35); poly([x, y - r * 1.35, x + r, y, x, y + r * 1.35, x - r, y], far ? '#4a7aa0' : '#7fd0ff', .6); if (!far) poly([x, y - r * 1.35, x + r * .45, y - r * .35, x, y - r * .1], 'rgba(255,255,255,.8)', 0) };
+  const dirP = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1; return { ux: dx / l, uy: dy / l, nx: -dy / l, ny: dx / l } };
+
+  /* ===== 十档以上的绿装：一档添一样东西 ——十 寒（白毛、霜点）｜十一 玄（银钉）｜十二 雪（白羽）｜十三 幽（青绿鬼火）｜十四 寒星（星晶、星光） ===== */
+  const GLv = s => Math.max(1, Math.min(5, (s.gt || 10) - 9));
+  const snow = (x, y, w, h, n, sd) => { for (let i = 0; i < n; i++) { const a = Math.sin(i * 12.9 + sd) * 43758.5, b = Math.sin(i * 7.3 + sd * 3.1) * 24634.6; spark(x + (a - Math.floor(a)) * w, y + (b - Math.floor(b)) * h, i % 2 ? .9 : 1.3, i % 3 ? '#f4fbff' : '#bfe8ff') } };
+  const wisp = (x, y, h, t) => { const w = Math.sin(t * 4 + x) * .8; glow(x, y - h * .4, h * 1.4, 'rgba(110,240,200,.9)', .35); c.beginPath(); c.moveTo(x - h * .35, y); c.quadraticCurveTo(x - h * .5 + w, y - h * .6, x + w * 1.4, y - h); c.quadraticCurveTo(x + h * .25, y - h * .5, x + h * .35, y); c.closePath(); fs('#7ae8d0', .6); c.beginPath(); c.moveTo(x - h * .14, y); c.quadraticCurveTo(x - h * .15 + w * .5, y - h * .4, x + w, y - h * .66); c.quadraticCurveTo(x + h * .1, y - h * .3, x + h * .14, y); c.closePath(); c.fillStyle = '#e8fff6'; c.fill() };
+  const star5 = (x, y, r, t) => { glow(x, y, r * 3, 'rgba(200,230,255,.9)', .35 + .2 * Math.sin(t * 2.6 + x)); poly([x, y - r * 1.5, x + r * .4, y - r * .4, x + r * 1.5, y, x + r * .4, y + r * .4, x, y + r * 1.5, x - r * .4, y + r * .4, x - r * 1.5, y, x - r * .4, y - r * .4], '#e8f6ff', .6); ell(x, y, r * .3, r * .3, '#ffffff', 0) };
+  DECO.gh = {
+    head(s, t, B, r) { const L = GLv(s);
+      if (L >= 3) { const a = Math.sin(t * 2.2) * .06; feather(X(-.78), Y(-.78), -1.05 + a, r * 1.25, 2.1, '#f4f6f8', '#bcd4e8') }
+      fur(X(-1.02), Y(-.3), X(-.7), Y(-.86), 3, 2.2, '#f2f4f6', -1, -.2, .8);
+      if (L >= 2) for (const x of [.08, .38, .68]) dot(x, -.5 - x * .04, .7, '#dfe4ec', .5);
+      if (L >= 4) wisp(X(-1.06), Y(-.86), r * .4, t);      /* 鬼火别在脑后，不放头顶（免得像任务标记） */
+      if (L >= 5) star5(X(.4), Y(-.82), 1.3, t);
+    },
+    chest(s, K, wy, ph) { const L = GLv(s);
+      if (!ph) { snow(X(-.9), Y(.1), KX * 1.7, KY * .8, 3 + L, s.gt); if (L >= 2) for (const v of [.28, .48, .68]) dot(.12, v, .7, '#dfe4ec', .5); if (L >= 4) { c.beginPath(); c.arc(X(-.42), Y(.5), 2.4, 0, TAU); c.strokeStyle = 'rgba(122,232,208,.8)'; c.lineWidth = .8; c.stroke(); glow(X(-.42), Y(.5), 5, 'rgba(110,240,200,.8)', .3 + .15 * Math.sin(K.t * 2)) } if (L >= 5) star5(X(.12), Y(.36), 1.6, K.t); return }
+      const { sw, shY } = K; fur(-sw * .9, shY + 1.4, sw * .7, shY + 1.2, 7, 2.4, '#f2f4f6', 0, 1, .8);
+    },
+    paul(ch, K, px, py) { const L = GLv(ch), lim = K.lim; fur(px - 4.6 * lim, py + 2.6, px + 4.4 * lim, py + 2.8, 5, 2.4, '#f2f4f6', 0, 1, .8); if (L >= 3) { feather(px - 2.6, py - 1.4, -1.25 + Math.sin(K.t * 2.3) * .05, 7.5 * lim, 1.8, '#f4f6f8', '#bcd4e8') } if (L >= 2) ell(px + 1.6, py - .4, .8, .8, '#dfe4ec', .5); if (L >= 5) star5(px, py - .6, 1.2, K.t) },
+    hand(s, K, A, far, r, only) { if (only) return; const L = GLv(s), d = dirA(A), q = along(A, .5), w = 2.8 * K.lim; fur(q[0] - d.nx * w, q[1] - d.ny * w, q[0] + d.nx * w, q[1] + d.ny * w, 4, 2.2, far ? '#c0c6cc' : '#f2f4f6', -d.ux, -d.uy, .8); if (L >= 2 && !far) ell(A[4] - d.ux * .4, A[5] - d.uy * .4, .7, .7, '#dfe4ec', .4); if (L >= 5 && !far) star5(A[4], A[5], .9, K.t) },
+    flap(lg, K, wy, len) { const L = GLv(lg), { hw } = K; if (L >= 2) for (const x of [-.6, 0, .6]) ell(hw * x, wy + 2, .7, .7, '#dfe4ec', .5); if (L >= 3) feather(-hw * .95, wy + 1, PI + .55, len * .9, 1.8, '#f4f6f8', '#bcd4e8'); if (L >= 4) wisp(hw * .3, wy + len * .7, 3.4, K.t); if (L >= 5) star5(0, wy + len * .5, 1.2, K.t) },
+    pan(lg, K, px, py) { const L = GLv(lg); snow(px(.1, .1), py(.1), px(.9, .1) - px(.1, .1), py(.9) - py(.1), 2 + L, lg.gt); if (L >= 4) wisp(px(.5, .7), py(.7), 3.6, K.t); if (L >= 5) star5(px(.5, .35), py(.35), 1.3, K.t) },
+    boot(ft, K, P, far, H) { const L = GLv(ft), kx = P[2], ky = P[3], fx = P[4], fy = P[5], x = lerp(kx, fx, .58), y = lerp(ky, fy, .58); fur(x - 2.8 * K.lim, y, x + 2.8 * K.lim, y, 4, 2.2, far ? '#c0c6cc' : '#f2f4f6', 0, 1, .8); if (L >= 2 && !far) ell(fx + 2 * K.lim, fy - 2.2, .7, .7, '#dfe4ec', .4); if (L >= 5 && !far) star5(x, y + 2.4, .9, K.t) },
+    wp(s, t, g, off) { const L = GLv(s); snow(-2.4, -26, 4.8, 18, 2 + L, s.gt + (off ? 3 : 0)); if (L >= 2) { lineC(-2, -2, 2, -1.6, INK, 2.6); lineC(-2, -2, 2, -1.6, '#dfe4ec', 1.3) } if (L >= 3 && !off) { const w = Math.sin(t * 2.6) * .15; feather(0, 3.4, PI + .25 + w, 6, 1.5, '#f4f6f8', '#bcd4e8') } if (L >= 4) wisp(0, -27, 4.4, t); if (L >= 5) { const a = t * 2.2; star5(Math.cos(a) * 5, -20 + Math.sin(a) * 2, 1, t) } },
+    shd(s, t) { const L = GLv(s); if (L >= 2) for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + .5; ell(Math.cos(a) * 6.6, Math.sin(a) * 7.4, .6, .6, '#dfe4ec', .4) } if (L >= 5) star5(0, 0, 1.6, t); else snow(-5, -6, 10, 12, 4, 3) },
+  };
+
+  /* ===== 蓝装的配色和装饰 ===== */
+  const BFX = { fire: '#e0452e', ember: '#ff8a3a', teal: '#2f9a8e', jet: '#2a2630', gold: '#e8b83a', fox: '#7ae8c8', moon: '#f4f0e6', bone: '#e8e0cc', ink: '#1a1614' };
+  Object.assign(WEAR_U, {
+    /* 凶水泽 · 毕方（独足火鸟：青羽红斑、一只脚） */
+    e1_hands: { dk: 'e1_hands', pal: ['#2f9a8e', '#1e6a62', '#e0452e', '#ffb040'] }, e1_feet: { dk: 'e1_feet', pal: ['#2a7a70', '#1a524c', '#e0452e', '#3a2a20'] }, e1_legs: { dk: 'e1_legs', pal: ['#4a4440', '#2c2826', '#ff8a3a', '#e0452e'] },
+    e1_feet2: { dk: 'e1_feet2', pal: ['#3a3230', '#241e1c', '#e8642e', '#2f9a8e'] }, e1_hands2: { dk: 'e1_hands2', pal: ['#2f8a80', '#1e5c56', '#e0452e', '#f2c452'] }, e1_feet3: { dk: 'e1_feet3', pal: ['#5a5450', '#38322e', '#ff7a2a', '#e0452e'] },
+    /* 凶水泽 · 钦䲹与鼓（黑羽黄斑的大鹗） */
+    e2_legs: { dk: 'e2_legs', pal: ['#2a2630', '#18161c', '#e8b83a', '#e8b83a'] }, e2_chest: { dk: 'e2_chest', pal: ['#2e2a30', '#1a181c', '#e8b83a', '#c88a2a'] }, e2_hands: { dk: 'e2_hands', pal: ['#4a4650', '#2e2c34', '#e8b83a', '#f4e4a0'] },
+    e2_chest2: { dk: 'e2_chest2', pal: ['#2a2630', '#18161c', '#e8b83a', '#e8b83a'] }, e2_legs2: { dk: 'e2_legs2', pal: ['#3a3036', '#221c20', '#e8b83a', '#c83a2a'] }, e2_chest3: { dk: 'e2_chest3', pal: ['#5a5866', '#3a3844', '#e8b83a', '#2a2630'] },
+    /* 黑水玄宫 · 蛊雕、九尾狐、窫窳 */
+    x1_head: { u: 'x1_head', pal: ['#4a3628', '#2e2018', '#f2c452', '#8a6a4a'] }, x1_feet: { dk: 'x1_feet', pal: ['#1e3a40', '#12262a', '#d8ccb0', '#3a2a20'] }, x1_hands: { dk: 'x1_hands', pal: ['#5a5a60', '#3a3a40', '#c08a40', '#1e1a1c'] },
+    x2_chest: { dk: 'x2_chest', pal: ['#3a8a8a', '#26605e', '#f4f0e6', '#7ae8c8'] }, x2_legs: { dk: 'x2_legs', pal: ['#8a3a26', '#5c2418', '#7ae8c8', '#f4f0e6'] }, x2_chest2: { dk: 'x2_chest2', pal: ['#d4dce4', '#9aa6b4', '#e8442e', '#f4f0e6'] },
+    x3_legs: { dk: 'x3_legs', pal: ['#1e4a52', '#123238', '#bfe8f0', '#4a8a7a'] }, x3_head: { u: 'x3_head', pal: ['#c8402a', '#8a2418', '#1a1614', '#f4ecd8'] }, x3_feet: { dk: 'x3_feet', pal: ['#7a6a3a', '#4e4426', '#c8322a', '#b89a5a'] },
+    /* 幽都山 · 乌鬣（玄虎：黑底白纹、颈上一圈竖着的黑鬣）——精英任务给的五把兵器 */
+    b_y8_staff: { u: 'b_y8_staff', pal: [BFX.bone, '#2a2622', '#f2ece0', '#c8a050'] }, b_y8_bow: { u: 'b_y8_bow', pal: ['#2a2622', '#141210', '#f2ece0', '#c8a050'] }, b_y8_dagger: { u: 'b_y8_dagger', pal: ['#f2ece0', '#2a2622', '#cdbf9e', '#c8a050'] },
+    b_y8_sword: { u: 'b_y8_sword', pal: ['#c8ccd2', '#2a2622', '#f2ece0', '#c8a050'] }, b_y8_mace: { u: 'b_y8_mace', pal: ['#2a2622', '#141210', '#f2ece0', '#c8a050'] },
+    /* 流波海墟 · 夔（独足苍牛、雷、鼓）、大蟹、鲲 */
+    l1_head: { u: 'l1_head', pal: ['#8a8c88', '#5c5e5a', '#c8322a', '#b8864a'] }, l1_chest: { dk: 'l1_chest', pal: ['#1e3038', '#121e24', '#f2c452', '#c8c8c0'] }, l1_hands: { dk: 'l1_hands', pal: ['#5a6068', '#3a4048', '#e8dcc0', '#c8864a'] }, l1_feet: { dk: 'l1_feet', pal: ['#2a5a78', '#1a3a50', '#c8864a', '#c8c8c0'] },
+    l2_chest: { dk: 'l2_chest', pal: ['#8a2a22', '#5a1a16', '#f4ecd8', '#d8a050'] }, l2_legs: { dk: 'l2_legs', pal: ['#2a7a7a', '#1a5252', '#f4f8fa', '#bfe8f0'] }, l2_feet: { dk: 'l2_feet', pal: ['#c83a2a', '#8a2418', '#f4c070', '#5a1a16'] }, l2_hands: { dk: 'l2_hands', pal: ['#a8302a', '#6a1e1a', '#f4ecd8', '#5a5a5a'] },
+    l3_staff: { u: 'l3_staff', pal: ['#1e3a6a', '#122648', '#7fd0ff', '#f4f4f0'] }, l3_bow: { u: 'l3_bow', pal: ['#dfe8e4', '#9ab4b4', '#5ab8f0', '#f4f4f0'] }, l3_dagger: { u: 'l3_dagger', pal: ['#f0f4f0', '#1a1a1e', '#7fd0ff', '#f4ece0'] },
+    l3_sword: { u: 'l3_sword', pal: ['#2a4a58', '#d8e4ec', '#7fd0ff', '#c8b060'] }, l3_mace: { u: 'l3_mace', pal: ['#9a7a3a', '#6a5226', '#4ac0d8', '#c8b080'] },
+    l3_head: { u: 'l3_head', pal: ['#1e4a5a', '#12303c', '#d8e4ec', '#f4f4f0'] }, l3_head2: { u: 'l3_head2', pal: ['#6a8090', '#44586a', '#b8c8d4', '#2a3a48'] }, l3_head3: { u: 'l3_head3', pal: ['#1e3a6a', '#122648', '#d8e4ec', '#7fd0ff'] },
+  });
+  Object.assign(UHM, { x1_head: ['helm', 1.95], x3_head: ['helm', 2.05], l1_head: ['band', 2], l3_head: ['band', 2.25], l3_head2: ['helm', 2.05], l3_head3: ['helm', 2.25] });
+
+  /* —— 凶水泽 · 毕方 —— */
+  DECO.e1_hands = { hand(s, K, A, far, r, only) { if (only || far) return; const hx = A[4], hy = A[5]; flameT(hx - .4, hy + .9, 3.4, BFX.ember, '#ffe08a'); cuffBand(A, .5, 2.6 * K.lim, s.c3, 1.4) } };      // 毕方翎手套：青布手套，袖口两根青羽红梢（主题自带），手背绣一团火
+  DECO.e1_feet = { boot(ft, K, P, far) { const L = K.lim, fx = P[4], fy = P[5]; for (let i = 0; i < 3; i++) clawP(fx + (4.4 + i * .9) * L, fy - 2 + i * .6, .55 + i * .14, 2.6 * L, far ? '#1a1410' : '#2a2018', .7); if (!far) feather(lerp(P[2], fx, .4) - 2, lerp(P[3], fy, .4), PI + .9, 6, 1.6, BFX.teal, BFX.fire) } };      // 独足皮靴：青皮靴，靴头三只鸟爪，脚腕插一根青羽
+  DECO.e1_legs = { leg(lg, K, P, far) { if (far) return; const k = .4, x = lerp(P[0], P[2], k), y = lerp(P[1], P[3], k); c.strokeStyle = BFX.ember; c.lineWidth = .8; c.beginPath(); c.moveTo(x - 1.6, y - 2); c.lineTo(x + .2, y); c.lineTo(x - .8, y + 2); c.stroke(); glow(x, y, 4, 'rgba(255,140,60,.8)', .35) }, flap(lg, K, wy, len) { const { hw } = K; c.strokeStyle = BFX.ember; c.lineWidth = .8; for (const x of [-.55, .1, .65]) { c.beginPath(); c.moveTo(hw * x, wy + 2); c.lineTo(hw * x + 1.2, wy + len * .45); c.lineTo(hw * x - .4, wy + len * .7); c.stroke() } glow(0, wy + len * .5, 8, 'rgba(255,140,60,.8)', .25) } };      // 焚林腿甲：焦黑的板甲，甲面裂开透着余烬
+  DECO.e1_feet2 = { boot(ft, K, P, far) { if (far) return; const x = lerp(P[2], P[4], .72), y = lerp(P[3], P[5], .72); for (const [dx, a] of [[-1.2, -.5], [.8, -.1]]) feather(x + dx, y, a + Math.sin(K.t * 3 + dx) * .1, 6, 1.6, '#2a2220', BFX.ember) } };      // 焦羽布鞋：黑褐布鞋，脚腕插两根烧焦的羽毛、梢上还带着火
+  DECO.e1_hands2 = { hand(s, K, A, far, r) { const hx = A[4], hy = A[5], d = dirA(A); c.save(); c.translate(hx + d.ux * r * .4, hy + d.uy * r * .4); c.rotate(d.a); poly([-1.2, -2.2, 5.4, -.4, -1.2, 1.4], far ? dk(s.c3, .7) : s.c3, .9); poly([-1, -2, 4.4, -.7, 1.2, -.6], 'rgba(255,240,200,.45)', 0); c.restore() } };      // 啄火护手：拳面一只朱红的鸟喙
+  DECO.e1_feet3 = { boot(ft, K, P, far) { const L = K.lim, fx = P[4], fy = P[5]; lineC(fx - 2.6 * L, fy - .6, fx + 6 * L, fy - .6, BFX.ember, 1.6); if (!far) { glow(fx + 1.6 * L, fy - .6, 7, 'rgba(255,120,40,.85)', .45 + .15 * Math.sin(K.t * 5 + fx)); ell(fx + 4.6 * L, fy - 2.4, 1.4 * L, 1.2, BFX.fire, .6) } } };      // 踏烬战靴：鞋底一线烧红的余烬，靴头烧得发红
+
+  /* —— 凶水泽 · 钦䲹与鼓 —— */
+  DECO.e2_legs = { pan(lg, K, px, py) { for (const sg of [0, 1]) { const u0 = sg ? .62 : .32; for (let i = 0; i < 3; i++) feather(px(u0, .2 + i * .12), py(.2 + i * .12), PI + (sg ? .35 : -.35), 4.2 - i * .6, 1.3, BFX.gold, null) } }, leg(lg, K, P, far) { if (!far) feather(lerp(P[0], P[2], .5) - 2, lerp(P[1], P[3], .5), PI + .6, 5, 1.4, BFX.gold, null) } };      // 鼓翼长裤：黑裤，两边绣一对黄羽的翅膀
+  DECO.e2_chest = { chest(s, K, wy, ph) { if (ph) return; for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const x = -.8 + i * .4 + (j % 2) * .2, y = .2 + j * .2; c.beginPath(); c.arc(X(x), Y(y), KX * .16, .2, PI - .2); c.strokeStyle = j % 2 ? 'rgba(232,184,58,.7)' : 'rgba(0,0,0,.4)'; c.lineWidth = .9; c.stroke() } } };      // 钦䲹羽甲：黑皮甲上一层层鳞一样叠的羽，黄羽一排隔一排（肩上的羽是主题自带）
+  DECO.e2_hands = { hand(s, K, A, far, r) { const hx = A[4], hy = A[5], d = dirA(A); for (const k of [-1.2, 0, 1.2]) clawP(hx + d.ux * r * .5 + d.nx * k * 1.3, hy + d.uy * r * .5 + d.ny * k * 1.3, d.a + k * .1, 4 * K.lim, far ? dk(BFX.gold, .7) : BFX.gold, .8) } };      // 大鹗爪甲：铁手甲的指尖是三只黄爪
+  DECO.e2_chest2 = { chest(s, K, wy, ph) { if (ph) return; for (let i = 0; i < 7; i++) feather(X(-.9 + i * .3), Y(-.05), PI + (i - 3) * .06, KY * (.34 + (i % 2) * .08), 2, i % 2 ? BFX.gold : '#3a3440', i % 2 ? null : BFX.gold) }, paul(ch, K, px, py) { for (const [dx, a, l] of [[-1.6, -2.4, 7], [0, -2, 8], [1.6, -1.7, 6.5]]) feather(px + dx, py, a, l * K.lim, 1.9, l === 8 ? BFX.gold : '#3a3440', l === 8 ? null : BFX.gold) } };      // 钟山羽袍：黑袍，领下一圈黄黑相间的羽披，肩上一簇羽
+  DECO.e2_legs2 = { flap(lg, K, wy, len) { const { hw, t } = K; for (let i = 0; i < 4; i++) feather(lerp(-hw * .9, hw * .85, i / 3), wy + .5, PI + (i - 1.5) * .12 + Math.sin(t * 2.4 + i) * .05, len * .8, 1.9, i % 2 ? BFX.gold : '#c83a2a', null) } };      // 鵕羽皮裤：腰下一圈黄红相间的鵕羽
+  DECO.e2_chest3 = { chest(s, K, wy, ph) { if (ph) return; const x = X(.1), y = Y(.4); for (const sg of [-1, 1]) for (let i = 0; i < 4; i++) feather(x + sg * 1.2, y, sg * (1.1 + i * .28) - PI * 0, (7 - i * .8) * K.lim, 1.6, i % 2 ? '#c8962a' : BFX.gold, null); ell(x, y, 2, 2.2, '#2a2630', .8); bgem(x, y, 1.2) }, paul(ch, K, px, py) { const lim = K.lim; for (let i = 0; i < 4; i++) feather(px - 3 + i * 1.6, py + 3.4, PI - .5 + i * .3, 5 * lim, 1.6, i % 2 ? BFX.gold : '#3a3440', null) } };      // 崖风胸甲：胸口一只展翅的金鹗，肩甲下沿垂一排羽
+
+  /* —— 黑水玄宫 · 蛊雕 —— */
+  DECO.x1_feet = { boot(ft, K, P, far) { const L = K.lim, kx = P[2], ky = P[3], fx = P[4], fy = P[5]; for (let i = 0; i < 4; i++) { const k = .45 + i * .1; clawP(lerp(kx, fx, k) - 2.6 * L, lerp(ky, fy, k), PI + .3, 2.8 * L, far ? '#a89a80' : ft.c3, .7) } } };      // 啼渊皮靴：青黑兽皮靴，靴筒后沿一排雕爪、爪尖朝后
+  DECO.x1_hands = { hand(s, K, A, far, r) { const hx = A[4], hy = A[5], d = dirA(A); for (const k of [-1.4, -.5, .5, 1.4]) clawP(hx + d.ux * r * .5 + d.nx * k * 1.2, hy + d.uy * r * .5 + d.ny * k * 1.2, d.a + k * .08, 3.6 * K.lim, far ? '#3a3a40' : '#2a2a30', .75); if (!far) { const m = along(A, .62); ell(m[0], m[1], 2.6 * K.lim, 1.9 * K.lim, s.c3, .8, d.a); for (const k of [-1, 0, 1]) feather(m[0] + d.nx * k * 1.2, m[1] + d.ny * k * 1.2, d.a + PI / 2, 2.6, .9, '#1e1a1c', null); const q = along(A, .3); taper([q[0], q[1], q[0] - d.nx * 2, q[1] - d.ny * 2, q[0] - d.nx * 4 - d.ux * 2, q[1] - d.ny * 4 - d.uy * 2, q[0] - d.nx * 5 - d.ux * 4, q[1] - d.ny * 5 - d.uy * 4], 1, .2, '#e8dcc0', .8) } } };      // 独角雕爪甲：指尖弯钩雕爪，手背一片黑羽纹的铜甲，护腕翘一支短角
+  /* —— 黑水玄宫 · 九尾狐 —— */
+  const foxfire = (x, y, h, t, far) => { const w = Math.sin(t * 5 + x * .7) * .6; if (!far) glow(x, y - h * .4, h * 1.3, 'rgba(120,240,200,.85)', .3); c.beginPath(); c.moveTo(x - h * .35, y); c.quadraticCurveTo(x - h * .45, y - h * .55, x + w, y - h); c.quadraticCurveTo(x + h * .15, y - h * .45, x + h * .35, y); c.closePath(); fs(far ? '#4aa890' : BFX.fox, .6); c.beginPath(); c.moveTo(x - h * .12, y); c.quadraticCurveTo(x - h * .14, y - h * .3, x + w * .5, y - h * .6); c.quadraticCurveTo(x + h * .06, y - h * .25, x + h * .12, y); c.closePath(); c.fillStyle = '#e8fff6'; c.fill() };
+  const foxTail = (x, y, ang, l, w, col, tip, t, ph) => { const sw = Math.sin(t * 2.2 + (ph || 0)) * .12; c.save(); c.translate(x, y); c.rotate(ang + sw); c.beginPath(); c.moveTo(0, -w * .4); c.bezierCurveTo(l * .3, -w * 1.2, l * .75, -w * 1.1, l, -w * .2); c.bezierCurveTo(l * .8, w * .9, l * .35, w * .8, 0, w * .4); c.closePath(); fs(col, 1); c.beginPath(); c.moveTo(l * .7, -w * .95); c.bezierCurveTo(l * .88, -w * .8, l * .98, -w * .5, l, -w * .2); c.bezierCurveTo(l * .9, w * .5, l * .78, w * .55, l * .68, w * .55); c.closePath(); c.fillStyle = tip; c.fill(); c.restore() };
+  DECO.x2_chest = {
+    chest(s, K, wy, ph) { if (ph) { const { sw, shY } = K; fur(-sw * .9, shY + 1.4, sw * .7, shY + 1.2, 7, 2.6, s.c3, 0, 1, .8); return } T('M-.9 .1Q.1 .3 .9 .1', 'rgba(255,255,255,.18)', 1.2) },
+    back(ch, K) { const { hw, hipY, t } = K; for (let i = 2; i >= 0; i--) foxTail(-hw * .55, hipY + .5, PI + .5 + i * .34, 17 - i * 1.4, 2.8, i % 2 ? dk(ch.c3, .9) : ch.c3, BFX.fox, t, i) },
+    skirt(ch, K, hem, sway, fl, hemY) { const { hw } = K; for (let i = 0; i < 6; i++) foxfire(lerp(-hw * 1.5, hw * 1.5, i / 5) + sway * .5, hemY - 1, 3.4 + (i % 2), K.t) },
+  };      // 青丘狐裘：青绿长袍、月白狐毛领，后摆是四条摇着的狐尾（九尾里看得见的那几条），下摆一圈狐火
+  DECO.x2_legs = { leg(lg, K, P, far) { for (const k of [.3, .62]) foxfire(lerp(P[0], P[2], k) - 2.4, lerp(P[1], P[3], k) + 2, 3.6, K.t, far) }, back(lg, K) { const { hw, hipY, t } = K; foxTail(-hw * .7, hipY + 1.5, PI - .5, 12, 3.4, '#c8784a', lg.c4, t, 0) } };      // 九尾皮裤：赤褐皮裤，两腿外侧一溜青绿狐火，腰后垂一截白尖的狐尾
+  DECO.x2_chest2 = {
+    chest(s, K, wy, ph) { if (ph) return; const x = X(.1), y = Y(.42), k = Math.min(K.sw / 8.6, 1.1); c.save(); c.translate(x, y); c.scale(k, k); poly([-4.6, -3, -2.6, -6, -1, -2.4, 1, -2.4, 2.6, -6, 4.6, -3, 3.4, 1.6, 0, 4.4, -3.4, 1.6], s.c2, .9); for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * .8, -.6); c.quadraticCurveTo(sg * 2, -1.4, sg * 3, -.8); c.strokeStyle = INK; c.lineWidth = 1; c.stroke(); lineC(sg * 3, -.8, sg * 3.6, -1.4, s.c3, 1.1) } ell(0, 3, .8, .6, INK, 0); c.restore() },
+    paul(ch, K, px, py) { const L = K.lim; c.save(); c.translate(px, py - .2); c.scale(L, L); poly([-3.4, -.6, -2.6, -3.3, -1.2, -1.3, 1.2, -1.3, 2.6, -3.3, 3.4, -.6, 2.4, 1.6, 0, 2.9, -2.4, 1.6], ch.c2, .9); poly([-2.5, -1, -2.3, -2.4, -1.5, -1.3], '#f0b0a0', 0); poly([2.5, -1, 2.3, -2.4, 1.5, -1.3], '#f0b0a0', 0); for (const sg of [-1, 1]) lineC(sg * .5, -.1, sg * 1.8, -.5, ch.c3, .8); ell(0, 2.1, .5, .4, INK, 0); c.restore() },
+    back(ch, K) { const { sw, shY, lim } = K, x = -sw * .9; for (const [dx, k] of [[-2.2, .8], [0, 1]]) { poly([x + dx - 2 * k, shY + 1, x + dx - 1.2 * k, shY - 7 * k * lim, x + dx + 2 * k, shY + .6], dk(ch.c1, .8), 1); poly([x + dx - 1 * k, shY, x + dx - .9 * k, shY - 4.6 * k * lim, x + dx + .9 * k, shY], '#c88a80', 0) } },
+  };      // 狐面胸甲：银白板甲，胸口錾一张半闭眼的狐脸、眼角一抹朱红，两边肩甲是一对翘起的狐耳
+  /* —— 黑水玄宫 · 窫窳 —— */
+  DECO.x3_legs = { pan(lg, K, px, py) { for (let i = 0; i < 4; i++) { const u = .15 + i * .23, v = .55 + (i % 2) * .12; c.beginPath(); c.moveTo(px(u - .06, v), py(v)); c.quadraticCurveTo(px(u, v + .12), py(v + .12), px(u + .06, v), py(v)); c.strokeStyle = lg.c3; c.lineWidth = .9; c.stroke(); ell(px(u, v + .2), py(v + .2), .9, 1.2, 'rgba(191,232,240,.8)', .4) } c.save(); c.globalAlpha *= .35 + .15 * Math.sin(K.t * 2); lineC(px(.2, .1), py(.1), px(.3, .9), py(.9), '#ffffff', 1.4); c.restore(); poly([px(.6, .2), py(.2), px(.72, .26), py(.26), px(.66, .38), py(.38), px(.54, .32), py(.32)], lg.c4, .7) }, leg(lg, K, P, far) { if (!far) ell(lerp(P[2], P[4], .5), lerp(P[3], P[5], .5), 1, 1.4, 'rgba(191,232,240,.8)', .4) } };      // 弱水长裤：深青泛水光，裤脚一圈往下坠的水纹和水珠，一片龙鳞
+  DECO.x3_feet = { boot(ft, K, P, far) { const L = K.lim, kx = P[2], ky = P[3], fx = P[4], fy = P[5], x = lerp(kx, fx, .5) - 2.8 * L, y = lerp(ky, fy, .5); ell(fx + 4.2 * L, fy - 2.4, 2.6 * L, 1.8, far ? dk(ft.c4, .7) : ft.c4, .8); if (far) return; limb([x + 1.2, y - 2, x, y], .6, '#3a2a1a'); c.beginPath(); c.moveTo(x - 1.4, y); c.quadraticCurveTo(x - 1.8, y + 3, x, y + 3.2); c.quadraticCurveTo(x + 1.8, y + 3, x + 1.4, y); c.closePath(); fs('#d8c8a0', .7); poly([x - 1, y - .6, x + 1, y - .6, x + .8, y + .4, x - .8, y + .4], ft.c3, .6); lineC(fx - 2 * L, fy - .8, fx + 5 * L, fy - .8, '#c8322a', .7) } };      // 不死药战靴：青铜包头，靴侧挂一只朱砂封口的小药罐，鞋底刻符
+
+  /* —— 流波海墟 · 夔 —— */
+  const zig = (x0, y0, x1, y1, n, amp, col, lw) => { c.beginPath(); for (let i = 0; i <= n; i++) { const k = i / n, x = lerp(x0, x1, k) + (i % 2 ? amp : -amp), y = lerp(y0, y1, k); i ? c.lineTo(x, y) : c.moveTo(x, y) } c.strokeStyle = INK; c.lineWidth = lw + 1.6; c.stroke(); c.strokeStyle = col; c.lineWidth = lw; c.stroke() };
+  DECO.l1_chest = { chest(s, K, wy, ph) { if (ph) { const { sw, shY, hw } = K; fur(-sw * .9, shY + 1.2, sw * .7, shY + 1, 7, 2.4, s.c4, 0, 1, .8); ell(hw * .2, wy - .7, 2.2, 1.8, '#c8864a', .8); return } zig(X(-.7), Y(.1), X(-.1), Y(.95), 5, 1.6, s.c3, 1.1); zig(X(.35), Y(.1), X(.85), Y(.8), 4, 1.4, s.c3, 1) } };      // 流波雷纹甲：青黑短甲压着金色折线雷纹，领口一圈灰白兽毛，铜扣皮带
+  DECO.l1_hands = { hand(s, K, A, far, r) { const hx = A[4], hy = A[5], d = dirA(A); for (const k of [-1.2, 0, 1.2]) { const x = hx + d.ux * r * .6 + d.nx * k * 1.2, y = hy + d.uy * r * .6 + d.ny * k * 1.2; ell(x, y, 1, .8, far ? '#b8ae98' : s.c3, .6, d.a) } if (far) return; const m = along(A, .5); for (let i = 0; i < 3; i++) cuffBand(A, .3 + i * .06, 2.9 * K.lim, s.c4, .6); spark(m[0] + d.nx * 2.6 + Math.sin(K.t * 9) * .6, m[1] + d.ny * 2.6, 1.2, '#bfe8ff') } };      // 雷骨护手：指节嵌兽骨，护腕缠铜丝、跳一点电火
+  DECO.l1_feet = { boot(ft, K, P, far) { const L = K.lim, kx = P[2], ky = P[3], fx = P[4], fy = P[5]; lineC(fx - 2.6 * L, fy - .5, fx + 5.8 * L, fy - .5, ft.c3, 1.4); const x = lerp(kx, fx, .3), y = lerp(ky, fy, .3); fur(x - 2.6 * L, y, x + 2.6 * L, y, 3, 2.6, ft.c4, 0, 1, .8); if (!far) { const bx = lerp(kx, fx, .6), by = lerp(ky, fy, .6); c.beginPath(); c.moveTo(bx - 2, by + 1.4); c.quadraticCurveTo(bx, by, bx + 2, by + 1.4); c.strokeStyle = '#f4f8fa'; c.lineWidth = .8; c.stroke() } } };      // 独足踏浪靴：青布高靴绣浪头，靴底包铜，靴口垂两缕灰白牛毛
+  /* —— 流波海墟 · 大蟹 —— */
+  const pincer = (x, y, ang, l, col, far) => { c.save(); c.translate(x, y); c.rotate(ang); c.beginPath(); c.moveTo(0, -1.6); c.quadraticCurveTo(l * .5, -l * .45, l, -l * .12); c.lineTo(l * .52, -.2); c.quadraticCurveTo(l * .7, l * .1, l * .82, l * .32); c.quadraticCurveTo(l * .4, l * .34, 0, 1.6); c.closePath(); fs(col, 1); if (!far) { c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = .8; c.beginPath(); c.moveTo(l * .15, -1); c.quadraticCurveTo(l * .5, -l * .32, l * .9, -l * .14); c.stroke(); for (const k of [.3, .5]) lineC(l * k, -l * .1, l * k + .8, l * .1, 'rgba(0,0,0,.35)', .7) } c.restore() };
+  const barn = (x, y, r) => { ell(x, y, r, r * .8, '#f4ecd8', .6); ell(x, y - r * .15, r * .4, r * .3, '#5a4a40', 0) };
+  DECO.l2_chest = { chest(s, K, wy, ph) { if (ph) return; c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .9; for (const v of [.35, .62]) { c.beginPath(); c.arc(X(.1), Y(v - .6), KX * (.9 + v), PI * .3, PI * .7); c.stroke() } for (const [x, y, r] of [[-.5, .3, 1.2], [.55, .55, 1], [-.2, .75, .9]]) barn(X(x), Y(y), r); c.fillStyle = '#f4ecd8'; for (let i = 0; i < 9; i++) { const x = X(-1 + i * .25); poly([x - .8, Y(1) - .2, x, Y(1) - 1.6, x + .8, Y(1) - .2], '#3a1a16', 0) } }, paul(ch, K, px, py) { pincer(px - 2.6, py - 1.4, -2.75, 7.5 * K.lim, ch.c1) }, back(ch, K) { const { sw, shY, lim } = K; pincer(-sw * .9, shY + 1, -1.9, 8.5 * lim, dk(ch.c1, .78), 1) } };      // 千里蟹甲：暗红蟹壳胸甲，壳边一圈锯齿，壳面几枚白藤壶，两边肩甲是一对翘起的大螯
+  DECO.l2_legs = { pan(lg, K, px, py) { for (let i = 0; i < 5; i++) { const u = .1 + i * .2, v = .78 + (i % 2) * .08; c.beginPath(); c.arc(px(u, v), py(v), 2, PI * 1.1, PI * 1.9); c.strokeStyle = '#f4f8fa'; c.lineWidth = 1; c.stroke() } for (let i = 0; i < 6; i++) { const u = .08 + i * .17; ell(px(u, .95), py(.95) + 1.2, .9, .9, 'rgba(200,240,250,.85)', .5) } }, leg(lg, K, P, far) { if (!far) ell(lerp(P[2], P[4], .7), lerp(P[3], P[5], .7), .9, .9, 'rgba(200,240,250,.85)', .5) } };      // 潮沫长裙：海青长裙，下摆一圈翻卷的白浪、缀一颗颗透明琉璃珠
+  DECO.l2_feet = { boot(ft, K, P, far) { const L = K.lim, kx = P[2], ky = P[3], fx = P[4], fy = P[5]; for (let i = 0; i < 3; i++) { const x = lerp(kx, fx, .55 + i * .12) - 2.6 * L, y = lerp(ky, fy, .55 + i * .12); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 2.6, y + .4, x - 3, y + 2.4); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke(); c.strokeStyle = far ? dk(ft.c1, .7) : ft.c3; c.lineWidth = 1.1; c.stroke() } if (!far) pincer(fx + 5.4 * L, fy - 2.6, -.5, 3.4 * L, ft.c1, 1) } };      // 横行皮靴：朱红短靴，两侧三片蟹腿似的弯甲，靴尖翘成一只小钳子
+  DECO.l2_hands = { hand(s, K, A, far, r) { const hx = A[4], hy = A[5], d = dirA(A); pincer(hx - d.ux * .6, hy - d.uy * .6, d.a, 7.2 * K.lim, far ? dk(s.c1, .75) : s.c1, far); if (!far) for (const k of [.4, .6]) cuffBand(A, k, 2.7 * K.lim, 'rgba(0,0,0,.35)', .7) } };      // 巨螯手甲：手套做成半只蟹螯，虎口一道锯齿，小臂一圈圈壳纹
+
+  /* ===== 单独整件画的头盔 ===== */
+  Object.assign(UHEAD, {
+    /* 蛊雕翎帽（布）：黑褐翎羽一片片编的软帽，额前竖一支弯弯的短角、角尖包金，帽檐后头垂两根长翎 */
+    x1_head(s, t, B, r) {
+      for (const [dy, l, ph] of [[.1, 1.35, 1.2], [-.15, 1.55, 0]]) feather(X(-.86), Y(dy - .3), PI + .55 + Math.sin(t * 2.2 + ph) * .08, r * l, 2.2, ph ? s.c2 : s.c1, '#e8dcc0');
+      S(CAP, s.c1, 1.3); inside(CAP, () => { dark(-1.3, -1.4, .62, 2, .18); for (let j = 0; j < 3; j++) for (let i = -3; i < 4; i++) { c.beginPath(); c.arc(X(i * .32 + (j % 2 ? .16 : 0)), Y(-1.18 + j * .24), KX * .16, .1, PI - .1); c.strokeStyle = j % 2 ? 'rgba(232,220,192,.35)' : 'rgba(0,0,0,.4)'; c.lineWidth = .8; c.stroke() } });
+      S('M-1.05 -.12L-.58 -.38 -.54 .56 -.8 .7 -.98 .4Z', sh(s.c1, .86), 1.1); TI('M-1.02 -.5Q0 -.86 1.02 -.44', s.c4, 1.4);
+      taper([X(.34), Y(-.86), X(.42), Y(-1.3), X(.24), Y(-1.62), X(-.02), Y(-1.78)], r * .13, .3, '#e8dcc0', 1, [.4], 'rgba(0,0,0,.3)', s.c3); bgem(X(.36), Y(-.8), 1.1);
+    },
+    /* 窫窳龙首盔（皮）：朱红硬皮盔做成龙首——前沿是龙的上颚、一排白牙，两侧一只金眼，顶上两根短角、钉一枚骨符，脑后一圈黑鬃，嘴边垂两条白须 */
+    x3_head(s, t, B, r) {
+      const A = s.c1, w = Math.sin(t * 2.3) * .06;
+      fur(X(-1.1), Y(-1.1), X(-.9), Y(.3), 5, 3.2, s.c3, -1, 0, .9);
+      for (const [x, a, l] of [[-.5, -.7, .75], [-.05, -.4, .85]]) taper([X(x), Y(-1.1), X(x - .2), Y(-1.5), X(x - .5), Y(-1.7), X(x - .7), Y(-1.7 - l * .3)], r * .12, .3, s.c4, .9, [.5], 'rgba(0,0,0,.3)');
+      const D = 'M-1.1 .5C-1.42 -1.7 1.2 -1.76 1.22 -.6L1.4 -.42 .9 -.36 .7 -.18 -.5 -.36 -.54 .6Z';
+      S(D, A, 1.3); inside(D, () => { dark(-1.6, -1.8, .62, 2.6, .22); for (let j = 0; j < 3; j++) for (let i = -3; i < 3; i++) { c.beginPath(); c.arc(X(i * .34 + (j % 2 ? .17 : 0)), Y(-1.2 + j * .24), KX * .16, .2, PI - .2); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = .7; c.stroke() } });
+      for (const x of [.95, 1.12, 1.28]) poly([X(x - .06), Y(-.42), X(x), Y(-.26), X(x + .06), Y(-.42)], s.c4, .5);
+      ell(X(.42), Y(-.98), r * .14, r * .1, '#f2c452', .7); ell(X(.44), Y(-.98), r * .04, r * .08, INK, 0);
+      poly([X(-.16), Y(-1.42), X(.12), Y(-1.46), X(.1), Y(-1.18), X(-.14), Y(-1.14)], '#e8dcc0', .7); lineC(X(-.04), Y(-1.4), X(.0), Y(-1.2), '#c8322a', .8);
+      for (const [dx, ph] of [[0, 0], [.12, 1]]) { c.beginPath(); c.moveTo(X(1.3 - dx), Y(-.36)); c.quadraticCurveTo(X(1.5 - dx) + Math.sin(t * 2.6 + ph), Y(.2), X(1.2 - dx) + Math.sin(t * 2.6 + ph) * 1.6, Y(.8)); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke(); c.strokeStyle = s.c4; c.lineWidth = 1; c.stroke() }
+      bgem(X(-.7), Y(.1), 1);
+    },
+    /* 夔皮鼓冠（布）：苍灰夔皮蒙的一顶圆冠，冠顶绷得像一面小鼓、朱砂画一圈雷纹，冠沿上下两圈铜钉，脑后斜插一截白骨鼓槌 */
+    l1_head(s, t, B, r) {
+      limb([X(-1.15), Y(-2.05), X(-.2), Y(-.9)], 1.5, '#e8e0cc'); ell(X(-1.18), Y(-2.1), r * .12, r * .12, '#e8e0cc', .9);
+      TI('M-1.02 -.5Q0 -.86 1.02 -.44', s.c2, 1.8);
+      const sideP = 'M-.86 -.62L-.8 -1.5Q0 -1.66 .78 -1.5L.86 -.6Q0 -.8 -.86 -.62Z'; S(sideP, s.c1, 1.2); inside(sideP, () => { dark(-1, -1.7, .5, 1.2, .2); lite(.3, -1.7, .2, 1.2, .14) });
+      c.beginPath(); c.ellipse(X(-.01), Y(-1.5), KX * .8, KX * .2, 0, 0, TAU); fs('#d8d2c2', 1.1); swirlP(X(-.01), Y(-1.5), KX * .32, s.c3, 1, t * .3);
+      for (let i = 0; i < 6; i++) { const u = -.7 + i * .28; ell(X(u), Y(-.72 - (1 - Math.abs(u)) * .06), .7, .7, s.c4, .4); ell(X(u), Y(-1.42 + Math.abs(u) * .02), .6, .6, s.c4, .4) }
+      bgem(X(.02), Y(-1.08), 1.05);
+    },
+    /* 归墟水冠（布）：深青的高冠，冠身一圈往里卷的银色漩涡纹，冠顶起伏像浪，冠前垂一串细细的珍珠帘子 */
+    l3_head(s, t, B, r) {
+      const G_ = 'M-.86 -.56L-.78 -1.86Q-.5 -2.02 -.3 -1.86Q-.05 -2.1 .2 -1.88Q.48 -2.04 .74 -1.86L.86 -.56Q0 -.76 -.86 -.56Z';
+      S(G_, s.c1, 1.2); inside(G_, () => { dark(-1, -2.2, .5, 2, .2); swirlP(X(-.2), Y(-1.24), KX * .36, s.c3, 1.1, t * .4); swirlP(X(.44), Y(-1.36), KX * .2, s.c3, .8, -t * .3) });
+      TI('M-.86 -.56Q0 -.76 .86 -.56', s.c3, 1.3);
+      for (let i = 0; i < 5; i++) { const x = .05 + i * .19, sw_ = Math.sin(t * 2 + i) * .02; for (let j = 0; j < 2; j++) ell(X(x + sw_ * j), Y(-.5 + j * .11), r * .05, r * .05, s.c4, .4) }
+      bgem(X(.02), Y(-1.7), 1.1);
+    },
+    /* 鲲鳞皮盔（皮）：一片片青灰大鳞叠成的皮盔，盔顶立一道背鳍似的硬鬃，两颊各贴一片圆圆的鳃甲 */
+    l3_head2(s, t, B, r) {
+      const fin = 'M-.9 -1.04Q-.6 -1.9 .5 -1.62L.3 -1.2Z'; S(fin, s.c3, 1.1); inside(fin, () => { for (const k of [.25, .5, .75]) T('M' + (-.9 + k * 1.3) + ' ' + (-1.1 - k * .1) + 'L' + (-.85 + k * 1.2) + ' ' + (-1.5 - k * .2 + (k > .6 ? .2 : 0)), 'rgba(0,0,0,.3)', .7) });
+      S(CAP, s.c1, 1.3); inside(CAP, () => { dark(-1.3, -1.4, .62, 2, .2); for (let j = 0; j < 3; j++) for (let i = -3; i < 4; i++) { c.beginPath(); c.arc(X(i * .4 + (j % 2 ? .2 : 0)), Y(-1.2 + j * .26), KX * .22, .15, PI - .15); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = .8; c.stroke(); c.beginPath(); c.arc(X(i * .4 + (j % 2 ? .2 : 0)), Y(-1.24 + j * .26), KX * .16, PI * 1.2, PI * 1.6); c.strokeStyle = 'rgba(255,255,255,.2)'; c.stroke() } });
+      TI('M-1.02 -.5Q0 -.86 1.02 -.44', s.c4, 1.5); const GF = 'M-1.02 -.3L-.52 -.34Q-.44 .18 -.62 .66Q-.74 .5 -.84 .58Q-.9 .42 -1.02 .44Z'; S(GF, s.c2, 1); for (const k of [0, .5, 1]) T('M' + (-.56 - k * .02) + ' ' + (-.28 + k * .02) + 'L' + (-.66 - k * .26) + ' ' + (.6 - k * .1), s.c3, .7)
+      bgem(X(.38), Y(-.64), 1);
+    },
+    /* 潮汐重盔（板）：深蓝整铸重盔，面甲盖到鼻子、开一道弯弯的鱼嘴形缝透着青光，盔顶一圈浪花形的银边，脑后拖一截鲲尾似的护颈 */
+    l3_head3(s, t, B, r) {
+      const w = Math.sin(t * 2.1) * .08; c.save(); c.translate(X(-.95), Y(.4)); c.rotate(.5 + w); poly([0, -2, -r * .6, -r * .5, -r * .3, 0, -r * .62, r * .5, 0, 2], s.c2, 1.1); lineC(-1, -.8, -r * .45, -r * .35, s.c3, .7); c.restore();
+      const HM = 'M-1.1 .76C-1.5 -1.66 1.44 -1.74 1.16 -.3Q.8 -.46 .3 -.42L-.3 -.38Q-.4 .1 -.34 .5L-.5 .8Z'; S(HM, s.c1, 1.3);
+      inside(HM, () => { dark(-1.6, -1.8, .64, 2.8, .26); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1.4; c.beginPath(); c.arc(X(.04), Y(-.4), KX * .8, PI * 1.24, PI * 1.56); c.stroke() });
+      c.beginPath(); c.moveTo(X(-.3), Y(-.5)); c.quadraticCurveTo(X(.4), Y(-.34), X(1.1), Y(-.44)); c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = s.c4; c.lineWidth = 1.2; c.stroke(); glow(X(.5), Y(-.42), 6, 'rgba(120,210,255,.85)', .4 + .15 * Math.sin(t * 2.4));
+      c.beginPath(); for (let i = 0; i <= 6; i++) { const a = PI * (1.12 + i * .13), x = Math.cos(a) * 1.18, y = -.36 + Math.sin(a) * 1.18; i ? c.quadraticCurveTo(X(x * 1.08), Y(y * 1.08 - .08), X(x), Y(y)) : c.moveTo(X(x), Y(y)) } c.strokeStyle = INK; c.lineWidth = 2.8; c.stroke(); c.strokeStyle = s.c3; c.lineWidth = 1.4; c.stroke();
+      bgem(X(-.62), Y(-.2), 1.05);
+    },
+  });
+
+  /* ===== 单独整件画的兵器 ===== */
+  const stripes = (x0, y0, x1, y1, n, col) => { for (let i = 1; i <= n; i++) { const k = i / (n + 1), x = lerp(x0, x1, k), y = lerp(y0, y1, k); lineC(x - 1.4, y - .5, x + 1.2, y + .6, col, 1) } };
+  Object.assign(UWP, {
+    /* 乌鬣骨杖：白骨杖身一道道黑纹，杖头一只玄虎的头骨、两颗长牙，颈下一圈黑鬣 */
+    b_y8_staff(s, t, g) {
+      limb([0, 15, 0, -19], 2.1, s.c1); stripes(0, 12, 0, -16, 5, s.c2);
+      fur(-3.6, -18.4, 3.6, -18.4, 6, 3.2, s.c2, 0, 1, .9);
+      c.save(); c.translate(0, -24); c.rotate(-.12); c.beginPath(); c.moveTo(-5, 1.4); c.quadraticCurveTo(-5.6, -5, 0, -5.4); c.quadraticCurveTo(5.4, -5.2, 6.6, -1); c.lineTo(5.6, 2.2); c.lineTo(-3.4, 3.4); c.closePath(); fs(s.c1, 1.2); ell(-1.2, -1.6, 1.7, 1.4, INK, 0); ell(2.6, -1.4, 1.3, 1.2, INK, 0); poly([-2.6, -4.6, -.4, -5.4, .6, -3.6], s.c2, 0); poly([1.6, -5, 3.6, -4.6, 2.4, -3.2], s.c2, 0); for (const x of [1.6, 4.4]) poly([x - .9, 2, x, 6.6, x + .9, 2], '#fff8e8', .7); glow(-1.2, -1.6, 3 + g * 7, 'rgba(255,210,120,.9)', .45 + g * .4); ell(-1.2, -1.6, .5, .5, '#ffe9a0', 0); c.restore();
+    },
+    /* 乌鬣筋弓：弓臂黑底白纹（虎纹），一道道缠着筋，握把裹一圈黑鬣 */
+    b_y8_bow(s, t, d) {
+      const h = 19, k = h / 17.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-1.5, -h); c.quadraticCurveTo(8 * k, -8 * k, 4, 0); c.quadraticCurveTo(8 * k, 8 * k, -1.5, h); c.strokeStyle = INK; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = s.c1; c.lineWidth = 2.6; c.stroke();
+      for (const sg of [-1, 1]) for (const [x, y] of [[1.6, 15.4], [4.4, 11.6], [6, 7.6]]) lineC(x - 1.2, sg * y - .6 * sg, x + 1.2, sg * y + .6 * sg, s.c3, 1.2);
+      fur(4.4, -3.6, 4.4, 3.6, 5, 2.8, s.c2, 1, 0, .9); limb([4, -3, 4, 3], 2.6, s.c2); lineC(2.8, 0, 5.2, .6, s.c4, 1);
+      bowString(-1.5, h, d, 'rgba(232,220,192,.95)', '#f2ece0');
+    },
+    /* 乌鬣双牙：两颗弯弯的虎牙做刃，牙根一道黑纹，柄上缠一圈黑鬣 */
+    b_y8_dagger(s, t, g, off) { c.beginPath(); c.moveTo(-2, -2.4); c.quadraticCurveTo(-3.2, -12, 2.6, -18.5); c.quadraticCurveTo(2.8, -9, 2, -2.4); c.closePath(); fs(s.c1, 1); c.beginPath(); c.moveTo(.6, -3); c.quadraticCurveTo(1.6, -10, 2.4, -17); c.strokeStyle = s.c3; c.lineWidth = 1; c.stroke(); lineC(-2.2, -6, 1.8, -5.2, s.c2, 1.2); lineC(-2.4, -9, 1.8, -8.2, s.c2, 1); fur(-2.8, -2.2, 2.8, -2.2, 4, 2.4, s.c2, 0, -1, .8); limb([0, -1, 0, 3], 1.8, s.c2); lineC(-1, .8, 1, 1.4, s.c3, .8) },
+    /* 乌鬣爪刃：直刃，刃背三只倒钩的虎爪，刃面一道道黑纹，护手一圈黑鬣；配一面玄虎皮的圆盾 */
+    b_y8_sword(s, t, g) {
+      const bl = () => { c.beginPath(); c.moveTo(-2.4, -3); c.lineTo(-2.4, -27); c.lineTo(0, -31); c.lineTo(2.4, -27); c.lineTo(2.4, -3); c.closePath() };
+      for (const y of [-12, -18, -24]) { c.beginPath(); c.moveTo(-2.2, y + 2); c.quadraticCurveTo(-6, y, -5, y - 3.4); c.quadraticCurveTo(-4.4, y - .4, -2.2, y - 1.2); c.closePath(); fs(s.c3, .9) }
+      bl(); fs(s.c1, 1.1); c.save(); bl(); c.clip(); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, -32, 3, 30); c.restore(); stripes(0, -4, 0, -27, 4, s.c2); bl(); fs(null, 1.1); sheen(bl, -3, -31, t, '255,255,255', 2.6);
+      fur(-5.4, -2.6, 5.4, -2.6, 6, 3, s.c2, 0, -1, .9); poly([-5, -3.8, 5, -3.8, 4.2, -1.2, -4.2, -1.2], s.c4, 1); limb([0, -1, 0, 4.6], 2, s.c2); ell(0, 5.8, 1.9, 1.9, s.c4, 1);
+    },
+    /* 乌鬣首槌：槌头是一只玄虎的头——黑底白纹、圆耳、金眼、龇着牙；配玄虎皮圆盾 */
+    b_y8_mace(s, t, g) {
+      limb([0, 8, 0, -20], 2.1, '#4a3a2a'); lineC(-1.6, -16, 1.6, -15.2, s.c4, 1.3); lineC(-1.6, -12.6, 1.6, -11.8, s.c4, 1.3);
+      c.save(); c.translate(0, -25); for (const x of [-4.4, 1.6]) { ell(x, -5.2, 2.2, 2, s.c1, 1); ell(x, -5, 1, .9, '#c88a8a', 0) }
+      c.beginPath(); c.moveTo(-6.4, 3); c.quadraticCurveTo(-7.4, -4, -2, -5.4); c.quadraticCurveTo(4, -5.6, 7, -1.6); c.lineTo(9.4, -.6); c.lineTo(9.4, 1.6); c.lineTo(4, 4.6); c.quadraticCurveTo(-2, 6.4, -6.4, 3); c.closePath(); fs(s.c1, 1.2);
+      c.strokeStyle = s.c3; c.lineWidth = 1; for (const [x0, y0, x1, y1] of [[-5, -2.4, -2.6, -1], [-5.4, .6, -2.4, 1.2], [-1, -4.6, .2, -2.4], [2, -4.4, 2.6, -2.4]]) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke() }
+      poly([3, -2.8, 5.6, -1.8, 3.2, -1], '#f2c452', .6); ell(4.2, -1.9, .4, .5, INK, 0); glow(4.2, -1.9, 3 + g * 5, 'rgba(255,210,90,.9)', .4 + g * .5); for (const [x, y, dy] of [[7, 1.6, 2], [8.4, 1.2, 1.6], [6.2, 3.8, -1.6]]) poly([x - .7, y, x, y + dy, x + .7, y], '#fff8e8', .6); c.restore(); ell(0, 9.4, 1.8, 1.8, s.c4, .9);
+    },
+    /* 北冥鲲鳍杖：深蓝长杖，杖头一片张开的大鳍、一根根鳍骨透着幽蓝的光，杖身缠一串白珠 */
+    l3_staff(s, t, g) {
+      limb([0, 15, 0, -19], 2.1, s.c1); for (let i = 0; i < 7; i++) { const y = 10 - i * 4; ell(Math.sin(i * 1.3) * 1.4, y, 1, 1, s.c4, .5) }
+      const w = Math.sin(t * 2) * .06; c.save(); c.translate(0, -20); c.rotate(w); c.beginPath(); c.moveTo(0, 0); for (let i = 0; i <= 6; i++) { const a = -PI / 2 - 1 + i * .34, l = 11 - Math.abs(i - 3) * .8; c.quadraticCurveTo(Math.cos(a - .17) * l * .9, Math.sin(a - .17) * l * .9, Math.cos(a) * l, Math.sin(a) * l) } c.closePath(); fs('rgba(30,70,120,.85)', 1.1); glow(0, -7, 10 + g * 8, 'rgba(120,210,255,.9)', .35 + g * .5);
+      for (let i = 0; i <= 6; i++) { const a = -PI / 2 - 1 + i * .34, l = 11 - Math.abs(i - 3) * .8; lineC(0, 0, Math.cos(a) * l, Math.sin(a) * l, s.c3, .9) } c.restore(); ell(0, -20, 1.8, 1.8, s.c4, .8);
+    },
+    /* 归墟长弓：一根鲲的肋骨弯成的长弓，骨面泛青白光，两头弓梢雕成鱼尾，弦是一缕拧紧的海水 */
+    l3_bow(s, t, d) {
+      const h = 23, k = h / 17.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-1.5, -h); c.quadraticCurveTo(8 * k, -8 * k, 4, 0); c.quadraticCurveTo(8 * k, 8 * k, -1.5, h); c.strokeStyle = INK; c.lineWidth = 4.8; c.stroke(); c.strokeStyle = s.c1; c.lineWidth = 2.8; c.stroke(); c.strokeStyle = 'rgba(160,220,230,.6)'; c.lineWidth = .9; c.stroke();
+      for (const sg of [-1, 1]) poly([-1.5, sg * (h - .5), -4.6, sg * (h + 3.6), -1.2, sg * (h + 2), 1.6, sg * (h + 3.8)], s.c2, .9);
+      limb([4, -3, 4, 3], 2.8, '#1a2a3a'); bgem(4.4, 0, 1.1);
+      c.beginPath(); c.moveTo(-1.5, -h); c.lineTo(-1.5 - d * 9, 0); c.lineTo(-1.5, h); c.strokeStyle = 'rgba(90,184,240,.45)'; c.lineWidth = 2.6; c.stroke(); bowString(-1.5, h, d, '#bfe8ff', s.c3);
+    },
+    /* 鲲齿双匕：两枚磨利的鲲牙做的刃、刃口微微发蓝，柄缠黑鲨皮，柄尾拴一颗小白贝 */
+    l3_dagger(s, t, g, off) { const bl = () => { c.beginPath(); c.moveTo(-2, -2.4); c.quadraticCurveTo(-2.6, -10, .4, -18); c.quadraticCurveTo(2.6, -10, 2, -2.4); c.closePath() }; bl(); fs(s.c1, 1); c.save(); bl(); c.clip(); lineC(1.6, -3, .8, -17, s.c3, 1.4); c.restore(); bl(); fs(null, 1); sheen(bl, -2.4, -18, t + (off ? .8 : 0), '190,235,255', 2.4); poly([-3.2, -3, 3.2, -3, 2.6, -1.4, -2.6, -1.4], '#c8b080', .8); limb([0, -1, 0, 3], 1.9, s.c2); for (const y of [0, 1.6]) ell(0, y, .4, .4, '#4a4a50', 0); c.beginPath(); c.moveTo(0, 3.8); c.quadraticCurveTo(-2, 5, -1.4, 6.6); c.quadraticCurveTo(0, 7.4, 1.4, 6.6); c.quadraticCurveTo(2, 5, 0, 3.8); c.closePath(); fs(s.c4, .7) },
+    /* 分潮之刃：又宽又长的直刀，刀身像被海水一分为二——一半青黑一半银白，护手铸成两道往两边卷开的浪；配一面浪纹圆盾 */
+    l3_sword(s, t, g) {
+      const bl = () => { c.beginPath(); c.moveTo(-2.8, -3.4); c.lineTo(-2.8, -30); c.lineTo(3.6, -34); c.lineTo(3.2, -3.4); c.closePath() };
+      bl(); c.fillStyle = s.c2; c.fill(); c.save(); bl(); c.clip(); c.beginPath(); c.moveTo(-4, -3); c.lineTo(.2, -3); for (let y = -6; y > -36; y -= 4) c.quadraticCurveTo(1.4, y + 2, .2, y); c.lineTo(-4, -36); c.closePath(); c.fillStyle = s.c1; c.fill(); c.restore(); bl(); fs(null, 1.2); sheen(bl, -3, -34, t, '200,240,255', 3);
+      for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(sg * 1, -2.6); c.quadraticCurveTo(sg * 5, -2, sg * 6.6, -5); c.quadraticCurveTo(sg * 7, -7.6, sg * 4.8, -7); c.quadraticCurveTo(sg * 6, -5.2, sg * 4.4, -4.4); c.strokeStyle = INK; c.lineWidth = 3.4; c.lineCap = 'round'; c.stroke(); c.strokeStyle = s.c4; c.lineWidth = 1.8; c.stroke() }
+      limb([0, -1.4, 0, 4.6], 2.1, '#1a2a3a'); ell(0, 5.8, 1.9, 1.9, s.c4, 1); bgem(0, -2.4, .9);
+    },
+    /* 镇海潮槌：青铜槌头铸成一只盘起来的海螺，螺口朝外、螺纹里嵌蓝海玉；槌柄缠一圈粗麻绳 */
+    l3_mace(s, t, g) {
+      limb([0, 8, 0, -20], 2.2, '#5a4a32'); c.strokeStyle = '#c8b080'; c.lineWidth = 1; for (let y = -16; y < -4; y += 1.6) { c.beginPath(); c.moveTo(-1.6, y); c.lineTo(1.6, y + 1); c.stroke() }
+      c.save(); c.translate(0, -26); c.rotate(.3); c.beginPath(); c.moveTo(-6, 3); c.quadraticCurveTo(-7, -4, -1, -6); c.quadraticCurveTo(5, -6.6, 8.4, -1); c.quadraticCurveTo(9.6, 3.4, 6.6, 5); c.quadraticCurveTo(2, 6.4, -6, 3); c.closePath(); fs(s.c1, 1.3);
+      swirlP(-1.6, -.6, 4.6, s.c2, 1.2, 0); for (const [x, y] of [[-3.8, -2.4], [.6, -3.6], [1.6, 1.4]]) bgem(x, y, .8); poly([5, -4.6, 9.8, -2.8, 9.4, 3.4, 6, 3.8], '#f0d8b0', 1); ell(7.6, -.2, 1.4, 2.6, '#5a3a2a', 0); glow(7.6, 0, 6 + g * 6, 'rgba(90,200,230,.8)', .25 + g * .4);
+      for (const a of [-2.4, -1.6, -.8]) poly([Math.cos(a) * 6 - 1, Math.sin(a) * 6 - .6, Math.cos(a) * 8 - 1, Math.sin(a) * 8 - .6, Math.cos(a + .2) * 6 - 1, Math.sin(a + .2) * 6 - .6], s.c1, .7); c.restore(); ell(0, 9.4, 1.8, 1.8, s.c4, .9);
+    },
+  });
+  /* 盾：乌鬣两把配玄虎皮圆盾，分潮之刃配浪纹圆盾 */
+  const tigerShield = (s, t) => { ell(0, 0, 8.6, 9.6, '#2a2622', 1.3); for (const [a, l] of [[-.6, 6], [.4, 6.6], [1.4, 5], [2.6, 6.4], [3.6, 5.6], [4.8, 6]]) { const x = Math.cos(a) * 7.6, y = Math.sin(a) * 8.6; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x * .6 + 1, y * .6, x * (1 - l / 9), y * (1 - l / 9)); c.strokeStyle = '#f2ece0'; c.lineWidth = 1.4; c.stroke() } c.beginPath(); c.ellipse(0, 0, 7.4, 8.4, 0, 0, TAU); c.strokeStyle = s.c4 || '#c8a050'; c.lineWidth = 1.1; c.stroke(); ell(0, 0, 2.2, 2.4, s.c4 || '#c8a050', .8) };
+  USHD.b_y8_sword = tigerShield; USHD.b_y8_mace = tigerShield;
+  USHD.l3_sword = (s, t) => { ell(0, 0, 8.8, 9.8, '#1e3a4a', 1.3); for (const r of [6.4, 4]) { c.beginPath(); c.ellipse(0, 0, r, r * 1.1, 0, 0, TAU); c.strokeStyle = '#d8e4ec'; c.lineWidth = .9; c.stroke() } for (let i = 0; i < 4; i++) { const y = -6 + i * 4; c.beginPath(); c.moveTo(-5, y); c.quadraticCurveTo(-2.5, y - 2, 0, y); c.quadraticCurveTo(2.5, y + 2, 5, y); c.strokeStyle = 'rgba(191,232,255,.6)'; c.lineWidth = .8; c.stroke() } c.beginPath(); c.ellipse(0, 0, 7.6, 8.6, 0, 0, TAU); c.strokeStyle = '#c8b060'; c.lineWidth = 1.2; c.stroke(); bgem(0, 0, 1.4) };
 
   /* 单画一件兵器（样板、图鉴用）：竖着，握把在 (x,y) */
   function weaponOnly(ctx, x, y, id, cls, fac, k, ang) { const s = spec(id, cls, fac); if (!s || s.slot !== 'weapon') return; c = ctx; c.save(); c.translate(x, y); c.scale(k || 1, k || 1); c.rotate(ang || 0); weapon(s, 1.2, 0); c.restore() }
@@ -9320,9 +9942,9 @@ const ICO = (() => {
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 };
   /* 配色 [主色, 亮面, 暗面, 边 / 饰]：第 0 套是白装（旧的），1–5 是五个档次，后面三套留给以后更高的档次 */
   const MAT = {
-    cloth: [['#9a8c74', '#b4a68c', '#746852', '#5e5444'], ['#b09a72', '#c8b48c', '#8a7654', '#6e5c40'], ['#d8ceb4', '#ece4cc', '#aca088', '#7a8ca0'], ['#5f84b8', '#80a2d0', '#43628e', '#e8dcb8'], ['#a83a48', '#c85c64', '#7a2632', '#f0c860'], ['#3c3f8c', '#5a5eb0', '#282a66', '#b4ecff'], ['#3f8a6e', '#5cac8c', '#2a6450', '#f0d880'], ['#7a4aa8', '#9a6cc8', '#56307e', '#f2c452'], ['#c8ccd8', '#e8ecf4', '#989eb0', '#6fa8f0']],
-    leather: [['#84664a', '#9c7e60', '#624a34', '#4e3a28'], ['#c09a6a', '#d8b486', '#96744a', '#7a5a38'], ['#9a6a3a', '#b88850', '#744c26', '#3e2c1c'], ['#a04e30', '#c06c48', '#78361e', '#e8c88a'], ['#7c7a78', '#a09e9a', '#565452', '#e8e0d0'], ['#3e3550', '#5c5270', '#28223a', '#b08cf0'], ['#4a6a48', '#688a62', '#324c32', '#e8c070'], ['#5a2c28', '#7c4640', '#3c1a18', '#f09050'], ['#b8c4c8', '#dce6ea', '#8a989e', '#5a9ee0']],
-    plate: [['#858b92', '#a0a6ac', '#62686e', '#4c5258'], ['#7e7a78', '#9a9692', '#5c5856', '#4a4644'], ['#5e646e', '#7a828e', '#424852', '#9aa4b0'], ['#9aa8b6', '#bccad6', '#70808e', '#56646e'], ['#c0ccd8', '#e4ecf4', '#8c9aac', '#e0b860'], ['#8ea6d8', '#bcd0f4', '#5e78b0', '#b4ecff'], ['#b89858', '#dcc080', '#8a6c34', '#fff0c0'], ['#3c3a48', '#5a5868', '#26242e', '#e05a4a'], ['#7ab0a0', '#a4d4c4', '#4e8474', '#f2c452']],
+    cloth: [['#9a8c74', '#b4a68c', '#746852', '#5e5444'], ['#b09a72', '#c8b48c', '#8a7654', '#6e5c40'], ['#d8ceb4', '#ece4cc', '#aca088', '#7a8ca0'], ['#5f84b8', '#80a2d0', '#43628e', '#e8dcb8'], ['#a83a48', '#c85c64', '#7a2632', '#f0c860'], ['#3c3f8c', '#5a5eb0', '#282a66', '#b4ecff'], ['#3f8a6e', '#5cac8c', '#2a6450', '#f0d880'], ['#7a4aa8', '#9a6cc8', '#56307e', '#f2c452'], ['#c8ccd8', '#e8ecf4', '#989eb0', '#6fa8f0'], ['#b8d4e4', '#dceaf2', '#7e9cb4', '#f4f8ff'], ['#2a2c3e', '#44485e', '#16182a', '#c8d0e0'], ['#eef0f2', '#ffffff', '#c4c8cc', '#6fa8e0'], ['#3e4a6e', '#5a6890', '#262e4a', '#8ef0d8'], ['#1e3a6a', '#30548e', '#12244a', '#f4e8b0']],
+    leather: [['#84664a', '#9c7e60', '#624a34', '#4e3a28'], ['#c09a6a', '#d8b486', '#96744a', '#7a5a38'], ['#9a6a3a', '#b88850', '#744c26', '#3e2c1c'], ['#a04e30', '#c06c48', '#78361e', '#e8c88a'], ['#7c7a78', '#a09e9a', '#565452', '#e8e0d0'], ['#3e3550', '#5c5270', '#28223a', '#b08cf0'], ['#4a6a48', '#688a62', '#324c32', '#e8c070'], ['#5a2c28', '#7c4640', '#3c1a18', '#f09050'], ['#b8c4c8', '#dce6ea', '#8a989e', '#5a9ee0'], ['#d8d0c4', '#ece6dc', '#a89e8e', '#8a6a4a'], ['#2e2a26', '#4a443e', '#1a1714', '#d8a84a'], ['#7aa8b8', '#a0c8d4', '#527a8a', '#e8f4f8'], ['#3a3048', '#56486a', '#221c2e', '#7ae0c8'], ['#24406a', '#38608e', '#162a48', '#f0e0a0']],
+    plate: [['#858b92', '#a0a6ac', '#62686e', '#4c5258'], ['#7e7a78', '#9a9692', '#5c5856', '#4a4644'], ['#5e646e', '#7a828e', '#424852', '#9aa4b0'], ['#9aa8b6', '#bccad6', '#70808e', '#56646e'], ['#c0ccd8', '#e4ecf4', '#8c9aac', '#e0b860'], ['#8ea6d8', '#bcd0f4', '#5e78b0', '#b4ecff'], ['#b89858', '#dcc080', '#8a6c34', '#fff0c0'], ['#3c3a48', '#5a5868', '#26242e', '#e05a4a'], ['#7ab0a0', '#a4d4c4', '#4e8474', '#f2c452'], ['#a8b8c8', '#ccd8e4', '#7a8a9c', '#e8f2ff'], ['#3a4048', '#566070', '#22262c', '#d8b860'], ['#c4e4f0', '#e4f6fc', '#8cb8cc', '#5aa8e0'], ['#4a4660', '#686284', '#2e2a40', '#7ae8d0'], ['#3c5a8c', '#5a7cb4', '#243c64', '#f4f0c0']],
   };
   const gem = (x, y, r) => { glow(x, y, r * 2.6, '130,216,255', .55); T(x, y, 0, r, () => { S('M0 -1L.8 0L0 1L-.8 0Z', '#7fd0ff', 1 / r); F('M0 -1L.8 0L0 .2L-.4 0Z', '#eafcff') }) };
   const rust = pts => { for (const [x, y, r] of pts) E(x, y, r, r * .7, '#8a5a3a', 0) };
@@ -9391,7 +10013,7 @@ const ICO = (() => {
   const cord = col => { c.beginPath(); c.moveTo(-6.4, -11.6); c.quadraticCurveTo(-8, -4, 0, -3.4); c.quadraticCurveTo(8, -4, 6.4, -11.6); c.strokeStyle = K; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = tone(col || '#8a5a34'); c.lineWidth = 1.2; c.stroke() };
   const fang = (k, col, colD) => T(0, 0, 0, k || 1, () => { S('M-3 -1H3C3.6 4 2 8.6 -1.6 11.4C-.4 7 -2.6 3 -3 -1Z', col || BONE, 1.3); F('M0 -1H3C3.6 4 2 8.6 -1.6 11.4C1 7 1 3 0 -1Z', colD || '#cdbf9e') });
   /* 武器：每种五个样子（跟五个档次的名字对着），sh = 样子，bl = 刃的配色，L = 讲究到几档 */
-  const BLADE = [['#a8aeb4', '#7c848c'], [STEEL, STEEL_D], ['#f2f8ff', '#a8c0e0'], ['#bcd0f4', '#6e88c0'], ['#e8d8a8', '#b09858'], ['#5a5868', '#3a3846'], ['#a4d4c4', '#5e9484']];
+  const BLADE = [['#a8aeb4', '#7c848c'], [STEEL, STEEL_D], ['#f2f8ff', '#a8c0e0'], ['#bcd0f4', '#6e88c0'], ['#e8d8a8', '#b09858'], ['#5a5868', '#3a3846'], ['#a4d4c4', '#5e9484'], ['#d4e4f0', '#8aa4bc'], ['#3e4c60', '#222a38'], ['#f4f8fc', '#b8c8d8'], ['#9a7ad8', '#5a4290'], ['#b4d8ff', '#5a88d0']];
   const WPN = {
     sword(sh, bl, L, f) { const P_ = [[15.6, 2], [14.6, 3.3], [17.6, 2.3], [16.6, 2.7], [17, 2.5]][sh], o = { c: bl[0], d: bl[1], g: L >= 4 ? GOLD : L >= 2 ? '#8a96a4' : '#6a6258', h: f.old ? '#5a4632' : ['#6a4424', '#3e2c1c', '#5a2a2a', '#2a3a5a', '#4a3a7a'][sh] };
       T(-6.2, 7.4, .78, 1.1, () => { if (sh === 2 || sh === 4) S('M-5.6 -.6H5.6L6.6 1.6H-6.6Z', o.g, 1.1); sword(P_[0], P_[1], o); if (sh === 1) L_('M-1.2 -1V-9M1.2 -1V-9', K, .6); if (L >= 3) L_('M0 -2V' + (-P_[0] + 4), sh === 4 ? '#7fd0ff' : K, sh === 4 ? 1 : .6); if (sh === 4) { star4(0, -6, 1.7, '#eafcff'); star4(0, -11, 1.3, '#eafcff') } if (f.old) { F('M-2.2 -8L-1.2 -7L-2.2 -6Z', K); rust([[.6, -4, 1], [0, -11, .8]]) } if (f.gem) gem(0, 1.1, 1.7) }) },
@@ -9412,6 +10034,8 @@ const ICO = (() => {
         if (L >= 3) S('M-1.6 0H1.6V1.6H-1.6Z', L >= 4 ? GOLD : '#4e3a28', .8); E(0, 6.6, 1.4, 1.4, L >= 4 ? GOLD_D : '#4e3a28', .9); if (f.gem && sh !== 4) gem(0, -3.6, 1.7); if (f.old) L_('M-1 2L1 3M-1 -3L1 -2', K, .7) }) },
   };
   const L_ = (d, col, lw) => L(d, col, lw);
+  /* 转色相（跟 29b_wear.js 的 hueRot 一个算法）：十五档以后的绿装，图标跟身上一起转 */
+  const hueR = (h, deg) => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, a = deg * PI / 180, C = Math.cos(a), S_ = Math.sin(a), f = v => Math.max(0, Math.min(255, Math.round(v))); return '#' + ((1 << 24) | (f(r * (.213 + .787 * C - .213 * S_) + g * (.715 - .715 * C - .715 * S_) + b * (.072 - .072 * C + .928 * S_)) << 16) | (f(r * (.213 - .213 * C + .143 * S_) + g * (.715 + .285 * C + .14 * S_) + b * (.072 - .072 * C - .283 * S_)) << 8) | f(r * (.213 - .213 * C - .787 * S_) + g * (.715 - .715 * C + .715 * S_) + b * (.072 + .928 * C + .072 * S_))).toString(16).slice(1) };
   /* 通用画法：按部位 + 材质 + 档次 + 品质，再用 id 算的数挑。ov 可以盖掉其中几项（ITEM_ART 里的单独设计用） */
   function gen(it, ov) {
     ov = ov || {}; const h = hash(it.id || it.n || 'x'), k = it.slot === 'weapon' ? it.wt : it.slot, old = it.q <= 0;
@@ -9419,11 +10043,12 @@ const ICO = (() => {
     const byT = !old && (it.tier !== undefined || it.q === 1), t = old ? -1 : it.tier !== undefined ? it.tier : Math.max(0, Math.round((it.il || 2) / 2) - 1), known = byT && t < 5, hi = byT ? (t - 5) % 3 : 0;
     const Lv = ov.L !== undefined ? ov.L : old ? 0 : byT ? Math.min(5, 1 + t) : 3 + (h >>> 5) % 3, alt = ov.alt !== undefined ? ov.alt : old ? 0 : byT ? t % 2 : (h >>> 3) % 2;
     const f = { old, trim: Lv >= 2, plate: Lv >= 3, gold: Lv >= 4, star: Lv >= 5, gem: ov.gem !== undefined ? ov.gem : it.q >= 2, alt };
-    const pi = old ? 0 : known ? t + 1 : byT ? 6 + hi : 1 + h % 8;
-    if (IT[k]) { const at = MAT[it.at] ? it.at : 'plate'; IT[k](ov.m || MAT[at][pi], f, at) }
+    const pi = old ? 0 : known ? t + 1 : byT ? (t >= 10 ? 9 + (t - 10) % 5 : 6 + hi) : 1 + h % 8;      /* 十档起一档一套新配色（卯） */
+    if (IT[k]) { const at = MAT[it.at] ? it.at : 'plate'; let m = ov.m || MAT[at][pi]; if (!ov.m && it.q === 1 && t >= 15) { const hr = 36 * Math.floor((t - 10) / 5); m = [hueR(m[0], hr), hueR(m[1], hr), hueR(m[2], hr), m[3]] } IT[k](m, f, at) }      /* 十五档以后跟身上一样五档一轮、转一点色相（卯） */
     else if (k === 'ring') { const v = ov.v !== undefined ? ov.v : known ? t : byT ? 5 + hi : h % METAL.length; ring(ov.metal || METAL[v], Object.assign(f, { plate: v === 2 || !known && Lv >= 4, alt: ov.alt !== undefined ? ov.alt : v === 1 || v === 3 || !known && alt }), ov.stone !== undefined ? ov.stone : f.gem ? 'gem' : STONE[known ? [0, 2, 1, 1, 2][t] : (h >>> 4) % STONE.length]) }
-    else if (WPN[k]) { const sh = ov.v !== undefined ? ov.v : old ? 0 : byT ? t % 5 : h % 5; WPN[k](sh, ov.bl || BLADE[old ? 0 : known ? [1, 1, 1, 2, 3][t] : byT ? 4 + hi : 1 + (h >>> 3) % 6], Lv, f) }
+    else if (WPN[k]) { const sh = ov.v !== undefined ? ov.v : old ? 0 : byT ? t % 5 : h % 5; WPN[k](sh, ov.bl || BLADE[old ? 0 : known ? [1, 1, 1, 2, 3][t] : byT ? (t >= 10 ? 7 + (t - 10) % 5 : 4 + hi) : 1 + (h >>> 3) % 6], Lv, f) }
     else { cord(Lv >= 4 ? GOLD : '#8a5a34'); const v = (h >>> 2) % 3; if (v === 0) { E(0, 3.6, 6.4, 6.4, Lv >= 4 ? '#f2c452' : '#b8894e', 1.3); E(0, 3.6, 4.2, 4.2, Lv >= 4 ? '#b5802a' : '#7a5a34', .9); burst(0, 3.6, 3.6, 1.5, 4 + h % 3, '#fff3b8', 0) } else if (v === 1) { T(0, -1, 0, 1, () => fang(1)) } else { S('M-4.4 -1.6H4.4L5.6 4L0 10.6L-5.6 4Z', STONE[h % STONE.length], 1.3); F('M-4.4 -1.6H0L-5.6 4Z', '#fff6e8'); L('M-5.6 4H5.6M0 -1.6V10.6', K, .7) } if (f.gem) gem(0, -3.4, 1.9) }
+    if (byT && it.q === 1 && t >= 10) gmark(t);      /* 十档以上的绿装按档次添一样记号（卯） */
   }
   /* —— 有名字的装备：一件一张。写法：(it) => { ... }，里面可以先 gen(it, { m 配色, L 讲究到几档, alt 形状, gem 嵌不嵌星骸, v 武器 / 戒指的样子 }) 打底，再添这一件独有的东西 —— */
   const WOLF = ['#8a8a8e', '#b4b4b8', '#5e5e64', '#e8e0d0'], APE = ['#4a342c', '#6a4c40', '#30201a', '#efe6d3'], CRY = ['#5a64b8', '#8a96e0', '#3c4488', '#b4ecff'], STN = ['#63616f', '#8c8a98', '#413f4c', '#dcae4c'];
@@ -9588,6 +10213,101 @@ const ICO = (() => {
     r0_trk: it => { pglow(); cord(FEI.strawD); c.save(); c.globalAlpha *= .75; LL('M2 -2Q6 -6 3.6 -9.6Q7.6 -8 7 -4', FEI.grn, 1); c.restore(); glow(4, -6, 5, '150,240,90', .5);
       const d = 'M-3.6 -3.4H3.6L4.6 2Q6.4 6.4 7.2 9.4H-7.2Q-6.4 6.4 -4.6 2Z'; S(d, FEI.bone, 0); F('M0 -3.4H3.6L4.6 2Q6.4 6.4 7.2 9.4H0Z', FEI.boneD); S(d, null, 1.2); S('M-7.6 8.6H7.6V10.6H-7.6Z', FEI.boneD, 1); L('M-4 1H4', RC.gilt, 1.1);
       for (const x of [-3, -1, 1, 3]) LL('M' + x + ' 10.4L' + (x * 1.3) + ' 12.6', FEI.straw, .8); E(0, 10.6, 1.4, 1.1, FEI.grnD, .8); vgem(0, -1, 1.1) },      // 枯泉之铃：骨白牛铃，里面一撮枯草，冒一缕疫绿的烟
+  });
+  /* ================= 蓝装逐件的图标、高档绿装的记号（帮手「卯」第二轮，2026-12-15） =================
+     跟身上（29b_wear.js「蓝装逐件、高档绿装」一段）一套颜色、一套标志物。蓝装背后一团蓝光、嵌一粒青蓝星骸（gem），比紫装素一档。
+     十档以上的绿装：gen() 画完再按档次添一样（十 霜点、十一 银钉、十二 白羽、十三 青绿鬼火、十四 星晶），越高越多。 */
+  const bglow = () => glow(0, 0, 13.6, '74,138,232', .32);
+  const bm = (c1, c2, c3) => [c1, mix(c1, 1.25), c2, c3];      // 身上的 [主, 暗, 饰] → 图标的 [主, 亮, 暗, 边]
+  const iflame = (x, y, k, col, core) => T(x, y, 0, k, () => { S('M0 -6C2.4 -3 3.4 -1 3 1.6C2.6 3.4 1.4 4 0 4C-1.8 4 -3 3 -3 1.2C-3 -.6 -2 -1.6 -1.4 -3C-.8 -1.8 -.4 -2 -.4 -2.6C-.4 -3.8 -.4 -5 0 -6Z', col || '#ff8a3a', 1 / k); F('M.2 -2.4C1.4 -1.2 2 0 1.6 1.4C1.2 2.6 -.6 2.6 -1.2 1.6C-1.8 .6 -.8 -.8 .2 -2.4Z', core || '#ffe08a') });
+  const isnake = (x, y, a, l, col) => T(x, y, a, 1, () => { LL('M0 0Q-1.6 ' + -l * .5 + ' 0 ' + -l, col, 1.6); S('M-1.6 ' + (-l + .4) + 'L-1.3 ' + (-l - 1.6) + 'L0 ' + (-l - 3) + 'L1.3 ' + (-l - 1.6) + 'L1.6 ' + (-l + .4) + 'Z', col, .8); E(0, -l - 1.3, .5, .5, '#fff8e0', 0) });
+  const ihorn = (l, w, bend, col) => { S('M' + -w + ' 0Q' + (-w * .9 + bend * .3) + ' ' + -l * .6 + ' ' + bend + ' ' + -l + 'Q' + (w * .7 + bend * .5) + ' ' + -l * .5 + ' ' + w + ' 0Z', col || '#f2ecdc', 1); for (const k of [.2, .42, .64]) L('M' + (-w * (1 - k) + bend * k * k) + ' ' + -l * k + 'L' + (w * (1 - k) + bend * k * k) + ' ' + (-l * k - .5), 'rgba(90,70,40,.45)', .6) };
+  const ifox = (x, y, k, col) => T(x, y, 0, k, () => { const w = .8; S('M0 0C2 -2.6 5 -2.4 6.6 0C5 1 3 2.2 0 1Z', col || '#f4f0e6', w); F('M5 -1.2C5.8 -.8 6.4 -.4 6.6 0C5.8 .5 5.2 .8 4.6 1Z', '#7ae8c8') });
+  const ipincer = (x, y, a, k, col) => T(x, y, a, k, () => { S('M0 -1.6Q4 -4.4 8 -1.2L4.2 -.2Q5.6 .8 6.6 2.6Q3.2 2.8 0 1.6Z', col, 1 / k); L('M1.4 -1Q4 -3 6.8 -1.4', 'rgba(255,255,255,.35)', .7 / k) });
+  const izig = (d, col) => { L(d, K, 2.4); L(d, col, 1.1) };
+  /* 十档以上的绿装：按档次添的那一样 */
+  function gmark(t) {
+    const G = Math.max(1, Math.min(5, t - 9));
+    for (const [x, y, r] of [[-8, -8, 1.4], [8.4, 7.4, 1.1], [7.6, -9, 1]].slice(0, 1 + Math.min(2, G))) star4(x, y, r, '#eaf8ff');
+    if (G >= 2) for (const [x, y] of [[-8.6, 3], [8.6, 3]]) E(x, y, .9, .9, '#dfe4ec', .7);
+    if (G >= 3) T(-9.2, 9.6, -.5, 1, () => ifeather(7, 1.6, '#f4f6f8', '#9cc4e4'));
+    if (G >= 4) { glow(8.6, -8.2, 5, '110,240,200', .7); T(8.6, -5.4, .2, .7, () => S('M-2 4Q-2.6 0 .4 -5Q1.4 -1 2 4Z', '#7ae8d0', 1.1)) }
+    if (G >= 5) { glow(0, -10.6, 5, '200,230,255', .8); S('M0 -14L.8 -11.4L3.4 -10.6L.8 -9.8L0 -7.2L-.8 -9.8L-3.4 -10.6L-.8 -11.4Z', '#e8f6ff', .8) }
+  }
+  Object.assign(ITEM_ART, {
+    /* —— 凶水泽 · 毕方（青羽红斑的独足火鸟） —— */
+    e1_hands: it => { bglow(); gen(it, { m: bm('#2f9a8e', '#1e6a62', '#e0452e'), L: 3, alt: 0, gem: 0 }); for (const [x, a] of [[-6.4, -.7], [-3.8, -.35]]) T(x, 8.6, a + PI, 1, () => ifeather(6.4, 1.5, '#2f9a8e', '#e0452e')); iflame(.8, -.6, .62, '#ff8a3a'); gem(3.4, 6.4, 1.6) },      // 毕方翎手套：青布手套，袖口插两根青羽红梢，手背绣一团火
+    e1_feet: it => { bglow(); gen(it, { m: bm('#2a7a70', '#1a524c', '#e0452e'), L: 3, alt: 1, gem: 0 }); for (const [x, y, a] of [[9.2, 8.6, 2], [11, 7.2, 1.7], [11.8, 4.8, 1.4]]) T(x, y, a, 1, () => iclaw(3, '#2a2018')); T(-6.6, -4, -.8, 1, () => ifeather(7, 1.6, '#2f9a8e', '#e0452e')); gem(-1.6, -6, 1.6) },      // 独足皮靴：青皮靴，靴头三只鸟爪，脚腕插一根青羽
+    e1_legs: it => { bglow(); gen(it, { m: bm('#4a4440', '#2c2826', '#ff8a3a'), L: 3, alt: 0, gem: 0 }); glow(-4, -1, 6, '255,140,60', .5); glow(5, 2, 6, '255,140,60', .5); for (const d of ['M-6.6 -6L-4.4 -2.4L-6 0L-4.6 3.4', 'M5.4 -4.6L4 -1L6 1.6L4.6 4.4']) L(d, '#ff8a3a', 1); iflame(-6.4, 9.6, .55, '#ff8a3a'); iflame(6.6, 9.6, .55, '#ff8a3a'); gem(0, -8.6, 1.5) },      // 焚林腿甲：焦黑的板甲，甲面裂开透着余烬，脚下起火
+    e1_feet2: it => { bglow(); gen(it, { m: bm('#3a3230', '#241e1c', '#e8642e'), L: 2, alt: 1, gem: 0 }); glow(-5, -13, 5, '255,140,60', .7); for (const [x, a] of [[-6, -.5], [-2.4, -.1]]) T(x, -7.6, a, 1, () => ifeather(7.4, 2, '#6a5a52', '#ff8a3a')); E(-6.4, -14.4, .7, .7, '#ffd870', 0); gem(3, 2, 1.4) },      // 焦羽布鞋：黑褐布鞋，脚腕插两根烧焦的羽毛、梢上带着火
+    e1_hands2: it => { bglow(); gen(it, { m: bm('#2f8a80', '#1e5c56', '#e0452e'), L: 3, alt: 1, gem: 0 }); S('M-6 -4.6L8.4 -1.6L-6 1.4Z', '#e0452e', 1.1); F('M-5.6 -4L6.6 -1.8L-1 -1.6Z', '#ff8a6a'); E(-3, -2.2, .7, .7, '#1a1614', 0); gem(0, 6.4, 1.6) },      // 啄火护手：青皮护手，拳面一只朱红的鸟喙
+    e1_feet3: it => { bglow(); gen(it, { m: bm('#5a5450', '#38322e', '#ff7a2a'), L: 4, alt: 0, gem: 0 }); glow(1.6, 8, 8, '255,120,40', .7); L('M-6.6 8.2H11', '#ff8a3a', 1.6); E(9.6, 4.6, 2, 1.6, '#e0452e', .8); gem(-1.6, -6, 1.6) },      // 踏烬战靴：鞋底一线烧红的余烬，靴头烧得发红
+    e1_ring: it => { bglow(); gen(it, { metal: ['#c8a04a', '#f0d080', '#8a6a2a'], stone: '#e0452e', alt: 1, gem: 0, v: 3 }); glow(0, -6, 6, '255,120,40', .7); iflame(0, -7.4, .5, '#ff8a3a') },      // 火引指环：金环上一枚朱红的火引印，冒一点火苗
+    /* —— 凶水泽 · 钦䲹与鼓（黑羽黄斑的大鹗） —— */
+    e2_legs: it => { bglow(); gen(it, { m: bm('#2a2630', '#18161c', '#e8b83a'), L: 3, alt: 1, gem: 0 }); for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) T(sx * (3.6 + i * 1.4), -4 + i * 2.6, sx * (1.2 + i * .25), 1, () => ifeather(5 - i * .6, 1.3, '#e8b83a')); gem(0, -8.6, 1.5) },      // 鼓翼长裤：黑裤，两边绣一对黄羽的翅膀
+    e2_chest: it => { bglow(); gen(it, { m: bm('#2e2a30', '#1a181c', '#e8b83a'), L: 3, alt: 1, gem: 0 }); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) arc(-4.4 + i * 2.8 + (j % 2) * 1.4, -4.4 + j * 2.8, 1.3, .2, PI - .2, j % 2 ? '#e8b83a' : '#5a5060', .9); for (const sx of [-1, 1]) T(sx * 8.6, -7, sx * 1.9, 1, () => ifeather(5.4, 1.5, sx < 0 ? '#2a2630' : '#e8b83a', '#e8b83a')); gem(0, 7, 1.5) },      // 钦䲹羽甲：黑皮甲上一层层鳞一样叠的羽，黄羽一排隔一排
+    e2_hands: it => { bglow(); gen(it, { m: bm('#4a4650', '#2e2c34', '#e8b83a'), L: 4, alt: 0, gem: 0 }); for (const [x, y] of [[-3.1, -9.2], [-.4, -10.4], [2.2, -9.8], [4.8, -7.8]]) T(x, y, 0, 1, () => iclaw(3.4, '#e8b83a')); gem(.6, 1.6, 1.6) },      // 大鹗爪甲：铁手甲的指尖是黄爪
+    e2_chest2: it => { bglow(); gen(it, { m: bm('#2a2630', '#18161c', '#e8b83a'), L: 3, alt: 0, gem: 0 }); for (let i = 0; i < 7; i++) T(-7.2 + i * 2.4, -6, PI + (i - 3) * .08, 1, () => ifeather(5.4 + (i % 2), 1.5, i % 2 ? '#e8b83a' : '#3a3440', i % 2 ? null : '#e8b83a')); gem(0, 4, 1.5) },      // 钟山羽袍：黑袍，领下一圈黄黑相间的羽披
+    e2_legs2: it => { bglow(); gen(it, { m: bm('#3a3036', '#221c20', '#e8b83a'), L: 3, alt: 0, gem: 0 }); for (let i = 0; i < 5; i++) T(-6.4 + i * 3.2, -6.6, PI + (i - 2) * .1, 1, () => ifeather(6, 1.5, i % 2 ? '#e8b83a' : '#c83a2a')); gem(0, -8.6, 1.4) },      // 鵕羽皮裤：腰下一圈黄红相间的鵕羽
+    e2_chest3: it => { bglow(); gen(it, { m: bm('#5a5866', '#3a3844', '#e8b83a'), L: 4, alt: 0, gem: 0 }); for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) T(sx * 1.4, -1, sx * (1.05 + i * .3), 1, () => ifeather(6.6 - i * .8, 1.4, i % 2 ? '#c8962a' : '#e8b83a')); E(0, -1, 1.8, 2, '#2a2630', .8); gem(0, -1, 1.3) },      // 崖风胸甲：胸口一只展翅的金鹗
+    e2_trk: it => { bglow(); cord('#5a4a3a'); T(-1, -2, PI + .22, 1, () => ifeather(13, 2.8, '#4a4458', '#e8b83a')); T(1, -2, PI - .22, 1, () => ifeather(13, 2.8, '#e8b83a', '#fff0b0')); S('M-2.6 -3.4H2.6V-.4H-2.6Z', '#c8322a', .9); L('M-2.6 -1.9H2.6', '#f2c452', .6); gem(0, -6.6, 1.4) },      // 同命双羽：一黑一黄两根翎羽拴在一起，拆不开
+    /* —— 凶水泽 · 九婴（九个头，一半吐水一半吐火）：身上已经有单独画法，这里补图标 —— */
+    e3_staff: it => { bglow(); T(-6.4, 8, .6, 1.08, () => { LL('M0 6V-8', '#2a4a5a', 1.8); S('M-2.6 -8H2.6L2 -9.8H-2Z', GOLD, .9); isnake(0, -9, -.6, 5.6, '#3f8ad8'); isnake(0, -9, .6, 5.6, '#e8552e'); isnake(0, -9, 0, 7.6, '#9fc8f0'); E(0, 6.6, 1.4, 1.4, GOLD, .9) }) },      // 九婴首杖：杖头三颗蛇头，水蓝、火红、浅蓝
+    e3_bow: it => { bglow(); T(-1.6, 0, -.2, 1.16, () => { c.beginPath(); c.moveTo(-3, -10.4); c.quadraticCurveTo(7, -5, 2.6, 0); c.quadraticCurveTo(7, 5, -3, 10.4); c.strokeStyle = K; c.lineWidth = 3.8; c.stroke(); c.strokeStyle = tone('#2f5a9a'); c.lineWidth = 2.2; c.stroke(); L('M-3 -10.4V10.4', '#dff4ff', .8); S('M1.4 -2H3.8V2H1.4Z', GOLD, .8); iflame(-5, -11.6, .36, '#e8552e'); S('M-5 9.6Q-6.6 12 -5 13.4Q-3.4 12 -5 9.6Z', '#9fd8ff', .7); for (const y of [-6, -2.6, 2.6, 6]) arc(5, y, 1.2, PI * .9, PI * 1.9, '#dff4ff', .7) }); gem(1.2, 0, 1.6) },      // 凶水长弓：深蓝长弓，一头梢上吐火、一头滴水，弓臂一圈圈水纹
+    e3_dagger: it => { bglow(); for (const [x, a, col, core] of [[5.6, -.75, '#3f8ad8', '#dff4ff'], [-5.6, .75, '#e8552e', '#ffd870']]) T(x, 7.6, a, 1.08, () => { S('M-1.6 0Q-3.4 -4 -1 -7Q-2.4 -10 .6 -13.6Q1 -10 2.4 -7.6Q2.6 -3.6 1.6 0Z', col, 1); F('M-.4 -.8Q-1 -4 .2 -8Q1 -4 .6 -.8Z', core); S('M-3 0H3V1.6H-3Z', GOLD, .9); S('M-.9 1.6H.9V4.6H-.9Z', x > 0 ? '#22364e' : '#4e2222', .9) }); gem(0, 5.6, 1.4) },      // 水火双匕：一把水蓝一把火红，刃像水波火舌
+    e3_sword: it => { T(-6.2, 7.4, .78, 1.1, () => { bglow(); F('M-2.2 0V-13.6L0 -17.6V0Z', '#3f8ad8'); F('M0 0V-17.6L2.2 -13.6V0Z', '#e8552e'); S('M-2.2 0V-13.6L0 -17.6L2.2 -13.6V0Z', null, 1.1); L('M0 -1V-15', '#fff6e0', .7); for (const sx of [-1, 1]) T(sx * 1.2, -.4, sx * 1.2, 1, () => isnake(0, 0, 0, 3.4, sx < 0 ? '#3f8ad8' : '#e8552e')); S('M-1.1 .6H1.1V4.4H-1.1Z', '#2a3a4a', 1); E(0, 5.4, 1.4, 1.4, GOLD, 1) }) },      // 九首之刃：刃一半水蓝一半火红，护手两颗蛇头
+    e3_mace: it => { bglow(); T(-6, 7.6, .78, 1.1, () => { LL('M0 6V-8', '#2a3a4a', 1.7); const d = 'M-6 -15.6H6V-7.4H-6Z'; S(d, '#244e82', 0); F('M0 -15.6H6V-7.4H0Z', '#16345a'); S(d, null); L('M-6 -15.6H6M-6 -7.4H6', GOLD, 1.3); L('M-5.4 -11Q-3.6 -13 -1.8 -11Q0 -9 1.8 -11Q3.6 -13 5.4 -11', '#dff4ff', .9); S('M-1.8 -14.6H1.8V-12.2H-1.8Z', GOLD, .7); E(0, 6.8, 1.6, 1.6, GOLD, 1) }); gem(4.6, -6, 1.5) },      // 镇水战槌：深蓝的方槌头，金箍、一道白水纹、一枚金印
+    e3_head: it => { bglow(); gen(it, { L: 4, alt: 0, gem: 0 }); isnake(-2.6, -9, -.6, 3.6, '#3f8ad8'); isnake(2.6, -9, .6, 3.6, '#e8552e'); isnake(0, -10, 0, 4.6, '#e8552e'); L('M3.6 10C5.4 6 5.6 2 4.4 -1C3.4 -3.6 1.6 -4.6 0 -4.6', '#e8552e', 1.6); L('M0 -4.6C-1.6 -4.6 -3.4 -3.6 -4.4 -1C-5.6 2 -5.4 6 -3.6 10', '#3f8ad8', 1.6); gem(0, -6.4, 1.6) },      // 婴啼兜帽：兜帽顶上探出三只小蛇头，帽沿一半水蓝一半火红
+    e3_head2: it => { bglow(); gen(it, { L: 4, alt: 0, gem: 0 }); S('M-6 -8Q-4 -12.6 1.4 -12Q1.6 -10.4 4.4 -10.2Q4.2 -8.4 6.4 -7.6L3 -6Z', '#6aa8e8', 1); L('M-3 -8.6L-1.6 -11.6M0 -8.4L.6 -11.2M2.6 -7.6L3.4 -9.6', '#2a5a8a', .7); for (let j = 0; j < 2; j++) for (let i = -2; i < 3; i++) arc(i * 3 + (j % 2) * 1.5, -6 + j * 2.4, 1.4, .2, PI - .2, 'rgba(0,0,0,.35)', .7); gem(0, 2, 1.7); E(-6.2, 2, 1, 1, '#e8552e', .6) },      // 凶泽皮盔：鱼鳞纹的皮盔，顶上一道水青的鳍
+    e3_head3: it => { bglow(); gen(it, { L: 4, alt: 1, gem: 0 }); isnake(-3, -9, -.7, 4.4, '#3f8ad8'); isnake(3, -9, .7, 4.4, '#e8552e'); isnake(0, -10, 0, 5.6, '#9fc8f0'); L('M-9.4 -1.6H9.4', '#e8552e', 1.6); gem(0, -5, 1.6) },      // 九首头盔：盔顶昂着三颗蛇头，眉沿一道朱红
+    /* —— 青岚泽 · 白蓑的角（一身白长毛的独角兽）、三只精英掉的 —— */
+    b_m9_staff: it => { bglow(); T(-6.4, 8, .6, 1.08, () => { LL('M0 6V-8', '#7a5230', 1.8); T(0, -8, .1, 1, () => ihorn(10, 2.2, 3.4)); fur(-3, 3, -7.6, '#f2ecdc', 4); L('M-1.4 -4H1.4', '#c8321f', 1.1); E(0, 6.6, 1.4, 1.4, '#b8a888', .9) }); gem(5.6, -6, 1.5) },      // 白蓑角杖：杖头一支带棱的白角，根上一圈白长毛
+    b_m9_bow: it => { bglow(); gen(it, { v: 1, L: 3, gem: 0 }); T(-1.6, 0, -.2, 1.16, () => { for (const sg of [-1, 1]) T(-2.4, sg * 8.6, sg < 0 ? -.5 : PI + .5, .62, () => ihorn(8, 2, sg < 0 ? -2 : 2)); fur(1.4, 4.2, 2.6, '#f2ecdc', 3) }); gem(1.4, 0, 1.4) },      // 白蓑筋弓：弓梢两支白角，握把一撮白毛
+    b_m9_dagger: it => { bglow(); for (const [x, a] of [[5, -.7], [-5, .7]]) T(x, 7.6, a, 1, () => { ihorn(12, 2, 2.6); fur(-2.6, 2.6, .6, '#f2ecdc', 3); S('M-.9 .6H.9V4H-.9Z', '#4a3226', .9) }); gem(0, 5.6, 1.4) },      // 白蓑双角：两支削尖的白角当匕首
+    b_m9_sword: it => { bglow(); T(-6.2, 7.4, .78, 1.1, () => { ihorn(17, 2.4, 3.4); fur(-4.4, 4.4, -.6, '#f2ecdc', 5); S('M-4.4 -.8H4.4L3.6 1.2H-3.6Z', '#b8a888', 1); S('M-1 1.2H1V4.8H-1Z', '#4a3226', 1); E(0, 5.6, 1.3, 1.3, '#b8a888', .9) }); gem(5.6, -6, 1.4) },      // 白蓑角刃：一整支长白角磨成的刃，护手一圈白毛
+    b_m9_mace: it => { bglow(); T(-6, 7.6, .78, 1.1, () => { LL('M0 6V-7', '#7a5230', 1.7); T(1.2, -7.6, .75, 1, () => ihorn(9.6, 2.6, 3.4)); T(-1.2, -7.6, -.75, 1, () => ihorn(8, 2.4, -3)); E(0, -7.6, 2.6, 2.2, '#b8a888', 1); fur(-3.6, 3.6, -7.4, '#f2ecdc', 4); E(0, 6.8, 1.5, 1.5, '#b8a888', .9) }); gem(5, -6, 1.4) },      // 白蓑角槌：槌头一大一小两支白角
+    b_panmu: it => { bglow(); S('M-6 -6L0 -9.4L6 -6L6.6 2L0 6.4L-6.6 2Z', '#6a7a4a', 1.3); F('M0 -9.4L6 -6L6.6 2L0 6.4Z', '#4e5c36'); S('M-3 -3.6L0 -5.2L3 -3.6L3.2 .6L0 2.6L-3.2 .6Z', '#8a9a5a', 1); for (const d of ['M-6 -6L-3 -3.6M6 -6L3 -3.6M0 -9.4V-5.2M6.6 2L3.2 .6M-6.6 2L-3.2 .6M0 6.4V2.6']) L(d, K, .8); L('M-4.6 -1C-2 -1.6 1 0 4 -.4', '#c8b080', .6); L('M1 -8L-.6 -4.4L.8 -1L-1 3', '#1a1614', 1.2); gem(0, 8.6, 1.3) },      // 判木的背甲片：一片旋龟的背甲，纹路像木头，正中裂了一道
+    b_baisuo: it => { bglow(); arc(0, 3, 6, 0, TAU, K, 6); arc(0, 3, 6, 0, TAU, '#f2ecdc', 3.6); for (let i = 0; i < 10; i++) { const a = i * TAU / 10; L('M' + Math.cos(a) * 4.6 + ' ' + (3 + Math.sin(a) * 4.6) + 'L' + Math.cos(a) * 7.4 + ' ' + (3 + Math.sin(a) * 7.4), 'rgba(90,70,40,.5)', .7) } fur(-4, 4, -3.4, '#f2ecdc', 4); gem(0, -6, 1.5) },      // 白蓑的角环：从断角上锯下来的一圈白角，一撮白毛
+    b_zhenyuan: it => { bglow(); S('M-6 6Q-7.6 1 -4 -1L-2.4 1Q-4 3 -3 6Z', '#4a6a5a', 1); S('M6 6Q7.6 1 4 -1L2.4 1Q4 3 3 6Z', '#4a6a5a', 1); glow(0, -1, 9, '120,210,220', .6); E(0, -1, 5.4, 5.4, '#4aa8b8', 1.2); E(-1.6, -2.6, 2, 1.6, '#c8f4f8', 0); for (const [x, y] of [[3.6, 4.6], [-2.6, 6.6], [1.2, 8.8]]) S('M' + x + ' ' + (y - 1.6) + 'Q' + (x + 1.2) + ' ' + y + ' ' + x + ' ' + (y + 1) + 'Q' + (x - 1.2) + ' ' + y + ' ' + x + ' ' + (y - 1.6) + 'Z', '#9fe4f4', .6) },      // 镇渊的龙珠：一颗青碧的珠子，离了水还往下滴水
+    /* —— 黑水玄宫 · 蛊雕、九尾狐、窫窳 —— */
+    x1_head: it => { bglow(); for (const [x, a] of [[-6.6, PI + .5], [-5, PI + .3]]) T(x, 1, a, 1, () => ifeather(9, 1.8, '#4a3628', '#e8dcc0')); gen(it, { m: bm('#4a3628', '#2e2018', '#8a6a4a'), L: 2, alt: 0, gem: 0 }); for (let j = 0; j < 3; j++) for (let i = -2; i < 3; i++) arc(i * 3 + (j % 2) * 1.5, -7.6 + j * 2.4, 1.3, .2, PI - .2, j % 2 ? 'rgba(232,220,192,.5)' : 'rgba(0,0,0,.4)', .7); T(1, -8.4, .2, 1, () => { S('M-1.2 0Q-1 -4 2 -6.4Q.4 -3.4 1.2 0Z', '#e8dcc0', .9); F('M1 -5Q1.6 -5.8 2 -6.4Q1.6 -5.4 1.4 -4.4Z', GOLD) }); gem(-1, 2, 1.5) },      // 蛊雕翎帽：黑褐翎羽编的软帽，额前一支弯短角、角尖包金，帽檐后垂两根长翎
+    x1_feet: it => { bglow(); gen(it, { m: bm('#1e3a40', '#12262a', '#d8ccb0'), L: 3, alt: 1, gem: 0 }); for (let i = 0; i < 4; i++) T(-6.6, -8 + i * 2.6, -PI / 2 - .3, .9, () => iclaw(3.4, '#d8ccb0')); gem(1, -3, 1.5) },      // 啼渊皮靴：青黑兽皮靴，靴筒后沿一排雕爪、爪尖朝后
+    x1_hands: it => { bglow(); gen(it, { m: bm('#5a5a60', '#3a3a40', '#c08a40'), L: 3, alt: 1, gem: 0 }); for (const [x, y] of [[-3.1, -9.2], [-.4, -10.4], [2.2, -9.8], [4.8, -7.8]]) T(x, y, .1, 1, () => iclaw(3.2, '#2a2a30')); S('M-4 -2L4 -2.6L4.6 2.6L-3.6 3Z', '#c08a40', 1); for (const x of [-2, 0, 2]) L('M' + x + ' -1.6L' + (x + 1) + ' 2', '#1e1a1c', .8); T(6.6, 4, .9, 1, () => ihorn(5, 1.2, 1, '#e8dcc0')); gem(-6.4, 7, 1.3) },      // 独角雕爪甲：指尖弯钩雕爪，手背一片黑羽纹铜甲，护腕翘一支短角
+    x2_chest: it => { bglow(); gen(it, { m: bm('#3a8a8a', '#26605e', '#f4f0e6'), L: 3, alt: 0, gem: 0 }); for (const [x, a] of [[-5, 2.2], [5, .94]]) T(x, 7.4, a, .78, () => { S('M0 -1.6C3 -3 7 -2.6 9 0C7 2.6 3 3 0 1.6Z', '#f4f0e6', 1); F('M6.4 -2C7.8 -1.4 8.8 -.6 9 0C8.6 .8 7.6 1.6 6.4 2Z', '#9a6a3a') }); fur(-4.4, 4.4, -8.6, '#f4f0e6', 5); for (const x of [-5.4, 0, 5.4]) iflame(x, 9.4, .42, '#7ae8c8', '#e8fff6'); gem(0, 3.6, 1.4) },      // 青丘狐裘：青绿长袍、月白狐毛领，后摆裁成狐尾，下摆一圈青绿狐火
+    x2_legs: it => { bglow(); T(7, -8.6, .9, 1, () => { S('M0 -1.6C3 -3 7 -2.6 9 0C7 2.6 3 3 0 1.6Z', '#c8784a', 1); F('M6.4 -2C7.8 -1.4 8.8 -.6 9 0C8.6 .8 7.6 1.6 6.4 2Z', '#f4f0e6') }); gen(it, { m: bm('#8a3a26', '#5c2418', '#7ae8c8'), L: 3, alt: 0, gem: 0 }); for (const sx of [-1, 1]) for (const y of [-2, 4]) iflame(sx * 7.6, y, .36, '#7ae8c8', '#e8fff6'); gem(0, -8.6, 1.4) },      // 九尾皮裤：赤褐皮裤，两腿外侧一溜青绿狐火，腰后一截白尖狐尾
+    x2_chest2: it => { bglow(); for (const sx of [-1, 1]) { S('M' + sx * 6 + ' -7L' + sx * 9.6 + ' -13L' + sx * 11 + ' -6Z', '#d4dce4', 1); F('M' + sx * 7.4 + ' -7.4L' + sx * 9.4 + ' -11L' + sx * 10 + ' -7.4Z', '#f0b0a0') } gen(it, { m: bm('#d4dce4', '#9aa6b4', '#e8442e'), L: 3, alt: 1, gem: 0 }); S('M-4.4 -3L-2.6 -6L-1 -2.6H1L2.6 -6L4.4 -3L3.4 1.6L0 4.6L-3.4 1.6Z', '#9aa6b4', .9); for (const sx of [-1, 1]) { L('M' + sx * .8 + ' -.8Q' + sx * 2 + ' -1.6 ' + sx * 3 + ' -1', K, .9); L('M' + sx * 3 + ' -1L' + sx * 3.6 + ' -1.6', '#e8442e', 1.1) } E(0, 3, .7, .5, K, 0) },      // 狐面胸甲：银白板甲，胸口錾一张半闭眼的狐脸、眼角一抹朱红，两边肩甲翘一对狐耳
+    x3_legs: it => { bglow(); gen(it, { m: bm('#1e4a52', '#123238', '#bfe8f0'), L: 3, alt: 1, gem: 0 }); for (const [x, y] of [[-6, 3], [-4, 6], [5, 2], [6.6, 6], [4, 8.4], [-6.6, 8.4]]) S('M' + x + ' ' + (y - 1.6) + 'Q' + (x + 1.1) + ' ' + y + ' ' + x + ' ' + (y + .9) + 'Q' + (x - 1.1) + ' ' + y + ' ' + x + ' ' + (y - 1.6) + 'Z', '#bfe8f0', .5); L('M-6 -6L-5 2', 'rgba(255,255,255,.35)', 1.4); S('M3.4 -6.4L5.4 -5.8L4.6 -3.6L2.8 -4.2Z', '#4a8a7a', .7); gem(0, -8.6, 1.4) },      // 弱水长裤：深青泛水光，裤脚一圈往下坠的水珠，一片龙鳞
+    x3_head: it => { bglow(); fur(-9.6, -6, -2, '#1a1614', 4); for (const [x, a] of [[-3.6, -.5], [0, -.2]]) T(x, -8, a, 1, () => ihorn(5, 1.2, -1.6, '#f4ecd8')); const d = 'M-8.6 6C-9.6 -4 -6 -10 0 -10C5 -10 8 -6 8.6 -2L11 -1L9 1.4L-5 1.4L-5.4 6Z'; S(d, '#c8402a', 0); F('M0 -10C5 -10 8 -6 8.6 -2L11 -1L9 1.4L1 1.4C5 -2 5 -7 0 -10Z', '#8a2418'); S(d, null, 1.2); for (const x of [5.4, 7.2, 9]) F('M' + (x - .5) + ' 1.4L' + x + ' 3L' + (x + .5) + ' 1.4Z', '#f4ecd8'); E(3, -5, 1.4, 1, '#f2c452', .7); E(3.2, -5, .4, .8, K, 0); S('M-1.6 -10.6H1.4V-8.4H-1.6Z', '#e8dcc0', .7); L('M-.2 -10.4V-8.6', '#c8322a', .7); LL('M10.4 1Q12 5 10 10', '#f4ecd8', .9); LL('M9 1.2Q10.2 5 8.4 9.4', '#f4ecd8', .9); gem(-5.4, 3, 1.4) },      // 窫窳龙首盔：朱红硬皮盔做成龙首：短角、黑鬃、白须，盔顶钉骨符
+    x3_feet: it => { bglow(); gen(it, { m: bm('#7a6a3a', '#4e4426', '#c8322a'), L: 4, alt: 0, gem: 0 }); T(-7.6, -4.6, 0, 1, () => { LL('M1.4 -3L0 0', '#3a2a1a', .7); S('M-2 0Q-2.4 4.4 0 4.8Q2.4 4.4 2 0Z', '#d8c8a0', .9); S('M-1.4 -.8H1.4V.6H-1.4Z', '#c8322a', .7) }); E(9.4, 4.6, 2.2, 1.6, '#b89a5a', .8); L('M-6 7.6H10', '#c8322a', .8); gem(-1, -7, 1.4) },      // 不死药战靴：青铜包头，靴侧挂一只朱砂封口的小药罐，鞋底刻符
+    x3_ring: it => { bglow(); arc(0, 3, 6, 0, TAU, K, 5.8); arc(0, 3, 6, 0, TAU, '#8a7a3a', 3.2); arc(0, 3, 6.8, PI * .9, PI * 1.6, '#c8b070', 1.1); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + .3; E(Math.cos(a) * 6, 3 + Math.sin(a) * 6, .6, .6, '#5a4a26', 0) } S('M-3 -6H3V-2.4H-3Z', '#8a7a3a', 1.1); F('M-3 -6H0V-2.4H-3Z', '#a8985a'); S('M-1.6 -6V-8.6Q0 -10.6 1.6 -8.6V-7.4', null, 1.6); L('M-1.6 -6V-8.6Q0 -10.6 1.6 -8.6V-7.4', '#a8985a', 1); E(0, -4.2, .6, .8, K, 0); gem(5, -5, 1.3) },      // 贰负之梏：一截青铜脚镣磨成的指环，还留着半个锁扣
+    /* —— 幽都山 · 三只精英 —— */
+    b_baishou: it => { bglow(); cord('#6a6a70'); T(.6, -1, -.2, 1.25, () => { S('M-2.6 -1H2.6C3.6 4 1.6 8.6 -2.6 10.6C-.4 7 -1.4 3 -2.6 -1Z', '#f2ece0', 1); F('M0 -1H2.6C3.6 4 1.6 8.6 -2.6 10.6C.8 7 1 3 0 -1Z', '#cdbf9e') }); S('M-3.2 -3.6H3.2L3.6 -.4H-3.6Z', '#2a2622', 1); for (const [x, y, a] of [[-2.6, 11, .4], [-4, 10, -.3]]) T(x, y, a, .5, () => shard(0, 0, 0, 1, '#2a3a4a', '#121a24')); gem(4.4, 4, 1.3) },      // 白首的虎爪：一只白虎爪，爪尖挂着黑水结的冰
+    b_wulie: it => { bglow(); glow(0, 3, 11, '200,190,170', .25); for (let i = 0; i < 18; i++) { const a = i * TAU / 18; T(Math.cos(a) * 6.4, 3 + Math.sin(a) * 6.4, a + PI / 2 + .35, 1, () => S('M-1.5 .8Q-.6 -2 .6 -3.6Q.8 -1 1.5 .8Z', i % 2 ? '#5a524a' : '#38322c', .7)) } arc(0, 3, 6, 0, TAU, K, 4.4); arc(0, 3, 6, 0, TAU, '#2a2622', 2.8); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + .3; L('M' + Math.cos(a) * 4.9 + ' ' + (3 + Math.sin(a) * 4.9) + 'L' + Math.cos(a + .25) * 7.1 + ' ' + (3 + Math.sin(a + .25) * 7.1), '#f2ece0', .9) } gem(0, -5.4, 1.4) },      // 乌鬣的鬣环：颈上最硬的一撮黑鬣编的环，扎手
+    b_fengjun: it => { bglow(); cord('#8a6a2a'); glow(0, 4, 10, '255,190,80', .6); S('M-6.4 -1Q-7 6 -2 9.6Q4 10.6 6.6 4Q7.6 -1.6 2 -3Q-4 -3.6 -6.4 -1Z', '#e8a030', 1.2); F('M2 -3Q7.6 -1.6 6.6 4Q4 10.6 -2 9.6Q3 6 2 -3Z', '#b87018'); for (const [x, y] of [[-3, 1], [0, 1], [-1.5, 3.6], [1.5, 3.6], [3, 1], [0, 6.2]]) S('M' + (x - 1.2) + ' ' + y + 'L' + (x - .6) + ' ' + (y - 1) + 'H' + (x + .6) + 'L' + (x + 1.2) + ' ' + y + 'L' + (x + .6) + ' ' + (y + 1) + 'H' + (x - .6) + 'Z', null, .6, '#8a5010'); E(-3.4, -.6, 1.6, 1, '#fff0c0', 0); T(5.6, -6, .4, 1, () => { E(0, 0, 1.6, 1.1, '#e8b830', .7); L('M-.6 -1V1M.6 -1V1', K, .6); E(-.6, -1.4, 1, .6, 'rgba(230,245,255,.8)', .5); E(.8, -1.4, 1, .6, 'rgba(230,245,255,.8)', .5) }); gem(-4.6, 7, 1.2) },      // 蜂君的蜜蜡：一块蜂巢纹的蜜蜡，暖烘烘地透着光，边上停一只蜂
+    b_y8_staff: it => { bglow(); T(-6.4, 8, .6, 1.08, () => { LL('M0 6V-8.6', '#e8e0cc', 1.8); for (const y of [3, -1, -5]) L('M-1 ' + y + 'L1 ' + (y + .8), '#2a2622', 1); fur(-3.4, 3.4, -8.4, '#2a2622', 5); S('M-4 -8.6C-4.6 -12 -2.6 -14.6 0 -14.6C3 -14.6 5 -12.4 5.4 -10.6L4.6 -8.4L-2.6 -7.6Z', '#e8e0cc', 1.1); E(-1.4, -11.2, 1.2, 1, '#1a1614', 0); E(2, -11.2, 1, .9, '#1a1614', 0); glow(-1.4, -11.2, 2.6, '255,210,120', .8); for (const x of [1.4, 3.4]) F('M' + (x - .6) + ' -8.4L' + x + ' -5.4L' + (x + .6) + ' -8.4Z', '#fff8e8') }); gem(5.6, -5, 1.4) },      // 乌鬣骨杖：白骨杖身一道道黑纹，杖头一只玄虎头骨，颈下一圈黑鬣
+    b_y8_bow: it => { bglow(); gen(it, { v: 3, L: 3, gem: 0, bl: ['#2a2622', '#141210'] }); T(-1.6, 0, -.2, 1.16, () => { for (const y of [-7.6, -5.2, 5.2, 7.6]) L('M3.4 ' + y + 'L5.8 ' + (y + (y < 0 ? .8 : -.8)), '#f2ece0', 1.1); fur(1.2, 4, 3, '#2a2622', 3) }); gem(1.2, 0, 1.4) },      // 乌鬣筋弓：黑底白纹的弓臂，缠着筋，握把一圈黑鬣
+    b_y8_dagger: it => { bglow(); for (const [x, a] of [[5.4, -.72], [-5.4, .72]]) T(x, 7.6, a, 1.1, () => { S('M-2 0C-2.8 -5 -1.4 -9.6 3 -12.6C1.8 -8.6 2.6 -4 2 0Z', '#f2ece0', 1); F('M0 0C-.4 -5 .6 -9 3 -12.6C1.8 -8.6 2.6 -4 2 0Z', '#cdbf9e'); L('M-2.2 -3L1.8 -2.4M-2.2 -5.4L1.8 -4.8', '#2a2622', 1); fur(-3.2, 3.2, 1.4, '#2a2622', 4); S('M-1 1.6H1V4.8H-1Z', '#2a2622', .9) }); gem(0, 5.6, 1.4) },      // 乌鬣双牙：两颗弯弯的虎牙做刃，牙根一道黑纹，柄裹黑鬣
+    b_y8_sword: it => { bglow(); T(-4.4, 4.4, 0, .82, () => { E(0, 0, 8.6, 9.6, '#2a2622', 1.3); for (const a of [-.6, .4, 1.4, 2.6, 3.6, 4.8]) L('M' + Math.cos(a) * 7.4 + ' ' + Math.sin(a) * 8.4 + 'L' + Math.cos(a) * 3.4 + ' ' + Math.sin(a) * 4, '#f2ece0', 1.3); arc(0, 0, 7.6, 0, TAU, '#c8a050', 1); E(0, 0, 2, 2.2, '#c8a050', .8) }); T(-5.4, 8.6, .78, 1.1, () => { for (const y of [-6, -9.4, -12.8]) S('M-1.8 ' + (y + 1.6) + 'Q-4.6 ' + y + ' -4 ' + (y - 2.6) + 'Q-3.4 ' + (y - .4) + ' -1.8 ' + (y - 1) + 'Z', '#f2ece0', .8); const d = 'M-1.8 0V-14L0 -16.6L1.8 -14V0Z'; S(d, '#c8ccd2', 0); F('M0 0V-16.6L1.8 -14V0Z', '#9aa0a8'); S(d, null, 1); L('M-1.6 -4L1.6 -3.4M-1.6 -8L1.6 -7.4M-1.6 -12L1.6 -11.4', '#2a2622', 1); fur(-4, 4, -.4, '#2a2622', 5); S('M-.9 .6H.9V4.4H-.9Z', '#2a2622', .9) }); gem(-5.4, 8.6, 1.2) },      // 乌鬣爪刃：刃背三只倒钩虎爪，刃面黑纹，护手一圈黑鬣；配玄虎皮圆盾
+    b_y8_mace: it => { bglow(); T(-4.4, 4.4, 0, .82, () => { E(0, 0, 8.6, 9.6, '#2a2622', 1.3); for (const a of [-.6, .4, 1.4, 2.6, 3.6, 4.8]) L('M' + Math.cos(a) * 7.4 + ' ' + Math.sin(a) * 8.4 + 'L' + Math.cos(a) * 3.4 + ' ' + Math.sin(a) * 4, '#f2ece0', 1.3); arc(0, 0, 7.6, 0, TAU, '#c8a050', 1) }); T(-4.4, 9.4, .72, 1, () => { LL('M0 6V-8', '#4a3a2a', 1.7); T(0, -12.6, .1, 1, () => { for (const x of [-3.6, 2]) E(x, -4.6, 1.8, 1.6, '#2a2622', .8); S('M-5.4 2.6C-6.4 -3 -2 -4.6 0 -4.6C4 -4.6 6 -2 7.6 -.6V1.4L3.6 3.6C0 5 -4 4.6 -5.4 2.6Z', '#2a2622', 1.1); L('M-4.4 -1.6L-2.2 -.6M-4.6 1L-2 1.4M-.4 -3.6L.4 -1.8', '#f2ece0', .9); E(3, -1.4, .9, .7, '#f2c452', .5); for (const x of [5.4, 6.8]) F('M' + (x - .5) + ' 1.6L' + x + ' 3.4L' + (x + .5) + ' 1.6Z', '#fff8e8') }) }); gem(5.6, -5, 1.3) },      // 乌鬣首槌：槌头一只玄虎的头，黑底白纹、金眼、龇牙；配玄虎皮圆盾
+    /* —— 流波海墟 · 夔、大蟹、鲲 —— */
+    l1_head: it => { bglow(); LL('M-9 -12L-3 -4', '#e8e0cc', 1.6); E(-9.2, -12.2, 1.2, 1.2, '#e8e0cc', .8); S('M-7.6 3V-6Q0 -8 7.6 -6V3Q0 5 -7.6 3Z', '#8a8c88', 0); F('M2 -7.4Q5 -7 7.6 -6V3Q5 4.2 2 4.4Z', '#5c5e5a'); S('M-7.6 3V-6Q0 -8 7.6 -6V3Q0 5 -7.6 3Z', null, 1.2); E(0, -6.6, 7.6, 2.4, '#d8d2c2', 1.1); iswirl(0, -6.6, 1.8, '#c8322a', 1); for (let i = 0; i < 7; i++) { const x = -6.6 + i * 2.2; E(x, 3.4 - (1 - Math.abs(x) / 7.6) * 1.4, .7, .7, '#b8864a', .5) } S('M-9.4 4.6Q0 7.4 9.4 4.6V7.4Q0 10 -9.4 7.4Z', '#5c5e5a', 1); gem(0, -1.4, 1.4) },      // 夔皮鼓冠：苍灰夔皮蒙的圆冠，冠顶像一面小鼓、朱砂画雷纹，一圈铜钉，脑后插一截白骨鼓槌
+    l1_chest: it => { bglow(); gen(it, { m: bm('#1e3038', '#121e24', '#f2c452'), L: 3, alt: 1, gem: 0 }); izig('M-6.6 -6L-3.6 -3.4L-5.6 -.4L-2.4 2.6L-4 6', '#f2c452'); izig('M3.6 -6.6L6.4 -3.6L4 -.6L6.6 2.6', '#f2c452'); fur(-5, 5, -8, '#c8c8c0', 5); S('M-1.6 4.4H1.6V7.4H-1.6Z', '#c8864a', .9); gem(0, -2.6, 1.4) },      // 流波雷纹甲：青黑短甲压着金色折线雷纹，领口灰白兽毛，铜扣
+    l1_hands: it => { bglow(); gen(it, { m: bm('#5a6068', '#3a4048', '#c8864a'), L: 3, alt: 0, gem: 0 }); for (const [x, y] of [[-3.1, -6], [-.4, -7], [2.2, -6.4], [4.8, -4.6]]) E(x, y, 1.1, .8, '#e8dcc0', .6); T(.6, 1.2, 0, 1, () => { S('M-2.4 -1.6Q0 -3.4 2.4 -1.6V.8H-2.4Z', '#c8864a', .8); L('M0 .8V3.4', '#c8864a', 1.2) }); for (const y of [6, 7.4, 8.8]) L('M-6.4 ' + y + 'H6.2', '#c8864a', .6); star4(7.4, 5, 1.6, '#bfe8ff'); gem(-5, 2, 1.2) },      // 雷骨护手：指节嵌兽骨，手背铸一只独足夔，护腕缠铜丝、跳电火
+    l1_feet: it => { bglow(); gen(it, { m: bm('#2a5a78', '#1a3a50', '#c8864a'), L: 3, alt: 1, gem: 0 }); fur(-6.6, 3, -11, '#c8c8c0', 4); arc(-1, -3, 2.4, PI * 1.1, PI * 1.9, '#f4f8fa', .9); arc(2.4, -2.6, 1.8, PI * 1.1, PI * 1.9, '#f4f8fa', .8); L('M-6.6 9.4H11', '#c8864a', 1.6); gem(-2.4, 2, 1.3) },      // 独足踏浪靴：青布高靴绣浪头，靴底包铜，靴口垂灰白牛毛
+    l1_trk: it => { bglow(); cord('#8a6a4a'); S('M-6.6 -2V5Q0 7.6 6.6 5V-2Z', '#8a8c88', 1.2); E(0, -2, 6.6, 2.4, '#d8d2c2', 1.1); iswirl(0, -2, 1.6, '#c8322a', .9); for (const x of [-4.4, -1.4, 1.6, 4.6]) E(x, 5.4 - (1 - Math.abs(x) / 6.6) * 1.2, .6, .6, '#b8864a', .4); LL('M5 -1L10 -7.4', '#e8e0cc', 1.3); E(10.2, -7.6, 1.2, 1.2, '#e8e0cc', .7); star4(-7.6, -6, 1.8, '#bfe8ff'); star4(8, 4, 1.3, '#bfe8ff'); gem(0, 8.8, 1.2) },      // 五百里鼓：巴掌大的夔皮小鼓，拴着一根雷兽骨的小槌，碰一下手心发麻
+    l2_chest: it => { bglow(); for (const sx of [-1, 1]) ipincer(sx * 7.6, -7.6, sx < 0 ? -2.4 : -.7, 1, '#8a2a22'); gen(it, { m: bm('#8a2a22', '#5a1a16', '#d8a050'), L: 3, alt: 1, gem: 0 }); for (let i = 0; i < 6; i++) F('M' + (-6 + i * 2.4 - .7) + ' 10L' + (-6 + i * 2.4) + ' 8.2L' + (-6 + i * 2.4 + .7) + ' 10Z', '#3a1010'); for (const [x, y, r] of [[-4, -2, 1.3], [3.6, 1, 1.1], [-1.4, 4.4, 1]]) { E(x, y, r, r * .8, '#f4ecd8', .6); E(x, y - r * .15, r * .4, r * .3, '#5a4a40', 0) } arc(0, -12, 12, PI * .35, PI * .65, 'rgba(0,0,0,.35)', .8); gem(0, -3.6, 1.3) },      // 千里蟹甲：暗红蟹壳胸甲，壳边一圈锯齿，壳面白藤壶，两边肩甲一对翘起的大螯
+    l2_legs: it => { bglow(); gen(it, { m: bm('#2a7a7a', '#1a5252', '#f4f8fa'), L: 3, alt: 1, gem: 0 }); for (const x of [-6, -3, 3, 6]) arc(x, 6, 1.8, PI * 1.1, PI * 1.9, '#f4f8fa', 1); for (const [x, y] of [[-7.4, 9], [-4, 8.6], [4, 8.6], [7.6, 9]]) { E(x, y + 1, .9, .9, 'rgba(200,240,250,.9)', .5); E(x - .3, y + .7, .3, .3, '#ffffff', 0) } gem(0, -8.6, 1.4) },      // 潮沫长裙：海青长裙，下摆一圈翻卷的白浪、缀透明琉璃珠
+    l2_feet: it => { bglow(); gen(it, { m: bm('#c83a2a', '#8a2418', '#f4c070'), L: 3, alt: 0, gem: 0 }); for (let i = 0; i < 3; i++) LL('M-5.6 ' + (-5 + i * 2.6) + 'Q-8.6 ' + (-4.4 + i * 2.6) + ' -9 ' + (-2.4 + i * 2.6), '#f4c070', 1); ipincer(10.4, 3.4, -.6, .5, '#c83a2a'); gem(0, -6, 1.4) },      // 横行皮靴：朱红短靴，两侧三片蟹腿似的弯甲，靴尖翘成一只小钳子
+    l2_hands: it => { bglow(); ipincer(-6.4, 6, -1.15, 1.9, '#a8302a'); for (const y of [7.6, 9.6]) L('M-6.6 ' + y + 'H2.6', 'rgba(0,0,0,.4)', .8); F('M-1.4 -2L0 -.6L1.4 -2L2.6 -.4', '#f4ecd8'); gem(2, 6, 1.4) },      // 巨螯手甲：手套做成半只蟹螯，虎口一道锯齿，一圈圈壳纹
+    l2_ring: it => { bglow(); arc(0, 4, 5.8, 0, TAU, K, 5.4); arc(0, 4, 5.8, 0, TAU, '#2a2a30', 3); arc(0, 4, 6.6, PI * .9, PI * 1.6, '#5a5a66', 1.1); for (const [x, a] of [[-2.6, -.4], [2.6, .4]]) { LL('M' + x * .6 + ' -1.6L' + x + ' -6.6', '#2a2a30', .9); E(x, -7.6, 1.9, 1.9, '#141418', 1); E(x - .6 + (a > 0 ? 1.2 : 0), -8.2, .6, .6, '#e8eef4', 0) } gem(0, 9.6, 1.1) },      // 蟹眼珠戒：乌黑指环上立着两颗会转的黑珍珠，一颗朝前一颗朝后
+    l3_staff: it => { bglow(); T(-6.4, 8, .6, 1.08, () => { LL('M0 6V-8', '#1e3a6a', 1.8); for (let i = 0; i < 4; i++) E(Math.sin(i * 1.3) * .9, 4 - i * 3.2, .8, .8, '#f4f4f0', .5); glow(0, -13, 7, '120,210,255', .8); for (let i = 0; i <= 6; i++) { const a = -PI / 2 - 1 + i * .34, l = 8 - Math.abs(i - 3) * .6; LL('M0 -8L' + Math.cos(a) * l + ' ' + (-8 + Math.sin(a) * l), '#7fd0ff', .7) } c.beginPath(); for (let i = 0; i <= 6; i++) { const a = -PI / 2 - 1 + i * .34, l = 8 - Math.abs(i - 3) * .6; c.lineTo(Math.cos(a) * l, -8 + Math.sin(a) * l) } c.lineTo(0, -8); c.closePath(); c.fillStyle = tone('rgba(30,70,120,.5)'); c.fill() }) },      // 北冥鲲鳍杖：深蓝长杖，杖头一片张开的大鳍、鳍骨透着幽蓝的光，杖身缠白珠
+    l3_bow: it => { bglow(); T(-1.6, 0, -.2, 1.16, () => { c.beginPath(); c.moveTo(-3, -10.6); c.quadraticCurveTo(7, -5, 2.6, 0); c.quadraticCurveTo(7, 5, -3, 10.6); c.strokeStyle = K; c.lineWidth = 3.8; c.stroke(); c.strokeStyle = tone('#dfe8e4'); c.lineWidth = 2.2; c.stroke(); for (const sg of [-1, 1]) S('M-3 ' + sg * 10.2 + 'L-5.6 ' + sg * 13.4 + 'L-2.8 ' + sg * 12 + 'L-.4 ' + sg * 13.6 + 'Z', '#9ab4b4', .7); glow(-3, 0, 6, '90,184,240', .6); L('M-3 -10.6V10.6', '#5ab8f0', 1.6); L('M-3 -10.6V10.6', '#dff4ff', .6); S('M1.4 -2H3.8V2H1.4Z', '#1a2a3a', .8) }); gem(1.6, 0, 1.3) },      // 归墟长弓：鲲的肋骨弯成的长弓，弓梢雕成鱼尾，弦是一缕拧紧的海水
+    l3_dagger: it => { bglow(); for (const [x, a] of [[5.4, -.72], [-5.4, .72]]) T(x, 7.6, a, 1.08, () => { S('M-1.8 0Q-2.4 -7 .4 -13Q2.4 -7 1.8 0Z', '#f0f4f0', 1); L('M1.4 -.6Q1.8 -6 .6 -12', '#7fd0ff', 1); S('M-2.6 0H2.6L2.2 1.4H-2.2Z', '#c8b080', .8); S('M-1 1.4H1V4.6H-1Z', '#1a1a1e', .9); S('M0 4.6Q-1.8 5.6 -1.2 7Q0 7.6 1.2 7Q1.8 5.6 0 4.6Z', '#f4ece0', .7) }); gem(0, 5.4, 1.3) },      // 鲲齿双匕：两枚鲲牙做的刃、刃口发蓝，柄缠黑鲨皮，柄尾拴小白贝
+    l3_sword: it => { bglow(); T(-4.4, 4.4, 0, .82, () => { E(0, 0, 8.8, 9.8, '#1e3a4a', 1.3); for (let i = 0; i < 4; i++) L('M-5 ' + (-6 + i * 4) + 'Q-2.5 ' + (-8 + i * 4) + ' 0 ' + (-6 + i * 4) + 'Q2.5 ' + (-4 + i * 4) + ' 5 ' + (-6 + i * 4), 'rgba(191,232,255,.7)', .9); arc(0, 0, 7.6, 0, TAU, '#c8b060', 1.1) }); T(-5.4, 8.6, .78, 1.12, () => { const d = 'M-2.2 0V-14.6L2.6 -17.4L2.4 0Z'; F(d, '#d8e4ec'); F('M-2.2 0V-14.6L.2 -15.8Q1.2 -12 .2 -9Q1 -6 .2 -3Q.8 -1.4 .2 0Z', '#2a4a58'); S(d, null, 1.1); for (const sx of [-1, 1]) LL('M' + sx * .8 + ' -.6Q' + sx * 4 + ' 0 ' + sx * 5 + ' -2.6Q' + sx * 5.2 + ' -4.4 ' + sx * 3.6 + ' -4', '#c8b060', 1.1); S('M-.9 .6H.9V4.4H-.9Z', '#1a2a3a', .9); E(0, 5.2, 1.3, 1.3, '#c8b060', .9) }); gem(-5.4, 8.6, 1.2) },      // 分潮之刃：又宽又长的直刀，一半青黑一半银白，护手两道往两边卷开的浪；配浪纹圆盾
+    l3_mace: it => { bglow(); T(-6, 7.6, .78, 1.1, () => { LL('M0 6V-7', '#5a4a32', 1.8); for (let y = -5; y < 4; y += 1.6) L('M-1.2 ' + y + 'L1.2 ' + (y + .8), '#c8b080', .7); T(0, -11.4, .3, 1, () => { S('M-5 2.6Q-6 -3.4 -1 -5Q4 -5.6 7 -1Q8 2.8 5.6 4.2Q1.6 5.4 -5 2.6Z', '#9a7a3a', 1.1); iswirl(-1.4, -.4, 3.8, '#6a5226', 1); for (const [x, y] of [[-3, -2], [.6, -3], [1.4, 1.2]]) E(x, y, .8, .8, '#4ac0d8', .5); S('M4.2 -3.8L8.2 -2.4L7.8 2.8L5 3.2Z', '#f0d8b0', .9); E(6.4, -.2, 1.1, 2.1, '#5a3a2a', 0) }) }); gem(5.4, -5.4, 1.3) },      // 镇海潮槌：青铜槌头铸成一只盘起来的海螺，螺口朝外、螺纹嵌蓝海玉，槌柄缠麻绳
+    l3_head: it => { bglow(); S('M-7 5L-6.4 -9Q-4 -11 -2 -9.2Q0 -11.6 2 -9.4Q4 -11 6.4 -9L7 5Q0 3.4 -7 5Z', '#1e4a5a', 0); F('M1 -10.4Q2 -9.6 2 -9.4Q4 -11 6.4 -9L7 5Q4 4 1 3.8Z', '#12303c'); S('M-7 5L-6.4 -9Q-4 -11 -2 -9.2Q0 -11.6 2 -9.4Q4 -11 6.4 -9L7 5Q0 3.4 -7 5Z', null, 1.2); iswirl(-1.6, -2.6, 3.4, '#d8e4ec', 1.1); iswirl(3.6, -4.6, 1.8, '#d8e4ec', .8); L('M-7 5Q0 3.4 7 5', '#d8e4ec', 1.3); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) E(-4 + i * 2, 6.4 + j * 1.8, .6, .6, '#f4f4f0', .4); gem(0, -8.6, 1.3) },      // 归墟水冠：深青高冠，一圈往里卷的银色漩涡纹，冠前垂一串珍珠帘
+    l3_head2: it => { bglow(); S('M-6 -7Q-3.6 -13 4 -11.6L2.6 -7.4Z', '#b8c8d4', 1); L('M-4 -8L-3 -11M-1 -8L0 -11.6M1.6 -7.8L2.4 -10.8', 'rgba(0,0,0,.3)', .7); gen(it, { m: bm('#6a8090', '#44586a', '#2a3a48'), L: 2, alt: 1, gem: 0 }); for (let j = 0; j < 3; j++) for (let i = -2; i < 3; i++) arc(i * 3.2 + (j % 2) * 1.6, -6.6 + j * 2.6, 1.6, .15, PI - .15, 'rgba(0,0,0,.35)', .7); for (const sx of [-1, 1]) { E(sx * 9, 5, 2.4, 2.8, '#44586a', 1); arc(sx * 9, 5, 1.4, -PI * .4, PI * .4, '#b8c8d4', .7) } gem(0, 1.6, 1.4) },      // 鲲鳞皮盔：青灰大鳞叠成的皮盔，盔顶一道背鳍似的硬鬃，两颊各一片圆鳃甲
+    l3_head3: it => { bglow(); S('M-9.6 3Q-12.4 6 -11.6 10.4L-8.6 8.6L-7.6 4Z', '#122648', 1); const d = 'M-8.4 9.6V-1C-8.4 -7 -5 -10 0 -10C5 -10 8.4 -7 8.4 -1V9.6Z'; S(d, '#1e3a6a', 0); F('M0 -10C5 -10 8.4 -7 8.4 -1V9.6H1C4 6 4 -6 0 -10Z', '#122648'); S(d, null, 1.2); c.beginPath(); for (let i = 0; i <= 6; i++) { const a = PI * (1.1 + i * .133), x = Math.cos(a) * 9.6, y = -1 + Math.sin(a) * 9.6; i ? c.quadraticCurveTo(x * 1.1, y * 1.1 - 1, x, y) : c.moveTo(x, y) } c.strokeStyle = K; c.lineWidth = 2.8; c.stroke(); c.strokeStyle = tone('#d8e4ec'); c.lineWidth = 1.4; c.stroke(); glow(0, 2, 6, '120,210,255', .6); LL('M-6 1.6Q0 5.4 6 1.6', '#7fd0ff', 1.3); gem(0, -5.6, 1.4) },      // 潮汐重盔：深蓝整铸重盔，面甲一道弯弯的鱼嘴形缝，盔顶浪花形银边，脑后拖鲲尾护颈
   });
   function item(g, it) {
     const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
@@ -11003,6 +11723,7 @@ function render(G, al) {
   tal2Ground(c, G, t);      /* 天赋第二层以后铺在地上的：圣泉、灵木、北冥、火遁的火（42_tal2fx.js） */
   if (G.kind === 'dungeon') drawMech(c, G, t);
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
+  if (G.kind === 'bg') drawBg(c, G, t);      /* 战场：据点的圈、对面铺在地上的东西（66_bg.js） */
   // 地上的危险区：全场最显眼的红
   let inDanger = false;
   for (const z of G.zones) {
@@ -11062,6 +11783,7 @@ function render(G, al) {
   // 自己站到大个子身后被挡住了：再描一遍自己，不然找不到人
   if (G.kind === 'dungeon') drawMechTop(c, G, t);
   if (G.kind === 'arena') drawArenaTop(c, G, t, al);      // 竞技场：对手的护盾和状态、倒计时
+  if (G.kind === 'bg') drawBgTop(c, G, t, al);      /* 战场：头顶的名字和血条、烽火、倒计时（66_bg.js） */
   drawSys(c, G, t);
   tal2Draw(c, G, t);      /* 天赋第二层以后：朱雀、镇岳、头顶的状态字（42_tal2fx.js） */
   if (P.alive && B && B.alive && B.r > 30 && pyw < B.y && B.y - pyw < B.r * 5 && Math.abs(pxw - B.x) < B.r * 1.8) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .62; drawHuman(c, X, Y, heroLook(P), { s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: P.actT }); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,214,120,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
@@ -12721,6 +13443,7 @@ function drawIcon(c, ic, x, y, s, col) {
 const ROLE_COL = { tank: '#6f8fb8', heal: '#d8c070', dps: '#b85a48' };
 /* 地图：小的常驻右上角，点一下放大（HUD.mapBig），大的上面写地名、标精英和任务 */
 function drawMap(c, G, m, big, t) {
+  if (G.kind === 'bg') return drawBgMap(c, G, m, big, t);      /* 战场的地图（66_bg.js） */
   const P = G.player, Z = ZONE, kx = m.w / Z.w, ky = m.h / Z.h, mp = (x, y) => [m.x + (x + Z.w / 2) * kx, m.y + (y + Z.h / 2) * ky], k = big ? 1.7 : 1;
   if (big) { c.fillStyle = 'rgba(6,5,4,.55)'; c.fillRect(0, 0, LW, LH) }
   rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
@@ -12792,6 +13515,7 @@ function drawHud(c, G) {
   // —— 右上：菜单、小地图、任务 ——
   { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
   if (G.kind === 'arena') drawArenaHud(c, G, t);      // 竞技场：这里不画小地图，画时间和对手的读条（65_arena.js）
+  else if (G.kind === 'bg') drawBgHud(c, G, t);      /* 战场：比分、据点、小地图、队友、击杀播报（66_bg.js） */
   else if (!dg) {
     drawMap(c, G, HUD.map, false, t);
     // 任务指向：目标不在画面里时，在屏幕边上给个箭头
@@ -13045,6 +13769,7 @@ function buildCity() {
   $('#cbar').innerHTML = TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); openMenu(b.dataset.k) };
   arenaSpot();      // 竞技场的热点（65_arena.js）
+  bgSpot();      /* 战场的热点（66_bg.js） */
   socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
   paintIcons($('#s-city'));
 }
@@ -13442,6 +14167,389 @@ function drawArenaHud(c, G, t) {
 }
 /* 调试口：__dbg.arena({cls:'mage',tree:0,tier:2}) 直接开一场；__dbg.arenaRec() 看战绩 */
 window.addEventListener('load', () => { if (!window.__dbg) return; __dbg.arena = opt => { ARENA_UI.foe = arenaFoe(CH, Math.random, opt || {}); enterArena(); const o = ARENA_UI.foe; return o.ch.cls + ' 系' + o.tree + ' 档' + o.tier }; __dbg.arenaOpen = () => openArena(); __dbg.arenaRec = () => JSON.stringify(arenaRec(CH)) });
+
+/* ================= 战场的画面和页面：主城的入口、进场前的地图页、裂星原的场景、战斗里多出来的记号、地图、结算 =================
+   内核那一半在 23_bg.js。这里的东西都挂在几个小入口上（别的文件里各加一行）：
+     60_ui.js   buildCity → bgSpot()                                  主城里的热点
+     70_main.js onDown → bgDown(p)；metaEvents → bgMeta()；syncHero → bgSync()
+     40_render.js render → drawBg()（地面：据点的圈、对面铺在地上的东西）、drawBgTop()（人头顶的名字和血条、烽火、倒计时）
+     50_hud.js  drawHud → drawBgHud()（比分、三个据点、小地图、队友、击杀播报）；drawMap → drawBgMap()（点开的大地图）
+   样式、热点按钮、进场前的页面都是这里用代码加进页面的，没动 index.tpl.html。
+   颜色：自己人蓝绿、对面红、没主的灰。旗子上画的是阵营的颜色（西陆蓝、东土红）。 */
+const BGUI = { css: false, sel: '', feed: [], map: null, cells: [], flags: null, pt: null, lab: {}, list: null, listT: 0 };
+const BG_SPOT = { seal: [.19, .29], star: [.83, .71] };      // 主城画面上「战场」热点的位置（按画面宽高的比例）：钟塔城左上的空墙，扶桑营右下的空地
+const BG_COL = { me: '#5fd0b4', meR: '95,208,180', foe: '#e0553e', foeR: '224,85,62', none: '#b8b0a0', noneR: '200,192,170' };
+const BGE = 150;                                              // 场地外面多画一圈（世界坐标）
+const BG_RD = [[[-1400, 0], [-1060, -190], [-700, -300], [-360, -60], [0, 140], [360, -60], [700, -300], [1060, -190], [1400, 0]],      // 北路：出生点 → 自家门口的点 → 正中 → 对面门口的点 → 对面出生点
+  [[-1400, 0], [-980, 300], [-480, 420], [0, 140], [480, 420], [980, 300], [1400, 0]]];                                                // 南路：绕开两边的点，直通正中
+const BG_TOWER = { que: [[-92, -112], [92, -112]], xing: [0, -128], feng: [0, -150] };      // 据点上的景物（相对据点中心）：石阙一对、星骸、烽燧台
+function bgCss() {
+  if (BGUI.css) return; BGUI.css = true; const st = document.createElement('style');
+  st.textContent = `
+#s-bg.on{flex-direction:column}
+.bgv{display:flex;gap:12px;flex:1;min-height:0;padding:10px 0 4px;align-items:stretch}
+.bgmap{flex:1 1 0;min-width:0;position:relative;border:1px solid #4a4136;border-radius:4px;background:#11100d;overflow:hidden}
+.bgmap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bgside{flex:0 0 224px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:2px 0}
+.bgside h3{margin:0;font:700 22px var(--serif);letter-spacing:8px;color:#e8d8ac;text-shadow:0 2px 0 #000}
+.bgsub{font:600 12px var(--serif);letter-spacing:2px;color:#b89a55;margin-top:-4px}
+.bgtiles{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-self:stretch}
+.bgtiles .tile{background:rgba(10,9,8,.72)}
+.bgside .big{padding:9px 46px 10px 49px;font-size:19px}
+.bgbtn{display:flex;gap:8px}
+#bgdet{flex:0 0 auto;min-height:30px;display:flex;align-items:center;gap:8px;padding:2px 2px 6px;font-size:12px;line-height:1.45;color:#cfc6b2;text-shadow:0 1px 3px #000}
+#bghelp{flex:0 0 auto;width:24px;height:24px;border:1px solid #5a4f3c;border-radius:50%;background:rgba(20,18,16,.85);color:#b89a55;font:700 14px var(--serif)}
+.bgres{display:flex;gap:12px;align-items:stretch;justify-content:center;min-width:540px}
+.bgc{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 10px;border:1px solid #3a342c;border-radius:3px;background:rgba(18,16,14,.8);font-size:11.5px;color:#a89f8c}
+.bgc.w{border-color:#d8b464;box-shadow:0 0 0 1px #d8b464 inset,0 0 14px rgba(216,180,100,.25)}
+.bgc b{font:700 14px var(--serif);letter-spacing:2px;color:#f0e4c4}
+.bgc .sc{font:700 28px var(--num);line-height:1.1;color:#f0e4c4}.bgc.me .sc{color:#7fe0c8}.bgc.foe .sc{color:#f08a70}
+.bgm{flex:0 0 160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bgm canvas.apt{border-radius:50%;background:#1c1915;box-shadow:0 0 0 2px #b89a55}
+.bgm .rw{font-size:13.5px}.bgm .gold{color:#f0d488}`;
+  document.head.appendChild(st);
+}
+/* —— 小图标：旗、荣誉、三个据点。跟主线界面小图标（33_icon.js 的 UIP）一个画法：墨线勾边、平涂、亮面暗面、点一点金；都画在 ±12.5 里。
+   旗面的颜色用 col（阵营色）；col 传灰（#8a8272）就整个灰着画（没到等级时） —— */
+function bgIcon(c, k, x, y, s, col) {
+  const K = '#17110d', dim = col === '#8a8272', G = '#f2c452';
+  const P = (d, fill, w) => { const p = new Path2D(d); if (fill) { c.fillStyle = fill; c.fill(p) } if (w) { c.strokeStyle = K; c.lineWidth = w; c.stroke(p) } };
+  const star = (cx, cy, r, n, fill) => { let d = ''; for (let i = 0; i < n * 2; i++) { const a = -PI / 2 + i * PI / n, q = i % 2 ? r * .42 : r; d += (i ? 'L' : 'M') + (cx + Math.cos(a) * q).toFixed(2) + ' ' + (cy + Math.sin(a) * q).toFixed(2) } P(d + 'Z', fill, .8) };
+  c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = 'round'; c.lineCap = 'round';
+  switch (k) {
+    case 'flag': { const cl = dim ? '#6a645a' : col || '#c8442c';
+      c.strokeStyle = K; c.lineWidth = 3.8; c.beginPath(); c.moveTo(-7, 12); c.lineTo(-7, -10); c.stroke(); c.strokeStyle = '#8a5a34'; c.lineWidth = 1.9; c.stroke();
+      const d = 'M-6 -9.8C-1 -12.6 4 -7.2 10.6 -9.8V1.6C4 4.4 -1 -.8 -6 1.8Z'; P(d, cl, 0); P('M-6 -3.2C-1 -6 4 -.6 10.6 -3.2V1.6C4 4.4 -1 -.8 -6 1.8Z', 'rgba(0,0,0,.26)', 0); P('M-6 -9.8C-1 -12.6 4 -7.2 10.6 -9.8V-8C4 -5.6 -1 -10.6 -6 -8.2Z', 'rgba(255,255,255,.18)', 0); P(d, null, 1.5);
+      star(2.2, -4.4, 3.2, 4, G); P('M-9 -11.2A2 2 0 1 0 -5 -11.2A2 2 0 1 0 -9 -11.2Z', G, 1.1) } break;
+    case 'honor':
+      P('M-6.4 -12L-1.4 -1.4L-4 -.2L-9.4 -10.4Z', '#b23a2a', 1.2); P('M6.4 -12L1.4 -1.4L4 -.2L9.4 -10.4Z', '#832920', 1.2);
+      P('M-7.4 4.4A7.4 7.4 0 1 0 7.4 4.4A7.4 7.4 0 1 0 -7.4 4.4Z', G, 0); P('M0 -3A7.4 7.4 0 0 1 0 11.8A5 7.4 0 0 0 0 -3Z', '#b5802a', 0); P('M-7.4 4.4A7.4 7.4 0 1 0 7.4 4.4A7.4 7.4 0 1 0 -7.4 4.4Z', null, 1.5);
+      star(0, 4.6, 4, 5, '#fff3b8'); break;
+    case 'que':
+      for (const sx of [-1, 1]) { const x0 = sx * 6.2; P('M' + (x0 - 3.6) + ' 11.6V-2.6H' + (x0 + 3.6) + 'V11.6Z', '#9aa2ac', 0); P('M' + x0 + ' 11.6V-2.6H' + (x0 + 3.6) + 'V11.6Z', '#6e747e', 0); P('M' + (x0 - 3.6) + ' 11.6V-2.6H' + (x0 + 3.6) + 'V11.6Z', null, 1.4);
+        P('M' + (x0 - 6) + ' -2.4L' + (x0 - 3) + ' -8.2H' + (x0 + 3) + 'L' + (x0 + 6) + ' -2.4Z', '#3a3630', 1.3); P('M' + (x0 - 2.4) + ' -8.2L' + (x0 - 1.4) + ' -10.6H' + (x0 + 1.4) + 'L' + (x0 + 2.4) + ' -8.2Z', '#4e4a44', 1.1) }
+      P('M-2.6 1H2.6V3.4H-2.6Z', '#8a5a34', 1); P('M-12 11.4H12', null, 1.4); break;
+    case 'xing':
+      P('M0 -12L7.4 -2.4L3.6 11.2H-3.6L-7.4 -2.4Z', '#8fd8ff', 0); P('M0 -12L7.4 -2.4L3.6 11.2H0Z', '#4a8ad0', 0); P('M0 -12L-7.4 -2.4H-2.6Z', '#e8f8ff', 0);
+      P('M0 -12L7.4 -2.4L3.6 11.2H-3.6L-7.4 -2.4Z', null, 1.5); P('M-7.4 -2.4H7.4', null, .8); star(7.6, -9, 2.4, 4, '#fffbe8'); break;
+    case 'feng':
+      P('M-7.6 12L-4.8 -1.6H4.8L7.6 12Z', '#a8845a', 0); P('M0 -1.6H4.8L7.6 12H0Z', '#8f6c47', 0); c.strokeStyle = 'rgba(60,40,20,.55)'; c.lineWidth = .9; c.beginPath(); c.moveTo(-6.6, 4); c.lineTo(6.6, 4); c.moveTo(-7.2, 8); c.lineTo(7.2, 8); c.stroke(); P('M-7.6 12L-4.8 -1.6H4.8L7.6 12Z', null, 1.5);
+      P('M-5.6 -1.6L-4.4 -4.4H4.4L5.6 -1.6Z', '#5a4434', 1.2); P('M0 -13C4.6 -9.6 5 -6.6 3.6 -4.4H-3.6C-5 -6.6 -3.6 -9.2 0 -13Z', '#f08a3c', 1.2); P('M0 -10.2C2 -8.4 2.2 -6.4 1.4 -4.6H-1.4C-2 -6.2 -1.4 -8 0 -10.2Z', '#ffe070', 0); break;
+  }
+  if (dim) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(24,22,20,.55)'; c.fillRect(-14, -14, 28, 28); c.globalCompositeOperation = 'source-over' }      // 灰着画：只在单独的小画布上用（主城热点没到等级）
+  c.restore();
+}
+function bgPaint(root) { for (const cv of root.querySelectorAll('canvas[data-bgi]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); bgIcon(c, cv.dataset.bgi, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) } }
+const bgTile = (k, label, val, col) => '<div class="tile">' + cvs('data-bgi="' + k + '"' + (col ? ' data-col="' + col + '"' : ''), 20) + '<span><small>' + label + '</small><b>' + val + '</b></span></div>';
+/* —— 主城里的热点（buildCity 每次都叫一下）—— */
+function bgSpot() {
+  bgCss(); let e = $('#sp-bg');
+  if (!e) { e = document.createElement('button'); e.id = 'sp-bg'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { if (bgOpen(CH)) { sfx('click'); openBg() } else { sfx('fail'); e.querySelector('small').textContent = BG.minLv + ' 级以后能进（你现在 ' + CH.lv + ' 级）' } } }
+  const p = BG_SPOT[CH.fac], open = bgOpen(CH), rec = bgRec(CH); e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; e.className = 'spot' + (open ? '' : ' lock');
+  e.innerHTML = cvs('data-bgi="flag"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>战场<small>' + (open ? '八对八 · ' + (rec.n ? '荣誉 ' + rec.h : '还没打过') : BG.minLv + ' 级以后能进') + '</small></span>';
+  bgPaint(e);
+}
+/* —— 进场前：左边一张地图（三个据点、两边的旗、你从哪边出来），右边战绩和「开始」—— */
+function openBg() {
+  bgCss(); if (!$('#s-bg')) { const d = document.createElement('div'); d.className = 'scr'; d.id = 's-bg'; $('#ui').appendChild(d) }
+  uiShow('bg'); buildBg(); sfx('open');
+}
+function buildBg() {
+  const rec = bgRec(CH), sel = BGUI.sel;
+  $('#s-bg').innerHTML = '<div class="bgv"><div class="bgmap"><canvas id="bgthumb"></canvas></div><div class="bgside"><h3>战场</h3><span class="bgsub">裂星原 · 八对八</span>' +
+    '<div class="bgtiles">' + tile('crit', '胜场', rec.w + (rec.n ? ' / ' + rec.n : '')) + bgTile('honor', '荣誉', rec.h) + tile('pow', '参与击杀', rec.k) + bgTile('flag', '占点', rec.c) + '</div>' +
+    '<button class="big" id="bggo">开始</button><div class="bgbtn"><button class="btn sm" id="bgback">回主城</button></div></div></div>' +
+    '<div id="bgdet"><button id="bghelp">？</button><span>' + (sel === '?' ? '两边各八个人（空位电脑补）。站在据点的圈里、圈里没有对面的人，就慢慢占下来；占下的据点每秒给分，先到 ' + BG.win + ' 分的赢，' + BG.time / 60 + ' 分钟到了分高的赢。死了 ' + BG.respawn + ' 秒后在出生点出来。生命是平时的两倍、治疗打折、不能喝药。赢了荣誉多，击杀和占点另有荣誉。' :
+      '先到 ' + BG.win + ' 分的一边赢。点「？」看规矩。') + '</span></div>';
+  paintIcons($('#s-bg')); bgPaint($('#s-bg')); bgThumb($('#bgthumb'));
+  $('#bggo').onclick = () => { sfx('click'); enterBg() }; $('#bgback').onclick = () => { sfx('click'); buildCity(); uiShow('city') };
+  $('#bghelp').onclick = () => { sfx('click'); BGUI.sel = sel === '?' ? '' : '?'; buildBg() };
+}
+/* 据点的牌子：一个圆，按归属上色（自己人蓝绿、对面红、没主的灰），里面是这个据点的图标；外面一圈是占了多少 */
+function bgBadge(c, p, x, y, r, t, fight, id) {
+  const own = p ? p.own : -1, rgb = own < 0 ? BG_COL.noneR : own === 0 ? BG_COL.meR : BG_COL.foeR, k = p ? Math.abs(p.v) : 0;
+  c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = own < 0 ? 'rgba(30,28,24,.92)' : 'rgba(' + rgb + ',.32)'; c.fill(); c.strokeStyle = 'rgba(' + rgb + ',.95)'; c.lineWidth = 1.6; c.stroke();
+  if (p && k > .01 && k < .999) { c.beginPath(); c.arc(x, y, r + 2.6, -PI / 2, -PI / 2 + TAU * k); c.strokeStyle = p.v > 0 ? BG_COL.me : BG_COL.foe; c.lineWidth = 2.6; c.stroke() }
+  if (fight) { c.beginPath(); c.arc(x, y, r + 5, 0, TAU); c.strokeStyle = 'rgba(255,240,200,' + (.35 + .45 * (.5 + .5 * Math.sin(t * 9))) + ')'; c.lineWidth = 1.6; c.stroke() }
+  bgIcon(c, id || BG.pts[p.i].id, x, y + .5, r / 15.5);
+}
+function bgThumb(cv) {
+  const W = cv.clientWidth || 560, H = cv.clientHeight || 300; cv.width = W * 2; cv.height = H * 2; const c = cv.getContext('2d'); c.scale(2, 2);
+  const ar = BG.w / BG.h, w = Math.min(W - 14, (H - 14) * ar), h = w / ar, x = (W - w) / 2, y = (H - h) / 2, M = bgMini('thumb'), b = M.bs, mp = (wx, wy) => [x + (wx + BG.w / 2) / BG.w * w, y + (wy + BG.h / 2) / BG.h * h];
+  c.drawImage(M.cv, BGE * b, BGE * b, BG.w * b, BG.h * b, x, y, w, h); c.strokeStyle = '#5a4f3c'; c.lineWidth = 1.2; c.strokeRect(x - .5, y - .5, w + 1, h + 1);
+  const k = w / 560;
+  for (const f of ['seal', 'star']) {
+    const [sx, sy] = mp(BG.spawn[f][0], BG.spawn[f][1]), me = f === CH.fac;
+    c.beginPath(); c.arc(sx, sy, 30 * k, 0, TAU); c.fillStyle = 'rgba(' + (me ? BG_COL.meR : BG_COL.foeR) + ',.16)'; c.fill(); c.strokeStyle = me ? BG_COL.me : BG_COL.foe; c.lineWidth = 1.6; c.setLineDash([4, 4]); c.stroke(); c.setLineDash([]);
+    bgIcon(c, 'flag', sx, sy - 4 * k, 1.5 * k, FAC[f].col); txt(c, me ? '你从这边出来' : '对面', sx, sy + 30 * k, '600 ' + (11 * Math.max(.9, k)).toFixed(1) + 'px ' + FONT, me ? '#bff5e6' : '#ffb8a8', 'center', 3);
+    txt(c, FAC[f].n, sx, sy + 44 * k, (10 * Math.max(.9, k)).toFixed(1) + 'px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.6);
+  }
+  BG.pts.forEach((p, i) => { const [px, py] = mp(p.x, p.y); bgBadge(c, null, px, py, 19 * k, 0, false, p.id); txt(c, p.n, px, py + 34 * k, '700 ' + (12.5 * Math.max(.9, k)).toFixed(1) + 'px ' + FONTS, '#f0e4c4', 'center', 3) });
+}
+/* —— 场地：一整张烤好的地皮（3500 × 2000 世界坐标）。西边青绿的草甸、东边赭红的土、正中星骸砸出来的焦坑；两条路；三个据点的台子；两边的营地 —— */
+function bakeBgGround(BS, ky, lite) {
+  const W = BG.w + 2 * BGE, H = BG.h + 2 * BGE, hw = BG.w / 2, hh = BG.h / 2, cv = mkCv(W * BS, H * ky * BS), c = cv.getContext('2d'), R = mkRng(919);
+  c.setTransform(BS, 0, 0, BS * ky, W / 2 * BS, H / 2 * ky * BS);
+  c.fillStyle = '#23211c'; c.fillRect(-W / 2, -H / 2, W, H);
+  const blob = (x, y, r, col, a) => { const g = c.createRadialGradient(x, y, r * .1, x, y, r); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(.6, 'rgba(' + col + ',' + a * .5 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) };
+  for (let i = 0; i < 16; i++) blob(-hw - 100 + R() * hw * 1.05, (R() - .5) * BG.h * 1.1, 300 + R() * 320, '62,80,52', .36);      // 西边：草甸
+  for (let i = 0; i < 16; i++) blob(hw + 100 - R() * hw * 1.05, (R() - .5) * BG.h * 1.1, 300 + R() * 320, '98,66,44', .34);      // 东边：红土
+  for (let i = 0; i < 6; i++) blob((R() - .5) * 700, 140 + (R() - .5) * 500, 260 + R() * 200, '30,26,24', .5);                   // 正中：焦土
+  const nb = lite ? 300 : 1500;
+  for (let i = 0; i < nb; i++) { const x = (R() - .5) * W, y = (R() - .5) * H, r = 14 + R() * 60, e = x < 0 ? ['rgba(70,84,52,.12)', 'rgba(14,12,10,.2)', 'rgba(52,66,40,.14)', 'rgba(90,86,66,.06)'] : ['rgba(104,70,48,.12)', 'rgba(14,12,10,.2)', 'rgba(84,58,40,.13)', 'rgba(110,90,66,.06)']; c.fillStyle = e[i & 3]; c.beginPath(); c.ellipse(x, y, r, r * (.5 + R() * .5), R() * PI, 0, TAU); c.fill() }
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  // 南边一道干了的河沟（碎石、几汪水）
+  { const pts = []; for (let i = 0; i <= 16; i++) { const x = -W / 2 + i * W / 16; pts.push([x, 735 + Math.sin(i * 1.3) * 28 + (R() - .5) * 20]) }
+    for (const [lw, col] of [[96, 'rgba(18,16,14,.55)'], [64, 'rgba(46,52,56,.5)'], [26, 'rgba(70,96,112,.35)']]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.quadraticCurveTo(pts[i - 1][0], pts[i - 1][1], (pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2); c.stroke() }
+    if (!lite) for (let i = 0; i < 160; i++) { const j = Math.floor(R() * 16), x = lerp(pts[j][0], pts[j + 1][0], R()), y = lerp(pts[j][1], pts[j + 1][1], .5) + (R() - .5) * 70, r = 2 + R() * 5; c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x + 1.5, y + 2, r * 1.2, r * .9, 0, 0, TAU); c.fill(); c.fillStyle = i % 3 ? '#4a4844' : '#5e5a52'; c.beginPath(); c.ellipse(x, y, r, r * .8, R(), 0, TAU); c.fill() } }
+  // 北边一道土梁：更暗，一排石头
+  blob(0, -hh - 40, 1, '0,0,0', 0); { const g = c.createLinearGradient(0, -hh - BGE, 0, -hh + 160); g.addColorStop(0, 'rgba(10,9,8,.9)'); g.addColorStop(.55, 'rgba(18,16,13,.55)'); g.addColorStop(1, 'rgba(18,16,13,0)'); c.fillStyle = g; c.fillRect(-W / 2, -H / 2, W, BGE + 160 + hh - hh) }
+  // 两条路
+  for (const pts of BG_RD) for (const [lw, al] of [[150, .07], [96, .12], [62, .17]]) { c.strokeStyle = 'rgba(132,114,84,' + al + ')'; c.lineWidth = lw; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) c.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); c.stroke() }
+  if (!lite) for (const pts of BG_RD) for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 26; k++) { const t = R(), x = lerp(pts[i][0], pts[i + 1][0], t) + (R() - .5) * 60, y = lerp(pts[i][1], pts[i + 1][1], t) + (R() - .5) * 40; c.fillStyle = 'rgba(20,16,12,.25)'; c.beginPath(); c.ellipse(x, y, 3 + R() * 6, 1.5 + R() * 2, R() * PI, 0, TAU); c.fill() }      // 车辙和脚印
+  // 正中的焦坑：一圈翻起来的碎石，几道裂缝里透着星骸的冷光
+  { const [cx, cy] = [BG.pts[1].x, BG.pts[1].y]; let g = c.createRadialGradient(cx, cy, 60, cx, cy, 330); g.addColorStop(0, 'rgba(12,12,16,.75)'); g.addColorStop(.7, 'rgba(16,14,14,.4)'); g.addColorStop(1, 'rgba(16,14,14,0)'); c.fillStyle = g; c.fillRect(cx - 330, cy - 330, 660, 660);
+    c.strokeStyle = 'rgba(70,62,52,.45)'; c.lineWidth = 16; c.beginPath(); c.arc(cx, cy, 250, 0, TAU); c.stroke();
+    if (!lite) for (let i = 0; i < 90; i++) { const a = R() * TAU, d = 230 + R() * 50, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, r = 3 + R() * 8; c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x + 2, y + 2, r * 1.2, r * .9, 0, 0, TAU); c.fill(); c.fillStyle = i % 3 ? '#3e3a34' : '#57514a'; c.beginPath(); c.ellipse(x, y, r, r * .75, R(), 0, TAU); c.fill() }
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++) { let a = i / 9 * TAU + R() * .3, x = cx + Math.cos(a) * 140, y = cy + Math.sin(a) * 140; c.strokeStyle = 'rgba(90,170,255,.22)'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 5; k++) { a += (R() - .5) * .8; x += Math.cos(a) * (16 + R() * 18); y += Math.sin(a) * (16 + R() * 18); c.lineTo(x, y) } c.stroke() }
+    g = c.createRadialGradient(cx, cy, 0, cx, cy, 200); g.addColorStop(0, 'rgba(90,160,255,.16)'); g.addColorStop(1, 'rgba(90,160,255,0)'); c.fillStyle = g; c.fillRect(cx - 200, cy - 200, 400, 400);
+    c.globalCompositeOperation = 'source-over' }
+  // 三个据点的台子：一圈一圈的石板；石阙偏青灰，星骸坑是黑石，烽燧台偏赭红
+  BG.pts.forEach((p, pi) => {
+    const base = [[60, 62, 60], [44, 44, 50], [74, 60, 50]][pi], rings = [0, 48, 94, BG.R + 14];
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(p.x + 4, p.y + 8, BG.R + 20, 0, TAU); c.fill();
+    for (let i = 0; i < rings.length - 1; i++) { const r0 = rings[i], r1 = rings[i + 1], n = i === 0 ? 1 : Math.max(6, Math.round(TAU * (r0 + r1) / 2 / 70)), off = R() * TAU;
+      for (let j = 0; j < n; j++) { const a0 = off + j / n * TAU, a1 = off + (j + 1) / n * TAU, v = R() * 14 | 0; c.beginPath(); if (i === 0) c.arc(p.x, p.y, r1, 0, TAU); else { c.arc(p.x, p.y, r1, a0, a1); c.arc(p.x, p.y, r0, a1, a0, true); c.closePath() } c.fillStyle = 'rgb(' + (base[0] + v) + ',' + (base[1] + v) + ',' + (base[2] + v) + ')'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = '#0e0d0c'; c.stroke();
+        if (i > 0 && !lite) { c.strokeStyle = 'rgba(255,244,220,.07)'; c.lineWidth = 1.3; c.beginPath(); c.arc(p.x, p.y, r1 - 3, a0 + .02, a1 - .02); c.stroke() } } }
+    c.strokeStyle = 'rgba(200,190,160,.28)'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 30, 0, TAU); c.stroke();
+    if (pi === 1) { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(110,190,255,.3)'; c.lineWidth = 2.4; for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.beginPath(); c.moveTo(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 20); c.lineTo(p.x + Math.cos(a + .2) * 90, p.y + Math.sin(a + .2) * 90); c.stroke() } c.globalCompositeOperation = 'source-over' }
+  });
+  // 两边的营地：一块踩实的土场，石头围一圈
+  for (const f of ['seal', 'star']) { const [sx, sy] = BG.spawn[f]; let g = c.createRadialGradient(sx, sy, 40, sx, sy, 260); g.addColorStop(0, 'rgba(120,100,72,.32)'); g.addColorStop(1, 'rgba(120,100,72,0)'); c.fillStyle = g; c.fillRect(sx - 260, sy - 260, 520, 520);
+    if (!lite) for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, x = sx + Math.cos(a) * (BG.spR + 40), y = sy + Math.sin(a) * (BG.spR + 40), r = 6 + R() * 5; c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x + 2, y + 2, r * 1.2, r * .9, 0, 0, TAU); c.fill(); c.fillStyle = f === 'seal' ? '#55555a' : '#6a5446'; c.beginPath(); c.ellipse(x, y, r, r * .8, R(), 0, TAU); c.fill() } }
+  // 草：西边绿、东边枯黄
+  if (!lite) for (let i = 0; i < 1100; i++) { const x = (R() - .5) * W, y = (R() - .5) * H, west = x < 0, g1 = west ? 52 + R() * 22 | 0 : 96 + R() * 20 | 0, g2 = west ? 70 + R() * 24 | 0 : 80 + R() * 18 | 0, b = west ? 38 : 44; c.strokeStyle = 'rgba(' + g1 + ',' + g2 + ',' + b + ',.55)'; c.lineWidth = 1.1; for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(x + k * 2, y); c.lineTo(x + k * 4.5, y - 7 - R() * 7); c.stroke() } }
+  // 场地外面：四边暗下去
+  for (const [x0, y0, x1, y1] of [[-hw - 20, 0, -hw - BGE, 0], [hw + 20, 0, hw + BGE, 0], [0, -hh - 20, 0, -hh - BGE], [0, hh - 40, 0, hh + BGE]]) { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(6,6,7,0)'); g.addColorStop(1, 'rgba(6,6,7,.96)'); c.fillStyle = g; if (y0 === 0 && y1 === 0) c.fillRect(x0 < 0 ? -W / 2 : x0, -H / 2, BGE + 20, H); else c.fillRect(-W / 2, y0 < 0 ? -H / 2 : y0, W, BGE + 60) }
+  return cv;
+}
+const bgMini = k => spr('bgmini_' + k, () => { const bs = k === 'thumb' ? .34 : .09; return { cv: bakeBgGround(bs, 1, true), bs } });
+/* 烽燧台：夯土和石块垒的高台，顶上一个铜火盆（火在 drawBgTop 里每帧描） */
+function bakeBeacon(BS) {
+  const W = 120, H = 200, cv = mkCv(W * BS, H * BS), c = cv.getContext('2d'); c.scale(BS, BS); const cx = W / 2, by = H - 10, top = by - 150; c.lineJoin = 'round'; c.strokeStyle = '#0c0b0a'; c.lineWidth = 1.6; const R = mkRng(77);
+  c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(cx + 5, by, 48, 14, 0, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(cx - 40, by); c.lineTo(cx - 26, top); c.lineTo(cx + 26, top); c.lineTo(cx + 40, by); c.quadraticCurveTo(cx, by + 10, cx - 40, by); c.closePath(); c.fillStyle = '#7a5e46'; c.fill(); c.stroke();
+  c.save(); c.clip(); c.fillStyle = '#93745a'; c.beginPath(); c.moveTo(cx - 40, by + 4); c.lineTo(cx - 26, top); c.lineTo(cx - 6, top); c.lineTo(cx - 10, by + 6); c.closePath(); c.fill(); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.moveTo(cx + 12, by + 8); c.lineTo(cx + 10, top); c.lineTo(cx + 30, top); c.lineTo(cx + 44, by); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(12,11,10,.55)'; c.lineWidth = 1.1; for (let i = 1; i < 8; i++) { const y = by - i * 18.5, w0 = 40 - 14 * (i * 18.5) / 150; c.beginPath(); c.moveTo(cx - w0, y); c.lineTo(cx + w0, y + (R() - .5) * 2); c.stroke(); for (let k = 0; k < 4; k++) { const x = cx - w0 + (k + (i % 2) * .5) * w0 / 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 18.5); c.stroke() } } c.restore();
+  c.fillStyle = '#5a4434'; c.beginPath(); c.rect(cx - 30, top - 8, 60, 8); c.fill(); c.stroke();
+  for (const sx of [-1, 1]) { c.fillStyle = '#6a5240'; c.beginPath(); c.rect(cx + sx * 24 - 4, top - 18, 8, 10); c.fill(); c.stroke() }
+  c.fillStyle = '#4a3a24'; c.beginPath(); c.moveTo(cx - 17, top - 8); c.lineTo(cx - 13, top - 24); c.lineTo(cx + 13, top - 24); c.lineTo(cx + 17, top - 8); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#b08a3c'; c.beginPath(); c.rect(cx - 13, top - 26, 26, 4); c.fill(); c.stroke(); c.fillStyle = '#c8442c'; c.beginPath(); c.arc(cx, top - 66, 4, 0, TAU); c.fill();
+  c.fillStyle = '#c8442c'; c.beginPath(); c.moveTo(cx - 4, by - 70); c.lineTo(cx + 4, by - 70); c.lineTo(cx + 4, by - 40); c.lineTo(cx - 4, by - 40); c.closePath(); c.fill(); c.stroke();      // 一道朱红的封条
+  return { cv, ax: cx, ay: by, w: W, h: H, top: 176 };
+}
+/* 石阙：一根方石柱，顶上压一层出檐的石瓦 */
+function bakeQue(sd, BS) {
+  const W = 84, H = 210, cv = mkCv(W * BS, H * BS), c = cv.getContext('2d'); c.scale(BS, BS); const cx = W / 2, by = H - 10, top = by - 160, R = mkRng(sd); c.lineJoin = 'round'; c.strokeStyle = '#0c0b0a'; c.lineWidth = 1.6;
+  c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(cx + 5, by, 32, 10, 0, 0, TAU); c.fill();
+  c.fillStyle = '#3f3d38'; c.beginPath(); c.rect(cx - 24, by - 14, 48, 14); c.fill(); c.stroke();
+  c.beginPath(); c.rect(cx - 18, top, 36, by - 14 - top); c.fillStyle = '#55524b'; c.fill(); c.stroke();
+  c.save(); c.clip(); c.fillStyle = '#6e6a60'; c.fillRect(cx - 18, top, 11, 200); c.fillStyle = 'rgba(0,0,0,.32)'; c.fillRect(cx + 7, top, 12, 200); c.strokeStyle = 'rgba(8,7,6,.5)'; c.lineWidth = 1.1; for (let i = 1; i < 6; i++) { const y = top + i * 24 + (R() - .5) * 3; c.beginPath(); c.moveTo(cx - 18, y); c.lineTo(cx + 18, y); c.stroke() } c.restore();
+  c.strokeStyle = 'rgba(200,180,120,.35)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(cx - 8, top + 30); c.lineTo(cx + 8, top + 30); c.moveTo(cx, top + 22); c.lineTo(cx, top + 52); c.moveTo(cx - 8, top + 44); c.lineTo(cx + 8, top + 44); c.stroke();      // 刻的字纹
+  c.strokeStyle = '#0c0b0a'; c.lineWidth = 1.6; c.fillStyle = '#4a4740'; c.beginPath(); c.rect(cx - 22, top - 8, 44, 8); c.fill(); c.stroke();
+  c.fillStyle = '#34322e'; c.beginPath(); c.moveTo(cx - 36, top - 6); c.quadraticCurveTo(cx - 20, top - 14, cx - 14, top - 30); c.lineTo(cx + 14, top - 30); c.quadraticCurveTo(cx + 20, top - 14, cx + 36, top - 6); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#4e4a44'; c.beginPath(); c.moveTo(cx - 14, top - 30); c.lineTo(cx - 8, top - 38); c.lineTo(cx + 8, top - 38); c.lineTo(cx + 14, top - 30); c.closePath(); c.fill(); c.stroke();
+  return { cv, ax: cx, ay: by, w: W, h: H };
+}
+/* 营地后面一段木栅栏 */
+function bakeFence(sd, BS) {
+  const W = 130, H = 76, cv = mkCv(W * BS, H * BS), c = cv.getContext('2d'); c.scale(BS, BS); const by = H - 8, R = mkRng(sd); c.lineJoin = 'round'; c.strokeStyle = '#0c0b0a'; c.lineWidth = 1.4;
+  c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(W / 2, by, 60, 7, 0, 0, TAU); c.fill();
+  for (let i = 0; i < 9; i++) { const x = 9 + i * 14, h = 46 + R() * 10; c.beginPath(); c.moveTo(x - 5, by); c.lineTo(x - 5, by - h); c.lineTo(x, by - h - 8); c.lineTo(x + 5, by - h); c.lineTo(x + 5, by); c.closePath(); c.fillStyle = i % 2 ? '#5a4430' : '#6a5038'; c.fill(); c.stroke(); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x + 1, by - h, 4, h) }
+  for (const y of [by - 14, by - 36]) { c.fillStyle = '#4a3828'; c.beginPath(); c.rect(4, y - 3, W - 8, 6); c.fill(); c.stroke() }
+  return { cv, ax: W / 2, ay: by, w: W, h: H };
+}
+function bgOnRoad(x, y, d) { for (const pts of BG_RD) for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], vx = bx - ax, vy = by - ay, l2 = vx * vx + vy * vy, t = clamp(((x - ax) * vx + (y - ay) * vy) / l2, 0, 1); if (len2(x - ax - vx * t, y - ay - vy * t) < d) return true } return false }
+function sceneBg() {
+  if (SCENE.key === 'bg_map') return; const [BS0, SB] = sceneBS(), BS = Math.min(BS0, FX.low ? 1 : 1.25), R = mkRng(4401), hw = BG.w / 2, hh = BG.h / 2;
+  SCENE.kind = 'room'; SCENE.key = 'bg_map'; SCENE.g = spr('g_bg', () => ({ cv: bakeBgGround(BS, KY, false), ox: hw + BGE, oy: hh + BGE, bs: BS })); SCENE.props = []; SCENE.lim = { x0: -hw - 70, x1: hw + 70, y0: -hh - 150, y1: hh + 70 };
+  const P = SCENE.props, add = (k, x, y, sp, o) => P.push(Object.assign({ k, x, y, sp }, o)), TS = Math.min(SB, 1.6);
+  const free = (x, y, d) => { for (const p of BG.pts) if (len2(x - p.x, y - p.y) < BG.R + d + 40) return false; for (const f of ['seal', 'star']) if (len2(x - BG.spawn[f][0], y - BG.spawn[f][1]) < BG.spR + d + 120) return false; return !bgOnRoad(x, y, 70 + d * .3) };
+  const rocks = [0, 1, 2, 3, 4].map(i => spr('rock' + i, () => bakeRock(11 + i * 7, .7 + (i % 3) * .28, SB))), dead = [0, 1, 2, 3].map(i => spr('tree' + i, () => bakeTree(300 + i, TS)));
+  const green = [0, 1, 2].map(i => spr('ltree_g' + i, () => bakeLeafTree(700 + i, i === 1 ? ['#1f4032', '#2f6044', '#4a8458'] : ['#24482c', '#3a6c3c', '#5c9450'], TS)));
+  const maple = [0, 1, 2].map(i => spr('ltree_m' + i, () => bakeLeafTree(720 + i, i === 1 ? ['#7a3a1c', '#c4682c', '#e8a04a'] : ['#6e2418', '#b04428', '#e07040'], TS))), bamb = [0, 1, 2, 3].map(i => spr('bamboo' + i, () => bakeBamboo(740 + i, TS)));
+  const tree = (x, y, sc) => { if (Math.abs(x) < 380) add('tree', x, y, dead[Math.floor(R() * 4)], { sc: sc * .9 }); else if (x < 0) add('tree', x, y, green[Math.floor(R() * 3)], { sc }); else add('tree', x, y, R() < .5 ? bamb[Math.floor(R() * 4)] : maple[Math.floor(R() * 3)], { sc }) };      // 西边绿树、东边竹子和红枫、正中枯树
+  // 北边、南边各一排林子；场子里散着几丛树和石头
+  for (let i = 0; i < 40; i++) { const x = -hw + 40 + i * (BG.w - 80) / 39 + (R() - .5) * 50; tree(x, -hh + 30 + R() * 60, .8 + R() * .2); if (R() < .6) tree(x + 30, -hh - 40 + R() * 40, .9) }
+  for (let i = 0; i < 34; i++) { const x = -hw + 40 + i * (BG.w - 80) / 33 + (R() - .5) * 60; if (Math.abs(x) > 120) tree(x, hh - 50 - R() * 50, .85 + R() * .2) }
+  for (let i = 0; i < 16; i++) { const x = (R() - .5) * (BG.w - 300), y = (R() - .5) * (BG.h - 360); if (free(x, y, 230) && Math.abs(y - 60) > 260) tree(x, y, .7 + R() * .2) }      // 场子里零星几棵，离据点和路远远的，免得挡住打架的人
+  for (let i = 0; i < 64; i++) { const x = (R() - .5) * (BG.w - 100), y = (R() - .5) * (BG.h - 100); if (free(x, y, 20)) add('p', x, y, rocks[i % 5]) }
+  for (let i = 0; i < 7; i++) { const a = PI + .3 + i / 6 * (PI - .6), d = 240 + R() * 80, x = BG.pts[1].x + Math.cos(a) * d, y = BG.pts[1].y + Math.sin(a) * d * .8, s = [.4, .5, .6][i % 3]; if (!bgOnRoad(x, y, 55)) add('crystal', x, y, spr('crs' + s, () => bakeCrystal(s, 520 + i % 3, SB)), { s, ph: R() * 9 }) }      // 焦坑北半边散落的星骸（南半边空着，别挡住圈里的人）
+  // 据点上的景物
+  const [q, x, f] = BG.pts;
+  for (const [dx, dy] of BG_TOWER.que) add('p', q.x + dx, q.y + dy, spr('bg_que' + (dx < 0 ? 0 : 1), () => bakeQue(30 + (dx < 0 ? 0 : 1), SB)));
+  add('crystal', x.x + BG_TOWER.xing[0], x.y + BG_TOWER.xing[1], spr('crs1.05', () => bakeCrystal(1.05, 531, SB)), { s: 1.05, ph: 2 });
+  add('p', f.x + BG_TOWER.feng[0], f.y + BG_TOWER.feng[1], spr('bg_beacon', () => bakeBeacon(SB)), { glow: ['fire', 186, 150, .55], ph: 1 });
+  BGUI.flags = BG.pts.map((p, i) => { const o = { k: 'p', x: p.x + (i === 1 ? 70 : 0), y: p.y - BG.R * .32, sp: bgFlagSp(-1, null) }; P.push(o); return o });      // 据点上的旗：谁占了插谁的旗（drawBg 每帧换）
+  // 两边的营地：帐子在后面，旗在前面，火盆，木栅栏围后背
+  const bz = spr('braz', () => bakeBrazier(SB)), cr = spr('crate', () => bakeCrate(SB)), fen = [0, 1].map(i => spr('bg_fence' + i, () => bakeFence(60 + i, SB)));
+  for (const fc of ['seal', 'star']) { const [sx, sy] = BG.spawn[fc], b = sx < 0 ? -1 : 1, tn = spr('tent_' + fc, () => bakeTent(fc === 'seal' ? '#4a5a78' : '#7a4a36', SB)), bn = bgFlagSp(fc === 'seal' ? 0 : 1, fc);
+    add('p', sx + b * 150, sy - 170, tn); add('p', sx + b * 215, sy - 10, tn); add('p', sx + b * 150, sy + 160, tn);
+    add('p', sx - b * 150, sy - 120, bn); add('p', sx - b * 150, sy + 130, bn); add('brazier', sx - b * 120, sy - 30, bz, { ph: 1 }); add('brazier', sx - b * 120, sy + 50, bz, { ph: 3 }); add('p', sx + b * 70, sy - 200, cr); add('p', sx + b * 60, sy + 200, cr);
+    for (let i = 0; i < 6; i++) { const a = (b > 0 ? 0 : PI) + (i - 2.5) * .36, d = BG.spR + 150; add('p', sx + Math.cos(a) * d, sy + Math.sin(a) * d * .9, fen[i % 2]) } }
+  P.sort((a, b) => a.y - b.y);
+}
+/* 旗子的样子：没主的灰布；西陆蓝底金星；东土红底 */
+function bgFlagSp(own, fac) { const f = own < 0 ? '' : fac; return f === 'seal' ? spr('ban_seal', () => bakeBanner('#3e5278', '#d8c070', sceneBS()[1])) : f === 'star' ? spr('ban_star', () => bakeBanner('#7a3a2c', '#f0c890', sceneBS()[1])) : spr('ban_none', () => bakeBanner('#5a564e', '#a8a090', sceneBS()[1])) }
+/* —— 进场 —— */
+function enterBg() {
+  sndInit(); resetPlay(); const T = bgTeams(CH, MRND);
+  G = newBg(T.a, T.b, Date.now() & 0xfffffff, {}); G.bar = CH.bar; G.ev.length = 0;
+  for (const u of G.units) if (u !== G.player) u.gear = Object.assign({}, u.gear, { eq: WEAR.botEq(u.cls, u.lv, u.nm, 1) });      // 电脑身上那一身按名字配（自己人的 name 是空的，不先配好的话同职业的会穿成一个样）
+  for (const u of G.bg.sides[1]) LOOK['bg' + u.id] = heroLook(u);      // 对面的人按队伍 1 画：长相按它那一身装备
+  BGUI.feed = []; BGUI.cells = []; BGUI.pt = null; BGUI.lab = {}; BGUI.list = null; sceneBg(); CAM.x = G.player.x; CAM.y = G.player.y - 40; hudMeta(); HUD.joyTip = 1; setAuto(SAVE.set.auto); uiShow('');
+  banner('裂星原 · 先到 ' + BG.win + ' 分的赢', '#f0c890', 3);
+}
+function bgSync() { bgRefresh(G, bgStats(CH)) }
+/* 战场里的点击：右上角的菜单键是「离开」；药水键不能用；点小地图放大；点左边队友的小格选加血目标。返回 true = 这一下已经处理了 */
+function bgDown(p) {
+  const hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
+  if (hit(HUD.menu, 10)) { sfx('click'); if (G.state === 'play') bgAskQuit(); return true }
+  if (hit(HUD.pot, 6)) { toast('战场里不能喝药', 'pot'); return true }
+  const m = BGUI.map; if (m && p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 10) { HUD.mapBig = true; sfx('open'); return true }
+  for (const b of BGUI.cells) if (p.x >= b.x - 2 && p.x <= b.x + b.w + 2 && p.y >= b.y - 2 && p.y <= b.y + b.h + 2) { const u = G.byId[b.id]; if (u && u.alive) { G.input.ftarget = b.id; BGUI.listT = -9; sfx('click', .6) } return true }
+  return false;
+}
+function bgAskQuit() {
+  PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0);
+  popup('离开战场吗', '<div class="lhead">' + cvs('data-bgi="flag" data-col="#d86a58"', 46) + '</div><div class="note">中途离开算输一场，这一场的荣誉不给。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开，回主城', fn: () => { bgDone(CH, G, true); saveGame(); enterCity() } }]);
+  bgPaint($('#pbody'));
+}
+/* —— 内核报上来的事（代替 metaEvents）：倒计时、开打、占点、拔点、击杀、复活、打完。
+   顺手把交给 drainEvents 的事筛一遍：「倒下」由这里另说（不然每个队友倒下都弹一句）；离镜头远的伤害、出手、飞行物不放特效和声音 —— */
+function bgName(u) { return u === G.player ? '你' : u.nm }
+function bgMeta() {
+  const S = G.bg, P = G.player, E = G.ev, far = id => { const u = G.byId[id]; return !u || len2(u.x - CAM.x, u.y - CAM.y) > 820 }; let j = 0;
+  for (const e of E) {
+    switch (e.k) {
+      case 'bgCount': sfx('warn', .5); continue;
+      case 'bgGo': sfx('pull', 1); banner('大门开了 · 去抢据点', '#f0e6d0', 1.8); continue;
+      case 'bgCap': { const mine = e.s === 0, nm = BG.pts[e.i].n; banner((mine ? '我方占下「' : '对面占下「') + nm + '」', mine ? BG_COL.me : BG_COL.foe, 2.2); sfx(mine ? 'quest' : 'warn', mine ? .7 : .6); if (e.ids.indexOf(P.id) >= 0) { ftext(P.x, P.y, 90, '占点 +1', '#9ff0d8', 15, { vx: 0, life: 1.4 }) } } continue;
+      case 'bgLost': if (e.s === 0) { banner('「' + BG.pts[e.i].n + '」被对面拔掉了', BG_COL.foe, 2); sfx('alarm', .45) } else toast('对面的「' + BG.pts[e.i].n + '」拔掉了，接着占', 'bglost'); continue;
+      case 'bgKill': {
+        const u = G.byId[e.u], k = G.byId[e.by]; if (!u) continue; const mine = u.side === 0;
+        BGUI.feed.push({ a: k ? bgName(k) : '', ac: k ? (k.side ? BG_COL.foe : BG_COL.me) : '', b: bgName(u), bc: mine ? BG_COL.me : BG_COL.foe, t: NOW }); if (BGUI.feed.length > 4) BGUI.feed.shift();
+        if (u === P) { banner('你倒下了 · ' + BG.respawn + ' 秒后在出生点出来', '#ff5a48', 2.6); sfx('die', 1) }
+        else if (e.ids.indexOf(P.id) >= 0) { ftext(u.x, u.y, 80, e.by === P.id ? '击杀' : '参与击杀', '#ffd766', e.by === P.id ? 17 : 13, { vx: 0, life: 1.3 }); sfx('die', .7); if (e.by === P.id) sfx('coin', .4) }
+        else if (!far(e.u)) sfx('die', .35);
+      } continue;
+      case 'bgSpawn': if (e.u === P.id) { CAM.x = P.x; CAM.y = P.y - 40; toast('回到出生点了') } continue;
+      case 'bgCc': { const u = G.byId[e.t]; if (!u || far(e.t)) continue; if (e.cc === 'imm') ftext(u.x, u.y, 78, '免疫', '#c0d0e0', 12, { vx: 0 }); else if (u === P) sfx('fail', .6); else if (u.id === P.target) ftext(u.x, u.y, 78, e.cc === 'stun' ? '眩晕' : '定身', '#ffd766', 14, { vx: 0, life: 1.2 }) } continue;
+      case 'bgEnd': banner(e.res === 'win' ? '赢了' : e.res === 'lose' ? '输了' : '平局', e.res === 'win' ? '#ffd766' : e.res === 'lose' ? '#ff5a48' : '#d8cfbd', 2.4); if (e.why === 'time') sfx('alarm', .7); PEND = { t: 2, fn: showBgResult }; continue;
+      case 'die': continue;
+      case 'dmg': case 'heal': if (e.s !== P.id && e.t !== P.id && far(e.t)) continue; break;
+      case 'sk': case 'swing': case 'shoot': case 'cast': case 'cancel': case 'proc': case 'blink': if (e.u !== P.id && far(e.u)) continue; break;
+      case 'hit': case 'miss': if (e.t !== P.id && far(e.t)) continue; break;
+      case 'intr': if (e.by !== P.id && e.t !== P.id && far(e.t)) continue; if (e.t === P.id) toast('读条被打断了：要读条的技能锁 ' + BG.lock + ' 秒', 'lock'); break;
+      case 'boom': case 'trap': if (len2(e.x - CAM.x, e.y - CAM.y) > 820) continue; break;
+    }
+    E[j++] = e;
+  }
+  E.length = j;
+}
+/* —— 结算：两边的比分、你的击杀和占点、荣誉 —— */
+function showBgResult() {
+  const S = G.bg, P = G.player, res = G.result, r = bgDone(CH, G, false), mm = Math.floor(S.t / 60) + ':' + ('0' + Math.floor(S.t % 60)).slice(-2);
+  PAUSED = true; saveGame(); sfx(res === 'win' ? 'win' : 'lose'); if (r.honor) sfx('coin', .8);
+  const side = s => { const f = S.fac[s], won = res !== 'draw' && (res === 'win') === (s === 0); let best = null; for (const u of S.sides[s]) if (!best || u.hk > best.hk || (u.hk === best.hk && u.kb > best.kb)) best = u;
+    return '<div class="bgc ' + (s ? 'foe' : 'me') + (won ? ' w' : '') + '">' + cvs('data-bgi="flag" data-col="' + FAC[f].col + '"', 30) + '<b>' + (s ? '对面' : '我方') + ' · ' + FAC[f].n.split(' · ')[1] + '</b><span class="sc">' + Math.round(S.sc[s]) + '</span><span class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="pow"', 14) + S.kills[s] + '</span><span class="rw">' + cvs('data-bgi="flag"', 14) + S.pts.filter(p => p.own === s).length + ' / 3</span></span>' + (best.hk ? '<span>最多击杀 ' + esc(bgName(best)) + ' ' + best.hk + '</span>' : '') + '</div>' };
+  const html = '<div class="bgres">' + side(0) + '<div class="bgm"><canvas class="apt" width="128" height="120" style="width:64px;height:60px"></canvas><span class="rw">' + cvs('data-ui="pow"', 18) + '击杀 ' + P.hk + '</span><span class="rw">' + cvs('data-bgi="flag"', 18) + '占点 ' + P.caps + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + '倒下 ' + P.dd + '</span><span class="rw gold">' + cvs('data-bgi="honor"', 18) + '荣誉 +' + r.honor + '</span></div>' + side(1) + '</div>' +
+    '<div class="note dim">' + mm + (S.why === 'time' ? ' · 时间到了，按比分判' : '') + ' · 一共 ' + r.rec.n + ' 场，赢 ' + r.rec.w + ' 场，荣誉 ' + r.rec.h + '</div>';
+  popup(res === 'win' ? '赢了' : res === 'lose' ? '输了' : '平局', html, [{ t: '再来一局', big: 1, fn: () => enterBg() }, { t: '回主城', fn: enterCity }], res === 'win' ? 'win' : res === 'lose' ? 'lose' : '');
+  bgPaint($('#pbody')); paintLook($('#pbody canvas.apt'), heroLook(P), true);
+}
+/* —— 地面上：据点的圈（谁占了什么颜色，外圈是占了多少；两边都有人在闪）、两边出生点的圈、对面铺在地上的东西描红；据点上的旗换成占的那一边的 —— */
+function drawBg(c, G, t) {
+  const S = G.bg, Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 7), ell = (x, y, r) => { const [X, Y] = W2S(x, y); c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, 0, TAU) };
+  for (const s of [0, 1]) { const sp = BG.spawn[S.fac[s]]; ell(sp[0], sp[1], BG.spR); c.fillStyle = 'rgba(' + (s ? BG_COL.foeR : BG_COL.meR) + ',.05)'; c.fill(); c.strokeStyle = 'rgba(' + (s ? BG_COL.foeR : BG_COL.meR) + ',.45)'; c.lineWidth = 2; c.setLineDash([12, 9]); c.stroke(); c.setLineDash([]) }
+  for (const p of S.pts) {
+    const rgb = p.own < 0 ? BG_COL.noneR : p.own === 0 ? BG_COL.meR : BG_COL.foeR, fight = p.n[0] > 0 && p.n[1] > 0, k = Math.abs(p.v);
+    ell(p.x, p.y, BG.R); c.fillStyle = 'rgba(' + rgb + ',' + (p.own < 0 ? .05 : .11) + ')'; c.fill(); c.strokeStyle = 'rgba(' + rgb + ',.9)'; c.lineWidth = 2.6; c.stroke();
+    if (k > .01 && k < .999) { const [X, Y] = W2S(p.x, p.y); c.beginPath(); c.ellipse(X, Y, (BG.R + 9) * Z, (BG.R + 9) * Z * KY, 0, -PI / 2, -PI / 2 + TAU * k); c.strokeStyle = p.v > 0 ? BG_COL.me : BG_COL.foe; c.lineWidth = 4.5; c.stroke() }
+    if (fight) { ell(p.x, p.y, BG.R + 18); c.strokeStyle = 'rgba(255,240,200,' + (.3 + .45 * pu) + ')'; c.lineWidth = 2; c.setLineDash([7, 7]); c.stroke(); c.setLineDash([]) }
+  }
+  if (BGUI.flags) BGUI.flags.forEach((o, i) => { const own = S.pts[i].own; o.sp = bgFlagSp(own, own < 0 ? null : S.fac[own]) });
+  const foe = id => { const u = G.byId[id]; return u && u.side === 1 };
+  for (const f of G.fz) if (foe(f.by)) { ell(f.x, f.y, f.r); c.fillStyle = 'rgba(215,36,20,' + (.08 + .04 * pu) + ')'; c.fill(); c.strokeStyle = 'rgba(255,110,70,.85)'; c.lineWidth = 2; c.setLineDash([8, 6]); c.stroke(); c.setLineDash([]) }
+  for (const tr of G.traps) if (foe(tr.by)) { ell(tr.x, tr.y, tr.r); c.strokeStyle = 'rgba(255,110,70,' + (.55 + .3 * pu) + ')'; c.lineWidth = 1.6; c.stroke() }
+  for (const p of G.proj) if (p.k === 'meteor' && foe(p.s)) { ell(p.x, p.y, 95); c.fillStyle = 'rgba(215,36,20,' + (.18 + .08 * pu) + ')'; c.fill(); c.strokeStyle = 'rgba(255,120,70,.95)'; c.lineWidth = 2.4; c.stroke() }
+}
+/* 头顶的名字烤成一张小图存着（没显卡的时候描边字很费，一拍十几个名字） */
+function bgLab(u) { const k = u.id + '|' + u.side, o = BGUI.lab[k]; if (o) return o; const sc = 3, w = Math.ceil(u.nm.length * 9.5 + 8), cv = mkCv(w * sc, 14 * sc), c = cv.getContext('2d'); c.scale(sc, sc); txt(c, u.nm, w / 2, 10, '600 9.5px ' + FONT, u.side ? '#ff9a84' : '#9ff0d8', 'center', 2.6); return BGUI.lab[k] = { cv, w } }
+/* —— 人头顶：自己人蓝绿的名字和血条，对面红的名字（血条是原来那一条）；别人的契兽；烽燧台顶上的火；开局倒计时 —— */
+function drawBgTop(c, G, t, al) {
+  const S = G.bg, P = G.player, Z = VIEW.z;
+  { const p = BG.pts[2], [X, Y] = W2S(p.x + BG_TOWER.feng[0], p.y + BG_TOWER.feng[1]); if (X > -80 && X < LW + 80 && Y > -40 && Y < LH + 260) { drawFlame(c, X, Y - 180 * Z, Z * 1.5, t, 2.3); LIGHTS.push({ x: X, y: Y - 190 * Z, r: 120 * Z, c: 'fire', a: .6 }) } }
+  const lab = [], tg = G.byId[P.target], order = tg && tg.alive ? [tg].concat(G.units.filter(u => u !== tg)) : G.units;      // 名字挤在一起时后画的让开（目标的名字先画）
+  for (const u of order) {
+    if (u === P || !u.alive) continue; const [X, Y] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)); if (X < -60 || X > LW + 60 || Y < -30 || Y > LH + 140) continue;
+    if (u.pet) { const p = u.pet, [PX, PY] = W2S(lerp(p.px, p.x, al), lerp(p.py, p.y, al)); c.strokeStyle = u.side ? 'rgba(255,110,70,.7)' : 'rgba(110,220,190,.7)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(PX, PY, 13 * Z, 13 * Z * KY, 0, 0, TAU); c.stroke(); drawDy(c, PX, PY, 'tiangou', { s: Z * .82, dir: Math.cos(p.face) >= 0 ? 1 : -1, t, walk: p.walk, mv: p.mv, act: p.act, at: p.actT }) }
+    const top = Y - 82 * Z;
+    if (u.side === 0) { const w = 34, fr = Math.max(0, u.hp / u.hpMax); c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(X - w / 2 - 1, top - 1, w + 2, 6); c.fillStyle = fr > .35 ? '#4fc0a2' : '#d8a040'; c.fillRect(X - w / 2, top, w * fr, 4); if (u.shield > 0) { c.fillStyle = 'rgba(255,240,190,.9)'; c.fillRect(X - w / 2, top, w * Math.min(1, u.shield / u.hpMax), 1.5) } }
+    if (!lab.some(q => Math.abs(q[0] - X) < 34 && Math.abs(q[1] - top) < 12)) { lab.push([X, top]); const L = bgLab(u); c.drawImage(L.cv, X - L.w / 2, top - 13, L.w, 14) }
+  }
+  if (S.cd > 0 && G.state === 'play') { const n = Math.ceil(S.cd), k = S.cd - Math.floor(S.cd), sc = 1 + k * .35; c.globalAlpha = Math.min(1, .35 + k); txt(c, String(n), LW / 2, LH / 2 - 8, '700 ' + (62 * sc).toFixed(0) + 'px ' + FONTN, '#ffd766', 'center', 6); c.globalAlpha = 1 }
+}
+/* —— 界面上：顶上两条比分（自己在左）夹着目标血条，底下三个据点的牌子和剩下的时间；右上小地图；左边队友的小格；右边击杀播报 —— */
+function drawBgHud(c, G, t) {
+  const S = G.bg, P = G.player, R = LW - SAFE.r, L = SAFE.l;
+  const m = BGUI.map = { x: R - 178, y: 6, w: 132, h: 70 }; drawBgMap(c, G, m, false, t);
+  // 比分：屏幕宽就放在目标血条两边，窄就叠在它底下
+  const wide = Math.min(160, LW / 2 - 110 - (L + 152), R - 186 - (LW / 2 + 110)) >= 84, bw = wide ? Math.min(160, LW / 2 - 110 - (L + 152), R - 186 - (LW / 2 + 110)) : 150;
+  const bar = (s, x, y, w, flip) => { const f = S.fac[s], fr = Math.min(1, S.sc[s] / BG.win), col = s ? BG_COL.foe : BG_COL.me; rr(c, x - 2, y - 2, w + 4, 18, 3); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = s ? '#7a3a2c' : '#2f6a5c'; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x, y, w, 14); c.fillStyle = col; c.globalAlpha = .85; if (flip) c.fillRect(x + w * (1 - fr), y, w * fr, 14); else c.fillRect(x, y, w * fr, 14); c.globalAlpha = 1; c.fillStyle = 'rgba(255,255,255,.12)'; if (flip) c.fillRect(x + w * (1 - fr), y, w * fr, 4); else c.fillRect(x, y, w * fr, 4);
+    bgIcon(c, 'flag', flip ? x + w + 12 : x - 12, y + 7, .62, FAC[f].col); txt(c, Math.floor(S.sc[s]) + '', flip ? x + 5 : x + w - 5, y + 11, '700 11.5px ' + FONTN, '#fff', flip ? 'left' : 'right', 2.4) };
+  let py;
+  if (wide) { bar(0, LW / 2 - 110 - bw, 8, bw, false); bar(1, LW / 2 + 110, 8, bw, true); py = 44 } else { bar(0, LW / 2 - 75, 32, 150, false); bar(1, LW / 2 - 75, 52, 150, true); py = 84 }
+  S.pts.forEach((p, i) => bgBadge(c, p, LW / 2 + (i - 1) * 34, py, 12, t, p.n[0] > 0 && p.n[1] > 0));
+  { const left = Math.max(0, BG.time - S.t), s = Math.floor(left / 60) + ':' + ('0' + Math.floor(left % 60)).slice(-2); txt(c, s, LW / 2 + 58, py + 4, '700 12.5px ' + FONTN, left <= 60 ? '#ff8a70' : '#e8dcc0', 'left', 2.6) }
+  // 左边：队友的小格（点了选他当加血目标）
+  BGUI.cells = []; const mates = S.sides[0].filter(u => u !== P), lx = L + 8, ly = 42;
+  mates.forEach((u, i) => BGUI.cells.push({ x: lx + (i % 2) * 67, y: ly + Math.floor(i / 2) * 19, w: 64, h: 17, id: u.id }));
+  if (!BGUI.list || NOW - BGUI.listT > .2 || NOW < BGUI.listT) { BGUI.listT = NOW; const sc = Math.min(3, PXS), cv = BGUI.list && BGUI.list.width === Math.ceil(138 * sc) ? BGUI.list : mkCv(138 * sc, 82 * sc), lc = cv.getContext('2d'); lc.setTransform(sc, 0, 0, sc, 0, 0); lc.clearRect(0, 0, 138, 82); BGUI.list = cv; bgList(lc, mates, P) }      // 队友小格画在一张小图上，五分之一秒重画一次
+  c.drawImage(BGUI.list, lx - 1, ly - 1, 138, 82);
+  // 右边：谁打倒了谁
+  { let y = m.y + m.h + 16; for (let i = BGUI.feed.length - 1; i >= 0; i--) if (NOW - BGUI.feed[i].t > 6) BGUI.feed.splice(i, 1);
+    for (const f of BGUI.feed) { c.globalAlpha = Math.min(1, (6 - (NOW - f.t)) / .6); c.font = '600 10.5px ' + FONT; const wb = c.measureText(f.b).width, wa = f.a ? c.measureText(f.a + ' → ').width : 0; if (f.a) { txt(c, f.a, R - 8 - wb - wa, y, '600 10.5px ' + FONT, f.ac, 'left', 2.6); txt(c, '→', R - 8 - wb - c.measureText(' → ').width * .5, y, '10.5px ' + FONT, '#d8cfbd', 'center', 2.6) } txt(c, f.b, R - 8, y, '600 10.5px ' + FONT, f.bc, 'right', 2.6); y += 15 } c.globalAlpha = 1 }
+  if (!P.alive && G.state === 'play') txt(c, Math.max(1, Math.ceil(P.resT)) + ' 秒后在出生点出来', LW / 2, LH / 2 - 14, '700 17px ' + FONTS, '#f0e4c4', 'center', 3.5);
+  txt(c, '离开', HUD.menu.x, HUD.menu.y + 30, '9.5px ' + FONT, 'rgba(216,160,144,.9)', 'center', 2.4);
+}
+/* 左边队友的小格：职业位置的色条、名字、血条；倒下的写还要几秒出来 */
+function bgList(c, mates, P) {
+  mates.forEach((u, i) => {
+    const x = 1 + (i % 2) * 67, y = 1 + Math.floor(i / 2) * 19, w = 64, h = 17, sel = P.ftarget === u.id, fr = u.alive ? Math.max(0, u.hp / u.hpMax) : 0;
+    rr(c, x, y, w, h, 3); c.fillStyle = 'rgba(14,13,12,.8)'; c.fill(); c.strokeStyle = sel ? '#7fe08a' : 'rgba(61,56,50,.9)'; c.lineWidth = sel ? 1.6 : 1; c.stroke();
+    c.fillStyle = ROLE_COL[u.role || CLS[u.cls].role]; c.fillRect(x + 1.5, y + 2, 2.5, h - 4);
+    txt(c, u.nm, x + 7, y + 9, '9px ' + FONT, u.alive ? '#d8f0e8' : '#6a645a', 'left');
+    if (u.alive) { c.fillStyle = '#0a0a0a'; c.fillRect(x + 6, y + 11, w - 10, 3.5); c.fillStyle = fr > .5 ? '#4fc0a2' : fr > .25 ? '#c89a30' : '#c0402e'; c.fillRect(x + 6, y + 11, (w - 10) * fr, 3.5) } else txt(c, Math.ceil(u.resT) + '', x + w - 5, y + 13, '700 10px ' + FONTN, '#8a7a6a', 'right');
+  });
+}
+/* —— 地图：小的常驻右上角，点一下放大（HUD.mapBig，大的由 drawMap 转过来）。据点按归属上色，自己人蓝绿点、对面红点、你是白箭头 —— */
+function drawBgMap(c, G, m, big, t) {
+  const S = G.bg, P = G.player, M = bgMini(big ? 'thumb' : 'mini'), b = M.bs;
+  if (big) { c.fillStyle = 'rgba(6,5,4,.6)'; c.fillRect(0, 0, LW, LH); const w = Math.min(LW - 80, (LH - 70) * BG.w / BG.h), h = w * BG.h / BG.w; m = { x: LW / 2 - w / 2, y: LH / 2 - h / 2 + 6, w, h } }
+  const mp = (x, y) => [m.x + (x + BG.w / 2) / BG.w * m.w, m.y + (y + BG.h / 2) / BG.h * m.h], k = big ? Math.min(1.5, m.w / 132 * .5) : 1, br = big ? Math.min(19, m.w / 30) : 7.5;      // 大地图上的牌子和旗按地图大小放大，有个上限（平板上别把人点盖住）
+  rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
+  c.drawImage(M.cv, BGE * b, BGE * b, BG.w * b, BG.h * b, m.x, m.y, m.w, m.h);
+  for (const s of [0, 1]) { const [x, y] = mp(BG.spawn[S.fac[s]][0], BG.spawn[S.fac[s]][1]); bgIcon(c, 'flag', x, y, .55 * k, FAC[S.fac[s]].col); if (big) txt(c, s ? '对面' : '我方', x, y + 9 + 12 * k, '600 11px ' + FONT, s ? '#ffb8a8' : '#bff5e6', 'center', 2.6) }
+  S.pts.forEach(p => { const [x, y] = mp(p.x, p.y); bgBadge(c, p, x, y, br, t, p.n[0] > 0 && p.n[1] > 0); if (big) txt(c, BG.pts[p.i].n, x, y + br + 16, '700 12px ' + FONTS, '#f0e4c4', 'center', 3) });
+  for (const u of G.units) if (u.alive && u !== P) { const [x, y] = mp(u.x, u.y); c.fillStyle = u.side ? '#f06048' : '#6fe0c4'; c.beginPath(); c.arc(x, y, big ? 3.4 : 1.9, 0, TAU); c.fill() }
+  if (P.alive) { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(big ? 1.5 : 1, big ? 1.5 : 1); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 11, '600 11px ' + FONT, '#fff', 'center', 2.6) }
+  if (big) { txt(c, '裂星原', m.x + 12, m.y + 22, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, Math.floor(S.sc[0]) + ' : ' + Math.floor(S.sc[1]), m.x + m.w / 2, m.y + 22, '700 15px ' + FONTN, '#f4ead4', 'center', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
+}
+/* 调试口：__dbg.bg() 直接开一局；__dbg.bgOpen() 打开进场前的页面；__dbg.bgRec() 看战绩；__dbg.bgWin(0 或 1) 让一边马上满分 */
+window.addEventListener('load', () => { if (!window.__dbg) return; __dbg.bg = () => { enterBg(); return G.bg.sides.map(L => L.map(u => u.cls[0] + (u.role === 'heal' ? '治' : u.role === 'tank' ? '坦' : '')).join('')).join(' : ') }; __dbg.bgOpen = () => openBg(); __dbg.bgRec = () => JSON.stringify(bgRec(CH)); __dbg.bgWin = s => { G.bg.sc[s || 0] = BG.win - .5 } });
 
 /* ================= 活人感（二）：聊天、公会、主城里走动的人——页面（帮手「癸」，2026-12-15） =================
    数据和模拟在 26_social.js。这里只管画和点：
@@ -14024,6 +15132,7 @@ function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
   if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
+  if (G.kind === 'bg' && bgDown(p)) return;      /* 战场：菜单键是离开、药水不能用、点小地图、点队友（66_bg.js） */
   if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (G.kind === 'field' || G.big) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
@@ -14073,7 +15182,7 @@ function enterCity() {
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   if (r) showIdle(r, () => { saveGame(); buildCity(); uiShow('city') }); else uiShow('city');
 }
-function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
+function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else if (G.kind === 'bg') bgSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {
   HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv), thin: CH.day.k === dayKey(Date.now()) && CH.day.xp >= dayXp(CH.lv) }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
   const here = Q => qZone(Q) === ZONE.id;      // 指引只管这张图上的任务
@@ -14102,6 +15211,7 @@ function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不�
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */
 function metaEvents() {
   if (G.kind === 'arena') return arenaMeta();      // 竞技场：没有杀怪和掉落，另算（65_arena.js）
+  if (G.kind === 'bg') return bgMeta();      /* 战场：占点、击杀、复活、打完，另算（66_bg.js） */
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
   for (const e of G.ev) switch (e.k) {
     case 'kill': {
