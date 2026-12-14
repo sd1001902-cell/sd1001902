@@ -84,7 +84,7 @@ function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不�
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_dg') } catch (e) { } if (!seen) { PAUSED = true; showTut('dg', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
-function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); if (CH.lv >= LV_CAP) feed('满级了。这一版到 ' + LV_CAP + ' 级', '#ffd766'); else if (CH.lv === ZONES.marsh.lv[0]) feed('可以去新地图「' + ZONES.marsh.n + '」了：回主城，出城时选', '#7fe08a') }
+function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */
 function metaEvents() {
   if (G.kind === 'arena') return arenaMeta();      // 竞技场：没有杀怪和掉落，另算（65_arena.js）
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
@@ -112,7 +112,8 @@ function slowTick() {
     for (const n of G.npcs) if (len2(P.x - n.x, P.y - n.y) < 74) { HUD.ctxOn = { s: '对话 · ' + n.n, fn: () => openNpc(n) }; break }
     const gd = ZONE.gate ? len2(P.x - ZONE.gate[0], P.y - ZONE.gate[1]) : 1e9;
     fieldSpots(P);      // 「探路」任务：走到地方就算（75_zone2.js）
-    if (gd < 170) { const b = qBump(CH, 'q11'); if (b) { feed('找到了遗迹的门　回去告诉队长', '#7fe08a'); sfx('quest'); hudMeta() } if (!HUD.ctxOn) HUD.ctxOn = CH.lv >= 8 ? { s: '进入 星陨遗迹' + (CH.lv < 10 ? '（建议 10 级）' : ''), fn: () => { saveGame(); enterDungeon() } } : { s: '星陨遗迹 · 8 级才能进', fn: () => toast('这是五人副本，8 级才能进，建议 10 级') } }
+    fieldGate(P);      /* 别的图的副本门：青岚泽的古祭坛 → 凶水泽，幽都山的幽都之门（75_zone2.js） */
+    if (gd < 170 && (ZONE.dg || 'ruins') === 'ruins') { const b = qBump(CH, 'q11'); if (b) { feed('找到了遗迹的门　回去告诉队长', '#7fe08a'); sfx('quest'); hudMeta() } if (!HUD.ctxOn) HUD.ctxOn = CH.lv >= 8 ? { s: '进入 星陨遗迹' + (CH.lv < 10 ? '（建议 10 级）' : ''), fn: () => { saveGame(); enterDungeon() } } : { s: '星陨遗迹 · 8 级才能进', fn: () => toast('这是五人副本，8 级才能进，建议 10 级') } }
     if (G.relics) for (const q of G.relics) if (!q.got && len2(P.x - q.x, P.y - q.y) < 36) { q.got = true; CH.q[q.qid].got.push(q.i); const b = qBump(CH, q.qid); sfx('loot'); burst(q.x, q.y, 10, 12, 'gold', 90, 5, .6, 80); if (b) feed(QBY[q.qid].obj.item + ' ' + b.n + ' / ' + b.need + (b.done ? '　做完了，回去交' : ''), b.done ? '#7fe08a' : '#f0e2b8'); hudMeta(); break }
   } else if (G.cleared && G.state === 'play' && !PEND) {
     // 开着自动：打完一关等 3 秒自己往下走；这 3 秒里动一下摇杆就不走了，等你点
@@ -148,7 +149,7 @@ function boot() {
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if (pickChar(SEL)) enterCity() };
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
-  $('#cok').onclick = () => { sndInit(); const nm = ($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = $('#ctest').checked ? testChar(NEW.fac, NEW.race, NEW.cls) : newChar(NEW.fac, NEW.race, NEW.cls, nm); if ($('#ctest').checked) ch.name = nm; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
+  $('#cok').onclick = () => { sndInit(); const nm = ($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = NEW.tlv ? testCharAt(NEW.fac, NEW.race, NEW.cls, NEW.tlv) : newChar(NEW.fac, NEW.race, NEW.cls, nm); if (NEW.tlv) ch.name = nm; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
   $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };      // 能去的图不止一张就先选（75_zone2.js）
   $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };

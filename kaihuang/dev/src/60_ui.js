@@ -99,16 +99,16 @@ function buildTitle() {
     box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
   }
   const ch = SAVE.chars[SEL]; $('#tgo').disabled = !ch; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删掉这个角色';
-  $('#tnote').innerHTML = ch ? '存档在这台设备的浏览器里。最多 ' + CHAR_MAX + ' 个角色。' : '先建一个角色。想直接看副本，建角色时勾上「直接 10 级试玩」。';
+  $('#tnote').innerHTML = ch ? '存档在这台设备的浏览器里。最多 ' + CHAR_MAX + ' 个角色。' : '先建一个角色。想直接试高等级，建角色时点「试玩」后面的等级牌子。';
 }
 const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜刃', '乌云', '赤焰', '寒川', '灰羽', '石心', '长风', '夜雨', '星野', '荒牙', '木槿', '断河', '云起', '孤山'];
-function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; $('#ctest').checked = false; buildCreate(); uiShow('create') }
+function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; NEW.tlv = 0; buildCreate(); uiShow('create') }
 /* 建角色右边那张：现在的样子站前面，后面站着以后穿上精良装、高阶装的样子 */
 function paintCreate(cv) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, u = H * .8 / 86; c.clearRect(0, 0, W, H);
   const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   /* 前面：新角色穿的那身白装；后面两个小的：十级、二十级打完副本能穿成什么样 */
-  for (const [t, x, y, k] of [[1, .8, .43, .5], [2, .8, .9, .5], [0, .34, .93, 1]]) FIG.draw(c, W * x, H * y, WEAR.look(NEW.cls, NEW.race, NEW.fac, t === 0 ? WEAR.setEq(NEW.cls, 0) : t === 1 ? WEAR.setEq(NEW.cls, 2, 14) : WEAR.setEq(NEW.cls, 2)), { t: 1.2, s: u * k, dir: 1 });
+  for (const [t, x, y, k] of [[1, .8, .43, .5], [2, .8, .9, .5], [0, .34, .93, 1]]) FIG.draw(c, W * x, H * y, WEAR.look(NEW.cls, NEW.race, NEW.fac, t === 0 ? (NEW.tlv ? testEq(NEW.cls, NEW.tlv) : WEAR.setEq(NEW.cls, 0)) : t === 1 ? WEAR.setEq(NEW.cls, 2, 14) : WEAR.setEq(NEW.cls, 2, 24)), { t: 1.2, s: u * k, dir: 1 });
   c.textAlign = 'center'; c.font = '600 ' + Math.round(H * .04) + 'px ' + FONT; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; for (const [s2, y, col] of [['十级', .49, 'rgba(232,216,172,.95)'], ['二十级', .965, '#ffd766']]) { c.strokeText(s2, W * .8, H * y); c.fillStyle = col; c.fillText(s2, W * .8, H * y) }
 }
 function buildCreate() {
@@ -117,6 +117,7 @@ function buildCreate() {
   $('#crace').innerHTML = F.races.map(k => '<button class="opt pc' + (k === NEW.race ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="plain|' + k + '|' + NEW.fac + '"', 64, 62) + '<b>' + RACE[k].n + '</b><i class="trait">' + RACE[k].trait + '</i></button>').join('');
   $('#ccls').innerHTML = CLS_LIST.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="' + k + '|' + NEW.race + '|' + NEW.fac + '"', 50, 62) + '<b>' + clsN(k, NEW.fac) + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
   for (const [id, key] of [['#cfac', 'fac'], ['#crace', 'race'], ['#ccls', 'cls']]) for (const b of $$(id + ' .opt')) b.onclick = () => { sfx('click'); NEW[key] = b.dataset.k; buildCreate() };
+  buildTestLv();      /* 试玩牌子（75_zone3.js） */
   const C = CLS[NEW.cls]; paintCreate($('#cport'));
   $('#cinfo').innerHTML = '<div class="cnm"><b>' + RACE[NEW.race].n + clsN(NEW.cls, NEW.fac) + '</b><span>' + AT_N[C.at] + ' · ' + C.roleN + '</span></div><div class="ctr"><b>' + RACE[NEW.race].trait + '</b>' + RACE[NEW.race].td + '</div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
   paintIcons($('#s-create'));
