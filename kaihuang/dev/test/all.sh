@@ -27,4 +27,8 @@ echo "== 竞技场：指纹、低等级随机对局不报错 =="
 node test/arena.js hash
 node test/arena.js low 40
 
+echo "== 战场：指纹、全电脑打几局不报错 =="
+node test/bg.js hash
+node test/bg.js sim 4
+
 echo "== 全部跑完，没有报错 =="

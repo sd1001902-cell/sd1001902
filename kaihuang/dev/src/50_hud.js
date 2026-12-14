@@ -24,6 +24,7 @@ function drawIcon(c, ic, x, y, s, col) {
 const ROLE_COL = { tank: '#6f8fb8', heal: '#d8c070', dps: '#b85a48' };
 /* 地图：小的常驻右上角，点一下放大（HUD.mapBig），大的上面写地名、标精英和任务 */
 function drawMap(c, G, m, big, t) {
+  if (G.kind === 'bg') return drawBgMap(c, G, m, big, t);      /* 战场的地图（66_bg.js） */
   const P = G.player, Z = ZONE, kx = m.w / Z.w, ky = m.h / Z.h, mp = (x, y) => [m.x + (x + Z.w / 2) * kx, m.y + (y + Z.h / 2) * ky], k = big ? 1.7 : 1;
   if (big) { c.fillStyle = 'rgba(6,5,4,.55)'; c.fillRect(0, 0, LW, LH) }
   rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
@@ -93,6 +94,7 @@ function drawHud(c, G) {
   // —— 右上：菜单、小地图、任务 ——
   { const b = HUD.menu; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = HUD.dotMenu ? '#ffd766' : '#5a5246'; c.lineWidth = 1.4; c.stroke(); drawIcon(c, 'menu', b.x, b.y, .62, '#d0c6b0'); if (HUD.dotMenu) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(b.x + 11, b.y - 11, 4, 0, TAU); c.fill() } }
   if (G.kind === 'arena') drawArenaHud(c, G, t);      // 竞技场：这里不画小地图，画时间和对手的读条（65_arena.js）
+  else if (G.kind === 'bg') drawBgHud(c, G, t);      /* 战场：比分、据点、小地图、队友、击杀播报（66_bg.js） */
   else if (!dg) {
     drawMap(c, G, HUD.map, false, t);
     // 任务指向：目标不在画面里时，在屏幕边上给个箭头
