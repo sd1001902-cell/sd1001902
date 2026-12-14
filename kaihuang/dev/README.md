@@ -231,7 +231,8 @@
 - **身上**：`src/29b_wear.js` 末尾「团本紫装」一段（`WEAR_U` 里每件一行，画法名 `u` 就是装备 id；`x` 可以盖掉算出来的几项，比如 `cape` 披风长短、`acc` 披风颜色、`pants` 裤子颜色）。按部位的画法表：头 `UHEAD` + `UHM`（盖不盖头发、头顶留多高）｜胸 `UCH`（ph 0 胸口、1 外面）+ `UPAUL` 肩 + `UBACK` 远侧肩 + `UCAPE` 披风（`bigCape`）+ `UARM` 袖口 + `USKIRT` 袍子下摆｜手 `UHAND`（小臂）+ `UHAND2`（拳头上面）｜腿 `ULEG` + `UFLAP`（腰下的裙甲）+ `UPAN`（长袍里的下裳）｜鞋 `UBOOT`｜兵器 `UWP` + `USHD`（盾）。小零件：`ttMask`（饕餮面）、`taper`（兽角）、`chainL`（铁链）、`tuskP / clawP / quillP`、`wingP`（小翼）、`ribbonP`（飘带）、`swirlP`（旋风纹）、`leiwen`（回纹）、`hdOrb`（浑沌的圆球）。
   挂进旧流程的地方都是单独一行（搜「团本紫装（卯）」）：`spec`（`U.x`）、`headMeta`、`hand`、`leg`、`boot`、`flaps`、`skirt`（下裳一行、下摆一行）、`back`（披风一行、远侧肩一行）、`arm`、`pauldron`、`shield`。没有这些设计的装备，一个分支都走不进去，原来的画法一字没变。
 - **图标**：`src/33_icon.js` 的 `ITEM_ART` 末尾「团本紫装」一段，每件一行；小零件 `itt`（饕餮面）、`ichain`、`itusk / iclaw / ifeather / iwing / iswirl / iorb`、背后紫光 `pglow`。
-- **给以后的团本紫装加设计**（乙在扩团本）：① `WEAR_U` 加一行 `id: { u: 'id', pal: [主, 暗, 饰, 第四色] }`，再往对应部位的表里加同名画法；② `ITEM_ART` 加一行 `id: it => { pglow(); …; vgem(x, y, r) }`。`node test/figcheck.js` 会查：团本首领（`DROP3`）掉的紫装，上身的每件两个阵营都要有单独设计、每件都要有图标，缺了就报错。
+- **蜚（乙在加的第五个首领）先画好了**：照乙工作区里的 `d` 把 `r0_head / r0_head2 / r0_head3 / r0_ring / r0_trk`（疫目兜帽、独目皮盔、蜚角重盔、蛇尾指环、枯泉之铃）身上和图标都画了（枯白、疫绿、会眨的独眼、蛇尾布带、枯草流苏、一对牛角）。这几件还没进主线，没进之前这几行用不上、不影响别的；乙那边改了 id 要跟着改。
+- **给以后的团本紫装加设计**（乙在扩团本）：① `WEAR_U` 加一行 `id: { u: 'id', pal: [主, 暗, 饰, 第四色] }`，再往对应部位的表里加同名画法；② `ITEM_ART` 加一行 `id: it => { pglow(); …; vgem(x, y, r) }`。`node test/figcheck.js` 会查：团本首领（`DROP3`）掉的紫装，上身的每件两个阵营都要有单独设计、每件都要有图标；缺了打一行「【要补设计】…」提醒（只提醒、不算失败，免得挡住合并）。
 - **样板图**：`python3 test/raidsheet.py <网址> [页…]` → `out/raid_0…4.png`（0 全套：蓝装比紫装；1 每件特写 + 图标；2 背包图标按首领排、底下一排蓝装比着看；3 动作：站、走、举、出手、挨打、朝左；4 游戏里的大小）。画样板的脚本在 `test/art/raidgear.js`。
 
 ## 人物样板（2026-12-14 夜，等用户点头）

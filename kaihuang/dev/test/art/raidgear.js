@@ -21,9 +21,9 @@ const bossN = b => MOB[b].n.split(' · ').pop();
 let W = 1600, H = 900;
 if (PG === 0) {
   const cw = 205, rh = 270; W = 40 + 4 * cw + 20; H = 70 + CL.length * rh;
-  c = ART_CV(W, H, '#1d1a17'); txt('团本紫装 · 全套', 24, 42, 26, '#f0dca0', FONT, 'left'); txt('每行一个职业：西陆、东土各两个——左边是凶水泽的蓝装全套，右边是幽都狱紫装全套（四凶各掉的那几件凑一身）', 230, 41, 14, '#a89c84', SANS, 'left');
+  c = ART_CV(W, H, '#1d1a17'); txt('团本紫装 · 全套', 24, 42, 26, '#f0dca0', FONT, 'left'); txt('每行一个职业，西陆、东土各两个：左边一身最好的蓝装，右边一身幽都狱紫装', 230, 41, 13, '#a89c84', SANS, 'left');
   CL.forEach((cls, r) => { const gy = 70 + r * rh + 215; floor(0, W, gy); txt(CLS[cls].n + ' / ' + CLS_E[cls], 24, gy - 190, 16, '#e8d8ac', FONT, 'left');
-    FACS.forEach(([fac, race, fn], f) => { const x0 = 40 + f * 2 * cw; man(x0 + cw * .5, gy, cls, race, fac, WEAR.setEq(cls, 2), 2.9); man(x0 + cw * 1.5, gy, cls, race, fac, raidSet(cls), 2.9); txt(fn + ' 蓝装', x0 + cw * .5, gy + 26, 12, '#6aa6ff', SANS); txt(fn + ' 紫装', x0 + cw * 1.5, gy + 26, 12, '#c58cff', SANS) }) });
+    FACS.forEach(([fac, race, fn], f) => { const x0 = 40 + f * 2 * cw; man(x0 + cw * .5, gy, cls, race, fac, WEAR.setEq(cls, 2), 2.9); man(x0 + cw * 1.5, gy, cls, race, fac, raidSet(cls), 2.9); txt(fn + ' · 蓝装', x0 + cw * .5, gy + 26, 12, '#6aa6ff', SANS); txt(fn + ' · 紫装', x0 + cw * 1.5, gy + 26, 12, '#c58cff', SANS) }) });
 } else if (PG === 1) {
   const ids = purples().filter(id => VIS.indexOf(ITEM[id].slot) >= 0), per = 5, cw = 290, rh = 300; W = 20 + per * cw; H = 70 + Math.ceil(ids.length / per) * rh;
   c = ART_CV(W, H, '#1d1a17'); txt('团本紫装 · 每件特写', 24, 42, 26, '#f0dca0', FONT, 'left'); txt('能上身的每一件：左边西陆人、右边东土人穿（别的部位是白装、不戴帽，好看清这一件），右上是背包里的图标', 300, 41, 14, '#a89c84', SANS, 'left');
