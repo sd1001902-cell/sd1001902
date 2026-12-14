@@ -1,11 +1,11 @@
 // 电脑队友的水平：各种水平的队伍打副本，看通关率、时长、倒人、团灭、每人犯了几次错。
-// 用法：node test/skill.js [副本=ruins|xiong|youdu|all] [每个职业几趟=2] [队伍=none,steady,ok,sloppy,mix] [职业=all]
+// 用法：node test/skill.js [副本=ruins|xiong|xuangong|youdu|all] [每个职业几趟=2] [队伍=none,steady,ok,sloppy,mix] [职业=all]
 //   none：原来的电脑（不设水平，一个错不犯）；steady：全是很稳的；ok：全是偶尔犯错的（正常水平）；sloppy：全是经常犯错的；mix：照招人的比例随机抽（大多偶尔犯错，少数经常犯错，极少数很稳）
 //   玩家的角色也交给电脑打（开自动，不犯错），跟 sim.js dg 一样；LAZY=1 是玩家站着不动只按第一个技能。团灭了从这一关重来，最多重来 5 次。
 //   PSK=1：玩家自己（开着自动）也带上同样的水平——「全队」都这个水平（玩家的打断还是不会漏，那一段不归水平管）。
 //   HASH=1：只看确定性——同一个种子、同一队「经常犯错」的人跑两遍，指纹要一样。
 const K = require('./load.js'), { CLS, CLS_LIST } = K;
-const arg = process.argv, dgs = (arg[2] || 'all') === 'all' ? ['ruins', 'xiong', 'youdu'] : arg[2].split(','), N = +arg[3] || 2, teams = (arg[4] || 'none,steady,ok,sloppy,mix').split(','), list = (arg[5] || 'all') === 'all' ? CLS_LIST : arg[5].split(',');
+const arg = process.argv, dgs = (arg[2] || 'all') === 'all' ? ['ruins', 'xiong', 'xuangong', 'youdu'] : arg[2].split(','), N = +arg[3] || 2, teams = (arg[4] || 'none,steady,ok,sloppy,mix').split(','), list = (arg[5] || 'all') === 'all' ? CLS_LIST : arg[5].split(',');
 const V = [1.5, 5];      /* 跟 67_party.js 的 CREW_V 对上 */
 const TN = { none: '原来（不犯错）', steady: '全很稳', ok: '全偶尔犯错（正常）', sloppy: '全经常犯错', mix: '随机路人' };
 /* 给队友定水平：tier 档里均匀抽一个数；mix 先按比例抽档 */
