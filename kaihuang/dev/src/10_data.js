@@ -40,12 +40,12 @@ const SK = {
   h_conc:   { n: '震箭', lv: 8,  ic: 'counter',col: '#e0b860', cast: 0, cd: 14, cost: 10, gcd: 0, range: 480, tg: 'enemy', intr: 1, d: '打断对方读条，小怪减速 3 秒。' },
   h_rain:   { n: '箭雨', lv: 10, ic: 'rain',   col: '#d8c890', cast: 0, cd: 22, cost: 40, gcd: 1, range: 480, tg: 'enemy', d: '朝目标脚下射出箭雨，3 秒内持续伤害范围里的敌人。' },
   // —— 刺客 ——
-  r_cut:    { n: '撕裂', lv: 1,  ic: 'slash',  col: '#e0d0c0', cast: 0, cd: 0,  cost: 28, gcd: 1, range: 'melee', tg: 'enemy', d: '快速的一刀。能量够就能一直用。' },
-  r_poison: { n: '淬毒', lv: 2,  ic: 'poison', col: '#90d060', cast: 0, cd: 0,  cost: 20, gcd: 1, range: 'melee', tg: 'enemy', d: '让目标中毒 12 秒，持续掉血。' },
-  r_kick:   { n: '封喉', lv: 6,  ic: 'counter',col: '#e0b860', cast: 0, cd: 12, cost: 0,  gcd: 0, range: 'melee', tg: 'enemy', intr: 1, d: '打断对方读条。不占公共冷却。' },
-  r_step:   { n: '影步', lv: 8,  ic: 'blink',  col: '#b58cf0', cast: 0, cd: 14, cost: 0,  gcd: 0, range: 420, tg: 'enemy', d: '瞬间出现在目标背后。' },
-  r_evade:  { n: '闪避', lv: 4,  ic: 'evade',  col: '#c0d0e0', cast: 0, cd: 20, cost: 0,  gcd: 0, tg: 'self', d: '4 秒内躲开所有近身攻击。' },
-  r_exec:   { n: '处决', lv: 10, ic: 'exec',   col: '#f0603c', cast: 0, cd: 8,  cost: 50, gcd: 1, range: 'melee', tg: 'enemy', d: '狠狠的一刀；目标血量低于三成半时伤害再加六成。' },
+  r_cut:    { n: '撕裂', lv: 1,  ic: 'slash',  col: '#e0d0c0', cast: 0, cd: 0,  cost: 28, gcd: 1, range: 'melee', tg: 'enemy', d: '快速的一刀，得 1 个连击点。能量够就能一直用。' },
+  r_poison: { n: '淬毒', lv: 2,  ic: 'poison', col: '#90d060', cast: 0, cd: 0,  cost: 20, gcd: 1, range: 'melee', tg: 'enemy', d: '让目标中毒 12 秒，持续掉血，得 1 个连击点。' },
+  r_kick:   { n: '封喉', lv: 8,  ic: 'counter',col: '#e0b860', cast: 0, cd: 12, cost: 0,  gcd: 0, range: 'melee', tg: 'enemy', intr: 1, d: '打断对方读条。不占公共冷却。' },
+  r_step:   { n: '影步', lv: 10,  ic: 'blink',  col: '#b58cf0', cast: 0, cd: 14, cost: 0,  gcd: 0, range: 420, tg: 'enemy', d: '瞬间出现在目标背后。' },
+  r_evade:  { n: '闪避', lv: 6,  ic: 'evade',  col: '#c0d0e0', cast: 0, cd: 20, cost: 0,  gcd: 0, tg: 'self', d: '4 秒内躲开所有近身攻击。' },
+  r_exec:   { n: '处决', lv: 4,  ic: 'exec',   col: '#f0603c', cast: 0, cd: 0,  cost: 30, gcd: 1, range: 'melee', tg: 'enemy', d: '终结技：把连击点全花掉，点数越多越疼（最多 5 点）；目标血量低于三成半时再加六成。' },
 };
 /* hp：耐力 100% 时的血量；arm0：不穿装备时的护甲；at：穿什么甲；wt：用什么武器 */
 const CLS = {
@@ -60,7 +60,7 @@ const CLS = {
   hunter: { n: '猎人', role: 'dps', roleN: '输出', hp: 3200, arm0: .05, at: 'leather', wt: 'bow', thr: 1, spd: 158, r: 12, res: { n: '专注', max: 100, start: 100, regen: 14, col: '#c89a3c' }, auto: { dmg: 120, iv: 1.6, proj: 'arrow', range: 480 }, rng: 480,
     sk: ['h_aim', 'h_quick', 'h_trap', 'h_roll', 'h_conc', 'h_rain'], intro: '射程最远，能边走边射，有兽夹和翻滚保命。' },
   rogue: { n: '刺客', role: 'dps', roleN: '输出', hp: 3700, arm0: .05, at: 'leather', wt: 'dagger', thr: 1, spd: 164, r: 12, res: { n: '能量', max: 100, start: 100, regen: 26, col: '#d8c040' }, auto: { dmg: 95, iv: 1, melee: 1 },
-    sk: ['r_cut', 'r_poison', 'r_evade', 'r_kick', 'r_step', 'r_exec'], intro: '贴身快攻，下毒、绕背、躲招。' },
+    sk: ['r_cut', 'r_poison', 'r_exec', 'r_evade', 'r_kick', 'r_step'], intro: '贴身快攻，下毒、绕背、躲招。' },
 };
 /* 每个职业一个给全队的增益技能（3 级学会，放一次管 10 分钟，在技能键左边那个小圆键上）。效果在内核里按名字找（G.pb） */
 Object.assign(SK, {
@@ -70,6 +70,28 @@ Object.assign(SK, {
   m_wit:    { n: '灵光', lv: 3, ic: 'ring',   col: '#9fd8ff', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队暴击 +3%，持续 10 分钟。' },
   h_horn:   { n: '猎号', lv: 3, ic: 'quick',  col: '#d8c890', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队移动 +8%、伤害 +2%，持续 10 分钟。' },
   r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队法力、能量、专注回得快 10%，持续 10 分钟。' },
+});
+/* 天赋学到的主动技能（0.6）。lv 0 = 不看等级，点了天赋就会 */
+const TS = (n, ic, col, o, d) => Object.assign({ n, lv: 0, tal: 1, ic, col, cast: 0, cd: 10, cost: 0, gcd: 1, tg: 'enemy', d }, o);
+Object.assign(SK, {
+  w_reflect: TS('盾反', 'wall', '#c0d0e0', { cd: 20, cost: 15, gcd: 0, tg: 'self' }, '举盾 4 秒：受到的近身伤害减半，并把这一半弹回去。'),
+  w_cleave:  TS('断岳', 'exec', '#f0a060', { cd: 6, cost: 35, range: 'melee' }, '耗 35 怒气的重击。目标身上每层破甲再 +20%；血量低于三成时 +50%。'),
+  w_rage:    TS('狂暴', 'flame', '#f0603c', { cd: 45, gcd: 0, tg: 'self' }, '10 秒内暴击率 +30%，普通攻击快三成。'),
+  pl_shield: TS('圣盾', 'ward', '#fff0b0', { cd: 60, gcd: 0, tg: 'self' }, '3 秒内不受任何伤害。'),
+  pl_dawn:   TS('普照', 'prayer', '#f0e0a0', { cd: 25, cost: 120, tg: 'self' }, '立刻给全队加一口血。'),
+  pl_judge:  TS('审判', 'smite', '#f0c060', { cd: 8, cost: 40, range: 360 }, '远远一击，引爆目标身上的圣印（每层再加伤害），并让它 8 秒内多挨 8%。'),
+  h_pierce:  TS('穿云箭', 'aim', '#9fd8ff', { cast: 1.5, cd: 12, cost: 40, range: 480 }, '读条 1.5 秒，一箭穿透一条线上所有的怪。'),
+  h_bite:    TS('扑咬', 'slash', '#d8a060', { cd: 10, cost: 20, gcd: 0, range: 480 }, '让契兽扑上去狠咬一口，目标流血 8 秒。'),
+  h_bomb:    TS('爆裂陷阱', 'trap', '#f0803c', { cd: 14, cost: 30, range: 420 }, '往目标脚下扔一个陷阱，1 秒后炸开一片。'),
+  r_stab:    TS('背刺', 'exec', '#e0d0c0', { cd: 4, cost: 40, range: 'melee' }, '狠狠一刺，得 2 个连击点；在目标背后时必定暴击。'),
+  r_cloud:   TS('毒雾', 'poison', '#90d060', { cd: 16, cost: 30, range: 300 }, '在目标脚下放一片毒雾 8 秒，里面的怪持续掉血。'),
+  r_flurry:  TS('疾风', 'quick', '#d8c040', { cd: 30, gcd: 0, tg: 'self' }, '8 秒内出手不耗能量。'),
+  p_bloom:   TS('回春', 'hot', '#9fe08a', { cd: 20, cost: 110, tg: 'self' }, '全队 10 秒内持续回血。'),
+  p_bell:    TS('金钟', 'ward', '#f0d070', { cd: 30, cost: 60, gcd: 0, tg: 'ally' }, '给一个人罩上金钟，5 秒内只挨四成伤害。'),
+  p_drain:   TS('灼魂', 'smite', '#c090ff', { cd: 12, cost: 50, range: 440 }, '目标 6 秒内持续掉血，掉的血一半回给你。'),
+  m_pyro:    TS('炎爆', 'meteor', '#f0603c', { cast: 2, cd: 8, cost: 80, range: 440 }, '读条 2 秒的大火球，还会烧 6 秒。连珠触发时瞬发。'),
+  m_freeze:  TS('冰封', 'ring', '#9fd8ff', { cd: 14, cost: 70, tg: 'self' }, '把周围的怪冻住 4 秒并造成伤害。'),
+  m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。'),
 });
 CLS.warrior.buff = 'w_shout'; CLS.paladin.buff = 'pl_bless'; CLS.priest.buff = 'p_pray'; CLS.mage.buff = 'm_wit'; CLS.hunter.buff = 'h_horn'; CLS.rogue.buff = 'r_oil';
 const PB_DUR = 600, MELEE_R = 52;      // 近战够得着的距离（原来 34，怪够得着 60，人却够不着，手感很怪）

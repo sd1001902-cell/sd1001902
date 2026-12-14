@@ -122,7 +122,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .it u{position:absolute;right:2px;top:0;text-decoration:none;color:#7fe08a;font:700 12px var(--num)}
 .it em{position:absolute;left:3px;bottom:0;font:600 10px var(--num);font-style:normal;color:#a89f8c}
 /* 技能：一排大图标，点哪个底下说哪个 */
-.skbar{display:flex;gap:7px}
+.skbar{display:flex;gap:5px}.skb.spare{border-style:dashed;opacity:.85}.skb.spare i{color:#d8b464}.swp{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font-size:11.5px;color:#d8b464}.role.r-tank{background:#3a5a8a;color:#dfeaff}.role.r-heal{background:#8a7428;color:#fff2c0}.role.r-dps{background:#8a3a2a;color:#ffe0d6}
 .skb{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 0 5px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);min-width:0}
 .skb b{font:700 13px var(--serif);color:#e8dcc0;letter-spacing:1px;margin-top:2px}.skb i{font-style:normal;font-size:10px;color:#7fa86a}
 .skb.lock b{color:#8a8272}.skb.lock i{color:#8a8272}
@@ -221,7 +221,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.5.1</div>
+      <div class="ver">0.6</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -311,12 +311,12 @@ const SK = {
   h_conc:   { n: '震箭', lv: 8,  ic: 'counter',col: '#e0b860', cast: 0, cd: 14, cost: 10, gcd: 0, range: 480, tg: 'enemy', intr: 1, d: '打断对方读条，小怪减速 3 秒。' },
   h_rain:   { n: '箭雨', lv: 10, ic: 'rain',   col: '#d8c890', cast: 0, cd: 22, cost: 40, gcd: 1, range: 480, tg: 'enemy', d: '朝目标脚下射出箭雨，3 秒内持续伤害范围里的敌人。' },
   // —— 刺客 ——
-  r_cut:    { n: '撕裂', lv: 1,  ic: 'slash',  col: '#e0d0c0', cast: 0, cd: 0,  cost: 28, gcd: 1, range: 'melee', tg: 'enemy', d: '快速的一刀。能量够就能一直用。' },
-  r_poison: { n: '淬毒', lv: 2,  ic: 'poison', col: '#90d060', cast: 0, cd: 0,  cost: 20, gcd: 1, range: 'melee', tg: 'enemy', d: '让目标中毒 12 秒，持续掉血。' },
-  r_kick:   { n: '封喉', lv: 6,  ic: 'counter',col: '#e0b860', cast: 0, cd: 12, cost: 0,  gcd: 0, range: 'melee', tg: 'enemy', intr: 1, d: '打断对方读条。不占公共冷却。' },
-  r_step:   { n: '影步', lv: 8,  ic: 'blink',  col: '#b58cf0', cast: 0, cd: 14, cost: 0,  gcd: 0, range: 420, tg: 'enemy', d: '瞬间出现在目标背后。' },
-  r_evade:  { n: '闪避', lv: 4,  ic: 'evade',  col: '#c0d0e0', cast: 0, cd: 20, cost: 0,  gcd: 0, tg: 'self', d: '4 秒内躲开所有近身攻击。' },
-  r_exec:   { n: '处决', lv: 10, ic: 'exec',   col: '#f0603c', cast: 0, cd: 8,  cost: 50, gcd: 1, range: 'melee', tg: 'enemy', d: '狠狠的一刀；目标血量低于三成半时伤害再加六成。' },
+  r_cut:    { n: '撕裂', lv: 1,  ic: 'slash',  col: '#e0d0c0', cast: 0, cd: 0,  cost: 28, gcd: 1, range: 'melee', tg: 'enemy', d: '快速的一刀，得 1 个连击点。能量够就能一直用。' },
+  r_poison: { n: '淬毒', lv: 2,  ic: 'poison', col: '#90d060', cast: 0, cd: 0,  cost: 20, gcd: 1, range: 'melee', tg: 'enemy', d: '让目标中毒 12 秒，持续掉血，得 1 个连击点。' },
+  r_kick:   { n: '封喉', lv: 8,  ic: 'counter',col: '#e0b860', cast: 0, cd: 12, cost: 0,  gcd: 0, range: 'melee', tg: 'enemy', intr: 1, d: '打断对方读条。不占公共冷却。' },
+  r_step:   { n: '影步', lv: 10,  ic: 'blink',  col: '#b58cf0', cast: 0, cd: 14, cost: 0,  gcd: 0, range: 420, tg: 'enemy', d: '瞬间出现在目标背后。' },
+  r_evade:  { n: '闪避', lv: 6,  ic: 'evade',  col: '#c0d0e0', cast: 0, cd: 20, cost: 0,  gcd: 0, tg: 'self', d: '4 秒内躲开所有近身攻击。' },
+  r_exec:   { n: '处决', lv: 4,  ic: 'exec',   col: '#f0603c', cast: 0, cd: 0,  cost: 30, gcd: 1, range: 'melee', tg: 'enemy', d: '终结技：把连击点全花掉，点数越多越疼（最多 5 点）；目标血量低于三成半时再加六成。' },
 };
 /* hp：耐力 100% 时的血量；arm0：不穿装备时的护甲；at：穿什么甲；wt：用什么武器 */
 const CLS = {
@@ -331,7 +331,7 @@ const CLS = {
   hunter: { n: '猎人', role: 'dps', roleN: '输出', hp: 3200, arm0: .05, at: 'leather', wt: 'bow', thr: 1, spd: 158, r: 12, res: { n: '专注', max: 100, start: 100, regen: 14, col: '#c89a3c' }, auto: { dmg: 120, iv: 1.6, proj: 'arrow', range: 480 }, rng: 480,
     sk: ['h_aim', 'h_quick', 'h_trap', 'h_roll', 'h_conc', 'h_rain'], intro: '射程最远，能边走边射，有兽夹和翻滚保命。' },
   rogue: { n: '刺客', role: 'dps', roleN: '输出', hp: 3700, arm0: .05, at: 'leather', wt: 'dagger', thr: 1, spd: 164, r: 12, res: { n: '能量', max: 100, start: 100, regen: 26, col: '#d8c040' }, auto: { dmg: 95, iv: 1, melee: 1 },
-    sk: ['r_cut', 'r_poison', 'r_evade', 'r_kick', 'r_step', 'r_exec'], intro: '贴身快攻，下毒、绕背、躲招。' },
+    sk: ['r_cut', 'r_poison', 'r_exec', 'r_evade', 'r_kick', 'r_step'], intro: '贴身快攻，下毒、绕背、躲招。' },
 };
 /* 每个职业一个给全队的增益技能（3 级学会，放一次管 10 分钟，在技能键左边那个小圆键上）。效果在内核里按名字找（G.pb） */
 Object.assign(SK, {
@@ -341,6 +341,28 @@ Object.assign(SK, {
   m_wit:    { n: '灵光', lv: 3, ic: 'ring',   col: '#9fd8ff', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队暴击 +3%，持续 10 分钟。' },
   h_horn:   { n: '猎号', lv: 3, ic: 'quick',  col: '#d8c890', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队移动 +8%、伤害 +2%，持续 10 分钟。' },
   r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队法力、能量、专注回得快 10%，持续 10 分钟。' },
+});
+/* 天赋学到的主动技能（0.6）。lv 0 = 不看等级，点了天赋就会 */
+const TS = (n, ic, col, o, d) => Object.assign({ n, lv: 0, tal: 1, ic, col, cast: 0, cd: 10, cost: 0, gcd: 1, tg: 'enemy', d }, o);
+Object.assign(SK, {
+  w_reflect: TS('盾反', 'wall', '#c0d0e0', { cd: 20, cost: 15, gcd: 0, tg: 'self' }, '举盾 4 秒：受到的近身伤害减半，并把这一半弹回去。'),
+  w_cleave:  TS('断岳', 'exec', '#f0a060', { cd: 6, cost: 35, range: 'melee' }, '耗 35 怒气的重击。目标身上每层破甲再 +20%；血量低于三成时 +50%。'),
+  w_rage:    TS('狂暴', 'flame', '#f0603c', { cd: 45, gcd: 0, tg: 'self' }, '10 秒内暴击率 +30%，普通攻击快三成。'),
+  pl_shield: TS('圣盾', 'ward', '#fff0b0', { cd: 60, gcd: 0, tg: 'self' }, '3 秒内不受任何伤害。'),
+  pl_dawn:   TS('普照', 'prayer', '#f0e0a0', { cd: 25, cost: 120, tg: 'self' }, '立刻给全队加一口血。'),
+  pl_judge:  TS('审判', 'smite', '#f0c060', { cd: 8, cost: 40, range: 360 }, '远远一击，引爆目标身上的圣印（每层再加伤害），并让它 8 秒内多挨 8%。'),
+  h_pierce:  TS('穿云箭', 'aim', '#9fd8ff', { cast: 1.5, cd: 12, cost: 40, range: 480 }, '读条 1.5 秒，一箭穿透一条线上所有的怪。'),
+  h_bite:    TS('扑咬', 'slash', '#d8a060', { cd: 10, cost: 20, gcd: 0, range: 480 }, '让契兽扑上去狠咬一口，目标流血 8 秒。'),
+  h_bomb:    TS('爆裂陷阱', 'trap', '#f0803c', { cd: 14, cost: 30, range: 420 }, '往目标脚下扔一个陷阱，1 秒后炸开一片。'),
+  r_stab:    TS('背刺', 'exec', '#e0d0c0', { cd: 4, cost: 40, range: 'melee' }, '狠狠一刺，得 2 个连击点；在目标背后时必定暴击。'),
+  r_cloud:   TS('毒雾', 'poison', '#90d060', { cd: 16, cost: 30, range: 300 }, '在目标脚下放一片毒雾 8 秒，里面的怪持续掉血。'),
+  r_flurry:  TS('疾风', 'quick', '#d8c040', { cd: 30, gcd: 0, tg: 'self' }, '8 秒内出手不耗能量。'),
+  p_bloom:   TS('回春', 'hot', '#9fe08a', { cd: 20, cost: 110, tg: 'self' }, '全队 10 秒内持续回血。'),
+  p_bell:    TS('金钟', 'ward', '#f0d070', { cd: 30, cost: 60, gcd: 0, tg: 'ally' }, '给一个人罩上金钟，5 秒内只挨四成伤害。'),
+  p_drain:   TS('灼魂', 'smite', '#c090ff', { cd: 12, cost: 50, range: 440 }, '目标 6 秒内持续掉血，掉的血一半回给你。'),
+  m_pyro:    TS('炎爆', 'meteor', '#f0603c', { cast: 2, cd: 8, cost: 80, range: 440 }, '读条 2 秒的大火球，还会烧 6 秒。连珠触发时瞬发。'),
+  m_freeze:  TS('冰封', 'ring', '#9fd8ff', { cd: 14, cost: 70, tg: 'self' }, '把周围的怪冻住 4 秒并造成伤害。'),
+  m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。'),
 });
 CLS.warrior.buff = 'w_shout'; CLS.paladin.buff = 'pl_bless'; CLS.priest.buff = 'p_pray'; CLS.mage.buff = 'm_wit'; CLS.hunter.buff = 'h_horn'; CLS.rogue.buff = 'r_oil';
 const PB_DUR = 600, MELEE_R = 52;      // 近战够得着的距离（原来 34，怪够得着 60，人却够不着，手感很怪）
@@ -502,43 +524,87 @@ const DUNGEON = {
   ] },
 };
 
-/* ================= 数据：天赋 =================
-   每个职业三系。5 级起每升一级给一点。每系第一层两个天赋，第二层一个招牌天赋（这一系投够 3 点才能点）。后面几层随等级上限开放。
-   效果写成数据：sk + dmg / cd / cost / cast / dur 是改某个技能（每点的量）；stat 是改属性；flag 是特殊效果（内核里按名字找） */
+/* ================= 数据：天赋（0.6 重做） =================
+   每个职业三系 = 三种打法。2 级起每升一级给一点（10 级 9 点）。每一系四个天赋：
+     第一层 两个被动（3 点、2 点）
+     第二层 row:1  这一系投够 3 点才能点——这一系的「体系」：改掉某个技能的用法（flag）
+     第三层 row:2  这一系投够 5 点才能点——学一个新的主动技能（learn），默认顶掉技能栏上的 rep
+   带 role 的系决定进副本站哪个位置：哪一系点得最多，就按那一系的位置（一样多取靠前的；一点没点按职业默认）。
+   效果写成数据：sk + dmg / cd / cost / cast / dur 是改某个技能（每点的量）；stat 是改属性；flag 是特殊效果（内核里按名字找）。
+   名字、招式都是自己编的；思路是常见的那几种：攒层数再终结、挂持续伤害、触发、爆发期。 */
 const TREE = {
   warrior: [
-    { n: '铁壁', d: '更耐打，拉得更稳', t: [{ id: 'w11', n: '坚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%' }, { id: 'w12', n: '激怒', max: 2, stat: 'rage', v: .25, d: '挨打涨的怒气 +25%' }, { id: 'w13', n: '连环盾', max: 1, row: 1, sk: 'w_bash', cd: -4, d: '盾击的冷却缩短 4 秒' }] },
-    { n: '破阵', d: '每一刀更重', t: [{ id: 'w21', n: '重击', max: 3, sk: 'w_slash', dmg: .08, d: '重斩伤害 +8%' }, { id: 'w22', n: '余震', max: 2, sk: 'w_quake', dmg: .15, d: '震地伤害 +15%' }, { id: 'w23', n: '斩杀', max: 1, row: 1, flag: 'exec', d: '目标血量低于三成时，重斩伤害 +50%' }] },
-    { n: '狂澜', d: '出手更快，越打越凶', t: [{ id: 'w31', n: '快刀', max: 3, sk: 'w_slash', cd: -.3, d: '重斩的冷却缩短 0.3 秒' }, { id: 'w32', n: '血气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' }, { id: 'w33', n: '嗜战', max: 1, row: 1, flag: 'lifecrit', d: '打出暴击时回复 3% 生命' }] },
+    { n: '铁壁', role: 'tank', d: '坦克 · 举盾挨打，把怪拉住', t: [
+      { id: 'w11', n: '坚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%' }, { id: 'w12', n: '激怒', max: 2, stat: 'rage', v: .25, d: '挨打涨的怒气 +25%' },
+      { id: 'w13', n: '连环盾', max: 1, row: 1, sk: 'w_bash', cd: -4, d: '盾击的冷却缩短 4 秒' }, { id: 'w14', n: '盾反', max: 1, row: 2, learn: 'w_reflect', rep: 'w_wall', d: '学会「盾反」：举盾 4 秒，近身伤害减半并弹回去' }] },
+    { n: '破阵', role: 'dps', d: '输出 · 重斩叠破甲，攒怒气放断岳', t: [
+      { id: 'w21', n: '重击', max: 3, sk: 'w_slash', dmg: .08, d: '重斩伤害 +8%' }, { id: 'w22', n: '余震', max: 2, sk: 'w_quake', dmg: .15, d: '震地伤害 +15%' },
+      { id: 'w23', n: '破甲', max: 1, row: 1, flag: 'sunder', sk: 'w_slash', d: '重斩给目标叠「破甲」（最多 3 层，12 秒），每层让你对它的伤害 +5%' }, { id: 'w24', n: '断岳', max: 1, row: 2, learn: 'w_cleave', rep: 'w_taunt', d: '学会「断岳」：耗怒气的重击，破甲越多越疼，残血再加五成' }] },
+    { n: '狂澜', role: 'dps', d: '输出 · 暴击叠血怒，越打越快', t: [
+      { id: 'w31', n: '快刀', max: 3, sk: 'w_slash', cd: -.25, d: '重斩的冷却缩短 0.25 秒' }, { id: 'w32', n: '血气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
+      { id: 'w33', n: '血怒', max: 1, row: 1, flag: 'fury', ic: 'flame', d: '每次暴击叠一层「血怒」（最多 5 层，8 秒），每层伤害 +4%、普通攻击快 4%' }, { id: 'w34', n: '狂暴', max: 1, row: 2, learn: 'w_rage', rep: 'w_taunt', d: '学会「狂暴」：10 秒内暴击率 +30%，普通攻击快三成' }] },
   ],
   paladin: [
-    { n: '守誓', d: '更耐打，拉得更稳', t: [{ id: 'l11', n: '厚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%' }, { id: 'l12', n: '威压', max: 2, stat: 'thr', v: .1, d: '仇恨 +10%' }, { id: 'l13', n: '燎原', max: 1, row: 1, flag: 'bigground', d: '灼地的范围扩大三成' }] },
-    { n: '圣疗', d: '加血更多更快', t: [{ id: 'l21', n: '暖光', max: 3, sk: 'pl_light', dmg: .08, d: '圣疗治疗量 +8%' }, { id: 'l22', n: '省力', max: 2, sk: 'pl_light', cost: -.1, d: '圣疗耗的法力 -10%' }, { id: 'l23', n: '快手', max: 1, row: 1, sk: 'pl_light', cast: -.5, d: '圣疗的读条缩短 0.5 秒' }] },
-    { n: '惩戒', d: '打得更疼', t: [{ id: 'l31', n: '重裁', max: 3, sk: 'pl_strike', dmg: .08, d: '裁决伤害 +8%' }, { id: 'l32', n: '锐气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' }, { id: 'l33', n: '重槌', max: 1, row: 1, sk: 'pl_hammer', dmg: 2, cd: -4, d: '制裁的伤害变成三倍，冷却缩短 4 秒' }] },
-  ],
-  priest: [
-    { n: '愈光', d: '单个加血更强', t: [{ id: 'p11', n: '暖流', max: 3, sk: 'p_mend', dmg: .08, d: '愈合治疗量 +8%' }, { id: 'p12', n: '熟手', max: 2, sk: 'p_mend', cast: -.1, d: '愈合的读条缩短 0.1 秒' }, { id: 'p13', n: '绵长', max: 1, row: 1, sk: 'p_hot', dur: 4, d: '抚慰多持续 4 秒' }] },
-    { n: '庇佑', d: '护盾更厚更勤', t: [{ id: 'p21', n: '厚盾', max: 3, sk: 'p_ward', dmg: .12, d: '庇护能挡的伤害 +12%' }, { id: 'p22', n: '勤护', max: 2, sk: 'p_ward', cd: -1, d: '庇护的冷却缩短 1 秒' }, { id: 'p23', n: '余晖', max: 1, row: 1, flag: 'wardheal', d: '庇护被打破或到期时，给目标回一口血' }] },
-    { n: '黯蚀', d: '自己打得更疼', t: [{ id: 'p31', n: '灼光', max: 3, sk: 'p_smite', dmg: .08, d: '圣击伤害 +8%' }, { id: 'p32', n: '凝神', max: 2, sk: 'p_smite', cost: -.1, d: '圣击耗的法力 -10%' }, { id: 'p33', n: '疾咒', max: 1, row: 1, sk: 'p_smite', cast: -.3, d: '圣击的读条缩短 0.3 秒' }] },
-  ],
-  mage: [
-    { n: '烈焰', d: '炎弹更疼', t: [{ id: 'm11', n: '炽热', max: 3, sk: 'm_bolt', dmg: .06, d: '炎弹伤害 +6%' }, { id: 'm12', n: '疾咏', max: 2, sk: 'm_bolt', cast: -.1, d: '炎弹的读条缩短 0.1 秒' }, { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', d: '炎弹打出暴击后，下一发炎弹瞬发' }] },
-    { n: '寒霜', d: '边走边打，控场更勤', t: [{ id: 'm21', n: '锐冰', max: 3, sk: 'm_ice', dmg: .1, d: '冰刺伤害 +10%' }, { id: 'm22', n: '寒潮', max: 2, sk: 'm_ring', cd: -3, d: '霜环的冷却缩短 3 秒' }, { id: 'm23', n: '冰雨', max: 1, row: 1, sk: 'm_ice', cdSet: 0, d: '冰刺没有冷却' }] },
-    { n: '星术', d: '法力更足，大招更勤', t: [{ id: 'm31', n: '冥想', max: 3, stat: 'regen', v: .1, d: '法力回复 +10%' }, { id: 'm32', n: '轻身', max: 2, sk: 'm_blink', cd: -2, d: '瞬步的冷却缩短 2 秒' }, { id: 'm33', n: '流星', max: 1, row: 1, sk: 'm_meteor', cd: -10, d: '坠焰的冷却缩短 10 秒' }] },
+    { n: '守誓', role: 'tank', d: '坦克 · 更耐打，拉得更稳', t: [
+      { id: 'l11', n: '厚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%' }, { id: 'l12', n: '威压', max: 2, stat: 'thr', v: .1, d: '仇恨 +10%' },
+      { id: 'l13', n: '燎原', max: 1, row: 1, flag: 'bigground', sk: 'pl_ground', d: '灼地的范围扩大三成' }, { id: 'l14', n: '圣盾', max: 1, row: 2, learn: 'pl_shield', rep: 'pl_ward', d: '学会「圣盾」：3 秒内不受任何伤害' }] },
+    { n: '圣疗', role: 'heal', d: '治疗 · 盯着血条加血', t: [
+      { id: 'l21', n: '暖光', max: 3, sk: 'pl_light', dmg: .08, d: '圣疗治疗量 +8%' }, { id: 'l22', n: '省力', max: 2, sk: 'pl_light', cost: -.1, d: '圣疗耗的法力 −10%' },
+      { id: 'l23', n: '快手', max: 1, row: 1, sk: 'pl_light', cast: -.5, d: '圣疗的读条缩短 0.5 秒' }, { id: 'l24', n: '普照', max: 1, row: 2, learn: 'pl_dawn', rep: 'pl_taunt', d: '学会「普照」：立刻给全队加一口血' }] },
+    { n: '惩戒', role: 'dps', d: '输出 · 裁决叠圣印，审判一次引爆', t: [
+      { id: 'l31', n: '重裁', max: 3, sk: 'pl_strike', dmg: .08, d: '裁决伤害 +8%' }, { id: 'l32', n: '锐气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
+      { id: 'l33', n: '圣印', max: 1, row: 1, flag: 'seal', sk: 'pl_strike', d: '裁决给目标叠「圣印」（最多 3 层，15 秒）' }, { id: 'l34', n: '审判', max: 1, row: 2, learn: 'pl_judge', rep: 'pl_taunt', d: '学会「审判」：远远一击引爆圣印，每层再加伤害，并让目标 8 秒内多挨 8%' }] },
   ],
   hunter: [
-    { n: '神射', d: '站定了一箭一箭地射', t: [{ id: 'h11', n: '准星', max: 3, sk: 'h_aim', dmg: .07, d: '瞄射伤害 +7%' }, { id: 'h12', n: '鹰眼', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' }, { id: 'h13', n: '快瞄', max: 1, row: 1, sk: 'h_aim', cast: -.3, d: '瞄射的读条缩短 0.3 秒' }] },
-    { n: '游猎', d: '边走边射', t: [{ id: 'h21', n: '连珠箭', max: 3, sk: 'h_quick', dmg: .1, d: '速射伤害 +10%' }, { id: 'h22', n: '轻足', max: 2, stat: 'spd', v: .03, d: '移动速度 +3%' }, { id: 'h23', n: '疾射', max: 1, row: 1, sk: 'h_quick', cd: -1.5, d: '速射的冷却缩短 1.5 秒' }] },
-    { n: '机关', d: '兽夹和箭雨', t: [{ id: 'h31', n: '密雨', max: 3, sk: 'h_rain', dmg: .1, d: '箭雨伤害 +10%' }, { id: 'h32', n: '铁齿', max: 2, sk: 'h_trap', dur: 1, d: '冰夹多定身 1 秒' }, { id: 'h33', n: '爆夹', max: 1, row: 1, flag: 'boomtrap', d: '冰夹触发时炸开，伤到周围的敌人' }] },
+    { n: '精准', d: '速射蓄势，瞄射重击', t: [
+      { id: 'h11', n: '稳瞄', max: 3, sk: 'h_aim', dmg: .08, d: '瞄射伤害 +8%' }, { id: 'h12', n: '快拉', max: 2, sk: 'h_aim', cast: -.15, d: '瞄射的读条缩短 0.15 秒' },
+      { id: 'h13', n: '蓄势', max: 1, row: 1, flag: 'steady', sk: 'h_quick', d: '速射出手后，下一发瞄射读条减半' }, { id: 'h14', n: '穿云箭', max: 1, row: 2, learn: 'h_pierce', rep: 'h_trap', d: '学会「穿云箭」：读条 1.5 秒，一箭穿透一条线上所有的怪' }] },
+    { n: '驭兽', d: '带一只契兽一起打', t: [
+      { id: 'h21', n: '驯养', max: 3, stat: 'pet', v: .12, ic: 'slash', d: '契兽伤害 +12%（这一系点了任意一点就有契兽跟着你）' }, { id: 'h22', n: '协同', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
+      { id: 'h23', n: '同猎', max: 1, row: 1, flag: 'pack', ic: 'aim', d: '你和契兽打同一个目标时，你的伤害 +6%' }, { id: 'h24', n: '扑咬', max: 1, row: 2, learn: 'h_bite', rep: 'h_trap', d: '学会「扑咬」：让契兽狠咬一口，目标流血 8 秒' }] },
+    { n: '游猎', d: '毒箭和陷阱，边走边打', t: [
+      { id: 'h31', n: '利箭', max: 3, sk: 'h_quick', dmg: .08, d: '速射伤害 +8%' }, { id: 'h32', n: '轻身', max: 2, sk: 'h_roll', cd: -1.5, d: '翻滚的冷却缩短 1.5 秒' },
+      { id: 'h33', n: '毒箭', max: 1, row: 1, flag: 'venomshot', ic: 'poison', d: '速射让目标中毒 6 秒' }, { id: 'h34', n: '爆裂陷阱', max: 1, row: 2, learn: 'h_bomb', rep: 'h_trap', d: '学会「爆裂陷阱」：往目标脚下扔一个陷阱，1 秒后炸开一片' }] },
   ],
   rogue: [
-    { n: '刺杀', d: '每一刀更狠', t: [{ id: 'r11', n: '利刃', max: 3, sk: 'r_cut', dmg: .07, d: '撕裂伤害 +7%' }, { id: 'r12', n: '要害', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' }, { id: 'r13', n: '补刀', max: 1, row: 1, sk: 'r_exec', cd: -3, d: '处决的冷却缩短 3 秒' }] },
-    { n: '淬毒', d: '让毒去咬', t: [{ id: 'r21', n: '烈毒', max: 3, sk: 'r_poison', dmg: .1, d: '淬毒伤害 +10%' }, { id: 'r22', n: '久毒', max: 2, sk: 'r_poison', dur: 2, d: '淬毒多持续 2 秒' }, { id: 'r23', n: '毒发', max: 1, row: 1, flag: 'venom', d: '撕裂有三成几率让目标身上的毒立刻多咬一口' }] },
-    { n: '影遁', d: '更灵活，更难打中', t: [{ id: 'r31', n: '调息', max: 3, stat: 'regen', v: .08, d: '能量回复 +8%' }, { id: 'r32', n: '滑步', max: 2, sk: 'r_evade', dur: .5, d: '闪避多持续 0.5 秒' }, { id: 'r33', n: '如影', max: 1, row: 1, sk: 'r_step', cd: -5, d: '影步的冷却缩短 5 秒' }] },
+    { n: '奇袭', d: '绕到背后下重手', t: [
+      { id: 'r11', n: '狠手', max: 3, sk: 'r_cut', dmg: .08, d: '撕裂伤害 +8%' }, { id: 'r12', n: '冷血', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
+      { id: 'r13', n: '背袭', max: 1, row: 1, flag: 'backstab', sk: 'r_step', d: '在目标背后出手，伤害 +15%' }, { id: 'r14', n: '背刺', max: 1, row: 2, learn: 'r_stab', rep: 'r_evade', d: '学会「背刺」：狠狠一刺，得 2 个连击点；在背后时必定暴击' }] },
+    { n: '淬毒', d: '毒越挂越多，持续掉血', t: [
+      { id: 'r21', n: '剧毒', max: 3, sk: 'r_poison', dmg: .1, d: '淬毒的伤害 +10%' }, { id: 'r22', n: '持久', max: 2, sk: 'r_poison', dur: 3, d: '淬毒多持续 3 秒' },
+      { id: 'r23', n: '毒发', max: 1, row: 1, flag: 'venom', sk: 'r_poison', d: '撕裂有三成几率让目标身上的毒立刻再发作一次' }, { id: 'r24', n: '毒雾', max: 1, row: 2, learn: 'r_cloud', rep: 'r_evade', d: '学会「毒雾」：在目标脚下放一片毒雾 8 秒' }] },
+    { n: '影遁', d: '来去如风，能量用不完', t: [
+      { id: 'r31', n: '调息', max: 3, stat: 'regen', v: .08, d: '能量回复 +8%' }, { id: 'r32', n: '滑步', max: 2, sk: 'r_evade', dur: .5, d: '闪避多持续 0.5 秒' },
+      { id: 'r33', n: '影袭', max: 1, row: 1, flag: 'shcrit', sk: 'r_step', cd: -4, d: '影步的冷却缩短 4 秒，影步之后 4 秒内必定暴击' }, { id: 'r34', n: '疾风', max: 1, row: 2, learn: 'r_flurry', rep: 'r_evade', d: '学会「疾风」：8 秒内出手不耗能量' }] },
+  ],
+  priest: [
+    { n: '祈愈', role: 'heal', d: '治疗 · 加得多，加得久', t: [
+      { id: 'p11', n: '妙手', max: 3, sk: 'p_heal', dmg: .08, d: '愈合治疗量 +8%' }, { id: 'p12', n: '绵长', max: 2, sk: 'p_hot', dur: 2, d: '抚慰多持续 2 秒' },
+      { id: 'p13', n: '齐心', max: 1, row: 1, sk: 'p_prayer', cd: -4, d: '群愈的冷却缩短 4 秒' }, { id: 'p14', n: '回春', max: 1, row: 2, learn: 'p_bloom', rep: 'p_smite', d: '学会「回春」：全队 10 秒内持续回血' }] },
+    { n: '护佑', role: 'heal', d: '治疗 · 先套盾，少挨打', t: [
+      { id: 'p21', n: '厚盾', max: 3, sk: 'p_ward', dmg: .1, d: '庇护能挡的伤害 +10%' }, { id: 'p22', n: '勤护', max: 2, sk: 'p_ward', cd: -2, d: '庇护的冷却缩短 2 秒' },
+      { id: 'p23', n: '余荫', max: 1, row: 1, flag: 'wardmend', sk: 'p_ward', d: '套上庇护时立刻给目标回 8% 生命' }, { id: 'p24', n: '金钟', max: 1, row: 2, learn: 'p_bell', rep: 'p_smite', d: '学会「金钟」：给一个人罩上金钟，5 秒内只挨四成伤害' }] },
+    { n: '咒', role: 'dps', d: '输出 · 圣击挂灼痕，灼魂吸血', t: [
+      { id: 'p31', n: '厉击', max: 3, sk: 'p_smite', dmg: .1, d: '圣击伤害 +10%' }, { id: 'p32', n: '明心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
+      { id: 'p33', n: '灼痕', max: 1, row: 1, flag: 'sear', sk: 'p_smite', d: '圣击在目标身上留下灼痕，烧 8 秒' }, { id: 'p34', n: '灼魂', max: 1, row: 2, learn: 'p_drain', rep: 'p_purify', d: '学会「灼魂」：目标 6 秒内持续掉血，掉的血一半回给你' }] },
+  ],
+  mage: [
+    { n: '炎', d: '暴击连珠，炎爆收尾', t: [
+      { id: 'm11', n: '炽焰', max: 3, sk: 'm_bolt', dmg: .1, d: '炎弹伤害 +10%' }, { id: 'm12', n: '燃心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
+      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '炎弹暴击后，下一发炎弹或炎爆瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会「炎爆」：读条 2 秒的大火球，还会烧 6 秒' }] },
+    { n: '冰', d: '冻住再打碎', t: [
+      { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, d: '霜环的冷却缩短 2 秒' },
+      { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
+    { n: '雷', d: '连着出手叠充能', t: [
+      { id: 'm31', n: '导能', max: 3, sk: 'm_bolt', cast: -.1, d: '炎弹的读条缩短 0.1 秒' }, { id: 'm32', n: '聚气', max: 2, stat: 'regen', v: .08, d: '法力回复 +8%' },
+      { id: 'm33', n: '充能', max: 1, row: 1, flag: 'charge', ic: 'quick', d: '每放一个技能叠一层「充能」（最多 4 层，4 秒不出手就散），每层伤害 +5%' }, { id: 'm34', n: '连环电', max: 1, row: 2, learn: 'm_chain', rep: 'm_ice', d: '学会「连环电」：一道电在最多 4 个怪之间跳' }] },
   ],
 };
 const TAL = {}; for (const c in TREE) TREE[c].forEach((tr, ti) => tr.t.forEach(t => { t.tree = ti; t.cls = c; TAL[t.id] = t }));
-const talPoints = lv => Math.max(0, lv - 4);
+const talPoints = lv => Math.max(0, lv - 1);
+const TAL_VER = 2;                                                 // 存档里的天赋是哪一版的；不是这一版就清掉、退点
+const OFF_DPS = { warrior: 1.2, paladin: 1.3, priest: 1.45 };       // 本来不是输出的职业点了输出系：伤害乘这么多，补上基础技能的差距
+const OFF_HEAL = { paladin: 1.5 };
 
 /* ================= 战斗内核：固定节拍，不碰画面，不碰存档 =================
    一秒 30 拍。同一个种子、同样的操作，算出来的结果一位不差（随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2）。
@@ -568,12 +634,44 @@ function mkUnit(G, o) {
   u.px = u.x; u.py = u.y; G.units.push(u); G.byId[u.id] = u; return u;
 }
 /* ps：角色面板算好的一张表 {cls,name,lv,race,fac,look,pow,hpMax,armor,crit,sk,mods,flags,thrK,spdK,regenK,rageK,pot} */
+/* 天赋带来的：站哪个位置、伤害和治疗的倍率、契兽 */
+function heroExtra(G, u, ps) {
+  const C = CLS[u.cls]; u.role = ps.role || C.role; u.thr = (u.role === 'tank' ? C.thr : 1) * (1 + (ps.thrK || 0)); u.dmgP = ps.dmgP || 1; u.healP = ps.healP || 1;
+  if (ps.pet) { if (!u.pet) u.pet = { x: u.x - 30, y: u.y + 20, px: u.x - 30, py: u.y + 20, t: 1, tid: 0, face: 0, act: '', actT: 9, walk: 0, mv: 0 }; u.pet.k = ps.pet } else u.pet = null;
+}
+const roleOf = u => u.role || CLS[u.cls].role;
+function addStk(u, id, max, dur) { if (!u.stk || u.stk.id !== id) u.stk = { id, n: 0, t: dur }; u.stk.n = Math.min(max, u.stk.n + 1); u.stk.t = dur }
+function behind(src, tg) { return dcos(tg.face) * (src.x - tg.x) + dsin(tg.face) * (src.y - tg.y) < 0 }
+const hasteK = u => (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'fury' ? 1 - .04 * u.stk.n : 1);
+/* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
+function heroMul(G, src, tg, o) {
+  let k = src.dmgP || 1; const f = src.flags || {};
+  const sd = hasBuff(tg, 'sunder'); if (sd && sd.by === src.id) k *= 1 + .05 * sd.n;
+  if (hasBuff(tg, 'judged')) k *= 1.08;
+  if (src.stk) k *= src.stk.id === 'fury' ? 1 + .04 * src.stk.n : src.stk.id === 'charge' ? 1 + .05 * src.stk.n : 1;
+  if (f.backstab && o.melee && behind(src, tg)) k *= 1.15;
+  if (f.pack && src.pet && src.pet.tid === tg.id) k *= 1.06;
+  return k;
+}
+function critChance(G, src, tg, o) {
+  if (o.crit || hasBuff(src, 'shcrit')) return 2; const f = src.flags || {};
+  return src.crit + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+}
+/* 契兽：跟着主人，咬主人的目标；不会挨打，伤害算主人的 */
+function petTick(G, u, dt) {
+  const p = u.pet; p.px = p.x; p.py = p.y; p.actT += dt; const tg = G.byId[u.target], on = tg && tg.alive && tg.team === 1 && !tg.reset && (tg.combat || u.cast || u.act === 'shoot');
+  let gx = u.x - dcos(u.face) * 34 + 14, gy = u.y - dsin(u.face) * 34 + 16, stop = 10; p.tid = 0;
+  if (on) { gx = tg.x; gy = tg.y; stop = tg.r + 26; p.tid = tg.id }
+  const dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
+  if (d > 420 && !on) { p.x = u.x; p.y = u.y } else if (d > stop) { const st = Math.min(d - stop, 215 * dt); p.x += dx / d * st; p.y += dy / d * st; p.walk += st * .11; p.mv = 1; p.face = datan2(dy, dx) } else p.mv = 0;
+  p.t -= dt; if (on && d <= stop + 14 && p.t <= 0) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1 }) }
+}
 function mkHero(G, ps, x, y, me) {
   const C = CLS[ps.cls];
   const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow,
-    thr: C.thr * (1 + (ps.thrK || 0)), res: C.res ? C.res.start : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (ps.regenK || 0)) : 0, rageK: 1 + (ps.rageK || 0), sk: ps.sk.slice(), mods: ps.mods || {}, flags: ps.flags || {}, pot: ps.pot || 0,
+    thr: C.thr, res: C.res ? C.res.start : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (ps.regenK || 0)) : 0, rageK: 1 + (ps.rageK || 0), sk: ps.sk.slice(), mods: ps.mods || {}, flags: ps.flags || {}, pot: ps.pot || 0,
     ai: { dz: 0, react: 0, goal: null, slot: 0, addDelay: .6 + G.rnd() * 1, dsp: 0 } });
-  G.party.push(u); if (me) G.player = u; return u;
+  heroExtra(G, u, ps); G.party.push(u); if (me) G.player = u; return u;
 }
 const BOT_ARM = { warrior: .35, paladin: .35, priest: .03, mage: .03, hunter: .12, rogue: .12 };
 const BOT_RACE = { seal: { warrior: 'dwarf', priest: 'human', mage: 'elf', hunter: 'elf', rogue: 'human' }, star: { warrior: 'kuafu', priest: 'zhong', mage: 'zhong', hunter: 'qingqiu', rogue: 'qingqiu' } };
@@ -581,7 +679,7 @@ function botSheet(cls, lv, fac) { const C = CLS[cls], L = lv || 10; return { cls
 /* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
 function refreshHero(G, ps) {
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = Math.max(1, Math.round(ps.hpMax * k)); u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
-  u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0);
+  u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
 function mkMob(G, id, lv, x, y, o) {
   const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1, hp = Math.round(D.hp * k * hk);
@@ -600,12 +698,17 @@ function dealDmg(G, src, tg, amt, o) {
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (tg.reset) return 0;
   if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
-  if (src && src.team === 0 && tg.team === 1) amt *= 1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0); else if (tg.team === 0 && G.pb.pl_bless > 0) amt *= .95;      // 战吼、猎号、祝福      // 帮手活着减伤；露出破绽多挨
+  if (src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
+  else if (tg.team === 0) {
+    if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
+    if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
+    if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }) }                           // 盾反：减半，弹回去
+  }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
   if (hasBuff(tg, 'wall')) d *= .5;
-  let crit = false; if (src && src.team === 0 && !o.nocrit && G.rnd() < src.crit + (G.pb.m_wit > 0 ? .03 : 0)) { d *= 1.6; crit = true }
+  let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6; crit = true; if (src.flags && src.flags.fury) addStk(src, 'fury', 5, 8) }
   d = Math.floor(d + .5); let abs = 0;
   if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) wardEnd(G, tg) }
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
@@ -619,6 +722,7 @@ function dealDmg(G, src, tg, amt, o) {
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw) {
+  if (src && src.healP > 1 && !raw) amt *= src.healP;
   if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor((raw ? amt : amt * src.pow) + .5)); tg.hp += v;
   if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v }); return v;
@@ -683,7 +787,7 @@ function castSk(G, u, id, loud) {
   if ((u.cds[id] || 0) > 0) return fail('cd');
   if (sk.gcd && u.gcd > 0) { if (loud && u.gcd <= .45) u.queue = { id, t: .7 }; return fail('gcd') }
   if (u.cast && (sk.gcd || sk.cast > 0)) { if (loud && u.cast.dur - u.cast.t <= .45) u.queue = { id, t: .7 }; return fail('busy') }
-  const cost = skv(u, id, 'cost'); if (u.res < cost) return fail('res');
+  const cost = hasBuff(u, 'flurry') ? 0 : skv(u, id, 'cost'); if (u.res < cost) return fail('res');
   let tg = null;
   if (sk.tg === 'enemy') {
     tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || nearestEnemy(G, u); if (tg) u.target = tg.id }
@@ -691,12 +795,12 @@ function castSk(G, u, id, loud) {
     const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
     if (d > rg) return sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');      // 近战够不着但不远：不报错，交给「追击」自己跑过去 if (sk.minRange && d < sk.minRange) return fail('close');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
-  let ct = skv(u, id, 'cast'); if (id === 'm_bolt' && u.hot) ct = 0;
+  let ct = skv(u, id, 'cast'); if ((id === 'm_bolt' || id === 'm_pyro') && u.hot) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
   if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (sk.gcd) u.gcd = GCD;
   if (ct > 0) { u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost }; u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id }) }
-  else { if (id === 'm_bolt') u.hot = 0; u.res -= cost; u.cds[id] = skv(u, id, 'cd'); doSkill(G, u, id, tg) }
+  else { if (id === 'm_bolt' || id === 'm_pyro') u.hot = 0; u.res -= cost; u.cds[id] = skv(u, id, 'cd'); doSkill(G, u, id, tg) }
   return 'ok';
 }
 function finishCast(G, u) {
@@ -707,29 +811,30 @@ function finishCast(G, u) {
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function doSkill(G, u, id, tg) {
+  if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4, 4);
   u.act = 'skill'; u.actT = 0; u.actId = id; const m = 1 + skb(u, id, 'dmg'), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   switch (id) {
     case 'w_shout': case 'pl_bless': case 'p_pray': case 'm_wit': case 'h_horn': case 'r_oil': G.pb[id] = PB_DUR; ev(G, { k: 'pbuff', id, u: u.id }); break;
-    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 10); u.act = 'atk'; break;
+    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 10); if (u.flags.sunder && tg.alive) { const b = hasBuff(tg, 'sunder'); addBuff(tg, 'sunder', 12, { n: Math.min(3, (b && b.by === u.id ? b.n : 0) + 1), by: u.id }) } u.act = 'atk'; break;
     case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
     case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20); engage(G, tg, u); break;
-    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6 }); u.act = 'atk'; break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6 }); if (u.flags.seal && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + 1) }) } u.act = 'atk'; break;
     case 'pl_light': healU(G, u, tg, 520 * m); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
     case 'pl_ward': tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
-    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow }); break;
+    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow }); if (u.flags.sear) addBuff(tg, 'sear', 8, { dps: 70 * m * u.pow, by: u.id, acc: 0 }); break;
     case 'p_mend': healU(G, u, tg, 620 * m); break;
     case 'p_purify': rmBuff(tg, 'dot'); break;
     case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
-    case 'p_ward': tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = u.flags.wardheal ? u.id : 0; break;
+    case 'p_ward': tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
     case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
-    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 520 * m * u.pow, hs: u.flags.hotstreak ? 1 : 0 }); break;
+    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * u.pow, hs: u.flags.hotstreak ? 1 : 0 }); break;
     case 'm_counter': tryIntr(G, u, tg); engage(G, tg, u); break;
-    case 'm_ice': addProj(G, u, tg, 'ice', 780, { dmg: 150 * m * u.pow, slow: 3 }); break;
+    case 'm_ice': addProj(G, u, tg, 'ice', 780, { dmg: 190 * m * u.pow, slow: 3 }); break;
     case 'm_ring': for (const e of foes(150)) { dealDmg(G, u, e, 180 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 3) } break;
     case 'm_blink': case 'h_roll': {
       let dx = u.mx, dy = u.my; const L = id === 'h_roll' ? 150 : 175;
@@ -737,17 +842,36 @@ function doSkill(G, u, id, tg) {
       const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
     } break;
     case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
-    case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1 }); u.act = 'shoot'; break;
-    case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1 }); u.act = 'shoot'; break;
+    case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1 }); u.steady = 0; u.act = 'shoot'; break;
+    case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1 }); if (u.flags.steady) u.steady = 1; if (u.flags.venomshot) addBuff(tg, 'poison', 6, { dps: 80 * m * u.pow, by: u.id, acc: 0 }); u.act = 'shoot'; break;
     case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
     case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
     case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
-    case 'r_cut': dealDmg(G, u, tg, 104 * m, { phys: 1, melee: 1 }); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison'); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) } break;
-    case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); u.act = 'atk'; break;
+    case 'r_cut': dealDmg(G, u, tg, 98 * m, { phys: 1, melee: 1 }); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison'); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) } break;
+    case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; break;
     case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
-    case 'r_step': { const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
+    case 'r_step': { if (u.flags.shcrit) addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
     case 'r_evade': addBuff(u, 'evade', 4 + skb(u, id, 'dur')); break;
-    case 'r_exec': dealDmg(G, u, tg, 420 * m * (tg.hp < tg.hpMax * .35 ? 1.6 : 1), { phys: 1, melee: 1 }); u.act = 'atk'; break;
+    case 'r_exec': { const n = Math.max(1, u.cp || 0); u.cp = 0; dealDmg(G, u, tg, (50 + 72 * n) * m * (tg.hp < tg.hpMax * .35 ? 1.6 : 1), { phys: 1, melee: 1 }); ev(G, { k: 'finish', u: u.id, n }); u.act = 'atk' } break;
+    /* —— 天赋学到的 —— */
+    case 'w_reflect': addBuff(u, 'reflect', 4); break;
+    case 'w_cleave': { const b = hasBuff(tg, 'sunder'); dealDmg(G, u, tg, 270 * m * (1 + .2 * (b && b.by === u.id ? b.n : 0)) * (tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1 }); u.act = 'atk' } break;
+    case 'w_rage': addBuff(u, 'berserk', 10); break;
+    case 'pl_shield': addBuff(u, 'immune', 3); break;
+    case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
+    case 'pl_judge': { const b = hasBuff(tg, 'seal'), n = b ? b.n : 0; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
+    case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if (al > 0 && al < 540 && pe < 26 + e.r) dealDmg(G, u, e, 450 * m, { phys: 1 }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
+    case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; dealDmg(G, u, tg, 220 * m * p.k, { phys: 1 }); if (tg.alive) addBuff(tg, 'bleed', 8, { dps: 60 * m * u.pow * p.k, by: u.id, acc: 0 }) } break;
+    case 'h_bomb': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
+    case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); u.cp = Math.min(5, (u.cp || 0) + 2); u.act = 'atk'; break;
+    case 'r_cloud': G.fz.push({ id: G.nid++, k: 'cloud', x: tg.x, y: tg.y, r: 110, t: 8, acc: 0, dmg: 78 * m, thr: 1, by: u.id }); engage(G, tg, u); break;
+    case 'r_flurry': addBuff(u, 'flurry', 8); break;
+    case 'p_bloom': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) addBuff(p, 'hot', 10, { hps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'p_bell': addBuff(tg, 'bell', 5); break;
+    case 'p_drain': addBuff(tg, 'drain', 6, { dps: 150 * m * u.pow, by: u.id, acc: 0, leech: .5 }); engage(G, tg, u); break;
+    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow, hs: u.flags.hotstreak ? 1 : 0, big: 1 }); addBuff(tg, 'pyro', 6, { dps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'm_freeze': for (const e of foes(170)) { dealDmg(G, u, e, 420 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 4); else if (e.alive) addBuff(e, 'slow', 4) } break;
+    case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }) } break;
   }
   ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 });
 }
@@ -865,7 +989,7 @@ function mechTick(G, dt) {
     // 派人去踩：电脑队友里挑最近的（治疗尽量不派）；开着自动时玩家也算。手动时留给玩家的那块先等 3.5 秒，玩家没去再派电脑
     const by = G.byId[p.by];
     if ((!by || !by.alive) && !(p.me && !G.auto && p.dur - p.on < 3.5 && P.alive && p.p <= 0)) {
-      let best = null, bd = 1e9; for (const q of G.party) if (q.alive && q !== G.tank && (q.kind === 'bot' || G.auto) && !G.pads.some(o => o !== p && o.on > 0 && o.by === q.id)) { const d = len2(q.x - p.x, q.y - p.y) + (CLS[q.cls].role === 'heal' ? 170 : 0); if (d < bd) { bd = d; best = q } }
+      let best = null, bd = 1e9; for (const q of G.party) if (q.alive && q !== G.tank && (q.kind === 'bot' || G.auto) && !G.pads.some(o => o !== p && o.on > 0 && o.by === q.id)) { const d = len2(q.x - p.x, q.y - p.y) + (roleOf(q) === 'heal' ? 170 : 0); if (d < bd) { bd = d; best = q } }
       p.by = best ? best.id : 0;
     }
     let st = false; for (const u of G.party) if (u.alive && len2(u.x - p.x, u.y - p.y) <= p.r) { st = true; break }
@@ -994,6 +1118,16 @@ function botAct(G, u, tg, foes, still) {
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
+  { // 天赋学到的技能：条件到了就用
+    const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder'), sl = hasBuff(tg, 'seal');
+    const want = { w_reflect: () => u === G.tank && u.hp < u.hpMax * .7, w_cleave: () => !u.flags.sunder || (sd && sd.n >= 2) || tg.hp < tg.hpMax * .3, w_rage: () => tg.kind === 'boss' || foes.length > 1, pl_shield: () => u.hp < u.hpMax * .3,
+      pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
+      p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow, m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
+    for (const id of u.sk) if (id && SK[id].tal && want[id] && want[id]() && castSk(G, u, id) === 'ok') { if (SK[id].gcd || SK[id].cast) return; break }
+    if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒必暴击
+    if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;                                   // 碎冰：先让目标挂着寒气
+    if (u.cls === 'paladin' && roleOf(u) === 'heal' && still && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
+  }
   switch (u.cls) {
     case 'warrior': case 'paladin': {
       const W = u.cls === 'warrior';
@@ -1046,7 +1180,7 @@ function botAct(G, u, tg, foes, still) {
       if (dist(u, tg) - tg.r > 120) castSk(G, u, 'r_step');
       if (u.gcd > 0) return;
       if (!hasBuff(tg, 'poison') && tg.hp > 500 * tg.pow && castSk(G, u, 'r_poison') === 'ok') return;
-      if (castSk(G, u, 'r_exec') === 'ok') return;
+      if (((u.cp || 0) >= 4 || tg.hp < tg.hpMax * .08) && castSk(G, u, 'r_exec') === 'ok') return;
       castSk(G, u, 'r_cut');
     } break;
   }
@@ -1129,11 +1263,12 @@ function meleeCast(G, P, id, loud) { const r = castSk(G, P, id, loud); if (r ===
 function unitUpdate(G, u, dt) {
   if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.potCd > 0) u.potCd -= dt;
   if (u.hitT > 0) u.hitT -= dt; u.actT += dt; if (u.stun > 0) u.stun -= dt;
+  if (u.stk && (u.stk.t -= dt) <= 0) u.stk = null; if (u.pet && u.alive) petTick(G, u, dt);
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i]; bf.t -= dt;
     if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1) } }
     else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
-    else if (bf.id === 'poison') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) dealDmg(G, s, u, bf.dps, { raw: 1 }); if (!u.alive) return } }
+    else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1 }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
     if (bf.t <= 0) u.buffs.splice(i, 1);
   }
   if (u.shield > 0) { u.shieldT -= dt; if (u.shieldT <= 0) wardEnd(G, u) }
@@ -1163,7 +1298,7 @@ function unitUpdate(G, u, dt) {
   if (u.kind === 'bot' && u !== G.tank && G.t - G.pullT < .9) return;
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
-  u.autoT = A.iv; if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+  u.autoT = A.iv * hasteK(u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (A.melee) { dealDmg(G, u, tg, A.dmg, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
   else { addProj(G, u, tg, A.proj, 840, { dmg: A.dmg * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
@@ -1190,7 +1325,7 @@ function tickG(G) {
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
       G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = dealDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
-      if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
+      if (p.slow && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
   for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;
@@ -1252,11 +1387,11 @@ function fieldTick(G, dt) {
 }
 /* ---------- 副本 ---------- */
 function newDungeon(ps, id, seed, opts) {
-  const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1;
+  const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1;
   const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls), bs = c => botSheet(c, L, ps.fac);
   const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
   let si = 0;
-  for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = CLS[u.cls].role, A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
+  for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
   nextStage(G); return G;
 }
 function nextStage(G) {
@@ -1293,7 +1428,7 @@ const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, 4);
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
 function newChar(fac, race, cls, name) {
   const C = CLS[cls];
-  return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.slice(),
+  return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.slice(), tv: TAL_VER,
     q: {}, qd: {}, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
 }
 /* 试玩角色：直接 10 级、一身绿装、天赋点没用，能马上进副本 */
@@ -1304,14 +1439,17 @@ function testChar(fac, race, cls) {
   return ch;
 }
 /* —— 面板：把等级、装备、天赋算成内核要的一张表 —— */
-function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (tree === undefined || TAL[id].tree === tree) n += ch.tal[id]; return n }
+function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] && TAL[id].cls === ch.cls && (tree === undefined || TAL[id].tree === tree)) n += ch.tal[id]; return n }
+/* 哪一系点得最多，进副本就按那一系的位置；一点没点按职业默认 */
+function roleOfChar(ch) { const C = CLS[ch.cls], trs = TREE[ch.cls]; let best = -1, bn = 0; trs.forEach((t, i) => { const n = talSpent(ch, i); if (n > bn) { bn = n; best = i } }); return best >= 0 && trs[best].role ? trs[best].role : C.role }
+const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
 function charStats(ch) {
   const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0;
   for (const s of SLOTS) { const it = ITEM[ch.eq[s]]; if (!it) continue; pw += it.pow; sta += it.sta; arm += it.arm; crit += it.crit; il += it.il; if (s === 'chest') tier = it.q >= 2 ? 5 : (it.tier || 0) }
   /* 外观档次：看头、胸、武器三件。两件蓝装以上 = 高阶；一件蓝装或胸甲是三档以上的绿装 = 精良；其余普通 */
   let blue = 0; for (const k of ['head', 'chest', 'weapon']) { const it = ITEM[ch.eq[k]]; if (it && it.q >= 2) blue++ }
   const lookT = blue >= 2 ? 2 : blue >= 1 || tier >= 3 ? 1 : 0, R = RACE[ch.race] || {};
-  const o = { cls: ch.cls, name: ch.name, lv: ch.lv, race: ch.race, fac: ch.fac, mods: {}, flags: {}, thrK: 0, spdK: R.spd || 0, regenK: R.regen || 0, rageK: R.regen || 0, pot: ch.pot, gear: { tier, look: lookT, wq: ITEM[ch.eq.weapon] ? ITEM[ch.eq.weapon].q : 0, head: !!ch.eq.head } };
+  const o = { cls: ch.cls, name: ch.name, lv: ch.lv, race: ch.race, fac: ch.fac, mods: {}, flags: {}, thrK: 0, dmgK: 0, petK: 0, spdK: R.spd || 0, regenK: R.regen || 0, rageK: R.regen || 0, pot: ch.pot, gear: { tier, look: lookT, wq: ITEM[ch.eq.weapon] ? ITEM[ch.eq.weapon].q : 0, head: !!ch.eq.head } };
   pw = pw * (1 + (R.pw || 0)); sta = sta * (1 + (R.sta || 0)); arm += R.arm || 0; crit += R.crit || 0;
   if (R.moveCd) for (const id of C.sk) if (MOVE_SK[id]) (o.mods[id] || (o.mods[id] = {})).cd = -SK[id].cd * R.moveCd;
   for (const id in ch.tal) {
@@ -1320,6 +1458,8 @@ function charStats(ch) {
     if (t.flag) o.flags[t.flag] = 1;
     if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
   }
+  o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
+  o.pet = ch.cls === 'hunter' && talSpent(ch, 1) > 0 ? 1 + o.petK : 0;
   pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
   o.sk = ch.bar.map(id => SK[id].lv <= ch.lv ? id : ''); o.sk.push(C.buff && SK[C.buff].lv <= ch.lv ? C.buff : '');      // 第七个：职业的增益技能
   return o;
@@ -1343,10 +1483,19 @@ function sellJunk(ch) { let g = 0, n = 0; for (let i = ch.bag.length - 1; i >= 0
 function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / POT_PRICE)); if (n <= 0) return 0; ch.pot += n; ch.gold -= n * POT_PRICE; return n }
 /* —— 天赋 —— */
 const talLeft = ch => talPoints(ch.lv) - talSpent(ch);
-function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; if (t.row) { let n = 0; for (const o of TREE[ch.cls][t.tree].t) if (!o.row) n += ch.tal[o.id] || 0; if (n < 3) return false } return true }
-function talAdd(ch, id) { if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; return true }
+const talNeed = t => t.row === 2 ? 5 : t.row ? 3 : 0;      // 这一系要先投几点才能点它
+function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; return talSpent(ch, t.tree) >= talNeed(t) }
+function talAdd(ch, id) {
+  if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
+  if (t.learn && ch.bar.indexOf(t.learn) < 0) { let i = ch.bar.indexOf(t.rep); if (i < 0) i = ch.bar.length - 1; ch.bar[i] = t.learn }      // 新学的技能先顶掉一个，技能页里可以自己换
+  return true;
+}
+/* 现在会的主动技能：职业的六个 + 天赋学到的 */
+function knownSkills(ch) { const a = CLS[ch.cls].sk.slice(); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
+function barSwap(ch, slot, id) { const j = ch.bar.indexOf(id); if (j >= 0) { ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id } else ch.bar[slot] = id }
+function talFix(ch) { if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); ch.tv = TAL_VER } const k = knownSkills(ch); ch.bar = ch.bar.map((id, i) => k.indexOf(id) >= 0 ? id : CLS[ch.cls].sk[i]); return ch }
 const respecCost = ch => 10 * ch.lv;
-function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; return true }
+function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); return true }
 /* —— 任务 —— */
 const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
 const qNeed = Q => Q.obj.n || 1;
@@ -1422,7 +1571,7 @@ function idleCalc(ch, now) {
 }
 /* —— 存档 —— */
 function saveGame() { try { if (CH) CH.last = Date.now(); SAVE.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true } catch (e) { return false } }
-function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } CH = SAVE.chars[SAVE.cur] || null; return SAVE }
+function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } for (const c of SAVE.chars) talFix(c); CH = SAVE.chars[SAVE.cur] || null; return SAVE }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; return CH }
 function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }
@@ -3471,7 +3620,7 @@ function render(G, al) {
   const ft = G.byId[P.ftarget]; if (ft && ft.alive && ft !== P) { const [X, Y] = W2S(lerp(ft.px, ft.x, al), lerp(ft.py, ft.y, al)), rr = (ft.r + 8) * Z; c.strokeStyle = 'rgba(127,224,138,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke() }
   if (P.alive) { const [X, Y] = W2S(pxw, pyw), rr = (P.r + 7) * Z, col = inDanger ? '255,70,50' : '255,214,120', pu = inDanger ? .5 + .5 * Math.sin(t * 18) : 0; c.fillStyle = 'rgba(' + col + ',' + (.14 + pu * .2) + ')'; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(' + col + ',.98)'; c.lineWidth = 2.2 + pu * 1.5; c.stroke(); for (const u of G.party) if (hasBuff(u, 'burn') && u.alive) { const [x2, y2] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)); c.strokeStyle = 'rgba(255,150,60,.7)'; c.lineWidth = 1.4; c.setLineDash([3, 4]); c.beginPath(); c.ellipse(x2, y2, (u.r + 2) * Z, (u.r + 2) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } }
   // 按远近排着画：景物、人、怪、飞行物
-  for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) list.push([p.y, 5, p]); for (const p of G.proj) list.push([p.y + 4, 2, p]);
+  for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) list.push([p.y, 5, p]); for (const u of G.party) if (u.pet && u.alive) list.push([u.pet.y, 6, u]); for (const p of G.proj) list.push([p.y + 4, 2, p]);
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
     if (k === 0) {
@@ -3483,6 +3632,7 @@ function render(G, al) {
       else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cyan', a: .5 + Math.sin(t * 1.6) * .1 }); if (!FX.low && Math.random() < dt * 8) part({ x: o.x + (Math.random() - .5) * 80, y: o.y + 4, z: 10 + Math.random() * 70, vz: 30, life: 1.2, r: 3, c: 'cyan' }) }
     } else if (k === 1) drawUnit(c, G, o, al, t, dt);
     else if (k === 5) drawPillar(c, o, t);
+    else if (k === 6) { const p = o.pet, [X, Y] = W2S(lerp(p.px, p.x, al), lerp(p.py, p.y, al)); c.strokeStyle = 'rgba(140,220,140,.7)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(X, Y, 13 * Z, 13 * Z * KY, 0, 0, TAU); c.stroke(); drawDy(c, X, Y, 'tiangou', { s: Z * .82, dir: Math.cos(p.face) >= 0 ? 1 : -1, t, walk: p.walk, mv: p.mv, act: p.act, at: p.actT }) }      // 猎人的契兽
     else if (k === 3) { const [X, Y] = W2S(o.x, o.y); drawHuman(c, X, Y, o.L, { s: Z, a: o.face, walk: 0, mv: 0, t: t + o.ph, act: '' }) }
     else if (k === 4) { const [X, Y] = W2S(o.x, o.y), sp = spr('relic', () => bakeRelic(2)); c.drawImage(sp.cv, X - sp.ax * Z, Y - sp.ay * Z, sp.w * Z, sp.h * Z); LIGHTS.push({ x: X, y: Y - 12 * Z, r: (30 + Math.sin(t * 3 + o.x) * 6) * Z, c: 'gold', a: .7 }); if (Math.random() < dt * 4) part({ x: o.x + (Math.random() - .5) * 14, y: o.y, z: 6, vz: 40, life: .8, r: 2.5, c: 'gold' }) }
     else {
@@ -3498,6 +3648,7 @@ function render(G, al) {
   }
   // 自己站到大个子身后被挡住了：再描一遍自己，不然找不到人
   if (G.kind === 'dungeon') drawMechTop(c, G, t);
+  drawSys(c, G, t);
   if (P.alive && B && B.alive && B.r > 30 && pyw < B.y && B.y - pyw < B.r * 5 && Math.abs(pxw - B.x) < B.r * 1.8) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .62; drawHuman(c, X, Y, heroLook(P), { s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: P.actT }); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,214,120,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
   for (let i = FX.beams.length - 1; i >= 0; i--) { const b = FX.beams[i]; b.t += dt; if (b.t >= b.life) { FX.beams.splice(i, 1); continue } const k = 1 - b.t / b.life, p0 = W2S(b.a[0], b.a[1]), p1 = W2S(b.b[0], b.b[1]); c.strokeStyle = 'rgba(' + b.col + ',' + k * .8 + ')'; c.lineWidth = 3 * k + 1; c.beginPath(); c.moveTo(p0[0], p0[1] - b.a[2] * Z); c.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 70 * Z, p1[0], p1[1] - b.b[2] * Z); c.stroke() }
   // 光
@@ -3583,6 +3734,16 @@ function drawMechTop(c, G, t) {
     if (e.guardK > 0) { c.strokeStyle = 'rgba(120,190,255,' + (.6 + .3 * pu) + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y - 30 * Z, (e.r + 44) * Z, (e.r + 56) * Z, 0, 0, TAU); c.stroke(); txt(c, '帮手活着 · 打不动', X, Y - (e.r * 2 + 96) * Z, '700 12px ' + FONT, '#9fd0ff', 'center', 3) }
     if (e.vulnT > 0) { c.strokeStyle = 'rgba(255,214,102,' + (.55 + .4 * pu) + ')'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.ellipse(X, Y, (e.r + 30) * Z, (e.r + 30) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); txt(c, '破绽 ' + Math.ceil(e.vulnT), X, Y - (e.r * 2 + 96) * Z, '700 14px ' + FONT, '#ffd766', 'center', 3) }
   }
+}
+
+/* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */
+function drawSys(c, G, t) {
+  const P = G.player, Z = VIEW.z; if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
+  if (P.cls === 'rogue') { const n = P.cp || 0; for (let i = 0; i < 5; i++) { const x = X + (i - 2) * 9, y = Y + 17 * Z; c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + 3.6, y); c.lineTo(x, y + 4); c.lineTo(x - 3.6, y); c.closePath(); c.fillStyle = i < n ? (n >= 4 ? '#ff6a48' : '#ffd766') : 'rgba(0,0,0,.5)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1; c.stroke() } }
+  if (P.stk) txt(c, (P.stk.id === 'fury' ? '血怒 ' : '充能 ') + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
+  for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '必暴击'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
+  if (P.hot) txt(c, '连珠 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
+  const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder'), sl = hasBuff(tg, 'seal'), b = sd && sd.by === P.id ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
 }
 
 /* ================= 战斗界面：血条、技能盘、摇杆、小地图、任务（都画在画布上） ================= */
@@ -3929,7 +4090,7 @@ function buildCity() {
 function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 const TAL_IC = { arm: 'wall', crit: 'exec', thr: 'taunt', spd: 'charge', regen: 'purify', rage: 'quake', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
-const talIc = t => t.sk ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'target', talCol = t => t.sk ? SK[t.sk].col : '#e8d8ac';
+const talIc = t => t.ic || (t.learn ? SK[t.learn].ic : t.sk ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'target'), talCol = t => t.learn ? SK[t.learn].col : t.sk ? SK[t.sk].col : '#e8d8ac';
 function qPic(Q, w, h) { const o = Q.obj, n = NPC[CH.fac].find(x => x.id === Q.npc); return o.k === 'relic' ? cvs('data-spr="relic"', w, h) : o.k === 'reach' ? cvs('data-spr="gate"', w, h) : o.k === 'talk' ? cvs('data-look="' + n.look + '|' + n.race + '|' + CH.fac + '" data-bust="1" data-glow="1"', w, h) : cvs('data-mob="' + (o.mob || o.mobs[0]) + '"', w, h) }
 function qObj(Q) { const o = Q.obj, nm = id => MOB[id].n.split(' · ').pop(); return o.k === 'kill' ? '杀 ' + o.n + ' 只' + o.mobs.map(nm).join('、') : o.k === 'collect' ? '收集 ' + o.n + ' 张' + o.item : o.k === 'relic' ? '捡 ' + o.n + ' 件' + o.item : o.k === 'elite' ? '打倒精英「' + nm(o.mob) + '」' : o.k === 'reach' ? '找到遗迹的入口' : o.k === 'boss' ? '进副本打倒「' + nm(o.mob) + '」' : '去报个到' }
 function rewardHtml(Q) { const r = Q.rew, it = qRewardItem(CH, Q); return '<div class="rws">' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + num(r.xp) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '×' + r.pot + '</span>' : '') + (it ? itTile(it, 1) : '') + '</div>' }
@@ -3949,15 +4110,16 @@ function buildMenu() {
     let cmp = ''; if (it) { const cur = ITEM[CH.eq[it.slot]]; cmp = !canUse(CH.cls, it) ? '<span class="bad">你的职业用不了</span>' : cur ? '身上是 ' + itName(CH.eq[it.slot]) + '（' + itStats(cur) + '）' + (isUp(CH, id) ? ' <span class="ok">↑ 这件更好</span>' : '') : '<span class="ok">这个部位还空着</span>' }
     h += '</div><div id="idet"><div class="tx">' + (it ? itDesc(it) + '<br>' + cmp : '<span class="dim">点一件看属性。带 ↑ 的比身上的好。野外的怪掉绿装，蓝装要打精英和副本。</span>') + '</div>' + (it ? (canUse(CH.cls, it) ? '<button class="btn" id="beq">装备</button>' : '') + '<button class="btn" id="bsell">卖 ' + it.price + ' 金币</button>' : '') + '</div>';
   } else if (MENU_TAB === 'skill') {
-    const BAR = CH.bar.concat(CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []), id = BAR[SK_SEL] || BAR[0], sk = SK[id], ok = sk.lv <= CH.lv, ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost');
-    h = '<div class="skbar">' + BAR.map((x, i) => { const s = SK[x], on = s.lv <= CH.lv; return '<button class="skb' + (i === SK_SEL ? ' on' : '') + (on ? '' : ' lock') + '" data-i="' + i + '">' + cvs('data-sk="' + x + '"' + (on ? '' : ' data-col="#6a645a"'), 46) + '<b>' + s.n + '</b><i>' + (on ? '已学会' : s.lv + ' 级学') + '</i></button>' }).join('') + '</div>' +
-      '<div class="skd">' + cvs('data-sk="' + id + '"', 64) + '<div><h4>' + sk.n + (ok ? '' : '<em>' + sk.lv + ' 级学会</em>') + '</h4><div class="rws">' + '<span class="rw">' + cvs('data-ui="cast"', 18) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 18) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') + (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 18) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 18) + '能打断</span>' : '') + '</div><p>' + sk.d + '</p></div></div>';
+    const spare = knownSkills(CH).filter(x => CH.bar.indexOf(x) < 0), BAR = CH.bar.concat(spare, CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []), nb = CH.bar.length, id = BAR[SK_SEL] || BAR[0], sk = SK[id], ok = sk.lv <= CH.lv, ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost'), isSpare = spare.indexOf(id) >= 0;
+    h = '<div class="skbar">' + BAR.map((x, i) => { const s = SK[x], on = s.lv <= CH.lv, sp = i >= nb && !s.buff; return '<button class="skb' + (i === SK_SEL ? ' on' : '') + (on ? '' : ' lock') + (sp ? ' spare' : '') + '" data-i="' + i + '">' + cvs('data-sk="' + x + '"' + (on ? '' : ' data-col="#6a645a"'), 40) + '<b>' + s.n + '</b><i>' + (s.buff ? (on ? '增益' : s.lv + ' 级学') : sp ? '没带上' : s.tal ? '天赋' : on ? '已学会' : s.lv + ' 级学') + '</i></button>' }).join('') + '</div>' +
+      '<div class="skd">' + cvs('data-sk="' + id + '"', 64) + '<div><h4>' + sk.n + (ok ? '' : '<em>' + sk.lv + ' 级学会</em>') + '</h4><div class="rws">' + '<span class="rw">' + cvs('data-ui="cast"', 18) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 18) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') + (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 18) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 18) + '能打断</span>' : '') + '</div><p>' + sk.d + '</p>' +
+      (isSpare ? '<div class="swp"><span>换上去，顶掉：</span>' + CH.bar.map((x, i) => '<button class="btn sm" data-swap="' + i + '">' + SK[x].n + '</button>').join('') + '</div>' : spare.length && SK_SEL < nb ? '<p class="dim">技能键只有六个。点上面写着「没带上」的技能，可以把它换上来。</p>' : '') + '</div></div>';
   } else if (MENU_TAB === 'tal') {
     const left = talLeft(CH), spent = talSpent(CH), T = TAL[TAL_SEL] && TAL[TAL_SEL].cls === CH.cls ? TAL[TAL_SEL] : null;
     const node = t => { const n = CH.tal[t.id] || 0; return '<button class="tn' + (talCan(CH, t.id) ? ' can' : '') + (n ? ' has' : '') + (n >= t.max ? ' max' : '') + (T === t ? ' on' : '') + '" data-id="' + t.id + '"><span class="ring">' + cvs('data-ic="' + talIc(t) + '" data-col="' + (n || talCan(CH, t.id) ? talCol(t) : '#6a645a') + '"', 38) + '<i>' + n + '/' + t.max + '</i></span><b>' + t.n + '</b></button>' };
-    h = '<div class="bagtop"><span>' + (CH.lv < 5 ? '<span class="dim">5 级开始，每升一级给一点天赋</span>' : '<span class="rw gold">' + cvs('data-ui="tal" data-col="#e8c860"', 18) + '能用的点：<b style="font:700 15px var(--num)">' + left + '</b></span>') + '</span><span style="flex:1"></span><button class="btn sm" id="treset"' + (spent && CH.gold >= respecCost(CH) ? '' : ' disabled') + '>全部重置（' + respecCost(CH) + ' 金币）</button></div><div class="trees">' +
+    h = '<div class="bagtop"><span>' + (CH.lv < 2 ? '<span class="dim">2 级开始，每升一级给一点天赋</span>' : '<span class="rw gold">' + cvs('data-ui="tal" data-col="#e8c860"', 18) + '能用的点：<b style="font:700 15px var(--num)">' + left + '</b></span>') + (TREE[CH.cls].some(t => t.role) ? '<span class="rw" style="margin-left:14px">进副本的位置：<b class="role r-' + roleOfChar(CH) + '" style="font-style:normal;font-size:11px;padding:1px 6px">' + ROLE_N[roleOfChar(CH)] + '</b><span class="dim" style="margin-left:6px">哪一系点得多就按哪一系</span></span>' : '') + '</span><span style="flex:1"></span><button class="btn sm" id="treset"' + (spent && CH.gold >= respecCost(CH) ? '' : ' disabled') + '>全部重置（' + respecCost(CH) + ' 金币）</button></div><div class="trees">' +
       TREE[CH.cls].map((tr, ti) => '<div class="tree"><h4>' + tr.n + '<small>' + tr.d + '</small><em>' + talSpent(CH, ti) + '</em></h4><div class="trow">' + tr.t.filter(t => !t.row).map(node).join('') + '</div><div class="tlink' + (talSpent(CH, ti) >= 3 ? ' on' : '') + '"></div><div class="trow">' + tr.t.filter(t => t.row).map(node).join('') + '</div></div>').join('') + '</div>' +
-      '<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + (T.row ? '　<span class="dim">这一系先投 3 点才能点</span>' : '') + '<br>' + T.d + (T.max > 1 ? '（每点）' : '') : '<span class="dim">点一个天赋看它是干什么的，再点「加一点」。每系底下那个要这一系先投 3 点。</span>') + '</div>' + (T ? '<button class="big" id="tadd"' + (talCan(CH, T.id) ? '' : ' disabled') + '>加一点</button>' : '') + '</div>';
+      '<div id="idet"><div class="tx">' + (T ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + T.n + '</b>　' + (CH.tal[T.id] || 0) + ' / ' + T.max + (T.row ? '　<span class="dim">这一系先投 ' + talNeed(T) + ' 点才能点</span>' : '') + '<br>' + T.d + (T.max > 1 ? '（每点）' : '') : '<span class="dim">点一个天赋看它是干什么的，再点「加一点」。每系下面一排：左边那个要这一系先投 3 点，是这一系的打法；右边那个要 5 点，是一个新技能。</span>') + '</div>' + (T ? '<button class="big" id="tadd"' + (talCan(CH, T.id) ? '' : ' disabled') + '>加一点</button>' : '') + '</div>';
   } else if (MENU_TAB === 'quest') {
     const act = Object.keys(CH.q).map(id => QBY[id]), av = QUEST.filter(Q => qState(CH, Q) === 'avail'), dn = Object.keys(CH.qd).length, all = act.concat(av), S = QBY[Q_SEL] && all.indexOf(QBY[Q_SEL]) >= 0 ? QBY[Q_SEL] : all[0];
     h = '<div class="qcs scroll">' + (all.length ? all.map(Q => { const s = CH.q[Q.id], nd = qNeed(Q), done = s && s.n >= nd; return '<button class="qc' + (Q === S ? ' on' : '') + (s ? '' : ' av') + '" data-id="' + Q.id + '">' + qPic(Q, 132, 78) + '<b>' + Q.n + '</b><span>' + qObj(Q) + '</span>' + (s ? '<div class="pb' + (done ? ' ok' : '') + '"><i style="width:' + (s.n / nd * 100) + '%"></i><u>' + (done ? '回去交' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</u></div>' : '<div class="pb new"><u>去营地接</u></div>') + '</button>' }).join('') : '<div class="dim" style="margin:auto">手上没有任务' + (dn >= QUEST.length ? '，这一版的任务做完了' : '。出城就是营地，头上有「！」的人有任务') + '</div>') + '</div>' +
@@ -3971,13 +4133,14 @@ function buildMenu() {
   for (const b of B.querySelectorAll('.eq')) b.onclick = () => { sfx('click'); ITEM_SEL = 'e:' + b.dataset.s; buildMenu() };
   for (const b of B.querySelectorAll('.it[data-i]')) b.onclick = () => { sfx('click'); ITEM_SEL = 'b:' + b.dataset.i; buildMenu() };
   for (const b of B.querySelectorAll('.skb')) b.onclick = () => { sfx('click'); SK_SEL = +b.dataset.i; buildMenu() };
+  for (const b of B.querySelectorAll('[data-swap]')) b.onclick = () => { const sp = knownSkills(CH).filter(x => CH.bar.indexOf(x) < 0), id = CH.bar.concat(sp)[SK_SEL]; if (!id) return; barSwap(CH, +b.dataset.swap, id); SK_SEL = +b.dataset.swap; sfx('quest', .6); saveGame(); if (G) syncHero(); buildMenu() };
   for (const b of B.querySelectorAll('.tn')) b.onclick = () => { sfx('click'); TAL_SEL = b.dataset.id; buildMenu() };
   for (const b of B.querySelectorAll('.qc')) b.onclick = () => { sfx('click'); Q_SEL = b.dataset.id; buildMenu() };
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('#bbest', () => { equipBest(CH); sfx('loot'); ITEM_SEL = null; buildMenu() }); on('#bjunk', () => { sellJunk(CH); sfx('coin'); ITEM_SEL = null; buildMenu() });
   on('#beq', () => { equip(CH, +ITEM_SEL.slice(2)); sfx('loot'); ITEM_SEL = null; buildMenu() }); on('#bsell', () => { sellAt(CH, +ITEM_SEL.slice(2)); sfx('coin'); ITEM_SEL = null; buildMenu() });
-  on('#tadd', () => { if (talAdd(CH, TAL_SEL)) { sfx('quest'); buildMenu() } else sfx('fail', .6) });
-  on('#treset', () => { if (talReset(CH)) { sfx('coin'); buildMenu() } });
+  on('#tadd', () => { if (talAdd(CH, TAL_SEL)) { sfx('quest'); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
+  on('#treset', () => { if (talReset(CH)) { sfx('coin'); saveGame(); if (G) syncHero(); buildMenu() } });
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; sfx('click'); buildMenu() }); on('#slow', () => { FX.low = !FX.low; SAVE.set.low = FX.low ? 1 : 0; resize(); buildMenu() });
   on('#stut', () => showTut(G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
   on('#sback', () => { if (G.kind === 'field' && G.calm < 4 && G.player.alive) { $('#sback').textContent = '还在打，脱战了再回'; sfx('fail'); return } sfx('click'); enterCity() }); on('#sswitch', () => { sfx('click'); saveGame(); toTitle() });
@@ -4032,7 +4195,7 @@ function buildNpc(msg) {
   for (const b of B.querySelectorAll('[data-sell]')) b.onclick = () => { const r = sellJunk(CH); sfx('coin'); buildNpc('卖了 ' + r.n + ' 件，得 ' + r.g + ' 金币。') };
 }
 function turnMsg(Q, r) { return '<div class="rws"><span>交了「' + Q.n + '」</span>' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + '+' + num(r.xp) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '+' + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '+' + r.pot + '</span>' : '') + (r.item ? itTile(r.item, 1) + (r.worn ? '<span>比身上的好，已换上</span>' : '') : '') + '</div>' + (r.up ? '<b class="gold">升到 ' + CH.lv + ' 级！</b>' + levelNote() : '') }
-function levelNote() { const sk = CH.bar.concat(CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []).filter(id => SK[id].lv === CH.lv).map(id => SK[id].n); return (sk.length ? '学会新技能：' + sk.join('、') + '。' : '') + (CH.lv >= 5 ? '得到 1 点天赋。' : '') }
+function levelNote() { const sk = CH.bar.concat(CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []).filter(id => SK[id].lv === CH.lv).map(id => SK[id].n); return (sk.length ? '学会新技能：' + sk.join('、') + '。' : '') + (CH.lv >= 2 ? '得到 1 点天赋。' : '') }
 function afterTurnIn(Q, r) { sfx(r.up ? 'levelup' : 'loot'); if (r.up && G) { syncHero(); G.player.hp = G.player.hpMax } }
 /* —— 副本：掷点、通关、团灭 —— */
 function statChips(it) { const a = []; for (const [k, ic, suf] of [['pow', 'pow', ''], ['sta', 'hp', ''], ['arm', 'arm', '%'], ['crit', 'crit', '%']]) if (it[k]) a.push('<span class="rw">' + cvs('data-ui="' + ic + '"', 16) + '+' + it[k] + suf + '</span>'); return a.join('') }
