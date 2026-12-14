@@ -93,6 +93,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
   if (tg.fly || (tg.swal > 0 && !o.swal)) return 0;      /* 团本：飞上狱墙的穷奇、被饕餮吞进肚子的坦克打不到 */
   if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
+  if (tg.m5k) amt = mech5Hit(G, src, tg, amt, o);      /* 第四个小副本：大蟹缩壳（只挨一成，打它的人挨回一半） */
   if (src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
@@ -368,6 +369,7 @@ function mobReset(G, e) {
   if (e.kind === 'boss' && G.marks) mech2Reset(G, e);
   if (e.kind === 'boss' && G.raid) mech3Reset(G, e);
   if (e.kind === 'boss') mech4Reset(G, e);      /* 第三个小副本 */
+  if (e.kind === 'boss') mech5Reset(G, e);      /* 第四个小副本 */
   for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === e.id) G.zones.splice(i, 1);
   for (const ab of e.abil) ab.t = ab.a.first !== undefined ? ab.a.first : ab.a.cd ? ab.a.cd * .5 : 0;
   if (e.sumBy) kill(G, e, null);
@@ -413,10 +415,12 @@ function mechTick(G, dt) {
   mech2Tick(G, dt);
   if (G.raid) mech3Tick(G, dt);
   mech4Tick(G, dt);      /* 第三个小副本「黑水玄宫」（23_mech4.js） */
+  mech5Tick(G, dt);      /* 第四个小副本「流波海墟」（23_mech5.js） */
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
   if (G.raid) { const d3 = mech3Duty(G, u); if (d3) return d3 }      /* 团本 */
+  const d5 = mech5Duty(G, u); if (d5) return d5;      /* 第四个小副本 */
   const d2 = mech2Duty(G, u); if (d2) return d2;
   const d4 = mech4Duty(G, u); if (d4) return d4;      /* 第三个小副本 */
   const b = G.beam;
@@ -822,6 +826,7 @@ function botAI(G, u, dt) {
   if (G.kind === 'dungeon') tg = mech2Target(G, u, tg, foes) || tg;      // 第二个副本：该打哪只
   if (G.raid) tg = mech3Target(G, u, tg, foes) || tg;      /* 团本：该打哪只 */
   if (G.kind === 'dungeon') tg = mech4Target(G, u, tg, foes) || tg;      /* 第三个小副本：幻身时只打真身 */
+  if (G.kind === 'dungeon') tg = mech5Target(G, u, tg, foes) || tg;      /* 第四个小副本：有大泡先打泡 */
   if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;
@@ -1026,6 +1031,7 @@ function nextStage(G) {
   mech2Stage(G);
   if (G.raid) mech3Stage(G);
   mech4Stage(G);      /* 第三个小副本 */
+  mech5Stage(G);      /* 第四个小副本 */
   ev(G, { k: 'stage', i: G.stageI });
 }
 function retryStage(G) { G.stageI--; nextStage(G) }
