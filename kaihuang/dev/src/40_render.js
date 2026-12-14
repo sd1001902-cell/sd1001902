@@ -186,6 +186,7 @@ function render(G, al) {
   for (const f of G.fz) { const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7); c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
   for (const tr of G.traps) { const [X, Y] = W2S(tr.x, tr.y); c.strokeStyle = 'rgba(160,225,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y, 15 * Z, 15 * Z * KY, 0, 0, TAU); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.moveTo(X + Math.cos(a) * 9 * Z, Y + Math.sin(a) * 9 * Z * KY); c.lineTo(X + Math.cos(a) * 15 * Z, Y + Math.sin(a) * 15 * Z * KY - 4) } c.stroke(); LIGHTS.push({ x: X, y: Y, r: 22 * Z, c: 'ice', a: .5 }) }
   if (G.kind === 'dungeon') drawMech(c, G, t);
+  if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
   // 地上的危险区：全场最显眼的红
   let inDanger = false;
   for (const z of G.zones) {
@@ -241,6 +242,7 @@ function render(G, al) {
   }
   // 自己站到大个子身后被挡住了：再描一遍自己，不然找不到人
   if (G.kind === 'dungeon') drawMechTop(c, G, t);
+  if (G.kind === 'arena') drawArenaTop(c, G, t, al);      // 竞技场：对手的护盾和状态、倒计时
   drawSys(c, G, t);
   if (P.alive && B && B.alive && B.r > 30 && pyw < B.y && B.y - pyw < B.r * 5 && Math.abs(pxw - B.x) < B.r * 1.8) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .62; drawHuman(c, X, Y, heroLook(P), { s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: P.actT }); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,214,120,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
   for (let i = FX.beams.length - 1; i >= 0; i--) { const b = FX.beams[i]; b.t += dt; if (b.t >= b.life) { FX.beams.splice(i, 1); continue } const k = 1 - b.t / b.life, p0 = W2S(b.a[0], b.a[1]), p1 = W2S(b.b[0], b.b[1]); c.strokeStyle = 'rgba(' + b.col + ',' + k * .8 + ')'; c.lineWidth = 3 * k + 1; c.beginPath(); c.moveTo(p0[0], p0[1] - b.a[2] * Z); c.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 70 * Z, p1[0], p1[1] - b.b[2] * Z); c.stroke() }

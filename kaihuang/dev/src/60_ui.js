@@ -136,6 +136,7 @@ function buildCity() {
   $('#sp-shop').innerHTML = cvs('data-ui="shop"', 26) + '<span>商人<small>药水 · 卖东西</small></span>';
   $('#cbar').innerHTML = TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); openMenu(b.dataset.k) };
+  arenaSpot();      // 竞技场的热点（65_arena.js）
   paintIcons($('#s-city'));
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */
