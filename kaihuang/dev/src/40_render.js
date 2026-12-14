@@ -104,6 +104,7 @@ function drainEvents(G) {
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
     case 'fail': { const rn = CLS[P.cls].res.n, m = { range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
   }
+  for (const e of G.ev) mech4Events(G, e);      /* 第三个小副本的事件（45_mech4.js）：放在大 switch 后面，它的大字压过前面的 */
   G.ev.length = 0;
 }
 function zonePath(c, z, k) {
@@ -307,6 +308,7 @@ function drawPillar(c, p, t) {
 function drawMech(c, G, t) {
   drawMech2(c, G, t);      // 第二个副本的（在文件末尾）
   if (G.raid) drawMech3(c, G, t);      /* 团本的（在文件末尾） */
+  drawMech4(c, G, t);      /* 第三个小副本（45_mech4.js） */
   const Z = VIEW.z;
   for (const p of G.pads) {
     const [X, Y] = W2S(p.x, p.y), r = p.r * Z, on = p.on > 0;
@@ -339,6 +341,7 @@ function drawMechTop(c, G, t) {
   }
   drawMechTop2(c, G, t);
   if (G.raid) drawMechTop3(c, G, t);
+  drawMechTop4(c, G, t);      /* 第三个小副本 */
 }
 
 /* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */

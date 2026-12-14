@@ -195,6 +195,8 @@ const SOC_T = {
   kickR: ['哈哈哈', '+1 上次也这样', '别这样 新人多带带', '红圈要躲啊', '惨'],
   gKickR: ['他今天手感不好', '确实老踩红圈', '下次注意点吧', '老大别生气', '哈哈 可怜'],
   gKickMe: ['我的锅 😭', '对不起老大 我回去练练', '行吧…', '下次一定不踩红圈'],
+  hype: ['{dg}要{min}级才能进 等不及了', '听说{dg}的{boss}{h}', '满级了没事干 就等{dg}了', '{dg}出的【{item}】看着好帅', '谁知道{dg}好打吗', '{dg}的{boss}听说很难'],
+  hypeR: ['真的假的', '期待', '+1', '我也在等', '先把装备刷好', '等等党'],
   lfgDone: ['满了 谢谢', '人齐了 出发', '还差个奶！！', '还差一个 再来个输出', '满了满了'],
   show: ['{boss}终于掉【{item}】了 刷了{n}趟', '【{item}】到手 哈哈哈哈', 'roll了{r}点 拿下【{item}】', '【{item}】 毕业了兄弟们', '出了【{item}】 但是我用不了😭', '今天手气爆棚 一晚上两件蓝', '{dg}一把出了【{item}】', '终于凑齐一身蓝了'],
   showR: ['恭喜', '欧皇', '羡慕', '我刷了二十趟都没见过', '恭喜恭喜', '6', '大佬带带', '眼红了', '恭喜 下次轮到我', '这运气'],
@@ -236,6 +238,10 @@ const SOC_MECH = {      /* qa：[问, 答, 关键词]（玩家问的话里有这
   jiuying: { qa: [['九婴的火婴怎么处理', '把火婴引到九婴旁边再打爆 能炸掉它的水幕', '火婴|水幕'], ['九首连啼要断几次', '三声都要断 漏一声全队掉血', '连啼|断'], ['水火分界站哪边', '看地上 亮的那边要烧 站另一边', '分界|站哪|烧']], c: ['九婴连啼谁没断 全队掉血', '水火分界站错边了 烧死', '火婴撞脸了 三成血没了', '九婴终于倒了 打了一晚上'] },
 };
 SOC_MECH.gu = SOC_MECH.qinpi;
+/* 黑水玄宫（辛，26 级，24 级能进；机制在 23_mech4.js）。h：没到等级的人「听说」它怎么样 */
+SOC_MECH.gudiao = { h: '叫起来跟小孩哭一样 还会把人叼走', qa: [['蛊雕叼人怎么办', '全队一起打它 打够血它就松口', '叼|掠食|抓'], ['蛊雕满地的羽刺咋躲', '看地上插的羽毛 别踩 绕着走', '羽|刺|角羽']], c: ['被蛊雕叼走了 队友半天打不下来😭', '角羽插了一地 根本没地方站', '蛊雕叫起来跟小孩哭似的'] };
+SOC_MECH.jiuweihu = { h: '会分出四只 只有脚下带九点狐火的是真的', qa: [['九尾狐分身哪个是真的', '脚下有九点狐火的是真身 别打幻象', '分身|幻|真'], ['九尾狐媚眼怎么办', '它读条就断 没断掉就去把被迷的人拉住', '媚|迷|魅']], c: ['九尾狐分出四只 打了半天打的是幻象', '媚眼没断 治疗被迷了 全倒', '狐火看不清啊'] };
+SOC_MECH.yayu = { h: '有巫像给它灌不死药 要站药光里挡着', qa: [['猰貐一直回血怎么回事', '巫像在给它灌不死药 站到药光里挡住', '回血|不死药|药'], ['桎梏锁住了咋办', '两个人赶紧往反方向拉开', '桎梏|锁|链'], ['猰貐钻水里了', '会从某个人脚下冒出来 看到水花就躲', '潜|钻|水']], c: ['猰貐的不死药没人挡 又满血了', '被桎梏锁一起 队友往我这边跑😅', '潜渊从我脚下冒出来 直接没了'] };
 const SOC_MECH0 = { qa: [['{boss}有啥技巧吗', '看屏幕中间的大字 让你干嘛就干嘛', ''], ['{boss}怎么打', '别站红圈里 打断别漏', '']], c: ['{boss}好难', '{boss}那几下根本躲不开', '{boss}打了一晚上'] };
 const socMechA = (M, x, strict) => { const hit = x && M.qa.find(q => q[2] && new RegExp(q[2]).test(x)); return hit ? [hit[1]] : strict ? null : [socPick(M.qa)[1]] };      /* strict：吐槽里没提到哪个机制就不硬给建议 */
 const SOC_EMO = ['😂', '🤣', '😭', '😅', '👍', '🙏', '😎', '🤔', '💪', '😴'], SOC_KAO = ['hhh', '233', 'orz', 'QAQ', '=。=', 'QwQ', '哈哈哈哈'];
@@ -243,6 +249,8 @@ const SOC_EMO = ['😂', '🤣', '😭', '😅', '👍', '🙏', '😎', '🤔',
 /* —— 挑游戏里真的东西 —— */
 function socDgs(lv) { return DG_LIST.filter(id => DUNGEON[id] && lv >= (DUNGEON[id].min || DUNGEON[id].lv)) }
 function socDgFor(lv, R) { const a = socDgs(lv); if (!a.length) return ''; return R() < .7 ? a[a.length - 1] : socPick(a, R) }
+/* 等级上限还不够进的副本（满级的人在频道里盼着；上限开高以后自然就去打了） */
+function socUpcoming() { return DG_LIST.filter(id => DUNGEON[id] && (DUNGEON[id].min || DUNGEON[id].lv) > socCap() && (DUNGEON[id].min || DUNGEON[id].lv) <= socCap() + 12) }
 function socBosses(id) { return DUNGEON[id] ? DUNGEON[id].stages.filter(s => s.boss).map(s => s.boss) : [] }
 function socItemOf(boss, R) { const t = DROP[boss]; return t && t.length ? socPick(t, R).n : '' }
 function socBossName(b) { if (!MOB[b]) return ''; for (const id of DG_LIST) for (const s of DUNGEON[id].stages) if (s.boss === b && s.bn) return s.bn.replace(/与.*$/, ''); return socShort(MOB[b].n) }
@@ -302,7 +310,7 @@ function socFollow(W, f, chn, list, o, n, not, d0, pool) {
 function socStarter(W, f) {
   const R = SOC.rnd, now = socNow(), on0 = socOnlineList(W, f, now), on = on0.filter(p => !(SOC.spoke[p.i] > now - 100e3)); if (!on.length) return;      /* 刚说过话的人先歇一会，免得一个人刷屏 */
   const p = on[socWPick(on.map(p => SOC_PERS[p.p].w), R)], k = SOC_PERS[p.p].k, h = socHour(now), lv = socLv(W, p, now);
-  const w = { hi: 1.2, chat: 2.2, lfg: lv >= 8 ? 2.4 : 0, show: lv >= 9 ? .9 : 0, trade: .5, ask: 1.4, moan: 1.1, mech: lv >= 9 ? 1 : 0, recruit: p.u >= 0 ? .5 : 0, late: h >= 23 || h < 4 ? 1.5 : 0 };
+  const w = { hi: 1.2, chat: 2.2, lfg: lv >= 8 ? 2.4 : 0, show: lv >= 9 ? .9 : 0, trade: .5, ask: 1.4, moan: 1.1, mech: lv >= 9 ? 1 : 0, recruit: p.u >= 0 ? .5 : 0, late: h >= 23 || h < 4 ? 1.5 : 0, hype: lv >= socCap() - 1 && socUpcoming().length ? .7 : 0 };
   if (k === 'chat') { w.chat *= 2; w.hi *= 1.5 } else if (k === 'help') w.mech *= 1.6; else if (k === 'show') w.show *= 4; else if (k === 'new') { w.ask *= 3.5; w.lfg *= .5 } else if (k === 'vet') { w.lfg *= 1.6; w.mech *= 2 } else if (k === 'trade') w.trade *= 8; else if (k === 'moan') w.moan *= 3;
   const keys = Object.keys(w), topic = keys[socWPick(keys.map(x => w[x]), R)];
   let x = '', o = {};
@@ -322,6 +330,7 @@ function socStarter(W, f) {
   else if (topic === 'mech') { const dg = socDgFor(lv, R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o = { dg, bossId: b, boss: socBossName(b) }; const t = socPickT(M.c, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', (R() < .55 && socMechA(M, t, 1)) || SOC_T.moanR, o, 1, p.i) }
   else if (topic === 'recruit') { o.gname = SOC_GUILDS[f][p.u]; const t = socPickT(SOC_T.recruit, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .35) socFollow(W, f, 'w', SOC_T.recruitR, o, 1, p.i) }
   else if (topic === 'ask') socAsk(W, f, p, on);
+  else if (topic === 'hype') { const dg = socPick(socUpcoming(), R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || {}; o = { dg, min: DUNGEON[dg].min || DUNGEON[dg].lv, bossId: b, boss: socBossName(b), item: socItemOf(b, R), h: M.h || '很难打' }; const t = socPickT(SOC_T.hype, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', SOC_T.hypeR, o, 1, p.i) }
 }
 /* 新人提问、老手回答（答案按游戏里真的数据算，问不到点子上就没人理） */
 function socAsk(W, f, p, on) {

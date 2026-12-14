@@ -5,7 +5,7 @@
 //   guild 建公会、收人、往后拨几天看成员涨级和新申请
 //   party 进副本时电脑队友换成在线的公会成员
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const files = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '15_raid', '16_anim', '20_sim', '22_arena', '25_char', '26_social'];
+const files = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '15_raid', '16_anim', '20_sim', '22_arena', '23_mech4', '25_char', '26_social'];
 const src = files.map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n') + '\nmodule.exports = { get SAVE() { return SAVE }, set CH(v) { CH = v }, get CH() { return CH }, SOC, socWorld, socTick, socDays, socDayN, socT, socHour, socOnline, socOnlineList, socLv, socLast, guildNew, guildDays, guildAccept, guildLv, guildMem, socGuildOnline, socialParty, socHear, newChar, testChar, newDungeon, charStats, DUNGEON, CLS, LV_CAP, SOC_PERS, SOC_SCHED, mkRng, socWarm, socialRecruit, socialKicked, socRep, socSkill, SOC_T };';
 const ctx = { module: { exports: {} }, console, process, localStorage: { getItem: () => null, setItem: () => { } } }; vm.createContext(ctx); vm.runInContext(src, ctx);
 const K = ctx.module.exports, mode = process.argv[2] || 'all', mins = +process.argv[3] || 20;
@@ -17,11 +17,11 @@ const W = K.socWorld(); const P = W.P;
 const ch = K.testChar('star', 'zhong', 'priest'); ch.name = '扶摇'; K.SAVE.chars.push(ch); K.SAVE.cur = 0; K.CH = ch;
 const nm = s => s === -1 ? '【你】' + ch.name : s === -2 ? '【系统】' : P[s].n + '（' + K.socLv(W, P[s], K.SOC.shift + Date.now()) + '）';
 function run(fromT, minutes, show) {
-  const log = W.log[ch.fac], n0 = log.length, g = ch.guild, gn0 = g ? g.log.length : 0;
-  for (let s = 0; s < minutes * 60; s++) { setNow(fromT + s * 1000); K.socTick(fromT + s * 1000) }
-  if (show) { console.log('—— 世界频道（' + ch.fac + '），' + hhmm(fromT) + ' 起 ' + minutes + ' 分钟，' + (log.length - n0) + ' 条 ——'); for (const m of log.slice(n0)) console.log(hhmm(m.t), nm(m.s) + '：' + m.x) }
-  if (show && g) { console.log('—— 公会频道，' + (g.log.length - gn0) + ' 条 ——'); for (const m of g.log.slice(gn0)) console.log(hhmm(m.t), nm(m.s) + '：' + m.x) }
-  return log.length - n0;
+  const got = [], gg = [], seen = new Set(), harvest = () => { for (const m of W.log[ch.fac]) if (m.t >= fromT && !seen.has(m)) { seen.add(m); got.push(m) } if (ch.guild) for (const m of ch.guild.log) if (m.t >= fromT && !seen.has(m)) { seen.add(m); gg.push(m) } };      /* 频道只留 90 条，按时间收 */
+  for (let s = 0; s < minutes * 60; s++) { setNow(fromT + s * 1000); K.socTick(fromT + s * 1000); if (s % 30 === 29) harvest() } harvest(); got.sort((a, b) => a.t - b.t); gg.sort((a, b) => a.t - b.t);
+  if (show) { console.log('—— 世界频道（' + ch.fac + '），' + hhmm(fromT) + ' 起 ' + minutes + ' 分钟，' + got.length + ' 条 ——'); for (const m of got) console.log(hhmm(m.t), nm(m.s) + '：' + m.x) }
+  if (show && ch.guild) { console.log('—— 公会频道，' + gg.length + ' 条 ——'); for (const m of gg) console.log(hhmm(m.t), nm(m.s) + '：' + m.x) }
+  return got.length;
 }
 const hist = (f) => { const h = {}; for (const p of P) if (!f || p.f === f) { const b = Math.min(K.LV_CAP, Math.floor(K.socLv(W, p, K.SOC.shift + Date.now()) / 5) * 5); h[b] = (h[b] || 0) + 1 } return Object.keys(h).map(k => k + '+:' + h[k]).join(' ') };
 if (mode === 'days' || mode === 'all') {
