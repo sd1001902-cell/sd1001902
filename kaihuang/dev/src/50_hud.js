@@ -135,10 +135,11 @@ function drawHud(c, G) {
     if (on) { c.strokeStyle = 'rgba(255,215,102,.9)'; c.lineWidth = 2; for (let i = 0; i < 2; i++) { c.beginPath(); c.arc(b.x, b.y, b.r + 4, t * 2.4 + i * PI, t * 2.4 + i * PI + 1.9); c.stroke() } }
     txt(c, '自动', b.x, b.y + 1, '600 11px ' + FONT, on ? '#ffe9a8' : '#a89f8c', 'center', 2.2); txt(c, on ? (G.manual ? '手动中' : '开') : '关', b.x, b.y + 11.5, '8.5px ' + FONT, on ? '#ffd766' : '#7d766a', 'center', 2) }
   // —— 摇杆 ——
-  if (P.alive) { const J = HUD.joy, on = JOY.on; c.beginPath(); c.arc(J.x, J.y, J.r, 0, TAU); c.fillStyle = on ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.18)'; c.fill(); c.strokeStyle = on ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.22)'; c.lineWidth = 1.6; c.stroke();
-    for (let i = 0; i < 4; i++) { const a = i * PI / 2, x = J.x + Math.cos(a) * (J.r - 9), y = J.y + Math.sin(a) * (J.r - 9); c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(255,255,255,' + (on ? .38 : .2) + ')'; c.beginPath(); c.moveTo(4, 0); c.lineTo(-2, 4); c.lineTo(-2, -4); c.closePath(); c.fill(); c.restore() }
-    c.beginPath(); c.arc(J.x + (on ? JOY.kx : 0), J.y + (on ? JOY.ky : 0), 18, 0, TAU); c.fillStyle = on ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.2)'; c.fill();
-    if (HUD.joyTip && !on) txt(c, '按住轮盘走路', J.x, J.y - J.r - 8, '11px ' + FONT, 'rgba(255,255,255,.6)', 'center', 2.4) }
+  if (P.alive) { const on = JOY.on, J = on ? { x: JOY.ox, y: JOY.oy, r: HUD.joy.r } : HUD.joy, a0 = on ? 1 : .55;      // 按住左边哪儿，摇杆就出现在哪儿；没按的时候在左下角淡淡地画一个，告诉人在这一片按
+    c.beginPath(); c.arc(J.x, J.y, J.r, 0, TAU); c.fillStyle = 'rgba(0,0,0,' + (on ? .3 : .12) + ')'; c.fill(); c.strokeStyle = 'rgba(255,255,255,' + (on ? .4 : .16) + ')'; c.lineWidth = 1.6; c.stroke();
+    for (let i = 0; i < 4; i++) { const a = i * PI / 2, x = J.x + Math.cos(a) * (J.r - 9), y = J.y + Math.sin(a) * (J.r - 9); c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(255,255,255,' + (.38 * a0) + ')'; c.beginPath(); c.moveTo(4, 0); c.lineTo(-2, 4); c.lineTo(-2, -4); c.closePath(); c.fill(); c.restore() }
+    c.beginPath(); c.arc(J.x + (on ? JOY.kx : 0), J.y + (on ? JOY.ky : 0), 18, 0, TAU); c.fillStyle = 'rgba(255,255,255,' + (on ? .4 : .16) + ')'; c.fill();
+    if (HUD.joyTip && !on) txt(c, '按住左边走路', J.x, J.y - J.r - 8, '11px ' + FONT, 'rgba(255,255,255,.6)', 'center', 2.4) }
   // —— 正中偏下：这会儿能做的事（对话、进门、继续前进） ——
   if (HUD.ctxOn) { const b = HUD.ctx, pu = .5 + .5 * Math.sin(t * 5); c.font = '600 14px ' + FONTS; b.w = Math.max(152, c.measureText(HUD.ctxOn.s).width + 36); b.x = LW / 2 - b.w / 2; rr(c, b.x, b.y, b.w, b.h, 5); const g = c.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#8a3024'); g.addColorStop(1, '#5c1d16'); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(232,200,130,' + (.7 + pu * .3) + ')'; c.lineWidth = 1.6; c.stroke(); txt(c, HUD.ctxOn.s, b.x + b.w / 2, b.y + 20, '600 14px ' + FONTS, '#f4e6c0', 'center', 2.5) }
   if (dg) drawMeter(c, G);
