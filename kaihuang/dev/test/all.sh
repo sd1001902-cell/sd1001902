@@ -30,4 +30,8 @@ echo "== 竞技场：指纹、低等级随机对局不报错 =="
 node test/arena.js hash
 node test/arena.js low 40
 
+echo "== 电脑队友的水平：经常犯错的队伍同种子两遍一致；各种水平打星陨遗迹 =="
+HASH=1 node test/skill.js ruins,xiong
+node test/skill.js ruins 1 none,ok,sloppy | tail -n 7
+
 echo "== 全部跑完，没有报错 =="
