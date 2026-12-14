@@ -297,5 +297,5 @@ if (typeof anSet === 'function') {
   anSet('tq_kunpeng', { atk: '啄', 垂天之翼: '振翅' });                  // 鲲鹏：探颈啄；垂天之翼是一翅膀扫过去
   anSet('tq_xiangliu', { atk: '扑咬', 巨口: '扑咬' });                   // 相柳：探头咬
   anSet('tq_shou', { atk: '喷吐' });                                      // 相柳之首：吐毒涎
-  anSet('tq_bingfeng', { atk: '冲撞' }); anSet('tq_huan', { atk: '扑咬' }); anSet('tq_min', { atk: '啄' }); anSet('tq_manman', { atk: '啄' }); anSet('tq_hui', { atk: '扑咬' }); anSet('tq_xixi', { atk: '扑咬' });
+  anSet('tq_bingfeng', { atk: '顶角' }); anSet('tq_huan', { atk: '扑咬' }); anSet('tq_min', { atk: '啄' }); anSet('tq_manman', { atk: '啄' }); anSet('tq_hui', { atk: '扑咬' }); anSet('tq_xixi', { atk: '扑咬' });
 }

@@ -37,21 +37,21 @@ function drawMech7(c, G, t) {
   const W = M.gust; if (W) { const e = G.byId[W.s]; if (e && e.alive) { const F = fightBox(G), safe = F.r ? Math.max(e.r + 10, F.r - W.a.push - len2(e.x - F.cx, e.y - F.cy) - 16) : 0;
       if (safe) { ringAt(c, e.x, e.y, safe, 'rgba(' + M7C.green + ',' + (.1 + .06 * pu) + ')', 'rgba(' + M7C.green + ',.9)', 2.4, [10, 6], t * 18); const [X, Y] = W2S(e.x, e.y + safe); txt(c, '贴近它 ' + Math.ceil(W.warn), X, Y + 16, '700 13px ' + FONT, '#c8ffd0', 'center', 3) }
       for (let i = 0; i < 3; i++) { const ph = (t * .8 + i / 3) % 1, r = e.r + 40 + ph * (W.a.push + 120); ringAt(c, e.x, e.y, r, null, 'rgba(220,235,245,' + (1 - ph) * .5 + ')', 2, [18, 14], -t * 40) } } }
-  /* —— 羽线 / 沉锁：两个人之间一根线（金线要靠拢，青线要分开），中间写还差多少 —— */
-  for (const T of M.teth) { const A = G.byId[T.a], B = G.byId[T.b]; if (!A || !B) continue; const near = T.mode === 'near', d = dist(A, B), ok = near ? d <= T.ab.near : d >= T.ab.far, col = near ? M7C.gold : M7C.teal, [ax, ay] = W2S(A.x, A.y - 30), [bx, by] = W2S(B.x, B.y - 30);
+}
+function drawMechTop7(c, G, t) {
+  const M = G.m7; if (!M) return; const Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player; let mine = 0;
+  /* —— 羽线 / 沉锁：两个人之间一根线（金线要靠拢，青线要分开），中间写还差多少。这两样画在人上面（画在地上会被人挡住） —— */
+  for (const T of M.teth) { const A = G.byId[T.a], B = G.byId[T.b]; if (!A || !B) continue; const near = T.mode === 'near', d = dist(A, B), ok = near ? d <= T.ab.near : d >= T.ab.far, col = near ? M7C.gold : M7C.teal, [ax, ay0] = W2S(A.x, A.y), [bx, by0] = W2S(B.x, B.y), ay = ay0 - 34 * Z, by = by0 - 34 * Z;
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(' + col + ',' + (ok ? .5 : .7 + .3 * pu) + ')'; c.lineWidth = (ok ? 2 : 3.4) * Z; c.setLineDash(near ? [] : [10, 7]); c.lineDashOffset = -t * 20;
     c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + (near ? 16 : -16) * Z * Math.sin(t * 4), bx, by); c.stroke(); c.setLineDash([]); c.restore();
     for (const [x, y] of [[ax, ay], [bx, by]]) { c.fillStyle = 'rgba(' + col + ',.95)'; c.beginPath(); c.moveTo(x, y - 7); c.lineTo(x + 5, y); c.lineTo(x, y + 7); c.lineTo(x - 5, y); c.closePath(); c.fill() }
     txt(c, (near ? '靠拢 ' : '分开 ') + Math.ceil(T.t) + (ok ? ' ✓' : ''), (ax + bx) / 2, (ay + by) / 2 - 8, '700 12px ' + FONT, ok ? '#c8ffd0' : near ? '#ffe9a8' : '#a8f0f8', 'center', 3) }
   /* —— 同源（三祝）/ 同游（鳛鳛）：靠得近的两只之间一道青白的光 —— */
-  for (const e of M.us) if (e.alive && e.m7link) { const o = G.byId[e.m7link]; if (!o || !o.alive || o.id < e.id && o.m7link === e.id) continue; const [ax, ay] = W2S(e.x, e.y - 24), [bx, by] = W2S(o.x, o.y - 24);
+  for (const e of M.us) if (e.alive && e.m7link) { const o = G.byId[e.m7link]; if (!o || !o.alive || o.id < e.id && o.m7link === e.id) continue; const [ax, ay0] = W2S(e.x, e.y), [bx, by0] = W2S(o.x, o.y), ay = ay0 - 50 * Z, by = by0 - 50 * Z;
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(170,230,255,' + (.45 + .35 * pu) + ')'; c.lineWidth = 4 * Z; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.4; c.stroke(); c.restore();
     if (e.kind === 'boss') txt(c, '同源 · 拉开！', (ax + bx) / 2, (ay + by) / 2 - 6, '700 13px ' + FONT, '#bfeaff', 'center', 3) }
-}
-function drawMechTop7(c, G, t) {
-  const M = G.m7; if (!M) return; const Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player; let mine = 0;
   /* —— 慑目：它头顶一只大眼，读条越久睁得越开；读完那一下扫一道红光 —— */
-  const S = M.gaze; if (S) { const e = G.byId[S.s]; if (e && e.alive) { const [X, Y] = W2S(e.x, e.y), k = 1 - S.warn / S.dur, y = Y - (uz(e) + (e.kind === 'boss' ? 96 : 50)) * Z, w = (e.kind === 'boss' ? 34 : 20) * Z;
+  const S = M.gaze; if (S) { const e = G.byId[S.s]; if (e && e.alive) { const [X, Y] = W2S(e.x, e.y), k = 1 - S.warn / S.dur, y = Math.max(Y - (uz(e) + (e.kind === 'boss' ? 96 : 50)) * Z, 104), w = (e.kind === 'boss' ? 34 : 20) * Z;
       c.save(); c.translate(X, y); c.fillStyle = '#f0e6d0'; c.strokeStyle = M7C.ink; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(0, -w * .9 * (.25 + k * .75), w, 0); c.quadraticCurveTo(0, w * .9 * (.25 + k * .75), -w, 0); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = k > .7 ? '#e03a24' : '#a8282a'; c.beginPath(); c.ellipse(0, 0, w * .32, w * .32 * (.3 + k * .7), 0, 0, TAU); c.fill(); c.fillStyle = '#14080a'; c.beginPath(); c.ellipse(0, 0, w * .09, w * .28 * (.3 + k * .7), 0, 0, TAU); c.fill(); c.restore();
       LIGHTS.push({ x: X, y, r: w * 3, c: 'red', a: .3 + .3 * k }); txt(c, S.a.n + ' · 背过身去 ' + Math.ceil(S.warn), X, y - w - 8, '700 14px ' + FONT, '#ff9a80', 'center', 3) } }
