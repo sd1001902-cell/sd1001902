@@ -5,14 +5,14 @@ const lvK = L => (16 + 8.4 * L) / 100;      // 等级系数：10 级 = 1。怪�
    lv：几级学会；tg：enemy 要敌方目标 / ally 加给队友 / self 自己；gcd：占不占公共冷却；cast：读条秒数（读条要站定）；intr：能打断 */
 const SK = {
   // —— 战士 ——
-  w_slash:  { n: '重斩', lv: 1,  ic: 'slash',  col: '#d9d2c2', cast: 0, cd: 3,  cost: 0,  gcd: 1, range: 'melee', tg: 'enemy', d: '近身一刀，涨 15 点怒气，很招仇恨。' },
+  w_slash:  { n: '重斩', lv: 1,  ic: 'slash',  col: '#d9d2c2', cast: 0, cd: 2,  cost: 0,  gcd: 1, range: 'melee', tg: 'enemy', d: '近身一刀，涨 10 点怒气，很招仇恨。' },
   w_charge: { n: '冲锋', lv: 2,  ic: 'charge', col: '#d9d2c2', cast: 0, cd: 12, cost: 0,  gcd: 0, range: 470, minRange: 70, tg: 'enemy', d: '冲到目标面前，涨 20 点怒气。' },
   w_bash:   { n: '盾击', lv: 4,  ic: 'bash',   col: '#e0b860', cast: 0, cd: 10, cost: 0,  gcd: 0, range: 'melee', tg: 'enemy', intr: 1, d: '用盾猛撞，打断对方读条。不占公共冷却。' },
   w_taunt:  { n: '挑衅', lv: 6,  ic: 'taunt',  col: '#d8583c', cast: 0, cd: 8,  cost: 0,  gcd: 0, range: 340, tg: 'enemy', d: '逼目标来打你 5 秒，仇恨拉到最高。' },
   w_quake:  { n: '震地', lv: 8,  ic: 'quake',  col: '#c8924e', cast: 0, cd: 14, cost: 40, gcd: 1, tg: 'self', d: '耗 40 怒气，震伤身边所有敌人，小怪眩晕 2 秒，仇恨很高。' },
   w_wall:   { n: '铁壁', lv: 10, ic: 'wall',   col: '#9fb2c6', cast: 0, cd: 24, cost: 0,  gcd: 0, tg: 'self', d: '6 秒内受到的伤害减半。' },
   // —— 圣骑士 ——
-  pl_strike:{ n: '裁决', lv: 1,  ic: 'hammer', col: '#f0e0a0', cast: 0, cd: 3,  cost: 20, gcd: 1, range: 'melee', tg: 'enemy', d: '带着圣光的一击，无视护甲，很招仇恨。' },
+  pl_strike:{ n: '裁决', lv: 1,  ic: 'hammer', col: '#f0e0a0', cast: 0, cd: 2,  cost: 20, gcd: 1, range: 'melee', tg: 'enemy', d: '带着圣光的一击，无视护甲，很招仇恨。' },
   pl_light: { n: '圣疗', lv: 2,  ic: 'mend',   col: '#f0e0a0', cast: 1.5, cd: 0, cost: 45, gcd: 1, tg: 'ally', d: '读条 1.5 秒，治疗自己或一个队友。' },
   pl_hammer:{ n: '制裁', lv: 4,  ic: 'bash',   col: '#e0b860', cast: 0, cd: 14, cost: 30, gcd: 0, range: 320, tg: 'enemy', intr: 1, d: '掷出战槌，打断对方读条，小怪眩晕 2 秒。' },
   pl_ground:{ n: '灼地', lv: 6,  ic: 'ground', col: '#f0c060', cast: 0, cd: 14, cost: 60, gcd: 1, tg: 'self', d: '脚下的地面燃起圣火 8 秒，站在里面的敌人持续受伤，仇恨很高。' },
@@ -40,8 +40,8 @@ const SK = {
   h_conc:   { n: '震箭', lv: 8,  ic: 'counter',col: '#e0b860', cast: 0, cd: 14, cost: 10, gcd: 0, range: 480, tg: 'enemy', intr: 1, d: '打断对方读条，小怪减速 3 秒。' },
   h_rain:   { n: '箭雨', lv: 10, ic: 'rain',   col: '#d8c890', cast: 0, cd: 22, cost: 40, gcd: 1, range: 480, tg: 'enemy', d: '朝目标脚下射出箭雨，3 秒内持续伤害范围里的敌人。' },
   // —— 刺客 ——
-  r_cut:    { n: '撕裂', lv: 1,  ic: 'slash',  col: '#e0d0c0', cast: 0, cd: 0,  cost: 35, gcd: 1, range: 'melee', tg: 'enemy', d: '快速的一刀。能量够就能一直用。' },
-  r_poison: { n: '淬毒', lv: 2,  ic: 'poison', col: '#90d060', cast: 0, cd: 0,  cost: 25, gcd: 1, range: 'melee', tg: 'enemy', d: '让目标中毒 12 秒，持续掉血。' },
+  r_cut:    { n: '撕裂', lv: 1,  ic: 'slash',  col: '#e0d0c0', cast: 0, cd: 0,  cost: 28, gcd: 1, range: 'melee', tg: 'enemy', d: '快速的一刀。能量够就能一直用。' },
+  r_poison: { n: '淬毒', lv: 2,  ic: 'poison', col: '#90d060', cast: 0, cd: 0,  cost: 20, gcd: 1, range: 'melee', tg: 'enemy', d: '让目标中毒 12 秒，持续掉血。' },
   r_kick:   { n: '封喉', lv: 6,  ic: 'counter',col: '#e0b860', cast: 0, cd: 12, cost: 0,  gcd: 0, range: 'melee', tg: 'enemy', intr: 1, d: '打断对方读条。不占公共冷却。' },
   r_step:   { n: '影步', lv: 8,  ic: 'blink',  col: '#b58cf0', cast: 0, cd: 14, cost: 0,  gcd: 0, range: 420, tg: 'enemy', d: '瞬间出现在目标背后。' },
   r_evade:  { n: '闪避', lv: 4,  ic: 'evade',  col: '#c0d0e0', cast: 0, cd: 20, cost: 0,  gcd: 0, tg: 'self', d: '4 秒内躲开所有近身攻击。' },
@@ -59,9 +59,20 @@ const CLS = {
     sk: ['m_bolt', 'm_ice', 'm_ring', 'm_blink', 'm_counter', 'm_meteor'], intro: '站远了读条打伤害。身板脆，别让怪贴脸。' },
   hunter: { n: '猎人', role: 'dps', roleN: '输出', hp: 3200, arm0: .05, at: 'leather', wt: 'bow', thr: 1, spd: 158, r: 12, res: { n: '专注', max: 100, start: 100, regen: 14, col: '#c89a3c' }, auto: { dmg: 120, iv: 1.6, proj: 'arrow', range: 480 }, rng: 480,
     sk: ['h_aim', 'h_quick', 'h_trap', 'h_roll', 'h_conc', 'h_rain'], intro: '射程最远，能边走边射，有兽夹和翻滚保命。' },
-  rogue: { n: '刺客', role: 'dps', roleN: '输出', hp: 3700, arm0: .05, at: 'leather', wt: 'dagger', thr: 1, spd: 164, r: 12, res: { n: '能量', max: 100, start: 100, regen: 18, col: '#d8c040' }, auto: { dmg: 95, iv: 1, melee: 1 },
+  rogue: { n: '刺客', role: 'dps', roleN: '输出', hp: 3700, arm0: .05, at: 'leather', wt: 'dagger', thr: 1, spd: 164, r: 12, res: { n: '能量', max: 100, start: 100, regen: 26, col: '#d8c040' }, auto: { dmg: 95, iv: 1, melee: 1 },
     sk: ['r_cut', 'r_poison', 'r_evade', 'r_kick', 'r_step', 'r_exec'], intro: '贴身快攻，下毒、绕背、躲招。' },
 };
+/* 每个职业一个给全队的增益技能（3 级学会，放一次管 10 分钟，在技能键左边那个小圆键上）。效果在内核里按名字找（G.pb） */
+Object.assign(SK, {
+  w_shout:  { n: '战吼', lv: 3, ic: 'taunt',  col: '#e0a060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队伤害 +5%，持续 10 分钟。' },
+  pl_bless: { n: '祝福', lv: 3, ic: 'ward',   col: '#fff0b0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队受到的伤害 −5%，持续 10 分钟。' },
+  p_pray:   { n: '祷言', lv: 3, ic: 'prayer', col: '#f0e0a0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队每 3 秒回复 1% 生命，持续 10 分钟。' },
+  m_wit:    { n: '灵光', lv: 3, ic: 'ring',   col: '#9fd8ff', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队暴击 +3%，持续 10 分钟。' },
+  h_horn:   { n: '猎号', lv: 3, ic: 'quick',  col: '#d8c890', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队移动 +8%、伤害 +2%，持续 10 分钟。' },
+  r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队法力、能量、专注回得快 10%，持续 10 分钟。' },
+});
+CLS.warrior.buff = 'w_shout'; CLS.paladin.buff = 'pl_bless'; CLS.priest.buff = 'p_pray'; CLS.mage.buff = 'm_wit'; CLS.hunter.buff = 'h_horn'; CLS.rogue.buff = 'r_oil';
+const PB_DUR = 600, MELEE_R = 52;      // 近战够得着的距离（原来 34，怪够得着 60，人却够不着，手感很怪）
 const CLS_LIST = ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'mage'];
 const INTR_SK = { warrior: 'w_bash', paladin: 'pl_hammer', mage: 'm_counter', hunter: 'h_conc', rogue: 'r_kick' };
 const BOT_NAME = { warrior: '铁砧', priest: '白芷', mage: '灰袍', hunter: '长耳', rogue: '夜枭' };

@@ -23,6 +23,8 @@ function onDown(e) {
   for (let i = 0; i < 6; i++) if (hit(HUD.btn[i], 5)) { press(i); PT.set(e.pointerId, { role: 'btn', i }); return }
   if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
   if (hit(HUD.auto, 5)) { toggleAuto(); return }
+  if (G.player.sk[6] && hit(HUD.buff, 5)) { I.press.push(6); sfx('click', .6); return }
+  if (G.kind === 'dungeon' && HUD.meterBox) { const m = HUD.meterBox; if (p.x >= m.x && p.x <= m.x + m.w && p.y >= m.y && p.y <= m.y + m.h) { HUD.meter = ((HUD.meter || 0) + 1) % 3; sfx('click', .6); return } }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
   if (Math.hypot(p.x - HUD.joy.x, p.y - HUD.joy.y) <= JGRAB) { JOY.on = true; JOY.id = e.pointerId; JOY.ox = HUD.joy.x; JOY.oy = HUD.joy.y; HUD.joyTip = 0; PT.set(e.pointerId, { role: 'joy' }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } joyMove(p); return }      // 轮盘固定在左下角，按在它附近才是走路；屏幕别处（左半边也算）点的是怪
@@ -68,7 +70,8 @@ function enterField(at) {
   CAM.x = G.player.x; CAM.y = G.player.y - 40; hudMeta(); HUD.joyTip = 1; setAuto(SAVE.set.auto); uiShow('');
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_field') } catch (e) { } if (!seen) { PAUSED = true; showTut('field', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
-function afterStage() { if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
+function afterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg;      // 伤害统计：记下进这一关之前打了多少
+  if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
 function enterDungeon() {
   sndInit(); resetPlay(); G = newDungeon(charStats(CH), 'ruins', Date.now() & 0xfffffff, {}); G.bar = CH.bar; G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_dg') } catch (e) { } if (!seen) { PAUSED = true; showTut('dg', () => { uiShow(''); PAUSED = false; ACC = 0 }) }

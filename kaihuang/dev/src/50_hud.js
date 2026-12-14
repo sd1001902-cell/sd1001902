@@ -5,7 +5,7 @@ const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 
 function hudLayout() {
   const R = LW - SAFE.r, mx = R - 58, my = LH - 60;
   HUD.btn = [{ x: mx, y: my, r: 33 }, { x: mx - 80, y: my + 8, r: 25 }, { x: mx - 60, y: my - 58, r: 25 }, { x: mx + 2, y: my - 86, r: 25 }, { x: mx - 138, y: my - 34, r: 23 }, { x: mx - 108, y: my - 104, r: 23 }];
-  HUD.cyc = { x: mx - 134, y: my + 28, r: 17 }; HUD.pot = { x: mx - 176, y: my + 22, r: 18 }; HUD.auto = { x: mx - 220, y: my + 22, r: 18 }; HUD.menu = { x: R - 22, y: 22, r: 16 };
+  HUD.cyc = { x: mx - 134, y: my + 28, r: 17 }; HUD.pot = { x: mx - 176, y: my + 22, r: 18 }; HUD.auto = { x: mx - 220, y: my + 22, r: 18 }; HUD.menu = { x: R - 22, y: 22, r: 16 }; HUD.buff = { x: HUD.auto.x, y: HUD.auto.y - 42, r: 16 };
   HUD.map = { x: R - 138, y: 6, w: 96, h: 74 }; HUD.ctx = { x: LW / 2 - 76, y: LH - 92, w: 152, h: 30 }; HUD.joy = { x: SAFE.l + 100, y: LH - 92, r: 46 }; { const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h; HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh } }
   HUD.frames = []; for (let i = 0; i < 5; i++) HUD.frames.push({ x: SAFE.l + 8, y: 8 + i * 33, w: 132, h: 29 });
 }
@@ -69,6 +69,19 @@ function drawMap(c, G, m, big, t) {
   { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
+}
+/* 副本里的伤害统计：右上角一张小表，点一下换着看（这一关的伤害 / 全程的伤害 / 全程的治疗） */
+function drawMeter(c, G) {
+  const R = LW - SAFE.r, w = 148, x = R - w - 8, y0 = 46, mode = HUD.meter || 0, base = HUD.mBase || {}, T = Math.max(1, mode === 0 ? G.t - G.stageT : G.t);
+  const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
+  HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
+  rr(c, x - 4, y0 - 4, w + 8, h + 4, 4); c.fillStyle = 'rgba(14,13,12,.72)'; c.fill(); c.strokeStyle = '#4a4236'; c.lineWidth = 1; c.stroke();
+  txt(c, ['伤害 · 这一关', '伤害 · 全程', '治疗 · 全程'][mode], x, y0 + 8, '600 10px ' + FONT, '#d8b464', 'left', 2); txt(c, '点一下换', x + w, y0 + 8, '9px ' + FONT, 'rgba(200,190,168,.6)', 'right', 2);
+  rows.forEach((r, i) => {
+    const yy = y0 + 14 + i * 14, me = r.u === G.player, role = CLS[r.u.cls].role, col = mode === 2 ? '#3f9a58' : role === 'tank' ? '#4a6fa8' : role === 'heal' ? '#b89a3a' : '#a8442e';
+    c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x, yy, w, 12); c.globalAlpha = me ? 1 : .75; c.fillStyle = col; c.fillRect(x, yy, w * r.v / mx, 12); c.globalAlpha = 1; if (me) { c.strokeStyle = 'rgba(255,214,102,.8)'; c.lineWidth = 1; c.strokeRect(x + .5, yy + .5, w - 1, 11) }
+    txt(c, (me ? '你' : r.u.name) + ' · ' + clsN(r.u.cls, r.u.fac), x + 4, yy + 9.5, (me ? '700 ' : '') + '9.5px ' + FONT, me ? '#fff0c0' : '#e8dfcc', 'left', 2); txt(c, Math.round(r.v / T) + ' /秒', x + w - 4, yy + 9.5, '9.5px ' + FONTN, '#fff', 'right', 2);
+  });
 }
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
@@ -156,6 +169,13 @@ function drawHud(c, G) {
     if (HUD.joyTip && !on) txt(c, '按住轮盘走路', J.x, J.y - J.r - 8, '11px ' + FONT, 'rgba(255,255,255,.6)', 'center', 2.4) }
   // —— 正中偏下：这会儿能做的事（对话、进门、继续前进） ——
   if (HUD.ctxOn) { const b = HUD.ctx, pu = .5 + .5 * Math.sin(t * 5); c.font = '600 14px ' + FONTS; b.w = Math.max(152, c.measureText(HUD.ctxOn.s).width + 36); b.x = LW / 2 - b.w / 2; rr(c, b.x, b.y, b.w, b.h, 5); const g = c.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#8a3024'); g.addColorStop(1, '#5c1d16'); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(232,200,130,' + (.7 + pu * .3) + ')'; c.lineWidth = 1.6; c.stroke(); txt(c, HUD.ctxOn.s, b.x + b.w / 2, b.y + 20, '600 14px ' + FONTS, '#f4e6c0', 'center', 2.5) }
+  if (dg) drawMeter(c, G);
+  // —— 增益键：职业的全队增益。亮着金圈 = 还在生效，中间是还剩几分钟；上面一摞小圆是队里现在有哪些增益 ——
+  { const id = P.sk[6], b = HUD.buff;
+    if (id) { const left = G.pb[id] > 0 ? G.pb[id] : 0, cd = P.cds[id] > 0; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = left ? 'rgba(60,46,20,.9)' : 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = left ? '#ffd766' : '#8a7a5a'; c.lineWidth = left ? 2 : 1.4; c.stroke();
+      drawIcon(c, SK[id].ic, b.x, b.y - 2.5, .5, left ? '#ffe9a8' : cd ? '#6a645a' : SK[id].col); txt(c, left ? Math.ceil(left / 60) + ' 分' : SK[id].n, b.x, b.y + 12, '8.5px ' + FONT, left ? '#ffd766' : '#c8bfa8', 'center', 2);
+      if (!left && !cd) { c.strokeStyle = 'rgba(255,214,102,' + (.4 + .4 * Math.sin(t * 5)) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, b.r + 3.5, 0, TAU); c.stroke() } }
+    let n = 0; for (const k in G.pb) if (G.pb[k] > 0) { const x = b.x - 19 - (n % 3) * 17, y = b.y - 9 + Math.floor(n / 3) * 17; c.beginPath(); c.arc(x, y, 7.5, 0, TAU); c.fillStyle = 'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = 'rgba(216,180,100,.7)'; c.lineWidth = 1; c.stroke(); drawIcon(c, SK[k].ic, x, y, .3, SK[k].col); n++ } }
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);
   // —— 提示：大字横幅、小字提示 ——
   if (dg && !G.pull && G.state === 'play' && !G.cleared) { const s = C.role === 'tank' ? '你是坦克：走过去开怪' + (P.sk.indexOf('w_charge') >= 0 ? '，或者按「冲锋」' : '') : '等坦克开怪……先别动手'; txt(c, s, LW / 2, 74, '600 14px ' + FONT, '#e6dcc8', 'center', 3.5) }

@@ -176,8 +176,8 @@ function buildMenu() {
     let cmp = ''; if (it) { const cur = ITEM[CH.eq[it.slot]]; cmp = !canUse(CH.cls, it) ? '<span class="bad">你的职业用不了</span>' : cur ? '身上是 ' + itName(CH.eq[it.slot]) + '（' + itStats(cur) + '）' + (isUp(CH, id) ? ' <span class="ok">↑ 这件更好</span>' : '') : '<span class="ok">这个部位还空着</span>' }
     h += '</div><div id="idet"><div class="tx">' + (it ? itDesc(it) + '<br>' + cmp : '<span class="dim">点一件看属性。带 ↑ 的比身上的好。野外的怪掉绿装，蓝装要打精英和副本。</span>') + '</div>' + (it ? (canUse(CH.cls, it) ? '<button class="btn" id="beq">装备</button>' : '') + '<button class="btn" id="bsell">卖 ' + it.price + ' 金币</button>' : '') + '</div>';
   } else if (MENU_TAB === 'skill') {
-    const id = CH.bar[SK_SEL] || CH.bar[0], sk = SK[id], ok = sk.lv <= CH.lv, ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost');
-    h = '<div class="skbar">' + CH.bar.map((x, i) => { const s = SK[x], on = s.lv <= CH.lv; return '<button class="skb' + (i === SK_SEL ? ' on' : '') + (on ? '' : ' lock') + '" data-i="' + i + '">' + cvs('data-sk="' + x + '"' + (on ? '' : ' data-col="#6a645a"'), 46) + '<b>' + s.n + '</b><i>' + (on ? '已学会' : s.lv + ' 级学') + '</i></button>' }).join('') + '</div>' +
+    const BAR = CH.bar.concat(CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []), id = BAR[SK_SEL] || BAR[0], sk = SK[id], ok = sk.lv <= CH.lv, ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost');
+    h = '<div class="skbar">' + BAR.map((x, i) => { const s = SK[x], on = s.lv <= CH.lv; return '<button class="skb' + (i === SK_SEL ? ' on' : '') + (on ? '' : ' lock') + '" data-i="' + i + '">' + cvs('data-sk="' + x + '"' + (on ? '' : ' data-col="#6a645a"'), 46) + '<b>' + s.n + '</b><i>' + (on ? '已学会' : s.lv + ' 级学') + '</i></button>' }).join('') + '</div>' +
       '<div class="skd">' + cvs('data-sk="' + id + '"', 64) + '<div><h4>' + sk.n + (ok ? '' : '<em>' + sk.lv + ' 级学会</em>') + '</h4><div class="rws">' + '<span class="rw">' + cvs('data-ui="cast"', 18) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 18) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') + (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 18) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 18) + '能打断</span>' : '') + '</div><p>' + sk.d + '</p></div></div>';
   } else if (MENU_TAB === 'tal') {
     const left = talLeft(CH), spent = talSpent(CH), T = TAL[TAL_SEL] && TAL[TAL_SEL].cls === CH.cls ? TAL[TAL_SEL] : null;
@@ -230,7 +230,7 @@ function showTut(kind, done) {
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
-    ['auto', '自动', '电脑替你打', '右下角「自动」是自动战斗的开关。开着时电脑替你出手，只在你打开它的那一片打；动摇杆随时接手。'],
+    ['auto', '自动', '电脑替你打', '右下角「自动」是自动战斗的开关。开着时电脑替你出手，只在你打开它的那一片打；动摇杆随时接手。近战按技能够不着时，人会自己跑过去打。3 级学会职业的全队增益，在「自动」上面那个小圆键。'],
   ];
   popup(kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_tut_' + kind, '2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
@@ -259,7 +259,7 @@ function buildNpc(msg) {
   for (const b of B.querySelectorAll('[data-sell]')) b.onclick = () => { const r = sellJunk(CH); sfx('coin'); buildNpc('卖了 ' + r.n + ' 件，得 ' + r.g + ' 金币。') };
 }
 function turnMsg(Q, r) { return '<div class="rws"><span>交了「' + Q.n + '」</span>' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + '+' + num(r.xp) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '+' + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '+' + r.pot + '</span>' : '') + (r.item ? itTile(r.item, 1) + (r.worn ? '<span>比身上的好，已换上</span>' : '') : '') + '</div>' + (r.up ? '<b class="gold">升到 ' + CH.lv + ' 级！</b>' + levelNote() : '') }
-function levelNote() { const sk = CH.bar.filter(id => SK[id].lv === CH.lv).map(id => SK[id].n); return (sk.length ? '学会新技能：' + sk.join('、') + '。' : '') + (CH.lv >= 5 ? '得到 1 点天赋。' : '') }
+function levelNote() { const sk = CH.bar.concat(CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []).filter(id => SK[id].lv === CH.lv).map(id => SK[id].n); return (sk.length ? '学会新技能：' + sk.join('、') + '。' : '') + (CH.lv >= 5 ? '得到 1 点天赋。' : '') }
 function afterTurnIn(Q, r) { sfx(r.up ? 'levelup' : 'loot'); if (r.up && G) { syncHero(); G.player.hp = G.player.hpMax } }
 /* —— 副本：掷点、通关、团灭 —— */
 function statChips(it) { const a = []; for (const [k, ic, suf] of [['pow', 'pow', ''], ['sta', 'hp', ''], ['arm', 'arm', '%'], ['crit', 'crit', '%']]) if (it[k]) a.push('<span class="rw">' + cvs('data-ui="' + ic + '"', 16) + '+' + it[k] + suf + '</span>'); return a.join('') }

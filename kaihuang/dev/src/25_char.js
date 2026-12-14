@@ -38,7 +38,7 @@ function charStats(ch) {
     if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
   }
   pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
-  o.sk = ch.bar.map(id => SK[id].lv <= ch.lv ? id : '');
+  o.sk = ch.bar.map(id => SK[id].lv <= ch.lv ? id : ''); o.sk.push(C.buff && SK[C.buff].lv <= ch.lv ? C.buff : '');      // 第七个：职业的增益技能
   return o;
 }
 /* —— 经验 —— */

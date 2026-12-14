@@ -17,7 +17,7 @@ function clampB(G, u) {
 }
 function baseG(kind, seed, opts) {
   return { kind, tick: 0, t: 0, seed: seed >>> 0, rnd: mkRng(seed), units: [], byId: {}, party: [], proj: [], zones: [], fz: [], traps: [], ev: [], nid: 1, state: 'play', result: '', endIn: 0, opts: opts || {}, auto: !!(opts && opts.auto),
-    input: { mx: 0, my: 0, press: [], hold: [0, 0, 0, 0, 0, 0], target: 0, ftarget: -1, cycle: 0, pot: 0 }, bounds: { t: 'c', r: 500 }, pull: false, pullT: 0, castN: 0, intr: null, boss: null, tank: null, calm: 9, respawn: [], cleared: false, pillars: [], pads: [], beam: null, stageT: 0,
+    input: { mx: 0, my: 0, press: [], hold: [0, 0, 0, 0, 0, 0], target: 0, ftarget: -1, cycle: 0, pot: 0 }, bounds: { t: 'c', r: 500 }, pull: false, pullT: 0, castN: 0, intr: null, boss: null, tank: null, calm: 9, respawn: [], cleared: false, pillars: [], pads: [], beam: null, pb: {}, pbT: 0, stageT: 0,
     st: { intr: 0, miss: 0, hitZone: 0, shock: 0, deaths: 0 } };
 }
 function mkUnit(G, o) {
@@ -35,7 +35,7 @@ function mkHero(G, ps, x, y, me) {
 }
 const BOT_ARM = { warrior: .35, paladin: .35, priest: .03, mage: .03, hunter: .12, rogue: .12 };
 const BOT_RACE = { seal: { warrior: 'dwarf', priest: 'human', mage: 'elf', hunter: 'elf', rogue: 'human' }, star: { warrior: 'kuafu', priest: 'zhong', mage: 'zhong', hunter: 'qingqiu', rogue: 'qingqiu' } };
-function botSheet(cls, lv, fac) { const C = CLS[cls], L = lv || 10; return { cls, name: BOT_NAME[cls], lv: L, fac: fac || 'seal', race: (BOT_RACE[fac] || BOT_RACE.seal)[cls], pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L) } }
+function botSheet(cls, lv, fac) { const C = CLS[cls], L = lv || 10; return { cls, name: BOT_NAME[cls], lv: L, fac: fac || 'seal', race: (BOT_RACE[fac] || BOT_RACE.seal)[cls], pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L).concat(C.buff && SK[C.buff].lv <= L ? [C.buff] : []) } }
 /* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
 function refreshHero(G, ps) {
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = Math.max(1, Math.round(ps.hpMax * k)); u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
@@ -57,12 +57,13 @@ function engage(G, e, p) {
 function dealDmg(G, src, tg, amt, o) {
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (tg.reset) return 0;
-  if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }      // 帮手活着减伤；露出破绽多挨
+  if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
+  if (src && src.team === 0 && tg.team === 1) amt *= 1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0); else if (tg.team === 0 && G.pb.pl_bless > 0) amt *= .95;      // 战吼、猎号、祝福      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
   if (hasBuff(tg, 'wall')) d *= .5;
-  let crit = false; if (src && src.team === 0 && !o.nocrit && G.rnd() < src.crit) { d *= 1.6; crit = true }
+  let crit = false; if (src && src.team === 0 && !o.nocrit && G.rnd() < src.crit + (G.pb.m_wit > 0 ? .03 : 0)) { d *= 1.6; crit = true }
   d = Math.floor(d + .5); let abs = 0;
   if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) wardEnd(G, tg) }
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
@@ -145,8 +146,8 @@ function castSk(G, u, id, loud) {
   if (sk.tg === 'enemy') {
     tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || nearestEnemy(G, u); if (tg) u.target = tg.id }
     if (!tg) return fail('notarget');
-    const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + 34 : sk.range;
-    if (d > rg) return fail('range'); if (sk.minRange && d < sk.minRange) return fail('close');
+    const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
+    if (d > rg) return sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');      // 近战够不着但不远：不报错，交给「追击」自己跑过去 if (sk.minRange && d < sk.minRange) return fail('close');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
   let ct = skv(u, id, 'cast'); if (id === 'm_bolt' && u.hot) ct = 0;
   if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
@@ -166,13 +167,14 @@ function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.
 function doSkill(G, u, id, tg) {
   u.act = 'skill'; u.actT = 0; u.actId = id; const m = 1 + skb(u, id, 'dmg'), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   switch (id) {
-    case 'w_slash': dealDmg(G, u, tg, 230 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 15); u.act = 'atk'; break;
+    case 'w_shout': case 'pl_bless': case 'p_pray': case 'm_wit': case 'h_horn': case 'r_oil': G.pb[id] = PB_DUR; ev(G, { k: 'pbuff', id, u: u.id }); break;
+    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 10); u.act = 'atk'; break;
     case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
     case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20); engage(G, tg, u); break;
-    case 'pl_strike': dealDmg(G, u, tg, 245 * m, { melee: 1, thr: 1.6 }); u.act = 'atk'; break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6 }); u.act = 'atk'; break;
     case 'pl_light': healU(G, u, tg, 520 * m); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
@@ -183,7 +185,7 @@ function doSkill(G, u, id, tg) {
     case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
     case 'p_ward': tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = u.flags.wardheal ? u.id : 0; break;
     case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
-    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 430 * m * u.pow, hs: u.flags.hotstreak ? 1 : 0 }); break;
+    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 520 * m * u.pow, hs: u.flags.hotstreak ? 1 : 0 }); break;
     case 'm_counter': tryIntr(G, u, tg); engage(G, tg, u); break;
     case 'm_ice': addProj(G, u, tg, 'ice', 780, { dmg: 150 * m * u.pow, slow: 3 }); break;
     case 'm_ring': for (const e of foes(150)) { dealDmg(G, u, e, 180 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 3) } break;
@@ -192,13 +194,13 @@ function doSkill(G, u, id, tg) {
       if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face); if (id === 'h_roll') { dx = -dx; dy = -dy } }
       const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
     } break;
-    case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1050 * m * u.pow }); engage(G, tg, u); break;
+    case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
     case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1 }); u.act = 'shoot'; break;
     case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1 }); u.act = 'shoot'; break;
     case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
     case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
     case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
-    case 'r_cut': dealDmg(G, u, tg, 200 * m, { phys: 1, melee: 1 }); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison'); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) } break;
+    case 'r_cut': dealDmg(G, u, tg, 104 * m, { phys: 1, melee: 1 }); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison'); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) } break;
     case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); u.act = 'atk'; break;
     case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
     case 'r_step': { const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
@@ -509,6 +511,7 @@ function botAct(G, u, tg, foes, still) {
 }
 function botAI(G, u, dt) {
   const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  if (C.buff && !(G.pb[C.buff] > 30) && u.sk.indexOf(C.buff) >= 0 && !(u.cds[C.buff] > 0)) castSk(G, u, C.buff);
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
   if (!foes.length) {      // 开打前：坦克等一会儿去拉怪，其他人原地
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
@@ -537,6 +540,7 @@ function botAI(G, u, dt) {
    不主动惹精英和高两级以上的；血少了先歇着；hold（在营地里）时不主动找怪。没有 autoOpt 是测试用的老办法：挑 G.autoMob 里的怪打。 */
 function soloAI(G, u, dt) {
   const C = CLS[u.cls], O = G.autoOpt; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  if (C.buff && !(G.pb[C.buff] > 30) && u.sk.indexOf(C.buff) >= 0 && !(u.cds[C.buff] > 0)) castSk(G, u, C.buff);
   const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
   if (u.hp < u.hpMax * .35 && foes.length) G.input.pot = 1;
   let dz = null; for (const z of G.zones) if (z.team === 0 && inZone(z, u.x, u.y, 16)) { dz = z; break }
@@ -565,14 +569,21 @@ function inputPick(G, P, I, auto) {
   if (I.pot) { I.pot = 0; usePotion(G, P) }
 }
 function applyInput(G, P, I) {
-  let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l }
+  let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l; P.chase = null }
   P.mx = mx; P.my = my; inputPick(G, P, I, false);
   const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
   const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
-  for (const i of I.press) if (P.sk[i]) castSk(G, P, P.sk[i], true);
+  for (const i of I.press) if (P.sk[i]) meleeCast(G, P, P.sk[i], true);
   I.press.length = 0;
-  for (let i = 0; i < 6; i++) if (I.hold[i] && P.sk[i] && SK[P.sk[i]].gcd) castSk(G, P, P.sk[i], false);      // 按住不放：一好就接着放
+  for (let i = 0; i < 6; i++) if (I.hold[i] && P.sk[i] && SK[P.sk[i]].gcd) meleeCast(G, P, P.sk[i], false);      // 按住不放：一好就接着放
+  // 追击：按了近战技能但够不着，就自己朝目标跑过去，到了就出手；推轮盘随时打断
+  const ch = P.chase; if (ch) {
+    const tg = G.byId[P.target]; ch.t -= TICK;
+    if (!tg || !tg.alive || tg.reset || ch.t <= 0 || P.stun > 0) P.chase = null;
+    else { const d = dist(P, tg) - tg.r; if (d <= P.r + MELEE_R - 6) { P.chase = null; castSk(G, P, ch.id, false) } else { const dx = tg.x - P.x, dy = tg.y - P.y, dd = len2(dx, dy) || 1; P.mx = dx / dd; P.my = dy / dd } }
+  }
 }
+function meleeCast(G, P, id, loud) { const r = castSk(G, P, id, loud); if (r === 'range' && SK[id].range === 'melee') P.chase = { id, t: 1.5 }; return r }
 function unitUpdate(G, u, dt) {
   if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.potCd > 0) u.potCd -= dt;
   if (u.hitT > 0) u.hitT -= dt; u.actT += dt; if (u.stun > 0) u.stun -= dt;
@@ -584,7 +595,7 @@ function unitUpdate(G, u, dt) {
     if (bf.t <= 0) u.buffs.splice(i, 1);
   }
   if (u.shield > 0) { u.shieldT -= dt; if (u.shieldT <= 0) wardEnd(G, u) }
-  if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resRegen * dt);
+  if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resRegen * dt * (u.team === 0 && G.pb.r_oil > 0 ? 1.1 : 1));
   if (u.team === 0 && G.calm > 4) { u.hp = Math.min(u.hpMax, u.hp + u.hpMax * .07 * dt); if (u.cls === 'warrior') u.res = Math.max(0, u.res - 4 * dt); else if (u.resRegen) u.res = Math.min(u.resMax, u.res + u.resMax * .06 * dt) }
   u.moving = 0;
   if (u.dash) {
@@ -594,7 +605,7 @@ function unitUpdate(G, u, dt) {
   } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
     if (u.cast) cancelCast(G, u);
     let sp = u.spd; if (hasBuff(u, 'slow')) sp *= .6;
-    u.x += u.mx * sp * dt; u.y += u.my * sp * dt; u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
+    { const s2 = sp * (u.team === 0 && G.pb.h_horn > 0 ? 1.08 : 1); u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt } u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
     if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
   }
   clampB(G, u);
@@ -608,7 +619,7 @@ function unitUpdate(G, u, dt) {
   if (u.cast || u.stun > 0 || u.dash || u.autoT > 0) return;
   const tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || !tg.combat) return;
   if (u.kind === 'bot' && u !== G.tank && G.t - G.pullT < .9) return;
-  const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + 34 : A.range)) return;
+  const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
   u.autoT = A.iv; if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
@@ -640,6 +651,8 @@ function tickG(G) {
       if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
+  for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;
+  if (G.pb.p_pray > 0) { G.pbT += dt; if (G.pbT >= 3) { G.pbT -= 3; for (const u of G.party) if (u.alive && u.hp < u.hpMax) healU(G, null, u, u.hpMax * .01, 1) } }
   if (G.kind === 'dungeon') mechTick(G, dt);
   // 地上的范围到点就炸
   for (let i = G.zones.length - 1; i >= 0; i--) {

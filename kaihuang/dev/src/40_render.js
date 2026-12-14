@@ -87,6 +87,7 @@ function drainEvents(G) {
       else if (u.team === 1) { if (u.def.art[0] === 'shard') { burst(u.x, u.y, 14, 16, 'cyan', 160, 6, .5, 90); sfx('ice', .7) } else sfx('die', .45) }
       else { sfx('die', 1); if (u === P) banner('你倒下了', '#ff5a48', 3); else toast(u.name + '（' + clsN(u.cls, u.fac) + '）倒下了') }
     } break;
+    case 'pbuff': if (e.u === P.id) { toast(SK[e.id].n + '：' + SK[e.id].d.replace('，持续 10 分钟。', '')); sfx('holy', .6) } break;
     case 'fixate': { const me = e.t === P.id, f = G.byId[e.t]; banner(me ? '它盯上你了——绕着跑，别让它追上！' : '它在追' + (f ? f.name : '队友') + '——趁现在打它！', me ? '#ff5a48' : '#ffd766', 3); sfx('growl', .9) } break;
     case 'pcharge': { const me = e.t === P.id; banner(me ? '它瞄着你——躲到柱子后面！' : '它要冲了——别站在线上', me ? '#ff5a48' : '#ffb040', 2.6); sfx('growl', .9) } break;
     case 'pillar': banner('撞在柱子上了——晕 5 秒，全力打！', '#ffd766', 3); sfx('roar', .8); break;
