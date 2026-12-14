@@ -40,7 +40,7 @@ function m5Fire(G, e, a) {
     case 'ring': {        // 雷环：蓄势（独足抬起）→ 顿地三下，每下一圈雷环；缺口一圈比一圈转过去
       if (M.bone) return false; const sg = G.rnd() < .5 ? 1 : -1, a0 = G.rnd() * TAU, waves = [];
       for (let i = 0; i < a.cnt; i++) waves.push({ g: a0 + sg * a.turn * i, at: a.wind + a.gap * i, R: -1, hit: {}, n: 0 });
-      e.wind = a.wind; e.bc = { id: 'm5ring', n: a.n, t: 0, dur: a.wind + a.gap * (a.cnt - 1) + .4, intr: 0, hard: 1, ab: a };
+      e.wind = a.wind; e.bc = { id: 'm5ring', n: '顿地 · ' + a.n, t: 0, dur: a.wind + a.gap * (a.cnt - 1) + .4, intr: 0, hard: 1, ab: a };
       M.ring = { e: e.id, x: e.x, y: e.y, waves, t: 0, a, hits: 0 }; go('raise', 'ring');
       ev(G, { k: 'm5ring', u: e.id, n: a.n, cnt: a.cnt }); return true;
     }
@@ -91,7 +91,7 @@ function m5Ring(G, dt) {
   R.t += dt; const a = R.a; let live = 0;
   R.waves.forEach((w, i) => {
     if (R.t < w.at) { live++; return }
-    if (w.R < 0) { e.act = 'spin'; e.actT = 0; e.actId = 'stomp'; ev(G, { k: 'm5stomp', u: e.id, i, x: R.x, y: R.y, g: w.g }) }
+    if (w.R < 0) { e.act = 'spin'; e.actT = 0; e.actId = 'stomp'; ev(G, { k: 'm5stomp', u: e.id, i, x: R.x, y: R.y, g: w.g, gap: i < R.waves.length - 1 ? a.gap : 0 }) }
     w.R = e.r * .6 + (R.t - w.at) * a.spd; if (w.R > a.max) return; live++;
     for (const u of G.party) if (u.alive && !w.hit[u.id]) {
       const d = len2(u.x - R.x, u.y - R.y); if (Math.abs(d - w.R) > 15 + u.r * .6) continue; w.hit[u.id] = 1;

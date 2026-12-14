@@ -49,7 +49,7 @@ function drawMech5(c, G, t) {
     if (W) { const R = W * Z; c.save(); c.beginPath(); c.rect(0, 0, LW, LH); c.ellipse(CX, CY, R, R * KY, 0, 0, TAU); c.clip('evenodd');
       c.fillStyle = 'rgba(30,90,150,' + (.42 + .05 * pu) + ')'; c.fillRect(0, 0, LW, LH);
       c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-      for (let i = 0; i < 70; i++) { const sx = (i * 137.5 + t * 26 * (i % 2 ? 1 : -1)) % (LW + 80) - 40, sy = (i * 61.7) % LH, ph = t * 2.4 + i; c.strokeStyle = 'rgba(150,215,255,' + (.18 + .14 * Math.sin(ph)) + ')'; c.lineWidth = 2; c.beginPath(); c.moveTo(sx - 14, sy); c.quadraticCurveTo(sx - 7, sy - 4, sx, sy); c.quadraticCurveTo(sx + 7, sy + 4, sx + 14, sy); c.stroke() }      /* 水面上一道道小浪 */
+      for (let i = 0, nW = FX.low ? 24 : 60; i < nW; i++) { const sx = (i * 137.5 + t * 26 * (i % 2 ? 1 : -1)) % (LW + 80) - 40, sy = (i * 61.7) % LH, ph = t * 2.4 + i; c.strokeStyle = 'rgba(150,215,255,' + (.18 + .14 * Math.sin(ph)) + ')'; c.lineWidth = 2; c.beginPath(); c.moveTo(sx - 14, sy); c.quadraticCurveTo(sx - 7, sy - 4, sx, sy); c.quadraticCurveTo(sx + 7, sy + 4, sx + 14, sy); c.stroke() }      /* 水面上一道道小浪 */
       c.globalCompositeOperation = 'source-over'; c.strokeStyle = 'rgba(120,190,230,.3)'; c.lineWidth = 1.6; for (let i = 1; i < 8; i++) { const rr = R + i * 46 * Z + Math.sin(t * 2 + i) * 6 * Z; c.beginPath(); c.ellipse(CX, CY, rr, rr * KY, 0, t * .3 + i, t * .3 + i + 2.2); c.stroke() }
       c.restore();
       c.strokeStyle = 'rgba(230,250,255,' + (.75 + .2 * pu) + ')'; c.lineWidth = 3; c.setLineDash([14, 8]); c.lineDashOffset = -t * 30; c.beginPath(); c.ellipse(CX, CY, R, R * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]);
@@ -97,7 +97,7 @@ function drawMechTop5(c, G, t) {
     c.save(); c.globalAlpha = .55; const g = c.createRadialGradient(X - rx * .3, cy - ry * .4, 4, X, cy, rx); g.addColorStop(0, 'rgba(210,150,120,.5)'); g.addColorStop(1, 'rgba(120,50,40,.55)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, cy, rx, ry, 0, PI, TAU); c.lineTo(X + rx, Y); c.ellipse(X, Y, rx, rx * KY, 0, 0, PI); c.closePath(); c.fill(); c.restore();
     c.strokeStyle = M5C.ink; c.lineWidth = 2; c.beginPath(); c.ellipse(X, cy, rx, ry, 0, PI, TAU); c.stroke();
     c.fillStyle = '#d8c8a8'; c.strokeStyle = M5C.ink; c.lineWidth = 1.2; for (let i = 1; i < 8; i++) { const an = PI + i * PI / 8, bx = X + Math.cos(an) * rx, by = cy + Math.sin(an) * ry; c.beginPath(); c.moveTo(bx - 4, by + 2); c.lineTo(bx + Math.cos(an) * 12, by + Math.sin(an) * 12); c.lineTo(bx + 4, by + 2); c.closePath(); c.fill(); c.stroke() }      // 壳上一圈尖刺
-    txt(c, '缩壳 · 停手 ' + Math.ceil(S.t), X, Y - (e.r * 2 + 100) * Z, '700 15px ' + FONT, '#ffb090', 'center', 3.5);
+    txt(c, '缩壳 · 停手 ' + Math.ceil(S.t), X, Y + (e.r * KY + 26) * Z, '700 15px ' + FONT, '#ffb090', 'center', 3.5);
     if (P.alive && !G.auto && G.byId[P.target] === e) mark(P, '别打它！会弹回来', '#ff5a48', 1);
   } }
   // 大泡：在飘的（连着要追的人）、困着人的（写还剩几秒）
@@ -120,7 +120,7 @@ function mech5Events(G, e) {
   const P = G.player, nm = id => m5Name(G, id), me = id => id === P.id;
   switch (e.k) {
     case 'm5ring': banner('雷环——三圈雷往外扩，每圈站进绿色的缺口（1 → 2 → 3）', '#bfeeff', 3.4); sfx('warn', 1); sfx('growl', .7); break;
-    case 'm5stomp': { sfx('quake', 1); sfx('shock', .5); FX.shake = Math.max(FX.shake, 6); FX.flash = Math.max(FX.flash, .25); FX.flashC = '170,220,255'; ring(e.x, e.y, 20, 140, .35, M5C.bolt, 8); burst(e.x, e.y, 4, 18, 'rgba(130,120,104,.75)', 180, 5, .5, 90); burst(e.x, e.y, 30, 14, 'cyan', 160, 5, .4, 60) } break;
+    case 'm5stomp': { const u = G.byId[e.u]; if (u && e.gap && typeof anStart === 'function') anStart(G, u, '砸地', { W: e.gap });      /* 己的动作：接着蓄下一下顿地 */ sfx('quake', 1); sfx('shock', .5); FX.shake = Math.max(FX.shake, 6); FX.flash = Math.max(FX.flash, .25); FX.flashC = '170,220,255'; ring(e.x, e.y, 20, 140, .35, M5C.bolt, 8); burst(e.x, e.y, 4, 18, 'rgba(130,120,104,.75)', 180, 5, .5, 90); burst(e.x, e.y, 30, 14, 'cyan', 160, 5, .4, 60) } break;
     case 'm5ringHit': { const u = G.byId[e.t]; if (u) { burst(u.x, u.y, 30, 14, 'cyan', 140, 5, .4, 40); if (me(e.t)) { toast('挨了一圈雷——站进缺口', 'ring5'); FX.flash = Math.max(FX.flash, .3); FX.flashC = '150,210,255' } } } break;
     case 'm5ringEnd': if (!e.hits) toast('三圈都躲开了', 'ring5e'); break;
     case 'm5bone': banner(me(e.t) ? '雷骨砸到你身上了——拿一会儿，碰一下没发麻的队友传出去' : '雷骨砸到' + nm(e.t) + '身上——传着拿，别让一个人拿满 6 秒', me(e.t) ? '#ffb040' : '#bfeeff', 3.4); sfx('shock', .8); break;

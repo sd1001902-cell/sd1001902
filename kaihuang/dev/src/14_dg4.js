@@ -38,6 +38,17 @@ MOB.kun = { n: '归墟巨鲲 · 鲲', boss: 1, art: ['dyb', 'kun', 1.1], hp: 188
     { k: 'mark', n: '潮印', cd: 30, first: 24, warm: 6, r: 110, pair: .25, lone: .2 },      // 除了坦克每人一个金印或青印（两两一样）：6 秒后，身边 110 码里每有一个异色的人挨两成五；身边没有同色的人（落单）挨两成
     { k: 'tail', n: '摆尾', cd: 15, first: 9, range: 250, half: 1, wind: 1.5, dmg: 880 },      // 身后一大片扇形
     { k: 'deep', n: '归墟', at: .35, r: 300 }] };      // 三成五血以下：水再也不退，正中只剩半径 300 的一圈；涨潮从这一圈往里涨
+/* —— 攻击动作（己的 16_anim.js / 41_anim.js）：普通攻击和 abil 里的招用 anSet 配；m5 里的机制不在 abil 里，41_anim 认不出来，
+   所以往 abil 里各补一条「影子」（没有 cd：内核的 mobAI 只出带 cd 的招，这几条永远不会出，只是让 41_anim 按事件里的名字 n 找到该用哪个动作）。
+   雷环的读条名字叫「顿地 · 雷环」（不以「雷环」开头），41_anim 就按 wind 2 秒蓄势、第一下顿地出手；后两下在 45_mech5.js 的 m5stomp 里接着起 —— */
+MOB.kui.abil.push({ k: 'm5ring', n: '雷环', wind: 2, an: '砸地' }, { k: 'm5bone', n: '雷骨', wind: .3, an: '咆哮' });
+MOB.daxie.abil.push({ k: 'm5shell', n: '缩壳', an: '蓄力' }, { k: 'm5foam', n: '吐沫', wind: .3, an: '喷吐' });
+MOB.kun.abil.push({ k: 'm5tide', n: '涨潮', an: '咆哮' }, { k: 'm5mark', n: '潮印', wind: .4, an: '喷吐' }, { k: 'm5tail', n: '摆尾', an: '甩尾' }, { k: 'm5deep', n: '归墟', wind: .3, an: '咆哮' });
+if (typeof anSet === 'function') {
+  anSet('kui', { atk: '扑咬', 震蹄: '砸地' });                 // 夔：独足一蹬扑上去咬；震蹄是人立起来一足踏下，前面一片
+  anSet('daxie', { atk: '爪击', 巨螯: '横扫', 横行: '冲撞' });  // 大蟹：螯钳一夹；巨螯两螯后收横着一剪；横行侧身刨地冲过去
+  anSet('kun', { atk: '扑咬', 吞浪: '扑咬' });                 // 鲲：张大嘴往前一扑；吞浪是更大的一口
+}
 /* 副本。scene：用哪套场景（34c_liubo.js 里画的五套）；tideAt：涨潮时正中那一圈的圆心 */
 DUNGEON.liubo = { n: '流波海墟', lv: 34, min: 32, stages: [
   { n: '碎礁滩', room: 'hall', th: 2, scene: 'lb_jiao', mobs: [['lb_gui', 0, -190], ['lb_zhu', -100, -120], ['lb_zhu', 100, -120], ['lb_jiao', -160, -265], ['lb_luo', 150, -265]], hpK: 3.2, dmgK: 1.5 },
