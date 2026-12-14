@@ -106,6 +106,7 @@ function drainEvents(G) {
     case 'fail': { const rn = CLS[P.cls].res.n, m = { range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
   }
   for (const e of G.ev) mech4Events(G, e);      /* 第三个小副本的事件（45_mech4.js）：放在大 switch 后面，它的大字压过前面的 */
+  for (const e of G.ev) mech5Events(G, e);      /* 第四个小副本的事件（45_mech5.js）：放在大 switch 后面，它的大字压过前面的 */
   G.ev.length = 0;
 }
 function zonePath(c, z, k) {
@@ -310,6 +311,7 @@ function drawMech(c, G, t) {
   drawMech2(c, G, t);      // 第二个副本的（在文件末尾）
   if (G.raid) drawMech3(c, G, t);      /* 团本的（在文件末尾） */
   drawMech4(c, G, t);      /* 第三个小副本（45_mech4.js） */
+  drawMech5(c, G, t);      /* 第四个小副本（45_mech5.js） */
   drawMech6(c, G, t);      /* 第五个小副本（45_mech6.js） */
   const Z = VIEW.z;
   for (const p of G.pads) {
@@ -344,6 +346,7 @@ function drawMechTop(c, G, t) {
   drawMechTop2(c, G, t);
   if (G.raid) drawMechTop3(c, G, t);
   drawMechTop4(c, G, t);      /* 第三个小副本 */
+  drawMechTop5(c, G, t);      /* 第四个小副本 */
   drawMechTop6(c, G, t);      /* 第五个小副本（45_mech6.js） */
 }
 

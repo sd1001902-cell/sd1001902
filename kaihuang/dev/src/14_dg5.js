@@ -48,6 +48,7 @@ DUNGEON.tiangui = { n: '北极天柜', lv: 40, min: 38, stages: [
   { n: '天柜之巅', room: 'hall', th: 2, scene: 'xinghai', boss: 'tg_jiufeng', mobs: [['tg_jiufeng', 0, -140]] },
 ] };
 DG_LIST.push('tiangui');
+DG_LIST.sort((a, b) => (DUNGEON[a].raid ? 1 : 0) - (DUNGEON[b].raid ? 1 : 0) || DUNGEON[a].lv - DUNGEON[b].lv);      /* 跟第四个小副本同一句：按等级排、团本放最后（谁后拼进来谁再排一次） */
 /* —— 掉落：北极天柜的蓝装——满级最好的蓝装（装等 42 / 43 / 44，比团本幽都狱的紫装 46–48 低一截）。
    每个首领布、皮、板都有，六个职业每个首领都有用得上的；d 是它长什么样（以后美术照着画）。 —— */
 const DROP_TG = {
