@@ -18,6 +18,7 @@ function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
   if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
+  if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (G.kind === 'field') { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
@@ -84,6 +85,7 @@ function afterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id]
   if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stage.th !== undefined ? G.stage.th : G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
 function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
   sndInit(); resetPlay(); G = newDungeon(charStats(CH), DUNGEON[id] ? id : 'ruins', Date.now() & 0xfffffff, { from: raidFrom(CH, id) }); G.bar = CH.bar; hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
+  socialParty(G);      /* 电脑队友换成在线的公会成员（26_social.js），五人本、团本都走这里 */
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_dg') } catch (e) { } if (!seen) { PAUSED = true; showTut('dg', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
@@ -139,6 +141,7 @@ function frame(now) {
   }
   if (!G) return;
   render(G, on ? ACC / TICK : 1); drawHud(CX, G);
+  drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
 function boot() {
