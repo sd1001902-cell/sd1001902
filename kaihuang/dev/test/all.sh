@@ -23,4 +23,8 @@ node test/builds.js 1
 echo "== 六个职业练级 =="
 node test/sim.js level all 1
 
+echo "== 竞技场：指纹、低等级随机对局不报错 =="
+node test/arena.js hash
+node test/arena.js low 40
+
 echo "== 全部跑完，没有报错 =="
