@@ -37,10 +37,11 @@ if (mode === 'dg') {
   for (const cls of list) {
     let win = 0, tsum = 0, dead = 0, wipes = 0, pd = 0; const nS = K.DUNGEON[DG].stages.length, st = Array(nS).fill(0), sd = Array(nS).fill(0), dps = {};
     for (let i = 0; i < N; i++) {
-      const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, DG), DG, 1000 + i * 7919, { auto: !process.env.LAZY }); let t0 = 0, d0 = 0, w = 0, n = 0; if (process.env.LAZY) G.input.hold[0] = 1;      // LAZY=1：玩家站着不动只按第一个技能，看电脑队友带不带得动
+      const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, DG), DG, 1000 + i * 7919, { auto: !process.env.LAZY, lead: process.env.LAZY ? 1 : 0 }); let t0 = 0, d0 = 0, w = 0, n = 0; if (process.env.LAZY) G.input.hold[0] = 1;      // LAZY=1：玩家站着不动只按第一个技能，看电脑队友带不带得动
       while (G.state !== 'done' && n++ < 30 * (K.DUNGEON[DG].raid ? 3000 : 1500)) {
+        if (process.env.LAZY && G.big) K.raidLazy(G);      // 大地图：站着不动的玩家不打的时候跟着走
         K.tickG(G);
-        for (const e of G.ev) if (e.k === 'clear') { st[e.i] += G.t - t0; sd[e.i] += G.st.deaths - d0; if (detail) console.log(' ', cls, '关', e.i + 1, (G.t - t0).toFixed(0) + 's', '倒', G.st.deaths - d0, G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ')) }
+        for (const e of G.ev) if (e.k === 'clear') { st[e.i] += G.t - t0; sd[e.i] += G.st.deaths - d0; if (G.big) { t0 = G.t; d0 = G.st.deaths } if (detail) console.log(' ', cls, '关', e.i + 1, (G.t - t0).toFixed(0) + 's', '倒', G.st.deaths - d0, G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ')) }
         G.ev.length = 0;
         if (G.state === 'wipe') { w++; if (detail) console.log(' ', cls, '关', G.stageI + 1, '团灭', (G.t - t0).toFixed(0) + 's', G.units.filter(u => u.team === 1 && u.alive).map(u => u.mob + Math.round(u.hp / u.hpMax * 100)).join(' ')); if (w > 3) break; K.retryStage(G); t0 = G.t; d0 = G.st.deaths }
         else if (G.cleared && G.state === 'play') { K.nextStage(G); t0 = G.t; d0 = G.st.deaths }
@@ -111,6 +112,6 @@ if (mode === 'elite') {
 if (mode === 'hash') {
   const run = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.charStats(ch), 'ruins', 4242, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const a = run(), b = run(); console.log('同种子两遍指纹', a, b, a === b ? '一致' : '不一致！');
   for (const st of [2, 4, 5]) { const run2 = () => { const ch = K.testChar('seal', 'human', 'hunter'), G = K.newDungeon(K.dgStats(ch, 'xiong'), 'xiong', 977, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run2(), y = run2(); console.log('凶水泽第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }
-  for (const st of [1, 2, 4, 6, 7]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'rogue'), G = K.newDungeon(K.dgStats(ch, 'youdu'), 'youdu', 1977, { auto: true, from: st - 1 }); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('幽都狱第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 十人团本
+  for (const sec of [90, 420]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'rogue'), G = K.newDungeon(K.dgStats(ch, 'youdu'), 'youdu', 1977, { auto: true }); for (let n = 0; n < 30 * sec; n++) { K.tickG(G); G.ev.length = 0; if (G.state === 'wipe') K.retryStage(G) } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('幽都狱（大地图）跑 ' + sec + ' 秒同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 十人团本
   const runF = () => { const ch = K.newChar('seal', 'human', 'hunter', 't'), G = K.newField(K.charStats(ch), 'seal', 7, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const c = runF(), d = runF(); console.log('野外同种子两遍', c, d, c === d ? '一致' : '不一致！');
 }

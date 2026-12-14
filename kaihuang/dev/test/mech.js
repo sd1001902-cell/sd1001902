@@ -3,11 +3,12 @@ const K = require('./load.js'), cls = process.argv[2] || 'mage', N = +process.ar
 let wins = 0, deaths = 0, pdeaths = 0, T = 0;
 const who = (G, id) => id === G.player.id ? '(玩家)' : '(队友)';
 for (let i = 0; i < N; i++) {
-  const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, dg), dg, 500 + i * 977, { auto: !lazy }); if (lazy) G.input.hold[0] = 1; let t0 = 0;
+  const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, dg), dg, 500 + i * 977, { auto: !lazy, lead: lazy ? 1 : 0 }); if (lazy) G.input.hold[0] = 1; let t0 = 0;
   for (let n = 0; n < 30 * 60 * (K.DUNGEON[dg].raid ? 45 : 25) && G.state !== 'done'; n++) {
+    if (lazy && G.big) K.raidLazy(G);
     K.tickG(G);
     for (const e of G.ev) {
-      let k = e.k; if (k === 'clear') { st[e.i] += G.t - t0; continue }
+      let k = e.k; if (k === 'clear') { st[e.i] += G.t - t0; t0 = G.t; continue }
       if (k === 'die') { if (e.u === G.player.id) pdeaths++; continue }
       if (k === 'soaked') k += e.n >= 3 ? '(三人以上)' : e.n ? '(一两人)' : '(没人)';
       else if (k === 'fixate' || k === 'pcharge') k += e.t === G.player.id ? '(点玩家)' : '(点队友)';
@@ -28,7 +29,7 @@ for (let i = 0; i < N; i++) {
       else if (k === 'flyEnd') k += e.left ? '(小怪没杀完)' : '(小怪杀光)';
       else if (k === 'danceBeat') k += e.n ? '(有人站错)' : '(全站对)';
       else if (k === 'galeHit' || k === 'danceHit' || k === 'inhaleHit') k += who(G, e.t);
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt)/.test(k)) tot[k] = (tot[k] || 0) + 1;
+      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|plague|respawn3|revive|seal$|gateOpen)/.test(k)) tot[k] = (tot[k] || 0) + 1;
     }
     G.ev.length = 0;
     if (G.state === 'wipe') { K.retryStage(G); t0 = G.t }
