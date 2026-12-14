@@ -35,79 +35,126 @@ function drawHuman(c, x, y, L, o) {
   }
   FIG.draw(c, x, y, L, { t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, act, hit, noShadow: o.noShadow });
 }
-/* —— 首领：碎星巨像。一身碎岩，胸口嵌着一块星骸，裂缝里透着光 —— */
-const ROCK = pal('#3d3c40', .58, 1.42), ROCK2 = pal('#4a4744', .6, 1.35);
-function rockPoly(c, pts, col) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fillStyle = col; c.fill(); c.stroke() }
+/* —— 首领：碎星巨像（重画：跟人物一个画法——墨线勾边、平涂、两三层明暗）——
+   一尊封印用的石像：碎岩垒成的身子，胸口嵌着一块发光的星骸，裂缝里透着光；肩背上长出晶簇；腕上箍着金环，腰间挂着朱红的封条。
+   侧身朝右画，朝左翻过来（跟人一样只分左右）。动作：出拳（atk）、横扫（cleave，先往后抡再扫出去）、读条（cast：震荡是双臂举过头、光束是挺胸、崩解是蹲下抱紧）、
+   充能（raise：举一只拳）、被打断（stag：往后仰、光暗下去）、倒下（dead 0→1：垮成一堆）、狂暴（enr：眼和裂缝变红）。 */
+const GOL = { K: '#17110d', st: '#63616f', stL: '#8c8a98', stD: '#413f4c', far: '#4a4856', farL: '#63616f', farD: '#33313c', cr: '#4f44b0', crM: '#6f8cf0', crL: '#a8e8ff', gold: '#dcae4c', goldD: '#9a7430', verm: '#b8392b', vermD: '#86281f' };
+let GOLEM_DIR = 1;
 function drawGolem(c, x, y, o) {
-  const S = o.s || 1, a = o.a, ca = Math.cos(a), sa = Math.sin(a), absS = Math.abs(sa), absC = Math.abs(ca), t = o.t, act = o.act, at = o.at, mv = o.mv || 0, ph = (o.walk || 0) * .55;
-  let sink = 0, leanF = 0, glow = .55 + Math.sin(t * 2.1) * .1; const dead = o.dead || 0;
-  const aR = { th: .12, el: .25, ab: .34 }, aL = { th: .12, el: .25, ab: .34 }; const sw = Math.sin(ph) * mv;
-  aR.th -= sw * .3; aL.th += sw * .3;
-  if (act === 'atk' && at < .8) { const p = at / .8; if (p < .45) { const e = p / .45; aR.th = lerp(.12, 2.9, e); aR.el = lerp(.25, .9, e); leanF = -e * 5 } else if (p < .6) { const e = (p - .45) / .15; aR.th = lerp(2.9, .9, e); aR.el = lerp(.9, .1, e); leanF = lerp(-5, 9, e) } else { const e = (p - .6) / .4; aR.th = lerp(.9, .12, e); aR.el = lerp(.1, .25, e); leanF = lerp(9, 0, e) } }
-  else if (act === 'cleave') { const W = o.wind || 1.4, p = at / W; if (p < 1) { const e = Math.min(1, p * 1.6); aR.th = lerp(.12, 1.9, e); aR.ab = lerp(.34, 1.25, e); aL.th = lerp(.12, 1.5, e); aL.ab = -e * .6; leanF = -e * 5; glow = .6 + p * .3 } else if (at < W + .5) { const e = Math.min(1, (at - W) / .16); aR.th = 1.55; aR.ab = lerp(1.25, -.9, e); aL.th = 1.4; aL.ab = lerp(-.6, .9, e); leanF = 8 * (1 - (at - W) / .5) } }
-  else if (act === 'cast' && o.bc) { const p = o.bc.t / o.bc.dur; if (o.bc.id === 'summon') { sink = Math.min(1, p * 3) * 16; aR.th = aL.th = .5; aR.ab = aL.ab = .7; glow = .5 + Math.abs(Math.sin(t * 16)) * .5 } else { const e = Math.min(1, p * 4); aR.th = aL.th = lerp(.12, 2.25, e) + Math.sin(t * 12) * .03; aR.ab = aL.ab = lerp(.34, 1.1, e); aR.el = aL.el = .5; glow = .7 + p * .5 } }
-  else if (act === 'raise' && at < .9) { const e = Math.sin(Math.min(1, at / .9) * PI); aL.th = lerp(.12, 3, e); aL.el = .2; glow = .6 + e * .4 }
-  else if (act === 'stag' && at < 1.3) { const e = Math.sin(Math.min(1, at / 1.3) * PI); leanF = -e * 12; aR.th = aL.th = .12 + e * 1.2; aR.ab = aL.ab = .34 + e * .7; glow = .25 }
-  if (dead > 0) { sink = dead * 46; glow = Math.max(0, .5 - dead * .8); aR.th = aL.th = .3; leanF = dead * 14 }
-  if (o.enr) glow += .25;
-  const bob = (Math.cos(ph * 2) - 1) * 1.6 * mv + Math.sin(t * 1.3) * .8 - sink;
-  const P = (f, r, u) => [x + (f * ca - r * sa) * S, y + ((f * sa + r * ca) * KY - Math.max(0, u)) * S, f * sa + r * ca];
-  const hipU = 56 + bob, shU = 116 + bob, SH = 37, CH = 23;
-  const leg = s => { const p = ph + (s > 0 ? 0 : PI), sv = Math.sin(p) * .34 * mv, lift = Math.max(0, Math.cos(p)) * mv, th = sv, kf = Math.sin(th) * 27 + leanF * .2, ku = Math.max(18, hipU - Math.cos(th) * 27), sh2 = th - .1 - lift * .5, af = kf + Math.sin(sh2) * 27, au = Math.max(6, ku - Math.cos(sh2) * 27); return { h: P(leanF * .3, s * 15, hipU), k: P(kf, s * 17, ku), a: P(af, s * 18, au), z: (kf + af) / 2 * sa + s * 17 * ca } };
-  const arm = (s, A) => { const c1 = Math.cos(A.ab), ef = leanF + Math.sin(A.th) * 44 * c1, er = s * (SH + 4 + Math.sin(A.ab) * 44), eu = shU - 6 - Math.cos(A.th) * 44 * c1, t2 = A.th + A.el, hf = ef + Math.sin(t2) * 46 * c1, hr = er + s * Math.sin(A.ab) * 20, hu = eu - Math.cos(t2) * 46 * c1; return { s: P(leanF, s * (SH + 2), shU - 4), e: P(ef, er, eu), h: P(hf, hr, hu), hf, hr, hu } };
-  c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 1.5 * S;
-  const LR = leg(1), LL = leg(-1), AR = arm(1, aR), AL = arm(-1, aL), GC = '#8fe2ff';
-  const vein = (p, q, w) => { c.strokeStyle = 'rgba(120,200,255,' + Math.min(1, glow) * .85 + ')'; c.lineWidth = w * S; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo((p[0] + q[0]) / 2 + 3 * S, (p[1] + q[1]) / 2 - 2 * S); c.lineTo(q[0], q[1]); c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.5 * S };
-  const drawLeg = g => { limb(c, g.h[0], g.h[1], g.k[0], g.k[1], 14 * S, 12.5 * S, ROCK.b, ROCK.l); limb(c, g.k[0], g.k[1], g.a[0], g.a[1], 12.5 * S, 14 * S, ROCK2.b, ROCK2.l); c.beginPath(); c.ellipse(g.a[0] + ca * 5 * S, g.a[1] + 5 * S, 17 * S, 9 * S, 0, 0, TAU); c.fillStyle = ROCK.d; c.fill(); c.stroke(); vein(g.k, g.a, 1.6) };
-  const spike = (bx, by, dx, dy, w, col, col2) => { c.beginPath(); c.moveTo(bx - w, by); c.lineTo(bx + dx, by - dy); c.lineTo(bx + w, by); c.closePath(); c.fillStyle = col; c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx - w, by); c.lineTo(bx + dx, by - dy); c.lineTo(bx - w * .1, by); c.closePath(); c.fillStyle = col2; c.fill() };
-  const drawArm = (A, s) => {
-    limb(c, A.s[0], A.s[1], A.e[0], A.e[1], 14.5 * S, 12 * S, ROCK2.b, ROCK2.l); limb(c, A.e[0], A.e[1], A.h[0], A.h[1], 12 * S, 13.5 * S, ROCK.b, ROCK.l); vein(A.e, A.h, 2);
-    const f = A.h, R = 15 * S; rockPoly(c, [[f[0] - R, f[1] - R * .5], [f[0] - R * .3, f[1] - R], [f[0] + R * .8, f[1] - R * .7], [f[0] + R, f[1] + R * .3], [f[0] + R * .3, f[1] + R], [f[0] - R * .8, f[1] + R * .7]], ROCK.b);
-    c.beginPath(); c.moveTo(f[0] - R, f[1] - R * .5); c.lineTo(f[0] - R * .3, f[1] - R); c.lineTo(f[0] + R * .2, f[1] - R * .2); c.lineTo(f[0] - R * .5, f[1] + R * .1); c.closePath(); c.fillStyle = ROCK.l; c.fill();
-    const sx = A.s[0], sy = A.s[1] - 4 * S; rockPoly(c, [[sx - 19 * S, sy + 2 * S], [sx - 13 * S, sy - 12 * S], [sx + 3 * S, sy - 16 * S], [sx + 17 * S, sy - 7 * S], [sx + 19 * S, sy + 8 * S], [sx + 4 * S, sy + 13 * S], [sx - 12 * S, sy + 11 * S]], ROCK2.b);
-    c.beginPath(); c.moveTo(sx - 19 * S, sy + 2 * S); c.lineTo(sx - 13 * S, sy - 12 * S); c.lineTo(sx + 3 * S, sy - 16 * S); c.lineTo(sx - 2 * S, sy - 2 * S); c.closePath(); c.fillStyle = ROCK2.l; c.fill();
-    spike(sx - 5 * S * s, sy - 12 * S, -3 * S * s, 24 * S, 5 * S, '#4a3f8c', '#8fd8ff'); spike(sx + 6 * S * s, sy - 9 * S, 5 * S * s, 15 * S, 4 * S, '#4a3f8c', '#7fc4f0');
-    LIGHTS.push({ x: sx, y: sy - 22 * S, r: 34 * S, c: 'cyan', a: glow * .4 });
-  };
-  const drawTorso = () => {
-    const sh = P(leanF, 0, shU), ws = P(leanF * .5, 0, 74 + bob), hp = P(leanF * .2, 0, hipU - 6), wS = (absS * SH + absC * CH + 3) * S, wW = (absS * 24 + absC * 19) * S, wH = (absS * 21 + absC * 17) * S;
-    rockPoly(c, [[sh[0] - wS, sh[1] + 6 * S], [sh[0] - wS * .8, sh[1] - 10 * S], [sh[0] - wS * .3, sh[1] - 15 * S], [sh[0] + wS * .35, sh[1] - 14 * S], [sh[0] + wS * .82, sh[1] - 9 * S], [sh[0] + wS, sh[1] + 7 * S], [ws[0] + wW, ws[1]], [hp[0] + wH, hp[1]], [hp[0] - wH, hp[1] + 2 * S], [ws[0] - wW, ws[1] - 2 * S]], ROCK.b);
-    c.beginPath(); c.moveTo(sh[0] - wS, sh[1] + 6 * S); c.lineTo(sh[0] - wS * .8, sh[1] - 10 * S); c.lineTo(sh[0] - wS * .3, sh[1] - 15 * S); c.lineTo(sh[0] - wS * .05, sh[1] - 2 * S); c.lineTo(ws[0] - wW * .5, ws[1] - 6 * S); c.lineTo(ws[0] - wW, ws[1] - 2 * S); c.closePath(); c.fillStyle = ROCK.l; c.fill();
-    c.beginPath(); c.moveTo(sh[0] + wS * .5, sh[1] - 6 * S); c.lineTo(sh[0] + wS, sh[1] + 7 * S); c.lineTo(ws[0] + wW, ws[1]); c.lineTo(hp[0] + wH, hp[1]); c.lineTo(hp[0] + wH * .2, hp[1]); c.lineTo(ws[0] + wW * .35, ws[1] - 8 * S); c.closePath(); c.fillStyle = ROCK.d; c.fill();
-    c.strokeStyle = 'rgba(8,7,6,.7)'; c.lineWidth = 1.1 * S; c.beginPath(); c.moveTo(sh[0] - wS * .5, sh[1] - 2 * S); c.lineTo(sh[0] - wS * .2, sh[1] + 12 * S); c.lineTo(ws[0] - wW * .6, ws[1] + 4 * S); c.moveTo(sh[0] + wS * .3, sh[1] + 2 * S); c.lineTo(ws[0] + wW * .1, ws[1] - 2 * S); c.lineTo(hp[0] + wH * .5, hp[1] - 8 * S); c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.5 * S;
-    if (sa > -.3) {      // 胸口的星骸
-      const k = .35 + .65 * Math.min(1, sa + .3), cc = P(leanF + CH * .9, 0, 94 + bob), w = 11 * k * S, h = 15 * S, X = cc[0], Y = cc[1];
-      const cr = (dx, dy, dx2, dy2) => vein([X + dx * S * k, Y + dy * S], [X + dx2 * S * k, Y + dy2 * S], 1.8);
-      cr(-8, -6, -24, -16); cr(8, -4, 26, -12); cr(-6, 10, -18, 26); cr(7, 11, 16, 28); cr(0, 14, 2, 34);
-      c.beginPath(); c.moveTo(X, Y - h); c.lineTo(X + w, Y - h * .2); c.lineTo(X + w * .6, Y + h * .8); c.lineTo(X - w * .5, Y + h); c.lineTo(X - w, Y); c.closePath(); c.fillStyle = '#5a4fb0'; c.fill(); c.stroke();
-      c.beginPath(); c.moveTo(X, Y - h); c.lineTo(X + w * .25, Y); c.lineTo(X - w * .5, Y + h); c.lineTo(X - w, Y); c.closePath(); c.fillStyle = GC; c.globalAlpha = Math.min(1, .45 + glow * .5); c.fill(); c.globalAlpha = 1;
-      c.beginPath(); c.moveTo(X - w * .2, Y - h * .6); c.lineTo(X + w * .1, Y - h * .1); c.lineTo(X - w * .5, Y + h * .2); c.closePath(); c.fillStyle = '#f0fbff'; c.globalAlpha = Math.min(1, glow); c.fill(); c.globalAlpha = 1;
-      LIGHTS.push({ x: X, y: Y, r: (46 + glow * 46) * S, c: 'cyan', a: Math.min(1, glow * .95) }); LIGHTS.push({ x: X, y: Y, r: (24 + glow * 20) * S, c: 'white', a: Math.min(1, glow * .5) });
-    } else {      // 背上的晶刺
-      for (const [r, u, dy, w] of [[-13, 108, 30, 7], [3, 114, 40, 8], [16, 104, 26, 6]]) { const b0 = P(leanF - CH * .7, r, u + bob); spike(b0[0], b0[1], 2 * S, dy * S, w * S, '#4a3f8c', '#8fd8ff') }
-      const bk = P(leanF - CH * .7, 0, 112 + bob); LIGHTS.push({ x: bk[0], y: bk[1] - 16 * S, r: 60 * S, c: 'cyan', a: glow * .55 });
-    }
-  };
-  const drawHead = () => {
-    const hc = P(leanF + 5, 0, 127 + bob), X = hc[0], Y = hc[1], R = 12 * S;
-    rockPoly(c, [[X - R, Y + 3 * S], [X - R * .8, Y - R * .7], [X - R * .1, Y - R * 1.05], [X + R * .8, Y - R * .6], [X + R, Y + 4 * S], [X + R * .4, Y + R * .9], [X - R * .5, Y + R * .85]], ROCK2.b);
-    c.beginPath(); c.moveTo(X - R, Y + 3 * S); c.lineTo(X - R * .8, Y - R * .7); c.lineTo(X - R * .1, Y - R * 1.05); c.lineTo(X - R * .1, Y); c.closePath(); c.fillStyle = ROCK2.l; c.fill();
-    if (sa > -.35) { const ex = X + ca * 6 * S, ew = (2.5 + 5.5 * Math.min(1, sa + .35)) * S; c.fillStyle = '#0a0a0c'; c.fillRect(ex - ew - 1.5 * S, Y - 2.6 * S, ew * 2 + 3 * S, 5.2 * S); c.fillStyle = o.enr ? '#ff9a7a' : GC; c.globalAlpha = Math.min(1, .5 + glow * .5); c.fillRect(ex - ew, Y - 1.3 * S, ew * 2, 2.6 * S); c.globalAlpha = 1; LIGHTS.push({ x: ex, y: Y, r: 20 * S, c: o.enr ? 'fire' : 'cyan', a: Math.min(1, glow * .8) }) }
-  };
-  if (LR.z < LL.z) { drawLeg(LR); drawLeg(LL) } else { drawLeg(LL); drawLeg(LR) }
-  const dR = (AR.e[2] + AR.h[2]) / 2 + .01, dL = (AL.e[2] + AL.h[2]) / 2;
-  const sq = [[dR, () => drawArm(AR, 1)], [dL, () => drawArm(AL, -1)], [0, () => { drawTorso(); drawHead() }]]; sq.sort((p, q) => p[0] - q[0]); for (const s of sq) s[1]();
-  return { fistR: AR.h, fistL: AL.h, top: P(leanF, 0, 150 + bob) };
+  const S = o.s || 1, t = o.t || 0, act = o.act, at = o.at === undefined ? 9 : o.at, mv = o.mv || 0, ph = (o.walk || 0) * .55, dead = Math.max(0, Math.min(1, o.dead || 0)), enr = !!o.enr, G0 = GOL, K = G0.K;
+  { const ca = Math.cos(o.a === undefined ? 0 : o.a); if (ca > .24) GOLEM_DIR = 1; else if (ca < -.24) GOLEM_DIR = -1 } const dir = o.dir || GOLEM_DIR;
+  const ez = k => k * k * (3 - 2 * k), cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  /* 姿势：两条胳膊各一个肩角（0 垂着，正的往前往上抡）和肘弯；身子前倾 lean、下蹲 sink；胸口的光 glow */
+  let nA = .02 + Math.sin(t * 1.3) * .03, nE = .34, fA = -.12 - Math.sin(t * 1.3) * .03, fE = .3, lean = Math.sin(t * 1.3) * .012, sink = 0, glow = .62 + Math.sin(t * 2.1) * .1, shake = 0, sweep = 0, ring = -1, chips = 0, eye = 1;
+  { const sw = Math.sin(ph) * mv; nA += sw * .34; fA -= sw * .34 }
+  if (act === 'atk' && at < .8) { const p = at / .8; if (p < .45) { const e = ez(p / .45); nA = lerp(.1, 2.75, e); nE = lerp(.3, .8, e); lean = -.1 * e } else if (p < .6) { const e = (p - .45) / .15; nA = lerp(2.75, .95, e); nE = lerp(.8, .05, e); lean = lerp(-.1, .16, e); sweep = e * .6 } else { const e = ez((p - .6) / .4); nA = lerp(.95, .1, e); nE = lerp(.05, .3, e); lean = lerp(.16, 0, e) } }
+  else if (act === 'cleave') { const W = o.wind || 1.4; if (at < W) { const e = ez(cl01(at / W * 1.6)); nA = lerp(.1, -1.35, e); nE = lerp(.3, .1, e); fA = lerp(-.12, -1.05, e); lean = -.14 * e; glow = .6 + at / W * .35; shake = Math.sin(t * 44) * .6 * e } else if (at < W + .55) { const e = cl01((at - W) / .16), k = 1 - cl01((at - W - .16) / .39); nA = lerp(-1.35, 1.75, e); nE = .08; fA = lerp(-1.05, 1.35, e); fE = .1; lean = lerp(-.14, .2, e) * (.4 + .6 * k); sweep = k } }
+  else if (act === 'cast' && o.bc) { const p = cl01(o.bc.t / o.bc.dur), id = o.bc.id;
+    if (id === 'summon') { const e = ez(cl01(p * 3)); sink = e * 15; nA = lerp(.1, .75, e); nE = lerp(.3, 1.7, e); fA = lerp(-.12, .6, e); fE = lerp(.3, 1.6, e); lean = .1 * e; glow = .45 + Math.abs(Math.sin(t * 16)) * .6; shake = Math.sin(t * 50) * 1.3 * e; chips = p }
+    else if (id === 'beam') { const e = ez(cl01(p * 6)); nA = lerp(.1, -.75, e); fA = lerp(-.12, -.6, e); nE = fE = .5; lean = .09 * e; glow = .9 + Math.sin(t * 20) * .12 + e * .3 }
+    else { const e = ez(cl01(p * 4)); nA = lerp(.1, 2.55, e) + Math.sin(t * 13) * .03; fA = lerp(-.12, 2.3, e) - Math.sin(t * 13) * .03; nE = fE = .55; lean = -.05 * e; glow = .7 + p * .6; ring = p; shake = Math.sin(t * 46) * .5 * p } }
+  else if (act === 'raise' && at < .9) { const e = Math.sin(cl01(at / .9) * PI); nA = lerp(.1, 2.9, e); nE = lerp(.3, .12, e); lean = -.05 * e; glow = .65 + e * .45 }
+  else if (act === 'stag' && at < 1.3) { const e = Math.sin(cl01(at / 1.3) * PI); lean = -.24 * e; nA = .1 - e * 1; fA = -.12 - e * .8; nE = fE = .3 + e * .5; glow = .22; eye = Math.sin(t * 30) > 0 ? .3 : .8; shake = Math.sin(t * 40) * e }
+  if (enr) glow += .25;
+  if (dead > 0) { const d = ez(dead); sink = d * 40; lean = d * .78; nA = lerp(nA, .5, d); nE = lerp(nE, .5, d); fA = lerp(fA, .9, d); fE = lerp(fE, .2, d); glow = Math.max(0, .5 - dead * .9); eye = Math.max(0, 1 - dead * 2.2); shake = dead < .5 ? Math.sin(t * 40) * (1 - dead * 2) : 0; sweep = 0; ring = -1; chips = 0 }
+  const gl = cl01(glow), GC = enr ? '255,150,96' : '130,216,255', CRL = enr ? '#ffc8a0' : G0.crL, lightC = enr ? 'fire' : 'cyan';
+  const bob = (Math.cos(ph * 2) - 1) * 1.4 * mv + Math.sin(t * 1.3) * .8, PX = 0, PY = -56 + sink - bob * .4, sl = Math.sin(lean), cs = Math.cos(lean);
+  /* 身子上的点：绕着胯转 lean */
+  const T = (px, py) => { const dx = px - 0, dy = py + 56; return [PX + dx * cs - dy * sl + shake, PY + dx * sl + dy * cs - bob * .6] };
+  const TP = a => { const r = []; for (let i = 0; i < a.length; i += 2) { const q = T(a[i], a[i + 1]); r.push(q[0], q[1]) } return r };
+  const Wd = q => [x + dir * S * q[0], y + S * q[1]];
+  c.save(); c.translate(x, y); c.scale(dir * S, S); c.lineJoin = 'round'; c.lineCap = 'round';
+  const pth = a => { c.beginPath(); c.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) c.lineTo(a[i], a[i + 1]) };
+  const P = (a, fill, lw) => { pth(a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill() } if (lw !== 0) { c.strokeStyle = K; c.lineWidth = lw || 2; c.stroke() } };
+  const Ln = (a, col, lw) => { pth(a); c.strokeStyle = col; c.lineWidth = lw; c.stroke() };
+  const vein = (a, w) => { Ln(a, K, w + 2); Ln(a, 'rgba(' + GC + ',' + (.25 + gl * .75) + ')', w) };
+  /* 一截石头肢体：一头粗一头细的四边形，朝光的一侧压一条亮面，背光压一条暗面 */
+  const seg = (ax, ay, bx, by, w1, w2, col, colL, colD) => { const a = Math.atan2(by - ay, bx - ax), nx = -Math.sin(a), ny = Math.cos(a);
+    P([ax + nx * w1, ay + ny * w1, bx + nx * w2, by + ny * w2, bx - nx * w2, by - ny * w2, ax - nx * w1, ay - ny * w1], col, 0);
+    P([ax - nx * w1, ay - ny * w1, bx - nx * w2, by - ny * w2, bx - nx * w2 * .45, by - ny * w2 * .45, ax - nx * w1 * .45, ay - ny * w1 * .45], ny > 0 ? colL : colD, 0);
+    P([ax + nx * w1, ay + ny * w1, bx + nx * w2, by + ny * w2, bx + nx * w2 * .5, by + ny * w2 * .5, ax + nx * w1 * .5, ay + ny * w1 * .5], ny > 0 ? colD : colL, 0);
+    P([ax + nx * w1, ay + ny * w1, bx + nx * w2, by + ny * w2, bx - nx * w2, by - ny * w2, ax - nx * w1, ay - ny * w1], null, 2) };
+  /* 一根晶刺：底、尖、半宽。一面深一面亮 */
+  const cry = (bx, by, tx, ty, w) => { const dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w, ny = dx / L * w, mx = bx + dx * .24, my = by + dy * .24;
+    P([bx + nx * .6, by + ny * .6, mx + nx, my + ny, tx, ty, mx - nx, my - ny, bx - nx * .6, by - ny * .6], G0.cr, 0); c.globalAlpha = .45 + gl * .55; P([bx - nx * .6, by - ny * .6, mx - nx, my - ny, tx, ty, bx + dx * .1, by + dy * .1], CRL, 0); c.globalAlpha = 1; P([mx + nx, my + ny, tx, ty, bx + nx * .6, by + ny * .6], G0.crM, 0);
+    P([bx + nx * .6, by + ny * .6, mx + nx, my + ny, tx, ty, mx - nx, my - ny, bx - nx * .6, by - ny * .6], null, 1.6); Ln([bx + dx * .1, by + dy * .1, tx, ty], 'rgba(23,17,13,.55)', .9) };
+  const armPts = (sh, A, E) => { const e = [sh[0] + Math.sin(A + lean) * 32, sh[1] + Math.cos(A + lean) * 32], h = [e[0] + Math.sin(A + E + lean) * 38, e[1] + Math.cos(A + E + lean) * 38]; if (h[1] > -15) { h[1] = -15 } if (e[1] > -14) e[1] = -14; return { s: sh, e, h } };
+  const drawArm = (A, far) => { const col = far ? G0.far : G0.st, cL = far ? G0.farL : G0.stL, cD = far ? G0.farD : G0.stD, s = A.s, e = A.e, h = A.h, a = Math.atan2(h[1] - e[1], h[0] - e[0]), ux = Math.cos(a), uy = Math.sin(a);
+    seg(s[0], s[1], e[0], e[1], 11.5, 10.5, col, cL, cD); seg(e[0], e[1], h[0], h[1], 11, 14.5, col, cL, cD);
+    P([e[0] - 8, e[1] - 9, e[0] + 7, e[1] - 10, e[0] + 11, e[1] + 2, e[0] + 4, e[1] + 10, e[0] - 9, e[1] + 7], cD, 1.8);      // 肘上一块碎岩
+    if (!far) vein([e[0] + ux * 9, e[1] + uy * 9, e[0] + ux * 17 - uy * 4, e[1] + uy * 17 + ux * 4, e[0] + ux * 25, e[1] + uy * 25], 1.8);
+    { const bx = e[0] + ux * 27, by = e[1] + uy * 27, nx = -uy * 15.5, ny = ux * 15.5; P([bx + nx, by + ny, bx + nx + ux * 6.4, by + ny + uy * 6.4, bx - nx + ux * 6.4, by - ny + uy * 6.4, bx - nx, by - ny], far ? G0.goldD : G0.gold, 1.8); if (!far) Ln([bx + nx * .7 + ux * 1.8, by + ny * .7 + uy * 1.8, bx + nx * .1 + ux * 1.8, by + ny * .1 + uy * 1.8], '#f6e09a', 1.6) }      // 腕上的金箍
+    { const X = h[0] + ux * 6, Y = h[1] + uy * 6, R = 17; P([X - R, Y - R * .45, X - R * .35, Y - R, X + R * .7, Y - R * .78, X + R, Y + R * .1, X + R * .55, Y + R * .9, X - R * .5, Y + R, X - R * .95, Y + R * .4], col, 0); P([X - R, Y - R * .45, X - R * .35, Y - R, X + R * .7, Y - R * .78, X + R * .2, Y - R * .3, X - R * .5, Y - R * .1], cL, 0); P([X + R, Y + R * .1, X + R * .55, Y + R * .9, X - R * .5, Y + R, X - R * .95, Y + R * .4, X - R * .1, Y + R * .35, X + R * .5, Y + R * .1], cD, 0);
+      P([X - R, Y - R * .45, X - R * .35, Y - R, X + R * .7, Y - R * .78, X + R, Y + R * .1, X + R * .55, Y + R * .9, X - R * .5, Y + R, X - R * .95, Y + R * .4], null, 2); Ln([X + R * .3, Y - R * .2, X + R * .1, Y + R * .3, X + R * .4, Y + R * .7], 'rgba(23,17,13,.6)', 1.1); Ln([X - R * .3, Y + R * .05, X - R * .35, Y + R * .6], 'rgba(23,17,13,.6)', 1.1) } };
+  const leg = (hx, fx, lift, far) => { const col = far ? G0.far : G0.st, cL = far ? G0.farL : G0.stL, cD = far ? G0.farD : G0.stD, hy = -56 + sink * .9 - bob * .3, kx = (hx + fx) / 2 + 4 + sink * .25, ky = (hy - 14 - lift) / 2 - 2;
+    seg(hx, hy, kx, ky, 14, 12.5, col, cL, cD); seg(kx, ky, fx, -13 - lift, 12, 13.5, col, cL, cD);
+    P([kx - 9, ky - 8, kx + 8, ky - 9, kx + 12, ky + 3, kx + 2, ky + 9, kx - 10, ky + 6], cL, 1.8);
+    P([fx - 17, -lift, fx - 15, -14 - lift, fx + 10, -16 - lift, fx + 23, -7 - lift, fx + 24, -lift], col, 0); P([fx - 15, -14 - lift, fx + 10, -16 - lift, fx + 23, -7 - lift, fx - 14, -8 - lift], cL, 0); P([fx - 17, -lift, fx - 15, -14 - lift, fx + 10, -16 - lift, fx + 23, -7 - lift, fx + 24, -lift], null, 2); Ln([fx + 6, -15 - lift, fx + 8, -8 - lift], 'rgba(23,17,13,.6)', 1.1) };
+  /* 肩、臂的位置 */
+  const shN = T(-24, -116), shF = T(32, -120), AN = armPts(shN, nA, nE), AF = armPts(shF, fA, fE);
+  const stp = Math.sin(ph) * 9 * mv, lfN = Math.max(0, Math.cos(ph)) * 5 * mv, lfF = Math.max(0, -Math.cos(ph)) * 5 * mv;
+  /* 远的那条胳膊、远的那条腿 */
+  { const q = T(34, -128); P(TP([18, -118, 22, -136, 38, -142, 52, -132, 54, -116, 40, -108]), G0.far, 2); cry(q[0] + 4, q[1] - 6, q[0] + 16 + sl * 20, q[1] - 30, 5) }
+  drawArm(AF, 1); leg(15, 17 - stp, lfF, 1); leg(-13, -15 + stp, lfN, 0);
+  /* 背上的晶簇 */
+  { const a = T(-40, -124), b = T(-30, -132), d = T(-46, -110); cry(d[0], d[1], d[0] - 20 + sl * 10, d[1] - 16, 5); cry(a[0], a[1], a[0] - 17 + sl * 26, a[1] - 34, 6.4); cry(b[0], b[1], b[0] - 4 + sl * 30, b[1] - 30, 5.4); LIGHTS.push({ x: Wd(a)[0], y: Wd(a)[1] - 20 * S, r: 40 * S, c: lightC, a: gl * .26 }) }
+  /* 身子：上宽下窄的一大块，顶上一片亮面，肚子一片暗面 */
+  P(TP([-30, -50, -36, -76, -50, -112, -41, -133, -14, -141, 16, -139, 42, -129, 52, -104, 39, -72, 31, -50]), G0.st, 0);
+  P(TP([-50, -112, -41, -133, -14, -141, 16, -139, 42, -129, 30, -119, -8, -122, -38, -110]), G0.stL, 0);
+  P(TP([-36, -76, -28, -84, 6, -70, 39, -72, 31, -50, -30, -50]), G0.stD, 0); P(TP([52, -104, 39, -72, 30, -78, 42, -106, 42, -129]), G0.stD, 0);
+  P(TP([-30, -50, -36, -76, -50, -112, -41, -133, -14, -141, 16, -139, 42, -129, 52, -104, 39, -72, 31, -50]), null, 2.2);
+  Ln(TP([-38, -110, -30, -96, -34, -84]), 'rgba(23,17,13,.7)', 1.3); Ln(TP([-8, -122, -12, -108]), 'rgba(23,17,13,.7)', 1.3); Ln(TP([6, -70, 2, -58]), 'rgba(23,17,13,.7)', 1.3); Ln(TP([-28, -84, -18, -76]), 'rgba(23,17,13,.7)', 1.3);
+  /* 腰间的封条：朱红的布，上面几道金字，随着晃 */
+  { const sw = (Math.sin(t * 2.4) * 2.4 + lean * 30) * (1 - dead), a = T(-26, -62), b = T(34, -60); P(TP([-33, -66, 36, -64, 35, -54, -31, -55]), G0.verm, 1.8); Ln([a[0] + 4, a[1] + 2.4, b[0] - 4, b[1] + 2.4], G0.gold, 1.4);
+    for (const [px, w, l0, k] of [[14, 12, 30, 1], [-10, 9, 22, -.6]]) { const l = l0 * (1 - dead * .75); const q = T(px, -55), q2 = T(px + w, -55); P([q[0], q[1], q2[0], q2[1], q2[0] + sw * k * .6, q2[1] + l * .55, q2[0] + sw * k, q2[1] + l, (q[0] + q2[0]) / 2 + sw * k, q[1] + l - 5, q[0] + sw * k, q[1] + l, q[0] + sw * k * .6, q[1] + l * .55], k > 0 ? G0.verm : G0.vermD, 1.6); for (let i = 0; i < 3 && 12 + i * 6 < l; i++) Ln([q[0] + 2.6 + sw * k * (.2 + i * .2), q[1] + 6 + i * 6, q2[0] - 2.6 + sw * k * (.2 + i * .2), q2[1] + 6 + i * 6], G0.gold, 1.3) } }
+  /* 胸口：裂缝往四周爬，中间嵌着星骸 */
+  { const C0 = T(20, -100), X = C0[0], Y = C0[1];
+    for (const a of [[9, -109, -2, -117, -12, -126], [31, -108, 40, -113, 44, -121], [9, -92, -4, -86, -8, -75], [30, -91, 37, -84, 35, -76], [20, -84, 17, -76, 21, -68]]) vein(TP(a), 2);
+    if (chips > 0) for (const a of [[-22, -120, -30, -100], [0, -132, 10, -122], [44, -98, 36, -88], [-20, -92, -14, -80]]) vein(TP(a), 1.6 + chips * 1.6);
+    P(TP([20, -119, 33, -113, 39, -100, 33, -87, 20, -81, 7, -87, 1, -100, 7, -113]), '#221f2e', 2);
+    const st = k => { const r = []; for (let i = 0; i < 8; i++) { const a = i * PI / 4 - PI / 2 + lean, rr = (i % 2 ? 5.2 : i % 4 === 0 ? 15.5 : 11) * k; r.push(X + Math.cos(a) * rr, Y + Math.sin(a) * rr) } return r };
+    P(st(1), dead >= 1 ? '#3a3560' : G0.crM, 1.6); c.globalAlpha = .3 + gl * .7; P(st(.68), CRL, 0); c.globalAlpha = gl; P(st(.36), '#f4fcff', 0); c.globalAlpha = 1;
+    if (ring >= 0) for (let i = 0; i < 2; i++) { const f = (ring * 2.2 + i * .5) % 1; c.beginPath(); c.arc(X, Y, 16 + f * 46, 0, TAU); c.strokeStyle = 'rgba(' + GC + ',' + (1 - f) * .7 + ')'; c.lineWidth = 2.4; c.stroke() }
+    const w = Wd(C0); LIGHTS.push({ x: w[0], y: w[1], r: (40 + glow * 44) * S, c: lightC, a: Math.min(1, glow * .5) }); if (glow > .8) LIGHTS.push({ x: w[0], y: w[1], r: (16 + glow * 18) * S, c: 'white', a: Math.min(.6, (glow - .8) * .6) }) }
+  /* 头：缩在两肩之间的一块方石，一道眼缝；倒下时往前栽 */
+  { const d = ez(dead), hx = d * 14, hy = d * 20, H = (px, py) => { const q = T(px + hx, py + hy); return q }, HP = a => { const r = []; for (let i = 0; i < a.length; i += 2) { const q = H(a[i], a[i + 1]); r.push(q[0], q[1]) } return r };
+    P(HP([4, -136, 2, -154, 13, -163, 30, -160, 37, -147, 32, -135]), G0.st, 0); P(HP([2, -154, 13, -163, 30, -160, 24, -152, 8, -150]), G0.stL, 0); P(HP([4, -136, 2, -154, 13, -163, 30, -160, 37, -147, 32, -135]), null, 2);
+    P(HP([14, -151, 36, -150, 35, -143, 15, -143]), '#15121a', 1.4); const e0 = H(18, -147), e1 = H(33, -146.6); c.globalAlpha = cl01((.4 + gl * .6) * eye); Ln([e0[0], e0[1], e1[0], e1[1]], enr ? '#ff8a60' : '#b4ecff', 3); c.globalAlpha = 1;
+    P(HP([10, -160, 14, -168, 19, -161]), G0.gold, 1.4);
+    if (eye > .2) { const w = Wd(H(26, -147)); LIGHTS.push({ x: w[0], y: w[1], r: 20 * S, c: enr ? 'fire' : 'cyan', a: Math.min(1, gl * .5 * eye) }) } }
+  /* 近的肩：一大块碎岩压在胳膊上，上面长着晶刺 */
+  drawArm(AN, 0);
+  { const q = shN, X = q[0], Y = q[1] - 6; P([X - 23, Y + 4, X - 19, Y - 13, X - 4, Y - 21, X + 15, Y - 17, X + 24, Y - 3, X + 19, Y + 12, X + 2, Y + 17, X - 15, Y + 14], G0.st, 0); P([X - 23, Y + 4, X - 19, Y - 13, X - 4, Y - 21, X + 15, Y - 17, X + 8, Y - 8, X - 10, Y - 4], G0.stL, 0); P([X + 24, Y - 3, X + 19, Y + 12, X + 2, Y + 17, X - 15, Y + 14, X - 4, Y + 8, X + 12, Y + 4], G0.stD, 0); P([X - 23, Y + 4, X - 19, Y - 13, X - 4, Y - 21, X + 15, Y - 17, X + 24, Y - 3, X + 19, Y + 12, X + 2, Y + 17, X - 15, Y + 14], null, 2.2);
+    Ln([X - 10, Y - 4, X - 6, Y + 6], 'rgba(23,17,13,.65)', 1.2); cry(X - 9, Y - 15, X - 16 + sl * 22, Y - 42, 5.6); cry(X + 4, Y - 18, X + 6 + sl * 22, Y - 37, 4.6);
+    const w = Wd([X - 6, Y - 30]); LIGHTS.push({ x: w[0], y: w[1], r: 30 * S, c: lightC, a: gl * .24 }) }
+  /* 横扫、砸拳的那一道弧光 */
+  if (sweep > 0) { const X = shN[0], Y = shN[1] + 6; c.globalAlpha = sweep * .75; c.beginPath(); c.arc(X, Y, 84, -1.25, .95); c.arc(X - 14, Y + 4, 66, .85, -1.1, true); c.closePath(); c.fillStyle = enr ? '#ffd0b0' : '#d8f4ff'; c.fill(); c.globalAlpha = 1 }
+  /* 崩解：碎石往外蹦 */
+  if (chips > 0) for (let i = 0; i < 5; i++) { const a = i * 1.3 + .4, d = 52 + chips * 34 + (i % 2) * 10, q = T(8 + Math.cos(a) * d, -100 - Math.abs(Math.sin(a)) * d * .7); P([q[0] - 4, q[1] + 1, q[0], q[1] - 4.4, q[0] + 4.6, q[1], q[0] + 1, q[1] + 4], i % 2 ? G0.stL : G0.st, 1.4) }
+  if (enr && dead <= 0) { const w = Wd(T(10, -100)); LIGHTS.push({ x: w[0], y: w[1], r: 110 * S, c: 'red', a: .22 + Math.sin(t * 6) * .06 }) }
+  c.restore();
+  return { fistR: Wd(AN.h), fistL: Wd(AF.h), top: Wd(T(14, -165)) };
 }
-/* —— 小怪：星骸裂片，一撮会爬的晶簇 —— */
+/* —— 小怪：星骸裂片（重画）。一块会爬的碎岩，背上顶着一簇晶刺，两只发光的小眼，螃蟹似的四条腿 —— */
 function drawShard(c, x, y, o) {
-  const S = o.s || 1, t = o.t, mv = o.mv || 0, ph = o.walk || 0, id = o.idx || 0, hop = Math.abs(Math.sin(ph * 1.4)) * 3 * mv + Math.sin(t * 3 + id) * 1.2, by = y - (13 + hop) * S, st = o.stun ? .4 : 1;
-  c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = INK; c.lineWidth = 1 * S;
-  for (let i = 0; i < 4; i++) { const sx = (i < 2 ? -1 : 1), k = i % 2, lx = x + sx * (9 + k * 7) * S + Math.sin(ph * 1.4 + i * 1.6) * 3 * mv * S, ly = y + (k ? 2 : -3) * S; limb(c, x + sx * 5 * S, by + 2 * S, x + sx * (10 + k * 4) * S, by - 4 * S + k * 5 * S, 1.6 * S, 1.3 * S, '#2a292d'); limb(c, x + sx * (10 + k * 4) * S, by - 4 * S + k * 5 * S, lx, ly, 1.3 * S, .8 * S, '#3a383e') }
-  rockPoly(c, [[x - 10 * S, by + 3 * S], [x - 7 * S, by - 6 * S], [x + 2 * S, by - 8 * S], [x + 10 * S, by - 2 * S], [x + 8 * S, by + 6 * S], [x - 3 * S, by + 8 * S]], ROCK.b);
-  const sp = (bx, dx, dy, w) => { c.beginPath(); c.moveTo(x + (bx - w) * S, by - 3 * S); c.lineTo(x + (bx + dx) * S, by - dy * S); c.lineTo(x + (bx + w) * S, by - 3 * S); c.closePath(); c.fillStyle = '#4a3f8c'; c.fill(); c.stroke(); c.beginPath(); c.moveTo(x + (bx - w) * S, by - 3 * S); c.lineTo(x + (bx + dx) * S, by - dy * S); c.lineTo(x + bx * S, by - 3 * S); c.closePath(); c.fillStyle = '#8fd8ff'; c.globalAlpha = st; c.fill(); c.globalAlpha = 1 };
-  sp(-5, -3, 22, 3.6); sp(1, 1, 30, 4.4); sp(6, 4, 19, 3.2);
-  LIGHTS.push({ x, y: by - 10 * S, r: 26 * S, c: 'cyan', a: .5 * st });
+  const S = o.s || 1, t = o.t || 0, mv = o.mv || 0, ph = o.walk || 0, id = o.idx || 0, hop = Math.abs(Math.sin(ph * 1.4)) * 2.6 * mv + Math.sin(t * 3 + id) * 1, st = o.stun ? .35 : 1, K = GOL.K;
+  c.save(); c.translate(x, y); c.scale(S, S); c.lineJoin = 'round'; c.lineCap = 'round';
+  const pth = a => { c.beginPath(); c.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) c.lineTo(a[i], a[i + 1]) };
+  const P = (a, fill, lw) => { pth(a); c.closePath(); if (fill) { c.fillStyle = fill; c.fill() } if (lw !== 0) { c.strokeStyle = K; c.lineWidth = lw || 1.5; c.stroke() } };
+  const by = -9 - hop;
+  /* 腿：两节，尖脚，走起来前后划 */
+  for (let i = 0; i < 4; i++) { const sx = i < 2 ? -1 : 1, k = i % 2, sw = Math.sin(ph * 1.4 + i * 1.7) * 2.6 * mv, kx = sx * (11 + k * 3.4), ky = by - 3 + k * 3.6, fx = sx * (14.5 + k * 5.4) + sw, fy = k ? 1 : -1.6; pth([sx * 6, by + 1.5, kx, ky, fx, fy]); c.strokeStyle = K; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = k ? '#565462' : '#413f4c'; c.lineWidth = 2.2; c.stroke() }
+  /* 晶簇 */
+  const cry = (bx, tx, ty, w) => { const yy = by - 4; P([bx - w, yy, bx - w * .8, yy - (yy - ty) * .3, tx, ty, bx + w * .8, yy - (yy - ty) * .3, bx + w, yy], GOL.cr, 0); c.globalAlpha = st; P([bx - w, yy, bx - w * .8, yy - (yy - ty) * .3, tx, ty, bx, yy], GOL.crL, 0); c.globalAlpha = 1; P([bx + w * .8, yy - (yy - ty) * .3, tx, ty, bx + w, yy, bx + w * .3, yy], GOL.crM, 0); P([bx - w, yy, bx - w * .8, yy - (yy - ty) * .3, tx, ty, bx + w * .8, yy - (yy - ty) * .3, bx + w, yy], null, 1.4) };
+  cry(-6, -9.4, by - 19, 3); cry(6.4, 10, by - 16, 2.8); cry(0, .6, by - 27, 3.8);
+  /* 身子：一块碎岩 */
+  P([-11, by + 3, -9.4, by - 5, -3, by - 8, 5, by - 7.4, 11, by - 2.4, 10, by + 5, 3, by + 8, -6, by + 7.4], GOL.st, 0); P([-11, by + 3, -9.4, by - 5, -3, by - 8, 5, by - 7.4, 2, by - 2.6, -6, by - 1], GOL.stL, 0); P([11, by - 2.4, 10, by + 5, 3, by + 8, -6, by + 7.4, -2, by + 4, 6, by + 2], GOL.stD, 0);
+  P([-11, by + 3, -9.4, by - 5, -3, by - 8, 5, by - 7.4, 11, by - 2.4, 10, by + 5, 3, by + 8, -6, by + 7.4], null, 1.6);
+  /* 眼：两道发光的缝；晕了就暗下去 */
+  c.fillStyle = '#15121a'; c.beginPath(); c.ellipse(-3.6, by + 1.6, 2.5, 2, 0, 0, TAU); c.ellipse(3.8, by + 1.6, 2.5, 2, 0, 0, TAU); c.fill(); c.globalAlpha = st; c.fillStyle = '#c4f0ff'; c.beginPath(); c.ellipse(-3.6, by + 1.6, 1.5, 1.1, 0, 0, TAU); c.ellipse(3.8, by + 1.6, 1.5, 1.1, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+  c.restore();
+  LIGHTS.push({ x, y: y + (by - 12) * S, r: 24 * S, c: 'cyan', a: .45 * st });
 }
 
 /* —— 四条腿的：荒原狼、刺鬃野猪、晶化野猪。和人一样是一副骨架按朝向转过去再投影 —— */

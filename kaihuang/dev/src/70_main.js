@@ -58,26 +58,28 @@ function enterCity() {
 }
 function syncHero() { if (!G) return; refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {
-  HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv), thin: CH.day.k === dayKey(Date.now()) && CH.day.xp >= DAY_XP }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
-  HUD.track = qTrack(CH); let m = null; const act = Object.keys(CH.q).map(id => QBY[id]), on = act.find(Q => qState(CH, Q) === 'on'), rd = act.find(Q => qState(CH, Q) === 'ready'), av = QUEST.find(Q => qState(CH, Q) === 'avail');
+  HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv), thin: CH.day.k === dayKey(Date.now()) && CH.day.xp >= dayXp(CH.lv) }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
+  const here = Q => qZone(Q) === ZONE.id;      // 指引只管这张图上的任务
+  HUD.track = qTrack(CH, ZONE.id); let m = null; const act = Object.keys(CH.q).map(id => QBY[id]).filter(here), on = act.find(Q => qState(CH, Q) === 'on'), rd = act.find(Q => qState(CH, Q) === 'ready'), av = QUEST.find(Q => here(Q) && qState(CH, Q) === 'avail');
   if (on) m = qWhere(CH, on); else if (rd) m = qWhere(CH, rd); else if (av) m = qWhere(CH, av); HUD.mark = m;
   for (const n of G.npcs) { const qs = qAt(CH, n.id); n.mark = qs.some(q => q.st === 'ready') ? '？' : qs.some(q => q.st === 'avail') ? '！' : qs.length ? '…' : '' }
-  const q7 = CH.q.q7; G.relics = q7 && q7.n < qNeed(QBY.q7) ? ZONE.relics.map(([x, y], i) => ({ x, y, i, got: q7.got.indexOf(i) >= 0 })) : null;
+  const rq = act.find(Q => Q.obj.k === 'relic' && CH.q[Q.id].n < qNeed(Q)), rs = rq && CH.q[rq.id]; G.relics = rq && ZONE.relics ? ZONE.relics.map(([x, y], i) => ({ x, y, i, qid: rq.id, spr: ZONE.relicSpr || '', got: rs.got.indexOf(i) >= 0 })) : null;      // 地上能捡的东西：这张图上正在做的那个「捡」任务
 }
-function enterField(at) {
-  sndInit(); resetPlay(); G = newField(charStats(CH), CH.fac, Date.now() & 0xfffffff, at ? { at } : {}); G.bar = CH.bar; sceneField(CH.fac);
-  const cp = G.camp; G.npcs = NPC[CH.fac].map((n, i) => ({ id: n.id, n: n.n, x: cp[0] + n.dx, y: cp[1] + n.dy, face: PI / 2 + (n.dx > 0 ? .5 : n.dx < 0 ? -.5 : 0), ph: i * 2.3, L: mkLook(n.look, n.race, CH.fac), mark: '' }));
+function enterField(at, zid) {      // zid：去哪张图；不写就去上次去的那张（等级不够或者没去过，按等级挑）
+  zid = zid || (CH.zone && ZONES[CH.zone] && zoneOpen(CH, CH.zone) ? CH.zone : zoneFor(CH)); CH.zone = zid;
+  sndInit(); resetPlay(); G = newField(charStats(CH), CH.fac, Date.now() & 0xfffffff, at ? { at, zone: zid } : { zone: zid }); G.bar = CH.bar; hudLayout(); sceneField(CH.fac);
+  const cp = G.camp; G.npcs = NPC[CH.fac].filter(n => (n.zone || 'wastes') === ZONE.id).map((n, i) => ({ id: n.id, n: n.n, x: cp[0] + n.dx, y: cp[1] + n.dy, face: PI / 2 + (n.dx > 0 ? .5 : n.dx < 0 ? -.5 : 0), ph: i * 2.3, L: mkLook(n.look, n.race, CH.fac), mark: '' }));
   CAM.x = G.player.x; CAM.y = G.player.y - 40; hudMeta(); HUD.joyTip = 1; setAuto(SAVE.set.auto); uiShow('');
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_field') } catch (e) { } if (!seen) { PAUSED = true; showTut('field', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 function afterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg;      // 伤害统计：记下进这一关之前打了多少
-  if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
-function enterDungeon() {
-  sndInit(); resetPlay(); G = newDungeon(charStats(CH), 'ruins', Date.now() & 0xfffffff, {}); G.bar = CH.bar; G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
+  if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stage.th !== undefined ? G.stage.th : G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
+function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
+  sndInit(); resetPlay(); G = newDungeon(charStats(CH), DUNGEON[id] ? id : 'ruins', Date.now() & 0xfffffff, {}); G.bar = CH.bar; G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_dg') } catch (e) { } if (!seen) { PAUSED = true; showTut('dg', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
-function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); if (CH.lv >= LV_CAP) feed('满级了。这一版到 10 级，去打星陨遗迹吧', '#ffd766') }
+function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); if (CH.lv >= LV_CAP) feed('满级了。这一版到 ' + LV_CAP + ' 级', '#ffd766'); else if (CH.lv === ZONES.marsh.lv[0]) feed('可以去新地图「' + ZONES.marsh.n + '」了：回主城，出城时选', '#7fe08a') }
 function metaEvents() {
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
   for (const e of G.ev) switch (e.k) {
@@ -102,9 +104,10 @@ function slowTick() {
   if (G.kind === 'field' && G.auto) { const O = G.autoOpt; if (G.manual) autoAnchor(); O.hold = len2(P.x - G.camp[0], P.y - G.camp[1]) < 340; O.mobs = []; for (const id in CH.q) { const o = QBY[id].obj, s = CH.q[id]; if ((o.k === 'kill' || o.k === 'collect') && s.n < qNeed(QBY[id])) for (const m of o.mobs) O.mobs.push(m) } }
   if (G.kind === 'field') {
     for (const n of G.npcs) if (len2(P.x - n.x, P.y - n.y) < 74) { HUD.ctxOn = { s: '对话 · ' + n.n, fn: () => openNpc(n) }; break }
-    const gd = len2(P.x - ZONE.gate[0], P.y - ZONE.gate[1]);
+    const gd = ZONE.gate ? len2(P.x - ZONE.gate[0], P.y - ZONE.gate[1]) : 1e9;
+    fieldSpots(P);      // 「探路」任务：走到地方就算（75_zone2.js）
     if (gd < 170) { const b = qBump(CH, 'q11'); if (b) { feed('找到了遗迹的门　回去告诉队长', '#7fe08a'); sfx('quest'); hudMeta() } if (!HUD.ctxOn) HUD.ctxOn = CH.lv >= 8 ? { s: '进入 星陨遗迹' + (CH.lv < 10 ? '（建议 10 级）' : ''), fn: () => { saveGame(); enterDungeon() } } : { s: '星陨遗迹 · 8 级才能进', fn: () => toast('这是五人副本，8 级才能进，建议 10 级') } }
-    if (G.relics) for (const q of G.relics) if (!q.got && len2(P.x - q.x, P.y - q.y) < 36) { q.got = true; CH.q.q7.got.push(q.i); const b = qBump(CH, 'q7'); sfx('loot'); burst(q.x, q.y, 10, 12, 'gold', 90, 5, .6, 80); if (b) feed('遗物 ' + b.n + ' / ' + b.need + (b.done ? '　做完了，回去交' : ''), b.done ? '#7fe08a' : '#f0e2b8'); hudMeta(); break }
+    if (G.relics) for (const q of G.relics) if (!q.got && len2(P.x - q.x, P.y - q.y) < 36) { q.got = true; CH.q[q.qid].got.push(q.i); const b = qBump(CH, q.qid); sfx('loot'); burst(q.x, q.y, 10, 12, 'gold', 90, 5, .6, 80); if (b) feed(QBY[q.qid].obj.item + ' ' + b.n + ' / ' + b.need + (b.done ? '　做完了，回去交' : ''), b.done ? '#7fe08a' : '#f0e2b8'); hudMeta(); break }
   } else if (G.cleared && G.state === 'play' && !PEND) {
     // 开着自动：打完一关等 3 秒自己往下走；这 3 秒里动一下摇杆就不走了，等你点
     const go = () => { AUTO_GO = 0; nextStage(G); G.ev.length = 0; afterStage() };
@@ -140,8 +143,8 @@ function boot() {
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
   $('#cok').onclick = () => { sndInit(); const nm = ($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = $('#ctest').checked ? testChar(NEW.fac, NEW.race, NEW.cls) : newChar(NEW.fac, NEW.race, NEW.cls, nm); if ($('#ctest').checked) ch.name = nm; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
-  $('#sp-gate').onclick = () => { sfx('click'); enterField() };
-  $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('click'); enterDungeon() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
+  $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };      // 能去的图不止一张就先选（75_zone2.js）
+  $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };
   $('#mx').onclick = () => { sfx('click'); closeMenu() }; $('#nclose').onclick = () => { sfx('click'); closeNpc() };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { saveGame(); if (live()) openMenu('set') } else if (CH) { if (!G) { if (SCREEN === 'city') enterCity() } else { const r = idleCalc(CH, Date.now()); if (r) { const back = SCREEN; showIdle(r, () => { saveGame(); syncHero(); if (back === 'menu') { buildMenu(); uiShow('menu') } else { PAUSED = false; ACC = 0; uiShow('') } }) } } } });
@@ -150,11 +153,11 @@ function boot() {
   document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('pointerdown', () => sndInit(), { once: true });
   $('#load').remove(); LAST = performance.now(); requestAnimationFrame(frame);
 }
-/* 调试口：__dbg.mk('mage','elf','star',1) 建一个角色（最后一个参数 1 = 10 级试玩）并进主城；field() 出城；dg() 进副本；auto(1) 让电脑替你打；ff(60) 快进 60 秒 */
+/* 调试口：__dbg.mk('mage','elf','star',1) 建一个角色（最后一个参数 1 = 10 级试玩）并进主城；field() 出城（照旧去陨星荒原）；zone('marsh') 去青岚泽；mkLv('mage','human','seal',15) 建一个 15 级的试玩角色；dg() 进副本；auto(1) 让电脑替你打；ff(60) 快进 60 秒 */
 window.__dbg = {
   get G() { return G }, get CH() { return CH }, get S() { return { SCREEN, PAUSED, LW, LH, ROT, low: FX.low, kind: G ? G.kind : '', ctx: HUD.ctxOn ? HUD.ctxOn.s : '' } },
   mk(cls, race, fac, test) { for (const k of ['field', 'dg']) try { localStorage.setItem('kh_tut_' + k, '1') } catch (e) { } const ch = test ? testChar(fac || 'seal', race || 'human', cls || 'mage') : newChar(fac || 'seal', race || 'human', cls || 'mage', '测试'); SAVE.chars = SAVE.chars.filter(c => c.name !== ch.name); addChar(ch); enterCity(); return ch.name },
-  field(x, y) { enterField(x === undefined ? null : [x, y]) }, dg() { enterDungeon() }, city() { enterCity() }, auto(on) { setAuto(on); if (on && G.kind === 'field') G.autoOpt.r = 1e6 }, pause(on) { PAUSED = !!on }, low(on) { FX.low = !!on; resize() },
+  field(x, y, zid) { enterField(x === undefined || x === null ? null : [x, y], zid || 'wastes') }, zone(id) { enterField(null, id) }, dg(id) { enterDungeon(id) }, city() { enterCity() }, auto(on) { setAuto(on); if (on && G.kind === 'field') G.autoOpt.r = 1e6 }, pause(on) { PAUSED = !!on }, low(on) { FX.low = !!on; resize() },
   ff(sec) { const n = Math.round(sec / TICK); for (let i = 0; i < n && G && G.state !== 'done' && G.state !== 'wipe'; i++) { tickG(G); metaEvents(); G.ev.length = 0; if (G.kind === 'dungeon' && G.cleared && G.state === 'play') { if (PEND) PEND = null; nextStage(G); G.ev.length = 0; afterStage() } } PEND = null; return G ? G.state + ' t=' + G.t.toFixed(0) + (G.kind === 'dungeon' ? ' 关' + (G.stageI + 1) : '') + ' ' + G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ') + ' lv' + CH.lv : '' },
   tp(x, y) { const P = G.player; P.x = P.px = x; P.y = P.py = y; CAM.x = x; CAM.y = y }, lv(n) { CH.lv = n; CH.xp = 0; syncHero() }, give(id) { addItem2(CH, id) }, stage(i) { G.stageI = i - 1; nextStage(G); G.ev.length = 0; afterStage() },
 };

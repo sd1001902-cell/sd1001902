@@ -53,7 +53,7 @@ const TREE = {
   ],
   priest: [
     { n: '祈愈', role: 'heal', d: '治疗 · 加得多，加得久', t: [
-      { id: 'p11', n: '妙手', max: 3, sk: 'p_heal', dmg: .08, d: '愈合治疗量 +8%' }, { id: 'p12', n: '绵长', max: 2, sk: 'p_hot', dur: 2, d: '抚慰多持续 2 秒' },
+      { id: 'p11', n: '妙手', max: 3, sk: 'p_mend', dmg: .08, d: '愈合治疗量 +8%' }, { id: 'p12', n: '绵长', max: 2, sk: 'p_hot', dur: 2, d: '抚慰多持续 2 秒' },
       { id: 'p13', n: '齐心', max: 1, row: 1, sk: 'p_prayer', cd: -4, d: '群愈的冷却缩短 4 秒' }, { id: 'p14', n: '回春', max: 1, row: 2, learn: 'p_bloom', rep: 'p_purify', d: '学会「回春」：全队 10 秒内持续回血' }] },
     { n: '护佑', role: 'heal', d: '治疗 · 先套盾，少挨打', t: [
       { id: 'p21', n: '厚盾', max: 3, sk: 'p_ward', dmg: .1, d: '庇护能挡的伤害 +10%' }, { id: 'p22', n: '勤护', max: 2, sk: 'p_ward', cd: -2, d: '庇护的冷却缩短 2 秒' },

@@ -41,7 +41,7 @@ MOB.zaochi = Object.assign({}, MOB.robber, { n: '凿齿', art: ['dy', 'zaochi', 
 MOB.mingshe = Object.assign({}, MOB.xbow, { n: '鸣蛇', art: ['dy', 'mingshe', 1.1], hp: Math.round(MOB.xbow.hp * 1.1), dmg: Math.round(MOB.xbow.dmg * 1.1) });
 MOB.xingxing = Object.assign({}, MOB.robber, { n: '狌狌', art: ['dy', 'xingxing', 1.05] });
 MOB.suanyu = Object.assign({}, MOB.xbow, { n: '酸与', art: ['dy', 'suanyu', 1.1], hp: Math.round(MOB.xbow.hp * 1.15), dmg: Math.round(MOB.xbow.dmg * 1.15) });
-const ZONE = {
+let ZONE = {      // 0.7：现在是「当前这一张图」，所有的图在 14_zone2.js 的 ZONES 里，用 setZone(id) 切
   id: 'wastes', n: '陨星荒原', w: 3400, h: 2600, camp: { seal: [-1300, 950], star: [1300, 950] }, gate: [0, -1130],
   areas: [
     { id: 'wolfW', n: '狼窝坡', mobs: ['wolf', 'wolf', 'juru'], lv: [1, 2], x: -760, y: 700, r: 340, packs: 8, size: [1, 1] },
