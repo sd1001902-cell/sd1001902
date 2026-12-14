@@ -51,8 +51,11 @@ function onUp(e) {
 }
 function keyInput() { if (JOY.on || !G) return; const x = (KEYS.d || KEYS.arrowright ? 1 : 0) - (KEYS.a || KEYS.arrowleft ? 1 : 0), y = (KEYS.s || KEYS.arrowdown ? 1 : 0) - (KEYS.w || KEYS.arrowup ? 1 : 0), l = Math.hypot(x, y) || 1; G.input.mx = x / l; G.input.my = y / l }
 /* —— 自动战斗：一个开关。开着的时候电脑替你出手；摇杆一动就归你，手一松又接回去。野外只在开开关的地方附近打，不会满地图跑 —— */
-function autoAnchor() { const P = G.player; if (G.kind !== 'field') return; const O = G.autoOpt || (G.autoOpt = { r: 520, mobs: null, hold: false }); O.ax = P.x; O.ay = P.y }
-function setAuto(on) { G.auto = !!on; G.player.pick = 0; if (on) autoAnchor() }
+const AUTO_R = 1100, AUTO_RMAX = 2000;      /* 自动战斗找怪的范围（以开自动的地方为中心）；附近一只能打的都没有时慢慢放大到 AUTO_RMAX */
+function autoAnchor() { const P = G.player; if (G.kind !== 'field') return; const O = G.autoOpt || (G.autoOpt = { r: AUTO_R, mobs: null, hold: false }); O.ax = P.x; O.ay = P.y; O.r = AUTO_R }
+/* 附近一只能打的怪都没有（被清光了、刚好没刷）：范围一档档放大，找到了就不再放大；重新定点（推摇杆、重开自动）时回到 AUTO_R */
+function autoWiden(G, P, O) { if (O.hold || P.combat || O.r >= AUTO_RMAX) return; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && !e.elite && e.lv <= P.lv + 2 && len2(e.x - O.ax, e.y - O.ay) <= O.r) return; O.r = Math.min(AUTO_RMAX, O.r + 300) }
+function setAuto(on) { G.auto = !!on; G.player.pick = 0; if (on) { autoAnchor(); G.autoOpt && (G.autoOpt.stay = false) } }      /* 在营地里按开自动＝要出去打 */
 function toggleAuto() { setAuto(!G.auto); SAVE.set.auto = G.auto ? 1 : 0; sfx('click'); toast(G.auto ? (G.kind === 'field' ? '自动战斗：开。就在这附近打，动摇杆随时接手' : '自动战斗：开。动摇杆随时接手') : '自动战斗：关', 'auto'); FX.hint.auto = 0 }
 /* —— 场景 —— */
 function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; JOY.on = false; PT.clear(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
@@ -80,7 +83,7 @@ function enterField(at, zid) {      // zid：去哪张图；不写就去上次�
 function afterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg;      // 伤害统计：记下进这一关之前打了多少
   if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stage.th !== undefined ? G.stage.th : G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
 function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
-  sndInit(); resetPlay(); G = newDungeon(charStats(CH), DUNGEON[id] ? id : 'ruins', Date.now() & 0xfffffff, {}); G.bar = CH.bar; G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
+  sndInit(); resetPlay(); G = newDungeon(charStats(CH), DUNGEON[id] ? id : 'ruins', Date.now() & 0xfffffff, { from: raidFrom(CH, id) }); G.bar = CH.bar; hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_dg') } catch (e) { } if (!seen) { PAUSED = true; showTut('dg', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
@@ -107,7 +110,7 @@ function metaEvents() {
 /* 每隔一小会儿看一眼：旁边有没有能对话的人、遗迹的门、地上的遗物；副本里这一关清完了没有 */
 function slowTick() {
   const P = G.player; HUD.ctxOn = null; if (!P.alive) return;
-  if (G.kind === 'field' && G.auto) { const O = G.autoOpt; if (G.manual) autoAnchor(); O.hold = len2(P.x - G.camp[0], P.y - G.camp[1]) < 340; O.mobs = []; for (const id in CH.q) { const o = QBY[id].obj, s = CH.q[id]; if ((o.k === 'kill' || o.k === 'collect') && s.n < qNeed(QBY[id])) for (const m of o.mobs) O.mobs.push(m) } }
+  if (G.kind === 'field' && G.auto) { const O = G.autoOpt; if (G.manual) autoAnchor(); const inCamp = len2(P.x - G.camp[0], P.y - G.camp[1]) < 340; if (G.manual && inCamp) O.stay = true; if (!inCamp) O.stay = false; O.hold = inCamp && O.stay; autoWiden(G, P, O); O.mobs = []; for (const id in CH.q) { const o = QBY[id].obj, s = CH.q[id]; if ((o.k === 'kill' || o.k === 'collect') && s.n < qNeed(QBY[id])) for (const m of o.mobs) O.mobs.push(m) } }
   if (G.kind === 'field') {
     for (const n of G.npcs) if (len2(P.x - n.x, P.y - n.y) < 74) { HUD.ctxOn = { s: '对话 · ' + n.n, fn: () => openNpc(n) }; break }
     const gd = ZONE.gate ? len2(P.x - ZONE.gate[0], P.y - ZONE.gate[1]) : 1e9;
@@ -166,6 +169,7 @@ window.__dbg = {
   mk(cls, race, fac, test) { for (const k of ['field', 'dg']) try { localStorage.setItem('kh_tut_' + k, '1') } catch (e) { } const ch = test ? testChar(fac || 'seal', race || 'human', cls || 'mage') : newChar(fac || 'seal', race || 'human', cls || 'mage', '测试'); SAVE.chars = SAVE.chars.filter(c => c.name !== ch.name); addChar(ch); enterCity(); return ch.name },
   field(x, y, zid) { enterField(x === undefined || x === null ? null : [x, y], zid || 'wastes') }, zone(id) { enterField(null, id) }, dg(id) { enterDungeon(id) }, city() { enterCity() }, auto(on) { setAuto(on); if (on && G.kind === 'field') G.autoOpt.r = 1e6 }, pause(on) { PAUSED = !!on }, low(on) { FX.low = !!on; resize() },
   ff(sec) { const n = Math.round(sec / TICK); for (let i = 0; i < n && G && G.state !== 'done' && G.state !== 'wipe'; i++) { tickG(G); metaEvents(); G.ev.length = 0; if (G.kind === 'dungeon' && G.cleared && G.state === 'play') { if (PEND) PEND = null; nextStage(G); G.ev.length = 0; afterStage() } } PEND = null; return G ? G.state + ' t=' + G.t.toFixed(0) + (G.kind === 'dungeon' ? ' 关' + (G.stageI + 1) : '') + ' ' + G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ') + ' lv' + CH.lv : '' },
+  raid(lv) { CH.lv = lv || 40; CH.xp = 0; enterDungeon('youdu') },      /* 进团本（试玩角色先把等级拨到 40） */
   tp(x, y) { const P = G.player; P.x = P.px = x; P.y = P.py = y; CAM.x = x; CAM.y = y }, lv(n) { CH.lv = n; CH.xp = 0; syncHero() }, give(id) { addItem2(CH, id) }, stage(i) { G.stageI = i - 1; nextStage(G); G.ev.length = 0; afterStage() },
 };
 if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);

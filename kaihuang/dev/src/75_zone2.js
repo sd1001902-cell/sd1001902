@@ -168,6 +168,7 @@ function sceneMarsh(fac) {
   // 营地：帐子、旗、火盆、箱子、石灯
   const cr = spr('crate', () => bakeCrate(SB)), bz = spr('braz', () => bakeBrazier(SB));
   for (const f of ['seal', 'star']) { const [cx, cy] = Z.camp[f], col = f === 'seal' ? '#3e5278' : '#7a3a2c', tn = spr('tent_' + f, () => bakeTent(f === 'seal' ? '#4a5a78' : '#7a4a36', SB)), bn = spr('ban_' + f, () => bakeBanner(col, f === 'seal' ? '#d8c070' : '#f0c890', SB));
+    if (f === 'star' && campStar(add, cx, cy, 'marsh')) continue;      /* 东土的营地换成东方样子（34_stage.js） */
     add('p', cx - 150, cy - 95, tn); add('p', cx + 20, cy - 150, tn); add('p', cx + 170, cy - 85, tn); add('p', cx - 60, cy - 70, bn); add('p', cx + 100, cy - 60, bn); add('brazier', cx + 10, cy + 20, bz, { ph: 1, big: 1 }); add('p', cx - 190, cy + 10, cr); add('p', cx + 215, cy + 30, cr);
     add('p', cx - 240, cy - 30, lan, { glow: ['gold', 48, 64, .5], ph: 1 }); add('p', cx + 250, cy - 20, lan, { glow: ['gold', 48, 64, .5], ph: 3 }); add('tree', cx - 290, cy - 120, bamb[1], { sc: .9 }); add('tree', cx + 300, cy - 130, bamb[2], { sc: .9 }) }
   // 路口的石灯

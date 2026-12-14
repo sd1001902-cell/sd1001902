@@ -221,6 +221,7 @@ function bakeHall(theme, BS) {
 /* —— 换场地 —— */
 function sceneBS() { const d = Math.min(window.devicePixelRatio || 1, 2.5); return [Math.min(d, FX.low ? 1.2 : 1.6), Math.min(d * 1.1, FX.low ? 1.6 : 2.4)] }
 function sceneSeal() {
+  if (typeof G !== 'undefined' && G && G.kind === 'dungeon' && sceneStage(G)) return;      /* 这一关有自己的场景（34_stage.js）就画它 */
   if (SCENE.key === 'seal') return; const [BS, SB] = sceneBS(), R = mkRng(9); SCENE.kind = 'room'; SCENE.key = 'seal'; SCENE.g = spr('g_seal', () => ({ cv: bakeGround(BS), ox: WORLD_E, oy: WORLD_E, bs: BS })); SCENE.props = []; SCENE.lim = { x0: -660, x1: 660, y0: -660, y1: 660 };
   for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + .13 + (R() - .5) * .12, d = 536 + R() * 16, broken = R() < .62, h = broken ? 58 + R() * 70 : 138 + R() * 22, w = 30 + R() * 6; SCENE.props.push({ k: 'pillar', x: Math.cos(a) * d, y: Math.sin(a) * d, sp: spr('pl' + i, () => bakePillar(h, w, broken, 100 + i, SB)) }) }
   for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .5 + (R() - .5) * .4, d = 640 + R() * 130; SCENE.props.push({ k: 'tree', x: Math.cos(a) * d, y: Math.sin(a) * d, sp: spr('tree' + (i % 4), () => bakeTree(300 + i % 4, Math.min(SB, 1.6))) }) }
@@ -229,6 +230,7 @@ function sceneSeal() {
   SCENE.props.sort((a, b) => a.y - b.y);
 }
 function sceneHall(i) {
+  if (typeof G !== 'undefined' && G && G.kind === 'dungeon' && sceneStage(G)) return;      /* 这一关有自己的场景（34_stage.js）就画它 */
   const theme = i % 4, key = 'hall' + theme; if (SCENE.key === key) return; const [BS, SB] = sceneBS(), R = mkRng(60 + theme), hw = HALL.w / 2, hh = HALL.h / 2; SCENE.kind = 'room'; SCENE.key = key; SCENE.g = spr('g_' + key, () => bakeHall(theme, BS)); SCENE.props = [];
   SCENE.lim = { x0: -hw - 90, x1: hw + 90, y0: -hh - 250, y1: hh + 110 };
   const bz = spr('braz', () => bakeBrazier(SB));
@@ -257,6 +259,7 @@ function sceneField(fac) {
   for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + R() * .4, d = cult.r * (.35 + R() * .6); add(i % 3 === 0 ? 'p' : 'totem', cult.x + Math.cos(a) * d, cult.y + Math.sin(a) * d, i % 3 === 0 ? tc : tot, { ph: R() * 9 }) }
   add('brazier', cult.x - 40, cult.y + 30, bz, { ph: 2, big: 1 }); add('brazier', cult.x + 190, cult.y - 150, bz, { ph: 4 });
   for (const f of ['seal', 'star']) { const [cx, cy] = Z.camp[f], col = f === 'seal' ? '#3e5278' : '#7a3a2c', tn = spr('tent_' + f, () => bakeTent(f === 'seal' ? '#4a5a78' : '#7a4a36', SB)), bn = spr('ban_' + f, () => bakeBanner(col, f === 'seal' ? '#d8c070' : '#f0c890', SB));
+    if (f === 'star' && campStar(add, cx, cy, 'wastes')) continue;      /* 东土的营地换成东方样子（34_stage.js） */
     add('p', cx - 150, cy - 95, tn); add('p', cx + 20, cy - 150, tn); add('p', cx + 170, cy - 85, tn); add('p', cx - 60, cy - 70, bn); add('p', cx + 100, cy - 60, bn); add('brazier', cx + 10, cy + 20, bz, { ph: 1, big: 1 }); add('p', cx - 190, cy + 10, cr); add('p', cx + 215, cy + 30, cr); add('p', cx - 230, cy - 40, rocks[1]) }
   add('gate', Z.gate[0], Z.gate[1] - 40, spr('gate', () => bakeGate(Math.min(SB, 1.8))), { ph: 0 });
   for (const sx of [-1, 1]) { add('totem', Z.gate[0] + sx * 190, Z.gate[1] + 30, tot, { ph: sx }); add('brazier', Z.gate[0] + sx * 110, Z.gate[1] + 70, bz, { ph: sx + 3 }) }
