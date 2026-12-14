@@ -662,6 +662,7 @@ function mech2Target(G, u, tg, foes) {
 function mobAI(G, e, dt) {
   const D = e.def; e.mx = e.my = 0;
   if (D.orb) { orbAI(G, e, dt); return }      // 火婴自己一套走法（第二个副本）
+  if (D.brood) { broodAI(G, e, dt); return }      /* 团本：鼍鼓叫出来的小鼍只往大鼍那儿爬（23_raid2.js） */
   if (e.reset) {      // 脱战：跑回原地，回满血
     const dx = e.hx - e.x, dy = e.hy - e.y, d = len2(dx, dy); e.hp = Math.min(e.hpMax, e.hp + e.hpMax * .25 * dt);
     if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
@@ -1106,8 +1107,9 @@ const isTank = (G, u) => !!G.tanks && G.tanks.indexOf(u) >= 0;
 function mech3Stage(G) {
   G.r3 = { spread: null, splits: [], splitG: {}, gales: [], quake: null, eat: null, gather: null, dance: null, inhale: null, swal: null, hunger: null, swap: null, tauntMe: 0, hold: 0 };
   G.tank = G.tanks.find(u => u.alive) || G.tanks[0]; for (const u of G.party) { u.swal = 0; u.habs = 0; u.ai.tq = 0 }
+  ydStage(G);      /* 幽都狱第二步（23_raid2.js） */
 }
-function mech3Reset(G, e) { const R = G.r3; if (!R) return; for (const u of G.party) { if (u.swal > 0) { u.swal = 0; u.stun = 0 } u.habs = 0 } mech3Stage(G); e.fly = null }
+function mech3Reset(G, e) { const R = G.r3; if (!R) return; for (const u of G.party) { if (u.swal > 0) { u.swal = 0; u.stun = 0 } u.habs = 0 } mech3Stage(G); e.fly = null; ydReset(G, e) }
 /* 点 n 个人（不点两个坦克、不点被吞的）；隔一次必点玩家一次 */
 function pickMarks3(G, e, n, key) {
   const P = G.player, pool = G.party.filter(p => p.alive && !isTank(G, p) && !(p.swal > 0)); n = Math.min(n, pool.length); e[key] = (e[key] || 0) + 1;
@@ -1125,8 +1127,9 @@ const raidHit = (G, src, p, pct) => dealDmg(G, src, p, p.hpMax * pct, { raw: 1 }
 const liveP = G => G.party.filter(p => p.alive && !(p.swal > 0));
 function mech3Abil(G, e, ab, tg) {
   if (!G.raid || !G.r3) return false;
-  const a = ab.a, K = e.pow * e.dmgK, R = G.r3, busy = !!(R.spread || R.splits.length || R.gather || R.dance || R.quake || R.eat || R.inhale || R.swal || e.fly);
-  const go = (act, o) => { e.act = act; e.actT = 0; e.actId = a.k; e.swing = null; ev(G, Object.assign({ k: a.k, u: e.id, n: a.n }, o || {})); return true };
+  const a = ab.a, K = e.pow * e.dmgK, R = G.r3, busy = !(G.yd && G.yd.force) && (!!(R.spread || R.splits.length || R.gather || R.dance || R.quake || R.eat || R.inhale || R.swal || e.fly) || ydBusy(G));
+  if (a.ph && a.ph.indexOf(e.ph3 || 1) < 0) return false;      /* 饕餮：这一招只在 ph 写的几个阶段用 */
+  const go = (act, o) => { e.act = act; e.actT = 0; e.actId = a.k; e.swing = null; ev(G, Object.assign({ k: a.k, u: e.id, n: a.n }, o || {})); if (a.with) ydForce(G, e, a.with); return true };
   switch (a.k) {
     case 'plague': {    // 疫气：点几个人中疫（每秒掉血），等牧师驱散；驱散后脚下冒疫云
       if (busy) return false; const who = pickMarks3(G, e, a.cnt + (e.hp < e.hpMax * a.more ? 1 : 0), 'plN').filter(p => !hasBuff(p, 'dot')); if (!who.length) return false;
@@ -1178,18 +1181,19 @@ function mech3Abil(G, e, ab, tg) {
       e.face = datan2(t.y - e.y, t.x - e.x); e.wind = 1.1; e.bc = { id: 'swallow', n: a.n, t: 0, dur: 1.1, intr: 0, hard: 1, ab: a, tid: t.id }; return go('cleave', { t: t.id });
     }
   }
-  return false;
+  return ydAbil(G, e, ab, tg, busy);      /* 幽都狱第二步的机制（23_raid2.js） */
 }
 function mech3CastDone(G, e, c) {
   const a = c.ab, R = G.r3; if (!R) return;
   if (c.id === 'gnaw') { const t = G.byId[c.tid]; if (t && t.alive && dist(e, t) - t.r <= e.r + 70) { const b = hasBuff(t, 'gnaw'), n = b ? b.n : 0; e.act = 'atk'; e.actT = 0; dealDmg(G, e, t, a.dmg * (1 + a.stk * n), { phys: 1, melee: 1 }); if (t.alive) addBuff(t, 'gnaw', a.dur, { n: n + 1 }); ev(G, { k: 'gnawHit', u: e.id, t: t.id, n: n + 1 }) } }
   else if (c.id === 'quake3') { R.quake = { left: a.cnt, acc: 1, pct: a.pct * e.dmgK, s: e.id }; e.act = 'spin'; e.actT = 0 }
-  else if (c.id === 'inhale') { R.inhale = null; ev(G, { k: 'inhaleEnd', u: e.id }) }
+  else if (c.id === 'inhale') { R.inhale = null; ev(G, { k: 'inhaleEnd', u: e.id }); if (a.then) ydForce(G, e, a.then) }      /* 饕餮第三阶段：吸完马上接凶顽 */
   else if (c.id === 'swallow') {
     const t = G.byId[c.tid], o = G.tanks.find(x => x !== t && x.alive); if (!t || !t.alive || !o || dist(e, t) - t.r > e.r + 80) return;
     e.act = 'atk'; e.actT = 0; R.swal = { id: t.id, t: a.t, dur: a.t, acc: 0, pct: a.pct * e.dmgK, s: e.id, by: o.id, at: G.t + .5 + G.rnd() * .6 };
     t.swal = a.t; t.stun = a.t; cancelCast(G, t); t.dash = null; t.mx = t.my = 0; t.chase = null; e.threat[t.id] = 0; rmBuff(e, 'taunt'); ev(G, { k: 'swallowed', u: e.id, t: t.id, by: o.id });
   }
+  else ydCastDone(G, e, c);      /* 幽都狱第二步（23_raid2.js） */
 }
 /* 凶顽的落脚点：主坦不动、手动的玩家不动；其余的人在首领周围三圈里挑离自己近、离别人都够远的点 */
 function spreadSpots(G, e, r) {
@@ -1272,6 +1276,7 @@ function mech3Tick(G, dt) {
   for (const u of G.party) if (u.alive) { const b = hasBuff(u, 'dot'); if (b && b.fei && !b.sp && b.t <= TICK * 1.5) { b.sp = 1; plagueSpread(G, u, b) } }      // 疫气：没人驱散，到点传给旁边两个人
   const Hg = R.hunger; if (Hg) { const src = G.byId[Hg.s]; if (!src || !src.alive || G.state !== 'play') R.hunger = null; else if ((Hg.acc += dt) >= Hg.a.gap) {      // 饥饿：越来越疼
     Hg.acc -= Hg.a.gap; const p = Math.min(Hg.a.max, Hg.a.pct + Hg.a.ramp * Hg.n++) * src.dmgK; ev(G, { k: 'hungerHit', u: Hg.s, p: Math.round(p * 1000) / 10 }); for (const q of liveP(G)) raidHit(G, src, q, p) } }
+  ydTick(G, dt);      /* 幽都狱第二步（23_raid2.js） */
 }
 /* 腾空：半血飞上狱墙（打不到），放小怪、扔羽刃；时间到或者小怪死光落回来砸一圈；没杀掉的小怪被它吃了，让它更凶 */
 function flyStart(G, e, F) {
@@ -1295,10 +1300,11 @@ function mech3Kill(G, u, src) {
   const R = G.r3; if (!R) return;
   if (u.kind === 'boss') { const W = R.swal; if (W && W.s === u.id) { const t = G.byId[W.id]; if (t) { t.swal = 0; t.stun = .4; t.x = u.x; t.y = u.y + u.r + 30; clampB(G, t); t.px = t.x; t.py = t.y } R.swal = null } for (const k of ['spread', 'quake', 'eat', 'gather', 'dance', 'inhale', 'hunger']) if (R[k] && R[k].s === u.id) { if (k === 'eat') { const t = G.byId[R.eat.id]; if (t) t.habs = 0 } R[k] = null } R.splits = []; R.gales.length = 0; R.swap = null }
   if (u.team === 0) { u.habs = 0; if (u === G.tank) { const o = G.tanks.find(t => t !== u && t.alive); if (o) G.tank = o } }
+  ydKill(G, u, src);      /* 幽都狱第二步（23_raid2.js） */
 }
 /* 该打谁：穷奇飞上去时打小怪（坦克先拉打着别人的）；副坦先拉打着别人的小怪，没有就打首领 */
 function mech3Target(G, u, tg, foes) {
-  const B = G.boss, tank = isTank(G, u);
+  const B = G.boss, tank = isTank(G, u); { const yt = ydTarget(G, u, tg, foes); if (yt) return yt }      /* 鼍鼓的小鼍（23_raid2.js） */
   if (B && B.alive && B.fly) { let best = null, bv = -1e9; for (const f of foes) if (f !== B && !f.fly) { let v = -dist(u, f); const t = G.byId[f.target]; if (tank) { if (t && t.alive && !isTank(G, t)) v += 2000; else if (f.target === u.id) v += 1000 } else if (f.prio) v += 300; if (v > bv) { bv = v; best = f } } return best }
   if (tank && u !== G.tank) { for (const f of foes) if (f !== B && !f.fly) { const t = G.byId[f.target]; if (t && t.alive && !isTank(G, t)) return f } for (const f of foes) if (f !== B && f.target === u.id) return f; return B && B.alive && B.combat ? B : null }
   return null;
@@ -1312,6 +1318,7 @@ function mech3Duty(G, u) {
     if (tt && tt.alive && !isTank(G, tt) && !hasBuff(B, 'taunt')) { if (!u.ai.tq) u.ai.tq = G.t + .5 + G.rnd() * .6; if (G.t >= u.ai.tq) need = true } else u.ai.tq = 0;
     if (need) { u.target = B.id; if (dist(u, B) - B.r > 320) { moveTo(u, B.x, B.y, B.r + 40); return 1 } if (castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') === 'ok') { u.ai.tq = 0; ev(G, { k: 'taunt3', u: u.id }) } }
   }
+  { const dy = ydDuty(G, u); if (dy) return dy }      /* 幽都狱第二步：振翅、四目、自号、焚风、双首齐啄、喷泥、拖出泥潭、去喝泉水（23_raid2.js） */
   // 躲旋风：看它的路线会不会扫到我
   for (const w of R.gales) { const al = (u.x - w.x) * w.dx + (u.y - w.y) * w.dy, pe = -(u.x - w.x) * w.dy + (u.y - w.y) * w.dx, lim = w.r + u.r + 26;
     if (al > -lim && Math.abs(pe) < lim && al / w.spd + Math.max(0, w.warm) < 2.6) { let sg = pe >= 0 ? 1 : -1; if (!inBox(fightBox(G), u.x - w.dy * sg * 70, u.y + w.dx * sg * 70, 20)) sg = -sg; dutyHold(u); u.mx = -w.dy * sg; u.my = w.dx * sg; return 1 } }
