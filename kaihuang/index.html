@@ -268,7 +268,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.9</div>
+      <div class="ver">0.9.1</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -1701,6 +1701,7 @@ function mechTick(G, dt) {
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
+  if (u.skill !== undefined && !G.skD) return skillDuty(G, u);      /* 子：有水平的电脑——机制反应慢、偶尔漏、点名了往人堆里跑（21_skill.js） */
   if (G.raid) { const d3 = mech3Duty(G, u); if (d3) return d3 }      /* 团本 */
   const d5 = mech5Duty(G, u); if (d5) return d5;      /* 第四个小副本 */
   const d2 = mech2Duty(G, u); if (d2) return d2;
@@ -1983,6 +1984,7 @@ function escapeZone(G, u, z) {
 function wantIntr(G, u) {
   const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
   if (u === G.player) return (I.who === 'player' ? fr >= .35 : fr >= .9) ? e : null;
+  if (u.skill !== undefined) return skillIntr(G, u, I, e, fr);      /* 子：打断归一个人，他可能晚了、漏了（21_skill.js） */
   return (I.who === 'bots' ? fr >= I.at : (I.backup > 0 && fr >= I.backup)) ? e : null;
 }
 function botPos(G, u, tg, A) {
@@ -2016,6 +2018,7 @@ function botPos(G, u, tg, A) {
   return true;
 }
 function botAct(G, u, tg, foes, still) {
+  if (u.skill !== undefined && skillHold(G, u)) return;      /* 子：发呆的时候不出手（21_skill.js） */
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
@@ -2088,6 +2091,7 @@ function botAct(G, u, tg, foes, still) {
 }
 function botAI(G, u, dt) {
   const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  if (u.skill !== undefined && skillAI(G, u, dt)) return;      /* 子：发呆、开怪前乱跑、新来的人从入口跑进来（21_skill.js） */
   if (C.buff && !(G.pb[C.buff] > 30) && u.sk.indexOf(C.buff) >= 0 && !(u.cds[C.buff] > 0)) castSk(G, u, C.buff);
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
   if (!foes.length) {      // 开打前：坦克等一会儿去拉怪，其他人原地
@@ -2098,6 +2102,7 @@ function botAI(G, u, dt) {
   let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
   if (dz && !(u === G.tank && dz.kind === 'cone')) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
+    if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react += skillReact(G, u) }      /* 子：反应慢的多站一会儿才走（21_skill.js） */
     ai.react -= dt;
     if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false); return }
   } else ai.dz = 0;
@@ -2114,6 +2119,7 @@ function botAI(G, u, dt) {
   if (u !== G.tank && G.t - G.pullT < .9) return;
   if (C.role === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false); return } }
   let still = botPos(G, u, tg, A);
+  if (u.skill !== undefined) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
   botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);
 }
@@ -2261,6 +2267,7 @@ function tickG(G) {
     if (hit && src) { G.traps.splice(i, 1); ev(G, { k: 'trap', x: tr.x, y: tr.y, boom: tr.boom ? 1 : 0 }); dealDmg(G, src, hit, tr.dmg, { raw: 1 }); if (hit.alive && hit.kind === 'mob') addBuff(hit, 'root', tr.root); if (tr.boom) for (const e of G.units) if (e.team === 1 && e.alive && e !== hit && len2(e.x - tr.x, e.y - tr.y) - e.r <= 110) dealDmg(G, src, e, tr.boom, { raw: 1 }) }
     else if (tr.t <= 0) G.traps.splice(i, 1);
   }
+  if (G.kind === 'dungeon') skillTick(G, dt);      /* 子：失误统计，只数数（21_skill.js） */
   if (G.state !== 'play') return;
   if (G.kind === 'field') fieldTick(G, dt); else dungeonTick(G, dt);
   // 尸体留 6 秒就清掉
@@ -2593,6 +2600,183 @@ function mech3Duty(G, u) {
 const ROGUE_KILL_HEAL = .12;
 function fieldKill(G, u, src) {
   if (src && src.team === 0 && src.alive && src.cls === 'rogue' && !u.sumBy) healU(G, null, src, src.hpMax * ROGUE_KILL_HEAL, 1);
+}
+
+/* ================= 电脑队友的水平：会犯错的电脑（帮手「子」，2026-12-15） =================
+   玩家原话：「电脑 ai 玩家不可能完全不犯错嘛，也有偶尔犯错，经常犯错的我就给他踢出去，组新的人。」
+   - 每个电脑队友可以带一个水平 u.skill：一个 0–1 的数（1 最稳；癸的模拟玩家给的就是这个数），或者一个档名（'steady' / 'ok' / 'sloppy'），
+     或者一张表（字段见 SK_ASPECT，0 = 一点不犯错，1 = 老犯错；可以只写一部分，再写一个 k 当综合）。
+     **不设 u.skill 的人跟原来一模一样**：下面的钩子都先看 u.skill，不设就不多调一次 G.rnd，原有副本、天赋、练级的指纹一位不差。
+   - 犯错全用 G.rnd（内核的种子）：同一个种子、同一队人，错得一模一样。
+   - 失误统计 u.mis = { hit 吃机制, intr 漏打断, die 倒下, gap 发呆 } 在所有副本里都记（只数数，不改战斗，不调随机数）。
+   挂进旧流程的地方（20_sim.js，每处单独一行，注释里带「子」）：
+     botAI 开头        skillAI     发呆（输出断档、治疗慢半拍、坦克走神）、开怪前乱跑去拉怪、新招来的人从入口跑进来
+     botAI 躲红圈      skillReact  反应慢的多站一会儿才走
+     botAI 站位以后    skillPos    站错地方：输出站到首领正面、坦克把首领的脸转向大家
+     botAct 开头       skillHold   发呆的时候不出手（也不打断、不嘲讽）
+     wantIntr          skillIntr   打断归一个人：他可能晚了、漏了；别人偶尔在最后关头补
+     mechDuty 开头     skillDuty   机制反应慢、整个漏掉、点名了还往人堆里跑
+     tickG             skillTick   失误统计；电脑犯了错报一个 oops 事件（头顶冒一句话用，67_party.js）
+   换人：crewSet 把场上一个电脑队友整个换成另一个人（同一个单位对象，id 和在队里的位置不变），crewEnter 让他从入口跑进来。 */
+const SK_ASPECT = { re: '躲红圈的反应', me: '机制（分摊、点名、躲柱子……）', it: '打断', dp: '输出手法（断档）', hl: '治疗手快手慢', tk: '坦克（走神丢仇恨、脸没转开）', wd: '乱跑（开怪前去拉怪、站错位置）' };
+/* 三种人：综合水平 k（1 最稳）落在哪一段。招人时按「大多数偶尔犯错、少数经常犯错、极少数很稳」来抽（SK_MIX） */
+const SK_TIER = { steady: { n: '很稳', lo: .86, hi: .98 }, ok: { n: '偶尔犯错', lo: .45, hi: .8 }, sloppy: { n: '经常犯错', lo: .12, hi: .38 } };
+const SK_MIX = [['steady', .08], ['ok', .72], ['sloppy', .2]];
+/* 犯错的总力度：1 = 现在这样；调大整体更容易出事（发呆、站错、机制漏掉的几率和反应慢的秒数都乘它），调小更稳。改了要跑 test/skill.js */
+const SK_HARD = 1;
+const skTier = x => x >= .84 ? 'steady' : x >= .42 ? 'ok' : 'sloppy';
+function skHash(s) { let h = 0x811c9dc5; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h >>> 0 }
+/* 把 u.skill 摊成各项的「犯错倾向」（0–1）。一个数的时候：每项 = 1 − 水平，再按名字加一点固定的偏差（有人打断好、躲圈差），每次算出来一样 */
+function skillOf(u) {
+  const src = u.skill; let P = u.skp; if (P && P.src === src && P.nm === u.name) return P;
+  P = { src, nm: u.name };
+  if (src && typeof src === 'object') { P.k = src.k !== undefined ? clamp(src.k, 0, 1) : .6; for (const a in SK_ASPECT) P[a] = src[a] !== undefined ? clamp(src[a], 0, 1) : 1 - P.k }
+  else { const T = SK_TIER[src], x = T ? (T.lo + T.hi) / 2 : clamp(+src || 0, 0, 1), R = mkRng(skHash(u.name || u.id)); P.k = x; for (const a in SK_ASPECT) P[a] = clamp(1 - x + (R() - .5) * .2, 0, 1) }
+  P.tier = skTier(P.k); u.skp = P; return P;
+}
+const skState = u => u.ai.sk || (u.ai.sk = { idle: 0, pos: 0, acc: 0, stg: -1, wan: -1, d: null });
+const skIsTank = (G, u) => u === G.tank || (!!G.tanks && G.tanks.indexOf(u) >= 0);
+const skFight = G => { for (const e of G.units) if (e.team === 1 && e.alive && e.combat) return true; return false };
+/* botAI 开头：返回 true = 这一拍就到这儿（在赶路），false = 照常往下走 */
+function skillAI(G, u, dt) {
+  const S = skillOf(u), k = skState(u), ai = u.ai;
+  if (k.idle > 0) k.idle -= dt; if (k.pos > 0) k.pos -= dt;
+  const fight = skFight(G);
+  if (ai.walkIn) { if (fight) ai.walkIn = null; else { if (moveTo(u, ai.walkIn.x, ai.walkIn.y, 12)) ai.walkIn = null; return true } }      // 新招来的人：从入口跑到队伍边上
+  if (fight) { k.acc += dt; if (k.acc >= 1) { k.acc -= 1; skRoll(G, u, S, k) } return false }
+  k.idle = 0; k.pos = 0;
+  if (G.cleared || G.pull) return false;
+  if (u === G.tank && G.party.some(p => p.alive && p.ai && p.ai.walkIn)) return true;      // 坦克等新来的人跑到了再开怪
+  if (k.stg !== G.stageT) { k.stg = G.stageT; k.wanN = 0; k.wan = u !== G.tank && G.rnd() < S.wd * S.wd * .25 ? .3 + G.rnd() * 1.2 : -1 }
+  if (k.wan >= 0 && G.t - G.stageT >= k.wan) {      // 乱跑：坦克还没开怪，自己先冲上去打（拉到怪）
+    const e = nearestEnemy(G, u); if (!e || dist(u, e) > 900) { k.wan = -1; return false }
+    if (!k.wanN) { k.wanN = 1; skMis(G, u, 'pull') }
+    u.target = e.id; const A = CLS[u.cls].auto, rg = A && A.melee ? u.r + 30 : (CLS[u.cls].rng || 400) - 40;
+    if (dist(u, e) - e.r > rg) moveTo(u, e.x, e.y, 4); else botAct(G, u, e, [e], true);
+    return true;
+  }
+  return false;
+}
+/* 打着的时候每秒掷一次：要不要发呆（输出断档、治疗慢半拍、坦克走神），要不要站错地方 */
+function skRoll(G, u, S, k) {
+  const role = roleOf(u);
+  if (k.idle <= 0) {
+    const e = role === 'heal' ? S.hl : role === 'tank' ? S.tk : S.dp, rate = role === 'heal' ? .08 : role === 'tank' ? .04 : .06;
+    if (G.rnd() < e * e * rate * SK_HARD) { k.idle = (role === 'heal' ? (1.2 + G.rnd() * 2.5) * (.5 + e) : (1 + G.rnd() * 2.2) * (.6 + e)); skMis(G, u, 'gap') }
+  }
+  if (k.pos <= 0 && role !== 'heal') {
+    const e = role === 'tank' ? S.tk : S.wd, rate = role === 'tank' ? .03 : .025;
+    if (G.rnd() < e * e * rate * SK_HARD && G.boss && G.boss.alive && G.boss.combat) k.pos = 2.5 + G.rnd() * 2;
+  }
+}
+/* botAct 开头：发呆的时候这一拍不出手。治疗还有「慢半拍」：有人血掉下来（不到六成）以后，要过一会儿才反应过来去加（水平越差越慢）；血回到七成以上算这一下过去了 */
+function skillHold(G, u) {
+  const k = u.ai.sk; if (!k) return false; if (k.idle > 0) return true;
+  if (roleOf(u) !== 'heal') return false;
+  let low = 1; for (const p of G.party) if (p.alive && !(p.swal > 0)) low = Math.min(low, p.hp / p.hpMax);
+  if (low >= .7) { k.hd = 0; return false } if (low >= .6 && !k.hd) return false;
+  if (!k.hd) { const e = skillOf(u).hl; k.hd = G.t + e * e * (1.5 + G.rnd() * 4.5) * SK_HARD }
+  return G.t < k.hd;
+}
+/* 躲红圈：第一次发现脚下有圈时多算的反应时间（秒） */
+function skillReact(G, u) { const e = skillOf(u).re; return SK_HARD * (e * e * (.5 + G.rnd() * 1.2) + (G.rnd() < e * e * .5 ? .6 + G.rnd() * .8 : 0)) }
+/* 站位以后：站错地方的那几秒——坦克站到大家那一边（首领的脸就冲着大家），输出站到首领正面 */
+function skillPos(G, u, tg, A, still) {
+  const k = u.ai.sk; if (!k || !(k.pos > 0)) return still;
+  const B = A && A.kind === 'boss' && A.alive ? A : null; if (!B) return still;
+  const g = { x: 0, y: 0, r: u.r };
+  if (u === G.tank) { let cx = 0, cy = 0, n = 0; for (const p of G.party) if (p.alive && p !== u) { cx += p.x; cy += p.y; n++ } if (!n) return still; const dx = cx / n - B.x, dy = cy / n - B.y, l = len2(dx, dy) || 1; g.x = B.x + dx / l * (B.r + u.r + 8); g.y = B.y + dy / l * (B.r + u.r + 8) }
+  else { const d = CLS[u.cls].auto && CLS[u.cls].auto.melee ? B.r + u.r + 10 : 190; g.x = B.x + dcos(B.face) * d; g.y = B.y + dsin(B.face) * d }
+  clampB(G, g); u.mx = u.my = 0; u.ai.goal = null; return moveTo(u, g.x, g.y, 10);
+}
+/* 打断：这一下归谁断（在会打断、技能好了的电脑里挑一个），他会晚多少、漏不漏；别人只在最后关头偶尔补一下。玩家的那一下照旧 */
+function skillIntr(G, u, I, e, fr) {
+  if (I.who !== 'bots') return I.backup > 0 && fr >= I.backup ? e : null;
+  if (I.skW === undefined) {
+    const ok = p => p.alive && p.kind === 'bot' && p.skill !== undefined && INTR_SK[p.cls] && p.sk.indexOf(INTR_SK[p.cls]) >= 0 && !(p.cds[INTR_SK[p.cls]] > 0);
+    const c = G.party.filter(ok), w = c.length ? c[Math.floor(G.rnd() * c.length)] : null; I.skW = w ? w.id : 0; I.skB = {};
+    if (w) { const s = skillOf(w); I.skAt = I.at + s.it * (.1 + G.rnd() * .5); I.skMiss = G.rnd() < (.02 + Math.pow(s.it, 1.5) * .5) * SK_HARD }
+  }
+  if (u.id === I.skW) return !I.skMiss && fr >= I.skAt ? e : null;
+  let b = I.skB[u.id]; if (b === undefined) b = I.skB[u.id] = G.rnd() < .55 * (1 - skillOf(u).it) ? .86 + G.rnd() * .08 : 2;
+  return fr >= b ? e : null;
+}
+/* 机制：mechDuty 照常算出该干什么，再看这个人反应过来没有。一个「活」从出现到消失（中间断开 0.6 秒以内算同一个）只掷一次：
+   大多时候晚一点（水平越差越晚），少数时候这一下整个没反应过来（最多 12 秒），其中一半是做反了——身上点了名还往人堆里跑 */
+function skillDuty(G, u) {
+  G.skD = 1; const md = mechDuty(G, u); G.skD = 0;
+  const S = skillOf(u), k = skState(u), d = k.d || (k.d = { on: 0, t0: 0, last: -9, late: 0, wrong: 0, forgot: 0 });
+  if (!md) { if (d.on && G.t - d.last > .6) d.on = 0; return 0 }
+  d.last = G.t;
+  if (!d.on) { d.on = 1; d.t0 = G.t; const e = S.me; if (G.rnd() < (.01 + e * e * .75) * SK_HARD) { d.late = 12; d.wrong = G.rnd() < .5 ? 1 : 0; d.forgot = 1 } else { d.late = e * e * (.6 + G.rnd() * 3) * SK_HARD; d.wrong = 0; d.forgot = 0 } }
+  if (G.t - d.t0 >= d.late) return md;
+  u.mx = u.my = 0;      // 还没反应过来：照平常打
+  if (d.wrong && skMarked(G, u)) { let cx = 0, cy = 0, n = 0; for (const p of G.party) if (p.alive && p !== u) { cx += p.x; cy += p.y; n++ } if (n && !moveTo(u, cx / n, cy / n, 24)) return 1 }
+  return 0;
+}
+const skLate = (G, u) => { const k = u.ai && u.ai.sk, d = k && k.d; return !!d && d.on && G.t - d.t0 < d.late };
+/* 身上有点名：火引、火婴追着、噬义、坍缩、桎梏、潜渊 */
+function skMarked(G, u) {
+  if (G.marks && G.marks.some(m => m.id === u.id)) return true;
+  const R = G.r3; if (R && ((R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id === u.id))) return true;
+  const M4 = G.m4; if (M4 && ((M4.chain && (M4.chain.a === u.id || M4.chain.b === u.id)) || (M4.dive && M4.dive.v === u.id))) return true;      /* 黑水玄宫：桎梏、潜渊 */
+  for (const w of G.units) if (w.alive && w.def && w.def.orb && w.orbT === u.id) return true;
+  return false;
+}
+/* 记一次失误；有水平的电脑犯了错报一个 oops 事件（画面上头顶冒一句） */
+function skMis(G, u, why) { const m = u.mis || (u.mis = { hit: 0, intr: 0, die: 0, gap: 0, pull: 0 }); m[why] = (m[why] || 0) + 1; if (u.skill !== undefined && u.kind === 'bot' && why !== 'gap') ev(G, { k: 'oops', u: u.id, why }) }
+function skLateMis(G) { for (const u of G.party) if (u.alive && u.skill !== undefined && skLate(G, u)) skMis(G, u, 'hit') }
+/* 每拍最后：漏了的打断记在该断的人头上；吃了机制、倒下的记一笔。只数数 */
+function skillTick(G, dt) {
+  const I = G.intr;
+  if (I && !I.done && !I.skR) { const e = G.byId[I.eid];
+    if (!e || !e.alive) I.skR = 1;
+    else if (e.bc && e.bc.intr) { I.skP = e.bc.t / e.bc.dur; I.skDur = e.bc.dur }
+    else { I.skR = 1; if ((I.skP || 0) + TICK / (I.skDur || 1) >= .995) { const w = I.who === 'player' ? G.player : I.skW ? G.byId[I.skW] : null; if (w) skMis(G, w, 'intr') } } }      // 读到头了还没人断（被晕掉、它死了都不算）
+  if (G.opts.noev) return;
+  let kind = '';
+  for (let i = 0, n = G.ev.length; i < n; i++) {
+    const e = G.ev[i]; if (e.sk) continue; e.sk = 1;
+    switch (e.k) {
+      case 'boom': kind = e.kind || ''; break;
+      case 'dmg': if (e.av) { const t = G.byId[e.t]; if (t && t.team === 0 && !(kind === 'cone' && skIsTank(G, t))) skMis(G, t, 'hit') } break;      // 坦克吃首领正面的扇形是本分，不算
+      case 'losHit': case 'halfHit': case 'beamHit': case 'galeHit': case 'danceHit': case 'inhaleHit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;
+      case 'brandBoom': if (e.n) { const t = G.byId[e.u]; if (t) skMis(G, t, 'hit') } break;      // 带着火没跑开，炸到了旁人
+      case 'orbBoom': if (e.hit) { let b = null, bd = 1e9; for (const p of G.party) if (p.alive) { const d = len2(p.x - e.x, p.y - e.y); if (d < bd) { bd = d; b = p } } if (b) skMis(G, b, 'hit') } break;      // 火婴撞到人
+      case 'spreadBoom': if (e.bad) skLateMis(G); break;
+      case 'splitBoom': if (e.n < e.need) skLateMis(G); break;
+      case 'gatherBoom': if (e.n < 7) skLateMis(G); break;
+      case 'soaked': if (e.n < 3) skLateMis(G); break;
+      case 'padBoom': skLateMis(G); break;
+      case 'die': { const t = G.byId[e.u]; if (t && t.team === 0) skMis(G, t, 'die') } break;
+      /* 黑水玄宫（23_mech4.js）：羽刺、潜渊是地上的圈，上面已经数了；这里是它自己的几样 */
+      case 'm4spike': kind = ''; break;
+      case 'm4shackleHit': for (const id of e.ids || []) { const t = G.byId[id]; if (t) skMis(G, t, 'hit') } break;      // 锁在一起没拉开
+      case 'm4leak': { const b = G.m4 && G.m4.beam; if (b && !b.skB) { b.skB = 1; const t = G.byId[b.by]; if (t) skMis(G, t, 'hit') } } break;      // 药光没人挡：记在派去挡的人头上（一次药光只记一次）
+      case 'm4drain': case 'm4pounce': skLateMis(G); break;      // 被迷住的人没人拉、幻身没找到真身：记在正「没反应过来」的人头上
+    }
+  }
+}
+/* ---------- 换人 ---------- */
+/* 把场上一个电脑队友整个换成另一个人。s 是 botSheet 那样的一张表，可以多带：skill（水平）、gear（{look, eq} 一身装备）、soc（癸的模拟玩家序号）、il（装等，只给界面看）。
+   同一个单位对象：id、在 G.party 里的位置、HUD 的格子、G.tank / G.tanks / G.heals 里的引用都不变 */
+function crewSet(G, u, s) {
+  const C = CLS[s.cls];
+  Object.assign(u, { cls: s.cls, name: s.name, lv: s.lv, race: s.race || 'human', fac: s.fac || u.fac, gear: s.gear || null, r: C.r, spd: C.spd, hp: s.hpMax, hpMax: s.hpMax, armor: s.armor, crit: s.crit, pow: s.pow, thr: C.thr,
+    res: C.res ? (C.res.n === '怒气' ? 0 : C.res.max) : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen : 0, rageK: 1, sk: s.sk.slice(), mods: s.mods || {}, flags: s.flags || {}, pot: 0,
+    cds: {}, gcd: 0, cast: null, queue: null, buffs: [], shield: 0, stk: null, cp: 0, hot: 0, steady: 0, dash: null, swing: null, stun: 0, act: '', actT: 9, target: 0, ftarget: 0, chase: null, pick: 0,
+    dmg: 0, heal: 0, taken: 0, mis: null, skill: s.skill, skp: null, soc: s.soc, il: s.il, alive: true, deadT: 0 });
+  heroExtra(G, u, s); u.ai.goal = null; u.ai.dz = 0; u.ai.sk = null; u.ai.walkIn = null; u.ai.flee = null;
+  return u;
+}
+/* 入口：团本大地图以后可以在 G.door 写复活点 / 入口；没写就是场地南边正中 */
+function crewDoor(G) { if (G.door) return G.door; const B = G.bounds; return B.t === 'c' ? { x: 0, y: B.r - 36 } : { x: 0, y: B.h / 2 - 36 } }
+/* 新来的人从入口跑进来，跑到队伍边上（不在打的时候；打起来就直接上） */
+function crewEnter(G, u) {
+  const D = crewDoor(G); let cx = 0, cy = 0, n = 0; for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++ }
+  u.x = u.px = D.x; u.y = u.py = D.y; u.face = -PI / 2; clampB(G, u); u.px = u.x; u.py = u.y;
+  if (n) { const g = { x: cx / n + (u.id % 3 - 1) * 40, y: cy / n + 46, r: u.r }; clampB(G, g); u.ai.walkIn = { x: g.x, y: g.y } }
+  return u;
 }
 
 /* ================= 竞技场：一对一，对面是电脑控制的英雄 =================
@@ -3629,6 +3813,538 @@ function raidBosses(id) { const out = []; for (const S of DUNGEON[id].stages) if
 function raidFrom(ch, id) {
   const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch).done; if (!done.length) return 0;
   for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
+}
+
+/* ================= 活人感（一）：模拟玩家、世界频道、公会——数据和模拟（帮手「癸」，2026-12-15） =================
+   单机游戏：所有「别的玩家」都是这里按种子和真实日期算出来的（玩家知道），目的是让世界像有人在玩。
+   这一层不碰战斗内核、不碰页面（页面在 66_social.js），node 里能直接跑（test/social.js）：
+   - 名单 SAVE.soc.P：两三百人，名字、阵营、种族、职业、性格、作息、等级。按真实日期一天天往前推（socDays），刷新不会变脸。
+   - 在线 socOnline：按这个人的作息（下班党、夜猫子……）和今天上不上线算；有的人会连着几天不上。
+   - 频道：世界 SAVE.soc.log[阵营]（只听得见自己阵营的），公会 CH.guild.log。socTick 每秒跑一下：按在线人数和钟点冒消息，深夜少；
+     内容跟游戏里真的东西挂钩（DG_LIST / DUNGEON / DROP / QUEST / ZONES / MOB），以后加了副本、地图、装备自动会被聊到。
+   - 公会 CH.guild：玩家建；每天按日期推荐三五个人申请；成员自己退会、隔几天有人拉朋友进来；公会等级只给面子（会徽边框、主城挂旗）。
+   - 副本补位 socialParty(G)：电脑队友换成在线、等级合适的公会成员（再其次是世界频道里答应了的人），用他们的名字和行头。
+   时间都走 socNow()（= Date.now() + SOC.shift），调试时把 SOC.shift 往后拨几天就能看到成员涨级、新的申请。 */
+const SOC = { spoke: {}, recentT: [], shift: 0, q: [], lfg: null, run: null, gOn: null, recent: [], rnd: Math.random, nextW: 0, nextG: 0, tickT: 0, seen: { w: 0, g: 0 }, brag: '', pollT: 0 };
+const SOC_MAX = 320, SOC_N0 = 230, SOC_LOG = 90, SOC_CATCH = 120;
+const GUILD_LV = [0, 40, 160, 450, 1000, 1900];      // 公会等级：活跃度到这些数就升一级（只给面子：会徽边框、主城挂旗）
+/* —— 时间：本地日期的「第几天」、钟点 —— */
+const socNow = () => Date.now() + SOC.shift;
+function socDayN(t) { return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5) }
+function socHour(t) { const d = new Date(t); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600 }
+function socT(dn, h) { const g = dn * 864e5 + h * 3600e3; return g + new Date(g).getTimezoneOffset() * 6e4 }      // 第 dn 天的 h 点（本地时间）
+const socWeekend = dn => { const w = new Date(socT(dn, 12)).getDay(); return w === 0 || w === 6 };
+/* 按几个数算一个固定的随机数发生器：同一个人同一天永远一样 */
+function socR(...a) { let h = 0x811c9dc5; for (const v of a) { h = Math.imul(h ^ (v | 0), 0x01000193); h ^= h >>> 13 } return mkRng(h >>> 0) }
+const socPick = (a, R) => a[Math.floor((R || SOC.rnd)() * a.length)];
+/* 挑一句说法：最近说过的那几句先不挑（不然一会儿就有两个人说一模一样的话） */
+function socPickT(a, R) { let x = socPick(a, R); for (let k = 0; k < 5 && SOC.recentT.indexOf(x) >= 0; k++) x = socPick(a, R); SOC.recentT.push(x); if (SOC.recentT.length > 36) SOC.recentT.shift(); return x }
+const socShort = n => String(n).split(' · ').pop();
+
+/* ================= 名字：像真人起的游戏名，各种风格。全部原创，不用名人、不用别的作品里的角色名 ================= */
+const SOC_NAMES = ['醉卧听风', '浅笑安然', '墨染青衫', '一剑霜寒', '半盏清茶', '长街听雨', '南风知意', '烟雨江南', '落花无声', '孤城暮雪', '星河长明', '青衫白马', '山河远阔', '人间烟火', '剑指天涯', '竹影清风', '暮色苍茫', '一壶浊酒', '桃花渡', '北城以北', '南巷旧人', '枕边月光', '晚风拂柳', '雪落无痕', '江上清风', '青灯古卷', '听雨眠', '归燕', '白鹭洲', '风吹麦浪',
+  '奶妈不奶', '专业划水', '一刀一个', '法爷在此', '坦克不扛', '摸鱼大师', '打本必倒', '躺平小王', '别打我脸', '走位风骚', '回城吃饭', '挂机到天亮', 'roll点必输', '输出全靠吼', '治疗别跑', '红圈常客', '断读条专家', '只会平砍', '欧皇附体', '非酋本酋', '刷本到天亮', '自动战斗', '一直在读条', '仇恨稳如狗', '奶量感人', '药水大户',
+  '早睡早起', '奶茶三分糖', '今天不加班', '周末去钓鱼', '月薪三千', '退休老干部', '养猫的人', '不吃香菜', '减肥失败', '明天再学习', '打工人小李', '夜班保安', '下班就上线', '加班狗', '考研上岸了', '宝妈一枚', '外卖还没到', '楼下小卖部', '爱喝豆浆', '早餐吃啥', '起床困难户', '周一综合征', '想去看海', '晚安好梦',
+  '灬夜雨灬', '丶清欢', '丶浅浅', '灬星落灬', '丶南城', '丶微凉', '灬风铃灬', '丶旧梦', '丶七月', '灬无言灬', '丶小满', '灬墨痕灬',
+  'Kiko', 'Leo丶', 'Momo', 'Yuki', 'Lucky', 'Sunny灬', 'Coco', 'Bobo', 'Ace丶', 'Kevin', 'Tony7', 'Lily', 'Mia', 'Jack233', 'Ray丶', 'Zoe', 'Max', 'Sam_', 'Eric', 'Ivy丶', 'Nana', 'Tiger', 'Panda', 'Lemon'];
+const SOC_ADJ = ['迷路的', '发呆的', '会飞的', '不睡觉的', '爱吃鱼的', '认真的', '路过的', '摸鱼的', '快乐的', '倔强的', '安静的', '打盹的', '迟到的', '社恐的', '流浪的', '胖胖的', '暴躁的'];
+const SOC_NOUN = ['土豆', '小熊', '兔子', '咸鱼', '汤圆', '馒头', '企鹅', '狐狸', '菜鸟', '橘猫', '仓鼠', '饺子', '布丁', '蘑菇', '团子', '海豹', '柴犬', '刺猬'];
+const SOC_XIAO = ['鹿', '七', '满', '舟', '狼', '木', '雨', '白', '黑', '胖', '米', '葵', '豆', '安', '北', '南', '鱼', '桃'];
+const SOC_A = ['杰', '坤', '亮', '香', '宝', '强', '珍', '福', '明', '彪', '豪', '柚', '飞', '瑶', '晴'];
+const SOC_LAO = ['王', '李', '张', '陈', '刘', '周', '赵', '吴', '林', '何', '黄', '孙'];
+const SOC_DIE = ['糖糖', '果果', '豆豆', '乐乐', '朵朵', '毛毛', '球球', '闹闹', '嘟嘟', '苗苗', '圆圆', '点点'];
+function socName(R, used) {
+  for (let k = 0; k < 40; k++) {
+    const r = R(); let n;
+    if (r < .26) n = socPick(SOC_NAMES, R);
+    else if (r < .42) n = socPick(SOC_ADJ, R) + socPick(SOC_NOUN, R);
+    else if (r < .52) n = '小' + socPick(SOC_XIAO, R) + (R() < .3 ? socPick(['呀', '子', '儿', '丶', '酱'], R) : '');
+    else if (r < .6) n = '阿' + socPick(SOC_A, R) + (R() < .35 ? socPick(['哥', '姐', '丶', '同学', '666'], R) : '');
+    else if (r < .69) n = '老' + socPick(SOC_LAO, R) + socPick(['', '头', '哥', '叔', '666', '520', '88', '1998', '233', '大叔'], R);
+    else if (r < .78) n = socPick(SOC_DIE, R) + socPick(['', '酱', '呀', '丶', '喵', '_'], R);
+    else if (r < .88) n = socPick(SOC_NOUN, R) + socPick(['大王', '本尊', '同学', '不睡', '在线', '求带', '队长', '666', '丶'], R);
+    else n = socPick(['', '丶', '灬'], R) + socPick(['夜', '星', '风', '雪', '月', '云', '雨', '霜', '烟', '霞'], R) + socPick(['落', '归', '眠', '语', '尘', '影', '痕', '歌', '辞', '行'], R) + socPick(['', '丶', '灬'], R);
+    if (n.charAt(0) === '灬' && n.slice(-1) !== '灬' && R() < .6) n += '灬';
+    if (Array.from(n).length <= 6 && !used.has(n)) { used.add(n); return n }
+  }
+  const n = '路人' + used.size; used.add(n); return n;
+}
+/* 性格：话多、热心、爱晒、新人、老玩家、潜水、做买卖、爱吐槽、佛系。w 是说话的多少 */
+const SOC_PERS = [
+  { k: 'chat', n: '话多', w: 3.2, sig: ['有事说事 没事也说', '随时找我聊天', '今天也是话很多的一天', '聊天比打本快乐'] },
+  { k: 'help', n: '热心', w: 1.6, sig: ['新人有问题随便问', '带新人 不收钱', '打不过的本喊我', '有问必答'] },
+  { k: 'show', n: '爱晒', w: 1.6, sig: ['欧皇本皇', '装备是刷出来的', '今天又出货了', '晒图使我快乐'] },
+  { k: 'new', n: '新人', w: 1.4, sig: ['刚来 求带', '什么都不懂', '慢慢学', '萌新一枚'] },
+  { k: 'vet', n: '老玩家', w: 1.1, sig: ['打本找我', '副本熟练工', '开荒第一天就在', '老司机'] },
+  { k: 'lurk', n: '潜水', w: .15, sig: ['……', '不常说话', '路过', '潜水中'] },
+  { k: 'trade', n: '做买卖', w: 1, sig: ['收蓝装 出绿装', '买卖公道', '药水批发', '啥都收'] },
+  { k: 'moan', n: '爱吐槽', w: 1.4, sig: ['roll点从来没赢过', '这本太难了', '又被红圈炸了', '今天也很倒霉'] },
+  { k: 'chill', n: '佛系', w: .6, sig: ['随缘', '慢慢玩', '挂机就好', '开心就行'] },
+];
+const SOC_PW = [12, 12, 10, 10, 12, 18, 6, 10, 10];
+/* 作息：几点在线（可以超过 24 点，就是过了半夜）。weekend：周末的样子 */
+const SOC_SCHED = [
+  { k: 'eve', w: 34, win: [[19, 23.5]], we: [[14, 24.5]] },          // 下班党
+  { k: 'night', w: 16, win: [[21, 26.5]], we: [[20, 27.5]] },        // 夜猫子
+  { k: 'day', w: 13, win: [[9.5, 17]], we: [[10, 18]] },             // 白天有空的
+  { k: 'all', w: 9, win: [[10, 25]], we: [[9, 26]] },                // 肝帝
+  { k: 'lunch', w: 10, win: [[12, 13.6], [20.5, 23]], we: [[13, 23]] },      // 午休摸鱼 + 晚上
+  { k: 'morn', w: 8, win: [[6.5, 8.8], [21, 23]], we: [[8, 12], [21, 23.5]] },      // 早起的
+  { k: 'wknd', w: 6, win: [[21.5, 23]], we: [[10, 25]] },            // 周末党
+  { k: 'owl', w: 4, win: [[23, 29.5]], we: [[22, 30]] },             // 通宵的
+];
+const SOC_CLS_W = { warrior: 17, paladin: 14, hunter: 18, rogue: 17, priest: 15, mage: 19 };
+/* 别的公会（玩家建的公会以外）：名字、两个阵营各一套 */
+const SOC_GUILDS = {
+  seal: ['钟声骑士团', '晨星旅团', '铁砧工坊', '银叶林', '灰鸦', '北境守望', '微光', '风车小镇', '午夜茶会', '不打本只聊天'],
+  star: ['扶桑会', '青丘狐社', '夸父跑团', '山海行', '九日盟', '竹林茶馆', '逐日者', '白泽书院', '晚饭吃啥', '佛系挂机'],
+};
+function socWPick(ws, R) { let s = 0; for (const w of ws) s += w; let r = R() * s; for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r < 0) return i } return ws.length - 1 }
+/* ================= 水平（skill，0–1，1 最稳）和口碑 =================
+   大多数人偶尔犯错，少数经常犯错，极少数很稳；跟性格搭但不绝对：老玩家多半稳，新人、话多的、爱晒的多半手残。
+   内核按 skill 让他犯错（帮手「子」做）；这里只管名声：被踢过的口碑往下掉，频道里有人吐槽；很稳的有人抢着组。 */
+const SOC_SK_MEAN = { chat: .5, help: .68, show: .48, new: .36, vet: .76, lurk: .62, trade: .58, moan: .55, chill: .6 };
+function socSkill0(seed, i, pers) { const R = socR(seed, i, 515), k = SOC_PERS[pers].k, n = (R() + R() + R() - 1.5) * .28; return +clamp(SOC_SK_MEAN[k] + n, .05, .98).toFixed(2) }
+const socSkill = p => p.skill !== undefined ? p.skill : (p.skill = socSkill0(SAVE.soc.seed, p.i, p.p));
+/* 口碑：水平减去被踢的次数（玩家踢的算重一些） */
+const socRepV = p => socSkill(p) - .045 * Math.min(4, p.wk || 0) - .09 * Math.min(4, p.kick || 0);
+function socRep(p) { const v = socRepV(p); return v >= .86 ? '很稳' : v >= .6 ? '靠谱' : v >= .4 ? '偶尔失误' : '经常犯错' }
+const SOC_REP_COL = { '很稳': '#7fe08a', '靠谱': '#b8d890', '偶尔失误': '#c8bfa8', '经常犯错': '#e0806a' };
+/* 一个新的模拟玩家。lv0：一开始几级 */
+function socNew(W, i, d, lv0, used) {
+  const R = socR(W.seed, i, 977), f = i % 2 ? 'star' : 'seal', cl = Object.keys(SOC_CLS_W), c = cl[socWPick(cl.map(k => SOC_CLS_W[k]), R)], races = FAC[f].races;
+  let p = socWPick(SOC_PW, R); if (lv0 < 8 && R() < .25) p = 3; if (lv0 >= LV_CAP - 1 && p === 3) p = 4;
+  return { i, n: socName(R, used), f, r: races[Math.floor(R() * races.length)], c, p, s: socWPick(SOC_SCHED.map(s => s.w), R), k: +(.5 + R() * 1.1).toFixed(2), act: +(.42 + R() * .52).toFixed(2), j: d, L: lv0, g: 0, a: 0, ya: 0, w: 0, lo: d - 1, u: R() < .35 ? Math.floor(R() * 10) : -1, fk: 0, sg: Math.floor(R() * 4), skill: socSkill0(W.seed, i, p), kick: 0, wk: 0 };
+}
+/* 每天涨多少级（按 1 倍速的人算；k 是这个人肝不肝） */
+const socRate = L => L < 10 ? 2.6 : L < 20 ? 1.05 : L < 30 ? .7 : .45;
+/* ================= 世界：建、按日期往前推 ================= */
+function socWorld() {
+  if (typeof SAVE === 'undefined') return null;
+  if (SAVE.soc && SAVE.soc.v === 1) return SAVE.soc;
+  const now = socNow(), d = socDayN(now), seed = (now ^ 0x5bd1e995) >>> 0, W = { v: 1, seed, d0: d, d: d - 1, P: [], log: { seal: [], star: [] }, ev: [] }, used = new Set(), R = socR(seed, 1);
+  for (let i = 0; i < SOC_N0; i++) { const r = R(), lv = r < .26 ? 1 + Math.floor(R() * 9) : r < .66 ? 10 + Math.floor(R() * Math.max(1, LV_CAP - 10)) : LV_CAP; const p = socNew(W, i, d - 30 - Math.floor(R() * 30), lv, used); p.L = lv + (lv < LV_CAP ? R() * .9 : 0); p.lo = d - 1 - Math.floor(R() * R() * 6); p.a = R() < p.act ? 1 : 0; DG_LIST.forEach((id, k) => { if (lv >= DUNGEON[id].lv + 1) p.fk |= 1 << k }); W.P.push(p) }      /* 一开服就在的人：打过的副本算首杀过了，免得头两天公告刷屏 */
+  SAVE.soc = W; socDays(W, d); return W;
+}
+const socCap = () => LV_CAP;
+/* 把世界推到第 today 天：每个人收掉昨天涨的级，定今天上不上线、涨多少；有人到满级、首杀首领就排一条系统公告 */
+function socDays(W, today) {
+  if (W.d >= today) return; if (today - W.d > SOC_CATCH) W.d = today - SOC_CATCH;
+  const used = new Set(W.P.map(p => p.n));
+  for (let d = W.d + 1; d <= today; d++) {
+    const live = d === today;
+    for (const p of W.P) {
+      if (p.j > d) continue;
+      if (p.a) { p.L = Math.min(socCap(), p.L + p.g); p.lo = d - 1 } p.ya = p.a; p.g = 0;
+      const R = socR(W.seed, p.i, d);
+      if (p.w > 0) { p.w--; p.a = 0 } else if (R() < .035) { p.w = 1 + Math.floor(R() * 6); p.a = 0 } else p.a = R() < p.act + (socWeekend(d) ? .1 : 0) ? 1 : 0;
+      if (p.a && p.L < socCap()) p.g = socRate(p.L) * p.k * (.55 + R() * .9);
+      if (p.u < 0 && p.a && R() < .02) p.u = Math.floor(R() * 10); else if (p.u >= 0 && R() < .004) p.u = -1;      // 别的公会：有人加、有人退
+      if (p.a && p.L >= 8 && socSkill(p) < .5 && R() < (.5 - socSkill(p)) * .8) { p.wk = (p.wk || 0) + 1; if (d >= today - 1) { const win0 = socWin(W, p, d), w0 = win0[win0.length - 1]; socEv(W, d, today, { t: socT(d, w0[0] + (w0[1] - w0[0]) * (.2 + R() * .7)), k: 'kick', i: p.i, f: p.f }) } }      /* 手残的偶尔被别人踢 */
+      if (!p.a || !live && d < today - 1) continue;
+      /* 今天会到满级、会首杀哪个首领：算出几点，排进公告 */
+      const win = socWin(W, p, d), [s, e] = win[win.length - 1], cap = socCap();
+      if (p.L < cap && p.L + p.g >= cap) socEv(W, d, today, { t: socT(d, s + (e - s) * clamp((cap - p.L) / p.g, .05, 1)), k: 'cap', i: p.i, f: p.f, lv: cap });
+      DG_LIST.forEach((id, k) => { const D = DUNGEON[id]; if (!(p.fk >> k & 1) && p.L + p.g >= D.lv && R() < .5) { p.fk |= 1 << k; const st = D.stages.filter(x => x.boss), b = st[st.length - 1].boss; socEv(W, d, today, { t: socT(d, s + (e - s) * (.3 + R() * .65)), k: 'fk', i: p.i, f: p.f, b }) } });
+    }
+    if (d > W.d0 && W.P.length < SOC_MAX) { const R = socR(W.seed, d, 31), n = 2 + Math.floor(R() * 3); for (let k = 0; k < n && W.P.length < SOC_MAX; k++) W.P.push(socNew(W, W.P.length, d, 1, used)) }      // 每天有几个新人进来
+  }
+  W.d = today;
+}
+/* 公告：今天的排进 W.ev 等时间到了再出；之前的直接写进频道（带当时的时间） */
+function socEv(W, d, today, e) { if (d === today) W.ev.push(e); else if (d === today - 1 && e.k !== 'kick') socSys(W, e) }
+function socSys(W, e) { const p = W.P[e.i], g = p.u >= 0 ? '【' + SOC_GUILDS[p.f][p.u] + '】' : ''; socPush(W.log[p.f], { t: e.t, s: -2, x: e.k === 'cap' ? '恭喜 ' + g + p.n + ' 升到了 ' + e.lv + ' 级' : '恭喜 ' + g + p.n + ' 首次击败了 ' + socShort(MOB[e.b].n) }); if (e.t > socNow() - 90e3 && SOC.rnd() < .55) socFollow(W, p.f, 'w', e.k === 'cap' ? SOC_T.capR : SOC_T.fkR, { name: p.n, boss: socShort(MOB[e.b] ? MOB[e.b].n : '') }, 1 + Math.floor(SOC.rnd() * 2), p.i) }
+function socKickTalk(W, e) {
+  const R = SOC.rnd, p = W.P[e.i], now = socNow(), on = socOnlineList(W, p.f, now).filter(q => q.i !== p.i && SOC_PERS[q.p].k !== 'lurk'); if (!on.length) return;
+  const by = socPick(on, R), o = { name: p.n, cls: clsN(p.c, p.f), dg: socDgFor(Math.floor(p.L), R) || DG_LIST[0] }; socSay(W, p.f, by.i, socStyle(socFill(socPick(SOC_T.kickBy, R), by, W, o), by));
+  if (R() < .5) SOC.q.push({ t: now + (15 + R() * 40) * 1000, chn: 'w', f: p.f, s: p.i, x: () => socStyle(socPick(SOC_T.kickMe, R), p, 1) });
+  if (R() < .4) socFollow(W, p.f, 'w', SOC_T.kickR, o, 1, by.i, 8);
+}
+function socPush(log, m) { log.push(m); if (log.length > SOC_LOG) log.splice(0, log.length - SOC_LOG); log.sort((a, b) => a.t - b.t); return m }
+/* 这个人第 d 天几点到几点在线 */
+function socWin(W, p, d) { const S = SOC_SCHED[p.s], R = socR(W.seed, p.i, d, 7), base = socWeekend(d) ? S.we : S.win; return base.map(([s, e]) => { const a = s + (R() - .5) * 2, b = Math.max(a + .6, e + (R() - .5) * 2 - (R() < .25 ? (e - s) * .4 : 0)); return [a, b] }) }
+function socOnline(W, p, t) {
+  const d = socDayN(t), h = socHour(t); if (p.j > d) return false;
+  if (p.a && socWin(W, p, d).some(([s, e]) => h >= s && h < e)) return true;
+  if (p.ya && socWin(W, p, d - 1).some(([s, e]) => h + 24 >= s && h + 24 < e)) return true;
+  return false;
+}
+/* 现在几级：今天涨的级按他今天玩了多久一点点涨上去 */
+function socLv(W, p, t) {
+  if (!p.a || !p.g) return Math.floor(p.L); const d = socDayN(t), h = socHour(t), win = socWin(W, p, d); let tot = 0, done = 0;
+  for (const [s, e] of win) { tot += e - s; done += clamp(h - s, 0, e - s) } return Math.floor(Math.min(socCap(), p.L + p.g * (tot ? done / tot : 0)));
+}
+/* 上次上线：0 = 现在在线；否则是毫秒时间 */
+function socLast(W, p, t) {
+  if (socOnline(W, p, t)) return 0; const d = socDayN(t), h = socHour(t);
+  if (p.a) { const ends = socWin(W, p, d).filter(([s]) => s < h).map(([s, e]) => e); if (ends.length) return socT(d, Math.min(h, Math.max(...ends))) }
+  if (p.ya) { const w = socWin(W, p, d - 1); return socT(d - 1, w[w.length - 1][1]) }
+  return socT(Math.max(p.j, p.lo), 21 + (p.i % 3));
+}
+const socOnlineList = (W, f, t) => W.P.filter(p => p.f === f && socOnline(W, p, t));
+/* 一身装备、装等（按等级配，跟副本里补位时一个样） */
+function socEq(p, lv) { return typeof WEAR !== 'undefined' ? WEAR.botEq(p.c, lv, p.n, 0) : {} }
+function socIl(p, lv) { const eq = socEq(p, lv), a = Object.values(eq).filter(id => ITEM[id]).map(id => ITEM[id].il); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : lv }
+function socGuildOf(p) {      // 他在哪个公会：玩家的公会 > 别的公会 > 没有
+  for (const ch of SAVE.chars) if (ch.guild && ch.fac === p.f && ch.guild.mem.some(m => m.i === p.i)) return { me: ch === CH, n: ch.guild.n, ch };
+  return p.u >= 0 ? { me: false, n: SOC_GUILDS[p.f][p.u] } : null;
+}
+const socInMyGuilds = i => SAVE.chars.some(ch => ch.guild && ch.guild.mem.some(m => m.i === i));
+
+/* ================= 说的话：跟游戏里真的东西挂钩 =================
+   {dg} 副本名 {boss} 首领 {item} 装备 {quest} 任务 {area} 地方 {zone} 地图 {elite} 精英 {cls} 职业 {lv} 等级 {name} 别人 {city} 主城 {gname} 别的公会 {npc} 营地的人 */
+const SOC_T = {
+  hi: ['晚上好啊', '有人吗', '来了来了', '下班了 上线', '大家好', '今天人好多啊', '上线打卡', '我又来了', '晚上好各位', '刚吃完饭 上线'],
+  hiAm: ['早', '早上好', '早啊各位', '上班摸会鱼', '早起练级'],
+  hiNoon: ['中午好', '午休摸鱼', '吃完饭了 上来刷两把'],
+  hiR: ['晚上好', '有人', '来了', '嗨', '哈喽', '晚上好呀', '在的'],
+  late: ['困了 挂机睡觉', '明天还上班 再刷一把就睡', '吃宵夜去了', '这个点还有人啊', '睡不着 上来逛逛', '熬夜冠军报道', '再打一把就睡 真的'],
+  chat: ['这游戏挺上头的', '离线挂机一晚上升了一级 舒服', '挂机党来报道', '周末冲冲冲', '{city}今天好热闹', '{zone}风景还挺好看', '我的{cls}终于{lv}级了', '有没有一起练级的', '求个公会 每天在线', '打怪经验满了 去做任务了', '今天手好顺', '自动战斗真香', '有人玩{cls}吗 怎么样', '{area}那边好多人', '刚掉了一件绿装 比身上的还好', '今天运气不错', '{name} 你也在啊', '有没有{cls}来聊聊天赋', '一个人刷{zone}好无聊', '今晚就刷{dg}了', '有人玩{cls}吗 怎么样？', '{zone}哪里怪最多？'],
+  chatLow: ['刚开的号 有人带吗', '萌新求带', '这游戏怎么玩啊 刚来', '刚建的号 {lv}级了', '新人报到'],
+  chatQ: ['还行', '挺好玩的', '我玩的就是', '有', '+1', '看你喜欢', '{area}'],
+  chatR: ['哈哈', '+1', '是的', '哈哈哈', '我也是', '真的', '可以可以', '6', '确实', '同感', '笑死'],
+  lfg: ['{dg} 缺{need} 来的打1', '{dg}来人 缺{need}', '组{dg} 刷【{item}】 缺{need}', '{dg}四缺一 缺{one} 速来', '有{dg}的队吗 {mycls}{lv}级 会断读条', '{dg} 还差{k}个 来', '{dg}开车了 来{need}', '{dg} 来{need}就走', '{dg} 三缺二 来{need}'],
+  lfgR: ['1', '我来 {mycls}', '1 {mycls}{lv}级', '带我一个', '几个人了', '等我交个任务', '满了吗', '我{mycls} 要不'],
+  lfgGood: ['{name} 来{dg}不 就差你了', '{name}在吗 {dg}缺{one}', '@{name} {dg}走起 带你', '{name}来不来 你在就稳'],
+  lfgBad: ['{name}你先练练 下次带你', '{name}算了吧 上次团灭三次', '{name}……要不你换个本'],
+  kickBy: ['刚把{name}踢了 一直站红圈', '{name} 你能不能别站火里了', '{dg}又被坑了 踢了换人', '队里有个{cls}老踩红圈 踢了', '{name}打断一个都没断 踢了'],
+  kickMe: ['又被踢了 😭', '我就踩了一下红圈…', '踢我干嘛 我在学', '行吧 我再练练', '被踢了 心态崩了'],
+  kickR: ['哈哈哈', '+1 上次也这样', '别这样 新人多带带', '红圈要躲啊', '惨'],
+  gKickR: ['他今天手感不好', '确实老踩红圈', '下次注意点吧', '老大别生气', '哈哈 可怜'],
+  gKickMe: ['我的锅 😭', '对不起老大 我回去练练', '行吧…', '下次一定不踩红圈'],
+  hype: ['{dg}要{min}级才能进 等不及了', '听说{dg}的{boss}{h}', '满级了没事干 就等{dg}了', '{dg}出的【{item}】看着好帅', '谁知道{dg}好打吗', '{dg}的{boss}听说很难'],
+  hypeR: ['真的假的', '期待', '+1', '我也在等', '先把装备刷好', '等等党'],
+  lfgDone: ['满了 谢谢', '人齐了 出发', '还差个奶！！', '还差一个 再来个输出', '满了满了'],
+  show: ['{boss}终于掉【{item}】了 刷了{n}趟', '【{item}】到手 哈哈哈哈', 'roll了{r}点 拿下【{item}】', '【{item}】 毕业了兄弟们', '出了【{item}】 但是我用不了😭', '今天手气爆棚 一晚上两件蓝', '{dg}一把出了【{item}】', '终于凑齐一身蓝了'],
+  showR: ['恭喜', '欧皇', '羡慕', '我刷了二十趟都没见过', '恭喜恭喜', '6', '大佬带带', '眼红了', '恭喜 下次轮到我', '这运气'],
+  trade: ['出【{item}】 {price}金 要的喊', '收【{item}】 价格好说', '便宜出几件绿装', '收药水 {p}金一瓶 有的来', '有人出【{item}】吗', '出一堆绿装 便宜卖'],
+  tradeR: ['多少', '{price}出不', '还在吗', '我要了', '贵了'],
+  ask: [['{quest}这个任务在哪做啊', 'quest'], ['{elite}在哪刷', 'elite'], ['{dg}几级能进', 'dgLv'], ['{dg}门在哪', 'dgGate'], ['{cls}点哪系天赋好', 'tal'], ['药水在哪买', 'pot'], ['10级以后去哪练', 'zone2'], ['自动战斗怎么开', 'auto'], ['为啥打怪经验变少了', 'thin'], ['怎么换装备啊', 'equip'], ['技能怎么换', 'skill'], ['竞技场几级能打', 'arena'], ['【{item}】哪个本出的', 'item'], ['{boss}怎么打 有啥技巧', 'mech']],
+  askHelp: ['帮顶', '不知道 帮顶', '我也想知道'],
+  thanks: ['谢谢大佬', '懂了 谢谢', '感谢🙏', '好的 谢谢', '哦哦 谢了', '原来如此'],
+  moan: [['{zone}的{mob}好多 走两步就被围', ['是的', '拉一只打一只', '+1', '{mob}确实多']], ['打怪经验又满了 只能做任务', ['+1', '我也是', '明天再刷']], ['roll点又输了 今天什么运气', ['哈哈哈', '我也是', '习惯就好', '惨']], ['{elite}打了三次没打过', ['叫人一起打', '升两级再去', '我也是']], ['竞技场遇到个{cls} 打不过', ['{cls}是猛', '哈哈哈', '多打几把就会了']], ['药水又喝光了', ['主城商人买', '哈哈']], ['又倒了 红圈根本看不见', ['红圈要提前走', '+1', '惨']], ['刷了一晚上 一件蓝都没出', ['多刷几次就出了', '我也是', '惨', '非酋+1']]],
+  moanR: ['+1', '我也是', '哈哈哈', '习惯就好', '惨', '同感'],
+  recruit: ['【{gname}】收人 {lv}级以上 每晚开{dg} 来的打1', '{gname}收人 新手也要 带升级', '【{gname}】招治疗和坦克 有意的回1', '{gname}缺人 在线就行 不强制'],
+  recruitR: ['1', '我能来吗', '1 {mycls}{lv}级'],
+  capR: ['恭喜满级', '恭喜', '大佬', '可以去打{dg}了', '恭喜恭喜', '这么快'],
+  fkR: ['恭喜', '大佬带带', '{boss}好打吗', '牛', '666', '恭喜首杀'],
+  arenaR: ['6', '竞技场大佬', '这么猛', '别打我', '厉害'],
+  // 公会频道
+  gHi: ['晚上好', '来了', '大家好', '上线打卡', '老大在吗', '我来了', '晚上好啊 有人打本吗'],
+  gHiR: ['晚上好 {name}', '来啦', '嗨', '晚上好', '{name}来了'],
+  gChat: ['{name2} 晚上打{dg}不', '@{name2} 来{dg} 缺你一个', '老大今晚开本吗', '我刚升{lv}了', '{zone}的任务做完了 有人一起吗', '今天挂机升了一级', '谁有空 带我打{dg}', '咱们会人越来越多了', '我那件【{item}】还没出 心累', '今晚谁上 一起刷{dg}', '{name2}你天赋怎么点的', '有人会打{boss}吗 我总倒', '明天加班 今天早点下', '会里有没有{cls} 一起研究下'],
+  gChatR: ['来', '等我十分钟', '+1', '我也去', '好', '在做任务 一会', '我点的{tree}系', '我可以', '哈哈 带你'],
+  gWelcome: ['欢迎', '欢迎欢迎', '欢迎新人', '欢迎 有事说话', '👏欢迎'],
+  gBye: ['啊 走了', '拜拜', '有空回来玩', '怎么走了'],
+  gLvUp: ['恭喜老大升{lv}级', '老大升级了', '老大{lv}了 带带我'],
+  gLoot: ['恭喜老大出【{item}】', '老大欧皇', '【{item}】 羡慕'],
+  gFk: ['老大牛啊 {boss}也过了', '老大带我打{boss}', '{boss}过了？厉害'],
+  gCap: ['老大满级了！', '恭喜老大满级', '老大满级了 带飞'],
+  gRunWin: ['谢老大带', '{dg}通了 舒服', '下次还叫我', '好车', '这趟顺', '老大稳'],
+  gRunLose: ['又没roll到 😭', '这把啥也没出', '我又是陪跑的', '下次一定'],
+  gRunGot: ['拿到【{item}】了 谢谢大家', '【{item}】 终于有了', '哈哈 【{item}】是我的了'],
+  gRunMech: ['{boss}那下我的锅', '刚才红圈没躲开 抱歉', '{boss}的机制还是不熟'],
+};
+/* 首领的机制：问、答、吐槽（用游戏里真的机制名字）。新首领没写的，走后面的通用说法 */
+const SOC_MECH = {      /* qa：[问, 答, 关键词]（玩家问的话里有这个词就用这一条答） */
+  badger: { qa: [['朱厌打不动怎么回事', '先把狌狌杀了 猩猩活着它只挨四成伤害', '打不动|猩猩|狌狌'], ['朱厌追人的时候咋办', '被盯的绕着跑 它这时候多挨三成 输出猛打', '追|盯']], c: ['朱厌追猎追着我跑了半天😂', '朱厌那几只猩猩先杀啊 不然打不动', '被朱厌盯上直接跑 别回头'] },
+  tusk: { qa: [['诸怀冲撞怎么躲', '躲柱子后面 让它撞柱子 能晕5秒', '冲撞|撞|柱'], ['诸怀那个金圈是干嘛的', '金圈要站进去分摊 人越多越疼得少', '金圈|震地|圈']], c: ['诸怀冲撞又把我撞飞了', '震地那个金圈没人站 全队掉半血', '柱子都撞碎了还没打死'] },
+  golem: { qa: [['巨像那个水晶要怎么弄', '亮的水晶每块站2秒就灭了', '水晶|充能'], ['巨像光束往哪边跑', '跟着光跑 赶在光前面', '光束|光'], ['巨像血太厚了', '裂片打完核心会露出来 那时候全力输出', '裂片|核心|血']], c: ['巨像的水晶又没人踩 炸了', '光束转的时候跑反了 直接没了', '巨像终于倒了 手都酸了'] },
+  bifang: { qa: [['焚天怎么躲啊', '读条的时候躲石柱后面 柱子挡着就没事', '焚天|柱'], ['火引是啥意思', '被点了火引就带着火往没人的地方跑', '火引|点名']], c: ['焚天又没躲柱子 九成血没了', '被点火引还往人堆里跑 全炸了😅', '毕方叫得我头疼'] },
+  qinpi: { qa: [['钦䲹和鼓怎么打', '两只要差不多一起死 先倒的那只10秒内另一只也得倒', '怎么打|一起|同命'], ['为啥打死了又站起来', '同命 一只倒了10秒内另一只也要倒 不然都站起来', '站起来|复活'], ['钦䲹那个护羽打不动', '打没披护羽的那只 每13秒换一次', '护羽|打不动|换羽']], c: ['钦䲹倒了鼓没倒 又站起来了 心态崩了', '披着护羽的那只打不动 别打它', '双禽崖打了四十分钟'] },
+  jiuying: { qa: [['九婴的火婴怎么处理', '把火婴引到九婴旁边再打爆 能炸掉它的水幕', '火婴|水幕'], ['九首连啼要断几次', '三声都要断 漏一声全队掉血', '连啼|断'], ['水火分界站哪边', '看地上 亮的那边要烧 站另一边', '分界|站哪|烧']], c: ['九婴连啼谁没断 全队掉血', '水火分界站错边了 烧死', '火婴撞脸了 三成血没了', '九婴终于倒了 打了一晚上'] },
+};
+SOC_MECH.gu = SOC_MECH.qinpi;
+/* 黑水玄宫（辛，26 级，24 级能进；机制在 23_mech4.js）。h：没到等级的人「听说」它怎么样 */
+SOC_MECH.gudiao = { h: '叫起来跟小孩哭一样 还会把人叼走', qa: [['蛊雕叼人怎么办', '全队一起打它 打够血它就松口', '叼|掠食|抓'], ['蛊雕满地的羽刺咋躲', '看地上插的羽毛 别踩 绕着走', '羽|刺|角羽']], c: ['被蛊雕叼走了 队友半天打不下来😭', '角羽插了一地 根本没地方站', '蛊雕叫起来跟小孩哭似的'] };
+SOC_MECH.jiuweihu = { h: '会分出四只 只有脚下带九点狐火的是真的', qa: [['九尾狐分身哪个是真的', '脚下有九点狐火的是真身 别打幻象', '分身|幻|真'], ['九尾狐媚眼怎么办', '它读条就断 没断掉就去把被迷的人拉住', '媚|迷|魅']], c: ['九尾狐分出四只 打了半天打的是幻象', '媚眼没断 治疗被迷了 全倒', '狐火看不清啊'] };
+SOC_MECH.yayu = { h: '有巫像给它灌不死药 要站药光里挡着', qa: [['猰貐一直回血怎么回事', '巫像在给它灌不死药 站到药光里挡住', '回血|不死药|药'], ['桎梏锁住了咋办', '两个人赶紧往反方向拉开', '桎梏|锁|链'], ['猰貐钻水里了', '会从某个人脚下冒出来 看到水花就躲', '潜|钻|水']], c: ['猰貐的不死药没人挡 又满血了', '被桎梏锁一起 队友往我这边跑😅', '潜渊从我脚下冒出来 直接没了'] };
+const SOC_MECH0 = { qa: [['{boss}有啥技巧吗', '看屏幕中间的大字 让你干嘛就干嘛', ''], ['{boss}怎么打', '别站红圈里 打断别漏', '']], c: ['{boss}好难', '{boss}那几下根本躲不开', '{boss}打了一晚上'] };
+const socMechA = (M, x, strict) => { const hit = x && M.qa.find(q => q[2] && new RegExp(q[2]).test(x)); return hit ? [hit[1]] : strict ? null : [socPick(M.qa)[1]] };      /* strict：吐槽里没提到哪个机制就不硬给建议 */
+const SOC_EMO = ['😂', '🤣', '😭', '😅', '👍', '🙏', '😎', '🤔', '💪', '😴'], SOC_KAO = ['hhh', '233', 'orz', 'QAQ', '=。=', 'QwQ', '哈哈哈哈'];
+
+/* —— 挑游戏里真的东西 —— */
+function socDgs(lv) { return DG_LIST.filter(id => DUNGEON[id] && lv >= (DUNGEON[id].min || DUNGEON[id].lv)) }
+function socDgFor(lv, R) { const a = socDgs(lv); if (!a.length) return ''; return R() < .7 ? a[a.length - 1] : socPick(a, R) }
+/* 等级上限还不够进的副本（满级的人在频道里盼着；上限开高以后自然就去打了） */
+function socUpcoming() { return DG_LIST.filter(id => DUNGEON[id] && (DUNGEON[id].min || DUNGEON[id].lv) > socCap() && (DUNGEON[id].min || DUNGEON[id].lv) <= socCap() + 12) }
+function socBosses(id) { return DUNGEON[id] ? DUNGEON[id].stages.filter(s => s.boss).map(s => s.boss) : [] }
+function socItemOf(boss, R) { const t = DROP[boss]; return t && t.length ? socPick(t, R).n : '' }
+function socBossName(b) { if (!MOB[b]) return ''; for (const id of DG_LIST) for (const s of DUNGEON[id].stages) if (s.boss === b && s.bn) return s.bn.replace(/与.*$/, ''); return socShort(MOB[b].n) }
+function socDgOfBoss(b) { return DG_LIST.find(id => socBosses(id).indexOf(b) >= 0) || '' }
+function socZoneFor(lv) { const zs = Object.keys(ZONES).filter(z => ZONES[z].lv[0] <= lv); return zs.length ? zs[zs.length - 1] : Object.keys(ZONES)[0] }
+const SOC_DIR = ['东', '东南', '南', '西南', '西', '西北', '北', '东北'];
+function socDir(dx, dy) { const a = Math.atan2(dy, dx); return SOC_DIR[(Math.round(a / (Math.PI / 4)) + 8) % 8] }
+/* 任务在哪：任务的 at 对上地图的区域、精英、地标、副本门 */
+function socQuestPlace(Q, f) {
+  const Z = ZONES[qZone(Q)], at = Q.obj.at, cp = Z.camp[f]; if (!at) return null; let x, y, n;
+  if (at === 'gate' && Z.gate) { [x, y] = Z.gate; n = Z.gateN || '遗迹的门' } else if (Z.spots && Z.spots[at]) { [x, y] = Z.spots[at]; n = (Z.spotN || {})[at] || '' }
+  else { const e = Z.elites.find(e => e.mob === at); if (e) { x = e.x; y = e.y; const A = Z.areas.slice().sort((a, b) => len2(a.x - x, a.y - y) - len2(b.x - x, b.y - y))[0]; n = A ? A.n : '' } else { const A = Z.areas.find(A => A.id === at || A.id.indexOf(at) === 0); if (A) { x = A.x; y = A.y; n = A.n } } }
+  if (x === undefined) return null; return { n, dir: socDir(x - cp[0], y - cp[1]), zone: Z.n };
+}
+function socQuestFor(lv, R) { const a = QUEST.filter(Q => Q.obj.k !== 'talk' && Q.lv <= lv + 1 && Q.lv >= lv - 3); return a.length ? socPick(a, R) : null }
+function socEliteFor(lv, R) { const z = ZONES[socZoneFor(lv)]; return z.elites.length ? socPick(z.elites, R).mob : '' }
+function socMobFor(lv, R) { const z = ZONES[socZoneFor(lv)], A = z.areas.filter(a => a.lv[0] <= lv + 1); const a = A.length ? socPick(A, R) : z.areas[0]; return { mob: socShort(MOB[socPick(a.mobs, R)].n), area: a.n, zone: z.n } }
+/* 填空：按说话的人（等级、阵营）挑真的副本、首领、装备、任务…… */
+function socFill(x, p, W, o) {
+  let dg = o && o.dg; if (dg && !DUNGEON[dg]) dg = DG_LIST.find(id => DUNGEON[id].n === dg) || '';      /* o.dg 是副本的键 */
+  const R = SOC.rnd, lv = p ? socLv(W, p, socNow()) : (CH ? CH.lv : 10), f = p ? p.f : CH.fac;
+  dg = dg || socDgFor(lv, R) || DG_LIST[0]; const bs = socBosses(dg), boss = (o && o.bossId) || socPick(bs, R), m = socMobFor(lv, R);
+  const c = { dg: DUNGEON[dg].n, boss: (o && o.boss) || socBossName(boss), item: (o && o.item) || socItemOf(boss, R) || socItemOf(bs[bs.length - 1], R), lv, mycls: clsN(p ? p.c : CH.cls, f), cls: clsN(socPick(CLS_LIST, R), f), n: 2 + Math.floor(R() * 14), k: 1 + Math.floor(R() * 3), r: 60 + Math.floor(R() * 40), price: 5 * (4 + Math.floor(R() * 30)), p: 6 + Math.floor(R() * 5),
+    zone: m.zone, area: m.area, mob: m.mob, city: FAC[f].city, gname: socPick(SOC_GUILDS[f], R), need: socPick(['个T', '个奶', 'T和奶', '两个输出', '个' + clsN(socPick(CLS_LIST, R), f), '个能断读条的'], R), one: socPick(['个T', '个奶', '个输出', '个' + clsN(socPick(CLS_LIST, R), f)], R), name: '', name2: '', tree: '' };
+  const qq = socQuestFor(lv, R); c.quest = qq ? qq.n : '报到'; c.elite = socShort(MOB[socEliteFor(lv, R)] ? MOB[socEliteFor(lv, R)].n : '灰鬃');
+  if (o) for (const k in o) if (o[k] !== undefined && typeof o[k] !== 'object' && k !== 'dg') c[k] = o[k];
+  return x.replace(/\{(\w+)\}/g, (s, k) => c[k] !== undefined && c[k] !== '' ? c[k] : s);
+}
+/* 口气：按性格加点尾巴，偶尔打错字、换成口语 */
+function socStyle(x, p, rep) {      /* rep：接话，少加尾巴 */
+  const R = SOC.rnd, k = p && !rep ? SOC_PERS[p.p].k : '';
+  if (R() < .06) x = x.replace('在', '再'); else if (R() < .04) x = x.replace('的', '得');
+  if (R() < .25) x = x.replace('什么', '啥').replace('怎么', '咋');
+  if (R() < .05) x = x.replace('没有', '木有');
+  if (k === 'chat' && R() < .35) x += socPick(['哈哈哈', '～', '！', '哈哈', '嘿嘿'], R);
+  else if (k === 'new' && /[吗啊呢]$|怎|哪|几/.test(x) && R() < .5) x += socPick(['？', '？？', ' 求解', '…'], R);
+  else if (k === 'moan' && R() < .3) x += socPick(['…', ' 无语', ' 😅', ' 唉'], R);
+  else if (k === 'show' && R() < .3) x += socPick([' 😎', '！！', ' 哈哈'], R);
+  else if (/[\u{1F300}-\u{1FAFF}]/u.test(x)) { } else if (R() < .08) x += ' ' + socPick(/[吗啊呢么？?]$|怎|哪|几|啥/.test(x) ? ['🤔', '🙏', '😅'] : SOC_EMO, R); else if (R() < .05) x += ' ' + socPick(SOC_KAO, R);
+  return x;
+}
+
+/* ================= 说一句：写进频道 ================= */
+/* 世界频道：f 阵营；s 说话的人（模拟玩家的序号，-1 是玩家，-2 是系统） */
+function socSay(W, f, s, x, t) { const m = socPush(W.log[f], { t: t || socNow(), s, x }); if (s >= 0) SOC.spoke[s] = m.t; SOC.recent.push(x); if (SOC.recent.length > 40) SOC.recent.shift(); return m }
+function socGSay(g, s, x, t) { if (!g.log) g.log = []; return socPush(g.log, { t: t || socNow(), s, x }) }
+/* 过几秒有人接话：k 是一张说法表，n 个人，排进 SOC.q */
+function socFollow(W, f, chn, list, o, n, not, d0, pool) {
+  const R = SOC.rnd, now = socNow(), got = []; let cand = pool || (chn === 'g' ? socGuildOnline(W) : socOnlineList(W, f, now)); cand = cand.filter(p => p.i !== not && (pool || SOC_PERS[p.p].k !== 'lurk'));
+  for (let k = 0; k < n && cand.length; k++) {
+    const p = cand.splice(Math.floor(R() * cand.length), 1)[0], at = now + ((d0 || 3) + R() * 22 + k * (4 + R() * 12)) * 1000;
+    SOC.q.push({ t: at, chn, f, s: p.i, x: () => socStyle(socFill(socPick(list, R), p, W, o), p, 1) }); got.push({ p, t: at });
+  }
+  return got;
+}
+/* 世界频道冒一句：挑一个在线的人，按他的性格挑话题 */
+function socStarter(W, f) {
+  const R = SOC.rnd, now = socNow(), on0 = socOnlineList(W, f, now), on = on0.filter(p => !(SOC.spoke[p.i] > now - 100e3)); if (!on.length) return;      /* 刚说过话的人先歇一会，免得一个人刷屏 */
+  const p = on[socWPick(on.map(p => SOC_PERS[p.p].w), R)], k = SOC_PERS[p.p].k, h = socHour(now), lv = socLv(W, p, now);
+  const w = { hi: 1.2, chat: 2.2, lfg: lv >= 8 ? 2.4 : 0, show: lv >= 9 ? .9 : 0, trade: .5, ask: 1.4, moan: 1.1, mech: lv >= 9 ? 1 : 0, recruit: p.u >= 0 ? .5 : 0, late: h >= 23 || h < 4 ? 1.5 : 0, hype: lv >= socCap() - 1 && socUpcoming().length ? .7 : 0 };
+  if (k === 'chat') { w.chat *= 2; w.hi *= 1.5 } else if (k === 'help') w.mech *= 1.6; else if (k === 'show') w.show *= 4; else if (k === 'new') { w.ask *= 3.5; w.lfg *= .5 } else if (k === 'vet') { w.lfg *= 1.6; w.mech *= 2 } else if (k === 'trade') w.trade *= 8; else if (k === 'moan') w.moan *= 3;
+  const keys = Object.keys(w), topic = keys[socWPick(keys.map(x => w[x]), R)];
+  let x = '', o = {};
+  const say = (s, follow) => { for (let tries = 0; tries < 4 && SOC.recent.indexOf(s) >= 0; tries++) s = socStyle(socFill(follow, p, W, o), p); socSay(W, f, p.i, s) };
+  if (topic === 'hi') { const L = h < 10 && h >= 5 ? SOC_T.hiAm : h >= 11 && h < 14 ? SOC_T.hiNoon : SOC_T.hi, t = socPickT(L, R); say(socStyle(t, p), t); if (R() < .5) socFollow(W, f, 'w', SOC_T.hiR, {}, 1 + Math.floor(R() * 2), p.i) }
+  else if (topic === 'late') { const t = socPickT(SOC_T.late, R); say(socStyle(t, p), t); if (R() < .35) socFollow(W, f, 'w', ['早点睡', '晚安', '我也困了', '哈哈 熬着'], {}, 1, p.i) }
+  else if (topic === 'chat') { o.name = socPick(on0.filter(q => q !== p), R).n; const t = socPickT(lv < 7 && R() < .5 ? SOC_T.chatLow : SOC_T.chat, R), q = /[吗？]$/.test(t); say(socStyle(socFill(t, p, W, o), p), t); if (R() < (q ? .7 : .4)) socFollow(W, f, 'w', q ? SOC_T.chatQ : SOC_T.chatR, {}, 1, p.i) }
+  else if (topic === 'lfg') {
+    o.dg = socDgFor(lv, R); if (!o.dg) return;
+    const good = on0.filter(q => q.i !== p.i && socRep(q) === '很稳' && socLv(W, q, now) >= (DUNGEON[o.dg].min || 1));
+    if (good.length && R() < .2) { const q = socPick(good, R); o.name = q.n; const t = socPickT(SOC_T.lfgGood, R); say(socStyle(socFill(t, p, W, o), p), t); SOC.q.push({ t: now + (8 + R() * 20) * 1000, chn: 'w', f, s: q.i, x: () => socStyle(socPick(['来', '等我五分钟', '好嘞', '马上', '来了来了'], R), q, 1) }); if (R() < .5) socFollow(W, f, 'w', ['{name}在就稳了', '带我一个 跟大腿', '我也想跟{name}的车'], o, 1, p.i); return } const t = socPickT(SOC_T.lfg, R); say(socStyle(socFill(t, p, W, o), p), t);
+    const fit = on0.filter(q => q.i !== p.i && socLv(W, q, now) >= (DUNGEON[o.dg].min || 1)); if (fit.length && R() < .8) { const got = socFollow(W, f, 'w', SOC_T.lfgR, o, 1 + Math.floor(R() * 3), p.i, 5, fit.slice()), bad = got.find(x => socRep(x.p) === '经常犯错'); if (bad && R() < .4) SOC.q.push({ t: bad.t + (6 + R() * 10) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgBad, R).replace('{name}', bad.p.n), p, 1) }); if (R() < .6) SOC.q.push({ t: now + (50 + R() * 80) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgDone, R), p) }) }
+  }
+  else if (topic === 'show') { const dg = socDgFor(lv, R), bs = socBosses(dg), b = socPick(bs, R); o = { dg, bossId: b, boss: socBossName(b), item: socItemOf(b, R) }; if (!o.item) return; const t = socPickT(SOC_T.show, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .75) socFollow(W, f, 'w', SOC_T.showR, o, 1 + Math.floor(R() * 3), p.i) }
+  else if (topic === 'trade') { const t = socPickT(SOC_T.trade, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .25) socFollow(W, f, 'w', SOC_T.tradeR, o, 1, p.i) }
+  else if (topic === 'moan') { const [t, rs] = socPickT(SOC_T.moan, R); o.mob = socMobFor(lv, R).mob; say(socStyle(socFill(t, p, W, o), p), t); if (R() < .45) socFollow(W, f, 'w', rs, o, 1, p.i) }
+  else if (topic === 'mech') { const dg = socDgFor(lv, R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o = { dg, bossId: b, boss: socBossName(b) }; const t = socPickT(M.c, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', (R() < .55 && socMechA(M, t, 1)) || SOC_T.moanR, o, 1, p.i) }
+  else if (topic === 'recruit') { o.gname = SOC_GUILDS[f][p.u]; const t = socPickT(SOC_T.recruit, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .35) socFollow(W, f, 'w', SOC_T.recruitR, o, 1, p.i) }
+  else if (topic === 'ask') socAsk(W, f, p, on);
+  else if (topic === 'hype') { const dg = socPick(socUpcoming(), R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || {}; o = { dg, min: DUNGEON[dg].min || DUNGEON[dg].lv, bossId: b, boss: socBossName(b), item: socItemOf(b, R), h: M.h || '很难打' }; const t = socPickT(SOC_T.hype, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', SOC_T.hypeR, o, 1, p.i) }
+}
+/* 新人提问、老手回答（答案按游戏里真的数据算，问不到点子上就没人理） */
+function socAsk(W, f, p, on) {
+  const R = SOC.rnd, [t, kind] = socPickT(SOC_T.ask, R), lv = socLv(W, p, socNow()); let o = {}, ans = null;
+  if (kind === 'quest') { const Q = socQuestFor(lv, R), pl = Q && socQuestPlace(Q, f); if (!pl) return; o.quest = Q.n; const n = NPC[f].find(x => x.id === Q.npc); ans = [pl.n ? pl.n + '那边' : '营地往' + pl.dir + '走', '出营地往' + pl.dir + '走 ' + (pl.n || ''), (n ? '找' + n.n.split(' ').pop() + '接 ' : '') + '然后去' + (pl.n || pl.dir + '边'), '在' + pl.zone + ' 往' + pl.dir] }
+  else if (kind === 'elite') { const e = socEliteFor(lv, R), z = ZONES[socZoneFor(lv)], E = z.elites.find(x => x.mob === e); if (!E) return; o.elite = socShort(MOB[e].n); const A = z.areas.slice().sort((a, b) => len2(a.x - E.x, a.y - E.y) - len2(b.x - E.x, b.y - E.y))[0]; ans = [A.n + '那块 两分半刷一次', '在' + A.n + ' 小地图点开能看到精英', A.n + ' 打不过叫人', '小地图点一下 红色那个就是'] }
+  else if (kind === 'dgLv' || kind === 'dgGate') { const dg = socPick(DG_LIST, R), D = DUNGEON[dg]; o.dg = dg; ans = kind === 'dgLv' ? [(D.min || D.lv) + '级能进 建议' + D.lv + '级', D.lv + '级去 ' + (D.min || D.lv) + '级也能进 就是难打', (D.min || D.lv) + '级'] : ['主城点副本就能选', '回城 点副本 选' + D.n, '主城里那个副本的牌子']; }
+  else if (kind === 'tal') { const c = socPick(CLS_LIST, R); o.cls = clsN(c, f); const T = TREE[c]; ans = [T[0].n + '系 打本好用', '看你干啥 刷怪点' + T[1].n + ' 打本点' + T[0].n, '我点的' + socPick(T, R).n + ' 还行', T[2].n + '系也不错 看手法']; }
+  else if (kind === 'pot') { const n = NPC[f].find(x => x.id === 'shop'); ans = ['营地' + (n ? n.n.split(' ')[0] : '') + '那买', '主城商人', '营地里卖药的', '主城商人那 ' + POT_PRICE + '金一瓶'] }
+  else if (kind === 'zone2') { const zs = Object.keys(ZONES); if (zs.length < 2) return; const z = ZONES[zs[1]]; ans = ['回城 出城选' + z.n, z.n + ' ' + z.lv[0] + '到' + z.lv[1] + '级', '出城的时候选' + z.n] }
+  else if (kind === 'auto') ans = ['右下角 自动 那个圈', '右下角自动 按R也行', '点右下角那个自动'];
+  else if (kind === 'thin') ans = ['每天打怪经验有上限 做任务不限', '打怪经验满了 去做任务', '每天有足额经验 超了只给一成'];
+  else if (kind === 'equip') ans = ['背包里点那件 再点装备', '背包里有个 换上更好的', '带箭头的就是比身上好的'];
+  else if (kind === 'skill') ans = ['技能页点没带上的 换上去', '技能页里换', '天赋学到的技能在技能页换上'];
+  else if (kind === 'arena') { if (typeof ARENA === 'undefined') return; ans = [ARENA.minLv + '级', ARENA.minLv + '级就能打 主城点竞技场', '主城竞技场 ' + ARENA.minLv + '级'] }
+  else if (kind === 'item') { const dg = socDgFor(Math.max(lv, 10), R) || DG_LIST[0], b = socPick(socBosses(dg), R), it = socItemOf(b, R); if (!it) return; o.item = it; ans = [socBossName(b) + '掉的', DUNGEON[dg].n + ' ' + socBossName(b), socBossName(b) + ' ' + DUNGEON[dg].n + '的']; }
+  else if (kind === 'mech') { const dg = socDgFor(Math.max(lv, 10), R) || DG_LIST[0], b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o.boss = socBossName(b); o.bossId = b; o.dg = dg; const qa = socPick(M.qa, R); socSay(W, f, p.i, socStyle(socFill(qa[0], p, W, o), p)); socAnswer(W, f, p, on, [qa[1]], o); return }
+  if (!ans) return; socSay(W, f, p.i, socStyle(socFill(t, p, W, o), p)); socAnswer(W, f, p, on, ans, o);
+}
+function socAnswer(W, f, p, on, ans, o) {
+  const R = SOC.rnd, now = socNow(), helpers = on.filter(q => q.i !== p.i && ['help', 'vet', 'chat'].indexOf(SOC_PERS[q.p].k) >= 0);
+  if (R() < .22 || !helpers.length) { if (R() < .3) socFollow(W, f, 'w', SOC_T.askHelp, o, 1, p.i); return }      // 有时候没人理
+  const h = socPick(helpers, R), at = now + (6 + R() * 25) * 1000; SOC.q.push({ t: at, chn: 'w', f, s: h.i, x: () => socStyle(socFill(socPick(ans, R), h, W, o), h) });
+  if (R() < .6) SOC.q.push({ t: at + (5 + R() * 15) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.thanks, R), p) });
+}
+/* ================= 公会 ================= */
+function guildLv(g) { let l = 1; for (let i = 1; i < GUILD_LV.length; i++) if (g.pts >= GUILD_LV[i]) l = i + 1; return l }
+function guildMem(W, g) { return g.mem.map(m => W.P[m.i]).filter(Boolean) }
+function socGuildOnline(W) { const g = CH && CH.guild; if (!g) return []; const now = socNow(); return guildMem(W, g).filter(p => socOnline(W, p, now)) }
+function guildNew(ch, n, e, c) { const W = socWorld(), d = socDayN(socNow()); ch.guild = { n, e, c, d0: d, pts: 0, lvS: 1, mem: [], app: null, rej: {}, log: [], gd: d - 1, inv: d + 2, ev: [], pd: { d, n: 0 } }; socGSay(ch.guild, -2, '公会「' + n + '」建好了。每天会有人来申请'); guildDays(W, ch, d); return ch.guild }
+/* 能来申请、能被拉进来的人：同阵营、没在玩家的公会里、最近没被拒 */
+function guildPool(W, g, f, d) { return W.P.filter(p => p.f === f && p.j <= d && p.L >= 3 && !socInMyGuilds(p.i) && !(g.rej[p.i] > d - 7) && !(g.app && g.app.list.some(a => a.i === p.i))) }
+const GUILD_APP = ['求收留 每天晚上都在', '{lv}级{mycls} 能打本 求个家', '会断读条 {dg}熟练 求收', '新人 想找个公会学学', '之前的公会散了 求收', '看到你们的旗子了 想加', '上班族 晚上在线', '能带我打{dg}吗 嘿嘿', '老玩家了 {dg}打通过{n}次', '随便收收 我很安静的', '我{mycls} 缺人的话叫我', '求组织 一个人刷好无聊'];
+function guildApps(W, g, f, d, n, R) {
+  const pool = guildPool(W, g, f, d).filter(p => p.u < 0 || R() < .15); if (!g.app || g.app.d !== d) g.app = { d, list: [] };
+  for (let k = 0; k < n && pool.length; k++) { const p = pool.splice(Math.floor(R() * pool.length), 1)[0], lv = Math.floor(p.L); let m = socPick(GUILD_APP, R); if (p.c === 'priest' && R() < .4) m = '治疗来了 求收'; else if ((p.c === 'warrior' || p.c === 'paladin') && R() < .3) m = '坦克缺吗 我{mycls}'; g.app.list.push({ i: p.i, m: socFill(m, p, W, { lv }) }) }
+}
+/* 公会按日期往前推：今天的申请、退会、拉人、活跃度 */
+function guildDays(W, ch, today) {
+  const g = ch.guild; if (!g || g.gd >= today) return; if (today - g.gd > 30) g.gd = today - 30;
+  for (let d = g.gd + 1; d <= today; d++) {
+    const R = socR(W.seed, d, 4421, g.d0), live = d === today, mem = guildMem(W, g);
+    g.pts += mem.filter(p => p.a || p.ya).length;
+    if (live) guildApps(W, g, ch.fac, d, 3 + Math.floor(R() * 3), R);
+    for (const p of mem) { const r = socR(W.seed, p.i, d, 31)(); if (r < .012 + (p.w > 0 ? .045 : 0)) guildAt(g, d, today, R, { k: 'left', i: p.i }) }
+    if (d >= g.inv && mem.length >= 2) { const a = socPick(mem.filter(p => p.a), R), pool = guildPool(W, g, ch.fac, d).filter(p => p.u < 0); if (a && pool.length) guildAt(g, d, today, R, { k: 'inv', i: socPick(pool, R).i, by: a.i }); g.inv = d + 2 + Math.floor(R() * 3) }
+  }
+  g.gd = today;
+}
+/* 公会里的一件事：今天的排到今天晚些时候（g.ev，存档里）；之前的直接算，写一行带当时时间的系统消息 */
+function guildAt(g, d, today, R, e) { if (d === today) { e.t = Math.max(socNow() + 60e3 * (2 + R() * 30), socT(d, 10 + R() * 13)); g.ev.push(e) } else { e.t = socT(d, 12 + R() * 11); guildDo(g, e, true) } }
+function guildDo(g, e, past) {
+  const W = SAVE.soc, p = W.P[e.i]; if (!p) return;
+  if (e.k === 'left') { const j = g.mem.findIndex(m => m.i === e.i); if (j < 0) return; g.mem.splice(j, 1); socGSay(g, -2, p.n + ' 退出了公会', e.t); if (!past && g === (CH && CH.guild)) socFollow(W, p.f, 'g', SOC_T.gBye, { name: p.n }, 1, p.i) }
+  else if (e.k === 'inv' || e.k === 'join') { if (g.mem.some(m => m.i === e.i) || socInMyGuilds(e.i)) return; g.mem.push({ i: e.i, j: socDayN(e.t) }); p.u = -1; const by = W.P[e.by]; socGSay(g, -2, by ? by.n + ' 邀请 ' + p.n + ' 加入了公会' : p.n + ' 加入了公会', e.t); if (!past && g === (CH && CH.guild)) { const now = socNow(), at = Math.max(now, SOC.introT || 0) + 4e3 + SOC.rnd() * 9e3; SOC.introT = at; SOC.fresh = SOC.fresh || {}; SOC.fresh[p.i] = at + 120e3; SOC.q.push({ t: at, chn: 'g', f: p.f, s: p.i, x: () => socStyle(by ? '大家好 ' + by.n + '拉我来的' : socPick(['大家好 新人报到', '大家好', '新人报到 多多关照', '来了来了 大家好'], SOC.rnd), p) }); socFollow(W, p.f, 'g', SOC_T.gWelcome, {}, 1 + Math.floor(SOC.rnd() * 3), p.i, (at - now) / 1000 + 2, socGuildOnline(W).filter(q => q.i !== p.i && !(SOC.fresh[q.i] > now))) } }
+}
+function guildAccept(ch, i) { const g = ch.guild, W = SAVE.soc; g.app.list = g.app.list.filter(a => a.i !== i); guildDo(g, { k: 'join', i, t: socNow() }); g.pts += 2 }
+function guildReject(ch, i) { const g = ch.guild; g.app.list = g.app.list.filter(a => a.i !== i); g.rej[i] = socDayN(socNow()) }
+function guildAddPts(g, n, cap) { const d = socDayN(socNow()); if (!g.pd || g.pd.d !== d) g.pd = { d, n: 0 }; const v = cap ? Math.min(n, Math.max(0, cap - g.pd.n)) : n; g.pd.n += v; g.pts += v }
+/* 公会频道冒一句 */
+function guildStarter(W) {
+  const g = CH.guild, R = SOC.rnd, on = socGuildOnline(W); if (!on.length) return;
+  const p = on[socWPick(on.map(p => SOC_PERS[p.p].w + .4), R)], others = on.filter(q => q !== p), o = { name2: others.length ? socPick(others, R).n : CH.name, tree: '' };
+  const lv = socLv(W, p, socNow()); o.dg = socDgFor(lv, R) || DG_LIST[0];
+  const t = socPickT(SOC_T.gChat, R); socGSay(g, p.i, socStyle(socFill(t, p, W, o), p));
+  if (/\{name2\}|一起|谁|有人|带我/.test(t) && R() < .7) { const who = others.filter(q => t.indexOf('{name2}') < 0 || q.n === o.name2); if (who.length) { const q = socPick(who, R); o.tree = socPick(TREE[q.c], R).n; SOC.q.push({ t: socNow() + (5 + R() * 25) * 1000, chn: 'g', f: p.f, s: q.i, x: () => socStyle(socFill(socPick(SOC_T.gChatR, R), q, W, o), q) }) } }
+  else if (R() < .3) socFollow(W, p.f, 'g', SOC_T.chatR, {}, 1, p.i);
+}
+/* ================= 玩家自己说话：按关键词简单回应（有时候没人理） ================= */
+function socHear(chn, x) {
+  const W = socWorld(); if (!W || !CH) return; const f = CH.fac, R = SOC.rnd, now = socNow(), g = CH.guild, gk = chn === 'g';
+  const pool = gk ? socGuildOnline(W) : socOnlineList(W, f, now); let dg = DG_LIST.find(id => x.indexOf(DUNGEON[id].n) >= 0) || DG_LIST.find(id => socBosses(id).some(b => x.indexOf(socBossName(b)) >= 0));
+  const o = { name: CH.name, name2: CH.name, lv: CH.lv }, reply = (list, n, cand, d0) => socFollow(W, f, chn, list, o, n, -1, d0, cand);
+  if (gk) guildAddPts(g, 1, 10);
+  if (/组|来人|缺|车|开本|一起打|带/.test(x) && (dg || /本|副本/.test(x))) {      // 组队：有人答应，进这个副本时他们来补位
+    dg = dg || socDgFor(CH.lv, R) || DG_LIST[0]; const D = DUNGEON[dg], need = ['warrior', 'priest', 'mage', 'hunter', 'rogue'].filter(c => c !== CH.cls);
+    const fit = pool.filter(p => need.indexOf(p.c) >= 0 && socLv(W, p, now) >= (D.min || D.lv) - (gk ? 2 : 0)), n = Math.min(fit.length, gk ? 1 + Math.floor(R() * 3) : R() < .2 ? 0 : 1 + Math.floor(R() * 2)), got = [];
+    for (let k = 0; k < n; k++) { const p = fit.splice(Math.floor(R() * fit.length), 1)[0]; if (got.some(q => q.c === p.c)) continue; got.push(p); SOC.q.push({ t: now + (4 + R() * 14 + k * 6) * 1000, chn, f, s: p.i, x: () => socStyle(socFill(socPick(gk ? ['我来', '来了老大', '我去 {mycls}', '等我一下 马上', '1'] : ['1', '我来 {mycls}', '1 {mycls}{lv}级', '带我一个 {mycls}'], R), p, W, { lv: socLv(W, p, now) }), p) }) }
+    if (got.length) SOC.lfg = { dg, ids: got.map(p => p.i), until: now + 12 * 60e3 }; return;
+  }
+  if (/^(大家好|你好|嗨|哈喽|晚上好|早|早上好|中午好|hi|hello)/i.test(x) || /好啊|晚上好/.test(x)) { if (gk || R() < .7) reply(gk ? ['老大好', '晚上好', '老大来了', '晚上好老大', '嗨'] : SOC_T.hiR, 1 + Math.floor(R() * (gk ? 3 : 2))); return }
+  if (/谢/.test(x)) { if (R() < .6) reply(['客气', '不客气', '客气啥', '没事', '👍'], 1); return }
+  if (/晒|【/.test(x) && /【.+】/.test(x)) { const it = x.match(/【(.+?)】/)[1]; o.item = it; reply(gk ? SOC_T.gLoot : SOC_T.showR, 1 + Math.floor(R() * 3)); return }
+  if (/招人|收人|公会|入会/.test(x) && g && !gk) { const d = socDayN(now), Rr = socR(W.seed, d, now & 0xffff); const before = g.app ? g.app.list.length : 0; guildApps(W, g, f, d, 1 + Math.floor(Rr() * 2), Rr); const got = g.app.list.slice(before); got.forEach((a, k) => { const p = W.P[a.i]; SOC.q.push({ t: now + (6 + k * 9 + R() * 10) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(['我能来吗', '1', '收我收我', '{mycls}要不', '申请了'], R), p).replace('{mycls}', clsN(p.c, f)) }) }); return }
+  /* 问问题：认出里面的任务、精英、副本、首领，按真数据答 */
+  if (/[?？吗呢]|怎么|咋|哪|几级|在哪|啥/.test(x)) {
+    let ans = null; const Q = QUEST.find(Q => x.indexOf(Q.n) >= 0 && Q.obj.k !== 'talk'), el = Object.keys(ZONES).map(z => ZONES[z].elites.map(e => e.mob)).flat().find(m => x.indexOf(socShort(MOB[m].n)) >= 0), boss = DG_LIST.map(socBosses).flat().find(b => x.indexOf(socBossName(b)) >= 0);
+    if (Q) { const pl = socQuestPlace(Q, f); if (pl) ans = [(pl.n || pl.dir + '边') + '那边', '出营地往' + pl.dir + '走 ' + pl.n, '在' + pl.zone + ' 往' + pl.dir] }
+    else if (el) { const Z = ZONES[Object.keys(ZONES).find(z => ZONES[z].elites.some(e => e.mob === el))], E = Z.elites.find(e => e.mob === el), A = Z.areas.slice().sort((a, b) => len2(a.x - E.x, a.y - E.y) - len2(b.x - E.x, b.y - E.y))[0]; ans = [Z.n + ' ' + A.n + '那块', A.n + ' 两分半刷一次', '小地图点开 红色的就是'] }
+    else if (boss) { const M = SOC_MECH[boss] || SOC_MECH0; o.boss = socBossName(boss); ans = socMechA(M, x) }
+    else if (dg) { const D = DUNGEON[dg]; ans = [(D.min || D.lv) + '级能进 建议' + D.lv + '级', '主城点副本就能选'] }
+    else if (/药/.test(x)) ans = ['营地军需那买', '主城商人'];
+    else if (/天赋/.test(x)) ans = ['看你打啥 打本点' + TREE[CH.cls][0].n, '我点的' + TREE[CH.cls][1].n + ' 还行'];
+    else if (/自动/.test(x)) ans = ['右下角 自动 那个圈'];
+    else if (/竞技场/.test(x) && typeof ARENA !== 'undefined') ans = [ARENA.minLv + '级就能打 主城点竞技场'];
+    else if (/经验/.test(x)) ans = ['每天打怪经验有上限 做任务不限'];
+    const helpers = pool.filter(p => ['help', 'vet', 'chat'].indexOf(SOC_PERS[p.p].k) >= 0 || gk);
+    if (ans && helpers.length && R() < (gk ? .9 : .75)) reply(ans, 1, helpers, 5); else if (R() < (gk ? .6 : .3)) reply(gk ? ['不知道诶', '我也不清楚', '问问别人'] : SOC_T.askHelp, 1);
+    return;
+  }
+  if (gk) { if (R() < .7) reply(['收到', '哈哈', '好的老大', '👍', '嗯嗯', '哈哈哈', '老大说的对', '+1'], 1 + Math.floor(R() * 2)) }
+  else if (R() < .35) reply(['?', '哈哈', '+1', '是的', '有道理', '哈哈哈', '……'], 1);
+}
+/* ================= 玩家的事有人回应：升级、满级、首杀、掉蓝装、竞技场连胜 =================
+   不在别人的流程里挂钩：每两秒看一眼角色存档有没有变（CH.soc 记着上一次看到的样子） */
+function socPoll(W) {
+  const ch = CH; if (!ch) return; const s = ch.soc, R = SOC.rnd, g = ch.guild, f = ch.fac, now = socNow(), ar = ch.arena || { w: 0, s: 0 };
+  const blues = []; for (const id of ch.bag.concat(Object.values(ch.eq))) if (ITEM[id] && ITEM[id].q >= 2 && blues.indexOf(id) < 0) blues.push(id);
+  const snap = { lv: ch.lv, dg: Object.assign({}, ch.dg), bl: blues, aw: ar.w, as: ar.s };
+  if (!s) { ch.soc = snap; return }
+  const gon = g ? socGuildOnline(W) : [], gsay = (list, o, n) => { if (g && gon.length) socFollow(W, f, 'g', list, o, n || 1, -1, 3, gon.slice()) };
+  if (ch.lv > s.lv) { if (ch.lv >= LV_CAP) { socSay(W, f, -2, '恭喜 ' + (g ? '【' + g.n + '】' : '') + ch.name + ' 升到了 ' + ch.lv + ' 级'); socFollow(W, f, 'w', SOC_T.capR, { name: ch.name }, 2 + Math.floor(R() * 2), -1); gsay(SOC_T.gCap, {}, 2) } else if (R() < .6) gsay(SOC_T.gLvUp, { lv: ch.lv }) }
+  for (const b in ch.dg) if (ch.dg[b] > 0 && !(s.dg[b] > 0) && MOB[b]) { const bn = socBossName(b); socSay(W, f, -2, '恭喜 ' + (g ? '【' + g.n + '】' : '') + ch.name + ' 首次击败了 ' + bn); if (R() < .8) socFollow(W, f, 'w', SOC_T.fkR, { boss: bn }, 1 + Math.floor(R() * 2), -1); gsay(SOC_T.gFk, { boss: bn }) }
+  for (const id of blues) if (s.bl.indexOf(id) < 0) { SOC.brag = id; gsay(SOC_T.gLoot, { item: ITEM[id].n }, R() < .4 ? 2 : 1) }
+  if (ar.s > s.as && [3, 5, 8, 10, 15, 20].indexOf(ar.s) >= 0) { socSay(W, f, -2, ch.name + ' 在竞技场 ' + ar.s + ' 连胜'); socFollow(W, f, 'w', SOC_T.arenaR, {}, 1 + Math.floor(R() * 2), -1); gsay(['老大竞技场' + ar.s + '连胜了', '老大猛', '竞技场带带我'], {}) }
+  ch.soc = snap;
+  /* 副本打完：公会成员在公会频道说两句；世界频道答应来的人说一句 */
+  if (typeof G !== 'undefined' && G && G.kind === 'dungeon' && G.result === 'win' && !G.socDone && SOC.run) { G.socDone = 1; socRunDone(W, G) }
+}
+function socRunDone(W, G) {
+  const R = SOC.rnd, run = SOC.run, g = CH.guild, now = socNow(); if (g && run.ids.some(i => g.mem.some(m => m.i === i))) guildAddPts(g, 4);
+  run.ids.forEach((i, k) => {
+    const p = W.P[i], inG = g && g.mem.some(m => m.i === i), loot = run.loot[i], o = { dg: G.dgId, item: loot && loot.got, boss: loot && loot.boss }, d = now + (6 + k * 7 + R() * 12) * 1000;
+    let list = loot && loot.got ? SOC_T.gRunGot : loot && loot.lost && R() < .7 ? SOC_T.gRunLose : SOC_T.gRunWin; if (!inG && R() < .5) return;
+    if (!inG) list = ['谢谢' + CH.name + '的车', '{dg}通了 好队', '这车稳', '下次还跟'];
+    const line = socPickT(list, R); SOC.q.push({ t: d, chn: inG ? 'g' : 'w', f: p.f, s: i, x: () => socStyle(socFill(line, p, W, o), p) });
+  });
+  SOC.run = null;
+}
+/* 掉落：记下谁拿了什么（60_ui.js 的 showRoll 一行挂进来） */
+function socialLoot(rolls, boss) {
+  const run = SOC.run; if (!run || typeof G === 'undefined' || !G) return; const W = socWorld(), R = SOC.rnd;
+  for (const r of rolls) { const it = ITEM[r.id]; r.rolls.forEach((x, k) => { const u = G.party.find(u => u.name === x.n && u.soc !== undefined); if (!u) return; const L = run.loot[u.soc] || (run.loot[u.soc] = {}); L.boss = socBossName(boss); if (k === r.win) L.got = it.n; else if (x.v > 0) L.lost = 1 }) }
+}
+/* ================= 副本补位：电脑队友换成在线、等级合适的公会成员（70_main.js 的 enterDungeon 一行挂进来；五人本、团本都走这里） =================
+   职业照队伍需要（电脑队友是什么职业就找什么职业的人）；名字、种族、一身行头、水平（u.skill，内核按它犯错）换成他的；u.soc 记着他是谁。
+   先挑公会成员，再挑世界频道里答应来的人；没公会或没人合适就照旧用原来的电脑队友。 */
+const SOC_ROLE = { tank: ['warrior', 'paladin'], heal: ['priest'], dps: ['mage', 'hunter', 'rogue'] };
+function socialApply(u, r) { u.name = r.name; u.race = r.race; u.soc = r.id; u.skill = r.skill; u.rep = r.rep; u.gear = { look: 0, eq: r.eq } }
+function socRecruitOne(W, p, now, mine) { const lv = socLv(W, p, now); return { id: p.i, name: p.n, fac: p.f, race: p.r, cls: p.c, lv, eq: socEq(p, lv), il: socIl(p, lv), skill: socSkill(p), rep: socRep(p), kicks: p.kick || 0, mine: !!mine, guild: mine ? CH.guild.n : p.u >= 0 ? SOC_GUILDS[p.f][p.u] : '' } }
+/* 给别的帮手（子：踢人招人）用：要 n 个能来的人。role：tank / heal / dps（也可以直接给职业名）；lv：要几级；ex：不要哪些人（序号）。
+   在线的、同阵营的；公会成员优先，其次世界频道里答应过的，再其次等级最接近的。今天被你踢过的不来。 */
+function socialRecruit(role, lv, n, ex) {
+  const W = socWorld(); if (!W || !CH) return []; const now = socNow(), d = socDayN(now), cls = SOC_ROLE[role] || (CLS[role] ? [role] : SOC_ROLE.dps), skip = new Set(ex || []), cap = socCap(), want = Math.min(lv || CH.lv, cap);
+  if (typeof G !== 'undefined' && G && G.party) for (const u of G.party) if (u.soc !== undefined) skip.add(u.soc);
+  const mine = new Set(CH.guild ? CH.guild.mem.map(m => m.i) : []), lfg = new Set(SOC.lfg && SOC.lfg.until > now ? SOC.lfg.ids : []);
+  const c = W.P.filter(p => p.f === CH.fac && cls.indexOf(p.c) >= 0 && !skip.has(p.i) && !(p.kd === d && p.kick > 0) && socOnline(W, p, now)).map(p => ({ p, lv: socLv(W, p, now), r: SOC.rnd() })).filter(x => x.lv >= want - 3 && x.lv <= Math.max(want, lv || 0) + 8);
+  c.sort((a, b) => (mine.has(b.p.i) - mine.has(a.p.i)) || (lfg.has(b.p.i) - lfg.has(a.p.i)) || (Math.abs(a.lv - want) - Math.abs(b.lv - want)) || a.r - b.r);
+  return c.slice(0, n || 1).map(x => socRecruitOne(W, x.p, now, mine.has(x.p.i)));
+}
+/* 给子用：这个人被踢了。口碑往下掉；是公会成员的话公会频道里有反应，被踢多了可能自己退会；不是的话有时在世界频道里嘟囔一句 */
+function socialKicked(id) {
+  const W = socWorld(), p = W && W.P[id]; if (!p || !CH) return null; const now = socNow(), R = SOC.rnd, g = CH.guild, inG = g && g.mem.some(m => m.i === id), f = p.f;
+  p.kick = (p.kick || 0) + 1; p.kd = socDayN(now); if (SOC.run) SOC.run.ids = SOC.run.ids.filter(i => i !== id);
+  if (inG) {
+    socGSay(g, -2, p.n + ' 被请出了队伍'); const on = socGuildOnline(W).filter(q => q.i !== id);
+    if (on.length) socFollow(W, f, 'g', SOC_T.gKickR, { name: p.n }, 1 + Math.floor(R() * 2), id, 4, on);
+    SOC.q.push({ t: now + (10 + R() * 25) * 1000, chn: 'g', f, s: id, x: () => socStyle(socPick(SOC_T.gKickMe, R), p, 1), force: 1 });
+    if (p.kick >= 3 && R() < .5) g.ev.push({ k: 'left', i: id, t: now + 60e3 * (3 + R() * 20) });
+  } else if (R() < .45) SOC.q.push({ t: now + (20 + R() * 40) * 1000, chn: 'w', f, s: id, x: () => socStyle(socPick(SOC_T.kickMe, R), p, 1), force: 1 });
+  return { rep: socRep(p), kicks: p.kick };
+}
+function socialParty(G) {
+  try {
+    const W = socWorld(); SOC.run = null; if (!W || !CH || !G || !G.party) return 0; const now = socNow(), D = G.dg || {}, min = Math.min(D.min || D.lv || 1, socCap()), d = socDayN(now), used = new Set();
+    const ok = p => p.f === CH.fac && socOnline(W, p, now) && socLv(W, p, now) >= min && !(p.kd === d && p.kick > 0);
+    const mine = CH.guild ? guildMem(W, CH.guild).filter(ok) : [];
+    const lfg = SOC.lfg && SOC.lfg.until > now && (!SOC.lfg.dg || SOC.lfg.dg === G.dgId) ? SOC.lfg.ids.map(i => W.P[i]).filter(p => p && ok(p)) : [];
+    const run = { dg: G.dgId, ids: [], loot: {} }, want = Math.min(D.lv || 10, socCap());
+    for (const u of G.party) {
+      if (u.kind !== 'bot') continue; const pick = list => list.filter(p => p.c === u.cls && !used.has(p.i)).sort((a, b) => Math.abs(socLv(W, a, now) - want) - Math.abs(socLv(W, b, now) - want))[0];
+      const p = pick(mine) || pick(lfg); if (!p) continue; used.add(p.i);
+      socialApply(u, socRecruitOne(W, p, now, mine.indexOf(p) >= 0)); run.ids.push(p.i);
+    }
+    if (run.ids.length) { SOC.run = run; if (lfg.length) SOC.lfg = null } return run.ids.length;
+  } catch (e) { return 0 }
+}
+/* ================= 每秒一下：冒消息、到点的公告、排着的回话、看玩家的事 ================= */
+function socTick(now) {
+  const W = socWorld(); if (!W || !CH) return; now = now || socNow(); const d = socDayN(now), R = SOC.rnd, f = CH.fac;
+  if (W.d < d) socDays(W, d);
+  if (CH.guild) { if (CH.guild.gd < d) guildDays(W, CH, d); const g = CH.guild; for (let i = g.ev.length - 1; i >= 0; i--) if (g.ev[i].t <= now) { const e = g.ev.splice(i, 1)[0]; guildDo(g, e, false) } const lv = guildLv(g); if (lv > (g.lvS || 1)) { g.lvS = lv; socGSay(g, -2, '公会升到了 ' + lv + ' 级' + (lv === 3 ? '，主城里挂起了公会旗' : lv === 2 || lv === 4 || lv === 6 ? '，会徽换了新边框' : '')); socFollow(W, f, 'g', ['公会升级了！', '哇 升级了', '冲冲冲', '旗子挂起来了', '👏'], {}, 2, -1) } }
+  for (let i = W.ev.length - 1; i >= 0; i--) if (W.ev[i].t <= now) { const e = W.ev.splice(i, 1)[0]; if (e.k === 'kick') { if (now - e.t < 600e3) socKickTalk(W, e) } else if (now - e.t < 6 * 3600e3) socSys(W, e) }
+  for (let i = SOC.q.length - 1; i >= 0; i--) { const m = SOC.q[i]; if (m.t > now) continue; SOC.q.splice(i, 1); if (now - m.t > 300e3) continue;      /* 过了五分钟还没说的（页面在后台、拨了时间）就不说了 */ const p = W.P[m.s]; if (p && !m.force && !socOnline(W, p, now) && SOC.rnd() < .7) continue; const x = typeof m.x === 'function' ? m.x() : m.x; if (m.chn === 'g') { if (CH.guild) socGSay(CH.guild, m.s, x, now) } else socSay(W, m.f, m.s, x, now) }
+  /* 世界频道：在线越多说得越多，深夜少 */
+  const on = socOnlineList(W, f, now).length, rate = clamp(on * .045, .12, 3.2);      // 每分钟冒几句（不算接话）
+  if (!SOC.nextW) SOC.nextW = now + 2000 + R() * 6000; if (now >= SOC.nextW) { socStarter(W, f); SOC.nextW = now + 60e3 / rate * (.35 + R() * 1.3) }
+  if (CH.guild) { const gon = socGuildOnline(W).length; if (gon) { const gr = clamp(gon * .09, .15, 1.6); if (!SOC.nextG) SOC.nextG = now + 8000 + R() * 20000; if (now >= SOC.nextG) { guildStarter(W); SOC.nextG = now + 60e3 / gr * (.35 + R() * 1.3) } }
+    /* 有成员上线：有时候打个招呼 */
+    const ids = socGuildOnline(W).map(p => p.i); if (SOC.gOn) for (const i of ids) if (SOC.gOn.indexOf(i) < 0 && R() < .35) { const p = W.P[i]; SOC.q.push({ t: now + 3000 + R() * 9000, chn: 'g', f, s: i, x: () => socStyle(socPick(SOC_T.gHi, R), p) }); if (R() < .5) socFollow(W, f, 'g', SOC_T.gHiR, { name: p.n }, 1, i, 12) } SOC.gOn = ids }
+  if (now - SOC.pollT > 1800) { SOC.pollT = now; socPoll(W) }
+}
+/* 刚打开游戏时频道是空的：补十来条「刚才」的话（时间写成过去几分钟），像是一进来就有人在聊 */
+function socWarm(W, f, n) {
+  const now = socNow(), log = W.log[f]; if (log.length && now - log[log.length - 1].t < 8 * 60e3) return; const keep = SOC.q.length;
+  const save = SOC.shift, t0 = now - n * 40e3; for (let k = 0; k < n; k++) { SOC.shift = save - (n - k) * 40e3 - SOC.rnd() * 20e3; socStarter(W, f) } SOC.shift = save;
+  const early = SOC.q.splice(keep).filter(m => m.chn === 'w'); for (const m of early) if (m.t < now) socSay(W, m.f, m.s, typeof m.x === 'function' ? m.x() : m.x, Math.max(t0, m.t)); else SOC.q.push(m);
 }
 
 /* 由 tools/port_dy.py 从 dangyao/dev/src 生成（山海荡妖录的妖物、凶兽画法）。别手改，改那边的源码再重新生成。 */
@@ -6910,6 +7626,7 @@ function paintCity(c, fac, t, hero) {
     for (const [fx, fy, s] of S.fires) { const x = W * fx, y = H * fy; drawFlame(c, x, y, s, t, fx * 9); LIGHTS.push({ x, y: y - 10 * s, r: (70 + Math.sin(t * 11 + fx * 20) * 5) * (s > 2 ? 2.4 : 1.3), c: 'fire', a: .5 }) }
     LIGHTS.push({ x: W * S.dg[0], y: H * .45, r: 40 + Math.sin(t * 1.5) * 6, c: 'cyan', a: .7 });
   }
+  if (hero && typeof cityFolk === 'function') cityFolk(c, fac, t);      /* 主城里走动的模拟玩家、公会旗（66_social.js），画在自己后面 */
   if (hero) { const x = W * S.hero[0], y = H * S.hero[1], L = heroLook(hero), sc = 2.5; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 40, 12, 0, 0, TAU); c.fill(); drawHuman(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }) }
   c.globalCompositeOperation = 'lighter'; for (const L of LIGHTS) { c.globalAlpha = Math.min(1, L.a); c.drawImage(GLOW[L.c] || GLOW.white, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0;
 }
@@ -8633,6 +9350,7 @@ const uz = u => u.kind === 'boss' ? (u.mob === 'golem' ? 85 : 60) : u.team === 1
 const utop = u => u.team === 0 ? 76 : u.mob === 'golem' ? 150 : u.def.art[0] === 'human' ? 74 * (u.def.art[2] || 1) : u.def.art[0] === 'beast' ? 36 * (u.def.art[2] || 1) : 40 * (u.def.art[1] || 1);
 function drainEvents(G) {
   const P = G.player, me = P.id, role = CLS[P.cls].role;
+  if (G.kind === 'dungeon') crewEvents(G);      /* 子：队友犯了错头顶冒一句（67_party.js） */
   for (const e of G.ev) switch (e.k) {
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
     case 'dmg': {
@@ -8900,6 +9618,7 @@ function render(G, al) {
     c.globalAlpha = k > .7 ? (1 - k) / .3 : 1; c.font = '700 ' + (f.size * pop).toFixed(1) + 'px ' + FONTN; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.85)'; const yy = Y - (f.z + f.vz * f.t) * Z; c.strokeText(f.s, X, yy); c.fillStyle = f.col; c.fillText(f.s, X, yy);
   }
   c.globalAlpha = 1;
+  if (G.kind === 'dungeon') drawSays(c, G, al);      /* 子：队友头顶的话（67_party.js） */
   if (VIG) c.drawImage(VIG, 0, 0, LW, LH);
   if (P.alive && P.hp < P.hpMax * .3) { const a = (.3 - P.hp / P.hpMax) / .3 * (.25 + .12 * Math.sin(t * 6)); const g = c.createRadialGradient(LW / 2, LH / 2, LH * .35, LW / 2, LH / 2, LW * .6); g.addColorStop(0, 'rgba(160,0,0,0)'); g.addColorStop(1, 'rgba(160,0,0,' + a + ')'); c.fillStyle = g; c.fillRect(0, 0, LW, LH) }
   if (FX.flash > .01) { c.fillStyle = 'rgba(' + FX.flashC + ',' + FX.flash + ')'; c.fillRect(0, 0, LW, LH); FX.flash *= Math.exp(-dt * 7) }
@@ -10243,6 +10962,7 @@ function drawMap(c, G, m, big, t) {
 }
 /* 副本里的伤害统计：右上角一张小表，点一下换着看（这一关的伤害 / 全程的伤害 / 全程的治疗） */
 function drawMeter(c, G) {
+  if (HUD.meter === 3) return drawMissMeter(c, G);      /* 子：第四页「失误」（67_party.js） */
   const R = LW - SAFE.r, w = 148, x = R - w - 8, y0 = 46, mode = HUD.meter || 0, base = HUD.mBase || {}, T = Math.max(1, mode === 0 ? G.t - G.stageT : G.t);
   const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v).filter((r, i) => i < 6 || r.u === G.player), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
   HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
@@ -10545,6 +11265,7 @@ function buildCity() {
   $('#cbar').innerHTML = TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); openMenu(b.dataset.k) };
   arenaSpot();      // 竞技场的热点（65_arena.js）
+  socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
   paintIcons($('#s-city'));
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */
@@ -10669,11 +11390,13 @@ function rollHtml(rolls, boss) {
 }
 function showRoll(boss, done) {
   const rolls = rollLoot(CH, boss, G.party); for (const r of rolls) if (r.won && r.up) { const i = CH.bag.lastIndexOf(r.id); if (i >= 0 && equip(CH, i)) r.worn = 1 }
+  socialLoot(rolls, boss);      /* 记下公会成员拿了什么，打完在公会频道里说（26_social.js） */
   PAUSED = true; sfx('dice'); saveGame(); const lost = rolls.some(r => !r.won && r.rolls.some(x => x.me && x.v > 0) && !r.greed);
   popup((G.stage.boss === boss && G.stage.bn || MOB[boss].n.split(' · ').pop()) + ' 的掉落', rollHtml(rolls, boss) + (lost && CH.pity ? '<div class="note dim">这次没掷到。下次用得上的装备，你的点数 +' + CH.pity + '。</div>' : ''), [{ t: '继续', big: 1, fn: () => { syncHero(); done() } }]);
   return rolls;
 }
 function showResult() {
+  crewAfterRun(G);      /* 子：记住每个队友这趟打得怎么样（67_party.js） */
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; CH.gold += 40; saveGame(); sfx('win');
@@ -10940,6 +11663,567 @@ function drawArenaHud(c, G, t) {
 /* 调试口：__dbg.arena({cls:'mage',tree:0,tier:2}) 直接开一场；__dbg.arenaRec() 看战绩 */
 window.addEventListener('load', () => { if (!window.__dbg) return; __dbg.arena = opt => { ARENA_UI.foe = arenaFoe(CH, Math.random, opt || {}); enterArena(); const o = ARENA_UI.foe; return o.ch.cls + ' 系' + o.tree + ' 档' + o.tier }; __dbg.arenaOpen = () => openArena(); __dbg.arenaRec = () => JSON.stringify(arenaRec(CH)) });
 
+/* ================= 活人感（二）：聊天、公会、主城里走动的人——页面（帮手「癸」，2026-12-15） =================
+   数据和模拟在 26_social.js。这里只管画和点：
+   - 主城：左下角「聊天」「公会」两个键（跟右边那排一样的样子，同一排），上面一条很淡的最新消息，点开是聊天页；
+     画面上几个在线的模拟玩家走来走去、站着发呆，头上有名字，点一下看资料卡；公会 3 级起主城里挂公会旗。
+   - 聊天页 #s-soc：世界 / 公会两页。世界页是频道 + 一排点一下就发的短语 + 自己打字；公会页是会徽、成员（头像、职业、等级、在不在线）、公会频道、今天来申请的人。
+   - 战斗界面：野外左边一条很淡的最新两条（左边那个小气泡点了看全部）；副本、竞技场里默认收起，只留小气泡（竞技场里点气泡是展开 / 收起，不暂停）。
+   挂进旧流程的地方（每处单独一行）：60_ui.js buildCity → socialCity()；60_ui.js showRoll → socialLoot(rolls, boss)；
+   70_main.js enterDungeon → socialParty(G)；70_main.js onDown → chatDown(p)；70_main.js frame → drawChatHud(CX, G)；32_city.js paintCity → cityFolk(c, fac, t)。
+   样式、页面元素都是这里用代码加进去的，没动 index.tpl.html。 */
+const SOCU = { css: false, tab: 'w', gv: '', emb: { e: 0, c: 0 }, n: { w: 0, g: 0 }, face: {}, card: -9, hud: null, arOpen: false, folk: null, folkHit: [], lineC: {}, saveT: 0, warm: {} };
+const EMB_COL = ['#a23a2c', '#3f6a5b', '#2a4470', '#8f6c47', '#4a3a6a', '#2e2a26'];
+const EMB_N = ['日', '月', '星', '山', '水', '火', '云', '剑', '弓', '羽', '角', '树'];
+function socCss() {
+  if (SOCU.css) return; SOCU.css = true; const st = document.createElement('style');
+  st.textContent = `
+#cbar .cb.socb{margin-right:0}#cbar .cb.socb2{margin-right:auto}
+#soc-strip{position:absolute;left:calc(14px + var(--sl,0px));bottom:64px;max-width:min(34%,320px);min-width:170px;display:flex;flex-direction:column;gap:1px;padding:4px 10px 4px 7px;border-radius:3px;background:linear-gradient(90deg,rgba(10,9,8,.5),rgba(10,9,8,0));font-size:11.5px;line-height:1.38;color:rgba(232,224,206,.62);text-shadow:0 1px 2px #000;z-index:2;text-align:left}
+#soc-strip .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#soc-strip b{font-weight:600;color:rgba(240,220,168,.8)}#soc-strip .g b{color:rgba(150,224,140,.85)}#soc-strip .s{color:rgba(232,200,96,.8)}
+#s-soc .pop.wide{padding:0}
+#stabs{display:flex;align-items:center;border-bottom:1px solid #4a4136;padding:0 44px 0 6px;flex:0 0 auto}
+#stabs .tab{position:relative}#stabs .on2{margin-left:auto;font-size:11.5px;color:#8a8272;display:flex;align-items:center;gap:5px}#stabs .on2 i{width:7px;height:7px;border-radius:50%;background:#6fd06a;box-shadow:0 0 5px #6fd06a}
+#sx{position:absolute;right:4px;top:2px;width:38px;height:36px;font:300 26px/1 var(--serif);color:#a89f8c}
+#sbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 12px 8px}
+.slog{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:2px 2px 4px;display:flex;flex-direction:column;gap:2px}
+.sm{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.45;padding:1px 2px}
+.sm canvas{flex:0 0 auto;border-radius:50%;background:#1c1915;box-shadow:0 0 0 1px #3a342c;margin-top:1px}
+.sm .tx{flex:1;min-width:0;color:#d8cfbd;word-break:break-all}.sm .tx b{font-weight:600;color:#e8c890;margin-right:2px}.sm .tx em{font-style:normal;font-size:10.5px;color:#7d766a;margin-right:4px}
+.sm .tm{flex:0 0 auto;font:10px var(--num);color:#5e584e;margin-top:3px}
+.sm.me .tx b{color:#ffd766}.sm.me{background:rgba(70,56,30,.22);border-radius:3px}
+.sm.sys .tx{color:#e8c860}.sm.sys .tx b{color:#e8c860}
+.sit{color:#7fb0ff}.sit.q1{color:#58c060}.sit.q3{color:#c080f0}.sm .at{color:#ffd766;font-weight:600}
+.sm.gm .tx b{color:#9fe08a}
+.sq{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;padding:5px 0 0;flex:0 0 auto}
+.sq button{flex:0 0 auto;font-size:12px;padding:4px 10px;border:1px solid #5a4f3c;border-radius:12px;background:rgba(30,27,24,.9);color:#e0d6c0;white-space:nowrap}.sq button:active{filter:brightness(1.3)}
+.sin{display:flex;gap:6px;padding-top:5px;flex:0 0 auto}.sin input{flex:1;width:auto;font-size:13px;padding:6px 9px}.sin .btn{padding:5px 16px}
+.slfg{display:flex;align-items:center;gap:8px;padding:4px 8px;margin-top:4px;border:1px solid #6a5a38;border-radius:3px;background:rgba(60,48,26,.45);font-size:12px;flex:0 0 auto}.slfg canvas{border-radius:50%;background:#1c1915}.slfg span{flex:1}
+.ghead{display:flex;align-items:center;gap:10px;padding:2px 0 6px;border-bottom:1px solid rgba(90,79,60,.4);flex:0 0 auto}
+.ghead h3{margin:0;font:700 19px var(--serif);letter-spacing:3px;color:#f0e4c4}.ghead .gl{font:700 13px var(--num);color:#ffd766}
+.ghead .gp{flex:0 0 120px;height:7px;background:rgba(0,0,0,.6);border:1px solid #4a4136;border-radius:2px;position:relative;overflow:hidden}.ghead .gp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#d8b464,#9a7a38)}
+.ghead .gm{font-size:11.5px;color:#a89f8c}.ghead .btn{position:relative;margin-left:auto}
+.gmain{display:flex;gap:10px;flex:1;min-height:0;padding-top:6px}
+.gmem{flex:0 0 268px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:3px;padding-right:2px}
+.gmr{display:flex;align-items:center;gap:7px;padding:3px 6px;border:1px solid #2e2a25;border-radius:3px;background:rgba(10,9,8,.45);font-size:11.5px;text-align:left}
+.gmr canvas{border-radius:50%;background:#1c1915;flex:0 0 auto}.gmr b{font:600 12.5px var(--serif);color:#e8dcc0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmr em{font-style:normal;color:#a89f8c;white-space:nowrap}.gmr u{text-decoration:none;font:600 12px var(--num);color:#f0e4c4;flex:0 0 22px;text-align:right}
+.gmr .rp{font:600 10px var(--num);font-style:normal;margin-left:4px;padding:0 3px;border:1px solid currentColor;border-radius:2px}.gmr .st{flex:0 0 52px;text-align:right;font-size:10.5px;color:#6a645a;white-space:nowrap}.gmr .st.on{color:#7fe08a}.gmr.me{border-color:#6a5a38;background:rgba(60,48,26,.4)}.gmr.off{opacity:.62}
+.gchat{flex:1;min-width:0;display:flex;flex-direction:column}
+.gapps{display:flex;gap:9px;justify-content:center;flex:1;min-height:0;align-items:stretch;padding-top:6px}
+.gapp{flex:0 1 150px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 7px;border:1px solid #5a4f3c;border-radius:4px;background:linear-gradient(rgba(34,30,26,.95),rgba(18,16,14,.95));text-align:center}
+.gapp canvas{border-radius:3px;background:radial-gradient(ellipse at 50% 60%,#4a4236 0,#1c1a17 75%)}.gapp b{font:700 14px var(--serif);color:#f0e4c4;letter-spacing:1px}.gapp .cl{font-size:11px;color:#a89f8c}.gapp .il{font:600 11px var(--num);color:#d8b464}
+.gapp p{margin:3px 0 0;font-size:11.5px;line-height:1.4;color:#cfc6b2;flex:1}.gapp .row2{display:flex;gap:6px;margin-top:4px}.gapp .row2 .btn{padding:4px 12px;font-size:12px}.gapp .row2 .ok{border-color:#8a7a48;color:#ffe9a8}
+.gnew{display:flex;gap:18px;align-items:center;justify-content:center;flex:1;min-height:0}
+.gnew .gpre{display:flex;flex-direction:column;align-items:center;gap:6px}.gnew .gpre b{font:700 17px var(--serif);letter-spacing:3px;color:#f0e4c4;min-height:22px}
+.gnew .gr{display:flex;flex-direction:column;gap:8px;max-width:430px}.gnew .gr input{width:180px;font-size:14px}
+.gembs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.gembs button,.gcols button{border:1px solid #3a342c;border-radius:4px;background:rgba(10,9,8,.5);padding:2px;line-height:0}.gembs button.on,.gcols button.on{border-color:#ffd766;box-shadow:0 0 0 1px #ffd766}
+.gcols{display:flex;gap:6px}.gcols button{width:30px;height:24px}
+#soc-card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,7,6,.55);pointer-events:auto;z-index:20}
+#soc-card.on{display:flex}
+#soc-card .pc{position:relative;display:flex;gap:14px;align-items:center;padding:12px 18px 12px 12px;border:1px solid #6a5a38;border-radius:5px;background:linear-gradient(rgba(36,32,27,.98),rgba(16,15,13,.98));box-shadow:0 10px 40px rgba(0,0,0,.6);min-width:360px}
+#soc-card .pc canvas{border-radius:3px;background:radial-gradient(ellipse at 50% 62%,#4a4236 0,#1c1a17 75%)}
+#soc-card h3{margin:0;font:700 21px var(--serif);letter-spacing:3px;color:#f0e4c4}#soc-card .fc{font-size:12px;margin:1px 0 6px}
+#soc-card .rws{gap:5px 12px}#soc-card .sig{margin-top:7px;font-size:12px;color:#bdb4a0;font-style:italic}#soc-card .tg2{display:inline-block;font-size:11px;padding:1px 7px;border-radius:2px;background:#5a4f3c;color:#f0e4c4;margin-right:6px}
+#soc-card .gd{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfc6b2;margin-top:4px}
+#soc-card .x{position:absolute;right:2px;top:0;width:32px;height:30px;font:300 22px/1 var(--serif);color:#a89f8c}
+`;
+  document.head.appendChild(st);
+}
+/* —— 小图标：聊天气泡、公会旗（照 drawUiIcon 的线条画法） —— */
+function drawSocIcon(c, k, x, y, s, col) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
+  const soft = f => { c.globalAlpha *= .3; f(); c.fill(); c.globalAlpha /= .3; f(); c.stroke() };
+  if (k === 'chat') { soft(() => { c.beginPath(); c.moveTo(-10, -8); c.quadraticCurveTo(-11, -11, -7, -11); c.lineTo(8, -11); c.quadraticCurveTo(11, -11, 11, -8); c.lineTo(11, 3); c.quadraticCurveTo(11, 6, 8, 6); c.lineTo(-1, 6); c.lineTo(-7, 11); c.lineTo(-6, 6); c.lineTo(-7, 6); c.quadraticCurveTo(-11, 6, -10, 3); c.closePath() }); for (const px of [-4.5, 0.5, 5.5]) { c.beginPath(); c.arc(px, -2.5, 1.5, 0, TAU); c.fill() } }
+  else if (k === 'guild') { c.beginPath(); c.moveTo(-8, 12); c.lineTo(-8, -11); c.stroke(); soft(() => { c.beginPath(); c.moveTo(-8, -10); c.lineTo(9, -10); c.lineTo(9, 5); c.lineTo(.5, 1.5); c.lineTo(-8, 5); c.closePath() }); c.beginPath(); c.arc(.5, -3.5, 2.6, 0, TAU); c.fill() }
+  c.restore();
+}
+function paintSocIcons(root) { for (const cv of root.querySelectorAll('canvas[data-soc]')) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); drawSocIcon(g, cv.dataset.soc, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col || '#d8cfbd') } }
+/* ================= 会徽：盾形底 + 一个图案；边框跟着公会等级（1 素、2 铜、3 铜钉、4 银、5 银镶金、6 金带光） ================= */
+function drawEmblem(c, x, y, r, e, col, lv) {
+  const K = '#17110d', fc = lv >= 6 ? '#e8b85a' : lv >= 4 ? '#c8ccd4' : lv >= 2 ? '#b87a44' : '#6a5a44', u = r / 20;
+  c.save(); c.translate(x, y); c.scale(u, u); c.lineJoin = 'round'; c.lineCap = 'round';
+  const shield = k => { c.beginPath(); c.moveTo(-17 * k, -18 * k); c.quadraticCurveTo(0, -23 * k, 17 * k, -18 * k); c.lineTo(17 * k, 2 * k); c.quadraticCurveTo(15 * k, 15 * k, 0, 22 * k); c.quadraticCurveTo(-15 * k, 15 * k, -17 * k, 2 * k); c.closePath() };
+  if (lv >= 6) { const g = c.createRadialGradient(0, 0, 8, 0, 0, 30); g.addColorStop(0, 'rgba(255,214,120,.45)'); g.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = g; c.fillRect(-32, -32, 64, 64) }
+  shield(1.12); c.fillStyle = fc; c.fill(); c.strokeStyle = K; c.lineWidth = 1.8; c.stroke();
+  if (lv >= 3) { c.fillStyle = lv >= 5 ? '#ffd766' : '#f0d6a8'; for (const [px, py] of [[-15, -15], [15, -15], [-15, 1], [15, 1], [0, 19]]) { c.beginPath(); c.arc(px, py, 1.4, 0, TAU); c.fill() } }
+  shield(.9); const g = c.createLinearGradient(0, -20, 0, 20); g.addColorStop(0, col); g.addColorStop(1, socShade(col, -.35)); c.fillStyle = g; c.fill(); c.strokeStyle = K; c.lineWidth = 1.4; c.stroke();
+  c.save(); shield(.9); c.clip(); c.fillStyle = 'rgba(255,240,210,.12)'; c.beginPath(); c.moveTo(-16, -18); c.lineTo(0, -18); c.lineTo(-16, 6); c.closePath(); c.fill(); c.restore();
+  const P = '#f0e4c4', fs = (f, w) => { c.fillStyle = f || P; c.fill(); c.strokeStyle = K; c.lineWidth = w || 1.3; c.stroke() }, L = (...a) => { c.beginPath(); c.moveTo(a[0], a[1]); for (let i = 2; i < a.length; i += 2) c.lineTo(a[i], a[i + 1]) };
+  c.translate(0, -1);
+  switch (e) {
+    case 0: for (let i = 0; i < 8; i++) { const a = i * PI / 4; L(Math.cos(a) * 7.5, Math.sin(a) * 7.5, Math.cos(a) * 11.5, Math.sin(a) * 11.5); c.strokeStyle = K; c.lineWidth = 3.6; c.stroke(); c.strokeStyle = '#f0c060'; c.lineWidth = 1.8; c.stroke() } c.beginPath(); c.arc(0, 0, 6.5, 0, TAU); fs('#f0c060'); break;
+    case 1: c.beginPath(); c.arc(0, 0, 10, PI * .35, PI * 1.65); c.arc(4.5, 0, 8, PI * 1.55, PI * .45, true); c.closePath(); fs(); break;
+    case 2: c.beginPath(); for (let i = 0; i < 8; i++) { const a = -PI / 2 + i * PI / 4, rr = i % 2 ? 3.4 : 11.5; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) } c.closePath(); fs('#bfe8ff'); c.beginPath(); c.arc(0, 0, 2, 0, TAU); c.fillStyle = '#fff'; c.fill(); break;
+    case 3: L(-12, 9, -5, -3, -1, 3, 4, -9, 12, 9); c.closePath(); fs(); L(4, -9, 1.5, -5, 6.5, -5); c.closePath(); c.fillStyle = '#fff'; c.fill(); break;
+    case 4: for (const yy of [-6, 0, 6]) { c.beginPath(); c.moveTo(-11, yy); c.bezierCurveTo(-7, yy - 4, -4, yy - 4, 0, yy); c.bezierCurveTo(4, yy + 4, 7, yy + 4, 11, yy); c.strokeStyle = K; c.lineWidth = 4; c.stroke(); c.strokeStyle = '#bfe8ff'; c.lineWidth = 2; c.stroke() } break;
+    case 5: c.beginPath(); c.moveTo(0, -13); c.bezierCurveTo(8, -5, 10, 2, 7, 8); c.quadraticCurveTo(0, 13, -7, 8); c.bezierCurveTo(-10, 2, -6, -3, -3, -6); c.quadraticCurveTo(-2, -1, 0, -2); c.quadraticCurveTo(1, -7, 0, -13); fs('#f08a3c'); c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(4, 3, 3, 7); c.quadraticCurveTo(0, 9, -3, 7); c.quadraticCurveTo(-3, 3, 0, -2); c.fillStyle = '#ffe08a'; c.fill(); break;
+    case 6: c.beginPath(); c.arc(-5, 2, 5.5, PI * .5, PI * 1.6); c.arc(1, -3, 6, PI * 1.1, PI * 1.95); c.arc(7, 2, 5, PI * 1.4, PI * .5); c.closePath(); fs(); c.beginPath(); c.arc(1, 1.5, 2.6, PI, PI * 2.2); c.strokeStyle = K; c.lineWidth = 1.1; c.stroke(); break;
+    case 7: L(0, -14, 2.6, -10, 2.6, 6, -2.6, 6, -2.6, -10); c.closePath(); fs('#dfe6ee'); L(-7, 6, 7, 6); c.strokeStyle = K; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = '#e0b860'; c.lineWidth = 2.4; c.stroke(); L(0, 7, 0, 12); c.strokeStyle = K; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = '#8c5a38'; c.lineWidth = 1.8; c.stroke(); break;
+    case 8: c.beginPath(); c.arc(-4, 0, 12, -PI * .38, PI * .38); c.strokeStyle = K; c.lineWidth = 4.2; c.stroke(); c.strokeStyle = '#c89a5a'; c.lineWidth = 2.4; c.stroke(); L(-.3, -11.2, -.3, 11.2); c.strokeStyle = P; c.lineWidth = 1; c.stroke(); L(-9, 0, 11, 0); c.strokeStyle = K; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = P; c.lineWidth = 1.2; c.stroke(); L(11, 0, 7, -2.6, 7, 2.6); c.closePath(); fs(); break;
+    case 9: c.beginPath(); c.moveTo(-6, 11); c.quadraticCurveTo(-9, -2, 4, -13); c.quadraticCurveTo(10, -2, -6, 11); fs(); L(-6, 11, 3, -10); c.strokeStyle = K; c.lineWidth = 1.1; c.stroke(); for (const k of [.3, .5, .7]) { L(-6 + 9 * k, 11 - 21 * k, -2 + 9 * k - 5, 11 - 21 * k + 2); c.stroke() } break;
+    case 10: c.beginPath(); c.moveTo(-9, 11); c.bezierCurveTo(-12, 0, -6, -10, 6, -12); c.bezierCurveTo(1, -8, -3, -2, -2, 10); c.closePath(); fs('#efe0c0'); for (const k of [.3, .55, .78]) { L(-9 + 3 * k, 11 - 20 * k, -2 + 4 * k, 10 - 20 * k); c.strokeStyle = K; c.lineWidth = 1; c.stroke() } break;
+    case 11: L(0, 12, 0, 0); c.strokeStyle = K; c.lineWidth = 4.4; c.stroke(); c.strokeStyle = '#8c5a38'; c.lineWidth = 2.6; c.stroke(); for (const [px, py, rr] of [[0, -5, 7], [-6, -1, 5], [6, -1, 5]]) { c.beginPath(); c.arc(px, py, rr, 0, TAU); fs('#7fc070') } c.beginPath(); c.arc(0, -5, 7, PI * 1.1, PI * 1.6); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.2; c.stroke(); break;
+  }
+  c.restore();
+}
+function socShade(hex, k) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * (1 + k)))); return 'rgb(' + f(n >> 16) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')' }
+function paintEmbs(root) { for (const cv of root.querySelectorAll('canvas[data-emb]')) { const [e, col, lv] = cv.dataset.emb.split('|').map(Number), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); drawEmblem(g, cv.width / 2, cv.height / 2, Math.min(cv.width, cv.height) * .42, e, EMB_COL[col] || EMB_COL[0], lv || 1) } }
+/* ================= 头像：模拟玩家按他的职业、种族、等级、名字配一身（跟副本里补位时一个样），画一次存着 ================= */
+function socLook(p, lv) { return heroLook({ cls: p.c, race: p.r, fac: p.f, lv: lv || 1, name: p.n }) }
+function socFace(s, lv) {
+  const W = SAVE.soc, p = s >= 0 && W ? W.P[s] : null, key = s < 0 ? 'me|' + (CH ? CH.cls + CH.race + JSON.stringify(CH.eq) : '') : s + '|' + Math.floor((lv || 1) / 2);
+  if (SOCU.face[key]) return SOCU.face[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 48;
+  if (s === -1 && CH) paintLook(cv, heroLook(CH), true); else if (p) paintLook(cv, socLook(p, lv), true);
+  const n = Object.keys(SOCU.face); if (n.length > 400) SOCU.face = {}; return SOCU.face[key] = cv;
+}
+function paintFaces(root) { for (const cv of root.querySelectorAll('canvas[data-sf]')) { const [s, lv] = cv.dataset.sf.split('|').map(Number), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); if (s <= -2) { drawSocIcon(g, s === -3 ? 'guild' : 'chat', cv.width / 2, cv.height / 2, cv.width / 30, '#e8c860'); continue } g.drawImage(socFace(s, lv), 0, 0, cv.width, cv.height) } }
+const socFaceCv = (s, lv, w) => '<canvas data-sf="' + s + '|' + (lv || 1) + '" width="' + w * 2 + '" height="' + w * 2 + '" style="width:' + w + 'px;height:' + w + 'px"></canvas>';
+/* ================= 一条消息怎么显示 ================= */
+function socWho(m) { const W = SAVE.soc; if (m.s === -1) return { n: CH ? CH.name : '你', lv: CH ? CH.lv : 1 }; if (m.s === -2) return { n: '系统', lv: 0 }; const p = W.P[m.s]; return p ? { n: p.n, lv: socLv(W, p, m.t), p } : { n: '？', lv: 1 } }
+function socTxt(x) {
+  let h = esc(x).replace(/【(.+?)】/g, (s, n) => { const id = Object.keys(ITEM).find(k => ITEM[k].n === n); return id ? '<span class="sit q' + ITEM[id].q + '">【' + n + '】</span>' : '【' + n + '】' });
+  if (CH && CH.name) h = h.split(esc(CH.name)).join('<span class="at">' + esc(CH.name) + '</span>'); return h;
+}
+function socClock(t) { const d = new Date(t), n = new Date(socNow()), hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); return socDayN(t) === socDayN(+n) ? hm : socDayN(t) === socDayN(+n) - 1 ? '昨天 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() }
+function socRow(m, gk) {
+  const w = socWho(m), sys = m.s === -2, g = gk && m.s >= 0 && CH && CH.guild;
+  return '<div class="sm' + (m.s === -1 ? ' me' : sys ? ' sys' : '') + (g ? ' gm' : '') + '"' + (m.s >= 0 ? ' data-who="' + m.s + '"' : '') + '>' + socFaceCv(sys && gk ? -3 : m.s, w.lv, 20) + '<div class="tx">' + (sys ? '' : '<b>' + esc(w.n) + '</b><em>' + w.lv + '</em>') + socTxt(m.x) + '</div><span class="tm">' + socClock(m.t) + '</span></div>';
+}
+function socLastLine(m, gk) { const w = socWho(m); return '<div class="ln' + (gk ? ' g' : '') + (m.s === -2 ? ' s' : '') + '">' + (gk ? '[会] ' : '') + (m.s === -2 ? '' : '<b>' + esc(w.n) + '</b>：') + socTxt(m.x) + '</div>' }
+/* 最新两条（世界 + 公会，按时间） */
+function socLatest(n) { const W = SAVE.soc; if (!W || !CH) return []; const a = (W.log[CH.fac] || []).slice(-n).map(m => [m, 0]).concat(CH.guild ? CH.guild.log.slice(-n).map(m => [m, 1]) : []); a.sort((x, y) => x[0].t - y[0].t); return a.slice(-n) }
+/* ================= 主城：左下角两个键 + 一条最新消息 + 点人看资料卡 ================= */
+function socialCity() {
+  try {
+    socCss(); socEnsure(); const bar = $('#cbar'); if (!bar || !CH) return;
+    const g = CH.guild, dot = g && g.app && g.app.list.length && g.app.d === socDayN(socNow());
+    const mk = (k, n, cls, dt) => { const b = document.createElement('button'); b.className = 'btn cb ' + cls + (dt ? ' dot' : ''); b.innerHTML = '<canvas data-soc="' + k + '" width="44" height="44" style="width:22px;height:22px"></canvas>' + n; b.onclick = () => { sfx('click'); openSoc(k === 'chat' ? 'w' : 'g') }; return b };
+    for (const e of bar.querySelectorAll('.socb,.socb2')) e.remove();
+    bar.insertBefore(mk('guild', '公会', 'socb2', dot), bar.firstChild); bar.insertBefore(mk('chat', '聊天', 'socb', 0), bar.firstChild); paintSocIcons(bar);
+    let s = $('#soc-strip'); if (!s) { s = document.createElement('button'); s.id = 'soc-strip'; $('#s-city').appendChild(s); s.onclick = () => { sfx('click'); openSoc('w') } }
+    socStrip();
+    const sc = $('#s-city'); if (!sc.dataset.soc) { sc.dataset.soc = '1'; sc.addEventListener('click', e => { if (e.target !== sc) return; const p = toLog(e), h = SOCU.folkHit.find(f => p.x >= f.x0 && p.x <= f.x1 && p.y >= f.y0 && p.y <= f.y1); if (h) { sfx('click'); socCard(h.i) } }) }
+  } catch (e) { console.error(e) }
+}
+function socStrip() { const s = $('#soc-strip'); if (!s) return; const a = socLatest(2); s.innerHTML = a.length ? a.map(([m, g]) => socLastLine(m, g)).join('') : '<div class="ln">……</div>' }
+function socEnsure() { const W = socWorld(); if (!W || !CH) return W; if (!SOCU.warm[CH.fac]) { SOCU.warm[CH.fac] = 1; const d = socDayN(socNow()); if (W.d < d) socDays(W, d); if (CH.guild && CH.guild.gd < d) guildDays(W, CH, d); socWarm(W, CH.fac, 12) } return W }
+/* ================= 聊天页 ================= */
+function socScr() {
+  let e = $('#s-soc'); if (e) return e; e = document.createElement('div'); e.className = 'scr'; e.id = 's-soc'; e.innerHTML = '<div class="pop wide"><div id="stabs"></div><button id="sx">×</button><div id="sbody"></div></div>'; $('#ui').appendChild(e);
+  $('#sx').onclick = () => { sfx('click'); closeSoc() }; return e;
+}
+let SOC_BACK = '';
+function openSoc(tab) {
+  socCss(); socEnsure(); socScr(); SOCU.tab = tab || SOCU.tab || 'w'; SOCU.gv = ''; SOC_BACK = SCREEN;
+  if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) }
+  uiShow('soc'); buildSoc(); sfx('open');
+}
+function closeSoc() { socSaveQuiet(); if (G) { PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
+function buildSoc() {
+  const W = socWorld(), now = socNow(), g = CH.guild, on = socOnlineList(W, CH.fac, now).length, gon = g ? socGuildOnline(W).length : 0, adot = g && g.app && g.app.d === socDayN(now) && g.app.list.length;
+  $('#stabs').innerHTML = [['w', '世界', 'chat'], ['g', '公会', 'guild']].map(([k, n, ic]) => '<button class="tab' + (k === SOCU.tab ? ' on' : '') + (k === 'g' && adot ? ' dot' : '') + '" data-k="' + k + '"><canvas data-soc="' + ic + '" data-col="' + (k === SOCU.tab ? '#f0e4c4' : '#8a8272') + '" width="36" height="36" style="width:18px;height:18px"></canvas>' + n + '</button>').join('') +
+    '<span class="on2"><i></i>' + (SOCU.tab === 'g' && g ? '公会在线 ' + (gon + 1) + ' / ' + (g.mem.length + 1) : FAC[CH.fac].n.split(' · ').pop() + ' 在线 ' + on + ' 人') + '</span>';
+  for (const b of $$('#stabs .tab')) b.onclick = () => { sfx('click'); SOCU.tab = b.dataset.k; SOCU.gv = ''; buildSoc() };
+  const B = $('#sbody'); let h = '';
+  if (SOCU.tab === 'w') h = '<div class="slog" id="slog"></div>' + socLfgHtml() + socQuickHtml('w') + socInHtml();
+  else if (!g) h = socNewHtml();
+  else if (SOCU.gv === 'app') h = socAppHtml();
+  else h = socGuildHtml();
+  B.innerHTML = h; paintSocIcons($('#s-soc')); paintEmbs(B); paintIcons(B); paintFaces(B);
+  if ($('#slog')) socLogFill(true);
+  socWire(B);
+}
+function socLogFill(all) {
+  const L = $('#slog'); if (!L || !CH) return; const gk = SOCU.tab === 'g', log = gk ? (CH.guild ? CH.guild.log : []) : SAVE.soc.log[CH.fac], k = gk ? 'g' : 'w';
+  const near = L.scrollHeight - L.scrollTop - L.clientHeight < 40; let from = all ? Math.max(0, log.length - 70) : SOCU.n[k];
+  if (all) L.innerHTML = ''; else if (log.length < SOCU.n[k] || log.length - from > 60) { from = Math.max(0, log.length - 70); L.innerHTML = '' }
+  if (from >= log.length) { SOCU.n[k] = log.length; return }
+  const tmp = document.createElement('div'); tmp.innerHTML = log.slice(from).map(m => socRow(m, gk)).join(''); paintFaces(tmp); while (tmp.firstChild) L.appendChild(tmp.firstChild);
+  while (L.children.length > 90) L.removeChild(L.firstChild); SOCU.n[k] = log.length; SOC.seen[k] = log.length ? log[log.length - 1].t : 0;
+  if (all || near) L.scrollTop = L.scrollHeight;
+  for (const r of L.querySelectorAll('.sm[data-who]')) if (!r.onclick) r.onclick = () => { sfx('click'); socCard(+r.dataset.who) };
+}
+function socDgPick() { const a = socDgs(CH.lv); return a.length ? a[a.length - 1] : DG_LIST[0] }
+function socBragItem() { if (SOC.brag && ITEM[SOC.brag]) return SOC.brag; const b = CH.bag.concat(Object.values(CH.eq)).filter(id => ITEM[id] && ITEM[id].q >= 2); return b.length ? b[b.length - 1] : '' }
+function socQuickHtml(chn) {
+  const dg = DUNGEON[socDgPick()].n, it = socBragItem(), g = CH.guild;
+  const a = chn === 'g' ? ['大家好', '开' + dg + ' 来人', '谢谢大家', '有人一起吗', '晚安', '哈哈哈'] : ['大家好', dg + '来人', '谢谢', '哈哈哈', '有人一起练级吗', g ? '【' + g.n + '】招人' : '求个公会'];
+  if (it) a.splice(chn === 'g' ? 3 : 4, 0, '晒一下【' + ITEM[it].n + '】');
+  return '<div class="sq">' + a.map(x => '<button data-q="' + esc(x) + '">' + socTxt(x) + '</button>').join('') + '</div>';
+}
+const socInHtml = () => '<div class="sin"><input id="sin" maxlength="40" placeholder="说点什么……" autocomplete="off"><button class="btn" id="ssend">发送</button></div>';
+function socLfgHtml() {
+  const L = SOC.lfg; if (!L || L.until < socNow() || !L.ids.length) return ''; const W = SAVE.soc, ok = !G && !dgWhy(L.dg);
+  return '<div class="slfg">' + L.ids.map(i => socFaceCv(i, socLv(W, W.P[i], socNow()), 22)).join('') + '<span>' + L.ids.map(i => esc(W.P[i].n)).join('、') + ' 等你进「' + DUNGEON[L.dg].n + '」</span>' + (ok ? '<button class="btn sm" id="slgo">进副本</button>' : '<span class="dim">' + (G ? '回主城再进' : dgWhy(L.dg)) + '</span>') + '</div>';
+}
+function socSend(chn, x) {
+  x = String(x || '').trim().slice(0, 40); if (!x || !CH) return; const W = socWorld();
+  if (chn === 'g') { if (!CH.guild) return; socGSay(CH.guild, -1, x) } else socSay(W, CH.fac, -1, x);
+  socHear(chn, x); sfx('click', .6); socLogFill(false); socSaveQuiet();
+}
+function socWire(B) {
+  const inp = $('#sin'), chn = SOCU.tab === 'g' ? 'g' : 'w';
+  if (inp) { const go = () => { socSend(chn, inp.value); inp.value = '' }; $('#ssend').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { go(); e.preventDefault() } e.stopPropagation() } }
+  for (const b of B.querySelectorAll('[data-q]')) b.onclick = () => socSend(chn, b.dataset.q);
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
+  on('#slgo', () => { const L = SOC.lfg; if (!L) return; sfx('click'); saveGame(); enterDungeon(L.dg) });
+  on('#gapp', () => { sfx('click'); SOCU.gv = 'app'; buildSoc() }); on('#gback', () => { sfx('click'); SOCU.gv = ''; buildSoc() });
+  for (const b of B.querySelectorAll('[data-acc]')) b.onclick = () => { guildAccept(CH, +b.dataset.acc); sfx('quest'); socSaveQuiet(); buildSoc() };
+  for (const b of B.querySelectorAll('[data-rej]')) b.onclick = () => { guildReject(CH, +b.dataset.rej); sfx('click'); socSaveQuiet(); buildSoc() };
+  for (const b of B.querySelectorAll('.gmr[data-who]')) b.onclick = () => { sfx('click'); socCard(+b.dataset.who) };
+  for (const b of B.querySelectorAll('.gembs button')) b.onclick = () => { sfx('click'); SOCU.emb.e = +b.dataset.e; socNewPaint() };
+  for (const b of B.querySelectorAll('.gcols button')) b.onclick = () => { sfx('click'); SOCU.emb.c = +b.dataset.c; socNewPaint() };
+  on('#gmk', () => { const n = ($('#gname').value || '').trim().slice(0, 8); if (!n) { $('#gname').focus(); sfx('fail'); return } guildNew(CH, n, SOCU.emb.e, SOCU.emb.c); sfx('quest'); socSaveQuiet(); buildSoc() });
+  const gi = $('#gname'); if (gi) { gi.oninput = () => { const b = $('#gpn'); if (b) b.textContent = gi.value.trim() }; gi.onkeydown = e => e.stopPropagation() }
+}
+/* —— 公会：还没有 → 建一个（起名、选会徽图案和底色） —— */
+const GUILD_NAMES = ['扶摇会', '长风', '星火', '不夜城', '山海客栈', '同舟', '烛照', '归墟', '青萍', '鸣镝'];
+function socNewHtml() {
+  const E = SOCU.emb;
+  return '<div class="gnew"><div class="gpre"><canvas id="gpv" data-emb="' + E.e + '|' + E.c + '|1" width="220" height="220" style="width:110px;height:110px"></canvas><b id="gpn"></b></div><div class="gr">' +
+    '<div class="rws"><span class="dim">名字</span><input id="gname" maxlength="8" autocomplete="off" value="' + GUILD_NAMES[(CH.name.length + CH.lv) % GUILD_NAMES.length] + '"></div>' +
+    '<div class="gembs">' + EMB_N.map((n, i) => '<button data-e="' + i + '"' + (i === E.e ? ' class="on"' : '') + '><canvas data-emb="' + i + '|' + E.c + '|1" width="76" height="76" style="width:38px;height:38px"></canvas></button>').join('') + '</div>' +
+    '<div class="gcols">' + EMB_COL.map((c, i) => '<button data-c="' + i + '"' + (i === E.c ? ' class="on"' : '') + ' style="background:' + c + '"></button>').join('') + '</div>' +
+    '<div class="rws"><button class="big" id="gmk">建公会</button><span class="dim" style="font-size:11.5px">建了以后每天有人来申请</span></div></div></div>';
+}
+function socNewPaint() { const E = SOCU.emb; for (const b of $$('.gembs button')) { b.classList.toggle('on', +b.dataset.e === E.e); const cv = b.querySelector('canvas'); cv.dataset.emb = b.dataset.e + '|' + E.c + '|1' } for (const b of $$('.gcols button')) b.classList.toggle('on', +b.dataset.c === E.c); $('#gpv').dataset.emb = E.e + '|' + E.c + '|1'; paintEmbs($('#sbody')); const n = $('#gname'); if (n) $('#gpn').textContent = n.value.trim() }
+/* —— 公会：会徽、成员、公会频道 —— */
+function socStatus(W, p, now) { const t = socLast(W, p, now); if (!t) return ['在线', 1]; const m = (now - t) / 60e3; return [m < 60 ? Math.max(1, Math.round(m)) + ' 分钟前' : m < 1440 ? Math.round(m / 60) + ' 小时前' : socDayN(now) - socDayN(t) === 1 ? '昨天' : (socDayN(now) - socDayN(t)) + ' 天前', 0] }
+function socGuildHtml() {
+  const W = SAVE.soc, g = CH.guild, now = socNow(), lv = guildLv(g), nx = GUILD_LV[lv] || 0, pv = GUILD_LV[lv - 1] || 0, app = g.app && g.app.d === socDayN(now) ? g.app.list.length : 0;
+  const mem = guildMem(W, g).map(p => { const st = socStatus(W, p, now); return { p, lv: socLv(W, p, now), st, on: st[1], t: socLast(W, p, now) } }).sort((a, b) => b.on - a.on || b.t - a.t || b.lv - a.lv);
+  const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '</b><em>' + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
+  return '<div class="ghead"><canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
+    '<button class="btn' + (app ? ' dot' : '') + '" id="gapp">' + socFaceCv(app ? g.app.list[0].i : -2, 1, 18) + ' 申请 ' + app + '</button></div>' +
+    '<div class="gmain"><div class="gmem">' + row(-1, CH.name + '（会长）', CH.cls, CH.race, CH.lv, '在线', 1, 1) + mem.map(m => row(m.p.i, m.p.n, m.p.c, m.p.r, m.lv, m.st[0], m.on, 0)).join('') + '</div>' +
+    '<div class="gchat"><div class="slog" id="slog"></div>' + socLfgHtml() + socQuickHtml('g') + socInHtml() + '</div></div>';
+}
+/* —— 今天来申请的人：一人一张资料卡，同意或拒绝 —— */
+function socAppHtml() {
+  const W = SAVE.soc, g = CH.guild, now = socNow(), list = g.app && g.app.d === socDayN(now) ? g.app.list : [];
+  return '<div class="rws" style="flex:0 0 auto"><button class="btn sm" id="gback">返回</button><span class="dim">今天来申请的人（每天按日期推荐几个，明天还有）</span></div><div class="gapps">' +
+    (list.length ? list.map(a => { const p = W.P[a.i], lv = socLv(W, p, now); return '<div class="gapp"><canvas data-look="' + p.c + '|' + p.r + '|' + p.f + '|b' + lv + ':' + esc(p.n) + '" data-bust="1" data-glow="1" width="196" height="180" style="width:98px;height:90px"></canvas><b>' + esc(p.n) + '</b><span class="cl">' + lv + ' 级 ' + RACE[p.r].n + clsN(p.c, p.f) + '</span><span class="il">装等 ' + socIl(p, lv) + '　<span style="color:' + SOC_REP_COL[socRep(p)] + '">' + socRep(p) + '</span></span><p>「' + esc(a.m) + '」</p><div class="row2"><button class="btn" data-rej="' + a.i + '">拒绝</button><button class="btn ok" data-acc="' + a.i + '">同意</button></div></div>' }).join('') : '<div class="dim" style="margin:auto">今天的申请都处理完了，明天还有人来</div>') + '</div>';
+}
+/* ================= 资料卡：点频道里的名字、成员、主城里走动的人 ================= */
+function socCard(i) {
+  socCss(); const W = socWorld(), p = W && W.P[i]; if (!p) return; const now = socNow(), lv = socLv(W, p, now), st = socStatus(W, p, now), gd = socGuildOf(p), P = SOC_PERS[p.p];
+  let e = $('#soc-card'); if (!e) { e = document.createElement('div'); e.id = 'soc-card'; $('#ui').appendChild(e); e.addEventListener('click', ev => { if (ev.target === e || ev.target.classList.contains('x')) { sfx('click'); e.classList.remove('on') } }) }
+  e.innerHTML = '<div class="pc"><button class="x">×</button><canvas data-look="' + p.c + '|' + p.r + '|' + p.f + '|b' + lv + ':' + esc(p.n) + '" data-glow="1" width="220" height="320" style="width:110px;height:160px"></canvas><div>' +
+    '<h3>' + esc(p.n) + '</h3><div class="fc" style="color:' + FAC[p.f].col2 + '">' + FAC[p.f].n + '</div>' +
+    '<div class="rws"><span class="rw">' + cvs('data-ui="char"', 18) + RACE[p.r].n + clsN(p.c, p.f) + '</span><span class="rw">' + cvs('data-ui="xp"', 18) + lv + ' 级</span><span class="rw">' + cvs('data-ui="il"', 18) + '装等 ' + socIl(p, lv) + '</span></div>' +
+    '<div class="gd">' + (gd && gd.me ? cvs('data-emb="' + CH.guild.e + '|' + CH.guild.c + '|' + guildLv(CH.guild) + '"', 22) : '<canvas data-soc="guild" data-col="#a89f8c" width="40" height="40" style="width:20px;height:20px"></canvas>') + (gd ? '【' + esc(gd.n) + '】' + (gd.me ? '<span class="ok">你的公会</span>' : '') : '<span class="dim">没有公会</span>') + '</div>' +
+    '<div class="gd"><span class="tg2" style="background:' + SOC_REP_COL[socRep(p)] + ';color:#14110e">' + socRep(p) + '</span>' + (p.kick ? '<span class="bad">被你踢过 ' + p.kick + ' 次</span>' : p.wk ? '<span class="dim">听说被人踢过</span>' : '') + '</div><div class="gd"><span class="' + (st[1] ? 'ok' : 'dim') + '">● ' + (st[1] ? '在线' : '上次上线 ' + st[0]) + '</span></div>' +
+    '<div class="sig"><span class="tg2">' + P.n + '</span>「' + P.sig[p.sg % P.sig.length] + '」</div></div></div>';
+  paintIcons(e); paintEmbs(e); paintSocIcons(e); e.classList.add('on');
+}
+/* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
+function socSaveQuiet() { try { if (typeof SAVE_KEY !== 'undefined') localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)) } catch (e) { } }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，离线挂机就没了）
+function socUiTick() {
+  if (typeof document !== 'undefined' && document.hidden) return; if (!CH) return;
+  if (!SOCU.warm[CH.fac]) socEnsure(); socTick();
+  if (SCREEN === 'soc') { if ($('#slog')) socLogFill(false); const lf = $('.slfg'); if (!!lf !== !!(SOC.lfg && SOC.lfg.until > socNow()) && SOCU.tab === 'w') buildSoc() }
+  if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', !!(g && g.app && g.app.list.length && g.app.d === socDayN(socNow()))) }
+  if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0) socSaveQuiet();
+}
+if (typeof window !== 'undefined') { setInterval(() => { try { socUiTick() } catch (e) { console.error(e) } }, 1000); window.addEventListener('keydown', e => { if (e.key === 'Escape' && SCREEN === 'soc') { const c = $('#soc-card'); if (c && c.classList.contains('on')) c.classList.remove('on'); else closeSoc() } }) }
+/* ================= 战斗界面：左边一条很淡的最新消息 + 小气泡 ================= */
+function drawChatHud(c, G) {
+  if (!CH || !SAVE.soc) return; const x0 = SAFE.l + 10, by = LH - 176, bx = x0 + 12, open = G.kind === 'field' || (G.kind === 'arena' && SOCU.arOpen), a = socLatest(2), last = a.length ? a[a.length - 1][0].t : 0, unread = last > Math.max(SOC.seen.w || 0, SOC.seen.g || 0) && !open;
+  SOCU.hud = { x: bx, y: by, r: 12 };
+  c.save(); c.globalAlpha = open ? .55 : .7; c.beginPath(); c.arc(bx, by, 12, 0, TAU); c.fillStyle = 'rgba(14,13,12,.75)'; c.fill(); c.strokeStyle = 'rgba(200,180,130,.55)'; c.lineWidth = 1; c.stroke(); drawSocIcon(c, 'chat', bx, by + .5, .62, '#e8dcc0'); c.globalAlpha = 1;
+  if (unread) { c.fillStyle = '#ffd766'; c.beginPath(); c.arc(bx + 9, by - 9, 3.2, 0, TAU); c.fill() }
+  if (open && a.length) {
+    const now = socNow(), maxW = Math.min(300, LW * .36); c.font = '11px ' + FONT; c.textAlign = 'left';
+    a.forEach(([m, gk], k) => {
+      const key = m.t + '|' + m.x + '|' + maxW; let s = SOCU.lineC[key]; if (!s) { const w = socWho(m), full = (gk ? '[会] ' : '') + (m.s === -2 ? '' : w.n + '：') + m.x; s = full; while (c.measureText(s).width > maxW && s.length > 4) s = s.slice(0, -2); if (s !== full) s += '…'; SOCU.lineC[key] = s; const ks = Object.keys(SOCU.lineC); if (ks.length > 60) delete SOCU.lineC[ks[0]] }
+      const age = (now - m.t) / 1000, al = age < 25 ? .72 : age < 120 ? .5 : .34, y = by - 2 + (k - a.length + 1) * 14 + (a.length > 1 ? 7 : 0);
+      c.globalAlpha = al; txt(c, s, x0 + 30, y + 4, '11px ' + FONT, m.s === -2 ? '#e8c860' : gk ? '#a8e89a' : '#ece2cc', 'left', 2.4);
+    });
+    c.globalAlpha = 1;
+  }
+  c.restore();
+}
+function chatDown(p) { const h = SOCU.hud; if (!h || !CH || Math.hypot(p.x - h.x, p.y - h.y) > h.r + 9) return false; if (G.kind === 'arena') { SOCU.arOpen = !SOCU.arOpen; sfx('click', .6) } else openSoc(CH.guild && SOC.seen.g < ((CH.guild.log[CH.guild.log.length - 1] || {}).t || 0) && SOCU.tab === 'g' ? 'g' : SOCU.tab || 'w'); return true }
+/* ================= 主城里走动的人：几个在线的模拟玩家走来走去、站着发呆，头上有名字 ================= */
+/* 站定的地方别让头上的名字被主城的热点（出城、副本、竞技场……）挡住：热点的框换成画面坐标，两秒量一次 */
+let SOC_SPOTS = { t: -9, r: [] };
+function socUnderSpot(x, y, u) {
+  if (NOW - SOC_SPOTS.t > 2) { SOC_SPOTS = { t: NOW, r: [] }; for (const e of $$('#s-city .spot')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); SOC_SPOTS.r.push([Math.min(a.x, c.x), Math.min(a.y, c.y), Math.max(a.x, c.x), Math.max(a.y, c.y)]) } }
+  const top = y - 78 * u, L = x - 34, R = x + 34; return SOC_SPOTS.r.some(([x0, y0, x1, y1]) => R > x0 && L < x1 && y > y0 - 4 && top < y1 + 4);
+}
+/* 走在哪：自己站的地方右边那一片空地（左下角是消息条和两个键、左边是商人，都让开） */
+const socFolkX = r => .55 + r * .42;
+const SOC_CITY_SAY = ['有人打本吗', '嗨', '等人中…', '去哪练级好', '刚出了蓝装', '组{dg}', '挂机去了', '好热闹', '……', '哈哈', '谁有药水', '今晚刷{dg}', '晚上好', '来了来了'];
+function cityFolk(c, fac, t) {
+  if (!CH || !SAVE.soc || CH.fac !== fac) return; const W = SAVE.soc, S = CITY_SPOT[fac], Wd = LW, Ht = LH, now = socNow(), dt = Math.min(.1, FDT || .016), u = Math.min(Wd / 866, Ht / 400);
+  let F = SOCU.folk; if (!F || F.fac !== fac) F = SOCU.folk = { fac, list: [], nextSwap: 0, sayT: t + 4, chk: 0 };
+  /* 隔一会儿换人：下线的走掉，新上线的从城门那边进来 */
+  if (t > F.chk) {
+    F.chk = t + 3; const on = socOnlineList(W, fac, now), want = clamp(Math.round(on.length / 12), 3, 5), have = new Set(F.list.map(f => f.i)), gx = S.gate[0];
+    for (const f of F.list) if (!f.out && !socOnline(W, W.P[f.i], now)) { f.out = 1; f.tx = gx; f.ty = .76; f.st = 'walk' }
+    if (t > F.nextSwap && F.list.length >= want && F.list.length) { const f = F.list.find(x => !x.out); if (f) { f.out = 1; f.tx = gx; f.ty = .76; f.st = 'walk' } F.nextSwap = t + 30 + Math.random() * 40 }
+    const fresh = on.filter(p => !have.has(p.i)); while (F.list.filter(f => !f.out).length < want && fresh.length) { const p = fresh.splice(Math.floor(Math.random() * fresh.length), 1)[0], first = !F.inited; F.list.push({ i: p.i, x: first ? socFolkX(Math.random()) : gx, y: first ? .75 + Math.random() * .09 : .76, tx: 0, ty: 0, st: 'idle', tm: Math.random() * 3, dir: Math.random() < .5 ? 1 : -1, walk: 0, mv: 0, lv: socLv(W, p, now), say: null }) } F.inited = 1;
+  }
+  /* 公会旗：公会 3 级起挂在主城里（5 级起加流苏和金顶） */
+  if (CH.guild && guildLv(CH.guild) >= 3) socBanner(c, Wd * (S.hero[0] - .09), Ht * .86, u, t, CH.guild);
+  SOCU.folkHit = [];
+  for (const f of F.list) {      // 走一走、停一停
+    if (f.st === 'idle') { f.tm -= dt; f.mv = Math.max(0, f.mv - dt * 6); if (f.tm <= 0) { f.st = 'walk'; for (let k = 0; k < 10; k++) { f.tx = socFolkX(Math.random()); f.ty = .75 + Math.random() * .09; if (!socUnderSpot(f.tx * Wd, f.ty * Ht, u)) break } } }
+    else { const dx = (f.tx - f.x) * Wd, dy = (f.ty - f.y) * Ht, d = Math.hypot(dx, dy), sp = 46 * u * dt; f.mv = Math.min(1, f.mv + dt * 6); if (d <= sp) { f.x = f.tx; f.y = f.ty; f.st = 'idle'; f.tm = 2 + Math.random() * 7 } else { f.x += dx / d * sp / Wd; f.y += dy / d * sp / Ht; f.walk += sp * .11; if (Math.abs(dx) > 2) f.dir = dx > 0 ? 1 : -1 } }
+  }
+  F.list = F.list.filter(f => !(f.out && Math.abs(f.x - f.tx) < .01));
+  if (t > F.sayT && F.list.length) { F.sayT = t + 7 + Math.random() * 10; const f = F.list[Math.floor(Math.random() * F.list.length)]; f.say = { x: socFill(SOC_CITY_SAY[Math.floor(Math.random() * SOC_CITY_SAY.length)], W.P[f.i], W), t: t + 3.6 } }
+  const ord = F.list.slice().sort((a, b) => a.y - b.y);
+  for (const f of ord) {
+    const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = (1.02 + (f.y - .75) / .09 * .22) * u, S = socFolkSpr(p, f.lv, 1.24 * u), sc = k / (1.24 * u), hh = S.hh * sc;
+    c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(X, Y + 1, 15 * k, 4.5 * k, 0, 0, TAU); c.fill();
+    { const fi = f.mv > .5 ? 1 + ((Math.floor(f.walk / (TAU / 8)) % 8) + 8) % 8 : 0, img = S.frames[fi] || socFolkBake(S, fi); c.save(); c.translate(X, Y); if (f.dir < 0) c.scale(-1, 1); c.drawImage(img, -S.bx * sc, -S.by * sc, S.w * sc, S.h * sc); c.restore() }
+    const mine = CH.guild && CH.guild.mem.some(m => m.i === p.i), gd = socGuildOf(p), ny = Y - hh - 5;
+    txt(c, p.n, X, ny, '600 10.5px ' + FONT, mine ? '#9fe08a' : 'rgba(240,230,206,.92)', 'center', 2.6);
+    if (gd) txt(c, '<' + gd.n + '>', X, ny + 11, '9px ' + FONT, mine ? 'rgba(160,224,140,.8)' : 'rgba(200,190,168,.7)', 'center', 2.2);
+    if (f.say && f.say.t > t) { c.font = '11px ' + FONT; const w = c.measureText(f.say.x).width + 14, bx = X - w / 2, byy = ny - 30; c.globalAlpha = Math.min(1, (f.say.t - t) / .4); rr(c, bx, byy, w, 18, 6); c.fillStyle = 'rgba(244,236,216,.94)'; c.fill(); c.strokeStyle = '#17110d'; c.lineWidth = 1; c.stroke(); c.beginPath(); c.moveTo(X - 4, byy + 18); c.lineTo(X, byy + 23); c.lineTo(X + 4, byy + 18); c.fill(); txt(c, f.say.x, X, byy + 13, '11px ' + FONT, '#2a2218', 'center'); c.globalAlpha = 1 }
+    SOCU.folkHit.push({ x0: X - 16 * k, x1: X + 16 * k, y0: ny - 10, y1: Y + 4, i: p.i });
+  }
+  SOCU.folkHit.reverse();      // 前面的人先点到
+}
+/* 走动的人画成小图存着（站着一张、走路八张，走路的按需要才画），每帧只贴图：五六个人每帧现画太慢 */
+function socFolkSpr(p, lv, kmax) {
+  const C = SOCU.spr || (SOCU.spr = {}), key = p.i + '|' + Math.floor(lv / 2) + '|' + kmax.toFixed(2) + '|' + PXS; if (C[key]) { C[key].used = NOW; return C[key] }
+  const ks = Object.keys(C); if (ks.length > 9) { ks.sort((a, b) => C[a].used - C[b].used); delete C[ks[0]] }
+  const L = socLook(p, lv), s = kmax * FIG_K, hh = (FIG.height(L.B) + FIG.top(L)) * s, w = Math.ceil(64 * s), h = Math.ceil(hh + 12 * s);
+  const S = C[key] = { L, s, w, h, bx: w / 2, by: h - 5 * s, hh, px: Math.min(PXS, 2), frames: [], used: NOW }; socFolkBake(S, 0); return S;
+}
+function socFolkBake(S, i) { const cv = mkCv(Math.ceil(S.w * S.px), Math.ceil(S.h * S.px)), g = cv.getContext('2d'); g.scale(S.px, S.px); FIG.draw(g, S.bx, S.by, S.L, { t: 1.2, s: S.s, dir: 1, mv: i ? 1 : 0, ph: i ? (i - 1) / 8 * TAU : 0, noShadow: 1 }); return S.frames[i] = cv }
+function socBanner(c, x, y, u, t, g) {
+  const lv = guildLv(g), h = 120 * u, w = 34 * u, sw = Math.sin(t * 1.6) * 2.2 * u, K = '#17110d';
+  c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(x, y + 2, 14 * u, 4 * u, 0, 0, TAU); c.fill();
+  c.strokeStyle = K; c.lineWidth = 5 * u; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h); c.stroke(); c.strokeStyle = '#6c4029'; c.lineWidth = 2.6 * u; c.stroke();
+  c.strokeStyle = K; c.lineWidth = 4 * u; c.beginPath(); c.moveTo(x - 3 * u, y - h + 6 * u); c.lineTo(x + w + 4 * u, y - h + 6 * u); c.stroke(); c.strokeStyle = lv >= 5 ? '#e8b85a' : '#8c5a38'; c.lineWidth = 2 * u; c.stroke();
+  c.fillStyle = lv >= 5 ? '#ffd766' : '#b87a44'; c.beginPath(); c.arc(x, y - h - 3 * u, 3.4 * u, 0, TAU); c.fill(); c.strokeStyle = K; c.lineWidth = 1.2; c.stroke();
+  const top = y - h + 8 * u, bot = top + 66 * u, L = x + 2 * u, R = x + w;
+  c.beginPath(); c.moveTo(L, top); c.lineTo(R, top); c.quadraticCurveTo(R + sw, (top + bot) / 2, R + sw * 1.5, bot); c.lineTo((L + R) / 2 + sw * 1.2, bot - 10 * u); c.lineTo(L + sw * 1.5, bot); c.quadraticCurveTo(L + sw, (top + bot) / 2, L, top); c.closePath();
+  c.fillStyle = EMB_COL[g.c] || EMB_COL[0]; c.fill(); c.strokeStyle = K; c.lineWidth = 1.6; c.stroke();
+  c.strokeStyle = 'rgba(240,210,150,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(L + 3 * u, top + 3 * u); c.lineTo(R - 3 * u, top + 3 * u); c.stroke();
+  drawEmblem(c, (L + R) / 2 + sw * .5, top + 25 * u, 13 * u, g.e, socShade(EMB_COL[g.c] || EMB_COL[0], .25), lv);
+  if (lv >= 5) { c.strokeStyle = '#e8b85a'; c.lineWidth = 1.4; for (const xx of [L + 3 * u, R - 3 * u]) { c.beginPath(); c.moveTo(xx + sw * 1.4, bot - 2 * u); c.lineTo(xx + sw * 1.6, bot + 9 * u); c.stroke(); c.fillStyle = '#e8b85a'; c.beginPath(); c.arc(xx + sw * 1.6, bot + 10 * u, 2 * u, 0, TAU); c.fill() } }
+  txt(c, g.n, x + w / 2, y - h - 10 * u, '600 ' + Math.round(10 * u + 1) + 'px ' + FONTS, '#f0e4c4', 'center', 2.4);
+}
+/* ================= 调试口：__soc.days(3) 往后拨三天；fast(10) 快进十分钟的聊天；guild('名字')；card(序号) ================= */
+if (typeof window !== 'undefined') window.__soc = {
+  get W() { return SAVE.soc }, get SOC() { return SOC }, get U() { return SOCU },
+  days(n) { SOC.shift += n * 864e5; SOCU.warm = {}; socEnsure(); socTick(); if (SCREEN === 'city') buildCity(); else if (SCREEN === 'soc') buildSoc(); return socDayN(socNow()) },
+  hours(n) { SOC.shift += n * 3600e3; socTick(); return new Date(socNow()).toString() },
+  at(h) { const d = socDayN(socNow()); SOC.shift += socT(d, h) - socNow(); SOCU.warm = {}; socEnsure(); socTick(); SOCU.folk = null; return new Date(socNow()).toString() },
+  fast(min) { const end = socNow() + min * 60e3; while (socNow() < end) { SOC.shift += 1000; socTick() } if (SCREEN === 'soc') buildSoc(); return SAVE.soc.log[CH.fac].length },
+  guild(n, e, c) { if (!CH.guild) guildNew(CH, n || '扶摇会', e || 0, c || 0); socSaveQuiet(); return CH.guild },
+  acceptAll() { const g = CH.guild; if (!g || !g.app) return 0; const ids = g.app.list.map(a => a.i); for (const i of ids) guildAccept(CH, i); return ids.length },
+  open(tab) { openSoc(tab) }, card(i) { socCard(i) }, say(x, chn) { socSend(chn || 'w', x) },
+  online() { return socOnlineList(SAVE.soc, CH.fac, socNow()).length },
+};
+
+/* ================= 队友：固定队、踢人、招人、失误统计页、头顶冒的话（帮手「子」，2026-12-15） =================
+   内核那一半在 21_skill.js（水平、犯错、失误统计、换人）。这里是角色那一层和界面：
+   - 固定队 CH.crew：电脑队友是一个个有名字、有水平的人，存在角色存档里（存档键 kh_save_v2 不换）。进副本时 crewApply 按位置（坦克 / 治疗 / 输出，职业对得上的优先）把他们放到电脑的位置上；
+     不够的人自动补（第一次用原来那几个名字：铁砧、白芷……水平按招人的比例随机）。踢掉的人从固定队里拿掉，招来的人进固定队，下次还是他。
+   - 记性 CH.crewMem[名字] = { k 被你踢过几次, n 一起打完几趟, b 其中表现差的, g 表现好的 }：下次在招人的牌子上，口碑会跟着变差 / 变好，写「被你踢过」。
+   - 招人的接口 recruitPool(位置, 等级, 几个, { cls, ex })：主线里有癸的模拟玩家（socialRecruit 这个函数在）就先从公会和世界里挑，不够或者没有就自己按职业生成带名字和水平的人。
+   - 界面：不打的时候点左边队友的格子 → 他的小卡（这一趟吃了几次机制、漏了几次打断、倒了几次、发呆几次，评价，口碑）→「踢出」→ 招人的牌（三四个人）→ 点一个，他从入口跑进来。
+     伤害统计表多一页「失误」（点表换页：这一关的伤害 → 全程的伤害 → 全程的治疗 → 失误）。队友倒了、吃了大机制、漏了打断，头顶有时冒一句话。
+   挂进旧流程（每处单独一行）：70_main.js enterDungeon → crewApply；onDown → missMeterTap、crewTap；40_render.js drainEvents → crewEvents、render → drawSays；
+   50_hud.js drawMeter 开头 → drawMissMeter；60_ui.js showResult 开头 → crewAfterRun。 */
+const CREW_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' }, CREW_CLS = { tank: ['warrior', 'paladin'], heal: ['priest'], dps: ['mage', 'hunter', 'rogue'] };
+const CREW_REP_COL = { '很稳': '#7fe08a', '靠谱': '#b8d890', '偶尔失误': '#c8bfa8', '经常犯错': '#e0806a' };
+/* 这一趟的评价：每 5 分钟的失误分（吃机制 1、漏打断 1.5、倒下 2.5、发呆 0.5、抢开怪 1） */
+const CREW_V = [{ k: 'good', n: '很稳', col: '#7fe08a', max: 1.5 }, { k: 'ok', n: '偶尔失误', col: '#d8cfbd', max: 5 }, { k: 'bad', n: '老犯错', col: '#ff8a70', max: 1e9 }];      /* 门槛跟 test/skill.js 的 V 对上 */
+/* —— 自己生成的人（没有癸的模拟玩家时）：名字像玩家自己起的，全部原创 —— */
+const CREW_N1 = ['风', '云', '霜', '雪', '月', '星', '夜', '晨', '烟', '雨', '青', '白', '墨', '寒', '孤', '长', '南', '北', '野', '空'], CREW_N2 = ['行', '歌', '眠', '影', '痕', '落', '归', '语', '川', '舟', '客', '鹤', '刃', '火', '弦', '灯', '岚', '砚'];
+const CREW_ADJ = ['会飞的', '不吃鱼的', '爱睡觉的', '慢吞吞的', '路过的', '认真的', '迷糊的', '饿了的', '不加班的', '早起的'], CREW_NOUN = ['包子', '汤圆', '小猫', '土豆', '狐狸', '奶茶', '兔子', '芋圆', '橙子', '饭团', '松鼠', '刺猬'];
+const CREW_PRE = ['一刀', '奶妈', '法爷', '弓手', '小刺', '坦坦', '肉盾', '读条', '断读条', '打工人'], CREW_SUF = ['在线', '来了', '不慌', '求带', '666', '冲冲', '本人', '小号', '丶', '_'];
+const CREW_LAT = ['Kiro', 'Neo', 'Pika', 'Oreo', 'Momo', 'Lin', 'Ash', 'Jojo', 'Rin', 'Bean', 'Tofu', 'Echo'];
+function crewName(R, used) {
+  const pk = a => a[Math.floor(R() * a.length)];
+  for (let k = 0; k < 30; k++) {
+    const r = R(); let n;
+    if (r < .26) n = pk(CREW_N1) + pk(CREW_N2) + (R() < .3 ? pk(['丶', '灬', '']) : '');
+    else if (r < .44) n = pk(CREW_ADJ) + pk(CREW_NOUN);
+    else if (r < .56) n = '小' + pk(CREW_N1.concat(['七', '满', '鹿', '胖', '米'])) + (R() < .35 ? pk(['呀', '子', '酱', '丶']) : '');
+    else if (r < .68) n = '老' + pk(['王', '李', '张', '陈', '刘', '周', '赵', '吴']) + pk(['', '头', '哥', '叔', '88', '233']);
+    else if (r < .84) n = pk(CREW_PRE) + pk(CREW_SUF);
+    else n = pk(CREW_LAT) + pk(['丶', '_', '7', '99', '', '酱']);
+    if (Array.from(n).length <= 6 && !used.has(n)) { used.add(n); return n }
+  }
+  const n = '路人' + (used.size + 1); used.add(n); return n;
+}
+/* 一个人（名字 + 职业）就是一个固定的人：水平、种族、装等都按名字算，下次再碰上还是他 */
+function crewPerson(name, cls) {
+  const R = mkRng(skHash('crew|' + name + '|' + cls)); let r = R(), t = 'ok'; for (const [k, w] of SK_MIX) { r -= w; if (r < 0) { t = k; break } }
+  const T = SK_TIER[t], races = FAC[CH ? CH.fac : 'seal'].races;
+  return { n: name, c: cls, r: races[Math.floor(R() * races.length)], x: +(T.lo + (T.hi - T.lo) * R()).toFixed(2), o: Math.floor(R() * 9) - 4, src: 'gen' };
+}
+const crewList = () => CH.crew || (CH.crew = []);
+const crewMem = n => { const M = CH.crewMem || (CH.crewMem = {}); return M[n] || (M[n] = { k: 0, n: 0, b: 0, g: 0 }) };
+const crewIl = (lv, o) => lv + 1 + (o || 0);
+/* 口碑（大家看得到的名声）：水平加一点看不准的偏差，被你踢过、跟你打得差的往下掉 */
+function crewRep(m) {
+  if (m.rep && m.id !== undefined) return m.rep;      // 癸的模拟玩家：用他那边算好的口碑
+  const M = (CH.crewMem || {})[m.n] || {}, R = mkRng(skHash('rep|' + m.n)), v = m.x + (R() - .5) * .16 - .09 * Math.min(4, M.k || 0) - .045 * Math.min(4, M.b || 0) + .02 * Math.min(3, M.g || 0);
+  return v >= .86 ? '很稳' : v >= .6 ? '靠谱' : v >= .4 ? '偶尔失误' : '经常犯错';
+}
+/* 招人的接口（给癸对接）：role 是 tank / heal / dps；lv 要几级；n 要几个；o.cls 只要这个职业；o.ex 不要这些名字。
+   返回 [{ m: 固定队里存的那张表 {n 名字, c 职业, r 种族, x 水平 0–1, o 装等偏差, id 癸的序号, eq 一身装备, rep 口碑, src 'guild'|'world'|'gen'}, lv, il, rep, tag }] */
+function recruitPool(role, lv, n, o) {
+  o = o || {}; const out = [], ex = new Set(o.ex || []), used = new Set(ex);
+  if (typeof socialRecruit === 'function') {      // 癸的模拟玩家：公会成员优先，其次世界频道里答应了的
+    try { for (const r of socialRecruit(o.cls || role, lv, n) || []) { if (ex.has(r.name) || used.has(r.name)) continue; used.add(r.name); out.push({ m: { n: r.name, c: r.cls, r: r.race, x: r.skill, o: 0, id: r.id, eq: r.eq, rep: r.rep, src: r.mine ? 'guild' : 'world', guild: r.guild || '' }, lv: r.lv, il: r.il }) } } catch (e) { }
+  }
+  const R = o.rnd || Math.random;
+  for (let k = 0; out.length < n && k < 60; k++) { const cls = o.cls || CREW_CLS[role][Math.floor(R() * CREW_CLS[role].length)], m = crewPerson(crewName(R, used), cls); out.push({ m, lv, il: crewIl(lv, m.o) }) }
+  for (const c of out) { const M = (CH.crewMem || {})[c.m.n]; c.rep = crewRep(c.m); c.tag = M && M.k ? ['被你踢过' + (M.k > 1 ? ' ×' + M.k : ''), 'k'] : c.m.src === 'guild' ? ['公会' + (c.m.guild ? ' · ' + c.m.guild : ''), 'g'] : c.m.src === 'world' ? ['世界频道', ''] : M && M.n ? ['一起打过 ' + M.n + ' 次', ''] : ['路人', ''] }
+  return out;
+}
+/* 场上用的那张表：照电脑原来的等级和数值，装等每高一点强度和血量多一成的十分之一（±4 点以内） */
+function crewSheet(m, lv) {
+  const s = botSheet(m.c, lv, CH.fac), k = 1 + (m.o || 0) * .01; s.name = m.n; if (m.r) s.race = m.r; s.pow *= k; s.hpMax = Math.round(s.hpMax * k); s.skill = m.x; s.il = crewIl(lv, m.o);
+  if (m.id !== undefined) { s.soc = m.id; if (m.eq) s.gear = { look: 0, eq: m.eq } } return s;
+}
+/* 癸以后可以给一个 socialAvail(序号)：固定队里的模拟玩家这会儿不在线就不来，换别人顶上 */
+const crewAvail = m => m.id === undefined || typeof socialAvail !== 'function' || socialAvail(m.id);
+/* 进副本：电脑的位置按固定队来（癸的 socialParty 先放了公会成员的位置不动） */
+function crewApply(G) {
+  if (!CH || !G || G.kind !== 'dungeon' || !G.party) return; const crew = crewList(), L = G.dg.lv, used = new Set(), first = !crew.length, cnt = {}; let add = 0;
+  for (const u of G.party) if (u.soc !== undefined) { used.add('#' + u.soc); used.add(u.name) }
+  for (const u of G.party) {
+    if (u.kind !== 'bot' || u.soc !== undefined) continue;
+    const role = roleOf(u), ok = q => !used.has(q.n) && !(q.id !== undefined && used.has('#' + q.id)) && crewAvail(q);
+    let m = crew.find(q => ok(q) && q.c === u.cls) || crew.find(q => ok(q) && CREW_ROLE[q.c] === role);
+    if (!m) {      // 补一个：第一次用原来那几个名字（大家认得），以后从招人的池子里挑
+      const i = cnt[u.cls] = (cnt[u.cls] || 0) + 1, old = i === 1 ? BOT_NAME[u.cls] || RAID_NAME[u.cls][0] : RAID_NAME[u.cls] && RAID_NAME[u.cls][1];
+      if (first && old && !used.has(old)) { m = crewPerson(old, u.cls); m.src = 'old'; { let r = Math.random(), t = 'ok'; for (const [k, w] of SK_MIX) { r -= w; if (r < 0) { t = k; break } } const T = SK_TIER[t]; m.x = +(T.lo + (T.hi - T.lo) * Math.random()).toFixed(2); m.o = Math.floor(Math.random() * 5) - 2 } if (RAID_RACE[CH.fac] && RAID_RACE[CH.fac][u.cls]) m.r = RAID_RACE[CH.fac][u.cls][i > 1 ? 1 : 0] }
+      else m = recruitPool(role, L, 1, { cls: u.cls, ex: [...used] })[0].m;
+      crew.push(m); add++;
+    }
+    used.add(m.n); if (m.id !== undefined) used.add('#' + m.id);
+    crewSet(G, u, crewSheet(m, L));
+  }
+  if (add && typeof saveGame === 'function') saveGame();
+}
+/* 这一趟的失误分和评价 */
+function crewScore(u, G) { const m = u.mis || {}; return ((m.hit || 0) + 1.5 * (m.intr || 0) + 2.5 * (m.die || 0) + .5 * (m.gap || 0) + (m.pull || 0)) / Math.max(1, (G.t - (u.joinT || 0)) / 300) }
+function crewVerdict(u, G) { const s = crewScore(u, G); return CREW_V.find(v => s <= v.max) }
+/* 打完一趟：记住每个人这趟打得怎么样（下次招人时口碑跟着变） */
+function crewAfterRun(G) {
+  if (!CH || !G || !G.party) return;
+  for (const u of G.party) { if (u.kind !== 'bot') continue; const M = crewMem(u.name), v = crewVerdict(u, G); M.n++; if (v.k === 'bad') M.b++; else if (v.k === 'good') M.g++ }
+  const M = CH.crewMem, ks = Object.keys(M); if (ks.length > 160) for (const k of ks.slice(0, ks.length - 160)) delete M[k];
+}
+/* 踢人：固定队里拿掉，记一笔；是癸的模拟玩家就告诉他那边（口碑往下掉、频道里有反应） */
+function crewKick(G, u) {
+  const crew = crewList(), i = crew.findIndex(q => q.n === u.name); if (i >= 0) crew.splice(i, 1);
+  crewMem(u.name).k++; if (u.soc !== undefined && typeof socialKicked === 'function') { try { socialKicked(u.soc) } catch (e) { } }
+}
+/* 招来的人：进固定队，顶替场上那个位置，从入口跑进来 */
+function crewJoin(G, u, c) {
+  const m = c.m, crew = crewList(); for (let i = crew.length - 1; i >= 0; i--) if (crew[i].n === m.n) crew.splice(i, 1); crew.push(m); if (crew.length > 12) crew.splice(0, crew.length - 12);
+  crewSet(G, u, crewSheet(m, G.dg.lv)); u.joinT = G.t; crewEnter(G, u); crewSay(u, 'join', 1);
+  if (typeof saveGame === 'function') saveGame();
+}
+/* ================= 界面 ================= */
+if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style>' +
+  '.zc1{display:flex;gap:14px;align-items:center;padding:0 4px 2px}.zc1>canvas{flex:0 0 auto;border:1px solid #5a4f3c;border-radius:4px;background:radial-gradient(ellipse at 50% 62%,#3a2f26,#141210)}' +
+  '.zci{display:flex;flex-direction:column;gap:6px;min-width:280px}.zci>b{font:700 20px var(--serif);letter-spacing:2px;color:#f0e4c4}.zrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:#a89f8c}' +
+  '.zst{display:inline-flex;align-items:center;gap:3px;padding:2px 9px 2px 4px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);font:700 16px var(--num);color:#f0e4c4}.zst.hot{color:#ffa088;border-color:#6a3a30}' +
+  '.zv{font:700 13px var(--serif);font-style:normal;letter-spacing:2px;padding:2px 10px 3px;border-radius:3px;border:1px solid;background:rgba(10,9,8,.55)}' +
+  '.zrs{display:flex;gap:8px;justify-content:center;padding:2px 0 4px}.zr{width:152px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 5px 7px;background:rgba(18,16,14,.86);border:1px solid #c8a86a;border-radius:4px;color:#f0e4c4;box-shadow:0 0 14px rgba(200,168,106,.16)}' +
+  '.zr:active{filter:brightness(1.25)}.zr>canvas{border-radius:3px;background:radial-gradient(ellipse at 50% 62%,#3a2f26,#141210)}.zr>b{font:700 14.5px var(--serif);letter-spacing:1px;margin-top:2px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.zr>span{font-size:11px;color:#a89f8c;display:flex;align-items:center;gap:4px}.zr .role{font-style:normal;font-size:10px;padding:2px 5px}.ztag{font-style:normal;font-size:10.5px;padding:1px 7px;border-radius:8px;background:#2a2520;color:#c8bfa8;margin-top:1px}.ztag.k{background:#4a2018;color:#ffb0a0}.ztag.g{background:#1e3424;color:#a8e0b0}' +
+  '</style>');
+const crewLook = u => 'data-look="' + u.cls + '|' + u.race + '|' + u.fac + '|b' + u.lv + ':' + esc(u.name) + '"';
+/* 不在打的时候点左边队友的格子：出这个人的小卡。打着的时候照旧是指定治疗目标 */
+function crewTap(p) {
+  if (G.state !== 'play' || skFight(G)) return false;
+  for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i], u = G.party[i]; if (!f || p.x < f.x - 4 || p.x > f.x + f.w + 4 || p.y < f.y - 2 || p.y > f.y + f.h + 2) continue; if (u.kind !== 'bot') return false; sfx('open'); openCrewCard(u); return true }
+  return false;
+}
+function crewPause() { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) }
+function crewResume() { uiShow(''); PAUSED = false; ACC = 0 }
+const crewStat = (ic, n, hot) => '<span class="zst' + (hot ? ' hot' : '') + '">' + ic + n + '</span>';
+function crewStats(u) { const m = u.mis || {}; return crewStat(cvs('data-ui="zone" data-col="#ff7050"', 22), m.hit || 0, m.hit >= 3) + crewStat(cvs('data-ic="counter" data-col="#ffd766"', 22), m.intr || 0, m.intr >= 1) + crewStat(cvs('data-ui="skull" data-col="#d86a58"', 22), m.die || 0, m.die >= 1) + crewStat(cvs('data-ui="time" data-col="#c8bfa8"', 22), m.gap || 0, m.gap >= 3) }
+function openCrewCard(u) {
+  crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
+  const h = '<div class="zc1">' + cvs(crewLook(u) + ' data-bust="1" data-glow="1"', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '</b>' +
+    '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il || crewIl(u.lv)) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
+    '<div class="zrow">' + crewStats(u) + '</div>' +
+    '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
+  popup('', h, [{ t: '踢出', big: 1, fn: () => { crewKick(G, u); toast(u.name + ' 被请出了队伍'); openRecruit(u, r) } }, { t: '留着', fn: crewResume }]);
+}
+/* 招人：三四张牌，点一个他就来；「换一批」再抽 */
+function openRecruit(u, role) {
+  const ex = G.party.map(q => q.name).concat(u.name), list = recruitPool(role, G.dg.lv, 4, { ex });
+  const h = '<div class="zrs">' + list.map((c, i) => { const m = c.m, q = { cls: m.c, race: m.r, fac: CH.fac, lv: c.lv, name: m.n }, col = CREW_REP_COL[c.rep] || '#c8bfa8';
+    return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i></button>' }).join('') + '</div>';
+  popup('招人 · ' + ROLE_N[role], h, [{ t: '换一批', fn: () => openRecruit(u, role) }]);
+  for (const b of $$('#pbody .zr')) b.onclick = () => { const c = list[+b.dataset.i]; sfx('quest'); crewJoin(G, u, c); crewResume(); toast(c.m.n + ' 来了，正从入口跑过来') };
+}
+/* —— 伤害统计表的第四页「失误」：每个人吃了几次机制、漏了几次打断、倒了几次、发呆几次；犯错多的排前面 —— */
+function missMeterTap(p) { const m = HUD.meterBox; if (!m || p.x < m.x || p.x > m.x + m.w || p.y < m.y || p.y > m.y + m.h) return false; HUD.meter = ((HUD.meter || 0) + 1) % 4; sfx('click', .6); return true }
+function drawMissMeter(c, G) {
+  const R = LW - SAFE.r, w = 176, x = R - w - 8, y0 = 46, P = G.player;
+  const rows = G.party.map(u => ({ u, m: u.mis || {}, s: crewScore(u, G) })).sort((a, b) => b.s - a.s).filter((r, i) => i < 6 || r.u === P), h = 15 + rows.length * 14 + 3;
+  HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
+  rr(c, x - 4, y0 - 4, w + 8, h + 4, 4); c.fillStyle = 'rgba(14,13,12,.76)'; c.fill(); c.strokeStyle = '#4a4236'; c.lineWidth = 1; c.stroke();
+  txt(c, '失误 · 全程', x, y0 + 8, '600 10px ' + FONT, '#ff9a80', 'left', 2); txt(c, '点一下换', x + w, y0 + 8, '9px ' + FONT, 'rgba(200,190,168,.6)', 'right', 2);
+  rows.forEach((r, i) => {
+    const yy = y0 + 14 + i * 14, me = r.u === P, v = crewVerdict(r.u, G);
+    c.fillStyle = me ? 'rgba(80,64,30,.5)' : 'rgba(0,0,0,.42)'; c.fillRect(x, yy, w, 12); c.fillStyle = ROLE_COL[roleOf(r.u)] || '#888'; c.fillRect(x, yy, 2.5, 12);
+    if (v.k === 'bad') { c.fillStyle = v.col; c.beginPath(); c.arc(x + 8, yy + 6, 2.8, 0, TAU); c.fill() }      // 这一趟老犯错的：名字前一个红点
+    let nm = me ? '你' : r.u.name; if (Array.from(nm).length > 5) nm = Array.from(nm).slice(0, 5).join('') + '…';
+    txt(c, nm, x + 13, yy + 9.5, (me ? '700 ' : '') + '9.5px ' + FONT, r.u.alive ? (me ? '#fff0c0' : '#e8dfcc') : '#8a7a6a', 'left', 2);
+    [['zone', r.m.hit, '#ff7050'], ['counter', r.m.intr, '#ffd766'], ['skull', r.m.die, '#d86a58'], ['time', r.m.gap, '#c8bfa8']].forEach(([ic, n, col], j) => {
+      const ix = x + 76 + j * 25; c.globalAlpha = n ? 1 : .35; if (ic === 'counter') drawIcon(c, ic, ix, yy + 6, .4, col); else drawUiIcon(c, ic, ix, yy + 6, .4, col); c.globalAlpha = 1;
+      txt(c, String(n || 0), ix + 7, yy + 10, '700 9.5px ' + FONTN, n ? '#fff' : 'rgba(200,190,168,.5)', 'left', 2);
+    });
+  });
+}
+/* —— 头顶冒的话：队友倒了、吃了大机制、漏了打断、抢开了怪、刚来报到。不刷屏：同一个人 12 秒一句，全队 2.5 秒一句，也不是每次都说 —— */
+const SAYS = new Map(), SAY_T = new Map(); let SAY_G = -99;
+const CREW_SAYP = { hit: .4, die: .85, intr: .6, pull: .7, join: 1 };
+const CREW_SAY = {
+  hit: [['我的我的', '手滑了', '躲晚了', '哎呀', '下次一定', '失误失误'], ['没看到', '卡了一下', '这圈也太大了', '屏幕太小了', '我以为能躲开', '啊这']],
+  die: [['我的锅', '倒了倒了', '手滑了', '大意了'], ['奶呢……', '网卡了一下', '起不来了', '躺一会儿', '这下真没躲开', '谁推我']],
+  intr: [['没断到', '断晚了', '我的', '技能没好'], ['刚才走神了', '我以为你断', '啥？要断吗', '手慢了']],
+  pull: [['我先上了！', '手快了'], ['冲！', '哎？怎么打起来了', '我来拉！', '怪自己过来的']],
+  join: [['来了来了', '打扰了', '在呢'], ['老板好', '我来了 带带', '集合集合', '刚下班']],
+};
+function crewSay(u, why, force) {
+  const L = CREW_SAY[why]; if (!L || !u) return; const last = SAY_T.has(u.id) ? SAY_T.get(u.id) : -99;
+  if (!force && (NOW - last < 12 || NOW - SAY_G < 2.5 || Math.random() > (CREW_SAYP[why] || .4))) return;
+  const tier = u.skill !== undefined ? skillOf(u).tier : 'ok', pool = tier === 'steady' ? L[0] : tier === 'sloppy' ? L[1].concat(L[1], L[0]) : L[0].concat(L[1]);
+  SAY_T.set(u.id, NOW); SAY_G = NOW; SAYS.set(u.id, { s: pool[Math.floor(Math.random() * pool.length)], t: 0, life: 2.6 });
+}
+/* drainEvents 开头：内核报的 oops（谁犯了什么错）变成头顶的一句话；一关打完，有人老犯错就提醒一下能踢 */
+function crewEvents(G) {
+  for (const e of G.ev) {
+    if (e.k === 'oops') { const u = G.byId[e.u]; if (u && u.alive || e.why === 'die') crewSay(u, e.why) }
+    else if (e.k === 'clear' && G.kind === 'dungeon' && !e.last) {
+      const bad = G.party.filter(u => u.kind === 'bot' && crewVerdict(u, G).k === 'bad');
+      let tip = false; try { tip = !localStorage.getItem('kh_tip_crew') } catch (er) { }
+      if (bad.length && !G.zTip) { G.zTip = 1; feed(bad[0].name + ' 这趟老犯错——点左边他的格子能踢掉换人', '#ff9a80') }
+      else if (tip) { try { localStorage.setItem('kh_tip_crew', '1') } catch (er) { } feed('打完一关：点左边队友的格子，看他这趟表现、踢人换人', '#d8cfbd') }
+    }
+  }
+}
+function drawSays(c, G, al) {
+  if (!SAYS.size) return; const Z = VIEW.z;
+  for (const [id, b] of SAYS) {
+    b.t += FDT; const u = G.byId[id]; if (!u || b.t >= b.life) { SAYS.delete(id); continue }
+    const [X, Y] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)), y = Y - (u.alive ? 96 : 46) * Z - Math.min(1, b.t / .15) * 4, a = Math.min(1, b.t / .12, (b.life - b.t) / .35);
+    c.globalAlpha = a; c.font = '600 11px ' + FONT; const tw = c.measureText(b.s).width + 14, bx = X - tw / 2, by = y - 18;
+    rr(c, bx, by, tw, 18, 6); c.fillStyle = 'rgba(240,228,196,.95)'; c.fill(); c.strokeStyle = '#17110d'; c.lineWidth = 1.3; c.stroke();
+    c.beginPath(); c.moveTo(X - 4, by + 17.4); c.lineTo(X, by + 23); c.lineTo(X + 4, by + 17.4); c.closePath(); c.fillStyle = 'rgba(240,228,196,.95)'; c.fill(); c.beginPath(); c.moveTo(X - 4, by + 18); c.lineTo(X, by + 23); c.lineTo(X + 4, by + 18); c.stroke();
+    txt(c, b.s, X, by + 13, '600 11px ' + FONT, '#2a2018', 'center'); c.globalAlpha = 1;
+  }
+}
+
 /* ================= 启动、主循环、操作、几个场景之间怎么切 ================= */
 let AUTO_GO = 0, G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, bad: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5 };
@@ -10960,6 +12244,7 @@ function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
   if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
+  if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (G.kind === 'field') { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
@@ -10967,8 +12252,10 @@ function onDown(e) {
   if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
   if (hit(HUD.auto, 5)) { toggleAuto(); return }
   if (G.player.sk[6] && hit(HUD.buff, 5)) { I.press.push(6); sfx('click', .6); return }
+  if (G.kind === 'dungeon' && missMeterTap(p)) return;      /* 子：伤害统计表点一下换页，多了一页「失误」（67_party.js） */
   if (G.kind === 'dungeon' && HUD.meterBox) { const m = HUD.meterBox; if (p.x >= m.x && p.x <= m.x + m.w && p.y >= m.y && p.y <= m.y + m.h) { HUD.meter = ((HUD.meter || 0) + 1) % 3; sfx('click', .6); return } }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
+  if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
   /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
   const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset) { const [X, Y] = W2S(u.x, u.y), big = u.kind === 'boss', d = Math.hypot(p.x - X, p.y - (Y - uz(u) * VIEW.z)) - (big ? u.r : 0); if (d < bd) { bd = d; best = u } }
@@ -11026,6 +12313,8 @@ function afterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id]
   if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stage.th !== undefined ? G.stage.th : G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
 function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
   sndInit(); resetPlay(); G = newDungeon(charStats(CH), DUNGEON[id] ? id : 'ruins', Date.now() & 0xfffffff, { from: raidFrom(CH, id) }); G.bar = CH.bar; hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
+  socialParty(G);      /* 电脑队友换成在线的公会成员（26_social.js），五人本、团本都走这里 */
+  crewApply(G);      /* 子：电脑队友按存档里的固定队来，各有名字和水平（67_party.js） */
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_dg') } catch (e) { } if (!seen) { PAUSED = true; showTut('dg', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
@@ -11082,6 +12371,7 @@ function frame(now) {
   }
   if (!G) return;
   render(G, on ? ACC / TICK : 1); drawHud(CX, G);
+  drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
 function boot() {
