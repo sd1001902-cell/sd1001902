@@ -268,6 +268,7 @@ function showRoll(boss, done) {
   return rolls;
 }
 function showResult() {
+  crewAfterRun(G);      /* 子：记住每个队友这趟打得怎么样（67_party.js） */
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; CH.gold += 40; saveGame(); sfx('win');

@@ -25,8 +25,10 @@ function onDown(e) {
   if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
   if (hit(HUD.auto, 5)) { toggleAuto(); return }
   if (G.player.sk[6] && hit(HUD.buff, 5)) { I.press.push(6); sfx('click', .6); return }
+  if (G.kind === 'dungeon' && missMeterTap(p)) return;      /* 子：伤害统计表点一下换页，多了一页「失误」（67_party.js） */
   if (G.kind === 'dungeon' && HUD.meterBox) { const m = HUD.meterBox; if (p.x >= m.x && p.x <= m.x + m.w && p.y >= m.y && p.y <= m.y + m.h) { HUD.meter = ((HUD.meter || 0) + 1) % 3; sfx('click', .6); return } }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
+  if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
   /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
   const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset) { const [X, Y] = W2S(u.x, u.y), big = u.kind === 'boss', d = Math.hypot(p.x - X, p.y - (Y - uz(u) * VIEW.z)) - (big ? u.r : 0); if (d < bd) { bd = d; best = u } }
@@ -84,6 +86,7 @@ function afterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id]
   if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stage.th !== undefined ? G.stage.th : G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
 function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
   sndInit(); resetPlay(); G = newDungeon(charStats(CH), DUNGEON[id] ? id : 'ruins', Date.now() & 0xfffffff, { from: raidFrom(CH, id) }); G.bar = CH.bar; hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; setAuto(SAVE.set.auto); uiShow('');
+  crewApply(G);      /* 子：电脑队友按存档里的固定队来，各有名字和水平（67_party.js） */
   let seen = false; try { seen = !!localStorage.getItem('kh_tut_dg') } catch (e) { } if (!seen) { PAUSED = true; showTut('dg', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
