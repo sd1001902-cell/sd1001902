@@ -1,0 +1,26 @@
+#!/bin/bash
+# 一键全套检查：合并帮手的分支以后跑这个。任何一步出错就停。
+# 用法：在 kaihuang/dev 目录下  bash test/all.sh
+set -e
+cd "$(dirname "$0")/.."
+
+echo "== 打包 =="
+python3 build.py
+
+echo "== 指纹（同一局跑两遍要一样）=="
+node test/sim.js hash
+
+echo "== 人物、妖物画法 =="
+node test/figcheck.js | tail -n 2
+node test/dycheck.js | tail -n 2
+
+echo "== 六个职业打副本 =="
+node test/sim.js dg all 1
+
+echo "== 十八套天赋打副本 =="
+node test/builds.js 1
+
+echo "== 六个职业练级 =="
+node test/sim.js level all 1
+
+echo "== 全部跑完，没有报错 =="
