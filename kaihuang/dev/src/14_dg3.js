@@ -1,4 +1,4 @@
-/* ================= 第三个五人副本：幽都玄宫（按 26 级的队伍设计，24 级能进） =================
+/* ================= 第三个五人副本：黑水玄宫（按 26 级的队伍设计，24 级能进） =================
    在第三张野外地图「幽都山」北边的「幽都之门」后面（门是甲那边的地图留的位置，合并时接上；现在先从主城选副本进）。
    《山海经》：「北海之内，有山，名曰幽都之山，黑水出焉。」门后是黑水底下的玄宫：守着被巫师们用不死药续命的窫窳（猰貐）。
    数值照旧写的是 10 级时的数，按 lvK(26) 缩放。三个首领的机制在 23_mech4.js「首领的机制（四）」：
@@ -35,7 +35,7 @@ MOB.yayu = { n: '不死凶兽 · 猰貐', boss: 1, art: ['dyb', 'yayu', 1.15], h
 MOB.xg_sunk = Object.assign({}, MOB.yayu, { art: ['dy', 'tiaoyu', .02], sunk: 1 });      // 潜在弱水里的猰貐：换成看不见的画法（内核里打不着靠 down）
 /* 副本。tint4：这一关罩什么色调（ink 黑水、fox 狐火、drug 药光）；scene：留给以后画新场景的名字（丙画好后在 afterStage 里认）；
    foxAt：九尾狐分身落的四个点；wu：六尊巫像（不死药从这里灌过去） */
-DUNGEON.xuangong = { n: '幽都玄宫', lv: 26, min: 24, stages: [
+DUNGEON.xuangong = { n: '黑水玄宫', lv: 26, min: 24, stages: [
   { n: '黑水甬道', room: 'hall', th: 2, tint4: 'ink', scene: 'xg_road', mobs: [['xg_she', -100, -120], ['xg_she', 100, -120], ['xg_tuo', 0, -190], ['xg_huashe', -160, -260], ['xg_youyan', 150, -265]], hpK: 3.2, dmgK: 1.5 },
   { n: '雕鸣井', room: 'hall', th: 3, tint4: 'ink', scene: 'xg_well', boss: 'gudiao', mobs: [['gudiao', 0, -140]] },
   { n: '狐火回廊', room: 'hall', th: 0, tint4: 'fox', scene: 'xg_hall', mobs: [['xg_hu', -110, -110], ['xg_hu', 110, -110], ['xg_fei', 0, -185], ['xg_yong', -170, -265], ['xg_huashe', 60, -290], ['xg_hu', 185, -240]], hpK: 3.2, dmgK: 1.5 },
@@ -43,8 +43,8 @@ DUNGEON.xuangong = { n: '幽都玄宫', lv: 26, min: 24, stages: [
   { n: '不死药台', room: 'hall', th: 3, tint4: 'drug', scene: 'xg_altar', boss: 'yayu', mobs: [['yayu', 0, -110]], wu: [[-500, -320], [0, -365], [500, -320], [-535, 95], [535, 95], [0, 370]] },
 ] };
 DG_LIST.push('xuangong');
-// —— 掉落：幽都玄宫的蓝装（装等 28 / 29 / 30；每个首领布、皮、板各一件，六个职业每个首领都有一件用得上；猰貐多一枚谁都能戴的戒指）。d 是它长什么样（以后美术照着画） ——
-const DROP3 = {
+// —— 掉落：黑水玄宫的蓝装（装等 28 / 29 / 30；每个首领布、皮、板各一件，六个职业每个首领都有一件用得上；猰貐多一枚谁都能戴的戒指）。d 是它长什么样（以后美术照着画） ——
+const DROP_XG = {
   gudiao: [{ id: 'x1_head', n: '蛊雕翎帽', slot: 'head', at: 'cloth', d: '黑褐翎羽编的软帽，额前竖一支弯弯的短角，角尖包一点金；帽檐垂下两根长翎。' },
     { id: 'x1_feet', n: '啼渊皮靴', slot: 'feet', at: 'leather', d: '泽更水边的兽皮靴，靴筒一圈钉着雕爪，爪尖朝后；靴面染成黑水的青黑色。' },
     { id: 'x1_hands', n: '独角雕爪甲', slot: 'hands', at: 'plate', d: '铁手甲的五指尖打成弯钩雕爪，手背一片黑羽纹的铜甲，护腕上翘着一支短角。' }],
@@ -56,4 +56,4 @@ const DROP3 = {
     { id: 'x3_feet', n: '不死药战靴', slot: 'feet', at: 'plate', il: 30, d: '青铜包头的板甲战靴，靴侧各挂一只朱砂封口的小药罐，鞋底刻着巫祝的符。' },
     { id: 'x3_ring', n: '贰负之梏', slot: 'ring', il: 30, d: '一截锁过贰负的青铜脚镣磨成的指环，环上还留着半个锁扣，摸着冰凉。' }],
 };
-for (const b in DROP3) { DROP[b] = DROP3[b]; for (const o of DROP3[b]) addItem(Object.assign({ q: 2, il: 28, from: b }, o)) }
+for (const b in DROP_XG) { DROP[b] = DROP_XG[b]; for (const o of DROP_XG[b]) addItem(Object.assign({ q: 2, il: 28, from: b }, o)) }

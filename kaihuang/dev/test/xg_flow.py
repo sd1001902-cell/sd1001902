@@ -1,4 +1,4 @@
-# 第三个小副本「幽都玄宫」的真点检查：主城点副本 → 三张牌 → 等级不够点了只晃一下 → 够了点进去 → 自动打通 → 三个首领的掉落弹窗各看一眼。
+# 第三个小副本「黑水玄宫」的真点检查：主城点副本 → 三张牌 → 等级不够点了只晃一下 → 够了点进去 → 自动打通 → 三个首领的掉落弹窗各看一眼。
 # 用法：python3 test/xg_flow.py 网址 ；截图放在 out/xg_*.png
 import asyncio, sys
 from playwright.async_api import async_playwright
@@ -15,7 +15,7 @@ async def main():
         await pg.tap('#sp-dg'); await pg.wait_for_timeout(500)
         print('副本的牌：', await ev("JSON.stringify([...document.querySelectorAll('#pbody .dgc')].map(b=>[b.dataset.id,b.className.indexOf('lock')>=0?'灰':'能进',b.querySelector('.dgt').textContent]))"))
         await pg.tap('.dgc[data-id="xuangong"]'); await pg.wait_for_timeout(400)
-        print('10 级点幽都玄宫 → 还在', await ev('__dbg.S.SCREEN'), '（应该没进去，牌晃一下）')
+        print('10 级点黑水玄宫 → 还在', await ev('__dbg.S.SCREEN'), '（应该没进去，牌晃一下）')
         await ev('__dbg.CH.lv = 26; buildCity(); uiShow("city")'); await pg.wait_for_timeout(300)
         await pg.tap('#sp-dg'); await pg.wait_for_timeout(500); await pg.screenshot(path='out/xg_pick.png')
         await pg.tap('.dgc[data-id="xuangong"]'); await pg.wait_for_timeout(900)
@@ -31,7 +31,7 @@ async def main():
             print(boss, '的掉落：', await ev("JSON.stringify([...document.querySelectorAll('#pbody .lc b')].map(b=>b.textContent))"))
             await pg.screenshot(path='out/xg_loot_%s.png' % boss)
             await pg.tap('#pbtns .big'); await pg.wait_for_timeout(300)
-        print('身上的幽都玄宫蓝装：', await ev("JSON.stringify(Object.values(__dbg.CH.eq).filter(id=>/^x[123]_/.test(id)))"))
+        print('身上的黑水玄宫蓝装：', await ev("JSON.stringify(Object.values(__dbg.CH.eq).filter(id=>/^x[123]_/.test(id)))"))
         print('全程没有报错' if not errs else '报错：\n' + '\n'.join(errs[:10]))
         await b.close()
 asyncio.run(main())
