@@ -1,4 +1,4 @@
-// 首领机制到底出没出、队伍应对得怎么样：node test/mech.js [职业=mage] [趟数=3] [副本=ruins|xiong|youdu]；LAZY=1 是玩家站着不动只按第一个技能
+// 首领机制到底出没出、队伍应对得怎么样：node test/mech.js [职业=mage] [趟数=3] [副本=ruins|xiong|xuangong|youdu]；LAZY=1 是玩家站着不动只按第一个技能
 const K = require('./load.js'), cls = process.argv[2] || 'mage', N = +process.argv[3] || 3, dg = process.argv[4] || 'ruins', lazy = !!process.env.LAZY, tot = {}, st = K.DUNGEON[dg].stages.map(() => 0);
 let wins = 0, deaths = 0, pdeaths = 0, T = 0;
 const who = (G, id) => id === G.player.id ? '(玩家)' : '(队友)';
@@ -18,6 +18,15 @@ for (let i = 0; i < N; i++) {
       else if (k === 'losDone') k += e.n ? '(有人没躲好)' : '(全躲好)';
       else if (k === 'orbBoom') k += e.hit ? '(撞到人)' : e.near ? '(九婴身边打爆)' : '(远处打掉)';
       else if (k === 'chainEnd') k += e.miss ? '(漏了)' : '(三声全断)';
+      // —— 黑水玄宫（m4 开头的都是它的） ——
+      else if (k === 'm4snatch' || k === 'm4charmCast' || k === 'm4dive') k += e.t === G.player.id ? '(点到玩家)' : '(点队友)';
+      else if (k === 'm4shackle') k += e.ids.indexOf(G.player.id) >= 0 ? '(锁到玩家)' : '(只锁队友)';
+      else if (k === 'm4spike' || k === 'm4drain' || k === 'm4charm' || k === 'm4drop') k += who(G, e.t);
+      else if (k === 'm4pop') k += e.me ? '(玩家打的)' : '(队友打的)';
+      else if (k === 'm4elixirEnd') k += e.leak ? '(漏了)' : '(全挡住)';
+      else if (k === 'm4rise') k += e.n ? '(圈里有人)' : '(没砸到人)';
+      else if (k === 'm4block') k = 'm4挡药秒数';
+      else if (k === 'm4leak') k = 'm4漏药秒数';
       else if (k === 'mcast') k = 'mcast:' + e.id;
       // —— 幽都狱（团本） ——
       else if (k === 'gnawHit') k += '(' + e.n + '层)';
@@ -28,7 +37,7 @@ for (let i = 0; i < N; i++) {
       else if (k === 'flyEnd') k += e.left ? '(小怪没杀完)' : '(小怪杀光)';
       else if (k === 'danceBeat') k += e.n ? '(有人站错)' : '(全站对)';
       else if (k === 'galeHit' || k === 'danceHit' || k === 'inhaleHit') k += who(G, e.t);
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt)/.test(k)) tot[k] = (tot[k] || 0) + 1;
+      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|m4(?!sunk))/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
     }
     G.ev.length = 0;
     if (G.state === 'wipe') { K.retryStage(G); t0 = G.t }
