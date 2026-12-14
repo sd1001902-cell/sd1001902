@@ -15,10 +15,10 @@ MOB.t_heyu = { n: '合窳', art: ['dy', 'heyu', 1.2], hp: 2200, dmg: 70, iv: 2, 
 MOB.t_qiuyu = { n: '犰狳', art: ['dy', 'qiuyu', 1.2], hp: 2100, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 2, abil: [{ k: 'cast', n: '啄目', eff: 'bolt', cast: 2.1, dmg: 440, cd: 4.6, first: 1.4, intr: 1 }] };
 MOB.t_mafu = { n: '马腹', art: ['dy', 'mafu', 1.55], hp: 9000, dmg: 260, iv: 1.9, spd: 120, r: 22, aggro: 160, abil: [{ k: 'pbaoe', n: '虎啸', r: 125, wind: 1.5, dmg: 420, cd: 12, first: 6 }, { k: 'frenzy', at: .35 }] };      // 人面虎身：这一窝的头目
 MOB.t_yihuai = Object.assign({}, MOB.t_menghuai, { n: '疫孟槐', art: ['dy', 'menghuai', 1.1], hp: 3600, abil: [{ k: 'dot', n: '疫刺', pct: .02, t: 10, cd: 9, first: 4 }] });      // 小怪里先教「驱散」：中了疫刺，牧师会净化
-// —— 一号：蜚（大地图第一个首领：只教两样——正面顺劈要背对大家拉，疫气要驱散、驱散完脚下冒疫云快走开） ——
-MOB.t_fei = { n: '疫牛 · 蜚', boss: 1, raid: 1, art: ['dyb', 'fei', 1.2], hp: 440000, dmg: 650, iv: 1.9, spd: 100, r: 36, enrage: 420,
+// —— 一号：蜚（大地图第一个首领：只教两样——正面顺劈要背对大家拉，疫潮要驱散、驱散完脚下冒疫云快走开）。黑水玄宫里也有一只缩小的蜚当精英：这里放大到 1.4 倍、换成枯白泛绿的配色、身边一团疫雾，名字叫「疫主」 ——
+MOB.t_fei = { n: '疫主 · 蜚', boss: 1, raid: 1, art: ['dyb', 'fei', 1.4, 'hue-rotate(70deg) saturate(.7) brightness(1.15)'], aura: 'plague', hp: 440000, dmg: 650, iv: 1.9, spd: 100, r: 36, enrage: 420,
   abil: [{ k: 'cone', n: '疫角', range: 215, half: 1, wind: 1.2, dmg: 1150, cd: 8, first: 5 },                                          // 常出的正面顺劈：坦克把它的头背对大家，别人别站它正面
-    { k: 'plague', n: '疫气', cnt: 2, more: .5, pct: .035, t: 12, r: 110, delay: 2.4, bdmg: 1500, cd: 17, first: 10 }] };      // 点两个人（半血以后三个）中疫气：每秒掉 3.5%；牧师驱散后那人脚下冒一圈疫云 2.4 秒后炸——走开。没人驱散，12 秒后传给身边两个人
+    { k: 'plague', n: '疫潮', cnt: 2, more: .5, pct: .035, t: 12, r: 110, delay: 2.4, bdmg: 1500, cd: 17, first: 10 }] };      // 点两个人（半血以后三个）中疫潮：每秒掉 3.5%；牧师驱散后那人脚下冒一圈疫云 2.4 秒后炸——走开。没人驱散，12 秒后传给身边两个人
 // —— 二号：梼杌 ——
 MOB.t_taowu = { n: '傲狠 · 梼杌', boss: 1, raid: 1, art: ['dyb', 'taowu', 1.25], hp: 520000, dmg: 720, iv: 1.9, spd: 100, r: 36, enrage: 420,
   abil: [{ k: 'cone', n: '獠牙横扫', range: 190, half: .9, wind: 1.4, dmg: 1000, cd: 14, first: 8 },
