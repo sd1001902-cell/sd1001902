@@ -1,12 +1,14 @@
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
 const SAVE_KEY = 'kh_save_v2', BAG_MAX = 24, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
-const DAY_XP = 12000;                 // 每天打怪能拿的足额经验；超过以后只给一成（任务经验不算在里面）
+const DAY_XP = 12000;                 // 1–9 级每天打怪能拿的足额经验；超过以后只给一成（任务经验不算在里面）
+const dayXp = lv => lv < 10 ? DAY_XP : 100 * (45 + 12 * lv);      // 10 级起：每天足额 = 100 只同级怪的经验（10 级 16,500，19 级 27,300）
 const IDLE_PER_H = 4, IDLE_MAX_H = 12;      // 离线挂机：每小时顶 4 只同级怪，最多攒 12 小时
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
-const xpNeed = L => Math.round((45 + 12 * L) * (3 + 2 * L + .75 * L * L));
+/* 升一级要的经验。1–9 级是原来那条二次曲线；10 级起改成平缓的：每级 = 同级怪 80 只起、每级多 2 只（原来那条到 19 级要 312 只，太陡） */
+const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 3 + 2 * L + .75 * L * L : 80 + 2 * (L - 10)));
 const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
-const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, 4);
+const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
 function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
 function newChar(fac, race, cls, name) {
   const C = CLS[cls];
@@ -49,7 +51,7 @@ function charStats(ch) {
 /* —— 经验 —— */
 function gainXp(ch, v, src) {
   if (ch.lv >= LV_CAP || v <= 0) return { v: 0, up: 0, thin: 0 }; let thin = 0;
-  if (src === 'kill') { const k = dayKey(Date.now()); if (ch.day.k !== k) ch.day = { k, xp: 0 }; const left = Math.max(0, DAY_XP - ch.day.xp), full = Math.min(v, left); ch.day.xp += v; if (full < v) { thin = 1; v = full + Math.round((v - full) * .1) } }
+  if (src === 'kill') { const k = dayKey(Date.now()); if (ch.day.k !== k) ch.day = { k, xp: 0 }; const left = Math.max(0, dayXp(ch.lv) - ch.day.xp), full = Math.min(v, left); ch.day.xp += v; if (full < v) { thin = 1; v = full + Math.round((v - full) * .1) } }
   ch.xp += v; let up = 0; while (ch.lv < LV_CAP && ch.xp >= xpNeed(ch.lv)) { ch.xp -= xpNeed(ch.lv); ch.lv++; up++ }
   if (ch.lv >= LV_CAP) ch.xp = 0; return { v, up, thin };
 }
@@ -84,7 +86,7 @@ const qNeed = Q => Q.obj.n || 1;
 function qState(ch, Q) { if (ch.qd[Q.id]) return 'done'; const s = ch.q[Q.id]; if (s) return s.n >= qNeed(Q) ? 'ready' : 'on'; if ((Q.pre && !ch.qd[Q.pre]) || ch.lv < Q.lv) return 'locked'; return 'avail' }
 function qAt(ch, npc) { const out = []; for (const Q of QUEST) if (Q.npc === npc) { const st = qState(ch, Q); if (st === 'avail' || st === 'on' || st === 'ready') out.push({ Q, st }) } const w = { ready: 0, avail: 1, on: 2 }; out.sort((a, b) => w[a.st] - w[b.st]); return out }
 function qAccept(ch, id) { const Q = QBY[id]; if (qState(ch, Q) !== 'avail') return false; ch.q[id] = { n: Q.obj.k === 'talk' ? 1 : 0, got: [] }; return true }
-function qRewardItem(ch, Q) { const r = Q.rew; return r.q5 ? 'b_q5_' + CLS[ch.cls].wt : r.trk ? r.trk : r.slot ? greenFor(ch.cls, r.slot, r.t) : '' }
+function qRewardItem(ch, Q) { const r = Q.rew; return r.q5 ? 'b_q5_' + CLS[ch.cls].wt : r.bw ? r.bw + CLS[ch.cls].wt : r.trk ? r.trk : r.slot ? greenFor(ch.cls, r.slot, r.t) : '' }
 function qTurnIn(ch, id) {
   const Q = QBY[id]; if (qState(ch, Q) !== 'ready') return null; delete ch.q[id]; ch.qd[id] = 1; const r = Q.rew, it = qRewardItem(ch, Q), out = { xp: 0, up: 0, gold: r.gold || 0, item: it, pot: r.pot || 0, worn: 0 };
   ch.gold += out.gold; if (r.pot) ch.pot = Math.min(POT_MAX, ch.pot + r.pot);
@@ -103,12 +105,12 @@ function qOnKill(ch, mob) {
 }
 /* 任务要去的地方：正在做的指向目标，做完了指回营地 */
 function qWhere(ch, Q) {
-  const st = qState(ch, Q), camp = ZONE.camp[ch.fac]; if (st === 'ready' || st === 'avail') { const n = NPC[ch.fac].find(p => p.id === Q.npc); return [camp[0] + n.dx, camp[1] + n.dy] }
-  const at = Q.obj.at; if (at === 'gate') return ZONE.gate; const e = ZONE.elites.find(e => e.mob === at); if (e) return [e.x, e.y];
-  let best = null, bd = 1e9; for (const A of ZONE.areas) if (A.id === at || A.id.indexOf(at) === 0) { const d = len2(A.x - camp[0], A.y - camp[1]); if (d < bd) { bd = d; best = A } }
+  const Z = ZONES[qZone(Q)], st = qState(ch, Q), camp = Z.camp[ch.fac]; if (st === 'ready' || st === 'avail') { const n = NPC[ch.fac].find(p => p.id === Q.npc); return [camp[0] + n.dx, camp[1] + n.dy] }      // 按任务所在的那张图找
+  const at = Q.obj.at; if (at === 'gate' && Z.gate) return Z.gate; if (Z.spots && Z.spots[at]) return Z.spots[at]; const e = Z.elites.find(e => e.mob === at); if (e) return [e.x, e.y];
+  let best = null, bd = 1e9; for (const A of Z.areas) if (A.id === at || A.id.indexOf(at) === 0) { const d = len2(A.x - camp[0], A.y - camp[1]); if (d < bd) { bd = d; best = A } }
   return best ? [best.x, best.y] : camp;
 }
-function qTrack(ch) { const out = []; for (const id in ch.q) { const Q = QBY[id], s = ch.q[id], o = Q.obj, nd = qNeed(Q); out.push({ Q, done: s.n >= nd, txt: Q.n + (s.n >= nd ? '（回去交）' : o.k === 'kill' || o.k === 'collect' || o.k === 'relic' ? ' ' + s.n + '/' + nd : '') }) } return out }
+function qTrack(ch, zone) { const out = []; for (const id in ch.q) { const Q = QBY[id], s = ch.q[id], o = Q.obj, nd = qNeed(Q); if (zone && qZone(Q) !== zone) continue; out.push({ Q, done: s.n >= nd, txt: Q.n + (s.n >= nd ? '（回去交）' : o.k === 'kill' || o.k === 'collect' || o.k === 'relic' ? ' ' + s.n + '/' + nd : '') }) } return out }
 /* —— 打死一只怪：经验、金币、掉落、任务 —— */
 function lootGreen(ch, lv) { const s = ['weapon', 'head', 'chest', 'hands', 'legs', 'feet', 'ring'][Math.floor(MRND() * 7)]; return greenFor(ch.cls, s, tierOf(lv)) }
 const ELITE_DROP = { greymane: 'b_greymane', hook: 'b_hook', shardmom: 'b_shardmom' };
@@ -117,7 +119,7 @@ function onKill(ch, e, inDg) {
   if (!inDg) { const g = gainXp(ch, Math.round(mobXp(e.lv, ch.lv) * (e.elite ? 4 : 1) * (e.sum ? .3 : 1)), 'kill'); out.xp = g.v; out.up = g.up; out.thin = g.thin }
   out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
   if (!inDg && !e.sum) {
-    if (e.elite) { const b = ELITE_DROP[e.mob]; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
+    if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
     else if (MRND() < .11) out.items.push(lootGreen(ch, e.lv));
     for (const id of out.items) addItem2(ch, id);
   }

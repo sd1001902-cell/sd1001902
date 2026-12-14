@@ -240,6 +240,7 @@ function sceneHall(i) {
   SCENE.props.sort((a, b) => a.y - b.y);
 }
 function sceneField(fac) {
+  if (ZONE.scene && SCENE_FN[ZONE.scene]) return SCENE_FN[ZONE.scene](fac);      // 别的图有自己的一套画法（75_zone2.js）
   if (SCENE.key === 'field') return; const [BS, SB] = sceneBS(), Z = ZONE, R = mkRng(2024); SCENE.kind = 'field'; SCENE.key = 'field'; SCENE.tile = spr('tile', () => bakeTile(Math.min(BS, 1.5))); SCENE.tint = spr('tint', () => bakeTint(Z)); SCENE.props = [];
   SCENE.lim = { x0: -Z.w / 2, x1: Z.w / 2, y0: -Z.h / 2, y1: Z.h / 2 };
   const P = SCENE.props, add = (k, x, y, sp, o) => P.push(Object.assign({ k, x, y, sp }, o)), far = (x, y, d) => { for (const f of ['seal', 'star']) if (len2(x - Z.camp[f][0], y - Z.camp[f][1]) < d) return false; return len2(x - Z.gate[0], y - Z.gate[1]) > d };
