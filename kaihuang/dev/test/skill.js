@@ -14,7 +14,7 @@ function setTeam(G, team, R, run) { if (team === 'none') return; let i = 0; for 
 function one(dg, cls, team, i) {
   const ch = K.DUNGEON[dg].gearIl ? K.gearChar('seal', cls, process.env.GEAR || 'purple') : K.testChar('seal', 'human', cls), seed = 3000 + i * 7919, G = K.newDungeon(K.dgStats(ch, dg), dg, seed, { auto: !process.env.LAZY }), R = K.mkRng(seed ^ 0x5bd1e995);
   if (process.env.LAZY) G.input.hold[0] = 1; setTeam(G, team, R, i);
-  const raid = !!K.DUNGEON[dg].raid, cap = 30 * (raid ? 3600 : 1800); let n = 0, w = 0;
+  const raid = !!K.DUNGEON[dg].raid, cap = 30 * (raid ? 5400 : 1800); let n = 0, w = 0;
   while (G.state !== 'done' && n++ < cap) {
     K.tickG(G); G.ev.length = 0;
     if (G.state === 'wipe') { w++; if (w > 5) break; K.retryStage(G) }

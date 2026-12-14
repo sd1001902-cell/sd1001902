@@ -5,7 +5,7 @@ const who = (G, id) => id === G.player.id ? '(玩家)' : '(队友)';
 for (let i = 0; i < N; i++) {
   const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, dg), dg, 500 + i * 977, { auto: !lazy, lead: lazy ? 1 : 0 }); if (lazy) G.input.hold[0] = 1; let t0 = 0;
   if (process.env.SKILL) { const T = K.SK_TIER[process.env.SKILL], R = K.mkRng(77 + i); let j = 0; for (const u of G.party) if (u.kind === 'bot') { u.name += j++; u.skill = T ? T.lo + (T.hi - T.lo) * R() : +process.env.SKILL } }      /* 子：SKILL=steady|ok|sloppy 或一个 0–1 的数，电脑队友带上水平 */
-  for (let n = 0; n < 30 * 60 * (K.DUNGEON[dg].raid ? 45 : 25) && G.state !== 'done'; n++) {
+  for (let n = 0; n < 30 * 60 * (K.DUNGEON[dg].raid ? 80 : 25) && G.state !== 'done'; n++) {
     if (lazy && G.big) K.raidLazy(G);
     K.tickG(G);
     for (const e of G.ev) {
@@ -40,6 +40,13 @@ for (let i = 0; i < N; i++) {
       else if (k === 'flyEnd') k += e.left ? '(小怪没杀完)' : '(小怪杀光)';
       else if (k === 'danceBeat') k += e.n ? '(有人站错)' : '(全站对)';
       else if (k === 'galeHit' || k === 'danceHit' || k === 'inhaleHit') k += who(G, e.t);
+      // —— 幽都狱第二步（鼍、鸓、颙、饕餮的阶段；yd 开头） ——
+      else if (k === 'ydSludgeBoom') k += e.n >= e.need ? '(够' + e.need + '人)' : '(' + e.n + '人·不够)';
+      else if (k === 'ydTwinHit') k += e.tk >= 2 ? '(两个坦克一起挨)' : '(' + e.n + '人·只有一个坦克)';
+      else if (k === 'ydShelterBoom') k += e.n ? '(' + e.n + '人没躲到)' : '(全躲好)';
+      else if (k === 'ydGazeEnd' || k === 'ydScreamEnd') k += e.n ? '(' + e.n + '人挨了)' : '(没人挨)';
+      else if (k === 'ydWall' || k === 'ydBurn' || k === 'ydGazeHit' || k === 'ydScreamHit') k += who(G, e.t);
+      else if (k === 'ydPhaseOn') k += '(第' + e.ph + '阶段)';
       // —— 流波海墟（第四个小副本） ——
       else if (k === 'm5ringHit' || k === 'm5tideHit' || k === 'm5markHit' || k === 'm5trap' || k === 'm5crush' || k === 'm5boneBoom') k += who(G, e.t);
       else if (k === 'm5ringEnd') k += e.hits ? '(挨了' + Math.min(e.hits, 9) + '下)' : '(全进缺口)';
@@ -58,7 +65,7 @@ for (let i = 0; i < N; i++) {
       else if (k === 'm6sealFail') k += '(第' + e.n + '次)';
       else if (k === 'm6reborn' || k === 'm6egg') k += '(第' + e.n + '次)';
       else if (k === 'm6flankStat') { k += e.boss ? '' : '(小怪)'; const a = fl[k] = fl[k] || [0, 0, 0, 0]; a[0] += e.bg; a[1] += e.bx; a[2] += e.pg; a[3] += e.px; continue }
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|plague|respawn3|revive|seal$|gateOpen|m4(?!sunk)|m5(?!thorn|stomp|boneOn)|m6(?!listen|eggPulse|flankWarn|trailGo)|die|oops)/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
+      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt|plague|respawn3|revive|seal$|gateOpen|m4(?!sunk)|m5(?!thorn|stomp|boneOn)|m6(?!listen|eggPulse|flankWarn|trailGo)|yd(?!Thirst|MudIn|MudOut)|die|oops)/.test(k)) tot[k] = (tot[k] || 0) + (/秒数$/.test(k) ? .5 : 1);
     }
     G.ev.length = 0;
     if (G.state === 'wipe') { K.retryStage(G); t0 = G.t }
