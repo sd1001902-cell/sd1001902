@@ -18,6 +18,7 @@ function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
   if (G.kind === 'arena' && arenaDown(p)) return;      // 竞技场：菜单键是认输，药水键不能用（65_arena.js）
+  if (G.kind === 'bg' && bgDown(p)) return;      /* 战场：菜单键是离开、药水不能用、点小地图、点队友（66_bg.js） */
   if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (G.kind === 'field' || G.big) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
@@ -67,7 +68,7 @@ function enterCity() {
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   if (r) showIdle(r, () => { saveGame(); buildCity(); uiShow('city') }); else uiShow('city');
 }
-function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
+function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else if (G.kind === 'bg') bgSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {
   HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv), thin: CH.day.k === dayKey(Date.now()) && CH.day.xp >= dayXp(CH.lv) }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
   const here = Q => qZone(Q) === ZONE.id;      // 指引只管这张图上的任务
@@ -96,6 +97,7 @@ function enterDungeon(id) {      // id：哪个副本（DUNGEON 的键）；不�
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */
 function metaEvents() {
   if (G.kind === 'arena') return arenaMeta();      // 竞技场：没有杀怪和掉落，另算（65_arena.js）
+  if (G.kind === 'bg') return bgMeta();      /* 战场：占点、击杀、复活、打完，另算（66_bg.js） */
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
   for (const e of G.ev) switch (e.k) {
     case 'kill': {

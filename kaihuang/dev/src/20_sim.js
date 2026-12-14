@@ -92,6 +92,7 @@ function engage(G, e, p) {
 }
 function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
+  if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);            /* 战场：十六个英雄，另算（23_bg.js） */
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
   if (tg.reset) return 0;
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
@@ -126,6 +127,7 @@ function dealDmg(G, src, tg, amt, o) {
 }
 function healU(G, src, tg, amt, raw) {
   if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
+  if (G.kind === 'bg') amt *= bgHealK(G, src);                      /* 战场：治疗打折（23_bg.js） */
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if (src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
   if (tg.habs > 0) { amt = habsEat(G, src, tg, amt, raw); if (amt <= 0) return 0 }      /* 团本：噬心先吃掉治疗 */
@@ -190,6 +192,7 @@ function setIntrDuty(G, e) {
 }
 function tryIntr(G, u, tg) {
   if (G.kind === 'arena') return arenaIntr(G, u, tg);               // 竞技场：断的是英雄的读条
+  if (G.kind === 'bg') return bgIntr(G, u, tg);                     /* 战场：断的是英雄的读条（23_bg.js） */
   if (tg.bc && tg.bc.intr) { const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
@@ -957,6 +960,7 @@ function unitUpdate(G, u, dt) {
 }
 function tickG(G) {
   if (G.kind === 'arena') return arenaTick(G);                      // 竞技场：自己的一拍（22_arena.js）
+  if (G.kind === 'bg') return bgTick(G);                            /* 战场：自己的一拍（23_bg.js） */
   const dt = TICK; if (G.state === 'done') return;
   G.tick++; G.t += dt;
   for (const u of G.units) { u.px = u.x; u.py = u.y }
