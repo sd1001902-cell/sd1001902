@@ -4,7 +4,7 @@
 //     光着的、穿错甲种的、还没出的新装备（假装加几件）、电脑队友各等级的一身，各个动作都画一遍。看会不会抛错。
 const fs = require('fs'), rd = f => fs.readFileSync(__dirname + '/../src/' + f + '.js', 'utf8');
 if (typeof Path2D === 'undefined') global.Path2D = class { constructor(d) { this.d = d } };      // 图标（33_icon.js）用 Path2D，node 里没有，给个空的
-const { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 } = new Function(['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '14_zone3', '15_raid', '16_anim', '14_dg4', '29_fig', '29b_wear', '33_icon'].map(rd).join('\n') + '; return { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 }')();
+const { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 } = new Function(['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '14_zone3', '15_raid', '16_anim', '14_dg4', '14_zone4', '14_dg5', '29_fig', '29b_wear', '33_icon'].map(rd).join('\n') + '; return { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 }')();
 const G = { addColorStop() { } }, P = new Proxy(function () { }, { get: (t, k) => k === 'globalAlpha' ? 1 : k === 'createRadialGradient' || k === 'createLinearGradient' ? () => G : typeof k === 'symbol' ? undefined : P, set: () => true, apply: () => P });
 const ACTS = [null, { k: 'slash', p: .4 }, { k: 'slash', p: .7 }, { k: 'shoot', p: .4 }, { k: 'shoot', p: .6 }, { k: 'cast', p: .5 }, { k: 'cast', p: .7 }];
 let n = 0; for (const race of Object.keys(FIG.BUILD)) for (const cls of Object.keys(FIG.OUTFIT)) for (let tier = 0; tier < 3; tier++) for (const act of ACTS) { FIG.draw(P, 0, 0, FIG.look(race, cls, tier), { t: 1.3, s: 1, dir: 1, mv: act ? 0 : 1, ph: 1, act, hit: .5 }); n++ }
@@ -41,4 +41,9 @@ console.log('按装备：' + sets + ' 身行头 × 7 个动作 = ' + m + ' 张�
   for (const id of raid) { const it = ITEM[id]; if (SL.indexOf(it.slot) >= 0) { const cls = Object.keys(CLS).find(k => !(it.at && it.at !== CLS[k].at) && !(it.wt && it.wt !== CLS[k].wt)); for (const fac of Object.keys(FAC)) if (!WEAR.spec(id, cls, fac).u) miss.push(id + '（身上）') } if (!ICO.art[id]) miss.push(id + '（图标）'); ICO.item(P, it) }
   if (miss.length) console.log('团本紫装：' + raid.length + ' 件，画一遍没有报错；【要补设计】还走兜底画法的：' + miss.join('、') + '（29b_wear.js、33_icon.js 末尾「团本紫装」一段照着加；这里只提醒、不算失败，免得挡住合并）');
   else console.log('团本紫装：' + raid.length + ' 件，身上、图标都是单独设计，画一遍没有报错') }
+// 蓝装（帮手「卯」）：每件上身的都要有自己的样子（WEAR_U 里写了 u 单独画、或者 dk 在通用画法上叠标志物），每件都要有自己的图标；只提醒、不算失败
+{ const blue = ids.filter(id => ITEM[id].q === 2 && id.slice(0, 3) !== 'zz_'), miss = [];      /* zz_ 开头的是上面假装出来的 */
+  for (const id of blue) { const it = ITEM[id]; if (SL.indexOf(it.slot) >= 0) { const cls = Object.keys(CLS).find(k => !(it.at && it.at !== CLS[k].at) && !(it.wt && it.wt !== CLS[k].wt)); const s = cls && WEAR.spec(id, cls, Object.keys(FAC)[0]); if (s && !s.u && !s.dk) miss.push(id + '（身上）') } if (!ICO.art[id]) miss.push(id + '（图标）'); ICO.item(P, it) }
+  console.log('蓝装：' + blue.length + ' 件，图标画一遍没有报错' + (miss.length ? '；【要补设计】还走兜底画法的 ' + miss.length + ' 处：' + miss.join('、') : '，身上、图标都有自己的样子')) }
+{ let n = 0; for (const id of ids) { ICO.item(P, ITEM[id]); n++ } console.log('图标：全部 ' + n + ' 件画一遍没有报错') }      // 卯：白绿蓝紫每件的图标都过一遍（高档绿装的记号、兜底画法都算上）
 if (dup) process.exit(1);

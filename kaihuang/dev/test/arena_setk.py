@@ -1,6 +1,6 @@
 import json,re,sys
 # 把 node test/arena.js tune 调出来的系数写回 src/22_arena.js 的 ARENA.band。
-# 用法（tune 跑完会把整条命令打出来，照抄就行）：python3 test/arena_setk.py 10|20 '<hp json>' '<tree json>' '<vs json>'
+# 用法（tune 跑完会把整条命令打出来，照抄就行）：python3 test/arena_setk.py 10|20|30|40 '<hp json>' '<tree json>' '<vs json>'
 import os
 p=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', '22_arena.js'); s=open(p,encoding='utf8').read()
 lv=sys.argv[1]; hp,tree,vs=[json.loads(a) for a in sys.argv[2:5]]

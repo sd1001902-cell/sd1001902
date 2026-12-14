@@ -11,7 +11,7 @@ echo "== 指纹（同一局跑两遍要一样）=="
 node test/sim.js hash
 
 echo "== 人物、妖物画法 =="
-node test/figcheck.js | tail -n 2
+node test/figcheck.js | tail -n 4
 node test/dycheck.js | tail -n 2
 
 echo "== 六个职业打副本 =="
@@ -46,5 +46,9 @@ node test/elite.js 2 | grep -E "——|打赢 [01]/" || true
 echo "== 电脑队友的水平：经常犯错的队伍同种子两遍一致；各种水平打星陨遗迹 =="
 HASH=1 node test/skill.js ruins,xiong
 node test/skill.js ruins 1 none,ok,sloppy | tail -n 7
+
+echo "== 战场：指纹、全电脑打几局不报错 =="
+node test/bg.js hash
+node test/bg.js sim 4
 
 echo "== 全部跑完，没有报错 =="
