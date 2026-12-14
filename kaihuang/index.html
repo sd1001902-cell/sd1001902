@@ -248,7 +248,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.8</div>
+      <div class="ver">0.8.1</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -2185,8 +2185,8 @@ function newChar(fac, race, cls, name) {
 function testChar(fac, race, cls) {
   const ch = newChar(fac, race, cls, '试玩' + clsN(cls, fac)); ch.lv = 10; ch.gold = 200; ch.pot = 10; ch.test = 1;
   for (const s of SLOTS) ch.eq[s] = s === 'trinket' ? 'g_trk_2' : greenFor(cls, s, 4);
-  for (const Q of QUEST) if (Q.id !== 'q12') ch.qd[Q.id] = 1;
-  return ch;
+  for (const Q of QUEST) if (Q.id !== 'q12' && (Q.zone || 'wastes') === 'wastes') ch.qd[Q.id] = 1;      /* 只算陨星荒原（1–10 级）的任务做完；以前写成「全部」，加了青岚泽以后 10–20 级的任务也被标成做完了 */
+  ch.qfix = 1; return ch;
 }
 /* —— 面板：把等级、装备、天赋算成内核要的一张表 —— */
 function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] && TAL[id].cls === ch.cls && (tree === undefined || TAL[id].tree === tree)) n += ch.tal[id]; return n }
@@ -2321,7 +2321,9 @@ function idleCalc(ch, now) {
 }
 /* —— 存档 —— */
 function saveGame() { try { if (CH) CH.last = Date.now(); SAVE.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true } catch (e) { return false } }
-function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } for (const c of SAVE.chars) talFix(c); CH = SAVE.chars[SAVE.cur] || null; return SAVE }
+function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } for (const c of SAVE.chars) { talFix(c); qFixTest(c) } CH = SAVE.chars[SAVE.cur] || null; return SAVE }
+/* 修 0.7–0.8 建的试玩角色：那时把青岚泽的任务也标成了做完，接不到任务没法升级。试玩角色不可能真做过这些（标成做完就接不了），全部还原成没做 */
+function qFixTest(c) { if (!c.test || c.qfix) return; for (const Q of QUEST) if ((Q.zone || 'wastes') !== 'wastes' && c.qd[Q.id]) delete c.qd[Q.id]; c.qfix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; return CH }
 function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }
