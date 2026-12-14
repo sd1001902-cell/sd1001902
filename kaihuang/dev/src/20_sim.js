@@ -99,6 +99,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
   if (G.t2on && tg.team === 0) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤、转伤（21_tal2.js） */
   if (tg.m5k) amt = mech5Hit(G, src, tg, amt, o);      /* 第四个小副本：大蟹缩壳（只挨一成，打它的人挨回一半） */
+  if (tg.m6fl && src && src.team === 0) amt *= m6FlankK(tg, src);      /* 第五个小副本：翻鳞，打在鳞甲上只算三成半（23_mech6.js） */
   if (src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
@@ -136,6 +137,7 @@ function healU(G, src, tg, amt, raw) {
 function wardEnd(G, u) { u.shield = 0; if (u.wardBy) { const s = G.byId[u.wardBy]; u.wardBy = 0; if (s && u.alive) healU(G, s, u, 300) } }
 function kill(G, u, src) {
   if (u.team === 1 && u.def.twin && twinDown(G, u)) return;      // 同命：先垂死，另一只也倒了才真死（第二个副本）
+  if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
   ev(G, { k: 'die', u: u.id });
   if (G.raid) mech3Kill(G, u, src);      /* 团本 */
@@ -382,6 +384,7 @@ function mobReset(G, e) {
   if (e.kind === 'boss' && G.raid) mech3Reset(G, e);
   if (e.kind === 'boss') mech4Reset(G, e);      /* 第三个小副本 */
   if (e.kind === 'boss') mech5Reset(G, e);      /* 第四个小副本 */
+  if (G.m6) mech6Reset(G, e);      /* 第五个小副本（23_mech6.js） */
   for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === e.id) G.zones.splice(i, 1);
   for (const ab of e.abil) ab.t = ab.a.first !== undefined ? ab.a.first : ab.a.cd ? ab.a.cd * .5 : 0;
   if (e.sumBy) kill(G, e, null);
@@ -405,6 +408,7 @@ function soakHit(G, z) {
   if (ins.length) for (const u of ins) dealDmg(G, src, u, z.dmg / ins.length, { raw: 1 }); else for (const u of G.party) if (u.alive) dealDmg(G, src, u, z.dmg * .5, { raw: 1 });
 }
 function mechTick(G, dt) {
+  if (G.m6) mech6Tick(G, dt);      /* 第五个小副本「北极天柜」（23_mech6.js） */
   for (const p of G.pillars) if (p.t > 0) p.t -= dt;
   const P = G.player;
   for (const p of G.pads) if (p.on > 0) {
@@ -432,6 +436,7 @@ function mechTick(G, dt) {
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
   if (u.skill !== undefined && !G.skD) return skillDuty(G, u);      /* 子：有水平的电脑——机制反应慢、偶尔漏、点名了往人堆里跑（21_skill.js） */
+  if (G.m6) { const d6 = mech6Duty(G, u); if (d6) return d6 }      /* 第五个小副本 */
   if (G.raid) { const d3 = mech3Duty(G, u); if (d3) return d3 }      /* 团本 */
   const d5 = mech5Duty(G, u); if (d5) return d5;      /* 第四个小副本 */
   const d2 = mech2Duty(G, u); if (d2) return d2;
@@ -1058,6 +1063,7 @@ function nextStage(G) {
   if (G.raid) mech3Stage(G);
   mech4Stage(G);      /* 第三个小副本 */
   mech5Stage(G);      /* 第四个小副本 */
+  mech6Stage(G);      /* 第五个小副本 */
   ev(G, { k: 'stage', i: G.stageI });
 }
 function retryStage(G) { if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }

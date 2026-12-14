@@ -1,6 +1,6 @@
 // 自动打：node test/sim.js field|dg|level|hash [职业|all] [局数] [详情 1]
 //   field：每个职业在几个等级上单刷同级怪，看多久杀一只、掉多少血、会不会死（三张图都跑；ZONE=wastes / marsh / youshan 只跑一张）
-//   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人（DG=xiong 换成凶水泽、DG=xuangong 换成黑水玄宫，LAZY=1 玩家站着不动）
+//   dg   ：10 级一身绿装进星陨遗迹，玩家的角色也交给电脑打，看通关率、时长、倒几个人（DG=xiong 换成凶水泽、DG=xuangong 换成黑水玄宫、DG=tiangui 换成北极天柜，LAZY=1 玩家站着不动）
 //   level：从 1 级做任务做到满级（30 级），一天一天地过：当天打怪的足额经验拿满就收工，第二天接着来。
 //          看每个职业 1→10、10→20、20→30 级各打了多少怪、战斗多少分钟、死几次、用了几天。
 //          IDLE=小时 每天离线挂机几小时（默认 12，0 是不挂机）；TO=级数 练到几级停；TAL=old 天赋按三系的先后顺序点（默认先点输出那一系）
@@ -124,5 +124,6 @@ if (mode === 'hash') {
   for (const sec of [90, 420]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'rogue'), G = K.newDungeon(K.dgStats(ch, 'youdu'), 'youdu', 1977, { auto: true }); for (let n = 0; n < 30 * sec; n++) { K.tickG(G); G.ev.length = 0; if (G.state === 'wipe') K.retryStage(G) } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('幽都狱（大地图）跑 ' + sec + ' 秒同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 十人团本
   for (const st of [2, 4, 5]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'priest'), G = K.newDungeon(K.dgStats(ch, 'xuangong'), 'xuangong', 2611, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('黑水玄宫第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 第三个小副本（辛）
   for (const st of [2, 4, 5]) { const run4 = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.dgStats(ch, 'liubo'), 'liubo', 3407, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run4(), y = run4(); console.log('流波海墟第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 第四个小副本
+  for (const st of [1, 2, 3, 4, 5]) { const run5 = () => { const ch = K.testChar('seal', 'human', 'hunter'), G = K.newDungeon(K.dgStats(ch, 'tiangui'), 'tiangui', 4013, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 100; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run5(), y = run5(); console.log('北极天柜第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 第五个小副本（寅）
   const runF = () => { const ch = K.newChar('seal', 'human', 'hunter', 't'), G = K.newField(K.charStats(ch), 'seal', 7, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const c = runF(), d = runF(); console.log('野外同种子两遍', c, d, c === d ? '一致' : '不一致！');
 }
