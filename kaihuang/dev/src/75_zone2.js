@@ -188,26 +188,31 @@ function fieldSpots(P) {
   for (const id in CH.q) { const Q = QBY[id], o = Q.obj, w = ZONE.spots[o.at]; if (o.k !== 'reach' || !w || qZone(Q) !== ZONE.id || CH.q[id].n >= qNeed(Q)) continue; if (len2(P.x - w[0], P.y - w[1]) < 180) { const b = qBump(CH, id); if (b) { feed(o.done || '找到了　回去交', '#7fe08a'); sfx('quest'); hudMeta() } } }
 }
 
-/* —— 野外的副本门（荒原「遗迹的门」以外的）：地图上写 gate（门的坐标）和 dg（副本的键名）。走到跟前出「进入 副本名」；
+/* —— 野外的副本门（荒原「遗迹的门」以外的）：地图上写 gate（门的坐标）、dg（副本的键名）、doorN（门的名字）；一张图上不止一道门的，
+   别的门写在 gates: [{ at: [x, y], dg, n, spot }]（spot 是 spots 里同一处的键，任务指引用）。走到跟前出「进入 副本名」；
    副本还没做（DUNGEON 里没有这个键）就出「门名 · 还封着」。荒原那扇门照旧在 70_main.js 的 slowTick 里 —— */
+function zoneGates(Z) { const out = []; if (Z.gate) out.push({ at: Z.gate, dg: Z.dg || 'ruins', n: Z.doorN || (Z.dg ? '副本门' : '遗迹的门') }); for (const g of Z.gates || []) out.push(g); return out }
 function fieldGate(P) {
-  const Z = ZONE; if (!Z.gate || !Z.dg || Z.dg === 'ruins' || HUD.ctxOn || len2(P.x - Z.gate[0], P.y - Z.gate[1]) >= 170) return;
-  const D = DUNGEON[Z.dg], nm = Z.doorN || (D ? D.n : '副本');
-  if (!D) { HUD.ctxOn = { s: nm + ' · 还封着', fn: () => toast(nm + '还封着，以后会开') }; return }
-  const why = dgWhy(Z.dg); HUD.ctxOn = why ? { s: D.n + ' · ' + why, fn: () => toast('这是五人副本，' + why) } : { s: '进入 ' + D.n + (CH.lv < D.lv ? '（建议 ' + D.lv + ' 级）' : ''), fn: () => { saveGame(); enterDungeon(Z.dg) } };
+  if (HUD.ctxOn) return;
+  for (const g of zoneGates(ZONE)) {
+    if (g.dg === 'ruins' || len2(P.x - g.at[0], P.y - g.at[1]) >= 170) continue;
+    const D = DUNGEON[g.dg], nm = g.n || (D ? D.n : '副本');
+    if (!D) { HUD.ctxOn = { s: nm + ' · 还封着', fn: () => toast(nm + '还封着，以后会开') }; return }
+    const why = dgWhy(g.dg), dg = g.dg; HUD.ctxOn = why ? { s: D.n + ' · ' + why, fn: () => toast('这是五人副本，' + why) } : { s: '进入 ' + D.n + (CH.lv < D.lv ? '（建议 ' + D.lv + ' 级）' : ''), fn: () => { saveGame(); enterDungeon(dg) } }; return;
+  }
 }
-/* 升级时的那句提示：到了新地图的起始等级、到了副本能进的等级、满级了以后该干什么（按数据走，不写死几张图） */
+/* 升级时的那句提示：到了新地图的起始等级、到了副本能进的等级、满级了以后该干什么（按数据走，不写死几张图、几道门） */
 function zoneNote(ch) {
+  const gateOf = Q => { const Z = ZONES[qZone(Q)]; return Z ? zoneGates(Z).find(g => g.dg === DUNGEON_OF[Q.obj.mob] && DUNGEON[g.dg]) : null };
   if (ch.lv >= LV_CAP) {
-    const boss = QUEST.find(Q => Q.obj.k === 'boss' && !ch.qd[Q.id] && ZONES[qZone(Q)] && ZONES[qZone(Q)].dg === DUNGEON_OF[Q.obj.mob]);
-    if (boss) { const Z = ZONES[qZone(boss)], D = DUNGEON[Z.dg]; return ['满级了（这一版到 ' + LV_CAP + ' 级）。下一步：去' + Z.n + '的' + (Z.doorN || Z.gateN || '副本门') + '，进' + D.n + '打倒' + MOB[boss.obj.mob].n.split(' · ').pop(), '#ffd766'] }
+    const boss = QUEST.find(Q => Q.obj.k === 'boss' && !ch.qd[Q.id] && gateOf(Q));
+    if (boss) { const Z = ZONES[qZone(boss)], g = gateOf(boss), D = DUNGEON[g.dg]; return ['满级了（这一版到 ' + LV_CAP + ' 级）。下一步：去' + Z.n + '的' + g.n + '，进' + D.n + '打倒' + MOB[boss.obj.mob].n.split(' · ').pop(), '#ffd766'] }
     const left = ZONE_LIST.filter(id => QUEST.some(Q => qZone(Q) === id && !ch.qd[Q.id] && Q.obj.k !== 'boss'));
     if (left.length) return ['满级了（这一版到 ' + LV_CAP + ' 级）。下一步：把' + ZONES[left[left.length - 1]].n + '剩下的任务做完，精英掉的蓝装别落下', '#ffd766'];
     return ['满级了（这一版到 ' + LV_CAP + ' 级）。下一步：副本多打几趟，凑一身蓝装', '#ffd766'];
   }
   const nz = ZONE_LIST.find(id => id !== ZONE_LIST[0] && ZONES[id].lv[0] === ch.lv); if (nz) return ['可以去新地图「' + ZONES[nz].n + '」了：回主城，出城时选', '#7fe08a'];
-  const dz = ZONE_LIST.find(id => { const Z = ZONES[id]; return Z.dg && Z.dg !== 'ruins' && DUNGEON[Z.dg] && DUNGEON[Z.dg].min === ch.lv });
-  if (dz) { const Z = ZONES[dz], D = DUNGEON[Z.dg]; return [D.n + '能进了：' + Z.n + '的' + (Z.doorN || '副本门') + '就是门，主城里也能选', '#7fe08a'] }
+  for (const id of ZONE_LIST) for (const g of zoneGates(ZONES[id])) { const D = DUNGEON[g.dg]; if (g.dg !== 'ruins' && D && D.min === ch.lv) return [D.n + '能进了：' + ZONES[id].n + '的' + g.n + '就是门，主城里也能选', '#7fe08a'] }
   return null;
 }
 /* 副本首领 → 哪个副本（任务「打倒九婴」要找门在哪） */
