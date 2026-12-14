@@ -18,6 +18,7 @@ const uz = u => u.kind === 'boss' ? (u.mob === 'golem' ? 85 : 60) : u.team === 1
 const utop = u => u.team === 0 ? 76 : u.mob === 'golem' ? 150 : u.def.art[0] === 'human' ? 74 * (u.def.art[2] || 1) : u.def.art[0] === 'beast' ? 36 * (u.def.art[2] || 1) : 40 * (u.def.art[1] || 1);
 function drainEvents(G) {
   const P = G.player, me = P.id, role = CLS[P.cls].role;
+  if (G.m6) for (const e of G.ev) mech6Events(G, e);      /* 第五个小副本的大字和声音（45_mech6.js） */
   for (const e of G.ev) switch (e.k) {
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
     case 'dmg': {
@@ -302,6 +303,7 @@ function drawPillar(c, p, t) {
 function drawMech(c, G, t) {
   drawMech2(c, G, t);      // 第二个副本的（在文件末尾）
   if (G.raid) drawMech3(c, G, t);      /* 团本的（在文件末尾） */
+  drawMech6(c, G, t);      /* 第五个小副本（45_mech6.js） */
   const Z = VIEW.z;
   for (const p of G.pads) {
     const [X, Y] = W2S(p.x, p.y), r = p.r * Z, on = p.on > 0;
@@ -334,6 +336,7 @@ function drawMechTop(c, G, t) {
   }
   drawMechTop2(c, G, t);
   if (G.raid) drawMechTop3(c, G, t);
+  drawMechTop6(c, G, t);      /* 第五个小副本（45_mech6.js） */
 }
 
 /* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */
