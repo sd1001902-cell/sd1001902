@@ -27,7 +27,7 @@
      灰鬃「跃扑」 leap ：隔着老远盯住你脚下，蹲一下整个跳过来。落点有圈，走开就扑空。
      铁钩「飞钩」 pull ：先在头顶抡两圈，顺着一条线甩出去；被钩中的拉到他跟前晕一下，他紧接着就是一记横钩。侧移能躲。
      晶母「裂地」 row  ：晶刺从它脚下朝你一路冒过去，一个接一个。往旁边跨一步就躲开了。 */
-const AN_NAMES = ['扑咬', '跃扑', '横扫', '抡臂', '砸地', '冲撞', '咆哮', '嗥叫', '喷吐', '顶角', '甩尾', '蓄力', '捶胸', '抡钩', '甩钩', '投掷', '晶刺'];
+const AN_NAMES = ['扑咬', '爪击', '啄', '跃扑', '横扫', '抡臂', '砸地', '冲撞', '咆哮', '嗥叫', '喷吐', '顶角', '甩尾', '蓄力', '振翅', '甩羽', '捶胸', '抡钩', '甩钩', '投掷', '晶刺'];
 /* 体型：照 28_dy.js 里每只妖物用的画法函数分的（mQuad / mApe / mBird / mSnake / mFish / mTurtle…；凶兽看它长什么样） */
 const AN_BODY = {};
 { const T = {
@@ -35,13 +35,13 @@ const AN_BODY = {};
       'zhuhuai jiuweihu taowu qiongqiB fei kui taotieB hundunB yayu tuo xiqu longchi bo',
     ape: 'xingxing youyan jufu yonghe zaochi zhuyan chiyou xingtian zhurong',
     bird: 'guanguan min shengyu jiegou chishu qique qitu tiaoyu gudiao bifang qinpi gu jiufeng kunpengB',
-    snake: 'feiyi changshe mingshe suanyu xuanshe jiuying gonggong dashe xiangliu',
+    snake: 'feiyi changshe mingshe suanyu xuanshe gonggong dashe', hydra: 'jiuying xiangliu',
     fish: 'chiru heluo heluo_s zhubie luoyu geyu ranyi xixi lingyu kun',
     turtle: 'xuangui longgui daxie',
   }; for (const k in T) for (const id of T[k].split(' ')) AN_BODY[id] = k }
 function anBodyOf(D) { const a = D.art || []; return D.body || (a[0] === 'human' ? 'man' : a[0] === 'shard' ? 'shard' : a[0] === 'golem' ? 'golem' : AN_BODY[a[1]] || 'quad') }
 /* 给一只怪配动作：anSet('badger', { atk: '抡臂', 横臂: '横扫' })——atk 是普通攻击，其余按招式的名字（n）对 */
-function anSet(mob, map) { const D = MOB[mob]; if (!D) return; if (map.atk) D.atkAn = map.atk; for (const a of D.abil || []) if (a.n && map[a.n]) a.an = map[a.n] }
+function anSet(mob, map) { const D = MOB[mob]; if (!D) return; if (map.atk) D.atkAn = map.atk; for (const a of D.abil || []) { const v = a.n && map[a.n]; if (v) { if (typeof v === 'string') a.an = v; else { a.an = v[0]; a.ao = v[1] } } } }
 
 /* —— 三只精英的新招。数值是 10 级时的数（跟别的招一样按等级缩放）；野外的怪伤害还要 ×0.85 —— */
 MOB.greymane.abil.unshift({ k: 'leap', n: '跃扑', min: 95, max: 430, r: 56, wind: 1.05, dmg: 320, cd: 9, first: 0 });
@@ -54,6 +54,14 @@ anSet('tusk', { atk: '顶角', 冲撞: '冲撞', 震地: '砸地', 瘴气: '喷�
 anSet('greymane', { atk: '扑咬', 跃扑: '跃扑', 扑杀: '扑咬', 嗥叫: '嗥叫' });               // 灰鬃
 anSet('hook', { atk: '抡钩', 飞钩: '甩钩', 横钩: '抡钩', 土雷: '投掷' });                   // 铁钩（人形：FIG 现有的动作 + 外面叠的钩链、土雷）
 anSet('shardmom', { atk: '扑咬', 晶刺: '晶刺', 裂地: '晶刺', 分裂: '咆哮' });               // 晶母（只在外面做位移和叠特效，不改 drawShard）
+/* 第二个副本「凶水泽」的四只、第二张地图「青岚泽」的三只精英（数据在 14_dg2.js / 14_zone2.js）。招式名后面可以带一包选项：[动作, { claw 几道爪痕, edge 弧光里那道线的颜色, zfx 圈到点冒什么 }] */
+anSet('bifang', { atk: '啄', 喙啄: '啄', 火引: '嗥叫', 焚天: '振翅' });                      // 毕方：探颈啄；火引是仰头长鸣、抖翅甩火星；焚天是单足立定、双翅张到最大再猛扇
+anSet('qinpi', { atk: '爪击', 裂爪: '横扫' });                                              // 钦䲹：扑上去一爪；裂爪是腾起半身、双爪后收再横撕（披护羽、垂死的样子在 41_anim.js 的 anIdle）
+anSet('gu', { atk: '甩羽', 坠羽: ['嗥叫', { zfx: 'feather' }] });                           // 鼓：甩头射羽刃；坠羽是仰头张翅抖羽，金羽从天上扎进圈里
+anSet('jiuying', { atk: '扑咬', 九首横扫: '横扫', 九首连啼: '蓄力', 水火分界: '喷吐', 水幕: '喷吐' });      // 九婴：探头咬；九首后仰齐扫；连啼每声张嘴蓄力（断掉头一缩，没断一圈声浪）
+anSet('panmu', { atk: '扑咬', 震壳: '砸地', 裂木啸: '蓄力' });                              // 判木（旋龟）：缩进壳里往地上砸；伸长脖子一声劈出去
+anSet('baisuo', { atk: '顶角', 顶撞: '冲撞', 横角: ['横扫', { claw: 2, edge: '#e0b040' }] });   // 白蓑（獓狠）：角顶；低头刨地直线冲；甩头四角横扫
+anSet('zhenyuan', { atk: '扑咬', 涌泉: ['咆哮', { zfx: 'geyser' }], 唤潮: '咆哮' });        // 镇渊（龙龟）：昂头一吼，泉眼冒泡、蹿水柱
 /* 任务里提一句新招，免得第一次见不知道怎么躲 */
 for (const Q of QUEST) {
   const add = Q.id === 'q5' ? '它还会隔着老远一跃扑过来，看见地上的圈就闪开。' : Q.id === 'q8' ? '离远了他会甩飞钩把人拉回去，看见地上的红线就往旁边跨一步。' : '';

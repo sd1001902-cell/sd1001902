@@ -226,5 +226,5 @@ function drawDyBoss(c, x, y, id, o) {
   if (o.act && o.act !== 'die' && o.act !== 'stag' && o.act !== 'cast' && o.act !== 'raise' && at < .4) { const p = at / .4; lunge = Math.sin(p * PI) * 12; tip = Math.sin(p * PI) * .1 }
   if (o.act === 'cast' || o.act === 'raise' || o.act === 'charge') tip = -.07 + Math.sin((o.t || 0) * 16) * .025;
   c.save(); c.translate(x + lunge * dir * k, y); c.scale(dir * k, k); if (o.dead > 0) { c.globalAlpha *= 1 - o.dead * .5; c.scale(1 + o.dead * .08, 1 - o.dead * .5) } c.rotate(tip);
-  c.translate(-(bb[0] + bb[2] / 2), -(bb[1] + bb[3])); DY.boss(c, id, o.t || 0, { flinch: o.hit ? 1 : 0 }); c.restore();
+  c.translate(-(bb[0] + bb[2] / 2), -(bb[1] + bb[3])); DY.boss(c, id, o.t || 0, o.bs ? Object.assign({ flinch: o.hit ? 1 : 0 }, o.bs) : { flinch: o.hit ? 1 : 0 }); c.restore();      // o.bs：攻击动作要的状态（俯冲、落地、张嘴……各凶兽的画法里认的 st，见 41_anim.js）
 }
