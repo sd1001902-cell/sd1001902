@@ -229,6 +229,8 @@ const ICO = (() => {
         if (L >= 3) S('M-1.6 0H1.6V1.6H-1.6Z', L >= 4 ? GOLD : '#4e3a28', .8); E(0, 6.6, 1.4, 1.4, L >= 4 ? GOLD_D : '#4e3a28', .9); if (f.gem && sh !== 4) gem(0, -3.6, 1.7); if (f.old) L_('M-1 2L1 3M-1 -3L1 -2', K, .7) }) },
   };
   const L_ = (d, col, lw) => L(d, col, lw);
+  /* 转色相（跟 29b_wear.js 的 hueRot 一个算法）：十五档以后的绿装，图标跟身上一起转 */
+  const hueR = (h, deg) => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, a = deg * PI / 180, C = Math.cos(a), S_ = Math.sin(a), f = v => Math.max(0, Math.min(255, Math.round(v))); return '#' + ((1 << 24) | (f(r * (.213 + .787 * C - .213 * S_) + g * (.715 - .715 * C - .715 * S_) + b * (.072 - .072 * C + .928 * S_)) << 16) | (f(r * (.213 - .213 * C + .143 * S_) + g * (.715 + .285 * C + .14 * S_) + b * (.072 - .072 * C - .283 * S_)) << 8) | f(r * (.213 - .213 * C - .787 * S_) + g * (.715 - .715 * C + .715 * S_) + b * (.072 + .928 * C + .072 * S_))).toString(16).slice(1) };
   /* 通用画法：按部位 + 材质 + 档次 + 品质，再用 id 算的数挑。ov 可以盖掉其中几项（ITEM_ART 里的单独设计用） */
   function gen(it, ov) {
     ov = ov || {}; const h = hash(it.id || it.n || 'x'), k = it.slot === 'weapon' ? it.wt : it.slot, old = it.q <= 0;
@@ -237,7 +239,7 @@ const ICO = (() => {
     const Lv = ov.L !== undefined ? ov.L : old ? 0 : byT ? Math.min(5, 1 + t) : 3 + (h >>> 5) % 3, alt = ov.alt !== undefined ? ov.alt : old ? 0 : byT ? t % 2 : (h >>> 3) % 2;
     const f = { old, trim: Lv >= 2, plate: Lv >= 3, gold: Lv >= 4, star: Lv >= 5, gem: ov.gem !== undefined ? ov.gem : it.q >= 2, alt };
     const pi = old ? 0 : known ? t + 1 : byT ? (t >= 10 ? 9 + (t - 10) % 5 : 6 + hi) : 1 + h % 8;      /* 十档起一档一套新配色（卯） */
-    if (IT[k]) { const at = MAT[it.at] ? it.at : 'plate'; IT[k](ov.m || MAT[at][pi], f, at) }
+    if (IT[k]) { const at = MAT[it.at] ? it.at : 'plate'; let m = ov.m || MAT[at][pi]; if (!ov.m && it.q === 1 && t >= 15) { const hr = 36 * Math.floor((t - 10) / 5); m = [hueR(m[0], hr), hueR(m[1], hr), hueR(m[2], hr), m[3]] } IT[k](m, f, at) }      /* 十五档以后跟身上一样五档一轮、转一点色相（卯） */
     else if (k === 'ring') { const v = ov.v !== undefined ? ov.v : known ? t : byT ? 5 + hi : h % METAL.length; ring(ov.metal || METAL[v], Object.assign(f, { plate: v === 2 || !known && Lv >= 4, alt: ov.alt !== undefined ? ov.alt : v === 1 || v === 3 || !known && alt }), ov.stone !== undefined ? ov.stone : f.gem ? 'gem' : STONE[known ? [0, 2, 1, 1, 2][t] : (h >>> 4) % STONE.length]) }
     else if (WPN[k]) { const sh = ov.v !== undefined ? ov.v : old ? 0 : byT ? t % 5 : h % 5; WPN[k](sh, ov.bl || BLADE[old ? 0 : known ? [1, 1, 1, 2, 3][t] : byT ? (t >= 10 ? 7 + (t - 10) % 5 : 4 + hi) : 1 + (h >>> 3) % 6], Lv, f) }
     else { cord(Lv >= 4 ? GOLD : '#8a5a34'); const v = (h >>> 2) % 3; if (v === 0) { E(0, 3.6, 6.4, 6.4, Lv >= 4 ? '#f2c452' : '#b8894e', 1.3); E(0, 3.6, 4.2, 4.2, Lv >= 4 ? '#b5802a' : '#7a5a34', .9); burst(0, 3.6, 3.6, 1.5, 4 + h % 3, '#fff3b8', 0) } else if (v === 1) { T(0, -1, 0, 1, () => fang(1)) } else { S('M-4.4 -1.6H4.4L5.6 4L0 10.6L-5.6 4Z', STONE[h % STONE.length], 1.3); F('M-4.4 -1.6H0L-5.6 4Z', '#fff6e8'); L('M-5.6 4H5.6M0 -1.6V10.6', K, .7) } if (f.gem) gem(0, -3.4, 1.9) }
