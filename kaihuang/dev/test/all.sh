@@ -17,6 +17,9 @@ node test/dycheck.js | tail -n 2
 echo "== 六个职业打副本 =="
 node test/sim.js dg all 1
 
+echo "== 六个职业打十人团本（幽都狱，40 级） =="
+DG=youdu node test/sim.js dg all 1
+
 echo "== 十八套天赋打副本 =="
 node test/builds.js 1
 
@@ -26,6 +29,10 @@ node test/sim.js level all 1
 echo "== 竞技场：指纹、低等级随机对局不报错 =="
 node test/arena.js hash
 node test/arena.js low 40
+
+echo "== 精英新招：飞钩真拉一次、荒原三只精英单挑 =="
+node test/pull.js | tail -n 1
+node test/elite.js 2 | grep -E "——|打赢 [01]/" || true
 
 echo "== 战场：指纹、全电脑打几局不报错 =="
 node test/bg.js hash

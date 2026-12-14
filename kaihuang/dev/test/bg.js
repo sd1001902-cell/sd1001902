@@ -5,7 +5,7 @@
 //   pair [N=20]     成对打：同一个阵容打一局、两队对调再打一局，看「玩家那一边」「哪个阵营」本身占不占便宜
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const names = 'TICK,SK,CLS,CLS_LIST,TREE,BG,BG_SLOT,BG_PICK,mkRng,tickG,fightHash,newBg,bgTeams,bgMate,FAC';
-const src = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '20_sim', '22_arena', '23_bg', '25_char'].map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n') + '\nmodule.exports = {' + names + ', setRnd: f => { MRND = f } };';
+const src = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '15_raid', '16_anim', '20_sim', '22_arena', '23_mech4', '23_bg', '25_char'].map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n') + '\nmodule.exports = {' + names + ', setRnd: f => { MRND = f } };';
 const ctx = { module: { exports: {} }, console, process, localStorage: { getItem: () => null, setItem: () => { } } }; vm.createContext(ctx); vm.runInContext(src, ctx);
 const K = ctx.module.exports, { CLS, CLS_LIST, TREE, BG } = K;
 if (process.env.BG_SET) { const o = JSON.parse(process.env.BG_SET); for (const k in o) if (typeof o[k] === 'object' && !Array.isArray(o[k])) Object.assign(BG[k], o[k]); else BG[k] = o[k] }      // 试系数用：BG_SET='{"rate":1.6,"respawn":10}'

@@ -19,8 +19,8 @@ function newChar(fac, race, cls, name) {
 function testChar(fac, race, cls) {
   const ch = newChar(fac, race, cls, '试玩' + clsN(cls, fac)); ch.lv = 10; ch.gold = 200; ch.pot = 10; ch.test = 1;
   for (const s of SLOTS) ch.eq[s] = s === 'trinket' ? 'g_trk_2' : greenFor(cls, s, 4);
-  for (const Q of QUEST) if (Q.id !== 'q12') ch.qd[Q.id] = 1;
-  return ch;
+  for (const Q of QUEST) if (Q.id !== 'q12' && (Q.zone || 'wastes') === 'wastes') ch.qd[Q.id] = 1;      /* 只算陨星荒原（1–10 级）的任务做完；以前写成「全部」，加了青岚泽以后 10–20 级的任务也被标成做完了 */
+  ch.qfix = 1; return ch;
 }
 /* —— 面板：把等级、装备、天赋算成内核要的一张表 —— */
 function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] && TAL[id].cls === ch.cls && (tree === undefined || TAL[id].tree === tree)) n += ch.tal[id]; return n }
@@ -130,7 +130,9 @@ function rollLoot(ch, boss, party) {
   const tab = DROP[boss], mine = tab.filter(o => canUse(ch.cls, o)), first = !ch.dg[boss], picks = [];
   if (mine.length) picks.push(mine[Math.floor(MRND() * mine.length)]);
   const rest = tab.filter(o => picks.indexOf(o) < 0); picks.push(rest[Math.floor(MRND() * rest.length)]);
+  const N3 = DROP_N[boss]; if (N3) while (picks.length < N3) { const r3 = tab.filter(o => picks.indexOf(o) < 0); if (!r3.length) break; picks.push(r3[Math.floor(MRND() * r3.length)]) }      /* 团本的首领掉三件 */
   ch.dg[boss] = (ch.dg[boss] || 0) + 1;
+  if (N3) raidMark(ch, boss);      /* 团本：记进这一周的进度 */
   return picks.map((it, pi) => {
     const need = party.filter(p => canUse(p.cls, it)), greed = !need.length, pool = greed ? party : need, rolls = [];
     for (const p of pool) {
@@ -155,7 +157,19 @@ function idleCalc(ch, now) {
 }
 /* —— 存档 —— */
 function saveGame() { try { if (CH) CH.last = Date.now(); SAVE.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true } catch (e) { return false } }
-function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } for (const c of SAVE.chars) talFix(c); CH = SAVE.chars[SAVE.cur] || null; return SAVE }
+function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } for (const c of SAVE.chars) { talFix(c); qFixTest(c) } CH = SAVE.chars[SAVE.cur] || null; return SAVE }
+/* 修 0.7–0.8 建的试玩角色：那时把青岚泽的任务也标成了做完，接不到任务没法升级。试玩角色不可能真做过这些（标成做完就接不了），全部还原成没做 */
+function qFixTest(c) { if (!c.test || c.qfix) return; for (const Q of QUEST) if ((Q.zone || 'wastes') !== 'wastes' && c.qd[Q.id]) delete c.qd[Q.id]; c.qfix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; return CH }
 function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }
+/* —— 团本的每周进度：每周一（本地时间）重置；打倒的首领记在角色身上 ch.raid = { wk: 这周一的日期数, done: [首领键…] }（老存档没有这个字段，读的时候补） —— */
+function weekKey(t) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d.getTime()) }
+function raidWeek(ch) { const wk = weekKey(Date.now()); if (!ch.raid || ch.raid.wk !== wk || !Array.isArray(ch.raid.done)) ch.raid = { wk, done: [] }; return ch.raid }
+function raidMark(ch, boss) { const r = raidWeek(ch); if (r.done.indexOf(boss) < 0) r.done.push(boss) }
+function raidBosses(id) { const out = []; for (const S of DUNGEON[id].stages) if (S.boss) out.push(S.boss); return out }
+/* 进团本从第几关开始：这周一个没打从头来；打过的直接到下一个没打的首领那一关；全打完了返回 -1 */
+function raidFrom(ch, id) {
+  const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch).done; if (!done.length) return 0;
+  for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
+}
