@@ -61,7 +61,10 @@ async def main():
         fb = await ev(FRAMES); print('帧时间（战场混战，3 秒）：平均', fb[0], '毫秒，95% 在', fb[1], '毫秒以内，', fb[2], '帧')
         await pg.wait_for_timeout(1500); await pg.screenshot(path='out/bg_fight2.png')
         # 打赢：结算
-        await ev('__dbg.bgWin(0)'); await pg.wait_for_timeout(5200)
+        await ev('__dbg.bgWin(0)')
+        for i in range(60):      # 机器忙的时候游戏会比真实时间慢：等到结算弹出来为止（最多 30 秒）
+            await pg.wait_for_timeout(500)
+            if await ev('__dbg.S.SCREEN === "pop" && ["赢了","输了","平局"].indexOf(document.querySelector("#ptitle").textContent) >= 0'): break
         print('一边满分 →', await ev('__dbg.S.SCREEN'), await pg.inner_text('#ptitle'), '｜战绩', await ev('__dbg.bgRec()'), '｜药水没被清掉', await ev('__dbg.CH.pot') == pot0, '｜金币没变', await ev('__dbg.CH.gold') == gold0)
         print('结算上写：', (await pg.inner_text('#pbody')).replace('\n', ' ')[:120])
         await pg.screenshot(path='out/bg_result.png')
