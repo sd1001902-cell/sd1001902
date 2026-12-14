@@ -2,7 +2,7 @@
 """拼成一个 index.html：python3 build.py → out/index.html（发布时把它放到 kaihuang/index.html）"""
 import os
 ROOT = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(ROOT, 'src'); OUT = os.path.join(ROOT, 'out')
-order = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '20_sim', '25_char', '28_dy', '29_fig', '30_art', '31_scene', '32_city', '35_audio', '40_render', '50_hud', '60_ui', '70_main']
+order = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '20_sim', '25_char', '28_dy', '29_fig', '30_art', '31_scene', '32_city', '35_audio', '40_render', '50_hud', '60_ui', '70_main']
 js = '\n'.join(open(os.path.join(SRC, f + '.js'), encoding='utf8').read() for f in order)
 html = open(os.path.join(SRC, 'index.tpl.html'), encoding='utf8').read().replace('/*__SCRIPT__*/', js)
 os.makedirs(OUT, exist_ok=True)
