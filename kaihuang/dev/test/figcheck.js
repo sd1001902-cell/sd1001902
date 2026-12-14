@@ -4,7 +4,7 @@
 //     光着的、穿错甲种的、还没出的新装备（假装加几件）、电脑队友各等级的一身，各个动作都画一遍。看会不会抛错。
 const fs = require('fs'), rd = f => fs.readFileSync(__dirname + '/../src/' + f + '.js', 'utf8');
 if (typeof Path2D === 'undefined') global.Path2D = class { constructor(d) { this.d = d } };      // 图标（33_icon.js）用 Path2D，node 里没有，给个空的
-const { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 } = new Function(['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '15_raid', '29_fig', '29b_wear', '33_icon'].map(rd).join('\n') + '; return { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 }')();
+const { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 } = new Function(['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '15_raid', '29_fig', '29b_wear', '33_icon'].map(rd).join('\n') + '; return { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 }')();
 const G = { addColorStop() { } }, P = new Proxy(function () { }, { get: (t, k) => k === 'globalAlpha' ? 1 : k === 'createRadialGradient' || k === 'createLinearGradient' ? () => G : typeof k === 'symbol' ? undefined : P, set: () => true, apply: () => P });
 const ACTS = [null, { k: 'slash', p: .4 }, { k: 'slash', p: .7 }, { k: 'shoot', p: .4 }, { k: 'shoot', p: .6 }, { k: 'cast', p: .5 }, { k: 'cast', p: .7 }];
 let n = 0; for (const race of Object.keys(FIG.BUILD)) for (const cls of Object.keys(FIG.OUTFIT)) for (let tier = 0; tier < 3; tier++) for (const act of ACTS) { FIG.draw(P, 0, 0, FIG.look(race, cls, tier), { t: 1.3, s: 1, dir: 1, mv: act ? 0 : 1, ph: 1, act, hit: .5 }); n++ }
