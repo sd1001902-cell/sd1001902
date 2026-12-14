@@ -5,7 +5,7 @@
 //          看每个职业到 10 级、到 20 级各打了多少怪、战斗多少分钟、死几次、用了几天。
 //          IDLE=小时 每天离线挂机几小时（默认 12，0 是不挂机）；TO=级数 练到几级停；TAL=old 天赋按三系的先后顺序点（默认先点输出那一系）
 const K = require('./load.js'), { CLS, CLS_LIST, MOB, QUEST } = K;
-const DG = process.env.DG || 'ruins';      // DG=xiong：换成第二个副本「凶水泽」（角色按 20 级算）；DG=youdu：十人团本「幽都狱」（30 级）
+const DG = process.env.DG || 'ruins';      // DG=xiong：换成第二个副本「凶水泽」（角色按 20 级算）；DG=youdu：十人团本「幽都狱」（30 级）；DG=liubo：第四个小副本「流波海墟」（34 级）
 const mode = process.argv[2] || 'dg', who = process.argv[3] || 'all', N = +process.argv[4] || 10, detail = process.argv[5] === '1';
 const list = who === 'all' ? CLS_LIST : [who];
 /* 练级时怎么点天赋：先把输出那一系点满，再点别的；新学的技能要是把主要的输出技能顶掉了，就换回来 */
@@ -112,5 +112,6 @@ if (mode === 'hash') {
   const run = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.charStats(ch), 'ruins', 4242, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const a = run(), b = run(); console.log('同种子两遍指纹', a, b, a === b ? '一致' : '不一致！');
   for (const st of [2, 4, 5]) { const run2 = () => { const ch = K.testChar('seal', 'human', 'hunter'), G = K.newDungeon(K.dgStats(ch, 'xiong'), 'xiong', 977, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run2(), y = run2(); console.log('凶水泽第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }
   for (const st of [1, 2, 4, 6, 7]) { const run3 = () => { const ch = K.testChar('seal', 'human', 'rogue'), G = K.newDungeon(K.dgStats(ch, 'youdu'), 'youdu', 1977, { auto: true, from: st - 1 }); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run3(), y = run3(); console.log('幽都狱第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 十人团本
+  for (const st of [2, 4, 5]) { const run4 = () => { const ch = K.testChar('seal', 'human', 'mage'), G = K.newDungeon(K.dgStats(ch, 'liubo'), 'liubo', 3407, { auto: true }); G.stageI = st - 2; K.nextStage(G); for (let n = 0; n < 30 * 90; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const x = run4(), y = run4(); console.log('流波海墟第 ' + st + ' 关同种子两遍', x, y, x === y ? '一致' : '不一致！') }      // 第四个小副本
   const runF = () => { const ch = K.newChar('seal', 'human', 'hunter', 't'), G = K.newField(K.charStats(ch), 'seal', 7, { auto: true }); for (let n = 0; n < 30 * 120; n++) { K.tickG(G); G.ev.length = 0 } return K.fightHash(G) }; const c = runF(), d = runF(); console.log('野外同种子两遍', c, d, c === d ? '一致' : '不一致！');
 }
