@@ -217,13 +217,14 @@ function render(G, al) {
       if (hide) c.globalAlpha = .3; c.drawImage(sp.cv, X - sp.ax * sz, Y - sp.ay * sz, sp.w * sz, sp.h * sz); c.globalAlpha = 1;
       if (o.k === 'brazier') { const s = o.big ? 1.5 : 1; drawFlame(c, X, Y - 41 * Z, Z * s, t, o.ph); LIGHTS.push({ x: X, y: Y - 46 * Z, r: (118 * s + Math.sin(t * 11 + o.ph) * 8) * Z, c: 'fire', a: .55 }); if (!FX.low && Math.random() < dt * 5) part({ x: o.x + (Math.random() - .5) * 12, y: o.y, z: 52, vx: (Math.random() - .5) * 18, vz: 40 + Math.random() * 40, life: 1 + Math.random(), r: 2.2, c: 'fire' }) }
       else if (o.k === 'crystal') LIGHTS.push({ x: X, y: Y - o.sp.top * Z, r: 90 * o.s * Z, c: 'cyan', a: .42 + Math.sin(t * 1.4 + o.ph) * .1 });
+      else if (o.glow) LIGHTS.push({ x: X, y: Y - o.glow[1] * Z, r: (o.glow[2] + Math.sin(t * 1.7 + (o.ph || 0)) * 5) * Z, c: o.glow[0], a: o.glow[3] || .45 });      // 景物自带的一团光：[颜色, 多高, 多大, 多亮]
       else if (o.k === 'totem') LIGHTS.push({ x: X, y: Y - 58 * Z, r: 44 * Z, c: 'cyan', a: .4 + Math.sin(t * 2 + o.ph) * .12 });
       else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cyan', a: .5 + Math.sin(t * 1.6) * .1 }); if (!FX.low && Math.random() < dt * 8) part({ x: o.x + (Math.random() - .5) * 80, y: o.y + 4, z: 10 + Math.random() * 70, vz: 30, life: 1.2, r: 3, c: 'cyan' }) }
     } else if (k === 1) drawUnit(c, G, o, al, t, dt);
     else if (k === 5) drawPillar(c, o, t);
     else if (k === 6) { const p = o.pet, [X, Y] = W2S(lerp(p.px, p.x, al), lerp(p.py, p.y, al)); c.strokeStyle = 'rgba(140,220,140,.7)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(X, Y, 13 * Z, 13 * Z * KY, 0, 0, TAU); c.stroke(); drawDy(c, X, Y, 'tiangou', { s: Z * .82, dir: Math.cos(p.face) >= 0 ? 1 : -1, t, walk: p.walk, mv: p.mv, act: p.act, at: p.actT }) }      // 猎人的契兽
     else if (k === 3) { const [X, Y] = W2S(o.x, o.y); drawHuman(c, X, Y, o.L, { s: Z, a: o.face, walk: 0, mv: 0, t: t + o.ph, act: '' }) }
-    else if (k === 4) { const [X, Y] = W2S(o.x, o.y), sp = spr('relic', () => bakeRelic(2)); c.drawImage(sp.cv, X - sp.ax * Z, Y - sp.ay * Z, sp.w * Z, sp.h * Z); LIGHTS.push({ x: X, y: Y - 12 * Z, r: (30 + Math.sin(t * 3 + o.x) * 6) * Z, c: 'gold', a: .7 }); if (Math.random() < dt * 4) part({ x: o.x + (Math.random() - .5) * 14, y: o.y, z: 6, vz: 40, life: .8, r: 2.5, c: 'gold' }) }
+    else if (k === 4) { const [X, Y] = W2S(o.x, o.y), sp = o.spr && PIC_SPR[o.spr] ? spr('pic_' + o.spr, PIC_SPR[o.spr]) : spr('relic', () => bakeRelic(2)); c.drawImage(sp.cv, X - sp.ax * Z, Y - sp.ay * Z, sp.w * Z, sp.h * Z); LIGHTS.push({ x: X, y: Y - 12 * Z, r: (30 + Math.sin(t * 3 + o.x) * 6) * Z, c: 'gold', a: .7 }); if (Math.random() < dt * 4) part({ x: o.x + (Math.random() - .5) * 14, y: o.y, z: 6, vz: 40, life: .8, r: 2.5, c: 'gold' }) }
     else {
       const p = o;
       if (p.k === 'meteor') { const [X, Y] = W2S(p.x, p.y), h = p.t / .5 * 300 * Z; c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X + h * .2, Y - h, 9 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X + h * .2, y: Y - h, r: 60 * Z, c: 'fire', a: 1 }); if (!FX.low) part({ x: p.x + h * .2 / Z, y: p.y, z: h / Z, vz: 60, life: .35, r: 10, c: 'fire' }); continue }

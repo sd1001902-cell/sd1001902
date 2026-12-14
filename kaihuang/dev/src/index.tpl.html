@@ -229,6 +229,16 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .idle p{margin:0 0 8px;line-height:1.5}.idle .rw{font-size:14px}
 .note{text-align:center;font-size:12px;color:#cfc6b2;margin-top:8px;line-height:1.6}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a89f8c;font:15px "Songti SC","STSong",serif;letter-spacing:6px;background:#0b0a09}
+/* 出城选图（75_zone2.js） */
+.zpick{display:flex;gap:14px;justify-content:center}
+.zc{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 0 7px;border:1px solid #4a4136;border-radius:4px;background:rgba(20,18,16,.92);color:#a89f8c;overflow:hidden}
+.zc canvas[data-zone]{display:block;border-bottom:1px solid #3a342c}
+.zc.on{border-color:#c8a86a;box-shadow:0 0 0 1px #c8a86a,0 0 18px rgba(200,168,106,.25)}
+.zc b{font:700 17px var(--serif);letter-spacing:4px;color:#f0e4c4;margin-top:6px}
+.zc span{font:12px var(--num);color:#cfc6b2}
+.zc i{position:absolute;right:8px;top:6px;font:11px var(--num);font-style:normal;color:#e8d8ac;display:flex;align-items:center;gap:3px;text-shadow:0 1px 3px #000}
+.zc u{position:absolute;left:8px;top:6px;text-decoration:none;font:600 11px "PingFang SC",system-ui,sans-serif;color:#1a1408;background:#d8b464;padding:1px 7px;border-radius:2px}
+.zc:active{filter:brightness(1.25)}
 </style>
 </head>
 <body>
@@ -238,7 +248,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.6.2</div>
+      <div class="ver">0.7</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>

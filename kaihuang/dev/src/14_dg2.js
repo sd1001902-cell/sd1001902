@@ -8,10 +8,10 @@ MOB.bibi = { n: '獙獙', art: ['dy', 'bibi', 1.1], hp: 2100, dmg: 150, iv: 1.3,
 MOB.yonghe = { n: '雍和', art: ['dy', 'yonghe', 1.25], hp: 3300, dmg: 175, iv: 1.9, spd: 125, r: 16, aggro: 150, abil: [{ k: 'pbaoe', n: '惊吼', r: 115, wind: 1.4, dmg: 340, cd: 11, first: 5 }] };
 MOB.shengyu = { n: '胜遇', art: ['dy', 'shengyu', 1.25], hp: 1800, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 2, abil: [{ k: 'cast', n: '赤羽', eff: 'bolt', cast: 2.1, dmg: 430, cd: 4.6, first: 1.2, intr: 1 }] };
 MOB.qitu = { n: '鵸䳜', art: ['dy', 'qitu', 1.2], hp: 2000, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 3, abil: [{ k: 'cast', n: '怪笑', eff: 'heal', cast: 2.4, pct: .3, cd: 8, first: 3.5, intr: 1 }, { k: 'cast', n: '啄火', eff: 'bolt', cast: 2.2, dmg: 380, cd: 6, first: 1, intr: 1 }] };
-MOB.shuima = { n: '水马', art: ['dy', 'shuima', 1.15], hp: 2700, dmg: 160, iv: 1.8, spd: 140, r: 16, aggro: 150, abil: [{ k: 'line', n: '踏浪', wind: 1.2, len: 260, w: 48, dmg: 360, cd: 10, first: 3.5 }] };
+MOB.d_shuima = { n: '水马', art: ['dy', 'shuima', 1.15], hp: 2700, dmg: 160, iv: 1.8, spd: 140, r: 16, aggro: 150, abil: [{ k: 'line', n: '踏浪', wind: 1.2, len: 260, w: 48, dmg: 360, cd: 10, first: 3.5 }] };
 MOB.xuangui = { n: '旋龟', art: ['dy', 'xuangui', 1.3], hp: 4300, dmg: 150, iv: 2.1, spd: 100, r: 17, aggro: 150, abil: [{ k: 'pbaoe', n: '甩尾', r: 110, wind: 1.3, dmg: 330, cd: 12, first: 6 }] };      // 壳厚
-MOB.heluo = { n: '何罗鱼', art: ['dy', 'heluo', 1.15], hp: 1800, dmg: 135, iv: 2, spd: 130, r: 13, aggro: 190, ranged: 320, proj: 'ice' };                         // 远远地吐水
-MOB.ranyi = { n: '冉遗鱼', art: ['dy', 'ranyi', 1.2], hp: 1900, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 2, abil: [{ k: 'cast', n: '水箭', eff: 'bolt', cast: 2.1, dmg: 430, cd: 4.8, first: 1.5, intr: 1 }] };
+MOB.d_heluo = { n: '何罗鱼', art: ['dy', 'heluo', 1.15], hp: 1800, dmg: 135, iv: 2, spd: 130, r: 13, aggro: 190, ranged: 320, proj: 'ice' };                         // 远远地吐水
+MOB.d_ranyi = { n: '冉遗鱼', art: ['dy', 'ranyi', 1.2], hp: 1900, dmg: 70, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 330, noauto: 1, prio: 2, abil: [{ k: 'cast', n: '水箭', eff: 'bolt', cast: 2.1, dmg: 430, cd: 4.8, first: 1.5, intr: 1 }] };
 // —— 一号：毕方 ——
 MOB.bifang = { n: '独足火鸟 · 毕方', boss: 1, art: ['dyb', 'bifang', 1.25], hp: 124000, dmg: 690, iv: 1.8, spd: 105, r: 28, enrage: 300,
   abil: [{ k: 'cone', n: '喙啄', range: 170, half: .9, wind: 1.4, dmg: 950, cd: 13, first: 7 },
@@ -35,7 +35,7 @@ DUNGEON.ruins.min = 8;
 DUNGEON.xiong = { n: '凶水泽', lv: 20, min: 18, stages: [
   { n: '焦林', room: 'hall', th: 3, tint: 'fire', mobs: [['bibi', -100, -120], ['bibi', 100, -120], ['yonghe', 0, -190], ['shengyu', -160, -260], ['qitu', 140, -270]], hpK: 3.2, dmgK: 1.5 },
   { n: '火巢', room: 'hall', th: 0, tint: 'fire', boss: 'bifang', mobs: [['bifang', 0, -150]], pillars: [[-230, -30], [230, -30], [-230, -280], [230, -280]] },
-  { n: '断崖', room: 'hall', th: 2, tint: 'water', mobs: [['shuima', -110, -110], ['shuima', 110, -110], ['xuangui', 0, -180], ['heluo', -170, -270], ['heluo', 60, -290], ['ranyi', 180, -250]], hpK: 3.2, dmgK: 1.5 },
+  { n: '断崖', room: 'hall', th: 2, tint: 'water', mobs: [['d_shuima', -110, -110], ['d_shuima', 110, -110], ['xuangui', 0, -180], ['d_heluo', -170, -270], ['d_heluo', 60, -290], ['d_ranyi', 180, -250]], hpK: 3.2, dmgK: 1.5 },
   { n: '双禽崖', room: 'hall', th: 3, boss: 'qinpi', bn: '钦䲹与鼓', mobs: [['qinpi', 90, -140], ['gu', -210, -250]] },
   { n: '凶水潭', room: 'hall', th: 2, tint: 'water', boss: 'jiuying', mobs: [['jiuying', 0, -120]] },
 ] };
