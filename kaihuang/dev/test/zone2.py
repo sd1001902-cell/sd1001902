@@ -1,7 +1,7 @@
 # 第二、三张野外地图（青岚泽、幽都山）和出城选图的检查（真点真截图）。先起本地服务，再：python3 test/zone2.py [网址]
 #   青岚泽：出城选图 → 进青岚泽 → 营地的人和任务指引 → 捡灵芝 → 探路到古祭坛 → 大地图 → 自动打怪 → 三只精英各打一场（按等级点上天赋）→ 低等级角色出城不弹选图
 #   凶水泽的门：20 级在古祭坛跟前出「进入 凶水泽」、接「九婴」任务指向祭坛
-#   幽都山：25 级出城弹三张图 → 进幽都山 → 采雪莲 → 探路到黑水之门（还封着）→ 七片区域各截一张 → 自动打怪 → 三只精英各打一场
+#   幽都山：25 级出城弹三张图 → 进幽都山 → 采雪莲 → 探路到黑水之门（跟前出「进入 黑水玄宫」）→ 七片区域各截一张 → 自动打怪 → 三只精英各打一场
 #   建角色页的试玩牌子：点 20 → 创建 → 20 级、荒原和青岚泽的任务算做完、青岚泽的九婴和幽都山的没做
 import asyncio, json, sys
 from playwright.async_api import async_playwright
@@ -53,7 +53,7 @@ async def main():
         print('试玩牌子：', await ev("[...document.querySelectorAll('#ctlv button')].map(b => b.textContent).join(' / ')"))
         await pg.tap('#ctlv button[data-lv=\"20\"]'); await pg.wait_for_timeout(400); await shot('create20')
         await pg.tap('#cok'); await pg.wait_for_timeout(700)
-        print('点 20 建出来的：', await ev("(() => { const c = __dbg.CH, dz = z => QUEST.filter(Q => qZone(Q) === z && c.qd[Q.id]).length + '/' + QUEST.filter(Q => qZone(Q) === z).length; return JSON.stringify([c.lv + ' 级', '荒原 ' + dz('wastes'), '青岚泽 ' + dz('marsh'), '幽都山 ' + dz('youshan'), '九婴 ' + (c.qd.m14 ? '做完' : '没做'), 'qfix ' + c.qfix, ITEM[c.eq.chest].n, ITEM[c.eq.trinket].n]) })()"), '（应该是 20 级、荒原 11/12、青岚泽 13/14、幽都山 0/13）')
+        print('点 20 建出来的：', await ev("(() => { const c = __dbg.CH, dz = z => QUEST.filter(Q => qZone(Q) === z && c.qd[Q.id]).length + '/' + QUEST.filter(Q => qZone(Q) === z).length; return JSON.stringify([c.lv + ' 级', '荒原 ' + dz('wastes'), '青岚泽 ' + dz('marsh'), '幽都山 ' + dz('youshan'), '九婴 ' + (c.qd.m14 ? '做完' : '没做'), 'qfix ' + c.qfix, ITEM[c.eq.chest].n, ITEM[c.eq.trinket].n]) })()"), '（应该是 20 级、荒原 11/12、青岚泽 13/14、幽都山 0/14）')
         for e in errs[:10]: print('ERR>', e[:300])
         print('全程没有报错' if not errs else '有 %d 条报错' % len(errs)); await b.close()
 asyncio.run(main())
