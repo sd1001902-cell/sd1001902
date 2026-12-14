@@ -3,7 +3,7 @@
 页：0–5 六个职业（上排西陆、下排东土：白装、绿装五档、每件蓝装单穿、全套蓝装）；6 动作和种族；7 蓝装特写；8 游戏里的大小"""
 import os, subprocess, sys
 R = os.path.dirname(os.path.abspath(__file__)); S = os.path.join(R, '..', 'src'); O = os.path.join(R, '..', 'out'); os.makedirs(O, exist_ok=True)
-js = '\n'.join(open(os.path.join(S, f + '.js'), encoding='utf8').read() for f in ['00_util', '10_data', '11_items', '12_mobs', '29_fig', '29b_wear'])
+js = '\n'.join(open(os.path.join(S, f + '.js'), encoding='utf8').read() for f in ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '29_fig', '29b_wear'])
 page = '''<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#1b1a18"><canvas id=c></canvas><script>''' + js + r'''
 const CV = document.getElementById('c'), c = CV.getContext('2d'), FONT = '"Noto Serif CJK SC","Songti SC","Source Han Serif SC",serif', SANS = '"Noto Sans CJK SC","PingFang SC",sans-serif';
 const CL = ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'mage'], FACS = [['seal', 'human', '西陆 · 封星'], ['star', 'zhong', '东土 · 逐星']];
@@ -14,18 +14,18 @@ function floor(x0, x1, y) { const g = c.createLinearGradient(0, y - 6, 0, y + 26
 function man(x, y, cls, race, fac, eq, k, o) { FIG.draw(c, x, y, WEAR.look(cls, race, fac, eq), Object.assign({ t: 1.2, s: k, dir: 1 }, o || {})) }
 const usable = (cls, q) => Object.keys(ITEM).filter(id => { const it = ITEM[id]; return it.q === q && ['weapon', 'head', 'chest', 'hands', 'legs', 'feet'].indexOf(it.slot) >= 0 && canUse(cls, it) });
 const ORD = { weapon: 0, head: 1, chest: 2, hands: 3, legs: 4, feet: 5 };
+const srcOf = it => it.from ? MOB[it.from].n.split(' · ').pop() : it.id.indexOf('b_m9') === 0 ? '白蓑' : '灰鬃';
 function classPage(ci) {
-  const cls = CL[ci], C = CLS[cls], blues = usable(cls, 2).sort((a, b) => ORD[ITEM[a].slot] - ORD[ITEM[b].slot] || ITEM[a].il - ITEM[b].il), cols = 6 + blues.length + 1, cw = 118, x0 = 96, W = x0 + cols * cw + 24, rh = 262, H = 78 + rh * 2 + 10, K = 2.7;
-  size(W, H); txt(C.n + ' / ' + CLS_E[cls], 24, 40, 26, '#f0dca0', FONT, 'left'); txt('装备穿在身上的样子　·　' + AT_N[C.at] + '　·　' + WT_N[C.wt] + '　·　一件一件地换：武器、头、胸（连肩和披风）、手、腿、鞋各按实际穿的那件画　·　单穿蓝装的那几个人，别的部位是绿装三档', 24 + (C.n.length + CLS_E[cls].length + 3) * 27, 39, 14, '#a89c84', SANS, 'left');
-  FACS.forEach(([fac, race, fn], r) => {
-    const gy = 78 + rh * r + 196; floor(0, W, gy); c.save(); c.translate(30, gy - 76); c.rotate(-Math.PI / 2); txt(fn, 0, 0, 17, fac === 'seal' ? '#9fc4f0' : '#f0a890', FONT); c.restore();
-    let i = 0; const put = (eq, l1, l2, col) => { const x = x0 + i * cw + cw / 2; man(x, gy, cls, race, fac, eq, K); txt(l1, x, gy + 26, 14, col || '#e8d8ac'); if (l2) txt(l2, x, gy + 43, 11.5, '#8f8672', SANS); i++ };
-    put(WEAR.setEq(cls, 0), '白装', '旧' + PIECE_N[C.at].chest + '、旧' + WPN_N[C.wt][0], '#c8c2b6');
-    for (let t = 0; t < 5; t++) put(WEAR.setEq(cls, 1, t), '绿装 ' + '一二三四五'[t] + '档', TN[C.at][t] + ' · ' + WPN_N[C.wt][t], '#6ad070');
-    for (const id of blues) { const eq = WEAR.setEq(cls, 1, 2); eq[ITEM[id].slot] = id; put(eq, ITEM[id].n, '蓝装 · ' + SLOT_N[ITEM[id].slot], '#6aa6ff') }
-    put(WEAR.setEq(cls, 2), '全套蓝装', '星陨遗迹毕业', '#6aa6ff');
-    if (r === 0) { c.strokeStyle = 'rgba(232,216,172,.14)'; c.lineWidth = 1; for (const k of [1, 6, 6 + blues.length]) { c.beginPath(); c.moveTo(x0 + k * cw, 62); c.lineTo(x0 + k * cw, H - 8); c.stroke() } }
-  });
+  const cls = CL[ci], C = CLS[cls], blues = usable(cls, 2).sort((a, b) => (ITEM[a].il > 15) - (ITEM[b].il > 15) || ORD[ITEM[a].slot] - ORD[ITEM[b].slot] || ITEM[a].il - ITEM[b].il), cw = 118, x0 = 70, cols = Math.max(13, blues.length), W = x0 + cols * cw + 20, rh = 258, H = 74 + rh * 4 + 6, K = 2.6;
+  size(W, H); txt(C.n + ' / ' + CLS_E[cls], 24, 40, 26, '#f0dca0', FONT, 'left'); txt('装备穿在身上的样子　·　' + AT_N[C.at] + '　·　' + WT_N[C.wt] + '　·　一件一件地换：武器、头、胸（连肩和披风）、手、腿、鞋各按实际穿的那件画，颜色跟背包里的图标一套　·　单穿一件蓝装的人，别的部位是差不多等级的绿装', 24 + (C.n.length + CLS_E[cls].length + 3) * 27, 39, 13.5, '#a89c84', SANS, 'left');
+  FACS.forEach(([fac, race, fn], f) => [0, 1].forEach(r => {
+    const gy = 74 + rh * (f * 2 + r) + 196; floor(0, W, gy); if (!r) { c.save(); c.translate(26, gy + 40); c.rotate(-Math.PI / 2); txt(fn, 0, 0, 17, fac === 'seal' ? '#9fc4f0' : '#f0a890', FONT); c.restore() }
+    let i = 0; const put = (eq, l1, l2, col) => { const x = x0 + i * cw + cw / 2; man(x, gy, cls, race, fac, eq, K); txt(l1, x, gy + 25, 13.5, col || '#e8d8ac'); if (l2) txt(l2, x, gy + 41, 11, '#8f8672', SANS); i++ };
+    if (!r) { put(WEAR.setEq(cls, 0), '白装', '旧' + PIECE_N[C.at].chest + ' · 旧' + WPN_N[C.wt][0], '#c8c2b6');
+      for (let t = 0; t < 10; t++) put(WEAR.setEq(cls, 1, t), '绿装 ' + '一二三四五六七八九十'[t] + '档', TN[C.at][t] + ' · ' + WPN_N[C.wt][t], '#6ad070');
+      put(WEAR.setEq(cls, 2, 14), '星陨遗迹全套', '十级毕业', '#6aa6ff'); put(WEAR.setEq(cls, 2), '凶水泽全套', '二十级毕业', '#6aa6ff') }
+    else for (const id of blues) { const it = ITEM[id], eq = WEAR.setEq(cls, 1, it.il > 15 ? 7 : 2); eq[it.slot] = id; put(eq, it.n, SLOT_N[it.slot] + ' · ' + srcOf(it), '#6aa6ff') }
+  }));
 }
 function actPage() {
   const W = 1560, H = 800, K = 2.4; size(W, H); txt('动作和种族', 24, 40, 26, '#f0dca0', FONT, 'left'); txt('换了兵器，挥砍、射箭、施法、走路、挨打的动作还对得上；矮人、精灵、夸父、青丘穿同一身也合身（前五个穿全套蓝装，第六个穿绿装二档）', 180, 39, 14, '#a89c84', SANS, 'left');
@@ -38,17 +38,17 @@ function actPage() {
   });
 }
 function closePage() {
-  const ids = Object.keys(ITEM).filter(id => ITEM[id].q === 2 && ORD[ITEM[id].slot] !== undefined).sort((a, b) => ORD[ITEM[a].slot] - ORD[ITEM[b].slot] || ITEM[a].il - ITEM[b].il), per = 9, cw = 170, rh = 330, W = 30 + per * cw, H = 70 + Math.ceil(ids.length / per) * rh, K = 4.6;
-  size(W, H); txt('蓝装特写', 24, 40, 26, '#f0dca0', FONT, 'left'); txt('每件单独设计：左边西陆人穿、右边东土人穿（别的部位是白装，好看清这一件）', 150, 39, 14, '#a89c84', SANS, 'left');
-  ids.forEach((id, i) => { const it = ITEM[id], cls = CL.find(k => canUse(k, it) && (it.slot !== 'weapon' || 1)), x = 30 + (i % per) * cw + cw / 2, gy = 70 + Math.floor(i / per) * rh + 262; floor(x - cw / 2 + 6, x + cw / 2 - 6, gy);
-    const cs = CL.filter(k => canUse(k, it)), a = cs[0], b = cs[cs.length - 1]; const e1 = WEAR.setEq(a, 0), e2 = WEAR.setEq(b, 0); e1[it.slot] = id; e2[it.slot] = id; if (it.slot !== 'head') { e1.head = null; e2.head = null }
-    const k = it.slot === 'weapon' ? 3.1 : it.slot === 'head' ? 3.4 : 3.3; man(x - 40, gy, a, 'human', 'seal', e1, k); man(x + 42, gy, b, 'zhong', 'star', e2, k);
-    txt(it.n, x, gy + 28, 16, '#6aa6ff'); txt(SLOT_N[it.slot] + (it.at ? ' · ' + AT_N[it.at] : '') + ' · ' + (it.from ? MOB[it.from].n.split(' · ').pop() : '精英任务'), x, gy + 46, 11.5, '#8f8672', SANS) });
+  const ids = Object.keys(ITEM).filter(id => ITEM[id].q === 2 && ORD[ITEM[id].slot] !== undefined).sort((a, b) => (ITEM[a].il > 15) - (ITEM[b].il > 15) || ORD[ITEM[a].slot] - ORD[ITEM[b].slot] || ITEM[a].il - ITEM[b].il), per = 8, cw = 214, rh = 292, W = 20 + per * cw, H = 70 + Math.ceil(ids.length / per) * rh;
+  size(W, H); txt('蓝装特写', 24, 40, 26, '#f0dca0', FONT, 'left'); txt('五十件蓝装各自的样子。每件左边西陆人穿、右边东土人穿；别的部位是白装、不戴帽，好看清这一件。前 25 件是灰鬃和星陨遗迹的，后 25 件是白蓑和凶水泽的', 150, 39, 14, '#a89c84', SANS, 'left');
+  ids.forEach((id, i) => { const it = ITEM[id], x = 20 + (i % per) * cw + cw / 2, gy = 70 + Math.floor(i / per) * rh + 232; floor(x - cw / 2 + 6, x + cw / 2 - 6, gy);
+    const cs = CL.filter(k => canUse(k, it)), a = cs[0], b = cs[cs.length - 1]; const e1 = WEAR.setEq(a, 0), e2 = WEAR.setEq(b, 0); e1[it.slot] = id; e2[it.slot] = id;
+    const k = 3; man(x - 54, gy, a, 'human', 'seal', e1, k); man(x + 50, gy, b, 'zhong', 'star', e2, k);
+    txt(it.n, x, gy + 27, 15, '#6aa6ff'); txt(SLOT_N[it.slot] + (it.at ? ' · ' + AT_N[it.at] : '') + ' · ' + srcOf(it), x, gy + 44, 11.5, '#8f8672', SANS) });
 }
 function gamePage() {
-  const W = 1300, H = 610; size(W, H); txt('游戏里的大小', 24, 40, 26, '#f0dca0', FONT, 'left'); txt('战场上人就这么大（手机上一比一）。一行一个职业：白装、绿装一到五档、九级和十级的电脑队友、全套蓝装', 200, 39, 14, '#a89c84', SANS, 'left');
+  const W = 1180, H = 1130; size(W, H); txt('游戏里的大小', 24, 40, 26, '#f0dca0', FONT, 'left'); txt('战场上人就这么大（手机上一比一）。每行：白装、绿装一到十档、十级和二十级的电脑队友各一个、两套全套蓝装', 200, 39, 14, '#a89c84', SANS, 'left');
   c.fillStyle = '#3a3a30'; c.fillRect(0, 60, W, H - 60);
-  CL.forEach((cls, r) => FACS.forEach(([fac, race], f) => { const gy = 138 + r * 86, ox = 20 + f * 640; for (let i = 0; i < 9; i++) { const eq = i === 0 ? WEAR.setEq(cls, 0) : i <= 5 ? WEAR.setEq(cls, 1, i - 1) : i === 6 ? WEAR.botEq(cls, 9, '甲') : i === 7 ? WEAR.botEq(cls, 10, '乙') : WEAR.setEq(cls, 2); man(ox + 36 + i * 68, gy, cls, race, fac, eq, 1.14 * 1.1) } }));
+  let r = 0; for (const cls of CL) for (const [fac, race] of FACS) { const gy = 142 + r * 86; for (let i = 0; i < 15; i++) { const eq = i === 0 ? WEAR.setEq(cls, 0) : i <= 10 ? WEAR.setEq(cls, 1, i - 1) : i === 11 ? WEAR.botEq(cls, 10, '甲') : i === 12 ? WEAR.botEq(cls, 20, '乙') : i === 13 ? WEAR.setEq(cls, 2, 14) : WEAR.setEq(cls, 2); man(52 + i * 74, gy, cls, race, fac, eq, 1.14 * 1.1) } r++ }
 }
 function draw(p) { if (p < 6) classPage(p); else if (p === 6) actPage(); else if (p === 7) closePage(); else gamePage(); return SZ.join(',') }
 draw(+(location.hash.slice(1) || 0));
