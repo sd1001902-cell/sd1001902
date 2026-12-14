@@ -1,10 +1,10 @@
-// 首领机制到底出没出、队伍应对得怎么样：node test/mech.js [职业=mage] [趟数=3] [副本=ruins|xiong]；LAZY=1 是玩家站着不动只按第一个技能
-const K = require('./load.js'), cls = process.argv[2] || 'mage', N = +process.argv[3] || 3, dg = process.argv[4] || 'ruins', lazy = !!process.env.LAZY, tot = {}, st = [0, 0, 0, 0, 0];
+// 首领机制到底出没出、队伍应对得怎么样：node test/mech.js [职业=mage] [趟数=3] [副本=ruins|xiong|youdu]；LAZY=1 是玩家站着不动只按第一个技能
+const K = require('./load.js'), cls = process.argv[2] || 'mage', N = +process.argv[3] || 3, dg = process.argv[4] || 'ruins', lazy = !!process.env.LAZY, tot = {}, st = K.DUNGEON[dg].stages.map(() => 0);
 let wins = 0, deaths = 0, pdeaths = 0, T = 0;
 const who = (G, id) => id === G.player.id ? '(玩家)' : '(队友)';
 for (let i = 0; i < N; i++) {
   const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, dg), dg, 500 + i * 977, { auto: !lazy }); if (lazy) G.input.hold[0] = 1; let t0 = 0;
-  for (let n = 0; n < 30 * 60 * 25 && G.state !== 'done'; n++) {
+  for (let n = 0; n < 30 * 60 * (K.DUNGEON[dg].raid ? 45 : 25) && G.state !== 'done'; n++) {
     K.tickG(G);
     for (const e of G.ev) {
       let k = e.k; if (k === 'clear') { st[e.i] += G.t - t0; continue }
@@ -19,7 +19,16 @@ for (let i = 0; i < N; i++) {
       else if (k === 'orbBoom') k += e.hit ? '(撞到人)' : e.near ? '(九婴身边打爆)' : '(远处打掉)';
       else if (k === 'chainEnd') k += e.miss ? '(漏了)' : '(三声全断)';
       else if (k === 'mcast') k = 'mcast:' + e.id;
-      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$)/.test(k)) tot[k] = (tot[k] || 0) + 1;
+      // —— 幽都狱（团本） ——
+      else if (k === 'gnawHit') k += '(' + e.n + '层)';
+      else if (k === 'spreadBoom') k += e.bad ? '(有' + e.bad + '人挤着)' : '(全散开)';
+      else if (k === 'splitBoom') k += e.n >= e.need ? '(够' + e.need + '人)' : '(' + e.n + '人·不够)';
+      else if (k === 'gatherBoom') k += e.n >= 7 ? '(七人以上)' : '(' + e.n + '人)';
+      else if (k === 'eatEnd') k += e.left > 0 ? '(没吃穿·剩' + e.left + '%)' : '(吃穿了)';
+      else if (k === 'flyEnd') k += e.left ? '(小怪没杀完)' : '(小怪杀光)';
+      else if (k === 'danceBeat') k += e.n ? '(有人站错)' : '(全站对)';
+      else if (k === 'galeHit' || k === 'danceHit' || k === 'inhaleHit') k += who(G, e.t);
+      if (/^(fixate|pcharge|pillar|soak|pads|padOk|padBoom|beamHit|expose|adds|wipe|mcast|brand|los|swap|twin|half|orb|veil|chain|wail$|gnaw|spread|quake3|split|gale|fly|eat|gather|dance|inhale|swallow|spit|hunger$|taunt)/.test(k)) tot[k] = (tot[k] || 0) + 1;
     }
     G.ev.length = 0;
     if (G.state === 'wipe') { K.retryStage(G); t0 = G.t }

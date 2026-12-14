@@ -255,7 +255,7 @@ function afterTurnIn(Q, r) { sfx(r.up ? 'levelup' : 'loot'); if (r.up && G) { sy
 function statChips(it) { const a = []; for (const [k, ic, suf] of [['pow', 'pow', ''], ['sta', 'hp', ''], ['arm', 'arm', '%'], ['crit', 'crit', '%']]) if (it[k]) a.push('<span class="rw">' + cvs('data-ui="' + ic + '"', 16) + '+' + it[k] + suf + '</span>'); return a.join('') }
 // 掉落：一件一张牌——大图标、属性小图标、掷点的人一排头像，赢的那个金圈
 function rollHtml(rolls, boss) {
-  return '<div class="loot">' + (boss ? '<div class="lboss">' + cvs('data-mob="' + boss + '"', 92, 84) + '</div>' : '') + rolls.map(r => { const it = ITEM[r.id], tag = r.won ? (r.worn ? '已换上' : '进背包了') : r.win >= 0 ? r.rolls[r.win].n + ' 拿走' : '没人要';
+  return '<div class="loot' + (rolls.length > 2 ? ' raid' : '') + '">' + (boss && rolls.length < 3 ? '<div class="lboss">' + cvs('data-mob="' + boss + '"', 92, 84) + '</div>' : '') + rolls.map(r => { const it = ITEM[r.id], tag = r.won ? (r.worn ? '已换上' : '进背包了') : r.win >= 0 ? r.rolls[r.win].n + ' 拿走' : '没人要';
     return '<div class="lc q' + it.q + (r.won ? ' won' : '') + '"><div class="lct">' + cvs('data-it="' + r.id + '"', 46) + '<div><b class="q' + it.q + '">' + it.n + '</b><span class="dim">' + SLOT_N[it.slot] + (it.at ? ' · ' + AT_N[it.at] : it.wt ? ' · ' + WT_N[it.wt] : '') + '</span><div class="rws">' + statChips(it) + '</div></div></div><div class="lrs">' +
       r.rolls.map((x, i) => '<span class="lr' + (i === r.win ? ' w' : x.pass ? ' p' : '') + '">' + cvs('data-look="' + x.cls + '|' + x.race + '|' + x.fac + (x.me ? '|me' : '|b' + CH.lv + ':' + x.n) + '" data-bust="1"', 30, 28) + '<b>' + (x.pass ? '让' : x.v) + '</b><i>' + (x.me ? '你' : x.n) + (x.bonus ? ' +' + x.bonus : '') + '</i></span>').join('') +
       /* 你用得上、穿在身上看得见的：牌的右下角站一个「你换上这一件」的样子 */ (canUse(CH.cls, it) && 'weapon head chest hands legs feet'.indexOf(it.slot) >= 0 ? cvs('data-wear="' + r.id + '"', 50, 62, 'lwear') : '') + '</div><div class="ltag ' + (r.won ? 'ok' : 'dim') + '">' + (r.greed ? '没人用得上，都掷 · ' : '') + tag + '</div></div>' }).join('') + '</div>';
@@ -270,7 +270,7 @@ function showResult() {
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; CH.gold += 40; saveGame(); sfx('win');
-  popup(G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div><div style="min-width:560px">' + rows + '</div>' + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+  popup(G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : '<div style="min-width:560px">' + rows + '</div>') + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
 }
 function showWipe() { PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以从这一关重新来，前面打过的不用再打。</div>', [{ t: '再打这一关', big: 1, fn: () => { retryStage(G); G.ev.length = 0; afterStage(); PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开副本', fn: enterCity }], 'lose') }
 function showIdle(r, done) {
@@ -283,14 +283,24 @@ function showIdle(r, done) {
 function dgWhy(id) {      // 能进返回空串，不能进返回一句原因
   const D = DUNGEON[id]; if (CH.lv < D.min) return D.min + ' 级开放';
   if (id === 'ruins' && !(CH.qd.q11 || CH.test)) return '还没找到入口';
+  if (D.raid && raidFrom(CH, id) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
   return '';
 }
 function openDgPick() {
+  const W = DG_LIST.length > 2 ? 186 : 216, H = Math.round(W * 118 / 216);      /* 三张牌以上缩小一点，一屏放得下 */
   const h = '<div class="dgs">' + DG_LIST.map(id => {
     const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
-    return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '"><div class="dgp">' + cvs('data-mob="' + last + '"', 216, 118) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', 50, 42)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.lv + '<small>级</small></i></div>' +
-      '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 电脑补位')) + '</span></button>';
+    return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '" style="width:' + (W + 16) + 'px"><div class="dgp" style="width:' + W + 'px;height:' + H + 'px">' + cvs('data-mob="' + last + '"', W, H) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', 50, 42)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.lv + '<small>级</small></i></div>' +
+      '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? raidTag(id) : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 电脑补位')) + '</span></button>';
   }).join('') + '</div>';
   popup('副本', h, [{ t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
   for (const b of $$('#pbody .dgc')) b.onclick = () => { const id = b.dataset.id, why = dgWhy(id); if (why) { sfx('fail'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return } sfx('click'); saveGame(); enterDungeon(id) };
 }
+/* —— 团本（幽都狱）：选副本牌上的「本周 2/4」、十个人的结算表（两列） —— */
+function raidTag(id) { const all = raidBosses(id), done = raidWeek(CH).done.filter(b => all.indexOf(b) >= 0).length; return '十人 · 本周 ' + done + '/' + all.length }
+function raidResultRows(G) {
+  const P = G.player, t = Math.max(1, G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
+  return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + '" data-bust="1"', 22, 22) + '<span class="nm">' + (u === P ? '你' : u.name) + '</span>' +
+    '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
+}
+

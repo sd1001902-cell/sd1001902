@@ -7,7 +7,7 @@ function hudLayout() {
   HUD.btn = [{ x: mx, y: my, r: 33 }, { x: mx - 80, y: my + 8, r: 25 }, { x: mx - 60, y: my - 58, r: 25 }, { x: mx + 2, y: my - 86, r: 25 }, { x: mx - 138, y: my - 34, r: 23 }, { x: mx - 108, y: my - 104, r: 23 }];
   HUD.cyc = { x: mx - 134, y: my + 28, r: 17 }; HUD.pot = { x: mx - 176, y: my + 22, r: 18 }; HUD.auto = { x: mx - 220, y: my + 22, r: 18 }; HUD.menu = { x: R - 22, y: 22, r: 16 }; HUD.buff = { x: HUD.auto.x, y: HUD.auto.y - 42, r: 16 };
   HUD.map = { x: R - 138, y: 6, w: 96, h: 74 }; HUD.ctx = { x: LW / 2 - 76, y: LH - 92, w: 152, h: 30 }; HUD.joy = { x: SAFE.l + 100, y: LH - 92, r: 46 }; { const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h; HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh } }
-  HUD.frames = []; for (let i = 0; i < 5; i++) HUD.frames.push({ x: SAFE.l + 8, y: 8 + i * 33, w: 132, h: 29 });
+  HUD.frames = []; if (typeof G !== 'undefined' && G && G.party && G.party.length > 5) raidFrameLayout(); else for (let i = 0; i < 5; i++) HUD.frames.push({ x: SAFE.l + 8, y: 8 + i * 33, w: 132, h: 29 });
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath() }
 function txt(c, s, x, y, font, col, al, ol) { c.font = font; c.textAlign = al || 'left'; if (ol) { c.lineWidth = ol; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(s, x, y) } c.fillStyle = col; c.fillText(s, x, y) }
@@ -45,7 +45,7 @@ function drawMap(c, G, m, big, t) {
 /* 副本里的伤害统计：右上角一张小表，点一下换着看（这一关的伤害 / 全程的伤害 / 全程的治疗） */
 function drawMeter(c, G) {
   const R = LW - SAFE.r, w = 148, x = R - w - 8, y0 = 46, mode = HUD.meter || 0, base = HUD.mBase || {}, T = Math.max(1, mode === 0 ? G.t - G.stageT : G.t);
-  const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
+  const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v).filter((r, i) => i < 6 || r.u === G.player), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
   HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
   rr(c, x - 4, y0 - 4, w + 8, h + 4, 4); c.fillStyle = 'rgba(14,13,12,.72)'; c.fill(); c.strokeStyle = '#4a4236'; c.lineWidth = 1; c.stroke();
   txt(c, ['伤害 · 这一关', '伤害 · 全程', '治疗 · 全程'][mode], x, y0 + 8, '600 10px ' + FONT, '#d8b464', 'left', 2); txt(c, '点一下换', x + w, y0 + 8, '9px ' + FONT, 'rgba(200,190,168,.6)', 'right', 2);
@@ -58,6 +58,7 @@ function drawMeter(c, G) {
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   // —— 左上：自己和队友的血条 ——
+  if (G.party.length > 5) drawRaidFrames(c, G); else      /* 团本：十个人两列小格 */
   for (let i = 0; i < G.party.length; i++) {
     const u = G.party[i], f = HUD.frames[i], me = u === P, sel = P.ftarget === u.id, UC = CLS[u.cls];
     rr(c, f.x, f.y, f.w, f.h, 4); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#b89a55' : '#3d3832'; c.stroke();
@@ -151,6 +152,7 @@ function drawHud(c, G) {
       drawIcon(c, SK[id].ic, b.x, b.y, b.r / 13.4, left ? '#ffe9a8' : cd ? '#6a645a' : SK[id].col); txt(c, left ? Math.ceil(left / 60) + ' 分' : SK[id].n, b.x, b.y + 13, '600 8.5px ' + FONT, left ? '#ffe9a8' : '#e6dcc8', 'center', 2.6);
       if (!left && !cd) { c.strokeStyle = 'rgba(255,214,102,' + (.4 + .4 * Math.sin(t * 5)) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, b.r + 3.5, 0, TAU); c.stroke() } }
     let n = 0; for (const k in G.pb) if (G.pb[k] > 0) { const x = b.x - 19 - (n % 3) * 17, y = b.y - 9 + Math.floor(n / 3) * 17; c.beginPath(); c.arc(x, y, 7.5, 0, TAU); c.fillStyle = 'rgba(20,18,16,.8)'; c.fill(); c.strokeStyle = 'rgba(216,180,100,.7)'; c.lineWidth = 1; c.stroke(); drawIcon(c, SK[k].ic, x, y, 7.5 / 13.4, SK[k].col); n++ } }
+  if (G.raid) drawRaidHud(c, G, t);      /* 团本：该你嘲讽了的提示 */
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);
   // —— 提示：大字横幅、小字提示 ——
   if (dg && !G.pull && G.state === 'play' && !G.cleared) { const s = C.role === 'tank' ? '你是坦克：走过去开怪' + (P.sk.indexOf('w_charge') >= 0 ? '，或者按「冲锋」' : '') : '等坦克开怪……先别动手'; txt(c, s, LW / 2, 74, '600 14px ' + FONT, '#e6dcc8', 'center', 3.5) }
@@ -158,3 +160,47 @@ function drawHud(c, G) {
   if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); txt(c, b.s, LW / 2, LH - 100, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
   if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
 }
+/* ================= 团本（幽都狱）的界面：十个人的两列小格、该你嘲讽了 =================
+   一格一个人：头像 + 血条（+ 资源细条），看图不看字。坦克的格子上有「碎骨」层数，被首领打着的有红菱形，被吞了的格子写「吞」。点格子照样是指定治疗目标（70_main.js 按 HUD.frames 对 G.party）。 */
+const RF_W = 76, RF_H = 23, RF_BUST = new Map();
+function raidFrameLayout() { HUD.frames = []; for (let i = 0; i < 10; i++) HUD.frames.push({ x: SAFE.l + 6 + Math.floor(i / 5) * (RF_W + 4), y: 8 + (i % 5) * (RF_H + 3), w: RF_W, h: RF_H }) }
+function raidBust(u) {      // 头像烤成小图存着（按长相），每帧只贴图
+  const L = heroLook(u), k = u.cls + '|' + u.race + '|' + u.fac + '|' + u.name + '|' + u.lv; let cv = RF_BUST.get(k);
+  if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 44; try { paintLook(cv, L, true) } catch (er) { } RF_BUST.set(k, cv); if (RF_BUST.size > 40) RF_BUST.delete(RF_BUST.keys().next().value) } return cv;
+}
+function drawRaidFrames(c, G) {
+  const P = G.player, B = G.boss, R = G.r3 || {}, t = NOW;
+  for (let i = 0; i < G.party.length && i < HUD.frames.length; i++) {
+    const u = G.party[i], f = HUD.frames[i], me = u === P, sel = P.ftarget === u.id, role = roleOf(u), sw = u.swal > 0;
+    rr(c, f.x, f.y, f.w, f.h, 3); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#d8b464' : '#3d3832'; c.stroke();
+    c.fillStyle = ROLE_COL[role] || '#888'; c.fillRect(f.x + 1, f.y + 2, 2.5, f.h - 4);
+    c.save(); c.beginPath(); c.arc(f.x + 14, f.y + f.h / 2, 9.5, 0, TAU); c.fillStyle = '#1c1915'; c.fill(); c.clip(); c.globalAlpha = u.alive ? 1 : .35; c.drawImage(raidBust(u), f.x + 3.5, f.y + f.h / 2 - 10.5, 21, 21); c.restore(); c.globalAlpha = 1;
+    c.strokeStyle = me ? '#ffd766' : 'rgba(90,79,60,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(f.x + 14, f.y + f.h / 2, 9.5, 0, TAU); c.stroke();
+    const bx = f.x + 27, bw = f.w - 31, by = f.y + 5;
+    if (!u.alive) { txt(c, '倒', bx + bw / 2, f.y + 15.5, '600 11px ' + FONT, '#8a4a40', 'center'); continue }
+    const fr = Math.max(0, u.hp / u.hpMax); c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 8); c.fillStyle = fr > .5 ? '#4e9a48' : fr > .25 ? '#c89a30' : '#c0402e'; c.fillRect(bx, by, bw * fr, 8);
+    if (u.shield > 0) { c.fillStyle = 'rgba(255,240,190,.9)'; c.fillRect(bx, by, bw * Math.min(1, u.shield / u.hpMax), 2) }
+    if (u.habs > 0) { c.fillStyle = 'rgba(176,96,224,.85)'; const w2 = bw * Math.min(1, u.habs / u.hpMax); c.fillRect(bx + bw - w2, by, w2, 8); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .8; for (let x = bx + bw - w2; x < bx + bw; x += 4) { c.beginPath(); c.moveTo(x, by + 8); c.lineTo(x + 3, by); c.stroke() } }      // 噬心：紫色斜纹是被吃掉的治疗
+    if (u.resMax) { c.fillStyle = '#0a0a0a'; c.fillRect(bx, by + 10, bw, 2.5); c.fillStyle = CLS[u.cls].res.col; c.fillRect(bx, by + 10, bw * u.res / u.resMax, 2.5) }
+    if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 3, bw * u.cast.t / u.cast.dur, 1.5) }
+    let ix = f.x + f.w - 4; const tag = (s, col, fg) => { c.font = '700 8.5px ' + FONTN; const w = Math.max(9, c.measureText(s).width + 4); c.fillStyle = col; rr(c, ix - w, f.y + f.h - 9.5, w, 9, 2); c.fill(); txt(c, s, ix - w / 2, f.y + f.h - 2.3, '700 8.5px ' + FONTN, fg || '#111', 'center'); ix -= w + 2 };
+    const gb = hasBuff(u, 'gnaw'); if (gb) tag(String(gb.n), gb.n >= 3 ? '#e0503a' : '#e0a050');      // 碎骨层数
+    if (B && B.alive && B.combat && B.target === u.id && !sw) { c.fillStyle = '#e0503a'; c.beginPath(); c.moveTo(ix - 4, f.y + f.h - 10); c.lineTo(ix, f.y + f.h - 5.5); c.lineTo(ix - 4, f.y + f.h - 1); c.lineTo(ix - 8, f.y + f.h - 5.5); c.closePath(); c.fill(); ix -= 11 }
+    if (hasBuff(u, 'dot')) tag('毒', '#b58cf0');
+    if (role === 'heal' && u.ai && u.ai.heal) { c.fillStyle = u.ai.heal === 'tank' ? '#6f8fb8' : '#d8c070'; c.beginPath(); c.arc(f.x + 22, f.y + 4.5, 3, 0, TAU); c.fill() }      // 治疗分工：蓝点管坦克、金点管全团
+    if (sw) { c.fillStyle = 'rgba(120,20,10,.72)'; c.fillRect(bx, by - 1, bw, 13); txt(c, '吞 ' + Math.ceil(u.swal), bx + bw / 2, by + 9.5, '700 10px ' + FONT, '#ffd0b0', 'center', 2) }
+    const mk = (R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id === u.id); if (mk) { c.strokeStyle = 'rgba(255,214,102,' + (.6 + .4 * Math.sin(t * 9)) + ')'; c.lineWidth = 2; rr(c, f.x - 1, f.y - 1, f.w + 2, f.h + 2, 4); c.stroke() }
+  }
+}
+/* 该你嘲讽了：嘲讽键套一圈闪的金环，上面写「嘲讽！」（跟打断的提示一个样子） */
+function drawRaidHud(c, G, t) {
+  const R = G.r3, P = G.player, B = G.boss; if (!R) return;
+  if (B && B.alive && B.combat && !B.bc) {      // 首领血条底下一行：飞着、饿疯了、肚子里有人（首领飞上墙时镜头里看不见它）
+    const s = B.fly ? (B.fly.land ? '要落下来了！' : '腾空 · 打不到 · 先打小怪 ' + Math.max(0, Math.ceil(B.fly.t))) : R.swal && R.swal.s === B.id ? '肚子里：' + (G.byId[R.swal.id] === P ? '你' : (G.byId[R.swal.id] || {}).name || '') + ' ' + Math.ceil(R.swal.t) : R.hunger && R.hunger.s === B.id ? '饥饿 · 全团越来越疼' : '';
+    if (s) txt(c, s, LW / 2, 40, '700 12px ' + FONT, B.fly ? '#9fd8ff' : '#ff9a80', 'center', 3);
+  }
+  if (!P.alive || !R.tauntMe) return;
+  const i = G.bar.findIndex(id => id === 'w_taunt' || id === 'pl_taunt'); if (i < 0 || !HUD.btn[i]) return; const b = HUD.btn[i], pu = .5 + .5 * Math.sin(t * 12);
+  c.beginPath(); c.arc(b.x, b.y, b.r + 6 + pu * 5, 0, TAU); c.strokeStyle = 'rgba(255,215,102,' + (.6 + pu * .4) + ')'; c.lineWidth = 3.5; c.stroke(); txt(c, '嘲讽！', b.x, b.y - b.r - 11, '700 13px ' + FONT, '#ffd766', 'center', 3);
+}
+
