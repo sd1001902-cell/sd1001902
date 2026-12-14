@@ -67,7 +67,19 @@ const INTR_SK = { warrior: 'w_bash', paladin: 'pl_hammer', mage: 'm_counter', hu
 const BOT_NAME = { warrior: '铁砧', priest: '白芷', mage: '灰袍', hunter: '长耳', rogue: '夜枭' };
 /* 阵营和种族（原创世界观：一颗星坠落碎在大陆各处，碎片叫「星骸」。封星要把它封掉，逐星要把它拿来用） */
 const FAC = {
-  seal: { n: '封星', city: '钟塔城', d: '星骸害人，见一块封一块。人类、矮人，还有被星骸害死又醒过来的亡灵。', races: ['human', 'dwarf', 'undead'], col: '#4a6fa8', col2: '#d8c070' },
-  star: { n: '逐星', city: '星火营', d: '星骸是力量，谁拿到算谁的。兽人、精灵、半巨人。', races: ['orc', 'elf', 'giant'], col: '#a8442e', col2: '#58b8a8' },
+  seal: { n: '西陆 · 封星', city: '钟塔城', side: 'w', d: '西边的骑士、矮人工匠和林子里的精灵。星骸害人，见一块封一块。', races: ['human', 'dwarf', 'elf'], col: '#4a6fa8', col2: '#d8c070' },
+  star: { n: '东土 · 逐星', city: '扶桑营', side: 'e', d: '东边山海之间的中原人、逐日的夸父、青丘的狐裔。星骸是天降的灵物，该请回来用。', races: ['zhong', 'kuafu', 'qingqiu'], col: '#a8442e', col2: '#58b8a8' },
 };
-const RACE = { human: { n: '人类' }, dwarf: { n: '矮人' }, undead: { n: '亡灵' }, orc: { n: '兽人' }, elf: { n: '精灵' }, giant: { n: '半巨人' } };
+/* 种族特色：每族一条。pw/sta 是强度、耐力的倍率；arm、crit 是百分点；spd 移动；regen 资源回复（怒气是涨得快）；moveCd 位移技能冷却缩短的比例 */
+const RACE = {
+  human: { n: '人类', trait: '样样都行', td: '强度 +2%，耐力 +2%', pw: .02, sta: .02 },
+  dwarf: { n: '矮人', trait: '石肤', td: '护甲 +5%，生命 +5%', arm: 5, sta: .05 },
+  elf: { n: '精灵', trait: '鹰眼', td: '暴击 +3%，移动 +3%', crit: 3, spd: .03 },
+  zhong: { n: '中原人', trait: '养气', td: '法力、能量、专注回得快 10%，怒气涨得快 10%', regen: .1 },
+  kuafu: { n: '夸父', trait: '逐日', td: '生命 +10%，移动 +3%', sta: .1, spd: .03 },
+  qingqiu: { n: '青丘', trait: '狐步', td: '移动 +6%，位移技能冷却 −15%', spd: .06, moveCd: .15 },
+};
+const MOVE_SK = { w_charge: 1, m_blink: 1, h_roll: 1, r_step: 1 };
+/* 东方的职业名（打法一样，名字和行头不同） */
+const CLS_E = { warrior: '甲士', paladin: '祝卫', hunter: '射师', rogue: '游侠', priest: '巫祝', mage: '方士' };
+function clsN(k, fac) { return fac === 'star' ? CLS_E[k] : CLS[k].n }

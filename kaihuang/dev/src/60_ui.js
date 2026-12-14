@@ -9,14 +9,14 @@ const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function flushLights(c) { c.globalCompositeOperation = 'lighter'; for (const l of LIGHTS) { c.globalAlpha = Math.min(1, l.a); c.drawImage(GLOW[l.c] || GLOW.white, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0 }
 /* 立绘：不带 bust 是全身（种族的高矮看得出来），bust 是半身 */
 function paintLook(cv, L, bust, a, glow) {
-  const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); LIGHTS.length = 0;
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, B = L.B, top = FIG.top(L); c.clearRect(0, 0, W, H);
   if (glow) { const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H) }
-  if (bust) {      // 头像：按头的大小取景（帽子、角、羽毛各留各的地方），站直了画，不然猫着腰的刺客脸掉到框外
-    const top = L.hat === 'wizard' ? 17.5 : L.feather ? 12.5 : L.horns ? 10 : L.ears ? 8 : 6.5, hs = L.hs || 1, u = Math.min(W / 30, H / (top + 9.5)), S = u / hs, hy = (H - (top + 9.5) * u) / 2 + top * u;
-    if (L.crouch || L.hunch) L = Object.assign({}, L, { crouch: 0, hunch: 0 }); drawHuman(c, W / 2, hy + 60.6 * S, L, { a: a === undefined ? PI / 2 - .35 : a, walk: 0, mv: 0, t: 1.2, s: S / L.s })
+  if (bust) {      // 头像：头顶的东西（尖帽、盔缨、狐耳）留出来，往下到肩
+    const u = Math.min(W / (B.hd * 3.3), H / (top + B.hd * 1.5)), hy = (H - (top + B.hd * 1.5) * u) / 2 + top * u;
+    FIG.draw(c, W / 2 - B.hd * .12 * u, hy + (B.leg + B.torso + B.hd * .76) * u, L, { t: 1.2, s: u, dir: 1, noShadow: 1 });
+  } else {         // 全身：所有种族用同一个比例，夸父就是比矮人高一大截
+    const u = Math.min(H * .88 / (L.cls === 'plain' ? 76 : 88), W / 46); FIG.draw(c, W / 2 - 2 * u, H * .94, L, { t: 1.2, s: u, dir: 1 });
   }
-  else { const k = H * .0104 / Math.pow(Math.max(L.s, .9), .85); c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(W / 2, H * .925, 15 * k * L.s, 5 * k * L.s, 0, 0, TAU); c.fill(); drawHuman(c, W / 2, H * .92, L, { a: a === undefined ? PI / 2 - .45 : a, walk: 0, mv: 0, t: 1.2, s: k }) }
-  flushLights(c);
 }
 function paintPortrait(cv, L) { paintLook(cv, L, false, undefined, true) }
 /* 怪的画像 */
@@ -27,7 +27,7 @@ function paintMob(cv, id) {
   if (k === 'beast') drawBeast(c, W * .47, H * .84, art[1], { s: Math.min(W / 60, H / 46), a: .42, t: 1, walk: .6, mv: 0 });
   else if (k === 'shard') drawShard(c, W / 2, H * .86, { s: Math.min(W / 46, H / 50), t: 1, idx: 1 });
   else if (k === 'golem') drawGolem(c, W / 2, H * .94, { s: H * .9 / 165, a: PI / 2 - .3, t: 1, act: '', at: 9 });
-  else drawHuman(c, W / 2, H * .9, LOOK[art[1]], { s: H * .84 / 78 / LOOK[art[1]].s, a: PI / 2 - .4, walk: 0, mv: 0, t: 1 });
+  else { const L = LOOK[art[1]], u = Math.min(H * .8 / (FIG.height(L.B) + FIG.top(L) - L.B.hd), W / 44); FIG.draw(c, W / 2 - 2 * u, H * .88, L, { t: 1, s: u, dir: 1, noShadow: 1 }) }
   flushLights(c);
 }
 /* 装备图标：按部位画个记号，颜色跟品质走 */
@@ -107,23 +107,30 @@ function buildTitle() {
   const box = $('#slots'); box.innerHTML = ''; if (SEL >= SAVE.chars.length) SEL = Math.max(0, SAVE.chars.length - 1); DEL_ARM = 0;
   for (let i = 0; i < CHAR_MAX; i++) {
     const ch = SAVE.chars[i], d = document.createElement('button');
-    if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + CLS[ch.cls].n + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + (ch.test ? ' · 试玩' : '') + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
+    if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + (ch.test ? ' · 试玩' : '') + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
     else { d.className = 'card empty'; d.innerHTML = '<i>+</i>新建角色'; d.onclick = () => { sndInit(); sfx('click'); openCreate() } }
-    box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), mkLook(ch.cls, ch.race, ch.fac));
+    box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
   }
   const ch = SAVE.chars[SEL]; $('#tgo').disabled = !ch; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删掉这个角色';
   $('#tnote').innerHTML = ch ? '存档在这台设备的浏览器里。最多 ' + CHAR_MAX + ' 个角色。' : '先建一个角色。想直接看副本，建角色时勾上「直接 10 级试玩」。';
 }
 const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜刃', '乌云', '赤焰', '寒川', '灰羽', '石心', '长风', '夜雨', '星野', '荒牙', '木槿', '断河', '云起', '孤山'];
 function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; $('#ctest').checked = false; buildCreate(); uiShow('create') }
+/* 建角色右边那张：现在的样子站前面，后面站着以后穿上精良装、高阶装的样子 */
+function paintCreate(cv) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, u = H * .8 / 86; c.clearRect(0, 0, W, H);
+  const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (const [t, x, y, k] of [[1, .8, .43, .5], [2, .8, .9, .5], [0, .34, .93, 1]]) FIG.draw(c, W * x, H * y, mkLook(NEW.cls, NEW.race, NEW.fac, t), { t: 1.2, s: u * k, dir: 1 });
+  c.textAlign = 'center'; c.font = '600 ' + Math.round(H * .04) + 'px ' + FONT; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; for (const [s2, y, col] of [['精良', .49, 'rgba(232,216,172,.95)'], ['高阶', .965, '#ffd766']]) { c.strokeText(s2, W * .8, H * y); c.fillStyle = col; c.fillText(s2, W * .8, H * y) }
+}
 function buildCreate() {
   const F = FAC[NEW.fac]; if (F.races.indexOf(NEW.race) < 0) NEW.race = F.races[0];
   $('#cfac').innerHTML = Object.keys(FAC).map(k => '<button class="opt fc' + (k === NEW.fac ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-city="' + k + '"', 150, 54) + '<b style="color:' + FAC[k].col2 + '">' + FAC[k].n + '<small>' + FAC[k].city + '</small></b><span>' + FAC[k].d + '</span></button>').join('');
-  $('#crace').innerHTML = F.races.map(k => '<button class="opt pc' + (k === NEW.race ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="plain|' + k + '|' + NEW.fac + '" data-bust="1"', 70, 52) + '<b>' + RACE[k].n + '</b></button>').join('');
-  $('#ccls').innerHTML = CLS_LIST.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="' + k + '|' + NEW.race + '|' + NEW.fac + '"', 50, 76) + '<b>' + CLS[k].n + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
+  $('#crace').innerHTML = F.races.map(k => '<button class="opt pc' + (k === NEW.race ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="plain|' + k + '|' + NEW.fac + '"', 64, 62) + '<b>' + RACE[k].n + '</b><i class="trait">' + RACE[k].trait + '</i></button>').join('');
+  $('#ccls').innerHTML = CLS_LIST.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="' + k + '|' + NEW.race + '|' + NEW.fac + '"', 50, 62) + '<b>' + clsN(k, NEW.fac) + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
   for (const [id, key] of [['#cfac', 'fac'], ['#crace', 'race'], ['#ccls', 'cls']]) for (const b of $$(id + ' .opt')) b.onclick = () => { sfx('click'); NEW[key] = b.dataset.k; buildCreate() };
-  const C = CLS[NEW.cls]; paintPortrait($('#cport'), mkLook(NEW.cls, NEW.race, NEW.fac));
-  $('#cinfo').innerHTML = '<div class="cnm"><b>' + RACE[NEW.race].n + C.n + '</b><span>' + AT_N[C.at] + ' · ' + WT_N[C.wt] + '</span></div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
+  const C = CLS[NEW.cls]; paintCreate($('#cport'));
+  $('#cinfo').innerHTML = '<div class="cnm"><b>' + RACE[NEW.race].n + clsN(NEW.cls, NEW.fac) + '</b><span>' + AT_N[C.at] + ' · ' + C.roleN + '</span></div><div class="ctr"><b>' + RACE[NEW.race].trait + '</b>' + RACE[NEW.race].td + '</div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
   paintIcons($('#s-create'));
 }
 /* —— 主城 —— */
@@ -133,7 +140,7 @@ const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal'
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
   const F = FAC[CH.fac], S = CITY_SPOT[CH.fac], cap = CH.lv >= LV_CAP;
-  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + CLS[CH.cls].n + '</span>' + (cap ? '<span class="dim">已满级（这一版到 10 级）</span>' : '<span class="xp"><i style="width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i></span><span class="dim">' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n + ' · ' + F.city + '</span>';
+  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级（这一版到 10 级）</span>' : '<span class="xp"><i style="width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i></span><span class="dim">' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n + ' · ' + F.city + '</span>';
   const pos = (id, p) => { const e = $(id); e.style.left = (p[0] * 100) + '%'; e.style.top = (p[1] * 100) + '%' };
   pos('#sp-gate', S.gate); pos('#sp-dg', S.dg); pos('#sp-shop', S.shop);
   $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>陨星荒原 · 1–10 级</small></span>';
@@ -157,7 +164,7 @@ function buildMenu() {
   const B = $('#mbody'), C = CLS[CH.cls], st = charStats(CH), up = CH.bag.some(id => isUp(CH, id)); let h = '';
   if (MENU_TAB === 'char') {
     const cap = CH.lv >= LV_CAP, thin = CH.day.k === dayKey(Date.now()) ? CH.day.xp : 0, eq = s => { const id = CH.eq[s], it = ITEM[id]; return '<button class="eq' + (ITEM_SEL === 'e:' + s ? ' on' : '') + (it ? '' : ' e') + '" data-s="' + s + '"' + (it ? ' style="border-color:' + QCOL[it.q] + '88"' : '') + '>' + (it ? cvs('data-it="' + id + '"', 30) + '<span class="q' + it.q + '">' + it.n + '</span>' : '<i>' + SLOT_N[s] + '</i>') + '</button>' };
-    h = '<div class="doll"><div class="eqc">' + ['head', 'chest', 'hands', 'legs'].map(eq).join('') + '</div><div class="stage"><canvas id="mport" width="320" height="480"></canvas><div class="plate"><b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + C.n + '</span></div></div><div class="eqc">' + ['weapon', 'feet', 'ring', 'trinket'].map(eq).join('') + '</div>' +
+    h = '<div class="doll"><div class="eqc">' + ['head', 'chest', 'hands', 'legs'].map(eq).join('') + '</div><div class="stage"><canvas id="mport" width="320" height="480"></canvas><div class="plate"><b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span></div></div><div class="eqc">' + ['weapon', 'feet', 'ring', 'trinket'].map(eq).join('') + '</div>' +
       '<div class="tiles">' + tile('hp', '生命', num(st.hpMax)) + tile('pow', '强度', st.power + '%') + tile('arm', '护甲', Math.round(st.armor * 100) + '%') + tile('crit', '暴击', (st.crit * 100).toFixed(1) + '%') + tile('il', '装等', st.il) + tile('gold', '金币', num(CH.gold)) + tile('xp', '经验', cap ? '满级' : Math.floor(CH.xp / xpNeed(CH.lv) * 100) + '%') + tile('day', '今日打怪经验', Math.floor(Math.min(1, thin / DAY_XP) * 100) + '%', thin >= DAY_XP ? 'bad' : '') + '</div></div>' +
       '<div id="idet"><div class="tx">' + (ITEM_SEL && ITEM_SEL[0] === 'e' && ITEM[CH.eq[ITEM_SEL.slice(2)]] ? itDesc(ITEM[CH.eq[ITEM_SEL.slice(2)]]) : '<span class="dim">点一件装备看属性。强度管伤害和治疗，护甲只减物理伤害。打怪每天有 ' + num(DAY_XP) + ' 点足额经验，超过只给一成；任务经验不限。</span>') + '</div></div>';
   } else if (MENU_TAB === 'bag') {
@@ -185,7 +192,7 @@ function buildMenu() {
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="sswitch">换角色</button>') + '</div>' +
       '<div class="dim" style="line-height:1.6">存档在这台设备的浏览器里，自动存。清浏览器数据会丢档。<br>右下角的「自动」是自动战斗的开关：开着的时候电脑替你出手，动摇杆随时接手。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
-  B.innerHTML = h; paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) paintLook(P0, mkLook(CH.cls, CH.race, CH.fac), false);
+  B.innerHTML = h; paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) paintLook(P0, heroLook(CH), false);
   for (const b of B.querySelectorAll('.eq')) b.onclick = () => { sfx('click'); ITEM_SEL = 'e:' + b.dataset.s; buildMenu() };
   for (const b of B.querySelectorAll('.it[data-i]')) b.onclick = () => { sfx('click'); ITEM_SEL = 'b:' + b.dataset.i; buildMenu() };
   for (const b of B.querySelectorAll('.skb')) b.onclick = () => { sfx('click'); SK_SEL = +b.dataset.i; buildMenu() };
@@ -269,7 +276,7 @@ function showRoll(boss, done) {
 }
 function showResult() {
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
-  const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + CLS[u.cls].n + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
+  const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = CH.q.q12 && CH.q.q12.n >= 1; CH.gold += 40; saveGame(); sfx('win');
   popup('星陨遗迹 · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div><div style="min-width:560px">' + rows + '</div>' + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon() }], 'win');
 }

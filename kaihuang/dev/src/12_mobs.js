@@ -42,7 +42,7 @@ const ZONE = {
 };
 const NPC = {
   seal: [{ id: 'cap', n: '队长 海因', look: 'warrior', race: 'human', dx: 0, dy: -40 }, { id: 'shop', n: '军需官 朵拉', look: 'priest', race: 'dwarf', dx: -90, dy: 20 }, { id: 'scout', n: '斥候 老乔', look: 'hunter', race: 'human', dx: 90, dy: 25 }],
-  star: [{ id: 'cap', n: '头领 格萝卡', look: 'warrior', race: 'orc', dx: 0, dy: -40 }, { id: 'shop', n: '货郎 细枝', look: 'mage', race: 'elf', dx: -90, dy: 20 }, { id: 'scout', n: '猎手 石肩', look: 'hunter', race: 'giant', dx: 90, dy: 25 }],
+  star: [{ id: 'cap', n: '校尉 姜离', look: 'warrior', race: 'zhong', dx: 0, dy: -40 }, { id: 'shop', n: '货郎 细枝', look: 'mage', race: 'qingqiu', dx: -90, dy: 20 }, { id: 'scout', n: '猎手 石肩', look: 'hunter', race: 'kuafu', dx: 90, dy: 25 }],
 };
 /* 任务。obj：kill 杀够数（mobs 里任一种都算）/ collect 怪身上掉 / relic 地上捡 / elite 杀精英 / talk 对话 / reach 走到地方 / boss 打掉副本首领
    rew：经验、金币、装备（部位 + 绿装的档；q5 是按职业发的蓝武器）。两个阵营任务一样，说法不同：s 是封星的话，t 是逐星的话 */

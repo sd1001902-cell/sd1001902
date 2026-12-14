@@ -1,6 +1,6 @@
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
-const SAVE_KEY = 'kh_save_v1', BAG_MAX = 24, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
+const SAVE_KEY = 'kh_save_v2', BAG_MAX = 24, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
 const DAY_XP = 12000;                 // 每天打怪能拿的足额经验；超过以后只给一成（任务经验不算在里面）
 const IDLE_PER_H = 4, IDLE_MAX_H = 12;      // 离线挂机：每小时顶 4 只同级怪，最多攒 12 小时
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
@@ -15,7 +15,7 @@ function newChar(fac, race, cls, name) {
 }
 /* 试玩角色：直接 10 级、一身绿装、天赋点没用，能马上进副本 */
 function testChar(fac, race, cls) {
-  const ch = newChar(fac, race, cls, '试玩' + CLS[cls].n); ch.lv = 10; ch.gold = 200; ch.pot = 10; ch.test = 1;
+  const ch = newChar(fac, race, cls, '试玩' + clsN(cls, fac)); ch.lv = 10; ch.gold = 200; ch.pot = 10; ch.test = 1;
   for (const s of SLOTS) ch.eq[s] = s === 'trinket' ? 'g_trk_2' : greenFor(cls, s, 4);
   for (const Q of QUEST) if (Q.id !== 'q12') ch.qd[Q.id] = 1;
   return ch;
@@ -25,14 +25,19 @@ function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (tree === u
 function charStats(ch) {
   const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0;
   for (const s of SLOTS) { const it = ITEM[ch.eq[s]]; if (!it) continue; pw += it.pow; sta += it.sta; arm += it.arm; crit += it.crit; il += it.il; if (s === 'chest') tier = it.q >= 2 ? 5 : (it.tier || 0) }
-  const o = { cls: ch.cls, name: ch.name, lv: ch.lv, race: ch.race, fac: ch.fac, mods: {}, flags: {}, thrK: 0, spdK: 0, regenK: 0, rageK: 0, pot: ch.pot, gear: { tier, wq: ITEM[ch.eq.weapon] ? ITEM[ch.eq.weapon].q : 0, head: !!ch.eq.head } };
+  /* 外观档次：看头、胸、武器三件。两件蓝装以上 = 高阶；一件蓝装或胸甲是三档以上的绿装 = 精良；其余普通 */
+  let blue = 0; for (const k of ['head', 'chest', 'weapon']) { const it = ITEM[ch.eq[k]]; if (it && it.q >= 2) blue++ }
+  const lookT = blue >= 2 ? 2 : blue >= 1 || tier >= 3 ? 1 : 0, R = RACE[ch.race] || {};
+  const o = { cls: ch.cls, name: ch.name, lv: ch.lv, race: ch.race, fac: ch.fac, mods: {}, flags: {}, thrK: 0, spdK: R.spd || 0, regenK: R.regen || 0, rageK: R.regen || 0, pot: ch.pot, gear: { tier, look: lookT, wq: ITEM[ch.eq.weapon] ? ITEM[ch.eq.weapon].q : 0, head: !!ch.eq.head } };
+  pw = pw * (1 + (R.pw || 0)); sta = sta * (1 + (R.sta || 0)); arm += R.arm || 0; crit += R.crit || 0;
+  if (R.moveCd) for (const id of C.sk) if (MOVE_SK[id]) (o.mods[id] || (o.mods[id] = {})).cd = -SK[id].cd * R.moveCd;
   for (const id in ch.tal) {
     const t = TAL[id], n = ch.tal[id]; if (!t || !n) continue;
     if (t.stat === 'arm') arm += t.v * n * 100; else if (t.stat === 'crit') crit += t.v * n * 100; else if (t.stat) o[t.stat + 'K'] += t.v * n;
     if (t.flag) o.flags[t.flag] = 1;
     if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
   }
-  o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
+  pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
   o.sk = ch.bar.map(id => SK[id].lv <= ch.lv ? id : '');
   return o;
 }
