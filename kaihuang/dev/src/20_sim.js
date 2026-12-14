@@ -136,6 +136,7 @@ function kill(G, u, src) {
     const D = u.def; if (D.burst) addZone(G, { kind: 'circle', x: u.x, y: u.y, r: D.burst.r, t: D.burst.delay, dmg: D.burst.dmg * u.pow, s: 0, n: '碎裂' });
     ev(G, { k: 'kill', mob: u.mob, lv: u.lv, elite: u.elite, boss: D.boss ? 1 : 0, x: u.x, y: u.y, sum: u.sumBy ? 1 : 0 });
     if (D.orb || D.twin) mech2Kill(G, u, src);
+    if (G.kind === 'field') fieldKill(G, u, src);      /* 野外打倒怪：刺客「趁势」回血（文件末尾） */
     if (D.boss) for (const a of G.units) if (a.team === 1 && a.alive && a.sumBy === u.id) kill(G, a, null);
     if (u.spawnI >= 0) G.respawn.push({ i: u.spawnI, t: u.elite ? 150 : 45 });
   } else {
@@ -1303,4 +1304,12 @@ function mech3Duty(G, u) {
     }
   }
   return 0;
+}
+/* ---------- 野外：刺客「趁势」（等级开到 30 那一块加的，2026-12-15） ----------
+   刺客单刷死得比别的职业多（模拟 10→20 级死 8 次，别的 1–3 次）：怪一直正对着你，「背袭」「背刺必暴」用不上，野外打得最慢；
+   又是皮甲近战、没有自疗和宠物，打一只怪掉的血是战士、猎人、法师的两倍，接连撞上两三只就倒。
+   办法只动野外：刺客在野外每打倒一只怪（毒、毒雾打死的也算）回一成二的血。副本、竞技场不受影响。 */
+const ROGUE_KILL_HEAL = .12;
+function fieldKill(G, u, src) {
+  if (src && src.team === 0 && src.alive && src.cls === 'rogue' && !u.sumBy) healU(G, null, src, src.hpMax * ROGUE_KILL_HEAL, 1);
 }

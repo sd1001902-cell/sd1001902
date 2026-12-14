@@ -77,6 +77,8 @@ ZONES.marsh = {
   relics: [[-1010, 150], [-790, -110], [-1080, -60], [-700, 110], [-900, 250], [-960, -220], [-620, -30], [-1150, 40]],      // 白鹿坡上的灵芝
   relicSpr: 'herb', pick: ['fuzhu', 'chiru', 'changshe'],
 };
+/* 古祭坛就是凶水泽的门（照荒原「遗迹的门」）：走到跟前出「进入 凶水泽」（75_zone2.js 的 fieldGate）。大地图上门和祭坛写成一个名字 */
+Object.assign(ZONES.marsh, { gate: [20, -1110], dg: 'xiong', gateN: '古祭坛 · 凶水泽', doorN: '古祭坛', spotN: {} });
 /* 营地的人（zone 说明在哪张图；id 跟第一张的不能重） */
 NPC.seal.push({ id: 'cap2', zone: 'marsh', n: '哨长 贝恩', look: 'paladin', race: 'human', dx: 0, dy: -40 }, { id: 'shop2', zone: 'marsh', shop: 1, n: '药师 薇尔', look: 'priest', race: 'elf', dx: -90, dy: 20 }, { id: 'scout2', zone: 'marsh', n: '向导 铜须', look: 'hunter', race: 'dwarf', dx: 90, dy: 25 });
 NPC.star.push({ id: 'cap2', zone: 'marsh', n: '泽尉 屈衡', look: 'warrior', race: 'zhong', dx: 0, dy: -40 }, { id: 'shop2', zone: 'marsh', shop: 1, n: '渔娘 阿蘅', look: 'priest', race: 'qingqiu', dx: -90, dy: 20 }, { id: 'scout2', zone: 'marsh', n: '寻踪 大岳', look: 'hunter', race: 'kuafu', dx: 90, dy: 25 });
@@ -99,7 +101,7 @@ NPC.star.push({ id: 'cap2', zone: 'marsh', n: '泽尉 屈衡', look: 'warrior', 
   addItem({ id: 'b_zhenyuan', n: '镇渊的龙珠', slot: 'trinket', q: 2, il: 20, crit: 3.8, d: '离了水还是湿的。' });
   for (const [wt, n] of [['staff', '白蓑角杖'], ['bow', '白蓑筋弓'], ['dagger', '白蓑双角'], ['sword', '白蓑角刃'], ['mace', '白蓑角槌']]) addItem({ id: 'b_m9_' + wt, n, slot: 'weapon', wt, q: 2, il: 16 });
 }
-const TIER_MAX = 9;      // 绿装最高到第几档
+let TIER_MAX = 9;      // 绿装最高到第几档（幽都山 14_zone3.js 改成 14）
 
 /* —— 青岚泽的任务（13 个）。写法跟第一张图一样；奖励里 bw 是按职业发的蓝武器（前缀） —— */
 QUEST.push(
@@ -116,4 +118,5 @@ QUEST.push(
   { id: 'm11', zone: 'marsh', n: '蛇谷', npc: 'cap2', lv: 17, pre: 'm10', obj: { k: 'kill', mobs: ['changshe', 'feiyi', 'xuanshe', 'yu'], n: 14, at: 'snake' }, rew: { xp: 8500, gold: 180, slot: 'chest', t: 8 }, s: '东北的山谷里盘满了蛇。蜮含着沙子读条，打断它；肥遗死了会留一团火，别踩。清掉十四条。', t: '东北的山谷里盘满了蛇，挡着去祭坛的路。蜮含着沙子读条，打断它；肥遗死了会留一团火，别踩。清掉十四条。' },
   { id: 'm12', zone: 'marsh', n: '镇渊', npc: 'scout2', lv: 18, pre: 'm11', obj: { k: 'elite', mob: 'zhenyuan', at: 'zhenyuan' }, rew: { xp: 9500, gold: 220, trk: 'g_trk_4' }, s: '湾子最里头沉着一只龙龟，老人叫它镇渊。它脚下冒泉眼，一次两个，还会唤小鱼来帮忙。', t: '湾子最里头沉着一只龙龟，老人叫它镇渊。它脚下冒泉眼，一次两个，还会唤小鱼来帮忙。' },
   { id: 'm13', zone: 'marsh', n: '古祭坛', npc: 'cap2', lv: 18, pre: 'm11', obj: { k: 'reach', at: 'altar', spr: 'altar', txt: '找到北边的古祭坛', done: '找到了古祭坛　回去告诉营地' }, rew: { xp: 8000, gold: 150, slot: 'head', t: 9 }, s: '碎星骸都是往北漂的。泽的最北边据说有一座老祭坛，去看看它们是不是都聚到那儿了。', t: '碎星骸都是往北漂的。泽的最北边据说有一座老祭坛，去看看它们是不是都聚到那儿了。' },
+  { id: 'm14', zone: 'marsh', n: '九婴', npc: 'cap2', lv: 20, pre: 'm13', obj: { k: 'boss', mob: 'jiuying', at: 'gate' }, rew: { xp: 12000, gold: 320, slot: 'chest', t: 10 }, s: '祭坛底下是一片凶水，碎星骸全沉在那儿，养出了一只九个头的九婴。一个人打不过，五个人一起从祭坛下去，把它打倒。', t: '祭坛底下是一片凶水，最大的几块星骸都沉在那儿，被一只九个头的九婴守着。五个人一起从祭坛下去，把它打倒，星骸就是咱们的。' },
 );
