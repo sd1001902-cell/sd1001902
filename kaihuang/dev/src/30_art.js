@@ -15,48 +15,64 @@ function limb(c, x1, y1, x2, y2, w1, w2, col, hi) {
 function seg(c, p, q, w, col) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke() }
 /* —— 六个职业、几种敌人的长相 —— */
 const SKIN = pal('#b08a70', .62, 1.2), STEEL = pal('#6f7882', .55, 1.5), WOOD = pal('#4a3828', .6, 1.4), BRASS = pal('#a68639', .6, 1.35);
+const BONE = pal('#d8d0b8', .6, 1.15), FUR = pal('#6a5238', .58, 1.35);
+/* 六个职业一眼要分得开：
+   战士——深色重甲、带角的盔、带刺的肩甲、大盾；圣骑士——不戴盔、金发箍、象牙白的甲、白披风、战锤和圆盾；
+   猎人——插翎毛的帽子、皮毛披肩、绿斗篷、长弓；刺客——兜帽蒙面、红围巾拖在身后、压低身子、双匕；
+   牧师——白兜帽、金色圣带、太阳杖；法师——宽檐尖帽、深蓝长袍、水晶杖。 */
 const LOOK = {
-  warrior: { s: 1.02, sh: 8.3, ch: 5.4, wa: 6.3, hip: 5.8, seed: 1, body: pal('#68717b', .55, 1.45), arm: pal('#5f6872', .55, 1.45), fore: pal('#6f7882', .55, 1.5), leg: pal('#4a4f58', .6, 1.4), boot: pal('#33363c'), belt: '#2a211a', tab: pal('#6e2a22', .6, 1.3),
-    cape: pal('#5a211b', .55, 1.3), capeLen: 15, helm: 1, shell: pal('#757e89', .55, 1.5), faceCol: SKIN.b, fac: 1, crest: pal('#8e2f25', .6, 1.3), pauldron: 1, rh: 'sword', lh: 'shield', shield: pal('#2f3b4c', .6, 1.4), glove: '#565e68' },
-  priest: { s: .97, sh: 6.8, ch: 4.5, wa: 5.3, hip: 5.4, seed: 2, body: pal('#aaa18c', .6, 1.22), arm: pal('#a39a85', .6, 1.22), fore: pal('#aaa18c', .6, 1.22), leg: pal('#4a463c'), boot: pal('#3a342a'), belt: '#8f7434', robe: 1, cloth: pal('#a39a85', .6, 1.22), trim: '#b3913f',
-    cowl: 1, hood: pal('#b5ac97', .6, 1.2), shell: pal('#b5ac97', .6, 1.2), faceCol: SKIN.b, hoodShade: 1, rh: 'staff', staffHead: 'sun', glove: SKIN.b },
-  mage: { s: 1, sh: 6.9, ch: 4.5, wa: 5.3, hip: 5.4, seed: 3, body: pal('#343a60', .55, 1.5), arm: pal('#2f3558', .55, 1.5), fore: pal('#343a60', .55, 1.5), leg: pal('#22253a'), boot: pal('#1e1c20'), belt: '#7a6a4a', robe: 1, cloth: pal('#2f3558', .55, 1.5), trim: '#8f86c8',
-    mantle: pal('#4b5180', .6, 1.4), shell: pal('#6a655e', .6, 1.3), faceCol: SKIN.b, rh: 'staff', staffHead: 'gem', glove: SKIN.b },
-  hunter: { s: 1, sh: 7.4, ch: 4.8, wa: 5.6, hip: 5.4, seed: 4, body: pal('#5a5238', .58, 1.38), arm: pal('#4f4832', .58, 1.38), fore: pal('#3d3626', .6, 1.4), leg: pal('#3e3a2c', .6, 1.35), boot: pal('#2c261c'), belt: '#231c14', strap: '#2a2218',
-    cape: pal('#313d2a', .55, 1.35), capeLen: 20, cowl: 1, hood: pal('#37442f', .55, 1.35), shell: pal('#37442f', .55, 1.35), faceCol: SKIN.b, hoodShade: 1, lh: 'bow', quiver: 1, glove: '#3d3626' },
-  rogue: { s: .98, sh: 7.1, ch: 4.5, wa: 5.3, hip: 5.2, seed: 5, body: pal('#302e35', .55, 1.55), arm: pal('#2a282e', .55, 1.55), fore: pal('#3a3740', .55, 1.5), leg: pal('#26242a', .6, 1.5), boot: pal('#1a191c'), belt: '#5a2028', strap: '#4a1c22',
-    cape: pal('#211f25', .6, 1.5), capeLen: 30, cowl: 1, hood: pal('#28262c', .6, 1.55), shell: pal('#28262c', .6, 1.55), faceCol: SKIN.b, hoodShade: 1, mask: '#5c212b', rh: 'dagger', lh: 'dagger', glove: '#2a282e' },
-  paladin: { s: 1.02, sh: 8.2, ch: 5.3, wa: 6.2, hip: 5.7, seed: 6, body: pal('#8d8a7c', .58, 1.35), arm: pal('#838072', .58, 1.35), fore: pal('#96927f', .58, 1.4), leg: pal('#5a584e', .6, 1.4), boot: pal('#3b382f'), belt: '#6e5a2a', tab: pal('#b8ad8c', .62, 1.2),
-    cape: pal('#8f8670', .6, 1.2), capeLen: 14, helm: 1, shell: pal('#9a9684', .58, 1.4), faceCol: SKIN.b, crest: pal('#c8a85a', .6, 1.3), pauldron: 1, rh: 'mace', lh: 'shield', shield: pal('#8a7a48', .6, 1.35), glove: '#6a685c', fac: 2 },
+  warrior: { s: 1.04, sh: 8.9, ch: 5.7, wa: 6.6, hip: 6, seed: 1, body: pal('#565d68', .55, 1.5), arm: pal('#4d545e', .55, 1.5), fore: pal('#5e6670', .55, 1.5), leg: pal('#3e434c', .6, 1.4), boot: pal('#2b2e34'), belt: '#241c16', tab: pal('#6e2a22', .6, 1.3),
+    cape: pal('#5a211b', .55, 1.3), capeLen: 17, helm: 1, horns: 1, shell: pal('#606873', .55, 1.5), faceCol: SKIN.b, crest: pal('#8e2f25', .6, 1.3), pauldron: 1, pauK: 1.3, spike: 1, rh: 'sword', lh: 'shield', shieldK: 1.3, shield: pal('#2f3b4c', .6, 1.4), glove: '#4a515a', fac: 1 },
+  paladin: { s: 1.03, sh: 8.4, ch: 5.4, wa: 6.2, hip: 5.8, seed: 6, body: pal('#b8b2a0', .6, 1.2), arm: pal('#aaa493', .6, 1.2), fore: pal('#c0baa6', .6, 1.2), leg: pal('#7c7868', .6, 1.3), boot: pal('#4a463a'), belt: '#a68639', tab: pal('#d2ccb8', .64, 1.12),
+    cape: pal('#c8c1ac', .62, 1.12), capeLen: 7, bare: 1, hair: '#b8904a', circlet: 1, shell: pal('#b8904a', .6, 1.25), faceCol: SKIN.b, pauldron: 1, pauK: 1.2, pauCol: BRASS, rh: 'hammer', lh: 'shield', shieldRound: 1, shield: pal('#b89a4a', .62, 1.3), glove: '#8a8474', fac: 2 },
+  hunter: { s: 1, sh: 7.4, ch: 4.8, wa: 5.6, hip: 5.4, seed: 4, body: pal('#6a5a3c', .58, 1.38), arm: pal('#5c4e34', .58, 1.38), fore: pal('#3d3626', .6, 1.4), leg: pal('#4a4430', .6, 1.35), boot: pal('#2c261c'), belt: '#231c14', strap: '#2a2218',
+    cape: pal('#3a5230', .55, 1.35), capeLen: 15, hat: 'cap', hatCol: pal('#40602e', .58, 1.35), feather: '#d8482e', mantle: FUR, bare: 1, hair: '#4a3626', shell: pal('#4a3626', .6, 1.3), faceCol: SKIN.b, lh: 'bow', quiver: 1, glove: '#3d3626' },
+  rogue: { s: .98, sh: 7, ch: 4.4, wa: 5.1, hip: 5.1, seed: 5, crouch: .8, body: pal('#2b2930', .55, 1.6), arm: pal('#252329', .55, 1.6), fore: pal('#38353e', .55, 1.5), leg: pal('#222026', .6, 1.5), boot: pal('#17161a'), belt: '#8a2a30', strap: '#6a2228',
+    scarf: pal('#b0303a', .6, 1.25), cowl: 1, hood: pal('#26242a', .6, 1.6), shell: pal('#26242a', .6, 1.6), faceCol: SKIN.b, hoodShade: 1, mask: '#17161a', rh: 'dagger', lh: 'dagger', daggerK: 1.35, glove: '#252329' },
+  priest: { s: .98, sh: 6.9, ch: 4.6, wa: 5.4, hip: 5.5, seed: 2, body: pal('#d0c9b6', .64, 1.12), arm: pal('#c6bfac', .64, 1.12), fore: pal('#d0c9b6', .64, 1.12), leg: pal('#5a5648'), boot: pal('#4a4436'), belt: '#b89a44', robe: 1, cloth: pal('#c6bfac', .64, 1.12), trim: '#c8a64a', stole: '#c8a240',
+    cowl: 1, hood: pal('#dcd6c4', .64, 1.1), shell: pal('#dcd6c4', .64, 1.1), faceCol: SKIN.b, hoodShade: 1, rh: 'staff', staffHead: 'sun', glove: SKIN.b },
+  mage: { s: 1, sh: 6.9, ch: 4.5, wa: 5.3, hip: 5.4, seed: 3, body: pal('#2c3470', .55, 1.5), arm: pal('#283064', .55, 1.5), fore: pal('#2c3470', .55, 1.5), leg: pal('#1e2244'), boot: pal('#1a1a24'), belt: '#8a7440', robe: 1, cloth: pal('#283064', .55, 1.5), trim: '#8f9ce8',
+    mantle: pal('#3d4688', .6, 1.4), hat: 'wizard', hatCol: pal('#28306a', .58, 1.5), bare: 1, hair: '#8a857c', shell: pal('#8a857c', .6, 1.25), faceCol: SKIN.b, rh: 'staff', staffHead: 'gem', glove: SKIN.b },
 };
-const PALE = pal('#9a908a', .62, 1.2), CYE = '#8fe2ff';
-LOOK.robber = Object.assign({}, LOOK.rogue, { seed: 11, sh: 7.5, body: pal('#4a3d2c', .58, 1.4), arm: pal('#43372a', .58, 1.4), fore: pal('#5a4a36', .58, 1.4), leg: pal('#3a3226', .6, 1.4), boot: pal('#241c14'), belt: '#2a1d12', strap: '#2a1d12', cape: null, hood: pal('#4f4030', .58, 1.4), shell: pal('#4f4030', .58, 1.4), mask: '#3a2c20', rh: 'club', lh: null, glove: '#5a4a36' });
-LOOK.xbow = Object.assign({}, LOOK.hunter, { seed: 12, body: pal('#473c2e', .58, 1.4), arm: pal('#3f3528', .58, 1.4), fore: pal('#2f281e', .6, 1.4), leg: pal('#383026', .6, 1.4), cape: null, hood: pal('#3d3428', .58, 1.4), shell: pal('#3d3428', .58, 1.4), mask: '#3a2c20' });
+/* 选种族时用的素衣：不戴帽子不戴盔，脸看得清 */
+LOOK.plain = { s: 1, sh: 7.4, ch: 4.8, wa: 5.6, hip: 5.4, seed: 9, body: pal('#6a6050', .58, 1.3), arm: pal('#625848', .58, 1.3), fore: pal('#625848', .58, 1.3), leg: pal('#3e3a30', .6, 1.35), boot: pal('#2c261c'), belt: '#2a211a', strap: '#3a2c1e', bare: 1, hair: '#5a4030', shell: pal('#5a4030', .6, 1.25), faceCol: SKIN.b, glove: SKIN.b };
+const PALE = pal('#9a908a', .62, 1.2), CYE = '#8fe2ff', PLAIN = { scarf: null, crouch: 0, hat: null, horns: 0, stole: null, circlet: 0, spike: 0, pauK: 1, shieldK: 1, shieldRound: 0, daggerK: 1, bare: 0, hair: null, feather: null };
+LOOK.robber = Object.assign({}, LOOK.rogue, PLAIN, { seed: 11, sh: 7.5, body: pal('#4a3d2c', .58, 1.4), arm: pal('#43372a', .58, 1.4), fore: pal('#5a4a36', .58, 1.4), leg: pal('#3a3226', .6, 1.4), boot: pal('#241c14'), belt: '#2a1d12', strap: '#2a1d12', cape: null, hood: pal('#4f4030', .58, 1.4), shell: pal('#4f4030', .58, 1.4), mask: '#3a2c20', rh: 'club', lh: null, glove: '#5a4a36' });
+LOOK.xbow = Object.assign({}, LOOK.hunter, PLAIN, { seed: 12, body: pal('#473c2e', .58, 1.4), arm: pal('#3f3528', .58, 1.4), fore: pal('#2f281e', .6, 1.4), leg: pal('#383026', .6, 1.4), cape: null, mantle: null, cowl: 1, hoodShade: 1, hood: pal('#3d3428', .58, 1.4), shell: pal('#3d3428', .58, 1.4), mask: '#3a2c20' });
 LOOK.zealot = { s: 1, sh: 7.7, ch: 4.9, wa: 5.6, hip: 5.4, seed: 13, body: pal('#3b3350', .55, 1.5), arm: PALE, fore: pal('#2c2740', .55, 1.5), leg: pal('#2a2638', .6, 1.45), boot: pal('#1c1a22'), belt: '#6a8fb0', tab: pal('#2f2a48', .6, 1.4), shell: PALE, faceCol: PALE.b, skin: PALE, eyes: CYE, rh: 'sword', glove: '#2c2740' };
-LOOK.acolyte = Object.assign({}, LOOK.mage, { seed: 14, body: pal('#3a2f52', .55, 1.5), arm: pal('#342a4a', .55, 1.5), fore: pal('#3a2f52', .55, 1.5), cloth: pal('#342a4a', .55, 1.5), trim: '#6fc4e8', mantle: null, cowl: 1, hood: pal('#2c2440', .58, 1.5), shell: pal('#2c2440', .58, 1.5), hoodShade: 1, eyes: CYE, skin: PALE, faceCol: PALE.b, glove: PALE.b });
-LOOK.hpriest = Object.assign({}, LOOK.priest, { seed: 15, s: 1.04, body: pal('#6a6480', .58, 1.3), arm: pal('#625c78', .58, 1.3), fore: pal('#6a6480', .58, 1.3), cloth: pal('#625c78', .58, 1.3), trim: CYE, hood: pal('#746e8c', .58, 1.3), shell: pal('#746e8c', .58, 1.3), mantle: pal('#4a4468', .6, 1.4), eyes: CYE, skin: PALE, faceCol: PALE.b, glove: PALE.b, staffHead: 'gem' });
+LOOK.acolyte = Object.assign({}, LOOK.mage, PLAIN, { seed: 14, body: pal('#3a2f52', .55, 1.5), arm: pal('#342a4a', .55, 1.5), fore: pal('#3a2f52', .55, 1.5), cloth: pal('#342a4a', .55, 1.5), trim: '#6fc4e8', mantle: null, cowl: 1, hood: pal('#2c2440', .58, 1.5), shell: pal('#2c2440', .58, 1.5), hoodShade: 1, eyes: CYE, skin: PALE, faceCol: PALE.b, glove: PALE.b });
+LOOK.hpriest = Object.assign({}, LOOK.priest, PLAIN, { seed: 15, s: 1.04, body: pal('#6a6480', .58, 1.3), arm: pal('#625c78', .58, 1.3), fore: pal('#6a6480', .58, 1.3), cloth: pal('#625c78', .58, 1.3), trim: CYE, stole: CYE, hood: pal('#746e8c', .58, 1.3), shell: pal('#746e8c', .58, 1.3), mantle: pal('#4a4468', .6, 1.4), eyes: CYE, skin: PALE, faceCol: PALE.b, glove: PALE.b, staffHead: 'gem' });
 LOOK.hook = Object.assign({}, LOOK.robber, { seed: 16, sh: 8.6, ch: 5.5, wa: 6.4, lw: 1.2, body: pal('#5a3028', .58, 1.35), arm: SKIN, fore: pal('#3d3224', .58, 1.4), cowl: 0, hood: null, shell: SKIN, hoodShade: 0, mask: null, beard: '#2a2018', rh: 'hook', strap: '#1e1610' });
 LOOK.badger = { s: 1, sh: 9.2, ch: 6.5, wa: 7.8, hip: 6.8, lw: 1.3, seed: 17, body: pal('#5a4a34', .58, 1.35), arm: SKIN, fore: pal('#3d3224', .58, 1.4), leg: pal('#3a3226', .6, 1.4), boot: pal('#241c14'), belt: '#1e1610', strap: '#2a1d12', tab: pal('#4a3a26', .6, 1.3), shell: SKIN, faceCol: SKIN.b, beard: '#8a8478', rh: 'shovel', glove: '#3d3224', lantern: 1 };
-const LONG = { sword: 1, mace: 1, club: 1, shovel: 1, hook: 1 };
-/* 种族：身量、肤色、耳朵、獠牙、胡子、眼睛。阵营：战士和圣骑士的披风、战袍、盔缨换颜色（封星蓝，逐星红） */
+const LONG = { sword: 1, mace: 1, club: 1, shovel: 1, hook: 1, hammer: 1 };
+/* 种族也要一眼分得开：
+   矮人——矮、宽、一把垂到胸口的大胡子；亡灵——骷髅脸、细胳膊细腿、佝偻；兽人——绿皮、大獠牙、粗壮、光着小臂；
+   精灵——高瘦、长耳朵、一头长发；半巨人——比人高出一大截、灰皮、脸上一道蓝纹、光着小臂。
+   阵营：战士和圣骑士的披风、战袍、盔缨换颜色（封星蓝，逐星红）。 */
 const RACE_LOOK = {
-  human: { skin: '#b08a70' }, dwarf: { skin: '#b98a68', s: .8, w: 1.22, lw: 1.26, hs: 1.22, beard: '#7a4a28' }, undead: { skin: '#8d9a8e', s: .98, w: .9, lw: .78, eyes: '#bff4ff' },
-  orc: { skin: '#6f8a4e', s: 1.07, w: 1.16, lw: 1.18, hs: 1.03, tusk: 1 }, elf: { skin: '#cba98c', s: 1.05, w: .92, lw: .88, hs: .95, ears: 1 }, giant: { skin: '#8f8478', s: 1.2, w: 1.14, lw: 1.2, hs: .9 },
+  human: { skin: '#b08a70' },
+  dwarf: { skin: '#b98a68', s: .76, w: 1.32, lw: 1.32, hs: 1.26, beard: '#a0522a', beardLen: 2, hair: '#a0522a' },
+  undead: { skin: '#cfc8b2', s: .97, w: .88, lw: .7, eyes: '#9fecff', skull: 1, hunch: 1, bareArm: 1, hair: 0 },
+  orc: { skin: '#6f8a4e', s: 1.1, w: 1.24, lw: 1.24, hs: 1.04, tusk: 1.7, hunch: .5, bareArm: 1, hair: '#1e1a16' },
+  elf: { skin: '#d2b094', s: 1.09, w: .88, lw: .84, hs: .94, ears: 1, hairLong: '#dcd6c2', hair: '#dcd6c2' },
+  giant: { skin: '#8f8478', s: 1.3, w: 1.2, lw: 1.26, hs: .8, paint: '#3f78a8', bareArm: 1, hair: '#2a2622' },
 };
 const LOOKC = {};
 function mkLook(cls, race, fac) {
   const key = cls + '|' + race + '|' + fac; if (LOOKC[key]) return LOOKC[key];
   const B = LOOK[cls], R = RACE_LOOK[race] || RACE_LOOK.human, sk = pal(R.skin, .62, 1.2), w = R.w || 1;
-  const L = Object.assign({}, B, { s: B.s * (R.s || 1), sh: B.sh * w, ch: B.ch * w, wa: B.wa * w, hip: B.hip * w, lw: (B.lw || 1) * (R.lw || 1), hs: R.hs || 1, skin: sk, ears: R.ears, tusk: R.tusk, eyes: R.eyes || B.eyes, beard: R.beard || B.beard });
+  const L = Object.assign({}, B, { s: B.s * (R.s || 1), sh: B.sh * w, ch: B.ch * w, wa: B.wa * w, hip: B.hip * w, lw: (B.lw || 1) * (R.lw || 1), hs: R.hs || 1, skin: sk, ears: R.ears, tusk: R.tusk, eyes: R.eyes || B.eyes, beard: R.beard || B.beard, beardLen: R.beardLen || 1, skull: R.skull, hunch: R.hunch || 0, paint: R.paint, hairLong: R.hairLong ? pal(R.hairLong, .62, 1.12) : null });
   if (B.faceCol === SKIN.b) L.faceCol = sk.b; if (B.glove === SKIN.b) L.glove = sk.b; if (B.arm === SKIN) L.arm = sk; if (B.shell === SKIN) L.shell = sk;
-  if (B.fac) { const col = fac === 'seal' ? '#2b4470' : '#74281f'; L.cape = pal(B.fac === 2 ? (fac === 'seal' ? '#3a5488' : '#8a3226') : (fac === 'seal' ? '#22365a' : '#5a211b'), .55, 1.3); if (B.fac === 1) { L.tab = pal(col, .6, 1.3); L.crest = pal(fac === 'seal' ? '#3f65a8' : '#8e2f25', .6, 1.3); L.shield = pal(fac === 'seal' ? '#2f3b4c' : '#4c2f2a', .6, 1.4) } }
+  if (R.bareArm) { L.fore = sk; L.glove = sk.b }      // 光着小臂：隔着兜帽也认得出是谁
+  if (B.bare) L.shell = R.hair === 0 ? sk : pal(R.hair || B.hair, .6, 1.25);      // 不戴盔不戴兜帽的，头发按种族
+  if (B.fac) { const col = fac === 'seal' ? '#2b4470' : '#74281f'; if (B.fac === 1) { L.cape = pal(fac === 'seal' ? '#22365a' : '#5a211b', .55, 1.3); L.tab = pal(col, .6, 1.3); L.crest = pal(fac === 'seal' ? '#3f65a8' : '#8e2f25', .6, 1.3); L.shield = pal(fac === 'seal' ? '#2f3b4c' : '#4c2f2a', .6, 1.4) } else L.trimCol = fac === 'seal' ? '#3f65a8' : '#a8382a' }
   return LOOKC[key] = L;
 }
 function drawHuman(c, x, y, L, o) {
   const S = L.s * (o.s || 1), a = o.a, ca = Math.cos(a), sa = Math.sin(a), mv = o.mv || 0, ph = o.walk || 0, t = o.t || 0, act = o.act, at = o.at === undefined ? 9 : o.at;
-  const absS = Math.abs(sa), absC = Math.abs(ca), Wm = L.lw || 1, SKc = L.skin || SKIN;
-  const bob = (Math.cos(ph * 2) - 1) * .55 * mv + Math.sin(t * 1.7 + L.seed) * .28 * (1 - mv);
-  let lean = mv * 1.5 - (o.hit || 0) * 7, lunge = 0, swordA = .22, bowDraw = 0, trail = 0;
+  const absS = Math.abs(sa), absC = Math.abs(ca), Wm = L.lw || 1, SKc = L.skin || SKIN, cr = L.crouch || 0;
+  const bob = (Math.cos(ph * 2) - 1) * .55 * mv + Math.sin(t * 1.7 + L.seed) * .28 * (1 - mv) - cr * 3;
+  let lean = mv * 1.5 - (o.hit || 0) * 7 + cr * 2.6 + (L.hunch || 0) * 2.4, lunge = 0, swordA = .22, bowDraw = 0, trail = 0;
   const P = (f, r, u) => [x + (f * ca - r * sa) * S, y + ((f * sa + r * ca) * KY - u) * S, f * sa + r * ca];
   const swR = Math.sin(ph) * mv, armR = { th: .12 - swR * .55, el: .4 + mv * .35, ab: .14 }, armL = { th: .12 + swR * .55, el: .4 + mv * .35, ab: .14 };
   if (LONG[L.rh]) { armR.th = .4 - swR * .2; armR.el = .95 }
@@ -82,7 +98,7 @@ function drawHuman(c, x, y, L, o) {
   }
   const hipU = 32 + bob * .6, shU = 52.5 + bob, fS = lean * .6 + lunge, fH = lunge * .5;
   const leg = s => {
-    const p = ph + (s > 0 ? 0 : PI), sw = Math.sin(p) * .6 * mv, lift = Math.max(0, Math.cos(p)) * mv, th = sw + lift * .2, kn = .1 + lift * .95;
+    const p = ph + (s > 0 ? 0 : PI), sw = Math.sin(p) * .6 * mv, lift = Math.max(0, Math.cos(p)) * mv, th = sw + lift * .2 + cr * .32, kn = .1 + lift * .95 + cr * .75;
     const kf = fH + Math.sin(th) * 15, ku = hipU - Math.cos(th) * 15, sh = th - kn, af = kf + Math.sin(sh) * 14.5, au = Math.max(1.8, ku - Math.cos(sh) * 14.5);
     return { h: P(fH, s * 3.3, hipU), k: P(kf, s * 3.5, ku), a: P(af, s * 3.6, au), t: P(af + 4.4, s * 3.6, Math.max(.9, au - 1.2)) };
   };
@@ -117,6 +133,7 @@ function drawHuman(c, x, y, L, o) {
     c.beginPath(); c.moveTo(top[0] + wT * .2, top[1]); c.lineTo(top[0] + wT, top[1]); c.lineTo(bot[0] + wB + sw, bot[1]); c.lineTo(bot[0] + wB * .3 + sw, bot[1] + 1.2 * S); c.closePath(); c.fillStyle = 'rgba(0,0,0,.26)'; c.fill();
     c.strokeStyle = L.cloth.d; c.lineWidth = .8 * S; for (const k of [-.45, .1, .55]) { c.beginPath(); c.moveTo(top[0] + wT * k * .7, top[1] + 3 * S); c.lineTo(bot[0] + wB * k + sw, bot[1] - .5 * S); c.stroke() }
     c.strokeStyle = L.cloth.l; c.lineWidth = .7 * S; c.beginPath(); c.moveTo(top[0] - wT + .7 * S, top[1] + 1.5 * S); c.lineTo(bot[0] - wB + sw + 1 * S, bot[1] - 1.5 * S); c.stroke();
+    if (L.stole && sa > -.35) { const fx2 = ca * L.ch * .6 * S; c.strokeStyle = L.stole; c.lineWidth = 2.3 * S; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(top[0] + fx2 + k * wT * .42, top[1] + 1 * S); c.lineTo(lerp(top[0], bot[0], .62) + fx2 + k * lerp(wT, wB, .62) * .4 + sw * .6, lerp(top[1], bot[1], .62)); c.stroke() } }
     if (L.trim) { c.strokeStyle = L.trim; c.lineWidth = 1 * S; c.beginPath(); c.moveTo(bot[0] + wB + sw - .6 * S, bot[1] - 1.2 * S); c.quadraticCurveTo(bot[0], bot[1] + 1.2 * S, bot[0] - wB + sw + .6 * S, bot[1] - 1.2 * S); c.stroke() }
     c.strokeStyle = INK; c.lineWidth = .9 * S;
   };
@@ -130,13 +147,19 @@ function drawHuman(c, x, y, L, o) {
     if (L.mantle) { c.beginPath(); c.moveTo(sh[0] - wS, sh[1] + 1.5 * S); c.quadraticCurveTo(sh[0] - wS, sh[1] - 1.6 * S, sh[0] - wS * .5, sh[1] - 2.4 * S); c.lineTo(sh[0] + wS * .5, sh[1] - 2.4 * S); c.quadraticCurveTo(sh[0] + wS, sh[1] - 1.6 * S, sh[0] + wS, sh[1] + 1.5 * S); c.quadraticCurveTo(sh[0] + fx * .5, sh[1] + 7.5 * S, sh[0] - wS, sh[1] + 1.5 * S); c.closePath(); c.fillStyle = L.mantle.b; c.fill(); c.strokeStyle = INK; c.lineWidth = .7 * S; c.stroke() }
     if (L.pauldron) { c.strokeStyle = L.body.d; c.lineWidth = .8 * S; for (const k of [.38, .68]) { const yy = lerp(sh[1], ws[1], k); c.beginPath(); c.moveTo(lerp(sh[0] - wS, ws[0] - wW, k) + .8 * S, yy); c.quadraticCurveTo(sh[0] + fx * .3, yy + 1.6 * S, lerp(sh[0] + wS, ws[0] + wW, k) - .8 * S, yy); c.stroke() } }
     if (L.strap && fv) { c.strokeStyle = L.strap; c.lineWidth = 1.5 * S; c.beginPath(); c.moveTo(sh[0] - wS * .7 + fx * .3, sh[1] - 1 * S); c.lineTo(ws[0] + wW * .7 + fx * .3, ws[1] - .5 * S); c.stroke() }
-    if (L.trim && fv) { c.strokeStyle = L.trim; c.lineWidth = .9 * S; c.beginPath(); c.moveTo(sh[0] + fx, sh[1] - 1 * S); c.lineTo(ws[0] + fx, ws[1]); c.stroke() }
+    if (L.trim && fv && !L.stole) { c.strokeStyle = L.trim; c.lineWidth = .9 * S; c.beginPath(); c.moveTo(sh[0] + fx, sh[1] - 1 * S); c.lineTo(ws[0] + fx, ws[1]); c.stroke() }
+    if (L.stole && fv) { c.strokeStyle = L.stole; c.lineWidth = 2.3 * S; for (const k of [-1, 1]) { c.beginPath(); c.moveTo(sh[0] + fx * .7 + k * wS * .36, sh[1] - 1.6 * S); c.lineTo(ws[0] + fx * .7 + k * wW * .42, ws[1] + 1 * S); c.stroke() } }
     const b0 = P((fS + fH) / 2, 0, 37.6 + bob * .6); c.fillStyle = L.belt; c.fillRect(b0[0] - wW - .2 * S, b0[1] - 1.3 * S, wW * 2 + .4 * S, 2.6 * S);
     if (L.tab && fv) { const tw = (clamp(sa, .2, 1) * 3.2 + .7) * S, tx = b0[0] + fx, ty = b0[1] + 1.2 * S, tb = P(fH, 0, 22 + bob * .3)[1]; c.beginPath(); c.moveTo(tx - tw, ty); c.lineTo(tx + tw, ty); c.lineTo(tx + tw * .9, tb); c.lineTo(tx, tb + 1.6 * S); c.lineTo(tx - tw * .9, tb); c.closePath(); c.fillStyle = L.tab.b; c.fill(); c.strokeStyle = INK; c.lineWidth = .7 * S; c.stroke(); c.strokeStyle = BRASS.b; c.lineWidth = .7 * S; c.beginPath(); c.moveTo(tx - tw * .9, tb - .8 * S); c.lineTo(tx, tb + .8 * S); c.lineTo(tx + tw * .9, tb - .8 * S); c.stroke() }
     c.strokeStyle = INK; c.lineWidth = .9 * S;
   };
   const hand = A => { c.beginPath(); c.arc(A.h[0], A.h[1], 2.1 * S, 0, TAU); c.fillStyle = L.glove; c.fill(); c.stroke() };
-  const armBase = A => { limb(c, A.s[0], A.s[1], A.e[0], A.e[1], 3.4 * S * Wm, 2.8 * S * Wm, L.arm.b, L.arm.l); limb(c, A.e[0], A.e[1], A.h[0], A.h[1], 2.7 * S * Wm, 2.2 * S * Wm, L.fore.b, L.fore.l); if (L.pauldron) { c.beginPath(); c.ellipse(A.s[0], A.s[1] - .6 * S, 4.8 * S, 3.7 * S, 0, 0, TAU); c.fillStyle = STEEL.b; c.fill(); c.stroke(); c.strokeStyle = STEEL.l; c.lineWidth = .9 * S; c.beginPath(); c.ellipse(A.s[0], A.s[1] - .6 * S, 3.5 * S, 2.5 * S, 0, PI * 1.05, PI * 1.6); c.stroke(); c.strokeStyle = INK } };
+  const armBase = A => {
+    limb(c, A.s[0], A.s[1], A.e[0], A.e[1], 3.4 * S * Wm, 2.8 * S * Wm, L.arm.b, L.arm.l); limb(c, A.e[0], A.e[1], A.h[0], A.h[1], 2.7 * S * Wm, 2.2 * S * Wm, L.fore.b, L.fore.l);
+    if (L.pauldron) { const pk = L.pauK || 1, PC = L.pauCol || STEEL, px = A.s[0], py = A.s[1] - .6 * S;
+      if (L.spike) { const sg = px >= P(fS, 0, shU)[0] ? 1 : -1; c.beginPath(); c.moveTo(px - 2.2 * S, py - 2 * S); c.lineTo(px + sg * 3.2 * S, py - 11 * S); c.lineTo(px + 2.2 * S, py - 2 * S); c.closePath(); c.fillStyle = STEEL.l; c.fill(); c.stroke() }
+      c.beginPath(); c.ellipse(px, py, 4.8 * S * pk, 3.7 * S * pk, 0, 0, TAU); c.fillStyle = PC.b; c.fill(); c.stroke(); c.strokeStyle = PC.l; c.lineWidth = .9 * S; c.beginPath(); c.ellipse(px, py, 3.5 * S * pk, 2.5 * S * pk, 0, PI * 1.05, PI * 1.6); c.stroke(); c.strokeStyle = INK }
+  };
   const drawSword = () => {
     const D = [Math.sin(swordA), .12, Math.cos(swordA)], H = AR, tip = P(H.hf + D[0] * 23, H.hr + D[1] * 23, H.hu + D[2] * 23), pm = P(H.hf - D[0] * 3.6, H.hr, H.hu - D[2] * 3.6), hd = H.h;
     if (trail > 0) { c.beginPath(); c.moveTo(hd[0], hd[1]); for (let i = 0; i <= 6; i++) { const sA = lerp(-.9, swordA, i / 6), q = P(H.hf + Math.sin(sA) * 24, H.hr + 2.8, H.hu + Math.cos(sA) * 24); c.lineTo(q[0], q[1]) } c.closePath(); c.fillStyle = 'rgba(225,232,255,' + (.22 * (1 - trail * .6)) + ')'; c.fill() }
@@ -145,6 +168,7 @@ function drawHuman(c, x, y, L, o) {
     else {
       seg(c, pm, tip, 2.7 * S, INK); seg(c, pm, tip, 1.7 * S, WOOD.b); seg(c, [pm[0] - .4 * S, pm[1] - .4 * S], [tip[0] - .4 * S, tip[1] - .4 * S], .6 * S, WOOD.l); c.strokeStyle = INK; c.lineWidth = .9 * S;
       if (L.rh === 'mace') { c.beginPath(); c.arc(tip[0], tip[1], 3.6 * S, 0, TAU); c.fillStyle = STEEL.b; c.fill(); c.stroke(); c.beginPath(); c.arc(tip[0] - 1 * S, tip[1] - 1 * S, 1.5 * S, 0, TAU); c.fillStyle = STEEL.l; c.fill(); for (let i = 0; i < 4; i++) { const a2 = i * PI / 2 + .5; seg(c, [tip[0] + Math.cos(a2) * 3 * S, tip[1] + Math.sin(a2) * 3 * S], [tip[0] + Math.cos(a2) * 5.2 * S, tip[1] + Math.sin(a2) * 5.2 * S], 1.5 * S, STEEL.d) } }
+      else if (L.rh === 'hammer') { const h0 = [tip[0] - nx * 2.1, tip[1] - ny * 2.1], h1 = [tip[0] + nx * 2.1, tip[1] + ny * 2.1]; seg(c, h0, h1, 7.4 * S, INK); seg(c, h0, h1, 6 * S, STEEL.b); seg(c, [h0[0] - ux * 1.6 * S, h0[1] - uy * 1.6 * S], [h1[0] - ux * 1.6 * S, h1[1] - uy * 1.6 * S], 1.4 * S, STEEL.l); seg(c, [tip[0] - ux * 3 * S, tip[1] - uy * 3 * S], [tip[0] + ux * 3 * S, tip[1] + uy * 3 * S], 2 * S, BRASS.b); c.strokeStyle = INK; c.lineWidth = .9 * S }
       else if (L.rh === 'club') { seg(c, [tip[0] - ux * 7 * S, tip[1] - uy * 7 * S], tip, 4.6 * S, INK); seg(c, [tip[0] - ux * 7 * S, tip[1] - uy * 7 * S], tip, 3.4 * S, '#5a4630') }
       else if (L.rh === 'shovel') { const b0 = [tip[0] - ux * 2 * S, tip[1] - uy * 2 * S], b1 = [tip[0] + ux * 8 * S, tip[1] + uy * 8 * S]; c.beginPath(); c.moveTo(b0[0] - nx * 1.3, b0[1] - ny * 1.3); c.lineTo(b0[0] + nx * 1.3, b0[1] + ny * 1.3); c.lineTo(b1[0] + nx * .9, b1[1] + ny * .9); c.lineTo(b1[0] + ux * 3 * S, b1[1] + uy * 3 * S); c.lineTo(b1[0] - nx * .9, b1[1] - ny * .9); c.closePath(); c.fillStyle = STEEL.b; c.fill(); c.stroke(); seg(c, [b0[0] - nx * .6, b0[1] - ny * .6], [b1[0] - nx * .4, b1[1] - ny * .4], .8 * S, STEEL.l) }
       else if (L.rh === 'hook') { c.strokeStyle = INK; c.lineWidth = 3 * S; c.beginPath(); c.arc(tip[0] + nx * 1.3, tip[1] + ny * 1.3, 4 * S, Math.atan2(-ny, -nx), Math.atan2(-ny, -nx) + PI * 1.25); c.stroke(); c.strokeStyle = STEEL.b; c.lineWidth = 1.8 * S; c.stroke() }
@@ -159,7 +183,7 @@ function drawHuman(c, x, y, L, o) {
     else { const gx = tp[0], gy = tp[1] - 3.2 * S; c.strokeStyle = INK; c.lineWidth = 2.4 * S; c.beginPath(); c.arc(gx, gy, 3.3 * S, 0, TAU); c.stroke(); c.strokeStyle = BRASS.l; c.lineWidth = 1.4 * S; c.beginPath(); c.arc(gx, gy, 3.3 * S, 0, TAU); c.stroke(); c.fillStyle = '#fff2c0'; c.beginPath(); c.arc(gx, gy, 1.3 * S, 0, TAU); c.fill(); LIGHTS.push({ x: gx, y: gy, r: 20 * S, c: 'gold', a: gl * .7 }) }
     c.strokeStyle = INK; c.lineWidth = .9 * S;
   };
-  const drawDagger = A => { const tip = P(A.hf + Math.sin(A.th2) * 8.5, A.hr, A.hu - Math.cos(A.th2) * 8.5 + 1); seg(c, A.h, tip, 2.5 * S, INK); seg(c, A.h, tip, 1.6 * S, STEEL.b); seg(c, [A.h[0] - .4 * S, A.h[1] - .4 * S], [tip[0] - .4 * S, tip[1] - .4 * S], .6 * S, STEEL.l); c.strokeStyle = INK; c.lineWidth = .9 * S };
+  const drawDagger = A => { const dk = L.daggerK || 1, tip = P(A.hf + Math.sin(A.th2) * 8.5 * dk, A.hr, A.hu - Math.cos(A.th2) * 8.5 * dk + 1); seg(c, A.h, tip, 2.5 * S, INK); seg(c, A.h, tip, 1.6 * S, STEEL.b); seg(c, [A.h[0] - .4 * S, A.h[1] - .4 * S], [tip[0] - .4 * S, tip[1] - .4 * S], .6 * S, STEEL.l); c.strokeStyle = INK; c.lineWidth = .9 * S };
   const drawBow = () => {
     const A = AL, tT = P(A.hf - 2.4, A.hr, A.hu + 14), tB = P(A.hf - 2.4, A.hr, A.hu - 14), bl = P(A.hf + 3.6, A.hr, A.hu), cx2 = 2 * bl[0] - (tT[0] + tB[0]) / 2, cy2 = 2 * bl[1] - (tT[1] + tB[1]) / 2;
     c.strokeStyle = INK; c.lineWidth = 2.5 * S; c.beginPath(); c.moveTo(tT[0], tT[1]); c.quadraticCurveTo(cx2, cy2, tB[0], tB[1]); c.stroke(); c.strokeStyle = '#5a442c'; c.lineWidth = 1.5 * S; c.beginPath(); c.moveTo(tT[0], tT[1]); c.quadraticCurveTo(cx2, cy2, tB[0], tB[1]); c.stroke();
@@ -168,10 +192,15 @@ function drawHuman(c, x, y, L, o) {
     c.strokeStyle = INK; c.lineWidth = .9 * S;
   };
   const drawShield = () => {
-    const A = AL, ct = P(A.hf + 1.6, A.hr - .5, A.hu + .5), ny = .5 * sa - .85 * ca, w = (2.3 + 5.4 * Math.abs(ny)) * S, X = ct[0], Y = ct[1], front = ny >= 0;
-    c.beginPath(); c.moveTo(X - w, Y - 7.6 * S); c.lineTo(X + w, Y - 7.6 * S); c.lineTo(X + w, Y + 1.5 * S); c.quadraticCurveTo(X + w * .8, Y + 7 * S, X, Y + 10 * S); c.quadraticCurveTo(X - w * .8, Y + 7 * S, X - w, Y + 1.5 * S); c.closePath();
+    const A = AL, K = L.shieldK || 1, ct = P(A.hf + 1.6, A.hr - .5, A.hu + .5), ny = .5 * sa - .85 * ca, w = (2.3 + 5.4 * Math.abs(ny)) * S * K, X = ct[0], Y = ct[1], front = ny >= 0;
+    if (L.shieldRound) {
+      c.beginPath(); c.ellipse(X, Y, w * 1.15, 8 * S, 0, 0, TAU); c.fillStyle = front ? L.shield.b : WOOD.b; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4 * S; c.stroke(); c.strokeStyle = front ? BRASS.l : WOOD.d; c.lineWidth = 1.3 * S; c.stroke();
+      if (front) { const e = Math.min(1, w / (5 * S)); c.fillStyle = '#fff4d0'; c.beginPath(); c.ellipse(X, Y, 2.2 * e * S, 2.4 * S, 0, 0, TAU); c.fill(); c.strokeStyle = '#fff4d0'; c.lineWidth = .9 * S; for (let i = 0; i < 8; i++) { const a2 = i * PI / 4; c.beginPath(); c.moveTo(X + Math.cos(a2) * 3.2 * e * S, Y + Math.sin(a2) * 3.4 * S); c.lineTo(X + Math.cos(a2) * 5 * e * S, Y + Math.sin(a2) * 5.6 * S); c.stroke() } }
+      c.strokeStyle = INK; c.lineWidth = .9 * S; return front;
+    }
+    c.beginPath(); c.moveTo(X - w, Y - 7.6 * S * K); c.lineTo(X + w, Y - 7.6 * S * K); c.lineTo(X + w, Y + 1.5 * S * K); c.quadraticCurveTo(X + w * .8, Y + 7 * S * K, X, Y + 10 * S * K); c.quadraticCurveTo(X - w * .8, Y + 7 * S * K, X - w, Y + 1.5 * S * K); c.closePath();
     c.fillStyle = front ? L.shield.b : WOOD.b; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4 * S; c.stroke(); c.strokeStyle = front ? STEEL.b : WOOD.d; c.lineWidth = 1.3 * S; c.stroke();
-    if (front) { c.beginPath(); c.moveTo(X - w + 1.2 * S, Y - 6.4 * S); c.lineTo(X - w * .2, Y - 6.4 * S); c.lineTo(X - w + 1.2 * S, Y + 2 * S); c.closePath(); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill(); const e = Math.min(1, w / (5 * S)); c.fillStyle = '#c9c2ae'; c.beginPath(); c.moveTo(X, Y - 4.6 * S); c.lineTo(X + 1 * e * S, Y - .6 * S); c.lineTo(X + 3 * e * S, Y); c.lineTo(X + 1 * e * S, Y + .6 * S); c.lineTo(X, Y + 5 * S); c.lineTo(X - 1 * e * S, Y + .6 * S); c.lineTo(X - 3 * e * S, Y); c.lineTo(X - 1 * e * S, Y - .6 * S); c.closePath(); c.fill() }
+    if (front) { c.beginPath(); c.moveTo(X - w + 1.2 * S, Y - 6.4 * S * K); c.lineTo(X - w * .2, Y - 6.4 * S * K); c.lineTo(X - w + 1.2 * S, Y + 2 * S); c.closePath(); c.fillStyle = 'rgba(255,255,255,.1)'; c.fill(); const e = Math.min(1, w / (5 * S)); c.fillStyle = '#c9c2ae'; c.beginPath(); c.moveTo(X, Y - 4.6 * S); c.lineTo(X + 1 * e * S, Y - .6 * S); c.lineTo(X + 3 * e * S, Y); c.lineTo(X + 1 * e * S, Y + .6 * S); c.lineTo(X, Y + 5 * S); c.lineTo(X - 1 * e * S, Y + .6 * S); c.lineTo(X - 3 * e * S, Y); c.lineTo(X - 1 * e * S, Y - .6 * S); c.closePath(); c.fill() }
     c.strokeStyle = INK; c.lineWidth = .9 * S; return front;
   };
   const drawArmR = () => { if (L.rh === 'staff') { armBase(AR); drawStaff(); hand(AR) } else { armBase(AR); if (LONG[L.rh]) drawSword(); if (L.rh === 'dagger') drawDagger(AR); hand(AR) } };
@@ -180,11 +209,23 @@ function drawHuman(c, x, y, L, o) {
     else { armBase(AL); if (L.lh === 'bow') drawBow(); if (L.lh === 'dagger') drawDagger(AL); hand(AL) }
     if (act === 'cast') LIGHTS.push({ x: AL.h[0], y: AL.h[1], r: 15 * S, c: o.glow || 'gold', a: .75 + Math.sin(t * 14) * .15 });
   };
+  const drawScarf = () => {
+    const SC = L.scarf, sw = Math.sin(t * 2.4 + L.seed) * 1.6 + Math.sin(ph * 2) * 1.4 * mv, n0 = P(fS - 3, 0, 55 + bob);
+    for (const [dr, du, len] of [[2.2, -3, 19], [-1.6, 1, 15]]) { const m = P(fS - 3 - len * .5 - mv * 3, dr + sw * .5, 54 + bob + du * .4 + Math.sin(t * 3 + len) * .8), e = P(fS - 3 - len - mv * 7, dr * 1.6 + sw, 50 + bob + du + Math.sin(t * 2.6 + len) * 1.4);
+      c.beginPath(); c.moveTo(n0[0], n0[1] - 1.7 * S); c.quadraticCurveTo(m[0], m[1] - 1.8 * S, e[0], e[1] - 1.2 * S); c.lineTo(e[0], e[1] + 1.2 * S); c.quadraticCurveTo(m[0], m[1] + 1.8 * S, n0[0], n0[1] + 1.7 * S); c.closePath(); c.fillStyle = du < 0 ? SC.b : SC.d; c.fill(); c.stroke() }
+  };
+  const drawHairBack = () => {
+    const H = L.hairLong, sw = Math.sin(t * 1.5 + L.seed) * .7 + Math.sin(ph * 2) * .9 * mv, HS2 = L.hs || 1; let tl = P(fS - 1.6, -4.4 * HS2, 63 + bob), tr = P(fS - 1.6, 4.4 * HS2, 63 + bob), bl = P(fS - 4.6 - mv * 2.5 + sw, -4.2 * HS2, 46.5 + bob), br = P(fS - 4.6 - mv * 2.5 + sw, 4.2 * HS2, 46.5 + bob);
+    if (tl[0] > tr[0]) { let q = tl; tl = tr; tr = q; q = bl; bl = br; br = q } widen(tl, tr, 3 * S); widen(bl, br, 2.6 * S);
+    c.beginPath(); c.moveTo(tl[0], tl[1]); c.lineTo(tr[0], tr[1]); c.lineTo(br[0], br[1]); c.quadraticCurveTo((bl[0] + br[0]) / 2, (bl[1] + br[1]) / 2 + 2.2 * S, bl[0], bl[1]); c.closePath(); c.fillStyle = H.b; c.fill(); c.stroke();
+    c.strokeStyle = H.d; c.lineWidth = .7 * S; for (const k of [.33, .66]) { c.beginPath(); c.moveTo(lerp(tl[0], tr[0], k), lerp(tl[1], tr[1], k) + 2 * S); c.lineTo(lerp(bl[0], br[0], k), lerp(bl[1], br[1], k)); c.stroke() } c.strokeStyle = INK; c.lineWidth = .9 * S;
+  };
   const drawHead = () => {
-    const hc = P(fS + .4, 0, 60.6 + bob), HS = S * (L.hs || 1), R = 5.05 * HS;
+    const hc = P(fS + .4, 0, 60.6 + bob), HS = S * (L.hs || 1), R = 5.05 * HS, hk = L.hs || 1;
     if (L.cowl) { const m = P(fS - .3, 0, 54.8 + bob), w = (absS * L.sh + absC * L.ch + .5) * S; c.beginPath(); c.ellipse(m[0], m[1], w, 3 * S, 0, 0, TAU); c.fillStyle = L.hood.b; c.fill(); c.stroke(); c.beginPath(); c.ellipse(m[0] + w * .3, m[1] + .5 * S, w * .65, 2.2 * S, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill() }
     else { const n0 = P(fS + .2, 0, 54 + bob); c.fillStyle = L.helm ? STEEL.d : SKc.d; c.fillRect(n0[0] - 1.7 * S * Wm, n0[1] - 2.6 * S, 3.4 * S * Wm, 3.6 * S) }
-    if (L.ears) for (const sd of [1, -1]) { const e0 = P(fS + .6, sd * 4.2, 62.4 + bob), e1 = P(fS - 4.6, sd * 9.4, 67.5 + bob), e2 = P(fS - 1.4, sd * 4.4, 59.4 + bob); c.beginPath(); c.moveTo(e0[0], e0[1]); c.lineTo(e1[0], e1[1]); c.lineTo(e2[0], e2[1]); c.closePath(); c.fillStyle = SKc.b; c.fill(); c.stroke() }
+    if (L.ears) for (const sd of [1, -1]) { const e0 = P(fS + .8, sd * 4.2 * hk, 62.6 + bob), e1 = P(fS - 5.4, sd * 11 * hk, 69 + bob), e2 = P(fS - 1.4, sd * 4.4 * hk, 59.2 + bob); c.beginPath(); c.moveTo(e0[0], e0[1]); c.lineTo(e1[0], e1[1]); c.lineTo(e2[0], e2[1]); c.closePath(); c.fillStyle = SKc.b; c.fill(); c.stroke() }
+    if (L.horns) for (const sd of [1, -1]) { const h0 = P(fS - .6, sd * 4.4, 63 + bob), h1 = P(fS - 1.2, sd * 9.6, 64.5 + bob), h2 = P(fS + 1.4, sd * 10.4, 72 + bob); for (const [w, col] of [[3.6, INK], [2.4, BONE.b]]) { c.strokeStyle = col; c.lineWidth = w * S; c.beginPath(); c.moveTo(h0[0], h0[1]); c.quadraticCurveTo(h1[0], h1[1], h2[0], h2[1]); c.stroke() } c.strokeStyle = INK; c.lineWidth = .9 * S }
     c.beginPath(); c.ellipse(hc[0], hc[1], R, 5.4 * HS, 0, 0, TAU); c.fillStyle = L.shell.b; c.fill(); c.stroke();
     c.beginPath(); c.ellipse(hc[0] + R * .25, hc[1] + .6 * S, R * .72, 4.2 * HS, 0, -PI * .35, PI * .62); c.lineTo(hc[0] + R * .1, hc[1]); c.closePath(); c.fillStyle = 'rgba(0,0,0,.22)'; c.fill();
     c.strokeStyle = L.shell.l; c.lineWidth = .9 * S; c.beginPath(); c.ellipse(hc[0], hc[1], R * .72, 3.9 * HS, 0, PI * 1.08, PI * 1.5); c.stroke(); c.strokeStyle = INK; c.lineWidth = .9 * S;
@@ -195,25 +236,48 @@ function drawHuman(c, x, y, L, o) {
       if (L.helm) { c.strokeStyle = STEEL.d; c.lineWidth = 1 * S; c.stroke(); c.strokeStyle = INK; c.lineWidth = .9 * S }
       c.beginPath(); c.ellipse(fx + rx * .3, fy, rx * .7, ry, 0, -PI / 2, PI / 2); c.closePath(); c.fillStyle = 'rgba(40,20,10,.25)'; c.fill();
       if (L.hoodShade || L.helm) { c.beginPath(); c.ellipse(fx, fy, rx, ry, 0, PI, TAU); c.closePath(); c.fillStyle = L.helm ? 'rgba(0,0,0,.34)' : 'rgba(0,0,0,.5)'; c.fill() }
-      for (const sd of [1, -1]) { const e = P(fS + 4.3 * (L.hs || 1), sd * 1.5 * (L.hs || 1), 61.3 + bob); if (e[2] > -.9) { if (L.eyes) { c.fillStyle = L.eyes; c.beginPath(); c.ellipse(e[0], e[1] + 1.1 * HS, 1.1 * HS, .7 * HS, 0, 0, TAU); c.fill(); if (sd > 0) LIGHTS.push({ x: e[0], y: e[1] + 1.1 * HS, r: 3.2 * HS, c: 'cyan', a: .45 }) } else { c.fillStyle = 'rgba(12,8,6,.85)'; c.beginPath(); c.ellipse(e[0], e[1] + 1.1 * HS, 1 * HS, .55 * HS, 0, 0, TAU); c.fill() } } }
-      if (L.beard) { c.beginPath(); c.ellipse(fx, fy + 1.2 * HS, rx * .92, ry * .82, 0, 0, PI); c.closePath(); c.fillStyle = L.beard; c.fill(); c.beginPath(); c.ellipse(fx, fy + 3.4 * HS, rx * .62, 2.8 * HS, 0, 0, PI); c.closePath(); c.fill() }
+      if (L.paint) { c.beginPath(); c.ellipse(fx, fy + .9 * HS, rx, .85 * HS, 0, 0, TAU); c.fillStyle = L.paint; c.fill() }
+      for (const sd of [1, -1]) { const e = P(fS + 4.3 * hk, sd * 1.5 * hk, 61.3 + bob); if (e[2] > -.9) {
+        if (L.skull) { c.fillStyle = '#14100c'; c.beginPath(); c.ellipse(e[0], e[1] + 1 * HS, 1.5 * HS, 1.25 * HS, 0, 0, TAU); c.fill(); c.fillStyle = L.eyes || '#9fecff'; c.beginPath(); c.arc(e[0], e[1] + 1.1 * HS, .6 * HS, 0, TAU); c.fill(); if (sd > 0) LIGHTS.push({ x: e[0], y: e[1] + 1.1 * HS, r: 3 * HS, c: 'cyan', a: .4 }) }
+        else if (L.eyes) { c.fillStyle = L.eyes; c.beginPath(); c.ellipse(e[0], e[1] + 1.1 * HS, 1.1 * HS, .7 * HS, 0, 0, TAU); c.fill(); if (sd > 0) LIGHTS.push({ x: e[0], y: e[1] + 1.1 * HS, r: 3.2 * HS, c: 'cyan', a: .45 }) }
+        else { c.fillStyle = 'rgba(12,8,6,.85)'; c.beginPath(); c.ellipse(e[0], e[1] + 1.1 * HS, 1 * HS, .55 * HS, 0, 0, TAU); c.fill() } } }
+      if (L.skull && !L.mask) { c.fillStyle = '#14100c'; c.beginPath(); c.moveTo(fx - .7 * HS, fy + 2.1 * HS); c.lineTo(fx, fy + 1 * HS); c.lineTo(fx + .7 * HS, fy + 2.1 * HS); c.closePath(); c.fill(); c.strokeStyle = '#14100c'; c.lineWidth = .5 * S; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(fx + i * rx * .26, fy + 2.7 * HS); c.lineTo(fx + i * rx * .26, fy + 3.7 * HS); c.stroke() } c.beginPath(); c.moveTo(fx - rx * .7, fy + 2.7 * HS); c.lineTo(fx + rx * .7, fy + 2.7 * HS); c.stroke(); c.strokeStyle = INK; c.lineWidth = .9 * S }
+      if (L.beard) { const bl = L.beardLen || 1; c.beginPath(); c.ellipse(fx, fy + 1.2 * HS, rx * (bl > 1 ? 1.12 : .92), ry * .82, 0, 0, PI); c.closePath(); c.fillStyle = L.beard; c.fill(); c.beginPath(); c.ellipse(fx, fy + 3.4 * HS, rx * (bl > 1 ? .9 : .62), 2.8 * HS * bl, 0, 0, PI); c.closePath(); c.fill(); if (bl > 1) { c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = .6 * S; for (const k of [-.4, 0, .4]) { c.beginPath(); c.moveTo(fx + k * rx, fy + 3 * HS); c.lineTo(fx + k * rx * .7, fy + (3 + 2.4 * bl) * HS); c.stroke() } c.strokeStyle = INK; c.lineWidth = .9 * S } }
       if (L.mask) { c.beginPath(); c.ellipse(fx, fy + .6 * HS, rx, ry * .88, 0, 0, PI); c.closePath(); c.fillStyle = L.mask; c.fill() }
-      if (L.tusk && !L.mask) for (const sd of [1, -1]) { const tx = fx + sd * rx * .5, ty = fy + 2.5 * HS; c.beginPath(); c.moveTo(tx - .8 * HS, ty); c.lineTo(tx + sd * .4 * HS, ty - 2.6 * HS); c.lineTo(tx + .8 * HS, ty); c.closePath(); c.fillStyle = '#e8e0cc'; c.fill() }
-      if (absC > .45 && !L.mask) { const sg = ca > 0 ? 1 : -1; c.fillStyle = (L.hoodShade || L.helm) ? SKc.d : SKc.b; c.beginPath(); c.moveTo(fx + sg * rx * .8, fy - .8 * HS); c.lineTo(fx + sg * (rx + 1.3 * HS), fy + .9 * HS); c.lineTo(fx + sg * rx * .8, fy + 1.5 * HS); c.closePath(); c.fill() }
+      if (L.tusk && !L.mask) for (const sd of [1, -1]) { const tk = L.tusk, tx = fx + sd * rx * .52, ty = fy + 2.6 * HS; c.beginPath(); c.moveTo(tx - .9 * HS, ty); c.lineTo(tx + sd * .5 * HS, ty - 2.4 * HS * tk); c.lineTo(tx + .9 * HS, ty); c.closePath(); c.fillStyle = '#efe8d4'; c.fill(); c.lineWidth = .5 * S; c.stroke(); c.lineWidth = .9 * S }
+      if (absC > .45 && !L.mask && !L.skull) { const sg = ca > 0 ? 1 : -1; c.fillStyle = (L.hoodShade || L.helm) ? SKc.d : SKc.b; c.beginPath(); c.moveTo(fx + sg * rx * .8, fy - .8 * HS); c.lineTo(fx + sg * (rx + 1.3 * HS), fy + .9 * HS); c.lineTo(fx + sg * rx * .8, fy + 1.5 * HS); c.closePath(); c.fill() }
       if (L.helm) seg(c, [fx, fy - ry], [fx, fy + ry * .2], 1.1 * S, STEEL.b), c.strokeStyle = INK, c.lineWidth = .9 * S;
     }
+    if (L.circlet) { c.strokeStyle = BRASS.l; c.lineWidth = 1.3 * S; c.beginPath(); if (sa >= 0) c.ellipse(hc[0], hc[1] - 2.3 * HS, R * .98, 1.8 * HS, 0, 0, PI); else c.ellipse(hc[0], hc[1] - 2.3 * HS, R * .98, 1.8 * HS, 0, PI, TAU); c.stroke(); c.strokeStyle = INK; c.lineWidth = .9 * S }
     if (L.cowl) { const tp = P(fS - 4.6, 0, 62.5 + bob), t2 = P(fS - 6.4, 0, 58 + bob); c.beginPath(); c.moveTo(hc[0] - (ca >= 0 ? 1 : -1) * R * .2, hc[1] - 4.6 * S); c.quadraticCurveTo(tp[0], tp[1] - 2 * S, t2[0], t2[1]); c.quadraticCurveTo(tp[0], tp[1] + 2 * S, hc[0] - (ca >= 0 ? 1 : -1) * R * .5, hc[1] + 1 * S); c.closePath(); if (absC > .3) { c.fillStyle = L.hood.d; c.fill() } }
     if (L.crest) { const p0 = P(fS + 3.4, 0, 65.4 + bob), p1 = P(fS - .6, 0, 68.2 + bob), p2 = P(fS - 5.4, 0, 65 + bob), p3 = P(fS - 6.8, 0, 58.5 + bob + Math.sin(t * 2 + ph) * .5); for (const [w, col] of [[3.3, INK], [2.3, L.crest.b]]) { c.strokeStyle = col; c.lineWidth = w * S; c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); c.quadraticCurveTo(p2[0] + (p3[0] - p2[0]) * .2, (p2[1] + p3[1]) / 2, p3[0], p3[1]); c.stroke() } c.strokeStyle = L.crest.l; c.lineWidth = .7 * S; c.beginPath(); c.moveTo(p0[0], p0[1] - .5 * S); c.quadraticCurveTo(p1[0], p1[1] - .5 * S, p2[0], p2[1] - .5 * S); c.stroke(); c.strokeStyle = INK; c.lineWidth = .9 * S }
+    if (L.hat === 'wizard') {      // 宽檐尖帽：帽尖往后倒
+      const HC = L.hatCol, hb = P(fS + .2, 0, 64 + bob), tip = P(fS - 7, 0, (64 + 19 * hk) + bob + Math.sin(t * 1.3 + L.seed) * .5), bw = 10 * HS, bh = 3.2 * HS;
+      c.beginPath(); c.ellipse(hb[0], hb[1], bw, bh, 0, 0, TAU); c.fillStyle = HC.d; c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(hb[0] - 5.4 * HS, hb[1] - .4 * HS); c.quadraticCurveTo(hb[0] - 2.6 * HS + (tip[0] - hb[0]) * .25, (hb[1] + tip[1]) / 2 + 1 * HS, tip[0], tip[1]); c.quadraticCurveTo(hb[0] + 3.4 * HS + (tip[0] - hb[0]) * .45, (hb[1] + tip[1]) / 2 + 2 * HS, hb[0] + 5.4 * HS, hb[1] - .4 * HS); c.quadraticCurveTo(hb[0], hb[1] + 2 * HS, hb[0] - 5.4 * HS, hb[1] - .4 * HS); c.closePath(); c.fillStyle = HC.b; c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(hb[0] + 1 * HS, hb[1] + .6 * HS); c.quadraticCurveTo(hb[0] + 3 * HS + (tip[0] - hb[0]) * .45, (hb[1] + tip[1]) / 2 + 2 * HS, tip[0], tip[1]); c.quadraticCurveTo(hb[0] + 3.4 * HS + (tip[0] - hb[0]) * .45, (hb[1] + tip[1]) / 2 + 2 * HS, hb[0] + 5.4 * HS, hb[1] - .4 * HS); c.closePath(); c.fillStyle = 'rgba(0,0,0,.28)'; c.fill();
+      c.strokeStyle = BRASS.l; c.lineWidth = 1.5 * S; c.beginPath(); c.moveTo(hb[0] - 5.2 * HS, hb[1] - .8 * HS); c.quadraticCurveTo(hb[0], hb[1] + 1.5 * HS, hb[0] + 5.2 * HS, hb[1] - .8 * HS); c.stroke(); c.strokeStyle = INK; c.lineWidth = .9 * S;
+    } else if (L.hat === 'cap') {      // 猎人的帽子：前头一个小檐，侧面插一根长翎
+      const HC = L.hatCol, hb = P(fS + .3, 0, 63.4 + bob), br = P(fS + 5.2, 0, 62.6 + bob);
+      c.beginPath(); c.ellipse(br[0], br[1] + .6 * HS, (3.4 + 2.6 * absC) * HS, 2.1 * HS, 0, 0, TAU); c.fillStyle = HC.d; c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(hb[0], hb[1] + .8 * HS, 5.7 * HS, 4.4 * HS, 0, PI, TAU); c.quadraticCurveTo(hb[0], hb[1] + 3 * HS, hb[0] - 5.7 * HS, hb[1] + .8 * HS); c.closePath(); c.fillStyle = HC.b; c.fill(); c.stroke();
+      c.strokeStyle = HC.l; c.lineWidth = .8 * S; c.beginPath(); c.ellipse(hb[0], hb[1] + .8 * HS, 4 * HS, 3 * HS, 0, PI * 1.1, PI * 1.5); c.stroke();
+      const f0 = P(fS - 1, 3.6 * hk, 65 + bob), f1 = P(fS - 4.5, 4.6 * hk, 70 + bob), f2 = P(fS - 9, 5 * hk, 71 + bob + Math.sin(t * 2 + L.seed) * .5); for (const [w, col] of [[3.4, INK], [2.3, L.feather], [.7, '#f4e6d0']]) { c.strokeStyle = col; c.lineWidth = w * S; c.beginPath(); c.moveTo(f0[0], f0[1]); c.quadraticCurveTo(f1[0], f1[1], f2[0], f2[1]); c.stroke() } c.strokeStyle = INK; c.lineWidth = .9 * S;
+    }
   };
   if (L.cape && sa > .12) drawCape();
+  if (L.scarf && sa > .12) drawScarf();
   if (L.quiver && sa > 0) drawQuiver();
   if (LR.k[2] < LL.k[2]) { drawLeg(LR); drawLeg(LL) } else { drawLeg(LL); drawLeg(LR) }
   if (L.robe) drawSkirt();
   const dR = (AR.e[2] + AR.h[2]) / 2 + .01, dL = (AL.e[2] + AL.h[2]) / 2;
   const sq = [[dR, drawArmR], [dL, drawArmL], [0, drawTorso]]; sq.sort((p, q) => p[0] - q[0]); for (const s of sq) s[1]();
   if (L.cape && sa <= .12) drawCape();
+  if (L.scarf && sa <= .12) drawScarf();
   if (L.quiver && sa <= 0) drawQuiver();
+  if (L.hairLong && sa > -.1) drawHairBack();
   drawHead();
+  if (L.hairLong && sa <= -.1) drawHairBack();
   if (L.lantern) { const q = P(fH + 1, -L.hip - 2, 27 + bob * .6); c.fillStyle = '#2a211a'; c.fillRect(q[0] - 2 * S, q[1] - 3 * S, 4 * S, 6 * S); c.fillStyle = '#ffd890'; c.fillRect(q[0] - 1.2 * S, q[1] - 2 * S, 2.4 * S, 4 * S); LIGHTS.push({ x: q[0], y: q[1], r: 34 * S, c: 'fire', a: .7 + Math.sin(t * 9) * .08 }) }
 }
 /* —— 首领：碎星巨像。一身碎岩，胸口嵌着一块星骸，裂缝里透着光 —— */

@@ -16,7 +16,9 @@ async def main():
                     r = await pg.evaluate(st['js'])
                     if r is not None: print('JS>', str(r)[:1500])
                 except Exception as e: print('EVALERR>', str(e)[:500])
-            if st.get('click'): await pg.click(st['click'])
+            if st.get('click'):
+                try: await pg.click(st['click'], timeout=4000)
+                except Exception as e: print('CLICKERR>', st['click'], str(e)[:120]); break
             if st.get('tap'): await pg.touchscreen.tap(st['tap'][0], st['tap'][1])
             await pg.wait_for_timeout(st.get('wait', 300))
             if st.get('shot'): await pg.screenshot(path='out/' + st['shot'] + '.png')

@@ -34,7 +34,8 @@ function mkHero(G, ps, x, y, me) {
   G.party.push(u); if (me) G.player = u; return u;
 }
 const BOT_ARM = { warrior: .35, paladin: .35, priest: .03, mage: .03, hunter: .12, rogue: .12 };
-function botSheet(cls, lv) { const C = CLS[cls], L = lv || 10; return { cls, name: BOT_NAME[cls], lv: L, pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L) } }
+const BOT_RACE = { seal: { warrior: 'dwarf', priest: 'human', mage: 'undead', hunter: 'human', rogue: 'undead' }, star: { warrior: 'giant', priest: 'elf', mage: 'orc', hunter: 'elf', rogue: 'orc' } };
+function botSheet(cls, lv, fac) { const C = CLS[cls], L = lv || 10; return { cls, name: BOT_NAME[cls], lv: L, fac: fac || 'seal', race: (BOT_RACE[fac] || BOT_RACE.seal)[cls], pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L) } }
 /* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
 function refreshHero(G, ps) {
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = Math.max(1, Math.round(ps.hpMax * k)); u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
@@ -433,6 +434,7 @@ function botAI(G, u, dt) {
   let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
   if (u === G.tank) tg = boss || tg;
   else if (tg.sumBy && G.t - (G.addsT || 0) < ai.addDelay) tg = boss || tg;
+  if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;
   if (C.role === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false); return } }
@@ -440,15 +442,23 @@ function botAI(G, u, dt) {
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
   botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);
 }
-/* 野外自动练级（测试用）：挑 G.autoMob 指定的怪打，血少了歇着 */
+/* 野外的自动战斗。G.autoOpt = {ax, ay, r, mobs, hold}：只在开自动的那个地方附近找怪（不会满地图跑），优先打任务要的怪，
+   不主动惹精英和高两级以上的；血少了先歇着；hold（在营地里）时不主动找怪。没有 autoOpt 是测试用的老办法：挑 G.autoMob 里的怪打。 */
 function soloAI(G, u, dt) {
-  const C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
+  const C = CLS[u.cls], O = G.autoOpt; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
   const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
   if (u.hp < u.hpMax * .35 && foes.length) G.input.pot = 1;
   let dz = null; for (const z of G.zones) if (z.team === 0 && inZone(z, u.x, u.y, 16)) { dz = z; break }
   if (dz) { escapeZone(G, u, dz); if (u.cast) cancelCast(G, u); if (foes.length) botAct(G, u, foes[0], foes, false); return }
-  let tg = foes[0];
-  if (!tg) { if (u.hp < u.hpMax * .85 || (u.resRegen && C.res.max > 100 && u.res < u.resMax * .4)) return; let bd = 1e9; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && (!G.autoMob || G.autoMob.indexOf(e.mob) >= 0)) { const d = dist(u, e); if (d < bd) { bd = d; tg = e } } }
+  let tg = null; const pk = u.pick ? G.byId[u.pick] : null; if (pk && pk.alive && pk.team === 1 && !pk.reset) tg = pk; else u.pick = 0;
+  if (!tg && foes.length) { const cur = G.byId[u.target]; if (cur && cur.alive && cur.combat) tg = cur; else { let bd = 1e9; for (const e of foes) { const d = dist(u, e); if (d < bd) { bd = d; tg = e } } } }
+  if (!tg) {
+    if (u.hp < u.hpMax * .85 || (u.resRegen && C.res.max > 100 && u.res < u.resMax * .4)) return;
+    if (O && O.hold) return; let bs = 1e9;
+    for (const e of G.units) { if (e.team !== 1 || !e.alive || e.reset) continue;
+      if (O) { if (e.elite || e.lv > u.lv + 2 || len2(e.x - O.ax, e.y - O.ay) > O.r) continue } else if (G.autoMob && G.autoMob.indexOf(e.mob) < 0) continue;
+      const sc = dist(u, e) - (O && O.mobs && O.mobs.indexOf(e.mob) >= 0 ? 2000 : 0); if (sc < bs) { bs = sc; tg = e } }
+  }
   if (!tg) return; u.target = tg.id;
   const d = dist(u, tg) - tg.r, rg = C.auto && C.auto.melee ? u.r + 26 : C.rng - 50;
   if (d > rg) { moveTo(u, tg.x, tg.y, 4); botAct(G, u, tg, foes, false); return }
@@ -457,13 +467,15 @@ function soloAI(G, u, dt) {
 /* ---------- 每一拍 ---------- */
 function cycleTarget(G, P) { const es = G.units.filter(e => e.team === 1 && e.alive && !e.reset && (e.combat || dist(P, e) < 520)); if (!es.length) return; es.sort((a, b) => dist(P, a) - dist(P, b)); const i = es.findIndex(e => e.id === P.target); P.target = es[(i + 1) % es.length].id }
 function usePotion(G, P) { if (!P.alive || P.pot <= 0 || P.potCd > 0 || P.hp >= P.hpMax) return false; P.pot--; P.potCd = 45; healU(G, P, P, P.hpMax * .35, 1); ev(G, { k: 'pot', u: P.id }); return true }
-function applyInput(G, P, I) {
-  let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l }
-  P.mx = mx; P.my = my;
-  if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) P.target = t.id; I.target = 0 }
-  if (I.cycle) { cycleTarget(G, P); I.cycle = 0 }
+function inputPick(G, P, I, auto) {
+  if (I.target) { const t = G.byId[I.target]; if (t && t.alive && t.team === 1) { P.target = t.id; if (auto) P.pick = t.id } I.target = 0 }
+  if (I.cycle) { cycleTarget(G, P); if (auto) P.pick = P.target; I.cycle = 0 }
   if (I.ftarget >= 0) { P.ftarget = P.ftarget === I.ftarget ? 0 : I.ftarget; I.ftarget = -1 }
   if (I.pot) { I.pot = 0; usePotion(G, P) }
+}
+function applyInput(G, P, I) {
+  let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l }
+  P.mx = mx; P.my = my; inputPick(G, P, I, false);
   const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
   const ft = G.byId[P.ftarget]; if (ft && !ft.alive) P.ftarget = 0;
   for (const i of I.press) if (P.sk[i]) castSk(G, P, P.sk[i], true);
@@ -517,11 +529,13 @@ function tickG(G) {
   G.tick++; G.t += dt;
   for (const u of G.units) { u.px = u.x; u.py = u.y }
   if (G.state !== 'play') { for (const u of G.units) u.actT += dt; if (G.state === 'ending') { G.endIn -= dt; if (G.endIn <= 0) G.state = 'done' } return }
-  const P = G.player, I = G.input; G.calm += dt;
-  if (P.alive && !G.auto) applyInput(G, P, I); else { I.press.length = 0; I.target = 0; I.cycle = 0; I.ftarget = -1; if (I.pot) { I.pot = 0; usePotion(G, P) } }
+  const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
+  if (!P.alive) { I.press.length = 0; I.target = 0; I.cycle = 0; I.ftarget = -1; I.pot = 0 }
+  else if (manual) applyInput(G, P, I);
+  else { inputPick(G, P, I, true); for (const i of I.press) if (P.sk[i]) castSk(G, P, P.sk[i], true); I.press.length = 0 }
   for (let i = 0; i < G.units.length; i++) {
     const u = G.units[i]; if (!u.alive) { u.actT += dt; u.deadT += dt; continue }
-    if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (G.auto) { if (G.kind === 'field') soloAI(G, u, dt); else botAI(G, u, dt) }
+    if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (!manual) { if (G.kind === 'field') soloAI(G, u, dt); else botAI(G, u, dt) }
   }
   for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') unitUpdate(G, u, dt) }
   // 飞行物
@@ -591,8 +605,8 @@ function fieldTick(G, dt) {
 /* ---------- 副本 ---------- */
 function newDungeon(ps, id, seed, opts) {
   const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = CLS[ps.cls].role, L = DG.lv; G.dg = DG; G.dgId = id; G.stageI = -1;
-  const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls);
-  const order = role === 'tank' ? [ps, botSheet('priest', L), botSheet('mage', L), botSheet('hunter', L), botSheet('rogue', L)] : role === 'heal' ? [botSheet('warrior', L), ps, botSheet('mage', L), botSheet('hunter', L), botSheet('rogue', L)] : [botSheet('warrior', L), botSheet('priest', L), ps, botSheet(dps[0], L), botSheet(dps[1], L)];
+  const dps = ['mage', 'hunter', 'rogue'].filter(c => c !== ps.cls), bs = c => botSheet(c, L, ps.fac);
+  const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
   let si = 0;
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = CLS[u.cls].role, A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
   nextStage(G); return G;

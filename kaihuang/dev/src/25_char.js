@@ -114,9 +114,9 @@ function rollLoot(ch, boss, party) {
     const need = party.filter(p => canUse(p.cls, it)), greed = !need.length, pool = greed ? party : need, rolls = [];
     for (const p of pool) {
       const me = p.kind === 'pc';
-      if (me && hasItem(ch, it.id)) { rolls.push({ n: p.name, cls: p.cls, me: 1, v: 0, pass: '已经有了' }); continue }
-      if (!me && !greed && (MRND() < .4 || (first && pi === 0 && canUse(ch.cls, it)))) { rolls.push({ n: p.name, cls: p.cls, me: 0, v: 0, pass: first && pi === 0 ? '让给你' : '用不上，放弃' }); continue }
-      const base = 1 + Math.floor(MRND() * 100), bonus = me && !greed ? ch.pity : 0; rolls.push({ n: p.name, cls: p.cls, me: me ? 1 : 0, v: base + bonus, base, bonus });
+      if (me && hasItem(ch, it.id)) { rolls.push({ n: p.name, cls: p.cls, race: p.race, fac: p.fac, me: 1, v: 0, pass: '已经有了' }); continue }
+      if (!me && !greed && (MRND() < .4 || (first && pi === 0 && canUse(ch.cls, it)))) { rolls.push({ n: p.name, cls: p.cls, race: p.race, fac: p.fac, me: 0, v: 0, pass: first && pi === 0 ? '让给你' : '用不上，放弃' }); continue }
+      const base = 1 + Math.floor(MRND() * 100), bonus = me && !greed ? ch.pity : 0; rolls.push({ n: p.name, cls: p.cls, race: p.race, fac: p.fac, me: me ? 1 : 0, v: base + bonus, base, bonus });
     }
     let win = -1, bv = 0; rolls.forEach((r, i) => { if (r.v > bv || (r.v === bv && r.v > 0 && r.me)) { bv = r.v; win = i } });
     const meR = rolls.find(r => r.me), won = win >= 0 && rolls[win].me === 1;
