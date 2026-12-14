@@ -456,7 +456,7 @@ function socRunDone(W, G) {
     const p = W.P[i], inG = g && g.mem.some(m => m.i === i), loot = run.loot[i], o = { dg: G.dgId, item: loot && loot.got, boss: loot && loot.boss }, d = now + (6 + k * 7 + R() * 12) * 1000;
     let list = loot && loot.got ? SOC_T.gRunGot : loot && loot.lost && R() < .7 ? SOC_T.gRunLose : SOC_T.gRunWin; if (!inG && R() < .5) return;
     if (!inG) list = ['谢谢' + CH.name + '的车', '{dg}通了 好队', '这车稳', '下次还跟'];
-    SOC.q.push({ t: d, chn: inG ? 'g' : 'w', f: p.f, s: i, x: () => socStyle(socFill(socPick(list, R), p, W, o), p) });
+    const line = socPickT(list, R); SOC.q.push({ t: d, chn: inG ? 'g' : 'w', f: p.f, s: i, x: () => socStyle(socFill(line, p, W, o), p) });
   });
   SOC.run = null;
 }
