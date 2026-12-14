@@ -82,7 +82,7 @@ function raidNext(G, from) {
 function raidLeadAI(G, u) {
   const R = G.r3, tg = raidNext(G, u); if (!tg) return; const tank = isTank(G, u);
   let ok = raidReady(G); if (ok && tg.arena) for (const p of G.party) if (p.alive && dist(p, u) > 380) { ok = false; break }
-  if (!ok) { if (!R.waitT) R.waitT = G.t; if (G.t - R.waitT < 25) return } R.waitT = 0;
+  if (!ok) { if (!R.waitT) R.waitT = G.t; if (G.t - R.waitT < 25) return } else R.waitT = 0;      // 等满 25 秒就不再等（打起来时清掉，见 raidMapTick）
   u.target = tg.id; const d = dist(u, tg) - tg.r;
   if (tank && !tg.arena && d < 420) { if (u.cls === 'warrior' && castSk(G, u, 'w_charge') === 'ok') return; if (d < 320 && castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') === 'ok') return }
   navTo(G, u, tg.x, tg.y, tg.r + u.r + 8);
@@ -118,7 +118,7 @@ function raidMapTick(G, dt) {
     else if (!S.closed && (S.t -= dt) <= 0) { S.closed = 1;
       for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (d <= S.r - p.r) p.sealIn = 1; else if (d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d; p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k; p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }
       ev(G, { k: 'sealClose', u: e.id }) } }
-  const fight = raidFighting(G);
+  const fight = raidFighting(G); if (fight) R.waitT = 0;
   if (!fight && G.calm > 3) for (const u of G.party) if (!u.alive) { u.alive = true; u.hp = Math.round(u.hpMax * .3); u.act = ''; u.buffs.length = 0; u.swal = 0; u.habs = 0; ev(G, { k: 'revive', u: u.id }) }
   // 手动领队（玩家不是坦克）：走近一窝怪、走进首领场地、或者按了「开怪」——主坦去拉
   if (I.pull || (!fight && raidLeader(G) === P && P !== G.tank && !R.pullT)) {
@@ -139,6 +139,13 @@ function raidRespawn(G) {
   G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.seal = null; G.boss = null; G.intr = null;
   G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = cx + ((i % 5) - 2) * 55; u.y = u.py = cy + (Math.floor(i / 5) - .5) * 55; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.swal = 0; u.habs = 0; u.sealIn = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   mech3Stage(G); G.state = 'play'; G.calm = 9; ev(G, { k: 'respawn3', n: r.n });
+}
+/* 放技能时手上没有目标（也没有在打的怪）：只挑够得着的——离得不远（600 以内）、同一个区域或门开着、首领要人已经站进它的场地 */
+function raidNear(G, u) {
+  const M = G.map, ra = regionAt(M, u.x, u.y); let best = null, bd = 600;
+  for (const e of G.units) { if (e.team === u.team || !e.alive || e.reset) continue; const d = dist(u, e) - e.r; if (d >= bd) continue;
+    if (e.arena && dist(u, e.arena) > e.arena.r) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && !G.gates[Math.min(ra.id, rb.id)]) continue; bd = d; best = e }
+  return best;
 }
 /* 测试用（LAZY=1）：玩家「站着不动」在大地图上的意思——不躲机制、只按第一个技能，但不打的时候会跟着队伍走 */
 function raidLazy(G) { const P = G.player, I = G.input; I.mx = I.my = 0; if (!P.alive || raidFighting(G)) return; const L = G.tank && G.tank.alive ? G.tank : null; if (!L) return; const dx = L.x - P.x, dy = L.y - P.y, d = len2(dx, dy); if (d > 160) { I.mx = dx / d; I.my = dy / d } }

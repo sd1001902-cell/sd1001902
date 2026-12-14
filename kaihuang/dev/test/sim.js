@@ -41,7 +41,7 @@ if (mode === 'dg') {
     let win = 0, tsum = 0, dead = 0, wipes = 0, pd = 0; const nS = K.DUNGEON[DG].stages.length, st = Array(nS).fill(0), sd = Array(nS).fill(0), dps = {};
     for (let i = 0; i < N; i++) {
       const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, DG), DG, 1000 + i * 7919, { auto: !process.env.LAZY, lead: process.env.LAZY ? 1 : 0 }); let t0 = 0, d0 = 0, w = 0, n = 0; if (process.env.LAZY) G.input.hold[0] = 1;      // LAZY=1：玩家站着不动只按第一个技能，看电脑队友带不带得动
-      while (G.state !== 'done' && n++ < 30 * (K.DUNGEON[DG].raid ? 3000 : 1500)) {
+      while (G.state !== 'done' && n++ < 30 * (K.DUNGEON[DG].raid ? 4800 : 1500)) {
         if (process.env.LAZY && G.big) K.raidLazy(G);      // 大地图：站着不动的玩家不打的时候跟着走
         K.tickG(G);
         for (const e of G.ev) if (e.k === 'clear') { st[e.i] += G.t - t0; sd[e.i] += G.st.deaths - d0; if (G.big) { t0 = G.t; d0 = G.st.deaths } if (detail) console.log(' ', cls, '关', e.i + 1, (G.t - t0).toFixed(0) + 's', '倒', G.st.deaths - d0, G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ')) }

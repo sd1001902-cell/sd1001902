@@ -5,7 +5,7 @@ const who = (G, id) => id === G.player.id ? '(玩家)' : '(队友)';
 for (let i = 0; i < N; i++) {
   const ch = K.testChar('seal', 'human', cls), G = K.newDungeon(K.dgStats(ch, dg), dg, 500 + i * 977, { auto: !lazy, lead: lazy ? 1 : 0 }); if (lazy) G.input.hold[0] = 1; let t0 = 0;
   if (process.env.SKILL) { const T = K.SK_TIER[process.env.SKILL], R = K.mkRng(77 + i); let j = 0; for (const u of G.party) if (u.kind === 'bot') { u.name += j++; u.skill = T ? T.lo + (T.hi - T.lo) * R() : +process.env.SKILL } }      /* 子：SKILL=steady|ok|sloppy 或一个 0–1 的数，电脑队友带上水平 */
-  for (let n = 0; n < 30 * 60 * (K.DUNGEON[dg].raid ? 45 : 25) && G.state !== 'done'; n++) {
+  for (let n = 0; n < 30 * 60 * (K.DUNGEON[dg].raid ? 80 : 25) && G.state !== 'done'; n++) {
     if (lazy && G.big) K.raidLazy(G);
     K.tickG(G);
     for (const e of G.ev) {
