@@ -360,6 +360,7 @@ function mobAbil(G, e, ab, tg, reach) {
 function mobReset(G, e) {
   e.combat = false; e.threat = {}; e.reset = true; e.bc = null; e.swing = null; e.target = 0; e.buffs.length = 0; e.sumI = 0; e.frz = 0; e.atkK = 1; if (e.fix) { e.spd /= e.fix.a.spdK; e.fix = null } e.vulnT = 0; e.addsN = 0; e.guardK = 0; if (e.kind === 'boss') { G.beam = null; for (const p of G.pads) p.on = 0 }
   if (e.kind === 'boss' && G.marks) mech2Reset(G, e);
+  if (e.kind === 'boss') mech4Reset(G, e);      /* 第三个小副本 */
   for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === e.id) G.zones.splice(i, 1);
   for (const ab of e.abil) ab.t = ab.a.first !== undefined ? ab.a.first : ab.a.cd ? ab.a.cd * .5 : 0;
   if (e.sumBy) kill(G, e, null);
@@ -403,10 +404,12 @@ function mechTick(G, dt) {
       if (b.t <= 0) G.beam = null }
   }
   mech2Tick(G, dt);
+  mech4Tick(G, dt);      /* 第三个小副本「幽都玄宫」（23_mech4.js） */
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
   const d2 = mech2Duty(G, u); if (d2) return d2;
+  const d4 = mech4Duty(G, u); if (d4) return d4;      /* 第三个小副本 */
   const b = G.beam;
   if (b) { const d = len2(u.x - b.x, u.y - b.y), ua = datan2(u.y - b.y, u.x - b.x), sg = b.om > 0 ? 1 : -1, rel = angDiff(b.a, ua) * sg;      // 我在光前面多少弧度（顺着它转的方向）
     if (rel > -.05 && rel < 1.25 && d < b.len + 40) { const na = ua + sg * .55, r = clamp(d, 130, 220); moveTo(u, b.x + dcos(na) * r, b.y + dsin(na) * r, 3); return 1 } }
@@ -807,6 +810,7 @@ function botAI(G, u, dt) {
   if (u === G.tank) tg = boss || tg;
   else if (tg.sumBy && G.t - (G.addsT || 0) < ai.addDelay) tg = boss || tg;
   if (G.kind === 'dungeon') tg = mech2Target(G, u, tg, foes) || tg;      // 第二个副本：该打哪只
+  if (G.kind === 'dungeon') tg = mech4Target(G, u, tg, foes) || tg;      /* 第三个小副本：幻身时只打真身 */
   if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;
@@ -1008,6 +1012,7 @@ function nextStage(G) {
   G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   for (const [m, x, y] of S.mobs) { const e = mkMob(G, m, G.dg.lv, x, y, { hpK: S.hpK || 1, dmgK: S.dmgK || 1 }); if (e.kind === 'boss') G.boss = e }
   mech2Stage(G);
+  mech4Stage(G);      /* 第三个小副本 */
   ev(G, { k: 'stage', i: G.stageI });
 }
 function retryStage(G) { G.stageI--; nextStage(G) }
