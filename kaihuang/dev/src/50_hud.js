@@ -14,6 +14,7 @@ function txt(c, s, x, y, font, col, al, ol) { c.font = font; c.textAlign = al ||
 /* 技能图标：画成一张张圆牌（画法在 33_icon.js 的 ICO.skill）。调用方式没变：drawIcon(c, 代号, x, y, 大小, 颜色)。
    颜色传那几种灰（ICON_DIM）就是灰着画；只有「菜单」「换目标」两个界面记号还是线条。 */
 function drawIcon(c, ic, x, y, s, col) {
+  if ((ic === 'menu' || ic === 'target') && ICO.hasUi('h_' + ic)) { drawUiTile(c, 'h_' + ic, x, y, s * 1.4, col); return }      /* 「菜单」「换目标」也画成图（33_icon.js 的 UIP） */
   if (ic !== 'menu' && ic !== 'target') { drawSkillTile(c, ic, x, y, s, col); return }
   c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
   const L = (...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke() };
