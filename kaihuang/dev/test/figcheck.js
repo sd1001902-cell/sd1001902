@@ -3,7 +3,8 @@
 // 二：按一身具体装备的画法（29b_wear.js）——六职业 × 两阵营 × 全部种族，白装、绿装各档、每件蓝装单穿、全套蓝装、
 //     光着的、穿错甲种的、还没出的新装备（假装加几件）、电脑队友各等级的一身，各个动作都画一遍。看会不会抛错。
 const fs = require('fs'), rd = f => fs.readFileSync(__dirname + '/../src/' + f + '.js', 'utf8');
-const { FIG, WEAR, ITEM, CLS, FAC, addItem } = new Function(['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '29_fig', '29b_wear'].map(rd).join('\n') + '; return { FIG, WEAR, ITEM, CLS, FAC, addItem }')();
+if (typeof Path2D === 'undefined') global.Path2D = class { constructor(d) { this.d = d } };      // 图标（33_icon.js）用 Path2D，node 里没有，给个空的
+const { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 } = new Function(['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '15_raid', '29_fig', '29b_wear', '33_icon'].map(rd).join('\n') + '; return { FIG, WEAR, ITEM, CLS, FAC, addItem, ICO, DROP3 }')();
 const G = { addColorStop() { } }, P = new Proxy(function () { }, { get: (t, k) => k === 'globalAlpha' ? 1 : k === 'createRadialGradient' || k === 'createLinearGradient' ? () => G : typeof k === 'symbol' ? undefined : P, set: () => true, apply: () => P });
 const ACTS = [null, { k: 'slash', p: .4 }, { k: 'slash', p: .7 }, { k: 'shoot', p: .4 }, { k: 'shoot', p: .6 }, { k: 'cast', p: .5 }, { k: 'cast', p: .7 }];
 let n = 0; for (const race of Object.keys(FIG.BUILD)) for (const cls of Object.keys(FIG.OUTFIT)) for (let tier = 0; tier < 3; tier++) for (const act of ACTS) { FIG.draw(P, 0, 0, FIG.look(race, cls, tier), { t: 1.3, s: 1, dir: 1, mv: act ? 0 : 1, ph: 1, act, hit: .5 }); n++ }
@@ -35,4 +36,9 @@ const seen = {}; let dup = 0; for (const id of ids) for (const [cls, fac] of [['
 // 配色是从图标那边（33_icon.js）抄来的，那边改了这里要报出来
 { const ic = rd('33_icon'), me = rd('29b_wear'), grab = (src, name) => { const i = src.indexOf('const ' + name + ' = '), j = src.indexOf(name === 'MAT' || name === 'IMAT' ? '};' : '];', i); return src.slice(src.indexOf('=', i) + 1, j).replace(/\s+/g, '').replace(/STEEL_D/g, "'#98a6b6'").replace(/STEEL/g, "'#e4eaf0'") }; if (grab(ic, 'MAT') !== grab(me, 'IMAT')) { console.log('图标的 MAT 配色改过了，29b_wear.js 的 IMAT 要跟着改'); process.exit(1) } if (grab(ic, 'BLADE') !== grab(me, 'IBLADE')) { console.log('图标的 BLADE 配色改过了，29b_wear.js 的 IBLADE 要跟着改'); process.exit(1) } }
 console.log('按装备：' + sets + ' 身行头 × 7 个动作 = ' + m + ' 张，没有报错；撞脸 ' + dup + ' 对');
+// 团本紫装（帮手「卯」）：每件上身的都要有单独设计（不用兜底的自动画法），每件都要有自己的图标；图标画一遍不报错
+{ const raid = ids.filter(id => ITEM[id].q === 3 && ITEM[id].from && DROP3[ITEM[id].from]), miss = [];
+  for (const id of raid) { const it = ITEM[id]; if (SL.indexOf(it.slot) >= 0) { const cls = Object.keys(CLS).find(k => !(it.at && it.at !== CLS[k].at) && !(it.wt && it.wt !== CLS[k].wt)); for (const fac of Object.keys(FAC)) if (!WEAR.spec(id, cls, fac).u) miss.push(id + '（身上）') } if (!ICO.art[id]) miss.push(id + '（图标）'); ICO.item(P, it) }
+  if (miss.length) { console.log('团本紫装没有单独设计：' + miss.join('、')); process.exit(1) }
+  console.log('团本紫装：' + raid.length + ' 件，身上、图标都是单独设计，画一遍没有报错') }
 if (dup) process.exit(1);
