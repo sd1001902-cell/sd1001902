@@ -108,6 +108,7 @@ function dealDmg(G, src, tg, amt, o) {
     if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }) }                           // 盾反：减半，弹回去
   }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
+  if (o.av && tg.team === 0) amt *= dgScar(G, tg);      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
   if (hasBuff(tg, 'wall')) d *= .5;
@@ -428,7 +429,7 @@ function mechTick(G, dt) {
   const b = G.beam; if (b) {
     const src = G.byId[b.s]; if (!src || !src.alive || G.state !== 'play') G.beam = null; else if (b.warm > 0) b.warm -= dt;
     else { b.a += b.om * dt; b.t -= dt; b.acc += dt;
-      if (b.acc >= .3) { b.acc -= .3; for (const u of G.party) if (u.alive) { const d = len2(u.x - b.x, u.y - b.y); if (d < b.len && d > 24 && Math.abs(angDiff(b.a, datan2(u.y - b.y, u.x - b.x))) < b.half + u.r / Math.max(70, d)) { dealDmg(G, src, u, u.hpMax * b.pct, { raw: 1 }); ev(G, { k: 'beamHit', t: u.id }) } } }
+      if (b.acc >= .3) { b.acc -= .3; for (const u of G.party) if (u.alive) { const d = len2(u.x - b.x, u.y - b.y); if (d < b.len && d > 24 && Math.abs(angDiff(b.a, datan2(u.y - b.y, u.x - b.x))) < b.half + u.r / Math.max(70, d)) { dealDmg(G, src, u, u.hpMax * b.pct * dgStay(G, u, .4), { raw: 1 }); ev(G, { k: 'beamHit', t: u.id }) } } }
       if (b.t <= 0) G.beam = null }
   }
   mech2Tick(G, dt);
@@ -997,7 +998,7 @@ function tickG(G) {
     G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
       // 坠星：吃一个留「灼伤」30 秒，带着灼伤再吃一个伤害翻倍——失误一次能救回来，连着失误就倒
-      const bn = z.star ? hasBuff(u, 'burn') : null, k = bn ? 1 + bn.n : 1;
+      const bn = z.star ? hasBuff(u, 'burn') : null, k = (bn ? 1 + bn.n : 1) * dgAvK(G, u, z);      /* 前四个五人本：站在范围里的人挨得更重（24_cost.js） */
       dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1 }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
     }
     if (G.state !== 'play') break;

@@ -15,8 +15,8 @@ MOB.d_ranyi = { n: '冉遗鱼', art: ['dy', 'ranyi', 1.2], hp: 1900, dmg: 70, iv
 // —— 一号：毕方 ——
 MOB.bifang = { n: '独足火鸟 · 毕方', boss: 1, art: ['dyb', 'bifang', 1.25], hp: 124000, dmg: 690, iv: 1.8, spd: 105, r: 28, enrage: 300,
   abil: [{ k: 'cone', n: '喙啄', range: 170, half: .9, wind: 1.4, dmg: 950, cd: 13, first: 7 },
-    { k: 'brand', n: '火引', cnt: 2, t: 4.6, r: 100, dmg: 1900, self: 420, cd: 19, first: 11 },      // 点两个人：几秒后从他身上炸开，炸的是站在他旁边的人——带着火跑开
-    { k: 'los', n: '焚天', cast: 5.2, pct: .9, cd: 34, first: 25 }] };                                // 读条放全场大火：躲到石柱背后（石柱挡在你和它中间）才没事
+    { k: 'brand', n: '火引', cnt: 2, t: 4.6, r: 100, dmg: 2700, self: 420, cd: 19, first: 11 },      /* 犯错代价：炸到旁人 1900→2700 */      // 点两个人：几秒后从他身上炸开，炸的是站在他旁边的人——带着火跑开
+    { k: 'los', n: '焚天', cast: 5.2, pct: 1.15, cd: 34, first: 25 }] };      /* 犯错代价：没躲到柱子后 .9→1.15（烧死） */                                // 读条放全场大火：躲到石柱背后（石柱挡在你和它中间）才没事
 // —— 二号：钦䲹与鼓（一只近身、一只远远地打；两只同命） ——
 MOB.qinpi = { n: '大鹗 · 钦䲹', boss: 1, art: ['dyb', 'qinpi', 1.15], hp: 59000, dmg: 400, iv: 1.7, spd: 108, r: 26, enrage: 300, twin: 'gu',
   swap: { t: 13, guard: .3, vuln: 1.25, down: 10, back: .25 },      // 换羽：每 13 秒换一只披护羽（只挨三成），没披的多挨两成半；同命：一只垂死 10 秒内没打倒另一只，它就站起来，两只的血都回到两成半
@@ -27,9 +27,9 @@ MOB.gu = { n: '鵕鸟 · 鼓', boss: 1, art: ['dyb', 'gu', 1.15], hp: 59000, dmg
 MOB.wisp = { n: '火婴', art: ['dy', 'tiaoyu', .95], hp: 2500, dmg: 0, iv: 9, spd: 64, r: 12, orb: 1 };            // 只会追着被点名的人飘；碰到人就炸
 MOB.jiuying = { n: '水火之怪 · 九婴', boss: 1, art: ['dyb', 'jiuying', 1.1], hp: 170000, dmg: 720, iv: 1.8, spd: 95, r: 40, enrage: 330,
   abil: [{ k: 'cone', n: '九首横扫', range: 215, half: .95, wind: 1.4, dmg: 950, cd: 13, first: 7 },
-    { k: 'chain', n: '九首连啼', cnt: 3, cast: 2.3, pct: .17, cd: 30, first: 14 },                                             // 连着读三次条，每一声都要打断；漏一声全队掉血、它还更凶
-    { k: 'half', n: '水火分界', warm: 3.4, t: 5, pct: .12, cd: 30, first: 26 },                                                 // 半边场地起火（下一次换另外半边）：走到没烧的那半边
-    { k: 'orbs', n: '水幕', cnt: 2, mob: 'wisp', guard: .25, t: 21, r: 130, hit: .32, pop: .08, expose: 8, vuln: 1.5, cd: 44, first: 40 }] };      // 披上水幕只挨两成半；放出火婴追人——把火婴引到九婴身边打爆，炸穿水幕
+    { k: 'chain', n: '九首连啼', cnt: 3, cast: 2.3, pct: .26, cd: 30, first: 14 },      /* 犯错代价：漏一声全队掉 .17→.26（记在该打断的人头上） */                                             // 连着读三次条，每一声都要打断；漏一声全队掉血、它还更凶
+    { k: 'half', n: '水火分界', warm: 3.4, t: 5, pct: .18, cd: 30, first: 26 },      /* 犯错代价：站在火里每秒 .12→.18 */                                                 // 半边场地起火（下一次换另外半边）：走到没烧的那半边
+    { k: 'orbs', n: '水幕', cnt: 2, mob: 'wisp', guard: .25, t: 21, r: 130, hit: .5, pop: .08, expose: 8, vuln: 1.5, cd: 44, first: 40 }] };      // 披上水幕只挨两成半；放出火婴追人——把火婴引到九婴身边打爆，炸穿水幕
 /* 副本。min：几级能进；th：方厅用哪种样子；tint：给场地罩一层颜色 */
 DUNGEON.ruins.min = 8;
 DUNGEON.xiong = { n: '凶水泽', lv: 20, min: 18, stages: [

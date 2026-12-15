@@ -20,16 +20,16 @@ const MOB = {
   /* 首领各有各的机制（0.5）。键名没换（掉落表、存档里的首杀都认这个名字），只是换了妖和打法 */
   badger: { n: '凶猿 · 朱厌', boss: 1, art: ['dyb', 'zhuyan', 1.15], hp: 66000, dmg: 620, iv: 1.8, spd: 100, r: 26, enrage: 240,
     abil: [{ k: 'cone', n: '横臂', range: 175, half: 1, wind: 1.5, dmg: 850, cd: 13, first: 7 },
-      { k: 'fixate', n: '追猎', t: 7, cd: 21, first: 11, spdK: 1.25, hitK: 1.5, vuln: 1.3 },                      // 盯上一个人追着打：被盯的绕着跑，其他人趁机打（它这时多挨三成）
+      { k: 'fixate', n: '追猎', t: 7, cd: 21, first: 11, spdK: 1.25, hitK: 2.2, vuln: 1.3 },      /* 犯错代价：被追上挨的那一下 hitK 1.5→2.2 */                      // 盯上一个人追着打：被盯的绕着跑，其他人趁机打（它这时多挨三成）
       { k: 'summon', at: [.66, .33], mob: 'xingxing', cnt: 3, n: '啸聚', hpK: 1.3, guard: .4 }] },                // 叫来三只狌狌：狌狌活着它只挨四成伤害，得先杀小的
   tusk: { n: '四角凶牛 · 诸怀', boss: 1, art: ['dyb', 'zhuhuai', 1.2], hp: 78000, dmg: 640, iv: 1.9, spd: 105, r: 38, enrage: 240,
     abil: [{ k: 'pcharge', n: '冲撞', aim: 2.6, len: 640, w: 84, dmg: 1100, cd: 15, first: 6, stun: 5, vuln: 2 },      // 瞄着一个人冲：躲到柱子后面让它撞柱子，它晕 5 秒、挨双倍
       { k: 'soak', n: '震地', r: 95, delay: 4.2, dmg: 3400, cd: 17, first: 12 },                                    // 金圈：站进去的人平分这一下；没人站，全队各吃一半
       { k: 'dot', n: '瘴气', pct: .025, t: 12, cd: 18, first: 9 }, { k: 'frenzy', at: .3 }] },
   golem: { n: '碎星巨像', boss: 1, art: ['golem'], hp: 104000, dmg: 680, iv: 1.8, spd: 92, r: 46, enrage: 280,
-    abil: [{ k: 'cast', n: '星骸震荡', eff: 'shock', cast: 3, pct: .3, cd: 24, first: 15, intr: 1 }, { k: 'cone', n: '横扫', range: 220, half: .95, wind: 1.4, dmg: 900, cd: 12, first: 7 },
-      { k: 'pads', n: '充能', cnt: 2, t: 9, need: 2, pct: .28, cd: 27, first: 12 },                                    // 亮起两三块水晶：每块要有人站上去踩 2 秒，没踩灭的到点全场炸
-      { k: 'beam', n: '扫场光束', warm: 1.6, t: 7, om: .6, half: .13, len: 560, pct: .08, cd: 31, first: 24 },           // 一道光绕着它转：赶在光前面跑
+    abil: [{ k: 'cast', n: '星骸震荡', eff: 'shock', cast: 3, pct: .4, cd: 24, first: 15, intr: 1 }      /* 犯错代价：没断掉全队掉 .3→.4 */, { k: 'cone', n: '横扫', range: 220, half: .95, wind: 1.4, dmg: 900, cd: 12, first: 7 },
+      { k: 'pads', n: '充能', cnt: 2, t: 9, need: 2, pct: .42, cd: 27, first: 12 },      /* 犯错代价：没踩灭全队掉 .28→.42 */                                    // 亮起两三块水晶：每块要有人站上去踩 2 秒，没踩灭的到点全场炸
+      { k: 'beam', n: '扫场光束', warm: 1.6, t: 7, om: .6, half: .13, len: 560, pct: .09, cd: 31, first: 24 },      /* 犯错代价：.08→.09，越待越疼（24_cost.js 的 DG_STAY） */           // 一道光绕着它转：赶在光前面跑
       { k: 'summon', at: [.5], mob: 'shard', cnt: 3, n: '崩解', cast: 2.2, hpK: 2.1, expose: 10, vuln: 1.6 }] },      // 裂片都打掉以后核心露出来 10 秒，多挨六成
 };
 /* —— 野外：陨星荒原（1–10 级），两个阵营共用一张，营地分在西南、东南 —— */
