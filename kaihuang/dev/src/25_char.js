@@ -43,6 +43,7 @@ function charStats(ch) {
     if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
   }
   o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
+  if (o.role === 'dps' && C.role !== 'dps') o.dmgP *= offLvK(ch.cls, ch.lv);      /* 输出战士的补偿按等级打折（13_talents.js） */
   o.pet = ch.cls === 'hunter' && talSpent(ch, 1) > 0 ? 1 + o.petK : 0;
   pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
   o.sk = ch.bar.map(id => SK[id].lv <= ch.lv ? id : ''); o.sk.push(C.buff && SK[C.buff].lv <= ch.lv ? C.buff : '');      // 第七个：职业的增益技能
@@ -53,6 +54,7 @@ function gainXp(ch, v, src) {
   if (ch.lv >= LV_CAP || v <= 0) return { v: 0, up: 0, thin: 0 }; let thin = 0;
   if (src === 'kill') { const k = dayKey(Date.now()); if (ch.day.k !== k) ch.day = { k, xp: 0 }; const left = Math.max(0, dayXp(ch.lv) - ch.day.xp), full = Math.min(v, left); ch.day.xp += v; if (full < v) { thin = 1; v = full + Math.round((v - full) * .1) } }
   ch.xp += v; let up = 0; while (ch.lv < LV_CAP && ch.xp >= xpNeed(ch.lv)) { ch.xp -= xpNeed(ch.lv); ch.lv++; up++ }
+  if (up) lvLearn(ch);      /* 升了级学到等级技能：输出位置的战士放上技能栏（13_talents.js） */
   if (ch.lv >= LV_CAP) ch.xp = 0; return { v, up, thin };
 }
 /* —— 背包、装备 —— */
@@ -72,14 +74,15 @@ function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLe
 function talAdd(ch, id) {
   if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
   if (t.learn && ch.bar.indexOf(t.learn) < 0) { let i = ch.bar.indexOf(t.rep); if (i < 0) i = talRepSlot(ch, t); if (i >= 0) ch.bar[i] = t.learn }      // 新学的技能先顶掉一个，技能页里可以自己换
+  lvLearn(ch);      /* 点成了输出位置：等级技能放上技能栏 */
   return true;
 }
 /* 现在会的主动技能：职业的六个 + 天赋学到的 */
-function knownSkills(ch) { const a = CLS[ch.cls].sk.slice(); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
-function barSwap(ch, slot, id) { const j = ch.bar.indexOf(id); if (j >= 0) { ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id } else ch.bar[slot] = id }
-function talFix(ch) { if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); ch.tv = TAL_VER } const k = knownSkills(ch); ch.bar = ch.bar.map((id, i) => k.indexOf(id) >= 0 ? id : CLS[ch.cls].sk[i]); return ch }
+function knownSkills(ch) { const a = CLS[ch.cls].sk.concat(lvSkills(ch)); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
+function barSwap(ch, slot, id) { lvMark(ch, slot, id); const j = ch.bar.indexOf(id); if (j >= 0) { ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id } else ch.bar[slot] = id }
+function talFix(ch) { if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); ch.tv = TAL_VER } const k = knownSkills(ch); ch.bar = ch.bar.map((id, i) => k.indexOf(id) >= 0 ? id : CLS[ch.cls].sk[i]); lvLearn(ch); return ch }
 const respecCost = ch => 10 * ch.lv;
-function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); return true }
+function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); lvLearn(ch); return true }
 /* —— 任务 —— */
 const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
 const qNeed = Q => Q.obj.n || 1;
@@ -161,7 +164,7 @@ function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) 
 /* 修 0.7–0.8 建的试玩角色：那时把青岚泽的任务也标成了做完，接不到任务没法升级。试玩角色不可能真做过这些（标成做完就接不了），全部还原成没做 */
 function qFixTest(c) { if (!c.test || c.qfix) return; for (const Q of QUEST) if ((Q.zone || 'wastes') !== 'wastes' && c.qd[Q.id]) delete c.qd[Q.id]; c.qfix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; return CH }
-function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
+function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; lvLearn(ch); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }
 /* —— 团本的每周进度：每周一（本地时间）重置；打倒的首领记在角色身上 ch.raid = { wk: 这周一的日期数, done: [首领键…] }（老存档没有这个字段，读的时候补） —— */
 function weekKey(t) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d.getTime()) }

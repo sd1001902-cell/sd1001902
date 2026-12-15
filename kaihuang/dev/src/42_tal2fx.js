@@ -11,11 +11,14 @@ const T2_BUFF_N = [['mount', '镇岳'], ['t_corona', '日冕'], ['t_army', '破�
 function tal2Events(G) {
   const P = G.player, me = P.id;
   for (const e of G.ev) {
-    if (e.k === 'sk' && SK[e.id] && SK[e.id].t2) { const u = G.byId[e.u], v = e.u === me ? 1 : .35; if (u) { const s = { w_mount: 'shield', w_army: 'quake', pl_corona: 'holy', pl_ray: 'holy', h_locust: 'bow', r_phantom: 'blink', p_soulburn: 'fire', m_phoenix: 'fire', m_abyss: 'ice', m_storm: 'shock' }[e.id]; if (s) sfx(s, v) } continue }
+    if (e.k === 'sk' && (e.id === 'w_rend' || e.id === 'w_bloodblade')) { const t = G.byId[e.t], b = e.id === 'w_bloodblade'; if (t) burst(t.x, t.y, uz(t), b ? 12 : 7, 'red', b ? 150 : 110, 5, .3, 0); if (e.u === me) sfx('hit', .8) }      /* 裂锋、血刃：刀口迸红 */
+    if (e.k === 'sk' && SK[e.id] && SK[e.id].t2) { const u = G.byId[e.u], v = e.u === me ? 1 : .35; if (u) { const s = { w_mount: 'shield', w_army: 'quake', pl_corona: 'holy', pl_ray: 'holy', h_locust: 'bow', r_phantom: 'blink', w_rend: 'swing', w_bloodblade: 'smash', p_soulburn: 'fire', m_phoenix: 'fire', m_abyss: 'ice', m_storm: 'shock' }[e.id]; if (s) sfx(s, v) } continue }
     if (e.k !== 't2') continue;
     const u = G.byId[e.u], mine = e.u === me, at = (x, y) => [x === undefined ? (u ? u.x : 0) : x, y === undefined ? (u ? u.y : 0) : y];
     switch (e.e) {
       case 'shatter': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 16, 'red', 170, 6, .45, 30); ring(t.x, t.y, 10, 60 + t.r, .35, '255,120,80', 6); if (mine) ftext(t.x, t.y, utop(t) + 10, '崩甲 ×' + e.n, '#ff9a60', 17, { vx: 0 }) } sfx('smash', mine ? .8 : .3); FX.shake = Math.max(FX.shake, mine ? 3 : 1) } break;
+      case 'ovf': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 6, 'fire', 100, 4, .25, 0); if (mine) ftext(t.x, t.y, utop(t) + 6, '怒溢', '#ff8a50', 13, { vx: 0 }) } sfx('hit', mine ? .6 : .15) } break;      /* 怒溢：怒气快满，普攻多砍一截 */
+      case 'bblade': { const t = G.byId[e.t]; if (t) { ring(t.x, t.y, 10, 50 + t.r, .3, '255,60,40', 5); if (mine) ftext(t.x, t.y, utop(t) + 12, '血刃 ×' + e.n, '#ff5040', 16, { vx: 0 }) } if (mine) FX.shake = Math.max(FX.shake, 2) } break;      /* 血刃：血怒 5 层以上砍出去，报层数 */
       case 'wave': { const t = G.byId[e.t]; if (t) burst(t.x, t.y, uz(t), 8, 'red', 120, 5, .3, 0); sfx('swing', mine ? .7 : .2) } break;
       case 'bashring': if (u) { ring(u.x, u.y, 14, 120, .35, '224,184,96', 6); burst(u.x, u.y, 4, 12, 'rgba(130,120,104,.75)', 140, 4, .4, 60) } sfx('clang', mine ? 1 : .3); break;
       case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam([a.x, a.y, 40], [b.x, b.y, uz(b)], '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;

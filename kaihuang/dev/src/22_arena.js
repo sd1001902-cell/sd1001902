@@ -29,20 +29,20 @@ const ARENA = {
   band: {
     10: {
       hp: { warrior: .71, paladin: .78, hunter: 1.09, rogue: 1.02, priest: 1.24, mage: 1.34 },
-      tree: { warrior: [1.38, .79, .92], paladin: [1.57, .99, .93], hunter: [1.15, .95, 1.05], rogue: [1.22, .98, 1.17], priest: [1.76, .5, .96], mage: [1.1, .82, 1.22] },
-      vs: { warrior: { paladin: 1.18, hunter: .94, rogue: .97, priest: 1.04, mage: 1 }, paladin: { warrior: .85, hunter: 1, rogue: .9, priest: 1.09, mage: 1.34 }, hunter: { warrior: 1.09, paladin: 1.02, rogue: 1.05, priest: 1.02, mage: .9 }, rogue: { warrior: 1.03, paladin: 1.12, hunter: .94, priest: .97, mage: 1.02 }, priest: { warrior: .94, paladin: .92, hunter: .98, rogue: 1.04, mage: 1.09 }, mage: { warrior: 1.03, paladin: .75, hunter: 1.1, rogue: .97, priest: .9 } } },
+      tree: { warrior: [1.4, .86, .83], paladin: [1.56, .98, .93], hunter: [1.15, .94, 1.04], rogue: [1.22, .99, 1.17], priest: [1.79, .5, .98], mage: [1.12, .78, 1.23] },
+      vs: { warrior: { paladin: 1.18, hunter: .91, rogue: .94, priest: 1.06, mage: 1.03 }, paladin: { warrior: .86, hunter: .99, rogue: .9, priest: 1.1, mage: 1.38 }, hunter: { warrior: 1.13, paladin: 1.03, rogue: 1.06, priest: 1.03, mage: .9 }, rogue: { warrior: 1.06, paladin: 1.12, hunter: .93, priest: .98, mage: 1.02 }, priest: { warrior: .93, paladin: .9, hunter: .97, rogue: 1.03, mage: 1.06 }, mage: { warrior: 1, paladin: .72, hunter: 1.1, rogue: .97, priest: .9 } } },
     20: {
-      hp: { warrior: .71, paladin: .88, hunter: 1.08, rogue: 1, priest: 1.17, mage: 1.34 },
-      tree: { warrior: [1.45, .86, .71], paladin: [1.72, 1.53, .64], hunter: [1.13, .92, 1.05], rogue: [1.31, .93, 1.07], priest: [1.51, .55, .82], mage: [1.14, .72, 1.24] },
-      vs: { warrior: { paladin: 1.14, hunter: .96, rogue: 1, priest: 1.01, mage: 1.07 }, paladin: { warrior: .89, hunter: .95, rogue: .91, priest: 1.08, mage: 1.34 }, hunter: { warrior: 1.1, paladin: 1.06, rogue: .97, priest: 1.01, mage: .89 }, rogue: { warrior: .98, paladin: 1.1, hunter: 1, priest: .98, mage: 1.01 }, priest: { warrior: .93, paladin: .94, hunter: 1.01, rogue: 1.04, mage: 1.15 }, mage: { warrior: .97, paladin: .75, hunter: 1.08, rogue: 1, priest: .88 } } },
+      hp: { warrior: .69, paladin: .88, hunter: 1.08, rogue: 1, priest: 1.17, mage: 1.34 },
+      tree: { warrior: [1.55, .77, .71], paladin: [1.75, 1.54, .65], hunter: [1.12, .92, 1.06], rogue: [1.3, .93, 1.06], priest: [1.5, .55, .84], mage: [1.16, .68, 1.28] },
+      vs: { warrior: { paladin: 1.15, hunter: .96, rogue: .99, priest: 1.01, mage: 1.09 }, paladin: { warrior: .89, hunter: .95, rogue: .9, priest: 1.08, mage: 1.4 }, hunter: { warrior: 1.11, paladin: 1.07, rogue: .96, priest: 1.01, mage: .9 }, rogue: { warrior: 1, paladin: 1.11, hunter: 1.01, priest: .99, mage: 1.01 }, priest: { warrior: .94, paladin: .95, hunter: 1.01, rogue: 1.04, mage: 1.16 }, mage: { warrior: .97, paladin: .72, hunter: 1.1, rogue: 1, priest: .87 } } },
     30: {
-      hp: { warrior: .71, paladin: .89, hunter: 1.08, rogue: 1.01, priest: 1.12, mage: 1.37 },
-      tree: { warrior: [1.56, .74, .78], paladin: [1.57, 1.62, .7], hunter: [1.14, .9, 1.08], rogue: [1.51, .88, 1.07], priest: [1.42, .5, .84], mage: [1.16, .96, 1.01] },
-      vs: { warrior: { paladin: 1.07, hunter: .99, rogue: .93, priest: 1.07, mage: 1.02 }, paladin: { warrior: .94, hunter: .95, rogue: .94, priest: 1.27, mage: 1.2 }, hunter: { warrior: 1.07, paladin: 1.06, rogue: .94, priest: 1.04, mage: .92 }, rogue: { warrior: 1.06, paladin: 1.07, hunter: 1.03, priest: 1.07, mage: .99 }, priest: { warrior: .88, paladin: .8, hunter: .99, rogue: .96, mage: 1.11 }, mage: { warrior: 1.01, paladin: .82, hunter: 1.02, rogue: 1.02, priest: .91 } } },
+      hp: { warrior: .7, paladin: .88, hunter: 1.08, rogue: 1.01, priest: 1.12, mage: 1.39 },
+      tree: { warrior: [1.53, .83, .7], paladin: [1.56, 1.63, .71], hunter: [1.13, .89, 1.08], rogue: [1.52, .88, 1.06], priest: [1.42, .5, .87], mage: [1.15, .96, 1.01] },
+      vs: { warrior: { paladin: 1.09, hunter: .97, rogue: .95, priest: 1.05, mage: 1 }, paladin: { warrior: .93, hunter: .95, rogue: .94, priest: 1.3, mage: 1.18 }, hunter: { warrior: 1.12, paladin: 1.06, rogue: .94, priest: 1.03, mage: .92 }, rogue: { warrior: 1.04, paladin: 1.07, hunter: 1.03, priest: 1.08, mage: 1 }, priest: { warrior: .89, paladin: .78, hunter: 1, rogue: .94, mage: 1.12 }, mage: { warrior: 1.02, paladin: .82, hunter: 1, rogue: 1.02, priest: .9 } } },
     40: {
-      hp: { warrior: .71, paladin: .91, hunter: 1.07, rogue: 1, priest: 1.12, mage: 1.37 },
-      tree: { warrior: [1.93, .68, .52], paladin: [1.73, 2.12, .5], hunter: [1.09, .82, .88], rogue: [1.69, .89, .57], priest: [2.19, .5, .5], mage: [1.02, .77, 1.06] },
-      vs: { warrior: { paladin: .98, hunter: .98, rogue: 1.22, priest: .96, mage: 1.1 }, paladin: { warrior: 1.02, hunter: .95, rogue: 1.06, priest: 1.29, mage: 1.15 }, hunter: { warrior: 1.08, paladin: 1.06, rogue: .95, priest: 1.07, mage: .9 }, rogue: { warrior: .82, paladin: .94, hunter: 1.02, priest: 1.13, mage: 1.01 }, priest: { warrior: .98, paladin: .79, hunter: .95, rogue: .89, mage: 1 }, mage: { warrior: .95, paladin: .87, hunter: 1.06, rogue: 1, priest: 1.02 } } },
+      hp: { warrior: .66, paladin: .9, hunter: 1.08, rogue: 1, priest: 1.1, mage: 1.39 },
+      tree: { warrior: [1.78, .97, .5], paladin: [1.68, 2.19, .5], hunter: [1.05, .8, .85], rogue: [1.67, .99, .5], priest: [2.19, .56, .5], mage: [.94, .74, 1.03] },
+      vs: { warrior: { paladin: 1.03, hunter: .93, rogue: 1.31, priest: .98, mage: 1.02 }, paladin: { warrior: .96, hunter: .94, rogue: 1.05, priest: 1.27, mage: 1.13 }, hunter: { warrior: 1.19, paladin: 1.07, rogue: .96, priest: 1.09, mage: .89 }, rogue: { warrior: .74, paladin: .95, hunter: 1.01, priest: 1.12, mage: .99 }, priest: { warrior: .96, paladin: .8, hunter: .95, rogue: .88, mage: .98 }, mage: { warrior: 1.02, paladin: .9, hunter: 1.07, rogue: 1.02, priest: 1.04 } } },
   },
 };
 /* 对手的三档：反应时间、会不会打断、会不会躲、出手的间隔、发呆的几率、数值。前几场容易，之后越来越强 */
@@ -329,6 +329,7 @@ function arenaBuild(ch, tree, pts) {
   const T = TREE[ch.cls]; pts = Math.min(pts, talPoints(ch.lv)); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); let n = 0;
   const add = id => { if (n >= pts || !talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; n++; return true };
   for (let k = 0; k < 3; k++) for (const t of T[(tree + k) % 3].t) for (let i = 0; i < t.max; i++) add(t.id);
+  lvLearn(ch);      /* 随等级学的输出技能（战士裂锋）先占挑衅的位置，天赋技能再按原来的顺序放：这样冲锋、盾击留着，副系的技能让出来（13_talents.js） */
   const D = ARENA_DROP[ch.cls];
   for (const id in ch.tal) { const t = TAL[id]; if (!t.learn || ch.bar.indexOf(t.learn) >= 0) continue; let j = -1; for (const x of D.first.concat([t.rep], D.then)) if (j < 0 && !(D.keep && D.keep(ch) === x)) j = ch.bar.indexOf(x); if (j >= 0) ch.bar[j] = t.learn }
   return ch;
