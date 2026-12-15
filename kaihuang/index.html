@@ -270,7 +270,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">1.0.2</div>
+      <div class="ver">1.0.3</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -869,10 +869,33 @@ const talPoints = lv => Math.max(0, lv - 1);
 const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'] };      // 打法离不开的，新技能不顶它们
 function talRepSlot(ch, t) {
   if (LV_DROP[ch.cls] && roleOfChar(ch) === 'dps') for (const x of LV_DROP[ch.cls]) { const j = ch.bar.indexOf(x); if (j >= 0) return j }      // 输出位置的战士：先顶坦克技能，再顶冲锋
+  if (TANK_TAUNT[ch.cls] && roleOfChar(ch) === 'tank') return tankSlot(ch);      /* 坦克位置：只顶这个位置用不上的格子（乙，见下面） */
   const C = CLS[ch.cls], ik = INTR_SK[ch.cls], keep = {}; for (const id of TAL_CORE[ch.cls]) keep[id] = 1; for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id]) { if (TAL[id].sk) keep[TAL[id].sk] = 1; if (TAL[id].on) keep[TAL[id].on] = 1 }
   for (let i = ch.bar.length - 1; i > 0; i--) { const id = ch.bar[i]; if (id && C.sk.indexOf(id) > 0 && id !== ik && !keep[id]) return i }
   return -1;
 }
+/* 坦克位置留着挑衅（乙，1.0.2 以后）：副系学来的技能写的 rep 是挑衅（战士的断岳、狂暴，圣骑士的普照、审判），坦克点了原来会把挑衅顶掉，得自己去技能页换回来。
+   现在坦克位置上（roleOfChar 是 tank）新学的技能不顶挑衅；写的 rep 不在栏上要另找一格时（talRepSlot）也一样，只顶这个位置用不上的格子（tankSlot）：
+   先顶栏上别的系（不是坦克系）学来的技能，再顶随等级学的输出技能（战士裂锋），再顶冲锋（铁壁自己的镇岳也是顶冲锋）；
+   都没有就不上栏，放在技能页「没带上」那一排——不去顶震地、灼地、盾击、铁壁这些坦克要用的（原来点了狂澜副修的坦克，血刃会顶掉震地）。输出、治疗位置照旧。
+   自己在技能页把挑衅换下来的记 ch.tkOff（照庚的 lvOff），以后不再自动放回；自己放回去就取消（barSwap 开头 tkMark）。 */
+const TANK_TAUNT = { warrior: 'w_taunt', paladin: 'pl_taunt' }, TANK_SPARE = { warrior: ['w_charge'] };
+const TAL_LEARN = {}; for (const id in TAL) if (TAL[id].learn) TAL_LEARN[TAL[id].cls + ':' + TAL[id].learn] = TAL[id];      // 「职业:学到的技能」→ 哪个天赋学的
+const tankKeeps = (ch, id) => !!id && id === TANK_TAUNT[ch.cls] && roleOfChar(ch) === 'tank';
+function tankSlot(ch) {
+  for (let i = ch.bar.length - 1; i > 0; i--) { const t = TAL_LEARN[ch.cls + ':' + ch.bar[i]]; if (t && TREE[ch.cls][t.tree].role !== 'tank') return i }
+  for (const x of (LV_SK[ch.cls] || []).concat(TANK_SPARE[ch.cls] || [])) { const j = ch.bar.indexOf(x); if (j >= 0) return j }
+  return -1;
+}
+/* 坦克位置、挑衅学会了却不在栏上、不是自己换下的（没有 tkOff）：放回一个坦克用不上的格子（tankSlot：别的系学来的、裂锋、冲锋），那格的技能进「没带上」；
+   栏上全是坦克要用的就不动（多半是自己换的）。点天赋（talAdd）以后调：先点了副系、后来点成坦克的也放回来（那时挑衅多半被裂锋、断岳占了）；
+   读档时给老存档调一次（25_char.js 的 tkFix） */
+function tankTaunt(ch) {
+  const id = TANK_TAUNT[ch.cls]; if (!id || !ch.bar || ch.tkOff || SK[id].lv > ch.lv || ch.bar.indexOf(id) >= 0 || roleOfChar(ch) !== 'tank') return ch;
+  const k = tankSlot(ch); if (k >= 0) ch.bar[k] = id; return ch;
+}
+/* 技能页换技能：挑衅被换下来（换上的不是栏上已有的）记 tkOff；把挑衅换上去就取消 */
+function tkMark(ch, slot, id) { const tt = TANK_TAUNT[ch.cls]; if (!tt || !ch.bar) return; if (id === tt) delete ch.tkOff; else if (ch.bar[slot] === tt && ch.bar.indexOf(id) < 0) ch.tkOff = 1 }
 const TAL_VER = 2;                                                 // 存档里的天赋是哪一版的；不是这一版就清掉、退点
 const OFF_DPS = { warrior: 1.2, paladin: 1.3, priest: 1.1 };       // 本来不是输出的职业点了输出系：伤害乘这么多，补上基础技能的差距
 /* 输出战士的这个补偿再按等级打折：低等级怒气来得快（挨打、普攻涨的怒气占得多），加了裂锋以后 10、20 级偏强——10 级及以下 ×0.9，往上慢慢涨到 40 级 ×1（庚第二轮） */
@@ -5675,9 +5698,9 @@ function botTree(cls, name) {
 function botSub(cls, ti) { if (BOT_TAL_SUB[cls] && BOT_TAL_SUB[cls][ti] !== undefined) return BOT_TAL_SUB[cls][ti]; const T = TREE[cls], r = T[ti].role || 'dps'; for (let k = 1; k < 3; k++) { const j = (ti + k) % 3; if ((T[j].role || 'dps') === r) return j } return (ti + 1) % 3 }
 /* 这个人点的哪一系（界面上显示用）：「冰」「守誓」…… */
 const botSpecN = (cls, name) => TREE[cls] ? TREE[cls][botTree(cls, name)].n : '';
-/* 坦克队友的技能栏一定留着挑衅：天赋学到的新技能按玩家那套规矩（talRepSlot）会把挑衅顶掉，
-   玩家自己会在技能页换回来，电脑不会——没有挑衅它就拉不回乱跑的怪（castSk 要技能在栏上），小怪全去打输出。
-   放回挑衅原来那一格，那一格上天赋学到的技能让出来；核心、打断、震地 / 灼地这些不动 */
+/* 坦克队友的技能栏一定留着挑衅：没有挑衅它就拉不回乱跑的怪（castSk 要技能在栏上），小怪全去打输出。
+   原来天赋学到的新技能按玩家那套规矩（talRepSlot）会把挑衅顶掉，这里放回挑衅原来那一格，那一格上天赋学到的技能让出来。
+   1.0.2 以后玩家那套规矩自己就不顶坦克的挑衅了（13_talents.js 的 tankKeeps / tankSlot），点出来的结果跟这里一样，这个留着兜底 */
 const BOT_KEEP = { warrior: 'w_taunt', paladin: 'pl_taunt' };
 function botKeep(ch) {
   const id = BOT_KEEP[ch.cls]; if (!id || (BOT_ROLE[ch.cls] || CLS[ch.cls].role) !== 'tank' || SK[id].lv > ch.lv || ch.bar.indexOf(id) >= 0) return;
@@ -6556,16 +6579,17 @@ const talNeed = t => TAL_NEED[t.row || 0];      // 这一系要先投几点才�
 function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; return talSpent(ch, t.tree) >= talNeed(t) }
 function talAdd(ch, id) {
   if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
-  if (t.learn && ch.bar.indexOf(t.learn) < 0) { let i = ch.bar.indexOf(t.rep); if (i < 0) i = talRepSlot(ch, t); if (i >= 0) ch.bar[i] = t.learn }      // 新学的技能先顶掉一个，技能页里可以自己换
+  if (t.learn && ch.bar.indexOf(t.learn) < 0) { let i = ch.bar.indexOf(t.rep); if (i >= 0 && tankKeeps(ch, t.rep)) i = tankSlot(ch); else if (i < 0) i = talRepSlot(ch, t); if (i >= 0) ch.bar[i] = t.learn }      // 新学的技能先顶掉一个，技能页里可以自己换；坦克位置不顶挑衅（13_talents.js 的 tankSlot）
   lvLearn(ch);      /* 点成了输出位置：等级技能放上技能栏 */
+  tankTaunt(ch);      /* 点成了坦克位置：被天赋技能顶掉的挑衅放回来（乙） */
   return true;
 }
 /* 现在会的主动技能：职业的六个 + 天赋学到的 */
 function knownSkills(ch) { const a = CLS[ch.cls].sk.concat(lvSkills(ch)); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
-function barSwap(ch, slot, id) { lvMark(ch, slot, id); const j = ch.bar.indexOf(id); if (j >= 0) { ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id } else ch.bar[slot] = id }
+function barSwap(ch, slot, id) { lvMark(ch, slot, id); tkMark(ch, slot, id); const j = ch.bar.indexOf(id); if (j >= 0) { ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id } else ch.bar[slot] = id }
 function talFix(ch) { if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); ch.tv = TAL_VER } const k = knownSkills(ch); ch.bar = ch.bar.map((id, i) => k.indexOf(id) >= 0 ? id : CLS[ch.cls].sk[i]); lvLearn(ch); return ch }
 const respecCost = ch => 10 * ch.lv;
-function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); lvLearn(ch); return true }
+function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); delete ch.tkOff; lvLearn(ch); return true }
 /* —— 任务 —— */
 const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
 const qNeed = Q => Q.obj.n || 1;
@@ -6643,9 +6667,11 @@ function idleCalc(ch, now) {
 }
 /* —— 存档 —— */
 function saveGame() { try { if (CH) CH.last = Date.now(); SAVE.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true } catch (e) { return false } }
-function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } for (const c of SAVE.chars) { talFix(c); qFixTest(c) } CH = SAVE.chars[SAVE.cur] || null; return SAVE }
+function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.v === 1 && Array.isArray(s.chars)) { SAVE = s; if (!SAVE.set) SAVE.set = { snd: 1, low: 0 } } } catch (e) { } for (const c of SAVE.chars) { talFix(c); qFixTest(c); tkFix(c) } CH = SAVE.chars[SAVE.cur] || null; return SAVE }
 /* 修 0.7–0.8 建的试玩角色：那时把青岚泽的任务也标成了做完，接不到任务没法升级。试玩角色不可能真做过这些（标成做完就接不了），全部还原成没做 */
 function qFixTest(c) { if (!c.test || c.qfix) return; for (const Q of QUEST) if ((Q.zone || 'wastes') !== 'wastes' && c.qd[Q.id]) delete c.qd[Q.id]; c.qfix = 1 }
+/* 1.0.2 以前的坦克：点了副系的断岳、狂暴、普照、审判，挑衅被顶掉了。读档时放回来一次（13_talents.js 的 tankTaunt：放进坦克用不上的格子，没有这种格子就不动；记 tkFix，以后不再管） */
+function tkFix(c) { if (c.tkFix) return; tankTaunt(c); c.tkFix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; return CH }
 function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; lvLearn(ch); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }

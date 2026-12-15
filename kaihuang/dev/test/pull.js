@@ -30,9 +30,9 @@ for (const ang of [0, 45, 90, 135, 180, 225, 270, 315]) for (const D of [120, 19
 console.log('二、副本石柱旁边（凶水泽火巢那一关的四根柱子）：铁钩和人隔着柱子，落点正好压在柱子上');
 {
   const ps = K.dgStats(K.testChar('seal', 'human', 'warrior'), 'xiong'), G = K.newDungeon(ps, 'xiong', 77, { auto: false }); K.nextStage(G);
-  const P = G.player, bots = G.party.filter(u => u !== P); for (const b of bots) { b.x = b.px = 500; b.y = b.py = 380 }
+  const P = G.player, bots = G.party.filter(u => u !== P); for (const b of bots) { b.x = b.px = 500; b.y = b.py = 380; b.stun = 9999 }      /* 队友定住不动：点了天赋的坦克会用盾击、震地打断飞钩（这里只看拉的落点） */
   for (const [i, pl] of G.pillars.entries()) for (const off of [-45, -40, -30, 0, 30]) {
-    const e = K.mkMob(G, 'hook', 20, pl.x, pl.y - 70 + (off === 0 ? 0 : 0), {}); e.x = e.px = pl.x + (off > 0 ? 8 : 0); e.y = e.py = pl.y + off - 49;      // 落点 = 铁钩往人那边 49 码，正好落在柱心附近
+    const e = K.mkMob(G, 'hook', 20, pl.x, pl.y - 70 + (off === 0 ? 0 : 0), {}); e.x = e.px = pl.x + (off > 0 ? 8 : 0); e.y = e.py = pl.y + off - 49; e.hp = e.hpMax = 1e9;      /* 电脑队友点了天赋以后输出高，别让它们在出招前把铁钩打死（这里只看拉的落点） */      // 落点 = 铁钩往人那边 49 码，正好落在柱心附近
     P.x = P.px = pl.x; P.y = P.py = pl.y + 120; P.alive = true; P.hp = P.hpMax;
     const r = hookOnce(G, e, P, bots), g = r.got; e.alive = false;
     if (!g) { say(false, `柱子 ${i} 偏 ${off}：没钩中`); continue }
