@@ -74,6 +74,29 @@ BOARDS = {
     dict(n='吞噬', sub='张嘴吸 6 秒：后仰张嘴→贴地一直吸→一口吞下', taus='[.5, 1.1, 2, 4, W, W + .2, W + .5]', w=460),
     dict(n='吞坦', sub='扑上去把坦克吞进肚子'),
     dict(n='饥饿', sub='血到三成五：一吼（内核的事件不带名字，按 k 认）', prep='e.hp = e.hpMax * .34', keepHp=1, taus='[.1, W, W + .15, W + .35, W + .6, W + .85]'),
+    dict(n='换阶段', k='咆哮', title='换阶段 · 百凶反刍', sub='血到七成：读条 3 秒伏低吸气→仰头吼', prep='e.hp = e.hpMax * .69', keepHp=1, taus='[.5, 1.5, W - .25, W, W + .15, W + .45]'),
+    dict(n='碎骨', title='二阶段 · 碎骨', sub='借梼杌的本事：甩獠牙', prep='e.ph3 = 2'),
+    dict(n='疫潮', title='二阶段 · 疫潮', sub='借蜚的本事：朝被点的人喷疫气（同时喷泥）', prep='e.ph3 = 2', taus='[.1, .25, W, W + .15, W + .35, W + .55]', w=460),
+    dict(n='振翅', title='二阶段 · 振翅', sub='借鸓的本事：人立一扇', prep='e.ph3 = 2'),
+    dict(n='四目', title='三阶段 · 四目', sub='借颙的本事：四只眼睁开、金光一闪', prep='e.ph3 = 3', taus='[.4, 1.5, W - .2, W, W + .12, W + .35]'),
+  ], RAIDB),
+  't_tuo': ('鼓腹 · 鼍（幽都狱 · 第二步新首领）', RAID('t_tuo'), [
+    dict(n='atk', title='普通攻击', sub='咬'), dict(n='鼍吻', sub='扇形：两道牙弧'),
+    dict(n='沉泥', sub='打滚翻泥（之后躺在泥里半陷下去）', taus='[.1, .25, W, W + .15, W + .4, W + 1.5]'),
+    dict(n='喷泥', sub='点一个人：5 秒里肚子越鼓越大、嘴边冒泥泡，到点泥浆顺着线冲出去', taus='[.5, 2.5, 4.5, W - .1, W + .06, W + .3]', w=480),
+    dict(n='鼍鼓', sub='人立起来敲三下肚皮', taus='[.3, W, W + .2, W + .8, W + 1.02, W + 2.02]'),
+  ], RAIDB),
+  't_lei': ('两首 · 鸓（幽都狱 · 第二步新首领）', RAID('t_lei'), [
+    dict(n='atk', title='普通攻击', sub='一爪'), dict(n='赤喙', sub='扇形：收颈猛啄'),
+    dict(n='双首齐啄', sub='读条 2.2 秒：两个头一起缩、一起啄', taus='[.4, 1.4, W - .2, W, W + .1, W + .3]'),
+    dict(n='焚风', sub='读条 6 秒：双翅慢慢张开、火越烧越旺→一扇', taus='[1, 3, 5, W - .1, W + .08, W + .3]', w=480, h=360),
+    dict(n='振翅', sub='读条 2.2 秒：人立张翅→一扇，把人扇开', taus='[.4, 1.4, W - .15, W, W + .12, W + .35]', w=460),
+  ], RAIDB),
+  't_yong': ('大旱 · 颙（幽都狱 · 第二步新首领）', RAID('t_yong'), [
+    dict(n='atk', title='普通攻击', sub='啄'), dict(n='枭爪', sub='扇形：双爪横撕'),
+    dict(n='四目', sub='读条 2.6 秒：四只金眼一点点睁开→一闪，金光朝前射', taus='[.4, 1.4, W - .3, W, W + .12, W + .3]', w=460),
+    dict(n='自号', sub='读条 2.2 秒：仰头叫自己的名字', taus='[.4, 1.4, W - .2, W, W + .2, W + .5]'),
+    dict(n='大旱', sub='泉眼冒出来那一下：尖叫一声（大旱是一直挂着的，只有这一下有动静）', prep="e.yda = null; const Y = G.yd; if (Y && Y.dr) Y.dr.wave = .2", keepHp=1, max=3000, taus='[.05, W, W + .15, W + .35, W + .6, W + .85]'),
   ], RAIDB),
   'e_shukui': ('戍魁（涿鹿之野精英，凿齿）', FD(0, -220, 32, 'zhuolu', mob='e_shukui'), [
     dict(n='atk', title='普通攻击', sub='长戈直捅', each='G.auto = true'),
@@ -89,7 +112,7 @@ BOARDS = {
     dict(n='婴啼', sub='血到一半：仰头学婴儿哭，引来两只猲狙', prep='e.sumI = 0; e.hp = e.hpMax * .49', keepHp=1, taus='[W * .4, W - .1, W + .1, W + .35, W + .6, W + 1]'),
   ], FLD),
 }
-GROUPS = [('6_黑水玄宫', ['gudiao', 'jiuweihu', 'yayu']), ('7_幽都山精英', ['baishou', 'wulie', 'fengjun']), ('8_幽都狱', ['t_fei', 't_taowu', 't_qiongqi', 't_hundun', 't_taotie']), ('9_涿鹿之野精英', ['e_shukui', 'e_heyu', 'e_mafu'])]
+GROUPS = [('6_黑水玄宫', ['gudiao', 'jiuweihu', 'yayu']), ('7_幽都山精英', ['baishou', 'wulie', 'fengjun']), ('8_幽都狱', ['t_fei', 't_taowu', 't_qiongqi', 't_hundun', 't_taotie']), ('8b_幽都狱第二步', ['t_tuo', 't_lei', 't_yong']), ('9_涿鹿之野精英', ['e_shukui', 'e_heyu', 'e_mafu'])]
 NS['BOARDS'] = BOARDS
 asyncio.run(NS['main']())
 if not NS['ONLY'] and not NS['MV']:      # 全做了才拼总图
