@@ -45,4 +45,5 @@ console.log('按装备：' + sets + ' 身行头 × 7 个动作 = ' + m + ' 张�
 { const blue = ids.filter(id => ITEM[id].q === 2 && id.slice(0, 3) !== 'zz_'), miss = [];      /* zz_ 开头的是上面假装出来的 */
   for (const id of blue) { const it = ITEM[id]; if (SL.indexOf(it.slot) >= 0) { const cls = Object.keys(CLS).find(k => !(it.at && it.at !== CLS[k].at) && !(it.wt && it.wt !== CLS[k].wt)); const s = cls && WEAR.spec(id, cls, Object.keys(FAC)[0]); if (s && !s.u && !s.dk) miss.push(id + '（身上）') } if (!ICO.art[id]) miss.push(id + '（图标）'); ICO.item(P, it) }
   console.log('蓝装：' + blue.length + ' 件，图标画一遍没有报错' + (miss.length ? '；【要补设计】还走兜底画法的 ' + miss.length + ' 处：' + miss.join('、') : '，身上、图标都有自己的样子')) }
+{ let n = 0; for (const id of ids) { ICO.item(P, ITEM[id]); n++ } console.log('图标：全部 ' + n + ' 件画一遍没有报错') }      // 卯：白绿蓝紫每件的图标都过一遍（高档绿装的记号、兜底画法都算上）
 if (dup) process.exit(1);

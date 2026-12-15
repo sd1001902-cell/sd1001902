@@ -139,6 +139,7 @@ function drawUnit(c, G, u, al, t, dt) {
     if (r.dead >= 1) return; c.globalAlpha = 1 - r.dead;
     const an = anBegin(c, G, u, al, X + jx, Y);      /* 攻击动作（41_anim.js）：按这一刻的姿势把画布挪好；anArg 关掉自带的「往前一探」；anEnd 收回来再叠特效 */
     if (art[3]) c.filter = art[3];      /* 换配色（团本里放大了当首领的凶兽，跟小副本里缩小当精英的分开） */
+    if (art[4]) bossPose(c, art[4], X + jx, Y, r.dir, t);      /* 换姿态：抬头、离地、飘（46_raid2.js） */
     if (k === 'dy') drawDy(c, X + jx, Y, art[1], anArg(an, { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead }));
     else if (k === 'dyb') drawDyBoss(c, X + jx, Y, art[1], anArg(an, { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: r.dead }));
     else if (k === 'shard') drawShard(c, X + jx, Y, { s: Z * (art[1] || 1), t, mv: r.mv, walk: u.walk, idx: u.id, stun: u.stun > 0 });
@@ -148,6 +149,7 @@ function drawUnit(c, G, u, al, t, dt) {
       const o = { s: sc, a, dir: r.dir, cp: u.bc ? u.bc.t / u.bc.dur : 0, walk: u.walk, mv: r.mv, t, act: u.act, at, hit: hit ? u.hitT / .2 * .6 : 0, wind: u.wind || 1.3 }; anArg(an, o);
       if (r.dead > 0) { c.save(); c.translate(X, Y); c.rotate(r.dead * PI / 2 * (u.id % 2 ? 1 : -1)); o.act = ''; o.mv = 0; drawHuman(c, 0, -2 * r.dead, L, o); c.restore() } else drawHuman(c, X + jx, Y, L, o);
     }
+    if (art[4]) c.restore();
     anEnd(c, G, u, an);
     if (art[3]) c.filter = 'none';
     c.globalAlpha = 1;
@@ -473,6 +475,7 @@ function drawMech3(c, G, t) {
   for (const e of G.units) if (e.team === 1 && e.alive && e.def.aura === 'plague' && Math.abs(e.x - CAM.x) < 900 && Math.abs(e.y - CAM.y) < 700) { const [X, Y] = W2S(e.x, e.y), g = c.createRadialGradient(X, Y, 0, X, Y, (e.r + 90) * Z); g.addColorStop(0, 'rgba(150,210,90,.22)'); g.addColorStop(1, 'rgba(150,210,90,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, (e.r + 90) * Z, (e.r + 90) * Z * KY, 0, 0, TAU); c.fill(); if (!FX.low && Math.random() < .25) part({ x: e.x + (Math.random() - .5) * 120, y: e.y + (Math.random() - .5) * 60, z: 4, vz: 22 + Math.random() * 20, life: 1.2, r: 5, c: 'green' }) }      /* 蜚身边一团疫雾 */
   const F = fightBox(G), clipRoom = () => { c.save(); c.beginPath(); if (F.r) { const [X, Y] = W2S(F.cx, F.cy); c.ellipse(X, Y, F.r * Z, F.r * Z * KY, 0, 0, TAU) } else { const a = W2S(F.cx - F.hw, F.cy - F.hh), b = W2S(F.cx + F.hw, F.cy + F.hh); c.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]) } c.clip() };
   if (G.big) drawSeal(c, G, t);      /* 大地图：首领场地封住的光墙 */
+  drawYd(c, G, t);      /* 幽都狱第二步：泥潭、泥浆线、御火羽、泉眼……（46_raid2.js） */
   const D = R.dance; if (D) {      // 乱舞：三块红、一块绿，绿块边上一支箭头指着下一拍往哪转
     clipRoom(); const k = 1 - D.w / D.wd;
     for (let q = 0; q < 4; q++) { const a0 = q * PI / 2 - PI / 4, safe = q === D.q; c.beginPath(); const [X0, Y0] = W2S(D.x, D.y); c.moveTo(X0, Y0); for (let i = 0; i <= 6; i++) { const a = a0 + i * PI / 12, [X, Y] = W2S(D.x + dcos(a) * 1500, D.y + dsin(a) * 1500); c.lineTo(X, Y) } c.closePath();
@@ -523,6 +526,7 @@ function drawMechTop3(c, G, t) {
   const B = G.boss; if (B && B.alive) { const [X, Y] = W2S(B.x, B.y), top = Y - (B.r * 2 + 104) * Z;
     if (B.fly) txt(c, B.fly.land ? '落下来了！' : '腾空 · 先打小怪 ' + Math.max(0, Math.ceil(B.fly.t)), X, top, '700 14px ' + FONT, '#9fd8ff', 'center', 3);
     if (R.swal && R.swal.s === B.id) { const u = G.byId[R.swal.id]; if (u) txt(c, '肚子里：' + (u === P ? '你' : u.name) + ' ' + Math.ceil(R.swal.t), X, top, '700 14px ' + FONT, '#ffb090', 'center', 3) } }
+  drawYdTop(c, G, t);      /* 幽都狱第二步（46_raid2.js） */
 }
 /* 团本的事件 → 大字、声音、特效。认得的返回 true */
 function mech3Events(G, e) {
@@ -574,6 +578,6 @@ function mech3Events(G, e) {
     case 'hunger': banner('饕餮饿疯了——全团越来越疼，快打死它！', '#ff5a48', 3.6); sfx('roar', 1); FX.shake = 6; return true;
     case 'hungerHit': FX.flash = Math.max(FX.flash, .12); FX.flashC = '200,30,20'; return true;
   }
-  return false;
+  return ydEvents(G, e);      /* 幽都狱第二步（46_raid2.js） */
 }
 

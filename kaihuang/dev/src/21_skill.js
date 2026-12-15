@@ -111,11 +111,12 @@ function skillDuty(G, u) {
   return 0;
 }
 const skLate = (G, u) => { const k = u.ai && u.ai.sk, d = k && k.d; return !!d && d.on && G.t - d.t0 < d.late };
-/* 身上有点名：火引、火婴追着、噬义、坍缩、桎梏、潜渊 */
+/* 身上有点名：火引、火婴追着、噬义、坍缩、桎梏、潜渊、喷泥 */
 function skMarked(G, u) {
   if (G.marks && G.marks.some(m => m.id === u.id)) return true;
   const R = G.r3; if (R && ((R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id === u.id))) return true;
   const M4 = G.m4; if (M4 && ((M4.chain && (M4.chain.a === u.id || M4.chain.b === u.id)) || (M4.dive && M4.dive.v === u.id))) return true;      /* 黑水玄宫：桎梏、潜渊 */
+  const Y = G.yd; if (Y && Y.sludge && Y.sludge.id === u.id) return true;      /* 幽都狱（乙）：喷泥点了名 */
   for (const w of G.units) if (w.alive && w.def && w.def.orb && w.orbT === u.id) return true;
   return false;
 }
@@ -150,6 +151,11 @@ function skillTick(G, dt) {
       case 'm4shackleHit': for (const id of e.ids || []) { const t = G.byId[id]; if (t) skMis(G, t, 'hit') } break;      // 锁在一起没拉开
       case 'm4leak': { const b = G.m4 && G.m4.beam; if (b && !b.skB) { b.skB = 1; const t = G.byId[b.by]; if (t) skMis(G, t, 'hit') } } break;      // 药光没人挡：记在派去挡的人头上（一次药光只记一次）
       case 'm4drain': case 'm4pounce': skLateMis(G); break;      // 被迷住的人没人拉、幻身没找到真身：记在正「没反应过来」的人头上
+      /* 幽都狱第二步（乙，23_raid2.js）：撞墙、没躲到羽毛后、脸朝着四目、自号时在读条记在本人头上；喷泥线上人不够、双首齐啄副坦没过来、小鼍爬到了记在正「没反应过来」的人头上 */
+      case 'ydWall': case 'ydBurn': case 'ydGazeHit': case 'ydScreamHit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;
+      case 'ydSludgeBoom': if (e.n < e.need) skLateMis(G); break;
+      case 'ydTwinHit': if (e.tk < 2) skLateMis(G); break;
+      case 'ydEat': skLateMis(G); break;
     }
   }
 }
