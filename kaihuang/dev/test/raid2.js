@@ -20,6 +20,14 @@ for (const cls of list) for (let i = 0; i < N; i++) {
         case 'm7goreHit': if (e.boss) { bump('抵角次'); if (!e.tank) bump('抵角没坦克接'); bump('冲的路上挨了', e.n) } break;
         case 'm7sunk': bump('坠海没出来', e.n); break;
         case 'm7lanes': if (e.boss) bump('撼林次'); break;
+        case 'm7coreBoom': bump('熔核炸了'); break;
+        case 'm7kindleBoom': bump('焚心炸了'); break;
+        case 'm7armorEnd': bump('铁甲没射穿'); break;
+        case 'm7duelEnd': if (e.lost) bump('斩将输了'); break;
+        case 'm7chop': bump('钺斩'); break;
+        case 'm7ramBlock': bump('触柱接住'); break;
+        case 'm7ramBreak': bump('柱子断了'); break;
+        case 'm7flood': bump('泡洪水'); break;
         case 'm7tethHit': bump('线没做对'); break;
         case 'm7tethOk': bump('线做对'); break;
         case 'm7sealOk': if (e.kind === 'neck') bump('封颈'); break;

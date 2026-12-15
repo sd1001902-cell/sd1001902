@@ -8,13 +8,21 @@
      九首 heads    ：相柳身边长着几个头（单独的怪）；头越多它挨的伤害越少、齐啸越疼。砍掉一个头留一截断颈：有人站上去封住，不封过一会儿长出两个
      九首齐啸 chorus：读条，全团掉「头数 × 几成」的血
      议会 council  ：沉渊三祝——另两个祝开打时跟着上；两个祝靠得近就「同源」（减伤、回血）；死了一个，它的咒交给一个接班的、剩下的更凶（承咒）；沉祝先倒了就沉进水里等另两个
-     小怪的小样    ：gore / lanes / tether 照用（数小一点）；regrow（死了留一张蜕，没人踩就再爬出来）、bond（两只游在一起互相护着、回血）、inherit（死一个剩下的更凶）
+     熔核 pyre + 炎吐 breath（祝融）：地上冒熔核，到点炸全团；只有它冲着坦克喷的火能烧掉熔核——坦克把它的脸转向熔核
+     焚心 kindle   ：几个人身上起火，越烧越疼；治疗把他们奶到九成五以上才灭，拖太久就炸（治疗检查）
+     铁甲 armor + 弩车（叛将）：披上铁甲只挨一成；场边的弩车站上去一会儿射一箭——铁甲碎、晕住、露破绽（开机关）
+     斩将 duel     ：把一个人拉进圈里单挑，圈外的人进不去，亲卫冲出来（坦克接）；圈里的人死了它更凶
+     五兵 stance   ：蚩尤矛、斧、钺轮着用——矛刺穿坦克身后一条线、斧劈前面大半圈、钺斩血最少的人
+     大雾 fog      ：满场大雾，只有指南车那一圈亮的地方不掉血；车绕着场子走，大家跟着走（坦克把首领也带进来）
+     触柱 ram + 天倾 tilt（共工）：它冲一根残柱，副坦挡在柱前接住；柱子断了天往西北倾一截——所有人往西北滑，西北边是洪水
+     phase / ramp  ：共工三个阶段（七成、四成血仰天长啸换阶段，ph 写一招在哪几个阶段用）；三阶段洪荒——全团掉血一次比一次疼
+     小怪的小样    ：gore / lanes / tether / kindle 照用（数小一点）；regrow（死了留一张蜕，没人踩就再爬出来）、bond（两只游在一起互相护着、回血）、inherit（死一个剩下的更凶）
    挂进旧流程的都是单独一行：mechTick 开头（mech7Tick）、mechDuty（mech7Duty）、botAI 挑目标（mech7Target）、mobReset（mech7Reset）、kill（mech7Down）、dealDmg（m7k：相柳的头护着身子、同源减伤），
    都先看 G.m7 / tg.m7k，别的副本碰都不碰。
    团本里电脑队友的装备跟玩家一个档次（m7Gear：按玩家身上看得见的六件的平均装等放大、缩小电脑的强度和血量），这样「要幽都狱的紫装」对整队都算数。
    内核的规矩照旧：随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2；别的副本 G.m7 是 null，这里一个随机数都不取。 */
 const m7K = e => e.kind === 'boss' ? e.dmgK : 1;      // 机制伤害跟着首领的狂暴、承咒涨；小怪的不乘地图的 dmgK（不然小样也秒人）
-const m7Big = M => !!(M.gore || M.chorus || M.sink);
+const m7Big = M => !!(M.gore || M.chorus || M.sink || M.ram || M.roar);
 /* —— 玩家的装等：身上看得见的六件（头、胸、手、腿、脚、武器）的平均，空着的算 0 —— */
 function m7Il(G) { const eq = G.player && G.player.gear && G.player.gear.eq; if (!eq) return G.dg.gearIl; let s = 0; for (const k of ['weapon', 'head', 'chest', 'hands', 'legs', 'feet']) { const it = ITEM[eq[k]]; if (it) s += it.il } return s / 6 }
 /* —— 电脑队友跟着玩家的装备档次：比 gearIl 每高一点强度多 3.9%、血量多 2.3%（一身幽都狱紫装比一身蓝装大约就差这么多）；中途换进来的人也补上 —— */
@@ -23,7 +31,7 @@ function m7Gear(G) {
   for (const u of G.party) if (u !== G.player && u.m7g !== u.pow) { u.pow *= kp; const f = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.hpMax = Math.round(u.hpMax * kh); u.hp = Math.round(u.hpMax * f); u.m7g = u.pow }
 }
 function m7Init(G) {
-  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], il: m7Il(G) };
+  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], cores: [], breath: [], balls: [], duel: null, fog: null, pillars: [], ram: null, roar: null, tilt: 0, tiltS: 0, il: m7Il(G) };
   ev(G, { k: 'm7gear', il: Math.round(M.il) });      // 进门告诉玩家：队友的装备跟着你
   m7Scan(G);
   for (const e of M.us) { const c = e.def.m7.find(a => a.k === 'council'); if (c && e.alive) m7Sibs(G, e, c) }      // 沉渊三祝：另两个祝先站到场地里
@@ -42,9 +50,14 @@ const m7Live = u => u && u.alive && !u.m7down;
 function mech7Reset(G, e) {      // 脱战（多半是团灭）：机制全清，招从头倒数；三祝换一套新的、相柳的头缩回去
   const M = G.m7; if (!M) return;
   if (e.m7main || (e.sumBy && e.def === MOB.tq_shou)) { e.m7dd = 1; return }      // 跟班先别管：沉祝、相柳那边一起换
+  if (!e.def.m7) return;      // 没有 m7 的怪（寒羽鴖、叛军弩手、亲卫……）没东西要清——不加这一行，团灭时这些怪一回家就报错
   if (M.gore && M.gore.s === e.id) M.gore = null; if (M.chorus && M.chorus.s === e.id) M.chorus = null; if (M.sink && M.sink.s === e.id) M.sink = null; if (e.def.m7.some(a => a.k === 'collapse')) { M.sea.length = 0; e.m7ci = 0 }
   M.teth = M.teth.filter(T => T.s !== e.id); M.stumps = M.stumps.filter(S => S.s !== e.id);
   if (e.m7t) e.m7t = e.def.m7.filter(a => a.cd).map(a => ({ a, t: a.first || 0 }));
+  M.cores = M.cores.filter(q => q.s !== e.id); M.breath = M.breath.filter(q => q.s !== e.id); if (M.duel && M.duel.s === e.id) M.duel = null; if (M.fog && M.fog.s === e.id) M.fog = null; if (M.ram && M.ram.s === e.id) M.ram = null; if (M.roar && M.roar.s === e.id) M.roar = null;
+  if (e.kind === 'boss') for (const p of G.party) p.m7kin = null;
+  if (e.def.m7.some(a => a.k === 'armor')) { M.balls.length = 0; e.m7arm = null; e.m7k = 0 }
+  if (e.def.m7.some(a => a.k === 'ram')) { M.pillars.length = 0; M.tilt = 0; M.tiltS = 0 } e.m7st = null; e.m7ph = 1; e.m7rp = 0; e.m7rn = 0;
   if (e.m7h) { for (const s of e.m7h.slots) { const h = G.byId[s.id]; if (h && h.alive) m7Gone(h) } e.m7h = null; e.m7k = 0 }
   if (e.m7c) { for (const id of e.m7c.sibs) { const s = G.byId[id]; if (s && !s.m7dd) m7Gone(s); else if (s) { s.x = s.px = s.hx = 1e6; s.y = s.py = s.hy = 1e6 } } e.down = 0; e.m7down = 0; e.def = MOB[e.mob]; e.m7k = 0; e.m7link = 0; m7Sibs(G, e, e.m7c.c) }
 }
@@ -72,14 +85,16 @@ function mech7Tick(G, dt) {
     if (!e.combat || e.reset || e.m7down) continue;
     if (e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1 }); if (G.state !== 'play') return } } }      // 狂暴以后：每 1.5 秒全团掉三成——几秒内打不死就是团灭（装备够不够在这儿见分晓）
     const ram = e.def.m7.find(a => a.k === 'rampage'), fast = ram && e.hp < e.hpMax * ram.at ? ram.cdK : 1;
-    for (const s of e.m7t) s.t -= dt / fast;
+    const ph = e.m7ph || 1, inPh = a => !a.ph || a.ph.indexOf(ph) >= 0;
+    for (const s of e.m7t) if (inPh(s.a)) s.t -= dt / fast;
+    m7Passive(G, e, dt, inPh); if (G.state !== 'play') return;
     const hd = e.def.m7.find(a => a.k === 'heads'); if (hd) m7Heads(G, e, hd, dt);
     const cl = e.def.m7.find(a => a.k === 'collapse'); if (cl && !M.sink && (e.m7ci || 0) < cl.at.length && e.hp < e.hpMax * cl.at[e.m7ci || 0]) { e.m7ci = (e.m7ci || 0) + 1; m7Sink(G, e, cl) }
     if (e.stun > 0 || e.bc || e.swing || e.lock > 0) continue;
-    for (const s of e.m7t) if (s.t <= 0 && m7Fire(G, e, s.a)) { s.t = s.a.cd + G.rnd() * 2; e.lock = 1; break }
+    for (const s of e.m7t) if (s.t <= 0 && inPh(s.a) && m7Fire(G, e, s.a)) { s.t = s.a.cd + G.rnd() * 2; e.lock = 1; break }
   }
   { const packs = {}; for (const e of M.us) { if (!e.alive || !e.combat) continue; const b = e.def.m7.find(a => a.k === 'bond'); if (b) (packs[e.pack] || (packs[e.pack] = { b, L: [] })).L.push(e) } for (const k in packs) m7Bond(G, packs[k].L, packs[k].b, 0) }
-  m7Gore(G, dt); m7SinkTick(G, dt); m7Teth(G, dt); m7Chorus(G, dt); m7Stumps(G, dt); m7Moves(G, dt);
+  m7Gore(G, dt); m7SinkTick(G, dt); m7Teth(G, dt); m7Chorus(G, dt); m7Stumps(G, dt); m7Fire2(G, dt); if (G.state !== 'play') return; m7Moves(G, dt);
 }
 /* 一只带 m7 的怪倒了：相柳的头留断颈、化蛇留蜕、祝从和三祝承咒 */
 function m7Died(G, e) {
@@ -106,6 +121,44 @@ function m7Fire(G, e, a) {
       for (let i = 0; i < a.cnt; i++) { const an = base + i * TAU / a.cnt + (G.rnd() - .5) * .5, dir = an + PI + (G.rnd() - .5) * .7;
         addZone(G, { kind: 'line', x: cx + dcos(an) * R0, y: cy + dsin(an) * R0, a: dir, len: R0 * 1.25, w: a.w, t: a.warn, dmg: a.dmg * e.pow * m7K(e), stun: a.stun || 0, s: e.id, n: a.n, m7: 1 }) }
       e.bc = { id: 'm7lanes', n: a.n, t: 0, dur: .9, intr: 0, hard: 1 }; go('cast', 'm7lanes'); ev(G, { k: 'm7lanes', u: e.id, n: a.n, boss: e.kind === 'boss' ? 1 : 0 }); return true;
+    }
+    case 'pyre': {      // 熔核：场地里冒出几个熔核（离正中 140 码以外、彼此隔开、别贴着首领）
+      const A = m7Arena(G, e); if (!A) return false; const n = a.cnt + (a.more && e.hp < e.hpMax * a.more ? 1 : 0); let got = 0;
+      for (let k = 0; k < 40 && got < n; k++) { const an = G.rnd() * TAU, d = 140 + G.rnd() * (A.r - 220), x = A.cx + dcos(an) * d, y = A.cy + dsin(an) * d; if (len2(x - e.x, y - e.y) < 160 || M.cores.some(q => len2(q.x - x, q.y - y) < 170) || m7InSea(M, x, y, 30)) continue; M.cores.push({ s: e.id, x, y, t: a.t, dur: a.t, r: a.r, a }); got++ }
+      if (!got) return false; go('raise', 'm7pyre'); ev(G, { k: 'm7pyre', u: e.id, n: got, t: a.t }); return true;
+    }
+    case 'breath': {    // 炎吐：冲着它的目标喷一口火（正面一长条），熔核在火里就烧没
+      const t = G.byId[e.target]; if (!t || !t.alive) return false; const ang = datan2(t.y - e.y, t.x - e.x); e.face = ang;
+      addZone(G, { kind: 'cone', x: e.x, y: e.y, r: a.range, a: ang, half: a.half, t: a.warn, dmg: a.dmg * e.pow * m7K(e), s: e.id, n: a.n, phys: 0 }); M.breath.push({ s: e.id, x: e.x, y: e.y, a: ang, half: a.half, r: a.range, t: a.warn });
+      e.bc = { id: 'm7breath', n: a.n, t: 0, dur: a.warn, intr: 0, hard: 1 }; go('cast', 'm7breath'); ev(G, { k: 'm7breath', u: e.id }); return true;
+    }
+    case 'kindle': {    // 焚心：点几个人（不点坦克）身上起火
+      const who = pickMarks3(G, e, a.cnt, 'm7kiN').filter(p => !p.m7kin); if (!who.length) return false;
+      for (const p of who) { p.m7kin = { s: e.id, t: 0, acc: 0, a }; if (a.hit) dealDmg(G, e, p, p.hpMax * a.hit * m7K(e), { raw: 1 }) } go('raise', 'm7kindle'); ev(G, { k: 'm7kindle', u: e.id, n: a.n, ids: who.map(p => p.id), boss: e.kind === 'boss' ? 1 : 0 }); return true;
+    }
+    case 'armor': {     // 铁甲：只挨一成，直到弩车射穿或者时间到
+      if (e.m7arm) return false; e.m7arm = { t: a.t, dur: a.t, a }; e.m7k = a.dr; for (const b of M.balls) b.p = 0;
+      go('raise', 'm7armor'); ev(G, { k: 'm7armor', u: e.id, n: a.n, t: a.t }); return true;
+    }
+    case 'duel': {      // 斩将：点一个人（不点坦克），在他那儿画一个圈，自己跳进去单挑；亲卫冲出来
+      if (M.duel) return false; const A = m7Arena(G, e), t = pickMarks3(G, e, 1, 'm7duN')[0]; if (!t || !A) return false;
+      const dx = t.x - A.cx, dy = t.y - A.cy, d = len2(dx, dy) || 1, k = Math.min(1, (A.r - a.r - 30) / d), cx = A.cx + dx * k, cy = A.cy + dy * k;
+      M.duel = { s: e.id, id: t.id, x: cx, y: cy, r: a.r, t: a.t, dur: a.t, a, dk0: e.dmgK }; e.dmgK *= a.dk;
+      t.x = t.px = cx + 30; t.y = t.py = cy; t.dash = null; e.x = e.px = cx - 40; e.y = e.py = cy; e.bc = null; e.swing = null; addBuff(e, 'taunt', a.t, { by: t.id }); e.target = t.id;
+      const [gm, gn] = a.guards; for (let i = 0; i < gn; i++) { const an = datan2(A.cy - cy, A.cx - cx) + (i - (gn - 1) / 2) * .7, g = mkMob(G, gm, e.lv, A.cx + dcos(an) * 120, A.cy + dsin(an) * 120, { sumBy: e.id, pack: e.pack, hpK: 4, dmgK: e.pow / lvK(e.lv) }); engage(G, g, G.tank && G.tank.alive ? G.tank : t) }
+      go('raise', 'm7duel'); ev(G, { k: 'm7duel', u: e.id, n: a.n, t: t.id, dur: a.t }); return true;
+    }
+    case 'fog': {       // 大雾：指南车从场边起步，绕着场子走
+      if (M.fog) return false; const A = m7Arena(G, e); if (!A) return false; const an = G.rnd() * TAU, rr = A.r * .55;
+      M.fog = { s: e.id, t: a.t, dur: a.t, r: a.r, cx: A.cx, cy: A.cy, rr, an, w: a.spd / rr * (G.rnd() < .5 ? 1 : -1), x: A.cx + dcos(an) * rr, y: A.cy + dsin(an) * rr, acc: 0, a };
+      go('raise', 'm7fog'); ev(G, { k: 'm7fog', u: e.id, n: a.n, t: a.t }); return true;
+    }
+    case 'ram': {       // 触柱：挑一根还立着的残柱冲过去（先画出路线）；副坦去柱子前面接
+      if (m7Big(M)) return false; const L = M.pillars.filter(q => q.alive); if (!L.length) return false; const P = L[Math.floor(G.rnd() * L.length)], dx = P.x - e.x, dy = P.y - e.y, d = len2(dx, dy) || 1;
+      let c = null, cd = 1e9; if (G.tanks) for (const q of G.tanks) if (q.alive && q.id !== e.target) { const dd = dist(q, P); if (dd < cd) { cd = dd; c = q } }
+      M.ram = { s: e.id, p: M.pillars.indexOf(P), warn: a.warn, dur: a.warn, a, c: c ? c.id : 0, go: null }; e.face = datan2(dy, dx);
+      addZone(G, { kind: 'line', x: e.x, y: e.y, a: e.face, len: Math.max(60, d - 70), w: a.w, t: a.warn, dmg: a.dmg * e.pow * m7K(e) * .5, s: e.id, n: a.n });
+      e.bc = { id: 'm7ram', n: a.n, t: 0, dur: a.warn + .7, intr: 0, hard: 1 }; go('cast', 'm7ram'); ev(G, { k: 'm7ram', u: e.id, n: a.n, c: c ? c.id : 0, x: P.x, y: P.y, t: a.warn }); return true;
     }
     case 'tether': {
       if (M.teth.some(T => T.s === e.id)) return false;
@@ -160,8 +213,61 @@ function m7SeaOut(S, u, m) {
   const na = S.a + (df >= 0 ? 1 : -1) * (S.half + m / d); return { x: S.cx + dcos(na) * d, y: S.cy + dsin(na) * d };
 }
 function m7Moves(G, dt) {
-  const M = G.m7; if (!M.sea.length) return; M.sea = M.sea.filter(S => { const e = G.byId[S.s]; return e && e.alive && e.combat && !e.reset }); if (!M.sea.length) return;      // 打完（或团灭）海就退了，不然挡着去下一个区域的门
+  const M = G.m7;
+  if (M.tilt > 0) { const ux = dcos(M.tiltDir) * M.tilt * dt, uy = dsin(M.tiltDir) * M.tilt * dt; for (const p of G.party) if (p.alive && !(p.swal > 0)) { p.x += ux; p.y += uy; clampB(G, p) } }      // 天倾：往西北滑
+  const D = M.duel; if (D) for (const u of G.units) if (u.alive && (u.team === 0 || u.id === D.s)) { const inn = u.id === D.id || u.id === D.s, dx = u.x - D.x, dy = u.y - D.y, d = len2(dx, dy) || 1;      // 斩将的圈：里面的出不去、外面的进不来
+    if (inn && d > D.r - u.r) { u.x = D.x + dx / d * (D.r - u.r); u.y = D.y + dy / d * (D.r - u.r) } else if (!inn && d < D.r + u.r) { u.x = D.x + dx / d * (D.r + u.r); u.y = D.y + dy / d * (D.r + u.r) } }
+  if (!M.sea.length) return; M.sea = M.sea.filter(S => { const e = G.byId[S.s]; return e && e.alive && e.combat && !e.reset }); if (!M.sea.length) return;      // 打完（或团灭）海就退了，不然挡着去下一个区域的门
   for (const u of G.units) if (u.alive && (u.team === 0 || u.def && (u.def.boss || u.sumBy))) for (const S of M.sea) if (m7InSec(S, u.x, u.y, 0)) { const g = m7SeaOut(S, u, u.r * .5 + 2); u.x = g.x; u.y = g.y }
+}
+/* —— 每个首领身上一直在走的：三阶段、五兵、铁甲和弩车、触柱的残柱、洪荒 —— */
+function m7Passive(G, e, dt, inPh) {
+  const M = G.m7, D = e.def.m7;
+  const ph = D.find(a => a.k === 'phase'); if (ph && !M.roar && (e.m7ph || 1) - 1 < ph.at.length && e.hp < e.hpMax * ph.at[(e.m7ph || 1) - 1]) {      // 换阶段：仰天长啸
+    const i = (e.m7ph || 1) - 1; e.m7ph = i + 2; M.roar = { s: e.id, t: ph.cast, pct: ph.pct, n: ph.n[i], ph: e.m7ph }; e.bc = { id: 'm7phase', n: ph.n[i], t: 0, dur: ph.cast, intr: 0, hard: 1 }; e.swing = null; e.act = 'cast'; e.actT = 0; e.actId = 'm7phase';
+    ev(G, { k: 'm7phase', u: e.id, n: ph.n[i], ph: e.m7ph, t: ph.cast }) }
+  const st = D.find(a => a.k === 'stance'); if (st) { const S = e.m7st || (e.m7st = { i: 0, t: st.t, acc: 0 }); S.t -= dt; if (S.t <= 0) { S.i = (S.i + 1) % st.list.length; S.t = st.t; S.acc = 0; ev(G, { k: 'm7stance', u: e.id, w: st.list[S.i] }) }
+    const w = st.list[S.i], c = st[w]; S.acc += dt; const t = G.byId[e.target];
+    if (S.acc >= c.iv && t && t.alive && !e.bc && !(e.stun > 0) && !M.roar) { S.acc = 0; const ang = datan2(t.y - e.y, t.x - e.x);
+      if (w === 'spear') { e.face = ang; addZone(G, { kind: 'line', x: e.x, y: e.y, a: ang, len: c.len, w: c.w, t: c.warn, dmg: c.dmg * e.pow * m7K(e), s: e.id, n: '矛', m7s: 1 }); e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7poke', u: e.id, w }) }
+      else if (w === 'axe') { e.face = ang; addZone(G, { kind: 'cone', x: e.x, y: e.y, r: c.r, a: ang, half: c.half, t: c.warn, dmg: c.dmg * e.pow * m7K(e), s: e.id, n: '斧', phys: 1, m7s: 1 }); e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7poke', u: e.id, w }) }
+      else { let lo = null, lv = 2; for (const p of G.party) if (p.alive && !isTank(G, p) && !(p.swal > 0) && dist(p, e) < c.r && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; lo = p } if (lo) { e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7chop', u: e.id, t: lo.id }); dealDmg(G, e, lo, lo.hpMax * c.pct * m7K(e), { raw: 1 }) } } } }
+  const ar = D.find(a => a.k === 'armor'); if (ar) { const A = m7Arena(G, e); if (A && !M.balls.length) for (const [fx, fy] of ar.balls) M.balls.push({ s: e.id, x: A.cx + fx * A.r, y: A.cy + fy * A.r, p: 0, by: 0 });
+    const R = e.m7arm; if (R) { R.t -= dt; if (R.t <= 0) { e.m7arm = null; e.m7k = 0; e.dmgK *= 1 + ar.enr; ev(G, { k: 'm7armorEnd', u: e.id }) } } }
+  const rm = D.find(a => a.k === 'ram'); if (rm && !M.pillars.length) { const A = m7Arena(G, e); if (A) for (const [fx, fy] of rm.pillars) M.pillars.push({ x: A.cx + fx * A.r, y: A.cy + fy * A.r, alive: 1 }); const tl = D.find(a => a.k === 'tilt'); M.tiltS = e.id; M.tiltDir = tl ? tl.dir : 0; M.tiltA = tl }
+  const rp = D.find(a => a.k === 'ramp'); if (rp && inPh(rp)) { e.m7rp = (e.m7rp || 0) + dt; if (e.m7rp >= rp.iv) { e.m7rp -= rp.iv; const k = rp.pct + rp.grow * (e.m7rn = (e.m7rn || 0) + 1) - rp.grow; ev(G, { k: 'm7ramp', u: e.id, pct: Math.round(k * 1000) / 10 }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } }
+}
+/* —— 别的每拍结算：熔核、炎吐、焚心、弩车、斩将、大雾、触柱、长啸、天倾的洪水 —— */
+function m7Fire2(G, dt) {
+  const M = G.m7, dead = id => { const e = G.byId[id]; return !e || !e.alive || e.reset };
+  for (let i = M.breath.length - 1; i >= 0; i--) { const B = M.breath[i]; B.t -= dt; if (B.t > 0) continue; M.breath.splice(i, 1);
+    for (let j = M.cores.length - 1; j >= 0; j--) { const q = M.cores[j], dx = q.x - B.x, dy = q.y - B.y, d = len2(dx, dy); if (d <= B.r + q.r && (d < 1 || Math.abs(angDiff(B.a, datan2(dy, dx))) <= B.half + q.r / Math.max(60, d))) { M.cores.splice(j, 1); ev(G, { k: 'm7coreOk', x: q.x, y: q.y }) } } }
+  for (let i = M.cores.length - 1; i >= 0; i--) { const q = M.cores[i]; if (dead(q.s)) { M.cores.splice(i, 1); continue } q.t -= dt; if (q.t > 0) continue; M.cores.splice(i, 1); const e = G.byId[q.s]; e.dmgK *= 1 + q.a.enr;
+    ev(G, { k: 'm7coreBoom', u: e.id, x: q.x, y: q.y }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * q.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+  for (const p of G.party) { const K = p.m7kin; if (!K) continue; const e = G.byId[K.s]; if (!p.alive || !e || !e.alive) { p.m7kin = null; continue } K.t += dt; K.acc += dt;
+    if (K.t >= K.a.min && p.hp >= p.hpMax * K.a.clear) { p.m7kin = null; ev(G, { k: 'm7kindleOff', t: p.id }); continue }
+    if (K.t >= K.a.max) { p.m7kin = null; ev(G, { k: 'm7kindleBoom', t: p.id }); ev(G, { k: 'm7hit', t: p.id, w: 'kindle' }); dealDmg(G, e, p, p.hpMax * K.a.boom * m7K(e), { raw: 1 }); for (const q of G.party) if (q !== p && q.alive && dist(q, p) < 90) dealDmg(G, e, q, q.hpMax * K.a.boom * .5 * m7K(e), { raw: 1 }); if (G.state !== 'play') return; continue }
+    if (K.acc >= .5) { K.acc -= .5; dealDmg(G, e, p, p.hpMax * (K.a.base + K.a.grow * K.t) * .5 * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+  for (const b of M.balls) { const e = G.byId[b.s]; if (!e || !e.alive || !e.m7arm) { b.p = 0; b.by = 0; continue }
+    const on = G.party.some(p => p.alive && !p.stun && len2(p.x - b.x, p.y - b.y) <= 42); if (on) b.p += dt;
+    if (b.p >= e.m7arm.a.load) { const a = e.m7arm.a; e.m7arm = null; e.m7k = 0; e.stun = a.stun; e.bc = null; e.swing = null; e.act = 'stag'; e.actT = 0; e.vulnT = a.vt; e.vulnK = a.vuln; for (const q of M.balls) { q.p = 0; q.by = 0 } ev(G, { k: 'm7ballista', u: e.id, x: b.x, y: b.y }); break } }
+  if (M.balls.some(b => { const e = G.byId[b.s]; return e && e.alive && e.m7arm })) { let bb = null, bq = null, bd = 1e9; for (const b of M.balls) for (const q of G.party) if (q.alive && !isTank(G, q) && roleOf(q) !== 'heal' && (q.kind === 'bot' || G.auto) && !m7Partner(M, q) && !(M.duel && M.duel.id === q.id)) { const d = dist(q, b); if (d < bd) { bd = d; bb = b; bq = q } } for (const b of M.balls) b.by = b === bb && bq ? bq.id : 0 }
+  const D = M.duel; if (D) { const e = G.byId[D.s], t = G.byId[D.id]; D.t -= dt; if (!e || !e.alive || e.reset) M.duel = null;
+    else if (D.t <= 0 || !t || !t.alive) { const lost = !t || !t.alive; e.dmgK = D.dk0 * (lost ? D.a.win : 1); M.duel = null; e.buffs = e.buffs.filter(b => b.id !== 'taunt'); ev(G, { k: 'm7duelEnd', u: e.id, t: D.id, lost: lost ? 1 : 0 }) } }
+  const F = M.fog; if (F) { const e = G.byId[F.s]; if (!e || !e.alive || e.reset) M.fog = null; else { F.t -= dt; F.an += F.w * dt; F.x = F.cx + dcos(F.an) * F.rr; F.y = F.cy + dsin(F.an) * F.rr; F.acc += dt;
+      if (F.acc >= 1) { F.acc -= 1; for (const p of G.party) if (p.alive && !(p.swal > 0) && len2(p.x - F.x, p.y - F.y) > F.r) { dealDmg(G, e, p, p.hpMax * F.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+      if (F.t <= 0) { M.fog = null; ev(G, { k: 'm7fogEnd', u: e.id }) } } }
+  const R = M.ram; if (R) { const e = G.byId[R.s]; if (!e || !e.alive || e.reset) M.ram = null;
+    else if (R.go) { const g = R.go; g.t += dt; const f = Math.min(1, g.t / g.dur); e.x = lerp(g.x0, g.x1, f); e.y = lerp(g.y0, g.y1, f); clampB(G, e); if (f >= 1) { e.bc = null; e.act = ''; M.ram = null } }
+    else { R.warn -= dt; const P = M.pillars[R.p]; e.face = datan2(P.y - e.y, P.x - e.x); if (R.warn <= 0) { const dx = P.x - e.x, dy = P.y - e.y, d = len2(dx, dy) || 1, gx = P.x - dx / d * 50, gy = P.y - dy / d * 50; let blk = null;
+        for (const q of G.party) if (q.alive && isTank(G, q) && q.id !== e.target && len2(q.x - gx, q.y - gy) < 80) { blk = q; break }
+        if (blk) { ev(G, { k: 'm7ramBlock', u: e.id, t: blk.id }); dealDmg(G, e, blk, blk.hpMax * R.a.tank * m7K(e), { raw: 1 }); if (G.state !== 'play') return; const k = Math.max(0, dist(e, blk) - e.r - blk.r - 4) / d; R.go = { t: 0, dur: .35, x0: e.x, y0: e.y, x1: e.x + dx * k, y1: e.y + dy * k } }
+        else { P.alive = 0; M.tilt += R.a.tilt; ev(G, { k: 'm7ramBreak', u: e.id, x: P.x, y: P.y, n: M.pillars.filter(q => q.alive).length }); R.go = { t: 0, dur: .4, x0: e.x, y0: e.y, x1: P.x - dx / d * (e.r + 10), y1: P.y - dy / d * (e.r + 10) } }
+        e.act = 'charge'; e.actT = 0 } } }
+  const Ro = M.roar; if (Ro) { const e = G.byId[Ro.s]; if (!e || !e.alive || e.reset) M.roar = null; else { Ro.t -= dt; if (Ro.t <= 0) { M.roar = null; if (Ro.ph >= 3) M.tilt += 15; ev(G, { k: 'm7roar', u: e.id, n: Ro.n }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * Ro.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } } }
+  if (M.tilt > 0) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (!e || !e.alive || !e.combat || e.reset || !A) M.tilt = 0;
+    else { M.tiltAcc = (M.tiltAcc || 0) + dt; const ux = dcos(M.tiltDir), uy = dsin(M.tiltDir), lim = A.r - M.tiltA.water, hurt = M.tiltAcc >= 1; if (hurt) M.tiltAcc -= 1;
+      for (const p of G.party) if (p.alive && !(p.swal > 0)) { if ((p.x - A.cx) * ux + (p.y - A.cy) * uy > lim && hurt) { ev(G, { k: 'm7flood', t: p.id }); dealDmg(G, e, p, p.hpMax * M.tiltA.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } } }
 }
 /* —— 羽缚 / 沉锁：到点量两个人隔多远 —— */
 function m7Teth(G, dt) {
@@ -228,6 +334,22 @@ function mech7Duty(G, u) {
   const M = G.m7; if (!M) return 0; const ai = u.ai, late = G.t < (ai.m7r || 0), tank = isTank(G, u);
   /* 坠海：预警的时候从要塌的那块里出来（坦克把首领一起带出来） */
   const K = M.sink; if (K && !late && m7InSec(K, u.x, u.y, u.r + 24)) { const g = Object.assign(m7SeaOut(K, u, u.r + 40), { r: u.r }); clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 }
+  /* 天倾：往西北滑到洪水边上了，往上坡走 */
+  if (M.tilt > 0 && M.tiltA && !late) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A) { const ux = dcos(M.tiltDir), uy = dsin(M.tiltDir); if ((u.x - A.cx) * ux + (u.y - A.cy) * uy > A.r - M.tiltA.water - 70) { const g = { x: u.x - ux * 140, y: u.y - uy * 140, r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } } }
+  /* 大雾：都进指南车的亮光里。坦克站在亮光朝车走的那一边，首领跟过来停在光里；别人站在首领背后（还在光里），躲开斧子和矛 */
+  const F = M.fog; if (F && !late) { const B = G.byId[F.s], hx = dcos(F.an + PI / 2) * Math.sign(F.w), hy = dsin(F.an + PI / 2) * Math.sign(F.w), tk = B && G.byId[B.target]; let g;
+    if (tank && B && B.target === u.id) g = { x: F.x + hx * F.r * .45, y: F.y + hy * F.r * .45, r: u.r };
+    else if (B && tk && len2(B.x - F.x, B.y - F.y) < F.r + 40) { const dx = B.x - tk.x, dy = B.y - tk.y, l = len2(dx, dy) || 1, an = datan2(dy, dx) + ((u.id % 5) - 2) * .32, rr = B.r + 30 + (u.id % 3) * 22; g = { x: B.x + dcos(an) * rr, y: B.y + dsin(an) * rr, r: u.r }; const ex = g.x - F.x, ey = g.y - F.y, el = len2(ex, ey); if (el > F.r - 30) { g.x = F.x + ex / el * (F.r - 30); g.y = F.y + ey / el * (F.r - 30) } }
+    else { const an = u.id * 2.39996, rr = 40 + (u.id % 3) * 28; g = { x: F.x + dcos(an) * rr, y: F.y + dsin(an) * rr, r: u.r } }
+    clampB(G, g); if (len2(g.x - u.x, g.y - u.y) > 26) { dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } dutyHold(u); u.mx = u.my = 0; return dutyStand(G, u) }
+  /* 触柱：派去接的坦克站到那根柱子朝着共工的那一面 */
+  const Rm = M.ram; if (Rm && !Rm.go && Rm.c === u.id && !late) { const e = G.byId[Rm.s], P = M.pillars[Rm.p]; if (e && P) { const dx = e.x - P.x, dy = e.y - P.y, l = len2(dx, dy) || 1, g = { x: P.x + dx / l * 45, y: P.y + dy / l * 45, r: u.r }; dutyHold(u); return moveTo(u, g.x, g.y, 8) ? 2 : 1 } }
+  /* 斩将：圈里那个人照常打；别人在圈里的走出去 */
+  const Du = M.duel; if (Du && u.id !== Du.id) { const dx = u.x - Du.x, dy = u.y - Du.y, d = len2(dx, dy) || 1; if (d < Du.r + u.r + 12) { const g = { x: Du.x + dx / d * (Du.r + 55), y: Du.y + dy / d * (Du.r + 55), r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } }
+  /* 弩车：派到我了就去站着 */
+  for (const b of M.balls) if (b.by === u.id) { dutyHold(u); return moveTo(u, b.x, b.y, 14) ? 2 : 1 }
+  /* 熔核：拉着祝融的坦克站到最快要炸的那个熔核后面，让它冲着熔核喷火 */
+  if (M.cores.length && u === G.tank && !late) { const B = G.byId[M.cores[0].s]; if (B && B.alive && B.target === u.id) { let q = M.cores[0]; for (const c of M.cores) if (c.t < q.t) q = c; const dx = q.x - B.x, dy = q.y - B.y, l = len2(dx, dy) || 1, g = { x: q.x + dx / l * 70, y: q.y + dy / l * 70, r: u.r }; clampB(G, g); dutyHold(u); return moveTo(u, g.x, g.y, 12) ? 2 : 1 } }
   /* 羽缚 / 沉锁：金线两个人往中间靠（抵角的时候别靠到冲的路上）；青线离首领远的那个往外走到够远 */
   const pt = m7Partner(M, u); if (pt && !late) { const [T, oid] = pt, o = G.byId[oid];
     if (o && o.alive) { const d = dist(u, o);
@@ -261,6 +383,7 @@ const m7Holding = (G, u) => { const B = G.boss, main = B && (B.m7c ? B : G.byId[
 /* —— 挑目标：三祝按「潮祝 → 腥祝 → 沉祝」打（坦克各拉各的）；相柳先砍头 —— */
 function mech7Target(G, u, tg, foes) {
   const M = G.m7, tank = isTank(G, u), B = G.boss; if (!B) return null;
+  if (M.duel && u.id !== M.duel.id) { const CA = CLS[u.cls].auto; if (tank || (CA && CA.melee)) { let best = null, bd = 1e9; for (const f of foes) if (f.sumBy === M.duel.s && f.alive) { const d = dist(u, f); if (d < bd) { bd = d; best = f } } if (best) return best } }      // 斩将：坦克、近战去打亲卫（叛将在圈里够不着）
   const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
   if (main && main.m7c) { const L = m7Council(G, main), by = m => L.find(q => q.mob === m && m7Live(q) && q.combat);
     if (tank) return u === G.tank ? by('tq_chen') || by('tq_xing') || by('tq_chao') : by('tq_xing') || by('tq_chen') || by('tq_chao');
@@ -274,5 +397,9 @@ if (typeof anSet === 'function') {
   anSet('tq_kunpeng', { atk: '啄', 垂天之翼: '振翅' });                  // 鲲鹏：探颈啄；垂天之翼是一翅膀扫过去
   anSet('tq_xiangliu', { atk: '扑咬', 巨口: '扑咬' });                   // 相柳：探头咬
   anSet('tq_shou', { atk: '喷吐' });                                      // 相柳之首：吐毒涎
+  anSet('tq_zhurong', { atk: '扑咬', 火鞭: '甩尾' });                  // 祝融：火鞭是尾巴一甩
+  anSet('tq_chiyou', { atk: '抡臂' });                                    // 蚩尤：抡兵器
+  anSet('tq_gonggong', { atk: '扑咬', 怒首: '顶角' });                  // 共工：怒首是低头一顶
+  anSet('tq_yiji', { atk: '扑咬' }); anSet('tq_shuijing', { atk: '甩尾' });
   anSet('tq_bingfeng', { atk: '顶角' }); anSet('tq_jufu', { atk: '抡臂', 掷木: '投掷' }); anSet('tq_min', { atk: '啄' }); anSet('tq_manman', { atk: '啄' }); anSet('tq_hui', { atk: '扑咬' }); anSet('tq_xixi', { atk: '扑咬' });
 }

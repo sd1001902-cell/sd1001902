@@ -5,7 +5,7 @@
 //   guild 建公会、收人、往后拨几天看成员涨级和新申请
 //   party 进副本时电脑队友换成在线的公会成员
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const files = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '14_zone3', '15_raid', '16_anim', '14_dg4', '20_sim', '21_tal2', '21_skill', '22_arena', '23_mech4', '23_mech5', '25_char', '26_social'];
+const files = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '14_zone2', '14_dg3', '14_zone3', '15_raid', '16_anim', '14_dg4', '14_dg5', '14_zone4', '15_tianqing', '20_sim', '21_tal2', '21_raidmap', '21_skill', '22_arena', '23_mech4', '23_mech5', '23_mech6', '23_raid2', '23_mech7', '25_char', '26_social'];      // 跟 test/load.js 一样把后来加的内核文件都装上（少了 23_mech6 时进副本会报 mech6Stage 没定义）
 const src = files.map(f => fs.readFileSync(path.join(__dirname, '../src', f + '.js'), 'utf8')).join('\n') + '\nmodule.exports = { get SAVE() { return SAVE }, set CH(v) { CH = v }, get CH() { return CH }, SOC, socWorld, socTick, socDays, socDayN, socT, socHour, socOnline, socOnlineList, socLv, socLast, guildNew, guildDays, guildAccept, guildLv, guildMem, socGuildOnline, socialParty, socHear, newChar, testChar, newDungeon, charStats, DUNGEON, CLS, LV_CAP, SOC_PERS, SOC_SCHED, mkRng, socWarm, socialRecruit, socialKicked, socRep, socSkill, SOC_T };';
 const ctx = { module: { exports: {} }, console, process, localStorage: { getItem: () => null, setItem: () => { } } }; vm.createContext(ctx); vm.runInContext(src, ctx);
 const K = ctx.module.exports, mode = process.argv[2] || 'all', mins = +process.argv[3] || 20;
@@ -15,7 +15,7 @@ const today = K.socDayN(Date.now());
 setNow(at(today, 20.5));
 const W = K.socWorld(); const P = W.P;
 const ch = K.testChar('star', 'zhong', 'priest'); ch.name = '扶摇'; K.SAVE.chars.push(ch); K.SAVE.cur = 0; K.CH = ch;
-const nm = s => s === -1 ? '【你】' + ch.name : s === -2 ? '【系统】' : P[s].n + '（' + K.socLv(W, P[s], K.SOC.shift + Date.now()) + '）';
+const nm = s => s === -1 ? '【你】' + ch.name : s === -2 ? '【系统】' : !P[s] ? '（第 ' + s + ' 号）' : P[s].n + '（' + K.socLv(W, P[s], K.SOC.shift + Date.now()) + '）';      // 名单里找不到的（比如被踢走的人）只写号，别让测试崩
 function run(fromT, minutes, show) {
   const got = [], gg = [], seen = new Set(), harvest = () => { for (const m of W.log[ch.fac]) if (m.t >= fromT && !seen.has(m)) { seen.add(m); got.push(m) } if (ch.guild) for (const m of ch.guild.log) if (m.t >= fromT && !seen.has(m)) { seen.add(m); gg.push(m) } };      /* 频道只留 90 条，按时间收 */
   for (let s = 0; s < minutes * 60; s++) { setNow(fromT + s * 1000); K.socTick(fromT + s * 1000); if (s % 30 === 29) harvest() } harvest(); got.sort((a, b) => a.t - b.t); gg.sort((a, b) => a.t - b.t);
