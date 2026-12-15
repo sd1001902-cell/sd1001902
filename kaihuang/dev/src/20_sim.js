@@ -932,6 +932,7 @@ function unitUpdate(G, u, dt) {
   if (u.t2 && u.alive) tal2Tick(G, u, dt);      /* 天赋第二层以后每一拍的事（21_tal2.js） */
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i]; bf.t -= dt;
+    if (G.led) G.led.at(bf.by, bf.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1) } }
     else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
     else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1 }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
@@ -966,6 +967,7 @@ function unitUpdate(G, u, dt) {
   if (!A.melee && u.moving) return;
   u.autoT = A.iv * hasteK(u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
+  if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (A.melee) { dealDmg(G, u, tg, A.dmg, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
   else { addProj(G, u, tg, A.proj, 840, { dmg: A.dmg * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
   if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u) === 'dps' && tg.alive) warOverflow(G, u, tg);      /* 怒溢：输出战士怒气快满时，这一下普攻多耗怒、多砍一截（21_tal2.js） */
@@ -989,6 +991,7 @@ function tickG(G) {
   // 飞行物
   for (let i = G.proj.length - 1; i >= 0; i--) {
     const p = G.proj[i]; if (G.state !== 'play') break; const src = G.byId[p.s];
+    if (G.led) G.led.at(p.s, p.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (p.k === 'meteor') { p.t -= dt; if (p.t <= 0) { G.proj.splice(i, 1); ev(G, { k: 'boom', x: p.x, y: p.y, r: 95, fire: 1 }); if (src) for (const e of G.units) if (e.team === 1 && e.alive && len2(e.x - p.x, e.y - p.y) - e.r <= 95) dealDmg(G, src, e, e.id === p.tid ? p.dmg : p.dmg * .5, { raw: 1 }) } continue }
     const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
@@ -1017,11 +1020,13 @@ function tickG(G) {
   // 己方的持续区域（灼地、箭雨）：每半秒伤一次
   for (let i = G.fz.length - 1; i >= 0; i--) {
     const f = G.fz[i]; f.t -= dt; f.acc += dt; const src = G.byId[f.by];
+    if (G.led) G.led.at(f.by, f.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (f.acc >= .5 && src) { f.acc -= .5; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - f.x, e.y - f.y) - e.r <= f.r) dealDmg(G, src, e, f.dmg, { thr: f.thr, nocrit: 1 }) }
     if (f.t <= 0 || !src) G.fz.splice(i, 1);
   }
   for (let i = G.traps.length - 1; i >= 0; i--) {
     const tr = G.traps[i]; tr.t -= dt; let hit = null; const src = G.byId[tr.by];
+    if (G.led) G.led.at(tr.by, tr.lsk || 'h_trap');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - tr.x, e.y - tr.y) - e.r <= tr.r) { hit = e; break }
     if (hit && src) { G.traps.splice(i, 1); ev(G, { k: 'trap', x: tr.x, y: tr.y, boom: tr.boom ? 1 : 0 }); dealDmg(G, src, hit, tr.dmg, { raw: 1 }); if (hit.alive && hit.kind === 'mob') addBuff(hit, 'root', tr.root); if (tr.boom) for (const e of G.units) if (e.team === 1 && e.alive && e !== hit && len2(e.x - tr.x, e.y - tr.y) - e.r <= 110) dealDmg(G, src, e, tr.boom, { raw: 1 }) }
     else if (tr.t <= 0) G.traps.splice(i, 1);

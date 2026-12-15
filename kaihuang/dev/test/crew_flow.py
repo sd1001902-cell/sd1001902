@@ -36,9 +36,8 @@ async def main():
         print('招来的人：', u)
         await pg.wait_for_timeout(900); await pg.screenshot(path='out/z_walkin.png')
         await pg.wait_for_timeout(2500); print('跑到了吗：', await ev("(()=>{const u=__dbg.G.party["+str(bi)+"];return [Math.round(u.x),Math.round(u.y),!!u.ai.walkIn]})()"))
-        # 伤害统计表翻到第四页「失误」
-        for i in range(3):
-            m = json.loads(await ev('JSON.stringify(HUD.meterBox)')); await pg.touchscreen.tap((m['x'] + m['w'] / 2) * k, (m['y'] + 8) * k); await pg.wait_for_timeout(250)
+        # 伤害统计表翻到第四页「失误」：表头是四个页签（这关 / 全程 / 治疗 / 失误，52_meter.js），点最右边那个
+        m = json.loads(await ev('JSON.stringify(HUD.meterBox)')); await pg.touchscreen.tap((m['x'] + 4 + (m['w'] - 8) / 4 * 3.5) * k, (m['y'] + 8) * k); await pg.wait_for_timeout(250)
         print('统计表这一页：', await ev('HUD.meter'), '（3 = 失误）'); await pg.screenshot(path='out/z_meter.png')
         # 头顶的话
         await ev("(()=>{const G=__dbg.G;crewSay(G.party[1],'die',1);crewSay(G.party[4],'hit',1)})()"); await pg.wait_for_timeout(300); await pg.screenshot(path='out/z_say.png')

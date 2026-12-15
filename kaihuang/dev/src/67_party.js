@@ -148,7 +148,7 @@ function drawMissMeter(c, G) {
   const rows = G.party.map(u => ({ u, m: u.mis || {}, s: crewScore(u, G) })).sort((a, b) => b.s - a.s).filter((r, i) => i < 6 || r.u === P), h = 15 + rows.length * 14 + 3;
   HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
   rr(c, x - 4, y0 - 4, w + 8, h + 4, 4); c.fillStyle = 'rgba(14,13,12,.76)'; c.fill(); c.strokeStyle = '#4a4236'; c.lineWidth = 1; c.stroke();
-  txt(c, '失误 · 全程', x, y0 + 8, '600 10px ' + FONT, '#ff9a80', 'left', 2); txt(c, '点一下换', x + w, y0 + 8, '9px ' + FONT, 'rgba(200,190,168,.6)', 'right', 2);
+  meterTabs(c, x, y0, w, 3);      /* 表头：四个页签（52_meter.js，寅） */
   rows.forEach((r, i) => {
     const yy = y0 + 14 + i * 14, me = r.u === P, v = crewVerdict(r.u, G);
     c.fillStyle = me ? 'rgba(80,64,30,.5)' : 'rgba(0,0,0,.42)'; c.fillRect(x, yy, w, 12); c.fillStyle = ROLE_COL[roleOf(r.u)] || '#888'; c.fillRect(x, yy, 2.5, 12);

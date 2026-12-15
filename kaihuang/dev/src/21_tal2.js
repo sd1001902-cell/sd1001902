@@ -464,11 +464,14 @@ function tal2Tick(G, u, dt) {
       if (z.pacc !== undefined && f.t_plaguebody) { z.pacc += dt; if (z.pacc >= 1) { z.pacc -= 1; for (const e of t2foes(G, u, z.x, z.y, z.r)) t2poison(G, u, e, 1) } } }
     if (!any) S.follow = 0 }
   if (S.quake) { S.quake.t -= dt; if (S.quake.t <= 0) tal2Quake(G, u) }
+  if (G.led) G.led.at(u.id, S.bz ? S.bzK : 0);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.bz && !hasBuff(u, 'berserk')) { S.bz = 0; for (const e of t2foes(G, u, u.x, u.y, 160)) dealDmg(G, u, e, T2K.sea[0] + T2K.sea[1] * S.bzCrit, { phys: 1 }); ev(G, { k: 't2', e: 'sea', u: u.id, x: u.x, y: u.y, n: S.bzCrit }) }      // 怒海：狂暴结束炸开
+  if (G.led) G.led.at(u.id, S.rl && S.rl.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.rl && !hasBuff(u, 'immune')) {      // 还光：圣盾结束，记下的伤害一半治疗、一半圣火
     const v = S.rl.acc * .5, al = G.party.filter(p => p.alive && dist(u, p) <= 300), fs = t2foes(G, u, u.x, u.y, 160); S.rl = null;
     if (v > 0) { for (const p of al) healU(G, u, p, v / al.length, 1); for (const e of fs) dealDmg(G, u, e, v, { raw: 1, thr: 2 }) } ev(G, { k: 't2', e: 'rloff', u: u.id, v: Math.round(v) });
   }
+  if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
     else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { dealDmg(G, u, e, T2K.locust * S.loc.m, { phys: 1 }); if (e.alive) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
@@ -491,6 +494,7 @@ function tal2Tick(G, u, dt) {
   }
   /* 挂在怪身上、由我来跳的：炎环、火遁的灼烧（t_burn）；挂在队友身上的春芽 */
   for (const e of G.units) { if (!e.alive) continue; const b = e.buffs.length ? hasBuff(e, e.team === u.team ? 't_sprout' : 't_burn', u.id) : null; if (!b) continue;
+    if (G.led) G.led.at(u.id, b.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
     if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1 });
     else { healU(G, u, e, b.hps, 1); if (e.hp < e.hpMax * .5) { healU(G, u, e, b.pop, 1); rmBuff(e, 't_sprout'); ev(G, { k: 't2', e: 'sprout', u: e.id }) } }
@@ -498,6 +502,7 @@ function tal2Tick(G, u, dt) {
   /* 自己放在地上的：圣泉、灵木、北冥、火遁留下的火、毒爆的定时 */
   for (let i = u.t2z.length - 1; i >= 0; i--) {
     const z = u.t2z[i]; z.t -= dt;
+    if (G.led) G.led.at(u.id, z.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (z.k === 'tox') { if (z.t <= 0) { u.t2z.splice(i, 1); tal2Tox(G, u, z) } continue }
     z.acc -= dt; if (z.acc <= 0) { z.acc += z.k === 'flame' ? .5 : 1;
       if (z.k === 'spring' || z.k === 'grove') { for (const p of G.party) if (p.alive && len2(p.x - z.x, p.y - z.y) <= z.r) healU(G, u, p, z.v); if (z.k === 'grove' && f.t_spring) addStk(u, 'spring', 10, 30) }

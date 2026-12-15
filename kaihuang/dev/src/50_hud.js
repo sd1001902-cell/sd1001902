@@ -43,14 +43,15 @@ function drawMap(c, G, m, big, t) {
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
 }
-/* 副本里的伤害统计：右上角一张小表，点一下换着看（这一关的伤害 / 全程的伤害 / 全程的治疗） */
+/* 副本里的伤害统计：右上角一张小表，点表头的页签换着看（这一关的伤害 / 全程的伤害 / 全程的治疗 / 失误），点某个人那一行看他各技能的占比（52_meter.js） */
 function drawMeter(c, G) {
   if (HUD.meter === 3) return drawMissMeter(c, G);      /* 子：第四页「失误」（67_party.js） */
   const R = LW - SAFE.r, w = 148, x = R - w - 8, y0 = G.big ? 92 : 46, mode = HUD.meter || 0, base = HUD.mBase || {}, T = Math.max(1, mode === 0 ? G.t - G.stageT : G.t);
-  const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v).filter((r, i) => i < 6 || r.u === G.player), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
+  const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal + ledAb(G, u) : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v).filter((r, i) => i < 6 || r.u === G.player), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
   HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
+  HUD.mRows = rows.map(r => r.u.id);      /* 每一行是谁：点名字看详细（52_meter.js，寅） */
   rr(c, x - 4, y0 - 4, w + 8, h + 4, 4); c.fillStyle = 'rgba(14,13,12,.72)'; c.fill(); c.strokeStyle = '#4a4236'; c.lineWidth = 1; c.stroke();
-  txt(c, ['伤害 · 这一关', '伤害 · 全程', '治疗 · 全程'][mode], x, y0 + 8, '600 10px ' + FONT, '#d8b464', 'left', 2); txt(c, '点一下换', x + w, y0 + 8, '9px ' + FONT, 'rgba(200,190,168,.6)', 'right', 2);
+  meterTabs(c, x, y0, w, mode);      /* 表头：这关 / 全程 / 治疗 / 失误 四个页签；点名字看详细（52_meter.js，寅） */
   rows.forEach((r, i) => {
     const yy = y0 + 14 + i * 14, me = r.u === G.player, role = CLS[r.u.cls].role, col = mode === 2 ? '#3f9a58' : role === 'tank' ? '#4a6fa8' : role === 'heal' ? '#b89a3a' : '#a8442e';
     c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x, yy, w, 12); c.globalAlpha = me ? 1 : .75; c.fillStyle = col; c.fillRect(x, yy, w * r.v / mx, 12); c.globalAlpha = 1; if (me) { c.strokeStyle = 'rgba(255,214,102,.8)'; c.lineWidth = 1; c.strokeRect(x + .5, yy + .5, w - 1, 11) }

@@ -54,4 +54,7 @@ echo "== 战场：指纹、全电脑打几局不报错 =="
 node test/bg.js hash
 node test/bg.js sim 4
 
+echo "== 伤害统计按来源记账：十八套天赋 + 不点天赋进北极天柜，每个人的账跟 dmg / heal 对得上（对不上就报错停下） =="
+SEC=120 node test/led.js | tail -n 1; [ "${PIPESTATUS[0]}" -eq 0 ]
+
 echo "== 全部跑完，没有报错 =="
