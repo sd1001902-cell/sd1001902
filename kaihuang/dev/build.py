@@ -10,6 +10,7 @@ order.insert(order.index('20_sim'), '15_tianqing')      # 第二个团本「天�
 order.insert(order.index('25_char'), '23_mech7')      # 首领的机制（七）：天倾墟的内核（寅）
 order.insert(order.index('45_mech6') + 1, '45_mech7')      # 首领的机制（七）的画面（寅）
 order.insert(order.index('70_main'), '68_cloud')      # 云存档（寅）：要在 60_ui（buildMenu、popup）、25_char（saveGame）后面，70_main（boot 里调 csInit）前面
+order.insert(order.index('60_ui') + 1, '61_skpage')      # 技能页：轮盘和会的技能、点选拖拽换格子（庚）：要在 60_ui（buildMenu、cvs、paintIcons）后面
 js = '\n'.join(open(os.path.join(SRC, f + '.js'), encoding='utf8').read() for f in order)
 html = open(os.path.join(SRC, 'index.tpl.html'), encoding='utf8').read().replace('/*__SCRIPT__*/', js)
 os.makedirs(OUT, exist_ok=True)

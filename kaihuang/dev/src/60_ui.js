@@ -167,10 +167,7 @@ function buildMenu() {
     let cmp = ''; if (it) { const cur = ITEM[CH.eq[it.slot]]; cmp = !canUse(CH.cls, it) ? '<span class="bad">你的职业用不了</span>' : cur ? '身上是 ' + itName(CH.eq[it.slot]) + '（' + itStats(cur) + '）' + (isUp(CH, id) ? ' <span class="ok">↑ 这件更好</span>' : '') : '<span class="ok">这个部位还空着</span>' }
     h += '</div><div id="idet"><div class="tx">' + (it ? itDesc(it) + '<br>' + cmp : '<span class="dim">点一件看属性。带 ↑ 的比身上的好。野外的怪掉绿装，蓝装要打精英和副本。</span>') + '</div>' + (it ? (canUse(CH.cls, it) ? '<button class="btn" id="beq">装备</button>' : '') + '<button class="btn" id="bsell">卖 ' + it.price + ' 金币</button>' : '') + '</div>';
   } else if (MENU_TAB === 'skill') {
-    const spare = knownSkills(CH).filter(x => CH.bar.indexOf(x) < 0), BAR = CH.bar.concat(spare, CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []), nb = CH.bar.length, id = BAR[SK_SEL] || BAR[0], sk = SK[id], ok = sk.lv <= CH.lv, ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost'), isSpare = spare.indexOf(id) >= 0;
-    h = '<div class="skbar">' + BAR.map((x, i) => { const s = SK[x], on = s.lv <= CH.lv, sp = i >= nb && !s.buff; return '<button class="skb' + (i === SK_SEL ? ' on' : '') + (on ? '' : ' lock') + (sp ? ' spare' : '') + '" data-i="' + i + '">' + cvs('data-sk="' + x + '"' + (on ? '' : ' data-col="#6a645a"'), 40) + '<b>' + s.n + '</b><i>' + (s.buff ? (on ? '增益' : s.lv + ' 级学') : sp ? '没带上' : s.tal ? '天赋' : on ? '已学会' : s.lv + ' 级学') + '</i></button>' }).join('') + '</div>' +
-      '<div class="skd">' + cvs('data-sk="' + id + '"', 64) + '<div><h4>' + sk.n + (ok ? '' : '<em>' + sk.lv + ' 级学会</em>') + '</h4><div class="rws">' + '<span class="rw">' + cvs('data-ui="cast"', 18) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 18) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') + (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 18) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 18) + '能打断</span>' : '') + '</div><p>' + sk.d + '</p>' +
-      (isSpare ? '<div class="swp"><span>换上去，顶掉：</span>' + CH.bar.map((x, i) => '<button class="btn sm" data-swap="' + i + '">' + SK[x].n + '</button>').join('') + '</div>' : spare.length && SK_SEL < nb ? '<p class="dim">技能键只有六个。点上面写着「没带上」的技能，可以把它换上来。</p>' : '') + '</div></div>';
+    h = skPageHtml(st);      /* 技能页：左边跟战斗里一样的轮盘，右边会的技能，点选、拖拽放进格子（61_skpage.js） */
   } else if (MENU_TAB === 'tal') {
     h = talPageHtml();      /* 天赋页：三系的牌 + 摊开一系的六层（42_tal2fx.js） */
   } else if (MENU_TAB === 'quest') {
@@ -189,6 +186,7 @@ function buildMenu() {
   for (const b of B.querySelectorAll('[data-swap]')) b.onclick = () => { const sp = knownSkills(CH).filter(x => CH.bar.indexOf(x) < 0), id = CH.bar.concat(sp)[SK_SEL]; if (!id) return; barSwap(CH, +b.dataset.swap, id); SK_SEL = +b.dataset.swap; sfx('quest', .6); saveGame(); if (G) syncHero(); buildMenu() };
   for (const b of B.querySelectorAll('.tn')) b.onclick = () => { sfx('click'); TAL_SEL = b.dataset.id; buildMenu() };
   talPageBind(B);      /* 天赋页换系（42_tal2fx.js） */
+  skPageBind(B);      /* 技能页的点选、拖拽（61_skpage.js） */
   for (const b of B.querySelectorAll('.qc')) b.onclick = () => { sfx('click'); Q_SEL = b.dataset.id; buildMenu() };
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('#bbest', () => { equipBest(CH); sfx('loot'); ITEM_SEL = null; buildMenu() }); on('#bjunk', () => { sellJunk(CH); sfx('coin'); ITEM_SEL = null; buildMenu() });
