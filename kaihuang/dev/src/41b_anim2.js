@@ -28,6 +28,10 @@
      擂鼓   鼍的鼍鼓：人立起来，砸下去敲一下肚皮（一圈声浪）；还有下一下就再立起来
      双啄   鸓的双首齐啄：两个头一起往后缩、越抖越急，一起啄出去，人身上两颗星
      四目   颙的四目：浮起来，脸上四只金眼一点点睁开，到点一闪、金光往前射
+   —— 天倾墟（寅的第二个团本；这三个由 45_mech7.js 的 mech7Events 直接 anStart）——
+     刨地   犀渠的抵角：预警那几秒低头、前蹄一下一下刨地（土往后扬），鼻子喷白气，越刨越急
+     猛扇   鲲鹏的坠海：两只翅膀张开，接着一下一下猛扇（画像自己的翅膀，把它的钟拨快），风浪往下压、海水溅起来
+     齐啸   相柳的九首齐啸：先往下一缩，九个头一点点仰起来（整个往上拉长），到点九处一起叫
    另外三处小接头（都是外面包一层，不改 41_anim.js）：
    - anTick：「饥饿」的事件不带招式名，按 k 认；掠食松口 / 摔人时从半空落回来；只带 ids 的点名招，动作对准头一个被点的人。
    - anZone：多一种圈到点的特效 needle（螫雨的毒针）。
@@ -460,6 +464,44 @@ Object.assign(AN, {
       }
       if (d >= 0 && d < .45) { const k = d / .45, n = 9, R0 = 20 * Z, R1 = (60 + 260 * eOut(k)) * Z, base = P.dir > 0 ? 0 : PI; fxStar(c, h[0], h[1], d, 34 * an.sq * Z, ANC.gold, .26); c.lineCap = 'round';      /* 金光：朝前一大片（左右各 75°） */
         for (let i = 0; i < n; i++) { const a = base + (i / (n - 1) - .5) * 2.6, x0 = h[0] + Math.cos(a) * R0, y0 = h[1] + Math.sin(a) * R0 * .7, x1 = h[0] + Math.cos(a) * R1, y1 = h[1] + Math.sin(a) * R1 * .7; c.globalAlpha = 1 - k; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = ANC.ink; c.lineWidth = 6; c.stroke(); c.strokeStyle = ANC.gold; c.lineWidth = 3; c.stroke() } c.globalAlpha = 1 }
+    } },
+
+  /* 刨地（犀渠的抵角）：低头、压着身子，前蹄一下一下刨（每 0.45 秒一下，越到后面越急），土往后扬，鼻子喷白气；W 是预警秒数，之后的冲由「冲撞」接 */
+  刨地: { R: .3,
+    pose(an, t, P) {
+      const W = an.W, a = anAnt(t, Math.min(.4, W * .3)), per = lerp(.45, .28, c01(t / W)), ph = (t % per) / per, st = Math.sin(ph * PI);
+      P.rot = (.26 + .07 * st) * a; P.pv = 1; P.fx = (-8 - 6 * st) * an.sz * a; P.sx = 1 + .04 * st * a; P.sy = 1 - .05 * a; P.jx = Math.sin(t * 46) * (.3 + c01(t / W)) * a; if (t >= W) { const v = c01((t - W) / an.R); P.rot *= 1 - v; P.fx *= 1 - v }
+    },
+    under(c, an, t) {
+      if (t > an.W) return; const per = lerp(.45, .28, c01(t / an.W)), i = Math.floor(t / per), fx = an.x0 + Math.cos(an.ang) * an.r * .85, fy = an.y0 + Math.sin(an.ang) * an.r * .85;
+      for (let j = Math.max(0, i - 1); j <= i; j++) { fxDust(c, fx, fy, t - j * per - per * .5, { n: 5, sp: 70 * an.sq, ang: an.ang + PI, half: .5, r: 6 * an.sq, seed: j + an.n, life: .55 }); fxRocks(c, fx, fy, t - j * per - per * .5, { n: 5, sp: 90, vz: 150, r: 3.2, seed: j + an.n, ang: an.ang + PI, half: .5, life: .45 }) }
+    },
+    over(c, an, t, P, u) { if (t > an.W) return; const h = anHead(P, u), Z = VIEW.z, i = Math.floor(t / .7), age = t - i * .7; if (age < .45) { c.globalAlpha = (1 - age / .45) * .8; c.fillStyle = ANC.paper; c.strokeStyle = ANC.ink; c.lineWidth = 1; for (let k = 0; k < 2; k++) { const r = (3 + age * 14 + k * 2) * Z; c.beginPath(); c.arc(h[0] + P.dir * (4 + age * 26 + k * 5) * Z, h[1] + (4 - age * 6 - k * 3) * Z, r, 0, TAU); c.fill(); c.stroke() } c.globalAlpha = 1 } } },      /* 鼻子喷白气 */
+
+  /* 猛扇（鲲鹏的坠海）：两只翅膀先张高（蓄势），接着一下一下猛扇——直接把画像自己的钟拨快，翅膀就扇得飞快；身子跟着一颠一颠，风浪往下压，海水溅起来 */
+  猛扇: { R: 1.8,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W); P.rot = -.14 * a; P.pv = -1; P.up = 6 * a * an.sq; P.sy = 1 + .05 * a; return }
+      const d = t - W, k = 1 - c01((d - an.R * .7) / (an.R * .3)); P.bt = 1 + d * 7; P.up = (8 + Math.sin(d * 22) * 4) * an.sq * k; P.rot = (-.1 + Math.sin(d * 22) * .05) * k; P.pv = 0; P.sy = 1 + Math.sin(d * 22) * .04 * k;
+    },
+    under(c, an, t) {
+      const d = t - an.W; if (d < 0) return; for (let i = 0; i < 4; i++) { const q = d - i * .3; fxRing(c, an.x0, an.y0, an.r * .6, an.r + 170, q, .45, i % 2 ? AN2C.waterL : AN2C.wind); fxRocks(c, an.x0, an.y0, q, { n: 8, sp: an.r + 120, vz: 220, r: 3, seed: an.n + i, col: '#9fd0e8', col2: AN2C.waterL, life: .6 }) }
+      fxDust(c, an.x0, an.y0, d, { n: 12, sp: an.r + 150, r: 6 * an.sq, seed: an.n, col: AN2C.waterL, life: .9, rise: .3 });
+    },
+    over(c, an, t, P) { const d = t - an.W, Z = VIEW.z, m = anMid(P, .6); if (d < 0 || d > an.R * .85) return; const i = Math.floor(d / .29); fxWaves(c, m[0], P.Y - P.bh * .15, PI / 2, d - i * .29, { n: 2, gap: .08, sp: 90 * Z, life: .3, half: 1.3, col: AN2C.wind, col2: AN2C.waterL, r0: P.bw * .3 }) } },
+
+  /* 齐啸（相柳的九首齐啸）：先往下一缩，九个头一点点仰起来（画法里的头不能一个个掰，就把整个往上拉长、往后仰），越到后面抖得越凶；到点九处一起叫 */
+  齐啸: { R: .8,
+    pose(an, t, P) {
+      const W = an.W, L = Math.min(.3, W * .2);
+      if (t < L) { const a = eOut(t / L); P.sy = 1 - .1 * a; P.sx = 1 + .05 * a }
+      else if (t < W) { const u = eIO(c01((t - L) / (W - L))); P.sy = lerp(.9, 1.2, u); P.sx = lerp(1.05, .93, u); P.rot = -.06 * u; P.pv = 0; P.jx = Math.sin(t * 50) * u * 1.4; P.bt = t * 4 }
+      else { const v = c01((t - W) / an.R), back = eIO(c01((v - .5) / .5)); P.sy = lerp(1.2, 1, back); P.sx = lerp(.93, 1, back); P.rot = -.06 * (1 - back); P.pv = 0; P.jx = Math.sin(t * 60) * 2 * (1 - back); P.mouth = 1 - back }
+    },
+    under(c, an, t) { const d = t - an.W; fxRing(c, an.x0, an.y0, an.r, an.r + 160, d, .5, '#c9d98a'); fxRing(c, an.x0, an.y0, an.r, an.r + 110, d - .12, .5, ANC.paper) },
+    over(c, an, t, P) {
+      const d = t - an.W, Z = VIEW.z; if (d < -.05 || d > an.R) return;
+      for (let i = 0; i < 9; i++) { const f = (i + .5) / 9, p = anPt(P, .12 + f * .76, .78 + Math.sin(f * PI) * .2), up = -PI / 2 + (f - .5) * 2.2; fxWaves(c, p[0], p[1], up, d - (i % 3) * .03, { n: 3, gap: .09, sp: 70 * Z, life: .5, half: .55, col: '#c9d98a', col2: ANC.paper, r0: 6 }) }
     } },
 });
 
