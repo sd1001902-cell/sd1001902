@@ -270,7 +270,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">1.0</div>
+      <div class="ver">1.0.1</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -682,7 +682,7 @@ const TREE_MORE = {
     [ // 狂澜：血怒叠得更高、叠满了一刀两下，震地连震三下，招牌是狂暴越打越长
       { id: 'w35', n: '嗜血', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
       { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
-      { id: 'w37', n: '血浪', max: 1, row: 3, flag: 't_furywave', ic: 'slash', col: '#f0603c', d: '血怒叠满时，重斩连砍两刀（第二刀一成），血怒的时间刷新' },
+      { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
       { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
       { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下三成半伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
       { id: 'w3a', n: '狂血', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '暴击的伤害 +3%' },
@@ -833,6 +833,34 @@ Object.assign(SK, {
   m_abyss:    TS('北冥', 'freeze', '#9fd8ff', { cd: 40, cost: 90, range: 440, t2: 1 }, '在目标脚下招来 8 秒寒潮（半径 160）：里面的怪每秒挨冻、一直带着寒气，小怪被减速。'),
   m_storm:    TS('九霄', 'chain', '#d0b0ff', { cd: 45, gcd: 0, tg: 'self', t2: 1 }, '10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散。'),
 });
+/* ================= 战士的输出技能（2026-12-15，庚第二轮） =================
+   玩家：「输出向的战士，输出用的技能太少了，能带的技能里面还有一堆是防御技能；泄怒的方法缺少。」
+   - 裂锋（6 级，所有战士都会）：只占公共冷却、没有冷却的单体耗怒技能（260，重斩是 180），主要的泄怒手段。点了破阵的破甲：每下叠一层破甲；点了狂澜的血怒：暴击 +10%。
+   - 怒溢（10 级被动，只有输出位置的战士有）：怒气 90 以上时，每次普通攻击自动多耗 20 怒气、多砍一截（120）——不占公共冷却，按不过来的时候怒气也不会顶在 100。
+     破甲：每层多一成；血怒：暴击 +30%（原来想的是必定暴击，竞技场里暴击回血跟着翻倍，改成加三成）。
+   - 血刃（狂澜第四层，替掉原来的「血浪」，id w37 没换）：按血怒层数加伤害和暴击的耗怒重击。破阵的对应是原有的断岳（按破甲）。
+   等级学的技能写在 LV_SK；输出位置的战士学到时自动放上技能栏，先顶挑衅、铁壁、盾反、镇岳这类坦克技能，再顶冲锋（lvLearn）；坦克只放在技能页「没带上」那一排。 */
+Object.assign(SK, {
+  w_rend: { n: '裂锋', lv: 6, ic: 'rendw', col: '#f07050', cast: 0, cd: 0, cost: 30, gcd: 1, range: 'melee', tg: 'enemy', t2: 1, d: '耗 30 怒气，近身一刀（伤害约重斩的一倍四），没有冷却、只占公共冷却——重斩在冷却、怒气 70 以上就按它。配破阵（点了「破甲」）：每下给目标叠一层破甲，断岳更疼；配狂澜（点了「血怒」）：这一刀暴击 +10%，多叠血怒。10 级起，输出位置的战士还有被动「怒溢」：怒气 90 以上时，普通攻击自动多耗 20 怒气、多砍一截（约重斩的三分之二；目标每层破甲多一成；有血怒暴击 +30%），不占公共冷却，按不过来时怒气也不会顶在满格。' },
+  w_bloodblade: TS('血刃', 'bblade', '#ff5040', { cd: 6, cost: 20, range: 'melee', t2: 1 }, '耗 20 怒气重砍一刀（不带血怒时跟重斩差不多），身上每层血怒多打一成、暴击多 5%（满 8 层：伤害一倍八、暴击 +40%）。冷却 6 秒。狂澜的打法：重斩、裂锋打出暴击叠血怒，3 层以上按血刃。'),
+});
+const LV_SK = { warrior: ['w_rend'] };      // 不在职业六个基础技能里、随等级学的技能
+const WAR_OVF = { lv: 10, at: 90, cost: 20, dmg: 120 };      // 怒溢：几级学会、怒气到多少触发、耗多少、多砍多少（强度 100% 时）
+/* 角色学到了的等级技能 */
+const lvSkills = ch => (LV_SK[ch.cls] || []).filter(id => SK[id].lv <= ch.lv);
+/* 学到新技能（升级、点天赋、读档、重置）以后理一理技能栏：输出位置的战士把等级技能放上去，先顶坦克技能、再顶冲锋；坦克不动（新技能在「没带上」里） */
+const LV_DROP = { warrior: ['w_taunt', 'w_wall', 'w_reflect', 'w_mount', 'w_charge'] };
+function lvLearn(ch) {
+  if (!ch || !ch.bar || !LV_SK[ch.cls] || roleOfChar(ch) !== 'dps') return ch;
+  for (const id of lvSkills(ch)) { if (ch.bar.indexOf(id) >= 0 || (ch.lvOff && ch.lvOff[id])) continue; let j = -1; for (const x of LV_DROP[ch.cls]) if (j < 0) j = ch.bar.indexOf(x); if (j >= 0) ch.bar[j] = id }
+  return ch;
+}
+/* 玩家在技能页自己把等级技能换下来了：记住，以后升级、点天赋、读档都不再自动放回去；自己再放上去就取消（25_char.js 的 barSwap 开头调） */
+function lvMark(ch, slot, id) {
+  const L = LV_SK[ch.cls]; if (!L || !ch.bar) return;
+  if (L.indexOf(id) >= 0 && ch.lvOff) delete ch.lvOff[id];
+  const out = ch.bar[slot]; if (ch.bar.indexOf(id) < 0 && L.indexOf(out) >= 0) (ch.lvOff || (ch.lvOff = {}))[out] = 1;
+}
 const TAL = {}; for (const c in TREE) TREE[c].forEach((tr, ti) => tr.t.forEach(t => { t.tree = ti; t.cls = c; TAL[t.id] = t }));
 const talPoints = lv => Math.max(0, lv - 1);
 /* 新学的技能写的 rep 不在技能栏上（已经被别的天赋技能顶掉了）时，顶哪一格：从后往前找一个职业自带的技能，
@@ -840,12 +868,15 @@ const talPoints = lv => Math.max(0, lv - 1);
    一个都找不到就返回 -1：不上技能栏，放在技能页「没带上」那一排，自己换 */
 const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'] };      // 打法离不开的，新技能不顶它们
 function talRepSlot(ch, t) {
+  if (LV_DROP[ch.cls] && roleOfChar(ch) === 'dps') for (const x of LV_DROP[ch.cls]) { const j = ch.bar.indexOf(x); if (j >= 0) return j }      // 输出位置的战士：先顶坦克技能，再顶冲锋
   const C = CLS[ch.cls], ik = INTR_SK[ch.cls], keep = {}; for (const id of TAL_CORE[ch.cls]) keep[id] = 1; for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id]) { if (TAL[id].sk) keep[TAL[id].sk] = 1; if (TAL[id].on) keep[TAL[id].on] = 1 }
   for (let i = ch.bar.length - 1; i > 0; i--) { const id = ch.bar[i]; if (id && C.sk.indexOf(id) > 0 && id !== ik && !keep[id]) return i }
   return -1;
 }
 const TAL_VER = 2;                                                 // 存档里的天赋是哪一版的；不是这一版就清掉、退点
 const OFF_DPS = { warrior: 1.2, paladin: 1.3, priest: 1.1 };       // 本来不是输出的职业点了输出系：伤害乘这么多，补上基础技能的差距
+/* 输出战士的这个补偿再按等级打折：低等级怒气来得快（挨打、普攻涨的怒气占得多），加了裂锋以后 10、20 级偏强——10 级及以下 ×0.9，往上慢慢涨到 40 级 ×1（庚第二轮） */
+const offLvK = (cls, lv) => cls === 'warrior' ? Math.min(1, .9 + .1 * Math.max(0, lv - 10) / 30) : 1;
 const OFF_HEAL = { paladin: 1.5 };
 
 /* ================= 第二个五人副本：凶水泽（按 20 级的队伍设计） =================
@@ -2233,7 +2264,7 @@ function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.
 function doSkill(G, u, id, tg) {
   if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
   u.act = 'skill'; u.actT = 0; u.actId = id; const m = 1 + skb(u, id, 'dmg'), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
-  if (u.t2 && tal2Do(G, u, id, tg, m)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
+  if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
   switch (id) {
     case 'w_shout': case 'pl_bless': case 'p_pray': case 'm_wit': case 'h_horn': case 'r_oil': G.pb[id] = PB_DUR; ev(G, { k: 'pbuff', id, u: u.id }); break;
     case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 10); if (u.flags.sunder && tg.alive) { const b = hasBuff(tg, 'sunder'); addBuff(tg, 'sunder', 12, { n: Math.min(3, (b && b.by === u.id ? b.n : 0) + 1), by: u.id }) } u.act = 'atk'; break;
@@ -2775,7 +2806,7 @@ function botAct(G, u, tg, foes, still) {
       pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
       p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow, m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
     for (const id of u.sk) if (id && SK[id].tal && want[id] && want[id]() && castSk(G, u, id) === 'ok') { if (SK[id].gcd || SK[id].cast) return; break }
-    if ((u.t2 || u.cls === 'priest') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
+    if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
     if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒必暴击
     if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;                                   // 碎冰：先让目标挂着寒气
     if (u.cls === 'paladin' && roleOf(u) === 'heal' && still && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
@@ -2964,6 +2995,7 @@ function unitUpdate(G, u, dt) {
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (A.melee) { dealDmg(G, u, tg, A.dmg, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
   else { addProj(G, u, tg, A.proj, 840, { dmg: A.dmg * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
+  if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u) === 'dps' && tg.alive) warOverflow(G, u, tg);      /* 怒溢：输出战士怒气快满时，这一下普攻多耗怒、多砍一截（21_tal2.js） */
 }
 function tickG(G) {
   if (G.kind === 'arena') return arenaTick(G);                      // 竞技场：自己的一拍（22_arena.js）
@@ -3415,7 +3447,7 @@ const T2K = {
   thunderlock: 300,  // 雷锁
   pstack: .3,       // 叠毒：多出来的每层是一层毒伤的几成
   envenom: 1.2,        // 蚀心：处决打出毒几秒的伤害
-  wave: .1,          // 血浪：第二刀几成
+  wave: .1,          // 血浪：第二刀几成（血浪已撤，w37 改成「血刃」；这段留着不生效）
   kindle: .01,       // 薪火：每点每层多少暴击
   chase: .2,         // 追焰：追的那团火几成
   frostbolt: 1.25,      // 寒魄：寒弹是炎弹的几成伤害
@@ -3439,6 +3471,8 @@ function t2poison(G, u, e, add) {      // 给 e 叠 add 层淬毒（刺客的）
   const b = hasBuff(e, 'poison'), mine = b && b.by === u.id, n = Math.min(t2pcap(u), (mine ? b.n || 1 : 0) + add), base = 60 * (1 + skb(u, 'r_poison', 'dmg')) * u.pow;
   addBuff(e, 'poison', 12 + skb(u, 'r_poison', 'dur'), { dps: base * (1 + T2K.pstack * (n - 1)), by: u.id, acc: mine ? b.acc : 0, n });
 }
+/* 没点第二层以后天赋的人也会走到 tal2Do / tal2After（等级技能裂锋、血刃带 t2）：身上的状态、内置冷却、地上的东西三样一起建，免得以后点了天赋 tal2Init 以为建过了 */
+function t2state(u) { u.t2s = {}; u.t2c = u.t2c || {}; u.t2z = u.t2z || []; return u.t2s }
 function tal2Init(G, u, ps) {
   let on = false; for (const k in u.flags) if (k.charCodeAt(0) === 116 && k[1] === '_') { on = true; break }
   u.t2 = on; if (!on) return; G.t2on = 1;
@@ -3549,7 +3583,7 @@ function tal2Cast(G, u, id, ct) {
 }
 /* ---------- 放技能：改了用法的、招牌的。返回 true = 这里放完了 ---------- */
 function tal2Do(G, u, id, tg, m) {
-  const f = u.flags, S = u.t2s; u.t2sk = id;
+  const f = u.flags, S = u.t2s || t2state(u); u.t2sk = id;
   if (id === 'm_blink') { S.bx = u.x; S.by = u.y }
   if (f.t_windshadow && tg && t2ok(u, tg) && SK[id].range === 'melee' && hasBuff(u, 'flurry') && !behind(u, tg)) t2behind(G, u, tg);      // 风影：每一刀先绕到背后
   switch (id) {
@@ -3591,6 +3625,15 @@ function tal2Do(G, u, id, tg, m) {
       const ox = u.x, oy = u.y, a = datan2(u.y - tg.y, u.x - tg.x), d = tg.r + u.r + 8; u.x = tg.x + dcos(a) * d; u.y = tg.y + dsin(a) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = a + PI;
       for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, thr: 2 }); if (e.alive && f.sunder) addBuff(e, 'sunder', 12, { n: t2cap(u), by: u.id }) }
       addBuff(u, 't_army', 6); gainRes(u, 20); ev(G, { k: 'blink', u: u.id, ox, oy, roll: 1 }); ev(G, { k: 't2', e: 'army', u: u.id, x: u.x, y: u.y }); u.act = 'atk'; return true;
+    }
+    case 'w_rend': {      // 裂锋：耗怒的单体一刀。破甲叠一层；血怒（狂澜）这一刀暴击 +20%
+      const ck = f.fury ? WAR_K.rendCrit : 0; u.crit += ck; dealDmg(G, u, tg, WAR_K.rend * m, { phys: 1, melee: 1, thr: 1.5 }); u.crit -= ck;
+      if (f.sunder && tg.alive) { const b = hasBuff(tg, 'sunder'); addBuff(tg, 'sunder', 12, { n: Math.min(t2cap(u), (b && b.by === u.id ? b.n : 0) + 1), by: u.id }) }
+      u.act = 'atk'; return true;
+    }
+    case 'w_bloodblade': {      // 血刃：血怒每层多一成五伤害、多 5% 暴击
+      const n = u.stk && u.stk.id === 'fury' ? u.stk.n : 0, ck = .05 * n; u.crit += ck; dealDmg(G, u, tg, WAR_K.blade * m * (1 + WAR_K.bladeN * n), { phys: 1, melee: 1, thr: 1.5 }); u.crit -= ck;
+      if (n >= 5) ev(G, { k: 't2', e: 'bblade', u: u.id, t: tg.id, n }); u.act = 'atk'; return true;
     }
     case 'w_mount': {
       addBuff(u, 'mount', 10); G.t2mount = 1; for (const e of t2foes(G, u, u.x, u.y, 160)) if (e.kind === 'mob' || e.kind === 'boss') t2taunt(G, u, e, 3);
@@ -3758,7 +3801,7 @@ function tal2Quake(G, u) {      // 三叠浪：震一下
 }
 /* ---------- 放完技能顺手的事（原来那段和上面 tal2Do 放完都走这里） ---------- */
 function tal2After(G, u, id, tg) {
-  const f = u.flags, S = u.t2s, m = 1 + skb(u, id, 'dmg'), foe = t2ok(u, tg) ? tg : null; u.t2sk = '';
+  const f = u.flags, S = u.t2s || t2state(u), m = 1 + skb(u, id, 'dmg'), foe = t2ok(u, tg) ? tg : null; u.t2sk = '';
   switch (id) {
     case 'w_bash': if (f.t_bastion) addBuff(u, 't_bastion', 6); break;
     case 'w_charge': if (f.t_chargesunder && f.sunder && foe) { const b = hasBuff(foe, 'sunder'); addBuff(foe, 'sunder', 12, { n: Math.min(t2cap(u), (b && b.by === u.id ? b.n : 0) + 2), by: u.id }) } break;
@@ -3799,6 +3842,12 @@ function tal2After(G, u, id, tg) {
     else if (u.stk && u.stk.id === 'charge' && u.stk.n >= t2charge(u)) S.dis = 1;
   }
   if (hasBuff(u, 't_storm') && id !== 'm_storm') { const c = foe || G.byId[u.target]; if (t2ok(u, c)) { dealDmg(G, u, c, T2K.storm[0] + T2K.storm[1] * (u.stk && u.stk.id === 'charge' ? u.stk.n : 0), {}); ev(G, { k: 't2', e: 'bolt', u: u.id, x: c.x, y: c.y }) } }
+}
+/* 怒溢：输出战士怒气 80 以上，普攻之后多耗 20 怒气多砍一截（不占公共冷却）。破甲每层多一成，血怒必定暴击 */
+const WAR_K = { rend: 260, rendCrit: .1, blade: 170, bladeN: .1, dump: 90, dumpGap: 70, gap: .5 };      // 裂锋、血刃的伤害（强度 100% 时）、裂锋给狂澜加的暴击、血刃每层血怒加几成；电脑：怒气到 dump 先按裂锋，重斩在冷却时到 dumpGap 就按，重斩还要等 gap 秒以上时裂锋补空档
+function warOverflow(G, u, tg) {
+  u.res -= WAR_OVF.cost; const sd = u.flags.sunder ? hasBuff(tg, 'sunder') : null, k = 1 + (sd && sd.by === u.id ? .1 * sd.n : 0);
+  const ck = u.flags.fury ? .3 : 0; u.crit += ck; dealDmg(G, u, tg, WAR_OVF.dmg * k, { phys: 1, melee: 1 }); u.crit -= ck; ev(G, { k: 't2', e: 'ovf', u: u.id, t: tg.id });
 }
 /* 契兽咬了一口以后：同心叠层、兽王溅射 */
 function t2petBite(G, u, tg) {
@@ -3877,6 +3926,13 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
   const big = tg.kind === 'boss' || foes.length >= 2 || G.kind === 'arena';
   switch (u.cls) {
     case 'warrior':
+      if (roleOf(u) === 'dps' && u.gcd <= 0 && !u.cast && dist(u, tg) - tg.r <= u.r + MELEE_R) {      // 输出战士：怒气快满先用裂锋泄掉，再打体系（血刃 / 断岳），重斩好了先按重斩（不要钱还涨怒气），重斩还要等一阵时裂锋补空档
+        const keep = (has('w_cleave') && !(u.cds.w_cleave > 1.5) ? skv(u, 'w_cleave', 'cost') : 0) + (has('w_bloodblade') && !(u.cds.w_bloodblade > 1.5) ? 20 : 0);
+        if (near(135) >= 2 && ready('w_quake') && u.res >= 40 && go('w_quake')) return true;      /* 身边两只以上：先震地 */
+        if (ready('w_rend') && (u.res >= WAR_K.dump || (u.res >= WAR_K.dumpGap && (u.cds.w_slash || 0) > 0)) && go('w_rend')) return true;      /* 怒气快满：先泄（重斩好了的时候等更满一点再泄） */
+        if (ready('w_bloodblade') && (!f.fury || (u.stk && u.stk.id === 'fury' && u.stk.n >= 3)) && go('w_bloodblade')) return true;
+        if (ready('w_rend') && (u.cds.w_slash || 0) > WAR_K.gap && u.res >= 30 + keep && go('w_rend')) return true;      /* 重斩还要等一阵：裂锋补空档（只差一点就等重斩，重斩不要钱还涨怒气） */
+      }
       if (ready('w_mount') && big && (u === G.tank || G.party.length === 1) && (u.hp < u.hpMax * .6 || hurt(.6) >= 2)) go('w_mount');
       if (ready('w_army') && big && dist(u, tg) - tg.r < 400 && go('w_army')) return true;
       if (f.t_tripquake && !S.quake && u.res >= 40 && near(135) >= 1 && go('w_quake')) return true;
@@ -4303,20 +4359,20 @@ const ARENA = {
   band: {
     10: {
       hp: { warrior: .71, paladin: .78, hunter: 1.09, rogue: 1.02, priest: 1.24, mage: 1.34 },
-      tree: { warrior: [1.38, .79, .92], paladin: [1.57, .99, .93], hunter: [1.15, .95, 1.05], rogue: [1.22, .98, 1.17], priest: [1.76, .5, .96], mage: [1.1, .82, 1.22] },
-      vs: { warrior: { paladin: 1.18, hunter: .94, rogue: .97, priest: 1.04, mage: 1 }, paladin: { warrior: .85, hunter: 1, rogue: .9, priest: 1.09, mage: 1.34 }, hunter: { warrior: 1.09, paladin: 1.02, rogue: 1.05, priest: 1.02, mage: .9 }, rogue: { warrior: 1.03, paladin: 1.12, hunter: .94, priest: .97, mage: 1.02 }, priest: { warrior: .94, paladin: .92, hunter: .98, rogue: 1.04, mage: 1.09 }, mage: { warrior: 1.03, paladin: .75, hunter: 1.1, rogue: .97, priest: .9 } } },
+      tree: { warrior: [1.4, .86, .83], paladin: [1.56, .98, .93], hunter: [1.15, .94, 1.04], rogue: [1.22, .99, 1.17], priest: [1.79, .5, .98], mage: [1.12, .78, 1.23] },
+      vs: { warrior: { paladin: 1.18, hunter: .91, rogue: .94, priest: 1.06, mage: 1.03 }, paladin: { warrior: .86, hunter: .99, rogue: .9, priest: 1.1, mage: 1.38 }, hunter: { warrior: 1.13, paladin: 1.03, rogue: 1.06, priest: 1.03, mage: .9 }, rogue: { warrior: 1.06, paladin: 1.12, hunter: .93, priest: .98, mage: 1.02 }, priest: { warrior: .93, paladin: .9, hunter: .97, rogue: 1.03, mage: 1.06 }, mage: { warrior: 1, paladin: .72, hunter: 1.1, rogue: .97, priest: .9 } } },
     20: {
-      hp: { warrior: .71, paladin: .88, hunter: 1.08, rogue: 1, priest: 1.17, mage: 1.34 },
-      tree: { warrior: [1.45, .86, .71], paladin: [1.72, 1.53, .64], hunter: [1.13, .92, 1.05], rogue: [1.31, .93, 1.07], priest: [1.51, .55, .82], mage: [1.14, .72, 1.24] },
-      vs: { warrior: { paladin: 1.14, hunter: .96, rogue: 1, priest: 1.01, mage: 1.07 }, paladin: { warrior: .89, hunter: .95, rogue: .91, priest: 1.08, mage: 1.34 }, hunter: { warrior: 1.1, paladin: 1.06, rogue: .97, priest: 1.01, mage: .89 }, rogue: { warrior: .98, paladin: 1.1, hunter: 1, priest: .98, mage: 1.01 }, priest: { warrior: .93, paladin: .94, hunter: 1.01, rogue: 1.04, mage: 1.15 }, mage: { warrior: .97, paladin: .75, hunter: 1.08, rogue: 1, priest: .88 } } },
+      hp: { warrior: .69, paladin: .88, hunter: 1.08, rogue: 1, priest: 1.17, mage: 1.34 },
+      tree: { warrior: [1.55, .77, .71], paladin: [1.75, 1.54, .65], hunter: [1.12, .92, 1.06], rogue: [1.3, .93, 1.06], priest: [1.5, .55, .84], mage: [1.16, .68, 1.28] },
+      vs: { warrior: { paladin: 1.15, hunter: .96, rogue: .99, priest: 1.01, mage: 1.09 }, paladin: { warrior: .89, hunter: .95, rogue: .9, priest: 1.08, mage: 1.4 }, hunter: { warrior: 1.11, paladin: 1.07, rogue: .96, priest: 1.01, mage: .9 }, rogue: { warrior: 1, paladin: 1.11, hunter: 1.01, priest: .99, mage: 1.01 }, priest: { warrior: .94, paladin: .95, hunter: 1.01, rogue: 1.04, mage: 1.16 }, mage: { warrior: .97, paladin: .72, hunter: 1.1, rogue: 1, priest: .87 } } },
     30: {
-      hp: { warrior: .71, paladin: .89, hunter: 1.08, rogue: 1.01, priest: 1.12, mage: 1.37 },
-      tree: { warrior: [1.56, .74, .78], paladin: [1.57, 1.62, .7], hunter: [1.14, .9, 1.08], rogue: [1.51, .88, 1.07], priest: [1.42, .5, .84], mage: [1.16, .96, 1.01] },
-      vs: { warrior: { paladin: 1.07, hunter: .99, rogue: .93, priest: 1.07, mage: 1.02 }, paladin: { warrior: .94, hunter: .95, rogue: .94, priest: 1.27, mage: 1.2 }, hunter: { warrior: 1.07, paladin: 1.06, rogue: .94, priest: 1.04, mage: .92 }, rogue: { warrior: 1.06, paladin: 1.07, hunter: 1.03, priest: 1.07, mage: .99 }, priest: { warrior: .88, paladin: .8, hunter: .99, rogue: .96, mage: 1.11 }, mage: { warrior: 1.01, paladin: .82, hunter: 1.02, rogue: 1.02, priest: .91 } } },
+      hp: { warrior: .7, paladin: .88, hunter: 1.08, rogue: 1.01, priest: 1.12, mage: 1.39 },
+      tree: { warrior: [1.53, .83, .7], paladin: [1.56, 1.63, .71], hunter: [1.13, .89, 1.08], rogue: [1.52, .88, 1.06], priest: [1.42, .5, .87], mage: [1.15, .96, 1.01] },
+      vs: { warrior: { paladin: 1.09, hunter: .97, rogue: .95, priest: 1.05, mage: 1 }, paladin: { warrior: .93, hunter: .95, rogue: .94, priest: 1.3, mage: 1.18 }, hunter: { warrior: 1.12, paladin: 1.06, rogue: .94, priest: 1.03, mage: .92 }, rogue: { warrior: 1.04, paladin: 1.07, hunter: 1.03, priest: 1.08, mage: 1 }, priest: { warrior: .89, paladin: .78, hunter: 1, rogue: .94, mage: 1.12 }, mage: { warrior: 1.02, paladin: .82, hunter: 1, rogue: 1.02, priest: .9 } } },
     40: {
-      hp: { warrior: .71, paladin: .91, hunter: 1.07, rogue: 1, priest: 1.12, mage: 1.37 },
-      tree: { warrior: [1.93, .68, .52], paladin: [1.73, 2.12, .5], hunter: [1.09, .82, .88], rogue: [1.69, .89, .57], priest: [2.19, .5, .5], mage: [1.02, .77, 1.06] },
-      vs: { warrior: { paladin: .98, hunter: .98, rogue: 1.22, priest: .96, mage: 1.1 }, paladin: { warrior: 1.02, hunter: .95, rogue: 1.06, priest: 1.29, mage: 1.15 }, hunter: { warrior: 1.08, paladin: 1.06, rogue: .95, priest: 1.07, mage: .9 }, rogue: { warrior: .82, paladin: .94, hunter: 1.02, priest: 1.13, mage: 1.01 }, priest: { warrior: .98, paladin: .79, hunter: .95, rogue: .89, mage: 1 }, mage: { warrior: .95, paladin: .87, hunter: 1.06, rogue: 1, priest: 1.02 } } },
+      hp: { warrior: .66, paladin: .9, hunter: 1.08, rogue: 1, priest: 1.1, mage: 1.39 },
+      tree: { warrior: [1.78, .97, .5], paladin: [1.68, 2.19, .5], hunter: [1.05, .8, .85], rogue: [1.67, .99, .5], priest: [2.19, .56, .5], mage: [.94, .74, 1.03] },
+      vs: { warrior: { paladin: 1.03, hunter: .93, rogue: 1.31, priest: .98, mage: 1.02 }, paladin: { warrior: .96, hunter: .94, rogue: 1.05, priest: 1.27, mage: 1.13 }, hunter: { warrior: 1.19, paladin: 1.07, rogue: .96, priest: 1.09, mage: .89 }, rogue: { warrior: .74, paladin: .95, hunter: 1.01, priest: 1.12, mage: .99 }, priest: { warrior: .96, paladin: .8, hunter: .95, rogue: .88, mage: .98 }, mage: { warrior: 1.02, paladin: .9, hunter: 1.07, rogue: 1.02, priest: 1.04 } } },
   },
 };
 /* 对手的三档：反应时间、会不会打断、会不会躲、出手的间隔、发呆的几率、数值。前几场容易，之后越来越强 */
@@ -4603,6 +4659,7 @@ function arenaBuild(ch, tree, pts) {
   const T = TREE[ch.cls]; pts = Math.min(pts, talPoints(ch.lv)); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); let n = 0;
   const add = id => { if (n >= pts || !talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; n++; return true };
   for (let k = 0; k < 3; k++) for (const t of T[(tree + k) % 3].t) for (let i = 0; i < t.max; i++) add(t.id);
+  lvLearn(ch);      /* 随等级学的输出技能（战士裂锋）先占挑衅的位置，天赋技能再按原来的顺序放：这样冲锋、盾击留着，副系的技能让出来（13_talents.js） */
   const D = ARENA_DROP[ch.cls];
   for (const id in ch.tal) { const t = TAL[id]; if (!t.learn || ch.bar.indexOf(t.learn) >= 0) continue; let j = -1; for (const x of D.first.concat([t.rep], D.then)) if (j < 0 && !(D.keep && D.keep(ch) === x)) j = ch.bar.indexOf(x); if (j >= 0) ch.bar[j] = t.learn }
   return ch;
@@ -6400,6 +6457,7 @@ function charStats(ch) {
     if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
   }
   o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
+  if (o.role === 'dps' && C.role !== 'dps') o.dmgP *= offLvK(ch.cls, ch.lv);      /* 输出战士的补偿按等级打折（13_talents.js） */
   o.pet = ch.cls === 'hunter' && talSpent(ch, 1) > 0 ? 1 + o.petK : 0;
   pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
   o.sk = ch.bar.map(id => SK[id].lv <= ch.lv ? id : ''); o.sk.push(C.buff && SK[C.buff].lv <= ch.lv ? C.buff : '');      // 第七个：职业的增益技能
@@ -6410,6 +6468,7 @@ function gainXp(ch, v, src) {
   if (ch.lv >= LV_CAP || v <= 0) return { v: 0, up: 0, thin: 0 }; let thin = 0;
   if (src === 'kill') { const k = dayKey(Date.now()); if (ch.day.k !== k) ch.day = { k, xp: 0 }; const left = Math.max(0, dayXp(ch.lv) - ch.day.xp), full = Math.min(v, left); ch.day.xp += v; if (full < v) { thin = 1; v = full + Math.round((v - full) * .1) } }
   ch.xp += v; let up = 0; while (ch.lv < LV_CAP && ch.xp >= xpNeed(ch.lv)) { ch.xp -= xpNeed(ch.lv); ch.lv++; up++ }
+  if (up) lvLearn(ch);      /* 升了级学到等级技能：输出位置的战士放上技能栏（13_talents.js） */
   if (ch.lv >= LV_CAP) ch.xp = 0; return { v, up, thin };
 }
 /* —— 背包、装备 —— */
@@ -6429,14 +6488,15 @@ function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLe
 function talAdd(ch, id) {
   if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
   if (t.learn && ch.bar.indexOf(t.learn) < 0) { let i = ch.bar.indexOf(t.rep); if (i < 0) i = talRepSlot(ch, t); if (i >= 0) ch.bar[i] = t.learn }      // 新学的技能先顶掉一个，技能页里可以自己换
+  lvLearn(ch);      /* 点成了输出位置：等级技能放上技能栏 */
   return true;
 }
 /* 现在会的主动技能：职业的六个 + 天赋学到的 */
-function knownSkills(ch) { const a = CLS[ch.cls].sk.slice(); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
-function barSwap(ch, slot, id) { const j = ch.bar.indexOf(id); if (j >= 0) { ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id } else ch.bar[slot] = id }
-function talFix(ch) { if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); ch.tv = TAL_VER } const k = knownSkills(ch); ch.bar = ch.bar.map((id, i) => k.indexOf(id) >= 0 ? id : CLS[ch.cls].sk[i]); return ch }
+function knownSkills(ch) { const a = CLS[ch.cls].sk.concat(lvSkills(ch)); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
+function barSwap(ch, slot, id) { lvMark(ch, slot, id); const j = ch.bar.indexOf(id); if (j >= 0) { ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id } else ch.bar[slot] = id }
+function talFix(ch) { if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); ch.tv = TAL_VER } const k = knownSkills(ch); ch.bar = ch.bar.map((id, i) => k.indexOf(id) >= 0 ? id : CLS[ch.cls].sk[i]); lvLearn(ch); return ch }
 const respecCost = ch => 10 * ch.lv;
-function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); return true }
+function talReset(ch) { if (!talSpent(ch) || ch.gold < respecCost(ch)) return false; ch.gold -= respecCost(ch); ch.tal = {}; ch.bar = CLS[ch.cls].sk.slice(); lvLearn(ch); return true }
 /* —— 任务 —— */
 const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
 const qNeed = Q => Q.obj.n || 1;
@@ -6518,7 +6578,7 @@ function loadGame() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) 
 /* 修 0.7–0.8 建的试玩角色：那时把青岚泽的任务也标成了做完，接不到任务没法升级。试玩角色不可能真做过这些（标成做完就接不了），全部还原成没做 */
 function qFixTest(c) { if (!c.test || c.qfix) return; for (const Q of QUEST) if ((Q.zone || 'wastes') !== 'wastes' && c.qd[Q.id]) delete c.qd[Q.id]; c.qfix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; return CH }
-function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
+function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; lvLearn(ch); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }
 /* —— 团本的每周进度：每周一（本地时间）重置；打倒的首领记在角色身上 ch.raid = { wk: 这周一的日期数, done: [首领键…] }（老存档没有这个字段，读的时候补） —— */
 function weekKey(t) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d.getTime()) }
@@ -11739,6 +11799,9 @@ const ICO = (() => {
     cleave: [['#7a4a26', '#2e1a0e'], () => { S('M-11 12L-6 0L-2 5L2 -3L7 4L11 12Z', '#7d7468', 1.2); F('M-11 12L-6 0L-2 5L-4 12Z', '#a0968a'); S('M-2 13L-.6 3L1 -1L2.6 3L1.6 13Z', '#ffd45c', .9); T(1, -11.6, PI, 1.2, () => sword(12, 2.4)); star4(-6.6, -4, 2); star4(7.6, -2, 1.6) }],
     stab: [['#5e2036', '#260a16'], () => { T(0, -7.6, PI, 1.12, () => dagger(10.4)); drop(4.4, 6, .5, RED, '#ff9a80'); drop(-4.6, 3.6, .36, RED); streak('M-6.4 -8V-2M6 -9V-4') }],
     exec: [['#6a1a18', '#280707'], () => { T(-6.6, 6.6, .78, 1, () => dagger(13)); T(6.6, 6.6, -.78, 1, () => dagger(13)); skull(0, -.6, 1.02) }],
+    rendw: [['#8a3a1c', '#2e1006'], () => { glow(3, -3, 9, '255,120,60', .5); T(-3.4, 7, .66, 1.04, () => { sword(15.5, 2.5); L('M-2.5 -10.4L.2 -8.8L-1.2 -7L2.5 -5.2', '#ff6a3c', 1.3) }); streak('M3 -10.6L10.4 -3.4M5.8 -12L11.6 -6.8', '#ffc08a'); S('M7.6 -9L10.6 -10.6L9.6 -7.2Z', STEEL, .9); S('M5.6 -6.4L7.8 -7.2L7.2 -4.8Z', STEEL_D, .8) }],      /* 裂锋：刃口崩开一道红缝，碎片往外飞 */
+    bblade: [['#901818', '#300404'], () => { glow(0, -3, 11, '255,50,30', .6); T(0, 7.6, 0, 1.04, () => { sword(16.4, 2.7, { c: '#f6d2c8', d: '#c45a48' }); F('M-2.7 -11.4V-6.6C-1.6 -5.6 -1 -7.4 0 -6.4C1 -5.4 1.6 -7.6 2.7 -6.8V-11.4L0 -16.4Z', '#e0281c') }); drop(-6.6, 3.4, .74, '#e0281c', '#ff8a70'); drop(6.4, -1.4, .58, '#e0281c', '#ff8a70'); drop(5.4, 7, .46, '#c01c14', '#ff8a70') }],      /* 血刃：刃上淌血，血越多越狠 */
+    army: [['#7a4a26', '#2e1a0e'], () => { glow(0, 4, 10, '255,170,90', .5); arc(-1, 6, 7.4, PI + .35, TAU - .35, '#ffd9a0', 1.3); arc(-1, 6, 11.2, PI + .3, TAU - .3, '#ffd9a0', 1); S('M-12.6 5H12.6V13H-12.6Z', '#5a4630', 1.2); L('M-11 8.4L-6 7.4L-2.4 10.4M.4 10.4L5.4 7.6L11 8.8', K, 1.1); LL('M-1 6.4V-10.6', WOOD, 1.6); S('M0 -10.6L10.4 -7.2L0 -3.4Z', '#e05a2c', 1.1); F('M0 -7.2L10.4 -7.2L0 -3.4Z', '#a83a1c'); E(-1, -11.4, 1.5, 1.5, GOLD, 1) }],      /* 破军：大旗插进裂开的地里，一圈冲击 */
     flurry: [['#6a5a22', '#2a220c'], () => { for (let i = 0; i < 3; i++) T(0, 1, i * TAU / 3 + .3, 1, () => { c.beginPath(); c.arc(0, 0, 8.6, -1.4, .3); c.arc(1.6, -1.2, 6.4, .1, -1.3, true); c.closePath(); c.fillStyle = tone('#fff6dc'); c.fill(); T(0, -3, 0, .8, () => dagger(7.4)) }) }],
     bash: [['#42587a', '#182236'], () => { shield(-2.4, .6, 1.22, -.22, '#c9d4e0', '#8c9cb0', GOLD); burst(7.4, -3.6, 5.4, 2.2, 6, '#ffe070', 1.1); E(7.4, -3.6, 1.3, 1.3, '#fffbe8', 0) }],
     wall: [['#465c78', '#18222e'], () => { S('M-7.4 -9H7.4V2C7.4 6.4 3.6 9 0 10.4C-3.6 9 -7.4 6.4 -7.4 2Z', '#b4c0cc', 0); F('M0 -9H7.4V2C7.4 6.4 3.6 9 0 10.4Z', '#8494a6'); S('M-7.4 -9H7.4V2C7.4 6.4 3.6 9 0 10.4C-3.6 9 -7.4 6.4 -7.4 2Z', null, 1.4); L('M-7.4 -4.6H7.4M0 -9V10.4', GOLD, 1.7); L('M-7.4 -5.5H7.4M-7.4 -3.7H7.4', K, .7); E(0, -4.6, 2.3, 2.3, GOLD, 1.1); for (const [x, y] of [[-5, -7], [5, -7], [-4.6, 1.4], [4.6, 1.4]]) E(x, y, .8, .8, '#eef2f6', 0) }],
@@ -12430,6 +12493,7 @@ const SK_ART = {
   p_pray: 'pray', p_bloom: 'bloom', p_bell: 'bell', p_drain: 'drain', m_wit: 'wit', m_pyro: 'pyro', m_freeze: 'freeze', m_chain: 'chain',
   h_conc: 'conc', h_horn: 'horn', h_pierce: 'pierce', h_bite: 'bite', h_bomb: 'bomb', r_cut: 'rend', r_kick: 'kick', r_step: 'shadow', r_oil: 'oil', r_stab: 'stab', r_cloud: 'cloud', r_flurry: 'flurry',
 };
+SK_ART.w_army = 'army';      /* 破军原来跟震地共用一张画，输出战士两个都带在栏上分不清（庚第二轮） */
 for (const id in SK_ART) if (SK[id]) SK[id].ic = SK_ART[id];
 /* 灰着画的颜色（没学会、冷却中）：调用的地方传这几种灰色进来时，整张图去色 */
 const ICON_DIM = { '#6a645a': 1, '#b8b0a0': 1, '#8a8272': 1 }, ICON_SPR = new Map();
@@ -16163,11 +16227,14 @@ const T2_BUFF_N = [['mount', '镇岳'], ['t_corona', '日冕'], ['t_army', '破�
 function tal2Events(G) {
   const P = G.player, me = P.id;
   for (const e of G.ev) {
-    if (e.k === 'sk' && SK[e.id] && SK[e.id].t2) { const u = G.byId[e.u], v = e.u === me ? 1 : .35; if (u) { const s = { w_mount: 'shield', w_army: 'quake', pl_corona: 'holy', pl_ray: 'holy', h_locust: 'bow', r_phantom: 'blink', p_soulburn: 'fire', m_phoenix: 'fire', m_abyss: 'ice', m_storm: 'shock' }[e.id]; if (s) sfx(s, v) } continue }
+    if (e.k === 'sk' && (e.id === 'w_rend' || e.id === 'w_bloodblade')) { const t = G.byId[e.t], b = e.id === 'w_bloodblade'; if (t) burst(t.x, t.y, uz(t), b ? 12 : 7, 'red', b ? 150 : 110, 5, .3, 0); if (e.u === me) sfx('hit', .8) }      /* 裂锋、血刃：刀口迸红 */
+    if (e.k === 'sk' && SK[e.id] && SK[e.id].t2) { const u = G.byId[e.u], v = e.u === me ? 1 : .35; if (u) { const s = { w_mount: 'shield', w_army: 'quake', pl_corona: 'holy', pl_ray: 'holy', h_locust: 'bow', r_phantom: 'blink', w_rend: 'swing', w_bloodblade: 'smash', p_soulburn: 'fire', m_phoenix: 'fire', m_abyss: 'ice', m_storm: 'shock' }[e.id]; if (s) sfx(s, v) } continue }
     if (e.k !== 't2') continue;
     const u = G.byId[e.u], mine = e.u === me, at = (x, y) => [x === undefined ? (u ? u.x : 0) : x, y === undefined ? (u ? u.y : 0) : y];
     switch (e.e) {
       case 'shatter': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 16, 'red', 170, 6, .45, 30); ring(t.x, t.y, 10, 60 + t.r, .35, '255,120,80', 6); if (mine) ftext(t.x, t.y, utop(t) + 10, '崩甲 ×' + e.n, '#ff9a60', 17, { vx: 0 }) } sfx('smash', mine ? .8 : .3); FX.shake = Math.max(FX.shake, mine ? 3 : 1) } break;
+      case 'ovf': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 6, 'fire', 100, 4, .25, 0); if (mine) ftext(t.x, t.y, utop(t) + 6, '怒溢', '#ff8a50', 13, { vx: 0 }) } sfx('hit', mine ? .6 : .15) } break;      /* 怒溢：怒气快满，普攻多砍一截 */
+      case 'bblade': { const t = G.byId[e.t]; if (t) { ring(t.x, t.y, 10, 50 + t.r, .3, '255,60,40', 5); if (mine) ftext(t.x, t.y, utop(t) + 12, '血刃 ×' + e.n, '#ff5040', 16, { vx: 0 }) } if (mine) FX.shake = Math.max(FX.shake, 2) } break;      /* 血刃：血怒 5 层以上砍出去，报层数 */
       case 'wave': { const t = G.byId[e.t]; if (t) burst(t.x, t.y, uz(t), 8, 'red', 120, 5, .3, 0); sfx('swing', mine ? .7 : .2) } break;
       case 'bashring': if (u) { ring(u.x, u.y, 14, 120, .35, '224,184,96', 6); burst(u.x, u.y, 4, 12, 'rgba(130,120,104,.75)', 140, 4, .4, 60) } sfx('clang', mine ? 1 : .3); break;
       case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam([a.x, a.y, 40], [b.x, b.y, uz(b)], '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;
@@ -18020,6 +18087,259 @@ function drawSays(c, G, al) {
   }
 }
 
+/* ================= 云存档（帮手「寅」，2026-12-15） =================
+   多台设备一起玩：存档自动传到云上，换设备时输入取回码取回。用九幽回廊现成的云存档函数（Supabase 项目 jiuyou 的 cs_put / cs_list / cs_get，不建新表、不改库），路子照九幽回廊 ui.js 那一套。
+   - 取回码 16 位（字母去掉 I、O，数字 2–9），显示成 KH-XXXX-XXXX-XXXX-XXXX，发请求时去掉前缀和横线；库里只存哈希。云上每个码每台设备留最近 3 份、总共 8 份。
+   - 本机记在 localStorage（不放进 SAVE）：kh_dev = 这台设备的随机号；kh_cloud = { code 取回码, at 最后一次上传成功的时刻, got 最后一次取回的时刻, last 最后传上去那份的 id,
+     seen 这台已经对过 / 取过 / 选过的、库里最新那份的 id, sig 最后传上去或者取回来那份的进度指纹, told 弹过「已开启」 }。
+   - 传的内容：SAVE 的 JSON → 浏览器自带的 deflate（CompressionStream）→ base64url，写成 'JY2.KH1.原长.校验.数据'；浏览器太旧没有 deflate 就写 'JY2.KH0.' + JSON。读的时候两种都认。
+     开头必须是 JY2.：库里的检查只收 JY2. 开头的（别的开头回「bad data」或者违反 cs_data_check）。后面跟 KH1 / KH0，九幽回廊那边拿到这种码只会说「不完整」，不会当成自己的存档读。
+   - 自动上传：每次 saveGame 排一次，最快 20 秒后、离上次上传至少 90 秒；切到后台 / 关页面补传一次（整个请求 64KB 以内才用 keepalive）。没进度的新档不传。
+   - 进度指纹 csSig：角色那一层的 JSON 去掉 last（上次在线）、guild（公会里的模拟玩家自己会涨）、soc（活人感那边记的「看到你几级了」，进主城才补、隔两秒才跟上）、day（每天的计数）、raid（每周重置）再算校验。没真玩（只是进主城、开关面板、挂着看频道）指纹不变就不传：
+     放着没动的旧设备关页面时，不会把旧档顶成云上「最新的」。
+   - 「云上有更新的」怎么判断：库里的 id 全库递增，不看各台设备的钟——别的设备在这台上次对过之后又传过（id 比 seen 大），而且进度指纹跟这台现在的不一样 → 先问「用云上的 / 用这台的」，问完之前不上传。
+     什么时候对：开游戏 2.5 秒后；在后台待过 20 秒以上切回来；平时每次上传之前（关页面那一下来不及对，只靠指纹）。没连上就过一会儿再对，对上之前一直不上传（免得旧设备的旧进度压在新进度上面）。
+   - 只在网页版生效：claude.ai 的页面、file://、本机测试（localhost、127.x、局域网地址）都不连；无头测试在页面里设 window.CS_TEST = 1 才连，window.CS_FAST = 1 把等待缩成几秒。
+   挂进旧流程：70_main.js boot 里一行 csInit()；saveGame、buildMenu 在这里包一层（存完档排上传；设置页插「云存档」那一块）。选角色页的「云存档」按钮是 csInit 插进去的。 */
+const CS_URL = 'https://ttmvtftgncavnocfvwrk.supabase.co/rest/v1/rpc/', CS_KEY = 'sb_publishable_Nbnc5vsX9YwHxRucF5Xo0A_sZxe7XvD';
+const CS_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CS_B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', CS_MAX = 600000, CS_KEEP = 63000;
+const CS_TOLD = '云存档已开启：取回码在设置 → 云存档，截图存好';
+let CS = { hold: true, busy: false, again: false, timer: 0, err: '', pend: null, found: null, pick: null, retry: 0, hidT: 0, leaving: false, checking: false, from: 'title', back: null }, CSC = null;
+/* —— 打包：deflate + base64url，带原长和校验（跟九幽回廊的 JY2 一个做法，中间多一段 KH1） —— */
+const csSum = u8 => { let a = 1, b = 0; for (let i = 0; i < u8.length; i++) { a = (a + u8[i]) % 65521; b = (b + a) % 65521 } return ((b << 16) | a) >>> 0 };
+const csB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 3) { const a = u8[i], b = i + 1 < u8.length ? u8[i + 1] : 0, c = i + 2 < u8.length ? u8[i + 2] : 0; s += CS_B64[a >> 2] + CS_B64[((a & 3) << 4) | (b >> 4)]; if (i + 1 < u8.length) s += CS_B64[((b & 15) << 2) | (c >> 6)]; if (i + 2 < u8.length) s += CS_B64[c & 63] } return s };
+const csUnB64 = str => { const out = new Uint8Array(Math.floor(str.length * 3 / 4)); let acc = 0, bits = 0, j = 0; for (let i = 0; i < str.length; i++) { const v = CS_B64.indexOf(str[i]); if (v < 0) throw new Error('cut'); acc = ((acc << 6) | v) & 0xffff; bits += 6; if (bits >= 8) { bits -= 8; out[j++] = (acc >> bits) & 255 } } return out.subarray(0, j) };
+const csCanZ = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function' && typeof Response === 'function' && typeof TextEncoder === 'function';
+async function csPipe(u8, st) { const w = st.writable.getWriter(); w.write(u8).catch(() => { }); w.close().catch(() => { }); return new Uint8Array(await new Response(st.readable).arrayBuffer()) }
+async function csPack(obj) {
+  const js = JSON.stringify(obj); if (!csCanZ()) return 'JY2.KH0.' + js;
+  try { const raw = new TextEncoder().encode(js), z = await csPipe(raw, new CompressionStream('deflate')); return 'JY2.KH1.' + raw.length.toString(36) + '.' + csSum(raw).toString(36) + '.' + csB64(z) } catch (e) { return 'JY2.KH0.' + js }
+}
+/* 读回来：KH1（压过的）、KH0（直接的 JSON）都认；出错抛 'bad' 不是开荒的存档 / 'cut' 不完整 / 'old' 浏览器太旧解不开 */
+async function csUnpack(str) {
+  const s = String(str || '').trim(); let o;
+  if (s.slice(0, 8) === 'JY2.KH0.') { try { o = JSON.parse(s.slice(8)) } catch (e) { throw new Error('cut') } }
+  else {
+    const m = s.match(/^JY2\.KH1\.([0-9a-z]+)\.([0-9a-z]+)\.([A-Za-z0-9_-]+)$/); if (!m) throw new Error('bad'); if (!csCanZ()) throw new Error('old');
+    let raw; try { raw = await csPipe(csUnB64(m[3]), new DecompressionStream('deflate')) } catch (e) { throw new Error('cut') }
+    if (raw.length !== parseInt(m[1], 36) || csSum(raw) !== parseInt(m[2], 36)) throw new Error('cut'); o = JSON.parse(new TextDecoder().decode(raw));
+  }
+  if (!o || o.v !== 1 || !Array.isArray(o.chars)) throw new Error('bad'); return o;
+}
+/* 有没有进度：打过怪、有经验、做过任务，或者不是试玩角色而且升过级。刚建好、什么都没干的新档不传 */
+const csProg = S => !!S && Array.isArray(S.chars) && S.chars.some(c => (c.kills || 0) > 0 || (c.xp || 0) > 0 || Object.keys(c.qd || {}).length > 0 || (!c.test && (c.lv || 1) > 1));
+/* 列表上显示的那一行：当前角色（在选角色页就是等级最高的），连身上的装备一起记下来，好画半身像 */
+function csBrief(S) {
+  const cs = (S && S.chars) || [], ch = cs[S.cur] || cs.slice().sort((a, b) => (b.lv || 0) - (a.lv || 0))[0] || {};
+  return { game: 'kh', name: ch.name || '', cls: ch.cls || '', cn: ch.cls && typeof clsN === 'function' && CLS[ch.cls] ? clsN(ch.cls, ch.fac) : '', race: ch.race || '', fac: ch.fac || '', lv: ch.lv || 0, eq: ch.eq || {}, nc: cs.length, t: (S && S.t) || 0 };
+}
+/* —— 连库 —— */
+async function csCall(fn, body, keep, ms) {
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, to = setTimeout(() => { if (ctl) ctl.abort() }, ms || 15000);
+  try { const r = await fetch(CS_URL + fn, { method: 'POST', headers: { apikey: CS_KEY, 'Content-Type': 'application/json' }, body: typeof body === 'string' ? body : JSON.stringify(body), signal: ctl ? ctl.signal : undefined, keepalive: !!keep });
+    const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status)); return j }
+  finally { clearTimeout(to) }
+}
+const csFmt = c => 'KH-' + c.match(/.{4}/g).join('-');
+const csNorm = v => { let c = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length === 18 && c.slice(0, 2) === 'KH') c = c.slice(2); return /^[A-HJ-NP-Z2-9]{16}$/.test(c) ? c : null };
+function csRand(n) { const a = new Uint8Array(n); try { crypto.getRandomValues(a) } catch (e) { for (let i = 0; i < n; i++) a[i] = Math.random() * 256 | 0 } return a }
+const csStoreOK = () => { try { localStorage.setItem('kh_cs_probe', '1'); localStorage.removeItem('kh_cs_probe'); return true } catch (e) { return false } };
+const csBlocked = () => typeof location !== 'undefined' && /claude/i.test(location.hostname);      /* claude.ai 里的页面连不了外网 */
+const csLocal = () => typeof location === 'undefined' || location.protocol === 'file:' || !location.hostname || /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|\[::1\])/.test(location.hostname);
+const csOn = () => typeof window !== 'undefined' && !csBlocked() && (!csLocal() || !!window.CS_TEST) && csStoreOK();
+const csFast = () => typeof window !== 'undefined' && !!window.CS_FAST;
+function csDev() { try { let d = localStorage.getItem('kh_dev'); if (!d) { d = 'd' + Array.from(csRand(10), x => CS_ABC[x & 31]).join(''); localStorage.setItem('kh_dev', d) } return d } catch (e) { return 'dnostore' } }
+function csC() { if (!CSC) { try { CSC = JSON.parse(localStorage.getItem('kh_cloud') || 'null') } catch (e) { } if (!CSC || typeof CSC !== 'object') CSC = {} } return CSC }
+function csKeep() { try { localStorage.setItem('kh_cloud', JSON.stringify(csC())) } catch (e) { } }
+function csMe() { const C = csC(); if (!C.code) { C.code = Array.from(csRand(16), x => CS_ABC[x & 31]).join(''); csKeep() } return C }
+/* 进度指纹：角色那一层去掉跟真玩没关系、自己会变的几样，算一个校验 */
+function csSig(S) { const js = JSON.stringify((S && S.chars) || [], function (k, v) { return k === 'last' || k === 'guild' || k === 'soc' || k === 'day' || k === 'raid' ? undefined : v }), u8 = typeof TextEncoder === 'function' ? new TextEncoder().encode(js) : Array.from(js, x => x.charCodeAt(0) & 255); return csSum(u8).toString(36) + '.' + js.length.toString(36) }
+/* 云上的列表里：别的设备在这台上次对过之后新传的、进度跟这台不一样的，取最新的一份；没有就是 null */
+function csNewerIn(L) { const C = csC(), me = csDev(), sig = csSig(SAVE); let top = null; for (const r of Array.isArray(L) ? L : []) if (r && r.meta && r.meta.game === 'kh' && r.dev !== me && (r.id || 0) > (C.seen || 0) && r.meta.sig !== sig && (!top || r.id > top.id)) top = r; return top }
+const csMaxId = L => (Array.isArray(L) ? L : []).reduce((m, r) => r && r.meta && r.meta.game === 'kh' ? Math.max(m, r.id || 0) : m, 0);
+function csSeen(n) { const C = csC(); if (n > (C.seen || 0)) { C.seen = n; csKeep() } }
+/* —— 上传。opt：force 进度没变也传；keep 切后台 / 关页面那一下（keepalive，来不及先对云上）；nocheck 不先对（刚选完「用这台的」） —— */
+async function csUpload(opt) {
+  opt = opt || {}; if (!csOn() || CS.hold || CS.leaving || !csProg(SAVE)) return false;
+  if (CS.busy) { if (opt.keep) CS.again = true; return false }
+  const C = csMe(); if (!opt.force && csSig(SAVE) === C.sig) return false;
+  CS.busy = true;
+  try {
+    if (!opt.keep && !opt.nocheck) { const L = await csCall('cs_list', { p_code: C.code }, false, 12000), n = csNewerIn(L); if (n) { csAsk(n); return false } csSeen(csMaxId(L)) }
+    if (CS.hold || CS.leaving) return false;
+    const t = SAVE.t || Date.now(), sig = csSig(SAVE), data = await csPack(SAVE); if (data.length > CS_MAX) throw new Error('存档太大（' + Math.round(data.length / 1000) + 'k 字）');
+    const body = JSON.stringify({ p_code: C.code, p_dev: csDev(), p_data: data, p_meta: Object.assign(csBrief(SAVE), { t, sig, sz: data.length }) });
+    const r = await csCall('cs_put', body, opt.keep && body.length < CS_KEEP, 25000);
+    C.sig = sig; C.at = Date.now(); C.last = (r && r.id) || C.last; CS.err = ''; const first = !C.told; C.told = 1; csKeep();
+    if (first) { if (typeof document !== 'undefined' && document.hidden) CS.toldLater = true; else csNote(CS_TOLD, 7) } csRefresh(); return true;      /* 第一次是切后台时补传的：等切回来再说 */
+  }
+  catch (e) { CS.err = String(e && e.message || e); csRefresh(); return false }
+  finally { CS.busy = false; if (CS.again) { CS.again = false; if (csSig(SAVE) !== csC().sig) setTimeout(() => csUpload({ keep: true }), 0) } }
+}
+/* 存一次档就排一次：最快 20 秒后，离上次上传至少 90 秒；已经排上了就不往后推 */
+function csQueue() {
+  if (!csOn() || CS.hold || CS.timer || CS.leaving) return;
+  const w0 = csFast() ? 1500 : 20000, w1 = csFast() ? 4000 : 90000, wait = Math.max(w0, w1 - (Date.now() - (csC().at || 0)));
+  CS.timer = setTimeout(() => { CS.timer = 0; csUpload() }, wait);
+}
+function csFlush() { if (!csOn() || CS.hold || CS.leaving) return; if (CS.timer) { clearTimeout(CS.timer); CS.timer = 0 } csUpload({ keep: true }) }      /* 切到后台、关页面：马上补传 */
+function csStart() { CS.hold = false; CS.pend = null; csQueue(); csRefresh() }
+function csAsk(n) { CS.hold = true; if (CS.timer) { clearTimeout(CS.timer); CS.timer = 0 } CS.pend = n; csRefresh(); csNewer() }
+/* —— 对一下云上：有别的设备新传的，先问；问完之前不上传 —— */
+async function csCheck() {
+  if (!csOn() || CS.leaving || CS.checking || CS.pend) return;
+  const C = csC(); if (!C.code) { csStart(); return }
+  CS.hold = true; CS.checking = true; if (CS.timer) { clearTimeout(CS.timer); CS.timer = 0 } csRefresh();
+  let L;
+  try { L = await csCall('cs_list', { p_code: C.code }, false, 12000) }
+  catch (e) { CS.err = String(e && e.message || e); CS.checking = false; CS.retry = Math.min(8, CS.retry + 1); setTimeout(csCheck, (csFast() ? 1500 : 15000) * CS.retry); csRefresh(); return }
+  CS.checking = false; CS.retry = 0; CS.err = '';
+  const n = csNewerIn(L); if (n) { csAsk(n); return }
+  csSeen(csMaxId(L)); csStart();
+}
+async function csTake(code, id) { const d = await csCall('cs_get', { p_code: code, p_id: id }, false, 25000); if (!d) throw new Error('gone'); return csUnpack(typeof d === 'string' ? d : d.data || d.p_data || '') }
+/* 换成云上那份：直接写进本机存档，记下取回码和对到哪一份了，重新载入。之后不再存这一页内存里的旧档（关页面时的 saveGame 也挡掉） */
+function csApply(o, code, seen) {
+  CS.leaving = true; if (CS.timer) { clearTimeout(CS.timer); CS.timer = 0 }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)) } catch (e) { CS.leaving = false; csNote('写不进这台设备的存储，空间不够？'); return false }
+  const old = csC(); CSC = { code, seen: Math.max(seen || 0, old.code === code ? old.seen || 0 : 0), sig: csSig(o), got: Date.now(), told: 1 }; csKeep(); csNote('已取回，正在重新载入……', 3); setTimeout(() => location.reload(), 500); return true;
+}
+/* ================= 界面 ================= */
+const csAgo = t => { if (!t) return '—'; const s = (Date.now() - t) / 1000; if (s < 60) return '刚刚'; if (s < 3600) return Math.floor(s / 60) + ' 分钟前'; if (s < 86400) return Math.floor(s / 3600) + ' 小时前'; const d = new Date(t); return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) };
+function csCss() {
+  if (typeof document === 'undefined' || document.getElementById('cscss')) return;
+  document.head.insertAdjacentHTML('beforeend', '<style id="cscss">' +
+    '#csnote{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:60;max-width:86%;padding:8px 18px 8px 12px;display:flex;align-items:center;gap:8px;border:1px solid #8a7444;border-radius:4px;background:linear-gradient(rgba(34,30,24,.97),rgba(18,16,13,.97));color:#f0e0b0;font:13px var(--serif);letter-spacing:1px;box-shadow:0 6px 24px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}#csnote.on{opacity:1}' +
+    '.csbox{display:flex;gap:10px;align-items:center;align-self:stretch;padding:7px 10px;border:1px solid #4a4136;border-radius:4px;background:rgba(8,8,7,.35)}.csbox>canvas{flex:none}' +
+    '.csm{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.csl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.csl>b{font:700 14px var(--serif);letter-spacing:2px;color:#e8d8ac}.csl .dim{font-size:12px}' +
+    '.cscode{font:700 15px var(--num);letter-spacing:1.5px;color:#9fd8ff;padding:3px 9px;border:1px solid #3a4a58;border-radius:3px;background:rgba(10,20,30,.6);user-select:text;-webkit-user-select:text}' +
+    '.csl input{width:176px;font:13px var(--num);letter-spacing:1px;text-transform:uppercase}.csl .cshint{flex:1 1 200px;min-width:0;font-size:11.5px;color:#8a8272;line-height:1.35}' +
+    '.cscmp{display:flex;gap:12px;justify-content:center}.cscd{flex:1;min-width:190px;max-width:250px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px 9px;border:1px solid #4a4136;border-radius:4px;background:rgba(8,8,7,.4)}' +
+    '.cscd.new{border-color:#c8a86a;box-shadow:0 0 12px rgba(200,168,106,.25) inset}.cscd .cslab{display:flex;align-items:center;gap:5px;white-space:nowrap;font:12px var(--serif);color:#a89f8c;letter-spacing:1px}.cscd b{font:700 15px var(--serif);color:#f0e4c4;letter-spacing:1px}.cscd .cslv{font-size:12px;color:#c8bfa8}.cscd .cswhen{font-size:12px;color:#a89f8c}.cscd.new .cswhen{color:#ffd766}' +
+    '.cslst{display:flex;flex-direction:column;gap:5px}.csr{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border:1px solid #4a4136;border-radius:4px;background:rgba(8,8,7,.4);text-align:left}.csr:active{filter:brightness(1.3)}' +
+    '.csr .csci{flex:1;min-width:0;display:flex;flex-direction:column}.csr b{font:700 14px var(--serif);color:#f0e4c4;letter-spacing:1px}.csr .cslv{font-size:12px;color:#a89f8c}.csr .cswhen{font-size:12px;color:#c8bfa8;min-width:78px;text-align:right}' +
+    '.cstag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:1px 8px 1px 4px;border-radius:9px;border:1px solid #3a4a58;color:#9fd8ff;white-space:nowrap}.cstag.me{border-color:#3e5a3a;color:#9fe0a0}' +
+    '.cstip{font-size:12px;color:#8a8272;text-align:center;margin-top:8px}' +
+    '</style>');
+}
+/* 云、设备两个小图（跟界面上其他小图一个画法：淡填色 + 描边） */
+function csIc(cv, k, col) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, s = Math.min(W, H) / 28; c.clearRect(0, 0, W, H); c.save(); c.translate(W / 2, H / 2); c.scale(s, s);
+  c.strokeStyle = c.fillStyle = col || '#9fd8ff'; c.lineWidth = 1.9; c.lineJoin = c.lineCap = 'round';
+  if (k === 'cloud') {
+    c.beginPath(); c.arc(-6.5, 3.5, 5.5, PI * .5, PI * 1.5); c.arc(0, -1.5, 7.5, PI * 1.18, PI * 1.9); c.arc(7, 3.5, 5, PI * 1.45, PI * .5); c.closePath();
+    c.globalAlpha = .25; c.fill(); c.globalAlpha = 1; c.stroke(); c.lineWidth = 2.1; c.beginPath(); c.moveTo(0, 7); c.lineTo(0, -1); c.moveTo(-3.2, 2); c.lineTo(0, -1.2); c.lineTo(3.2, 2); c.stroke();
+  } else {
+    c.globalAlpha = .25; c.fillRect(-6, -10, 12, 20); c.globalAlpha = 1; c.beginPath(); c.moveTo(-4, -10); c.lineTo(4, -10); c.quadraticCurveTo(6, -10, 6, -8); c.lineTo(6, 8); c.quadraticCurveTo(6, 10, 4, 10); c.lineTo(-4, 10); c.quadraticCurveTo(-6, 10, -6, 8); c.lineTo(-6, -8); c.quadraticCurveTo(-6, -10, -4, -10); c.stroke();
+    c.beginPath(); c.arc(0, 7, 1.2, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-2.2, -7.6); c.lineTo(2.2, -7.6); c.stroke();
+  }
+  c.restore();
+}
+const csCv = (attr, w, h) => '<canvas ' + attr + ' width="' + w * 2 + '" height="' + (h || w) * 2 + '" style="width:' + w + 'px;height:' + (h || w) + 'px"></canvas>';
+/* 画上面这些小图和半身像：data-csic="cloud|dev"，data-csme="json"（存档那一行的职业、种族、阵营、装备） */
+function csPaint(root) {
+  for (const cv of root.querySelectorAll('canvas[data-csic]')) csIc(cv, cv.dataset.csic, cv.dataset.col);
+  for (const cv of root.querySelectorAll('canvas[data-csme]')) { try { const m = JSON.parse(cv.dataset.csme); if (CLS[m.cls]) paintLook(cv, heroLook({ cls: m.cls, race: m.race || 'human', fac: m.fac || 'seal', eq: m.eq || null, lv: m.lv || 1, name: m.name || '' }), true, undefined, true) } catch (e) { } }
+}
+const csLookAttr = m => 'data-csme="' + esc(JSON.stringify({ cls: m.cls, race: m.race, fac: m.fac, eq: m.eq, lv: m.lv, name: m.name })) + '"';
+const csWho = m => (m.cn || (CLS[m.cls] ? clsN(m.cls, m.fac) : ''));
+let CS_NOTE_T = 0;
+function csNote(s, sec) {
+  if (typeof document === 'undefined') return; let e = document.getElementById('csnote');
+  if (!e) { e = document.createElement('div'); e.id = 'csnote'; ($('#ui') || document.body).appendChild(e) }
+  e.innerHTML = csCv('data-csic="cloud"', 22) + '<span>' + esc(s) + '</span>'; csPaint(e); e.classList.add('on'); clearTimeout(CS_NOTE_T); CS_NOTE_T = setTimeout(() => e.classList.remove('on'), (sec || 2.6) * 1000);
+}
+function csNoteOff() { const e = typeof document !== 'undefined' && document.getElementById('csnote'); if (e) { e.classList.remove('on'); clearTimeout(CS_NOTE_T) } }
+function csStatus() {
+  if (csBlocked()) return '这个页面连不了外网（claude.ai 里打开的），用网页版玩才会自动上传';
+  if (!csOn()) return '本机测试的页面，不连云存档';
+  const C = csC();
+  if (CS.pend) return '云上有别的设备新传的，先选用哪份';
+  if (CS.checking) return '正在对云上的存档……';
+  if (CS.hold && C.code) return CS.err ? '连不上云存档，过一会儿再对' : '正在对云上的存档……';
+  if (CS.err && !C.at) return '上传没成功，过一会儿自动再试';
+  if (C.got && !(C.at > C.got)) return '已取回（' + csAgo(C.got) + '），接着玩会自动传';
+  if (C.at) return '自动上传中 · 上次 ' + csAgo(C.at) + (CS.err ? '（最近一次没传上）' : '');
+  return csProg(SAVE) ? '还没传过，玩一会儿就自动传' : '开始玩以后自动传';
+}
+/* 设置页和选角色页共用的那一块：上次上传、取回码 + 复制、输入取回码取回 */
+function csCard() {
+  const on = csOn(), C = on ? csMe() : null;
+  return '<div class="csbox" id="csbox">' + csCv('data-csic="cloud"', 40) + '<div class="csm"><div class="csl"><b>云存档</b><span class="dim" id="csst">' + esc(csStatus()) + '</span></div>' +
+    (on ? '<div class="csl"><span class="dim">取回码</span><span class="cscode" id="cscode">' + csFmt(C.code) + '</span><button class="btn sm" id="cscopy">复制</button><button class="btn sm" id="csnow">现在传</button></div>' +
+      '<div class="csl"><input id="csin" placeholder="别的设备的取回码" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn sm" id="csfind">取回</button><span class="cshint">换设备、清了数据，在新设备上输入取回码就能拿回来。截图存好，别给别人。</span></div>' : '') + '</div></div>';
+}
+function csBind(root) {
+  csPaint(root); const q = s => root.querySelector(s);
+  if (q('#cscopy')) q('#cscopy').onclick = () => { sfx('click'); const c = csFmt(csMe().code); const fb = () => { const i = document.createElement('textarea'); i.value = c; document.body.appendChild(i); i.select(); let ok = false; try { ok = document.execCommand('copy') } catch (e) { } i.remove(); csNote(ok ? '取回码已复制' : c, ok ? 2 : 6) }; try { navigator.clipboard.writeText(c).then(() => csNote('取回码已复制', 2), fb) } catch (e) { fb() } };
+  if (q('#csnow')) q('#csnow').onclick = async () => { sfx('click'); if (CS.pend || CS.hold) return csNote('先等对完云上的存档'); if (!csProg(SAVE)) return csNote('还没有进度，不用传'); if (CS.busy) return csNote('正在传……'); saveGame(); if (CS.timer) { clearTimeout(CS.timer); CS.timer = 0 } csNote('上传中……', 8); const ok = await csUpload({ force: true }); if (!CS.pend) csNote(ok ? '传好了' : '没传上，检查一下网络（' + CS.err + '）', ok ? 2 : 4) };
+  if (q('#csfind')) q('#csfind').onclick = () => { sfx('click'); csFind(q('#csin').value) };
+  if (q('#csin')) q('#csin').onkeydown = e => { if (e.key === 'Enter') csFind(q('#csin').value) };
+}
+function csRefresh() { if (typeof document === 'undefined') return; const e = document.getElementById('csst'); if (e) e.textContent = csStatus() }
+/* 设置页：插在按钮那两行后面 */
+function csMountSet() {
+  const S = $('#mbody .set'); if (!S || S.querySelector('#csbox')) return; const ln = S.querySelectorAll('.ln'), at = ln[ln.length - 1]; const d = document.createElement('div'); d.innerHTML = csCard(); const box = d.firstChild; if (at) at.after(box); else S.prepend(box); csBind(box);
+  if (csOn()) for (const e of S.querySelectorAll('.dim')) if (e.innerHTML.indexOf('清浏览器数据会丢档。') >= 0) e.innerHTML = e.innerHTML.replace('清浏览器数据会丢档。', '有进度就自动传到云上（上面的取回码）。');      /* 设置页原来那句「清浏览器数据会丢档」：开了云存档就换个说法 */
+}
+/* 选角色页：「云存档」按钮 → 一页 */
+function csHome() { if (CS.from === 'menu' && CH) { buildMenu(); uiShow('menu') } else { buildTitle(); uiShow('title') } }
+function csOpenPanel() { CS.from = 'title'; popup('', csCard(), [{ t: '返回', fn: csHome }]); csBind($('#pbody')) }
+const csBackList = () => { if (CS.from === 'title') csOpenPanel(); else csHome() };
+async function csFind(v) {
+  const code = csNorm(v); if (!code) return csNote('取回码不对：KH 后面 16 位，没有 I、O、0、1', 3.5);
+  if (!csOn()) return csNote('这里连不了云存档');
+  if (SCREEN === 'menu') CS.from = 'menu'; csNote('正在找……', 8);
+  let L; try { L = await csCall('cs_list', { p_code: code }, false, 12000) } catch (e) { return csNote('连不上云存档，检查一下网络', 3) }
+  L = (Array.isArray(L) ? L : []).filter(r => r && r.meta && r.meta.game === 'kh').sort((a, b) => (b.meta.t || 0) - (a.meta.t || 0));
+  if (!L.length) return csNote('这个取回码下面还没有开荒的存档', 3);
+  CS.found = { code, list: L }; csListPop();
+}
+/* 取回的列表：新的在上，标这台 / 其他设备，画半身像 */
+function csListPop() {
+  const F = CS.found, me = csDev(); csNoteOff();
+  const rows = F.list.map((r, i) => { const m = r.meta || {}, mine = r.dev === me; return '<button class="csr" data-i="' + i + '">' + csCv(csLookAttr(m), 44) + '<span class="csci"><b>' + esc(m.name || '?') + '</b><span class="cslv">' + (m.lv || '?') + ' 级 ' + esc(csWho(m)) + (m.nc > 1 ? ' · 共 ' + m.nc + ' 个角色' : '') + '</span></span>' +
+    '<span class="cstag' + (mine ? ' me' : '') + '">' + csCv('data-csic="' + (mine ? 'dev' : 'cloud') + '" data-col="' + (mine ? '#9fe0a0' : '#9fd8ff') + '"', 16) + (mine ? '这台' : '其他设备') + '</span><span class="cswhen">' + csAgo(m.t || Date.parse(r.t)) + '</span></button>' }).join('');
+  popup('取回云存档', '<div class="cstip" style="margin:0 0 6px">' + csFmt(F.code) + ' · ' + F.list.length + ' 份，新的在上</div><div class="cslst">' + rows + '</div>', [{ t: '返回', fn: csBackList }]);
+  const B = $('#pbody'); csPaint(B); for (const b of B.querySelectorAll('.csr')) b.onclick = () => { sfx('click'); CS.pick = F.list[+b.dataset.i]; csConfirm() };
+}
+/* 两张牌对比：左边云上那份、右边这台设备上的 */
+function csCmp(m, lab, ic, isNew) {
+  const L = csBrief(SAVE), loc = !m; if (loc) m = L;
+  return '<div class="cscd' + (isNew ? ' new' : '') + '"><span class="cslab">' + csCv('data-csic="' + ic + '" data-col="' + (ic === 'dev' ? '#9fe0a0' : '#9fd8ff') + '"', 18) + lab + '</span>' +
+    (m.cls ? csCv(csLookAttr(m), 92, 80) + '<b>' + esc(m.name) + '</b><span class="cslv">' + m.lv + ' 级 ' + esc(csWho(m)) + (m.nc > 1 ? ' · ' + m.nc + ' 个角色' : '') + '</span>' : '<b style="margin:30px 0">没有角色</b>') +
+    '<span class="cswhen">' + (m.t ? csAgo(m.t) + ' 存的' : '没存过') + '</span></div>';
+}
+function csConfirm() {
+  const P = CS.pick, m = P.meta || {}, mine = P.dev === csDev(); csNoteOff();
+  const C = csC(), tip = !csProg(SAVE) ? '这台还没有进度，直接换过来。' : C.at && C.code === CS.found.code ? '这台现在的存档会被换掉；它在云上的几份还留着，以后还能取回。' : C.at ? '这台现在的存档会被换掉。它传在另一个取回码 ' + csFmt(C.code) + ' 下面，要留着先记下这个码。' : '这台现在的存档会被换掉，它还没传到云上过。';
+  popup('用这份存档？', '<div class="cscmp">' + csCmp(m, mine ? '云上 · 这台传的' : '云上 · 其他设备', mine ? 'dev' : 'cloud', true) + csCmp(null, '这台现在的', 'dev', false) + '</div><div class="cstip">' + tip + '</div>',
+    [{ t: '取回并重新载入', big: 1, fn: async () => { csNote('正在取回……', 10); try { const o = await csTake(CS.found.code, P.id); csApply(o, CS.found.code, Math.max(csMaxId(CS.found.list), P.id)) } catch (e) { csNote(e && e.message === 'old' ? '浏览器太旧，解不开这份存档' : '这份没拿到，检查网络或者换一份', 3) } } }, { t: '返回', fn: csListPop }]);
+  csPaint($('#pbody'));
+}
+/* 发现别的设备新传了：先问。正开着别的弹窗就等它关了再问；在打的话先暂停 */
+function csNewer() {
+  if (SCREEN === 'pop' || SCREEN === 'loading') { setTimeout(csNewer, 600); return }
+  const P = CS.pend; if (!P) return; const m = P.meta || {};
+  CS.back = SCREEN; if (G && SCREEN === 'play') PAUSED = true; csNoteOff();
+  popup('云上有更新的存档', '<div class="cscmp">' + csCmp(m, '云上 · 另一台设备', 'cloud', true) + csCmp(null, '这台设备', 'dev', false) + '</div><div class="cstip">选「用这台的」，云上那份还留着，在设置 → 云存档里输入取回码还能拿回来。</div>',
+    [{ t: '用云上的', big: 1, fn: async () => { csNote('正在取回……', 10); try { const o = await csTake(csC().code, P.id); csApply(o, csC().code, P.id) } catch (e) { csNote('没拿到云上的存档，检查一下网络再点一次', 3) } } },
+     { t: '用这台的', fn: () => { csSeen(P.id); CS.pend = null; csBackFrom(); csStart(); csUpload({ force: true, nocheck: true }) } }]);      /* 这台的传上去，id 比那台对过的大，那台下次开游戏会被问 */
+  csPaint($('#pbody'));
+}
+function csBackFrom() { const b = CS.back || 'title'; CS.back = null; if (b === 'menu' && CH) { buildMenu(); uiShow('menu') } else if (b === 'play' && G) { PAUSED = false; ACC = 0; uiShow('') } else if (b === 'title') { buildTitle(); uiShow('title') } else if (b === 'city' && CH && !G) enterCity(); else uiShow(b === 'play' ? 'title' : b) }
+/* —— 挂进旧流程 —— */
+if (typeof saveGame === 'function') { const _csSave = saveGame; saveGame = function () { if (CS.leaving) return false; const r = _csSave.apply(this, arguments); if (r) csQueue(); return r } }
+if (typeof buildMenu === 'function') { const _csMenu = buildMenu; buildMenu = function () { const r = _csMenu.apply(this, arguments); if (MENU_TAB === 'set') csMountSet(); return r } }
+function csInit() {
+  csCss();
+  const tb = $('#tbot'); if (tb && !$('#tcloud')) { const b = document.createElement('button'); b.className = 'btn'; b.id = 'tcloud'; b.style.cssText = 'display:flex;align-items:center;gap:5px;padding:5px 12px 5px 8px'; b.innerHTML = csCv('data-csic="cloud"', 22) + '云存档'; b.onclick = () => { sndInit(); sfx('click'); csOpenPanel() }; tb.insertBefore(b, $('#tdel')); csPaint(b) }
+  if (!csOn()) return;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && CS.toldLater) { CS.toldLater = false; csNote(CS_TOLD, 7) } if (document.hidden) { CS.hidT = Date.now(); csFlush() } else if (CS.hidT && Date.now() - CS.hidT > (csFast() ? 1000 : 20000) && !CS.hold && !CS.leaving) csCheck() });      /* 排在 boot 那个后面：先 saveGame 再补传 */
+  window.addEventListener('pagehide', () => csFlush());
+  setTimeout(csCheck, csFast() ? 600 : 2500);
+}
+
 /* ================= 启动、主循环、操作、几个场景之间怎么切 ================= */
 let AUTO_GO = 0, G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, bad: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5 };
@@ -18193,6 +18513,7 @@ function boot() {
   window.addEventListener('pagehide', () => saveGame());
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);
   document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('pointerdown', () => sndInit(), { once: true });
+  csInit();      /* 云存档：选角色页的按钮、切后台补传、开游戏几秒后对一下云上（68_cloud.js，寅） */
   $('#load').remove(); LAST = performance.now(); requestAnimationFrame(frame);
 }
 /* 调试口：__dbg.mk('mage','elf','star',1) 建一个角色（最后一个参数 1 = 10 级试玩）并进主城；field() 出城（照旧去陨星荒原）；zone('marsh') 去青岚泽；mkLv('mage','human','seal',15) 建一个 15 级的试玩角色；dg() 进副本；auto(1) 让电脑替你打；ff(60) 快进 60 秒 */
