@@ -1372,57 +1372,57 @@ MOB.t_mafu = { n: '马腹', art: ['dy', 'mafu', 1.55], hp: 9000, dmg: 260, iv: 1
 MOB.t_tuozi = { n: '小鼍', art: ['dyb', 'tuo', .62, 'sepia(.5) saturate(1.2) brightness(.9)'], hp: 3000, dmg: 0, iv: 9, spd: 52, r: 18, aggro: 0, noauto: 1, brood: 1 };      // 鼍鼓叫出来的小鼍：不打人，一直往大鼍那儿爬
 MOB.t_yihuai = Object.assign({}, MOB.t_menghuai, { n: '疫孟槐', art: ['dy', 'menghuai', 1.1], hp: 3600, abil: [{ k: 'dot', n: '疫刺', pct: .02, t: 10, cd: 9, first: 4 }] });      // 小怪里先教「驱散」：中了疫刺，牧师会净化
 // —— 一号：蜚（大地图第一个首领：只教两样——正面顺劈要背对大家拉，疫潮要驱散、驱散完脚下冒疫云快走开）。黑水玄宫里也有一只缩小的蜚当精英：这里放大到 1.4 倍、换成枯白泛绿的配色、身边一团疫雾，名字叫「疫主」 ——
-MOB.t_fei = { n: '疫主 · 蜚', boss: 1, raid: 1, art: ['dyb', 'fei', 1.4, 'hue-rotate(70deg) saturate(.7) brightness(1.15)'], aura: 'plague', hp: 440000, dmg: 650, iv: 1.9, spd: 100, r: 36, enrage: 420,
-  abil: [{ k: 'cone', n: '疫角', range: 215, half: 1, wind: 1.2, dmg: 1150, cd: 8, first: 5 },                                          // 常出的正面顺劈：坦克把它的头背对大家，别人别站它正面
-    { k: 'plague', n: '疫潮', cnt: 2, more: .5, pct: .035, t: 12, r: 110, delay: 2.4, bdmg: 1500, cd: 17, first: 10 }] };      // 点两个人（半血以后三个）中疫潮：每秒掉 3.5%；牧师驱散后那人脚下冒一圈疫云 2.4 秒后炸——走开。没人驱散，12 秒后传给身边两个人
+MOB.t_fei = { n: '疫主 · 蜚', boss: 1, raid: 1, art: ['dyb', 'fei', 1.4, 'hue-rotate(70deg) saturate(.7) brightness(1.15)'], aura: 'plague', hp: 440000, dmg: 950, iv: 1.9, spd: 100, r: 36, enrage: 420,
+  abil: [{ k: 'cone', n: '疫角', range: 215, half: 1, wind: 1.2, dmg: 1650, cd: 8, first: 5 },                                          // 常出的正面顺劈：坦克把它的头背对大家，别人别站它正面
+    { k: 'plague', n: '疫潮', cnt: 2, more: .5, pct: .042, t: 12, r: 110, delay: 2.4, bdmg: 1830, cd: 17, first: 10 }] };      // 点两个人（半血以后三个）中疫潮：每秒掉 3.5%；牧师驱散后那人脚下冒一圈疫云 2.4 秒后炸——走开。没人驱散，12 秒后传给身边两个人
 // —— 二号：梼杌 ——
-MOB.t_taowu = { n: '傲狠 · 梼杌', boss: 1, raid: 1, art: ['dyb', 'taowu', 1.25], hp: 520000, dmg: 720, iv: 1.9, spd: 100, r: 36, enrage: 420,
-  abil: [{ k: 'cone', n: '獠牙横扫', range: 190, half: .9, wind: 1.4, dmg: 1000, cd: 14, first: 8 },
-    { k: 'gnaw', n: '碎骨', wind: 1.1, dmg: 1250, stk: .55, dur: 24, swap: 3, cd: 9, first: 4 },                          // 对着拉住它的坦克重重一下，叠一层「碎骨」（每层这一下多疼五成五）；三层就该另一个坦克嘲讽
-    { k: 'spread3', n: '凶顽', t: 5, r: 75, pct: .3, self: .06, cd: 32, first: 18 },                                      // 每个人脚下一个圈，5 秒后一起炸：圈里每多一个别人，多挨三成血——散开
-    { k: 'quake3', n: '震狱', cast: 2.5, cnt: 5, pct: .085, cd: 42, first: 30 }] };                                      // 读条 2.5 秒，然后全团每秒掉 8.5% 血、连着 5 下：治疗顶住
+MOB.t_taowu = { n: '傲狠 · 梼杌', boss: 1, raid: 1, art: ['dyb', 'taowu', 1.25], hp: 520000, dmg: 1130, iv: 1.9, spd: 100, r: 36, enrage: 420,
+  abil: [{ k: 'cone', n: '獠牙横扫', range: 190, half: .9, wind: 1.4, dmg: 1650, cd: 14, first: 8 },
+    { k: 'gnaw', n: '碎骨', wind: 1.1, dmg: 1830, stk: .72, dur: 24, swap: 3, cd: 9, first: 4 },                          // 对着拉住它的坦克重重一下，叠一层「碎骨」（每层这一下多疼五成五）；三层就该另一个坦克嘲讽
+    { k: 'spread3', n: '凶顽', t: 5, r: 75, pct: .45, self: .105, cd: 32, first: 18 },                                      // 每个人脚下一个圈，5 秒后一起炸：圈里每多一个别人，多挨三成血——散开
+    { k: 'quake3', n: '震狱', cast: 2.5, cnt: 5, pct: .142, cd: 42, first: 30 }] };                                      // 读条 2.5 秒，然后全团每秒掉 8.5% 血、连着 5 下：治疗顶住
 // —— 三号：鼍（风穴西边的泥潭）。黑水玄宫里也有缩小的鼍当精英：这里放大到 1.55 倍、泥褐配色、抬着头趴着，身边一圈泥水 ——
-MOB.t_tuo = { n: '鼓腹 · 鼍', boss: 1, raid: 1, art: ['dyb', 'tuo', 1.55, 'sepia(.6) saturate(1.35) hue-rotate(-12deg) brightness(.92)', { tilt: -.16, lift: 6 }], aura: 'mud', hp: 500000, dmg: 700, iv: 2, spd: 95, r: 40, enrage: 450,
-  abil: [{ k: 'cone', n: '鼍吻', range: 200, half: .85, wind: 1.3, dmg: 1100, cd: 11, first: 6 },                       // 正面一口
+MOB.t_tuo = { n: '鼓腹 · 鼍', boss: 1, raid: 1, art: ['dyb', 'tuo', 1.55, 'sepia(.6) saturate(1.35) hue-rotate(-12deg) brightness(.92)', { tilt: -.16, lift: 6 }], aura: 'mud', hp: 500000, dmg: 1090, iv: 2, spd: 95, r: 40, enrage: 450,
+  abil: [{ k: 'cone', n: '鼍吻', range: 200, half: .85, wind: 1.3, dmg: 1750, cd: 11, first: 6 },                       // 正面一口
     { k: 'mire', n: '沉泥', r: 115, life: 75, max: 3, guard: .45, regen: .004, cd: 24, first: 9 },                     // 脚下吐一片泥潭（留 75 秒，最多三片）：它躺在泥里只挨四成五、每秒回 0.4% 血——坦克把它拖出来
-    { k: 'sludge', n: '喷泥', t: 5, w: 76, tot: 2.8, cap: 1.5, need: 5, cd: 28, first: 15 },                         // 点一个人：5 秒后一股泥浆从它嘴里冲向那人（一直冲到场边），站在这条线上的人一起分摊（一共 2.8 个人的血）——五个人以上站进线里
-    { k: 'brood', n: '鼍鼓', cnt: 3, more: .5, mob: 't_tuozi', beats: 3, pct: .05, eat: .04, buff: .15, cd: 40, first: 26 }] };      // 敲三下肚子（全团每下掉 5%），三只小鼍（半血以后四只）从场边往它身上爬：爬到了它吃掉，回 4% 血、伤害多一成五
+    { k: 'sludge', n: '喷泥', t: 5, w: 76, tot: 3.75, cap: 1.5, need: 5, cd: 28, first: 15 },                         // 点一个人：5 秒后一股泥浆从它嘴里冲向那人（一直冲到场边），站在这条线上的人一起分摊（一共 2.8 个人的血）——五个人以上站进线里
+    { k: 'brood', n: '鼍鼓', cnt: 3, more: .5, mob: 't_tuozi', beats: 3, pct: .085, eat: .055, buff: .22, cd: 40, first: 26 }] };      // 敲三下肚子（全团每下掉 5%），三只小鼍（半血以后四只）从场边往它身上爬：爬到了它吃掉，回 4% 血、伤害多一成五
 // —— 四号：穷奇 ——
-MOB.t_qiongqi = { n: '翼虎 · 穷奇', boss: 1, raid: 1, art: ['dyb', 'qiongqiB', 1.15], hp: 540000, dmg: 700, iv: 1.8, spd: 108, r: 36, enrage: 420,
-  abil: [{ k: 'cone', n: '扑爪', range: 180, half: .95, wind: 1.3, dmg: 950, cd: 12, first: 7 },
+MOB.t_qiongqi = { n: '翼虎 · 穷奇', boss: 1, raid: 1, art: ['dyb', 'qiongqiB', 1.15], hp: 540000, dmg: 1040, iv: 1.8, spd: 108, r: 36, enrage: 420,
+  abil: [{ k: 'cone', n: '扑爪', range: 180, half: .95, wind: 1.3, dmg: 1460, cd: 12, first: 7 },
     { k: 'split3', n: '噬义', cnt: 2, t: 6, r: 95, tot: 1.6, cap: 1.7, need: 4, cd: 30, first: 12 },                    // 点两个人：6 秒后各自身边一圈分摊一下（一共 1.6 个人的血）。四个人一组挨四成，一个人挨就是死
-    { k: 'gale', n: '风旋', cnt: 3, r: 44, spd: 170, warm: 1.4, pct: .25, push: 90, cd: 24, first: 20 },                 // 三股旋风从墙边刮过来（先画出路线）：碰到掉两成半血、被吹开
-    { k: 'fly', n: '腾空', at: .5, t: 26, adds: [['t_jiao', 2], ['t_menghuai', 1]], hpK: 4, feather: { cnt: 2, r: 62, delay: 1.6, dmg: 900, cd: 4.5 }, land: { r: 130, delay: 2.2, dmg: 2600 }, buff: .12 }] };      // 半血飞上狱墙：打不到，放三只小怪、往下扔羽刃；时间到（或小怪死光）落回来砸一圈。没杀掉的小怪被它吃了，每只让它更凶一成二
+    { k: 'gale', n: '风旋', cnt: 3, r: 44, spd: 170, warm: 1.4, pct: .33, push: 90, cd: 24, first: 20 },                 // 三股旋风从墙边刮过来（先画出路线）：碰到掉两成半血、被吹开
+    { k: 'fly', n: '腾空', at: .5, t: 26, adds: [['t_jiao', 2], ['t_menghuai', 1]], hpK: 4, feather: { cnt: 2, r: 62, delay: 1.6, dmg: 1400, cd: 4.5 }, land: { r: 130, delay: 2.2, dmg: 2600 }, buff: .12 }] };      // 半血飞上狱墙：打不到，放三只小怪、往下扔羽刃；时间到（或小怪死光）落回来砸一圈。没杀掉的小怪被它吃了，每只让它更凶一成二
 // —— 五号：鸓（无面廊入口）。「其状如鹊，赤黑而两首四足，可以御火」：放大到 1.45 倍、赤黑更深，两只翅膀一直半张着 ——
-MOB.t_lei = { n: '两首 · 鸓', boss: 1, raid: 1, art: ['dyb', 'lei2', 1.45, 'saturate(1.5) contrast(1.15) brightness(.92)', { lift: 14 }], aura: 'ember', hp: 560000, dmg: 820, iv: 1.8, spd: 105, r: 38, enrage: 380,
-  abil: [{ k: 'cone', n: '赤喙', range: 190, half: .8, wind: 1.2, dmg: 1250, cd: 12, first: 7 },
-    { k: 'twin', n: '双首齐啄', wind: 2.2, r: 75, dmg: 8200, cd: 18, first: 11 },                                    // 两个头一起啄主坦：主坦身边 75 码里的人平分这一下——副坦站过去一起挨，一个人挨要去八成血
+MOB.t_lei = { n: '两首 · 鸓', boss: 1, raid: 1, art: ['dyb', 'lei2', 1.45, 'saturate(1.5) contrast(1.15) brightness(.92)', { lift: 14 }], aura: 'ember', hp: 560000, dmg: 1170, iv: 1.8, spd: 105, r: 38, enrage: 380,
+  abil: [{ k: 'cone', n: '赤喙', range: 190, half: .8, wind: 1.2, dmg: 1750, cd: 12, first: 7 },
+    { k: 'twin', n: '双首齐啄', wind: 2.2, r: 75, dmg: 9250, cd: 18, first: 11 },                                    // 两个头一起啄主坦：主坦身边 75 码里的人平分这一下——副坦站过去一起挨，一个人挨要去八成血
     { k: 'shelter', n: '焚风', cnt: 3, t: 6, r: 70, cap: 4, pct: 1.2, cd: 46, first: 30 },                            // 插下三根御火羽，6 秒后焚风扫过全场：站在羽毛旁边（70 码）的人没事，每根最多护四个人（离得近的先算），其余的人烧死
-    { k: 'flap', n: '振翅', wind: 2.2, push: 260, wall: .5, stun: 2.5, cd: 30, first: 20 }] };                       // 蓄 2.2 秒，两翅一扇：所有人被往外推 260 码；撞上封住场地的光墙的人掉五成、晕 2.5 秒——站得离它近一点
+    { k: 'flap', n: '振翅', wind: 2.2, push: 260, wall: .57, stun: 2.5, cd: 30, first: 20 }] };                       // 蓄 2.2 秒，两翅一扇：所有人被往外推 260 码；撞上封住场地的光墙的人掉五成、晕 2.5 秒——站得离它近一点
 // —— 六号：浑沌 ——
-MOB.t_hundun = { n: '无面 · 浑沌', boss: 1, raid: 1, art: ['dyb', 'hundunB', 1.2], hp: 580000, dmg: 680, iv: 1.9, spd: 100, r: 38, enrage: 420,
-  abil: [{ k: 'eat', n: '噬心', pct: .55, t: 14, raid: .035, gap: 2, cd: 34, first: 10 },                                // 主坦身上一层「噬心」：吃掉 55% 血量的治疗，14 秒后没吃满的部分变成伤害；同时全团每 2 秒掉 3.5%
-    { k: 'gather', n: '坍缩', t: 6, r: 110, tot: 3.6, cap: 1.5, cd: 36, first: 24 },                                   // 点一个人：6 秒后他身边一圈分摊 3.6 个人的血——全团挤过去
-    { k: 'dance', n: '乱舞', beats: 3, warm: 3, gap: 2.4, pct: .35, cd: 42, first: 38 }] };                              // 以它为中心分四块：三块起火、一块安全，一拍一拍转（共三拍），没站对挨三成半
+MOB.t_hundun = { n: '无面 · 浑沌', boss: 1, raid: 1, art: ['dyb', 'hundunB', 1.2], hp: 580000, dmg: 1140, iv: 1.9, spd: 100, r: 38, enrage: 420,
+  abil: [{ k: 'eat', n: '噬心', pct: .78, t: 12, raid: .062, gap: 2, cd: 34, first: 10 },                                // 主坦身上一层「噬心」：吃掉 55% 血量的治疗，14 秒后没吃满的部分变成伤害；同时全团每 2 秒掉 3.5%
+    { k: 'gather', n: '坍缩', t: 6, r: 110, tot: 4.55, cap: 1.5, cd: 36, first: 24 },                                   // 点一个人：6 秒后他身边一圈分摊 3.6 个人的血——全团挤过去
+    { k: 'dance', n: '乱舞', beats: 3, warm: 3, gap: 2.4, pct: .455, cd: 42, first: 38 }] };                              // 以它为中心分四块：三块起火、一块安全，一拍一拍转（共三拍），没站对挨三成半
 // —— 七号：颙（饕餮宴西边的焦土）。「其状如枭，人面四目而有耳……见则天下大旱」：放大到 1.5 倍、焦黄配色、飘在半空 ——
-MOB.t_yong = { n: '大旱 · 颙', boss: 1, raid: 1, art: ['dyb', 'yong', 1.5, 'sepia(.45) saturate(1.6) hue-rotate(-8deg) brightness(1.08)', { lift: 22, bob: 1 }], aura: 'heat', hp: 600000, dmg: 860, iv: 1.9, spd: 100, r: 38, enrage: 350,
-  abil: [{ k: 'cone', n: '枭爪', range: 190, half: .9, wind: 1.3, dmg: 1250, cd: 12, first: 6 },
-    { k: 'drought', n: '大旱', gap: 6, pct: .0055, wave: 30, w1: 12, cnt: 3, sips: 3, life: 20, r: 46 },              // 开打起每 6 秒全团加一层焦渴（每层每秒掉 0.55%）；12 秒起每 30 秒冒三眼泉，每眼只够三口（喝一口焦渴全清；九口十个人——总有人这一轮喝不上），20 秒干涸
-    { k: 'gaze', n: '四目', wind: 2.6, half: 1.3, pct: .5, stun: 1.5, cd: 20, first: 16 },                             // 睁开四只眼 2.6 秒：到点还脸朝着它的人（左右 75° 以内）掉五成、晕 1.5 秒——往外走，背过身去
-    { k: 'scream', n: '自号', cast: 2.2, pct: .4, stun: 2, cd: 21, first: 10 }] };                                   // 「颙——」叫自己的名字（读 2.2 秒，打断不了）：那一刻正在读条的人被打断、掉四成、晕 2 秒——停手
+MOB.t_yong = { n: '大旱 · 颙', boss: 1, raid: 1, art: ['dyb', 'yong', 1.5, 'sepia(.45) saturate(1.6) hue-rotate(-8deg) brightness(1.08)', { lift: 22, bob: 1 }], aura: 'heat', hp: 600000, dmg: 1210, iv: 1.9, spd: 100, r: 38, enrage: 350,
+  abil: [{ k: 'cone', n: '枭爪', range: 190, half: .9, wind: 1.3, dmg: 1840, cd: 12, first: 6 },
+    { k: 'drought', n: '大旱', gap: 6, pct: .0071, wave: 30, w1: 12, cnt: 3, sips: 3, life: 20, r: 46 },              // 开打起每 6 秒全团加一层焦渴（每层每秒掉 0.55%）；12 秒起每 30 秒冒三眼泉，每眼只够三口（喝一口焦渴全清；九口十个人——总有人这一轮喝不上），20 秒干涸
+    { k: 'gaze', n: '四目', wind: 2.6, half: 1.3, pct: .625, stun: 1.5, cd: 20, first: 16 },                             // 睁开四只眼 2.6 秒：到点还脸朝着它的人（左右 75° 以内）掉五成、晕 1.5 秒——往外走，背过身去
+    { k: 'scream', n: '自号', cast: 2.2, pct: .545, stun: 2, cd: 21, first: 10 }] };                                   // 「颙——」叫自己的名字（读 2.2 秒，打断不了）：那一刻正在读条的人被打断、掉四成、晕 2 秒——停手
 // —— 八号：饕餮（最后一战，三个阶段；ph 写这一招在哪几个阶段用）。它把狱里的凶兽吃了个遍，第二阶段把它们的本事吐出来 ——
-MOB.t_taotie = { n: '贪食 · 饕餮', boss: 1, raid: 1, art: ['dyb', 'taotieB', 1.3], hp: 640000, dmg: 760, iv: 1.9, spd: 98, r: 42, enrage: 420,
-  abil: [{ k: 'phase', at: [.7, .35], cast: 3, push: 200, pct: .1, n: ['百凶反刍', '饿疯了'] },                          // 七成、三成五血：仰头咆哮 3 秒（打不断，全团掉一成、被吼开 200 码），换下一阶段
-    { k: 'cone', n: '横咬', range: 200, half: .9, wind: 1.4, dmg: 1050, cd: 13, first: 7 },
-    { k: 'inhale', n: '吞噬', ph: [1, 3], t: 6, warn: 1.2, pull: 95, r: 70, pct: .14, cd: 34, first: 16, then: 'spread3' },      // 张嘴吸 6 秒：往外走。第三阶段吸完马上接「凶顽」——从嘴边跑开还要散开
-    { k: 'swallow', n: '吞坦', ph: [1, 3], t: 7, pct: .05, cd: 30, first: 26 },                                          // 把拉着它的坦克吞进肚子 7 秒（每秒掉 5%），副坦要马上嘲讽
-    { k: 'gnaw', n: '碎骨', ph: [2], wind: 1.1, dmg: 1250, stk: .55, dur: 24, swap: 3, cd: 9, first: 5 },               // 第二阶段：梼杌的碎骨——三层换坦
-    { k: 'plague', n: '疫潮', ph: [2], cnt: 2, more: 0, pct: .035, t: 12, r: 110, delay: 2.4, bdmg: 1500, cd: 30, first: 10, with: 'sludge' },      // 蜚的疫潮，同时喷泥：中了疫潮的人别在泥浆线上被驱散（疫云会炸到线上的人）
-    { k: 'sludge', n: '喷泥', ph: [2], t: 5, w: 76, tot: 2.8, cap: 1.5, need: 5, cd: 9999, first: 9999 },                  // 只跟着疫潮一起出（鼍的本事）
+MOB.t_taotie = { n: '贪食 · 饕餮', boss: 1, raid: 1, art: ['dyb', 'taotieB', 1.3], hp: 640000, dmg: 1300, iv: 1.9, spd: 98, r: 42, enrage: 420,
+  abil: [{ k: 'phase', at: [.7, .35], cast: 3, push: 200, pct: .23, n: ['百凶反刍', '饿疯了'] },                          // 七成、三成五血：仰头咆哮 3 秒（打不断，全团掉一成、被吼开 200 码），换下一阶段
+    { k: 'cone', n: '横咬', range: 200, half: .9, wind: 1.4, dmg: 1850, cd: 13, first: 7 },
+    { k: 'inhale', n: '吞噬', ph: [1, 3], t: 6, warn: 1.2, pull: 95, r: 70, pct: .22, cd: 34, first: 16, then: 'spread3' },      // 张嘴吸 6 秒：往外走。第三阶段吸完马上接「凶顽」——从嘴边跑开还要散开
+    { k: 'swallow', n: '吞坦', ph: [1, 3], t: 7, pct: .079, cd: 30, first: 26 },                                          // 把拉着它的坦克吞进肚子 7 秒（每秒掉 5%），副坦要马上嘲讽
+    { k: 'gnaw', n: '碎骨', ph: [2], wind: 1.1, dmg: 1900, stk: .7, dur: 24, swap: 3, cd: 9, first: 5 },               // 第二阶段：梼杌的碎骨——三层换坦
+    { k: 'plague', n: '疫潮', ph: [2], cnt: 2, more: 0, pct: .045, t: 12, r: 110, delay: 2.4, bdmg: 2100, cd: 30, first: 10, with: 'sludge' },      // 蜚的疫潮，同时喷泥：中了疫潮的人别在泥浆线上被驱散（疫云会炸到线上的人）
+    { k: 'sludge', n: '喷泥', ph: [2], t: 5, w: 76, tot: 3.5, cap: 1.5, need: 5, cd: 9999, first: 9999 },                  // 只跟着疫潮一起出（鼍的本事）
     { k: 'flap', n: '振翅', ph: [2], wind: 2.2, push: 230, wall: .5, stun: 2.5, cd: 26, first: 20 },                    // 鸓的振翅
-    { k: 'spread3', n: '凶顽', ph: [3], t: 5, r: 75, pct: .3, self: .06, cd: 9999, first: 9999 },                         // 只跟着吞噬一起出
-    { k: 'gaze', n: '四目', ph: [3], wind: 2.6, half: 1.3, pct: .5, stun: 1.5, cd: 28, first: 12 },                   // 颙的四目
-    { k: 'hunger', n: '饥饿', at: .35, gap: 2, pct: .02, ramp: .0012, max: .07 }] };                                    // 三成五血以下：全团每 2 秒掉血，越来越疼，抢时间
+    { k: 'spread3', n: '凶顽', ph: [3], t: 5, r: 75, pct: .42, self: .1, cd: 9999, first: 9999 },                         // 只跟着吞噬一起出
+    { k: 'gaze', n: '四目', ph: [3], wind: 2.6, half: 1.3, pct: .6, stun: 1.5, cd: 28, first: 12 },                   // 颙的四目
+    { k: 'hunger', n: '饥饿', at: .35, gap: 2, pct: .036, ramp: .003, max: .12 }] };                                    // 三成五血以下：全团每 2 秒掉血，越来越疼，抢时间
 /* 副本。size：几个人；raid：团本（每周进度）；map：用大地图（RAID_MAP，21_raidmap.js 跑），stages 只是首领的名单（选副本的牌、每周进度用） */
 DUNGEON.youdu = { n: '幽都狱', lv: 40, min: 40, size: 10, raid: 1, map: 'youdu', stages: [
   { n: '狱门', boss: 't_fei', mobs: [['t_fei']] }, { n: '狱门', boss: 't_taowu', mobs: [['t_taowu']] }, { n: '风穴', boss: 't_tuo', mobs: [['t_tuo']] }, { n: '风穴', boss: 't_qiongqi', mobs: [['t_qiongqi']] },
@@ -1999,21 +1999,21 @@ MOB.tq_cong = { n: '沉渊祝从', art: ['human', 'tq_cong', 1.1], hp: 2600, dmg
   abil: [{ k: 'cast', n: '逆流咒', eff: 'bolt', cast: 2.1, dmg: 430, cd: 4.6, first: 1.3, intr: 1 }],
   m7: [{ k: 'inherit', dmg: 1.3 }] };      // 三祝的门人：死一个，剩下的更凶（三祝「承咒」的小样）
 // —— 一号：犀渠 ——
-MOB.tq_xiqu = { n: '撼林 · 犀渠', boss: 1, raid: 1, art: ['dyb', 'xiqu', 1.35], hp: 660000, dmg: 900, iv: 1.9, spd: 105, r: 40, enrage: 254,
-  abil: [{ k: 'cone', n: '顶角', range: 200, half: .85, wind: 1.3, dmg: 1250, cd: 10, first: 6 }],                     // 常出的正面顺劈：坦克把它的头背对大家
-  m7: [{ k: 'gore', n: '抵角', cd: 24, first: 12, warn: 3, w: 80, hit: 1.05, tank: .42, path: .3 },                  // 盯着离它最远的人，3 秒后冲过去：最远的是坦克挨四成二，别人挨一倍多（必死）；冲的路上的人挨三成
-    { k: 'lanes', n: '撼林', cd: 22, first: 18, warn: 2.4, cnt: 5, w: 66, dmg: 1300, stun: .8 },                     // 一跺脚，场边五棵大树朝场子里倒：看地上的倒影躲开（砸到挨一下、晕一下）
+MOB.tq_xiqu = { n: '撼林 · 犀渠', boss: 1, raid: 1, art: ['dyb', 'xiqu', 1.35], hp: 660000, dmg: 1540, iv: 1.9, spd: 105, r: 40, enrage: 254,
+  abil: [{ k: 'cone', n: '顶角', range: 200, half: .85, wind: 1.3, dmg: 2050, cd: 10, first: 6 }],                     // 常出的正面顺劈：坦克把它的头背对大家
+  m7: [{ k: 'gore', n: '抵角', cd: 24, first: 12, warn: 3, w: 80, hit: 1.05, tank: .55, path: .49 },                  // 盯着离它最远的人，3 秒后冲过去：最远的是坦克挨四成二，别人挨一倍多（必死）；冲的路上的人挨三成
+    { k: 'lanes', n: '撼林', cd: 22, first: 18, warn: 2.4, cnt: 5, w: 66, dmg: 2100, stun: .8 },                     // 一跺脚，场边五棵大树朝场子里倒：看地上的倒影躲开（砸到挨一下、晕一下）
     { k: 'rampage', at: .3, cdK: .65 }] };                                                                               // 三成血以下：抵角、撼林来得更勤
 // —— 二号：鲲鹏 ——
-MOB.tq_kunpeng = { n: '垂天 · 鲲鹏', boss: 1, raid: 1, art: ['dyb', 'kunpengB', 1.9], hp: 770000, dmg: 880, iv: 1.9, spd: 100, r: 44, enrage: 263,
-  abil: [{ k: 'cone', n: '垂天之翼', range: 220, half: 1, wind: 1.3, dmg: 1200, cd: 11, first: 6 }],
-  m7: [{ k: 'collapse', n: '坠海', at: [.7, .4], warn: 5, r0: 95, pct: .7, stun: 2 },                                  // 七成、四成血：场地四块（东南西北）塌一块进北冥海，预警 5 秒；没出来挨七成、晕 2 秒；塌了的站不上去
-    { k: 'tether', n: '羽缚', cd: 22, first: 8, t: 6.5, near: 90, far: 320, pct: .55, stun: 1.5, pairs: 1, more: .45 }] };      // 两个人连上羽线：金线「比翼」要靠到 90 码以内，青线「分飞」要离开 320 码；没做到两人各挨五成五、晕一下。四成五血以下一次连两对
+MOB.tq_kunpeng = { n: '垂天 · 鲲鹏', boss: 1, raid: 1, art: ['dyb', 'kunpengB', 1.9], hp: 770000, dmg: 1620, iv: 1.9, spd: 100, r: 44, enrage: 263,
+  abil: [{ k: 'cast', n: '覆海长鸣', eff: 'raidShock', cast: 3, pct: 0.52, wave: 0.59, cd: 33, first: 17, intr: 1 }, { k: 'cone', n: '垂天之翼', range: 220, half: 1, wind: 1.3, dmg: 2140, cd: 11, first: 6 }],
+  m7: [{ k: 'collapse', n: '坠海', at: [.7, .4], warn: 5, r0: 95, pct: .83, stun: 2 },                                  // 七成、四成血：场地四块（东南西北）塌一块进北冥海，预警 5 秒；没出来挨七成、晕 2 秒；塌了的站不上去
+    { k: 'tether', n: '羽缚', cd: 22, first: 8, t: 6.5, near: 90, far: 320, pct: .76, stun: 1.5, pairs: 1, more: .45 }] };      // 两个人连上羽线：金线「比翼」要靠到 90 码以内，青线「分飞」要离开 320 码；没做到两人各挨五成五、晕一下。四成五血以下一次连两对
 // —— 三号：相柳（不会走，身边长着头） ——
-MOB.tq_xiangliu = { n: '九首 · 相柳', boss: 1, raid: 1, art: ['dyb', 'xiangliu', 1.3], hp: 420000, dmg: 860, iv: 1.9, spd: 0, r: 46, enrage: 285,
-  abil: [{ k: 'cone', n: '巨口', range: 210, half: .8, wind: 1.3, dmg: 1250, cd: 11, first: 6 }],
-  m7: [{ k: 'heads', mob: 'tq_shou', start: 3, max: 6, ring: 190, regrow: 10, seal: 1.5, sr: 50, blood: .05, cut: .18, floor: .28, grow: 40 },      // 开打时三个头；砍掉一个留一截断颈：10 秒内有人站上去 1.5 秒封住，不然长出两个（最多六个）。每个头让它少挨一成八的伤害；每 40 秒自己再长一个
-    { k: 'chorus', n: '九首齐啸', cd: 26, first: 14, warn: 2.4, pct: .04 }] };                                           // 读条 2.4 秒，全团每人掉「头数 × 4%」的血
+MOB.tq_xiangliu = { n: '九首 · 相柳', boss: 1, raid: 1, art: ['dyb', 'xiangliu', 1.3], hp: 420000, dmg: 1590, iv: 1.9, spd: 0, r: 46, enrage: 285,
+  abil: [{ k: 'cone', n: '巨口', range: 210, half: .8, wind: 1.3, dmg: 1970, cd: 11, first: 6 }],
+  m7: [{ k: 'heads', mob: 'tq_shou', start: 3, max: 6, ring: 190, regrow: 10, seal: 1.5, sr: 50, blood: .081, cut: .18, floor: .28, grow: 40 },      // 开打时三个头；砍掉一个留一截断颈：10 秒内有人站上去 1.5 秒封住，不然长出两个（最多六个）。每个头让它少挨一成八的伤害；每 40 秒自己再长一个
+    { k: 'chorus', n: '九首齐啸', cd: 26, first: 14, warn: 2.4, pct: .124 }] };                                           // 读条 2.4 秒，全团每人掉「头数 × 4%」的血
 MOB.tq_shou = { n: '相柳之首', art: ['dy', 'xuanshe', 2.2, 'hue-rotate(70deg) saturate(1.3) brightness(.9)'], hp: 40000, dmg: 260, iv: 2.2, spd: 0, r: 18, aggro: 900, ranged: 700, proj: 'vbolt', prio: 2 };      // 一个头：不会走，往人身上吐毒涎
 // —— 四号：沉渊三祝（议会战：沉祝是这个场地的首领，另两个开打时一起上；三个都倒了才算打完） ——
 MOB.tq_chen = { n: '沉祝 · 渌', boss: 1, raid: 1, art: ['human', 'tq_chen', 1.6], hp: 250000, dmg: 780, iv: 1.8, spd: 105, r: 22, enrage: 300,
@@ -2038,30 +2038,30 @@ MOB.tq_fuyue = { n: '执钺兵', art: ['human', 'tq_fuyue', 1.2], hp: 5000, dmg:
 MOB.tq_shuijing = { n: '倒灌水精', art: ['dy', 'xixi', 2, 'hue-rotate(160deg) saturate(.7) brightness(1.2)'], hp: 3400, dmg: 70, iv: 2, spd: 125, r: 15, aggro: 190, ranged: 330, noauto: 1, prio: 2,
   abil: [{ k: 'cast', n: '回流', eff: 'heal', cast: 2.4, pct: .25, cd: 8, first: 3, intr: 1 }, { k: 'cast', n: '水箭', eff: 'bolt', cast: 2, dmg: 420, cd: 5, first: 1.5, intr: 1 }] };      // 共工的水：给同伴回血，打断、先杀
 // —— 五号：祝融（焚天台上的火神，被共工的洪水逼急了） ——
-MOB.tq_zhurong = { n: '赤帝 · 祝融', boss: 1, raid: 1, art: ['dyb', 'zhurong', 1.35], hp: 640000, dmg: 900, iv: 1.9, spd: 100, r: 42, enrage: 280,
-  abil: [{ k: 'cone', n: '火鞭', range: 190, half: .8, wind: 1.2, dmg: 1250, cd: 10, first: 6 }],
+MOB.tq_zhurong = { n: '赤帝 · 祝融', boss: 1, raid: 1, art: ['dyb', 'zhurong', 1.35], hp: 640000, dmg: 1490, iv: 1.9, spd: 100, r: 42, enrage: 280,
+  abil: [{ k: 'cast', n: '焚天', eff: 'raidShock', cast: 3, pct: 0.54, wave: 0.62, cd: 31, first: 13, intr: 1 }, { k: 'cone', n: '火鞭', range: 190, half: .8, wind: 1.2, dmg: 1890, cd: 10, first: 6 }],
   m7: [{ k: 'pyre', n: '熔核', cd: 26, first: 10, cnt: 2, t: 20, r: 40, pct: .35, enr: .12 },                                // 地上冒出两个熔核，20 秒后炸：全团掉三成五，祝融多凶一成二
-    { k: 'breath', n: '炎吐', cd: 6, first: 4, warn: 1.1, range: 300, half: .5, dmg: 1350 },                                  // 冲着拉它的坦克喷一口火（正面一长条）：熔核在火里就烧没了——坦克把它的脸转向熔核
-    { k: 'kindle', n: '焚心', cd: 26, first: 15, cnt: 3, hit: .3, base: .02, grow: .006, clear: .8, min: 3, max: 16, boom: .25 }] };     // 点三个人（不点坦克）身上起火：先烧掉三成，之后每秒掉 2%、越来越疼；治疗把他们奶回八成以上才灭（至少烧 3 秒），16 秒还没灭就炸
+    { k: 'breath', n: '炎吐', cd: 6, first: 4, warn: 1.1, range: 300, half: .5, dmg: 2040 },                                  // 冲着拉它的坦克喷一口火（正面一长条）：熔核在火里就烧没了——坦克把它的脸转向熔核
+    { k: 'kindle', n: '焚心', cd: 26, first: 15, cnt: 4, hit: .405, base: .035, grow: .009, clear: .8, min: 3, max: 16, boom: .41 }] };     // 点三个人（不点坦克）身上起火：先烧掉三成，之后每秒掉 2%、越来越疼；治疗把他们奶回八成以上才灭（至少烧 3 秒），16 秒还没灭就炸
 // —— 六号：叛将（人形）：天柱倒了，镇守焚天台的将军反了，投了共工 ——
-MOB.tq_ge = { n: '烬甲 · 叔戈', boss: 1, raid: 1, art: ['human', 'tq_ge', 1.7], hp: 600000, dmg: 920, iv: 1.8, spd: 110, r: 24, enrage: 290,
-  abil: [{ k: 'cone', n: '断戟', range: 180, half: .85, wind: 1.2, dmg: 1250, cd: 10, first: 6 }],
+MOB.tq_ge = { n: '烬甲 · 叔戈', boss: 1, raid: 1, art: ['human', 'tq_ge', 1.7], hp: 600000, dmg: 1670, iv: 1.8, spd: 110, r: 24, enrage: 290,
+  abil: [{ k: 'cone', n: '断戟', range: 180, half: .85, wind: 1.2, dmg: 2220, cd: 10, first: 6 }],
   m7: [{ k: 'armor', n: '铁甲', cd: 38, first: 14, t: 20, dr: .1, load: 2.5, stun: 5, vuln: 1.3, vt: 8, enr: .15, balls: [[-.78, .4], [.78, .4]] },      // 披上铁甲 20 秒只挨一成：场边两架弩车，站上去 2.5 秒射一箭——铁甲碎了，晕 5 秒、8 秒里多挨三成。没射穿它更凶一成五
-    { k: 'duel', n: '斩将', cd: 44, first: 26, t: 10, r: 115, dk: .5, win: 1.25, guards: ['tq_qinwei', 2] }] };                 // 把一个人（不点坦克）拉进圈里单挑 10 秒：圈外的人进不去，它这时伤害减半；两个亲卫冲出来——坦克接住。圈里的人死了它更凶两成五
+    { k: 'duel', n: '斩将', cd: 44, first: 26, t: 10, r: 115, dk: .78, win: 1.25, guards: ['tq_qinwei', 2] }] };                 // 把一个人（不点坦克）拉进圈里单挑 10 秒：圈外的人进不去，它这时伤害减半；两个亲卫冲出来——坦克接住。圈里的人死了它更凶两成五
 // —— 七号：蚩尤（兵主） ——
-MOB.tq_chiyou = { n: '兵主 · 蚩尤', boss: 1, raid: 1, art: ['dyb', 'chiyou', 1.5], hp: 680000, dmg: 900, iv: 1.9, spd: 105, r: 40, enrage: 282,
-  m7: [{ k: 'stance', t: 22, list: ['spear', 'axe', 'yue'], spear: { iv: 3.2, len: 460, w: 56, warn: 1, dmg: 1500 }, axe: { iv: 3.6, r: 220, half: 1.45, warn: 1.1, dmg: 1450 }, yue: { iv: 6, r: 520, pct: .42 } },      // 五兵：矛（刺穿坦克身后一条线）、斧（劈前面大半圈）、钺（斩血最少的那个人四成二），22 秒换一种
-    { k: 'fog', n: '大雾', cd: 55, first: 28, t: 18, r: 150, spd: 60, pct: .06 }] };                                         // 满场大雾 18 秒：指南车绕着场子走，只有车边 150 码亮——在亮光外每秒掉 6%
+MOB.tq_chiyou = { n: '兵主 · 蚩尤', boss: 1, raid: 1, art: ['dyb', 'chiyou', 1.5], hp: 680000, dmg: 1550, iv: 1.9, spd: 105, r: 40, enrage: 282,
+  m7: [{ k: 'stance', t: 22, list: ['spear', 'axe', 'yue'], spear: { iv: 3.2, len: 460, w: 56, warn: 1, dmg: 2190 }, axe: { iv: 3.6, r: 220, half: 1.45, warn: 1.1, dmg: 2100 }, yue: { iv: 6, r: 520, pct: .42 } },      // 五兵：矛（刺穿坦克身后一条线）、斧（劈前面大半圈）、钺（斩血最少的那个人四成二），22 秒换一种
+    { k: 'fog', n: '大雾', cd: 55, first: 28, t: 18, r: 150, spd: 60, pct: .102 }] };                                         // 满场大雾 18 秒：指南车绕着场子走，只有车边 150 码亮——在亮光外每秒掉 6%
 // —— 八号：共工（最后一战）：phase 写三个阶段，ph 写一招在哪几个阶段用 ——
-MOB.tq_gonggong = { n: '怒触 · 共工', boss: 1, raid: 1, art: ['dyb', 'gonggong', 1.75], hp: 760000, dmg: 960, iv: 1.9, spd: 100, r: 46, enrage: 420,
-  abil: [{ k: 'cone', n: '怒首', range: 210, half: .85, wind: 1.3, dmg: 1350, cd: 11, first: 6 }],
-  m7: [{ k: 'phase', at: [.7, .4], n: ['怒潮', '天倾'], cast: 3, pct: .12 },                                               // 七成、四成血：仰天长啸 3 秒（全团掉一成二），换下一阶段
-    { k: 'ram', n: '触柱', cd: 24, first: 12, warn: 3.6, w: 90, dmg: 1600, tank: .5, tilt: 22, pillars: [[-.55, -.55], [.55, -.55], [.55, .55], [-.55, .55]] },      // 低头冲一根残柱：副坦站到柱子前面接住（挨五成）；没接住柱子断了，天往西北倾一截
-    { k: 'tilt', dir: -2.36, water: 100, pct: .08 },                                                                       // 天倾：断一根柱子，所有人每秒往西北滑 22 码；西北边 100 码是洪水，每秒掉 8%
-    { k: 'tether', n: '水锁', ph: [2, 3], cd: 26, first: 6, t: 6.5, near: 90, far: 320, pct: .5, stun: 1.5, pairs: 1, more: .3 },      // 二阶段起：鲲鹏的羽缚换成水链
-    { k: 'lanes', n: '天裂', ph: [2, 3], cd: 22, first: 12, warn: 2.4, cnt: 5, w: 70, dmg: 1400, stun: .8 },                    // 二阶段起：天裂开，断柱的影子砸下来（犀渠的撼林）
+MOB.tq_gonggong = { n: '怒触 · 共工', boss: 1, raid: 1, art: ['dyb', 'gonggong', 1.75], hp: 760000, dmg: 1740, iv: 1.9, spd: 100, r: 46, enrage: 420,
+  abil: [{ k: 'cone', n: '怒首', range: 210, half: .85, wind: 1.3, dmg: 2260, cd: 11, first: 6 }],
+  m7: [{ k: 'phase', at: [.7, .4], n: ['怒潮', '天倾'], cast: 3, pct: .31 },                                               // 七成、四成血：仰天长啸 3 秒（全团掉一成二），换下一阶段
+    { k: 'ram', n: '触柱', cd: 24, first: 12, warn: 3.6, w: 90, dmg: 1600, tank: .595, tilt: 22, pillars: [[-.55, -.55], [.55, -.55], [.55, .55], [-.55, .55]] },      // 低头冲一根残柱：副坦站到柱子前面接住（挨五成）；没接住柱子断了，天往西北倾一截
+    { k: 'tilt', dir: -2.36, water: 100, pct: .118 },                                                                       // 天倾：断一根柱子，所有人每秒往西北滑 22 码；西北边 100 码是洪水，每秒掉 8%
+    { k: 'tether', n: '水锁', ph: [2, 3], cd: 26, first: 6, t: 6.5, near: 90, far: 320, pct: .665, stun: 1.5, pairs: 1, more: .3 },      // 二阶段起：鲲鹏的羽缚换成水链
+    { k: 'lanes', n: '天裂', ph: [2, 3], cd: 22, first: 12, warn: 2.4, cnt: 5, w: 70, dmg: 1980, stun: .8 },                    // 二阶段起：天裂开，断柱的影子砸下来（犀渠的撼林）
     { k: 'collapse', n: '倾覆', at: [.3], warn: 5, r0: 110, pct: .7, stun: 2 },                                             // 三成血：再塌一块进洪水（鲲鹏的坠海）
-    { k: 'ramp', n: '洪荒', ph: [3], iv: 5, pct: .02, grow: .004 }] };                                                     // 三阶段：每 5 秒全团掉血，一次比一次疼（2%、2.4%、2.8%……）
+    { k: 'ramp', n: '洪荒', ph: [3], iv: 5, pct: .098, grow: .011 }] };                                                     // 三阶段：每 5 秒全团掉血，一次比一次疼（2%、2.4%、2.8%……）
 /* 副本。gearIl：团本里电脑队友的装备按你的平均装等算（43 = 一身满级蓝装，跟原来的电脑一样强）；need：进门的条件（打倒过哪个首领，或者平均装等到多少） */
 DUNGEON.tianqing = { n: '天倾墟', lv: 40, min: 40, size: 10, raid: 1, map: 'tianqing', m7: 1, gearIl: 43, need: { dg: 'youdu', il: 45 }, stages: [
   { n: '坠柱林', boss: 'tq_xiqu', mobs: [['tq_xiqu']] }, { n: '坠柱林', boss: 'tq_kunpeng', mobs: [['tq_kunpeng']] },
@@ -2593,6 +2593,15 @@ function mobCastDone(G, e, c) {
   else if (c.id === 'line') { const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
   else if (c.id === 'cast') {
     if (a.eff === 'bolt') { const t = G.byId[c.tid]; if (t && t.alive) addProj(G, e, t, 'vbolt', 560, { dmg: a.dmg * e.pow * e.dmgK }) }
+    else if (G.raid && a.eff === 'raidShock') {
+      G.st.shock++; if (c.khMine) G.st.miss++;
+      ev(G, { k:'shock', u:e.id });
+      for(const p of G.party) if(p.alive && !(p.swal>0)){
+        raidHit(G,e,p,a.pct);
+        if(G.state!=='play')return;
+      }
+      khAftershock(G,e,a.n+'未打断',a.wave);
+    }
     else if (a.eff === 'shock') { G.st.shock++; if (G.intr && !G.intr.done && G.intr.who === 'player') G.st.miss++; ev(G, { k: 'shock', u: e.id }); for (const p of G.party) if (p.alive) dealDmg(G, e, p, p.hpMax * a.pct * e.dmgK, { raw: 1 }); e.stacks++; e.dmgK *= 1.08 }
     else if (a.eff === 'heal') { let low = null, lv = 1; for (const m of G.units) if (m.team === 1 && m.alive && m.hp / m.hpMax < lv) { lv = m.hp / m.hpMax; low = m } if (low) { const v = Math.min(low.hpMax - low.hp, Math.round(low.hpMax * a.pct)); low.hp += v; ev(G, { k: 'mheal', t: low.id, v }) } }
   } else if (c.id === 'summon') spawnAdds(G, e, a);
@@ -3319,7 +3328,17 @@ function tickG(G) {
       else if (z.kh === 'spread') khCall(G, 'spread', '站在原地吃到余震，先散开', -1);
       else if (z.kh === 'lanes' && G.khDuty.lanes) { G.khDuty.lanes = 0; khCall(G, 'lanes', '没躲过' + z.n + '，下次向侧面走', -1) }
     }
+    // 团伤跟随真实场地，和只面向存活玩家的点名提示分开处理。
+    const waveKey=z.khWave||z.kh;
+    let impact=false;
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
+      if (waveKey && !impact && src?.kind==='boss' && !(u.swal>0)) {
+        impact=true;
+        if (waveKey==='cloud' && src.mob==='t_fei') khAftershock(G,src,'疫云扩散',.39);
+        if (waveKey==='spread' && src.mob==='t_taowu') khAftershock(G,src,'凶顽余震',.67);
+        if (waveKey==='lanes' && src.mob==='tq_xiqu') khAftershock(G,src,'落木震地',.61);
+        if (waveKey==='lanes' && src.mob==='tq_gonggong') khAftershock(G,src,'天裂余波',.44);
+      }
       // 坠星：吃一个留「灼伤」30 秒，带着灼伤再吃一个伤害翻倍——失误一次能救回来，连着失误就倒
       const bn = z.star ? hasBuff(u, 'burn') : null, k = (bn ? 1 + bn.n : 1) * dgAvK(G, u, z);      /* 前四个五人本：站在范围里的人挨得更重（24_cost.js） */
       dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1 }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
@@ -3580,7 +3599,7 @@ function mech3Tick(G, dt) {
     R.spread = null; const ps = liveP(G); let bad = 0; for (const u of ps) { let n = 0; for (const v of ps) if (v !== u && len2(v.x - u.x, v.y - u.y) <= S.r) n++; if (n) bad++; raidHit(G, src, u, S.self + S.pct * n) } ev(G, { k: 'spreadBoom', u: S.s, bad }) } }
   const Q = R.quake; if (Q) { const src = G.byId[Q.s]; if (!src || !src.alive || G.state !== 'play') R.quake = null; else if ((Q.acc += dt) >= 1) { Q.acc -= 1; Q.left--; src.act = 'spin'; src.actT = 0; src.actId = 'quake3'; ev(G, { k: 'quakeHit', u: Q.s }); for (const p of liveP(G)) raidHit(G, src, p, Q.pct); if (Q.left <= 0) R.quake = null } }
   if (R.splits.length) { const m0 = R.splits[0]; if ((m0.t -= dt) <= 0) {      // 噬义：两个圈一起结算
-    const src = G.byId[m0.s]; for (const m of R.splits) { const u = G.byId[m.id]; if (!u || !u.alive || !src) continue; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= m.r); ev(G, { k: 'splitBoom', u: u.id, n: ins.length, need: m.need, x: u.x, y: u.y, r: m.r }); for (const p of ins) raidHit(G, src, p, Math.min(m.cap, m.tot / ins.length) * src.dmgK) }
+    const src = G.byId[m0.s]; for (const m of R.splits) { const u = G.byId[m.id]; if (!u || !u.alive || !src) continue; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= m.r); ev(G, { k: 'splitBoom', u: u.id, n: ins.length, need: m.need, x: u.x, y: u.y, r: m.r }); if(ins.length<m.need) khAftershock(G,src,'噬义分摊不足',.235); for (const p of ins) raidHit(G, src, p, Math.min(m.cap, m.tot / ins.length) * src.dmgK) }
     R.splits = []; R.splitG = {} } else for (const m of R.splits) m.t = m0.t }
   for (let i = R.gales.length - 1; i >= 0; i--) {      // 风旋：先停在墙边亮路线，然后一直刮过去
     const w = R.gales[i], src = G.byId[w.s]; w.px = w.x; w.py = w.y; if (!src || !src.alive) { R.gales.splice(i, 1); continue }
@@ -3593,7 +3612,7 @@ function mech3Tick(G, dt) {
     else { E.t -= dt; E.acc += dt; if (E.acc >= E.gap) { E.acc -= E.gap; ev(G, { k: 'songHit', u: E.s }); for (const p of liveP(G)) raidHit(G, src, p, E.raid) }
       if (E.t <= 0 || u.habs <= 0) { const left = u.habs; u.habs = 0; R.eat = null; ev(G, { k: 'eatEnd', t: u.id, left: Math.round(left / u.hpMax * 100) }); if (left > 0) dealDmg(G, src, u, left, { raw: 1 }) } } }
   const Ga = R.gather; if (Ga) { const u = G.byId[Ga.id], src = G.byId[Ga.s]; if (!u || !u.alive || !src || !src.alive) R.gather = null; else if ((Ga.t -= dt) <= 0) {      // 坍缩：圈里的人平分
-    R.gather = null; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= Ga.r); ev(G, { k: 'gatherBoom', u: u.id, n: ins.length, x: u.x, y: u.y, r: Ga.r }); for (const p of ins) raidHit(G, src, p, Math.min(Ga.cap, Ga.tot / ins.length) * src.dmgK) } }
+    R.gather = null; const ins = liveP(G).filter(p => len2(p.x - u.x, p.y - u.y) <= Ga.r); ev(G, { k: 'gatherBoom', u: u.id, n: ins.length, x: u.x, y: u.y, r: Ga.r }); if(ins.length<7) khAftershock(G,src,'坍缩不足七人',.378); for (const p of ins) raidHit(G, src, p, Math.min(Ga.cap, Ga.tot / ins.length) * src.dmgK) } }
   const Da = R.dance; if (Da) { const src = G.byId[Da.s]; if (!src || !src.alive) R.dance = null; else if ((Da.w -= dt) <= 0) {      // 乱舞：一拍——不在安全那块的都挨
     let n = 0; for (const p of liveP(G)) if (!danceIn(Da, p.x, p.y)) { n++; ev(G, { k: 'danceHit', t: p.id }); raidHit(G, src, p, Da.pct) } src.act = 'spin'; src.actT = 0; ev(G, { k: 'danceBeat', u: Da.s, i: Da.beat, n, x: Da.x, y: Da.y, q: Da.q });
     if (++Da.beat > Da.beats) R.dance = null; else { Da.q = (Da.q + Da.dir + 4) % 4; Da.w = Da.wd = Da.gap } } }
@@ -3683,7 +3702,7 @@ function mech3Duty(G, u) {
   return 0;
 }
 /* 疫气（蜚）：驱散后那人脚下冒一圈疫云，过一会儿炸——走开；没驱散到点传给离他最近的两个人 */
-function plagueBurst(G, u, b) { const e = G.byId[b.fei], a = b.a; if (!e || !e.alive) return; addZone(G, { kind: 'circle', x: u.x, y: u.y, r: a.r, t: a.delay, dmg: a.bdmg * e.pow * e.dmgK, s: e.id, n: '疫云', kh: G.player === u ? 'cloud' : '' }); ev(G, { k: 'plagueBurst', t: u.id, x: u.x, y: u.y, r: a.r }) }
+function plagueBurst(G, u, b) { const e = G.byId[b.fei], a = b.a; if (!e || !e.alive) return; addZone(G, { kind: 'circle', x: u.x, y: u.y, r: a.r, t: a.delay, dmg: a.bdmg * e.pow * e.dmgK, s: e.id, n: '疫云', khWave:'cloud', kh: G.player === u ? 'cloud' : '' }); ev(G, { k: 'plagueBurst', t: u.id, x: u.x, y: u.y, r: a.r }) }
 function plagueSpread(G, u, b) {
   const e = G.byId[b.fei]; if (!e || !e.alive) return; const near = G.party.filter(p => p !== u && p.alive && !(p.swal > 0) && !hasBuff(p, 'dot')).sort((p, q) => dist(p, u) - dist(q, u)).slice(0, 2);
   for (const p of near) addBuff(p, 'dot', b.a.t, { pct: b.pct, acc: 0, fei: b.fei, a: b.a }); ev(G, { k: 'plagueSpread', t: u.id, ids: near.map(p => p.id) });
@@ -5898,14 +5917,14 @@ function ydCastDone(G, e, c) {
   switch (c.id) {
     case 'twin': { Y.twin = null; const t = G.byId[c.tid]; if (!t || !t.alive) return; e.act = 'atk'; e.actT = 0; e.actId = 'twin';
       const ins = liveP(G).filter(p => len2(p.x - t.x, p.y - t.y) <= a.r + p.r), amt = a.dmg * e.pow * e.dmgK / Math.max(1, ins.length), tk = ins.filter(p => isTank(G, p)).length;
-      ev(G, { k: 'ydTwinHit', u: e.id, t: t.id, n: ins.length, tk, x: t.x, y: t.y, r: a.r }); for (const p of ins) dealDmg(G, e, p, amt, { raw: 1, phys: 1 }); return }
+      if(tk<2) khAftershock(G,e,'双首齐啄漏接',.43); ev(G, { k: 'ydTwinHit', u: e.id, t: t.id, n: ins.length, tk, x: t.x, y: t.y, r: a.r }); for (const p of ins) dealDmg(G, e, p, amt, { raw: 1, phys: 1 }); return }
     case 'shelter': { const S = Y.shel; Y.shel = null; if (!S) return; e.act = 'spin'; e.actT = 0; e.actId = 'shelter'; const safe = {};
       for (const f of S.fs) { const ins = liveP(G).filter(p => len2(p.x - f.x, p.y - f.y) <= S.r + p.r).sort((p, q) => len2(p.x - f.x, p.y - f.y) - len2(q.x - f.x, q.y - f.y)); for (let i = 0; i < Math.min(S.cap, ins.length); i++) safe[ins[i].id] = 1 }
-      const hit = liveP(G).filter(p => !safe[p.id]); ev(G, { k: 'ydShelterBoom', u: e.id, me: safe[G.player.id] ? 1 : 0, n: hit.length }); for (const p of hit) { ev(G, { k: 'ydBurn', t: p.id }); raidHit(G, e, p, S.pct) } return }
+      const hit = liveP(G).filter(p => !safe[p.id]); if(hit.length) khAftershock(G,e,'焚风穿透羽阵',hit.length>=2?.69:.46); ev(G, { k: 'ydShelterBoom', u: e.id, me: safe[G.player.id] ? 1 : 0, n: hit.length }); for (const p of hit) { ev(G, { k: 'ydBurn', t: p.id }); raidHit(G, e, p, S.pct) } return }
     case 'flap': { Y.flap = null; e.act = 'spin'; e.actT = 0; e.actId = 'flap'; ev(G, { k: 'ydFlapGo', u: e.id }); for (const p of liveP(G)) ydPush(G, e, p, a.push, a.wall * e.dmgK, a.stun); return }
     case 'gaze': { Y.gaze = null; e.act = 'spin'; e.actT = 0; e.actId = 'gaze'; let n = 0;
       for (const p of liveP(G)) if (Math.abs(angDiff(p.face, datan2(e.y - p.y, e.x - p.x))) < a.half) { n++; ev(G, { k: 'ydGazeHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK) }
-      ev(G, { k: 'ydGazeEnd', u: e.id, n }); return }
+      if(n>=3) khAftershock(G,e,'四目定住多人',.54); ev(G, { k: 'ydGazeEnd', u: e.id, n }); return }
     case 'scream': { Y.scream = null; e.act = 'raise'; e.actT = 0; e.actId = 'scream'; let n = 0;
       for (const p of liveP(G)) if (p.cast) { n++; ev(G, { k: 'ydScreamHit', t: p.id }); cancelCast(G, p); p.stun = Math.max(p.stun, a.stun); raidHit(G, e, p, a.pct * e.dmgK) }
       ev(G, { k: 'ydScreamEnd', u: e.id, n }); return }
@@ -5919,7 +5938,7 @@ function ydCastDone(G, e, c) {
 function broodAI(G, e, dt) {
   if (e.stun > 0) return; const b = G.byId[e.sumBy]; if (!b || !b.alive) { kill(G, e, null); return }
   const dx = b.x - e.x, dy = b.y - e.y, d = len2(dx, dy) || 1; e.face = datan2(dy, dx);
-  if (d <= b.r + e.r + 10) { const a = e.broodA; kill(G, e, null); b.hp = Math.min(b.hpMax, b.hp + b.hpMax * a.eat); b.dmgK *= 1 + a.buff; b.ydEat = (b.ydEat || 0) + 1; b.act = 'atk'; b.actT = 0; b.actId = 'eat'; ev(G, { k: 'ydEat', u: b.id, n: b.ydEat, x: e.x, y: e.y }); return }
+  if (d <= b.r + e.r + 10) { const a = e.broodA; kill(G, e, null); b.hp = Math.min(b.hpMax, b.hp + b.hpMax * a.eat); b.dmgK *= 1 + a.buff; b.ydEat = (b.ydEat || 0) + 1; khAftershock(G,b,'小鼍回巢',.53); b.act = 'atk'; b.actT = 0; b.actId = 'eat'; ev(G, { k: 'ydEat', u: b.id, n: b.ydEat, x: e.x, y: e.y }); return }
   if (!hasBuff(e, 'root')) { e.mx = dx / d; e.my = dy / d }
 }
 /* 泉眼冒在哪：场地里离它、离别的泉眼都远一点 */
@@ -5949,7 +5968,7 @@ function ydTick(G, dt) {
     else if ((S.t -= dt) <= 0) { Y.sludge = null; const an = datan2(S.y - src.y, S.x - src.x), L = boxReach(fightBox(G), src.x, src.y, an, 8), c = dcos(an), s = dsin(an);
       const ins = liveP(G).filter(p => { const dx = p.x - src.x, dy = p.y - src.y, al = dx * c + dy * s; return al >= 0 && al <= L + p.r && Math.abs(-dx * s + dy * c) <= S.w / 2 + p.r });
       src.act = 'shoot'; src.actT = 0; src.actId = 'sludge'; src.face = an; ev(G, { k: 'ydSludgeBoom', u: src.id, me: ins.includes(G.player) ? 1 : 0, n: ins.length, need: S.need, x: src.x, y: src.y, a: an, len: L, w: S.w });
-      for (const p of ins) raidHit(G, src, p, Math.min(S.cap, S.tot / ins.length) * src.dmgK) } }
+      if(ins.length<S.need) khAftershock(G,src,'喷泥分摊不足',.41); for (const p of ins) raidHit(G, src, p, Math.min(S.cap, S.tot / ins.length) * src.dmgK) } }
   // 鼍鼓：一下一下敲
   const D = Y.drum; if (D) { const src = G.byId[D.s]; if (!src || !src.alive) Y.drum = null; else if ((D.acc -= dt) <= 0) { D.acc = 1; D.left--; src.act = 'atk'; src.actT = 0; src.actId = 'drum'; ev(G, { k: 'ydBeat', u: src.id, x: src.x, y: src.y }); for (const p of liveP(G)) raidHit(G, src, p, D.pct * src.dmgK); if (D.left <= 0) Y.drum = null } }
   // 焚风：开始时给电脑分好去哪根羽毛；倒数
@@ -6045,15 +6064,15 @@ const KH_DUTIES = {
   t_tuo: ['把鼍拖出泥潭，别让它回血', '喷泥进线分摊，鼍鼓留群疗', '听到鼍鼓就转火小鼍，别让它爬回去'],
   t_qiongqi: ['稳住朝向，腾空后接住小怪', '噬义分两组，分摊后抬血', '噬义分两组，腾空后转火小怪'],
   t_lei: ['双首齐啄靠拢副坦，焚风找羽毛', '双首齐啄保双坦，焚风躲进羽圈', '让开双坦，焚风找最近的羽圈'],
-  t_hundun: ['噬心留减伤，乱舞跟安全区转', '噬心集中治疗主坦，坍缩再群疗', '坍缩靠拢分摊，乱舞跟安全区转'],
+  t_hundun: ['噬心留减伤，乱舞跟安全区转', '噬心集中治疗主坦，坍缩再群疗', '坍缩至少七人分摊，乱舞跟安全区转'],
   t_yong: ['背对人群拉怪，四目时自己也要背身', '自号前停读条，焦渴踩泉水', '四目背身，自号停读条，焦渴找泉水'],
   t_taotie: ['吞噬往外跑，吞坦和碎骨要换坦', '吞坦提前保护，留意疫潮和喷泥', '吞噬往外跑，喷泥进线分摊'],
-  tq_xiqu: ['抵角让副坦接，撼林躲树影', '抵角保接冲的坦克，躲开树影', '抵角别站最远，躲开冲锋路线'],
-  tq_kunpeng: ['把鲲鹏带回岸上，留出连线空间', '连线先走位，断线后补血', '金线靠近，青线远离，别踩塌岸'],
+  tq_xiqu: ['抵角让副坦接，撼林躲树影，命中会伤全团', '抵角保接冲的坦克，躲开树影', '抵角别站最远，躲开冲锋路线'],
+  tq_kunpeng: ['把鲲鹏带回岸上，留出连线空间', '连线先走位，断线后补血', '金线靠近，青线远离，留打断给覆海长鸣'],
   tq_xiangliu: ['稳住本体，避开蛇首正面', '齐啸前抬血，照顾封颈的人', '先斩蛇首，断颈点你就去封'],
   tq_chen: ['拉住沉祝，和腥祝分开', '照看两坦，逆潮避开直线', '先潮祝，再腥祝，最后沉祝'],
-  tq_zhurong: ['站到熔核后方，引炎吐烧掉它', '焚心先救点名，抬到八成血', '离开炎吐正面，焚心时分散'],
-  tq_ge: ['斩将时拉住亲卫，别进决斗圈', '斩将优先保住决斗的人', '铁甲去弩车，斩将别闯进别人的圈'],
+  tq_zhurong: ['站到熔核后方，引炎吐烧掉它', '焚心先救点名，抬到八成血', '躲炎吐，焚心分散，留打断给焚天'],
+  tq_ge: ['斩将时拉住亲卫，别进决斗圈', '斩将优先保住决斗的人', '铁甲十秒内去弩车破甲，别闯决斗圈'],
   tq_chiyou: ['雾里沿亮圈前缘拉怪，别朝向人群', '跟着指南车走，照顾掉队的人', '躲开斧矛，大雾跟着指南车走'],
   tq_gonggong: ['触柱看分工，轮到你就站进金圈', '触柱保接撞的坦克，天倾往高处走', '让开触柱路线，天倾往高处走']
 };
@@ -6108,6 +6127,7 @@ function khRaidActive(G) {
 }
 function khDutyTick(G) {
   const D = G.khDuty, P = G.player;
+  if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
   if (!P.alive) khRaidActive(G);
   else if (P.swal > 0 || P.stun > 0 || P.kb || (P.cast && !P.cast.khBasic) || P.dash) D.last += TICK;
   if (G.t - D.last >= 18) {
@@ -6179,7 +6199,7 @@ function khDutyEvent(G, o) {
       else if (heal) khCall(G, 'drum', '鼍鼓连震三次，准备群疗');
       break;
     case 'ydSludge':
-      if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '站到喷泥直线上，一起分摊');
+      if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '喷泥至少五人，站进直线分摊');
       break;
     case 'ydSludgeBoom':
       if (!tk && !o.me) khCall(G, 'sludge', '喷泥漏分摊，要站进直线', -1);
@@ -6193,7 +6213,7 @@ function khDutyEvent(G, o) {
     case 'splitBoom':
       if (D.split === o.u) {
         D.split = 0;
-        if (len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'split', '没进分摊圈，留意点名', -1);
+        if (len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'split', '噬义要分两组，每圈至少四人', -1);
         else if (o.n >= o.need) khCall(G, 'split', '噬义分摊到位', 1);
       }
       break;
@@ -6204,7 +6224,7 @@ function khDutyEvent(G, o) {
       break;
     case 'ydShelter': {
       const S = G.yd.shel, f = S.fs.reduce((a, b) => dist(P, a) < dist(P, b) ? a : b);
-      khCall(G, 'shelter', '焚风，去' + khDir(P, f) + '侧最近的羽圈，每圈四人'); break;
+      khCall(G, 'shelter', '焚风，去' + khDir(P, f) + '侧羽圈，最多四人，漏人伤全团'); break;
     }
     case 'ydShelterBoom': khCall(G, 'shelter', o.me ? '已躲过焚风' : '没躲过焚风，羽圈最多四人', o.me ? 1 : -1); break;
     case 'eat': if (heal) { D.heart = o.t; D.mended = 0; khCall(G, 'heart', '噬心，全力治疗' + G.byId[o.t].name + '破盾') } break;
@@ -6215,11 +6235,11 @@ function khDutyEvent(G, o) {
         else if (D.mended) khCall(G, 'heart', '噬心已破，补全团血量', 1);
       }
       break;
-    case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到人群中站稳' : '进' + G.byId[o.t].name + '的圈分摊坍缩'); break;
+    case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到人群中站稳' : '进' + G.byId[o.t].name + '的圈，至少七人分摊'); break;
     case 'gatherBoom': if (!tk && len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'gather', '坍缩没进圈，分摊少一人', -1); break;
     case 'dance': D.dance = 1; khCall(G, 'dance', '乱舞，跟着安全区转'); break;
     case 'danceHit': if (o.t === P.id && D.dance) { D.dance = 0; khCall(G, 'dance', '踩到乱舞，跟紧下一块安全区', -1) } break;
-    case 'ydGaze': D.gaze = 1; khCall(G, 'gaze', '四目，背对首领，暂时停手'); break;
+    case 'ydGaze': D.gaze = 1; khCall(G, 'gaze', '四目快背身，三人中招全团受击'); break;
     case 'ydGazeHit': if (o.t === P.id) { D.gaze = 0; khCall(G, 'gaze', '被四目定住，下次提前背身', -1) } break;
     case 'ydGazeEnd': if (D.gaze) { D.gaze = 0; khCall(G, 'gaze', '躲过四目，可以回头了', 1) } break;
     case 'ydScreamHit': if (o.t === P.id) khCall(G, 'scream', '自号打断了你，读完前要停手', -1); break;
@@ -6266,14 +6286,14 @@ function khDutyEvent(G, o) {
       }
       break;
     case 'm7armor':
-      if (dps && !(G.m7.duel && G.m7.duel.id === P.id)) { D.ball = G.t + 10; khCall(G, 'ball', '十秒内到任一弩车站满2.5秒破甲') }
+      if (dps && !(G.m7.duel && G.m7.duel.id === P.id)) { D.ball = G.t + 10 + 1e-6; khCall(G, 'ball', '十秒内到任一弩车站满2.5秒破甲') }
       break;
     case 'm7duel':
       if (o.t === P.id) { D.ball = 0; khCall(G, 'duel', '斩将点你，留在圈内自保') }
       else if (heal) khCall(G, 'duel', '斩将，保住' + G.byId[o.t].name);
       break;
     case 'm7ballista': if (D.ball) { D.ball = 0; khCall(G, 'ball', '铁甲已破，集中爆发', 1) } break;
-    case 'm7fog': D.fog = 1; khCall(G, 'fog', '跟指南车走，别掉出亮圈'); break;
+    case 'm7fog': D.fog = 1; khCall(G, 'fog', '六秒内进亮圈，跟紧指南车'); break;
     case 'm7fogEnd': if (D.fog) { D.fog = 0; khCall(G, 'fog', '雾散了，已跟上指南车', 1) } break;
     case 'm7ram':
       D.ram = o.c === P.id;
@@ -6284,6 +6304,28 @@ function khDutyEvent(G, o) {
     case 'm7ramBlock': if (D.ram && o.t === P.id) khCall(G, 'ram', '已挡住触柱，回到首领身边', 1); D.ram = false; break;
     case 'm7ramBreak': if (D.ram) khCall(G, 'ram', '没挡住触柱，远离洪水', -1); D.ram = false; break;
   }
+}
+
+/* 部分首领招式有后续团伤。只依据真实的命中/场地状态，不读取玩家评分。
+   每个首领同一轮只结算一次，队伍能用群疗和减伤缓冲；首领倒下或重开即清空。 */
+function khAftershock(g, boss, reason, pct, beats=3) {
+  const d=g.khDuty;
+  if(!g.raid||!d||boss?.id!==d.id||!boss.alive||!boss.combat||boss.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
+  d.wave={reason,pct:pct/beats,beats,at:g.t+2.6};
+  d.waveCd=g.t+6.5;
+  ev(g,{k:'khShockWarning',u:boss.id,reason,beats});
+}
+function khAftershockTick(g,d) {
+  const w=d.wave, boss=g.byId[d.id];
+  if(!boss?.alive || !boss.combat || boss.reset || g.state!=='play') { d.wave=null; return }
+  if(g.t<w.at)return;
+  w.beats--; w.at+=.85;
+  ev(g,{k:'khShockHit',u:boss.id,reason:w.reason,left:w.beats});
+  for(const p of g.party) if(p.alive && !(p.swal>0)){
+    raidHit(g,boss,p,w.pct);
+    if(g.state!=='play')break;
+  }
+  if(!w.beats)d.wave=null;
 }
 
 /* ================= 犯错的代价：前四个五人本（帮手「乙」，2026-12-15） =================
@@ -6894,7 +6936,7 @@ function m7Fire(G, e, a) {
         // 保持原条数、预警时间和伤害，把首道落木的预警对准玩家当前站位。
         const mine = G.khDuty && e.kind === 'boss' && G.player.alive, x = cx + dcos(an) * R0, y = cy + dsin(an) * R0;
         const pin = mine && !i, angle = pin ? datan2(G.player.y - y, G.player.x - x) : dir;
-        addZone(G, { kind: 'line', x, y, a: angle, len: pin ? Math.max(R0 * 1.25, len2(G.player.x - x, G.player.y - y) + 45) : R0 * 1.25, w: a.w, t: a.warn, dmg: a.dmg * e.pow * m7K(e), stun: a.stun || 0, s: e.id, n: a.n, m7: 1, kh: mine ? 'lanes' : '' }) }
+        addZone(G, { kind: 'line', x, y, a: angle, len: pin ? Math.max(R0 * 1.25, len2(G.player.x - x, G.player.y - y) + 45) : R0 * 1.25, w: a.w, t: a.warn, dmg: a.dmg * e.pow * m7K(e), stun: a.stun || 0, s: e.id, n: a.n, m7: 1, khWave: 'lanes', kh: mine ? 'lanes' : '' }) }
       e.bc = { id: 'm7lanes', n: a.n, t: 0, dur: .9, intr: 0, hard: 1 }; go('cast', 'm7lanes'); ev(G, { k: 'm7lanes', u: e.id, n: a.n, boss: e.kind === 'boss' ? 1 : 0 }); return true;
     }
     case 'pyre': {      // 熔核：场地里冒出几个熔核（离正中 140 码以外、彼此隔开、别贴着首领）
@@ -6931,7 +6973,10 @@ function m7Fire(G, e, a) {
     case 'ram': {       // 触柱：挑一根还立着的残柱冲过去（先画出路线）；副坦去柱子前面接
       if (m7Big(M)) return false; const L = M.pillars.filter(q => q.alive); if (!L.length) return false; const P = L[Math.floor(G.rnd() * L.length)], dx = P.x - e.x, dy = P.y - e.y, d = len2(dx, dy) || 1;
       let c = null, cd = 1e9; if (G.tanks) for (const q of G.tanks) if (q.alive && q.id !== e.target) { const dd = dist(q, P); if (dd < cd) { cd = dd; c = q } }
-      const warn = c === G.player ? Math.max(a.warn, (cd - 100) / c.spd + .75) : a.warn;
+      // 逆流和横流会拖慢拦柱。按位移方向计算净速度，顺流不缩短基础预警。
+      const flow=M.tilt||0, along=c && cd>0 && flow ? flow*((P.x-c.x)*dcos(M.tiltDir)+(P.y-c.y)*dsin(M.tiltDir))/cd : 0;
+      const speed=c ? Math.max(50,Math.sqrt(Math.max(1,c.spd*c.spd-flow*flow+along*along))+Math.min(0,along)) : 1;
+      const warn = c ? Math.max(a.warn, (cd - 100) / speed + .75 + (flow>=66?.5:0)) : a.warn;
       M.ram = { s: e.id, p: M.pillars.indexOf(P), warn: warn, dur: warn, a, c: c ? c.id : 0, go: null }; e.face = datan2(dy, dx);
       addZone(G, { kind: 'line', x: e.x, y: e.y, a: e.face, len: Math.max(60, d - 70), w: a.w, t: warn, dmg: a.dmg * e.pow * m7K(e) * .5, s: e.id, n: a.n });
       e.bc = { id: 'm7ram', n: a.n, t: 0, dur: warn + .7, intr: 0, hard: 1 }; go('cast', 'm7ram'); ev(G, { k: 'm7ram', u: e.id, n: a.n, c: c ? c.id : 0, x: P.x, y: P.y, t: warn }); return true;
@@ -6980,6 +7025,7 @@ function m7SinkTick(G, dt) {
   const M = G.m7, S = M.sink; if (!S) return; const e = G.byId[S.s]; if (!e || !e.alive || e.reset) { M.sink = null; return }
   S.t -= dt; if (S.t > 0) return; M.sink = null; M.sea.push(S); let n = 0;
   for (const p of G.party) if (p.alive && m7InSec(S, p.x, p.y, 0)) { n++; ev(G, { k: 'm7hit', t: p.id, w: 'sea' }); p.stun = Math.max(p.stun, S.ab.stun); cancelCast(G, p); dealDmg(G, e, p, p.hpMax * S.ab.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return }
+  if(e.mob==='tq_kunpeng')khAftershock(G,e,n?'坠海掀起巨浪':'坠海余波',n?.87:.49);
   ev(G, { k: 'm7sunk', u: e.id, n, a: S.a });
 }
 /* 塌了的海里站不住：人和怪都推到最近的岸上（往正中退，或者往旁边那块挪，挑近的） */
@@ -7009,7 +7055,9 @@ function m7Passive(G, e, dt, inPh) {
       else if (w === 'axe') { e.face = ang; addZone(G, { kind: 'cone', x: e.x, y: e.y, r: c.r, a: ang, half: c.half, t: c.warn, dmg: c.dmg * e.pow * m7K(e), s: e.id, n: '斧', phys: 1, m7s: 1 }); e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7poke', u: e.id, w }) }
       else { let lo = null, lv = 2; for (const p of G.party) if (p.alive && !isTank(G, p) && !(p.swal > 0) && dist(p, e) < c.r && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; lo = p } if (lo) { e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7chop', u: e.id, t: lo.id }); dealDmg(G, e, lo, lo.hpMax * c.pct * m7K(e), { raw: 1 }) } } } }
   const ar = D.find(a => a.k === 'armor'); if (ar) { const A = m7Arena(G, e); if (A && !M.balls.length) for (const [fx, fy] of ar.balls) M.balls.push({ s: e.id, x: A.cx + fx * A.r, y: A.cy + fy * A.r, p: 0, by: 0 });
-    const R = e.m7arm; if (R) { R.t -= dt; if (R.t <= 0) { e.m7arm = null; e.m7k = 0; e.dmgK *= 1 + ar.enr; ev(G, { k: 'm7armorEnd', u: e.id }) } } }
+    const R = e.m7arm; if (R) { R.t -= dt;
+      if(!R.struck && R.dur-R.t>10+1e-6 && e.mob==='tq_ge') {R.struck=1;khAftershock(G,e,'铁甲十秒未破',.86)}
+      if (R.t <= 0) { e.m7arm = null; e.m7k = 0; e.dmgK *= 1 + ar.enr; ev(G, { k: 'm7armorEnd', u: e.id }) } } }
   const rm = D.find(a => a.k === 'ram'); if (rm && !M.pillars.length) { const A = m7Arena(G, e); if (A) for (const [fx, fy] of rm.pillars) M.pillars.push({ x: A.cx + fx * A.r, y: A.cy + fy * A.r, alive: 1 }); const tl = D.find(a => a.k === 'tilt'); M.tiltS = e.id; M.tiltDir = tl ? tl.dir : 0; M.tiltA = tl }
   const rp = D.find(a => a.k === 'ramp'); if (rp && inPh(rp)) { e.m7rp = (e.m7rp || 0) + dt; if (e.m7rp >= rp.iv) { e.m7rp -= rp.iv; const k = rp.pct + rp.grow * (e.m7rn = (e.m7rn || 0) + 1) - rp.grow; ev(G, { k: 'm7ramp', u: e.id, pct: Math.round(k * 1000) / 10 }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } }
 }
@@ -7032,18 +7080,22 @@ function m7Fire2(G, dt) {
   const D = M.duel; if (D) { const e = G.byId[D.s], t = G.byId[D.id]; D.t -= dt; if (!e || !e.alive || e.reset) M.duel = null;
     else if (D.t <= 0 || !t || !t.alive) { const lost = !t || !t.alive; e.dmgK = D.dk0 * (lost ? D.a.win : 1); M.duel = null; e.buffs = e.buffs.filter(b => b.id !== 'taunt'); ev(G, { k: 'm7duelEnd', u: e.id, t: D.id, lost: lost ? 1 : 0 }) } }
   const F = M.fog; if (F) { const e = G.byId[F.s]; if (!e || !e.alive || e.reset) M.fog = null; else { F.t -= dt; F.an += F.w * dt; F.x = F.cx + dcos(F.an) * F.rr; F.y = F.cy + dsin(F.an) * F.rr; F.acc += dt;
-      if (F.acc >= 1) { F.acc -= 1; for (const p of G.party) if (p.alive && !(p.swal > 0) && len2(p.x - F.x, p.y - F.y) > F.r) {
-        if (p === G.player && G.khDuty && G.khDuty.fog && F.a.t - F.t > 4) {
+      if (F.acc >= 1) { F.acc -= 1; let lost=0; for (const p of G.party) if (p.alive && !(p.swal > 0) && len2(p.x - F.x, p.y - F.y) > F.r) {
+        lost++; if (p === G.player && G.khDuty && G.khDuty.fog && F.a.t - F.t > 6 + 1e-6) {
           G.khDuty.fog = 0; khCall(G, 'fog', '掉出亮圈了，尽快追上指南车', -1);
         }
-        dealDmg(G, e, p, p.hpMax * F.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+        dealDmg(G, e, p, p.hpMax * F.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return }
+        if(lost && F.dur-F.t>6+1e-6) F.lag=(F.lag||0)+1; else F.lag=0;
+        if(F.lag===8 && !F.second) {F.second=1;khAftershock(G,e,'持续掉队八秒',.72)}
+        if(!F.struck && lost && F.dur-F.t>6+1e-6) {F.struck=1;khAftershock(G,e,'雾中有人掉队',.59)}
+      }
       if (F.t <= 0) { M.fog = null; ev(G, { k: 'm7fogEnd', u: e.id }) } } }
   const R = M.ram; if (R) { const e = G.byId[R.s]; if (!e || !e.alive || e.reset) M.ram = null;
     else if (R.go) { const g = R.go; g.t += dt; const f = Math.min(1, g.t / g.dur); e.x = lerp(g.x0, g.x1, f); e.y = lerp(g.y0, g.y1, f); clampB(G, e); if (f >= 1) { e.bc = null; e.act = ''; M.ram = null } }
     else { R.warn -= dt; const P = M.pillars[R.p]; e.face = datan2(P.y - e.y, P.x - e.x); if (R.warn <= 0) { const dx = P.x - e.x, dy = P.y - e.y, d = len2(dx, dy) || 1, gx = P.x - dx / d * 50, gy = P.y - dy / d * 50; let blk = null;
         for (const q of G.party) if (q.alive && isTank(G, q) && (q.id === R.c || q.id !== e.target) && len2(q.x - gx, q.y - gy) < 80) { blk = q; break }
         if (blk) { ev(G, { k: 'm7ramBlock', u: e.id, t: blk.id }); dealDmg(G, e, blk, blk.hpMax * R.a.tank * m7K(e), { raw: 1 }); if (G.state !== 'play') return; const k = Math.max(0, dist(e, blk) - e.r - blk.r - 4) / d; R.go = { t: 0, dur: .35, x0: e.x, y0: e.y, x1: e.x + dx * k, y1: e.y + dy * k } }
-        else { P.alive = 0; M.tilt += R.a.tilt; ev(G, { k: 'm7ramBreak', u: e.id, x: P.x, y: P.y, n: M.pillars.filter(q => q.alive).length }); R.go = { t: 0, dur: .4, x0: e.x, y0: e.y, x1: P.x - dx / d * (e.r + 10), y1: P.y - dy / d * (e.r + 10) } }
+        else { P.alive = 0; M.tilt += R.a.tilt; khAftershock(G,e,'天柱断裂',.65); ev(G, { k: 'm7ramBreak', u: e.id, x: P.x, y: P.y, n: M.pillars.filter(q => q.alive).length }); R.go = { t: 0, dur: .4, x0: e.x, y0: e.y, x1: P.x - dx / d * (e.r + 10), y1: P.y - dy / d * (e.r + 10) } }
         e.act = 'charge'; e.actT = 0 } } }
   const Ro = M.roar; if (Ro) { const e = G.byId[Ro.s]; if (!e || !e.alive || e.reset) M.roar = null; else { Ro.t -= dt; if (Ro.t <= 0) { M.roar = null; if (Ro.ph >= 3) M.tilt += 15; ev(G, { k: 'm7roar', u: e.id, n: Ro.n }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * Ro.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } } }
   if (M.tilt > 0) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (!e || !e.alive || !e.combat || e.reset || !A) M.tilt = 0;
@@ -7057,6 +7109,7 @@ function m7Teth(G, dt) {
     const T = M.teth[i], A = G.byId[T.a], B = G.byId[T.b], e = G.byId[T.s]; if (!A || !B || !A.alive || !B.alive || !e || !e.alive || e.reset) { M.teth.splice(i, 1); continue }
     T.t -= dt; if (T.t > 0) continue; M.teth.splice(i, 1); const d = dist(A, B), ok = T.mode === 'near' ? d <= T.ab.near : d >= T.ab.far;
     ev(G, { k: ok ? 'm7tethOk' : 'm7tethHit', u: e.id, a: A.id, b: B.id, mode: T.mode });
+    if(!ok && (e.mob==='tq_kunpeng'||e.mob==='tq_gonggong')) khAftershock(G,e,T.ab.n+'未解',e.mob==='tq_kunpeng'?.68:.52);
     if (!ok) for (const p of [A, B]) { ev(G, { k: 'm7hit', t: p.id, w: 'teth' }); p.stun = Math.max(p.stun, T.ab.stun); cancelCast(G, p); dealDmg(G, e, p, p.hpMax * T.ab.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return }
   }
 }
@@ -7101,7 +7154,7 @@ function m7Stumps(G, dt) {
 /* —— 九首齐啸：全团掉「头数 × pct」（一个头都没有也吼一声，算 0.3 个） —— */
 function m7Chorus(G, dt) {
   const M = G.m7, S = M.chorus; if (!S) return; const e = G.byId[S.s]; if (!e || !e.alive || e.reset) { M.chorus = null; return }
-  S.warn -= dt; if (S.warn > 0) return; M.chorus = null; const h = m7HeadN(G, e), k = S.a.pct * Math.max(.3, h) * m7K(e);
+  S.warn -= dt; if (S.warn > 0) return; M.chorus = null; const h = m7HeadN(G, e), k = (h ? .18 + S.a.pct * h : .07) * m7K(e);
   ev(G, { k: 'm7chorusHit', u: e.id, h }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k, { raw: 1 }); if (G.state !== 'play') return }
 }
 /* —— 同源（三祝）/ 同游（鳛鳛）：两只靠得近就互相护着（挨的伤害乘 guard，走 dealDmg 里的 m7k 那一行）、慢慢回血 —— */
@@ -27707,7 +27760,7 @@ function drawMechTop7(c, G, t) {
   else if (B.def.m7.some(a => a.k === 'gore')) s = '抵角：副坦跑最远去接，别人别比他远；撼林：躲倒下的树';
   else if (main && main.m7c) s = '同源：两个祝别挨着；先打潮祝、再打腥祝，最后沉祝';
   else if (B.def.m7.some(a => a.k === 'pyre')) s = '熔核：坦克把祝融的脸转向熔核烧掉；焚心：治疗把起火的人奶回八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
-  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲：去场边的弩车站一会儿，射穿它' : '斩将：圈里的人撑住，坦克接亲卫';
+  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲 · 十秒内破甲，超时全团受击' : '斩将：圈里的人撑住，坦克接亲卫';
   else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾：跟着指南车走，别出亮光' : '五兵：矛别站坦克身后、斧别站它前面、钺斩血少的——奶满';
   else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? '，天倾：往西北滑 ' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? '，洪荒越来越疼' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
   else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
@@ -27749,7 +27802,7 @@ function mech7Events(G, e) {
     case 'm7kindle': an('甩尾', { W: .3 }); { const i = e.ids.indexOf(P.id); if (i >= 0) banner((e.n || '焚心') + '——你身上起火了：等治疗奶回八成就灭', '#ffb080', 2.6); else if (e.boss) toast('焚心：' + e.ids.map(nm).join('、') + (role === 'heal' ? ' 身上起火了——奶回八成' : ' 身上起火了'), 'kindle') } sfx('fire', .6); break;
     case 'm7kindleOff': if (me(e.t)) toast('火灭了', 'kinOff'); break;
     case 'm7kindleBoom': { const u = G.byId[e.t]; if (u) { burst(u.x, u.y, 30, 20, 'fire', 160, 6, .5, 80); ftext(u.x, u.y, 96, '炸！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) banner('焚心没灭——炸了', '#ff5a48', 2) } sfx('boom', .6); break;
-    case 'm7armor': banner('铁甲——它披上了铁甲，只挨一成：去场边的弩车站一会儿，射穿它！', '#e0d8c8', 3); sfx('clang', 1); break;
+    case 'm7armor': banner('铁甲 · 十秒内站上弩车破甲', '#e0d8c8', 3); sfx('clang', 1); break;
     case 'm7ballista': if (U) { ring(U.x, U.y, 20, 160, .4, M7C.gold, 8); burst(U.x, U.y, 50, 30, 'rgba(220,220,210,.9)', 200, 6, .6, 120) } banner('弩车射穿了铁甲——它晕了，全力打！', '#ffd766', 2.6); sfx('smash', 1); FX.shake = Math.max(FX.shake, 6); break;
     case 'm7armorEnd': banner('铁甲没射穿——叛将更凶了', '#ff8a70', 2.2); sfx('roar', .8); break;
     case 'm7duel': banner(me(e.t) ? '斩将——叛将把你拉进圈里单挑：撑住 ' + e.dur + ' 秒！' : '斩将——' + nm(e.t) + '被拉进圈里单挑，亲卫冲出来了：坦克接住！', '#ffc090', 3); sfx('roar', 1); break;
@@ -31016,6 +31069,7 @@ const khRaidDiary = (() => {
     }
     let text = '';
     switch (k) {
+      case 'khShockWarning': line(f,t,e.reason+'，全团即将受击',8,'wave'+e.reason);return;
       case 'khDuty':
         if (e.bad) { f.bad++; line(f,t,e.text,8,'duty'+e.task) }
         else if (e.ok) f.ok++;
@@ -31806,6 +31860,12 @@ function khStageEvents(g){
       else feed(e.text,color);
       if(audible)khChime(e.bad?'miss':e.ok?'held':'duty');
     }
+    if(e.k==='khShockHit') {
+      FX.shake=Math.max(FX.shake,2.2);
+      const b=g.byId[e.u];if(b)ring(b.x,b.y,25,630,.58,'230,118,66',6);
+      if(audible)sfx('quake',.55);
+    }
+    if(e.k==='khShockWarning'&&audible)khChime('miss');
     if(!audible)continue;
     if(e.k==='clear'&&e.boss){khChime(g.khClear?.first||(!g.big&&!CH.dg[e.boss])?'first':'clear');continue}
     if(e.k==='wipe'){khChime('wipe');continue}
@@ -31818,16 +31878,32 @@ function khStageEvents(g){
 }
 function khObjective(c,g){
   const D=g.khDuty;
-  const m=D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
+  const wv=D?.wave;
+  const m=wv&&!D.warned?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':wv.beats+' 次冲击，开减伤'),color:'#ffb490',until:g.t+1}:D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
   if(!m||(m.task==='idle'&&!g.khDuty?.warned)||HUD.mapBig||g.t>=m.until||g.state!=='play')return;
   c.save();
   c.globalAlpha=Math.min(1,(m.until-g.t)*4);
   c.font='bold 13px '+FONT;
-  const high=m.task==='idle'?'待命':m.ok?'已完成':m.bad?'失误':'你的任务',msg=high+'  ·  '+m.s;
-  const w=Math.min(LW-254,c.measureText(msg).width+30),cx=LW*.5,y=FX.banner?100:72;
+  const high=m.task==='wave'?'预警':m.task==='idle'?'待命':m.ok?'已完成':m.bad?'失误':'你的任务',msg=high+'  ·  '+m.s;
+  // 统计展开时，通知使用表格右侧的空白，避开上方地图和下方技能区。
+  const panel=HUD.meterBox, start=panel ? panel.x+panel.w+6 : 0, edge=LW-SAFE.r-7;
+  const limit=panel ? Math.min(365,edge-start) : khRaidNoteWidth();
+  const cx=panel ? Math.max(LW*.5,start+limit/2) : LW*.5;
+  const label=limit<236 && m.task==='wave'?m.s:msg;
+  const w=Math.min(limit,c.measureText(label).width+30),
+    y=g.boss?.m7c?137:panel?104:FX.banner||g.boss?.def?.m7||g.boss?.bc?98:72;
   c.fillStyle='rgba(15,14,13,.88)';rr(c,cx-w/2,y,w,24,4);c.fill();
   c.fillStyle=m.color;c.fillRect(cx-w/2,y+3,2,18);c.fillRect(cx+w/2-2,y+3,2,18);
-  c.textAlign='center';c.textBaseline='middle';c.fillText(msg,cx,y+12,w-17);c.restore();
+  c.textAlign='center';c.textBaseline='middle';c.fillText(label,cx,y+12,w-17);
+  // 不用冲击倒数覆盖仍待处理的走位或打断任务。
+  const task=g.khNotice;
+  if(m.task==='wave' && task && task.until>g.t && !task.bad && !task.ok && !['idle','open','wave'].includes(task.task)){
+    c.font='bold 12px '+FONT;
+    const tw=Math.min(limit,c.measureText(task.s).width+22);
+    c.fillStyle='rgba(15,14,13,.9)';rr(c,cx-tw/2,y+26,tw,20,4);c.fill();
+    c.fillStyle=task.color;c.fillText(task.s,cx,y+36,tw-12);
+  }
+  c.restore();
 }
 /* 只展示玩家实际收下的物品，首次史诗标记在确认领取时保存。 */
 function khDropCard(rolls,before){
@@ -33247,7 +33323,7 @@ function frame(now) {
   }
   if (!G) return;
   render(G, on ? ACC / TICK : 1); drawHud(CX, G);
-  if(G.big && (G.khNotice||G.khDuty?.warned) && SCREEN==='play')khObjective(CX,G);
+  if(G.big && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
   drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
