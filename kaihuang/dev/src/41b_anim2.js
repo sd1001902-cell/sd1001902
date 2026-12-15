@@ -41,6 +41,7 @@
 const AN2C = { ivory: '#efe2c0', bronze: '#b8894a', shaft: '#7a5a34', voidD: '#3a2244', voidL: '#9a6ac0', fox: '#8fe8d0', foxV: '#b8a8e8', water: '#4f8fb8', waterL: '#bfe4f4', bee: '#d9a514', wind: '#d4e2cc', wind2: '#9ab8a0', heal: '#cfe8b0', ribbon: '#c8452d' };
 /* 正脸画的（嘴在脸正中、不朝一边）：头的位置补进 AN_HEAD；吞吸不再叠一张侧脸的嘴，改在它自己的嘴前画旋涡，风线从四面八方往里收 */
 const AN_FRONT = { taotieB: 1 }; Object.assign(AN_HEAD, { taotieB: [.5, .2], yong: [.74, .54] });
+const AN_EYE_AT = { taotieB: [.5, .74] };      /* 别的首领借四目：四只金眼长在哪儿（饕餮的嘴是 AN_HEAD，眼要画在额头上） */
 const AN_EYES = { yong: [[2.4, -1.9], [-.5, -.5], [-2.9, 1.2], [1.4, 1.6]] };      /* 颙脸上四只眼（以头为中心、按眼的大小算，朝左时的样子） */
 const AN_GRAB_H = 92;      /* 掠食：叼起人以后悬多高（世界里的距离），正好让 45_mech4.js 画的爪子和被叼的人挂在它脚下 */
 
@@ -457,7 +458,7 @@ Object.assign(AN, {
       else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 2) * PI); P.up = 7 * an.sq * (1 - v); P.sx = 1 + .08 * q; P.rot = -.08 * (1 - v); P.pv = -1 }
     },
     over(c, an, t, P, u) {
-      const W = an.W, Z = VIEW.z, h = anHead(P, u), d = t - W, op = d < 0 ? eIO(c01(t / W * 1.15)) : 1 - c01((d - an.R * .5) / (an.R * .5)), s = Math.max(3, P.bh * .045);
+      const W = an.W, Z = VIEW.z, ea = AN_EYE_AT[an.id], h = ea ? anPt(P, ea[0], ea[1]) : anHead(P, u), d = t - W, op = d < 0 ? eIO(c01(t / W * 1.15)) : 1 - c01((d - an.R * .5) / (an.R * .5)), s = Math.max(3, P.bh * .045);
       if (op > .03) for (let i = 0; i < 4; i++) {      /* 四只眼：颙的画像上那四只（斜着排的菱形）一只只亮成金的；别的妖物借这一招就是两排两只 */
         const E = AN_EYES[an.id], ex = E ? h[0] - P.dir * E[i][0] * s : h[0] - P.dir * s * 1.6 + ((i % 2) ? 1 : -1) * s * 1.5, ey = E ? h[1] + E[i][1] * s : h[1] + (i < 2 ? -1 : .6) * s * 1.3; c.beginPath(); c.ellipse(ex, ey, s * 1.1, s * .7 * op, 0, 0, TAU); c.fillStyle = ANC.gold; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 1.4; c.stroke();
         if (op > .3) { c.beginPath(); c.arc(ex, ey, s * .32 * op, 0, TAU); c.fillStyle = ANC.ink; c.fill() } if (!FX.low && op > .5) LIGHTS.push({ x: ex, y: ey, r: s * 4, c: 'fire', a: .25 * op })
