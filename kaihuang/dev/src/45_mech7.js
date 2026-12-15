@@ -7,7 +7,13 @@
   LOOK.tq_chen = re('kuafu', 'e_mag', 2, { c1: '#1c2836', c2: '#34587a', c3: '#a8d0dc', cape: '#101a26', fx: 'arcane' });      // 沉祝：夸父的身量，方士的冠和拂尘，一身墨蓝、潮银的边
   LOOK.tq_xing = re('cultist', 'hpriest', 2, { c1: '#26341e', c2: '#16200f', c3: '#b8e070', cape: '#1a2614' });                  // 腥祝：苍白的皮、发亮的眼，尖帽长袍，腥绿
   LOOK.tq_chao = re('zhong', 'e_pri', 2, { c1: '#d4e2de', c2: '#24646c', c3: '#7fd8e0', cape: '#1a4a52' });                       // 潮祝：巫祝的鹿角冠和铃，青白的袍子、潮青的边
-  LOOK.tq_cong = re('cultist', 'acolyte', 0, { c1: '#22304a', c2: '#141c2c', c3: '#7fc8e8', cape: '#1c2840' }) }                // 祝从
+  LOOK.tq_cong = re('cultist', 'acolyte', 0, { c1: '#22304a', c2: '#141c2c', c3: '#7fc8e8', cape: '#1c2840' });
+  LOOK.tq_ge = re('kuafu', 'e_war', 2, { c1: '#2c2826', c2: '#5a1a12', c3: '#f0703a', cape: '#3a120c' });                     // 叛将：夸父的身量，甲士的札甲和兜鍪，乌铁的甲、烬红的缝
+  LOOK.tq_qinwei = re('brute', 'e_war', 1, { c1: '#3a3430', c2: '#4a1c14', c3: '#c8502a', cape: '#2a1410' });                 // 亲卫
+  LOOK.tq_panzu = re('bandit', 'robber', 0, { c1: '#4a3a30', c2: '#2a2018', c3: '#b8482a', cape: '#3a2a20' });              // 叛卒
+  LOOK.tq_panshe = re('bandit', 'xbow', 0, { c1: '#4a4034', c2: '#2a241c', c3: '#c0502a' });                                // 叛军弩手
+  LOOK.tq_tongtou = re('brute', 'e_war', 1, { c1: '#8a6a3a', c2: '#3a2a1a', c3: '#c83a2a', cape: '#4a1a14' });             // 铜头兵：青铜札甲
+  LOOK.tq_fuyue = re('brute', 'e_pal', 1, { c1: '#7a5a30', c2: '#2a2016', c3: '#d84a2a', cape: '#5a1a14' }) }              // 执钺兵                // 祝从
 const M7C = { gold: '255,214,102', teal: '120,220,230', ink: '#17110d', red: '255,96,70', green: '150,230,120' };
 function m7Mark(c, u, s, col, big) { m6Mark(c, u, s, col, big) }      // 头顶的三角 + 一行字（跟北极天柜的一样）
 function m7Band(c, x0, y0, x1, y1, w) {      // 地上一条宽带（世界坐标，四个角各自压 KY）
@@ -43,6 +49,30 @@ function drawMech7(c, G, t) {
       const dx = R.tx - R.x0, dy = R.ty - R.y0; for (let i = 1; i < 6; i++) { const f = (i / 6 + t * .7) % 1, [ax, ay] = W2S(R.x0 + dx * f, R.y0 + dy * f); c.save(); c.translate(ax, ay); c.rotate(Math.atan2(dy * KY, dx)); c.fillStyle = 'rgba(' + col + ',.85)'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -7); c.lineTo(-2, 0); c.lineTo(-6, 7); c.closePath(); c.fill(); c.restore() }
       if (cat && cat.alive) ringAt(c, cat.x, cat.y, 34, 'rgba(' + M7C.gold + ',.12)', 'rgba(' + M7C.gold + ',' + (.6 + .3 * pu) + ')', 2.4);
       if (tg) { const [MX, MY] = W2S(R.tx, R.ty); txt(c, (R.a.still ? '逆潮 → ' : '抵角 → ') + (tg === P ? '你' : tg.name) + (ok ? ' · 坦克接住' : ' · 不是坦克！'), MX, MY + 22, '700 13px ' + FONT, ok ? '#ffe9a8' : '#ff8a70', 'center', 3) } } }
+  /* —— 天倾：低的那一边（西北）是倒灌的洪水；地上几道往西北滑的箭头 —— */
+  if (M.tilt > 0 && M.tiltA) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A) { const ux = Math.cos(M.tiltDir), uy = Math.sin(M.tiltDir), lim = A.r - M.tiltA.water, [X, Y] = W2S(A.cx, A.cy), an = Math.acos(clamp(lim / A.r, -1, 1));
+      c.save(); c.beginPath(); c.ellipse(X, Y, A.r * Z, A.r * Z * KY, 0, M.tiltDir - an, M.tiltDir + an); c.closePath(); c.fillStyle = 'rgba(30,70,110,' + (.45 + .1 * pu) + ')'; c.fill(); c.clip(); c.strokeStyle = 'rgba(200,230,255,.45)'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const rr = lim + (A.r - lim) * ((i / 6 + t * .4) % 1); c.beginPath(); c.ellipse(X, Y, rr * Z, rr * Z * KY, 0, M.tiltDir - an, M.tiltDir + an); c.stroke() } c.restore();
+      const [TX, TY] = W2S(A.cx + ux * (lim + 30), A.cy + uy * (lim + 30)); txt(c, '洪水', TX, TY, '700 13px ' + FONT, '#cfe8ff', 'center', 3);
+      for (let i = 0; i < 7; i++) { const f = ((t * M.tilt / 120) + i / 7) % 1, px = A.cx - ux * A.r * .6 + ux * A.r * 1.2 * f + -uy * (i - 3) * 110, py = A.cy - uy * A.r * .6 + uy * A.r * 1.2 * f + ux * (i - 3) * 110; if (len2(px - A.cx, py - A.cy) > A.r - 20) continue; const [ax, ay] = W2S(px, py); c.save(); c.translate(ax, ay); c.rotate(Math.atan2(uy * KY, ux)); c.fillStyle = 'rgba(180,215,255,' + (.25 + .15 * Math.sin(f * PI)) + ')'; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -8); c.lineTo(-2, 0); c.lineTo(-6, 8); c.closePath(); c.fill(); c.restore() } } }
+  /* —— 共工的残柱：还立着的是一截赭石柱子（顶上断口），断了的是一地碎石；它要冲的那根下面一个金圈（副坦站这儿接） —— */
+  for (let i = 0; i < M.pillars.length; i++) { const q = M.pillars[i], [X, Y] = W2S(q.x, q.y);
+    if (!q.alive) { c.fillStyle = '#4a3a2e'; for (let k = 0; k < 6; k++) { const a = k * 1.1 + i, r = (10 + (k % 3) * 6) * Z; c.beginPath(); c.ellipse(X + Math.cos(a) * 26 * Z, Y + Math.sin(a) * 14 * Z, r, r * .6, a, 0, TAU); c.fill() } continue }
+    const w = 30 * Z, h = 120 * Z; c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(X, Y, w * 1.3, w * .7, 0, 0, TAU); c.fill(); c.fillStyle = '#7a5a40'; c.fillRect(X - w, Y - h, w * 2, h); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(X - w, Y - h, w * .5, h); c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(X + w * .45, Y - h, w * .55, h);
+    c.strokeStyle = M7C.ink; c.lineWidth = 2; c.strokeRect(X - w, Y - h, w * 2, h); c.fillStyle = '#9a7454'; c.beginPath(); c.moveTo(X - w, Y - h); c.lineTo(X - w * .3, Y - h - 14 * Z); c.lineTo(X + w * .2, Y - h - 6 * Z); c.lineTo(X + w, Y - h - 18 * Z); c.lineTo(X + w, Y - h); c.closePath(); c.fill(); c.stroke();
+    const R = M.ram; if (R && !R.go && R.p === i) { const e = G.byId[R.s]; if (e) { const dx = e.x - q.x, dy = e.y - q.y, l = Math.hypot(dx, dy) || 1; ringAt(c, q.x + dx / l * 50, q.y + dy / l * 50, 40, 'rgba(' + M7C.gold + ',.15)', 'rgba(' + M7C.gold + ',' + (.6 + .3 * pu) + ')', 2.6); const [TX, TY] = W2S(q.x, q.y); txt(c, '触柱 ' + Math.ceil(R.warn) + ' · 坦克挡在柱前', TX, TY + 22, '700 13px ' + FONT, '#ffe9a8', 'center', 3) } } }
+  /* —— 熔核：地上一颗发红的熔岩核，外面一圈倒计时；快炸了闪 —— */
+  for (const q of M.cores) { const [X, Y] = W2S(q.x, q.y), k = q.t / q.dur, r = q.r * Z, hot = k < .3; c.fillStyle = 'rgba(255,90,30,' + (.18 + .12 * pu) + ')'; c.beginPath(); c.ellipse(X, Y, r * 1.6, r * 1.6 * KY, 0, 0, TAU); c.fill();
+    const g = c.createRadialGradient(X, Y - 8 * Z, 2, X, Y - 8 * Z, r); g.addColorStop(0, '#fff0a0'); g.addColorStop(.4, '#ff9a30'); g.addColorStop(1, '#7a1a08'); c.fillStyle = g; c.strokeStyle = M7C.ink; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y - 8 * Z, r * .8, r * .7, 0, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(40,10,4,.8)'; c.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const a = i * 1.7 + q.x; c.beginPath(); c.moveTo(X + Math.cos(a) * r * .2, Y - 8 * Z + Math.sin(a) * r * .2); c.lineTo(X + Math.cos(a) * r * .7, Y - 8 * Z + Math.sin(a) * r * .6); c.stroke() }
+    c.strokeStyle = hot ? 'rgba(255,70,40,' + (.6 + .4 * pu) + ')' : 'rgba(255,190,90,.9)'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y, r * 1.6, r * 1.6 * KY, 0, -PI / 2, -PI / 2 + TAU * k); c.stroke(); LIGHTS.push({ x: X, y: Y - 8 * Z, r: r * 3, c: 'fire', a: .4 + .2 * pu });
+    txt(c, '熔核 ' + Math.ceil(q.t) + ' · 引它的火来烧', X, Y + r * KY * 1.6 + 16, '700 12px ' + FONT, hot ? '#ff8a70' : '#ffd0a0', 'center', 3) }
+  /* —— 弩车：场边两架木弩车；铁甲在的时候亮金圈、显示装填多少 —— */
+  for (const b of M.balls) { const [X, Y] = W2S(b.x, b.y), e = G.byId[b.s], on = e && e.alive && e.m7arm, s2 = Z;
+    c.save(); c.translate(X, Y - 10 * s2); c.strokeStyle = M7C.ink; c.lineWidth = 2; c.fillStyle = '#6a4a2a'; c.fillRect(-26 * s2, -6 * s2, 52 * s2, 12 * s2); c.strokeRect(-26 * s2, -6 * s2, 52 * s2, 12 * s2); c.beginPath(); c.moveTo(-30 * s2, -16 * s2); c.quadraticCurveTo(0, -2 * s2, 30 * s2, -16 * s2); c.strokeStyle = '#3a2a18'; c.lineWidth = 4 * s2; c.stroke(); c.strokeStyle = '#d8c8a0'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-30 * s2, -16 * s2); c.lineTo(0, -4 * s2); c.lineTo(30 * s2, -16 * s2); c.stroke(); c.fillStyle = '#c8c8c0'; c.fillRect(-4 * s2, -24 * s2, 8 * s2, 30 * s2); c.restore();
+    for (const sx of [-18, 18]) { c.fillStyle = '#3a2a18'; c.beginPath(); c.arc(X + sx * s2, Y, 7 * s2, 0, TAU); c.fill() }
+    if (on) { ringAt(c, b.x, b.y, 42, 'rgba(' + M7C.gold + ',.12)', 'rgba(' + M7C.gold + ',' + (.6 + .3 * pu) + ')', 2.4); c.strokeStyle = 'rgba(255,240,180,.95)'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y, 48 * Z, 48 * Z * KY, 0, -PI / 2, -PI / 2 + TAU * (b.p / e.m7arm.a.load)); c.stroke(); txt(c, '弩车 · 站上去射穿铁甲', X, Y + 40 * Z, '700 12px ' + FONT, '#ffe9a8', 'center', 3) } }
+  /* —— 斩将：单挑的圈（一圈金色的戟光） —— */
+  const Du = M.duel; if (Du) { ringAt(c, Du.x, Du.y, Du.r, 'rgba(255,120,60,.08)', 'rgba(255,170,90,' + (.7 + .3 * pu) + ')', 3.4, [16, 8], t * 20); const [X, Y] = W2S(Du.x, Du.y); txt(c, '斩将 · 单挑 ' + Math.ceil(Du.t), X, Y + Du.r * Z * KY + 18, '700 14px ' + FONT, '#ffc090', 'center', 3) }
 }
 function drawMechTop7(c, G, t) {
   const M = G.m7; if (!M) return; const Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player; let mine = 0;
@@ -56,6 +86,20 @@ function drawMechTop7(c, G, t) {
   for (const e of M.us) if (e.alive && e.m7link) { const o = G.byId[e.m7link]; if (!o || !o.alive || o.id < e.id && o.m7link === e.id) continue; const [ax, ay0] = W2S(e.x, e.y), [bx, by0] = W2S(o.x, o.y), ay = ay0 - 50 * Z, by = by0 - 50 * Z;
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(170,230,255,' + (.45 + .35 * pu) + ')'; c.lineWidth = 4 * Z; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.4; c.stroke(); c.restore();
     if (e.kind === 'boss') txt(c, '同源 · 拉开！', (ax + bx) / 2, (ay + by) / 2 - 6, '700 13px ' + FONT, '#bfeaff', 'center', 3) }
+  /* —— 焚心：身上起火的人脚下一圈火、头上一个火字 —— */
+  for (const p of G.party) if (p.alive && p.m7kin) { const [X, Y] = W2S(p.x, p.y), k = Math.min(1, p.m7kin.t / p.m7kin.a.max); for (let i = 0; i < 5; i++) drawFlame(c, X + Math.cos(i * 1.26 + t * 2) * 12 * Z, Y + Math.sin(i * 1.26 + t * 2) * 6 * Z, Z * (.5 + .4 * k), t, i + p.id); txt(c, '焚心 ' + Math.ceil(p.m7kin.a.max - p.m7kin.t), X, Y - 96 * Z, '700 12px ' + FONT, k > .7 ? '#ff7050' : '#ffb080', 'center', 3); LIGHTS.push({ x: X, y: Y - 20 * Z, r: 60 * Z, c: 'fire', a: .3 + .2 * k }) }
+  /* —— 首领身上：铁甲（一圈乌铁甲片）、五兵（头上写着现在拿的兵器） —— */
+  for (const e of M.us) { if (!e.alive || !e.combat) continue; const [X, Y] = W2S(e.x, e.y);
+    if (e.m7arm) { const R = (e.r + 22) * Z, hy = 46 * Z; for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + t * .3, px = X + Math.cos(a) * R, py = Y - hy + Math.sin(a) * R * .5; c.fillStyle = i % 2 ? '#4a4440' : '#3a3430'; c.strokeStyle = M7C.ink; c.lineWidth = 1.2; c.fillRect(px - 6 * Z, py - 9 * Z, 12 * Z, 18 * Z); c.strokeRect(px - 6 * Z, py - 9 * Z, 12 * Z, 18 * Z) } txt(c, '铁甲 ' + Math.ceil(e.m7arm.t) + ' · 只挨一成', X, Y - (uz(e) + 120) * Z, '700 13px ' + FONT, '#d8d0c8', 'center', 3) }
+    if (e.m7st) { const st = e.def.m7.find(a => a.k === 'stance'), w = st.list[e.m7st.i], nm = { spear: '矛 · 别站坦克身后', axe: '斧 · 别站它前面', yue: '钺 · 血少的要挨斩' }[w]; txt(c, nm, X, Math.max(104, Y - (uz(e) + 130) * Z), '700 14px ' + FONTS, w === 'yue' ? '#ff9a80' : '#ffe0a0', 'center', 3) } }
+  /* —— 大雾：满屏雾，只有指南车那一圈是亮的；车是一辆小木车，车上的木人手指着一个方向 —— */
+  const Fg = M.fog; if (Fg) { const [X, Y] = W2S(Fg.x, Fg.y), r = Fg.r * Z, k = Math.min(1, (Fg.dur - Fg.t) / 1.5, Fg.t / 1.5);
+    c.save(); c.fillStyle = 'rgba(170,40,40,' + .18 * k + ')'; c.fillRect(0, 0, LW, LH); c.globalCompositeOperation = 'source-over'; const g = c.createRadialGradient(X, Y, r * .8, X, Y, r * 1.25); g.addColorStop(0, 'rgba(20,16,18,0)'); g.addColorStop(1, 'rgba(26,20,22,' + .78 * k + ')'); c.fillStyle = g;
+    c.beginPath(); c.rect(0, 0, LW, LH); c.ellipse(X, Y, r * 1.25, r * 1.25 * KY, 0, 0, TAU, true); c.fill('evenodd'); c.beginPath(); c.ellipse(X, Y, r * 1.25, r * 1.25 * KY, 0, 0, TAU); c.fill(); c.restore();
+    ringAt(c, Fg.x, Fg.y, Fg.r, null, 'rgba(255,230,160,' + (.5 + .3 * pu) + ')', 2.2, [10, 8], t * 12);
+    c.save(); c.translate(X, Y - 14 * Z); c.fillStyle = '#7a5a34'; c.strokeStyle = M7C.ink; c.lineWidth = 1.6; c.fillRect(-18 * Z, -6 * Z, 36 * Z, 12 * Z); c.strokeRect(-18 * Z, -6 * Z, 36 * Z, 12 * Z); for (const sx of [-12, 12]) { c.fillStyle = '#3a2a18'; c.beginPath(); c.arc(sx * Z, 8 * Z, 7 * Z, 0, TAU); c.fill(); c.stroke() }
+      c.fillStyle = '#c8a060'; c.fillRect(-3 * Z, -26 * Z, 6 * Z, 20 * Z); c.beginPath(); c.arc(0, -30 * Z, 5 * Z, 0, TAU); c.fill(); c.stroke(); const pa = Fg.an + PI / 2 * Math.sign(Fg.w); c.strokeStyle = '#ffd766'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(0, -22 * Z); c.lineTo(Math.cos(pa) * 18 * Z, -22 * Z + Math.sin(pa) * 9 * Z); c.stroke(); c.restore();
+    LIGHTS.push({ x: X, y: Y, r: r * 1.4, c: 'gold', a: .35 }); txt(c, '指南车 · 跟着光走 ' + Math.ceil(Fg.t), X, Y + r * KY + 18, '700 13px ' + FONT, '#ffe9a8', 'center', 3) }
   /* —— 给自己的提示 —— */
   if (P.alive) {
     const R = M.gore; if (R && !R.go) { const e = G.byId[R.s], cat = G.byId[R.c];
@@ -65,6 +109,12 @@ function drawMechTop7(c, G, t) {
     const Ks = M.sink; if (Ks && !mine && m7InSec(Ks, P.x, P.y, P.r)) { mine = 1; m7Mark(c, P, '这块要塌进海里 · 快出来 ' + Math.ceil(Ks.t), '#ff8a70', 1) }
     if (!mine && m7InSea(M, P.x, P.y, -4)) { mine = 1; m7Mark(c, P, '这是海 · 站不上去', '#a8d8f0', 0) }
     const pt = m7Partner(M, P); if (pt && !mine) { const [T, oid] = pt, o = G.byId[oid]; if (o) { mine = 1; m7Mark(c, P, T.mode === 'near' ? '跟' + o.name + '连着金线 · 靠过去 ' + Math.ceil(T.t) : '跟' + o.name + '连着青线 · 离他 ' + T.ab.far + ' 码以外 ' + Math.ceil(T.t), T.mode === 'near' ? '#ffe9a8' : '#a8f0f8', 1) } }
+    if (!mine && P.m7kin) { mine = 1; m7Mark(c, P, '你身上起火了 · 等治疗奶回八成就灭', '#ffb080', 1) }
+    if (!mine && M.duel && M.duel.id === P.id) { mine = 1; m7Mark(c, P, '单挑 · 撑住 ' + Math.ceil(M.duel.t) + ' 秒', '#ffc090', 1) }
+    if (!mine && M.fog && len2(P.x - M.fog.x, P.y - M.fog.y) > M.fog.r) { mine = 1; m7Mark(c, P, '在雾里掉血 · 进指南车的光', '#ff8a70', 1) }
+    if (!mine && M.ram && !M.ram.go && M.ram.c === P.id) { mine = 1; m7Mark(c, P, '你去接触柱 · 站到金圈里', '#ffd766', 1) }
+    if (!mine && M.tilt > 0 && M.tiltA) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A && (P.x - A.cx) * Math.cos(M.tiltDir) + (P.y - A.cy) * Math.sin(M.tiltDir) > A.r - M.tiltA.water - 40) { mine = 1; m7Mark(c, P, '快滑进洪水了 · 往东南走', '#a8d8f0', 1) } }
+    for (const b of M.balls) if (!mine && b.by === P.id) { mine = 1; m7Mark(c, P, '去弩车站 ' + 2.5 + ' 秒 · 射穿铁甲', '#ffd766', 1) }
     for (const St of M.stumps) if (!mine && St.by === P.id) { mine = 1; m7Mark(c, P, (St.kind === 'neck' ? '去封断颈' : '去踩住蜕') + ' · 站上去 ' + Math.ceil(St.t), '#ffd766', 1) }
 
   }
@@ -78,9 +128,13 @@ function drawMechTop7(c, G, t) {
   if (!B || !B.alive || mine || !B.def.m7) return; let s = '', col = '#ffd766';
   if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 个头（它少挨 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '% 伤害）——先砍头，断颈要有人去封'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
   else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
-  else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
   else if (B.def.m7.some(a => a.k === 'gore')) s = '抵角：副坦跑最远去接，别人别比他远；撼林：躲倒下的树';
   else if (main && main.m7c) s = '同源：两个祝别挨着；先打潮祝、再打腥祝，最后沉祝';
+  else if (B.def.m7.some(a => a.k === 'pyre')) s = '熔核：坦克把祝融的脸转向熔核烧掉；焚心：治疗把起火的人奶回八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
+  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲：去场边的弩车站一会儿，射穿它' : '斩将：圈里的人撑住，坦克接亲卫';
+  else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾：跟着指南车走，别出亮光' : '五兵：矛别站坦克身后、斧别站它前面、钺斩血少的——奶满';
+  else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? '，天倾：往西北滑 ' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? '，洪荒越来越疼' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
+  else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
   if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const w = c.measureText(s).width + 22, y = main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32; rr(c, LW / 2 - w / 2, y, w, 17, 4); c.fillStyle = 'rgba(14,13,12,.82)'; c.fill(); c.strokeStyle = 'rgba(120,100,70,.8)'; c.lineWidth = 1; c.stroke(); txt(c, s, LW / 2, y + 12.5, c.font, col, 'center', 0);
 }
 /* 天倾墟的事件 → 屏幕中间的大字、声音、特效（drainEvents 开头一行转过来，只认 m7 开头的） */
@@ -112,6 +166,30 @@ function mech7Events(G, e) {
     case 'm7inherit': { const h = G.byId[e.to]; banner('承咒——' + (U ? U.name.split(' · ').pop() : '') + '倒了，' + (h ? h.name.split(' · ').pop() : '') + '接过了「' + e.n + '」，剩下的更凶了', '#c8b0ff', 3.2); sfx('roar', .8); if (h) burst(h.x, h.y, 50, 30, 'rgba(190,160,255,.9)', 160, 6, .6, 120) } break;
     case 'm7inheritS': toast('祝从倒了一个，剩下的更凶了', 'inh'); break;
     case 'm7gear': feed('团本里队友的装备跟你一个档次：平均装等 ' + e.il + (e.il < G.dg.gearIl + 2 ? '（还是蓝装的强度，打不过狂暴——先去幽都狱）' : ''), e.il < G.dg.gearIl + 2 ? '#ff9a80' : '#c8ffd0'); break;
+    case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核——地上冒出 ' + e.n + ' 个熔核：坦克把祝融的脸转过去，让它的火烧掉！', '#ffb080', 3); sfx('fire', 1); break;
+    case 'm7breath': an('喷吐', { W: .9 }); sfx('fire', .6); break;
+    case 'm7coreOk': burst(e.x, e.y, 20, 26, 'fire', 160, 6, .6, 100); ring(e.x, e.y, 10, 90, .4, '255,170,80', 6); sfx('smash', .5); toast('烧掉一个熔核', 'coreOk'); break;
+    case 'm7coreBoom': banner('熔核炸了——祝融更凶了', '#ff5a48', 2.4); sfx('boom', 1); FX.shake = Math.max(FX.shake, 8); FX.flash = .4; FX.flashC = '255,120,40'; ring(e.x, e.y, 20, 600, .6, '255,120,40', 10); break;
+    case 'm7kindle': an('甩尾', { W: .3 }); { const i = e.ids.indexOf(P.id); if (i >= 0) banner((e.n || '焚心') + '——你身上起火了：等治疗奶回八成就灭', '#ffb080', 2.6); else if (e.boss) toast('焚心：' + e.ids.map(nm).join('、') + (role === 'heal' ? ' 身上起火了——奶回八成' : ' 身上起火了'), 'kindle') } sfx('fire', .6); break;
+    case 'm7kindleOff': if (me(e.t)) toast('火灭了', 'kinOff'); break;
+    case 'm7kindleBoom': { const u = G.byId[e.t]; if (u) { burst(u.x, u.y, 30, 20, 'fire', 160, 6, .5, 80); ftext(u.x, u.y, 96, '炸！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) banner('焚心没灭——炸了', '#ff5a48', 2) } sfx('boom', .6); break;
+    case 'm7armor': banner('铁甲——它披上了铁甲，只挨一成：去场边的弩车站一会儿，射穿它！', '#e0d8c8', 3); sfx('clang', 1); break;
+    case 'm7ballista': if (U) { ring(U.x, U.y, 20, 160, .4, M7C.gold, 8); burst(U.x, U.y, 50, 30, 'rgba(220,220,210,.9)', 200, 6, .6, 120) } banner('弩车射穿了铁甲——它晕了，全力打！', '#ffd766', 2.6); sfx('smash', 1); FX.shake = Math.max(FX.shake, 6); break;
+    case 'm7armorEnd': banner('铁甲没射穿——叛将更凶了', '#ff8a70', 2.2); sfx('roar', .8); break;
+    case 'm7duel': banner(me(e.t) ? '斩将——叛将把你拉进圈里单挑：撑住 ' + e.dur + ' 秒！' : '斩将——' + nm(e.t) + '被拉进圈里单挑，亲卫冲出来了：坦克接住！', '#ffc090', 3); sfx('roar', 1); break;
+    case 'm7duelEnd': if (e.lost) banner('单挑输了——叛将更凶了', '#ff5a48', 2.4); else toast(nm(e.t) + ' 撑过了单挑', 'duel'); break;
+    case 'm7stance': an('捶胸', { W: .4 }); banner({ spear: '蚩尤换了矛——别站在坦克身后', axe: '蚩尤换了斧——别站在它前面', yue: '蚩尤换了钺——血最少的人要挨斩，奶满' }[e.w], '#ffe0a0', 2.4); sfx('clang', .9); break;
+    case 'm7poke': an(e.w === 'spear' ? '跃扑' : '横扫', { W: .5 }); break;
+    case 'm7chop': an('砸地', { W: .3 }); { const u = G.byId[e.t]; if (u) ftext(u.x, u.y, 96, '斩！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) toast('你血最少——挨了一钺', 'chop'); sfx('smash', .7); break;
+    case 'm7fog': an('咆哮', { W: .5 }); banner('大雾——满场大雾：跟着指南车走，只有车边亮的地方不掉血！', '#ffe9a8', 3); sfx('alarm', .6); break;
+    case 'm7fogEnd': toast('雾散了', 'fog'); break;
+    case 'm7ram': an('蓄力', { W: e.t }); banner(me(e.c) ? '触柱——你去接：站到金圈里挡在柱子前面！' : '触柱——共工要撞柱子：' + (e.c ? nm(e.c) + '去挡，' : '') + '别站在它冲的路上！', '#ffe9a8', 3); sfx('growl', 1); break;
+    case 'm7ramBlock': an('冲撞', { W: .4 }); sfx('smash', 1); FX.shake = Math.max(FX.shake, 7); toast(nm(e.t) + ' 挡住了——柱子还立着', 'ram'); break;
+    case 'm7ramBreak': an('冲撞', { W: .4 }); banner('柱子断了——天又往西北倾了一截' + (e.n ? '（还剩 ' + e.n + ' 根）' : ''), '#a8d8f0', 2.8); sfx('quake', 1); FX.shake = Math.max(FX.shake, 10); burst(e.x, e.y, 40, 40, 'rgba(160,120,90,.9)', 220, 8, .8, 140); break;
+    case 'm7phase': an('咆哮', { W: e.t }); banner('共工仰天长啸——' + e.n + '！', '#a8d8f0', 3); sfx('roar', 1); FX.shake = Math.max(FX.shake, 6); break;
+    case 'm7roar': FX.flash = .3; FX.flashC = '120,170,220'; FX.shake = Math.max(FX.shake, 8); if (U) ring(U.x, U.y, 30, 700, .7, '150,200,240', 10); break;
+    case 'm7ramp': FX.flash = Math.max(FX.flash, .12); FX.flashC = '80,140,200'; toast('洪荒 · ' + e.pct + '%', 'ramp'); break;
+    case 'm7flood': if (me(e.t)) toast('泡在洪水里——往东南走', 'flood'); break;
     case 'm7enrage': FX.flash = Math.max(FX.flash, .25); FX.flashC = '255,60,30'; FX.shake = Math.max(FX.shake, 4); break;
   }
 }
