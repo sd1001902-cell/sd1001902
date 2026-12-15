@@ -13,8 +13,8 @@
    电脑队友挨的打也乘 DG_TALD = [坦克, 别人]（dealDmg 里乘 G.dmgT，打在电脑队友身上的都算，机制也算；玩家自己不乘）：坦克系的减伤、护佑的盾、输出系的「要命时不倒」「减伤」点上以后，
    全队挨的打少了两到四成（坦克少得多），光加血量的话经常犯错的队伍也不倒人了。这个数 =「原来首领战每秒挨的打 ÷ 点了天赋以后的」（坦克按不犯错的队伍量，别人取不犯错和经常犯错的中间）。 */
 let BOT_TAL_ON = 1;
-const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.28, tiangui: 2.16, youdu: 2.4, tianqing: 2.4 };
-const DG_TALD = { ruins: [1.15, 1], xiong: [1.15, 1.45], xuangong: [1.1, 1.15], liubo: [1.25, 1.45], tiangui: [1.4, 2.3], youdu: [1.4, 2], tianqing: [1.4, 2] };
+const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.28, tiangui: 2.16, youdu: 2.32, tianqing: 2.36 };
+const DG_TALD = { ruins: [1.15, 1.3], xiong: [1.15, 1.45], xuangong: [1.1, 1.15], liubo: [1.25, 1.45], tiangui: [1.2, 2.3], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变） */
 const dgTalHit = (G, u) => u.kind !== 'bot' ? 1 : G.dmgT[u === G.tank || (G.tanks && G.tanks.indexOf(u) >= 0) ? 0 : 1];
