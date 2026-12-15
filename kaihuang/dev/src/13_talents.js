@@ -107,7 +107,7 @@ const TREE_MORE = {
     [ // 狂澜：血怒叠得更高、叠满了一刀两下，震地连震三下，招牌是狂暴越打越长
       { id: 'w35', n: '嗜血', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
       { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
-      { id: 'w37', n: '血浪', max: 1, row: 3, flag: 't_furywave', ic: 'slash', col: '#f0603c', d: '血怒叠满时，重斩连砍两刀（第二刀一成），血怒的时间刷新' },
+      { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
       { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
       { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下三成半伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
       { id: 'w3a', n: '狂血', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '暴击的伤害 +3%' },
@@ -258,6 +258,34 @@ Object.assign(SK, {
   m_abyss:    TS('北冥', 'freeze', '#9fd8ff', { cd: 40, cost: 90, range: 440, t2: 1 }, '在目标脚下招来 8 秒寒潮（半径 160）：里面的怪每秒挨冻、一直带着寒气，小怪被减速。'),
   m_storm:    TS('九霄', 'chain', '#d0b0ff', { cd: 45, gcd: 0, tg: 'self', t2: 1 }, '10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散。'),
 });
+/* ================= 战士的输出技能（2026-12-15，庚第二轮） =================
+   玩家：「输出向的战士，输出用的技能太少了，能带的技能里面还有一堆是防御技能；泄怒的方法缺少。」
+   - 裂锋（6 级，所有战士都会）：只占公共冷却、没有冷却的单体耗怒技能（260，重斩是 180），主要的泄怒手段。点了破阵的破甲：每下叠一层破甲；点了狂澜的血怒：暴击 +10%。
+   - 怒溢（10 级被动，只有输出位置的战士有）：怒气 90 以上时，每次普通攻击自动多耗 20 怒气、多砍一截（120）——不占公共冷却，按不过来的时候怒气也不会顶在 100。
+     破甲：每层多一成；血怒：暴击 +30%（原来想的是必定暴击，竞技场里暴击回血跟着翻倍，改成加三成）。
+   - 血刃（狂澜第四层，替掉原来的「血浪」，id w37 没换）：按血怒层数加伤害和暴击的耗怒重击。破阵的对应是原有的断岳（按破甲）。
+   等级学的技能写在 LV_SK；输出位置的战士学到时自动放上技能栏，先顶挑衅、铁壁、盾反、镇岳这类坦克技能，再顶冲锋（lvLearn）；坦克只放在技能页「没带上」那一排。 */
+Object.assign(SK, {
+  w_rend: { n: '裂锋', lv: 6, ic: 'rendw', col: '#f07050', cast: 0, cd: 0, cost: 30, gcd: 1, range: 'melee', tg: 'enemy', t2: 1, d: '耗 30 怒气，近身一刀（伤害约重斩的一倍四），没有冷却、只占公共冷却——重斩在冷却、怒气 70 以上就按它。配破阵（点了「破甲」）：每下给目标叠一层破甲，断岳更疼；配狂澜（点了「血怒」）：这一刀暴击 +10%，多叠血怒。10 级起，输出位置的战士还有被动「怒溢」：怒气 90 以上时，普通攻击自动多耗 20 怒气、多砍一截（约重斩的三分之二；目标每层破甲多一成；有血怒暴击 +30%），不占公共冷却，按不过来时怒气也不会顶在满格。' },
+  w_bloodblade: TS('血刃', 'bblade', '#ff5040', { cd: 6, cost: 20, range: 'melee', t2: 1 }, '耗 20 怒气重砍一刀（不带血怒时跟重斩差不多），身上每层血怒多打一成、暴击多 5%（满 8 层：伤害一倍八、暴击 +40%）。冷却 6 秒。狂澜的打法：重斩、裂锋打出暴击叠血怒，3 层以上按血刃。'),
+});
+const LV_SK = { warrior: ['w_rend'] };      // 不在职业六个基础技能里、随等级学的技能
+const WAR_OVF = { lv: 10, at: 90, cost: 20, dmg: 120 };      // 怒溢：几级学会、怒气到多少触发、耗多少、多砍多少（强度 100% 时）
+/* 角色学到了的等级技能 */
+const lvSkills = ch => (LV_SK[ch.cls] || []).filter(id => SK[id].lv <= ch.lv);
+/* 学到新技能（升级、点天赋、读档、重置）以后理一理技能栏：输出位置的战士把等级技能放上去，先顶坦克技能、再顶冲锋；坦克不动（新技能在「没带上」里） */
+const LV_DROP = { warrior: ['w_taunt', 'w_wall', 'w_reflect', 'w_mount', 'w_charge'] };
+function lvLearn(ch) {
+  if (!ch || !ch.bar || !LV_SK[ch.cls] || roleOfChar(ch) !== 'dps') return ch;
+  for (const id of lvSkills(ch)) { if (ch.bar.indexOf(id) >= 0 || (ch.lvOff && ch.lvOff[id])) continue; let j = -1; for (const x of LV_DROP[ch.cls]) if (j < 0) j = ch.bar.indexOf(x); if (j >= 0) ch.bar[j] = id }
+  return ch;
+}
+/* 玩家在技能页自己把等级技能换下来了：记住，以后升级、点天赋、读档都不再自动放回去；自己再放上去就取消（25_char.js 的 barSwap 开头调） */
+function lvMark(ch, slot, id) {
+  const L = LV_SK[ch.cls]; if (!L || !ch.bar) return;
+  if (L.indexOf(id) >= 0 && ch.lvOff) delete ch.lvOff[id];
+  const out = ch.bar[slot]; if (ch.bar.indexOf(id) < 0 && L.indexOf(out) >= 0) (ch.lvOff || (ch.lvOff = {}))[out] = 1;
+}
 const TAL = {}; for (const c in TREE) TREE[c].forEach((tr, ti) => tr.t.forEach(t => { t.tree = ti; t.cls = c; TAL[t.id] = t }));
 const talPoints = lv => Math.max(0, lv - 1);
 /* 新学的技能写的 rep 不在技能栏上（已经被别的天赋技能顶掉了）时，顶哪一格：从后往前找一个职业自带的技能，
@@ -265,10 +293,13 @@ const talPoints = lv => Math.max(0, lv - 1);
    一个都找不到就返回 -1：不上技能栏，放在技能页「没带上」那一排，自己换 */
 const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'] };      // 打法离不开的，新技能不顶它们
 function talRepSlot(ch, t) {
+  if (LV_DROP[ch.cls] && roleOfChar(ch) === 'dps') for (const x of LV_DROP[ch.cls]) { const j = ch.bar.indexOf(x); if (j >= 0) return j }      // 输出位置的战士：先顶坦克技能，再顶冲锋
   const C = CLS[ch.cls], ik = INTR_SK[ch.cls], keep = {}; for (const id of TAL_CORE[ch.cls]) keep[id] = 1; for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id]) { if (TAL[id].sk) keep[TAL[id].sk] = 1; if (TAL[id].on) keep[TAL[id].on] = 1 }
   for (let i = ch.bar.length - 1; i > 0; i--) { const id = ch.bar[i]; if (id && C.sk.indexOf(id) > 0 && id !== ik && !keep[id]) return i }
   return -1;
 }
 const TAL_VER = 2;                                                 // 存档里的天赋是哪一版的；不是这一版就清掉、退点
 const OFF_DPS = { warrior: 1.2, paladin: 1.3, priest: 1.1 };       // 本来不是输出的职业点了输出系：伤害乘这么多，补上基础技能的差距
+/* 输出战士的这个补偿再按等级打折：低等级怒气来得快（挨打、普攻涨的怒气占得多），加了裂锋以后 10、20 级偏强——10 级及以下 ×0.9，往上慢慢涨到 40 级 ×1（庚第二轮） */
+const offLvK = (cls, lv) => cls === 'warrior' ? Math.min(1, .9 + .1 * Math.max(0, lv - 10) / 30) : 1;
 const OFF_HEAL = { paladin: 1.5 };

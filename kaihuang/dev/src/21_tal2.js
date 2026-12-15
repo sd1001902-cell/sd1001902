@@ -36,7 +36,7 @@ const T2K = {
   thunderlock: 300,  // 雷锁
   pstack: .3,       // 叠毒：多出来的每层是一层毒伤的几成
   envenom: 1.2,        // 蚀心：处决打出毒几秒的伤害
-  wave: .1,          // 血浪：第二刀几成
+  wave: .1,          // 血浪：第二刀几成（血浪已撤，w37 改成「血刃」；这段留着不生效）
   kindle: .01,       // 薪火：每点每层多少暴击
   chase: .2,         // 追焰：追的那团火几成
   frostbolt: 1.25,      // 寒魄：寒弹是炎弹的几成伤害
@@ -60,6 +60,8 @@ function t2poison(G, u, e, add) {      // 给 e 叠 add 层淬毒（刺客的）
   const b = hasBuff(e, 'poison'), mine = b && b.by === u.id, n = Math.min(t2pcap(u), (mine ? b.n || 1 : 0) + add), base = 60 * (1 + skb(u, 'r_poison', 'dmg')) * u.pow;
   addBuff(e, 'poison', 12 + skb(u, 'r_poison', 'dur'), { dps: base * (1 + T2K.pstack * (n - 1)), by: u.id, acc: mine ? b.acc : 0, n });
 }
+/* 没点第二层以后天赋的人也会走到 tal2Do / tal2After（等级技能裂锋、血刃带 t2）：身上的状态、内置冷却、地上的东西三样一起建，免得以后点了天赋 tal2Init 以为建过了 */
+function t2state(u) { u.t2s = {}; u.t2c = u.t2c || {}; u.t2z = u.t2z || []; return u.t2s }
 function tal2Init(G, u, ps) {
   let on = false; for (const k in u.flags) if (k.charCodeAt(0) === 116 && k[1] === '_') { on = true; break }
   u.t2 = on; if (!on) return; G.t2on = 1;
@@ -170,7 +172,7 @@ function tal2Cast(G, u, id, ct) {
 }
 /* ---------- 放技能：改了用法的、招牌的。返回 true = 这里放完了 ---------- */
 function tal2Do(G, u, id, tg, m) {
-  const f = u.flags, S = u.t2s; u.t2sk = id;
+  const f = u.flags, S = u.t2s || t2state(u); u.t2sk = id;
   if (id === 'm_blink') { S.bx = u.x; S.by = u.y }
   if (f.t_windshadow && tg && t2ok(u, tg) && SK[id].range === 'melee' && hasBuff(u, 'flurry') && !behind(u, tg)) t2behind(G, u, tg);      // 风影：每一刀先绕到背后
   switch (id) {
@@ -212,6 +214,15 @@ function tal2Do(G, u, id, tg, m) {
       const ox = u.x, oy = u.y, a = datan2(u.y - tg.y, u.x - tg.x), d = tg.r + u.r + 8; u.x = tg.x + dcos(a) * d; u.y = tg.y + dsin(a) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = a + PI;
       for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, thr: 2 }); if (e.alive && f.sunder) addBuff(e, 'sunder', 12, { n: t2cap(u), by: u.id }) }
       addBuff(u, 't_army', 6); gainRes(u, 20); ev(G, { k: 'blink', u: u.id, ox, oy, roll: 1 }); ev(G, { k: 't2', e: 'army', u: u.id, x: u.x, y: u.y }); u.act = 'atk'; return true;
+    }
+    case 'w_rend': {      // 裂锋：耗怒的单体一刀。破甲叠一层；血怒（狂澜）这一刀暴击 +20%
+      const ck = f.fury ? WAR_K.rendCrit : 0; u.crit += ck; dealDmg(G, u, tg, WAR_K.rend * m, { phys: 1, melee: 1, thr: 1.5 }); u.crit -= ck;
+      if (f.sunder && tg.alive) { const b = hasBuff(tg, 'sunder'); addBuff(tg, 'sunder', 12, { n: Math.min(t2cap(u), (b && b.by === u.id ? b.n : 0) + 1), by: u.id }) }
+      u.act = 'atk'; return true;
+    }
+    case 'w_bloodblade': {      // 血刃：血怒每层多一成五伤害、多 5% 暴击
+      const n = u.stk && u.stk.id === 'fury' ? u.stk.n : 0, ck = .05 * n; u.crit += ck; dealDmg(G, u, tg, WAR_K.blade * m * (1 + WAR_K.bladeN * n), { phys: 1, melee: 1, thr: 1.5 }); u.crit -= ck;
+      if (n >= 5) ev(G, { k: 't2', e: 'bblade', u: u.id, t: tg.id, n }); u.act = 'atk'; return true;
     }
     case 'w_mount': {
       addBuff(u, 'mount', 10); G.t2mount = 1; for (const e of t2foes(G, u, u.x, u.y, 160)) if (e.kind === 'mob' || e.kind === 'boss') t2taunt(G, u, e, 3);
@@ -379,7 +390,7 @@ function tal2Quake(G, u) {      // 三叠浪：震一下
 }
 /* ---------- 放完技能顺手的事（原来那段和上面 tal2Do 放完都走这里） ---------- */
 function tal2After(G, u, id, tg) {
-  const f = u.flags, S = u.t2s, m = 1 + skb(u, id, 'dmg'), foe = t2ok(u, tg) ? tg : null; u.t2sk = '';
+  const f = u.flags, S = u.t2s || t2state(u), m = 1 + skb(u, id, 'dmg'), foe = t2ok(u, tg) ? tg : null; u.t2sk = '';
   switch (id) {
     case 'w_bash': if (f.t_bastion) addBuff(u, 't_bastion', 6); break;
     case 'w_charge': if (f.t_chargesunder && f.sunder && foe) { const b = hasBuff(foe, 'sunder'); addBuff(foe, 'sunder', 12, { n: Math.min(t2cap(u), (b && b.by === u.id ? b.n : 0) + 2), by: u.id }) } break;
@@ -420,6 +431,12 @@ function tal2After(G, u, id, tg) {
     else if (u.stk && u.stk.id === 'charge' && u.stk.n >= t2charge(u)) S.dis = 1;
   }
   if (hasBuff(u, 't_storm') && id !== 'm_storm') { const c = foe || G.byId[u.target]; if (t2ok(u, c)) { dealDmg(G, u, c, T2K.storm[0] + T2K.storm[1] * (u.stk && u.stk.id === 'charge' ? u.stk.n : 0), {}); ev(G, { k: 't2', e: 'bolt', u: u.id, x: c.x, y: c.y }) } }
+}
+/* 怒溢：输出战士怒气 80 以上，普攻之后多耗 20 怒气多砍一截（不占公共冷却）。破甲每层多一成，血怒必定暴击 */
+const WAR_K = { rend: 260, rendCrit: .1, blade: 170, bladeN: .1, dump: 90, dumpGap: 70, gap: .5 };      // 裂锋、血刃的伤害（强度 100% 时）、裂锋给狂澜加的暴击、血刃每层血怒加几成；电脑：怒气到 dump 先按裂锋，重斩在冷却时到 dumpGap 就按，重斩还要等 gap 秒以上时裂锋补空档
+function warOverflow(G, u, tg) {
+  u.res -= WAR_OVF.cost; const sd = u.flags.sunder ? hasBuff(tg, 'sunder') : null, k = 1 + (sd && sd.by === u.id ? .1 * sd.n : 0);
+  const ck = u.flags.fury ? .3 : 0; u.crit += ck; dealDmg(G, u, tg, WAR_OVF.dmg * k, { phys: 1, melee: 1 }); u.crit -= ck; ev(G, { k: 't2', e: 'ovf', u: u.id, t: tg.id });
 }
 /* 契兽咬了一口以后：同心叠层、兽王溅射 */
 function t2petBite(G, u, tg) {
@@ -498,6 +515,13 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
   const big = tg.kind === 'boss' || foes.length >= 2 || G.kind === 'arena';
   switch (u.cls) {
     case 'warrior':
+      if (roleOf(u) === 'dps' && u.gcd <= 0 && !u.cast && dist(u, tg) - tg.r <= u.r + MELEE_R) {      // 输出战士：怒气快满先用裂锋泄掉，再打体系（血刃 / 断岳），重斩好了先按重斩（不要钱还涨怒气），重斩还要等一阵时裂锋补空档
+        const keep = (has('w_cleave') && !(u.cds.w_cleave > 1.5) ? skv(u, 'w_cleave', 'cost') : 0) + (has('w_bloodblade') && !(u.cds.w_bloodblade > 1.5) ? 20 : 0);
+        if (near(135) >= 2 && ready('w_quake') && u.res >= 40 && go('w_quake')) return true;      /* 身边两只以上：先震地 */
+        if (ready('w_rend') && (u.res >= WAR_K.dump || (u.res >= WAR_K.dumpGap && (u.cds.w_slash || 0) > 0)) && go('w_rend')) return true;      /* 怒气快满：先泄（重斩好了的时候等更满一点再泄） */
+        if (ready('w_bloodblade') && (!f.fury || (u.stk && u.stk.id === 'fury' && u.stk.n >= 3)) && go('w_bloodblade')) return true;
+        if (ready('w_rend') && (u.cds.w_slash || 0) > WAR_K.gap && u.res >= 30 + keep && go('w_rend')) return true;      /* 重斩还要等一阵：裂锋补空档（只差一点就等重斩，重斩不要钱还涨怒气） */
+      }
       if (ready('w_mount') && big && (u === G.tank || G.party.length === 1) && (u.hp < u.hpMax * .6 || hurt(.6) >= 2)) go('w_mount');
       if (ready('w_army') && big && dist(u, tg) - tg.r < 400 && go('w_army')) return true;
       if (f.t_tripquake && !S.quake && u.res >= 40 && near(135) >= 1 && go('w_quake')) return true;
