@@ -7337,8 +7337,6 @@ if (typeof dungeonTick === 'function') { const f = dungeonTick; dungeonTick = fu
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
 const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
-const DAY_XP = 12000;                 // 1–9 级每天打怪能拿的足额经验；超过以后只给一成（任务经验不算在里面）
-const dayXp = lv => lv < 10 ? DAY_XP : (lv < 20 ? 100 : 100 + 2 * (lv - 20)) * (45 + 12 * lv);      // 10 级起：每天足额 = 100 只同级怪的经验（10 级 16,500，19 级 27,300）；20 级起每级多 2 只，正好是升一级要的量（20 级 28,500，29 级 46,374）
 const IDLE_PER_H = 4, IDLE_MAX_H = 12;      // 离线挂机：每小时顶 4 只同级怪，最多攒 12 小时
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 /* 升一级要的经验。1–9 级是原来那条二次曲线；10 级起改成平缓的：每级 = 同级怪 80 只起、每级多 2 只（原来那条到 19 级要 312 只，太陡） */
@@ -7398,12 +7396,12 @@ function charStats(ch) {
   return o;
 }
 /* —— 经验 —— */
-function gainXp(ch, v, src) {
-  if (ch.lv >= LV_CAP || v <= 0) return { v: 0, up: 0, thin: 0 }; let thin = 0;
-  if (src === 'kill') { const k = dayKey(Date.now()); if (ch.day.k !== k) ch.day = { k, xp: 0 }; const left = Math.max(0, dayXp(ch.lv) - ch.day.xp), full = Math.min(v, left); ch.day.xp += v; if (full < v) { thin = 1; v = full + Math.round((v - full) * .1) } }
+// 角色经验始终按本次奖励结算，兼容旧存档里仍有的 day 字段。
+function gainXp(ch, v) {
+  if (ch.lv >= LV_CAP || v <= 0) return { v: 0, up: 0 };
   ch.xp += v; let up = 0; while (ch.lv < LV_CAP && ch.xp >= xpNeed(ch.lv)) { ch.xp -= xpNeed(ch.lv); ch.lv++; up++ }
   if (up) eachSkillBar(ch, lvLearn);      /* 升了级学到等级技能：输出位置的战士放上技能栏（13_talents.js） */
-  if (ch.lv >= LV_CAP) ch.xp = 0; return { v, up, thin };
+  if (ch.lv >= LV_CAP) ch.xp = 0; return { v, up };
 }
 /* —— 背包、装备 —— */
 /* 换装只动背包与装备栏。替换时把旧装备放回同一个背包格。 */
@@ -7580,7 +7578,7 @@ function qTurnIn(ch, id) {
   const Q = QBY[id]; if (qState(ch, Q) !== 'ready') return null; delete ch.q[id]; ch.qd[id] = 1; const r = Q.rew, it = qRewardItem(ch, Q), out = { xp: 0, up: 0, gold: r.gold || 0, item: it, pot: r.pot || 0, worn: 0 };
   ch.gold += out.gold; if (r.pot) ch.pot = Math.min(POT_MAX, ch.pot + r.pot);
   if (it) { const got=addItem2(ch,it,{source:'任务 · '+Q.n});if(got==='bag'&&isUp(ch,it)&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;else if(got==='sold')out.sold=ITEM[it].price }      // 任务给的装备比身上好就直接换上
-  const g = gainXp(ch, r.xp, 'quest'); out.xp = g.v; out.up = g.up; return out;
+  const g = gainXp(ch, r.xp); out.xp = g.v; out.up = g.up; return out;
 }
 function qBump(ch, id, n) { const s = ch.q[id], Q = QBY[id]; if (!s || s.n >= qNeed(Q)) return null; s.n = Math.min(qNeed(Q), s.n + (n || 1)); return { Q, n: s.n, need: qNeed(Q), done: s.n >= qNeed(Q) } }
 function qOnKill(ch, mob) {
@@ -7607,8 +7605,8 @@ function lootGreen(ch, lv) {
 }
 const ELITE_DROP = { greymane: 'b_greymane', hook: 'b_hook', shardmom: 'b_shardmom' };
 function onKill(ch, e, inDg) {
-  const out = { xp: 0, up: 0, thin: 0, gold: 0, items: [], q: [] }; ch.kills++;
-  if (!inDg) { const g = gainXp(ch, Math.round(mobXp(e.lv, ch.lv) * (e.elite ? 4 : 1) * (e.sum ? .3 : 1)), 'kill'); out.xp = g.v; out.up = g.up; out.thin = g.thin }
+  const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
+  if (!inDg) { const g = gainXp(ch, Math.round(mobXp(e.lv, ch.lv) * (e.elite ? 4 : 1) * (e.sum ? .3 : 1))); out.xp = g.v; out.up = g.up }
   out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
   if (!inDg && !e.sum) {
     if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
@@ -7672,7 +7670,7 @@ function khDecideRoll(ch,r,choice,random=MRND) {
 function idleCalc(ch, now) {
   const h = Math.min(IDLE_MAX_H, (now - ch.last) / 3600e3); if (!(h >= .15)) return null;
   const k = h * IDLE_PER_H, out = { h, xp: 0, up: 0, gold: Math.round(k * (1 + ch.lv * .5) * 1.5), items: [] }; ch.gold += out.gold;
-  const g = gainXp(ch, Math.round(k * (45 + 12 * ch.lv)), 'idle'); out.xp = g.v; out.up = g.up;
+  const g = gainXp(ch, Math.round(k * (45 + 12 * ch.lv))); out.xp = g.v; out.up = g.up;
   const n = Math.floor(k / 12 + MRND() * .999); for (let i = 0; i < n; i++) { const id = lootGreen(ch, ch.lv); if(addItem2(ch,id,{source:'离线历练'})==='bag')out.items.push(id);else out.sold=(out.sold||0)+ITEM[id].price }
   ch.last = now; return out;
 }
@@ -8882,7 +8880,7 @@ const SOC_T = {
   hiNoon: ['中午好', '午休摸鱼', '吃完饭了 上来刷两把'],
   hiR: ['晚上好', '有人', '来了', '嗨', '哈喽', '晚上好呀', '在的'],
   late: ['困了 挂机睡觉', '明天还上班 再刷一把就睡', '吃宵夜去了', '这个点还有人啊', '睡不着 上来逛逛', '熬夜冠军报道', '再打一把就睡 真的'],
-  chat: ['这游戏挺上头的', '离线挂机一晚上升了一级 舒服', '挂机党来报道', '周末冲冲冲', '{city}今天好热闹', '{zone}风景还挺好看', '我的{cls}终于{lv}级了', '有没有一起练级的', '求个公会 每天在线', '打怪经验满了 去做任务了', '今天手好顺', '自动战斗真香', '有人玩{cls}吗 怎么样', '{area}那边好多人', '刚掉了一件绿装 比身上的还好', '今天运气不错', '{name} 你也在啊', '有没有{cls}来聊聊天赋', '一个人刷{zone}好无聊', '今晚就刷{dg}了', '有人玩{cls}吗 怎么样？', '{zone}哪里怪最多？'],
+  chat: ['这游戏挺上头的', '离线挂机一晚上升了一级 舒服', '挂机党来报道', '周末冲冲冲', '{city}今天好热闹', '{zone}风景还挺好看', '我的{cls}终于{lv}级了', '有没有一起练级的', '求个公会 每天在线', '谁一起刷到升级啊', '今天手好顺', '自动战斗真香', '有人玩{cls}吗 怎么样', '{area}那边好多人', '刚掉了一件绿装 比身上的还好', '今天运气不错', '{name} 你也在啊', '有没有{cls}来聊聊天赋', '一个人刷{zone}好无聊', '今晚就刷{dg}了', '有人玩{cls}吗 怎么样？', '{zone}哪里怪最多？'],
   chatLow: ['刚开的号 有人带吗', '萌新求带', '这游戏怎么玩啊 刚来', '刚建的号 {lv}级了', '新人报到'],
   chatQ: ['还行', '挺好玩的', '我玩的就是', '有', '+1', '看你喜欢', '{area}'],
   chatR: ['哈哈', '+1', '是的', '哈哈哈', '我也是', '真的', '可以可以', '6', '确实', '同感', '笑死'],
@@ -8902,10 +8900,10 @@ const SOC_T = {
   showR: ['恭喜', '欧皇', '羡慕', '我刷了二十趟都没见过', '恭喜恭喜', '6', '大佬带带', '眼红了', '恭喜 下次轮到我', '这运气'],
   trade: ['出【{item}】 {price}金 要的喊', '收【{item}】 价格好说', '便宜出几件绿装', '收药水 {p}金一瓶 有的来', '有人出【{item}】吗', '出一堆绿装 便宜卖'],
   tradeR: ['多少', '{price}出不', '还在吗', '我要了', '贵了'],
-  ask: [['{quest}这个任务在哪做啊', 'quest'], ['{elite}在哪刷', 'elite'], ['{dg}几级能进', 'dgLv'], ['{dg}门在哪', 'dgGate'], ['{cls}点哪系天赋好', 'tal'], ['药水在哪买', 'pot'], ['10级以后去哪练', 'zone2'], ['自动战斗怎么开', 'auto'], ['为啥打怪经验变少了', 'thin'], ['怎么换装备啊', 'equip'], ['技能怎么换', 'skill'], ['竞技场几级能打', 'arena'], ['【{item}】哪个本出的', 'item'], ['{boss}怎么打 有啥技巧', 'mech']],
+  ask: [['{quest}这个任务在哪做啊', 'quest'], ['{elite}在哪刷', 'elite'], ['{dg}几级能进', 'dgLv'], ['{dg}门在哪', 'dgGate'], ['{cls}点哪系天赋好', 'tal'], ['药水在哪买', 'pot'], ['10级以后去哪练', 'zone2'], ['自动战斗怎么开', 'auto'], ['打怪经验有每日上限吗', 'xp'], ['怎么换装备啊', 'equip'], ['技能怎么换', 'skill'], ['竞技场几级能打', 'arena'], ['【{item}】哪个本出的', 'item'], ['{boss}怎么打 有啥技巧', 'mech']],
   askHelp: ['帮顶', '不知道 帮顶', '我也想知道'],
   thanks: ['谢谢大佬', '懂了 谢谢', '感谢🙏', '好的 谢谢', '哦哦 谢了', '原来如此'],
-  moan: [['{zone}的{mob}好多 走两步就被围', ['是的', '拉一只打一只', '+1', '{mob}确实多']], ['打怪经验又满了 只能做任务', ['+1', '我也是', '明天再刷']], ['roll点又输了 今天什么运气', ['哈哈哈', '我也是', '习惯就好', '惨']], ['{elite}打了三次没打过', ['叫人一起打', '升两级再去', '我也是']], ['竞技场遇到个{cls} 打不过', ['{cls}是猛', '哈哈哈', '多打几把就会了']], ['药水又喝光了', ['主城商人买', '哈哈']], ['又倒了 红圈根本看不见', ['红圈要提前走', '+1', '惨']], ['刷了一晚上 一件蓝都没出', ['多刷几次就出了', '我也是', '惨', '非酋+1']]],
+  moan: [['{zone}的{mob}好多 走两步就被围', ['是的', '拉一只打一只', '+1', '{mob}确实多']], ['这片怪等级有点低啊', ['换个地方吧', '往前走走', '找同级的刷']], ['roll点又输了 今天什么运气', ['哈哈哈', '我也是', '习惯就好', '惨']], ['{elite}打了三次没打过', ['叫人一起打', '升两级再去', '我也是']], ['竞技场遇到个{cls} 打不过', ['{cls}是猛', '哈哈哈', '多打几把就会了']], ['药水又喝光了', ['主城商人买', '哈哈']], ['又倒了 红圈根本看不见', ['红圈要提前走', '+1', '惨']], ['刷了一晚上 一件蓝都没出', ['多刷几次就出了', '我也是', '惨', '非酋+1']]],
   moanR: ['+1', '我也是', '哈哈哈', '习惯就好', '惨', '同感'],
   recruit: ['【{gname}】收人 {lv}级以上 每晚开{dg} 来的打1', '{gname}收人 新手也要 带升级', '【{gname}】招治疗和坦克 有意的回1', '{gname}缺人 在线就行 不强制'],
   recruitR: ['1', '我能来吗', '1 {mycls}{lv}级'],
@@ -9051,7 +9049,7 @@ function socAsk(W, f, p, on) {
   else if (kind === 'pot') { const n = NPC[f].find(x => x.id === 'shop'); ans = ['营地' + (n ? n.n.split(' ')[0] : '') + '那买', '主城商人', '营地里卖药的', '主城商人那 ' + POT_PRICE + '金一瓶'] }
   else if (kind === 'zone2') { const zs = Object.keys(ZONES); if (zs.length < 2) return; const z = ZONES[zs[1]]; ans = ['回城 出城选' + z.n, z.n + ' ' + z.lv[0] + '到' + z.lv[1] + '级', '出城的时候选' + z.n] }
   else if (kind === 'auto') ans = ['队伍下面点基础自动', '基础技能按 G 切换', '增益要自己按，药水左边'];
-  else if (kind === 'thin') ans = ['每天打怪经验有上限 做任务不限', '打怪经验满了 去做任务', '每天有足额经验 超了只给一成'];
+  else if (kind === 'xp') ans = ['随便刷，打怪经验不设每日上限', '找同级的怪刷，太低的经验少'];
   else if (kind === 'equip') ans = ['背包里点那件 再点装备', '背包里有个 换上更好的', '带箭头的就是比身上好的'];
   else if (kind === 'skill') ans = ['技能页点没带上的 换上去', '技能页里换', '天赋学到的技能在技能页换上'];
   else if (kind === 'arena') { if (typeof ARENA === 'undefined') return; ans = [ARENA.minLv + '级', ARENA.minLv + '级就能打 主城点竞技场', '主城竞技场 ' + ARENA.minLv + '级'] }
@@ -9135,7 +9133,7 @@ function socHear(chn, x) {
     else if (/天赋/.test(x)) ans = ['看你打啥 打本点' + TREE[CH.cls][0].n, '我点的' + TREE[CH.cls][1].n + ' 还行'];
     else if (/自动/.test(x)) ans = ['队伍下面点基础自动'];
     else if (/竞技场/.test(x) && typeof ARENA !== 'undefined') ans = [ARENA.minLv + '级就能打 主城点竞技场'];
-    else if (/经验/.test(x)) ans = ['每天打怪经验有上限 做任务不限'];
+    else if (/经验/.test(x)) ans = ['每天想刷多少都行，打低等级怪经验少'];
     const helpers = pool.filter(p => ['help', 'vet', 'chat'].indexOf(SOC_PERS[p.p].k) >= 0 || gk);
     if (ans && helpers.length && R() < (gk ? .9 : .75)) reply(ans, 1, helpers, 5); else if (R() < (gk ? .6 : .3)) reply(gk ? ['不知道诶', '我也不清楚', '问问别人'] : SOC_T.askHelp, 1);
     return;
@@ -28103,28 +28101,28 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
 
 /* ================= 战斗界面：血条、技能盘、摇杆、小地图、任务（都画在画布上） ================= */
 const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif', FONTN = '"Avenir Next Condensed","DIN Condensed","Arial Narrow","PingFang SC",system-ui,sans-serif', FONTS = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif';
-// 右下角两排技能，底排从左至右是团队增益、药水、切目标、主键。技能配置页沿用同一坐标。
-const SK_WHEEL = [[0,0,31], [0,-66,24], [-60,-66,24], [-120,-66,24], [0,-126,24], [-60,-126,24], [-120,-126,24]];
-const SK_BOON = { x:-168, y:0, r:19 };
+// 右下角双弧，三枚近手键、三枚外圈键，增益在弧顶。技能配置页沿用同一坐标。
+const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23], [-111,-94,24], [-52,-131,24]];
+const SK_BOON = { x:4, y:-143, r:19 };
 const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
 const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7, JGRAB = 92;      // 轮盘固定在左下角：只有按在它附近（JGRAB 以内）才算推轮盘，别处点的是怪
 function hudCtxLayout(w) {
-  const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.btn[3].x - HUD.btn[3].r - 14;
+  const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.btn[4].x - HUD.btn[4].r - 14;
   b.w = Math.min(hi - lo, Math.max(144, w + 32));
   b.x = Math.max(lo, Math.min(hi - b.w, (LW - b.w) / 2));
 }
 function hudLayout() {
-  const R = LW - SAFE.r, floor = LH - Math.max(0, (SAFE.b||0) - 7), mx = R - 41, my = floor - 44;
+  const R = LW - SAFE.r, floor = LH - Math.max(0, (SAFE.b||0) - 7), mx = R - 45, my = floor - 59;
   HUD.btn = SK_WHEEL.map(([dx, dy, r]) => ({ x: mx + dx, y: my + dy, r }));
-  HUD.cyc = { x: mx - 64, y:my, r:19 };
-  HUD.pot = { x: mx - 116, y:my, r:19 };
+  HUD.cyc = { x: mx - 132, y:my+24, r:19 };
+  HUD.pot = { x: mx - 183, y:my+8, r:19 };
   HUD.buff = { x: mx + SK_BOON.x, y:my + SK_BOON.y, r:SK_BOON.r };
   HUD.menu = { x:R - 22, y:22, r:16 };
   HUD.map = { x:R - 138, y:6, w:96, h:74 };
   HUD.joy = { x: SAFE.l + 97, y:LH - 92, r:46 };
   HUD.mount = { x: SAFE.l + 26, y: LH - 90, r: 18 };
   // 血条、状态、读条和开怪键共享中间的可用空间，避让两侧触控区和底部手势条。
-  const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.buff.x - HUD.buff.r - 14;
+  const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
   const w = Math.min(216, hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
   HUD.vitals = { x, y:floor - 35, w };
   HUD.ctx = { x:0, y:floor - 122, w:144, h:30 };
@@ -28134,7 +28132,7 @@ function hudLayout() {
   HUD.frames = [];
   const g = typeof G !== 'undefined' && G, n = g && g.party ? g.party.length : 1;
   if (n>5) raidFrameLayout();
-  else for (let i=0;i<5;i++) HUD.frames.push({x:SAFE.l+8,y:8+i*33,w:132,h:29});
+  else for (let i=0;i<5;i++) HUD.frames.push({x:SAFE.l+8,y:8+i*(g?.kind==='dungeon'?28:33),w:g?.kind==='dungeon'?111:132,h:g?.kind==='dungeon'?24:29});
   const f = HUD.frames[Math.min(n,10)-1] || HUD.frames[0], dg = g && g.kind === 'dungeon';
   HUD.basic = { x: SAFE.l+(dg?102:8), y:f.y+f.h+6, w:dg?64:92, h:28 };
 }
@@ -28191,15 +28189,21 @@ function drawHud(c, G) {
     const u = G.party[i], f = HUD.frames[i], me = u === P, sel = P.ftarget === u.id, UC = CLS[u.cls];
     rr(c, f.x, f.y, f.w, f.h, 4); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#b89a55' : '#3d3832'; c.stroke();
     c.fillStyle = ROLE_COL[UC.role]; c.fillRect(f.x + 1.5, f.y + 2, 3.5, f.h - 4);
-    txt(c, (me ? u.lv + ' 级 ' + u.name : u.name + ' · ' + clsN(u.cls, u.fac)), f.x + 9, f.y + 11.5, (me ? '600 ' : '') + '10.5px ' + FONT, u.alive ? (me ? '#f0dca8' : '#e2d9c6') : '#6a645a');
-    if (!u.alive) { txt(c, '倒下', f.x + f.w - 6, f.y + 22, '10px ' + FONT, '#8a4a40', 'right'); continue }
-    const bx = f.x + 9, bw = f.w - 15, fr = u.hp / u.hpMax; c.fillStyle = '#0a0a0a'; c.fillRect(bx, f.y + 15, bw, 7); c.fillStyle = fr > .5 ? '#4e9a48' : fr > .25 ? '#c89a30' : '#c0402e'; c.fillRect(bx, f.y + 15, bw * fr, 7);
-    if (khShieldNow(u,G) > 0) { c.fillStyle = 'rgba(255,240,190,.85)'; c.fillRect(bx + bw * fr, f.y + 15, Math.min(bw * (1 - fr), bw * khShieldNow(u,G) / u.hpMax), 7); c.fillRect(bx, f.y + 15, bw * Math.min(fr, khShieldNow(u,G) / u.hpMax), 2) }
-    if (u.resMax) { c.fillStyle = '#0a0a0a'; c.fillRect(bx, f.y + 23.5, bw, 2.6); c.fillStyle = UC.res.col; c.fillRect(bx, f.y + 23.5, bw * u.res / u.resMax, 2.6) }
+    const slim=f.h<29;
+    if(!slim) txt(c, (me ? u.lv + ' 级 ' + u.name : u.name + ' · ' + clsN(u.cls, u.fac)), f.x + 9, f.y + 11.5, (me ? '600 ' : '') + '10.5px ' + FONT, u.alive ? (me ? '#f0dca8' : '#e2d9c6') : '#6a645a');
+    if (!u.alive) { if(slim) txt(c, u.name, f.x+8,f.y+11,'10px '+FONT,'#a49c8f'); txt(c, '倒下', f.x + f.w - 6, f.y + f.h-6, '10px ' + FONT, '#8a4a40', 'right'); continue }
+    const bx = f.x + 9, bw = f.w - 15, fr = u.hp / u.hpMax; c.fillStyle = '#0a0a0a'; c.fillRect(bx, f.y + (slim?13:15), bw, slim?5:7); c.fillStyle = fr > .5 ? '#4e9a48' : fr > .25 ? '#c89a30' : '#c0402e'; c.fillRect(bx, f.y + (slim?13:15), bw * fr, slim?5:7);
+    if (khShieldNow(u,G) > 0) { c.fillStyle = 'rgba(255,240,190,.85)'; c.fillRect(bx + bw * fr, f.y + (slim?13:15), Math.min(bw * (1 - fr), bw * khShieldNow(u,G) / u.hpMax), slim?5:7); c.fillRect(bx, f.y + (slim?13:15), bw * Math.min(fr, khShieldNow(u,G) / u.hpMax), 2) }
+    if (u.resMax) { c.fillStyle = '#0a0a0a'; c.fillRect(bx, f.y + f.h-5, bw, slim?2:2.6); c.fillStyle = UC.res.col; c.fillRect(bx, f.y + f.h-5, bw * u.res / u.resMax, slim?2:2.6) }
     let ix = f.x + f.w - 7; const dot = (col, s) => { c.fillStyle = col; c.beginPath(); c.arc(ix - 4, f.y + 8, 4.5, 0, TAU); c.fill(); if (s) txt(c, s, ix - 4, f.y + 11, '700 8px ' + FONTN, '#111', 'center'); ix -= 11 };
     if (dg && B && G.pull && B.alive && B.target === u.id) { c.fillStyle = '#e0503a'; c.beginPath(); c.moveTo(ix - 4, f.y + 3.5); c.lineTo(ix + .5, f.y + 8); c.lineTo(ix - 4, f.y + 12.5); c.lineTo(ix - 8.5, f.y + 8); c.closePath(); c.fill(); ix -= 12 }
     if (hasBuff(u, 'dot')) dot('#b58cf0', '毒'); const bn = hasBuff(u, 'burn'); if (bn) dot('#f0903c', String(bn.n)); if (hasBuff(u, 'hot')) dot('#7fe08a'); if (hasBuff(u, 'wall')) dot('#b8cce0'); if (hasBuff(u, 'evade')) dot('#c0d0e0', '闪');
     { const sc = hasBuff(u, 'scar'); if (sc) dot('#ff6a50', String(sc.n)) }      /* 前四个五人本的「破绽」层数（24_cost.js） */
+    if (slim) {
+      const w=ix-f.x-10, full=me?u.lv+' 级 '+u.name:u.name+' · '+clsN(u.cls,u.fac);
+      c.font=(me?'600 ':'')+'10px '+FONT;c.textAlign='left';c.fillStyle=me?'#f0dca8':'#e2d9c6';
+      c.fillText(c.measureText(full).width<=w+6?full:u.name,f.x+8,f.y+10.6,Math.max(8,w));
+    }
     if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * u.cast.t / u.cast.dur, 1.5) }
   }
   // —— 左边：刚捡到的、刚得的经验 ——
@@ -28252,7 +28256,7 @@ function drawHud(c, G) {
     const sp = stRowMe(c, G, P, x, y - 2, w);      /* 乙：主角血条上面一行状态栏（52_status.js），读条往上让 */
     if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y - 21 - sp; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, P.cast.sk.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
-  if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = HUD.xp.thin ? '#6a5a8a' : '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
+  if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
   // —— 右下：技能盘 ——
   let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
   for (let i = 0; i < SK_SLOTS; i++) {
@@ -28318,8 +28322,8 @@ function drawHud(c, G) {
 }
 /* ================= 团本（幽都狱）的界面：十个人的两列小格、该你嘲讽了 =================
    一格一个人：头像 + 血条（+ 资源细条），看图不看字。坦克的格子上有「碎骨」层数，被首领打着的有红菱形，被吞了的格子写「吞」。点格子照样是指定治疗目标（70_main.js 按 HUD.frames 对 G.party）。 */
-const RF_W = 76, RF_H = 23, RF_BUST = new Map();
-function raidFrameLayout() { HUD.frames = []; for (let i = 0; i < 10; i++) HUD.frames.push({ x: SAFE.l + 6 + Math.floor(i / 5) * (RF_W + 4), y: 8 + (i % 5) * (RF_H + 3), w: RF_W, h: RF_H }) }
+const RF_W = 65, RF_H = 19, RF_BUST = new Map();
+function raidFrameLayout() { HUD.frames = []; for (let i = 0; i < 10; i++) HUD.frames.push({ x: SAFE.l + 6 + Math.floor(i / 5) * (RF_W + 4), y: 8 + (i % 5) * (RF_H + 4), w: RF_W, h: RF_H }) }
 function raidBust(u) {      // 头像烤成小图存着（按长相），每帧只贴图
   const L = heroLook(u), k = u.cls + '|' + u.race + '|' + u.fac + '|' + u.name + '|' + u.lv; let cv = RF_BUST.get(k);
   if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 44; try { paintLook(cv, L, true) } catch (er) { } RF_BUST.set(k, cv); if (RF_BUST.size > 40) RF_BUST.delete(RF_BUST.keys().next().value) } return cv;
@@ -28330,20 +28334,20 @@ function drawRaidFrames(c, G) {
     const u = G.party[i], f = HUD.frames[i], me = u === P, sel = P.ftarget === u.id, role = roleOf(u), sw = u.swal > 0;
     rr(c, f.x, f.y, f.w, f.h, 3); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.lineWidth = sel ? 2 : 1; c.strokeStyle = sel ? '#7fe08a' : me ? '#d8b464' : '#3d3832'; c.stroke();
     c.fillStyle = ROLE_COL[role] || '#888'; c.fillRect(f.x + 1, f.y + 2, 2.5, f.h - 4);
-    c.save(); c.beginPath(); c.arc(f.x + 14, f.y + f.h / 2, 9.5, 0, TAU); c.fillStyle = '#1c1915'; c.fill(); c.clip(); c.globalAlpha = u.alive ? 1 : .35; c.drawImage(raidBust(u), f.x + 3.5, f.y + f.h / 2 - 10.5, 21, 21); c.restore(); c.globalAlpha = 1;
-    c.strokeStyle = me ? '#ffd766' : 'rgba(90,79,60,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(f.x + 14, f.y + f.h / 2, 9.5, 0, TAU); c.stroke();
-    const bx = f.x + 27, bw = f.w - 31, by = f.y + 5;
-    if (!u.alive) { txt(c, '倒', bx + bw / 2, f.y + 15.5, '600 11px ' + FONT, '#8a4a40', 'center'); continue }
+    c.save(); c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.fillStyle = '#1c1915'; c.fill(); c.clip(); c.globalAlpha = u.alive ? 1 : .35; c.drawImage(raidBust(u), f.x + 3.5, f.y + f.h / 2 - 8.5, 17, 17); c.restore(); c.globalAlpha = 1;
+    c.strokeStyle = me ? '#ffd766' : 'rgba(90,79,60,.9)'; c.lineWidth = 1; c.beginPath(); c.arc(f.x + 12, f.y + f.h / 2, 7.7, 0, TAU); c.stroke();
+    const bx = f.x + 22, bw = f.w - 25, by = f.y + 3;
+    if (!u.alive) { txt(c, '倒', bx + bw / 2, f.y + 13.5, '600 11px ' + FONT, '#8a4a40', 'center'); continue }
     const fr = Math.max(0, u.hp / u.hpMax); c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 8); c.fillStyle = fr > .5 ? '#4e9a48' : fr > .25 ? '#c89a30' : '#c0402e'; c.fillRect(bx, by, bw * fr, 8);
     if (khShieldNow(u,G) > 0) { c.fillStyle = 'rgba(255,240,190,.9)'; c.fillRect(bx, by, bw * Math.min(1, khShieldNow(u,G) / u.hpMax), 2) }
     if (u.habs > 0) { c.fillStyle = 'rgba(176,96,224,.85)'; const w2 = bw * Math.min(1, u.habs / u.hpMax); c.fillRect(bx + bw - w2, by, w2, 8); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = .8; for (let x = bx + bw - w2; x < bx + bw; x += 4) { c.beginPath(); c.moveTo(x, by + 8); c.lineTo(x + 3, by); c.stroke() } }      // 噬心：紫色斜纹是被吃掉的治疗
-    if (u.resMax) { c.fillStyle = '#0a0a0a'; c.fillRect(bx, by + 10, bw, 2.5); c.fillStyle = CLS[u.cls].res.col; c.fillRect(bx, by + 10, bw * u.res / u.resMax, 2.5) }
+    if (u.resMax) { c.fillStyle = '#0a0a0a'; c.fillRect(bx, by + 9, bw, 2.5); c.fillStyle = CLS[u.cls].res.col; c.fillRect(bx, by + 9, bw * u.res / u.resMax, 2.5) }
     if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 3, bw * u.cast.t / u.cast.dur, 1.5) }
     let ix = f.x + f.w - 4; const tag = (s, col, fg) => { c.font = '700 8.5px ' + FONTN; const w = Math.max(9, c.measureText(s).width + 4); c.fillStyle = col; rr(c, ix - w, f.y + f.h - 9.5, w, 9, 2); c.fill(); txt(c, s, ix - w / 2, f.y + f.h - 2.3, '700 8.5px ' + FONTN, fg || '#111', 'center'); ix -= w + 2 };
     const gb = hasBuff(u, 'gnaw'); if (gb) tag(String(gb.n), gb.n >= 3 ? '#e0503a' : '#e0a050');      // 碎骨层数
     if (B && B.alive && B.combat && B.target === u.id && !sw) { c.fillStyle = '#e0503a'; c.beginPath(); c.moveTo(ix - 4, f.y + f.h - 10); c.lineTo(ix, f.y + f.h - 5.5); c.lineTo(ix - 4, f.y + f.h - 1); c.lineTo(ix - 8, f.y + f.h - 5.5); c.closePath(); c.fill(); ix -= 11 }
     if (hasBuff(u, 'dot')) tag('毒', '#b58cf0');
-    if (role === 'heal' && u.ai && u.ai.heal) { c.fillStyle = u.ai.heal === 'tank' ? '#6f8fb8' : '#d8c070'; c.beginPath(); c.arc(f.x + 22, f.y + 4.5, 3, 0, TAU); c.fill() }      // 治疗分工：蓝点管坦克、金点管全团
+    if (role === 'heal' && u.ai && u.ai.heal) { c.fillStyle = u.ai.heal === 'tank' ? '#6f8fb8' : '#d8c070'; c.beginPath(); c.arc(f.x + 19, f.y + 4, 3, 0, TAU); c.fill() }      // 治疗分工：蓝点管坦克、金点管全团
     if (sw) { c.fillStyle = 'rgba(120,20,10,.72)'; c.fillRect(bx, by - 1, bw, 13); txt(c, '吞 ' + Math.ceil(u.swal), bx + bw / 2, by + 9.5, '700 10px ' + FONT, '#ffd0b0', 'center', 2) }
     const mk = (R.splits || []).some(m => m.id === u.id) || (R.gather && R.gather.id === u.id); if (mk) { c.strokeStyle = 'rgba(255,214,102,' + (.6 + .4 * Math.sin(t * 9)) + ')'; c.lineWidth = 2; rr(c, f.x - 1, f.y - 1, f.w + 2, f.h + 2, 4); c.stroke() }
   }
@@ -32443,7 +32447,7 @@ function khFitActions(){
 }
 function khFitStats(st){
   const pct=x=>+(100*(+x||0)).toFixed(2)+'%';
-  const s=st.sec||{},thin=CH.day.k===dayKey(Date.now())?CH.day.xp:0;
+  const s=st.sec||{};
   const cell=(label,value,accent='')=>'<div class="khFStat"><span>'+label+'</span><b class="'+accent+'">'+value+'</b></div>';
   let h='<header class="khFBar"><b>'+ROLE_N[st.role]+'</b><span>装等 <strong class="gold">'+st.il+'</strong></span><button class="khSetLink" data-khf="stats">详细属性 ›</button></header>';
   h+='<div class="khFStats">'+cell('生命',num(st.hpMax))+cell('耐力',num(st.sta))+cell(s.primaryName||'强度',s.primary!=null?num(s.primary):st.power+'%')+cell('物理减伤',pct(st.armor));
@@ -32455,7 +32459,7 @@ function khFitStats(st){
   h+='</div>';
   if(s.masterName||s.masterDesc)h+='<div class="khFMaster"><b>'+esc(s.masterName||'精通')+'</b>　'+esc(s.masterDesc||'')+'</div>';
   if(khSetCount(CH,1)||khSetCount(CH,2))h+='<div class="khFActive">'+khSetSummary(CH)+'</div>';
-  h+='<div class="khFStatus"><span class="gold">'+num(CH.gold)+' 金币</span>　'+(CH.lv>=LV_CAP?'已满级':num(CH.xp)+' / '+num(xpNeed(CH.lv))+' 经验<br>今日打怪　'+num(Math.min(thin,dayXp(CH.lv)))+' / '+num(dayXp(CH.lv)))+'</div>';
+  h+='<div class="khFStatus"><span class="gold">'+num(CH.gold)+' 金币</span>　'+(CH.lv>=LV_CAP?'已满级':num(CH.xp)+' / '+num(xpNeed(CH.lv))+' 经验')+'</div>';
 
   return h
 }
@@ -33222,7 +33226,7 @@ function enterCity() {
 }
 function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else if (G.kind === 'bg') bgSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; khMountSync(G,CH); HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {
-  HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv), thin: CH.day.k === dayKey(Date.now()) && CH.day.xp >= dayXp(CH.lv) }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
+  HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv) }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
   const here = Q => qZone(Q) === ZONE.id;      // 指引只管这张图上的任务
   HUD.track = qTrack(CH, ZONE.id); let m = null; const act = Object.keys(CH.q).map(id => QBY[id]).filter(here), on = act.find(Q => qState(CH, Q) === 'on'), rd = act.find(Q => qState(CH, Q) === 'ready'), av = QUEST.find(Q => here(Q) && qState(CH, Q) === 'avail');
   if (on) m = qWhere(CH, on); else if (rd) m = qWhere(CH, rd); else if (av) m = qWhere(CH, av); HUD.mark = m;
@@ -33257,7 +33261,7 @@ function metaEvents() {
     case 'khLegend': khLegendFX(G,e); break;
     case 'kill': {
       const r = onKill(CH, e, dg), nm = MOB[e.mob].n.split(' · ').pop(); dirty = true;
-      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp + (r.thin ? '（今天的足额经验拿满了）' : '') : '') + '　金币 +' + r.gold, r.thin ? '#a89f8c' : '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
+      if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
       for (const id of r.items) { const up = isUp(CH, id); feed('得到 【' + ITEM[id].n + '】' + (up ? ' ↑ 比身上的好' : ''), QCOL[ITEM[id].q]); khChime('gear',ITEM[id].q) }
       if(r.sold)feed('背包已满，自动出售 +'+r.sold+' 金币','#dcbe84');
       if(r.khFind){
