@@ -10775,6 +10775,30 @@ const mx4=(()=>{
    const st=s.st==='stun',open=clamp(Math.max(s.b?.mouth??.2,s.mouth||0),0,1);
    const D='#1c2927',M=s.flinch?'#984936':'#415b4b',L=s.flinch?'#f39b6d':'#83a384',B='#daac59',Y='#fce5a0',rust='#915c30',night='#260f10';
    start(s);at(0,.72*sin(t*2.2));
+   // 饕餮的青铜兽冠。两侧佩环随吞咽向嘴边拢，额心琥珀随张口发亮。
+   if(s.royal) {
+     part('feastCrest',-64,-93,128,64,()=>{
+       for(const side of [-1,1]) {
+         at(0,0,0,side,1);
+         p('M0 -90L15 -74L31 -78L39 -66L57 -81L51 -56L32 -48L14 -46L0 -38Z',D,3);
+         p('M2 -78L15 -65L29 -72L37 -60L51 -72L44 -56L33 -51L19 -58L9 -48Z',rust);
+         p('M0 -89L16 -70L30 -76L38 -64L56 -80L48 -62L37 -57L28 -70L15 -63L0 -79Z',B,1.8);
+         p('M3 -82L15 -67L24 -71L14 -64Z M40 -63L52 -74L48 -67Z',Y);
+         out()
+       }
+       p('M0 -89L14 -70L0 -52L-14 -70Z',B,2.2);
+       p('M0 -83L8 -70L0 -59L-8 -70Z',night,1.5)
+     });
+     p('M0 -80L5 -70L0 -61L-5 -70Z',open>.45?gold:red);
+     p('M0 -79L1 -69L-4 -71Z',Y);
+     for(const side of [-1,1]) {
+       at(side*75,-23,side*(.06*sin(t*3)+open*.24),side,1);
+       p('M0 -3L7 5L4 14L11 24L3 41L-6 31L-8 21L-3 14L-6 5Z',D,2.3);
+       p('M-3 5L1 0L4 5L1 12Z M0 14L7 24L3 36L-5 24Z',B);
+       p('M0 19L4 24L2 30L-2 24Z',red);
+       out()
+     }
+   }
    part('mask'+M+(st?1:0),-99,-72,198,107,()=>{
    for(let side=1;side>=-1;side-=2){
      at(0,0,0,side,1);
@@ -10807,7 +10831,7 @@ const mx4=(()=>{
    p('M-41 12Q0 36 41 12L33 28L16 33L-16 33L-33 28Z','#7d2318');
    p('M-27 29Q-15 17 0 23Q15 17 27 29L0 33Z',red);
    for(let i=-4;i<=4;i++){
-     at(i*10,1,0,1,Math.abs(i)===3?1.65:1);p('M-5 -1L5 -1L2 6L0 10L-3 6Z',bone,1.5);p('M0 0L4 0L0 8Z','#b78b5b');out()
+     at(i*10,1,0,1,Math.abs(i)===3?(s.royal?2.15:1.65):1);p('M-5 -1L5 -1L2 6L0 10L-3 6Z',bone,1.5);p('M0 0L4 0L0 8Z','#b78b5b');out()
    }
    for(let i=-3;i<=3;i++){
      at(i*10,34-Math.abs(i)*2,0,1,Math.abs(i)===2?1.34:.83);p('M-5 1L0 -10L5 1Z',bone,1.65);out()
@@ -10821,6 +10845,18 @@ const mx4=(()=>{
    const D='#142731',M=s.flinch?'#ca5133':'#376570',H=s.flinch?'#ff9c65':'#83b7bb',L='#d1ede1',B='#d39a53',dark='#7f2823';
    const bob=sin(2.7*t),tilt=rush?.31:spit?-.15:sin(t*1.8)*.042;
    start(s);
+   // 共工背后的两道卷浪。浪尖随洪水抬起，肩和手仍可清晰读招。
+   if(s.royal && !dead)for(const side of [-1,1]){
+     at(0,3+bob*2,side*.022*bob,side*(rush?.84:1),high?1.20:.97);
+     part('floodCrest',6,-95,98,132,()=>{
+       p('M10 20Q63 -3 69 -39L62 -34Q66 -54 54 -64L67 -60Q59 -77 41 -72Q61 -99 85 -73L94 -56L85 -61Q95 -41 84 -27L98 -38Q93 -3 57 14L67 14L49 23L18 28Z','#183443',3.3);
+       p('M18 19Q74 -5 74 -48L69 -44Q75 -64 59 -75Q87 -69 78 -35L86 -45Q81 -25 71 -15L92 -30Q78 4 25 22Z','#347687');
+       p('M43 -72Q61 -95 83 -73L91 -59L79 -67L82 -57Q71 -79 61 -73L68 -72L64 -67L52 -73Z M80 -37L88 -48L83 -32L71 -18Z M58 -1L78 -14L68 -3L44 7Z','#a4e0db',1.8);
+       p('M48 -75Q63 -89 79 -74L67 -78L60 -76Z M70 -65L77 -59L77 -52Z M83 -26L94 -34L89 -23L78 -15Z',L);
+       p('M40 5Q73 -11 74 -41M88 -21L75 -8L61 -1',null,1.5,'#71c2c2')
+     });
+     out()
+   }
    at(-22,25,sin(2.6*t)*.067);
    p('M14 -9Q-13 -2 -29 -7L-49 -13L-57 -24L-57 -16L-75 -26L-66 -8L-52 5L-49 1L-43 7L-11 18L9 14Z',M,3.3);
    p('M-70 -20L-58 -10L-57 -16L-53 -7L-33 -3L-51 -1L-62 -5Z',H);
@@ -13116,6 +13152,14 @@ const tx4=(()=>{
    p('M-9 1L-7 -3L.2 1L-2 5ZM.1 -8L6 -14L9 -4L5 -1ZM11 -18L16 -21L23 -10L17 -7ZM25 -22L31 -21L36 -11L32 -10Z','#bb382d',1.25,'#7e2c25');
    line('M.1 5L3 8M7 1L11 3M15 -3L17 -.3M24 -6L25 -3','#765b58',1.3)});un();
    pin(42,-10-3*o+1.9*v,.04+.055*w);
+   // 巴蛇张颌时，颈部的赤纹鳞扇随之展开。
+   if(s.royal){
+     pin(-8,-5,-.08+o*.14,1,.88+.29*o);
+     p('M-4 6Q-23 6 -30 -4L-23 -5L-33 -13L-21 -12L-26 -23L-15 -18L-16 -25L-4 -18L2 -8Z','#932932',1.9);
+     p('M-23 -19L-14 -14L-6 -6L-13 -9Z M-28 -11L-12 -6L-16 -4Z M-24 -3L-11 -2L-14 1Z M-14 -20L-12 -18L-8 -11Z',cream);
+     p('M-21 -4L-15 -3L-17 -1Z M-25 -11L-20 -9L-19 -7Z','#ee9f4b');
+     un()
+   }
    pin(-8,6,.15+o*.31);
    p('M-7 -5L18 -6Q24 -4 19 2Q4 11 -12 4Z','#6d2426',2);
    p('M-2 -2L18 -3L16 .5L4 4L-6 1Z',tongue);
@@ -21811,8 +21855,8 @@ function drawDyBoss(c, x, y, id, o) {
   c.save(); c.translate(x + lunge * dir * k, y); c.scale(dir * k, k); if (o.dead > 0) { c.globalAlpha *= 1 - o.dead * .5; c.scale(1 + o.dead * .08, 1 - o.dead * .5) } c.rotate(tip);
   c.translate(-(bb[0] + bb[2] / 2), -(bb[1] + bb[3])); if (typeof KH_DETAIL!=='undefined' && KH_DETAIL && (o.mv>.2 || o.dead || o.act==='cast' || o.act==='raise' || o.act==='stag' || o.act==='charge')) {
     const st=o.dead?'dead':o.act==='stag'?'stun':o.act==='charge'?'charge':o.act==='cast'||o.act==='raise'?'cast':'run';
-    DY.boss(c,id,o.t||0,Object.assign({flinch:o.hit?1:0,st},o.bs||{},o.mv>.2?{move:true}:null));
-  } else DY.boss(c, id, o.t || 0, o.bs ? Object.assign({ flinch: o.hit ? 1 : 0 }, o.bs) : { flinch: o.hit ? 1 : 0 }); c.restore();      /* o.bs：攻击动作要的状态（俯冲、落地、张嘴……各凶兽的画法里认的 st，见 41_anim.js） */
+    DY.boss(c,id,o.t||0,Object.assign({royal:o.royal,flinch:o.hit?1:0,st},o.bs||{},o.mv>.2?{move:true}:null));
+  } else DY.boss(c, id, o.t || 0, Object.assign({royal:o.royal,flinch:o.hit?1:0},o.bs)); c.restore();      /* o.bs：攻击动作要的状态（俯冲、落地、张嘴……各凶兽的画法里认的 st，见 41_anim.js） */
 }
 
 // 只给画像和图鉴留边。战斗位置仍取原有脚点。
@@ -25849,9 +25893,92 @@ let CV = null, CX = null, LW = 866, LH = 400, PXS = 2, NOW = 0, FDT = 1 / 60, VI
 const VIEW = { z: .9 }, CAM = { x: 0, y: 200, sx: 0, sy: 0 };
 const FX = { impact: true, jolt: -1, nextJolt: 0, wave: 0, parts: [], texts: [], decals: [], rings: [], beams: [], feed: [], shake: 0, flash: 0, flashC: '255,255,255', banner: null, toast: null, hint: {}, low: false };
 const RS = new Map();
+// 05 版首领画幅。只用于画面、选取和镜头。技能、距离与碰撞一直读 u.r。
+const KH_BOSS_SIZE = Object.freeze({
+  badger:1.32, tusk:1.24, golem:1.27,
+  bifang:1.38, qinpi:1.32, gu:1.32, jiuying:1.36,
+  gudiao:1.48, jiuweihu:1.32, yayu:1.49,
+  kui:1.38, daxie:1.29, kun:1.45,
+  tg_dashe:1.58, tg_longchi:1.32, tg_jiufeng:1.31,
+  t_fei:1.36, t_taowu:1.55, t_tuo:1.46, t_qiongqi:1.43,
+  t_lei:1.31, t_hundun:1.47, t_yong:1.25, t_taotie:1.60,
+  tq_xiqu:1.23, tq_kunpeng:1.19, tq_xiangliu:1.14,
+  tq_chen:1.40, tq_xing:1.40, tq_chao:1.40,
+  tq_zhurong:1.08, tq_ge:1.56, tq_chiyou:1.46, tq_gonggong:1.21
+});
+function khBossSize(u) {
+  return u.kind==='boss' && !u.def.sunk ? KH_BOSS_SIZE[u.mob] || 1 : 1;
+}
+// 一些原画的头盔、羽翼、冠饰超出动作锚框。修正外轮廓，单独保留动作旋转支点。
+const KH_CROWN={badger:1.04,gudiao:1.09,yayu:1.06,kui:1.12,daxie:1.06,kun:1.05,
+  tg_dashe:1.47,tg_longchi:1.03,tg_jiufeng:1.10,t_taowu:1.06,t_tuo:1.24,t_qiongqi:1.10,
+  t_hundun:1.05,t_taotie:1.23,tq_kunpeng:1.10,tq_xiangliu:1.09,
+  tq_chen:1.32,tq_xing:1.18,tq_chao:1.13,tq_ge:1.33,tq_chiyou:1.04};
+function khBossHeight(u){return utop(u)*(KH_CROWN[u.mob]||1)}
+const KH_SHOULDER={badger:1.68,bifang:1.32,qinpi:1.12,tg_dashe:1.12,t_taotie:1.1,
+  tq_chen:2.8,tq_xing:2.05,tq_chao:2.35,tq_ge:2.58,tq_gonggong:1.47,tq_chiyou:1.18};
+function khBossWidth(u,z){return anDim(u,z)[0]*(KH_SHOULDER[u.mob]||1)}
+// 以脚底锚点留出读条区。远程在纵深方向拉开时才缓慢拉远镜头。
+function khBossView(G,P,B,tg,x,y,dt) {
+  const b = tg && tg.kind==='boss' && tg.alive && tg.combat ? tg : B;
+  const near = G.kind==='dungeon' && P.alive && b && b.alive && b.combat && !b.def.sunk && !b.reset;
+  let z=.9, top=0, weight=0;
+  // 读条职业在下方多留出一行位置，上下拉开到最远施法距离时要同时保住双方。
+  const limit=LH-77-Math.max(0,SAFE.b-21);
+  const bottom=CLS[P.cls]?.auto?.melee ? limit : Math.min(limit,(HUD.vitals?.y || LH-50)-46);
+  if(near) {
+    weight=clamp((730-Math.hypot(x-b.x,y-b.y))/190,0,1);
+    top=khBossHeight(b);
+    const span=Math.max(top,(b.y-y)*KY+82)+Math.max(0,y-b.y)*KY;
+    const needed=clamp((bottom-87)/span,G.big ? .405 : .60,.9);
+    z=lerp(.9,needed,weight);
+  }
+  VIEW.z=lerp(VIEW.z,z,1-Math.exp(-dt*4.8));
+  if(Math.abs(VIEW.z-z)<.0005) VIEW.z=z;
+  return weight>0 ? {b,weight,top,bottom} : null;
+}
+function khBossFocus(fy,py,f) {
+  if(!f)return fy;
+  const k=VIEW.z*KY, y0=LH*.5;
+  const head=Math.min(y0+(f.b.y-fy)*k-f.top*VIEW.z,y0+(py-fy)*k-82*VIEW.z);
+  const slack=f.bottom-(y0+(Math.max(py,f.b.y)-fy)*k);
+  const dy=clamp(87-head,0,Math.max(0,slack));
+  return fy-f.weight*dy/k;
+}
+// 点击大体型时按画面椭圆，贴脸出现的召唤物保留点选优先权。
+function khBossPick(u,dx,dy) {
+  const z=VIEW.z, h=khBossHeight(u)*z, w=khBossWidth(u,z);
+  const r=Math.hypot(dx/Math.max(31,w*.52+6),(dy+h*.5)/(h*.5+8));
+  return r<=1 ? 17+14*r : 31+(r-1)*Math.min(w,h)*.5;
+}
+// 大体型遮住地面时，沿原来的预警线补描轮廓，保留原来的分摊颜色。
+function khBossVeil(c,G,x,y,w,h) {
+  c.save();
+  c.beginPath(); c.ellipse(x,y-h*.46,w*.53,h*.56,0,0,TAU); c.clip();
+  for(const z of G.zones) {
+    const soak=z.kind==='soak';
+    zonePath(c,z,1);
+    c.strokeStyle='rgba(26,9,5,.46)'; c.lineWidth=3.6; c.stroke();
+    c.strokeStyle=soak?'rgba(255,223,119,.92)':'rgba(255,134,77,.86)';
+    if(soak)c.setLineDash([10,6]);
+    c.lineWidth=1.9; c.stroke();
+    if(soak)c.setLineDash([]);
+  }
+  c.restore();
+}
+// 目标靠近两边时给左右面板留空间，也保证自己留在可操作区。
+function khBossSide(fx,px,f) {
+  const z=VIEW.z, mid=LW/2, reach=mid-135;
+  const side=Math.min(76,khBossWidth(f.b,z)*.28);
+  const x=mid+(f.b.x-fx)*z;
+  const safeX=clamp(x,SAFE.l+155+side,LW-SAFE.r-156-side);
+  const desired=fx+(x-safeX)/z;
+  return lerp(fx,clamp(desired,px-reach/z,px+reach/z),f.weight);
+}
+
 function rs(u) { let r = RS.get(u.id); if (!r) { r = { a: u.face, mv: 0, dead: 0 }; RS.set(u.id, r) } return r }
 const W2S = (wx, wy) => [(wx - CAM.x) * VIEW.z + LW / 2 + CAM.sx, (wy - CAM.y) * VIEW.z * KY + LH / 2 + CAM.sy];
-function fxReset() { FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
+function fxReset() { VIEW.z=.9; FX.parts.length = FX.texts.length = FX.decals.length = FX.rings.length = FX.beams.length = FX.feed.length = 0; FX.shake = FX.flash = 0; FX.banner = FX.toast = null; FX.hint = {}; RS.clear(); LIGHTS.length = 0; CAM.sx = CAM.sy = 0; FX.jolt = -1; FX.nextJolt = FX.wave = 0; ANQ.zk.clear(); ANQ.fx.length = ANQ.tall.length = 0 }
 function part(o) { if (FX.parts.length >= (FX.low ? 160 : 420)) return; const p = Object.assign({ z: 0, vx: 0, vy: 0, vz: 0, g: 0, life: .5, r: 3, c: 'white', drag: 0 }, o); p.max = p.life; p.add = !!GLOW[p.c]; FX.parts.push(p) }
 function burst(x, y, z, n, c, sp, r, life, up) { if (FX.low) n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.35 + Math.random() * .65); part({ x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .7, vz: (up || 0) * (.4 + Math.random() * .8), g: up ? 260 : 0, life: life * (.6 + Math.random() * .6), r: r * (.6 + Math.random() * .7), c, drag: 2.2 }) } }
 function ftext(x, y, z, s, col, size, o) {
@@ -25869,18 +25996,18 @@ function beam(a, b, col, life) { FX.beams.push({ a, b, col, t: 0, life: life || 
 function banner(s, col, life) { FX.banner = { s, col: col || '#f0e6d0', t: 0, life: life || 2.2 } }
 function toast(s, key) { if (key) { if (FX.hint[key] && NOW - FX.hint[key] < 1.8) return; FX.hint[key] = NOW } FX.toast = { s, t: 0, life: 1.9 } }
 function feed(s, col) { FX.feed.push({ s, col: col || '#d8cfbd', t: 0 }); if (FX.feed.length > 5) FX.feed.shift() }
-const uz = u => u.kind === 'boss' ? (u.mob === 'golem' ? 85 : 60) : u.team === 1 ? 18 + u.r * .6 : 34;      // 打在身上大概多高
+const uz = u => u.kind === 'boss' ? utop(u)*.49 : u.team === 1 ? 18 + u.r * .6 : 34;      // 打在身上大概多高
 function utop(u) {
   if (u.team === 0) return 76;
   const [kind, id, scale, , pose] = u.def.art;
-  if (kind === 'golem') return 150;
+  if (kind === 'golem') return 188*khBossSize(u);
   if (kind === 'shard') return 40 * (id || 1);
   // 妖物第二项是画名，身高按画稿脚点和缩放计算，不能拿画名乘数字。
   if (kind === 'dy' || kind === 'dyb') {
     const box = khPins4[id], h = box ? box[3] : khFrame4[id] ? khFrame4[id][1] : 32;
-    return h * DY_K * (scale || 1) + (pose && pose.lift || 0);
+    return h * DY_K * (scale || 1) * khBossSize(u) + (pose && pose.lift || 0);
   }
-  return (kind === 'human' ? 74 : 36) * (scale || 1);
+  return (kind === 'human' ? 74 : 36) * (scale || 1) * khBossSize(u);
 }
 const khFxEnabled = () => typeof khImpactOn !== 'function' || khImpactOn();
 const KH_NUM = { hit:['','#f4efe4',14,1], crit:['','#ffd766',19,1], heal:['+','#7fe08a',14,-1], block:['挡 ','#e0d8b0',12,-1], loss:['-','#ff7964',15,1], avoid:['-','#ff5a48',19,1] };
@@ -25899,8 +26026,8 @@ function khNumber(u, kind, n, allyHeal, tint) {
     if (allyHeal) a.splice(i,1);
     break;
   }
-  const z = u.kind === 'boss' ? Math.min(112,utop(u)*.68) : utop(u) + (u.team === 0 ? 9 : 20);
-  let dx = (u.team === 0 ? 28 : u.kind === 'boss' ? 36 : 12) * side;
+  const z = u.kind === 'boss' ? utop(u)*.62 : utop(u) + (u.team === 0 ? 9 : 20);
+  let dx = (u.team === 0 ? 28 : u.kind === 'boss' ? clamp(khBossWidth(u,Z)*.46,41,142) : 12) * side;
   // 出字时只在相邻几行找空位。坐标定下来后一起往上飘，逐帧不再测字、挪行。
   const label = prefix + Math.round(n), y0 = (u.y*KY - z)*Z;
   const top = (u.y-CAM.y)*KY*Z + LH/2 - z*Z;
@@ -26119,7 +26246,7 @@ function drawUnit(c, G, u, al, t, dt) {
   const at = u === G.player ? khSwingTime(u,r,actT) : actT;
   let hit = u.hitT > (u.team === 1 ? .13 : 0) && (FX.impact || u.team === 0) ? 1 : 0;
   if (u.team === 1) {
-    const art = u.def.art, k = art[0];
+    const art = u.def.art, k = art[0], bodyZ = Z*khBossSize(u);
     // 独立于命中点和地圈，轻怪退得远，首领只受一点冲力。
     let jx = 0;
     if (FX.impact && r.kick) {
@@ -26128,7 +26255,7 @@ function drawUnit(c, G, u, al, t, dt) {
       if (age >= .18) r.kick = null;
       else if (age >= 0) jx = r.kick.dx*Z*(age < .036 ? age/.036 : ((.18-age)/.144)**2);
     }
-    if (k === 'golem') { drawGolem(c, X + jx, Y, { s: Z, a: r.a, t, act: u.act, at, mv: r.mv, walk: u.walk, bc: u.bc, dead: down, enr: u.enr, wind: 1.4 }); if (u.bc && u.bc.id === 'cast' && !FX.low) { const a = Math.random() * TAU, d = 110 + Math.random() * 60; part({ x: wx + Math.cos(a) * d, y: wy + Math.sin(a) * d, z: 40 + Math.random() * 90, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.6, life: .55, r: 5, c: 'violet' }) } if (r.kick) khSpark(c,u,r,X+jx,Y,null); return }
+    if (k === 'golem') { drawGolem(c, X + jx, Y, { s: bodyZ, a: r.a, t, act: u.act, at, mv: r.mv, walk: u.walk, bc: u.bc, dead: down, enr: u.enr, wind: 1.4 }); if (u.bc && u.bc.id === 'cast' && !FX.low) { const a = Math.random() * TAU, d = 110 + Math.random() * 60; part({ x: wx + Math.cos(a) * d, y: wy + Math.sin(a) * d, z: 40 + Math.random() * 90, vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.6, life: .55, r: 5, c: 'violet' }) } if (r.kick) khSpark(c,u,r,X+jx,Y,null); return }
     if (r.dead >= 1) return; c.globalAlpha = r.fall && FX.impact ? Math.min(1,(1-r.dead)/.44) : 1-r.dead;
     const an = anBegin(c, G, u, al, X + jx, Y);      /* 攻击动作（41_anim.js）：按这一刻的姿势把画布挪好；anArg 关掉自带的「往前一探」；anEnd 收回来再叠特效 */
     if (art[3]) c.filter = art[3];      /* 换配色（团本里放大了当首领的凶兽，跟小副本里缩小当精英的分开） */
@@ -26140,12 +26267,12 @@ function drawUnit(c, G, u, al, t, dt) {
       c.save(); c.translate(X+jx,Y-(lift*(1-down)+u.r*.12*down)*Z); c.rotate(tilt); c.translate(-X-jx,-Y);
     }
     else if (art[4]) bossPose(c, art[4], X + jx, Y, r.dir, t);      /* 换姿态：抬头、离地、飘（46_raid2.js） */
-    if (k === 'dy') drawDy(c, X + jx, Y, art[1], anArg(an, { variant:u.mob, s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: collapse ? down*.60 : down }));
-    else if (k === 'dyb') drawDyBoss(c, X + jx, Y, art[1], anArg(an, { s: Z * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: collapse ? down*.60 : down }));
+    if (k === 'dy') drawDy(c, X + jx, Y, art[1], anArg(an, { variant:u.mob, s: bodyZ * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: collapse ? down*.60 : down }));
+    else if (k === 'dyb') drawDyBoss(c, X + jx, Y, art[1], anArg(an, { royal:u.kind==='boss', s: bodyZ * (art[2] || 1), dir: r.dir, t, walk: u.walk, mv: r.mv, act: u.act, at, hit, dead: collapse ? down*.60 : down }));
     else if (k === 'shard') drawShard(c, X + jx, Y, { s: Z * (art[1] || 1), t, mv: r.mv, walk: u.walk, idx: u.id, mother:u.mob==='shardmom', stun: u.stun > 0 });
     else if (k === 'beast') { const sc = Z * (art[2] || 1); if (down > 0) { c.save(); c.translate(X, Y); c.scale(1, 1 - down * .5); drawBeast(c, 0, 0, art[1], { s: sc, a: r.a, t: 0, walk: u.walk, mv: 0, act: 'stag', at: .6 }); c.restore() } else drawBeast(c, X + jx, Y, art[1], { s: sc, a: r.a, t, walk: u.walk, mv: r.mv, act: u.act, at, wind: u.bc ? u.bc.dur : u.wind || 1.2, idx: u.id }) }
     else {
-      const sc = Z * (art[2] || 1), L = LOOK[art[1]]; let a = r.a; if (u.act === 'spin' && u.wind && at > u.wind && at < u.wind + .5) a += (at - u.wind) * 26;
+      const sc = bodyZ * (art[2] || 1), L = LOOK[art[1]]; let a = r.a; if (u.act === 'spin' && u.wind && at > u.wind && at < u.wind + .5) a += (at - u.wind) * 26;
       const o = { passive:!an && !down,s: sc, a, dir: r.dir, cp: u.bc ? u.bc.t / u.bc.dur : 0, walk: u.walk, mv: r.mv, t, act: u.act, at, hit: hit ? u.hitT / .2 * .6 : 0, wind: u.wind || 1.3 }; anArg(an, o);
       if (down > 0) { c.save(); c.translate(X, Y); c.rotate(down * PI / 2 * (u.id % 2 ? 1 : -1)); o.act = ''; o.mv = 0; drawHuman(c, 0, -2 * down, L, o); c.restore() } else drawHuman(c, X + jx, Y, L, o);
     }
@@ -26190,11 +26317,13 @@ function drawGround(c, hw, hh) {
   const x0 = Math.max(0, gx), y0 = Math.max(0, gy), x1 = Math.min(g.width, gx + gw), y1 = Math.min(g.height, gy + gh); if (x1 > x0 && y1 > y0) c.drawImage(g, x0, y0, x1 - x0, y1 - y0, (x0 - gx) / gw * LW, (y0 - gy) / gh * LH, (x1 - x0) / gw * LW, (y1 - y0) / gh * LH);
 }
 function render(G, al) {
-  const c = CX, P = G.player, Z = VIEW.z, t = NOW, dt = FDT, B = G.boss;
+  const c = CX, P = G.player, t = NOW, dt = FDT, B = G.boss;
   // 镜头：跟着自己，往目标那边偏一点，好让两边都在画面里
   const pxw = lerp(P.px, P.x, al), pyw = lerp(P.py, P.y, al), tg = G.byId[P.target]; let fx = pxw, fy = pyw;
   if (P.alive && tg && tg.alive && tg.combat) { fx += clamp((tg.x - pxw) * .42, -170, 170); fy += clamp((tg.y - pyw) * .42, -175, 175) } else if (!P.alive && B) { fx = B.x; fy = B.y + 70 }
-  fy -= 16; const hw = LW / 2 / Z, hh = LH / 2 / (Z * KY), lm = SCENE.lim;
+  const focus=khBossView(G,P,B,tg,pxw,pyw,dt), Z=VIEW.z;
+  if(focus)fx=khBossSide(fx,pxw,focus);
+  fy=khBossFocus(fy-16,pyw,focus); const hw = LW / 2 / Z, hh = LH / 2 / (Z * KY), lm = SCENE.lim;
   fx = hw * 2 >= lm.x1 - lm.x0 ? (lm.x0 + lm.x1) / 2 : clamp(fx, lm.x0 + hw, lm.x1 - hw); fy = hh * 2 >= lm.y1 - lm.y0 ? (lm.y0 + lm.y1) / 2 : clamp(fy, lm.y0 + hh, lm.y1 - hh);
   const kf = 1 - Math.exp(-dt * 5); CAM.x += (fx - CAM.x) * kf; CAM.y += (fy - CAM.y) * kf;
   khCamera(dt);
@@ -26240,7 +26369,7 @@ function render(G, al) {
   // 影子、脚下的圈
   anGround(c, G, al);      /* 攻击动作落在地上的那部分：裂地、震波、尘土（41_anim.js） */
   const list = [];
-  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, 170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if (!u.alive && u.mob !== 'golem') continue; const [X, Y] = W2S(ux, uy), rr = (u.mob === 'golem' ? 62 : u.r + 4) * Z; c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
+  for (const u of G.units) { const ap = anPose(G, u, al), ux = lerp(u.px, u.x, al) + (ap ? ap.ox : 0), uy = lerp(u.py, u.y, al) + (ap ? ap.oy : 0); if (!vis(ux, uy, u.kind==='boss'?225:170)) continue; list.push([uy + (u.alive ? 0 : -6), 1, u]); if (!u.alive && u.mob !== 'golem') continue; const [X, Y] = W2S(ux, uy), rr = (u.mob === 'golem' ? 62 : u.r + 4) * Z * khBossSize(u); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, rr, rr * KY, 0, 0, TAU); c.fill() }
   if (G.npcs) for (const n of G.npcs) if (vis(n.x, n.y, 120)) { list.push([n.y, 3, n]); const [X, Y] = W2S(n.x, n.y); c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(X, Y + 1, 16 * Z, 16 * Z * KY, 0, 0, TAU); c.fill() }
   if (G.relics) for (const q of G.relics) if (!q.got && vis(q.x, q.y, 60)) list.push([q.y, 4, q]);
   if (tg && tg.alive && P.alive) { const [X, Y] = W2S(lerp(tg.px, tg.x, al), lerp(tg.py, tg.y, al)), rr = (tg.r + 9) * Z; c.strokeStyle = 'rgba(255,86,62,.9)'; c.lineWidth = 2; c.setLineDash([9, 7]); c.lineDashOffset = -t * 22; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }
@@ -26249,6 +26378,7 @@ function render(G, al) {
   // 按远近排着画：景物、人、怪、飞行物
   for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) if (vis(p.x,p.y,200)) list.push([p.y, 5, p]); for (const u of G.party) if (u.pet && u.alive && vis(u.pet.x,u.pet.y,110)) list.push([u.pet.y, 6, u]); for (const p of G.proj) if (vis(p.x,p.y,p.k === 'meteor' ? 420 : 150)) list.push([p.y + 4, 2, p]);
   anList(list);      /* 攻击动作里立着的特效（晶刺、水柱、落羽）和打在人身上的（咬、爪痕），跟人一起按远近排（41_anim.js） */
+  let behindBoss=false, mask=null;
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
     if (k === 0) {
@@ -26259,7 +26389,19 @@ function render(G, al) {
       else if (o.glow) LIGHTS.push({ x: X, y: Y - o.glow[1] * Z, r: (o.glow[2] + Math.sin(t * 1.7 + (o.ph || 0)) * 5) * Z, c: o.glow[0], a: o.glow[3] || .45 });      // 景物自带的一团光：[颜色, 多高, 多大, 多亮]
       else if (o.k === 'totem') LIGHTS.push({ x: X, y: Y - 58 * Z, r: 44 * Z, c: 'cyan', a: .4 + Math.sin(t * 2 + o.ph) * .12 });
       else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cyan', a: .5 + Math.sin(t * 1.6) * .1 }); if (!FX.low && Math.random() < dt * 8) part({ x: o.x + (Math.random() - .5) * 80, y: o.y + 4, z: 10 + Math.random() * 70, vz: 30, life: 1.2, r: 3, c: 'cyan' }) }
-    } else if (k === 1) drawUnit(c, G, o, al, t, dt);
+    } else if (k === 1) {
+      drawUnit(c, G, o, al, t, dt);
+      if(o.kind==='boss' && o.alive && !o.def.sunk) {
+        const ap=anPose(G,o,al), x=lerp(o.px,o.x,al)+(ap?ap.ox:0), y=lerp(o.py,o.y,al)+(ap?ap.oy:0);
+        const h=khBossHeight(o), w=khBossWidth(o,1);
+        if(focus && o===focus.b)mask={x,y,h,w};
+        if(P.alive && !P.swal && pyw<=y && (y-pyw)*KY<h+8 && Math.abs(pxw-x)<w*.55+16)behindBoss=true;
+        if(G.zones.length) {
+          const [bx,by]=W2S(x,y);
+          khBossVeil(c,G,bx,by,w*Z,h*Z);
+        }
+      }
+    }
     else if (k === 5) drawPillar(c, o, t);
     else if (k === 6) { const p = o.pet, [X, Y] = W2S(lerp(p.px, p.x, al), lerp(p.py, p.y, al)); c.strokeStyle = 'rgba(140,220,140,.7)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(X, Y, 13 * Z, 13 * Z * KY, 0, 0, TAU); c.stroke(); drawDy(c, X, Y, 'tiangou', { s: Z * .82 * (p.sz || 1), dir: Math.cos(p.face) >= 0 ? 1 : -1, t, walk: p.walk, mv: p.mv, act: p.act, at: p.actT }) }      // 猎人的契兽
     else if (k === 7) anTall(c, o);      /* 41_anim.js */
@@ -26268,7 +26410,7 @@ function render(G, al) {
     else {
       const p = o;
       if (p.k === 'meteor') { const [X, Y] = W2S(p.x, p.y), h = p.t / .5 * 300 * Z; c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X + h * .2, Y - h, 9 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X + h * .2, y: Y - h, r: 60 * Z, c: 'fire', a: 1 }); if (!FX.low) part({ x: p.x + h * .2 / Z, y: p.y, z: h / Z, vz: 60, life: .35, r: 10, c: 'fire' }); continue }
-      const wx = lerp(p.px, p.x, al), wy = lerp(p.py, p.y, al), [X, Y0] = W2S(wx, wy), tg2 = G.byId[p.tid], Y = Y0 - (tg2 ? Math.min(60, uz(tg2) + 14) : 34) * Z, ang = Math.atan2((p.y - p.py) * KY, p.x - p.px);
+      const wx = lerp(p.px, p.x, al), wy = lerp(p.py, p.y, al), [X, Y0] = W2S(wx, wy), tg2 = G.byId[p.tid], Y = Y0 - (tg2 ? (tg2.kind==='boss'?uz(tg2):Math.min(60, uz(tg2) + 14)) : 34) * Z, ang = Math.atan2((p.y - p.py) * KY, p.x - p.px);
       if (p.k === 'fire') { c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X, Y, 4.2 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 30 * Z, c: 'fire', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: 34, vx: (Math.random() - .5) * 20, vz: (Math.random() - .5) * 20, life: .28, r: 6.5, c: 'fire' }) }
       else if (p.k === 'ice') { c.save(); c.translate(X, Y); c.rotate(ang); c.fillStyle = '#d8f4ff'; c.beginPath(); c.moveTo(9 * Z, 0); c.lineTo(0, 3.2 * Z); c.lineTo(-7 * Z, 0); c.lineTo(0, -3.2 * Z); c.closePath(); c.fill(); c.restore(); LIGHTS.push({ x: X, y: Y, r: 20 * Z, c: 'ice', a: .9 }) }
       else if (p.k === 'holy') { c.fillStyle = '#fff4c8'; c.beginPath(); c.arc(X, Y, 3 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 20 * Z, c: 'gold', a: .85 }) }
@@ -26282,7 +26424,7 @@ function render(G, al) {
   if (G.kind === 'bg') drawBgTop(c, G, t, al);      /* 战场：头顶的名字和血条、烽火、倒计时（66_bg.js） */
   drawSys(c, G, t);
   tal2Draw(c, G, t);      /* 天赋第二层以后：朱雀、镇岳、头顶的状态字（42_tal2fx.js） */
-  if (P.alive && B && B.alive && B.r > 30 && pyw < B.y && B.y - pyw < B.r * 5 && Math.abs(pxw - B.x) < B.r * 1.8) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .62; khDrawRider(c, X, Y, heroLook(P), { world:true,run:khRideSpeed(G,P)>1,s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: khSwingTime(P,r,P.actT+(G.state === 'play' ? al*TICK : 0)) },khRider(G,P)); c.globalAlpha = 1; c.strokeStyle = 'rgba(255,214,120,.9)'; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
+  if (behindBoss) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .85; khDrawRider(c, X, Y, heroLook(P), { world:true,run:khRideSpeed(G,P)>1,s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: khSwingTime(P,r,P.actT+(G.state === 'play' ? al*TICK : 0)) },khRider(G,P)); c.globalAlpha = 1; c.strokeStyle = inDanger?'#ff5141':'#ffdc7b'; c.lineWidth = inDanger?3.4:2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
   for (let i = FX.beams.length - 1; i >= 0; i--) { const b = FX.beams[i]; b.t += dt; if (b.t >= b.life) { FX.beams.splice(i, 1); continue } const k = 1 - b.t / b.life, p0 = W2S(b.a[0], b.a[1]), p1 = W2S(b.b[0], b.b[1]); c.strokeStyle = 'rgba(' + b.col + ',' + k * .8 + ')'; c.lineWidth = 3 * k + 1; c.beginPath(); c.moveTo(p0[0], p0[1] - b.a[2] * Z); c.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 70 * Z, p1[0], p1[1] - b.b[2] * Z); c.stroke() }
   // 光
   c.globalCompositeOperation = 'lighter';
@@ -26308,7 +26450,11 @@ function render(G, al) {
       else if (G.kind === 'field' && Math.abs(X - LW / 2) < 300) { const d = u.lv - P.lv; c.font = (u.elite ? '600 ' : '') + '9.5px ' + FONT; c.lineWidth = 2.4; c.strokeStyle = 'rgba(0,0,0,.75)'; const s = (u.elite ? '精英 ' : '') + u.name + ' ' + u.lv + ' 级'; c.strokeText(s, X, top + 4); c.fillStyle = u.elite ? '#f0c060' : d >= 3 ? '#e06a58' : d >= 1 ? '#e0b060' : d <= -4 ? '#8a8478' : '#d8cfbd'; c.globalAlpha = .82; c.fillText(s, X, top + 4); c.globalAlpha = 1 }
     }
     else if (u === P) { const PL = heroLook(P), yy = Y - (rs(P).rise||0) - (rs(P).rise?(P.race==='kuafu'?.773:.837):1) * (FIG.height(PL.B) + FIG.top(PL) * .3 + 6 + (KH_BRUSH4 ? (FIG.trialKind(PL)?8:6) : 0)) * Z * FIG_K + Math.sin(t * 4) * 2; /* 自己头顶的金箭头：0.4 换画法后按旧身高算成空的，一直没画出来 */ c.fillStyle = '#ffd766'; c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 5.5, yy - 7); c.lineTo(X + 5.5, yy - 7); c.lineTo(X, yy); c.closePath(); c.fill(); c.stroke() }
-    else { c.font = '10px ' + FONT; c.lineWidth = 2.6; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(u.name, X, Y - 76 * Z); c.fillStyle = 'rgba(226,218,200,.82)'; c.fillText(u.name, X, Y - 76 * Z); if (hasBuff(u, 'dot')) { c.fillStyle = '#b58cf0'; c.fillText('中毒', X, Y - 88 * Z) } }
+    else {
+      // 隐去被首领挡住的普通队友姓名，点名、减益等机制标记仍单独绘制。
+      const dy=mask?(mask.y-u.y)*KY+76:0;
+      const hidden=mask && u.y<mask.y && dy>0 && dy<mask.h && Math.abs(mask.x-u.x)<mask.w*.44;
+      if(!hidden){ c.font = '10px ' + FONT; c.lineWidth = 2.6; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(u.name, X, Y - 76 * Z); c.fillStyle = 'rgba(226,218,200,.82)'; c.fillText(u.name, X, Y - 76 * Z) } if (hasBuff(u, 'dot')) { c.fillStyle = '#b58cf0'; c.fillText('中毒', X, Y - 88 * Z) } }
   }
   for (let i = FX.texts.length - 1; i >= 0; i--) {
     const f = FX.texts[i]; f.t += dt; if (f.t >= f.life) { FX.texts.splice(i, 1); continue } const k = f.t / f.life, [X, Y] = W2S(f.x + f.vx * f.t, f.y), pop = k < .12 ? .6 + k / .12 * .55 : 1.15 - Math.min(.15, (k - .12) * .6);
@@ -27284,6 +27430,8 @@ function anIdle(G, u, P, now) {
   else return false; P.keep = 1; return true;
 }
 function anDim(u, Z) {      // 画像在屏幕上多宽多高
+  Z*=khBossSize(u);
+  if(u.mob==='golem') return [144*Z,188*Z];
   const art = u.def.art, k = art[0];
   if (k === 'dy' || k === 'dyb') { const bb = k === 'dy' ? (KH_BRUSH4 && khPins4[art[1]] || dySprite(art[1]).bb) : dyBossBox(art[1]), s = Z * (art[2] || 1) * DY_K; return [bb[2] * s, bb[3] * s] }
   if (k === 'human') { const s = Z * (art[2] || 1) * FIG_K; return [26 * s, 60 * s] }
@@ -35008,7 +35156,8 @@ function onDown(e) {
   if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
   /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
-  const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset) { const [X, Y] = W2S(u.x, u.y), big = u.kind === 'boss', d = Math.hypot(p.x - X, p.y - (Y - uz(u) * VIEW.z)) - (big ? u.r : 0); if (d < bd) { bd = d; best = u } }
+  const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
+    const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,p.x-X,p.y-Y) : Math.hypot(p.x-X,p.y-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
   if (left) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
