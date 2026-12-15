@@ -17,9 +17,9 @@ for (const cls of list) for (let i = 0; i < N; i++) {
     const B = G.boss; if (B && B.combat && bosses.indexOf(B.mob) >= 0 && cur !== B.mob && !(B.m7main)) { cur = B.mob; t0 = G.t; d0 = G.st.deaths; for (const k in M) delete M[k]; tot[cur].tries++ }
     for (const e of G.ev) {
       switch (e.k) {
-        case 'm7goreHit': if (e.boss) { bump('拦角次', 1); bump('拦角人', e.n) } break;
-        case 'm7gazeHit': bump('被吓跑'); break;
-        case 'm7slam': bump('撞结界'); break;
+        case 'm7goreHit': if (e.boss) { bump('抵角次'); if (!e.tank) bump('抵角没坦克接'); bump('冲的路上挨了', e.n) } break;
+        case 'm7sunk': bump('坠海没出来', e.n); break;
+        case 'm7lanes': if (e.boss) bump('撼林次'); break;
         case 'm7tethHit': bump('线没做对'); break;
         case 'm7tethOk': bump('线做对'); break;
         case 'm7sealOk': if (e.kind === 'neck') bump('封颈'); break;
