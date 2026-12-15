@@ -283,24 +283,24 @@ function chatDown(p) { const h = SOCU.hud; if (!h || !CH || Math.hypot(p.x - h.x
 /* 站定的地方别让头上的名字被主城的热点（出城、副本、竞技场……）挡住：热点的框换成画面坐标，两秒量一次 */
 let SOC_SPOTS = { t: -9, r: [] };
 function socUnderSpot(x, y, u) {
-  if (NOW - SOC_SPOTS.t > 2) { SOC_SPOTS = { t: NOW, r: [] }; for (const e of $$('#s-city .spot')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); SOC_SPOTS.r.push([Math.min(a.x, c.x), Math.min(a.y, c.y), Math.max(a.x, c.x), Math.max(a.y, c.y)]) } }
+  if (NOW - SOC_SPOTS.t > 2) { SOC_SPOTS = { t: NOW, r: [] }; const z = CITY_L.z; for (const e of $$('#s-city .spot')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); SOC_SPOTS.r.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) } }      /* 主城这页大屏另有换算（61_city.js 的 CITY_L.z） */
   const top = y - 78 * u, L = x - 34, R = x + 34; return SOC_SPOTS.r.some(([x0, y0, x1, y1]) => R > x0 && L < x1 && y > y0 - 4 && top < y1 + 4);
 }
 /* 走在哪：自己站的地方右边那一片空地（左下角是消息条和两个键、左边是商人，都让开） */
-const socFolkX = r => .55 + r * .42;
+const socFolkX = r => { const b = CITY_L.folk || [.55, .97]; return b[0] + r * (b[1] - b[0]) };      /* 那片空地的左右边由主城排版定（61_city.js 的 cityLay） */
 const SOC_CITY_SAY = ['有人打本吗', '嗨', '等人中…', '去哪练级好', '刚出了蓝装', '组{dg}', '挂机去了', '好热闹', '……', '哈哈', '谁有药水', '今晚刷{dg}', '晚上好', '来了来了'];
 function cityFolk(c, fac, t) {
-  if (!CH || !SAVE.soc || CH.fac !== fac) return; const W = SAVE.soc, S = CITY_SPOT[fac], Wd = LW, Ht = LH, now = socNow(), dt = Math.min(.1, FDT || .016), u = Math.min(Wd / 866, Ht / 400);
+  if (!CH || !SAVE.soc || CH.fac !== fac) return; const W = SAVE.soc, S = CITY_SPOT[fac], Wd = CITY_L.w, Ht = CITY_L.h, now = socNow(), dt = Math.min(.1, FDT || .016), u = Math.min(Wd / 866, Ht / 400);
   let F = SOCU.folk; if (!F || F.fac !== fac) F = SOCU.folk = { fac, list: [], nextSwap: 0, sayT: t + 4, chk: 0 };
   /* 隔一会儿换人：下线的走掉，新上线的从城门那边进来 */
   if (t > F.chk) {
-    F.chk = t + 3; const on = socOnlineList(W, fac, now), want = clamp(Math.round(on.length / 12), 3, 5), have = new Set(F.list.map(f => f.i)), gx = S.gate[0];
+    F.chk = t + 3; const on = socOnlineList(W, fac, now), want = Math.min(clamp(Math.round(on.length / 12), 3, 5), CITY_L.folkN || 5), have = new Set(F.list.map(f => f.i)), gx = S.gate[0];
     for (const f of F.list) if (!f.out && !socOnline(W, W.P[f.i], now)) { f.out = 1; f.tx = gx; f.ty = .76; f.st = 'walk' }
     if (t > F.nextSwap && F.list.length >= want && F.list.length) { const f = F.list.find(x => !x.out); if (f) { f.out = 1; f.tx = gx; f.ty = .76; f.st = 'walk' } F.nextSwap = t + 30 + Math.random() * 40 }
     const fresh = on.filter(p => !have.has(p.i)); while (F.list.filter(f => !f.out).length < want && fresh.length) { const p = fresh.splice(Math.floor(Math.random() * fresh.length), 1)[0], first = !F.inited; F.list.push({ i: p.i, x: first ? socFolkX(Math.random()) : gx, y: first ? .75 + Math.random() * .09 : .76, tx: 0, ty: 0, st: 'idle', tm: Math.random() * 3, dir: Math.random() < .5 ? 1 : -1, walk: 0, mv: 0, lv: socLv(W, p, now), say: null }) } F.inited = 1;
   }
   /* 公会旗：公会 3 级起挂在主城里（5 级起加流苏和金顶） */
-  if (CH.guild && guildLv(CH.guild) >= 3) socBanner(c, Wd * (S.hero[0] - .09), Ht * .86, u, t, CH.guild);
+  if (CH.guild && guildLv(CH.guild) >= 3) { const P = CITY_L.hero; socBanner(c, P ? P.x - 70 * u : Wd * (S.hero[0] - .09), P ? P.y - 20 * u : Ht * .86, u, t, CH.guild) }      /* 旗插在自己左后方 */
   SOCU.folkHit = [];
   for (const f of F.list) {      // 走一走、停一停
     if (f.st === 'idle') { f.tm -= dt; f.mv = Math.max(0, f.mv - dt * 6); if (f.tm <= 0) { f.st = 'walk'; for (let k = 0; k < 10; k++) { f.tx = socFolkX(Math.random()); f.ty = .75 + Math.random() * .09; if (!socUnderSpot(f.tx * Wd, f.ty * Ht, u)) break } } }
@@ -308,16 +308,18 @@ function cityFolk(c, fac, t) {
   }
   F.list = F.list.filter(f => !(f.out && Math.abs(f.x - f.tx) < .01));
   if (t > F.sayT && F.list.length) { F.sayT = t + 7 + Math.random() * 10; const f = F.list[Math.floor(Math.random() * F.list.length)]; f.say = { x: socFill(SOC_CITY_SAY[Math.floor(Math.random() * SOC_CITY_SAY.length)], W.P[f.i], W), t: t + 3.6 } }
-  const ord = F.list.slice().sort((a, b) => a.y - b.y);
+  const ord = F.list.slice().sort((a, b) => a.y - b.y), lab = [];
+  for (const f of ord) { const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = (1.02 + (f.y - .75) / .09 * .22) * u, S = socFolkSpr(p, f.lv, 1.24 * u), gd = socGuildOf(p); lab.push({ f, X, Y, ny: Y - S.hh * k / (1.24 * u) - 5, n: p.n, g: gd ? '<' + gd.n + '>' : '' }) }
+  const nm = cityNames(c, lab), NL = new Map(lab.map(o => [o.f, nm.get(o)]));      /* 名字不叠：挤的只留名字或不写（61_city.js） */
   for (const f of ord) {
-    const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = (1.02 + (f.y - .75) / .09 * .22) * u, S = socFolkSpr(p, f.lv, 1.24 * u), sc = k / (1.24 * u), hh = S.hh * sc;
+    const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = (1.02 + (f.y - .75) / .09 * .22) * u, S = socFolkSpr(p, f.lv, 1.24 * u), sc = k / (1.24 * u), hh = S.hh * sc, nl = NL.get(f);
     c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(X, Y + 1, 15 * k, 4.5 * k, 0, 0, TAU); c.fill();
     { const fi = f.mv > .5 ? 1 + ((Math.floor(f.walk / (TAU / 8)) % 8) + 8) % 8 : 0, img = S.frames[fi] || socFolkBake(S, fi); c.save(); c.translate(X, Y); if (f.dir < 0) c.scale(-1, 1); c.drawImage(img, -S.bx * sc, -S.by * sc, S.w * sc, S.h * sc); c.restore() }
     const mine = CH.guild && CH.guild.mem.some(m => m.i === p.i), gd = socGuildOf(p), ny = Y - hh - 5;
-    txt(c, p.n, X, ny, '600 10.5px ' + FONT, mine ? '#9fe08a' : 'rgba(240,230,206,.92)', 'center', 2.6);
-    if (gd) txt(c, '<' + gd.n + '>', X, ny + 11, '9px ' + FONT, mine ? 'rgba(160,224,140,.8)' : 'rgba(200,190,168,.7)', 'center', 2.2);
+    if (nl) txt(c, p.n, X, ny, '600 10.5px ' + FONT, mine ? '#9fe08a' : 'rgba(240,230,206,.92)', 'center', 2.6);
+    if (gd && nl > 1) txt(c, '<' + gd.n + '>', X, ny + 11, '9px ' + FONT, mine ? 'rgba(160,224,140,.8)' : 'rgba(200,190,168,.7)', 'center', 2.2);
     if (f.say && f.say.t > t) { c.font = '11px ' + FONT; const w = c.measureText(f.say.x).width + 14, bx = X - w / 2, byy = ny - 30; c.globalAlpha = Math.min(1, (f.say.t - t) / .4); rr(c, bx, byy, w, 18, 6); c.fillStyle = 'rgba(244,236,216,.94)'; c.fill(); c.strokeStyle = '#17110d'; c.lineWidth = 1; c.stroke(); c.beginPath(); c.moveTo(X - 4, byy + 18); c.lineTo(X, byy + 23); c.lineTo(X + 4, byy + 18); c.fill(); txt(c, f.say.x, X, byy + 13, '11px ' + FONT, '#2a2218', 'center'); c.globalAlpha = 1 }
-    SOCU.folkHit.push({ x0: X - 16 * k, x1: X + 16 * k, y0: ny - 10, y1: Y + 4, i: p.i });
+    { const z = CITY_L.z; SOCU.folkHit.push({ x0: (X - 16 * k) * z, x1: (X + 16 * k) * z, y0: (ny - 10) * z, y1: (Y + 4) * z, i: p.i }) }      /* 点人用全局界面坐标（toLog） */
   }
   SOCU.folkHit.reverse();      // 前面的人先点到
 }

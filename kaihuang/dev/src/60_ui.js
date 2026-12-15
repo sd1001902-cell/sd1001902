@@ -130,17 +130,18 @@ const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal'
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
   const F = FAC[CH.fac], S = CITY_SPOT[CH.fac], cap = CH.lv >= LV_CAP;
-  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级（这一版到 ' + LV_CAP + ' 级）</span>' : '<span class="xp"><i style="width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i></span><span class="dim">' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n + ' · ' + F.city + '</span>';
+  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级</span>' : '<span class="xp"><i style="width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i><em>' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</em></span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n.split(' · ').pop() + ' · ' + F.city + '</span>';      /* 一行排开：经验数字写在条里，阵营只写「逐星 · 扶桑营」（61_city.js 的样式） */
   const pos = (id, p) => { const e = $(id); e.style.left = (p[0] * 100) + '%'; e.style.top = (p[1] * 100) + '%' };
   pos('#sp-gate', S.gate); pos('#sp-dg', S.dg); pos('#sp-shop', S.shop);
   $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>' + gateLabel(CH) + '</small></span>';
-  const open = dgOpen(); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? '五人 · ' + DG_LIST.filter(id => !dgWhy(id)).map(id => DUNGEON[id].n).join(' / ') : CH.qd.q11 ? '8 级以后能进' : '还没找到入口') + '</small></span>';      // 点开是选副本的牌（openDgPick）
+  const open = dgOpen(), dgs = DG_LIST.filter(id => !dgWhy(id)); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? (dgs.length > 1 ? DUNGEON[dgs[dgs.length - 1]].n + ' 等 ' + dgs.length + ' 个' : '五人 · ' + dgs.map(id => DUNGEON[id].n).join('')) : CH.qd.q11 ? '8 级以后能进' : '还没找到入口') + '</small></span>';      /* 小字一行写得下：能进的多了只写最新那个和个数 */      // 点开是选副本的牌（openDgPick）
   $('#sp-shop').innerHTML = cvs('data-ui="shop"', 26) + '<span>商人<small>药水 · 卖东西</small></span>';
   $('#cbar').innerHTML = TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); openMenu(b.dataset.k) };
   arenaSpot();      // 竞技场的热点（65_arena.js）
   bgSpot();      /* 战场的热点（66_bg.js） */
   socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
+  cityLay();      /* 排版：热点牌、自己站哪、大屏不放大（61_city.js） */
   paintIcons($('#s-city'));
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */

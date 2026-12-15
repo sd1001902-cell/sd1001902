@@ -46,8 +46,8 @@ function bakeCity(fac, W, H, bs) {
   return cv;
 }
 function paintCity(c, fac, t, hero) {
-  const W = LW, H = LH, key = fac + '|' + Math.round(W) + '|' + Math.round(H); if (!CITY[fac] || CITY[fac].key !== key) CITY[fac] = { key, cv: bakeCity(fac, W, H, Math.min(2, PXS)) };
-  c.setTransform(PXS, 0, 0, PXS, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(CITY[fac].cv, 0, 0, W, H);
+  const V = cityView(), W = V.w, H = V.h, Z = PXS * V.z, key = fac + '|' + Math.round(W) + '|' + Math.round(H); if (!CITY[fac] || CITY[fac].key !== key) CITY[fac] = { key, cv: bakeCity(fac, W, H, Math.min(2, Z)) };      /* 主城这页单独换算：大屏按宽 866 画，高度多出来的给场景（61_city.js 的 cityView） */
+  c.setTransform(Z, 0, 0, Z, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(CITY[fac].cv, 0, 0, W, H);
   const S = CITY_SPOT[fac]; LIGHTS.length = 0;
   if (S.du) {      // 扶桑营：位置跟着地面线和设计单位走
     const u = Math.min(W / 866, H / 400), gy = H * .6, px = p => W * p[0] + p[1] * u, py = p => gy + p[2] * u;
@@ -60,8 +60,9 @@ function paintCity(c, fac, t, hero) {
     LIGHTS.push({ x: W * S.dg[0], y: H * .45, r: 40 + Math.sin(t * 1.5) * 6, c: 'cyan', a: .7 });
   }
   if (hero && typeof cityFolk === 'function') cityFolk(c, fac, t);      /* 主城里走动的模拟玩家、公会旗（66_social.js），画在自己后面 */
-  if (hero) { const x = W * S.hero[0], y = H * S.hero[1], L = heroLook(hero), sc = 2.5; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 40, 12, 0, 0, TAU); c.fill(); drawHuman(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }) }
+  if (hero) { const P = cityHero(W, H), x = P.x, y = P.y, L = heroLook(hero), sc = P.s; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 16 * sc, 5 * sc, 0, 0, TAU); c.fill(); drawHuman(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }) }      /* 站哪、多大看 61_city.js 的 cityHero */
   c.globalCompositeOperation = 'lighter'; for (const L of LIGHTS) { c.globalAlpha = Math.min(1, L.a); c.drawImage(GLOW[L.c] || GLOW.white, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0;
+  c.setTransform(PXS, 0, 0, PXS, 0, 0);      /* 换回全局的：外面接着按 LW × LH 盖一层暗色 */
 }
 
 /* ================= 东土 · 扶桑营（重画） =================
