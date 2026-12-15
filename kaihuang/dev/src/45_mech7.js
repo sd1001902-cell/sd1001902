@@ -120,11 +120,11 @@ function drawMechTop7(c, G, t) {
   }
   /* —— 三祝：另两个祝的小血条，放在首领血条下面 —— */
   const B = G.boss, main = B && (B.m7c ? B : B.m7main ? G.byId[B.m7main] : null);
-  if (main && main.m7c && B.combat) { const L = m7Council(G, main), w = 96, x0 = LW / 2 - (L.length * (w + 8)) / 2, y = 52 + (B.bc ? 18 : 0);
+  if (main && main.m7c && B.combat) { const L = m7Council(G, main), w = 96, x0 = LW / 2 - (L.length * (w + 8)) / 2, y = 52 + (B.bc ? 18 : 0) + (HUD.stH || 0);
     L.forEach((u, i) => { const x = x0 + i * (w + 8), fr = u.alive ? u.hp / u.hpMax : 0; rr(c, x, y, w, 15, 3); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = u === B ? '#c8a86a' : '#5a4f3c'; c.lineWidth = 1; c.stroke();
       c.fillStyle = !u.alive ? '#3a3430' : u.m7down ? '#3a5a6a' : u.m7link ? '#5a8aa8' : '#a8362a'; c.fillRect(x + 1, y + 1, (w - 2) * fr, 13);
       txt(c, u.name.split(' · ').pop() + (u.alive ? u.m7down ? ' 沉下去了' : ' ' + Math.ceil(fr * 100) + '%' : ' 倒了') + (u.m7link ? ' 同源' : ''), x + w / 2, y + 11.5, '600 10.5px ' + FONT, '#f4ead4', 'center', 2.4) }) }
-  /* —— 首领血条下面一行：现在在走哪样机制 —— */
+  /* —— 首领血条下面一行：现在在走哪样机制（乙：有状态栏时往下让 HUD.stH） —— */
   if (!B || !B.alive || mine || !B.def.m7) return; let s = '', col = '#ffd766';
   if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 个头（它少挨 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '% 伤害）——先砍头，断颈要有人去封'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
   else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
@@ -135,7 +135,7 @@ function drawMechTop7(c, G, t) {
   else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾：跟着指南车走，别出亮光' : '五兵：矛别站坦克身后、斧别站它前面、钺斩血少的——奶满';
   else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? '，天倾：往西北滑 ' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? '，洪荒越来越疼' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
   else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
-  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const w = c.measureText(s).width + 22, y = main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32; rr(c, LW / 2 - w / 2, y, w, 17, 4); c.fillStyle = 'rgba(14,13,12,.82)'; c.fill(); c.strokeStyle = 'rgba(120,100,70,.8)'; c.lineWidth = 1; c.stroke(); txt(c, s, LW / 2, y + 12.5, c.font, col, 'center', 0);
+  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const w = c.measureText(s).width + 22, y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); rr(c, LW / 2 - w / 2, y, w, 17, 4); c.fillStyle = 'rgba(14,13,12,.82)'; c.fill(); c.strokeStyle = 'rgba(120,100,70,.8)'; c.lineWidth = 1; c.stroke(); txt(c, s, LW / 2, y + 12.5, c.font, col, 'center', 0);
 }
 /* 天倾墟的事件 → 屏幕中间的大字、声音、特效（drainEvents 开头一行转过来，只认 m7 开头的） */
 function mech7Events(G, e) {

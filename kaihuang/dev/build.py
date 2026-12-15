@@ -14,6 +14,7 @@ order.insert(order.index('60_ui') + 1, '61_skpage')      # 技能页：轮盘和
 order.insert(order.index('25_char'), '24_led')      # 伤害统计按来源记账（寅）：内核那一层，包 doSkill、ev 这些，要在 20_sim、21_tal2、23_* 后面，25_char 前面
 order.insert(order.index('67_party') + 1, '52_meter')      # 伤害统计点名字看详细（寅）：包 drawMeter、missMeterTap、afterStage
 order.insert(order.index('60_ui') + 1, '61_city')      # 主城排版（丁三）：buildCity 最后叫 cityLay，paintCity 叫 cityView / cityHero
+order.insert(order.index('50_hud') + 1, '52_status')      # 状态栏（乙）：首领 / 目标血条下面、主角血条上面；要在 50_hud（HUD、txt、rr）、33_icon（drawSkillTile）后面
 js = '\n'.join(open(os.path.join(SRC, f + '.js'), encoding='utf8').read() for f in order)
 html = open(os.path.join(SRC, 'index.tpl.html'), encoding='utf8').read().replace('/*__SCRIPT__*/', js)
 os.makedirs(OUT, exist_ok=True)
