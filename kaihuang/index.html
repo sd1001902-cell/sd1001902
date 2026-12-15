@@ -270,7 +270,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">1.0.6</div>
+      <div class="ver">1.0.7</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -11739,8 +11739,8 @@ function bakeCity(fac, W, H, bs) {
   return cv;
 }
 function paintCity(c, fac, t, hero) {
-  const W = LW, H = LH, key = fac + '|' + Math.round(W) + '|' + Math.round(H); if (!CITY[fac] || CITY[fac].key !== key) CITY[fac] = { key, cv: bakeCity(fac, W, H, Math.min(2, PXS)) };
-  c.setTransform(PXS, 0, 0, PXS, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(CITY[fac].cv, 0, 0, W, H);
+  const V = cityView(), W = V.w, H = V.h, Z = PXS * V.z, key = fac + '|' + Math.round(W) + '|' + Math.round(H); if (!CITY[fac] || CITY[fac].key !== key) CITY[fac] = { key, cv: bakeCity(fac, W, H, Math.min(2, Z)) };      /* 主城这页单独换算：大屏按宽 866 画，高度多出来的给场景（61_city.js 的 cityView） */
+  c.setTransform(Z, 0, 0, Z, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(CITY[fac].cv, 0, 0, W, H);
   const S = CITY_SPOT[fac]; LIGHTS.length = 0;
   if (S.du) {      // 扶桑营：位置跟着地面线和设计单位走
     const u = Math.min(W / 866, H / 400), gy = H * .6, px = p => W * p[0] + p[1] * u, py = p => gy + p[2] * u;
@@ -11753,8 +11753,9 @@ function paintCity(c, fac, t, hero) {
     LIGHTS.push({ x: W * S.dg[0], y: H * .45, r: 40 + Math.sin(t * 1.5) * 6, c: 'cyan', a: .7 });
   }
   if (hero && typeof cityFolk === 'function') cityFolk(c, fac, t);      /* 主城里走动的模拟玩家、公会旗（66_social.js），画在自己后面 */
-  if (hero) { const x = W * S.hero[0], y = H * S.hero[1], L = heroLook(hero), sc = 2.5; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 40, 12, 0, 0, TAU); c.fill(); drawHuman(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }) }
+  if (hero) { const P = cityHero(W, H), x = P.x, y = P.y, L = heroLook(hero), sc = P.s; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 16 * sc, 5 * sc, 0, 0, TAU); c.fill(); drawHuman(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }) }      /* 站哪、多大看 61_city.js 的 cityHero */
   c.globalCompositeOperation = 'lighter'; for (const L of LIGHTS) { c.globalAlpha = Math.min(1, L.a); c.drawImage(GLOW[L.c] || GLOW.white, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0;
+  c.setTransform(PXS, 0, 0, PXS, 0, 0);      /* 换回全局的：外面接着按 LW × LH 盖一层暗色 */
 }
 
 /* ================= 东土 · 扶桑营（重画） =================
@@ -16931,17 +16932,18 @@ const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal'
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
   const F = FAC[CH.fac], S = CITY_SPOT[CH.fac], cap = CH.lv >= LV_CAP;
-  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级（这一版到 ' + LV_CAP + ' 级）</span>' : '<span class="xp"><i style="width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i></span><span class="dim">' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n + ' · ' + F.city + '</span>';
+  $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级</span>' : '<span class="xp"><i style="width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i><em>' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</em></span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n.split(' · ').pop() + ' · ' + F.city + '</span>';      /* 一行排开：经验数字写在条里，阵营只写「逐星 · 扶桑营」（61_city.js 的样式） */
   const pos = (id, p) => { const e = $(id); e.style.left = (p[0] * 100) + '%'; e.style.top = (p[1] * 100) + '%' };
   pos('#sp-gate', S.gate); pos('#sp-dg', S.dg); pos('#sp-shop', S.shop);
   $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>' + gateLabel(CH) + '</small></span>';
-  const open = dgOpen(); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? '五人 · ' + DG_LIST.filter(id => !dgWhy(id)).map(id => DUNGEON[id].n).join(' / ') : CH.qd.q11 ? '8 级以后能进' : '还没找到入口') + '</small></span>';      // 点开是选副本的牌（openDgPick）
+  const open = dgOpen(), dgs = DG_LIST.filter(id => !dgWhy(id)); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? (dgs.length > 1 ? DUNGEON[dgs[dgs.length - 1]].n + ' 等 ' + dgs.length + ' 个' : '五人 · ' + dgs.map(id => DUNGEON[id].n).join('')) : CH.qd.q11 ? '8 级以后能进' : '还没找到入口') + '</small></span>';      /* 小字一行写得下：能进的多了只写最新那个和个数 */      // 点开是选副本的牌（openDgPick）
   $('#sp-shop').innerHTML = cvs('data-ui="shop"', 26) + '<span>商人<small>药水 · 卖东西</small></span>';
   $('#cbar').innerHTML = TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); openMenu(b.dataset.k) };
   arenaSpot();      // 竞技场的热点（65_arena.js）
   bgSpot();      /* 战场的热点（66_bg.js） */
   socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
+  cityLay();      /* 排版：热点牌、自己站哪、大屏不放大（61_city.js） */
   paintIcons($('#s-city'));
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */
@@ -17109,6 +17111,110 @@ function raidResultRows(G) {
 /* 团本大地图团灭：在这个区域的复活点站起来；打倒的首领、清掉的小怪不复活 */
 function showRaidWipe() { PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.region.n + '」。在这个区域的复活点站起来再打；打倒的首领、清掉的小怪不会再出来。</div>', [{ t: '在复活点站起来', big: 1, fn: () => { retryStage(G); G.ev.length = 0; afterStage(); PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开团本', fn: enterCity }], 'lose') }
 
+
+/* ================= 主城排版（帮手丁三）：两套排法，CITY_LAY = 'a' | 'b'，开关在 __dbg.lay('a' | 'b')、网址 ?lay=b，记在 localStorage 的 kh_city_lay =================
+   两套都一样的：
+   - 大屏不放大：主城这一页单独换算（cityView）。手机照旧；iPad 横屏这种「界面整体放得很大」的屏，主城按宽 866 的设计来排，
+     多出来的高度给场景（天和地面），人、热点牌、按钮都不跟着放大。主城的画（32_city.js）一笔没改，只是画布按这个大小画。
+   - 顶栏一行：名字、等级职业、经验条（数字写在条里）、金币、阵营营地，挤不下时经验条先缩。
+   - 底栏八个键一样大：左边聊天、公会，右边角色……设置。
+   - 自己缩到跟场景相称的大小，站在广场中下、底栏上面，跟左下的消息条错开。
+   - 走动的人只在自己右边那片空地走；头上的名字不叠：前面的人先占位，跟别人的名字、自己、热点牌、顶栏底栏撞了就只留名字（不写公会），还撞就不写。
+   A：热点牌一样大，出城、副本、战场、竞技场排成右边一列；商人牌挂在左边摊子上方。
+   B：热点牌做成朱漆小匾，挂在场景里对应的东西上方（城门、天边的遗迹、摊子、兵器架、战鼓……），下面一个小尖指着它。 */
+let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着，只能用 __dbg.lay('b') 临时看 */
+const CITY_L = { z: 1, w: 866, h: 400, hero: null, folk: null, block: [], blockT: -9 };
+/* 主城这一页的换算：z = 主城相对全局界面的缩放（手机 1），w × h = 主城的设计尺寸 */
+function cityView() {
+  const k = LH ? CSSH / LH : 1; let z = 1;
+  if (k >= 1.3) z = Math.min(1, Math.max(LW / 866, 1.3 / k));      /* 界面放大到 1.3 倍以上（iPad、电脑大窗口）才缩：宽按 866 排，高度多出来的给场景 */
+  CITY_L.z = z; CITY_L.w = LW / z; CITY_L.h = LH / z; return CITY_L;
+}
+/* 场景里几样东西的位置（画面坐标）：扶桑营按「地面线 + 设计单位 u」，钟塔城按画面比例；跟 32_city.js 的画对得上 */
+function cityAt(fac, W, H, p) { const u = Math.min(W / 866, H / 400), gy = H * .6; return fac === 'star' ? [W * p[0] + p[1] * u, gy + p[2] * u] : [W * p[0] + p[1] * u, H * p[2]] }
+/* B 的匾挂在哪（匾下面尖角指的那一点）：[横向比例, 横向偏移 u, 扶桑营离地面线 u / 钟塔城画面高度比例] */
+const CITY_B = {
+  star: { 'sp-gate': [.82, 0, -104], 'sp-dg': [.56, 0, -140], 'sp-shop': [.2, 0, -100], 'sp-arena': [.335, 0, -128], 'sp-bg': [.655, 0, -84] },      /* 城门的门匾、天边的遗迹、摊子、兵器架、战鼓 */
+  seal: { 'sp-gate': [.8, 0, .29], 'sp-dg': [.635, 0, .44], 'sp-shop': [.27, 0, .47], 'sp-arena': [.37, 0, .31], 'sp-bg': [.14, 0, .33] },      /* 城门、天边的遗迹、摊子、两面蓝旗 */
+};
+/* A 的商人牌：摊子顶上 */
+const CITY_SHOP = { star: [.2, 0, -110], seal: [.27, 0, .45] };
+const CITY_COL = ['sp-gate', 'sp-dg', 'sp-bg', 'sp-arena'];      /* A 右边一列的顺序 */
+/* 自己站哪、多大（画面坐标）：x 跟左下的消息条错开，脚踩在底栏上面一点 */
+function cityHero(W, H) {
+  const u = Math.min(W / 866, H / 400), strip = Math.min(W * .3, 260);
+  return { x: Math.max(W * .36, 14 + strip + 42 * u), y: H - 60, s: 1.75 * u, u };
+}
+function cityCss() {
+  if ($('#city-css')) return; const st = document.createElement('style'); st.id = 'city-css';
+  st.textContent = `
+#s-city.lay{transform-origin:0 0;right:auto;bottom:auto}
+#s-city.lay #ctop{flex-wrap:nowrap;white-space:nowrap;gap:11px;padding:8px 0 0;min-width:0}
+#s-city.lay #ctop>*{flex:0 0 auto}
+#s-city.lay #ctop b{letter-spacing:2px}
+#s-city.lay #ctop .xp{flex:0 1 190px;min-width:84px;height:14px;border-radius:3px;display:flex;align-items:center;justify-content:center}
+#s-city.lay #ctop .xp em{position:relative;font:600 10px/1 var(--num);letter-spacing:.5px;color:#f0e8d8;font-style:normal;text-shadow:0 0 3px #000,0 1px 2px #000}
+#s-city.lay #ctop .rw{display:flex;align-items:center;gap:3px}
+#s-city.lay #cname2{margin-left:auto;letter-spacing:2px;font-size:13.5px}
+#s-city.lay #cbar{gap:6px;align-items:flex-end;padding:0 0 10px}
+#s-city.lay #cbar .btn{width:58px;height:46px;padding:3px 0 0;justify-content:center;font-size:12px;gap:2px}
+#s-city.lay #soc-strip{max-width:min(30%,260px);bottom:62px}
+#s-city.lay .spot{transform:none;box-sizing:border-box}
+#s-city.lay .spot>span{flex:1;min-width:0}
+#s-city.lay .spot small{overflow:hidden;text-overflow:ellipsis}
+#s-city.lay-a .spot{width:178px;height:50px;padding:0 10px 0 9px;gap:9px;background:rgba(16,13,10,.8);border-color:#b8985e;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#s-city.lay-a .spot.lock{border-color:#5a4f3c;background:rgba(16,13,10,.72)}
+#s-city.lay-b .spot{width:136px;height:44px;padding:0 7px 0 5px;gap:5px;font-size:13.5px;letter-spacing:1px;border:1px solid #e0b870;border-radius:2px;background:linear-gradient(#5a1e16,#36100c);box-shadow:inset 0 0 0 2px rgba(20,6,4,.55),inset 0 0 0 3px rgba(224,184,112,.25),0 4px 12px rgba(0,0,0,.6);overflow:visible}
+#s-city.lay-b .spot::after{content:'';position:absolute;left:var(--px,50%);bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top:7px solid #e0b870;border-bottom:0}
+#s-city.lay-b .spot small{font-size:10.5px;color:#e0c8a0;opacity:.85}
+#s-city.lay-b .spot.lock{border-color:#6a5e4a;background:linear-gradient(#34302a,#201d19);color:#9a9282}
+#s-city.lay-b .spot.lock::after{border-top-color:#6a5e4a}
+#s-city.lay-b .spot.lock small{color:#8a8272}`;
+  document.head.appendChild(st);
+}
+/* buildCity 最后叫：换算、排热点牌、记下自己和走动的人的位置 */
+function cityLay() {
+  const sc = $('#s-city'); if (!sc || !CH) return; cityCss(); if (window.__dbg && !window.__dbg.lay) window.__dbg.lay = setCityLay;      /* 调试口在 70_main.js 里才建 */
+  const V = cityView(), W = V.w, H = V.h, z = V.z, fac = CH.fac, lay = CITY_LAY === 'b' ? 'b' : 'a';
+  sc.classList.add('lay'); sc.classList.toggle('lay-a', lay === 'a'); sc.classList.toggle('lay-b', lay === 'b');
+  sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.transform = z < 1 ? 'scale(' + z + ')' : '';
+  sc.style.setProperty('--sl', SAFE.l / z + 'px'); sc.style.setProperty('--sr', SAFE.r / z + 'px');
+  const sl = 14 + SAFE.l / z, sr = 14 + SAFE.r / z, top = 46, P = cityHero(W, H), place = (id, x, y) => { const e = $('#' + id); if (e) { e.style.left = x + 'px'; e.style.top = y + 'px' } };
+  let folkR = W - sr - 20;
+  if (lay === 'a') {
+    const cw = 178, ch = 50, gap = 6, x = W - sr - cw; CITY_COL.forEach((id, i) => place(id, x, top + i * (ch + gap)));
+    const [sx, sy] = cityAt(fac, W, H, CITY_SHOP[fac]); place('sp-shop', clamp(sx - cw / 2, sl, x - cw - 12), Math.max(top, sy - ch));
+    folkR = x - 18;
+  } else {
+    const bw = 136, bh = 44, R = [], free = (x, y) => !R.some(r => x < r[2] + 6 && r[0] < x + bw + 6 && y < r[3] + 8 && r[1] < y + bh + 8);
+    for (const id of ['sp-dg', 'sp-gate', 'sp-arena', 'sp-shop', 'sp-bg']) {      /* 先排的占位；后排的撞了先左右挪（小尖还指着原来那点），再往上下挪 */
+      const [ax, ay] = cityAt(fac, W, H, CITY_B[fac][id]), y0 = clamp(ay - 9 - bh, top, H - 72 - bh), lim = bw / 2 - 16; let best = null;
+      for (const dy of [0, -28, 28, -56, 56]) { for (const dx of [0, -24, 24, -48, 48, -lim, lim]) { const x = clamp(ax - bw / 2 + dx, sl, W - sr - bw), y = clamp(y0 + dy, top, H - 72 - bh); if (free(x, y)) { best = [x, y]; break } } if (best) break }
+      const [x, y] = best || [clamp(ax - bw / 2, sl, W - sr - bw), y0]; R.push([x, y, x + bw, y + bh]); place(id, x, y);
+      const e = $('#' + id); if (e) e.style.setProperty('--px', clamp(ax - x, 12, bw - 12) + 'px');      /* 小尖指着场景里那样东西 */
+    }
+  }
+  const fx0 = P.x + 58 * P.u; CITY_L.hero = P; CITY_L.folk = [fx0 / W, folkR / W]; CITY_L.folkN = clamp(Math.floor((folkR - fx0) / 70), 3, 5); CITY_L.blockT = -9;      /* 空地窄就少站几个人 */
+}
+/* 名字不能压的地方（画面坐标）：热点牌、顶栏、底栏的键、消息条、自己。半秒量一次 */
+function cityBlocks() {
+  if (NOW - CITY_L.blockT < .5) return CITY_L.block; CITY_L.blockT = NOW; const z = CITY_L.z, B = [];
+  for (const e of $$('#s-city .spot, #s-city #ctop>*, #cbar .btn, #soc-strip')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); B.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) }
+  const P = CITY_L.hero; if (P) B.push([P.x - 20 * P.s, P.y - 72 * P.s, P.x + 20 * P.s, P.y]);      /* 自己：大约 40 × 72 个单位 */
+  return CITY_L.block = B;
+}
+/* 走动的人头上的名字：前面（离镜头近）的先占位；撞了只留名字，还撞就不写。返回每个人写几行（2 名字加公会、1 只写名字、0 不写） */
+function cityNames(c, list) {
+  const B = cityBlocks().slice(), out = new Map(), hit = r => B.some(b => r[0] < b[2] && b[0] < r[2] && r[1] < b[3] && b[1] < r[3]);
+  c.font = '600 10.5px ' + FONT;
+  for (const f of list.slice().sort((a, b) => b.Y - a.Y)) {
+    const w1 = c.measureText(f.n).width / 2 + 3, w2 = f.g ? f.g.length * 4.6 + 4 : 0, r1 = [f.X - w1, f.ny - 12, f.X + w1, f.ny + 5], r2 = [f.X - Math.max(w1, w2), f.ny - 12, f.X + Math.max(w1, w2), f.ny + 16];      /* 上下多留几像素，免得两个人的名字摞成一列像「名字 + 公会」 */
+    let n = 0; if (f.g && !hit(r2)) { n = 2; B.push(r2) } else if (!hit(r1)) { n = 1; B.push(r1) }
+    out.set(f, n);
+  }
+  return out;
+}
+function setCityLay(k) { CITY_LAY = k === 'b' ? 'b' : 'a'; try { localStorage.setItem('kh_city_lay', CITY_LAY) } catch (e) { } if (typeof SOCU !== 'undefined') SOCU.folk = null; if (CH && SCREEN === 'city') buildCity(); return CITY_LAY }      /* 换排法时走动的人重新站 */
 
 /* ================= 技能页（帮手「庚」第四轮，2026-12-15） =================
    玩家：「可以让我直接进行技能的选择，可以安排放在相应位置的那种。现在调整，我都不知道技能放在哪个格子。」
@@ -18148,24 +18254,24 @@ function chatDown(p) { const h = SOCU.hud; if (!h || !CH || Math.hypot(p.x - h.x
 /* 站定的地方别让头上的名字被主城的热点（出城、副本、竞技场……）挡住：热点的框换成画面坐标，两秒量一次 */
 let SOC_SPOTS = { t: -9, r: [] };
 function socUnderSpot(x, y, u) {
-  if (NOW - SOC_SPOTS.t > 2) { SOC_SPOTS = { t: NOW, r: [] }; for (const e of $$('#s-city .spot')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); SOC_SPOTS.r.push([Math.min(a.x, c.x), Math.min(a.y, c.y), Math.max(a.x, c.x), Math.max(a.y, c.y)]) } }
+  if (NOW - SOC_SPOTS.t > 2) { SOC_SPOTS = { t: NOW, r: [] }; const z = CITY_L.z; for (const e of $$('#s-city .spot')) { const b = e.getBoundingClientRect(); if (!b.width) continue; const a = toLog({ clientX: b.left, clientY: b.top }), c = toLog({ clientX: b.right, clientY: b.bottom }); SOC_SPOTS.r.push([Math.min(a.x, c.x) / z, Math.min(a.y, c.y) / z, Math.max(a.x, c.x) / z, Math.max(a.y, c.y) / z]) } }      /* 主城这页大屏另有换算（61_city.js 的 CITY_L.z） */
   const top = y - 78 * u, L = x - 34, R = x + 34; return SOC_SPOTS.r.some(([x0, y0, x1, y1]) => R > x0 && L < x1 && y > y0 - 4 && top < y1 + 4);
 }
 /* 走在哪：自己站的地方右边那一片空地（左下角是消息条和两个键、左边是商人，都让开） */
-const socFolkX = r => .55 + r * .42;
+const socFolkX = r => { const b = CITY_L.folk || [.55, .97]; return b[0] + r * (b[1] - b[0]) };      /* 那片空地的左右边由主城排版定（61_city.js 的 cityLay） */
 const SOC_CITY_SAY = ['有人打本吗', '嗨', '等人中…', '去哪练级好', '刚出了蓝装', '组{dg}', '挂机去了', '好热闹', '……', '哈哈', '谁有药水', '今晚刷{dg}', '晚上好', '来了来了'];
 function cityFolk(c, fac, t) {
-  if (!CH || !SAVE.soc || CH.fac !== fac) return; const W = SAVE.soc, S = CITY_SPOT[fac], Wd = LW, Ht = LH, now = socNow(), dt = Math.min(.1, FDT || .016), u = Math.min(Wd / 866, Ht / 400);
+  if (!CH || !SAVE.soc || CH.fac !== fac) return; const W = SAVE.soc, S = CITY_SPOT[fac], Wd = CITY_L.w, Ht = CITY_L.h, now = socNow(), dt = Math.min(.1, FDT || .016), u = Math.min(Wd / 866, Ht / 400);
   let F = SOCU.folk; if (!F || F.fac !== fac) F = SOCU.folk = { fac, list: [], nextSwap: 0, sayT: t + 4, chk: 0 };
   /* 隔一会儿换人：下线的走掉，新上线的从城门那边进来 */
   if (t > F.chk) {
-    F.chk = t + 3; const on = socOnlineList(W, fac, now), want = clamp(Math.round(on.length / 12), 3, 5), have = new Set(F.list.map(f => f.i)), gx = S.gate[0];
+    F.chk = t + 3; const on = socOnlineList(W, fac, now), want = Math.min(clamp(Math.round(on.length / 12), 3, 5), CITY_L.folkN || 5), have = new Set(F.list.map(f => f.i)), gx = S.gate[0];
     for (const f of F.list) if (!f.out && !socOnline(W, W.P[f.i], now)) { f.out = 1; f.tx = gx; f.ty = .76; f.st = 'walk' }
     if (t > F.nextSwap && F.list.length >= want && F.list.length) { const f = F.list.find(x => !x.out); if (f) { f.out = 1; f.tx = gx; f.ty = .76; f.st = 'walk' } F.nextSwap = t + 30 + Math.random() * 40 }
     const fresh = on.filter(p => !have.has(p.i)); while (F.list.filter(f => !f.out).length < want && fresh.length) { const p = fresh.splice(Math.floor(Math.random() * fresh.length), 1)[0], first = !F.inited; F.list.push({ i: p.i, x: first ? socFolkX(Math.random()) : gx, y: first ? .75 + Math.random() * .09 : .76, tx: 0, ty: 0, st: 'idle', tm: Math.random() * 3, dir: Math.random() < .5 ? 1 : -1, walk: 0, mv: 0, lv: socLv(W, p, now), say: null }) } F.inited = 1;
   }
   /* 公会旗：公会 3 级起挂在主城里（5 级起加流苏和金顶） */
-  if (CH.guild && guildLv(CH.guild) >= 3) socBanner(c, Wd * (S.hero[0] - .09), Ht * .86, u, t, CH.guild);
+  if (CH.guild && guildLv(CH.guild) >= 3) { const P = CITY_L.hero; socBanner(c, P ? P.x - 70 * u : Wd * (S.hero[0] - .09), P ? P.y - 20 * u : Ht * .86, u, t, CH.guild) }      /* 旗插在自己左后方 */
   SOCU.folkHit = [];
   for (const f of F.list) {      // 走一走、停一停
     if (f.st === 'idle') { f.tm -= dt; f.mv = Math.max(0, f.mv - dt * 6); if (f.tm <= 0) { f.st = 'walk'; for (let k = 0; k < 10; k++) { f.tx = socFolkX(Math.random()); f.ty = .75 + Math.random() * .09; if (!socUnderSpot(f.tx * Wd, f.ty * Ht, u)) break } } }
@@ -18173,16 +18279,18 @@ function cityFolk(c, fac, t) {
   }
   F.list = F.list.filter(f => !(f.out && Math.abs(f.x - f.tx) < .01));
   if (t > F.sayT && F.list.length) { F.sayT = t + 7 + Math.random() * 10; const f = F.list[Math.floor(Math.random() * F.list.length)]; f.say = { x: socFill(SOC_CITY_SAY[Math.floor(Math.random() * SOC_CITY_SAY.length)], W.P[f.i], W), t: t + 3.6 } }
-  const ord = F.list.slice().sort((a, b) => a.y - b.y);
+  const ord = F.list.slice().sort((a, b) => a.y - b.y), lab = [];
+  for (const f of ord) { const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = (1.02 + (f.y - .75) / .09 * .22) * u, S = socFolkSpr(p, f.lv, 1.24 * u), gd = socGuildOf(p); lab.push({ f, X, Y, ny: Y - S.hh * k / (1.24 * u) - 5, n: p.n, g: gd ? '<' + gd.n + '>' : '' }) }
+  const nm = cityNames(c, lab), NL = new Map(lab.map(o => [o.f, nm.get(o)]));      /* 名字不叠：挤的只留名字或不写（61_city.js） */
   for (const f of ord) {
-    const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = (1.02 + (f.y - .75) / .09 * .22) * u, S = socFolkSpr(p, f.lv, 1.24 * u), sc = k / (1.24 * u), hh = S.hh * sc;
+    const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = (1.02 + (f.y - .75) / .09 * .22) * u, S = socFolkSpr(p, f.lv, 1.24 * u), sc = k / (1.24 * u), hh = S.hh * sc, nl = NL.get(f);
     c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(X, Y + 1, 15 * k, 4.5 * k, 0, 0, TAU); c.fill();
     { const fi = f.mv > .5 ? 1 + ((Math.floor(f.walk / (TAU / 8)) % 8) + 8) % 8 : 0, img = S.frames[fi] || socFolkBake(S, fi); c.save(); c.translate(X, Y); if (f.dir < 0) c.scale(-1, 1); c.drawImage(img, -S.bx * sc, -S.by * sc, S.w * sc, S.h * sc); c.restore() }
     const mine = CH.guild && CH.guild.mem.some(m => m.i === p.i), gd = socGuildOf(p), ny = Y - hh - 5;
-    txt(c, p.n, X, ny, '600 10.5px ' + FONT, mine ? '#9fe08a' : 'rgba(240,230,206,.92)', 'center', 2.6);
-    if (gd) txt(c, '<' + gd.n + '>', X, ny + 11, '9px ' + FONT, mine ? 'rgba(160,224,140,.8)' : 'rgba(200,190,168,.7)', 'center', 2.2);
+    if (nl) txt(c, p.n, X, ny, '600 10.5px ' + FONT, mine ? '#9fe08a' : 'rgba(240,230,206,.92)', 'center', 2.6);
+    if (gd && nl > 1) txt(c, '<' + gd.n + '>', X, ny + 11, '9px ' + FONT, mine ? 'rgba(160,224,140,.8)' : 'rgba(200,190,168,.7)', 'center', 2.2);
     if (f.say && f.say.t > t) { c.font = '11px ' + FONT; const w = c.measureText(f.say.x).width + 14, bx = X - w / 2, byy = ny - 30; c.globalAlpha = Math.min(1, (f.say.t - t) / .4); rr(c, bx, byy, w, 18, 6); c.fillStyle = 'rgba(244,236,216,.94)'; c.fill(); c.strokeStyle = '#17110d'; c.lineWidth = 1; c.stroke(); c.beginPath(); c.moveTo(X - 4, byy + 18); c.lineTo(X, byy + 23); c.lineTo(X + 4, byy + 18); c.fill(); txt(c, f.say.x, X, byy + 13, '11px ' + FONT, '#2a2218', 'center'); c.globalAlpha = 1 }
-    SOCU.folkHit.push({ x0: X - 16 * k, x1: X + 16 * k, y0: ny - 10, y1: Y + 4, i: p.i });
+    { const z = CITY_L.z; SOCU.folkHit.push({ x0: (X - 16 * k) * z, x1: (X + 16 * k) * z, y0: (ny - 10) * z, y1: (Y + 4) * z, i: p.i }) }      /* 点人用全局界面坐标（toLog） */
   }
   SOCU.folkHit.reverse();      // 前面的人先点到
 }
