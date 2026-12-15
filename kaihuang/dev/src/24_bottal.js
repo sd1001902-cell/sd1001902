@@ -13,11 +13,13 @@
    电脑队友挨的打也乘 DG_TALD = [坦克, 别人]（dealDmg 里乘 G.dmgT，打在电脑队友身上的都算，机制也算；玩家自己不乘）：坦克系的减伤、护佑的盾、输出系的「要命时不倒」「减伤」点上以后，
    全队挨的打少了两到四成（坦克少得多），光加血量的话经常犯错的队伍也不倒人了。这个数 =「原来首领战每秒挨的打 ÷ 点了天赋以后的」（坦克按不犯错的队伍量，别人取不犯错和经常犯错的中间）。 */
 let BOT_TAL_ON = 1;
-const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.28, tiangui: 2.16, youdu: 2.32, tianqing: 2.36 };
-const DG_TALD = { ruins: [1.15, 1.3], xiong: [1.15, 1.45], xuangong: [1.1, 1.15], liubo: [1.25, 1.45], tiangui: [1.2, 2.3], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
+const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui: 2.16, youdu: 2.32, tianqing: 2.36 };
+const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
-/* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变） */
-const dgTalHit = (G, u) => u.kind !== 'bot' ? 1 : G.dmgT[u === G.tank || (G.tanks && G.tanks.indexOf(u) >= 0) ? 0 : 1];
+/* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
+   别人那个数只在首领战里乘（G.boss 还活着：小副本进了首领那一间、团本封了场）：量下来清小怪时输出、治疗挨的打点不点天赋差不多（×0.9），
+   天赋让他们少挨的打主要在首领战（护盾、减伤、免死），小怪也乘的话不犯错的队伍在小怪堆里就倒人 */
+const dgTalHit = (G, u) => u.kind !== 'bot' ? 1 : u === G.tank || (G.tanks && G.tanks.indexOf(u) >= 0) ? G.dmgT[0] : G.boss && G.boss.alive ? G.dmgT[1] : 1;
 const BOT_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' };
 const BOT_TAL_SUB = { rogue: { 0: 2 }, mage: { 0: 2 } };      // 跟 builds.js 的 SUB 一样：奇袭的副系挑影遁、炎的副系挑雷
 function botHash(s) { let h = 0x811c9dc5; s = String(s || ''); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h >>> 0 }
@@ -29,12 +31,21 @@ function botTree(cls, name) {
 function botSub(cls, ti) { if (BOT_TAL_SUB[cls] && BOT_TAL_SUB[cls][ti] !== undefined) return BOT_TAL_SUB[cls][ti]; const T = TREE[cls], r = T[ti].role || 'dps'; for (let k = 1; k < 3; k++) { const j = (ti + k) % 3; if ((T[j].role || 'dps') === r) return j } return (ti + 1) % 3 }
 /* 这个人点的哪一系（界面上显示用）：「冰」「守誓」…… */
 const botSpecN = (cls, name) => TREE[cls] ? TREE[cls][botTree(cls, name)].n : '';
+/* 坦克队友的技能栏一定留着挑衅：天赋学到的新技能按玩家那套规矩（talRepSlot）会把挑衅顶掉，
+   玩家自己会在技能页换回来，电脑不会——没有挑衅它就拉不回乱跑的怪（castSk 要技能在栏上），小怪全去打输出。
+   放回挑衅原来那一格，那一格上天赋学到的技能让出来；核心、打断、震地 / 灼地这些不动 */
+const BOT_KEEP = { warrior: 'w_taunt', paladin: 'pl_taunt' };
+function botKeep(ch) {
+  const id = BOT_KEEP[ch.cls]; if (!id || (BOT_ROLE[ch.cls] || CLS[ch.cls].role) !== 'tank' || SK[id].lv > ch.lv || ch.bar.indexOf(id) >= 0) return;
+  const i = CLS[ch.cls].sk.indexOf(id); if (i >= 0) ch.bar[i] = id;
+}
 /* 算一次（职业、等级、主修）的天赋结果，存起来 */
 const BOT_TAL_C = {};
 function botTalOf(cls, lv, ti, fac, race) {
   const key = cls + '|' + lv + '|' + ti; if (BOT_TAL_C[key]) return BOT_TAL_C[key];
   const mk = () => ({ cls, lv, tal: {}, bar: CLS[cls].sk.slice(), eq: {}, race: race || 'human', fac: fac || 'seal', name: '', pot: 0 }), ch = mk();
   for (const j of [ti, botSub(cls, ti)]) for (const t of TREE[cls][j].t) for (let i = 0; i < t.max; i++) talAdd(ch, t.id);
+  botKeep(ch);
   const o = charStats(ch), b = charStats(mk());
   return BOT_TAL_C[key] = { tree: ti, mods: o.mods, flags: o.flags, sk: o.sk, thrK: o.thrK, dmgK: o.dmgK, petK: o.petK, spdK: o.spdK - b.spdK, regenK: o.regenK - b.regenK, rageK: o.rageK - b.rageK, role: o.role, dmgP: o.dmgP, healP: o.healP, pet: o.pet, crit: o.crit - b.crit, armor: o.armor - b.armor };
 }
