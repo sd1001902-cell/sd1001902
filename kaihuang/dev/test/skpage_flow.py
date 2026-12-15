@@ -28,7 +28,7 @@ async def run(b, w, h):
     await pg.goto(URL); await pg.wait_for_timeout(500); await ev('localStorage.clear()'); await pg.reload(); await pg.wait_for_timeout(500)
     # —— 猎人 40 级，主修游猎 ——
     await ev("__dbg.mkLv('hunter','human','seal',40)"); await pg.wait_for_timeout(400)
-    await ev("talAuto(CH, 2); saveGame(); SKP.sel = null; openMenu('skill')"); await pg.wait_for_timeout(500)
+    await ev("(function(){const T=TREE[CH.cls],fill=ti=>{for(const t of T[ti].t.concat(TREE_MORE[CH.cls][ti]))for(let i=0;i<t.max;i++)talAdd(CH,t.id)};fill(2);fill(1);fill(0)})(); saveGame(); SKP.sel = null; openMenu('skill')"); await pg.wait_for_timeout(500)
     if w == 844: await pg.screenshot(path=OUT + 'skp_hunter.png')
     b0 = json.loads(await bar()); sp = await ev("skpLists().spare"); ok(len(sp) >= 2, '猎人没带上的技能不到两个：' + str(sp))
     # 1. 先点右边没带上的，再点亮的第 4 格
@@ -58,7 +58,7 @@ async def run(b, w, h):
     await pg.reload(); await pg.wait_for_timeout(500); ok(await ev("JSON.stringify(SAVE.chars[SAVE.cur].bar)") == json.dumps(b5, separators=(',', ':')), '刷新以后技能栏没存住')
     # —— 战士 40 级，主修狂澜：自己把裂锋换下来记 lvOff ——
     await ev("__dbg.mkLv('warrior','human','seal',40)"); await pg.wait_for_timeout(400)
-    await ev("talAuto(CH, 2); saveGame(); SKP.sel = null; openMenu('skill')"); await pg.wait_for_timeout(500)
+    await ev("(function(){const T=TREE[CH.cls],fill=ti=>{for(const t of T[ti].t.concat(TREE_MORE[CH.cls][ti]))for(let i=0;i<t.max;i++)talAdd(CH,t.id)};fill(2);fill(1);fill(0)})(); saveGame(); SKP.sel = null; openMenu('skill')"); await pg.wait_for_timeout(500)
     if w == 844: await pg.screenshot(path=OUT + 'skp_warrior.png')
     j = await ev("CH.bar.indexOf('w_rend')"); ok(j >= 0, '狂澜战士栏上没有裂锋')
     await drag('.skt[data-id="w_charge"]', '.whc[data-slot="%d"]' % j); ok(await ev("CH.bar[%d] === 'w_charge' && CH.lvOff && CH.lvOff.w_rend === 1" % j), '换下裂锋没记 lvOff')

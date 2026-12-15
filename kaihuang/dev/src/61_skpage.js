@@ -22,7 +22,7 @@ function skpMini(i) {
 /* 还没学会的写什么：基础技能、等级技能写几级；天赋技能写哪一系第几层（主修规矩锁着的加一把锁） */
 function skpNotYet(id) {
   const t = TAL_LEARN[CH.cls + ':' + id];
-  if (t) { const ly = t.row === 5 ? '招牌' : '第' + TAL_LAYER_N[t.row || 0] + '层'; return { s: TREE[CH.cls][t.tree].n + ' ' + ly.replace('第', ''), l: '天赋：' + TREE[CH.cls][t.tree].n + ' ' + ly, lock: talRuleLock(CH, t) } }
+  if (t) { const ly = t.row === 5 ? '招牌' : '第' + TAL_LAYER_N[t.row || 0] + '层'; return { s: TREE[CH.cls][t.tree].n + ' ' + ly.replace('第', ''), l: '天赋：' + TREE[CH.cls][t.tree].n + ' ' + ly, lock: (typeof talRuleLock === 'function' ? talRuleLock : () => false)(CH, t) } }
   return { s: SK[id].lv + ' 级', l: SK[id].lv + ' 级学会' };
 }
 function skpLists() {
