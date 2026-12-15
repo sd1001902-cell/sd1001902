@@ -12,7 +12,7 @@ const TN = { none: '原来（不犯错）', steady: '全很稳', ok: '全偶尔�
 function pick(team, R) { let t = team; if (t === 'mix') { let r = R(); for (const [k, w] of K.SK_MIX) { r -= w; if (r < 0) { t = k; break } } } const T = K.SK_TIER[t]; return T.lo + (T.hi - T.lo) * R() }
 function setTeam(G, team, R, run) { if (team === 'none') return; let i = 0; for (const u of G.party) if (u.kind === 'bot' || (process.env.PSK && u === G.player)) { u.name = u.name + '·' + run + '·' + (i++); u.skill = +pick(team, R).toFixed(2) } }
 function one(dg, cls, team, i) {
-  const ch = K.testChar('seal', 'human', cls), seed = 3000 + i * 7919, G = K.newDungeon(K.dgStats(ch, dg), dg, seed, { auto: !process.env.LAZY }), R = K.mkRng(seed ^ 0x5bd1e995);
+  const ch = K.DUNGEON[dg].gearIl ? K.gearChar('seal', cls, process.env.GEAR || 'purple') : K.testChar('seal', 'human', cls), seed = 3000 + i * 7919, G = K.newDungeon(K.dgStats(ch, dg), dg, seed, { auto: !process.env.LAZY }), R = K.mkRng(seed ^ 0x5bd1e995);
   if (process.env.LAZY) G.input.hold[0] = 1; setTeam(G, team, R, i);
   const raid = !!K.DUNGEON[dg].raid, cap = 30 * (raid ? 5400 : 1800); let n = 0, w = 0;
   while (G.state !== 'done' && n++ < cap) {

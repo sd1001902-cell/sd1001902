@@ -3,7 +3,8 @@
    1 每件特写：能上身的每一件紫装，西陆人、东土人各穿一次（别的部位是白装），旁边放大的背包图标
    2 图标：二十几件紫装的图标按首领排，每个首领一张画像，下面一排同部位的蓝装图标比着看
    3 动作：每个职业穿全套紫装——站、走、举、劈（射、放）、挨打、朝左
-   4 游戏里的大小：手机上一比一 */
+   4 游戏里的大小：手机上一比一
+   5 手机上一比一（844×390）：幽都狱新加的鼍、鸓、颙几件穿上 */
 const PG = typeof PAGE === 'undefined' ? 0 : PAGE;
 const FONT = '"Noto Serif CJK SC","Songti SC",serif', SANS = '"Noto Sans CJK SC","PingFang SC",sans-serif';
 const CL = ['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'mage'], FACS = [['seal', 'human', '西陆 · 封星'], ['star', 'zhong', '东土 · 逐星']];
@@ -37,7 +38,7 @@ if (PG === 0) {
   bs.forEach((b, r) => { const y = 80 + r * rh; c.fillStyle = 'rgba(255,255,255,.03)'; c.fillRect(10, y, W - 20, rh - 12); drawDyBoss(c, 110, y + 150, MOB[b].art[1], { s: .62, t: 1 }); txt(MOB[b].n, 110, y + 172, 14, '#e8d8ac');
     const th = (typeof RAID_THEME !== 'undefined' && RAID_THEME[b]) || ['', '']; txt(th[0] + '｜' + th[1], 230, y + 24, 12, '#8f8672', SANS, 'left');
     DROP3[b].forEach((o, i) => { const it = ITEM[o.id], x = 290 + i * 165; icon(it, x, y + 92, 96); icon(it, x + 64, y + 136, 32); txt(it.n, x, y + 162, 13, '#c58cff') }) });
-  { const y = 80 + bs.length * rh + 20; txt('比一比：同部位的蓝装（凶水泽、星陨遗迹）', 24, y, 14, '#a89c84', SANS, 'left'); ['e3_head3', 'd3_head', 'd2_chest3', 'd2_chest', 'd1_hands2', 'd2_hands', 'd1_feet3', 'd1_legs', 'e3_sword', 'e3_mace', 'd3_bow', 'e3_staff'].filter(id => ITEM[id]).forEach((id, i) => { const it = ITEM[id], x = 70 + i * 115; icon(it, x, y + 60, 72); txt(it.n, x, y + 112, 12, '#6aa6ff') }) }
+  { const y = 80 + bs.length * rh + 20; txt('比一比：同部位的蓝装（北极天柜，满级最好的蓝装）', 24, y, 14, '#a89c84', SANS, 'left'); ['tg3_head3', 'tg3_head', 'tg1_chest3', 'tg1_chest', 'tg2_hands3', 'tg2_hands2', 'tg1_feet3', 'tg2_legs3', 'tg3_sword', 'tg3_mace', 'tg3_bow', 'tg3_staff'].filter(id => ITEM[id]).forEach((id, i) => { const it = ITEM[id], x = 70 + i * 115; icon(it, x, y + 60, 72); txt(it.n, x, y + 112, 12, '#6aa6ff') }) }
 } else if (PG === 3) {
   const cw = 172, rh = 250; W = 40 + 2 * 6 * cw; H = 70 + 3 * rh;
   c = ART_CV(W, H, '#1d1a17'); txt('团本紫装 · 动作', 24, 42, 26, '#f0dca0', FONT, 'left'); txt('穿全套紫装：站、走、举、出手、挨打、朝左走——兵器、披风、飘带、翅、獠牙不穿模', 230, 41, 14, '#a89c84', SANS, 'left');
@@ -45,6 +46,13 @@ if (PG === 0) {
   rows.forEach(([cls, fac, race, act], r) => { const col = r % 2, row = r >> 1, ox = 30 + col * 6 * cw, gy = 70 + row * rh + 200, k = race === 'kuafu' ? 1.85 : 2.3, eq = raidSet(cls); floor(ox, ox + 6 * cw - 10, gy); txt(RACE[race].n + clsN(cls, fac), ox + 6, gy - 178, 15, '#e8d8ac', FONT, 'left');
     const ps = act === 'slash' ? [.3, .48] : act === 'shoot' ? [.4, .56] : [.5, .68];
     [[{}, '站'], [{ mv: 1, ph: 1.2, t: 1.7 }, '走'], [{ act: { k: act, p: ps[0] } }, act === 'slash' ? '举' : act === 'shoot' ? '拉弓' : '蓄'], [{ act: { k: act, p: ps[1] } }, act === 'slash' ? '劈' : act === 'shoot' ? '放箭' : '放'], [{ hit: .8 }, '挨打'], [{ dir: -1, mv: 1, ph: 2.6, t: 2.3 }, '朝左走']].forEach(([o, n], i) => { man(ox + cw * (i + .5), gy, cls, race, fac, eq, k, o); txt(n, ox + cw * (i + .5), gy + 24, 12, '#8f8672', SANS) }) });
+} else if (PG === 5) {
+  /* 5 手机上一比一（844×390）：幽都狱新加的鼍、鸓、颙几件穿上（其余部位是别的团本紫装），上排西陆、下排东土，每人站一个、出手一个 */
+  W = 844; H = 390; c = ART_CV(W, H, '#3a3a30'); txt('游戏里的大小（一比一）：幽都狱新加的鼍、鸓、颙紫装穿在身上（其余部位是别的团本紫装）', 14, 22, 13, '#e8d8ac', SANS, 'left');
+  const NEW = ['r5_chest3', 'r5_feet2', 'r5_legs', 'r6_staff', 'r6_hands3', 'r6_legs2', 'r7_bow', 'r7_hands2', 'r7_feet'];
+  const setN = cls => { const eq = raidSet(cls); for (const id of NEW) { const it = ITEM[id]; if (it && canUse(cls, it)) eq[it.slot] = id } return eq };
+  const R = { warrior: ['dwarf', 'kuafu'], paladin: ['human', 'kuafu'], hunter: ['elf', 'qingqiu'], rogue: ['human', 'qingqiu'], priest: ['human', 'zhong'], mage: ['elf', 'zhong'] };
+  [['seal', 0, 180], ['star', 1, 350]].forEach(([fac, ri, gy]) => CL.forEach((cls, i) => { const race = R[cls][ri], k = race === 'kuafu' ? 1.05 : 1.3, x = 44 + i * 136, eq = setN(cls); man(x, gy, cls, race, fac, eq, k); man(x + 58, gy, cls, race, fac, eq, k, { act: { k: CLS[cls].wt === 'bow' ? 'shoot' : CLS[cls].wt === 'staff' ? 'cast' : 'slash', p: .5 } }) }));
 } else {
   W = 1560; H = 560; c = ART_CV(W, H, '#1d1a17'); txt('团本紫装 · 游戏里的大小', 24, 42, 26, '#f0dca0', FONT, 'left'); txt('手机上一比一。每个职业：第一排西陆蓝装、西陆紫装、东土蓝装、东土紫装；第二排紫装出手、走路；第三排换个种族', 340, 41, 14, '#a89c84', SANS, 'left');
   c.fillStyle = '#3a3a30'; c.fillRect(0, 60, W, H - 60);

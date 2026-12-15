@@ -6,6 +6,9 @@ order = ['00_util', '10_data', '11_items', '12_mobs', '13_talents', '14_dg2', '1
 order.insert(order.index('20_sim') + 1, '21_tal2')      # 天赋第二层以后的内核（庚）：要在 20_sim 后面、22_arena 前面
 order.insert(order.index('50_hud'), '42_tal2fx')      # 天赋第二层以后的画面和天赋页（庚）：要在 40_render 后面
 order.insert(order.index('41_anim') + 1, '41b_anim2')      # 首领精英的专属动作·续（甲）：要紧跟在 41_anim 后面（往它的动作表里加、包它的 anTick）
+order.insert(order.index('20_sim'), '15_tianqing')      # 第二个团本「天倾墟」的数据和大地图（寅）：要在 15_raid（RAID_MAP、DROP3）和几个小副本后面
+order.insert(order.index('25_char'), '23_mech7')      # 首领的机制（七）：天倾墟的内核（寅）
+order.insert(order.index('45_mech6') + 1, '45_mech7')      # 首领的机制（七）的画面（寅）
 js = '\n'.join(open(os.path.join(SRC, f + '.js'), encoding='utf8').read() for f in order)
 html = open(os.path.join(SRC, 'index.tpl.html'), encoding='utf8').read().replace('/*__SCRIPT__*/', js)
 os.makedirs(OUT, exist_ok=True)
