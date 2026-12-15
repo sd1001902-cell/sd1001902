@@ -32,6 +32,9 @@ DG=tianqing node test/sim.js dg all 1
 echo "== 十八套天赋打副本 =="
 node test/builds.js 1
 
+echo "== 坦克位置留着挑衅（点天赋、自己换技能、老存档） =="
+node test/tank.js
+
 echo "== 六个职业练级 =="
 node test/sim.js level all 1
 

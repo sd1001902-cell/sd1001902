@@ -294,10 +294,33 @@ const talPoints = lv => Math.max(0, lv - 1);
 const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'] };      // 打法离不开的，新技能不顶它们
 function talRepSlot(ch, t) {
   if (LV_DROP[ch.cls] && roleOfChar(ch) === 'dps') for (const x of LV_DROP[ch.cls]) { const j = ch.bar.indexOf(x); if (j >= 0) return j }      // 输出位置的战士：先顶坦克技能，再顶冲锋
+  if (TANK_TAUNT[ch.cls] && roleOfChar(ch) === 'tank') return tankSlot(ch);      /* 坦克位置：只顶这个位置用不上的格子（乙，见下面） */
   const C = CLS[ch.cls], ik = INTR_SK[ch.cls], keep = {}; for (const id of TAL_CORE[ch.cls]) keep[id] = 1; for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id]) { if (TAL[id].sk) keep[TAL[id].sk] = 1; if (TAL[id].on) keep[TAL[id].on] = 1 }
   for (let i = ch.bar.length - 1; i > 0; i--) { const id = ch.bar[i]; if (id && C.sk.indexOf(id) > 0 && id !== ik && !keep[id]) return i }
   return -1;
 }
+/* 坦克位置留着挑衅（乙，1.0.2 以后）：副系学来的技能写的 rep 是挑衅（战士的断岳、狂暴，圣骑士的普照、审判），坦克点了原来会把挑衅顶掉，得自己去技能页换回来。
+   现在坦克位置上（roleOfChar 是 tank）新学的技能不顶挑衅；写的 rep 不在栏上要另找一格时（talRepSlot）也一样，只顶这个位置用不上的格子（tankSlot）：
+   先顶栏上别的系（不是坦克系）学来的技能，再顶随等级学的输出技能（战士裂锋），再顶冲锋（铁壁自己的镇岳也是顶冲锋）；
+   都没有就不上栏，放在技能页「没带上」那一排——不去顶震地、灼地、盾击、铁壁这些坦克要用的（原来点了狂澜副修的坦克，血刃会顶掉震地）。输出、治疗位置照旧。
+   自己在技能页把挑衅换下来的记 ch.tkOff（照庚的 lvOff），以后不再自动放回；自己放回去就取消（barSwap 开头 tkMark）。 */
+const TANK_TAUNT = { warrior: 'w_taunt', paladin: 'pl_taunt' }, TANK_SPARE = { warrior: ['w_charge'] };
+const TAL_LEARN = {}; for (const id in TAL) if (TAL[id].learn) TAL_LEARN[TAL[id].cls + ':' + TAL[id].learn] = TAL[id];      // 「职业:学到的技能」→ 哪个天赋学的
+const tankKeeps = (ch, id) => !!id && id === TANK_TAUNT[ch.cls] && roleOfChar(ch) === 'tank';
+function tankSlot(ch) {
+  for (let i = ch.bar.length - 1; i > 0; i--) { const t = TAL_LEARN[ch.cls + ':' + ch.bar[i]]; if (t && TREE[ch.cls][t.tree].role !== 'tank') return i }
+  for (const x of (LV_SK[ch.cls] || []).concat(TANK_SPARE[ch.cls] || [])) { const j = ch.bar.indexOf(x); if (j >= 0) return j }
+  return -1;
+}
+/* 坦克位置、挑衅学会了却不在栏上、不是自己换下的（没有 tkOff）：放回一个坦克用不上的格子（tankSlot：别的系学来的、裂锋、冲锋），那格的技能进「没带上」；
+   栏上全是坦克要用的就不动（多半是自己换的）。点天赋（talAdd）以后调：先点了副系、后来点成坦克的也放回来（那时挑衅多半被裂锋、断岳占了）；
+   读档时给老存档调一次（25_char.js 的 tkFix） */
+function tankTaunt(ch) {
+  const id = TANK_TAUNT[ch.cls]; if (!id || !ch.bar || ch.tkOff || SK[id].lv > ch.lv || ch.bar.indexOf(id) >= 0 || roleOfChar(ch) !== 'tank') return ch;
+  const k = tankSlot(ch); if (k >= 0) ch.bar[k] = id; return ch;
+}
+/* 技能页换技能：挑衅被换下来（换上的不是栏上已有的）记 tkOff；把挑衅换上去就取消 */
+function tkMark(ch, slot, id) { const tt = TANK_TAUNT[ch.cls]; if (!tt || !ch.bar) return; if (id === tt) delete ch.tkOff; else if (ch.bar[slot] === tt && ch.bar.indexOf(id) < 0) ch.tkOff = 1 }
 const TAL_VER = 2;                                                 // 存档里的天赋是哪一版的；不是这一版就清掉、退点
 const OFF_DPS = { warrior: 1.2, paladin: 1.3, priest: 1.1 };       // 本来不是输出的职业点了输出系：伤害乘这么多，补上基础技能的差距
 /* 输出战士的这个补偿再按等级打折：低等级怒气来得快（挨打、普攻涨的怒气占得多），加了裂锋以后 10、20 级偏强——10 级及以下 ×0.9，往上慢慢涨到 40 级 ×1（庚第二轮） */

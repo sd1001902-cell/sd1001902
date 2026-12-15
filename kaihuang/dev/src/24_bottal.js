@@ -34,9 +34,9 @@ function botTree(cls, name) {
 function botSub(cls, ti) { if (BOT_TAL_SUB[cls] && BOT_TAL_SUB[cls][ti] !== undefined) return BOT_TAL_SUB[cls][ti]; const T = TREE[cls], r = T[ti].role || 'dps'; for (let k = 1; k < 3; k++) { const j = (ti + k) % 3; if ((T[j].role || 'dps') === r) return j } return (ti + 1) % 3 }
 /* 这个人点的哪一系（界面上显示用）：「冰」「守誓」…… */
 const botSpecN = (cls, name) => TREE[cls] ? TREE[cls][botTree(cls, name)].n : '';
-/* 坦克队友的技能栏一定留着挑衅：天赋学到的新技能按玩家那套规矩（talRepSlot）会把挑衅顶掉，
-   玩家自己会在技能页换回来，电脑不会——没有挑衅它就拉不回乱跑的怪（castSk 要技能在栏上），小怪全去打输出。
-   放回挑衅原来那一格，那一格上天赋学到的技能让出来；核心、打断、震地 / 灼地这些不动 */
+/* 坦克队友的技能栏一定留着挑衅：没有挑衅它就拉不回乱跑的怪（castSk 要技能在栏上），小怪全去打输出。
+   原来天赋学到的新技能按玩家那套规矩（talRepSlot）会把挑衅顶掉，这里放回挑衅原来那一格，那一格上天赋学到的技能让出来。
+   1.0.2 以后玩家那套规矩自己就不顶坦克的挑衅了（13_talents.js 的 tankKeeps / tankSlot），点出来的结果跟这里一样，这个留着兜底 */
 const BOT_KEEP = { warrior: 'w_taunt', paladin: 'pl_taunt' };
 function botKeep(ch) {
   const id = BOT_KEEP[ch.cls]; if (!id || (BOT_ROLE[ch.cls] || CLS[ch.cls].role) !== 'tank' || SK[id].lv > ch.lv || ch.bar.indexOf(id) >= 0) return;
