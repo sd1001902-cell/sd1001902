@@ -17,7 +17,7 @@ const purplesAll = () => Object.keys(ITEM).filter(id => ITEM[id].q === 3 && ITEM
 const isTQ = id => String(ITEM[id].from).slice(0, 3) === 'tq_';      /* 天倾墟（第二个团本）掉的 */
 const purples = () => purplesAll().filter(id => !isTQ(id)), tqPurples = () => purplesAll().filter(isTQ);
 const raidSet = cls => { const eq = WEAR.setEq(cls, 2); for (const id of purples()) { const it = ITEM[id]; if (VIS.indexOf(it.slot) >= 0 && canUse(cls, it)) eq[it.slot] = id } return eq };
-const tqSet = cls => { const eq = raidSet(cls); for (const id of tqPurples()) { const it = ITEM[id]; if (VIS.indexOf(it.slot) >= 0 && canUse(cls, it)) eq[it.slot] = id } return eq };      /* 天倾墟有的部位换成天倾墟的，其余还是幽都狱的 */
+const tqSet = cls => { const eq = raidSet(cls); for (const id of tqPurples()) { const it = ITEM[id]; if (VIS.indexOf(it.slot) >= 0 && canUse(cls, it)) eq[it.slot] = id } return eq };      /* 天倾墟有的部位换成天倾墟的（8 个首领齐了以后就是整身天倾墟） */
 const plain = cls => WEAR.setEq(cls, 0);
 let c;
 function txt(s, x, y, px, col, font, al) { c.font = (font === SANS ? '500 ' : '700 ') + px + 'px ' + (font || FONT); c.textAlign = al || 'center'; c.fillStyle = col || '#e8d8ac'; c.fillText(s, x, y) }
@@ -28,7 +28,7 @@ const bossN = b => MOB[b].n.split(' · ').pop();
 let W = 1600, H = 900;
 if (PG === 0) {
   const cw = 190, rh = 270; W = 40 + 6 * cw + 20; H = 70 + CL.length * rh;
-  c = ART_CV(W, H, '#1d1a17'); txt('团本紫装 · 全套', 24, 42, 26, '#f0dca0', FONT, 'left'); txt('每行一个职业，西陆、东土各三个：一身最好的蓝装（北极天柜）、一身幽都狱紫装、天倾墟紫装（前四个首领掉的部位换上，其余是幽都狱的）', 230, 41, 13, '#a89c84', SANS, 'left');
+  c = ART_CV(W, H, '#1d1a17'); txt('团本紫装 · 全套', 24, 42, 26, '#f0dca0', FONT, 'left'); txt('每行一个职业，西陆、东土各三个：一身最好的蓝装（北极天柜）、一身幽都狱紫装、一身天倾墟紫装', 230, 41, 13, '#a89c84', SANS, 'left');
   CL.forEach((cls, r) => { const gy = 70 + r * rh + 215; floor(0, W, gy); txt(CLS[cls].n + ' / ' + CLS_E[cls], 24, gy - 190, 16, '#e8d8ac', FONT, 'left');
     FACS.forEach(([fac, race, fn], f) => { const x0 = 40 + f * 3 * cw; man(x0 + cw * .5, gy, cls, race, fac, WEAR.setEq(cls, 2), 2.8); man(x0 + cw * 1.5, gy, cls, race, fac, raidSet(cls), 2.8); man(x0 + cw * 2.5, gy, cls, race, fac, tqSet(cls), 2.8); txt(fn + ' · 蓝装', x0 + cw * .5, gy + 26, 12, '#6aa6ff', SANS); txt(fn + ' · 幽都狱', x0 + cw * 1.5, gy + 26, 12, '#c58cff', SANS); txt(fn + ' · 天倾墟', x0 + cw * 2.5, gy + 26, 12, '#e8b8ff', SANS) }) });
 } else if (PG === 1 || PG === 7) {
@@ -61,7 +61,7 @@ if (PG === 0) {
   [['seal', 0, 180], ['star', 1, 350]].forEach(([fac, ri, gy]) => CL.forEach((cls, i) => { const race = R[cls][ri], k = race === 'kuafu' ? 1.05 : 1.3, x = 44 + i * 136, eq = setN(cls); man(x, gy, cls, race, fac, eq, k); man(x + 58, gy, cls, race, fac, eq, k, { act: { k: CLS[cls].wt === 'bow' ? 'shoot' : CLS[cls].wt === 'staff' ? 'cast' : 'slash', p: .5 } }) }));
 } else if (PG === 6) {
   /* 6 手机上一比一（844×390）：天倾墟紫装（前四个首领掉的部位换上，其余是幽都狱的），上排西陆、下排东土，每人站一个、出手一个 */
-  W = 844; H = 390; c = ART_CV(W, H, '#3a3a30'); txt('游戏里的大小（一比一）：天倾墟紫装（犀渠鞋、鲲鹏腿、相柳头、三祝手和兵器；其余部位是幽都狱的）', 14, 22, 13, '#e8d8ac', SANS, 'left');
+  W = 844; H = 390; c = ART_CV(W, H, '#3a3a30'); txt('游戏里的大小（一比一）：一身天倾墟紫装', 14, 22, 13, '#e8d8ac', SANS, 'left');
   const R = { warrior: ['dwarf', 'kuafu'], paladin: ['human', 'kuafu'], hunter: ['elf', 'qingqiu'], rogue: ['human', 'qingqiu'], priest: ['human', 'zhong'], mage: ['elf', 'zhong'] };
   [['seal', 0, 185], ['star', 1, 355]].forEach(([fac, ri, gy]) => CL.forEach((cls, i) => { const race = R[cls][ri], k = race === 'kuafu' ? 1.05 : 1.3, x = 44 + i * 136, eq = tqSet(cls); man(x, gy, cls, race, fac, eq, k); man(x + 58, gy, cls, race, fac, eq, k, { act: { k: CLS[cls].wt === 'bow' ? 'shoot' : CLS[cls].wt === 'staff' ? 'cast' : 'slash', p: .5 } }) }));
 } else {
