@@ -270,7 +270,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">1.0.5</div>
+      <div class="ver">1.0.6</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -2986,6 +2986,7 @@ function unitUpdate(G, u, dt) {
   if (u.t2 && u.alive) tal2Tick(G, u, dt);      /* 天赋第二层以后每一拍的事（21_tal2.js） */
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i]; bf.t -= dt;
+    if (G.led) G.led.at(bf.by, bf.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1) } }
     else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
     else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1 }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
@@ -3020,6 +3021,7 @@ function unitUpdate(G, u, dt) {
   if (!A.melee && u.moving) return;
   u.autoT = A.iv * hasteK(u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
+  if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (A.melee) { dealDmg(G, u, tg, A.dmg, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
   else { addProj(G, u, tg, A.proj, 840, { dmg: A.dmg * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
   if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u) === 'dps' && tg.alive) warOverflow(G, u, tg);      /* 怒溢：输出战士怒气快满时，这一下普攻多耗怒、多砍一截（21_tal2.js） */
@@ -3043,6 +3045,7 @@ function tickG(G) {
   // 飞行物
   for (let i = G.proj.length - 1; i >= 0; i--) {
     const p = G.proj[i]; if (G.state !== 'play') break; const src = G.byId[p.s];
+    if (G.led) G.led.at(p.s, p.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (p.k === 'meteor') { p.t -= dt; if (p.t <= 0) { G.proj.splice(i, 1); ev(G, { k: 'boom', x: p.x, y: p.y, r: 95, fire: 1 }); if (src) for (const e of G.units) if (e.team === 1 && e.alive && len2(e.x - p.x, e.y - p.y) - e.r <= 95) dealDmg(G, src, e, e.id === p.tid ? p.dmg : p.dmg * .5, { raw: 1 }) } continue }
     const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
@@ -3071,11 +3074,13 @@ function tickG(G) {
   // 己方的持续区域（灼地、箭雨）：每半秒伤一次
   for (let i = G.fz.length - 1; i >= 0; i--) {
     const f = G.fz[i]; f.t -= dt; f.acc += dt; const src = G.byId[f.by];
+    if (G.led) G.led.at(f.by, f.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (f.acc >= .5 && src) { f.acc -= .5; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - f.x, e.y - f.y) - e.r <= f.r) dealDmg(G, src, e, f.dmg, { thr: f.thr, nocrit: 1 }) }
     if (f.t <= 0 || !src) G.fz.splice(i, 1);
   }
   for (let i = G.traps.length - 1; i >= 0; i--) {
     const tr = G.traps[i]; tr.t -= dt; let hit = null; const src = G.byId[tr.by];
+    if (G.led) G.led.at(tr.by, tr.lsk || 'h_trap');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - tr.x, e.y - tr.y) - e.r <= tr.r) { hit = e; break }
     if (hit && src) { G.traps.splice(i, 1); ev(G, { k: 'trap', x: tr.x, y: tr.y, boom: tr.boom ? 1 : 0 }); dealDmg(G, src, hit, tr.dmg, { raw: 1 }); if (hit.alive && hit.kind === 'mob') addBuff(hit, 'root', tr.root); if (tr.boom) for (const e of G.units) if (e.team === 1 && e.alive && e !== hit && len2(e.x - tr.x, e.y - tr.y) - e.r <= 110) dealDmg(G, src, e, tr.boom, { raw: 1 }) }
     else if (tr.t <= 0) G.traps.splice(i, 1);
@@ -3902,11 +3907,14 @@ function tal2Tick(G, u, dt) {
       if (z.pacc !== undefined && f.t_plaguebody) { z.pacc += dt; if (z.pacc >= 1) { z.pacc -= 1; for (const e of t2foes(G, u, z.x, z.y, z.r)) t2poison(G, u, e, 1) } } }
     if (!any) S.follow = 0 }
   if (S.quake) { S.quake.t -= dt; if (S.quake.t <= 0) tal2Quake(G, u) }
+  if (G.led) G.led.at(u.id, S.bz ? S.bzK : 0);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.bz && !hasBuff(u, 'berserk')) { S.bz = 0; for (const e of t2foes(G, u, u.x, u.y, 160)) dealDmg(G, u, e, T2K.sea[0] + T2K.sea[1] * S.bzCrit, { phys: 1 }); ev(G, { k: 't2', e: 'sea', u: u.id, x: u.x, y: u.y, n: S.bzCrit }) }      // 怒海：狂暴结束炸开
+  if (G.led) G.led.at(u.id, S.rl && S.rl.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.rl && !hasBuff(u, 'immune')) {      // 还光：圣盾结束，记下的伤害一半治疗、一半圣火
     const v = S.rl.acc * .5, al = G.party.filter(p => p.alive && dist(u, p) <= 300), fs = t2foes(G, u, u.x, u.y, 160); S.rl = null;
     if (v > 0) { for (const p of al) healU(G, u, p, v / al.length, 1); for (const e of fs) dealDmg(G, u, e, v, { raw: 1, thr: 2 }) } ev(G, { k: 't2', e: 'rloff', u: u.id, v: Math.round(v) });
   }
+  if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
     else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { dealDmg(G, u, e, T2K.locust * S.loc.m, { phys: 1 }); if (e.alive) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
@@ -3929,6 +3937,7 @@ function tal2Tick(G, u, dt) {
   }
   /* 挂在怪身上、由我来跳的：炎环、火遁的灼烧（t_burn）；挂在队友身上的春芽 */
   for (const e of G.units) { if (!e.alive) continue; const b = e.buffs.length ? hasBuff(e, e.team === u.team ? 't_sprout' : 't_burn', u.id) : null; if (!b) continue;
+    if (G.led) G.led.at(u.id, b.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
     if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1 });
     else { healU(G, u, e, b.hps, 1); if (e.hp < e.hpMax * .5) { healU(G, u, e, b.pop, 1); rmBuff(e, 't_sprout'); ev(G, { k: 't2', e: 'sprout', u: e.id }) } }
@@ -3936,6 +3945,7 @@ function tal2Tick(G, u, dt) {
   /* 自己放在地上的：圣泉、灵木、北冥、火遁留下的火、毒爆的定时 */
   for (let i = u.t2z.length - 1; i >= 0; i--) {
     const z = u.t2z[i]; z.t -= dt;
+    if (G.led) G.led.at(u.id, z.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (z.k === 'tox') { if (z.t <= 0) { u.t2z.splice(i, 1); tal2Tox(G, u, z) } continue }
     z.acc -= dt; if (z.acc <= 0) { z.acc += z.k === 'flame' ? .5 : 1;
       if (z.k === 'spring' || z.k === 'grove') { for (const p of G.party) if (p.alive && len2(p.x - z.x, p.y - z.y) <= z.r) healU(G, u, p, z.v); if (z.k === 'grove' && f.t_spring) addStk(u, 'spring', 10, 30) }
@@ -6508,6 +6518,92 @@ if (typeof anSet === 'function') {
   anSet('tq_yiji', { atk: '扑咬' }); anSet('tq_shuijing', { atk: '甩尾' });
   anSet('tq_bingfeng', { atk: '顶角' }); anSet('tq_jufu', { atk: '抡臂', 掷木: '投掷' }); anSet('tq_min', { atk: '啄' }); anSet('tq_manman', { atk: '啄' }); anSet('tq_hui', { atk: '扑咬' }); anSet('tq_xixi', { atk: '扑咬' });
 }
+
+/* ================= 伤害统计按来源记账（帮手「寅」，2026-12-15） =================
+   副本、团本里每个人（玩家和电脑队友）打出的伤害、治疗按来源分开记：每个技能、普攻、契兽、天赋、药水、其他。只记账，不碰战斗：不调随机数、不改任何数，指纹不变。
+   - 账本 G.led（只有 G.kind === 'dungeon' 才有：包 baseG）：m[单位 id] = { d: { 来源: 量 }, h: { 来源: 量 }, sd 伤害合计, sh 治疗合计（不含吸收）, ab 护盾吸收合计 }；
+     cu / ck =「当前来源」（哪个人、哪个键）。内核里的钩子都写成 if (G.led) …，没装这个文件（node 里只装了一部分文件的测试）就什么都不做。
+   - 怎么记：包 ev。dealDmg / healU 给 src.dmg / src.heal 加一笔的同时都会出一个 'dmg' / 'heal' 事件，事件里的量就是加的量（伤害是 v + abs，治疗是 v），
+     按当前来源记一笔；当前来源不是这个人的，记「其他」。护盾吸收：'dmg' 事件的 abs 记到挂盾那个人的治疗里（挂盾的时候记下 u.shU 谁挂的 / u.shK 哪个技能）。
+   - 当前来源怎么来：
+     · 放技能：包 doSkill，期间来源 = 技能 id；放完给这次新出的飞行物、地面效果（G.fz）、陷阱、天赋放在地上的（u.t2z）标上 lsk = 技能；
+       addBuff 挂上的（by 是当前这个人的：毒、流血、灼烧、回春……）也标上；毒、流血、灼魂、炎爆灼烧、汲取有「本家」技能（LED_HOME），会那一招的人挂的都算那一招。addProj 出的飞行物按当前来源标（普攻的箭、追击的火球跟着它的来源）。
+     · 结算的时候按标签设来源：飞行物、地面、陷阱、身上的减益 / 增益每一跳、天赋的灼烧 / 春芽、天赋放在地上的——内核里每处加了一行 if (G.led) G.led.at(谁, 标签)。
+     · 天赋改了用法、之后每一拍才打的（三叠浪、还光、飞蝗、朱雀、怒海）：放技能时给挂在身上的那一份标上技能，21_tal2.js 每一块前面加一行设来源；朱雀吐的火、三叠浪后两下按标签算。
+     · 普攻（内核里加一行，怒溢跟着算普攻）、契兽（包 petTick、t2petBite）、天赋每一拍别的事（包 tal2Tick，记「天赋」；续上的毒不改原来算哪一招）、喝药（包 usePotion）、护盾到时的回血（包 wardEnd）、
+       盾反弹回去的（包 dealDmg，只认盾反那一种调用）、盾破了的「反哺」（包 tal2Hit，算挂盾的那个技能）。
+     · 每个单位的一拍（unitUpdate）、怪和电脑的 AI、首领机制每一拍、失误统计、副本每一拍：进去先清掉当前来源、出来再清，免得上一个来源串到别处。
+   - 来源的键：技能 id；'auto' 普攻；'pet' 契兽；'tal' 天赋；'pot' 药水；'other' 其他（团本机制的反伤、对不上的）。
+   - 换人（踢人招人把单位整个换成另一个人，dmg / heal 清零）：记账时发现合计比账上少，账也清掉。
+   界面（点伤害统计表上的名字看详细）在 52_meter.js。 */
+let LED_G = null;      /* 现在在跑的那一局（addBuff 没有 G，从这里拿） */
+/* 持续伤害的「本家」技能：会这一招的人挂上的这种减益，不管是哪一招、哪个天赋续上的，都算这一招（毒算淬毒……）；不会这一招的按挂它的那一招算 */
+const LED_HOME = { poison: 'r_poison', bleed: 'h_bite', sear: 'p_smite', pyro: 'm_pyro', drain: 'p_drain' };
+function ledNew() { return { m: {}, cu: 0, ck: '', at(u, k) { this.cu = u || 0; this.ck = k || 'tal' } } }
+function ledOf(L, id) { return L.m[id] || (L.m[id] = { d: {}, h: {}, sd: 0, sh: 0, ab: 0 }) }
+const ledHero = u => !!(u && u.cls && CLS[u.cls]);
+function ledBook(G, o) {
+  const L = G.led;
+  if (o.k === 'dmg') {
+    if (o.abs > 0) { const tg = G.byId[o.t], S = tg && tg.shU ? G.byId[tg.shU] : null; if (ledHero(S)) { const A = ledOf(L, S.id); A.h[tg.shK] = (A.h[tg.shK] || 0) + o.abs; A.ab += o.abs } }      /* 护盾挡掉的算挂盾那个人的治疗 */
+    const src = G.byId[o.s], v = o.v + (o.abs || 0); if (!ledHero(src) || !(v > 0)) return;
+    const A = ledOf(L, src.id); if (src.dmg < A.sd + v - .5) { A.d = {}; A.sd = 0 }
+    const k = L.cu === src.id && L.ck ? L.ck : 'other'; A.d[k] = (A.d[k] || 0) + v; A.sd += v;
+  } else {
+    const src = G.byId[o.s]; if (!ledHero(src) || !(o.v > 0)) return;
+    const A = ledOf(L, src.id); if (src.heal < A.sh + o.v - .5) { A.h = {}; A.sh = 0; A.ab = 0 }
+    const k = L.cu === src.id && L.ck ? L.ck : 'other'; A.h[k] = (A.h[k] || 0) + o.v; A.sh += o.v;
+  }
+}
+/* 这次新出的飞行物、地面效果、陷阱、天赋放在地上的，标上来源（id 是 G.nid 发的，比进来时大的就是新的） */
+function ledTag(G, u, k, n0) {
+  const S = u.t2s, sk = k !== 'tal' && k !== 'pet' && k !== 'pot' && k !== 'auto';
+  for (const p of G.proj) if (!(p.id < n0) && p.s === u.id && !p.lsk) p.lsk = (p.t2bird && S && S.phx && S.phx.lsk) || k;      /* 朱雀吐的火：算朱雀那一招 */
+  for (const f of G.fz) if (!(f.id < n0) && f.by === u.id && !f.lsk) f.lsk = k;
+  for (const t of G.traps) if (!(t.id < n0) && t.by === u.id && !t.lsk) t.lsk = k;
+  if (u.t2z) for (const z of u.t2z) if (!z.lsk) z.lsk = k;
+  if (S && sk) { for (const nm of ['quake', 'rl', 'loc', 'phx']) if (S[nm] && typeof S[nm] === 'object' && !S[nm].lsk) S[nm].lsk = k; if (S.bz && !S.bzK) S.bzK = k }      /* 天赋改了用法的技能挂在身上、之后每一拍才打的：三叠浪、还光、飞蝗、朱雀、怒海 */
+}
+/* 在「u 的 k」这个来源下跑 fn；tag：跑完给新出的东西标来源、谁的护盾是这次挂上的 */
+function ledRun(G, u, k, fn, self, args, tag) {
+  const L = G.led; if (!L) return fn.apply(self, args);
+  LED_G = G; const cu = L.cu, ck = L.ck, n0 = G.nid;
+  if (tag && u) for (const p of G.party) { p.shP = p.shield; p.shTP = p.shieldT }
+  L.cu = u ? u.id : 0; L.ck = k;
+  try { return fn.apply(self, args) }
+  finally { if (tag && u) { ledTag(G, u, k, n0); for (const p of G.party) if (p.shield > p.shP || p.shieldT > p.shTP) { p.shU = u.id; p.shK = k } } L.cu = cu; L.ck = ck }
+}
+/* 清掉当前来源再跑（出来也清） */
+function ledClean(G, fn, self, args) { const L = G.led; if (!L) return fn.apply(self, args); L.cu = 0; try { return fn.apply(self, args) } finally { L.cu = 0 } }
+/* —— 包内核的函数（没有的就不包：node 里有的测试只装了一部分文件） —— */
+if (typeof baseG === 'function') { const f = baseG; baseG = function (kind, seed, opts) { const G = f(kind, seed, opts); if (kind === 'dungeon') G.led = ledNew(); return G } }
+if (typeof ev === 'function') { const f = ev; ev = function (G, o) { if (G.led && (o.k === 'dmg' || o.k === 'heal')) ledBook(G, o); return f(G, o) } }
+if (typeof tickG === 'function') { const f = tickG; tickG = function (G) { LED_G = G.led ? G : null; if (G.led) G.led.cu = 0; return f.apply(this, arguments) } }
+if (typeof doSkill === 'function') { const f = doSkill; doSkill = function (G, u, id) { return ledRun(G, u, id, f, this, arguments, 1) } }
+if (typeof petTick === 'function') { const f = petTick; petTick = function (G, u) { return ledRun(G, u, 'pet', f, this, arguments, 0) } }
+if (typeof tal2Tick === 'function') { const f = tal2Tick; tal2Tick = function (G, u) { const r = ledRun(G, u, 'tal', f, this, arguments, 1); if (G.led && u.t2s && !u.t2s.bz) u.t2s.bzK = 0; return r } }
+if (typeof tal2Quake === 'function') { const f = tal2Quake; tal2Quake = function (G, u) { const q = u.t2s && u.t2s.quake; return q && q.lsk ? ledRun(G, u, q.lsk, f, this, arguments, 0) : f.apply(this, arguments) } }      /* 三叠浪后两下：算放它的那一招 */
+if (typeof t2petBite === 'function') { const f = t2petBite; t2petBite = function (G, u) { return ledRun(G, u, 'pet', f, this, arguments, 0) } }      /* 契兽咬完的溅射：算契兽 */
+if (typeof usePotion === 'function') { const f = usePotion; usePotion = function (G, P) { return ledRun(G, P, 'pot', f, this, arguments, 0) } }
+if (typeof wardEnd === 'function') { const f = wardEnd; wardEnd = function (G, u) { if (!G.led || !u.wardBy) return f.apply(this, arguments); return ledRun(G, G.byId[u.wardBy] || null, u.shU === u.wardBy && u.shK ? u.shK : 'tal', f, this, arguments, 0) } }
+if (typeof dealDmg === 'function') { const f = dealDmg; dealDmg = function (G, src, tg, amt, o) {      /* 盾反：挨打的战士把一半弹回去，那时候的来源是打他的怪的 */
+  if (G.led && o && o.thr === 2 && o.nocrit && src && G.led.cu !== src.id && ledHero(src)) { const b = hasBuff(src, 'reflect'); if (b) return ledRun(G, src, b.lsk || 'w_reflect', f, this, arguments, 0) }
+  return f.apply(this, arguments) } }
+if (typeof tal2Hit === 'function') { const f = tal2Hit; tal2Hit = function (G, src, tg, d, crit, o, abs) {      /* 反哺：盾被打破，挂盾的人给他回一点（那时候的来源是打人的怪的） */
+  if (G.led && abs > 0 && tg && tg.t2ward && tg.shield <= 0 && G.led.cu !== tg.t2ward) { const w = G.byId[tg.t2ward]; if (ledHero(w)) return ledRun(G, w, tg.shU === w.id && tg.shK ? tg.shK : 'tal', f, this, arguments, 0) }
+  return f.apply(this, arguments) } }
+if (typeof addBuff === 'function') { const f = addBuff; addBuff = function (u, id, t, o) {
+  const b = f(u, id, t, o), G = LED_G, L = G && G.led; if (!L || !b || !o || o.by === undefined) return b;
+  const hm = LED_HOME[id], w = hm ? G.byId[o.by] : null; if (w && w.sk && w.sk.indexOf(hm) >= 0) b.lsk = hm;
+  else if (L.cu && L.ck && o.by === L.cu && !(L.ck === 'tal' && b.lsk)) b.lsk = L.ck;      /* 天赋每一拍续上的不改原来算哪一招 */
+  return b } }
+if (typeof addProj === 'function') { const f = addProj; addProj = function (G, src) { const r = f.apply(this, arguments), L = G.led; if (L && L.cu && L.ck && src && L.cu === src.id) { const p = G.proj[G.proj.length - 1]; if (p && p.s === src.id && !p.lsk) p.lsk = L.ck } return r } }
+if (typeof unitUpdate === 'function') { const f = unitUpdate; unitUpdate = function (G) { return ledClean(G, f, this, arguments) } }
+if (typeof mobAI === 'function') { const f = mobAI; mobAI = function (G) { return ledClean(G, f, this, arguments) } }
+if (typeof botAI === 'function') { const f = botAI; botAI = function (G) { return ledClean(G, f, this, arguments) } }
+if (typeof mechTick === 'function') { const f = mechTick; mechTick = function (G) { return ledClean(G, f, this, arguments) } }
+if (typeof skillTick === 'function') { const f = skillTick; skillTick = function (G) { return ledClean(G, f, this, arguments) } }
+if (typeof dungeonTick === 'function') { const f = dungeonTick; dungeonTick = function (G) { return ledClean(G, f, this, arguments) } }
 
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
@@ -16534,14 +16630,15 @@ function drawMap(c, G, m, big, t) {
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
 }
-/* 副本里的伤害统计：右上角一张小表，点一下换着看（这一关的伤害 / 全程的伤害 / 全程的治疗） */
+/* 副本里的伤害统计：右上角一张小表，点表头的页签换着看（这一关的伤害 / 全程的伤害 / 全程的治疗 / 失误），点某个人那一行看他各技能的占比（52_meter.js） */
 function drawMeter(c, G) {
   if (HUD.meter === 3) return drawMissMeter(c, G);      /* 子：第四页「失误」（67_party.js） */
   const R = LW - SAFE.r, w = 148, x = R - w - 8, y0 = G.big ? 92 : 46, mode = HUD.meter || 0, base = HUD.mBase || {}, T = Math.max(1, mode === 0 ? G.t - G.stageT : G.t);
-  const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v).filter((r, i) => i < 6 || r.u === G.player), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
+  const rows = G.party.map(u => ({ u, v: Math.max(0, mode === 2 ? u.heal + ledAb(G, u) : u.dmg - (mode === 0 ? (base[u.id] || 0) : 0)) })).sort((a, b) => b.v - a.v).filter((r, i) => i < 6 || r.u === G.player), mx = Math.max(1, rows[0].v), h = 15 + rows.length * 14 + 3;
   HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
+  HUD.mRows = rows.map(r => r.u.id);      /* 每一行是谁：点名字看详细（52_meter.js，寅） */
   rr(c, x - 4, y0 - 4, w + 8, h + 4, 4); c.fillStyle = 'rgba(14,13,12,.72)'; c.fill(); c.strokeStyle = '#4a4236'; c.lineWidth = 1; c.stroke();
-  txt(c, ['伤害 · 这一关', '伤害 · 全程', '治疗 · 全程'][mode], x, y0 + 8, '600 10px ' + FONT, '#d8b464', 'left', 2); txt(c, '点一下换', x + w, y0 + 8, '9px ' + FONT, 'rgba(200,190,168,.6)', 'right', 2);
+  meterTabs(c, x, y0, w, mode);      /* 表头：这关 / 全程 / 治疗 / 失误 四个页签；点名字看详细（52_meter.js，寅） */
   rows.forEach((r, i) => {
     const yy = y0 + 14 + i * 14, me = r.u === G.player, role = CLS[r.u.cls].role, col = mode === 2 ? '#3f9a58' : role === 'tank' ? '#4a6fa8' : role === 'heal' ? '#b89a3a' : '#a8442e';
     c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x, yy, w, 12); c.globalAlpha = me ? 1 : .75; c.fillStyle = col; c.fillRect(x, yy, w * r.v / mx, 12); c.globalAlpha = 1; if (me) { c.strokeStyle = 'rgba(255,214,102,.8)'; c.lineWidth = 1; c.strokeRect(x + .5, yy + .5, w - 1, 11) }
@@ -18274,7 +18371,7 @@ function drawMissMeter(c, G) {
   const rows = G.party.map(u => ({ u, m: u.mis || {}, s: crewScore(u, G) })).sort((a, b) => b.s - a.s).filter((r, i) => i < 6 || r.u === P), h = 15 + rows.length * 14 + 3;
   HUD.meterBox = { x: x - 4, y: y0 - 4, w: w + 8, h: h + 4 };
   rr(c, x - 4, y0 - 4, w + 8, h + 4, 4); c.fillStyle = 'rgba(14,13,12,.76)'; c.fill(); c.strokeStyle = '#4a4236'; c.lineWidth = 1; c.stroke();
-  txt(c, '失误 · 全程', x, y0 + 8, '600 10px ' + FONT, '#ff9a80', 'left', 2); txt(c, '点一下换', x + w, y0 + 8, '9px ' + FONT, 'rgba(200,190,168,.6)', 'right', 2);
+  meterTabs(c, x, y0, w, 3);      /* 表头：四个页签（52_meter.js，寅） */
   rows.forEach((r, i) => {
     const yy = y0 + 14 + i * 14, me = r.u === P, v = crewVerdict(r.u, G);
     c.fillStyle = me ? 'rgba(80,64,30,.5)' : 'rgba(0,0,0,.42)'; c.fillRect(x, yy, w, 12); c.fillStyle = ROLE_COL[roleOf(r.u)] || '#888'; c.fillRect(x, yy, 2.5, 12);
@@ -18326,6 +18423,102 @@ function drawSays(c, G, al) {
     txt(c, b.s, X, by + 13, '600 11px ' + FONT, '#2a2018', 'center'); c.globalAlpha = 1;
   }
 }
+
+/* ================= 伤害统计：点名字看这个人各技能的占比（帮手「寅」，2026-12-15） =================
+   账是内核那一层记的（24_led.js 的 G.led）。这里只管画和点：
+   - 表头换成四个小页签「这关 / 全程 / 治疗 / 失误」：点哪个看哪页，点亮着的那个换下一页（原来「点表就换页」的习惯还在，只是要点表头）。
+   - 点表上某个人的那一行：表的左边弹出他的详细——上面写名字、总量、每秒，下面每个来源一行（图标、名字、总量、占比条、百分比、每秒），多的在上，最多 7 行（再多的后几项并成「其余」，免得压到右下的技能键）。
+     跟着当前页（这一关的伤害 / 全程的伤害 / 全程的治疗）；切到「失误」页就收起。再点这一行、点详细框、点外面都收起（点外面那一下照常落到下面，不耽误打）。不暂停。
+   - 治疗页（表和详细）算上护盾吸收（挂盾那个人的），所以牧师、圣骑士的治疗比原来的表多一截。
+   挂进旧流程：50_hud.js drawMeter 表头一行换成 meterTabs、治疗加上吸收、记下每行是谁（HUD.mRows）；67_party.js「失误」页表头一行换成 meterTabs；
+   别的都在这里包：drawMeter（画完表画详细）、missMeterTap（先看是不是点了页签 / 名字 / 详细框）、afterStage / raidAfterStage（进新的一关记下各来源打了多少，「这一关」页用）。 */
+const MET = { det: 0, box: null, snap: {}, g: null };
+const MET_TAB = ['这关', '全程', '治疗', '失误'], MET_PAGE = ['这一关 · 伤害', '全程 · 伤害', '全程 · 治疗'];
+const MET_NM = { auto: '普攻', pet: '契兽', tal: '天赋', pot: '药水', other: '其他', rest: '其余' };
+/* 护盾吸收（算挂盾那个人的治疗） */
+function ledAb(G, u) { const A = G.led && G.led.m[u.id]; return A ? A.ab : 0 }
+/* 表头的四个页签 */
+function meterTabs(c, x, y0, w, mode) {
+  const cw = w / 4;
+  for (let i = 0; i < 4; i++) {
+    const on = i === mode, cx = x + cw * i;
+    if (on) { rr(c, cx + 1, y0 - 2, cw - 2, 13, 3); c.fillStyle = i === 3 ? 'rgba(160,70,50,.5)' : 'rgba(150,118,56,.5)'; c.fill() }
+    txt(c, MET_TAB[i], cx + cw / 2, y0 + 8, (on ? '700 ' : '') + '9.5px ' + FONT, on ? (i === 3 ? '#ffb8a0' : '#ffe2a0') : 'rgba(200,190,168,.62)', 'center', on ? 2 : 0);
+  }
+}
+const metFmt = v => v < 1e4 ? String(Math.round(v)) : v < 1e6 ? (v / 1e4).toFixed(1) + '万' : Math.round(v / 1e4) + '万';
+/* 这个人在这一页的各来源：[{ k, v }]，多的在前；tot 是这一页他的总量（跟表上那一行一样） */
+function metRows(G, u, mode) {
+  const A = (G.led && G.led.m[u.id]) || { d: {}, h: {}, sd: 0, sh: 0, ab: 0 }, out = {};
+  let tot;
+  if (mode === 2) { for (const k in A.h) out[k] = A.h[k]; tot = Math.max(0, u.heal) + A.ab; const miss = u.heal - A.sh; if (miss > .5) out.other = (out.other || 0) + miss }      /* 账上没有的（团本「噬心」吃掉的治疗也算治疗）记「其他」 */
+  else {
+    const base = mode === 0 ? (MET.snap[u.id] || {}) : {}; for (const k in A.d) { const v = A.d[k] - (base[k] || 0); if (v > 0) out[k] = v }
+    tot = Math.max(0, u.dmg - (mode === 0 ? ((HUD.mBase || {})[u.id] || 0) : 0)); let s = 0; for (const k in out) s += out[k]; if (tot - s > .5) out.other = (out.other || 0) + tot - s;
+  }
+  const rows = Object.keys(out).map(k => ({ k, v: out[k] })).filter(r => r.v > 0).sort((a, b) => b.v - a.v);
+  return { rows, tot };
+}
+/* 来源的小图标 */
+function metIcon(c, k, x, y, sz) {
+  const sk = SK[k];
+  if (sk) { drawIcon(c, sk.ic, x, y, sz / 28, sk.col); return }
+  if (k === 'pet') { drawIcon(c, 'bite', x, y, sz / 28, '#d8a060'); return }
+  drawUiIcon(c, k === 'auto' ? 'pow' : k === 'tal' ? 'tal' : k === 'pot' ? 'pot' : 'mark', x, y, sz / 30, k === 'auto' ? '#e8dcc0' : k === 'tal' ? '#c0a0f0' : k === 'pot' ? '#e06a58' : '#8a8272');
+}
+/* 详细框：贴在表的左边，跟表顶齐 */
+function drawMeterDet(c, G) {
+  if (MET.g !== G) { MET.g = G; MET.det = 0 }
+  const mode = HUD.meter || 0, m = HUD.meterBox, u = MET.det ? G.byId[MET.det] : null;
+  if (!u || mode === 3 || !m || G.party.indexOf(u) < 0) { MET.det = 0; MET.box = null; return }
+  const T = Math.max(1, mode === 0 ? G.t - G.stageT : G.t), R = metRows(G, u, mode); let rows = R.rows;
+  if (rows.length > 7) { const rest = rows.slice(6).reduce((a, r) => a + r.v, 0); rows = rows.slice(0, 6).concat([{ k: 'rest', v: rest, n: rows.length - 6 }]) }      /* 最多 7 行，别压到右下的技能键 */
+  const W = 208, rh = 15, H = 33 + Math.max(1, rows.length) * rh + 4, x = m.x - 6 - W, y = m.y, me = u === G.player, heal = mode === 2, role = roleOf(u);
+  MET.box = { x, y, w: W, h: H };
+  rr(c, x, y, W, H, 5); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = me ? 'rgba(255,214,102,.7)' : '#6a5a40'; c.lineWidth = 1; c.stroke();
+  c.fillStyle = ROLE_COL[role] || '#888'; c.fillRect(x + 1.5, y + 4, 3, 28);
+  txt(c, (me ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac), x + 10, y + 13, '700 11px ' + FONT, me ? '#fff0c0' : '#f0e4c4', 'left', 2);
+  txt(c, MET_PAGE[mode], x + W - 7, y + 12, '9px ' + FONT, heal ? '#8fe0a0' : '#d8b464', 'right', 2);
+  txt(c, metFmt(R.tot), x + 10, y + 28, '700 13.5px ' + FONTN, heal ? '#a8f0b8' : '#ffe2a0', 'left', 2);
+  txt(c, Math.round(R.tot / T) + ' /秒', x + W - 7, y + 28, '700 12px ' + FONTN, '#fff', 'right', 2);
+  if (!rows.length) txt(c, heal ? '还没加过血' : '还没打出伤害', x + W / 2, y + 33 + 11, '10px ' + FONT, 'rgba(200,190,168,.6)', 'center');
+  const bx = x + 24, bw = W - 29, col = heal ? '#3f9a58' : role === 'tank' ? '#4a6fa8' : role === 'heal' ? '#b89a3a' : '#a8442e';
+  rows.forEach((r, i) => {
+    const yy = y + 33 + i * rh, sh = R.tot > 0 ? r.v / R.tot : 0;
+    c.fillStyle = 'rgba(0,0,0,.42)'; c.fillRect(bx, yy + 1, bw, rh - 3); c.globalAlpha = .8; c.fillStyle = col; c.fillRect(bx, yy + 1, bw * Math.min(1, sh), rh - 3); c.globalAlpha = 1;
+    if (r.k !== 'rest') metIcon(c, r.k, x + 14, yy + rh / 2 - .5, 13);
+    let nm = r.k === 'rest' ? '其余 ' + r.n + ' 项' : MET_NM[r.k] || (SK[r.k] ? SK[r.k].n : r.k); if (Array.from(nm).length > 6) nm = Array.from(nm).slice(0, 6).join('');
+    txt(c, nm, bx + 4, yy + 11, '10px ' + FONT, '#f0e8d8', 'left', 2);
+    txt(c, metFmt(r.v), bx + 98, yy + 11, '9.5px ' + FONTN, '#e8dfcc', 'right', 2);
+    txt(c, (sh * 100).toFixed(sh < .1 ? 1 : 0) + '%', bx + 131, yy + 11, '700 10px ' + FONTN, '#fff', 'right', 2);
+    txt(c, Math.round(r.v / T) + '/秒', bx + bw - 3, yy + 11, '9px ' + FONTN, 'rgba(232,223,204,.8)', 'right', 2);
+  });
+}
+/* 表上选中的那一行描一圈 */
+function meterMark(c, G) {
+  const m = HUD.meterBox, i = MET.det && HUD.mRows ? HUD.mRows.indexOf(MET.det) : -1; if (!m || i < 0 || (HUD.meter || 0) === 3) return;
+  const yy = m.y + 4 + 14 + i * 14; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.strokeRect(m.x + 3.5, yy - .5, m.w - 7, 13);
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(m.x + 1, yy + 6); c.lineTo(m.x - 4, yy + 2); c.lineTo(m.x - 4, yy + 10); c.closePath(); c.fill();      /* 指向左边的详细框 */
+}
+/* 点：先看详细框、页签、名字；都不是就交给原来的（子的换页） */
+function meterTap(p) {
+  const m = HUD.meterBox, inR = (b, pad) => b && p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad;
+  if (MET.det && inR(MET.box, 0)) { MET.det = 0; sfx('click', .5); return true }
+  if (!inR(m, 0)) { if (MET.det) MET.det = 0; return null }      /* 点外面：收起，这一下照常往下走 */
+  const y0 = m.y + 4, mode = HUD.meter || 0;
+  if (p.y < y0 + 13) { const i = Math.max(0, Math.min(3, Math.floor((p.x - m.x - 4) / ((m.w - 8) / 4)))); HUD.meter = i === mode ? (i + 1) % 4 : i; if (HUD.meter === 3) MET.det = 0; sfx('click', .6); return true }
+  if (mode === 3) return true;
+  const L = HUD.mRows || [], i = Math.max(0, Math.min(L.length - 1, Math.floor((p.y - y0 - 14) / 14))), id = L[i];
+  if (id) { MET.det = MET.det === id ? 0 : id; sfx('click', .6) }
+  return true;
+}
+/* 进新的一关：记下各来源打了多少（跟 HUD.mBase 同一刻） */
+function meterSnap() { MET.snap = {}; if (!G || !G.led) return; for (const u of G.party) { const A = G.led.m[u.id]; MET.snap[u.id] = A ? Object.assign({}, A.d) : {} } }
+/* —— 包旧的 —— */
+if (typeof drawMeter === 'function') { const f = drawMeter; drawMeter = function (c, G) { const r = f.apply(this, arguments); meterMark(c, G); drawMeterDet(c, G); return r } }
+if (typeof missMeterTap === 'function') { const f = missMeterTap; missMeterTap = function (p) { const r = meterTap(p); return r === null ? f.apply(this, arguments) : r } }
+if (typeof afterStage === 'function') { const f = afterStage; afterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
+if (typeof raidAfterStage === 'function') { const f = raidAfterStage; raidAfterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
 
 /* ================= 云存档（帮手「寅」，2026-12-15） =================
    多台设备一起玩：存档自动传到云上，换设备时输入取回码取回。用九幽回廊现成的云存档函数（Supabase 项目 jiuyou 的 cs_put / cs_list / cs_get，不建新表、不改库），路子照九幽回廊 ui.js 那一套。
