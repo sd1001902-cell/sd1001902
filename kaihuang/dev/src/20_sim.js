@@ -3,9 +3,12 @@
    野外（field）和副本（dungeon）是同一套：单位、技能、仇恨、地上的范围、怪的招式、电脑队友。
    经验、掉落、任务这些不在这里算：内核只往 G.ev 里报事件（kill、clear……），外面拿去结算、放特效。 */
 const TICK = 1 / 30;
-function hasBuff(u, id) { for (const b of u.buffs) if (b.id === id) return b; return null }
-function addBuff(u, id, t, o) { let b = hasBuff(u, id); if (!b) { b = { id, t }; u.buffs.push(b) } b.t = t; if (o) Object.assign(b, o); return b }
-function rmBuff(u, id) { const i = u.buffs.findIndex(b => b.id === id); if (i >= 0) u.buffs.splice(i, 1) }
+/* 各挂各的减益：同一个怪身上，玩家和电脑队友（1.0.2 起也点天赋）的毒、流血、灼痕、灼魂、炎爆灼烧、破甲……各算各的，不互相顶掉（以前后挂的把先挂的整个顶掉，层数、主人都换了）。
+   带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
+const OWN_BUFF = { poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1 };
+function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
+function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (!b) { b = { id, t }; u.buffs.push(b) } b.t = t; if (o) Object.assign(b, o); return b }
+function rmBuff(u, id, by) { const i = u.buffs.findIndex(b => b.id === id && (by === undefined || b.by === by)); if (i >= 0) u.buffs.splice(i, 1) }
 function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) { if (!G.opts.noev) G.ev.push(o) }
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
@@ -40,7 +43,7 @@ const hasteK = u => (hasBuff(u, 'berserk') ? .7 : 1) * (u.stk && u.stk.id === 'f
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1; const f = src.flags || {};
-  const sd = hasBuff(tg, 'sunder'); if (sd && sd.by === src.id) k *= 1 + .05 * sd.n;
+  const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
   if (hasBuff(tg, 'judged')) k *= 1.08;
   if (src.stk) k *= src.stk.id === 'fury' ? 1 + .04 * src.stk.n : src.stk.id === 'charge' ? 1 + .05 * src.stk.n : 1;
   if (f.backstab && o.melee && behind(src, tg)) k *= 1.15;
@@ -237,7 +240,7 @@ function doSkill(G, u, id, tg) {
   if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m)) { tal2After(G, u, id, tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
   switch (id) {
     case 'w_shout': case 'pl_bless': case 'p_pray': case 'm_wit': case 'h_horn': case 'r_oil': G.pb[id] = PB_DUR; ev(G, { k: 'pbuff', id, u: u.id }); break;
-    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 10); if (u.flags.sunder && tg.alive) { const b = hasBuff(tg, 'sunder'); addBuff(tg, 'sunder', 12, { n: Math.min(3, (b && b.by === u.id ? b.n : 0) + 1), by: u.id }) } u.act = 'atk'; break;
+    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 10); if (u.flags.sunder && tg.alive) { const b = hasBuff(tg, 'sunder', u.id); addBuff(tg, 'sunder', 12, { n: Math.min(3, (b ? b.n : 0) + 1), by: u.id }) } u.act = 'atk'; break;
     case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
     case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: 3 }); stunMob(e, 2) } break;
@@ -269,7 +272,7 @@ function doSkill(G, u, id, tg) {
     case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
     case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
     case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
-    case 'r_cut': dealDmg(G, u, tg, 98 * m, { phys: 1, melee: 1 }); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison'); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) } break;
+    case 'r_cut': dealDmg(G, u, tg, 98 * m, { phys: 1, melee: 1 }); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) } break;
     case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; break;
     case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
     case 'r_step': { if (u.flags.shcrit) addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
@@ -277,7 +280,7 @@ function doSkill(G, u, id, tg) {
     case 'r_exec': { const n = Math.max(1, u.cp || 0); u.cp = 0; dealDmg(G, u, tg, (50 + 72 * n) * m * (tg.hp < tg.hpMax * .35 ? 1.6 : 1), { phys: 1, melee: 1 }); ev(G, { k: 'finish', u: u.id, n }); u.act = 'atk' } break;
     /* —— 天赋学到的 —— */
     case 'w_reflect': addBuff(u, 'reflect', 4); break;
-    case 'w_cleave': { const b = hasBuff(tg, 'sunder'); dealDmg(G, u, tg, 270 * m * (1 + .2 * (b && b.by === u.id ? b.n : 0)) * (tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1 }); u.act = 'atk' } break;
+    case 'w_cleave': { const b = hasBuff(tg, 'sunder', u.id); dealDmg(G, u, tg, 270 * m * (1 + .2 * (b ? b.n : 0)) * (tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1 }); u.act = 'atk' } break;
     case 'w_rage': addBuff(u, 'berserk', 10); break;
     case 'pl_shield': addBuff(u, 'immune', 3); break;
     case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
@@ -771,7 +774,7 @@ function botAct(G, u, tg, foes, still) {
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
-    const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder'), sl = hasBuff(tg, 'seal');
+    const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
     const want = { w_reflect: () => u === G.tank && u.hp < u.hpMax * .7, w_cleave: () => !u.flags.sunder || (sd && sd.n >= 2) || tg.hp < tg.hpMax * .3, w_rage: () => tg.kind === 'boss' || foes.length > 1, pl_shield: () => u.hp < u.hpMax * .3,
       pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
       p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow, m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
@@ -832,7 +835,7 @@ function botAct(G, u, tg, foes, still) {
       if (u.hp < u.hpMax * .85 && tg.target === u.id) castSk(G, u, 'r_evade');
       if (dist(u, tg) - tg.r > 120) castSk(G, u, 'r_step');
       if (u.gcd > 0) return;
-      if (!hasBuff(tg, 'poison') && tg.hp > 500 * tg.pow && castSk(G, u, 'r_poison') === 'ok') return;
+      if (!hasBuff(tg, 'poison', u.id) && tg.hp > 500 * tg.pow && castSk(G, u, 'r_poison') === 'ok') return;
       if (((u.cp || 0) >= 4 || tg.hp < tg.hpMax * .08) && castSk(G, u, 'r_exec') === 'ok') return;
       castSk(G, u, 'r_cut');
     } break;

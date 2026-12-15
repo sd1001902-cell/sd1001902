@@ -57,7 +57,7 @@ const t2fury = u => 5 + t2n(u, 't_furymax');                // 血怒最多几�
 const t2charge = u => 4 + t2n(u, 't_chargemax');            // 充能最多几层
 const t2pcap = u => 1 + t2n(u, 't_poisonstack');            // 淬毒最多几层
 function t2poison(G, u, e, add) {      // 给 e 叠 add 层淬毒（刺客的）
-  const b = hasBuff(e, 'poison'), mine = b && b.by === u.id, n = Math.min(t2pcap(u), (mine ? b.n || 1 : 0) + add), base = 60 * (1 + skb(u, 'r_poison', 'dmg')) * u.pow;
+  const b = hasBuff(e, 'poison', u.id), mine = !!b, n = Math.min(t2pcap(u), (mine ? b.n || 1 : 0) + add), base = 60 * (1 + skb(u, 'r_poison', 'dmg')) * u.pow;
   addBuff(e, 'poison', 12 + skb(u, 'r_poison', 'dur'), { dps: base * (1 + T2K.pstack * (n - 1)), by: u.id, acc: mine ? b.acc : 0, n });
 }
 /* 没点第二层以后天赋的人也会走到 tal2Do / tal2After（等级技能裂锋、血刃带 t2）：身上的状态、内置冷却、地上的东西三样一起建，免得以后点了天赋 tal2Init 以为建过了 */
@@ -75,8 +75,8 @@ function tal2Mul(G, u, tg, o) {
   if (u.t2sk === 'pl_strike' && hasBuff(u, 't_ray')) k *= 1.4;
   if (f.t_eagle && dist(u, tg) > 260) k *= 1 + .06 * f.t_eagle;
   if (f.t_bond && u.stk && u.stk.id === 'bond') k *= 1 + .01 * f.t_bond * u.stk.n;
-  if ((f.t_venomdmg || f.t_rot) && (b = hasBuff(tg, 'poison')) && b.by === u.id) { if (f.t_venomdmg) k *= 1 + .04 * f.t_venomdmg; if (f.t_rot && u.t2sk === 'r_cut') k *= 1 + .02 * f.t_rot * (b.n || 1) }
-  if (f.t_shadowheart) { let n = 0; for (const id of ['sear', 'drain']) { const x = hasBuff(tg, id); if (x && x.by === u.id) n++ } k *= 1 + .03 * f.t_shadowheart * n }
+  if ((f.t_venomdmg || f.t_rot) && (b = hasBuff(tg, 'poison', u.id))) { if (f.t_venomdmg) k *= 1 + .04 * f.t_venomdmg; if (f.t_rot && u.t2sk === 'r_cut') k *= 1 + .02 * f.t_rot * (b.n || 1) }
+  if (f.t_shadowheart) { let n = 0; for (const id of ['sear', 'drain']) if (hasBuff(tg, id, u.id)) n++; k *= 1 + .03 * f.t_shadowheart * n }
   if (f.t_frozenheart && hasBuff(tg, 'chill')) k *= 1 + .06 * f.t_frozenheart;
   if (f.t_stormheart && u.stk && u.stk.id === 'charge') k *= 1 + .01 * f.t_stormheart * u.stk.n;
   if (f.t_shadowenergy && hasBuff(u, 't_glide')) k *= 1 + .05 * f.t_shadowenergy;
@@ -136,7 +136,7 @@ function tal2Hit(G, src, tg, d, crit, o, abs) {
     if (f.t_ruthless && o.melee && G.rnd() < .2 * f.t_ruthless) src.cp = Math.min(5, (src.cp || 0) + 1);
   }
   if (f.t_leech && o.raw && !('phys' in o) && d > 0 && src.cls === 'priest') healU(G, src, src, d * .1 * f.t_leech, 1);      // 饮魂：持续伤害每跳回血
-  if (tg.hp <= 0 && f.t_plaguebody) { const b = hasBuff(tg, 'poison'); if (b && b.by === src.id) { const near = t2foes(G, src, tg.x, tg.y, 260).filter(e => e !== tg).sort((a, c) => len2(a.x - tg.x, a.y - tg.y) - len2(c.x - tg.x, c.y - tg.y)).slice(0, 2); for (const e of near) t2poison(G, src, e, b.n || 1); if (near.length) ev(G, { k: 't2', e: 'spread', x: tg.x, y: tg.y, ids: near.map(e => e.id) }) } }      // 蛊身：毒跳开
+  if (tg.hp <= 0 && f.t_plaguebody) { const b = hasBuff(tg, 'poison', src.id); if (b) { const near = t2foes(G, src, tg.x, tg.y, 260).filter(e => e !== tg).sort((a, c) => len2(a.x - tg.x, a.y - tg.y) - len2(c.x - tg.x, c.y - tg.y)).slice(0, 2); for (const e of near) t2poison(G, src, e, b.n || 1); if (near.length) ev(G, { k: 't2', e: 'spread', x: tg.x, y: tg.y, ids: near.map(e => e.id) }) } }      // 蛊身：毒跳开
 }
 /* ---------- 治疗 ---------- */
 function tal2HealPre(G, u, tg, amt, raw) {
@@ -179,11 +179,11 @@ function tal2Do(G, u, id, tg, m) {
     /* —— 战士 —— */
     case 'w_slash': {
       if (!(f.t_sunder5 || f.t_shatter || f.t_furywave)) return false;
-      const cap = t2cap(u), b0 = hasBuff(tg, 'sunder'), n0 = b0 && b0.by === u.id ? b0.n : 0;
+      const cap = t2cap(u), b0 = hasBuff(tg, 'sunder', u.id), n0 = b0 ? b0.n : 0;
       dealDmg(G, u, tg, 180 * m * (f.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5 }); gainRes(u, 10);
       if (f.sunder && tg.alive) {
         if (f.t_shatter && n0 >= cap) { b0.n = Math.floor(n0 / 2); dealDmg(G, u, tg, T2K.shatter * n0 * m, { phys: 1, melee: 1, thr: 2 }); stunMob(tg, 1.5); if (f.t_warpath) addBuff(u, 't_war', 8); ev(G, { k: 't2', e: 'shatter', u: u.id, t: tg.id, n: n0 }) }
-        else { const b = hasBuff(tg, 'sunder'); addBuff(tg, 'sunder', 12, { n: Math.min(cap, (b && b.by === u.id ? b.n : 0) + 1), by: u.id }) }
+        else { const b = hasBuff(tg, 'sunder', u.id); addBuff(tg, 'sunder', 12, { n: Math.min(cap, (b ? b.n : 0) + 1), by: u.id }) }
       }
       if (f.t_furywave && f.fury && u.stk && u.stk.id === 'fury' && u.stk.n >= t2fury(u) && tg.alive) { dealDmg(G, u, tg, 180 * m * T2K.wave, { phys: 1, melee: 1, thr: 1.5 }); u.stk.t = 8; ev(G, { k: 't2', e: 'wave', u: u.id, t: tg.id }) }
       u.act = 'atk'; return true;
@@ -207,7 +207,7 @@ function tal2Do(G, u, id, tg, m) {
     case 'w_cleave': {
       if (!f.t_sweep) return false;
       const a = datan2(tg.y - u.y, tg.x - u.x); u.face = a; const hit = t2cone(G, u, a, u.r + MELEE_R + 50, 1.05); if (hit.indexOf(tg) < 0) hit.push(tg);
-      for (const e of hit) { const b = hasBuff(e, 'sunder'); dealDmg(G, u, e, 270 * m * (1 + .2 * (b && b.by === u.id ? b.n : 0)) * (e.hp < e.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1 }) }
+      for (const e of hit) { const b = hasBuff(e, 'sunder', u.id); dealDmg(G, u, e, 270 * m * (1 + .2 * (b ? b.n : 0)) * (e.hp < e.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1 }) }
       ev(G, { k: 't2', e: 'sweep', u: u.id, a, r: u.r + MELEE_R + 50 }); u.act = 'atk'; return true;
     }
     case 'w_army': {
@@ -217,7 +217,7 @@ function tal2Do(G, u, id, tg, m) {
     }
     case 'w_rend': {      // 裂锋：耗怒的单体一刀。破甲叠一层；血怒（狂澜）这一刀暴击 +20%
       const ck = f.fury ? WAR_K.rendCrit : 0; u.crit += ck; dealDmg(G, u, tg, WAR_K.rend * m, { phys: 1, melee: 1, thr: 1.5 }); u.crit -= ck;
-      if (f.sunder && tg.alive) { const b = hasBuff(tg, 'sunder'); addBuff(tg, 'sunder', 12, { n: Math.min(t2cap(u), (b && b.by === u.id ? b.n : 0) + 1), by: u.id }) }
+      if (f.sunder && tg.alive) { const b = hasBuff(tg, 'sunder', u.id); addBuff(tg, 'sunder', 12, { n: Math.min(t2cap(u), (b ? b.n : 0) + 1), by: u.id }) }
       u.act = 'atk'; return true;
     }
     case 'w_bloodblade': {      // 血刃：血怒每层多一成五伤害、多 5% 暴击
@@ -297,7 +297,7 @@ function tal2Do(G, u, id, tg, m) {
       const hit = f.t_windblade ? t2cone(G, u, datan2(tg.y - u.y, tg.x - u.x), u.r + MELEE_R + 30, 1) : [tg]; if (hit.indexOf(tg) < 0) hit.push(tg);
       const bk = behind(u, tg); for (const e of hit) dealDmg(G, u, e, 98 * m, { phys: 1, melee: 1 });
       u.cp = Math.min(5, (u.cp || 0) + 1 + (f.t_backcut && bk ? 1 : 0)); u.act = 'atk';
-      if (f.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison'); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) }
+      if (f.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1 }) }
       if (hit.length > 1) ev(G, { k: 't2', e: 'sweep', u: u.id, a: datan2(tg.y - u.y, tg.x - u.x), r: u.r + MELEE_R + 30 }); return true;
     }
     case 'r_poison': {
@@ -308,7 +308,7 @@ function tal2Do(G, u, id, tg, m) {
       if (!(f.t_chainkill || f.t_envenom)) return false;
       const n = Math.max(1, u.cp || 0), bk = behind(u, tg); u.cp = 0;
       dealDmg(G, u, tg, (50 + 72 * n) * m * (tg.hp < tg.hpMax * .35 ? 1.6 : 1), { phys: 1, melee: 1 }); ev(G, { k: 'finish', u: u.id, n }); u.act = 'atk';
-      if (f.t_envenom && tg.alive) { const pz = hasBuff(tg, 'poison'); if (pz && pz.by === u.id) { dealDmg(G, u, tg, pz.dps * T2K.envenom, { raw: 1 }); ev(G, { k: 't2', e: 'envenom', u: u.id, t: tg.id }) } }
+      if (f.t_envenom && tg.alive) { const pz = hasBuff(tg, 'poison', u.id); if (pz) { dealDmg(G, u, tg, pz.dps * T2K.envenom, { raw: 1 }); ev(G, { k: 't2', e: 'envenom', u: u.id, t: tg.id }) } }
       if (f.t_chainkill && n >= 5 && bk) { u.cp = 3; ev(G, { k: 't2', e: 'chainkill', u: u.id }) }
       return true;
     }
@@ -324,7 +324,7 @@ function tal2Do(G, u, id, tg, m) {
     /* —— 牧师 —— */
     case 'p_smite': {
       if (!f.t_twinsear) return false;
-      const s = hasBuff(tg, 'sear'), d = hasBuff(tg, 'drain'), both = !!(s && s.by === u.id && d && d.by === u.id);
+      const s = hasBuff(tg, 'sear', u.id), d = hasBuff(tg, 'drain', u.id), both = !!(s && d);
       addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow * (both ? 1 + T2K.twinsear : 1), big: both ? 1 : 0 }); if (f.sear) addBuff(tg, 'sear', 8, { dps: 70 * m * u.pow, by: u.id, acc: 0 }); return true;
     }
     case 'p_prayer': {
@@ -351,7 +351,7 @@ function tal2Do(G, u, id, tg, m) {
       u.t2z.push({ k: 'grove', x: u.x, y: u.y, r: 200, t: 12, dur: 12, acc: 0, v: T2K.grove * m }); ev(G, { k: 't2', e: 'grove', u: u.id, x: u.x, y: u.y }); return true;
     }
     case 'p_soulburn': {
-      let tot = 0; for (const k of ['sear', 'drain']) { const b = hasBuff(tg, k); if (b && b.by === u.id) { tot += b.dps * Math.max(0, b.t); b.t = 0 } }
+      let tot = 0; for (const k of ['sear', 'drain']) { const b = hasBuff(tg, k, u.id); if (b) { tot += b.dps * Math.max(0, b.t); b.t = 0 } }
       dealDmg(G, u, tg, tot * T2K.soulburn + 200 * m * u.pow, { raw: 1 });
       for (const e of t2foes(G, u, tg.x, tg.y, 160)) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 });
       ev(G, { k: 't2', e: 'soulburn', u: u.id, x: tg.x, y: tg.y }); return true;
@@ -393,7 +393,7 @@ function tal2After(G, u, id, tg) {
   const f = u.flags, S = u.t2s || t2state(u), m = 1 + skb(u, id, 'dmg'), foe = t2ok(u, tg) ? tg : null; u.t2sk = '';
   switch (id) {
     case 'w_bash': if (f.t_bastion) addBuff(u, 't_bastion', 6); break;
-    case 'w_charge': if (f.t_chargesunder && f.sunder && foe) { const b = hasBuff(foe, 'sunder'); addBuff(foe, 'sunder', 12, { n: Math.min(t2cap(u), (b && b.by === u.id ? b.n : 0) + 2), by: u.id }) } break;
+    case 'w_charge': if (f.t_chargesunder && f.sunder && foe) { const b = hasBuff(foe, 'sunder', u.id); addBuff(foe, 'sunder', 12, { n: Math.min(t2cap(u), (b ? b.n : 0) + 2), by: u.id }) } break;
     case 'w_rage': if (f.t_ragesea) { S.bz = 1; S.bzExt = 0; S.bzCrit = 0 } break;
     case 'pl_strike':
       if (foe && f.seal && ((f.t_sealx && G.rnd() < .2 * f.t_sealx) || hasBuff(u, 't_ray'))) { const b = hasBuff(foe, 'seal'); if (b) b.n = Math.min(3, b.n + 1) }
@@ -435,7 +435,7 @@ function tal2After(G, u, id, tg) {
 /* 怒溢：输出战士怒气 80 以上，普攻之后多耗 20 怒气多砍一截（不占公共冷却）。破甲每层多一成，血怒必定暴击 */
 const WAR_K = { rend: 260, rendCrit: .1, blade: 170, bladeN: .1, dump: 90, dumpGap: 70, gap: .5 };      // 裂锋、血刃的伤害（强度 100% 时）、裂锋给狂澜加的暴击、血刃每层血怒加几成；电脑：怒气到 dump 先按裂锋，重斩在冷却时到 dumpGap 就按，重斩还要等 gap 秒以上时裂锋补空档
 function warOverflow(G, u, tg) {
-  u.res -= WAR_OVF.cost; const sd = u.flags.sunder ? hasBuff(tg, 'sunder') : null, k = 1 + (sd && sd.by === u.id ? .1 * sd.n : 0);
+  u.res -= WAR_OVF.cost; const sd = u.flags.sunder ? hasBuff(tg, 'sunder', u.id) : null, k = 1 + (sd ? .1 * sd.n : 0);
   const ck = u.flags.fury ? .3 : 0; u.crit += ck; dealDmg(G, u, tg, WAR_OVF.dmg * k, { phys: 1, melee: 1 }); u.crit -= ck; ev(G, { k: 't2', e: 'ovf', u: u.id, t: tg.id });
 }
 /* 契兽咬了一口以后：同心叠层、兽王溅射 */
@@ -483,14 +483,14 @@ function tal2Tick(G, u, dt) {
     S.sec -= 1;
     let pz = 0;      /* 百毒：只要有怪中着我的毒就掷一次（以前是每只中毒的怪各掷一次——一群怪全中毒时爆裂陷阱几乎每秒都好，跟毒爆一起无限循环） */
     for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) {
-      if (f.t_searproc && !S.fast) { const b = hasBuff(e, 'sear'); if (b && b.by === u.id && G.rnd() < T2K.searproc * f.t_searproc) { S.fast = 1; ev(G, { k: 't2', e: 'searproc', u: u.id }) } }
-      if (f.t_plague && !pz) { const b = hasBuff(e, 'poison'); if (b && b.by === u.id) pz = 1 }
+      if (f.t_searproc && !S.fast) { const b = hasBuff(e, 'sear', u.id); if (b && G.rnd() < T2K.searproc * f.t_searproc) { S.fast = 1; ev(G, { k: 't2', e: 'searproc', u: u.id }) } }
+      if (f.t_plague && !pz && hasBuff(e, 'poison', u.id)) pz = 1;
       if (f.t_scorch) for (const z of G.fz) if (z.by === u.id && z.k === 'holy' && len2(e.x - z.x, e.y - z.y) <= z.r + e.r) { gainRes(u, 6); break }
     }
     if (pz && u.cds.h_bomb > 0 && G.rnd() < .1 * f.t_plague) { u.cds.h_bomb = 0; ev(G, { k: 't2', e: 'plague', u: u.id }) }
   }
   /* 挂在怪身上、由我来跳的：炎环、火遁的灼烧（t_burn）；挂在队友身上的春芽 */
-  for (const e of G.units) { if (!e.alive) continue; const b = e.buffs.length ? hasBuff(e, e.team === u.team ? 't_sprout' : 't_burn') : null; if (!b || b.by !== u.id) continue;
+  for (const e of G.units) { if (!e.alive) continue; const b = e.buffs.length ? hasBuff(e, e.team === u.team ? 't_sprout' : 't_burn', u.id) : null; if (!b) continue;
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
     if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1 });
     else { healU(G, u, e, b.hps, 1); if (e.hp < e.hpMax * .5) { healU(G, u, e, b.pop, 1); rmBuff(e, 't_sprout'); ev(G, { k: 't2', e: 'sprout', u: e.id }) } }
@@ -508,7 +508,7 @@ function tal2Tick(G, u, dt) {
 }
 function tal2Tox(G, u, z) {      // 毒爆：爆裂陷阱落地那一下，引爆中毒的（剩下的毒伤一下打出来，毒就散了）、没中毒的染上毒
   const base = 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow; let n = 0;      /* 引爆完不再给它续一整份新毒：以前炸完马上又挂满 6 秒，陷阱一好就再炸一整份，毒伤翻了好几倍 */
-  for (const e of t2foes(G, u, z.x, z.y, z.r)) { const b = hasBuff(e, 'poison'); if (b && b.by === u.id) { dealDmg(G, u, e, b.dps * Math.max(0, b.t) * T2K.tox, { raw: 1 }); if (e.alive) rmBuff(e, 'poison'); n++; gainRes(u, 5) } else if (e.alive) addBuff(e, 'poison', 6, { dps: base, by: u.id, acc: 0 }) }
+  for (const e of t2foes(G, u, z.x, z.y, z.r)) { const b = hasBuff(e, 'poison', u.id); if (b) { dealDmg(G, u, e, b.dps * Math.max(0, b.t) * T2K.tox, { raw: 1 }); rmBuff(e, 'poison', u.id); n++; gainRes(u, 5) } else if (e.alive) addBuff(e, 'poison', 6, { dps: base, by: u.id, acc: 0 }) }
   ev(G, { k: 't2', e: 'tox', x: z.x, y: z.y, n });
 }
 /* ---------- 电脑怎么用（botAct 里：原来 want 表那一圈之后、按职业出手之前）。返回 true = 这一下出手了 ---------- */
@@ -552,15 +552,15 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
       if (f.t_windshadow && ready('r_flurry') && big && dist(u, tg) - tg.r < 120) castSk(G, u, 'r_flurry');      // 风影：疾风成了爆发，好了就开
       if (f.t_poisonstep && ready('r_step') && foes.length >= 2 && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');
       if ((f.t_ghost || f.t_daze) && ready('r_step') && tg.target === u.id && (f.t_daze || u.hp < u.hpMax * .8) && dist(u, tg) - tg.r < 200) castSk(G, u, 'r_step');      // 绕后、鬼影：被怪盯着打就影步到它背后（愣住、躲几秒）
-      if (f.t_poisonstack && u.gcd <= 0 && tg.hp > 500 * tg.pow) { const b = hasBuff(tg, 'poison'); if ((!b || b.by !== u.id || (b.n || 1) < t2pcap(u) || b.t < 4) && (u.cp || 0) < 5 && go('r_poison')) return true }
+      if (f.t_poisonstack && u.gcd <= 0 && tg.hp > 500 * tg.pow) { const b = hasBuff(tg, 'poison', u.id); if ((!b || (b.n || 1) < t2pcap(u) || b.t < 4) && (u.cp || 0) < 5 && go('r_poison')) return true }
       break;
     case 'priest': {
       if (roleOf(u) === 'dps') {      // 咒系当输出：别把公共冷却全花在加血上（原来的牧师那段是按治疗写的）
         if (u.cast || u.gcd > 0) return true;
         if (u.hp < u.hpMax * .4 && u.shield <= 0) { u.ftarget = u.id; if (go('p_ward')) return true }
         if (G.party.length === 1 && u.hp < u.hpMax * .5) { u.ftarget = u.id; if (!hasBuff(u, 'hot') && go('p_hot')) return true; if (still && u.hp < u.hpMax * .35 && go('p_mend')) return true }      // 一个人练级：自己顶一顶
-        if (ready('p_soulburn')) { const s = hasBuff(tg, 'sear'), d = hasBuff(tg, 'drain'); if (s && s.by === u.id && d && d.by === u.id && d.t < 3.5 && go('p_soulburn')) return true }
-        if (has('p_drain') && !hasBuff(tg, 'drain') && tg.hp > 600 * tg.pow && go('p_drain')) return true;
+        if (ready('p_soulburn')) { const s = hasBuff(tg, 'sear', u.id), d = hasBuff(tg, 'drain', u.id); if (s && d && d.t < 3.5 && go('p_soulburn')) return true }
+        if (has('p_drain') && !hasBuff(tg, 'drain', u.id) && tg.hp > 600 * tg.pow && go('p_drain')) return true;
         if (f.t_hexflame && still && ready('p_prayer') && go('p_prayer')) return true;
         if (G.party.length > 1 && hurt(.35) >= 1) { let low = null, lv = 2; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && !hasBuff(low, 'hot')) { u.ftarget = low.id; if (go('p_hot')) return true } }
         if (still || S.fast) go('p_smite');
