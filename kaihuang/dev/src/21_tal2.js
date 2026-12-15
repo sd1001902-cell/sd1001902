@@ -481,11 +481,13 @@ function tal2Tick(G, u, dt) {
   if (hasBuff(u, 't_storm') && u.stk && u.stk.id === 'charge' && u.stk.t < 1) u.stk.t = 1;      // 九霄：充能不散
   if ((f.t_searproc || f.t_plague || f.t_scorch) && (S.sec = (S.sec || 0) + dt) >= 1) {      // 每秒算一次的：燎魂、百毒、炽壤
     S.sec -= 1;
+    let pz = 0;      /* 百毒：只要有怪中着我的毒就掷一次（以前是每只中毒的怪各掷一次——一群怪全中毒时爆裂陷阱几乎每秒都好，跟毒爆一起无限循环） */
     for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) {
       if (f.t_searproc && !S.fast) { const b = hasBuff(e, 'sear'); if (b && b.by === u.id && G.rnd() < T2K.searproc * f.t_searproc) { S.fast = 1; ev(G, { k: 't2', e: 'searproc', u: u.id }) } }
-      if (f.t_plague && u.cds.h_bomb > 0) { const b = hasBuff(e, 'poison'); if (b && b.by === u.id && G.rnd() < .1 * f.t_plague) { u.cds.h_bomb = 0; ev(G, { k: 't2', e: 'plague', u: u.id }) } }
+      if (f.t_plague && !pz) { const b = hasBuff(e, 'poison'); if (b && b.by === u.id) pz = 1 }
       if (f.t_scorch) for (const z of G.fz) if (z.by === u.id && z.k === 'holy' && len2(e.x - z.x, e.y - z.y) <= z.r + e.r) { gainRes(u, 6); break }
     }
+    if (pz && u.cds.h_bomb > 0 && G.rnd() < .1 * f.t_plague) { u.cds.h_bomb = 0; ev(G, { k: 't2', e: 'plague', u: u.id }) }
   }
   /* 挂在怪身上、由我来跳的：炎环、火遁的灼烧（t_burn）；挂在队友身上的春芽 */
   for (const e of G.units) { if (!e.alive) continue; const b = e.buffs.length ? hasBuff(e, e.team === u.team ? 't_sprout' : 't_burn') : null; if (!b || b.by !== u.id) continue;
@@ -504,9 +506,9 @@ function tal2Tick(G, u, dt) {
     if (z.t <= 0) u.t2z.splice(i, 1);
   }
 }
-function tal2Tox(G, u, z) {      // 毒爆：爆裂陷阱落地那一下，引爆中毒的、把毒传给炸到的
-  const base = 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow; let n = 0;
-  for (const e of t2foes(G, u, z.x, z.y, z.r)) { const b = hasBuff(e, 'poison'); if (b && b.by === u.id) { dealDmg(G, u, e, b.dps * Math.max(0, b.t) * T2K.tox, { raw: 1 }); n++; gainRes(u, 5) } if (e.alive) addBuff(e, 'poison', 6, { dps: base, by: u.id, acc: 0 }) }
+function tal2Tox(G, u, z) {      // 毒爆：爆裂陷阱落地那一下，引爆中毒的（剩下的毒伤一下打出来，毒就散了）、没中毒的染上毒
+  const base = 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow; let n = 0;      /* 引爆完不再给它续一整份新毒：以前炸完马上又挂满 6 秒，陷阱一好就再炸一整份，毒伤翻了好几倍 */
+  for (const e of t2foes(G, u, z.x, z.y, z.r)) { const b = hasBuff(e, 'poison'); if (b && b.by === u.id) { dealDmg(G, u, e, b.dps * Math.max(0, b.t) * T2K.tox, { raw: 1 }); if (e.alive) rmBuff(e, 'poison'); n++; gainRes(u, 5) } else if (e.alive) addBuff(e, 'poison', 6, { dps: base, by: u.id, acc: 0 }) }
   ev(G, { k: 't2', e: 'tox', x: z.x, y: z.y, n });
 }
 /* ---------- 电脑怎么用（botAct 里：原来 want 表那一圈之后、按职业出手之前）。返回 true = 这一下出手了 ---------- */

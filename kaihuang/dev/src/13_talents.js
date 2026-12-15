@@ -159,10 +159,10 @@ const TREE_MORE = {
     [ // 游猎：中毒的怪更脆，陷阱引爆毒，速射一次两箭，招牌是一阵飞蝗箭
       { id: 'h35', n: '蚀骨', max: 3, row: 1, flag: 't_venomdmg', ic: 'poison', col: '#90d060', d: '中了你的毒的目标，挨你的伤害 +4%' },
       { id: 'h36', n: '连环陷', max: 3, row: 2, sk: 'h_bomb', cd: -2, d: '爆裂陷阱的冷却缩短 2 秒' },
-      { id: 'h37', n: '毒爆', max: 1, row: 3, flag: 't_toxicburst', ic: 'bomb', col: '#b0e060', on: 'h_bomb', d: '爆裂陷阱炸到中毒的怪，把毒一下引爆（剩下的毒伤立刻全打出来），并把毒传给炸到的每一只；每引爆一只回 5 点专注' },
+      { id: 'h37', n: '毒爆', max: 1, row: 3, flag: 't_toxicburst', ic: 'bomb', col: '#b0e060', on: 'h_bomb', d: '爆裂陷阱炸到中毒的怪，把它身上的毒一下引爆（剩下的毒伤立刻全打出来，毒就散了）；炸到的没中毒的怪染上毒；每引爆一只回 5 点专注' },
       { id: 'h38', n: '蛇行', max: 3, row: 3, flag: 't_snake', ic: 'roll', col: '#90d060', on: 'h_roll', d: '翻滚之后 4 秒内受到的伤害 −8%' },
       { id: 'h39', n: '双飞', max: 1, row: 4, flag: 't_twinshot', ic: 'quick', col: '#b0e060', on: 'h_quick', d: '速射改成一次两箭（各六成）：第二箭射向目标身边另一只怪（没有就还射它），两箭都上毒' },
-      { id: 'h3a', n: '百毒', max: 3, row: 4, flag: 't_plague', ic: 'poison', col: '#c0f080', on: 'h_bomb', d: '每只中了你的毒的怪，每秒有 10% 几率让爆裂陷阱立刻冷却好' },
+      { id: 'h3a', n: '百毒', max: 3, row: 4, flag: 't_plague', ic: 'poison', col: '#c0f080', on: 'h_bomb', d: '只要有怪中着你的毒，每秒有 10% 几率让爆裂陷阱立刻冷却好（中毒的怪再多也只算一次）' },
       { id: 'h3b', n: '飞蝗', max: 1, row: 5, flag: 't_cap', learn: 'h_locust', rep: 'h_rain', d: '学会「飞蝗」：4 秒内朝目标那一片不停放箭（能边走边放），身边 200 码的怪每半秒挨一箭、都中毒' }],
   ],
   rogue: [
