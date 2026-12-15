@@ -23426,11 +23426,12 @@ const khCityArt = (() => {
     const ctx=cv.getContext('2d');ctx.scale(Z,Z);
     ctx.fillStyle='#120f0e';ctx.fillRect(0,0,W,H);
     if(!mode&&y>0){
-      // 高屏把上方留给屋檐的暗部，下方延展石板路，避免把人物纵向拉长。
-      ctx.drawImage(img,0,0,aw,62,x,0,w,y+1);
-      ctx.drawImage(img,0,ah-68,aw,68,x,y+h-1,w,Math.max(2,H-y-h+2));
-    }
-    ctx.drawImage(img,x,y,w,h);
+      // 高屏只延伸檐顶和石板路。钟面、路标、人物所在的中段保持等比，不重复屋顶。
+      const a=112,b=706,top=Math.round((y+a*k)*Z)/Z,foot=Math.round((y+b*k)*Z)/Z;
+      ctx.drawImage(img,0,0,aw,a,x,0,w,top);
+      ctx.drawImage(img,0,a,aw,b-a,x,top,w,foot-top);
+      ctx.drawImage(img,0,b,aw,ah-b,x,foot,w,H-foot);
+    }else ctx.drawImage(img,x,y,w,h);
     if(!mode){
       const g=ctx.createLinearGradient(0,0,0,H);
       for(const [p,a]of [[0,.82],[.053,.48],[Math.max(.14,(y+15)/H),0],[.71,0],[.84,.18],[.935,.68],[1,.91]])g.addColorStop(clamp(p,0,1),'rgba(18,13,14,'+a+')');
