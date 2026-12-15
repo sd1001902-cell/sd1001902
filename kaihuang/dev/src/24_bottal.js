@@ -1,0 +1,53 @@
+/* ================= 电脑队友点天赋（帮手「乙」，2026-12-15） =================
+   原来副本、团本里的电脑队友只有职业的基础技能、没有天赋，秒伤只有玩家的三分之一上下。现在跟玩家一样点：
+   · 主修按它在队里的位置挑：坦克（战士、圣骑士）点坦克系，治疗（牧师）在两个治疗系里挑一个，输出在本职业几个输出系里挑一个——
+     按名字固定（同一个人每次都是那一系，不同的人分散开），不掷随机数，指纹只跟名字有关。
+   · 点法跟 test/builds.js 一样：主修从上往下点满，剩下的点副系（主修是输出就挑另一个输出系，奇袭、炎例外；坦克、治疗挑下一系）。
+     点数按自己的等级（talPoints：等级 − 1），不到 40 级的点得少。
+   · 只换天赋带来的东西（技能栏、技能改动、天赋效果、暴击、护甲、威胁、位置加成、宠物）；强度和血量照旧按等级（天倾墟「装备跟玩家走」在这之上照乘）。
+   · 竞技场、战场的电脑自己有一套（庚的 arenaBuild、丁二的战场），不走这里。
+   挂进旧流程：botSheet 末尾（20_sim.js）、raidSheet 传名字、子的 crewSheet 传名字、癸的 socialParty 换了人以后（botTalUnit）。 */
+/* 队友点了天赋以后全队输出高了一截，副本、团本的怪（小怪、首领、召出来的）血量都乘 DG_TALK（mkMob 里乘 G.hpT），首领战的时长跟原来差不多。
+   这个数 =「队友点了天赋的全队首领战秒伤 ÷ 原来（队友没天赋，0.9.12 / 1.0）的」，test/teamdps.js 量出来的（不犯错的队伍，六个职业的玩家各打一遍取平均）。
+   各系输出调过以后（甲拉平输出系、庚补战士）要重新量一次。BOT_TAL_ON 关掉 = 跟原来一样（队友不点天赋、怪血不乘），测试对照用。
+   电脑队友挨的打也乘 DG_TALD = [坦克, 别人]（dealDmg 里乘 G.dmgT，打在电脑队友身上的都算，机制也算；玩家自己不乘）：坦克系的减伤、护佑的盾、输出系的「要命时不倒」「减伤」点上以后，
+   全队挨的打少了两到四成（坦克少得多），光加血量的话经常犯错的队伍也不倒人了。这个数 =「原来首领战每秒挨的打 ÷ 点了天赋以后的」（坦克按不犯错的队伍量，别人取不犯错和经常犯错的中间）。 */
+let BOT_TAL_ON = 1;
+const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.28, tiangui: 2.16, youdu: 2.4, tianqing: 2.4 };
+const DG_TALD = { ruins: [1.15, 1], xiong: [1.15, 1.45], xuangong: [1.1, 1.15], liubo: [1.25, 1.45], tiangui: [1.3, 2.6], youdu: [1.4, 2], tianqing: [1.4, 2] };
+const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
+/* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变） */
+const dgTalHit = (G, u) => u.kind !== 'bot' ? 1 : G.dmgT[u === G.tank || (G.tanks && G.tanks.indexOf(u) >= 0) ? 0 : 1];
+const BOT_ROLE = { warrior: 'tank', paladin: 'tank', priest: 'heal', mage: 'dps', hunter: 'dps', rogue: 'dps' };
+const BOT_TAL_SUB = { rogue: { 0: 2 }, mage: { 0: 2 } };      // 跟 builds.js 的 SUB 一样：奇袭的副系挑影遁、炎的副系挑雷
+function botHash(s) { let h = 0x811c9dc5; s = String(s || ''); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h >>> 0 }
+/* 主修哪一系：本职业里跟它位置一样的几系，按名字挑 */
+function botTree(cls, name) {
+  const T = TREE[cls], role = BOT_ROLE[cls] || CLS[cls].role, c = []; T.forEach((t, i) => { if ((t.role || 'dps') === role) c.push(i) });
+  return c.length ? c[botHash(name) % c.length] : 0;
+}
+function botSub(cls, ti) { if (BOT_TAL_SUB[cls] && BOT_TAL_SUB[cls][ti] !== undefined) return BOT_TAL_SUB[cls][ti]; const T = TREE[cls], r = T[ti].role || 'dps'; for (let k = 1; k < 3; k++) { const j = (ti + k) % 3; if ((T[j].role || 'dps') === r) return j } return (ti + 1) % 3 }
+/* 这个人点的哪一系（界面上显示用）：「冰」「守誓」…… */
+const botSpecN = (cls, name) => TREE[cls] ? TREE[cls][botTree(cls, name)].n : '';
+/* 算一次（职业、等级、主修）的天赋结果，存起来 */
+const BOT_TAL_C = {};
+function botTalOf(cls, lv, ti, fac, race) {
+  const key = cls + '|' + lv + '|' + ti; if (BOT_TAL_C[key]) return BOT_TAL_C[key];
+  const mk = () => ({ cls, lv, tal: {}, bar: CLS[cls].sk.slice(), eq: {}, race: race || 'human', fac: fac || 'seal', name: '', pot: 0 }), ch = mk();
+  for (const j of [ti, botSub(cls, ti)]) for (const t of TREE[cls][j].t) for (let i = 0; i < t.max; i++) talAdd(ch, t.id);
+  const o = charStats(ch), b = charStats(mk());
+  return BOT_TAL_C[key] = { tree: ti, mods: o.mods, flags: o.flags, sk: o.sk, thrK: o.thrK, dmgK: o.dmgK, petK: o.petK, spdK: o.spdK - b.spdK, regenK: o.regenK - b.regenK, rageK: o.rageK - b.rageK, role: o.role, dmgP: o.dmgP, healP: o.healP, pet: o.pet, crit: o.crit - b.crit, armor: o.armor - b.armor };
+}
+const botClone = o => JSON.parse(JSON.stringify(o));
+/* 给一张电脑的表（botSheet 那样的）点上天赋：按 s.name 挑主修 */
+function botTalSheet(s) {
+  if (!BOT_TAL_ON || !TREE[s.cls] || talPoints(s.lv) <= 0) return s; const ti = botTree(s.cls, s.name), r = botTalOf(s.cls, s.lv, ti, s.fac, s.race);
+  s.mods = botClone(r.mods); s.flags = botClone(r.flags); s.sk = r.sk.slice(); s.thrK = r.thrK; s.dmgK = r.dmgK; s.petK = r.petK; s.spdK = r.spdK; s.regenK = r.regenK; s.rageK = r.rageK;
+  s.role = r.role; s.dmgP = r.dmgP; s.healP = r.healP; s.pet = r.pet; s.crit = (s.crit || 0) + r.crit; s.armor = Math.min(.6, (s.armor || 0) + r.armor); s.tree = ti; return s;
+}
+/* 场上已经有的电脑换了名字（癸的公会成员顶上来）：照新名字重新点一遍，别的（强度、血量、装备）不动 */
+function botTalUnit(G, u) {
+  if (!u || u.kind !== 'bot' || !TREE[u.cls]) return; const s = botTalSheet({ cls: u.cls, lv: u.lv, fac: u.fac, race: u.race, name: u.name, crit: .15, armor: BOT_ARM[u.cls], sk: u.sk }), C = CLS[u.cls];
+  u.mods = s.mods; u.flags = s.flags; u.sk = s.sk.slice(); u.crit = s.crit; u.armor = s.armor; u.spd = C.spd * (1 + (s.spdK || 0)); if (C.res) u.resRegen = C.res.regen * (1 + (s.regenK || 0)); u.rageK = 1 + (s.rageK || 0); u.tree = s.tree;
+  heroExtra(G, u, s);
+}

@@ -512,7 +512,7 @@ function socialParty(G) {
     for (const u of G.party) {
       if (u.kind !== 'bot') continue; const pick = list => list.filter(p => p.c === u.cls && !used.has(p.i)).sort((a, b) => Math.abs(socLv(W, a, now) - want) - Math.abs(socLv(W, b, now) - want))[0];
       const p = pick(mine) || pick(lfg); if (!p) continue; used.add(p.i);
-      socialApply(u, socRecruitOne(W, p, now, mine.indexOf(p) >= 0)); run.ids.push(p.i);
+      socialApply(u, socRecruitOne(W, p, now, mine.indexOf(p) >= 0)); run.ids.push(p.i); if (typeof botTalUnit === 'function') botTalUnit(G, u);      /* 乙：换成公会成员以后照他的名字点天赋 */
     }
     if (run.ids.length) { SOC.run = run; if (lfg.length) SOC.lfg = null } return run.ids.length;
   } catch (e) { return 0 }

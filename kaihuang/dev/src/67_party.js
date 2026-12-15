@@ -60,7 +60,7 @@ function recruitPool(role, lv, n, o) {
 }
 /* 场上用的那张表：照电脑原来的等级和数值，装等每高一点强度和血量多一成的十分之一（±4 点以内） */
 function crewSheet(m, lv) {
-  const s = botSheet(m.c, lv, CH.fac), k = 1 + (m.o || 0) * .01; s.name = m.n; if (m.r) s.race = m.r; s.pow *= k; s.hpMax = Math.round(s.hpMax * k); s.skill = m.x; s.il = crewIl(lv, m.o);
+  const s = botSheet(m.c, lv, CH.fac, m.n), k = 1 + (m.o || 0) * .01;      /* 乙：按名字点天赋（24_bottal.js） */ s.name = m.n; if (m.r) s.race = m.r; s.pow *= k; s.hpMax = Math.round(s.hpMax * k); s.skill = m.x; s.il = crewIl(lv, m.o);
   if (m.id !== undefined) { s.soc = m.id; if (m.eq) s.gear = { look: 0, eq: m.eq } } return s;
 }
 /* 癸以后可以给一个 socialAvail(序号)：固定队里的模拟玩家这会儿不在线就不来，换别人顶上 */
