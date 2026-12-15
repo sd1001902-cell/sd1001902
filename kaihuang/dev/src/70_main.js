@@ -171,6 +171,7 @@ function boot() {
   window.addEventListener('pagehide', () => saveGame());
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);
   document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('pointerdown', () => sndInit(), { once: true });
+  csInit();      /* 云存档：选角色页的按钮、切后台补传、开游戏几秒后对一下云上（68_cloud.js，寅） */
   $('#load').remove(); LAST = performance.now(); requestAnimationFrame(frame);
 }
 /* 调试口：__dbg.mk('mage','elf','star',1) 建一个角色（最后一个参数 1 = 10 级试玩）并进主城；field() 出城（照旧去陨星荒原）；zone('marsh') 去青岚泽；mkLv('mage','human','seal',15) 建一个 15 级的试玩角色；dg() 进副本；auto(1) 让电脑替你打；ff(60) 快进 60 秒 */
