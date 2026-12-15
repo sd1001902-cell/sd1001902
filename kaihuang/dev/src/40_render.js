@@ -464,7 +464,7 @@ function mech2Events(G, e) {
     case 'wail': { const u = G.byId[e.u]; banner('漏了一声——全队掉血，它更凶了', '#ff5a48', 2.2); sfx('shock', 1); FX.flash = .4; FX.flashC = '255,130,90'; FX.shake = 6; if (u) ring(u.x, u.y, 40, 640, .7, '255,150,110', 10) } return true;
     case 'chainEnd': if (!e.miss) toast('三声全断了，漂亮', 'chain'); return true;
   }
-  return G.raid ? mech3Events(G, e) : false;      /* 团本的事件 */
+  return G.raid ? mech3Events(G, e) : e.k === 'dgRage' ? dgRageEv(G, e) : false;      /* 团本的事件；前四个五人本「吃了机制，首领更凶」（24_cost.js） */
 }
 
 /* —— 团本「幽都狱」的机制画面（首领的机制（三））：地上的圈和扇面在 drawMech3，头顶的记号和旋风在 drawMechTop3，大字在 mech3Events —— */
