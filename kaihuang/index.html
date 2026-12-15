@@ -270,7 +270,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.9.10</div>
+      <div class="ver">0.9.11</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -1380,12 +1380,32 @@ const RAID_RACE = { seal: { warrior: ['dwarf', 'human'], paladin: ['human', 'dwa
      捶胸   立直了左右捶胸，接着红着眼追人（追猎）
      抡钩 / 甩钩 / 投掷   人形的：抡兵器、甩出钩链把人拉回来、扔个冒火星的土雷
      晶刺   身子往下一沉，地里冒出晶刺（裂片一类）
+     —— 甲加的（画法在 41b_anim2.js）——
+     獠牙   低头把獠牙别到一边，猛一甩头，两道象牙白的弧扫过去（梼杌）
+     吞吸   后仰张嘴，再压低身子贴着地一直吸，完了一口吞下（饕餮的吞噬；配长读条的吸人招）
+     坍缩   身子鼓起来，猛地一缩，暗紫的圈往里收（浑沌；配「全团挤过去」的招）
+     旋舞   一拍一跳、一拍一转身，舞带绕身，最后转一整圈（浑沌的乱舞）
+     唤群   悬起来发颤，小蜂从身上涌出来飞散（会飞的虫召唤）
+     嗡鸣   越振越快越抖越凶，读完全身一震（虫的读条）
+     翘尾   尾针朝天一翘一抖，毒针射上天再扎进圈里（点人脚下的圈；圈到点是 needle）
+     盾冲   大盾顶在前面低头冲（立着的、带盾的直线冲锋）
+     投戈   往后一仰把短戈扔出去，戈扎进圈里（立着的、点人脚下）
+     戈刺   往后一收，长戈直直捅出去（立着的、带长兵器的普通攻击）
+     扇翅   人立张翅，猛往下一扇，风弧往前荡（有翅膀的四脚兽）
+     腾跃   伏低一扇翅膀跳起来，划高弧落到别处（飞上墙、跳走这类）
+     潜入   一头扎进水里缩没了，到点从圈里破水而出咬一口（潜水再冒出来的招）
+     幻身   化烟落地，打着转显出来，狐火绕身炸开（瞬移、分身）
+     尾扫   拧身一转，尾弧只扫面前的扇形（用尾巴扫的扇形招）
+     飞扑   伏低扭两下，腾空沿线扑过去，落地一爪（猫科的直线扑）
+     啃食   低头一下一下啃地上的尸骨，冒绿点（吃东西回血的读条）
+     叼起 / 抖羽   鸟的：叼住人悬到半空；张翅一抖把羽毛射上天
 
    二、三只精英各加一招（内核在本文件末尾，挂进 20_sim.js 的只有三行）
      灰鬃「跃扑」 leap ：隔着老远盯住你脚下，蹲一下整个跳过来。落点有圈，走开就扑空。
      铁钩「飞钩」 pull ：先在头顶抡两圈，顺着一条线甩出去；被钩中的拉到他跟前晕一下，他紧接着就是一记横钩。侧移能躲。
      晶母「裂地」 row  ：晶刺从它脚下朝你一路冒过去，一个接一个。往旁边跨一步就躲开了。 */
-const AN_NAMES = ['扑咬', '爪击', '啄', '跃扑', '横扫', '抡臂', '砸地', '冲撞', '咆哮', '嗥叫', '喷吐', '顶角', '甩尾', '蓄力', '振翅', '甩羽', '捶胸', '抡钩', '甩钩', '投掷', '晶刺'];
+const AN_NAMES = ['扑咬', '爪击', '啄', '跃扑', '横扫', '抡臂', '砸地', '冲撞', '咆哮', '嗥叫', '喷吐', '顶角', '甩尾', '蓄力', '振翅', '甩羽', '捶胸', '抡钩', '甩钩', '投掷', '晶刺',
+  '獠牙', '吞吸', '坍缩', '旋舞', '唤群', '嗡鸣', '翘尾', '盾冲', '投戈', '戈刺', '扇翅', '腾跃', '潜入', '幻身', '尾扫', '飞扑', '啃食', '叼起', '抖羽'];
 /* 体型：照 28_dy.js 里每只妖物用的画法函数分的（mQuad / mApe / mBird / mSnake / mFish / mTurtle…；凶兽看它长什么样） */
 const AN_BODY = {};
 { const T = {
@@ -1420,6 +1440,35 @@ anSet('jiuying', { atk: '扑咬', 九首横扫: '横扫', 九首连啼: '蓄力'
 anSet('panmu', { atk: '扑咬', 震壳: '砸地', 裂木啸: '蓄力' });                              // 判木（旋龟）：缩进壳里往地上砸；伸长脖子一声劈出去
 anSet('baisuo', { atk: '顶角', 顶撞: '冲撞', 横角: ['横扫', { claw: 2, edge: '#e0b040' }] });   // 白蓑（獓狠）：角顶；低头刨地直线冲；甩头四角横扫
 anSet('zhenyuan', { atk: '扑咬', 涌泉: ['咆哮', { zfx: 'geyser' }], 唤潮: '咆哮' });        // 镇渊（龙龟）：昂头一吼，泉眼冒泡、蹿水柱
+/* 第三个副本「黑水玄宫」三只、第三张地图「幽都山」三只精英、团本「幽都狱」五只（甲配的；涿鹿之野的三只精英在 14_zone4.js 末尾，那个文件排在这后面）。
+   黑水玄宫的招在 m4 里、不在 abil 里：先在 abil 里补一条同名的影子（没有 cd，内核不会去放它、建怪时也不抽随机数），41_anim.js 才认得出事件里的招式名。
+   招式选项里写 W 的：那一招内核里当场就生效、给的圈却要过一会儿才到点——动作照内核出手的那一拍算，不等圈 */
+MOB.gudiao.abil.push({ k: 'm4snatch', n: '掠食', ao: { W: .15 } }, { k: 'm4quill', n: '角羽', ao: { W: .3 } });
+MOB.jiuweihu.abil.push({ k: 'm4mirror', n: '九尾幻身' }, { k: 'm4charm', n: '媚眼', col: ['#d0508a', '#f8c8e0'] });
+MOB.yayu.abil.push({ k: 'm4elixir', n: '不死药' }, { k: 'm4shackle', n: '桎梏' }, { k: 'm4dive', n: '潜渊', sink: MOB.yayu.m4.find(a => a.k === 'dive').sink });      /* xg_sunk（潜在水里的猰貐）跟它共用这一份 abil */
+anSet('gudiao', { atk: '爪击', 角啄: '啄', 掠食: '叼起', 角羽: '抖羽' });                   // 蛊雕：扑上去一爪；角啄是收颈猛啄、扫一道弧；掠食叼人悬到半空；角羽张翅一抖把带角的羽毛射上天
+anSet('jiuweihu', { atk: '扑咬', 狐尾扫: '尾扫', 九尾幻身: '幻身', 媚眼: '蓄力' });          // 九尾狐：扑咬；拧身一转尾弧扫前面；化烟落地狐火绕身；媚眼是粉色的蓄力（能打断）
+anSet('yayu', { atk: '爪击', 龙首噬: '扑咬', 不死药: '嗥叫', 桎梏: '咆哮', 潜渊: '潜入' });   // 猰貐：爪；龙首探出去一口；朝天长嗥唤药；一吼锁人；扎进弱水再破水而出
+anSet('xg_sunk', { atk: '爪击' });                                                          // 潜在水里的猰貐（看不见、不出手）：普攻也写上，免得冒出来那一下没配
+anSet('baishou', { atk: '爪击', 虎爪: '横扫' });                                            // 白首（大鬿雀）：一爪；虎爪是腾起半身双爪横撕（鸟的横扫）；发狂自动是咆哮
+anSet('wulie', { atk: '扑咬', 猛扑: '飞扑', 虎啸: '咆哮' });                                 // 乌鬣（玄虎）：扑咬；伏低扭两下腾空扑过去；昂头一啸
+anSet('fengjun', { atk: '啄', 螫雨: '翘尾', 唤蜂: '唤群', 嗡鸣: '嗡鸣' });                   // 蜂君（骄虫）：往前一蹿螫一下；尾针朝天射毒针；小蜂涌出来；越振越快全身一震
+anSet('t_fei', { atk: '顶角', 疫角: ['横扫', { claw: 0, edge: '#9ab040' }], 疫潮: ['喷吐', { W: .35 }] }); // 蜚：独角一挑；疫角是一整道带青绿边的弧；朝头一个被点的人喷一口疫气（疫气当场就上身，不等驱散后的疫云）
+anSet('t_taowu', { atk: '爪击', 獠牙横扫: '獠牙', 碎骨: '扑咬', 凶顽: '咆哮', 震狱: '砸地' }); // 梼杌：爪；甩头獠牙横扫；对着坦克重重一口；一吼（人人脚下一个圈）；读完人立砸地
+anSet('t_qiongqi', { atk: '爪击', 扑爪: '横扫', 噬义: '咆哮', 风旋: '扇翅', 腾空: '腾跃' });  // 穷奇：爪；扑爪三道爪弧；一吼点两个人；人立张翅一扇起旋风；一扇跳上狱墙
+anSet('t_hundun', { atk: '爪击', 噬心: '喷吐', 坍缩: ['坍缩', { W: .7 }], 乱舞: '旋舞' });     // 浑沌：爪；朝主坦喷一口暗红；鼓起来猛一缩；一拍一转身地舞
+anSet('t_taotie', { atk: '爪击', 横咬: ['横扫', { claw: 2, edge: '#b8392b' }], 吞噬: '吞吸', 吞坦: '扑咬', 饥饿: '咆哮',      // 饕餮：爪；横咬两道牙弧；张嘴吸六秒；扑上去吞坦克；饥饿（41b_anim2.js 按事件认）一吼
+  碎骨: '獠牙', 疫潮: ['喷吐', { W: .35 }], 喷泥: '喷泥', 振翅: '扇翅', 凶顽: '咆哮', 四目: '四目' });      // 第二、三阶段「百凶反刍」：用的是哪只凶兽的本事，就用那只的动作（碎骨借梼杌甩獠牙）
+/* 幽都狱第二步（乙 0.9.7）：鼍、鸓、颙；鸓和颙是鸟身 */
+Object.assign(AN_BODY, { lei2: 'bird', yong: 'bird' });
+anSet('t_tuo', { atk: '扑咬', 鼍吻: ['横扫', { claw: 2, edge: '#c8a060' }], 沉泥: '翻泥', 喷泥: '喷泥', 鼍鼓: ['擂鼓', { W: .5, more: 1 }] });      // 鼍：咬；鼍吻两道牙弧；打滚翻泥；肚子越鼓越大再喷泥；人立敲肚皮（每一下 41b_anim2.js 按事件认）；吃小鼍扑一口
+anSet('t_lei', { atk: '爪击', 赤喙: '啄', 双首齐啄: '双啄', 焚风: '振翅', 振翅: '扇翅' });      // 鸓：爪；赤喙收颈猛啄扫一道弧；两个头一起缩一起啄；焚风是双翅慢慢张开、火越烧越旺再一扇；振翅人立一扇把人扇开
+anSet('t_yong', { atk: '啄', 枭爪: '横扫', 大旱: '咆哮', 四目: '四目', 自号: '嗥叫' });      // 颙：啄；枭爪腾起双爪横撕；泉眼冒出来那一下尖叫一声；四只金眼睁开再一闪；仰头叫自己的名字
+MOB.t_taotie.abil.find(a => a.k === 'phase').an = '咆哮';      // 饕餮换阶段：招式名是一组（百凶反刍、饿疯了），anSet 对不上，直接写；读条 3 秒伏低吸气，到点仰头吼
+for (const m of ['t_tuo', 't_taotie']) { const a = MOB[m].abil.find(a => a.k === 'sludge'); if (a) a.ao = { W: a.t } }      // 喷泥：点了人那一刻起蓄势，到泥浆冲出去（a.t 秒）才出手
+MOB.t_taotie.abil.find(a => a.k === 'plague').col = ['#6f8a3c', '#c9d98a'];
+MOB.t_hundun.abil.find(a => a.k === 'eat').col = ['#6a1830', '#d0607a'];                   // 噬心喷出去的是暗红
+MOB.t_fei.abil.find(a => a.k === 'plague').col = ['#6f8a3c', '#c9d98a'];                   // 疫潮喷出去的是青绿（名字里带「潮」，不写就当成水了）
 /* 任务里提一句新招，免得第一次见不知道怎么躲 */
 for (const Q of QUEST) {
   const add = Q.id === 'q5' ? '它还会隔着老远一跃扑过来，看见地上的圈就闪开。' : Q.id === 'q8' ? '离远了他会甩飞钩把人拉回去，看见地上的红线就往旁边跨一步。' : '';
@@ -1749,17 +1798,28 @@ QUEST.push(
 );
 /* 第五个小副本做好以后（DUNGEON 里有 DG5_KEY），自动加一个「进去打倒最后一个首领」的任务（14_dg5.js 要排在这个文件前面） */
 if (DUNGEON[DG5_KEY]) { const S = DUNGEON[DG5_KEY].stages.filter(s => s.boss).pop(); if (S) QUEST.push({ id: 'z15', zone: 'zhuolu', n: MOB[S.boss].n.split(' · ').pop(), npc: 'cap4', lv: DUNGEON[DG5_KEY].lv, pre: 'z14', obj: { k: 'boss', mob: S.boss, at: 'gate5' }, rew: { xp: 0, gold: 500, slot: 'chest', t: 19 }, s: '断戟门后面就是星骸最后落脚的地方。五个人一起进去，把守着它的东西打倒。', t: '断戟门后面就是星骸最后落脚的地方。五个人一起进去，把守着它的东西打倒，星骸就是咱们的。' }) }
+/* —— 三只精英的攻击动作（甲配的；16_anim.js 排在这个文件前面，所以写在这儿）：戍魁拿戈捅、举盾冲、扔短戈；洪彘咬、人立践踏、低头啃尸骨；啼虎扑一爪、伏身扑撕、学婴儿哭 —— */
+if (typeof anSet === 'function') {
+  anSet('e_shukui', { atk: '戈刺', 盾冲: '盾冲', 投戈: '投戈' });
+  anSet('e_heyu', { atk: '扑咬', 践踏: '砸地', 啖尸: '啃食' });
+  anSet('e_mafu', { atk: '爪击', 扑噬: '横扫', 婴啼: '嗥叫' });
+}
 
 /* ================= 第二个十人团本：天倾墟（40 级，要幽都狱的紫装；帮手「寅」） =================
    水神撞断了撑天的柱子，天往西北倾、地往东南陷。断柱砸下来的地方成了一片废墟：最外头是被柱石压塌的古林（坠柱林），往里是倒灌的逆流深渊（逆流渊），
    再往里是被天火烧焦的高台（焚天台），最里面是断柱的残基——水神还在那儿一头一头地撞。
    跟幽都狱一样用乙的大地图（21_raidmap.js、36_raidmap.js）：RAID_MAP.tianqing 一张图四个区域，绕着断柱的残基转一圈往里走（坠柱林 → 逆流渊 → 焚天台 → 断柱残基）。
-   这一步先做前两个区域的四个首领（后两个区域的地已经铺好、门关着，第二步再放首领和小怪）。机制在 23_mech7.js「首领的机制（七）」：
+   第一步做了前两个区域的四个首领，第二步做后两个区域的四个首领（一共八个）。机制在 23_mech7.js「首领的机制（七）」：
    一号 犀渠：抵角（它盯着离它最远的那个人，到点冲过去——副坦跑到最远处去接，别人别比他远、别站在中间）、撼林（场边的大树朝里倒——看倒影躲开）；
    二号 鲲鹏：坠海（七成、四成血各塌一块场地，塌了的是海、站不上去）、比翼 / 分飞（两个人被羽线连住：金线要靠在一起，青线要分开跑——场地越塌越难分开）；
    三号 相柳：九首（身边长着几个头，头越多它越难打、齐啸越疼——先砍头）、封颈（砍掉的头留一截断颈，有人站上去封住；不封过一会儿长出两个）、九首齐啸（全团掉血，按头数算）；
    四号 沉渊三祝（议会战，三个人形首领一起打）：同源（三个祝靠在一起互相护着、回血——两个坦克把两个祝拉开，第三个站在石台上不动）、承咒（死了一个，剩下的接过它的咒、更凶——击杀顺序有讲究），
         沉祝的沉锁（两个人锁在一起，要靠拢）、腥祝的腥雨（几道腥雨从场边扫进来，躲开）、潮祝的逆潮（一股水冲向最远的人，副坦去接）——前面学过的三样，这里叠在一起。
+   五号 祝融：炎吐熔核（地上冒出熔核，到点就炸——只有祝融的火能把它烧掉：坦克把它的脸转向熔核）、焚心（几个人身上烧起来，越烧越疼——治疗把他们奶回八成以上才灭）；
+   六号 叛将（人形）：铁甲（披上铁甲只挨一成——去场边的弩车站一会儿，一箭射穿，晕住、破绽）、斩将（把一个人拉进圈里单挑十秒，圈外的人进不去；它的亲卫这时冲出来——坦克接住）；
+   七号 蚩尤：五兵（矛、斧、钺三种兵器轮着用：矛刺穿坦克身后一条线、斧子劈前面大半圈、钺斩血最少的人——各有各的站法）、大雾（满场大雾，只有指南车那一圈亮的地方不掉血——跟着车走，坦克把它也带进来）；
+   八号 共工（最后一战，三个阶段，前面学过的都要用上）：触柱（场里四根残柱，它低头冲一根——副坦挡在柱子前面接住；没接住柱子断了，天往西北倾一截）、
+        天倾（断的柱子越多地越斜，所有人往西北滑，西北边是倒灌的洪水——往上坡走）；七成血起加上水锁（羽线）和天裂（躲倒下的柱影）；四成血起再塌一块场地（坠海）、洪荒（全团掉血越来越疼）。
    难度：要幽都狱的紫装。团本里电脑队友的装备跟你一个档次（gearIl：按你身上看得见的六件的平均装等，比 43 高一点强一截、低一点弱一截），
    所以一身蓝装进来，十个人都是蓝装的强度，过不去；换上幽都狱的紫装，全队跟着强一截。进门要打倒过幽都狱最后一个首领，或者平均装等到 45。
    数值照旧写的是 10 级时的数，按 lvK(40) 缩放；小怪再乘地图的 hpK / dmgK。随机数、三角函数的规矩照旧（只在 23_mech7.js 的内核里取）。 */
@@ -1806,12 +1866,52 @@ MOB.tq_xing = { n: '腥祝 · 沮', boss: 1, art: ['human', 'tq_xing', 1.6], hp:
 MOB.tq_chao = { n: '潮祝 · 涣', boss: 1, art: ['human', 'tq_chao', 1.6], hp: 225000, dmg: 0, iv: 2, spd: 0, r: 22, ranged: 900, noauto: 1,
   abil: [{ k: 'cast', n: '潮咒', eff: 'bolt', cast: 2.2, dmg: 620, cd: 5, first: 2 }],
   m7: [{ k: 'gore', n: '逆潮', still: 1, cd: 24, first: 7, warn: 3, w: 80, hit: .95, tank: .38, path: .28 }] };         // 站在石台上不动：一股逆流冲向离它最远的人——副坦当最远的那个
+// —— 三区「焚天台」的小怪 ——
+MOB.tq_yiji = { n: '燎原㺔即', art: ['dy', 'yiji', 1.6, 'saturate(1.4) hue-rotate(-12deg)'], hp: 3600, dmg: 165, iv: 1.6, spd: 145, r: 15, aggro: 160,
+  m7: [{ k: 'kindle', n: '引火', cd: 16, first: 6, cnt: 1, hit: .15, base: .012, grow: .004, clear: .8, min: 2, max: 12, boom: .15 }] };      // 狐身鸟嘴、见了它就起火：给人身上点一把火，奶满了才灭（祝融「焚心」的小样）
+MOB.tq_panzu = { n: '叛卒', art: ['human', 'tq_panzu', 1.15], hp: 4200, dmg: 190, iv: 1.6, spd: 135, r: 14, aggro: 160, abil: [{ k: 'cone', n: '横刀', range: 130, half: .8, wind: 1.2, dmg: 380, cd: 9, first: 4 }] };      // 跟着叛将反了的兵
+MOB.tq_panshe = { n: '叛军弩手', art: ['human', 'tq_panshe', 1.1], hp: 2600, dmg: 120, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 360, proj: 'arrow' };
+MOB.tq_qinwei = { n: '叛将亲卫', art: ['human', 'tq_qinwei', 1.25], hp: 5200, dmg: 230, iv: 1.7, spd: 140, r: 15, aggro: 200 };      // 斩将的时候冲出来的亲卫
+// —— 四区「断柱残基」的小怪：蚩尤的兵、倒灌的水精 ——
+MOB.tq_tongtou = { n: '铜头兵', art: ['human', 'tq_tongtou', 1.2], hp: 5400, dmg: 200, iv: 1.8, spd: 125, r: 16, aggro: 150,
+  abil: [{ k: 'line', n: '长矛', wind: 1.1, len: 300, w: 48, dmg: 420, cd: 8, first: 3 }] };      // 铜头铁额的兵：一矛刺穿一条线（蚩尤「矛」的小样）
+MOB.tq_fuyue = { n: '执钺兵', art: ['human', 'tq_fuyue', 1.2], hp: 5000, dmg: 210, iv: 2, spd: 125, r: 16, aggro: 150,
+  abil: [{ k: 'cone', n: '大钺', range: 170, half: 1.4, wind: 1.3, dmg: 460, cd: 9, first: 4 }] };      // 抡大钺劈前面大半圈（蚩尤「斧」的小样）
+MOB.tq_shuijing = { n: '倒灌水精', art: ['dy', 'xixi', 2, 'hue-rotate(160deg) saturate(.7) brightness(1.2)'], hp: 3400, dmg: 70, iv: 2, spd: 125, r: 15, aggro: 190, ranged: 330, noauto: 1, prio: 2,
+  abil: [{ k: 'cast', n: '回流', eff: 'heal', cast: 2.4, pct: .25, cd: 8, first: 3, intr: 1 }, { k: 'cast', n: '水箭', eff: 'bolt', cast: 2, dmg: 420, cd: 5, first: 1.5, intr: 1 }] };      // 共工的水：给同伴回血，打断、先杀
+// —— 五号：祝融（焚天台上的火神，被共工的洪水逼急了） ——
+MOB.tq_zhurong = { n: '赤帝 · 祝融', boss: 1, raid: 1, art: ['dyb', 'zhurong', 1.35], hp: 640000, dmg: 900, iv: 1.9, spd: 100, r: 42, enrage: 280,
+  abil: [{ k: 'cone', n: '火鞭', range: 190, half: .8, wind: 1.2, dmg: 1250, cd: 10, first: 6 }],
+  m7: [{ k: 'pyre', n: '熔核', cd: 26, first: 10, cnt: 2, t: 20, r: 40, pct: .35, enr: .12 },                                // 地上冒出两个熔核，20 秒后炸：全团掉三成五，祝融多凶一成二
+    { k: 'breath', n: '炎吐', cd: 6, first: 4, warn: 1.1, range: 300, half: .5, dmg: 1350 },                                  // 冲着拉它的坦克喷一口火（正面一长条）：熔核在火里就烧没了——坦克把它的脸转向熔核
+    { k: 'kindle', n: '焚心', cd: 26, first: 15, cnt: 3, hit: .3, base: .02, grow: .006, clear: .8, min: 3, max: 16, boom: .25 }] };     // 点三个人（不点坦克）身上起火：先烧掉三成，之后每秒掉 2%、越来越疼；治疗把他们奶回八成以上才灭（至少烧 3 秒），16 秒还没灭就炸
+// —— 六号：叛将（人形）：天柱倒了，镇守焚天台的将军反了，投了共工 ——
+MOB.tq_ge = { n: '烬甲 · 叔戈', boss: 1, raid: 1, art: ['human', 'tq_ge', 1.7], hp: 600000, dmg: 920, iv: 1.8, spd: 110, r: 24, enrage: 290,
+  abil: [{ k: 'cone', n: '断戟', range: 180, half: .85, wind: 1.2, dmg: 1250, cd: 10, first: 6 }],
+  m7: [{ k: 'armor', n: '铁甲', cd: 38, first: 14, t: 20, dr: .1, load: 2.5, stun: 5, vuln: 1.3, vt: 8, enr: .15, balls: [[-.78, .4], [.78, .4]] },      // 披上铁甲 20 秒只挨一成：场边两架弩车，站上去 2.5 秒射一箭——铁甲碎了，晕 5 秒、8 秒里多挨三成。没射穿它更凶一成五
+    { k: 'duel', n: '斩将', cd: 44, first: 26, t: 10, r: 115, dk: .5, win: 1.25, guards: ['tq_qinwei', 2] }] };                 // 把一个人（不点坦克）拉进圈里单挑 10 秒：圈外的人进不去，它这时伤害减半；两个亲卫冲出来——坦克接住。圈里的人死了它更凶两成五
+// —— 七号：蚩尤（兵主） ——
+MOB.tq_chiyou = { n: '兵主 · 蚩尤', boss: 1, raid: 1, art: ['dyb', 'chiyou', 1.5], hp: 680000, dmg: 900, iv: 1.9, spd: 105, r: 40, enrage: 282,
+  m7: [{ k: 'stance', t: 22, list: ['spear', 'axe', 'yue'], spear: { iv: 3.2, len: 460, w: 56, warn: 1, dmg: 1500 }, axe: { iv: 3.6, r: 220, half: 1.45, warn: 1.1, dmg: 1450 }, yue: { iv: 6, r: 520, pct: .42 } },      // 五兵：矛（刺穿坦克身后一条线）、斧（劈前面大半圈）、钺（斩血最少的那个人四成二），22 秒换一种
+    { k: 'fog', n: '大雾', cd: 55, first: 28, t: 18, r: 150, spd: 60, pct: .06 }] };                                         // 满场大雾 18 秒：指南车绕着场子走，只有车边 150 码亮——在亮光外每秒掉 6%
+// —— 八号：共工（最后一战）：phase 写三个阶段，ph 写一招在哪几个阶段用 ——
+MOB.tq_gonggong = { n: '怒触 · 共工', boss: 1, raid: 1, art: ['dyb', 'gonggong', 1.75], hp: 760000, dmg: 960, iv: 1.9, spd: 100, r: 46, enrage: 420,
+  abil: [{ k: 'cone', n: '怒首', range: 210, half: .85, wind: 1.3, dmg: 1350, cd: 11, first: 6 }],
+  m7: [{ k: 'phase', at: [.7, .4], n: ['怒潮', '天倾'], cast: 3, pct: .12 },                                               // 七成、四成血：仰天长啸 3 秒（全团掉一成二），换下一阶段
+    { k: 'ram', n: '触柱', cd: 24, first: 12, warn: 3.6, w: 90, dmg: 1600, tank: .5, tilt: 22, pillars: [[-.55, -.55], [.55, -.55], [.55, .55], [-.55, .55]] },      // 低头冲一根残柱：副坦站到柱子前面接住（挨五成）；没接住柱子断了，天往西北倾一截
+    { k: 'tilt', dir: -2.36, water: 100, pct: .08 },                                                                       // 天倾：断一根柱子，所有人每秒往西北滑 22 码；西北边 100 码是洪水，每秒掉 8%
+    { k: 'tether', n: '水锁', ph: [2, 3], cd: 26, first: 6, t: 6.5, near: 90, far: 320, pct: .5, stun: 1.5, pairs: 1, more: .3 },      // 二阶段起：鲲鹏的羽缚换成水链
+    { k: 'lanes', n: '天裂', ph: [2, 3], cd: 22, first: 12, warn: 2.4, cnt: 5, w: 70, dmg: 1400, stun: .8 },                    // 二阶段起：天裂开，断柱的影子砸下来（犀渠的撼林）
+    { k: 'collapse', n: '倾覆', at: [.3], warn: 5, r0: 110, pct: .7, stun: 2 },                                             // 三成血：再塌一块进洪水（鲲鹏的坠海）
+    { k: 'ramp', n: '洪荒', ph: [3], iv: 5, pct: .02, grow: .004 }] };                                                     // 三阶段：每 5 秒全团掉血，一次比一次疼（2%、2.4%、2.8%……）
 /* 副本。gearIl：团本里电脑队友的装备按你的平均装等算（43 = 一身满级蓝装，跟原来的电脑一样强）；need：进门的条件（打倒过哪个首领，或者平均装等到多少） */
 DUNGEON.tianqing = { n: '天倾墟', lv: 40, min: 40, size: 10, raid: 1, map: 'tianqing', m7: 1, gearIl: 43, need: { dg: 'youdu', il: 45 }, stages: [
   { n: '坠柱林', boss: 'tq_xiqu', mobs: [['tq_xiqu']] }, { n: '坠柱林', boss: 'tq_kunpeng', mobs: [['tq_kunpeng']] },
-  { n: '逆流渊', boss: 'tq_xiangliu', mobs: [['tq_xiangliu']] }, { n: '逆流渊', boss: 'tq_chen', bn: '沉渊三祝', mobs: [['tq_chen']] }] };
+  { n: '逆流渊', boss: 'tq_xiangliu', mobs: [['tq_xiangliu']] }, { n: '逆流渊', boss: 'tq_chen', bn: '沉渊三祝', mobs: [['tq_chen']] },
+  { n: '焚天台', boss: 'tq_zhurong', mobs: [['tq_zhurong']] }, { n: '焚天台', boss: 'tq_ge', mobs: [['tq_ge']] },
+  { n: '断柱残基', boss: 'tq_chiyou', mobs: [['tq_chiyou']] }, { n: '断柱残基', boss: 'tq_gonggong', mobs: [['tq_gonggong']] }] };
 /* 大地图：绕着断柱的残基转一圈往里走。坠柱林（南边一长条，入口在东南角）→ 逆流渊（西边一长条，往北走）→ 焚天台（北边一长条，往东走）→ 断柱残基（正中，从东北角的门进去）。
-   残基跟坠柱林、逆流渊之间是没有门的墙——一进来隔着墙就看得见正中那根断柱。第二步再往焚天台、断柱残基放首领和小怪（现在门关着）。 */
+   残基跟坠柱林、逆流渊之间是没有门的墙——一进来隔着墙就看得见正中那根断柱。 */
 RAID_MAP.tianqing = { w: 4400, h: 4000, entry: [1750, 1760], hpK: 5, dmgK: 1.7,
   regions: [
     { id: 1, n: '坠柱林', scene: 'gumu', x0: -2200, x1: 2200, y0: 800, y1: 2000, cp: [1750, 1580] },
@@ -1822,7 +1922,9 @@ RAID_MAP.tianqing = { w: 4400, h: 4000, entry: [1750, 1760], hpK: 5, dmgK: 1.7,
     { a: 'v', at: -800, from: -800, to: 800 }, { a: 'v', at: -800, from: -2000, to: -800, gate: { c: -1500, w: 300, r: 2 } },
     { a: 'h', at: -800, from: -800, to: 2200, gate: { c: 1700, w: 300, r: 3 } }],
   arenas: [{ boss: 'tq_xiqu', reg: 1, x: 250, y: 1400, r: 430, o: 3 }, { boss: 'tq_kunpeng', reg: 1, x: -1480, y: 1390, r: 470, o: 6 },
-    { boss: 'tq_xiangliu', reg: 2, x: -1500, y: -330, r: 460, o: 9 }, { boss: 'tq_chen', reg: 2, x: -1500, y: -1540, r: 430, o: 11 }],
+    { boss: 'tq_xiangliu', reg: 2, x: -1500, y: -330, r: 460, o: 9 }, { boss: 'tq_chen', reg: 2, x: -1500, y: -1540, r: 430, o: 11 },
+    { boss: 'tq_zhurong', reg: 3, x: 120, y: -1400, r: 450, o: 14 }, { boss: 'tq_ge', reg: 3, x: 1380, y: -1400, r: 450, o: 17 },
+    { boss: 'tq_chiyou', reg: 4, x: 1420, y: 120, r: 470, o: 20 }, { boss: 'tq_gonggong', reg: 4, x: 50, y: 0, r: 600, o: 23 }],
   packs: [
     { reg: 1, o: 1, at: [1250, 1420], mobs: [['tq_bingfeng', -60, 0], ['tq_bingfeng', 60, 0], ['tq_jufu', 0, -60]] },                 // 站桩：两头并封（冲最远的人——副坦去接）、一只举父（扔断木——躲影子）
     { reg: 1, o: 2, pat: [[880, 1050], [880, 1800]], mobs: [['tq_jufu', -40, 0], ['tq_jufu', 40, 0]] },                                  // 巡逻：两只举父
@@ -1830,13 +1932,20 @@ RAID_MAP.tianqing = { w: 4400, h: 4000, entry: [1750, 1760], hpK: 5, dmgK: 1.7,
     { reg: 1, o: 5, pat: [[-860, 1050], [-860, 1800]], mobs: [['tq_manman', -40, 0], ['tq_manman', 40, 0], ['tq_min', 0, 50]] },        // 巡逻：两只蛮蛮（连羽线——金线靠拢、青线分开）
     { reg: 2, o: 7, at: [-1500, 400], mobs: [['tq_hui', -70, 0], ['tq_hui', 70, 0], ['tq_hui', 0, -60]] },                            // 三条化蛇：打死了踩它的蜕
     { reg: 2, o: 8, pat: [[-1950, 230], [-1050, 230]], mobs: [['tq_xixi', -45, 0], ['tq_xixi', 45, 0]] },                              // 巡逻：两条鳛鳛（游在一起互相护着）
-    { reg: 2, o: 10, at: [-1500, -960], mobs: [['tq_cong', -80, 0], ['tq_cong', 80, 0], ['tq_cong', 0, -50], ['tq_xixi', 0, 60]] }],    // 三祝门口：三个祝从（死一个剩下的更凶）
-  route: [[1750, 1740], [1500, 1550], [1250, 1500], [880, 1430], [250, 1400], [-420, 1500], [-860, 1430], [-1480, 1390], [-1500, 950], [-1500, 520], [-1500, 230], [-1500, -330], [-1500, -960], [-1500, -1540]] };
+    { reg: 2, o: 10, at: [-1500, -960], mobs: [['tq_cong', -80, 0], ['tq_cong', 80, 0], ['tq_cong', 0, -50], ['tq_xixi', 0, 60]] },
+    { reg: 3, o: 12, at: [-520, -1420], mobs: [['tq_yiji', -60, 0], ['tq_yiji', 60, 0], ['tq_panzu', 0, -60]] },                     // 焚天台门口：两只㺔即（往人身上点火——奶满才灭）
+    { reg: 3, o: 15, at: [750, -1200], mobs: [['tq_panzu', -60, 0], ['tq_panzu', 60, 0], ['tq_panshe', -40, -70], ['tq_panshe', 40, -70]] },      // 叛将门口：叛卒和弩手
+    { reg: 3, o: 16, at: [760, -1700], mobs: [['tq_yiji', -50, 0], ['tq_yiji', 50, 0]] },
+    { reg: 4, o: 18, at: [1700, -480], mobs: [['tq_tongtou', -60, 0], ['tq_tongtou', 60, 0], ['tq_shuijing', 0, -60]] },              // 进残基：铜头兵（一矛一条线）、水精（回血，打断）
+    { reg: 4, o: 19, pat: [[1050, -560], [2000, -560]], mobs: [['tq_fuyue', -40, 0], ['tq_fuyue', 40, 0]] },                            // 巡逻：执钺兵（劈前面大半圈）
+    { reg: 4, o: 21, at: [800, -480], mobs: [['tq_tongtou', -60, 0], ['tq_fuyue', 60, 0], ['tq_shuijing', 0, -60]] },                   // 共工门口
+    { reg: 4, o: 22, at: [820, 560], mobs: [['tq_shuijing', -50, 0], ['tq_shuijing', 50, 0], ['tq_fuyue', 0, 60]] }],    // 三祝门口：三个祝从（死一个剩下的更凶）
+  route: [[1750, 1740], [1500, 1550], [1250, 1500], [880, 1430], [250, 1400], [-420, 1500], [-860, 1430], [-1480, 1390], [-1500, 950], [-1500, 520], [-1500, 230], [-1500, -330], [-1500, -960], [-1500, -1540], [-1000, -1500], [-520, -1420], [120, -1400], [750, -1200], [1380, -1400], [1700, -1000], [1700, -480], [1420, 120], [820, -300], [50, 0]] };
 DG_LIST.push('tianqing');
 DG_LIST.sort((a, b) => (DUNGEON[a].raid ? 1 : 0) - (DUNGEON[b].raid ? 1 : 0) || DUNGEON[a].lv - DUNGEON[b].lv);      /* 同小副本那句：按等级排、团本放最后（幽都狱在前、天倾墟在后：sort 是稳定的） */
-RAID_BOSS.push('tq_xiqu', 'tq_kunpeng', 'tq_xiangliu', 'tq_chen');
+RAID_BOSS.push('tq_xiqu', 'tq_kunpeng', 'tq_xiangliu', 'tq_chen', 'tq_zhurong', 'tq_ge', 'tq_chiyou', 'tq_gonggong');
 // —— 掉落：紫装（q 3），每个首领三件，装等 50–51（比幽都狱高一档，武器再高一点）。d 是这件长什么样，给卯画上身和图标；RAID_THEME 是每个首领的主题色和标志物 ——
-//   部位：犀渠 脚、槌盾、戒指｜鲲鹏 腿、弓、饰品｜相柳 头、法杖、戒指｜三祝 手、匕首、饰品——布皮板每个部位各一件
+//   部位：犀渠 脚、槌盾、戒指｜鲲鹏 腿、弓、饰品｜相柳 头、法杖、戒指｜三祝 手、匕首、饰品｜祝融 手、法杖、饰品｜叛将 脚、剑盾、戒指｜蚩尤 头、槌盾、匕首、弓（兵主掉兵器）｜共工 胸、饰品、戒指（多掉一件）——布皮板每个部位各一件
 Object.assign(DROP3, {
   tq_xiqu: [{ id: 'q1_feet', n: '撼林布履', slot: 'feet', at: 'cloth', d: '青黑厚布履，鞋头一枚弯弯的骨白犀角往上翘，鞋帮绣一圈碎裂的古木年轮，裂纹里透一线暗金，走一步脚边飘起两片枯叶。' },
     { id: 'q1_feet2', n: '渠蹄皮靴', slot: 'feet', at: 'leather', d: '青黑犀皮高靴，靴底做成分趾的牛蹄，踝上缠三道骨白皮绳，绳头各坠一截磨亮的断角，靴筒外侧压着年轮纹。' },
@@ -1859,9 +1968,34 @@ Object.assign(DROP3, {
     { id: 'q4_dagger', n: '逆潮双刺', slot: 'weapon', wt: 'dagger', il: 52, d: '一对波浪形的潮银长刺，刃上一道道潮纹往回卷，像倒流的水，柄尾各坠一枚墨蓝小铃，一挥就响。' },
     { id: 'q4_trk', n: '三祝铃', slot: 'trinket', crit: 5, d: '三枚串在一起的墨蓝铜铃，铃舌是苍白的鱼骨，铃身刻潮纹；不摇也会自己轻轻地响。' }],
 });
+Object.assign(DROP3, {
+  tq_zhurong: [{ id: 'q5_hands', n: '回禄缠手', slot: 'hands', at: 'cloth', d: '焦黑的长绢缠到肘弯，绢上一道道熔岩橙的裂纹在发亮，指尖各挑一簇赤金小火苗，抬手时火苗拖出一道光尾。' },
+    { id: 'q5_hands2', n: '炎鬃护手', slot: 'hands', at: 'leather', d: '赤金兽皮护手，手背竖一排火焰形的鬃毛，鬃尖熔岩橙，腕口一圈烧焦的黑边，掌心烙着烈日纹。' },
+    { id: 'q5_hands3', n: '熔铸火拳', slot: 'hands', at: 'plate', d: '赤金重拳套，指节铸成四颗熔岩核，核里橙光一明一暗；手背是一轮烈日纹，日芒尖上冒着细细的火。' },
+    { id: 'q5_staff', n: '赤帝之杖', slot: 'weapon', wt: 'staff', il: 53, d: '杖头是一团盘成龙形的火焰，龙口衔一颗熔岩橙的火核，杖身焦黑、一道道裂纹里透着赤金的光，杖尾燃着一簇不灭的火。' },
+    { id: 'q5_trk', n: '不熄火种', slot: 'trinket', crit: 5, d: '一块焦黑的熔岩石，裂缝里一颗赤金火种一直在跳，捧在手里像捧着一小团太阳。' }],
+  tq_ge: [{ id: 'q6_feet', n: '烬行布履', slot: 'feet', at: 'cloth', d: '灰白麻布履，鞋面缝满乌铁小甲片，甲片缝里压着一线烬红的余火，鞋跟拖一截烧焦的旗穗。' },
+    { id: 'q6_feet2', n: '叛营皮靴', slot: 'feet', at: 'leather', d: '乌黑皮靴，靴筒绑着一截断戟的戟刃当护胫，刃口烬红，靴底踩着一圈烧焦的军旗纹。' },
+    { id: 'q6_feet3', n: '烬甲战靴', slot: 'feet', at: 'plate', d: '乌铁重靴，甲片一层层叠到膝下，每片边上透出烬红的光，像甲缝里的火还没灭；膝甲是一枚破军的虎头。' },
+    { id: 'q6_sword', n: '断戟改剑', slot: 'weapon', wt: 'sword', il: 53, d: '一截断戟磨成的阔剑，剑身留着戟的月牙刃，刃口烬红；配一面乌铁盾，盾面是一面烧焦的军旗，旗上的字被火烧去一半。' },
+    { id: 'q6_ring', n: '叛将虎符', slot: 'ring', d: '半枚乌铁虎符做的戒指，断口烧得发红，背面刻着被划掉的番号。' }],
+  tq_chiyou: [{ id: 'q7_head', n: '兵主迷雾冠', slot: 'head', at: 'cloth', d: '青铜额箍上立一对短短的牛角，额前垂下一层血红的雾纱，纱上绣着五兵纹，戴上整张脸都隐在雾里，只露一双眼。' },
+    { id: 'q7_head2', n: '铜头盔', slot: 'head', at: 'leather', d: '乌金皮盔外面包一层青铜，额头铸成一块方正的「铜头」，两侧一对弯牛角，角根缠血红的皮绳。' },
+    { id: 'q7_head3', n: '铁额兽盔', slot: 'head', at: 'plate', d: '整块青铜铸的兽面重盔，铜头铁额、一对巨大的牛角往后弯，面甲口缝里透血红的光，盔顶插五片小兵刃当冠。' },
+    { id: 'q7_mace', n: '兵主铜槌', slot: 'weapon', wt: 'mace', il: 54, d: '槌头是一颗青铜铸的牛首，两角往前挺，眼里嵌血红的珠子；配一面乌金盾，盾心五兵交叉——戈矛戟斧钺。' },
+    { id: 'q7_dagger', n: '五兵短刃', slot: 'weapon', wt: 'dagger', il: 54, d: '一对青铜短刃，一把刃形是矛头、一把是钺口，柄上缠血红的绳，挥起来刃上冒一缕青雾。' },
+    { id: 'q7_bow', n: '涿野铜弓', slot: 'weapon', wt: 'bow', il: 54, d: '青铜铸的弓臂两头各一只牛角，弓背刻五兵纹，弓弦是血红的筋，拉满时弦上起一层薄雾。' }],
+  tq_gonggong: [{ id: 'q8_chest', n: '怒触水袍', slot: 'chest', at: 'cloth', d: '深渊青的长袍，下摆是一层层翻卷的浪白，从下往上像洪水倒灌；胸前一根断裂的赭石天柱纹，袖口拖着蛇尾一样的长带。' },
+    { id: 'q8_chest2', n: '共工鳞甲', slot: 'chest', at: 'leather', d: '深青蛇鳞皮甲，肩上盘一条赤发蛇尾，胸口一圈浪白的漩涡，漩涡正中一截赭石断柱斜插着——天往西北倾。' },
+    { id: 'q8_chest3', n: '不周断柱甲', slot: 'chest', at: 'plate', d: '深渊青重甲，整片胸甲铸成一根折断的赭石天柱，断口迸出浪白的水；两肩是两只撞柱的蛇首，背后垂一道洪水一样的披风。' },
+    { id: 'q8_trk', n: '天倾之石', slot: 'trinket', crit: 5, d: '一块斜着裂开的赭石，一半是天、一半是水，握在手里往一边坠，像整个人往西北滑。' },
+    { id: 'q8_ring', n: '洪荒水戒', slot: 'ring', d: '深渊青的戒圈里封着一小团会动的洪水，浪尖一点白，转一转就听见涛声。' }],
+});
 Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角、牛蹄、被踏碎的古木年轮'], tq_kunpeng: ['深海蓝、云白、霜银', '鱼鳞一层层化成羽毛、垂天之翼、小旋风'],
-  tq_xiangliu: ['墨黑、毒绿、腥红', '九个蛇首、蛇颈、毒涎、封住断颈的封土'], tq_chen: ['墨蓝、苍白、潮银', '三枚祝铃、竖瞳、往回卷的潮纹、锁链'] });
-{ const IL = { tq_xiqu: 50, tq_kunpeng: 50, tq_xiangliu: 51, tq_chen: 51 }; for (const b in IL) { DROP[b] = DROP3[b]; DROP_N[b] = 3; for (const o of DROP3[b]) addItem(Object.assign({ q: 3, il: IL[b], from: b }, o)) } }
+  tq_xiangliu: ['墨黑、毒绿、腥红', '九个蛇首、蛇颈、毒涎、封住断颈的封土'], tq_chen: ['墨蓝、苍白、潮银', '三枚祝铃、竖瞳、往回卷的潮纹、锁链'],
+  tq_zhurong: ['赤金、焦黑、熔岩橙', '火焰鬃、烈日纹、熔岩裂纹、火种'], tq_ge: ['乌铁、烬红、灰白', '断戟、烧焦的军旗、甲片缝里的余火、虎符'],
+  tq_chiyou: ['青铜、血红、乌金', '铜头铁额、牛角、五兵（戈矛戟斧钺）、血红的雾'], tq_gonggong: ['深渊青、浪白、赭石', '折断的天柱、蛇尾、倒灌的洪水、往西北斜'] });
+{ const IL = { tq_xiqu: 50, tq_kunpeng: 50, tq_xiangliu: 51, tq_chen: 51, tq_zhurong: 52, tq_ge: 52, tq_chiyou: 53, tq_gonggong: 53 }; for (const b in IL) { DROP[b] = DROP3[b]; DROP_N[b] = b === 'tq_gonggong' ? 4 : 3; for (const o of DROP3[b]) addItem(Object.assign({ q: 3, il: IL[b], from: b }, o)) } }
 
 /* ================= 战斗内核：固定节拍，不碰画面，不碰存档 =================
    一秒 30 拍。同一个种子、同样的操作，算出来的结果一位不差（随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2）。
@@ -5792,13 +5926,21 @@ function bgDone(ch, G, quit) {
      九首 heads    ：相柳身边长着几个头（单独的怪）；头越多它挨的伤害越少、齐啸越疼。砍掉一个头留一截断颈：有人站上去封住，不封过一会儿长出两个
      九首齐啸 chorus：读条，全团掉「头数 × 几成」的血
      议会 council  ：沉渊三祝——另两个祝开打时跟着上；两个祝靠得近就「同源」（减伤、回血）；死了一个，它的咒交给一个接班的、剩下的更凶（承咒）；沉祝先倒了就沉进水里等另两个
-     小怪的小样    ：gore / lanes / tether 照用（数小一点）；regrow（死了留一张蜕，没人踩就再爬出来）、bond（两只游在一起互相护着、回血）、inherit（死一个剩下的更凶）
+     熔核 pyre + 炎吐 breath（祝融）：地上冒熔核，到点炸全团；只有它冲着坦克喷的火能烧掉熔核——坦克把它的脸转向熔核
+     焚心 kindle   ：几个人身上起火，越烧越疼；治疗把他们奶到九成五以上才灭，拖太久就炸（治疗检查）
+     铁甲 armor + 弩车（叛将）：披上铁甲只挨一成；场边的弩车站上去一会儿射一箭——铁甲碎、晕住、露破绽（开机关）
+     斩将 duel     ：把一个人拉进圈里单挑，圈外的人进不去，亲卫冲出来（坦克接）；圈里的人死了它更凶
+     五兵 stance   ：蚩尤矛、斧、钺轮着用——矛刺穿坦克身后一条线、斧劈前面大半圈、钺斩血最少的人
+     大雾 fog      ：满场大雾，只有指南车那一圈亮的地方不掉血；车绕着场子走，大家跟着走（坦克把首领也带进来）
+     触柱 ram + 天倾 tilt（共工）：它冲一根残柱，副坦挡在柱前接住；柱子断了天往西北倾一截——所有人往西北滑，西北边是洪水
+     phase / ramp  ：共工三个阶段（七成、四成血仰天长啸换阶段，ph 写一招在哪几个阶段用）；三阶段洪荒——全团掉血一次比一次疼
+     小怪的小样    ：gore / lanes / tether / kindle 照用（数小一点）；regrow（死了留一张蜕，没人踩就再爬出来）、bond（两只游在一起互相护着、回血）、inherit（死一个剩下的更凶）
    挂进旧流程的都是单独一行：mechTick 开头（mech7Tick）、mechDuty（mech7Duty）、botAI 挑目标（mech7Target）、mobReset（mech7Reset）、kill（mech7Down）、dealDmg（m7k：相柳的头护着身子、同源减伤），
    都先看 G.m7 / tg.m7k，别的副本碰都不碰。
    团本里电脑队友的装备跟玩家一个档次（m7Gear：按玩家身上看得见的六件的平均装等放大、缩小电脑的强度和血量），这样「要幽都狱的紫装」对整队都算数。
    内核的规矩照旧：随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2；别的副本 G.m7 是 null，这里一个随机数都不取。 */
 const m7K = e => e.kind === 'boss' ? e.dmgK : 1;      // 机制伤害跟着首领的狂暴、承咒涨；小怪的不乘地图的 dmgK（不然小样也秒人）
-const m7Big = M => !!(M.gore || M.chorus || M.sink);
+const m7Big = M => !!(M.gore || M.chorus || M.sink || M.ram || M.roar);
 /* —— 玩家的装等：身上看得见的六件（头、胸、手、腿、脚、武器）的平均，空着的算 0 —— */
 function m7Il(G) { const eq = G.player && G.player.gear && G.player.gear.eq; if (!eq) return G.dg.gearIl; let s = 0; for (const k of ['weapon', 'head', 'chest', 'hands', 'legs', 'feet']) { const it = ITEM[eq[k]]; if (it) s += it.il } return s / 6 }
 /* —— 电脑队友跟着玩家的装备档次：比 gearIl 每高一点强度多 3.9%、血量多 2.3%（一身幽都狱紫装比一身蓝装大约就差这么多）；中途换进来的人也补上 —— */
@@ -5807,7 +5949,7 @@ function m7Gear(G) {
   for (const u of G.party) if (u !== G.player && u.m7g !== u.pow) { u.pow *= kp; const f = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.hpMax = Math.round(u.hpMax * kh); u.hp = Math.round(u.hpMax * f); u.m7g = u.pow }
 }
 function m7Init(G) {
-  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], il: m7Il(G) };
+  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], cores: [], breath: [], balls: [], duel: null, fog: null, pillars: [], ram: null, roar: null, tilt: 0, tiltS: 0, il: m7Il(G) };
   ev(G, { k: 'm7gear', il: Math.round(M.il) });      // 进门告诉玩家：队友的装备跟着你
   m7Scan(G);
   for (const e of M.us) { const c = e.def.m7.find(a => a.k === 'council'); if (c && e.alive) m7Sibs(G, e, c) }      // 沉渊三祝：另两个祝先站到场地里
@@ -5826,9 +5968,14 @@ const m7Live = u => u && u.alive && !u.m7down;
 function mech7Reset(G, e) {      // 脱战（多半是团灭）：机制全清，招从头倒数；三祝换一套新的、相柳的头缩回去
   const M = G.m7; if (!M) return;
   if (e.m7main || (e.sumBy && e.def === MOB.tq_shou)) { e.m7dd = 1; return }      // 跟班先别管：沉祝、相柳那边一起换
+  if (!e.def.m7) return;      // 没有 m7 的怪（寒羽鴖、叛军弩手、亲卫……）没东西要清——不加这一行，团灭时这些怪一回家就报错
   if (M.gore && M.gore.s === e.id) M.gore = null; if (M.chorus && M.chorus.s === e.id) M.chorus = null; if (M.sink && M.sink.s === e.id) M.sink = null; if (e.def.m7.some(a => a.k === 'collapse')) { M.sea.length = 0; e.m7ci = 0 }
   M.teth = M.teth.filter(T => T.s !== e.id); M.stumps = M.stumps.filter(S => S.s !== e.id);
   if (e.m7t) e.m7t = e.def.m7.filter(a => a.cd).map(a => ({ a, t: a.first || 0 }));
+  M.cores = M.cores.filter(q => q.s !== e.id); M.breath = M.breath.filter(q => q.s !== e.id); if (M.duel && M.duel.s === e.id) M.duel = null; if (M.fog && M.fog.s === e.id) M.fog = null; if (M.ram && M.ram.s === e.id) M.ram = null; if (M.roar && M.roar.s === e.id) M.roar = null;
+  if (e.kind === 'boss') for (const p of G.party) p.m7kin = null;
+  if (e.def.m7.some(a => a.k === 'armor')) { M.balls.length = 0; e.m7arm = null; e.m7k = 0 }
+  if (e.def.m7.some(a => a.k === 'ram')) { M.pillars.length = 0; M.tilt = 0; M.tiltS = 0 } e.m7st = null; e.m7ph = 1; e.m7rp = 0; e.m7rn = 0;
   if (e.m7h) { for (const s of e.m7h.slots) { const h = G.byId[s.id]; if (h && h.alive) m7Gone(h) } e.m7h = null; e.m7k = 0 }
   if (e.m7c) { for (const id of e.m7c.sibs) { const s = G.byId[id]; if (s && !s.m7dd) m7Gone(s); else if (s) { s.x = s.px = s.hx = 1e6; s.y = s.py = s.hy = 1e6 } } e.down = 0; e.m7down = 0; e.def = MOB[e.mob]; e.m7k = 0; e.m7link = 0; m7Sibs(G, e, e.m7c.c) }
 }
@@ -5856,14 +6003,16 @@ function mech7Tick(G, dt) {
     if (!e.combat || e.reset || e.m7down) continue;
     if (e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1 }); if (G.state !== 'play') return } } }      // 狂暴以后：每 1.5 秒全团掉三成——几秒内打不死就是团灭（装备够不够在这儿见分晓）
     const ram = e.def.m7.find(a => a.k === 'rampage'), fast = ram && e.hp < e.hpMax * ram.at ? ram.cdK : 1;
-    for (const s of e.m7t) s.t -= dt / fast;
+    const ph = e.m7ph || 1, inPh = a => !a.ph || a.ph.indexOf(ph) >= 0;
+    for (const s of e.m7t) if (inPh(s.a)) s.t -= dt / fast;
+    m7Passive(G, e, dt, inPh); if (G.state !== 'play') return;
     const hd = e.def.m7.find(a => a.k === 'heads'); if (hd) m7Heads(G, e, hd, dt);
     const cl = e.def.m7.find(a => a.k === 'collapse'); if (cl && !M.sink && (e.m7ci || 0) < cl.at.length && e.hp < e.hpMax * cl.at[e.m7ci || 0]) { e.m7ci = (e.m7ci || 0) + 1; m7Sink(G, e, cl) }
     if (e.stun > 0 || e.bc || e.swing || e.lock > 0) continue;
-    for (const s of e.m7t) if (s.t <= 0 && m7Fire(G, e, s.a)) { s.t = s.a.cd + G.rnd() * 2; e.lock = 1; break }
+    for (const s of e.m7t) if (s.t <= 0 && inPh(s.a) && m7Fire(G, e, s.a)) { s.t = s.a.cd + G.rnd() * 2; e.lock = 1; break }
   }
   { const packs = {}; for (const e of M.us) { if (!e.alive || !e.combat) continue; const b = e.def.m7.find(a => a.k === 'bond'); if (b) (packs[e.pack] || (packs[e.pack] = { b, L: [] })).L.push(e) } for (const k in packs) m7Bond(G, packs[k].L, packs[k].b, 0) }
-  m7Gore(G, dt); m7SinkTick(G, dt); m7Teth(G, dt); m7Chorus(G, dt); m7Stumps(G, dt); m7Moves(G, dt);
+  m7Gore(G, dt); m7SinkTick(G, dt); m7Teth(G, dt); m7Chorus(G, dt); m7Stumps(G, dt); m7Fire2(G, dt); if (G.state !== 'play') return; m7Moves(G, dt);
 }
 /* 一只带 m7 的怪倒了：相柳的头留断颈、化蛇留蜕、祝从和三祝承咒 */
 function m7Died(G, e) {
@@ -5890,6 +6039,44 @@ function m7Fire(G, e, a) {
       for (let i = 0; i < a.cnt; i++) { const an = base + i * TAU / a.cnt + (G.rnd() - .5) * .5, dir = an + PI + (G.rnd() - .5) * .7;
         addZone(G, { kind: 'line', x: cx + dcos(an) * R0, y: cy + dsin(an) * R0, a: dir, len: R0 * 1.25, w: a.w, t: a.warn, dmg: a.dmg * e.pow * m7K(e), stun: a.stun || 0, s: e.id, n: a.n, m7: 1 }) }
       e.bc = { id: 'm7lanes', n: a.n, t: 0, dur: .9, intr: 0, hard: 1 }; go('cast', 'm7lanes'); ev(G, { k: 'm7lanes', u: e.id, n: a.n, boss: e.kind === 'boss' ? 1 : 0 }); return true;
+    }
+    case 'pyre': {      // 熔核：场地里冒出几个熔核（离正中 140 码以外、彼此隔开、别贴着首领）
+      const A = m7Arena(G, e); if (!A) return false; const n = a.cnt + (a.more && e.hp < e.hpMax * a.more ? 1 : 0); let got = 0;
+      for (let k = 0; k < 40 && got < n; k++) { const an = G.rnd() * TAU, d = 140 + G.rnd() * (A.r - 220), x = A.cx + dcos(an) * d, y = A.cy + dsin(an) * d; if (len2(x - e.x, y - e.y) < 160 || M.cores.some(q => len2(q.x - x, q.y - y) < 170) || m7InSea(M, x, y, 30)) continue; M.cores.push({ s: e.id, x, y, t: a.t, dur: a.t, r: a.r, a }); got++ }
+      if (!got) return false; go('raise', 'm7pyre'); ev(G, { k: 'm7pyre', u: e.id, n: got, t: a.t }); return true;
+    }
+    case 'breath': {    // 炎吐：冲着它的目标喷一口火（正面一长条），熔核在火里就烧没
+      const t = G.byId[e.target]; if (!t || !t.alive) return false; const ang = datan2(t.y - e.y, t.x - e.x); e.face = ang;
+      addZone(G, { kind: 'cone', x: e.x, y: e.y, r: a.range, a: ang, half: a.half, t: a.warn, dmg: a.dmg * e.pow * m7K(e), s: e.id, n: a.n, phys: 0 }); M.breath.push({ s: e.id, x: e.x, y: e.y, a: ang, half: a.half, r: a.range, t: a.warn });
+      e.bc = { id: 'm7breath', n: a.n, t: 0, dur: a.warn, intr: 0, hard: 1 }; go('cast', 'm7breath'); ev(G, { k: 'm7breath', u: e.id }); return true;
+    }
+    case 'kindle': {    // 焚心：点几个人（不点坦克）身上起火
+      const who = pickMarks3(G, e, a.cnt, 'm7kiN').filter(p => !p.m7kin); if (!who.length) return false;
+      for (const p of who) { p.m7kin = { s: e.id, t: 0, acc: 0, a }; if (a.hit) dealDmg(G, e, p, p.hpMax * a.hit * m7K(e), { raw: 1 }) } go('raise', 'm7kindle'); ev(G, { k: 'm7kindle', u: e.id, n: a.n, ids: who.map(p => p.id), boss: e.kind === 'boss' ? 1 : 0 }); return true;
+    }
+    case 'armor': {     // 铁甲：只挨一成，直到弩车射穿或者时间到
+      if (e.m7arm) return false; e.m7arm = { t: a.t, dur: a.t, a }; e.m7k = a.dr; for (const b of M.balls) b.p = 0;
+      go('raise', 'm7armor'); ev(G, { k: 'm7armor', u: e.id, n: a.n, t: a.t }); return true;
+    }
+    case 'duel': {      // 斩将：点一个人（不点坦克），在他那儿画一个圈，自己跳进去单挑；亲卫冲出来
+      if (M.duel) return false; const A = m7Arena(G, e), t = pickMarks3(G, e, 1, 'm7duN')[0]; if (!t || !A) return false;
+      const dx = t.x - A.cx, dy = t.y - A.cy, d = len2(dx, dy) || 1, k = Math.min(1, (A.r - a.r - 30) / d), cx = A.cx + dx * k, cy = A.cy + dy * k;
+      M.duel = { s: e.id, id: t.id, x: cx, y: cy, r: a.r, t: a.t, dur: a.t, a, dk0: e.dmgK }; e.dmgK *= a.dk;
+      t.x = t.px = cx + 30; t.y = t.py = cy; t.dash = null; e.x = e.px = cx - 40; e.y = e.py = cy; e.bc = null; e.swing = null; addBuff(e, 'taunt', a.t, { by: t.id }); e.target = t.id;
+      const [gm, gn] = a.guards; for (let i = 0; i < gn; i++) { const an = datan2(A.cy - cy, A.cx - cx) + (i - (gn - 1) / 2) * .7, g = mkMob(G, gm, e.lv, A.cx + dcos(an) * 120, A.cy + dsin(an) * 120, { sumBy: e.id, pack: e.pack, hpK: 4, dmgK: e.pow / lvK(e.lv) }); engage(G, g, G.tank && G.tank.alive ? G.tank : t) }
+      go('raise', 'm7duel'); ev(G, { k: 'm7duel', u: e.id, n: a.n, t: t.id, dur: a.t }); return true;
+    }
+    case 'fog': {       // 大雾：指南车从场边起步，绕着场子走
+      if (M.fog) return false; const A = m7Arena(G, e); if (!A) return false; const an = G.rnd() * TAU, rr = A.r * .55;
+      M.fog = { s: e.id, t: a.t, dur: a.t, r: a.r, cx: A.cx, cy: A.cy, rr, an, w: a.spd / rr * (G.rnd() < .5 ? 1 : -1), x: A.cx + dcos(an) * rr, y: A.cy + dsin(an) * rr, acc: 0, a };
+      go('raise', 'm7fog'); ev(G, { k: 'm7fog', u: e.id, n: a.n, t: a.t }); return true;
+    }
+    case 'ram': {       // 触柱：挑一根还立着的残柱冲过去（先画出路线）；副坦去柱子前面接
+      if (m7Big(M)) return false; const L = M.pillars.filter(q => q.alive); if (!L.length) return false; const P = L[Math.floor(G.rnd() * L.length)], dx = P.x - e.x, dy = P.y - e.y, d = len2(dx, dy) || 1;
+      let c = null, cd = 1e9; if (G.tanks) for (const q of G.tanks) if (q.alive && q.id !== e.target) { const dd = dist(q, P); if (dd < cd) { cd = dd; c = q } }
+      M.ram = { s: e.id, p: M.pillars.indexOf(P), warn: a.warn, dur: a.warn, a, c: c ? c.id : 0, go: null }; e.face = datan2(dy, dx);
+      addZone(G, { kind: 'line', x: e.x, y: e.y, a: e.face, len: Math.max(60, d - 70), w: a.w, t: a.warn, dmg: a.dmg * e.pow * m7K(e) * .5, s: e.id, n: a.n });
+      e.bc = { id: 'm7ram', n: a.n, t: 0, dur: a.warn + .7, intr: 0, hard: 1 }; go('cast', 'm7ram'); ev(G, { k: 'm7ram', u: e.id, n: a.n, c: c ? c.id : 0, x: P.x, y: P.y, t: a.warn }); return true;
     }
     case 'tether': {
       if (M.teth.some(T => T.s === e.id)) return false;
@@ -5944,8 +6131,61 @@ function m7SeaOut(S, u, m) {
   const na = S.a + (df >= 0 ? 1 : -1) * (S.half + m / d); return { x: S.cx + dcos(na) * d, y: S.cy + dsin(na) * d };
 }
 function m7Moves(G, dt) {
-  const M = G.m7; if (!M.sea.length) return; M.sea = M.sea.filter(S => { const e = G.byId[S.s]; return e && e.alive && e.combat && !e.reset }); if (!M.sea.length) return;      // 打完（或团灭）海就退了，不然挡着去下一个区域的门
+  const M = G.m7;
+  if (M.tilt > 0) { const ux = dcos(M.tiltDir) * M.tilt * dt, uy = dsin(M.tiltDir) * M.tilt * dt; for (const p of G.party) if (p.alive && !(p.swal > 0)) { p.x += ux; p.y += uy; clampB(G, p) } }      // 天倾：往西北滑
+  const D = M.duel; if (D) for (const u of G.units) if (u.alive && (u.team === 0 || u.id === D.s)) { const inn = u.id === D.id || u.id === D.s, dx = u.x - D.x, dy = u.y - D.y, d = len2(dx, dy) || 1;      // 斩将的圈：里面的出不去、外面的进不来
+    if (inn && d > D.r - u.r) { u.x = D.x + dx / d * (D.r - u.r); u.y = D.y + dy / d * (D.r - u.r) } else if (!inn && d < D.r + u.r) { u.x = D.x + dx / d * (D.r + u.r); u.y = D.y + dy / d * (D.r + u.r) } }
+  if (!M.sea.length) return; M.sea = M.sea.filter(S => { const e = G.byId[S.s]; return e && e.alive && e.combat && !e.reset }); if (!M.sea.length) return;      // 打完（或团灭）海就退了，不然挡着去下一个区域的门
   for (const u of G.units) if (u.alive && (u.team === 0 || u.def && (u.def.boss || u.sumBy))) for (const S of M.sea) if (m7InSec(S, u.x, u.y, 0)) { const g = m7SeaOut(S, u, u.r * .5 + 2); u.x = g.x; u.y = g.y }
+}
+/* —— 每个首领身上一直在走的：三阶段、五兵、铁甲和弩车、触柱的残柱、洪荒 —— */
+function m7Passive(G, e, dt, inPh) {
+  const M = G.m7, D = e.def.m7;
+  const ph = D.find(a => a.k === 'phase'); if (ph && !M.roar && (e.m7ph || 1) - 1 < ph.at.length && e.hp < e.hpMax * ph.at[(e.m7ph || 1) - 1]) {      // 换阶段：仰天长啸
+    const i = (e.m7ph || 1) - 1; e.m7ph = i + 2; M.roar = { s: e.id, t: ph.cast, pct: ph.pct, n: ph.n[i], ph: e.m7ph }; e.bc = { id: 'm7phase', n: ph.n[i], t: 0, dur: ph.cast, intr: 0, hard: 1 }; e.swing = null; e.act = 'cast'; e.actT = 0; e.actId = 'm7phase';
+    ev(G, { k: 'm7phase', u: e.id, n: ph.n[i], ph: e.m7ph, t: ph.cast }) }
+  const st = D.find(a => a.k === 'stance'); if (st) { const S = e.m7st || (e.m7st = { i: 0, t: st.t, acc: 0 }); S.t -= dt; if (S.t <= 0) { S.i = (S.i + 1) % st.list.length; S.t = st.t; S.acc = 0; ev(G, { k: 'm7stance', u: e.id, w: st.list[S.i] }) }
+    const w = st.list[S.i], c = st[w]; S.acc += dt; const t = G.byId[e.target];
+    if (S.acc >= c.iv && t && t.alive && !e.bc && !(e.stun > 0) && !M.roar) { S.acc = 0; const ang = datan2(t.y - e.y, t.x - e.x);
+      if (w === 'spear') { e.face = ang; addZone(G, { kind: 'line', x: e.x, y: e.y, a: ang, len: c.len, w: c.w, t: c.warn, dmg: c.dmg * e.pow * m7K(e), s: e.id, n: '矛', m7s: 1 }); e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7poke', u: e.id, w }) }
+      else if (w === 'axe') { e.face = ang; addZone(G, { kind: 'cone', x: e.x, y: e.y, r: c.r, a: ang, half: c.half, t: c.warn, dmg: c.dmg * e.pow * m7K(e), s: e.id, n: '斧', phys: 1, m7s: 1 }); e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7poke', u: e.id, w }) }
+      else { let lo = null, lv = 2; for (const p of G.party) if (p.alive && !isTank(G, p) && !(p.swal > 0) && dist(p, e) < c.r && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; lo = p } if (lo) { e.act = 'cleave'; e.actT = 0; ev(G, { k: 'm7chop', u: e.id, t: lo.id }); dealDmg(G, e, lo, lo.hpMax * c.pct * m7K(e), { raw: 1 }) } } } }
+  const ar = D.find(a => a.k === 'armor'); if (ar) { const A = m7Arena(G, e); if (A && !M.balls.length) for (const [fx, fy] of ar.balls) M.balls.push({ s: e.id, x: A.cx + fx * A.r, y: A.cy + fy * A.r, p: 0, by: 0 });
+    const R = e.m7arm; if (R) { R.t -= dt; if (R.t <= 0) { e.m7arm = null; e.m7k = 0; e.dmgK *= 1 + ar.enr; ev(G, { k: 'm7armorEnd', u: e.id }) } } }
+  const rm = D.find(a => a.k === 'ram'); if (rm && !M.pillars.length) { const A = m7Arena(G, e); if (A) for (const [fx, fy] of rm.pillars) M.pillars.push({ x: A.cx + fx * A.r, y: A.cy + fy * A.r, alive: 1 }); const tl = D.find(a => a.k === 'tilt'); M.tiltS = e.id; M.tiltDir = tl ? tl.dir : 0; M.tiltA = tl }
+  const rp = D.find(a => a.k === 'ramp'); if (rp && inPh(rp)) { e.m7rp = (e.m7rp || 0) + dt; if (e.m7rp >= rp.iv) { e.m7rp -= rp.iv; const k = rp.pct + rp.grow * (e.m7rn = (e.m7rn || 0) + 1) - rp.grow; ev(G, { k: 'm7ramp', u: e.id, pct: Math.round(k * 1000) / 10 }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * k * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } }
+}
+/* —— 别的每拍结算：熔核、炎吐、焚心、弩车、斩将、大雾、触柱、长啸、天倾的洪水 —— */
+function m7Fire2(G, dt) {
+  const M = G.m7, dead = id => { const e = G.byId[id]; return !e || !e.alive || e.reset };
+  for (let i = M.breath.length - 1; i >= 0; i--) { const B = M.breath[i]; B.t -= dt; if (B.t > 0) continue; M.breath.splice(i, 1);
+    for (let j = M.cores.length - 1; j >= 0; j--) { const q = M.cores[j], dx = q.x - B.x, dy = q.y - B.y, d = len2(dx, dy); if (d <= B.r + q.r && (d < 1 || Math.abs(angDiff(B.a, datan2(dy, dx))) <= B.half + q.r / Math.max(60, d))) { M.cores.splice(j, 1); ev(G, { k: 'm7coreOk', x: q.x, y: q.y }) } } }
+  for (let i = M.cores.length - 1; i >= 0; i--) { const q = M.cores[i]; if (dead(q.s)) { M.cores.splice(i, 1); continue } q.t -= dt; if (q.t > 0) continue; M.cores.splice(i, 1); const e = G.byId[q.s]; e.dmgK *= 1 + q.a.enr;
+    ev(G, { k: 'm7coreBoom', u: e.id, x: q.x, y: q.y }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * q.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+  for (const p of G.party) { const K = p.m7kin; if (!K) continue; const e = G.byId[K.s]; if (!p.alive || !e || !e.alive) { p.m7kin = null; continue } K.t += dt; K.acc += dt;
+    if (K.t >= K.a.min && p.hp >= p.hpMax * K.a.clear) { p.m7kin = null; ev(G, { k: 'm7kindleOff', t: p.id }); continue }
+    if (K.t >= K.a.max) { p.m7kin = null; ev(G, { k: 'm7kindleBoom', t: p.id }); ev(G, { k: 'm7hit', t: p.id, w: 'kindle' }); dealDmg(G, e, p, p.hpMax * K.a.boom * m7K(e), { raw: 1 }); for (const q of G.party) if (q !== p && q.alive && dist(q, p) < 90) dealDmg(G, e, q, q.hpMax * K.a.boom * .5 * m7K(e), { raw: 1 }); if (G.state !== 'play') return; continue }
+    if (K.acc >= .5) { K.acc -= .5; dealDmg(G, e, p, p.hpMax * (K.a.base + K.a.grow * K.t) * .5 * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+  for (const b of M.balls) { const e = G.byId[b.s]; if (!e || !e.alive || !e.m7arm) { b.p = 0; b.by = 0; continue }
+    const on = G.party.some(p => p.alive && !p.stun && len2(p.x - b.x, p.y - b.y) <= 42); if (on) b.p += dt;
+    if (b.p >= e.m7arm.a.load) { const a = e.m7arm.a; e.m7arm = null; e.m7k = 0; e.stun = a.stun; e.bc = null; e.swing = null; e.act = 'stag'; e.actT = 0; e.vulnT = a.vt; e.vulnK = a.vuln; for (const q of M.balls) { q.p = 0; q.by = 0 } ev(G, { k: 'm7ballista', u: e.id, x: b.x, y: b.y }); break } }
+  if (M.balls.some(b => { const e = G.byId[b.s]; return e && e.alive && e.m7arm })) { let bb = null, bq = null, bd = 1e9; for (const b of M.balls) for (const q of G.party) if (q.alive && !isTank(G, q) && roleOf(q) !== 'heal' && (q.kind === 'bot' || G.auto) && !m7Partner(M, q) && !(M.duel && M.duel.id === q.id)) { const d = dist(q, b); if (d < bd) { bd = d; bb = b; bq = q } } for (const b of M.balls) b.by = b === bb && bq ? bq.id : 0 }
+  const D = M.duel; if (D) { const e = G.byId[D.s], t = G.byId[D.id]; D.t -= dt; if (!e || !e.alive || e.reset) M.duel = null;
+    else if (D.t <= 0 || !t || !t.alive) { const lost = !t || !t.alive; e.dmgK = D.dk0 * (lost ? D.a.win : 1); M.duel = null; e.buffs = e.buffs.filter(b => b.id !== 'taunt'); ev(G, { k: 'm7duelEnd', u: e.id, t: D.id, lost: lost ? 1 : 0 }) } }
+  const F = M.fog; if (F) { const e = G.byId[F.s]; if (!e || !e.alive || e.reset) M.fog = null; else { F.t -= dt; F.an += F.w * dt; F.x = F.cx + dcos(F.an) * F.rr; F.y = F.cy + dsin(F.an) * F.rr; F.acc += dt;
+      if (F.acc >= 1) { F.acc -= 1; for (const p of G.party) if (p.alive && !(p.swal > 0) && len2(p.x - F.x, p.y - F.y) > F.r) { dealDmg(G, e, p, p.hpMax * F.a.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } }
+      if (F.t <= 0) { M.fog = null; ev(G, { k: 'm7fogEnd', u: e.id }) } } }
+  const R = M.ram; if (R) { const e = G.byId[R.s]; if (!e || !e.alive || e.reset) M.ram = null;
+    else if (R.go) { const g = R.go; g.t += dt; const f = Math.min(1, g.t / g.dur); e.x = lerp(g.x0, g.x1, f); e.y = lerp(g.y0, g.y1, f); clampB(G, e); if (f >= 1) { e.bc = null; e.act = ''; M.ram = null } }
+    else { R.warn -= dt; const P = M.pillars[R.p]; e.face = datan2(P.y - e.y, P.x - e.x); if (R.warn <= 0) { const dx = P.x - e.x, dy = P.y - e.y, d = len2(dx, dy) || 1, gx = P.x - dx / d * 50, gy = P.y - dy / d * 50; let blk = null;
+        for (const q of G.party) if (q.alive && isTank(G, q) && q.id !== e.target && len2(q.x - gx, q.y - gy) < 80) { blk = q; break }
+        if (blk) { ev(G, { k: 'm7ramBlock', u: e.id, t: blk.id }); dealDmg(G, e, blk, blk.hpMax * R.a.tank * m7K(e), { raw: 1 }); if (G.state !== 'play') return; const k = Math.max(0, dist(e, blk) - e.r - blk.r - 4) / d; R.go = { t: 0, dur: .35, x0: e.x, y0: e.y, x1: e.x + dx * k, y1: e.y + dy * k } }
+        else { P.alive = 0; M.tilt += R.a.tilt; ev(G, { k: 'm7ramBreak', u: e.id, x: P.x, y: P.y, n: M.pillars.filter(q => q.alive).length }); R.go = { t: 0, dur: .4, x0: e.x, y0: e.y, x1: P.x - dx / d * (e.r + 10), y1: P.y - dy / d * (e.r + 10) } }
+        e.act = 'charge'; e.actT = 0 } } }
+  const Ro = M.roar; if (Ro) { const e = G.byId[Ro.s]; if (!e || !e.alive || e.reset) M.roar = null; else { Ro.t -= dt; if (Ro.t <= 0) { M.roar = null; if (Ro.ph >= 3) M.tilt += 15; ev(G, { k: 'm7roar', u: e.id, n: Ro.n }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * Ro.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } } }
+  if (M.tilt > 0) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (!e || !e.alive || !e.combat || e.reset || !A) M.tilt = 0;
+    else { M.tiltAcc = (M.tiltAcc || 0) + dt; const ux = dcos(M.tiltDir), uy = dsin(M.tiltDir), lim = A.r - M.tiltA.water, hurt = M.tiltAcc >= 1; if (hurt) M.tiltAcc -= 1;
+      for (const p of G.party) if (p.alive && !(p.swal > 0)) { if ((p.x - A.cx) * ux + (p.y - A.cy) * uy > lim && hurt) { ev(G, { k: 'm7flood', t: p.id }); dealDmg(G, e, p, p.hpMax * M.tiltA.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return } } } }
 }
 /* —— 羽缚 / 沉锁：到点量两个人隔多远 —— */
 function m7Teth(G, dt) {
@@ -6012,6 +6252,22 @@ function mech7Duty(G, u) {
   const M = G.m7; if (!M) return 0; const ai = u.ai, late = G.t < (ai.m7r || 0), tank = isTank(G, u);
   /* 坠海：预警的时候从要塌的那块里出来（坦克把首领一起带出来） */
   const K = M.sink; if (K && !late && m7InSec(K, u.x, u.y, u.r + 24)) { const g = Object.assign(m7SeaOut(K, u, u.r + 40), { r: u.r }); clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 }
+  /* 天倾：往西北滑到洪水边上了，往上坡走 */
+  if (M.tilt > 0 && M.tiltA && !late) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A) { const ux = dcos(M.tiltDir), uy = dsin(M.tiltDir); if ((u.x - A.cx) * ux + (u.y - A.cy) * uy > A.r - M.tiltA.water - 70) { const g = { x: u.x - ux * 140, y: u.y - uy * 140, r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } } }
+  /* 大雾：都进指南车的亮光里。坦克站在亮光朝车走的那一边，首领跟过来停在光里；别人站在首领背后（还在光里），躲开斧子和矛 */
+  const F = M.fog; if (F && !late) { const B = G.byId[F.s], hx = dcos(F.an + PI / 2) * Math.sign(F.w), hy = dsin(F.an + PI / 2) * Math.sign(F.w), tk = B && G.byId[B.target]; let g;
+    if (tank && B && B.target === u.id) g = { x: F.x + hx * F.r * .45, y: F.y + hy * F.r * .45, r: u.r };
+    else if (B && tk && len2(B.x - F.x, B.y - F.y) < F.r + 40) { const dx = B.x - tk.x, dy = B.y - tk.y, l = len2(dx, dy) || 1, an = datan2(dy, dx) + ((u.id % 5) - 2) * .32, rr = B.r + 30 + (u.id % 3) * 22; g = { x: B.x + dcos(an) * rr, y: B.y + dsin(an) * rr, r: u.r }; const ex = g.x - F.x, ey = g.y - F.y, el = len2(ex, ey); if (el > F.r - 30) { g.x = F.x + ex / el * (F.r - 30); g.y = F.y + ey / el * (F.r - 30) } }
+    else { const an = u.id * 2.39996, rr = 40 + (u.id % 3) * 28; g = { x: F.x + dcos(an) * rr, y: F.y + dsin(an) * rr, r: u.r } }
+    clampB(G, g); if (len2(g.x - u.x, g.y - u.y) > 26) { dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } dutyHold(u); u.mx = u.my = 0; return dutyStand(G, u) }
+  /* 触柱：派去接的坦克站到那根柱子朝着共工的那一面 */
+  const Rm = M.ram; if (Rm && !Rm.go && Rm.c === u.id && !late) { const e = G.byId[Rm.s], P = M.pillars[Rm.p]; if (e && P) { const dx = e.x - P.x, dy = e.y - P.y, l = len2(dx, dy) || 1, g = { x: P.x + dx / l * 45, y: P.y + dy / l * 45, r: u.r }; dutyHold(u); return moveTo(u, g.x, g.y, 8) ? 2 : 1 } }
+  /* 斩将：圈里那个人照常打；别人在圈里的走出去 */
+  const Du = M.duel; if (Du && u.id !== Du.id) { const dx = u.x - Du.x, dy = u.y - Du.y, d = len2(dx, dy) || 1; if (d < Du.r + u.r + 12) { const g = { x: Du.x + dx / d * (Du.r + 55), y: Du.y + dy / d * (Du.r + 55), r: u.r }; clampB(G, g); dutyHold(u); moveTo(u, g.x, g.y, 6); return 1 } }
+  /* 弩车：派到我了就去站着 */
+  for (const b of M.balls) if (b.by === u.id) { dutyHold(u); return moveTo(u, b.x, b.y, 14) ? 2 : 1 }
+  /* 熔核：拉着祝融的坦克站到最快要炸的那个熔核后面，让它冲着熔核喷火 */
+  if (M.cores.length && u === G.tank && !late) { const B = G.byId[M.cores[0].s]; if (B && B.alive && B.target === u.id) { let q = M.cores[0]; for (const c of M.cores) if (c.t < q.t) q = c; const dx = q.x - B.x, dy = q.y - B.y, l = len2(dx, dy) || 1, g = { x: q.x + dx / l * 70, y: q.y + dy / l * 70, r: u.r }; clampB(G, g); dutyHold(u); return moveTo(u, g.x, g.y, 12) ? 2 : 1 } }
   /* 羽缚 / 沉锁：金线两个人往中间靠（抵角的时候别靠到冲的路上）；青线离首领远的那个往外走到够远 */
   const pt = m7Partner(M, u); if (pt && !late) { const [T, oid] = pt, o = G.byId[oid];
     if (o && o.alive) { const d = dist(u, o);
@@ -6045,6 +6301,7 @@ const m7Holding = (G, u) => { const B = G.boss, main = B && (B.m7c ? B : G.byId[
 /* —— 挑目标：三祝按「潮祝 → 腥祝 → 沉祝」打（坦克各拉各的）；相柳先砍头 —— */
 function mech7Target(G, u, tg, foes) {
   const M = G.m7, tank = isTank(G, u), B = G.boss; if (!B) return null;
+  if (M.duel && u.id !== M.duel.id) { const CA = CLS[u.cls].auto; if (tank || (CA && CA.melee)) { let best = null, bd = 1e9; for (const f of foes) if (f.sumBy === M.duel.s && f.alive) { const d = dist(u, f); if (d < bd) { bd = d; best = f } } if (best) return best } }      // 斩将：坦克、近战去打亲卫（叛将在圈里够不着）
   const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
   if (main && main.m7c) { const L = m7Council(G, main), by = m => L.find(q => q.mob === m && m7Live(q) && q.combat);
     if (tank) return u === G.tank ? by('tq_chen') || by('tq_xing') || by('tq_chao') : by('tq_xing') || by('tq_chen') || by('tq_chao');
@@ -6058,6 +6315,10 @@ if (typeof anSet === 'function') {
   anSet('tq_kunpeng', { atk: '啄', 垂天之翼: '振翅' });                  // 鲲鹏：探颈啄；垂天之翼是一翅膀扫过去
   anSet('tq_xiangliu', { atk: '扑咬', 巨口: '扑咬' });                   // 相柳：探头咬
   anSet('tq_shou', { atk: '喷吐' });                                      // 相柳之首：吐毒涎
+  anSet('tq_zhurong', { atk: '扑咬', 火鞭: '甩尾' });                  // 祝融：火鞭是尾巴一甩
+  anSet('tq_chiyou', { atk: '抡臂' });                                    // 蚩尤：抡兵器
+  anSet('tq_gonggong', { atk: '扑咬', 怒首: '顶角' });                  // 共工：怒首是低头一顶
+  anSet('tq_yiji', { atk: '扑咬' }); anSet('tq_shuijing', { atk: '甩尾' });
   anSet('tq_bingfeng', { atk: '顶角' }); anSet('tq_jufu', { atk: '抡臂', 掷木: '投掷' }); anSet('tq_min', { atk: '啄' }); anSet('tq_manman', { atk: '啄' }); anSet('tq_hui', { atk: '扑咬' }); anSet('tq_xixi', { atk: '扑咬' });
 }
 
@@ -6486,6 +6747,10 @@ SOC_MECH.tq_xiqu = { h: '冲最远的人 不是坦克直接没了', qa: [['犀�
 SOC_MECH.tq_kunpeng = { h: '打着打着场地塌进海里 越打越挤', qa: [['鲲鹏坠海怎么办', '七成四成血各塌一块 地上红的那块赶紧出来 塌了就站不上去了', '塌|坠海|海|掉'], ['金线青线啥区别', '金线比翼要两个人靠一起 青线分飞要离开三百多码 场地塌了以后青线最难', '金线|青线|线|比翼|分飞']], c: ['青线还往一起跑 两个人一起晕😂', '坠海那块没出来 半血没了还晕着', '塌了两块以后分飞根本跑不开', '鲲鹏的翅膀一扇 屏幕都是羽毛'] };
 SOC_MECH.tq_xiangliu = { h: '头砍了还会长 越长越多', qa: [['相柳怎么打得动', '先砍头 头越多它越硬 断颈要有人站上去封住', '打不动|头|砍'], ['断颈不封会怎样', '十秒不封长出两个头 齐啸按头数掉血 越拖越疼', '断颈|封|长']], c: ['断颈没人封 一下长了俩头', '九首齐啸六个头 全团半血', '相柳头砍完了才开始掉血', '封颈那点血不疼 快去站'] };
 SOC_MECH.tq_chen = { h: '三个祝一起打 挨着就互相加血', qa: [['三祝怎么打', '先打潮祝 再打腥祝 最后沉祝 两个坦克把两个祝拉开别挨着 逆潮副坦去接', '怎么打|顺序|先打'], ['为啥祝打不动还回血', '两个祝挨着就同源 减伤还回血 坦克拉开', '打不动|回血|同源'], ['祝死了另一个更凶', '承咒 死的那个的咒传给剩下的 最后一个三样咒都会', '更凶|承咒']], c: ['两个祝挨一起打半天不掉血', '最后沉祝三样咒全会 太乱了', '三祝打到狂暴 输出再加把劲', '沉锁锁住了赶紧靠一起'] };
+SOC_MECH.tq_zhurong = { h: '地上冒熔核 只有它自己的火能烧掉', qa: [['祝融熔核怎么处理', '坦克把祝融的脸转向熔核 它喷火就烧掉了 别让熔核炸', '熔核|核|炸'], ['焚心怎么灭', '治疗把身上起火的人奶回八成就灭了 拖久了会炸', '焚心|起火|火']], c: ['熔核又炸了 祝融越打越凶', '坦克不转脸 熔核全炸了😭', '焚心三个人一起起火 奶妈手都搓冒烟了', '祝融喷火那一下好帅'] };
+SOC_MECH.tq_ge = { h: '披上铁甲打不动 要去场边射弩车', qa: [['叛将铁甲打不动咋办', '场边有两架弩车 站上去两秒半射一箭 铁甲就碎了还会晕', '铁甲|打不动|弩'], ['斩将单挑怎么办', '被拉进圈的人撑十秒 治疗在圈外奶他 坦克去接亲卫', '斩将|单挑|圈']], c: ['铁甲没人去射弩车 叔戈又凶了', '被拉去单挑 十秒跟十分钟一样长', '亲卫冲出来坦克没接 奶妈被砍死了'] };
+SOC_MECH.tq_chiyou = { h: '大雾里只有指南车边上不掉血', qa: [['蚩尤五兵怎么站', '拿矛别站坦克身后 拿斧别站它前面 拿钺血最少的挨斩 奶满', '五兵|矛|斧|钺'], ['大雾怎么办', '跟着指南车走 车边那圈亮的不掉血 坦克把蚩尤也带进来', '雾|指南车|车']], c: ['大雾里跟丢了指南车 掉了半管血', '蚩尤换斧子了还站它脸上😂', '钺砍血最少的 奶妈先奶满啊'] };
+SOC_MECH.tq_gonggong = { h: '撞一根柱子天就斜一截 人一直往洪水里滑', qa: [['共工触柱怎么挡', '副坦站到柱子前面那个金圈里接住 柱子就不断', '触柱|柱|挡'], ['天倾一直滑怎么办', '往东南走 别滑进西北的洪水 柱子断得越多滑得越快', '滑|天倾|洪水|斜'], ['共工三阶段好难', '最后洪荒越来越疼 前面打快点 别拖', '阶段|洪荒|最后']], c: ['柱子全断了 整个人往洪水里溜', '三阶段又塌一块 地方都不够站了', '天倾墟终于通了！！共工好帅', '共工那一撞 屏幕都在抖'] };
 const SOC_MECH0 = { qa: [['{boss}有啥技巧吗', '看屏幕中间的大字 让你干嘛就干嘛', ''], ['{boss}怎么打', '别站红圈里 打断别漏', '']], c: ['{boss}好难', '{boss}那几下根本躲不开', '{boss}打了一晚上'] };
 const socMechA = (M, x, strict) => { const hit = x && M.qa.find(q => q[2] && new RegExp(q[2]).test(x)); return hit ? [hit[1]] : strict ? null : [socPick(M.qa)[1]] };      /* strict：吐槽里没提到哪个机制就不硬给建议 */
 const SOC_EMO = ['😂', '🤣', '😭', '😅', '👍', '🙏', '😎', '🤔', '💪', '😴'], SOC_KAO = ['hhh', '233', 'orz', 'QAQ', '=。=', 'QwQ', '哈哈哈哈'];
@@ -13423,7 +13688,7 @@ const TINT3 = { dusk: 'rgba(110,60,150,.08)', wind: 'rgba(70,150,140,.08)', void
 function ringAt(c, x, y, r, fill, stroke, lw, dash, off) { const [X, Y] = W2S(x, y), Z = VIEW.z; c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, 0, TAU); if (fill) { c.fillStyle = fill; c.fill() } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; if (dash) { c.setLineDash(dash); c.lineDashOffset = off || 0 } c.stroke(); c.setLineDash([]) } return [X, Y] }
 function drawMech3(c, G, t) {
   const R = G.r3, S = G.stage, Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player; if (S.tint3 && TINT3[S.tint3]) { c.fillStyle = TINT3[S.tint3]; c.fillRect(0, 0, LW, LH) } if (!R) return;
-  for (const e of G.units) if (e.team === 1 && e.alive && e.def.aura === 'plague' && Math.abs(e.x - CAM.x) < 900 && Math.abs(e.y - CAM.y) < 700) { const [X, Y] = W2S(e.x, e.y), g = c.createRadialGradient(X, Y, 0, X, Y, (e.r + 90) * Z); g.addColorStop(0, 'rgba(150,210,90,.22)'); g.addColorStop(1, 'rgba(150,210,90,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, (e.r + 90) * Z, (e.r + 90) * Z * KY, 0, 0, TAU); c.fill(); if (!FX.low && Math.random() < .25) part({ x: e.x + (Math.random() - .5) * 120, y: e.y + (Math.random() - .5) * 60, z: 4, vz: 22 + Math.random() * 20, life: 1.2, r: 5, c: 'green' }) }      /* 蜚身边一团疫雾
+  for (const e of G.units) if (e.team === 1 && e.alive && e.def.aura === 'plague' && Math.abs(e.x - CAM.x) < 900 && Math.abs(e.y - CAM.y) < 700) { const [X, Y] = W2S(e.x, e.y), g = c.createRadialGradient(X, Y, 0, X, Y, (e.r + 90) * Z); g.addColorStop(0, 'rgba(150,210,90,.22)'); g.addColorStop(1, 'rgba(150,210,90,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(X, Y, (e.r + 90) * Z, (e.r + 90) * Z * KY, 0, 0, TAU); c.fill(); if (!FX.low && Math.random() < .25) part({ x: e.x + (Math.random() - .5) * 120, y: e.y + (Math.random() - .5) * 60, z: 4, vz: 22 + Math.random() * 20, life: 1.2, r: 5, c: 'green' }) }      /* 蜚身边一团疫雾 */
   const F = fightBox(G), clipRoom = () => { c.save(); c.beginPath(); if (F.r) { const [X, Y] = W2S(F.cx, F.cy); c.ellipse(X, Y, F.r * Z, F.r * Z * KY, 0, 0, TAU) } else { const a = W2S(F.cx - F.hw, F.cy - F.hh), b = W2S(F.cx + F.hw, F.cy + F.hh); c.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]) } c.clip() };
   if (G.big) drawSeal(c, G, t);      /* 大地图：首领场地封住的光墙 */
   drawYd(c, G, t);      /* 幽都狱第二步：泥潭、泥浆线、御火羽、泉眼……（46_raid2.js） */
@@ -14274,6 +14539,538 @@ Object.assign(AN, {
 /* 接进每一拍：drainEvents 之前先看一眼这一拍的事件（这样不用改 70_main.js 和 drainEvents 里别人也在改的那几行） */
 { const drain0 = drainEvents; drainEvents = function (G) { anTick(G); drain0(G) } }
 
+/* ================= 妖物的攻击动作（画面·续）：黑水玄宫、幽都山、幽都狱、涿鹿之野 =================
+   甲加的。写法全照 41_anim.js（己）：一个动作 = AN[名字] = { R 收招多长, pose 姿势, under 地上的, over 身上的, hit 打在人身上的 }，
+   全是「抬手后过了 t 秒」的函数——没有状态、不用内核的随机数，所以样板图能把时间拨到任何一拍去截。哪一招用哪个动作写在 16_anim.js 的 anSet 行里。
+   这里的新动作：
+     獠牙   梼杌：低头把獠牙别到一边，猛一甩头，两道象牙白的弧从下往上扫过去，带起碎石
+     吞吸   饕餮：后仰张嘴，再压低身子贴着地一直吸（风线、尘土往嘴里卷），完了一口吞下、肚子一鼓
+     坍缩   浑沌：身子鼓起来，墨点往里聚，猛地一缩，一圈圈暗紫的圈往里收（被点的人脚下也收一圈）
+     旋舞   浑沌：一拍一跳、一拍一转身，两条丹红的舞带绕着身子；最后整个转一圈
+     唤群   蜂君：悬起来浑身发颤，金黑的小蜂从身上涌出来，打着旋飞散
+     嗡鸣   蜂君：越振越快、越抖越凶，金点往身子里聚；读完全身一震，金圈荡开
+     翘尾   蜂君：尾针朝天一翘一抖，毒针往上射出去，再从天上扎进圈里（圈到点的特效 needle）
+     盾冲   戍魁：大盾顶在前面，低头刨地，冲出去；撞到头盾上一颗星
+     投戈   戍魁：往后一仰、举起短戈，扔出去，戈划着弧扎进圈里
+     戈刺   戍魁的普通攻击：往后一收，长戈直直捅出去
+     扇翅   穷奇：人立起来张翅，猛往下一扇，一道道风弧往前荡
+     腾跃   穷奇的腾空：伏低，一扇翅膀跳上狱墙
+     潜入   猰貐的潜渊：昂头，一头扎进弱水（身子往下缩没了）；到点从圈里破水而出、张嘴就咬
+     幻身   九尾狐：化烟落地，身子打着转显出来，九点狐火绕身一圈再炸开
+     尾扫   九尾狐的狐尾扫：拧身一转，三道尾弧只扫面前那片扇形，弧边一线青绿狐火
+     飞扑   乌鬣的猛扑：伏低、屁股扭两下，整个腾空扑过去，落地一爪
+     啃食   洪彘的啖尸：低头一下一下啃地上的尸骨，碎骨渣崩起来，身上冒绿点；读完抬头
+     叼起   蛊雕的掠食：一探身叼住人，扇着翅膀悬到半空（被叼的人画在 45_mech4.js）
+     抖羽   蛊雕的角羽：张翅浑身一抖，带角的黑羽往天上射出去（落下来的那部分画在 45_mech4.js）
+     落地   （内部用）蛊雕松口或摔人以后从半空落回来
+   —— 幽都狱第二步（乙 0.9.7 的三只新首领、饕餮三阶段）——
+     翻泥   鼍的沉泥：打个滚，泥浆溅一圈
+     喷泥   鼍的喷泥：头转过去、肚子一鼓一鼓越胀越大、嘴边冒泥泡（5 秒），到点一股泥浆顺着线冲出去
+     擂鼓   鼍的鼍鼓：人立起来，砸下去敲一下肚皮（一圈声浪）；还有下一下就再立起来
+     双啄   鸓的双首齐啄：两个头一起往后缩、越抖越急，一起啄出去，人身上两颗星
+     四目   颙的四目：浮起来，脸上四只金眼一点点睁开，到点一闪、金光往前射
+   —— 天倾墟（寅的第二个团本；这三个由 45_mech7.js 的 mech7Events 直接 anStart）——
+     刨地   犀渠的抵角：预警那几秒低头、前蹄一下一下刨地（土往后扬），鼻子喷白气，越刨越急
+     猛扇   鲲鹏的坠海：两只翅膀张开，接着一下一下猛扇（画像自己的翅膀，把它的钟拨快），风浪往下压、海水溅起来
+     齐啸   相柳的九首齐啸：先往下一缩，九个头一点点仰起来（整个往上拉长），到点九处一起叫
+   另外三处小接头（都是外面包一层，不改 41_anim.js）：
+   - anTick：「饥饿」的事件不带招式名，按 k 认；掠食松口 / 摔人时从半空落回来；只带 ids 的点名招，动作对准头一个被点的人。
+   - anZone：多一种圈到点的特效 needle（螫雨的毒针）。
+   - anIdle：穷奇蹲在狱墙上的时候（内核一直给它一点晕好让它不动）不画转星星，画蹲着；鼍躺在泥里（mudIn）的时候半陷下去。
+   - anPose：鼍躺在泥里时，不管在做什么动作都压低、压扁一点（半陷在泥里）。
+   - 幽都狱第二步的事件：鼍鼓每一下（ydBeat）、吃小鼍（ydEat）、喷泥到点（ydSludgeBoom，把喷的方向对准泥浆线）、饕餮换阶段（ydPhase，招式名是一组）、泉眼冒出来（ydSprings，颙的大旱一声）都按 k 认。 */
+const AN2C = { ivory: '#efe2c0', bronze: '#b8894a', shaft: '#7a5a34', voidD: '#3a2244', voidL: '#9a6ac0', fox: '#8fe8d0', foxV: '#b8a8e8', water: '#4f8fb8', waterL: '#bfe4f4', bee: '#d9a514', wind: '#d4e2cc', wind2: '#9ab8a0', heal: '#cfe8b0', ribbon: '#c8452d' };
+/* 正脸画的（嘴在脸正中、不朝一边）：头的位置补进 AN_HEAD；吞吸不再叠一张侧脸的嘴，改在它自己的嘴前画旋涡，风线从四面八方往里收 */
+const AN_FRONT = { taotieB: 1 }; Object.assign(AN_HEAD, { taotieB: [.5, .2], yong: [.74, .54] });
+const AN_EYE_AT = { taotieB: [.5, .74] };      /* 别的首领借四目：四只金眼长在哪儿（饕餮的嘴是 AN_HEAD，眼要画在额头上） */
+const AN_EYES = { yong: [[2.4, -1.9], [-.5, -.5], [-2.9, 1.2], [1.4, 1.6]] };      /* 颙脸上四只眼（以头为中心、按眼的大小算，朝左时的样子） */
+const AN_GRAB_H = 92;      /* 掠食：叼起人以后悬多高（世界里的距离），正好让 45_mech4.js 画的爪子和被叼的人挂在它脚下 */
+
+/* ---------- 零件 ---------- */
+/* 一支戈：木杆，头上一截青铜的直刃，再朝一边伸出一片横刃 */
+function fxGe(c, x0, y0, x1, y1, Z) {
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux, w = 1.9 * Z;
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = ANC.ink; c.lineWidth = w + 2.4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - ux * 5 * Z, y1 - uy * 5 * Z); c.stroke(); c.strokeStyle = AN2C.shaft; c.lineWidth = w; c.stroke();
+  const hx = x1 - ux * 9 * Z, hy = y1 - uy * 9 * Z; c.fillStyle = AN2C.bronze; c.strokeStyle = ANC.ink; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(x1 + ux * 3 * Z, y1 + uy * 3 * Z); c.lineTo(hx + px * 2.6 * Z, hy + py * 2.6 * Z); c.lineTo(hx - px * 2.6 * Z, hy - py * 2.6 * Z); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(hx + px * 2 * Z + ux * 2 * Z, hy + py * 2 * Z + uy * 2 * Z); c.lineTo(hx + px * 10 * Z - ux * 1 * Z, hy + py * 10 * Z - uy * 1 * Z); c.lineTo(hx + px * 9 * Z - ux * 4.5 * Z, hy + py * 9 * Z - uy * 4.5 * Z); c.lineTo(hx + px * 2 * Z - ux * 3 * Z, hy + py * 2 * Z - uy * 3 * Z); c.closePath(); c.fill(); c.stroke();
+}
+/* 大盾：椭圆的木盾，一圈金边、两道兽面眉、一点朱红的盾心（照着凿齿画像上那面盾的颜色） */
+function fxShield(c, x, y, s, dir, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(dir, 1); c.lineJoin = 'round';
+  c.beginPath(); c.ellipse(0, 0, s * .68, s, 0, 0, TAU); c.fillStyle = '#3a2a1c'; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 2.2; c.stroke();
+  c.beginPath(); c.ellipse(0, 0, s * .52, s * .82, 0, 0, TAU); c.strokeStyle = ANC.gold; c.lineWidth = 1.7; c.stroke();
+  c.strokeStyle = ANC.gold; c.lineWidth = 1.3; for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(-s * .3, sg * s * .36); c.quadraticCurveTo(0, sg * s * .52, s * .3, sg * s * .36); c.stroke() }
+  c.beginPath(); c.arc(0, 0, s * .17, 0, TAU); c.fillStyle = ANC.red; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 1; c.stroke();
+  c.beginPath(); c.ellipse(-s * .28, -s * .42, s * .09, s * .26, -.35, 0, TAU); c.fillStyle = 'rgba(239,230,211,.28)'; c.fill(); c.restore();
+}
+/* 小蜂：金身、一道墨纹、墨头，两片纸白的翅膀扇着 */
+function fxBee(c, x, y, s, ang, t, i) {
+  c.save(); c.translate(x, y); c.rotate(ang); const fl = Math.sin(t * 70 + i * 1.7) * .35;
+  c.fillStyle = 'rgba(244,236,214,.8)'; c.beginPath(); c.ellipse(-s * .25, -s * .85, s * .42, s * (.8 + fl), -.45, 0, TAU); c.fill(); c.beginPath(); c.ellipse(s * .2, -s * .85, s * .42, s * (.8 - fl), .45, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(0, 0, s * 1.15, s * .72, 0, 0, TAU); c.fillStyle = AN2C.bee; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 1; c.stroke();
+  c.fillStyle = ANC.ink; c.fillRect(-s * .4, -s * .66, s * .32, s * 1.32); c.beginPath(); c.arc(s * 1.05, 0, s * .45, 0, TAU); c.fill(); c.restore();
+}
+/* 狐火：一朵往上飘的青绿火苗，心里一点白 */
+function fxFoxFire(c, x, y, s, t, i, col) {
+  const fl = 1 + Math.sin(t * 17 + i * 2.1) * .14; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(x, y - s * 1.9 * fl); c.quadraticCurveTo(x + s * 1.05, y - s * .3, x, y + s * .7); c.quadraticCurveTo(x - s * 1.05, y - s * .3, x, y - s * 1.9 * fl); c.closePath();
+  c.fillStyle = col || AN2C.fox; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 1; c.stroke(); c.beginPath(); c.arc(x, y, s * .36, 0, TAU); c.fillStyle = ANC.paper; c.fill();
+}
+/* 角羽：黑褐的一根羽毛，羽根上一截象牙白的弯角 */
+function fxQuill(c, x, y, s, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(0, s * 1.2); c.lineTo(0, s * 2.6); c.strokeStyle = 'rgba(239,230,211,.55)'; c.lineWidth = 1.6; c.stroke();      /* 身后一道白的，飞起来看得见 */
+  c.beginPath(); c.moveTo(0, s); c.quadraticCurveTo(-s * .34, 0, 0, -s); c.quadraticCurveTo(s * .34, 0, 0, s); c.closePath(); c.fillStyle = '#6a5446'; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 1.2; c.stroke(); c.beginPath(); c.moveTo(0, s * .9); c.lineTo(0, -s * .8); c.strokeStyle = '#b5a990'; c.lineWidth = .9; c.stroke();
+  c.beginPath(); c.moveTo(-s * .13, -s * .82); c.quadraticCurveTo(s * .2, -s * 1.2, 0, -s * 1.5); c.lineTo(s * .13, -s * .82); c.closePath(); c.fillStyle = AN2C.ivory; c.fill(); c.stroke(); c.restore();
+}
+/* 一根骨头：两头各两个圆疙瘩 */
+function fxBone(c, x, y, s, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = '#e8dcc0'; c.strokeStyle = ANC.ink; c.lineWidth = 1.1;
+  c.beginPath(); c.rect(-s, -s * .16, s * 2, s * .32); c.fill(); c.stroke(); for (const sx of [-1, 1]) for (const sy of [-1, 1]) { c.beginPath(); c.arc(sx * s, sy * s * .2, s * .24, 0, TAU); c.fill(); c.stroke() }
+  c.fillRect(-s * .92, -s * .13, s * 1.84, s * .26); c.restore();
+}
+/* 往上飘的小十字（回血的绿点） */
+function fxMotes(c, x, y, t, n, R, up, col, sd) {
+  if (FX.low) n = Math.ceil(n / 2); c.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const ph = (t * (.6 + hsh(i, sd) * .5) + hsh(i, sd + 3)) % 1, px = x + (hsh(i, sd + 5) - .5) * 2 * R, py = y - ph * up, s = (1 - ph) * 2.6 + 1.2; c.globalAlpha = Math.sin(ph * PI) * .95; c.beginPath(); c.moveTo(px - s, py); c.lineTo(px + s, py); c.moveTo(px, py - s); c.lineTo(px, py + s); c.strokeStyle = ANC.ink; c.lineWidth = 3; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke() }
+  c.globalAlpha = 1;
+}
+/* 毒针（螫雨）：到点之前几根针从天上扎下来，到点插在地上抖一下 */
+function fxNeedle(c, wx, wy, r, age, pre, LY) {
+  const Z = VIEW.z, sd = Math.round(wx * .29 + wy * .13), L = 22 * Z, up = age >= 0;
+  if (LY !== 2) { if (up && age <= .8) { fxRing(c, wx, wy, r * .2, r * 1.05, age, .4, '#c9d98a'); fxDust(c, wx, wy, age, { n: 6, sp: r * .8, r: 4.5, seed: sd, life: .4, col: '#a8b878' }) } return }
+  if (up && age > .8) return; c.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * TAU + hsh(i, sd) * 2, d = i ? r * (.3 + hsh(i, sd + 1) * .35) : 0, h = up ? 0 : Math.pow(1 - pre, 1.5) * (220 + i * 36), p = anS(wx + Math.cos(a) * d, wy + Math.sin(a) * d, h), tilt = (hsh(i, sd + 3) - .5) * (up ? .5 + Math.sin(age * 40) * .15 * (1 - c01(age / .3)) : .2);
+    c.globalAlpha = up ? (age > .5 ? 1 - (age - .5) / .3 : 1) : c01(pre * 4); const tx = p[0] + Math.sin(tilt) * L, ty = p[1] - Math.cos(tilt) * L;
+    c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(tx, ty); c.strokeStyle = ANC.ink; c.lineWidth = 4; c.stroke(); c.strokeStyle = AN2C.bee; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.arc(p[0], p[1], 2 * Z, 0, TAU); c.fillStyle = '#6f8a3c'; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = .9; c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+/* 屏幕上一点身子中间（按包围盒比例） */
+const anMid = (P, fy) => anPt(P, .5, fy === undefined ? .5 : fy);
+
+/* ---------- 动作 ---------- */
+Object.assign(AN, {
+  /* 獠牙（梼杌的獠牙横扫）：低头、把獠牙别到一边，后腿刨着；猛一甩头，两道象牙白的弧从下往上扫过去，扫到头崩起碎石 */
+  獠牙: { R: .55,
+    pose(an, t, P) {
+      const W = an.W, S = an.sz, L = Math.min(.15, W * .5);
+      if (t < W - L) { const a = anAnt(t, W - L); P.rot = .2 * a; P.pv = 1; P.fx = -8 * S * a; P.sx = 1 - .08 * a; P.sy = 1 - .06 * a; P.jx = Math.sin(t * 46) * .9 * a * c01(t / W + .2) }
+      else if (t < W) { const p = eOut((t - W + L) / L); P.rot = lerp(.2, -.24, p); P.pv = 2; P.fx = lerp(-8 * S, 14 * S, p); P.sx = lerp(.92, 1.14, p); P.sy = lerp(.94, 1.03, p); P.up = Math.sin(p * PI) * 4 * an.sq }
+      else { const v = eIO(c01((t - W) / an.R)); P.rot = -.24 * (1 - v); P.pv = -1; P.fx = 14 * S * (1 - v); P.sx = lerp(1.14, 1, v); P.sy = lerp(1.03, 1, v) }
+    },
+    under(c, an, t) {
+      const W = an.W, d = t - W, sd = an.n & 1 ? 1 : -1, half = (an.half || .9) * .94, R = (an.rr || an.r + 90) * .8, ea = an.ang + half * sd, ex = an.x0 + Math.cos(ea) * R, ey = an.y0 + Math.sin(ea) * R;
+      if (d < 0) { const i = Math.floor(t / .3); fxDust(c, an.x0 - Math.cos(an.ang) * an.r * .7, an.y0 - Math.sin(an.ang) * an.r * .7, t - i * .3, { n: 2, sp: 22 * an.sz, ang: an.ang + PI, half: .5, r: 4 * an.sq, seed: i + an.n, life: .3, al: .6 }) }
+      fxRocks(c, ex, ey, d - .04, { n: 8, sp: 70 * an.sq, vz: 200, r: 3.6 * an.sq, seed: an.n + 2, ang: ea + PI / 2 * sd, half: .8 }); fxDust(c, ex, ey, d - .04, { n: 6, sp: 50 * an.sq, r: 6 * an.sq, seed: an.n, ang: ea + PI / 2 * sd, half: .8 });
+    },
+    over(c, an, t, P) {
+      const W = an.W, L = Math.min(.15, W * .5), sd = an.n & 1 ? 1 : -1, half = (an.half || .9) * .94, R = (an.rr || an.r + 90) * .86, Z = VIEW.z;
+      fxSweep(c, an.x0, an.y0, R, an.ang - half * sd, an.ang + half * sd, (t - (W - L)) / (L + .06), c01((t - W - .07) / .26), 30 * an.sq * Z, 10 * an.sq, 2, { col: AN2C.ivory, edge: ANC.gold, tail: 1.6 });
+    } },
+
+  /* 吞吸（饕餮的吞噬）：后仰、吸一口气、嘴越张越大（内核预警那 1.2 秒）；然后压低身子嘴贴着地一直吸，风线和尘土往嘴里卷；吸完一口吞下，肚子一鼓 */
+  吞吸: { R: .7,
+    pose(an, t, P) {
+      const W = an.W, S = an.sz, w0 = Math.min(1.2, W * .3);
+      if (t < w0) { const a = anAnt(t, w0); P.rot = -.2 * a; P.pv = -1; P.fx = -9 * S * a; P.sy = 1 + .08 * a; P.sx = 1 - .04 * a; P.jx = Math.sin(t * 40) * .7 * (t / w0) }
+      else if (t < W) { const k = eOut(c01((t - w0) / .25)), pul = Math.sin(t * 9) * .025; P.rot = lerp(-.2, .1, k); P.pv = 1; P.fx = lerp(-9, 5, k) * S; P.sx = 1.06 + pul; P.sy = .95 - pul; P.jx = Math.sin(t * 50) * 1.1 }
+      else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 1.6) * PI); P.sx = 1 + .17 * q; P.sy = 1 + .1 * q; P.rot = .1 * (1 - c01(v * 2)); P.pv = 1; P.fx = 5 * S * (1 - v) }
+    },
+    under(c, an, t) {
+      const W = an.W, w0 = Math.min(1.2, W * .3); if (t < w0 * .6 || t > W) return; const hx = an.x0 + Math.cos(an.ang) * an.r, hy = an.y0 + Math.sin(an.ang) * an.r, n = FX.low ? 6 : 12, R0 = an.r + 230, Z = VIEW.z;      /* 地上的尘土一团团往嘴前卷 */
+      c.lineWidth = 1.1; c.strokeStyle = ANC.ink; c.fillStyle = ANC.dust;
+      for (let i = 0; i < n; i++) { const ph = (t * .9 + hsh(i, an.n)) % 1, a = an.ang + (hsh(i, an.n + 2) - .5) * 2.6, r = lerp(R0, 0, eIn(ph)), p = anS(hx + Math.cos(a) * r, hy + Math.sin(a) * r, 4 + ph * 14), s = (2.5 + 4 * (1 - ph)) * Z * an.sq * .7; c.globalAlpha = Math.sin(ph * PI) * .85; c.beginPath(); c.arc(p[0], p[1], s, 0, TAU); c.fill(); c.stroke() }
+      c.globalAlpha = 1; fxRing(c, hx, hy, 150, 30, (t - w0) % .7, .7, ANC.dust);
+    },
+    over(c, an, t, P, u) {
+      const W = an.W, w0 = Math.min(1.2, W * .3), Z = VIEW.z, h = anHead(P, u), s = P.bh * .17, d = t - W;
+      const open = t < w0 ? eOut(c01(t / w0)) : t < W ? 1 : 1 - eOut(c01(d / .12)), front = AN_FRONT[an.id];
+      if (front) { if (open > .04) { c.lineCap = 'round'; for (let i = 0; i < 3; i++) { const r = s * (.5 + i * .4) * open, a0 = -t * (9 - i * 2) * P.dir + i * 2.1; c.beginPath(); c.ellipse(h[0], h[1], r, r * .55, 0, a0, a0 + 3.6); c.strokeStyle = ANC.ink; c.lineWidth = 5; c.stroke(); c.strokeStyle = i % 2 ? '#7a1612' : ANC.paper; c.lineWidth = 2; c.stroke() } } }      /* 自己的嘴前一个旋涡 */
+      else if (open > .04) fxMaw(c, h[0], h[1], s, open, P.dir, P.th);
+      if (t < w0 * .6 || t > W) return; const n = FX.low ? 7 : 14, R0 = (120 + 50 * an.sq) * Z; c.lineCap = 'round';      /* 风线：从四下往嘴里收 */
+      for (let i = 0; i < n; i++) { const ph = (t * 1.7 + hsh(i, an.n + 5)) % 1, a = front ? (i + hsh(i, an.n + 6) * .6) / n * TAU : (P.dir > 0 ? 0 : PI) + (hsh(i, an.n + 6) - .5) * 2.8, r = R0 * (1 - eIn(ph)) + s * .6, l = (16 + 22 * (1 - ph)) * Z, x0 = h[0] + Math.cos(a) * r, y0 = h[1] + Math.sin(a) * r * .7, x1 = h[0] + Math.cos(a) * (r + l), y1 = h[1] + Math.sin(a) * (r + l) * .7;
+        c.globalAlpha = Math.sin(ph * PI) * .9; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = ANC.ink; c.lineWidth = 4; c.stroke(); c.strokeStyle = ANC.paper; c.lineWidth = 1.8; c.stroke() }
+      c.globalAlpha = 1;
+    } },
+
+  /* 坍缩（浑沌）：身子一鼓一鼓地胀起来，墨点往身子里聚；猛地一缩，一圈圈暗紫的圈往里收；被点的那人脚下也收一圈（全团往那儿挤） */
+  坍缩: { R: .6, W0: .3,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W), u = t / W; P.sx = 1 + .12 * a + Math.sin(t * 26) * .02 * u; P.sy = 1 + .1 * a; P.up = 3 * a * an.sq; P.jx = Math.sin(t * 46) * u * 1.2 }
+      else { const v = c01((t - W) / an.R), k = eOut(c01((t - W) / .1)), back = eIO(c01((v - .3) / .7)); P.sx = lerp(lerp(1.12, .8, k), 1, back); P.sy = lerp(lerp(1.1, .84, k), 1, back); P.jx = Math.sin(t * 60) * 2 * (1 - v) }
+    },
+    under(c, an, t) {
+      const d = t - an.W, R = an.r + 170 * Math.min(an.sq, 1.6); fxRing(c, an.x0, an.y0, R, an.r * .4, d, .4, AN2C.voidL); fxRing(c, an.x0, an.y0, R * .8, an.r * .3, d - .1, .38, AN2C.voidD);
+      if (an.tu) { const R2 = (an.a && an.a.r) || 110; fxRing(c, an.tu.x, an.tu.y, R2 * 1.5, R2 * .3, d - .05, .45, AN2C.voidL); fxRing(c, an.tu.x, an.tu.y, R2 * 1.2, R2 * .2, d - .18, .42, AN2C.voidD) }
+    },
+    over(c, an, t, P) {
+      const m = anMid(P, .5), Z = VIEW.z, d = t - an.W; if (d < 0) fxGather(c, m[0], m[1], t / an.W, t, AN2C.voidD, 44 * an.sq * Z, 1.6); else fxStar(c, m[0], m[1], d, 34 * an.sq * Z, AN2C.voidL, .26);
+    } },
+
+  /* 旋舞（浑沌的乱舞）：「是识歌舞」——一拍一跳、一拍一转身，两条舞带绕着身子；读完整个转一圈，舞带扫成一个圈 */
+  旋舞: { R: .55,
+    pose(an, t, P) {
+      const W = an.W, a = anAnt(t, Math.max(.3, W * .2));
+      if (t < W - .3) { const n = Math.floor(t / .5), b = (t - n * .5) / .5, turn = eIO(c01((b - .55) / .45)), cs = Math.cos(PI * (n + turn)); P.sx = (cs < 0 ? -1 : 1) * Math.max(.24, Math.abs(cs)); P.up = Math.sin(b * PI) * 7 * an.sq * a; P.rot = Math.sin(t * PI * 2) * .07 * a; P.sy = 1 - .06 * Math.max(0, Math.cos(b * PI * 2)) * a }
+      else if (t < W + .04) { const q = c01((t - W + .3) / .34), cs = Math.cos(q * TAU), n = Math.floor((W - .3) / .5); P.sx = (cs < 0 ? -1 : 1) * Math.max(.22, Math.abs(cs)) * (n % 2 ? -1 : 1); P.up = Math.sin(q * PI) * 9 * an.sq }
+      else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 2) * PI); P.sx = 1 + .1 * q; P.sy = 1 - .12 * q }
+    },
+    under(c, an, t) {
+      const W = an.W; if (t < W - .3) { const i = Math.floor(t / .5); fxDust(c, an.x0, an.y0, t - i * .5 - .48, { n: 4, sp: an.r + 16, r: 4.5 * an.sq, seed: i + an.n, life: .4, rise: .4, al: .7 }) }
+      const d = t - W; fxRing(c, an.x0, an.y0, an.r, an.r + 120 * Math.min(an.sq, 1.5), d, .45, ANC.gold); fxRing(c, an.x0, an.y0, an.r * .8, an.r + 80, d - .1, .45, AN2C.ribbon);
+    },
+    over(c, an, t, P) {
+      const W = an.W, Z = VIEW.z, m = anMid(P, .45), rx = P.bw * .62, ry = P.bh * .3, pt = (q, r) => [m[0] + Math.cos(q) * r, m[1] + Math.sin(q) * r * ry / rx];
+      if (t < W - .3) { const s = t * 5.5 * P.dir; fxCres(c, pt, rx, s - 2.2, s, 1, 0, 9 * Z, { col: AN2C.ribbon, edge: ANC.gold, tail: 2.2, al: .9 }); fxCres(c, pt, rx * .85, s + PI - 2, s + PI, 1, 0, 7 * Z, { col: ANC.gold, edge: AN2C.ribbon, tail: 2, al: .9 }) }
+      else { const d = t - W; fxSweep(c, an.x0, an.y0, an.r + 70, an.ang, an.ang + TAU * 1.02 * P.dir, (t - W + .3) / .34, c01((d - .05) / .25), 16 * an.sq * Z, 12, 0, { col: AN2C.ribbon, edge: ANC.gold, tail: 2.4 }) }
+    } },
+
+  /* 唤群（蜂君的唤蜂）：悬起来浑身发颤，小蜂从身上一只只钻出来绕着它转；读完一下子打着旋飞散 */
+  唤群: { R: .8,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W), u = t / W; P.up = (6 + 6 * u) * a * an.sq + Math.sin(t * 9) * 2 * a; P.jx = Math.sin(t * 64) * (.6 + 1.4 * u) * a; P.rot = -.08 * a; P.pv = -1; P.sy = 1 + .04 * Math.sin(t * 30) * a }
+      else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 2) * PI); P.up = 12 * an.sq * (1 - eIO(v)); P.rot = -.08 - .12 * q; P.pv = -1; P.sy = 1 + .08 * q; P.jx = Math.sin(t * 64) * 1.5 * (1 - v) }
+    },
+    over(c, an, t, P) {
+      const W = an.W, Z = VIEW.z, m = anMid(P, .5), n = FX.low ? 5 : 9, s = 2.8 * Z * Math.min(an.sq, 1.5), d = t - W;
+      for (let i = 0; i < n; i++) {
+        const born = W * .2 + i / n * W * .7; if (t < born) continue; const age = t - born, a0 = hsh(i, an.n) * TAU + age * (5 + hsh(i, 3) * 3) * (i % 2 ? 1 : -1);
+        let r = Math.min(1, age / .3) * P.bw * (.45 + hsh(i, 5) * .25), al = 1; if (d > 0) { r += eOut(c01(d / an.R)) * 150 * Z * (.6 + hsh(i, 7) * .6); al = 1 - c01((d - an.R * .5) / (an.R * .5)) }
+        if (al <= 0) continue; const x = m[0] + Math.cos(a0) * r, y = m[1] + Math.sin(a0) * r * .55 - (d > 0 ? d * 40 * Z : 0); c.globalAlpha = al; fxBee(c, x, y, s, (i % 2 ? 1 : -1) * .3 + (Math.cos(a0) < 0 ? PI : 0), t, i); c.globalAlpha = 1;
+      }
+      if (d >= 0) { fxWaves(c, m[0] + P.dir * P.bw * .3, m[1], P.dir > 0 ? 0 : PI, d, { n: 3, gap: .1, sp: 40 * Z, life: .4, half: .7, col: AN2C.bee }); fxWaves(c, m[0] - P.dir * P.bw * .3, m[1], P.dir > 0 ? PI : 0, d, { n: 3, gap: .1, sp: 40 * Z, life: .4, half: .7, col: AN2C.bee }) }
+    } },
+
+  /* 嗡鸣（蜂君）：悬着越振越快、越抖越凶，地上一圈圈越来越密，金点往身子里聚；读完全身一震，金圈荡开 */
+  嗡鸣: { R: .6,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W), u = t / W; P.up = (5 + 6 * u) * an.sq * a; P.jx = Math.sin(t * (40 + 70 * u)) * (.4 + 2.2 * u) * a; P.sy = 1 + Math.sin(t * 30) * .04 * a; P.sx = 1 - .04 * u }
+      else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 2.2) * PI); P.up = 11 * an.sq * (1 - eOut(c01(v * 1.5))); P.sx = 1 + .16 * q; P.sy = 1 - .14 * q; P.jx = Math.sin(t * 80) * 2.5 * (1 - v) }
+    },
+    under(c, an, t) {
+      const W = an.W, u = c01(t / W), d = t - W;
+      if (d < 0) { const per = lerp(.55, .18, u), i = Math.floor(t / per); for (let j = Math.max(0, i - 1); j <= i; j++) fxRing(c, an.x0, an.y0, an.r * .6, an.r + 34 * an.sq, t - j * per, .4, AN2C.bee) }
+      else { fxRing(c, an.x0, an.y0, an.r, an.r + 170, d, .5, ANC.gold); fxRing(c, an.x0, an.y0, an.r, an.r + 120, d - .1, .5, ANC.paper); fxDust(c, an.x0, an.y0, d, { n: 10, sp: an.r + 60, r: 5 * an.sq, seed: an.n }) }
+    },
+    over(c, an, t, P) {
+      const m = anMid(P, .5), Z = VIEW.z, d = t - an.W; if (d < 0) fxGather(c, m[0], m[1], t / an.W, t, AN2C.bee, 40 * an.sq * Z, 1.3);
+      else { fxStar(c, m[0], m[1], d, 30 * an.sq * Z, ANC.gold, .25); for (const sg of [-1, 1]) fxWaves(c, m[0], m[1], sg > 0 ? 0 : PI, d, { n: 4, gap: .08, sp: 90 * Z, life: .45, half: 1.1, col: ANC.gold, col2: ANC.paper }) }
+    } },
+
+  /* 翘尾（蜂君的螫雨）：尾针朝天一翘、一抖，毒针往上射出去；之后悬着等针从天上扎进圈里（扎下来的在 fxNeedle） */
+  翘尾: { R: .45, zfx: 'needle',
+    pose(an, t, P) {
+      const W = an.W, TF = Math.min(.32, W * .3);
+      if (t < TF) { const a = eOut(c01(t / TF)); P.rot = .3 * a; P.pv = 1; P.up = 5 * a * an.sq; P.jx = Math.sin(t * 60) * 1.4 * a; P.sy = 1 + .04 * a }
+      else if (t < TF + .16) { const p = eOut((t - TF) / .16); P.rot = lerp(.3, .06, p); P.pv = 1; P.up = (5 + 6 * Math.sin(p * PI)) * an.sq }
+      else if (t < W) { P.rot = .06; P.pv = 1; P.up = 5 * an.sq + Math.sin(t * 9) * 1.5; P.jx = Math.sin(t * 50) * .5 }
+      else { const v = eIO(c01((t - W) / an.R)); P.rot = .06 * (1 - v); P.pv = 1; P.up = 5 * an.sq * (1 - v) }
+    },
+    over(c, an, t, P) {
+      const TF = Math.min(.32, an.W * .3), Z = VIEW.z, tl = anPt(P, .06, .5); c.lineCap = 'round';
+      for (let i = 0; i < 5; i++) { const age = t - TF - i * .035; if (age < 0 || age > .4) continue; const x = tl[0] + (i - 2) * 5 * Z + (i - 2) * age * 60 * Z, y = tl[1] - age * 620 * Z; c.globalAlpha = 1 - age / .4; c.beginPath(); c.moveTo(x, y); c.lineTo(x - (i - 2) * 2 * Z, y + 16 * Z); c.strokeStyle = ANC.ink; c.lineWidth = 3.6; c.stroke(); c.strokeStyle = AN2C.bee; c.lineWidth = 1.8; c.stroke() }
+      c.globalAlpha = 1; if (t >= TF && t < TF + .2) fxStar(c, tl[0], tl[1], t - TF, 14 * Z * an.sq, '#6f8a3c', .18);
+    } },
+
+  /* 盾冲（戍魁）：大盾顶在前面、压低身子刨地（冲撞的身法），冲出去；撞到头盾上一颗星 */
+  盾冲: { R: .55,
+    pose(an, t, P, u) { AN.冲撞.pose(an, t, P, u) },
+    under(c, an, t, u) { AN.冲撞.under(c, an, t, u) },
+    over(c, an, t, P) {
+      AN.冲撞.over(c, an, t, P); const W = an.W, t0 = W - .1, Z = VIEW.z, a = anAnt(t, t0), q = (t - t0) / .22, fwd = q < 0 ? a : 1 - c01((t - t0 - .3) / .25), p = anPt(P, .8 + .1 * fwd, .48 + .06 * fwd);
+      fxShield(c, p[0], p[1], P.bh * (.24 + .06 * fwd), P.dir, P.th - .12 * fwd * P.dir);
+      if (an.mv) { const h = anPt(P, 1, .5); fxStar(c, h[0], h[1], t - t0 - .2, 26 * an.sq * Z, ANC.gold, .25) }
+    } },
+
+  /* 投戈（戍魁）：往后一仰、把短戈举过头（蓄势）；甩手扔出去，戈划着弧落进圈里，到点正好扎进地里 */
+  投戈: { R: .55,
+    pose(an, t, P) {
+      const W = an.W, F = clamp(W * .4, .25, .6), T = W - F;
+      if (t < T) { const a = anAnt(t, T); P.rot = -.22 * a; P.pv = -1; P.fx = -5 * an.sz * a; P.sy = 1 + .04 * a; if (W > .8) P.jx = Math.sin(t * 40) * .5 * a }
+      else if (t < T + .25) { const p = eOut((t - T) / .25); P.rot = lerp(-.22, .2, p); P.pv = 2; P.fx = lerp(-5, 7, p) * an.sz }
+      else { const v = eIO(c01((t - T - .25) / .45)); P.rot = .2 * (1 - v); P.pv = 1; P.fx = 7 * an.sz * (1 - v) }
+    },
+    under(c, an, t) { const d = t - an.W; for (const z of an.zs.length ? an.zs : [{ x: an.tx, y: an.ty, r: an.tr || 50 }]) { if (z.x === undefined) continue; const R = z.r || 50, sd = Math.round(z.x * .3 + z.y * .7); fxCrack(c, z.x, z.y, R * .7, d, 1.1, sd, 6, 0); fxRing(c, z.x, z.y, R * .2, R * 1.05, d, .4, ANC.gold); fxRocks(c, z.x, z.y, d, { n: 7, sp: R * .9, vz: 180, seed: sd }); fxDust(c, z.x, z.y, d, { n: 7, sp: R, r: 6, seed: sd }) } },
+    over(c, an, t, P) { const W = an.W, F = clamp(W * .4, .25, .6), T = W - F, Z = VIEW.z; if (t < T + .05) { const hd = anPt(P, .3, 1.02), tl = anPt(P, .62, .62); fxGe(c, tl[0], tl[1], hd[0] - P.dir * 4 * Z, hd[1] - 14 * Z, Z) } },      /* 举在头顶后面 */
+    hit(c, an, t, P) {      /* 飞出去、扎在地上的戈：跟圈里的人一起排远近（人站在圈里也盖不住它） */
+      const W = an.W, F = clamp(W * .4, .25, .6), T = W - F, Z = VIEW.z, zs = an.zs.length ? an.zs : an.tx !== undefined ? [{ x: an.tx, y: an.ty }] : []; if (t < T + .05 || t > W + an.R * .85) return;
+      const pos = (z, k, i) => anS(lerp(an.x0, z.x, k) + i * 6, lerp(an.y0, z.y, k), lerp(56, 4, k) + Math.sin(k * PI) * (60 + Math.hypot(z.x - an.x0, z.y - an.y0) * .14)), L = 44 * Z;
+      zs.forEach((z, i) => {
+        const k = c01((t - T - i * .05) / F);
+        if (k < 1) { const p = pos(z, k, i), q = pos(z, Math.min(1, k + .05), i), ux = q[0] - p[0], uy = q[1] - p[1], l = Math.hypot(ux, uy) || 1; fxGe(c, p[0] - ux / l * L * .6, p[1] - uy / l * L * .6, p[0] + ux / l * L * .4, p[1] + uy / l * L * .4, Z) }
+        else { const g = anS(z.x, z.y), wob = Math.sin((t - T - F) * 46) * .16 * (1 - c01((t - T - F) / .35)), A = 1.1 + wob, sg = z.x >= an.x0 ? 1 : -1; c.globalAlpha = 1 - c01((t - W - an.R * .5) / (an.R * .35)); fxGe(c, g[0] - sg * Math.cos(A) * L, g[1] - Math.sin(A) * L, g[0], g[1] + 3 * Z, Z); c.globalAlpha = 1 }      /* 扎在地上：杆子朝扔过来的那边斜着，抖几下 */
+      });
+    } },
+
+  /* 戈刺（戍魁的普通攻击）：往后一收，长戈直直捅出去，戈尖一颗星 */
+  戈刺: { R: .4,
+    pose(an, t, P) {
+      const W = an.W, S = an.sz, L = Math.min(.1, W * .45), D = clamp((an.gap || 0) + 8, 6, 30);
+      if (t < W - L) { const a = anAnt(t, W - L); P.fx = -5 * S * a; P.rot = -.09 * a; P.pv = -1 }
+      else if (t < W) { const p = eOut((t - W + L) / L); P.fx = lerp(-5 * S, D, p); P.rot = lerp(-.09, .08, p); P.pv = 2; P.sx = 1 + .06 * p }
+      else { const v = eIO(c01((t - W) / an.R)); P.fx = D * (1 - v); P.rot = .08 * (1 - v); P.pv = 1; P.sx = 1 + .06 * (1 - v) }
+    },
+    over(c, an, t, P) {
+      const W = an.W, L = Math.min(.1, W * .45), Z = VIEW.z, b = anPt(P, .62, .55), tg = anTgt(an, 26, 14), dx = tg[0] - b[0], dy = tg[1] - b[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+      const reach = t < W - L ? lerp(.25, .05, anAnt(t, W - L)) : t < W ? lerp(.05, 1, eOut((t - W + L) / L)) : 1 - eIO(c01((t - W - .05) / (an.R * .8))) * .75, len = Math.min(l, 90 * Z) * reach + 26 * Z, tip = [b[0] + ux * len, b[1] + uy * len];
+      if (t > W + an.R * .9) return; fxGe(c, b[0] - ux * 30 * Z, b[1] - uy * 30 * Z, tip[0], tip[1], Z);
+      if (t > W - L && t < W + .1) fxSpeed(c, tip[0], tip[1], ux, uy, 30 * Z, 5 * Z, ANQ.now, 3, an.n);
+    },
+    hit(c, an, t) { const p = anTgt(an, 30, 10); fxStar(c, p[0], p[1], t - an.W, 15 * an.sq * VIEW.z, ANC.gold) } },
+
+  /* 扇翅（穷奇的风旋）：人立起来张开翅膀（蓄势），猛往下一扇，一道道风弧往前荡、地上的土刮开 */
+  扇翅: { R: .6,
+    pose(an, t, P) {
+      const W = an.W, L = Math.min(.18, W * .5);
+      if (t < W - L) { const a = anAnt(t, W - L); P.rot = -.32 * a; P.pv = -1; P.up = 8 * a * an.sq; P.sy = 1 + .06 * a; P.jx = Math.sin(t * 40) * .8 * a * c01(t / W + .2); P.wing = .95 * a }
+      else if (t < W) { const p = eIn((t - W + L) / L); P.rot = lerp(-.32, .15, p); P.pv = 2; P.up = 8 * an.sq * (1 - p); P.sx = lerp(1, 1.12, p); P.wing = lerp(.95, -1, p) }
+      else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 2) * PI); P.rot = .15 * (1 - eIO(v)); P.pv = 1; P.sy = 1 - .12 * q; P.sx = 1.12 - .12 * eIO(v); P.wing = lerp(-1, 0, v) }
+    },
+    under(c, an, t) { const d = t - an.W; fxDust(c, an.x0 + Math.cos(an.ang) * an.r, an.y0 + Math.sin(an.ang) * an.r, d, { n: 12, sp: an.r + 110, ang: an.ang, half: 1.2, r: 6 * an.sq, seed: an.n, life: .6 }); fxRing(c, an.x0, an.y0, an.r, an.r + 150, d, .5, AN2C.wind) },
+    over(c, an, t, P) {
+      const W = an.W, L = Math.min(.18, W * .5), Z = VIEW.z, m = anMid(P, .55), d = t - W;
+      if (d < 0 && t > W * .3) fxGather(c, m[0] + P.dir * P.bw * .1, m[1] - P.bh * .25, c01((t - W * .3) / (W * .7)), t, AN2C.wind2, 50 * an.sq * Z, 1);
+      fxWaves(c, m[0] + P.dir * P.bw * .25, m[1], P.dir > 0 ? .15 : PI - .15, d + L * .3, { n: 5, gap: .07, sp: 150 * Z, life: .5, half: .85, col: AN2C.wind, col2: AN2C.wind2, r0: 20 });
+      if (d > -.05 && d < .35) fxSpeed(c, m[0] + P.dir * P.bw * .6, m[1], P.dir, .1, 60 * Z, P.bh * .5, ANQ.now, 6, an.n, AN2C.wind);
+    } },
+
+  /* 腾跃（穷奇的腾空）：伏低、翅膀张开（蓄势），一扇跳起来，划一道高弧落到狱墙上（内核这 0.9 秒把它挪过去） */
+  腾跃: { R: 1.2,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W); P.sy = 1 - .2 * a; P.sx = 1 + .1 * a; P.rot = .1 * a; P.pv = 1; P.jx = Math.sin(t * 46) * a; P.wing = .9 * a }
+      else if (t < W + .9) { const q = (t - W) / .9; P.up = Math.sin(q * PI) * 42 * an.sq; P.rot = lerp(-.35, .12, q); P.pv = 0; P.sx = 1.08; P.sy = q < .15 ? lerp(.8, 1.1, q / .15) : 1.05; P.wing = Math.sin(t * 22) }
+      else { const v = c01((t - W - .9) / (an.R - .9)), q = Math.sin(c01(v * 2) * PI); P.sy = 1 - .18 * q; P.sx = 1 + .1 * q }
+    },
+    under(c, an, t, u) { const d = t - an.W; fxDust(c, an.x0, an.y0, d, { n: 8, sp: an.r + 60, r: 4.5 * an.sq, seed: an.n }); fxRing(c, an.x0, an.y0, an.r, an.r + 110, d, .45, AN2C.wind); fxDust(c, u.x, u.y, d - .9, { n: 7, sp: an.r + 40, r: 4.5 * an.sq, seed: an.n + 3 }) },
+    over(c, an, t, P) { const d = t - an.W, Z = VIEW.z, m = anMid(P, .5); if (d >= 0 && d < .5) { fxWaves(c, m[0], P.Y, PI / 2, d, { n: 3, gap: .08, sp: 70 * Z, life: .4, half: 1.2, col: AN2C.wind, col2: AN2C.wind2 }); fxSpeed(c, m[0], m[1], 0, -1, 60 * Z, P.bw * .3, ANQ.now, 5, an.n, AN2C.wind) } } },
+
+  /* 潜入（猰貐的潜渊）：昂头，一头扎进弱水，身子往下缩没了（溅起水花）；底下看不见的那几秒归 45_mech4.js 画漩涡；
+     到点从圈里破水而出——水柱、水花、张嘴就咬。W 是从潜下去到冒出来的整段（内核给圈的时长） */
+  潜入: { R: .9,
+    pose(an, t, P) {
+      const W = an.W, S0 = Math.min((an.a && an.a.sink) || .9, W * .5);
+      if (t < .22) { const a = eOut(t / .22); P.rot = -.25 * a; P.pv = -1; P.up = 5 * a * an.sq; P.sy = 1 + .05 * a }
+      else if (t < W) { const p = c01((t - .22) / (S0 - .22)); P.rot = lerp(-.25, .3, eIO(p)); P.pv = 1; P.sy = lerp(1.05, .12, eIn(p)); P.sx = 1 + .12 * p; P.up = 5 * an.sq * (1 - c01(p * 3)) }
+      else { const d = t - W, v = c01(d / an.R), k = eOut(c01(d / .14)); P.sy = lerp(.2, 1.16, k) - .16 * eIO(c01((d - .14) / .3)); P.sx = lerp(.85, 1, k); P.up = Math.sin(c01(d / .5) * PI) * 16 * an.sq; P.rot = -.3 * (1 - eIO(c01(d / .6))); P.pv = -1; P.mouth = 1 - v }
+    },
+    under(c, an, t) {
+      const W = an.W, S0 = Math.min((an.a && an.a.sink) || .9, W * .5), d1 = t - .4, R = an.r;
+      fxRing(c, an.x0, an.y0, R * .5, R + 50, d1, .5, AN2C.waterL); fxRing(c, an.x0, an.y0, R * .3, R + 30, d1 - .18, .5, AN2C.water); fxRocks(c, an.x0, an.y0, d1, { n: 10, sp: R * 1.2, vz: 230, r: 3.2, seed: an.n, col: '#9fd0e8', col2: AN2C.waterL, life: .7 }); fxRocks(c, an.x0, an.y0, t - S0 + .1, { n: 6, sp: R * .7, vz: 150, r: 2.8, seed: an.n + 4, col: '#9fd0e8', col2: AN2C.waterL, life: .5 });
+      if (an.tx === undefined) return; const tr = an.tr || 100, d = t - W;
+      if (d < 0 && d > -.6) fxRing(c, an.tx, an.ty, tr * .95, tr * .25, d + .6, .6, AN2C.waterL);
+      fxRing(c, an.tx, an.ty, tr * .2, tr * 1.1, d, .45, AN2C.waterL); fxRing(c, an.tx, an.ty, tr * .1, tr * .8, d - .1, .45, '#8fc6e0'); fxRocks(c, an.tx, an.ty, d, { n: 12, sp: tr * .9, vz: 280, r: 3.4, seed: an.n + 7, col: '#9fd0e8', col2: AN2C.waterL, life: .8 }); fxDust(c, an.tx, an.ty, d, { n: 8, sp: tr * .8, r: 6, seed: an.n + 2, col: AN2C.waterL });
+    },
+    over(c, an, t, P, u) { const d = t - an.W; if (d < -.02 || d > .4) return; const h = anHead(P, u); fxBite(c, h[0] + P.dir * 12 * VIEW.z, h[1] + 4 * VIEW.z, d - .08, 15 * an.sq * VIEW.z, P.dir) },
+    hit(c, an, t) { if (an.tx !== undefined) fxGeyser(c, an.tx, an.ty, 64, t - an.W, 1, 2) } },
+
+  /* 幻身（九尾狐的九尾幻身）：化烟落在新的地方（内核那一拍就挪过去了），身子打着转、从小到大显出来，九点狐火绕着转一圈再往外炸开 */
+  幻身: { R: .7,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const k = eOut(c01(t / W)), cs = Math.cos(k * TAU); P.sx = (cs < 0 ? -1 : 1) * Math.max(.24, Math.abs(cs)) * lerp(.6, 1, k); P.sy = lerp(.6, 1.04, k); P.up = Math.sin(k * PI) * 6 * an.sq }
+      else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 2) * PI); P.rot = -.12 * q; P.pv = -1; P.sy = 1 + .05 * q; P.mouth = q }
+    },
+    under(c, an, t) { fxDust(c, an.x0, an.y0, t, { n: 10, sp: an.r + 50, r: 7 * an.sq, seed: an.n, life: .7, col: '#b8a8dc', rise: 1.6 }); fxRing(c, an.x0, an.y0, an.r * .6, an.r + 90, t - an.W, .5, AN2C.fox) },
+    over(c, an, t, P) {
+      const W = an.W, Z = VIEW.z, m = anMid(P, .45), d = t - W, n = 9, s = 4.2 * Z * Math.min(an.sq, 1.5);
+      for (let i = 0; i < n; i++) { const a = i / n * TAU + t * 4.2, out = d > 0 ? eOut(c01(d / (an.R * .8))) : 0, r = P.bw * lerp(.3, .62, c01(t / W)) + out * 120 * Z, al = 1 - c01((d - an.R * .45) / (an.R * .4)); if (al <= 0) continue; c.globalAlpha = al; fxFoxFire(c, m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r * .4, s, t, i, i % 3 ? AN2C.fox : AN2C.foxV); c.globalAlpha = 1 }
+    } },
+
+  /* 尾扫（九尾狐的狐尾扫）：伏低拧身（蓄势），整个身子一转，三道尾弧只扫面前那片扇形，弧边一线青绿的狐火 */
+  尾扫: { R: .5,
+    pose(an, t, P, u) { AN.甩尾.pose(an, t, P, u) },
+    under(c, an, t) { const W = an.W, L = Math.min(.26, W * .5), sd = an.n & 1 ? 1 : -1, half = (an.half || 1) * .94, R = (an.rr || an.r + 90) * .7, ea = an.ang + half * sd; fxDust(c, an.x0 + Math.cos(ea) * R, an.y0 + Math.sin(ea) * R, t - W, { n: 6, sp: 50, r: 5.5 * an.sq, seed: an.n, ang: ea, half: .8 }) },
+    over(c, an, t, P) {
+      const W = an.W, L = Math.min(.26, W * .5), sd = an.n & 1 ? 1 : -1, half = (an.half || 1) * .94, R = (an.rr || an.r + 90) * .86, Z = VIEW.z;
+      fxSweep(c, an.x0, an.y0, R, an.ang - half * sd, an.ang + half * sd, (t - (W - L * .5)) / (L * .5 + .06), c01((t - W - .07) / .26), 24 * an.sq * Z, 8 * an.sq, 3, { col: ANC.paper, edge: '#2fb89a', tail: 1.8 });
+    } },
+
+  /* 飞扑（乌鬣的猛扑）：伏低、屁股扭两下（蓄势），整个腾空沿那条线扑过去，落地一爪（内核在出手那一拍把它挪到头，跟冲撞一样） */
+  飞扑: { R: .5,
+    pose(an, t, P, u) {
+      const W = an.W, S = an.sz, t0 = W - .1, q = (t - t0) / .24;
+      if (q < 0) { const a = anAnt(t, t0), k = c01((t - (t0 - .45)) / .4); P.rot = .1 * a; P.pv = 1; P.fx = -8 * S * a; P.sy = 1 - (.14 + .06 * k) * a; P.sx = 1 + .06 * a; P.jx = Math.sin(t * 24) * (.4 + 1.6 * k) * a }
+      else if (q < 1 && (an.mv || t < W + .07)) { const e = anChargeEnd(an, u), sx = an.mv ? an.ox : an.x0, sy = an.mv ? an.oy : an.y0, L = Math.hypot(e[0] - sx, e[1] - sy); P.ax = lerp(sx, e[0], q); P.ay = lerp(sy, e[1], q); P.up = Math.sin(q * PI) * (18 + L * .08) * an.sq; P.rot = lerp(-.32, .26, q); P.pv = 0; P.sx = 1.2; P.sy = .9; P.run = 1 }
+      else if (an.mv) { const v = c01((t - t0 - .24) / (an.R - .1)), b = Math.sin(c01(v * 2) * PI); P.rot = .2 * (1 - eOut(v)); P.pv = 1; P.sy = 1 - .16 * b; P.sx = 1 + .1 * b }
+    },
+    under(c, an, t, u) {
+      const W = an.W, S = an.sz, t0 = W - .1, bx = an.x0 - Math.cos(an.ang) * an.r * .7, by = an.y0 - Math.sin(an.ang) * an.r * .7;
+      if (t < t0) { const i = Math.floor(t / .35); fxDust(c, bx, by, t - i * .35, { n: 2, sp: 24 * S, ang: an.ang + PI, half: .5, r: 4.2 * an.sq, seed: i + an.n, life: .35, al: .6 }) }
+      fxDust(c, an.x0, an.y0, t - t0, { n: 6, sp: 46 * S, ang: an.ang + PI, half: .9, r: 6 * an.sq, seed: an.n + 1 });
+      if (!an.mv) return; const e = [u.x, u.y], d = t - t0 - .24; fxDust(c, e[0], e[1], d, { n: 9, sp: an.r + 40, r: 6.5 * an.sq, seed: an.n + 5 }); fxCrack(c, e[0] + Math.cos(an.ang) * an.r * .6, e[1] + Math.sin(an.ang) * an.r * .6, an.r * 1.2, d, 1, an.n, 6, 0);
+    },
+    over(c, an, t, P) { const q = (t - (an.W - .1)) / .24; if (q < 0 || q > 1.1) return; const ux = Math.cos(an.ang), uy = Math.sin(an.ang) * KY, l = Math.hypot(ux, uy) || 1; fxSpeed(c, P.X, P.Y - P.bh * .5, ux / l, uy / l, 54 * an.sq * VIEW.z, P.bh * .38, ANQ.now, 6, an.n) },
+    hit(c, an, t, P, u) {
+      if (!an.mv) return; const d = t - (an.W - .1) - .24; if (d < -.05 || d > .4) return; const Z = VIEW.z, p = anS(u.x + Math.cos(an.ang) * (an.r + 16), u.y + Math.sin(an.ang) * (an.r + 16), 22);
+      fxClaw(c, p[0], p[1], 34 * an.sq * Z, P.dir, c01((d + .05) / .1), c01((d - .14) / .24)); fxStar(c, p[0], p[1], d - .02, 20 * an.sq * Z, ANC.red, .2);
+    } },
+
+  /* 啃食（洪彘的啖尸）：低头凑到地上那堆尸骨跟前，一下一下啃，碎骨渣崩起来、身上冒绿点（读条，能打断）；读完抬头，一圈绿光 */
+  啃食: { R: .5,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, Math.min(.3, W * .3)), g = Math.max(0, Math.sin(t * 13)); P.rot = (.28 + .08 * g) * a; P.pv = 1; P.fx = 5 * an.sz * a; P.sy = 1 - .05 * a - .03 * g; P.jx = Math.sin(t * 13) * .7 * a }
+      else { const v = c01((t - W) / an.R), k = eOut(c01(v * 3)), back = eIO(c01((v - .4) / .6)); P.rot = lerp(lerp(.3, -.14, k), 0, back); P.pv = -1; P.fx = 5 * an.sz * (1 - k); P.mouth = 1 - back }
+    },
+    under(c, an, t) {
+      const W = an.W, bx = an.x0 + Math.cos(an.ang) * (an.r + 10), by = an.y0 + Math.sin(an.ang) * (an.r + 10), p = anS(bx, by), Z = VIEW.z, al = t < W ? c01(t / .2) : 1 - c01((t - W) / (an.R * .8));
+      if (al > 0) { c.globalAlpha = al; fxBone(c, p[0] - 6 * Z, p[1] + 2 * Z, 9 * Z, .5); fxBone(c, p[0] + 5 * Z, p[1], 8 * Z, -.7); c.beginPath(); c.arc(p[0] + 1 * Z, p[1] - 4 * Z, 4.6 * Z, 0, TAU); c.fillStyle = '#e8dcc0'; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 1.1; c.stroke(); c.fillStyle = ANC.ink; c.fillRect(p[0] - 1 * Z, p[1] - 5 * Z, 1.4 * Z, 1.4 * Z); c.fillRect(p[0] + 1.8 * Z, p[1] - 5 * Z, 1.4 * Z, 1.4 * Z); c.globalAlpha = 1 }
+      if (t < W) { const per = 2 * PI / 13, i = Math.floor((t + per * .25) / per); fxRocks(c, bx, by, t - i * per + per * .25, { n: 4, sp: 30, vz: 110, r: 2.2, seed: i + an.n, col: '#e8dcc0', col2: '#b5a990', life: .4 }) }
+      else fxRing(c, an.x0, an.y0, an.r * .6, an.r + 70, t - W, .5, AN2C.heal);
+    },
+    over(c, an, t, P) { const m = anMid(P, .7), Z = VIEW.z, d = t - an.W; if (d < 0 && t > .2) fxMotes(c, m[0], m[1], t, 7, P.bw * .4, 50 * Z, '#7ac070', an.n); else if (d >= 0) fxStar(c, m[0], m[1] - P.bh * .1, d, 24 * an.sq * Z, '#7ac070', .26) } },
+
+  /* 叼起（蛊雕的掠食）：一探身叼住人（内核那一拍就叼住了），扇着翅膀悬到半空，一直扑腾着；松口或者摔人的时候由 anTick 接「落地」 */
+  叼起: { R: 7.6,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const p = eOut(c01(t / W)); P.fx = 16 * an.sz * p; P.rot = .2 * p; P.pv = 1; P.wing = -1; P.bs = { st: 'dive' } }
+      else { const v = t - W, k = eOut(c01(v / .4)), fl = Math.sin(t * 13); P.fx = 16 * an.sz * (1 - k); P.up = AN_GRAB_H * k + fl * 3 * k; P.rot = lerp(.2, -.05, k); P.pv = 0; P.wing = fl }
+    },
+    under(c, an, t, u) { const v = t - an.W; if (v < .3) return; const i = Math.floor((v - .3) / .45); fxDust(c, u.x, u.y, v - .3 - i * .45, { n: 5, sp: an.r + 40, r: 5 * an.sq, seed: i + an.n, life: .45, rise: .3, al: .55 }) } },
+  落地: { R: .5, stag: 1,
+    pose(an, t, P) { if (t < .32) { const v = t / .32; P.up = (an.h0 || 0) * (1 - eIn(v)); P.wing = Math.sin(t * 30); P.rot = .1 * v; P.pv = 0 } else { const q = Math.sin(c01((t - .32) / .18) * PI); P.sy = 1 - .16 * q; P.sx = 1 + .1 * q } },
+    under(c, an, t, u) { fxDust(c, u.x, u.y, t - .32, { n: 8, sp: an.r + 30, r: 5.5 * an.sq, seed: an.n, life: .5 }); fxRing(c, u.x, u.y, an.r * .5, an.r + 50, t - .32, .4) } },
+
+  /* 抖羽（蛊雕的角羽）：张开翅膀、浑身一抖（蓄势），带角的黑羽一根根往天上射出去（落下来、插在地上的羽刺在 45_mech4.js） */
+  抖羽: { R: .6,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W); P.wing = .95 * a; P.up = 5 * a * an.sq; P.sy = 1 + .05 * a; P.rot = -.12 * a; P.pv = -1; P.jx = Math.sin(t * 60) * 1.6 * a }
+      else { const v = c01((t - W) / an.R), k = 1 - v; P.jx = Math.sin(t * 70) * 2.6 * k; P.wing = Math.sin(t * 34) * .8 * k; P.sx = 1 + .06 * Math.sin(t * 40) * k; P.up = 5 * an.sq * k }
+    },
+    over(c, an, t, P) {
+      const W = an.W, Z = VIEW.z, s = 11 * Z * Math.min(an.sq, 1.5);
+      for (let i = 0; i < 6; i++) { const age = t - W - i * .05; if (age < 0 || age > .55) continue; const o = anPt(P, .3 + (i % 3) * .18, .62 + (i % 2) * .12), vx = (hsh(i, an.n) - .5) * 160 * Z, x = o[0] + vx * age, y = o[1] - (420 * age - 200 * age * age) * Z * 1.4; c.globalAlpha = 1 - c01((age - .35) / .2); fxQuill(c, x, y, s, Math.atan2(vx, 1) * .5 + Math.sin(age * 20 + i) * .3); c.globalAlpha = 1 }
+      if (t >= W && t < W + .25) { const m = anMid(P, .55); fxStar(c, m[0], m[1], t - W, 26 * an.sq * Z, '#3a3038', .22) }
+    } },
+
+  /* 翻泥（鼍的沉泥）：就地打个滚，泥浆溅一圈（躺在泥里的样子在下面的 anIdle / anPose） */
+  翻泥: { R: .5,
+    pose(an, t, P, u) { AN.甩尾.pose(an, t, P, u); if (t > an.W) P.sy *= .92 },
+    under(c, an, t) { const d = t - an.W + .05, R = (an.a && an.a.r) || 110; fxRing(c, an.x0, an.y0, an.r * .5, R, d, .5, '#a08458'); fxRocks(c, an.x0, an.y0, d, { n: 12, sp: R * 1.1, vz: 200, r: 3.6, seed: an.n, col: '#6a5030', col2: '#9a7a4a', life: .7 }); fxDust(c, an.x0, an.y0, d, { n: 10, sp: R, r: 6 * an.sq, seed: an.n + 2, col: '#8a6a40', rise: .4 }) },
+    over(c, an, t, P, u) { AN.甩尾.over(c, an, t, P, u) } },
+
+  /* 喷泥（鼍）：点了人以后那 5 秒是蓄势——头转过去，肚子一鼓一鼓越胀越大，嘴边冒泥泡；到点一股泥浆顺着线冲出去（方向在 ydSludgeBoom 那一拍对准内核算的泥浆线） */
+  喷泥: { R: .7,
+    pose(an, t, P) {
+      const W = an.W, L = Math.min(.18, W * .4);
+      if (t < W - L) { const a = anAnt(t, W - L), u = t / W, pul = Math.sin(t * (6 + 10 * u)) * .03 * u; P.sx = 1 + .1 * u * a + pul; P.sy = 1 + .08 * u * a - pul; P.rot = -.08 * a * u; P.pv = -1; P.fx = -5 * an.sz * a * u; P.jx = Math.sin(t * 46) * u * .9 }
+      else if (t < W) { const p = eOut((t - W + L) / L); P.rot = lerp(-.08, .1, p); P.pv = 2; P.fx = lerp(-5, 8, p) * an.sz; P.sx = lerp(1.13, .96, p); P.sy = lerp(1.08, .97, p) }
+      else { const v = c01((t - W) / an.R), e = eIO(c01((v - .5) / .5)); P.rot = .1 * (1 - e); P.pv = 1; P.fx = 8 * an.sz * (1 - e); P.jx = v < .5 ? Math.sin(t * 50) : 0 }
+    },
+    under(c, an, t) { const d = t - an.W; if (d < 0) return; const L = Math.min(an.len || 400, 560); for (let i = 1; i <= 7; i++) { const f = i / 7; fxDust(c, an.x0 + Math.cos(an.ang) * L * f, an.y0 + Math.sin(an.ang) * L * f, d - f * .25, { n: 4, sp: 34, r: 6 * an.sq, seed: i + an.n, col: '#8a6a40', life: .6 }) } },
+    over(c, an, t, P, u) {
+      const h = anHead(P, u), Z = VIEW.z, d = t - an.W;
+      if (d < 0) { const k = c01(t / an.W), n = FX.low ? 3 : 6; c.strokeStyle = ANC.ink; c.lineWidth = 1; for (let i = 0; i < n; i++) { const ph = (t * (1.2 + k) + hsh(i, an.n)) % 1, r = (1.5 + 3.5 * ph) * Z * (.5 + k), x = h[0] + P.dir * (2 + hsh(i, 3) * 8) * Z, y = h[1] + (hsh(i, 5) - .5) * 10 * Z - ph * 8 * Z; c.globalAlpha = (1 - ph) * (.3 + .7 * k); c.fillStyle = i % 2 ? '#8a6a40' : '#b0905a'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke() } c.globalAlpha = 1; return }      /* 嘴边冒泥泡，越到后面越多越大 */
+      const Lw = Math.min(an.len || 400, 320), p = anS(u.x + Math.cos(an.ang) * Lw, u.y + Math.sin(an.ang) * Lw, 8); fxSpray(c, h[0], h[1], p[0], p[1], d + .04, { col: '#7a5a30', col2: '#b0905a', spread: 30 * an.sq, seed: an.n, dur: .5, fly: .45 });
+    } },
+
+  /* 擂鼓（鼍的鼍鼓）：人立起来（蓄势），砸下去敲一下肚皮——肚子一震、一圈声浪；还有下一下（more）就再慢慢立起来 */
+  擂鼓: { R: 1,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W); P.rot = -.2 * a; P.pv = -1; P.up = 6 * a * an.sq; P.sy = 1 + .06 * a; return }
+      const d = t - W;
+      if (d < .12) { const p = eIn(d / .12), r0 = W > 0 || an.more0 ? -.2 : -.05; P.rot = lerp(r0, .06, p); P.pv = 2; P.up = 6 * an.sq * (1 - p) * (r0 < -.1 ? 1 : 0); P.sy = lerp(1.04, .84, p); P.sx = lerp(1, 1.12, p) }
+      else if (d < .45) { const q = 1 - eOut((d - .12) / .33); P.sy = 1 - .16 * q; P.sx = 1 + .12 * q; P.rot = .06 * q; P.pv = 1; P.jx = Math.sin(t * 60) * 1.5 * q }
+      else if (an.more) { const a = eOut(c01((d - .45) / .4)); P.rot = -.2 * a; P.pv = -1; P.up = 6 * a * an.sq; P.sy = 1 + .06 * a }
+    },
+    under(c, an, t) { const d = t - an.W; fxRing(c, an.x0, an.y0, an.r * .6, an.r + 140, d, .5, '#c8a070'); fxRing(c, an.x0, an.y0, an.r * .5, an.r + 90, d - .08, .45, ANC.paper); fxDust(c, an.x0, an.y0, d, { n: 8, sp: an.r + 40, r: 5 * an.sq, seed: an.n, col: '#a08458' }) },
+    over(c, an, t, P) { const d = t - an.W, m = anMid(P, .42), Z = VIEW.z; fxStar(c, m[0], m[1], d, 28 * an.sq * Z, '#c8a070', .22); for (const sg of [-1, 1]) fxWaves(c, m[0], m[1], sg > 0 ? 0 : PI, d, { n: 3, gap: .1, sp: 80 * Z, life: .4, half: .9, col: '#e8d0a0', col2: '#c8a070' }) } },
+
+  /* 双啄（鸓的双首齐啄）：两个头一起往后缩、越抖越急（读条 2.2 秒），一起啄出去；被啄的人身上两颗星 */
+  双啄: { R: .5,
+    pose(an, t, P) {
+      const W = an.W, S = an.sz, L = Math.min(.14, W * .45), D = clamp((an.gap || 0) + 14, 10, 50);
+      if (t < W - L) { const a = anAnt(t, W - L), u = c01(t / (W - L)); P.fx = -12 * S * a; P.rot = -.28 * a; P.pv = -1; P.up = 5 * a * an.sq; P.wing = .95 * a; P.jx = Math.sin(t * 46) * (.4 + 1.4 * u) * a }
+      else if (t < W) { const p = eOut((t - W + L) / L); P.fx = lerp(-12 * S, D, p); P.rot = lerp(-.28, .2, p); P.pv = 2; P.up = 5 * an.sq * (1 - p); P.wing = -1 }
+      else { const v = c01((t - W) / an.R), e = eIO(c01((v - .3) / .7)); P.fx = D * (1 - e); P.rot = .2 * (1 - e); P.pv = 1; P.wing = lerp(-1, 0, e) }
+    },
+    over(c, an, t, P, u) {
+      const W = an.W, L = Math.min(.14, W * .45), Z = VIEW.z, h = anHead(P, u), d = t - W, ux = Math.cos(an.ang), uy = Math.sin(an.ang) * KY, l = Math.hypot(ux, uy) || 1;
+      for (const sg of [-1, 1]) { const y = h[1] + sg * P.bh * .1; if (d < -L) fxGather(c, h[0] + P.dir * 4 * Z, y, c01(t / (W - L)), t + sg, ANC.red, 18 * an.sq * Z, .8); else if (d < .12) fxSpeed(c, h[0], y, ux / l, uy / l, 40 * an.sq * Z, 6 * Z, ANQ.now, 3, an.n + sg, ANC.paper) }
+    },
+    hit(c, an, t) { const p = anTgt(an, 30, 10), Z = VIEW.z, d = t - an.W; fxStar(c, p[0] - 7 * Z, p[1] - 6 * Z, d, 18 * an.sq * Z, ANC.red); fxStar(c, p[0] + 7 * Z, p[1] + 6 * Z, d - .04, 18 * an.sq * Z, ANC.red) } },
+
+  /* 四目（颙）：浮起来，脸上四只金眼一点点睁开（读条 2.6 秒）；到点一闪，金光朝前一大片射出去（背过身的人没事） */
+  四目: { R: .6,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W), u = t / W; P.up = 7 * a * an.sq; P.rot = -.08 * a; P.pv = -1; P.sy = 1 + .05 * a; P.jx = Math.sin(t * 40) * u * .8 }
+      else { const v = c01((t - W) / an.R), q = Math.sin(c01(v * 2) * PI); P.up = 7 * an.sq * (1 - v); P.sx = 1 + .08 * q; P.rot = -.08 * (1 - v); P.pv = -1 }
+    },
+    over(c, an, t, P, u) {
+      const W = an.W, Z = VIEW.z, ea = AN_EYE_AT[an.id], h = ea ? anPt(P, ea[0], ea[1]) : anHead(P, u), d = t - W, op = d < 0 ? eIO(c01(t / W * 1.15)) : 1 - c01((d - an.R * .5) / (an.R * .5)), s = Math.max(3, P.bh * .045);
+      if (op > .03) for (let i = 0; i < 4; i++) {      /* 四只眼：颙的画像上那四只（斜着排的菱形）一只只亮成金的；别的妖物借这一招就是两排两只 */
+        const E = AN_EYES[an.id], ex = E ? h[0] - P.dir * E[i][0] * s : h[0] - P.dir * s * 1.6 + ((i % 2) ? 1 : -1) * s * 1.5, ey = E ? h[1] + E[i][1] * s : h[1] + (i < 2 ? -1 : .6) * s * 1.3; c.beginPath(); c.ellipse(ex, ey, s * 1.1, s * .7 * op, 0, 0, TAU); c.fillStyle = ANC.gold; c.fill(); c.strokeStyle = ANC.ink; c.lineWidth = 1.4; c.stroke();
+        if (op > .3) { c.beginPath(); c.arc(ex, ey, s * .32 * op, 0, TAU); c.fillStyle = ANC.ink; c.fill() } if (!FX.low && op > .5) LIGHTS.push({ x: ex, y: ey, r: s * 4, c: 'fire', a: .25 * op })
+      }
+      if (d >= 0 && d < .45) { const k = d / .45, n = 9, R0 = 20 * Z, R1 = (60 + 260 * eOut(k)) * Z, base = P.dir > 0 ? 0 : PI; fxStar(c, h[0], h[1], d, 34 * an.sq * Z, ANC.gold, .26); c.lineCap = 'round';      /* 金光：朝前一大片（左右各 75°） */
+        for (let i = 0; i < n; i++) { const a = base + (i / (n - 1) - .5) * 2.6, x0 = h[0] + Math.cos(a) * R0, y0 = h[1] + Math.sin(a) * R0 * .7, x1 = h[0] + Math.cos(a) * R1, y1 = h[1] + Math.sin(a) * R1 * .7; c.globalAlpha = 1 - k; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = ANC.ink; c.lineWidth = 6; c.stroke(); c.strokeStyle = ANC.gold; c.lineWidth = 3; c.stroke() } c.globalAlpha = 1 }
+    } },
+
+  /* 刨地（犀渠的抵角）：低头、压着身子，前蹄一下一下刨（每 0.45 秒一下，越到后面越急），土往后扬，鼻子喷白气；W 是预警秒数，之后的冲由「冲撞」接 */
+  刨地: { R: .3,
+    pose(an, t, P) {
+      const W = an.W, a = anAnt(t, Math.min(.4, W * .3)), per = lerp(.45, .28, c01(t / W)), ph = (t % per) / per, st = Math.sin(ph * PI);
+      P.rot = (.26 + .07 * st) * a; P.pv = 1; P.fx = (-8 - 6 * st) * an.sz * a; P.sx = 1 + .04 * st * a; P.sy = 1 - .05 * a; P.jx = Math.sin(t * 46) * (.3 + c01(t / W)) * a; if (t >= W) { const v = c01((t - W) / an.R); P.rot *= 1 - v; P.fx *= 1 - v }
+    },
+    under(c, an, t) {
+      if (t > an.W) return; const per = lerp(.45, .28, c01(t / an.W)), i = Math.floor(t / per), fx = an.x0 + Math.cos(an.ang) * an.r * .85, fy = an.y0 + Math.sin(an.ang) * an.r * .85;
+      for (let j = Math.max(0, i - 1); j <= i; j++) { fxDust(c, fx, fy, t - j * per - per * .5, { n: 5, sp: 70 * an.sq, ang: an.ang + PI, half: .5, r: 6 * an.sq, seed: j + an.n, life: .55 }); fxRocks(c, fx, fy, t - j * per - per * .5, { n: 5, sp: 90, vz: 150, r: 3.2, seed: j + an.n, ang: an.ang + PI, half: .5, life: .45 }) }
+    },
+    over(c, an, t, P, u) { if (t > an.W) return; const h = anHead(P, u), Z = VIEW.z, i = Math.floor(t / .7), age = t - i * .7; if (age < .45) { c.globalAlpha = (1 - age / .45) * .8; c.fillStyle = ANC.paper; c.strokeStyle = ANC.ink; c.lineWidth = 1; for (let k = 0; k < 2; k++) { const r = (3 + age * 14 + k * 2) * Z; c.beginPath(); c.arc(h[0] + P.dir * (4 + age * 26 + k * 5) * Z, h[1] + (4 - age * 6 - k * 3) * Z, r, 0, TAU); c.fill(); c.stroke() } c.globalAlpha = 1 } } },      /* 鼻子喷白气 */
+
+  /* 猛扇（鲲鹏的坠海）：两只翅膀先张高（蓄势），接着一下一下猛扇——直接把画像自己的钟拨快，翅膀就扇得飞快；身子跟着一颠一颠，风浪往下压，海水溅起来 */
+  猛扇: { R: 1.8,
+    pose(an, t, P) {
+      const W = an.W; if (t < W) { const a = anAnt(t, W); P.rot = -.14 * a; P.pv = -1; P.up = 6 * a * an.sq; P.sy = 1 + .05 * a; return }
+      const d = t - W, k = 1 - c01((d - an.R * .7) / (an.R * .3)); P.bt = 1 + d * 7; P.up = (8 + Math.sin(d * 22) * 4) * an.sq * k; P.rot = (-.1 + Math.sin(d * 22) * .05) * k; P.pv = 0; P.sy = 1 + Math.sin(d * 22) * .04 * k;
+    },
+    under(c, an, t) {
+      const d = t - an.W; if (d < 0) return; for (let i = 0; i < 4; i++) { const q = d - i * .3; fxRing(c, an.x0, an.y0, an.r * .6, an.r + 170, q, .45, i % 2 ? AN2C.waterL : AN2C.wind); fxRocks(c, an.x0, an.y0, q, { n: 8, sp: an.r + 120, vz: 220, r: 3, seed: an.n + i, col: '#9fd0e8', col2: AN2C.waterL, life: .6 }) }
+      fxDust(c, an.x0, an.y0, d, { n: 12, sp: an.r + 150, r: 6 * an.sq, seed: an.n, col: AN2C.waterL, life: .9, rise: .3 });
+    },
+    over(c, an, t, P) { const d = t - an.W, Z = VIEW.z, m = anMid(P, .6); if (d < 0 || d > an.R * .85) return; const i = Math.floor(d / .29); fxWaves(c, m[0], P.Y - P.bh * .15, PI / 2, d - i * .29, { n: 2, gap: .08, sp: 90 * Z, life: .3, half: 1.3, col: AN2C.wind, col2: AN2C.waterL, r0: P.bw * .3 }) } },
+
+  /* 齐啸（相柳的九首齐啸）：先往下一缩，九个头一点点仰起来（画法里的头不能一个个掰，就把整个往上拉长、往后仰），越到后面抖得越凶；到点九处一起叫 */
+  齐啸: { R: .8,
+    pose(an, t, P) {
+      const W = an.W, L = Math.min(.3, W * .2);
+      if (t < L) { const a = eOut(t / L); P.sy = 1 - .1 * a; P.sx = 1 + .05 * a }
+      else if (t < W) { const u = eIO(c01((t - L) / (W - L))); P.sy = lerp(.9, 1.2, u); P.sx = lerp(1.05, .93, u); P.rot = -.06 * u; P.pv = 0; P.jx = Math.sin(t * 50) * u * 1.4; P.bt = t * 4 }
+      else { const v = c01((t - W) / an.R), back = eIO(c01((v - .5) / .5)); P.sy = lerp(1.2, 1, back); P.sx = lerp(.93, 1, back); P.rot = -.06 * (1 - back); P.pv = 0; P.jx = Math.sin(t * 60) * 2 * (1 - back); P.mouth = 1 - back }
+    },
+    under(c, an, t) { const d = t - an.W; fxRing(c, an.x0, an.y0, an.r, an.r + 160, d, .5, '#c9d98a'); fxRing(c, an.x0, an.y0, an.r, an.r + 110, d - .12, .5, ANC.paper) },
+    over(c, an, t, P) {
+      const d = t - an.W, Z = VIEW.z; if (d < -.05 || d > an.R) return;
+      for (let i = 0; i < 9; i++) { const f = (i + .5) / 9, p = anPt(P, .12 + f * .76, .78 + Math.sin(f * PI) * .2), up = -PI / 2 + (f - .5) * 2.2; fxWaves(c, p[0], p[1], up, d - (i % 3) * .03, { n: 3, gap: .09, sp: 70 * Z, life: .5, half: .55, col: '#c9d98a', col2: ANC.paper, r0: 6 }) }
+    } },
+});
+
+/* ---------- 接头 ---------- */
+/* anTick 外面再包一层（41_anim.js 里 drainEvents 是按名字叫 anTick 的，所以换掉这个名字就接上了） */
+{
+  const at0 = anTick;
+  anTick = function (G) {
+    at0(G);
+    for (const e of G.ev) {
+      if (e.k === 'hunger') { const u = G.byId[e.u], a = u && u.team === 1 && u.def.abil && u.def.abil.find(a => a.k === 'hunger'); if (a && a.an) anAbil(G, u, a) }      /* 饥饿：内核的事件不带招式名 */
+      else if (e.k === 'm4free' || e.k === 'm4drop') { const u = G.byId[e.u], r = u && RS.get(u.id); if (r && r.an && r.an.k === '叼起') { r.an = null; anStart(G, u, '落地', { W: 0, h0: AN_GRAB_H }) } }      /* 掠食完了：从半空落回来 */
+      else if (e.k === 'ydBeat') { const u = G.byId[e.u], r = u && RS.get(u.id), c = r && r.an; if (u && !(c && c.k === '擂鼓' && G.t - c.t0 <= c.W + .06)) { const D = G.yd && G.yd.drum; anStart(G, u, '擂鼓', { W: 0, more: D && D.left > 0 ? 1 : 0, more0: 1 }) } }      /* 鼍鼓：每敲一下（头一下就是「鼍鼓」那个动作自己砸下去的那一下） */
+      else if (e.k === 'ydEat') { const u = G.byId[e.u], an = u && anStart(G, u, '扑咬', { W: .1 }); if (an) { an.tu = null; an.tx = e.x; an.ty = e.y; an.tr = 18; an.D = Math.hypot(e.x - u.x, e.y - u.y); if (an.D > 2) an.ang = Math.atan2(e.y - u.y, e.x - u.x) } }      /* 吃小鼍：朝它扑一口 */
+      else if (e.k === 'ydSludgeBoom') { const u = G.byId[e.u], r = u && RS.get(u.id); if (r) for (const an of [r.an, r.bg]) if (an && an.k === '喷泥') { an.ang = e.a; an.len = e.len; an.tu = null; an.tx = u.x + Math.cos(e.a) * 200; an.ty = u.y + Math.sin(e.a) * 200; an.D = 200 } }      /* 喷泥到点：对准内核算的泥浆线 */
+      else if (e.k === 'ydPhase' || e.k === 'ydSprings') { const kk = e.k === 'ydPhase' ? 'phase' : 'drought'; for (const u of G.units) if (u.team === 1 && u.alive && u.def.abil && (e.u === undefined || u.id === e.u)) { const a = u.def.abil.find(a => a.k === kk); if (a && a.an) anAbil(G, u, a) } }      /* 饕餮换阶段（招式名是一组）、泉眼冒出来（颙的大旱） */
+      else if (e.ids && e.ids.length && e.u && e.n && e.t === undefined) {      /* 只带 ids 的点名招：对准头一个被点的人（喷吐往他那儿喷） */
+        const u = G.byId[e.u], r = u && RS.get(u.id), an = r && r.an, t = G.byId[e.ids[0]];
+        if (an && an.t0 === G.t && an.a && an.a.n === e.n && !an.zs.length && t && t !== u) { an.tu = t; an.tx = t.x; an.ty = t.y; an.tr = t.r; const dx = t.x - u.x, dy = t.y - u.y; an.D = Math.hypot(dx, dy); if (an.D > 2) an.ang = Math.atan2(dy, dx); an.gap = an.D - u.r - t.r }
+      }
+    }
+  };
+}
+{ const az0 = anZone; anZone = function (c, k, x, y, r, age, pre, L) { if (k === 'needle') fxNeedle(c, x, y, r, age, pre, L); else az0(c, k, x, y, r, age, pre, L) } }
+{ const ai0 = anIdle; anIdle = function (G, u, P, now) { if (u.fly && !u.fly.land) { P.rot = -.08; P.pv = -1; P.sy = .96 + Math.sin(now * 3) * .02; P.keep = 1; return true } if (ai0(G, u, P, now)) return true; if (u.mudIn) { P.sy = 1 + Math.sin(now * 2) * .015; P.keep = 1; return true } return false } }      /* 穷奇蹲在狱墙上：不画晕；鼍躺在泥里：给个姿势，好让下面压低 */
+{ const ap0 = anPose; anPose = function (G, u, al) { const P = ap0(G, u, al); if (P && u.mudIn && !P.mud) { P.mud = 1; P.sy *= .86; P.sx *= 1.05; P.up -= 5 } return P } }      /* 鼍躺在泥里：半陷下去 */
+
 /* ================= 第三个小副本「黑水玄宫」的机制画面（内核在 23_mech4.js） =================
    挂进旧流程的只有 40_render.js 里单独的三行：drawMech 里调 drawMech4（地上的东西，画在人和怪下面）、drawMechTop 里调 drawMechTop4（头顶的记号、光、锁链，画在人和怪上面）、
    drainEvents 末尾把事件再过一遍 mech4Events（大字、声音、特效）。画风照旧：墨线 #17110d 勾边、平涂、两三层明暗，点一点金和朱红。 */
@@ -14684,7 +15481,13 @@ function mech6Events(G, e) {
   LOOK.tq_chen = re('kuafu', 'e_mag', 2, { c1: '#1c2836', c2: '#34587a', c3: '#a8d0dc', cape: '#101a26', fx: 'arcane' });      // 沉祝：夸父的身量，方士的冠和拂尘，一身墨蓝、潮银的边
   LOOK.tq_xing = re('cultist', 'hpriest', 2, { c1: '#26341e', c2: '#16200f', c3: '#b8e070', cape: '#1a2614' });                  // 腥祝：苍白的皮、发亮的眼，尖帽长袍，腥绿
   LOOK.tq_chao = re('zhong', 'e_pri', 2, { c1: '#d4e2de', c2: '#24646c', c3: '#7fd8e0', cape: '#1a4a52' });                       // 潮祝：巫祝的鹿角冠和铃，青白的袍子、潮青的边
-  LOOK.tq_cong = re('cultist', 'acolyte', 0, { c1: '#22304a', c2: '#141c2c', c3: '#7fc8e8', cape: '#1c2840' }) }                // 祝从
+  LOOK.tq_cong = re('cultist', 'acolyte', 0, { c1: '#22304a', c2: '#141c2c', c3: '#7fc8e8', cape: '#1c2840' });
+  LOOK.tq_ge = re('kuafu', 'e_war', 2, { c1: '#2c2826', c2: '#5a1a12', c3: '#f0703a', cape: '#3a120c' });                     // 叛将：夸父的身量，甲士的札甲和兜鍪，乌铁的甲、烬红的缝
+  LOOK.tq_qinwei = re('brute', 'e_war', 1, { c1: '#3a3430', c2: '#4a1c14', c3: '#c8502a', cape: '#2a1410' });                 // 亲卫
+  LOOK.tq_panzu = re('bandit', 'robber', 0, { c1: '#4a3a30', c2: '#2a2018', c3: '#b8482a', cape: '#3a2a20' });              // 叛卒
+  LOOK.tq_panshe = re('bandit', 'xbow', 0, { c1: '#4a4034', c2: '#2a241c', c3: '#c0502a' });                                // 叛军弩手
+  LOOK.tq_tongtou = re('brute', 'e_war', 1, { c1: '#8a6a3a', c2: '#3a2a1a', c3: '#c83a2a', cape: '#4a1a14' });             // 铜头兵：青铜札甲
+  LOOK.tq_fuyue = re('brute', 'e_pal', 1, { c1: '#7a5a30', c2: '#2a2016', c3: '#d84a2a', cape: '#5a1a14' }) }              // 执钺兵                // 祝从
 const M7C = { gold: '255,214,102', teal: '120,220,230', ink: '#17110d', red: '255,96,70', green: '150,230,120' };
 function m7Mark(c, u, s, col, big) { m6Mark(c, u, s, col, big) }      // 头顶的三角 + 一行字（跟北极天柜的一样）
 function m7Band(c, x0, y0, x1, y1, w) {      // 地上一条宽带（世界坐标，四个角各自压 KY）
@@ -14720,6 +15523,30 @@ function drawMech7(c, G, t) {
       const dx = R.tx - R.x0, dy = R.ty - R.y0; for (let i = 1; i < 6; i++) { const f = (i / 6 + t * .7) % 1, [ax, ay] = W2S(R.x0 + dx * f, R.y0 + dy * f); c.save(); c.translate(ax, ay); c.rotate(Math.atan2(dy * KY, dx)); c.fillStyle = 'rgba(' + col + ',.85)'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -7); c.lineTo(-2, 0); c.lineTo(-6, 7); c.closePath(); c.fill(); c.restore() }
       if (cat && cat.alive) ringAt(c, cat.x, cat.y, 34, 'rgba(' + M7C.gold + ',.12)', 'rgba(' + M7C.gold + ',' + (.6 + .3 * pu) + ')', 2.4);
       if (tg) { const [MX, MY] = W2S(R.tx, R.ty); txt(c, (R.a.still ? '逆潮 → ' : '抵角 → ') + (tg === P ? '你' : tg.name) + (ok ? ' · 坦克接住' : ' · 不是坦克！'), MX, MY + 22, '700 13px ' + FONT, ok ? '#ffe9a8' : '#ff8a70', 'center', 3) } } }
+  /* —— 天倾：低的那一边（西北）是倒灌的洪水；地上几道往西北滑的箭头 —— */
+  if (M.tilt > 0 && M.tiltA) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A) { const ux = Math.cos(M.tiltDir), uy = Math.sin(M.tiltDir), lim = A.r - M.tiltA.water, [X, Y] = W2S(A.cx, A.cy), an = Math.acos(clamp(lim / A.r, -1, 1));
+      c.save(); c.beginPath(); c.ellipse(X, Y, A.r * Z, A.r * Z * KY, 0, M.tiltDir - an, M.tiltDir + an); c.closePath(); c.fillStyle = 'rgba(30,70,110,' + (.45 + .1 * pu) + ')'; c.fill(); c.clip(); c.strokeStyle = 'rgba(200,230,255,.45)'; c.lineWidth = 2; for (let i = 0; i < 6; i++) { const rr = lim + (A.r - lim) * ((i / 6 + t * .4) % 1); c.beginPath(); c.ellipse(X, Y, rr * Z, rr * Z * KY, 0, M.tiltDir - an, M.tiltDir + an); c.stroke() } c.restore();
+      const [TX, TY] = W2S(A.cx + ux * (lim + 30), A.cy + uy * (lim + 30)); txt(c, '洪水', TX, TY, '700 13px ' + FONT, '#cfe8ff', 'center', 3);
+      for (let i = 0; i < 7; i++) { const f = ((t * M.tilt / 120) + i / 7) % 1, px = A.cx - ux * A.r * .6 + ux * A.r * 1.2 * f + -uy * (i - 3) * 110, py = A.cy - uy * A.r * .6 + uy * A.r * 1.2 * f + ux * (i - 3) * 110; if (len2(px - A.cx, py - A.cy) > A.r - 20) continue; const [ax, ay] = W2S(px, py); c.save(); c.translate(ax, ay); c.rotate(Math.atan2(uy * KY, ux)); c.fillStyle = 'rgba(180,215,255,' + (.25 + .15 * Math.sin(f * PI)) + ')'; c.beginPath(); c.moveTo(12, 0); c.lineTo(-6, -8); c.lineTo(-2, 0); c.lineTo(-6, 8); c.closePath(); c.fill(); c.restore() } } }
+  /* —— 共工的残柱：还立着的是一截赭石柱子（顶上断口），断了的是一地碎石；它要冲的那根下面一个金圈（副坦站这儿接） —— */
+  for (let i = 0; i < M.pillars.length; i++) { const q = M.pillars[i], [X, Y] = W2S(q.x, q.y);
+    if (!q.alive) { c.fillStyle = '#4a3a2e'; for (let k = 0; k < 6; k++) { const a = k * 1.1 + i, r = (10 + (k % 3) * 6) * Z; c.beginPath(); c.ellipse(X + Math.cos(a) * 26 * Z, Y + Math.sin(a) * 14 * Z, r, r * .6, a, 0, TAU); c.fill() } continue }
+    const w = 30 * Z, h = 120 * Z; c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(X, Y, w * 1.3, w * .7, 0, 0, TAU); c.fill(); c.fillStyle = '#7a5a40'; c.fillRect(X - w, Y - h, w * 2, h); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(X - w, Y - h, w * .5, h); c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(X + w * .45, Y - h, w * .55, h);
+    c.strokeStyle = M7C.ink; c.lineWidth = 2; c.strokeRect(X - w, Y - h, w * 2, h); c.fillStyle = '#9a7454'; c.beginPath(); c.moveTo(X - w, Y - h); c.lineTo(X - w * .3, Y - h - 14 * Z); c.lineTo(X + w * .2, Y - h - 6 * Z); c.lineTo(X + w, Y - h - 18 * Z); c.lineTo(X + w, Y - h); c.closePath(); c.fill(); c.stroke();
+    const R = M.ram; if (R && !R.go && R.p === i) { const e = G.byId[R.s]; if (e) { const dx = e.x - q.x, dy = e.y - q.y, l = Math.hypot(dx, dy) || 1; ringAt(c, q.x + dx / l * 50, q.y + dy / l * 50, 40, 'rgba(' + M7C.gold + ',.15)', 'rgba(' + M7C.gold + ',' + (.6 + .3 * pu) + ')', 2.6); const [TX, TY] = W2S(q.x, q.y); txt(c, '触柱 ' + Math.ceil(R.warn) + ' · 坦克挡在柱前', TX, TY + 22, '700 13px ' + FONT, '#ffe9a8', 'center', 3) } } }
+  /* —— 熔核：地上一颗发红的熔岩核，外面一圈倒计时；快炸了闪 —— */
+  for (const q of M.cores) { const [X, Y] = W2S(q.x, q.y), k = q.t / q.dur, r = q.r * Z, hot = k < .3; c.fillStyle = 'rgba(255,90,30,' + (.18 + .12 * pu) + ')'; c.beginPath(); c.ellipse(X, Y, r * 1.6, r * 1.6 * KY, 0, 0, TAU); c.fill();
+    const g = c.createRadialGradient(X, Y - 8 * Z, 2, X, Y - 8 * Z, r); g.addColorStop(0, '#fff0a0'); g.addColorStop(.4, '#ff9a30'); g.addColorStop(1, '#7a1a08'); c.fillStyle = g; c.strokeStyle = M7C.ink; c.lineWidth = 2; c.beginPath(); c.ellipse(X, Y - 8 * Z, r * .8, r * .7, 0, 0, TAU); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(40,10,4,.8)'; c.lineWidth = 1.6; for (let i = 0; i < 4; i++) { const a = i * 1.7 + q.x; c.beginPath(); c.moveTo(X + Math.cos(a) * r * .2, Y - 8 * Z + Math.sin(a) * r * .2); c.lineTo(X + Math.cos(a) * r * .7, Y - 8 * Z + Math.sin(a) * r * .6); c.stroke() }
+    c.strokeStyle = hot ? 'rgba(255,70,40,' + (.6 + .4 * pu) + ')' : 'rgba(255,190,90,.9)'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y, r * 1.6, r * 1.6 * KY, 0, -PI / 2, -PI / 2 + TAU * k); c.stroke(); LIGHTS.push({ x: X, y: Y - 8 * Z, r: r * 3, c: 'fire', a: .4 + .2 * pu });
+    txt(c, '熔核 ' + Math.ceil(q.t) + ' · 引它的火来烧', X, Y + r * KY * 1.6 + 16, '700 12px ' + FONT, hot ? '#ff8a70' : '#ffd0a0', 'center', 3) }
+  /* —— 弩车：场边两架木弩车；铁甲在的时候亮金圈、显示装填多少 —— */
+  for (const b of M.balls) { const [X, Y] = W2S(b.x, b.y), e = G.byId[b.s], on = e && e.alive && e.m7arm, s2 = Z;
+    c.save(); c.translate(X, Y - 10 * s2); c.strokeStyle = M7C.ink; c.lineWidth = 2; c.fillStyle = '#6a4a2a'; c.fillRect(-26 * s2, -6 * s2, 52 * s2, 12 * s2); c.strokeRect(-26 * s2, -6 * s2, 52 * s2, 12 * s2); c.beginPath(); c.moveTo(-30 * s2, -16 * s2); c.quadraticCurveTo(0, -2 * s2, 30 * s2, -16 * s2); c.strokeStyle = '#3a2a18'; c.lineWidth = 4 * s2; c.stroke(); c.strokeStyle = '#d8c8a0'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-30 * s2, -16 * s2); c.lineTo(0, -4 * s2); c.lineTo(30 * s2, -16 * s2); c.stroke(); c.fillStyle = '#c8c8c0'; c.fillRect(-4 * s2, -24 * s2, 8 * s2, 30 * s2); c.restore();
+    for (const sx of [-18, 18]) { c.fillStyle = '#3a2a18'; c.beginPath(); c.arc(X + sx * s2, Y, 7 * s2, 0, TAU); c.fill() }
+    if (on) { ringAt(c, b.x, b.y, 42, 'rgba(' + M7C.gold + ',.12)', 'rgba(' + M7C.gold + ',' + (.6 + .3 * pu) + ')', 2.4); c.strokeStyle = 'rgba(255,240,180,.95)'; c.lineWidth = 3; c.beginPath(); c.ellipse(X, Y, 48 * Z, 48 * Z * KY, 0, -PI / 2, -PI / 2 + TAU * (b.p / e.m7arm.a.load)); c.stroke(); txt(c, '弩车 · 站上去射穿铁甲', X, Y + 40 * Z, '700 12px ' + FONT, '#ffe9a8', 'center', 3) } }
+  /* —— 斩将：单挑的圈（一圈金色的戟光） —— */
+  const Du = M.duel; if (Du) { ringAt(c, Du.x, Du.y, Du.r, 'rgba(255,120,60,.08)', 'rgba(255,170,90,' + (.7 + .3 * pu) + ')', 3.4, [16, 8], t * 20); const [X, Y] = W2S(Du.x, Du.y); txt(c, '斩将 · 单挑 ' + Math.ceil(Du.t), X, Y + Du.r * Z * KY + 18, '700 14px ' + FONT, '#ffc090', 'center', 3) }
 }
 function drawMechTop7(c, G, t) {
   const M = G.m7; if (!M) return; const Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 9), P = G.player; let mine = 0;
@@ -14733,6 +15560,20 @@ function drawMechTop7(c, G, t) {
   for (const e of M.us) if (e.alive && e.m7link) { const o = G.byId[e.m7link]; if (!o || !o.alive || o.id < e.id && o.m7link === e.id) continue; const [ax, ay0] = W2S(e.x, e.y), [bx, by0] = W2S(o.x, o.y), ay = ay0 - 50 * Z, by = by0 - 50 * Z;
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(170,230,255,' + (.45 + .35 * pu) + ')'; c.lineWidth = 4 * Z; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.4; c.stroke(); c.restore();
     if (e.kind === 'boss') txt(c, '同源 · 拉开！', (ax + bx) / 2, (ay + by) / 2 - 6, '700 13px ' + FONT, '#bfeaff', 'center', 3) }
+  /* —— 焚心：身上起火的人脚下一圈火、头上一个火字 —— */
+  for (const p of G.party) if (p.alive && p.m7kin) { const [X, Y] = W2S(p.x, p.y), k = Math.min(1, p.m7kin.t / p.m7kin.a.max); for (let i = 0; i < 5; i++) drawFlame(c, X + Math.cos(i * 1.26 + t * 2) * 12 * Z, Y + Math.sin(i * 1.26 + t * 2) * 6 * Z, Z * (.5 + .4 * k), t, i + p.id); txt(c, '焚心 ' + Math.ceil(p.m7kin.a.max - p.m7kin.t), X, Y - 96 * Z, '700 12px ' + FONT, k > .7 ? '#ff7050' : '#ffb080', 'center', 3); LIGHTS.push({ x: X, y: Y - 20 * Z, r: 60 * Z, c: 'fire', a: .3 + .2 * k }) }
+  /* —— 首领身上：铁甲（一圈乌铁甲片）、五兵（头上写着现在拿的兵器） —— */
+  for (const e of M.us) { if (!e.alive || !e.combat) continue; const [X, Y] = W2S(e.x, e.y);
+    if (e.m7arm) { const R = (e.r + 22) * Z, hy = 46 * Z; for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + t * .3, px = X + Math.cos(a) * R, py = Y - hy + Math.sin(a) * R * .5; c.fillStyle = i % 2 ? '#4a4440' : '#3a3430'; c.strokeStyle = M7C.ink; c.lineWidth = 1.2; c.fillRect(px - 6 * Z, py - 9 * Z, 12 * Z, 18 * Z); c.strokeRect(px - 6 * Z, py - 9 * Z, 12 * Z, 18 * Z) } txt(c, '铁甲 ' + Math.ceil(e.m7arm.t) + ' · 只挨一成', X, Y - (uz(e) + 120) * Z, '700 13px ' + FONT, '#d8d0c8', 'center', 3) }
+    if (e.m7st) { const st = e.def.m7.find(a => a.k === 'stance'), w = st.list[e.m7st.i], nm = { spear: '矛 · 别站坦克身后', axe: '斧 · 别站它前面', yue: '钺 · 血少的要挨斩' }[w]; txt(c, nm, X, Math.max(104, Y - (uz(e) + 130) * Z), '700 14px ' + FONTS, w === 'yue' ? '#ff9a80' : '#ffe0a0', 'center', 3) } }
+  /* —— 大雾：满屏雾，只有指南车那一圈是亮的；车是一辆小木车，车上的木人手指着一个方向 —— */
+  const Fg = M.fog; if (Fg) { const [X, Y] = W2S(Fg.x, Fg.y), r = Fg.r * Z, k = Math.min(1, (Fg.dur - Fg.t) / 1.5, Fg.t / 1.5);
+    c.save(); c.fillStyle = 'rgba(170,40,40,' + .18 * k + ')'; c.fillRect(0, 0, LW, LH); c.globalCompositeOperation = 'source-over'; const g = c.createRadialGradient(X, Y, r * .8, X, Y, r * 1.25); g.addColorStop(0, 'rgba(20,16,18,0)'); g.addColorStop(1, 'rgba(26,20,22,' + .78 * k + ')'); c.fillStyle = g;
+    c.beginPath(); c.rect(0, 0, LW, LH); c.ellipse(X, Y, r * 1.25, r * 1.25 * KY, 0, 0, TAU, true); c.fill('evenodd'); c.beginPath(); c.ellipse(X, Y, r * 1.25, r * 1.25 * KY, 0, 0, TAU); c.fill(); c.restore();
+    ringAt(c, Fg.x, Fg.y, Fg.r, null, 'rgba(255,230,160,' + (.5 + .3 * pu) + ')', 2.2, [10, 8], t * 12);
+    c.save(); c.translate(X, Y - 14 * Z); c.fillStyle = '#7a5a34'; c.strokeStyle = M7C.ink; c.lineWidth = 1.6; c.fillRect(-18 * Z, -6 * Z, 36 * Z, 12 * Z); c.strokeRect(-18 * Z, -6 * Z, 36 * Z, 12 * Z); for (const sx of [-12, 12]) { c.fillStyle = '#3a2a18'; c.beginPath(); c.arc(sx * Z, 8 * Z, 7 * Z, 0, TAU); c.fill(); c.stroke() }
+      c.fillStyle = '#c8a060'; c.fillRect(-3 * Z, -26 * Z, 6 * Z, 20 * Z); c.beginPath(); c.arc(0, -30 * Z, 5 * Z, 0, TAU); c.fill(); c.stroke(); const pa = Fg.an + PI / 2 * Math.sign(Fg.w); c.strokeStyle = '#ffd766'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(0, -22 * Z); c.lineTo(Math.cos(pa) * 18 * Z, -22 * Z + Math.sin(pa) * 9 * Z); c.stroke(); c.restore();
+    LIGHTS.push({ x: X, y: Y, r: r * 1.4, c: 'gold', a: .35 }); txt(c, '指南车 · 跟着光走 ' + Math.ceil(Fg.t), X, Y + r * KY + 18, '700 13px ' + FONT, '#ffe9a8', 'center', 3) }
   /* —— 给自己的提示 —— */
   if (P.alive) {
     const R = M.gore; if (R && !R.go) { const e = G.byId[R.s], cat = G.byId[R.c];
@@ -14742,6 +15583,12 @@ function drawMechTop7(c, G, t) {
     const Ks = M.sink; if (Ks && !mine && m7InSec(Ks, P.x, P.y, P.r)) { mine = 1; m7Mark(c, P, '这块要塌进海里 · 快出来 ' + Math.ceil(Ks.t), '#ff8a70', 1) }
     if (!mine && m7InSea(M, P.x, P.y, -4)) { mine = 1; m7Mark(c, P, '这是海 · 站不上去', '#a8d8f0', 0) }
     const pt = m7Partner(M, P); if (pt && !mine) { const [T, oid] = pt, o = G.byId[oid]; if (o) { mine = 1; m7Mark(c, P, T.mode === 'near' ? '跟' + o.name + '连着金线 · 靠过去 ' + Math.ceil(T.t) : '跟' + o.name + '连着青线 · 离他 ' + T.ab.far + ' 码以外 ' + Math.ceil(T.t), T.mode === 'near' ? '#ffe9a8' : '#a8f0f8', 1) } }
+    if (!mine && P.m7kin) { mine = 1; m7Mark(c, P, '你身上起火了 · 等治疗奶回八成就灭', '#ffb080', 1) }
+    if (!mine && M.duel && M.duel.id === P.id) { mine = 1; m7Mark(c, P, '单挑 · 撑住 ' + Math.ceil(M.duel.t) + ' 秒', '#ffc090', 1) }
+    if (!mine && M.fog && len2(P.x - M.fog.x, P.y - M.fog.y) > M.fog.r) { mine = 1; m7Mark(c, P, '在雾里掉血 · 进指南车的光', '#ff8a70', 1) }
+    if (!mine && M.ram && !M.ram.go && M.ram.c === P.id) { mine = 1; m7Mark(c, P, '你去接触柱 · 站到金圈里', '#ffd766', 1) }
+    if (!mine && M.tilt > 0 && M.tiltA) { const e = G.byId[M.tiltS], A = e && m7Arena(G, e); if (A && (P.x - A.cx) * Math.cos(M.tiltDir) + (P.y - A.cy) * Math.sin(M.tiltDir) > A.r - M.tiltA.water - 40) { mine = 1; m7Mark(c, P, '快滑进洪水了 · 往东南走', '#a8d8f0', 1) } }
+    for (const b of M.balls) if (!mine && b.by === P.id) { mine = 1; m7Mark(c, P, '去弩车站 ' + 2.5 + ' 秒 · 射穿铁甲', '#ffd766', 1) }
     for (const St of M.stumps) if (!mine && St.by === P.id) { mine = 1; m7Mark(c, P, (St.kind === 'neck' ? '去封断颈' : '去踩住蜕') + ' · 站上去 ' + Math.ceil(St.t), '#ffd766', 1) }
 
   }
@@ -14755,9 +15602,13 @@ function drawMechTop7(c, G, t) {
   if (!B || !B.alive || mine || !B.def.m7) return; let s = '', col = '#ffd766';
   if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 个头（它少挨 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '% 伤害）——先砍头，断颈要有人去封'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
   else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
-  else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
   else if (B.def.m7.some(a => a.k === 'gore')) s = '抵角：副坦跑最远去接，别人别比他远；撼林：躲倒下的树';
   else if (main && main.m7c) s = '同源：两个祝别挨着；先打潮祝、再打腥祝，最后沉祝';
+  else if (B.def.m7.some(a => a.k === 'pyre')) s = '熔核：坦克把祝融的脸转向熔核烧掉；焚心：治疗把起火的人奶回八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
+  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲：去场边的弩车站一会儿，射穿它' : '斩将：圈里的人撑住，坦克接亲卫';
+  else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾：跟着指南车走，别出亮光' : '五兵：矛别站坦克身后、斧别站它前面、钺斩血少的——奶满';
+  else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? '，天倾：往西北滑 ' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? '，洪荒越来越疼' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
+  else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
   if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const w = c.measureText(s).width + 22, y = main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32; rr(c, LW / 2 - w / 2, y, w, 17, 4); c.fillStyle = 'rgba(14,13,12,.82)'; c.fill(); c.strokeStyle = 'rgba(120,100,70,.8)'; c.lineWidth = 1; c.stroke(); txt(c, s, LW / 2, y + 12.5, c.font, col, 'center', 0);
 }
 /* 天倾墟的事件 → 屏幕中间的大字、声音、特效（drainEvents 开头一行转过来，只认 m7 开头的） */
@@ -14766,10 +15617,10 @@ function mech7Events(G, e) {
   const P = G.player, me = id => id === P.id, nm = id => { const u = G.byId[id]; return u ? (u === P ? '你' : u.name) : '' }, U = G.byId[e.u], role = roleOf(P);
   const an = (name, o) => { if (U && U.alive && U.def.art[0] !== 'human' && typeof anStart === 'function') anStart(G, U, name, o || {}) };      /* 妖物首领的动作（己的 41_anim.js）；人形的读条动作内核自己有 */
   switch (e.k) {
-    case 'm7gore': an('蓄力', { W: e.warn }); if (e.boss) { banner(me(e.c) ? '你去接' + (e.still ? '逆潮' : '抵角') + '——跑到离它最远的地方！' : (e.still ? '逆潮' : '抵角') + '——它要冲最远的人：' + (e.c ? nm(e.c) + '去接，' : '') + '别人别比他远、别站在中间！', '#ffe9a8', 3); sfx('growl', .9) } break;
+    case 'm7gore': if (U && U.mob === 'tq_xiqu') an('刨地', { W: e.warn, tid: G.m7 && G.m7.gore ? G.m7.gore.id : 0 }); else an('蓄力', { W: e.warn }); /* 犀渠：低头刨地（甲的 41b_anim2.js） */ if (e.boss) { banner(me(e.c) ? '你去接' + (e.still ? '逆潮' : '抵角') + '——跑到离它最远的地方！' : (e.still ? '逆潮' : '抵角') + '——它要冲最远的人：' + (e.c ? nm(e.c) + '去接，' : '') + '别人别比他远、别站在中间！', '#ffe9a8', 3); sfx('growl', .9) } break;
     case 'm7goreHit': an('冲撞', { W: .4 }); sfx('smash', e.boss ? 1 : .5); FX.shake = Math.max(FX.shake, e.boss ? 6 : 3); if (e.boss) { if (!e.tank) banner((me(e.t) ? '你' : nm(e.t)) + '离它最远——没坦克接住，挨了重的', '#ff5a48', 2.2); else if (e.n) toast('冲的路上有 ' + e.n + ' 个人挨了一下', 'goreHit'); else toast(nm(e.t) + ' 接住了', 'goreHit') } break;
     case 'm7lanes': an(U && U.mob === 'tq_jufu' ? '投掷' : '砸地', { W: .5 }); if (e.boss) { banner(e.n === '腥雨' ? '腥雨——几道腥雨从场边扫进来：看地上躲开！' : '撼林——场边的大树朝里倒了：看地上的倒影躲开！', '#e8d0a0', 2.4); sfx('quake', .8); FX.shake = Math.max(FX.shake, 4) } break;
-    case 'm7sink': an('振翅', { W: .5 }); banner(e.n + '——这块地要塌进北冥海了：' + Math.round(e.t) + ' 秒内出来！', '#ff9a80', 3.2); sfx('quake', 1); FX.shake = Math.max(FX.shake, 5); break;
+    case 'm7sink': an(U && U.mob === 'tq_kunpeng' ? '猛扇' : '振翅', { W: .5 }); banner(e.n + '——这块地要塌进北冥海了：' + Math.round(e.t) + ' 秒内出来！', '#ff9a80', 3.2); sfx('quake', 1); FX.shake = Math.max(FX.shake, 5); break;
     case 'm7sunk': sfx('smash', 1); FX.shake = Math.max(FX.shake, 8); FX.flash = .2; FX.flashC = '120,170,220'; if (e.n) toast(e.n + ' 个人没出来，掉进海里了', 'sunk'); else toast('塌下去了——那块站不上去了', 'sunk'); break;
     case 'm7teth': { an('甩羽', { W: .3 }); const i = e.ids.indexOf(P.id), near = e.mode === 'near', pal = i >= 0 ? e.ids[i % 2 ? i - 1 : i + 1] : 0;
       if (i >= 0 && pal) banner(near ? (e.boss && U && U.mob === 'tq_chen' ? '沉锁' : '比翼') + '——你跟' + nm(pal) + '连上了金线：靠到一起！' : '分飞——你跟' + nm(pal) + '连上了青线：分开跑，离远点！', near ? '#ffe9a8' : '#a8f0f8', 3.2);
@@ -14783,12 +15634,36 @@ function mech7Events(G, e) {
     case 'm7regrow': an('咆哮', { W: .3 }); banner('断颈没人封——长出 ' + e.n + ' 个头！', '#ff8a70', 2.6); sfx('roar', .9); burst(e.x, e.y, 20, 30, 'rgba(120,180,80,.9)', 160, 6, .6, 100); break;
     case 'm7slough': toast('化蛇蜕了一层皮——踩住它，不然又爬出来', 'slough'); break;
     case 'm7revive': burst(e.x, e.y, 20, 20, 'rgba(160,200,90,.9)', 140, 5, .5, 80); toast('蜕没人踩——又爬出来一条', 'revive'); break;
-    case 'm7chorus': an('咆哮', { W: e.warn }); banner('九首齐啸——' + (e.h ? e.h + ' 个头一起叫，全团要掉血' : '没剩几个头，叫得也没劲') + (role === 'heal' ? '，治疗先顶上' : ''), '#ffb080', 2.8); sfx('roar', 1); break;
+    case 'm7chorus': an(U && U.mob === 'tq_xiangliu' ? '齐啸' : '咆哮', { W: e.warn }); banner('九首齐啸——' + (e.h ? e.h + ' 个头一起叫，全团要掉血' : '没剩几个头，叫得也没劲') + (role === 'heal' ? '，治疗先顶上' : ''), '#ffb080', 2.8); sfx('roar', 1); break;
     case 'm7chorusHit': FX.shake = Math.max(FX.shake, 3 + e.h); FX.flash = Math.max(FX.flash, .1 + e.h * .04); FX.flashC = '150,200,90'; if (U) ring(U.x, U.y, 40, 520, .5, '150,210,100', 6); sfx('smash', .7); break;
     case 'm7down': banner('沉祝沉进水里了——打倒另两个祝它才真的倒下', '#a8d8f0', 3); sfx('ice', .8); break;
     case 'm7inherit': { const h = G.byId[e.to]; banner('承咒——' + (U ? U.name.split(' · ').pop() : '') + '倒了，' + (h ? h.name.split(' · ').pop() : '') + '接过了「' + e.n + '」，剩下的更凶了', '#c8b0ff', 3.2); sfx('roar', .8); if (h) burst(h.x, h.y, 50, 30, 'rgba(190,160,255,.9)', 160, 6, .6, 120) } break;
     case 'm7inheritS': toast('祝从倒了一个，剩下的更凶了', 'inh'); break;
     case 'm7gear': feed('团本里队友的装备跟你一个档次：平均装等 ' + e.il + (e.il < G.dg.gearIl + 2 ? '（还是蓝装的强度，打不过狂暴——先去幽都狱）' : ''), e.il < G.dg.gearIl + 2 ? '#ff9a80' : '#c8ffd0'); break;
+    case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核——地上冒出 ' + e.n + ' 个熔核：坦克把祝融的脸转过去，让它的火烧掉！', '#ffb080', 3); sfx('fire', 1); break;
+    case 'm7breath': an('喷吐', { W: .9 }); sfx('fire', .6); break;
+    case 'm7coreOk': burst(e.x, e.y, 20, 26, 'fire', 160, 6, .6, 100); ring(e.x, e.y, 10, 90, .4, '255,170,80', 6); sfx('smash', .5); toast('烧掉一个熔核', 'coreOk'); break;
+    case 'm7coreBoom': banner('熔核炸了——祝融更凶了', '#ff5a48', 2.4); sfx('boom', 1); FX.shake = Math.max(FX.shake, 8); FX.flash = .4; FX.flashC = '255,120,40'; ring(e.x, e.y, 20, 600, .6, '255,120,40', 10); break;
+    case 'm7kindle': an('甩尾', { W: .3 }); { const i = e.ids.indexOf(P.id); if (i >= 0) banner((e.n || '焚心') + '——你身上起火了：等治疗奶回八成就灭', '#ffb080', 2.6); else if (e.boss) toast('焚心：' + e.ids.map(nm).join('、') + (role === 'heal' ? ' 身上起火了——奶回八成' : ' 身上起火了'), 'kindle') } sfx('fire', .6); break;
+    case 'm7kindleOff': if (me(e.t)) toast('火灭了', 'kinOff'); break;
+    case 'm7kindleBoom': { const u = G.byId[e.t]; if (u) { burst(u.x, u.y, 30, 20, 'fire', 160, 6, .5, 80); ftext(u.x, u.y, 96, '炸！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) banner('焚心没灭——炸了', '#ff5a48', 2) } sfx('boom', .6); break;
+    case 'm7armor': banner('铁甲——它披上了铁甲，只挨一成：去场边的弩车站一会儿，射穿它！', '#e0d8c8', 3); sfx('clang', 1); break;
+    case 'm7ballista': if (U) { ring(U.x, U.y, 20, 160, .4, M7C.gold, 8); burst(U.x, U.y, 50, 30, 'rgba(220,220,210,.9)', 200, 6, .6, 120) } banner('弩车射穿了铁甲——它晕了，全力打！', '#ffd766', 2.6); sfx('smash', 1); FX.shake = Math.max(FX.shake, 6); break;
+    case 'm7armorEnd': banner('铁甲没射穿——叛将更凶了', '#ff8a70', 2.2); sfx('roar', .8); break;
+    case 'm7duel': banner(me(e.t) ? '斩将——叛将把你拉进圈里单挑：撑住 ' + e.dur + ' 秒！' : '斩将——' + nm(e.t) + '被拉进圈里单挑，亲卫冲出来了：坦克接住！', '#ffc090', 3); sfx('roar', 1); break;
+    case 'm7duelEnd': if (e.lost) banner('单挑输了——叛将更凶了', '#ff5a48', 2.4); else toast(nm(e.t) + ' 撑过了单挑', 'duel'); break;
+    case 'm7stance': an('捶胸', { W: .4 }); banner({ spear: '蚩尤换了矛——别站在坦克身后', axe: '蚩尤换了斧——别站在它前面', yue: '蚩尤换了钺——血最少的人要挨斩，奶满' }[e.w], '#ffe0a0', 2.4); sfx('clang', .9); break;
+    case 'm7poke': an(e.w === 'spear' ? '跃扑' : '横扫', { W: .5 }); break;
+    case 'm7chop': an('砸地', { W: .3 }); { const u = G.byId[e.t]; if (u) ftext(u.x, u.y, 96, '斩！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) toast('你血最少——挨了一钺', 'chop'); sfx('smash', .7); break;
+    case 'm7fog': an('咆哮', { W: .5 }); banner('大雾——满场大雾：跟着指南车走，只有车边亮的地方不掉血！', '#ffe9a8', 3); sfx('alarm', .6); break;
+    case 'm7fogEnd': toast('雾散了', 'fog'); break;
+    case 'm7ram': an('蓄力', { W: e.t }); banner(me(e.c) ? '触柱——你去接：站到金圈里挡在柱子前面！' : '触柱——共工要撞柱子：' + (e.c ? nm(e.c) + '去挡，' : '') + '别站在它冲的路上！', '#ffe9a8', 3); sfx('growl', 1); break;
+    case 'm7ramBlock': an('冲撞', { W: .4 }); sfx('smash', 1); FX.shake = Math.max(FX.shake, 7); toast(nm(e.t) + ' 挡住了——柱子还立着', 'ram'); break;
+    case 'm7ramBreak': an('冲撞', { W: .4 }); banner('柱子断了——天又往西北倾了一截' + (e.n ? '（还剩 ' + e.n + ' 根）' : ''), '#a8d8f0', 2.8); sfx('quake', 1); FX.shake = Math.max(FX.shake, 10); burst(e.x, e.y, 40, 40, 'rgba(160,120,90,.9)', 220, 8, .8, 140); break;
+    case 'm7phase': an('咆哮', { W: e.t }); banner('共工仰天长啸——' + e.n + '！', '#a8d8f0', 3); sfx('roar', 1); FX.shake = Math.max(FX.shake, 6); break;
+    case 'm7roar': FX.flash = .3; FX.flashC = '120,170,220'; FX.shake = Math.max(FX.shake, 8); if (U) ring(U.x, U.y, 30, 700, .7, '150,200,240', 10); break;
+    case 'm7ramp': FX.flash = Math.max(FX.flash, .12); FX.flashC = '80,140,200'; toast('洪荒 · ' + e.pct + '%', 'ramp'); break;
+    case 'm7flood': if (me(e.t)) toast('泡在洪水里——往东南走', 'flood'); break;
     case 'm7enrage': FX.flash = Math.max(FX.flash, .25); FX.flashC = '255,60,30'; FX.shake = Math.max(FX.shake, 4); break;
   }
 }
