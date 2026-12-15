@@ -270,7 +270,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="ui">
     <div class="scr" id="s-title">
       <div class="tt"><b>开荒</b><span>1–10 级 · 陨星荒原 · 五人副本「星陨遗迹」</span></div>
-      <div class="ver">0.9.11</div>
+      <div class="ver">0.9.12</div>
       <div id="slots"></div>
       <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
     </div>
@@ -507,16 +507,16 @@ const MOB = {
   /* 首领各有各的机制（0.5）。键名没换（掉落表、存档里的首杀都认这个名字），只是换了妖和打法 */
   badger: { n: '凶猿 · 朱厌', boss: 1, art: ['dyb', 'zhuyan', 1.15], hp: 66000, dmg: 620, iv: 1.8, spd: 100, r: 26, enrage: 240,
     abil: [{ k: 'cone', n: '横臂', range: 175, half: 1, wind: 1.5, dmg: 850, cd: 13, first: 7 },
-      { k: 'fixate', n: '追猎', t: 7, cd: 21, first: 11, spdK: 1.25, hitK: 1.5, vuln: 1.3 },                      // 盯上一个人追着打：被盯的绕着跑，其他人趁机打（它这时多挨三成）
+      { k: 'fixate', n: '追猎', t: 7, cd: 21, first: 11, spdK: 1.25, hitK: 2.2, vuln: 1.3 },      /* 犯错代价：被追上挨的那一下 hitK 1.5→2.2 */                      // 盯上一个人追着打：被盯的绕着跑，其他人趁机打（它这时多挨三成）
       { k: 'summon', at: [.66, .33], mob: 'xingxing', cnt: 3, n: '啸聚', hpK: 1.3, guard: .4 }] },                // 叫来三只狌狌：狌狌活着它只挨四成伤害，得先杀小的
   tusk: { n: '四角凶牛 · 诸怀', boss: 1, art: ['dyb', 'zhuhuai', 1.2], hp: 78000, dmg: 640, iv: 1.9, spd: 105, r: 38, enrage: 240,
     abil: [{ k: 'pcharge', n: '冲撞', aim: 2.6, len: 640, w: 84, dmg: 1100, cd: 15, first: 6, stun: 5, vuln: 2 },      // 瞄着一个人冲：躲到柱子后面让它撞柱子，它晕 5 秒、挨双倍
       { k: 'soak', n: '震地', r: 95, delay: 4.2, dmg: 3400, cd: 17, first: 12 },                                    // 金圈：站进去的人平分这一下；没人站，全队各吃一半
       { k: 'dot', n: '瘴气', pct: .025, t: 12, cd: 18, first: 9 }, { k: 'frenzy', at: .3 }] },
   golem: { n: '碎星巨像', boss: 1, art: ['golem'], hp: 104000, dmg: 680, iv: 1.8, spd: 92, r: 46, enrage: 280,
-    abil: [{ k: 'cast', n: '星骸震荡', eff: 'shock', cast: 3, pct: .3, cd: 24, first: 15, intr: 1 }, { k: 'cone', n: '横扫', range: 220, half: .95, wind: 1.4, dmg: 900, cd: 12, first: 7 },
-      { k: 'pads', n: '充能', cnt: 2, t: 9, need: 2, pct: .28, cd: 27, first: 12 },                                    // 亮起两三块水晶：每块要有人站上去踩 2 秒，没踩灭的到点全场炸
-      { k: 'beam', n: '扫场光束', warm: 1.6, t: 7, om: .6, half: .13, len: 560, pct: .08, cd: 31, first: 24 },           // 一道光绕着它转：赶在光前面跑
+    abil: [{ k: 'cast', n: '星骸震荡', eff: 'shock', cast: 3, pct: .4, cd: 24, first: 15, intr: 1 }      /* 犯错代价：没断掉全队掉 .3→.4 */, { k: 'cone', n: '横扫', range: 220, half: .95, wind: 1.4, dmg: 900, cd: 12, first: 7 },
+      { k: 'pads', n: '充能', cnt: 2, t: 9, need: 2, pct: .42, cd: 27, first: 12 },      /* 犯错代价：没踩灭全队掉 .28→.42 */                                    // 亮起两三块水晶：每块要有人站上去踩 2 秒，没踩灭的到点全场炸
+      { k: 'beam', n: '扫场光束', warm: 1.6, t: 7, om: .6, half: .13, len: 560, pct: .09, cd: 31, first: 24 },      /* 犯错代价：.08→.09，越待越疼（24_cost.js 的 DG_STAY） */           // 一道光绕着它转：赶在光前面跑
       { k: 'summon', at: [.5], mob: 'shard', cnt: 3, n: '崩解', cast: 2.2, hpK: 2.1, expose: 10, vuln: 1.6 }] },      // 裂片都打掉以后核心露出来 10 秒，多挨六成
 };
 /* —— 野外：陨星荒原（1–10 级），两个阵营共用一张，营地分在西南、东南 —— */
@@ -865,8 +865,8 @@ MOB.d_ranyi = { n: '冉遗鱼', art: ['dy', 'ranyi', 1.2], hp: 1900, dmg: 70, iv
 // —— 一号：毕方 ——
 MOB.bifang = { n: '独足火鸟 · 毕方', boss: 1, art: ['dyb', 'bifang', 1.25], hp: 124000, dmg: 690, iv: 1.8, spd: 105, r: 28, enrage: 300,
   abil: [{ k: 'cone', n: '喙啄', range: 170, half: .9, wind: 1.4, dmg: 950, cd: 13, first: 7 },
-    { k: 'brand', n: '火引', cnt: 2, t: 4.6, r: 100, dmg: 1900, self: 420, cd: 19, first: 11 },      // 点两个人：几秒后从他身上炸开，炸的是站在他旁边的人——带着火跑开
-    { k: 'los', n: '焚天', cast: 5.2, pct: .9, cd: 34, first: 25 }] };                                // 读条放全场大火：躲到石柱背后（石柱挡在你和它中间）才没事
+    { k: 'brand', n: '火引', cnt: 2, t: 4.6, r: 100, dmg: 2700, self: 420, cd: 19, first: 11 },      /* 犯错代价：炸到旁人 1900→2700 */      // 点两个人：几秒后从他身上炸开，炸的是站在他旁边的人——带着火跑开
+    { k: 'los', n: '焚天', cast: 5.2, pct: 1.15, cd: 34, first: 25 }] };      /* 犯错代价：没躲到柱子后 .9→1.15（烧死） */                                // 读条放全场大火：躲到石柱背后（石柱挡在你和它中间）才没事
 // —— 二号：钦䲹与鼓（一只近身、一只远远地打；两只同命） ——
 MOB.qinpi = { n: '大鹗 · 钦䲹', boss: 1, art: ['dyb', 'qinpi', 1.15], hp: 59000, dmg: 400, iv: 1.7, spd: 108, r: 26, enrage: 300, twin: 'gu',
   swap: { t: 13, guard: .3, vuln: 1.25, down: 10, back: .25 },      // 换羽：每 13 秒换一只披护羽（只挨三成），没披的多挨两成半；同命：一只垂死 10 秒内没打倒另一只，它就站起来，两只的血都回到两成半
@@ -877,9 +877,9 @@ MOB.gu = { n: '鵕鸟 · 鼓', boss: 1, art: ['dyb', 'gu', 1.15], hp: 59000, dmg
 MOB.wisp = { n: '火婴', art: ['dy', 'tiaoyu', .95], hp: 2500, dmg: 0, iv: 9, spd: 64, r: 12, orb: 1 };            // 只会追着被点名的人飘；碰到人就炸
 MOB.jiuying = { n: '水火之怪 · 九婴', boss: 1, art: ['dyb', 'jiuying', 1.1], hp: 170000, dmg: 720, iv: 1.8, spd: 95, r: 40, enrage: 330,
   abil: [{ k: 'cone', n: '九首横扫', range: 215, half: .95, wind: 1.4, dmg: 950, cd: 13, first: 7 },
-    { k: 'chain', n: '九首连啼', cnt: 3, cast: 2.3, pct: .17, cd: 30, first: 14 },                                             // 连着读三次条，每一声都要打断；漏一声全队掉血、它还更凶
-    { k: 'half', n: '水火分界', warm: 3.4, t: 5, pct: .12, cd: 30, first: 26 },                                                 // 半边场地起火（下一次换另外半边）：走到没烧的那半边
-    { k: 'orbs', n: '水幕', cnt: 2, mob: 'wisp', guard: .25, t: 21, r: 130, hit: .32, pop: .08, expose: 8, vuln: 1.5, cd: 44, first: 40 }] };      // 披上水幕只挨两成半；放出火婴追人——把火婴引到九婴身边打爆，炸穿水幕
+    { k: 'chain', n: '九首连啼', cnt: 3, cast: 2.3, pct: .23, cd: 30, first: 14 },      /* 犯错代价：漏一声全队掉 .17→.23（记在该打断的人头上） */                                             // 连着读三次条，每一声都要打断；漏一声全队掉血、它还更凶
+    { k: 'half', n: '水火分界', warm: 3.4, t: 5, pct: .18, cd: 30, first: 26 },      /* 犯错代价：站在火里每秒 .12→.18 */                                                 // 半边场地起火（下一次换另外半边）：走到没烧的那半边
+    { k: 'orbs', n: '水幕', cnt: 2, mob: 'wisp', guard: .25, t: 21, r: 130, hit: .5, pop: .08, expose: 8, vuln: 1.5, cd: 44, first: 40 }] };      // 披上水幕只挨两成半；放出火婴追人——把火婴引到九婴身边打爆，炸穿水幕
 /* 副本。min：几级能进；th：方厅用哪种样子；tint：给场地罩一层颜色 */
 DUNGEON.ruins.min = 8;
 DUNGEON.xiong = { n: '凶水泽', lv: 20, min: 18, stages: [
@@ -1043,19 +1043,20 @@ MOB.xg_yong = { n: '颙', art: ['dyb', 'yong', .42], hp: 2300, dmg: 70, iv: 2, s
 // —— 一号：蛊雕 ——
 MOB.gudiao = { n: '独角凶雕 · 蛊雕', boss: 1, art: ['dyb', 'gudiao', 1.2], hp: 118000, dmg: 680, iv: 1.8, spd: 110, r: 30, enrage: 300,
   abil: [{ k: 'cone', n: '角啄', range: 165, half: .85, wind: 1.4, dmg: 900, cd: 13, first: 6 }],
-  m4: [{ k: 'snatch', n: '掠食', cd: 27, first: 13, t: 7, need: .05, hold: .03, drop: .55, stun: 3, vuln: 1.3 },      // 叼走一个人悬在半空：全队 7 秒内打掉它 5% 的血它才松口，松口后晕 3 秒、多挨三成；没打够就从高处扔下来（五成半的血）
-    { k: 'quill', n: '角羽', cd: 21, first: 7, cnt: 6, aim: 2, delay: 1.8, r: 34, dmg: 900, life: 26, step: .16, max: 10 }] };      // 抖下六根带角的羽毛（两根照着人落），落地 1.8 秒后插进地里成「羽刺」，留 26 秒；谁踩上去掉一成六的血、定身 1 秒
+  m4: [{ k: 'snatch', n: '掠食', cd: 27, first: 13, t: 7, need: .06, hold: .03, drop: .75, stun: 3, vuln: 1.3 },      /* 犯错代价：7 秒要打掉 .05→.06、没打够扔下来 .55→.75 */      // 叼走一个人悬在半空：全队 7 秒内打掉它 5% 的血它才松口，松口后晕 3 秒、多挨三成；没打够就从高处扔下来（五成半的血）
+    { k: 'quill', n: '角羽', cd: 21, first: 7, cnt: 6, aim: 2, delay: 1.8, r: 34, dmg: 900, life: 26, step: .45, max: 10 }] };      /* 犯错代价：踩羽刺 .16→.45 */      // 抖下六根带角的羽毛（两根照着人落），落地 1.8 秒后插进地里成「羽刺」，留 26 秒；谁踩上去掉一成六的血、定身 1 秒
 // —— 二号：九尾狐（和它的幻象） ——
 MOB.jiuweihu = { n: '青丘妖狐 · 九尾狐', boss: 1, art: ['dyb', 'jiuweihu', 1.15], hp: 140000, dmg: 700, iv: 1.7, spd: 115, r: 30, enrage: 320,
   abil: [{ k: 'cone', n: '狐尾扫', range: 180, half: 1.05, wind: 1.4, dmg: 880, cd: 12, first: 6 }],
-  m4: [{ k: 'mirror', n: '九尾幻身', cd: 42, first: 16, t: 15, need: .03, pop: .22, r: 110, heal: .025, pounce: .25, bolt: 300, iv: 2.6 },      // 化烟分成四只（真身随机落在关卡 foxAt 四个点里的一个）：打真身打掉 3% 的血幻象就散；打到幻象它炸开（旁边的人掉两成二）、真身回 2.5%；15 秒没找到，幻象各扑一个人（两成半）
-    { k: 'charm', n: '媚眼', cast: 2.4, cd: 23, first: 9, t: 8, spd: .55, free: 1, drain: .45, heal: .04 }] };      // 读条 2.4 秒（能打断；盯的是站得离它远的人）；没断掉被盯的人就被迷住，慢慢走到它跟前被吸一口（四成五的血，它回 4%）——队友贴着他站 1 秒就能把他拉醒
+  m4: [{ k: 'mirror', n: '九尾幻身', cd: 42, first: 16, t: 15, need: .03, pop: .35, r: 110, heal: .025, pounce: .4, bolt: 300, iv: 2.6 },      /* 犯错代价：打到幻象 .22→.35、没找到真身 .25→.4 */      // 化烟分成四只（真身随机落在关卡 foxAt 四个点里的一个）：打真身打掉 3% 的血幻象就散；打到幻象它炸开（旁边的人掉两成二）、真身回 2.5%；15 秒没找到，幻象各扑一个人（两成半）
+    { k: 'charm', n: '媚眼', cast: 2.4, cd: 23, first: 9, t: 8, spd: .55, free: 1, drain: .65, heal: .04 }] };      /* 犯错代价：被吸一口 .45→.65 */      // 读条 2.4 秒（能打断；盯的是站得离它远的人）；没断掉被盯的人就被迷住，慢慢走到它跟前被吸一口（四成五的血，它回 4%）——队友贴着他站 1 秒就能把他拉醒
 MOB.xg_huan = { n: '青丘妖狐 · 九尾狐', art: ['dyb', 'jiuweihu', 1.15], hp: 1e6, dmg: 0, iv: 9, spd: 0, r: 30, aggro: 0, ranged: 900, noauto: 1, illu: 1 };      // 幻象：一碰就散（内核看它挨没挨打），不会走、不会打，只隔一会儿朝人吐一团狐火
 // —— 三号：猰貐 ——
-MOB.yayu = { n: '不死凶兽 · 猰貐', boss: 1, art: ['dyb', 'yayu', 1.15], hp: 168000, dmg: 740, iv: 1.9, spd: 100, r: 36, enrage: 360,
+MOB.yayu = { n: '不死凶兽 · 猰貐', boss: 1, art: ['dyb', 'yayu', 1.15], hp: 168000, dmg: 740, iv: 1.9, spd: 100, r: 36, enrage: 290,      /* 犯错代价：狂暴 360→290 秒（不犯错 150、正常 165、随机路人最慢 250 秒打完；发呆多、不死药漏得多的队伍拖到狂暴） */
+ 
   abil: [{ k: 'cone', n: '龙首噬', range: 175, half: .8, wind: 1.3, dmg: 980, cd: 12, first: 6 }],
-  m4: [{ k: 'elixir', n: '不死药', cd: 25, first: 9, t: 9, tick: .5, heal: .008, burn: .025 },      // 一尊巫像往它身上灌药 9 秒：有人站在药光里就挡住（挡的人每秒掉 5% 的血），没人挡它每秒回 1.6%
-    { k: 'shackle', n: '桎梏', cd: 29, first: 18, t: 6, far: 300, dmg: .4, stun: 2 },      // 两个人锁在一起 6 秒：先被拽到一块儿，再拉开到 300 码以外站半秒锁链就断；到时候还没拉开，两人各掉四成血、晕 2 秒
+  m4: [{ k: 'elixir', n: '不死药', cd: 25, first: 9, t: 9, tick: .5, heal: .02, burn: .025 },      /* 犯错代价：没人挡每半秒回 .008→.02 */      // 一尊巫像往它身上灌药 9 秒：有人站在药光里就挡住（挡的人每秒掉 5% 的血），没人挡它每秒回 1.6%
+    { k: 'shackle', n: '桎梏', cd: 29, first: 18, t: 6, far: 300, dmg: .8, stun: 3 },      /* 犯错代价：没拉开 .4→.8、晕 2→3 */      // 两个人锁在一起 6 秒：先被拽到一块儿，再拉开到 300 码以外站半秒锁链就断；到时候还没拉开，两人各掉四成血、晕 2 秒
     { k: 'dive', n: '潜渊', cd: 33, first: 25, sink: .9, t: 2.8, r: 125, dmg: 1500 }] };      // 钻进弱水（打不着），2.8 秒后从被盯的人脚下冒出来：圈里的人挨一大口；它就换到那儿接着打
 MOB.xg_sunk = Object.assign({}, MOB.yayu, { art: ['dy', 'tiaoyu', .02], sunk: 1 });      // 潜在弱水里的猰貐：换成看不见的画法（内核里打不着靠 down）
 /* 副本。tint4：这一关罩什么色调（ink 黑水、fox 狐火、drug 药光）；scene：留给以后画新场景的名字（丙画好后在 afterStage 里认）；
@@ -1539,20 +1540,20 @@ MOB.lb_ran = { n: '潮音冉遗', art: ['dy', 'ranyi', 1.3], hp: 2300, dmg: 70, 
 // —— 一号：夔 ——
 MOB.kui = { n: '流波雷兽 · 夔', boss: 1, art: ['dyb', 'kui', 1.45], hp: 128000, dmg: 700, iv: 1.8, spd: 100, r: 32, enrage: 300,
   abil: [{ k: 'cone', n: '震蹄', range: 170, half: .85, wind: 1.4, dmg: 920, cd: 13, first: 6 }],
-  m5: [{ k: 'ring', n: '雷环', cd: 34, first: 14, wind: 2, cnt: 3, gap: 2, spd: 330, half: .55, turn: 1.6, max: 900, pct: .25, stun: .6 },      // 蓄 2 秒，顿地三下（隔 2 秒），每下一圈雷环往外扩，缺口那一块（63°）没事；挨一圈掉两成五、麻 0.6 秒。三圈的缺口各转 90° 左右
-    { k: 'bone', n: '雷骨', cd: 38, first: 26, t: 16, arm: 1, fuse: 6, base: .02, ramp: .015, numb: 5, pass: 2.2, boom: .35, splash: .15, reach: 56 }] };      // 雷骨粘在一个人身上 16 秒：越拿越疼；拿满 1 秒后碰一下没发麻的队友就传过去（传出去的人麻 5 秒，接不了；电脑拿到 2.2 秒左右再传）；一个人拿满 6 秒就炸（他三成五，别人一成五）
+  m5: [{ k: 'ring', n: '雷环', cd: 34, first: 14, wind: 2, cnt: 3, gap: 2, spd: 330, half: .55, turn: 1.6, max: 900, pct: .4, stun: .6 },      /* 犯错代价：挨一圈 .25→.4 */      // 蓄 2 秒，顿地三下（隔 2 秒），每下一圈雷环往外扩，缺口那一块（63°）没事；挨一圈掉两成五、麻 0.6 秒。三圈的缺口各转 90° 左右
+    { k: 'bone', n: '雷骨', cd: 38, first: 26, t: 16, arm: 1, fuse: 6, base: .02, ramp: .015, numb: 5, pass: 2.2, boom: .6, splash: .25, reach: 56 }] };      /* 犯错代价：炸 .35→.6、溅 .15→.25 */      // 雷骨粘在一个人身上 16 秒：越拿越疼；拿满 1 秒后碰一下没发麻的队友就传过去（传出去的人麻 5 秒，接不了；电脑拿到 2.2 秒左右再传）；一个人拿满 6 秒就炸（他三成五，别人一成五）
 // —— 二号：大蟹 ——
 MOB.lb_pao = { n: '潮沫', art: ['dy', 'tiaoyu', .02], hp: 1300, dmg: 0, iv: 9, spd: 0, r: 24, aggro: 0, noauto: 1 };      // 大泡：自己画（45_mech5.js），内核里一直「晕着」，由 m5Foam 推着走
 MOB.daxie = { n: '千里巨蟹 · 大蟹', boss: 1, art: ['dyb', 'daxie', 1.15], hp: 114000, dmg: 740, iv: 2, spd: 95, r: 38, enrage: 320,
   abil: [{ k: 'cone', n: '巨螯', range: 180, half: .8, wind: 1.4, dmg: 980, cd: 12, first: 6 },
     { k: 'line', n: '横行', pick: 'far', wind: 1.6, len: 520, w: 80, dmg: 880, cd: 19, first: 24 }],      // 冲着离它最远的人横着冲过去
-  m5: [{ k: 'shell', n: '缩壳', cd: 38, first: 18, t: 7, guard: .1, refl: .5, cap: .12, soft: 6, vuln: 1.35, wave: { r: 160, warn: 1.2, dmg: 900 } },      // 缩壳 7 秒：只挨一成，打它的人挨回一半（一下最多一成二的血）；最后 1.2 秒身边一圈「潮涌」；出壳后软壳 6 秒多挨三成五
-    { k: 'foam', n: '吐沫', cd: 32, first: 9, cnt: 3, mob: 'lb_pao', spd: 55, t: 7, drown: .04, burst: .4 }] };      // 吐三个大泡各追一个人（每秒 55 码）：碰到就把人困住（每秒掉 4%），7 秒没打破泡就压碎（四成血）
+  m5: [{ k: 'shell', n: '缩壳', cd: 38, first: 18, t: 7, guard: .1, refl: .5, cap: .2, soft: 6, vuln: 1.35, wave: { r: 160, warn: 1.2, dmg: 900 } },      // 缩壳 7 秒：只挨一成，打它的人挨回一半（一下最多一成二的血）；最后 1.2 秒身边一圈「潮涌」；出壳后软壳 6 秒多挨三成五
+    { k: 'foam', n: '吐沫', cd: 32, first: 9, cnt: 3, mob: 'lb_pao', spd: 55, t: 7, drown: .06, burst: .45 }] };      /* 犯错代价：困在泡里每秒 .04→.06、压碎 .4→.45；缩壳打壳反弹一下最多 .12→.2 */      // 吐三个大泡各追一个人（每秒 55 码）：碰到就把人困住（每秒掉 4%），7 秒没打破泡就压碎（四成血）
 // —— 三号：鲲 ——
 MOB.kun = { n: '归墟巨鲲 · 鲲', boss: 1, art: ['dyb', 'kun', 1.1], hp: 188000, dmg: 760, iv: 1.9, spd: 90, r: 44, enrage: 370,
   abil: [{ k: 'cone', n: '吞浪', range: 200, half: .9, wind: 1.4, dmg: 1000, cd: 12, first: 6 }],
-  m5: [{ k: 'tide', n: '涨潮', cd: 44, first: 12, warm: 3, rise: 6, hold: 8, ebb: 3, r: 230, step: 30, min: 170, full: 800, pct: .04, tick: .5 },      // 海水从四边往里涨：先亮 3 秒，6 秒涨到只剩正中半径 230 的一圈，停 8 秒，3 秒退下去；水里每半秒掉 4%、走得慢。下一次的圈小 30（最小 170）
-    { k: 'mark', n: '潮印', cd: 30, first: 24, warm: 6, r: 110, pair: .25, lone: .2 },      // 除了坦克每人一个金印或青印（两两一样）：6 秒后，身边 110 码里每有一个异色的人挨两成五；身边没有同色的人（落单）挨两成
+  m5: [{ k: 'tide', n: '涨潮', cd: 44, first: 12, warm: 3, rise: 6, hold: 8, ebb: 3, r: 230, step: 30, min: 170, full: 800, pct: .05, tick: .5 },      /* 犯错代价：水里每半秒 .04→.05 */      // 海水从四边往里涨：先亮 3 秒，6 秒涨到只剩正中半径 230 的一圈，停 8 秒，3 秒退下去；水里每半秒掉 4%、走得慢。下一次的圈小 30（最小 170）
+    { k: 'mark', n: '潮印', cd: 30, first: 24, warm: 6, r: 110, pair: .3, lone: .25 },      /* 犯错代价：异色 .25→.3、落单 .2→.25 */      // 除了坦克每人一个金印或青印（两两一样）：6 秒后，身边 110 码里每有一个异色的人挨两成五；身边没有同色的人（落单）挨两成
     { k: 'tail', n: '摆尾', cd: 15, first: 9, range: 250, half: 1, wind: 1.5, dmg: 880 },      // 身后一大片扇形
     { k: 'deep', n: '归墟', at: .35, r: 300 }] };      // 三成五血以下：水再也不退，正中只剩半径 300 的一圈；涨潮从这一圈往里涨
 /* —— 攻击动作（己的 16_anim.js / 41_anim.js）：普通攻击和 abil 里的招用 anSet 配；m5 里的机制不在 abil 里，41_anim 认不出来，
@@ -2108,6 +2109,7 @@ function dealDmg(G, src, tg, amt, o) {
     if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }) }                           // 盾反：减半，弹回去
   }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
+  if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
   if (hasBuff(tg, 'wall')) d *= .5;
@@ -2431,7 +2433,7 @@ function mechTick(G, dt) {
   const b = G.beam; if (b) {
     const src = G.byId[b.s]; if (!src || !src.alive || G.state !== 'play') G.beam = null; else if (b.warm > 0) b.warm -= dt;
     else { b.a += b.om * dt; b.t -= dt; b.acc += dt;
-      if (b.acc >= .3) { b.acc -= .3; for (const u of G.party) if (u.alive) { const d = len2(u.x - b.x, u.y - b.y); if (d < b.len && d > 24 && Math.abs(angDiff(b.a, datan2(u.y - b.y, u.x - b.x))) < b.half + u.r / Math.max(70, d)) { dealDmg(G, src, u, u.hpMax * b.pct, { raw: 1 }); ev(G, { k: 'beamHit', t: u.id }) } } }
+      if (b.acc >= .3) { b.acc -= .3; for (const u of G.party) if (u.alive) { const d = len2(u.x - b.x, u.y - b.y); if (d < b.len && d > 24 && Math.abs(angDiff(b.a, datan2(u.y - b.y, u.x - b.x))) < b.half + u.r / Math.max(70, d)) { dealDmg(G, src, u, u.hpMax * b.pct * dgStay(G, u, .4), { raw: 1 }); ev(G, { k: 'beamHit', t: u.id }) } } }
       if (b.t <= 0) G.beam = null }
   }
   mech2Tick(G, dt);
@@ -3002,7 +3004,7 @@ function tickG(G) {
     G.zones.splice(i, 1); const src = G.byId[z.s] || null; ev(G, { k: 'boom', x: z.x, y: z.y, r: z.r || z.len, kind: z.kind, a: z.a, half: z.half, len: z.len, w: z.w, star: z.star ? 1 : 0 });
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
       // 坠星：吃一个留「灼伤」30 秒，带着灼伤再吃一个伤害翻倍——失误一次能救回来，连着失误就倒
-      const bn = z.star ? hasBuff(u, 'burn') : null, k = bn ? 1 + bn.n : 1;
+      const bn = z.star ? hasBuff(u, 'burn') : null, k = (bn ? 1 + bn.n : 1) * dgAvK(G, u, z);      /* 前四个五人本：站在范围里的人挨得更重（24_cost.js） */
       dealDmg(G, src, u, z.dmg * k, { phys: z.phys, av: 1, raw: 1 }); if (z.star && u.alive) addBuff(u, 'burn', 30, { n: (bn ? bn.n : 0) + 1 }); if (z.stun && u.alive) u.stun = Math.max(u.stun, z.stun);
     }
     if (G.state !== 'play') break;
@@ -5547,6 +5549,37 @@ function ydKill(G, u, src) {
   if (u.kind === 'boss') { for (const k of ['sludge', 'drum', 'twin', 'shel', 'flap', 'gaze', 'scream', 'ph']) if (Y[k] && Y[k].s === u.id) Y[k] = null; Y.mud = Y.mud.filter(m => m.s !== u.id); if (Y.dr && Y.dr.s === u.id) { Y.dr = null; Y.springs.length = 0; for (const p of G.party) p.thirst = 0 } }
   if (u.team === 0) { u.kb = null; u.thirst = 0 }
 }
+
+/* ================= 犯错的代价：前四个五人本（帮手「乙」，2026-12-15） =================
+   玩家原话：「电脑ai玩家，不可能完全不犯错嘛，也有偶尔犯错，经常犯错的我就给他踢出去，组新的人。」——犯错得有代价，踢人才有意义。
+   原来星陨遗迹、凶水泽、黑水玄宫、流波海墟「全经常犯错」的队伍也照样通关。这里只加重犯错的后果，不动首领血量和普攻，不犯错、正常水平的队伍时长基本不变：
+   1. 地上的范围（扇形、直线、圈）打在不该站在那儿的人身上，伤害乘 DG_AVK（坦克吃首领正面的扇形是本分，不乘）。越往后的本越重。
+   2. 各本机制没处理好的后果加重——数字直接改在各本的数据里，注释里写着原来的数（搜「犯错代价」）。
+   3. 「破绽」：在这几个本里吃了一下该躲的（地上的范围、雷环、羽刺、潮水……坦克除外），身上留一层破绽（60 秒，再吃一下重新计时）；一分钟里吃到第三下起，每多一层多挨 DG_SCAR——
+      偶尔失误一次能救回来，连着失误就倒，倒下记在他自己头上。同一下机制里连着挨（4 秒以内）算一次。队友格子上一个红点写着层数。
+   4. 「越待越疼」：站在光束里（星陨遗迹的扫场光束）一下接一下挨的，连着挨的每一下比上一下多 DG_STAY——
+      踩一脚马上出来不要紧，愣在里面不走（经常犯错的人「整个没反应过来」能愣十来秒）几秒就倒。
+   5. 「首领更凶」：被首领该躲的招打中一下（同一下机制只算一次），这个首领这一场的伤害多 DG_RAGE（一直叠，团灭重来清掉）——
+      一个人老吃机制，全队跟着挨更重的打；屏幕上写是谁吃的。九婴「九首连啼」漏一声它更凶，是同一个意思。
+   野外、竞技场、战场、团本、北极天柜都不走这里。 */
+const DG_AVK = { ruins: 1.6, xiong: 1.5, xuangong: 2.2, liubo: 1.75 };
+const DG_SCAR = { ruins: .8, xiong: 1.5, xuangong: 3, liubo: 3.5 };
+const DG_STAY = { ruins: .5 };
+const DG_RAGE = { ruins: .05, xiong: .06, xuangong: .1, liubo: .035 };
+const dgCostOn = (G, T) => G.kind === 'dungeon' && !G.raid ? T[G.dgId] || 0 : 0;
+function dgAvK(G, u, z) { const k = dgCostOn(G, DG_AVK); if (!k || u.team !== 0 || (z.kind === 'cone' && u === G.tank)) return 1; return k }
+/* 连着挨（两下之间不超过 gap 秒）：第 n 下乘 1 + n × DG_STAY */
+function dgStay(G, u, gap) { const k = dgCostOn(G, DG_STAY); if (!k) return 1; const n = u.stayT !== undefined && G.t - u.stayT <= gap + .05 ? (u.stayN || 0) + 1 : 0; u.stayN = n; u.stayT = G.t; return 1 + n * k }
+function dgScar(G, u, src) {
+  const k = dgCostOn(G, DG_SCAR); if (!k || u === G.tank) return 1;
+  const b = hasBuff(u, 'scar'), n = b ? b.n : 0; if (b && G.t - b.at < 4) return 1 + Math.max(0, n - 3) * k;      // 同一下机制里连着挨：照上一下算，不再叠
+  addBuff(u, 'scar', 60, { n: n + 1, at: G.t });
+  const B = src ? (src.kind === 'boss' ? src : src.sumBy ? G.byId[src.sumBy] : null) : null, r = dgCostOn(G, DG_RAGE);      // 首领更凶
+  if (r && B && B.alive && B.kind === 'boss') { B.dmgK *= 1 + r; B.dgRage = (B.dgRage || 0) + 1; ev(G, { k: 'dgRage', u: B.id, t: u.id, n: B.dgRage }) }
+  return 1 + Math.max(0, n - 2) * k;      // 一分钟里第三下起才多挨：偶尔失误一两次不要紧，接二连三就倒
+}
+/* 画面（40_render.js 的事件转过来；内核不调）：首领头上冒「更凶 ×n」，下面一行字写是谁吃的 */
+function dgRageEv(G, e) { const B = G.byId[e.u], u = G.byId[e.t], P = G.player; if (B) ftext(B.x, B.y, 110, '更凶 ×' + e.n, '#ff7050', 13, { vx: 0 }); toast((u === P ? '你' : u ? u.name : '有人') + '吃了机制——首领更凶了（×' + e.n + '）', 'rage'); return true }
 
 /* ================= 战场「裂星原」：阵营对阵营，8 对 8，抢三个据点 =================
    内核那一半（确定性的，node 里能直接跑）+ 文件末尾角色那一层（谁上场、战绩、荣誉）。画面和页面在 66_bg.js。
@@ -13680,7 +13713,7 @@ function mech2Events(G, e) {
     case 'wail': { const u = G.byId[e.u]; banner('漏了一声——全队掉血，它更凶了', '#ff5a48', 2.2); sfx('shock', 1); FX.flash = .4; FX.flashC = '255,130,90'; FX.shake = 6; if (u) ring(u.x, u.y, 40, 640, .7, '255,150,110', 10) } return true;
     case 'chainEnd': if (!e.miss) toast('三声全断了，漂亮', 'chain'); return true;
   }
-  return G.raid ? mech3Events(G, e) : false;      /* 团本的事件 */
+  return G.raid ? mech3Events(G, e) : e.k === 'dgRage' ? dgRageEv(G, e) : false;      /* 团本的事件；前四个五人本「吃了机制，首领更凶」（24_cost.js） */
 }
 
 /* —— 团本「幽都狱」的机制画面（首领的机制（三））：地上的圈和扇面在 drawMech3，头顶的记号和旋风在 drawMechTop3，大字在 mech3Events —— */
@@ -16018,6 +16051,7 @@ function drawHud(c, G) {
     let ix = f.x + f.w - 7; const dot = (col, s) => { c.fillStyle = col; c.beginPath(); c.arc(ix - 4, f.y + 8, 4.5, 0, TAU); c.fill(); if (s) txt(c, s, ix - 4, f.y + 11, '700 8px ' + FONTN, '#111', 'center'); ix -= 11 };
     if (dg && B && G.pull && B.alive && B.target === u.id) { c.fillStyle = '#e0503a'; c.beginPath(); c.moveTo(ix - 4, f.y + 3.5); c.lineTo(ix + .5, f.y + 8); c.lineTo(ix - 4, f.y + 12.5); c.lineTo(ix - 8.5, f.y + 8); c.closePath(); c.fill(); ix -= 12 }
     if (hasBuff(u, 'dot')) dot('#b58cf0', '毒'); const bn = hasBuff(u, 'burn'); if (bn) dot('#f0903c', String(bn.n)); if (hasBuff(u, 'hot')) dot('#7fe08a'); if (hasBuff(u, 'wall')) dot('#b8cce0'); if (hasBuff(u, 'evade')) dot('#c0d0e0', '闪');
+    { const sc = hasBuff(u, 'scar'); if (sc) dot('#ff6a50', String(sc.n)) }      /* 前四个五人本的「破绽」层数（24_cost.js） */
     if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * u.cast.t / u.cast.dur, 1.5) }
   }
   // —— 左边：刚捡到的、刚得的经验 ——
