@@ -55,7 +55,7 @@ async def main():
         await pg.tap('#sx'); await pg.wait_for_timeout(300); ok('关掉回到野外', await ev('__dbg.S.SCREEN') == 'play' and not await ev('__dbg.S.PAUSED'))
         # —— 主城：点走动的人 ——
         await ev('__dbg.city()'); await pg.wait_for_timeout(2500)
-        h = await ev('(()=>{const f=SOCU.folkHit[SOCU.folkHit.length-1];if(!f)return null;const k=innerWidth/LW;return [(f.x0+f.x1)/2*k,(f.y0*.3+f.y1*.7)*k,f.i]})()')
+        h = await ev('(()=>{const k=innerWidth/LW,sc=document.querySelector("#s-city");for(let j=SOCU.folkHit.length-1;j>=0;j--){const f=SOCU.folkHit[j],x=(f.x0+f.x1)/2*k,y=(f.y0*.3+f.y1*.7)*k;if(document.elementFromPoint(x,y)===sc)return [x,y,f.i]}return null})()')   # 挑一个没被主城热点按钮（比如战场）挡住的人
         if h:
             await pg.touchscreen.tap(h[0], h[1]); await pg.wait_for_timeout(500); ok('点主城里走动的人看资料卡', await ev('!!document.querySelector("#soc-card.on")'), await ev('document.querySelector("#soc-card h3") && document.querySelector("#soc-card h3").textContent'))
             await pg.screenshot(path='out/sf_card.png'); await pg.tap('#soc-card .x'); await pg.wait_for_timeout(200)
