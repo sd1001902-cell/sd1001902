@@ -26,6 +26,9 @@ DG=tiangui node test/sim.js dg all 1
 echo "== 六个职业打十人团本（幽都狱，40 级） =="
 DG=youdu node test/sim.js dg all 1
 
+echo "== 六个职业打第二个团本（天倾墟，40 级，一身幽都狱紫装；队友的装备跟着玩家） =="
+DG=tianqing node test/sim.js dg all 1
+
 echo "== 十八套天赋打副本 =="
 node test/builds.js 1
 
