@@ -34,7 +34,7 @@ steps = [
   S(UNTIL % json.dumps("G.m7.fog && G.m7.fog.t < 14 && G.zones.some(z => z.m7s)"), 300, None, 2), S("(() => { CAM.x = G.m7.fog.x; CAM.y = G.m7.fog.y - 40; return 'cam' })()", 250, 'tq2_chiyou_fog', 2),
   S(ENTER % '["tq_xiqu","tq_kunpeng","tq_xiangliu","tq_chen","tq_zhurong","tq_ge","tq_chiyou"]', 700, None, 2), S(TPALL % (50, 450), 300, None, 2), S(UNTIL % json.dumps("G.boss && G.boss.mob === 'tq_gonggong' && G.m7.ram && G.m7.ram.warn < 1.5"), 300, None, 2), S(CAMB, 250, 'tq2_gonggong_ram', 2),
   S(UNTIL % json.dumps("G.m7.tilt >= 40 && G.m7.teth.length"), 300, None, 2), S("(() => { const B = G.boss; CAM.x = B.x - 120; CAM.y = B.y - 120; return 'cam' })()", 250, 'tq2_gonggong_tilt', 2),
-  S(UNTIL % json.dumps("G.boss && (G.boss.m7ph || 1) >= 3 && G.m7.sink"), 300, None, 2), S(CAMB, 250, 'tq2_gonggong_p3', 2),
+  S(UNTIL % json.dumps("G.boss && (G.boss.m7ph || 1) >= 3 && (G.m7.sink || G.m7.sea.length)"), 300, None, 2), S(CAMB, 250, 'tq2_gonggong_p3', 2),
   S("(() => { PAUSED = false; __dbg.city(); CH.raid = { wk: weekKey(Date.now()), done: [] }; openDgPick(); return DG_LIST.join(',') })()", 900, 'tq_pick'),
 ]
 async def main():
