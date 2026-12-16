@@ -468,7 +468,7 @@ function cityFolk(c, fac, t) {
 function socFolkSpr(p, lv, kmax) {
   const C = SOCU.spr || (SOCU.spr = {}), key = p.i + '|' + Math.floor(lv / 2) + '|' + kmax.toFixed(2) + '|' + PXS; if (C[key]) { C[key].used = NOW; return C[key] }
   const ks = Object.keys(C); if (ks.length > 9) { ks.sort((a, b) => C[a].used - C[b].used); delete C[ks[0]] }
-  const L = socLook(p, lv), s = kmax * FIG_K, hh = (FIG.height(L.B) + FIG.top(L)) * s, w = Math.ceil(64 * s), h = Math.ceil(hh + 12 * s);
+  const L = socLook(p, lv), s = kmax * FIG_K, hh = (FIG.height(L.B) + FIG.top(L)) * s, w = Math.ceil((L.race==='kuafu'?84:70) * s), h = Math.ceil(hh + 12 * s);
   const S = C[key] = { L, s, w, h, bx: w / 2, by: h - 5 * s, hh, px: Math.min(PXS, 2), frames: [], used: NOW }; socFolkBake(S, 0); return S;
 }
 function socFolkBake(S, i) { const cv = mkCv(Math.ceil(S.w * S.px), Math.ceil(S.h * S.px)), g = cv.getContext('2d'); g.scale(S.px, S.px); FIG.draw(g, S.bx, S.by, S.L, { t: 1.2, s: S.s, dir: 1, mv: i ? 1 : 0, ph: i ? (i - 1) / 8 * TAU : 0, noShadow: 1 }); return S.frames[i] = cv }

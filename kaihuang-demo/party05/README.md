@@ -18,6 +18,7 @@
 | 故交录 | [性格与记忆](src/social/bonds.js)、[战斗与校验](src/social/events.js)、[私信与约队](src/social/letters.js)、[师徒与重逢](src/social/journey.js)、[公会议事](src/guild/affairs.js)、[界面](src/ui/bonds.js)、[样式](src/styles/bonds.css) |
 | Supabase 云存档 | [上传、取回和并发保护](src/save/cloud.js)、[配对与冲突界面](src/ui/cloud.js)、[样式](src/styles/cloud.css)、[离线回归](tests/cloud-test.cjs) |
 | 本机存档、导入、换机 | [本机读写](src/save/local.js)、[校验](src/save/validate.js)、[备份与安装](src/save/backup.js)、[加密与中转](src/save/transfer.js)、[换机页面](src/ui/home-transfer.js) |
+| 人物融合稿 | [绘制和取景](src/art/fusion.js)、[职业和 NPC](src/art/fusion/)、[种族](src/art/races.js)、[战斗缓存](src/render/actors.js) |
 | 画面、动作、界面、音效 | [原画](src/art/)、[三张原图](src/art/images/)、[场景与动画](src/render/)、[界面](src/ui/)、[混音](src/audio/sound.js) |
 
 源码按功能分文件，组装后仍在原私有作用域中执行。保留跨文件的变量可见性、重复声明的先后顺序和事件注册时机。部分旧注释提到的编号文件名只作历史参考。
@@ -72,7 +73,10 @@ node tests/battle-test.cjs index.html .build/before.html
 
 ```sh
 npm install --no-save --no-package-lock @napi-rs/canvas@0.1.100
+node tests/fusion-test.cjs index.html
 node tests/battle-test.cjs --art index.html .build/before.html
 ```
+
+人物回归使用临时角色检查 36 种组合、单件替换、动作、营地 NPC 和其他人形外观，发现空图、重复角色或存储写入会报错。改画风时单独运行 `node tests/battle-test.cjs --art index.html` 检查出图，再对照旧版核实变化范围。跨版加 `--art` 的严格对比仅用于画面应当不变的修改。
 
 存档测试在内存里模拟标签页和换机，覆盖双向读取、防覆盖、损坏恢复、备份、错误密钥及导入回滚。战斗测试按固定种子比较职业套装、骑乘、炎爆和副本开局。画面对比使用 Canvas 像素。涉及触屏、联网或实际设备差异时，另做真机测试。切勿提交真实存档或换机码。

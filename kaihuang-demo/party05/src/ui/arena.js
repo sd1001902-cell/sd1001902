@@ -52,9 +52,9 @@ function arenaSpot() {
 }
 /* —— 对阵页：左边你，右边对手，中间「开打」—— */
 function arenaPaint(cv, L, dir) {      // 全身立绘，dir = -1 朝左
-  const c = cv.getContext('2d'), W = cv.width, H = cv.height, u = Math.min(H * .9 / (FIG.height(L.B) + FIG.top(L) - L.B.hd + 6), W / (KH_BRUSH4?89:44)); c.clearRect(0, 0, W, H);
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, u = KH_FUSION.frame(L,W,H,false).s; c.clearRect(0, 0, W, H);
   c.fillStyle = 'rgba(0,0,0,.42)'; c.beginPath(); c.ellipse(W / 2, H * .94, 15 * u, 4.5 * u, 0, 0, TAU); c.fill();
-  FIG.draw(c, W / 2 - 2 * u * dir, H * .94, L, { t: 1.2, portrait: true, s: u, dir });
+  FIG.draw(c,W/2,H*.94,L,{t:1.2,portrait:true,s:u,dir,noShadow:true});
 }
 function arenaTreeN(ch) { const t = arenaTreeOf(ch); return t >= 0 ? TREE[ch.cls][t].n : '' }
 function arenaNewFoe() { let f = null; for (let i = 0; i < 4; i++) { f = arenaFoe(CH, MRND); if (!ARENA_UI.foe || f.ch.cls !== ARENA_UI.foe.ch.cls || f.tree !== ARENA_UI.foe.tree) break } ARENA_UI.foe = f; ARENA_UI.sel = ''; return f }      // 换对手时别换出个一模一样的

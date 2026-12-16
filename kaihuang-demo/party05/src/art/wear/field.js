@@ -422,17 +422,20 @@
   USHD.tg3_sword = (s, t) => { ell(0, 0, 8.8, 9.8, TG.blue, 1.3); for (const sg of [-1, 1]) for (let i = 0; i < 5; i++) feather(sg * 1.4, 1.4, sg * (.45 + i * .3), 6.4 - i * .5, 1.9, i % 2 ? '#2a54a8' : '#3a6ac8', TG.gold); ell(0, 0, 2.6, 3, TG.gold, 1); ell(-.9, -.5, .35, .3, INK, 0); ell(.9, -.5, .35, .3, INK, 0); lineC(-.6, 1.2, .6, 1.2, '#8a5a1a', .6); c.beginPath(); c.ellipse(0, 0, 8, 9, 0, 0, TAU); c.strokeStyle = TG.gold; c.lineWidth = 1; c.stroke(); bgem(0, -6.6, 1.1) };      // 九凤展翼盾：深蓝底，一对张开的翅膀，正中一张金色人面
   USHD.tg3_mace = (s, t) => { for (let i = 0; i < 14; i++) { const a = i * TAU / 14; feather(Math.cos(a) * 6.6, Math.sin(a) * 7.4, a + PI / 2, 3.6, 1.6, i % 2 ? '#2a54a8' : TG.gold, i % 2 ? TG.gold : null) } ell(0, 0, 7.2, 8.2, TG.blue, 1.3); ell(0, 0, 4.6, 5.2, '#2a4a8a', .8); flameT(0, 2.4, 4.2, '#ff8a3a', '#ffe08a'); bgem(0, -4.6, 1.1) };      // 蓝金羽边圆盾，正中一团火
   /* 单画一件兵器（样板、图鉴用）：竖着，握把在 (x,y) */
-  function weaponOnly(ctx, x, y, id, cls, fac, k, ang, time=1.2, focus=0, low=false) {
-    const s = spec(id, cls, fac);
-    if (!s || s.slot !== 'weapon') return;
-    const prev = c, px = FX, py = FY, kx = KX, ky = KY, prevFig = FIG.h.swapBrush(ctx), prevLow=smallBattle,prevFast=drFast;
-    smallBattle=drFast=low;
+  function weaponOnly(ctx, x, y, id, cls, fac, k, ang, time=1.2, focus=0, low=false, off=false, bow=null) {
+    const s = typeof id === 'object' ? id : spec(id, cls, fac);
+    if (!s || s.slot !== 'weapon' || (off && !s.off)) return false;
+    const prev = c, px = FX, py = FY, kx = KX, ky = KY, prevFig = FIG.h.swapBrush(ctx), prevLow=smallBattle,prevFast=drFast,prevBow=heldBow;
+    smallBattle=drFast=low; heldBow=bow;
     c = ctx; c.save();
     try {
       fr(0,0,1); c.translate(x, y); c.scale(k || 1, k || 1); c.rotate(ang || 0);
-      weapon(s, time, focus);
+      if (off && s.off !== 'dagger') {
+        shield(s, time); fr(0,0,1); deco(s, 'shd', s, time);
+      } else weapon(s, time, focus, off);
+      return true;
     } finally {
-      c.restore(); c = prev; fr(px,py,kx,ky); FIG.h.swapBrush(prevFig); smallBattle=prevLow; drFast=prevFast;
+      c.restore(); c = prev; fr(px,py,kx,ky); FIG.h.swapBrush(prevFig); smallBattle=prevLow; drFast=prevFast; heldBow=prevBow;
     }
   }
   FIG.wear = { ctx: (x, low = false, compact = false) => { c = x; smallBattle = low; drFast = low || compact }, back, quiver, arm, hand, leg, torso, head, front };

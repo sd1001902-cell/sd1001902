@@ -9,26 +9,10 @@ const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function flushLights(c) { c.globalCompositeOperation = 'lighter'; for (const l of LIGHTS) { c.globalAlpha = Math.min(1, l.a); c.drawImage(GLOW[l.c] || GLOW.white, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0 }
 /* 立绘：不带 bust 是全身（种族的高矮看得出来），bust 是半身 */
 function paintLook(cv, L, bust, a, glow) {
-  const c = cv.getContext('2d'), W = cv.width, H = cv.height, B = L.B, top = FIG.top(L); c.clearRect(0, 0, W, H);
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
   if (glow) { const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H) }
-  const trial = FIG.trialKind(L);
-  if (trial && (!bust || trial===2)) {
-    const d = trial===2;
-    const s=bust?Math.min(W/56,H/48):Math.min(H*.88/88,W/(d?80:74));
-    FIG.draw(c,W/2+(d?-1:2)*s,bust?(H+83*s)*.5:H*.94,L,{t:1.2,portrait:true,s,dir:1,noShadow:bust});
-    return;
-  }
-  if(KH_BRUSH4 && bust){
-    const head=FIG.height(B)-B.hd*.90,topPad=Math.max(B.hd*1.86,top+5);
-    const u=Math.min(W/(B.hd*4.21),H/(topPad+B.hd*1.73));
-    FIG.draw(c,W*.5-.85*u,H*.5+(head+(topPad-B.hd*1.73)/2)*u,L,{t:1.2,portrait:true,s:u,dir:1,noShadow:1});return
-  }
-  if (bust) {      // 头像：头顶的东西（尖帽、盔缨、狐耳）留出来，往下到肩
-    const u = Math.min(W / (B.hd * 3.3), H / (top + B.hd * 1.5)), hy = (H - (top + B.hd * 1.5) * u) / 2 + top * u;
-    FIG.draw(c, W / 2 - B.hd * .12 * u, hy + (B.leg + B.torso + B.hd * .76) * u, L, { t: 1.2, portrait: true, s: u, dir: 1, noShadow: 1 });
-  } else {         // 全身：所有种族用同一个比例，夸父就是比矮人高一大截
-    const u = Math.min(H * .88 / (L.cls === 'plain' ? 76 : 88), W / (KH_BRUSH4?(L.G?.wp?88:75):46)); FIG.draw(c, W / 2 - 2 * u, H * .94, L, { t: 1.2, portrait: true, s: u, dir: 1 });
-  }
+  const {x,y,s}=KH_FUSION.frame(L,W,H,bust);
+  FIG.draw(c,x,y,L,{t:1.2,portrait:true,s,dir:1,noShadow:bust});
 }
 function paintPortrait(cv, L) { paintLook(cv, L, false, undefined, true) }
 /* 怪的画像 */
@@ -92,9 +76,9 @@ function paintIcons(root) {
   for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }
   for (const cv of root.querySelectorAll('canvas[data-mob]')) paintMob(cv, cv.dataset.mob);
   /* data-look="职业|种族|阵营" 后面可以再跟一段：|me 是玩家自己（按身上的装备画）；|b等级:名字 是电脑队友（按等级配的那一身，跟场上一个样） */
-  for (const cv of root.querySelectorAll('canvas[data-look]')) { const [k, r, f, w] = cv.dataset.look.split('|'), L = w === 'me' && CH ? heroLook(CH) : w && w[0] === 'b' ? heroLook({ cls: k, race: r, fac: f, lv: parseInt(w.slice(1)) || 1, name: w.slice(w.indexOf(':') + 1) }) : mkLook(k, r, f); paintLook(cv, L, cv.dataset.bust === '1', undefined, cv.dataset.glow === '1') }
+  for (const cv of root.querySelectorAll('canvas[data-look]')) { const [k, r, f, w] = cv.dataset.look.split('|'), L = w === 'me' && CH ? heroLook(CH) : w && w[0] === 'b' ? heroLook({ cls: k, race: r, fac: f, lv: parseInt(w.slice(1)) || 1, name: w.slice(w.indexOf(':') + 1) }) : w?.startsWith('n:') ? mkLook(k,r,f,0,w.slice(2)) : mkLook(k,r,f); paintLook(cv, L, cv.dataset.bust === '1', undefined, cv.dataset.glow === '1') }
   /* data-wear="装备 id"：玩家换上这一件的样子（掉落牌上用） */
-  for (const cv of root.querySelectorAll('canvas[data-wear]')) { const it = ITEM[cv.dataset.wear]; if (!it || !CH) continue; const eq = Object.assign({}, CH.eq); eq[it.slot] = it.id; const L = WEAR.look(CH.cls, CH.race, CH.fac, eq), B = L.B; if (it.slot === 'head') paintLook(cv, L, true); else { const g = cv.getContext('2d'), u = Math.min(cv.height * .9 / (B.leg + B.torso + B.hd * .76 + FIG.top(L)), cv.width / 44); g.clearRect(0, 0, cv.width, cv.height); FIG.draw(g, cv.width / 2 - 2 * u, cv.height * .96, L, { t: 1.2, portrait: true, s: u, dir: 1 }) } }
+  for (const cv of root.querySelectorAll('canvas[data-wear]')) { const it = ITEM[cv.dataset.wear]; if (!it || !CH) continue; const eq = Object.assign({}, CH.eq); eq[it.slot] = it.id; const L = WEAR.look(CH.cls, CH.race, CH.fac, eq); paintLook(cv,L,it.slot==='head') }
   for (const cv of root.querySelectorAll('canvas[data-city]')) paintCityThumb(cv, cv.dataset.city);
   for (const cv of root.querySelectorAll('canvas[data-spr]')) { const c = cv.getContext('2d'), sp = cv.dataset.spr === 'gate' ? spr('gate', () => bakeGate(1.6)) : PIC_SPR[cv.dataset.spr] ? spr('pic_' + cv.dataset.spr, PIC_SPR[cv.dataset.spr]) : spr('relic', () => bakeRelic(2)), k = Math.min(cv.width / sp.cv.width, cv.height / sp.cv.height) * .92; const g = c.createRadialGradient(cv.width / 2, cv.height * .6, 4, cv.width / 2, cv.height * .6, cv.height * .8); g.addColorStop(0, 'rgba(84,70,56,.85)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(sp.cv, (cv.width - sp.cv.width * k) / 2, (cv.height - sp.cv.height * k) / 2, sp.cv.width * k, sp.cv.height * k) }
 }
@@ -166,10 +150,14 @@ const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜�
 function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; buildCreate(); uiShow('create') }
 /* 建角色右边那张：现在的样子站前面，后面站着以后穿上精良装、高阶装的样子 */
 function paintCreate(cv) {
-  const c = cv.getContext('2d'), W = cv.width, H = cv.height, u = H * .8 / 86; c.clearRect(0, 0, W, H);
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H);
   const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   /* 前面：新角色穿的那身白装；后面两个小的：十级、二十级打完副本能穿成什么样 */
-  for (const [t, x, y, k] of [[1, .8, .43, .5], [2, .8, .9, .5], [0, .34, .93, 1]]) FIG.draw(c, W * x, H * y, WEAR.look(NEW.cls, NEW.race, NEW.fac, t === 0 ? WEAR.setEq(NEW.cls, 0) : t === 1 ? WEAR.setEq(NEW.cls, 2, 14) : WEAR.setEq(NEW.cls, 2, 24)), { t: 1.2, portrait: true, s: u * k, dir: 1 });
+  for (const [t,x,y,k] of [[1,.81,.43,.36],[2,.81,.90,.36],[0,.335,.93,.65]]) {
+    const L=WEAR.look(NEW.cls,NEW.race,NEW.fac,t===0?WEAR.setEq(NEW.cls,0):WEAR.setEq(NEW.cls,2,t===1?14:24));
+    const {s}=KH_FUSION.frame(L,W*k,H*(t?.46:.94),false);
+    FIG.draw(c,W*x,H*y,L,{t:1.2,portrait:true,s,dir:1});
+  }
   c.textAlign = 'center'; c.font = '600 ' + Math.round(H * .04) + 'px ' + FONT; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; for (const [s2, y, col] of [['十级', .49, 'rgba(232,216,172,.95)'], ['二十级', .965, '#ffd766']]) { c.strokeText(s2, W * .8, H * y); c.fillStyle = col; c.fillText(s2, W * .8, H * y) }
 }
 function buildCreate() {
@@ -209,7 +197,7 @@ function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; if (G) { PAUS
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 const TAL_IC = { arm: 'st_arm', crit: 'st_crit', thr: 'st_thr', spd: 'st_spd', regen: 'st_regen', rage: 'st_rage', pet: 'paw', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
 const talIc = t => t.stat === 'pet' ? 'paw' : t.ic || (t.learn ? SK[t.learn].ic : t.sk && SK[t.sk] ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'gem'), talCol = t => t.learn ? SK[t.learn].col : t.sk && SK[t.sk] ? SK[t.sk].col : '#e8d8ac';      // 技能名写错的天赋不至于把整页弄崩
-function qPic(Q, w, h) { const o = Q.obj, n = NPC[CH.fac].find(x => x.id === Q.npc); return o.k === 'relic' ? cvs('data-spr="' + (o.spr || 'relic') + '"', w, h) : o.k === 'reach' ? cvs('data-spr="' + (o.spr || 'gate') + '"', w, h) : o.k === 'talk' ? cvs('data-look="' + n.look + '|' + n.race + '|' + CH.fac + '" data-bust="1" data-glow="1"', w, h) : cvs('data-mob="' + (o.mob || o.mobs[0]) + '"', w, h) }
+function qPic(Q, w, h) { const o = Q.obj, n = NPC[CH.fac].find(x => x.id === Q.npc); return o.k === 'relic' ? cvs('data-spr="' + (o.spr || 'relic') + '"', w, h) : o.k === 'reach' ? cvs('data-spr="' + (o.spr || 'gate') + '"', w, h) : o.k === 'talk' ? cvs('data-look="' + n.look + '|' + n.race + '|' + CH.fac + '|n:' + n.id + '" data-bust="1" data-glow="1"', w, h) : cvs('data-mob="' + (o.mob || o.mobs[0]) + '"', w, h) }
 function qObj(Q) { const o = Q.obj, nm = id => MOB[id].n.split(' · ').pop(); return o.k === 'kill' ? '杀 ' + o.n + ' 只' + o.mobs.map(nm).join('、') : o.k === 'collect' ? '收集 ' + o.n + ' ' + (o.u || '张') + o.item : o.k === 'relic' ? '捡 ' + o.n + ' ' + (o.u || '件') + o.item : o.k === 'elite' ? '打倒精英「' + nm(o.mob) + '」' : o.k === 'reach' ? o.txt || '找到遗迹的入口' : o.k === 'boss' ? '进副本打倒「' + nm(o.mob) + '」' : '去报个到' }
 function rewardHtml(Q) { const r = Q.rew, it = qRewardItem(CH, Q); return '<div class="rws">' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + num(khQuestXp(CH, Q)) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '×' + r.pot + '</span>' : '') + (it ? itTile(it, 1) : '') + '</div>' }
 function buildMenu() {
@@ -297,7 +285,7 @@ function openNpc(n) { NPC_ON = n; PAUSED = true; JOY.on = false; G.input.mx = G.
 function closeNpc() { NPC_ON = null; saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 function buildNpc(msg) {
   const n = NPC_ON, vend = n.id === 'vendor', qs = vend ? [] : qAt(CH, n.id), seal = CH.fac === 'seal', D = NPC[CH.fac].find(x => x.id === (vend ? 'shop' : n.id));
-  let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
+  let h = '<div class="nport">' + cvs('data-look="' + D.look + '|' + D.race + '|' + CH.fac + '|n:' + D.id + '" data-bust="1" data-glow="1"', 118, 150) + '<b>' + n.n + '</b></div><div class="nqs">';
   if (msg) h += '<div class="nq ok">' + msg + '</div>';
   for (const { Q, st } of qs) {
     const s = CH.q[Q.id], nd = qNeed(Q);

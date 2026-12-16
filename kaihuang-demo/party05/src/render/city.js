@@ -155,7 +155,7 @@ const khPlaza = (() => {
     for(let i=0;i<5;i++){
       const [x,y]=xy[i], n=roles[i]&&NPC[ch.fac].find(q=>q.id===roles[i]),title=i===1?(east?'货郎':'军需官'):names[i];
       S.npcs.push({x,y,title,id:places[i],idx:i,dir:x>940?-1:1,
-        look:n&&mkLook(i===4?'paladin':n.look,n.race,ch.fac,i===1?0:1)});
+        look:n&&mkLook(i===4?'paladin':n.look,n.race,ch.fac,i===1?0:1,i===4?null:n.id)});
     }
     return S;
   }

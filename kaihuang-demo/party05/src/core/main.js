@@ -143,7 +143,7 @@ function hudMeta() {
 function enterField(at, zid) {      // zid：去哪张图；不写就去上次去的那张（等级不够或者没去过，按等级挑）
   zid = zid || (CH.zone && ZONES[CH.zone] && zoneOpen(CH, CH.zone) ? CH.zone : zoneFor(CH)); CH.zone = zid;
   sndInit(); resetPlay(); G = newField(charStats(CH), CH.fac, Date.now() & 0xfffffff, at ? { at, zone: zid } : { zone: zid }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); sceneField(CH.fac);
-  const cp = G.camp; G.npcs = NPC[CH.fac].filter(n => (n.zone || 'wastes') === ZONE.id).map((n, i) => ({ id: n.id, n: n.n, x: cp[0] + n.dx, y: cp[1] + n.dy, face: PI / 2 + (n.dx > 0 ? .5 : n.dx < 0 ? -.5 : 0), ph: i * 2.3, L: mkLook(n.look, n.race, CH.fac), mark: '' }));
+  const cp = G.camp; G.npcs = NPC[CH.fac].filter(n => (n.zone || 'wastes') === ZONE.id).map((n, i) => ({ id: n.id, n: n.n, x: cp[0] + n.dx, y: cp[1] + n.dy, face: PI / 2 + (n.dx > 0 ? .5 : n.dx < 0 ? -.5 : 0), ph: i * 2.3, L: mkLook(n.look, n.race, CH.fac, 0, n.id), mark: '' }));
   CAM.x = G.player.x; CAM.y = G.player.y - 40; hudMeta(); HUD.joyTip = 1; khBeginControls(); uiShow('');
   let seen = false; try { seen = !!localStorage.getItem('kh_party05_tut_field') } catch (e) { } if (!seen) { PAUSED = true; showTut('field', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }

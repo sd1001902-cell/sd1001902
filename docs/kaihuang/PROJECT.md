@@ -34,6 +34,14 @@
 | T2 | 天倾墟 | 共工 | 曾击败饕餮，或平均装等 ≥ 45 |
 | T3 | 永夜王庭 | 永夜黑龙 | 曾击败共工，或平均装等 ≥ 50 |
 
+## 人物融合稿
+
+2026-12-17 采用已确认的第三稿，沿用勾线和分层明暗。战士保留眉弓，法师眼型偏圆，刺客收窄眼型。六职业、六种族和所有人形 NPC 共用同一套动作及头像，保留身高差、耳形、发髻、面纹、编须和狐尾。后续调整以这一稿为准，避免统一大眼、过度幼态或堆叠亮饰。
+
+- `FIG.draw` 接收原始外观和实时姿势。板甲、皮甲、布甲各覆盖两职，八处装备独立着色，特殊武器从图鉴取原画。移除仅对两套装备生效的旧试样。通过现有职业、种族、装备编号还原形象，存档没有新增字段。
+- 主城、野外和任务对话传入原 NPC 编号。四张野外地图按职务和区域分配徽记、服色与表情。故交、路人和队友沿用自身装备，天倾墟人形保留原有阵营配色。
+- 只缓存路径和外观，不把画面状态写入角色。战斗中被动人物复用最多 64 张姿态图，主角、出招和受击直接绘制。头像按耳尖和帽檐取景，全身预览留足长杖与披风的空间。
+
 ## 装备、坐骑与公会
 
 - 14 个装备栏。装备包含基础属性与绿字属性。40 级时，本职业同阶的头、肩、胸、手、腿、脚按 2 / 4 / 6 件生效。武器、戒指、饰品独立，保留旧物品 ID。
@@ -74,6 +82,7 @@
 | 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
 | 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |
 | 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |
+| 人物融合稿 | [入口与取景](../../kaihuang-demo/party05/src/art/fusion.js) · [种族](../../kaihuang-demo/party05/src/art/races.js) · [职业、脸部和 NPC](../../kaihuang-demo/party05/src/art/fusion/) · [姿态缓存](../../kaihuang-demo/party05/src/render/actors.js) · [回归](../../kaihuang-demo/party05/tests/fusion-test.cjs) |
 | 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
 
 视觉延续山海题材和现有主城、首领、技能风格。优先保证手机横屏可读、操作区无遮挡，再核对平板和桌面比例。涉及渲染时，比较同一设备改动前后的主城与团战表现。

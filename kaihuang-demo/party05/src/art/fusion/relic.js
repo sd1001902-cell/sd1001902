@@ -1,0 +1,29 @@
+// 普通装备和第三阶职业套装沿用融合原稿。专属散件、前两阶套装和传说
+// 复用图鉴的原画与配色；这里仅根据掌心、动作和画布比例定位。
+function relic(A,x,y,rotation,scale=1,off=false){
+  const s=A.item('weapon');
+  if(!s||(!s.legend&&!s.u)||s.id.startsWith('set3_')||(off&&!s.off))return false;
+  const c=A.c,fac=s.E?'star':'seal',u=s.u;
+  if(s.k==='bow'||s.k==='jiaogong'){
+    // 原画握把偏右，羽翼弓另留出羽尖的空间。先按融合版姿势画弓，
+    // 再把弦的两端换回同一个掌心坐标系，交给前景手臂。
+    const k=scale*(u==='r2_bow'||u==='q2_bow'?2.58:u==='b_y8_bow'||u==='tg3_bow'?3.56:3.14);
+    const grip=s.legend?1.5:4;
+    c.save();
+    try{
+      c.translate(x,y);c.rotate(rotation);if(A.east)c.scale(1,.94);
+      const ok=WEAR.weaponOnly(c,-grip*k,0,s,A.role,fac,k,0,A.time,0,A.low,false,A);
+      A.bowTipX=(A.bowTipX-grip)*k;
+      A.bowTipY*=k;
+      return ok;
+    }finally{c.restore()}
+  }
+  let k;
+  if(off&&s.off!=='dagger')k=4.26;
+  else if(s.k==='dagger')k=3.18;
+  else if(s.k==='sword'||s.k==='dao')k=3.42;
+  else if(s.k==='hammer'||s.k==='gua')k=u==='q1_mace'?2.88:3.17;
+  else k=u==='q5_staff'||u==='r6_staff'?3.51:3.91;
+  const focus=A.act==='cast'||A.act==='slash'?Math.sin(Math.PI*A.p)**2:0;
+  return WEAR.weaponOnly(c,x,y,s,A.role,fac,k*scale,rotation,A.time,focus,A.low,off);
+}

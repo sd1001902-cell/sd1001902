@@ -292,7 +292,13 @@
     if (s.rich) { gem(E ? 3.6 : 4.2, 0, 1.3, 1.8, '#7fd0ff', .5); glow(E ? 3.6 : 4.2, 0, 6, 'rgba(' + wglow(s) + ',.8)', .5) }
     bowString(tx, h, d, e >= 5 || s.rich ? 'rgba(' + wglow(s) + ',.95)' : 'rgba(240,236,220,.9)', e >= 5 ? '#eafcff' : '#cfd4d6');
   }
-  function bowString(tx, h, d, col, head) { c.beginPath(); c.moveTo(tx, -h); c.lineTo(tx - d * 9, 0); c.lineTo(tx, h); c.strokeStyle = col; c.lineWidth = .7; c.stroke(); if (d > .05) { limb([tx - d * 9, 0, tx - d * 9 + 17, 0], 1, '#d8ccb0'); poly([tx - d * 9 + 17, -1.8, tx - d * 9 + 21, 0, tx - d * 9 + 17, 1.8], head, .8) } }
+  // 融合版由前景手臂统一画弦和箭，这里只传回弓臂端点。图标和原版仍直接画弦。
+  let heldBow = null;
+  function bowString(tx, h, d, col, head) {
+    if (heldBow) { heldBow.bowTipX = tx; heldBow.bowTipY = h; return }
+    c.beginPath(); c.moveTo(tx, -h); c.lineTo(tx - d * 9, 0); c.lineTo(tx, h); c.strokeStyle = col; c.lineWidth = .7; c.stroke();
+    if (d > .05) { limb([tx - d * 9, 0, tx - d * 9 + 17, 0], 1, '#d8ccb0'); poly([tx - d * 9 + 17, -1.8, tx - d * 9 + 21, 0, tx - d * 9 + 17, 1.8], head, .8) }
+  }
   /* 单独设计的兵器 */
   const UWP = {
     /* 狼骨杖：杖头一只狼头骨，眼窝里一点幽光，颈下拴红布和两根羽 */

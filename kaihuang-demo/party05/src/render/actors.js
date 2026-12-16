@@ -16,9 +16,9 @@ function seg(c, p, q, w, col) { c.strokeStyle = col; c.lineWidth = w; c.beginPat
 /* —— 人：画法在 29_fig.js（FIG，三头身、侧身、勾线平涂）。这里只是接口，别处照旧调 mkLook / drawHuman / LOOK —— */
 const CYE = '#8fe2ff', FIG_K = 1.14, LOOKC = {}, CLS_OUT = { warrior: 'war', paladin: 'pal', hunter: 'hun', rogue: 'rog', priest: 'pri', mage: 'mag' };
 /* mkLook(职业, 种族, 阵营, 档次)：阵营 seal = 西方行头，star = 东方行头；档次 0 普通 / 1 精良 / 2 高阶，跟着装备走 */
-function mkLook(cls, race, fac, tier) {
-  const key = cls + '|' + race + '|' + fac + '|' + (tier || 0); if (LOOKC[key]) return LOOKC[key];
-  const L = FIG.look(race, CLS_OUT[cls] ? (fac === 'star' ? 'e_' : 'w_') + CLS_OUT[cls] : cls, tier || 0); L.seed = (key.length * 7 + key.charCodeAt(0)) % 9; return LOOKC[key] = L;
+function mkLook(cls, race, fac, tier, localId) {
+  const key = cls + '|' + race + '|' + fac + '|' + (tier || 0) + (localId ? '|' + localId : ''); if (LOOKC[key]) return LOOKC[key];
+  const L = FIG.look(race, CLS_OUT[cls] ? (fac === 'star' ? 'e_' : 'w_') + CLS_OUT[cls] : cls, tier || 0); L.seed = (key.length * 7 + key.charCodeAt(0)) % 9; return LOOKC[key] = localId ? KH_FUSION.local(L,fac,localId) : L;
 }
 /* 敌人里的人形 */
 const LOOK = { robber: FIG.look('bandit', 'robber'), xbow: FIG.look('bandit', 'xbow'), zealot: FIG.look('cultist', 'zealot'), acolyte: FIG.look('cultist', 'acolyte'), hpriest: FIG.look('cultist', 'hpriest'), hook: FIG.look('brute', 'hook'), badger: FIG.look('brute', 'badger'), plain: FIG.look('human', 'plain') };
@@ -36,7 +36,7 @@ function khBrush4(c,x,y,L,o){
   const r=small?1.5:2, w=r*128,h=r*116,u=r*60,v=r*102;
   const id=idx*16+(o.riding?8:0)+(small?4:0)+(step?2:0)+(o.dir<0?1:0);
   // 骑行队友的腿固定在鞍上，步态由坐骑逐帧驱动；只为眨眼、披风和手部刷新缓存。
-  const ph=step?o.ph:0, age=o.riding?1/(small?8:12):step?1/(small?18:24):1/(small?9:12);
+  const ph=step?o.ph:0, age=o.riding?1/(small?6:9):step?1/(small?15:20):1/(small?5:8);
   const slot=Math.floor(o.t/age+(idx*.618033989)%1);
   let rec=khTiles4.get(id);
   if(!rec){
