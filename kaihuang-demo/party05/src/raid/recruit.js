@@ -337,7 +337,7 @@ const MEET = (() => {
       let f=q.faces.get(key);
       if(!f){
         f=document.createElement('canvas');f.width=cv.width;f.height=cv.height;
-        paintLook(f,WEAR.look(m.c,m.r,CH.fac,m.eq),f.height===f.width,undefined,true);
+        paintLook(f,KH_FUSION.companion(WEAR.look(m.c,m.r,CH.fac,m.eq),m.n),f.height===f.width,undefined,true);
         if(q.faces.size>=64)q.faces.delete(q.faces.keys().next().value);
         q.faces.set(key,f);
       }

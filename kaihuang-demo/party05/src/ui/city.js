@@ -66,6 +66,11 @@ function cityCss() {
 #s-city.vista.lay{touch-action:none;overflow:hidden;--way:calc(var(--sr,0px) + 14px)}
 #s-city.vista:not(.tour) #ctop{background:none;pointer-events:none}
 #s-city.vista #khVista{pointer-events:auto}
+#s-city #khSky{display:none}
+#s-city.vista.tour #khSky{display:flex;position:absolute;left:calc(var(--sl,0px) + 14px);top:6.5px;z-index:2;gap:4px}
+#s-city.vista.tour #khSky button{height:30px;min-width:51px;padding:1px 9px;color:#ffefce;border:1px solid var(--edge);border-radius:3px;background:linear-gradient(var(--lacquer),var(--deep));box-shadow:0 2px 5px #05061370;font:600 12px var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap}
+#s-city.vista.tour #khSky button:disabled{color:#b8b8ae;border-color:#bca67b77}
+#s-city.vista.tour #khHour::after,#s-city.vista.tour #khWeather::after{content:'↻';color:#e9c37d;margin-left:4px}
 #s-city.vista:not(.tour) #cbar{pointer-events:none;gap:3px;padding-bottom:8px}
 #s-city.vista:not(.tour) #cbar .btn{background:none;border:0;box-shadow:none;pointer-events:auto;flex:0 1 49px;height:45px;font-size:11.5px;line-height:1.15;padding:0;white-space:nowrap;gap:2px;letter-spacing:.6px;color:#fff3d6;text-shadow:0 1px 2px #04040a,0 0 4px #000}
 #s-city.vista:not(.tour) #cbar .btn canvas{filter:drop-shadow(0 2px 2px #040309)}

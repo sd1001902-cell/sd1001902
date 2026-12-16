@@ -115,6 +115,27 @@ async function main() {
   assert.equal(openPage(now,b).hero.gold,721);
   console.log('通过 · 压缩与普通备份、16 位换机码本地加解密、快照隔离、拒绝错误密钥和损坏文件');
 
+  // 未入手物品、跨部位替换及无效染料不得覆盖本机进度。旧页应原样保留追加字段。
+  const wardrobe=clone(original);
+  const mage=wardrobe.chars[wardrobe.cur];
+  mage.vanity={chest:{id:mage.eq.chest,dye:'ice'}};
+  const rack=disk(),studio=openPage(now,rack);
+  assert.ok(studio.khInstallSave(await studio.khUnpackSave(await studio.khPackSave(wardrobe))));
+  const legacy=openPage(old,rack);
+  assert.deepEqual(clone(legacy.hero.vanity),mage.vanity);
+  assert.ok(legacy.saveGame());
+  const check=openPage(now,rack),protectedRaw=rack.getItem(key);
+  assert.deepEqual(clone(check.hero.vanity),mage.vanity);
+  assert.deepEqual(progress(check.save),progress(original));
+  for(const bad of [{ring:{dye:'ice'}},{chest:{id:mage.eq.weapon}},{chest:{id:'set3_mage_chest'}},
+    {chest:{dye:'moss'}},{weapon:{dye:'ink',pow:999}},[],null]){
+    const edited=clone(wardrobe);
+    edited.chars[edited.cur].vanity=bad;
+    assert.throws(()=>check.khInstallSave(edited),/幻化/);
+    assert.equal(rack.getItem(key),protectedRaw);
+  }
+  console.log('通过 · 幻化备份、旧页回存、非法外观拦截、原进度保护');
+
   const before = clone(live.save);
   for (const k of [prior,key,guard]) {
     a.fail = k;

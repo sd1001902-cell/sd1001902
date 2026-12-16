@@ -60,7 +60,7 @@ function khFitCharPage(st) {
   const slot=ITEM_SEL?.startsWith('e:')?ITEM_SEL.slice(2):'',it=ITEM[CH.eq[slot]],lock=khGearLocked(CH);
   let page='<div class="khFTop"><div class="khFDoll">'+
     '<div class="khFRack">'+KH_FIT_LEFT.map(khFitTile).join('')+'</div>'+
-    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+RACE[CH.race].n+clsN(CH.cls,CH.fac)+'</span></div></div>'+
+    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><button data-khf="vanity" class="khVanityGate">幻化</button><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+RACE[CH.race].n+clsN(CH.cls,CH.fac)+'</span></div></div>'+
     '<div class="khFRack">'+KH_FIT_RIGHT.map(khFitTile).join('')+'</div></div>';
   if(it){
     const full=CH.bag.length>=BAG_MAX;
@@ -250,6 +250,7 @@ function khFitBind(B,scope=B){
     };
     switch(command){
       case 'fits':khFitChooser();break;
+      case 'vanity':khVanityPage(khFitBack);break;
       case 'book':khCollectionPage(khFitBack);break;
       case 'legend':khLegendBook(khFitBack);break;
       case 'mount':khMountPage(khFitBack);break;

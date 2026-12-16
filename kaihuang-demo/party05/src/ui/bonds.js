@@ -64,7 +64,21 @@ function khBondsOpen(i=null, tab='', back=null) {
     return '<button class="kb-row" aria-pressed="'+(o.key===selected)+'" data-kb="'+run(()=>pick(o))+'">'+
       (p?face(p,31):glyph('quest',31))+'<span><span class="kb-tag"><b>'+esc(title)+'</b>'+mark+'</span><small>'+esc(desc)+'</small></span></button>';
   }
+  function album(p){
+    const book=el.firstElementChild;
+    if(!book||el.khCloseAlbum)return;
+    const close=()=>{
+      el.querySelector('.ka-book')?.remove();
+      book.style.display='';
+      delete el.khCloseAlbum
+    };
+    el.khCloseAlbum=close;
+    book.style.display='none';
+    khAlbumPage(el,ch,W,p,close);
+  }
   function jump(id,tab){
+    el.khCloseAlbum?.();
+    if(tab==='album'){if(!view)jump(id,'people');album(actor(id));return}
     view=tab;selected='';
     if(view==='people'&&actor(id))selected=String(id);
     if(view==='mail'){
@@ -87,6 +101,7 @@ function khBondsOpen(i=null, tab='', back=null) {
     const title='<header><strong>故交录</strong>'+tabs.map(([k,label,icon])=>
       '<button class="tab'+(k===view?' on':'')+'" aria-pressed="'+(k===view)+'" data-kb="'+run(()=>jump(null,k))+'">'+glyph(icon,18)+label+
       (k==='mail'&&unread?'<em>'+unread+'</em>':'')+'</button>').join('')+
+      '<button class="tab" data-kb-album data-kb="'+run(()=>album(null))+'">相册</button>'+
       '<button class="kb-back" data-kb="'+run(exit)+'">返回</button></header>';
     const list=items.slice(page*pageSize,page*pageSize+pageSize).map(row).join('');
     el.innerHTML='<div class="pop wide">'+title+'<div class="kb-split">'+
@@ -136,7 +151,7 @@ function khBondsOpen(i=null, tab='', back=null) {
         const stats=[['相识',Math.max(1,1+socDayN(now)-socDayN(r.t))+' 天'],['组队',r.teams],['击杀',r.wins],['团灭',r.wipes],['首杀',r.first],['赠礼',r.gifts]];
         html+='<div class="kb-stats">'+stats.map(([k,v])=>'<span>'+k+'<b>'+esc(v??0)+'</b></span>').join('')+'</div>';
       }
-      html+='<h3>共同经历</h3>'+(r?.mem?.length?'<ol>'+r.mem.map(e=>'<li><time>'+clock(e.t)+'</time><span>'+esc(e.x)+'</span></li>').join('')+'</ol>':note('还没有共同经历。打个招呼，或下次一起进本吧。'));
+      html+='<h3>共同经历<button class="kb-link ka-link" data-kb-album="'+p.i+'" data-kb="'+run(()=>album(p))+'">双人相册 ›</button></h3>'+(r?.mem?.length?'<ol>'+r.mem.map(e=>'<li><time>'+clock(e.t)+'</time><span>'+esc(e.x)+'</span></li>').join('')+'</ol>':note('还没有共同经历。打个招呼，或下次一起进本吧。'));
       links=button('查看资料',()=>socCard(p.i));
       if((khRel(ch)?.mail||[]).some(m=>m.i===p.i))links+=button('看信',()=>jump(p.i,'mail'));
       links+=buttons(j?.actions,(key,done)=>khJourneyAct(p,key,done));
@@ -187,5 +202,6 @@ if(typeof window!=='undefined')window.addEventListener('keydown',e=>{
   const card=$('#soc-card.on');
   if($('#kh-invite'))$('#kh-invite').remove();
   else if(card)card.classList.remove('on');
+  else if($('#s-bonds')?.khCloseAlbum)$('#s-bonds').khCloseAlbum();
   else $('#s-bonds')?.khExit();
 },true);

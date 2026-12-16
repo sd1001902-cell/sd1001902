@@ -37,13 +37,16 @@ const khCityArt = (() => {
     const [a,b]=seals[fac][what], r=frame(W,H);
     return [r.x+a*r.k,r.y+b*r.k];
   }
-  function still(img,fac,W,H,r,mode,Z){
+  function still(img,fac,W,H,r,mode,Z,sky){
     const {x,y,k}=r,w=aw*k,h=ah*k,ww=Math.round(W*Z),hh=Math.round(H*Z);
-    if(buffer && buffer.img===img && buffer.ww===ww && buffer.hh===hh && buffer.x===x && buffer.y===y && buffer.k===k && buffer.mode===mode)return buffer.cv;
+    const key=sky?.key||0;
+    if(buffer && buffer.img===img && buffer.ww===ww && buffer.hh===hh && buffer.x===x && buffer.y===y && buffer.k===k && buffer.mode===mode && buffer.key===key)return buffer.cv;
     const cv=buffer?.cv||document.createElement('canvas');
-    cv.width=ww;cv.height=hh;
-    const ctx=cv.getContext('2d');ctx.scale(Z,Z);
+    if(cv.width!==ww)cv.width=ww;
+    if(cv.height!==hh)cv.height=hh;
+    const ctx=cv.getContext('2d');ctx.setTransform(Z,0,0,Z,0,0);
     ctx.fillStyle='#120f0e';ctx.fillRect(0,0,W,H);
+    if(mode){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()}
     if(!mode&&y>0){
       // 高屏只延伸檐顶和石板路。钟面、路标、人物所在的中段保持等比，不重复屋顶。
       const a=112,b=706,top=Math.round((y+a*k)*Z)/Z,foot=Math.round((y+b*k)*Z)/Z;
@@ -51,12 +54,14 @@ const khCityArt = (() => {
       ctx.drawImage(img,0,a,aw,b-a,x,top,w,foot-top);
       ctx.drawImage(img,0,b,aw,ah-b,x,foot,w,H-foot);
     }else ctx.drawImage(img,x,y,w,h);
+    if(key)khAtmosphere.grade(ctx,img,fac,r,W,H,sky);
+    if(mode)ctx.restore();
     if(!mode){
       const g=ctx.createLinearGradient(0,0,0,H);
       for(const [p,a]of [[0,.82],[.053,.48],[Math.max(.14,(y+15)/H),0],[.71,0],[.84,.18],[.935,.68],[1,.91]])g.addColorStop(clamp(p,0,1),'rgba(18,13,14,'+a+')');
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     }
-    buffer={cv,img,ww,hh,x,y,k,mode};
+    buffer={cv,img,ww,hh,x,y,k,mode,key};
     return cv;
   }
   function draw(c,fac,t,hero,V){
@@ -64,7 +69,8 @@ const khCityArt = (() => {
     const {w:W,h:H,z}=V,Z=z*PXS, mode=SCREEN==='city'&&tour.on, walk=hero&&!mode;
     const r=walk?khPlaza.view(hero,W,H):frame(W,H,mode);
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=1;c.globalCompositeOperation='source-over';
-    c.drawImage(still(img,fac,W,H,r,mode,Z),0,0);
+    const sky=hero||mode?khAtmosphere.sample(fac):null;
+    c.drawImage(still(img,fac,W,H,r,mode,Z,sky),0,0);
     c.setTransform(Z,0,0,Z,0,0);
     if(!mode && SCREEN==='city'&&!FX.low && GLOW.fire){
       const [fx,fy]=seals[fac].fire;
@@ -73,10 +79,12 @@ const khCityArt = (() => {
       c.drawImage(GLOW.fire,r.x+(fx-76)*r.k,r.y+(fy-74)*r.k,152*r.k,148*r.k);
       c.restore();
     }
+    if(sky&&SCREEN==='city')khAtmosphere.animate(c,fac,r,t,V,sky,mode);
     if(walk)khPlaza.draw(c,hero,r,t,V);
     c.setTransform(PXS,0,0,PXS,0,0);return true;
   }
   function leave(){
+    if(tour.on)khAtmosphere.reset();
     tour.drag=null;tour.on=false;
     $('#s-city').classList.toggle('tour',false);
     const btn=$('#khVista');if(btn)btn.textContent='观景';
@@ -92,6 +100,7 @@ const khCityArt = (() => {
       tour.on=true;tour.zoom=1;tour.x=.5;tour.y=.46;tour.drag=null;
       sc.classList.toggle('tour',true);toggle.textContent='返回';
       $('#khLens').textContent='拉近';
+      khAtmosphere.reset();
     };
     top.appendChild(toggle);
     if(!sc.dataset.khVista){
@@ -102,6 +111,7 @@ const khCityArt = (() => {
         lens.textContent=tour.zoom===1?'拉近':'全景';
       };
       sc.appendChild(lens);sc.dataset.khVista='1';
+      khAtmosphere.bind(sc);
       const pos=e=>{const p=toLog(e);return [p.x/CITY_L.z,p.y/CITY_L.z]};
       sc.addEventListener('pointerdown',e=>{
         if(!tour.on||e.target!==sc||tour.drag)return;
@@ -184,6 +194,7 @@ const khPlaza = (() => {
   function portrait(c,a,x,y,size,ride,me,t){
     const walk=me && a.mv>.08, step=walk?1+Math.floor((a.step%TAU)*12/TAU):0;
     const zoom=FX.low?1.25:clamp(PXS*CITY_L.z*(me?1.28:1.07),1.48,2.55);
+    if(me && a.vanity!==CH.vanity){a.vanity=CH.vanity;a.stamps=null}
     if(!a.stamps || a.mounted!==ride || a.zoom!==zoom || a.sign!==a.dir){
       a.stamps=[];a.mounted=ride;a.zoom=zoom;a.sign=a.dir
     }

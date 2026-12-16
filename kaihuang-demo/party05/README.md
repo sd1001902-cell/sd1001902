@@ -23,6 +23,12 @@
 
 源码按功能分文件，组装后仍在原私有作用域中执行。保留跨文件的变量可见性、重复声明的先后顺序和事件注册时机。部分旧注释提到的编号文件名只作历史参考。
 
+## 幻化、伙伴与主城天色
+
+- 角色头像左上角点「幻化」。选择穿着的部位，试穿收藏并选色，可与原装对照。点「应用」后才会保存。见[幻化数据](src/gear/vanity.js)和[试穿界面](src/ui/vanity.js)。
+- 主城点「故交 → 相册」或从具体人物的共同经历进入双人相册。合影按已有记录和当前装束重绘，支持左右滑动。见[人物身份](src/art/fusion/identity.js)和[相册](src/ui/album.js)。
+- 主城点「观景」，左上角切换清晨、白昼、黄昏、夜晚和晴雨。按自动或返回恢复正常循环。见[天气](src/render/atmosphere.js)。
+
 ## 预览装备与招式
 
 角色页点「套装」→「外观预览」。切换职业、T1 至 T3 和初装、2、4、6 件，点下方技能名演示。可在未获得装备时比较造型，不改当前穿戴和背包。件数与徽纹在 [insignia.js](src/art/fusion/insignia.js)，招式时序在 [skill-pose.js](src/render/skill-pose.js)，动作在 [motion.js](src/art/fusion/motion.js) 和各甲种的绘制文件。
@@ -79,6 +85,7 @@ node tests/battle-test.cjs index.html .build/before.html
 npm install --no-save --no-package-lock @napi-rs/canvas@0.1.100
 node tests/fusion-test.cjs index.html
 node tests/p0-test.cjs index.html
+node tests/world-test.cjs index.html
 node tests/battle-test.cjs --art index.html .build/before.html
 ```
 

@@ -44,6 +44,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include gear/drops.js */
 /* @include gear/stats.js */
 /* @include gear/collection.js */
+/* @include gear/vanity.js */
 /* @include social/world.js */
 /* @include art/creatures.js */
 /* @include art/fusion.js */
@@ -52,6 +53,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/skill-pose.js */
 /* @include render/actors.js */
 /* @include render/scenery.js */
+/* @include render/atmosphere.js */
 /* @include render/city.js */
 /* @include art/icons.js */
 /* @include render/dungeons.js */
@@ -101,6 +103,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include guild/life.js */
 /* @include ui/mounts.js */
 /* @include ui/wardrobe.js */
+/* @include ui/vanity.js */
 /* @include ui/collection.js */
 /* @include guild/roster.js */
 /* @include guild/expeditions.js */
@@ -113,6 +116,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include social/journey.js */
 /* @include guild/affairs.js */
 /* @include ui/bonds.js */
+/* @include ui/album.js */
 /* @include core/main.js */
 /* @include render/marsh.js */
 /* @include render/youdu.js */

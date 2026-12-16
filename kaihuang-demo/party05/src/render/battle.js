@@ -336,7 +336,16 @@ function drawFlame(c, X, Y, s, t, ph) {
    u 可以是场上的单位（u.gear.eq）、存档里的角色（ch.eq）；电脑队友和对手没有装备，按职业、等级、名字配一身（u.gear.look 是 2 就当他穿得好）。 */
 const BOT_EQ = {};
 function heroEq(u) { if (u.gear && u.gear.eq) return u.gear.eq; if (u.eq) return u.eq; const hint = u.gear ? u.gear.look || 0 : 0, k = u.cls + '|' + (u.name || '') + '|' + (u.lv || 1) + '|' + hint; return BOT_EQ[k] || (BOT_EQ[k] = WEAR.botEq(u.cls, u.lv || 1, u.name, hint)) }
-function heroLook(u) { return CLS[u.cls] ? WEAR.look(u.cls, u.race || 'human', u.fac || 'seal', heroEq(u)) : mkLook(u.cls, u.race || 'human', u.fac || 'seal', u.gear ? u.gear.look || 0 : 0) }
+function heroLook(u) {
+  if(!CLS[u.cls])return mkLook(u.cls,u.race||'human',u.fac||'seal',u.gear?.look||0);
+  const eq=heroEq(u);
+  // 存档角色也有社交记录 soc。只有队员的 soc 为数字编号，不能把玩家当成故交。
+  if(u.kind==='bot'||(!u.kind && Number.isInteger(u.soc))){
+    const L=WEAR.look(u.cls,u.race||'human',u.fac||'seal',eq);
+    return KH_FUSION.companion(L,u.name)
+  }
+  return khVanityHero(u,eq)
+}
 // 首领失力、触地、回弹三段。只有收到倒下事件才扬尘，读档或换房不会重播。
 function khFall(u, r, dt) {
   if (u.alive) { r.dead = 0; r.fall = false; return 0 }

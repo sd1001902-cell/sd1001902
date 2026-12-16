@@ -35,6 +35,12 @@ function compile() {
         if(!saveGame())return false;
         loadGame(); return saveGame();
       },
+      dress(active){
+        CH=SAVE.chars[SAVE.cur];
+        const id='set1_'+CH.cls+'_chest';
+        if(active)khRemember(CH,id);
+        return khVanityApply(CH,active?{chest:{id,dye:'jade'}}:{})&&saveGame()
+      },
       change(n){ CH=SAVE.chars[SAVE.cur]; CH.gold=n; return saveGame() },
       quiet(){ SAVE.chars[SAVE.cur].guild.pts++; return khWriteDisk() },
       removeAll(){while(SAVE.chars.length)delChar(0)},
@@ -356,8 +362,28 @@ async function separate(){
   console.log('通过 · 导入另开云档、原云档可取回、旧版存储键保持不变');
 }
 
+async function cosmeticTransfer(){
+  const {a,b}=await fixture();
+  const current=x=>x.save.chars[x.save.cur];
+  const worn=clone(current(b).eq),bag=clone(current(b).bag);
+  assert.equal(current(b).vanity,undefined);
+  assert.ok(a.dress(true));
+  await a.sync();await b.sync();
+  const receiver=b.reopen();
+  assert.deepEqual(clone(current(receiver).vanity),{chest:{id:'set1_mage_chest',dye:'jade'}});
+  assert.deepEqual(clone(current(receiver).eq),worn);
+  assert.deepEqual(clone(current(receiver).bag),bag);
+  assert.ok(receiver.dress(false));
+  await receiver.sync();
+  const sender=a.reopen();await sender.sync();
+  assert.equal(current(sender).vanity,undefined);
+  assert.deepEqual(clone(current(sender).eq),worn);
+  assert.deepEqual(clone(current(sender).bag),bag);
+  console.log('通过 · 两端幻化染色、重新载入与反向还原，实穿和背包保持不变')
+}
+
 async function run(){
-  for(const test of [roundTrip,retry,conflict,invalid,storage,separate])await test();
+  for(const test of [roundTrip,retry,conflict,invalid,storage,separate,cosmeticTransfer])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

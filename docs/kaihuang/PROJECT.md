@@ -48,6 +48,14 @@
 - 角色页点「套装」或副本页点「职业套装」，再点「外观预览」。按当前种族、阵营展示六职业、三个团本、初装和 2、4、6 件，带同阶武器。每职三招可点按演示。预览只生成临时穿搭，关窗或切换即停。
 - 实战按读条、取消、实际释放事件驱动蓄力、出手和收招，普攻不复用上一招的技能编号。动作只影响绘制，不改变战斗时钟、命中、伤害或冷却。低特效减少附加绘制。装备外观与动作均不增加存档字段。
 
+## 幻化、故交与主城
+
+- 角色页头像左上角进入幻化。头、肩、披风、胸、手、腿、脚和武器可独立试穿和还原。按当前角色的职业、等级、部位和收藏记录筛选。实穿或背包里的物品也可用。染色有八个色卡，专属原画武器保留原配色。卸下该部位会暂时隐藏方案，重新装备后恢复。
+- 试穿不改装备。点应用才写入可选字段 `vanity`，键是可见部位，值只含物品编号 `id` 和色卡 `dye` 中已选的字段。全部还原后删除该字段。旧角色无需补填。保存失败回滚外观和补录的收藏。属性和套装徽纹仍按实穿防具计算。
+- 两阵营的 24 位营地人物按原编号绘制，野外人形按身份配脸。故交沿用世界里的名字选择稳定的五官、发型和标记，主城、头像、队伍、相册共用，升级换装不换脸。
+- 故交 → 相册可翻看全部记录，人物页也可进入双人相册。按初识、并肩、交情和师徒筛选。事件、日期取自现有 `khRel.people` 的精选记录，早期只留次数时显示累计。合影按当前装束重绘，不保存图片或补造历史。故交录打开来信时仍按原规则标记已读。
+- 两座主城的天色每 20 分钟循环一次。两地降雨错峰，夜间亮灯。主城「观景」可以临时切换时辰和晴雨，返回即恢复自动。只在高清主城绘制，低画质减少雨丝、停用落叶和水纹。与战斗时间、任务、掉落和社交作息相互独立。
+
 ## 装备、坐骑与公会
 
 - 14 个装备栏。装备包含基础属性与绿字属性。40 级时，本职业同阶的头、肩、胸、手、腿、脚按 2 / 4 / 6 件生效。武器、戒指、饰品独立，保留旧物品 ID。
@@ -90,6 +98,8 @@
 | 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |
 | 人物融合稿 | [入口与取景](../../kaihuang-demo/party05/src/art/fusion.js) · [种族](../../kaihuang-demo/party05/src/art/races.js) · [职业、脸部和 NPC](../../kaihuang-demo/party05/src/art/fusion/) · [姿态缓存](../../kaihuang-demo/party05/src/render/actors.js) · [回归](../../kaihuang-demo/party05/tests/fusion-test.cjs) |
 | 装备进阶与招式 | [套装预览](../../kaihuang-demo/party05/src/gear/sets.js)、[部件和徽纹](../../kaihuang-demo/party05/src/art/fusion/insignia.js)、[技能姿势](../../kaihuang-demo/party05/src/render/skill-pose.js)、[职业动作](../../kaihuang-demo/party05/src/art/fusion/motion.js)、[外观回归](../../kaihuang-demo/party05/tests/p0-test.cjs) |
+| 幻化与染色 | [解锁和方案](../../kaihuang-demo/party05/src/gear/vanity.js)、[试穿](../../kaihuang-demo/party05/src/ui/vanity.js)、[绘制](../../kaihuang-demo/party05/src/art/outfits.js)、[导入校验](../../kaihuang-demo/party05/src/save/validate.js) |
+| NPC、相册与天气 | [身份](../../kaihuang-demo/party05/src/art/fusion/identity.js)、[营地](../../kaihuang-demo/party05/src/art/fusion/locals.js)、[相册](../../kaihuang-demo/party05/src/ui/album.js)、[天气与观景](../../kaihuang-demo/party05/src/render/atmosphere.js)、[回归](../../kaihuang-demo/party05/tests/world-test.cjs) |
 | 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
 
 视觉延续山海题材和现有主城、首领、技能风格。优先保证手机横屏可读、操作区无遮挡，再核对平板和桌面比例。涉及渲染时，比较同一设备改动前后的主城与团战表现。

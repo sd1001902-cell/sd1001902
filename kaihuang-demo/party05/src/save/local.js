@@ -98,6 +98,10 @@ function loadGame() {
     }
     delete c.test; delete c.qfix;
     khCollectSync(c);
+    if(c.vanity!==undefined){
+      const v=khVanityClean(c);
+      if(v)c.vanity=v;else delete c.vanity
+    }
     // 旧八栏满级角色若六个新部位尚未穿过，补同级基础绿装以衔接 14 栏装等。只补空位，每份存档至多一次。
     const orig=previous?c:legacy?.find(q=>q.id&&q.id===c.id&&q.cls===c.cls);
     const oldCap=!SAVE.khOldSupply&&!wasTrial&&c.lv===LV_CAP&&orig?.lv===LV_CAP&&

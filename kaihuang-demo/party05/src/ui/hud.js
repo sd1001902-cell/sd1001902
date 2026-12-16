@@ -243,8 +243,8 @@ function drawHud(c, G) {
 const RF_W = 65, RF_H = 19, RF_BUST = new Map();
 function raidFrameLayout() { HUD.frames = []; for (let i = 0; i < 10; i++) HUD.frames.push({ x: SAFE.l + 6 + Math.floor(i / 5) * (RF_W + 4), y: 8 + (i % 5) * (RF_H + 4), w: RF_W, h: RF_H }) }
 function raidBust(u) {      // 头像烤成小图存着（按长相），每帧只贴图
-  const L = heroLook(u), k = u.cls + '|' + u.race + '|' + u.fac + '|' + u.name + '|' + u.lv; let cv = RF_BUST.get(k);
-  if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 44; try { paintLook(cv, L, true) } catch (er) { } RF_BUST.set(k, cv); if (RF_BUST.size > 40) RF_BUST.delete(RF_BUST.keys().next().value) } return cv;
+  const L=heroLook(u);let cv=RF_BUST.get(L);
+  if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 44; try { paintLook(cv, L, true) } catch (er) { } RF_BUST.set(L, cv); if (RF_BUST.size > 40) RF_BUST.delete(RF_BUST.keys().next().value) } return cv;
 }
 function drawRaidFrames(c, G) {
   const P = G.player, B = G.boss, R = G.r3 || {}, t = NOW;

@@ -9463,6 +9463,8 @@ function charStats(ch) {
   o.pet = ch.cls === 'hunter' && talSpent(ch, 1) > 0 ? 1 + o.petK : 0;
   pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
   o.gear.il = o.il;  // 装等来自所有有效装备，外观只取可见部位。
+  // 只把外观带到渲染端。技能、装等和套装判定始终读取原 eq。
+  if(ch.vanity)o.gear.vanity=khVanityClean(ch);
   if (sets) khApplySets(o,ch,sets);
   khApplyStats(ch,o,arm/100,rating,armor);
   o.sk = Array(SK_SLOTS + 1).fill('');
@@ -9881,6 +9883,10 @@ function loadGame() {
     }
     delete c.test; delete c.qfix;
     khCollectSync(c);
+    if(c.vanity!==undefined){
+      const v=khVanityClean(c);
+      if(v)c.vanity=v;else delete c.vanity
+    }
     // 旧八栏满级角色若六个新部位尚未穿过，补同级基础绿装以衔接 14 栏装等。只补空位，每份存档至多一次。
     const orig=previous?c:legacy?.find(q=>q.id&&q.id===c.id&&q.cls===c.cls);
     const oldCap=!SAVE.khOldSupply&&!wasTrial&&c.lv===LV_CAP&&orig?.lv===LV_CAP&&
@@ -11108,6 +11114,95 @@ function khJournalOrigin(ch,id) {
   return quests.join('　')||it.source||'';
 }
 
+// 图鉴只记录装备的获得，外观方案只保存每个部位选中的物品和色卡。
+// 缺省即沿用身上装备。卸下某件装备时暂不显示该部位的方案。
+const KH_VANITY_SLOTS=['head','shoulder','back','chest','hands','legs','feet','weapon'];
+const KH_DYES={
+  jade:  {n:'翡翠',c:'#379b82',dark:'#163d42',trim:'#eacb82'},
+  indigo:{n:'靛青',c:'#4763a5',dark:'#23274f',trim:'#b9daed'},
+  ice:   {n:'霜蓝',c:'#78b7d0',dark:'#365270',trim:'#dfeff6'},
+  iris:  {n:'藤紫',c:'#9166ae',dark:'#402d61',trim:'#e9b3d7'},
+  ember: {n:'朱砂',c:'#b4403d',dark:'#552338',trim:'#f1bd6d'},
+  ochre: {n:'琥珀',c:'#c28a3c',dark:'#653a29',trim:'#ffe5a1'},
+  ivory: {n:'月白',c:'#e6deca',dark:'#79778a',trim:'#bf914d'},
+  ink:   {n:'玄墨',c:'#424259',dark:'#1d1e30',trim:'#b8a895'}
+};
+function khVanityCan(ch,slot,id){
+  if(!ch||!Object.hasOwn(CLS,ch.cls)||!KH_VANITY_SLOTS.includes(slot)||
+    typeof id!=='string'||!Object.hasOwn(ITEM,id))return false;
+  const it=ITEM[id];
+  return it.slot===slot&&mayEquip(ch,it)&&(
+    ch.eq?.[slot]===id || (Array.isArray(ch.bag)&&ch.bag.includes(id)) ||
+    !!(ch.khFinds&&Object.hasOwn(ch.khFinds,id)&&ch.khFinds[id]));
+}
+function khVanityOptions(ch,slot){
+  if(!ch||!KH_VANITY_SLOTS.includes(slot))return [];
+  const ids=new Set([ch.eq?.[slot],...(ch.bag||[]),...Object.keys(ch.khFinds||{})]);
+  return [...ids].filter(id=>khVanityCan(ch,slot,id)).map(id=>ITEM[id])
+    .sort((a,b)=>b.q-a.q||b.il-a.il||b.lv-a.lv);
+}
+function khVanityClean(ch,raw=ch?.vanity){
+  if(!ch||!raw||typeof raw!=='object'||Array.isArray(raw))return;
+  const out={};
+  for(const slot of KH_VANITY_SLOTS){
+    if(!Object.hasOwn(raw,slot))continue;
+    const row=raw[slot];
+    if(!row||typeof row!=='object'||Array.isArray(row))continue;
+    const piece={};
+    if(Object.hasOwn(row,'id')&&khVanityCan(ch,slot,row.id))piece.id=row.id;
+    if(Object.hasOwn(row,'dye')&&typeof row.dye==='string'&&Object.hasOwn(KH_DYES,row.dye))piece.dye=row.dye;
+    if(piece.id||piece.dye)out[slot]=piece;
+  }
+  return Object.keys(out).length?out:undefined;
+}
+// 专属武器有独立的图鉴原画，保留其笔触和发光色。换回可染装备后恢复色卡。
+function khVanityPalette(s){
+  if(!s||s.legend)return false;
+  return s.slot!=='weapon'||!s.u||s.id.startsWith('set3_');
+}
+function khVanityDyeable(ch,slot,draft=ch?.vanity){
+  if(!ch?.eq?.[slot]||!KH_VANITY_SLOTS.includes(slot))return false;
+  const id=draft?.[slot]?.id||ch.eq[slot];
+  return khVanityCan(ch,slot,id)&&khVanityPalette(WEAR.spec(id,ch.cls,ch.fac));
+}
+function khVanityApply(ch,draft){
+  if(!ch||!draft||typeof draft!=='object'||Array.isArray(draft))return false;
+  const clean=khVanityClean(ch,draft);
+  // 过期草稿不能抹掉已有方案。重置用 {}，单部位重置直接删掉相应字段。
+  for(const [slot,row] of Object.entries(draft)){
+    if(!KH_VANITY_SLOTS.includes(slot)||!row||typeof row!=='object'||Array.isArray(row))return false;
+    if((row.id&&row.id!==clean?.[slot]?.id)||(row.dye&&row.dye!==clean?.[slot]?.dye))return false;
+  }
+  if(!clean){delete ch.vanity;return true}
+  // 少数旧档尚未补齐实穿或背包记录。只有正式应用才补记，以免卖出后丢失资格。
+  let legacy;
+  for(const {id} of Object.values(clean))if(id&&!ch.khFinds?.[id]){
+    if(!legacy)legacy={khFinds:{...ch.khFinds}};
+    khRemember(legacy,id,{legacy:true});
+  }
+  if(legacy)ch.khFinds=legacy.khFinds;
+  ch.vanity=clean;
+  return true;
+}
+function khVanityLook(ch,draft=ch.vanity){
+  const base=WEAR.look(ch.cls,ch.race,ch.fac,ch.eq);
+  const clean=khVanityClean(ch,draft);
+  return clean?WEAR.vanity(base,ch.cls,ch.fac,clean):base;
+}
+// 保存方案及战斗快照均按整体替换；同人换装、换方案时自然失效。
+// 不把试穿组合写入常驻装备缓存，临时外观随 UI 和战斗快照释放。
+const khVanityViews=new WeakMap();
+function khVanityHero(u,eq){
+  const fac=u.fac||'seal',base=WEAR.look(u.cls,u.race||'human',fac,eq);
+  const draft=u.gear?.vanity||u.vanity;
+  if(!draft||typeof draft!=='object')return base;
+  const cached=khVanityViews.get(draft);
+  if(cached?.base===base)return cached.look;
+  const clean=u.gear?.vanity||khVanityClean(u,draft);
+  const look=clean?WEAR.vanity(base,u.cls,fac,clean):base;
+  khVanityViews.set(draft,{base,look});
+  return look;
+}
 /* ================= 活人感（一）：模拟玩家、世界频道、公会——数据和模拟（帮手「癸」，2026-12-15） =================
    单机游戏：所有「别的玩家」都是这里按种子和真实日期算出来的（玩家知道），目的是让世界像有人在玩。
    这一层不碰战斗内核、不碰页面（页面在 66_social.js），node 里能直接跑（test/social.js）：
@@ -16593,16 +16688,19 @@ const KH_FUSION=(()=>{
 // 外观仅由实际穿着推导。武器可带同阶造型，但不占防具件数。
 // 同时满足多套时沿用件数最高的一套纹样，平手显示高阶。
 const dressSlots=['head','shoulder','chest','hands','legs','feet','back','weapon'];
-function atelier(role,item){
+function atelier(role,item,real){
   const levels=Object.create(null),counts=[0,0,0,0],palettes=[];
   let tier=0,pieces=0;
   for(const slot of dressSlots){
     const part=item(slot),it=part?.id&&ITEM[part.id];
-    const weave=it?.setTier||0,grade=weave||it?.legacyWeave||0;
+    const grade=it?.setTier||it?.legacyWeave||0;
     levels[slot]=!it?0:it.legend?6:grade?grade+2:Math.min(3,it.q||0);
-    if(!weave||it.setCls!==role||it.slot!==slot||slot==='weapon'||slot==='back')continue;
+    // 幻化会改变单件的轮廓，套装徽记只按真实防具计算。
+    const worn=real?real[slot]:part,source=real?(worn?.id&&ITEM[worn.id]):it;
+    const weave=source?.setTier||0;
+    if(!weave||source.setCls!==role||source.slot!==slot||slot==='weapon'||slot==='back')continue;
     const n=++counts[weave];
-    palettes[weave]=part;
+    palettes[weave]=worn;
     if(n>pieces||n===pieces&&weave>tier){tier=weave;pieces=n}
   }
   const rank=pieces-pieces%2;
@@ -16707,7 +16805,7 @@ function path05(d){
   return p
 }
 function dye(s){
-  if(!s||s.weave===3||s.id?.startsWith('w_')||s.id?.startsWith('set3_'))return null;
+  if(!s||(!s.vanityDye&&(s.weave===3||s.id?.startsWith('w_')||s.id?.startsWith('set3_'))))return null;
   const cache=Object.create(null),tone=[s.c2,s.c1,s.c3].map(col=>parseInt(col.slice(1),16));
   return col=>{
     if(typeof col!=='string'||col.length!==7||col[0]!=='#')return col;
@@ -16744,7 +16842,7 @@ function style(look){
   }
   const [sx,sy]=builds[race]||builds.human;
   const paint=role==='npc'?npc:role==='warrior'||role==='paladin'?warrior:role==='priest'||role==='mage'?mage:rogue;
-  obj={...atelier(role,item),role,race,look,gear,rich,item,east,sx,sy,paint,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
+  obj={...atelier(role,item,gear?.real),role,race,look,gear,rich,item,east,sx,sy,paint,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
   styles05.set(look,obj);
   return obj
 }
@@ -17023,6 +17121,152 @@ function coiffure(A,T,gem,gold){
   }
   A.part('');
 }
+// 身份只属于画稿。眼神、发式、脸型与职业装备独立，换装、重进地图时仍能相认。
+const locks=[
+  ['#ffda8b','#e19651','#a34b2b','#542531'], // 赤铜
+  ['#fffadc','#ebcc87','#bf8849','#634036'],
+  ['#fffaf1','#e3ded9','#a0a3af','#534a5c'],
+  ['#e4ad84','#a15e44','#67352e','#361e28'],
+  ['#a0a1bf','#5e5973','#37344e','#1b192a'],
+  ['#ffeac9','#f0cecd','#bc898e','#593951'],
+  ['#c7e2dc','#779997','#436266','#223040'],
+  ['#d09e8b','#79555a','#47333b','#261c2e']
+];
+const gazes=[
+  ['#192b3a','#295574','#5595b2','#99dbda'],['#112b32','#206963','#67bca1','#f9f3b5'],
+  ['#4a2534','#914130','#f18c42','#ffe08a'],['#271d40','#634975','#9f7ab7','#fbcfe1'],
+  ['#3f2532','#6d3926','#b36c34','#ffd284'],['#1f2130','#5b5f78','#9597b6','#dfecfc']
+];
+const jaws=[
+ 'M-40-22C-32-46 19-57 38-33Q49-21 44-1L45 14L40 29L26 44L5 45L-15 36L-30 24Z',
+ 'M-40-22C-32-46 19-57 38-33Q49-21 44-1L46 14Q45 36 23 42Q-7 49-33 24Z',
+ 'M-40-22C-32-46 19-57 38-33Q49-21 44-1L45 14Q42 27 20 43Q13 48 6 43L-30 25L-40 24Z',
+ 'M-40-22C-32-46 19-57 38-33Q49-21 44-1L45 17L36 34L21 48L9 48L-12 39L-32 21Z'
+];
+const smiles=['M4 30Q12 26 22 29','M4 27Q12 35 22 26','M4 29L17 29L23 26','M5 30L20 29','M5 27Q11 33 19 28'];
+const widths=[1.05,1.025,.956,.976], openEyes=[.84,1.06,.93,.76,.97], slopes=[.15,-.05,.06,.015,-.025];
+function faceOf(hair,cut,back,jaw,eyes,mark,mood){
+  return {colors:locks[hair],cut,back,jaw:jaws[jaw],width:widths[jaw],iris:gazes[eyes],mark,
+    mouth:smiles[mood],open:openEyes[mood],tilt:slopes[mood],delay:(back+cut*7+hair*3+eyes*5)%31*.137}
+}
+const wildFaces=Object.assign(Object.create(null),{
+  plain:faceOf(3,1,0,1,4,'spots',4), robber:faceOf(4,0,0,2,2,'stitch',0),
+  xbow:faceOf(7,0,2,3,4,'patch',2),zealot:faceOf(4,0,0,3,3,'rune',0),
+  acolyte:faceOf(6,3,3,2,0,'tear',3),hpriest:faceOf(2,1,5,3,3,'horn',3),
+  hook:faceOf(7,4,2,0,2,'slash',0),badger:faceOf(2,0,1,1,4,'brow',2)
+});
+const names05=new WeakMap();
+const marks05=['spots','slash','stud','rings','tear','brow','leaf','glass','lines','knot'];
+function companion(look,name){
+  if(!look||!name||look.local||look.identity)return look;
+  let names=names05.get(look);
+  if(!names)names05.set(look,names=new Map());
+  if(names.has(name))return names.get(name);
+  let h=2166136261;
+  for(let i=0;i<name.length;i++)h=Math.imul(h^name.charCodeAt(i),16777619);
+  h=(h^(h>>>16))>>>0;
+  const identity=faceOf(h%8,(h>>>3)%6,(h>>>7)%7,(h>>>10)%4,(h>>>12)%6,marks05[(h>>>16)%marks05.length],(h>>>22)%5);
+  const result={...look,identity};
+  if(names.size>=64)names.delete(names.keys().next().value);
+  names.set(name,result);
+  return result
+}
+// 短发、翘辫、束发、波浪长发、双髻、披肩发与高马尾。头骨轮廓随脸型同步缩放。
+function identityBack(A,id,t){
+  const {P,G,L,X}=A,[shine,light,mid,shade]=id.colors,ink='#211927';
+  const color=G(-50,-65,-8,47,light,mid,shade);
+  P('M-44-26Q-60-8-47 17L-54 28L-42 27L-41 42L-23 34L29 36L47 31L41 25Q54-6 42-22Z',color,ink,2.6);
+  switch(id.back){
+    case 1:
+      P('M-24-38C-74-87-73-17-60-14L-70-13Q-49 7-28-18Z',color,ink,2.5);
+      L('M-59-35Q-53-54-43-43M-59-28L-56-21',shine,2);
+      break;
+    case 2:
+      P('M-29-43C-67-83-17-99 4-81Q22-65 5-49Z',color,ink,2.8);
+      L('M-36-68Q-32-84-16-82L-19-78L-8-81',shine,2);
+      P('M-39-66L4-73L6-61L-32-52Z','#b4753d',ink,2);L('M-36-63L2-69','#ffd47e',2);
+      break;
+    case 3: case 5:
+      P(id.back===3?'M-43-31C-72-3-42 6-61 30Q-71 44-60 59L-56 48Q-53 66-35 70L-37 58L-26 61L-20 34L24 31L35 47L51 63L46 50Q57 58 65 48Q47 39 52 15Q59-23 37-39Z':'M-47-28Q-55-7-53 14Q-47 48-64 72L-51 67L-41 74L-24 59L-22 33L25 32L39 56L57 69Q50 42 54 14L43-26Z',color,ink,2.6);
+      if(!A.low)L('M-48 15Q-46 36-54 49M-37 41L-42 56M44 34L48 49',light,1.6);
+      break;
+    case 4:
+      P('M-38-20C-87-31-62-80-28-55L29-51C68-78 75-27 38-22Z',color,ink,2.6);
+      L('M-57-43Q-54-55-45-54M44-52L52-50',shine,2.2);
+      break;
+    case 6:
+      X(-36,-40,.044*Math.sin(t*2),()=>{
+        P('M9-8Q-31-33-38 10L-30 2Q-16 21-39 52L-29 48L-32 59Q-10 51-7 26L-4 38L10 12Z',G(-37,-12,-18,55,light,mid,shade),ink,2.5);
+        L('M-30 0Q-26-10-20-9M-23 6Q-14 19-22 33',light,2);
+      });
+  }
+}
+const bangs05=[
+  'M-34 16L-38-2L-53-12L-46-18L-64-40L-38-36L-45-54L-18-50L-13-68L2-58L26-72L25-56L52-56L45-40L61-36L48-22L46-4L24-25L-1-9L6-23L-18-11L-14-24L-28-11L-28 15Z',
+  'M-34 17Q-60-14-46-41Q-34-59-19-55C-1-74 35-62 49-40L44-42Q55-23 45-2L34-22L35-11L24-29Q-3-10-21-9L-14-16Q-32-8-27 20Z',
+  'M-37 32C-69-54-19-69 5-59Q55-64 48-1L36-20L36-10L26-21L23-14L8-14L6-23L1-13L-19-13L-17-21Q-31-3-21 28L-30 22L-27 36Z',
+  'M-34 25Q-60 2-50-24L-61-17Q-53-57-23-54Q-7-70 21-55Q54-48 46-2L34-20L36-7L24-23L19-11L9-19Q-2-3-17-1L-9-15Q-30-6-26 16L-34 11L-28 30Z',
+  'M-34 20Q-50-2-49-28Q-45-59-8-59L11-66L10-57Q49-56 46-4L33-18L35-9L25-26L13-19L9-26L-9-17L-6-25Q-28-18-27 4L-32 0L-29 20Z',
+  'M-35 26Q-56 2-49-27L-56-20Q-51-61-12-57C5-75 47-56 48-30L45-3L35-23L37-10L21-32Q14-14-6-7L-3-15Q-34 3-22 35L-33 19L-30 40Z'
+];
+const partings05=[
+ 'M-42-29L-19-38L-24-44L-3-38L12-52L10-40L32-46L24-34L-4-28L1-34L-23-27L-22-31Z',
+ 'M-34-20Q-4-32 7-50L5-41L14-45Q8-35-9-30L-3-36Z',
+ 'M-36-29L-32-39L-23-42L-25-37L-16-43L-2-43L-7-37L12-41L17-32L-3-34L-13-30L-14-35Z',
+ 'M-41-28Q-20-47 1-45L-9-39L8-42L-8-32L-13-34L-28-26L-23-33Z',
+ 'M-37-27L-31-37L-18-46L-22-39L2-48L-6-40L12-44L-2-37L-16-35L-15-39Z',
+ 'M-40-24Q-32-42-6-48L-14-41L12-45L-4-37L-11-38L-27-27L-23-35Z'
+];
+function identityHair(A,id){
+  const {P,G,L}=A,[shine,light,mid,shade]=id.colors;
+  P(bangs05[id.cut],G(-22,-60,-2,15,light,mid,shade),'#211927',2.8);
+  P(partings05[id.cut],light,null);
+  if(!A.low){
+    L('M-37-36Q-32-42-23-44M-18-47L-11-50L-13-47L-6-49',shine,1.8);
+    L(id.cut===2?'M-19-36L-21-22M-7-36L-8-18M18-38L21-21':'M-36-9Q-31-23-13-29M18-43L34-35L30-36L42-26',shade,1.3);
+  }
+}
+function identityMark(A,id){
+  const {P,L,E}=A,ink='#261c2b',bronze='#d79a54',wine='#a4413c';
+  switch(id.mark){
+    case 'spots':
+      E(-17,19,1.5,1.5,'#b0684e');E(-13,22,1.45,1.45,'#b0684e');
+      E(-9,18,1,1,'#b0684e');E(37,18,1.1,1.1,'#b0684e');break;
+    case 'slash':
+      L('M-20-8L-16 5M-14 12L-10 27M-17 20L-10 17',wine,2);
+      L('M-12 12L-9 22','#fff0ba',1);break;
+    case 'stud':
+      E(-36,21,5,5,bronze,ink,1.7);E(-37,20,2,2,'#fff0c8');break;
+    case 'rings':
+      E(-35,23,4,8,null,ink,5);E(-35,23,4,8,null,bronze,2.5);
+      E(-42,18,3.1,4,null,bronze,2);break;
+    case 'tear':
+      P('M-14 13L-10 19L-11 28L-17 19Z',A.race==='cultist'?A.look.O.c3:'#5d658f',ink,1.2);break;
+    case 'brow':L('M-20 4L-16 12M-17 2L-13 10','#f6d099',2.6);break;
+    case 'leaf':
+      P('M-36 20Q-48 26-40 43Q-28 36-36 20Z','#579488',ink,1.8);
+      L('M-36 24L-39 39','#ffe684',1.6);break;
+    case 'glass':
+      L('M-32 2L-21 7M10 8Q17 5 21 8M43 6L46 1',ink,2.5);
+      E(-5,9,15,13,'#b4e8fc28',ink,3);E(32,8,11,12,'#b4e8fc28',ink,3);
+      L('M-18 11Q-14 24 1 20M24 16L29 19L35 19',bronze,1.7);
+      L('M-16 6L-11 1M25 6L29 1','#fffbe1',2.4);break;
+    case 'lines':
+      L('M-19 14L-24 14M-17 17L-21 20M38 15L42 13M0 23L-4 29M28 22L30 27','#aa5a4b',1.6);break;
+    case 'knot':
+      L('M-34 21L-42 46M-34 22L-29 40',wine,3);
+      P('M-35 16L-27 24L-35 33L-44 24Z',bronze,ink,1.9);E(-35,24,4,4,wine);break;
+    case 'patch':
+      L('M-34-14L14 8L43-16',ink,5);
+      P('M-21 0L-4-3L11 2L8 14Q-1 22-18 15Z','#48313a',ink,2.2);
+      L('M-18 3L-5 0L7 4',bronze,1.7);break;
+    case 'stitch':L('M-43-42L-53-30M-38-36L-46-25M-34-29L-39-20','#c4995c',3);break;
+    case 'rune':P('M-13 17L4 24L-12 30L-6 24Z',A.look.O.c3,ink,1.3);break;
+    case 'horn':
+      P('M-32-24Q-66-33-59-74L-44-53L-44-62L-26-39ZM32-39L52-67L49-52L62-64L56-35L43-26Z','#b69568',ink,2.3);
+      L('M-55-60L-47-42L-36-34M46-37L55-49','#f9e6b8',2.4);
+  }
+}
 // 两阵营各四个营地。相同职业用同一套骨架，辖区配色与职务标记跟随 NPC 身份。
 // 索引按陨星荒原、青岚泽、幽都山、涿鹿之野排列。任务页、对话、地图均传入原来的 NPC 编号。
 const camps={
@@ -17045,67 +17289,190 @@ function local(look,fac,id){
   // 只替换刚构造的外观副本，绝不改职业共用的调色板。
   look.O={...look.O,c1:cloth,c2:['#302d40','#18363b','#252841','#42252c'][zone-1],c3:edge};
   look.local={job,zone,cloth,edge};
+  const number=(fac==='star'?12:0)+(zone-1)*3+(job==='cap'?0:job==='shop'?1:2);
+  look.identity=campFaces[number];
   return look
 }
+// 顺序与两方的四张地图一致。即便不显示名字和装备，也保留各人的招牌轮廓。
+const campFaces=[
+  faceOf(0,0,0,0,0,'slash',2), faceOf(0,2,1,1,1,'glass',1),faceOf(2,4,0,3,4,'patch',3), // 海因 朵拉 老乔
+  faceOf(3,4,0,3,1,'lines',0), faceOf(1,5,3,2,1,'spots',4),faceOf(0,3,0,1,0,'stud',2), // 贝恩 薇尔 铜须
+  faceOf(0,1,0,0,4,'slash',0), faceOf(3,2,5,1,2,'spots',1),faceOf(3,4,0,0,5,'brow',0), // 奥尔文 莉莎 石锤
+  faceOf(1,3,5,3,0,'rings',3), faceOf(2,1,5,2,3,'glass',4),faceOf(2,0,0,3,1,'lines',3), // 莱恩哈特 艾丝 铁砧
+  faceOf(4,3,6,2,4,'knot',2), faceOf(5,2,4,1,2,'rings',1),faceOf(7,0,0,0,2,'slash',0), // 姜离 细枝 石肩
+  faceOf(6,4,2,3,1,'lines',3), faceOf(6,5,1,2,0,'spots',4),faceOf(4,1,6,3,1,'patch',2), // 屈衡 阿蘅 大岳
+  faceOf(2,5,6,3,5,'slash',0), faceOf(2,3,3,1,3,'tear',1),faceOf(7,4,0,1,5,'lines',3), // 燕北 阿雪 夸山
+  faceOf(7,1,2,0,4,'lines',0), faceOf(4,1,5,2,1,'leaf',4),faceOf(0,0,2,0,0,'brow',2)  // 霍骁 白芨 夸铁
+];
 function insignia(A,gem){
-  const {job,zone,edge,cloth}=A.look.local;
-  const {P,L,E,X,G}=A,ink='#29202f';
-  // 老乔、奥尔文和霍骁在去掉衣甲的头像里也能认出。
-  if(job==='cap'&&zone===3&&!A.east){
-    P('M-22 23L-9 30L-8 26L6 35L18 33L30 26L29 32L42 22L37 37L18 50L6 48L-14 37Z',
-      G(-6,24,11,49,'#d38853','#8b4932','#4d2530'),ink,1.6);
-    L('M-7 33L-1 40M4 37L7 43M22 40L26 36','#f9bd79',1.5);
+  const {job,zone,edge,cloth}=A.look.local,{P,L,E,X,G,east}=A,ink='#29202f',ivory='#f9edcf';
+  const metal=G(-45,-64,4,-18,'#fff4c8',edge,'#986042');
+  function band(tone){
+    P('M-48-31Q-1-53 45-37L47-25Q-4-35-44-16Z',tone,ink,2.2);
+    L('M-43-22Q-7-40 42-30',edge,2)
   }
-  if(job==='cap'&&zone===4&&A.east||job==='scout'&&zone===1&&!A.east){
-    P('M16 23Q9 20 3 24L-8 30L0 31L15 26L27 29L38 26Q31 27 23 23Z',
-      A.east?'#382234':'#783c2b',ink,1.1);
-    L('M-19 14L-12 18M-18 18L-13 21M36 15L41 12','#a75a49',1.4);
-  }
-  if(job==='shop'&&zone===4){
-    X(-13,-43,.09,()=>{
-      E(0,0,11,11,'#f7e7c8',ink,1.8);
-      L('M0 -6V6M-6 0H6','#a64b40',3.6)
+  function plume(x,y,r){
+    X(x,y,r,()=>{
+      P('M-2 8Q-22-8-18-40L-7-27L-8-36Q11-20 5 2Z',G(0,-34,0,1,edge,cloth,'#34283d'),ink,2);
+      L('M-15-31L1 4M-9-14L-5-13L-5-20',edge,1.6);
+      gem(0,1,10,cloth);
     })
   }
-  X(-34,-23,-.12,()=>{
-    if(job==='cap'){
-      // 领队的短翎，避开中原发髻。
-      P('M-2 8Q-22 -8 -18 -38L-7 -27L-8 -36Q11 -20 5 2Z',G(0,-34,0,1,edge,cloth,'#34283d'),ink,2);
-      L('M-15 -31L1 4M-9 -14L-5 -13L-5 -20',edge,1.6);
-      if(zone>=3)L('M-16 39L-10 49M-17 45L-9 42','#9a4537',1.5);
-    }else if(job==='shop'){
-      // 商贩的绒花、药师的穗结。
+  function rosette(x,y){
+    X(x,y,.14,()=>{
       for(let i=0;i<5;i++)X(0,0,i*2*Math.PI/5,()=>E(0,-9,5,8,edge,ink,1.3));
-      L('M-6 5L-11 25L-14 21L-18 29M-2 6L0 22',edge,2.1)
-    }else{
-      // 向导用两道钉扣固定头带。
-      P('M-11 -3L10 -9L19 -3L11 5L-6 12Z',cloth,ink,2.4);
-      E(9,-2,3.4,3.4,edge,ink,1.5)
+      E(0,0,5,5,cloth,ink,1.7);
+    })
+  }
+  function fur(){
+    P('M-53-33L-45-47L-37-45L-26-53L-16-50L-7-56L0-52L12-53L16-49L26-52L36-47L43-48L52-33L47-22L33-29L18-27L15-31L-5-30L-12-27L-17-29L-33-20L-36-23L-48-14Z',G(0,-56,0,-19,'#fffdf2',ivory,'#a3979e'),ink,2.3);
+    L('M-44-28L-35-37L-32-34L-16-42L-13-39L-4-43M22-38L34-36','#c8ac9c',1.7)
+  }
+  if(job==='cap'){
+    if(!east&&zone===3){
+      P('M-22 23L-9 30L-8 26L6 35L18 33L30 26L29 32L42 22L37 37L18 50L6 48L-14 37Z',G(-6,24,11,49,'#d38853','#8b4932','#4d2530'),ink,1.6);
+      L('M-7 33L-1 40M4 37L7 43M22 40L26 36','#f9bd79',1.5);
     }
-    gem(0,1,zone===4?10:8,cloth)
-  })
+    if(east&&zone===4||!east&&zone===2){
+      P('M-2 30L12 35L22 32L17 48L12 55L5 45Z',A.identity.colors[3],ink,1.5);
+      P('M16 23Q9 20 3 24L-8 30L0 31L15 26L27 29L38 26Q31 27 23 23Z',A.identity.colors[3],ink,1.1);
+    }
+    if(!east){
+      if(zone===1){band(cloth);plume(-35,-26,-.29)}
+      if(zone===2){
+        band('#582e30');
+        P('M-44-18L-57-45L-43-38L-46-59L-23-35L-14-45L-13-31Z',metal,ink,2.3);
+        L('M-48-38L-39-32L-41-48L-28-34',ivory,2);
+      }
+      if(zone===3){
+        P('M-49-27Q-40-72 9-67L33-58L48-30Z',cloth,ink,2.5);
+        fur();gem(-34,-30,14,cloth);
+      }
+      if(zone===4){
+        P('M-48-17L-58-56L-36-39L-28-63L-9-44L9-77L25-44L42-56L44-27L23-31L10-20L-5-31L-29-27Z',metal,ink,2.5);
+        L('M-44-27L-46-36L-32-32L-26-48L-18-39M7-60L11-47',ivory,2);
+        gem(10,-37,17,cloth);
+      }
+    }else{
+      if(zone===1){band(cloth);plume(-41,-27,-.57);plume(-37,-29,.45)}
+      if(zone===2){
+        L('M-53-52L23-73',ink,6);L('M-53-52L23-73',edge,3);
+        P('M-45-56L-28-45L-21-51L-9-46L8-61L5-49L-23-39Z',metal,ink,2);
+        gem(-51,-53,9,cloth);
+      }
+      if(zone===3){
+        P('M-42-19L-68-50L-47-45L-54-74L-25-44L-22-31Z',G(-53,-64,-19,-27,edge,cloth,'#252334'),ink,2.3);
+        L('M-58-46L-41-39L-47-61L-33-41',ivory,2.3);
+        gem(-36,-28,10,edge);
+      }
+      if(zone===4){
+        band(cloth);
+        P('M-41-60L-47-83L-32-73L-22-89L-10-75L4-82L2-64Z',metal,ink,2.5);
+        P('M-10-30L8-54L28-34L8-21Z',metal,ink,2);
+        gem(8,-35,11,cloth);
+      }
+    }
+    return;
+  }
+  if(job==='shop'){
+    if(zone===1){
+      if(east){
+        L('M-36-21L-49 16M-35-21L-54 8',ink,4);L('M-36-21L-49 16M-35-21L-54 8',edge,2);
+        E(-49,16,5,6,metal,ink,1.7);E(-54,8,4,5,metal,ink,1.7)
+      }else{
+        P('M-46-25L-54-51Q-10-84 31-61L45-35Q-4-49-46-25Z',cloth,ink,2.4);
+        L('M-45-33Q-4-54 41-41',ivory,2.8);
+      }
+      rosette(-35,-30)
+    }
+    if(zone===2){
+      if(east){
+        P('M-53-20Q-45-37-19-38L-24-27Q-32-16-53-20L-64-11L-62-29Z',metal,ink,1.9);
+        E(-29,-31,2.1,2.1,ink);L('M-35-33L-39-24M-40-30L-44-24',cloth,1.5)
+      }else{
+        P('M-30-21Q-58-20-64-46Q-53-45-41-36L-46-59Q-31-51-30-37L-15-53Q-11-33-30-21Z','#618860',ink,2);
+        L('M-57-41L-30-24L-39-51M-29-24L-19-44','#b8e29b',1.7);
+        E(-34,-22,6,6,'#b53f3f',ink,2);E(-24,-26,5,5,'#e88b43',ink,1.7)
+      }
+    }
+    if(zone===3){
+      if(!east)P('M-50-38Q-66-67-27-71Q31-82 48-41Z',cloth,ink,2.6);
+      fur();if(east)rosette(-34,-28);else plume(-33,-29,-.55)
+    }
+    if(zone===4){
+      band(ivory);
+      if(!east)P('M-46-34L-42-61L-14-72L27-65L42-37Q-9-53-46-34Z',ivory,ink,2.2);
+      E(east?1:-8,east?-36:-52,12,12,ivory,ink,1.9);
+      L(east?'M1-43V-29M-6-36H8':'M-8-59V-45M-15-52H-1','#ad4941',4.5)
+    }
+    return;
+  }
+  if(!east){
+    if(zone===1){
+      P('M-49-18Q-54-75 19-57L38-45L64-42L58-34Q-9-34-49-18Z',cloth,ink,2.5);
+      L('M-45-28Q-23-41 38-42',edge,2.2);
+      P('M16 23Q9 20 3 24L-8 30L0 31L15 26L27 29L38 26Q31 27 23 23Z','#a9a3a8',ink,1.3)
+    }
+    if(zone===2){
+      band('#774434');
+      for(const x of [-21,16]){
+        E(x,-34,17,15,metal,ink,2.6);E(x,-34,13,11,'#375668',ink,1.8);
+        X(x,-34,0,()=>L('M-7 0L-1-6M-4 4L3-4','#b8f3ed',2.3))
+      }
+    }
+    if(zone===3){
+      P('M-55 5L-51-42Q-34-71 8-70L41-56L51-16L22-26L-35-19L-44 5Z',cloth,ink,2.6);
+      fur();E(-49,-4,12,16,ivory,ink,2);E(-49,-4,6,9,cloth,ink,1.6)
+    }
+    if(zone===4){
+      band('#514439');
+      P('M-41-15L-54-31L-47-50L-33-36L-25-51L-16-28Z',metal,ink,2.4);
+      gem(-36,-28,10,cloth)
+    }
+  }else{
+    if(zone===1){
+      band(cloth);
+      P('M-40-22L-45-30Q-69-42-64-66Q-54-49-33-46L-26-36Z',ivory,ink,2.6);
+      L('M-49-37L-42-46M-45-33L-38-42',cloth,2.8);
+    }
+    if(zone===2){
+      P('M-49-20L-79-42L-51-40L-63-21Z',cloth,ink,2.5);
+      band(cloth);gem(-40,-23,12,edge)
+    }
+    if(zone===3){
+      P('M-48-33Q-47-55-34-61L-19-53L8-65L34-53L44-59L48-35Z',cloth,ink,2.5);
+      const antler='M-36-36L-57-52L-65-79M-61-61L-77-67M-53-51L-51-73M36-39L53-55L58-75M51-53L70-59M42-45L40-64';
+      L(antler,ink,8);L(antler,ivory,4.5);fur()
+    }
+    if(zone===4){
+      band(cloth);plume(-42,-29,-.6);
+      P('M-42-23L-71-26L-60-14L-80 7L-51-1Z',cloth,ink,2.3);
+      L('M-66-21L-54-14L-67-1',edge,2);
+    }
+  }
 }
 // 融合稿的眉眼比例用于同一角色的地图模型、试穿和头像。
 function portrait(A,T,t,a){
  const {race,role}=A,zoom=role==='rogue'?.827:role==='mage'?.812:.842;
  const k=race==='dwarf'?1.15:race==='kuafu'||race==='brute'?.91:race==='qingqiu'?1.04:1;
- A.X(0,0,0,()=>features(A,role,T,t,a),zoom*(race==='dwarf'?.98:k),.85*k)
+ A.X(0,0,0,()=>features(A,role,T,t,a),zoom*(race==='dwarf'?.98:k)*(A.identity?.width||1),.85*k)
 }
 function features(A,role,T,t,a){
- const {c,P,L,E,G,R,X,race,look,east}=A;
+ const {c,P,L,E,G,R,X,race,look,east,identity:id}=A;
  const m=role==='mage'||role==='priest',z=role==='rogue'||look.cls==='robber',w=!m&&!z;
  const elf=race==='elf',fox=race==='qingqiu',brute=race==='brute'||race==='kuafu',cult=race==='cultist';
  const heavy=race==='dwarf'||brute,priest=role==='priest',hunt=role==='hunter',pal=role==='paladin';
  const fullHat=role==='mage'&&!east;
  const local=look.local,stern=local?.job==='cap'||cult||brute;
- const openness=local?([1,.96,1.04,.83,.91][local.zone]||1):1;
+ const openness=id?.open||1;
+ const custom=id&&!z&&!fullHat&&!cult&&(local||role==='npc'||!A.item('head')||A.stage('head')<3);
  const ink='#211927',wine='#522638',shade='#3b2834';
  const gold=G(-16,-41,6,22,'#f9dca0','#daa65b','#99502a','#ebbb6e','#603134');
 
  const metallic=G(-25,-50,42,-22,'#de8e3d','#ffe0a0','#b47232','#e9bd79','#96501f');
  const light='#fff4bf';
  const motion=Math.sin(Math.PI*a);
- const no=(d,f)=>P(d,f,null), brow=w?'#622820':z?'#1a203b':'#6b4d72';
+ const no=(d,f)=>P(d,f,null), brow=id?id.colors[3]:w?'#622820':z?'#1a203b':'#6b4d72';
  const gem=(x,y,r,col)=>X(x,y,0,()=>{
     P('M0 -12L9 0L0 12L-9 0Z',gold,ink,1.5);P('M0 -9L6 0L0 9L-6 0Z',col,shade,1.2);
     no('M-6 0L0 -9L-1 1L0 9Z','#ffffff99');no('M-1 1L6 0L0 9Z','#4e146b66');E(-2,-3,1.6,2.2,'#fff')
@@ -17116,10 +17483,10 @@ function features(A,role,T,t,a){
 
  // 三种眼型拥有不同的眼眶、眉弓与瞳孔遮挡关系。
  function eye(x,y,far){
-   const k=(t+(w?0:m?.78:1.5))%4.6;
+   const k=(t+(id?.delay||0)+(w?0:m?.78:1.5))%4.6;
    const b=Math.min(1,Math.abs(k-3.18)/.115);
-   const tilt=pal?.012:hunt?.125:priest?-.055:heavy?.146:z?.098:w?.06:-.012;
-   const iris=cult?['#19203a','#16658d','#32acc4','#b0ffff']:
+   const tilt=id?id.tilt:pal?.012:hunt?.125:priest?-.055:heavy?.146:z?.098:w?.06:-.012;
+   const iris=id?id.iris:cult?['#19203a','#16658d','#32acc4','#b0ffff']:
      fox||heavy?['#4a2534','#914130','#f18c42','#ffe08a']:
      hunt||priest?['#112b32','#206963','#67bca1','#f9f3b5']:m?['#2b2448','#65528e','#ad79d2','#f6c297']:w?['#192b3a','#295574','#5595b2','#99dbda']:['#162a38','#105756','#49a59d','#b1e4c7'];
    const d=m?'M-12 -2Q-7 -11 3 -9Q10 -8 11 1Q9 9 1 9Q-9 9 -12 -2Z':w?'M-12 -4Q-4 -9 9 -4L11 0Q8 7 1 7Q-9 8 -12 -4Z':'M-12 -4Q-5 -6 3 -3L11 -1Q8 5 1 5Q-9 5 -12 -4Z';
@@ -17142,13 +17509,14 @@ function features(A,role,T,t,a){
      if(m)L('M-4 10Q-1 11 2 10','#c6846e',.95);
     },1,b*openness*(heavy?.79:priest?.85:pal?.92:hunt?.87:1));
    },far?-.77:1,1);
-   X(x,y-(m?14:w?12:9)+motion*.85,0,()=>{
+   X(x,y-(m?14:w?12:9)+motion*.85,id?(far?-1:1)*id.tilt:0,()=>{
     P(m?'M-11 2Q-7 -4 3 -2L9 1Q-6 -1 -11 2Z':w?'M-15 -3L-9 -5L-3 -4L12 2L10 5L-6 0L-14 0Z':'M-13 -4L-3 -4L11 1L10 4L-3 -1L-12 -1Z',brow,ink,.78)
    },far?-.77:1,1);
  }
  // 后发与帽内阴影
- if(w)P('M-38 -19Q-58 -5 -46 22L-53 29L-39 32L-40 43L-22 37L36 38L44 30L38 27Q53 2 40 -25Z','#542332',ink,3.2);
- if(fullHat||fox||elf){
+ if(id)identityBack(A,id,t);
+ if(w&&!id)P('M-38 -19Q-58 -5 -46 22L-53 29L-39 32L-40 43L-22 37L36 38L44 30L38 27Q53 2 40 -25Z','#542332',ink,3.2);
+ if(!id&&(fullHat||fox||elf)){
   P('M-45 -37Q-63 -7 -54 27Q-47 50 -65 61Q-49 65 -45 56L-47 65L-19 49L21 44L50 55L47 47Q52 53 61 51Q48 42 52 15L51 -40Z',G(-57,-10,44,4,'#766798','#dedbf4','#9089b8','#51476b','#deddf1'),ink,2.8);
  }
  if(elf){
@@ -17156,7 +17524,7 @@ function features(A,role,T,t,a){
   no('M43 0L60 -17L49 -1Z','#b86b66');
  }
  if(z)P('M-48 -12Q-65 8 -50 31L-60 45Q-35 59 5 52L42 42L49 -16Z','#18162c',ink,3.2);
- const face=w?'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14L40 28L24 43L8 45L-15 36L-30 24Z':'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14Q43 29 21 42Q13 48 4 43Q-16 35 -30 25L-40 24Z';
+ const face=id?id.jaw:w?'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14L40 28L24 43L8 45L-15 36L-30 24Z':'M-40 -22C-32 -46 19 -57 38 -33Q49 -21 44 -1L45 14Q43 29 21 42Q13 48 4 43Q-16 35 -30 25L-40 24Z';
  P(face,brute||race==='bandit'?G(0,-20,9,38,'#9e5437',A.skin,'#eab277','#ba754e'):cult?G(0,-18,0,42,'#91829a',A.skin,'#e0d5c6'):G(-10,-18,15,38,m?'#f0c0a0':'#cc8261',m?'#f8d3ab':'#efb585',m?'#ffebcd':'#ffcf99',m?'#fcc89b':'#e59e70'),ink,2.5);
  no('M-39 -9Q-26 -29 -5 -22L30 -32Q44 -27 44 -6L40 -9L36 0L30 -16Q22 -8 18 -7L20 -17Q8 -6 -8 -2L-6 -10Q-13 0 -25 9L-20 29Q-12 39 18 43Q7 47 -14 37L-31 28Z','#bc56534d');
  no('M16 5L22 16L24 18L19 20L15 18Z','#d5684d63');
@@ -17169,11 +17537,12 @@ function features(A,role,T,t,a){
  }
  eye(-5.3,z?7:8,false);eye(32,z?6.4:7.25,true);
  if(!z){
-    L(stern?'M4 30Q13 26 21 29':local?.job==='shop'?'M3 27Q12 35 21 26':w?'M4 29Q13 31 21 27':'M6 29Q12 32 19 28',wine,1.8);L('M11 34L15 34','#ffeed4',1.2);
-    if(role==='warrior'||race==='bandit'){L('M-22 12L-17 24M-22 19L-18 17','#b04e45',1.25)}
+    L(id?id.mouth:stern?'M4 30Q13 26 21 29':local?.job==='shop'?'M3 27Q12 35 21 26':w?'M4 29Q13 31 21 27':'M6 29Q12 32 19 28',wine,1.8);L('M11 34L15 34','#ffeed4',1.2);
+    if(!id&&(role==='warrior'||race==='bandit')){L('M-22 12L-17 24M-22 19L-18 17','#b04e45',1.25)}
     else if(m){L('M-23 21L-25 24M-18 21L-20 24M38 19L37 21','#d56f67',.8)}
  }
- if(role==='warrior'&&!east&&!elf){
+ if(custom)identityHair(A,id);
+ else if(role==='warrior'&&!east&&!elf){
    const h=G(-17,-64,-5,18,'#d98a46','#994527','#7a2c26','#341c2b');
    P('M-34 14L-42 -3L-58 -14L-47 -17L-67 -40L-39 -37L-47 -53L-24 -51L-21 -65L-3 -56L6 -71L20 -58L41 -63L38 -52L56 -52L49 -40L61 -35L46 -23L47 -5L35 -15L22 -24Q12 -12 -5 -8L1 -20L-16 -9L-14 -19Q-28 -6 -27 13L-31 8L-30 19Z',h,ink,3);
    no('M-62 -37L-32 -33L-40 -47L-18 -43L-19 -61L-10 -50L-3 -48L6 -68L12 -51L37 -61L21 -39L-18 -31L-35 -18L-33 -28Z','#cd6b32');
@@ -17195,13 +17564,13 @@ function features(A,role,T,t,a){
    }
  }
  if(fullHat){
-   const hair=G(-40,-37,1,48,'#fbffff','#effaff','#d0cce8','#9c88b8','#786599');
+   const hair=id?G(-40,-37,1,48,...id.colors):G(-40,-37,1,48,'#fbffff','#effaff','#d0cce8','#9c88b8','#786599');
    P('M-40 28Q-58 7 -48 -30L-30 -53L39 -47Q56 -27 45 9L36 -19L37 -9L21 -28Q17 -15 0 -8L4 -20Q-5 -5 -19 0L-17 -11Q-32 3 -22 24L-27 21L-22 34L-31 30L-33 35Z',hair,ink,2.65);
-   no('M-48 -20L-36 -36L8 -34L-16 -19L-9 -28L-27 -15L-26 -23L-40 -14L-37 -24ZM15 -33L8 -15L17 -24L19 -23L22 -30L35 -17L27 -34Z','#fffef7');
+   no('M-48 -20L-36 -36L8 -34L-16 -19L-9 -28L-27 -15L-26 -23L-40 -14L-37 -24ZM15 -33L8 -15L17 -24L19 -23L22 -30L35 -17L27 -34Z',id?id.colors[1]:'#fffef7');
    L('M-39 -10Q-30 -23 -17 -26M-27 6Q-29 -5 -11 -19M0 -28L-9 -10M27 -30Q35 -19 37 -16','#74638f',1.1);
    X(-39,8,-.1+Math.sin(t*2)*.054-.14*motion,()=>{
-     P('M-2 -12Q-4 15 -11 26Q-22 42 -11 57L-15 44Q-11 66 1 71Q-4 65 0 55Q12 47 8 32L12 39Q12 29 6 17Q1 6 10 -14',G(-9,-10,4,53,'#b4bbdf','#faf9ff','#c9c7ed','#8472ad'),ink,1.9);
-     L('M1 1Q-10 30 -6 44M3 19Q9 34 0 46','#fffcff',1.6);
+     P('M-2 -12Q-4 15 -11 26Q-22 42 -11 57L-15 44Q-11 66 1 71Q-4 65 0 55Q12 47 8 32L12 39Q12 29 6 17Q1 6 10 -14',id?G(-9,-10,4,53,...id.colors):G(-9,-10,4,53,'#b4bbdf','#faf9ff','#c9c7ed','#8472ad'),ink,1.9);
+     L('M1 1Q-10 30 -6 44M3 19Q9 34 0 46',id?id.colors[1]:'#fffcff',1.6);
    });
    A.part('head');
    if(!T){
@@ -17228,7 +17597,7 @@ function features(A,role,T,t,a){
  if(z){
    A.part('head');
    const trim=T?'#8676a1':'#4c9a98';
-   P('M-37 11Q-46 -5 -42 -24L-15 -44L23 -34Q39 -31 45 -5L38 -10L31 -6L27 -20Q19 -8 8 -2L12 -14L-10 -4L-6 -15Q-21 -8 -23 10L-29 6L-26 20Z',G(-37,-36,0,4,'#aca3ce','#686396','#303354','#14172d'),ink,2.6);
+   P('M-37 11Q-46 -5 -42 -24L-15 -44L23 -34Q39 -31 45 -5L38 -10L31 -6L27 -20Q19 -8 8 -2L12 -14L-10 -4L-6 -15Q-21 -8 -23 10L-29 6L-26 20Z',id?G(-37,-36,0,4,...id.colors):G(-37,-36,0,4,'#aca3ce','#686396','#303354','#14172d'),ink,2.6);
    no('M-20 -15L2 -33L19 -29L-5 -12L-2 -20L-12 -11L-10 -16ZM27 -27L38 -16L34 -16Z','#a19cca');
    P('M-26 7L-9 18L7 21L20 16L34 21L45 15L43 33L21 50L-8 43L-30 26Z',G(0,13,10,47,T?'#544163':'#2d5553','#171a2d','#30223e'),ink,2.6);
    L('M-25 13L-6 22L8 25L19 20L34 25L43 20',trim,2);
@@ -17245,7 +17614,7 @@ function features(A,role,T,t,a){
      gem(-29,-16,7,'#9765c1');
    }else{ P('M-43 -11L-33 -17L-27 -12L-37 -2Z','#ab8855',ink,1.8);E(-36,-10,1.8,1.8,'#efe2b1') }
  }
- if(!z&&!fullHat&&(role!=='warrior'||east||elf))coiffure(A,T,gem,gold);
+ if(!custom&&!z&&!fullHat&&(role!=='warrior'||east||elf))coiffure(A,T,gem,gold);
  A.part('');
  if(elf){
    P('M-28 8Q-43 5 -66 -10Q-62 10 -43 18Q-35 25 -26 19','#ffc499',ink,2.25);
@@ -17253,6 +17622,7 @@ function features(A,role,T,t,a){
    X(-37,18,.08*Math.sin(t*2.6),()=>{E(0,1,3,3,gold,ink,1.2);L('M0 3L0 11','#a96c30',1.9);gem(0,13,6,T?'#ff7443':'#48d8f1')});
  }
  heritage(A,T,t,gem);
+ if(id)identityMark(A,id);
  if(look.local)insignia(A,gem);
  headPiece(A,gem)
 }
@@ -19064,7 +19434,7 @@ function relic(A,x,y,rotation,scale=1,off=false){
     c.save();
     const h=FIG.h,prev=act?h.swapBrush(c):null;
     try{
-      const A=Object.assign(brush(c,M),M,{time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
+      const A=Object.assign(brush(c,M),M,{identity:look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
       A.specialWeapon=(...args)=>relic(A,...args);
       c.translate(x,y);c.scale((o.dir||1)*s,s);
       if(!o.noShadow)A.E(0,.85,66*sx,16*sy,'rgba(0,0,0,.40)');
@@ -19088,14 +19458,14 @@ function relic(A,x,y,rotation,scale=1,off=false){
     const {sx,sy,race,role,rich}=style(look);
     if(bust){
       const high=race==='dwarf'?1.15:1, center=role==='rogue'?187:role==='hunter'?193:204;
-      const pad=(role==='mage'&&!rich('head')||race==='qingqiu'?90:76)*high;
+      const pad=(role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
       const s=Math.min(w/(152*sx),h/(sy*(pad+69*high)));
       return {x:w/2-(role==='rogue'?12:5)*sx*s,y:h/2+(center+(pad-69*high)/2)*sy*s,s}
     }
     const s=Math.min(h*.87/Math.max(61,sy*298),w/Math.max(53,sx*(role==='mage'||role==='priest'?309:298)));
     return {x:w/2,y:h*.94,s}
   }
-  return {draw,frame,mountLeg,local,progress}
+  return {draw,frame,mountLeg,local,companion,progress}
 })();
 /* FIG 是外观数据、装备画笔和所有人物绘制的共用入口。
    FIG.draw(ctx, x, y, look, pose) 中 (x,y) 为脚底。 */
@@ -24036,7 +24406,32 @@ const WEAR = (() => {
     }
   }
   FIG.wear = { ctx: (x, low = false, compact = false) => { c = x; smallBattle = low; drFast = low || compact }, back, quiver, arm, hand, leg, torso, head, front };
-  return { look, spec, botEq, setEq, U: WEAR_U, hash, weaponOnly, trimPalette, mix };
+  // 只替换画笔会读取的外观，不在共享 spec 或原始 look 上着色。
+  function vanity(base,cls,fac,plan){
+    const real=base.G;
+    let gear;
+    for(const slot of KH_VANITY_SLOTS){
+      const key=slot==='weapon'?'wp':slot,part=real[key],row=plan[slot];
+      if(!row||!part?.id)continue;
+      let s=part;
+      if(row.id&&row.id!==part.id&&Object.hasOwn(ITEM,row.id)){
+        const it=ITEM[row.id];
+        if(it.slot===slot&&canUse(cls,it))s=spec(row.id,cls,fac)||part;
+      }
+      if(row.dye&&Object.hasOwn(KH_DYES,row.dye)&&khVanityPalette(s)){
+        const {c,dark,trim}=KH_DYES[row.dye];
+        s={...s,vanityDye:row.dye,c1:c,c2:dark,c3:trim,c4:c,tone:c};
+      }
+      if(s===part)continue;
+      if(!gear)gear={...real,real};
+      gear[key]=s;
+      if(slot==='weapon'){
+        gear.wpK=s.k;gear.offK=s.off;gear.wpHi=s.hi;gear.fx=s.fx||null;
+      }
+    }
+    return gear?{...base,G:gear}:base;
+  }
+  return { look, vanity, spec, botEq, setEq, U: WEAR_U, hash, weaponOnly, trimPalette, mix };
 })();
 
 /* 技能姿态跟随渲染事件。普攻也会写 atk/shoot，且会遗留上一次 actId。
@@ -25111,6 +25506,201 @@ function paintCityThumb(cv, fac) {
   c.clearRect(0, 0, cv.width, cv.height); c.drawImage(b, 0, y0 * k, b.width, hb * k, 0, 0, cv.width, cv.height);
 }
 
+/* 主城天色。游戏时钟每 20 分钟转过一天，两地同时日出，山间的雨来得更早。
+   全部由墙钟和场景推算，不启动定时器，不消耗游戏随机数，也不进入存档。 */
+const khAtmosphere=(()=>{
+  const hours=[6,12,18,23],names=['清晨','白昼','黄昏','夜晚'];
+  const sky={hour:0,rain:0,dawn:0,dusk:0,night:0,phase:0,fac:'',key:0};
+  let pinned=null,next=0,buttons,lamps;
+  const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const band=(h,a,b,c,d)=>smooth((h-a)/(b-a))*(1-smooth((h-c)/(d-c)));
+  function sample(fac,ms=Date.now()){
+    if(fac===sky.fac&&ms<next&&ms>=next-250)return sky;
+    next=ms+250;
+    const east=fac==='star',h=pinned?pinned.hour:(ms/50000)%24;
+    const v=(ms*.001+(east?101:0))%267;
+    sky.fac=fac;sky.hour=h;
+    sky.rain=pinned?+(pinned.weather==='rain'):band(v,0,18,east?92:67,east?110:85);
+    sky.dawn=band(h,4.3,6,6.4,9.1);
+    sky.dusk=band(h,15.5,17.9,18.3,20.6);
+    sky.night=1-band(h,4.4,6.5,18,20.7);
+    sky.phase=h<5||h>=20?3:h<9?0:h<16?1:2;
+    // 只在可见色阶发生变化时更新街景底片。
+    sky.key=Math.round(sky.night*96)+128*Math.round(sky.dusk*76)+16384*Math.round(sky.dawn*58)+2097152*Math.round(sky.rain*40);
+    if(buttons&&buttons.box.parentNode.classList.contains('tour')){
+      const text=names[sky.phase]+' '+String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(h*60)%60).padStart(2,'0');
+      const w=sky.rain>.32?(east?'山雨':'细雨'):'晴朗';
+      if(buttons.hr.textContent!==text)buttons.hr.textContent=text;
+      if(buttons.wx.textContent!==w)buttons.wx.textContent=w;
+      buttons.auto.disabled=!pinned;
+    }
+    return sky
+  }
+  function state(){
+    const s=sample(typeof CH!=='undefined'&&CH?.fac||sky.fac||'seal');
+    return {hour:s.hour,phase:names[s.phase],weather:s.rain>.32?'rain':'clear',rain:s.rain,auto:!pinned}
+  }
+  function set(hour,weather='clear'){
+    if(!Number.isFinite(hour)||!['clear','rain'].includes(weather))return state();
+    pinned={hour:((hour%24)+24)%24,weather};next=0;return state()
+  }
+  function reset(){pinned=null;next=0;return state()}
+  function bind(sc){
+    if(buttons)return;
+    const box=document.createElement('div');box.id='khSky';sc.appendChild(box);
+    function btn(id,title,fn){
+      const b=document.createElement('button');b.id=id;b.title=title;b.onclick=fn;
+      box.appendChild(b);return b
+    }
+    const hr=btn('khHour','切换时辰',()=>set(hours[(sky.phase+1)%4],state().weather));
+    const wx=btn('khWeather','切换晴雨',()=>set(sky.hour,sky.rain>.32?'clear':'rain'));
+    const auto=btn('khAutoSky','跟随游戏时间',reset);auto.textContent='自动';
+    buttons={box,hr,wx,auto}
+  }
+
+  // 取原画的灯笼、窗格与炉膛作为遮罩内的亮部，门框和木格仍有原来的纹理。
+  const lights={
+    seal:[[179,468,84],[366,242,30],[515,270,28],[547,413,54],[689,389,40],[787,211,52],[961,399,41],[1055,422,46],[1091,285,34],[1228,351,32],[1530,329,32]],
+    star:[[211,437,85],[423,384,43],[668,346,64],[831,379,40],[942,379,56]]
+  };
+  function glow(c,x,y,w,h,col,alpha,core=0){
+    c.save();c.translate(x,y);c.scale(w,h);c.globalAlpha=alpha;
+    const g=c.createRadialGradient(0,0,core,0,0,1);
+    g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+  }
+  function lightMap(img,fac){
+    if(lamps?.img===img)return lamps.cv;
+    const cv=document.createElement('canvas'),k=FX.low?.5:.8;
+    cv.width=Math.round(1881*k);cv.height=Math.round(836*k);
+    const c=cv.getContext('2d');c.scale(cv.width/1881,cv.height/836);
+    const east=fac==='star';
+    for(const [x,y,r] of lights[fac])glow(c,x,y,r*1.5,r*1.6,'#ffffff',1,.27);
+    glow(c,east?1522:1591,east?371:408,57,83,'#ffffff',.94,.44);
+    if(!east)glow(c,1024,161,61,58,'#ffffff',.67,.48);
+    c.globalCompositeOperation='source-in';c.drawImage(img,0,0);
+    c.globalCompositeOperation='source-over';
+    for(const [x,y,r] of lights[fac]){
+      glow(c,x,y,r*2.3,r*2.5,east?'#ff7632':'#ffac48',.21);
+      glow(c,x,y,r*.53,r*.55,'#fff2a5',.33);
+    }
+    if(east){
+      glow(c,733,516,363,79,'#ff9851',.31);
+      glow(c,1521,377,91,96,'#ff9c4c',.29);
+    }else{
+      glow(c,763,553,356,78,'#ffac50',.27);
+      glow(c,1387,464,182,47,'#f3af64',.21);
+      glow(c,1591,408,95,110,'#6edbfa',.24);
+    }
+    glow(c,200,539,191,86,'#ff8635',.31);
+    lamps={img,cv};return cv
+  }
+  const stars={
+    seal:[[1071,22],[1110,57],[1157,34],[1181,60],[1209,17],[1226,101],[1248,64],[1289,86],[1301,11],[1335,29],[1349,65],[1364,18]],
+    star:[[1257,121],[1307,81],[1335,108],[1367,27],[1382,87],[1431,102],[1452,32],[1467,68],[1501,18],[1517,75],[1554,44],[1580,13],[1609,56],[1631,19]]
+  };
+  function grade(c,img,fac,r,W,H,s){
+    if(!s?.key)return;
+    const east=fac==='star',night=s.night,dusk=s.dusk,dawn=s.dawn,rain=s.rain;
+    const x=r.x,y=r.y,k=r.k;
+    c.save();
+    function wash(op,alpha,top,mid,ground){
+      if(alpha<.003)return;
+      const g=c.createLinearGradient(0,y,0,y+836*k);
+      g.addColorStop(0,top);g.addColorStop(.53,mid);g.addColorStop(1,ground);
+      c.globalCompositeOperation=op;c.globalAlpha=alpha;c.fillStyle=g;c.fillRect(0,0,W,H);
+    }
+    wash('multiply',dawn,'#f1bfdd','#efcacc','#c2c2e5');
+    wash('screen',dawn*.44,'#ffc48b','#efb48d','#453f76');
+    wash('multiply',dusk,'#e47891','#fa9c77','#b8799d');
+    wash('screen',dusk*.34,'#ff8540','#ef612f','#562849');
+    wash('multiply',rain*.87,'#667990','#8896bf','#697da5');
+    wash('source-over',rain*.59,'#78899e','#9cacbc65','#7695bc38');
+    wash('multiply',night,east?'#282956':'#162755','#3a497d','#334672');
+    wash('screen',night,east?'#141737':'#091733','#080f23','#0a1031');
+    c.globalCompositeOperation='source-over';
+    c.translate(x,y);c.scale(k,k);
+    const light=Math.min(1,night+.59*dusk+.22*dawn+.34*rain);
+    if(light>.003){
+      c.globalAlpha=light;c.drawImage(lightMap(img,fac),0,0,1881,836);
+    }
+    if(rain>.03&&!FX.low){
+      // 暖色反光落在灯笼下方，石缝间留出断口。
+      c.globalAlpha=rain*(.15+.21*night);c.fillStyle='#ffc783';c.beginPath();
+      for(let i=0;i<29;i++){
+        const u=(east?(i%2?666:936):(i%2?687:962))+i*53%71-36;
+        const v=(east?515:556)+i*67%133;
+        const w=6+i*3%18;
+        c.moveTo(u+w,v);c.ellipse(u,v,w,1+i%3*.49,0,0,Math.PI*2)
+      }
+      c.fill()
+    }
+    const clear=1-rain;
+    if((dawn+dusk)*clear>.02){
+      const cx=east?67:221;
+      glow(c,cx,124,640,450,dusk>dawn?'#ff9334':'#fff4a2',clear*(dawn+dusk)*.51);
+      glow(c,east?1300:1380,east?175:133,419,180,dusk>dawn?'#ff9862':'#ffe2ca',clear*(dawn+dusk)*.41);
+    }
+    if(night*clear>.04){
+      const mx=east?1412:1234,my=east?58:51;
+      glow(c,mx,my,103,99,'#c2e0ff',.31*night*clear);
+      c.globalAlpha=night*clear;c.fillStyle='#fff4cd';c.beginPath();
+      c.arc(mx,my,22,.75,4.8);c.bezierCurveTo(mx-8,my-4,mx-3,my+10,mx+16,my+15);c.fill();
+      c.fillStyle='#d2ebff';
+      for(const [u,v] of stars[fac]){
+        c.fillRect(u-1,v-1,3,3);
+        if(u%3===0){c.fillRect(u,v-4,1,9);c.fillRect(u-4,v,9,1)}
+      }
+    }
+    c.restore()
+  }
+
+  // 一次描边合并整层雨丝；粒子轨迹取决于时间与序号，不需要逐帧创建粒子对象。
+  function animate(c,fac,r,t,V,s,mode){
+    const W=V.w,H=V.h,k=r.k,east=fac==='star',rain=s.rain,low=FX.low;
+    if(low&&rain<.03)return;
+    c.save();
+    if(mode){c.beginPath();c.rect(r.x,r.y,1881*k,836*k);c.clip()}
+    if(rain>.03){
+      c.strokeStyle='#d5efff';
+      for(let layer=0;layer<(low?1:2);layer++){
+        c.beginPath();c.globalAlpha=rain*(layer?.48:.29);
+        c.lineWidth=layer?1:.72;
+        const n=low?42:layer?48:98;
+        for(let i=0;i<n;i++){
+          const v=layer?1.44:1,y=((t*(353+i%6*31)*v+i*93.1)%(H+23))-13;
+          const wind=east?.097:.229,x=((i*137.71+71*layer+W*2-y*wind)%W);
+          const len=(5+i%6)*v;
+          c.moveTo(x,y);c.lineTo(x-wind*len,y+len);
+        }
+        c.stroke()
+      }
+      if(!low){
+        c.translate(r.x,r.y);c.scale(k,k);c.lineWidth=1.65;c.beginPath();c.globalAlpha=rain*.49;
+        for(let i=0;i<24;i++){
+          const a=t*1.92+i*1.264,step=Math.floor(a),v=a-step;
+          if(v>.74)continue;
+          const x=193+(i*571+step*83)%1530,y=564+(i*233+step*131)%251;
+          c.moveTo(x+2+v*14,y);c.ellipse(x,y,2+v*14,1+v*3,0,0,Math.PI*2)
+        }
+        c.stroke()
+      }
+    }else{
+      // 风稍有转折，钟塔城落金叶，扶桑营落红枫。收在街面人物后层。
+      c.translate(r.x,r.y);c.scale(k,k);
+      for(let i=0;i<9;i++){
+        const a=t*(.073+.009*(i%3))+i*.351,v=a%1;
+        const x=(i*459+Math.floor(a)*179+v*266+45*Math.sin(v*11+i))%1840;
+        const y=-30+v*806+15*Math.sin(v*14+i);
+        c.globalAlpha=Math.sin(v*3.1416)*(.82-.28*s.night);
+        c.fillStyle=east?(i%2?'#dd6a2c':'#ffad49'):(i%2?'#b8a94e':'#edbe66');
+        c.beginPath();c.ellipse(x,y,7+i%4,2.8+1.4*Math.sin(a*34),a*14+i,0,Math.PI*2);c.fill()
+      }
+    }
+    c.restore()
+  }
+  return {sample,grade,animate,bind,set,reset,state}
+})();
 /* 钟塔城与扶桑营。原景保留给原画开关和解码中的首帧。每座城按需解码，不走额外网络请求。
    虚拟坐标是 1881 × 836，场景、火盆、门、镜头和人物脚下的位置都从同一坐标变换取得。 */
 const khCityArt = (() => {
@@ -25150,13 +25740,16 @@ const khCityArt = (() => {
     const [a,b]=seals[fac][what], r=frame(W,H);
     return [r.x+a*r.k,r.y+b*r.k];
   }
-  function still(img,fac,W,H,r,mode,Z){
+  function still(img,fac,W,H,r,mode,Z,sky){
     const {x,y,k}=r,w=aw*k,h=ah*k,ww=Math.round(W*Z),hh=Math.round(H*Z);
-    if(buffer && buffer.img===img && buffer.ww===ww && buffer.hh===hh && buffer.x===x && buffer.y===y && buffer.k===k && buffer.mode===mode)return buffer.cv;
+    const key=sky?.key||0;
+    if(buffer && buffer.img===img && buffer.ww===ww && buffer.hh===hh && buffer.x===x && buffer.y===y && buffer.k===k && buffer.mode===mode && buffer.key===key)return buffer.cv;
     const cv=buffer?.cv||document.createElement('canvas');
-    cv.width=ww;cv.height=hh;
-    const ctx=cv.getContext('2d');ctx.scale(Z,Z);
+    if(cv.width!==ww)cv.width=ww;
+    if(cv.height!==hh)cv.height=hh;
+    const ctx=cv.getContext('2d');ctx.setTransform(Z,0,0,Z,0,0);
     ctx.fillStyle='#120f0e';ctx.fillRect(0,0,W,H);
+    if(mode){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()}
     if(!mode&&y>0){
       // 高屏只延伸檐顶和石板路。钟面、路标、人物所在的中段保持等比，不重复屋顶。
       const a=112,b=706,top=Math.round((y+a*k)*Z)/Z,foot=Math.round((y+b*k)*Z)/Z;
@@ -25164,12 +25757,14 @@ const khCityArt = (() => {
       ctx.drawImage(img,0,a,aw,b-a,x,top,w,foot-top);
       ctx.drawImage(img,0,b,aw,ah-b,x,foot,w,H-foot);
     }else ctx.drawImage(img,x,y,w,h);
+    if(key)khAtmosphere.grade(ctx,img,fac,r,W,H,sky);
+    if(mode)ctx.restore();
     if(!mode){
       const g=ctx.createLinearGradient(0,0,0,H);
       for(const [p,a]of [[0,.82],[.053,.48],[Math.max(.14,(y+15)/H),0],[.71,0],[.84,.18],[.935,.68],[1,.91]])g.addColorStop(clamp(p,0,1),'rgba(18,13,14,'+a+')');
       ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     }
-    buffer={cv,img,ww,hh,x,y,k,mode};
+    buffer={cv,img,ww,hh,x,y,k,mode,key};
     return cv;
   }
   function draw(c,fac,t,hero,V){
@@ -25177,7 +25772,8 @@ const khCityArt = (() => {
     const {w:W,h:H,z}=V,Z=z*PXS, mode=SCREEN==='city'&&tour.on, walk=hero&&!mode;
     const r=walk?khPlaza.view(hero,W,H):frame(W,H,mode);
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=1;c.globalCompositeOperation='source-over';
-    c.drawImage(still(img,fac,W,H,r,mode,Z),0,0);
+    const sky=hero||mode?khAtmosphere.sample(fac):null;
+    c.drawImage(still(img,fac,W,H,r,mode,Z,sky),0,0);
     c.setTransform(Z,0,0,Z,0,0);
     if(!mode && SCREEN==='city'&&!FX.low && GLOW.fire){
       const [fx,fy]=seals[fac].fire;
@@ -25186,10 +25782,12 @@ const khCityArt = (() => {
       c.drawImage(GLOW.fire,r.x+(fx-76)*r.k,r.y+(fy-74)*r.k,152*r.k,148*r.k);
       c.restore();
     }
+    if(sky&&SCREEN==='city')khAtmosphere.animate(c,fac,r,t,V,sky,mode);
     if(walk)khPlaza.draw(c,hero,r,t,V);
     c.setTransform(PXS,0,0,PXS,0,0);return true;
   }
   function leave(){
+    if(tour.on)khAtmosphere.reset();
     tour.drag=null;tour.on=false;
     $('#s-city').classList.toggle('tour',false);
     const btn=$('#khVista');if(btn)btn.textContent='观景';
@@ -25205,6 +25803,7 @@ const khCityArt = (() => {
       tour.on=true;tour.zoom=1;tour.x=.5;tour.y=.46;tour.drag=null;
       sc.classList.toggle('tour',true);toggle.textContent='返回';
       $('#khLens').textContent='拉近';
+      khAtmosphere.reset();
     };
     top.appendChild(toggle);
     if(!sc.dataset.khVista){
@@ -25215,6 +25814,7 @@ const khCityArt = (() => {
         lens.textContent=tour.zoom===1?'拉近':'全景';
       };
       sc.appendChild(lens);sc.dataset.khVista='1';
+      khAtmosphere.bind(sc);
       const pos=e=>{const p=toLog(e);return [p.x/CITY_L.z,p.y/CITY_L.z]};
       sc.addEventListener('pointerdown',e=>{
         if(!tour.on||e.target!==sc||tour.drag)return;
@@ -25297,6 +25897,7 @@ const khPlaza = (() => {
   function portrait(c,a,x,y,size,ride,me,t){
     const walk=me && a.mv>.08, step=walk?1+Math.floor((a.step%TAU)*12/TAU):0;
     const zoom=FX.low?1.25:clamp(PXS*CITY_L.z*(me?1.28:1.07),1.48,2.55);
+    if(me && a.vanity!==CH.vanity){a.vanity=CH.vanity;a.stamps=null}
     if(!a.stamps || a.mounted!==ride || a.zoom!==zoom || a.sign!==a.dir){
       a.stamps=[];a.mounted=ride;a.zoom=zoom;a.sign=a.dir
     }
@@ -29520,7 +30121,16 @@ function drawFlame(c, X, Y, s, t, ph) {
    u 可以是场上的单位（u.gear.eq）、存档里的角色（ch.eq）；电脑队友和对手没有装备，按职业、等级、名字配一身（u.gear.look 是 2 就当他穿得好）。 */
 const BOT_EQ = {};
 function heroEq(u) { if (u.gear && u.gear.eq) return u.gear.eq; if (u.eq) return u.eq; const hint = u.gear ? u.gear.look || 0 : 0, k = u.cls + '|' + (u.name || '') + '|' + (u.lv || 1) + '|' + hint; return BOT_EQ[k] || (BOT_EQ[k] = WEAR.botEq(u.cls, u.lv || 1, u.name, hint)) }
-function heroLook(u) { return CLS[u.cls] ? WEAR.look(u.cls, u.race || 'human', u.fac || 'seal', heroEq(u)) : mkLook(u.cls, u.race || 'human', u.fac || 'seal', u.gear ? u.gear.look || 0 : 0) }
+function heroLook(u) {
+  if(!CLS[u.cls])return mkLook(u.cls,u.race||'human',u.fac||'seal',u.gear?.look||0);
+  const eq=heroEq(u);
+  // 存档角色也有社交记录 soc。只有队员的 soc 为数字编号，不能把玩家当成故交。
+  if(u.kind==='bot'||(!u.kind && Number.isInteger(u.soc))){
+    const L=WEAR.look(u.cls,u.race||'human',u.fac||'seal',eq);
+    return KH_FUSION.companion(L,u.name)
+  }
+  return khVanityHero(u,eq)
+}
 // 首领失力、触地、回弹三段。只有收到倒下事件才扬尘，读档或换房不会重播。
 function khFall(u, r, dt) {
   if (u.alive) { r.dead = 0; r.fall = false; return 0 }
@@ -37250,8 +37860,8 @@ function drawHud(c, G) {
 const RF_W = 65, RF_H = 19, RF_BUST = new Map();
 function raidFrameLayout() { HUD.frames = []; for (let i = 0; i < 10; i++) HUD.frames.push({ x: SAFE.l + 6 + Math.floor(i / 5) * (RF_W + 4), y: 8 + (i % 5) * (RF_H + 4), w: RF_W, h: RF_H }) }
 function raidBust(u) {      // 头像烤成小图存着（按长相），每帧只贴图
-  const L = heroLook(u), k = u.cls + '|' + u.race + '|' + u.fac + '|' + u.name + '|' + u.lv; let cv = RF_BUST.get(k);
-  if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 44; try { paintLook(cv, L, true) } catch (er) { } RF_BUST.set(k, cv); if (RF_BUST.size > 40) RF_BUST.delete(RF_BUST.keys().next().value) } return cv;
+  const L=heroLook(u);let cv=RF_BUST.get(L);
+  if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 44; try { paintLook(cv, L, true) } catch (er) { } RF_BUST.set(L, cv); if (RF_BUST.size > 40) RF_BUST.delete(RF_BUST.keys().next().value) } return cv;
 }
 function drawRaidFrames(c, G) {
   const P = G.player, B = G.boss, R = G.r3 || {}, t = NOW;
@@ -37668,7 +38278,7 @@ function paintIcons(root) {
   for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }
   for (const cv of root.querySelectorAll('canvas[data-mob]')) paintMob(cv, cv.dataset.mob);
   /* data-look="职业|种族|阵营" 后面可以再跟一段：|me 是玩家自己（按身上的装备画）；|b等级:名字 是电脑队友（按等级配的那一身，跟场上一个样） */
-  for (const cv of root.querySelectorAll('canvas[data-look]')) { const [k, r, f, w] = cv.dataset.look.split('|'), L = w === 'me' && CH ? heroLook(CH) : w && w[0] === 'b' ? heroLook({ cls: k, race: r, fac: f, lv: parseInt(w.slice(1)) || 1, name: w.slice(w.indexOf(':') + 1) }) : w?.startsWith('n:') ? mkLook(k,r,f,0,w.slice(2)) : mkLook(k,r,f); paintLook(cv, L, cv.dataset.bust === '1', undefined, cv.dataset.glow === '1') }
+  for (const cv of root.querySelectorAll('canvas[data-look]')) { const [k, r, f, w] = cv.dataset.look.split('|'), L = w === 'me' && CH ? heroLook(CH) : w && w[0] === 'b' ? heroLook({ kind: 'bot', cls: k, race: r, fac: f, lv: parseInt(w.slice(1)) || 1, name: w.slice(w.indexOf(':') + 1) }) : w?.startsWith('n:') ? mkLook(k,r,f,0,w.slice(2)) : mkLook(k,r,f); paintLook(cv, L, cv.dataset.bust === '1', undefined, cv.dataset.glow === '1') }
   /* data-wear="装备 id"：玩家换上这一件的样子（掉落牌上用） */
   for (const cv of root.querySelectorAll('canvas[data-wear]')) { const it = ITEM[cv.dataset.wear]; if (!it || !CH) continue; const eq = Object.assign({}, CH.eq); eq[it.slot] = it.id; const L = WEAR.look(CH.cls, CH.race, CH.fac, eq); paintLook(cv,L,it.slot==='head') }
   for (const cv of root.querySelectorAll('canvas[data-city]')) paintCityThumb(cv, cv.dataset.city);
@@ -38018,6 +38628,11 @@ function cityCss() {
 #s-city.vista.lay{touch-action:none;overflow:hidden;--way:calc(var(--sr,0px) + 14px)}
 #s-city.vista:not(.tour) #ctop{background:none;pointer-events:none}
 #s-city.vista #khVista{pointer-events:auto}
+#s-city #khSky{display:none}
+#s-city.vista.tour #khSky{display:flex;position:absolute;left:calc(var(--sl,0px) + 14px);top:6.5px;z-index:2;gap:4px}
+#s-city.vista.tour #khSky button{height:30px;min-width:51px;padding:1px 9px;color:#ffefce;border:1px solid var(--edge);border-radius:3px;background:linear-gradient(var(--lacquer),var(--deep));box-shadow:0 2px 5px #05061370;font:600 12px var(--serif);font-variant-numeric:tabular-nums;white-space:nowrap}
+#s-city.vista.tour #khSky button:disabled{color:#b8b8ae;border-color:#bca67b77}
+#s-city.vista.tour #khHour::after,#s-city.vista.tour #khWeather::after{content:'↻';color:#e9c37d;margin-left:4px}
 #s-city.vista:not(.tour) #cbar{pointer-events:none;gap:3px;padding-bottom:8px}
 #s-city.vista:not(.tour) #cbar .btn{background:none;border:0;box-shadow:none;pointer-events:auto;flex:0 1 49px;height:45px;font-size:11.5px;line-height:1.15;padding:0;white-space:nowrap;gap:2px;letter-spacing:.6px;color:#fff3d6;text-shadow:0 1px 2px #04040a,0 0 4px #000}
 #s-city.vista:not(.tour) #cbar .btn canvas{filter:drop-shadow(0 2px 2px #040309)}
@@ -39278,9 +39893,9 @@ function drawEmblem(c, x, y, r, e, col, lv) {
 function socShade(hex, k) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * (1 + k)))); return 'rgb(' + f(n >> 16) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')' }
 function paintEmbs(root) { for (const cv of root.querySelectorAll('canvas[data-emb]')) { const [e, col, lv] = cv.dataset.emb.split('|').map(Number), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); drawEmblem(g, cv.width / 2, cv.height / 2, Math.min(cv.width, cv.height) * .42, e, EMB_COL[col] || EMB_COL[0], lv || 1) } }
 /* ================= 头像：模拟玩家按他的职业、种族、等级、名字配一身（跟副本里补位时一个样），画一次存着 ================= */
-function socLook(p, lv) { return heroLook({ cls: p.c, race: p.r, fac: p.f, lv: lv || 1, name: p.n }) }
+function socLook(p, lv) { return heroLook({ kind: 'bot', cls: p.c, race: p.r, fac: p.f, lv: lv || 1, name: p.n }) }
 function socFace(s, lv) {
-  const W = SAVE.soc, p = s >= 0 && W ? W.P[s] : null, key = s < 0 ? 'me|' + (CH ? CH.cls + CH.race + JSON.stringify(CH.eq) : '') : s + '|' + Math.floor((lv || 1) / 2);
+  const W = SAVE.soc, p = s >= 0 && W ? W.P[s] : null, key = s < 0 ? 'me|' + (CH ? CH.cls + CH.race + CH.fac + JSON.stringify([CH.eq,CH.vanity]) : '') : s + '|' + (p?.n||'') + '|' + Math.floor((lv || 1) / 2);
   if (SOCU.face[key]) return SOCU.face[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 48;
   if (s === -1 && CH) paintLook(cv, heroLook(CH), true); else if (p) paintLook(cv, socLook(p, lv), true);
   const n = Object.keys(SOCU.face); if (n.length > 400) SOCU.face = {}; return SOCU.face[key] = cv;
@@ -39626,7 +40241,7 @@ function cityFolk(c, fac, t) {
 }
 /* 走动的人画成小图存着（站着一张、走路八张，走路的按需要才画），每帧只贴图：五六个人每帧现画太慢 */
 function socFolkSpr(p, lv, kmax) {
-  const C = SOCU.spr || (SOCU.spr = {}), key = p.i + '|' + Math.floor(lv / 2) + '|' + kmax.toFixed(2) + '|' + PXS; if (C[key]) { C[key].used = NOW; return C[key] }
+  const C = SOCU.spr || (SOCU.spr = {}), key = p.i + '|' + p.n + '|' + Math.floor(lv / 2) + '|' + kmax.toFixed(2) + '|' + PXS; if (C[key]) { C[key].used = NOW; return C[key] }
   const ks = Object.keys(C); if (ks.length > 9) { ks.sort((a, b) => C[a].used - C[b].used); delete C[ks[0]] }
   const L = socLook(p, lv), s = kmax * FIG_K, hh = (FIG.height(L.B) + FIG.top(L)) * s, w = Math.ceil((L.race==='kuafu'?84:70) * s), h = Math.ceil(hh + 12 * s);
   const S = C[key] = { L, s, w, h, bx: w / 2, by: h - 5 * s, hh, px: Math.min(PXS, 2), frames: [], used: NOW }; socFolkBake(S, 0); return S;
@@ -40551,6 +41166,15 @@ function khCheckImport(save){
     if(ch.khFinds!==undefined){
       need(obj(ch.khFinds),'收藏记录损坏');
       for(const [id,row] of Object.entries(ch.khFinds))need(khCatalogItem(id)&&obj(row),'收藏物品异常');
+    }
+    if(ch.vanity!==undefined){
+      const raw=ch.vanity;
+      need(obj(raw)&&Object.keys(raw).length<=KH_VANITY_SLOTS.length,'幻化记录异常');
+      const clean=khVanityClean(ch,raw);
+      for(const [slot,row] of Object.entries(raw)){
+        need(KH_VANITY_SLOTS.includes(slot)&&obj(row)&&clean?.[slot],'幻化部位异常');
+        need(Object.keys(row).every(k=>k==='id'||k==='dye')&&row.id===clean[slot].id&&row.dye===clean[slot].dye,'幻化来源或染色异常');
+      }
     }
     if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
@@ -41952,7 +42576,7 @@ const MEET = (() => {
       let f=q.faces.get(key);
       if(!f){
         f=document.createElement('canvas');f.width=cv.width;f.height=cv.height;
-        paintLook(f,WEAR.look(m.c,m.r,CH.fac,m.eq),f.height===f.width,undefined,true);
+        paintLook(f,KH_FUSION.companion(WEAR.look(m.c,m.r,CH.fac,m.eq),m.n),f.height===f.width,undefined,true);
         if(q.faces.size>=64)q.faces.delete(q.faces.keys().next().value);
         q.faces.set(key,f);
       }
@@ -42799,7 +43423,7 @@ function khGuildCard(el,p,lv){
   const kit=khGuildKit(p,lv), pc=el.querySelector('.pc');
   if(!kit||!pc)return;
   const hero=pc.querySelector('canvas[data-look]');
-  if(hero)paintLook(hero,WEAR.look(p.c,p.r,p.f,kit.eq),false);
+  if(hero)paintLook(hero,KH_FUSION.companion(WEAR.look(p.c,p.r,p.f,kit.eq),p.n),false);
   const b=document.createElement('button');b.className='btn sm';b.textContent='查看装备 · '+khGuildIl(kit.eq);
   b.style.cssText='margin-top:9px;min-height:32px';pc.lastElementChild.appendChild(b);
   b.onclick=()=>{
@@ -44382,7 +45006,7 @@ function khFitCharPage(st) {
   const slot=ITEM_SEL?.startsWith('e:')?ITEM_SEL.slice(2):'',it=ITEM[CH.eq[slot]],lock=khGearLocked(CH);
   let page='<div class="khFTop"><div class="khFDoll">'+
     '<div class="khFRack">'+KH_FIT_LEFT.map(khFitTile).join('')+'</div>'+
-    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+RACE[CH.race].n+clsN(CH.cls,CH.fac)+'</span></div></div>'+
+    '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><button data-khf="vanity" class="khVanityGate">幻化</button><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+RACE[CH.race].n+clsN(CH.cls,CH.fac)+'</span></div></div>'+
     '<div class="khFRack">'+KH_FIT_RIGHT.map(khFitTile).join('')+'</div></div>';
   if(it){
     const full=CH.bag.length>=BAG_MAX;
@@ -44572,6 +45196,7 @@ function khFitBind(B,scope=B){
     };
     switch(command){
       case 'fits':khFitChooser();break;
+      case 'vanity':khVanityPage(khFitBack);break;
       case 'book':khCollectionPage(khFitBack);break;
       case 'legend':khLegendBook(khFitBack);break;
       case 'mount':khMountPage(khFitBack);break;
@@ -44635,6 +45260,207 @@ function khFitPortrait(cv,look){
   ctx.drawImage(img,x,y,w,h,(cv.width-w*s)*.5,(cv.height-h*s)*.53,w*s,h*s)
 }
 
+/* 幻化间。预览只修改局部草稿，应用时才将外观与旧角色的补录一起落盘。 */
+function khVanityPage(back=khFitBack){
+  const ch=CH,slots=KH_VANITY_SLOTS,eq=ch.eq,initial=khVanityClean(ch)||{};
+  let draft={...initial},slot=eq.chest?'chest':slots.find(s=>eq[s])||'chest';
+  let base=false,options=[],page=0;
+  const differs=s=>draft[s]?.id!==initial[s]?.id||draft[s]?.dye!==initial[s]?.dye;
+  const idOf=s=>draft[s]?.id||eq[s];
+  const paints=Object.keys(KH_DYES);
+  const shell='<section class="khV">'+
+    '<div class="khVStage">'+
+      '<div class="khVCompare"><button data-khv="base">原装</button><button data-khv="preview">试穿</button></div>'+
+      '<div class="khVModel"><canvas width="520" height="520" aria-label="幻化全身预览"></canvas></div>'+
+      '<div class="khVLabel" aria-live="polite"></div>'+
+    '</div>'+
+    '<div class="khVTools">'+
+      '<header><strong>幻化</strong><span>只改外观，属性不变</span><button class="khVLink" data-khv="reset">全部还原</button></header>'+
+      '<div class="khVParts"></div>'+
+      '<div class="khVCloset"></div>'+
+      '<div class="khVPaint"></div>'+
+      '<footer><span role="status"></span><button class="btn" data-khv="cancel">取消</button><button class="big" data-khv="apply">应用</button></footer>'+
+    '</div></section>';
+  popup('',shell,[]);
+  const root=$('#pbody .khV'),get=q=>root.querySelector(q),cv=get('.khVModel canvas');
+  function select(s){
+    slot=s;
+    options=eq[s]?khVanityOptions(ch,s):[];
+    const worn=options.findIndex(it=>it.id===eq[s]);
+    if(worn>0)options.unshift(options.splice(worn,1)[0]);
+    page=Math.max(0,Math.floor(options.findIndex(it=>it.id===idOf(s))/4));
+  }
+  function preview(){
+    get('[data-khv="base"]').setAttribute('aria-pressed',base);
+    get('[data-khv="preview"]').setAttribute('aria-pressed',!base);
+    khFitPortrait(cv,khVanityLook(ch,base?{}:draft));
+    const label=get('.khVLabel');
+    const item=eq[slot]&&ITEM[base?eq[slot]:idOf(slot)];
+    const tone=!base&&khVanityDyeable(ch,slot,draft)&&draft[slot]?.dye;
+    label.innerHTML='<b>'+esc(item?.n||SLOT_N[slot]+' · 空位')+'</b><small>'+
+      (base?'实穿原貌':item?(tone?KH_DYES[tone].n:'原色')+' · '+SLOT_N[slot]:'未装备')+'</small>';
+  }
+  function parts(){
+    const box=get('.khVParts');
+    box.innerHTML=slots.map(s=>{
+      const id=idOf(s),d=draft[s];
+      return '<button data-khvslot="'+s+'" aria-pressed="'+(s===slot)+'">'+
+        (eq[s]?cvs('data-it="'+esc(id)+'"',24):'<i>－</i>')+SLOT_N[s]+
+        (d?'<u style="--vink:'+(KH_DYES[d.dye]?.c||'#edc678')+'"></u>':'')+'</button>'
+    }).join('');
+    paintIcons(box);
+  }
+  function closet(){
+    const box=get('.khVCloset'),n=options.length,last=Math.max(0,Math.ceil(n/4)-1);
+    const nav=last?'<button data-khv="prev" aria-label="上一页"'+(!page?' disabled':'')+'>‹</button>'+
+      (page+1)+' / '+(last+1)+'<button data-khv="next" aria-label="下一页"'+(page>=last?' disabled':'')+'>›</button>':'';
+    const rows=options.slice(page*4,page*4+4).map(it=>
+      '<button data-khvid="'+esc(it.id)+'" aria-pressed="'+(it.id===idOf(slot))+'" title="'+esc(it.n)+'">'+
+      cvs('data-it="'+esc(it.id)+'"',30)+'<b class="q'+it.q+'">'+esc(it.n)+'</b>'+(it.id===eq[slot]?'<small>实穿</small>':'')+'</button>'
+    ).join('');
+    box.innerHTML='<div class="khVRow"><b>'+SLOT_N[slot]+'外观</b><span>已收集 '+n+'</span>'+nav+
+      '<button class="khVLink" data-khv="clear"'+(draft[slot]?'':' disabled')+'>还原此处</button></div>'+
+      (n?'<div class="khVItems">'+rows+(n===1?'<span>收集同部位装备解锁新外观</span>':'')+'</div>':
+      '<div class="khVEmpty">'+(draft[slot]?'已保留搭配，装备后生效':'先穿上'+SLOT_N[slot]+'，再来挑选外观')+'</div>');
+    paintIcons(box);
+  }
+  function paint(){
+    const dye=draft[slot]?.dye||'',can=khVanityDyeable(ch,slot,draft);
+    get('.khVPaint').innerHTML='<div class="khVRow"><b>染色</b><span>'+
+      (can?KH_DYES[dye]?.n||'原色':eq[slot]?'这件装备保留专属配色':'空位不可染色')+'</span></div>'+
+      '<div class="khVColors">'+['',...paints].map(key=>{
+        const d=KH_DYES[key],name=d?.n||'原色';
+        return '<button data-khvdye="'+key+'" title="'+name+'" aria-label="'+name+'" aria-pressed="'+(can&&dye===key)+'"'+
+          (can?'':' disabled')+'><i style="--vink:'+(d?.c||'transparent')+'"></i></button>';
+      }).join('')+'</div>';
+  }
+  function update(repaint=true){
+    const n=slots.filter(differs).length;
+    get('[data-khv="apply"]').disabled=!n;
+    get('[data-khv="reset"]').disabled=!slots.some(s=>draft[s]);
+    get('footer span').textContent=n?'已改 '+n+' 个部位':'选择部位试穿';
+    if(repaint){parts();closet()}
+    else{
+      // 连续试色只替换色点与人像，保留部位图标和外观分页。
+      const tab=get('[data-khvslot="'+slot+'"]'),dot=tab.querySelector('u');
+      if(dot)dot.remove();
+      if(draft[slot])tab.insertAdjacentHTML('beforeend','<u style="--vink:'+(KH_DYES[draft[slot].dye]?.c||'#edc678')+'"></u>');
+      get('[data-khv="clear"]').disabled=!draft[slot];
+    }
+    paint();preview();
+  }
+  function apply(){
+    if(CH!==ch||!slots.some(differs))return;
+    const before=ch.vanity,finds=ch.khFinds;
+    if(!khVanityApply(ch,draft)){
+      get('footer span').textContent='外观已失效，请重选';sfx('fail');return
+    }
+    if(!saveGame()){
+      if(before)ch.vanity=before;else delete ch.vanity;
+      if(finds)ch.khFinds=finds;else delete ch.khFinds;
+      get('footer span').textContent='保存失败，请重试';sfx('fail');return
+    }
+    if(G)syncHero();
+    sfx('loot');back();
+  }
+  root.onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b||b.disabled||CH!==ch)return;
+    const {khv:act,khvslot:s,khvid:id,khvdye:dye}=b.dataset;
+    sfx('click');
+    if(act==='cancel')return back();
+    if(act==='apply')return apply();
+    if(act==='base'||act==='preview'){base=act==='base';preview();return}
+    if(act==='prev'||act==='next'){page+=act==='next'?1:-1;closet();return}
+    base=false;
+    if(s)select(s);
+    else if(act==='reset'||act==='clear'){
+      if(act==='reset')draft={};else delete draft[slot];
+      select(slot);
+    }else if(id||dye!==undefined){
+      const part={...draft[slot]};
+      if(id){
+        if(!options.some(it=>it.id===id))return;
+        if(id===eq[slot])delete part.id;else part.id=id;
+      }else if(dye)part.dye=dye;else delete part.dye;
+      draft[slot]=part;
+      if(part.dye&&!khVanityDyeable(ch,slot,draft))delete part.dye;
+      if(!part.id&&!part.dye)delete draft[slot];
+    }
+    update(dye===undefined);
+  };
+  select(slot);update();
+}
+
+if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
+.khVanityGate{position:absolute;top:4px;left:5px;height:30px;padding:0 10px;color:#ffe4ad;border:1px solid #ac874e;border-radius:3px;font:700 13px var(--serif);letter-spacing:1px;background:linear-gradient(#69422c,#372119);box-shadow:inset 0 1px #ffde9329,0 2px 4px #0004}
+.khVanityGate:before{content:'✦';color:#ffcc79;margin-right:4px}
+.khFPortrait #mport{top:9%;height:75%}
+#s-pop .pop:has(.khV){height:calc(100% - 16px);width:100%;max-width:804px;max-height:426px;padding:9px;border-color:#88704f}
+#s-pop #pbody:has(.khV){height:100%;overflow:hidden}
+#s-pop #pbody:has(.khV)+#pbtns{display:none}
+.khV{display:grid;grid-template-columns:39fr 61fr;gap:13px;height:100%;font-size:12px;color:#dccfb4;line-height:1.3}
+.khV *{min-width:0;min-height:0}
+.khV button{touch-action:manipulation;white-space:nowrap}
+.khV button:disabled{opacity:.42}
+.khV button:enabled:active,.khVanityGate:active{filter:brightness(1.35)}
+.khVStage{position:relative;isolation:isolate;display:grid;grid-template-rows:40px 1fr 49px;overflow:hidden;border-radius:4px;border:1px solid #8c704a;background:radial-gradient(ellipse at 50% 44%,#867055 0,#514235 34%,#31251d 60%,#15120f 90%);box-shadow:inset 0 0 0 3px #191410,inset 0 0 0 4px #d5a55754}
+.khVStage:before{content:'';position:absolute;z-index:-1;inset:4px;background:linear-gradient(147deg,transparent 20%,#fffad50c 27%,transparent 38%),linear-gradient(32deg,transparent 42%,#fff9dd08 60%,transparent 76%)}
+.khVCompare,.khVLabel{justify-self:center;align-self:end;text-align:center}
+.khVCompare{display:flex;gap:2px;padding:2px;border:1px solid #927449;background:#1a1511;border-radius:4px;margin-top:3px}
+.khVCompare button{width:68px;height:26px;color:#cbbba1;border-radius:2px;font:600 13px var(--serif)}
+.khVCompare button[aria-pressed=true]{background:linear-gradient(#92613a,#60432c);color:#fff1cd;box-shadow:inset 0 0 0 1px #bc9458}
+.khVModel{position:relative;display:grid;place-items:center}
+.khVModel:before,.khVModel:after{content:'';position:absolute;z-index:-1;width:74%;aspect-ratio:1;border:1px solid #dfb36f66;border-radius:50%;box-shadow:0 0 0 5px #41342944,0 0 0 6px #ecc37940}
+.khVModel:after{width:52%;transform:rotate(45deg);border-radius:0;box-shadow:none;border-color:#e8c88e4a}
+.khVModel canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.khVLabel{width:93%;align-self:start}
+.khVLabel b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font:700 16px var(--serif);color:#ffdda2}
+.khVLabel small{display:block;color:#cbba98;margin-top:2px;font-size:12px}
+.khVTools{display:grid;grid-template-rows:32px 21% minmax(0,1fr) 18% 12%;gap:4px}
+.khV header,.khV footer,.khVRow{display:flex;align-items:center;gap:9px}
+.khV header strong{font:700 21px var(--serif);letter-spacing:3px;color:#f7dca7}
+.khV header span,.khV footer span,.khVRow span,.khVItems span,.khVEmpty{color:#bdae95}
+.khVLink,.khV footer .btn{margin-left:auto}
+.khVLink{color:#efcb87;font-size:12px;padding:0 7px;height:100%}
+.khVParts,.khVItems,.khVColors{display:grid;gap:4px}
+.khVParts{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.khVParts button,.khVItems button,.khVRow button:not(.khVLink){display:flex;gap:6px;align-items:center;justify-content:center;border:1px solid #584832;border-radius:3px;color:#ddceb6;background:linear-gradient(115deg,#2e2722,#191612)}
+.khVParts button{position:relative;font:600 13px var(--serif)}
+.khVParts button i{width:24px;opacity:.5}
+.khVParts button u{position:absolute;right:3px;top:3px;width:8px;height:8px;border:1px solid #fff4d788;background:var(--vink);border-radius:50%}
+.khVParts button[aria-pressed=true],.khVItems button[aria-pressed=true]{background:linear-gradient(120deg,#684629,#3d2d1e);color:#ffe4ae;border-color:#dbab63;box-shadow:inset 0 1px 0 #f3d18d33}
+.khVCloset,.khVPaint{display:grid;border-top:1px solid #584633;grid-template-rows:30px 1fr}
+.khVRow b{font:700 14px var(--serif);color:#ecd4a2}
+.khVRow button:not(.khVLink){height:26px;width:34px;font:20px/1 sans-serif}
+.khVItems{grid-template-columns:repeat(2,1fr);grid-template-rows:1fr 1fr}
+.khVItems button{padding:0 6px;justify-content:start}
+.khVItems button b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 13px var(--serif)}
+.khVItems button small{margin-left:auto;flex-shrink:0;color:#ecd6ab}
+.khVItems span,.khVEmpty{align-self:center;text-align:center}
+.khVItems .q0{color:#e0d6c1}.khVItems .q2{color:#8fbeff}.khVItems .q3{color:#deabff}
+.khVPaint{grid-template-rows:23px 1fr}
+.khVColors{grid-template-columns:repeat(9,1fr)}
+.khVColors button{display:grid;place-items:center;position:relative}
+.khVColors i{display:block;width:30px;aspect-ratio:1;border-radius:50%;border:2px solid #1a1410;box-shadow:0 0 0 1px #77634c,inset 0 2px 2px #ffffff4d,inset 0 -4px 4px #0005;background:var(--vink)}
+.khVColors [data-khvdye=""] i{background:linear-gradient(135deg,#d2c9b1 46%,#a43d2a 47% 54%,#d2c9b1 55%)}
+.khVColors [aria-pressed=true] i{box-shadow:0 0 0 2px #ffd583,inset 0 2px 3px #fff6}
+.khVColors [aria-pressed=true]:after{content:'✓';position:absolute;font:bold 16px sans-serif;color:#fff;text-shadow:0 1px 2px #000,1px 0 2px #000}
+.khV footer{border-top:1px solid #584633;padding-top:4px}
+.khV footer button{min-width:82px;height:100%;padding:0 16px;font-size:15px}
+.khV footer .big{min-width:108px}
+@media(max-width:670px),(max-height:350px){
+ .khV{gap:8px;grid-template-columns:35fr 65fr}
+ .khVTools{gap:3px;grid-template-rows:29px 21% minmax(0,1fr) 17% 12%}
+ .khVColors i{width:24px}
+ .khVPaint{grid-template-rows:21px 1fr}
+ .khVParts button,.khVItems button{gap:3px;font-size:12px}
+ .khVItems button b{font-size:12px}
+ .khVItems button canvas,.khVParts button canvas{width:22px!important;height:22px!important}
+ .khV footer button{min-width:66px;padding:0 10px}
+ .khV footer .big{min-width:90px}
+}
+</style>`);
 /* 山海志 · 首领、藏品、心愿和首获记录共用同一份索引。只在打开时建立，退出弹窗即可释放。
    背包、开荒册和副本选关都可传入返回回调，原先的战斗暂停状态由调用方保存。 */
 function khLegendBook(back) {
@@ -47376,7 +48202,21 @@ function khBondsOpen(i=null, tab='', back=null) {
     return '<button class="kb-row" aria-pressed="'+(o.key===selected)+'" data-kb="'+run(()=>pick(o))+'">'+
       (p?face(p,31):glyph('quest',31))+'<span><span class="kb-tag"><b>'+esc(title)+'</b>'+mark+'</span><small>'+esc(desc)+'</small></span></button>';
   }
+  function album(p){
+    const book=el.firstElementChild;
+    if(!book||el.khCloseAlbum)return;
+    const close=()=>{
+      el.querySelector('.ka-book')?.remove();
+      book.style.display='';
+      delete el.khCloseAlbum
+    };
+    el.khCloseAlbum=close;
+    book.style.display='none';
+    khAlbumPage(el,ch,W,p,close);
+  }
   function jump(id,tab){
+    el.khCloseAlbum?.();
+    if(tab==='album'){if(!view)jump(id,'people');album(actor(id));return}
     view=tab;selected='';
     if(view==='people'&&actor(id))selected=String(id);
     if(view==='mail'){
@@ -47399,6 +48239,7 @@ function khBondsOpen(i=null, tab='', back=null) {
     const title='<header><strong>故交录</strong>'+tabs.map(([k,label,icon])=>
       '<button class="tab'+(k===view?' on':'')+'" aria-pressed="'+(k===view)+'" data-kb="'+run(()=>jump(null,k))+'">'+glyph(icon,18)+label+
       (k==='mail'&&unread?'<em>'+unread+'</em>':'')+'</button>').join('')+
+      '<button class="tab" data-kb-album data-kb="'+run(()=>album(null))+'">相册</button>'+
       '<button class="kb-back" data-kb="'+run(exit)+'">返回</button></header>';
     const list=items.slice(page*pageSize,page*pageSize+pageSize).map(row).join('');
     el.innerHTML='<div class="pop wide">'+title+'<div class="kb-split">'+
@@ -47448,7 +48289,7 @@ function khBondsOpen(i=null, tab='', back=null) {
         const stats=[['相识',Math.max(1,1+socDayN(now)-socDayN(r.t))+' 天'],['组队',r.teams],['击杀',r.wins],['团灭',r.wipes],['首杀',r.first],['赠礼',r.gifts]];
         html+='<div class="kb-stats">'+stats.map(([k,v])=>'<span>'+k+'<b>'+esc(v??0)+'</b></span>').join('')+'</div>';
       }
-      html+='<h3>共同经历</h3>'+(r?.mem?.length?'<ol>'+r.mem.map(e=>'<li><time>'+clock(e.t)+'</time><span>'+esc(e.x)+'</span></li>').join('')+'</ol>':note('还没有共同经历。打个招呼，或下次一起进本吧。'));
+      html+='<h3>共同经历<button class="kb-link ka-link" data-kb-album="'+p.i+'" data-kb="'+run(()=>album(p))+'">双人相册 ›</button></h3>'+(r?.mem?.length?'<ol>'+r.mem.map(e=>'<li><time>'+clock(e.t)+'</time><span>'+esc(e.x)+'</span></li>').join('')+'</ol>':note('还没有共同经历。打个招呼，或下次一起进本吧。'));
       links=button('查看资料',()=>socCard(p.i));
       if((khRel(ch)?.mail||[]).some(m=>m.i===p.i))links+=button('看信',()=>jump(p.i,'mail'));
       links+=buttons(j?.actions,(key,done)=>khJourneyAct(p,key,done));
@@ -47499,8 +48340,177 @@ if(typeof window!=='undefined')window.addEventListener('keydown',e=>{
   const card=$('#soc-card.on');
   if($('#kh-invite'))$('#kh-invite').remove();
   else if(card)card.classList.remove('on');
+  else if($('#s-bonds')?.khCloseAlbum)$('#s-bonds').khCloseAlbum();
   else $('#s-bonds')?.khExit();
 },true);
+// 只读画册。旧事取自角色的共同经历，人物按当前装束重绘。仅当玩家翻页时绘制一幅。
+function khAlbumPage(host,ch,W,target,close){
+  const kinds={
+    meet:['初识',1],team:['初次同行',2],first:['并肩首杀',2],win:['携手得胜',2],wipe:['共渡难关',2],
+    met:['如约而至',2],promise:['相约同行',3],cancel:['行程有变',3],stage:['交情渐深',3],
+    gift:['一份心意',3],yield:['相让',3],guild:['同入公会',3],home:['归来',3],
+    mentor:['传习',4],graduate:['出师',4],kick:['离队',2]
+  };
+  const names=['全部','初识','并肩','交情','师徒'], entries=[];
+  for(const r of Object.values(khRel(ch)?.people||{})){
+    const p=W.P[r.i];
+    if(!p||p.f!==ch.fac||p.i!==r.i)continue;
+    for(const e of r.mem||[]){
+      if(!e.x)continue;
+      const [title,group]=Object.hasOwn(kinds,e.k)?kinds[e.k]:['旧事',3];
+      entries.push({r,p,e,title,group})
+    }
+    // 早期只有计数的记录显示总数，不推测发生的日期、地点和战果。
+    if(!r.mem?.length&&r.teams>0)entries.push({r,p,e:{x:'你们一共组队 '+r.teams+' 次。'},title:'一路同行',group:2})
+  }
+  entries.sort((a,b)=>(b.e.t||0)-(a.e.t||0));
+  const book=document.createElement('div');
+  book.className='pop wide ka-book';host.appendChild(book);
+  let group=0,page=0,person=target,rows=[],start=null;
+  const valid=()=>CH===ch&&SAVE.soc===W&&book.isConnected&&SCREEN==='bonds';
+  function render(){
+    const pool=person?entries.filter(o=>o.p===person):entries;
+    rows=group?pool.filter(o=>o.group===group):pool;
+    page=Math.min(Math.max(0,page),Math.max(0,rows.length-1));
+    const entry=rows[page],counts=[pool.length,0,0,0,0];
+    for(const o of pool)counts[o.group]++;
+    const tabs=names.map((name,i)=>'<button class="tab'+(group===i?' on':'')+'" data-ka="filter" data-group="'+i+'" aria-pressed="'+(group===i)+'"'+(counts[i]?'':' disabled')+'>'+name+'</button>').join('');
+    const top='<header><strong>共同回忆</strong>'+tabs+'<button class="kb-back" data-ka="back">返回</button></header>';
+    const button=(k,label,off=false)=>'<button class="btn" data-ka="'+k+'"'+(off?' disabled':'')+'>'+label+'</button>';
+    let text='',foot='';
+    if(entry){
+      const {p,r,e,title}=entry,d=new Date(e.t);
+      const date=e.t?d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日':'同行纪要';
+      const stats=[['组队',r.teams],['击杀',r.wins],['首杀',r.first],['赠礼',r.gifts]].filter(x=>x[1]>0).slice(0,3);
+      text='<div class="ka-date"><time>'+date+'</time><b>如今 · '+esc(khRelProfile(p,ch).stage)+'</b></div>'+
+        '<h4>'+title+'</h4><p>'+esc(e.x)+'</p>'+
+        (stats.length?'<div class="ka-stats">至今　'+stats.map(([k,n])=>k+' '+n+' 次').join('　')+'</div>':'');
+      foot=button('scope',person?'全部故交':'只看此人')+
+        '<div>'+button('prev','‹ 上一页',page===0)+'<span>'+(page+1)+' / '+rows.length+'</span>'+button('next','下一页 ›',page===rows.length-1)+'</div>';
+    }else{
+      text='<h4>留一页给初遇</h4><p>'+(person?'还没有和 '+esc(person.n)+' 的共同记录。':'这里还没有合影。')+'下次一起进副本，初识和并肩作战的经历会记在这里。</p>';
+      foot=person?button('scope','全部故交'):button('back','回到故交录')
+    }
+    const partner=entry?.p||person;
+    book.innerHTML=top+'<div class="ka-spread"><div class="ka-frame"><canvas width="840" height="560" aria-hidden="true"></canvas>'+
+      (entry?'<div><span>'+esc(ch.name)+'</span><span>'+esc(partner.n)+'</span></div>':'')+
+      '</div><div class="ka-story scroll" aria-live="polite">'+text+'</div></div>'+
+      '<footer>'+foot+'</footer>';
+    khAlbumScene(book.querySelector('canvas'),ch,W,entry);
+  }
+  function turn(n){
+    if(page+n<0||page+n>=rows.length)return;
+    page+=n;render()
+  }
+  book.onclick=e=>{
+    if(!valid())return;
+    const b=e.target.closest('[data-ka]');
+    if(!b||b.disabled)return;
+    sfx('click');
+    switch(b.dataset.ka){
+      case 'back':close();return;
+      case 'prev':turn(-1);return;
+      case 'next':turn(1);return;
+      case 'filter':group=+b.dataset.group;page=0;break;
+      case 'scope':{
+        const current=rows[page];
+        person=person?null:current.p;
+        const pool=entries.filter(o=>(!person||person===o.p)&&(!group||o.group===group));
+        page=Math.max(0,pool.indexOf(current));break
+      }
+    }
+    render()
+  };
+  book.onpointerdown=e=>{start=e.target.closest('.ka-frame')?{x:e.clientX,y:e.clientY,id:e.pointerId}:null};
+  book.onpointercancel=()=>{start=null};
+  book.onpointerup=e=>{
+    if(!valid()||!start||start.id!==e.pointerId)return;
+    const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
+    const d=ROT?dy:dx;
+    if(Math.abs(d)>32&&Math.abs(d)>Math.abs(ROT?dx:dy)*1.4)turn(d<0?1:-1)
+  };
+  render()
+}
+
+// 山峦、松影与灯火是画册的装饰，文字保留原始经历。两位角色用故交录同一套画笔。
+function khAlbumScene(cv,ch,W,entry){
+  const c=cv.getContext('2d'),k=entry?.e.k;
+  const night=k==='wipe'||k==='home'||entry?.group===4;
+  const red=k==='first'||k==='win'||k==='graduate';
+  const blue=entry?.group===2&&!red;
+  const palette=night?['#202641','#62668a','#e2a682','#494968','#2a354d','#1b243c']:
+    red?['#894839','#ef9861','#ffe5a9','#c97451','#774449','#40313b']:
+    blue?['#49657a','#aabfbc','#f8dfad','#80959a','#446272','#263c4c']:
+    ['#698e89','#dfc79a','#fff1bc','#bd966c','#686e59','#394746'];
+  const [sky,haze,sun,far,mid,near]=palette;
+  c.scale(2,2);c.lineJoin='round';c.lineCap='round';
+  const grad=(a,b,...colors)=>{
+    const g=c.createLinearGradient(0,a,0,b);
+    colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+  };
+  function shape(d,f,s,w=1){
+    const path=new Path2D(d);
+    if(f){c.fillStyle=f;c.fill(path)}
+    if(s){c.lineWidth=w;c.strokeStyle=s;c.stroke(path)}
+  }
+  function spot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+  c.fillStyle=grad(0,184,sky,haze,sun);c.fillRect(0,0,420,280);
+  const light=c.createRadialGradient(210,77,12,210,77,108);
+  light.addColorStop(0,'#ffecaa87');light.addColorStop(1,'#ffe8a000');spot(210,77,108,light);
+  spot(210,76,32,night?'#f8f3cf':'#fff0bd');
+  if(night)for(let i=1;i<=28;i++)spot(i*83%414,6+i*37%88,i%4*.37,'#ffedccbd');
+  shape('M0 104L31 74L63 98L112 60L129 87L145 76L189 113L205 105L222 115L265 79L291 92L334 53L350 78L371 62L420 87V188H0Z',far);
+  shape('M44 106L112 60L99 82L101 88L90 87L87 98ZM283 100L334 53L314 87L305 81Z','#fff7da42');
+  shape('M0 87Q41 68 106 119L141 112L210 152L281 114L298 118L420 56V188H0Z',mid);
+  shape('M0 119Q53 101 145 145L192 155L135 163L95 172H0ZM420 92L381 100L353 126L325 122L277 151L243 157L366 175H420Z',near);
+  c.fillStyle=grad(158,214,haze,mid);c.fillRect(0,158,420,60);
+  for(let i=0;i<15;i++){c.fillStyle=i%3?'#fff5d666':'#fffedcac';c.fillRect(170+i*37%66,161+i*3,12+i*7%26,1.3)}
+  // 山门及飞檐。墨色稍淡，让开两人之间的夕照。
+  c.save();c.translate(325,81);c.fillStyle=near;c.fillRect(-8,-11,16,31);
+  for(const y of [0,10,20]){
+    c.save();c.translate(0,y);c.scale(1+y*.024,1);
+    shape('M0-10Q6-1 15-3L9 1L-9 1L-15-3Q-6-1 0-10Z',near);c.restore()
+  }
+  shape('M0-10V-19',null,near,2);c.restore();
+  shape('M154 50Q159 48 164 54Q168 48 175 49M174 39Q179 38 181 43Q184 39 189 39',null,near,1.5);
+  shape('M0 180L65 195Q122 193 171 212Q237 223 292 197L329 201L420 175V280H0Z',grad(190,277,mid,near,'#242021'));
+  shape('M0 214L55 196L78 204L86 200L128 210L115 211L44 211L3 227ZM380 217L290 207L322 202L335 205L391 188Z','#fed79353');
+  function pine(x,y,s){
+    c.save();c.translate(x,y);c.scale(s,s);
+    shape('M-2 4L0-83L3 4Z M0-85L-12-62L-5-65L-20-41L-8-45L-24-16L-14-20L-31-2L2-12L28-6L13-21L25-18L9-45L18-41L6-65L12-62Z',near);
+    c.restore()
+  }
+  pine(5,197,1.63);pine(38,195,.67);pine(410,189,1.46);pine(383,193,.68);
+  if(entry){
+    const p=entry.p;
+    for(const [look,x,dir] of [[heroLook(ch),111,1],[socLook(p,socLv(W,p,socNow())),309,-1]]){
+      const {s}=KH_FUSION.frame(look,200,218,false);
+      FIG.draw(c,x,244,look,{t:1.2,s,dir,portrait:true})
+    }
+  }
+  c.fillStyle=grad(225,280,'#0c101200','#110f10e8');c.fillRect(0,225,420,55)
+}
+
+if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
+#s-bonds .ka-link{padding:6px 3px;color:#ebc278;letter-spacing:1px}
+#s-bonds .ka-book .tab:disabled,.ka-book .btn:disabled{opacity:.4}
+#s-bonds .ka-book header{flex:none}
+.ka-spread{flex:1;min-height:0;display:grid;grid-template-columns:54% 46%;grid-template-rows:minmax(0,1fr);align-items:center;padding:10px;background:linear-gradient(105deg,#392e22,#181514 54%,#30281e 57%,#211d18 82%)}
+.ka-frame{position:relative;justify-self:center;min-width:0;max-width:100%;aspect-ratio:3/2;max-height:100%;width:auto;height:auto;border:1px solid #c7a56b;box-shadow:0 0 0 3px #302416,0 0 0 4px #856843,0 3px 7px #120e0c;touch-action:none}
+.ka-frame canvas{display:block;width:100%;height:100%;aspect-ratio:3/2}
+.ka-frame>div{position:absolute;bottom:3%;left:2%;width:96%;display:grid;grid-template-columns:1fr 1fr;color:#ffebbd;text-shadow:0 1px 3px #000;text-align:center;font:600 15px var(--serif)}
+.ka-frame span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 6px}
+.ka-story{align-self:stretch;min-height:0;margin:4px 0 4px 18px;padding:11px 9px 9px 14px;border-left:1px solid #81684b;overflow-wrap:anywhere}
+.ka-date{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#d4be95;font:12px var(--serif)}
+.ka-date b{border:1px solid #b65f45;border-radius:3px;padding:2px 5px;color:#f0b8a1;font:12px var(--serif);background:#692f23a6}
+#s-bonds .ka-story h4{font-size:24px;letter-spacing:3px;margin:20px 0 8px}
+.ka-story p{margin:0;font:16px/1.7 var(--serif);color:#eee1c6}
+.ka-stats{margin-top:18px;padding-top:10px;border-top:1px solid #725b3d;color:#c0b097;font-size:12px}
+#s-bonds .ka-book footer{align-items:center;justify-content:space-between;gap:5px}
+.ka-book footer>div{display:flex;align-items:center;gap:6px}
+.ka-book footer span{min-width:62px;text-align:center;color:#dfc596}
+.ka-book footer .btn{min-height:37px}
+</style>`);
 /* ================= 启动、主循环、操作、几个场景之间怎么切 ================= */
 let AUTO_GO = 0, G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, bad: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };

@@ -118,9 +118,9 @@ function drawEmblem(c, x, y, r, e, col, lv) {
 function socShade(hex, k) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * (1 + k)))); return 'rgb(' + f(n >> 16) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')' }
 function paintEmbs(root) { for (const cv of root.querySelectorAll('canvas[data-emb]')) { const [e, col, lv] = cv.dataset.emb.split('|').map(Number), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); drawEmblem(g, cv.width / 2, cv.height / 2, Math.min(cv.width, cv.height) * .42, e, EMB_COL[col] || EMB_COL[0], lv || 1) } }
 /* ================= 头像：模拟玩家按他的职业、种族、等级、名字配一身（跟副本里补位时一个样），画一次存着 ================= */
-function socLook(p, lv) { return heroLook({ cls: p.c, race: p.r, fac: p.f, lv: lv || 1, name: p.n }) }
+function socLook(p, lv) { return heroLook({ kind: 'bot', cls: p.c, race: p.r, fac: p.f, lv: lv || 1, name: p.n }) }
 function socFace(s, lv) {
-  const W = SAVE.soc, p = s >= 0 && W ? W.P[s] : null, key = s < 0 ? 'me|' + (CH ? CH.cls + CH.race + JSON.stringify(CH.eq) : '') : s + '|' + Math.floor((lv || 1) / 2);
+  const W = SAVE.soc, p = s >= 0 && W ? W.P[s] : null, key = s < 0 ? 'me|' + (CH ? CH.cls + CH.race + CH.fac + JSON.stringify([CH.eq,CH.vanity]) : '') : s + '|' + (p?.n||'') + '|' + Math.floor((lv || 1) / 2);
   if (SOCU.face[key]) return SOCU.face[key]; const cv = document.createElement('canvas'); cv.width = cv.height = 48;
   if (s === -1 && CH) paintLook(cv, heroLook(CH), true); else if (p) paintLook(cv, socLook(p, lv), true);
   const n = Object.keys(SOCU.face); if (n.length > 400) SOCU.face = {}; return SOCU.face[key] = cv;
@@ -466,7 +466,7 @@ function cityFolk(c, fac, t) {
 }
 /* 走动的人画成小图存着（站着一张、走路八张，走路的按需要才画），每帧只贴图：五六个人每帧现画太慢 */
 function socFolkSpr(p, lv, kmax) {
-  const C = SOCU.spr || (SOCU.spr = {}), key = p.i + '|' + Math.floor(lv / 2) + '|' + kmax.toFixed(2) + '|' + PXS; if (C[key]) { C[key].used = NOW; return C[key] }
+  const C = SOCU.spr || (SOCU.spr = {}), key = p.i + '|' + p.n + '|' + Math.floor(lv / 2) + '|' + kmax.toFixed(2) + '|' + PXS; if (C[key]) { C[key].used = NOW; return C[key] }
   const ks = Object.keys(C); if (ks.length > 9) { ks.sort((a, b) => C[a].used - C[b].used); delete C[ks[0]] }
   const L = socLook(p, lv), s = kmax * FIG_K, hh = (FIG.height(L.B) + FIG.top(L)) * s, w = Math.ceil((L.race==='kuafu'?84:70) * s), h = Math.ceil(hh + 12 * s);
   const S = C[key] = { L, s, w, h, bx: w / 2, by: h - 5 * s, hh, px: Math.min(PXS, 2), frames: [], used: NOW }; socFolkBake(S, 0); return S;

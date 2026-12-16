@@ -21,6 +21,31 @@ const WEAR = (() => {
 /* @include art/wear/youdu.js */
 /* @include art/wear/sky.js */
 /* @include art/wear/field.js */
-  return { look, spec, botEq, setEq, U: WEAR_U, hash, weaponOnly, trimPalette, mix };
+  // 只替换画笔会读取的外观，不在共享 spec 或原始 look 上着色。
+  function vanity(base,cls,fac,plan){
+    const real=base.G;
+    let gear;
+    for(const slot of KH_VANITY_SLOTS){
+      const key=slot==='weapon'?'wp':slot,part=real[key],row=plan[slot];
+      if(!row||!part?.id)continue;
+      let s=part;
+      if(row.id&&row.id!==part.id&&Object.hasOwn(ITEM,row.id)){
+        const it=ITEM[row.id];
+        if(it.slot===slot&&canUse(cls,it))s=spec(row.id,cls,fac)||part;
+      }
+      if(row.dye&&Object.hasOwn(KH_DYES,row.dye)&&khVanityPalette(s)){
+        const {c,dark,trim}=KH_DYES[row.dye];
+        s={...s,vanityDye:row.dye,c1:c,c2:dark,c3:trim,c4:c,tone:c};
+      }
+      if(s===part)continue;
+      if(!gear)gear={...real,real};
+      gear[key]=s;
+      if(slot==='weapon'){
+        gear.wpK=s.k;gear.offK=s.off;gear.wpHi=s.hi;gear.fx=s.fx||null;
+      }
+    }
+    return gear?{...base,G:gear}:base;
+  }
+  return { look, vanity, spec, botEq, setEq, U: WEAR_U, hash, weaponOnly, trimPalette, mix };
 })();
 

@@ -197,6 +197,15 @@ function khCheckImport(save){
       need(obj(ch.khFinds),'收藏记录损坏');
       for(const [id,row] of Object.entries(ch.khFinds))need(khCatalogItem(id)&&obj(row),'收藏物品异常');
     }
+    if(ch.vanity!==undefined){
+      const raw=ch.vanity;
+      need(obj(raw)&&Object.keys(raw).length<=KH_VANITY_SLOTS.length,'幻化记录异常');
+      const clean=khVanityClean(ch,raw);
+      for(const [slot,row] of Object.entries(raw)){
+        need(KH_VANITY_SLOTS.includes(slot)&&obj(row)&&clean?.[slot],'幻化部位异常');
+        need(Object.keys(row).every(k=>k==='id'||k==='dye')&&row.id===clean[slot].id&&row.dye===clean[slot].dye,'幻化来源或染色异常');
+      }
+    }
     if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');

@@ -5,6 +5,7 @@ const KH_FUSION=(()=>{
 /* @include art/fusion/brush.js */
 /* @include art/fusion/motion.js */
 /* @include art/races.js */
+/* @include art/fusion/identity.js */
 /* @include art/fusion/locals.js */
 /* @include art/fusion/portrait.js */
 /* @include art/fusion/plate.js */
@@ -26,7 +27,7 @@ const KH_FUSION=(()=>{
     c.save();
     const h=FIG.h,prev=act?h.swapBrush(c):null;
     try{
-      const A=Object.assign(brush(c,M),M,{time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
+      const A=Object.assign(brush(c,M),M,{identity:look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
       A.specialWeapon=(...args)=>relic(A,...args);
       c.translate(x,y);c.scale((o.dir||1)*s,s);
       if(!o.noShadow)A.E(0,.85,66*sx,16*sy,'rgba(0,0,0,.40)');
@@ -50,12 +51,12 @@ const KH_FUSION=(()=>{
     const {sx,sy,race,role,rich}=style(look);
     if(bust){
       const high=race==='dwarf'?1.15:1, center=role==='rogue'?187:role==='hunter'?193:204;
-      const pad=(role==='mage'&&!rich('head')||race==='qingqiu'?90:76)*high;
+      const pad=(role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
       const s=Math.min(w/(152*sx),h/(sy*(pad+69*high)));
       return {x:w/2-(role==='rogue'?12:5)*sx*s,y:h/2+(center+(pad-69*high)/2)*sy*s,s}
     }
     const s=Math.min(h*.87/Math.max(61,sy*298),w/Math.max(53,sx*(role==='mage'||role==='priest'?309:298)));
     return {x:w/2,y:h*.94,s}
   }
-  return {draw,frame,mountLeg,local,progress}
+  return {draw,frame,mountLeg,local,companion,progress}
 })();

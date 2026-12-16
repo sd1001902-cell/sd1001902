@@ -11,7 +11,7 @@ function path05(d){
   return p
 }
 function dye(s){
-  if(!s||s.weave===3||s.id?.startsWith('w_')||s.id?.startsWith('set3_'))return null;
+  if(!s||(!s.vanityDye&&(s.weave===3||s.id?.startsWith('w_')||s.id?.startsWith('set3_'))))return null;
   const cache=Object.create(null),tone=[s.c2,s.c1,s.c3].map(col=>parseInt(col.slice(1),16));
   return col=>{
     if(typeof col!=='string'||col.length!==7||col[0]!=='#')return col;
@@ -48,7 +48,7 @@ function style(look){
   }
   const [sx,sy]=builds[race]||builds.human;
   const paint=role==='npc'?npc:role==='warrior'||role==='paladin'?warrior:role==='priest'||role==='mage'?mage:rogue;
-  obj={...atelier(role,item),role,race,look,gear,rich,item,east,sx,sy,paint,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
+  obj={...atelier(role,item,gear?.real),role,race,look,gear,rich,item,east,sx,sy,paint,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
   styles05.set(look,obj);
   return obj
 }
