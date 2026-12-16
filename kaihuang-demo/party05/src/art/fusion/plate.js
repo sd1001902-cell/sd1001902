@@ -8,17 +8,26 @@ function warrior(A,T,t,a,head){
   const metal=A.item('weapon'),type=metal?.k||A.look?.O?.wp;
   const hammer=type==='hammer'||type==='gua'||type==='yue'||(!type&&pal);
   const rich=A.rich('weapon'),boot=A.rich('feet'),greave=A.rich('legs'),glove=A.rich('hands'),pad=A.rich('shoulder');
+  const chest=A.stage('chest'),feet=A.stage('feet'),legs=A.stage('legs'),hands=A.stage('hands'),shoulders=A.stage('shoulder'),weapon=A.stage('weapon'),cape=A.stage('back');
   const bare=A.unarmed,skin=A.skin||'#f2bd8b',back=A.item('back');
   const ease=n=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n)};
   const move=ride?0:A.move||0,phase=A.phase||0,stride=ride?0:A.stride||0;
-  const p=A.p??a,cut=A.act==='slash',cast=A.act==='cast';
-  const draw=cut?ease(p/.32)*(1-ease((p-.32)/.22)):0;
-  const hit=cut?ease((p-.32)/.22)*(1-ease((p-.54)/.46)):0;
-  const bless=cast?ease(p/.21)*(1-ease((p-.76)/.24)):0;
-  const salute=cast?bless:cut?0:ease((a-.11)/.31)*(1-ease((a-.64)/.34));
+  const p=A.p??a,sk=A.skill,cut=A.act==='slash',cast=A.act==='cast';
+  const bash=sk==='w_bash'||sk==='w_charge',block=sk==='w_wall'||sk==='w_reflect'||sk==='w_mount'||sk==='pl_shield'||sk==='pl_ward';
+  const quake=sk==='w_quake'||sk==='w_army'||sk==='pl_ground',judge=sk==='pl_judge'||sk==='pl_ray';
+  const heal=sk==='pl_light'||sk==='pl_dawn'||sk==='pl_corona',heavy=sk==='w_slash'||sk==='w_cleave'||sk==='w_bloodblade'||sk==='pl_strike'||sk==='pl_hammer';
+  // 收势蓄力，出手至命中帧，再慢慢归位。防守时不跟随通用挥击。
+  const strike=!block&&!heal&&(cut||bash||quake||judge||heavy),impact=cast?.62:.5;
+  const wind=heavy||quake||bash?.15:.2,release=strike?ease((p-impact+wind)/wind):0;
+  const draw=strike?ease(p/(impact-wind))*(1-release):0;
+  const hit=release*(1-ease((p-impact)/(1-impact)));
+  const bless=!strike&&(cast||block||heal)?ease(p/.24)*(1-ease((p-.76)/.24)):0;
+  const brace=block?bless:0,thrust=bash?hit:0,slam=quake?hit:0,pray=heal?bless:0;
+  const salute=cast||cut?bless-brace:ease((a-.11)/.31)*(1-ease((a-.64)/.34));
   const ready=cut||cast?0:ease(a/.13)*(1-ease((a-.13)/.12));
-  const sway=Math.sin(t*2.21),breath=1.44*sway+2.8*ready-2.1*salute,ruffle=Math.sin(t*1.61-1);
-  const dx=1.5*salute-ready+hit*3;
+  const sway=Math.sin(t*2.21),ruffle=Math.sin(t*1.61-1);
+  const breath=1.44*sway+2.8*ready-2.1*salute+(ride?0:4*brace+7*slam-3*draw);
+  const dx=1.5*salute-ready+(ride?0:hit*3+3*thrust-3*draw);
   const highlight=pal?'#f3f0e2':T?'#9eafc1':'#d5e2e3',linen=pal?'#a57a39':east?'#70332f':T?'#493b42':'#465676';
   const P=(d,f,w=0,s=ink)=>A.P(d,f,s,w);
   const L=(d,s=ink,w=1.2)=>A.L(d,s,w);
@@ -40,8 +49,8 @@ function warrior(A,T,t,a,head){
   // 穿戴披风时始终使用披风材质。无披风时保留高阶胸甲的衬里。
   A.part(back?'back':'chest');
   if(T||back||(!A.gear&&A.look.O.cape&&A.look.local)){
-    const flap=ride?.56:back&&!A.rich('back')?.76:1.13;
-    at(0,-160+breath,.023*ruffle+.04*salute+.18*move+.05*hit,.96+.025*ruffle,flap);
+    const flap=ride?.56:back&&cape<5?.7+.09*cape:1.13;
+    at(0,-160+breath,.023*ruffle+.04*salute+.18*move+.09*hit-.06*draw,.96+.025*ruffle,flap);
     P('M26 2Q41 38 84 81L68 78Q80 91 76 109C52 96 41 115 22 117L-42 115Q-62 115-62 123Q-78 104-100 106L-91 99Q-119 100-130 86Q-99 84-87 49Q-69 1-24 0Z',pal?G(-86,38,74,108,'#f7de9d','#957347','#413044','#846238','#eeb655'):G(-86,38,74,108,'#cd2f32','#752335','#331934','#671b2d','#c32826'),2.5);
     P('M-22 4Q-75 20-83 65L-62 58L-87 84Q-69 79-58 84Q-86 85-104 96Q-116 93-123 88Q-102 91-84 48Q-64 4-22 4Z',pal?'#fbe1a9':'#e75b42');
     if(!low)P('M-27 12Q-70 68-115 87Q-90 88-51 70Q-68 93-89 99Q-66 103-64 114C-54 101-30 87-27 12Z',pal?'#b78a4a':'#9d2330');
@@ -97,7 +106,11 @@ function warrior(A,T,t,a,head){
       if(!low)E(3,-34,1.9,1.9,'#d8a35e',1);
       P('M8-10L11-16L22-14L27-9L25-7Z',alloy(19,-16,22,-7,boot),1.5);
     }
-    if(pal&&boot)P('M-7-45L5-39L0-25L-4-34Z',gold,1);
+    if(feet===1)P('M-13-50L14-53L16-45L-11-41Z','#bc9b6d',1.6);
+    else if(feet===2)P('M-19-59L-1-68L17-60L2-42L-13-48Z',highlight,2);
+    else if(feet===3)P('M-16-57L-9-69H10L17-55L9-45H-10ZM-8-39L9-41V-35L-7-33Z',bronze,1.6);
+    else if(feet===4)P('M-14-56L-6-71L0-80L11-65L15-56L2-49L-1-22L-5-50Z',gold,1.8);
+    else if(pal&&boot)P('M-7-45L5-39L0-25L-4-34Z',gold,1);
     pop();
   }
   pop();
@@ -117,12 +130,16 @@ function warrior(A,T,t,a,head){
     if(greave)P('M8-101L12-84L7-73L3-84Z','#fff2c4');
   }
   pop();
+  if(legs===1)P('M-34-106L-21-103L-23-75L-40-78ZM27-104L35-108L42-85L31-80Z','#875843',1.8);
   if(greave){
-    for(let i of [-1,1]){
+    for(let i=-1;i<=1;i+=2){
       at(i===1?8:6,0,0,i===1?.83:-1,1);
-      P('M8-113L36-115L45-86L31-79L12-86Z',iron,2.1);
-      P('M10-109L28-102L43-106L40-113L12-115ZM13-93L34-87L43-92L39-97L31-92L11-99Z',dark);
-      if(!low)L('M10-101L31-94L43-99M12-88L31-82L40-87','#8799b0');
+      P(legs===2?'M9-113L32-114L41-91L17-87Z':legs===3?'M8-113H38L47-76H13Z':legs===4?'M8-113H36L50-86L32-68L13-81Z':'M8-113L36-115L45-86L31-79L12-86Z',iron,2.1);
+      if(legs===2)L('M13-99L37-102',dark,4);
+      else if(legs===3)P('M11-106H40L42-100H12ZM13-86H44L46-79H14Z',bronze,1.4);
+      else if(legs===4)P('M12-99L31-87L44-98L32-73Z',gold,1.6);
+      else P('M10-109L28-102L43-106L40-113L12-115ZM13-93L34-87L43-92L39-97L31-92L11-99Z',dark);
+      if(!low&&legs>=5)L('M10-101L31-94L43-99M12-88L31-82L40-87','#8799b0');
       pop();
     }
   }
@@ -137,7 +154,20 @@ function warrior(A,T,t,a,head){
   P('M-29-147L9-138L32-149L31-142L9-133L-27-140Z',T?pal?'#73604b':'#263344':pal?'#626267':'#465262');
   L('M-25-142L9-136L24-142M12-144L14-154',highlight,1.4);
   if(!low)L('M-5-151L-1-154M-1-149L5-154',T?pal?'#b8a681':'#343c46':'#646668',.9);
-  if(east){
+  // 绿装外加皮革护襟，蓝装为叠领。狱门守取门栓，照幽取提灯，二阶改用断柱和振羽。
+  if(chest===1){
+    P('M-29-175L6-153L29-175L31-164L7-143L-31-164Z','#946844',2);
+    E(7,-151,4,4,gold,1.5);
+  }else if(chest===2){
+    P('M-29-173L7-164L30-174L27-153L9-140L-24-153Z',dark,2);
+    L('M-24-166L8-154L27-165M-21-158L8-147L23-157',highlight,3);
+  }else if(chest===3){
+    P(pal?'M-8-164L7-172L23-164L18-145L7-137L-4-145Z':'M-14-164H26L24-139L-12-144Z',dark,2);
+    P(pal?'M0-162H15L12-147L7-143L2-147Z':'M-7-166H-1V-143H-7ZM13-166H19V-141H13ZM-17-158H28V-151H-17Z',gold,1.4);
+  }else if(chest===4){
+    P(pal?'M-33-172L6-160L34-173L29-161L15-158L26-155L9-141L-14-154L0-156L-24-161Z':'M-15-168H28L25-160H16L15-154L0-149L12-150L16-139L1-137L-2-159L-13-160Z',gold,2);
+    if(pal)E(8,-155,7,7,'#ba5832',1.7);
+  }else if(east){
     P('M-26-173L9-166L28-173L27-164L11-159L-25-165Z',dark,1.8);
     L('M-28-155L9-149L33-156M-24-146L10-140L30-147',gold,1.75);
     if(!low)L('M-21-161L-20-145M-8-158L-7-143M6-157L6-139M19-159L19-144',ink,1.3);
@@ -170,21 +200,25 @@ function warrior(A,T,t,a,head){
   if(!low)P('M-20-180L7-178L24-182L10-170Z',T?pal?'#58402e':'#6c2331':pal?'#785536':'#19334f');
   if(!low)L('M-11-178L7-175L19-179',T?pal?'#bc9260':'#d7664a':pal?'#f0c683':'#446e93');
   // 上臂与护腕。致意时肘部略向身体收拢。
-  const shoulder=[36,-167];
-  const lift=salute+draw*.93;
-  const elbow=[47+3*lift+18*hit-5*stride,-130-8*lift-15*hit];
-  const hand=[65+9*lift+31*hit-8*stride,-111-47*lift+4*ready-28*hit+5*stride];
-  const shieldX=-58+2*salute+15*bless+12*stride-6*draw+7*hit;
-  const shieldY=-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride;
-  function limb(u,v,fore){
-    let x=v[0]-u[0],y=v[1]-u[1];
-    at(u[0],u[1],Math.atan2(-x,y),1,Math.hypot(x,y)/35);
+  const lift=salute+draw*(bash?.15:heavy||quake||judge?1.33:.93);
+  const extend=hit-thrust;
+  const elbowX=47+3*lift+18*extend-5*stride-6*thrust,elbowY=-130-8*lift-15*extend+27*slam-8*brace;
+  const handX=65+9*lift+31*extend-8*stride-12*thrust-8*pray,handY=-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray;
+  const shieldX=-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
+  const shieldY=-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
+  function limb(ux,uy,vx,vy,fore){
+    const x=vx-ux,y=vy-uy;
+    at(ux,uy,Math.atan2(-x,y),1,Math.hypot(x,y)/35);
     A.part(fore?'hands':'chest');
     if(fore){
       P('M-11-4L9-6L11 4L7 31L-8 31L-13 12Z',glove?iron:'#754d38',2.2);
       if(!low)P('M-10 10L-4 5L0 28L-6 27Z',glove?'#859db8':'#967154');
       P('M-12 6L-8 0L11-1L11 4L-8 6L-12 12ZM-9 24L7 24L8 29L-8 31Z',glove?'#2e3b59':'#493329',1.3);
       if(!low)L('M-7 5L8 3M-6 26L5 26',glove?'#c59a64':'#ad8160',1.1);
+      if(hands===1)P('M-13 4L11 16L10 22L-12 11Z','#ba8853',1.3);
+      else if(hands===2)P('M-15 4L12 6L10 13L-14 11Z',highlight,1.5);
+      else if(hands===3)P('M-16-3L12-4L13 7L-14 9ZM-13 12L11 10L11 15L-11 17Z',bronze,1.8);
+      else if(hands===4)P('M-21-12L-3 3L14-9L11 9L0 25L-12 12Z',gold,1.9);
     }else{
       P('M-13-6Q3-14 12-7L13 17L10 26L13 29L10 40L-7 41L-12 29Z',linen,2.3);
       if(!low)P('M-10 0L7 8L10 26L-2 30L8 31L10 36L-7 35Z',T?'#353039':'#283956');
@@ -196,19 +230,31 @@ function warrior(A,T,t,a,head){
     }
     pop();
   }
-  limb(shoulder,elbow,false);
-  limb(elbow,hand,true);
-  const bend=[-48+7*bless+6*stride,-134-7*draw];
-  const near=[shieldX/1.03,shieldY/.882];
-  limb([-34,-165],bend,false);
-  if(bare)limb(bend,near,true);
+  limb(36,-167,elbowX,elbowY,false);
+  limb(elbowX,elbowY,handX,handY,true);
+  const bendX=-48+7*bless+6*stride+40*thrust+16*brace,bendY=-134-7*draw;
+  limb(-34,-165,bendX,bendY,false);
+  if(bare||thrust||brace)limb(bendX,bendY,shieldX/1.03,shieldY/.882,true);
   A.part('shoulder');
   // 有重量感的肩头轮廓，左右受光不同。
-  for(let i of [1,-1]){
-    at(i===1?36:-36,-174,i===1?-.09-.15*salute:-.12,i===1?.90:-1.05,1.06);
+  for(let i=1;i>=-1;i-=2){
+    at(i===1?36:-36,-174,i===1?-.09-.15*lift+.11*extend:-.12+.24*(brace+thrust),i===1?.90:-1.05,1.06);
     P('M-14-2L15 0L20 21L6 18L-8 23Z',pad?dark:'#526177',2.3);
     if(!low)L('M-6 19L4 15L17 17',highlight,1.3);
-    if(east){
+    if(shoulders===1){
+      P('M-17-6Q1-21 13-8L22 9L-7 13Z',alloy(-10,-10,5,12,false),2.3);
+      P('M-4-12L5-12L14 11L5 12Z','#85593a',1.6);
+    }else if(shoulders===2){
+      P('M-16-8Q3-22 18-8L24 8L7 15L-10 13Z',alloy(-7,-16,3,14),2.4);
+      P('M-13-5Q0-12 20-4L22 4L-10 5Z',highlight,1.6);
+    }else if(shoulders===3){
+      P(pal?'M-18-6L2-21L17-10L24 12L7 19L-9 13Z':'M-16-10L-7-17L20-15L27 12L-9 14Z',alloy(-7,-18,7,12),2.5);
+      P(pal?'M-8-3L3-13L15-4L13 7L5 12L-5 7Z':'M-7-12L-2-12L2 12H-3ZM10-12H16L21 12H15ZM-12-5H24L25 1H-10Z',gold,1.6);
+      if(pal)P('M0-3L4-8L10-3L6 6Z',dark,1.3);
+    }else if(shoulders===4){
+      P(pal?'M-17-4L10-14L32-27L24-11L34-14L25-2L31-2L16 14L-7 12Z':'M-16-7L-5-21L5-15L16-24L30 8L11 16L-7 12Z',alloy(-12,-14,8,15),2.4);
+      P(pal?'M-8 4L23-15L14-3L23-5L6 10Z':'M-7-9L16-16L20-10L12-7L17 10L8 12L2-5L-5-3Z',gold,1.7);
+    }else if(east){
       P('M-17-9Q-9-16 4-11L19-13L16-7L10-3L-11 0Z',patina(-8,-14,12,-2),2.1);
       P('M-12-1L11-5L19 14L-8 17Z',alloy(-10,-8,11,19,pad),2.3);
       if(!low)L('M-10 6L13 2M-9 13L15 10',gold,2);
@@ -237,14 +283,20 @@ function warrior(A,T,t,a,head){
   pop();
   pop();
   A.part('');
-  head(4+dx,-204+.35*sway+breath,-.024+.012*ruffle-.05*salute+.03*hit);
+  head(4+dx,-204+.35*sway+breath,-.024+.012*ruffle-.05*salute+.03*hit+.12*pray+.08*slam-.04*draw);
   at(dx,breath);
-  const wx=hand[0]*1.03,wy=hand[1]*.882;
-  const angle=(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute-.52*draw+1.34*hit-.12*stride;
+  const wx=handX*1.03,wy=handY*.882;
+  const angle=(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute
+    -(bash?.17:hammer?.39:heavy||quake?.64:.52)*draw+(judge?.64:quake?(rich&&!hammer?1.49:1.73):heavy?1.52:1.34)*extend
+    -.22*thrust-.27*brace+.11*pray-.12*stride;
   A.part('weapon');
   const special=!bare&&A.specialWeapon(wx,wy,angle,1);
   at(wx,wy,angle);
   if(!bare&&!special){
+    // 套装与传说由专属原画接管，普通武器改变刃幅和锤头。
+    if(weapon===1)c.scale(1.15,1.06);
+    else if(weapon===2)c.scale(.88,.88);
+    else if(weapon===3)c.scale(1.13,.95);
     // 低持铁剑。窄亮边和磨痕用来区分两个刃面。
     P('M-3-18L4-18L4 22L-4 22Z','#4e362b',1.8);
     P('M-6 16L6 16L7 23L1 27L-6 23Z',rich?'#95704f':'#747470',1.9);
@@ -311,6 +363,8 @@ function warrior(A,T,t,a,head){
     P('M-12-9L-4-14L0-11L-1-5L7-4L8 1L-3 5L-13 0Z',glove?alloy(-10,-13,0,2,glove):skin,2.1);
     if(!low)L('M6-10L4-5M10-8L8-4',glove?'#a6c4de':'#854535',1.35);
     if(!low)P('M-5 7L10 4L7 10L-4 10Z',glove?'#6773a3':'#c88962');
+    if(hands===1||hands===2)P('M-13-8L9-13L13-6L-11-1Z',hands===1?'#804b30':highlight,1.5);
+    else if(hands===3||hands===4)P(hands===3?'M-11-10H9L13-3H-11Z':'M-11-7L1-15L11-7L0 0Z',gold,1.4);
   }
   fist();
   pop();
@@ -318,10 +372,10 @@ function warrior(A,T,t,a,head){
     at(shieldX,shieldY,-.48+stride*.18);fist();pop();
     A.part('');pop();return;
   }
-  const guard=-.13+.012*sway+.065*salute-.18*draw+.11*bless+.06*stride;
+  const guard=-.13+.012*sway+.065*salute-.18*draw+.11*bless+.06*stride+.34*thrust+.16*brace;
   A.part('weapon');
   if(A.specialWeapon(shieldX,shieldY,guard,1,true)){A.part('');pop();return}
-  at(shieldX,shieldY,guard,rich?.96:1.04,1.02);
+  at(shieldX,shieldY,guard,weapon===1?.91:weapon===2?.84:rich?.96:1.04,weapon===1?1.09:weapon===2?.88:1.02);
   // 圆盾与方盾分别顺着阵营工艺处理，日落和烛台只在高阶出现。
   if(east){
     E(0,0,44,45,patina(-32,-33,22,38),2.9);
@@ -356,7 +410,7 @@ function warrior(A,T,t,a,head){
       P('M0-23L14-5L0 14L-14-5Z',patina(-9,-14,13,6),2.2);
       P('M0-14L6-5L0 5L-6-5Z','#445a70',1.3);
     }
-    if(!low)for(const j of [-27,27])for(const y of [-29,22])E(j,y,2.2,2.2,gold,1.2);
+    if(!low)for(let j=-27;j<=27;j+=54)for(let y=-29;y<=22;y+=51)E(j,y,2.2,2.2,gold,1.2);
     if(!low)L('M-36-23L-36 3M-27-36L-13-38','#fff5db',1.7);
   }else if(rich){
     const form='M-46-39Q-23-40 1-49Q21-40 42-39L38 1Q35 33 2 58Q-32 32-38 4Z';
@@ -371,17 +425,23 @@ function warrior(A,T,t,a,head){
     P('M-25 1A23 23 0 0 1 0-22Q-16-16-20 1Z','#f6bd65');
     P('M-32 4L29 4L26 7L-28 7ZM-14 12L11 12L6 14L-10 14ZM-6 18L5 18L1 20Z','#d49e54');
     if(!low)L('M-16-13L-10-18M-6-2L-2-5M12-9L16-12','#644a40',.85);
-    if(!low)for(const [x,y] of [[-34,-30],[30,-30],[-28,6],[27,6],[1,41]])E(x,y,1.7,1.8,'#c99958',1);
+    if(!low){
+      for(let i=0;i<2;i++){
+        E(i?30:-34,-30,1.7,1.8,'#c99958',1);
+        E(i?27:-28,6,1.7,1.8,'#c99958',1);
+      }
+      E(1,41,1.7,1.8,'#c99958',1);
+    }
     if(!low)L('M-26 23L-17 16M-23 22L-19 19M-28-19L-14-30M14 24L17 21','#808681',.95);
   } else {
     E(0,0,37,40,alloy(-22,-35,19,38,rich),2.8);
     E(.5,0,31,33,G(-21,-31,22,24,'#cf8848','#aa6130','#632e27'),2.3);
     L('M-20-24L-20 23M-5-32L-5 31M12-30L12 29','#472020',2);
     if(!low)L('M-17-24L-17-2M-2-29L-2 8M15-26L15 20','#d99550',1.9);
-    for(const k of [-1,1]){
+    for(let k=-1;k<=1;k+=2){
       at(0,0,0,1,k);
       P('M-34-14L-30-23L31-23L35-14Z',alloy(-25,-25,30,-16,rich),2.1);
-      if(!low)for(const j of [-25,25])E(j,-18,2.35,2.35,'#dfac60',1.4);
+      if(!low)for(let j=-25;j<=25;j+=50)E(j,-18,2.35,2.35,'#dfac60',1.4);
       pop();
     }
     E(0,0,16.5,17.5,'#412937',2);E(0,0,14,15,alloy(-8,-13,11,10,rich),2);

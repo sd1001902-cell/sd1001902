@@ -167,13 +167,5 @@ function features(A,role,T,t,a){
  }
  heritage(A,T,t,gem);
  if(look.local)insignia(A,gem);
- // 单换帽饰也能在试穿时看出颜色和徽记的变化。
- const hat=A.item('head');
- if(hat&&hat.weave!==3){
-   X(-35,-22,-.22,()=>{
-     P('M-14 -12L3 -6L9 -15L12 0L0 13L-12 4Z',G(-9,-8,6,7,hat.c3,hat.c1,hat.c2),ink,2);
-     L('M-12 -9L0 -3L8 -11',hat.c3,1.8);
-     gem(0,1,hat.u?10:7,hat.tone||hat.c4)
-   })
- }
+ headPiece(A,gem)
 }

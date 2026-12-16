@@ -48,7 +48,7 @@ function style(look){
   }
   const [sx,sy]=builds[race]||builds.human;
   const paint=role==='npc'?npc:role==='warrior'||role==='paladin'?warrior:role==='priest'||role==='mage'?mage:rogue;
-  obj={role,race,look,gear,rich,item,east,sx,sy,paint,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
+  obj={...atelier(role,item),role,race,look,gear,rich,item,east,sx,sy,paint,skin:look.B.skin,unarmed:!!gear&&!gear.wp,dyes};
   styles05.set(look,obj);
   return obj
 }

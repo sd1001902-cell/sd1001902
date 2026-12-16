@@ -64,14 +64,15 @@ function khBrush4(c,x,y,L,o){
 
 function drawHuman(c, x, y, L, o) {
   const at = o.at === undefined ? 9 : o.at, a = o.act || '', kind = L.O.act || 'slash', cp = Math.max(0, Math.min(1, o.cp || 0)); let act = null, hit = o.hit || 0;
-  if (a === 'cast' || a === 'raise') act = kind === 'shoot' ? { k: 'shoot', p: .1 + cp * .38 } : { k: 'cast', p: .2 + (a === 'raise' ? Math.min(1, at / (o.wind || 1.3)) : cp) * .4 };
+  if(o.cue&&a!=='die')act=o.cue;
+  else if (a === 'cast' || a === 'raise') act = kind === 'shoot' ? { k: 'shoot', p: .1 + cp * .38 } : { k: 'cast', p: .2 + (a === 'raise' ? Math.min(1, at / (o.wind || 1.3)) : cp) * .4 };
   else if (a === 'stag') hit = Math.max(hit, 1 - at / .4);
   else if (a && a !== 'die' && at < .45) {
     if (kind === 'shoot') act = { k: 'shoot', p: .44 + at / .45 * .56 };
     else if (kind === 'cast' || a === 'skill') act = { k: 'cast', p: .6 + at / .45 * .4 };
     else act = { k: 'slash', p: .18 + at / .45 * .82 };
   }
-  const pose = { riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, act, hit, noShadow: o.noShadow, battle: true };
+  const pose = { riding:o.riding, passive:o.passive, t: o.t || 0, s: (o.s || 1) * FIG_K, dir: o.dir || (Math.cos(o.a === undefined ? 0 : o.a) >= 0 ? 1 : -1), mv: o.mv || 0, ph: o.walk || 0, act, hit, noShadow:o.noShadow, battle:true, effects:FX.impact!==false };
   if(!khBrush4(c,x,y,L,pose)) FIG.draw(c,x,y,L,pose);
 }
 /* —— 首领：碎星巨像（重画：跟人物一个画法——墨线勾边、平涂、两三层明暗）——

@@ -1,10 +1,41 @@
 // 布甲。法师掌火、牧师祈福，均以肩肘带起手杖。坐骑上单独绘制前腿和收拢的袍摆。
+// 中间四档的裁片固定复用。双烛、还魂歌、共工潮、甘霖各有自己的织纹。
+const clothShoulder=[
+ '', 'M-20 -176 -41 -178 -49 -155 -31 -144 -18 -157Z',
+ 'M-16 -175 -37 -185 -56 -171 -51 -149 -37 -155 -30 -144Z',
+ 'M-18 -162 Q-32 -167 -44 -187 L-44 -174 -52 -176 -44 -160 -50 -159 Q-37 -139 -18 -162Z',
+ 'M-18 -159 Q-35 -197 -48 -171 Q-42 -176 -38 -168 L-52 -153 Q-43 -141 -38 -153 L-33 -143Z'
+];
+const clothSigils=[
+ '', 'M-8 -5 0 1 8 -5 0 8Z',
+ 'M-9 -5 -3 -3 0 -11 3 -3 9 -5 4 2 0 10 -4 2Z',
+ 'M-6 -11 Q-10 -4 -9 1 Q-7 10 -1 4 L-4 -3 -6 0Z M5 -9 Q4 -1 1 0 Q0 9 8 6 Q12 -2 5 -9Z',
+ 'M-12 3 Q-6 -11 1 -6 Q4 -4 1 0 Q-1 -4 -4 0 C0 2 5 6 12 -1 Q9 11 -3 5 Q-7 1 -12 3Z',
+ 'M0 -9 2 -2 8 0 2 2 0 9 -2 2 -8 0 -2 -2Z',
+ 'M-10 4 Q-6 -6 0 -9 Q-1 -5 3 -5 Q8 -6 9 0 Q7 4 1 1 L-1 9 -5 6 -4 0Z',
+ 'M0 -12 C-3 -6 -12 4 -4 8 Q5 13 7 4 Q7 -1 0 -12Z'
+];
 function mage(A,T,t,a,head){
- const {c,P,L,E,G,R,X}=A,s=Math.sin,cast=s(Math.PI*a)**2;
+ const {c,P,L,E,G,R,X}=A,s=Math.sin;
  const priest=A.role==='priest',east=A.east,ride=!!A.riding;
+ const key=A.act==='cast'?A.skill:'';
+ const frost=key==='m_ice'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
+ const storm=key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
+ const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
+ const flare=key==='m_pyro'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
+ const shadeCast=key==='p_drain'||key==='p_soulburn',strike=key==='p_smite'||shadeCast;
+ const prayer=key==='p_pray'||key==='p_prayer'||key==='p_bloom',guard=key==='p_bell'||key==='p_ward';
+ const mend=prayer||key==='p_hot'||key==='p_purify'||key==='p_mend';
+ // 读条时收手，命中瞬间放出，再缓缓收势。只影响手势，不参与命中判定。
+ const p=key&&Number.isFinite(A.p)?A.p:a,hold=key?.62:.5;
+ const cast=s(Math.PI*.5*(p<hold?p/hold:(1-p)/(1-hold)))**2;
+ const pulse=p>hold?s(Math.PI*(p-hold)/(1-hold))**2:0;
+ const lift=(sky?.67:prayer?.53:frost?.17:guard?.28:arcane?.25:.42)*cast;
+ const point=(strike?.58:frost?.43:sky?.46:mend?.06:storm?.33:.18)*pulse;
  const mv=ride?0:(A.move||0),stride=ride?0:(A.stride||0),swing=Math.cos(A.phase||0)*mv;
- const pulse=a>.5?s((a-.5)*Math.PI*2)**2:0;
  const bob=s(1.92*t)*1.12-1.9*cast,wind=s(1.53*t+.39),flow=s(2.01*t);
+ const shoulder=A.stage('shoulder'),chest=A.stage('chest'),cuff=A.stage('hands'),skirt=A.stage('legs');
+ const heel=A.stage('feet'),mantle=A.stage('back'),staffRank=A.stage('weapon');
  const robe=A.rich('legs'),trim=A.rich('shoulder'),shoe=A.rich('feet'),wrists=A.rich('hands'),wand=A.rich('weapon');
  const cape=A.rich('back'),wearCape=cape||!!A.item('back'),skin=A.skin||'#f7d4ae';
  const ink='#211c29',draw=(d,f,w=2.45)=>P(d,f,ink,w),flat=(d,f)=>P(d,f,null);
@@ -13,6 +44,12 @@ function mage(A,T,t,a,head){
    cloth=priest?(T?'#378075':'#536f99'):T?'#63417d':east?'#397281':'#42609b',
    sun=priest?(T?'#98d3ae':'#8bb6ce'):T?'#956ead':east?'#7fb9bd':'#7895c4';
  const brass='#d49a54',light='#f6cf86',leather='#664433',wine='#9e3743';
+ function stitch(rank,x,y,k=1){
+   const shape=priest&&(rank===3||rank===4)?rank+3:Math.min(rank,5);
+   c.save();c.translate(x,y);c.scale(k,k);
+   P(clothSigils[shape],rank===4?'#c3edff':light,ink,1.35);
+   c.restore()
+ }
  // 半幅披肩在身后拂过，暗面与外袍合成一个轮廓。
  A.part('back');
  if(wearCape&&priest)X(-20,-145+bob,.045*wind+.09*cast+.13*mv,()=>{
@@ -24,6 +61,7 @@ function mage(A,T,t,a,head){
      flat('M-86 72 Q-43 87 -16 53 Q-37 80 -55 81Z',sun);
      L('M-69 78 -44 82 -51 89 Q-26 87 -9 67',light,2.3)
    }
+   if(mantle>0&&mantle<5)L(mantle<3?'M-56 55 -43 59 -47 67':'M-56 55 -43 59 -47 67 M-50 52 -37 57 -41 65',brass,2)
  },ride?.75:1,ride?.47:.99);
  if(wearCape&&!priest)X(-18,-137+bob,.05*wind+.10*cast+.09*mv,()=>{
    draw('M12 -3 C-33 -14 -27 46 -71 53 Q-96 55 -104 45 Q-102 69 -77 78 L-78 84 Q-47 89 -19 61Z',linen);
@@ -32,6 +70,7 @@ function mage(A,T,t,a,head){
    flat('M-98 52 C-64 64 -46 41 -35 31 C-50 57 -83 70 -98 52Z',cream);
    flat('M-100 49 Q-94 65 -73 77 L-73 83 -70 83 -70 76 Q-87 65 -96 51Z',wine);
    L('M-94 54 Q-84 66 -66 74 L-66 82',brass,1.2);
+   if(mantle>0&&mantle<5)L(mantle<3?'M-85 56 -63 70':'M-81 58 -62 67 -59 80 M-74 56 -57 64 -54 79',cloth,2.1)
  },ride?.77:cape?1:.74,ride?.52:cape?.98:.86);
  A.part('legs');
  if(!ride)X(0,0,0,()=>{
@@ -47,7 +86,10 @@ function mage(A,T,t,a,head){
      L('M-10 -5 Q3 -4 6 -4 L22 -6 M-9 -26 -3 -27 M-7 -18 5 -21',ink,1.3);
      draw('M-10 -25 6 -24 7 -19 -10 -20Z',T?'#664742':'#99633f',1.4);
      L('M-7 -24 -4 -24 -4 -21 -7 -21Z',light,1.2);
-     if(T)L('M-9 -15 L0 -11 8 -16',brass,1.95)
+     if(T)L('M-9 -15 L0 -11 8 -16',brass,1.95);
+     if(heel===1)L('M-10 -17 7 -13',linen,2.4);
+     else if(heel===2)draw('M-10 -10 Q2 -16 15 -12 L9 -7 -8 -7Z',sun,1.25);
+     else if(heel===3||heel===4)L(heel===3?'M-9 -12 -4 -6 0 -9 8 -8':'M-8 -8 Q-2 -12 3 -9 T14 -9',light,1.65)
    },k)
  }
  A.part('feet');
@@ -60,6 +102,7 @@ function mage(A,T,t,a,head){
    L('M-33 -82 Q-4 -69 19 -58 L40 -78',robe?light:priest?cloth:linen,2.5);
    draw('M-9 -113 8 -114 30 -94 17 -74 5 -76 12 -93Z',priest?cloth:robe?wine:linen,1.9);
    L('M9 -80 16 -78 26 -94',brass,1.6)
+   if(skirt>0&&skirt<5)stitch(skirt,-6,-83,.8)
  }else if(mv>.025){
    // 偏相半个周期，摆动腿抬脚，着地段鞋底锁在地面。
    for(let d=1;d>=-1;d-=2){
@@ -126,6 +169,13 @@ function mage(A,T,t,a,head){
      L('M5 -82 Q19 -67 10 -43 L5 -38 -2 -44',sun,1.6);
      L('M-48 -56 Q-31 -48 -11 -53 L2 -93 M11 -90 19 -63 Q37 -60 44 -66','#c1b998',1.55);
    }
+   if(skirt>0&&skirt<5){
+     if(skirt===1)L('M-39 -45 Q-28 -35 -9 -40 M21 -41 39 -46',light,2.8);
+     else if(skirt===2)draw('M-39 -64 -22 -53 -15 -34 -30 -38 -43 -26Z',night,1.7);
+     else if(skirt===3)draw('M-29 -94 Q-35 -49 -62 -33 L-40 -37 -45 -20 Q-22 -38 -20 -88Z',cloth,2);
+     else draw('M-32 -86 Q-46 -55 -70 -54 Q-57 -42 -40 -48 L-49 -32 Q-23 -33 -15 -79Z',cloth,1.95);
+     stitch(skirt,skirt>2?-34:-29,skirt>2?-49:-45,.96)
+   }
  },1.07,.87-bob/132);
 
   function orb(x,y,r){
@@ -182,6 +232,12 @@ function mage(A,T,t,a,head){
    if(!A.unarmed&&!A.specialWeapon(0,0,0,1)){
     if(priest||east)votive();
     else starStaff();
+    // 有自带画稿的专属杖走独立外观，这里的饰带只给普通杖。
+    if(staffRank===1)L('M-4 -41 3 -36 M-4 -36 3 -31 M-4 -31 3 -26',light,2);
+    else if(staffRank>=2&&staffRank<=4){
+      draw(staffRank===2?'M-11 -61 -3 -52 10 -62 6 -46 0 -40 -7 -48Z':'M-17 -66 -4 -53 2 -61 16 -68 7 -46 0 -38 -12 -50Z',cloth,1.9);
+      stitch(staffRank,0,-49,.72)
+    }
    }
    A.part('');
    draw('M-10 6 Q-14 1 -9 -6 L-5 -10 4 -9 Q10 -9 8 -4 Q10 -1 7 0 Q9 3 6 4 Q6 7 2 8 L-6 9Z',skin,1.9);
@@ -223,14 +279,16 @@ function mage(A,T,t,a,head){
  X(0,bob,0,()=>{
    A.part('chest');
    draw('M14 -155 Q32 -169 39 -151 L50 -121 47 -104 26 -103 17 -127Z',night);
-   X(42,-112,-.42*cast+.035*flow+.12*stride+.18*pulse,()=>{
+   X(42,-112,-lift+.035*flow+.12*stride+point,()=>{
      draw('M-10 -10 24 -22 32 -9 Q10 17 11 39 L-5 23 -15 22Z',T?cloth:linen);
      flat('M-5 -4 24 -14 19 -7 3 4 6 11 -3 4 -9 9Z',T?sun:cream);
      flat('M-10 7 0 5 8 11 23 -7 Q11 15 10 34 L-4 19 -13 17Z',T?night:fold);
      A.part('hands');
      draw('M17 -22 27 -25 36 -12 25 -2Z',wrists?linen:night,1.9);
      L('M19 -19 26 -7',wrists?brass:sun,1.45);
-     X(33,-18,.225+.38*cast-.015*flow-.05*stride-.045*pulse,staff,1.05,1.02)
+     if(cuff>0&&cuff<5&&!A.low)L('M21 -23 30 -10',brass,cuff<3?1.6:3);
+     // 抬杖时腕部回正，杖头错开脸和帽檐。
+     X(33,-18,.225+lift-.015*flow-.05*stride-.66*point,staff,1.05,1.02)
    });
    X(0,0,0,()=>{
    A.part('chest');
@@ -268,6 +326,15 @@ function mage(A,T,t,a,head){
        E(1,10,2,1.9,light,ink,1)
      })
    }
+   if(chest>0&&chest<5){
+     if(chest===1)draw('M-21 -125 Q-6 -121 18 -128 L18 -121 -8 -112 -19 -117Z',leather,1.65);
+     else if(chest===2)draw('M-15 -154 8 -144 24 -151 19 -130 3 -124 -11 -132Z',night,1.7);
+     else if(chest===3)draw('M-17 -148 2 -142 22 -148 16 -129 9 -112 0 -120 -8 -115Z',night,1.95);
+     else draw('M-17 -155 Q7 -131 22 -153 Q18 -117 1 -112 L-8 -126 -11 -119Z',cloth,1.95);
+     if(chest===1)E(-4,-123,2,2,light);
+     else if(chest===2)L('M-10 -144 5 -134 19 -142',brass,2.05);
+     else L(chest===3?'M-14 -144 -2 -129 4 -134 11 -130 20 -143':'M-13 -143 Q7 -121 19 -144 Q12 -124 1 -120',light,1.8)
+   }
    draw('M-18 -178 Q-28 -190 -37 -170 Q-44 -145 -53 -129 L-42 -111 Q-25 -127 -19 -149Z',cloth);
    flat('M-30 -167 Q-37 -140 -43 -136 L-31 -142 -26 -158Z',sun);
    flat('M-20 -161 -35 -132 -44 -126 -44 -118 -26 -133Z',night);
@@ -282,7 +349,7 @@ function mage(A,T,t,a,head){
      })
    }
    // 牧师举掌祝祷，法师掌心托起一星明火。抬掌从手肘展开。
-   if(priest)X(-55,-111,.05*flow+.40*cast-.16*stride,()=>{
+   if(priest)X(-55,-111,.05*flow+(prayer?.37:guard?.08:strike?-.20:.29)*cast-.16*stride,()=>{
      draw('M27 -22 Q-5 8 -11 -18 L-28 -16 Q-38 8 -24 32 L-10 31 -2 42 Q18 29 27 -22Z',cream);
      flat('M-29 0 Q-17 16 9 -3 L6 11 -11 18 -19 12 -20 25Z',linen);
      flat('M0 33 -16 21 -5 24 10 10Z',fold);
@@ -292,21 +359,27 @@ function mage(A,T,t,a,head){
      draw('M-32 -19 -14 -28 -7 -14 -27 -3Z',wrists?cloth:night,2);
      L('M-30 -14 -12 -22',light,2);
      if(wrists)L('M-27 -9 -10 -18',brass,1.8);
+     if(cuff===1||cuff===2)E(-20,-16,cuff+1,cuff+1,light,ink,1.2);
+     else if(cuff===3||cuff===4)draw(cuff===3?'M-31 -16 -35 -5 -23 -11 -18 -6 -11 -17Z':'M-30 -19 Q-26 2 -11 -14 L-22 -12Z',light,1.5);
      A.part('');
-     X(-23,-22,-.22*cast,()=>{
+     X(-23,-22,(strike?.62:prayer?-.51:-.22)*cast,()=>{
        draw('M-6 6 Q-15 -4 -9 -11 L-8 -18 Q-7 -24 -4 -21 L-3 -12 -1 -21 Q3 -25 3 -18 L2 -8 Q8 -11 10 -7 L7 -2 4 4Z',skin,2.1);
        flat('M-10 -6 -6 -9 -3 -7 3 -8 6 -5 1 1Z','#be7d63');
        L('M-3 -13 -4 -6 M-10 -4 -6 -3 M1 -4 5 -8','#87544d',1.35);
        if(cast>.001)X(-4,-33,-.36*cast,()=>{
          c.save();c.globalAlpha*=cast;
-         if(!A.low)E(0,0,29,29,R(0,0,29,'#fffcaaae','#8efcd888','#a7ffbd00'));
-         E(0,0,13,13,null,'#fff6a1',1.5);
-         flat('M0 -18 3 -4 14 0 3 4 0 18 -3 4 -14 0 -3 -4Z','#fffad6');
+         const hue=shadeCast?'#cf87ff':mend?'#7bf1ae':'#ffda6b';
+         if(!A.low)E(0,0,29,29,R(0,0,29,'#fffcaaae',hue+'99',hue+'00'));
+         if(guard)P('M0 -16 Q4 -11 14 -12 Q15 7 0 17 Q-15 7 -14 -12 Q-4 -11 0 -16Z',hue+'6d',cream,2);
+         else if(strike)flat('M0 -23 6 -7 13 -10 8 0 0 19 -7 0 -12 -11 -5 -7Z',hue);
+         else E(0,0,13,13,null,hue,2.8);
+         if(mend)flat('M-4 -12 4 -12 4 -4 11 -4 11 4 4 4 4 12 -4 12 -4 4 -11 4 -11 -4 -4 -4Z','#ebfff4');
+         else flat('M0 -18 3 -4 14 0 3 4 0 18 -3 4 -14 0 -3 -4Z',shadeCast?'#f7deff':'#fffad6');
          c.restore()
-       },.45+cast*.6)
+       },.45+cast*(prayer?.87:.6))
      })
    });
-   else X(-44,-114,.05*flow+.37*cast-.14*stride,()=>{
+   else X(-44,-114,.05*flow+(sky?.51:frost?-.12:storm?.43:arcane?.14:.32)*cast-.14*stride,()=>{
      draw('M19 -20 6 -4 -18 -19 -33 -12 Q-30 11 -36 25 L-27 24 -33 37 Q1 30 10 7Z',G(-17,-20,-5,23,sun,cloth,night));
      flat('M5 -3 13 -9 Q6 2 -9 2 L-23 -4 -14 6 Q2 10 -4 11 Q-13 17 -24 18 L-26 27 Q0 19 6 7Z',night);
      flat('M-26 -2 -20 7 -27 16Z',sun);
@@ -314,7 +387,9 @@ function mage(A,T,t,a,head){
      A.part('hands');
      draw('M-29 -26 -12 -13 -20 5 -32 -3 -38 -14Z',wrists?wine:linen,2);
      L('M-27 -21 -18 -13 -23 -3',wrists?light:fold,1.65);
-     X(19,-25,-.22*cast,()=>{
+     if(cuff===1||cuff===2)E(-24,-10,cuff+1,cuff+1,light,ink,1.2);
+     else if(cuff===3||cuff===4)draw(cuff===3?'M-30 -15 -25 -2 -12 3 -17 -6 -12 -14Z':'M-29 -12 Q-13 3 -11 -16 Q-14 -10 -29 -12Z',light,1.45);
+     X(19,-25,(frost?.22:sky?-.28:-.16)*cast,()=>{
       A.part('');
       P('M-45 6 Q-48 -4 -52 -6 Q-58 -6 -54 2 L-64 -1 Q-69 -8 -72 -5 L-72 -2 Q-81 -7 -78 1 L-68 11 Q-62 15 -55 16Z',A.low?skin:G(-66,-6,-65,15,'#fff2d0',skin,'#d3826b'),ink,2.2);
       L('M-72 -2 -65 5 -60 5 M-64 -1 -61 1 M-55 2 Q-52 2 -51 5','#b06161',1.4);
@@ -323,20 +398,33 @@ function mage(A,T,t,a,head){
       A.part('');
 
        X(-65,-18+1.7*wind-7*cast,.025*flow,()=>{
-         const fire=T?'#fc681a':'#4aabfa';
+         const ember=flare||(!key&&T);
+         const fire=ember?'#fc681a':arcane||storm?'#bc90ff':'#4aabfa';
          if(!A.low)E(0,0,25,25,R(0,1,25,fire+'9a',fire+'42',fire+'00'));
+         if(frost){
+           P('M0 -19 9 -3 0 11 -8 -3Z','#80cde9','#dbf8ff',1.5);
+           flat('M0 -18 0 3 -7 -3Z M7 -3 0 11 0 2Z','#f2ffff');
+           if(key!=='m_ice')E(0,-2,15,6,null,'#a0efff',1.8);
+           return
+         }
+         if(arcane||storm){
+           if(storm)P('M5 -20 -10 0 -2 -1 -6 14 11 -6 2 -5Z','#f3ecff','#b89cf4',1.5);
+           else{E(0,-3,11,11,null,'#e3bfff',2);L('M-7 -3 0 -11 7 -3 0 5Z','#f9eaff',2)}
+           return
+         }
          flat('M0 10 C-13 10 -8 0 -10 -9 Q-5 -7 -5 -3 C-2 -11 -4 -10 0 -19 Q1 -14 5 -10 L8 -12 Q7 -7 10 0 Q11 8 0 10Z',
-           T?G(0,-14,0,10,'#ec4250','#ff6a16','#ffe26a'):G(0,-14,0,10,'#6c72e5','#449cf4','#83fff6'));
+           ember?G(0,-14,0,10,'#ec4250','#ff6a16','#ffe26a'):G(0,-14,0,10,'#6c72e5','#449cf4','#83fff6'));
+         if(key==='m_meteor')E(0,0,7.5,7.5,'#9f372f','#ffb643',1.5);
          flat('M0 7 Q-4 7 -6 0 L-2 2 0 -8 2 -1 5 -3 Q7 5 0 7Z','#fff7d9');
          if(cast>.001&&!A.low){
            c.save();c.globalAlpha*=cast;
            for(let i=0;i<3;i++){
              const q=(t*.8+i*.35)%1;
-             E((i%2?1:-1)*(10+q*5),-17*q-3,1.4,2.6,T?'#ffc856':'#abf7ff')
+             E((i%2?1:-1)*(10+q*5),-17*q-3,1.4,2.6,ember?'#ffc856':'#abf7ff')
            }
            c.restore()
          }
-       },(T?.78:.57)+cast*.65)
+       },(T?.78:.57)+cast*(sky||key==='m_pyro'?.82:.65))
      })
    });
    X(0,0,0,()=>{
@@ -387,8 +475,12 @@ function mage(A,T,t,a,head){
      E(10,-173,4,4,brass,ink,1.55)
    }
 
+   if(shoulder>0&&shoulder<5){
+     draw(clothShoulder[shoulder],shoulder===4?sun:cloth,2);
+     stitch(shoulder,shoulder<3?-37:-34,-163,.81)
+   }
    },1.10,.87)
  });
  A.part('');
- head(2,-204+bob,.012*wind+.055*cast);
+ head(2,-204+bob,.012*wind+(prayer?.14:sky?-.105:strike?-.035:.055)*cast);
 }

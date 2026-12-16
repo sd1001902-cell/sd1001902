@@ -23,6 +23,10 @@
 
 源码按功能分文件，组装后仍在原私有作用域中执行。保留跨文件的变量可见性、重复声明的先后顺序和事件注册时机。部分旧注释提到的编号文件名只作历史参考。
 
+## 预览装备与招式
+
+角色页点「套装」→「外观预览」。切换职业、T1 至 T3 和初装、2、4、6 件，点下方技能名演示。可在未获得装备时比较造型，不改当前穿戴和背包。件数与徽纹在 [insignia.js](src/art/fusion/insignia.js)，招式时序在 [skill-pose.js](src/render/skill-pose.js)，动作在 [motion.js](src/art/fusion/motion.js) 和各甲种的绘制文件。
+
 ## 体验故交录
 
 在主城底栏或聊天页打开「故交」。来信可以直接回，选中在线伙伴可以打招呼。等级相差至少 5 级且有空位时，可以拜师或收徒。完成「遗迹的门」后，双方能进入同一副本、在线且队伍有空位，才可通过私信约队。实际进本后才算赴约。「江湖见闻」收录伙伴近况，公会有成员后还可以处理分装异议、研习及切磋。
@@ -74,8 +78,11 @@ node tests/battle-test.cjs index.html .build/before.html
 ```sh
 npm install --no-save --no-package-lock @napi-rs/canvas@0.1.100
 node tests/fusion-test.cjs index.html
+node tests/p0-test.cjs index.html
 node tests/battle-test.cjs --art index.html .build/before.html
 ```
+
+装备与动作回归覆盖两个阵营的六职业，检查同阶件数、混搭、卸装和传说武器，对照技能蓄力、释放和收招。
 
 人物回归使用临时角色检查 36 种组合、单件替换、动作、营地 NPC 和其他人形外观，发现空图、重复角色或存储写入会报错。改画风时单独运行 `node tests/battle-test.cjs --art index.html` 检查出图，再对照旧版核实变化范围。跨版加 `--art` 的严格对比仅用于画面应当不变的修改。
 

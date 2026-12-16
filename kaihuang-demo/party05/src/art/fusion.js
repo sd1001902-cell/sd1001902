@@ -1,7 +1,9 @@
 /* 人物融合版。绘制仅消费现有 look 与 pose，不向角色、装备或存档回写数据。
    各职业在原稿坐标中拼装，脚底 (0,0)，鞍点 (0,-96)。 */
 const KH_FUSION=(()=>{
+/* @include art/fusion/insignia.js */
 /* @include art/fusion/brush.js */
+/* @include art/fusion/motion.js */
 /* @include art/races.js */
 /* @include art/fusion/locals.js */
 /* @include art/fusion/portrait.js */
@@ -17,34 +19,29 @@ const KH_FUSION=(()=>{
     const t=o.t||0,move=clamp(o.mv||0),phase=o.ph||0,stride=Math.sin(phase)*move;
     const s=o.s||1,act=o.act?.k||'',p=act?clamp(o.act.p||0):0,riding=!!o.riding;
     const low=!o.portrait&&(!!o.battle&&s<2.35||typeof FX!=='undefined'&&FX.low);
-    const pulse=Math.sin(p*Math.PI)**2,cut=act==='slash'?clamp((p-.32)/.2)*clamp((1-p)/.48):0;
-    const lean=(riding?.036:0)+move*.051+cut*.11-(o.hit||0)*.23;
-    const fx=gear?.fx||look.O.fx, rank=gear?.wpHi??look.O.hi??0;
+    const skill=o.act?.skill||'',charging=!!o.act?.charging;
+    const effects=o.effects!==false&&(!o.battle||!o.passive||!(typeof FX!=='undefined'&&FX.low));
+    const fx=gear?.fx||look.O.fx;
+    const ring=act==='cast'&&effects&&!o.act.preview?Math.sin(p*Math.PI)**2:0;
     c.save();
     const h=FIG.h,prev=act?h.swapBrush(c):null;
     try{
-      const A=Object.assign(brush(c,M),M,{time:t,move,phase,stride,riding,low,act,p});
+      const A=Object.assign(brush(c,M),M,{time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
       A.specialWeapon=(...args)=>relic(A,...args);
       c.translate(x,y);c.scale((o.dir||1)*s,s);
       if(!o.noShadow)A.E(0,.85,66*sx,16*sy,'rgba(0,0,0,.40)');
-      if(act==='cast'&&pulse>.02)h.castRing(fx,pulse,t,look.B.sw,o.riding);
-      c.save();
-      c.translate(cut*(riding?1:3),-sy*(96+(riding?0:4*Math.abs(stride))));
-      if(lean)c.rotate(lean);
-      c.scale(sx,sy);c.translate(0,96);
+      if(ring>.02)h.castRing(fx,ring,t,look.B.sw,o.riding);
+      gesture(A,o.hit);
       if(M.race==='qingqiu')foxTails(A,t);
+      if(A.stage('back'))streamers(A);
       paint(A,M.rich('chest'),t,p,(hx,hy,rot)=>{
         A.part('');
+        if(A.rank)regalia(A,hx,hy);
         A.X(hx,hy,rot,()=>portrait(A,M.rich('head'),t,p));
         A.part('')
       });
-      c.restore();
-      if(act==='slash'&&p>.32&&p<.74)h.slashFx(fx,[25*sx,-145*sy],look.B.arm,Math.min(cut,clamp((.74-p)/.22)),p,rank);
-      if(act==='cast'&&p>.62&&p<.82)h.castFx(fx,[72*sx,-137*sy],0,(p-.62)/.2,t,rank);
-      if(act==='shoot'&&p>.51&&p<.73){
-        const v=(p-.51)/.22;
-        c.globalAlpha*=1-.65*v;c.translate(sx*98+v*70,-sy*136);
-        A.part('');A.L('M-19 0H1M-4 -2L1 0L-4 2',rank?'#ffdb96':'#fff4cf',1.5)
+      if(act){
+        A.part('');followThrough(A)
       }
     }finally{if(act)h.swapBrush(prev);c.restore()}
   }
@@ -60,5 +57,5 @@ const KH_FUSION=(()=>{
     const s=Math.min(h*.87/Math.max(61,sy*298),w/Math.max(53,sx*(role==='mage'||role==='priest'?309:298)));
     return {x:w/2,y:h*.94,s}
   }
-  return {draw,frame,mountLeg,local}
+  return {draw,frame,mountLeg,local,progress}
 })();

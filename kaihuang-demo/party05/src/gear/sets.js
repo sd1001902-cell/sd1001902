@@ -239,17 +239,98 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1) {
       '<span><b>'+SLOT_N[it.slot]+(status?'<small class="ok">'+status+'</small>':'')+'</b><em>'+it.source+'</em></span></button>';
   }).join('');
   popup('', '<div class="khSets" style="width:'+w+'px"><div class="khSTabs">'+tabs+'</div>'+
-    '<div class="khSBody">'+cvs('id="khSetModel"',104,116)+'<div class="khSStats"><div class="khSName"><b>'+a.name+'</b> <span>'+dg.n+' · 40 级</span><span class="gold">'+(mine?'已穿 '+a.count+'/6':'试穿')+'</span></div>'+
+    '<div class="khSBody"><button class="khSOpen" data-khpreview>'+cvs('id="khSetModel"',104,98)+'<span>外观预览 ›</span></button><div class="khSStats"><div class="khSName"><b>'+a.name+'</b> <span>'+dg.n+' · 40 级</span><span class="gold">'+(mine?'已穿 '+a.count+'/6':'试穿')+'</span></div>'+
       '<div class="dim">'+item.d+'</div>'+bonus+'</div></div><div class="khSGrid">'+grid+'</div>'+
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+itStats(item)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
   const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq),false);
   const choose=(t,c,i)=>{sfx('click');khSetsPage(back,t,c,i)};
+  const preview=$('#pbody [data-khpreview]');
+  if(preview)preview.onclick=()=>{sfx('click');khSetPreview(()=>khSetsPage(back,tier,cls,pick),tier,cls)};
   for (const b of $$('#pbody [data-khtier]')) b.onclick=()=>choose(+b.dataset.khtier,cls,-1);
   for (const b of $$('#pbody [data-khclass]')) b.onclick=()=>choose(tier,b.dataset.khclass,-1);
   for (const b of $$('#pbody [data-khpiece]')) b.onclick=()=>choose(tier,cls,+b.dataset.khpiece);
 }
+// 预览与实战共用动作入口。放招期间为挥砍、拉弓、举杖暂时留出空间。
+const khExamples={
+  warrior:['w_slash','w_bash','w_quake'], paladin:['pl_strike','pl_light','pl_ward'],
+  rogue:['r_cut','r_poison','r_exec'], hunter:['h_aim','h_quick','h_rain'],
+  mage:['m_bolt','m_ice','m_meteor'], priest:['p_smite','p_mend','p_prayer']
+};
+function khDemoFrame(c,look,cls,skill,p){
+  const {x,y,s}=KH_FUSION.frame(look,288,280,false);
+  const plate=cls==='warrior'||cls==='paladin';
+  const reserve=plate?.77:cls==='priest'?.85:cls==='rogue'?.90:cls==='mage'?.90:.92;
+  const shift=plate?26:cls==='priest'?10:cls==='rogue'?11:0;
+  const q=Math.max(0,Math.min(1,p/.22,(1-p)/.20)),ease=q*q*(3-2*q);
+  const zoom=s*(.93+(reserve-.93)*ease);
+  const act=p?{k:khGestureKind(cls,skill),p,skill,preview:true}:null;
+  c.clearRect(0,0,288,280);
+  FIG.draw(c,x-shift*ease,y-24-(plate?8*ease:0),look,{t:1.2+p,portrait:true,s:zoom,dir:1,act});
+}
+// 独立的纸娃娃。只组合白装和指定阶的外观，角色、背包及所选图鉴条目都不改变。
+function khSetPreview(back,tier,cls,count=6) {
+  const {race,fac}=CH, eq=WEAR.setEq(cls,0,0), prefix='set'+tier+'_'+cls+'_';
+  const parts=KH_WEAVE_PARTS.filter(Boolean);
+  for(const slot of parts.slice(0,count))eq[slot]=prefix+slot;
+  if(count)eq.weapon=prefix+'weapon';
+  const look=WEAR.look(cls,race,fac,eq);
+  const examples=khExamples[cls];
+  const stage=['初装','2 件','4 件','6 件'];
+  const notes=['初装 · 白色装备','2 件 · 纹扣','4 件 · 纹扣与肩饰','6 件 · 职业徽纹与招式特效'];
+  const group=(key,options,current,label)=>'<div class="khPicks">'+options.map(v=>
+    '<button data-khp'+key+'="'+v+'" aria-pressed="'+(current===v)+'" class="'+(current===v?'sel':'')+'">'+label(v)+'</button>').join('')+'</div>';
+  let frame=0;
+  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
+  const w=Math.max(436,Math.min(636,LW-SAFE.l-SAFE.r-82));
+  popup('', '<div class="khSets khPreview" style="width:'+w+'px">'+
+    '<div class="khPStage">'+cvs('id="khPModel"',288,280)+'<span>'+notes[count/2]+'</span></div>'+
+    '<div class="khPControls"><div class="khPTitle"><b>'+KH_PATTERN[cls][tier-1][0]+'</b><span>'+RACE[race].n+' · 外观预览</span></div>'+
+      group('class',CLS_LIST,cls,c=>clsN(c,fac))+group('tier',KH_TIERS,tier,t=>'T'+t)+group('count',[0,2,4,6],count,n=>stage[n/2])+
+      '<div class="khPNote">'+ITEM[eq.weapon].n+' · 武器不计套装件数</div>'+
+      '<div class="khPShow"><span>演示招式</span>'+examples.map(id=>'<button class="khPDemo" data-khplay="'+id+'">'+SK[id].n+'</button>').join('')+'</div></div></div>',
+      [{t:'返回图鉴',fn:()=>{stop();back()}}]);
+  const cv=$('#khPModel'), c=cv.getContext('2d');
+  c.scale(2,2);
+  const plays=$$('#pbody [data-khplay]');
+  function change(t,r,n){stop();sfx('click');khSetPreview(back,t,r,n)}
+  for(const b of $$('#pbody [data-khpclass]'))b.onclick=()=>change(tier,b.dataset.khpclass,count);
+  for(const b of $$('#pbody [data-khptier]'))b.onclick=()=>change(+b.dataset.khptier,cls,count);
+  for(const b of $$('#pbody [data-khpcount]'))b.onclick=()=>change(tier,cls,+b.dataset.khpcount);
+  for(const play of plays)play.onclick=()=>{
+    const id=play.dataset.khplay;
+    for(const b of plays)b.classList.toggle('playing',b===play)
+    stop();sfx('click');
+    const start=performance.now();
+    function step(now){
+      frame=0;
+      if(SCREEN!=='pop'||!cv.isConnected)return;
+      const p=Math.max(0,(now-start)/(khPoseQuick.has(id)?780:khPoseHeavy.has(id)?1230:1050));
+      if(p>=1){play.classList.remove('playing');khDemoFrame(c,look,cls,id,0);return}
+      khDemoFrame(c,look,cls,id,p);frame=requestAnimationFrame(step)
+    }
+    frame=requestAnimationFrame(step)
+  };
+  khDemoFrame(c,look,cls,examples[0],0)
+}
 if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend', `<style>
+.khSOpen{display:grid;justify-items:center;flex:none;border-radius:3px}
+.khSOpen span{display:block;width:94px;line-height:18px;background:#282016;border:1px solid #836844;border-radius:3px;color:#eed39a;font-size:12px}
+.khSOpen:active,.khPreview button:active{filter:brightness(1.35)}
+.khPreview{display:grid;grid-template-columns:minmax(0,1fr) minmax(238px,51%);gap:12px;align-items:stretch}
+.khPStage{position:relative;display:grid;place-items:center;min-width:0;border:1px solid #594b38;border-radius:4px;background:radial-gradient(ellipse at 50% 40%,#625040,#33281f 54%,#171310)}
+.khPStage canvas{width:288px;max-width:100%;height:auto!important;display:block}
+.khPStage span{position:absolute;bottom:5px;color:#f0cd85;font:600 13px var(--serif);text-align:center}
+.khPControls{display:grid;align-content:space-between;gap:7px;min-width:0}
+.khPTitle{display:flex;align-items:center;justify-content:space-between;color:#c5b697;font-size:12px}
+.khPTitle b{font:700 20px var(--serif);color:#f2dcad;letter-spacing:2px}
+.khPicks{display:grid;gap:5px;grid-template-columns:repeat(3,1fr)}
+.khPicks:nth-child(4){grid-template-columns:repeat(4,1fr)}
+.khPicks button,.khPDemo{color:#d4c6ac;background:linear-gradient(#2b251f,#191613);border:1px solid #564938;border-radius:3px;font:600 14px var(--serif);height:36px;touch-action:manipulation}
+.khPNote{font-size:12px;text-align:center;color:#b4a68e}
+.khPShow{display:grid;align-items:center;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;font-size:13px;color:#d8bf92}
+.khPDemo.playing{border-color:#ffd985;color:#fff6c5;box-shadow:inset 0 0 8px #ffc75c55}
+.khPDemo{height:39px;background:linear-gradient(#833526,#581d17);color:#fce7bf;border-color:#b08a51;letter-spacing:1px}
 .khSetLink{line-height:18px;text-align:left;font-size:11px;border-bottom:1px dotted #887149}
 .khSets{max-width:100%;font-size:12px;line-height:1.35}
 .khSTabs{display:flex;gap:4px;margin-bottom:5px}

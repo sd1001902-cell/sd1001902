@@ -42,6 +42,12 @@
 - 主城、野外和任务对话传入原 NPC 编号。四张野外地图按职务和区域分配徽记、服色与表情。故交、路人和队友沿用自身装备，天倾墟人形保留原有阵营配色。
 - 只缓存路径和外观，不把画面状态写入角色。战斗中被动人物复用最多 64 张姿态图，主角、出招和受击直接绘制。头像按耳尖和帽檐取景，全身预览留足长杖与披风的空间。
 
+## 装备外观与战斗动作
+
+- 沿用融合稿。八处装备分别按实穿物品绘制，白、绿、蓝、紫和团本装备逐档改变轮廓与细节。传说武器保留专属原画。头、肩、胸、手、腿、脚只统计本职业同阶防具，2 件加纹扣，4 件加肩饰，6 件出现职业徽纹，出招时短暂亮起。混搭显示件数最多的一组，平手取高阶。武器与披风不计入件数。
+- 角色页点「套装」或副本页点「职业套装」，再点「外观预览」。按当前种族、阵营展示六职业、三个团本、初装和 2、4、6 件，带同阶武器。每职三招可点按演示。预览只生成临时穿搭，关窗或切换即停。
+- 实战按读条、取消、实际释放事件驱动蓄力、出手和收招，普攻不复用上一招的技能编号。动作只影响绘制，不改变战斗时钟、命中、伤害或冷却。低特效减少附加绘制。装备外观与动作均不增加存档字段。
+
 ## 装备、坐骑与公会
 
 - 14 个装备栏。装备包含基础属性与绿字属性。40 级时，本职业同阶的头、肩、胸、手、腿、脚按 2 / 4 / 6 件生效。武器、戒指、饰品独立，保留旧物品 ID。
@@ -83,6 +89,7 @@
 | 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |
 | 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |
 | 人物融合稿 | [入口与取景](../../kaihuang-demo/party05/src/art/fusion.js) · [种族](../../kaihuang-demo/party05/src/art/races.js) · [职业、脸部和 NPC](../../kaihuang-demo/party05/src/art/fusion/) · [姿态缓存](../../kaihuang-demo/party05/src/render/actors.js) · [回归](../../kaihuang-demo/party05/tests/fusion-test.cjs) |
+| 装备进阶与招式 | [套装预览](../../kaihuang-demo/party05/src/gear/sets.js)、[部件和徽纹](../../kaihuang-demo/party05/src/art/fusion/insignia.js)、[技能姿势](../../kaihuang-demo/party05/src/render/skill-pose.js)、[职业动作](../../kaihuang-demo/party05/src/art/fusion/motion.js)、[外观回归](../../kaihuang-demo/party05/tests/p0-test.cjs) |
 | 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
 
 视觉延续山海题材和现有主城、首领、技能风格。优先保证手机横屏可读、操作区无遮挡，再核对平板和桌面比例。涉及渲染时，比较同一设备改动前后的主城与团战表现。

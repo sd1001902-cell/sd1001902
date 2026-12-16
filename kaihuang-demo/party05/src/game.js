@@ -49,6 +49,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include art/fusion.js */
 /* @include art/figures.js */
 /* @include art/outfits.js */
+/* @include render/skill-pose.js */
 /* @include render/actors.js */
 /* @include render/scenery.js */
 /* @include render/city.js */

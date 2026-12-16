@@ -4,12 +4,22 @@ function rogue(A,T,t,a,head) {
  const armed=!A.unarmed,run=ride?0:(A.move||0),ph=A.phase||0,stride=Math.sin(ph)*run,small=A.low;
  const royal=A.rich('back'),armElite=A.rich('hands'),weaponElite=A.rich('weapon');
  const shoulder=A.rich('shoulder'),bootElite=A.rich('feet'),legElite=A.rich('legs');
+ const chest=A.stage('chest'),pauldron=A.stage('shoulder'),bracer=A.stage('hands');
+ const knee=A.stage('legs'),boot=A.stage('feet'),cape=A.stage('back');
  const sn=Math.sin,pi=Math.PI;
  const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
  const pulse=(l,r)=>a<=l||a>=r?0:sn((a-l)/(r-l)*pi)**2;
- const action=A.act&&Number.isFinite(A.p)?A.p:a,up=ease(action/.19)*(1-ease((action-.72)/.28));
- const pull=ease((action-.14)/.36)*(1-ease((action-.49)/.11));
- const strike=ease((action-.26)/.22)*(1-ease((action-.52)/.48));
+ const action=A.mode==='device'?0:A.act&&Number.isFinite(A.p)?A.p:a,skill=action?A.skill:'';
+ const aim=skill==='h_aim'||skill==='h_pierce',snap=skill==='h_quick'||skill==='h_conc';
+ const rain=skill==='h_rain'||skill==='h_locust';
+ const quick=skill==='r_cut'||skill==='r_kick',finish=skill==='r_exec'||skill==='r_stab';
+ const cross=skill==='r_phantom'||skill==='r_flurry'||skill==='r_poison';
+ const up=ease(action/(snap?.1:.19))*(1-ease((action-(snap?.58:.72))/.28));
+ const release=ease((action-.5)/(snap?.06:.1));
+ const tension=ease((action-(aim?.1:snap?.29:.14))/(aim?.33:snap?.2:.36));
+ const draw=tension*(snap?.68:rain?.87:1),pull=draw*(1-release);
+ const strike=ease((action-(finish?.31:quick?.34:.26))/(finish?.18:quick?.13:.22))*(1-ease((action-.52)/(quick?.26:.48)));
+ const opposite=cross?ease((action-.39)/.21)*(1-ease((action-.64)/.36)):strike;
  const bow=pulse(0,.39),flash=pulse(.21,.74),guard=pulse(.22,1);
  const wind=sn(t*2.1+.52),breathe=sn(t*2.51);
  const x=1.02*wind-3.4*bow+4.3*flash, y=1.64*breathe+4.2*bow-4.7*flash-(hunter?6:0);
@@ -27,6 +37,50 @@ function rogue(A,T,t,a,head) {
  const bronze=(u,v,w,z)=>small?'#d3a46d':G(u,v,w,z,'#fbe3a4','#bc834a','#80523f','#dbac60');
  const mail=(u,v,w,z)=>small?'#8a8999':G(u,v,w,z,'#d7d8df','#8e91a6','#595269','#423749');
  const silk=(u,v,w,z)=>small?cloth:G(u,v,w,z,tint,cloth,shade);
+
+ // 以同一片皮革上的铆带、包钢、兽面与羽鳞区分阶段。T3沿用定稿的月牙和鸦羽。
+ function crest(stage,cx,cy,s,angle=0){
+   if(!stage||stage===5||(small&&s<.85))return;
+   X(cx,cy,angle,()=>{
+     if(s<.85&&(stage===3||stage===4)){
+       // 护腕与护腿呼应肩甲的切口和包边，不重复整枚面具。
+       if(stage===3){
+         p('M-14-8L-3-4 13-9 11 1 1 10-9 5Z',slate,2);
+         line('M-10-4L-2 1 9-4',hunter?'#ebc67e':'#d5ccd1',2.7);
+       }else{
+         p('M-10-10L4-4 12-10 11 4 0 12-2 7-10 9Z',shade,1.8);
+         patch('M-9-8L3-2 9-6 4 2Z M-6 1L7 4 1 7Z','#a7e8d0');
+       }
+     }else if(stage===1){
+       p('M-14-5L-10-10 13 5 10 11Z',light,1.5);
+       line('M-12 8L12-7',edge,3);
+       E(0,0,3,3,steel,ink,1.25);
+     }else if(stage===2){
+       p('M-13-7L-5-11 10-10 14 2 3 11-10 8Z',mail(-5,-10,6,9),1.9);
+       patch('M-11-6L-1-9-4 1-9 6Z',shine);
+       line('M-4 0L3 5 10-2',ink,2);
+     }else if(stage===3){
+       if(hunter){
+         p('M14-10Q-4-7-21-15L-13-4-21-6-11 4-15 4-3 12 11 2Z',slate,2);
+         patch('M-18-12L10-7-4-3Z M-16-3L7 0-5 3Z','#ebc67e');
+       }else{
+         p('M-14-13L-2-8 13-12 11 4 0 14-10 6Z','#d5ccd1',2);
+         patch('M-12-7L-2-2-3 1-10-1Z M2-2L11-8 9-1 3 1Z M1 3L8 1 1 10Z',fold);
+       }
+     }else if(stage===4){
+       if(hunter){
+         p('M13-8Q-3-5-22-17L-13-5-20-5-10 3-17 4Q-6 17 9 6Z','#c8e8dc',2);
+         patch('M-14-8L7-2-2 0Z M-11 0L5 3-2 6Z',shade);
+       }else{
+         p('M-14-5L-3 0 13-7 10 5 0 14-11 7Z M-15-12L-1-8 14-14 10-3 0 5-12 0Z',slate,1.82);
+         line('M-12-7L-1 0 10-7M-8 3L0 9 8 2','#a7e8d0',2.2);
+       }
+     }else{
+       p('M0-15L5-5 15 0 4 5 0 14-6 5-15 0-5-4Z',bronze(-11,-7,9,6),1.65);
+       patch('M0-7L5 0 0 7-5 0Z',fold);
+     }
+   },s);
+ }
  function quill(u,v,tilt,k,wide=1) {
    X(u,v,tilt,()=>{
      p('M2-2Q-16-14-32-8L-26-6Q-46-8-62 2Q-51 0-36 6L-30 4-32 7Q-15 13 2 1Z',
@@ -57,8 +111,9 @@ function rogue(A,T,t,a,head) {
      line('M-83 94Q-68 106-49 108M-46 109L-35 109',hem,1.6);
      if(royal){
        line('M-78 91Q-60 104-39 103M-79 98L-64 99-65 90-73 98',edge,1.4);
-       crescent(-55,84,.82,-.28,'#e8d69d');
+       if(cape>=5)crescent(-55,84,.82,-.28,'#e8d69d');
      }
+     crest(cape,-49,84,.91,-.31);
    },1,ride?.55:1);
    if(!armed)return;
    A.part('weapon');
@@ -116,6 +171,7 @@ function rogue(A,T,t,a,head) {
      patch('M-13 8L-5 7 14 10 29 8 30 12 15 14 4 12-14 14Z',ink);
      line('M8-2L14 3 24 6',edge,1.42);
      line('M-8 1L4 3',dark,1.76);
+     if(near)crest(boot,-1,-2,.51);
      if(ride)line('M-16-2Q-21 19 8 16L20 15 20 6',steel,2.53);
    });
    A.part('legs');
@@ -123,6 +179,7 @@ function rogue(A,T,t,a,head) {
      p('M-16-5L-2-13 13-7 12 7 1 13-14 8Z',legElite?mail(-10,-9,6,10):hide,1.9);
      patch('M-13-4L-3-11 8-7-3-5-10 3Z',legElite?steel:light);
      line('M-10 4L0 9 9 4',legElite?'#ebc788':edge,1.48);
+     crest(knee,-1,-1,.78);
    });
  }
  function sleeve(sx,sy,ex,ey,hx,hy,far){
@@ -144,11 +201,16 @@ function rogue(A,T,t,a,head) {
       p('M-6 8L3 5 8 10 2 24-5 27Z',mail(-4,7,4,19),1.3);
       line('M-3 11L0 20 4 12',hem,1.34);
     }
+    crest(bracer,0,12,.68,-.2);
    });
  }
 
- const angle=.32*(1-up)+(.035*wind-.05*stride)*(1-up);
- const bx=70+20*up-4*stride*(1-up),by=-104-26*up+3*breathe*(1-up);
+
+ // 仰射、疾射和蓄力共享同一个弦心，角度变化时手、箭、弦一起转动。
+ const recoil=release*up;
+ const angle=(.32+.035*wind-.05*stride)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
+ const bx=70+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
+ const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil;
  let specialBow=false;
  function stringX(){return specialBow&&Number.isFinite(A.bowTipX)?A.bowTipX:-26}
  function nock(){return stringX()*(1-pull)-97*pull}
@@ -166,14 +228,14 @@ function rogue(A,T,t,a,head) {
  }
  function huntBow(){
    // 远手举起弓身，近手跟随弦的张力，松弦后短暂停留再放下。
-   sleeve(26,-136,46+13*up,-99-34*up,bx,by,true);
+   sleeve(26,-136,46+(rain?19:13)*up,-99-(rain?46:snap?18:34)*up,bx,by,true);
    if(armed){
      A.part('weapon');
      specialBow=A.specialWeapon(bx,by,angle,1,false);
      X(bx,by,angle,()=>{
        if(!up)drawString();
        if(!specialBow){
-         for(const side of [-1,1])X(0,0,0,()=>{
+         for(let side=-1;side<=1;side+=2)X(0,0,0,()=>{
            p(east?'M-6 6Q-4-13-12-29L-35-64-26-83-24-65Q-2-45 2-23L6 6Z':
              'M-6 6Q-6-39-20-56L-29-67-26-83-22-69Q7-44 6 6Z',
              weaponElite?G(-15,-72,6,-5,'#d0eef0','#458588','#245062','#152837'):'#895637',2.65);
@@ -208,7 +270,7 @@ function rogue(A,T,t,a,head) {
     patch('M-19-7Q-37 8-50 12L-47 13-52 17Q-40 23-34 19Q-25 18-19-7Z',cloth);
     patch('M-8-4Q-18 28-46 33L-18 33 7 2Z',shade);
     line('M-51 17L-45 20M-44 33L-36 31',hem);
-    quill(-17,-4,-.42+.04*wind,.63,.9);
+    if(cape>=5)quill(-17,-4,-.42+.04*wind,.63,.9);
    }else{
     p('M-23-16Q-27 5-52 15L-38 17-45 21Q-20 28-2 22L33 12 22-10Z',shade);
     patch('M-27-4Q-29 5-47 14Q-26 13-19 8L-41 20-13 18-13-1Z',cloth);
@@ -226,7 +288,8 @@ function rogue(A,T,t,a,head) {
      patch('M4-14Q-15-29-44-23Q-73-16-90-25Q-75-12-49-17Q-18-22 1-5Z',shade);
      patch('M-99-38Q-77-27-57-30L-36-34Q-66-21-92-31Z',tint);
      line('M-107-27Q-86-8-59-10M-61-30L-47-32M-41-33Q-24-38-9-32',hem,1.68);
-     if(royal)line('M-91-28L-73-18-59-22-74-24-68-19','#ddb777',1.6);
+     crest(cape,-67,-20,.68,.22);
+     if(cape>=5)line('M-91-28L-73-18-59-22-74-24-68-19','#ddb777',1.6);
      else line('M-85-26L-78-13M-81-25L-74-12',hem,1.22);
    });
  });
@@ -291,16 +354,24 @@ function rogue(A,T,t,a,head) {
    line('M-49-48L-43-46M-35-43L-29-43',edge);
  }
 
- A.part('feet');if(bootElite)p('M-61-35L-51-33-60-22-63-19Z','#72738b',1.35);
+ crest(knee,-40,-49,.8,.09);
+ A.part('feet');crest(boot,-55,-28,.55,.21);if(bootElite)p('M-61-35L-51-33-60-22-63-19Z','#72738b',1.35);
  }
  const handMotion=run>.025||up>.001;
- const farX=68+20*strike+6*stride,farY=-107-26*strike+6*stride;
- const nearX=hunter?(-39+12*stride)*(1-up)+(64-72*ease((action-.14)/.36)-8*pulse(.48,.8))*up:-49+75*strike-13*stride;
- const nearY=hunter?-74-58*up:-74-37*strike-8*bow-5*stride;
- const elbow=-48+49*up-49*ease((action-.15)/.32)*up+stride*9*(1-up);
+ // 交错出手时近手滞后，终结技先收肘再前探，疾攻的副手守在身前。
+ const farX=68+(finish?27:cross?9:20)*strike+6*stride-(finish?13*bow:0);
+ const farY=-107-(finish?4:cross?35:26)*strike+6*stride-(finish?23*bow:0);
+ let nearX=-49+(quick?17:finish?86:75)*opposite-13*stride;
+ let nearY=-74-(quick?9:finish?57:37)*opposite-(finish?26:8)*bow-5*stride;
+ const elbow=-48+49*up-49*draw*up+stride*9*(1-up);
  X(x,y,0,()=>{
-   if(hunter)huntBow();
-   else if(handMotion)sleeve(26,-136,46+11*strike,-99-33*strike,farX,farY,true);
+   if(hunter){
+     huntBow();
+     const anchor=stringX()*(1-draw)-97*draw;
+     nearX=(-39+12*stride)*(1-up)+(bx+anchor*Math.cos(angle)-9*release)*up;
+     nearY=-74*(1-up)+(by+anchor*sn(angle)-2+6*release)*up;
+   }
+   else if(handMotion)sleeve(26,-136,46+11*strike,-99-(finish?15:33)*strike,farX,farY,true);
    else{
      A.part('chest');
    // 远臂略屈，袖口用布条收紧。
@@ -335,7 +406,7 @@ function rogue(A,T,t,a,head) {
      p('M-22-136L11-149 33-142 35-127 20-115 7-106-14-120Z',G(-5,-145,15,-114,slate,soft,fold),1.8);
      patch('M-13-134L18-141 32-137 12-121Z',T?'#447676':'#798152');
      line('M-9-122L11-110 30-124M-15-128L5-115',edge,1.8);
-     if(T)crescent(16,-127,.8,.5,'#f5dfaf');
+     if(chest>=5)crescent(16,-127,.8,.5,'#f5dfaf');
      p('M-21-98Q-1-90 23-99L27-78 3-56-22-69-35-79Z',silk(0,-98,-18,-58));
      patch('M-11-88L12-91 22-79 5-66-10-72Z',shade);
      line('M-26-72L3-60 22-77M-1-68L16-81',edge,1.65);
@@ -365,6 +436,7 @@ function rogue(A,T,t,a,head) {
    line('M15-138Q4-121-25-106',light,1.42);
    p('M-1-126L6-119 0-113-9-120Z',T?bronze(-4,-127,3,-113):steel,1.24);
    patch('M-1-124L3-119 0-116-5-120Z',dark);
+   crest(chest,17,-121,.91,-.13);
    // 腰带与挂包
    p('M-31-102Q-7-95 25-103L24-91Q-5-81-31-90Z',hide);
    line('M-28-99Q-9-94 18-99',light,1.8);
@@ -379,10 +451,10 @@ function rogue(A,T,t,a,head) {
    });
 
    if(hunter){
-     sleeve(-28,-134,elbow,-105-26*up,nearX,nearY,false);
+     sleeve(-28,-134,elbow,-105-(rain?10:aim?33:26)*up,nearX,nearY,false);
      if(!up)fist(nearX,nearY,0,true);
    }else if(handMotion){
-     sleeve(-28,-134,-48+35*strike-9*stride,-107+3*strike,nearX,nearY,false);
+     sleeve(-28,-134,-48+(quick?8:35)*opposite-9*stride,-107+(finish?-9:3)*opposite,nearX,nearY,false);
    }else{
    A.part('chest');
    // 近臂。弯折处由袖口压住护腕，前臂随身体前倾。
@@ -402,8 +474,8 @@ function rogue(A,T,t,a,head) {
    if(armElite){
      p('M-46-100L-36-96-40-85-49-83Z',mail(-49,-98,-42,-82),1.35);
      line('M-46-98L-48-86',hem);
-
    }
+   crest(bracer,-48,-94,.68,.15);
    }
    A.part('shoulder');
    if(hunter){
@@ -411,7 +483,7 @@ function rogue(A,T,t,a,head) {
      if(shoulder){
        p('M-22-143Q-46-145-59-130L-49-132-55-123-38-115-24-129Z',mail(-45,-140,-37,-119),1.8);
        patch('M-26-138L-40-135-47-124-35-122Z','#305162');
-       crescent(-38,-131,.72,-.31,'#ffe4b3');
+       if(pauldron>=5)crescent(-38,-131,.72,-.31,'#ffe4b3');
      }else line('M-57-129L-40-124-26-130',edge,2.12);
    }else if(!shoulder){
      p('M-51-133Q-46-148-34-151L-17-144-27-132-37-126Z',G(-46,-142,-37,-120,light,hide,dark));
@@ -420,7 +492,11 @@ function rogue(A,T,t,a,head) {
      E(-42,-133,1.84,1.84,steel,ink,1.24);
    }
 
-   if(shoulder&&!hunter){
+   if(!hunter&&pauldron>0&&pauldron<5){
+     p('M-22-146Q-47-162-63-138L-56-137-60-131-36-121-21-135Z',pauldron===1?hide:slate,2.2);
+     line('M-56-135L-39-127-27-135',edge,1.91);
+   }
+   if(pauldron>=5&&!hunter){
      quill(-19,-148,.024+.043*wind,.98,1.03);
      quill(-17,-145,-.32+.033*wind+.06*guard,1.05,1.2);
      quill(-21,-144,-.697+.042*wind+.07*guard,.9,1.16);
@@ -429,6 +505,8 @@ function rogue(A,T,t,a,head) {
      line('M-55-136L-43-131-28-140M-51-146L-44-149','#efca86',1.87);
    }
 
+   if(pauldron===4&&hunter)quill(-24,-146,.09+wind*.045,.98,.91);
+   crest(pauldron,-41,-134,1.04,-.24);
    A.part('back');
    p('M-31-161L14-158 33-163 39-148Q29-137 15-131Q-8-133-31-145L-37-153Z',silk(-5,-159,-12,-130));
    patch('M-29-152Q2-138 33-150L18-144 29-145Q19-136 11-134L-17-140Z',shade);
@@ -449,7 +527,7 @@ function rogue(A,T,t,a,head) {
        A.part('weapon');
        X(bx,by,angle,()=>{
          drawString();
-         if(action>=.15&&action<.51){
+         if(action>=.15&&action<.5){
            X(nock(),-2,0,()=>{
              const tip=53+57*pull;
              X(0,0,0,()=>{
@@ -507,9 +585,9 @@ function rogue(A,T,t,a,head) {
    fist(u,v,r,near);
  }
  if(!hunter){
-   dagger(farX+x,farY+y,-.68+.038*breathe+.25*bow-.45*guard+1.11*strike,false);
-   dagger(nearX+x,nearY+y,-.535-.035*wind-.19*bow+.88*guard-2.79*strike,true);
+   dagger(farX+x,farY+y,-.68+.038*breathe+.25*bow-.45*guard+(finish?.92:cross?1.83:quick?1.35:1.11)*strike,false);
+   dagger(nearX+x,nearY+y,-.535-.035*wind-.19*bow+.88*guard-(quick?.34:finish?3.16:cross?3.72:2.79)*opposite,true);
  }
  A.part('');
- head((hunter?8:12)+x,-187+y,.03+.015*breathe+.049*bow-.03*flash);
+ head((hunter?8:12)+x,-187+y,.03+.015*breathe+.049*bow-.03*flash+(rain?-.11*up:aim?.05*draw:finish?.08*bow:0));
  }
