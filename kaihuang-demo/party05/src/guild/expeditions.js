@@ -1,0 +1,220 @@
+// 自主团用短时间片结算一次首领战。只读成员快照，不创建 G，不改角色或社交世界。
+// 复用本体血量、狂暴、伤害、关键招式时钟、天赋和公会装备。移动/施法折算为职责检定和输出窗口。
+// 格式为招式键、责任分工、失误说明；同一首领有多项时分别计时。
+const KH_AUTO_TASK={
+  badger:[['fixate','move','追猎没拉开']],
+  tusk:[['soak','stack','震地分摊人数不足']],
+  golem:[['cast','kick','星骸震荡漏断'],['pads','dps','充能没及时踩掉']],
+  bifang:[['los','move','焚天没躲到掩体后']],
+  qinpi:[['swap','dps','双禽血量没有压平']],
+  jiuying:[['chain','heal','九首连啼没抬起血线'],['half','move','水火分界站错侧']],
+  gudiao:[['snatch','dps','掠食没及时救人'],['quill','move','踩到羽刺']],
+  jiuweihu:[['mirror','dps','幻身没打对'],['charm','kick','媚眼没打断']],
+  yayu:[['elixir','dps','没拦住不死药'],['shackle','move','桎梏没解开']],
+  kui:[['ring','move','雷环没有躲开'],['bone','dps','雷骨没及时传出去']],
+  daxie:[['shell','dps','缩壳时没停手，受到反伤'],['foam','dps','气泡没打掉']],
+  kun:[['tide','move','涨潮没向中间收拢'],['mark','move','潮印没找对颜色']],
+  tg_dashe:[['still','move','伏听时移动被咬'],['trail','move','循迹带到人群']],
+  tg_longchi:[['cast','kick','龙吟漏断'],['seal','tank','没把龙螭引到符上']],
+  tg_jiufeng:[['still','move','环顾时没站稳'],['circleT','move','没躲开落焰']],
+  t_fei:[['plague','heal','疫潮没及时驱散'],['cone','tank','疫角扫到了人群']],
+  t_taowu:[['gnaw','swap','碎骨三层未换坦'],['spread3','move','凶顽没散开']],
+  t_tuo:[['brood','dps','小鼍漏了转火'],['sludge','stack','喷泥分摊不足五人',5]],
+  t_qiongqi:[['split3','stack','噬义一侧不足四人',8]],
+  t_lei:[['twin','swap','双首齐啄副坦没接住'],['shelter','move','焚风没进羽圈']],
+  t_hundun:[['eat','heal','噬心没保住主坦'],['gather','stack','坍缩不足七人',7],['dance','move','乱舞没有跟上安全区']],
+  t_yong:[['gaze','move','四目没有背身'],['scream','heal','自号打断了治疗']],
+  t_taotie:[['swallow','swap','吞坦后无人接手'],['plague','heal','喷泥时疫潮扩散'],['gaze','move','四目没有背身']],
+  tq_xiqu:[['gore','swap','抵角没由副坦接住'],['lanes','move','撼林踩到树影']],
+  tq_kunpeng:[['cast','kick','覆海长鸣漏断'],['tether','move','羽缚连线没有解开']],
+  tq_xiangliu:[['chorus','dps','断颈没封住，蛇首再生']],
+  tq_chen:[['tether','move','沉锁没靠拢'],['council','swap','两祝靠得太近，同源回血']],
+  tq_zhurong:[['pyre','tank','熔核没烧掉'],['kindle','heal','焚心血线没抬起来']],
+  tq_ge:[['armor','dps','没有上弩车破甲'],['duel','heal','决斗队友阵亡']],
+  tq_chiyou:[['fog','move','大雾里掉队'],['stance','tank','五兵朝向失控']],
+  tq_gonggong:[['ram','swap','没人接触柱'],['lanes','move','没躲过天裂']],
+  nt_gargoyle:[['stone','light','石皮未破，双翼俯冲']],
+  nt_wolf:[['wolf','light','狼王没撞上光网']],
+  nt_count:[['coffin','dps','开错了石棺，伯爵吸血']],
+  nt_witch:[['witch','light','折射失败，走廊封锁']],
+  nt_rider:[['horse','swap','副坦没到暗窗接应']],
+  nt_siren:[['note','light','漏接音符，全团失声']],
+  nt_king:[['king','light','王冠的刻印没有反噬']],
+  nt_dragon:[['scale','light','颚鳞没有击碎']]
+};
+// 秒伤按同等级无走位基准估算，乘各角色的实际天赋倍率、种族和装备。治疗量只记有效治疗。
+function khAutoUnit(W,row,D,lead){
+  const {p,lv,role}=row, c=p.c, tree=row.tree??khChatSpec(p,role);
+  const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
+  const eq=p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
+  const delta=D.m7?clamp(khGuildIl(eq)-D.gearIl,-8,12):0;
+  const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp)*(1+.023*delta);
+  const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
+  const crit=.15+gear.crit+T.crit+(race.crit||0)/100;
+  const skill=p.skill??socSkill0(W.seed,p.i,p.p);
+  const command=(lead.command??50)/100,tactics=(lead.tactics??50)/100;
+  const rank=clamp(.69*skill+.16*command+.15*tactics+.05*(lead.teamwork||0),0,1);
+  const avoid=clamp(.43+.56*rank+.026*clamp(row.practice||0,0,8),.43,.985);
+  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*(1+.039*delta)*(.78+.31*rank)*(1+.5*crit);
+  const dmg=role==='tank'?274:role==='heal'?79:({
+    warrior:[0,663,672],paladin:[0,0,616],priest:[0,0,714],
+    rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799]
+  })[c][tree];
+  const healing=c==='paladin'?466:tree===1?709:723;
+  return {i:p.i,max,hp:max,armor,role,avoid,dmg:0,heal:0,reserve:0,
+    dps:dmg*T.dmgP*power*(.42+.58*lv/40),
+    hps:role==='heal'?healing*T.healP*power*(.65+.35*lv/40):0,
+    interrupt:SK[INTR_SK[c]]?.lv<=lv};
+}
+function khAutoFight(W,team,dg,boss,lead,R){
+  const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=NT_CLOCK[boss];
+  const units=team.map(x=>khAutoUnit(W,x,D,lead)),alive=u=>u.hp>0;
+  const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='heal');
+  const dps=units.filter(u=>u.role==='dps'),kicks=units.filter(u=>u.interrupt);
+  // 双禽、三祝分别计血，双生石像鬼共用一条血。
+  const spells=[M.abil,M.m4,M.m5,M.m6,M.m7].filter(Boolean).flat();
+  const echo=M.twin?MOB[M.twin].hp:boss==='tq_chen'?MOB.tq_xing.hp+MOB.tq_chao.hp:0;
+  const scale=k*dgTalK(dg),max=Math.round((M.hp+echo)*scale);
+  const head=spells.find(a=>a.k==='heads');
+  const tasks=KH_AUTO_TASK[boss].map(([key,mode,text,need])=>{
+    const a=spells.find(x=>x.k===key);
+    const swap=key==='gnaw'?a.swap:1;
+    const cd=nt?.[2]||M.swap?.t||(a?.cd||a?.t||27)*swap;
+    return {key,mode,text,need,a,next:nt?.[1]||((a?.first||12)+cd*(1-1/swap)),cd};
+  });
+  const tail=raid?(D.stages.findIndex(s=>s.boss===boss)/7):0;
+  const [tankHit,otherHit]=dgTalD(dg)||[1,1];
+  const melee=M.dmg*k/M.iv*tankHit*(raid?.89:.95);
+  let hp=max,lowHp=max,step=0,t=0,why='',last='',lost='',next=nt?11:14,slow=0,burst=0,streak=0;
+  let adds=head?head.start*MOB[head.mob].hp*scale:0;
+  let stage=1,lights=0,marks=0,finish=0,bells=0,heart=0;
+  const lightTimes=[5,15,25,35,37];
+  const dragon=boss==='nt_dragon',cap=M.enrage||360;
+  const pick=arr=>{
+    if(!arr.length)return null;
+    const n=Math.floor(R()*arr.length);
+    for(let i=0;i<arr.length;i++){const u=arr[(n+i)%arr.length];if(alive(u))return u}
+    return null;
+  };
+  const handles=(u,ease=0)=>!!u&&R()<clamp(u.avoid+ease,.1,.99);
+  function hurt(u,n,source){
+    if(!alive(u))return;
+    u.hp-=n;
+    if(u.hp<=0)lost=source;
+  }
+  function pulse(f,source){
+    for(const u of units)hurt(u,u.max*f,source);
+  }
+  function duty(q){
+    const {mode,key,text}=q;
+    let u=pick(units),ok=true;
+    if(mode==='stack'){
+      let left=0,right=0;
+      units.forEach((v,i)=>{if(alive(v)&&handles(v,key==='sludge'?.01:.095))i%2?left++:right++});
+      ok=key==='split3'?Math.min(left,right)>=4:left+right>=(q.need||Math.ceil(units.length*.6));
+    }else if(mode==='move'){
+      let misses=0;
+      for(const v of units)if(alive(v)&&!handles(v,key==='shelter'?.13:.10)){
+        const hit=key==='fog'?q.a.pct*6:key==='shackle'?q.a.dmg:key==='tide'?q.a.pct*10:q.a?.pct||.39;
+        hurt(v,v.max*hit,text);misses++;
+      }
+      ok=misses<=(raid?2:1);
+    }else if(mode==='swap'){
+      ok=tanks.length===2&&tanks.every(alive)&&handles(tanks[1],key==='twin'?.085:.04);
+      u=tanks.find(alive);
+    }else if(mode==='light'){
+      ok=handles(u,.07)&&u.hp>=u.max*.70;
+    }else{
+      u=pick(mode==='kick'?kicks:mode==='dps'?dps:mode==='heal'?heals:tanks);
+      ok=handles(u,key==='cone'?.125:mode==='kick'?.1:.04);
+    }
+    if(ok){
+      if(nt){streak=0;marks++;burst=t+(key==='horse'?8:6)}
+      return;
+    }
+    last=dragon&&stage===2?'断桥两翼未能合光':text;
+    slow=t+(key==='armor'?14:key==='note'?6:3);
+    if(nt){
+      streak++;
+      if(key==='wolf'&&streak>=4||dragon&&streak>=3){why=last;return}
+    }
+    const regen=({coffin:.10,council:.04,brood:.04,elixir:.06,stone:.08,mirror:.025})[key];
+    if(regen)hp=Math.min(max,hp+max*regen);
+    if(key==='king'&&u?.role==='heal')hp=Math.min(max,hp+max*.062);
+    if(key==='chorus')adds+=MOB[head.mob].hp*scale;
+    if(key==='wolf'||key==='note')u=pick(heals);
+    if(key==='eat'||key==='gore'||mode==='swap')u=tanks.find(alive);
+    if(mode!=='move'&&u)hurt(u,u.max*(key==='duel'?1:.42),last);
+    pulse((nt?.31+.15*tail:raid?.32+.095*tail:.24)+(mode==='stack'?.15:0),last);
+  }
+  while(t<cap&&hp>0&&!why){
+    const dt=Math.min(dragon?1:2,cap-t);t+=dt;step++;
+    const tank=tanks.find(alive);
+    if(!tank||!heals.some(alive)||!dps.some(alive)){
+      why=lost||last||(!tank?'坦克全部倒下':'治疗或输出全部倒下');break
+    }
+    hurt(tank,melee*(1-tank.armor)*dt*(.91+R()*.18),'主坦倒下');
+    if(boss==='t_taotie'||boss==='tq_gonggong')stage=1+spells.find(a=>a.k==='phase').at.filter(x=>hp<=max*x).length;
+    if(stage===3&&!dragon)pulse(dt*.018,'末阶段持续失血');
+    if(stage<3||!dragon)for(const q of tasks)if(t>=q.next){
+      q.next+=q.cd;
+      if((!q.a?.ph||q.a.ph.includes(stage))&&(!q.a?.below||hp<=max*q.a.below))duty(q);
+    }
+    if(why)break;
+    if(dragon&&stage===3&&lights<4&&t>=finish-45+lightTimes[bells]){
+      const u=pick(units);if(handles(u,.05)&&u.hp>=u.max*.7)lights++;
+      bells++;
+    }
+    if(t>=next){
+      next+=nt?(stage>=3?7:11):14;
+      const pct=nt?nt[3]*(stage>=3?1.32:1):raid?.15+.10*tail:.105*Math.sqrt(otherHit);
+      pulse(pct,'连续全团伤害压垮治疗');
+    }
+    // 每人只治疗活着且受伤的成员，优先低血线，不计过量治疗。输出扣除移动、转火和破甲时间。
+    const phaseDmg=!dragon?1:stage===3?1.22:stage===4?NT_HEART.heal:1;
+    const mult=phaseDmg*(t<slow?.55:t<burst?1.38:1)*dt;
+    const floor=dragon?ntFloor({stage},{hpMax:max}):0;
+    // 轮流先行动，避免每轮都由同一名治疗抢到全部有效治疗量。
+    for(let i=0;i<units.length;i++){
+      const u=units[(step+i)%units.length];
+      if(!alive(u))continue;
+      let amt=u.dps*mult*(.89+R()*.22);
+      // 熟悉黑龙的成员在折翼阶段少交几轮爆发，把这部分伤害留给胸甲与龙心。
+      if(dragon&&stage===2){
+        const save=amt*clamp((u.avoid-.72)*.30,0,.08);
+        u.reserve+=save;amt-=save;
+      }
+      if(dragon&&stage>=3&&hp>floor){
+        const extra=u.reserve/(stage===3?finish-t+16:heart-t+1);
+        amt+=extra*phaseDmg;u.reserve-=extra;
+      }
+      const dealt=Math.min(Math.max(0,hp-floor)+adds,amt);
+      u.dmg+=dealt;
+      const clear=Math.min(dealt,adds);adds-=clear;hp-=dealt-clear;
+      if(!u.hps)continue;
+      let budget=u.hps*dt*(.87+.25*R())*(t<slow?.82:1);
+      while(budget>0){
+        let low=null;
+        for(const v of units)if(alive(v)&&v.hp<v.max&&(!low||v.hp*low.max<low.hp*v.max))low=v;
+        if(!low)break;
+        const n=Math.min(budget,low.max-low.hp);
+        low.hp+=n;u.heal+=n;budget-=n;
+      }
+    }
+    lowHp=Math.min(hp,lowHp);
+    if(dragon){
+      if(stage<3&&hp<=floor&&marks>=(stage===1?2:1)){
+        stage++;marks=0;tasks[0].next=t+3;
+        if(stage===3)finish=t+45;
+      }else if(stage===3&&t>=finish){
+        if(lights<4)why='四塔缺光，只接住 '+lights+' 束';
+        else if(hp>floor)why='45 秒内没破胸甲';
+        else {stage=4;heart=t+15}
+      }else if(stage===4&&t>=heart&&hp>0)why='15 秒内没击碎龙心';
+    }
+  }
+  const win=hp<=0&&!why;
+  return {win,left:win?0:clamp(Math.ceil(lowHp*100/max),1,100),seconds:t,
+    why:win?'':why||'首领狂暴，输出不足',stats:units.map(u=>({i:u.i,dmg:Math.round(u.dmg),heal:Math.round(u.heal),dead:!win||!alive(u)}))};
+}
+

@@ -1,0 +1,366 @@
+/* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
+   这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
+const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
+const IDLE_PER_H = 4, IDLE_MAX_H = 12;      // 离线挂机：每小时顶 4 只同级怪，最多攒 12 小时
+let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
+// 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
+const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20)));
+const mobXp = (m, L) => { const d = m - L; return Math.round((45 + 12 * m) * (d <= -5 ? .1 : d <= -3 ? .5 : d >= 3 ? 1.2 : 1)) };
+const tierOf = lv => clamp(Math.floor((lv - 1) / 2), 0, TIER_MAX);      // 绿装的档：每两级一档，0–9
+function dayKey(t) { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() }
+function newChar(fac, race, cls, name) {
+  const C = CLS[cls];
+  return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.concat(''), barSet: 0, tv: TAL_VER,
+    q: {}, qd: {}, khXpV: 1, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
+}
+/* —— 面板：把等级、装备、天赋算成内核要的一张表 —— */
+function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] && TAL[id].cls === ch.cls && (tree === undefined || TAL[id].tree === tree)) n += ch.tal[id]; return n }
+/* 哪一系点得最多，进副本就按那一系的位置；一点没点按职业默认 */
+function roleOfChar(ch) { const C = CLS[ch.cls], trs = TREE[ch.cls]; const sp=typeof khSpec==="function"&&khSpec(ch); if(sp)return trs[sp.ti].role || C.role; let best = -1, bn = 0; trs.forEach((t, i) => { const n = talSpent(ch, i); if (n > bn) { bn = n; best = i } }); return best >= 0 && trs[best].role ? trs[best].role : C.role }
+const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
+function charStats(ch) {
+  const rating = {}; let armor=0;
+  const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
+  for (const s of SLOTS) { const it = ITEM[ch.eq[s]];
+    if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&ch.eq[it.slot]===it.id)) continue;
+    if (it.setTier) {
+      if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
+      if (!sets) sets = [0, 0, 0, 0]; sets[it.setTier]++;
+    }
+    pw += it.pow; sta += it.sta; armor += it.arm; for(const k in it.green)rating[k]=(rating[k]||0)+it.green[k]; il += it.il; if (s === 'chest') tier = it.q >= 2 ? 5 : (it.tier || 0) }
+  /* 外观档次：看头、胸、武器三件。两件蓝装以上 = 高阶；一件蓝装或胸甲是三档以上的绿装 = 精良；其余普通 */
+  let blue = 0; for (const k of ['head', 'chest', 'weapon']) { const it = ITEM[ch.eq[k]]; if (it && it.q >= 2) blue++ }
+  const lookT = blue >= 2 ? 2 : blue >= 1 || tier >= 3 ? 1 : 0, R = RACE[ch.race] || {};
+  const o = { cls: ch.cls, name: ch.name, lv: ch.lv, race: ch.race, fac: ch.fac, mods: {}, flags: {}, thrK: 0, dmgK: 0, petK: 0, spdK: R.spd || 0, regenK: R.regen || 0, rageK: R.regen || 0, pot: ch.pot, gear: { tier, look: lookT, wq: ITEM[ch.eq.weapon] ? ITEM[ch.eq.weapon].q : 0, head: !!ch.eq.head, eq: { weapon: ch.eq.weapon, head: ch.eq.head, shoulder: ch.eq.shoulder, back: ch.eq.back, chest: ch.eq.chest, hands: ch.eq.hands, legs: ch.eq.legs, feet: ch.eq.feet } } };      // eq：身上看得见的部位，人物按这个一件件画（29b_wear.js）
+  pw = pw * (1 + (R.pw || 0)); sta = sta * (1 + (R.sta || 0)); arm += R.arm || 0; crit += R.crit || 0;
+  if (R.moveCd) for (const id of C.sk) if (MOVE_SK[id]) (o.mods[id] || (o.mods[id] = {})).cd = -SK[id].cd * R.moveCd;
+  for (const id in ch.tal) {
+    const t = TAL[id], n = ch.tal[id]; if (!t || !n) continue;
+    if (t.stat === 'arm') arm += t.v * n * 100; else if (t.stat === 'crit') crit += t.v * n * 100; else if (t.stat) o[t.stat + 'K'] += t.v * n;
+    if (t.flag) o.flags[t.flag] = (o.flags[t.flag] || 0) + n;      // 多点的 flag：值就是点了几点（0.6 的都是 1 点，照旧是 1）
+    if (t.sk) { const m = o.mods[t.sk] || (o.mods[t.sk] = {}); for (const k of ['dmg', 'cd', 'cost', 'cast', 'dur']) if (t[k]) m[k] = (m[k] || 0) + t[k] * n; if (t.cdSet !== undefined) m.cdSet = t.cdSet }
+  }
+  const sp=typeof khSpec==="function"&&khSpec(ch); if(sp){o.flags.khBranch=sp.ti+1;o.flags.khInvest=sp.pts}
+  o.role = roleOfChar(ch); o.dmgP = (1 + o.dmgK) * (o.role === 'dps' && C.role !== 'dps' ? OFF_DPS[ch.cls] || 1 : 1); o.healP = o.role === 'heal' && C.role !== 'heal' ? OFF_HEAL[ch.cls] || 1 : 1;
+  if (o.role === 'dps' && C.role !== 'dps') o.dmgP *= offLvK(ch.cls, ch.lv);      /* 输出战士的补偿按等级打折（13_talents.js） */
+  o.pet = ch.cls === 'hunter' && talSpent(ch, 1) > 0 ? 1 + o.petK : 0;
+  pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
+  o.gear.il = o.il;  // 装等来自所有有效装备，外观只取可见部位。
+  if (sets) khApplySets(o,ch,sets);
+  khApplyStats(ch,o,arm/100,rating,armor);
+  o.sk = Array(SK_SLOTS + 1).fill('');
+  for (let i = 0; i < SK_SLOTS; i++) { const id = ch.bar[i]; if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id }
+  if (C.buff && SK[C.buff].lv <= ch.lv) o.sk[SK_SLOTS] = C.buff;      // 固定增益，不占主动技能格
+  return o;
+}
+/* —— 经验 —— */
+// 角色经验始终按本次奖励结算，兼容旧存档里仍有的 day 字段。
+function gainXp(ch, v) {
+  if (ch.lv >= LV_CAP || v <= 0) return { v: 0, up: 0 };
+  ch.xp += v; let up = 0; while (ch.lv < LV_CAP && ch.xp >= xpNeed(ch.lv)) { ch.xp -= xpNeed(ch.lv); ch.lv++; up++ }
+  if (up) eachSkillBar(ch, lvLearn);      /* 升了级学到等级技能：输出位置的战士放上技能栏（13_talents.js） */
+  if (ch.lv >= LV_CAP) ch.xp = 0; return { v, up };
+}
+// 旧存档只迁一次。门槛降低时保留原值并正常结算升级，升高时按原进度补足。
+function khMigrateXp(ch) {
+  if (ch.khXpV) return;
+  ch.khXpV = 1;
+  for (const q of Object.values(ch.q || {})) q.oldReward = true;
+  const L = ch.lv;
+  if (L >= LV_CAP || !ch.xp) return;
+  const old = Math.round((45 + 12 * L) * (L < 10 ? 3 + 2*L + .75*L*L : 80 + 2*(L - 10)));
+  const amount = Math.max(ch.xp, Math.min(xpNeed(L) - 1, Math.ceil(ch.xp * xpNeed(L) / old)));
+  ch.xp = 0;
+  gainXp(ch, amount);
+}
+// 五人本随首领掉落统一结算，重试、召唤物和开箱不额外给经验。
+function khBossXp(g, ch, boss, last) {
+  if (g.kind !== 'dungeon' || g.raid || g.dg.size > 5 || !g.cleared || g.stage?.boss !== boss) return 0;
+  const {v, up} = gainXp(ch, mobXp(g.dg.lv, ch.lv) * (last ? 22 : 14));
+  if (up) onLevelUp();
+  if (v) feed((last ? '通关' : '击败首领') + '　经验 +' + v, '#ffd766');
+  return v;
+}
+/* —— 背包、装备 —— */
+/* 换装只动背包与装备栏。替换时把旧装备放回同一个背包格。 */
+function khSlotBase(s){return s==='ring2'?'ring':s==='trinket2'?'trinket':s}
+function khGearLocked(ch){
+ if(typeof G==='undefined'||!G||!G.player||ch!==CH)return false;
+ if(G.kind==='arena'||G.kind==='bg')return true;
+ if(G.state==='done'||G.state==='ending'||G.cleared||CH.khLoot?.[0]?.boss&&G.khCredited?.[CH.khLoot[0].boss])return false;
+ return !!G.player.combat||!!G.boss?.combat&&!!G.boss?.alive||!!G.units?.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
+}
+const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
+function khCanSlot(ch,it,slot){
+ if(!mayEquip(ch,it)||!SLOTS.includes(slot)||khSlotBase(slot)!==khSlotBase(it.slot))return false;
+ const s=khSlotBase(slot);
+ if(s==='ring'||s==='trinket')return ch.eq?.[slot===s?s+'2':s]!==it.id;
+ return true
+}
+function itemScore(it,ch){
+ if(!it)return -1; it=ITEM[it.id]||it;
+ const role=ch?.tal?roleOfChar(ch):ch?.role||CLS[ch?.cls]?.role||'dps', tank=role==='tank',heal=role==='heal';
+ const a=it.green||{};
+ const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51
+  +((a.dodge||0)+(a.parry||0)+(a.block||0))*(tank?.57:.14)+(a.mana||0)*(heal?.56:.12)
+  +(a.leech||0)*.33+(a.pen||0)*(heal?.06:.47);
+ return (it.pow||0)*1.5+(it.sta||0)*(tank?1.23:.74)+Math.min(it.arm||0,it.il*4)*(tank?.029:.009)+value+it.il*.19+(it.legend?it.il*.29:0)
+}
+function khEquipSlot(ch,it){
+ if(typeof it==='string')it=ITEM[it];if(!it)return '';
+ const s=khSlotBase(it.slot);
+ if(s!=='ring'&&s!=='trinket')return s;
+ const alt=s+'2',a=ch.eq?.[s],b=ch.eq?.[alt];
+ if(a===it.id||b===it.id)return a===it.id?s:alt;
+ if(!a)return s;if(!b)return alt;
+ return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
+}
+const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
+const isUp=(ch,id)=>{
+ const it=ITEM[id];if(!mayEquip(ch,it))return false;
+ const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]];
+ if(old?.id===id||!khCanSlot(ch,it,slot))return false;
+ if(!old)return true;
+ if(old.setTier&&khSetLoss(ch,it))return false;
+ if(old.q===4||old.khRare||old.effect||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
+ if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
+ return itemScore(it,ch)>itemScore(old,ch)+.001
+};
+const isJunk=(ch,id)=>{
+ const it=ITEM[id];if(!it||it.q>=3||khProtectedPiece(ch,it))return false;
+ if(!mayEquip(ch,it))return !canUse(ch.cls,it);
+ const old=ITEM[ch.eq[khEquipSlot(ch,it)]];
+ if(!old||old.id===id&&it.q>=2)return false;
+ return itemScore(it,ch)<=itemScore(old,ch)+.001&&it.il<=old.il
+};
+const hasItem=(ch,id)=>ch.bag.includes(id)||SLOTS.some(s=>ch.eq[s]===id);
+function addItem2(ch,id,info){
+ if(!ITEM[id])return false;
+ if(ch.bag.length>=BAG_MAX){
+  if(ITEM[id].q>=3)return 'full';
+  ch.gold+=ITEM[id].price;return 'sold'
+ }
+ ch.bag.push(id);
+ if(typeof khRemember==='function')khRemember(ch,id,info);
+ return 'bag'
+}
+function equip(ch,bi,slot){
+ if(khGearLocked(ch)||!Number.isInteger(bi)||bi<0)return false;
+ const id=ch.bag[bi],it=ITEM[id];
+ if(!mayEquip(ch,it))return false;
+ slot=slot||khEquipSlot(ch,it);if(!khCanSlot(ch,it,slot))return false;
+ const old=ch.eq[slot];if(old===id)return false;
+ ch.eq[slot]=id;if(old)ch.bag[bi]=old;else ch.bag.splice(bi,1);
+ return true
+}
+function khUnequip(ch,slot){
+ if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=BAG_MAX)return false;
+ ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
+}
+function equipBest(ch){
+ if(khGearLocked(ch))return 0;
+ let count=0;
+ for(let pass=0;pass<SLOTS.length;pass++){
+  let best=-1,score=-1;
+  for(let j=0;j<ch.bag.length;j++){
+   const id=ch.bag[j];if(!isUp(ch,id))continue;
+   const s=itemScore(ITEM[id],ch);if(s>score){score=s;best=j}
+  }
+  if(best<0||!equip(ch,best))break;
+  count++
+ }
+ return count
+}
+function sellAt(ch,bi,confirmed=false){
+ const it=ITEM[ch.bag[bi]];
+ if(!it||bi<0||!Number.isInteger(bi)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
+ ch.bag.splice(bi,1);ch.gold+=it.price;return it.price
+}
+function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i])){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
+function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / POT_PRICE)); if (n <= 0) return 0; ch.pot += n; ch.gold -= n * POT_PRICE; return n }
+/* —— 天赋 —— */
+const talLeft = ch => talPoints(ch.lv) - talSpent(ch);
+const talNeed = t => TAL_NEED[t.row || 0];      // 这一系要先投几点才能点它（3 / 5 / 10 / 15 / 20，表在 13_talents.js）
+function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; return talSpent(ch, t.tree) >= talNeed(t) }
+/* ch.bar 始终是当前方案，另一套只保存按键位置与手动换下的标记。两套共用等级、天赋和技能冷却。 */
+function skillBarCopy(ch) { return { bar: ch.bar.slice(), lvOff: Object.assign({}, ch.lvOff), tkOff: ch.tkOff || 0 } }
+function eachSkillBar(ch, fn) {
+  fn(ch);
+  if (ch.otherBar) {
+    const other = Object.assign({ cls: ch.cls, lv: ch.lv, tal: ch.tal }, ch.otherBar);
+    fn(other); ch.otherBar = skillBarCopy(other);
+  }
+}
+function selectSkillBar(ch, idx) {
+  if ((idx !== 0 && idx !== 1) || idx === (ch.barSet || 0)) return false;
+  const old = skillBarCopy(ch);
+  if (ch.otherBar) Object.assign(ch, ch.otherBar);
+  ch.otherBar = old; ch.barSet = idx; return true;
+}
+function talAdd(ch, id) {
+  if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
+  eachSkillBar(ch, c => {
+    if (t.learn && c.bar.indexOf(t.learn) < 0) {
+      // 先填空格。输出和治疗仍优先换下挑衅，坦克保留挑衅。
+      const empty = c.bar.indexOf(''); let i = c.bar.indexOf(t.rep);
+      if (empty >= 0 && !(i >= 0 && t.rep === TANK_TAUNT[c.cls] && !tankKeeps(c, t.rep))) i = empty;
+      // 治疗牧师优先留净化，七格满时将副系技能留在「没带上」。玩家可自行替换。
+      else if (c.bar.length === SK_SLOTS && t.rep === 'p_purify' && i >= 0 && roleOfChar(c) === 'heal') i = -1;
+      else if (i >= 0 && tankKeeps(c, t.rep)) i = tankSlot(c);
+      else if (i < 0) i = talRepSlot(c, t);
+      if (i >= 0) c.bar[i] = t.learn;
+    }
+    lvLearn(c); tankTaunt(c);
+  });
+  return true;
+}
+/* 职业基础技能 + 等级技能 + 天赋技能（不含固定增益） */
+function knownSkills(ch) { const a = CLS[ch.cls].sk.concat(lvSkills(ch)); for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn); return a }
+function barSwap(ch, slot, id) {
+  if (!Number.isInteger(slot) || slot < 0 || slot >= SK_SLOTS || !SK[id] || SK[id].lv > ch.lv || !knownSkills(ch).includes(id)) return false;
+  if (!ch.otherBar) ch.otherBar = skillBarCopy(ch);
+  lvMark(ch, slot, id); tkMark(ch, slot, id);
+  const j = ch.bar.indexOf(id); if (j >= 0) ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id; return true;
+}
+function repairSkillBar(c) {
+  // 老存档原六格顺序不变，第七格留给玩家自己配。洗点后只补回空缺的基础技能。
+  const before = Array.isArray(c.bar) ? c.bar : [], k = knownSkills(c), bar = Array(SK_SLOTS).fill('');
+  for (let i = 0; i < bar.length; i++) if (k.includes(before[i]) && !bar.includes(before[i])) bar[i] = before[i];
+  for (const id of CLS[c.cls].sk) {
+    if (bar.includes(id) || c.tkOff && id === TANK_TAUNT[c.cls] || bar.filter(Boolean).length >= CLS[c.cls].sk.length) continue;
+    const i = bar.indexOf(''); if (i >= 0) bar[i] = id;
+  }
+  c.bar = bar; lvLearn(c);
+}
+function talFix(ch) {
+  if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = []; ch.tv = TAL_VER; delete ch.tkOff; delete ch.otherBar }
+  if (!ch.otherBar || !Array.isArray(ch.otherBar.bar)) delete ch.otherBar;
+  ch.barSet = ch.barSet === 1 && ch.otherBar ? 1 : 0;
+  eachSkillBar(ch, repairSkillBar); return ch;
+}
+const respecCost = ch => 10 * ch.lv;
+function talReset(ch) {
+  if (!talSpent(ch) || ch.gold < respecCost(ch)) return false;
+  ch.gold -= respecCost(ch); delete ch.khMain; ch.tal = {};
+  eachSkillBar(ch, c => { delete c.tkOff; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
+  return true;
+}
+/* —— 任务 —— */
+const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
+const qNeed = Q => Q.obj.n || 1;
+function qState(ch, Q) { if (ch.qd[Q.id]) return 'done'; const s = ch.q[Q.id]; if (s) return s.n >= qNeed(Q) ? 'ready' : 'on'; if ((Q.pre && !ch.qd[Q.pre]) || ch.lv < Q.lv) return 'locked'; return 'avail' }
+function qAt(ch, npc) { const out = []; for (const Q of QUEST) if (Q.npc === npc) { const st = qState(ch, Q); if (st === 'avail' || st === 'on' || st === 'ready') out.push({ Q, st }) } const w = { ready: 0, avail: 1, on: 2 }; out.sort((a, b) => w[a.st] - w[b.st]); return out }
+function qAccept(ch, id) { const Q = QBY[id]; if (qState(ch, Q) !== 'avail') return false; ch.q[id] = { n: Q.obj.k === 'talk' ? 1 : 0, got: [] }; return true }
+function qRewardItem(ch, Q) { const r = Q.rew; return r.q5 ? 'b_q5_' + CLS[ch.cls].wt : r.bw ? r.bw + CLS[ch.cls].wt : r.trk ? r.trk : r.slot ? greenFor(ch.cls, r.slot, r.t) : '' }
+// 每个任务按推荐等级确定奖励，交付时升过级也不会变。旧档已接任务仍兑现原奖励。
+function khQuestXp(ch, q) {
+  const xp = q.rew.xp || 0;
+  if (q.lv < 10 || ch.q[q.id]?.oldReward) return xp;
+  const share = ({talk:.10, boss:.4, elite:.30, reach:.20, relic:.20})[q.obj.k] || .19;
+  return Math.min(xp, Math.round(xpNeed(q.lv) * share / 50) * 50);
+}
+function qTurnIn(ch, id) {
+  const Q = QBY[id]; if (qState(ch, Q) !== 'ready') return null; const xp = khQuestXp(ch, Q); delete ch.q[id]; ch.qd[id] = 1; const r = Q.rew, it = qRewardItem(ch, Q), out = { xp: 0, up: 0, gold: r.gold || 0, item: it, pot: r.pot || 0, worn: 0 };
+  ch.gold += out.gold; if (r.pot) ch.pot = Math.min(POT_MAX, ch.pot + r.pot);
+  if (it) { const got=addItem2(ch,it,{source:'任务 · '+Q.n});if(got==='bag'&&isUp(ch,it)&&equip(ch,ch.bag.lastIndexOf(it)))out.worn=1;else if(got==='sold')out.sold=ITEM[it].price }      // 任务给的装备比身上好就直接换上
+  const g = gainXp(ch, xp); out.xp = g.v; out.up = g.up; return out;
+}
+function qBump(ch, id, n) { const s = ch.q[id], Q = QBY[id]; if (!s || s.n >= qNeed(Q)) return null; s.n = Math.min(qNeed(Q), s.n + (n || 1)); return { Q, n: s.n, need: qNeed(Q), done: s.n >= qNeed(Q) } }
+function qOnKill(ch, mob) {
+  const out = [];
+  for (const id in ch.q) { const o = QBY[id].obj; let r = null;
+    if (o.k === 'kill' && o.mobs.indexOf(mob) >= 0) r = qBump(ch, id);
+    else if (o.k === 'collect' && o.mobs.indexOf(mob) >= 0 && MRND() < o.p) r = qBump(ch, id);
+    else if ((o.k === 'elite' || o.k === 'boss') && o.mob === mob) r = qBump(ch, id);
+    if (r) out.push(r) }
+  return out;
+}
+/* 任务要去的地方：正在做的指向目标，做完了指回营地 */
+function qWhere(ch, Q) {
+  const Z = ZONES[qZone(Q)], st = qState(ch, Q), camp = Z.camp[ch.fac]; if (st === 'ready' || st === 'avail') { const n = NPC[ch.fac].find(p => p.id === Q.npc); return [camp[0] + n.dx, camp[1] + n.dy] }      // 按任务所在的那张图找
+  const at = Q.obj.at; if (at === 'gate' && Z.gate) return Z.gate; if (Z.spots && Z.spots[at]) return Z.spots[at]; const e = Z.elites.find(e => e.mob === at); if (e) return [e.x, e.y];
+  let best = null, bd = 1e9; for (const A of Z.areas) if (A.id === at || A.id.indexOf(at) === 0) { const d = len2(A.x - camp[0], A.y - camp[1]); if (d < bd) { bd = d; best = A } }
+  return best ? [best.x, best.y] : camp;
+}
+function qTrack(ch, zone) { const out = []; for (const id in ch.q) { const Q = QBY[id], s = ch.q[id], o = Q.obj, nd = qNeed(Q); if (zone && qZone(Q) !== zone) continue; out.push({ Q, done: s.n >= nd, txt: Q.n + (s.n >= nd ? '（回去交）' : o.k === 'kill' || o.k === 'collect' || o.k === 'relic' ? ' ' + s.n + '/' + nd : '') }) } return out }
+/* —— 打死一只怪：经验、金币、掉落、任务 —— */
+function lootGreen(ch, lv) {
+  const s=SLOTS[Math.floor(MRND()*SLOTS.length)];
+  return greenFor(ch.cls,s,tierOf(lv))
+}
+const ELITE_DROP = { greymane: 'b_greymane', hook: 'b_hook', shardmom: 'b_shardmom' };
+function onKill(ch, e, inDg) {
+  const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
+  if (!inDg) { const g = gainXp(ch, Math.round(mobXp(e.lv, ch.lv) * (e.elite ? 4 : 1) * (e.sum ? .3 : 1))); out.xp = g.v; out.up = g.up }
+  out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
+  if (!inDg && !e.sum) {
+    if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
+    else if (MRND() < .11) out.items.push(lootGreen(ch, e.lv));
+    const kills=e.elite?khRecordElite(ch,e.mob):undefined;
+    out.items=out.items.filter(id=>{
+      const got=addItem2(ch,id,{boss:e.mob,kills});
+      if(got==='sold')out.sold=(out.sold||0)+ITEM[id].price;
+      return got==='bag'
+    });
+    if(e.elite)khExtraElite(ch,e,kills,out);
+  }
+  out.q = qOnKill(ch, e.mob); return out;
+}
+/* —— 首领掉落逐件掷点。先决定物品和队友意向，玩家选择以后才投骰。 —— */
+function khCanNeed(p,it) {
+  // 低等级队也可能见到传说。能使用该武器的职业可先收藏，40 级才可穿戴。
+  return it?.legend ? p.cls===it.setCls && canUse(p.cls,it) : mayEquip(p,it);
+}
+function rollLoot(ch,boss,party,random=MRND) {
+  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random);
+  ch.dg[boss]=(ch.dg[boss]||0)+1;
+  const kills=ch.dg[boss];
+  const shards=KH_SHARDS[boss]&&!raidWeek(ch).done.includes(boss)?KH_SHARDS[boss]:0;
+  if(DROP_N[boss])raidMark(ch,boss);
+  const gear=party.map(p=>p.kind==='pc'?ch.eq:p.gear?.eq||(typeof heroEq==='function'?heroEq(p):{}));
+  const rows=picks.map(it=>{
+    const rolls=party.map((p,i)=>{
+      const me=p.kind==='pc', sheet={eq:gear[i],cls:p.cls,lv:p.lv,role:p.role};
+      const old=ITEM[gear[i]?.[khEquipSlot(sheet,it)]],use=khCanNeed(p,it);
+      const upgrade=use&&old?.id!==it.id&&(!old||it.legend||itemScore(it,sheet)>itemScore(old,sheet)+.001||
+        (it.setTier&&!old.setTier)||(it.khRare&&it.il>=(old.il||0)-2));
+      const choice=me?'':upgrade?'need':random()<.55?'greed':'pass';
+      return {n:p.name,cls:p.cls,race:p.race,fac:p.fac,me:+me,choice,v:0,dice:[]};
+    });
+    return {id:it.id,boss,kills,rolls,win:-1,won:false};
+  });
+  if(shards&&rows.length){ch.khShards=(ch.khShards||0)+shards;rows[0].shards=shards}
+  if(ride&&rows.length){
+    if(KH_MOUNTS[ride]?.team)rows[0].teamMount=khWingLot(ch,party,boss,kills);
+    else if(khMountGrant(ch,ride,{boss,kills}))rows[0].mount=ride;
+  }
+  return rows;
+}
+function khDecideRoll(ch,r,choice,random=MRND) {
+  const it = ITEM[r.id], me = r.rolls.find(x => x.me);
+  if (!me || r.decided || !['need','greed','pass'].includes(choice) || (r.wing ? choice!=='pass'&&khMountOwned(ch,r.id) : choice==='need'&&!khCanNeed(ch,it))) return false;
+  me.choice = choice;
+  const toss = x => {
+    // 注入固定序列的测试耗尽时仍能正常结束，实际游戏保留每次加掷。
+    x.v=1+Math.floor((x.dice.length<128?random():Math.random())*100); x.dice.push(x.v)
+  };
+  for (const x of r.rolls) if (x.choice !== 'pass') toss(x);
+  const rank = r.rolls.some(x=>x.choice==='need') ? 'need' : 'greed';
+  let pool = r.rolls.filter(x=>x.choice===rank);
+  while (pool.length>1) {
+    const best = Math.max(...pool.map(x=>x.v));
+    pool = pool.filter(x=>x.v===best);
+    if (pool.length>1) pool.forEach(toss);
+  }
+  r.greed = rank==='greed'; r.win = pool.length ? r.rolls.indexOf(pool[0]) : -1;
+  r.won = pool[0]===me; r.decided = true;
+  return true;
+}
+/* —— 离线挂机 —— */
+function idleCalc(ch, now) {
+  const h = Math.min(IDLE_MAX_H, (now - ch.last) / 3600e3); if (!(h >= .15)) return null;
+  const k = h * IDLE_PER_H, out = { h, xp: 0, up: 0, gold: Math.round(k * (1 + ch.lv * .5) * 1.5), items: [] }; ch.gold += out.gold;
+  const g = gainXp(ch, Math.round(k * (45 + 12 * ch.lv))); out.xp = g.v; out.up = g.up;
+  const n = Math.floor(k / 12 + MRND() * .999); for (let i = 0; i < n; i++) { const id = lootGreen(ch, ch.lv); if(addItem2(ch,id,{source:'离线历练'})==='bag')out.items.push(id);else out.sold=(out.sold||0)+ITEM[id].price }
+  ch.last = now; return out;
+}

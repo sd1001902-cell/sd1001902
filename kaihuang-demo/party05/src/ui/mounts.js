@@ -1,0 +1,154 @@
+/* 驿站 · 骑乘只影响赶路；与首领交战时保留骑手姿态。只有自己的坐骑发出蹄声。 */
+function khMountSync(g,ch) {
+  if(!g)return;
+  g.khRide=g.kind==='arena'?'':khRideOf(ch);
+  g.khHideMates=!!SAVE.set.muteRiders;
+  g.khRideReady=true
+}
+function khMountEvents(g,ch) {
+  if(!g||!ch)return;
+  if(!g.khRideReady)khMountSync(g,ch);
+  if(g.kind==='bg'){
+    const id=g.player.id;
+    for(const e of g.ev)if(e.k==='dmg'&&(e.s===id||e.t===id)||e.k==='heal'&&e.s===id&&e.t!==id||e.k==='sk'&&e.u===id){
+      g.khRideLock=g.t+4;break
+    }
+    return
+  }
+  if(g.kind!=='field'||g.khPassed===ch.lv)return;
+  const z=g.zone?.id;
+  g.khPassed=ch.lv;
+  if(z&&ZONE_LIST.includes(z)&&!ch.khTrail?.[z]){
+    if(!ch.khTrail)ch.khTrail={};
+    ch.khTrail[z]=1;
+    if(khMountClaimable(ch,'deer')){
+      khMountGrant(ch,'deer',{source:'山泽行迹 · 四野尽览'});
+      feed('山泽行迹达成　获得坐骑 · 灵角鹿','#8bc5ff');
+      khChime('talent')
+    }else{
+      feed('山泽行迹　'+ZONES[z].n+'　'+ZONE_LIST.filter(k=>ch.khTrail[k]).length+'/'+ZONE_LIST.length,'#bdb899')
+    }
+    saveGame()
+  }
+  if(ch.lv>=10&&!ch.khHorseNote&&!khMountOwned(ch,'horse')){
+    ch.khHorseNote=1;
+    feed('驿站来信　点左下角「坐骑」领取青骢马','#e2c37e')
+  }
+}
+function khMountAvailable(g) {
+  return !!(g?.player?.alive&&g.kind!=='arena'&&g.state==='play'&&CH&&(CH.khSaddle||CH.lv>=10))
+}
+function khMountTap(g,p) {
+  const b=HUD.mount;
+  if(!b||!khMountAvailable(g)||(p.x-b.x)**2+(p.y-b.y)**2>(b.r+5)**2)return false;
+  khMountToggle(g);
+  return true
+}
+function khMountToggle(g) {
+  if(!khMountAvailable(g))return;
+  if(g.kind==='bg'&&khRideInFight(g)){toast('战场交锋中，脱战后才能骑乘','mount');return}
+  if(!khMountOwned(CH,CH.khSaddle)){
+    if(g.kind==='bg'){toast('先回主城领取坐骑','mount');return}
+    PAUSED=true;JOY.on=false;g.input.mx=g.input.my=0;g.input.hold.fill(0);
+    khMountPage(()=>{PAUSED=false;ACC=0;uiShow('')},'horse');
+    return
+  }
+  CH.khMounted=CH.khMounted?0:1;
+  khMountSync(g,CH);saveGame();
+  if(CH.khMounted){
+    sfx('open',.75);
+    toast(KH_MOUNTS[CH.khSaddle].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
+  }else{sfx('click');toast('已下马','ride-off')}
+}
+/* 图鉴使用同一张原画。12 枚缩略图静态绘制，只有选中的大像在界面可见时刷新。 */
+function khMountPage(back,selected) {
+  if(!CH)return;
+  if(typeof back!=='function')back=()=>{buildCity();uiShow('city')};
+  let id=Object.hasOwn(KH_MOUNTS,selected)?selected:CH.khSaddle||'horse';
+  if(!Object.hasOwn(KH_MOUNTS,id))id='horse';
+  const previews=new Map();
+  const portrait=(cv,k,t,large)=>{
+    if(!cv||!cv.getContext||typeof khMountPortrait!=='function')return;
+    const c=cv.getContext('2d'),w=cv.width,h=cv.height;
+    if(!large&&previews.has(k)){c.drawImage(previews.get(k),0,0);return}
+    c.clearRect(0,0,w,h);c.save();
+    const size=Math.min(w*.92,h*1.18);
+    c.fillStyle='#08060375';c.beginPath();c.ellipse(w/2,h*.82,size*.36,size*.061,0,0,Math.PI*2);c.fill();
+    khMountPortrait(c,k,w/2,h*.49,size,t,large?{dir:1}:undefined);
+    c.restore();if(!large)previews.set(k,cv)
+  };
+  const draw=()=>{
+    const M=KH_MOUNTS[id],n=KH_MOUNT_IDS.filter(k=>khMountOwned(CH,k)).length;
+    const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=CH.mounts?.[id];
+    const w=Math.max(430,Math.min(640,LW-SAFE.l-SAFE.r-80));
+    const title='坐骑　'+n+' / '+KH_MOUNT_IDS.length;
+    const cells=KH_MOUNT_IDS.map(k=>{
+      const m=KH_MOUNTS[k],have=khMountOwned(CH,k);
+      return '<button type="button" class="khHorseTile'+(id===k?' focus':'')+(have?' have':'')+'" data-stable="'+k+'" style="--mt:'+QCOL[m.q]+'" aria-label="'+m.n+(active===k?' · 骑乘中':have?' · 已收藏':' · 未获得')+'" aria-pressed="'+(id===k)+'">'+
+       '<canvas width="126" height="88" data-stable-icon="'+k+'"></canvas><span>'+m.n+'</span>'+(have?'<b>'+(active===k?'骑':'✓')+'</b>':'')+'</button>'
+    }).join('');
+    const chances=new Set();
+    for(const boss in KH_LOOT_RULE)if(khMountDrop(boss)===id){
+      const type=DROP_N[boss]?'团本':MOB[boss]?.elite?'野外':'五人本';
+      chances.add(type+' '+ +(100*khMountChance(boss)).toFixed(2)+'%')
+    }
+    let info='<span>'+M.source+(chances.size?(M.team?'<br>全团掉率　':'<br>个人掉率　')+[...chances].join('　'):'')+'</span>';
+    if(owned)info='<span>'+esc(meta.source||M.source)+(meta.time?'　'+new Date(meta.time).toLocaleDateString('zh-CN'):'')+'</span>';
+    else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=10?'「好马认主，把缰绳交给你了。」':'升到 10 级，来这里领取第一匹马。')+'</span>';
+    else if(id==='deer')info='<span>踏遍四野 · '+ZONE_LIST.map(k=>(CH.khTrail?.[k]?'✓':'○')+ZONES[k].n).join('　')+'</span>';
+    const state=active===id?'骑乘中':owned?'已收藏':khMountClaimable(CH,id)?'待领取':'未获得';
+    const body='<div class="khHorse" style="width:'+w+'px">'+
+      '<div class="khHerd">'+cells+'</div>'+
+      '<div class="khSaddle"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+'</b><small>'+state+'</small></div>'+
+      '<canvas id="khHorseCanvas" width="482" height="268"></canvas><div class="khBridle">'+M.d+'</div>'+info+'</div></div>'+
+      '<div class="khHorseNote" style="width:'+w+'px">野外脱战 +60%　副本脱战 +35%　副本可骑战，战斗中恢复原速。<br>战场交锋时自动下马，竞技场禁骑。按 V 或点摇杆左侧的马蹄切换。</div>';
+    const btn=[];
+    const canClaim=khMountClaimable(CH,id);
+    const equip=()=>{
+      if(canClaim&&khMountGrant(CH,id,{source:M.source}))khChime('talent');
+      if(active===id)CH.khMounted=0;
+      else if(!khMountChoose(CH,id))return;
+      khMountSync(G,CH);saveGame();draw()
+    };
+    const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
+    if((owned||canClaim)&&!locked)btn.push({t:canClaim?'领取并骑乘':active===id?'下马':'骑乘',big:1,fn:equip});
+    btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
+      SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
+    }});
+    btn.push({t:'返回',fn:back});
+    popup(title,body,btn);
+    for(const tile of $$('#pbody [data-stable]'))tile.onclick=()=>{if(id===tile.dataset.stable)return;sfx('click',.7);id=tile.dataset.stable;draw()};
+    for(const el of $$('#pbody [data-stable-icon]'))portrait(el,el.dataset.stableIcon,0,false);
+    const cv=$('#khHorseCanvas'),key=id;
+    portrait(cv,key,0,true);
+    if(!SAVE.set.low&&cv?.isConnected){
+      let last=0;
+      const tick=(stamp)=>{
+        if(!cv.isConnected||SCREEN!=='pop'||id!==key)return;
+        if(!document.hidden&&stamp-last>=82){portrait(cv,key,stamp*.001,true);last=stamp}
+        requestAnimationFrame(tick)
+      };
+      requestAnimationFrame(tick)
+    }
+  };
+  draw()
+}
+if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
+.khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
+.khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}
+.khHorseTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:3px;border:1px solid #514437;background:linear-gradient(#2d2721,#171612);padding:0;min-width:0;overflow:hidden;cursor:pointer}
+.khHorseTile.have{border-color:#726041}
+.khHorseTile.focus{border-color:#e3c584;box-shadow:inset 0 0 0 1px #ab8a5066;background:radial-gradient(ellipse at 50% 30%,#605037,#2b231a)}
+.khHorseTile canvas{display:block;width:51px;height:35.6px}
+.khHorseTile:not(.have):not(.focus) canvas{opacity:.57}
+.khHorseTile span{color:var(--mt);font:11px var(--serif);white-space:nowrap;line-height:12px}
+.khHorseTile b{position:absolute;right:4px;top:2px;font:600 10px var(--serif);color:#d8bc7f}
+.khSaddle{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;border-top:1px solid #70573c88;border-bottom:1px solid #70573c88;padding:6px 8px;background:radial-gradient(ellipse at 50% 40%,#735e3d55,#26232122 74%)}
+.khHorseTitle{display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%}
+.khHorseTitle b{font:700 17px var(--serif);letter-spacing:2px}.khHorseTitle small{font-size:11px;color:#d2be93}
+#khHorseCanvas{display:block;max-width:100%;height:auto;width:218px;margin:auto;aspect-ratio:482 / 268}
+.khBridle,.khSaddle>span,.khHorseNote{color:#ad9d83;font:11px/1.45 var(--serif);text-align:center}
+.khSaddle>span{color:#dac598;overflow-wrap:anywhere}.khBridle{margin:3px 0}
+.khHorseNote{margin:6px auto 0;max-width:100%}
+</style>`);
+

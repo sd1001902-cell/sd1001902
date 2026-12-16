@@ -1,0 +1,224 @@
+// 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
+function khCheckImport(save){
+  const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
+  const num=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isFinite(v)&&v>=lo&&v<=hi;
+  const int=(v,lo,hi)=>Number.isSafeInteger(v)&&num(v,lo,hi);
+  const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const own=(table,id)=>typeof id==='string'&&Object.hasOwn(table,id);
+  const list=(v,max=50000)=>Array.isArray(v)&&v.length<=max;
+  const str=(v,max=128)=>typeof v==='string'&&v.length<=max;
+  const flag=v=>v===0||v===1||typeof v==='boolean';
+  const time=t=>num(t,0,8640000000000000); // 聊天、排程时间可能带小数毫秒
+  const reserved=k=>k==='prototype'||Object.hasOwn(Object.prototype,k);
+  const name=n=>str(n,64)&&!!n.trim();
+  const item=id=>own(ITEM,id);
+  const boss=id=>own(MOB,id);
+  const role=(fac,race,cls)=>own(CLS,cls)&&own(FAC,fac)&&FAC[fac].races.includes(race);
+  const badText=/<\/?[a-z][a-z\d:-]*(?:[\s/][^<>]*)?>|<(?:!(?:--|doctype)|(?:script|iframe|img|svg|style|object|embed)\b)|["']\s*(?:on[a-z]+|src(?:doc)?|href|style|formaction)\s*=|^\s*(?:(?:javascript|vbscript)\s*:|data\s*:\s*text\/html)/i;
+  // 扫描所有扩展字段。旧档中有昵称、自由聊天、战报，为文字保留引号、比较符和表情。
+  let count=0;
+  function scan(value,depth){
+    need(++count<=500000&&depth<=32,'存档结构过大');
+    if(value===null||typeof value==='boolean')return;
+    if(typeof value==='number'){need(Number.isFinite(value),'存档数字异常');return}
+    if(typeof value==='string'){
+      need(value.length<=8192&&!badText.test(value)&&!value.includes('\0'),'存档含异常文本');return;
+    }
+    if(Array.isArray(value)){
+      need(list(value),'存档列表过长');
+      for(const x of value)scan(x,depth+1);
+      return;
+    }
+    need(obj(value));
+    const proto=Object.getPrototypeOf(value);
+    need(!proto||Object.getPrototypeOf(proto)===null,'存档对象异常');
+    for(const key of Object.keys(value)){
+      need(!reserved(key)&&key.length<=256&&!badText.test(key)&&!key.includes('\0'),'存档字段异常');
+      scan(value[key],depth+1);
+    }
+  }
+  scan(save,0);
+  need(obj(save)&&save.v===1,'不支持这个存档版本');
+  need(list(save.chars,CHAR_MAX)&&save.chars.length>0,'存档角色数量异常');
+  need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
+  if(save.t!==undefined)need(time(save.t),'存档时间异常');
+  if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
+  if(save.set!==undefined){
+    need(obj(save.set),'游戏设置损坏');
+    for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');
+    for(const k of ['music','wind','cue','fx'])if(k in save.set)need(num(save.set[k],0,100),'音量设置异常');
+  }
+  function equipment(eq,cls,lv){
+    need(obj(eq),'装备栏损坏');
+    for(const [slot,id] of Object.entries(eq)){
+      need(SLOTS.includes(slot),'装备栏位异常');
+      if(id==='')continue; // 会员配装保留空位
+      need(item(id)&&khCanSlot({eq,cls,lv},ITEM[id],slot),'装备与栏位或职业不符');
+    }
+  }
+  function skills(ch){
+    need(obj(ch.tal),'天赋记录损坏');
+    const ranks=[];
+    for(const [id,n] of Object.entries(ch.tal)){
+      const t=TAL[id];
+      need(own(TAL,id)&&t.cls===ch.cls&&int(n,1,t.max),'天赋等级或职业异常');
+      ranks.push({tree:t.tree,points:n,min:talNeed(t)});
+    }
+    // 按各层门槛依次验证，避免高层天赋用自身的点数解锁自己。
+    const spent=[0,0,0];
+    for(const r of ranks.sort((a,b)=>a.min-b.min)){
+      need(spent[r.tree]>=r.min,'天赋前置点数不足');
+      spent[r.tree]+=r.points;
+    }
+    need(talSpent(ch)<=talPoints(ch.lv),'天赋点数超出角色等级');
+    if(ch.khMain!==undefined)need(int(ch.khMain,0,2)&&spent[ch.khMain]>=5,'主专精异常');
+    if(ch.barSet!==undefined)need(ch.barSet===0||ch.barSet===1&&obj(ch.otherBar),'技能方案异常');
+    const known=knownSkills(ch);
+    function bar(b){
+      need(list(b.bar,SK_SLOTS)&&b.bar.length>=6,'技能栏位数量异常');
+      const used=new Set();
+      for(const id of b.bar)if(id!==''){
+        need(known.includes(id)&&!used.has(id),'技能栏有重复或未学会的技能');used.add(id);
+      }
+      if(b.tkOff!==undefined)need(flag(b.tkOff),'技能栏标记异常');
+      if(b.lvOff!==undefined){
+        need(obj(b.lvOff),'技能栏记录损坏');
+        for(const [id,n] of Object.entries(b.lvOff))need(LV_SK[ch.cls]?.includes(id)&&flag(n),'技能栏标记异常');
+      }
+    }
+    bar(ch);
+    if(ch.otherBar!==undefined){
+      // 切换方案时游戏会将 otherBar 的字段复制到角色上。
+      need(obj(ch.otherBar)&&Object.keys(ch.otherBar).every(k=>['bar','lvOff','tkOff'].includes(k)),'备用技能栏异常');
+      bar(ch.otherBar);
+    }
+  }
+  function week(w){
+    need(obj(w)&&int(w.wk)&&list(w.done)&&w.done.every(boss),'团本进度异常');
+  }
+  function roll(r,wing=false){
+    need(obj(r)&&(wing?r.wing&&r.id==='emberwing':item(r.id))&&list(r.rolls,10)&&r.rolls.length,'战利品记录损坏');
+    need(int(r.win,-1,r.rolls.length-1)&&r.rolls.filter(p=>p?.me).length===1,'掷点名单异常');
+    for(const p of r.rolls){
+      need(obj(p)&&name(p.n)&&own(CLS,p.cls)&&['','need','greed','pass'].includes(p.choice),'掷点成员异常');
+      need(int(p.v,0,100)&&list(p.dice)&&p.dice.every(n=>int(n,1,100)),'掷点记录异常');
+    }
+    if(r.mount)need(own(KH_MOUNTS,r.mount),'坐骑掉落异常');
+    if(r.slot)need(SLOTS.includes(r.slot),'战利品栏位异常');
+    if(!wing&&r.teamMount)roll(r.teamMount,true);
+  }
+  const W=save.soc,people=W?.P,joined=new Set();
+  const member=i=>int(i)&&!!people?.[i];
+  function chat(log){
+    need(list(log),'频道记录异常');
+    for(const m of log)need(obj(m)&&time(m.t)&&(m.s===-2||m.s===-1||member(m.s))&&str(m.x,2048),'频道消息损坏');
+  }
+  if(W!==undefined){
+    // 邀请旅人会在自然增长上限之后继续添加编号。AI 等级在两次升级之间含小数。
+    need(obj(W)&&W.v===1&&list(people,4096)&&people.length&&int(W.seed)&&int(W.d)&&int(W.d0),'世界记录异常');
+    for(const [i,p] of people.entries()){
+      need(obj(p)&&p.i===i&&name(p.n)&&!reserved(p.n)&&role(p.f,p.r,p.c)&&num(p.L,1,LV_CAP),'伙伴资料异常');
+      need(int(p.p,0,SOC_PERS.length-1)&&int(p.s,0,SOC_SCHED.length-1)&&int(p.j)&&num(p.k)&&num(p.g)&&num(p.act),'伙伴活动记录异常');
+      if(p.kit!==undefined){
+        need(obj(p.kit)&&list(p.kit.log),'伙伴装备记录异常');
+        // 当天已穿上的装备可能高于跨日结算前的 p.L。
+        equipment(p.kit.eq,p.c,LV_CAP);
+        for(const row of p.kit.log)need(obj(row)&&item(row.id),'伙伴换装记录异常');
+      }
+      if(p.autoLoot!==undefined)week(p.autoLoot?.week);
+      if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
+    }
+    need(obj(W.log)&&list(W.ev),'社交记录异常');
+    chat(W.log.seal);chat(W.log.star);
+    for(const e of W.ev)need(obj(e)&&member(e.i)&&time(e.t)&&(['kick','cap'].includes(e.k)||e.k==='fk'&&boss(e.b)),'世界事件异常');
+  }
+  function guild(g,fac){
+    const same=i=>member(i)&&people[i].f===fac;
+    need(W&&obj(g)&&name(g.n)&&int(g.e,0,EMB_N.length-1)&&int(g.c,0,EMB_COL.length-1),'公会资料损坏');
+    need(int(g.pts)&&int(g.gd)&&int(g.d0)&&obj(g.rej)&&list(g.mem)&&list(g.ev),'公会记录异常');
+    chat(g.log);
+    for(const m of g.mem){
+      need(obj(m)&&same(m.i)&&!joined.has(m.i)&&int(m.j),'公会成员重复或无效');joined.add(m.i);
+      if(m.office!==undefined)need(own(KH_AUTO_TITLES,m.office),'公会职位异常');
+      if(m.trust!==undefined)need(num(m.trust,0,100),'会员忠诚度异常');
+      if(m.practice!==undefined)need(obj(m.practice),'公会训练记录异常');
+    }
+    if(g.app!=null)need(list(g.app.list)&&g.app.list.every(m=>same(m?.i)&&str(m.m,512)),'入会申请异常');
+    for(const e of g.ev)need(obj(e)&&same(e.i)&&time(e.t),'公会事件异常');
+    if(g.chronicle!==undefined)need(list(g.chronicle)&&g.chronicle.every(r=>list(r?.ids)&&r.ids.every(member)&&str(r.x,512)),'公会日志损坏');
+    if(g.khTrips!==undefined)need(list(g.khTrips?.ids)&&g.khTrips.ids.every(member),'公会出勤记录异常');
+    if(g.khBonds!==undefined){
+      need(obj(g.khBonds),'伙伴关系异常');
+      for(const [k,a] of Object.entries(g.khBonds))need(/^\d+,\d+$/.test(k)&&list(a,3)&&a.length===3&&a.every(n=>int(n)),'伙伴关系异常');
+    }
+    if(g.auto==null)return; // 老公会首次读档时由 khAutoState 补充
+    const a=g.auto;
+    need(obj(a)&&time(a.from)&&KH_AUTO_RULES.includes(a.rule)&&list(a.pending)&&list(a.reports)&&list(a.cleared)&&a.cleared.every(boss),'自主出团记录异常');
+    if(a.busy){
+      need(obj(a.busy),'公会出勤时段异常');
+      for(const [k,v] of Object.entries(a.busy))if(k!=='d')need(list(v)&&v.every(member),'公会出勤时段异常');
+    }
+    if(a.week)week(a.week);
+    for(const p of a.pending){
+      need(obj(p)&&str(p.key)&&/^[a-z0-9-]+$/.test(p.key)&&item(p.id)&&ITEM[p.id].legend&&boss(p.boss),'公会待分配装备异常');
+      need(list(p.ids,10)&&p.ids.every(same)&&list(p.roles,10)&&p.ids.length===p.roles.length,'公会分配名单异常');
+    }
+    for(const r of a.reports){
+      need(obj(r)&&time(r.t)&&list(r.team,10)&&r.team.every(p=>same(p?.i))&&list(r.fights)&&(!r.fights.length||own(DUNGEON,r.dg)),'公会战报损坏');
+      need(str(r.why,1024)&&(!r.highlights||list(r.highlights))&&r.team.every(p=>own(ROLE_N,p.role)&&int(p.tree,0,2)&&int(p.lv,1,LV_CAP)),'公会战报成员异常');
+      chat(r.chat);
+      for(const f of r.fights)need(obj(f)&&boss(f.boss)&&list(f.tries)&&f.tries.every(obj)&&list(f.loot)&&f.loot.every(x=>item(x?.id)&&(x.i==null||same(x.i))),'公会首领战报异常');
+    }
+  }
+  const ids=new Set();
+  for(const ch of save.chars){
+    need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids.has(ch.id),'角色编号异常');ids.add(ch.id);
+    need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
+    need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+    equipment(ch.eq,ch.cls,ch.lv);
+    need(list(ch.bag,BAG_MAX)&&ch.bag.every(item),'背包物品异常');
+    skills(ch);
+    need(obj(ch.q)&&obj(ch.qd)&&obj(ch.dg)&&obj(ch.seen),'任务或副本记录损坏');
+    for(const [id,q] of Object.entries(ch.q)){
+      need(own(QBY,id)&&obj(q)&&int(q.n),'进行中的任务异常');
+      if(QBY[id].obj.k==='relic')need(list(q.got)&&q.got.every(i=>int(i)),'任务采集进度异常');
+    }
+    for(const [id,n] of Object.entries(ch.dg))need(boss(id)&&int(n),'首领击杀记录异常');
+    if(ch.zone)need(own(ZONES,ch.zone),'地图记录异常');
+    if(ch.raid)week(ch.raid);
+    if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
+    if(ch.khFits!==undefined){
+      need(list(ch.khFits,3),'换装方案损坏');
+      for(const p of ch.khFits)if(p!==null){need(obj(p)&&name(p.name),'换装方案损坏');equipment(p.eq,ch.cls,ch.lv)}
+    }
+    if(ch.khWish!==undefined)need(list(ch.khWish)&&ch.khWish.every(id=>str(id)&&khCatalogItem(id)),'收藏心愿异常');
+    if(ch.khFinds!==undefined){
+      need(obj(ch.khFinds),'收藏记录损坏');
+      for(const [id,row] of Object.entries(ch.khFinds))need(khCatalogItem(id)&&obj(row),'收藏物品异常');
+    }
+    if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
+    if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
+    if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
+    if(ch.khLoot!==undefined){
+      need(list(ch.khLoot),'战利品列表损坏');
+      for(const q of ch.khLoot){
+        need(obj(q)&&boss(q.boss)&&list(q.rolls)&&q.rolls.length&&int(q.index,0,q.rolls.length),'战利品进度异常');
+        if(q.looks!==undefined)need(list(q.looks,10)&&q.looks.every(u=>obj(u)&&own(CLS,u.cls)&&own(RACE,u.race)&&obj(u.eq)),'掷点队伍资料异常');
+        for(const r of q.rolls)roll(r);
+      }
+    }
+    for(const k of ['crewMem','meetStone','khShared','khBook','khEliteKills','khTrail','arena','bg'])if(ch[k]!==undefined)need(obj(ch[k]),'角色记录损坏');
+    if(ch.khReview!==undefined)need(obj(ch.khReview)&&list(ch.khReview.ready)&&list(ch.khReview.ids)&&list(ch.khReview.keys),'团本复盘记录损坏');
+    for(const r of Object.values(ch.khBook||{})){
+      need(obj(r),'开荒记录损坏');
+      if(r.roster)need(list(r.roster,10)&&r.roster.every(a=>list(a)&&str(a[0])),'首杀阵容异常');
+      if(r.last)need(list(r.last.rows)&&r.last.rows.every(a=>list(a)&&str(a[1],512)),'团灭记录异常');
+    }
+    const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r);
+    if(ch.crew!==undefined)need(list(ch.crew)&&ch.crew.every(mate),'固定队成员异常');
+    if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,2)),'集合石队伍异常');
+    if(ch.guild!=null)guild(ch.guild,ch.fac);
+  }
+  return save;
+}
+

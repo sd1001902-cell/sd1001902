@@ -1,0 +1,220 @@
+/* ---------- 放技能 ---------- */
+function skv(u, id, k) {
+  let v = SK[id][k]; const m = u.mods && u.mods[id]; if (!m) return v;
+  if (k === 'cd') { if (m.cdSet !== undefined) v = m.cdSet; return Math.max(0, v + (m.cd || 0)) }
+  if (k === 'cast') { if (v <= 0) return 0; return Math.max(.3, v + (m.cast || 0)) }
+  if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
+  return v;
+}
+const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
+function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
+function pickAlly(G, u, id) {
+  const inR = p => p.alive && dist(u, p) <= HEAL_RANGE, ft = G.byId[u.ftarget];
+  let best = null, bv = 9;
+  if (id === 'p_purify') {
+    if (ft && inR(ft) && hasBuff(ft, 'dot') && (u === G.player || !khReserved(G, ft))) return ft;
+    const mine = u === G.player && G.khDuty && G.byId[G.khDuty.dispel];
+    if (mine && inR(mine) && hasBuff(mine, 'dot')) return mine;
+    for (const p of G.party) if (inR(p) && hasBuff(p, 'dot') && (u === G.player || !khReserved(G, p))) { const v = p.hp / p.hpMax; if (v < bv) { bv = v; best = p } } return best }
+  if (ft && ft.team === 0 && inR(ft)) return ft;
+  for (const p of G.party) if (inR(p)) { let v = p.hp / p.hpMax; if (id === 'p_hot' && hasBuff(p, 'hot')) v += .5; if ((id === 'p_ward' || id === 'pl_ward') && p.shield > 0) v += .5; if (p === G.tank) v -= .001; if (v < bv) { bv = v; best = p } }
+  return best;
+}
+function setIntrDuty(G, e) {
+  const P = G.player, can = P.alive && !!INTR_SK[P.cls] && P.sk.indexOf(INTR_SK[P.cls]) >= 0; G.castN++;
+  // 团本指定打断只交给来得及出手的玩家，队友不替他断。其余副本沿用原分工。
+  const mine = can && (G.party.length === 1 || G.castN % 2 === 1) && (!G.raid || khCanInterrupt(G, e));
+  G.intr = { eid: e.id, who: mine ? 'player' : 'bots', at: .3 + G.rnd() * .35, backup: mine && !G.raid ? (G.rnd() < .6 ? .87 : 0) : 0, done: 0 };
+  if (G.khDuty && mine && e.arena) {
+    e.bc.khMine = true;
+    khCall(G, 'interrupt', '对' + e.name.split(' · ')[0] + '用「' + SK[INTR_SK[P.cls]].n + '」打断' + e.bc.n);
+  }
+}
+function tryIntr(G, u, tg) {
+  if (G.kind === 'arena') return arenaIntr(G, u, tg);               // 竞技场：断的是英雄的读条
+  if (G.kind === 'bg') return bgIntr(G, u, tg);                     /* 战场：断的是英雄的读条（23_bg.js） */
+  if (tg.bc && tg.bc.intr) {
+    if (G.khDuty && tg.bc.khMine && u === G.player) khCall(G, 'interrupt', '已打断' + tg.bc.n, 1);
+    const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
+  return false;
+}
+function cancelCast(G, u) { if (u.cast) { u.cast = null; u.act = ''; ev(G, { k: 'cancel', u: u.id }) } }
+// 基础技只接当前已交战的目标。玩家不标 combat，交战状态在敌人身上。
+function khManualPve(G) {
+  return typeof G.khBasic === 'boolean' && !G.auto && (G.kind === 'field' || G.kind === 'dungeon') && !/^(pvp|arena|bg)$/i.test(G.mode);
+}
+// 竞技场与战场使用相同的手动/基础自动输入，但原有 PvE 的流派与仇恨规则不扩展到对战。
+function khPlayerControl(G){
+  return khManualPve(G) || (typeof G.khBasic==='boolean' && !G.auto && (G.kind==='arena' || G.kind==='bg'));
+}
+function khBasicReady(G, u, id, tid) {
+  if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || u.mx || u.my) return false;
+  if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
+  if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
+  if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
+  const tg = G.byId[tid], sk = SK[id];
+  return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
+    dist(u, tg) - tg.r <= (sk.range === 'melee' ? u.r + MELEE_R : sk.range));
+}
+function khSkillCost(G,u,id) {
+  const a=u===G.player && G.khProc && khReady(G,id);
+  if(a?.free||hasBuff(u, 'flurry'))return 0;
+  const base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
+  const k=id==='pl_light' && u===G.player && u.flags.khBranch===2 && khProcActor(G,u) ? 1+.17*Math.min(1,Math.max(0,((u.lv||1)-15)/25)):1;
+  return k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
+}
+// 自动基础技占用期间预按的敌对技能锁定当时的目标，死亡、脱战、切目标时不能补到另一只怪上。
+function khPreValid(G,u,q) {
+  if (!q.tid) return true;
+  const tg = G.byId[q.tid];
+  return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
+}
+function releaseSkill(G, u, id, tg, basic, empowered = false) {
+  if (!basic) return doSkill(G, u, id, tg, empowered);
+  u.khBasicAct = true;
+  try { return doSkill(G, u, id, tg) }
+  finally { u.khBasicAct = false }
+}
+function castSk(G, u, id, loud, basic = false) {
+  const sk = SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
+  if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
+  const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;
+  if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
+  const path=u===G.player && khPath(G,u);
+  if(path && path.d.check?.(G,u,path,id,use)===false)return fail('notarget');
+  // 强化技可以接管自动读条，但仍需遵守公共冷却、目标、距离和资源检查。
+  const takeBasic=use && u.cast?.khBasic && !(u.gcd>0);
+  // 自动基础技占用的整段读条和公共冷却都接受手动预按。瞬发打断等不占公共冷却的技能仍立即执行。
+  if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && (sk.gcd || sk.cast > 0)))) {
+    const wait = Math.max(u.gcd, u.cast ? u.cast.dur - u.cast.t : 0);
+    const q = { id, t: wait + .7, khPre: true }; if(use)q.khProc=use;
+    if (!use?.self && sk.tg === 'enemy') {
+      if (!u.target) return fail('notarget');
+      q.tid = u.target; q.engaged = !!G.byId[q.tid]?.combat;
+      if (!khPreValid(G,u,q)) return fail('notarget');
+    }
+    u.queue = q;
+    return 'queued';
+  }
+  if (sk.gcd && u.gcd > 0) { if (loud && u.gcd <= .45) khProcQueue(G,u,id,use); return fail('gcd') }
+  if (!takeBasic && u.cast && (sk.gcd || sk.cast > 0)) { if (loud && u.cast.dur - u.cast.t <= .45) khProcQueue(G,u,id,use); return fail('busy') }
+  const cost = khSkillCost(G,u,id); if (u.res < cost) return fail('res');
+  let tg = null;
+  if(use?.self)tg=u;
+  else if (sk.tg === 'enemy') {
+    if(use && u.target && !khPreValid(G,u,{tid:u.target}))return fail('notarget');
+    tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
+    if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
+    const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
+    if (d > rg) return !G.raid && !khPlayerControl(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
+  } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
+  const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
+  let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
+  if (u.t2) ct = tal2Cast(G, u, id, ct);      /* 天赋第二层以后：哪些时候不用读条（21_tal2.js） */
+  if(use){
+    if(id==='p_prayer' && u.flags.t_hexflame && !t2ok(u,G.byId[u.target]))return fail('notarget');
+    ct=0;
+    if(takeBasic)cancelCast(G,u);
+  }
+  if(ct>0&&u.sec)ct*=u.sec.speed;
+  if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
+  if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
+  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+  if (ct > 0) {
+    u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
+    if (basic) u.cast.khBasic = true;
+    else if(G.auto && u===G.player && !loud)u.cast.khAuto=true;
+    u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
+  } else {
+    if(use)khProcTake(G,u,use);
+    if(streak)u.hot=0;
+    u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
+  }
+  return 'ok';
+}
+function finishCast(G, u) {
+  const c = u.cast; u.cast = null; let tg = c.tid ? G.byId[c.tid] : null;
+  if (c.tid && (!tg || !tg.alive)) { u.act = ''; ev(G, { k: 'cancel', u: u.id }); return }
+  if (u.res < c.cost) { u.act = ''; return }
+  // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
+  u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : skv(u,c.id,'cd'); releaseSkill(G, u, c.id, tg, c.khBasic);
+}
+function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
+function khBodySkill(G, u, id, tg, empowered=false) {
+  if(id==='r_exec'&&u.flags?.khLegend==='rogue')khLegendState(u).hit=0;
+  if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
+
+  if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
+  u.act = 'skill'; u.actT = 0; u.actId = id; const m = (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khPath(G,u)?.power.ward||1 : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
+  if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
+  if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered)) { tal2After(G, u, id, tg); if (u.flags.khWeave) khSetAfter(u,id,tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
+  switch (id) {
+    case 'w_shout': case 'pl_bless': case 'p_pray': case 'm_wit': case 'h_horn': case 'r_oil': G.pb[id] = PB_DUR; ev(G, { k: 'pbuff', id, u: u.id }); break;
+    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10); if (u.flags.sunder && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
+    case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
+    case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
+    case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
+    case 'w_wall': addBuff(u, 'wall', 6); break;
+    case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20); engage(G, tg, u); break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if (u.flags.seal && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + 1) }) } u.act = 'atk'; break;
+    case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
+    case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
+    case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
+    case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
+    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow }); if (u.flags.sear) addBuff(tg, 'sear', 8, { dps: 70 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'p_mend': {
+      const low=tg.hp<tg.hpMax*.5;
+      if(healU(G,u,tg,620*m)>0 && low && u===G.player)khProcOffer(G,u);
+    } break;
+    case 'p_purify': { const pb = hasBuff(tg, 'dot'); rmBuff(tg, 'dot'); if (pb && pb.fei) {
+      if (u === G.player && G.khDuty && G.khDuty.dispel === tg.id) khCall(G, 'purify', '疫潮已净化，小心疫云', 1);
+      plagueBurst(G, tg, pb)
+    } } break;
+    case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'p_ward': tg.khWardSource=null; tg.t2ward=0; tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
+    case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
+    case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * u.pow, khFrom:id, hs: u.flags.hotstreak ? 1 : 0 }); break;
+    case 'm_counter': tryIntr(G, u, tg); engage(G, tg, u); break;
+    case 'm_ice': addProj(G, u, tg, 'ice', 780, { dmg: 190 * m * u.pow, slow: 3, khFrom:empowered?.data?.shatter?'m_shatter':id, khBurst:!!empowered?.data?.burst }); break;
+    case 'm_ring': for (const e of foes(150)) { dealDmg(G, u, e, 180 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 3) } break;
+    case 'm_blink': case 'h_roll': {
+      let dx = u.mx, dy = u.my; const L = id === 'h_roll' ? 150 : 175;
+      if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face); if (id === 'h_roll') { dx = -dx; dy = -dy } }
+      const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
+    } break;
+    case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
+    case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;
+    case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1 }); if (u.flags.steady) u.steady = 1; if (u.flags.venomshot) addBuff(tg, 'poison', 6, { dps: 80 * m * u.pow, by: u.id, acc: 0 }); u.act = 'shoot'; break;
+    case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
+    case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
+    case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
+    case 'r_cut': dealDmg(G, u, tg, 98 * m, { phys: 1, melee: 1, khFrom:id }); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) } break;
+    case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; break;
+    case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
+    case 'r_step': { if (u.flags.shcrit) addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
+    case 'r_evade': addBuff(u, 'evade', 4 + skb(u, id, 'dur')); break;
+    case 'r_exec': { const n = Math.max(1, u.cp || 0); u.cp = 0; khFrontExec(G, u, tg, m, n, empowered); ev(G, { k: 'finish', u: u.id, n }); u.act = 'atk' } break;
+    /* —— 天赋学到的 —— */
+    case 'w_reflect': addBuff(u, 'reflect', 4); break;
+    case 'w_cleave': { khFrontCleave(G, u, tg, m, empowered); u.act = 'atk' } break;
+    case 'w_rage': addBuff(u, 'berserk', 10); break;
+    case 'pl_shield': addBuff(u, 'immune', 3); break;
+    case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
+    case 'pl_judge': { const b = hasBuff(tg, 'seal'), n = b ? b.n : 0; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
+    case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if ((empowered && e===tg) || (al > 0 && al < 540 && pe < 26 + e.r)) dealDmg(G, u, e, 450 * m, { phys: 1, crit: empowered?.data?.lethal }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
+    case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: 60 * m * u.pow * p.k, by: u.id, acc: 0 }) } break;
+    case 'h_bomb': if(empowered?.data?.trap){khArcTrap(G,u,tg,m,empowered);break} G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
+    case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); u.cp = Math.min(5, (u.cp || 0) + 2); u.act = 'atk'; break;
+    case 'r_cloud': G.fz.push({ id: G.nid++, k: 'cloud', x: tg.x, y: tg.y, r: 110, t: 8, acc: 0, dmg: 78 * m, thr: 1, by: u.id }); engage(G, tg, u); break;
+    case 'r_flurry': addBuff(u, 'flurry', 8); break;
+    case 'p_bloom': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) addBuff(p, 'hot', 10, { hps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'p_bell': addBuff(tg, 'bell', 5); break;
+    case 'p_drain': addBuff(tg, 'drain', 6, { dps: 150 * m * u.pow, by: u.id, acc: 0, leech: .5 }); engage(G, tg, u); break;
+    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id }); addBuff(tg, 'pyro', 6, { dps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'm_freeze': for (const e of foes(170)) { dealDmg(G, u, e, 420 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 4); else if (e.alive) addBuff(e, 'slow', 4) } break;
+    case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
+  }
+  if (u.t2) tal2After(G, u, id, tg);      /* 天赋第二层以后：放完技能顺手的事（21_tal2.js） */
+  if (u.flags.khWeave) khSetAfter(u,id,tg);
+  ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 });
+}

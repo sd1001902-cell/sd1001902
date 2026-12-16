@@ -1,0 +1,364 @@
+'use strict';
+// Node.js 22+，在 party05 目录运行 node tests/cloud-test.cjs index.html。
+// 仅读取本地游戏构建。两个隔离 VM 使用内存存储、手动时钟和模拟 RPC，绝不联机。
+const {readFileSync} = require('node:fs');
+const {Script} = require('node:vm');
+const assert = require('node:assert/strict');
+const file = process.argv[2] || 'index.html';
+const key = 'kh_party05_save_v2', guard = key+'_guard23', prior = key+'_previous', meta = key+'_cloud05';
+const savedKeys = [key,guard,prior,meta,meta+'_previous'];
+const clone = v => JSON.parse(JSON.stringify(v));
+
+function compile() {
+  const js = readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+  assert.ok(js?.includes('function khCloudSync('), '请先构建含云存档的 05 版');
+  return new Script(js.replace('/* party05-end */', `
+    kcRender = () => {};
+    globalThis.api = {
+      KC, kcHistory, kcRead, kcKeys, kcFormat, kcParse, kcChoose, khInstallSave,
+      sync:khCloudSync, round:kcSyncRound,
+      get save(){return SAVE},
+      get gold(){return SAVE.chars[SAVE.cur]?.gold},
+      open(){
+        loadGame(); CH=G=null; SCREEN='home';
+        KC.source=localStorage.getItem(KC_META);
+        KC.meta=JSON.parse(KC.source||'null'); KC.active=true;
+      },
+      seed(){
+        addChar(newChar('seal','human','warrior','测试甲'));
+        const c=newChar('star','zhong','mage','测试乙');
+        addChar(c); c.lv=LV_CAP; c.gold=721;
+        c.khSaddle=Object.keys(KH_MOUNTS)[0]; c.mounts={[c.khSaddle]:true};
+        if(!talAdd(c,TREE[c.cls][0].t[0].id))throw Error('测试天赋初始化失败');
+        raidMark(c,raidBosses('night')[0]); guildNew(c,'测试公会',0,0);
+        // 先执行一次旧角色技能栏和图鉴迁移，隔离云端往返与本机首次读档的变化。
+        if(!saveGame())return false;
+        loadGame(); return saveGame();
+      },
+      change(n){ CH=SAVE.chars[SAVE.cur]; CH.gold=n; return saveGame() },
+      quiet(){ SAVE.chars[SAVE.cur].guild.pts++; return khWriteDisk() },
+      removeAll(){while(SAVE.chars.length)delChar(0)},
+      async preview(value,idx=0){
+        const old=SCREEN;
+        SCREEN='transfer';
+        try{await kcPreview(kcParse(value),idx)}
+        catch(e){SCREEN=old;throw e}
+      },
+      async pair(value){
+        await this.preview(value);
+        await kcChoose(false);
+      }
+    };
+  `), {filename:file});
+}
+
+function disk(){
+  const data=new Map();
+  return {
+    getItem(k){return data.get(k)??null},
+    setItem(k,v){if(this.fail===k)throw Error('模拟本机空间不足');data.set(k,String(v))},
+    removeItem(k){data.delete(k)},
+    snapshot(){return savedKeys.map(k=>this.getItem(k))}
+  };
+}
+
+// 只追加密文。同步读列表后，让两台设备的写请求在同一屏障放行。
+function rpc(){
+  const rows=[], calls=[];
+  let gate=null;
+  const reply=(body,status=200)=>({ok:status===200,status,json:async()=>clone(body)});
+  const server={
+    rows,calls,
+    list(addr){return rows.filter(r=>r.addr===addr).map(({id,meta})=>({id,meta})).reverse()},
+    race(){gate={...Promise.withResolvers(),remaining:2}},
+    async fetch(url,opt){
+      const fn=url.split('/').pop(), q=JSON.parse(opt.body);
+      calls.push({fn,q});
+      if(server.offline)throw Error('offline');
+      if(server.status)return reply(null,server.status);
+      if(fn==='cs_list')return reply(server.badList??server.list(q.p_code));
+      if(fn==='cs_get'){
+        const row=rows.find(r=>r.addr===q.p_code&&r.id===q.p_id);
+        return reply(row?{data:row.data}:null);
+      }
+      if(fn!=='cs_put')throw Error('unexpected RPC');
+      if(gate){
+        const current=gate;
+        if(--current.remaining===0){gate=null;current.resolve()}
+        await current.promise;
+      }
+      const id=rows.length+1;
+      rows.push({id,addr:q.p_code,data:q.p_data,meta:q.p_meta});
+      if(server.onPut){const hook=server.onPut;server.onPut=null;hook()}
+      if(server.dropAck){server.dropAck=false;throw Error('lost acknowledgement')}
+      return reply({id});
+    }
+  };
+  return server;
+}
+
+const game=compile();
+function page(server,store=disk()){
+  const timers=new Map(),nodes=new Map();
+  let sequence=0, reloads=0;
+  const env={
+    localStorage:store,sessionStorage:disk(),crypto,TextEncoder,TextDecoder,atob,btoa,Blob,
+    CompressionStream,DecompressionStream,AbortController,URLSearchParams,
+    window:{addEventListener(){}},document:{hidden:false,head:{insertAdjacentHTML(){}},
+      querySelector(s){
+        if(!nodes.has(s))nodes.set(s,{classList:{toggle(){}}});
+        return nodes.get(s);
+      }
+    },
+    location:{search:'',reload(){reloads++}},fetch:server.fetch,setInterval(){},
+    setTimeout(fn,ms){timers.set(++sequence,{fn,ms});return sequence},
+    clearTimeout(id){timers.delete(id)}
+  };
+  game.runInNewContext(env,{timeout:5000});
+  const a=env.api;
+  a.open();
+  a.store=store;
+  a.reloads=()=>reloads;
+  a.reopen=()=>page(server,store);
+  a.tick=async()=>{
+    const id=a.KC.timer, task=timers.get(id);
+    assert.ok(task,'应有待执行的同步');
+    assert.ok(task.ms>=0);
+    timers.delete(id);
+    task.fn();
+    await a.KC.busy;
+    return task.ms;
+  };
+  return a;
+}
+async function fixture(){
+  const server=rpc(), a=page(server);
+  assert.ok(a.seed());
+  const before=a.store.getItem(key);
+  await a.tick();
+  assert.equal(server.rows.length,1,a.KC.notice);
+  assert.equal(a.KC.meta.base,1);
+  assert.equal(a.store.getItem(key),before);
+  const code=a.kcFormat(a.KC.meta.code);
+  const target=page(server);
+  await target.pair(code);
+  assert.equal(target.reloads(),1);
+  const b=target.reopen();
+  assert.notEqual(a.KC.meta.dev,b.KC.meta.dev);
+  assert.equal(b.KC.meta.base,1);
+  assert.deepEqual(clone(b.save.chars),JSON.parse(before).chars);
+  return {server,a,b,code};
+}
+
+async function roundTrip(){
+  const {server,a,b}=await fixture();
+  assert.match(server.rows[0].data,/^JY2\.KH05\./);
+  for(const secret of [a.KC.meta.code,'测试乙','测试公会'])assert.ok(!JSON.stringify(server.calls).includes(secret));
+  const before=b.store.getItem(key);
+  assert.ok(a.change(801));await a.sync();
+  await b.sync();
+  assert.equal(b.reloads(),1);
+  assert.equal(b.gold,801);
+  assert.equal(b.store.getItem(prior),before);
+  assert.equal(b.store.getItem(guard),b.store.getItem(key));
+  const pc=b.reopen();
+  const t=pc.save.t;
+  assert.ok(pc.quiet());
+  assert.equal(pc.save.t,t);
+  await pc.tick();
+  const phone=a.reopen();
+  await phone.sync();
+  assert.equal(phone.reloads(),1);
+  assert.equal(phone.save.chars[1].guild.pts,pc.save.chars[1].guild.pts);
+  const clean=phone.reopen();
+  assert.ok(clean.change(801));await clean.sync();
+  assert.equal(server.rows.length,3,'仅时钟和本地修订变化不应重复传档');
+  console.log('通过 · 双端加密往返、公会静默保存、备份、时钟去重');
+}
+
+async function retry(){
+  const {server,a}=await fixture();
+  const id=a.KC.meta.base;
+  server.offline=true;
+  assert.ok(a.change(802));
+  await a.tick();
+  assert.equal(a.KC.meta.base,id);
+  assert.equal(server.rows.length,1);
+  assert.equal(JSON.parse(a.store.getItem(key)).chars[1].gold,802);
+  const delay=a.KC.delay;
+  assert.ok(delay>0);
+  server.offline=false;server.status=429;
+  assert.equal(await a.tick(),delay);
+  assert.ok(a.KC.delay>delay);
+  assert.equal(server.rows.length,1);
+  server.status=0;server.dropAck=true;
+  await a.tick();
+  assert.equal(server.rows.length,2);
+  assert.equal(a.KC.meta.base,id);
+  assert.equal(JSON.parse(a.store.getItem(meta)).sending.op,server.rows[1].meta.op);
+  const next=a.reopen();
+  await next.sync();
+  assert.equal(next.KC.meta.base,2);
+  assert.ok(!next.KC.meta.sending);
+  assert.equal(server.rows.length,2,'先写后丢回执不可重传同一笔');
+  server.onPut=()=>next.change(804);
+  next.change(803);await next.sync();await next.tick();
+  assert.equal(server.rows.length,4);
+  const dst=page(server);
+  await dst.pair(next.kcFormat(next.KC.meta.code));
+  assert.equal(dst.gold,804,'上传期间的新进度必须补传');
+  console.log('通过 · 断网、限频退避、丢回执重开去重、上传期间再次保存');
+}
+
+async function conflict(){
+  const {server,a,b}=await fixture();
+  a.change(811);b.change(812);
+  server.race();
+  await Promise.all([a.sync(),b.sync()]);
+  const history=a.kcHistory(server.list(server.rows[0].addr));
+  assert.equal(history.heads.length,2);
+  const keys=await a.kcKeys(a.KC.meta.code);
+  const branches=await Promise.all(history.heads.map(h=>a.kcRead(keys,h)));
+  assert.deepEqual(branches.map(v=>v.chars[v.cur].gold).sort(),[811,812]);
+  for(const d of [a,b]){
+    const raw=d.store.getItem(key),reloaded=d.reopen();
+    await reloaded.sync();
+    assert.ok(reloaded.KC.block);
+    assert.equal(reloaded.reloads(),0);
+    assert.equal(d.store.getItem(key),raw);
+  }
+  assert.equal(server.rows.length,3);
+  const chooser=a.reopen(), code=a.kcFormat(a.KC.meta.code);
+  await chooser.preview(code);
+  const first=chooser.KC.review.save.chars[1].gold;
+  await chooser.preview(code,1);
+  assert.notEqual(first,chooser.KC.review.save.chars[1].gold);
+  assert.equal(chooser.gold,811,'预览不得修改本机');
+  await chooser.kcChoose(false);
+  assert.equal(chooser.reloads(),1);
+  assert.equal(server.rows.length,4);
+  assert.equal(chooser.kcHistory(server.list(server.rows[0].addr)).heads.length,1);
+  const peer=b.reopen();
+  await peer.sync();
+  assert.equal(peer.gold,chooser.gold);
+  const other=await fixture();
+  other.b.change(850);other.a.change(840);
+  await other.a.sync();await other.b.sync();
+  assert.ok(other.b.KC.block);
+  assert.equal(other.b.gold,850);
+  assert.equal(other.server.rows.length,2);
+  await other.b.preview(other.code);
+  other.a.change(841);await other.a.sync();
+  await assert.rejects(other.b.kcChoose(true),/重新预览/);
+  assert.equal(other.b.gold,850);
+  assert.equal(other.server.rows.length,3);
+  await other.b.preview(other.code);
+  await other.b.kcChoose(true);
+  assert.equal(other.b.KC.block,false);
+  const fresh=other.a.reopen();await fresh.sync();
+  assert.equal(fresh.gold,850);
+  console.log('通过 · 并发分支保留、分歧暂停、预览过期拒绝、选择本机或云端');
+}
+
+async function invalid(){
+  const {server,a,b,code}=await fixture();
+  const original=b.store.snapshot();
+  assert.throws(()=>b.kcParse('KH05-0000'));
+  const wrong=(a.KC.meta.code[0]==='A'?'B':'A')+a.KC.meta.code.slice(1);
+  await assert.rejects(b.pair(b.kcFormat(wrong)));
+  const row=a.kcHistory(server.list(server.rows[0].addr)).heads[0];
+  // 仅替换解密密钥，仍从正确测试地址取得密文。
+  const keys=await a.kcKeys(wrong);
+  keys.addr=server.rows[0].addr;
+  await assert.rejects(a.kcRead(keys,row));
+  await assert.rejects(b.kcRead(await b.kcKeys(b.KC.meta.code),{...row,parents:[99]}));
+  for(const list of [{},[{id:1,meta:{}}],[{id:1,meta:{...server.rows[0].meta,parents:[1]}}]]){
+    server.badList=list;
+    await assert.rejects(b.round());
+  }
+  server.badList=null;
+  assert.throws(()=>b.khInstallSave({v:1,cur:-1,chars:[]}));
+  assert.throws(()=>b.khInstallSave({...clone(b.save),cur:90}));
+  a.change(860);await a.sync();
+  for(const packet of ['JY2.KH1.bad','JY2.KH05.x',server.rows[1].data.slice(0,-6)]){
+    server.rows[1].data=packet;
+    await assert.rejects(b.round());
+    await assert.rejects(b.pair(code));
+    assert.deepEqual(b.store.snapshot(),original);
+  }
+  server.badList=[];
+  await b.sync();assert.ok(b.KC.block);
+  assert.equal(b.reloads(),0);
+  const empty=page(server);
+  await empty.sync();assert.equal(empty.store.getItem(meta),null);
+  a.removeAll();await a.sync();
+  assert.ok(a.KC.block);
+  assert.equal(server.rows.length,2);
+  console.log('通过 · 错误配对码、密文损坏、非法历史、空档与失踪云档保护');
+}
+
+async function storage(){
+  const {server,a,b}=await fixture();
+  const stale=a.reopen();
+  assert.ok(a.change(901));await a.sync();
+  const latest=a.store.snapshot();
+  assert.equal(stale.change(902),false);
+  await stale.sync();
+  assert.deepEqual(a.store.snapshot(),latest);
+  const before=b.store.snapshot();
+  for(const k of savedKeys){
+    b.store.fail=k;
+    await assert.rejects(b.round());
+    assert.deepEqual(b.store.snapshot(),before,'失败回滚 '+k);
+    assert.equal(b.gold,721);
+    assert.equal(b.reloads(),0);
+  }
+  b.store.fail=null;
+  await b.sync();
+  assert.equal(b.gold,901);
+  a.store.fail=key;
+  assert.equal(a.change(950),false);
+  await a.sync();
+  assert.deepEqual(a.store.snapshot(),latest);
+  assert.equal(server.rows.length,2);
+  a.store.fail=meta;
+  assert.ok(a.change(951));
+  await a.sync();
+  assert.equal(server.rows.length,2);
+  assert.equal(JSON.parse(a.store.getItem(key)).chars[1].gold,951);
+  a.store.fail=null;
+  await a.sync();
+  assert.equal(server.rows.length,3);
+  console.log('通过 · 旧标签拦截、主档和同步信息写失败、五处导入写失败回滚');
+}
+
+async function separate(){
+  const {server,a}=await fixture();
+  const raw=a.store.getItem(key), bound=a.store.getItem(meta);
+  const legacy={kh_cloud:'offline-legacy-fixture',kh_dev:'offline-device'};
+  for(const [k,v] of Object.entries(legacy))a.store.setItem(k,v);
+  const imported=JSON.parse(raw);
+  imported.chars[1].gold=999;
+  a.khInstallSave(imported);
+  assert.equal(a.store.getItem(meta),null);
+  assert.equal(a.store.getItem(meta+'_previous'),bound);
+  assert.equal(a.store.getItem(prior),raw);
+  const next=a.reopen();
+  await next.sync();
+  assert.equal(server.rows.length,2);
+  assert.notEqual(server.rows[0].addr,server.rows[1].addr);
+  assert.notEqual(next.KC.meta.code,a.KC.meta.code);
+  const original=page(server);
+  await original.pair(a.kcFormat(a.KC.meta.code));
+  assert.equal(original.gold,721);
+  assert.equal(next.gold,999);
+  for(const [k,v] of Object.entries(legacy))assert.equal(next.store.getItem(k),v);
+  console.log('通过 · 导入另开云档、原云档可取回、旧版存储键保持不变');
+}
+
+async function run(){
+  for(const test of [roundTrip,retry,conflict,invalid,storage,separate])await test();
+}
+// 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
+process.exitCode=1;
+run().then(()=>{process.exitCode=0}).catch(e=>console.error(e.stack?.slice(0,1200)||e.message));

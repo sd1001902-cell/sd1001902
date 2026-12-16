@@ -1,0 +1,348 @@
+/* 按模拟时钟判断，暂停、切出、阵亡、被吞和失控都不占用操作窗口。 */
+function khRaidActive(G) {
+  const D = G.khDuty;
+  D.last = G.t;
+  if (D.warned) { D.warned = 0; if (G.khNotice && G.khNotice.task === 'idle') G.khNotice = null }
+}
+function khDutyTick(G) {
+  const D = G.khDuty, P = G.player;
+  if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
+  // 幽都狱此前狂暴只提高招式伤害，残局可能只剩治疗无限自保。天倾墟有独立的狂暴脉冲。
+  if (G.map===RAID_MAP.youdu && G.boss?.enr && G.boss.id===D.id && G.boss.alive && G.boss.combat && !G.boss.reset) {
+    const b=G.boss, beat=Math.floor((G.t-b.combatT-b.def.enrage)/2);
+    if (beat>(D.rageBeat||0)) {
+      D.rageBeat=beat;
+      const pct=Math.min(.8,.08+.06*(beat-1));
+      ev(G,{k:'ydRage',u:b.id,pct:Math.round(pct*100)});
+      for (const p of G.party) if (p.alive && !(p.swal>0)) {
+        raidHit(G,b,p,pct);
+        if (G.state!=='play') return;
+      }
+    }
+  }
+  if (!P.alive) khRaidActive(G);
+  else if (P.swal > 0 || P.stun > 0 || P.kb || (P.cast && !P.cast.khBasic) || P.dash) D.last += TICK;
+  if (G.t - D.last >= 18) {
+    G.khRetreat = 1; G.state = 'wipe'; ev(G, { k: 'wipe', retreat: 1 });
+    return;
+  }
+  if (!D.warned && G.t - D.last >= 10) {
+    D.warned = 1; khCall(G, 'idle', '再过8秒全队撤退，移动或放技能继续');
+  }
+  if (G.t < D.poll) return;
+  D.poll = G.t + .12;
+  if (!P.alive) { D.ball = D.dispel = D.taunt = D.mud = D.brood = 0; return }
+  if (D.dispel) {
+    const q = G.byId[D.dispel];
+    if (!q || !q.alive || !hasBuff(q, 'dot')) D.dispel = 0;
+    else if (G.t >= D.dispelEnd) { D.dispel = 0; khCall(G, 'purify', '疫潮还没解，趁扩散前补净化', -1) }
+  }
+  if (D.taunt) {
+    const B = G.byId[D.id];
+    if (B && B.target === P.id) { D.taunt = 0; khCall(G, 'taunt', '已接稳首领，背对人群', 1) }
+    else if (!G.r3.tauntMe || !B || B.fly || P.swal > 0) D.taunt = 0;
+    else if (G.t >= D.taunt) { D.taunt = 0; khCall(G, 'taunt', '换坦慢了，靠近首领立即嘲讽', -1) }
+  }
+  if (D.mud && G.t >= D.mud) { D.mud = 0; khCall(G, 'mud', '鼍还在泥里回血，再往外拉', -1) }
+  if (D.ball && !khBallMine(G)) {
+    if (G.t >= D.ball) khCall(G, 'ball', '破甲慢了，队友来帮忙，弩车还能用', -1);
+    D.ball = 0;
+  }
+  if (D.brood && G.t >= D.brood) {
+    D.brood = 0;
+    if (G.units.some(e => e.alive && e.mob === 't_tuozi')) khCall(G, 'brood', '没及时转火，先拦小鼍', -1);
+  }
+}
+/* 只在出手、点名和机制结算时触发。伤害和治疗的高频事件不进此处。 */
+function khDutyEvent(G, o) {
+  const D = G.khDuty, P = G.player;
+  if (D.review) khReviewEvent(G,o);
+  if (!P.alive) return;
+  const tk = D.role === 'tank', heal = D.role === 'heal', dps = D.role === 'dps';
+  switch (o.k) {
+    case 'tauntMe': {
+      if (!tk || D.taunt || (G.m7 && G.m7.duel) || (o.why === 'loose' && G.tank !== P && G.tank && G.tank.alive)) break;
+      const sk = P.sk.find(id => id === 'w_taunt' || id === 'pl_taunt');
+      if (!sk) { khCall(G, 'taunt', '首领换目标了，靠近抢回仇恨'); break }
+      D.taunt = G.t + Math.max(5, (P.cds[sk] || 0) + 2);
+      khCall(G, 'taunt', (o.why === 'swap' ? '碎骨换坦' : o.why === 'swal' ? '队友被吞' : '首领转头了') + '，用「' + SK[sk].n + '」接住');
+      break;
+    }
+    case 'plague': {
+      if (heal && P.sk.includes('p_purify') && o.ids.length) {
+        D.dispel = o.ids.includes(P.id) ? P.id : o.ids[0]; D.dispelEnd = G.t + (D.mob === 't_taotie' ? 8.5 : 6.5);
+        if (D.mob !== 't_taotie') khCall(G, 'purify', '净化' + (D.dispel === P.id ? '自己' : G.byId[D.dispel].name) + '，解完躲疫云');
+      } else if (D.mob !== 't_taotie' && o.ids.includes(P.id)) khCall(G, 'plague', '你中了疫潮，先离队，解掉后躲疫云');
+      break;
+    }
+    case 'plagueBurst':
+      if (D.dispel === o.t) D.dispel = 0;
+      if (o.t === P.id && !heal) khCall(G, 'cloud', '疫云在脚下，立刻走出去');
+      break;
+    case 'spread3': {
+      const S = G.r3.spread; if (!S || P.swal > 0) break;
+      addZone(G, { kind: 'circle', x: P.x, y: P.y, r: 58, t: S.t, dmg: P.hpMax * .20, s: o.u, n: '凶顽余震', kh: 'spread' });
+      khCall(G, 'spread', '凶顽，离开脚下红圈，别和队友重叠');
+      break;
+    }
+    case 'ydMudIn': if (tk && G.tank === P) { D.mud = G.t + 6; khCall(G, 'mud', '泥潭会回血，把鼍拉出泥潭') } break;
+    case 'ydMudOut': if (D.mud) { D.mud = 0; khCall(G, 'mud', '已将鼍拉出泥潭', 1) } break;
+    case 'ydBrood':
+      if (dps) { D.brood = G.t + 5.5; khCall(G, 'brood', '转火小鼍，先打快爬到的那只') }
+      else if (heal) khCall(G, 'drum', '鼍鼓连震三次，准备群疗');
+      break;
+    case 'ydSludge':
+      if (!tk) khCall(G, 'sludge', D.mob === 't_taotie' ? '先分摊喷泥，再散开解疫潮' : o.t === P.id ? '喷泥点你，靠向大队后站稳' : '喷泥至少五人，站进直线分摊');
+      break;
+    case 'ydSludgeBoom':
+      if (!tk && !o.me) khCall(G, 'sludge', '喷泥漏分摊，要站进直线', -1);
+      else if (!tk && o.n >= o.need) khCall(G, 'sludge', '喷泥分摊到位', 1);
+      if (D.dispel) khCall(G, 'purify', '现在净化' + (D.dispel === P.id ? '自己' : G.byId[D.dispel].name) + '，解完躲疫云');
+      else if (D.mob === 't_taotie' && hasBuff(P, 'dot')) khCall(G, 'plague', '疫潮点你，立刻散开躲疫云');
+      break;
+    case 'split3':
+      if (!tk) { D.split = o.ids.includes(P.id) ? P.id : o.ids[1]; khCall(G, 'split', D.split === P.id ? '噬义点你，和另一个圈分开' : '到' + G.byId[D.split].name + '的圈里分摊') }
+      break;
+    case 'splitBoom':
+      if (D.split === o.u) {
+        D.split = 0;
+        if (len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'split', '噬义要分两组，每圈至少四人', -1);
+        else if (o.n >= o.need) khCall(G, 'split', '噬义分摊到位', 1);
+      }
+      break;
+    case 'fly': if (dps) khCall(G, 'fly', '穷奇上墙，改打小怪'); break;
+    case 'ydTwin': if (tk) khCall(G, 'twin', '双首齐啄，和另一名坦克重叠'); break;
+    case 'ydTwinHit':
+      if (tk && o.t !== P.id && o.tk < 2 && len2(P.x - o.x, P.y - o.y) > o.r + P.r) khCall(G, 'twin', '漏接双首齐啄，下次靠近另一个坦克', -1);
+      break;
+    case 'ydShelter': {
+      const S = G.yd.shel, f = S.fs.reduce((a, b) => dist(P, a) < dist(P, b) ? a : b);
+      khCall(G, 'shelter', '焚风，去' + khDir(P, f) + '侧羽圈，最多四人，漏人伤全团'); break;
+    }
+    case 'ydShelterBoom': khCall(G, 'shelter', o.me ? '已躲过焚风' : '没躲过焚风，羽圈最多四人', o.me ? 1 : -1); break;
+    case 'eat': if (heal) { D.heart = o.t; D.mended = 0; khCall(G, 'heart', '噬心，全力治疗' + G.byId[o.t].name + '破盾') } break;
+    case 'eatEnd':
+      if (D.heart === o.t) {
+        D.heart = 0;
+        if (o.left) khCall(G, 'heart', '噬心还剩' + o.left + '%，快补坦血', -1);
+        else if (D.mended) khCall(G, 'heart', '噬心已破，补全团血量', 1);
+      }
+      break;
+    case 'gather': if (!tk) khCall(G, 'gather', o.t === P.id ? '坍缩点你，到人群中站稳' : '进' + G.byId[o.t].name + '的圈，至少七人分摊'); break;
+    case 'gatherBoom': if (!tk && len2(P.x - o.x, P.y - o.y) > o.r) khCall(G, 'gather', '坍缩没进圈，分摊少一人', -1); break;
+    case 'dance': D.dance = 1; khCall(G, 'dance', '乱舞，跟安全区转，连中三拍伤全团'); break;
+    case 'danceHit': if (o.t === P.id && D.dance) { D.dance = 0; khCall(G, 'dance', '踩到乱舞，跟紧下一块安全区', -1) } break;
+    case 'ydGaze': D.gaze = 1; khCall(G, 'gaze', '四目快背身，三人中招全团受击'); break;
+    case 'ydGazeHit': if (o.t === P.id) { D.gaze = 0; khCall(G, 'gaze', '被四目定住，下次提前背身', -1) } break;
+    case 'ydGazeEnd': if (D.gaze) { D.gaze = 0; khCall(G, 'gaze', '躲过四目，可以回头了', 1) } break;
+    case 'ydScreamHit': if (o.t === P.id) khCall(G, 'scream', '自号打断了你，读完前要停手', -1); break;
+    case 'ydSprings': if (P.thirst >= 2) khCall(G, 'spring', '焦渴已叠' + P.thirst + '层，快踩泉，每十层伤全团'); break;
+    case 'inhale': D.inhale = 1; khCall(G, 'inhale', '饕餮吸气，持续往外跑'); break;
+    case 'inhaleHit': if (o.t === P.id && D.inhale) { D.inhale = 0; khCall(G, 'inhale', '被吸进嘴边，继续往外跑', -1) } break;
+    case 'm7gore': if (o.boss) khCall(G, 'gore', o.c === P.id ? o.n + '由你接，跑到离它最远处' : o.n + '，别站最远，侧身让开路线'); break;
+    case 'm7hit':
+      if (o.t !== P.id) break;
+      if (o.w === 'gore' || o.w === 'gorePath') khCall(G, 'gore', o.w === 'gore' ? '站得太远，被冲撞点中' : '挡在了冲撞路上', -1);
+      if (o.w === 'sea') khCall(G, 'sea', '脚下塌陷，及时撤回岸上', -1);
+      break;
+    case 'm7lanes': if (o.boss) { D.lanes = 1; khCall(G, 'lanes', o.n + '瞄准脚下，向侧面躲开') } break;
+    case 'm7teth': {
+      const i = o.ids.indexOf(P.id); if (!o.boss || i < 0) break;
+      const pal = G.byId[o.ids[i ^ 1]]; if (!pal) break;
+      khCall(G, 'tether', o.mode === 'near' ? '金线，主动靠近' + pal.name : '青线，远离' + pal.name);
+      break;
+    }
+    case 'm7tethOk': case 'm7tethHit':
+      if (o.a === P.id || o.b === P.id) khCall(G, 'tether', o.k === 'm7tethOk' ? '连线已解' : o.mode === 'near' ? '金线没靠拢' : '青线没分开', o.k === 'm7tethOk' ? 1 : -1);
+      break;
+    case 'm7cut': {
+      const M = G.m7, S = M.stumps[M.stumps.length - 1];
+      if (!dps || !S || S.kind !== 'neck' || M.stumps.some(s => s.khMine)) break;
+      S.khMine = true; S.by = P.id;
+      khCall(G, 'neck', '去' + khDir(P, S) + '侧断颈，站满' + S.need + '秒');
+      break;
+    }
+    case 'm7sealOk': if (o.mine) khCall(G, 'neck', '封住断颈，转火下一颗蛇首', 1); break;
+    case 'm7regrow': if (o.mine) khCall(G, 'neck', '没封住断颈，优先清蛇首', -1); break;
+    case 'm7pyre': if (tk && G.tank === P) { D.core = 1; khCall(G, 'core', '绕到熔核后方，让炎吐扫过熔核') } break;
+    case 'm7coreOk': if (D.core && !G.m7.cores.length) { D.core = 0; khCall(G, 'core', '炎吐已清掉熔核', 1) } break;
+    case 'm7coreBoom': if (D.core) { D.core = 0; khCall(G, 'core', '熔核炸了，下次把炎吐引过去', -1) } break;
+    case 'm7kindle':
+      if (o.boss && heal) { D.kindle = o.ids[0]; D.saved = 0; khCall(G, 'kindle', '焚心，先把' + G.byId[D.kindle].name + '抬到八成血') }
+      else if (o.ids.includes(P.id)) khCall(G, 'kindle', '焚心点你，分散并留在治疗范围内');
+      break;
+    case 'm7kindleOff': case 'm7kindleBoom':
+      if (o.t === D.kindle) {
+        D.kindle = 0;
+        if (o.k === 'm7kindleBoom') khCall(G, 'kindle', '焚心炸了，快救点名队友', -1);
+        else if (D.saved) khCall(G, 'kindle', '焚心已解，继续救其他人', 1);
+      }
+      break;
+    case 'm7armor':
+      if (dps && !(G.m7.duel && G.m7.duel.id === P.id)) { D.ball = G.t + 10 + 1e-6; khCall(G, 'ball', '十秒内到任一弩车站满2.5秒破甲') }
+      break;
+    case 'm7duel':
+      if (o.t === P.id) { D.ball = 0; khCall(G, 'duel', '斩将点你，留在圈内自保') }
+      else if (heal) khCall(G, 'duel', '斩将，保住' + G.byId[o.t].name);
+      break;
+    case 'm7ballista': if (D.ball) { D.ball = 0; khCall(G, 'ball', '铁甲已破，集中爆发', 1) } break;
+    case 'm7fog': D.fog = 1; khCall(G, 'fog', '六秒内进亮圈，跟紧指南车'); break;
+    case 'm7fogEnd': if (D.fog) { D.fog = 0; khCall(G, 'fog', '雾散了，已跟上指南车', 1) } break;
+    case 'm7ram':
+      D.ram = o.c === P.id;
+      if (D.ram) khCall(G, 'ram', '触柱由你接，去' + khDir(P, o) + '侧柱前金圈');
+      else if (heal && o.c) khCall(G, 'ram', '触柱，提前保护' + G.byId[o.c].name);
+      else khCall(G, 'ram', '让开柱前路线，别挡接撞的坦克');
+      break;
+    case 'm7ramBlock': if (D.ram && o.t === P.id) khCall(G, 'ram', '已挡住触柱，回到首领身边', 1); D.ram = false; break;
+    case 'm7ramBreak': if (D.ram) khCall(G, 'ram', '没挡住触柱，远离洪水', -1); D.ram = false; break;
+  }
+}
+
+/* 部分首领招式有后续团伤。只依据真实的命中/场地状态，不读取玩家评分。
+   每个首领同一轮只结算一次，队伍能用群疗和减伤缓冲；首领倒下或重开即清空。 */
+function khAftershock(g, boss, reason, pct, beats=3, chain=null) {
+  const d=g.khDuty;
+  if(!g.raid||!d||boss?.id!==d.id||!boss.alive||!boss.combat||boss.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
+  // 同一种机制短期反复失败，后续余震加剧。按实际成波记录，重叠圈和冷却内不叠。
+  if (chain) {
+    const history=d.repeats || (d.repeats={});
+    const prev=history[reason], n=prev && prev.until>g.t ? Math.min(3,prev.n+1) : 1;
+    history[reason]={n,until:g.t+chain[0]};
+    if (n>1) {
+      pct=chain[n-1];
+      reason+=n===2?' · 再犯加重':' · 三连危急';
+    }
+  }
+  d.wave={reason,pct:pct/beats,beats,at:g.t+2.6};
+  d.waveCd=g.t+6.5;
+  ev(g,{k:'khShockWarning',u:boss.id,reason,beats});
+}
+function khAftershockTick(g,d) {
+  const w=d.wave, boss=g.byId[d.id];
+  if(!boss?.alive || !boss.combat || boss.reset || g.state!=='play') { d.wave=null; return }
+  if(g.t<w.at)return;
+  w.beats--; w.at+=.85;
+  ev(g,{k:'khShockHit',u:boss.id,reason:w.reason,left:w.beats});
+  for(const p of g.party) if(p.alive && !(p.swal>0)){
+    raidHit(g,boss,p,w.pct);
+    if(g.state!=='play')break;
+  }
+  if(!w.beats)d.wave=null;
+}
+
+/* 团队复盘只取机制的实际结算。UI 发给玩家的倒计时、提醒、超时交接都不单独记错。 */
+const KH_REVIEW={
+  interrupt:['漏断','轮到我们就提前打断，你盯好自己的读条'],
+  cloud:['踩到疫云','净化后立刻出圈'],
+  purify:['疫气传开了','牧师先解队友，你负责的净化仍留给你'],
+  spread:['凶顽没散开','点名就分散，先离开原地'],
+  split:['噬义没站够人','两组提前到位，每圈至少四人'],
+  gather:['坍缩没凑齐七人','点名就往圈里靠'],
+  sludge:['喷泥分摊少人','提前进线，一起分摊'],
+  brood:['小鼍回巢','先集火最快到首领身边的小鼍'],
+  twin:['双首齐啄漏接','两坦提前靠拢，大团让开'],
+  shelter:['焚风漏人','见羽就走，每圈至多四人'],
+  gaze:['四目有人被定住','提前背对首领'],
+  scream:['自号断了读条','提前收手，等自号结束'],
+  flap:['振翅撞墙','振翅时提前靠拢'],
+  dance:['没跟上乱舞','提早跟着安全区走'],
+  inhale:['被吸到嘴边','吸气就往外跑'],
+  heart:['噬心没奶满','治疗优先帮坦克破盾'],
+  lanes:['被直线扫中','看到长条就提前侧移'],
+  gore:['冲撞伤到队友','接冲的提前跑远，其他人让路'],
+  fog:['没跟上指南车','起雾就跟车走'],
+  ram:['触柱没挡住','接撞的坦克提前进金圈'],
+  core:['熔核炸了','主坦提前站到熔核后'],
+  neck:['断颈再生','负责封颈的人提前踩圈'],
+  ball:['铁甲没破','轮到我们就提前上弩车'],
+  near:['金线没靠拢','金线一出就向中间靠'],
+  far:['青线没拉开','青线一出就分开跑'],
+  sea:['有人坠海','地面一裂就往岸上走'],
+  kindle:['焚心炸了','治疗先救焚心点名'],
+  stone:['没破石皮','治疗盯紧引光者，进环要停稳'],
+  wolf:['狼王没撞网','治疗盯引狼的人，你跑到灯间停稳'],
+  coffin:['没破晚宴','我们先清蝙蝠，你点花瓣逆飞的棺'],
+  witch:['折光失败','治疗盯紧引光者，进环别动'],
+  horse:['骑士没落马','副坦早点站定，引光者守窗'],
+  note:['漏了音符','我们进前两窗就停步，你守第三窗'],
+  king:['没破王冠','治疗跟着拿王冠的人，进环要停稳'],
+  scale:['破鳞失败','治疗盯紧引光者，左墙右墙各一次'],
+  wing:['两翼没合光','另一队进环就停，四秒内合光'],
+  bell:['漏接晨光','我们接一三束，进环就停稳'],
+  breath:['有人吃到龙息','我们进断墙就停手，等龙息结束']
+};
+function khReviewFault(g,key) {
+  if(g.khDuty?.review && Object.hasOwn(KH_REVIEW,key))g.khDuty.review[key]=g.t;
+}
+const KH_REVIEW_EVENTS={
+  khUnstopped:'interrupt',ydEat:'brood',ydBurn:'shelter',ydWall:'flap',
+  ydGazeHit:'gaze',ydScreamHit:'scream',danceHit:'dance',inhaleHit:'inhale',
+  m7ramBreak:'ram',m7coreBoom:'core',m7kindleBoom:'kindle',m7armorEnd:'ball'
+};
+function khReviewEvent(g,e){
+  let key=KH_REVIEW_EVENTS[e.k];
+  switch(e.k){
+    case 'plagueSpread': if(e.ids?.length)key='purify';break;
+    case 'spreadBoom': if(e.bad)key='spread';break;
+    case 'splitBoom': if(e.n<e.need)key='split';break;
+    case 'gatherBoom': if(e.n<7)key='gather';break;
+    case 'ydSludgeBoom': if(e.n<e.need)key='sludge';break;
+    case 'ydTwinHit': if(e.tk<2)key='twin';break;
+    case 'eatEnd': if(e.left>0)key='heart';break;
+    case 'm7regrow': if(e.n>0)key='neck';break;
+    case 'm7hit': if(e.w==='sea')key='sea';else if(e.w==='gore'||e.w==='gorePath')key='gore';break;
+    case 'm7tethHit': key=e.mode;break;
+  }
+  if(key)khReviewFault(g,key);
+}
+function khReviewKnows(g,u){
+  const who=g.khDuty?.plan?.by[u.id];
+  return !!who && u.kind==='bot' && u.name===who.name && u.soc===who.soc && u.cls===who.cls;
+}
+// 只有分给自己的同类机制才提前行动。金线和青线分开记。
+function khReviewTask(g,task){
+  const k=g.khDuty.plan.key,m=g.m7,y=g.yd,r=g.r3;
+  switch(k){
+    case 'split':return task===r?.splits[0];
+    case 'shelter':return task===y?.shel;
+    case 'sea':return task===m?.sink;
+    case 'near':case 'far':return task.mode===k && m?.teth.includes(task);
+    case 'ball':return m?.balls.includes(task);
+    case 'neck':return task.kind==='neck' && m?.stumps.includes(task);
+    case 'core':return m?.cores.includes(task);
+    case 'fog':case 'ram':case 'gore':return task===m?.[k];
+    case 'flap':case 'gaze':case 'scream':case 'twin':case 'sludge':return task===y?.[k];
+    case 'spread':case 'gather':case 'dance':case 'inhale':return task===r?.[k];
+    default:return false;
+  }
+}
+function khReviewAct(g,u,still){
+  const k=g.khDuty.plan.key,j=g.night?.cast;
+  const night=j && j.kind===k;
+  // 在接光点站定，避免冲锋或影步离开自己的圈。玩家的手动机制不由队友代劳。
+  if(night&&j.orders[u.id]&&!j.orders[u.id].done)return true;
+  if(roleOf(u)!=='heal'||u.cast||u.gcd>0)return false;
+  let p;
+  if(k==='heart')p=g.byId[g.r3?.eat?.id];
+  else if(k==='kindle')p=g.party.find(a=>a.alive && a.m7kin && a.hp<a.hpMax*.8);
+  else if(k==='purify'&&u.cls==='priest'){
+    p=g.party.find(a=>a.alive && hasBuff(a,'dot') && !khReserved(g,a) && dist(a,u)<=HEAL_RANGE);
+    if(!p)return false;
+    u.ftarget=p.id;
+    return castSk(g,u,'p_purify')==='ok';
+  }else if(night){
+    // 治疗玩家亲自负责的七成血盾仍需自己处理。
+    const m=j.marks.find(q=>!q.done && !q.heal && q.by);
+    if(m)p=g.byId[m.by];
+    if(p && p.hp+p.shield>=p.hpMax*.86)return false;
+  }
+  if(!p?.alive||p.swal>0||dist(p,u)>HEAL_RANGE)return false;
+  u.ftarget=p.id;
+  if(u.cls==='priest'){
+    if(still && castSk(g,u,'p_mend')==='ok')return true;
+    return !hasBuff(p,'hot') && castSk(g,u,'p_hot')==='ok';
+  }
+  return u.cls==='paladin' && still && castSk(g,u,'pl_light')==='ok';
+}
+

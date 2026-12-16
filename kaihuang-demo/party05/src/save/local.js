@@ -1,0 +1,124 @@
+/* —— 存档 —— */
+// 保持原 05 存档键。防止同时打开两个页面时，较旧页面在切后台或关页时写回过期名单。
+// 保护副本仅覆盖同一设备同一站点，供已打开的旧版页面误写主键时恢复。无配额时仍可用普通存档。
+const KH_GUARD_KEY=SAVE_KEY+'_guard23';
+let khDiskRaw=null,khLostFocus=false;
+function khReadDisk(){
+  const raw=localStorage.getItem(SAVE_KEY)||null,copy=localStorage.getItem(KH_GUARD_KEY)||null;
+  if(!copy||raw===copy)return raw;
+  const parse=s=>{try{const v=JSON.parse(s);return v?.v===1&&Array.isArray(v.chars)?v:null}catch(e){return null}};
+  const a=parse(raw),b=parse(copy);
+  // 只在主档缺失、损坏或落后时使用副本。同修订号保留主档，兼容原有的导入和技能栏迁移。
+  return b?.khRev>0&&b.khRev>(a?.khRev||0)?copy:raw;
+}
+function khOtherSave(){
+  if(!khLostFocus)try{khLostFocus=khReadDisk()!==khDiskRaw}catch(e){}
+  if(!khLostFocus)return false;
+  if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.body&&!document.hidden&&!document.getElementById('kh-tab-conflict')){
+    PAUSED=true;
+    const cover=document.createElement('div');
+    cover.id='kh-tab-conflict';
+    cover.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:9999;background:#0a0806cf;pointer-events:auto';
+    cover.innerHTML='<div style="background:#221d17;border:1px solid #856c43;padding:22px;max-width:min(84vw,380px);text-align:center;color:#ede0c1"><b>另一个页面已保存新进度</b><p style="line-height:1.6;font-size:14px">这个页面已暂停写入。你可以回到另一个页面继续，或在这里读取最新存档。</p><button class="btn">读取最新存档</button></div>';
+    cover.querySelector('button').onclick=()=>location.reload();
+    document.body.appendChild(cover);
+  }
+  return true;
+}
+function khWriteDisk(){
+  if(khOtherSave())return false;
+  const rev=SAVE.khRev;
+  SAVE.khRev=(Number.isSafeInteger(rev)?rev:0)+1;
+  let raw;
+  try{
+    raw=JSON.stringify(SAVE);
+    localStorage.setItem(SAVE_KEY,raw);
+  }catch(e){
+    if(rev===undefined)delete SAVE.khRev;else SAVE.khRev=rev;
+    return false;
+  }
+  khDiskRaw=raw;
+  try{localStorage.setItem(KH_GUARD_KEY,raw)}catch(e){}
+  // 云端失败不能影响本机保存的返回值。
+  try{kcWritten()}catch(e){try{kcFail(e)}catch{}}
+  return true;
+}
+function saveGame(){
+  const last=CH?.last,t=SAVE.t;
+  if(CH)CH.last=Date.now();SAVE.t=Date.now();
+  if(khWriteDisk())return true;
+  if(CH)CH.last=last;SAVE.t=t;return false;
+}
+
+// 旧首杀名单记录的是当时的中文职业名。旧申请和 AI 聊天也有少数模板保存了填好的文字。
+// 只迁移职业栏和这些模板里的职业词。昵称、公会名、玩家发言和系统公告原样保留。
+function khFixClassLabels(save) {
+  const old = {甲士:'warrior', 祝卫:'paladin', 射师:'hunter', 游侠:'rogue', 巫祝:'priest', 方士:'mage'};
+  const slot = new RegExp('(我[的得]?|有人玩|[没木]有|[缺来]个|队里有个|遇到个|我[来去] |带我一个 |^1 |级|吗 |^)(' + Object.keys(old).join('|') + ')', 'g');
+  const fix = x => typeof x==='string' ? x.replace(slot, (m,p,n) => {
+    // 句首也可能是在招呼队友，只有这几种句式以职业开头。
+    if (!p && !/^(点哪系|是猛|要不|哈哈|嘿嘿|[～！？…]|$)/.test(x.slice(n.length))) return m;
+    return p+clsN(old[n]);
+  }) : x;
+  const chat = list => { if(Array.isArray(list)) for(const m of list) if(m?.s>=0) m.x=fix(m.x) };
+  chat(save.soc?.log?.star);
+  for (const c of save.chars) {
+    for (const r of Object.values(c.khBook || {})) if(Array.isArray(r?.roster)) {
+      for(const u of r.roster) if(Array.isArray(u) && Object.hasOwn(old,u[2])) u[2]=clsN(old[u[2]]);
+    }
+    if(c.fac!=='star')continue;
+    chat(c.guild?.log);
+    if(Array.isArray(c.guild?.app?.list)) for(const a of c.guild.app.list) if(a) a.m=fix(a.m);
+  }
+}
+// 沿用 05 的角色栏位。旧版的三种套装散件保留原 id，未掷完的点数也原样接续。
+function loadGame() {
+  let previous=false,legacy=null;
+  try {
+    const raw=khReadDisk(),s=JSON.parse(raw||'null');
+    khDiskRaw=raw;khLostFocus=false;
+    if(s&&s.v===1&&Array.isArray(s.chars)){
+      SAVE=s; if(!SAVE.set)SAVE.set={snd:1,low:0};
+      previous=!s.khWardrobe;
+      if(!s.khOldSupply&&!previous){
+        const backup=JSON.parse(localStorage.getItem(SAVE_KEY+'_before14')||'null');
+        if(backup && !backup.khWardrobe && Array.isArray(backup.chars))legacy=backup.chars;
+      }
+      if(previous&&s.chars.length&&!localStorage.getItem(SAVE_KEY+'_before14'))
+        localStorage.setItem(SAVE_KEY+'_before14',raw);
+    }
+  } catch(e) {}
+  for (const c of SAVE.chars) {
+    if(c.guild&&!c.guild.auto)khAutoState(c.guild);
+    talFix(c); tkFix(c); khMigrateXp(c);
+    // 旧角色保留实际等级与财物。仅迁移早期误标的任务，取消所有特殊通行资格。
+    const wasTrial=!!c.test;
+    if(wasTrial && !c.qfix)for(const Q of QUEST){
+      if((Q.zone||'wastes')!=='wastes' && c.qd?.[Q.id])delete c.qd[Q.id];
+    }
+    delete c.test; delete c.qfix;
+    khCollectSync(c);
+    // 旧八栏满级角色若六个新部位尚未穿过，补同级基础绿装以衔接 14 栏装等。只补空位，每份存档至多一次。
+    const orig=previous?c:legacy?.find(q=>q.id&&q.id===c.id&&q.cls===c.cls);
+    const oldCap=!SAVE.khOldSupply&&!wasTrial&&c.lv===LV_CAP&&orig?.lv===LV_CAP&&
+      ['weapon','head','chest','hands','legs','feet','ring','trinket'].every(key=>ITEM[orig.eq?.[key]]);
+    if(oldCap){
+      for(const slot of ['shoulder','back','wrist','neck','ring2','trinket2']){
+        if(c.eq[slot])continue;
+        const id=greenFor(c.cls,slot,tierOf(c.lv));
+        if(ITEM[id]&&khCanSlot(c,ITEM[id],slot)&&!hasItem(c,id)){
+          c.eq[slot]=id; khRemember(c,id,{source:'旧版满级补给'});
+        }
+      }
+    }
+  }
+  khFixClassLabels(SAVE);
+  SAVE.khWardrobe=1;SAVE.khOldSupply=1;
+  CH=SAVE.chars[SAVE.cur]||null;
+  return SAVE
+}
+/* 1.0.2 以前的坦克：点了副系的断岳、狂暴、普照、审判，挑衅被顶掉了。读档时放回来一次（13_talents.js 的 tankTaunt：放进坦克用不上的格子，没有这种格子就不动；记 tkFix，以后不再管） */
+function tkFix(c) { if (c.tkFix) return; tankTaunt(c); c.tkFix = 1 }
+function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof khCollectSync==='function')khCollectSync(CH); return CH }
+function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; eachSkillBar(ch, lvLearn); if(typeof khCollectSync==='function')khCollectSync(ch,true); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
+function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }

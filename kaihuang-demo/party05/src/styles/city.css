@@ -1,0 +1,38 @@
+/* 主城视野。固定操作入口沿用旧位置，面板留出中央的城门和天际线。 */
+#s-city.vista{--lacquer:#15233f;--deep:#0d1222;--edge:#be9b5b;--ink:#faf0d5;--sub:#d9def0}
+#s-city.vista.sun{--lacquer:#532723;--deep:#220f15;--edge:#dbad62;--sub:#f0d4b7}
+#s-city.vista #ctop{padding-top:3px;min-height:39px;gap:9px;color:#fff2d7;font-size:12px;text-shadow:0 2px 2px #090814,0 0 3px #18121b}
+#s-city.vista #ctop b{font-size:17px;color:#ffebc2;max-width:120px;text-overflow:ellipsis;overflow:hidden}
+#s-city.vista #ctop .dim{color:#ffeabe;font:12px var(--serif)}
+#s-city.vista #ctop .xp{flex:0 1 140px;min-width:75px;box-shadow:0 1px 3px #0007;border-color:#b69860}
+#s-city.vista #cname2{color:#fff1ce!important;font-size:14px;letter-spacing:2px;text-shadow:0 0 3px #150b07,0 2px 3px #140d10}
+#s-city.vista #cname2::before{content:'✦';font-family:serif;color:#ffdb82;font-size:13px;margin:0 5px}
+#s-city.vista.slim #ctop{gap:6px;font-size:11.5px}
+#s-city.vista.slim #ctop b{font-size:15px;max-width:90px}
+#s-city.vista.slim #cname2{font-size:12px;letter-spacing:.5px}
+#s-city.slim #cname2::before{display:none}
+#khVista,#khLens{color:#fff0cd;letter-spacing:2px;padding:0 9px 0 11px;height:29px;font:600 12.5px var(--serif);background:linear-gradient(var(--lacquer),var(--deep));border:1px solid var(--edge);border-radius:3px;box-shadow:0 2px 5px #05061370,inset 0 0 0 1.5px var(--deep);position:relative;z-index:2}
+#khVista::after,#khLens::after{content:'';position:absolute;inset:-5px}
+#s-city.vista.lay-a .spot{width:var(--city-card);height:46px;padding:3px 6px 3px 8px;gap:7px;font-size:14px;border:1px solid var(--edge);border-radius:4px;background:linear-gradient(108deg,var(--lacquer) 5%,var(--deep) 99%);box-shadow:0 3px 7px #07091c80,inset 0 0 0 1px var(--deep),inset 0 0 0 2px #ffd68b40;text-shadow:0 1px 2px #090913}
+#s-city.vista.lay-a .spot canvas{filter:drop-shadow(0 1px 2px #020207)}
+#s-city.vista.lay-a .spot small{margin-top:1px;color:var(--sub);font-size:10.75px;line-height:1.22}
+#s-city.vista.lay-a .spot.lock{border-color:#aaa291;background:linear-gradient(110deg,#353336,#17171fee);color:#e0d6bd}
+#s-city.vista.lay-a .spot.lock small{color:#d2c8b0}
+#s-city.vista.lay-a #sp-dg:not(.lock){background:linear-gradient(112deg,#77291d,#391319);border-color:#ffd078}
+#s-city.vista.lay-a #sp-dg:not(.lock) small{color:#f2d7ad}
+#s-city.vista.lay-a #sp-shop{width:122px;height:43px}
+#s-city.vista.lay-a #sp-shop::after{content:'';position:absolute;width:7px;height:7px;left:48%;bottom:-5px;background:var(--deep);border:solid var(--edge);border-width:0 1px 1px 0;transform:rotate(45deg)}
+#s-city.vista #soc-strip{font-size:11.5px;line-height:1.5;max-width:min(29%,250px);min-width:110px;bottom:62px;border-left:2px solid #dab065a6;background:linear-gradient(90deg,#0e101eea,#101325a6 85%,#10132557);text-shadow:0 1px 2px #000;color:#fff3d3}
+#s-city.vista #soc-strip b{color:#ffd88f}
+#s-city.vista #cbar{gap:clamp(3px,calc(2% - 9px),6px);padding-bottom:9px}
+#s-city.vista #cbar .btn{border-radius:4px;border:1px solid #ab8d5ea6;background:linear-gradient(165deg,var(--lacquer),var(--deep));box-shadow:0 2px 4px #08091c66,inset 0 1px 0 #ffc87426;font-weight:600;font-size:12px;color:var(--ink);gap:2px;letter-spacing:1px}
+#s-city.vista #cbar .meet-gate{background:linear-gradient(#842d20,#441c19);border-color:#f2c776;color:#ffe1a4}
+#s-city.vista #cbar .btn:active,#s-city.vista .spot:active,#khVista:active,#khLens:active{filter:brightness(1.28)}
+#s-city #khLens{display:none}
+#s-city.tour #ctop>*:not(#khVista),#s-city.tour #cbar,#s-city.tour .spot,#s-city.tour #soc-strip{display:none}
+#s-city.tour{cursor:grab;touch-action:none}
+#s-city.tour:active{cursor:grabbing}
+#s-city.tour #khVista{margin-left:auto}
+#s-city.tour #khLens{position:absolute;display:block;right:calc(var(--sr,0px) + 78px);top:6.5px}
+#s-city.tour #ctop{pointer-events:none}
+#s-city.tour #khVista{pointer-events:auto}

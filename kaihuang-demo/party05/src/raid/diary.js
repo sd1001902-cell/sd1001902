@@ -1,0 +1,335 @@
+/* 团本开荒册。只读已结算的战斗事件，按角色、首领存纪录。
+   G.khFight 只存在于这轮战斗，满员战斗最多保留各人的最后一击、首个倒下和少量关键节点。
+   CH.khBook 不参与周进度重置。每个首领仅存首杀阵容、一份团灭摘记和累计战绩。 */
+const khRaidDiary = (() => {
+  const pad = n => String(n).padStart(2, '0');
+  const clock = n => { const d = Math.round(n*10); return Math.floor(d/600) + '分' + pad(Math.floor(d/10)%60) + '.' + d%10 + '秒' };
+  const point = n => Math.floor(n / 60) + ':' + pad(Math.floor(n % 60));
+  const day = t => {
+    if (!t) return '尚未记录';
+    const d = new Date(t);
+    return d.getFullYear() + '.' + pad(d.getMonth()+1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  };
+  const pct = v => !Number.isFinite(v) ? '—' : v > 0 && v < .1 ? '＜0.1%' : v.toFixed(1) + '%';
+  const who = (g,id) => id === g.player.id ? '你' : (g.byId[id]?.name || '队友');
+  const title = m => m === 'tq_chen' ? '沉渊三祝' : MOB[m].n.split(' · ').pop();
+  const place = g => g.region?.n || g.dg.n;
+  const role = u => ROLE_N[roleOf(u)] || '团员';
+  const cohort = g => g.party.map(u => [String(u.name || '无名').slice(0,32),role(u),clsN(u.cls,u.fac),u === g.player ? 1 : 0]);
+  const queueSave = () => { if (typeof SAVET === 'number') SAVET = Math.min(SAVET,.25) };
+  function open(g,ch,b) {
+    const id = b?.mob || '';
+    const f = g.khFight = {
+      id, start: b && Number.isFinite(b.combatT) ? Math.min(g.t,b.combatT) : g.t, low:b ? 100 : null,
+      missed:0, stopped:0, hit:0, bad:0, ok:0, dead:0, got:0, dealt:0, healed:0,
+      shots:{}, rows:[], repeats:{}, lastActive:g.t
+    };
+    g.khWipe = null;
+    if (!b) return f;
+    const book = ch.khBook || (ch.khBook = {});
+    const r = book[id] || (book[id] = { first:Date.now(), tries:0, wipes:0, wins:0 });
+    r.tries++;
+    f.rec = r;
+    // 三祝在切换目标、沉祝暂时入水、另两祝先死后清除实体的情况下，总血量分母都不变。
+    f.foes = b.m7c ? [b,...b.m7c.sibs.map(i => g.byId[i]).filter(Boolean)] : [b];
+    f.max = f.foes.reduce((n,u) => n+u.hpMax,0);
+    queueSave();
+    return f;
+  }
+  function life(f) {
+    let sum = 0;
+    for (const u of f.foes) if (u.alive && !u.m7down) sum += Math.max(0,u.hp);
+    return Math.min(100,sum*100/Math.max(1,f.max));
+  }
+  // 短时同一机制仅列一次，次数仍按实际命中统计。个人责任、首个倒地及自己的致命一击另留位置。
+  function line(f, time, text, weight, tag) {
+    if (tag && f.repeats[tag] != null && time - f.repeats[tag] < 2.5) return;
+    if (tag) f.repeats[tag] = time;
+    const rows = f.rows;
+    if (rows.length >= 8) {
+      let low = 0;
+      for (let i=1;i<rows.length;i++) if (rows[i].weight < rows[low].weight) low = i;
+      if (weight < rows[low].weight) return;
+      rows.splice(low,1);
+    }
+    rows.push({time,text,weight});
+  }
+  function extract(f) {
+    const keep = f.rows.slice().sort((a,b)=>b.weight-a.weight || b.time-a.time).slice(0,5);
+    // 同拍的命中和倒地也要保留原先的先后次序。
+    return f.rows.filter(x=>keep.includes(x)).map(x=>[Math.floor(x.time),String(x.text).slice(0,90)]);
+  }
+  const zoneName = {cone:'正面扇形',line:'直线攻击',circle:'地面圆圈'};
+  const otherHits = {
+    galeHit:'被风旋击中',danceHit:'没跟上乱舞的安全区',inhaleHit:'被吞噬拉到嘴边',
+    ydBurn:'没躲进御火羽',ydWall:'被振翅推到封墙上',ydGazeHit:'未背对四目',ydScreamHit:'读条时被自号打断',
+    m7flood:'陷入洪水',m7kindleBoom:'身上的火焰未及时熄灭'
+  };
+  const m7Hits = {gore:'站到最远处，承受了冲击',gorePath:'站在冲击路径上',sea:'没有及时离开塌陷区域'};
+  // 同一拍可能同时结算机制、伤害和个人职责。分项计数，文字优先留带应对办法的那一条。
+  const related = {
+    danceHit:'dance', inhaleHit:'inhale', ydBurn:'shelter', ydGazeHit:'gaze', ydScreamHit:'scream',
+    gore:'gore', gorePath:'gore', sea:'sea', m7kindleBoom:'kindle',
+    splitBoom:'split', gatherBoom:'gather', eatEnd:'heart', ydSludgeBoom:'sludge', m7tethHit:'tether',
+    m7regrow:'neck', m7coreBoom:'core', m7ramBreak:'ram'
+  };
+  function hurt(f,g,e,kind,t,duties) {
+    const u = g.byId[e.t];
+    if (!u || u.team !== 0) {
+      if (e.s === g.player.id && u?.team === 1) f.dealt += e.v + (e.abs || 0);
+      return;
+    }
+    if (e.v > 0) {
+      const shot = f.shots[e.t] || (f.shots[e.t] = {});
+      shot.v = e.v; shot.from = e.s; shot.tick = g.tick;
+      if (u === g.player) f.got += e.v;
+    }
+    if (e.av && !(kind === 'cone' && isTank(g,u))) {
+      f.hit++;
+      const me = e.t === g.player.id;
+      if (me && ((kind==='circle' && duties?.spread) || (kind==='line' && duties?.lanes))) return;
+      line(f,t,who(g,e.t)+'被'+(zoneName[kind] || '范围攻击')+'击中，损失 '+num(e.v)+' 生命',me?6:2,'area'+kind+(me?'me':''));
+    }
+  }
+  function down(f,g,e,t) {
+    const u = g.byId[e.u]; if (!u || u.team !== 0) return;
+    const s = f.shots[u.id], me = u === g.player;
+    f.dead++;
+    let msg = who(g,e.u)+'（'+role(u)+'）'+(f.dead===1?'最先倒下':'倒下');
+    if (s && s.tick === g.tick) {
+      const src = g.byId[s.from];
+      msg += '，'+(src?.name ? src.name.split(' · ').pop()+'造成 ' : '最后一击 ')+num(s.v)+' 伤害';
+    }
+    line(f,t,msg,me?10:f.dead===1?9:f.dead===g.party.length?4:1);
+  }
+  function note(f,g,e,t,duties) {
+    const k = e.k, me = e.t === g.player.id;
+    if (otherHits[k] || k==='m7hit' && m7Hits[e.w]) {
+      f.hit++;
+      if (me && duties?.[related[k==='m7hit'?e.w:k]]) return;
+      line(f,t,who(g,e.t)+(otherHits[k] || m7Hits[e.w]),me?6:3,(otherHits[k]?k:e.w)+(me?'me':''));
+      return;
+    }
+    let text = '';
+    switch (k) {
+      case 'khShockWarning': line(f,t,e.reason+'，全团即将受击',8,'wave'+e.reason);return;
+      case 'khDuty':
+        if (e.bad) { f.bad++; const first=g.night&&!f.nightMiss; if(first)f.nightMiss=1; line(f,t,e.text,first?12:8,'duty'+e.task) }
+        else if (e.ok) f.ok++;
+        return;
+      case 'intr': f.stopped++; return;
+      case 'khUnstopped':
+        f.missed++;
+        if (!duties?.interrupt) line(f,t,(g.byId[e.u]?.name || '敌人')+'的「'+(e.n || '读条')+'」未打断',5,'miss'+e.u);
+        return;
+      case 'plagueSpread': if (e.ids?.length) text = who(g,e.t)+'身边有 '+e.ids.length+' 人染上疫气'; break;
+      case 'spreadBoom': if (e.bad) text = '凶顽结算时有 '+e.bad+' 人叠圈'; break;
+      case 'gnawHit': if (e.n>3) text = who(g,e.t)+'的碎骨达到 '+e.n+' 层，换坦偏晚'; break;
+      case 'splitBoom': if (e.n<e.need) text = who(g,e.u)+'的噬义圈只有 '+e.n+' 人，需 '+e.need+' 人分摊'; break;
+      case 'flyLand': if (e.left>0) text = '穷奇落地时仍有 '+e.left+' 只随从'; break;
+      case 'eatEnd': if (e.left>0) text = who(g,e.t)+'的噬心尚余 '+e.left+'% 生命值的治疗缺口'; break;
+      case 'gatherBoom': if (e.n<7) text = '仅 '+e.n+' 人赶上坍缩分摊'; break;
+      case 'ydSludgeBoom': if (e.n<e.need) text = '喷泥分摊只有 '+e.n+' 人，需 '+e.need+' 人'; break;
+      case 'ydTwinHit': if (e.tk<2) text = '双首齐啄时两位坦克没有站在一起'; break;
+      case 'ydEat': text = '鼍吃掉小鼍，回复生命并提升伤害'; break;
+      case 'm7tethHit': text = who(g,e.a)+'和'+who(g,e.b)+(e.mode==='near'?'连线时没靠拢':'连线时没拉开'); break;
+      case 'm7regrow': if (e.n>0) text = '断颈未封，又长出 '+e.n+' 个蛇头'; break;
+      case 'm7coreBoom': text = '未用炎吐烧掉熔核，爆炸波及全团'; break;
+      case 'm7duelEnd': if (e.lost) text = who(g,e.t)+'没撑过斩将，叔戈的伤害提高'; break;
+      case 'm7ramBreak': text = '残柱被撞断，场地倾斜加剧'; break;
+      case 'enrage': line(f,t,'战斗超时，首领狂暴',7); return;
+    }
+    if (text) {
+      f.hit++;
+      if (duties?.[related[k]] && (k!=='m7tethHit' || e.a===g.player.id || e.b===g.player.id)) return;
+      line(f,t,text,5,k+(k==='splitBoom'?e.u:''));
+    }
+  }
+  function finish(f,g,result,t) {
+    const r = f.rec;
+    if (result==='clear' && r) {
+      const first = !r.wins, record = !first && t < r.fast;
+      if (first) { r.killed = Date.now(); r.roster = cohort(g); r.opening = t; r.firstAt = r.tries }
+      if (first || record) r.fast = t;
+      r.wins++;
+      g.khClear = { id:f.id,t,first,record,n:r.tries };
+    } else {
+      const retreat = result==='retreat';
+      if (r && !r.wins && !retreat && f.low>0) r.low = Math.min(r.low ?? 100, f.low);
+      if (result==='wipe' || retreat) {
+        if (retreat) line(f,t,'连续 18 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
+        const last = {
+          id:f.id, region:place(g), left:r?life(f):null, low:f.low, seconds:t, count:r?r.tries:0, retreat,
+          missed:f.missed, stopped:f.stopped, hit:f.hit, bad:f.bad, ok:f.ok, dead:f.dead,
+          got:f.got, dealt:f.dealt, healed:f.healed, rows:extract(f)
+        };
+        g.khWipe = last;
+        if (r && retreat) r.retreats = (r.retreats || 0)+1;
+        else if (r) { r.wipes++; r.last = last }
+      }
+    }
+    if (r) queueSave();
+    g.khFight = null;
+  }
+  function tick(g,ch) {
+    if (!g.big || !ch || g.khDiaryTick===g.tick) return;
+    g.khDiaryTick = g.tick;
+    const evs = g.ev;
+    let f = g.khFight, duties;
+    // 先看封场事件，再从本拍首个伤害开始记。团灭后等待弹窗的空帧不能二次记账。
+    if (!evs.length && !f) return;
+    for (const e of evs) {
+      if (e.k==='khDuty' && e.bad) {
+        if (!duties) duties={};
+        duties[e.task]=true;
+      } else if (e.k==='seal') {
+        const b = g.byId[e.u];
+        if (b?.mob && b.arena && !b.m7main && b.mob !== f?.id) f=open(g,ch,b);
+      } else if (e.k==='clear' && e.boss && f?.id!==e.boss) {
+        // 开场一击即死可以直接结算，最后一战在这里已经进入 ending。
+        const b = g.bossU.find(u=>u.mob===e.boss);
+        if (b) f=open(g,ch,b);
+      }
+    }
+    if (!f) {
+      if (g.state!=='play' && g.state!=='wipe') return;
+      if (!evs.some(e=>e.k==='dmg'||e.k==='die'||e.k==='khUnstopped'||e.k==='wipe')) return;
+      f=open(g,ch);
+    }
+    const t = Math.max(0,Math.round((g.t-f.start)*1000)/1000);
+    if (f.rec && !f.foes[0].reset) {
+      const v = life(f);
+      if (v>0 && v<f.low) f.low=v;
+    }
+    let kind='', result='';
+    for (const e of evs) {
+      switch (e.k) {
+        case 'boom': kind = e.kind || ''; break;
+        case 'dmg': f.lastActive=g.t; hurt(f,g,e,kind,t,duties); break;
+        case 'heal': if (e.s===g.player.id && g.byId[e.t]?.team===0) f.healed+=e.v; break;
+        case 'die': down(f,g,e,t); break;
+        case 'wipe': result=e.retreat || g.khRetreat ? 'retreat' : 'wipe'; break;
+        case 'unseal': if (f.rec && !result) result='reset'; break;
+        case 'clear': if (f.id && f.id===e.boss) result='clear'; break;
+        default: note(f,g,e,t,duties);
+      }
+    }
+    if (result) finish(f,g,result,t);
+    else if (!f.rec && g.t-f.lastActive>3 && g.calm>3) g.khFight=null;
+  }
+  // 弹窗复用游戏现成的按钮、画布和竖向滚动；没有常驻的 DOM 或计时器。
+  const css = `<style>
+  #s-pop .pop:has(.kr-root){width:min(680px,100%)}
+  .kr-root{width:100%;font-size:13px;color:#d8cfbd;line-height:1.4;letter-spacing:0;font-variant-numeric:tabular-nums}
+  .kr-root small{font-size:11.5px;color:#b8ab96}
+  .kr-root strong{color:#ebd8a0;font-weight:600}
+  .kr-root em{font-style:normal;color:#ed9b7b}
+  .kr-root .kr-name{font:600 17px var(--serif);color:#f1dfb3;letter-spacing:1px}
+  .kr-head,.kr-title,.kr-root .kr-log div,.kr-meter,.kr-root .kr-pick{display:flex;align-items:center;gap:8px}
+  .kr-root .kr-head{gap:12px;padding:0 3px 5px}
+  .kr-head>div{flex:1;min-width:0}
+  .kr-title{justify-content:space-between}
+  .kr-head canvas{border:1px solid #574331;border-radius:3px;background:#201c17}
+  .kr-track{height:6px;background:#100d0b;outline:1px solid #453825;margin:5px 1px 4px}
+  .kr-track i{display:block;height:100%;background:linear-gradient(90deg,#782a1e,#ce6543)}
+  .kr-meter{gap:0;justify-content:space-around;padding:5px 0;border-top:1px solid #473d2e;border-bottom:1px solid #473d2e;background:#110e0b85;margin:3px 0 5px;font-size:12px}
+  .kr-meter b{margin-left:4px;color:#eac88a;font-size:13px}
+  .kr-log{margin:3px 0}
+  .kr-log div{min-height:22px;overflow-wrap:anywhere}
+  .kr-log time{flex:none;width:41px;color:#b49a70;text-align:right;font-size:12px}
+  .kr-log div:after{content:'';flex:1;border-bottom:1px dotted #493827}
+  .kr-book{display:grid;grid-template-columns:26% minmax(0,1fr);gap:13px}
+  .kr-pick{width:100%;height:33px;border-bottom:1px solid #392f25;text-align:left;padding:0 5px;color:#c9bca4;white-space:nowrap}
+  .kr-pick span{flex:1;text-overflow:ellipsis;overflow:hidden}
+  .kr-pick[aria-pressed="true"]{background:linear-gradient(90deg,#553823,#2d2419);box-shadow:inset 2px 0 #d3a257;color:#f3deab}
+  .kr-book article{min-width:0}
+  .kr-book .kr-log{font-size:12px}
+  .kr-book .kr-title{flex-wrap:wrap;gap:2px 8px}
+  .kr-book .kr-ranks{border-top:1px solid #4e4431;margin:4px 0}
+  .kr-book .kr-ranks div{display:flex;justify-content:space-between;padding:5px 4px;border-bottom:1px solid #3b3124}
+  .kr-book .kr-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;margin:8px 0}
+  .kr-roster div{display:flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere;font-size:12px;min-height:24px}
+  .kr-roster .role{flex:none;padding:2px 4px;letter-spacing:0}
+  .kr-roster div span{flex:1}
+  .kr-book .kr-sum{display:flex;gap:10px;padding-top:5px}
+  .kr-book .kr-sum button{padding:5px 8px;border-bottom:1px solid #6c5634;color:#f0d091}
+  .kr-book .kr-sum button[aria-pressed="true"]{color:#f0debc;border-color:#e9b766}
+  .kr-book .kr-sum button[aria-pressed="false"]{color:#b5a58a;border-color:#4f412b}
+  .kr-book .kr-sum button:disabled{opacity:.4;pointer-events:none}
+  .kr-book .kr-note{padding:7px 4px;color:#c3b295;line-height:1.5;font-family:var(--serif)}
+  </style>`;
+  const bar = n => '<div class="kr-track"><i style="width:'+Math.min(100,Math.max(0,Number(n)||0))+'%"></i></div>';
+  const portrait = id => cvs('data-mob="'+id+'"',70,58);
+  const moments = (r,len) => '<div class="kr-log">'+r.rows.slice(0,len).map(([t,s])=>'<div><time>'+point(t)+'</time><span>'+esc(s)+'</span></div>').join('')+'</div>';
+  const label = (s,n) => '<span>'+esc(s)+'<b>'+esc(n)+'</b></span>';
+  const rank = (s,n) => '<div><span>'+s+'</span><strong>'+n+'</strong></div>';
+  const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';
+  function wipe(g) {
+    const r=g.khWipe, note=!r?.retreat && typeof crewWipeNote==='function'?crewWipeNote(g):'';
+    if (!r) return '<div class="note">在「'+esc(place(g))+'」复活点重整队伍，已击败的敌人不会重生。</div>'+note;
+    const id=r.id, rec = id ? CH.khBook?.[id] : null;
+    const best = r.retreat ? '本次不计团灭' : rec?.wins ? '已击杀 '+esc(rec.wins)+' 次' : '开荒最低 '+pct(rec?.low);
+    const head = id ? portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+esc(title(id))+'　<small>第 '+r.count+' 次挑战</small></span><strong>'+clock(r.seconds)+'</strong></div>'+bar(r.left)+
+    '<div class="kr-title"><span>'+(r.retreat?'撤退':'团灭')+'时剩 <em>'+pct(r.left)+'</em></span><small>本次最低 '+pct(r.low)+'　·　'+best+'</small></div></div>' :
+    '<div class="kr-title"><span class="kr-name">'+esc(r.region)+' · 遭遇战</span><strong>'+clock(r.seconds)+'</strong></div>';
+    return css+'<section class="kr-root"><div class="kr-head">'+head+'</div>'+
+      '<div class="kr-meter">'+label('全团打断',r.stopped)+label('漏断',r.missed)+label('机制失误',r.hit)+label('倒下',r.dead)+label('你的职责','完成 '+r.ok+' · 失误 '+r.bad)+'</div>'+
+      stats(r)+moments(r,5)+note+'<div class="note dim">从「'+esc(r.region)+'」复活点继续。已经打倒的敌人不会回来。</div></section>';
+  }
+  function clear(g,id) {
+    const c=g.khClear;
+    if (!c || c.id!==id) return '';
+    return '<div class="note" style="margin:0 0 6px;color:#ebd5a1">'+
+      (c.first ? '首次击杀　·　第 '+c.n+' 次挑战' : c.record ? '刷新最快击杀纪录' : '击杀用时')+'　'+clock(c.t)+'</div>';
+  }
+  function detail(id,r,mode) {
+    const b = title(id), guide = typeof KH_DUTIES!=='undefined' && KH_DUTIES[id];
+    const tip = guide ? guide[({tank:0,heal:1,dps:2})[roleOfChar(CH)] ?? 2] : '';
+    const top = '<div class="kr-head">'+portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+esc(b)+'</span><small>'+
+      (r?.wins?'已击杀 '+esc(r.wins)+' 次':r?'开荒中':'尚未挑战')+'</small></div>'+
+      (r ? '<div class="kr-title"><span>挑战 '+esc(r.tries)+' 次　团灭 '+esc(r.wipes)+' 次'+(r.retreats?'　撤退 '+esc(r.retreats)+' 次':'')+'</span></div><small>首次挑战　'+day(r.first)+'</small>' :
+        '<small>战斗开始后，自动记下本次开荒。</small>')+'</div></div>';
+    const note = tip ? '<div class="kr-note">你的职责　'+esc(tip)+'</div>' : '';
+    if (!r) return top+note+'<div class="kr-note">周一重置团本进度，开荒册会一直留在这个角色的存档里。</div>';
+    const tabs = '<div class="kr-sum">'+[['best','战绩',true],['last','上次团灭',r.last],['first','首杀阵容',r.roster]].map(([key,name,on])=>'<button data-view="'+key+'" aria-pressed="'+(key===mode)+'"'+(on?'':' disabled')+'>'+name+'</button>').join('')+'</div>';
+    if (mode==='first' && r.roster) {
+      return top+tabs+'<div class="kr-roster">'+r.roster.map(([n,k,c,me])=>'<div><i class="role r-'+(k==='坦克'?'tank':k==='治疗'?'heal':'dps')+'">'+esc(k)+'</i><span'+(me?' class="gold"':'')+'>'+esc(n)+'</span><small>'+esc(c)+'</small></div>').join('')+'</div><small>'+day(r.killed)+'　·　'+clock(r.opening)+'</small>';
+    }
+    if (mode==='last' && r.last) {
+      const a=r.last;
+      return top+tabs+'<div class="kr-meter">'+label('第 '+a.count+' 次',point(a.seconds))+label('剩余',pct(a.left))+label('漏断',a.missed)+label('职责失误',a.bad)+'</div>'+stats(a)+moments(a,5);
+    }
+    return top+tabs+'<div class="kr-ranks">'+rank('首杀前最低血量',r.low!=null?'剩余 '+pct(r.low):r.firstAt===1?'首战告捷':'—')+
+      rank('首次击杀',r.killed?day(r.killed):'尚未击杀')+
+      rank('首杀用时',r.killed?clock(r.opening):'—')+
+      rank('最快击杀',r.wins?clock(r.fast):'—')+'</div>'+note;
+  }
+  function book(back,dg) {
+    const raids=DG_LIST.filter(id=>DUNGEON[id].raid), raid=raids.includes(dg)?dg:raids[0], bosses = raidBosses(raid), records=CH.khBook || {};
+    const wipeId=typeof G!=='undefined' && G?.state==='wipe'?G.khWipe?.id:'';
+    let id = bosses.includes(wipeId)?wipeId:bosses.find(b=>records[b]&&!records[b].wins)||bosses.find(b=>records[b])||bosses[0];
+    const n=bosses.filter(b=>records[b]?.wins).length;
+    const cards=bosses.map((m,i)=>'<button class="kr-pick" data-rboss="'+m+'" aria-pressed="'+(id===m)+'"><small>'+pad(i+1)+'</small><span>'+esc(title(m))+'</span>'+
+      (records[m]?.wins?'<small style="color:#99c894">已胜</small>':records[m]?'<small style="color:#e8bd80">未破</small>':'')+'</button>').join('');
+    const html=css+'<section class="kr-root kr-book"><nav>'+cards+'</nav><article id="krPanel"></article></section>';
+    popup('开荒册 · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
+      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id)})),{t:'传说记录',fn:()=>khLegendBook(()=>book(back,raid))},{t:'返回',fn:back}
+    ]);
+    const panel=$('#krPanel'), buttons=$$('#pbody [data-rboss]');
+    function show(mode) {
+      panel.innerHTML=detail(id,records[id],mode);
+      paintIcons(panel);
+      for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.rboss===id));
+      for(const b of $$('#krPanel [data-view]')) b.onclick=()=>{sfx('click');show(b.dataset.view)};
+      $('#pbody').scrollTop=0;
+    }
+    for(const b of buttons) b.onclick=()=>{sfx('click');id=b.dataset.rboss;show('best')};
+    show(wipeId===id&&!G.khRetreat&&records[id]?.last?'last':'best');
+  }
+  return {tick,wipe,book,clear};
+})();
+function khRecordsTick(g,ch){khRaidDiary.tick(g,ch)}
+function khWipeHTML(g){return khRaidDiary.wipe(g)}
+function khBook(back,dg){khRaidDiary.book(back,dg)}
+function khClearLine(g,id){return khRaidDiary.clear(g,id)}
+

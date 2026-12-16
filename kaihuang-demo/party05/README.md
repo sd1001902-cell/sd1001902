@@ -1,0 +1,72 @@
+# 开荒 · 山海行 05
+
+[进入游戏](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [进度](../../docs/kaihuang/PROGRESS.md) · [设计](../../docs/kaihuang/PROJECT.md) · [待办](../../docs/kaihuang/TODO.md)
+
+改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
+
+## 从哪里改
+
+| 任务 | 首先查看 |
+| --- | --- |
+| 网页结构、样式、初始化顺序 | [页面](src/page.html.in)、[样式](src/styles/)、[脚本顺序](src/game.js)、[启动和输入](src/core/main.js) |
+| 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
+| 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |
+| 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
+| 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |
+| 套装、掉落、分装、坐骑 | [gear](src/gear/)、[坐骑](src/player/mounts.js)、[骑乘画面](src/art/mounts.js) |
+| 公会、离线出团、组队和聊天 | [guild](src/guild/)、[social](src/social/) |
+| Supabase 云存档 | [上传、取回和并发保护](src/save/cloud.js)、[配对与冲突界面](src/ui/cloud.js)、[样式](src/styles/cloud.css)、[离线回归](tests/cloud-test.cjs) |
+| 本机存档、导入、换机 | [本机读写](src/save/local.js)、[校验](src/save/validate.js)、[备份与安装](src/save/backup.js)、[加密与中转](src/save/transfer.js)、[换机页面](src/ui/home-transfer.js) |
+| 画面、动作、界面、音效 | [原画](src/art/)、[三张原图](src/art/images/)、[场景与动画](src/render/)、[界面](src/ui/)、[混音](src/audio/sound.js) |
+
+源码按功能分文件，组装后仍在原私有作用域中执行。保留跨文件的变量可见性、重复声明的先后顺序和事件注册时机。部分旧注释提到的编号文件名只作历史参考。
+
+## 在手机和电脑接着玩
+
+在有最新进度的原浏览器打开游戏。进入「存档与换机 → 云存档」，等到「已同步」后查看云存档码。在另一台设备输入同一枚 KH05 云存档码，核对角色后确认绑定。云存档码可以读写整份进度，务必私下保管。原来的临时换机码仅传一次快照。两台设备的游戏进度不会自动合并。
+
+存盘成功后约 1.6 秒合并上传。首页启动、切回前台、恢复联网和前台约每 20 秒检查更新。服务器确认后才显示已同步。进入战斗或本机也有改动时，先在存档页比较，选择后再继续。断网时本机可继续存盘，关页时传输未完成会在下次打开时重试。建议换设备前先看同步状态。
+
+本机主键和保护副本不变。升级前已有存档会在空间允许时额外保留。替换前自动保存本机角色，最近的手动替换备份和升级备份独立于滚动备份。导入本地文件、旧备份或临时换机快照后建立新的同步码，原云档保留。清除网站数据前请先保存云存档码并导出文件。
+
+## 构建和校验
+
+在本目录使用 Node.js 22 及以上版本。基础构建和测试只用 Node 内置模块。开始修改前先确认发布入口与源码一致。
+
+```sh
+node build.cjs --check
+node build.cjs --find khWriteDisk
+```
+
+搜索只显示前 15 个命中片段。若校验失败，先查明是否有人仅修改了发布入口，保留这些改动后再重建。只改 `src/` 中的源文件。新增模块在 [game.js](src/game.js) 或所属绘图文件的相应位置添加独占一行的 `/* @include 目录/文件.js */`，路径相对 `src/`。图片用 `@@base64(art/images/home.webp)@@` 的形式在构建时还原。文本保存为 UTF-8、LF，保留末尾换行。
+
+```sh
+node build.cjs
+node build.cjs --check
+node tests/build-test.cjs
+node tests/save-test.cjs index.html
+node tests/cloud-test.cjs index.html
+node tests/battle-test.cjs index.html
+```
+
+构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
+
+## 对照旧版
+
+只使用可信的旧版程序和临时角色。在同一台机器上进行比较。以下命令使用拆分前的游戏提交作为基准。
+
+```sh
+mkdir -p .build
+git show 4d0638d4e2ec9b8ece9db150628a46a646c76d34:kaihuang-demo/party05/index.html > .build/before.html
+node tests/save-test.cjs index.html .build/before.html
+node tests/battle-test.cjs index.html .build/before.html
+```
+
+需要绘图对比时，额外安装与本次验证相同的 Canvas 实现。
+
+```sh
+npm install --no-save --no-package-lock @napi-rs/canvas@0.1.100
+node tests/battle-test.cjs --art index.html .build/before.html
+```
+
+存档测试在内存里模拟标签页和换机，覆盖双向读取、防覆盖、损坏恢复、备份、错误密钥及导入回滚。战斗测试按固定种子比较职业套装、骑乘、炎爆和副本开局。画面对比使用 Canvas 像素。涉及触屏、联网或实际设备差异时，另做真机测试。切勿提交真实存档或换机码。

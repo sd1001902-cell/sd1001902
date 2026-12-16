@@ -1,0 +1,387 @@
+/* ================= 技能页（帮手「庚」第四轮，2026-12-15） =================
+   玩家：「可以让我直接进行技能的选择，可以安排放在相应位置的那种。现在调整，我都不知道技能放在哪个格子。」
+   左边画一个跟战斗里一模一样的轮盘（位置照 50_hud.js 的 hudLayout：HUD.btn 七格、HUD.buff 增益那一小格，按比例缩小），每格是现在放的技能；
+   右边是会的技能：「轮盘上」（小轮盘标着在哪格）、「没带上」、「没学会」（灰的，写几级学 / 天赋哪一系第几层）。下面一条是选中技能的说明。
+   操作：点右边一个技能 → 轮盘上的格子亮起来 → 点一格放进去（原来那格的退回「没带上」；本来就在轮盘另一格就两格对调）；
+   先点轮盘上的格子、再点右边的技能，也是换进这一格；也能拖：右边拖到格子上，轮盘里格子之间拖着对调。增益那一格固定，不参与换。
+   换技能都走 25_char.js 的 barSwap（自己换下的裂锋、挑衅记 lvOff / tkOff，自动上栏的规矩不受影响）。 */
+let SKP = { sel: null, t: 0, last: -1 };      // sel：{ k: 'list', id } 选了右边一个技能；{ k: 'slot', i } 选了轮盘一格；{ k: 'buff' } 选了增益。t：刚拖完的时间（拖完松手时浏览器还会补一个点击，这一下不算）。last：刚放进去的那一格（只亮一下、说明写它，不算选中——免得接着点右边又把它换掉）
+// 以菜单实际可用宽度计算，兼容旋屏、刘海与小平板。
+const skpW = () => LW - SAFE.l - SAFE.r, skpK = () => skpW() >= 800 ? 1 : skpW() >= 700 ? .86 : skpW() >= 615 ? .74 : .66;
+function skpWheel() {
+  return { cells: SK_WHEEL.map(([x, y, r]) => ({ x, y, r })), buff: SK_BOON };
+}
+function canSetSkills() {
+  if (!G) return true;
+  if (G.kind !== 'field' && G.kind !== 'dungeon') return false;
+  const p = G.player;
+  return G.state === 'play' && p.alive && G.calm >= 4 && !p.cast && !p.queue && !p.chase && !p.dash &&
+    !G.seal && !G.input.pull && !G.units.some(e => e.team === 1 && e.alive && e.combat);
+}
+function skpCommit() {
+  SKP.sel = null;
+  if (G) { G.input.press.length = 0; G.input.hold.fill(0); syncHero() }
+  sfx('quest', .6); saveGame(); buildMenu();
+}
+function skpPreset(idx) {
+  if (SKD || !canSetSkills() || !selectSkillBar(CH, idx)) return false;
+  SKP.last = -1; skpCommit(); return true;
+}
+/* 小轮盘：右边「轮盘上」的技能角上标着它在哪一格 */
+function skpMini(i) {
+  const { cells } = skpWheel(), k = .087, ox = 19, oy = 14;
+  return '<svg class="skm" viewBox="0 0 26 18" width="31" height="21">' + cells.map((c, j) => '<circle cx="' + (ox + c.x * k).toFixed(1) + '" cy="' + (oy + c.y * k).toFixed(1) + '" r="' + (c.r * k * (j === i ? 1.25 : 1)).toFixed(1) + '" fill="' + (j === i ? '#ffd766' : 'rgba(232,216,172,.28)') + '"' + (j === i ? ' stroke="#3a2a10" stroke-width=".6"' : '') + '/>').join('') + '</svg>';
+}
+/* 还没学会的写什么：基础技能、等级技能写几级；天赋技能写哪一系第几层（主修规矩锁着的加一把锁） */
+function skpNotYet(id) {
+  const t = TAL_LEARN[CH.cls + ':' + id];
+  if (t) { const ly = t.row === 5 ? '招牌' : '第' + TAL_LAYER_N[t.row || 0] + '层'; return { s: TREE[CH.cls][t.tree].n + ' ' + ly.replace('第', ''), l: '天赋：' + TREE[CH.cls][t.tree].n + ' ' + ly, lock: (typeof talRuleLock === 'function' ? talRuleLock : () => false)(CH, t) } }
+  return { s: SK[id].lv + ' 级', l: SK[id].lv + ' 级学会' };
+}
+function skpLists() {
+  const C = CLS[CH.cls], known = knownSkills(CH).filter(id => SK[id].lv <= CH.lv), onBar = CH.bar.slice();
+  const spare = known.filter(id => onBar.indexOf(id) < 0);
+  const all = C.sk.concat(LV_SK[CH.cls] || []); for (const id in TAL) { const t = TAL[id]; if (t.cls === CH.cls && t.learn && all.indexOf(t.learn) < 0) all.push(t.learn) }
+  const no = all.filter(id => known.indexOf(id) < 0);
+  return { onBar, spare, no, known };
+}
+/* 说明那一条：读条、冷却、耗多少、能不能打断，再一句话；最后一行是现在能干什么 */
+function skpDesc(id, st, note, hint) {
+  const C = CLS[CH.cls], sk = SK[id]; if (!sk) return '<div class="skd skpd"><div><h4>空位</h4><p>' + hint + '。升级或点天赋学会新技能后，也能放进空位。</p></div></div>';
+  const ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost');
+  return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + sk.n + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
+    '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
+    (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +
+    (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + sk.d + khPathSkillDesc(id) + '</p></div></div>';
+}
+function skPageHtml(st) {
+  const C = CLS[CH.cls], { cells, buff } = skpWheel(), L = skpLists(), k = Math.min(skpK(),(LH-209)/188), editable = canSetSkills();
+  if (SKP.owner !== CH.id) { SKP.owner = CH.id; SKP.sel = null; SKP.last = -1 }
+  const S = SKP.sel;
+  const pickId = editable && S && S.k === 'list' && L.known.indexOf(S.id) >= 0 && !SK[S.id].buff ? S.id : '', slotSel = S && S.k === 'slot' ? S.i : -1;
+  /* 轮盘：外框按七格加增益算出来 */
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const c of cells.concat([buff])) { x0 = Math.min(x0, c.x - c.r); x1 = Math.max(x1, c.x + c.r); y0 = Math.min(y0, c.y - c.r); y1 = Math.max(y1, c.y + c.r) }
+  const pad = 8, W = (x1 - x0) * k + pad * 2, H = (y1 - y0) * k + pad * 2 + 6, px = c => (c.x - x0) * k + pad, py = c => (c.y - y0) * k + pad;
+  const cell = (c, i) => { const id = CH.bar[i], sk = SK[id], d = c.r * 2 * k, on = sk && sk.lv <= CH.lv, tgt = pickId && CH.bar[i] !== pickId;
+    return '<button class="whc' + (!sk ? ' empty' : '') + (i === 0 ? ' big' : '') + (slotSel === i ? ' on' : '') + (tgt ? ' tgt' : '') + (pickId && CH.bar[i] === pickId ? ' cur' : '') + (!S && SKP.last === i ? ' just' : '') + '" data-slot="' + i + '" style="left:' + (px(c) - d / 2) + 'px;top:' + (py(c) - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px">' +
+      (sk ? cvs('data-sk="' + id + '"' + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + sk.n + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
+  const bid = C.buff, bd = buff.r * 2 * k;
+  const sets = '<div class="sksets">' + ['日常', '副本'].map((name, i) =>
+    '<button data-preset="' + i + '" aria-pressed="' + ((CH.barSet || 0) === i) + '"' + (editable ? '' : ' disabled') + '>' + name + '</button>').join('') +
+    '<span>' + (editable ? '技能方案' : '脱战后可调') + '</span></div>';
+  const wheel = '<div class="whl" style="width:' + W + 'px;height:' + H + 'px">' + cells.map(cell).join('') +
+    (bid ? '<button class="whc fix' + (S && S.k === 'buff' ? ' on' : '') + '" data-buff="1" style="left:' + (px(buff) - bd / 2) + 'px;top:' + (py(buff) - bd / 2) + 'px;width:' + bd + 'px;height:' + bd + 'px">' + cvs('data-sk="' + bid + '"' + (SK[bid].lv <= CH.lv ? '' : ' data-col="#6a645a"'), Math.round(bd)) + '<b>' + SK[bid].n + '</b></button>' : '') + '</div>';
+  const need = khPathNeed(khSpec(CH));
+  const tile = (id, kind) => { const sk = SK[id], ny = kind === 'no' ? skpNotYet(id) : null, i = CH.bar.indexOf(id);
+    return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs('data-sk="' + id + '"' + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + sk.n + '</b>' +
+      (kind === 'on' ? skpMini(i) : kind === 'spare' ? '<i>没带上</i>' : '<i>' + (ny.lock ? cvs('data-ui="lock"', 10) : '') + ny.s + '</i>') + '</button>' };
+  const grp = (n, ids, kind) => ids.length ? '<div class="skg ' + kind + '"><h6>' + n + '</h6><div class="skl">' + ids.map(id => tile(id, kind)).join('') + '</div></div>' : '';
+  const list = '<div class="skr">' + khPathStrip(need) + grp('轮盘上', L.onBar.filter(id => SK[id] && SK[id].lv <= CH.lv), 'on') + grp('没带上', L.spare, 'spare') + grp('没学会', L.no.filter(id => CH.bar.indexOf(id) < 0 || SK[id].lv > CH.lv).filter((id, j, a) => a.indexOf(id) === j), 'no') + '</div>';
+  /* 说明：选了什么就说什么；什么都没选就说主键 */
+  let did = CH.bar[0], note = '', hint = '';
+  if (S && S.k === 'list' && SK[S.id]) { did = S.id; if (L.known.indexOf(did) < 0) note = skpNotYet(did).l; else hint = '点轮盘上亮的格子放进去，或者直接拖过去' }
+  else if (slotSel >= 0) { did = CH.bar[slotSel]; hint = '点右边的技能，换进这一格'; if (SK[did] && SK[did].lv > CH.lv) note = SK[did].lv + ' 级学会' }
+  else if (S && S.k === 'buff') { did = C.buff; hint = '增益固定在这一格 · 键盘 8' }
+  else if (SKP.last >= 0 && SK[CH.bar[SKP.last]]) { did = CH.bar[SKP.last]; hint = '放好了。接着点右边的技能再点格子，或者直接拖' }
+  else hint = '点右边的技能再点格子，或者直接拖过去';
+  if (!editable) hint = '战斗中仅可查看，脱战后可调整技能或切换方案';
+  else if (slotSel >= 0) hint = '按键 ' + (slotSel + 1) + ' / ' + 'JKLUIOP'[slotSel] + ' · ' + hint;
+  return '<div class="skp' + (skpW() < 760 ? ' narrow' : '') + '"><div class="skw">' + sets + wheel + '</div>' + list + '</div>' + skpDesc(did, st, note, hint);
+}
+/* 放进去：id 放到第 i 格（本来在轮盘另一格就两格对调），存档、同步到战斗里，选中那一格 */
+function skpPut(i, id) {
+  if (!canSetSkills() || !SK[id] || SK[id].buff || i < 0 || i >= CH.bar.length) return false;
+  if (CH.bar[i] === id) { SKP.sel = null; SKP.last = i; buildMenu(); return false }
+  if (!barSwap(CH, i, id)) return false;
+  SKP.last = i; skpCommit(); return true;
+}
+function skPageBind(B) {
+  if (MENU_TAB !== 'skill') return;
+  const fresh = () => !SKP.t || performance.now() - SKP.t > 200, editable = canSetSkills();
+  for (const b of B.querySelectorAll('[data-preset]')) b.onclick = () => { if (fresh()) skpPreset(+b.dataset.preset) };
+  for (const b of B.querySelectorAll('.whc[data-slot]')) b.onclick = () => { if (!fresh()) return; const i = +b.dataset.slot, S = SKP.sel;
+    if (editable && S && S.k === 'list' && SK[S.id] && knownSkills(CH).indexOf(S.id) >= 0 && SK[S.id].lv <= CH.lv && !SK[S.id].buff) { skpPut(i, S.id); return }
+    sfx('click'); SKP.last = -1; SKP.sel = S && S.k === 'slot' && S.i === i ? null : { k: 'slot', i }; buildMenu() };
+  for (const b of B.querySelectorAll('.whc[data-buff]')) b.onclick = () => { if (!fresh()) return; sfx('click'); SKP.last = -1; SKP.sel = { k: 'buff' }; buildMenu() };
+  for (const b of B.querySelectorAll('.skt')) b.onclick = () => { if (!fresh()) return; const id = b.dataset.id, S = SKP.sel;
+    if (editable && S && S.k === 'slot' && b.dataset.drag) { skpPut(S.i, id); return }
+    sfx('click'); SKP.last = -1; SKP.sel = S && S.k === 'list' && S.id === id ? null : { k: 'list', id }; buildMenu() };
+  if (editable) for (const b of B.querySelectorAll('.skt[data-drag], .whc[data-slot]')) b.onpointerdown = e => skpDragStart(e, b);
+}
+/* —— 拖：按下记起点，挪开 8 像素以上才算拖；拖着的图跟着手指（竖屏时整块转了 90 度，换成 #app 里的坐标），松手在哪一格就放哪一格 —— */
+let SKD = null;
+const skpLocal = e => ROT ? { x: e.clientY, y: window.innerWidth - e.clientX } : { x: e.clientX, y: e.clientY };
+function skpDragStart(e, b) {
+  if (SKD || (e.button !== undefined && e.button > 0)) return;
+  const slot = b.dataset.slot !== undefined ? +b.dataset.slot : -1, id = slot >= 0 ? CH.bar[slot] : b.dataset.id; if (!SK[id] || SK[id].lv > CH.lv) return;
+  SKD = { pid: e.pointerId, x: e.clientX, y: e.clientY, slot, id, on: false, ghost: null, over: -1 };
+  window.addEventListener('pointermove', skpDragMove); window.addEventListener('pointerup', skpDragEnd); window.addEventListener('pointercancel', skpDragEnd);
+}
+function skpOver(e) { const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest ? el.closest('.whc[data-slot]') : null; return c ? +c.dataset.slot : -1 }
+function skpDragMove(e) {
+  const D = SKD; if (!D || e.pointerId !== D.pid) return;
+  if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 8) return; D.on = true;
+    const g = document.createElement('div'); g.className = 'skghost'; g.innerHTML = cvs('data-sk="' + D.id + '"', 46) + '<b>' + SK[D.id].n + '</b>'; paintIcons(g); $('#app').appendChild(g); D.ghost = g;
+    const W = $('.whl'); if (W) { W.classList.add('drag'); for (const c of W.querySelectorAll('.whc[data-slot]')) if (+c.dataset.slot !== D.slot) c.classList.add('tgt') } }
+  e.preventDefault(); const p = skpLocal(e); D.ghost.style.left = p.x + 'px'; D.ghost.style.top = p.y + 'px';
+  const o = skpOver(e); if (o !== D.over) { for (const c of document.querySelectorAll('.whc.hov')) c.classList.remove('hov'); const c = o >= 0 ? document.querySelector('.whc[data-slot="' + o + '"]') : null; if (c && o !== D.slot) c.classList.add('hov'); D.over = o }
+}
+function skpDragEnd(e) {
+  const D = SKD; if (!D || e.pointerId !== D.pid) return; SKD = null;
+  window.removeEventListener('pointermove', skpDragMove); window.removeEventListener('pointerup', skpDragEnd); window.removeEventListener('pointercancel', skpDragEnd);
+  if (!D.on) return;
+  SKP.t = performance.now(); if (D.ghost) D.ghost.remove();
+  const o = e.type === 'pointerup' ? skpOver(e) : -1;
+  if (MENU_TAB !== 'skill' || SCREEN !== 'menu') return;
+  if (o >= 0 && o !== D.slot && SK[D.id].lv <= CH.lv) skpPut(o, D.id); else buildMenu();
+}
+if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style id="skpcss">' +
+  '.skp{flex:1;min-height:0;display:flex;gap:10px}' +
+  '.skw{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;border:1px solid #3a342c;border-radius:3px;background:radial-gradient(ellipse at 70% 70%,rgba(184,154,85,.1),rgba(10,9,8,.45) 70%);padding:0 6px}' +
+  '.sksets{display:flex;align-items:center;gap:4px}.sksets span{font-size:10px;margin-left:4px;color:#a89f8c}.sksets button{padding:3px 11px;min-height:28px;background:#171410;border:1px solid #504332;border-radius:3px;color:#bfb29a;font:600 13px var(--serif);letter-spacing:2px}.sksets button[aria-pressed=true]{background:#382b17;border-color:#b89a55;color:#f6d58b}.sksets button:disabled{opacity:.7}.whl .whc.empty{background:#191715;border:1px dashed #695a41}' +
+  '.whl{position:relative}.whl .whc{position:absolute;padding:0;border:0;background:none;border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none}' +
+  '.whc canvas{display:block;border-radius:50%;pointer-events:none}.whc b{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 10.5px var(--serif);color:#fff6dc;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}.whc.big b{font-size:12px;bottom:0}' +
+  '.whc i{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 10px var(--num);font-style:normal;color:#d8cdb4;text-shadow:0 0 3px #000;pointer-events:none}' +
+  '.whc[data-slot]::after{content:"";position:absolute;inset:-6px;border-radius:50%}' +      /* 点的范围比圆大一圈，小屏上不难点 */
+  '.whc.fix{opacity:.8}.whc.fix::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px dashed rgba(232,216,172,.35)}' +
+  '.whc.on::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ffd766;box-shadow:0 0 10px rgba(255,214,102,.6)}' +
+  '.whc.tgt::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(255,214,102,.85);box-shadow:0 0 12px rgba(255,214,102,.55);animation:skpu 1s ease-in-out infinite}' +
+  '.whc.cur::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px dashed #b89a55}' +
+  '.whc.hov::before{inset:-7px;border-color:#fff3b8;box-shadow:0 0 18px rgba(255,236,160,.95);animation:none}' +
+  '.whc.just::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(160,230,140,.9);box-shadow:0 0 12px rgba(160,230,140,.55);animation:skpj 1.2s ease-out forwards}@keyframes skpj{0%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:.35}}' +
+  '@keyframes skpu{0%,100%{opacity:.55}50%{opacity:1}}' +
+  '.skr{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overflow-x:hidden}' +
+  '.skg{display:flex;align-items:stretch;gap:5px}.skg h6{flex:0 0 14px;margin:0;writing-mode:vertical-rl;font:600 10.5px var(--serif);letter-spacing:2px;color:#8a8272;text-align:center;border-right:1px solid #3a342c;padding-right:2px}' +
+  '.skg.on h6{color:#d8b464}.skl{flex:1;display:flex;flex-wrap:wrap;gap:4px}' +
+  '.skt{position:relative;width:54px;height:64px;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.45);color:#e8d8ac;font:inherit;touch-action:none;-webkit-user-select:none;user-select:none}' +
+  '.skt canvas{pointer-events:none}.skt b{font:600 11px var(--serif);white-space:nowrap;pointer-events:none}.skt i{font-size:9.5px;font-style:normal;color:#8a8272;white-space:nowrap;display:flex;align-items:center;gap:1px;pointer-events:none}' +
+  '.skt.spare{border-style:dashed}.skt.spare i{color:#d8b464}.skt.no{opacity:.7;touch-action:pan-y}.skt.no b{color:#8a8272}' +
+  '.skp.narrow .skt{width:49px}.skp.narrow .skg h6{flex-basis:12px;font-size:10px}.skp.narrow .skl{gap:3px}' +
+  '.skg.on .skl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start}.skp .skg.on .skt{min-width:0;width:100%;max-width:54px}.skg.on b{max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
+  '.skt.on{border-color:#ffd766;background:rgba(60,48,20,.7);box-shadow:0 0 8px rgba(255,214,102,.4)}' +
+  '.skt .skm{position:absolute;right:1px;top:1px;pointer-events:none}' +
+  '.skpd{flex:0 0 auto;max-height:98px;overflow-y:auto;touch-action:pan-y;align-items:flex-start;margin-top:6px;padding:6px 12px;gap:12px;font-size:12px}.skpd h4{font-size:16px;margin-bottom:3px}.skpd p{margin:4px 0 0;line-height:1.45}.skph{margin-left:auto;color:#d8b464;font-size:11.5px}' +
+  '.skghost{position:absolute;z-index:99;pointer-events:none;transform:translate(-50%,-60%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}.skghost canvas{border-radius:50%;box-shadow:0 0 0 2px #ffd766}.skghost b{font:700 11px var(--serif);color:#fff6dc;text-shadow:0 0 3px #000}' +
+  '.whl.drag .whc.tgt::before{animation-duration:.6s}' +
+  '</style>');
+
+/* 流派说明只在打开菜单或换页时生成。查看的树不等于生效主系。 */
+const KH_PATH_UI = { ch:null, read:false };
+function khPathOwner() {
+  if (KH_PATH_UI.ch===CH) return;
+  KH_PATH_UI.ch=CH; KH_PATH_UI.read=false; TAL_TREE=-1; TAL_SEL='';
+}
+function khPathName(main) {
+  return main ? TREE[CH.cls][main.ti].n+' · '+main.d.name : '职业 · '+khProcInfo(CH.cls).name;
+}
+/* 五人本和团本都在入场时分配职责。用同一套自动选系规则预判，绝不先改真档再撤销。 */
+function khPathRoleOK(action,value) {
+  if (G?.kind!=='dungeon') return true;
+  const trial={cls:CH.cls,tal:CH.tal,khMain:CH.khMain};
+  if (action==='reset') {trial.tal={}; delete trial.khMain}
+  else if (action==='add') trial.tal={...CH.tal,[value]:(CH.tal[value]||0)+1};
+  else if (!khMainSet(trial,value)) return false;
+  return roleOfChar(trial)===roleOf(G.player);
+}
+function khPathPartyTip() {
+  if (G?.kind!=='dungeon' || !TREE[CH.cls].some(t=>t.role && t.role!==roleOf(G.player))) return '';
+  return '本次副本担任'+ROLE_N[roleOf(G.player)]+'。脱战可切同职责流派，改换职责请先回城。';
+}
+function khPathHead(main,editable) {
+  const role=roleOfChar(CH), cost=respecCost(CH), read=KH_PATH_UI.read, reset=khPathRoleOK('reset');
+  return '<div class="khPathHead"><div><button data-khread="0" aria-pressed="'+!read+'">天赋加点</button><button data-khread="1" aria-pressed="'+read+'">流派触发</button></div>'+
+    '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (main.manual?'指定':'自动')+'主系 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
+    '<span class="gold">余点 <b>'+talLeft(CH)+'</b></span><button id="treset" class="btn sm"'+(editable && reset && talSpent(CH) && CH.gold>=cost?'':' disabled')+'>'+(reset?'洗点 '+cost+' 金':'回城洗点')+'</button></div>';
+}
+function khPathCard(ti,main) {
+  const d=khPathDef(CH.cls,ti), on=main?.ti===ti;
+  return '<span class="khPathTag" style="color:'+d.color+'">'+d.name+(on?'<strong>主系</strong>':'')+'</span>';
+}
+function khPathPeek(ti,main) {
+  const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti);
+  const status=n<5?'差 '+(5-n)+' 点':main?.ti===ti?'第'+TAL_LAYER_N[main.rank-1]+'阶':'可改主系';
+  return '<button class="khPeek" data-khread="1" style="color:'+d.color+'">'+d.name+' · '+status+' 〉</button>';
+}
+function khPyroTip(ch){
+  if(!ch.tal.m14){
+    if(talSpent(ch,0)<5)return '炎系先投入 5 点，再点亮「炎爆」才能触发焰心';
+    return ch.lv<7?'升到 7 级，再点亮「炎爆」即可触发焰心':'在炎系天赋中点亮「炎爆」才能触发焰心';
+  }
+  if(!ch.bar.includes('m_pyro'))return '把「炎爆」放上当前技能栏才能触发焰心';
+  if(khSpec(ch)?.ti!==0)return '将炎系设为主系才能触发焰心';
+  return '';
+}
+function khPathHint(ti,main) {
+  const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti), name=TREE[CH.cls][ti].n;
+  const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
+  const source=main?.ti===ti?'当前主系':'触发预览';
+  const hint=intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已解锁 '+Math.min(4,Math.floor(n/5))+' 阶。')+
+    '点「流派触发」查看联动与切换方式。';
+  return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
+}
+/* 副系可能直接改写主系依赖的技能。加点前和换系前都提示影响。 */
+function khPathConflict(d,tal) {
+  if (d.id==='m_pyro' && tal.m29) return '寒魄将炎弹改为寒弹，寒弹无法触发焰心。';
+  if (d.id==='pl_light' && d.ti===0 && tal.l29) return '圣泉替换灼地，站在泉中无法触发圣光壁垒。';
+  if (d.id==='p_ward' && tal.p19) return '春芽替换庇护，无法触发圣盾回响。';
+  if (d.id==='p_prayer' && (tal.p29||tal.p39)) return (tal.p29?'众护':'咒焰')+'替换群愈，回响无法触发春回大地。';
+  return '';
+}
+function khPathTalentNote(t,main) {
+  if (talCan(CH,t.id) && !khPathRoleOK('add',t.id)) return ' <span class="khPathWarn">这点会改变副本职责，请回城后再加。</span>';
+  if (!main) return '';
+  const note=khPathConflict(main.d,{[t.id]:1});
+  return note?' <span class="khPathWarn">'+note+'</span>':'';
+}
+/* 关键招式只由注册表指定。已学未带和等级未到必须分别提示。 */
+function khPathNeed(main) {
+  const d=main ? main.d : khProcInfo(CH.cls);
+  const ids=main ? d.skills.slice() : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
+  // 满 20 点只是到达招牌门槛。已点的主动招牌如果被方案换下，也要能跳回轮盘。
+  const cap=main && TREE[CH.cls][main.ti].t.find(t=>t.row===5);
+  const extra=cap && (cap.learn || cap.on || (cap.id==='w3b' && 'w_rage'));
+  if (extra && SK[extra] && CH.tal[cap.id] && !ids.includes(extra)) ids.push(extra);
+  const known=knownSkills(CH);
+  const list=ids.map(id=>{
+    const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
+    const on=learnt && CH.bar.includes(id);
+    const action=on?'已带':learnt?'去装备':t?'看天赋':sk.lv+' 级';
+    return {id, t:!learnt && t, on, action, name:sk.n};
+  });
+  // 跳过第二层核心被动时，单独指出联动依赖，避免装备齐全却仍触发不了。
+  const id=main && ({w_cleave:'w23',w_bloodblade:'w33',pl_judge:'l33',p_drain:'p33',m_chain:'m33',h_bomb:'h33'})[d.id];
+  if (id && !CH.tal[id]) list.unshift({t:TAL[id],on:false,action:'看天赋',name:TAL[id].n});
+  return {d,main,ids,list,note:main?khPathConflict(d,CH.tal):''};
+}
+function khPathLink(k,brief=false) {
+  const go=k.t?'data-khtal="'+k.t.id+'"':'data-khskill="'+k.id+'"';
+  return '<button class="khPathLink'+(k.on?'':' miss')+'" '+go+'>'+k.name+(k.on && brief?'':' <span>'+k.action+'</span>')+'</button>';
+}
+function khPathSheet(ti,main,editable) {
+  const d=khPathDef(CH.cls,ti), tr=TREE[CH.cls][ti], n=talSpent(CH,ti);
+  const on=main?.ti===ti, pinned=on && main.manual, rank=Math.min(4,Math.floor(n/5));
+  const need=khPathNeed({d,ti}), cap=tr.t.find(t=>t.row===5);
+  const choice=pinned?-1:ti, sameRole=khPathRoleOK('main',choice);
+  const cta=n<5 ? '<button class="btn sm" data-khread="0">'+(editable?'去加点':'看天赋')+'</button>' :
+    '<button class="btn sm'+(on?'':' khSetMain')+'" data-khmain="'+choice+'"'+(editable && sameRole?'':' disabled')+'>'+
+      (!sameRole?'回城切换':pinned?'恢复自动':on?'固定主系':'设为主系')+'</button>';
+  const state=n<5?'还差 '+(5-n)+' 点':(on?'主系':'可选')+' · 第'+TAL_LAYER_N[rank-1]+'阶';
+  const rows=d.steps.map((s,j)=>{
+    const status=j<rank ? on?' on':' open' : '';
+    return '<div class="khPathRow'+status+'"><b>'+(j+1)*5+' 点</b><span>'+s+'</span></div>';
+  }).join('');
+  const capLink=cap && !CH.tal[cap.id] && n>=20 && !d.skills.includes(cap.learn)
+    ? '<button class="khPathLink miss" data-khtal="'+cap.id+'">'+cap.n+' <span>招牌未点</span></button>' : '';
+  const note=need.note?'<span class="khPathWarn">'+need.note+'</span>':'满 5 点后只触发主系，保留副系天赋。野外和副本可开基础自动，强化技能自己按。';
+  const tips=khPathPartyTip() || (editable ? '自动选投入最多的系，同点取上方。洗点恢复自动。副本中切系须保持职责。' : '战斗中仅可查看，脱战后再调整主系、天赋和轮盘。');
+  return '<div class="khPathSheet" style="--ink:'+d.color+'"><div class="khPathTitle">'+cvs('data-sk="'+d.id+'"',34)+
+    '<b>'+tr.n+' · '+d.name+'</b><span>'+state+'</span>'+cta+'</div><div class="khPathRows scroll">'+rows+'</div>'+
+    '<div class="khPathLinks"><small>关键技能</small>'+need.list.map(k=>khPathLink(k)).join('')+capLink+'</div></div></div>'+
+    '<div id="idet" class="khPathFoot"><div class="tx">'+tips+'<br>'+note+'</div></div>';
+}
+function khPathStrip(need) {
+  const {main,d,list}=need;
+  return '<div class="khPathStrip"><button data-khfocus="1" style="color:'+d.color+'">'+khPathName(main)+' 〉</button>'+
+    (need.note?'<button class="khPathWarn" data-khfocus="1">天赋冲突 〉</button>':'')+list.map(k=>khPathLink(k,true)).join('')+'</div>';
+}
+function khPathSkillDesc(id) {
+  const main=khSpec(CH);
+  const tip=CH.cls==='mage' && (id==='m_pyro' || (id==='m_bolt' && (!main || main.ti===0))) && khPyroTip(CH);
+  const warn=tip?'<br><span class="khPathWarn">'+tip+'。</span>':'';
+  if (!main) return warn+khProcLearn(id,CH.cls);
+  const d=main.d;
+  const need=khPathNeed(main);
+  if (!need.ids.includes(id)) return warn;
+  return warn+'<br><button class="khSkillRead" data-khfocus="1" style="color:'+d.color+'">'+d.name+' · 第'+TAL_LAYER_N[main.rank-1]+'阶 〉</button>'+
+    (need.note?'<span class="khPathWarn">'+need.note+'</span>':'')+d.steps.slice(0,main.rank).join(' ');
+}
+function khPathBind(B) {
+  const hook=(attr,act)=>{
+    for (const b of B.querySelectorAll('[data-'+attr+']')) b.onclick=()=>{
+      if (SKD || !act(b.dataset[attr])) return;
+      sfx('click'); buildMenu();
+    };
+  };
+  hook('khread',value=>{ KH_PATH_UI.read=value==='1'; return true });
+  hook('khmain',value=>{
+    if (!canSetSkills() || !khPathRoleOK('main',+value) || !khMainSet(CH,+value)) return false;
+    if (+value===-1) { TAL_TREE=-1; TAL_SEL='' }
+    if (G) { G.input.press.length=0; G.input.hold.fill(0); syncHero() }
+    saveGame(); return true;
+  });
+  hook('khfocus',()=>{
+    khPathOwner(); TAL_SEL=''; TAL_TREE=khSpec(CH)?.ti ?? -1;
+    KH_PATH_UI.read=true; MENU_TAB='tal'; return true;
+  });
+  hook('khtal',id=>{
+    if (TAL[id]?.cls!==CH.cls) return false;
+    khPathOwner(); TAL_SEL=id; TAL_TREE=TAL[id].tree;
+    KH_PATH_UI.read=false; MENU_TAB='tal'; return true;
+  });
+  hook('khskill',id=>{
+    if (!SK[id]) return false;
+    SKP.owner=CH.id; SKP.last=-1; SKP.sel={k:'list',id}; MENU_TAB='skill'; return true;
+  });
+}
+if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',`<style id="khPathsCss">
+.khPathHead,.khPathTitle,.khPathLinks,.khPathStrip{display:flex;align-items:center;gap:8px;flex:none}
+.khPathHead{font-size:12px;white-space:nowrap;margin-bottom:6px}
+.khPathHead>div{display:flex;background:#171410;border:1px solid #5a4f3c;border-radius:3px;overflow:hidden}
+.khPathHead [data-khread]{min-height:31px;padding:0 12px;font:600 13px var(--serif);letter-spacing:1px;color:#bdb19b}
+.khPathHead button[aria-pressed=true]{background:linear-gradient(#4b391e,#2c2417);color:#ffe6a8;box-shadow:inset 0 -2px #c8a86a}
+.khPathHead b{font:700 16px var(--num)}
+.khPathHead .btn,.khPathTitle .btn{min-height:31px}
+.khPathNow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#cfbf9d}
+.khPaths .tcard .tci{gap:3px}
+.khPaths .tcard .role{padding:2px 4px}
+.khPaths .tcard b{white-space:nowrap}
+.khPathTag{display:flex;align-items:center;line-height:16px;font-size:11.5px;white-space:nowrap}
+.khPathTag strong{margin-left:auto;font:600 10.5px/14px var(--serif);padding:0 4px;background:#4b3920;border:1px solid #967941;border-radius:2px;color:#ffdf94}
+.khPaths.narrow .tcards{flex-basis:145px}
+.khPaths.narrow .tcard{padding:2px 6px;gap:5px}
+.khPaths.narrow .tcard canvas{width:31px!important;height:31px!important}
+.khPaths.narrow .tch{gap:3px}
+.khPaths.narrow .tch b{letter-spacing:1px;font-size:14px}
+.khPaths.narrow .tlk{flex-basis:4px}
+.khPaths.narrow .tly h5{letter-spacing:0}
+.khPaths .tlh{align-items:center}
+.khPaths .tlh small{font-size:11.5px;color:#b7a88b}
+.khPeek{min-height:28px;font-size:12px;white-space:nowrap}
+.khPaths + #idet{min-height:47px;margin-top:5px;padding-top:4px}
+.khPaths + #idet .tx{max-height:57px;overflow-y:auto;touch-action:pan-y}
+.khPaths .tly .lk{pointer-events:none;font-size:10px;line-height:11px}
+.khPaths .tly.lock .tns{padding-bottom:21px}
+.khPaths .tly .tns{gap:4px}
+.khPathSheet{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:4px;padding:5px 10px;border-radius:3px;border:1px solid #53452e;background:radial-gradient(ellipse at 5% 0%,rgba(160,117,59,.13),transparent 65%),rgba(10,9,8,.5)}
+.khPathTitle{color:#c5b697;font-size:11.5px;white-space:nowrap}
+.khPathTitle canvas{border-radius:50%;box-shadow:0 0 0 1px var(--ink)}
+.khPathTitle b{color:var(--ink);font:700 16px var(--serif);letter-spacing:1px}
+.khPathTitle .btn{margin-left:auto}
+.khPathTitle .khSetMain{color:#ffdf94;border-color:#af8d4a;background:linear-gradient(#44351c,#271d10)}
+.khPathRows{flex:1;min-height:0;display:flex;flex-direction:column;border-block:1px solid #463b2c}
+.khPathRow{flex:1 0 auto;display:flex;align-items:center;gap:12px;min-height:32px;padding:3px 0;font:12.5px/1.45 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;color:#ac9f89}
+.khPathRow+.khPathRow{border-top:1px solid #2b251d}
+.khPathRow b{display:flex;gap:9px;align-items:center;flex:0 0 52px;padding-left:4px;font:600 12px var(--num);white-space:nowrap;color:#ab987a}
+.khPathRow b:before{content:'';width:6px;height:6px;transform:rotate(45deg);border:1px solid #816c46}
+.khPathRow.open,.khPathRow.on{color:#f0e4cc}
+.khPathRow.open b,.khPathRow.on b{color:var(--ink)}
+.khPathRow.open b:before,.khPathRow.on b:before{border-color:var(--ink);background:var(--ink)}
+.khPathRow.on b:before{box-shadow:0 0 7px var(--ink)}
+.khPathLinks,.khPathStrip{gap:5px;overflow-x:auto;touch-action:pan-x;white-space:nowrap;color:#bcb092;font-size:12px}
+.khPathWarn{color:#ffb66d}
+.khPaths.narrow .khPathLinks{gap:4px}
+.khPaths.narrow .khPathLink{padding:2px 5px}
+.khPaths.narrow .khPathRow{gap:8px;font-size:12px;line-height:1.35}
+.khPathLinks small{font-size:11px;margin-right:4px}
+.khPathLink{flex:none;min-height:31px;padding:2px 8px;color:#e0d1b1;background:#211d17;border:1px solid #524635;border-radius:3px}
+.khPathLink span{color:#99c995;font-size:11px}
+.khPathLink.miss{border-color:#8f5933}
+.khPathLink.miss span{color:#ffb66d}
+.khPathStrip{padding-bottom:3px;border-bottom:1px solid #403628}
+.khPathStrip [data-khfocus]{min-height:30px;text-align:left;font:700 13px var(--serif);padding-left:3px}
+.khPathStrip .khPathLink{font-size:11.5px;min-height:30px;padding:1px 6px}
+.khSkillRead{font-weight:600;padding:3px 0}
+.skt.khCore:before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;background:#f4cf7d;transform:rotate(45deg);box-shadow:0 0 4px #ce9953;pointer-events:none}
+.skr{touch-action:pan-y}
+</style>`);
+

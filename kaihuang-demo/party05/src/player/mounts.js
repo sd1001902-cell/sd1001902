@@ -1,0 +1,258 @@
+/* 坐骑和行迹。物品、角色、首领的资料均来自本副本。坐骑不占装备栏，不写入任何战斗属性。 */
+const KH_MOUNTS = {
+  horse: {n:'青骢马',q:1,source:'驿站来信 · 10 级即可领取',d:'晨雾里一声短哨，青骢踏着碎霜赶来。',voice:'hoof',pace:1.02},
+  wolf: {n:'赤鬃狼',q:2,source:'四处野外的精英妖兽',d:'跑起来时，背上的赤鬃像一簇火。',voice:'paw',pace:1.14},
+  boar: {n:'玄甲野猪',q:2,source:'星陨遗迹 · 碎星巨像 / 凶水泽 · 九婴',d:'石甲虽厚，踏过山涧却像一阵风。',voice:'tusk',pace:1.06},
+  deer: {n:'灵角鹿',q:2,source:'山泽行迹 · 探索四处野外',d:'一路追着泉水，才在林间见到了它。',voice:'deer',pace:1.18},
+  baize: {n:'白泽',q:3,source:'黑水玄宫、流波海墟、北极天柜尾王 / 天倾墟部分首领',d:'白毛生辉，一路识尽山川草木。',voice:'deer',pace:.88},
+  fox: {n:'青丘灵狐',q:3,source:'黑水玄宫 · 九尾狐',d:'凉风过林，九条长尾各自摇曳。',voice:'paw',pace:1.24},
+  kui: {n:'雷兽·夔',q:3,source:'流波海墟 · 夔',d:'海上云低，独足落地如闷雷。',voice:'thunder',pace:.84},
+  nightwolf: {n:'幽冥战狼',q:3,source:'幽都狱 · 除穷奇、饕餮外的首领',d:'循着冥火穿过石狱，足下悄然无声。',voice:'paw',pace:.90},
+  qiongqi: {n:'穷奇',q:4,source:'幽都狱 · 穷奇',d:'收翅伏身，也压不住一身凶气。',voice:'wing',pace:1.12},
+  kunpeng: {n:'鲲鹏',q:4,source:'天倾墟 · 鲲鹏',d:'风托起双翼，背上仿佛多了一片海。',voice:'wing',pace:.79},
+  dragon: {n:'黑水玄龙',q:4,source:'天倾墟 · 共工',d:'角尖还挂着不周山倾倒那天的雨。',voice:'wave',pace:.92},
+  emberwing: {n:'烬翼幼龙',q:4,team:1,source:'永夜王庭 · 永夜黑龙 · 全团掷点',d:'断桥的灰烬中，一双琥珀色的眼睛睁开了。',voice:'wing',pace:.93},
+  taotie: {n:'饕餮幼兽',q:4,source:'幽都狱 · 饕餮',d:'出发前要喂饱，不然行囊就要遭殃。',voice:'tusk',pace:.86}
+};
+const KH_MOUNT_IDS=Object.keys(KH_MOUNTS);
+const KH_MOUNT_HUNT={
+  nt_dragon:'emberwing',golem:'boar',jiuying:'boar',jiuweihu:'fox',yayu:'baize',kui:'kui',kun:'baize',tg_jiufeng:'baize',
+  t_qiongqi:'qiongqi',t_taotie:'taotie',tq_kunpeng:'kunpeng',tq_gonggong:'dragon'
+};
+function khMountDrop(boss){
+  if(!boss)return '';
+  if(Object.hasOwn(KH_MOUNT_HUNT,boss))return KH_MOUNT_HUNT[boss];
+  if(boss.startsWith('nt_'))return '';
+  if(DROP_N[boss])return boss.startsWith('tq_')?'baize':'nightwolf';
+  return MOB[boss]?.elite&&!MOB[boss].boss?'wolf':''
+}
+function khMountChance(boss){
+  if(!khMountDrop(boss))return 0;
+  if(boss==='nt_dragon'||boss==='tq_gonggong'||boss==='t_taotie')return .02;
+  return DROP_N[boss] ? .003 : MOB[boss]?.elite&&!MOB[boss].boss ? .001 : .005
+}
+function khMountOwned(ch,id){return !!(ch?.mounts?.[id]&&Object.hasOwn(KH_MOUNTS,id))}
+function khMountGrant(ch,id,meta={}){
+  if(!ch||!Object.hasOwn(KH_MOUNTS,id)||khMountOwned(ch,id))return false;
+  const boss=meta.boss||'',source=meta.source||MOB[boss]?.n||KH_MOUNTS[id].source;
+  const m={source,boss,time:meta.time||Date.now()};
+  if(meta.roll)m.roll=meta.roll;
+  if(meta.contestants!=null)m.contestants=meta.contestants;
+  if(meta.partySize)m.partySize=meta.partySize;
+  if(meta.kills!=null)m.kills=meta.kills;
+  else if(boss&&ch.dg?.[boss])m.kills=ch.dg[boss];
+  if(!ch.mounts)ch.mounts={};
+  ch.mounts[id]=m;
+  if(!ch.khSaddle)ch.khSaddle=id;
+  if(typeof khRemember==='function')khRemember(ch,id,m);
+  return true
+}
+// 全团只出一只幼龙，独立于装备轮次，已收藏者自动放弃。
+function khWingLot(ch,party,boss,kills){
+  const rolls=party.map(u=>{
+    const me=u.kind==='pc',p=!me&&typeof khGuildPerson==='function'&&khGuildPerson(u.soc,u.name,u.cls);
+    return {n:u.name,cls:u.cls,race:u.race,fac:u.fac,me:+me,choice:me?'':p?.wing?'pass':'need',
+      soc:p?.i,v:0,dice:[]};
+  });
+  return {id:'emberwing',wing:true,boss,kills,rolls,win:-1,won:false};
+}
+function khAwardWing(ch,r,choice,random=MRND){
+  if(!r?.wing||r.id!=='emberwing'||!khDecideRoll(ch,r,choice,random))return false;
+  const w=r.rolls[r.win];
+  if(r.won){
+    khMountGrant(ch,r.id,{boss:r.boss,kills:r.kills,roll:w.v,
+      contestants:r.rolls.filter(x=>!x.me&&x.choice===choice).length,partySize:r.rolls.length});
+  }else if(w&&typeof khGuildPerson==='function'){
+    const p=khGuildPerson(w.soc,w.n,w.cls);
+    if(p)p.wing=1;
+  }
+  return true;
+}
+function khMountClaimable(ch,id){
+  if(!ch||khMountOwned(ch,id))return false;
+  if(id==='horse')return ch.lv>=10;
+  if(id==='deer')return ZONE_LIST.every(k=>!!ch.khTrail?.[k]);
+  return false
+}
+function khMountChoose(ch,id){
+  if(!khMountOwned(ch,id))return false;
+  ch.khSaddle=id;ch.khMounted=1;return true
+}
+function khRideOf(ch){
+  const id=ch?.khSaddle;
+  return id&&ch.khMounted&&khMountOwned(ch,id)?id:''
+}
+/* 战场内核让所有玩家永远处于 combat。单独判定交锋，在身边有敌手或交手后四秒内收起坐骑。 */
+function khRideInFight(g){
+  if(!g)return false;
+  if(g.kind==='arena')return true;
+  if(g.kind!=='bg')return !!(g.calm<4||g.seal||g.boss?.alive&&g.boss.combat||g.player?.combat);
+  const p=g.player;
+  if(!p?.alive||p.cast||p.dash||p.stun>0||p.kb||g.khRideLock>g.t)return true;
+  if(g.khNearTick===g.tick)return g.khNear;
+  g.khNearTick=g.tick;g.khNear=false;
+  const side=g.bg?.sides?.[1-p.side];
+  if(side)for(const e of side)if(e.alive){
+    const dx=e.x-p.x,dy=e.y-p.y;
+    if(dx*dx+dy*dy<560*560){g.khNear=true;break}
+  }
+  return g.khNear
+}
+function khRideSpeed(g,u){
+  if(!g.khRide||!u.alive||g.kind==='arena')return 1;
+  if(u!==g.player&&(g.kind!=='dungeon'||u.team!==0||u.kind!=='bot'))return 1;
+  if(khRideInFight(g))return 1;
+  return g.kind==='field'?1.6:1.35
+}
+/* 同伴出发时一同上马。由角色名确定外观，不消费首领、掷点或队友的随机数。 */
+const KH_RIDE_COMPANIONS=['horse','wolf','boar','deer','horse','baize','fox','nightwolf'];
+function khRider(g,u){
+  if(!g)return khRideOf(u);
+  if(!u||!g.khRide||g.kind==='arena')return '';
+  if(u===g.player)return g.kind==='bg'&&khRideInFight(g)?'':g.khRide;
+  if(g.kind!=='dungeon'||u.kind!=='bot'||u.team!==0||g.khHideMates)return '';
+  if(!u.khSteed||u.khSteedName!==u.name){
+    let hash=u.id||0;const n=u.name||'';
+    for(let i=0;i<n.length;i++)hash=(hash*31+n.charCodeAt(i))>>>0;
+    u.khSteedName=u.name;
+    u.khSteed=KH_RIDE_COMPANIONS[hash%(u.lv>=35?8:u.lv>=20?5:3)]
+  }
+  return u.khSteed
+}
+
+/* 传说武器按职业绑定。普通攻击与绿字使用通用预算，效果在实际施法或格挡时结算。 */
+const KH_LEGEND={}, KH_STORIES={
+ warrior:['不周山·镇天','不周倾覆的那一日，守门人将最后一块山石嵌在了盾上。','格挡积 1 层山岳，盾击每 8 秒也可积 1 层。满 3 层时施放铁壁或盾反，为近处全队提供 6 秒、各自生命上限 8% 的护盾。','block vers','62777a 283138 f3c47c 81ecd4'],
+ paladin:['扶桑·曙光','扶桑最东的一枝，曾为彻夜守城的人留住一线晨光。','圣疗或普照治疗生命低于 35% 的队友后，额外恢复其生命上限的 14%，每 12 秒一次。','haste mastery','e9ad54 863c23 fff1b1 ffd15b'],
+ hunter:['后羿·落日','弓弦上系着最后一缕暮色。引满时，天边又有一轮金乌。','瞄射或穿云箭积蓄日炎。每第 4 箭追加贯穿日矢，沿途最多命中 4 个交战目标，各造成 166% 强度伤害。','crit haste','b94824 49221f ffd282 ffa53f'],
+ rogue:['九尾·无相','月下不见刃，只见九道重叠的影子。','处决有 25% 几率唤出残影，追加一次相当于本次实际伤害 60% 的攻击。','crit pen','755074 24182f f7d8b3 f3a6db'],
+ mage:['共工·覆海','不周山巅的雨，从未落尽。','连续施放 5 次攻击法术，间隔不超过 5 秒，在目标处引来洪流。4 秒内每秒造成 45% 强度伤害，最多波及 5 个交战目标。','haste mastery','2c7594 132d52 a1e5fc 62ecd9'],
+ priest:['女娲·补天','五色石最后的碎片，仍在替凡人缝合天隙。','群愈或回春为近处全队附加 6 秒的灵石护盾，吸收各自生命上限 6% 的伤害，每 12 秒一次。','mastery mana','418978 1b4852 f6d796 91f4c8']
+};
+for(const cls in KH_STORIES){
+ const [n,lore,legendText,affix,pal]=KH_STORIES[cls],id='khlegend_'+cls;
+ KH_LEGEND[cls]=id;
+ addItem({id,n,q:4,il:53,lv:40,wt:CLS[cls].wt,slot:'weapon',setCls:cls,legend:1,d:lore,lore,
+  legendText:legendText+'（仅野外及副本）',effect:legendText+'（仅野外及副本）',
+  affix:affix.split(' '),source:'五人尾王与十人首领 · 稀有战利品',look:{pal:pal.split(' ').map(x=>'#'+x),e:7}})
+}
+const KH_SHARDS={nt_siren:1,nt_king:1,nt_dragon:2};
+const KH_ASCEND=Object.create(null);
+// 升阶保留原武器的攻速、词缀和特效。只复制静态模板，不改写已掉落的旧物品。
+for(const cls of CLS_LIST){
+ const id=KH_LEGEND[cls],base=ITEM[id];
+ let prev=base;
+ for(const il of [55,57]){
+  const cost=il===55?4:8,uid=id+'_'+il, scale=il/base.il;
+  const green=Object.fromEntries(Object.entries(base.green).map(([k,v])=>[k,Math.round(v*scale)]));
+  const it=addItem({...base,id:uid,n:base.n+(il===55?'·晨星':'·破晓'),il,green,pow:Math.round(base.pow*scale),
+   wmin:Math.round(base.wmin*scale),wmax:Math.round(base.wmax*scale),
+   source:'永夜王庭 · '+prev.n+' 消耗 '+cost+' 枚晨星碎片升阶'});
+  KH_ASCEND[prev.id]={next:it.id,cost};
+  prev=it;
+ }
+}
+function khAscend(ch,id,save){
+ const step=KH_ASCEND[id],it=ITEM[id];
+ if(!step||ch?.eq?.weapon!==id||ch.cls!==it.setCls||ch.lv<40||khGearLocked(ch)||!(ch.khShards>=step.cost))return false;
+ const fits=ch.khFits?.filter(p=>p?.eq?.weapon===id)||[], next=step.next;
+ const finds=ch.khFinds,record=finds?.[next];
+ ch.khShards-=step.cost;ch.eq.weapon=next;
+ for(const p of fits)p.eq.weapon=next;
+ khRemember(ch,next,{source:'永夜王庭 · 晨星升阶'});
+ if(save&&!save()){
+  ch.khShards+=step.cost;ch.eq.weapon=id;
+  for(const p of fits)p.eq.weapon=id;
+  if(!finds)delete ch.khFinds;else if(!record)delete finds[next];
+  return false;
+ }
+ return next;
+}
+function khLegendEquip(ch,o){
+ if(ch.lv>=40&&ITEM[ch.eq.weapon]?.legend&&ITEM[ch.eq.weapon].setCls===ch.cls)o.flags.khLegend=ch.cls
+}
+function khLegendReady(g,u){
+ return u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&g.kind!=='arena'&&g.kind!=='bg'
+}
+function khLegendState(u){
+ return u.khSoul||(u.khSoul={points:0,last:-30,cd:0})
+}
+function khPulse(g,u,p,kind,pts){
+ ev(g,{k:'khLegend',kind,u:u.id,t:p?.id||u.id,x:p?.x??u.x,y:p?.y??u.y,pts:pts||0})
+}
+function khLegendBlock(g,u,src){
+ if(!khLegendReady(g,u)||u.flags.khLegend!=='warrior'||!src||src.team===u.team)return;
+ const s=khLegendState(u);
+ if(s.points<3){s.points++;khPulse(g,u,u,'charge',s.points)}
+}
+function khPartyShell(g,u,rate){
+ for(const v of g.party)if(v.alive&&dist(u,v)<=HEAL_RANGE){
+  v.khShell=Math.round(v.hpMax*rate);v.khUntil=g.t+6;v.khCaster=u.id
+ }
+ khPulse(g,u,u,'ward')
+}
+function khAfterHeal(g,u,v,before,raw,add){
+ if(!raw&&add>0&&before<.35&&u.flags.khLegend==='paladin'&&(u.actId==='pl_light'||u.actId==='pl_dawn')&&khLegendReady(g,u)){
+  const s=khLegendState(u);if(s.cd>g.t||v.hp>=v.hpMax)return;
+  s.cd=g.t+12;healU(g,u,v,v.hpMax*.14,1);khPulse(g,u,v,'dawn')
+ }
+}
+function khLegendStrike(g,u,e,amount,phys,raw){
+ if(e?.alive&&e.team===1&&e.combat&&!e.reset&&!e.fly&&!e.down)dealDmg(g,u,e,amount,{nocrit:1,phys,raw,khEcho:raw})
+}
+function khLegendAct(g,u,id,tg){
+ if(!khLegendReady(g,u))return;
+ const s=khLegendState(u);
+ switch(u.flags.khLegend){
+  case 'warrior':
+   if(id==='w_bash'&&tg&&s.last+8<=g.t){s.last=g.t;khLegendBlock(g,u,tg)}
+   if((id==='w_wall'||id==='w_reflect')&&s.points===3){s.points=0;khPartyShell(g,u,.08)}
+   break;
+  case 'priest':
+   if((id==='p_prayer'||id==='p_bloom')&&s.cd<=g.t){s.cd=g.t+12;khPartyShell(g,u,.06)}
+   break;
+  case 'hunter':{
+   if(!(id==='h_aim'||id==='h_pierce')||!tg||tg.team!==1)return;
+   if(++s.points<4){khPulse(g,u,u,'charge',s.points);return}
+   s.points=0;
+   const inv=1/Math.max(1,dist(u,tg)),dx=(tg.x-u.x)*inv,dy=(tg.y-u.y)*inv;
+   khLegendStrike(g,u,tg,166,1,0);
+   let left=3;
+   for(const e of g.units){
+    if(e===tg||e.team!==1||!e.alive||!e.combat||e.reset)continue;
+    const x=e.x-u.x,y=e.y-u.y,d=x*dx+y*dy;
+    if(d>0&&d<560&&Math.abs(x*dy-y*dx)<e.r+25){khLegendStrike(g,u,e,166,1,0);if(!--left)break}
+   }
+   khPulse(g,u,tg,'sun');break
+  }
+  case 'rogue':
+   if(id==='r_exec'&&tg?.alive&&s.hit>0&&g.rnd()<.25){khLegendStrike(g,u,tg,Math.floor(s.hit*.6),0,1);khPulse(g,u,tg,'shade')}
+   s.hit=0;break;
+  case 'mage':
+   if(id==='m_counter'||!(SK[id]?.tg==='enemy'||id==='m_ring'||id==='m_freeze'))return;
+   if(!tg&&!g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&dist(u,e)<=170+e.r))return;
+   if(g.t-s.last>5)s.points=0;
+   s.last=g.t;
+   if(++s.points<5){khPulse(g,u,u,'charge',s.points);return}
+   s.points=0;const pos=tg||u;
+   s.surge={x:pos.x,y:pos.y,next:g.t+.25,n:4,until:g.t+4};
+   khPulse(g,u,pos,'sea');break
+ }
+}
+function khLegendTick(g,u){
+ const s=u.khSoul;if(!s)return;
+ if(!khLegendReady(g,u)){u.khSoul=null;return}
+ if(u.cls==='mage'&&g.t-s.last>5)s.points=0;
+ const f=s.surge;if(!f)return;
+ if(g.t>=f.until){s.surge=null;return}
+ if(!f.n||g.t<f.next)return;
+ f.n--;f.next+=1;
+ let left=5;
+ for(const e of g.units)if(e.team===1&&e.alive&&e.combat&&!e.reset&&dist(e,f)<138+e.r){
+  khLegendStrike(g,u,e,45,0,0);if(!--left)break
+ }
+}
+function khLegendReset(g){
+ for(const p of g.party){p.khShell=0;p.khUntil=0;p.khCaster=0;p.khSoul=null}
+}
+

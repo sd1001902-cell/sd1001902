@@ -1,0 +1,194 @@
+// 状态和密钥只留在换机窗口的内存中。确认导入前，绝不调用 saveGame 或替换 SAVE。
+let khDraft=null,khOffering=null,khWorking=false;
+function khStamp(t){
+  if(!t)return '时间未知';
+  const d=new Date(t),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function khLastSlot(){
+  if(SAVE.chars[SAVE.cur])return SAVE.cur;
+  let i=0;
+  SAVE.chars.forEach((c,j)=>{if((c.last||0)>(SAVE.chars[i].last||0))i=j});
+  return i;
+}
+function khHeroLine(c){return c.name+'　'+c.lv+' 级 '+clsN(c.cls,c.fac)}
+function khPortalHome(){
+  kcReset();khDraft=khOffering=null;
+  const c=SAVE.chars[khLastSlot()];
+  $('#khGo').textContent=c?'继续游戏':'开始游戏';
+  $('#khWho').textContent=c?khHeroLine(c):'';
+  $('#khSelect').hidden=!c;
+  $('#khOutput').value='';$('#khInput').value='';
+  uiShow('home');
+}
+function khVaultNotice(msg,bad=false){
+  const node=$('#khStatus');
+  node.textContent=msg||'';
+  node.classList.toggle('kh-alert',bad);
+}
+function khVaultPage(id,msg){
+  for(const key of ['Actions','Review','Offer'])$('#kh'+key).hidden=key!==id;
+  $('#khPing').hidden=id!=='Actions'||$('#kcTemp').hidden;
+  if(id!=='Review')khDraft=null;
+  if(id!=='Offer'){khOffering=null;$('#khOutput').value=''}
+  if(id!=='Actions')$('#khInput').value='';
+  $('#khInput').blur?.();
+  khVaultNotice(msg);
+  $('.kh-vault').scrollTop=0;
+}
+function khVaultRefresh(){
+  const c=SAVE.chars[khLastSlot()];
+  $('#khHere').textContent=c?khHeroLine(c)+'　等 '+SAVE.chars.length+' 人\n'+khStamp(SAVE.t):'本机暂无角色';
+  $('#khSend').disabled=$('#khExport').disabled=!c;
+  let prev=false;
+  try{prev=!!localStorage.getItem(KH_PRIOR)}catch(e){}
+  $('#khUndo').hidden=!prev;
+  try{
+    const saved=localStorage.getItem(KC_MANUAL);
+    $('#kcReturn').hidden=!saved||saved===localStorage.getItem(KH_PRIOR);
+    $('#kcOrigin').hidden=!localStorage.getItem(KC_ORIG);
+  }catch{}
+}
+function khPortalOpen(){
+  if(khWorking||G||KH_AUTO_BUSY||khOtherSave())return;
+  if(CH){
+    if(!saveGame()){toast('未能保存，请腾出存储空间后重试');return}
+    CH=null;
+  }
+  $('#khInput').value='';
+  kcReset();kcTab(false);khVaultRefresh();khVaultPage('Actions');uiShow('transfer');kcRender();
+}
+function khProfile(s){
+  if(!s.chars.length)return '暂无角色';
+  return khStamp(s.t)+'\n'+s.chars.map(khHeroLine).join('\n');
+}
+function khPreviewSave(save,kind,keys){
+  khCheckImport(save);
+  if(khOtherSave())return;
+  khDraft={save,keys};
+  $('#khReviewTitle').textContent=kind+' · '+save.chars.length+' 个角色';
+  $('#khLocalDetail').textContent=khProfile(SAVE);
+  $('#khIncoming').textContent=khProfile(save);
+  const older=SAVE.chars.length&&SAVE.t>save.t;
+  $('#khWarnings').textContent=(older?'注意，导入的存档较旧。':'')+(SAVE.chars.length?'将替换全部角色和公会，自动保留当前存档供恢复。':'将导入全部角色、装备和公会进度。');
+  if(KC.meta)$('#khWarnings').textContent+=' 导入后将使用新的云存档码，原云档仍可用旧码取回。';
+  $('#khAccept').textContent=SAVE.chars.length?'确认替换':'确认导入';
+  khVaultPage('Review',keys?'确认后会请求删除中转存档。取消可保留换机码。':'只导入自己的备份文件。');
+}
+async function khVaultRun(msg,fn){
+  if(khWorking||SCREEN!=='transfer')return;
+  khWorking=true;khVaultNotice(msg);
+  const btns=Array.from($$('#s-transfer button')).filter(b=>!b.disabled);
+  for(const b of btns)b.disabled=true;
+  $('#khInput').readOnly=true;
+  try{await fn()}
+  catch(e){
+    khVaultNotice(/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'操作未完成，请重试或更换浏览器',true);
+  }finally{
+    khWorking=false;$('#khInput').readOnly=false;
+    for(const b of btns)b.disabled=false;
+    khVaultRefresh();kcRender();
+    if(KC.pending&&!KC.busy)kcQueue();
+  }
+}
+async function khCreateOffer(){
+  if(khOtherSave())return;
+  const packed=await khPackSave(SAVE),code=khNewCode(),keys=await khKeys(code);
+  const reply=await khPost('put',keys,await khSealSave(packed,keys));
+  khOffering=keys;
+  $('#khOutput').value=khPrintCode(code);
+  $('#khUntil').textContent='有效至 '+khStamp(reply.expires)+'　·　共 '+SAVE.chars.length+' 个角色';
+  khVaultPage('Offer','请先记下换机码。离开此页后不再显示。');
+}
+async function khReceiveOffer(){
+  const code=khNormCode($('#khInput').value),keys=await khKeys(code);
+  const packet=await khPost('get',keys);
+  const save=await khUnpackSave(await khOpenBox(packet.box,keys));
+  khPreviewSave(save,'换机存档',keys);
+}
+async function khConnectionTest(){
+  // 不访问真实存档，使用随机内容检查跨域读、写、撤销与加密。
+  const key=await khKeys(khNewCode()),text='05 检测 '+khNewCode();
+  await khPost('put',key,await khSealSave(text,key));
+  try{
+    const packet=await khPost('get',key);
+    if(await khOpenBox(packet.box,key)!==text)throw Error('测试未通过，请改用文件');
+  }finally{await khPost('remove',key)}
+  khVaultNotice('连接正常，测试数据已加密、取回并请求删除。没有上传角色。');
+}
+async function khConfirmSave(){
+  if(!khDraft)return;
+  const {save,keys}=khDraft;
+  if(KC.busy)await KC.busy;
+  if(KC.active)kcValid();
+  khInstallSave(save);
+  KC.leaving=true;
+  khDraft=null;
+  let msg='已导入全部角色，正在返回首页…';
+  if(keys){
+    khVaultNotice('已保存到本机，正在清理中转存档…');
+    try{await khPost('remove',keys)}
+    catch(e){msg='已导入。未确认云端删除，换机码到期前请妥善保管。'}
+  }
+  // 保持 CH 为空，避免 pagehide 在重载前把刚导入的存档覆盖。
+  khVaultPage('Actions',msg);
+  try{sessionStorage.setItem(SAVE_KEY+'_receipt',msg)}catch(e){}
+  location.reload();
+}
+async function khBackupFile(){
+  if(khOtherSave())return;
+  const packed=await khPackSave(SAVE);
+  const blob=new Blob([packed],{type:'application/octet-stream'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.download='开荒05-'+khStamp(SAVE.t).replace(/[^0-9]/g,'')+'.kh05';
+  link.href=url;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  khVaultNotice('请将 .kh05 文件保存到「文件」或下载目录。备份未加密，请妥善保管。');
+}
+function csInit(){
+  const bind=(id,fn)=>{$('#'+id).onclick=fn};
+  bind('khGo',()=>{if(khOtherSave())return;SEL=khLastSlot();$('#tgo').onclick()});
+  bind('khSelect',()=>{SEL=khLastSlot();buildTitle();uiShow('title')});
+  bind('khMain',khPortalHome);
+  bind('khMigrate',khPortalOpen);bind('khVaultTab',khPortalOpen);
+  bind('khExit',()=>{if(!khWorking)khPortalHome()});
+  bind('khSend',()=>khVaultRun('正在本机加密存档…',khCreateOffer));
+  bind('khFetch',()=>khVaultRun('正在取回并校验存档…',khReceiveOffer));
+  bind('khPing',()=>khVaultRun('正在用随机数据检测连接…',khConnectionTest));
+  bind('khAccept',()=>khVaultRun('正在保护本机进度…',khConfirmSave));
+  bind('khDecline',()=>khVaultPage('Actions','已取消，本机存档保持不变。'));
+  bind('khCopy',async()=>{
+    const input=$('#khOutput');
+    try{await navigator.clipboard.writeText(input.value);khVaultNotice('换机码已复制，请在另一台设备上打开 05 版。')}
+    catch(e){input.focus();input.select();input.setSelectionRange(0,input.value.length);khVaultNotice('请长按选中的换机码，选择「复制」。')}
+  });
+  bind('khCancelCode',()=>khVaultRun('正在撤销换机码…',async()=>{
+    if(!khOffering)return;
+    await khPost('remove',khOffering);
+    khVaultPage('Actions','换机码已撤销，本机进度已保留。');
+  }));
+  bind('khDone',()=>khVaultPage('Actions','换机码到期前仍可在另一台设备上使用。'));
+  bind('khExport',()=>khVaultRun('正在打包全部角色…',khBackupFile));
+  bind('khImport',()=>{$('#khFile').value='';$('#khFile').click()});
+  $('#khFile').onchange=()=>{
+    const file=$('#khFile').files?.[0];
+    if(!file||SCREEN!=='transfer'||$('#khActions').hidden)return;
+    return khVaultRun('正在校验本地文件…',async()=>{
+      if(file.size>KH_FILE_MAX)throw Error('文件太大，请使用 .kh05 备份');
+      khPreviewSave(await khUnpackSave(await file.text()),'本地备份');
+    });
+  };
+  for(const [id,key,name] of [['kcReturn',KC_MANUAL,'手动替换前的进度'],['kcOrigin',KC_ORIG,'云存档升级前的进度']])
+    bind(id,()=>khVaultRun('正在读取备份…',async()=>khPreviewSave(JSON.parse(localStorage.getItem(key)),name)));
+  bind('khUndo',()=>khVaultRun('正在读取导入前的存档…',async()=>{
+    khPreviewSave(JSON.parse(localStorage.getItem(KH_PRIOR)),'恢复上次存档');
+  }));
+  $('#khInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#khFetch').onclick()}};
+  khPortalHome();
+  try{
+    const id=SAVE_KEY+'_receipt',msg=sessionStorage.getItem(id);
+    if(msg){sessionStorage.removeItem(id);$('#khWho').textContent=msg==='云端进度已同步'?'云端已更新 · '+khHeroLine(SAVE.chars[khLastSlot()]):msg.startsWith('已导入。')?'导入成功，换机码到期前请保密':'导入成功　·　'+khHeroLine(SAVE.chars[khLastSlot()])}
+  }catch(e){}
+}
+

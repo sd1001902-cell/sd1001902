@@ -1,0 +1,103 @@
+/* —— 掷点、结算、离线 —— */
+.lhead{display:flex;justify-content:center;margin:-6px 0 2px}
+/* 选副本的牌 */
+.dgs{display:flex;gap:12px;justify-content:center;padding:2px 2px 4px}
+.dgc{flex:0 0 auto;width:232px;padding:7px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(18,16,14,.85);border:1px solid #c8a86a;border-radius:4px;box-shadow:0 0 16px rgba(200,168,106,.18);color:#f0e4c4}
+.dgc:active{filter:brightness(1.25)}
+.dgc .dgp{position:relative;width:216px;height:118px;border:1px solid #3a342c;border-radius:3px;background:radial-gradient(ellipse at 50% 70%,#3a2f26,#141210);overflow:hidden}
+.dgc .dgf{position:absolute;left:3px;bottom:3px;display:flex;gap:3px}
+.dgc .dgf canvas{border:1px solid #5a4f3c;border-radius:3px;background:rgba(12,11,10,.8)}
+.dgc .dgl{position:absolute;right:5px;top:4px;font:700 24px var(--num);font-style:normal;color:#ffd766;text-shadow:0 1px 3px #000,0 0 6px #000}
+.dgc .dgl small{font:11px var(--serif);margin-left:1px;color:#e8d8ac}
+.dgc .dgl.low{color:#ff9a60}
+.dgc b{font:700 17px var(--serif);letter-spacing:4px;margin-top:4px}
+.dgc .dgt{font-size:11.5px;color:#a89f8c}.dgc .dgt.ok{color:#7fe08a}.dgc .dgt.bad{color:#d86a58}
+.dgc.lock{border-color:#4a4238;box-shadow:none;color:#8a8272}
+.dgc.lock .dgp{filter:grayscale(1) brightness(.55)}
+.dgc.lock .dgl{color:#8a8272}
+.dgc.shake{animation:dgshake .28s}
+/* 选副本的牌多了（第三个小副本，以后还有团本）：一排放不下就每张一起变窄，画像和小像跟着缩，不换行、不滚动（辛） */
+.dgs .dgc{flex:0 1 auto;min-width:0}
+.dgc .dgp{width:100%!important;height:auto!important;aspect-ratio:216/118}
+.dgc .dgp>canvas{width:100%!important;height:100%!important}
+.dgc .dgf canvas{width:23%!important;height:auto!important;aspect-ratio:50/42}
+.dgc .dgf{right:3px}
+.dgc b{white-space:nowrap}
+.dgs.sm .dgc b{font-size:15px;letter-spacing:2px;margin-top:2px}.dgs.sm .dgc .dgt{font-size:11px}.dgs.sm .dgc .dgl{font-size:20px}
+.dgs.two{flex-wrap:wrap;max-width:520px;margin:0 auto;row-gap:8px;gap:8px 10px}.dgs.two .dgc{padding:5px 6px 6px}
+.dgs.two .dgc .dgp{aspect-ratio:216/100}.dgs.two .dgc b{margin-top:2px}.dgs.two{gap:6px 10px}  /* 六张牌两行时画面压扁一点，第二行底边不再被裁 */
+.dgs.two.many{max-width:660px;gap:6px 8px}.dgs.many .dgc{width:150px!important;padding:4px 5px 5px}.dgs.many .dgc .dgp{aspect-ratio:216/96}.dgs.many .dgc b{font-size:14px;letter-spacing:1px}.dgs.many .dgc .dgt{font-size:11px}  /* 七张牌以上（第二个团本）：一行四张、两行放下，字不缩到 11 号以下（寅） */
+@keyframes dgshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.loot{display:flex;gap:9px;align-items:stretch;justify-content:center}
+.lboss{flex:0 0 auto;display:flex;align-items:center;background:rgba(18,16,14,.7);border:1px solid #3a342c;border-radius:3px}
+.lc{flex:1 1 0;min-width:210px;max-width:270px;padding:8px 9px 7px;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:3px;font-size:12px}
+.lc.won{border-color:#d8b464;box-shadow:0 0 0 1px #d8b464 inset,0 0 14px rgba(216,180,100,.25)}
+.lct{display:flex;gap:9px;align-items:center}.lrs .lwear{margin:-6px 0 -4px auto;flex:none;align-self:flex-end}.lct b{display:block;font:700 14px var(--serif);letter-spacing:1px;line-height:1.25}.lct .dim{font-size:10.5px}.lct .rws{margin-top:2px;gap:2px 8px}
+.lrs{display:flex;gap:6px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(90,79,60,.4);min-height:52px}
+.lr{display:flex;flex-direction:column;align-items:center;width:38px;line-height:1.15}.lr canvas{border-radius:50%;background:#1c1915;box-shadow:0 0 0 1px #4a4236}.lr b{font:700 13px var(--num);color:#cfc6b2;margin-top:2px}.lr i{font-style:normal;font-size:9.5px;color:#8a8272;white-space:nowrap}
+.lr.w canvas{box-shadow:0 0 0 2px #ffd766,0 0 8px rgba(255,215,102,.6)}.lr.w b{color:#ffd766}.lr.p{opacity:.45}
+.ltag{margin-top:4px;text-align:center;font-size:12px;font-weight:600}.ltag.ok{color:#8fd06a}
+.lt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(90,79,60,.4);font-size:12px}
+.lt:first-of-type{border-top:0}
+.lt canvas{width:36px;height:36px;flex:0 0 auto}
+.lt .nm{flex:0 0 190px;line-height:1.45}.lt .nm b{font:700 14px var(--serif);letter-spacing:1px}
+.lt .rs{flex:1;display:flex;flex-wrap:wrap;gap:4px 12px;align-content:flex-start}
+.lt .rs span{white-space:nowrap}.lt .rs span b{font:700 14px var(--num);margin-left:3px}.lt .rs .w{color:#ffd766}.lt .rs .p{color:#6a645a}
+.rh,.rr{display:grid;grid-template-columns:26px 150px 1fr 1fr 60px;gap:10px;align-items:center;font-size:12px;padding:2px 0}
+.rh{color:#8a8272;font-size:11px;border-bottom:1px solid rgba(90,79,60,.4)}
+.rr.me .nm{color:#f0dca8;font-weight:600}
+/* 团本：十个人的结算两列；三件掉落的牌缩窄、掷点头像换行 */
+.rres{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;min-width:600px}
+.rr2{display:grid;grid-template-columns:22px 58px 1fr 1fr;gap:6px;align-items:center;font-size:11.5px;padding:1px 0}
+.rr2.me .nm{color:#f0dca8;font-weight:600}
+.loot.raid .lc{min-width:0;flex:1 1 0;max-width:228px;padding:7px 7px 6px}
+.loot.raid .lrs{flex-wrap:wrap;gap:2px 3px;min-height:0}
+.loot.raid .lr{width:34px}.loot.raid .lr i{font-size:9px;max-width:34px;overflow:hidden}
+.bar{position:relative;height:13px;background:rgba(0,0,0,.45);border-radius:2px;overflow:hidden}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:2px}.bar b.d{background:linear-gradient(#b8503c,#8a3426)}.bar b.h{background:linear-gradient(#5aa856,#3a7a38)}
+.bar u{position:absolute;right:5px;top:-1.5px;text-decoration:none;font:600 11px var(--num);color:#f4ead4;text-shadow:0 1px 2px #000}
+.tk{text-align:right;color:#a89f8c;font:11px var(--num)}
+.tr{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(90,79,60,.35);font-size:12.5px;line-height:1.45}
+.tgrid{display:flex;gap:7px;justify-content:center}
+.tg{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:3px;color:#cfc6b2;font-size:10.5px;line-height:1.3}
+.tg.on{border-color:#d8b464;background:rgba(72,58,30,.55);box-shadow:0 0 0 1px #d8b464 inset}
+.tg b{font:700 14px var(--serif);color:#e8d8ac;letter-spacing:2px}
+.tdesc{margin-top:9px;min-height:38px;font-size:12.5px;line-height:1.5;color:#cfc6b2;text-align:center;padding:0 10px}
+.tr canvas{flex:0 0 auto}
+.tr b{flex:0 0 34px;color:#e8d8ac;font-family:var(--serif);letter-spacing:1px}
+.tr span{color:#cfc6b2}
+.idle{display:flex;gap:16px;align-items:center;font-size:13px;min-width:440px}
+.idle p{margin:0 0 8px;line-height:1.5}.idle .rw{font-size:14px}
+.note{text-align:center;font-size:12px;color:#cfc6b2;margin-top:8px;line-height:1.6}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a89f8c;font:15px "Songti SC","STSong",serif;letter-spacing:6px;background:#0b0a09}
+/* 出城选图（75_zone2.js） */
+.zpick{display:flex;gap:14px;justify-content:center}
+.zc{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 0 7px;border:1px solid #4a4136;border-radius:4px;background:rgba(20,18,16,.92);color:#a89f8c;overflow:hidden}
+.zc canvas[data-zone]{display:block;border-bottom:1px solid #3a342c}
+.zc.on{border-color:#c8a86a;box-shadow:0 0 0 1px #c8a86a,0 0 18px rgba(200,168,106,.25)}
+.zc b{font:700 17px var(--serif);letter-spacing:4px;color:#f0e4c4;margin-top:6px}
+.zc span{font:12px var(--num);color:#cfc6b2}
+.zc i{position:absolute;right:8px;top:6px;font:11px var(--num);font-style:normal;color:#e8d8ac;display:flex;align-items:center;gap:3px;text-shadow:0 1px 3px #000}
+.zc u{position:absolute;left:8px;top:6px;text-decoration:none;font:600 11px "PingFang SC",system-ui,sans-serif;color:#1a1408;background:#d8b464;padding:1px 7px;border-radius:2px}
+.zc:active{filter:brightness(1.25)}
+
+.khPrize,.khTrack,.khTools,.khFader{display:flex;align-items:center;gap:10px}
+.khPrize{position:relative;padding:5px 10px 5px 13px;margin:6px 0;border:1px solid #786140;border-radius:5px;background:linear-gradient(105deg,#4336278a,#191819)}
+.khPrize>div:nth-child(2){flex:1}.khMedal{line-height:0;filter:drop-shadow(0 0 6px #c38fe654)}
+.khDelta{font-size:12px;line-height:1.5;color:#bbb1a0;margin-top:4px}
+.khDesk{width:min(430px,100%);margin:auto;font-size:13px}
+.khFader{padding:7px 0;border-bottom:1px solid #ddd1a414;color:#d5c7ac;min-height:39px}
+.khFader input{padding:0;accent-color:#d4ae6b;flex:1;min-width:50px;margin:0;height:22px;touch-action:pan-y;cursor:pointer}
+.khFader span{width:80px}.khFader output{text-align:right;min-width:27px;font-variant-numeric:tabular-nums}
+.khTools{margin:12px 0;flex-wrap:wrap;justify-content:center}.khDesk .dim{font-size:12px;color:#ac9f8d;text-align:center}
+.khTrack{justify-content:space-between;color:#edcd8b;font:16px var(--serif);border-left:2px solid #ae8754;background:#ceb6790c;padding:8px 12px;margin-bottom:4px}
+.khTrack small{color:#ada493;font-size:12px}
+.khLibrary>div{font:14px var(--serif);color:#d7b87a;margin:9px 0 4px}
+#cbar .meet-gate{border-color:#947346;color:#e7cb91}
+.khLibrary button{margin:2px 4px 2px 0}.khLibrary .khOn{border-color:#f1d796;color:#f1d796;background:#57432b}
+#slots .khNew{padding:0 0 14px;position:relative;overflow:hidden;gap:5px;background:#181410;border-style:solid;border-color:#5e4d39;transition:border-color .15s;justify-content:flex-end}
+#slots .khNew:hover,#slots .khNew:focus-visible{border-color:#e6b967}
+.khTitleArt{display:block;width:100%;max-width:255px;flex:1;object-fit:contain;min-height:0;max-height:280px;aspect-ratio:340/374}
+.khNew .khCall{color:#ead29c;font-weight:600;font-size:16px;letter-spacing:2px}
+.khNew small{color:#b6a892;font:12px var(--serif);letter-spacing:2px}
+.ver{color:#b49a6a}.tt span{color:#c5b18e}

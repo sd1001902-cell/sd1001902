@@ -1,0 +1,323 @@
+/* 首领战利品。保存物品、意向和每一轮点数，切页或重进不会重掷。
+   只在玩家明确选择时入包、换装或出售，不保存指向战斗对象的引用。 */
+const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
+function khQueueLoot(boss,last) {
+  if (!G || G.kind!=='dungeon' || !CH || !boss || !DROP[boss]?.length || !KH_LOOT_RULE[boss] || !G.dg.stages.some(s=>s.boss===boss)) return;
+  const paid = G.khCredited || (G.khCredited={});
+  if (paid[boss] || DROP_N[boss] && raidWeek(CH).done.includes(boss)) return;
+  const first = !CH.dg[boss], rolls = rollLoot(CH,boss,G.party);
+  paid[boss] = 1;
+  const xp = khBossXp(G,CH,boss,last);
+  if (last) CH.gold += 40;
+  if (rolls.length) {
+    khGuildTag(CH,G.party,rolls);
+    // 先为本次整箱掉落确定资格，再锁定会员本周的出勤。领取拖到下周也不会占用新一周。
+    if(DROP_N[boss]&&CH.guild)for(const v of rolls[0].rolls){
+      const p=khGuildPerson(v.guildId,v.n,v.cls);
+      if(!v.khLocked&&khGuildOwn(CH,p))khAutoLock(p,boss,socNow());
+    }
+    const title = (G.stage?.boss===boss && G.stage.bn) || MOB[boss]?.n.split(' · ').pop() || boss;
+    const looks=G.party.map(u=>({cls:u.cls,race:u.race,fac:u.fac,eq:{...heroEq(u)}}));
+    (CH.khLoot || (CH.khLoot=[])).push({boss,title,first,last,index:0,rolls,looks,xp});
+  }
+  saveGame();
+}
+function khClaimRoll(ch,r,how,confirmed=false) {
+  if (!r?.decided || !r.won || r.claim || !['wear','bag','sell','hold'].includes(how)) return false;
+  const it=ITEM[r.id]; if(!it)return false;
+  if(r.rolls?.length && !r.rolls[r.win]?.me)return false;
+  const slot=khEquipSlot(ch,it),old=ch.eq[slot],space=ch.bag.length<BAG_MAX;
+  if (how==='hold') {
+    if(space)return false;
+    khStashPut(ch,r);
+  } else if (how==='sell') {
+    if(it.q===4&&!confirmed)return false;
+    ch.gold+=it.price;r.sold=true;
+  } else if (how==='wear') {
+    if (old===r.id || !khCanSlot(ch,it,slot) || khGearLocked(ch) || old&&!space) return false;
+    if(old)ch.bag.push(old);
+    ch.eq[slot]=r.id;r.worn=true;
+  } else {
+    if(!space)return false;
+    ch.bag.push(r.id);
+  }
+  r.claim=how;
+  if(how!=='hold'){
+    khRemember(ch,r.id,{boss:r.boss,kills:r.kills,roll:r});
+    if (!r.sold && it.q===3 && !ch.khEpic) { ch.khEpic=it.id; r.firstEpic=true }
+  }
+  return true;
+}
+function khStashOpen(back) {
+  const ch=CH;
+  function draw() {
+    const list=ch.khStash||[];
+    if (!list.length) {back();return}
+    const room=Math.max(0,BAG_MAX-ch.bag.length);
+    const rows=list.map((r,i)=>{
+      const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||'旧藏';
+      return '<div class="khl-sell">'+cvs('data-it="'+it.id+'"',36)+'<div>'+itName(it.id)+'　<small class="dim">装等 '+it.il+'</small>'+
+        '<br><span class="dim">'+esc(foe)+(r.kills?' · 第 '+r.kills+' 次击杀':'')+(r.roll?'　'+KH_CHOICE[r.choice]+' '+r.roll+' 点':'')+'</span></div>'+
+        '<button class="btn sm" data-stash="'+i+'"'+(room?'':' disabled')+'>领取</button></div>';
+    }).join('');
+    const take=entries=>{
+      if(CH!==ch)return;
+      let n=0;
+      for(const row of entries)if(khStashTake(ch,row))n++;
+      if(!n)return;
+      saveGame();sfx('loot');toast('已收下 '+n+' 件装备');draw();
+    };
+    const actions=[{t:'返回背包',fn:back}];
+    // 按钮闭包绑定实际物品，同一页连点不能领到下一件。
+    const order=list.slice();
+    if(room>0&&list.length>1)actions.push({t:'领取 '+Math.min(list.length,room)+' 件',big:1,fn:()=>take(order.slice(0,room))});
+    popup('待领取 · '+list.length,khLootStyle()+'<div class="khl"><div class="khl-hint">'+
+      (room>0?'背包剩余 '+room+' 格，可选择领取。':'请先返回背包腾出空位。')+'　这里的装备会一直为你保留。</div>'+rows+'</div>',actions);
+    for(const b of $('#pbody').querySelectorAll('[data-stash]')){
+      const row=order[+b.dataset.stash];b.onclick=()=>take([row]);
+    }
+  }
+  draw();
+}
+function khLootStyle() {
+  return `<style>
+  #s-pop .pop.khLootBox{width:100%;max-width:698px;padding:11px 15px 12px}
+  #s-pop .khLootBox #pbtns{margin-top:9px;gap:9px;flex:none}
+  #s-pop .khLootBox #pbtns button{min-height:38px;min-width:100px;font-size:15px}
+  .khl{color:#d8cfbd;font-size:12px;line-height:1.4}
+  .khl .q3{color:#d195ef}
+  .khl .q4{color:#ffac54}
+  .khl .khl-itemhead em{color:#eac770;font:600 11px var(--serif)}
+  .khl .khl-gold{background:linear-gradient(90deg,#bd652c4a,transparent)}
+  .khl .khl-gold>canvas:first-child{border-color:#fcb45f;box-shadow:0 0 12px #ff99454a}
+  .khl .khl-rare{background:linear-gradient(90deg,#955abb40,transparent)}
+  .khl .khl-rare>canvas:first-child{border-color:#bf89dd}
+  .khl-green{display:flex;gap:1px 12px;flex-wrap:wrap;margin-top:5px;font-size:11.5px}
+  .khl-green>span{white-space:nowrap}
+  .khl .dim{color:#b4a895}
+  .khl-top,.khl-item,.khl-foot,.khl-itemhead,.khl-log,.khl-member,.khl-sell{display:flex;align-items:center}
+  .khl-top{gap:10px;padding:0 1px 6px;border-bottom:1px solid #5a4f3c}
+  .khl-top strong{font:700 17px var(--serif);letter-spacing:2px;color:#ead9ae}
+  .khl-top>.note{font-size:11px;margin:0!important;line-height:1.25}
+  .khl-top>.gold:last-child{margin-left:auto;white-space:nowrap}
+  .khl-deck{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:13px;margin:10px 0 8px}
+  .khl-itemhead{gap:8px;margin-bottom:5px}
+  .khl-itemhead>canvas:first-child,.khl-log canvas{border:1px solid #69573d;background:#120f0d;border-radius:3px}
+  .khl-itemhead>canvas:last-child{margin-left:auto}
+  .khl-itemhead strong{font:700 17px var(--serif);display:block;letter-spacing:1px}
+  .khl-itemhead small{display:block;font-size:11.5px;color:#b9b0a0;margin-top:3px}
+  .khl table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;line-height:1.4;text-align:right}
+  .khl th,.khl td{padding:1px 4px}
+  .khl th{font-size:11px;color:#c5b493;font-weight:400}
+  .khl tbody{border-top:1px solid #473d31;border-bottom:1px solid #473d31}
+  .khl th:first-child,.khl td:first-child{text-align:left}
+  .khl .khl-change{background:#12100e}
+  .khl-loss{color:#ef9783}
+  .khl-hint{margin-top:6px;font-size:11.5px;color:#d9c598}
+  .khl-line{display:flex;align-items:center;gap:6px;color:#bdb29f;margin:5px 0}
+  .khl-roster{padding-left:11px;border-left:1px solid #493f33}
+  .khl-roster h3{font:600 14px var(--serif);color:#d6c69e;margin:0 0 7px}
+  .khl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+  .khl-list.five{grid-template-columns:1fr}
+  .khl-member{gap:4px;min-width:0;min-height:31px;padding:1px 3px;border-bottom:1px solid #393127;font-size:11.5px}
+  .khl-member span{overflow-wrap:anywhere;line-height:1.27}
+  .khl-member small{display:block;font-size:10.5px;white-space:nowrap;color:#b6c4cd}
+  .khl-member .need{color:#dace9b}
+  .khl-member b{font-size:14px;margin-left:auto;min-width:23px;text-align:right;font-variant-numeric:tabular-nums}
+  .khl-member.won{background:#45351f;box-shadow:inset 0 0 0 1px #967340;color:#ffe4a1;border-radius:3px}
+  .khl-member.pass{opacity:.68}
+  .khl-member canvas{flex-shrink:0}
+  .khl-foot{border-top:1px solid #504534;gap:8px;padding-top:8px;justify-content:space-between;font-size:12px}
+  .khl-foot b{font:600 14px var(--serif)}
+  .khl-log{width:100%;gap:11px;text-align:left;min-height:40px;border-bottom:1px solid #41382c;padding:3px 2px}
+  .khl-log span:last-child{margin-left:auto}
+  .khl-sell{border-bottom:1px solid #40382f;padding:4px 0;gap:10px}
+  .khl-sell button{margin-left:auto}
+  </style>`;
+}
+function khLootCompare(it,old) {
+  const main=canUse(CH.cls,it)?khMainName(CH.cls,roleOfChar(CH)):'主属性';
+  const attrs=[['il','装等'],['pow',main],['sta','耐力'],['arm','护甲']];
+  const show=v=>v||'—';
+  const values=gear=>attrs.map(([k])=>'<td>'+show(gear?.[k])+'</td>').join('');
+  const diff=attrs.map(([k])=>{
+    const d=(it[k]||0)-(old?.[k]||0);
+    return '<td class="'+(d>0?'ok':d<0?'khl-loss':'dim')+'">'+(d>0?'+':'')+show(d)+'</td>';
+  }).join('');
+  const greens=[...new Set([...Object.keys(it.green||{}),...Object.keys(old?.green||{})])].map(k=>{
+    const v=it.green?.[k]||0,d=v-(old?.green?.[k]||0);
+    return '<span class="'+(v?'ok':'dim')+'">'+KH_GREEN_N[k]+' '+v+
+      (d?' <span class="'+(d<0?'khl-loss':'ok')+'">('+(d>0?'+':'')+d+')</span>':'')+'</span>';
+  }).join('');
+  const weapon=it.wspd?'<div class="khl-hint">'+it.wmin+'–'+it.wmax+' 伤害　速度 '+it.wspd+'　秒伤 '+((it.wmin+it.wmax)/2/it.wspd).toFixed(1)+'</div>':'';
+  return '<table><thead><tr><th>属性</th>'+attrs.map(([,name])=>'<th>'+name+'</th>').join('')+'</tr></thead><tbody>'+
+    '<tr class="dim"><td>身上</td>'+values(old)+'</tr><tr><td>掉落</td>'+values(it)+'</tr><tr class="khl-change"><td>变化</td>'+diff+'</tr></tbody></table>'+
+    '<div class="khl-green">'+greens+'</div>'+weapon+
+    (it.effect?'<div class="khl-hint">'+esc(it.effect)+'</div>':'');
+}
+function khLootRoster(r) {
+  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>精英战利品直接归你所有，无需掷点。</div>';
+  const decided=r.decided, win=r.rolls[r.win];
+  const title=!decided ? '队伍　·　'+r.rolls.length+' 人' : win ? (win.me?'你':esc(win.n))+' 获得　·　'+KH_CHOICE[win.choice]+' '+win.v+' 点' : '全部放弃　·　无人获得';
+  const seats=r.rolls.map((p,i)=>{
+    const who=p.me?'你':esc(p.n);
+    const portrait=cvs('data-khl="'+i+'"',25,26);
+    const cls=decided ? i===r.win?'won':p.choice==='pass'?'pass':'' : '';
+    const role=p.khLocked?'<small>本周已打</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
+    const pts=decided?'<b>'+(p.v||'—')+'</b>':'';
+    return '<div class="khl-member '+cls+'">'+portrait+'<span class="'+(p.me?'gold':'')+'">'+who+role+'</span>'+pts+'</div>';
+  }).join('');
+  const rerolls=decided ? r.rolls.filter(p=>p.dice.length>1).map(p=>(p.me?'你':esc(p.n))+' '+p.dice.join(' → ')).join('　') : '';
+  return '<div class="khl-roster"><h3>'+title+'</h3><div class="khl-list'+(r.rolls.length<=5?' five':'')+'">'+seats+'</div>'+
+    (rerolls?'<div class="khl-hint">同点加掷　'+rerolls+'</div>':'')+'</div>';
+}
+function khLootHeader(q) {
+  const line=G?.big ? khClearLine(G,q.boss) : '';
+  const ride=q.index===0&&q.rolls[0]?.mount;
+  const amount=q.rolls[0]?.shards;
+  const reward=amount?'<span class="ok">晨星碎片 +'+amount+' · 共 '+CH.khShards+' 枚</span>':ride?'<span class="ok">坐骑入藏 · '+esc(KH_MOUNTS[ride].n)+'</span>':'';
+  return '<div class="khl-top">'+cvs('data-ui="dice"',23)+'<strong>'+esc(q.title)+'</strong>'+(q.xp?'<span class="ok">经验 +'+q.xp+'</span>':'')+(reward||line||(q.first?'<span class="gold">首次击杀</span>':''))+
+    '<span class="gold">'+(q.index<q.rolls.length?'战利品　'+(q.index+1)+' / '+q.rolls.length:'分配完毕')+'</span></div>';
+}
+function khRollPanel(q,view) {
+  const index=view ?? q.index, r=q.rolls[index], it=ITEM[r.id], baseline=r.gear ? {...CH,eq:r.gear} : CH;
+  const slot=r.slot||khEquipSlot(baseline,it), old=ITEM[r.before??baseline.eq[slot]];
+  const use=khCanNeed(CH,it), type=it.setCls?clsN(it.setCls,CH.fac):it.at?AT_N[it.at]:it.wt?WT_N[it.wt]:'';
+  const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?cvs('data-wear="'+it.id+'"',48,54):'';
+  const slotLabel=view!==undefined?'原装备':'身上';
+  const prev=(old?cvs('data-it="'+old.id+'"',19):'')+'<span>'+slotLabel+'　'+(old?itName(old.id):'空位')+'</span>';
+  const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'';
+  const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':isUp(CH,it.id)?'属性提升':'';
+  const shade=it.legend?' khl-gold':it.khRare?' khl-rare':'';
+  const quality=it.khRare?'稀有史诗':QN[it.q];
+  const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
+    '<div class="khl-line">'+prev+'</div>'+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
+  const msg=view!==undefined?'第 '+(index+1)+' 件　·　'+khLootOutcome(r):!r.decided?it.legend&&use&&!mayEquip(CH,it)?'本职业可以需求。达到 '+it.lv+' 级后即可装备。':'需求优先，贪婪次之。同档掷 1–100 点，最高同点加掷。':
+    r.won?(CH.bag.length>=BAG_MAX?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'你赢得了这件装备，可自行决定是否换上。'):khLootOutcome(r);
+  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+BAG_MAX+'</span></div></div>';
+}
+function khLootOutcome(r) {
+  if(r.guildAward)return (r.guildAward.gift?'赠予 ':'')+esc(r.guildAward.n)+' 已换上';
+  if(r.claim==='hold')return '已暂存 · 背包待领取';
+  if (r.sold) return '已出售　+'+ITEM[r.id].price+' 金币';
+  if (r.worn) return '已换上';
+  if (r.claim==='bag') return '已放入背包';
+  const w=r.rolls[r.win];
+  return w ? (w.me?'你':esc(w.n))+' 以'+KH_CHOICE[w.choice]+' '+w.v+' 点获得' : '全队放弃';
+}
+function khLootRecap(q) {
+  const rows=q.rolls.map((r,i)=>'<button class="khl-log" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',31)+itName(r.id)+'<span class="'+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+(r.personal?'':'<span class="dim">查看点数 ›</span>')+'</button>').join('');
+  const kept=q.rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold'&&r.claim!=='guild');
+  const ride=q.rolls[0]?.mount,m=KH_MOUNTS[ride];
+  const steed=m?'<div class="khPrize">'+cvs('data-khlride="'+ride+'"',72,49)+'<div><strong class="q'+m.q+'">'+esc(m.n)+'</strong>　<span class="gold">个人坐骑</span><br>已收入坐骑图鉴，无需掷点。</div></div>':'';
+  const wing=q.rolls[0]?.teamMount;
+  const team=wing?'<button class="khl-log" data-wing>'+cvs('data-khlride="emberwing"',52,34)+'<strong class="q4">烬翼幼龙</strong><span>'+khLootOutcome(wing)+'</span><span class="dim">查看点数 ›</span></button>':'';
+  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+team+steed+khDropCard(kept,q.before||{})+rows+
+    (q.last?'<div class="khl-hint">通关奖励　+40 金币</div>':'')+'</div>';
+}
+function khRunLoot(done) {
+  const q=CH.khLoot?.[0];
+  if (!q) { done(); return [] }
+  PAUSED=true;
+  const box=$('#s-pop .pop');
+  box.classList.add('khLootBox');
+  let page=0;
+  // 每次重画使旧回调失效，连点或已移除的按钮不能再次结算。
+  function panel(html,buttons) {
+    const stamp=++page, active=()=>stamp===page && CH?.khLoot?.[0]===q;
+    popup('',html,buttons.map(b=>({...b,fn:()=>{if (!b.disabled && active()) b.fn()}})));
+    const el=$('#pbody');el.scrollTop=0;
+    for (const cv of el.querySelectorAll('canvas[data-khl]')) {
+      const u=q.looks?.[+cv.dataset.khl];if (u) paintLook(cv,heroLook(u),true);
+    }
+    for(const cv of el.querySelectorAll('canvas[data-khlride]')){
+      khMountPortrait(cv.getContext('2d'),cv.dataset.khlride,cv.width/2,cv.height/2,cv.width*.85,0);
+    }
+    const nodes=$('#pbtns').querySelectorAll('button');
+    buttons.forEach((b,i)=>{if (nodes[i] && b.disabled) nodes[i].disabled=true});
+    return fn=>()=>{if (active()) fn()};
+  }
+  function finish() {
+    const wing=q.rolls[0]?.teamMount;
+    if (q.index<q.rolls.length || wing&&!wing.decided) return;
+    page++; CH.khLoot.shift(); if (!CH.khLoot.length) delete CH.khLoot;
+    saveGame(); box.classList.remove('khLootBox');
+    if (CH.khLoot?.length) {khRunLoot(done);return}
+    if (G) syncHero(); else PAUSED=false;
+    done();
+  }
+  function wingPanel(r){
+    const owned=khMountOwned(CH,r.id),m=KH_MOUNTS[r.id];
+    const info='<div class="khl-itemhead khl-gold">'+cvs('data-khlride="'+r.id+'"',134,90)+'<div><strong class="q4">'+m.n+'</strong><small>全团坐骑 · 仅一只</small></div></div>';
+    const action=r.decided?[{t:'返回分配结果',fn:recap}]:['need','pass'].map(choice=>({
+      t:KH_CHOICE[choice],big:choice==='need'&&!owned,disabled:choice==='need'&&owned,
+      fn:()=>{
+        if(!khAwardWing(CH,r,choice))return;
+        saveGame();sfx('dice');recap();
+      }
+    }));
+    const tip=r.decided?khLootOutcome(r):owned?'你已经拥有这只坐骑，请将机会留给队友。':'全团掷点，最高者获得烬翼幼龙。坐骑不占背包格。';
+    panel(khLootStyle()+'<div class="khl"><div class="khl-deck"><div>'+info+'<p>'+m.d+'</p><p class="gold">'+tip+'</p></div>'+khLootRoster(r)+'</div></div>',action);
+  }
+  function recap() {
+    const guard=panel(khLootRecap(q),[{t:'继续',big:1,fn:finish}]);
+    const wing=$('#pbody [data-wing]');if(wing)wing.onclick=guard(()=>wingPanel(q.rolls[0].teamMount));
+    for (const b of $('#pbody').querySelectorAll('[data-review]')) b.onclick=guard(()=>panel(khRollPanel(q,+b.dataset.review),[{t:'返回分配结果',fn:recap}]));
+  }
+  function manage() {
+    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
+    const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
+    for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
+      const idx=+b.dataset.sell, id=CH.bag[idx];
+      confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); saveGame();draw() },()=>manage());
+    });
+  }
+  function confirmSale(id,fn,cancel) {
+    const it=ITEM[id];
+    panel('<div class="khl"><div class="khl-itemhead">'+cvs('data-it="'+id+'"',52)+'<div>'+itDesc(it)+'</div></div><div class="note">确认出售 '+itName(id)+'，获得 '+it.price+' 金币？</div></div>',
+      [{t:'返回',fn:cancel},{t:'确认出售',big:1,fn}]);
+  }
+  function draw() {
+    const r=q.rolls[q.index];if (!r) {
+      const wing=q.rolls[0]?.teamMount;
+      if(wing&&!wing.decided)wingPanel(wing);else recap();
+      return;
+    }
+    // 05 旧版未分完的奖励在队列外层记录首领，恢复来源且保留旧点数。
+    r.boss ||= q.boss; r.kills ??= CH.dg[q.boss];
+    const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
+    if(!r.announced&&(it.legend||r.mount)){
+      r.announced=true;khChime('relic',it.q);
+    }
+    const btn=[], next=()=>{ q.index++; saveGame(); draw() };
+    if (!r.decided) {
+      for (const choice of ['need','greed','pass']) btn.push({
+        t:KH_CHOICE[choice], big:choice==='need' && use, disabled:choice==='need' && !use,
+        fn:()=>{
+          if (!khDecideRoll(CH,r,choice)) return;
+          q.before ||= {...CH.eq}; r.gear={...CH.eq}; r.before=old||''; r.slot=slot;
+          if (r.won||!khGuildGrant(CH,q,r,r.rolls[r.win],false))saveGame();
+          if (G) socialLoot([r],q.boss);
+          sfx('dice'); draw();
+        }
+      });
+    } else if (r.won && !r.claim) {
+      const take=how=>{
+        if (!khClaimRoll(CH,r,how,how==='sell')) {draw();return}
+        if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend?'relic':'gear',it.q);
+        next();
+      };
+      if (khCanSlot(CH,it,slot) && !khGearLocked(CH) && old!==r.id && (!full || !old)) btn.push({t:'换上',big:true,fn:()=>take('wear')});
+      if (!full) btn.push({t:'收下',big:!btn.length,fn:()=>take('bag')});
+      else {
+        btn.push({t:'稍后领取',big:!btn.length,fn:()=>take('hold')});
+        btn.push({t:'整理背包',fn:()=>manage()});
+        btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
+      }
+      if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
+    } else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
+    panel(rollHtml(q),btn);
+  }
+  draw();return q.rolls;
+}
+
