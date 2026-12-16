@@ -5,43 +5,66 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-16 · [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)。05 入口最近改动 [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)。检测到云同步逻辑，服务状态需实测。
+最近游戏提交 2026-12-16 · [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)。05 入口最近改动 [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)，文件哈希 `f3a17a31725516bc64b7c5168e600e5fcd88a7cb`。
 
-本次设计变更 · 保留 05 本机主键和临时换机，新增独立云码、加密快照、并行进度选择及升级备份，源码按模块维护。
+05 源码共 143 个文件（含图片），按目录列出数量。
+
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 40](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 6](../../kaihuang-demo/party05/src/gear/) · [guild · 9](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 17](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 3](../../kaihuang-demo/party05/src/social/) · [styles · 6](../../kaihuang-demo/party05/src/styles/) · [ui · 14](../../kaihuang-demo/party05/src/ui/)
+
+本次设计记录 · 保留 05 本机主键和临时换机，新增独立云码、加密快照、并行进度选择及升级备份，源码按模块维护。
 <!-- /kh:auto -->
 
-[打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [主程序](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
+[打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
 
-以 05 版的美术、手感和角色进度为基础继续开发。旧版在 `kaihuang/`。仓库根目录首页属于另一款游戏。整合入口前，先验证旧角色能安全迁移。
+## 已定方向
 
-## 核心体验
+继续开发 **05 版**，沿用原试玩地址、美术、操作手感与角色进度。**保留三个十人团本，暂不开发第四个。** 云存档用于手机和电脑持续同步，**保留临时换机**、本机备份和文件恢复。旧入口 `kaihuang/` 仍在，不能直接拿旧页面覆盖 05。根目录首页属于另一款游戏。
 
-玩家操控一名角色，队友可由电脑补位。从主城接任务，在野外升级，组队打五人本，再与公会挑战十人团本。首领机制、职业配合和每周可追求的装备让玩家愿意反复开荒。
+玩家操控一名角色，从主城接任务、野外升级，组队挑战五人本，再随公会攻克十人团本。缺人时可由电脑队友补位。保留走位、打断、分摊、主动施法和逐件分配的操作空间。
 
-| 系统 | 已有设计 | 改动时要保留 |
-| --- | --- | --- |
-| 角色 | 4 个角色位，等级上限 40。战士、圣骑士、牧师、法师、猎人、刺客，共 18 个主修 | 旧角色的技能、天赋和装备可继续使用 |
-| 战斗 | 扇形技能盘，手动优先。十人团本提供手动和基础自动 | 首领预警清楚，打断、分摊和走位有意义 |
-| 五人本 | 星陨遗迹、凶水泽、黑水玄宫、流波海墟、北极天柜 | 1 坦克、1 治疗、3 输出，分装备时有明确反馈 |
-| 十人本 | 幽都狱、天倾墟、永夜王庭，逐步进入 T1–T3 | 2 坦克、2 治疗、6 输出，保留每周进度 |
-| 装备与收藏 | 14 栏装备，基础属性和绿字属性，低概率传说掉落，12 种坐骑 | 头、肩、胸、手、腿、脚组成职业套装，2/4/6 件生效。武器独立，允许骑乘战斗 |
-| 伙伴与公会 | 集合石、伙伴记忆、分装、离线出团与日报 | 保留成员成长、分配记录，避免重复结算 |
+## 角色与副本
 
-## 存档目标与技术入口
+- 4 个角色位，等级上限 40。战士、圣骑士、牧师、法师、猎人、刺客共 18 个主修。使用扇形技能盘，十人团本只允许手动或基础自动。
+- 五人队为 1 坦、1 治疗、3 输出。星陨遗迹 8 级并完成「遗迹的门」开放，凶水泽 18 级、黑水玄宫 24 级、流波海墟 32 级、北极天柜 38 级开放。这里记录最低等级。
+- 十人队为 2 坦、2 治疗、6 输出。三个团本各 8 名首领，均需 40 级。角色按本地时间每周一重置击杀进度，续打从本周未击败的第一名首领开始。前置击杀看角色累计记录。
 
-要求游戏进度自动保存在本机，支持跨设备持续同步和本地备份。网络中断时能继续玩，旧页面或另一设备不能静默覆盖新进度。实际完成度见[进度](PROGRESS.md)。
+| 阶段 | 团本 | 尾王 | 40 级后的额外条件 |
+| --- | --- | --- | --- |
+| T1 | 幽都狱 | 饕餮 | 无 |
+| T2 | 天倾墟 | 共工 | 曾击败饕餮，或平均装等 ≥ 45 |
+| T3 | 永夜王庭 | 永夜黑龙 | 曾击败共工，或平均装等 ≥ 50 |
 
-05 版从 [分模块源码](../../kaihuang-demo/party05/README.md) 构建成单一页面。在 `kaihuang-demo/party05/` 先运行 `node build.cjs --check`，用 `node build.cjs --find 函数名` 定位片段。修改后重建入口并执行 tests 下的回归测试。不要把整份入口和图像数据放入对话。
+## 装备、坐骑与公会
+
+- 14 个装备栏。装备包含基础属性与绿字属性。40 级时，本职业同阶的头、肩、胸、手、腿、脚按 2 / 4 / 6 件生效。武器、戒指、饰品独立，保留旧物品 ID。
+- 有效掉落中，传说装备额外判定率为五人本尾王 0.05%、团本普通首领 0.15%、团本尾王 1.5%。这是队伍的掉落概率，个人获得还受分配影响。
+- 13 种坐骑，允许骑乘战斗。坐骑不占装备栏，不加战斗属性。永夜黑龙有 2% 概率额外掉落烬翼幼龙，由全团掷点。
+- 集合石招募、伙伴记忆、会长任命、成员成长、离线出团、分装和日报需要连续保存。公会默认给会长保留新首领首杀。避免同一奖励或同一离线进度重复结算。
+
+## 存档与恢复
+
+游戏进度自动保存在本机，支持跨设备持续同步和本地备份。网络中断时能继续玩，旧页面或另一设备不能静默覆盖新进度。实际完成度见[进度](PROGRESS.md)。
 
 [上传与取回](../../kaihuang-demo/party05/src/save/cloud.js) 和 [配对与选择](../../kaihuang-demo/party05/src/ui/cloud.js) 共用旧项目已有的 Supabase 快照接口。05 云码由设备随机生成，查询码与加密密钥分开派生。旧版绑定、05 临时码和 05 云码各自独立。本地主档保存成功后约 1.6 秒合并排队，前台约每 20 秒核对一次，恢复网络时补传。选角或首页且本机无新进度时自动取回。战斗中、两端均有进度或出现并行分支时必须先查看选择。以服务器版本和父记录判定分支，禁用设备时间决定覆盖。
 
 首轮升级在空间允许时保留原始本机存档。滚动备份独立于手动替换前的备份。导入本地文件、旧备份或临时快照后另建云码，原云档保留。云档码可读写整份游戏进度，不可写入 Git、提交信息或日志。
 
-| 范围 | 定位词 |
-| --- | --- |
-| 等级、副本、职业 | `LV_CAP`、`DG_LIST`、`SK` |
-| 装备、坐骑 | `SLOTS`、`khSetCount`、`KH_MOUNTS` |
-| 公会出团、分装 | `khAutoRun`、`khAutoReport`、`khGuildGrant` |
-| 本机保存、恢复 | `SAVE_KEY`、`saveGame`、`khWriteDisk`、`khCheckImport`、`khInstallSave` |
+本机主档键为 `kh_party05_save_v2`。临时换机码只迁移生成时的快照。持续同步用 KH05 云存档码，在另一端预览、确认绑定一次。换设备前等到「已同步」。页面关闭时尚未传完的内容，重新进入后才能继续尝试上传。
 
-视觉延续山海题材和现有主城、首领、技能风格。优先保证手机横屏可读、操作区无遮挡，再核对平板和桌面比例。涉及渲染时比较同一设备改动前后的主城与团战表现。
+## 代码索引
+
+05 版从 [分模块源码](../../kaihuang-demo/party05/README.md) 构建成单一页面。在 `kaihuang-demo/party05/` 先运行 `node build.cjs --check`，用 `node build.cjs --find 函数名` 定位片段。修改后重建入口并执行 tests 下的回归测试。不要把整份入口和图像数据放入对话。
+
+| 要改的功能 | 从这里查 |
+| --- | --- |
+| 页面、依赖顺序、操作模式 | [页面](../../kaihuang-demo/party05/src/page.html.in) · [模块顺序](../../kaihuang-demo/party05/src/game.js) · [启动与操作](../../kaihuang-demo/party05/src/core/main.js) `khSetMode` |
+| 职业、属性与天赋 | [职业](../../kaihuang-demo/party05/src/data/classes.js) · [天赋](../../kaihuang-demo/party05/src/data/talents.js) · [角色](../../kaihuang-demo/party05/src/player/character.js) `charStats` |
+| 五人本与团本数据 | [低等级](../../kaihuang-demo/party05/src/data/lowlands.js) · [高等级](../../kaihuang-demo/party05/src/data/highlands.js) · [幽都狱](../../kaihuang-demo/party05/src/data/youdu.js) · [天倾墟与永夜王庭](../../kaihuang-demo/party05/src/data/endgame.js) |
+| 入场、配队、周进度 | [dgWhy](../../kaihuang-demo/party05/src/ui/character.js) → [raidNeedWhy](../../kaihuang-demo/party05/src/render/sky.js) · [招募](../../kaihuang-demo/party05/src/raid/recruit.js) · [raidFrom](../../kaihuang-demo/party05/src/raid/weekly.js) |
+| 首领与队友 | [团本机制](../../kaihuang-demo/party05/src/raid/) · [战斗循环](../../kaihuang-demo/party05/src/combat/tick.js) · [队友行为](../../kaihuang-demo/party05/src/raid/companion-ai.js) |
+| 套装、掉落、分装、坐骑 | [khSetCount](../../kaihuang-demo/party05/src/gear/sets.js) · [khDrawLoot](../../kaihuang-demo/party05/src/gear/drops.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [KH_MOUNTS](../../kaihuang-demo/party05/src/player/mounts.js) |
+| 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
+| 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |
+| 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
+
+视觉延续山海题材和现有主城、首领、技能风格。优先保证手机横屏可读、操作区无遮挡，再核对平板和桌面比例。涉及渲染时，比较同一设备改动前后的主城与团战表现。
