@@ -1043,6 +1043,43 @@ body:has(.motion-stop) *:not(dialog):not(.p-initial),.motion-stop *{animation-pl
  .yn-story .p-tools .btn:last-child{flex:1.12}
 }
 @media(max-width:360px){.yn-story .p-tools .btn{font-size:.76rem}}
+
+/* 小屏及内置浏览器保留首屏进度 */
+@media(max-width:520px){
+ #page:has(>.yn-story)>.titlebar>.actions{display:grid;grid-template-columns:1fr 1fr 1.17fr 1fr;gap:5px;width:100%}
+ #page:has(>.yn-story)>.titlebar .actions .btn{gap:3px;padding-inline:1px;white-space:nowrap;min-width:0;justify-content:center}
+ #page:has(>.yn-story)>.titlebar .actions .btn svg{display:none}
+ #page:has(>.yn-story)>.titlebar .actions .btn.primary{background:#05785e}
+ #content .p-hero .p-ctas{display:flex;flex-wrap:nowrap;width:100%;gap:6px}
+ #content .p-hero .p-ctas>button{flex:1 1 auto;gap:4px;padding-inline:4px}
+ #content .p-hero .p-ctas>button:first-child svg{width:15px}
+}
+@media(max-width:365px){
+ #page:has(>.yn-story)>.titlebar .actions .btn{font-size:.75rem}
+ #content .p-hero .p-intro{padding-inline:12px}
+ #content .p-hero .p-intro p{font-size:.86rem;line-height:1.55}
+ #content .p-hero .p-ctas{gap:4px}
+ #content .p-hero .p-ctas>button{font-size:.79rem;min-height:36px}
+ #content .p-hero .p-ctas .btn svg{display:none}
+ .yn-home .yn-value,.yn-home .yn-count{margin-top:5px}
+}
+@media(max-width:740px) and (max-height:640px){
+ #content .p-hero .p-intro{padding-top:12px}
+ #content .p-hero .p-eyebrow{margin-bottom:6px}
+ #content .p-hero .p-intro h1{font-size:1.38rem;margin:0 0 6px;line-height:1.2}
+ #content .p-hero .p-intro p{margin:0 0 2px}
+ #content .p-hero .p-intro .p-ctas{margin:8px 0 0}
+ #content .p-hero .p-island{height:clamp(79px,16vh,98px)}
+ .pk-home #content{gap:10px}
+ .yn-home .yn-meter{height:10px}
+ #page:has(>.yn-story)>.titlebar{gap:6px;margin-bottom:8px}
+}
+@media(max-height:500px) and (orientation:landscape) and (max-width:1000px){
+ .pk-home #content>.yn-home{order:-1}
+ #page:has(>.yn-story){display:flex;flex-direction:column}
+ #page:has(>.yn-story)>.yn-story{order:-1;flex-shrink:0}
+}
+
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="上海宜侬"></head>
 <body>
