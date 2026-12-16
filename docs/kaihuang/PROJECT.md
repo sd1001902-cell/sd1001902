@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`61e52073`](https://github.com/sd1001902-cell/sd1001902/commit/61e52073a93be7a2fc601c16217743cdc5586a54)。05 入口最近改动 [`61e52073`](https://github.com/sd1001902-cell/sd1001902/commit/61e52073a93be7a2fc601c16217743cdc5586a54)，文件哈希 `c8d4b67e55c6022feb7b0ababab1ef35332223a2`。
+最近游戏提交 2026-12-17 · [`a0f2cb5e`](https://github.com/sd1001902-cell/sd1001902/commit/a0f2cb5ef5983077cbc21dd20c04a98e03bf1391)。05 入口最近改动 [`a0f2cb5e`](https://github.com/sd1001902-cell/sd1001902/commit/a0f2cb5ef5983077cbc21dd20c04a98e03bf1391)，文件哈希 `09c1a71fb8de4bc122838222661a687051e298c1`。
 
-05 源码共 159 个文件（含图片），按目录列出数量。
+05 源码共 162 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 49](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 6](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 17](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 7](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 15](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 51](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 6](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 18](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 7](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 15](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 统一地图、头像、试穿、骑乘与战斗，按种族和职业区分眉眼身形，营地人物按身份换色与佩饰。保留八部位、专属武器、现有存储键和战斗属性。
+本次设计记录 · 延续融合稿，按实穿逐件进阶，同阶防具 2/4/6 件增加纹扣、肩饰、职业徽纹。角色套装页可跨职业试三招，实战跟随读条、释放与取消，不改装备属性、战斗判定和存档。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
