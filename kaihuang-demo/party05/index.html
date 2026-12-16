@@ -62,10 +62,6 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .opt.pc .role{font-style:normal;font-size:10px;padding:2px 5px;margin-top:2px}
 .crn{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;font-size:12px}
 .ck{display:flex;align-items:center;gap:5px;margin-left:auto;color:#e8d8ac}.ck input{width:16px;height:16px;padding:0}
-/* 建角色页的试玩牌子（10 / 20 / 30 级）：一件那一级的胸甲图标加数字，选中描金边；再点一下取消 */
-.ctl{display:flex;align-items:center;gap:5px;margin-left:auto}.ctl>i{font-style:normal;font-size:11px;color:#a89f8c;margin-right:1px}
-.ctl button{display:flex;align-items:center;gap:2px;height:30px;padding:0 6px 0 3px;border:1px solid #4a4136;border-radius:3px;background:rgba(20,18,16,.88);color:#cfc6b2;font:700 14px var(--num)}
-.ctl button.on{border-color:#c8a86a;color:#ffe2a0;box-shadow:0 0 0 1px #c8a86a,0 0 10px rgba(200,168,106,.3)}.ctl button canvas{display:block}
 .crR{flex:0 0 236px;display:flex;flex-direction:column;align-items:center;border:1px solid #4a4136;border-radius:4px;background:linear-gradient(rgba(30,27,24,.93),rgba(18,16,15,.93));padding:4px 10px 8px}
 #cport{width:136px;height:200px}
 #cinfo{font-size:11px;line-height:1.45;color:#bdb4a0;flex:1;min-height:0;overflow:hidden;width:100%}
@@ -339,7 +335,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
         <h3>阵营</h3><div class="opts" id="cfac"></div>
         <h3>种族</h3><div class="opts" id="crace"></div>
         <h3>职业</h3><div class="opts" id="ccls"></div>
-        <div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button><div class="ctl" id="ctlv"></div></div>
+        <div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button></div>
       </div>
       <div class="crR"><canvas id="cport" width="340" height="500"></canvas><div id="cinfo"></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
     </div>
@@ -355,6 +351,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
   <div id="load">载入中</div>
 </div>
 <script>
+(()=>{ /* party05-private */
 'use strict';
 const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(location.search).get('art') !== 'original';
 /* ================= 工具：随机数、确定性三角函数 ================= */
@@ -2552,8 +2549,12 @@ function cancelCast(G, u) { if (u.cast) { u.cast = null; u.act = ''; ev(G, { k: 
 function khManualPve(G) {
   return typeof G.khBasic === 'boolean' && !G.auto && (G.kind === 'field' || G.kind === 'dungeon') && !/^(pvp|arena|bg)$/i.test(G.mode);
 }
+// 竞技场与战场使用相同的手动/基础自动输入，但原有 PvE 的流派与仇恨规则不扩展到对战。
+function khPlayerControl(G){
+  return khManualPve(G) || (typeof G.khBasic==='boolean' && !G.auto && (G.kind==='arena' || G.kind==='bg'));
+}
 function khBasicReady(G, u, id, tid) {
-  if (G.khBasic !== true || !khManualPve(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || u.mx || u.my) return false;
+  if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || u.mx || u.my) return false;
   if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
@@ -2611,7 +2612,7 @@ function castSk(G, u, id, loud, basic = false) {
     tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
     if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
     const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
-    if (d > rg) return !G.raid && !khManualPve(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
+    if (d > rg) return !G.raid && !khPlayerControl(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
   const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
   let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
@@ -2628,6 +2629,7 @@ function castSk(G, u, id, loud, basic = false) {
   if (ct > 0) {
     u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
     if (basic) u.cast.khBasic = true;
+    else if(G.auto && u===G.player && !loud)u.cast.khAuto=true;
     u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
   } else {
     if(use)khProcTake(G,u,use);
@@ -3364,8 +3366,8 @@ function inputPick(G, P, I, auto) {
   if (I.pot) { I.pot = 0; usePotion(G, P) }
 }
 function applyInput(G, P, I) {
-  const manualPve = khManualPve(G), requested = I.press.length || I.pot;
-  if (manualPve) P.chase = null;
+  const controlled = khPlayerControl(G), requested = I.press.length || I.pot;
+  if (controlled) P.chase = null;
   let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l; P.chase = null }
   const before = P.target, ally = P.ftarget, pots = P.pot;
   P.mx = mx; P.my = my; inputPick(G, P, I, false);
@@ -3377,7 +3379,7 @@ function applyInput(G, P, I) {
     meleeCast(G, P, P.sk[i], true);
   }
   I.press.length = 0;
-  if (manualPve) {
+  if (controlled) {
     // 只补空档。绝不向输入队列塞按键，不抢手动预按，不走按住连放和近战追击。
     if (G.khBasic === true && !requested && !P.queue && !P.cast && !(P.gcd > 0)) {
       const id = CLS[P.cls].sk[0];
@@ -3393,7 +3395,7 @@ function applyInput(G, P, I) {
     else { const d = dist(P, tg) - tg.r; if (d <= P.r + MELEE_R - 6) { P.chase = null; castSk(G, P, ch.id, false) } else { const dx = tg.x - P.x, dy = tg.y - P.y, dd = len2(dx, dy) || 1; P.mx = dx / dd; P.my = dy / dd } }
   }
 }
-function meleeCast(G, P, id, loud) { const r = castSk(G, P, id, loud); if (!G.raid && !khManualPve(G) && r === 'range' && SK[id].range === 'melee') P.chase = { id, t: 1.5 }; return r }
+function meleeCast(G, P, id, loud) { const r = castSk(G, P, id, loud); if (!G.raid && !khPlayerControl(G) && r === 'range' && SK[id].range === 'melee') P.chase = { id, t: 1.5 }; return r }
 function unitUpdate(G, u, dt) {
   if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.potCd > 0) u.potCd -= dt;
   if (u.hitT > 0) u.hitT -= dt; u.actT += dt; if (u.stun > 0) u.stun -= dt;
@@ -5515,9 +5517,6 @@ function raidNear(G, u) {
     if (e.arena && dist(u, e.arena) > e.arena.r) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && !G.gates[Math.min(ra.id, rb.id)]) continue; bd = d; best = e }
   return best;
 }
-/* 测试用（LAZY=1）：玩家「站着不动」在大地图上的意思——不躲机制、只按第一个技能，但不打的时候会跟着队伍走 */
-function raidLazy(G) { const P = G.player, I = G.input; I.mx = I.my = 0; if (!P.alive || raidFighting(G)) return; const L = G.tank && G.tank.alive ? G.tank : null; if (!L) return; const dx = L.x - P.x, dy = L.y - P.y, d = len2(dx, dy); if (d > 160) { I.mx = dx / d; I.my = dy / d } }
-
 
 /* ================= 电脑队友的水平：会犯错的电脑（帮手「子」，2026-12-15） =================
    玩家原话：「电脑 ai 玩家不可能完全不犯错嘛，也有偶尔犯错，经常犯错的我就给他踢出去，组新的人。」
@@ -9176,7 +9175,6 @@ if (typeof dungeonTick === 'function') { const f = dungeonTick; dungeonTick = fu
 
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
-const KH_AUTO_DEMO=typeof location!=='undefined'&&new URLSearchParams(location.search).get('guildtrial')==='1';
 const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
 const IDLE_PER_H = 4, IDLE_MAX_H = 12;      // 离线挂机：每小时顶 4 只同级怪，最多攒 12 小时
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
@@ -9189,13 +9187,6 @@ function newChar(fac, race, cls, name) {
   const C = CLS[cls];
   return { id: Date.now().toString(36) + Math.floor(MRND() * 1e6).toString(36), fac, race, cls, name, lv: 1, xp: 0, gold: 0, pot: 0, eq: { weapon: 'w_' + C.wt, chest: 'w_' + C.at + '_chest', legs: 'w_' + C.at + '_legs', feet: 'w_' + C.at + '_feet' }, bag: [], tal: {}, bar: C.sk.concat(''), barSet: 0, tv: TAL_VER,
     q: {}, qd: {}, khXpV: 1, day: { k: 0, xp: 0 }, last: Date.now(), dg: {}, pity: 0, kills: 0, seen: {} };
-}
-/* 试玩角色：直接 10 级、一身绿装、天赋点没用，能马上进副本 */
-function testChar(fac, race, cls) {
-  const ch = newChar(fac, race, cls, '试玩' + clsN(cls, fac)); ch.lv = 10; ch.gold = 200; ch.pot = 10; ch.test = 1;
-  for (const s of SLOTS) ch.eq[s] = s === 'trinket' ? 'g_trk_2' : greenFor(cls, s, 4);
-  for (const Q of QUEST) if (Q.id !== 'q12' && (Q.zone || 'wastes') === 'wastes') ch.qd[Q.id] = 1;      /* 只算陨星荒原（1–10 级）的任务做完；以前写成「全部」，加了青岚泽以后 10–20 级的任务也被标成做完了 */
-  ch.qfix = 1; return ch;
 }
 /* —— 面板：把等级、装备、天赋算成内核要的一张表 —— */
 function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] && TAL[id].cls === ch.cls && (tree === undefined || TAL[id].tree === tree)) n += ch.tal[id]; return n }
@@ -9554,7 +9545,6 @@ function idleCalc(ch, now) {
 const KH_GUARD_KEY=SAVE_KEY+'_guard23';
 let khDiskRaw=null,khLostFocus=false;
 function khReadDisk(){
-  if(KH_AUTO_DEMO)return null;
   const raw=localStorage.getItem(SAVE_KEY)||null,copy=localStorage.getItem(KH_GUARD_KEY)||null;
   if(!copy||raw===copy)return raw;
   const parse=s=>{try{const v=JSON.parse(s);return v?.v===1&&Array.isArray(v.chars)?v:null}catch(e){return null}};
@@ -9577,7 +9567,6 @@ function khOtherSave(){
   return true;
 }
 function khWriteDisk(){
-  if(KH_AUTO_DEMO)return true;
   if(khOtherSave())return false;
   const rev=SAVE.khRev;
   SAVE.khRev=(Number.isSafeInteger(rev)?rev:0)+1;
@@ -9640,18 +9629,24 @@ function loadGame() {
   } catch(e) {}
   for (const c of SAVE.chars) {
     if(c.guild&&!c.guild.auto)khAutoState(c.guild);
-    talFix(c); qFixTest(c); tkFix(c); khMigrateXp(c);
+    talFix(c); tkFix(c); khMigrateXp(c);
+    // 旧角色保留实际等级与财物。仅迁移早期误标的任务，取消所有特殊通行资格。
+    const wasTrial=!!c.test;
+    if(wasTrial && !c.qfix)for(const Q of QUEST){
+      if((Q.zone||'wastes')!=='wastes' && c.qd?.[Q.id])delete c.qd[Q.id];
+    }
+    delete c.test; delete c.qfix;
     khCollectSync(c);
     // 旧八栏满级角色若六个新部位尚未穿过，补同级基础绿装以衔接 14 栏装等。只补空位，每份存档至多一次。
     const orig=previous?c:legacy?.find(q=>q.id&&q.id===c.id&&q.cls===c.cls);
-    const oldCap=!SAVE.khOldSupply&&!c.test&&c.lv===LV_CAP&&orig?.lv===LV_CAP&&
+    const oldCap=!SAVE.khOldSupply&&!wasTrial&&c.lv===LV_CAP&&orig?.lv===LV_CAP&&
       ['weapon','head','chest','hands','legs','feet','ring','trinket'].every(key=>ITEM[orig.eq?.[key]]);
-    if(previous&&c.test||oldCap){
+    if(oldCap){
       for(const slot of ['shoulder','back','wrist','neck','ring2','trinket2']){
         if(c.eq[slot])continue;
         const id=greenFor(c.cls,slot,tierOf(c.lv));
-        if(ITEM[id]&&khCanSlot(c,ITEM[id],slot)&&(!oldCap||!hasItem(c,id))){
-          c.eq[slot]=id; khRemember(c,id,{source:c.test?'试玩新增栏位':'旧版满级补给'});
+        if(ITEM[id]&&khCanSlot(c,ITEM[id],slot)&&!hasItem(c,id)){
+          c.eq[slot]=id; khRemember(c,id,{source:'旧版满级补给'});
         }
       }
     }
@@ -9661,8 +9656,6 @@ function loadGame() {
   CH=SAVE.chars[SAVE.cur]||null;
   return SAVE
 }
-/* 修 0.7–0.8 建的试玩角色：那时把青岚泽的任务也标成了做完，接不到任务没法升级。试玩角色不可能真做过这些（标成做完就接不了），全部还原成没做 */
-function qFixTest(c) { if (!c.test || c.qfix) return; for (const Q of QUEST) if ((Q.zone || 'wastes') !== 'wastes' && c.qd[Q.id]) delete c.qd[Q.id]; c.qfix = 1 }
 /* 1.0.2 以前的坦克：点了副系的断岳、狂暴、普照、审判，挑衅被顶掉了。读档时放回来一次（13_talents.js 的 tankTaunt：放进坦克用不上的格子，没有这种格子就不动；记 tkFix，以后不再管） */
 function tkFix(c) { if (c.tkFix) return; tankTaunt(c); c.tkFix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof khCollectSync==='function')khCollectSync(CH); return CH }
@@ -10080,52 +10073,6 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khSDetails b{font:700 13px var(--serif)}
 </style>`);
 
-/* 只投影本次战斗属性。没有可交易、可收藏或可写进换装方案的借用物品。
-   真实装备签名仅挂在这局英雄上。换装或离开副本即失效，重新出发再选。 */
-function khTrialKey(ch){return SLOTS.map(s=>ch.eq[s]||'').join('|')}
-function khTrialStats(ch,id,loan){
-  const real=charStats(ch);
-  if(!loan||id!=='night'||!ch.test||ch.lv!==40||real.il>=51)return real;
-  const cls=ch.cls, prefix='set2_'+cls+'_',wrist={cloth:0,leather:1,plate:2}[CLS[cls].at];
-  const eq={weapon:prefix+'weapon',neck:'k6_tq_xiangliu_neck_0',back:'k6_tq_chen_back_0',
-    wrist:'k6_tq_xiqu_wrist_'+wrist,ring:prefix+'ring',ring2:ITEM[prefix+'weapon']?.il===52?'q3_ring':'q1_ring',
-    trinket:'q2_trk',trinket2:prefix+'trinket'};
-  for(const slot of KH_WEAVE_PARTS)if(slot)eq[slot]=prefix+slot;
-  if(!SLOTS.every(slot=>khCanSlot({...ch,eq},ITEM[eq[slot]],slot)))return real;
-  const st=charStats({...ch,eq});
-  // m7Gear 只读取装等。外观和待掷点队伍快照保持真实穿戴。
-  st.gear={...real.gear,il:st.il};
-  st.flags.khNightLoan=khTrialKey(ch);
-  return st;
-}
-function khTrialActive(g,ch){
-  return !!(g?.dgId==='night'&&ch?.test&&ch.lv===40&&g.player?.flags?.khNightLoan===khTrialKey(ch));
-}
-function khTrialRefresh(g,ch){
-  const active=khTrialActive(g,ch);
-  if(!active&&g.player?.flags?.khNightLoan)toast('已换装，试装结束。战斗改用身上装备。');
-  return khTrialStats(ch,g.dgId,active);
-}
-// 在集合石尚未关闭时询问。确认后才进入原有出发流程，首次远征手记按原逻辑打开。
-function khTrialOffer(id,start){
-  const ch=CH;
-  if(G||id!=='night'||!ch?.test||ch.lv!==40)return false;
-  const st=khTrialStats(ch,id,true);
-  if(!st.flags.khNightLoan)return false;
-  let used=false;
-  const choose=loan=>()=>{
-    if(used||CH!==ch||G)return;
-    used=true;
-    if(loan===null)uiShow('meet');else start(loan);
-  };
-  const hint=khSpec(ch)?'':'<br><span class="gold">你还没选主修，建议先分配天赋点。</span>';
-  popup('永夜王庭 · 试玩装备','<div class="note">当前装等 '+charStats(ch).il+'，建议装等 51。<br>'+
-    '可临时使用「'+KH_PATTERN[ch.cls][1][0]+'」T2 六件套与配套散件的战斗属性，装等 '+st.il+'。'+
-    '<br>外观和背包保持原样。离开副本或换装即结束试装。首领掉落和周进度照常结算。'+hint+'</div>',
-    [{t:'返回组队',fn:choose(null)},{t:'用自己装备',fn:choose(false)},{t:'试装出发',big:1,fn:choose(true)}]);
-  return true;
-}
-
 /* 坐骑和行迹。物品、角色、首领的资料均来自本副本。坐骑不占装备栏，不写入任何战斗属性。 */
 const KH_MOUNTS = {
   horse: {n:'青骢马',q:1,source:'驿站来信 · 10 级即可领取',d:'晨雾里一声短哨，青骢踏着碎霜赶来。',voice:'hoof',pace:1.02},
@@ -10205,12 +10152,6 @@ function khMountClaimable(ch,id){
 function khMountChoose(ch,id){
   if(!khMountOwned(ch,id))return false;
   ch.khSaddle=id;ch.khMounted=1;return true
-}
-/* 试玩角色抵达主城即接过缰绳；同一角色主动下马后再进城，不擅自上马。 */
-function khMountVisit(ch){
-  if(ch?.test&&khMountClaimable(ch,'horse')&&khMountGrant(ch,'horse',{source:'驿站来信 · 试玩赠马'})){
-    if(!ch.khMounted)khMountChoose(ch,'horse')
-  }
 }
 function khRideOf(ch){
   const id=ch?.khSaddle;
@@ -10747,7 +10688,7 @@ function khRemember(ch,id,info={}) {
 }
 function khCollectSync(ch,fresh=false) {
   if (!ch) return;
-  const source=fresh?{source:ch.test?'试玩初始装备':'初始装备'}:{legacy:true};
+  const source=fresh?{source:'初始装备'}:{legacy:true};
   for (const id of [...Object.values(ch.eq||{}),...(ch.bag||[])]) if (id && !ch.khFinds?.[id]) khRemember(ch,id,source);
   for (const id in ch.mounts||{}) if (ch.mounts[id] && !ch.khFinds?.[id]) {
     const m=ch.mounts[id];
@@ -11198,7 +11139,7 @@ function socAsk(W, f, p, on) {
   else if (kind === 'tal') { const c = socPick(CLS_LIST, R); o.cls = clsN(c, f); const T = TREE[c]; ans = [T[0].n + '系 打本好用', '看你干啥 刷怪点' + T[1].n + ' 打本点' + T[0].n, '我点的' + socPick(T, R).n + ' 还行', T[2].n + '系也不错 看手法']; }
   else if (kind === 'pot') { const n = NPC[f].find(x => x.id === 'shop'); ans = ['营地' + (n ? n.n.split(' ')[0] : '') + '那买', '主城商人', '营地里卖药的', '主城商人那 ' + POT_PRICE + '金一瓶'] }
   else if (kind === 'zone2') { const zs = Object.keys(ZONES); if (zs.length < 2) return; const z = ZONES[zs[1]]; ans = ['回城 出城选' + z.n, z.n + ' ' + z.lv[0] + '到' + z.lv[1] + '级', '出城的时候选' + z.n] }
-  else if (kind === 'auto') ans = ['队伍下面点基础自动', '基础技能按 G 切换', '增益要自己按，药水左边'];
+  else if (kind === 'auto') ans = ['点队伍下面的模式键就能切换', '按 G 切换战斗模式', '团本只能选手动或基础自动'];
   else if (kind === 'xp') ans = ['随便刷，打怪经验不设每日上限', '找同级的怪刷，太低的经验少'];
   else if (kind === 'equip') ans = ['背包里点那件 再点装备', '背包里有个 换上更好的', '带箭头的就是比身上好的'];
   else if (kind === 'skill') ans = ['技能页点没带上的 换上去', '技能页里换', '天赋学到的技能在技能页换上'];
@@ -11286,7 +11227,7 @@ function socHear(chn, x) {
     else if (dg) { const D = DUNGEON[dg]; ans = [(D.min || D.lv) + '级能进 建议' + D.lv + '级', '主城点副本就能选'] }
     else if (/药/.test(x)) ans = ['营地军需那买', '主城商人'];
     else if (/天赋/.test(x)) ans = ['看你打啥 打本点' + TREE[CH.cls][0].n, '我点的' + TREE[CH.cls][1].n + ' 还行'];
-    else if (/自动/.test(x)) ans = ['队伍下面点基础自动'];
+    else if (/自动/.test(x)) ans = ['点队伍下方的战斗模式键，团本里只有手动和基础自动'];
     else if (/竞技场/.test(x) && typeof ARENA !== 'undefined') ans = [ARENA.minLv + '级就能打 主城点竞技场'];
     else if (/经验/.test(x)) ans = ['每天想刷多少都行，打低等级怪经验少'];
     const helpers = pool.filter(p => ['help', 'vet', 'chat'].indexOf(SOC_PERS[p.p].k) >= 0 || gk);
@@ -23800,7 +23741,7 @@ const khPlaza = (() => {
   const street=(fac)=>fac==='star'?{x:1282,base:545,gate:457}:{x:1371,base:575,gate:471};
   function initial(ch) {
     const east=ch.fac==='star', lane=street(ch.fac), me={x:920,y:671,dir:1,mv:0,step:0};
-    const S={owner:ch,fac:ch.fac,lane,me,cx:me.x,cy:me.y,route:[],aim:null,near:null,stick:null,npcs:[],marks:[],people:[],sync:-1,nextTalk:NOW+7,welcome:!ch.test&&ch.lv===1?NOW+4:0};
+    const S={owner:ch,fac:ch.fac,lane,me,cx:me.x,cy:me.y,route:[],aim:null,near:null,stick:null,npcs:[],marks:[],people:[],sync:-1,nextTalk:NOW+7,welcome:ch.lv===1?NOW+4:0};
     const xy=[[lane.x,lane.gate],[east?377:427,east?571:610],[east?1527:1592,lane.base+4],[east?636:677,lane.base+5],[east?1068:1112,lane.base+8]];
     const roles=[null,'shop',null,'cap','cap'];
     for(let i=0;i<5;i++){
@@ -34829,9 +34770,9 @@ function mech7Events(G, e) {
     case 'm7enrage': FX.flash = Math.max(FX.flash, .25); FX.flashC = '255,60,30'; FX.shake = Math.max(FX.shake, 4); break;
   }
 }
-/* 选副本：第二个团本要打倒过幽都狱最后一个首领，或者平均装等到 need.il（试玩角色不拦）。能进返回空串 */
+/* 选副本：第二个团本要打倒过幽都狱最后一个首领，或者平均装等到 need.il。能进返回空串 */
 function raidNeedWhy(id) {
-  const D = DUNGEON[id], N = D && D.need; if (!N || CH.test || !DUNGEON[N.dg]) return ''; const S = DUNGEON[N.dg].stages, last = S[S.length - 1].boss;
+  const D = DUNGEON[id], N = D && D.need; if (!N || !DUNGEON[N.dg]) return ''; const S = DUNGEON[N.dg].stages, last = S[S.length - 1].boss;
   if (CH.dg[last] > 0 || charStats(CH).il >= N.il) return ''; return '打倒' + MOB[last].n.split(' · ').pop() + '或装等 ' + N.il;
 }
 
@@ -35570,18 +35511,25 @@ function hudLayout() {
   if (n>5) raidFrameLayout();
   else for (let i=0;i<5;i++) HUD.frames.push({x:SAFE.l+8,y:8+i*(g?.kind==='dungeon'?28:33),w:g?.kind==='dungeon'?111:132,h:g?.kind==='dungeon'?24:29});
   const f = HUD.frames[Math.min(n,10)-1] || HUD.frames[0], dg = g && g.kind === 'dungeon';
-  HUD.basic = { x: SAFE.l+(dg?102:8), y:f.y+f.h+6, w:dg?64:92, h:28 };
+  HUD.basic = { x: SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:28 };
 }
+// 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
 function khBasicChip(c,g) {
-  if (g.kind!=='dungeon' && g.kind!=='field') return;
-  const b=HUD.basic, full=g.auto, on=g.khBasic, equipped=g.player.sk.includes(CLS[g.player.cls].sk[0]);
-  const active=full || on && equipped, col=full?'#ffcf70':active?'#9cdec2':'#d3c5a5';
+  const b=HUD.basic,mode=khMode(g),count=g.raid?2:3;
+  const missing=mode===1 && !g.player.sk.includes(CLS[g.player.cls].sk[0]);
+  const col=missing?'#ffb698':mode===2?'#ffda89':mode===1?'#a1e6c9':'#ebdcc0';
+  const x=b.x+b.w/2, y=b.y+11.8, label=KH_MODES[mode];
   rr(c,b.x+.5,b.y+.5,b.w-1,b.h-1,6);
-  c.fillStyle=full?'rgba(60,43,19,.92)':active?'rgba(15,39,33,.91)':'rgba(23,20,16,.87)'; c.fill();
-  c.lineWidth=1; c.strokeStyle=full?'#d8ad62':active?'#568e79':'#78654a'; c.stroke();
-  const label=full?'停全自动':on?(equipped?'基础自动':'未装备'):'手动施放';
-  const x=b.x+b.w/2; drawUiIcon(c,'auto',x-21,b.y+14,.53,col);
-  txt(c,label,x+7,b.y+17.6,'600 10.4px '+FONT,col,'center');
+  c.fillStyle=mode===2?'rgba(61,40,14,.94)':mode===1?'rgba(15,39,33,.93)':'rgba(23,20,16,.91)';c.fill();
+  c.lineWidth=1;c.strokeStyle=mode===2?'#d8ad62':mode===1?'#568e79':'#887755';c.stroke();
+  const iconX=x-label.length*5.45-3;
+  if(missing)txt(c,'!',iconX,y+4,'bold 12px '+FONT,col,'center');
+  else drawUiIcon(c,'auto',iconX,y,.49,col);
+  txt(c,label,x+6,y+3.7,'600 10.8px '+FONT,col,'center');
+  for(let i=0;i<count;i++){
+    c.fillStyle=i===mode?col:'rgba(231,221,188,.25)';
+    rr(c,x+(i-(count-1)/2)*12-4.5,b.y+21,9,2.3,1);c.fill();
+  }
 }
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath() }
 function txt(c, s, x, y, font, col, al, ol) { c.font = font; c.textAlign = al || 'left'; if (ol) { c.lineWidth = ol; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(s, x, y) } c.fillStyle = col; c.fillText(s, x, y) }
@@ -35643,7 +35591,7 @@ function drawHud(c, G) {
     if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * u.cast.t / u.cast.dur, 1.5) }
   }
   // —— 左边：刚捡到的、刚得的经验 ——
-  { const assisted=dg||G.kind==='field'; let y = assisted? HUD.basic.y+HUD.basic.h+16:HUD.frames[G.party.length - 1].y+48; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
+  { let y = HUD.basic.y+HUD.basic.h+16; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
   // —— 顶上：目标（首领是大血条，别的怪是小血条） ——
   const tg = G.byId[P.target], top = B && B.alive ? B : null;
   if (G.twins && (G.twins[0].alive || G.twins[1].alive)) drawTwinHud(c, G);      // 第二个副本的双首领：两条血条并排
@@ -36264,7 +36212,7 @@ function buildTitle() {
   const box = $('#slots'); box.innerHTML = ''; if (SEL >= SAVE.chars.length) SEL = Math.max(0, SAVE.chars.length - 1); DEL_ARM = 0;
   for (let i = 0; i < CHAR_MAX; i++) {
     const ch = SAVE.chars[i], d = document.createElement('button');
-    if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + (ch.test ? ' · 试玩' : '') + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
+    if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
     else {
       const [cls,race,fac]=KH_TITLE_RIDERS[i];
       d.className='card empty khNew';
@@ -36274,17 +36222,17 @@ function buildTitle() {
     }
     box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
   }
-  const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?'进入游戏':'40 级骑乘试玩'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删掉这个角色';
-  $('#tnote').innerHTML = ch ? '存档在这台设备的浏览器里。最多 ' + CHAR_MAX + ' 个角色。' : '任选一张立绘建角色，可更换职业。试玩角色赠青骢马。';
+  const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?'进入游戏':'创建角色'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删掉这个角色';
+  $('#tnote').innerHTML = ch ? '存档在这台设备的浏览器里。最多 ' + CHAR_MAX + ' 个角色。' : '选择角色后可更换职业。新角色从 1 级开始。';
 }
 const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜刃', '乌云', '赤焰', '寒川', '灰羽', '石心', '长风', '夜雨', '星野', '荒牙', '木槿', '断河', '云起', '孤山'];
-function openCreate(lv=0) { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; NEW.tlv = lv; buildCreate(); uiShow('create') }
+function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; buildCreate(); uiShow('create') }
 /* 建角色右边那张：现在的样子站前面，后面站着以后穿上精良装、高阶装的样子 */
 function paintCreate(cv) {
   const c = cv.getContext('2d'), W = cv.width, H = cv.height, u = H * .8 / 86; c.clearRect(0, 0, W, H);
   const g = c.createRadialGradient(W / 2, H * .5, 10, W / 2, H * .5, H * .7); g.addColorStop(0, 'rgba(78,70,58,.9)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   /* 前面：新角色穿的那身白装；后面两个小的：十级、二十级打完副本能穿成什么样 */
-  for (const [t, x, y, k] of [[1, .8, .43, .5], [2, .8, .9, .5], [0, .34, .93, 1]]) FIG.draw(c, W * x, H * y, WEAR.look(NEW.cls, NEW.race, NEW.fac, t === 0 ? (NEW.tlv ? testEq(NEW.cls, NEW.tlv) : WEAR.setEq(NEW.cls, 0)) : t === 1 ? WEAR.setEq(NEW.cls, 2, 14) : WEAR.setEq(NEW.cls, 2, 24)), { t: 1.2, portrait: true, s: u * k, dir: 1 });
+  for (const [t, x, y, k] of [[1, .8, .43, .5], [2, .8, .9, .5], [0, .34, .93, 1]]) FIG.draw(c, W * x, H * y, WEAR.look(NEW.cls, NEW.race, NEW.fac, t === 0 ? WEAR.setEq(NEW.cls, 0) : t === 1 ? WEAR.setEq(NEW.cls, 2, 14) : WEAR.setEq(NEW.cls, 2, 24)), { t: 1.2, portrait: true, s: u * k, dir: 1 });
   c.textAlign = 'center'; c.font = '600 ' + Math.round(H * .04) + 'px ' + FONT; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.7)'; for (const [s2, y, col] of [['十级', .49, 'rgba(232,216,172,.95)'], ['二十级', .965, '#ffd766']]) { c.strokeText(s2, W * .8, H * y); c.fillStyle = col; c.fillText(s2, W * .8, H * y) }
 }
 function buildCreate() {
@@ -36293,14 +36241,14 @@ function buildCreate() {
   $('#crace').innerHTML = F.races.map(k => '<button class="opt pc' + (k === NEW.race ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="plain|' + k + '|' + NEW.fac + '"', 64, 62) + '<b>' + RACE[k].n + '</b><i class="trait">' + RACE[k].trait + '</i></button>').join('');
   $('#ccls').innerHTML = CLS_LIST.map(k => '<button class="opt pc' + (k === NEW.cls ? ' on' : '') + '" data-k="' + k + '">' + cvs('data-look="' + k + '|' + NEW.race + '|' + NEW.fac + '"', 50, 62) + '<b>' + clsN(k, NEW.fac) + '</b><i class="role r-' + CLS[k].role + '">' + CLS[k].roleN + '</i></button>').join('');
   for (const [id, key] of [['#cfac', 'fac'], ['#crace', 'race'], ['#ccls', 'cls']]) for (const b of $$(id + ' .opt')) b.onclick = () => { sfx('click'); NEW[key] = b.dataset.k; buildCreate() };
-  buildTestLv();      /* 试玩牌子（75_zone3.js） */
+
   const C = CLS[NEW.cls]; paintCreate($('#cport'));
   $('#cinfo').innerHTML = '<div class="cnm"><b>' + RACE[NEW.race].n + clsN(NEW.cls, NEW.fac) + '</b><span>' + AT_N[C.at] + ' · ' + C.roleN + '</span></div><div class="ctr"><b>' + RACE[NEW.race].trait + '</b>' + RACE[NEW.race].td + '</div><div class="csk">' + C.sk.map(id => '<span>' + cvs('data-sk="' + id + '"', 26) + '<i>' + SK[id].n + '</i></span>').join('') + '</div><p>' + C.intro + '</p>';
   paintIcons($('#s-create'));
 }
 /* —— 主城 —— */
 function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
-function dgOpen() { return CH && (CH.qd.q11 || CH.test) && CH.lv >= 8 }
+function dgOpen() { return CH && CH.qd.q11 && CH.lv >= 8 }
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
@@ -36345,10 +36293,8 @@ function buildMenu() {
       '<div id="idet"><div class="tx">' + (S ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + S.n + '</b>　<span class="dim">' + NPC[CH.fac].find(n => n.id === S.npc).n + '</span><br>' + (CH.fac === 'seal' ? S.s : S.t) + rewardHtml(S) : '<span class="dim">已完成 ' + dn + ' / ' + QUEST.length + ' 个任务</span>') + '</div></div>';
   } else {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
-      ((!G||G.kind==='field'||G.kind==='dungeon')?'<button class="btn" id="khBasic">基础技自动 · '+(SAVE.set.khBasic===0?'关':'开')+'</button>':'') +
-      (G&&!G.raid?'<button class="btn" id="khAuto">本场全自动 · '+(G.auto?'开':'关')+'</button>':'') +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6">存档在这台设备的浏览器里，自动存。清浏览器数据会丢档。<br>野外和副本开战后，只自动施放技能栏里的「' + SK[CLS[CH.cls].sk[0]].n + '」。走位与其他技能由你操作。<br>点队伍下方的按钮或按 G 切换。十人团本不支持全自动，其他场景可按 R 单独开启。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
+      '<div class="dim" style="line-height:1.6">存档在这台设备的浏览器里，自动存。清浏览器数据会丢档。<br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -36364,7 +36310,6 @@ function buildMenu() {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
   on('#tadd', () => { if (canSetSkills() && khPathRoleOK('add', TAL_SEL) && talAdd(CH, TAL_SEL)) { khChime('talent'); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
   on('#treset', () => { if (canSetSkills() && khPathRoleOK('reset') && talReset(CH)) { sfx('coin'); saveGame(); if (G) syncHero(); buildMenu() } });
-  on('#khBasic',()=>{khToggleBasic();buildMenu()});on('#khAuto',()=>{toggleAuto();buildMenu()});
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { FX.low = !FX.low; SAVE.set.low = FX.low ? 1 : 0; resize(); buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
@@ -36386,7 +36331,7 @@ function showTut(kind, done) {
     ['arm','窃星伪王','让王冠反噬','王冠会偷走你的天赋强化。留意头顶的刻印，把王冠引进晨光。你刚打出的强化越强，反噬也越强。'],
     ['skull','断桥决战','四钟与龙心','先照破龙鳞，再分队处理左右龙翼。最后 45 秒点亮四座钟楼，接着只有 15 秒击破龙心。提前留好爆发。团灭后可从本区复活。']
   ] : kind === 'raid' ? [
-    ['five','十人团本','主动开怪与走位','手动开怪，默认自动释放「'+SK[C.sk[0]].n+'」。自己走位、打断和施放其余技能。队伍下方可切换基础技、展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
+    ['five','十人团本','主动开怪与走位','手动开怪，默认自动释放「'+SK[C.sk[0]].n+'」。自己走位、打断和施放其余技能。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
     ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与专精。固定队可以保存，下次换人不用重新排全队。'],
     ['dice','掷点','需求优先于贪婪','逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
@@ -36398,14 +36343,14 @@ function showTut(kind, done) {
     C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
     ['dice', '掷点', '点大的拿装备', '逐件选择需求、贪婪或放弃。需求优先，同档取最高点，平点加掷。'],
     ['skull', '团灭', '从这一关重来', '全倒了可以从这一关重来，不用从头打。'],
-    ['auto','基础自动','其他技能自己放','开战后，自动对射程内的目标释放「'+SK[C.sk[0]].n+'」。走位与其他技能由你控制。队伍下方可切换，设置里可单独开启本场全自动。职业增益在药水左边，点血条上方状态看详情。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动仅本场有效，推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。'],
     ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。键盘 1 到 7 放技能，8 放职业增益。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
-    ['auto','基础自动','其他技能自己放','开战后，自动对射程内的目标释放「'+SK[C.sk[0]].n+'」。走位与其他技能由你控制。队伍下方可切换，设置里可单独开启本场全自动。职业增益在药水左边，点血条上方状态看详情。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动仅本场有效，推摇杆可暂时接手。'],
   ];
   popup(kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, '2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
@@ -36462,7 +36407,7 @@ function showIdle(r, done) {
 /* —— 选副本（主城的副本热点点开）：一个副本一张牌——最后那个首领的大画像、其余首领的小像、建议等级；没到等级的灰掉 —— */
 function dgWhy(id) {      // 能进返回空串，不能进返回一句原因
   const D = DUNGEON[id]; if (CH.lv < D.min) return D.min + ' 级开放';
-  if (id === 'ruins' && !(CH.qd.q11 || CH.test)) return '还没找到入口';
+  if (id==='ruins' && !CH.qd.q11) return '先完成「遗迹的门」';
   { const w7 = raidNeedWhy(id); if (w7) return w7 }      /* 第二个团本：要打倒过幽都狱最后一个首领，或者平均装等够（45_mech7.js） */
   if (D.raid && raidFrom(CH, id) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
   return '';
@@ -36488,7 +36433,7 @@ function raidResultRows(G) {
 function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退':'团灭', ((G.night?.reason||G.night?.failure) && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(G.night.reason||G.night.failure)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: () => { retryStage(G); G.ev.length = 0; afterStage(); PAUSED = false; ACC = 0; uiShow('') } }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
 
 
-/* ================= 主城排版（帮手丁三）：两套排法，CITY_LAY = 'a' | 'b'，开关在 __dbg.lay('a' | 'b')、网址 ?lay=b，记在 localStorage 的 kh_city_lay =================
+/* ================= 主城排版（帮手丁三）：两套排法，CITY_LAY = 'a' | 'b' =================
    两套都一样的：
    - 大屏不放大：主城这一页单独换算（cityView）。手机照旧；iPad 横屏这种「界面整体放得很大」的屏，主城按宽 866 的设计来排，
      多出来的高度给场景（天和地面），人、热点牌、按钮都不跟着放大。主城的画（32_city.js）一笔没改，只是画布按这个大小画。
@@ -36498,7 +36443,7 @@ function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退'
    - 走动的人只在自己右边那片空地走；头上的名字不叠：前面的人先占位，跟别人的名字、自己、热点牌、顶栏底栏撞了就只留名字（不写公会），还撞就不写。
    A：热点牌一样大，出城、副本、战场、竞技场排成右边一列；商人牌挂在左边摊子上方。
    B：热点牌做成朱漆小匾，挂在场景里对应的东西上方（城门、天边的遗迹、摊子、兵器架、战鼓……），下面一个小尖指着它。 */
-let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着，只能用 __dbg.lay('b') 临时看 */
+let CITY_LAY = 'a';      /* 玩家挑定 A（右边一列）；B 的代码留着 */
 const CITY_L = { z: 1, w: 866, h: 400, hero: null, folk: null, block: [], blockT: -9 };
 /* 主城这一页的换算：z = 主城相对全局界面的缩放（手机 1），w × h = 主城的设计尺寸 */
 function cityView() {
@@ -36650,7 +36595,7 @@ function cityRides(){
   }
 }
 function cityLay() {
-  const sc = $('#s-city'); if (!sc || !CH) return; cityCss(); cityRides(); if (window.__dbg && !window.__dbg.lay) window.__dbg.lay = setCityLay;      /* 调试口在 70_main.js 里才建 */
+  const sc = $('#s-city'); if (!sc || !CH) return; cityCss(); cityRides();
   const V = cityView(), W = V.w, H = V.h, z = V.z, fac = CH.fac, lay = CITY_LAY === 'b' ? 'b' : 'a';
   sc.classList.add('lay'); sc.classList.toggle('lay-a', lay === 'a'); sc.classList.toggle('lay-b', lay === 'b');
   sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.transform = z < 1 ? 'scale(' + z + ')' : '';
@@ -37236,7 +37181,7 @@ function sceneArena(fac) {
 function enterArena() {
   sndInit(); resetPlay(); const F = ARENA_UI.foe || arenaNewFoe();
   G = newArena(arenaStats(CH), F.ps, Date.now() & 0xfffffff, { lvl: F.tier }); G.bar = CH.bar; G.ev.length = 0; const O = G.arena.b;
-  LOOK.duel = heroLook(O); ARENA_UI.pt = null; sceneArena(CH.fac); CAM.x = 0; CAM.y = 0; hudMeta(); HUD.joyTip = 0; setAuto(false); uiShow('');
+  LOOK.duel = heroLook(O); ARENA_UI.pt = null; sceneArena(CH.fac); CAM.x = 0; CAM.y = 0; hudMeta(); HUD.joyTip = 0; hudLayout(); khBeginControls(); uiShow('');
   banner(O.name + ' · ' + RACE[O.race].n + clsN(O.cls, O.fac), '#f0c890', 2.6);
 }
 /* 升级、换装、改天赋以后（开过面板回来）：场上的人换成新面板，还是竞技场的算法 */
@@ -37314,8 +37259,6 @@ function drawArenaHud(c, G, t) {
   // 右上角菜单键底下：写明这个键在这里是「认输」
   txt(c, '认输', HUD.menu.x, HUD.menu.y + 30, '9.5px ' + FONT, 'rgba(216,160,144,.9)', 'center', 2.4);
 }
-/* 调试口：__dbg.arena({cls:'mage',tree:0,tier:2}) 直接开一场；__dbg.arenaRec() 看战绩 */
-window.addEventListener('load', () => { if (!window.__dbg) return; __dbg.arena = opt => { ARENA_UI.foe = arenaFoe(CH, Math.random, opt || {}); enterArena(); const o = ARENA_UI.foe; return o.ch.cls + ' 系' + o.tree + ' 档' + o.tier }; __dbg.arenaOpen = () => openArena(); __dbg.arenaRec = () => JSON.stringify(arenaRec(CH)) });
 
 /* ================= 战场的画面和页面：主城的入口、进场前的地图页、裂星原的场景、战斗里多出来的记号、地图、结算 =================
    内核那一半在 23_bg.js。这里的东西都挂在几个小入口上（别的文件里各加一行）：
@@ -37557,7 +37500,7 @@ function enterBg() {
   G = newBg(T.a, T.b, Date.now() & 0xfffffff, {}); G.bar = CH.bar; khMountSync(G,CH); G.ev.length = 0;
   for (const u of G.units) if (u !== G.player) u.gear = Object.assign({}, u.gear, { eq: WEAR.botEq(u.cls, u.lv, u.nm, 1) });      // 电脑身上那一身按名字配（自己人的 name 是空的，不先配好的话同职业的会穿成一个样）
   for (const u of G.bg.sides[1]) LOOK['bg' + u.id] = heroLook(u);      // 对面的人按队伍 1 画：长相按它那一身装备
-  BGUI.feed = []; BGUI.cells = []; BGUI.pt = null; BGUI.lab = {}; BGUI.list = null; sceneBg(); CAM.x = G.player.x; CAM.y = G.player.y - 40; hudMeta(); HUD.joyTip = 1; setAuto(false); uiShow('');
+  BGUI.feed = []; BGUI.cells = []; BGUI.pt = null; BGUI.lab = {}; BGUI.list = null; sceneBg(); CAM.x = G.player.x; CAM.y = G.player.y - 40; hudMeta(); HUD.joyTip = 1; hudLayout(); khBeginControls(); uiShow('');
   banner('裂星原 · 先到 ' + BG.win + ' 分的赢', '#f0c890', 3);
 }
 function bgSync() { bgRefresh(G, bgStats(CH)) }
@@ -37697,8 +37640,6 @@ function drawBgMap(c, G, m, big, t) {
   if (P.alive) { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(big ? 1.5 : 1, big ? 1.5 : 1); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 11, '600 11px ' + FONT, '#fff', 'center', 2.6) }
   if (big) { txt(c, '裂星原', m.x + 12, m.y + 22, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, Math.floor(S.sc[0]) + ' : ' + Math.floor(S.sc[1]), m.x + m.w / 2, m.y + 22, '700 15px ' + FONTN, '#f4ead4', 'center', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
 }
-/* 调试口：__dbg.bg() 直接开一局；__dbg.bgOpen() 打开进场前的页面；__dbg.bgRec() 看战绩；__dbg.bgWin(0 或 1) 让一边马上满分 */
-window.addEventListener('load', () => { if (!window.__dbg) return; __dbg.bg = () => { enterBg(); return G.bg.sides.map(L => L.map(u => u.cls[0] + (u.role === 'heal' ? '治' : u.role === 'tank' ? '坦' : '')).join('')).join(' : ') }; __dbg.bgOpen = () => openBg(); __dbg.bgRec = () => JSON.stringify(bgRec(CH)); __dbg.bgWin = s => { G.bg.sc[s || 0] = BG.win - .5 } });
 
 /* ================= 活人感（二）：聊天、公会、主城里走动的人——页面（帮手「癸」，2026-12-15） =================
    数据和模拟在 26_social.js。这里只管画和点：
@@ -38169,18 +38110,6 @@ function socBanner(c, x, y, u, t, g) {
   if (lv >= 5) { c.strokeStyle = '#e8b85a'; c.lineWidth = 1.4; for (const xx of [L + 3 * u, R - 3 * u]) { c.beginPath(); c.moveTo(xx + sw * 1.4, bot - 2 * u); c.lineTo(xx + sw * 1.6, bot + 9 * u); c.stroke(); c.fillStyle = '#e8b85a'; c.beginPath(); c.arc(xx + sw * 1.6, bot + 10 * u, 2 * u, 0, TAU); c.fill() } }
   txt(c, g.n, x + w / 2, y - h - 10 * u, '600 ' + Math.round(10 * u + 1) + 'px ' + FONTS, '#f0e4c4', 'center', 2.4);
 }
-/* ================= 调试口：__soc.days(3) 往后拨三天；fast(10) 快进十分钟的聊天；guild('名字')；card(序号) ================= */
-if (typeof window !== 'undefined') window.__soc = {
-  get W() { return SAVE.soc }, get SOC() { return SOC }, get U() { return SOCU },
-  days(n) { SOC.shift += n * 864e5; SOCU.warm = {}; socEnsure(); socTick(); if (SCREEN === 'city') buildCity(); else if (SCREEN === 'soc') buildSoc(); return socDayN(socNow()) },
-  hours(n) { SOC.shift += n * 3600e3; socTick(); return new Date(socNow()).toString() },
-  at(h) { const d = socDayN(socNow()); SOC.shift += socT(d, h) - socNow(); SOCU.warm = {}; socEnsure(); socTick(); SOCU.folk = null; return new Date(socNow()).toString() },
-  fast(min) { const end = socNow() + min * 60e3; while (socNow() < end) { SOC.shift += 1000; socTick() } if (SCREEN === 'soc') buildSoc(); return SAVE.soc.log[CH.fac].length },
-  guild(n, e, c) { if (!CH.guild) guildNew(CH, n || '扶摇会', e || 0, c || 0); socSaveQuiet(); return CH.guild },
-  acceptAll() { const g = CH.guild; if (!g || !g.app) return 0; const ids = g.app.list.map(a => a.i); for (const i of ids) guildAccept(CH, i); return ids.length },
-  open(tab) { openSoc(tab) }, card(i) { socCard(i) }, say(x, chn) { socSend(chn || 'w', x) },
-  online() { return socOnlineList(SAVE.soc, CH.fac, socNow()).length },
-};
 
 /* ================= 队友：固定队、踢人、招人、失误统计页、头顶冒的话（帮手「子」，2026-12-15） =================
    内核那一半在 21_skill.js（水平、犯错、失误统计、换人）。这里是角色那一层和界面：
@@ -39476,13 +39405,12 @@ const MEET = (() => {
     if(j<0){q.hint='没有空余的'+ROLE_N[role(alt)]+'位，先移出一名队员';return}
     q.B[q.slot]=null;q.B[j]=alt;changed(q);selectRow(q,j);
   }
-  function run(q,auto,loan) {
+  function run(q,auto) {
     if(G||locked(q.id)||(!auto&&!enough(q.S,q.B)))return;
-    if(loan===undefined&&khTrialOffer(q.id,b=>run(q,auto,b)))return;
     save(q,!auto);
     launch=auto?{who:CH,id:q.id,auto:true}:{who:CH,id:q.id,ix:q.ix,B:q.B};
     close(q);uiShow('');
-    try{enterDungeon(q.id,loan)}finally{launch=null}
+    try{enterDungeon(q.id)}finally{launch=null}
   }
   function close(q) {
     session=null;q.el.onclick=null;q.el.replaceChildren();q.faces.clear();
@@ -41932,7 +41860,7 @@ function khFitStats(st){
   const pct=x=>+(100*(+x||0)).toFixed(2)+'%';
   const s=st.sec||{};
   const cell=(label,value,accent='')=>'<div class="khFStat"><span>'+label+'</span><b class="'+accent+'">'+value+'</b></div>';
-  let h=(khTrialActive(G,CH)?'<div class="gold">王庭试装中 · 战斗装等 51。以下为本人装备，换装将结束试装。</div>':'')+'<header class="khFBar"><b>'+ROLE_N[st.role]+'</b><span>装等 <strong class="gold">'+st.il+'</strong></span><button class="khSetLink" data-khf="stats">详细属性 ›</button></header>';
+  let h='<header class="khFBar"><b>'+ROLE_N[st.role]+'</b><span>装等 <strong class="gold">'+st.il+'</strong></span><button class="khSetLink" data-khf="stats">详细属性 ›</button></header>';
   h+='<div class="khFStats">'+cell('生命',num(st.hpMax))+cell('耐力',num(st.sta))+cell(s.primaryName||'强度',s.primary!=null?num(s.primary):st.power+'%')+cell('物理减伤',pct(st.armor));
   const sig=KH_GREEN_N;
   for(const k of ['crit','haste','mastery','vers','dodge','parry','block','leech','mana','pen']){
@@ -43439,34 +43367,6 @@ function khAutoCatch(resume){
   requestAnimationFrame(step);return true;
 }
 
-// URL 指定的演练另起一个仅存于内存的世界。过去三晚的战果由同一排程和战斗模型现算。
-function khAutoDemo(){
-  if(!KH_AUTO_DEMO||SAVE.chars.length)return;
-  const today=socDayN(Date.now());
-  SOC.shift=socT(today-3,17)-Date.now();
-  const c=testCharAt('seal','human','mage',40);c.name='演练会长';addChar(c);
-  const W=socWorld(),g=guildNew(c,'远征团·演练',2,1);
-  const selected=[];
-  for(let k=0;k<6;k++)for(const cls of CLS_LIST){
-    const p=W.P.find(p=>p.f===c.fac&&p.c===cls&&!selected.includes(p));
-    if(!p)continue;
-    Object.assign(p,{a:1,ya:0,s:3,L:40,g:0,w:0,u:-1,act:.98,skill:.54+.055*(k%4)});
-    selected.push(p);
-    guildDo(g,{k:'join',i:p.i,t:socNow()},true);
-  }
-  if(g.mem[0])g.mem[0].office='captain';
-  if(g.mem[2])g.mem[2].office='vice';
-  g.auto.first=true;
-  SOC.shift=socT(today,20)-Date.now();
-  socDays(W,today);khLifeTick(W,socNow());
-  enterCity();openSoc('g');
-  SOCU.gv='auto';SOCU.ao={};buildSoc();
-  const link=document.createElement('button');
-  link.style.cssText='pointer-events:auto;position:absolute;top:1px;left:50%;transform:translateX(-50%);z-index:9000;background:#18120bf2;border:1px solid #886843;border-radius:8px;padding:2px 10px;color:#ffd785;font:12px var(--serif);white-space:nowrap';
-  link.textContent='公会演练 · 刷新重置　｜　回到 05 正式存档 ›';
-  link.onclick=()=>{const url=new URL(location.href);url.searchParams.delete('guildtrial');location.replace(url.href)};
-  $('#ui').appendChild(link);
-}
 
 // 公会日报。面板只展示已结算的记录，查看战报、切页和预览阵容不会重掷结果。
 const khAutoDesk=(()=>{
@@ -43787,10 +43687,10 @@ function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
   if (G.kind==='dungeon' && khMeterTap(p)) return;
-  if (G.kind==='dungeon' || G.kind==='field') {
+  {
     const b=HUD.basic;
     if (p.x>=b.x-2 && p.x<=b.x+b.w+2 && p.y>=b.y-2 && p.y<=b.y+b.h+2) {
-      if (G.auto) toggleAuto(); else khToggleBasic();
+      khCycleMode();
       return;
     }
   }
@@ -43831,40 +43731,54 @@ function onUp(e) {
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
 }
 function keyInput() { if (JOY.on || !G) return; const x = (KEYS.d || KEYS.arrowright ? 1 : 0) - (KEYS.a || KEYS.arrowleft ? 1 : 0), y = (KEYS.s || KEYS.arrowdown ? 1 : 0) - (KEYS.w || KEYS.arrowup ? 1 : 0), l = Math.hypot(x, y) || 1; G.input.mx = x / l; G.input.my = y / l }
-/* —— 自动战斗：一个开关。开着的时候电脑替你出手；摇杆一动就归你，手一松又接回去。野外只在开开关的地方附近打，不会满地图跑 —— */
+/* —— 战斗模式。开着的时候电脑替你出手；摇杆一动就归你，手一松又接回去。野外只在开开关的地方附近打，不会满地图跑 —— */
 const AUTO_R = 1100, AUTO_RMAX = 2000;      /* 自动战斗找怪的范围（以开自动的地方为中心）；附近一只能打的都没有时慢慢放大到 AUTO_RMAX */
 function autoAnchor() { const P = G.player; if (G.kind !== 'field') return; const O = G.autoOpt || (G.autoOpt = { r: AUTO_R, mobs: null, hold: false }); O.ax = P.x; O.ay = P.y; O.r = AUTO_R }
 /* 附近一只能打的怪都没有（被清光了、刚好没刷）：范围一档档放大，找到了就不再放大；重新定点（推摇杆、重开自动）时回到 AUTO_R */
 function autoWiden(G, P, O) { if (O.hold || P.combat || O.r >= AUTO_RMAX) return; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && !e.elite && e.lv <= P.lv + 2 && len2(e.x - O.ax, e.y - O.ay) <= O.r) return; O.r = Math.min(AUTO_RMAX, O.r + 300) }
+// 按钮、快捷键与入场共用一套状态。全自动只在本场有效，手动和基础自动可跨场记忆。
+const KH_MODES=['手动','基础自动','全自动'];
+function khMode(g){return g.auto && !g.raid?2:g.khBasic?1:0}
 function setAuto(on) {
   const next=!!on && !G.raid;
-  if(G.auto!==next && G.player.cls==='mage')khResetPaths(G);
-  G.auto=next; G.player.pick = 0; if (G.auto) { autoAnchor(); G.autoOpt && (G.autoOpt.stay = false) } }      /* 在营地里按开自动＝要出去打 */
-// 基础技记住上次选择。全自动只对当前场景有效，旧存档里的挂机设置不再接管下次入场。
-function khBeginControls() {
-  G.khBasic = SAVE.set.khBasic !== 0;
-  setAuto(false);
-}
-function khToggleBasic(){
-  if(G && G.kind!=='field' && G.kind!=='dungeon') return;
-  const on=SAVE.set.khBasic===0;
-  SAVE.set.khBasic=on?1:0;
-  if (G) {
-    setAuto(false); G.khBasic=on; G.input.hold.fill(0); G.player.chase=null;
-    if (!on && G.player.cast?.khBasic) cancelCast(G,G.player);
-    const id=CLS[G.player.cls].sk[0];
-    toast(!on?'基础技能已改为手动':!G.player.sk.includes(id)?'请先把「'+SK[id].n+'」放进技能栏':'交战后自动释放「'+SK[id].n+'」，走位和其他技能由你控制','auto');
+  if(G.auto!==next && (G.khPathState||G.khProc))khResetPaths(G);
+  G.auto=next;
+  G.manual=!next || Math.abs(G.input.mx)>.05 || Math.abs(G.input.my)>.05;
+  G.player.pick=0;
+  if(next){
+    G.khBasic=false;
+    autoAnchor();
+    if(G.autoOpt){G.autoOpt.hold=false;G.autoOpt.stay=false}
   }
-  sfx('click'); saveGame();
 }
-function toggleAuto() {
-  if (G.raid) return;
-  setAuto(!G.auto);
-  G.input.hold.fill(0); G.player.chase=null;
-  if (!G.auto) { G.player.mx=0;G.player.my=0 }
-  sfx('click');
-  toast(G.auto?'本场全自动已开启，动摇杆可暂时接手':(G.khBasic?'已关闭全自动，仅基础技自动释放':'已关闭全自动'),'auto');
-  FX.hint.auto=0;
+function khBeginControls(){
+  AUTO_GO=0;
+  setAuto(false);
+  G.khBasic=SAVE.set.khBasic!==0;
+}
+function khSetMode(mode){
+  if(!G || G.state!=='play' || !Number.isInteger(mode) || mode<0 || mode>(G.raid?1:2))return;
+  const p=G.player,I=G.input;
+  if(p.cast?.khBasic || (G.auto && p.cast?.khAuto))cancelCast(G,p);
+  // 停止旧模式的走位、排队与自动前进，保留实际冷却、当前目标和正在操作的摇杆。
+  AUTO_GO=0;
+  p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
+  I.hold.fill(0);I.press.length=0;I.pot=0;
+  setAuto(mode===2);
+  G.khBasic=mode===1;
+  const id=CLS[p.cls].sk[0];
+  const hint=mode===0?'手动 · 技能和走位由你控制':
+    mode===1?(p.sk.includes(id)?'基础自动 · 交战后自动施放「'+SK[id].n+'」':'请先把「'+SK[id].n+'」放上技能栏'):
+    '全自动 · 推动摇杆可暂时接手';
+  toast(hint);sfx('click',.65);
+  // 全自动不写入存档，下一场回到基础自动。
+  if(SAVE.set.khBasic!==Number(mode!==0)){
+    SAVE.set.khBasic=Number(mode!==0);
+    saveGame();
+  }
+}
+function khCycleMode(){
+  if(G)khSetMode((khMode(G)+1)%(G.raid?2:3));
 }
 /* —— 场景 —— */
 function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; JOY.on = false; PT.clear(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
@@ -43872,12 +43786,12 @@ function toTitle() { G = null; CH = null; SAVE.cur = -1; buildTitle(); uiShow('t
 function enterCity() {
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
-  G = null; resetPlay(); const r = idleCalc(CH, Date.now()); khMountVisit(CH); saveGame(); buildCity();
+  G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   const back = () => { buildCity(); uiShow('city') };
   const ready = () => r ? showIdle(r,back) : back();
   if (CH.khLoot?.length) khRunLoot(ready); else if (r) showIdle(r,back); else uiShow('city');
 }
-function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else if (G.kind === 'bg') bgSync(); else refreshHero(G, khTrialRefresh(G,CH)); G.bar = CH.bar; khMountSync(G,CH); HUD.dotMenu = hasDot(); hudMeta() }
+function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else if (G.kind === 'bg') bgSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; khMountSync(G,CH); HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {
   HUD.xp = CH.lv >= LV_CAP ? null : { fr: CH.xp / xpNeed(CH.lv) }; HUD.dotMenu = hasDot(); if (!G || G.kind !== 'field') return;
   const here = Q => qZone(Q) === ZONE.id;      // 指引只管这张图上的任务
@@ -43896,8 +43810,11 @@ function enterField(at, zid) {      // zid：去哪张图；不写就去上次�
 function afterStage() { if (G.big) return raidAfterStage();      /* 团本大地图（36_raidmap.js） */
   HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg;      // 伤害统计：记下进这一关之前打了多少
   if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stage.th !== undefined ? G.stage.th : G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
-function enterDungeon(id,loan=false) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
-  sndInit(); resetPlay(); G = newDungeon(khTrialStats(CH,id,loan), DUNGEON[id] ? id : 'ruins', Date.now() & 0xfffffff, { from: raidFrom(CH, id), done: DUNGEON[id] && DUNGEON[id].raid ? raidWeek(CH).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+function enterDungeon(id='ruins') {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
+  if(!CH || !Object.hasOwn(DUNGEON,id))return;
+  const why=dgWhy(id);
+  if(why){toast(why);return}
+  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { from: raidFrom(CH, id), done: DUNGEON[id] && DUNGEON[id].raid ? raidWeek(CH).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt=socNow();
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   const guide=id==='night'?'night':G.big?'raid':'dg';
@@ -43949,7 +43866,11 @@ function slowTick() {
     const gd = ZONE.gate ? len2(P.x - ZONE.gate[0], P.y - ZONE.gate[1]) : 1e9;
     fieldSpots(P);      // 「探路」任务：走到地方就算（75_zone2.js）
     fieldGate(P);      /* 别的图的副本门：青岚泽的古祭坛 → 凶水泽，幽都山的幽都之门（75_zone2.js） */
-    if (gd < 170 && (ZONE.dg || 'ruins') === 'ruins') { const b = qBump(CH, 'q11'); if (b) { feed('找到了遗迹的门　回去告诉队长', '#7fe08a'); sfx('quest'); hudMeta() } if (!HUD.ctxOn) HUD.ctxOn = CH.lv >= 8 ? { s: '进入 星陨遗迹' + (CH.lv < 10 ? '（建议 10 级）' : ''), fn: () => { saveGame(); enterDungeon() } } : { s: '星陨遗迹 · 8 级才能进', fn: () => toast('这是五人副本，8 级才能进，建议 10 级') } }
+    if (gd < 170 && (ZONE.dg || 'ruins') === 'ruins') { const b = qBump(CH, 'q11'); if (b) { feed('找到了遗迹的门　回去告诉队长', '#7fe08a'); sfx('quest'); hudMeta() } if (!HUD.ctxOn) {
+      const why=dgWhy('ruins');
+      HUD.ctxOn=why?{s:'星陨遗迹 · '+why,fn:()=>toast(why)}:
+        {s:'进入 星陨遗迹'+(CH.lv<10?'（建议 10 级）':''),fn:()=>{saveGame();enterDungeon()}};
+    } }
     if (G.relics) for (const q of G.relics) if (!q.got && len2(P.x - q.x, P.y - q.y) < 36) { q.got = true; CH.q[q.qid].got.push(q.i); const b = qBump(CH, q.qid); sfx('loot'); burst(q.x, q.y, 10, 12, 'gold', 90, 5, .6, 80); if (b) feed(QBY[q.qid].obj.item + ' ' + b.n + ' / ' + b.need + (b.done ? '　做完了，回去交' : ''), b.done ? '#7fe08a' : '#f0e2b8'); hudMeta(); break }
   } else if (G.cleared && G.state === 'play' && !PEND) {
     // 开着自动：打完一关等 3 秒自己往下走；这 3 秒里动一下摇杆就不走了，等你点
@@ -43994,12 +43915,12 @@ function boot() {
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', e => { if (JOY.on && e.pointerId === JOY.id) onUp(e) });
-  window.addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) toggleAuto(); if (k==='g' && live()) khToggleBasic(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
+  window.addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
-  $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate(40) };
+  $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
-  $('#cok').onclick = () => { sndInit(); const nm = ($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = NEW.tlv ? testCharAt(NEW.fac, NEW.race, NEW.cls, NEW.tlv) : newChar(NEW.fac, NEW.race, NEW.cls, nm); if (NEW.tlv) ch.name = nm; if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
+  $('#cok').onclick = () => { sndInit(); const nm = ($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, NEW.race, NEW.cls, nm); if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
   $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };      // 能去的图不止一张就先选（75_zone2.js）
   $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };
@@ -44014,18 +43935,8 @@ function boot() {
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);
   document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('pointerdown', () => sndInit(), { once: true });
   csInit();
-  if(KH_AUTO_DEMO)khAutoDemo();
   $('#load').remove(); LAST = performance.now(); requestAnimationFrame(frame);
 }
-/* 调试口：__dbg.mk('mage','elf','star',1) 建一个角色（最后一个参数 1 = 10 级试玩）并进主城；field() 出城（照旧去陨星荒原）；zone('marsh') 去青岚泽；mkLv('mage','human','seal',15) 建一个 15 级的试玩角色；dg() 进副本；auto(1) 让电脑替你打；ff(60) 快进 60 秒 */
-window.__dbg = {
-  get G() { return G }, get CH() { return CH }, get S() { return { SCREEN, PAUSED, LW, LH, ROT, low: FX.low, kind: G ? G.kind : '', ctx: HUD.ctxOn ? HUD.ctxOn.s : '' } },
-  mk(cls, race, fac, test) { for (const k of ['field', 'dg']) try { localStorage.setItem('kh_party05_tut_' + k, '1') } catch (e) { } const ch = test ? testChar(fac || 'seal', race || 'human', cls || 'mage') : newChar(fac || 'seal', race || 'human', cls || 'mage', '测试'); SAVE.chars = SAVE.chars.filter(c => c.name !== ch.name); addChar(ch); enterCity(); return ch.name },
-  field(x, y, zid) { enterField(x === undefined || x === null ? null : [x, y], zid || 'wastes') }, zone(id) { enterField(null, id) }, dg(id) { enterDungeon(id) }, city() { enterCity() }, auto(on) { setAuto(on); if (on && G.kind === 'field') G.autoOpt.r = 1e6 }, pause(on) { PAUSED = !!on }, low(on) { FX.low = !!on; resize() },
-  ff(sec) { const n = Math.round(sec / TICK); for (let i = 0; i < n && G && G.state !== 'done' && G.state !== 'wipe'; i++) { tickG(G); metaEvents(); G.ev.length = 0; if (G.kind === 'dungeon' && G.cleared && G.state === 'play') { if (PEND) PEND = null; nextStage(G); G.ev.length = 0; afterStage() } } PEND = null; return G ? G.state + ' t=' + G.t.toFixed(0) + (G.kind === 'dungeon' ? ' 关' + (G.stageI + 1) : '') + ' ' + G.party.map(u => u.cls[0] + Math.round(u.hp / u.hpMax * 100)).join(' ') + ' lv' + CH.lv : '' },
-  raid(lv) { CH.lv = lv || 40; CH.xp = 0; enterDungeon('youdu') },      /* 进团本（试玩角色先把等级拨到 40） */
-  tp(x, y) { const P = G.player; P.x = P.px = x; P.y = P.py = y; CAM.x = x; CAM.y = y }, lv(n) { CH.lv = n; CH.xp = 0; syncHero() }, give(id) { addItem2(CH, id) }, stage(i) { G.stageI = i - 1; nextStage(G); G.ev.length = 0; afterStage() },
-};
 if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
 
 /* ================= 第二张野外地图「青岚泽」的画面，和出城选图 =================
@@ -44269,27 +44180,6 @@ function showZonePick() {
   for (const b of $$('#pbody .zc')) b.onclick = () => { sfx('click'); saveGame(); enterField(null, b.dataset.z) };
 }
 
-/* —— 调试口：zone('marsh') 直接去某张图；mkLv('mage','human','seal',15) 建一个指定等级的试玩角色（一身这个等级的绿装、之前的任务算做完） —— */
-/* 试玩角色（建角色页选的 10 / 20 / 30 级，调试口 mkLv 也用它）：
-   · 一身这个等级的绿装；饰品是做完的任务里给的最好的那件
-   · 选几级，就把「整张图都在这一级以下」的那几张图上的任务算做完（10 级只算荒原；20 级算荒原和青岚泽；30 级再加幽都山）；打副本首领的任务不算。
-     调试口建 13、25 级这种的，所在那张图上任务等级低于它的也算做完
-   · 等级上限、地图张数都不写死：以后开到 40 级、第四张图，这里不用改 */
-const TEST_LV = [10, 20, 30, 40];      // 建角色页的试玩牌子（大于 LV_CAP 的不出）
-const testLvs = () => TEST_LV.filter(l => l <= LV_CAP);
-function testCharAt(fac, race, cls, lv) {
-  const ch = testChar(fac, race, cls); ch.lv = clamp(lv || 10, 1, LV_CAP); ch.name = '试玩' + ch.lv;
-  ch.qd = {}; for (const Q of QUEST) { const Z = ZONES[qZone(Q)]; if (Z && (Z.lv[1] <= ch.lv || Q.lv < ch.lv) && Q.obj.k !== 'boss') ch.qd[Q.id] = 1 }
-  let trk = 'g_trk_1'; for (const Q of QUEST) { const t = Q.rew.trk; if (ch.qd[Q.id] && t && ITEM[t] && ITEM[t].il > ITEM[trk].il) trk = t }
-  for (const s of SLOTS) ch.eq[s] = s === 'trinket' ? trk : greenFor(cls, s, tierOf(ch.lv));
-  ch.gold = Math.max(ch.gold, 20 * ch.lv); ch.qfix = 1; return ch;
-}
-/* 建角色页预览用：试玩那一级身上穿的（部位 → 装备 id） */
-function testEq(cls, lv) { const eq = {}; for (const s of SLOTS) eq[s] = greenFor(cls, s, tierOf(lv)); return eq }
-if (typeof window !== 'undefined' && window.__dbg) {
-  window.__dbg.mkLv = (cls, race, fac, lv) => { for (const k of ['field', 'dg']) try { localStorage.setItem('kh_party05_tut_' + k, '1') } catch (e) { } const ch = testCharAt(fac || 'seal', race || 'human', cls || 'mage', lv); SAVE.chars = SAVE.chars.filter(c => c.name !== ch.name); addChar(ch); enterCity(); return ch.name };
-  window.__dbg.pick = () => leaveCity();
-}
 
 /* ================= 第三张野外地图「幽都山」的画面 =================
    数据在 14_zone3.js。画法跟 31_scene.js、75_zone2.js 一个路子：先勾深色的边，再平涂，亮面在左、暗面在右，点一点金和朱红。
@@ -44488,13 +44378,6 @@ function sceneYoudu(fac) {
 }
 SCENE_FN.youshan = sceneYoudu; TINT_FN.youshan = Z => bakeTintYoudu(Z); ZONE_BG.youshan = '#5e6874';
 
-/* —— 建角色页的试玩牌子：TEST_LV 里不超过等级上限的几档（现在 10 / 20 / 30，开到 40 级自己多出一个）。
-   每个牌子是那一级的胸甲图标加数字，看图不看字；选中描金边，右边的人换上那一级的一身绿装；再点一下取消（就是从 1 级开始的新角色） —— */
-function buildTestLv() {
-  const el = $('#ctlv'); if (!el) return; const C = CLS[NEW.cls];
-  el.innerHTML = '<i>试玩</i>' + testLvs().map(l => '<button class="' + (NEW.tlv === l ? 'on' : '') + '" data-lv="' + l + '">' + cvs('data-it="' + greenFor(NEW.cls, 'chest', tierOf(l)) + '"', 22) + l + '</button>').join('');
-  for (const b of $$('#ctlv button')) b.onclick = () => { sfx('click'); const l = +b.dataset.lv; NEW.tlv = NEW.tlv === l ? 0 : l; buildCreate() };
-}
 
 /* ================= 第四张野外地图「涿鹿之野」的画面 =================
    数据在 14_zone4.js。画法跟前几张图一样：先勾深色的边，再平涂，亮面在左、暗面在右，点一点金和朱红。
@@ -44740,6 +44623,7 @@ function bakeBonesZ(sd, BS) {
 }
 SCENE_FN.zhuolu = sceneZhuolu; TINT_FN.zhuolu = Z => bakeTintZhuolu(Z); ZONE_BG.zhuolu = '#3f2d24';
 
+/* party05-end */ })();
 </script>
 </body>
 </html>
