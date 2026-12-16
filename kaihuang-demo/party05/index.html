@@ -9513,7 +9513,55 @@ function idleCalc(ch, now) {
   ch.last = now; return out;
 }
 /* —— 存档 —— */
-function saveGame() { try { if (CH) CH.last = Date.now(); SAVE.t = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); return true } catch (e) { return false } }
+// 保持原 05 存档键。防止同时打开两个页面时，较旧页面在切后台或关页时写回过期名单。
+// 保护副本仅覆盖同一设备同一站点，供已打开的旧版页面误写主键时恢复。无配额时仍可用普通存档。
+const KH_GUARD_KEY=SAVE_KEY+'_guard23';
+let khDiskRaw=null,khLostFocus=false;
+function khReadDisk(){
+  const raw=localStorage.getItem(SAVE_KEY)||null,copy=localStorage.getItem(KH_GUARD_KEY)||null;
+  if(!copy||raw===copy)return raw;
+  const parse=s=>{try{const v=JSON.parse(s);return v?.v===1&&Array.isArray(v.chars)?v:null}catch(e){return null}};
+  const a=parse(raw),b=parse(copy);
+  // 只在主档缺失、损坏或落后时使用副本。同修订号保留主档，兼容原有的导入和技能栏迁移。
+  return b?.khRev>0&&b.khRev>(a?.khRev||0)?copy:raw;
+}
+function khOtherSave(){
+  if(!khLostFocus)try{khLostFocus=khReadDisk()!==khDiskRaw}catch(e){}
+  if(!khLostFocus)return false;
+  if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.body&&!document.hidden&&!document.getElementById('kh-tab-conflict')){
+    PAUSED=true;
+    const cover=document.createElement('div');
+    cover.id='kh-tab-conflict';
+    cover.style.cssText='position:fixed;inset:0;display:grid;place-items:center;z-index:9999;background:#0a0806cf;pointer-events:auto';
+    cover.innerHTML='<div style="background:#221d17;border:1px solid #856c43;padding:22px;max-width:min(84vw,380px);text-align:center;color:#ede0c1"><b>另一个页面已保存新进度</b><p style="line-height:1.6;font-size:14px">这个页面已暂停写入。你可以回到另一个页面继续，或在这里读取最新存档。</p><button class="btn">读取最新存档</button></div>';
+    cover.querySelector('button').onclick=()=>location.reload();
+    document.body.appendChild(cover);
+  }
+  return true;
+}
+function khWriteDisk(){
+  if(khOtherSave())return false;
+  const rev=SAVE.khRev;
+  SAVE.khRev=(Number.isSafeInteger(rev)?rev:0)+1;
+  let raw;
+  try{
+    raw=JSON.stringify(SAVE);
+    localStorage.setItem(SAVE_KEY,raw);
+  }catch(e){
+    if(rev===undefined)delete SAVE.khRev;else SAVE.khRev=rev;
+    return false;
+  }
+  khDiskRaw=raw;
+  try{localStorage.setItem(KH_GUARD_KEY,raw)}catch(e){}
+  return true;
+}
+function saveGame(){
+  const last=CH?.last,t=SAVE.t;
+  if(CH)CH.last=Date.now();SAVE.t=Date.now();
+  if(khWriteDisk())return true;
+  if(CH)CH.last=last;SAVE.t=t;return false;
+}
+
 // 旧首杀名单记录的是当时的中文职业名。旧申请和 AI 聊天也有少数模板保存了填好的文字。
 // 只迁移职业栏和这些模板里的职业词。昵称、公会名、玩家发言和系统公告原样保留。
 function khFixClassLabels(save) {
@@ -9539,7 +9587,8 @@ function khFixClassLabels(save) {
 function loadGame() {
   let previous=false,legacy=null;
   try {
-    const raw=localStorage.getItem(SAVE_KEY),s=JSON.parse(raw||'null');
+    const raw=khReadDisk(),s=JSON.parse(raw||'null');
+    khDiskRaw=raw;khLostFocus=false;
     if(s&&s.v===1&&Array.isArray(s.chars)){
       SAVE=s; if(!SAVE.set)SAVE.set={snd:1,low:0};
       previous=!s.khWardrobe;
@@ -37962,7 +38011,7 @@ function socCard(i) {
   paintIcons(e); paintEmbs(e); paintSocIcons(e); e.classList.add('on'); khGuildCard(e,p,lv); khInviteCard(e,p); socMention(e,p); khLifeCardWire(e,p);
 }
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
-function socSaveQuiet() { try { if (typeof SAVE_KEY !== 'undefined') localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)) } catch (e) { } }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，离线挂机就没了）
+function socSaveQuiet() { if(typeof khWriteDisk==='function')return khWriteDisk() }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，离线挂机就没了）
 function socUiTick() {
   if (typeof document !== 'undefined' && document.hidden) return; if (!CH) return;
   if (!SOCU.warm[CH.fac]) socEnsure(); socTick();
@@ -42744,8 +42793,13 @@ function boot() {
   $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };
   $('#mx').onclick = () => { sfx('click'); closeMenu() }; $('#nclose').onclick = () => { sfx('click'); closeNpc() };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { saveGame(); if (live()) openMenu('set') } else if (CH) { if (!G) { if (SCREEN === 'city') enterCity() } else if (SCREEN==='menu' || live()) { const r = idleCalc(CH, Date.now()); if (r) { const back = SCREEN; showIdle(r, () => { saveGame(); syncHero(); if (back === 'menu') { buildMenu(); uiShow('menu') } else { PAUSED = false; ACC = 0; uiShow('') } }) } } } });
-  window.addEventListener('pagehide', () => saveGame());
+  // 标题页没有正在游玩的角色，关闭它不应写档。跨页更新后由玩家选择在哪一页继续。
+  window.addEventListener('storage', e=>{
+    if(e.key!==SAVE_KEY&&e.key!==KH_GUARD_KEY)return;
+    if(!document.hidden && e.newValue!==khDiskRaw)khOtherSave();
+  });
+  document.addEventListener('visibilitychange', () => { if (khOtherSave())return; if (document.hidden) { if(CH)saveGame(); if (live()) openMenu('set') } else if (CH) { if (!G) { if (SCREEN === 'city') enterCity() } else if (SCREEN==='menu' || live()) { const r = idleCalc(CH, Date.now()); if (r) { const back = SCREEN; showIdle(r, () => { saveGame(); syncHero(); if (back === 'menu') { buildMenu(); uiShow('menu') } else { PAUSED = false; ACC = 0; uiShow('') } }) } } } });
+  window.addEventListener('pagehide', () => {if(CH)saveGame()});
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);
   document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('pointerdown', () => sndInit(), { once: true });
   csInit();
