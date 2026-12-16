@@ -229,6 +229,39 @@ function run(){
     eq(paints,1);eq(G.tick,tick);
     uiShow('pop');frame(30020);eq(paints,2)
   });
+  // 仅替换绘制和音效，按屏幕回调跑实际战斗、输入、技能和存盘计时。
+  for(const hz of [30,60,90,120,144])for(const low of [false,true]){
+    check(hz+'Hz '+(low?'省电':'正常')+' 绘制与战斗时钟分离',()=>{
+      const {p}=ready(false,'youdu');
+      khPaintMode='';LAST=NOW=ACC=0;SAVET=1;SLOWT=0;FX.low=low;
+      PERF.bad=0;PERF.ema=16;
+      const times=[],tick0=G.tick;
+      let elapsed=0,heads=0,chat=0,writes=0;
+      render=()=>{times.push(LAST);elapsed+=FDT};
+      drawHud=()=>heads++;drawChatHud=()=>chat++;
+      saveGame=()=>{writes++;return true};
+      press(1);
+      for(let i=1;i<=hz*3;i++)frame(i*1000/hz);
+      const expected=Math.min(hz,low?30:60)*3;
+      eq(times.length,expected,'三秒重绘次数 '+times.length+'，预期 '+expected);
+      eq(heads,times.length);eq(chat,times.length);
+      verify(Math.abs(G.tick-tick0-3/TICK)<=1,'战斗进度异常 '+G.tick);
+      verify(Math.abs(elapsed-3)<.034,'镜头与特效时间异常 '+elapsed);
+      verify(p.cast?.id==='m_pyro'||p.cds.m_pyro>0,'技能未执行');
+      eq(writes,1);
+      const step=1000/Math.min(hz,low?30:60);
+      for(let n=1;n<times.length;n++)verify(Math.abs(times[n]-times[n-1]-step)<1000/hz+.01,'不均匀绘制');
+    });
+  }
+  check('长帧不连补画面，切页立即绘制',()=>{
+    ready(false,'youdu');FX.low=true;khPaintMode='';ACC=LAST=0;
+    const times=[];
+    render=()=>times.push(LAST);drawHud=drawChatHud=()=>{};
+    for(const t of [8,16,24,32,41,268,276,284])frame(t);
+    eq(times.join(','),'8,41,268');
+    openMenu('set');frame(290);frame(295);eq(times.at(-1),290);
+    closeMenu();frame(299);eq(times.at(-1),299);
+  });
   return {passed,failures}
 }
 const code=raw.replace('/* party05-end */',()=> 'globalThis.runControls='+run.toString()+';');

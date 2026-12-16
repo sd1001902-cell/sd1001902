@@ -224,7 +224,7 @@ function khPathConflict(d,tal) {
   if (d.id==='m_pyro' && tal.m29) return '寒魄将炎弹改为寒弹，寒弹无法触发焰心。';
   if (d.id==='pl_light' && d.ti===0 && tal.l29) return '圣泉替换灼地，站在泉中无法触发圣光壁垒。';
   if (d.id==='p_ward' && tal.p19) return '春芽替换庇护，无法触发圣盾回响。';
-  if (d.id==='p_prayer' && (tal.p29||tal.p39)) return (tal.p29?'众护':'咒焰')+'替换群愈，回响无法触发春回大地。';
+  if (d.id==='p_prayer' && (tal.p29||tal.p39)) return (tal.p39?'咒焰':'众护')+'替换群愈，回响无法触发春回大地。';
   return '';
 }
 function khPathTalentNote(t,main) {

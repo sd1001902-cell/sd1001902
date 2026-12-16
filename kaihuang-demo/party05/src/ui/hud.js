@@ -87,6 +87,16 @@ function drawMap(c, G, m, big, t) {
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
 }
+// 显示当前技能实际生效的变体，沿用原来的槽位、冷却和输入。
+function khBarName(id,sk,f={}){
+  if(id==='m_ring'&&f.t_firering)return '炎环';
+  if(id==='m_bolt'&&f.t_frostbolt)return '寒弹';
+  if(id==='m_counter'&&f.t_thunderlock)return '雷锁';
+  if(id==='p_prayer')return f.t_hexflame?'咒焰':f.t_prayershield?'众护':sk.n;
+  if(id==='p_ward'&&f.t_sprout)return '春芽';
+  if(id==='pl_ground'&&f.t_holyspring)return '圣泉';
+  return sk.n
+}
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   // —— 左上：自己和队友的血条 ——
@@ -165,11 +175,10 @@ function drawHud(c, G) {
       const desc=path.d.note(G,P,path);
       if(desc)txt(c,desc,cx,y-10-sp,'600 10px '+FONT,path.d.color,'center',3);
     }
-    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y - 21 - sp; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, P.cast.sk.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y - 21 - sp; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
   // —— 右下：技能盘 ——
-  if(G.khGlint)khProcPulse(c,G);
   let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
   for (let i = 0; i < SK_SLOTS; i++) {
     const id = G.bar[i], sk = SK[id], b = HUD.btn[i];
@@ -186,7 +195,7 @@ function drawHud(c, G) {
     if (lock) { c.globalAlpha = .3; drawIcon(c, sk.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
     c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
     c.globalAlpha = ready ? 1 : .45; drawIcon(c, sk.ic, x, y, r / 13.4, sk.col); c.globalAlpha = 1;
-    txt(c, back?'影返':sk.n, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+    txt(c, back?'影返':khBarName(id,sk,P.flags), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
     if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
     else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }

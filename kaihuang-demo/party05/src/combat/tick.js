@@ -41,7 +41,11 @@ function meleeCast(G, P, id, loud) { const r = castSk(G, P, id, loud); if (!G.ra
 function unitUpdate(G, u, dt) {
   if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.potCd > 0) u.potCd -= dt;
   if (u.hitT > 0) u.hitT -= dt; u.actT += dt; if (u.stun > 0) u.stun -= dt;
-  if (u.stk && (u.stk.t -= dt) <= 0) u.stk = null; if (u.pet && u.alive) petTick(G, u, dt);
+  if (u.stk && (u.stk.t -= dt) <= 0) {
+    if (u.stk.id === 'charge' && u.t2s) u.t2s.dis = 0;
+    u.stk = null;
+  }
+  if (u.pet && u.alive) petTick(G, u, dt);
   if (u.t2 && u.alive) tal2Tick(G, u, dt);      /* 天赋第二层以后每一拍的事（21_tal2.js） */
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i];
@@ -137,12 +141,12 @@ function tickG(G) {
     if (d <= st + tg.r * .6) {
       if (p.khBasic) src.khBasicAct = true;
       if (src.t2) src.t2p = p;      /* 天赋第二层以后：这一下是哪种飞行物（21_tal2.js） */
-      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = dealDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1, khFrom:p.khFrom, khSkill:p.khSkill, khBoost:p.khBoost, khExtra:p.khExtra });
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
       if (p.khBoost?.data?.dawn && r && khProcActor(G,src)) khDawnEmber(G,src,tg,r);
       if (p.khBurst && r && khProcActor(G,src)) khArcBurst(G,src,tg,true);
       if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.khBasic) src.khBasicAct = false;
-      if (p.slow && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src !== G.player) khOldStreak(G,src);
+      if (p.slow && p.khLanded && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && p.khLanded && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src !== G.player) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
   for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;

@@ -95,6 +95,7 @@ function mage(A,T,t,a,head){
  A.part('feet');
  if(ride){
    boot(9,-31,-.22,.93);
+   X(9,-31,-.22,()=>stirrup(A,6,-1),.93);
    A.part('legs');
    draw('M-22 -118 L16 -116 Q46 -103 51 -84 L29 -61 21 -50 -12 -62 -40 -82 -42 -100Z',priest?linen:cloth);
    flat('M-24 -108 Q-9 -79 34 -94 L9 -84 44 -82 19 -58 -15 -67 -36 -86Z',priest?fold:night);
@@ -288,7 +289,8 @@ function mage(A,T,t,a,head){
      L('M19 -19 26 -7',wrists?brass:sun,1.45);
      if(cuff>0&&cuff<5&&!A.low)L('M21 -23 30 -10',brass,cuff<3?1.6:3);
      // 抬杖时腕部回正，杖头错开脸和帽檐。
-     X(33,-18,.225+lift-.015*flow-.05*stride-.66*point,staff,1.05,1.02)
+     // 长颈坐骑上收腕立杖，握把仍在同一只手里。
+     X(33,-18,.225+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0),staff,1.05,1.02)
    });
    X(0,0,0,()=>{
    A.part('chest');

@@ -969,7 +969,7 @@ const TREE = {
       { id: 'h23', n: '同猎', max: 1, row: 1, flag: 'pack', ic: 'aim', d: '你和契兽打同一个目标时，你的伤害 +6%' }, { id: 'h24', n: '扑咬', max: 1, row: 2, learn: 'h_bite', rep: 'h_trap', d: '学会「扑咬」：让契兽狠咬一口，目标流血 8 秒' }] },
     { n: '游猎', d: '毒箭和陷阱，边走边打', t: [
       { id: 'h31', n: '利箭', max: 3, sk: 'h_quick', dmg: .08, d: '速射伤害 +8%' }, { id: 'h32', n: '轻身', max: 2, sk: 'h_roll', cd: -1.5, d: '翻滚的冷却缩短 1.5 秒' },
-      { id: 'h33', n: '毒箭', max: 1, row: 1, flag: 'venomshot', ic: 'poison', d: '速射让目标中毒 6 秒' }, { id: 'h34', n: '爆裂陷阱', max: 1, row: 2, learn: 'h_bomb', rep: 'h_trap', d: '学会「爆裂陷阱」：往目标脚下扔一个陷阱，1 秒后炸开一片' }] },
+      { id: 'h33', n: '毒箭', max: 1, row: 1, flag: 'venomshot', ic: 'poison', d: '速射命中后让目标中毒 6 秒，连射的追加箭只造成直接伤害' }, { id: 'h34', n: '爆裂陷阱', max: 1, row: 2, learn: 'h_bomb', rep: 'h_trap', d: '学会「爆裂陷阱」：往目标脚下扔一个陷阱，1 秒后炸开一片' }] },
   ],
   rogue: [
     { n: '奇袭', d: '绕到背后下重手', t: [
@@ -991,12 +991,12 @@ const TREE = {
       { id: 'p23', n: '余荫', max: 1, row: 1, flag: 'wardmend', sk: 'p_ward', d: '套上庇护时立刻给目标回 8% 生命' }, { id: 'p24', n: '金钟', max: 1, row: 2, learn: 'p_bell', rep: 'p_purify', d: '学会「金钟」：给一个人罩上金钟，5 秒内只挨四成伤害' }] },
     { n: '咒', role: 'dps', d: '输出 · 圣击挂灼痕，灼魂吸血', t: [
       { id: 'p31', n: '厉击', max: 3, sk: 'p_smite', dmg: .1, d: '圣击伤害 +10%' }, { id: 'p32', n: '明心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'p33', n: '灼痕', max: 1, row: 1, flag: 'sear', sk: 'p_smite', d: '圣击在目标身上留下灼痕，烧 8 秒' }, { id: 'p34', n: '灼魂', max: 1, row: 2, learn: 'p_drain', rep: 'p_purify', d: '学会「灼魂」：目标 6 秒内持续掉血，掉的血一半回给你' }] },
+      { id: 'p33', n: '灼痕', max: 1, row: 1, flag: 'sear', sk: 'p_smite', d: '圣击命中后留下灼痕，持续 8 秒' }, { id: 'p34', n: '灼魂', max: 1, row: 2, learn: 'p_drain', rep: 'p_purify', d: '学会「灼魂」：目标 6 秒内持续掉血，掉的血一半回给你' }] },
   ],
   mage: [
     { n: '炎', d: '暴击连珠，炎爆收尾', t: [
       { id: 'm11', n: '炽焰', max: 3, sk: 'm_bolt', dmg: .1, d: '炎弹伤害 +10%' }, { id: 'm12', n: '燃心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆，8 秒内下一发炎爆瞬发，直接伤害提高 50%' }] },
+      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，命中后灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆，8 秒内下一发炎爆瞬发，直接伤害提高 50%' }] },
     { n: '冰', d: '冻住再打碎', t: [
       { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, d: '霜环的冷却缩短 2 秒' },
       { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
@@ -1087,7 +1087,7 @@ const TREE_MORE = {
       { id: 'h36', n: '连环陷', max: 3, row: 2, sk: 'h_bomb', cd: -2, d: '爆裂陷阱的冷却缩短 2 秒' },
       { id: 'h37', n: '毒爆', max: 1, row: 3, flag: 't_toxicburst', ic: 'bomb', col: '#b0e060', on: 'h_bomb', d: '爆裂陷阱炸到中毒的怪，把它身上的毒一下引爆（剩下的毒伤立刻全打出来，毒就散了）；炸到的没中毒的怪染上毒；每引爆一只回 5 点专注' },
       { id: 'h38', n: '蛇行', max: 3, row: 3, flag: 't_snake', ic: 'roll', col: '#90d060', on: 'h_roll', d: '翻滚之后 4 秒内受到的伤害 −8%' },
-      { id: 'h39', n: '双飞', max: 1, row: 4, flag: 't_twinshot', ic: 'quick', col: '#b0e060', on: 'h_quick', d: '速射改成一次两箭（各六成）：第二箭射向目标身边另一只怪（没有就还射它），两箭都上毒' },
+      { id: 'h39', n: '双飞', max: 1, row: 4, flag: 't_twinshot', ic: 'quick', col: '#b0e060', on: 'h_quick', d: '速射一次射两箭，各造成六成伤害。第二箭优先射向附近另一只怪。学会毒箭后，各箭命中时上毒，同目标刷新持续时间' },
       { id: 'h3a', n: '百毒', max: 3, row: 4, flag: 't_plague', ic: 'poison', col: '#c0f080', on: 'h_bomb', d: '只要有怪中着你的毒，每秒有 10% 几率让爆裂陷阱立刻冷却好（中毒的怪再多也只算一次）' },
       { id: 'h3b', n: '飞蝗', max: 1, row: 5, flag: 't_cap', learn: 'h_locust', rep: 'h_rain', d: '学会「飞蝗」：4 秒内朝目标那一片不停放箭（能边走边放），身边 200 码的怪每半秒挨一箭、都中毒' }],
   ],
@@ -2722,6 +2722,10 @@ function kill(G, u, src) {
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
   if(u===G.player)khResetPaths(G);
+  // 同关重试不换关卡编号。仅在确认死亡后撤掉旧战斗的持续效果和临时层数。
+  if (u.t2s) t2EndEffects(u);
+  if (u.stk) u.stk = null;
+  if (u.team === 1 && G.t2on && u.buffs.length) t2Spread(G,u);
   if(u.team===1 && G.player?.cls==='priest')khHolyShatter(G,u);
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
@@ -2750,6 +2754,28 @@ function inZone(z, x, y, m) {
   return Math.abs(angDiff(z.a, datan2(dy, dx))) <= z.half + (m > 0 ? m / d : 0);
 }
 function addZone(G, o) { const z = Object.assign({ id: G.nid++, team: 0, t: 1, dur: 1 }, o); z.dur = z.t; G.zones.push(z); return z }
+// 普通护盾的吸收计入攻击者伤害，传说护盾独立扣减。各副目标按自身的命中结果判定。
+function khEffectLanded(src,tg,before,shell){
+  return (src.dmg>before||tg.khShell<shell)&&tg.alive&&!tg.reset&&!tg.fly&&
+    !(tg.down>0||tg.swal>0||tg.m7down||tg.def?.sunk)&&!hasBuff(tg,'immune');
+}
+function khStatusHit(G,src,tg,amount,o){
+  const before=src.dmg,shell=tg.khShell;
+  dealDmg(G,src,tg,amount,o);
+  return khEffectLanded(src,tg,before,shell);
+}
+// 先结算弹道直伤，再挂出手时记下的持续伤害。全额吸收同样算命中，免疫、落空和击杀不挂状态。
+function khProjectileDamage(G,src,tg,p){
+  const before=src.dmg,shell=tg.khShell;
+  const o=G.kind==='arena'||G.kind==='bg'?{phys:p.phys,raw:1}:
+    {phys:p.phys,raw:1,khFrom:p.khFrom,khSkill:p.khSkill,khBoost:p.khBoost,khExtra:p.khExtra};
+  const r=dealDmg(G,src,tg,p.dmg,o);
+  if(p.khDot||p.slow||p.t2hs){
+    p.khLanded=khEffectLanded(src,tg,before,shell);
+    if(p.khLanded&&p.khDot)addBuff(tg,p.khDot,p.khDot==='sear'?8:6,{by:p.s,dps:p.khDps,acc:0});
+  }
+  return r;
+}
 function addProj(G, src, tg, kind, spd, o) {
   const p = Object.assign({ id: G.nid++, k: kind, x: src.x, y: src.y, px: src.x, py: src.y, tid: tg.id, s: src.id, spd, dmg: 0, phys: 0, slow: 0 }, o);
   if(src===G.player && G.khPathState?.id){p.khSkill=G.khPathState.id;p.khBoost=G.khPathState.a||null}
@@ -2838,20 +2864,30 @@ function releaseSkill(G, u, id, tg, basic, empowered = false) {
   try { return doSkill(G, u, id, tg) }
   finally { u.khBasicAct = false }
 }
+// 只有学了咒焰的牧师把群愈变为敌对读条；沿用圣击的射程与通用锁敌、失效取消规则。
+const T2_HEX = { ...SK.p_prayer, n: '咒焰', tg: 'enemy', range: SK.p_smite.range };
+const T2_FIRE_RING = { ...SK.m_ring, n:'炎环', tg:'enemy', range:460 };
 function castSk(G, u, id, loud, basic = false) {
-  const sk = SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
+  const hex = id === 'p_prayer' && u.flags?.t_hexflame;
+  // 炎环没有锁敌时仍可原地施放，已经选敌就不能静默改为脚下。
+  const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
+  const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
   if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
   const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;
   if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
   const path=u===G.player && khPath(G,u);
   if(path && path.d.check?.(G,u,path,id,use)===false)return fail('notarget');
+  if (hex || fireLock) {
+    const target = G.byId[u.target];
+    if (!t2ok(u,target) || target.fly || target.down > 0 || target.m7down || target.def?.sunk) return fail('notarget');
+  }
   // 强化技可以接管自动读条，但仍需遵守公共冷却、目标、距离和资源检查。
   const takeBasic=use && u.cast?.khBasic && !(u.gcd>0);
   // 自动基础技占用的整段读条和公共冷却都接受手动预按。瞬发打断等不占公共冷却的技能仍立即执行。
   if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && (sk.gcd || sk.cast > 0)))) {
     const wait = Math.max(u.gcd, u.cast ? u.cast.dur - u.cast.t : 0);
     const q = { id, t: wait + .7, khPre: true }; if(use)q.khProc=use;
-    if (!use?.self && sk.tg === 'enemy') {
+    if ((!use?.self || hex || fireLock) && sk.tg === 'enemy') {
       if (!u.target) return fail('notarget');
       q.tid = u.target; q.engaged = !!G.byId[q.tid]?.combat;
       if (!khPreValid(G,u,q)) return fail('notarget');
@@ -2863,7 +2899,7 @@ function castSk(G, u, id, loud, basic = false) {
   if (!takeBasic && u.cast && (sk.gcd || sk.cast > 0)) { if (loud && u.cast.dur - u.cast.t <= .45) khProcQueue(G,u,id,use); return fail('busy') }
   const cost = khSkillCost(G,u,id); if (u.res < cost) return fail('res');
   let tg = null;
-  if(use?.self)tg=u;
+  if(use?.self && !hex && !fireLock)tg=u;
   else if (sk.tg === 'enemy') {
     if(use && u.target && !khPreValid(G,u,{tid:u.target}))return fail('notarget');
     tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
@@ -2875,7 +2911,6 @@ function castSk(G, u, id, loud, basic = false) {
   let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
   if (u.t2) ct = tal2Cast(G, u, id, ct);      /* 天赋第二层以后：哪些时候不用读条（21_tal2.js） */
   if(use){
-    if(id==='p_prayer' && u.flags.t_hexflame && !t2ok(u,G.byId[u.target]))return fail('notarget');
     ct=0;
     if(takeBasic)cancelCast(G,u);
   }
@@ -2896,8 +2931,13 @@ function castSk(G, u, id, loud, basic = false) {
   return 'ok';
 }
 function finishCast(G, u) {
-  const c = u.cast; u.cast = null; let tg = c.tid ? G.byId[c.tid] : null;
-  if (c.tid && (!tg || !tg.alive)) { u.act = ''; ev(G, { k: 'cancel', u: u.id }); return }
+  const c = u.cast, tg = c.tid ? G.byId[c.tid] : null;
+  // 读条锁定起手目标。结算前敌人可能回位、潜入或转阶段，不能改打新目标。
+  if (c.tid && (!tg?.alive || (c.sk.tg === 'enemy' && (
+    tg.team === u.team || tg.reset || tg.fly || tg.down > 0 || tg.m7down || tg.def?.sunk ||
+    (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))
+  )))) return cancelCast(G, u);
+  u.cast = null;
   if (u.res < c.cost) { u.act = ''; return }
   // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
   u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : skv(u,c.id,'cd'); releaseSkill(G, u, c.id, tg, c.khBasic);
@@ -2924,7 +2964,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
     case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
-    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow }); if (u.flags.sear) addBuff(tg, 'sear', 8, { dps: 70 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
     case 'p_mend': {
       const low=tg.hp<tg.hpMax*.5;
       if(healU(G,u,tg,620*m)>0 && low && u===G.player)khProcOffer(G,u);
@@ -2947,7 +2987,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     } break;
     case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
     case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;
-    case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1 }); if (u.flags.steady) u.steady = 1; if (u.flags.venomshot) addBuff(tg, 'poison', 6, { dps: 80 * m * u.pow, by: u.id, acc: 0 }); u.act = 'shoot'; break;
+    case 'h_quick': addProj(G, u, tg, 'arrow', 950, { dmg: 170 * m * u.pow, phys: 1, khDot:u.flags.venomshot?'poison':null, khDps:80*m*u.pow }); if (u.flags.steady) u.steady = 1; u.act = 'shoot'; break;
     case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
     case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
     case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
@@ -2973,7 +3013,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'p_bloom': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) addBuff(p, 'hot', 10, { hps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
     case 'p_bell': addBuff(tg, 'bell', 5); break;
     case 'p_drain': addBuff(tg, 'drain', 6, { dps: 150 * m * u.pow, by: u.id, acc: 0, leech: .5 }); engage(G, tg, u); break;
-    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id }); addBuff(tg, 'pyro', 6, { dps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
+    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); break;
     case 'm_freeze': for (const e of foes(170)) { dealDmg(G, u, e, 420 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 4); else if (e.alive) addBuff(e, 'slow', 4) } break;
     case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
   }
@@ -3656,7 +3696,11 @@ function meleeCast(G, P, id, loud) { const r = castSk(G, P, id, loud); if (!G.ra
 function unitUpdate(G, u, dt) {
   if (u.gcd > 0) u.gcd -= dt; for (const k in u.cds) if (u.cds[k] > 0) u.cds[k] -= dt; if (u.potCd > 0) u.potCd -= dt;
   if (u.hitT > 0) u.hitT -= dt; u.actT += dt; if (u.stun > 0) u.stun -= dt;
-  if (u.stk && (u.stk.t -= dt) <= 0) u.stk = null; if (u.pet && u.alive) petTick(G, u, dt);
+  if (u.stk && (u.stk.t -= dt) <= 0) {
+    if (u.stk.id === 'charge' && u.t2s) u.t2s.dis = 0;
+    u.stk = null;
+  }
+  if (u.pet && u.alive) petTick(G, u, dt);
   if (u.t2 && u.alive) tal2Tick(G, u, dt);      /* 天赋第二层以后每一拍的事（21_tal2.js） */
   for (let i = u.buffs.length - 1; i >= 0; i--) {
     const bf = u.buffs[i];
@@ -3752,12 +3796,12 @@ function tickG(G) {
     if (d <= st + tg.r * .6) {
       if (p.khBasic) src.khBasicAct = true;
       if (src.t2) src.t2p = p;      /* 天赋第二层以后：这一下是哪种飞行物（21_tal2.js） */
-      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = dealDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1, khFrom:p.khFrom, khSkill:p.khSkill, khBoost:p.khBoost, khExtra:p.khExtra });
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
       if (p.khBoost?.data?.dawn && r && khProcActor(G,src)) khDawnEmber(G,src,tg,r);
       if (p.khBurst && r && khProcActor(G,src)) khArcBurst(G,src,tg,true);
       if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.khBasic) src.khBasicAct = false;
-      if (p.slow && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src !== G.player) khOldStreak(G,src);
+      if (p.slow && p.khLanded && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && p.khLanded && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src !== G.player) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
   for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;
@@ -4260,7 +4304,7 @@ function tal2Crit(G, u, tg, o) {
   const f = u.flags, S = u.t2s, p = u.t2p; let c = 0;
   if (f.t_windshadow && o.melee && hasBuff(u, 'flurry')) return 2;
   if (p && p.t2big) return 2;                                                        // 穿杨
-  if (f.t_kindling && p && p.k === 'fire' && !p.t2sub) c += T2K.kindle * f.t_kindling * (S.kin || 0);
+  if (f.t_kindling && p?.khFrom === 'm_bolt') c += T2K.kindle * f.t_kindling * (S.kin || 0);
   if (f.t_judgecrit && hasBuff(tg, 'judged')) c += .12 * f.t_judgecrit;
   if (f.t_scorchlow && tg.hp < tg.hpMax * .3) c += .07 * f.t_scorchlow;
   return c;
@@ -4288,7 +4332,10 @@ function tal2Taken(G, src, tg, amt, o) {
   if (f.t_icearmor) { k *= 1 - .03 * f.t_icearmor; if (o.melee && src && src.alive && src.team !== tg.team) addBuff(src, 'chill', 3) }
   if (src && src.team !== tg.team) {      // 别人的天赋罩着我：炽壤（怪站在灼地里）、虚脱（怪中了毒）
     for (const z of G.fz) if (z.k === 'holy' && len2(src.x - z.x, src.y - z.y) <= z.r + src.r) { const w = G.byId[z.by]; if (w && w.flags && w.flags.t_scorch) { k *= .85; break } }
-    if ((b = hasBuff(src, 'poison'))) { const w = G.byId[b.by]; if (w && w.flags && w.flags.t_weaken) k *= 1 - .04 * w.flags.t_weaken }
+    // 毒按施加者共存。虚脱取最高一份，不因上毒顺序漏算或叠加。
+    let weaken = 0;
+    for (const p of src.buffs) if (p.id === 'poison') weaken = Math.max(weaken, G.byId[p.by]?.flags?.t_weaken || 0);
+    if (weaken) k *= 1 - .04 * weaken;
   }
   if (tg.shield > 0 && tg.t2ward) { const w = G.byId[tg.t2ward]; if (w && w.flags && w.flags.t_faith) k *= 1 - .04 * w.flags.t_faith }      // 坚信：套着庇护
   return amt * k;
@@ -4309,9 +4356,26 @@ function tal2Hit(G, src, tg, d, crit, o, abs) {
     if (f.t_ruthless && o.melee && G.rnd() < .2 * f.t_ruthless) src.cp = Math.min(5, (src.cp || 0) + 1);
   }
   if (f.t_leech && o.raw && !('phys' in o) && d > 0 && src.cls === 'priest') healU(G, src, src, d * .1 * f.t_leech, 1);      // 饮魂：持续伤害每跳回血
-  if (tg.hp <= 0 && f.t_plaguebody) { const b = hasBuff(tg, 'poison', src.id); if (b) { const near = t2foes(G, src, tg.x, tg.y, 260).filter(e => e !== tg).sort((a, c) => len2(a.x - tg.x, a.y - tg.y) - len2(c.x - tg.x, c.y - tg.y)).slice(0, 2); for (const e of near) t2poison(G, src, e, b.n || 1); if (near.length) ev(G, { k: 't2', e: 'spread', x: tg.x, y: tg.y, ids: near.map(e => e.id) }) } }      // 蛊身：毒跳开
+}
+// 蛊身在怪物真正倒下时由毒的主人触发，不要求他打出最后一击。
+function t2Spread(G, tg) {
+  for (const b of tg.buffs) if (b.id === 'poison') {
+    const owner = G.byId[b.by];
+    if (!owner?.flags?.t_plaguebody || owner.team === tg.team) continue;
+    const near = t2foes(G, owner, tg.x, tg.y, 260).filter(e => e !== tg)
+      .sort((a,c) => dist(a,tg) - dist(c,tg)).slice(0,2);
+    for (const e of near) t2poison(G, owner, e, b.n || 1);
+    if (near.length) ev(G, { k:'t2', e:'spread', x:tg.x, y:tg.y, ids:near.map(e=>e.id) });
+  }
 }
 /* ---------- 治疗 ---------- */
+function t2Sprout(G, u, tg, b) {
+  if (tg.hp <= 0 || tg.hp >= tg.hpMax * .5) return false;
+  healU(G, u, tg, b.pop, 1, true);
+  rmBuff(tg, 't_sprout', u.id);
+  ev(G, { k: 't2', e: 'sprout', u: tg.id });
+  return true;
+}
 function tal2HealPre(G, u, tg, amt, raw) {
   const f = u.flags;
   if (f.t_rescue && tg.hp < tg.hpMax * .35) amt *= 1 + .1 * f.t_rescue;
@@ -4336,7 +4400,7 @@ function tal2Cast(G, u, id, ct) {
   switch (id) {
     case 'pl_light': if (hasBuff(u, 't_corona')) { S.inst = 'corona'; return 0 } if (f.t_overflow && u.stk && u.stk.id === 'glow' && u.stk.n >= 5) { S.inst = 'glow'; return 0 } S.inst = ''; return ct;
     case 'h_aim': if (S.rollshot) return 0; if (f.t_hundred && (S.aimN || 0) % 3 === 2) return ct * .5; return ct;
-    case 'p_prayer': if (f.t_prayershield) return 0; if (f.t_hexflame) return 1.5; if (f.t_rebirth && u.stk && u.stk.id === 'spring' && u.stk.n >= 10) return 0; return ct;
+    case 'p_prayer': if (f.t_hexflame) return 1.5; if (f.t_prayershield) return 0; if (f.t_rebirth && u.stk && u.stk.id === 'spring' && u.stk.n >= 10) return 0; return ct;
     case 'p_smite': return S.fast ? 0 : ct;
     case 'm_bolt': if (f.t_frostbolt && ct > 0) ct = Math.max(.3, ct - .2); if (u.hot && f.t_chase && khBotStreak(G,u)) S.hsNow = 1; return ct;
     case 'm_pyro': if (u.hot && f.t_chase) S.hsNow = 1; return ct;
@@ -4413,7 +4477,15 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'pl_ground': {
       const r = f.bigground ? 137 : 105;
-      if (f.t_holyspring) { let low = null, lv = 2; const ft = G.byId[u.ftarget]; if (ft && ft.team === u.team && ft.alive) low = ft; else for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } const at = low || u; u.t2z.push({ k: 'spring', x: at.x, y: at.y, r, t: 8, dur: 8, acc: 0, v: T2K.spring * m }); ev(G, { k: 't2', e: 'spring', u: u.id, x: at.x, y: at.y }); return true }
+      if (f.t_holyspring) {
+        const ft = G.byId[u.ftarget];
+        let at = u;
+        if (ft?.alive && ft.team === u.team && dist(u, ft) <= HEAL_RANGE) at = ft;
+        else for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE && p.hp / p.hpMax < at.hp / at.hpMax) at = p;
+        u.t2z.push({ k:'spring', x:at.x, y:at.y, r, t:8, dur:8, acc:0, v:T2K.spring*m });
+        ev(G, { k:'t2', e:'spring', u:u.id, x:at.x, y:at.y });
+        return true;
+      }
       if (f.t_followground) { G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id, follow: u.id }); S.follow = 1; return true }
       return false;
     }
@@ -4450,7 +4522,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'h_quick': {
       if (!f.t_twinshot) return false;
       let a2 = tg, bd = 230; for (const e of t2foes(G, u, tg.x, tg.y, 230)) if (e !== tg) { const d = dist(e, tg); if (d < bd) { bd = d; a2 = e } }
-      for (const e of [tg, a2]) { addProj(G, u, e, 'arrow', 950, { dmg: 170 * m * .6 * u.pow, phys: 1 }); if (f.venomshot) addBuff(e, 'poison', 6, { dps: 80 * m * u.pow, by: u.id, acc: 0 }) }
+      for (const e of [tg, a2]) { addProj(G, u, e, 'arrow', 950, { dmg: 170 * m * .6 * u.pow, phys: 1, khDot:f.venomshot?'poison':null, khDps:80*m*u.pow }) }
       if (f.steady) u.steady = 1; u.act = 'shoot'; return true;
     }
     case 'h_rain': {
@@ -4498,26 +4570,44 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'p_smite': {
       if (!f.t_twinsear) return false;
       const s = hasBuff(tg, 'sear', u.id), d = hasBuff(tg, 'drain', u.id), both = !!(s && d);
-      addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow * (both ? 1 + T2K.twinsear : 1), big: both ? 1 : 0 }); if (f.sear) addBuff(tg, 'sear', 8, { dps: 70 * m * u.pow, by: u.id, acc: 0 }); return true;
+      addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow * (both ? 1 + T2K.twinsear : 1), big: both ? 1 : 0, khDot:f.sear?'sear':null, khDps:70*m*u.pow }); return true;
     }
     case 'p_prayer': {
       if (f.t_hexflame) {
-        const c = t2ok(u, tg) ? tg : G.byId[u.target]; if (!t2ok(u, c)) return true;
-        for (const e of t2foes(G, u, c.x, c.y, 150)) { dealDmg(G, u, e, T2K.hex * m, {}); if (e.alive) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 }) }
-        engage(G, c, u); ev(G, { k: 't2', e: 'hexflame', u: u.id, x: c.x, y: c.y }); return true;
+        if (!t2ok(u, tg)) return true;
+        // 原群愈是自身技能，不经过普通敌对技能的首领开怪入口。
+        engage(G, tg, u);
+        for (const e of t2foes(G, u, tg.x, tg.y, 150)) {
+          if (G.big && e.arena && !e.combat) continue;
+          if (khStatusHit(G, u, e, T2K.hex * m, {})) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 });
+        }
+        ev(G, { k: 't2', e: 'hexflame', u: u.id, x: tg.x, y: tg.y }); return true;
       }
-      if (f.t_prayershield) { const v = 700 * (1 + skb(u, 'p_ward', 'dmg')) * (khPath(G,u)?.power.ward||1) * u.pow * .4 * (empowered?.legacy?1.25:empowered?.mult||1); for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE && p.shield < v) { p.khWardSource=null; p.shield = v; p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id } ev(G, { k: 't2', e: 'massward', u: u.id }); return true }
+      if (f.t_prayershield) {
+        const ids=[],v=700*(1+skb(u,'p_ward','dmg'))*(khPath(G,u)?.power.ward||1)*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
+        for(const p of G.party)if(p.alive&&dist(u,p)<=HEAL_RANGE&&p.shield<v){
+          p.khWardSource=null;p.shield=v;p.shieldT=12;p.wardBy=0;p.t2ward=u.id;ids.push(p.id)
+        }
+        ev(G,{k:'t2',e:'massward',u:u.id,ids});return true
+      }
       if (!(f.t_spring || f.t_rebirth)) return false;
       const n = u.stk && u.stk.id === 'spring' ? u.stk.n : 0, k = 1 + .04 * (f.t_spring || 0) * n, full = f.t_rebirth && n >= 10; if (n) u.stk = null;
       for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) { healU(G, u, p, 380 * m * k); if (full) addBuff(p, 'hot', 8 + skb(u, 'p_hot', 'dur'), { hps: 120 * (1 + skb(u, 'p_hot', 'dmg')) * u.pow, by: u.id, acc: 0 }) }
       if (n) ev(G, { k: 't2', e: 'springburst', u: u.id, n }); return true;
     }
     case 'p_ward': {
-      if (f.t_sprout) { addBuff(tg, 't_sprout', 12, { hps: 75 * m * u.pow, by: u.id, acc: 0, pop: 620 * (1 + skb(u, 'p_mend', 'dmg')) * .8 * u.pow }); return true }
+      if (f.t_sprout) {
+        const b = addBuff(tg, 't_sprout', 12, { hps: 75 * m * u.pow, by: u.id, acc: 0, pop: 620 * (1 + skb(u, 'p_mend', 'dmg')) * .8 * u.pow });
+        t2Sprout(G, u, tg, b);
+        return true;
+      }
       if (!(f.t_massward || f.t_wardbreak || f.t_faith)) return false;
       S.wardN = (S.wardN || 0) + 1; const all = f.t_massward && S.wardN % 5 === 0;
-      for (const p of all ? G.party : [tg]) if (p.alive && (p === tg || dist(u, p) <= HEAL_RANGE)) { p.khWardSource=null; p.shield = 700 * m * u.pow * (p === tg ? 1 : .6); p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id; if (f.wardmend) healU(G, u, p, p.hpMax * .08, 1) }
-      if (all) ev(G, { k: 't2', e: 'massward', u: u.id }); return true;
+      const ids=all?[]:null;
+      for (const p of all ? G.party : [tg]) if (p.alive && (p === tg || dist(u, p) <= HEAL_RANGE)) {
+        if(all)ids.push(p.id);
+        p.khWardSource=null; p.shield = 700 * m * u.pow * (p === tg ? 1 : .6); p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id; if (f.wardmend) healU(G, u, p, p.hpMax * .08, 1) }
+      if (all) ev(G, { k: 't2', e: 'massward', u: u.id, ids }); return true;
     }
     case 'p_bloom': {
       if (!f.t_grove) return false;
@@ -4537,13 +4627,13 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'm_pyro': {
       if (!S.hsNow && !(empowered && f.t_chase)) return false;
-      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id }); addBuff(tg, 'pyro', 6, { dps: 60 * m * u.pow, by: u.id, acc: 0 }); S.hsNow = 0; return true;
+      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); S.hsNow = 0; return true;
     }
     case 'm_ring': {
       if (!f.t_firering) return false;
-      const c = G.byId[u.target], at = t2ok(u, c) && dist(u, c) - c.r <= 460 ? c : u;
-      for (const e of t2foes(G, u, at.x, at.y, 150)) { dealDmg(G, u, e, 180 * m * T2K.firering, {}); if (e.alive) addBuff(e, 't_burn', 4, { dps: T2K.burn * m * u.pow, by: u.id, acc: 0 }) }
+      const at = tg || u;
       if (at !== u) engage(G, at, u);
+      for (const e of t2foes(G, u, at.x, at.y, 150)) { if (khStatusHit(G, u, e, 180 * m * T2K.firering, {})) addBuff(e, 't_burn', 4, { dps: T2K.burn * m * u.pow, by: u.id, acc: 0 }) }
       if (f.hotstreak) {
         if (u===G.player && (G.kind==='field' || G.kind==='dungeon')) khArcFire(G,u,1);
         else khOldStreak(G,u);
@@ -4625,15 +4715,21 @@ function t2petBite(G, u, tg) {
 /* ---------- 飞行物打中以后 ---------- */
 function tal2Proj(G, u, tg, p, r) {
   const f = u.flags, S = u.t2s; u.t2p = null;
-  if (p.k === 'fire' && f.t_kindling && !p.t2sub && !p.t2bird) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
-  if (p.t2hs && f.t_chase && tg.alive) addProj(G, u, tg, 'fire', 720, { dmg: p.dmg * T2K.chase, t2sub: 1 });
-  if (p.k === 'ice' && f.t_icesplit && r < 0 && hasBuff(tg, 'chill')) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { dealDmg(G, u, e, p.dmg * .5, { raw: 1 }); if (e.alive) addBuff(e, 'chill', 5) } ev(G, { k: 't2', e: 'icesplit', x: tg.x, y: tg.y }) }
+  if (f.t_kindling && p.khFrom === 'm_bolt' && r) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
+  if (p.t2hs && f.t_chase && p.khLanded && tg.alive) addProj(G, u, tg, 'fire', 720, { dmg: p.dmg * T2K.chase, t2sub: 1 });
+  if (p.k === 'ice' && f.t_icesplit && r < 0 && hasBuff(tg, 'chill')) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { if (khStatusHit(G, u, e, p.dmg * .5, { raw: 1 })) addBuff(e, 'chill', 5) } ev(G, { k: 't2', e: 'icesplit', x: tg.x, y: tg.y }) }
 }
 /* ---------- 每一拍 ---------- */
+function t2EndEffects(u) {
+  const S = u.t2s;
+  u.t2z.length = 0;
+  S.quake = S.phx = S.rl = S.loc = null;
+  S.bz = S.dis = 0;
+}
 function tal2Tick(G, u, dt) {
   const f = u.flags, S = u.t2s, C = u.t2c;
   if (S.stg===undefined)S.stg=G.stageI;
-  if (S.stg !== G.stageI) { S.stg = G.stageI; u.t2z.length = 0; S.quake = null; S.phx = null; S.rl = null; S.loc = null; S.bz = 0; S.dis = 0 }      // 进了下一关：地上的东西清掉
+  if (S.stg !== G.stageI) { S.stg = G.stageI; t2EndEffects(u) }
   for (const k in C) if (C[k] > 0) C[k] -= dt;
   const P = u.pet; if (P && P.act === 'atk' && P.actT === 0) { if (f.t_petspeed) P.t -= .1 * f.t_petspeed; if (hasBuff(u, 't_frenzy')) P.t *= .5; t2petBite(G, u, G.byId[P.tid]) }      // 契兽这一拍刚咬了一口
   if (f.t_autoward && u.hp < u.hpMax * .35 && !(C.aw > 0) && u.shield <= 0) { u.khWardSource=null; u.t2ward=0; u.shield = 900 * u.pow; u.shieldT = 8; u.wardBy = 0; C.aw = [90, 70, 50][f.t_autoward - 1]; ev(G, { k: 't2', e: 'autoward', u: u.id }) }
@@ -4653,7 +4749,7 @@ function tal2Tick(G, u, dt) {
   if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
-    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { dealDmg(G, u, e, T2K.locust * S.loc.m, { phys: 1 }); if (e.alive) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
+    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
   }
   if (S.phx) {      // 朱雀：绕着飞，每秒吐一团火
     const B = S.phx; B.t -= dt; B.a += dt * 2.2; B.acc -= dt;
@@ -4674,12 +4770,13 @@ function tal2Tick(G, u, dt) {
   /* 挂在怪身上、由我来跳的：炎环、火遁的灼烧（t_burn）；挂在队友身上的春芽 */
   for (const e of G.units) { if (!e.alive) continue; const b = e.buffs.length ? hasBuff(e, e.team === u.team ? 't_sprout' : 't_burn', u.id) : null; if (!b) continue;
     if (G.led) G.led.at(u.id, b.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
+    if (b.id === 't_sprout' && t2Sprout(G, u, e, b)) continue;
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
     if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1 });
-    else { healU(G, u, e, b.hps, 1, true); if (e.hp < e.hpMax * .5) { healU(G, u, e, b.pop, 1, true); rmBuff(e, 't_sprout'); ev(G, { k: 't2', e: 'sprout', u: e.id }) } }
+    else healU(G, u, e, b.hps, 1, true);
   }
   /* 自己放在地上的：圣泉、灵木、北冥、火遁留下的火、毒爆的定时 */
-  for (let i = u.t2z.length - 1; i >= 0; i--) {
+  for (let i = u.t2z.length - 1; i >= 0 && u.alive; i--) {
     const z = u.t2z[i]; z.t -= dt;
     if (G.led) G.led.at(u.id, z.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (z.k === 'tox') { if (z.t <= 0) { u.t2z.splice(i, 1); tal2Tox(G, u, z) } continue }
@@ -4860,7 +4957,7 @@ function khProcView(g,id){
 }
 function khProcEmit(g,u,d,k,refresh){
   ev(g,{k,u:u.id,id:d.id,cls:u.cls,name:d.name,color:d.color,refresh:!!refresh});
-  if(k==='khProc'&&!refresh)g.khGlint={color:d.color,t:g.t};
+  if(k==='khProc'&&!refresh)g.khGlint={id:d.id,color:d.color,t:g.t};
 }
 function khOffer(g,u,o={}){
   const p=khPath(g,u);if(!p)return null;
@@ -5464,7 +5561,7 @@ function khArcEcho(g,u,ids,m) {
     const e=g.byId[id];
     if(e?.alive&&!e.reset)dealDmg(g,u,e,285*m*.6,{khExtra:1});
   }
-  ev(g,{k:'chain',u:u.id,ids});
+  ev(g,{k:'chain',u:u.id,ids,echo:true});
 }
 khRegister('mage',[
   {
@@ -6389,9 +6486,9 @@ function arenaProj(G, dt) {
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
       if (src.t2) src.t2p = p;      /* 天赋第二层以后：这一下是哪种飞行物（21_tal2.js） */
-      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = arenaDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
       if (src.t2) tal2Proj(G, src, tg, p, r);
-      if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); arenaCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
+      if (p.slow && p.khLanded && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); arenaCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
       if (p.hs && r < 0) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
@@ -8715,8 +8812,8 @@ function bgProj(G, dt) {
     const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
-      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = bgDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
-      if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); bgCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
+      if (p.slow && p.khLanded && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); bgCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
       if (p.hs && r < 0) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
@@ -17770,6 +17867,7 @@ function warrior(A,T,t,a,head){
     else if(feet===3)P('M-16-57L-9-69H10L17-55L9-45H-10ZM-8-39L9-41V-35L-7-33Z',bronze,1.6);
     else if(feet===4)P('M-14-56L-6-71L0-80L11-65L15-56L2-49L-1-22L-5-50Z',gold,1.8);
     else if(pal&&boot)P('M-7-45L5-39L0-25L-4-34Z',gold,1);
+    if(ride)stirrup(A,8,-1);
     pop();
   }
   pop();
@@ -17861,8 +17959,11 @@ function warrior(A,T,t,a,head){
   // 上臂与护腕。致意时肘部略向身体收拢。
   const lift=salute+draw*(bash?.15:heavy||quake||judge?1.33:.93);
   const extend=hit-thrust;
-  const elbowX=47+3*lift+18*extend-5*stride-6*thrust,elbowY=-130-8*lift-15*extend+27*slam-8*brace;
-  const handX=65+9*lift+31*extend-8*stride-12*thrust-8*pray,handY=-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray;
+  const clear=ride?(A.saddle?.clearance||.4):0;
+  // 马上出招越过颈线。仍在原来的出手帧伸肘，避免锤面挡住坐骑的眼睛。
+  const reach=ride?(17+23*clear)*extend+38*slam:0;
+  const elbowX=47+3*lift+18*extend-5*stride-6*thrust,elbowY=-130-8*lift-15*extend+27*slam-8*brace-reach*.36;
+  const handX=65+9*lift+31*extend-8*stride-12*thrust-8*pray,handY=-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray-reach;
   const shieldX=-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
   const shieldY=-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
   function limb(ux,uy,vx,vy,fore){
@@ -17947,7 +18048,8 @@ function warrior(A,T,t,a,head){
   const wx=handX*1.03,wy=handY*.882;
   const angle=(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute
     -(bash?.17:hammer?.39:heavy||quake?.64:.52)*draw+(judge?.64:quake?(rich&&!hammer?1.49:1.73):heavy?1.52:1.34)*extend
-    -.22*thrust-.27*brace+.11*pray-.12*stride;
+    -.22*thrust-.27*brace+.11*pray-.12*stride
+    -(ride?(.08+.28*clear)*(1-draw)*(1-extend)+(.53+.53*clear)*extend:0);
   A.part('weapon');
   const special=!bare&&A.specialWeapon(wx,wy,angle,1);
   at(wx,wy,angle);
@@ -18207,6 +18309,7 @@ function mage(A,T,t,a,head){
  A.part('feet');
  if(ride){
    boot(9,-31,-.22,.93);
+   X(9,-31,-.22,()=>stirrup(A,6,-1),.93);
    A.part('legs');
    draw('M-22 -118 L16 -116 Q46 -103 51 -84 L29 -61 21 -50 -12 -62 -40 -82 -42 -100Z',priest?linen:cloth);
    flat('M-24 -108 Q-9 -79 34 -94 L9 -84 44 -82 19 -58 -15 -67 -36 -86Z',priest?fold:night);
@@ -18400,7 +18503,8 @@ function mage(A,T,t,a,head){
      L('M19 -19 26 -7',wrists?brass:sun,1.45);
      if(cuff>0&&cuff<5&&!A.low)L('M21 -23 30 -10',brass,cuff<3?1.6:3);
      // 抬杖时腕部回正，杖头错开脸和帽檐。
-     X(33,-18,.225+lift-.015*flow-.05*stride-.66*point,staff,1.05,1.02)
+     // 长颈坐骑上收腕立杖，握把仍在同一只手里。
+     X(33,-18,.225+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0),staff,1.05,1.02)
    });
    X(0,0,0,()=>{
    A.part('chest');
@@ -18770,7 +18874,7 @@ function rogue(A,T,t,a,head) {
      line('M8-2L14 3 24 6',edge,1.42);
      line('M-8 1L4 3',dark,1.76);
      if(near)crest(boot,-1,-2,.51);
-     if(ride)line('M-16-2Q-21 19 8 16L20 15 20 6',steel,2.53);
+     if(ride)stirrup(A,6,14);
    });
    A.part('legs');
    X(kx,ky,ride?.24:stride*.28*run,()=>{
@@ -18806,9 +18910,10 @@ function rogue(A,T,t,a,head) {
 
  // 仰射、疾射和蓄力共享同一个弦心，角度变化时手、箭、弦一起转动。
  const recoil=release*up;
- const angle=(.32+.035*wind-.05*stride)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
+ const clear=ride?(A.saddle?.clearance||.4):0;
+ const angle=(.32+.035*wind-.05*stride-.2*clear)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
  const bx=70+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
- const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil;
+ const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil-11*clear;
  let specialBow=false;
  function stringX(){return specialBow&&Number.isFinite(A.bowTipX)?A.bowTipX:-26}
  function nock(){return stringX()*(1-pull)-97*pull}
@@ -18958,7 +19063,7 @@ function rogue(A,T,t,a,head) {
  const handMotion=run>.025||up>.001;
  // 交错出手时近手滞后，终结技先收肘再前探，疾攻的副手守在身前。
  const farX=68+(finish?27:cross?9:20)*strike+6*stride-(finish?13*bow:0);
- const farY=-107-(finish?4:cross?35:26)*strike+6*stride-(finish?23*bow:0);
+ const farY=-107-(finish?4:cross?35:26)*strike+6*stride-(finish?23*bow:0)-24*clear*strike;
  let nearX=-49+(quick?17:finish?86:75)*opposite-13*stride;
  let nearY=-74-(quick?9:finish?57:37)*opposite-(finish?26:8)*bow-5*stride;
  const elbow=-48+49*up-49*draw*up+stride*9*(1-up);
@@ -19453,6 +19558,18 @@ function relic(A,x,y,rotation,scale=1,off=false){
 }
   const clamp=n=>Math.max(0,Math.min(1,n));
   const mountLeg=look=>style(look).sy*96;
+  // 蹬环在每种靴子的局部坐标里收口，随脚跟转，不靠人物身高估算。
+  function stirrup(A,x,y){
+    const {c,L,P,low}=A,trim=A.saddle?.trim||'#deb566';
+    A.part('');c.save();c.translate(x,y);
+    const rim='M-14 -11L-13 0Q-1 3 14 0L13 -8';
+    L(rim,'#221820',6);L(rim,trim,2.8);
+    if(!low){
+      L('M-10 0L3 1','#fff2c5',1.5);
+      P('M-18 -12L-14 -17 -10 -12 -14 -6Z',trim,'#39202a',1.75);
+    }
+    c.restore();A.part('feet')
+  }
   function draw(c,x,y,look,o={}){
     const M=style(look),{sx,sy,paint,gear}=M;
     const t=o.t||0,move=clamp(o.mv||0),phase=o.ph||0,stride=Math.sin(phase)*move;
@@ -19466,6 +19583,7 @@ function relic(A,x,y,rotation,scale=1,off=false){
     const h=FIG.h,prev=act?h.swapBrush(c):null;
     try{
       const A=Object.assign(brush(c,M),M,{identity:look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
+      if(riding)A.saddle=o.riding;
       A.specialWeapon=(...args)=>relic(A,...args);
       c.translate(x,y);c.scale((o.dir||1)*s,s);
       if(!o.noShadow)A.E(0,.85,66*sx,16*sy,'rgba(0,0,0,.40)');
@@ -24473,13 +24591,15 @@ const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless',
 function khGestureKind(cls,id){
   return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
 }
-function khArmCue(G,u,id){
+function khArmCue(G,u,id,target){
   if(!u.cls||!SK[id])return;
   const r=rs(u);
   const k=khGestureKind(u.cls,id);
   const read=r.reading===id;
+  const dir=read&&target&&Math.abs(target.x-u.x)>1?Math.sign(target.x-u.x):0;
+  if(dir)r.dir=dir;
   r.reading='';
-  r.gesture={skill:id,k,start:G.t,read,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
+  r.gesture={skill:id,k,start:G.t,read,dir,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
 }
 function khSkillPose(G,u,r,al){
   if(!u.alive||u.act==='stag'||u.act==='die'||u.stun>0)return null;
@@ -24559,10 +24679,10 @@ function khBrush4(c,x,y,L,o){
     }
     rec.slot=null;rec.time=-100;khTiles4.set(id,rec);
   }
-  if(o.t<rec.time || rec.slot!==slot || Math.abs(ph-rec.ph)>(o.riding?2.8:1.02) || Math.abs(o.mv-rec.mv)>.32){
+  if(o.t<rec.time || rec.slot!==slot || rec.mount!==o.riding?.id || Math.abs(ph-rec.ph)>(o.riding?2.8:1.02) || Math.abs(o.mv-rec.mv)>.32){
     const g=rec.g;g.clearRect(0,0,w,h);
     g.save();try{FIG.draw(g,u,v,L,{t:o.t,s:r,dir:1,mv:o.mv,ph:o.ph,hit:0,riding:o.riding,noShadow:o.noShadow,battle:true})}finally{g.restore()}
-    rec.slot=slot;rec.time=o.t;rec.ph=ph;rec.mv=o.mv;
+    rec.slot=slot;rec.time=o.t;rec.ph=ph;rec.mv=o.mv;rec.mount=o.riding?.id;
   }
   if(o.dir<0){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(rec.im,-60*s,-102*s,128*s,116*s);c.restore()}
   else c.drawImage(rec.im,x-60*s,y-102*s,128*s,116*s);
@@ -29920,6 +30040,57 @@ function ftext(x, y, z, s, col, size, o) {
 }
 function ring(x, y, r0, r1, life, col, w) { FX.rings.push({ x, y, r0, r1, t: 0, life, col, w: w || 3 }) }
 function beam(a, b, col, life) { FX.beams.push({ a, b, col, t: 0, life: life || .3 }) }
+// 世界坐标的挂点。只在贴到画布时使用 W2S，镜头缩放、震动和纵深各计一次。
+function khFxBodyScale(r,look){
+  return (r.rise?r.seatScale||.8:1)*FIG.mountLeg(look)/(96*.205)
+}
+function khFxAnchor(u,al=1,height=34,emit=false){
+  const x=lerp(u.px??u.x,u.x,al),y=lerp(u.py??u.y,u.y,al);
+  if(!u.cls||!CLS[u.cls])return [x,y,uz(u)];
+  const r=rs(u),ride=!!r.rise,z=VIEW.z;
+  const s=khFxBodyScale(r,heroLook(u));
+  const seat=ride?(r.seatX||0)/z:0,rise=ride?r.rise/z:0;
+  let dx=0;
+  if(emit){
+    // 施法者的亮点在左掌，弓、锤和近战动作伸向前手。
+    const dir=r.dir||(Math.cos(u.face||0)>=0?1:-1);
+    dx=dir*(u.cls==='mage'?-21:u.cls==='priest'?-18:u.cls==='hunter'?21:16);
+  }
+  return [x+seat+dx*s,y,rise+height*s]
+}
+// 普通三元组仍是固定落点。单位连线只记 ID，单位离场时保留最后一帧。
+function khFxLink(u,emit=false,height=34){
+  const pin=khFxAnchor(u,1,height,emit);
+  pin.push(u.id,emit,height);
+  return pin
+}
+function khFxEndpoint(G,pin,al){
+  const u=pin.length>3&&G.byId[pin[3]];
+  if(!u)return pin;
+  const a=khFxAnchor(u,al,pin[5],pin[4]);
+  pin[0]=a[0];pin[1]=a[1];pin[2]=a[2];return pin
+}
+// 只缓存离手瞬间的模型偏移，不改弹道数据。离手后角色转身、下马不再拖动飞弹。
+const khLaunchPins=new WeakMap();
+function khFxShot(G,p,al){
+  const u=G.byId[p.s],t=G.byId[p.tid];
+  let start=khLaunchPins.get(p);
+  if(!start){
+    const a=u&&!p.t2bird?khFxAnchor(u,1,u.cls==='hunter'?31:36,true):null;
+    const h=p.t2bird?74+Math.sin(NOW*3)*6:a?a[2]:34;
+    start={x:p.px,y:p.py,dx:a?a[0]-u.x:0,h};
+    khLaunchPins.set(p,start);
+  }
+  const x=lerp(p.px,p.x,al),y=lerp(p.py,p.y,al);
+  const target=t?khFxAnchor(t,al):null;
+  const tx=target?target[0]:p.x,ty=target?target[1]:p.y,tz=target?target[2]:34;
+  const dx=target?tx-lerp(t.px??t.x,t.x,al):0;
+  const done=Math.hypot(x-start.x,y-start.y);
+  const left=Math.max(0,Math.hypot(tx-dx-x,ty-y)-(t?.r||0)*.6);
+  const k=done/Math.max(.001,done+left),wx=x+lerp(start.dx,dx,k),h=lerp(start.h,tz,k);
+  const ang=Math.atan2((ty-y)*KY+h-tz,tx-wx);
+  return [wx,y,h,ang]
+}
 function banner(s, col, life) { FX.banner = { s, col: col || '#f0e6d0', t: 0, life: life || 2.2 } }
 function toast(s, key) { if (key) { if (FX.hint[key] && NOW - FX.hint[key] < 1.8) return; FX.hint[key] = NOW } FX.toast = { s, t: 0, life: 1.9 } }
 function feed(s, col) { FX.feed.push({ s, col: col || '#d8cfbd', t: 0 }); if (FX.feed.length > 5) FX.feed.shift() }
@@ -30031,7 +30202,7 @@ function drainEvents(G) {
         else if (e.abs > 0) khNumber(t,'block',e.abs);
         if (e.av && e.v > 0) { FX.flash = Math.max(FX.flash, .28); FX.flashC = '255,50,30'; FX.shake = Math.max(FX.shake, 5) }
       }
-      if (e.v > 0 && e.s) burst(t.x, t.y, uz(t), mine || t === P ? 4 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
+      if (e.v > 0 && e.s) burst(...khFxAnchor(t), mine || t === P ? 4 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
     } break;
     case 'heal': {
       const t = G.byId[e.t]; if (!t || e.v <= 0) break;
@@ -30046,30 +30217,52 @@ function drainEvents(G) {
     case 'miss': { const t = G.byId[e.t]; if (t) ftext(t.x, t.y, 62, e.khGuard==='parry'?'招架':e.khGuard==='dodge'?'闪避':'躲开', '#c0d0e0', 12) } break;
     case 'sk': {
       const u = G.byId[e.u], t = G.byId[e.t], mine = e.u === me, v = mine ? 1 : .32; if (!u) break;
-      khArmCue(G,u,e.id);
+      khArmCue(G,u,e.id,t);
+      // 天赋已在实际落点发出专属效果。别在施法者脚下再画原技能的范围。
+      const f=u.flags||{};
+      if((e.id==='m_ring'&&f.t_firering)||
+         (e.id==='pl_ground'&&f.t_holyspring)||
+         (e.id==='p_prayer'&&(f.t_hexflame||f.t_prayershield))||
+         (e.id==='w_quake'&&f.t_tripquake)||
+         (e.id==='w_taunt'&&f.t_throwtaunt))break;
+      if(e.id==='p_ward'&&f.t_sprout){
+        if(t)ring(t.x,t.y,12,31,.32,'154,227,139',3);
+        sfx('heal',v*.7);break
+      }
       if (mine && FX.impact && KH_SWING.has(e.id)) rs(u).strikeUntil = NOW+.45;
       switch (e.id) {
         case 'w_slash': case 'r_cut': case 'pl_strike': case 'r_exec': sfx('swing', v); sfx('hit', v * .8); if (e.id === 'pl_strike' && t) burst(t.x, t.y, uz(t), 6, 'gold', 80, 4, .3, 0); if (e.id === 'r_exec' && t) burst(t.x, t.y, uz(t), 10, 'red', 120, 5, .35, 0); break;
-        case 'w_bash': case 'r_kick': case 'pl_hammer': sfx('clang', v); if (e.id === 'pl_hammer' && t) beam([u.x, u.y, 42], [t.x, t.y, uz(t)], '255,232,150', .2); break;
+        case 'w_bash': case 'r_kick': case 'pl_hammer': sfx('clang', v); if (e.id === 'pl_hammer' && t) beam(khFxLink(u,true,36), khFxLink(t), '255,232,150', .2); break;
         case 'w_taunt': case 'pl_taunt': sfx('taunt', v); ring(u.x, u.y, 10, 130, .4, '216,88,60', 3); if (t) ftext(t.x, t.y, utop(t) + 10, '！', '#ff7050', 24, { vx: 0 }); break;
         case 'w_quake': sfx('quake', v); ring(u.x, u.y, 20, 135, .35, '200,150,90', 6); burst(u.x, u.y, 2, 16, 'gold', 150, 5, .5, 90); FX.shake = Math.max(FX.shake, mine ? 4.5 : 2); break;
         case 'w_wall': case 'pl_ward': case 'p_ward': sfx('shield', v); { const q = t || u; ring(q.x, q.y, 44, 20, .3, e.id === 'w_wall' ? '170,190,210' : '255,236,170', 3) } break;
         case 'w_charge': sfx('rush', v); break;
         case 'pl_ground': sfx('fire', v); ring(u.x, u.y, 20, 105, .4, '255,214,120', 5); break;
-        case 'm_bolt': sfx('fire', v); break; case 'm_ice': sfx('ice', v); break; case 'p_smite': sfx('holy', v * .7); break;
-        case 'm_counter': sfx('intr', v * .6); if (t) beam([u.x, u.y, 42], [t.x, t.y, uz(t)], '181,140,240', .22); break;
-        case 'h_conc': sfx('bow', v); if (t) beam([u.x, u.y, 42], [t.x, t.y, uz(t)], '224,184,96', .18); break;
+        case 'm_bolt': sfx(f.t_frostbolt?'ice':'fire', v); break; case 'm_ice': sfx('ice', v); break; case 'p_smite': sfx('holy', v * .7); break;
+        case 'm_counter': sfx('intr', v * .6); if (t) beam(khFxLink(u,true,36), khFxLink(t), '181,140,240', .22); break;
+        case 'h_conc': sfx('bow', v); if (t) beam(khFxLink(u,true,31), khFxLink(t), '224,184,96', .18); break;
         case 'm_ring': sfx('ice', v); ring(u.x, u.y, 20, 150, .4, '150,215,245', 6); burst(u.x, u.y, 4, 16, 'ice', 180, 5, .45, 0); break;
         case 'm_meteor': sfx('fire', v); break;
-        case 'p_mend': case 'pl_light': sfx('heal', v); if (t) { if (t !== u) beam([u.x, u.y, 44], [t.x, t.y, 34], '255,232,150', .3); burst(t.x, t.y, 30, 6, 'gold', 55, 5, .5, 60) } break;
-        case 'p_hot': sfx('heal', v * .7); if (t) burst(t.x, t.y, 20, 7, 'green', 40, 4.5, .6, 50); break;
+        case 'p_mend': case 'pl_light': sfx('heal', v); if (t) { if (t !== u) beam(khFxLink(u,true,36), khFxLink(t), '255,232,150', .3); burst(...khFxAnchor(t), 6, 'gold', 55, 5, .5, 60) } break;
+        case 'p_hot': sfx('heal', v * .7); if (t) burst(...khFxAnchor(t,1,20), 7, 'green', 40, 4.5, .6, 50); break;
         case 'p_prayer': sfx('holy', v); ring(u.x, u.y, 30, 320, .6, '255,232,150', 4); break;
-        case 'p_purify': sfx('holy', v * .7); if (t) burst(t.x, t.y, 30, 12, 'white', 70, 4, .5, 40); break;
+        case 'p_purify': sfx('holy', v * .7); if (t) burst(...khFxAnchor(t), 12, 'white', 70, 4, .5, 40); break;
         case 'h_aim': case 'h_quick': case 'h_rain': sfx('bow', v); break;
         case 'h_trap': sfx('clang', v * .6); break;
         case 'r_poison': sfx('poison', v); if (t) burst(t.x, t.y, uz(t), 8, 'green', 60, 4, .5, 20); break;
         case 'r_evade': sfx('blink', v * .7); ring(u.x, u.y, 30, 12, .3, '192,208,224', 3); break;
       }
+    } break;
+    case 'chain': {
+      // 九婴的九首连啼也叫 chain，只有玩家技能事件携带实际跳跃顺序。
+      if(!Array.isArray(e.ids)){mech2Events(G,e);break}
+      let prev=G.byId[e.u];
+      for(const id of e.ids){
+        const next=G.byId[id];
+        if(prev&&next)beam(khFxLink(prev,prev.id===e.u,36),khFxLink(next),'196,167,255',.26);
+        prev=next
+      }
+      if(e.ids.length&&!e.echo)sfx('shock',e.u===me?.8:.28);
     } break;
     case 'swing': sfx('swing', e.u === me ? .7 : .2); break;
     case 'shoot': { const u = G.byId[e.u]; sfx(u && u.cls === 'hunter' ? 'bow' : 'holy', e.u === me ? .45 : .16) } break;
@@ -30087,8 +30280,17 @@ function drainEvents(G) {
       break;
     }
     case 'proc': if (e.u === me) { toast('连珠 · 下一发炎爆瞬发', 'proc'); sfx('holy', .6) } break;
-    case 'pot': sfx('heal', 1); burst(P.x, P.y, 30, 12, 'red', 60, 5, .6, 60); break;
-    case 'hit': { const t = G.byId[e.t]; if (!t) break; const z = uz(t); if (e.p === 'fire') { sfx('fireHit', .7); burst(t.x, t.y, z, 12, 'fire', 120, 7, .4, 30) } else if (e.p === 'ice') burst(t.x, t.y, z, 9, 'ice', 110, 4.5, .35, 0); else if (e.p === 'holy') burst(t.x, t.y, z, 5, 'gold', 70, 4, .3, 0); else if (e.p === 'vbolt') { burst(t.x, t.y, z, 10, 'violet', 110, 6, .4, 0); sfx('fireHit', t === P ? .6 : .25) } else sfx('hit', .18) } break;
+    case 'pot': sfx('heal', 1); burst(...khFxAnchor(P), 12, 'red', 60, 5, .6, 60); break;
+    case 'hit': {
+      const t=G.byId[e.t];
+      if(!t||t.reset||t.fly||t.down>0||t.m7down||t.swal>0||t.def?.sunk)break;
+      const [x,y,z]=khFxAnchor(t);
+      if(e.p==='fire'){sfx('fireHit',.7);burst(x,y,z,12,'fire',120,7,.4,30)}
+      else if(e.p==='ice')burst(x,y,z,9,'ice',110,4.5,.35,0);
+      else if(e.p==='holy')burst(x,y,z,5,'gold',70,4,.3,0);
+      else if(e.p==='vbolt'){burst(x,y,z,10,'violet',110,6,.4,0);sfx('fireHit',t===P?.6:.25)}
+      else sfx('hit',.18)
+    } break;
     case 'trap': sfx('ice', 1); ring(e.x, e.y, 10, e.boom ? 110 : 50, .35, '150,215,245', 5); burst(e.x, e.y, 6, e.boom ? 22 : 12, 'ice', 160, 5, .45, 60); break;
     case 'boom':
       if (e.fire) { sfx('boom', .9); burst(e.x, e.y, 6, 26, 'fire', 220, 10, .6, 120); ring(e.x, e.y, 20, e.r, .35, '255,150,70', 5); FX.decals.push({ x: e.x, y: e.y, r: e.r * .8, t: 0, life: 7 }); FX.shake = Math.max(FX.shake, 3) }
@@ -30191,6 +30393,8 @@ function drawUnit(c, G, u, al, t, dt) {
   if(u===G.player && u.cls==='rogue' && G.khPathState?.ti===2)khDrawShade(c,G,t);
   const down = khFall(u,r,dt);
   { const ca = Math.cos(r.a); r.dir = ca > .24 ? 1 : ca < -.24 ? -1 : (r.dir || 1) }      // 人是侧身画的：只分朝左朝右，正上正下时保持原来那边，免得来回翻
+  // 目标穿过施法者时，收招仍朝原目标的实际方向。战斗朝向和凝视判定不变。
+  if(r.gesture?.dir&&G.t-r.gesture.start<r.gesture.duration&&!u.cast)r.dir=r.gesture.dir;
   const actT = u.actT + (G.state === 'play' ? al * TICK : 0);
   const at = u === G.player ? khSwingTime(u,r,actT) : actT;
   let hit = u.hitT > (u.team === 1 ? .13 : 0) && (FX.impact || u.team === 0) ? 1 : 0;
@@ -30253,17 +30457,20 @@ function drawUnit(c, G, u, al, t, dt) {
   if (hasBuff(u, 'evade')) c.globalAlpha = .55;
   const ride=khRider(G,u);
   if(ride){
-    o.world=true;o.run=khRideSpeed(G,u)>1;
+    o.world=true;o.run=khRideSpeed(G,u)>1;o.anchor=r;
     r.rise=khDrawRider(c,X,Y,L,o,ride);
   }else{r.rise=0;drawHuman(c,X,Y,L,o)}
   c.globalAlpha = 1;
-  if(u===G.player && G.khProc)khHeroFlare(c,G,u,X,Y,Z,t,r.rise);
-  if (u.shield > 0 || u.khShell>0&&u.khUntil>G.t || khPathWallNow(G,u)>0) { c.strokeStyle = u.khShell>0&&u.khUntil>G.t?'rgba(114,234,212,.65)':'rgba(255,236,170,.55)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y - 33 * Z, 21 * Z, 40 * Z, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,236,170,.07)'; c.fill() }
-  if (hasBuff(u, 'wall')) { c.strokeStyle = 'rgba(190,210,235,.75)'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(X, Y - 33 * Z, 23 * Z, 42 * Z, 0, 0, TAU); c.stroke() }
-  if (hasBuff(u, 'dot')) { for (let i = 0; i < 2; i++) { const a = t * 3.2 + i * PI; LIGHTS.push({ x: X + Math.cos(a) * 15 * Z, y: Y - (26 + Math.sin(a) * 9) * Z, r: 11 * Z, c: 'violet', a: .9 }) } }
-  if (hasBuff(u, 'hot') && Math.random() < dt * 5) part({ x: wx + (Math.random() - .5) * 20, y: wy, z: 6 + Math.random() * 20, vz: 36, life: .7, r: 3.5, c: 'green' });
-  if (u.cast && u.cls === 'mage' && Math.random() < dt * 24) part({ x: wx + (Math.random() - .5) * 26, y: wy + (Math.random() - .5) * 10, z: 30 + Math.random() * 30, vz: 30, life: .4, r: 3.5, c: 'fire' });
-  if (u.hot && Math.random() < dt * 20) part({ x: wx + (Math.random() - .5) * 20, y: wy, z: 40 + Math.random() * 20, vz: 40, life: .4, r: 4, c: 'fire' });
+  // 贴身法术跟随骑手的鞍位、朝向和体型。地圈仍以角色碰撞点为中心。
+  const off=ride?r.seatX||0:0,baseX=X+off,baseY=Y-r.rise;
+  const bodyScale=khFxBodyScale(r,L),bodyZ=bodyScale*Z;
+  const fxX=wx+off/Z,lift=r.rise/Z;
+  if (u.shield > 0 || u.khShell>0&&u.khUntil>G.t || khPathWallNow(G,u)>0) { c.strokeStyle = u.khShell>0&&u.khUntil>G.t?'rgba(114,234,212,.65)':'rgba(255,236,170,.55)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(baseX, baseY - 33 * bodyZ, 21 * bodyZ, 40 * bodyZ, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,236,170,.07)'; c.fill() }
+  if (hasBuff(u, 'wall')) { c.strokeStyle = 'rgba(190,210,235,.75)'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(baseX, baseY - 33 * bodyZ, 23 * bodyZ, 42 * bodyZ, 0, 0, TAU); c.stroke() }
+  if (hasBuff(u, 'dot')) { for (let i = 0; i < 2; i++) { const a = t * 3.2 + i * PI; LIGHTS.push({ x: baseX + Math.cos(a) * 15 * bodyZ, y: baseY - (26 + Math.sin(a) * 9) * bodyZ, r: 11 * Z, c: 'violet', a: .9 }) } }
+  if (hasBuff(u, 'hot') && Math.random() < dt * 5) part({ x: fxX + (Math.random() - .5) * 20, y: wy, z: lift+(6 + Math.random() * 20)*bodyScale, vz: 36, life: .7, r: 3.5, c: 'green' });
+  if (u.cast && u.cls === 'mage' && Math.random() < dt * 24) part({ x: fxX + (Math.random() - .5) * 26, y: wy + (Math.random() - .5) * 10, z: lift+(30 + Math.random() * 30)*bodyScale, vz: 30, life: .4, r: 3.5, c: u.cast.id==='m_bolt' && u.flags?.t_frostbolt?'ice':'fire' });
+  if (u.hot && Math.random() < dt * 20) part({ x: fxX + (Math.random() - .5) * 20, y: wy, z: lift+(40 + Math.random() * 20)*bodyScale, vz: 40, life: .4, r: 4, c: 'fire' });
 }
 function drawGround(c, hw, hh) {
   if (SCENE.kind === 'big') { drawBigGround(c, hw, hh); return }      /* 团本大地图（36_raidmap.js） */
@@ -30294,7 +30501,20 @@ function render(G, al) {
   const vis = (x, y, m) => { const dx = (x - CAM.x) * Z, dy = (y - CAM.y) * Z * KY; return dx > -LW / 2 - m && dx < LW / 2 + m && dy > -LH / 2 - m * .5 && dy < LH / 2 + m * 1.6 };
   for (let i = FX.decals.length - 1; i >= 0; i--) { const d = FX.decals[i]; d.t += dt; if (d.t >= d.life) { FX.decals.splice(i, 1); continue } const [X, Y] = W2S(d.x, d.y); c.fillStyle = 'rgba(0,0,0,' + .42 * (1 - d.t / d.life) + ')'; c.beginPath(); c.ellipse(X, Y, d.r * Z, d.r * Z * KY, 0, 0, TAU); c.fill() }
   // 己方铺在地上的：圣骑士的灼地、猎人的箭雨和冰夹
-  for (const f of G.fz) { const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7); c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
+  for (const f of G.fz) {
+    const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7);
+    if(f.k==='cloud'){
+      // 毒云和箭雨共用范围判定，毒云显示青绿色雾气，不再飘落箭矢。
+      c.save();c.beginPath();c.ellipse(X,Y,rx,rx*KY,0,0,TAU);
+      c.fillStyle='rgba(127,188,87,.13)';c.fill();c.strokeStyle='rgba(168,211,113,.75)';c.lineWidth=1.5;c.stroke();
+      if(!FX.low)for(let j=0;j<5;j++){
+        const a=t*.65+j*2.4+f.id,d=rx*(.25+j*.09);
+        c.beginPath();c.ellipse(X+Math.cos(a)*d,Y+Math.sin(a)*d*KY,rx*.25,rx*.11,a*.1,0,TAU);
+        c.fillStyle='rgba(165,219,92,.12)';c.fill()
+      }
+      c.restore();continue
+    }
+    c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
   for (const tr of G.traps) { const [X, Y] = W2S(tr.x, tr.y); c.strokeStyle = 'rgba(160,225,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y, 15 * Z, 15 * Z * KY, 0, 0, TAU); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.moveTo(X + Math.cos(a) * 9 * Z, Y + Math.sin(a) * 9 * Z * KY); c.lineTo(X + Math.cos(a) * 15 * Z, Y + Math.sin(a) * 15 * Z * KY - 4) } c.stroke(); LIGHTS.push({ x: X, y: Y, r: 22 * Z, c: 'ice', a: .5 }) }
   // 洪流不铺红色地面，不遮盖首领机制的警示圈。
   const sea=P.khSoul?.surge;
@@ -30372,11 +30592,11 @@ function render(G, al) {
     else {
       const p = o;
       if (p.k === 'meteor') { const [X, Y] = W2S(p.x, p.y), h = p.t / .5 * 300 * Z; c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X + h * .2, Y - h, 9 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X + h * .2, y: Y - h, r: 60 * Z, c: 'fire', a: 1 }); if (!FX.low) part({ x: p.x + h * .2 / Z, y: p.y, z: h / Z, vz: 60, life: .35, r: 10, c: 'fire' }); continue }
-      const wx = lerp(p.px, p.x, al), wy = lerp(p.py, p.y, al), [X, Y0] = W2S(wx, wy), tg2 = G.byId[p.tid], Y = Y0 - (tg2 ? (tg2.kind==='boss'?uz(tg2):Math.min(60, uz(tg2) + 14)) : 34) * Z, ang = Math.atan2((p.y - p.py) * KY, p.x - p.px);
-      if (p.k === 'fire') { c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X, Y, 4.2 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 30 * Z, c: 'fire', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: 34, vx: (Math.random() - .5) * 20, vz: (Math.random() - .5) * 20, life: .28, r: 6.5, c: 'fire' }) }
+      const [wx,wy,height,ang]=khFxShot(G,p,al),[X,Y0]=W2S(wx,wy),Y=Y0-height*Z;
+      if (p.k === 'fire') { c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X, Y, 4.2 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 30 * Z, c: 'fire', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: height, vx: (Math.random() - .5) * 20, vz: (Math.random() - .5) * 20, life: .28, r: 6.5, c: 'fire' }) }
       else if (p.k === 'ice') { c.save(); c.translate(X, Y); c.rotate(ang); c.fillStyle = '#d8f4ff'; c.beginPath(); c.moveTo(9 * Z, 0); c.lineTo(0, 3.2 * Z); c.lineTo(-7 * Z, 0); c.lineTo(0, -3.2 * Z); c.closePath(); c.fill(); c.restore(); LIGHTS.push({ x: X, y: Y, r: 20 * Z, c: 'ice', a: .9 }) }
       else if (p.k === 'holy') { c.fillStyle = '#fff4c8'; c.beginPath(); c.arc(X, Y, 3 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 20 * Z, c: 'gold', a: .85 }) }
-      else if (p.k === 'vbolt') { c.fillStyle = '#e8dcff'; c.beginPath(); c.arc(X, Y, 3.6 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 26 * Z, c: 'violet', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: 30, life: .25, r: 5, c: 'violet' }) }
+      else if (p.k === 'vbolt') { c.fillStyle = '#e8dcff'; c.beginPath(); c.arc(X, Y, 3.6 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 26 * Z, c: 'violet', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: height, life: .25, r: 5, c: 'violet' }) }
       else { const l = (p.big ? 22 : 16) * Z, dx = Math.cos(ang), dy = Math.sin(ang); c.strokeStyle = '#0a0908'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(X - dx * l, Y - dy * l); c.lineTo(X, Y); c.stroke(); c.strokeStyle = '#d2c9b2'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(X - dx * l, Y - dy * l); c.lineTo(X, Y); c.stroke(); if (p.big) LIGHTS.push({ x: X, y: Y, r: 16 * Z, c: 'gold', a: .7 }) }
     }
   }
@@ -30387,7 +30607,19 @@ function render(G, al) {
   drawSys(c, G, t);
   tal2Draw(c, G, t);      /* 天赋第二层以后：朱雀、镇岳、头顶的状态字（42_tal2fx.js） */
   if (behindBoss) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .85; khDrawRider(c, X, Y, heroLook(P), { cue:khSkillPose(G,P,r,al),world:true,run:khRideSpeed(G,P)>1,s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: khSwingTime(P,r,P.actT+(G.state === 'play' ? al*TICK : 0)) },khRider(G,P)); c.globalAlpha = 1; c.strokeStyle = inDanger?'#ff5141':'#ffdc7b'; c.lineWidth = inDanger?3.4:2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
-  for (let i = FX.beams.length - 1; i >= 0; i--) { const b = FX.beams[i]; b.t += dt; if (b.t >= b.life) { FX.beams.splice(i, 1); continue } const k = 1 - b.t / b.life, p0 = W2S(b.a[0], b.a[1]), p1 = W2S(b.b[0], b.b[1]); c.strokeStyle = 'rgba(' + b.col + ',' + k * .8 + ')'; c.lineWidth = 3 * k + 1; c.beginPath(); c.moveTo(p0[0], p0[1] - b.a[2] * Z); c.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 70 * Z, p1[0], p1[1] - b.b[2] * Z); c.stroke() }
+  if(G.khProc&&P.alive&&!(P.swal>0))khHeroFlare(c,G,P,al,t);
+  for(let i=FX.beams.length-1;i>=0;i--){
+    const b=FX.beams[i];b.t+=dt;
+    if(b.t>=b.life){FX.beams.splice(i,1);continue}
+    const k=1-b.t/b.life,a=khFxEndpoint(G,b.a,al),v=khFxEndpoint(G,b.b,al);
+    const p0=W2S(a[0],a[1]),p1=W2S(v[0],v[1]);
+    const y0=p0[1]-a[2]*Z,y1=p1[1]-v[2]*Z;
+    c.strokeStyle='rgba('+b.col+','+k*.8+')';c.lineWidth=3*k+1;
+    c.beginPath();c.moveTo(p0[0],y0);
+    const mid=(p0[1]+p1[1])*.5-70*Z;
+    c.quadraticCurveTo((p0[0]+p1[0])*.5,b.a.length>3||b.b.length>3?(y0+y1)*.5-30*Z:mid,p1[0],y1);
+    c.stroke()
+  }
   // 光
   c.globalCompositeOperation = 'lighter';
   for (const L of LIGHTS) { if (L.x+L.r<0 || L.x-L.r>LW || L.y+L.r<0 || L.y-L.r>LH || L.a<=0) continue; const g = GLOW[L.c] || GLOW.white; c.globalAlpha = Math.min(1, Math.max(0, L.a)); c.drawImage(g, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2) }
@@ -30717,7 +30949,7 @@ function mech3Events(G, e) {
    图内坐标以蹄尖为地面，朝右，鞍心为骑手髋关节；只读位置、步幅和施法状态。
    大图按原画笔绘制。实战复用头、躯干等部位，近景四肢解两节骨骼，队友复用小步态图。 */
 const khSteeds=(()=>{
-  const K='#181215', V='#fff2cc', G='#eabd5c', D='#784030', H='#382125',
+  const K='#221922', V='#fff2cc', G='#eabd5c', D='#784030', H='#382125',
     B='#162231', C='#a5eff6', low='#51434a', lit='rgba(255,249,226,.43)', dark='rgba(19,14,27,.35)';
   const info={
     // 鬃背中间色、阴影、亮面、饰物、垫毯、瞳光、身高、肩距、蹄宽、鞍心、图幅宽和中心
@@ -30737,7 +30969,10 @@ const khSteeds=(()=>{
   };
   for(const [id,s] of Object.entries(info)){
     const [b,d,l,g,r,e,h,w,f,x,box,dx,dy]=s;
-    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,hoof:['horse','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='emberwing'||id==='dragon'||id==='kunpeng'};
+    // 给长颈和角冠预留的前方距离，鞍毯仍在背部的承重点。
+    const clearance=id==='deer'?1:id==='horse'?.85:
+      ['taotie','dragon','emberwing','baize'].includes(id)?.65:id==='boar'?.25:.4;
+    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,clearance,hoof:['horse','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='emberwing'||id==='dragon'||id==='kunpeng'};
   }
   const traces=new Map(), parts=new Map(), strideTiles=new Map();
   function trace(d){
@@ -30746,7 +30981,7 @@ const khSteeds=(()=>{
   function path(c,d,f,w=2.7,k=K){
     const p=trace(d);
     if(f){c.fillStyle=f;c.fill(p)}
-    if(w){c.lineWidth=w;c.strokeStyle=k;c.stroke(p)}
+    if(w){c.lineWidth=w>2&&k===K?w*.84:w;c.strokeStyle=k;c.stroke(p)}
   }
   function line(c,d,s,w=2){path(c,d,null,w,s)}
   function oval(c,x,y,rx,ry,f,w=0,k=K){
@@ -30795,12 +31030,16 @@ const khSteeds=(()=>{
     path(c,'M-27 -3Q-13 1 15 -5L20 14 8 22 1 20 -13 27 -24 21Z',r,1.6);
     path(c,'M-23 3Q-9 3 13 0L16 12 4 17 -13 21 -21 17Z',dark,0);
     line(c,'M-24 4L-21 19 -13 23 1 16 7 19 17 13',g,2);
+    line(c,'M-22 5L-19 17 -13 20 -2 14M5 15L8 16 14 12',lit,1.25);
+    path(c,'M-22 20L-13 24 -9 22 -13 30Z',g,1.35);
+    path(c,'M10 23L16 13 20 11 18 20Z',g,1.3);
     line(c,'M-20 5L-18 13 -13 15 -9 12 -12 9 -15 11',g,1.8);
     path(c,'M-21 2L-26 -10 -21 -12Q-15 -5 9 -8L17 -14 22 -10 17 0Q1 7 -21 2Z','#673531',2.6);
     path(c,'M-23 -9Q-9 -3 10 -6L17 -12 20 -9 13 -2Q-2 3 -18 -1Z','#a65a38',0);
     line(c,'M-23 -10L-16 -7M11 -7L17 -12',g,2.5);
     path(c,'M7 0L15 -1 13 19 6 22Z',D,1.5);
     oval(c,11,5,3.5,3.5,g,1.5);gem(c,-14,5,4,id==='horse'?G:m.e);
+    line(c,'M9 4L11 3M-22 5L-21 8M-21 10L-20 13',V,1.1);
     c.restore()
   }
   function back(c,m) {
@@ -30927,7 +31166,7 @@ const khSteeds=(()=>{
     at(c,6,-42,stag?-.2:0);
     if(stag) {
       for(let i=1;i>=0;i--){
-        at(c,i?7:-3,-3,i?.37:-.13,i?.83:1);
+        at(c,i?7:-3,-3,i?.42:.045,i?.83:1);
         path(c,'M-3 1L-9 -16 -22 -26 -22 -32 -16 -26 -17 -39 -13 -34 -13 -24 -7 -20 -8 -30 -4 -44 -2 -40 -4 -29 2 -34 7 -34 -3 -23 -2 -16 6 -21 11 -21 5 -14 -1 -10 3 2Z',i?'#a57643':g,2.5);
         if(!i){line(c,'M-4 -11L-5 -25 -3 -36M-10 -19L-17 -24',V,1.6);gem(c,-4,-21,3,m.e)}
         c.restore()
@@ -31073,7 +31312,7 @@ const khSteeds=(()=>{
       path(c,'M-23 13Q-28 -6 -12 -25L-29 -37 -5 -35 18 -25 24 -8 42 -8 52 -14 51 2 42 9 19 12 9 21 -5 14 -15 18Z',b,3.6);
       path(c,'M-6 10L2 6 26 1 42 -1 51 -6 47 5 24 14 13 13 3 21Z','#d9e1ba',2.5);
       path(c,'M-13 3L-30 -1 -25 -6 -42 -9 -31 -13 -41 -20 -15 -16 -25 -30 -9 -26 3 -10 -8 -14Z',l,2.6);
-      horn(c,'M-1 -19L-29 -42 -19 -44 -31 -61 -11 -47 -10 -60 0 -36 8 -25Z',g,'M-2 -33L-14 -43');
+      horn(c,'M-1 -19L-21 -42 -13 -44 -21 -61 -5 -47 -2 -60 3 -36 8 -25Z',g,'M0 -33L-10 -43');
       horn(c,'M11 -24L11 -44 16 -40 26 -50 23 -35 17 -26Z',g,'M17 -31L20 -38');
       line(c,'M-5 -17L10 -11 19 -15',l,5);
       path(c,'M5 0L23 3 37 -1 32 7 13 9Z',K);
@@ -31190,10 +31429,16 @@ const khSteeds=(()=>{
       }
     }
     const grazes=id==='horse'||id==='deer',snout=id==='taotie';
-    at(c,grazes?39:snout?41:48,rise-h-(grazes?5:id==='kui'||id==='baize'?11:3),wave*.037+v*Math.sin(ph)*.078);
+    const turn=(id==='deer'?.155:grazes?.082:0)+wave*.037+v*Math.sin(ph)*.078;
+    at(c,grazes?42:snout?43:48,rise-h-(grazes?5:id==='kui'||id==='baize'?11:3),turn);
     piece(c,m,'head',head,headBox,cache);c.restore();
-    if(id==='horse'){
-      c.beginPath();c.moveTo(62,rise-h-34);c.quadraticCurveTo(38,rise-h-12,10,rise-h-21);c.strokeStyle=K;c.lineWidth=4;c.stroke();c.strokeStyle=m.g;c.lineWidth=1.6;c.stroke()
+    if(grazes){
+      // 缰绳系在口衔或鹿颈佩环上，随坐骑点头，不跨过骑手的靴子。
+      const co=Math.cos(turn),si=Math.sin(turn);
+      const u=id==='horse'?25:5,b=id==='horse'?-27:5;
+      c.beginPath();c.moveTo(42+u*co-b*si,rise-h-5+u*si+b*co);
+      c.quadraticCurveTo(30,rise-h-(id==='horse'?10:-2),m.x+13,rise-h-25);
+      c.strokeStyle=K;c.lineWidth=3.45;c.stroke();c.strokeStyle=m.g;c.lineWidth=1.3;c.stroke()
     }
     c.restore()
   }
@@ -31250,30 +31495,24 @@ const khSteeds=(()=>{
   }
   function rider(c,x,y,L,o,id){
     const m=info[id];if(!m)return drawHuman(c,x,y,L,o);
-    const hero=!o.passive, base=o.s||1, dir=o.dir||1;
+    const hero=!o.passive, base=o.s||1, dir=o.dir||(Math.cos(o.a||0)>=0?1:-1);
     const giant=L.race==='kuafu';
-    const z=base*(hero?.524:.36)*(giant?1.09:1);
+    const z=base*(hero?.524:.397)*(giant?1.09:1);
     const v=o.mv||0,ph=(o.walk||0)*Math.PI*2/(.11*157*z/base),t=o.t||0;
     let rise=lift(m,t,ph,v);
     at(c,x,y,0,z*dir,z);
     oval(c,0,1,72,10,dark);
-    const tile=typeof document!=='undefined'&&(hero?(o.world&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
+    // 队友沿用步态图。放大时使用部件原画，避免小尺寸位图拉伸后比骑手模糊。
+    const tile=typeof document!=='undefined'&&(hero?(o.world&&(z<=1.2||FX.low)&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
     if(tile)rise=tile.rise;
-    else draw(c,m,t,ph,v,o.run?1:0,rise,true,false);
+    else draw(c,m,t,ph,v,o.run?1:0,rise,!!o.world,false);
     c.restore();
-    const s=base*(hero?(giant?.773:.837):.77);
+    const s=base*(giant?.773:.837)*(hero?1:.79);
     const high=(m.h+25-rise)*z, leg=FIG.mountLeg(L)*FIG_K*s;
-    const seat=m.x-(hero?7:4);
-    if(hero){
-      // 蹬带随膝盖旋转，蹬底紧贴鞋跟。
-      const ankle=leg*.7/z;
-      at(c,x+seat*z*dir,y-high,0,z*dir,z);
-      c.beginPath();c.moveTo(9,1);c.lineTo(ankle*.42+7,ankle-5);
-      c.lineTo(ankle*.42+7,ankle+2);c.lineTo(ankle*.42-9,ankle+2);c.lineTo(ankle*.42-9,ankle-5);c.closePath();
-      c.strokeStyle=K;c.lineJoin='round';c.lineWidth=5;c.stroke();c.lineWidth=2.2;c.strokeStyle=m.g;c.stroke();c.restore()
-    }
-    const riding={x:-seat*z/(FIG_K*s),y:(high-leg)/(FIG_K*s)};
-    drawHuman(c,x+dir*seat*z,y-high+leg,L,{...o,noShadow:true,riding,s,mv:v*.3});
+    const seat=m.x-5-4*m.clearance-(giant?1.5:0);
+    if(o.anchor){o.anchor.seatX=dir*seat*z;o.anchor.seatScale=s/base}
+    const riding={id,x:-seat*z/(FIG_K*s),y:(high-leg)/(FIG_K*s),clearance:m.clearance,trim:m.g};
+    drawHuman(c,x+dir*seat*z,y-high+leg,L,{...o,dir,noShadow:true,riding,s,mv:v*.3});
     return high-leg
   }
   return {portrait,rider}
@@ -37360,7 +37599,7 @@ function tal2Events(G) {
       case 'bblade': { const t = G.byId[e.t]; if (t) { ring(t.x, t.y, 10, 50 + t.r, .3, '255,60,40', 5); if (mine) ftext(t.x, t.y, utop(t) + 12, '血刃 ×' + e.n, '#ff5040', 16, { vx: 0 }) } if (mine) FX.shake = Math.max(FX.shake, 2) } break;      /* 血刃：血怒 5 层以上砍出去，报层数 */
       case 'wave': { const t = G.byId[e.t]; if (t) burst(t.x, t.y, uz(t), 8, 'red', 120, 5, .3, 0); sfx('swing', mine ? .7 : .2) } break;
       case 'bashring': if (u) { ring(u.x, u.y, 14, 120, .35, '224,184,96', 6); burst(u.x, u.y, 4, 12, 'rgba(130,120,104,.75)', 140, 4, .4, 60) } sfx('clang', mine ? 1 : .3); break;
-      case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam([a.x, a.y, 40], [b.x, b.y, uz(b)], '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;
+      case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam(khFxLink(a,a===u,36), khFxLink(b), '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;
       case 'quake': ring(e.x, e.y, 20, 135, .3, '240,120,80', 5); burst(e.x, e.y, 2, 10, 'rgba(130,120,104,.75)', 130, 4.5, .45, 80); sfx('quake', mine ? .8 : .25); FX.shake = Math.max(FX.shake, mine ? 2.5 : 1); break;
       case 'sweep': if (u) FX.rings.push({ x: u.x, y: u.y, r0: e.r * .4, r1: e.r, t: 0, life: .28, col: '255,190,130', w: 9, a: e.a, half: 1.05 }); break;
       case 'army': ring(e.x, e.y, 10, 150, .4, '240,160,96', 8); burst(e.x, e.y, 3, 22, 'rgba(130,120,104,.8)', 200, 6, .6, 120); burst(e.x, e.y, 10, 10, 'fire', 150, 6, .4, 60); FX.shake = Math.max(FX.shake, mine ? 6 : 2); if (mine) banner('破军——断岳 6 秒不耗怒气', '#f0a060', 1.8); break;
@@ -37381,13 +37620,13 @@ function tal2Events(G) {
       case 'locust': if (mine) toast('飞蝗：边走边射', 'loc'); break;
       case 'volley': for (let i = 0; i < 10; i++) { const a = Math.random() * TAU, d = Math.random() * 190; part({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, z: 90 + Math.random() * 40, vz: -260, g: 0, life: .35, r: 2.4, c: 'rgba(230,220,180,.9)' }) } sfx('bow', mine ? .5 : .15); break;
       case 'tox': ring(e.x, e.y, 10, 95, .4, '170,230,110', 6); burst(e.x, e.y, 6, 14 + e.n * 4, 'green', 160, 5, .5, 60); sfx('poison', mine ? 1 : .3); break;
-      case 'spread': for (const id of e.ids) { const b = G.byId[id]; if (b) beam([e.x, e.y, 20], [b.x, b.y, uz(b)], '150,220,90', .4) } break;
+      case 'spread': for (const id of e.ids) { const b = G.byId[id]; if (b) beam([e.x, e.y, 20], khFxLink(b), '150,220,90', .4) } break;
       case 'envenom': { const t = G.byId[e.t]; if (t) burst(t.x, t.y, uz(t), 12, 'green', 130, 5, .45, 20) } break;
       case 'chainkill': if (mine) ftext(P.x, P.y, 90, '连杀 +3', '#ff9a60', 14, { vx: 0 }); break;
       case 'phantom': if (u) burst(u.x, u.y, 30, 18, 'violet', 160, 6, .5, 40); break;
       case 'poisonstep': ring(e.x, e.y, 10, 120, .35, '150,220,90', 5); break;
       case 'hexflame': ring(e.x, e.y, 10, 150, .4, '192,144,255', 7); burst(e.x, e.y, 10, 22, 'violet', 180, 7, .55, 90); sfx('fire', mine ? .8 : .25); break;
-      case 'massward': for (const p of G.party) if (p.alive && p.shield > 0) ring(p.x, p.y, 44, 20, .35, '255,236,170', 3); sfx('shield', mine ? .8 : .3); break;
+      case 'massward': for (const p of G.party) if (p.alive && e.ids.includes(p.id)) ring(p.x, p.y, 44, 20, .35, '255,236,170', 3); sfx('shield', mine ? .8 : .3); break;
       case 'massbell': if (u) ring(u.x, u.y, 20, 200, .5, '255,214,102', 5); break;
       case 'soulburn': burst(e.x, e.y, 30, 26, 'violet', 220, 7, .6, 80); ring(e.x, e.y, 10, 160, .4, '208,144,255', 6); FX.shake = Math.max(FX.shake, mine ? 3 : 1); break;
       case 'firering': ring(e.x, e.y, 10, 150, .4, '255,150,70', 7); burst(e.x, e.y, 6, 20, 'fire', 190, 7, .5, 80); sfx('fire', mine ? .9 : .3); break;
@@ -37533,13 +37772,17 @@ function khProcHalo(c,b,p,t){
   }
   c.restore();
 }
-function khHeroFlare(c,g,u,x,y,z,t,rise){
+function khHeroFlare(c,g,u,al,t){
   const a=khProcCurrent(g);
   if(!a || !khImpactOn())return;
   const d=a.info, ti=g.khPathState?.ti, fire=u.cls==='mage' && !ti, heal=u.cls==='priest'||u.cls==='paladin';
   const pulse=Math.sin(8*t)*.5+.5, rem=a.until-g.t;
-  const scale=z*(rise ? .83 : 1)*(u.race==='kuafu'?1.1:1);
-  c.save();c.translate(x,y-(rise||0));c.scale(scale,scale);
+  // 与同一帧的人物世界坐标一致，包含相机偏移、震屏和上下马。
+  const [wx,wy,h]=khFxAnchor(u,al),[x,y]=W2S(wx,wy);
+  const scale=VIEW.z*khFxBodyScale(rs(u),heroLook(u));
+  c.save();c.translate(x,y-h*VIEW.z);c.scale(scale,scale);
+  if(g.khGlint)khProcPulse(c,g,a.info.id);
+  c.translate(0,34);
   const alpha=Math.min(1,rem*4);
   c.globalAlpha=alpha;c.lineCap='round';
   for(const sign of [-1,1]){
@@ -37625,11 +37868,11 @@ function khDrawShade(c,g,t){
   c.lineTo(4,-13);c.lineTo(2,-2);c.lineTo(-4,-6);c.closePath();c.fill();c.stroke();
   c.fillStyle='#efdeff';c.beginPath();c.moveTo(-5,-32);c.lineTo(-1,-31);c.lineTo(-3,-29);c.moveTo(5,-32);c.lineTo(1,-31);c.lineTo(3,-29);c.fill();c.strokeStyle='#aa82ee';c.lineWidth=2.6;c.beginPath();c.moveTo(-5,-23);c.quadraticCurveTo(-13,-26,-21,-19);c.lineTo(-15,-20);c.stroke();c.restore();
 }
-function khProcPulse(c,g){
+function khProcPulse(c,g,id){
   const a=g.khGlint;
-  if(!a||FX.low||!khImpactOn()||!g.khProc||g.t-a.t>.55)return;
-  const age=(g.t-a.t)/.55,r=Math.min(LH*.21,102);
-  c.save();c.translate(LW/2,LH/2);
+  if(!a||a.id!==id||FX.low||g.t<a.t||g.t-a.t>.55)return;
+  const age=(g.t-a.t)/.55,r=43;
+  c.save();
   c.strokeStyle=a.color;c.lineCap='round';
   for(let i=0;i<2;i++){
     c.rotate(PI);c.globalAlpha=.65*(1-age);c.lineWidth=2.4;
@@ -37735,6 +37978,16 @@ function drawMap(c, G, m, big, t) {
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
   else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
 }
+// 显示当前技能实际生效的变体，沿用原来的槽位、冷却和输入。
+function khBarName(id,sk,f={}){
+  if(id==='m_ring'&&f.t_firering)return '炎环';
+  if(id==='m_bolt'&&f.t_frostbolt)return '寒弹';
+  if(id==='m_counter'&&f.t_thunderlock)return '雷锁';
+  if(id==='p_prayer')return f.t_hexflame?'咒焰':f.t_prayershield?'众护':sk.n;
+  if(id==='p_ward'&&f.t_sprout)return '春芽';
+  if(id==='pl_ground'&&f.t_holyspring)return '圣泉';
+  return sk.n
+}
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   // —— 左上：自己和队友的血条 ——
@@ -37813,11 +38066,10 @@ function drawHud(c, G) {
       const desc=path.d.note(G,P,path);
       if(desc)txt(c,desc,cx,y-10-sp,'600 10px '+FONT,path.d.color,'center',3);
     }
-    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y - 21 - sp; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, P.cast.sk.n, cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y - 21 - sp; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
   // —— 右下：技能盘 ——
-  if(G.khGlint)khProcPulse(c,G);
   let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
   for (let i = 0; i < SK_SLOTS; i++) {
     const id = G.bar[i], sk = SK[id], b = HUD.btn[i];
@@ -37834,7 +38086,7 @@ function drawHud(c, G) {
     if (lock) { c.globalAlpha = .3; drawIcon(c, sk.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
     c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
     c.globalAlpha = ready ? 1 : .45; drawIcon(c, sk.ic, x, y, r / 13.4, sk.col); c.globalAlpha = 1;
-    txt(c, back?'影返':sk.n, x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+    txt(c, back?'影返':khBarName(id,sk,P.flags), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
     if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
     else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
@@ -39042,7 +39294,7 @@ function khPathConflict(d,tal) {
   if (d.id==='m_pyro' && tal.m29) return '寒魄将炎弹改为寒弹，寒弹无法触发焰心。';
   if (d.id==='pl_light' && d.ti===0 && tal.l29) return '圣泉替换灼地，站在泉中无法触发圣光壁垒。';
   if (d.id==='p_ward' && tal.p19) return '春芽替换庇护，无法触发圣盾回响。';
-  if (d.id==='p_prayer' && (tal.p29||tal.p39)) return (tal.p29?'众护':'咒焰')+'替换群愈，回响无法触发春回大地。';
+  if (d.id==='p_prayer' && (tal.p29||tal.p39)) return (tal.p39?'咒焰':'众护')+'替换群愈，回响无法触发春回大地。';
   return '';
 }
 function khPathTalentNote(t,main) {
@@ -41516,9 +41768,14 @@ async function kcPut(keys,list,save,sig,raw,keep){
   if(raw!==khDiskRaw){KC.pending=true;kcMessage('本机有新进度 · 继续同步');return}
   kcClean();
 }
-function kcCanPull(){
-  return !khDiskFailed&&!CH&&!G&&!KH_AUTO_BUSY&&!khWorking&&!KC.review&&!document.hidden&&
-    (SCREEN==='home'||SCREEN==='title')&&!khLostFocus;
+function kcCanPull(unchanged){
+  if(!unchanged||khDiskFailed||CH||G||KH_AUTO_BUSY||khWorking||KC.review||khLostFocus||
+    (SCREEN!=='home'&&SCREEN!=='title')){
+    kcAlert('云端有其他进度，请查看后选择');return false;
+  }
+  // 后台不重载。干净的首页等 visibilitychange / pageshow 唤醒后再核对。
+  if(document.hidden){kcMessage('云端有新进度 · 回到前台后继续核对');return false}
+  return true;
 }
 function kcApply(save,meta,automatic=false){
   kcValid();
@@ -41557,11 +41814,15 @@ async function kcSyncRound(keep){
   if(list.heads.length>1)return kcAlert('发现同时写入，请选择要继续的进度');
   if(!head&&base)return kcAlert('未找到原云档，已暂停上传');
   if(head&&head.id!==base){
-    if(!base||head.id<base||sig!==prior||!kcCanPull())return kcAlert('云端有其他进度，请查看后选择');
+    if(!base||head.id<base||sig!==prior)return kcAlert('云端有其他进度，请查看后选择');
+    // 只有一个末端，且父版本号严格递减，列表内各行都在该末端的历史中。
+    // 即使旧行已被裁掉，任一行的父列表提到本机基准即可证明延续；序号较大本身不够。
+    if(!list.rows.some(r=>r.parents.includes(base)))return kcAlert('无法确认云端延续了本机进度，请查看后选择');
+    if(!kcCanPull(true))return;
     const incoming=await kcRead(keys,head);
     const stamp=await kcSig(incoming);
     kcValid();
-    if(raw!==khDiskRaw||!kcCanPull())return kcAlert('云端有新进度，请查看后选择');
+    if(!kcCanPull(raw===khDiskRaw))return;
     const updated={...KC.meta,base:head.id,sig:stamp,sending:null,at:Date.now()};
     if(stamp!==sig)return kcApply(incoming,updated,true);
     kcSave(updated);kcClean();return;
@@ -48614,7 +48875,13 @@ let AUTO_GO = 0, G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, P
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, bad: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function resize() {
   khPaintMode='';
-  const vw = window.innerWidth, vh = window.innerHeight; ROT = vh > vw; CSSW = ROT ? vh : vw; CSSH = ROT ? vw : vh;      // 竖着拿也照样横着画：整块转 90 度，手机转过来就是正的
+  const vw = window.innerWidth, vh = window.innerHeight;
+  // 旋转后旧触点的坐标系已经失效。只松开指针，保留键盘、技能预按和读条。
+  if (ROT !== (vh > vw)) for (const pointerId of PT.keys()) {
+    onUp({pointerId});
+    try { if (CV?.hasPointerCapture?.(pointerId)) CV.releasePointerCapture(pointerId) } catch {}
+  }
+  ROT = vh > vw; CSSW = ROT ? vh : vw; CSSH = ROT ? vw : vh;      // 竖着拿也照样横着画：整块转 90 度，手机转过来就是正的
   const app = $('#app'); app.style.width = CSSW + 'px'; app.style.height = CSSH + 'px'; app.style.left = ROT ? vw + 'px' : '0'; app.style.transform = ROT ? 'rotate(90deg)' : 'none';
   const k = Math.min(CSSH / 400, CSSW / 640); LH = CSSH / k; LW = CSSW / k;
   const dpr = Math.min(window.devicePixelRatio || 1, FX.low ? 1.5 : 2.5); PXS = k * dpr; CV.width = Math.round(CSSW * dpr); CV.height = Math.round(CSSH * dpr);
@@ -48663,7 +48930,7 @@ function onDown(e) {
   const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,p.x-X,p.y-Y) : Math.hypot(p.x-X,p.y-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
-  if (left) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
+  if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
 function startJoy(id, p) { JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
@@ -48857,7 +49124,7 @@ function slowTick() {
   } else AUTO_GO = 0;
 }
 // 遮罩后的场景降低刷新率。菜单、装备预览、音乐和实际战斗仍用各自的时钟。
-let khPaintAt=-100,khPaintMode='',khCityNext=0;
+let khPaintAt=-100,khPaintMode='',khPaintNext=0;
 let khSuspended=false;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -48866,17 +49133,6 @@ function frame(now) {
   if(SCREEN==='home'||SCREEN==='transfer')return;
   // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
   if(G&&PAUSED&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
-  // 主城静止、行走、观景共用同一节拍。保留余量，兼容 60/90/120 Hz 屏幕。
-  if(SCREEN==='city'){
-    const span=1000/(FX.low?30:60);
-    if(khPaintMode!=='city'||now<khPaintAt||now-khCityNext>span*3)khCityNext=now;
-    if(now+.8<khCityNext)return;
-    khCityNext+=span;
-    if(khPaintMode==='city')FDT=clamp((now-khPaintAt)/1000,0,.1);
-  }
-  if(SCREEN!=='play'&&SCREEN!=='city'&&khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
-  khPaintAt=now;khPaintMode=SCREEN;
-  if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
   const on = live();
   if (on) {
     ACC += dt; let n = 0;
@@ -48887,7 +49143,20 @@ function frame(now) {
     if (PEND && G) { PEND.t -= dt; if (PEND.t <= 0) { const f = PEND.fn; PEND = null; f() } }
     PERF.ema += (dt * 1000 - PERF.ema) * .03; if (PERF.ema > 27) { if (++PERF.bad > 180 && !FX.low) { FX.low = true; resize() } } else PERF.bad = Math.max(0, PERF.bad - 2);
   }
-  if (!G) return;
+  // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
+  if(SCREEN==='city'||SCREEN==='play'){
+    const span=1000/(FX.low?30:60);
+    if(khPaintMode!==SCREEN||now<khPaintAt)khPaintNext=now;
+    else{
+      if(now+.8<khPaintNext)return;
+      if(now-khPaintNext>=span)khPaintNext=now;
+      // 镜头、光效和提示按两次实际绘制的间隔走，卡顿后不补画过期画面。
+      FDT=clamp((now-khPaintAt)/1000,0,.1);
+    }
+    khPaintNext+=span;
+  }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
+  khPaintAt=now;khPaintMode=SCREEN;
+  if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
   render(G, on ? ACC / TICK : 1); drawHud(CX, G);
   if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
   drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */

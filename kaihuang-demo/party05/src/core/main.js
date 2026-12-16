@@ -3,7 +3,13 @@ let AUTO_GO = 0, G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, P
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, bad: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function resize() {
   khPaintMode='';
-  const vw = window.innerWidth, vh = window.innerHeight; ROT = vh > vw; CSSW = ROT ? vh : vw; CSSH = ROT ? vw : vh;      // 竖着拿也照样横着画：整块转 90 度，手机转过来就是正的
+  const vw = window.innerWidth, vh = window.innerHeight;
+  // 旋转后旧触点的坐标系已经失效。只松开指针，保留键盘、技能预按和读条。
+  if (ROT !== (vh > vw)) for (const pointerId of PT.keys()) {
+    onUp({pointerId});
+    try { if (CV?.hasPointerCapture?.(pointerId)) CV.releasePointerCapture(pointerId) } catch {}
+  }
+  ROT = vh > vw; CSSW = ROT ? vh : vw; CSSH = ROT ? vw : vh;      // 竖着拿也照样横着画：整块转 90 度，手机转过来就是正的
   const app = $('#app'); app.style.width = CSSW + 'px'; app.style.height = CSSH + 'px'; app.style.left = ROT ? vw + 'px' : '0'; app.style.transform = ROT ? 'rotate(90deg)' : 'none';
   const k = Math.min(CSSH / 400, CSSW / 640); LH = CSSH / k; LW = CSSW / k;
   const dpr = Math.min(window.devicePixelRatio || 1, FX.low ? 1.5 : 2.5); PXS = k * dpr; CV.width = Math.round(CSSW * dpr); CV.height = Math.round(CSSH * dpr);
@@ -52,7 +58,7 @@ function onDown(e) {
   const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,p.x-X,p.y-Y) : Math.hypot(p.x-X,p.y-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
-  if (left) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
+  if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
 function startJoy(id, p) { JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
@@ -246,7 +252,7 @@ function slowTick() {
   } else AUTO_GO = 0;
 }
 // 遮罩后的场景降低刷新率。菜单、装备预览、音乐和实际战斗仍用各自的时钟。
-let khPaintAt=-100,khPaintMode='',khCityNext=0;
+let khPaintAt=-100,khPaintMode='',khPaintNext=0;
 let khSuspended=false;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -255,17 +261,6 @@ function frame(now) {
   if(SCREEN==='home'||SCREEN==='transfer')return;
   // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
   if(G&&PAUSED&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
-  // 主城静止、行走、观景共用同一节拍。保留余量，兼容 60/90/120 Hz 屏幕。
-  if(SCREEN==='city'){
-    const span=1000/(FX.low?30:60);
-    if(khPaintMode!=='city'||now<khPaintAt||now-khCityNext>span*3)khCityNext=now;
-    if(now+.8<khCityNext)return;
-    khCityNext+=span;
-    if(khPaintMode==='city')FDT=clamp((now-khPaintAt)/1000,0,.1);
-  }
-  if(SCREEN!=='play'&&SCREEN!=='city'&&khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
-  khPaintAt=now;khPaintMode=SCREEN;
-  if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
   const on = live();
   if (on) {
     ACC += dt; let n = 0;
@@ -276,7 +271,20 @@ function frame(now) {
     if (PEND && G) { PEND.t -= dt; if (PEND.t <= 0) { const f = PEND.fn; PEND = null; f() } }
     PERF.ema += (dt * 1000 - PERF.ema) * .03; if (PERF.ema > 27) { if (++PERF.bad > 180 && !FX.low) { FX.low = true; resize() } } else PERF.bad = Math.max(0, PERF.bad - 2);
   }
-  if (!G) return;
+  // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
+  if(SCREEN==='city'||SCREEN==='play'){
+    const span=1000/(FX.low?30:60);
+    if(khPaintMode!==SCREEN||now<khPaintAt)khPaintNext=now;
+    else{
+      if(now+.8<khPaintNext)return;
+      if(now-khPaintNext>=span)khPaintNext=now;
+      // 镜头、光效和提示按两次实际绘制的间隔走，卡顿后不补画过期画面。
+      FDT=clamp((now-khPaintAt)/1000,0,.1);
+    }
+    khPaintNext+=span;
+  }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
+  khPaintAt=now;khPaintMode=SCREEN;
+  if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
   render(G, on ? ACC / TICK : 1); drawHud(CX, G);
   if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
   drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */

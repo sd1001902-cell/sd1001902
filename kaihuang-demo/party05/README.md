@@ -66,6 +66,10 @@ node tests/save-test.cjs index.html
 node tests/cloud-test.cjs index.html
 node tests/bonds-test.cjs index.html
 node tests/controls-test.cjs index.html
+node tests/touch-test.cjs index.html
+node tests/skills-test.cjs index.html
+node tests/talent-test.cjs index.html
+node tests/projectile-test.cjs index.html
 node tests/weekly-test.cjs index.html
 node tests/rewards-test.cjs index.html
 node tests/battle-test.cjs index.html
@@ -90,9 +94,13 @@ node tests/battle-test.cjs index.html .build/before.html
 npm install --no-save --no-package-lock @napi-rs/canvas@0.1.100
 node tests/fusion-test.cjs index.html
 node tests/p0-test.cjs index.html
+node tests/vfx-test.cjs index.html
+node tests/mount-fit-test.cjs index.html
 node tests/world-test.cjs index.html
 node tests/battle-test.cjs --art index.html .build/before.html
 ```
+
+技能测试覆盖六职业的主动技能、天赋逐级生效、触发消耗、读条中断与投射物命中。特效测试单独计算屏幕落点，区分跟随人物的效果和固定地面范围。骑乘测试覆盖 13 种坐骑、6 个种族和 6 个职业。跨版本严格对照会报告所有差异。此次修改了命中时机和炎环射程，须对照变更记录复查发生变化的轨迹。
 
 装备与动作回归覆盖两个阵营的六职业，检查同阶件数、混搭、卸装和传说武器，对照技能蓄力、释放和收招。
 

@@ -2,7 +2,7 @@
    图内坐标以蹄尖为地面，朝右，鞍心为骑手髋关节；只读位置、步幅和施法状态。
    大图按原画笔绘制。实战复用头、躯干等部位，近景四肢解两节骨骼，队友复用小步态图。 */
 const khSteeds=(()=>{
-  const K='#181215', V='#fff2cc', G='#eabd5c', D='#784030', H='#382125',
+  const K='#221922', V='#fff2cc', G='#eabd5c', D='#784030', H='#382125',
     B='#162231', C='#a5eff6', low='#51434a', lit='rgba(255,249,226,.43)', dark='rgba(19,14,27,.35)';
   const info={
     // 鬃背中间色、阴影、亮面、饰物、垫毯、瞳光、身高、肩距、蹄宽、鞍心、图幅宽和中心
@@ -22,7 +22,10 @@ const khSteeds=(()=>{
   };
   for(const [id,s] of Object.entries(info)){
     const [b,d,l,g,r,e,h,w,f,x,box,dx,dy]=s;
-    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,hoof:['horse','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='emberwing'||id==='dragon'||id==='kunpeng'};
+    // 给长颈和角冠预留的前方距离，鞍毯仍在背部的承重点。
+    const clearance=id==='deer'?1:id==='horse'?.85:
+      ['taotie','dragon','emberwing','baize'].includes(id)?.65:id==='boar'?.25:.4;
+    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,clearance,hoof:['horse','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='emberwing'||id==='dragon'||id==='kunpeng'};
   }
   const traces=new Map(), parts=new Map(), strideTiles=new Map();
   function trace(d){
@@ -31,7 +34,7 @@ const khSteeds=(()=>{
   function path(c,d,f,w=2.7,k=K){
     const p=trace(d);
     if(f){c.fillStyle=f;c.fill(p)}
-    if(w){c.lineWidth=w;c.strokeStyle=k;c.stroke(p)}
+    if(w){c.lineWidth=w>2&&k===K?w*.84:w;c.strokeStyle=k;c.stroke(p)}
   }
   function line(c,d,s,w=2){path(c,d,null,w,s)}
   function oval(c,x,y,rx,ry,f,w=0,k=K){
@@ -80,12 +83,16 @@ const khSteeds=(()=>{
     path(c,'M-27 -3Q-13 1 15 -5L20 14 8 22 1 20 -13 27 -24 21Z',r,1.6);
     path(c,'M-23 3Q-9 3 13 0L16 12 4 17 -13 21 -21 17Z',dark,0);
     line(c,'M-24 4L-21 19 -13 23 1 16 7 19 17 13',g,2);
+    line(c,'M-22 5L-19 17 -13 20 -2 14M5 15L8 16 14 12',lit,1.25);
+    path(c,'M-22 20L-13 24 -9 22 -13 30Z',g,1.35);
+    path(c,'M10 23L16 13 20 11 18 20Z',g,1.3);
     line(c,'M-20 5L-18 13 -13 15 -9 12 -12 9 -15 11',g,1.8);
     path(c,'M-21 2L-26 -10 -21 -12Q-15 -5 9 -8L17 -14 22 -10 17 0Q1 7 -21 2Z','#673531',2.6);
     path(c,'M-23 -9Q-9 -3 10 -6L17 -12 20 -9 13 -2Q-2 3 -18 -1Z','#a65a38',0);
     line(c,'M-23 -10L-16 -7M11 -7L17 -12',g,2.5);
     path(c,'M7 0L15 -1 13 19 6 22Z',D,1.5);
     oval(c,11,5,3.5,3.5,g,1.5);gem(c,-14,5,4,id==='horse'?G:m.e);
+    line(c,'M9 4L11 3M-22 5L-21 8M-21 10L-20 13',V,1.1);
     c.restore()
   }
   function back(c,m) {
@@ -212,7 +219,7 @@ const khSteeds=(()=>{
     at(c,6,-42,stag?-.2:0);
     if(stag) {
       for(let i=1;i>=0;i--){
-        at(c,i?7:-3,-3,i?.37:-.13,i?.83:1);
+        at(c,i?7:-3,-3,i?.42:.045,i?.83:1);
         path(c,'M-3 1L-9 -16 -22 -26 -22 -32 -16 -26 -17 -39 -13 -34 -13 -24 -7 -20 -8 -30 -4 -44 -2 -40 -4 -29 2 -34 7 -34 -3 -23 -2 -16 6 -21 11 -21 5 -14 -1 -10 3 2Z',i?'#a57643':g,2.5);
         if(!i){line(c,'M-4 -11L-5 -25 -3 -36M-10 -19L-17 -24',V,1.6);gem(c,-4,-21,3,m.e)}
         c.restore()
@@ -358,7 +365,7 @@ const khSteeds=(()=>{
       path(c,'M-23 13Q-28 -6 -12 -25L-29 -37 -5 -35 18 -25 24 -8 42 -8 52 -14 51 2 42 9 19 12 9 21 -5 14 -15 18Z',b,3.6);
       path(c,'M-6 10L2 6 26 1 42 -1 51 -6 47 5 24 14 13 13 3 21Z','#d9e1ba',2.5);
       path(c,'M-13 3L-30 -1 -25 -6 -42 -9 -31 -13 -41 -20 -15 -16 -25 -30 -9 -26 3 -10 -8 -14Z',l,2.6);
-      horn(c,'M-1 -19L-29 -42 -19 -44 -31 -61 -11 -47 -10 -60 0 -36 8 -25Z',g,'M-2 -33L-14 -43');
+      horn(c,'M-1 -19L-21 -42 -13 -44 -21 -61 -5 -47 -2 -60 3 -36 8 -25Z',g,'M0 -33L-10 -43');
       horn(c,'M11 -24L11 -44 16 -40 26 -50 23 -35 17 -26Z',g,'M17 -31L20 -38');
       line(c,'M-5 -17L10 -11 19 -15',l,5);
       path(c,'M5 0L23 3 37 -1 32 7 13 9Z',K);
@@ -475,10 +482,16 @@ const khSteeds=(()=>{
       }
     }
     const grazes=id==='horse'||id==='deer',snout=id==='taotie';
-    at(c,grazes?39:snout?41:48,rise-h-(grazes?5:id==='kui'||id==='baize'?11:3),wave*.037+v*Math.sin(ph)*.078);
+    const turn=(id==='deer'?.155:grazes?.082:0)+wave*.037+v*Math.sin(ph)*.078;
+    at(c,grazes?42:snout?43:48,rise-h-(grazes?5:id==='kui'||id==='baize'?11:3),turn);
     piece(c,m,'head',head,headBox,cache);c.restore();
-    if(id==='horse'){
-      c.beginPath();c.moveTo(62,rise-h-34);c.quadraticCurveTo(38,rise-h-12,10,rise-h-21);c.strokeStyle=K;c.lineWidth=4;c.stroke();c.strokeStyle=m.g;c.lineWidth=1.6;c.stroke()
+    if(grazes){
+      // 缰绳系在口衔或鹿颈佩环上，随坐骑点头，不跨过骑手的靴子。
+      const co=Math.cos(turn),si=Math.sin(turn);
+      const u=id==='horse'?25:5,b=id==='horse'?-27:5;
+      c.beginPath();c.moveTo(42+u*co-b*si,rise-h-5+u*si+b*co);
+      c.quadraticCurveTo(30,rise-h-(id==='horse'?10:-2),m.x+13,rise-h-25);
+      c.strokeStyle=K;c.lineWidth=3.45;c.stroke();c.strokeStyle=m.g;c.lineWidth=1.3;c.stroke()
     }
     c.restore()
   }
@@ -535,30 +548,24 @@ const khSteeds=(()=>{
   }
   function rider(c,x,y,L,o,id){
     const m=info[id];if(!m)return drawHuman(c,x,y,L,o);
-    const hero=!o.passive, base=o.s||1, dir=o.dir||1;
+    const hero=!o.passive, base=o.s||1, dir=o.dir||(Math.cos(o.a||0)>=0?1:-1);
     const giant=L.race==='kuafu';
-    const z=base*(hero?.524:.36)*(giant?1.09:1);
+    const z=base*(hero?.524:.397)*(giant?1.09:1);
     const v=o.mv||0,ph=(o.walk||0)*Math.PI*2/(.11*157*z/base),t=o.t||0;
     let rise=lift(m,t,ph,v);
     at(c,x,y,0,z*dir,z);
     oval(c,0,1,72,10,dark);
-    const tile=typeof document!=='undefined'&&(hero?(o.world&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
+    // 队友沿用步态图。放大时使用部件原画，避免小尺寸位图拉伸后比骑手模糊。
+    const tile=typeof document!=='undefined'&&(hero?(o.world&&(z<=1.2||FX.low)&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
     if(tile)rise=tile.rise;
-    else draw(c,m,t,ph,v,o.run?1:0,rise,true,false);
+    else draw(c,m,t,ph,v,o.run?1:0,rise,!!o.world,false);
     c.restore();
-    const s=base*(hero?(giant?.773:.837):.77);
+    const s=base*(giant?.773:.837)*(hero?1:.79);
     const high=(m.h+25-rise)*z, leg=FIG.mountLeg(L)*FIG_K*s;
-    const seat=m.x-(hero?7:4);
-    if(hero){
-      // 蹬带随膝盖旋转，蹬底紧贴鞋跟。
-      const ankle=leg*.7/z;
-      at(c,x+seat*z*dir,y-high,0,z*dir,z);
-      c.beginPath();c.moveTo(9,1);c.lineTo(ankle*.42+7,ankle-5);
-      c.lineTo(ankle*.42+7,ankle+2);c.lineTo(ankle*.42-9,ankle+2);c.lineTo(ankle*.42-9,ankle-5);c.closePath();
-      c.strokeStyle=K;c.lineJoin='round';c.lineWidth=5;c.stroke();c.lineWidth=2.2;c.strokeStyle=m.g;c.stroke();c.restore()
-    }
-    const riding={x:-seat*z/(FIG_K*s),y:(high-leg)/(FIG_K*s)};
-    drawHuman(c,x+dir*seat*z,y-high+leg,L,{...o,noShadow:true,riding,s,mv:v*.3});
+    const seat=m.x-5-4*m.clearance-(giant?1.5:0);
+    if(o.anchor){o.anchor.seatX=dir*seat*z;o.anchor.seatScale=s/base}
+    const riding={id,x:-seat*z/(FIG_K*s),y:(high-leg)/(FIG_K*s),clearance:m.clearance,trim:m.g};
+    drawHuman(c,x+dir*seat*z,y-high+leg,L,{...o,dir,noShadow:true,riding,s,mv:v*.3});
     return high-leg
   }
   return {portrait,rider}

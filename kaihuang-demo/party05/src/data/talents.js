@@ -43,7 +43,7 @@ const TREE = {
       { id: 'h23', n: '同猎', max: 1, row: 1, flag: 'pack', ic: 'aim', d: '你和契兽打同一个目标时，你的伤害 +6%' }, { id: 'h24', n: '扑咬', max: 1, row: 2, learn: 'h_bite', rep: 'h_trap', d: '学会「扑咬」：让契兽狠咬一口，目标流血 8 秒' }] },
     { n: '游猎', d: '毒箭和陷阱，边走边打', t: [
       { id: 'h31', n: '利箭', max: 3, sk: 'h_quick', dmg: .08, d: '速射伤害 +8%' }, { id: 'h32', n: '轻身', max: 2, sk: 'h_roll', cd: -1.5, d: '翻滚的冷却缩短 1.5 秒' },
-      { id: 'h33', n: '毒箭', max: 1, row: 1, flag: 'venomshot', ic: 'poison', d: '速射让目标中毒 6 秒' }, { id: 'h34', n: '爆裂陷阱', max: 1, row: 2, learn: 'h_bomb', rep: 'h_trap', d: '学会「爆裂陷阱」：往目标脚下扔一个陷阱，1 秒后炸开一片' }] },
+      { id: 'h33', n: '毒箭', max: 1, row: 1, flag: 'venomshot', ic: 'poison', d: '速射命中后让目标中毒 6 秒，连射的追加箭只造成直接伤害' }, { id: 'h34', n: '爆裂陷阱', max: 1, row: 2, learn: 'h_bomb', rep: 'h_trap', d: '学会「爆裂陷阱」：往目标脚下扔一个陷阱，1 秒后炸开一片' }] },
   ],
   rogue: [
     { n: '奇袭', d: '绕到背后下重手', t: [
@@ -65,12 +65,12 @@ const TREE = {
       { id: 'p23', n: '余荫', max: 1, row: 1, flag: 'wardmend', sk: 'p_ward', d: '套上庇护时立刻给目标回 8% 生命' }, { id: 'p24', n: '金钟', max: 1, row: 2, learn: 'p_bell', rep: 'p_purify', d: '学会「金钟」：给一个人罩上金钟，5 秒内只挨四成伤害' }] },
     { n: '咒', role: 'dps', d: '输出 · 圣击挂灼痕，灼魂吸血', t: [
       { id: 'p31', n: '厉击', max: 3, sk: 'p_smite', dmg: .1, d: '圣击伤害 +10%' }, { id: 'p32', n: '明心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'p33', n: '灼痕', max: 1, row: 1, flag: 'sear', sk: 'p_smite', d: '圣击在目标身上留下灼痕，烧 8 秒' }, { id: 'p34', n: '灼魂', max: 1, row: 2, learn: 'p_drain', rep: 'p_purify', d: '学会「灼魂」：目标 6 秒内持续掉血，掉的血一半回给你' }] },
+      { id: 'p33', n: '灼痕', max: 1, row: 1, flag: 'sear', sk: 'p_smite', d: '圣击命中后留下灼痕，持续 8 秒' }, { id: 'p34', n: '灼魂', max: 1, row: 2, learn: 'p_drain', rep: 'p_purify', d: '学会「灼魂」：目标 6 秒内持续掉血，掉的血一半回给你' }] },
   ],
   mage: [
     { n: '炎', d: '暴击连珠，炎爆收尾', t: [
       { id: 'm11', n: '炽焰', max: 3, sk: 'm_bolt', dmg: .1, d: '炎弹伤害 +10%' }, { id: 'm12', n: '燃心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆，8 秒内下一发炎爆瞬发，直接伤害提高 50%' }] },
+      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，命中后灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆，8 秒内下一发炎爆瞬发，直接伤害提高 50%' }] },
     { n: '冰', d: '冻住再打碎', t: [
       { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, d: '霜环的冷却缩短 2 秒' },
       { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
@@ -161,7 +161,7 @@ const TREE_MORE = {
       { id: 'h36', n: '连环陷', max: 3, row: 2, sk: 'h_bomb', cd: -2, d: '爆裂陷阱的冷却缩短 2 秒' },
       { id: 'h37', n: '毒爆', max: 1, row: 3, flag: 't_toxicburst', ic: 'bomb', col: '#b0e060', on: 'h_bomb', d: '爆裂陷阱炸到中毒的怪，把它身上的毒一下引爆（剩下的毒伤立刻全打出来，毒就散了）；炸到的没中毒的怪染上毒；每引爆一只回 5 点专注' },
       { id: 'h38', n: '蛇行', max: 3, row: 3, flag: 't_snake', ic: 'roll', col: '#90d060', on: 'h_roll', d: '翻滚之后 4 秒内受到的伤害 −8%' },
-      { id: 'h39', n: '双飞', max: 1, row: 4, flag: 't_twinshot', ic: 'quick', col: '#b0e060', on: 'h_quick', d: '速射改成一次两箭（各六成）：第二箭射向目标身边另一只怪（没有就还射它），两箭都上毒' },
+      { id: 'h39', n: '双飞', max: 1, row: 4, flag: 't_twinshot', ic: 'quick', col: '#b0e060', on: 'h_quick', d: '速射一次射两箭，各造成六成伤害。第二箭优先射向附近另一只怪。学会毒箭后，各箭命中时上毒，同目标刷新持续时间' },
       { id: 'h3a', n: '百毒', max: 3, row: 4, flag: 't_plague', ic: 'poison', col: '#c0f080', on: 'h_bomb', d: '只要有怪中着你的毒，每秒有 10% 几率让爆裂陷阱立刻冷却好（中毒的怪再多也只算一次）' },
       { id: 'h3b', n: '飞蝗', max: 1, row: 5, flag: 't_cap', learn: 'h_locust', rep: 'h_rain', d: '学会「飞蝗」：4 秒内朝目标那一片不停放箭（能边走边放），身边 200 码的怪每半秒挨一箭、都中毒' }],
   ],

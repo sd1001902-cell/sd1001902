@@ -172,7 +172,7 @@ function rogue(A,T,t,a,head) {
      line('M8-2L14 3 24 6',edge,1.42);
      line('M-8 1L4 3',dark,1.76);
      if(near)crest(boot,-1,-2,.51);
-     if(ride)line('M-16-2Q-21 19 8 16L20 15 20 6',steel,2.53);
+     if(ride)stirrup(A,6,14);
    });
    A.part('legs');
    X(kx,ky,ride?.24:stride*.28*run,()=>{
@@ -208,9 +208,10 @@ function rogue(A,T,t,a,head) {
 
  // 仰射、疾射和蓄力共享同一个弦心，角度变化时手、箭、弦一起转动。
  const recoil=release*up;
- const angle=(.32+.035*wind-.05*stride)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
+ const clear=ride?(A.saddle?.clearance||.4):0;
+ const angle=(.32+.035*wind-.05*stride-.2*clear)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
  const bx=70+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
- const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil;
+ const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil-11*clear;
  let specialBow=false;
  function stringX(){return specialBow&&Number.isFinite(A.bowTipX)?A.bowTipX:-26}
  function nock(){return stringX()*(1-pull)-97*pull}
@@ -360,7 +361,7 @@ function rogue(A,T,t,a,head) {
  const handMotion=run>.025||up>.001;
  // 交错出手时近手滞后，终结技先收肘再前探，疾攻的副手守在身前。
  const farX=68+(finish?27:cross?9:20)*strike+6*stride-(finish?13*bow:0);
- const farY=-107-(finish?4:cross?35:26)*strike+6*stride-(finish?23*bow:0);
+ const farY=-107-(finish?4:cross?35:26)*strike+6*stride-(finish?23*bow:0)-24*clear*strike;
  let nearX=-49+(quick?17:finish?86:75)*opposite-13*stride;
  let nearY=-74-(quick?9:finish?57:37)*opposite-(finish?26:8)*bow-5*stride;
  const elbow=-48+49*up-49*draw*up+stride*9*(1-up);

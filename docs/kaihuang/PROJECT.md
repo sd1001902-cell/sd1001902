@@ -71,6 +71,14 @@
 
 沿用本机键和加密快照。关系在角色的可选字段 `khRel` 中，公会议事在 `guild.aff`，用世界编号关联。主城低频检查，战斗按事件记账，不在逐帧逻辑扫描关系。来信和见闻各保留 24 条，单人记忆最多 80 条，列表每页 12 人。无额外网络服务。测试使用临时角色，禁止为试玩改用户时钟或线上存档。
 
+## 技能、天赋与骑乘
+
+- 六职业各三系，每系六层。第六层招牌在本系投入 20 点后可学。40 级共有 39 点。第七层仍在讨论，未新增栏位、点数或存档字段。
+- 人物强化、护盾与连线跟随绘制帧的位置、朝向、骑乘鞍位与身高。飞行物从施法位置飞向受击点，尾迹和弹头共用轨迹。已落地的范围保持固定。连环电按真实命中顺序连线，独立于首领的连啼警报。变体只画实际生效的技能。
+- 炎环选敌时射程 460，无目标可在脚下放。咒焰沿用圣击射程，读条锁定原目标。圣泉优先选范围内手动指定的队友，否则找附近血量比例最低者。弹道附带的灼烧、毒、减速和触发按实际命中结算，范围效果逐个目标判断。
+- 13 种坐骑按体型调整坐姿、披风、靴子和手持装备，鹿角与长杖错开。近景主角使用原画，省电模式和队友复用步态缓存。战斗和主城绘制上限为常规 60 帧、省电 30 帧，输入、战斗逻辑和存档独立执行。
+- 两端同步历史不全时，只有能沿父版本确认本地进度为云端祖先才自动接收。不能证明先后时交给玩家选择。后台不在标题页自行换入新存档。
+
 ## 暂停、断线与战利品
 
 - 切后台、暂停及离开战斗时清空尚未执行的按键、触控、追击、药水和预按技能。保留当前读条、已选目标和冷却。手动打断施法时清掉同一技能的预按，保留已排队的另一招。
@@ -108,6 +116,7 @@
 | 幻化与染色 | [解锁和方案](../../kaihuang-demo/party05/src/gear/vanity.js)、[试穿](../../kaihuang-demo/party05/src/ui/vanity.js)、[绘制](../../kaihuang-demo/party05/src/art/outfits.js)、[导入校验](../../kaihuang-demo/party05/src/save/validate.js) |
 | NPC、相册与天气 | [身份](../../kaihuang-demo/party05/src/art/fusion/identity.js)、[营地](../../kaihuang-demo/party05/src/art/fusion/locals.js)、[相册](../../kaihuang-demo/party05/src/ui/album.js)、[天气与观景](../../kaihuang-demo/party05/src/render/atmosphere.js)、[回归](../../kaihuang-demo/party05/tests/world-test.cjs) |
 | 暂停与结算 | [主循环](../../kaihuang-demo/party05/src/core/main.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [操作](../../kaihuang-demo/party05/tests/controls-test.cjs) · [周进度](../../kaihuang-demo/party05/tests/weekly-test.cjs) · [掷点](../../kaihuang-demo/party05/tests/rewards-test.cjs) |
+| 技能生效与画面落点 | [施法与选敌](../../kaihuang-demo/party05/src/combat/skills.js) · [天赋变体](../../kaihuang-demo/party05/src/combat/talents.js) · [命中判定](../../kaihuang-demo/party05/src/combat/engine.js) `khProjectileDamage` · [特效](../../kaihuang-demo/party05/src/render/battle.js) `khFxAnchor` · [坐骑](../../kaihuang-demo/party05/src/art/mounts.js) |
 | 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
 
 视觉延续山海题材和现有主城、首领、技能风格。优先保证手机横屏可读、操作区无遮挡，再核对平板和桌面比例。涉及渲染时，比较同一设备改动前后的主城与团战表现。

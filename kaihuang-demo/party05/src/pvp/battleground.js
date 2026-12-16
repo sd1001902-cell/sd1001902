@@ -198,8 +198,8 @@ function bgProj(G, dt) {
     const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
-      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = bgDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
-      if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); bgCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
+      if (p.slow && p.khLanded && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); bgCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
       if (p.hs && r < 0) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }

@@ -126,9 +126,14 @@ async function kcPut(keys,list,save,sig,raw,keep){
   if(raw!==khDiskRaw){KC.pending=true;kcMessage('本机有新进度 · 继续同步');return}
   kcClean();
 }
-function kcCanPull(){
-  return !khDiskFailed&&!CH&&!G&&!KH_AUTO_BUSY&&!khWorking&&!KC.review&&!document.hidden&&
-    (SCREEN==='home'||SCREEN==='title')&&!khLostFocus;
+function kcCanPull(unchanged){
+  if(!unchanged||khDiskFailed||CH||G||KH_AUTO_BUSY||khWorking||KC.review||khLostFocus||
+    (SCREEN!=='home'&&SCREEN!=='title')){
+    kcAlert('云端有其他进度，请查看后选择');return false;
+  }
+  // 后台不重载。干净的首页等 visibilitychange / pageshow 唤醒后再核对。
+  if(document.hidden){kcMessage('云端有新进度 · 回到前台后继续核对');return false}
+  return true;
 }
 function kcApply(save,meta,automatic=false){
   kcValid();
@@ -167,11 +172,15 @@ async function kcSyncRound(keep){
   if(list.heads.length>1)return kcAlert('发现同时写入，请选择要继续的进度');
   if(!head&&base)return kcAlert('未找到原云档，已暂停上传');
   if(head&&head.id!==base){
-    if(!base||head.id<base||sig!==prior||!kcCanPull())return kcAlert('云端有其他进度，请查看后选择');
+    if(!base||head.id<base||sig!==prior)return kcAlert('云端有其他进度，请查看后选择');
+    // 只有一个末端，且父版本号严格递减，列表内各行都在该末端的历史中。
+    // 即使旧行已被裁掉，任一行的父列表提到本机基准即可证明延续；序号较大本身不够。
+    if(!list.rows.some(r=>r.parents.includes(base)))return kcAlert('无法确认云端延续了本机进度，请查看后选择');
+    if(!kcCanPull(true))return;
     const incoming=await kcRead(keys,head);
     const stamp=await kcSig(incoming);
     kcValid();
-    if(raw!==khDiskRaw||!kcCanPull())return kcAlert('云端有新进度，请查看后选择');
+    if(!kcCanPull(raw===khDiskRaw))return;
     const updated={...KC.meta,base:head.id,sig:stamp,sending:null,at:Date.now()};
     if(stamp!==sig)return kcApply(incoming,updated,true);
     kcSave(updated);kcClean();return;

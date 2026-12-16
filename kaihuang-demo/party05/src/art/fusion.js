@@ -15,6 +15,18 @@ const KH_FUSION=(()=>{
 /* @include art/fusion/relic.js */
   const clamp=n=>Math.max(0,Math.min(1,n));
   const mountLeg=look=>style(look).sy*96;
+  // 蹬环在每种靴子的局部坐标里收口，随脚跟转，不靠人物身高估算。
+  function stirrup(A,x,y){
+    const {c,L,P,low}=A,trim=A.saddle?.trim||'#deb566';
+    A.part('');c.save();c.translate(x,y);
+    const rim='M-14 -11L-13 0Q-1 3 14 0L13 -8';
+    L(rim,'#221820',6);L(rim,trim,2.8);
+    if(!low){
+      L('M-10 0L3 1','#fff2c5',1.5);
+      P('M-18 -12L-14 -17 -10 -12 -14 -6Z',trim,'#39202a',1.75);
+    }
+    c.restore();A.part('feet')
+  }
   function draw(c,x,y,look,o={}){
     const M=style(look),{sx,sy,paint,gear}=M;
     const t=o.t||0,move=clamp(o.mv||0),phase=o.ph||0,stride=Math.sin(phase)*move;
@@ -28,6 +40,7 @@ const KH_FUSION=(()=>{
     const h=FIG.h,prev=act?h.swapBrush(c):null;
     try{
       const A=Object.assign(brush(c,M),M,{identity:look.identity||wildFaces[look.cls],time:t,move,phase,stride,riding,low,act,p,skill,effects,charging});
+      if(riding)A.saddle=o.riding;
       A.specialWeapon=(...args)=>relic(A,...args);
       c.translate(x,y);c.scale((o.dir||1)*s,s);
       if(!o.noShadow)A.E(0,.85,66*sx,16*sy,'rgba(0,0,0,.40)');

@@ -104,6 +104,57 @@ function ftext(x, y, z, s, col, size, o) {
 }
 function ring(x, y, r0, r1, life, col, w) { FX.rings.push({ x, y, r0, r1, t: 0, life, col, w: w || 3 }) }
 function beam(a, b, col, life) { FX.beams.push({ a, b, col, t: 0, life: life || .3 }) }
+// 世界坐标的挂点。只在贴到画布时使用 W2S，镜头缩放、震动和纵深各计一次。
+function khFxBodyScale(r,look){
+  return (r.rise?r.seatScale||.8:1)*FIG.mountLeg(look)/(96*.205)
+}
+function khFxAnchor(u,al=1,height=34,emit=false){
+  const x=lerp(u.px??u.x,u.x,al),y=lerp(u.py??u.y,u.y,al);
+  if(!u.cls||!CLS[u.cls])return [x,y,uz(u)];
+  const r=rs(u),ride=!!r.rise,z=VIEW.z;
+  const s=khFxBodyScale(r,heroLook(u));
+  const seat=ride?(r.seatX||0)/z:0,rise=ride?r.rise/z:0;
+  let dx=0;
+  if(emit){
+    // 施法者的亮点在左掌，弓、锤和近战动作伸向前手。
+    const dir=r.dir||(Math.cos(u.face||0)>=0?1:-1);
+    dx=dir*(u.cls==='mage'?-21:u.cls==='priest'?-18:u.cls==='hunter'?21:16);
+  }
+  return [x+seat+dx*s,y,rise+height*s]
+}
+// 普通三元组仍是固定落点。单位连线只记 ID，单位离场时保留最后一帧。
+function khFxLink(u,emit=false,height=34){
+  const pin=khFxAnchor(u,1,height,emit);
+  pin.push(u.id,emit,height);
+  return pin
+}
+function khFxEndpoint(G,pin,al){
+  const u=pin.length>3&&G.byId[pin[3]];
+  if(!u)return pin;
+  const a=khFxAnchor(u,al,pin[5],pin[4]);
+  pin[0]=a[0];pin[1]=a[1];pin[2]=a[2];return pin
+}
+// 只缓存离手瞬间的模型偏移，不改弹道数据。离手后角色转身、下马不再拖动飞弹。
+const khLaunchPins=new WeakMap();
+function khFxShot(G,p,al){
+  const u=G.byId[p.s],t=G.byId[p.tid];
+  let start=khLaunchPins.get(p);
+  if(!start){
+    const a=u&&!p.t2bird?khFxAnchor(u,1,u.cls==='hunter'?31:36,true):null;
+    const h=p.t2bird?74+Math.sin(NOW*3)*6:a?a[2]:34;
+    start={x:p.px,y:p.py,dx:a?a[0]-u.x:0,h};
+    khLaunchPins.set(p,start);
+  }
+  const x=lerp(p.px,p.x,al),y=lerp(p.py,p.y,al);
+  const target=t?khFxAnchor(t,al):null;
+  const tx=target?target[0]:p.x,ty=target?target[1]:p.y,tz=target?target[2]:34;
+  const dx=target?tx-lerp(t.px??t.x,t.x,al):0;
+  const done=Math.hypot(x-start.x,y-start.y);
+  const left=Math.max(0,Math.hypot(tx-dx-x,ty-y)-(t?.r||0)*.6);
+  const k=done/Math.max(.001,done+left),wx=x+lerp(start.dx,dx,k),h=lerp(start.h,tz,k);
+  const ang=Math.atan2((ty-y)*KY+h-tz,tx-wx);
+  return [wx,y,h,ang]
+}
 function banner(s, col, life) { FX.banner = { s, col: col || '#f0e6d0', t: 0, life: life || 2.2 } }
 function toast(s, key) { if (key) { if (FX.hint[key] && NOW - FX.hint[key] < 1.8) return; FX.hint[key] = NOW } FX.toast = { s, t: 0, life: 1.9 } }
 function feed(s, col) { FX.feed.push({ s, col: col || '#d8cfbd', t: 0 }); if (FX.feed.length > 5) FX.feed.shift() }
@@ -215,7 +266,7 @@ function drainEvents(G) {
         else if (e.abs > 0) khNumber(t,'block',e.abs);
         if (e.av && e.v > 0) { FX.flash = Math.max(FX.flash, .28); FX.flashC = '255,50,30'; FX.shake = Math.max(FX.shake, 5) }
       }
-      if (e.v > 0 && e.s) burst(t.x, t.y, uz(t), mine || t === P ? 4 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
+      if (e.v > 0 && e.s) burst(...khFxAnchor(t), mine || t === P ? 4 : 2, t.team === 0 ? 'red' : t.def.art[0] === 'shard' || t.mob === 'golem' ? 'cyan' : 'red', 60, 3.5, .25, 0);
     } break;
     case 'heal': {
       const t = G.byId[e.t]; if (!t || e.v <= 0) break;
@@ -230,30 +281,52 @@ function drainEvents(G) {
     case 'miss': { const t = G.byId[e.t]; if (t) ftext(t.x, t.y, 62, e.khGuard==='parry'?'招架':e.khGuard==='dodge'?'闪避':'躲开', '#c0d0e0', 12) } break;
     case 'sk': {
       const u = G.byId[e.u], t = G.byId[e.t], mine = e.u === me, v = mine ? 1 : .32; if (!u) break;
-      khArmCue(G,u,e.id);
+      khArmCue(G,u,e.id,t);
+      // 天赋已在实际落点发出专属效果。别在施法者脚下再画原技能的范围。
+      const f=u.flags||{};
+      if((e.id==='m_ring'&&f.t_firering)||
+         (e.id==='pl_ground'&&f.t_holyspring)||
+         (e.id==='p_prayer'&&(f.t_hexflame||f.t_prayershield))||
+         (e.id==='w_quake'&&f.t_tripquake)||
+         (e.id==='w_taunt'&&f.t_throwtaunt))break;
+      if(e.id==='p_ward'&&f.t_sprout){
+        if(t)ring(t.x,t.y,12,31,.32,'154,227,139',3);
+        sfx('heal',v*.7);break
+      }
       if (mine && FX.impact && KH_SWING.has(e.id)) rs(u).strikeUntil = NOW+.45;
       switch (e.id) {
         case 'w_slash': case 'r_cut': case 'pl_strike': case 'r_exec': sfx('swing', v); sfx('hit', v * .8); if (e.id === 'pl_strike' && t) burst(t.x, t.y, uz(t), 6, 'gold', 80, 4, .3, 0); if (e.id === 'r_exec' && t) burst(t.x, t.y, uz(t), 10, 'red', 120, 5, .35, 0); break;
-        case 'w_bash': case 'r_kick': case 'pl_hammer': sfx('clang', v); if (e.id === 'pl_hammer' && t) beam([u.x, u.y, 42], [t.x, t.y, uz(t)], '255,232,150', .2); break;
+        case 'w_bash': case 'r_kick': case 'pl_hammer': sfx('clang', v); if (e.id === 'pl_hammer' && t) beam(khFxLink(u,true,36), khFxLink(t), '255,232,150', .2); break;
         case 'w_taunt': case 'pl_taunt': sfx('taunt', v); ring(u.x, u.y, 10, 130, .4, '216,88,60', 3); if (t) ftext(t.x, t.y, utop(t) + 10, '！', '#ff7050', 24, { vx: 0 }); break;
         case 'w_quake': sfx('quake', v); ring(u.x, u.y, 20, 135, .35, '200,150,90', 6); burst(u.x, u.y, 2, 16, 'gold', 150, 5, .5, 90); FX.shake = Math.max(FX.shake, mine ? 4.5 : 2); break;
         case 'w_wall': case 'pl_ward': case 'p_ward': sfx('shield', v); { const q = t || u; ring(q.x, q.y, 44, 20, .3, e.id === 'w_wall' ? '170,190,210' : '255,236,170', 3) } break;
         case 'w_charge': sfx('rush', v); break;
         case 'pl_ground': sfx('fire', v); ring(u.x, u.y, 20, 105, .4, '255,214,120', 5); break;
-        case 'm_bolt': sfx('fire', v); break; case 'm_ice': sfx('ice', v); break; case 'p_smite': sfx('holy', v * .7); break;
-        case 'm_counter': sfx('intr', v * .6); if (t) beam([u.x, u.y, 42], [t.x, t.y, uz(t)], '181,140,240', .22); break;
-        case 'h_conc': sfx('bow', v); if (t) beam([u.x, u.y, 42], [t.x, t.y, uz(t)], '224,184,96', .18); break;
+        case 'm_bolt': sfx(f.t_frostbolt?'ice':'fire', v); break; case 'm_ice': sfx('ice', v); break; case 'p_smite': sfx('holy', v * .7); break;
+        case 'm_counter': sfx('intr', v * .6); if (t) beam(khFxLink(u,true,36), khFxLink(t), '181,140,240', .22); break;
+        case 'h_conc': sfx('bow', v); if (t) beam(khFxLink(u,true,31), khFxLink(t), '224,184,96', .18); break;
         case 'm_ring': sfx('ice', v); ring(u.x, u.y, 20, 150, .4, '150,215,245', 6); burst(u.x, u.y, 4, 16, 'ice', 180, 5, .45, 0); break;
         case 'm_meteor': sfx('fire', v); break;
-        case 'p_mend': case 'pl_light': sfx('heal', v); if (t) { if (t !== u) beam([u.x, u.y, 44], [t.x, t.y, 34], '255,232,150', .3); burst(t.x, t.y, 30, 6, 'gold', 55, 5, .5, 60) } break;
-        case 'p_hot': sfx('heal', v * .7); if (t) burst(t.x, t.y, 20, 7, 'green', 40, 4.5, .6, 50); break;
+        case 'p_mend': case 'pl_light': sfx('heal', v); if (t) { if (t !== u) beam(khFxLink(u,true,36), khFxLink(t), '255,232,150', .3); burst(...khFxAnchor(t), 6, 'gold', 55, 5, .5, 60) } break;
+        case 'p_hot': sfx('heal', v * .7); if (t) burst(...khFxAnchor(t,1,20), 7, 'green', 40, 4.5, .6, 50); break;
         case 'p_prayer': sfx('holy', v); ring(u.x, u.y, 30, 320, .6, '255,232,150', 4); break;
-        case 'p_purify': sfx('holy', v * .7); if (t) burst(t.x, t.y, 30, 12, 'white', 70, 4, .5, 40); break;
+        case 'p_purify': sfx('holy', v * .7); if (t) burst(...khFxAnchor(t), 12, 'white', 70, 4, .5, 40); break;
         case 'h_aim': case 'h_quick': case 'h_rain': sfx('bow', v); break;
         case 'h_trap': sfx('clang', v * .6); break;
         case 'r_poison': sfx('poison', v); if (t) burst(t.x, t.y, uz(t), 8, 'green', 60, 4, .5, 20); break;
         case 'r_evade': sfx('blink', v * .7); ring(u.x, u.y, 30, 12, .3, '192,208,224', 3); break;
       }
+    } break;
+    case 'chain': {
+      // 九婴的九首连啼也叫 chain，只有玩家技能事件携带实际跳跃顺序。
+      if(!Array.isArray(e.ids)){mech2Events(G,e);break}
+      let prev=G.byId[e.u];
+      for(const id of e.ids){
+        const next=G.byId[id];
+        if(prev&&next)beam(khFxLink(prev,prev.id===e.u,36),khFxLink(next),'196,167,255',.26);
+        prev=next
+      }
+      if(e.ids.length&&!e.echo)sfx('shock',e.u===me?.8:.28);
     } break;
     case 'swing': sfx('swing', e.u === me ? .7 : .2); break;
     case 'shoot': { const u = G.byId[e.u]; sfx(u && u.cls === 'hunter' ? 'bow' : 'holy', e.u === me ? .45 : .16) } break;
@@ -271,8 +344,17 @@ function drainEvents(G) {
       break;
     }
     case 'proc': if (e.u === me) { toast('连珠 · 下一发炎爆瞬发', 'proc'); sfx('holy', .6) } break;
-    case 'pot': sfx('heal', 1); burst(P.x, P.y, 30, 12, 'red', 60, 5, .6, 60); break;
-    case 'hit': { const t = G.byId[e.t]; if (!t) break; const z = uz(t); if (e.p === 'fire') { sfx('fireHit', .7); burst(t.x, t.y, z, 12, 'fire', 120, 7, .4, 30) } else if (e.p === 'ice') burst(t.x, t.y, z, 9, 'ice', 110, 4.5, .35, 0); else if (e.p === 'holy') burst(t.x, t.y, z, 5, 'gold', 70, 4, .3, 0); else if (e.p === 'vbolt') { burst(t.x, t.y, z, 10, 'violet', 110, 6, .4, 0); sfx('fireHit', t === P ? .6 : .25) } else sfx('hit', .18) } break;
+    case 'pot': sfx('heal', 1); burst(...khFxAnchor(P), 12, 'red', 60, 5, .6, 60); break;
+    case 'hit': {
+      const t=G.byId[e.t];
+      if(!t||t.reset||t.fly||t.down>0||t.m7down||t.swal>0||t.def?.sunk)break;
+      const [x,y,z]=khFxAnchor(t);
+      if(e.p==='fire'){sfx('fireHit',.7);burst(x,y,z,12,'fire',120,7,.4,30)}
+      else if(e.p==='ice')burst(x,y,z,9,'ice',110,4.5,.35,0);
+      else if(e.p==='holy')burst(x,y,z,5,'gold',70,4,.3,0);
+      else if(e.p==='vbolt'){burst(x,y,z,10,'violet',110,6,.4,0);sfx('fireHit',t===P?.6:.25)}
+      else sfx('hit',.18)
+    } break;
     case 'trap': sfx('ice', 1); ring(e.x, e.y, 10, e.boom ? 110 : 50, .35, '150,215,245', 5); burst(e.x, e.y, 6, e.boom ? 22 : 12, 'ice', 160, 5, .45, 60); break;
     case 'boom':
       if (e.fire) { sfx('boom', .9); burst(e.x, e.y, 6, 26, 'fire', 220, 10, .6, 120); ring(e.x, e.y, 20, e.r, .35, '255,150,70', 5); FX.decals.push({ x: e.x, y: e.y, r: e.r * .8, t: 0, life: 7 }); FX.shake = Math.max(FX.shake, 3) }
@@ -375,6 +457,8 @@ function drawUnit(c, G, u, al, t, dt) {
   if(u===G.player && u.cls==='rogue' && G.khPathState?.ti===2)khDrawShade(c,G,t);
   const down = khFall(u,r,dt);
   { const ca = Math.cos(r.a); r.dir = ca > .24 ? 1 : ca < -.24 ? -1 : (r.dir || 1) }      // 人是侧身画的：只分朝左朝右，正上正下时保持原来那边，免得来回翻
+  // 目标穿过施法者时，收招仍朝原目标的实际方向。战斗朝向和凝视判定不变。
+  if(r.gesture?.dir&&G.t-r.gesture.start<r.gesture.duration&&!u.cast)r.dir=r.gesture.dir;
   const actT = u.actT + (G.state === 'play' ? al * TICK : 0);
   const at = u === G.player ? khSwingTime(u,r,actT) : actT;
   let hit = u.hitT > (u.team === 1 ? .13 : 0) && (FX.impact || u.team === 0) ? 1 : 0;
@@ -437,17 +521,20 @@ function drawUnit(c, G, u, al, t, dt) {
   if (hasBuff(u, 'evade')) c.globalAlpha = .55;
   const ride=khRider(G,u);
   if(ride){
-    o.world=true;o.run=khRideSpeed(G,u)>1;
+    o.world=true;o.run=khRideSpeed(G,u)>1;o.anchor=r;
     r.rise=khDrawRider(c,X,Y,L,o,ride);
   }else{r.rise=0;drawHuman(c,X,Y,L,o)}
   c.globalAlpha = 1;
-  if(u===G.player && G.khProc)khHeroFlare(c,G,u,X,Y,Z,t,r.rise);
-  if (u.shield > 0 || u.khShell>0&&u.khUntil>G.t || khPathWallNow(G,u)>0) { c.strokeStyle = u.khShell>0&&u.khUntil>G.t?'rgba(114,234,212,.65)':'rgba(255,236,170,.55)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y - 33 * Z, 21 * Z, 40 * Z, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,236,170,.07)'; c.fill() }
-  if (hasBuff(u, 'wall')) { c.strokeStyle = 'rgba(190,210,235,.75)'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(X, Y - 33 * Z, 23 * Z, 42 * Z, 0, 0, TAU); c.stroke() }
-  if (hasBuff(u, 'dot')) { for (let i = 0; i < 2; i++) { const a = t * 3.2 + i * PI; LIGHTS.push({ x: X + Math.cos(a) * 15 * Z, y: Y - (26 + Math.sin(a) * 9) * Z, r: 11 * Z, c: 'violet', a: .9 }) } }
-  if (hasBuff(u, 'hot') && Math.random() < dt * 5) part({ x: wx + (Math.random() - .5) * 20, y: wy, z: 6 + Math.random() * 20, vz: 36, life: .7, r: 3.5, c: 'green' });
-  if (u.cast && u.cls === 'mage' && Math.random() < dt * 24) part({ x: wx + (Math.random() - .5) * 26, y: wy + (Math.random() - .5) * 10, z: 30 + Math.random() * 30, vz: 30, life: .4, r: 3.5, c: 'fire' });
-  if (u.hot && Math.random() < dt * 20) part({ x: wx + (Math.random() - .5) * 20, y: wy, z: 40 + Math.random() * 20, vz: 40, life: .4, r: 4, c: 'fire' });
+  // 贴身法术跟随骑手的鞍位、朝向和体型。地圈仍以角色碰撞点为中心。
+  const off=ride?r.seatX||0:0,baseX=X+off,baseY=Y-r.rise;
+  const bodyScale=khFxBodyScale(r,L),bodyZ=bodyScale*Z;
+  const fxX=wx+off/Z,lift=r.rise/Z;
+  if (u.shield > 0 || u.khShell>0&&u.khUntil>G.t || khPathWallNow(G,u)>0) { c.strokeStyle = u.khShell>0&&u.khUntil>G.t?'rgba(114,234,212,.65)':'rgba(255,236,170,.55)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(baseX, baseY - 33 * bodyZ, 21 * bodyZ, 40 * bodyZ, 0, 0, TAU); c.stroke(); c.fillStyle = 'rgba(255,236,170,.07)'; c.fill() }
+  if (hasBuff(u, 'wall')) { c.strokeStyle = 'rgba(190,210,235,.75)'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(baseX, baseY - 33 * bodyZ, 23 * bodyZ, 42 * bodyZ, 0, 0, TAU); c.stroke() }
+  if (hasBuff(u, 'dot')) { for (let i = 0; i < 2; i++) { const a = t * 3.2 + i * PI; LIGHTS.push({ x: baseX + Math.cos(a) * 15 * bodyZ, y: baseY - (26 + Math.sin(a) * 9) * bodyZ, r: 11 * Z, c: 'violet', a: .9 }) } }
+  if (hasBuff(u, 'hot') && Math.random() < dt * 5) part({ x: fxX + (Math.random() - .5) * 20, y: wy, z: lift+(6 + Math.random() * 20)*bodyScale, vz: 36, life: .7, r: 3.5, c: 'green' });
+  if (u.cast && u.cls === 'mage' && Math.random() < dt * 24) part({ x: fxX + (Math.random() - .5) * 26, y: wy + (Math.random() - .5) * 10, z: lift+(30 + Math.random() * 30)*bodyScale, vz: 30, life: .4, r: 3.5, c: u.cast.id==='m_bolt' && u.flags?.t_frostbolt?'ice':'fire' });
+  if (u.hot && Math.random() < dt * 20) part({ x: fxX + (Math.random() - .5) * 20, y: wy, z: lift+(40 + Math.random() * 20)*bodyScale, vz: 40, life: .4, r: 4, c: 'fire' });
 }
 function drawGround(c, hw, hh) {
   if (SCENE.kind === 'big') { drawBigGround(c, hw, hh); return }      /* 团本大地图（36_raidmap.js） */
@@ -478,7 +565,20 @@ function render(G, al) {
   const vis = (x, y, m) => { const dx = (x - CAM.x) * Z, dy = (y - CAM.y) * Z * KY; return dx > -LW / 2 - m && dx < LW / 2 + m && dy > -LH / 2 - m * .5 && dy < LH / 2 + m * 1.6 };
   for (let i = FX.decals.length - 1; i >= 0; i--) { const d = FX.decals[i]; d.t += dt; if (d.t >= d.life) { FX.decals.splice(i, 1); continue } const [X, Y] = W2S(d.x, d.y); c.fillStyle = 'rgba(0,0,0,' + .42 * (1 - d.t / d.life) + ')'; c.beginPath(); c.ellipse(X, Y, d.r * Z, d.r * Z * KY, 0, 0, TAU); c.fill() }
   // 己方铺在地上的：圣骑士的灼地、猎人的箭雨和冰夹
-  for (const f of G.fz) { const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7); c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
+  for (const f of G.fz) {
+    const [X, Y] = W2S(f.x, f.y), rx = f.r * Z, pu = .5 + .5 * Math.sin(t * 7);
+    if(f.k==='cloud'){
+      // 毒云和箭雨共用范围判定，毒云显示青绿色雾气，不再飘落箭矢。
+      c.save();c.beginPath();c.ellipse(X,Y,rx,rx*KY,0,0,TAU);
+      c.fillStyle='rgba(127,188,87,.13)';c.fill();c.strokeStyle='rgba(168,211,113,.75)';c.lineWidth=1.5;c.stroke();
+      if(!FX.low)for(let j=0;j<5;j++){
+        const a=t*.65+j*2.4+f.id,d=rx*(.25+j*.09);
+        c.beginPath();c.ellipse(X+Math.cos(a)*d,Y+Math.sin(a)*d*KY,rx*.25,rx*.11,a*.1,0,TAU);
+        c.fillStyle='rgba(165,219,92,.12)';c.fill()
+      }
+      c.restore();continue
+    }
+    c.beginPath(); c.ellipse(X, Y, rx, rx * KY, 0, 0, TAU); if (f.k === 'holy') { c.fillStyle = 'rgba(255,200,90,' + (.13 + pu * .05) + ')'; c.fill(); c.strokeStyle = 'rgba(255,220,130,.7)'; c.lineWidth = 2; c.stroke(); LIGHTS.push({ x: X, y: Y, r: rx * 1.1, c: 'gold', a: .25 }); if (!FX.low && Math.random() < dt * 30) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * f.r; part({ x: f.x + Math.cos(a) * d, y: f.y + Math.sin(a) * d, z: 2, vz: 50 + Math.random() * 40, life: .6, r: 4, c: 'gold' }) } } else { c.fillStyle = 'rgba(200,190,150,.1)'; c.fill(); c.strokeStyle = 'rgba(216,200,144,.6)'; c.lineWidth = 1.6; c.setLineDash([6, 6]); c.stroke(); c.setLineDash([]); c.strokeStyle = 'rgba(220,210,180,.8)'; c.lineWidth = 1.2; for (let i = 0; i < 9; i++) { const sd = i * 12.9898 + Math.floor(t * 9) * 78.233, a = (Math.sin(sd) * 43758.5453 % 1) * TAU, d = Math.abs(Math.sin(sd * 1.7) * 9731.1 % 1) * f.r, ph = (t * 3 + i * .37) % 1, x2 = X + Math.cos(a) * d * Z, y2 = Y + Math.sin(a) * d * Z * KY - (1 - ph) * 90; c.beginPath(); c.moveTo(x2 + 4, y2 - 16); c.lineTo(x2, y2); c.stroke() } } }
   for (const tr of G.traps) { const [X, Y] = W2S(tr.x, tr.y); c.strokeStyle = 'rgba(160,225,255,.85)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, Y, 15 * Z, 15 * Z * KY, 0, 0, TAU); c.stroke(); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * PI / 3 + .3; c.moveTo(X + Math.cos(a) * 9 * Z, Y + Math.sin(a) * 9 * Z * KY); c.lineTo(X + Math.cos(a) * 15 * Z, Y + Math.sin(a) * 15 * Z * KY - 4) } c.stroke(); LIGHTS.push({ x: X, y: Y, r: 22 * Z, c: 'ice', a: .5 }) }
   // 洪流不铺红色地面，不遮盖首领机制的警示圈。
   const sea=P.khSoul?.surge;
@@ -556,11 +656,11 @@ function render(G, al) {
     else {
       const p = o;
       if (p.k === 'meteor') { const [X, Y] = W2S(p.x, p.y), h = p.t / .5 * 300 * Z; c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X + h * .2, Y - h, 9 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X + h * .2, y: Y - h, r: 60 * Z, c: 'fire', a: 1 }); if (!FX.low) part({ x: p.x + h * .2 / Z, y: p.y, z: h / Z, vz: 60, life: .35, r: 10, c: 'fire' }); continue }
-      const wx = lerp(p.px, p.x, al), wy = lerp(p.py, p.y, al), [X, Y0] = W2S(wx, wy), tg2 = G.byId[p.tid], Y = Y0 - (tg2 ? (tg2.kind==='boss'?uz(tg2):Math.min(60, uz(tg2) + 14)) : 34) * Z, ang = Math.atan2((p.y - p.py) * KY, p.x - p.px);
-      if (p.k === 'fire') { c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X, Y, 4.2 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 30 * Z, c: 'fire', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: 34, vx: (Math.random() - .5) * 20, vz: (Math.random() - .5) * 20, life: .28, r: 6.5, c: 'fire' }) }
+      const [wx,wy,height,ang]=khFxShot(G,p,al),[X,Y0]=W2S(wx,wy),Y=Y0-height*Z;
+      if (p.k === 'fire') { c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(X, Y, 4.2 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 30 * Z, c: 'fire', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: height, vx: (Math.random() - .5) * 20, vz: (Math.random() - .5) * 20, life: .28, r: 6.5, c: 'fire' }) }
       else if (p.k === 'ice') { c.save(); c.translate(X, Y); c.rotate(ang); c.fillStyle = '#d8f4ff'; c.beginPath(); c.moveTo(9 * Z, 0); c.lineTo(0, 3.2 * Z); c.lineTo(-7 * Z, 0); c.lineTo(0, -3.2 * Z); c.closePath(); c.fill(); c.restore(); LIGHTS.push({ x: X, y: Y, r: 20 * Z, c: 'ice', a: .9 }) }
       else if (p.k === 'holy') { c.fillStyle = '#fff4c8'; c.beginPath(); c.arc(X, Y, 3 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 20 * Z, c: 'gold', a: .85 }) }
-      else if (p.k === 'vbolt') { c.fillStyle = '#e8dcff'; c.beginPath(); c.arc(X, Y, 3.6 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 26 * Z, c: 'violet', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: 30, life: .25, r: 5, c: 'violet' }) }
+      else if (p.k === 'vbolt') { c.fillStyle = '#e8dcff'; c.beginPath(); c.arc(X, Y, 3.6 * Z, 0, TAU); c.fill(); LIGHTS.push({ x: X, y: Y, r: 26 * Z, c: 'violet', a: .95 }); if (!FX.low) part({ x: wx, y: wy, z: height, life: .25, r: 5, c: 'violet' }) }
       else { const l = (p.big ? 22 : 16) * Z, dx = Math.cos(ang), dy = Math.sin(ang); c.strokeStyle = '#0a0908'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(X - dx * l, Y - dy * l); c.lineTo(X, Y); c.stroke(); c.strokeStyle = '#d2c9b2'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(X - dx * l, Y - dy * l); c.lineTo(X, Y); c.stroke(); if (p.big) LIGHTS.push({ x: X, y: Y, r: 16 * Z, c: 'gold', a: .7 }) }
     }
   }
@@ -571,7 +671,19 @@ function render(G, al) {
   drawSys(c, G, t);
   tal2Draw(c, G, t);      /* 天赋第二层以后：朱雀、镇岳、头顶的状态字（42_tal2fx.js） */
   if (behindBoss) { const r = rs(P), [X, Y] = W2S(pxw, pyw); c.globalAlpha = .85; khDrawRider(c, X, Y, heroLook(P), { cue:khSkillPose(G,P,r,al),world:true,run:khRideSpeed(G,P)>1,s: Z, a: r.a, dir: r.dir, cp: P.cast ? P.cast.t / P.cast.dur : 0, walk: P.walk, mv: r.mv, t, act: P.act, at: khSwingTime(P,r,P.actT+(G.state === 'play' ? al*TICK : 0)) },khRider(G,P)); c.globalAlpha = 1; c.strokeStyle = inDanger?'#ff5141':'#ffdc7b'; c.lineWidth = inDanger?3.4:2; c.beginPath(); c.ellipse(X, Y, (P.r + 7) * Z, (P.r + 7) * Z * KY, 0, 0, TAU); c.stroke() }
-  for (let i = FX.beams.length - 1; i >= 0; i--) { const b = FX.beams[i]; b.t += dt; if (b.t >= b.life) { FX.beams.splice(i, 1); continue } const k = 1 - b.t / b.life, p0 = W2S(b.a[0], b.a[1]), p1 = W2S(b.b[0], b.b[1]); c.strokeStyle = 'rgba(' + b.col + ',' + k * .8 + ')'; c.lineWidth = 3 * k + 1; c.beginPath(); c.moveTo(p0[0], p0[1] - b.a[2] * Z); c.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 - 70 * Z, p1[0], p1[1] - b.b[2] * Z); c.stroke() }
+  if(G.khProc&&P.alive&&!(P.swal>0))khHeroFlare(c,G,P,al,t);
+  for(let i=FX.beams.length-1;i>=0;i--){
+    const b=FX.beams[i];b.t+=dt;
+    if(b.t>=b.life){FX.beams.splice(i,1);continue}
+    const k=1-b.t/b.life,a=khFxEndpoint(G,b.a,al),v=khFxEndpoint(G,b.b,al);
+    const p0=W2S(a[0],a[1]),p1=W2S(v[0],v[1]);
+    const y0=p0[1]-a[2]*Z,y1=p1[1]-v[2]*Z;
+    c.strokeStyle='rgba('+b.col+','+k*.8+')';c.lineWidth=3*k+1;
+    c.beginPath();c.moveTo(p0[0],y0);
+    const mid=(p0[1]+p1[1])*.5-70*Z;
+    c.quadraticCurveTo((p0[0]+p1[0])*.5,b.a.length>3||b.b.length>3?(y0+y1)*.5-30*Z:mid,p1[0],y1);
+    c.stroke()
+  }
   // 光
   c.globalCompositeOperation = 'lighter';
   for (const L of LIGHTS) { if (L.x+L.r<0 || L.x-L.r>LW || L.y+L.r<0 || L.y-L.r>LH || L.a<=0) continue; const g = GLOW[L.c] || GLOW.white; c.globalAlpha = Math.min(1, Math.max(0, L.a)); c.drawImage(g, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2) }

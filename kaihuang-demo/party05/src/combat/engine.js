@@ -207,6 +207,10 @@ function kill(G, u, src) {
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
   if(u===G.player)khResetPaths(G);
+  // 同关重试不换关卡编号。仅在确认死亡后撤掉旧战斗的持续效果和临时层数。
+  if (u.t2s) t2EndEffects(u);
+  if (u.stk) u.stk = null;
+  if (u.team === 1 && G.t2on && u.buffs.length) t2Spread(G,u);
   if(u.team===1 && G.player?.cls==='priest')khHolyShatter(G,u);
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
@@ -235,6 +239,28 @@ function inZone(z, x, y, m) {
   return Math.abs(angDiff(z.a, datan2(dy, dx))) <= z.half + (m > 0 ? m / d : 0);
 }
 function addZone(G, o) { const z = Object.assign({ id: G.nid++, team: 0, t: 1, dur: 1 }, o); z.dur = z.t; G.zones.push(z); return z }
+// 普通护盾的吸收计入攻击者伤害，传说护盾独立扣减。各副目标按自身的命中结果判定。
+function khEffectLanded(src,tg,before,shell){
+  return (src.dmg>before||tg.khShell<shell)&&tg.alive&&!tg.reset&&!tg.fly&&
+    !(tg.down>0||tg.swal>0||tg.m7down||tg.def?.sunk)&&!hasBuff(tg,'immune');
+}
+function khStatusHit(G,src,tg,amount,o){
+  const before=src.dmg,shell=tg.khShell;
+  dealDmg(G,src,tg,amount,o);
+  return khEffectLanded(src,tg,before,shell);
+}
+// 先结算弹道直伤，再挂出手时记下的持续伤害。全额吸收同样算命中，免疫、落空和击杀不挂状态。
+function khProjectileDamage(G,src,tg,p){
+  const before=src.dmg,shell=tg.khShell;
+  const o=G.kind==='arena'||G.kind==='bg'?{phys:p.phys,raw:1}:
+    {phys:p.phys,raw:1,khFrom:p.khFrom,khSkill:p.khSkill,khBoost:p.khBoost,khExtra:p.khExtra};
+  const r=dealDmg(G,src,tg,p.dmg,o);
+  if(p.khDot||p.slow||p.t2hs){
+    p.khLanded=khEffectLanded(src,tg,before,shell);
+    if(p.khLanded&&p.khDot)addBuff(tg,p.khDot,p.khDot==='sear'?8:6,{by:p.s,dps:p.khDps,acc:0});
+  }
+  return r;
+}
 function addProj(G, src, tg, kind, spd, o) {
   const p = Object.assign({ id: G.nid++, k: kind, x: src.x, y: src.y, px: src.x, py: src.y, tid: tg.id, s: src.id, spd, dmg: 0, phys: 0, slow: 0 }, o);
   if(src===G.player && G.khPathState?.id){p.khSkill=G.khPathState.id;p.khBoost=G.khPathState.a||null}

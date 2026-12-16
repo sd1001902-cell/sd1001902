@@ -6,13 +6,15 @@ const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless',
 function khGestureKind(cls,id){
   return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
 }
-function khArmCue(G,u,id){
+function khArmCue(G,u,id,target){
   if(!u.cls||!SK[id])return;
   const r=rs(u);
   const k=khGestureKind(u.cls,id);
   const read=r.reading===id;
+  const dir=read&&target&&Math.abs(target.x-u.x)>1?Math.sign(target.x-u.x):0;
+  if(dir)r.dir=dir;
   r.reading='';
-  r.gesture={skill:id,k,start:G.t,read,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
+  r.gesture={skill:id,k,start:G.t,read,dir,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
 }
 function khSkillPose(G,u,r,al){
   if(!u.alive||u.act==='stag'||u.act==='die'||u.stun>0)return null;

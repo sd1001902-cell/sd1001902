@@ -64,13 +64,17 @@ function khProcHalo(c,b,p,t){
   }
   c.restore();
 }
-function khHeroFlare(c,g,u,x,y,z,t,rise){
+function khHeroFlare(c,g,u,al,t){
   const a=khProcCurrent(g);
   if(!a || !khImpactOn())return;
   const d=a.info, ti=g.khPathState?.ti, fire=u.cls==='mage' && !ti, heal=u.cls==='priest'||u.cls==='paladin';
   const pulse=Math.sin(8*t)*.5+.5, rem=a.until-g.t;
-  const scale=z*(rise ? .83 : 1)*(u.race==='kuafu'?1.1:1);
-  c.save();c.translate(x,y-(rise||0));c.scale(scale,scale);
+  // 与同一帧的人物世界坐标一致，包含相机偏移、震屏和上下马。
+  const [wx,wy,h]=khFxAnchor(u,al),[x,y]=W2S(wx,wy);
+  const scale=VIEW.z*khFxBodyScale(rs(u),heroLook(u));
+  c.save();c.translate(x,y-h*VIEW.z);c.scale(scale,scale);
+  if(g.khGlint)khProcPulse(c,g,a.info.id);
+  c.translate(0,34);
   const alpha=Math.min(1,rem*4);
   c.globalAlpha=alpha;c.lineCap='round';
   for(const sign of [-1,1]){
@@ -156,11 +160,11 @@ function khDrawShade(c,g,t){
   c.lineTo(4,-13);c.lineTo(2,-2);c.lineTo(-4,-6);c.closePath();c.fill();c.stroke();
   c.fillStyle='#efdeff';c.beginPath();c.moveTo(-5,-32);c.lineTo(-1,-31);c.lineTo(-3,-29);c.moveTo(5,-32);c.lineTo(1,-31);c.lineTo(3,-29);c.fill();c.strokeStyle='#aa82ee';c.lineWidth=2.6;c.beginPath();c.moveTo(-5,-23);c.quadraticCurveTo(-13,-26,-21,-19);c.lineTo(-15,-20);c.stroke();c.restore();
 }
-function khProcPulse(c,g){
+function khProcPulse(c,g,id){
   const a=g.khGlint;
-  if(!a||FX.low||!khImpactOn()||!g.khProc||g.t-a.t>.55)return;
-  const age=(g.t-a.t)/.55,r=Math.min(LH*.21,102);
-  c.save();c.translate(LW/2,LH/2);
+  if(!a||a.id!==id||FX.low||g.t<a.t||g.t-a.t>.55)return;
+  const age=(g.t-a.t)/.55,r=43;
+  c.save();
   c.strokeStyle=a.color;c.lineCap='round';
   for(let i=0;i<2;i++){
     c.rotate(PI);c.globalAlpha=.65*(1-age);c.lineWidth=2.4;

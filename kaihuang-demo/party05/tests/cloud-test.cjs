@@ -317,6 +317,54 @@ async function conflict(){
   console.log('通过 · 并发分支保留、分歧暂停、预览过期拒绝、选择本机或云端');
 }
 
+async function trimmedHistory(){
+  const {server,a,b}=await fixture();
+  a.change(921);b.change(922);
+  server.race();
+  await Promise.all([a.sync(),b.sync()]);
+  const source=a.KC.meta.base===2?a:b;
+  const stale=source.reopen(),before=stale.store.snapshot();
+  // 两笔的父版本都是 1。重开时列表漏了本机已确认的 2，不能把兄弟分支 3 当作续档。
+  server.badList=server.list(server.rows[0].addr).filter(r=>r.id!==2);
+  await stale.sync();
+  assert.ok(stale.KC.block,'云端更高的序号不能证明延续了本机分支');
+  assert.equal(stale.reloads(),0);
+  assert.deepEqual(stale.store.snapshot(),before);
+  assert.equal(server.rows.length,3);
+
+  const clean=await fixture();
+  clean.a.change(931);await clean.a.sync();
+  // 旧行 1 已裁掉，后续上传只看到 2 及之后的历史。仍能沿 4 → 2 → 1 找到本机基准。
+  const list=clean.server.list;
+  clean.server.list=addr=>list(addr).filter(r=>r.id>1);
+  clean.a.change(932);await clean.a.sync();
+  clean.a.change(933);await clean.a.sync();
+  assert.deepEqual(clean.server.rows[3].meta.parents,[3,2]);
+  await clean.b.sync();
+  assert.equal(clean.b.KC.block,false);
+  assert.equal(clean.b.reloads(),1);
+  assert.equal(clean.b.gold,933);
+  console.log('通过 · 版本缺失时拦截并行分支，正常裁剪后沿父版本继续恢复');
+}
+
+async function backgroundPull(){
+  const {server,a,b}=await fixture();
+  const idle=page(server,b.store,true);
+  await idle.settle();
+  a.change(936);await a.sync();
+  idle.fire('visibilitychange',true);
+  await idle.settle();
+  assert.equal(idle.reloads(),0);
+  assert.equal(idle.gold,721);
+  assert.equal(idle.KC.block,false,'首页切后台不应制造存档冲突');
+  idle.fire('visibilitychange',false);
+  await idle.tick();
+  assert.equal(idle.reloads(),1);
+  assert.equal(idle.gold,936);
+  assert.equal(server.rows.length,2);
+  console.log('通过 · 首页后台发现云端进度，回到前台自动恢复');
+}
+
 async function invalid(){
   const {server,a,b,code}=await fixture();
   const original=b.store.snapshot();
@@ -520,7 +568,7 @@ async function offlineJourney(){
 }
 
 async function run(){
-  for(const test of [roundTrip,retry,conflict,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
+  for(const test of [roundTrip,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

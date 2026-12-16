@@ -298,9 +298,9 @@ function arenaProj(G, dt) {
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
       if (src.t2) src.t2p = p;      /* 天赋第二层以后：这一下是哪种飞行物（21_tal2.js） */
-      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = arenaDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
+      G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
       if (src.t2) tal2Proj(G, src, tg, p, r);
-      if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); arenaCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
+      if (p.slow && p.khLanded && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); arenaCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
       if (p.hs && r < 0) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }

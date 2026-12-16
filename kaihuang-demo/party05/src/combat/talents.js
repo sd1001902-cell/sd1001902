@@ -87,7 +87,7 @@ function tal2Crit(G, u, tg, o) {
   const f = u.flags, S = u.t2s, p = u.t2p; let c = 0;
   if (f.t_windshadow && o.melee && hasBuff(u, 'flurry')) return 2;
   if (p && p.t2big) return 2;                                                        // 穿杨
-  if (f.t_kindling && p && p.k === 'fire' && !p.t2sub) c += T2K.kindle * f.t_kindling * (S.kin || 0);
+  if (f.t_kindling && p?.khFrom === 'm_bolt') c += T2K.kindle * f.t_kindling * (S.kin || 0);
   if (f.t_judgecrit && hasBuff(tg, 'judged')) c += .12 * f.t_judgecrit;
   if (f.t_scorchlow && tg.hp < tg.hpMax * .3) c += .07 * f.t_scorchlow;
   return c;
@@ -115,7 +115,10 @@ function tal2Taken(G, src, tg, amt, o) {
   if (f.t_icearmor) { k *= 1 - .03 * f.t_icearmor; if (o.melee && src && src.alive && src.team !== tg.team) addBuff(src, 'chill', 3) }
   if (src && src.team !== tg.team) {      // 别人的天赋罩着我：炽壤（怪站在灼地里）、虚脱（怪中了毒）
     for (const z of G.fz) if (z.k === 'holy' && len2(src.x - z.x, src.y - z.y) <= z.r + src.r) { const w = G.byId[z.by]; if (w && w.flags && w.flags.t_scorch) { k *= .85; break } }
-    if ((b = hasBuff(src, 'poison'))) { const w = G.byId[b.by]; if (w && w.flags && w.flags.t_weaken) k *= 1 - .04 * w.flags.t_weaken }
+    // 毒按施加者共存。虚脱取最高一份，不因上毒顺序漏算或叠加。
+    let weaken = 0;
+    for (const p of src.buffs) if (p.id === 'poison') weaken = Math.max(weaken, G.byId[p.by]?.flags?.t_weaken || 0);
+    if (weaken) k *= 1 - .04 * weaken;
   }
   if (tg.shield > 0 && tg.t2ward) { const w = G.byId[tg.t2ward]; if (w && w.flags && w.flags.t_faith) k *= 1 - .04 * w.flags.t_faith }      // 坚信：套着庇护
   return amt * k;
@@ -136,9 +139,26 @@ function tal2Hit(G, src, tg, d, crit, o, abs) {
     if (f.t_ruthless && o.melee && G.rnd() < .2 * f.t_ruthless) src.cp = Math.min(5, (src.cp || 0) + 1);
   }
   if (f.t_leech && o.raw && !('phys' in o) && d > 0 && src.cls === 'priest') healU(G, src, src, d * .1 * f.t_leech, 1);      // 饮魂：持续伤害每跳回血
-  if (tg.hp <= 0 && f.t_plaguebody) { const b = hasBuff(tg, 'poison', src.id); if (b) { const near = t2foes(G, src, tg.x, tg.y, 260).filter(e => e !== tg).sort((a, c) => len2(a.x - tg.x, a.y - tg.y) - len2(c.x - tg.x, c.y - tg.y)).slice(0, 2); for (const e of near) t2poison(G, src, e, b.n || 1); if (near.length) ev(G, { k: 't2', e: 'spread', x: tg.x, y: tg.y, ids: near.map(e => e.id) }) } }      // 蛊身：毒跳开
+}
+// 蛊身在怪物真正倒下时由毒的主人触发，不要求他打出最后一击。
+function t2Spread(G, tg) {
+  for (const b of tg.buffs) if (b.id === 'poison') {
+    const owner = G.byId[b.by];
+    if (!owner?.flags?.t_plaguebody || owner.team === tg.team) continue;
+    const near = t2foes(G, owner, tg.x, tg.y, 260).filter(e => e !== tg)
+      .sort((a,c) => dist(a,tg) - dist(c,tg)).slice(0,2);
+    for (const e of near) t2poison(G, owner, e, b.n || 1);
+    if (near.length) ev(G, { k:'t2', e:'spread', x:tg.x, y:tg.y, ids:near.map(e=>e.id) });
+  }
 }
 /* ---------- 治疗 ---------- */
+function t2Sprout(G, u, tg, b) {
+  if (tg.hp <= 0 || tg.hp >= tg.hpMax * .5) return false;
+  healU(G, u, tg, b.pop, 1, true);
+  rmBuff(tg, 't_sprout', u.id);
+  ev(G, { k: 't2', e: 'sprout', u: tg.id });
+  return true;
+}
 function tal2HealPre(G, u, tg, amt, raw) {
   const f = u.flags;
   if (f.t_rescue && tg.hp < tg.hpMax * .35) amt *= 1 + .1 * f.t_rescue;
@@ -163,7 +183,7 @@ function tal2Cast(G, u, id, ct) {
   switch (id) {
     case 'pl_light': if (hasBuff(u, 't_corona')) { S.inst = 'corona'; return 0 } if (f.t_overflow && u.stk && u.stk.id === 'glow' && u.stk.n >= 5) { S.inst = 'glow'; return 0 } S.inst = ''; return ct;
     case 'h_aim': if (S.rollshot) return 0; if (f.t_hundred && (S.aimN || 0) % 3 === 2) return ct * .5; return ct;
-    case 'p_prayer': if (f.t_prayershield) return 0; if (f.t_hexflame) return 1.5; if (f.t_rebirth && u.stk && u.stk.id === 'spring' && u.stk.n >= 10) return 0; return ct;
+    case 'p_prayer': if (f.t_hexflame) return 1.5; if (f.t_prayershield) return 0; if (f.t_rebirth && u.stk && u.stk.id === 'spring' && u.stk.n >= 10) return 0; return ct;
     case 'p_smite': return S.fast ? 0 : ct;
     case 'm_bolt': if (f.t_frostbolt && ct > 0) ct = Math.max(.3, ct - .2); if (u.hot && f.t_chase && khBotStreak(G,u)) S.hsNow = 1; return ct;
     case 'm_pyro': if (u.hot && f.t_chase) S.hsNow = 1; return ct;
@@ -240,7 +260,15 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'pl_ground': {
       const r = f.bigground ? 137 : 105;
-      if (f.t_holyspring) { let low = null, lv = 2; const ft = G.byId[u.ftarget]; if (ft && ft.team === u.team && ft.alive) low = ft; else for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } const at = low || u; u.t2z.push({ k: 'spring', x: at.x, y: at.y, r, t: 8, dur: 8, acc: 0, v: T2K.spring * m }); ev(G, { k: 't2', e: 'spring', u: u.id, x: at.x, y: at.y }); return true }
+      if (f.t_holyspring) {
+        const ft = G.byId[u.ftarget];
+        let at = u;
+        if (ft?.alive && ft.team === u.team && dist(u, ft) <= HEAL_RANGE) at = ft;
+        else for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE && p.hp / p.hpMax < at.hp / at.hpMax) at = p;
+        u.t2z.push({ k:'spring', x:at.x, y:at.y, r, t:8, dur:8, acc:0, v:T2K.spring*m });
+        ev(G, { k:'t2', e:'spring', u:u.id, x:at.x, y:at.y });
+        return true;
+      }
       if (f.t_followground) { G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id, follow: u.id }); S.follow = 1; return true }
       return false;
     }
@@ -277,7 +305,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'h_quick': {
       if (!f.t_twinshot) return false;
       let a2 = tg, bd = 230; for (const e of t2foes(G, u, tg.x, tg.y, 230)) if (e !== tg) { const d = dist(e, tg); if (d < bd) { bd = d; a2 = e } }
-      for (const e of [tg, a2]) { addProj(G, u, e, 'arrow', 950, { dmg: 170 * m * .6 * u.pow, phys: 1 }); if (f.venomshot) addBuff(e, 'poison', 6, { dps: 80 * m * u.pow, by: u.id, acc: 0 }) }
+      for (const e of [tg, a2]) { addProj(G, u, e, 'arrow', 950, { dmg: 170 * m * .6 * u.pow, phys: 1, khDot:f.venomshot?'poison':null, khDps:80*m*u.pow }) }
       if (f.steady) u.steady = 1; u.act = 'shoot'; return true;
     }
     case 'h_rain': {
@@ -325,26 +353,44 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'p_smite': {
       if (!f.t_twinsear) return false;
       const s = hasBuff(tg, 'sear', u.id), d = hasBuff(tg, 'drain', u.id), both = !!(s && d);
-      addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow * (both ? 1 + T2K.twinsear : 1), big: both ? 1 : 0 }); if (f.sear) addBuff(tg, 'sear', 8, { dps: 70 * m * u.pow, by: u.id, acc: 0 }); return true;
+      addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow * (both ? 1 + T2K.twinsear : 1), big: both ? 1 : 0, khDot:f.sear?'sear':null, khDps:70*m*u.pow }); return true;
     }
     case 'p_prayer': {
       if (f.t_hexflame) {
-        const c = t2ok(u, tg) ? tg : G.byId[u.target]; if (!t2ok(u, c)) return true;
-        for (const e of t2foes(G, u, c.x, c.y, 150)) { dealDmg(G, u, e, T2K.hex * m, {}); if (e.alive) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 }) }
-        engage(G, c, u); ev(G, { k: 't2', e: 'hexflame', u: u.id, x: c.x, y: c.y }); return true;
+        if (!t2ok(u, tg)) return true;
+        // 原群愈是自身技能，不经过普通敌对技能的首领开怪入口。
+        engage(G, tg, u);
+        for (const e of t2foes(G, u, tg.x, tg.y, 150)) {
+          if (G.big && e.arena && !e.combat) continue;
+          if (khStatusHit(G, u, e, T2K.hex * m, {})) addBuff(e, 'sear', 8, { dps: 70 * (1 + skb(u, 'p_smite', 'dmg')) * u.pow, by: u.id, acc: 0 });
+        }
+        ev(G, { k: 't2', e: 'hexflame', u: u.id, x: tg.x, y: tg.y }); return true;
       }
-      if (f.t_prayershield) { const v = 700 * (1 + skb(u, 'p_ward', 'dmg')) * (khPath(G,u)?.power.ward||1) * u.pow * .4 * (empowered?.legacy?1.25:empowered?.mult||1); for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE && p.shield < v) { p.khWardSource=null; p.shield = v; p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id } ev(G, { k: 't2', e: 'massward', u: u.id }); return true }
+      if (f.t_prayershield) {
+        const ids=[],v=700*(1+skb(u,'p_ward','dmg'))*(khPath(G,u)?.power.ward||1)*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
+        for(const p of G.party)if(p.alive&&dist(u,p)<=HEAL_RANGE&&p.shield<v){
+          p.khWardSource=null;p.shield=v;p.shieldT=12;p.wardBy=0;p.t2ward=u.id;ids.push(p.id)
+        }
+        ev(G,{k:'t2',e:'massward',u:u.id,ids});return true
+      }
       if (!(f.t_spring || f.t_rebirth)) return false;
       const n = u.stk && u.stk.id === 'spring' ? u.stk.n : 0, k = 1 + .04 * (f.t_spring || 0) * n, full = f.t_rebirth && n >= 10; if (n) u.stk = null;
       for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) { healU(G, u, p, 380 * m * k); if (full) addBuff(p, 'hot', 8 + skb(u, 'p_hot', 'dur'), { hps: 120 * (1 + skb(u, 'p_hot', 'dmg')) * u.pow, by: u.id, acc: 0 }) }
       if (n) ev(G, { k: 't2', e: 'springburst', u: u.id, n }); return true;
     }
     case 'p_ward': {
-      if (f.t_sprout) { addBuff(tg, 't_sprout', 12, { hps: 75 * m * u.pow, by: u.id, acc: 0, pop: 620 * (1 + skb(u, 'p_mend', 'dmg')) * .8 * u.pow }); return true }
+      if (f.t_sprout) {
+        const b = addBuff(tg, 't_sprout', 12, { hps: 75 * m * u.pow, by: u.id, acc: 0, pop: 620 * (1 + skb(u, 'p_mend', 'dmg')) * .8 * u.pow });
+        t2Sprout(G, u, tg, b);
+        return true;
+      }
       if (!(f.t_massward || f.t_wardbreak || f.t_faith)) return false;
       S.wardN = (S.wardN || 0) + 1; const all = f.t_massward && S.wardN % 5 === 0;
-      for (const p of all ? G.party : [tg]) if (p.alive && (p === tg || dist(u, p) <= HEAL_RANGE)) { p.khWardSource=null; p.shield = 700 * m * u.pow * (p === tg ? 1 : .6); p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id; if (f.wardmend) healU(G, u, p, p.hpMax * .08, 1) }
-      if (all) ev(G, { k: 't2', e: 'massward', u: u.id }); return true;
+      const ids=all?[]:null;
+      for (const p of all ? G.party : [tg]) if (p.alive && (p === tg || dist(u, p) <= HEAL_RANGE)) {
+        if(all)ids.push(p.id);
+        p.khWardSource=null; p.shield = 700 * m * u.pow * (p === tg ? 1 : .6); p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id; if (f.wardmend) healU(G, u, p, p.hpMax * .08, 1) }
+      if (all) ev(G, { k: 't2', e: 'massward', u: u.id, ids }); return true;
     }
     case 'p_bloom': {
       if (!f.t_grove) return false;
@@ -364,13 +410,13 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'm_pyro': {
       if (!S.hsNow && !(empowered && f.t_chase)) return false;
-      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id }); addBuff(tg, 'pyro', 6, { dps: 60 * m * u.pow, by: u.id, acc: 0 }); S.hsNow = 0; return true;
+      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); S.hsNow = 0; return true;
     }
     case 'm_ring': {
       if (!f.t_firering) return false;
-      const c = G.byId[u.target], at = t2ok(u, c) && dist(u, c) - c.r <= 460 ? c : u;
-      for (const e of t2foes(G, u, at.x, at.y, 150)) { dealDmg(G, u, e, 180 * m * T2K.firering, {}); if (e.alive) addBuff(e, 't_burn', 4, { dps: T2K.burn * m * u.pow, by: u.id, acc: 0 }) }
+      const at = tg || u;
       if (at !== u) engage(G, at, u);
+      for (const e of t2foes(G, u, at.x, at.y, 150)) { if (khStatusHit(G, u, e, 180 * m * T2K.firering, {})) addBuff(e, 't_burn', 4, { dps: T2K.burn * m * u.pow, by: u.id, acc: 0 }) }
       if (f.hotstreak) {
         if (u===G.player && (G.kind==='field' || G.kind==='dungeon')) khArcFire(G,u,1);
         else khOldStreak(G,u);
@@ -452,15 +498,21 @@ function t2petBite(G, u, tg) {
 /* ---------- 飞行物打中以后 ---------- */
 function tal2Proj(G, u, tg, p, r) {
   const f = u.flags, S = u.t2s; u.t2p = null;
-  if (p.k === 'fire' && f.t_kindling && !p.t2sub && !p.t2bird) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
-  if (p.t2hs && f.t_chase && tg.alive) addProj(G, u, tg, 'fire', 720, { dmg: p.dmg * T2K.chase, t2sub: 1 });
-  if (p.k === 'ice' && f.t_icesplit && r < 0 && hasBuff(tg, 'chill')) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { dealDmg(G, u, e, p.dmg * .5, { raw: 1 }); if (e.alive) addBuff(e, 'chill', 5) } ev(G, { k: 't2', e: 'icesplit', x: tg.x, y: tg.y }) }
+  if (f.t_kindling && p.khFrom === 'm_bolt' && r) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
+  if (p.t2hs && f.t_chase && p.khLanded && tg.alive) addProj(G, u, tg, 'fire', 720, { dmg: p.dmg * T2K.chase, t2sub: 1 });
+  if (p.k === 'ice' && f.t_icesplit && r < 0 && hasBuff(tg, 'chill')) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { if (khStatusHit(G, u, e, p.dmg * .5, { raw: 1 })) addBuff(e, 'chill', 5) } ev(G, { k: 't2', e: 'icesplit', x: tg.x, y: tg.y }) }
 }
 /* ---------- 每一拍 ---------- */
+function t2EndEffects(u) {
+  const S = u.t2s;
+  u.t2z.length = 0;
+  S.quake = S.phx = S.rl = S.loc = null;
+  S.bz = S.dis = 0;
+}
 function tal2Tick(G, u, dt) {
   const f = u.flags, S = u.t2s, C = u.t2c;
   if (S.stg===undefined)S.stg=G.stageI;
-  if (S.stg !== G.stageI) { S.stg = G.stageI; u.t2z.length = 0; S.quake = null; S.phx = null; S.rl = null; S.loc = null; S.bz = 0; S.dis = 0 }      // 进了下一关：地上的东西清掉
+  if (S.stg !== G.stageI) { S.stg = G.stageI; t2EndEffects(u) }
   for (const k in C) if (C[k] > 0) C[k] -= dt;
   const P = u.pet; if (P && P.act === 'atk' && P.actT === 0) { if (f.t_petspeed) P.t -= .1 * f.t_petspeed; if (hasBuff(u, 't_frenzy')) P.t *= .5; t2petBite(G, u, G.byId[P.tid]) }      // 契兽这一拍刚咬了一口
   if (f.t_autoward && u.hp < u.hpMax * .35 && !(C.aw > 0) && u.shield <= 0) { u.khWardSource=null; u.t2ward=0; u.shield = 900 * u.pow; u.shieldT = 8; u.wardBy = 0; C.aw = [90, 70, 50][f.t_autoward - 1]; ev(G, { k: 't2', e: 'autoward', u: u.id }) }
@@ -480,7 +532,7 @@ function tal2Tick(G, u, dt) {
   if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
-    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { dealDmg(G, u, e, T2K.locust * S.loc.m, { phys: 1 }); if (e.alive) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
+    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
   }
   if (S.phx) {      // 朱雀：绕着飞，每秒吐一团火
     const B = S.phx; B.t -= dt; B.a += dt * 2.2; B.acc -= dt;
@@ -501,12 +553,13 @@ function tal2Tick(G, u, dt) {
   /* 挂在怪身上、由我来跳的：炎环、火遁的灼烧（t_burn）；挂在队友身上的春芽 */
   for (const e of G.units) { if (!e.alive) continue; const b = e.buffs.length ? hasBuff(e, e.team === u.team ? 't_sprout' : 't_burn', u.id) : null; if (!b) continue;
     if (G.led) G.led.at(u.id, b.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
+    if (b.id === 't_sprout' && t2Sprout(G, u, e, b)) continue;
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
     if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1 });
-    else { healU(G, u, e, b.hps, 1, true); if (e.hp < e.hpMax * .5) { healU(G, u, e, b.pop, 1, true); rmBuff(e, 't_sprout'); ev(G, { k: 't2', e: 'sprout', u: e.id }) } }
+    else healU(G, u, e, b.hps, 1, true);
   }
   /* 自己放在地上的：圣泉、灵木、北冥、火遁留下的火、毒爆的定时 */
-  for (let i = u.t2z.length - 1; i >= 0; i--) {
+  for (let i = u.t2z.length - 1; i >= 0 && u.alive; i--) {
     const z = u.t2z[i]; z.t -= dt;
     if (G.led) G.led.at(u.id, z.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (z.k === 'tox') { if (z.t <= 0) { u.t2z.splice(i, 1); tal2Tox(G, u, z) } continue }

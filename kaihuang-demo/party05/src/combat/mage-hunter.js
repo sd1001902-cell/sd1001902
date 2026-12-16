@@ -35,7 +35,7 @@ function khArcEcho(g,u,ids,m) {
     const e=g.byId[id];
     if(e?.alive&&!e.reset)dealDmg(g,u,e,285*m*.6,{khExtra:1});
   }
-  ev(g,{k:'chain',u:u.id,ids});
+  ev(g,{k:'chain',u:u.id,ids,echo:true});
 }
 khRegister('mage',[
   {

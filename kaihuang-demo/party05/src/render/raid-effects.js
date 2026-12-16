@@ -120,7 +120,7 @@ function tal2Events(G) {
       case 'bblade': { const t = G.byId[e.t]; if (t) { ring(t.x, t.y, 10, 50 + t.r, .3, '255,60,40', 5); if (mine) ftext(t.x, t.y, utop(t) + 12, '血刃 ×' + e.n, '#ff5040', 16, { vx: 0 }) } if (mine) FX.shake = Math.max(FX.shake, 2) } break;      /* 血刃：血怒 5 层以上砍出去，报层数 */
       case 'wave': { const t = G.byId[e.t]; if (t) burst(t.x, t.y, uz(t), 8, 'red', 120, 5, .3, 0); sfx('swing', mine ? .7 : .2) } break;
       case 'bashring': if (u) { ring(u.x, u.y, 14, 120, .35, '224,184,96', 6); burst(u.x, u.y, 4, 12, 'rgba(130,120,104,.75)', 140, 4, .4, 60) } sfx('clang', mine ? 1 : .3); break;
-      case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam([a.x, a.y, 40], [b.x, b.y, uz(b)], '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;
+      case 'bounce': { let a = u; for (const id of e.ids) { const b = G.byId[id]; if (a && b) beam(khFxLink(a,a===u,36), khFxLink(b), '232,208,150', .35); if (b) burst(b.x, b.y, uz(b), 6, 'gold', 80, 4, .3, 0); a = b } sfx('clang', mine ? 1 : .3) } break;
       case 'quake': ring(e.x, e.y, 20, 135, .3, '240,120,80', 5); burst(e.x, e.y, 2, 10, 'rgba(130,120,104,.75)', 130, 4.5, .45, 80); sfx('quake', mine ? .8 : .25); FX.shake = Math.max(FX.shake, mine ? 2.5 : 1); break;
       case 'sweep': if (u) FX.rings.push({ x: u.x, y: u.y, r0: e.r * .4, r1: e.r, t: 0, life: .28, col: '255,190,130', w: 9, a: e.a, half: 1.05 }); break;
       case 'army': ring(e.x, e.y, 10, 150, .4, '240,160,96', 8); burst(e.x, e.y, 3, 22, 'rgba(130,120,104,.8)', 200, 6, .6, 120); burst(e.x, e.y, 10, 10, 'fire', 150, 6, .4, 60); FX.shake = Math.max(FX.shake, mine ? 6 : 2); if (mine) banner('破军——断岳 6 秒不耗怒气', '#f0a060', 1.8); break;
@@ -141,13 +141,13 @@ function tal2Events(G) {
       case 'locust': if (mine) toast('飞蝗：边走边射', 'loc'); break;
       case 'volley': for (let i = 0; i < 10; i++) { const a = Math.random() * TAU, d = Math.random() * 190; part({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, z: 90 + Math.random() * 40, vz: -260, g: 0, life: .35, r: 2.4, c: 'rgba(230,220,180,.9)' }) } sfx('bow', mine ? .5 : .15); break;
       case 'tox': ring(e.x, e.y, 10, 95, .4, '170,230,110', 6); burst(e.x, e.y, 6, 14 + e.n * 4, 'green', 160, 5, .5, 60); sfx('poison', mine ? 1 : .3); break;
-      case 'spread': for (const id of e.ids) { const b = G.byId[id]; if (b) beam([e.x, e.y, 20], [b.x, b.y, uz(b)], '150,220,90', .4) } break;
+      case 'spread': for (const id of e.ids) { const b = G.byId[id]; if (b) beam([e.x, e.y, 20], khFxLink(b), '150,220,90', .4) } break;
       case 'envenom': { const t = G.byId[e.t]; if (t) burst(t.x, t.y, uz(t), 12, 'green', 130, 5, .45, 20) } break;
       case 'chainkill': if (mine) ftext(P.x, P.y, 90, '连杀 +3', '#ff9a60', 14, { vx: 0 }); break;
       case 'phantom': if (u) burst(u.x, u.y, 30, 18, 'violet', 160, 6, .5, 40); break;
       case 'poisonstep': ring(e.x, e.y, 10, 120, .35, '150,220,90', 5); break;
       case 'hexflame': ring(e.x, e.y, 10, 150, .4, '192,144,255', 7); burst(e.x, e.y, 10, 22, 'violet', 180, 7, .55, 90); sfx('fire', mine ? .8 : .25); break;
-      case 'massward': for (const p of G.party) if (p.alive && p.shield > 0) ring(p.x, p.y, 44, 20, .35, '255,236,170', 3); sfx('shield', mine ? .8 : .3); break;
+      case 'massward': for (const p of G.party) if (p.alive && e.ids.includes(p.id)) ring(p.x, p.y, 44, 20, .35, '255,236,170', 3); sfx('shield', mine ? .8 : .3); break;
       case 'massbell': if (u) ring(u.x, u.y, 20, 200, .5, '255,214,102', 5); break;
       case 'soulburn': burst(e.x, e.y, 30, 26, 'violet', 220, 7, .6, 80); ring(e.x, e.y, 10, 160, .4, '208,144,255', 6); FX.shake = Math.max(FX.shake, mine ? 3 : 1); break;
       case 'firering': ring(e.x, e.y, 10, 150, .4, '255,150,70', 7); burst(e.x, e.y, 6, 20, 'fire', 190, 7, .5, 80); sfx('fire', mine ? .9 : .3); break;

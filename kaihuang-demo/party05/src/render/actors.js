@@ -52,10 +52,10 @@ function khBrush4(c,x,y,L,o){
     }
     rec.slot=null;rec.time=-100;khTiles4.set(id,rec);
   }
-  if(o.t<rec.time || rec.slot!==slot || Math.abs(ph-rec.ph)>(o.riding?2.8:1.02) || Math.abs(o.mv-rec.mv)>.32){
+  if(o.t<rec.time || rec.slot!==slot || rec.mount!==o.riding?.id || Math.abs(ph-rec.ph)>(o.riding?2.8:1.02) || Math.abs(o.mv-rec.mv)>.32){
     const g=rec.g;g.clearRect(0,0,w,h);
     g.save();try{FIG.draw(g,u,v,L,{t:o.t,s:r,dir:1,mv:o.mv,ph:o.ph,hit:0,riding:o.riding,noShadow:o.noShadow,battle:true})}finally{g.restore()}
-    rec.slot=slot;rec.time=o.t;rec.ph=ph;rec.mv=o.mv;
+    rec.slot=slot;rec.time=o.t;rec.ph=ph;rec.mv=o.mv;rec.mount=o.riding?.id;
   }
   if(o.dir<0){c.save();c.translate(x,y);c.scale(-1,1);c.drawImage(rec.im,-60*s,-102*s,128*s,116*s);c.restore()}
   else c.drawImage(rec.im,x-60*s,y-102*s,128*s,116*s);

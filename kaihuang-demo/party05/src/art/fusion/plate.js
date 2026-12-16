@@ -111,6 +111,7 @@ function warrior(A,T,t,a,head){
     else if(feet===3)P('M-16-57L-9-69H10L17-55L9-45H-10ZM-8-39L9-41V-35L-7-33Z',bronze,1.6);
     else if(feet===4)P('M-14-56L-6-71L0-80L11-65L15-56L2-49L-1-22L-5-50Z',gold,1.8);
     else if(pal&&boot)P('M-7-45L5-39L0-25L-4-34Z',gold,1);
+    if(ride)stirrup(A,8,-1);
     pop();
   }
   pop();
@@ -202,8 +203,11 @@ function warrior(A,T,t,a,head){
   // 上臂与护腕。致意时肘部略向身体收拢。
   const lift=salute+draw*(bash?.15:heavy||quake||judge?1.33:.93);
   const extend=hit-thrust;
-  const elbowX=47+3*lift+18*extend-5*stride-6*thrust,elbowY=-130-8*lift-15*extend+27*slam-8*brace;
-  const handX=65+9*lift+31*extend-8*stride-12*thrust-8*pray,handY=-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray;
+  const clear=ride?(A.saddle?.clearance||.4):0;
+  // 马上出招越过颈线。仍在原来的出手帧伸肘，避免锤面挡住坐骑的眼睛。
+  const reach=ride?(17+23*clear)*extend+38*slam:0;
+  const elbowX=47+3*lift+18*extend-5*stride-6*thrust,elbowY=-130-8*lift-15*extend+27*slam-8*brace-reach*.36;
+  const handX=65+9*lift+31*extend-8*stride-12*thrust-8*pray,handY=-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray-reach;
   const shieldX=-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
   const shieldY=-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
   function limb(ux,uy,vx,vy,fore){
@@ -288,7 +292,8 @@ function warrior(A,T,t,a,head){
   const wx=handX*1.03,wy=handY*.882;
   const angle=(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute
     -(bash?.17:hammer?.39:heavy||quake?.64:.52)*draw+(judge?.64:quake?(rich&&!hammer?1.49:1.73):heavy?1.52:1.34)*extend
-    -.22*thrust-.27*brace+.11*pray-.12*stride;
+    -.22*thrust-.27*brace+.11*pray-.12*stride
+    -(ride?(.08+.28*clear)*(1-draw)*(1-extend)+(.53+.53*clear)*extend:0);
   A.part('weapon');
   const special=!bare&&A.specialWeapon(wx,wy,angle,1);
   at(wx,wy,angle);

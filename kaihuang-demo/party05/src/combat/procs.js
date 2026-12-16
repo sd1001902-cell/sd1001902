@@ -93,7 +93,7 @@ function khProcView(g,id){
 }
 function khProcEmit(g,u,d,k,refresh){
   ev(g,{k,u:u.id,id:d.id,cls:u.cls,name:d.name,color:d.color,refresh:!!refresh});
-  if(k==='khProc'&&!refresh)g.khGlint={color:d.color,t:g.t};
+  if(k==='khProc'&&!refresh)g.khGlint={id:d.id,color:d.color,t:g.t};
 }
 function khOffer(g,u,o={}){
   const p=khPath(g,u);if(!p)return null;
