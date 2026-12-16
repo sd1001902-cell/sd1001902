@@ -60,7 +60,34 @@ function khMountToggle(g) {
     toast(KH_MOUNTS[CH.khSaddle].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
   }else{sfx('click');toast('已下马','ride-off')}
 }
-/* 图鉴使用同一张原画。12 枚缩略图静态绘制，只有选中的大像在界面可见时刷新。 */
+function khKunpengDialog(back){
+  const name=esc(CH.name);
+  let pending=false;
+  const submit=async()=>{
+    if(pending)return;
+    pending=true;
+    const input=$('#khKunpengCode'),note=$('#khKunpengNote');
+    const active=()=>SCREEN==='pop'&&input.isConnected&&$('#khKunpengCode')===input;
+    input.readOnly=true;
+    const error=await khRedeemKunpeng(input.value,active);
+    if(!active())return;
+    if(error){
+      note.textContent=error;
+      input.readOnly=false;pending=false;
+      return
+    }
+    input.value='';
+    khChime('talent');
+    back();
+  };
+  popup('驿站赠礼 · 鲲鹏',
+    '<div class="khGift"><label for="khKunpengCode">领取角色　<b class="gold">'+name+'</b></label>'+
+    '<input id="khKunpengCode" type="text" maxlength="42" aria-label="鲲鹏兑换码" placeholder="粘贴 KP 开头的兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
+    '<div id="khKunpengNote" role="status">每份存档只能领取一次，请确认角色。</div></div>',
+    [{t:'领取并骑乘',big:1,fn:submit},{t:'取消',fn:back}]);
+  $('#khKunpengCode').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
+}
+/* 图鉴使用同一张原画。13 枚缩略图静态绘制，只有选中的大像在界面可见时刷新。 */
 function khMountPage(back,selected) {
   if(!CH)return;
   if(typeof back!=='function')back=()=>{buildCity();uiShow('city')};
@@ -111,6 +138,8 @@ function khMountPage(back,selected) {
       khMountSync(G,CH);saveGame();draw()
     };
     const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
+    if(!G&&id==='kunpeng'&&!owned&&!SAVE.khKunpengGift)
+      btn.push({t:'兑换码',big:1,fn:()=>khKunpengDialog(draw)});
     if((owned||canClaim)&&!locked)btn.push({t:canClaim?'领取并骑乘':active===id?'下马':'骑乘',big:1,fn:equip});
     btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
       SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
@@ -134,6 +163,10 @@ function khMountPage(back,selected) {
   draw()
 }
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
+.khGift{width:min(356px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
+.khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text}
+.khGift input:focus{outline:1px solid #e5c47f}
+#khKunpengNote{font-size:13px;line-height:1.5;color:#dfba82}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
 .khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}
 .khHorseTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:3px;border:1px solid #514437;background:linear-gradient(#2d2721,#171612);padding:0;min-width:0;overflow:hidden;cursor:pointer}

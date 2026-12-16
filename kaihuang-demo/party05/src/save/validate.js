@@ -43,6 +43,7 @@ function khCheckImport(save){
   need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
   if(save.t!==undefined)need(time(save.t),'存档时间异常');
   if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
+  if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记录异常');
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
     for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');

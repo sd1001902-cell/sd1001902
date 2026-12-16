@@ -7,13 +7,15 @@ const assert = require('node:assert/strict');
 const [current = 'index.html', previous = current] = process.argv.slice(2);
 const key = 'kh_party05_save_v2', guard = key + '_guard23', prior = key + '_previous';
 
-function compile(file) {
+function compile(file,giftDigest) {
   const html = readFileSync(file, 'utf8');
-  const js = html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+  let js = html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
   assert.ok(js, '未找到 05 版内联程序');
+  if(giftDigest)js=js.replace(/const KH_KUNPENG_DIGEST='[^']+';/,"const KH_KUNPENG_DIGEST='"+giftDigest+"';");
   // 只在内存里给原闭包加测试入口，保留初始化顺序和真实的存读档、校验、加密函数。
   return new Script(js.replace('/* party05-end */', `
     globalThis.api = {
+      pickChar, gift:(...args)=>khRedeemKunpeng(...args),
       saveGame, loadGame, khReadDisk, khPackSave, khUnpackSave, khInstallSave,
       khKeys, khNewCode, khNormCode, khPrintCode, khSealSave, khOpenBox,
       get save(){ return SAVE },
@@ -67,7 +69,56 @@ function progress(save) {
     ({id,name,lv,cls,gold,eq,bag,tal,bar,khSaddle,mounts,raid,guild}))};
 }
 
+// 使用内存中随机生成的测试码替换摘要，不读取或输出实际礼码。
+async function giftTest(file){
+  const {randomBytes,createHash}=require('node:crypto');
+  const code='KP'+Array.from(randomBytes(16),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
+  const digest=createHash('sha256').update(code).digest('base64url');
+  const script=compile(file,digest), data=disk(), api=openPage(script,data);
+  assert.ok(api.seed());
+  const redeem=(value=code,ok=()=>true)=>api.gift(value,ok);
+  const raw=data.getItem(key);
+  assert.match(await redeem('KH05'),/不正确/);
+  assert.match(await redeem(code.slice(0,-1)+(code.endsWith('Z')?'A':'Z')),/不正确/);
+  assert.match(await redeem(code,()=>false),/重新打开/);
+  const pending=redeem();
+  api.pickChar(0);
+  assert.match(await pending,/重新打开/);
+  api.pickChar(1);
+  const initial=JSON.stringify(api.save);
+  data.fail=key;
+  assert.match(await redeem(),/未能保存/);
+  assert.equal(JSON.stringify(api.save),initial);
+  assert.equal(data.getItem(key),raw);
+  data.fail=null;
+  const ch=api.hero;
+  ch.mounts.kunpeng={source:'副本'};
+  assert.match(await redeem(),/已有鲲鹏/);
+  assert.ok(!api.save.khKunpengGift);
+  delete ch.mounts.kunpeng;
+  const twice=await Promise.all([redeem('  kp-'+code.slice(2).toLowerCase()+'  '),redeem()]);
+  assert.equal(twice.filter(v=>!v).length,1);
+  assert.ok(twice.some(v=>v.includes('已领取')));
+  assert.equal(api.save.khKunpengGift,1);
+  assert.equal(ch.khSaddle,'kunpeng');
+  assert.equal(ch.khMounted,1);
+  assert.equal(ch.mounts.kunpeng.source,'驿站赠礼');
+  assert.equal(ch.khFinds.kunpeng.source,'驿站赠礼');
+  assert.equal(ch.gold,721);
+  assert.ok(ch.mounts.horse);
+  assert.ok(!data.getItem(key).includes(code));
+  const restored=await api.khUnpackSave(await api.khPackSave(api.save));
+  assert.equal(restored.khKunpengGift,1);
+  assert.equal(restored.chars[restored.cur].khSaddle,'kunpeng');
+  const other=openPage(script,data);
+  other.pickChar(0);
+  assert.match(await other.gift(code,()=>true),/已领取/);
+  assert.ok(!other.hero.mounts?.kunpeng);
+  console.log('通过 · 鲲鹏赠礼、重入、切角、写入失败回滚与备份恢复');
+}
+
 async function main() {
+  await giftTest(current);
   const now = compile(current), old = current === previous ? now : compile(previous);
   const a = disk(), stale = openPage(old,a);
   assert.ok(stale.seed());

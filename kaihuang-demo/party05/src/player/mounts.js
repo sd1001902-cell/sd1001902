@@ -47,6 +47,37 @@ function khMountGrant(ch,id,meta={}){
   if(typeof khRemember==='function')khRemember(ch,id,m);
   return true
 }
+// 在设备上核对驿站赠礼。公开程序只保存摘要，领取标记随整份存档同步。
+const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
+async function khRedeemKunpeng(raw,stillOpen) {
+  const save=SAVE,ch=CH;
+  const code=raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
+  const invalid='兑换码不正确，请检查后重试。';
+  if(!/^KP[A-Z2-9]{16}$/.test(code))return invalid;
+  let digest;
+  try{
+    digest=kh64(new Uint8Array(await crypto.subtle.digest('SHA-256',khBytes(code))));
+  }catch{return '请用浏览器打开游戏的 HTTPS 链接后再试。'}
+  if(digest!==KH_KUNPENG_DIGEST)return invalid;
+  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G||!stillOpen())return '请重新打开坐骑页。';
+  if(save.khKunpengGift)return '这份存档已领取过鲲鹏。';
+  if(khMountOwned(ch,'kunpeng'))return '当前角色已有鲲鹏，兑换码未使用。';
+  // 用副本准备新记录，保存失败可恢复初始字段及原对象引用。
+  const draft={mounts:{...ch.mounts},khFinds:{...ch.khFinds}};
+  if(draft.khFinds.kunpeng)draft.khFinds.kunpeng={...draft.khFinds.kunpeng};
+  if(!khMountGrant(draft,'kunpeng',{source:'驿站赠礼'})||!khMountChoose(draft,'kunpeng'))return '领取失败，请重试。';
+  const before={};
+  for(const k of Object.keys(draft))if(Object.hasOwn(ch,k))before[k]=ch[k];
+  Object.assign(ch,draft);
+  save.khKunpengGift=1;
+  if(saveGame())return '';
+  delete save.khKunpengGift;
+  for(const k of Object.keys(draft)){
+    if(Object.hasOwn(before,k))ch[k]=before[k];else delete ch[k];
+  }
+  return '未能保存，兑换码未使用。请处理存档提示后重试。';
+}
+
 // 全团只出一只幼龙，独立于装备轮次，已收藏者自动放弃。
 function khWingLot(ch,party,boss,kills){
   const rolls=party.map(u=>{
