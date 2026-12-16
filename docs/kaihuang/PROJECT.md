@@ -5,7 +5,9 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-16 · [`4d0638d4`](https://github.com/sd1001902-cell/sd1001902/commit/4d0638d4e2ec9b8ece9db150628a46a646c76d34)。05 入口最近改动 [`4d0638d4`](https://github.com/sd1001902-cell/sd1001902/commit/4d0638d4e2ec9b8ece9db150628a46a646c76d34)。检测到换机码逻辑，传递单次快照。
+最近游戏提交 2026-12-16 · [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)。05 入口最近改动 [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)。检测到云同步逻辑，服务状态需实测。
+
+本次设计变更 · 保留 05 本机主键和临时换机，新增独立云码、加密快照、并行进度选择及升级备份，源码按模块维护。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [主程序](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
