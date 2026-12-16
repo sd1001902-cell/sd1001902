@@ -66,7 +66,7 @@ function khLifeTalk(g,p){
   return true;
 }
 // 领取装备时与原来的装备、掉落游标一起保存或回退，避免离线或刷新多次获益。
-function khLifeGrant(ch,p,it,gift){
+function khLifeGrant(ch,p,it,gift,gain=0){
   const g=ch.guild,m=khLifeMember(g,p);
   if(!m)return ()=>{};
   const copy={...m},idx=g.mem.indexOf(m),old=g.chronicle;
@@ -74,7 +74,8 @@ function khLifeGrant(ch,p,it,gift){
   const n=(gift?8:3)+(['show','trade'].includes(khLifeTrait(p))?2:0);
   khLifeChange(g,copy,p,n,gift?'获赠合适装备':'掷点获得提升');
   khLifeLog(g,p.n+(gift?' 穿上了你分给他的':' 掷点赢得')+'【'+it.n+'】。',[p.i]);
-  return ()=>{g.mem[idx]=m;if(old)g.chronicle=old;else delete g.chronicle};
+  const undo=khAffGrant(ch,p,it,gift,gain,socNow());
+  return ()=>{undo();g.mem[idx]=m;if(old)g.chronicle=old;else delete g.chronicle};
 }
 function khLifeFight(G,bots,boss,win){
   const g=CH?.guild;
@@ -127,10 +128,10 @@ function khLifeTick(W,now){
 }
 function khLifeWeight(p,others,raid){
   const g=CH?.guild,m=khLifeMember(g,p);
-  if(!m)return 0;
+  if(!m)return khRelAffinity(p);
   const k=khLifeTrait(p);
   const style=(k==='help'&&!raid||k==='vet'&&raid) ? .34 : k==='new'&&others.some(x=>khLifeTrait(x)==='help') ? .24 : 0;
-  return (khLifeTrust(m)-60)*.012+style+khBondBonus(g,p,others);
+  return (khLifeTrust(m)-60)*.012+style+khBondBonus(g,p,others)+khRelAffinity(p);
 }
 function khLifeReply({target:p,x,chn,W}){
   if(!p)return false;
@@ -148,6 +149,21 @@ function khLifeReply({target:p,x,chn,W}){
   }
   if(/性格|什么脾气|喜欢怎么玩|喜欢干嘛|什么打算/.test(x))return say(KH_LIFE_STYLE[khLifeTrait(p)][1]);
   if(!mine)return false;
+  // 分装异议和转会只在会内回应；不因发问重复改变关系。
+  if(chn==='g'){
+    const issue=g.aff?.cases.find(r=>r.i===p.i);
+    if(issue&&/装备|心情|生气|意见|分配|分装|分给|公平|失落/.test(x)){
+      const item='【'+ITEM[issue.item].n+'】';
+      return say(issue.kind==='wait'?'这几回都没拿到提升，尤其是'+item+'。能帮我看看吗？':
+        '上次分'+item+'的时候我也能用，能私下跟我说说吗？');
+    }
+    if(g.aff?.offer?.i===p.i&&/走吗|转会|退会|想走|挽留/.test(x))
+      return say('「'+SOC_GUILDS[p.f][g.aff.offer.u]+'」来问我了。没说定，想先听听你的意见。');
+    if(m.khDrill&&/指挥|培养|研习|战术课/.test(x)){
+      const [lead,tactic,fair]=m.khDrill;
+      return say('指挥练了 '+lead+' 次，战术 '+tactic+' 次，分装 '+fair+' 次。带队时正好能用上。');
+    }
+  }
   if(/跟谁|和谁|固定队|搭档|队友关系|好朋友|好友|常跟哪/.test(x)&&!(/怎么打|技巧|怎么躲/.test(x))){
     const best=khBondList(g,p)[0];
     if(!best)return say('还没跟会里的伙伴打熟，一起通几次本就认识了。');

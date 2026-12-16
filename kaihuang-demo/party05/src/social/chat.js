@@ -157,6 +157,8 @@ function socialCity() {
     for (const e of bar.querySelectorAll('.socb,.socb2')) e.remove();
     bar.insertBefore(mk('guild', '公会', 'socb2', dot), bar.firstChild); bar.insertBefore(mk('chat', '聊天', 'socb', 0), bar.firstChild); paintSocIcons(bar);
     let s = $('#soc-strip'); if (!s) { s = document.createElement('button'); s.id = 'soc-strip'; $('#s-city').appendChild(s); s.onclick = () => { sfx('click'); openSoc('w') } }
+    khRelTick(SAVE.soc,socNow());
+    khRelGate(bar);
     socStrip();
     const sc = $('#s-city'); if (!sc.dataset.soc) { sc.dataset.soc = '1'; sc.addEventListener('click', e => { if (e.target !== sc || khCityArt.tour.on) return; const p = toLog(e), h = SOCU.folkHit.find(f => p.x >= f.x0 && p.x <= f.x1 && p.y >= f.y0 && p.y <= f.y1); if (h) { sfx('click'); socCard(h.i) } }) }
   } catch (e) { console.error(e) }
@@ -189,6 +191,12 @@ function buildSoc() {
   $('#stabs').innerHTML = [['w', '世界', 'chat'], ['g', '公会', 'guild']].map(([k, n, ic]) => '<button class="tab' + (k === SOCU.tab ? ' on' : '') + (k === 'g' && adot ? ' dot' : '') + '" data-k="' + k + '"><canvas data-soc="' + ic + '" data-col="' + (k === SOCU.tab ? '#f0e4c4' : '#8a8272') + '" width="36" height="36" style="width:18px;height:18px"></canvas>' + n + '</button>').join('') +
     '<span class="on2"><i></i>' + (SOCU.tab === 'g' && g ? '公会在线 ' + (gon + 1) + ' / ' + (g.mem.length + 1) : FAC[CH.fac].n.split(' · ').pop() + ' 在线 ' + on + ' 人') + '</span>';
   for (const b of $$('#stabs .tab')) b.onclick = () => { sfx('click'); SOCU.pendingMember=null; SOCU.tab = b.dataset.k; SOCU.gv = ''; buildSoc() };
+  if(!G){
+    const b=document.createElement('button');
+    b.className='tab'+(khRelUnread()?' dot':'');b.id='kh-knows';b.textContent='故交';
+    b.onclick=()=>{sfx('click');khBondsOpen(null,'',()=>{uiShow('soc');buildSoc()})};
+    $('#stabs').insertBefore(b,$('#stabs .on2'));
+  }
   const B = $('#sbody'); let h = '';
   if (SOCU.tab === 'w') h = '<div class="slog" id="slog"></div>' + socLfgHtml() + socQuickHtml('w') + socInHtml();
   else if (!g) h = socNewHtml();
@@ -368,6 +376,12 @@ function socCard(i) {
     '<div class="gd">' + (gd && gd.me ? cvs('data-emb="' + CH.guild.e + '|' + CH.guild.c + '|' + guildLv(CH.guild) + '"', 22) : '<canvas data-soc="guild" data-col="#a89f8c" width="40" height="40" style="width:20px;height:20px"></canvas>') + (gd ? '【' + esc(gd.n) + '】' + (gd.me ? '<span class="ok">你的公会</span>' : '') : '<span class="dim">没有公会</span>') + '</div>' +
     '<div class="gd"><span class="tg2" style="background:' + SOC_REP_COL[socRep(p)] + ';color:#14110e">' + socRep(p) + '</span>' + (p.kick ? '<span class="bad">被你踢过 ' + p.kick + ' 次</span>' : p.wk ? '<span class="dim">听说被人踢过</span>' : '') + '</div><div class="gd"><span class="' + (st[1] ? 'ok' : 'dim') + '">● ' + (st[1] ? '在线' : '上次上线 ' + st[0]) + '</span></div>' +
     '<div class="sig"><span class="tg2">' + P.n + '</span>「' + P.sig[p.sg % P.sig.length] + '」</div>'+khLifeCardInfo(p)+'</div></div>';
+  if(!G&&p.f===CH.fac&&p.n!==CH.name){
+    const b=document.createElement('button');
+    b.id='kh-friend'; b.textContent=khRelProfile(p).stage+' · 故交录 ›';
+    b.onclick=()=>{sfx('click');e.classList.remove('on');khBondsOpen(p.i,'people')};
+    e.querySelector('.fc').appendChild(b);
+  }
   paintIcons(e); paintEmbs(e); paintSocIcons(e); e.classList.add('on'); khGuildCard(e,p,lv); khInviteCard(e,p); socMention(e,p); khLifeCardWire(e,p);
 }
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
@@ -377,6 +391,11 @@ function socUiTick() {
   if (typeof document !== 'undefined' && document.hidden) return; if (!CH) return;
   if (!SOCU.warm[CH.fac]) socEnsure(); socTick();
   if (SCREEN === 'soc' && $('#slog')) {socLogFill(false);socRefreshParty()}
+  if(!G&&(SCREEN==='city'||SCREEN==='soc')){
+    khRelTick(SAVE.soc,socNow());
+    const gate=$(SCREEN==='city'?'#kh-friends':'#kh-knows');
+    if(gate)gate.classList.toggle('dot',khRelUnread());
+  }
   if (SCREEN === 'city') { socStrip(); const g = CH.guild, b = $('#cbar .socb2'); if (b) b.classList.toggle('dot', !!(khAutoUnread(g) || g && g.app && g.app.list.length && g.app.d === socDayN(socNow()))) }
   if ((SOCU.saveT = (SOCU.saveT || 0) + 1) % 30 === 0) socSaveQuiet();
 }
@@ -468,3 +487,27 @@ function socBanner(c, x, y, u, t, g) {
   txt(c, g.n, x + w / 2, y - h - 10 * u, '600 ' + Math.round(10 * u + 1) + 'px ' + FONTS, '#f0e4c4', 'center', 2.4);
 }
 
+
+// 故交入口沿用主城按钮和朱砂未读点，战斗中不弹窗也不改变操作焦点。
+function khRelUnread(){
+  return !!(CH?.khRel?.mail.some(m=>!m.read)||CH?.guild?.aff?.cases?.length||CH?.guild?.aff?.offer);
+}
+function khRelGate(bar){
+  bar.querySelector('#kh-friends')?.remove();
+  const b=document.createElement('button');
+  b.className='btn cb'+(khRelUnread()?' dot':'');b.id='kh-friends';
+  b.innerHTML='<canvas width="66" height="66" style="width:22px;height:22px"></canvas>故交';
+  b.onclick=()=>{sfx('click');khBondsOpen(null,CH.khRel?.mail.some(m=>!m.read)?'mail':khRelUnread()?'news':'')};
+  bar.insertBefore(b,bar.querySelector('.socb2'));
+  const c=b.querySelector('canvas').getContext('2d');
+  c.scale(3,3);c.lineJoin='round';c.lineWidth=1.1;
+  for(const [path,fill,stroke] of [
+    ['M2 5L20 5L20 18L2 18Z','#c69251','#4d2917'],
+    ['M2 18L11 10L20 18Z','#ebbe78','#7e4d24'],
+    ['M2 5H20L11 13Z','#f4d69a','#85501c'],
+    ['M8 10H14V16H8Z','#952d20','#f7d599']
+  ]){
+    const a=new Path2D(path);c.fillStyle=fill;c.fill(a);c.strokeStyle=stroke;c.stroke(a);
+  }
+  c.fillStyle='#eab564';c.fillRect(10.4,12,1.2,2);
+}

@@ -129,7 +129,7 @@ function khGuildGrant(ch,q,r,x,gift){
   p.kit={eq,log:[record,...kit.log].slice(0,16)};
   r.guildAward={i:p.i,n:p.n,slot,old,gift:!!gift};
   if(gift)r.claim='guild';
-  const undoLife=khLifeGrant(ch,p,ITEM[r.id],gift);
+  const undoLife=khLifeGrant(ch,p,ITEM[r.id],gift,info.gain);
   if(!saveGame()){
     undoLife();p.kit=before;delete r.guildAward;if(gift)delete r.claim;
     toast('存档失败，未分配装备');return false;

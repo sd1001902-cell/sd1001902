@@ -15,11 +15,16 @@
 | 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |
 | 套装、掉落、分装、坐骑 | [gear](src/gear/)、[坐骑](src/player/mounts.js)、[骑乘画面](src/art/mounts.js) |
 | 公会、离线出团、组队和聊天 | [guild](src/guild/)、[social](src/social/) |
+| 故交录 | [性格与记忆](src/social/bonds.js)、[战斗与校验](src/social/events.js)、[私信与约队](src/social/letters.js)、[师徒与重逢](src/social/journey.js)、[公会议事](src/guild/affairs.js)、[界面](src/ui/bonds.js)、[样式](src/styles/bonds.css) |
 | Supabase 云存档 | [上传、取回和并发保护](src/save/cloud.js)、[配对与冲突界面](src/ui/cloud.js)、[样式](src/styles/cloud.css)、[离线回归](tests/cloud-test.cjs) |
 | 本机存档、导入、换机 | [本机读写](src/save/local.js)、[校验](src/save/validate.js)、[备份与安装](src/save/backup.js)、[加密与中转](src/save/transfer.js)、[换机页面](src/ui/home-transfer.js) |
 | 画面、动作、界面、音效 | [原画](src/art/)、[三张原图](src/art/images/)、[场景与动画](src/render/)、[界面](src/ui/)、[混音](src/audio/sound.js) |
 
 源码按功能分文件，组装后仍在原私有作用域中执行。保留跨文件的变量可见性、重复声明的先后顺序和事件注册时机。部分旧注释提到的编号文件名只作历史参考。
+
+## 体验故交录
+
+在主城底栏或聊天页打开「故交」。来信可以直接回，选中在线伙伴可以打招呼。等级相差至少 5 级且有空位时，可以拜师或收徒。完成「遗迹的门」后，双方能进入同一副本、在线且队伍有空位，才可通过私信约队。实际进本后才算赴约。「江湖见闻」收录伙伴近况，公会有成员后还可以处理分装异议、研习及切磋。
 
 ## 在手机和电脑接着玩
 
@@ -46,6 +51,7 @@ node build.cjs --check
 node tests/build-test.cjs
 node tests/save-test.cjs index.html
 node tests/cloud-test.cjs index.html
+node tests/bonds-test.cjs index.html
 node tests/battle-test.cjs index.html
 ```
 

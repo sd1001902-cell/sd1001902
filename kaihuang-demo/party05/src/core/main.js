@@ -157,6 +157,7 @@ function enterDungeon(id='ruins') {      // id：哪个副本（DUNGEON 的键�
   sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { from: raidFrom(CH, id), done: DUNGEON[id] && DUNGEON[id].raid ? raidWeek(CH).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt=socNow();
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
+  khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
   let seen = false; try { seen = !!localStorage.getItem('kh_party05_tut_'+guide) } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
@@ -191,7 +192,13 @@ function metaEvents() {
     case 'respawn': toast('回到营地了。脱战几秒会自己回血'); CAM.x = P.x; CAM.y = P.y; break;
     case 'stage': afterStage(); break;
     case 'clear': dirty = true; if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
-    case 'wipe': PEND = { t: 1.6, fn: showWipe }; break;
+    case 'wipe':
+      if(dg&&!G.khRetreat&&!e.retreat){
+        const w=G.big?G.khWipe:null;
+        khRelBattle(G,w?.id||G.stage?.boss||'',false,false,w?.left);
+        dirty=true;
+      }
+      PEND = { t: 1.6, fn: showWipe }; break;
   }
   if (P.pot !== CH.pot) CH.pot = P.pot;
   if (dirty) { hudMeta(); SAVET = Math.min(SAVET, 1) }

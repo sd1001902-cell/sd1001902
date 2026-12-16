@@ -7,10 +7,12 @@ function khQueueLoot(boss,last) {
   if (paid[boss] || DROP_N[boss] && raidWeek(CH).done.includes(boss)) return;
   const first = !CH.dg[boss], rolls = rollLoot(CH,boss,G.party);
   paid[boss] = 1;
+  khRelBattle(G,boss,true,first);
   const xp = khBossXp(G,CH,boss,last);
   if (last) CH.gold += 40;
   if (rolls.length) {
     khGuildTag(CH,G.party,rolls);
+    khRelOffer(CH,G,rolls);
     // 先为本次整箱掉落确定资格，再锁定会员本周的出勤。领取拖到下周也不会占用新一周。
     if(DROP_N[boss]&&CH.guild)for(const v of rolls[0].rolls){
       const p=khGuildPerson(v.guildId,v.n,v.cls);
@@ -163,7 +165,7 @@ function khLootRoster(r) {
     const who=p.me?'你':esc(p.n);
     const portrait=cvs('data-khl="'+i+'"',25,26);
     const cls=decided ? i===r.win?'won':p.choice==='pass'?'pass':'' : '';
-    const role=p.khLocked?'<small>本周已打</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
+    const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
     const pts=decided?'<b>'+(p.v||'—')+'</b>':'';
     return '<div class="khl-member '+cls+'">'+portrait+'<span class="'+(p.me?'gold':'')+'">'+who+role+'</span>'+pts+'</div>';
   }).join('');

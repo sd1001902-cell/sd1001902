@@ -282,6 +282,7 @@ function crewJoin(G, u, c) {
   crewSet(G, u, crewSheet(m, G.dg.lv)); khGuildBind(u); u.joinT = G.t; crewEnter(G, u); crewSay(u, 'join', 1);
   if (G.raid) crewRaidAttach(G, u);
   if (typeof meetJoin === 'function') meetJoin(G, u, c.m);
+  khRelEnter(G);
   if (typeof saveGame === 'function') saveGame();
 }
 /* ================= 界面 ================= */

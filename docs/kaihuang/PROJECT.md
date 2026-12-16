@@ -41,6 +41,14 @@
 - 13 种坐骑，允许骑乘战斗。坐骑不占装备栏，不加战斗属性。永夜黑龙有 2% 概率额外掉落烬翼幼龙，由全团掷点。
 - 集合石招募、伙伴记忆、会长任命、成员成长、离线出团、分装和日报需要连续保存。公会默认给会长保留新首领首杀。避免同一奖励或同一离线进度重复结算。
 
+## 故交录
+
+1. 从主城底栏、聊天或人物资料进入。伙伴沿用世界编号和原头像，每人有一个主性格和两个副性格。亲近、信任、敬重分开记录，呈现陌生人、认识、熟人、好友、固定队友、挚友、生死之交七档。最后一档要求真实组队、首杀和共同失败。初识、入会、赴约、赠装、出师等写入共同经历。旧档无记录时不虚构经历。
+2. 私信结合在线时段和既有记录，可以回应、约队、喊人、等半小时或婉拒。实际同队进本才履约，过期不扣信任。主动来信通常每天最多两封，间隔至少 75 分钟。挚友可对心愿散件主动放弃掷点，每天最多一次，排除套装、传说、旧掉落和坐骑。保持掉率、周进度及已有掷点结果。
+3. 伙伴之间按共同作息结交。师徒相差至少 5 级，每日各计一次课业和共同胜利，徒弟满级且累计至少两次后出师。会长可以回应分装异议、培养团长、每周与其他公会切磋。新转会流程需再次确认，逾期留队。已有的低忠诚警告及反复踢人规则继续生效。部分熟人会逐渐少上线、暂别、再回来，回归可提及曾经的首杀或赠装。主动暂歇避开本公会、师徒、固定队和有效约定。不上线不会自动失去这些关系。
+
+沿用本机键和加密快照。关系在角色的可选字段 `khRel` 中，公会议事在 `guild.aff`，用世界编号关联。主城低频检查，战斗按事件记账，不在逐帧逻辑扫描关系。来信和见闻各保留 24 条，单人记忆最多 80 条，列表每页 12 人。无额外网络服务。测试使用临时角色，禁止为试玩改用户时钟或线上存档。
+
 ## 存档与恢复
 
 游戏进度自动保存在本机，支持跨设备持续同步和本地备份。网络中断时能继续玩，旧页面或另一设备不能静默覆盖新进度。实际完成度见[进度](PROGRESS.md)。
@@ -64,6 +72,7 @@
 | 首领与队友 | [团本机制](../../kaihuang-demo/party05/src/raid/) · [战斗循环](../../kaihuang-demo/party05/src/combat/tick.js) · [队友行为](../../kaihuang-demo/party05/src/raid/companion-ai.js) |
 | 套装、掉落、分装、坐骑 | [khSetCount](../../kaihuang-demo/party05/src/gear/sets.js) · [khDrawLoot](../../kaihuang-demo/party05/src/gear/drops.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [KH_MOUNTS](../../kaihuang-demo/party05/src/player/mounts.js) |
 | 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
+| 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |
 | 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |
 | 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
 

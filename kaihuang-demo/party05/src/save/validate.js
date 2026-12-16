@@ -143,6 +143,7 @@ function khCheckImport(save){
       if(m.trust!==undefined)need(num(m.trust,0,100),'会员忠诚度异常');
       if(m.practice!==undefined)need(obj(m.practice),'公会训练记录异常');
     }
+    need(khAffValid(g,people),'公会议事记录异常');
     if(g.app!=null)need(list(g.app.list)&&g.app.list.every(m=>same(m?.i)&&str(m.m,512)),'入会申请异常');
     for(const e of g.ev)need(obj(e)&&same(e.i)&&time(e.t),'公会事件异常');
     if(g.chronicle!==undefined)need(list(g.chronicle)&&g.chronicle.every(r=>list(r?.ids)&&r.ids.every(member)&&str(r.x,512)),'公会日志损坏');
@@ -218,6 +219,7 @@ function khCheckImport(save){
     if(ch.crew!==undefined)need(list(ch.crew)&&ch.crew.every(mate),'固定队成员异常');
     if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,2)),'集合石队伍异常');
     if(ch.guild!=null)guild(ch.guild,ch.fac);
+    if(ch.khRel!==undefined)need(khRelValid(ch,W),'故交记录异常');
   }
   return save;
 }

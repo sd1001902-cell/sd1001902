@@ -10,7 +10,7 @@ function khAutoApt(W,p,m){
     new:  [-8,-9,  4, 0,  2], lurk: [-7, 3,  1, 6, -8], trade:[ 3, 1,-10, 2,  0],
     show: [ 4, 0, -8,-3,  4], moan: [-2,-3, -6,-9,-10], chill:[-4, 0,  8, 0,  3]
   })[v]||[0,0,0,0,0];
-  const score=(i,n)=>clamp(Math.round(n+bias[i]+(rng()-.5)*24),0,100);
+  const score=(i,n)=>clamp(Math.round(n+bias[i]+(m?.khDrill?.[i]||0)*4+(rng()-.5)*24),0,100);
   return {
     command:score(0,31+skill*37+led*.85+ran*.2),
     tactics:score(1,18+skill*61+ran*.48+led*.3),

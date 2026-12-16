@@ -17,16 +17,18 @@ function khAutoWear(g,u,it,boss,t,why){
   const {p,m,eq,old,slot}=u;
   p.kit={eq,log:[{id:it.id,slot,old,boss,t,by:'auto'},...p.kit.log].slice(0,16)};
   m.lootMiss=0;
+  if(g.auto.rule==='fair'&&why.startsWith('综合优先'))delete m.khWait;
   const gain=it.legend?6:['show','trade'].includes(khLifeTrait(p))?3:1;
   khLifeChange(g,m,p,gain,'公会分装',t);
   return {id:it.id,i:p.i,old,why};
 }
 // 确实需要但落选才算一次失意。一天最多影响一次心情，不会因此触发离会。
-function khAutoMiss(g,u,t){
+function khAutoMiss(g,u,t,it){
   const {m,p}=u,d=socDayN(t);
   m.lootMiss=Math.min(99,(m.lootMiss||0)+1);
   if(m.lootMiss<3||m.lootGrumble===d||!['trade','moan','show'].includes(khLifeTrait(p)))return;
   m.lootGrumble=d;
+  if(it)khAffCase(g,p,it,'wait',t);
   const lost=Math.min(2,khLifeTrust(m)-36);
   if(lost>0)khLifeChange(g,m,p,-lost,'接连错过装备',t);
   const text='连续 '+m.lootMiss+' 次没分到想要的装备，下次能轮到我吗？';
@@ -53,7 +55,7 @@ function khAutoPick(g,candidates,lead,t,R){
       const support=u.role==='dps'?0:7;
       u.score=rel*60+support+fair*(Math.min(points,40)*.35+wait*5-recent*10)+(1-fair)*friends*45;
     }else{
-      u.score=rel*55+Math.min(points,40)*.4+u.die*.18+wait*5-recent*14;
+      u.score=rel*55+Math.min(points,40)*.4+u.die*.18+wait*5-recent*14+(m.khWait>=socDayN(t)?20:0);
     }
   }
   // 同分时再掷，极端情况下（测试用固定随机数）也不能无限循环。
@@ -88,7 +90,7 @@ function khAutoLoot(W,g,team,boss,t,lead,R){
     khGuildKit(p,lv);
     m.dkp=Math.min(999,(m.dkp||0)+(dg.raid?5:2));
   }
-  const rows=[],won=new Set(),missed=new Set(),filled=new Set();
+  const rows=[],won=new Set(),missed=new Map(),filled=new Set();
   // 同一箱先看高品质装备，避免一人连续为同一栏位付两次积分。
   picks.sort((a,b)=>b.q-a.q||b.il-a.il);
   for(const it of picks){
@@ -110,13 +112,13 @@ function khAutoLoot(W,g,team,boss,t,lead,R){
     rows.push(khAutoWear(g,winner,it,boss,t,why));
     filled.add(winner.p.i+'|'+winner.slot);
     won.add(winner.p.i);
-    for(const u of candidates)if(u!==winner)missed.add(u.p.i);
+    for(const u of candidates)if(u!==winner)missed.set(u.p.i,it);
     if(it.legend||['trade','show'].includes(khLifeTrait(winner.p))&&winner.m.lootThanks!==socDayN(t)){
       winner.m.lootThanks=socDayN(t);
       socGSay(g,winner.p.i,'【'+it.n+'】到手了，已经换上！',t);
     }
   }
-  for(const u of team)if(!won.has(u.p.i)&&missed.has(u.p.i))khAutoMiss(g,u,t);
+  for(const u of team)if(!won.has(u.p.i)&&missed.has(u.p.i))khAutoMiss(g,u,t,missed.get(u.p.i));
   return rows;
 }
 // 会长只能从当场有提升的出勤名单中分配。延后处理需复核入会时间、身份和当前装备。
@@ -143,6 +145,11 @@ function khAutoAward(W,g,key,i){
   const {q,it,choices}=pending,u=choices.find(x=>x.p.i===i),t=socNow();
   if(!u&&(i!==null||choices.length))return false;
   const row=u?khAutoWear(g,u,it,q.boss,t,'会长分配'):{id:q.id,i:null,old:'',why:'已无合适成员'};
+  if(u){
+    u.p.kit.log[0].chair=true;
+    khAffAward(CH,g,u.p,it,u.gain,choices,t);
+    khRelChange(CH,u.p,[3,4,2],'award','你把【'+it.n+'】分给了我。',t);
+  }
   g.auto.pending.splice(g.auto.pending.indexOf(q),1);
   const note='【'+it.n+'】'+(u?'已由会长分给'+u.p.n+'。':'已无合适的出勤会员，分配结束。');
   khLifeLog(g,note,u?[i]:[],t);

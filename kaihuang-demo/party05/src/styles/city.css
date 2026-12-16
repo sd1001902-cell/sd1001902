@@ -36,3 +36,6 @@
 #s-city.tour #khLens{position:absolute;display:block;right:calc(var(--sr,0px) + 78px);top:6.5px}
 #s-city.tour #ctop{pointer-events:none}
 #s-city.tour #khVista{pointer-events:auto}
+/* 伙伴资料卡和频道里使用同一个入口。 */
+#soc-card .pc #kh-friend{display:inline-block;border:1px solid #8a6e42;border-radius:3px;background:#30271b;padding:4px 8px;color:#f0d49c;font:12px var(--serif);margin-left:12px;white-space:nowrap}
+#s-soc #kh-knows{color:#f0d49c}

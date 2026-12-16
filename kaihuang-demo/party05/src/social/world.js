@@ -120,11 +120,14 @@ function socDays(W, today, until=today) {
   for (let d = W.d + 1; d <= until; d++) {
     const live = d === today;
     if(d>today-14)khLifeDay(W,d-1);
+    // 上一日的作息尚未被覆盖。离线见闻仅补最近七天，保留更早的师门、等级和交情。
+    if(d>today-7)khJourneyDay(W,d-1);
     for (const p of W.P) {
       if (p.j > d) continue;
       if (p.a) { p.L = Math.min(socCap(), p.L + p.g); p.lo = d - 1 } p.ya = p.a; p.g = 0;
       const R = socR(W.seed, p.i, d);
       if (p.w > 0) { p.w--; p.a = 0 } else if (R() < .035) { p.w = 1 + Math.floor(R() * 6); p.a = 0 } else p.a = R() < p.act + (socWeekend(d) ? .1 : 0) ? 1 : 0;
+      if (p.a && !inGuild.has(p.i) && khJourneyRest(W,p,d)) p.a = 0;
       if (p.a && p.L < socCap()) p.g = socRate(p.L) * p.k * (.55 + R() * .9) * khTrainRate(W,p,d,inGuild.has(p.i));
       if (inGuild.has(p.i)) p.u=-1; else if (p.u < 0 && p.a && R() < .02) p.u = Math.floor(R() * 10); else if (p.u >= 0 && R() < .004) p.u = -1;      // 别的公会：有人加、有人退
       if (p.a && p.L >= 8 && socSkill(p) < .5 && R() < (.5 - socSkill(p)) * .8) { p.wk = (p.wk || 0) + 1; if (d >= today - 1) { const win0 = socWin(W, p, d), w0 = win0[win0.length - 1]; socEv(W, d, today, { t: socT(d, w0[0] + (w0[1] - w0[0]) * (.2 + R() * .7)), k: 'kick', i: p.i, f: p.f }) } }      /* 手残的偶尔被别人踢 */
@@ -427,6 +430,7 @@ function socHear(chn, x) {
   if(ping.stop)return;
   const target=ping.p; x=ping.body;
   const asked=khAskBoss(x),dg=DG_LIST.find(id=>x.includes(DUNGEON[id].n))||socDgOfBoss(asked)||'';
+  if(target)khRelMention(CH,target,now);
   const ctx={W,chn,x,dg,pool,now,target,asked};
   if(khAutoReply(ctx)||khLifeReply(ctx)||khTalkGuide(ctx)||khChatParty(ctx)||khTalkDirect(ctx))return;
   if (/^(大家好|你好|嗨|哈喽|晚上好|早|早上好|中午好|hi|hello)/i.test(x) || /好啊|晚上好/.test(x)) { if (gk || R() < .7) reply(gk ? ['老大好', '晚上好', '老大来了', '晚上好老大', '嗨'] : SOC_T.hiR, 1 + Math.floor(R() * (gk ? 3 : 2))); return }
@@ -497,13 +501,14 @@ function socialRecruit(role, lv, n, ex) {
   const mine = new Set(CH.guild ? CH.guild.mem.map(m => m.i) : []), lfg = new Set(khChatLfg()?.ids||[]);
   const c = W.P.filter(p => p.f === CH.fac && cls.indexOf(p.c) >= 0 && !skip.has(p.i) && !(p.kd === d && p.kick > 0) && socOnline(W, p, now)).map(p => ({ p, lv: socLv(W, p, now), r: SOC.rnd() })).filter(x => x.lv >= want - 3 && x.lv <= Math.max(want, lv || 0) + 8);
   const together=typeof G!=='undefined'&&G?.party?G.party.map(u=>W.P[u.soc]).filter(Boolean):[];
-  for(const x of c)if(mine.has(x.p.i))x.r-=khLifeWeight(x.p,together,lv>=LV_CAP);
+  for(const x of c)x.r-=khLifeWeight(x.p,together,lv>=LV_CAP);
   c.sort((a, b) => (mine.has(b.p.i) - mine.has(a.p.i)) || (lfg.has(b.p.i) - lfg.has(a.p.i)) || (Math.abs(a.lv - want) - Math.abs(b.lv - want)) || a.r - b.r);
   return c.slice(0, n || 1).map(x => socRecruitOne(W, x.p, now, mine.has(x.p.i)));
 }
 /* 给子用：这个人被踢了。口碑往下掉；是公会成员的话公会频道里有反应，被踢多了可能自己退会；不是的话有时在世界频道里嘟囔一句 */
 function socialKicked(id) {
   const W = socWorld(), p = W && W.P[id]; if (!p || !CH) return null; const now = socNow(), R = SOC.rnd, g = CH.guild, inG = g && g.mem.some(m => m.i === id), f = p.f;
+  if(p.f===CH.fac)khRelChange(CH,p,[-3,khRelTraits(p).includes('暴躁')?-9:-5,-1],'kick','你请我离开了队伍。',now);
   p.kick = (p.kick || 0) + 1; p.kd = socDayN(now); if (SOC.run) SOC.run.ids = SOC.run.ids.filter(i => i !== id);
   if (inG) {
     socGSay(g, -2, p.n + ' 被请出了队伍'); const on = socGuildOnline(W).filter(q => q.i !== id);

@@ -433,8 +433,11 @@ const MEET = (() => {
     }
     if(!DG_LIST.includes(id))id=DG_LIST.includes(readPlans().last)?readPlans().last:DG_LIST.filter(k=>!locked(k)).pop()||'ruins';
     const q=session={el:e,who:CH,back:back||openDgPick,drafts:{},preferred:{},faces:new Map()};
-    roster(q,id,readPlans()['pick'+sizeOf(id)]===1?1:0);
-    if(chat){const i=khChatSeat(q,chat);if(i>=0){pool(q);selectRow(q,i)}}
+    // 私信可预览有空位的另一支队。离开预览不改常用阵容，只有保存或出发会采用。
+    const letter=chat?.letter && chat.owner===CH && chat.dg===id;
+    roster(q,id,letter?chat.ix:(readPlans()['pick'+sizeOf(id)]===1?1:0));
+    if(letter&&!chat.ids.length)q.hint='赴约的队友已在阵中，确认阵容后出发';
+    else if(chat){const i=khChatSeat(q,chat);if(i>=0){pool(q);selectRow(q,i)}}
     e.onclick=ev=>{
       const b=ev.target.closest('[data-ms-act]');if(!b||b.disabled)return;
       sfx('click');act(q,b.dataset.msAct,b.dataset.v);
@@ -553,8 +556,8 @@ const MEET = (() => {
   .ms-foot .big{padding:7px 9px;font-size:14px}
 }
 `;
-  function chatSlots(id){
-    const n=sizeOf(id),a=readPlans(),ix=a['pick'+n]===1?1:0;
+  function chatSlots(id,requested){
+    const n=sizeOf(id),a=readPlans(),ix=requested??(a['pick'+n]===1?1:0);
     return {ix,S:slots(n),B:lineUp(n,a[planKey(n,ix)])}
   }
   return {open,apply,replace,chatSlots};

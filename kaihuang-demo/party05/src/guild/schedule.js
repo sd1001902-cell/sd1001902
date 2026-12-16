@@ -246,10 +246,11 @@ function khAutoAction(kind,key,value){
   const a=khAutoState(g),q=kind==='run'?khAutoPreview(W,g):null;
   if(q?.why){toast(q.why);return false}
   if(kind==='read'&&!(a.reports[0]?.t>a.read))return true;
-  const prev={...g},orig=g.mem.map(m=>W.P[m.i]).filter(Boolean).map(p=>[p,p.kit,p.autoLoot]);
+  const oldRel=CH.khRel,prev={...g},orig=g.mem.map(m=>W.P[m.i]).filter(Boolean).map(p=>[p,p.kit,p.autoLoot]);
   const rollback=()=>{
     for(const k of Object.keys(g))if(!(k in prev))delete g[k];
     Object.assign(g,prev);
+    if(oldRel)CH.khRel=oldRel;else delete CH.khRel;
     for(const [p,kit,loot] of orig){
       if(kit)p.kit=kit;else delete p.kit;
       if(loot)p.autoLoot=loot;else delete p.autoLoot;
@@ -265,6 +266,7 @@ function khAutoAction(kind,key,value){
         if(plan.why||!khAutoRun(W,g,now,plan,true)){rollback();return false}
         g.auto.read=now;msg='今日出团已结束，战报已记录。';
       }else{
+        if(oldRel)CH.khRel=JSON.parse(JSON.stringify(oldRel));
         const row=khAutoAward(W,g,key,value);
         if(!row){rollback();toast('这件装备或可分配名单已更新。');return false}
         for(const r of g.auto.reports)for(const f of r.fights){
