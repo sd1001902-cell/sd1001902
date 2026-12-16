@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`b827732d`](https://github.com/sd1001902-cell/sd1001902/commit/b827732d9801df293cc036e1c77a893ace3ab94c)。05 入口最近改动 [`b827732d`](https://github.com/sd1001902-cell/sd1001902/commit/b827732d9801df293cc036e1c77a893ace3ab94c)，文件哈希 `0002f7e322bcb29fcb305f13cfb02b70c7ae9195`。
+最近游戏提交 2026-12-17 · [`86d1992a`](https://github.com/sd1001902-cell/sd1001902/commit/86d1992ac421388ceabfdbc1f96d643330f85430)。05 入口最近改动 [`86d1992a`](https://github.com/sd1001902-cell/sd1001902/commit/86d1992ac421388ceabfdbc1f96d643330f85430)，文件哈希 `bf25acba9219e8cca51335e7c8ae59b8bc491e16`。
 
 05 源码共 167 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 52](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 19](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 7](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 17](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 强化跟随角色，弹道附效按命中结算，天赋变体只画真实落点。适配融合造型骑姿。修复双指抢摇杆和云存档历史缺页误覆盖，不改旧档格式。
+本次设计记录 · 主城坐骑图鉴选鲲鹏可兑换并骑乘，存档共享一次领取，已有坐骑或保存失败不消耗。只存兑换摘要，保留原副本掉率。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
