@@ -470,7 +470,7 @@ Object.assign(SK, {
   p_bloom:   TS('回春', 'hot', '#9fe08a', { cd: 20, cost: 110, tg: 'self' }, '全队 10 秒内持续回血。'),
   p_bell:    TS('金钟', 'ward', '#f0d070', { cd: 30, cost: 60, gcd: 0, tg: 'ally' }, '给一个人罩上金钟，5 秒内只挨四成伤害。'),
   p_drain:   TS('灼魂', 'smite', '#c090ff', { cd: 12, cost: 50, range: 440 }, '目标 6 秒内持续掉血，掉的血一半回给你。'),
-  m_pyro:    TS('炎爆', 'meteor', '#f0603c', { cast: 2, cd: 8, cost: 80, range: 440 }, '读条 2 秒的大火球，还会烧 6 秒。连珠触发时瞬发。'),
+  m_pyro:    TS('炎爆', 'meteor', '#f0603c', { cast: 2, cd: 8, cost: 80, range: 440 }, '读条 2 秒，命中后灼烧 6 秒。主修炎系时，炎弹暴击可使下一发炎爆瞬发。'),
   m_freeze:  TS('冰封', 'ring', '#9fd8ff', { cd: 14, cost: 70, tg: 'self' }, '把周围的怪冻住 4 秒并造成伤害。'),
   m_chain:   TS('连环电', 'quick', '#b58cf0', { cd: 8, cost: 50, range: 440 }, '一道电在最多 4 个怪之间跳。'),
 });
@@ -747,7 +747,7 @@ const TREE = {
   mage: [
     { n: '炎', d: '暴击连珠，炎爆收尾', t: [
       { id: 'm11', n: '炽焰', max: 3, sk: 'm_bolt', dmg: .1, d: '炎弹伤害 +10%' }, { id: 'm12', n: '燃心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '炎弹暴击后可瞬发。手动冒险装上炎爆时，强化只留给炎爆' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，灼烧 6 秒。手动冒险中炎弹暴击后刷新炎爆，8 秒内下一发瞬发，直接伤害提高 50%' }] },
+      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆，8 秒内下一发炎爆瞬发，直接伤害提高 50%' }] },
     { n: '冰', d: '冻住再打碎', t: [
       { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, d: '霜环的冷却缩短 2 秒' },
       { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
@@ -898,11 +898,11 @@ const TREE_MORE = {
     [ // 炎：没暴击就越来越烫，连珠追一发，霜环变炎环，招牌是朱雀
       { id: 'm15', n: '薪火', max: 3, row: 1, flag: 't_kindling', ic: 'flame', col: '#f0a050', on: 'm_bolt', d: '炎弹没暴击，下一发炎弹暴击 +1%——一直叠到暴击为止' },
       { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', cd: -.5, d: '炎爆的冷却缩短 0.5 秒' },
-      { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_bolt', d: '连珠触发的那一发（不用读条的炎弹或炎爆）打中以后，再追一团火（两成伤害）' },
+      { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后，追加一团火，造成两成伤害' },
       { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '瞬步的冷却缩短 2 秒；瞬步的地方留下一圈火，烧 4 秒' },
-      { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'ring', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，还给你一次连珠' },
+      { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'ring', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
       { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
-      { id: 'm1b', n: '朱雀', max: 1, row: 5, flag: 't_cap', learn: 'm_phoenix', rep: 'm_meteor', d: '学会「朱雀」：召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（能暴击、能触发连珠）' }],
+      { id: 'm1b', n: '朱雀', max: 1, row: 5, flag: 't_cap', learn: 'm_phoenix', rep: 'm_meteor', d: '学会「朱雀」：召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系四阶时，每次召唤后的首次暴击触发焰心）' }],
     [ // 冰：冰刺更勤，暴击炸开寒气，炎弹变寒弹，招牌是北冥寒潮
       { id: 'm25', n: '冰棱', max: 3, row: 1, sk: 'm_ice', cd: -.3, d: '冰刺的冷却缩短 0.3 秒' },
       { id: 'm26', n: '凝寒', max: 3, row: 2, sk: 'm_freeze', cd: -2, d: '冰封的冷却缩短 2 秒' },
@@ -931,7 +931,7 @@ Object.assign(SK, {
   h_locust:   TS('飞蝗', 'rain', '#b0e060', { cd: 30, cost: 40, gcd: 1, range: 480, t2: 1 }, '4 秒内朝目标那一片不停放箭（能边走边放）：目标身边 200 码的怪每半秒挨一箭，都中毒。'),
   r_phantom:  TS('无影', 'shadow', '#e0d0ff', { cd: 40, cost: 30, range: 300, t2: 1 }, '连闪三下，在身边三只怪（不够就同一只）背后各刺一刀、必定暴击，最后回到目标背后，连击点攒满。'),
   p_soulburn: TS('焚魄', 'drain', '#d090ff', { cd: 20, cost: 60, range: 440, t2: 1 }, '把目标身上你的灼痕、灼魂剩下的伤害一下全烧出来（两倍半），再给它身边的怪都挂上灼痕。'),
-  m_phoenix:  TS('朱雀', 'pyro', '#ff8040', { cd: 45, cost: 100, tg: 'self', t2: 1 }, '召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（能暴击、能触发连珠）。'),
+  m_phoenix:  TS('朱雀', 'pyro', '#ff8040', { cd: 45, cost: 100, tg: 'self', t2: 1 }, '召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系四阶时，每次召唤后的首次暴击触发焰心）。'),
   m_abyss:    TS('北冥', 'freeze', '#9fd8ff', { cd: 40, cost: 90, range: 440, t2: 1 }, '在目标脚下招来 8 秒寒潮（半径 160）：里面的怪每秒挨冻、一直带着寒气，小怪被减速。'),
   m_storm:    TS('九霄', 'chain', '#d0b0ff', { cd: 45, gcd: 0, tg: 'self', t2: 1 }, '10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散。'),
 });
@@ -2354,6 +2354,11 @@ function botSheet(cls, lv, fac, name) { const C = CLS[cls], L = lv || 10; return
 /* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
 function refreshHero(G, ps) {
   if(G.player.flags?.khBranch!==ps.flags?.khBranch || G.player.flags?.khInvest!==ps.flags?.khInvest)khResetPaths(G);
+  if(ps.cls==='mage' && !ps.sk.includes('m_pyro')){
+    G.player.hot=0;
+    if(G.player.queue?.id==='m_pyro')G.player.queue=null;
+    khClear(G,'m_pyro');
+  }
   if(G.player.flags?.khLegend!==ps.flags?.khLegend)khLegendReset(G);
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
@@ -2550,6 +2555,7 @@ function khManualPve(G) {
 function khBasicReady(G, u, id, tid) {
   if (G.khBasic !== true || !khManualPve(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || u.mx || u.my) return false;
   if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
+  if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
   const tg = G.byId[tid], sk = SK[id];
   return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
@@ -2607,7 +2613,8 @@ function castSk(G, u, id, loud, basic = false) {
     const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
     if (d > rg) return !G.raid && !khManualPve(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
-  let ct = skv(u, id, 'cast'); if ((id === 'm_bolt' || id === 'm_pyro') && u.hot) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
+  const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
+  let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
   if (u.t2) ct = tal2Cast(G, u, id, ct);      /* 天赋第二层以后：哪些时候不用读条（21_tal2.js） */
   if(use){
     if(id==='p_prayer' && u.flags.t_hexflame && !t2ok(u,G.byId[u.target]))return fail('notarget');
@@ -2624,7 +2631,7 @@ function castSk(G, u, id, loud, basic = false) {
     u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
   } else {
     if(use)khProcTake(G,u,use);
-    if(id==='m_bolt'||id==='m_pyro')u.hot=0;
+    if(streak)u.hot=0;
     u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
   }
   return 'ok';
@@ -3210,6 +3217,7 @@ function botAct(G, u, tg, foes, still) {
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+  if(G.auto && u===G.player && u.cls==='mage' && khReady(G,'m_pyro') && castSk(G,u,'m_pyro')==='ok')return;
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
     const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
@@ -3490,7 +3498,7 @@ function tickG(G) {
       if (p.khBurst && r && khProcActor(G,src)) khArcBurst(G,src,tg,true);
       if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.khBasic) src.khBasicAct = false;
-      if (p.slow && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src.alive && !khProcPyroMode(G,src)) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
+      if (p.slow && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src !== G.player) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
   for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;
@@ -4071,7 +4079,7 @@ function tal2Cast(G, u, id, ct) {
     case 'h_aim': if (S.rollshot) return 0; if (f.t_hundred && (S.aimN || 0) % 3 === 2) return ct * .5; return ct;
     case 'p_prayer': if (f.t_prayershield) return 0; if (f.t_hexflame) return 1.5; if (f.t_rebirth && u.stk && u.stk.id === 'spring' && u.stk.n >= 10) return 0; return ct;
     case 'p_smite': return S.fast ? 0 : ct;
-    case 'm_bolt': if (f.t_frostbolt && ct > 0) ct = Math.max(.3, ct - .2); if (u.hot && f.t_chase) S.hsNow = 1; return ct;
+    case 'm_bolt': if (f.t_frostbolt && ct > 0) ct = Math.max(.3, ct - .2); if (u.hot && f.t_chase && khBotStreak(G,u)) S.hsNow = 1; return ct;
     case 'm_pyro': if (u.hot && f.t_chase) S.hsNow = 1; return ct;
   }
   return ct;
@@ -4276,7 +4284,12 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       if (!f.t_firering) return false;
       const c = G.byId[u.target], at = t2ok(u, c) && dist(u, c) - c.r <= 460 ? c : u;
       for (const e of t2foes(G, u, at.x, at.y, 150)) { dealDmg(G, u, e, 180 * m * T2K.firering, {}); if (e.alive) addBuff(e, 't_burn', 4, { dps: T2K.burn * m * u.pow, by: u.id, acc: 0 }) }
-      if (f.hotstreak) { u.hot = 1; ev(G, { k: 'proc', u: u.id }) } if (at !== u) engage(G, at, u); ev(G, { k: 't2', e: 'firering', u: u.id, x: at.x, y: at.y }); return true;
+      if (at !== u) engage(G, at, u);
+      if (f.hotstreak) {
+        if (u===G.player && (G.kind==='field' || G.kind==='dungeon')) khArcFire(G,u,1);
+        else khOldStreak(G,u);
+      }
+      ev(G, { k: 't2', e: 'firering', u: u.id, x: at.x, y: at.y }); return true;
     }
     case 'm_counter': {
       if (!f.t_thunderlock) return false;
@@ -4493,7 +4506,7 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
   return false;
 }
 
-/* 手动 PvE 的一次性强化。只挂在本局 G，不进人物存档、队友档案和跨图状态。
+/* PvE 的一次性强化。只挂在本局 G，不进人物存档、队友档案和跨图状态。
    普攻、装备追击、持续伤害、额外弹道没有 khFrom，不会递归触发。 */
 const KH_PROCS = Object.freeze({
   mage:    {id:'m_pyro',   name:'焰心', color:'#ff9957', reset:true,  desc:'炎弹暴击后，炎爆立即就绪。下一发炎爆瞬发，直接伤害提高 50%。'},
@@ -4506,8 +4519,9 @@ const KH_PROCS = Object.freeze({
 for (const x of Object.values(KH_PROCS)) { x.dur=8; x.instant=true; Object.freeze(x) }
 function khProcInfo(cls) { return Object.hasOwn(KH_PROCS,cls) ? KH_PROCS[cls] : null }
 function khProcActor(g,u) {
-  return !!(g && u && g.player===u && u.alive && !g.auto && g.state==='play' &&
-    (g.kind==='field'||g.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(g.mode));
+  if(!g || !u || g.player!==u || !u.alive || g.state!=='play' ||
+     (g.kind!=='field' && g.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(g.mode))return false;
+  return !g.auto || !!(u.cls==='mage' && u.flags?.hotstreak && u.flags.khBranch===1 && u.sk.includes('m_pyro'));
 }
 // 开怪第一击可能先于封场落地，首领 ID 在两者之间保持不变。
 function khProcArena(g) {
@@ -4549,7 +4563,8 @@ function khResetPaths(g){
   g.khProc=g.khPathState=g.khGlint=null;
 }
 function khPath(g,u){
-  if(!u?.flags?.khBranch || !khProcActor(g,u))return null;
+  // 全自动只兑现炎系连珠，不开启高阶主修、套装联动和其他职业的手动强化。
+  if(g?.auto || !u?.flags?.khBranch || !khProcActor(g,u))return null;
   const ti=u.flags.khBranch-1,pts=u.flags.khInvest,d=khPathDef(u.cls,ti);
   if(!d||!(pts>=5))return null;
   const ar=khProcArena(g),p=g.khPathState;
@@ -4670,12 +4685,22 @@ function khProcOffer(g,u) {
 }
 function khProcDirect(g,u,target,key) {
   if(!key || u!==g.player)return;
+  if(u.cls==='mage' && key==='m_bolt')return khArcFire(g,u,1);
   if((u.cls==='warrior' && key==='w_slash') || (u.cls==='paladin' && key==='pl_strike') ||
-     (u.cls==='hunter' && key==='h_aim') || (u.cls==='mage' && key==='m_bolt') ||
+     (u.cls==='hunter' && key==='h_aim') ||
      (u.cls==='rogue' && key==='r_cut' && behind(u,target)))khProcOffer(g,u);
 }
-function khProcPyroMode(g,u) {
-  return u.cls==='mage' && (!u.flags.khBranch || u.flags.khBranch===1) && khProcActor(g,u) && u.sk.includes('m_pyro');
+// 对战双方沿用连珠的瞬发效果，不套用冒险中的增伤。副本队友保留自己的施法节奏。
+function khOldStreak(g,u){
+  if(!u.alive)return;
+  if(g.kind==='arena'||g.kind==='bg'){
+    if(!u.sk.includes('m_pyro'))return;
+  }else if(u===g.player)return;
+  u.hot=1;
+  ev(g,{k:'proc',u:u.id});
+}
+function khBotStreak(g,u){
+  return u!==g.player && g.kind!=='arena' && g.kind!=='bg';
 }
 function khProcQueue(g,u,id,use) {
   const q={id,t:.7};
@@ -5144,8 +5169,18 @@ khRegister('priest',[
 ]);
 
 /* 法师、猎人的主修连携。只在玩家命中和切换状态时工作。额外弹道沿用技能的伤害账本。 */
+// 炎弹、炎环、朱雀与连环爆燃只点亮同一枚炎爆。未装备、非炎主系都不回退到炎弹。
 function khArcFire(g,u,chain) {
-  return khOffer(g,u,{reset:true,data:{pyro:1.5,chain},
+  if(!khProcActor(g,u) || u.cls!=='mage' || (u.flags.khBranch && u.flags.khBranch!==1))return null;
+  if(!u.sk.includes('m_pyro')){
+    if(!g.khPyroHint && (u.flags.hotstreak || u.flags.khBranch===1)){
+      g.khPyroHint=true;
+      ev(g,{k:'khPyroHint',u:u.id});
+    }
+    return null;
+  }
+  if(!khPath(g,u))return khProcOffer(g,u);
+  return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:1.5,chain},
     desc:'第 '+chain+' 发焰心。炎爆瞬发，直接伤害提高 50%。'});
 }
 function khArcKindled(g,u) {
@@ -5181,7 +5216,7 @@ khRegister('mage',[
       if(src!==u || !o.khFrom)return;
       const s=p.s;
       if(o.khFrom==='m_bolt'){
-        if(crit){s.embers=0;khArcFire(g,u,1)}
+        if(crit)s.embers=0; // 暴击的焰心由 khProcDirect 统一发放，避免同一弹道重复触发。
         else if(p.rank>=3)s.embers=Math.min(4,(s.embers||0)+1);
       }else if(crit && o.khFrom==='m_pyro' && p.rank>=2){
         const n=o.khBoost?.data?.chain;
@@ -6101,7 +6136,7 @@ function arenaProj(G, dt) {
       G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = arenaDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
       if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); arenaCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
-      if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
+      if (p.hs && r < 0) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
 }
@@ -8426,7 +8461,7 @@ function bgProj(G, dt) {
     if (d <= st + tg.r * .6) {
       G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = bgDmg(G, src, tg, p.dmg, { phys: p.phys, raw: 1 });
       if (p.slow && tg.alive) { addBuff(tg, 'chill', 5); const s = hasBuff(tg, 'slow'); bgCC(G, tg, 'slow', p.slow, s ? s.t : 0) }
-      if (p.hs && r < 0) { src.hot = 1; ev(G, { k: 'proc', u: src.id }) }
+      if (p.hs && r < 0) khOldStreak(G,src);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
 }
@@ -27944,7 +27979,12 @@ function drainEvents(G) {
     case 'swing': sfx('swing', e.u === me ? .7 : .2); break;
     case 'shoot': { const u = G.byId[e.u]; sfx(u && u.cls === 'hunter' ? 'bow' : 'holy', e.u === me ? .45 : .16) } break;
     case 'cast': if (e.u === me) sfx('cast', .8); break;
-    case 'proc': if (e.u === me) { toast('连珠！下一发炎弹不用读条', 'proc'); sfx('holy', .6) } break;
+    case 'khPyroHint': {
+      const hint=e.u===me && CH && khPyroTip(CH);
+      if(hint)toast(hint,'proc');
+      break;
+    }
+    case 'proc': if (e.u === me) { toast('连珠 · 下一发炎爆瞬发', 'proc'); sfx('holy', .6) } break;
     case 'pot': sfx('heal', 1); burst(P.x, P.y, 30, 12, 'red', 60, 5, .6, 60); break;
     case 'hit': { const t = G.byId[e.t]; if (!t) break; const z = uz(t); if (e.p === 'fire') { sfx('fireHit', .7); burst(t.x, t.y, z, 12, 'fire', 120, 7, .4, 30) } else if (e.p === 'ice') burst(t.x, t.y, z, 9, 'ice', 110, 4.5, .35, 0); else if (e.p === 'holy') burst(t.x, t.y, z, 5, 'gold', 70, 4, .3, 0); else if (e.p === 'vbolt') { burst(t.x, t.y, z, 10, 'violet', 110, 6, .4, 0); sfx('fireHit', t === P ? .6 : .25) } else sfx('hit', .18) } break;
     case 'trap': sfx('ice', 1); ring(e.x, e.y, 10, e.boom ? 110 : 50, .35, '150,215,245', 5); burst(e.x, e.y, 6, e.boom ? 22 : 12, 'ice', 160, 5, .45, 60); break;
@@ -28347,7 +28387,7 @@ function drawSys(c, G, t) {
   if (P.cls === 'rogue') { const n = P.cp || 0; for (let i = 0; i < 5; i++) { const x = X + (i - 2) * 9, y = Y + 17 * Z; c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + 3.6, y); c.lineTo(x, y + 4); c.lineTo(x - 3.6, y); c.closePath(); c.fillStyle = i < n ? (n >= 4 ? '#ff6a48' : '#ffd766') : 'rgba(0,0,0,.5)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1; c.stroke() } }
   if (P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
   for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '必暴击'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
-  if (P.hot) txt(c, '连珠 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
+  if (P.hot || (G.khProc && khReady(G,'m_pyro'))) txt(c, '炎爆 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
   const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal'), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
 }
 
@@ -35680,12 +35720,12 @@ function drawHud(c, G) {
     if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
     else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
-    if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = '#ffd766'; c.lineWidth = 3; c.stroke() }
+    if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
     if(activeProc){
       khProcHalo(c,b,activeProc,t);
       if(activeProc.stacks>1)txt(c,'×'+activeProc.stacks,x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
     }
-    if (id === 'm_bolt' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
+    if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
     if (G.khBasic && !G.auto && id===C.sk[0]) {
       const ax=x-r*.67, ay=y-r*.67;
       c.beginPath(); c.arc(ax,ay,8,0,TAU); c.fillStyle='#102d24'; c.fill();
@@ -35935,7 +35975,7 @@ function stCollectMe(G, u, add) {
   }
   if (u.stk && u.stk.n > 0) { const S = ST_STK[u.stk.id] || [u.stk.id, 'gem']; add({ k: 'stk:' + u.stk.id, n: typeof stkName === 'function' && stkName(u.stk.id) || stTN(S[0], u.stk.id), ic: stTI(S[0], S[1]), good: true, st: u.stk.n, stk: 1, t: u.stk.t, T: stTot(u.stk, u.stk.t), d: stTD(S[0]) }) }
   if (u.shield > 0) add({ k: 'shield', n: '护盾', ic: 'ward', good: true, t: u.shieldT, T: stTot(u, u.shieldT, ST_SHT), d: '还能挡约 ' + stR(u.shield) + ' 点伤害' });
-  if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: stTD('hotstreak') });
+  if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: '下一发炎爆无需读条。' });
   if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
   if (u.cls === 'warrior' && u.role === 'dps' && u.lv >= WAR_OVF.lv && u.res >= WAR_OVF.at) add({ k: 'overflow', n: '怒溢', ic: 'sx_overflow', good: true, d: '怒气 ' + WAR_OVF.at + ' 以上：普通攻击自动多耗 ' + WAR_OVF.cost + ' 怒气、多砍一截' });
   stMarks(G, u, add);
@@ -36866,13 +36906,22 @@ function khPathPeek(ti,main) {
   const status=n<5?'差 '+(5-n)+' 点':main?.ti===ti?'第'+TAL_LAYER_N[main.rank-1]+'阶':'可改主系';
   return '<button class="khPeek" data-khread="1" style="color:'+d.color+'">'+d.name+' · '+status+' 〉</button>';
 }
+function khPyroTip(ch){
+  if(!ch.tal.m14){
+    if(talSpent(ch,0)<5)return '炎系先投入 5 点，再点亮「炎爆」才能触发焰心';
+    return ch.lv<7?'升到 7 级，再点亮「炎爆」即可触发焰心':'在炎系天赋中点亮「炎爆」才能触发焰心';
+  }
+  if(!ch.bar.includes('m_pyro'))return '把「炎爆」放上当前技能栏才能触发焰心';
+  if(khSpec(ch)?.ti!==0)return '将炎系设为主系才能触发焰心';
+  return '';
+}
 function khPathHint(ti,main) {
   const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti), name=TREE[CH.cls][ti].n;
   const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
   const source=main?.ti===ti?'当前主系':'触发预览';
   const hint=intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已解锁 '+Math.min(4,Math.floor(n/5))+' 阶。')+
     '点「流派触发」查看联动与切换方式。';
-  return (khPathPartyTip()||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
+  return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
 }
 /* 副系可能直接改写主系依赖的技能。加点前和换系前都提示影响。 */
 function khPathConflict(d,tal) {
@@ -36941,11 +36990,13 @@ function khPathStrip(need) {
 }
 function khPathSkillDesc(id) {
   const main=khSpec(CH);
-  if (!main) return khProcLearn(id,CH.cls);
+  const tip=CH.cls==='mage' && (id==='m_pyro' || (id==='m_bolt' && (!main || main.ti===0))) && khPyroTip(CH);
+  const warn=tip?'<br><span class="khPathWarn">'+tip+'。</span>':'';
+  if (!main) return warn+khProcLearn(id,CH.cls);
   const d=main.d;
   const need=khPathNeed(main);
-  if (!need.ids.includes(id)) return '';
-  return '<br><button class="khSkillRead" data-khfocus="1" style="color:'+d.color+'">'+d.name+' · 第'+TAL_LAYER_N[main.rank-1]+'阶 〉</button>'+
+  if (!need.ids.includes(id)) return warn;
+  return warn+'<br><button class="khSkillRead" data-khfocus="1" style="color:'+d.color+'">'+d.name+' · 第'+TAL_LAYER_N[main.rank-1]+'阶 〉</button>'+
     (need.note?'<span class="khPathWarn">'+need.note+'</span>':'')+d.steps.slice(0,main.rank).join(' ');
 }
 function khPathBind(B) {
@@ -43785,7 +43836,10 @@ const AUTO_R = 1100, AUTO_RMAX = 2000;      /* 自动战斗找怪的范围（以
 function autoAnchor() { const P = G.player; if (G.kind !== 'field') return; const O = G.autoOpt || (G.autoOpt = { r: AUTO_R, mobs: null, hold: false }); O.ax = P.x; O.ay = P.y; O.r = AUTO_R }
 /* 附近一只能打的怪都没有（被清光了、刚好没刷）：范围一档档放大，找到了就不再放大；重新定点（推摇杆、重开自动）时回到 AUTO_R */
 function autoWiden(G, P, O) { if (O.hold || P.combat || O.r >= AUTO_RMAX) return; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && !e.elite && e.lv <= P.lv + 2 && len2(e.x - O.ax, e.y - O.ay) <= O.r) return; O.r = Math.min(AUTO_RMAX, O.r + 300) }
-function setAuto(on) { G.auto = !!on && !G.raid; G.player.pick = 0; if (G.auto) { autoAnchor(); G.autoOpt && (G.autoOpt.stay = false) } }      /* 在营地里按开自动＝要出去打 */
+function setAuto(on) {
+  const next=!!on && !G.raid;
+  if(G.auto!==next && G.player.cls==='mage')khResetPaths(G);
+  G.auto=next; G.player.pick = 0; if (G.auto) { autoAnchor(); G.autoOpt && (G.autoOpt.stay = false) } }      /* 在营地里按开自动＝要出去打 */
 // 基础技记住上次选择。全自动只对当前场景有效，旧存档里的挂机设置不再接管下次入场。
 function khBeginControls() {
   G.khBasic = SAVE.set.khBasic !== 0;
