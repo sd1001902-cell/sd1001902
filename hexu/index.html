@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="合序工厂互动演示，模拟化妆品订单插单、集中采购和交期评估。">
-<meta property="og:title" content="合序供应链 5.0 · 采购与交期决策">
+<meta name="description" content="上海宜侬互动演示，模拟化妆品订单插单、集中采购和交期评估。">
+<meta property="og:title" content="上海宜侬供应链 5.1 · 采购与交期决策">
 <meta property="og:description" content="体验一笔新订单如何影响原料、包材采购和生产交期。页面使用模拟数据。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f5faf8">
-<title>合序供应链 5.0 · 采购与交期决策</title>
+<title>上海宜侬供应链 5.1 · 采购与交期决策</title>
 <style>
 
 :root{font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;color:#172338;background:#f4f6fa;--ink:#172338;--primary:#3267ef;--line:#e7ebf2;--muted:#68778e;--nav:#101d35;--pale:#f6f8fc;--navw:218px;--gap:20px;--pad:30px;font-synthesis:none;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -310,7 +310,7 @@ body.fx-lock{overflow:hidden}.fx-board.fx-big{position:fixed;display:flex;flex-d
 @media(prefers-reduced-motion:reduce){.hxArt *{animation:none!important}}
 
 
-/* 合序工厂 · 轻量应用外观 */
+/* 上海宜侬 · 轻量应用外观 */
 :root{--navw:0px;--ink:#143d38;--muted:#57716e;--primary:#06795f;--line:#e1ece9;--pale:#f1f7f5;--gap:20px;--pad:clamp(20px,4.5vw,78px);background:#f5f8f7;color:var(--ink);font-size:16px;letter-spacing:.01em;font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-synthesis:weight}
 html{scroll-padding-top:90px;-webkit-text-size-adjust:100%}
 body{background:linear-gradient(180deg,#fff 0,#f6f9f8 370px,#f5f8f7);min-height:100vh}
@@ -914,8 +914,137 @@ body:has(.motion-stop) *:not(dialog):not(.p-initial),.motion-stop *{animation-pl
 
 
 
+
+/* 上海宜侬 · 手机端生产跟踪 */
+.yn-home,.yn-list{display:none}
+.yn-widget{color:#153f39;border:1px solid #dfede8;background:linear-gradient(115deg,#fff 54%,#f1fcf8);text-align:left;border-radius:19px;padding:15px 17px;font-variant-numeric:tabular-nums;min-width:0;line-height:1.45}
+.yn-title,.yn-title>span,.yn-value,.yn-count,.yn-day,.yn-day button,.yn-dates,.yn-id,.yn-sub,.yn-times,.yn-foot{display:flex;align-items:center}
+.yn-title{gap:8px;min-height:24px}
+.yn-title>b{font-size:1.08rem;letter-spacing:-.02em}
+.yn-title>small{background:#e6f6ef;padding:2px 7px;color:#10745e;border-radius:7px;font-size:.76rem;font-weight:580}
+.yn-title>span{margin-left:auto;color:#067459;font-size:.86rem;gap:6px;font-weight:600}
+.yn-title>span>b{font-size:1.38rem;line-height:1}
+.yn-value,.yn-count,.yn-dates,.yn-id,.yn-sub,.yn-times,.yn-foot{justify-content:space-between;gap:5px}
+.yn-value{font-size:.92rem;margin:8px 0 6px;font-weight:620}
+.yn-value em{font-size:.86rem;font-style:normal;font-weight:450;color:#476560}
+.yn-value strong{font-size:1.45rem;line-height:1.15;letter-spacing:-.04em;color:#007759}
+.yn-meter{background:#dcece7;display:block;border-radius:20px;height:12px;overflow:hidden}
+.yn-meter>span{height:100%;border-radius:inherit;background:linear-gradient(96deg,#00816c,#10bc8b);display:block;position:relative;overflow:hidden;transform-origin:left;animation:ynEnter .52s cubic-bezier(.17,.8,.4,1) both}
+.yn-meter>span:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 26%,#ffffff68 52%,transparent 76%);animation:ynMove 2.8s ease-in-out infinite}
+.yn-count{font-size:.82rem;color:#4c6762;margin-top:7px}
+.yn-count b{color:#14483d;font-weight:680}.yn-count>span+span{color:#007359;font-weight:600}
+.yn-detail{background:#ffffffde;margin:12px 0 14px;padding:12px 16px;border:1px solid #cfe3ea}
+.yn-day{margin-left:auto;gap:6px;justify-content:center;background:#edf5f5;border-radius:12px;font-size:.88rem;font-weight:650}
+.yn-day button{width:36px;height:34px;justify-content:center;color:#057761;border-radius:12px}
+.yn-day button:disabled{opacity:.28}
+.yn-day button:not(:disabled):active,.yn-stages button:active{background:#d4eee8}
+.yn-day time{min-width:49px;text-align:center}
+.yn-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:11px -3px 0}
+.yn-stages button{display:grid;place-items:center;gap:1px;border-radius:10px;background:#f2f6f8;min-width:0;font-size:.8rem;color:#496560;padding:5px 0}
+.yn-stages button b{font-weight:650;color:#1a403b;font-size:.87rem}
+.yn-stages .on{background:#d9f6eb;color:#047259;box-shadow:inset 0 0 0 1px #a7e7d3}
+.yn-stages .on b{color:inherit}
+.yn-story .p-stats{display:none}
+.yn-story .p-scene{grid-template-columns:minmax(0,42%) minmax(0,56%);padding-block:8px}
+.yn-story .p-sceneart{max-width:410px}
+.yn-story .p-details h2{font-size:1.33rem}
+.yn-story .p-details p{font-size:.91rem;margin:5px 0 0}
+#ynPlanList{scroll-margin-top:85px}
+@keyframes ynEnter{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes ynMove{0%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+.motion-stop .yn-meter>span,.motion-stop .yn-meter>span:after,.motion-stop .yn-track .slot{animation:none!important}
+@media(max-width:1119px){
+ .yn-home{display:block;width:100%;box-shadow:0 4px 12px #22423705}
+ .yn-home:active{background:#eafbf3}
+ #content .yn-schedule .scroll,#content .yn-schedule .cardhead .actions{display:none}
+ #content .yn-schedule .cardhead{min-height:0;padding:16px 15px 11px}
+ #content .yn-schedule .filters{padding:0 14px 12px}
+ .yn-schedule .glegend{font-size:.78rem;gap:7px 12px;padding:0 15px 12px}
+ .yn-schedule .glegend span{gap:5px}
+ .yn-schedule .glegend .dot{width:8px;height:8px}
+ .yn-list{display:block;min-width:0;font-variant-numeric:tabular-nums}
+ .yn-dates,.yn-scale{font-size:.77rem;color:#52726b;background:#f1f7f6;padding:6px 15px}
+ .yn-job{display:block;width:100%;text-align:left;border-top:1px solid #deebe6;padding:14px 15px;color:#1a3f39}
+ .yn-job:active,.yn-job:focus-visible{background:#f1fcf7}
+ .yn-id{font-size:.86rem;flex-wrap:wrap}
+ .yn-id b{font-size:.97rem}
+ .yn-id .badge{min-height:22px;padding:3px 7px;font-size:.76rem}
+ .yn-sub,.yn-times,.yn-foot{font-size:.82rem;line-height:1.55;color:#53726b;margin-top:4px}
+ .yn-sub span:first-child{overflow-wrap:anywhere}.yn-sub span+span{flex-shrink:0}
+ .yn-job .yn-dates{margin-top:6px;background:none;padding:0}
+ .yn-track{display:block;position:relative;width:100%;height:28px;margin:9px 0 7px;border-radius:6px;background:linear-gradient(to right,#dce9e8 1px,transparent 1px) 0 0 /var(--step) 100%,#eff5f4}
+ .yn-track .slot{top:5px;height:17px;border-radius:4px;transform-origin:left;animation:ynEnter .44s ease-out both;box-shadow:inset 0 0 0 .6px #ffffff70}
+ .yn-track .slot.ready{top:23px;height:4px}
+ .yn-track .duedate{top:-1px;height:30px}
+ .yn-track .duedate:before{left:-4.5px}
+ .yn-foot{margin-top:3px}.yn-foot b{color:#08725d;font-weight:650}
+}
+@media(max-width:740px){
+ .p-story{display:flex;flex-direction:column}
+ .p-storybar{order:-2}
+ .p-storynav{order:-1;padding:6px 13px 8px;gap:5px}
+ .p-storynav i{height:7px;background:#163e3b18}
+ .p-storynav .past i:before{background:#64b59d}
+ .p-storynav .current i{background:#abddcf}
+ .p-storynav .current i:before{background:#007457}
+ .p-storynav .current span{color:#005e4c}
+ .yn-story .p-scene{display:grid;grid-template-columns:30% minmax(0,1fr);padding:2px 12px 13px;gap:8px 10px;align-items:center}
+ .yn-story .p-details{display:contents;animation:none}
+ .yn-story .p-details h2{display:none}
+ .yn-story .p-sceneart{grid-column:1;grid-row:2;width:100%;margin:0}
+ .yn-story .p-details p{grid-column:2;grid-row:2;margin:0;min-height:0;font-size:.83rem;line-height:1.6}
+ .yn-story .p-tools{grid-column:1/-1;grid-row:3;display:flex}
+ .yn-story .yn-detail{grid-column:1/-1;grid-row:1;margin:0;border-radius:16px;padding:11px 13px}
+ .yn-story .yn-value{margin-top:5px}
+ .yn-story .yn-stages{margin-top:8px}
+ .yn-title>b{font-size:1.04rem}
+ .yn-story .p-tools .btn{flex:1}
+ #content .yn-schedule .filters>.seg{width:100%;display:grid;grid-template-columns: .7fr repeat(3,1fr);gap:1px}
+ #content .yn-schedule .filters>.seg button{padding-inline:1px;font-size:.83rem}
+ #content .yn-schedule .filters>.search{width:100%;max-width:none}
+ .yn-schedule .glegend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 4px}
+ .yn-home{padding:12px 16px}
+ .yn-home .yn-value{margin-top:6px}
+ .yn-home .yn-count{margin-top:6px}
+ .pk-home #content{gap:13px}
+ #content .linecards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #content .linecards .linecard{padding:11px 3px;text-align:center;border-radius:15px}
+ #content .linecards .flex{display:block;font-size:.89rem}
+ #content .linecards .kico{display:none}
+ #content .linecards .linecount{font-size:.8rem;margin:7px 0 0;text-align:center}
+ #content .linecards .sub{font-size:.76rem;line-height:1.4}
+}
+@media(max-width:365px){
+ .yn-story .yn-detail{padding:9px}
+ .yn-title{gap:4px}
+ .yn-title>small{font-size:.72rem;padding-inline:5px}
+ .yn-story .yn-title>b{font-size:.97rem}
+ .yn-day button{width:30px}.yn-day{gap:2px}
+ .yn-value{font-size:.85rem}.yn-value em{font-size:.79rem}.yn-value strong{font-size:1.26rem}
+ .yn-count,.yn-times,.yn-sub,.yn-foot{font-size:.76rem}
+ .yn-stages button{font-size:.73rem}
+ .yn-job{padding:12px 11px}.yn-id b{font-size:.88rem}
+ .p-ctas{gap:4px}.p-hero .p-ctas .p-button,.p-hero .p-ctas .btn{padding:6px 8px;font-size:.8rem}
+ #content .linecards .sub{font-size:.7rem}
+ .yn-story .p-storybar .p-who b{max-width:5.4em}
+ .p-storybar .p-playTools .p-button{padding-inline:7px}
+}
+@media(max-width:740px) and (max-height:720px){
+ .p-hero .p-island{height:clamp(86px,18.5vh,132px);margin-block:0}
+ .p-hero .p-intro{padding-block-start:14px}.p-hero .p-intro h1{margin-bottom:5px}
+ .p-hero .p-ctas{margin-top:9px}
+ .yn-home{padding:9px 14px}
+}
+
+
+@media(max-width:740px){
+ .yn-story .p-tools{gap:5px}
+ .yn-story .p-tools .btn{font-size:.83rem;white-space:nowrap;min-width:0;min-height:38px;padding:6px 2px}
+ .yn-story .p-tools .btn:last-child{flex:1.12}
+}
+@media(max-width:360px){.yn-story .p-tools .btn{font-size:.76rem}}
 </style>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="合序工厂"></head>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="上海宜侬"></head>
 <body>
 <div class="screen" id="shell">
 <aside id="side"></aside>
@@ -1535,7 +1664,7 @@ function render(){
  const actions={ops5:btn('调整规则','opSettings','sliders')+btn('备货风险','go','layers','primary','buffer5'),promise5:btn('查看原排产','go','factory','','plan'),buffer5:btn('客户预测','go','people','','clients')+btn('复核采购','go','cart','primary','purchase'),standards5:btn('产品配方','go','layers','','bom'),garden:'',dispatch:btn('查看预警','risks','bell')+btn('调整产能','capacity','sliders','primary'),clients:btn('预测备货','go','box','soft','buffer5')+btn('通用物料预测','pipeline','layers','primary'),lots:btn('采购回执与到货','go','cart','soft','flow')+btn('物料库存','go','warehouse','','stock'),bids:btn('供应商档案','go','truck','','supplier')+btn('自动选供','bestSources','sliders','primary'),flow:btn('导出任务','exportPO','save'),home:(state.incident?btn('恢复到货日','revertRisk','reset'):btn('模拟供应商延期','incident','truck'))+btn('新建订单','add','plus','primary'),orders:btn('接单评估','go','calendar','soft','promise5')+btn('导出订单','export','save')+btn('新建订单','add','plus','primary'),purchase:btn('导出采购表','export','save')+btn('策略试算','strategy','sliders','primary'),plan:btn('停机日历','opSettings','calendar')+btn('解决延期','rescue','clock','soft')+btn('导出排产表','export','save')+btn('调整产能','capacity','sliders','primary'),stock:btn('物料标准','go','box','soft','standards5')+btn('预测备货','go','trend','soft','buffer5')+btn('导出库存表','export','save'),bom:btn('测算说明','info','help'),supplier:btn('采购明细','go','cart','','purchase')};
  const flag=['home','plan','purchase'].includes(page)?`<button class="strat" data-a="strategy" title="切换试算策略">${plans[state.strategy]} ${I('down',14)}</button>`:'';
  $('page').innerHTML=`<div class="titlebar"><div class="flex"><h1>${titles[page]}</h1>${flag}</div><div class="actions">${actions[page]}</div></div>${Pocket.header()}${Studio.mini()}<div id="content"></div>`;
- document.title=titles[page]+' · 合序供应链';
+ document.title=titles[page]+' · 上海宜侬供应链';
  content();
 }
 function content(){
@@ -1593,6 +1722,81 @@ function bom(){
 
 
 const planned=()=>r.orders.filter(o=>(opts.schedule==='all'||status(o)===opts.schedule)&&match(o.id,o.client,prod(o.sku).name,o.line)).sort((a,b)=>a.due-b.due);
+
+/* 以排产表为唯一来源。模拟的是所选日期收工时的累计灌装量，跟单播放器独立计时。 */
+const YiProgress=(()=>{
+  let offset=0, owner='';
+  function forecast(o,d){
+    const line=state.lines.find(x=>x.id===o.lineId);
+    const units=Math.max(0,Math.min(o.finish,d)-o.fill+1);
+    const pieces=Math.min(o.qty,Math.floor(units*line.capacity));
+    const percent=pieces===o.qty?100:Math.min(99.9,Math.round(pieces*1000/o.qty)/10);
+    const phase=d>=o.ship?'计划出厂':d>=o.finish?'灌装完成':d>=o.fill?'灌装中':d>o.mixFinish?'待灌装':d>=o.start?'配制中':d>=o.rawReady?'待配制':'待原料';
+    return {pieces,percent,phase};
+  }
+  function out(o,small=false){
+    if(!o)return '';
+    if(owner!==o.id){owner=o.id;offset=0}
+    const d=Math.min(o.ship,Math.max(0,o.fill+offset)),{pieces,percent,phase}=forecast(o,d);
+    const at=(k,b,t)=>`<button type="button" data-yn-day="${k}" ${b?'disabled':''} aria-label="${t}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="${k<d?'M10 3L5 8l5 5':'M6 3l5 5-5 5'}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    const steps=[['原料齐套',o.rawReady],['配制',o.start],['灌装',o.fill],['出厂',o.ship]];
+    const active=d>=o.ship?3:d>=o.fill?2:d>=o.start?1:d>=o.rawReady?0:-1;
+    const bar=`<span class="yn-value"><span>${h(prod(o.sku).name)}<em> · ${h(o.line)}</em></span><strong>${percent}%</strong></span>
+      <span class="yn-meter" role="progressbar" aria-label="${date(d)} 预计灌装进度" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="预计灌装 ${pieces} 件，共 ${o.qty} 件"><span style="width:${percent}%"></span></span>
+      <span class="yn-count"><span>预计灌装 <b>${n(pieces)}</b> / ${n(o.qty)} 件</span><span>${phase}</span></span>`;
+    if(small)return `<button type="button" class="yn-home yn-widget" data-a="go" data-id="plan"><span class="yn-title"><b>生产进度</b><small>${date(d)} 模拟</small><span>查看排期 <b>›</b></span></span>${bar}</button>`;
+    return `<section class="yn-widget yn-detail" id="ynProgress" data-order="${h(o.id)}" aria-label="生产进度模拟"><div class="yn-title"><b>生产进度</b><small>模拟</small>
+      <div class="yn-day">${at(d-1,d<=0,'模拟前一天')}<time datetime="${iso(d)}" title="${iso(d)} 收工时">${date(d)}</time>${at(d+1,d>=o.ship,'模拟后一天')}</div></div>
+      <div aria-live="polite" aria-atomic="true">${bar}</div>
+      <div class="yn-stages">${steps.map(([t,k],i)=>`<button type="button" data-yn-day="${k}" class="${i===active?'on':''}" ${i===active?'aria-current="step"':''}><span>${t}</span><b>${date(k)}</b></button>`).join('')}</div>
+    </section>`;
+  }
+  function setDay(button){
+    const el=$('ynProgress');if(!el)return;
+    const o=r.orders.find(x=>x.id===el.dataset.order);if(!o)return;
+    const dest=+button.dataset.ynDay;if(!Number.isFinite(dest))return;
+    Pocket.interrupt();
+    offset=Math.min(o.ship,Math.max(0,dest))-o.fill;
+    const i=[...el.querySelectorAll('button')].indexOf(button);
+    el.outerHTML=out(o);
+    const focus=$('ynProgress').querySelectorAll('button')[i];
+    if(focus&&!focus.disabled)focus.focus({preventScroll:true});
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-yn-day]');
+    if(b&&!b.disabled)setDay(b);
+    if(e.target.closest('[data-yn-list]')){
+      Pocket.interrupt();
+      $('ynPlanList')?.scrollIntoView({behavior: $('shell').classList.contains('motion-stop')?'auto':'smooth',block:'start'});
+    }
+  });
+  return {out,forecast,reset(){owner='';offset=0}};
+})();
+
+
+/* 手机纵向排期。正常订单共用日历刻度。远期单跨度过大时按各单起止日呈现。 */
+function ynTimeline(list){
+ if(!list.length)return `<div class="yn-list">${empty()}</div>`;
+ const first=o=>Math.min(o.ready,o.start,o.due),last=o=>Math.max(o.ship,o.due);
+ const lo=Math.min(...list.map(first)),hi=Math.max(...list.map(last)),single=hi-lo>45;
+ const calendar=(s,e)=>`<div class="yn-dates"><span>${date(s)}</span><span>${date(Math.floor((s+e)/2))}</span><span>${date(e)}</span></div>`;
+ return `<div class="yn-list">${single?'<div class="yn-scale">日期跨度较长，按每笔订单单独显示时间轴</div>':calendar(lo,hi)}
+ ${list.map(o=>{
+   const a=single?first(o):lo,b=single?last(o):hi,days=b-a+1;
+   const at=day=>(day-a)*100/days;
+   const span=(s,e,cls)=>`<span class="slot ${cls}" style="left:${at(s)}%;width:${(e-s+1)*100/days}%"></span>`;
+   const mini=(s,e)=>s===e?date(s):date(s)+'–'+(iso(s).slice(0,7)===iso(e).slice(0,7)?date(e).slice(-2):date(e));
+   return `<button type="button" class="yn-job" data-a="detail" data-id="${h(o.id)}">
+     <span class="yn-id"><span><b>${h(prod(o.sku).name)}</b> · ${n(o.qty)} 件</span>${tag(o)}</span>
+     <span class="yn-sub"><span>${h(o.client)} · ${h(o.id)}</span><span>${h(o.line)}</span></span>
+     ${single?calendar(a,b):''}
+     <span class="yn-track" style="--step:${100/days}%" aria-hidden="true">${span(o.start,o.mixFinish,'mix')}${span(o.fill,o.finish,'fill')}${span(o.ship,o.ship,o.late?'late':'release')}${span(o.ready,o.ready,'ready')}<i class="duedate" style="left:${at(o.due+.5)}%"></i></span>
+     <span class="yn-times"><span>配制 ${mini(o.start,o.mixFinish)}</span><span>灌装 ${mini(o.fill,o.finish)}</span></span>
+     <span class="yn-foot"><span>要求 ${date(o.due)}</span><b>预计出厂 ${date(o.ship)} ›</b></span>
+   </button>`
+ }).join('')}</div>`
+}
+
 function plan(){
  const a=planned(), total=Math.max(14,...r.orders.map(o=>Math.max(o.ship,o.due)+1)), span=Math.min(21,total);
  cursor=Math.min(Math.max(cursor,0),total-span);
@@ -1600,7 +1804,7 @@ function plan(){
  const bar=(s,e,cls,text,title)=>{const l=Math.max(cursor,s),u=Math.min(e,cursor+span-1);if(l>u)return '';return `<span class="slot ${cls}" title="${h(title)}" style="left:calc(${100*(l-cursor)/span}% + 1px);width:calc(${100*(u-l+1)/span}% - 2px)">${u-l>=1?text:''}</span>`};
  const rows=a.map(o=>`<button class="gRow" data-a="detail" data-id="${o.id}"><div>${productCell(o)}</div><div class="track" style="--step:${100/span}%">${bar(o.ready,o.ready,'ready','','齐料 '+date(o.ready))}${bar(o.start,o.mixFinish,'mix','配制','配制 '+date(o.start)+' 至 '+date(o.mixFinish))}${bar(o.fill,o.finish,'fill',o.lineId+' 线',o.line+' '+date(o.fill)+' 至 '+date(o.finish))}${bar(o.ship,o.ship,o.late?'late':'release','','放行 '+date(o.ship))}${o.due>=cursor&&o.due<cursor+span?`<i class="duedate" title="要求交期 ${date(o.due)}" style="left:${100*(o.due-cursor+.5)/span}%"></i>`:''}</div><div class="endcol">${date(o.ship)}　${tag(o)}</div></button>`).join('');
  return `<div class="linecards">${state.lines.map(l=>{const m=l.id==='MIX', arr=r.orders.filter(o=>m||o.lineId===l.id),occupy=sum(arr,o=>m?o.mixFinish-o.start+1:o.finish-o.fill+1);return panel(`<div class="flex"><span class="kico ${m?'violet':'blue'}">${I(m?'flask':'factory',21)}</span><div><b>${l.name}</b><div class="sub">${n(l.capacity)} ${l.unit} / 天</div></div><div class="linecount">${arr.length} 笔<div class="sub">占用 ${occupy} 天</div></div></div>`,'linecard')}).join('')}</div>`+
- panel(head('生产排期',(cursor?btn('上一段','prev','','mini'):'<button class="btn mini" disabled>上一段</button>')+`<span class="range">${date(cursor)} – ${date(cursor+span-1)}</span>`+(cursor+span<total?btn('下一段','next','','mini'):'<button class="btn mini" disabled>下一段</button>'))+`<div class="filters">${seg('schedule',[['all','全部'],...['交期充足','交期紧张','预计延期'].map(t=>[t,t])],opts.schedule)}${searchable('搜索客户或订单号')}</div><div class="glegend">${[['#94a3b8','齐套'],['#ad8cf5','配制'],['#4b82f7','灌装'],['#16b69b','放行'],['#ed6864','延期放行'],['#2a374d','要求交期']].map(([color,t])=>`<span><i class="dot" style="--bg:${color}"></i>${t}</span>`).join('')}</div><div class="scroll"><div class="gantt"><div class="gRow gTitle"><div>产品 / 客户</div><div class="calendar">${dates.map(d=>`<span title="${iso(d)}">${d===cursor||iso(d).endsWith('01')?date(d):iso(d).slice(-2)}</span>`).join('')}</div><div class="endcol">预计出厂 / 状态</div></div>${rows||empty()}</div></div>`,'lists')+
+ panel('<div id="ynPlanList"></div>'+head('生产排期',(cursor?btn('上一段','prev','','mini'):'<button class="btn mini" disabled>上一段</button>')+`<span class="range">${date(cursor)} – ${date(cursor+span-1)}</span>`+(cursor+span<total?btn('下一段','next','','mini'):'<button class="btn mini" disabled>下一段</button>'))+`<div class="filters">${seg('schedule',[['all','全部'],...['交期充足','交期紧张','预计延期'].map(t=>[t,t])],opts.schedule)}${searchable('搜索客户或订单号')}</div><div class="glegend">${[['#94a3b8','齐套'],['#ad8cf5','配制'],['#4b82f7','灌装'],['#16b69b','放行'],['#ed6864','延期放行'],['#2a374d','要求交期']].map(([color,t])=>`<span><i class="dot" style="--bg:${color}"></i>${t}</span>`).join('')}</div>${ynTimeline(a)}<div class="scroll"><div class="gantt"><div class="gRow gTitle"><div>产品 / 客户</div><div class="calendar">${dates.map(d=>`<span title="${iso(d)}">${d===cursor||iso(d).endsWith('01')?date(d):iso(d).slice(-2)}</span>`).join('')}</div><div class="endcol">预计出厂 / 状态</div></div>${rows||empty()}</div></div>`,'lists yn-schedule')+
  panel(head('交付明细')+table(['订单号','物料齐套','配制日期','灌装线','灌装日期','要求交期','预计出厂','状态'],a.map(o=>row('detail',o.id,[o.id,date(o.ready),range(o.start,o.mixFinish),o.line,range(o.fill,o.finish),date(o.due),date(o.ship),tag(o)])).join('')),'lists');
 }
 const range=(s,e)=>s===e?date(s):date(s)+' – '+date(e);
@@ -1625,7 +1829,7 @@ dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX<dialog.getBo
 const submit=t=>btn('取消','close')+`<button class="btn primary" type="submit" form="form">${t}</button>`;
 const form=(body,action,id='')=>`<form id="form" data-kind="${action}" data-id="${id}">${body}<div id="preview" aria-live="polite"></div></form>`;
 const panels={
- info:()=>['模型说明',`${message('这是合序化妆品工厂的交互模拟版。客户、物料、供应商、产能及价格均为虚构示例，所有金额为人民币。')}<h3>动态推演</h3><p>「我的工厂」中，点击「播放跟单」可跟着同一笔确认订单穿过五个模块。点客户名称换单，进入任一环节可暂停查看。动画按演示节奏播放，发货日期取自计划。<br><br>「经营推演」根据当前计划快照，分五步播放试算过程。可点击节点、拖动进度、变速、轮播或切换大屏。每个示例单独运算，播放不会创建订单或触发真实采购。修改数据后出现的「本次变动」按保存前后两份计划对比，记录仅保留到页面刷新。动图时间为演示节奏，未连接车间实时数据。</p><h3>订单与物料</h3><p>基准日为 2026 年 12 月 16 日。仅确认单进入排产。按交期窗口分配库存和在途，窗内按优先和交期排序。回执和待检按预计可用日参与计划，质检通过才进入现货。每笔订单先按产品用量及损耗展开，再扣除上述数量。</p><p>示例 BOM 只列主要采购物料。相同编码、规格和供应商的物料可以合并，专版瓶贴按客户与产品分开。假设在途均可按预计日期使用。</p><h3>自动决策</h3><p>在途迟到时先试算调拨，要求同窗即采金额不增加，原单延期不加重。采购按交货时间分窗，窗口跨度、优惠及年资金成本可在「今日决策」修改。按供货和生产所需天数倒排最早备料批次，再比较批次起点及晚 3、7、15 天的选项，满足排产前提下优先选择货款与首用前资金成本合计较低者。周期内共用料才有模拟折扣，专用料按批次起点采购。算法为逐批择优，不保证全局最优。</p><p>历史数据以基准日前 365 天为窗口。固定客户置信分达到 75 分、同款未建单，才纳入预测。置信分是规则评分，不代表真实概率。预测支持询价和按预算提报备货，须确认后才并入采购草案。客户历史按演示数据的代表产品计算，不随新建模拟订单增长。</p><h3>采购口径</h3><p>逐单采购时，每笔净需求分别满足起订量，不跨单使用多买的余量。集采时累计净需求后按起订量和对应阶梯单价计算，差额包含单价及少买余料两部分。金额为预计采购支出，不含物流、资金、仓储及加班成本。</p><h3>生产与交付</h3><p>按日历天连续排产，原料齐套后整单配制，灌装还需要瓶、泵、标签齐套，出厂时须有外箱，按 1 ml ≈ 1 g 估算料体。单个配制车间和两条通用灌装线按空档排程，每条线同日只排一单，灌装结束次日最早质检放行。可预留产能并设置一段整日停机。未计换线、额外节假日、运输时间。接单评估保护原单延期天数，允许在承诺日前顺延。</p><p>要求交期指最晚出厂日。提前 2 天及以上为交期充足，提前 1 天或当日为交期紧张，晚于要求日为预计延期。准交率包含交期紧张的订单。</p><h3>数据保存</h3><p>${persisted?'修改仅保存在本浏览器，可随时重置。':'浏览器未允许本地存储，刷新会丢失更改。'}没有连接 ERP 或供应商，不会发出真实采购单。请勿输入真实配方等敏感数据。</p>`,btn('知道了','close','','primary')],
+ info:()=>['模型说明',`${message('这是上海宜侬化妆品工厂的交互模拟版。客户、物料、供应商、产能及价格均为虚构示例，所有金额为人民币。')}<h3>动态推演</h3><p>「我的工厂」中，点击「播放跟单」可跟着同一笔确认订单穿过五个模块。点客户名称换单，进入任一环节可暂停查看。动画按演示节奏播放，发货日期取自计划。<br><br>「经营推演」根据当前计划快照，分五步播放试算过程。可点击节点、拖动进度、变速、轮播或切换大屏。每个示例单独运算，播放不会创建订单或触发真实采购。修改数据后出现的「本次变动」按保存前后两份计划对比，记录仅保留到页面刷新。动图时间为演示节奏，未连接车间实时数据。</p><h3>订单与物料</h3><p>基准日为 2026 年 12 月 16 日。仅确认单进入排产。按交期窗口分配库存和在途，窗内按优先和交期排序。回执和待检按预计可用日参与计划，质检通过才进入现货。每笔订单先按产品用量及损耗展开，再扣除上述数量。</p><p>示例 BOM 只列主要采购物料。相同编码、规格和供应商的物料可以合并，专版瓶贴按客户与产品分开。假设在途均可按预计日期使用。</p><h3>自动决策</h3><p>在途迟到时先试算调拨，要求同窗即采金额不增加，原单延期不加重。采购按交货时间分窗，窗口跨度、优惠及年资金成本可在「今日决策」修改。按供货和生产所需天数倒排最早备料批次，再比较批次起点及晚 3、7、15 天的选项，满足排产前提下优先选择货款与首用前资金成本合计较低者。周期内共用料才有模拟折扣，专用料按批次起点采购。算法为逐批择优，不保证全局最优。</p><p>历史数据以基准日前 365 天为窗口。固定客户置信分达到 75 分、同款未建单，才纳入预测。置信分是规则评分，不代表真实概率。预测支持询价和按预算提报备货，须确认后才并入采购草案。客户历史按演示数据的代表产品计算，不随新建模拟订单增长。</p><h3>采购口径</h3><p>逐单采购时，每笔净需求分别满足起订量，不跨单使用多买的余量。集采时累计净需求后按起订量和对应阶梯单价计算，差额包含单价及少买余料两部分。金额为预计采购支出，不含物流、资金、仓储及加班成本。</p><h3>生产与交付</h3><p>按日历天连续排产，原料齐套后整单配制，灌装还需要瓶、泵、标签齐套，出厂时须有外箱，按 1 ml ≈ 1 g 估算料体。单个配制车间和两条通用灌装线按空档排程，每条线同日只排一单，灌装结束次日最早质检放行。可预留产能并设置一段整日停机。未计换线、额外节假日、运输时间。接单评估保护原单延期天数，允许在承诺日前顺延。</p><p>要求交期指最晚出厂日。提前 2 天及以上为交期充足，提前 1 天或当日为交期紧张，晚于要求日为预计延期。准交率包含交期紧张的订单。</p><h3>数据保存</h3><p>${persisted?'修改仅保存在本浏览器，可随时重置。':'浏览器未允许本地存储，刷新会丢失更改。'}没有连接 ERP 或供应商，不会发出真实采购单。请勿输入真实配方等敏感数据。</p>`,btn('知道了','close','','primary')],
  reset:()=>['重置演示数据',`<p>将恢复初始订单、物料价格、库存、产能和采购策略。本浏览器内对模型的修改将被清除。</p>`,btn('取消','close')+btn('确认重置','doReset','','danger')],
  strategy:()=>{
  const results=Object.keys(plans).map(k=>({...Model.calculate({...state,strategy:k}),k}));
@@ -1702,7 +1906,7 @@ function exportCsv(){
  if(page==='plan'){header=['订单号','客户','产品','数量','物料齐套','配制开始','配制结束','灌装线','灌装开始','灌装结束','要求交期','预计出厂','延期天数','采购策略'];rows=planned().map(o=>[o.id,o.client,prod(o.sku).name,o.qty,iso(o.ready),iso(o.start),iso(o.mixFinish),o.line,iso(o.fill),iso(o.finish),iso(o.due),iso(o.ship),o.late,plans[state.strategy]])}
  if(page==='stock'){header=['代码','物料','规格','供应商','单位','账面库存','占用','可用库存','在途数量','在途可用日','订单需求','待采购净量'];rows=inventoryRows().map(m=>[m.id,m.name,m.spec,m.supplier,m.unit,m.stock,m.reserved,m.available,m.transit,m.transit?iso(m.eta):'',m.demand,m.net])}
  const csv=[header,...rows].map(a=>a.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
- const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const el=document.createElement('a');el.href=url;el.download='合序_'+titles[page]+'_模拟_'+Model.day+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
+ const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const el=document.createElement('a');el.href=url;el.download='上海宜侬_'+titles[page]+'_模拟_'+Model.day+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
@@ -2936,7 +3140,7 @@ const Pocket=(()=>{
   $('shell').classList.toggle('pk-home',page==='garden');
   $('shell').classList.toggle('pk-walk',active>=0);
   $('side').innerHTML='';
-  $('top').innerHTML=`<div class="p-nav"><button class="p-logo" data-a="go" data-id="garden">${brand}<b>合序工厂</b></button>
+  $('top').innerHTML=`<div class="p-nav"><button class="p-logo" data-a="go" data-id="garden">${brand}<b>上海宜侬</b></button>
   <nav class="p-links" aria-label="主要功能">${appLink('garden','工厂','')}${appLink('ops5','决策','')}${pages.map((k,i)=>appLink(k,labels[i],'')).join('')}<button data-a="apps4" class="${!['garden','ops5'].includes(page)&&active===-1?'selected':''}">${I('grid',17)} 全部应用</button></nav>
   <div class="p-end"><span class="p-sim">模拟数据</span>${motionBtn()}<button class="p-icon p-bell" data-a="inbox4" aria-label="查看待办" title="查看待办">${I('bell',21)}${todo().length?'<i></i>':''}</button><button class="p-avatar" data-a="prefs4" aria-label="厂长的设置">厂</button></div></div>`;
   $('dock4').innerHTML=`<nav class="p-dock" aria-label="快捷操作">${appLink('garden','工厂','house')}${appLink('orders','订单','orders')}<button class="p-add" data-a="add" aria-label="新建订单"><i>${I('plus',24)}</i><span>新建</span></button>${appLink('plan','生产','factory')}<button class="${!['garden','orders','plan'].includes(page)?'selected':''}" data-a="apps4">${I('grid',20)}<span>全部</span></button></nav>`;
@@ -2971,6 +3175,7 @@ const Pocket=(()=>{
     <button class="p-sum" data-a="go" data-id="home"><i>${I('trend',19)}</i><span>经营推演</span></button>
    </section>
    ${changed?`<button data-a="fxDiff" data-id="recent" class="p-change">${I('check',19)}<span>${h(changed)} · 已重算</span><b>变动清单</b></button>`:''}
+   ${YiProgress.out(o,true)}
    ${Ops5.strip()}
    <div class="p-row p-pt"><h2>订单全流程</h2><div>${target('home','经营推演','trend')}<button class="p-link" data-a="apps4">${I('grid',16)}全部应用</button></div></div>
    <div class="p-tiles">${pages.map((k,i)=>`<button class="p-tile" data-a="go" data-id="${k}" style="--p-bg:${colors[i]};--idx:${i}"><div class="p-fig">${ModuleArt.svg(i,'tile'+i)}</div><b>${moduleNames[i]}</b><span>${counts[i][1]} <em>${counts[i][0]}</em></span></button>`).join('')}</div>
@@ -3003,12 +3208,12 @@ const Pocket=(()=>{
   }
   if(!o)return `<div class="p-smallHero" style="--p-bg:${colors[i]}">${ModuleArt.svg(i,'unassigned')}<div><b>还没有在排订单</b><p>确认订单后可以播放跨模块跟单。</p></div>${btn('新建订单','add','plus','primary')}</div>`;
   const [heading,desc,stats,first,second]=frame(o,i);
-  return `<section class="p-story" id="pStory" style="--p-bg:${colors[i]}">
+  return `<section class="p-story${i===3?' yn-story':''}" id="pStory" style="--p-bg:${colors[i]}">
    <div class="p-storybar"><div>${pickButton(o)}<span class="p-label">${h(prod(o.sku).name)} · ${n(o.qty)} 件</span></div><div id="p-control">${tools4(i)}</div></div>
    <div class="p-scene">
     <div class="p-sceneart">${ModuleArt.svg(i,'scene'+i)}</div>
-    <div class="p-details"><h2>${h(heading)}</h2><p>${h(desc)}</p><div class="p-stats">${stats.map(([l,v],idx)=>`<div style="--idx:${idx}"><small>${l}</small><b>${h(v)}</b></div>`).join('')}</div><div class="p-tools">${btn(first[0],first[1],'','soft',first[2])}${btn(second[0],second[1],'','plain',second[2])}</div></div>
-   </div><div class="p-storynav">${pages.map((k,j)=>`<button data-p="jump" data-key="${j}" class="${j<i?'past':j===i?'current':''}" aria-pressed="${j===i}"><span>${I(['orders','box','cart','factory','truck'][j],17)}${labels[j]}</span><i></i></button>`).join('')}</div>
+    <div class="p-details"><h2>${h(heading)}</h2><p>${h(desc)}</p>${i===3?YiProgress.out(o):''}<div class="p-stats">${stats.map(([l,v],idx)=>`<div style="--idx:${idx}"><small>${l}</small><b>${h(v)}</b></div>`).join('')}</div><div class="p-tools">${btn(first[0],first[1],'','soft',first[2])}${btn(second[0],second[1],'','plain',second[2])}${i===3?'<button type="button" class="btn plain" data-yn-list>全部排期 ↓</button>':''}</div></div>
+   </div><div class="p-storynav" aria-label="跟单播放进度">${pages.map((k,j)=>`<button data-p="jump" data-key="${j}" class="${j<i?'past':j===i?'current':''}" aria-pressed="${j===i}"><span>${I(['orders','box','cart','factory','truck'][j],17)}${labels[j]}</span><i></i></button>`).join('')}</div>
   </section>`;
  }
  function dispatch(){
@@ -3057,7 +3262,7 @@ const Pocket=(()=>{
   if($('page').dataset)$('page').dataset.k=page;initialPaint=false;
  }
  function record(a,b,txt){
-  interrupt();ms=0;deliveryDay=null;
+  interrupt();ms=0;deliveryDay=null;YiProgress.reset();
   const edited=b.orders.find(o=>o.confirmed&&JSON.stringify(o)!==JSON.stringify(a.orders.find(z=>z.id===o.id)));
   if(edited)selected=edited.id;
   changed=txt;if(txt==='已恢复初始模拟数据'){selected='';changed=null}
@@ -3068,8 +3273,8 @@ const Pocket=(()=>{
  panels.pick4=()=>['选择跟踪的订单',`<label class="p-search">${I('search',18)}<input id="qPick" placeholder="客户、产品或订单号" type="search" /></label><div id="pChoices">${pickList()}</div>`,btn('新建订单','add','plus','primary')];
  panels.inbox4=()=>['待办与动态',tasks()+`<h3>最近操作</h3>${(state.events||[]).slice(0,12).map(e=>`<div class="p-event"><span>${h(e.time)}</span>${h(e.title)}</div>`).join('')||'<p>修改订单、库存和采购计划后，记录会出现在这里。</p>'}`,(changed?btn('最近变动','fxDiff','','plain','recent'):'')+btn('关闭','close','','primary')];
  panels.apps4=()=>['全部应用',[['采购与交期决策',['ops5','promise5','buffer5','standards5']],['跟单与交付',['garden','orders','stock','purchase','plan','dispatch']],['采购和品控',['lots','bids','flow','supplier']],['分析和资料',['home','clients','bom']]].map(([title,ks])=>`<h3>${title}</h3><div class="p-apps">${ks.map(k=>`<button data-a="go" data-id="${k}"><i>${I(k==='garden'?'house':nav[k][0],21)}</i><span><b>${titles[k]}</b><small>${moreInfo[k]}</small></span></button>`).join('')}</div>`).join(''),btn('使用说明','info','help')+btn('新建订单','add','plus','primary'),true];
- panels.prefs4=()=>['个人设置',`<div class="p-user"><div class="p-avatar">厂</div><div><b>厂长</b><p>供应链总监 · 合序工厂</p></div></div>
-  ${pair('计划基准日',Model.day)}${pair('客户档案',Demand.clients.length+' 家')}${pair('演示版本','5.0')}${pair('订单与库存',persisted?'浏览器本地保存':'仅本页有效')}
+ panels.prefs4=()=>['个人设置',`<div class="p-user"><div class="p-avatar">厂</div><div><b>厂长</b><p>供应链总监 · 上海宜侬</p></div></div>
+  ${pair('计划基准日',Model.day)}${pair('客户档案',Demand.clients.length+' 家')}${pair('演示版本','5.1')}${pair('订单与库存',persisted?'浏览器本地保存':'仅本页有效')}
   <h3>显示与数据</h3><div class="p-settings">${action('motion',paused?'开启动画':'暂停动画',paused?'play':'pause','p-ghost')}${btn('使用说明','info','help')}${btn('重置演示数据','reset','reset')}</div><p>仅供试算，未连接车间和供应商系统。播放不会改动订单，手动确认后才会重算。发货日以预计出厂日为准。</p>`,btn('关闭','close','','primary')];
  const detailFn=panels.detail;
  panels.detail=id=>{const v=detailFn(id);if(r.orders.some(o=>o.id===id))v[1]=`<div class="p-at"><span>跟踪这笔订单的物料和交期</span>${action('playOrder','播放跟单','play','p-fill',id)}</div>`+v[1];return v};
@@ -3823,7 +4028,7 @@ const Execution5=(()=>{
   const data=[['单据','原草案','供应商','物料代码','物料名称','数量','含备货','单位','单价','金额','下单日','原预计到货','本批到货日','状态','关联订单','最近操作备注'],...items.flatMap(b=>b.rows.map(t=>[b.id,b.origin||'',b.supplier,t.id,t.name,qty(t),t.reserveBuy||0,t.unit,t.price,t.cost,iso(b.day),iso(t.arrival),iso(b.eta),labels[b.stage],t.orderIds.join('、'),b.timeline?.[0]?.note||'']))];
   const csv=data.map(a=>a.map(v=>'"'+String(v??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
-  link.download='合序_模拟采购执行_'+(id||Model.day)+'.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  link.download='上海宜侬_模拟采购执行_'+(id||Model.day)+'.csv';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
  }
  document.addEventListener('click',onClick);
  return {drafts,history,all,detail,verify,apply,actionsView,exportCSV};
