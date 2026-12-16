@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-16 · [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)。05 入口最近改动 [`afdddcf4`](https://github.com/sd1001902-cell/sd1001902/commit/afdddcf4ec1ff42ce54d064f3514e7cab2aa070f)，文件哈希 `f3a17a31725516bc64b7c5168e600e5fcd88a7cb`。
+最近游戏提交 2026-12-16 · [`f2338156`](https://github.com/sd1001902-cell/sd1001902/commit/f23381567d0fe594bee9ae42bf5cf7a1256a1a39)。05 入口最近改动 [`f2338156`](https://github.com/sd1001902-cell/sd1001902/commit/f23381567d0fe594bee9ae42bf5cf7a1256a1a39)，文件哈希 `8b537528e4e5c263c8a818dded994c543d685c04`。
 
-05 源码共 143 个文件（含图片），按目录列出数量。
+05 源码共 150 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 40](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 6](../../kaihuang-demo/party05/src/gear/) · [guild · 9](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 17](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 3](../../kaihuang-demo/party05/src/social/) · [styles · 6](../../kaihuang-demo/party05/src/styles/) · [ui · 14](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 40](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 6](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 17](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 7](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 15](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 保留 05 本机主键和临时换机，新增独立云码、加密快照、并行进度选择及升级备份，源码按模块维护。
+本次设计记录 · 主城及聊天进入故交录。按角色追加可选关系档，记录共同经历、师徒、结伴和久别重逢。新增分装议事、团长研习与公会切磋。保留原存档键、换机方式及三团本。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
