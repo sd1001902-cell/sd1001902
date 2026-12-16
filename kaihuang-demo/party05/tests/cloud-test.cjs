@@ -13,9 +13,8 @@ function compile() {
   const js = readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
   assert.ok(js?.includes('function khCloudSync('), '请先构建含云存档的 05 版');
   return new Script(js.replace('/* party05-end */', `
-    kcRender = () => {};
     globalThis.api = {
-      KC, kcHistory, kcRead, kcKeys, kcFormat, kcParse, kcChoose, khInstallSave,
+      KC, kcHistory, kcRead, kcKeys, kcFormat, kcParse, kcChoose, khInstallSave, khRelTraits,
       sync:khCloudSync, round:kcSyncRound,
       get save(){return SAVE},
       get gold(){return SAVE.chars[SAVE.cur]?.gold},
@@ -23,6 +22,50 @@ function compile() {
         loadGame(); CH=G=null; SCREEN='home';
         KC.source=localStorage.getItem(KC_META);
         KC.meta=JSON.parse(KC.source||'null'); KC.active=true;
+      },
+      start(){
+        // 只去掉屏幕绘制和声音。保存、后台切换、联网唤醒及启动核对均走正式入口。
+        khAudioBoot=initGlow=bakeVignette=resize=buildTitle=()=>{};
+        boot();
+      },
+      expedition(){
+        pickChar(SAVE.cur);
+        const p=SAVE.soc.P.find(v=>v.f===CH.fac&&v.n!==CH.name);
+        p.L=LV_CAP;
+        if(!khInviteAccept(CH,p.i))throw Error('会员未加入');
+        const g={kind:'dungeon',dgId:'ruins',dg:DUNGEON.ruins,t:17,tick:41,
+          party:[{kind:'bot',soc:p.i,name:p.n,cls:p.c,race:p.r}]};
+        const boss=g.dg.stages.find(s=>s.boss).boss;
+        khRelEnter(g);khRelBattle(g,boss,false,false,2.1);
+        g.tick++;khRelBattle(g,boss,true,true);
+        // 固定箱内物品和掷点顺序，赠予和领取用正式结算。第二件留给两端处理。
+        const member={guildId:p.i,n:p.n,cls:p.c,choice:'pass',v:0,dice:[]};
+        const gift=Object.keys(ITEM).find(id=>khGuildUpgrade(CH,{id},member));
+        if(!gift)throw Error('找不到会员可用的提升装备');
+        const rolls=[gift,'set3_mage_hands'].map(id=>{
+          const row={id,boss,kills:1,rolls:[{me:1,n:CH.name,cls:CH.cls,choice:'',v:0,dice:[]},{...member}]};
+          if(!khDecideRoll(CH,row,'greed',()=>.86)||!row.won)throw Error('未获分配权');
+          return row
+        });
+        CH.khLoot=[{boss,index:0,rolls}];
+        if(!khGuildGrant(CH,CH.khLoot[0],rolls[0],rolls[0].rolls[1],true))throw Error('公会赠装失败');
+        CH.khLoot[0].index++;
+        return p.i
+      },
+      progress(turn){
+        pickChar(SAVE.cur);
+        const id='set'+(turn+1)+'_mage_chest';
+        if(addItem2(CH,id)!=='bag'||!equip(CH,CH.bag.indexOf(id)))throw Error('穿戴失败');
+        if(!talAdd(CH,TREE[CH.cls][turn].t[0].id))throw Error('天赋加点失败');
+        guildAddPts(CH.guild,turn*7);
+        if(!khVanityApply(CH,{chest:{id:'set2_mage_chest',dye:turn===1?'jade':'ember'}}))throw Error('幻化失败');
+        // 此处有意不手动保存，验证浏览器后台及离页事件实际写盘。
+      },
+      claim(how){
+        pickChar(SAVE.cur);
+        const q=CH.khLoot[0],r=q.rolls[1];
+        if(!khClaimRoll(CH,r,how))return false;
+        q.index++;return saveGame()
       },
       seed(){
         addChar(newChar('seal','human','warrior','测试甲'));
@@ -79,7 +122,7 @@ function rpc(){
     race(){gate={...Promise.withResolvers(),remaining:2}},
     async fetch(url,opt){
       const fn=url.split('/').pop(), q=JSON.parse(opt.body);
-      calls.push({fn,q});
+      calls.push({fn,q,keepalive:opt.keepalive});
       if(server.offline)throw Error('offline');
       if(server.status)return reply(null,server.status);
       if(fn==='cs_list')return reply(server.badList??server.list(q.p_code));
@@ -104,28 +147,36 @@ function rpc(){
 }
 
 const game=compile();
-function page(server,store=disk()){
+function page(server,store=disk(),start=false){
   const timers=new Map(),nodes=new Map();
   let sequence=0, reloads=0;
   const env={
     localStorage:store,sessionStorage:disk(),crypto,TextEncoder,TextDecoder,atob,btoa,Blob,
     CompressionStream,DecompressionStream,AbortController,URLSearchParams,
-    window:{addEventListener(){}},document:{hidden:false,head:{insertAdjacentHTML(){}},
+    performance:{now:()=>0},requestAnimationFrame(){},
+    window:new EventTarget(),
+    document:Object.assign(new EventTarget(),{hidden:false,head:{insertAdjacentHTML(){}},querySelectorAll(){return []},
       querySelector(s){
-        if(!nodes.has(s))nodes.set(s,{classList:{toggle(){}}});
+        if(!nodes.has(s))nodes.set(s,{dataset:{},classList:{toggle(){}},addEventListener(){},getContext(){},remove(){}});
         return nodes.get(s);
       }
-    },
-    location:{search:'',reload(){reloads++}},fetch:server.fetch,setInterval(){},
+    }),
+    location:{protocol:'https:',search:'',reload(){reloads++}},fetch:server.fetch,setInterval(){},
     setTimeout(fn,ms){timers.set(++sequence,{fn,ms});return sequence},
     clearTimeout(id){timers.delete(id)}
   };
   game.runInNewContext(env,{timeout:5000});
   const a=env.api;
-  a.open();
+  if(start)a.start();else a.open();
   a.store=store;
   a.reloads=()=>reloads;
   a.reopen=()=>page(server,store);
+  a.fire=(name,hidden=env.document.hidden)=>{
+    env.document.hidden=hidden;
+    const target=name==='visibilitychange'?env.document:env.window;
+    target.dispatchEvent(new Event(name));
+  };
+  a.settle=async()=>{while(a.KC.busy)await a.KC.busy};
   a.tick=async()=>{
     const id=a.KC.timer, task=timers.get(id);
     assert.ok(task,'应有待执行的同步');
@@ -382,8 +433,94 @@ async function cosmeticTransfer(){
   console.log('通过 · 两端幻化染色、重新载入与反向还原，实穿和背包保持不变')
 }
 
+async function offlineJourney(){
+  const {server,a,b,code}=await fixture();
+  const open=async d=>{
+    const x=page(server,d.store,true);
+    await x.settle();
+    assert.ok(x.KC.active,x.KC.notice);
+    assert.equal(x.KC.block,false,x.KC.notice);
+    return x;
+  };
+  const current=d=>d.save.chars[d.save.cur];
+  const phone=await open(a);
+  server.offline=true;
+  const friend=phone.expedition();
+  phone.progress(1);
+  const progress=d=>{
+    const {eq,bag,tal,guild,khLoot,khRel,vanity,khFinds}=current(d);
+    const member=d.save.soc.P[friend],traits=d.khRelTraits(member);
+    return clone({eq,bag,tal,guild,khLoot,khRel,vanity,khFinds,member,traits});
+  };
+  const outward=progress(phone),rel=outward.khRel.people[friend];
+  assert.equal(outward.eq.chest,'set2_mage_chest');
+  assert.equal(outward.vanity.chest.dye,'jade');
+  assert.equal(rel.gifts,1);
+  for(const k of ['meet','wipe','first','gift'])assert.ok(rel.mem.some(m=>m.k===k),k);
+  assert.equal(outward.member.kit.log[0].by,'gift');
+  assert.equal(outward.khLoot[0].rolls[0].claim,'guild');
+  assert.equal(outward.khLoot[0].rolls[0].guildAward.i,friend);
+  const old=phone.store.getItem(key);
+  const from=server.calls.length;
+  phone.fire('visibilitychange',true);
+  assert.notEqual(phone.store.getItem(key),old);
+  phone.fire('pagehide');
+  await phone.settle();
+  assert.ok(server.calls.slice(from).some(c=>c.fn==='cs_list'&&c.keepalive));
+  assert.equal(server.rows.length,1);
+  assert.equal(phone.store.getItem(key),phone.store.getItem(guard));
+  const reopened=await open(phone);
+  assert.deepEqual(progress(reopened),outward);
+  const delay=reopened.KC.delay;
+  assert.ok(delay>0);
+  server.offline=false;
+  reopened.fire('online');
+  assert.ok(await reopened.tick()<delay,'联网后应优先续传');
+  assert.equal(reopened.KC.meta.base,2,reopened.KC.notice);
+  assert.equal(server.rows.length,2);
+
+  const receive=await open(b);
+  assert.equal(receive.reloads(),1);
+  const desktop=await open(receive);
+  assert.deepEqual(progress(desktop),outward);
+  desktop.progress(2);
+  const inward=progress(desktop);
+  assert.equal(inward.eq.chest,'set3_mage_chest');
+  assert.equal(inward.vanity.chest.dye,'ember');
+  assert.notDeepEqual(inward.tal,outward.tal);
+  assert.equal(inward.guild.pts,outward.guild.pts+14);
+  desktop.fire('pagehide');
+  await desktop.settle();
+  assert.equal(server.rows.length,3,desktop.KC.notice);
+  const returned=await open(reopened);
+  assert.equal(returned.reloads(),1);
+  const left=await open(returned),right=await open(desktop);
+  assert.deepEqual(progress(left),inward);
+
+  // 两端分别穿戴和收下同一件装备。选择云端后，整份进度替换，不能将两个背包相加。
+  assert.ok(left.claim('wear'));assert.ok(right.claim('bag'));
+  await left.sync();await right.sync();
+  assert.ok(right.KC.block);
+  assert.equal(server.rows.length,4);
+  await right.preview(code);await right.kcChoose(false);
+  assert.equal(right.reloads(),1);
+  right.fire('pagehide',true);
+  const chosen=await open(right);
+  assert.deepEqual(progress(chosen),progress(left));
+  const item='set3_mage_hands',ch=current(chosen);
+  assert.equal(ch.eq.hands,item);
+  assert.ok(!ch.bag.includes(item));
+  assert.equal(ch.khLoot[0].index,2);
+  assert.equal(ch.khLoot[0].rolls[1].claim,'wear');
+  assert.equal(chosen.claim('bag'),false);
+  assert.equal(chosen.save.soc.P[friend].kit.log.length,1);
+  assert.equal(ch.khRel.people[friend].gifts,1);
+  assert.equal(server.rows.length,4);
+  console.log('通过 · 离线后台存盘与关页重开、联网续传、双向装备天赋与幻化、公会赠装和故交回忆、冲突后防重复领奖');
+}
+
 async function run(){
-  for(const test of [roundTrip,retry,conflict,invalid,storage,separate,cosmeticTransfer])await test();
+  for(const test of [roundTrip,retry,conflict,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

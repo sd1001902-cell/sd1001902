@@ -89,6 +89,6 @@ function khInstallSave(save,cloudMeta=null,automatic=false){
     }
     throw Error('本机存储不可用或空间不足，未导入。请腾出空间后重试');
   }
-  CH=null;G=null;SAVE=next;khDiskRaw=raw;khLostFocus=false;
+  CH=null;G=null;SAVE=next;khDiskRaw=raw;khLostFocus=false;khDiskStatus(false);
   return true;
 }

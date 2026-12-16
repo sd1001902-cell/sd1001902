@@ -25,6 +25,20 @@ function khOtherSave(){
   }
   return true;
 }
+// 写入失败时只记录状态。重试读取此刻的 SAVE，不复用某个操作回滚前的临时数据。
+let khDiskFailed=false;
+function khDiskStatus(failed){
+  if(!failed&&!khDiskFailed)return;
+  khDiskFailed=failed;
+  if(typeof document==='undefined'||!document.getElementById)return;
+  const el=document.getElementById('khDiskIssue');
+  if(!el)return;
+  el.hidden=!failed;
+  if(failed){
+    document.getElementById('khDiskTip').textContent='请腾出空间后重试';
+    document.getElementById('khRescueFile').hidden=!SAVE.chars.length
+  }
+}
 function khWriteDisk(){
   if(khOtherSave())return false;
   const rev=SAVE.khRev;
@@ -35,9 +49,11 @@ function khWriteDisk(){
     localStorage.setItem(SAVE_KEY,raw);
   }catch(e){
     if(rev===undefined)delete SAVE.khRev;else SAVE.khRev=rev;
+    khDiskStatus(true);
     return false;
   }
   khDiskRaw=raw;
+  khDiskStatus(false);
   try{localStorage.setItem(KH_GUARD_KEY,raw)}catch(e){}
   // 云端失败不能影响本机保存的返回值。
   try{kcWritten()}catch(e){try{kcFail(e)}catch{}}

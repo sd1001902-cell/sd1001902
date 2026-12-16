@@ -24,6 +24,11 @@
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="ui">
+    <aside id="khDiskIssue" hidden aria-label="本机存档异常">
+      <div role="status"><strong>本机保存失败，请勿关闭</strong><span id="khDiskTip">请腾出空间后重试</span></div>
+      <button id="khSaveAgain" class="btn">重新保存</button>
+      <button id="khRescueFile" class="btn">导出备份</button>
+    </aside>
         <section class="scr" id="s-home" aria-label="开荒 · 山海行">
       <div class="kh-motes" aria-hidden="true"></div>
       <div class="kh-gate">

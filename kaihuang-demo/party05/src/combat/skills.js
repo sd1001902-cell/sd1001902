@@ -38,7 +38,12 @@ function tryIntr(G, u, tg) {
     const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
-function cancelCast(G, u) { if (u.cast) { u.cast = null; u.act = ''; ev(G, { k: 'cancel', u: u.id }) } }
+function cancelCast(G, u) {
+  if(!u.cast)return;
+  // 读条末尾重复按下同一招，移动打断后不能在松手时自动重读。
+  if(u===G.player && u.queue?.id===u.cast.id)u.queue=null;
+  u.cast=null;u.act='';ev(G,{k:'cancel',u:u.id})
+}
 // 基础技只接当前已交战的目标。玩家不标 combat，交战状态在敌人身上。
 function khManualPve(G) {
   return typeof G.khBasic === 'boolean' && !G.auto && (G.kind === 'field' || G.kind === 'dungeon') && !/^(pvp|arena|bg)$/i.test(G.mode);

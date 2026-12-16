@@ -14,10 +14,10 @@ function kcTab(temp){
 }
 function kcRender(){
   if(typeof document==='undefined'||!document.querySelector||!$('#kcState'))return;
-  const status=KC.notice||'本机存档';
+  const status=khDiskFailed?'本机保存失败，请先重新保存':KC.notice||'本机存档';
   const badge=$('#kcBadge');
-  badge.textContent=KC.block?'查看云端进度':KC.mode==='ok'?'云端已同步':KC.mode==='warn'?'仅本机 · 查看详情':!KC.meta?'云存档':'同步中…';
-  badge.dataset.state=$('#kcState').dataset.state=KC.mode;
+  badge.textContent=khDiskFailed?'本机未保存':KC.block?'查看云端进度':KC.mode==='ok'?'云端已同步':KC.mode==='warn'?'仅本机 · 查看详情':!KC.meta?'云存档':'同步中…';
+  badge.dataset.state=$('#kcState').dataset.state=khDiskFailed?'warn':KC.mode;
   $('#kcState').textContent=status;
   if($('#kcMenu'))$('#kcMenu').textContent=status+' · 请保存好云存档码';
   if(SCREEN!=='transfer'||khWorking)return;

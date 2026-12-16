@@ -45,6 +45,8 @@
 
 本机主键和保护副本不变。升级前已有存档会在空间允许时额外保留。替换前自动保存本机角色，最近的手动替换备份和升级备份独立于滚动备份。导入本地文件、旧备份或临时换机快照后建立新的同步码，原云档保留。清除网站数据前请先保存云存档码并导出文件。
 
+若提示本机存档失败，请先保留当前页面。腾出空间后点「重新保存」，战利品窗口内点「重试保存」。也可点「导出备份」保存本页最新进度，确认文件下载成功后再关页。导出的 .kh05 文件未加密，请私下保管。强制关页会丢失尚未写入且未备份的修改。
+
 ## 构建和校验
 
 在本目录使用 Node.js 22 及以上版本。基础构建和测试只用 Node 内置模块。开始修改前先确认发布入口与源码一致。
@@ -63,6 +65,9 @@ node tests/build-test.cjs
 node tests/save-test.cjs index.html
 node tests/cloud-test.cjs index.html
 node tests/bonds-test.cjs index.html
+node tests/controls-test.cjs index.html
+node tests/weekly-test.cjs index.html
+node tests/rewards-test.cjs index.html
 node tests/battle-test.cjs index.html
 ```
 

@@ -17,6 +17,11 @@ html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;overscroll-beh
 #cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
 #probe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #ui{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;color:#d8cfbd;font:13px/1.45 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;--serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;--num:"Avenir Next Condensed","DIN Condensed","Arial Narrow",system-ui,sans-serif}
+#khDiskIssue:not([hidden]){display:flex;align-items:center;gap:9px;position:absolute;top:6px;left:50%;transform:translateX(-50%);max-width:calc(100% - 120px);width:max-content;z-index:301;pointer-events:auto;background:#2a1713fa;color:#ffe4ad;border:1px solid #ce8352;box-shadow:0 4px 18px #0805049c;padding:5px 8px 5px 12px;border-radius:5px;line-height:1.35}
+#khDiskIssue strong{font-size:14px}#khDiskTip{display:block;max-width:246px;color:#efcdb7;font-size:12px}
+#khDiskIssue .btn{min-height:36px;white-space:nowrap;font-size:13px;padding:5px 11px}
+#khDiskIssue #khSaveAgain{border-color:#c69659;color:#ffe4ab;background:#633023}
+#ui:has(#s-pop.on #khPendingLoot) #khSaveAgain{display:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;border-radius:3px;padding:5px 8px;width:110px;user-select:text;-webkit-user-select:text;outline:none}
 .scr{position:absolute;inset:0;display:none;pointer-events:auto;padding:0 calc(14px + var(--sr,0px)) 0 calc(14px + var(--sl,0px))}
@@ -486,6 +491,11 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="ui">
+    <aside id="khDiskIssue" hidden aria-label="本机存档异常">
+      <div role="status"><strong>本机保存失败，请勿关闭</strong><span id="khDiskTip">请腾出空间后重试</span></div>
+      <button id="khSaveAgain" class="btn">重新保存</button>
+      <button id="khRescueFile" class="btn">导出备份</button>
+    </aside>
         <section class="scr" id="s-home" aria-label="开荒 · 山海行">
       <div class="kh-motes" aria-hidden="true"></div>
       <div class="kh-gate">
@@ -2786,7 +2796,12 @@ function tryIntr(G, u, tg) {
     const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
-function cancelCast(G, u) { if (u.cast) { u.cast = null; u.act = ''; ev(G, { k: 'cancel', u: u.id }) } }
+function cancelCast(G, u) {
+  if(!u.cast)return;
+  // 读条末尾重复按下同一招，移动打断后不能在松手时自动重读。
+  if(u===G.player && u.queue?.id===u.cast.id)u.queue=null;
+  u.cast=null;u.act='';ev(G,{k:'cancel',u:u.id})
+}
 // 基础技只接当前已交战的目标。玩家不标 combat，交战状态在敌人身上。
 function khManualPve(G) {
   return typeof G.khBasic === 'boolean' && !G.auto && (G.kind === 'field' || G.kind === 'dungeon') && !/^(pvp|arena|bg)$/i.test(G.mode);
@@ -9810,6 +9825,20 @@ function khOtherSave(){
   }
   return true;
 }
+// 写入失败时只记录状态。重试读取此刻的 SAVE，不复用某个操作回滚前的临时数据。
+let khDiskFailed=false;
+function khDiskStatus(failed){
+  if(!failed&&!khDiskFailed)return;
+  khDiskFailed=failed;
+  if(typeof document==='undefined'||!document.getElementById)return;
+  const el=document.getElementById('khDiskIssue');
+  if(!el)return;
+  el.hidden=!failed;
+  if(failed){
+    document.getElementById('khDiskTip').textContent='请腾出空间后重试';
+    document.getElementById('khRescueFile').hidden=!SAVE.chars.length
+  }
+}
 function khWriteDisk(){
   if(khOtherSave())return false;
   const rev=SAVE.khRev;
@@ -9820,9 +9849,11 @@ function khWriteDisk(){
     localStorage.setItem(SAVE_KEY,raw);
   }catch(e){
     if(rev===undefined)delete SAVE.khRev;else SAVE.khRev=rev;
+    khDiskStatus(true);
     return false;
   }
   khDiskRaw=raw;
+  khDiskStatus(false);
   try{localStorage.setItem(KH_GUARD_KEY,raw)}catch(e){}
   // 云端失败不能影响本机保存的返回值。
   try{kcWritten()}catch(e){try{kcFail(e)}catch{}}
@@ -38205,7 +38236,13 @@ function drawStatusTip(c, G) {
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 let UI_T = 0, SCREEN = 'title', SEL = 0, MENU_TAB = 'char', ITEM_SEL = null, SK_SEL = 0, TAL_SEL = '', Q_SEL = '', NPC_ON = null, DEL_ARM = 0;
 const NEW = { fac: 'seal', race: 'human', cls: 'warrior' };
-function uiShow(id) { for (const e of $$('.scr')) e.classList.toggle('on', e.id === 's-' + id); if ((id || 'play') !== SCREEN) UI_T = performance.now(); SCREEN = id || 'play' }
+function uiShow(id) {
+  if(id&&SCREEN==='play'&&G)khReleaseControls();
+  if((id||'play')!==SCREEN)khPaintMode='';
+  for(const e of $$('.scr'))e.classList.toggle('on',e.id==='s-'+id);
+  if((id||'play')!==SCREEN)UI_T=performance.now();
+  SCREEN=id||'play'
+}
 const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function flushLights(c) { c.globalCompositeOperation = 'lighter'; for (const l of LIGHTS) { c.globalAlpha = Math.min(1, l.a); c.drawImage(GLOW[l.c] || GLOW.white, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0 }
@@ -38440,7 +38477,7 @@ function buildMenu() {
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { FX.low = !FX.low; SAVE.set.low = FX.low ? 1 : 0; resize(); buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
-  on('#sback', () => { if (G.kind === 'field' && G.calm < 4 && G.player.alive) { $('#sback').textContent = '还在打，脱战了再回'; sfx('fail'); return } sfx('click'); enterCity() }); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); saveGame(); toTitle() });
+  on('#sback', () => { if (G.kind === 'field' && G.calm < 4 && G.player.alive) { $('#sback').textContent = '还在打，脱战了再回'; sfx('fail'); return } sfx('click'); enterCity() }); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });
 }
 /* —— 通用弹窗 —— */
 function popup(title, html, btns, cls) {
@@ -41073,6 +41110,11 @@ function khCheckImport(save){
       need(obj(p)&&name(p.n)&&own(CLS,p.cls)&&['','need','greed','pass'].includes(p.choice),'掷点成员异常');
       need(int(p.v,0,100)&&list(p.dice)&&p.dice.every(n=>int(n,1,100)),'掷点记录异常');
     }
+    if(r.khGuildPending!==undefined){
+      const x=r.rolls[r.win];
+      need(!wing&&r.khGuildPending===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&
+        x&&!x.me&&x.choice!=='pass'&&int(x.guildId),'待补发的会员装备记录异常');
+    }
     if(r.mount)need(own(KH_MOUNTS,r.mount),'坐骑掉落异常');
     if(r.slot)need(SLOTS.includes(r.slot),'战利品栏位异常');
     if(!wing&&r.teamMount)roll(r.teamMount,true);
@@ -41294,7 +41336,7 @@ function khInstallSave(save,cloudMeta=null,automatic=false){
     }
     throw Error('本机存储不可用或空间不足，未导入。请腾出空间后重试');
   }
-  CH=null;G=null;SAVE=next;khDiskRaw=raw;khLostFocus=false;
+  CH=null;G=null;SAVE=next;khDiskRaw=raw;khLostFocus=false;khDiskStatus(false);
   return true;
 }
 function khNewCode(){
@@ -41475,7 +41517,7 @@ async function kcPut(keys,list,save,sig,raw,keep){
   kcClean();
 }
 function kcCanPull(){
-  return !CH&&!G&&!KH_AUTO_BUSY&&!khWorking&&!KC.review&&!document.hidden&&
+  return !khDiskFailed&&!CH&&!G&&!KH_AUTO_BUSY&&!khWorking&&!KC.review&&!document.hidden&&
     (SCREEN==='home'||SCREEN==='title')&&!khLostFocus;
 }
 function kcApply(save,meta,automatic=false){
@@ -41487,6 +41529,7 @@ function kcApply(save,meta,automatic=false){
 }
 async function kcSyncRound(keep){
   kcValid();
+  if(khDiskFailed){kcMessage('本机尚未保存，重新保存后再同步','warn');return}
   let raw=khDiskRaw;
   if(!raw||!SAVE.chars.length){
     if(KC.meta)kcAlert('本机暂无角色，原云档已保留');
@@ -41565,10 +41608,10 @@ function kcTab(temp){
 }
 function kcRender(){
   if(typeof document==='undefined'||!document.querySelector||!$('#kcState'))return;
-  const status=KC.notice||'本机存档';
+  const status=khDiskFailed?'本机保存失败，请先重新保存':KC.notice||'本机存档';
   const badge=$('#kcBadge');
-  badge.textContent=KC.block?'查看云端进度':KC.mode==='ok'?'云端已同步':KC.mode==='warn'?'仅本机 · 查看详情':!KC.meta?'云存档':'同步中…';
-  badge.dataset.state=$('#kcState').dataset.state=KC.mode;
+  badge.textContent=khDiskFailed?'本机未保存':KC.block?'查看云端进度':KC.mode==='ok'?'云端已同步':KC.mode==='warn'?'仅本机 · 查看详情':!KC.meta?'云存档':'同步中…';
+  badge.dataset.state=$('#kcState').dataset.state=khDiskFailed?'warn':KC.mode;
   $('#kcState').textContent=status;
   if($('#kcMenu'))$('#kcMenu').textContent=status+' · 请保存好云存档码';
   if(SCREEN!=='transfer'||khWorking)return;
@@ -41761,6 +41804,7 @@ function khVaultRefresh(){
 }
 function khPortalOpen(){
   if(khWorking||G||KH_AUTO_BUSY||khOtherSave())return;
+  if(!CH&&khDiskFailed&&!khWriteDisk())return;
   if(CH){
     if(!saveGame()){toast('未能保存，请腾出存储空间后重试');return}
     CH=null;
@@ -41845,12 +41889,12 @@ async function khConfirmSave(){
   try{sessionStorage.setItem(SAVE_KEY+'_receipt',msg)}catch(e){}
   location.reload();
 }
-async function khBackupFile(){
+async function khBackupFile(snapshot=SAVE){
   if(khOtherSave())return;
-  const packed=await khPackSave(SAVE);
+  const packed=await khPackSave(snapshot);
   const blob=new Blob([packed],{type:'application/octet-stream'});
   const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.download='开荒05-'+khStamp(SAVE.t).replace(/[^0-9]/g,'')+'.kh05';
+  link.download='开荒05-'+khStamp(snapshot.t).replace(/[^0-9]/g,'')+'.kh05';
   link.href=url;
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -41858,6 +41902,26 @@ async function khBackupFile(){
 }
 function csInit(){
   const bind=(id,fn)=>{$('#'+id).onclick=fn};
+  bind('khSaveAgain',()=>{
+    if(!khDiskFailed||khOtherSave())return;
+    if(KH_AUTO_BUSY){$('#khDiskTip').textContent='公会正在结算，请稍后重试';return}
+    if(!saveGame())$('#khDiskTip').textContent='仍无法保存，请检查可用空间'
+  });
+  bind('khRescueFile',async()=>{
+    if(!khDiskFailed||khOtherSave()||!SAVE.chars.length)return;
+    const tip=$('#khDiskTip'),btn=$('#khRescueFile');
+    if(KH_AUTO_BUSY){tip.textContent='公会正在结算，请稍后导出';return}
+    btn.disabled=true;
+    try{
+      // 本机主档可能落后。只给导出的内存快照标记时间，不改游戏时钟或在线进度。
+      const copy=JSON.parse(JSON.stringify(SAVE));
+      copy.t=Date.now();
+      if(CH&&copy.chars[copy.cur])copy.chars[copy.cur].last=copy.t;
+      await khBackupFile(copy);
+      tip.textContent='请收好下载的未加密备份'
+    }catch{tip.textContent='备份未导出，请保留页面并重试'}
+    finally{btn.disabled=false}
+  });
   bind('khGo',()=>{if(khOtherSave())return;SEL=khLastSlot();$('#tgo').onclick()});
   bind('khSelect',()=>{SEL=khLastSlot();buildTitle();uiShow('title')});
   bind('khMain',khPortalHome);
@@ -42927,6 +42991,8 @@ function khLibrary(back){
 /* 首领战利品。保存物品、意向和每一轮点数，切页或重进不会重掷。
    只在玩家明确选择时入包、换装或出售，不保存指向战斗对象的引用。 */
 const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
+// 写盘失败的队列按当前页面跟踪。仅当会员的装备需要补发时，在本轮记录待处理标记。
+const khLootUnsaved=new WeakSet();
 function khQueueLoot(boss,last) {
   if (!G || G.kind!=='dungeon' || !CH || !boss || !DROP[boss]?.length || !KH_LOOT_RULE[boss] || !G.dg.stages.some(s=>s.boss===boss)) return;
   const paid = G.khCredited || (G.khCredited={});
@@ -42948,7 +43014,7 @@ function khQueueLoot(boss,last) {
     const looks=G.party.map(u=>({cls:u.cls,race:u.race,fac:u.fac,eq:{...heroEq(u)}}));
     (CH.khLoot || (CH.khLoot=[])).push({boss,title,first,last,index:0,rolls,looks,xp});
   }
-  saveGame();
+  if(!saveGame()&&CH.khLoot?.length)khLootUnsaved.add(CH.khLoot[0]);
 }
 function khClaimRoll(ch,r,how,confirmed=false) {
   if (!r?.decided || !r.won || r.claim || !['wear','bag','sell','hold'].includes(how)) return false;
@@ -43165,11 +43231,40 @@ function khRunLoot(done) {
     buttons.forEach((b,i)=>{if (nodes[i] && b.disabled) nodes[i].disabled=true});
     return fn=>()=>{if (active()) fn()};
   }
+  // 没有写入前不开放下一步。重试只写入已产生的点数和奖励，不再投骰、发奖或移动游标。
+  function retry(fn){
+    khLootUnsaved.add(q);
+    panel('<div class="note" id="khPendingLoot">战利品尚未保存。当前结果仍在本页，请留在这里，腾出存储空间后重试。</div>',
+      [{t:'重试保存',big:true,fn}]);
+  }
+  function commit(next){
+    if(!saveGame()){retry(()=>commit(next));return}
+    khLootUnsaved.delete(q);
+    next();
+  }
+  function settle(r,reveal){
+    const winner=r.rolls[r.win];
+    delete r.khGuildPending;
+    if(!r.won&&khGuildGrant(CH,q,r,winner,false)){
+      khLootUnsaved.delete(q);reveal();return;
+    }
+    // 会员分装写入失败会撤回装备。若切后台时自动保存了点数，重进时仍需补完这一笔。
+    if(!r.won&&!r.claim&&!r.guildAward&&winner?.choice!=='pass'&&khGuildUpgrade(CH,r,winner)){
+      r.khGuildPending=true;
+      retry(()=>settle(r,reveal));return;
+    }
+    commit(reveal);
+  }
   function finish() {
     const wing=q.rolls[0]?.teamMount;
     if (q.index<q.rolls.length || wing&&!wing.decided) return;
-    page++; CH.khLoot.shift(); if (!CH.khLoot.length) delete CH.khLoot;
-    saveGame(); box.classList.remove('khLootBox');
+    const queue=CH.khLoot;
+    queue.shift();if(!queue.length)delete CH.khLoot;
+    if(!saveGame()){
+      queue.unshift(q);CH.khLoot=queue;
+      retry(finish);return;
+    }
+    page++;khLootUnsaved.delete(q);box.classList.remove('khLootBox');
     if (CH.khLoot?.length) {khRunLoot(done);return}
     if (G) syncHero(); else PAUSED=false;
     done();
@@ -43181,7 +43276,7 @@ function khRunLoot(done) {
       t:KH_CHOICE[choice],big:choice==='need'&&!owned,disabled:choice==='need'&&owned,
       fn:()=>{
         if(!khAwardWing(CH,r,choice))return;
-        saveGame();sfx('dice');recap();
+        commit(()=>{sfx('dice');recap()});
       }
     }));
     const tip=r.decided?khLootOutcome(r):owned?'你已经拥有这只坐骑，请将机会留给队友。':'全团掷点，最高者获得烬翼幼龙。坐骑不占背包格。';
@@ -43197,7 +43292,7 @@ function khRunLoot(done) {
     const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
     for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
       const idx=+b.dataset.sell, id=CH.bag[idx];
-      confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); saveGame();draw() },()=>manage());
+      confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); commit(draw) },()=>manage());
     });
   }
   function confirmSale(id,fn,cancel) {
@@ -43213,20 +43308,22 @@ function khRunLoot(done) {
     }
     // 05 旧版未分完的奖励在队列外层记录首领，恢复来源且保留旧点数。
     r.boss ||= q.boss; r.kills ??= CH.dg[q.boss];
+    if(r.decided&&r.khGuildPending){settle(r,draw);return}
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
     if(!r.announced&&(it.legend||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
-    const btn=[], next=()=>{ q.index++; saveGame(); draw() };
+    const btn=[], next=()=>{ q.index++;commit(draw) };
     if (!r.decided) {
       for (const choice of ['need','greed','pass']) btn.push({
         t:KH_CHOICE[choice], big:choice==='need' && use, disabled:choice==='need' && !use,
         fn:()=>{
           if (!khDecideRoll(CH,r,choice)) return;
           q.before ||= {...CH.eq}; r.gear={...CH.eq}; r.before=old||''; r.slot=slot;
-          if (r.won||!khGuildGrant(CH,q,r,r.rolls[r.win],false))saveGame();
-          if (G) socialLoot([r],q.boss);
-          sfx('dice'); draw();
+          settle(r,()=>{
+            if(G)socialLoot([r],q.boss);
+            sfx('dice');draw();
+          });
         }
       });
     } else if (r.won && !r.claim) {
@@ -43246,7 +43343,8 @@ function khRunLoot(done) {
     } else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
     panel(rollHtml(q),btn);
   }
-  draw();return q.rolls;
+  if(khLootUnsaved.has(q))commit(draw);else draw();
+  return q.rolls;
 }
 
 /* 公会装备跟随社交角色编号。只在入会、组队、结算和查阅时计算，帧循环不读装备表。 */
@@ -48569,7 +48667,7 @@ function onDown(e) {
 }
 function startJoy(id, p) { JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
-  if (!G) return; const r = PT.get(e.pointerId);
+  if (!live()) return; const r = PT.get(e.pointerId);
   if (r && r.role === 'tap' && !JOY.on) { const p = toLog(e); if (Math.hypot(p.x - r.x, p.y - r.y) > 14) { startJoy(e.pointerId, r); joyMove(p) } return }      // 按在怪身上、又拖开了：还是要走路
   if (!JOY.on || e.pointerId !== JOY.id) return; joyMove(toLog(e));
 }
@@ -48582,6 +48680,25 @@ function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
   if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
+}
+// 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
+function khReleaseControls(){
+  for(const k of Object.keys(KEYS))delete KEYS[k];
+  for(const id of PT.keys()){
+    try{if(CV?.hasPointerCapture?.(id))CV.releasePointerCapture(id)}catch{}
+  }
+  PT.clear();
+  JOY.on=false;JOY.id=-1;JOY.kx=JOY.ky=0;
+  HUD.down.fill(0);
+  if(!G)return;
+  const i=G.input,p=G.player;
+  if(i){
+    i.press.length=0;i.hold.fill(0);
+    i.mx=i.my=i.pot=i.cycle=i.target=0;i.ftarget=-1
+  }
+  if(p){
+    p.queue=p.chase=null;p.mx=p.my=0
+  }
 }
 function keyInput() { if (JOY.on || !G) return; const x = (KEYS.d || KEYS.arrowright ? 1 : 0) - (KEYS.a || KEYS.arrowleft ? 1 : 0), y = (KEYS.s || KEYS.arrowdown ? 1 : 0) - (KEYS.w || KEYS.arrowup ? 1 : 0), l = Math.hypot(x, y) || 1; G.input.mx = x / l; G.input.my = y / l }
 /* —— 战斗模式。开着的时候电脑替你出手；摇杆一动就归你，手一松又接回去。野外只在开开关的地方附近打，不会满地图跑 —— */
@@ -48634,8 +48751,8 @@ function khCycleMode(){
   if(G)khSetMode((khMode(G)+1)%(G.raid?2:3));
 }
 /* —— 场景 —— */
-function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; JOY.on = false; PT.clear(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
-function toTitle() { G = null; CH = null; buildTitle(); uiShow('title') }
+function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
+function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
 function enterCity() {
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
@@ -48741,9 +48858,14 @@ function slowTick() {
 }
 // 遮罩后的场景降低刷新率。菜单、装备预览、音乐和实际战斗仍用各自的时钟。
 let khPaintAt=-100,khPaintMode='',khCityNext=0;
+let khSuspended=false;
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)khSoundTick(dt);
+  requestAnimationFrame(frame);
+  if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
+  const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)khSoundTick(dt);
   if(SCREEN==='home'||SCREEN==='transfer')return;
+  // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
+  if(G&&PAUSED&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
   // 主城静止、行走、观景共用同一节拍。保留余量，兼容 60/90/120 Hz 屏幕。
   if(SCREEN==='city'){
     const span=1000/(FX.low?30:60);
@@ -48771,12 +48893,40 @@ function frame(now) {
   drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
+function khSuspendGame(){
+  khReleaseControls();
+  khPaintMode='';
+  if(khSuspended)return;
+  khSuspended=true;
+  if(khOtherSave())return;
+  if(KH_AUTO_BUSY){khWriteDisk();return}
+  if(CH)saveGame();
+  if(live())openMenu('set')
+}
+function khResumeGame(){
+  if(document.hidden||!khSuspended)return;
+  khSuspended=false;khPaintMode='';LAST=performance.now();ACC=0;
+  if(khOtherSave()||KH_AUTO_BUSY||!CH)return;
+  if(!G){
+    if(SCREEN==='city')enterCity();
+    return
+  }
+  if(SCREEN!=='menu'&&!live())return;
+  const r=idleCalc(CH,Date.now());
+  if(!r)return;
+  const back=SCREEN;
+  showIdle(r,()=>{
+    saveGame();syncHero();
+    if(back==='menu'){buildMenu();uiShow('menu')}
+    else{PAUSED=false;ACC=0;uiShow('')}
+  })
+}
 function boot() {
   CV = $('#cv'); CX = CV.getContext('2d'); loadGame();khAudioBoot(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = !!SAVE.set.low; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-  CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', e => { if (JOY.on && e.pointerId === JOY.id) onUp(e) });
-  window.addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
+  CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };
@@ -48791,12 +48941,15 @@ function boot() {
     if(e.key!==SAVE_KEY&&e.key!==KH_GUARD_KEY)return;
     if(!document.hidden && e.newValue!==khDiskRaw)khOtherSave();
   });
-  document.addEventListener('visibilitychange', () => { if (khOtherSave())return; if(KH_AUTO_BUSY){if(document.hidden)khWriteDisk();return} if (document.hidden) { if(CH)saveGame(); if (live()) openMenu('set') } else if (CH) { if (!G) { if (SCREEN === 'city') enterCity() } else if (SCREEN==='menu' || live()) { const r = idleCalc(CH, Date.now()); if (r) { const back = SCREEN; showIdle(r, () => { saveGame(); syncHero(); if (back === 'menu') { buildMenu(); uiShow('menu') } else { PAUSED = false; ACC = 0; uiShow('') } }) } } } });
-  window.addEventListener('pagehide', () => {
-    // 页面转入后台时已保存同一帧，避免紧接的 pagehide 伪造额外进度。
-    if(document.hidden&&CH&&khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
-    if(KH_AUTO_BUSY)khWriteDisk();else if(CH)saveGame();
+  window.addEventListener('blur',khReleaseControls);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)khSuspendGame();else khResumeGame()});
+  window.addEventListener('pagehide',()=>{
+    // 部分浏览器只派发 pagehide。已经存过同一帧时不再推进修订号。
+    if(!khSuspended){khSuspendGame();return}
+    if(khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
+    if(KH_AUTO_BUSY)khWriteDisk();else if(CH)saveGame()
   });
+  window.addEventListener('pageshow',khResumeGame);
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);
   document.addEventListener('contextmenu',e=>{if(e.target?.tagName!=='INPUT')e.preventDefault()}); document.addEventListener('pointerdown', () => sndInit(), { once: true });
   csInit();

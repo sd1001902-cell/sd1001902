@@ -71,6 +71,13 @@
 
 沿用本机键和加密快照。关系在角色的可选字段 `khRel` 中，公会议事在 `guild.aff`，用世界编号关联。主城低频检查，战斗按事件记账，不在逐帧逻辑扫描关系。来信和见闻各保留 24 条，单人记忆最多 80 条，列表每页 12 人。无额外网络服务。测试使用临时角色，禁止为试玩改用户时钟或线上存档。
 
+## 暂停、断线与战利品
+
+- 切后台、暂停及离开战斗时清空尚未执行的按键、触控、追击、药水和预按技能。保留当前读条、已选目标和冷却。手动打断施法时清掉同一技能的预按，保留已排队的另一招。
+- 后台停止绘制。团战返回前台后等待玩家继续，菜单下只在需要时重绘。多次收到关页与恢复事件时只计算一次离线收益。
+- 掷点、分装和队列结束须在本机保存后才进入下一步。失败时保留本页点数，重试不再掷骰。公会发装失败回滚后可附带 khGuildPending 标志，读档后复核获奖成员及装备再补发。旧档无需迁移。
+- 写入失败时拦住切换角色和可能覆盖本页修改的同步。重试保存当前进度，紧急导出可直接生成本页的未加密备份。关页前须确认保存或备份成功。
+
 ## 存档与恢复
 
 游戏进度自动保存在本机，支持跨设备持续同步和本地备份。网络中断时能继续玩，旧页面或另一设备不能静默覆盖新进度。实际完成度见[进度](PROGRESS.md)。
@@ -100,6 +107,7 @@
 | 装备进阶与招式 | [套装预览](../../kaihuang-demo/party05/src/gear/sets.js)、[部件和徽纹](../../kaihuang-demo/party05/src/art/fusion/insignia.js)、[技能姿势](../../kaihuang-demo/party05/src/render/skill-pose.js)、[职业动作](../../kaihuang-demo/party05/src/art/fusion/motion.js)、[外观回归](../../kaihuang-demo/party05/tests/p0-test.cjs) |
 | 幻化与染色 | [解锁和方案](../../kaihuang-demo/party05/src/gear/vanity.js)、[试穿](../../kaihuang-demo/party05/src/ui/vanity.js)、[绘制](../../kaihuang-demo/party05/src/art/outfits.js)、[导入校验](../../kaihuang-demo/party05/src/save/validate.js) |
 | NPC、相册与天气 | [身份](../../kaihuang-demo/party05/src/art/fusion/identity.js)、[营地](../../kaihuang-demo/party05/src/art/fusion/locals.js)、[相册](../../kaihuang-demo/party05/src/ui/album.js)、[天气与观景](../../kaihuang-demo/party05/src/render/atmosphere.js)、[回归](../../kaihuang-demo/party05/tests/world-test.cjs) |
+| 暂停与结算 | [主循环](../../kaihuang-demo/party05/src/core/main.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [操作](../../kaihuang-demo/party05/tests/controls-test.cjs) · [周进度](../../kaihuang-demo/party05/tests/weekly-test.cjs) · [掷点](../../kaihuang-demo/party05/tests/rewards-test.cjs) |
 | 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
 
 视觉延续山海题材和现有主城、首领、技能风格。优先保证手机横屏可读、操作区无遮挡，再核对平板和桌面比例。涉及渲染时，比较同一设备改动前后的主城与团战表现。

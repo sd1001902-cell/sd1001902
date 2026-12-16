@@ -51,6 +51,7 @@ function khVaultRefresh(){
 }
 function khPortalOpen(){
   if(khWorking||G||KH_AUTO_BUSY||khOtherSave())return;
+  if(!CH&&khDiskFailed&&!khWriteDisk())return;
   if(CH){
     if(!saveGame()){toast('未能保存，请腾出存储空间后重试');return}
     CH=null;
@@ -135,12 +136,12 @@ async function khConfirmSave(){
   try{sessionStorage.setItem(SAVE_KEY+'_receipt',msg)}catch(e){}
   location.reload();
 }
-async function khBackupFile(){
+async function khBackupFile(snapshot=SAVE){
   if(khOtherSave())return;
-  const packed=await khPackSave(SAVE);
+  const packed=await khPackSave(snapshot);
   const blob=new Blob([packed],{type:'application/octet-stream'});
   const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.download='开荒05-'+khStamp(SAVE.t).replace(/[^0-9]/g,'')+'.kh05';
+  link.download='开荒05-'+khStamp(snapshot.t).replace(/[^0-9]/g,'')+'.kh05';
   link.href=url;
   document.body.appendChild(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -148,6 +149,26 @@ async function khBackupFile(){
 }
 function csInit(){
   const bind=(id,fn)=>{$('#'+id).onclick=fn};
+  bind('khSaveAgain',()=>{
+    if(!khDiskFailed||khOtherSave())return;
+    if(KH_AUTO_BUSY){$('#khDiskTip').textContent='公会正在结算，请稍后重试';return}
+    if(!saveGame())$('#khDiskTip').textContent='仍无法保存，请检查可用空间'
+  });
+  bind('khRescueFile',async()=>{
+    if(!khDiskFailed||khOtherSave()||!SAVE.chars.length)return;
+    const tip=$('#khDiskTip'),btn=$('#khRescueFile');
+    if(KH_AUTO_BUSY){tip.textContent='公会正在结算，请稍后导出';return}
+    btn.disabled=true;
+    try{
+      // 本机主档可能落后。只给导出的内存快照标记时间，不改游戏时钟或在线进度。
+      const copy=JSON.parse(JSON.stringify(SAVE));
+      copy.t=Date.now();
+      if(CH&&copy.chars[copy.cur])copy.chars[copy.cur].last=copy.t;
+      await khBackupFile(copy);
+      tip.textContent='请收好下载的未加密备份'
+    }catch{tip.textContent='备份未导出，请保留页面并重试'}
+    finally{btn.disabled=false}
+  });
   bind('khGo',()=>{if(khOtherSave())return;SEL=khLastSlot();$('#tgo').onclick()});
   bind('khSelect',()=>{SEL=khLastSlot();buildTitle();uiShow('title')});
   bind('khMain',khPortalHome);

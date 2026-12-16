@@ -1,6 +1,8 @@
 /* 首领战利品。保存物品、意向和每一轮点数，切页或重进不会重掷。
    只在玩家明确选择时入包、换装或出售，不保存指向战斗对象的引用。 */
 const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
+// 写盘失败的队列按当前页面跟踪。仅当会员的装备需要补发时，在本轮记录待处理标记。
+const khLootUnsaved=new WeakSet();
 function khQueueLoot(boss,last) {
   if (!G || G.kind!=='dungeon' || !CH || !boss || !DROP[boss]?.length || !KH_LOOT_RULE[boss] || !G.dg.stages.some(s=>s.boss===boss)) return;
   const paid = G.khCredited || (G.khCredited={});
@@ -22,7 +24,7 @@ function khQueueLoot(boss,last) {
     const looks=G.party.map(u=>({cls:u.cls,race:u.race,fac:u.fac,eq:{...heroEq(u)}}));
     (CH.khLoot || (CH.khLoot=[])).push({boss,title,first,last,index:0,rolls,looks,xp});
   }
-  saveGame();
+  if(!saveGame()&&CH.khLoot?.length)khLootUnsaved.add(CH.khLoot[0]);
 }
 function khClaimRoll(ch,r,how,confirmed=false) {
   if (!r?.decided || !r.won || r.claim || !['wear','bag','sell','hold'].includes(how)) return false;
@@ -239,11 +241,40 @@ function khRunLoot(done) {
     buttons.forEach((b,i)=>{if (nodes[i] && b.disabled) nodes[i].disabled=true});
     return fn=>()=>{if (active()) fn()};
   }
+  // 没有写入前不开放下一步。重试只写入已产生的点数和奖励，不再投骰、发奖或移动游标。
+  function retry(fn){
+    khLootUnsaved.add(q);
+    panel('<div class="note" id="khPendingLoot">战利品尚未保存。当前结果仍在本页，请留在这里，腾出存储空间后重试。</div>',
+      [{t:'重试保存',big:true,fn}]);
+  }
+  function commit(next){
+    if(!saveGame()){retry(()=>commit(next));return}
+    khLootUnsaved.delete(q);
+    next();
+  }
+  function settle(r,reveal){
+    const winner=r.rolls[r.win];
+    delete r.khGuildPending;
+    if(!r.won&&khGuildGrant(CH,q,r,winner,false)){
+      khLootUnsaved.delete(q);reveal();return;
+    }
+    // 会员分装写入失败会撤回装备。若切后台时自动保存了点数，重进时仍需补完这一笔。
+    if(!r.won&&!r.claim&&!r.guildAward&&winner?.choice!=='pass'&&khGuildUpgrade(CH,r,winner)){
+      r.khGuildPending=true;
+      retry(()=>settle(r,reveal));return;
+    }
+    commit(reveal);
+  }
   function finish() {
     const wing=q.rolls[0]?.teamMount;
     if (q.index<q.rolls.length || wing&&!wing.decided) return;
-    page++; CH.khLoot.shift(); if (!CH.khLoot.length) delete CH.khLoot;
-    saveGame(); box.classList.remove('khLootBox');
+    const queue=CH.khLoot;
+    queue.shift();if(!queue.length)delete CH.khLoot;
+    if(!saveGame()){
+      queue.unshift(q);CH.khLoot=queue;
+      retry(finish);return;
+    }
+    page++;khLootUnsaved.delete(q);box.classList.remove('khLootBox');
     if (CH.khLoot?.length) {khRunLoot(done);return}
     if (G) syncHero(); else PAUSED=false;
     done();
@@ -255,7 +286,7 @@ function khRunLoot(done) {
       t:KH_CHOICE[choice],big:choice==='need'&&!owned,disabled:choice==='need'&&owned,
       fn:()=>{
         if(!khAwardWing(CH,r,choice))return;
-        saveGame();sfx('dice');recap();
+        commit(()=>{sfx('dice');recap()});
       }
     }));
     const tip=r.decided?khLootOutcome(r):owned?'你已经拥有这只坐骑，请将机会留给队友。':'全团掷点，最高者获得烬翼幼龙。坐骑不占背包格。';
@@ -271,7 +302,7 @@ function khRunLoot(done) {
     const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
     for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
       const idx=+b.dataset.sell, id=CH.bag[idx];
-      confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); saveGame();draw() },()=>manage());
+      confirmSale(id,()=>{ if (CH.bag[idx]===id) sellAt(CH,idx,true); commit(draw) },()=>manage());
     });
   }
   function confirmSale(id,fn,cancel) {
@@ -287,20 +318,22 @@ function khRunLoot(done) {
     }
     // 05 旧版未分完的奖励在队列外层记录首领，恢复来源且保留旧点数。
     r.boss ||= q.boss; r.kills ??= CH.dg[q.boss];
+    if(r.decided&&r.khGuildPending){settle(r,draw);return}
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
     if(!r.announced&&(it.legend||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
-    const btn=[], next=()=>{ q.index++; saveGame(); draw() };
+    const btn=[], next=()=>{ q.index++;commit(draw) };
     if (!r.decided) {
       for (const choice of ['need','greed','pass']) btn.push({
         t:KH_CHOICE[choice], big:choice==='need' && use, disabled:choice==='need' && !use,
         fn:()=>{
           if (!khDecideRoll(CH,r,choice)) return;
           q.before ||= {...CH.eq}; r.gear={...CH.eq}; r.before=old||''; r.slot=slot;
-          if (r.won||!khGuildGrant(CH,q,r,r.rolls[r.win],false))saveGame();
-          if (G) socialLoot([r],q.boss);
-          sfx('dice'); draw();
+          settle(r,()=>{
+            if(G)socialLoot([r],q.boss);
+            sfx('dice');draw();
+          });
         }
       });
     } else if (r.won && !r.claim) {
@@ -320,6 +353,7 @@ function khRunLoot(done) {
     } else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
     panel(rollHtml(q),btn);
   }
-  draw();return q.rolls;
+  if(khLootUnsaved.has(q))commit(draw);else draw();
+  return q.rolls;
 }
 

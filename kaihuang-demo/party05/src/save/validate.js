@@ -103,6 +103,11 @@ function khCheckImport(save){
       need(obj(p)&&name(p.n)&&own(CLS,p.cls)&&['','need','greed','pass'].includes(p.choice),'掷点成员异常');
       need(int(p.v,0,100)&&list(p.dice)&&p.dice.every(n=>int(n,1,100)),'掷点记录异常');
     }
+    if(r.khGuildPending!==undefined){
+      const x=r.rolls[r.win];
+      need(!wing&&r.khGuildPending===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&
+        x&&!x.me&&x.choice!=='pass'&&int(x.guildId),'待补发的会员装备记录异常');
+    }
     if(r.mount)need(own(KH_MOUNTS,r.mount),'坐骑掉落异常');
     if(r.slot)need(SLOTS.includes(r.slot),'战利品栏位异常');
     if(!wing&&r.teamMount)roll(r.teamMount,true);

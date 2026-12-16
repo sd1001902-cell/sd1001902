@@ -127,7 +127,7 @@ async function kcPut(keys,list,save,sig,raw,keep){
   kcClean();
 }
 function kcCanPull(){
-  return !CH&&!G&&!KH_AUTO_BUSY&&!khWorking&&!KC.review&&!document.hidden&&
+  return !khDiskFailed&&!CH&&!G&&!KH_AUTO_BUSY&&!khWorking&&!KC.review&&!document.hidden&&
     (SCREEN==='home'||SCREEN==='title')&&!khLostFocus;
 }
 function kcApply(save,meta,automatic=false){
@@ -139,6 +139,7 @@ function kcApply(save,meta,automatic=false){
 }
 async function kcSyncRound(keep){
   kcValid();
+  if(khDiskFailed){kcMessage('本机尚未保存，重新保存后再同步','warn');return}
   let raw=khDiskRaw;
   if(!raw||!SAVE.chars.length){
     if(KC.meta)kcAlert('本机暂无角色，原云档已保留');

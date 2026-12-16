@@ -56,7 +56,7 @@ function onDown(e) {
 }
 function startJoy(id, p) { JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
-  if (!G) return; const r = PT.get(e.pointerId);
+  if (!live()) return; const r = PT.get(e.pointerId);
   if (r && r.role === 'tap' && !JOY.on) { const p = toLog(e); if (Math.hypot(p.x - r.x, p.y - r.y) > 14) { startJoy(e.pointerId, r); joyMove(p) } return }      // 按在怪身上、又拖开了：还是要走路
   if (!JOY.on || e.pointerId !== JOY.id) return; joyMove(toLog(e));
 }
@@ -69,6 +69,25 @@ function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
   if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
+}
+// 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
+function khReleaseControls(){
+  for(const k of Object.keys(KEYS))delete KEYS[k];
+  for(const id of PT.keys()){
+    try{if(CV?.hasPointerCapture?.(id))CV.releasePointerCapture(id)}catch{}
+  }
+  PT.clear();
+  JOY.on=false;JOY.id=-1;JOY.kx=JOY.ky=0;
+  HUD.down.fill(0);
+  if(!G)return;
+  const i=G.input,p=G.player;
+  if(i){
+    i.press.length=0;i.hold.fill(0);
+    i.mx=i.my=i.pot=i.cycle=i.target=0;i.ftarget=-1
+  }
+  if(p){
+    p.queue=p.chase=null;p.mx=p.my=0
+  }
 }
 function keyInput() { if (JOY.on || !G) return; const x = (KEYS.d || KEYS.arrowright ? 1 : 0) - (KEYS.a || KEYS.arrowleft ? 1 : 0), y = (KEYS.s || KEYS.arrowdown ? 1 : 0) - (KEYS.w || KEYS.arrowup ? 1 : 0), l = Math.hypot(x, y) || 1; G.input.mx = x / l; G.input.my = y / l }
 /* —— 战斗模式。开着的时候电脑替你出手；摇杆一动就归你，手一松又接回去。野外只在开开关的地方附近打，不会满地图跑 —— */
@@ -121,8 +140,8 @@ function khCycleMode(){
   if(G)khSetMode((khMode(G)+1)%(G.raid?2:3));
 }
 /* —— 场景 —— */
-function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; JOY.on = false; PT.clear(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
-function toTitle() { G = null; CH = null; buildTitle(); uiShow('title') }
+function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
+function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
 function enterCity() {
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
@@ -228,9 +247,14 @@ function slowTick() {
 }
 // 遮罩后的场景降低刷新率。菜单、装备预览、音乐和实际战斗仍用各自的时钟。
 let khPaintAt=-100,khPaintMode='',khCityNext=0;
+let khSuspended=false;
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)khSoundTick(dt);
+  requestAnimationFrame(frame);
+  if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
+  const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)khSoundTick(dt);
   if(SCREEN==='home'||SCREEN==='transfer')return;
+  // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
+  if(G&&PAUSED&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
   // 主城静止、行走、观景共用同一节拍。保留余量，兼容 60/90/120 Hz 屏幕。
   if(SCREEN==='city'){
     const span=1000/(FX.low?30:60);
@@ -258,12 +282,40 @@ function frame(now) {
   drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
+function khSuspendGame(){
+  khReleaseControls();
+  khPaintMode='';
+  if(khSuspended)return;
+  khSuspended=true;
+  if(khOtherSave())return;
+  if(KH_AUTO_BUSY){khWriteDisk();return}
+  if(CH)saveGame();
+  if(live())openMenu('set')
+}
+function khResumeGame(){
+  if(document.hidden||!khSuspended)return;
+  khSuspended=false;khPaintMode='';LAST=performance.now();ACC=0;
+  if(khOtherSave()||KH_AUTO_BUSY||!CH)return;
+  if(!G){
+    if(SCREEN==='city')enterCity();
+    return
+  }
+  if(SCREEN!=='menu'&&!live())return;
+  const r=idleCalc(CH,Date.now());
+  if(!r)return;
+  const back=SCREEN;
+  showIdle(r,()=>{
+    saveGame();syncHero();
+    if(back==='menu'){buildMenu();uiShow('menu')}
+    else{PAUSED=false;ACC=0;uiShow('')}
+  })
+}
 function boot() {
   CV = $('#cv'); CX = CV.getContext('2d'); loadGame();khAudioBoot(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = !!SAVE.set.low; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
-  CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', e => { if (JOY.on && e.pointerId === JOY.id) onUp(e) });
-  window.addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
+  CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };
@@ -278,12 +330,15 @@ function boot() {
     if(e.key!==SAVE_KEY&&e.key!==KH_GUARD_KEY)return;
     if(!document.hidden && e.newValue!==khDiskRaw)khOtherSave();
   });
-  document.addEventListener('visibilitychange', () => { if (khOtherSave())return; if(KH_AUTO_BUSY){if(document.hidden)khWriteDisk();return} if (document.hidden) { if(CH)saveGame(); if (live()) openMenu('set') } else if (CH) { if (!G) { if (SCREEN === 'city') enterCity() } else if (SCREEN==='menu' || live()) { const r = idleCalc(CH, Date.now()); if (r) { const back = SCREEN; showIdle(r, () => { saveGame(); syncHero(); if (back === 'menu') { buildMenu(); uiShow('menu') } else { PAUSED = false; ACC = 0; uiShow('') } }) } } } });
-  window.addEventListener('pagehide', () => {
-    // 页面转入后台时已保存同一帧，避免紧接的 pagehide 伪造额外进度。
-    if(document.hidden&&CH&&khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
-    if(KH_AUTO_BUSY)khWriteDisk();else if(CH)saveGame();
+  window.addEventListener('blur',khReleaseControls);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)khSuspendGame();else khResumeGame()});
+  window.addEventListener('pagehide',()=>{
+    // 部分浏览器只派发 pagehide。已经存过同一帧时不再推进修订号。
+    if(!khSuspended){khSuspendGame();return}
+    if(khDiskRaw&&JSON.stringify(SAVE)===khDiskRaw)return;
+    if(KH_AUTO_BUSY)khWriteDisk();else if(CH)saveGame()
   });
+  window.addEventListener('pageshow',khResumeGame);
   let rt = 0; const rz = () => { clearTimeout(rt); rt = setTimeout(() => { resize(); if (SCREEN === 'city') buildCity() }, 80) }; window.addEventListener('resize', rz); window.addEventListener('orientationchange', rz);
   document.addEventListener('contextmenu',e=>{if(e.target?.tagName!=='INPUT')e.preventDefault()}); document.addEventListener('pointerdown', () => sndInit(), { once: true });
   csInit();
