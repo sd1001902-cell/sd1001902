@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`d8e394b2`](https://github.com/sd1001902-cell/sd1001902/commit/d8e394b29b00395737940560b2b16560a2b34e41)。05 入口最近改动 [`d8e394b2`](https://github.com/sd1001902-cell/sd1001902/commit/d8e394b29b00395737940560b2b16560a2b34e41)，文件哈希 `a87783c115ab553c94e1ccbfc4820e89cd883b66`。
+最近游戏提交 2026-12-17 · [`91dc5eea`](https://github.com/sd1001902-cell/sd1001902/commit/91dc5eea08d159d392eefd94f9f9763ce75d0861)。05 入口最近改动 [`91dc5eea`](https://github.com/sd1001902-cell/sd1001902/commit/91dc5eea08d159d392eefd94f9f9763ce75d0861)，文件哈希 `770bfe26249e837f689298c55cfb41ec9f5faaa7`。
 
 05 源码共 167 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 52](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 19](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 7](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 17](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 角色按实穿部位试用收藏和八色染料，应用时写入可选 vanity。伙伴换装保留身份，相册按现有故交经历重绘。两城 20 分钟循环昼夜，观景手动切换，离开复原。
+本次设计记录 · 恢复前台时丢弃未执行的输入，保留读条。存盘失败可重试或导出本页进度，战利品写入成功后再继续，旧档无需迁移。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
