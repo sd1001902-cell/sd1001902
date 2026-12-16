@@ -382,6 +382,12 @@ function socCard(i) {
     b.onclick=()=>{sfx('click');e.classList.remove('on');khBondsOpen(p.i,'people')};
     e.querySelector('.fc').appendChild(b);
   }
+  if(!G&&p.f===CH.fac){
+    const life=document.createElement('button');
+    life.id='kh-personal-life';life.textContent='生平 ›';
+    life.onclick=()=>{sfx('click');e.classList.remove('on');khBondsOpen(p.i,'saga')};
+    e.querySelector('.fc').appendChild(life);
+  }
   paintIcons(e); paintEmbs(e); paintSocIcons(e); e.classList.add('on'); khGuildCard(e,p,lv); khInviteCard(e,p); socMention(e,p); khLifeCardWire(e,p);
 }
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
@@ -389,6 +395,8 @@ function socSaveQuiet() { if(typeof khWriteDisk==='function')return khWriteDisk(
 function socUiTick() {
   if(KH_AUTO_BUSY)return;
   if (typeof document !== 'undefined' && document.hidden) return; if (!CH) return;
+  // 跨日时先保留当前队伍占用，等回城再补日程，避免开团途中集中计算离线天数。
+  if(G&&SAVE.soc?.life&&SAVE.soc.d<socDayN(socNow())){khAutoOccupied(CH.guild,socNow());return}
   if (!SOCU.warm[CH.fac]) socEnsure(); socTick();
   if (SCREEN === 'soc' && $('#slog')) {socLogFill(false);socRefreshParty()}
   if(!G&&(SCREEN==='city'||SCREEN==='soc')){

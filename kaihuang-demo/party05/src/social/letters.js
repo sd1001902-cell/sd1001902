@@ -2,14 +2,22 @@
 const KH_MAIL_WAIT=30*60e3, KH_MAIL_DAY=86400e3;
 const KH_MAIL_KINDS=['hello','invite','raid','help','share','wish','return','apprentice','journey','chat'];
 const khLetterPact=m=>m.state==='later'||m.state==='go'||m.state==='ask';
-function khLetterSend(ch,p,x,kind='chat',dg='',t=socNow()){
+function khLetterSend(ch,p,x,kind='chat',dg='',t=socNow(),topic=''){
   if(!ch||!p||SAVE.soc?.P[p.i]!==p||ch.fac!==p.f||p.n===ch.name||typeof x!=='string'||!x.trim()||!KH_MAIL_KINDS.includes(kind))return false;
   const mail=khRel(ch,true).mail;
   if(kind!=='chat'&&mail.some(m=>m.i===p.i&&m.x===x&&Math.abs(t-m.t)<2*KH_MAIL_DAY))return false;
   const m={i:p.i,t,x:x.slice(0,200),kind,read:false};
   if(DG_LIST.includes(dg))m.dg=dg;
+  if(topic&&Object.hasOwn(KH_REUNION_THREADS,topic))m.topic=topic;
   // 约定最多一件。保留它直到赴约、改期或过期，普通来信淘汰最早一封。
-  if(mail.length>=24)mail.splice(khLetterPact(mail.at(-1))?mail.length-2:mail.length-1,1);
+  // 主动信的日限额和间隔由信箱计算。玩家连聊时不能挤掉仍参与计数的信。
+  if(mail.length>=24){
+    let i=mail.length-1;
+    while(i>=0&&(khLetterPact(mail[i])||mail[i].kind!=='chat'&&
+      (socDayN(mail[i].t)===socDayN(t)||t-mail[i].t<75*60000)))i--;
+    if(i<0)return false;
+    mail.splice(i,1);
+  }
   const j=mail.findIndex(a=>a.t<=t);
   mail.splice(j<0?mail.length:j,0,m);
   return m;
@@ -26,6 +34,7 @@ function khLettersValid(rel,W){
   return Array.isArray(rel.mail)&&rel.mail.length<=24&&rel.mail.every(m=>
     m&&Number.isInteger(m.i)&&m.i>=0&&W?.P?.[m.i]&&time(m.t)&&typeof m.read==='boolean'&&
     typeof m.x==='string'&&m.x.length<=200&&KH_MAIL_KINDS.includes(m.kind)&&
+    (m.topic===undefined||typeof m.topic==='string'&&Object.hasOwn(KH_REUNION_THREADS,m.topic))&&
     (m.dg===undefined||DG_LIST.includes(m.dg))&&(m.state===undefined||states.includes(m.state))&&
     [m.answer,m.reply].every(s=>s===undefined||typeof s==='string'&&s.length<=200)&&
     (m.until===undefined||time(m.until))&&(!khLetterPact(m)||m.dg&&m.until>=m.t)
@@ -87,14 +96,15 @@ function khLetterActions(m){
   const now=socNow(),p=SAVE.soc?.P[m.i];
   if(!p||p.f!==CH.fac||p.n===CH.name)return [];
   const btn=(key,label,primary=false)=>({key,label,primary});
+  const story=khReunionReply(m);
   if(khLetterPact(m)&&now>m.until)return [];
   if(m.dg&&(khLetterPact(m)||now-m.t<KH_MAIL_DAY)){
     const a=[btn('go','现在开组',true),btn('ask','帮我喊人')];
     if(khLetterPact(m))return [...a,btn('cancel','取消约定')];
-    const greet=m.kind==='return'?btn('reply','当然记得'):m.kind==='apprentice'?btn('reply','做得好'):null;
+    const greet=story?btn('reply',story.label):m.kind==='return'?btn('reply','当然记得'):m.kind==='apprentice'?btn('reply','做得好'):null;
     return [...a,btn('later','等我半小时'),greet||btn('decline','下次再约')];
   }
-  const options=[btn('reply',({share:'恭喜啊！',return:'当然记得',apprentice:'做得好'})[m.kind]||'打个招呼',true)];
+  const options=[btn('reply',story?.label||({share:'恭喜啊！',return:'当然记得',apprentice:'做得好'})[m.kind]||'打个招呼',true)];
   if(m.kind==='chat'&&dgOpen()&&now-m.t<KH_MAIL_DAY&&socOnline(SAVE.soc,p,now))
     options.push(btn('go','一起打本'),btn('ask','帮我喊人'));
   return options;
@@ -136,11 +146,13 @@ function khLetterAct(m,key,back){
       m.reply=kind==='暴躁'?'下回早点说，我好找别人。':'知道了，我先去忙，改天再约。';
       khRelChange(CH,p,[0,now<=m.until?-1:0,0],'cancel','临时取消了'+n+'之约。',now);
     }else{
-      m.answer=key==='decline'?'今天就不去了，下次再约。':
+      const story=khReunionReply(m,kind);
+      m.answer=key==='decline'?'今天就不去了，下次再约。':story?story.answer:
         ({share:'恭喜啊！',return:'当然记得。',apprentice:'做得好！'})[m.kind]||'嗨，今天还顺利吗？';
-      m.reply=!socOnline(W,p,now)?'':key==='decline'?'行，改天见。':
-        m.kind==='share'?'哈哈，谢啦！':m.kind==='return'?'那就好，见到老朋友真好。':
-        m.kind==='apprentice'?'嘿嘿，我接着练。':kind==='高冷'?'嗯，挺好。':
+      m.reply=!socOnline(W,p,now)?'':key==='decline'?'行，改天见。':story?story.x:
+        m.kind==='share'?'哈哈，谢啦！':m.kind==='return'?(kind==='高冷'?'嗯。回来看看你。':
+          kind==='指挥'?'你还记得就好。下回排队，咱们再一起想办法。':'那就好，见到老朋友真好。'):
+        m.kind==='apprentice'?(kind==='好胜'?'师父，下回我想带头试一次。':'嘿嘿，我接着练。'):kind==='高冷'?'嗯，挺好。':
         kind==='话痨'?'好着呢！正想找搭子，来频道里聊聊？':'挺好，有空了一起打本呀。';
       if(!khRel().mail.some(a=>a!==m&&a.i===p.i&&a.state==='reply'&&now-a.t<KH_MAIL_DAY))
         khRelChange(CH,p,[key==='reply'?1:0,0,0],'answer','',now);
@@ -214,8 +226,8 @@ function khLettersTick(W,now=socNow()){
   if(proactive.filter(m=>socDayN(m.t)===day).length>=2||
      proactive.some(m=>now-m.t<75*60000)||mail.some(khLetterPact))return dirty;
   const sent=p=>mail.some(m=>m.i===p.i&&socDayN(m.t)===day);
-  const post=(p,x,kind,dg='')=>{
-    if(!khLetterSend(CH,p,x,kind,dg,now))return dirty;
+  const post=(p,x,kind,dg='',topic='')=>{
+    if(!khLetterSend(CH,p,x,kind,dg,now,topic))return dirty;
     if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
     return true;
   };
@@ -242,6 +254,16 @@ function khLettersTick(W,now=socNow()){
     return post(p,text,'hello',khLetterTarget(p,now));
   }
   known.sort((a,b)=>b.score-a.score);
+  // 每天至多用一次原有发信机会分享近况。先看徒弟，再看少数在线熟人。
+  if(W.life&&!proactive.some(m=>m.topic&&socDayN(m.t)===day)){
+    const school=khRel()?.journey?.school||[];
+    const students=school.filter(s=>s.teach&&!s.done).map(s=>known.find(a=>a.p.i===s.i)).filter(Boolean);
+    for(const a of new Set([...students,...known.slice(0,5)])){
+      if(!a.r||a.r.retry)continue;
+      const story=khReunionStory(W,a.p,a.r,a.style,now);
+      if(story)return post(a.p,story.x,story.kind,story.dg,story.topic);
+    }
+  }
   const wish=proactive.some(m=>m.kind==='wish'&&now-m.t<2*KH_MAIL_DAY)?null:khLetterWish(now);
   for(const {p,old,style,r,mine} of known.slice(0,5)){
     const loss=r?.retry||(old?.last&&!old.last.win&&{boss:old.last.id,dg:old.dg});

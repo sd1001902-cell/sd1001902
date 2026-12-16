@@ -122,6 +122,8 @@ function socDays(W, today, until=today) {
     if(d>today-14)khLifeDay(W,d-1);
     // 上一日的作息尚未被覆盖。离线见闻仅补最近七天，保留更早的师门、等级和交情。
     if(d>today-7)khJourneyDay(W,d-1);
+    // 必须在覆盖昨日作息前结算，首次升级没有档案时不追溯。
+    if(W.life&&d>today-KH_SAGA_DAYS)khSagaAdvance(W,d-1,socT(d,0)-1,true);
     for (const p of W.P) {
       if (p.j > d) continue;
       if (p.a) { p.L = Math.min(socCap(), p.L + p.g); p.lo = d - 1 } p.ya = p.a; p.g = 0;
@@ -143,7 +145,7 @@ function socDays(W, today, until=today) {
 }
 /* 公告：今天的排进 W.ev 等时间到了再出；之前的直接写进频道（带当时的时间） */
 function socEv(W, d, today, e) { if (d === today) W.ev.push(e); else if (d === today - 1 && e.k !== 'kick') socSys(W, e) }
-function socSys(W, e) { if(e.k==='fk'&&socInMyGuilds(e.i))return; const p = W.P[e.i], g = p.u >= 0 ? '【' + SOC_GUILDS[p.f][p.u] + '】' : ''; socPush(W.log[p.f], { t: e.t, s: -2, x: e.k === 'cap' ? '恭喜 ' + g + p.n + ' 升到了 ' + e.lv + ' 级' : '恭喜 ' + g + p.n + ' 首次击败了 ' + socShort(MOB[e.b].n) }); if (e.t > socNow() - 90e3 && SOC.rnd() < .55) socFollow(W, p.f, 'w', e.k === 'cap' ? SOC_T.capR : SOC_T.fkR, { name: p.n, boss: socShort(MOB[e.b] ? MOB[e.b].n : '') }, 1 + Math.floor(SOC.rnd() * 2), p.i) }
+function socSys(W, e) { khSagaMilestone(W,e); if(e.k==='fk'&&socInMyGuilds(e.i))return; const p = W.P[e.i], g = p.u >= 0 ? '【' + SOC_GUILDS[p.f][p.u] + '】' : ''; socPush(W.log[p.f], { t: e.t, s: -2, x: e.k === 'cap' ? '恭喜 ' + g + p.n + ' 升到了 ' + e.lv + ' 级' : '恭喜 ' + g + p.n + ' 首次击败了 ' + socShort(MOB[e.b].n) }); if (e.t > socNow() - 90e3 && SOC.rnd() < .55) socFollow(W, p.f, 'w', e.k === 'cap' ? SOC_T.capR : SOC_T.fkR, { name: p.n, boss: socShort(MOB[e.b] ? MOB[e.b].n : '') }, 1 + Math.floor(SOC.rnd() * 2), p.i) }
 function socKickTalk(W, e) {
   const R = SOC.rnd, p = W.P[e.i], now = socNow(), on = socOnlineList(W, p.f, now).filter(q => q.i !== p.i && SOC_PERS[q.p].k !== 'lurk'); if (!on.length) return;
   const by = socPick(on, R), o = { name: p.n, cls: clsN(p.c, p.f), dg: socDgFor(Math.floor(p.L), R) || DG_LIST[0] }; socSay(W, p.f, by.i, socStyle(socFill(socPick(SOC_T.kickBy, R), by, W, o), by));
@@ -177,7 +179,7 @@ function socEq(p, lv) { const kit=khGuildKit(p,lv); if(kit)return {...kit.eq}; r
 function socIl(p, lv) { const eq = socEq(p, lv); if(p.kit)return khGuildIl(eq); const a = Object.values(eq).filter(id => ITEM[id]).map(id => ITEM[id].il); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : lv }
 function socGuildOf(p) {      // 他在哪个公会：玩家的公会 > 别的公会 > 没有
   for (const ch of SAVE.chars) if (ch.guild && ch.fac === p.f && ch.guild.mem.some(m => m.i === p.i)) return { me: ch === CH, n: ch.guild.n, ch };
-  return p.u >= 0 ? { me: false, n: SOC_GUILDS[p.f][p.u] } : null;
+  return p.u >= 0 ? { me: false, n: SOC_GUILDS[p.f][p.u] } : khKinBanner(SAVE.soc,p);
 }
 const socInMyGuilds = i => SAVE.chars.some(ch => ch.guild && ch.guild.mem.some(m => m.i === i));
 
@@ -542,7 +544,7 @@ function socTick(now) {
   if (W.d < d) socDays(W, d);
   if (CH.guild) { if (CH.guild.gd < d) guildDays(W, CH, d); const g = CH.guild; for (let i = g.ev.length - 1; i >= 0; i--) if (g.ev[i].t <= now) { const e = g.ev.splice(i, 1)[0]; if(e.k!=='left'||e.deliberate)guildDo(g, e, false) } const lv = guildLv(g); if (lv > (g.lvS || 1)) { g.lvS = lv; socGSay(g, -2, '公会升到了 ' + lv + ' 级' + (lv === 3 ? '，主城里挂起了公会旗' : lv === 2 || lv === 4 || lv === 6 ? '，会徽换了新边框' : '')); socFollow(W, f, 'g', ['公会升级了！', '哇 升级了', '冲冲冲', '旗子挂起来了', '👏'], {}, 2, -1) } }
   khLifeTick(W,now);
-  for (let i = W.ev.length - 1; i >= 0; i--) if (W.ev[i].t <= now) { const e = W.ev.splice(i, 1)[0]; if (e.k === 'kick') { if (now - e.t < 600e3) socKickTalk(W, e) } else if (now - e.t < 6 * 3600e3) socSys(W, e) }
+  for (let i = W.ev.length - 1; i >= 0; i--) if (W.ev[i].t <= now) { const e = W.ev.splice(i, 1)[0]; if (e.k === 'kick') { if (now - e.t < 600e3) socKickTalk(W, e) } else if (now - e.t < 6 * 3600e3) socSys(W, e); else khSagaMilestone(W,e) }
   if(SOC.q.length){
     const due=SOC.q.filter(m=>m.t<=now).sort((a,b)=>a.t-b.t);
     if(due.length)SOC.q=SOC.q.filter(m=>m.t>now);

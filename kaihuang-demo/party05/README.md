@@ -15,6 +15,7 @@
 | 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |
 | 套装、掉落、分装、坐骑 | [gear](src/gear/)、[坐骑](src/player/mounts.js)、[骑乘画面](src/art/mounts.js) |
 | 公会、离线出团、组队和聊天 | [guild](src/guild/)、[social](src/social/) |
+| 山海见闻和人物生平 | [人生目标](src/social/aspirations.js)、[关系和公会](src/social/kin.js)、[记录和校验](src/social/saga.js)、[来信](src/social/reunions.js)、[街景](src/render/street-life.js)、[见闻界面](src/ui/chronicle.js) |
 | 故交录 | [性格与记忆](src/social/bonds.js)、[战斗与校验](src/social/events.js)、[私信与约队](src/social/letters.js)、[师徒与重逢](src/social/journey.js)、[公会议事](src/guild/affairs.js)、[界面](src/ui/bonds.js)、[样式](src/styles/bonds.css) |
 | Supabase 云存档 | [上传、取回和并发保护](src/save/cloud.js)、[配对与冲突界面](src/ui/cloud.js)、[样式](src/styles/cloud.css)、[离线回归](tests/cloud-test.cjs) |
 | 本机存档、导入、换机 | [本机读写](src/save/local.js)、[校验](src/save/validate.js)、[备份与安装](src/save/backup.js)、[加密与中转](src/save/transfer.js)、[换机页面](src/ui/home-transfer.js) |
@@ -32,6 +33,13 @@
 ## 预览装备与招式
 
 角色页点「套装」→「外观预览」。切换职业、T1 至 T3 和初装、2、4、6 件，点下方技能名演示。可在未获得装备时比较造型，不改当前穿戴和背包。件数与徽纹在 [insignia.js](src/art/fusion/insignia.js)，招式时序在 [skill-pose.js](src/render/skill-pose.js)，动作在 [motion.js](src/art/fusion/motion.js) 和各甲种的绘制文件。
+
+## 体验山海见闻
+
+- 主城左上角点「山海见闻」，可切换世界、故交、公会、寻人。选中人物查看生平、人脉和往事。点街上的人也可以从资料卡进入生平。
+- 同一个人会在不同时间去集合石候队、逛摊或到城门碰头。带稀有坐骑在城门附近稍停，有机会引来路人打招呼。人数随时段、在线情况和画质调整。
+- 遇到「有事待议」，可以调解纠纷、安排副手带新。选择「带新分团」且七天内确有合练，期满后可再选独立、结盟或留队。不自动移除公会成员。
+- 旧档首次进入保留原世界和已有故交，新的经历从这次开始记录。之后离线重进按作息补最近 14 天的人生事件。无需新建角色。
 
 ## 体验故交录
 
@@ -65,6 +73,9 @@ node tests/build-test.cjs
 node tests/save-test.cjs index.html
 node tests/cloud-test.cjs index.html
 node tests/bonds-test.cjs index.html
+node tests/saga-test.cjs index.html
+node tests/kin-test.cjs index.html
+node tests/reunions-test.cjs index.html
 node tests/controls-test.cjs index.html
 node tests/touch-test.cjs index.html
 node tests/skills-test.cjs index.html

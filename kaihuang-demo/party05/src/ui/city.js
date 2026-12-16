@@ -166,6 +166,7 @@ function cityRides(){
 }
 function cityLay() {
   const sc = $('#s-city'); if (!sc || !CH) return; cityCss(); cityRides();
+  khGazetteCity(sc);
   const V = cityView(), W = V.w, H = V.h, z = V.z, fac = CH.fac, lay = CITY_LAY === 'b' ? 'b' : 'a';
   sc.classList.add('lay'); sc.classList.toggle('lay-a', lay === 'a'); sc.classList.toggle('lay-b', lay === 'b');
   sc.style.width = W + 'px'; sc.style.height = H + 'px'; sc.style.transform = z < 1 ? 'scale(' + z + ')' : '';

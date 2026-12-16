@@ -72,6 +72,7 @@ function khRelBattle(g,boss,win,first=false,left=null){
       khRelChange(CH,p,gain?dx:[0,0,0],'wipe',x,t);
     }
     khJourneyFight(CH,p,g.dgId,boss,win,t);
+    khSagaResult(SAVE.soc,p,t,win?'win':'loss',boss);
   }
 }
 function khRelTick(W,now){
@@ -80,10 +81,15 @@ function khRelTick(W,now){
   if(last&&now>=last&&now-last<30000)return;
   KH_REL_CLOCK.set(CH,now);
   // 仅主城低频推进。动作只在一轮结束后合并保存，同一账号的其他角色不产生代答。
+  const saga=khSagaTick(W,now);
   const journey=khJourneyTick(W,now);
   const affairs=khAffTick(W,now);
   const letters=khLettersTick(W,now);
-  if(journey||affairs||letters){
+  if(SCREEN==='city'&&typeof document?.querySelector==='function'){
+    const sc=$('#s-city');
+    if(sc?.querySelector('#khGazette'))khGazetteCity(sc);
+  }
+  if(saga||journey||affairs||letters){
     if(!khWriteDisk()&&!khLostFocus)toast('故交记录暂未写入，请检查本机空间');
   }
 }

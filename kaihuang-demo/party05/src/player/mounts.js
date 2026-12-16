@@ -95,7 +95,10 @@ function khAwardWing(ch,r,choice,random=MRND){
       contestants:r.rolls.filter(x=>!x.me&&x.choice===choice).length,partySize:r.rolls.length});
   }else if(w&&typeof khGuildPerson==='function'){
     const p=khGuildPerson(w.soc,w.n,w.cls);
-    if(p)p.wing=1;
+    if(p&&!p.wing){
+      p.wing=1;
+      khSagaEvent(SAVE.soc,p,socNow(),'ride',p.n+' 在永夜王庭的全团掷点中赢得了烬翼幼龙。');
+    }
   }
   return true;
 }

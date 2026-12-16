@@ -153,13 +153,14 @@ const khCityArt = (() => {
 
 /* 两座主城共享一套世界坐标。大门连接长桥和台阶，街上有商人、竞技场和集合石。
    不写角色存档。点击路径或按住拖动、WASD 都会移动，镜头、行人及交互点统一投影。 */
+/* @include render/street-life.js */
 const khPlaza = (() => {
   let state=null, anchor=null, panel=null, suppress=0;
   const places=['gate','shop','dg','arena','bg'], names=['出城','商人','副本','竞技场','战场'];
   const street=(fac)=>fac==='star'?{x:1282,base:545,gate:457}:{x:1371,base:575,gate:471};
   function initial(ch) {
     const east=ch.fac==='star', lane=street(ch.fac), me={x:920,y:671,dir:1,mv:0,step:0};
-    const S={owner:ch,fac:ch.fac,lane,me,cx:me.x,cy:me.y,route:[],aim:null,near:null,stick:null,npcs:[],marks:[],people:[],sync:-1,nextTalk:NOW+7,welcome:ch.lv===1?NOW+4:0};
+    const S={owner:ch,fac:ch.fac,lane,me,cx:me.x,cy:me.y,route:[],aim:null,near:null,stick:null,npcs:[],marks:[],people:[],sync:-1,nextTalk:NOW+3,welcome:ch.lv===1?NOW+4:0};
     const xy=[[lane.x,lane.gate],[east?377:427,east?571:610],[east?1527:1592,lane.base+4],[east?636:677,lane.base+5],[east?1068:1112,lane.base+8]];
     const roles=[null,'shop',null,'cap','cap'];
     for(let i=0;i<5;i++){
@@ -266,7 +267,7 @@ const khPlaza = (() => {
     plan(S,wx,Math.max(wy,L.base+15));
   }
   function bind(sc,hero){
-    const S=current(hero);S.stick=null;S.me.stamps=null;S.aim=null;S.route.length=0;
+    const S=current(hero);S.resync=true;S.stick=null;S.me.stamps=null;S.aim=null;S.route.length=0;
     if(!sc.dataset.khWalk){
       sc.dataset.khWalk='1';
       const btn=(id,caption)=>{const el=document.createElement('button');el.id=id;el.textContent=caption;sc.appendChild(el);return el};
@@ -295,7 +296,24 @@ const khPlaza = (() => {
         if(d.move)return;
         const [x,y]=xy(e),z=CITY_L.z;
         const hit=SOCU.folkHit.find(f=>x*z>=f.x0&&x*z<=f.x1&&y*z>=f.y0&&y*z<=f.y1);
-        if(hit&&!state.marks.some(m=>Math.abs(x-m.x)<m.w&&y>m.top&&y<m.bottom)){sfx('click');socCard(hit.i);return}
+        if(hit&&!state.marks.some(m=>Math.abs(x-m.x)<m.w&&y>m.top&&y<m.bottom)){
+          sfx('click');socCard(hit.i);
+          // 触屏在抬手后还会给刚出现的资料卡补发一次 click。下一次按下即可正常操作。
+          const card=$('#soc-card');
+          if(card&&e.pointerType==='touch'){
+            const clear=()=>{
+              card.removeEventListener('click',echo,true);
+              card.removeEventListener('pointerdown',clear,true)
+            };
+            const echo=ev=>{
+              clear();
+              if(performance.now()<suppress&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<10)ev.stopImmediatePropagation()
+            };
+            card.addEventListener('pointerdown',clear,true);
+            card.addEventListener('click',echo,true);
+          }
+          return
+        }
         target(state,x,y)
       };
       for(const n of ['pointerup','pointercancel','lostpointercapture'])sc.addEventListener(n,end);
@@ -314,55 +332,14 @@ const khPlaza = (() => {
     }
     sc.classList.toggle('expanded',false);panel.textContent='城内';updateAction(S);
   }
-  function crowd(S,t,dt){
-    const world=SAVE.soc;if(!world||!world.P)return;
-    if(t>=S.sync){
-      S.sync=t+4;
-      const when=socNow(),all=socOnlineList(world,S.fac,when);
-      S.people=S.people.filter(p=>world.P[p.i]&&socOnline(world,world.P[p.i],when));
-      const count=FX.low?1:3;S.people.length=Math.min(count,S.people.length);
-      const spawn=[[1230,657],[552,665],[S.lane.x+19,S.lane.base+12],[1029,621]];
-      for(const member of all) {
-        if(S.people.length>=count)break;
-        if(S.people.some(p=>p.i===member.i))continue;
-        const slot=spawn.find(([x,y])=>!S.people.some(a=>Math.abs(a.x-x)<60&&Math.abs(a.y-y)<35));
-        if(!slot)break;
-        const [x,y]=slot;
-        S.people.push({role:'folk',i:member.i,x,y,speed:69+member.i%25,lv:socLv(world,member,when),stop:t+(member.i%22)*.19,dir:x>S.lane.x?-1:1,mv:0,step:0,seed:mkRng(76787+member.i*8363)});
-      }
-    }
-    if(t>S.nextTalk&&S.people.length&&!FX.low){
-      S.nextTalk=t+10+(Math.floor(t)%7);
-      const m=S.people[Math.floor(t)%S.people.length], p=world.P[m.i];
-      if(p)m.say={text:socFill(SOC_CITY_SAY[Math.floor(t*.75)%SOC_CITY_SAY.length],p,world),until:t+3}
-    }
-    for(const m of S.people){
-      if(!m.goal&&m.stop<t){
-        let dest=null;
-        for(let j=0;j<8&&!dest;j++) {
-          const lane=S.lane;
-          const q=m.y<lane.base?{x:lane.x+40,y:lane.base+22}:
-            Math.abs(m.x-lane.x)<100&&m.seed()<.3?{x:lane.x+4,y:lane.gate+32}:
-            {x:368+1070*m.seed(),y:lane.base+26+(685-lane.base)*m.seed()};
-          if(![...S.npcs,...S.people,S.me].some(a=>a!==m&&Math.abs(a.x-q.x)<90&&Math.abs(a.y-q.y)<52))dest=q;
-        }
-        m.goal=dest;m.stop=t+4+m.seed()*7;
-      }
-      if(!m.goal){m.mv=Math.max(m.mv-dt*7,0);continue}
-      const x=m.goal.x-m.x,y=m.goal.y-m.y,d=Math.hypot(x,y*2.3),v=m.speed*dt;
-      if(v>=d){m.goal=null;m.stop=t+4+4*m.seed();continue}
-      m.x+=v*x/d; m.y+=v*y/d;
-      if(Math.abs(x)>2)m.dir=x>0?1:-1;
-      m.mv=Math.min(1,m.mv+dt*7);m.step+=v*.066;
-    }
-  }
   function floor(c,x,y,w,h,fill){
     c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,0,0,TAU);c.fill()
   }
   function draw(c,S,r,t,V){
     const {w:W,h:H,z}=V, P=S.me,L=S.lane, east=S.fac==='star',time=SCREEN==='city',
       dt=time?Math.min(.09,FDT||.016):0, id=khRideOf(CH), k=r.k;
-    if(time)crowd(S,t,dt);
+    if(time)khStreet.step(S,t,dt,id);
+    S.budget=2;
     S.marks=[];S.frame=r;
     const [x0,y0]=project(r,P);
     const yP=hScale(P,r),pS=clamp(yP*(id?.88:1.13),id?.47:.6,id?1.35:1.72);
@@ -390,19 +367,8 @@ const khPlaza = (() => {
         continue;
       }
       if(a.role==='folk'){
-        const info=SAVE.soc.P[a.i]; if(!info)continue;
-        const s=clamp(hScale(a,r)*.79,.22,1.24);
-        const tile=socFolkSpr(info,a.lv,1.32), sc=s/1.32;
-        const frame=a.mv>.5?1+(Math.floor(a.step*8/TAU)%8):0, img=tile.frames[frame]||socFolkBake(tile,frame);
-        floor(c,X,Y+1,16*s,4*s,'#110d2180');
-        c.save();c.translate(X,Y);c.scale(a.dir,1);c.drawImage(img,-tile.bx*sc,-tile.by*sc,tile.w*sc,tile.h*sc);c.restore();
-        const ny=Y-tile.hh*sc-5;
-        SOCU.folkHit.push({x0:(X-16*s)*z,x1:(X+16*s)*z,y0:(ny-6)*z,y1:(Y+4)*z,i:a.i});
-        if(s>.6 && !FX.low && !S.route.length && !S.stick && (a.say?.until>t || CH.guild?.mem?.some(m=>m.i===a.i))){
-          const mine=CH.guild?.mem?.some(m=>m.i===a.i), guild=socGuildOf(info);
-          tags.push({X,Y,ny,n:info.n,mine,g:mine&&guild?'〈'+guild.n+'〉':'',say:a.say})
-        }
-        continue;
+        khStreet.folk(c,S,a,X,Y,clamp(hScale(a,r)*.79,.22,1.24),t,z,tags,bodies);
+        continue
       }
       let size=clamp(hScale(a,r)*.87,.62,1.18), head=Y;
       if(a.look){
@@ -414,25 +380,17 @@ const khPlaza = (() => {
       if(a.id==='gate')head=r.y+(east?287:269)*k;
       const near=S.near===a, gold=near||a.id==='dg'||a.id==='gate',ny=head-8-2*Math.cos(t*2+a.idx);
       S.marks.push({n:a,x:X,top:ny-18,bottom:Y+10,w:Math.max(27,k*(a.look?56:89))});
-      if(a.id==='gate'||a.id==='dg'){bodies.push([X-32,ny-16,X+32,Y+6]);continue}
+      if(a.id==='gate'||a.id==='dg'){bodies.push([X-32,ny-16,X+32,ny+15]);continue}
       if(!near&&a.id!=='shop'&&Math.abs(X-x0)>100)continue;
       if(X<30+SAFE.l/z||X>W-30-SAFE.r/z||ny<49||ny>H-51)continue;
       const label=a.title,clr=near?'#ffec95':gold?'#fff2c9':'#b9f4a3';
       c.save();c.font='600 12px '+FONT;c.textAlign='center';c.fillStyle=clr;c.lineWidth=3.7;c.strokeStyle='#120e1c';c.lineJoin='round';
       c.strokeText(label,X,ny);c.fillText(label,X,ny);
-      c.restore();bodies.push([X-32,ny-16,X+32,Y+6]);
+      c.restore();bodies.push([X-22,ny-16,X+22,Y+6]);
     }
     SOCU.folkHit.reverse();
     bodies.push([x0-(id?53:27)*pS,y0-(id?94:72)*pS,x0+(id?53:27)*pS,y0]);
-    for(const q of tags.reverse()){
-      const {X,Y,ny,n,mine,g,say}=q;
-      const line=say&&say.until>t?say.text:n, f=line===n && g?1:0;
-      const w=5.6*Math.max(line.length,f?g.length:0)+6;
-      if(ny<60||ny>H-91||Math.abs(X-x0)<65 || X<w+SAFE.l/z||X>W-w-SAFE.r/z||bodies.some(([l,top,r,b])=>X+w>l&&X-w<r&&ny+4+f*12>top&&ny-14<b))continue;
-      bodies.push([X-w,ny-16,X+w,ny+5+f*12]);
-      txt(c,line,X,ny,'600 10px '+FONT,line!==n?'#ffde8f':mine?'#a9f4a2':'#fff5dd','center',2.6);
-      if(f)txt(c,g,X,ny+11,'9px '+FONT,'#b5ec9e','center',2.5)
-    }
+    if(tags.length)khStreet.labels(c,tags,bodies,W,H,z);
     const d=S.stick;
     if(d?.move){
       const mag=Math.hypot(d.u,d.v),sc=34/Math.max(mag,34);

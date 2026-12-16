@@ -74,6 +74,7 @@ function khAutoReport(g,r){
   a.reports=[r,...a.reports.filter(x=>socDayN(x.t)!==d)].slice(0,14);
   const ids=r.team.map(u=>u.i),prefix=r.fights.length?DUNGEON[r.dg].n+' · ':'未成团 · ';
   khLifeLog(g,prefix+r.why,ids,r.t);
+  khSagaExpedition(SAVE.soc,r);
 }
 function khAutoRun(W,g,t,q,manual=false){
   const a=khAutoState(g),d=socDayN(t),{team,lead,dg}=q;
@@ -247,7 +248,9 @@ function khAutoAction(kind,key,value){
   if(q?.why){toast(q.why);return false}
   if(kind==='read'&&!(a.reports[0]?.t>a.read))return true;
   const oldRel=CH.khRel,prev={...g},orig=g.mem.map(m=>W.P[m.i]).filter(Boolean).map(p=>[p,p.kit,p.autoLoot]);
+  const undoSaga=kind==='run'||kind==='award'?khSagaUndo(W,orig.map(a=>a[0])):null;
   const rollback=()=>{
+    undoSaga?.();
     for(const k of Object.keys(g))if(!(k in prev))delete g[k];
     Object.assign(g,prev);
     if(oldRel)CH.khRel=oldRel;else delete CH.khRel;
@@ -273,6 +276,7 @@ function khAutoAction(kind,key,value){
           const j=f.loot.findIndex(v=>v.key===key);
           if(j!==-1)f.loot[j]=row;
         }
+        if(row.i!=null)khSagaGear(W,W.P[row.i],now,row.id);
         msg=row.i==null?'分配已结束':W.P[row.i].n+' 已换上'+ITEM[row.id].n;
       }
     }else if(kind==='set'){
@@ -314,12 +318,12 @@ let KH_AUTO_BUSY=false;
 function khAutoCatch(resume){
   if(KH_AUTO_BUSY)return true;
   const W=SAVE.soc,today=socDayN(socNow());
-  if(!CH||!W||today-W.d<2||!SAVE.chars.some(c=>c.guild?.mem.length)||typeof window?.requestAnimationFrame!=='function')return false;
+  if(!CH||!W||today-W.d<2||typeof window?.requestAnimationFrame!=='function')return false;
   const owner=CH;
   KH_AUTO_BUSY=true;
   const panel=document.createElement('div');
   panel.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#100e0be8;color:#efdaaf;font:600 17px var(--serif);z-index:9990';
-  panel.textContent='整理公会日报…';$('#app').appendChild(panel);
+  panel.textContent='整理山海见闻…';$('#app').appendChild(panel);
   const finish=()=>{KH_AUTO_BUSY=false;panel.remove()};
   function step(){
     if(owner!==CH||SAVE.soc!==W||khOtherSave()){finish();return}
@@ -327,10 +331,10 @@ function khAutoCatch(resume){
       const start=performance.now();
       do{socDays(W,today,Math.min(W.d+1,today))}while(W.d<today&&performance.now()-start<7);
       if(W.d<today){
-        panel.textContent='整理公会日报　还剩 '+(today-W.d)+' 天';
+        panel.textContent='整理山海见闻　还剩 '+(today-W.d)+' 天';
         requestAnimationFrame(step);return;
       }
-    }catch(e){finish();console.error(e);toast('公会日报未能结算，请重新进入。');return}
+    }catch(e){finish();console.error(e);toast('见闻和公会日报未能结算，请重新进入。');return}
     finish();resume();
   }
   requestAnimationFrame(step);return true;

@@ -134,6 +134,7 @@ function khCheckImport(save){
       if(p.autoLoot!==undefined)week(p.autoLoot?.week);
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
     }
+    need(khSagaValid(W),'山海见闻或人物经历异常');
     need(obj(W.log)&&list(W.ev),'社交记录异常');
     chat(W.log.seal);chat(W.log.star);
     for(const e of W.ev)need(obj(e)&&member(e.i)&&time(e.t)&&(['kick','cap'].includes(e.k)||e.k==='fk'&&boss(e.b)),'世界事件异常');
@@ -182,6 +183,7 @@ function khCheckImport(save){
     need(obj(ch)&&str(ch.id)&&/^[a-zA-Z0-9_-]+$/.test(ch.id)&&!reserved(ch.id)&&!ids.has(ch.id),'角色编号异常');ids.add(ch.id);
     need(name(ch.name)&&role(ch.fac,ch.race,ch.cls),'角色名称、阵营或职业异常');
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
+    if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
     equipment(ch.eq,ch.cls,ch.lv);
     need(list(ch.bag,BAG_MAX)&&ch.bag.every(item),'背包物品异常');
     skills(ch);

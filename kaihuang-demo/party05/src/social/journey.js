@@ -213,6 +213,7 @@ function khJourneyObserve(ch,W,d,t) {
     delete r.awayDay;
     r.homeDay=d;dirty=true;
     const x=p.n+' 久别归来，熟悉的名字又亮了起来。';
+    khSagaEvent(W,p,start,'return',x);
     if(notices++<2)khRelNews(ch,p,x,start);
     if(start>=r.last)khRelChange(ch,p,[0,0,0],'home',x,start);
   }

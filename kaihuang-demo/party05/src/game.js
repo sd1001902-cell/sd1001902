@@ -111,11 +111,16 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include guild/schedule.js */
 /* @include guild/reports.js */
 /* @include social/bonds.js */
+/* @include social/aspirations.js */
+/* @include social/kin.js */
+/* @include social/saga.js */
 /* @include social/events.js */
+/* @include social/reunions.js */
 /* @include social/letters.js */
 /* @include social/journey.js */
 /* @include guild/affairs.js */
 /* @include ui/bonds.js */
+/* @include ui/chronicle.js */
 /* @include ui/album.js */
 /* @include core/main.js */
 /* @include render/marsh.js */

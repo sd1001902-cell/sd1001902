@@ -128,10 +128,11 @@ function khLifeTick(W,now){
 }
 function khLifeWeight(p,others,raid){
   const g=CH?.guild,m=khLifeMember(g,p);
-  if(!m)return khRelAffinity(p);
+  const ties=khKinAffinity(SAVE.soc,p,others);
+  if(!m)return khRelAffinity(p)+ties;
   const k=khLifeTrait(p);
   const style=(k==='help'&&!raid||k==='vet'&&raid) ? .34 : k==='new'&&others.some(x=>khLifeTrait(x)==='help') ? .24 : 0;
-  return (khLifeTrust(m)-60)*.012+style+khBondBonus(g,p,others)+khRelAffinity(p);
+  return (khLifeTrust(m)-60)*.012+style+khBondBonus(g,p,others)+khRelAffinity(p)+ties;
 }
 function khLifeReply({target:p,x,chn,W}){
   if(!p)return false;

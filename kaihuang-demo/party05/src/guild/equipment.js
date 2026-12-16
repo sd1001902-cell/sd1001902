@@ -130,8 +130,10 @@ function khGuildGrant(ch,q,r,x,gift){
   r.guildAward={i:p.i,n:p.n,slot,old,gift:!!gift};
   if(gift)r.claim='guild';
   const undoLife=khLifeGrant(ch,p,ITEM[r.id],gift,info.gain);
+  const undoSaga=khSagaUndo(SAVE.soc,[p]);
+  khSagaGear(SAVE.soc,p,record.t,r.id);
   if(!saveGame()){
-    undoLife();p.kit=before;delete r.guildAward;if(gift)delete r.claim;
+    undoSaga();undoLife();p.kit=before;delete r.guildAward;if(gift)delete r.claim;
     toast('存档失败，未分配装备');return false;
   }
   if(G?.kind==='dungeon'){

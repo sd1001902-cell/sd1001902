@@ -157,11 +157,12 @@ function khRelGreet(p){
   if(passed&&passed.x.includes('【'))options.push('还记得你让我的那件'+passed.x.slice(passed.x.indexOf('【'),passed.x.indexOf('】')+1)+'，多谢啦！');
   if(story&&rank>=3)options.push('一起拿下'+story.x.split(' · ').pop().replace(/。$/,'')+'那回我还记得。下次再约。');
   if(rank===6)options.push('从一次次灭团到一起过关，你喊一声，我就来。');
-  const reply=options[(prior?.greetings||0)%options.length];
+  const storyNow=khReunionStory(W,p,prior,style,now,true);
+  const reply=storyNow?.x||options[(prior?.greetings||0)%options.length];
   return khRelTxn(()=>{
     const r=khRelPerson(CH,p,true),gain=r.talkDay!==socDayN(now);
     r.greetings=(r.greetings||0)+1;r.greetAt=now;r.talkDay=socDayN(now);
     khRelChange(CH,p,[gain?3:0,0,0],'talk',gain?'你捎去问候，对方回了信。':'',now);
-    return !!khLetterSend(CH,p,reply,'chat','',now);
+    return !!khLetterSend(CH,p,reply,'chat','',now,storyNow?.topic);
   });
 }

@@ -106,6 +106,7 @@ function khTrainDay(W,p,d,lv,g,now){
   if(changes.length)report.push('换上了'+changes.map(a=>ITEM[a.id].n).join('、'));
   const result=report.length?(friends.length?'。'+p.n:'，')+report.join('，'):'';
   p.train={d,t,lv,dg,gear,days:(p.train?.days||0)+1,runs:(p.train?.runs||0)+(dg?1:0)};
+  if(changes.length)khSagaGear(W,p,t,changes[0].id);
   const action=dg?'刷了'+place:'在'+place+'练级';
   khLifeLog(g,names+action+result+'。',[p.i,...friends.map(q=>q.i)],t);
   return true;

@@ -76,8 +76,25 @@ function khBondsOpen(i=null, tab='', back=null) {
     book.style.display='none';
     khAlbumPage(el,ch,W,p,close);
   }
+  // 同一层界面内翻书，保留来信、人物和相册原来的位置。
+  function journal(p,direct=false){
+    const book=el.firstElementChild;
+    if(book)book.style.display='none';
+    const close=(replacing=false)=>{
+      el.querySelector('.kj-book')?.remove();
+      delete el.khSaga;
+      if(book)book.style.display='';
+      if(direct&&!replacing)exit();
+    };
+    el.khSaga=khChroniclePage(el,ch,W,p,close);
+    uiShow('bonds');
+  }
   function jump(id,tab){
     el.khCloseAlbum?.();
+    // 见闻内点开资料卡再看生平，返回时仍是原先选中的那页。
+    if(tab==='saga'&&el.khSaga&&actor(id)){el.khSaga.open(actor(id));return}
+    el.khSaga?.close(true);
+    if(tab==='saga'){journal(actor(id),!view);return}
     if(tab==='album'){if(!view)jump(id,'people');album(actor(id));return}
     view=tab;selected='';
     if(view==='people'&&actor(id))selected=String(id);
@@ -101,6 +118,7 @@ function khBondsOpen(i=null, tab='', back=null) {
     const title='<header><strong>故交录</strong>'+tabs.map(([k,label,icon])=>
       '<button class="tab'+(k===view?' on':'')+'" aria-pressed="'+(k===view)+'" data-kb="'+run(()=>jump(null,k))+'">'+glyph(icon,18)+label+
       (k==='mail'&&unread?'<em>'+unread+'</em>':'')+'</button>').join('')+
+      '<button class="tab" data-kb-saga data-kb="'+run(()=>journal(null))+'">山海见闻</button>'+
       '<button class="tab" data-kb-album data-kb="'+run(()=>album(null))+'">相册</button>'+
       '<button class="kb-back" data-kb="'+run(exit)+'">返回</button></header>';
     const list=items.slice(page*pageSize,page*pageSize+pageSize).map(row).join('');
@@ -152,7 +170,7 @@ function khBondsOpen(i=null, tab='', back=null) {
         html+='<div class="kb-stats">'+stats.map(([k,v])=>'<span>'+k+'<b>'+esc(v??0)+'</b></span>').join('')+'</div>';
       }
       html+='<h3>共同经历<button class="kb-link ka-link" data-kb-album="'+p.i+'" data-kb="'+run(()=>album(p))+'">双人相册 ›</button></h3>'+(r?.mem?.length?'<ol>'+r.mem.map(e=>'<li><time>'+clock(e.t)+'</time><span>'+esc(e.x)+'</span></li>').join('')+'</ol>':note('还没有共同经历。打个招呼，或下次一起进本吧。'));
-      links=button('查看资料',()=>socCard(p.i));
+      links=button('人生档案',()=>journal(p))+button('查看资料',()=>socCard(p.i));
       if((khRel(ch)?.mail||[]).some(m=>m.i===p.i))links+=button('看信',()=>jump(p.i,'mail'));
       links+=buttons(j?.actions,(key,done)=>khJourneyAct(p,key,done));
       if(p.f===ch.fac)links+=button('打招呼',()=>{
@@ -202,6 +220,7 @@ if(typeof window!=='undefined')window.addEventListener('keydown',e=>{
   const card=$('#soc-card.on');
   if($('#kh-invite'))$('#kh-invite').remove();
   else if(card)card.classList.remove('on');
+  else if($('#s-bonds')?.khSaga)$('#s-bonds').khSaga.back();
   else if($('#s-bonds')?.khCloseAlbum)$('#s-bonds').khCloseAlbum();
   else $('#s-bonds')?.khExit();
 },true);
