@@ -5,7 +5,7 @@
 ## 开发基线
 
 <!-- kh:auto -->
-05 版入口 [`4d0638d4`](https://github.com/sd1001902-cell/sd1001902/commit/4d0638d4e2ec9b8ece9db150628a46a646c76d34)，支持本地存档、文件备份和换机码。
+最近游戏提交 2026-12-16 · [`4d0638d4`](https://github.com/sd1001902-cell/sd1001902/commit/4d0638d4e2ec9b8ece9db150628a46a646c76d34)。05 入口最近改动 [`4d0638d4`](https://github.com/sd1001902-cell/sd1001902/commit/4d0638d4e2ec9b8ece9db150628a46a646c76d34)。检测到换机码逻辑，传递单次快照。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [主程序](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
