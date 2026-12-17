@@ -388,6 +388,7 @@
   }
 
   function item(g, it) {
+    if(it.heroic)it=ITEM[it.baseId];
     const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     const A = ITEM_ART[it.id];
     if(refine&&showRelic4(it)){c.restore();c=o;return}

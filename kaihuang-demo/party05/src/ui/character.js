@@ -224,12 +224,13 @@ function buildMenu() {
       '<div id="idet"><div class="tx">' + (S ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + S.n + '</b>　<span class="dim">' + NPC[CH.fac].find(n => n.id === S.npc).n + '</span><br>' + (CH.fac === 'seal' ? S.s : S.t) + rewardHtml(S) : '<span class="dim">已完成 ' + dn + ' / ' + QUEST.length + ' 个任务</span>') + '</div></div>';
   } else {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
+      '<button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
       '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
-  for (const b of B.querySelectorAll('[data-goset]')) b.onclick = () => { sfx('click'); khSetsPage(() => { buildMenu(); uiShow('menu') }, +b.dataset.goset, CH.cls, b.dataset.slotname) };
+  for (const b of B.querySelectorAll('[data-goset]')) b.onclick = () => { sfx('click'); khSetsPage(() => { buildMenu(); uiShow('menu') }, +b.dataset.goset, CH.cls, b.dataset.slotname, !!ITEM[CH.eq[b.dataset.slotname]]?.heroic) };
   if (MENU_TAB === 'char' || MENU_TAB === 'bag') khFitBind(B);
   for (const b of B.querySelectorAll('.skb')) b.onclick = () => { sfx('click'); SK_SEL = +b.dataset.i; buildMenu() };
   for (const b of B.querySelectorAll('[data-swap]')) b.onclick = () => { const sp = knownSkills(CH).filter(x => CH.bar.indexOf(x) < 0), id = CH.bar.concat(sp)[SK_SEL]; if (!id) return; barSwap(CH, +b.dataset.swap, id); SK_SEL = +b.dataset.swap; sfx('quest', .6); saveGame(); if (G) syncHero(); buildMenu() };
@@ -242,6 +243,7 @@ function buildMenu() {
   on('#tadd', () => { if (canSetSkills() && khPathRoleOK('add', TAL_SEL) && talAdd(CH, TAL_SEL)) { khChime('talent'); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
   on('#treset', () => { if (canSetSkills() && khPathRoleOK('reset') && talReset(CH)) { sfx('coin'); saveGame(); if (G) syncHero(); buildMenu() } });
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
+  on('#khGiftMenu',khGiftDialog);
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { FX.low = !FX.low; SAVE.set.low = FX.low ? 1 : 0; resize(); buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
   on('#sback', () => { if (G.kind === 'field' && G.calm < 4 && G.player.alive) { $('#sback').textContent = '还在打，脱战了再回'; sfx('fail'); return } sfx('click'); enterCity() }); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });
@@ -325,10 +327,61 @@ function showResult() {
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; saveGame(); sfx('win');
-  popup(G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : khFiveLootSummary(G.five) + '<div style="min-width:560px">' + rows + '</div>') + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+  popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : khFiveLootSummary(G.five) + '<div style="min-width:560px">' + rows + '</div>') + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+}
+function khRegroup() {
+  // 撤回时队员可能还活着，不能依赖阵亡来清除北冥等延迟伤害。
+  for(const u of G.party){
+    if(u.t2s)t2EndEffects(u);
+    u.stk=u.kb=u.chase=u.queue=u.ai.flee=null;
+    u.khWardSource=u.khPathWall=null;
+    u.wardBy=u.t2ward=0;
+  }
+  retryStage(G);
+  G.stageT=G.t;
+  G.ev.length=0;
+  afterStage();
+  PAUSED=false; ACC=0; uiShow('');
+}
+function khRetreatPrompt() {
+  if(!live() || !khCanRetreat(G))return;
+  const g=G, ch=CH;
+  PAUSED=true;
+  const name=(g.heroic?'英雄 · ':'')+(g.boss?.name || g.region?.n || g.stage.n);
+  const alive=g.party.filter(u=>u.alive).length;
+  const hint=g.big
+    ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
+    : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
+  const html='<div class="rws" style="justify-content:center"><span class="rw gold">'+esc(name)+'</span>'+
+    '<span class="rw">存活 '+alive+' / '+g.party.length+'</span></div>'+
+    '<div class="note">'+hint+'</div><div class="note ok">已获得的奖励保留，放弃不计团灭。</div>';
+  // 弹窗只处理一次。撤退不触发击杀、发装、团灭复盘和队友关系结算。
+  let handled=false;
+  function choose(action) {
+    if(handled || G!==g || CH!==ch || SCREEN!=='pop' || !PAUSED)return;
+    handled=true;
+    if(action==='continue' || !khCanRetreat(g)){
+      PAUSED=false; ACC=0; uiShow('');
+      return;
+    }
+    if(g.big){
+      g.khRetreat='manual';
+      khRaidDiary.retreat(g);
+      crewRaidFinish(g,false);
+    }
+    if(action==='leave')return enterCity();
+    // 全自动若仍开着，刚回到入口就会再次拉怪。只切换本趟的模式。
+    if(g.five && g.auto){setAuto(false);g.khBasic=true}
+    khRegroup();
+  }
+  popup('放弃本次战斗？',html,[
+    {t:'继续战斗',big:1,fn:()=>choose('continue')},
+    {t:'撤回重整',fn:()=>choose('regroup')},
+    {t:'放弃回城',fn:()=>choose('leave')}
+  ]);
 }
 function showWipe() { if (G.big) return showRaidWipe();      /* 团本大地图：在复活点站起来 */
-  PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: () => { retryStage(G); G.ev.length = 0; afterStage(); PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开副本', fn: enterCity }], 'lose') }
+  PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose') }
 function showIdle(r, done) {
   const h = Math.floor(r.h), m = Math.round((r.h - h) * 60);
   popup('离线挂机', '<div class="idle">' + cvs('data-look="' + CH.cls + '|' + CH.race + '|' + CH.fac + '|me" data-glow="1"', 96, 140) + '<div><p>你不在的 <b>' + (h ? h + ' 小时 ' : '') + m + ' 分钟</b>里，' + esc(CH.name) + ' 在营地附近自己打怪' + (r.h >= IDLE_MAX_H ? '（攒满 ' + IDLE_MAX_H + ' 小时了）' : '') + '</p><div class="rws">' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 22) + '+' + num(r.xp) + '</span>' : '') + '<span class="rw gold">' + cvs('data-ui="gold"', 22) + '+' + r.gold + '</span>' + r.items.map(id => itTile(id)).join('')+(r.sold?'<span>背包已满，自动出售 +'+r.sold+' 金币</span>':'') + '</div>' + (r.up ? '<p><b class="gold">升到 ' + CH.lv + ' 级！</b></p>' : '') + '</div></div>', [{ t: '收下', big: 1, fn: done }]);
@@ -336,31 +389,58 @@ function showIdle(r, done) {
 }
 
 /* —— 选副本（主城的副本热点点开）：一个副本一张牌——最后那个首领的大画像、其余首领的小像、建议等级；没到等级的灰掉 —— */
-function dgWhy(id) {      // 能进返回空串，不能进返回一句原因
+function dgWhy(id,heroic=false) {      // 能进返回空串，不能进返回一句原因
   const D = DUNGEON[id]; if (CH.lv < D.min) return D.min + ' 级开放';
   if (id==='ruins' && !CH.qd.q11) return '先完成「遗迹的门」';
   { const w7 = raidNeedWhy(id); if (w7) return w7 }      /* 第二个团本：要打倒过幽都狱最后一个首领，或者平均装等够（45_mech7.js） */
-  if (D.raid && raidFrom(CH, id) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
+  if (D.raid && raidFrom(CH,id,heroic) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
   return '';
 }
-function openDgPick() {
+function openDgPick(heroic=false) {
   const nD = DG_LIST.length, W = nD > 4 ? 136 : nD > 3 ? 140 : nD > 2 ? 186 : 216, H = Math.round(W * 118 / 216), fw = W < 180 ? 38 : 50, fh = W < 180 ? 32 : 42;      /* 三张牌以上缩小一点；四张再小；五张以上排两行（.dgs.two），一屏放得下 */
-  const h = '<div class="dgs' + (nD > 3 ? ' sm' : '') + (nD > 4 ? ' two' : '') + (nD > 6 ? ' many' : '') + '">' + DG_LIST.map(id => {
-    const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
+  const h = '<div class="dg-mode" role="group" aria-label="十人团本难度"><b>十人团本</b>'+
+    '<button data-raid-mode="normal">普通</button><button data-raid-mode="heroic">英雄</button><span></span></div>'+
+    '<div class="dgs' + (nD > 3 ? ' sm' : '') + (nD > 4 ? ' two' : '') + (nD > 6 ? ' many' : '') + '">' + DG_LIST.map(id => {
+    const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = D.raid?'':dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
     return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '" style="width:' + (W + 16) + 'px"><div class="dgp" style="width:' + W + 'px;height:' + H + 'px">' + cvs('data-mob="' + last + '"', W, H) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', fw, fh)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.lv + '<small>级</small></i></div>' +
-      '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? raidTag(id) : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
+      '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? '' : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
   }).join('') + '</div>';
-  popup('副本', h, [{ t: '集合石', fn: () => openMeetStone(null,openDgPick) }, { t: '开荒册', fn: () => khBook(openDgPick) }, {t:'职业套装',fn:()=>khSetsPage(openDgPick)}, {t:'掉落手册',fn:()=>khCollectionPage(openDgPick,'boss')}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
-  for (const b of $$('#pbody .dgc')) b.onclick = () => { const id = b.dataset.id, why = dgWhy(id); if (why) { sfx('fail'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return } sfx('click'); openMeetStone(id,openDgPick) };
+  const back=()=>openDgPick(heroic);
+  popup('副本', h, [{ t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
+  const modes=$$('#pbody [data-raid-mode]'), cards=$$('#pbody .dgc');
+  // 切换难度只更新团本的进度与锁定状态，复用刚画好的首领画像。
+  function refresh(){
+    for(const b of modes)b.setAttribute('aria-pressed',String((b.dataset.raidMode==='heroic')===heroic));
+    $('#pbody .dg-mode span').textContent=heroic?khHeroRaidHint()+' · 周进度独立':'普通与英雄的周进度独立，五人本固定为普通难度';
+    for(const b of cards){
+      const id=b.dataset.id;
+      if(!DUNGEON[id].raid)continue;
+      const why=dgWhy(id,heroic), tag=b.querySelector('.dgt');
+      b.classList.toggle('lock',!!why);
+      b.classList.toggle('dg-hero',heroic);
+      tag.className='dgt'+(why?' bad':'');
+      tag.textContent=why.startsWith('本周')?raidTag(id,heroic)+' · 完成':why||raidTag(id,heroic);
+    }
+  }
+  for(const b of modes)b.onclick=()=>{sfx('click');heroic=b.dataset.raidMode==='heroic';refresh()};
+  for(const b of cards)b.onclick=()=>{
+    const id=b.dataset.id, mode=heroic&&!!DUNGEON[id].raid;
+    if(dgWhy(id,mode)){sfx('fail');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+    sfx('click');openMeetStone(id,openDgPick,heroic);
+  };
+  refresh();
 }
 /* —— 团本（幽都狱）：选副本牌上的「本周 2/4」、十个人的结算表（两列） —— */
-function raidTag(id) { const all = raidBosses(id), done = raidWeek(CH).done.filter(b => all.indexOf(b) >= 0).length; return (id==='night'?'T3':id==='youdu'?'T1':'T2')+' · 十人 · ' + done + '/' + all.length }
+function raidTag(id,heroic=false) {
+  const all=raidBosses(id), done=raidWeek(CH,heroic).done.filter(b=>all.includes(b)).length;
+  return (id==='night'?'T3':id==='youdu'?'T1':'T2')+' · '+(heroic?'英雄':'普通')+' · '+done+'/'+all.length;
+}
 function raidResultRows(G) {
   const P = G.player, t = Math.max(1, G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + '" data-bust="1"', 22, 22) + '<span class="nm">' + (u === P ? '你' : u.name) + '</span>' +
     '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }
 /* 团本大地图团灭：在这个区域的复活点站起来；打倒的首领、清掉的小怪不复活 */
-function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退':'团灭', ((G.night?.reason||G.night?.failure) && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(G.night.reason||G.night.failure)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: () => { retryStage(G); G.ev.length = 0; afterStage(); PAUSED = false; ACC = 0; uiShow('') } }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
+function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退':'团灭', ((G.night?.reason||G.night?.failure) && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(G.night.reason||G.night.failure)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
 
 

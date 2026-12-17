@@ -184,6 +184,20 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 /* —— 掷点、结算、离线 —— */
 .lhead{display:flex;justify-content:center;margin:-6px 0 2px}
 /* 选副本的牌 */
+#s-pop .pop:has(.dg-mode){width:100%;max-width:678px;padding:9px 14px 11px}
+#s-pop .pop:has(.dg-mode) #ptitle{margin-bottom:4px}
+#s-pop .pop:has(.dg-mode) #pbtns{margin-top:7px;gap:7px}
+#s-pop .pop:has(.dg-mode) #pbtns .btn{padding:7px 12px}
+.dg-mode{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 2px 7px;color:#d6c5a6}
+.dg-mode b{font:600 14px var(--serif);letter-spacing:1px;color:#e8d8ac;margin-right:5px;white-space:nowrap}
+.dg-mode button{font-size:13px;min-width:57px;height:31px;border-radius:3px;border:1px solid #5a4f3c;background:#171513}
+.dg-mode button[aria-pressed=true]{color:#ffe4ab;border-color:#ba9359;background:linear-gradient(#604324,#372613)}
+.dg-mode button[data-raid-mode=heroic][aria-pressed=true]{color:#ffcf90;border-color:#c27950;background:linear-gradient(#753526,#451d19)}
+.dg-mode span{font-size:12px;color:#cdba96;margin-left:7px}
+.dg-mode+.dgs.two.many{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dg-mode+.dgs.many .dgc{width:100%!important}
+.dgc.dg-hero:not(.lock){border-color:#d78556;background:linear-gradient(#2f211c,#281611);box-shadow:inset 0 0 10px #c46b3226}
+.dgc.dg-hero:not(.lock) .dgt{color:#ffd194}
 .dgs{display:flex;gap:12px;justify-content:center;padding:2px 2px 4px}
 .dgc{flex:0 0 auto;width:232px;padding:7px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(18,16,14,.85);border:1px solid #c8a86a;border-radius:4px;box-shadow:0 0 16px rgba(200,168,106,.18);color:#f0e4c4}
 .dgc:active{filter:brightness(1.25)}
@@ -2617,16 +2631,20 @@ function refreshHero(G, ps) {
 function mkMob(G, id, lv, x, y, o) {
   const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1;
   const bossK = G.kind === 'dungeon' && D.boss && !o?.sumBy ? KH_BOSS_HP[G.dgId] || 1 : 1;
-  const hp = Math.round(D.hp * k * hk * (G.hpT || 1) * bossK);
+  // 三祝各有独立血条。其他召唤物沿用招式给的倍率，石像鬼和骑士头颅由主身同步血量。
+  const heroic = G.heroic && (!o?.sumBy || o.council) && (D.boss ? KH_HEROIC.boss : KH_HEROIC.mob);
+  const hp = Math.round(D.hp * k * hk * (G.hpT || 1) * bossK * (heroic ? heroic.hp : 1));
   const e = mkUnit(G, { team: 1, kind: D.boss ? 'boss' : 'mob', cls: 'mob', mob: id, def: D, name: D.n, lv, elite: D.elite || 0, x, y, r: D.r, spd: D.spd, hp, hpMax: hp, pow: k * dk, face: PI / 2, threat: {}, hx: x, hy: y, reset: false, aggro: D.aggro || 190, autoT: .5, lock: 0, stacks: 0, enr: 0, atkK: 1, sumI: 0, frz: 0, starN: 0, combatT: 0,
     wand: { t: 2 + G.rnd() * 6, x, y }, spawnI: o && o.spawnI !== undefined ? o.spawnI : -1, pack: o && o.pack !== undefined ? o.pack : -1, sumBy: (o && o.sumBy) || 0,
     abil: (D.abil || []).map(a => ({ a, t: a.first !== undefined ? a.first : a.cd ? a.cd * (.35 + G.rnd() * .4) : 0 })) });
+  if (heroic) e.pow *= heroic.pow;
   if (o && o.face !== undefined) e.face = o.face; return e;
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
 function engage(G, e, p) {
   if (G.big && e.arena && !e.combat && !raidCanPull(G, e, p)) return;
   if (e.combat || !e.alive || e.reset) return; e.combat = true; e.combatT = G.t; if (p && !(e.threat[p.id] > 0)) addThreat(e, p, 1);
+  if (G.khRegrouping) G.khRegrouping = false;
   if (G.big && e.arena) {
     G.pullT = G.t;
     // 点「开打」给坦克一个接近的空档，再按正常仇恨结算。主动打首领仍按实际出手者起算。
@@ -3682,6 +3700,7 @@ function applyInput(G, P, I) {
   if (controlled) P.chase = null;
   let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l; P.chase = null }
   const before = P.target, ally = P.ftarget, pots = P.pot;
+  if (G.khRegrouping && (mx || my || I.press.length)) G.khRegrouping = false;
   P.mx = mx; P.my = my; inputPick(G, P, I, false);
   if (G.khDuty && (mx || my || pots !== P.pot || before !== P.target || ally !== P.ftarget)) khRaidActive(G);
   const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }
@@ -4084,6 +4103,7 @@ function raidSheet(cls, lv, fac, k) { const s = botSheet(cls, lv, fac, RAID_NAME
 /* 十人队伍：按玩家的位置补齐两坦（战士 + 圣骑士）、两治疗（牧师）、六输出（法师、猎人、刺客各两个，玩家占掉自己那一个） */
 function newRaid(ps, id, seed, opts) {
   const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv, cnt = {}; G.dg = DG; G.dgId = id; G.raid = 1; G.auto = false; G.manual = true; G.hpT = dgTalK(id); G.dmgT = dgTalD(id);
+  G.heroic = !!DG.raid && opts?.heroic === true;
   cnt[ps.cls] = 1; const bs = c => { cnt[c] = (cnt[c] || 0) + 1; return raidSheet(c, L, ps.fac, cnt[c] - 1) };
   const tanks = role === 'tank' ? [ps, bs(ps.cls === 'warrior' ? 'paladin' : 'warrior')] : [bs('warrior'), bs('paladin')];
   const heals = role === 'heal' ? [ps, bs('priest')] : [bs('priest'), bs('priest')];
@@ -5927,7 +5947,8 @@ const inBox = (F, x, y, m) => F.r ? len2(x - F.cx, y - F.cy) <= F.r - m : Math.a
 function raidIdle(G, e, dt) {
   if (e.arena) return;
   const P = G.player; if (Math.abs(e.x - P.x) > 1700 || Math.abs(e.y - P.y) > 1300) return;
-  for (const p of G.party) if (p.alive && !(p.swal > 0) && dist(p, e) < e.aggro) { engage(G, e, p); return }
+  // 部分复活点在巡逻范围内。主动重整后继续巡逻，等玩家行动再恢复警戒。
+  if (!G.khRegrouping) for (const p of G.party) if (p.alive && !(p.swal > 0) && dist(p, e) < e.aggro) { engage(G, e, p); return }
   const pt = e.pat && e.pk.pat; if (pt) { const k = e.pat.i, tx = pt[k][0] + e.pkOff[0], ty = pt[k][1] + e.pkOff[1], dx = tx - e.x, dy = ty - e.y, d = len2(dx, dy); if (d < 8) e.pat.i = 1 - k; else { e.mx = dx / d * .45; e.my = dy / d * .45 } }
 }
 /* 玩家领队；玩家暂时离场时队友跟着主坦等待 */
@@ -6007,6 +6028,7 @@ function raidMapTick(G, dt) {
 }
 /* 团灭：在这个区域的复活点站起来；正在打的怪回家回满血（首领从头来），倒下的首领和清掉的小怪不复活 */
 function raidRespawn(G) {
+  G.khRegrouping = G.khRetreat==='manual';
   G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); G.input.pull = 0;
   G.input.press.length = 0; G.input.hold.fill(0); G.player.chase = G.player.queue = null;
   const M = G.map, r = G.region || M.regions[0], [cx, cy] = r.cp;
@@ -7662,6 +7684,7 @@ function khCall(G, task, text, status) {
 function khDutyStart(G, e) {
   const role = roleOf(G.player), notes = KH_DUTIES[e.mob];
   G.khDuty = { id: e.id, mob: e.mob, role, poll: 0, last: G.t };
+  if (G.heroic) G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
   G.castN = 0;
   // 天赋会把净化顶掉。只在疫潮战给电脑牧师的新增空位补回已学会的净化。
   if (e.mob === 't_fei' || e.mob === 't_taotie') for (const h of G.heals) {
@@ -7702,6 +7725,33 @@ function khRaidActive(G) {
   D.last = G.t;
   if (D.warned) { D.warned = 0; if (G.khNotice && G.khNotice.task === 'idle') G.khNotice = null }
 }
+// 每轮首领战共用一个落雷计时。红圈锁定脚下位置，不跟随角色或跨阶段追击。
+function khHeroBolt(g,d,p) {
+  if (!d.bolt && g.t<d.nextBolt) return;
+  const b=g.boss, r=g.r3, y=g.yd, m=g.m7, n=g.night, cfg=KH_HEROIC.bolt;
+  // 必须站定或分摊的机制优先，已经预警但尚未炸开的落雷也让路。
+  const forced=r.gather || r.splits.length || r.inhale || r.swal || y.sludge || y.shel || y.twin || y.flap ||
+    m && (m.duel || m.fog || m.ram || m.sink || m.teth.length) ||
+    n && (n.cast || n.stage>=3 || n.shock || n.breath);
+  if (d.bolt) {
+    const i=g.zones.indexOf(d.bolt);
+    if (i<0) d.bolt=null;
+    else if (forced || p.kb || p.stun>0) {
+      g.zones.splice(i,1);
+      d.bolt=null;
+      d.nextBolt=g.t+4;
+    }
+    return;
+  }
+  if (forced || !b?.alive || !b.combat || b.reset || b.fly || b.bc || d.warned || d.wave ||
+      !p.alive || p.swal>0 || p.stun>0 || p.kb || p.dash || r3Busy(g) || ydBusy(g) ||
+      m && m7Big(m) || n && n.next-g.t<=cfg.warning) return;
+  // 坦克生命较高，避免其脚下的红圈对脆弱队友造成过量伤害。
+  const hp=g.party.reduce((v,u)=>u.alive?Math.min(v,u.hpMax):v,p.hpMax);
+  d.bolt=addZone(g,{kind:'circle',s:b.id,n:'英雄落雷',x:p.x,y:p.y,r:cfg.radius,t:cfg.warning,dmg:hp*cfg.pct});
+  d.nextBolt=g.t+cfg.interval;
+  khCall(g,'heroBolt','英雄落雷，'+cfg.warning+' 秒内走出脚下红圈');
+}
 function khDutyTick(G) {
   const D = G.khDuty, P = G.player;
   if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
@@ -7729,6 +7779,7 @@ function khDutyTick(G) {
   }
   if (G.t < D.poll) return;
   D.poll = G.t + .12;
+  if (G.heroic) khHeroBolt(G,D,P);
   if (!P.alive) { D.ball = D.dispel = D.taunt = D.mud = D.brood = 0; return }
   if (D.dispel) {
     const q = G.byId[D.dispel];
@@ -8097,6 +8148,11 @@ const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui:
 // 绿字只提高穿戴者的属性。按队伍实测增幅微调副本首领，保留原有小怪和召唤物血量。
 const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tiangui: 1.03,
   youdu: 1.01, tianqing: 1.01, night: 1.01 };
+// 只在创建敌人时调整数值，不修改公共模板，不放大按生命比例结算的机制。
+const KH_HEROIC = {
+  boss:{hp:1.25,pow:1.15}, mob:{hp:1.10,pow:1.10},
+  bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
+};
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
@@ -8153,6 +8209,7 @@ DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 // 龙心只有 15 秒。坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
 const NT_HEART={dps:1.34,tank:1.44,heal:1.49};
+const NT_PERFECT_BONUS=15;
 const NT_CLOCK={
   nt_gargoyle:['双生石像鬼', 8,23,.215],
   nt_wolf:['蚀月狼王', 10,22,.235],
@@ -8284,7 +8341,7 @@ function ntDamage(g,src,tg,d,o) {
   if(n.armor>0){const abs=Math.min(n.armor,d);n.armor-=abs;d-=abs}
   if(b.mob==='nt_dragon'){
     if(n.stage===3 && !o.khEcho)d*=1.22;
-    if(n.stage===4 && !o.khEcho)d*=NT_HEART[n.hero]||NT_HEART.dps;
+    if(n.stage===4 && !o.khEcho)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1);
     return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
   }
   return Math.max(0,Math.round(d));
@@ -8676,12 +8733,14 @@ function ntAdvance(g,b,n,to) {
   if(to===3){
     n.split=null;b.ntPose='rage';n.title='第十三响';
     n.final=g.t+45;n.count=0;n.lights=0;n.beat=g.t+5;
-    ntNote(g,true,'四钟依次响起 · 抢下四束晨光');
+    ntNote(g,true,g.heroic?'前四束晨光全接，龙心易伤 +'+NT_PERFECT_BONUS+'%':'四钟依次响起 · 抢下四束晨光');
   }
   if(to===4){
     b.ntPose='heart';n.title='龙心';n.until=n.final+15;
-    n.weak=0;n.goal='龙心暴露 · 全力爆发';n.beat=g.t+5;
-    ntNote(g,true,'击碎龙心，否则长夜降临');
+    // 第五束补接仍可通关，只有前四束全中才奖励英雄龙心易伤。
+    n.perfect=g.heroic && n.count===4 && n.lights===4;
+    n.weak=0;n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';n.beat=g.t+5;
+    ntNote(g,true,n.perfect?n.goal:'击碎龙心，否则长夜降临');
   }
 }
 function ntDragon(g,b,n,dt) {
@@ -9175,7 +9234,8 @@ function m7Il(G) {
 function m7Gear(G) {
   const M=G.m7, D=G.dg;
   M.il=m7Il(G);
-  const delta=clamp(M.il-D.gearIl,-8,12);
+  // 英雄装备高四级，队友仍按实际装等随动，只放开上限。
+  const delta=clamp(M.il-D.gearIl,-8,G.heroic?16:12);
   for(const u of G.party){
     if(u===G.player)continue;
     const base=u.m7g||(u.m7g={pow:u.pow,hp:u.hpMax});
@@ -9199,7 +9259,7 @@ function m7Gone(e) { e.m7dd = 1; e.alive = false; e.hp = 0; e.combat = false; e.
 /* —— 三祝：另两个祝。挂在沉祝身上（sumBy），一起进结界、一起开打 —— */
 function m7Sibs(G, e, c) {
   const A = e.arena; if (!A) return; e.m7c = { c, sibs: [] };
-  for (const [m, fx, fy] of c.sib) { const s = mkMob(G, m, e.lv, A.x + fx * A.r, A.y + fy * A.r, { sumBy: e.id, pack: e.pack }); s.arena = A; s.aggro = 120; s.m7main = e.id; e.m7c.sibs.push(s.id) }
+  for (const [m, fx, fy] of c.sib) { const s = mkMob(G, m, e.lv, A.x + fx * A.r, A.y + fy * A.r, { sumBy: e.id, pack: e.pack, council: true }); s.arena = A; s.aggro = 120; s.m7main = e.id; e.m7c.sibs.push(s.id) }
   m7Scan(G);
 }
 const m7Council = (G, e) => e.m7c ? [e].concat(e.m7c.sibs.map(id => G.byId[id]).filter(Boolean)) : null;
@@ -9718,7 +9778,7 @@ function charStats(ch) {
   const rating = {}; let armor=0;
   const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
   for (const s of SLOTS) { const it = ITEM[ch.eq[s]];
-    if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&ch.eq[it.slot]===it.id)) continue;
+    if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&khSameGear(ch.eq[it.slot],it))) continue;
     if (it.setTier) {
       if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
       if (!sets) sets = [0, 0, 0, 0]; sets[it.setTier]++;
@@ -9789,10 +9849,14 @@ function khGearLocked(ch){
  return !!G.player.combat||!!G.boss?.combat&&!!G.boss?.alive||!!G.units?.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
 }
 const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
+// 英雄装备可替换普通同款，双戒指、双饰品不能借不同难度叠加同一特效。
+function khSameGear(id,it){
+ return !!id && !!it && (ITEM[id]?.baseId||id)===(it.baseId||it.id);
+}
 function khCanSlot(ch,it,slot){
  if(!mayEquip(ch,it)||!SLOTS.includes(slot)||khSlotBase(slot)!==khSlotBase(it.slot))return false;
  const s=khSlotBase(slot);
- if(s==='ring'||s==='trinket')return ch.eq?.[slot===s?s+'2':s]!==it.id;
+ if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
  return true
 }
 function itemScore(it,ch){
@@ -9809,7 +9873,8 @@ function khEquipSlot(ch,it){
  const s=khSlotBase(it.slot);
  if(s!=='ring'&&s!=='trinket')return s;
  const alt=s+'2',a=ch.eq?.[s],b=ch.eq?.[alt];
- if(a===it.id||b===it.id)return a===it.id?s:alt;
+ if(khSameGear(a,it))return s;
+ if(khSameGear(b,it))return alt;
  if(!a)return s;if(!b)return alt;
  return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
 }
@@ -10009,12 +10074,12 @@ function khCanNeed(p,it) {
   // 低等级队也可能见到传说。能使用该武器的职业可先收藏，40 级才可穿戴。
   return it?.legend ? p.cls===it.setCls && canUse(p.cls,it) : mayEquip(p,it);
 }
-function rollLoot(ch,boss,party,random=MRND) {
-  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random);
+function rollLoot(ch,boss,party,random=MRND,heroic=false) {
+  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic);
   ch.dg[boss]=(ch.dg[boss]||0)+1;
   const kills=ch.dg[boss];
-  const shards=KH_SHARDS[boss]&&!raidWeek(ch).done.includes(boss)?KH_SHARDS[boss]:0;
-  if(DROP_N[boss])raidMark(ch,boss);
+  const shards=KH_SHARDS[boss]&&!raidWeek(ch,heroic).done.includes(boss)?KH_SHARDS[boss]:0;
+  if(DROP_N[boss])raidMark(ch,boss,heroic);
   const profiles=party.map(u=>u.kind==='bot'?khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u)):null);
   const rows=picks.map(it=>{
     const rolls=party.map((p,i)=>{
@@ -10144,7 +10209,7 @@ function khFixClassLabels(save) {
   const chat = list => { if(Array.isArray(list)) for(const m of list) if(m?.s>=0) m.x=fix(m.x) };
   chat(save.soc?.log?.star);
   for (const c of save.chars) {
-    for (const r of Object.values(c.khBook || {})) if(Array.isArray(r?.roster)) {
+    for (const book of [c.khBook,c.khHeroBook]) for (const r of Object.values(book || {})) if(Array.isArray(r?.roster)) {
       for(const u of r.roster) if(Array.isArray(u) && Object.hasOwn(old,u[2])) u[2]=clsN(old[u[2]]);
     }
     if(c.fac!=='star')continue;
@@ -10209,12 +10274,17 @@ function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; eachSkil
 function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }
 /* —— 团本的每周进度：每周一（本地时间）重置；打倒的首领记在角色身上 ch.raid = { wk: 这周一的日期数, done: [首领键…] }（老存档没有这个字段，读的时候补） —— */
 function weekKey(t) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d.getTime()) }
-function raidWeek(ch) { const wk = weekKey(Date.now()); if (!ch.raid || ch.raid.wk !== wk || !Array.isArray(ch.raid.done)) ch.raid = { wk, done: [] }; return ch.raid }
-function raidMark(ch, boss) { const r = raidWeek(ch); if (r.done.indexOf(boss) < 0) r.done.push(boss) }
+// 两个难度按相同的本地周一边界各自续打。普通沿用原字段，旧档没有英雄记录。
+function raidWeek(ch,heroic=false) {
+  const k=heroic?'khHeroWeek':'raid', wk=weekKey(Date.now()), r=ch[k];
+  if (!r || r.wk!==wk || !Array.isArray(r.done)) ch[k]={wk,done:[]};
+  return ch[k];
+}
+function raidMark(ch, boss, heroic=false) { const r = raidWeek(ch,heroic); if (r.done.indexOf(boss) < 0) r.done.push(boss) }
 function raidBosses(id) { const out = []; for (const S of DUNGEON[id].stages) if (S.boss) out.push(S.boss); return out }
 /* 进团本从第几关开始：这周一个没打从头来；打过的直接到下一个没打的首领那一关；全打完了返回 -1 */
-function raidFrom(ch, id) {
-  const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch).done; if (!done.length) return 0;
+function raidFrom(ch, id, heroic=false) {
+  const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch,heroic).done; if (!done.length) return 0;
   for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
 }
 
@@ -10453,7 +10523,10 @@ for (const tier of KH_TIERS) {
     }
   }
 }
-function khSetDrop(boss,cls) { return KH_SET_BOSS[boss]?.[cls] || '' }
+function khSetDrop(boss,cls,heroic=false) {
+  const id=KH_SET_BOSS[boss]?.[cls] || '';
+  return heroic?khHeroItemId(id):id;
+}
 function khSetCount(ch,tier,cls=ch.cls) {
   if (cls!==ch.cls || ch.lv<40) return 0;
   let n=0; for (const s of SLOTS) { const it=ITEM[ch.eq[s]]; if (it?.setTier===tier && it.setCls===cls && it.slot===s) n++ }
@@ -10463,7 +10536,8 @@ function khSetInfo(ch,it) {
   if (typeof it==='string') it=ITEM[it];
   if (!it?.setTier) return null;
   const tier=it.setTier, cls=it.setCls, count=khSetCount(ch,tier,cls);
-  const next=count+(ch.cls===cls && ch.lv>=40 && ch.eq[it.slot]!==it.id?1:0);
+  const worn=ITEM[ch.eq[it.slot]], same=worn?.setTier===tier && worn.setCls===cls;
+  const next=count+(ch.cls===cls && ch.lv>=40 && !same?1:0);
   const branch=tier===3&&ch.cls===cls?khSpec(ch):null;
   return {tier,name:KH_PATTERN[cls][tier-1][0],count,next,source:it.source,
     bonuses:KH_WEAVE[cls][tier-1].map(([text],i)=>({n:2*i+2,text:i===2&&branch?KH_DAWN[cls][4][branch.ti]+'（12 秒）':text}))};
@@ -10566,8 +10640,8 @@ function khSetDesc(ch,it) {
   return '<b class="q3">'+it.n+'</b>　'+SLOT_N[it.slot]+' · 装等 '+it.il+' · 40 级　'+itStats(it)+'<br>'+
     '<button class="khSetLink" data-slotname="'+it.slot+'" data-goset="'+a.tier+'">'+khSetTip(ch,it)+'　<span class="gold">图鉴 ›</span></button>';
 }
-function khSetsPage(back,tier=1,cls=CH.cls,pick=-1) {
-  const data=KH_WARDROBE[tier], dg=DUNGEON[data.dg], list=dg.stages.map(s=>ITEM[khSetDrop(s.boss,cls)]).filter(Boolean);
+function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic) {
+  const data=KH_WARDROBE[tier], dg=DUNGEON[data.dg], list=dg.stages.map(s=>ITEM[khSetDrop(s.boss,cls,heroic)]).filter(Boolean);
   const a=khSetInfo(CH,list[0]), eq={}, worn=it=>CH.eq[it.slot]===it.id;
   if (CH.cls===cls) Object.assign(eq,CH.eq);for (const it of list) eq[it.slot]=it.id;
   if (typeof pick==='string') pick=list.findIndex(it=>it.slot===pick);
@@ -10575,7 +10649,8 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1) {
   const item=list[pick], mine=CH.cls===cls;
   const w=Math.max(410,Math.min(640,LW-SAFE.l-SAFE.r-82));
   const tabs=(KH_TIERS.map(t=>'<button class="'+(tier===t?'sel':'')+'" data-khtier="'+t+'">T'+t+'</button>').join('')+
-    CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join(''));
+    CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join('')+
+    '<button data-khsetmode aria-label="切换团本难度" aria-pressed="'+heroic+'" class="'+(heroic?'sel':'')+'">'+(heroic?'英雄':'普通')+' ⇄</button>');
   const bonus=a.bonuses.map(b=>'<div class="khSB'+(b.n<=a.count?' active':'')+'"><b>'+b.n+' 件</b><span>'+b.text+'</span></div>').join('');
   const grid=list.map((it,i)=>{
     const status=worn(it)?'已穿':CH.bag.includes(it.id)?'背包':'';
@@ -10588,9 +10663,11 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1) {
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+itStats(item)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
   const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq),false);
-  const choose=(t,c,i)=>{sfx('click');khSetsPage(back,t,c,i)};
+  const choose=(t,c,i)=>{sfx('click');khSetsPage(back,t,c,i,heroic)};
+  const mode=$('#pbody [data-khsetmode]');
+  if(mode)mode.onclick=()=>{sfx('click');khSetsPage(back,tier,cls,pick,!heroic)};
   const preview=$('#pbody [data-khpreview]');
-  if(preview)preview.onclick=()=>{sfx('click');khSetPreview(()=>khSetsPage(back,tier,cls,pick),tier,cls)};
+  if(preview)preview.onclick=()=>{sfx('click');khSetPreview(()=>khSetsPage(back,tier,cls,pick,heroic),tier,cls,6,heroic)};
   for (const b of $$('#pbody [data-khtier]')) b.onclick=()=>choose(+b.dataset.khtier,cls,-1);
   for (const b of $$('#pbody [data-khclass]')) b.onclick=()=>choose(tier,b.dataset.khclass,-1);
   for (const b of $$('#pbody [data-khpiece]')) b.onclick=()=>choose(tier,cls,+b.dataset.khpiece);
@@ -10613,11 +10690,12 @@ function khDemoFrame(c,look,cls,skill,p){
   FIG.draw(c,x-shift*ease,y-24-(plate?8*ease:0),look,{t:1.2+p,portrait:true,s:zoom,dir:1,act});
 }
 // 独立的纸娃娃。只组合白装和指定阶的外观，角色、背包及所选图鉴条目都不改变。
-function khSetPreview(back,tier,cls,count=6) {
+function khSetPreview(back,tier,cls,count=6,heroic=false) {
   const {race,fac}=CH, eq=WEAR.setEq(cls,0,0), prefix='set'+tier+'_'+cls+'_';
   const parts=KH_WEAVE_PARTS.filter(Boolean);
-  for(const slot of parts.slice(0,count))eq[slot]=prefix+slot;
-  if(count)eq.weapon=prefix+'weapon';
+  const piece=slot=>heroic?khHeroItemId(prefix+slot):prefix+slot;
+  for(const slot of parts.slice(0,count))eq[slot]=piece(slot);
+  if(count)eq.weapon=piece('weapon');
   const look=WEAR.look(cls,race,fac,eq);
   const examples=khExamples[cls];
   const stage=['初装','2 件','4 件','6 件'];
@@ -10637,7 +10715,7 @@ function khSetPreview(back,tier,cls,count=6) {
   const cv=$('#khPModel'), c=cv.getContext('2d');
   c.scale(2,2);
   const plays=$$('#pbody [data-khplay]');
-  function change(t,r,n){stop();sfx('click');khSetPreview(back,t,r,n)}
+  function change(t,r,n){stop();sfx('click');khSetPreview(back,t,r,n,heroic)}
   for(const b of $$('#pbody [data-khpclass]'))b.onclick=()=>change(tier,b.dataset.khpclass,count);
   for(const b of $$('#pbody [data-khptier]'))b.onclick=()=>change(+b.dataset.khptier,cls,count);
   for(const b of $$('#pbody [data-khpcount]'))b.onclick=()=>change(tier,cls,+b.dataset.khpcount);
@@ -10680,6 +10758,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khSTabs{display:flex;gap:4px;margin-bottom:5px}
 .khSTabs button{flex:1;padding:5px 0;font:600 13px var(--serif);color:#c3b695;background:#1b1714;border:1px solid #4e4438;border-radius:3px}
 .khSTabs button:nth-child(3){margin-right:6px}
+.khSTabs button[data-khsetmode]{flex:0 0 50px;font-size:12px}
 .khSets .sel{background:#403021;color:#f9dc8c;border-color:#bd995f}
 .khSBody{display:flex;align-items:center;gap:10px;padding:2px 5px;background:radial-gradient(ellipse 78px 72px at 57px 54%,#514034,#251f18 92%,#181511);border:1px solid #453b2d;border-radius:3px}
 .khSStats{flex:1;font-size:11.5px}
@@ -10759,10 +10838,18 @@ const KH_STABLE_GIFTS={
   kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
   jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
 };
+const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
+// 设置页只管收码。坐骑按登记前缀选取验证器，奖励仍需通过原有摘要和存档校验。
+async function khRedeemGift(raw,stillOpen){
+  const code=khNormalizeGift(raw);
+  const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
+  const error=await khRedeemMount(id,code,stillOpen);
+  return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
+}
 function khRedeemKunpeng(raw,stillOpen){return khRedeemMount('kunpeng',raw,stillOpen)}
 async function khRedeemMount(id,raw,stillOpen){
   const save=SAVE,ch=CH,gift=KH_STABLE_GIFTS[id];
-  const code=raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
+  const code=khNormalizeGift(raw);
   const invalid='兑换码不正确，请检查后重试。';
   if(!gift||!code.startsWith(gift.prefix)||!/^[A-Z]{2}[A-Z2-9]{16}$/.test(code))return invalid;
   let digest;
@@ -10770,7 +10857,7 @@ async function khRedeemMount(id,raw,stillOpen){
     digest=kh64(new Uint8Array(await crypto.subtle.digest('SHA-256',khBytes(code))));
   }catch{return '请用浏览器打开游戏的 HTTPS 链接后再试。'}
   if(digest!==gift.digest)return invalid;
-  if(!stillOpen())return '请重新打开坐骑页。';
+  if(!stillOpen())return '请重新打开设置中的兑换码页面。';
   return khStableClaim(save,ch,id,gift.flag)
 }
 // 两种礼码各限整份存档一次。碎片归角色，只在主动兑换时消耗。
@@ -10778,7 +10865,7 @@ const KH_KUN_BOSSES=['tq_kunpeng','tq_gonggong'];
 function khKunReady(ch){return ch?.khKunScales===KH_KUN_COST&&!khMountOwned(ch,'jukun')}
 function khTradeKun(save,ch){return khStableClaim(save,ch,'jukun','')}
 function khStableClaim(save,ch,id,flag){
-  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return '请重新打开坐骑页。';
+  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return flag?'请回主城，在设置中重新打开兑换码页面。':'请重新打开坐骑页。';
   const name=KH_MOUNTS[id].n;
   if(flag&&save[flag])return '这份存档已领取过'+name+'。';
   if(khMountOwned(ch,id))return '当前角色已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');
@@ -11111,6 +11198,43 @@ const KH_RELIC_TXT={
     });
   }
 }
+// 英雄装备保留同款词缀、攻速和原画。独立编号供存档与收藏使用，不往普通掉落池追加物品。
+const KH_HERO_IL_BONUS=4;
+function khHeroItemId(id) {
+  const next=id+'_hero';
+  return ITEM[next]?.heroic?next:id;
+}
+{
+  const ids=new Set();
+  for(const boss of Object.keys(DROP_N)){
+    for(const it of DROP[boss])ids.add(it.id);
+    for(const id of Object.values(KH_SET_BOSS[boss]||{}))ids.add(id);
+    if(KH_RARE_BY_BOSS[boss])ids.add(KH_RARE_BY_BOSS[boss]);
+  }
+  for(const weapon of Object.values(KH_LEGEND)){
+    for(let id=weapon;id;id=KH_ASCEND[id]?.next)ids.add(id);
+  }
+  for(const baseId of ids){
+    const base=ITEM[baseId], id=baseId+'_hero', il=base.il+KH_HERO_IL_BONUS;
+    // 小件的点数取整后也应有提升，原本没有的属性保持为零。
+    const raise=n=>n?Math.max(n+1,Math.round(n*il/base.il)):0;
+    const green=Object.fromEntries(Object.entries(base.green).map(([k,v])=>[k,raise(v)]));
+    const source=base.legend?'英雄团本 · 首领额外掉落':'英雄 · '+(base.source||MOB[base.from].n.split(' · ').pop());
+    addItem({...base,id,baseId,il,heroic:true,minLv:40,n:'英雄·'+base.n,source,
+      pow:raise(base.pow),sta:raise(base.sta),arm:raise(base.arm),green,
+      ...(base.wt?{wmin:raise(base.wmin),wmax:raise(base.wmax)}:{})});
+    const step=KH_ASCEND[baseId];
+    if(step)KH_ASCEND[id]={cost:step.cost,next:step.next+'_hero'};
+  }
+  for(const baseId of Object.values(KH_LEGEND)){
+    let id=khHeroItemId(baseId);
+    while(KH_ASCEND[id]){
+      const {next,cost}=KH_ASCEND[id];
+      ITEM[next].source=ITEM[id].n+' 消耗 '+cost+' 枚晨星碎片升阶';
+      id=next;
+    }
+  }
+}
 // 只在生成角色面板时结算；战斗帧内不扫描背包和装备。
 function khRelicEffects(ch,o){
   const mod=(ids,sec)=>{
@@ -11121,7 +11245,7 @@ function khRelicEffects(ch,o){
   const resource=k=>{o.regenK=(o.regenK||0)+k;o.rageK=(o.rageK||0)+k};
   for(const s of ['back','neck','ring','ring2','trinket','trinket2']){
     const it=ITEM[ch.eq[s]];
-    if(!it?.relic||!it.khRare||khSlotBase(s)!==it.slot||ch.lv<it.lv||(s!==it.slot&&ch.eq[it.slot]===it.id))continue;
+    if(!it?.relic||!it.khRare||khSlotBase(s)!==it.slot||ch.lv<it.lv||(s!==it.slot&&khSameGear(ch.eq[it.slot],it)))continue;
     switch(it.relic){
       case 'stride':o.spdK=(o.spdK||0)+.02;break;
       case 'life':o.hpMax=Math.round(o.hpMax*1.02);break;
@@ -11137,7 +11261,7 @@ function khRelicEffects(ch,o){
     }
   }
 }
-function khLootInfo(boss,party,cls){
+function khLootInfo(boss,party,cls,heroic=false){
   const rule=KH_LOOT_RULE[boss],wild=rule?.kind==='elite';
   const count=rule&&!wild?(DROP_N[boss]||2):0;
   const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:CLS_LIST;
@@ -11151,14 +11275,18 @@ function khLootInfo(boss,party,cls){
   const size=Math.min(base.length,count-(setIds.length?1:0)),first=mine.length&&size>0;
   // 一件从适用池，余下从未抽到的全池不放回。计算首抽和后续抽取的总概率。
   const rem=first?(size-1)/Math.max(1,base.length-1):size/Math.max(1,base.length);
-  return {count,rare,legend,mount,
+  const info={count,rare,legend,mount,
     sets:split(setIds,1),
     base:base.map(it=>{const p=first&&mine.includes(it)?1/mine.length:0;return {id:it.id,p:p+(1-p)*rem,favored:!!p}}),
     rares:rare?split([KH_RARE_BY_BOSS[boss]],rare):[],
     legends:split(legIds,legend),mounts:mount?split([mountId],mount):[]};
+  if(heroic&&DROP_N[boss])for(const key of ['sets','base','rares','legends']){
+    for(const row of info[key])row.id=khHeroItemId(row.id);
+  }
+  return info;
 }
-function khDrawLoot(boss,party,cls,random=MRND){
-  const info=khLootInfo(boss,party,cls),picks=[];
+function khDrawLoot(boss,party,cls,random=MRND,heroic=false){
+  const info=khLootInfo(boss,party,cls,heroic),picks=[];
   const take=pool=>{if(pool.length)picks.push(ITEM[pool[Math.floor(random()*pool.length)].id])};
   take(info.sets);
   const rest=info.base.slice(),mine=rest.filter(x=>x.favored);
@@ -11420,9 +11548,9 @@ function khJournalPlaces() {
   }
   return {places,byBoss};
 }
-function khJournalLoot(ch,foe,party=null) {
+function khJournalLoot(ch,foe,party=null,heroic=false) {
   const {boss,place}=foe;
-  const info=khLootInfo(boss,party,ch.cls), rows=[];
+  const info=khLootInfo(boss,party,ch.cls,heroic), rows=[];
   for (const kind of ['sets','base','rares','legends','mounts']) {
     if (place.field && kind==='base') {
       const id=ELITE_DROP[boss]||MOB[boss]?.drop;
@@ -11437,16 +11565,16 @@ function khJournalLoot(ch,foe,party=null) {
 }
 /* 按本队职业计算特定装备的出现率。尚未组队时仅展示职业池整体概率和分配规则。
    传奇、稀有、坐骑概率互相独立；常规装备的概率包含了优先抽本职业的第一件。 */
-function khJournalIndex(ch,g) {
+function khJournalIndex(ch,g,heroic=!!g?.heroic) {
   const {places,byBoss}=khJournalPlaces(), sources=Object.create(null);
   for (const place of places) {
     const party=g?.kind==='dungeon'&&g.dgId===place.id&&g.party?.length?g.party:null;
     for (const foe of place.foes) {
-      const {rows,info}=khJournalLoot(ch,foe,party);
+      const {rows,info}=khJournalLoot(ch,foe,party,heroic);
       foe.info=info;foe.rows=rows;
       if (party) {
         // 总图鉴仍保留这次队伍缺少的职业对应来源，标明当前为零，避免让人误以为物品失去来源。
-        const all=khLootInfo(foe.boss,null,ch.cls);
+        const all=khLootInfo(foe.boss,null,ch.cls,heroic);
         for (const kind of ['sets','legends']) for (const item of all[kind]) {
           if (!info[kind].some(x=>x.id===item.id)) {
             const row={id:item.id,kind,p:0,missing:true};
@@ -20136,6 +20264,7 @@ const WEAR = (() => {
   }
   function spec(id, cls, fac) {
     const it = typeof ITEM !== 'undefined' ? ITEM[id] : null; if (!it || !VIS[it.slot]) return null;
+    if (it.heroic) return spec(it.baseId,cls,fac);
     const key = id + '|' + cls + '|' + fac; if (SC[key]) return SC[key];
     const I = idiom(cls, fac), U = it.look || WEAR_U[id] || null, v = hash(id), slot = it.slot, IK = iconOf(it);
     /* 精致程度：白装 0；绿装 1–5（五档以上都是 5，靠配色和 alt 分开）；蓝装 6，紫装 7 */
@@ -28335,6 +28464,7 @@ const ICO = (() => {
   }
 
   function item(g, it) {
+    if(it.heroic)it=ITEM[it.baseId];
     const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     const A = ITEM_ART[it.id];
     if(refine&&showRelic4(it)){c.restore();c=o;return}
@@ -29977,12 +30107,13 @@ function drawRaidMap(c, G, m, big, t) {
   for (const r of M.regions) { const [x, y] = mp(r.cp[0], r.cp[1]); c.fillStyle = '#ffd766'; c.beginPath(); c.moveTo(x - 3 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 3 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '复活点', x, y + 14, '9.5px ' + FONT, '#e8d8ac', 'center', 2.2) }
   for (const u of G.party) if (u !== P && u.alive) { const [x, y] = mp(u.x, u.y); c.fillStyle = '#7fe08a'; c.beginPath(); c.arc(x, y, 1.6 * k, 0, TAU); c.fill() }
   { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
-  if (big) { txt(c, G.dg.n, m.x + 12, m.y + m.h - 12, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
-  else txt(c, G.region ? G.region.n : G.dg.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
+  const prefix=G.heroic?'英雄 · ':'';
+  if (big) { txt(c, prefix+G.dg.n, m.x + 12, m.y + m.h - 12, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
+  else txt(c, prefix+(G.region ? G.region.n : G.dg.n), m.x + m.w / 2, m.y + m.h - 4, G.heroic?'700 10px '+FONT:'9.5px '+FONTS, G.heroic?'#ffd38a':'rgba(232,216,172,.8)', 'center', 2.4);
 }
 function raidBigMapRect() { const M = G.map, bh = Math.min(LH - 60, (LW - 40) * M.h / M.w), bw = bh * M.w / M.h; return { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh } }
 /* 进团本、团灭站起来以后：换场景、镜头对到自己 */
-function raidAfterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg; sceneRaidMap(G); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 60; HUD.ctxOn = null; banner(G.dg.n + ' · ' + G.region.n, '#f0e6d0', 2.4) }
+function raidAfterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg; sceneRaidMap(G); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 60; HUD.ctxOn = null; banner((G.heroic?'英雄 · ':'') + G.dg.n + ' · ' + G.region.n, '#f0e6d0', 2.4) }
 /* 所有职业都可按键开怪。按钮与实际拉怪共用同一视野、区域和距离检查。 */
 function raidCtx() {
   if (G.state !== 'play') return;
@@ -38864,6 +38995,22 @@ function hudLayout() {
   else for (let i=0;i<5;i++) HUD.frames.push({x:SAFE.l+8,y:8+i*(g?.kind==='dungeon'?28:33),w:g?.kind==='dungeon'?111:132,h:g?.kind==='dungeon'?24:29});
   const f = HUD.frames[Math.min(n,10)-1] || HUD.frames[0], dg = g && g.kind === 'dungeon';
   HUD.basic = { x: SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:28 };
+  // 居中排在统计与战斗模式下方，左边让出聊天气泡，右边让出统计浮窗。
+  HUD.retreat = { x:SAFE.l+48, y:HUD.basic.y+35, w:78, h:31 };
+}
+function khRetreatChip(c) {
+  const {x,y,w,h}=HUD.retreat;
+  c.save();
+  rr(c,x+.5,y+.5,w-1,h-1,6);
+  c.fillStyle='rgba(53,28,24,.94)';c.fill();
+  c.lineWidth=1;c.strokeStyle='#bb8061';c.stroke();
+  // 折旗
+  c.fillStyle='#edb090';
+  c.fillRect(x+15,y+8,1.5,16);
+  c.beginPath();c.moveTo(x+16,y+8);c.lineTo(x+29,y+8);c.lineTo(x+25,y+12.5);
+  c.lineTo(x+29,y+17);c.lineTo(x+16,y+17);c.fill();
+  txt(c,'放弃',x+50,y+20,'600 13px '+FONT,'#ffcfaa','center',2);
+  c.restore();
 }
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
 function khBasicChip(c,g) {
@@ -38929,6 +39076,7 @@ function khBarName(id,sk,f={}){
 }
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
+  const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
   // —— 左上：自己和队友的血条 ——
   if (G.party.length > 5) drawRaidFrames(c, G); else      /* 团本：十个人两列小格 */
   for (let i = 0; i < G.party.length; i++) {
@@ -38953,7 +39101,8 @@ function drawHud(c, G) {
     if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * u.cast.t / u.cast.dur, 1.5) }
   }
   // —— 左边：刚捡到的、刚得的经验 ——
-  { let y = HUD.basic.y+HUD.basic.h+16; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
+  { const bar=retreat?HUD.retreat:HUD.basic;
+    let y = bar.y+bar.h+16; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
   // —— 顶上：目标（首领是大血条，别的怪是小血条） ——
   const tg = G.byId[P.target], top = B && B.alive ? B : null;
   if (G.twins && (G.twins[0].alive || G.twins[1].alive)) drawTwinHud(c, G);      // 第二个副本的双首领：两条血条并排
@@ -39076,7 +39225,8 @@ function drawHud(c, G) {
   if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; c.font = '700 ' + (19 * sc).toFixed(1) + 'px ' + FONTS; const w = c.measureText(b.s).width + 44; const g = c.createLinearGradient(LW / 2 - w / 2, 0, LW / 2 + w / 2, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.2, 'rgba(0,0,0,.55)'); g.addColorStop(.8, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(LW / 2 - w / 2, 64, w, 30); txt(c, b.s, LW / 2, 86, c.font, b.col, 'center', 3.5); c.globalAlpha = 1 } }
   if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); txt(c, b.s, LW / 2, HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
   if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
-  if (dg) drawMeter(c,G);
+  if (dg) drawMeter(c,G,fighting);
+  if (retreat) khRetreatChip(c);
   if (G.five && HUD.mapBig) drawFiveMap(c,G,true);
   drawStatusTip(c, G);      /* 乙：点了状态图标弹的小卡（52_status.js） */
 }
@@ -39651,12 +39801,13 @@ function buildMenu() {
       '<div id="idet"><div class="tx">' + (S ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + S.n + '</b>　<span class="dim">' + NPC[CH.fac].find(n => n.id === S.npc).n + '</span><br>' + (CH.fac === 'seal' ? S.s : S.t) + rewardHtml(S) : '<span class="dim">已完成 ' + dn + ' / ' + QUEST.length + ' 个任务</span>') + '</div></div>';
   } else {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
+      '<button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
       '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
-  for (const b of B.querySelectorAll('[data-goset]')) b.onclick = () => { sfx('click'); khSetsPage(() => { buildMenu(); uiShow('menu') }, +b.dataset.goset, CH.cls, b.dataset.slotname) };
+  for (const b of B.querySelectorAll('[data-goset]')) b.onclick = () => { sfx('click'); khSetsPage(() => { buildMenu(); uiShow('menu') }, +b.dataset.goset, CH.cls, b.dataset.slotname, !!ITEM[CH.eq[b.dataset.slotname]]?.heroic) };
   if (MENU_TAB === 'char' || MENU_TAB === 'bag') khFitBind(B);
   for (const b of B.querySelectorAll('.skb')) b.onclick = () => { sfx('click'); SK_SEL = +b.dataset.i; buildMenu() };
   for (const b of B.querySelectorAll('[data-swap]')) b.onclick = () => { const sp = knownSkills(CH).filter(x => CH.bar.indexOf(x) < 0), id = CH.bar.concat(sp)[SK_SEL]; if (!id) return; barSwap(CH, +b.dataset.swap, id); SK_SEL = +b.dataset.swap; sfx('quest', .6); saveGame(); if (G) syncHero(); buildMenu() };
@@ -39669,6 +39820,7 @@ function buildMenu() {
   on('#tadd', () => { if (canSetSkills() && khPathRoleOK('add', TAL_SEL) && talAdd(CH, TAL_SEL)) { khChime('talent'); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
   on('#treset', () => { if (canSetSkills() && khPathRoleOK('reset') && talReset(CH)) { sfx('coin'); saveGame(); if (G) syncHero(); buildMenu() } });
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
+  on('#khGiftMenu',khGiftDialog);
   on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { FX.low = !FX.low; SAVE.set.low = FX.low ? 1 : 0; resize(); buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
   on('#sback', () => { if (G.kind === 'field' && G.calm < 4 && G.player.alive) { $('#sback').textContent = '还在打，脱战了再回'; sfx('fail'); return } sfx('click'); enterCity() }); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });
@@ -39752,10 +39904,61 @@ function showResult() {
   const P = G.player, t = G.t, mm = Math.floor(t / 60) + ' 分 ' + Math.floor(t % 60) + ' 秒', md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; saveGame(); sfx('win');
-  popup(G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : khFiveLootSummary(G.five) + '<div style="min-width:560px">' + rows + '</div>') + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+  popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : khFiveLootSummary(G.five) + '<div style="min-width:560px">' + rows + '</div>') + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+}
+function khRegroup() {
+  // 撤回时队员可能还活着，不能依赖阵亡来清除北冥等延迟伤害。
+  for(const u of G.party){
+    if(u.t2s)t2EndEffects(u);
+    u.stk=u.kb=u.chase=u.queue=u.ai.flee=null;
+    u.khWardSource=u.khPathWall=null;
+    u.wardBy=u.t2ward=0;
+  }
+  retryStage(G);
+  G.stageT=G.t;
+  G.ev.length=0;
+  afterStage();
+  PAUSED=false; ACC=0; uiShow('');
+}
+function khRetreatPrompt() {
+  if(!live() || !khCanRetreat(G))return;
+  const g=G, ch=CH;
+  PAUSED=true;
+  const name=(g.heroic?'英雄 · ':'')+(g.boss?.name || g.region?.n || g.stage.n);
+  const alive=g.party.filter(u=>u.alive).length;
+  const hint=g.big
+    ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
+    : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
+  const html='<div class="rws" style="justify-content:center"><span class="rw gold">'+esc(name)+'</span>'+
+    '<span class="rw">存活 '+alive+' / '+g.party.length+'</span></div>'+
+    '<div class="note">'+hint+'</div><div class="note ok">已获得的奖励保留，放弃不计团灭。</div>';
+  // 弹窗只处理一次。撤退不触发击杀、发装、团灭复盘和队友关系结算。
+  let handled=false;
+  function choose(action) {
+    if(handled || G!==g || CH!==ch || SCREEN!=='pop' || !PAUSED)return;
+    handled=true;
+    if(action==='continue' || !khCanRetreat(g)){
+      PAUSED=false; ACC=0; uiShow('');
+      return;
+    }
+    if(g.big){
+      g.khRetreat='manual';
+      khRaidDiary.retreat(g);
+      crewRaidFinish(g,false);
+    }
+    if(action==='leave')return enterCity();
+    // 全自动若仍开着，刚回到入口就会再次拉怪。只切换本趟的模式。
+    if(g.five && g.auto){setAuto(false);g.khBasic=true}
+    khRegroup();
+  }
+  popup('放弃本次战斗？',html,[
+    {t:'继续战斗',big:1,fn:()=>choose('continue')},
+    {t:'撤回重整',fn:()=>choose('regroup')},
+    {t:'放弃回城',fn:()=>choose('leave')}
+  ]);
 }
 function showWipe() { if (G.big) return showRaidWipe();      /* 团本大地图：在复活点站起来 */
-  PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: () => { retryStage(G); G.ev.length = 0; afterStage(); PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开副本', fn: enterCity }], 'lose') }
+  PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose') }
 function showIdle(r, done) {
   const h = Math.floor(r.h), m = Math.round((r.h - h) * 60);
   popup('离线挂机', '<div class="idle">' + cvs('data-look="' + CH.cls + '|' + CH.race + '|' + CH.fac + '|me" data-glow="1"', 96, 140) + '<div><p>你不在的 <b>' + (h ? h + ' 小时 ' : '') + m + ' 分钟</b>里，' + esc(CH.name) + ' 在营地附近自己打怪' + (r.h >= IDLE_MAX_H ? '（攒满 ' + IDLE_MAX_H + ' 小时了）' : '') + '</p><div class="rws">' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 22) + '+' + num(r.xp) + '</span>' : '') + '<span class="rw gold">' + cvs('data-ui="gold"', 22) + '+' + r.gold + '</span>' + r.items.map(id => itTile(id)).join('')+(r.sold?'<span>背包已满，自动出售 +'+r.sold+' 金币</span>':'') + '</div>' + (r.up ? '<p><b class="gold">升到 ' + CH.lv + ' 级！</b></p>' : '') + '</div></div>', [{ t: '收下', big: 1, fn: done }]);
@@ -39763,32 +39966,59 @@ function showIdle(r, done) {
 }
 
 /* —— 选副本（主城的副本热点点开）：一个副本一张牌——最后那个首领的大画像、其余首领的小像、建议等级；没到等级的灰掉 —— */
-function dgWhy(id) {      // 能进返回空串，不能进返回一句原因
+function dgWhy(id,heroic=false) {      // 能进返回空串，不能进返回一句原因
   const D = DUNGEON[id]; if (CH.lv < D.min) return D.min + ' 级开放';
   if (id==='ruins' && !CH.qd.q11) return '先完成「遗迹的门」';
   { const w7 = raidNeedWhy(id); if (w7) return w7 }      /* 第二个团本：要打倒过幽都狱最后一个首领，或者平均装等够（45_mech7.js） */
-  if (D.raid && raidFrom(CH, id) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
+  if (D.raid && raidFrom(CH,id,heroic) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
   return '';
 }
-function openDgPick() {
+function openDgPick(heroic=false) {
   const nD = DG_LIST.length, W = nD > 4 ? 136 : nD > 3 ? 140 : nD > 2 ? 186 : 216, H = Math.round(W * 118 / 216), fw = W < 180 ? 38 : 50, fh = W < 180 ? 32 : 42;      /* 三张牌以上缩小一点；四张再小；五张以上排两行（.dgs.two），一屏放得下 */
-  const h = '<div class="dgs' + (nD > 3 ? ' sm' : '') + (nD > 4 ? ' two' : '') + (nD > 6 ? ' many' : '') + '">' + DG_LIST.map(id => {
-    const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
+  const h = '<div class="dg-mode" role="group" aria-label="十人团本难度"><b>十人团本</b>'+
+    '<button data-raid-mode="normal">普通</button><button data-raid-mode="heroic">英雄</button><span></span></div>'+
+    '<div class="dgs' + (nD > 3 ? ' sm' : '') + (nD > 4 ? ' two' : '') + (nD > 6 ? ' many' : '') + '">' + DG_LIST.map(id => {
+    const D = DUNGEON[id], f = dgFaces(id), last = f[f.length - 1], why = D.raid?'':dgWhy(id), n = CH.dg[last] || 0, low = CH.lv < D.lv;
     return '<button class="dgc' + (why ? ' lock' : '') + '" data-id="' + id + '" style="width:' + (W + 16) + 'px"><div class="dgp" style="width:' + W + 'px;height:' + H + 'px">' + cvs('data-mob="' + last + '"', W, H) + '<div class="dgf">' + f.slice(0, -1).map(m => cvs('data-mob="' + m + '"', fw, fh)).join('') + '</div><i class="dgl' + (low && !why ? ' low' : '') + '">' + D.lv + '<small>级</small></i></div>' +
-      '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? raidTag(id) : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
+      '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? '' : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
   }).join('') + '</div>';
-  popup('副本', h, [{ t: '集合石', fn: () => openMeetStone(null,openDgPick) }, { t: '开荒册', fn: () => khBook(openDgPick) }, {t:'职业套装',fn:()=>khSetsPage(openDgPick)}, {t:'掉落手册',fn:()=>khCollectionPage(openDgPick,'boss')}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
-  for (const b of $$('#pbody .dgc')) b.onclick = () => { const id = b.dataset.id, why = dgWhy(id); if (why) { sfx('fail'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return } sfx('click'); openMeetStone(id,openDgPick) };
+  const back=()=>openDgPick(heroic);
+  popup('副本', h, [{ t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
+  const modes=$$('#pbody [data-raid-mode]'), cards=$$('#pbody .dgc');
+  // 切换难度只更新团本的进度与锁定状态，复用刚画好的首领画像。
+  function refresh(){
+    for(const b of modes)b.setAttribute('aria-pressed',String((b.dataset.raidMode==='heroic')===heroic));
+    $('#pbody .dg-mode span').textContent=heroic?khHeroRaidHint()+' · 周进度独立':'普通与英雄的周进度独立，五人本固定为普通难度';
+    for(const b of cards){
+      const id=b.dataset.id;
+      if(!DUNGEON[id].raid)continue;
+      const why=dgWhy(id,heroic), tag=b.querySelector('.dgt');
+      b.classList.toggle('lock',!!why);
+      b.classList.toggle('dg-hero',heroic);
+      tag.className='dgt'+(why?' bad':'');
+      tag.textContent=why.startsWith('本周')?raidTag(id,heroic)+' · 完成':why||raidTag(id,heroic);
+    }
+  }
+  for(const b of modes)b.onclick=()=>{sfx('click');heroic=b.dataset.raidMode==='heroic';refresh()};
+  for(const b of cards)b.onclick=()=>{
+    const id=b.dataset.id, mode=heroic&&!!DUNGEON[id].raid;
+    if(dgWhy(id,mode)){sfx('fail');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+    sfx('click');openMeetStone(id,openDgPick,heroic);
+  };
+  refresh();
 }
 /* —— 团本（幽都狱）：选副本牌上的「本周 2/4」、十个人的结算表（两列） —— */
-function raidTag(id) { const all = raidBosses(id), done = raidWeek(CH).done.filter(b => all.indexOf(b) >= 0).length; return (id==='night'?'T3':id==='youdu'?'T1':'T2')+' · 十人 · ' + done + '/' + all.length }
+function raidTag(id,heroic=false) {
+  const all=raidBosses(id), done=raidWeek(CH,heroic).done.filter(b=>all.includes(b)).length;
+  return (id==='night'?'T3':id==='youdu'?'T1':'T2')+' · '+(heroic?'英雄':'普通')+' · '+done+'/'+all.length;
+}
 function raidResultRows(G) {
   const P = G.player, t = Math.max(1, G.t), md = Math.max(1, ...G.party.map(u => u.dmg)), mh = Math.max(1, ...G.party.map(u => u.heal));
   return '<div class="rres">' + G.party.map(u => '<div class="rr2' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + '" data-bust="1"', 22, 22) + '<span class="nm">' + (u === P ? '你' : u.name) + '</span>' +
     '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }
 /* 团本大地图团灭：在这个区域的复活点站起来；打倒的首领、清掉的小怪不复活 */
-function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退':'团灭', ((G.night?.reason||G.night?.failure) && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(G.night.reason||G.night.failure)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: () => { retryStage(G); G.ev.length = 0; afterStage(); PAUSED = false; ACC = 0; uiShow('') } }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
+function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退':'团灭', ((G.night?.reason||G.night?.failure) && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(G.night.reason||G.night.failure)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
 
 
 /* ================= 主城排版（帮手丁三）：两套排法，CITY_LAY = 'a' | 'b' =================
@@ -42222,9 +42452,8 @@ function drawMeterDet(c,G,m,u,mode,T) {
     khMeterText(c,metFmt(r.v/T)+'/秒',right,cy+3.5,small?38:44,'#d8d1c2',9.5,'right');
   });
 }
-function drawMeter(c,G) {
+function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   if (MET.g !== G) { MET.g = G; MET.snap = {}; MET.segment = null; MET.combat = false; khMeterClose(true) }
-  const fighting = G.state==='play' && (G.big ? raidFighting(G) : G.pull && !G.cleared);
   if (MET.combat && !fighting) khMeterClose(false);
   MET.combat = fighting;
   if (HUD.mapBig) { HUD.meterToggle = null; khMeterClose(false); return }
@@ -42388,6 +42617,10 @@ function khCheckImport(save){
   function week(w){
     need(obj(w)&&int(w.wk)&&list(w.done)&&w.done.every(boss),'团本进度异常');
   }
+  function heroWeek(w){
+    week(w);
+    need(w.done.every(id=>own(DROP_N,id))&&new Set(w.done).size===w.done.length,'英雄团本进度异常');
+  }
   function roll(r,wing=false){
     need(obj(r)&&(wing?r.wing&&r.id==='emberwing':item(r.id))&&list(r.rolls,10)&&r.rolls.length,'战利品记录损坏');
     need(int(r.win,-1,r.rolls.length-1)&&r.rolls.filter(p=>p?.me).length===1,'掷点名单异常');
@@ -42428,7 +42661,10 @@ function khCheckImport(save){
         equipment(p.kit.eq,p.c,LV_CAP);
         kitHistory(p.kit);
       }
-      if(p.autoLoot!==undefined)week(p.autoLoot?.week);
+      if(p.autoLoot!==undefined){
+        week(p.autoLoot?.week);
+        if(p.autoLoot.heroWeek!==undefined)heroWeek(p.autoLoot.heroWeek);
+      }
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
     }
     need(khSagaValid(W),'山海见闻或人物经历异常');
@@ -42492,6 +42728,7 @@ function khCheckImport(save){
     for(const [id,n] of Object.entries(ch.dg))need(boss(id)&&int(n),'首领击杀记录异常');
     if(ch.zone)need(own(ZONES,ch.zone),'地图记录异常');
     if(ch.raid)week(ch.raid);
+    if(ch.khHeroWeek!==undefined)heroWeek(ch.khHeroWeek);
     if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
     if(ch.khFits!==undefined){
       need(list(ch.khFits,3),'换装方案损坏');
@@ -42530,12 +42767,17 @@ function khCheckImport(save){
         if(q.kunGain!==undefined)need(int(q.kunGain,1,2)&&KH_KUN_BOSSES.includes(q.boss),'巨鲲碎片结算异常');
         if(q.kunEcho!==undefined)need(q.kunEcho===1&&q.boss==='tq_kunpeng','北冥回响记录异常');
         if(q.looks!==undefined)need(list(q.looks,10)&&q.looks.every(u=>obj(u)&&own(CLS,u.cls)&&own(RACE,u.race)&&obj(u.eq)),'掷点队伍资料异常');
-        for(const r of q.rolls)roll(r);
+        if(q.heroic!==undefined)need(q.heroic===true&&own(DROP_N,q.boss),'战利品难度异常');
+        for(const r of q.rolls){
+          roll(r);
+          need(!!ITEM[r.id].heroic===!!q.heroic,'装备与副本难度不符');
+        }
       }
     }
     for(const k of ['crewMem','meetStone','khShared','khBook','khEliteKills','khTrail','arena','bg'])if(ch[k]!==undefined)need(obj(ch[k]),'角色记录损坏');
     if(ch.khReview!==undefined)need(obj(ch.khReview)&&list(ch.khReview.ready)&&list(ch.khReview.ids)&&list(ch.khReview.keys),'团本复盘记录损坏');
-    for(const r of Object.values(ch.khBook||{})){
+    if(ch.khHeroBook!==undefined)need(obj(ch.khHeroBook)&&Object.keys(ch.khHeroBook).every(id=>own(DROP_N,id)),'英雄开荒记录异常');
+    for(const book of [ch.khBook,ch.khHeroBook])for(const r of Object.values(book||{})){
       need(obj(r),'开荒记录损坏');
       if(r.roster)need(list(r.roster,10)&&r.roster.every(a=>list(a)&&str(a[0])),'首杀阵容异常');
       if(r.last)need(list(r.last.rows)&&r.last.rows.every(a=>list(a)&&str(a[1],512)),'团灭记录异常');
@@ -43281,8 +43523,9 @@ function csInit(){
 
 /* 团本开荒册。只读已结算的战斗事件，按角色、首领存纪录。
    G.khFight 只存在于这轮战斗，满员战斗最多保留各人的最后一击、首个倒下和少量关键节点。
-   CH.khBook 不参与周进度重置。每个首领仅存首杀阵容、一份团灭摘记和累计战绩。 */
+   普通沿用 CH.khBook，英雄使用 CH.khHeroBook。均不参与周重置，每个首领只存首杀阵容、一份团灭摘记和累计战绩。 */
 const khRaidDiary = (() => {
+  const bookKey = heroic => heroic ? 'khHeroBook' : 'khBook';
   const pad = n => String(n).padStart(2, '0');
   const clock = n => { const d = Math.round(n*10); return Math.floor(d/600) + '分' + pad(Math.floor(d/10)%60) + '.' + d%10 + '秒' };
   const point = n => Math.floor(n / 60) + ':' + pad(Math.floor(n % 60));
@@ -43307,7 +43550,8 @@ const khRaidDiary = (() => {
     };
     g.khWipe = null;
     if (!b) return f;
-    const book = ch.khBook || (ch.khBook = {});
+    const key = bookKey(g.heroic);
+    const book = ch[key] || (ch[key] = {});
     const r = book[id] || (book[id] = { first:Date.now(), tries:0, wipes:0, wins:0 });
     r.tries++;
     f.rec = r;
@@ -43438,7 +43682,7 @@ const khRaidDiary = (() => {
       const retreat = result==='retreat';
       if (r && !r.wins && !retreat && f.low>0) r.low = Math.min(r.low ?? 100, f.low);
       if (result==='wipe' || retreat) {
-        if (retreat) line(f,t,'连续 18 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
+        if (retreat) line(f,t,g.khRetreat==='manual'?'主动放弃本次战斗，全队撤退。':'连续 18 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
         const last = {
           id:f.id, region:place(g), left:r?life(f):null, low:f.low, seconds:t, count:r?r.tries:0, retreat,
           missed:f.missed, stopped:f.stopped, hit:f.hit, bad:f.bad, ok:f.ok, dead:f.dead,
@@ -43520,7 +43764,11 @@ const khRaidDiary = (() => {
   .kr-log time{flex:none;width:41px;color:#b49a70;text-align:right;font-size:12px}
   .kr-log div:after{content:'';flex:1;border-bottom:1px dotted #493827}
   .kr-book{display:grid;grid-template-columns:26% minmax(0,1fr);gap:13px}
-  .kr-pick{width:100%;height:33px;border-bottom:1px solid #392f25;text-align:left;padding:0 5px;color:#c9bca4;white-space:nowrap}
+  .kr-modes{display:flex;border:1px solid #645235;border-radius:4px;overflow:hidden;background:#15120e}
+  .kr-modes button{flex:1;height:30px;color:#cabb9f;font-weight:600}
+  .kr-modes button[aria-pressed="true"]{color:#ffe4a4;background:#514125}
+  .kr-modes [data-kr-mode="heroic"][aria-pressed="true"]{color:#ffd2a8;background:#6b3323}
+  .kr-pick{width:100%;height:29px;border-bottom:1px solid #392f25;text-align:left;padding:0 5px;color:#c9bca4;white-space:nowrap}
   .kr-pick span{flex:1;text-overflow:ellipsis;overflow:hidden}
   .kr-pick[aria-pressed="true"]{background:linear-gradient(90deg,#553823,#2d2419);box-shadow:inset 2px 0 #d3a257;color:#f3deab}
   .kr-book article{min-width:0}
@@ -43547,12 +43795,13 @@ const khRaidDiary = (() => {
   const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';
   function wipe(g) {
     const r=g.khWipe, note=!r?.retreat && typeof crewWipeNote==='function'?crewWipeNote(g):'';
-    if (!r) return '<div class="note">在「'+esc(place(g))+'」复活点重整队伍，已击败的敌人不会重生。</div>'+note;
-    const id=r.id, rec = id ? CH.khBook?.[id] : null;
+    const prefix=g.heroic?'英雄 · ':'';
+    if (!r) return '<div class="note">'+prefix+'在「'+esc(place(g))+'」复活点重整队伍，已击败的敌人不会重生。</div>'+note;
+    const id=r.id, rec = id ? CH[bookKey(g.heroic)]?.[id] : null;
     const best = r.retreat ? '本次不计团灭' : rec?.wins ? '已击杀 '+esc(rec.wins)+' 次' : '开荒最低 '+pct(rec?.low);
-    const head = id ? portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+esc(title(id))+'　<small>第 '+r.count+' 次挑战</small></span><strong>'+clock(r.seconds)+'</strong></div>'+bar(r.left)+
+    const head = id ? portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+prefix+esc(title(id))+'　<small>第 '+r.count+' 次挑战</small></span><strong>'+clock(r.seconds)+'</strong></div>'+bar(r.left)+
     '<div class="kr-title"><span>'+(r.retreat?'撤退':'团灭')+'时剩 <em>'+pct(r.left)+'</em></span><small>本次最低 '+pct(r.low)+'　·　'+best+'</small></div></div>' :
-    '<div class="kr-title"><span class="kr-name">'+esc(r.region)+' · 遭遇战</span><strong>'+clock(r.seconds)+'</strong></div>';
+    '<div class="kr-title"><span class="kr-name">'+prefix+esc(r.region)+' · 遭遇战</span><strong>'+clock(r.seconds)+'</strong></div>';
     return css+'<section class="kr-root"><div class="kr-head">'+head+'</div>'+
       '<div class="kr-meter">'+label('全团打断',r.stopped)+label('漏断',r.missed)+label('机制失误',r.hit)+label('倒下',r.dead)+label('你的职责','完成 '+r.ok+' · 失误 '+r.bad)+'</div>'+
       stats(r)+moments(r,5)+note+'<div class="note dim">从「'+esc(r.region)+'」复活点继续。已经打倒的敌人不会回来。</div></section>';
@@ -43585,17 +43834,26 @@ const khRaidDiary = (() => {
       rank('首杀用时',r.killed?clock(r.opening):'—')+
       rank('最快击杀',r.wins?clock(r.fast):'—')+'</div>'+note;
   }
-  function book(back,dg) {
-    const raids=DG_LIST.filter(id=>DUNGEON[id].raid), raid=raids.includes(dg)?dg:raids[0], bosses = raidBosses(raid), records=CH.khBook || {};
-    const wipeId=typeof G!=='undefined' && G?.state==='wipe'?G.khWipe?.id:'';
-    let id = bosses.includes(wipeId)?wipeId:bosses.find(b=>records[b]&&!records[b].wins)||bosses.find(b=>records[b])||bosses[0];
+  function book(back,dg,heroic=!!G?.heroic,selected) {
+    const raids=DG_LIST.filter(id=>DUNGEON[id].raid), raid=raids.includes(dg)?dg:raids[0], bosses = raidBosses(raid);
+    // 翻阅未挑战的难度不会给旧角色新建记录。两种难度切换时保留正在查看的首领。
+    const records=CH[bookKey(heroic)] || {};
+    const wipeId=G?.state==='wipe' && !!G.heroic===heroic ? G.khWipe?.id : '';
+    let id = bosses.includes(selected)?selected:bosses.includes(wipeId)?wipeId:bosses.find(b=>records[b]&&!records[b].wins)||bosses.find(b=>records[b])||bosses[0];
     const n=bosses.filter(b=>records[b]?.wins).length;
     const cards=bosses.map((m,i)=>'<button class="kr-pick" data-rboss="'+m+'" aria-pressed="'+(id===m)+'"><small>'+pad(i+1)+'</small><span>'+esc(title(m))+'</span>'+
       (records[m]?.wins?'<small style="color:#99c894">已胜</small>':records[m]?'<small style="color:#e8bd80">未破</small>':'')+'</button>').join('');
-    const html=css+'<section class="kr-root kr-book"><nav>'+cards+'</nav><article id="krPanel"></article></section>';
-    popup('开荒册 · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
-      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id)})),{t:'传说记录',fn:()=>khLegendBook(()=>book(back,raid))},{t:'返回',fn:back}
+    const modes='<div class="kr-modes" role="group" aria-label="团本难度">'+
+      '<button data-kr-mode="normal" aria-pressed="'+!heroic+'">普通</button>'+
+      '<button data-kr-mode="heroic" aria-pressed="'+heroic+'">英雄</button></div>';
+    const html=css+'<section class="kr-root kr-book"><nav>'+modes+cards+'</nav><article id="krPanel"></article></section>';
+    popup('开荒册 · '+(heroic?'英雄':'普通')+' · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
+      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id,heroic)})),{t:'传说记录',fn:()=>khLegendBook(()=>book(back,raid,heroic,id))},{t:'返回',fn:back}
     ]);
+    for(const b of $$('#pbody [data-kr-mode]')) b.onclick=()=>{
+      const next=b.dataset.krMode==='heroic';
+      if(next!==heroic){sfx('click');book(back,raid,next,id)}
+    };
     const panel=$('#krPanel'), buttons=$$('#pbody [data-rboss]');
     function show(mode) {
       panel.innerHTML=detail(id,records[id],mode);
@@ -43607,11 +43865,16 @@ const khRaidDiary = (() => {
     for(const b of buttons) b.onclick=()=>{sfx('click');id=b.dataset.rboss;show('best')};
     show(wipeId===id&&!G.khRetreat&&records[id]?.last?'last':'best');
   }
-  return {tick,wipe,book,clear};
+  // 暂停时上一拍已经结算。只收尾当前记录，不重放击杀或伪造团灭事件。
+  function retreat(g) {
+    const f=g.khFight;
+    if(f)finish(f,g,'retreat',Math.max(0,g.t-f.start));
+  }
+  return {tick,wipe,book,clear,retreat};
 })();
 function khRecordsTick(g,ch){khRaidDiary.tick(g,ch)}
 function khWipeHTML(g){return khRaidDiary.wipe(g)}
-function khBook(back,dg){khRaidDiary.book(back,dg)}
+function khBook(back,dg,heroic){khRaidDiary.book(back,dg,heroic)}
 function khClearLine(g,id){return khRaidDiary.clear(g,id)}
 
 /* 集合石。名册存角色本人，五人和十人分别有甲、乙两队。计算面板和画候选只发生在组队时。
@@ -43816,7 +44079,7 @@ const MEET = (() => {
     }
   }
   const teamN = i=>i?'乙队':'甲队';
-  const locked = id => dgWhy(id)||(!dgOpen()?'先完成寻找遗迹入口的任务':'');
+  const locked = (id,heroic=false) => dgWhy(id,heroic&&!!DUNGEON[id].raid)||(!dgOpen()?'先完成寻找遗迹入口的任务':'');
   const from = m => m.self?'队长':khInviteMine(m)?'本会':m.src==='world'?'世界':career(m).n?'旧识':'旅人';
   const vacancy = (q,r) => q.S.findIndex((s,i)=>!q.B[i]&&(!r||s.r===r));
   function roster(q,id,ix) {
@@ -43890,11 +44153,12 @@ const MEET = (() => {
     q.B[q.slot]=null;q.B[j]=alt;changed(q);selectRow(q,j);
   }
   function run(q,auto) {
-    if(G||locked(q.id)||(!auto&&!enough(q.S,q.B)))return;
+    const heroic=q.heroic&&!!q.D.raid;
+    if(G||locked(q.id,heroic)||(!auto&&!enough(q.S,q.B)))return;
     save(q,!auto);
     launch=auto?{who:CH,id:q.id,auto:true}:{who:CH,id:q.id,ix:q.ix,B:q.B};
     close(q);uiShow('');
-    try{enterDungeon(q.id)}finally{launch=null}
+    try{enterDungeon(q.id,heroic)}finally{launch=null}
   }
   function close(q) {
     session=null;q.el.onclick=null;q.el.replaceChildren();q.faces.clear();
@@ -43903,8 +44167,9 @@ const MEET = (() => {
     if(session!==q||G||q.who!==CH)return;
     q.hint='';
     switch(key){
-      case 'back':save(q,false);close(q);q.back();return;
+      case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
       case 'modal':q.modal=v;break;
+      case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
         const n=sizeOf(v);
         roster(q,v,n===q.size?q.ix:q.preferred[n]??readPlans()['pick'+n]??0);break;
@@ -44007,32 +44272,38 @@ const MEET = (() => {
       '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
+  // 两个难度共用甲乙队，切换难度不换候选人，也不改角色存档。
+  function difficulty(q){
+    return '<div class="ms-mode" role="group" aria-label="十人团本难度">'+
+      [false,true].map(h=>'<button data-ms-act="difficulty" data-v="'+(h?'heroic':'normal')+'" aria-pressed="'+(h===q.heroic)+'" class="'+(h===q.heroic?'ms-on':'')+'">'+(h?'英雄':'普通')+'</button>').join('')+'</div>';
+  }
   function overlay(q){
     if(!q.modal)return '';
     const dg=q.modal==='dg';
     const list=dg?DG_LIST.map(id=>{
-      const d=DUNGEON[id],why=locked(id);
-      return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id):'可以进入'))+'</small>',id===q.id?'ms-on':'');
+      const d=DUNGEON[id],why=locked(id,q.heroic);
+      return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
     }):['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
-    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b><span>'+(dg?'未开放的副本可提前配队':'可在角色详情里调整专精')+'</span>'+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
+    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>可在角色详情里调整专精</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
     q.paint=[];
-    const full=enough(q.S,q.B),why=locked(q.id);
+    const full=enough(q.S,q.B),why=locked(q.id,q.heroic);
     const size=q.size+' 人',need=roles.map(r=>{
       const n=q.S.filter((s,i)=>s.r===r&&!q.B[i]).length;
       return n?fcol(r,n+' '+ROLE_N[r]):'';
     }).filter(Boolean);
     const reminder=why?'<strong>'+esc(why)+'</strong> · 可提前配队':full?
-      (q.D.raid?raidTag(q.id)+' · 手动走位与开怪':'五人齐了，可以出发'):'还缺 '+need.join('、');
+      (q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
     let note=q.slot>=0&&q.B[q.slot]&&!q.pick?'点中间候选可直接换人':'点左侧位置选人 · 返回时保存';
     if(full&&q.D.raid){
       if(q.id==='youdu'&&!q.B.some(m=>m.self?CH.bar.includes('p_purify'):m.c==='priest'&&role(m)==='heal'))note='建议带一位能净化的'+clsN('priest',CH.fac);
       else if(!q.B.some(m=>role(m)==='dps'&&!CLS[m.c].auto?.melee))note='全近战输出，转火远处目标较难';
     }
-    const hint=esc(q.hint||note);
+    const hint=esc(q.hint||(q.D.raid&&q.heroic?khHeroRaidHint():note));
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+
-      button('modal','dg',q.D.n+'<small>'+q.D.lv+' 级 · '+size+'</small> ▾','ms-dg')+
+      button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
+      (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
@@ -44040,15 +44311,18 @@ const MEET = (() => {
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
   }
-  function open(id,back,chat) {
+  function open(id,back,chat,heroic=false) {
     if(!CH||G)return;
     let e=$('#s-meet');
     if(!e){
       e=document.createElement('div');e.id='s-meet';e.className='scr';$('#ui').appendChild(e);
       document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
     }
-    if(!DG_LIST.includes(id))id=DG_LIST.includes(readPlans().last)?readPlans().last:DG_LIST.filter(k=>!locked(k)).pop()||'ruins';
-    const q=session={el:e,who:CH,back:back||openDgPick,drafts:{},preferred:{},faces:new Map()};
+    if(!DG_LIST.includes(id)){
+      const ids=heroic?DG_LIST.filter(k=>DUNGEON[k].raid):DG_LIST;
+      id=ids.includes(readPlans().last)?readPlans().last:ids.filter(k=>!locked(k,heroic)).pop()||ids[0];
+    }
+    const q=session={el:e,who:CH,heroic,back:back||openDgPick,drafts:{},preferred:{},faces:new Map()};
     // 私信可预览有空位的另一支队。离开预览不改常用阵容，只有保存或出发会采用。
     const letter=chat?.letter && chat.owner===CH && chat.dg===id;
     roster(q,id,letter?chat.ix:(readPlans()['pick'+sizeOf(id)]===1?1:0));
@@ -44078,6 +44352,9 @@ const MEET = (() => {
 .ms-bar>div{margin-left:auto}
 .ms-bar>div button,.ms-filter button,.ms-spec button,.ms-page button,.ms-grid button{background:linear-gradient(#28231e,#1c1916);border:1px solid #4d4234;border-radius:2px;height:32px;padding:0 12px}
 .ms-frame .ms-on{color:#ffe1a2!important;border-color:#a98450!important;box-shadow:inset 0 0 0 1px #49361c;background:linear-gradient(#5c4429,#392716)!important}
+.ms-frame .ms-mode{display:flex;gap:3px;margin-left:0}
+.ms-frame .ms-mode button{border:1px solid #63503b;border-radius:3px;min-width:46px;height:32px;padding:0 9px;font-size:13px;background:#161310}
+.ms-frame .ms-mode [data-v="heroic"].ms-on{background:linear-gradient(#753526,#451d19)!important;border-color:#c27950!important;color:#ffcf90!important}
 .ms-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.98fr);gap:10px;padding:8px 13px;min-height:0}
 .ms-body section{min-width:0;min-height:0}
 .ms-team,.ms-recruit{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:33px minmax(0,1fr);gap:4px}
@@ -44171,6 +44448,11 @@ const MEET = (() => {
   .ms-foot>div{font-size:11px}
   .ms-foot .big{padding:7px 9px;font-size:14px}
 }
+@container(max-width:585px){
+  .ms-bar>b canvas{display:none}
+  .ms-bar .ms-mode button{min-width:40px;padding:0 4px}
+  .ms-mask header{gap:7px}
+}
 `;
   function chatSlots(id,requested){
     const n=sizeOf(id),a=readPlans(),ix=requested??(a['pick'+n]===1?1:0);
@@ -44178,7 +44460,11 @@ const MEET = (() => {
   }
   return {open,apply,replace,chatSlots};
 })();
-function openMeetStone(id,back){MEET.open(id,back)}
+function khHeroRaidHint(){
+  const {hp,pow}=KH_HEROIC.boss;
+  return '首领生命 +'+Math.round((hp-1)*100)+'% · 攻强 +'+Math.round((pow-1)*100)+'% · 装等 +'+KH_HERO_IL_BONUS;
+}
+function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 function meetApply(g){return MEET.apply(g)}
 function meetKick(g,u){MEET.replace(g,u,null)}
 function meetJoin(g,u,m){MEET.replace(g,u,m)}
@@ -44309,8 +44595,9 @@ const khLootUnsaved=new WeakSet();
 function khQueueLoot(boss,last) {
   if (!G || G.kind!=='dungeon' || !CH || !boss || !DROP[boss]?.length || !KH_LOOT_RULE[boss] || !G.dg.stages.some(s=>s.boss===boss)) return;
   const paid = G.khCredited || (G.khCredited={});
-  if (paid[boss] || DROP_N[boss] && raidWeek(CH).done.includes(boss)) return;
-  const first = !CH.dg[boss], rolls = rollLoot(CH,boss,G.party);
+  const heroic=!!(G.heroic && G.raid && DROP_N[boss]);
+  if (paid[boss] || DROP_N[boss] && raidWeek(CH,heroic).done.includes(boss)) return;
+  const first = !CH.dg[boss], rolls = rollLoot(CH,boss,G.party,MRND,heroic);
   paid[boss] = 1;
   khRelBattle(G,boss,true,first);
   const xp = khBossXp(G,CH,boss,last);
@@ -44321,11 +44608,13 @@ function khQueueLoot(boss,last) {
     // 先为本次整箱掉落确定资格，再锁定会员本周的出勤。领取拖到下周也不会占用新一周。
     if(DROP_N[boss]&&CH.guild)for(const v of rolls[0].rolls){
       const p=khGuildPerson(v.guildId,v.n,v.cls);
-      if(!v.khLocked&&khGuildOwn(CH,p))khAutoLock(p,boss,socNow());
+      if(!v.khLocked&&khGuildOwn(CH,p))khAutoLock(p,boss,socNow(),heroic);
     }
     const title = (G.stage?.boss===boss && G.stage.bn) || MOB[boss]?.n.split(' · ').pop() || boss;
     const looks=G.party.map(u=>({cls:u.cls,race:u.race,fac:u.fac,eq:{...heroEq(u)}}));
     const q={boss,title,first,last,index:0,rolls,looks,xp};
+    // 待分配箱独立保存难度，退回主城或换设备后也无需从当前副本推断。
+    if(heroic){q.heroic=true;q.title='英雄 · '+title}
     // 沿用本局和本周的首领结算锁。碎片与战利品一起存盘，回看或重试不补发。
     if(KH_KUN_BOSSES.includes(boss)&&!khMountOwned(CH,'jukun')){
       const have=CH.khKunScales||0;
@@ -44913,7 +45202,7 @@ function khGuildTag(ch,party,rows){
       const x=row.rolls?.[index];
       if(x&&x.khBot!==undefined&&!x.me&&x.n===p.n&&x.cls===p.c){
         x.guildId=p.i;x.khBot=p.i;x.guildRole=roleOf(u);
-        if(DROP_N[row.boss]&&khAutoDone(p.autoLoot||{},socNow()).includes(row.boss)){x.choice='pass';x.khLocked=true}
+        if(DROP_N[row.boss]&&khAutoDone(p.autoLoot||{},socNow(),ITEM[row.id]?.heroic).includes(row.boss)){x.choice='pass';x.khLocked=true}
       }
     }
   });
@@ -46434,42 +46723,47 @@ function khMountToggle(g) {
     toast(KH_MOUNTS[CH.khSaddle].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
   }else{sfx('click');toast('已下马','ride-off')}
 }
-function khMountGiftDialog(id,back){
-  const name=esc(CH.name),mount=KH_MOUNTS[id].n,gift=KH_STABLE_GIFTS[id];
-  const field=id==='kunpeng'?'khKunpeng':'khJukun';
+function khGiftDialog(){
+  const back=()=>openMenu('set');
+  if(G)return popup('兑换码','<div class="note">请回到主城，在「设置」中使用兑换码。</div>',
+    [{t:'返回设置',big:1,fn:back}]);
+  const ch=CH,save=SAVE;
   let pending=false;
   const submit=async()=>{
-    if(pending)return;
+    if(pending||!active())return;
     pending=true;
-    const input=$('#'+field+'Code'),note=$('#'+field+'Note');
-    const active=()=>SCREEN==='pop'&&input.isConnected&&$('#'+field+'Code')===input;
     input.readOnly=true;
-    const error=await khRedeemMount(id,input.value,active);
+    const {error,message}=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G);
     if(!active())return;
     if(error){
       note.textContent=error;
       input.readOnly=false;pending=false;
       return
     }
-    input.value='';
+    input.value='';input.blur();
     khChime('talent');
-    back();
+    popup('兑换成功','<div class="khGift"><b class="gold">'+esc(ch.name)+'</b>'+esc(message)+'</div>',
+      [{t:'返回设置',big:1,fn:back},{t:'继续兑换',fn:khGiftDialog}]);
   };
-  popup('驿站赠礼 · '+mount,
-    '<div class="khGift"><label for="'+field+'Code">领取角色　<b class="gold">'+name+'</b></label>'+
-    '<input id="'+field+'Code" type="text" maxlength="42" aria-label="'+mount+'兑换码" placeholder="粘贴 '+gift.prefix+' 开头的兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
-    '<div id="'+field+'Note" role="status">每份存档只能领取一次，请确认角色。</div></div>',
-    [{t:'领取并骑乘',big:1,fn:submit},{t:'取消',fn:back}]);
-  $('#'+field+'Code').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
+  popup('兑换码',
+    '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
+    '<input id="khGiftCode" type="text" maxlength="42" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
+    '<div id="khGiftNote" role="status">每个兑换码限本存档领取一次，坐骑领取后自动骑乘。</div></div>',
+    [{t:'立即兑换',big:1,fn:submit},{t:'返回设置',fn:()=>{input.value='';input.blur();back()}}]);
+  const input=$('#khGiftCode'),note=$('#khGiftNote');
+  const active=()=>SCREEN==='pop'&&input.isConnected&&$('#khGiftCode')===input;
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
 }
 function khKunRoute(ch){
   if(khMountOwned(ch,'jukun'))return '<section class="khKunMap">已收藏巨鲲，不再掉落碎片。<br>天倾墟内击败鲲鹏、共工并完成「北冥回响」可收集碎片，集齐 '+KH_KUN_COST+' 枚兑换。也可通过驿站赠礼获得。</section>';
-  const ready=khKunReady(ch),done=ch.raid?.wk===weekKey(Date.now())?ch.raid.done:[];
-  const row=(id,name)=>'<div class="khKunRow"><b>'+name+'</b><span>'+(done?.includes(id)?'本周已击杀':ready?'碎片已满':'周首杀 +1')+'</span></div>';
+  const ready=khKunReady(ch),wk=weekKey(Date.now());
+  const progress=(week,id)=>week?.wk===wk&&week.done?.includes(id)?'本周已击杀':ready?'碎片已满':'周首杀 +1';
+  const row=(id,name)=>'<tr><th scope="row">'+name+'</th><td>'+progress(ch.raid,id)+'</td><td>'+progress(ch.khHeroWeek,id)+'</td></tr>';
   return '<section class="khKunMap"><div class="khKunRow"><b class="q5">巨鲲碎片　'+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+'</b>天倾墟 · 十人</div>'+
-    row('tq_kunpeng','鲲鹏')+row('tq_gonggong','共工')+
-    '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>在同一次鲲鹏战中，亲自躲过两次「坠海」，并在击杀时存活，本周首杀额外获得 1 枚。</div>'+
-    (ready?'已集齐，可在主城「坐骑」兑换。':'碎片按角色累积，周一只重置首杀。集齐 '+KH_KUN_COST+' 枚回主城「坐骑」兑换。')+'</section>';
+    '<table class="khKunWeek"><thead><tr><th>首领</th><th>普通</th><th>英雄</th></tr></thead><tbody>'+
+    row('tq_kunpeng','鲲鹏')+row('tq_gonggong','共工')+'</tbody></table>'+
+    '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>同一场战斗亲自躲过两次「坠海」，击杀鲲鹏时存活，该难度本周首杀额外获得 1 枚。</div>'+
+    (ready?'已集齐，可在主城「坐骑」兑换。':'两种难度的首杀分别在周一重置。碎片按角色累积，集齐 '+KH_KUN_COST+' 枚回主城「坐骑」兑换。')+'</section>';
 }
 function khKunDialog(back){
   const save=SAVE,ch=CH,btn=[],ready=khKunReady(ch)&&!G;
@@ -46522,11 +46816,13 @@ function khMountPage(back,selected) {
     if(kun&&!owned)info='<span class="khTide">巨鲲碎片　'+esc(CH.khKunScales||0)+' / '+KH_KUN_COST+
       '<br>天倾墟 · 鲲鹏、共工周首杀</span>';
     const state=active===id?'骑乘中':owned?'已收藏':ready?'可兑换':khMountClaimable(CH,id)?'待领取':'未获得';
+    const gift=KH_STABLE_GIFTS[id];
+    const hint=gift&&!owned&&!SAVE[gift.flag]?'赠礼请到主城「设置 → 兑换码」领取。':'战场交锋时自动下马，竞技场禁骑。按 V 或点摇杆左侧的马蹄切换。';
     const body='<div class="khHorse" style="width:'+w+'px">'+
       '<div class="khHerd">'+cells+'</div>'+
       '<div class="khSaddle'+(kun?' khKunArt':'')+'"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+(kun?'<em>神话</em>':'')+'</b><small>'+state+'</small></div>'+
       '<canvas id="khHorseCanvas" width="482" height="268"></canvas><div class="khBridle">'+M.d+'</div>'+info+'</div></div>'+
-      '<div class="khHorseNote" style="width:'+w+'px">野外脱战 +60%　副本脱战 +35%　副本可骑战，战斗中恢复原速。<br>战场交锋时自动下马，竞技场禁骑。按 V 或点摇杆左侧的马蹄切换。</div>';
+      '<div class="khHorseNote" style="width:'+w+'px">野外脱战 +60%　副本脱战 +35%　副本可骑战，战斗中恢复原速。<br>'+hint+'</div>';
     const btn=[];
     const canClaim=khMountClaimable(CH,id);
     const equip=()=>{
@@ -46536,10 +46832,7 @@ function khMountPage(back,selected) {
       khMountSync(G,CH);saveGame();draw()
     };
     const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
-    const gift=KH_STABLE_GIFTS[id];
     if(kun&&!owned)btn.push({t:ready&&!G?'碎片兑换':'碎片来源',big:ready&&!G,fn:()=>khKunDialog(draw)});
-    if(!G&&gift&&!owned&&!SAVE[gift.flag])
-      btn.push({t:'兑换码',big:!ready,fn:()=>khMountGiftDialog(id,draw)});
     if((owned||canClaim)&&!locked)btn.push({t:canClaim?'领取并骑乘':active===id?'下马':'骑乘',big:1,fn:equip});
     btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
       SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
@@ -46563,8 +46856,9 @@ function khMountPage(back,selected) {
   draw()
 }
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-.khGift{width:min(356px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
-.khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text}
+#khGiftMenu{color:#f9d589;font-weight:700;background:linear-gradient(#543e22,#2e2114);border-color:#b58d53}
+.khGift{width:min(360px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
+.khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 .khGift input:focus{outline:1px solid #e5c47f}
 .khGift [role=status]{font-size:13px;line-height:1.5;color:#dfba82}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
@@ -46593,7 +46887,10 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khSaddle .khTide{color:#94e8dd;font-size:12px}
 .khKunMap{width:min(372px,100%);margin:auto;color:#d4c19b;line-height:1.55;font-size:13px;text-align:left}
 .khKunRow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #675b4566}
-.khKunRow span{color:#b1cfbb}
+.khKunWeek{width:100%;border-collapse:collapse;text-align:center}
+.khKunWeek :is(td,th){padding:4px;border-bottom:1px solid #675b4566}
+.khKunWeek tr>:first-child{text-align:left}
+.khKunWeek td{color:#b1cfbb}
 .khKunHint{margin:9px 0;padding:7px 10px;background:#17475244;border-left:2px solid #81bcb3;color:#e1dac1}
 .khKunHint b{color:#92e3d8}
 #khTradeNote{font-size:13px;color:#edd094;margin-top:8px;text-align:center}
@@ -46775,7 +47072,7 @@ function khFitTry(it,slot){
   const h='<div class="khFTry">'+cvs('id="khTrialGear"',124,188)+
     '<div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+'<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div></div>';
   const buttons=[];
-  if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot)});
+  if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot,!!it.heroic)});
   if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend?'legend':it.setTier?'set':'item',it.id)});
   buttons.push({t:'返回',fn:khFitBack});
   popup('试穿',h,buttons);
@@ -47130,15 +47427,17 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
    背包、开荒册和副本选关都可传入返回回调，原先的战斗暂停状态由调用方保存。 */
 function khLegendBook(back) {
   if(!CH)return;
-  const first=Object.values(KH_LEGEND).filter(id=>CH?.khFinds?.[id])
+  const first=Object.keys(CH.khFinds||{}).filter(id=>ITEM[id]?.legend)
     .sort((a,b)=>CH.khFinds[b].at-CH.khFinds[a].at)[0];
   khCollectionPage(back,'legend',ITEM[CH.eq.weapon]?.legend?CH.eq.weapon:first||KH_LEGEND[CH.cls]);
 }
-function khCollectionPage(back,section='boss',pick='') {
+function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   if(!CH)return;
   if(typeof back!=='function')back=()=>{buildCity();uiShow('city')};
-  const ch=CH, {places,byBoss,sources}=khJournalIndex(ch,G), portraits=new Map();
-  const thisWeek=ch.raid?.wk===weekKey(Date.now())&&Array.isArray(ch.raid.done)?ch.raid.done:[];
+  const ch=CH, portraits=new Map(), indexes={};
+  // 只建立正在看的难度索引。切换书页保留难度，心愿和首获可直达任一版本。
+  const index=hero=>indexes[+hero]??=khJournalIndex(ch,G,hero);
+  let {places,byBoss,sources}=index(ITEM[pick]?!!ITEM[pick].heroic:heroic), thisWeek;
   const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'传说',mount:'坐骑',wish:'心愿',found:'首获'};
   const all=Object.values(ITEM), seen=id=>!!ch.khFinds?.[id], wanted=id=>khWished(ch,id);
   const owned=id=>khHeldState(ch,id), slotName=s=>({ring:'戒指',trinket:'饰品'})[s]||SLOT_N[s];
@@ -47158,7 +47457,7 @@ function khCollectionPage(back,section='boss',pick='') {
   function firstFind(id) {
     const r=ch.khFinds?.[id];if(!r)return '';
     if(!r.at)return '<div class="jFirst">旧存档已收录，首获时间不详。</div>';
-    const fo=byBoss[r.boss], origin=fo?fo.place.n+' · '+fo.n:MOB[r.boss]?.n||r.source||'';
+    const fo=byBoss[r.boss], origin=fo?(ITEM[id]?.heroic?'英雄 · ':'')+fo.place.n+' · '+fo.n:MOB[r.boss]?.n||r.source||'';
     const dice=r.dice?.length>1?'同点加掷 '+r.dice.join(' → '):(r.choice==='greed'?'贪婪':r.choice==='need'?'需求':'掷出')+' '+r.roll;
     return '<div class="jFirst"><div><b>首次获得</b>　'+time(r.at)+'</div>'+
       (origin?esc(origin)+(r.kills?' · 第 '+r.kills+' 次击杀':''):'')+
@@ -47177,8 +47476,8 @@ function khCollectionPage(back,section='boss',pick='') {
     const list=src.slice().sort((a,b)=>(b.row.pool||b.row.p)-(a.row.pool||a.row.p));
     return heading('掉落首领　<small>每次有效击杀</small>')+
       (split?'<div class="jNote">组队后按队中不同职业等分，队中缺少该职业时不会掉落。装备还需掷点。</div>':'')+
-      list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+esc(foe.place.n+' · '+foe.n)+'</span>'+
-      '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
+      list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+'</span>'+
+      '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
   }
   function ascendDetail(it){
     if(!it.legend||it.setCls!==ch.cls)return '';
@@ -47186,7 +47485,8 @@ function khCollectionPage(back,section='boss',pick='') {
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
       have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
     return heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
-      '<br>每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。装等 53 升到 55 需 4 枚，再升到 57 需 8 枚。保留原特效。</div>';
+      '<br>每种难度每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。'+
+      (it.heroic?'英雄装等 57 → 59 → 61':'普通装等 53 → 55 → 57')+'，两次升阶各需 4 枚、8 枚，保留原特效。</div>';
   }
   function itemDetail(id) {
     const m=khCatalogMount(id),it=khCatalogItem(id);
@@ -47209,7 +47509,7 @@ function khCollectionPage(back,section='boss',pick='') {
     const guide=KH_DUTIES[boss]?.[({tank:0,heal:1,dps:2})[roleOfChar(ch)]];
     const skills=(mob.abil||[]).flatMap(a=>a.n).filter(Boolean).slice(0,5);
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
-    const who=place.raid?'十人团本':place.field?'野外精英':'五人副本';
+    const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
     const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团坐骑':'个人坐骑']].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('');
@@ -47218,11 +47518,11 @@ function khCollectionPage(back,section='boss',pick='') {
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
       const label=khCatalogMount(r.id)?(item.team?'全团坐骑':'个人坐骑'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
       return '<button class="jDrop'+(r.id===state.focus?' jMark':'')+'" data-jdrop="'+r.id+'">'+icon(r.id,33)+'<span>'+tag(r.id)+
-       '<small>'+esc(label)+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
+       '<small>'+esc(label)+(place.raid&&item.il?' · 装等 '+item.il:'')+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
     }).join('');
     return '<div class="jFoes'+(place.foes.length>4?' jRaid':'')+'">'+preview+'</div>'+
       '<div class="jFace">'+cvs('data-mob="'+boss+'"',88,72)+'<div><small>'+who+' · '+esc(place.n)+' · '+foe.lv+' 级</small>'+
-      '<div><b>'+esc(n)+'</b><span>击杀 '+khFindKills(ch,boss)+' 次'+(thisWeek.includes(boss)?' · 本周已结算':'')+'</span></div><div class="jTip">'+esc(tip)+'</div></div></div>'+
+      '<div><b>'+esc(n)+'</b><span>总击杀 '+khFindKills(ch,boss)+' 次'+(thisWeek.includes(boss)?' · 本周已结算':'')+'</span></div><div class="jTip">'+esc(tip)+'</div></div></div>'+
       '<div class="jRates">'+rates+(KH_SHARDS[boss]?'<span class="gold">周首杀 · 晨星碎片 ×'+KH_SHARDS[boss]+'</span>':'')+'</div>'+
       (kunSource(boss)&&!khMountOwned(ch,'jukun')?'<button class="jRoute" data-jdrop="jukun"><span class="q5">巨鲲碎片 '+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+mark('jukun')+'</span><em>'+
         (khKunReady(ch)?'已集齐':thisWeek.includes(boss)?'本周已结算':boss==='tq_kunpeng'?'周首杀 +1 · 挑战 +1':'周首杀 +1')+' ›</em></button>':'')+
@@ -47230,22 +47530,28 @@ function khCollectionPage(back,section='boss',pick='') {
       '<div class="jDrops">'+cards+'</div>'+
       '<div class="jNote">'+(place.field?'蓝装已有时改掉绿装，稀有装备和坐骑单独判定。':
       (rows.some(r=>r.pool)?'职业数指队中不同职业的数量。组队后只掉队内职业的传说和套装。':'')+
-      '额外掉落单独判定。'+(place.raid?'每周每位首领仅首次有效击杀结算。':''))+'</div>';
+      '额外掉落单独判定。'+(place.raid?'普通和英雄每周独立结算。英雄同款装备装等 +'+KH_HERO_IL_BONUS+'，同阶套装可混穿。':''))+'</div>';
   }
   function mineButton() {
     return '<button data-jgo="mine" aria-pressed="'+state.mine+'">'+(state.mine?'本职业':'全职业')+' ▾</button>';
   }
-  function initial(tab,id) {
+  function initial(tab,id,hero) {
     if(!Object.hasOwn(sections,tab))tab='boss';
     if(tab==='item'&&khCatalogItem(id))tab=tabOf(id);
+    if(ITEM[id])hero=!!ITEM[id].heroic;
     if(tab==='boss') {
       const place=places.find(p=>p.id===id);
       const current=places.find(p=>p.id===G?.dgId);
+      if((byBoss[id]?.place||place)?.raid===false)hero=false;
       id=byBoss[id]?.boss||place?.foes[0].boss||byBoss[G?.boss?.mob]?.boss||current?.foes[0].boss||places[0].foes[0].boss;
+      if(hero&&!byBoss[id].place.raid)id=places.find(p=>p.raid).foes[0].boss;
     }
-    if(tab==='legend'&&!id)id=ITEM[ch.eq.weapon]?.legend?ch.eq.weapon:KH_LEGEND[ch.cls];
+    if(tab==='legend'&&!id){
+      const own=ITEM[ch.eq.weapon];
+      id=own?.legend&&!!own.heroic===hero?own.id:hero?khHeroItemId(KH_LEGEND[ch.cls]):KH_LEGEND[ch.cls];
+    }
     if(tab==='mount'&&!id)id=ch.khSaddle||'horse';
-    return {tab,id,slot:'',mine:tab==='boss'||!id||!khCatalogItem(id)||usable(id),page:0};
+    return {tab,id,heroic:hero,slot:'',mine:tab==='boss'||!id||!khCatalogItem(id)||usable(id),page:0};
   }
   function items() {
     const {tab,mine,slot}=state;
@@ -47255,10 +47561,12 @@ function khCollectionPage(back,section='boss',pick='') {
     if(tab==='legend'){
       // 未获得的两阶也要能从图鉴、首获和心愿列表直接定位到详情。
       return [ch.cls,...CLS_LIST.filter(c=>c!==ch.cls)].flatMap(c=>{
-        const id=KH_LEGEND[c];return [id,id+'_55',id+'_57'].filter(k=>ITEM[k])
+        const ids=[];
+        for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
+        return ids;
       });
     }
-    const ids=all.filter(it=>tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
+    const ids=all.filter(it=>!!it.heroic===state.heroic&&tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
     if(tab==='item')ids.sort((a,b)=>ITEM[b].il-ITEM[a].il||ITEM[b].q-ITEM[a].q);
     return ids;
   }
@@ -47276,6 +47584,7 @@ function khCollectionPage(back,section='boss',pick='') {
     const start=state.page*size;
     const visible=ids.slice(start,start+size);
     if(!visible.includes(state.id))state.id=visible[0]||'';
+    if((state.tab==='wish'||state.tab==='found')&&ITEM[state.id])useMode(!!ITEM[state.id].heroic);
     const picks=visible.map(id=>{
       const it=khCatalogItem(id);
       const info=it.setTier?'T'+it.setTier+' · '+it.source:it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
@@ -47292,7 +47601,7 @@ function khCollectionPage(back,section='boss',pick='') {
   }
   function bosses() {
     const foe=byBoss[state.id], selected=foe.place;
-    const nav=places.map(p=>{
+    const nav=places.filter(p=>!state.heroic||p.raid).map(p=>{
       const last=p.foes[p.foes.length-1],target=selected===p?foe:p.foes.find(chasing)||p.foes[0];
       const wish=p.foes.some(chasing);
       return '<button class="jEntry" data-jplace="'+target.boss+'" aria-pressed="'+(selected===p)+'">'+
@@ -47302,11 +47611,21 @@ function khCollectionPage(back,section='boss',pick='') {
     return columns('<div class="jList scroll">'+nav+'</div>',bossDetail(foe));
   }
   function columns(nav,article) {
-    return '<div class="jColumns"><nav>'+nav+'</nav><article class="scroll">'+article+'</article></div>';
+    const modes=['wish','mount','found'].includes(state.tab)?'':
+      '<div class="jToolbar jModes"><button data-jmode="normal" aria-pressed="'+!state.heroic+'">普通</button>'+
+      '<button data-jmode="heroic" aria-pressed="'+state.heroic+'">英雄</button></div>';
+    return '<div class="jColumns"><nav>'+modes+nav+'</nav><article class="scroll">'+article+'</article></div>';
   }
-  let state=initial(section,pick), prior=null;
+  let state=initial(section,pick,heroic), prior=null;
+  function useMode(hero){
+    state.heroic=hero;
+    ({places,byBoss,sources}=index(hero));
+    const progress=hero?ch.khHeroWeek:ch.raid;
+    thisWeek=progress?.wk===weekKey(Date.now())&&Array.isArray(progress.done)?progress.done:[];
+  }
   const draw=(keep=false)=>{
     if(ch!==CH)return;
+    useMode(state.heroic);
     const pos=keep?$('#pbody .jList')?.scrollTop||0:0;
     const tabs=Object.entries(sections).map(([key,label])=>'<button data-jtab="'+key+'" aria-pressed="'+(key===state.tab)+'">'+label+'</button>').join('');
     const body=state.tab==='boss'?bosses():inventory();
@@ -47334,11 +47653,22 @@ function khCollectionPage(back,section='boss',pick='') {
       if(!b||b.disabled||!root.isConnected||ch!==CH)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
-      if(d.jtab) {state=initial(d.jtab);prior=null}
+      if(d.jtab) {state=initial(d.jtab,'',state.heroic);prior=null}
+      else if(d.jmode){
+        const hero=d.jmode==='heroic';
+        if(hero===state.heroic)return;
+        if(state.tab==='boss'){
+          const id=byBoss[state.id].place.raid?state.id:places.find(p=>p.raid).foes[0].boss;
+          state=initial('boss',id,hero);
+        }else{
+          const it=ITEM[state.id], id=hero?khHeroItemId(state.id):it?.baseId;
+          state={...state,id:id&&!!ITEM[id]?.heroic===hero?id:'',page:0,heroic:hero};
+        }
+      }
       else if(d.jplace||d.jboss||d.jitem) {state.id=d.jplace||d.jboss||d.jitem;draw(true);return}
       else if(d.jdrop||d.jtarget){
         prior={...state};
-        state=d.jtarget?initial('boss',d.jtarget):initial(tabOf(d.jdrop),d.jdrop);
+        state=d.jtarget?initial('boss',d.jtarget,state.heroic):initial(tabOf(d.jdrop),d.jdrop,state.heroic);
         if(d.jtarget){state.focus=prior.id;state.mine=usable(prior.id)}
       }
       else if(d.jwish) {khWishToggle(ch,d.jwish);saveGame();draw(true);return}
@@ -47353,13 +47683,13 @@ function khCollectionPage(back,section='boss',pick='') {
           [{t:'取消',fn:draw},{t:'确认升阶',big:1,fn:()=>{
             if(ch!==CH)return;
             const next=khAscend(ch,id,saveGame);
-            if(next){state=initial('legend',next);khChime('relic',4);if(G)syncHero()}
+            if(next){state=initial('legend',next,state.heroic);khChime('relic',4);if(G)syncHero()}
             else toast('升阶失败，碎片已保留');
             draw();
           }}]);
         return;
       }
-      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot);return}
+      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot,!!it.heroic);return}
       else if(go==='stable'){khMountPage(draw,state.id);return}
       else return;
       draw();
@@ -47410,6 +47740,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .jRates{justify-content:space-around;min-height:25px;flex-wrap:wrap;gap:3px 8px;color:#c7b497;background:#100d0a;border-block:1px solid #54412a}
 .jRates b{font-size:13px;color:#ebd199}
 .jToolbar,.jActions{justify-content:space-between;min-height:36px}
+.jModes button{flex:1}
 .jToolbar button,.jActions button,.jToolbar select{padding:0 6px;font-size:12px}
 .jToolbar select{background-color:#1e1813;min-width:0;flex:1;border-color:#4e4030;letter-spacing:0}
 .jToolbar b,.jLabel,.jFirst b{font:600 13px var(--serif);color:#e5cb93}
@@ -48050,7 +48381,10 @@ function khAutoUnread(g){
 function khAutoKnown(ch,b){
   return !!(ch.dg?.[b]>0||ch.khBook?.[b]?.wins>0||ch.raid?.done?.includes(b)||ch.guild.auto?.cleared.includes(b));
 }
-function khAutoDone(a,t){return a.week?.wk===weekKey(t)?a.week.done:[]}
+function khAutoDone(a,t,heroic=false){
+  const r=heroic?a.heroWeek:a.week;
+  return r?.wk===weekKey(t)?r.done:[];
+}
 function khAutoProgress(g){
   const done=khAutoDone(khAutoState(g),socNow());
   return KH_AUTO_RAIDS.map(dg=>{
@@ -48203,10 +48537,11 @@ function khAutoRun(W,g,t,q,manual=false){
   khAutoReport(g,r);
   return true;
 }
-function khAutoLock(p,boss,t){
-  const done=khAutoDone(p.autoLoot||{},t);
+function khAutoLock(p,boss,t,heroic=false){
+  // 自主出团仍只消耗普通资格。玩家带团的英雄资格另计，不覆盖另一档。
+  const old=p.autoLoot||{week:{wk:weekKey(t),done:[]}}, done=khAutoDone(old,t,heroic).slice();
   if(!done.includes(boss))done.push(boss);
-  p.autoLoot={week:{wk:weekKey(t),done}};
+  p.autoLoot={...old,[heroic?'heroWeek':'week']:{wk:weekKey(t),done}};
 }
 // 先把一天的训练按时间排序，到集合点再出团。相同的随机种子和时间表用于离线与在线。
 const KH_AUTO_DIRTY=new WeakSet();
@@ -51570,6 +51905,13 @@ function resize() {
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
 const live = () => G && SCREEN === 'play' && !PAUSED;
+// 主角倒下后，队友仍在作战时也能撤回。等待分装或胜负结算时不能打断流程。
+function khDungeonFighting(g) {
+  return g?.kind==='dungeon' && g.state==='play' && (g.big ? raidFighting(g) : g.pull && !g.cleared);
+}
+function khCanRetreat(g, fighting=khDungeonFighting(g)) {
+  return !!fighting && !HUD.mapBig && !PEND && !CH?.khLoot?.length;
+}
 function press(i) {
   if (!live() || G.state !== 'play') return;
   if (!G.bar[i]) {
@@ -51582,7 +51924,14 @@ function press(i) {
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
-  if (G.kind==='dungeon' && khMeterTap(p)) return;
+  if (G.kind==='dungeon') {
+    const b=HUD.retreat;
+    if (b && p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h && khCanRetreat(G)) {
+      khRetreatPrompt();
+      return;
+    }
+    if (khMeterTap(p)) return;
+  }
   {
     const b=HUD.basic;
     if (p.x>=b.x-2 && p.x<=b.x+b.w+2 && p.y>=b.y-2 && p.y<=b.y+b.h+2) {
@@ -51739,11 +52088,12 @@ function afterStage() {
   if(G.stage.boss)banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4);
   else banner(G.stage.n, '#d8cfbd', 1.8);
 }
-function enterDungeon(id='ruins') {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
+function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
   if(!CH || !Object.hasOwn(DUNGEON,id))return;
-  const why=dgWhy(id);
+  heroic=!!DUNGEON[id].raid && heroic===true;
+  const why=dgWhy(id,heroic);
   if(why){toast(why);return}
-  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { from: raidFrom(CH, id), done: DUNGEON[id] && DUNGEON[id].raid ? raidWeek(CH).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic), done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt=socNow();
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);

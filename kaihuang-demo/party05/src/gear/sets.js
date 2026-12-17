@@ -109,7 +109,10 @@ for (const tier of KH_TIERS) {
     }
   }
 }
-function khSetDrop(boss,cls) { return KH_SET_BOSS[boss]?.[cls] || '' }
+function khSetDrop(boss,cls,heroic=false) {
+  const id=KH_SET_BOSS[boss]?.[cls] || '';
+  return heroic?khHeroItemId(id):id;
+}
 function khSetCount(ch,tier,cls=ch.cls) {
   if (cls!==ch.cls || ch.lv<40) return 0;
   let n=0; for (const s of SLOTS) { const it=ITEM[ch.eq[s]]; if (it?.setTier===tier && it.setCls===cls && it.slot===s) n++ }
@@ -119,7 +122,8 @@ function khSetInfo(ch,it) {
   if (typeof it==='string') it=ITEM[it];
   if (!it?.setTier) return null;
   const tier=it.setTier, cls=it.setCls, count=khSetCount(ch,tier,cls);
-  const next=count+(ch.cls===cls && ch.lv>=40 && ch.eq[it.slot]!==it.id?1:0);
+  const worn=ITEM[ch.eq[it.slot]], same=worn?.setTier===tier && worn.setCls===cls;
+  const next=count+(ch.cls===cls && ch.lv>=40 && !same?1:0);
   const branch=tier===3&&ch.cls===cls?khSpec(ch):null;
   return {tier,name:KH_PATTERN[cls][tier-1][0],count,next,source:it.source,
     bonuses:KH_WEAVE[cls][tier-1].map(([text],i)=>({n:2*i+2,text:i===2&&branch?KH_DAWN[cls][4][branch.ti]+'（12 秒）':text}))};
@@ -222,8 +226,8 @@ function khSetDesc(ch,it) {
   return '<b class="q3">'+it.n+'</b>　'+SLOT_N[it.slot]+' · 装等 '+it.il+' · 40 级　'+itStats(it)+'<br>'+
     '<button class="khSetLink" data-slotname="'+it.slot+'" data-goset="'+a.tier+'">'+khSetTip(ch,it)+'　<span class="gold">图鉴 ›</span></button>';
 }
-function khSetsPage(back,tier=1,cls=CH.cls,pick=-1) {
-  const data=KH_WARDROBE[tier], dg=DUNGEON[data.dg], list=dg.stages.map(s=>ITEM[khSetDrop(s.boss,cls)]).filter(Boolean);
+function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic) {
+  const data=KH_WARDROBE[tier], dg=DUNGEON[data.dg], list=dg.stages.map(s=>ITEM[khSetDrop(s.boss,cls,heroic)]).filter(Boolean);
   const a=khSetInfo(CH,list[0]), eq={}, worn=it=>CH.eq[it.slot]===it.id;
   if (CH.cls===cls) Object.assign(eq,CH.eq);for (const it of list) eq[it.slot]=it.id;
   if (typeof pick==='string') pick=list.findIndex(it=>it.slot===pick);
@@ -231,7 +235,8 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1) {
   const item=list[pick], mine=CH.cls===cls;
   const w=Math.max(410,Math.min(640,LW-SAFE.l-SAFE.r-82));
   const tabs=(KH_TIERS.map(t=>'<button class="'+(tier===t?'sel':'')+'" data-khtier="'+t+'">T'+t+'</button>').join('')+
-    CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join(''));
+    CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join('')+
+    '<button data-khsetmode aria-label="切换团本难度" aria-pressed="'+heroic+'" class="'+(heroic?'sel':'')+'">'+(heroic?'英雄':'普通')+' ⇄</button>');
   const bonus=a.bonuses.map(b=>'<div class="khSB'+(b.n<=a.count?' active':'')+'"><b>'+b.n+' 件</b><span>'+b.text+'</span></div>').join('');
   const grid=list.map((it,i)=>{
     const status=worn(it)?'已穿':CH.bag.includes(it.id)?'背包':'';
@@ -244,9 +249,11 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1) {
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+itStats(item)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
   const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq),false);
-  const choose=(t,c,i)=>{sfx('click');khSetsPage(back,t,c,i)};
+  const choose=(t,c,i)=>{sfx('click');khSetsPage(back,t,c,i,heroic)};
+  const mode=$('#pbody [data-khsetmode]');
+  if(mode)mode.onclick=()=>{sfx('click');khSetsPage(back,tier,cls,pick,!heroic)};
   const preview=$('#pbody [data-khpreview]');
-  if(preview)preview.onclick=()=>{sfx('click');khSetPreview(()=>khSetsPage(back,tier,cls,pick),tier,cls)};
+  if(preview)preview.onclick=()=>{sfx('click');khSetPreview(()=>khSetsPage(back,tier,cls,pick,heroic),tier,cls,6,heroic)};
   for (const b of $$('#pbody [data-khtier]')) b.onclick=()=>choose(+b.dataset.khtier,cls,-1);
   for (const b of $$('#pbody [data-khclass]')) b.onclick=()=>choose(tier,b.dataset.khclass,-1);
   for (const b of $$('#pbody [data-khpiece]')) b.onclick=()=>choose(tier,cls,+b.dataset.khpiece);
@@ -269,11 +276,12 @@ function khDemoFrame(c,look,cls,skill,p){
   FIG.draw(c,x-shift*ease,y-24-(plate?8*ease:0),look,{t:1.2+p,portrait:true,s:zoom,dir:1,act});
 }
 // 独立的纸娃娃。只组合白装和指定阶的外观，角色、背包及所选图鉴条目都不改变。
-function khSetPreview(back,tier,cls,count=6) {
+function khSetPreview(back,tier,cls,count=6,heroic=false) {
   const {race,fac}=CH, eq=WEAR.setEq(cls,0,0), prefix='set'+tier+'_'+cls+'_';
   const parts=KH_WEAVE_PARTS.filter(Boolean);
-  for(const slot of parts.slice(0,count))eq[slot]=prefix+slot;
-  if(count)eq.weapon=prefix+'weapon';
+  const piece=slot=>heroic?khHeroItemId(prefix+slot):prefix+slot;
+  for(const slot of parts.slice(0,count))eq[slot]=piece(slot);
+  if(count)eq.weapon=piece('weapon');
   const look=WEAR.look(cls,race,fac,eq);
   const examples=khExamples[cls];
   const stage=['初装','2 件','4 件','6 件'];
@@ -293,7 +301,7 @@ function khSetPreview(back,tier,cls,count=6) {
   const cv=$('#khPModel'), c=cv.getContext('2d');
   c.scale(2,2);
   const plays=$$('#pbody [data-khplay]');
-  function change(t,r,n){stop();sfx('click');khSetPreview(back,t,r,n)}
+  function change(t,r,n){stop();sfx('click');khSetPreview(back,t,r,n,heroic)}
   for(const b of $$('#pbody [data-khpclass]'))b.onclick=()=>change(tier,b.dataset.khpclass,count);
   for(const b of $$('#pbody [data-khptier]'))b.onclick=()=>change(+b.dataset.khptier,cls,count);
   for(const b of $$('#pbody [data-khpcount]'))b.onclick=()=>change(tier,cls,+b.dataset.khpcount);
@@ -336,6 +344,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khSTabs{display:flex;gap:4px;margin-bottom:5px}
 .khSTabs button{flex:1;padding:5px 0;font:600 13px var(--serif);color:#c3b695;background:#1b1714;border:1px solid #4e4438;border-radius:3px}
 .khSTabs button:nth-child(3){margin-right:6px}
+.khSTabs button[data-khsetmode]{flex:0 0 50px;font-size:12px}
 .khSets .sel{background:#403021;color:#f9dc8c;border-color:#bd995f}
 .khSBody{display:flex;align-items:center;gap:10px;padding:2px 5px;background:radial-gradient(ellipse 78px 72px at 57px 54%,#514034,#251f18 92%,#181511);border:1px solid #453b2d;border-radius:3px}
 .khSStats{flex:1;font-size:11.5px}

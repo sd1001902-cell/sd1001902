@@ -200,7 +200,7 @@ const MEET = (() => {
     }
   }
   const teamN = i=>i?'乙队':'甲队';
-  const locked = id => dgWhy(id)||(!dgOpen()?'先完成寻找遗迹入口的任务':'');
+  const locked = (id,heroic=false) => dgWhy(id,heroic&&!!DUNGEON[id].raid)||(!dgOpen()?'先完成寻找遗迹入口的任务':'');
   const from = m => m.self?'队长':khInviteMine(m)?'本会':m.src==='world'?'世界':career(m).n?'旧识':'旅人';
   const vacancy = (q,r) => q.S.findIndex((s,i)=>!q.B[i]&&(!r||s.r===r));
   function roster(q,id,ix) {
@@ -274,11 +274,12 @@ const MEET = (() => {
     q.B[q.slot]=null;q.B[j]=alt;changed(q);selectRow(q,j);
   }
   function run(q,auto) {
-    if(G||locked(q.id)||(!auto&&!enough(q.S,q.B)))return;
+    const heroic=q.heroic&&!!q.D.raid;
+    if(G||locked(q.id,heroic)||(!auto&&!enough(q.S,q.B)))return;
     save(q,!auto);
     launch=auto?{who:CH,id:q.id,auto:true}:{who:CH,id:q.id,ix:q.ix,B:q.B};
     close(q);uiShow('');
-    try{enterDungeon(q.id)}finally{launch=null}
+    try{enterDungeon(q.id,heroic)}finally{launch=null}
   }
   function close(q) {
     session=null;q.el.onclick=null;q.el.replaceChildren();q.faces.clear();
@@ -287,8 +288,9 @@ const MEET = (() => {
     if(session!==q||G||q.who!==CH)return;
     q.hint='';
     switch(key){
-      case 'back':save(q,false);close(q);q.back();return;
+      case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
       case 'modal':q.modal=v;break;
+      case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
         const n=sizeOf(v);
         roster(q,v,n===q.size?q.ix:q.preferred[n]??readPlans()['pick'+n]??0);break;
@@ -391,32 +393,38 @@ const MEET = (() => {
       '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
+  // 两个难度共用甲乙队，切换难度不换候选人，也不改角色存档。
+  function difficulty(q){
+    return '<div class="ms-mode" role="group" aria-label="十人团本难度">'+
+      [false,true].map(h=>'<button data-ms-act="difficulty" data-v="'+(h?'heroic':'normal')+'" aria-pressed="'+(h===q.heroic)+'" class="'+(h===q.heroic?'ms-on':'')+'">'+(h?'英雄':'普通')+'</button>').join('')+'</div>';
+  }
   function overlay(q){
     if(!q.modal)return '';
     const dg=q.modal==='dg';
     const list=dg?DG_LIST.map(id=>{
-      const d=DUNGEON[id],why=locked(id);
-      return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id):'可以进入'))+'</small>',id===q.id?'ms-on':'');
+      const d=DUNGEON[id],why=locked(id,q.heroic);
+      return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
     }):['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
-    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b><span>'+(dg?'未开放的副本可提前配队':'可在角色详情里调整专精')+'</span>'+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
+    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>可在角色详情里调整专精</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
     q.paint=[];
-    const full=enough(q.S,q.B),why=locked(q.id);
+    const full=enough(q.S,q.B),why=locked(q.id,q.heroic);
     const size=q.size+' 人',need=roles.map(r=>{
       const n=q.S.filter((s,i)=>s.r===r&&!q.B[i]).length;
       return n?fcol(r,n+' '+ROLE_N[r]):'';
     }).filter(Boolean);
     const reminder=why?'<strong>'+esc(why)+'</strong> · 可提前配队':full?
-      (q.D.raid?raidTag(q.id)+' · 手动走位与开怪':'五人齐了，可以出发'):'还缺 '+need.join('、');
+      (q.D.raid?(q.heroic?'英雄 · 躲开落雷红圈':'普通 · 手动走位与开怪'):'五人齐了，可以出发'):'还缺 '+need.join('、');
     let note=q.slot>=0&&q.B[q.slot]&&!q.pick?'点中间候选可直接换人':'点左侧位置选人 · 返回时保存';
     if(full&&q.D.raid){
       if(q.id==='youdu'&&!q.B.some(m=>m.self?CH.bar.includes('p_purify'):m.c==='priest'&&role(m)==='heal'))note='建议带一位能净化的'+clsN('priest',CH.fac);
       else if(!q.B.some(m=>role(m)==='dps'&&!CLS[m.c].auto?.melee))note='全近战输出，转火远处目标较难';
     }
-    const hint=esc(q.hint||note);
+    const hint=esc(q.hint||(q.D.raid&&q.heroic?khHeroRaidHint():note));
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+
-      button('modal','dg',q.D.n+'<small>'+q.D.lv+' 级 · '+size+'</small> ▾','ms-dg')+
+      button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
+      (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
@@ -424,15 +432,18 @@ const MEET = (() => {
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
   }
-  function open(id,back,chat) {
+  function open(id,back,chat,heroic=false) {
     if(!CH||G)return;
     let e=$('#s-meet');
     if(!e){
       e=document.createElement('div');e.id='s-meet';e.className='scr';$('#ui').appendChild(e);
       document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
     }
-    if(!DG_LIST.includes(id))id=DG_LIST.includes(readPlans().last)?readPlans().last:DG_LIST.filter(k=>!locked(k)).pop()||'ruins';
-    const q=session={el:e,who:CH,back:back||openDgPick,drafts:{},preferred:{},faces:new Map()};
+    if(!DG_LIST.includes(id)){
+      const ids=heroic?DG_LIST.filter(k=>DUNGEON[k].raid):DG_LIST;
+      id=ids.includes(readPlans().last)?readPlans().last:ids.filter(k=>!locked(k,heroic)).pop()||ids[0];
+    }
+    const q=session={el:e,who:CH,heroic,back:back||openDgPick,drafts:{},preferred:{},faces:new Map()};
     // 私信可预览有空位的另一支队。离开预览不改常用阵容，只有保存或出发会采用。
     const letter=chat?.letter && chat.owner===CH && chat.dg===id;
     roster(q,id,letter?chat.ix:(readPlans()['pick'+sizeOf(id)]===1?1:0));
@@ -462,6 +473,9 @@ const MEET = (() => {
 .ms-bar>div{margin-left:auto}
 .ms-bar>div button,.ms-filter button,.ms-spec button,.ms-page button,.ms-grid button{background:linear-gradient(#28231e,#1c1916);border:1px solid #4d4234;border-radius:2px;height:32px;padding:0 12px}
 .ms-frame .ms-on{color:#ffe1a2!important;border-color:#a98450!important;box-shadow:inset 0 0 0 1px #49361c;background:linear-gradient(#5c4429,#392716)!important}
+.ms-frame .ms-mode{display:flex;gap:3px;margin-left:0}
+.ms-frame .ms-mode button{border:1px solid #63503b;border-radius:3px;min-width:46px;height:32px;padding:0 9px;font-size:13px;background:#161310}
+.ms-frame .ms-mode [data-v="heroic"].ms-on{background:linear-gradient(#753526,#451d19)!important;border-color:#c27950!important;color:#ffcf90!important}
 .ms-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,.98fr);gap:10px;padding:8px 13px;min-height:0}
 .ms-body section{min-width:0;min-height:0}
 .ms-team,.ms-recruit{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:33px minmax(0,1fr);gap:4px}
@@ -555,6 +569,11 @@ const MEET = (() => {
   .ms-foot>div{font-size:11px}
   .ms-foot .big{padding:7px 9px;font-size:14px}
 }
+@container(max-width:585px){
+  .ms-bar>b canvas{display:none}
+  .ms-bar .ms-mode button{min-width:40px;padding:0 4px}
+  .ms-mask header{gap:7px}
+}
 `;
   function chatSlots(id,requested){
     const n=sizeOf(id),a=readPlans(),ix=requested??(a['pick'+n]===1?1:0);
@@ -562,7 +581,11 @@ const MEET = (() => {
   }
   return {open,apply,replace,chatSlots};
 })();
-function openMeetStone(id,back){MEET.open(id,back)}
+function khHeroRaidHint(){
+  const {hp,pow}=KH_HEROIC.boss;
+  return '首领生命 +'+Math.round((hp-1)*100)+'% · 攻强 +'+Math.round((pow-1)*100)+'% · 装等 +'+KH_HERO_IL_BONUS;
+}
+function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 function meetApply(g){return MEET.apply(g)}
 function meetKick(g,u){MEET.replace(g,u,null)}
 function meetJoin(g,u,m){MEET.replace(g,u,m)}

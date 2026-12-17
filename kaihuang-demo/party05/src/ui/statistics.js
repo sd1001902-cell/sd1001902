@@ -269,9 +269,8 @@ function drawMeterDet(c,G,m,u,mode,T) {
     khMeterText(c,metFmt(r.v/T)+'/秒',right,cy+3.5,small?38:44,'#d8d1c2',9.5,'right');
   });
 }
-function drawMeter(c,G) {
+function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   if (MET.g !== G) { MET.g = G; MET.snap = {}; MET.segment = null; MET.combat = false; khMeterClose(true) }
-  const fighting = G.state==='play' && (G.big ? raidFighting(G) : G.pull && !G.cleared);
   if (MET.combat && !fighting) khMeterClose(false);
   MET.combat = fighting;
   if (HUD.mapBig) { HUD.meterToggle = null; khMeterClose(false); return }

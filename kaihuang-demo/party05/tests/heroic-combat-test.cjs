@@ -1,0 +1,123 @@
+'use strict';
+// 直接跑发布页里的初始化、机制和战斗帧，使用临时角色，不接触存档。
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+assert(raw);
+function heroicCombat(){
+  const ch=newChar('seal','human','mage','雷雨');
+  ch.lv=40;
+  const ps=charStats(ch);
+  const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic});
+  const enemies=g=>g.units.filter(e=>e.team===1);
+  const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
+  let bosses=0,packs=0;
+  for(const id of ['ruins','xiong','xuangong','liubo','tiangui']){
+    const g=run(id,true);
+    assert(!g.heroic);
+    assert.deepEqual(stats(g),stats(run(id)));
+  }
+  for(const id of ['youdu','tianqing','night']){
+    const normal=run(id),hero=run(id,true);
+    assert(!normal.heroic && hero.heroic && !run(id,'false').heroic);
+    if(hero.dg.m7){
+      for(const g of [normal,hero]){
+        m7Init(g);
+        g.player.gear={il:65};
+        m7Gear(g);
+        const bot=g.party.find(u=>u!==g.player);
+        assert.equal(bot.m7g.delta,g.heroic?16:12);
+        const value=bot.pow;
+        m7Gear(g);
+        assert.equal(bot.pow,value);
+      }
+    }
+    const a=enemies(normal),b=enemies(hero);
+    assert.equal(b.length,a.length);
+    for(let i=0;i<b.length;i++){
+      const e=b[i],boss=!!e.def.boss;
+      assert.equal(a[i].mob,e.mob);
+      const base=MOB[e.mob].hp*lvK(e.lv)*(e.pk?hero.map.hpK||1:1)*dgTalK(id);
+      const hp=base*(boss&&!e.sumBy?1.01:1);
+      assert.equal(a[i].hpMax,Math.round(hp),e.mob);
+      assert.equal(e.hpMax,Math.round(hp*(boss?1.25:1.1)),e.mob);
+      assert.equal(e.pow,a[i].pow*(boss?1.15:1.1),e.mob);
+      if(!e.sumBy){if(boss)bosses++;else packs++}
+    }
+    if(id==='tianqing')assert.equal(b.filter(e=>e.m7main && e.def.boss).length,2);
+    for(const g of [normal,hero]){
+      const u=g.bossU[0];
+      // 固定比例伤害、已有倍率的召唤物均不重复吃首领加成。
+      raidHit(g,u,g.player,.25);
+      const summon=mkMob(g,u.mob,u.lv,0,0,{sumBy:u.id,hpK:.4,dmgK:u.pow/lvK(u.lv)});
+      assert.equal(summon.hpMax,Math.round(MOB[u.mob].hp*lvK(u.lv)*.4*dgTalK(id)));
+      assert(Math.abs(summon.pow-u.pow)<1e-8);
+      if(id==='night'){
+        ntStart(g,u);
+        assert.equal(g.byId[g.night.twin].hpMax,u.hpMax);
+      }
+    }
+    assert(normal.player.hp<normal.player.hpMax);
+    assert.equal(hero.player.hp,normal.player.hp);
+  }
+  assert.equal(bosses,24);
+  assert(packs>0);
+  function pull(heroic,id='youdu'){
+    const g=run(id,heroic);
+    const b=g.boss=id==='night'?g.bossU.find(u=>u.mob==='nt_dragon'):g.bossU[0];
+    b.combat=true;
+    khDutyStart(g,b);
+    g.t=14.8;khRaidActive(g);khDutyTick(g);
+    assert.equal(g.zones.length,0);
+    g.t=15;khDutyTick(g);
+    return g;
+  }
+  assert.equal(pull(false).zones.length,0);
+  for(const dodge of [false,true]){
+    const g=pull(true),p=g.player,z=g.khDuty.bolt,hp=p.hp;
+    assert(g.ev.some(e=>e.task==='heroBolt' && e.text.includes('2.6')));
+    assert.equal(z.t,2.6);
+    assert.equal(g.khDuty.nextBolt,37);
+    assert.equal(z.x,p.x);
+    assert.equal(z.y,p.y);
+    if(dodge)p.x+=100;
+    z.t=TICK/2;
+    tickG(g);
+    assert(!g.zones.includes(z));
+    // 牧师可能在这帧套盾，连同吸收量一起验证命中。
+    const hit=g.ev.find(e=>e.k==='dmg' && e.t===p.id && e.s===z.s);
+    assert(dodge?!hit:hit && hit.v+hit.abs>0 && hit.v+hit.abs<=hp*.21);
+  }
+  const g=pull(true),b=g.boss,hp=b.hpMax;
+  g.r3.gather={};g.t+=.2;khDutyTick(g);
+  assert.equal(g.zones.length,0);
+  g.r3.gather=null;g.t+=4.1;khDutyTick(g);
+  assert.equal(g.zones.length,1);
+  g.khRetreat='manual';retryStage(g);
+  assert(g.heroic && !g.khDuty && !g.zones.length);
+  assert.equal(b.hpMax,hp);
+  const dragon=pull(true,'night');
+  ntStart(dragon,dragon.boss);
+  assert.equal(dragon.zones.length,1);
+  for(const stage of [3,4]){
+    dragon.night.stage=stage;dragon.t+=5;khRaidActive(dragon);khDutyTick(dragon);
+    assert.equal(dragon.zones.length,0);
+  }
+  for(const [heroic,count,perfect] of [[false,4,false],[true,5,false],[true,4,true]]){
+    const g=pull(heroic,'night'),b=g.boss;
+    ntStart(g,b);
+    const n=g.night;
+    ntAdvance(g,b,n,3);
+    assert.equal(ntDamage(g,g.player,b,b.hpMax,{}),b.hpMax-Math.ceil(b.hpMax*.1));
+    n.count=count;n.lights=4;
+    ntAdvance(g,b,n,4);
+    assert.equal(n.perfect,perfect);
+    assert.equal(n.goal.includes('15%'),perfect);
+    assert.equal(ntDamage(g,g.player,b,1000,{}),perfect?1541:1340);
+    assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
+  }
+  return {bosses,packs};
+}
+const env={assert,window:{addEventListener(){}},setInterval(){},
+  document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
+vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.result=('+heroicCombat+')()'),env,{timeout:15000});
+console.log('英雄团本数值、落雷、转阶段与重整通过',env.result);

@@ -95,12 +95,13 @@ function drawRaidMap(c, G, m, big, t) {
   for (const r of M.regions) { const [x, y] = mp(r.cp[0], r.cp[1]); c.fillStyle = '#ffd766'; c.beginPath(); c.moveTo(x - 3 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 3 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '复活点', x, y + 14, '9.5px ' + FONT, '#e8d8ac', 'center', 2.2) }
   for (const u of G.party) if (u !== P && u.alive) { const [x, y] = mp(u.x, u.y); c.fillStyle = '#7fe08a'; c.beginPath(); c.arc(x, y, 1.6 * k, 0, TAU); c.fill() }
   { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
-  if (big) { txt(c, G.dg.n, m.x + 12, m.y + m.h - 12, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
-  else txt(c, G.region ? G.region.n : G.dg.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
+  const prefix=G.heroic?'英雄 · ':'';
+  if (big) { txt(c, prefix+G.dg.n, m.x + 12, m.y + m.h - 12, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
+  else txt(c, prefix+(G.region ? G.region.n : G.dg.n), m.x + m.w / 2, m.y + m.h - 4, G.heroic?'700 10px '+FONT:'9.5px '+FONTS, G.heroic?'#ffd38a':'rgba(232,216,172,.8)', 'center', 2.4);
 }
 function raidBigMapRect() { const M = G.map, bh = Math.min(LH - 60, (LW - 40) * M.h / M.w), bw = bh * M.w / M.h; return { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh } }
 /* 进团本、团灭站起来以后：换场景、镜头对到自己 */
-function raidAfterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg; sceneRaidMap(G); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 60; HUD.ctxOn = null; banner(G.dg.n + ' · ' + G.region.n, '#f0e6d0', 2.4) }
+function raidAfterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg; sceneRaidMap(G); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 60; HUD.ctxOn = null; banner((G.heroic?'英雄 · ':'') + G.dg.n + ' · ' + G.region.n, '#f0e6d0', 2.4) }
 /* 所有职业都可按键开怪。按钮与实际拉怪共用同一视野、区域和距离检查。 */
 function raidCtx() {
   if (G.state !== 'play') return;

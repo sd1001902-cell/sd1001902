@@ -3,6 +3,7 @@ DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 // 龙心只有 15 秒。坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
 const NT_HEART={dps:1.34,tank:1.44,heal:1.49};
+const NT_PERFECT_BONUS=15;
 const NT_CLOCK={
   nt_gargoyle:['双生石像鬼', 8,23,.215],
   nt_wolf:['蚀月狼王', 10,22,.235],
@@ -134,7 +135,7 @@ function ntDamage(g,src,tg,d,o) {
   if(n.armor>0){const abs=Math.min(n.armor,d);n.armor-=abs;d-=abs}
   if(b.mob==='nt_dragon'){
     if(n.stage===3 && !o.khEcho)d*=1.22;
-    if(n.stage===4 && !o.khEcho)d*=NT_HEART[n.hero]||NT_HEART.dps;
+    if(n.stage===4 && !o.khEcho)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1);
     return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
   }
   return Math.max(0,Math.round(d));
@@ -526,12 +527,14 @@ function ntAdvance(g,b,n,to) {
   if(to===3){
     n.split=null;b.ntPose='rage';n.title='第十三响';
     n.final=g.t+45;n.count=0;n.lights=0;n.beat=g.t+5;
-    ntNote(g,true,'四钟依次响起 · 抢下四束晨光');
+    ntNote(g,true,g.heroic?'前四束晨光全接，龙心易伤 +'+NT_PERFECT_BONUS+'%':'四钟依次响起 · 抢下四束晨光');
   }
   if(to===4){
     b.ntPose='heart';n.title='龙心';n.until=n.final+15;
-    n.weak=0;n.goal='龙心暴露 · 全力爆发';n.beat=g.t+5;
-    ntNote(g,true,'击碎龙心，否则长夜降临');
+    // 第五束补接仍可通关，只有前四束全中才奖励英雄龙心易伤。
+    n.perfect=g.heroic && n.count===4 && n.lights===4;
+    n.weak=0;n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';n.beat=g.t+5;
+    ntNote(g,true,n.perfect?n.goal:'击碎龙心，否则长夜降临');
   }
 }
 function ntDragon(g,b,n,dt) {

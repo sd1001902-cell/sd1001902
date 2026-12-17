@@ -36,10 +36,16 @@
 
 角色页点「套装」→「外观预览」。切换职业、T1 至 T3 和初装、2、4、6 件，点下方技能名演示。可在未获得装备时比较造型，不改当前穿戴和背包。件数与徽纹在 [insignia.js](src/art/fusion/insignia.js)，招式时序在 [skill-pose.js](src/render/skill-pose.js)，动作在 [motion.js](src/art/fusion/motion.js) 和各甲种的绘制文件。
 
+## 十人英雄团本
+
+主城「副本」或「集合石」选择英雄，适用于幽都狱、天倾墟和永夜王庭。沿用普通入场条件。两种难度分别记录每周击杀和开荒成绩，周一重置击杀进度。英雄首领生命增加 25%，攻击强度增加 15%。出现英雄落雷后 2.6 秒内走出红圈。永夜黑龙前四束晨光全接可使龙心额外易伤 15%。
+
+英雄同款装备增加 4 装等并提高属性，同阶套装可混穿。可在职业套装和掉落手册切换难度查看。见[难度参数](src/combat/tuning.js)、[落雷](src/raid/duties.js)、[周进度](src/raid/weekly.js)、[开荒册](src/raid/diary.js)和[英雄物品](src/gear/drops.js)。
+
 ## 神话坐骑 · 巨鲲
 
-- 主城 → 坐骑 → 巨鲲，可查看碎片来源或使用驿站赠礼。兑换后坐骑归当前角色，自动骑乘。巨鲲与鲲鹏的收藏、赠礼次数互相独立，每种赠礼每份存档一次。
-- 天倾墟每周首次击败鲲鹏和共工各得 1 枚。隐藏挑战「北冥回响」要求在一次鲲鹏战斗中，在场内躲过两次坠海且在击杀时存活，额外获得 1 枚。上限 6 枚，跨周保留，在主城选择「碎片兑换」。收藏 → 坐骑可追踪心愿。
+- 礼码统一在主城「设置 → 兑换码」输入，新增赠礼也复用此入口。兑换后坐骑归当前角色，自动骑乘。巨鲲与鲲鹏的收藏、赠礼次数互相独立，每种赠礼每份存档一次。
+- 天倾墟每种难度每周首次击败鲲鹏和共工各得 1 枚。隐藏挑战「北冥回响」要求在一次鲲鹏战斗中，在场内躲过两次坠海且在击杀时存活，额外获得 1 枚。上限 6 枚，跨周保留，在主城「坐骑 → 巨鲲」选择「碎片兑换」。收藏 → 坐骑可追踪心愿。
 - [鱼身与鳍尾](src/art/jukun.js)、[鞍点](src/art/mounts.js)、[坠海](src/raid/sky.js)、[结算](src/gear/distribution.js)、[赠礼和兑换](src/player/mounts.js)、[坐骑页](src/ui/mounts.js)。个人兑换码不进仓库。多设备游玩请先在原设备保存并确认同步，两端更新页面后再继续。
 
 ## 体验山海见闻
@@ -94,6 +100,12 @@ node tests/rewards-test.cjs index.html
 node tests/kun-hunt-test.cjs index.html
 node tests/five-map-test.cjs index.html
 node tests/meter-test.cjs index.html
+node tests/retreat-test.cjs index.html
+node tests/gift-settings-test.cjs index.html
+node tests/heroic-combat-test.cjs index.html
+node tests/heroic-diary-test.cjs index.html
+node tests/heroic-gear-test.cjs index.html
+node tests/heroic-weekly-test.cjs index.html
 node tests/auto-roll-test.cjs index.html
 node tests/ai-gear-test.cjs index.html
 node tests/ratings-test.cjs index.html
@@ -103,6 +115,10 @@ node tests/battle-test.cjs index.html
 ```
 
 构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
+
+## 副本战中放弃
+
+交战时点队伍左侧操作区的「放弃」暂停，可选继续战斗、撤回重整或放弃回城。重整后团本回本区复活点，五人本回本区入口。回城重进时团本保留本周首领进度，五人本从头开始。已获奖励保留。见[确认弹窗](src/ui/character.js)、[复活点警戒](src/raid/navigation.js)和[放弃回归](tests/retreat-test.cjs)。
 
 ## 副本实时统计
 

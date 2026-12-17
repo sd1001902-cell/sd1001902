@@ -1,7 +1,8 @@
 /* 团本开荒册。只读已结算的战斗事件，按角色、首领存纪录。
    G.khFight 只存在于这轮战斗，满员战斗最多保留各人的最后一击、首个倒下和少量关键节点。
-   CH.khBook 不参与周进度重置。每个首领仅存首杀阵容、一份团灭摘记和累计战绩。 */
+   普通沿用 CH.khBook，英雄使用 CH.khHeroBook。均不参与周重置，每个首领只存首杀阵容、一份团灭摘记和累计战绩。 */
 const khRaidDiary = (() => {
+  const bookKey = heroic => heroic ? 'khHeroBook' : 'khBook';
   const pad = n => String(n).padStart(2, '0');
   const clock = n => { const d = Math.round(n*10); return Math.floor(d/600) + '分' + pad(Math.floor(d/10)%60) + '.' + d%10 + '秒' };
   const point = n => Math.floor(n / 60) + ':' + pad(Math.floor(n % 60));
@@ -26,7 +27,8 @@ const khRaidDiary = (() => {
     };
     g.khWipe = null;
     if (!b) return f;
-    const book = ch.khBook || (ch.khBook = {});
+    const key = bookKey(g.heroic);
+    const book = ch[key] || (ch[key] = {});
     const r = book[id] || (book[id] = { first:Date.now(), tries:0, wipes:0, wins:0 });
     r.tries++;
     f.rec = r;
@@ -157,7 +159,7 @@ const khRaidDiary = (() => {
       const retreat = result==='retreat';
       if (r && !r.wins && !retreat && f.low>0) r.low = Math.min(r.low ?? 100, f.low);
       if (result==='wipe' || retreat) {
-        if (retreat) line(f,t,'连续 18 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
+        if (retreat) line(f,t,g.khRetreat==='manual'?'主动放弃本次战斗，全队撤退。':'连续 18 秒未操作，全队撤退。移动、切换目标或放技能可继续战斗。',11);
         const last = {
           id:f.id, region:place(g), left:r?life(f):null, low:f.low, seconds:t, count:r?r.tries:0, retreat,
           missed:f.missed, stopped:f.stopped, hit:f.hit, bad:f.bad, ok:f.ok, dead:f.dead,
@@ -239,7 +241,11 @@ const khRaidDiary = (() => {
   .kr-log time{flex:none;width:41px;color:#b49a70;text-align:right;font-size:12px}
   .kr-log div:after{content:'';flex:1;border-bottom:1px dotted #493827}
   .kr-book{display:grid;grid-template-columns:26% minmax(0,1fr);gap:13px}
-  .kr-pick{width:100%;height:33px;border-bottom:1px solid #392f25;text-align:left;padding:0 5px;color:#c9bca4;white-space:nowrap}
+  .kr-modes{display:flex;border:1px solid #645235;border-radius:4px;overflow:hidden;background:#15120e}
+  .kr-modes button{flex:1;height:30px;color:#cabb9f;font-weight:600}
+  .kr-modes button[aria-pressed="true"]{color:#ffe4a4;background:#514125}
+  .kr-modes [data-kr-mode="heroic"][aria-pressed="true"]{color:#ffd2a8;background:#6b3323}
+  .kr-pick{width:100%;height:29px;border-bottom:1px solid #392f25;text-align:left;padding:0 5px;color:#c9bca4;white-space:nowrap}
   .kr-pick span{flex:1;text-overflow:ellipsis;overflow:hidden}
   .kr-pick[aria-pressed="true"]{background:linear-gradient(90deg,#553823,#2d2419);box-shadow:inset 2px 0 #d3a257;color:#f3deab}
   .kr-book article{min-width:0}
@@ -266,12 +272,13 @@ const khRaidDiary = (() => {
   const stats = a => '<div class="kr-title"><strong>关键时刻</strong><small>你的伤害 '+num(a.dealt)+'　治疗 '+num(a.healed)+'　承伤 '+num(a.got)+'</small></div>';
   function wipe(g) {
     const r=g.khWipe, note=!r?.retreat && typeof crewWipeNote==='function'?crewWipeNote(g):'';
-    if (!r) return '<div class="note">在「'+esc(place(g))+'」复活点重整队伍，已击败的敌人不会重生。</div>'+note;
-    const id=r.id, rec = id ? CH.khBook?.[id] : null;
+    const prefix=g.heroic?'英雄 · ':'';
+    if (!r) return '<div class="note">'+prefix+'在「'+esc(place(g))+'」复活点重整队伍，已击败的敌人不会重生。</div>'+note;
+    const id=r.id, rec = id ? CH[bookKey(g.heroic)]?.[id] : null;
     const best = r.retreat ? '本次不计团灭' : rec?.wins ? '已击杀 '+esc(rec.wins)+' 次' : '开荒最低 '+pct(rec?.low);
-    const head = id ? portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+esc(title(id))+'　<small>第 '+r.count+' 次挑战</small></span><strong>'+clock(r.seconds)+'</strong></div>'+bar(r.left)+
+    const head = id ? portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+prefix+esc(title(id))+'　<small>第 '+r.count+' 次挑战</small></span><strong>'+clock(r.seconds)+'</strong></div>'+bar(r.left)+
     '<div class="kr-title"><span>'+(r.retreat?'撤退':'团灭')+'时剩 <em>'+pct(r.left)+'</em></span><small>本次最低 '+pct(r.low)+'　·　'+best+'</small></div></div>' :
-    '<div class="kr-title"><span class="kr-name">'+esc(r.region)+' · 遭遇战</span><strong>'+clock(r.seconds)+'</strong></div>';
+    '<div class="kr-title"><span class="kr-name">'+prefix+esc(r.region)+' · 遭遇战</span><strong>'+clock(r.seconds)+'</strong></div>';
     return css+'<section class="kr-root"><div class="kr-head">'+head+'</div>'+
       '<div class="kr-meter">'+label('全团打断',r.stopped)+label('漏断',r.missed)+label('机制失误',r.hit)+label('倒下',r.dead)+label('你的职责','完成 '+r.ok+' · 失误 '+r.bad)+'</div>'+
       stats(r)+moments(r,5)+note+'<div class="note dim">从「'+esc(r.region)+'」复活点继续。已经打倒的敌人不会回来。</div></section>';
@@ -304,17 +311,26 @@ const khRaidDiary = (() => {
       rank('首杀用时',r.killed?clock(r.opening):'—')+
       rank('最快击杀',r.wins?clock(r.fast):'—')+'</div>'+note;
   }
-  function book(back,dg) {
-    const raids=DG_LIST.filter(id=>DUNGEON[id].raid), raid=raids.includes(dg)?dg:raids[0], bosses = raidBosses(raid), records=CH.khBook || {};
-    const wipeId=typeof G!=='undefined' && G?.state==='wipe'?G.khWipe?.id:'';
-    let id = bosses.includes(wipeId)?wipeId:bosses.find(b=>records[b]&&!records[b].wins)||bosses.find(b=>records[b])||bosses[0];
+  function book(back,dg,heroic=!!G?.heroic,selected) {
+    const raids=DG_LIST.filter(id=>DUNGEON[id].raid), raid=raids.includes(dg)?dg:raids[0], bosses = raidBosses(raid);
+    // 翻阅未挑战的难度不会给旧角色新建记录。两种难度切换时保留正在查看的首领。
+    const records=CH[bookKey(heroic)] || {};
+    const wipeId=G?.state==='wipe' && !!G.heroic===heroic ? G.khWipe?.id : '';
+    let id = bosses.includes(selected)?selected:bosses.includes(wipeId)?wipeId:bosses.find(b=>records[b]&&!records[b].wins)||bosses.find(b=>records[b])||bosses[0];
     const n=bosses.filter(b=>records[b]?.wins).length;
     const cards=bosses.map((m,i)=>'<button class="kr-pick" data-rboss="'+m+'" aria-pressed="'+(id===m)+'"><small>'+pad(i+1)+'</small><span>'+esc(title(m))+'</span>'+
       (records[m]?.wins?'<small style="color:#99c894">已胜</small>':records[m]?'<small style="color:#e8bd80">未破</small>':'')+'</button>').join('');
-    const html=css+'<section class="kr-root kr-book"><nav>'+cards+'</nav><article id="krPanel"></article></section>';
-    popup('开荒册 · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
-      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id)})),{t:'传说记录',fn:()=>khLegendBook(()=>book(back,raid))},{t:'返回',fn:back}
+    const modes='<div class="kr-modes" role="group" aria-label="团本难度">'+
+      '<button data-kr-mode="normal" aria-pressed="'+!heroic+'">普通</button>'+
+      '<button data-kr-mode="heroic" aria-pressed="'+heroic+'">英雄</button></div>';
+    const html=css+'<section class="kr-root kr-book"><nav>'+modes+cards+'</nav><article id="krPanel"></article></section>';
+    popup('开荒册 · '+(heroic?'英雄':'普通')+' · '+DUNGEON[raid].n+'　'+n+'/'+bosses.length,html,[
+      ...raids.filter(id=>id!==raid).map(id=>({t:DUNGEON[id].n,fn:()=>book(back,id,heroic)})),{t:'传说记录',fn:()=>khLegendBook(()=>book(back,raid,heroic,id))},{t:'返回',fn:back}
     ]);
+    for(const b of $$('#pbody [data-kr-mode]')) b.onclick=()=>{
+      const next=b.dataset.krMode==='heroic';
+      if(next!==heroic){sfx('click');book(back,raid,next,id)}
+    };
     const panel=$('#krPanel'), buttons=$$('#pbody [data-rboss]');
     function show(mode) {
       panel.innerHTML=detail(id,records[id],mode);
@@ -326,10 +342,15 @@ const khRaidDiary = (() => {
     for(const b of buttons) b.onclick=()=>{sfx('click');id=b.dataset.rboss;show('best')};
     show(wipeId===id&&!G.khRetreat&&records[id]?.last?'last':'best');
   }
-  return {tick,wipe,book,clear};
+  // 暂停时上一拍已经结算。只收尾当前记录，不重放击杀或伪造团灭事件。
+  function retreat(g) {
+    const f=g.khFight;
+    if(f)finish(f,g,'retreat',Math.max(0,g.t-f.start));
+  }
+  return {tick,wipe,book,clear,retreat};
 })();
 function khRecordsTick(g,ch){khRaidDiary.tick(g,ch)}
 function khWipeHTML(g){return khRaidDiary.wipe(g)}
-function khBook(back,dg){khRaidDiary.book(back,dg)}
+function khBook(back,dg,heroic){khRaidDiary.book(back,dg,heroic)}
 function khClearLine(g,id){return khRaidDiary.clear(g,id)}
 

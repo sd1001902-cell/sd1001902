@@ -12,6 +12,7 @@ function applyInput(G, P, I) {
   if (controlled) P.chase = null;
   let mx = I.mx, my = I.my; const l = len2(mx, my); if (l < .05) { mx = my = 0 } else { mx /= l; my /= l; P.chase = null }
   const before = P.target, ally = P.ftarget, pots = P.pot;
+  if (G.khRegrouping && (mx || my || I.press.length)) G.khRegrouping = false;
   P.mx = mx; P.my = my; inputPick(G, P, I, false);
   if (G.khDuty && (mx || my || pots !== P.pot || before !== P.target || ally !== P.ftarget)) khRaidActive(G);
   const cur = G.byId[P.target]; if (!cur || !cur.alive || cur.reset) { const e = nearestEnemy(G, P, true); P.target = e ? e.id : 0 }

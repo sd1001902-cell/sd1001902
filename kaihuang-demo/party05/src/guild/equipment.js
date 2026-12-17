@@ -95,7 +95,7 @@ function khGuildTag(ch,party,rows){
       const x=row.rolls?.[index];
       if(x&&x.khBot!==undefined&&!x.me&&x.n===p.n&&x.cls===p.c){
         x.guildId=p.i;x.khBot=p.i;x.guildRole=roleOf(u);
-        if(DROP_N[row.boss]&&khAutoDone(p.autoLoot||{},socNow()).includes(row.boss)){x.choice='pass';x.khLocked=true}
+        if(DROP_N[row.boss]&&khAutoDone(p.autoLoot||{},socNow(),ITEM[row.id]?.heroic).includes(row.boss)){x.choice='pass';x.khLocked=true}
       }
     }
   });

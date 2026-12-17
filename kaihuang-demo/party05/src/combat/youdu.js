@@ -8,6 +8,7 @@ function raidSheet(cls, lv, fac, k) { const s = botSheet(cls, lv, fac, RAID_NAME
 /* 十人队伍：按玩家的位置补齐两坦（战士 + 圣骑士）、两治疗（牧师）、六输出（法师、猎人、刺客各两个，玩家占掉自己那一个） */
 function newRaid(ps, id, seed, opts) {
   const G = baseG('dungeon', seed, opts), DG = DUNGEON[id], role = ps.role || CLS[ps.cls].role, L = DG.lv, cnt = {}; G.dg = DG; G.dgId = id; G.raid = 1; G.auto = false; G.manual = true; G.hpT = dgTalK(id); G.dmgT = dgTalD(id);
+  G.heroic = !!DG.raid && opts?.heroic === true;
   cnt[ps.cls] = 1; const bs = c => { cnt[c] = (cnt[c] || 0) + 1; return raidSheet(c, L, ps.fac, cnt[c] - 1) };
   const tanks = role === 'tank' ? [ps, bs(ps.cls === 'warrior' ? 'paladin' : 'warrior')] : [bs('warrior'), bs('paladin')];
   const heals = role === 'heal' ? [ps, bs('priest')] : [bs('priest'), bs('priest')];

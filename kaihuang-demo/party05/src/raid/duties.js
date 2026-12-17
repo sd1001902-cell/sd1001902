@@ -4,6 +4,33 @@ function khRaidActive(G) {
   D.last = G.t;
   if (D.warned) { D.warned = 0; if (G.khNotice && G.khNotice.task === 'idle') G.khNotice = null }
 }
+// 每轮首领战共用一个落雷计时。红圈锁定脚下位置，不跟随角色或跨阶段追击。
+function khHeroBolt(g,d,p) {
+  if (!d.bolt && g.t<d.nextBolt) return;
+  const b=g.boss, r=g.r3, y=g.yd, m=g.m7, n=g.night, cfg=KH_HEROIC.bolt;
+  // 必须站定或分摊的机制优先，已经预警但尚未炸开的落雷也让路。
+  const forced=r.gather || r.splits.length || r.inhale || r.swal || y.sludge || y.shel || y.twin || y.flap ||
+    m && (m.duel || m.fog || m.ram || m.sink || m.teth.length) ||
+    n && (n.cast || n.stage>=3 || n.shock || n.breath);
+  if (d.bolt) {
+    const i=g.zones.indexOf(d.bolt);
+    if (i<0) d.bolt=null;
+    else if (forced || p.kb || p.stun>0) {
+      g.zones.splice(i,1);
+      d.bolt=null;
+      d.nextBolt=g.t+4;
+    }
+    return;
+  }
+  if (forced || !b?.alive || !b.combat || b.reset || b.fly || b.bc || d.warned || d.wave ||
+      !p.alive || p.swal>0 || p.stun>0 || p.kb || p.dash || r3Busy(g) || ydBusy(g) ||
+      m && m7Big(m) || n && n.next-g.t<=cfg.warning) return;
+  // 坦克生命较高，避免其脚下的红圈对脆弱队友造成过量伤害。
+  const hp=g.party.reduce((v,u)=>u.alive?Math.min(v,u.hpMax):v,p.hpMax);
+  d.bolt=addZone(g,{kind:'circle',s:b.id,n:'英雄落雷',x:p.x,y:p.y,r:cfg.radius,t:cfg.warning,dmg:hp*cfg.pct});
+  d.nextBolt=g.t+cfg.interval;
+  khCall(g,'heroBolt','英雄落雷，'+cfg.warning+' 秒内走出脚下红圈');
+}
 function khDutyTick(G) {
   const D = G.khDuty, P = G.player;
   if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
@@ -31,6 +58,7 @@ function khDutyTick(G) {
   }
   if (G.t < D.poll) return;
   D.poll = G.t + .12;
+  if (G.heroic) khHeroBolt(G,D,P);
   if (!P.alive) { D.ball = D.dispel = D.taunt = D.mud = D.brood = 0; return }
   if (D.dispel) {
     const q = G.byId[D.dispel];

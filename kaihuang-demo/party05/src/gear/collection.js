@@ -84,9 +84,9 @@ function khJournalPlaces() {
   }
   return {places,byBoss};
 }
-function khJournalLoot(ch,foe,party=null) {
+function khJournalLoot(ch,foe,party=null,heroic=false) {
   const {boss,place}=foe;
-  const info=khLootInfo(boss,party,ch.cls), rows=[];
+  const info=khLootInfo(boss,party,ch.cls,heroic), rows=[];
   for (const kind of ['sets','base','rares','legends','mounts']) {
     if (place.field && kind==='base') {
       const id=ELITE_DROP[boss]||MOB[boss]?.drop;
@@ -101,16 +101,16 @@ function khJournalLoot(ch,foe,party=null) {
 }
 /* 按本队职业计算特定装备的出现率。尚未组队时仅展示职业池整体概率和分配规则。
    传奇、稀有、坐骑概率互相独立；常规装备的概率包含了优先抽本职业的第一件。 */
-function khJournalIndex(ch,g) {
+function khJournalIndex(ch,g,heroic=!!g?.heroic) {
   const {places,byBoss}=khJournalPlaces(), sources=Object.create(null);
   for (const place of places) {
     const party=g?.kind==='dungeon'&&g.dgId===place.id&&g.party?.length?g.party:null;
     for (const foe of place.foes) {
-      const {rows,info}=khJournalLoot(ch,foe,party);
+      const {rows,info}=khJournalLoot(ch,foe,party,heroic);
       foe.info=info;foe.rows=rows;
       if (party) {
         // 总图鉴仍保留这次队伍缺少的职业对应来源，标明当前为零，避免让人误以为物品失去来源。
-        const all=khLootInfo(foe.boss,null,ch.cls);
+        const all=khLootInfo(foe.boss,null,ch.cls,heroic);
         for (const kind of ['sets','legends']) for (const item of all[kind]) {
           if (!info[kind].some(x=>x.id===item.id)) {
             const row={id:item.id,kind,p:0,missing:true};

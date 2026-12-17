@@ -31,7 +31,8 @@ function m7Il(G) {
 function m7Gear(G) {
   const M=G.m7, D=G.dg;
   M.il=m7Il(G);
-  const delta=clamp(M.il-D.gearIl,-8,12);
+  // 英雄装备高四级，队友仍按实际装等随动，只放开上限。
+  const delta=clamp(M.il-D.gearIl,-8,G.heroic?16:12);
   for(const u of G.party){
     if(u===G.player)continue;
     const base=u.m7g||(u.m7g={pow:u.pow,hp:u.hpMax});
@@ -55,7 +56,7 @@ function m7Gone(e) { e.m7dd = 1; e.alive = false; e.hp = 0; e.combat = false; e.
 /* —— 三祝：另两个祝。挂在沉祝身上（sumBy），一起进结界、一起开打 —— */
 function m7Sibs(G, e, c) {
   const A = e.arena; if (!A) return; e.m7c = { c, sibs: [] };
-  for (const [m, fx, fy] of c.sib) { const s = mkMob(G, m, e.lv, A.x + fx * A.r, A.y + fy * A.r, { sumBy: e.id, pack: e.pack }); s.arena = A; s.aggro = 120; s.m7main = e.id; e.m7c.sibs.push(s.id) }
+  for (const [m, fx, fy] of c.sib) { const s = mkMob(G, m, e.lv, A.x + fx * A.r, A.y + fy * A.r, { sumBy: e.id, pack: e.pack, council: true }); s.arena = A; s.aggro = 120; s.m7main = e.id; e.m7c.sibs.push(s.id) }
   m7Scan(G);
 }
 const m7Council = (G, e) => e.m7c ? [e].concat(e.m7c.sibs.map(id => G.byId[id]).filter(Boolean)) : null;

@@ -1,6 +1,20 @@
 /* —— 掷点、结算、离线 —— */
 .lhead{display:flex;justify-content:center;margin:-6px 0 2px}
 /* 选副本的牌 */
+#s-pop .pop:has(.dg-mode){width:100%;max-width:678px;padding:9px 14px 11px}
+#s-pop .pop:has(.dg-mode) #ptitle{margin-bottom:4px}
+#s-pop .pop:has(.dg-mode) #pbtns{margin-top:7px;gap:7px}
+#s-pop .pop:has(.dg-mode) #pbtns .btn{padding:7px 12px}
+.dg-mode{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 2px 7px;color:#d6c5a6}
+.dg-mode b{font:600 14px var(--serif);letter-spacing:1px;color:#e8d8ac;margin-right:5px;white-space:nowrap}
+.dg-mode button{font-size:13px;min-width:57px;height:31px;border-radius:3px;border:1px solid #5a4f3c;background:#171513}
+.dg-mode button[aria-pressed=true]{color:#ffe4ab;border-color:#ba9359;background:linear-gradient(#604324,#372613)}
+.dg-mode button[data-raid-mode=heroic][aria-pressed=true]{color:#ffcf90;border-color:#c27950;background:linear-gradient(#753526,#451d19)}
+.dg-mode span{font-size:12px;color:#cdba96;margin-left:7px}
+.dg-mode+.dgs.two.many{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dg-mode+.dgs.many .dgc{width:100%!important}
+.dgc.dg-hero:not(.lock){border-color:#d78556;background:linear-gradient(#2f211c,#281611);box-shadow:inset 0 0 10px #c46b3226}
+.dgc.dg-hero:not(.lock) .dgt{color:#ffd194}
 .dgs{display:flex;gap:12px;justify-content:center;padding:2px 2px 4px}
 .dgc{flex:0 0 auto;width:232px;padding:7px 7px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(18,16,14,.85);border:1px solid #c8a86a;border-radius:4px;box-shadow:0 0 16px rgba(200,168,106,.18);color:#f0e4c4}
 .dgc:active{filter:brightness(1.25)}

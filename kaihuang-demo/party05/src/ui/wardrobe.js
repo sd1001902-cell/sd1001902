@@ -172,7 +172,7 @@ function khFitTry(it,slot){
   const h='<div class="khFTry">'+cvs('id="khTrialGear"',124,188)+
     '<div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+'<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div></div>';
   const buttons=[];
-  if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot)});
+  if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot,!!it.heroic)});
   if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend?'legend':it.setTier?'set':'item',it.id)});
   buttons.push({t:'返回',fn:khFitBack});
   popup('试穿',h,buttons);

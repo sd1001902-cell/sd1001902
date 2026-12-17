@@ -2,15 +2,17 @@
    背包、开荒册和副本选关都可传入返回回调，原先的战斗暂停状态由调用方保存。 */
 function khLegendBook(back) {
   if(!CH)return;
-  const first=Object.values(KH_LEGEND).filter(id=>CH?.khFinds?.[id])
+  const first=Object.keys(CH.khFinds||{}).filter(id=>ITEM[id]?.legend)
     .sort((a,b)=>CH.khFinds[b].at-CH.khFinds[a].at)[0];
   khCollectionPage(back,'legend',ITEM[CH.eq.weapon]?.legend?CH.eq.weapon:first||KH_LEGEND[CH.cls]);
 }
-function khCollectionPage(back,section='boss',pick='') {
+function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   if(!CH)return;
   if(typeof back!=='function')back=()=>{buildCity();uiShow('city')};
-  const ch=CH, {places,byBoss,sources}=khJournalIndex(ch,G), portraits=new Map();
-  const thisWeek=ch.raid?.wk===weekKey(Date.now())&&Array.isArray(ch.raid.done)?ch.raid.done:[];
+  const ch=CH, portraits=new Map(), indexes={};
+  // 只建立正在看的难度索引。切换书页保留难度，心愿和首获可直达任一版本。
+  const index=hero=>indexes[+hero]??=khJournalIndex(ch,G,hero);
+  let {places,byBoss,sources}=index(ITEM[pick]?!!ITEM[pick].heroic:heroic), thisWeek;
   const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'传说',mount:'坐骑',wish:'心愿',found:'首获'};
   const all=Object.values(ITEM), seen=id=>!!ch.khFinds?.[id], wanted=id=>khWished(ch,id);
   const owned=id=>khHeldState(ch,id), slotName=s=>({ring:'戒指',trinket:'饰品'})[s]||SLOT_N[s];
@@ -30,7 +32,7 @@ function khCollectionPage(back,section='boss',pick='') {
   function firstFind(id) {
     const r=ch.khFinds?.[id];if(!r)return '';
     if(!r.at)return '<div class="jFirst">旧存档已收录，首获时间不详。</div>';
-    const fo=byBoss[r.boss], origin=fo?fo.place.n+' · '+fo.n:MOB[r.boss]?.n||r.source||'';
+    const fo=byBoss[r.boss], origin=fo?(ITEM[id]?.heroic?'英雄 · ':'')+fo.place.n+' · '+fo.n:MOB[r.boss]?.n||r.source||'';
     const dice=r.dice?.length>1?'同点加掷 '+r.dice.join(' → '):(r.choice==='greed'?'贪婪':r.choice==='need'?'需求':'掷出')+' '+r.roll;
     return '<div class="jFirst"><div><b>首次获得</b>　'+time(r.at)+'</div>'+
       (origin?esc(origin)+(r.kills?' · 第 '+r.kills+' 次击杀':''):'')+
@@ -49,8 +51,8 @@ function khCollectionPage(back,section='boss',pick='') {
     const list=src.slice().sort((a,b)=>(b.row.pool||b.row.p)-(a.row.pool||a.row.p));
     return heading('掉落首领　<small>每次有效击杀</small>')+
       (split?'<div class="jNote">组队后按队中不同职业等分，队中缺少该职业时不会掉落。装备还需掷点。</div>':'')+
-      list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+esc(foe.place.n+' · '+foe.n)+'</span>'+
-      '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
+      list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+'</span>'+
+      '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
   }
   function ascendDetail(it){
     if(!it.legend||it.setCls!==ch.cls)return '';
@@ -58,7 +60,8 @@ function khCollectionPage(back,section='boss',pick='') {
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
       have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
     return heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
-      '<br>每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。装等 53 升到 55 需 4 枚，再升到 57 需 8 枚。保留原特效。</div>';
+      '<br>每种难度每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。'+
+      (it.heroic?'英雄装等 57 → 59 → 61':'普通装等 53 → 55 → 57')+'，两次升阶各需 4 枚、8 枚，保留原特效。</div>';
   }
   function itemDetail(id) {
     const m=khCatalogMount(id),it=khCatalogItem(id);
@@ -81,7 +84,7 @@ function khCollectionPage(back,section='boss',pick='') {
     const guide=KH_DUTIES[boss]?.[({tank:0,heal:1,dps:2})[roleOfChar(ch)]];
     const skills=(mob.abil||[]).flatMap(a=>a.n).filter(Boolean).slice(0,5);
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
-    const who=place.raid?'十人团本':place.field?'野外精英':'五人副本';
+    const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
     const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团坐骑':'个人坐骑']].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('');
@@ -90,11 +93,11 @@ function khCollectionPage(back,section='boss',pick='') {
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
       const label=khCatalogMount(r.id)?(item.team?'全团坐骑':'个人坐骑'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
       return '<button class="jDrop'+(r.id===state.focus?' jMark':'')+'" data-jdrop="'+r.id+'">'+icon(r.id,33)+'<span>'+tag(r.id)+
-       '<small>'+esc(label)+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
+       '<small>'+esc(label)+(place.raid&&item.il?' · 装等 '+item.il:'')+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
     }).join('');
     return '<div class="jFoes'+(place.foes.length>4?' jRaid':'')+'">'+preview+'</div>'+
       '<div class="jFace">'+cvs('data-mob="'+boss+'"',88,72)+'<div><small>'+who+' · '+esc(place.n)+' · '+foe.lv+' 级</small>'+
-      '<div><b>'+esc(n)+'</b><span>击杀 '+khFindKills(ch,boss)+' 次'+(thisWeek.includes(boss)?' · 本周已结算':'')+'</span></div><div class="jTip">'+esc(tip)+'</div></div></div>'+
+      '<div><b>'+esc(n)+'</b><span>总击杀 '+khFindKills(ch,boss)+' 次'+(thisWeek.includes(boss)?' · 本周已结算':'')+'</span></div><div class="jTip">'+esc(tip)+'</div></div></div>'+
       '<div class="jRates">'+rates+(KH_SHARDS[boss]?'<span class="gold">周首杀 · 晨星碎片 ×'+KH_SHARDS[boss]+'</span>':'')+'</div>'+
       (kunSource(boss)&&!khMountOwned(ch,'jukun')?'<button class="jRoute" data-jdrop="jukun"><span class="q5">巨鲲碎片 '+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+mark('jukun')+'</span><em>'+
         (khKunReady(ch)?'已集齐':thisWeek.includes(boss)?'本周已结算':boss==='tq_kunpeng'?'周首杀 +1 · 挑战 +1':'周首杀 +1')+' ›</em></button>':'')+
@@ -102,22 +105,28 @@ function khCollectionPage(back,section='boss',pick='') {
       '<div class="jDrops">'+cards+'</div>'+
       '<div class="jNote">'+(place.field?'蓝装已有时改掉绿装，稀有装备和坐骑单独判定。':
       (rows.some(r=>r.pool)?'职业数指队中不同职业的数量。组队后只掉队内职业的传说和套装。':'')+
-      '额外掉落单独判定。'+(place.raid?'每周每位首领仅首次有效击杀结算。':''))+'</div>';
+      '额外掉落单独判定。'+(place.raid?'普通和英雄每周独立结算。英雄同款装备装等 +'+KH_HERO_IL_BONUS+'，同阶套装可混穿。':''))+'</div>';
   }
   function mineButton() {
     return '<button data-jgo="mine" aria-pressed="'+state.mine+'">'+(state.mine?'本职业':'全职业')+' ▾</button>';
   }
-  function initial(tab,id) {
+  function initial(tab,id,hero) {
     if(!Object.hasOwn(sections,tab))tab='boss';
     if(tab==='item'&&khCatalogItem(id))tab=tabOf(id);
+    if(ITEM[id])hero=!!ITEM[id].heroic;
     if(tab==='boss') {
       const place=places.find(p=>p.id===id);
       const current=places.find(p=>p.id===G?.dgId);
+      if((byBoss[id]?.place||place)?.raid===false)hero=false;
       id=byBoss[id]?.boss||place?.foes[0].boss||byBoss[G?.boss?.mob]?.boss||current?.foes[0].boss||places[0].foes[0].boss;
+      if(hero&&!byBoss[id].place.raid)id=places.find(p=>p.raid).foes[0].boss;
     }
-    if(tab==='legend'&&!id)id=ITEM[ch.eq.weapon]?.legend?ch.eq.weapon:KH_LEGEND[ch.cls];
+    if(tab==='legend'&&!id){
+      const own=ITEM[ch.eq.weapon];
+      id=own?.legend&&!!own.heroic===hero?own.id:hero?khHeroItemId(KH_LEGEND[ch.cls]):KH_LEGEND[ch.cls];
+    }
     if(tab==='mount'&&!id)id=ch.khSaddle||'horse';
-    return {tab,id,slot:'',mine:tab==='boss'||!id||!khCatalogItem(id)||usable(id),page:0};
+    return {tab,id,heroic:hero,slot:'',mine:tab==='boss'||!id||!khCatalogItem(id)||usable(id),page:0};
   }
   function items() {
     const {tab,mine,slot}=state;
@@ -127,10 +136,12 @@ function khCollectionPage(back,section='boss',pick='') {
     if(tab==='legend'){
       // 未获得的两阶也要能从图鉴、首获和心愿列表直接定位到详情。
       return [ch.cls,...CLS_LIST.filter(c=>c!==ch.cls)].flatMap(c=>{
-        const id=KH_LEGEND[c];return [id,id+'_55',id+'_57'].filter(k=>ITEM[k])
+        const ids=[];
+        for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
+        return ids;
       });
     }
-    const ids=all.filter(it=>tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
+    const ids=all.filter(it=>!!it.heroic===state.heroic&&tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
     if(tab==='item')ids.sort((a,b)=>ITEM[b].il-ITEM[a].il||ITEM[b].q-ITEM[a].q);
     return ids;
   }
@@ -148,6 +159,7 @@ function khCollectionPage(back,section='boss',pick='') {
     const start=state.page*size;
     const visible=ids.slice(start,start+size);
     if(!visible.includes(state.id))state.id=visible[0]||'';
+    if((state.tab==='wish'||state.tab==='found')&&ITEM[state.id])useMode(!!ITEM[state.id].heroic);
     const picks=visible.map(id=>{
       const it=khCatalogItem(id);
       const info=it.setTier?'T'+it.setTier+' · '+it.source:it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
@@ -164,7 +176,7 @@ function khCollectionPage(back,section='boss',pick='') {
   }
   function bosses() {
     const foe=byBoss[state.id], selected=foe.place;
-    const nav=places.map(p=>{
+    const nav=places.filter(p=>!state.heroic||p.raid).map(p=>{
       const last=p.foes[p.foes.length-1],target=selected===p?foe:p.foes.find(chasing)||p.foes[0];
       const wish=p.foes.some(chasing);
       return '<button class="jEntry" data-jplace="'+target.boss+'" aria-pressed="'+(selected===p)+'">'+
@@ -174,11 +186,21 @@ function khCollectionPage(back,section='boss',pick='') {
     return columns('<div class="jList scroll">'+nav+'</div>',bossDetail(foe));
   }
   function columns(nav,article) {
-    return '<div class="jColumns"><nav>'+nav+'</nav><article class="scroll">'+article+'</article></div>';
+    const modes=['wish','mount','found'].includes(state.tab)?'':
+      '<div class="jToolbar jModes"><button data-jmode="normal" aria-pressed="'+!state.heroic+'">普通</button>'+
+      '<button data-jmode="heroic" aria-pressed="'+state.heroic+'">英雄</button></div>';
+    return '<div class="jColumns"><nav>'+modes+nav+'</nav><article class="scroll">'+article+'</article></div>';
   }
-  let state=initial(section,pick), prior=null;
+  let state=initial(section,pick,heroic), prior=null;
+  function useMode(hero){
+    state.heroic=hero;
+    ({places,byBoss,sources}=index(hero));
+    const progress=hero?ch.khHeroWeek:ch.raid;
+    thisWeek=progress?.wk===weekKey(Date.now())&&Array.isArray(progress.done)?progress.done:[];
+  }
   const draw=(keep=false)=>{
     if(ch!==CH)return;
+    useMode(state.heroic);
     const pos=keep?$('#pbody .jList')?.scrollTop||0:0;
     const tabs=Object.entries(sections).map(([key,label])=>'<button data-jtab="'+key+'" aria-pressed="'+(key===state.tab)+'">'+label+'</button>').join('');
     const body=state.tab==='boss'?bosses():inventory();
@@ -206,11 +228,22 @@ function khCollectionPage(back,section='boss',pick='') {
       if(!b||b.disabled||!root.isConnected||ch!==CH)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
-      if(d.jtab) {state=initial(d.jtab);prior=null}
+      if(d.jtab) {state=initial(d.jtab,'',state.heroic);prior=null}
+      else if(d.jmode){
+        const hero=d.jmode==='heroic';
+        if(hero===state.heroic)return;
+        if(state.tab==='boss'){
+          const id=byBoss[state.id].place.raid?state.id:places.find(p=>p.raid).foes[0].boss;
+          state=initial('boss',id,hero);
+        }else{
+          const it=ITEM[state.id], id=hero?khHeroItemId(state.id):it?.baseId;
+          state={...state,id:id&&!!ITEM[id]?.heroic===hero?id:'',page:0,heroic:hero};
+        }
+      }
       else if(d.jplace||d.jboss||d.jitem) {state.id=d.jplace||d.jboss||d.jitem;draw(true);return}
       else if(d.jdrop||d.jtarget){
         prior={...state};
-        state=d.jtarget?initial('boss',d.jtarget):initial(tabOf(d.jdrop),d.jdrop);
+        state=d.jtarget?initial('boss',d.jtarget,state.heroic):initial(tabOf(d.jdrop),d.jdrop,state.heroic);
         if(d.jtarget){state.focus=prior.id;state.mine=usable(prior.id)}
       }
       else if(d.jwish) {khWishToggle(ch,d.jwish);saveGame();draw(true);return}
@@ -225,13 +258,13 @@ function khCollectionPage(back,section='boss',pick='') {
           [{t:'取消',fn:draw},{t:'确认升阶',big:1,fn:()=>{
             if(ch!==CH)return;
             const next=khAscend(ch,id,saveGame);
-            if(next){state=initial('legend',next);khChime('relic',4);if(G)syncHero()}
+            if(next){state=initial('legend',next,state.heroic);khChime('relic',4);if(G)syncHero()}
             else toast('升阶失败，碎片已保留');
             draw();
           }}]);
         return;
       }
-      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot);return}
+      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot,!!it.heroic);return}
       else if(go==='stable'){khMountPage(draw,state.id);return}
       else return;
       draw();
@@ -282,6 +315,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .jRates{justify-content:space-around;min-height:25px;flex-wrap:wrap;gap:3px 8px;color:#c7b497;background:#100d0a;border-block:1px solid #54412a}
 .jRates b{font-size:13px;color:#ebd199}
 .jToolbar,.jActions{justify-content:space-between;min-height:36px}
+.jModes button{flex:1}
 .jToolbar button,.jActions button,.jToolbar select{padding:0 6px;font-size:12px}
 .jToolbar select{background-color:#1e1813;min-width:0;flex:1;border-color:#4e4030;letter-spacing:0}
 .jToolbar b,.jLabel,.jFirst b{font:600 13px var(--serif);color:#e5cb93}

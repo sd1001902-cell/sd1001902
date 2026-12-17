@@ -79,7 +79,7 @@ function khFixClassLabels(save) {
   const chat = list => { if(Array.isArray(list)) for(const m of list) if(m?.s>=0) m.x=fix(m.x) };
   chat(save.soc?.log?.star);
   for (const c of save.chars) {
-    for (const r of Object.values(c.khBook || {})) if(Array.isArray(r?.roster)) {
+    for (const book of [c.khBook,c.khHeroBook]) for (const r of Object.values(book || {})) if(Array.isArray(r?.roster)) {
       for(const u of r.roster) if(Array.isArray(u) && Object.hasOwn(old,u[2])) u[2]=clsN(old[u[2]]);
     }
     if(c.fac!=='star')continue;

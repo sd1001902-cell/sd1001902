@@ -22,7 +22,7 @@ function charStats(ch) {
   const rating = {}; let armor=0;
   const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
   for (const s of SLOTS) { const it = ITEM[ch.eq[s]];
-    if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&ch.eq[it.slot]===it.id)) continue;
+    if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&khSameGear(ch.eq[it.slot],it))) continue;
     if (it.setTier) {
       if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
       if (!sets) sets = [0, 0, 0, 0]; sets[it.setTier]++;
@@ -93,10 +93,14 @@ function khGearLocked(ch){
  return !!G.player.combat||!!G.boss?.combat&&!!G.boss?.alive||!!G.units?.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
 }
 const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
+// 英雄装备可替换普通同款，双戒指、双饰品不能借不同难度叠加同一特效。
+function khSameGear(id,it){
+ return !!id && !!it && (ITEM[id]?.baseId||id)===(it.baseId||it.id);
+}
 function khCanSlot(ch,it,slot){
  if(!mayEquip(ch,it)||!SLOTS.includes(slot)||khSlotBase(slot)!==khSlotBase(it.slot))return false;
  const s=khSlotBase(slot);
- if(s==='ring'||s==='trinket')return ch.eq?.[slot===s?s+'2':s]!==it.id;
+ if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
  return true
 }
 function itemScore(it,ch){
@@ -113,7 +117,8 @@ function khEquipSlot(ch,it){
  const s=khSlotBase(it.slot);
  if(s!=='ring'&&s!=='trinket')return s;
  const alt=s+'2',a=ch.eq?.[s],b=ch.eq?.[alt];
- if(a===it.id||b===it.id)return a===it.id?s:alt;
+ if(khSameGear(a,it))return s;
+ if(khSameGear(b,it))return alt;
  if(!a)return s;if(!b)return alt;
  return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
 }
@@ -313,12 +318,12 @@ function khCanNeed(p,it) {
   // 低等级队也可能见到传说。能使用该武器的职业可先收藏，40 级才可穿戴。
   return it?.legend ? p.cls===it.setCls && canUse(p.cls,it) : mayEquip(p,it);
 }
-function rollLoot(ch,boss,party,random=MRND) {
-  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random);
+function rollLoot(ch,boss,party,random=MRND,heroic=false) {
+  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic);
   ch.dg[boss]=(ch.dg[boss]||0)+1;
   const kills=ch.dg[boss];
-  const shards=KH_SHARDS[boss]&&!raidWeek(ch).done.includes(boss)?KH_SHARDS[boss]:0;
-  if(DROP_N[boss])raidMark(ch,boss);
+  const shards=KH_SHARDS[boss]&&!raidWeek(ch,heroic).done.includes(boss)?KH_SHARDS[boss]:0;
+  if(DROP_N[boss])raidMark(ch,boss,heroic);
   const profiles=party.map(u=>u.kind==='bot'?khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u)):null);
   const rows=picks.map(it=>{
     const rolls=party.map((p,i)=>{

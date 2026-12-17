@@ -176,6 +176,7 @@
   }
   function spec(id, cls, fac) {
     const it = typeof ITEM !== 'undefined' ? ITEM[id] : null; if (!it || !VIS[it.slot]) return null;
+    if (it.heroic) return spec(it.baseId,cls,fac);
     const key = id + '|' + cls + '|' + fac; if (SC[key]) return SC[key];
     const I = idiom(cls, fac), U = it.look || WEAR_U[id] || null, v = hash(id), slot = it.slot, IK = iconOf(it);
     /* 精致程度：白装 0；绿装 1–5（五档以上都是 5，靠配色和 alt 分开）；蓝装 6，紫装 7 */

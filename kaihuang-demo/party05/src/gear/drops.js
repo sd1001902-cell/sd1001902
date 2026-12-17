@@ -97,6 +97,43 @@ const KH_RELIC_TXT={
     });
   }
 }
+// 英雄装备保留同款词缀、攻速和原画。独立编号供存档与收藏使用，不往普通掉落池追加物品。
+const KH_HERO_IL_BONUS=4;
+function khHeroItemId(id) {
+  const next=id+'_hero';
+  return ITEM[next]?.heroic?next:id;
+}
+{
+  const ids=new Set();
+  for(const boss of Object.keys(DROP_N)){
+    for(const it of DROP[boss])ids.add(it.id);
+    for(const id of Object.values(KH_SET_BOSS[boss]||{}))ids.add(id);
+    if(KH_RARE_BY_BOSS[boss])ids.add(KH_RARE_BY_BOSS[boss]);
+  }
+  for(const weapon of Object.values(KH_LEGEND)){
+    for(let id=weapon;id;id=KH_ASCEND[id]?.next)ids.add(id);
+  }
+  for(const baseId of ids){
+    const base=ITEM[baseId], id=baseId+'_hero', il=base.il+KH_HERO_IL_BONUS;
+    // 小件的点数取整后也应有提升，原本没有的属性保持为零。
+    const raise=n=>n?Math.max(n+1,Math.round(n*il/base.il)):0;
+    const green=Object.fromEntries(Object.entries(base.green).map(([k,v])=>[k,raise(v)]));
+    const source=base.legend?'英雄团本 · 首领额外掉落':'英雄 · '+(base.source||MOB[base.from].n.split(' · ').pop());
+    addItem({...base,id,baseId,il,heroic:true,minLv:40,n:'英雄·'+base.n,source,
+      pow:raise(base.pow),sta:raise(base.sta),arm:raise(base.arm),green,
+      ...(base.wt?{wmin:raise(base.wmin),wmax:raise(base.wmax)}:{})});
+    const step=KH_ASCEND[baseId];
+    if(step)KH_ASCEND[id]={cost:step.cost,next:step.next+'_hero'};
+  }
+  for(const baseId of Object.values(KH_LEGEND)){
+    let id=khHeroItemId(baseId);
+    while(KH_ASCEND[id]){
+      const {next,cost}=KH_ASCEND[id];
+      ITEM[next].source=ITEM[id].n+' 消耗 '+cost+' 枚晨星碎片升阶';
+      id=next;
+    }
+  }
+}
 // 只在生成角色面板时结算；战斗帧内不扫描背包和装备。
 function khRelicEffects(ch,o){
   const mod=(ids,sec)=>{
@@ -107,7 +144,7 @@ function khRelicEffects(ch,o){
   const resource=k=>{o.regenK=(o.regenK||0)+k;o.rageK=(o.rageK||0)+k};
   for(const s of ['back','neck','ring','ring2','trinket','trinket2']){
     const it=ITEM[ch.eq[s]];
-    if(!it?.relic||!it.khRare||khSlotBase(s)!==it.slot||ch.lv<it.lv||(s!==it.slot&&ch.eq[it.slot]===it.id))continue;
+    if(!it?.relic||!it.khRare||khSlotBase(s)!==it.slot||ch.lv<it.lv||(s!==it.slot&&khSameGear(ch.eq[it.slot],it)))continue;
     switch(it.relic){
       case 'stride':o.spdK=(o.spdK||0)+.02;break;
       case 'life':o.hpMax=Math.round(o.hpMax*1.02);break;
@@ -123,7 +160,7 @@ function khRelicEffects(ch,o){
     }
   }
 }
-function khLootInfo(boss,party,cls){
+function khLootInfo(boss,party,cls,heroic=false){
   const rule=KH_LOOT_RULE[boss],wild=rule?.kind==='elite';
   const count=rule&&!wild?(DROP_N[boss]||2):0;
   const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:CLS_LIST;
@@ -137,14 +174,18 @@ function khLootInfo(boss,party,cls){
   const size=Math.min(base.length,count-(setIds.length?1:0)),first=mine.length&&size>0;
   // 一件从适用池，余下从未抽到的全池不放回。计算首抽和后续抽取的总概率。
   const rem=first?(size-1)/Math.max(1,base.length-1):size/Math.max(1,base.length);
-  return {count,rare,legend,mount,
+  const info={count,rare,legend,mount,
     sets:split(setIds,1),
     base:base.map(it=>{const p=first&&mine.includes(it)?1/mine.length:0;return {id:it.id,p:p+(1-p)*rem,favored:!!p}}),
     rares:rare?split([KH_RARE_BY_BOSS[boss]],rare):[],
     legends:split(legIds,legend),mounts:mount?split([mountId],mount):[]};
+  if(heroic&&DROP_N[boss])for(const key of ['sets','base','rares','legends']){
+    for(const row of info[key])row.id=khHeroItemId(row.id);
+  }
+  return info;
 }
-function khDrawLoot(boss,party,cls,random=MRND){
-  const info=khLootInfo(boss,party,cls),picks=[];
+function khDrawLoot(boss,party,cls,random=MRND,heroic=false){
+  const info=khLootInfo(boss,party,cls,heroic),picks=[];
   const take=pool=>{if(pool.length)picks.push(ITEM[pool[Math.floor(random()*pool.length)].id])};
   take(info.sets);
   const rest=info.base.slice(),mine=rest.filter(x=>x.favored);

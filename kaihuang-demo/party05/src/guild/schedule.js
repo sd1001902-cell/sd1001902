@@ -13,7 +13,10 @@ function khAutoUnread(g){
 function khAutoKnown(ch,b){
   return !!(ch.dg?.[b]>0||ch.khBook?.[b]?.wins>0||ch.raid?.done?.includes(b)||ch.guild.auto?.cleared.includes(b));
 }
-function khAutoDone(a,t){return a.week?.wk===weekKey(t)?a.week.done:[]}
+function khAutoDone(a,t,heroic=false){
+  const r=heroic?a.heroWeek:a.week;
+  return r?.wk===weekKey(t)?r.done:[];
+}
 function khAutoProgress(g){
   const done=khAutoDone(khAutoState(g),socNow());
   return KH_AUTO_RAIDS.map(dg=>{
@@ -166,10 +169,11 @@ function khAutoRun(W,g,t,q,manual=false){
   khAutoReport(g,r);
   return true;
 }
-function khAutoLock(p,boss,t){
-  const done=khAutoDone(p.autoLoot||{},t);
+function khAutoLock(p,boss,t,heroic=false){
+  // 自主出团仍只消耗普通资格。玩家带团的英雄资格另计，不覆盖另一档。
+  const old=p.autoLoot||{week:{wk:weekKey(t),done:[]}}, done=khAutoDone(old,t,heroic).slice();
   if(!done.includes(boss))done.push(boss);
-  p.autoLoot={week:{wk:weekKey(t),done}};
+  p.autoLoot={...old,[heroic?'heroWeek':'week']:{wk:weekKey(t),done}};
 }
 // 先把一天的训练按时间排序，到集合点再出团。相同的随机种子和时间表用于离线与在线。
 const KH_AUTO_DIRTY=new WeakSet();

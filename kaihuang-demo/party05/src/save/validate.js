@@ -103,6 +103,10 @@ function khCheckImport(save){
   function week(w){
     need(obj(w)&&int(w.wk)&&list(w.done)&&w.done.every(boss),'团本进度异常');
   }
+  function heroWeek(w){
+    week(w);
+    need(w.done.every(id=>own(DROP_N,id))&&new Set(w.done).size===w.done.length,'英雄团本进度异常');
+  }
   function roll(r,wing=false){
     need(obj(r)&&(wing?r.wing&&r.id==='emberwing':item(r.id))&&list(r.rolls,10)&&r.rolls.length,'战利品记录损坏');
     need(int(r.win,-1,r.rolls.length-1)&&r.rolls.filter(p=>p?.me).length===1,'掷点名单异常');
@@ -143,7 +147,10 @@ function khCheckImport(save){
         equipment(p.kit.eq,p.c,LV_CAP);
         kitHistory(p.kit);
       }
-      if(p.autoLoot!==undefined)week(p.autoLoot?.week);
+      if(p.autoLoot!==undefined){
+        week(p.autoLoot?.week);
+        if(p.autoLoot.heroWeek!==undefined)heroWeek(p.autoLoot.heroWeek);
+      }
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
     }
     need(khSagaValid(W),'山海见闻或人物经历异常');
@@ -207,6 +214,7 @@ function khCheckImport(save){
     for(const [id,n] of Object.entries(ch.dg))need(boss(id)&&int(n),'首领击杀记录异常');
     if(ch.zone)need(own(ZONES,ch.zone),'地图记录异常');
     if(ch.raid)week(ch.raid);
+    if(ch.khHeroWeek!==undefined)heroWeek(ch.khHeroWeek);
     if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
     if(ch.khFits!==undefined){
       need(list(ch.khFits,3),'换装方案损坏');
@@ -245,12 +253,17 @@ function khCheckImport(save){
         if(q.kunGain!==undefined)need(int(q.kunGain,1,2)&&KH_KUN_BOSSES.includes(q.boss),'巨鲲碎片结算异常');
         if(q.kunEcho!==undefined)need(q.kunEcho===1&&q.boss==='tq_kunpeng','北冥回响记录异常');
         if(q.looks!==undefined)need(list(q.looks,10)&&q.looks.every(u=>obj(u)&&own(CLS,u.cls)&&own(RACE,u.race)&&obj(u.eq)),'掷点队伍资料异常');
-        for(const r of q.rolls)roll(r);
+        if(q.heroic!==undefined)need(q.heroic===true&&own(DROP_N,q.boss),'战利品难度异常');
+        for(const r of q.rolls){
+          roll(r);
+          need(!!ITEM[r.id].heroic===!!q.heroic,'装备与副本难度不符');
+        }
       }
     }
     for(const k of ['crewMem','meetStone','khShared','khBook','khEliteKills','khTrail','arena','bg'])if(ch[k]!==undefined)need(obj(ch[k]),'角色记录损坏');
     if(ch.khReview!==undefined)need(obj(ch.khReview)&&list(ch.khReview.ready)&&list(ch.khReview.ids)&&list(ch.khReview.keys),'团本复盘记录损坏');
-    for(const r of Object.values(ch.khBook||{})){
+    if(ch.khHeroBook!==undefined)need(obj(ch.khHeroBook)&&Object.keys(ch.khHeroBook).every(id=>own(DROP_N,id)),'英雄开荒记录异常');
+    for(const book of [ch.khBook,ch.khHeroBook])for(const r of Object.values(book||{})){
       need(obj(r),'开荒记录损坏');
       if(r.roster)need(list(r.roster,10)&&r.roster.every(a=>list(a)&&str(a[0])),'首杀阵容异常');
       if(r.last)need(list(r.last.rows)&&r.last.rows.every(a=>list(a)&&str(a[1],512)),'团灭记录异常');

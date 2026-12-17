@@ -53,7 +53,8 @@ const inBox = (F, x, y, m) => F.r ? len2(x - F.cx, y - F.cy) <= F.r - m : Math.a
 function raidIdle(G, e, dt) {
   if (e.arena) return;
   const P = G.player; if (Math.abs(e.x - P.x) > 1700 || Math.abs(e.y - P.y) > 1300) return;
-  for (const p of G.party) if (p.alive && !(p.swal > 0) && dist(p, e) < e.aggro) { engage(G, e, p); return }
+  // 部分复活点在巡逻范围内。主动重整后继续巡逻，等玩家行动再恢复警戒。
+  if (!G.khRegrouping) for (const p of G.party) if (p.alive && !(p.swal > 0) && dist(p, e) < e.aggro) { engage(G, e, p); return }
   const pt = e.pat && e.pk.pat; if (pt) { const k = e.pat.i, tx = pt[k][0] + e.pkOff[0], ty = pt[k][1] + e.pkOff[1], dx = tx - e.x, dy = ty - e.y, d = len2(dx, dy); if (d < 8) e.pat.i = 1 - k; else { e.mx = dx / d * .45; e.my = dy / d * .45 } }
 }
 /* 玩家领队；玩家暂时离场时队友跟着主坦等待 */
@@ -133,6 +134,7 @@ function raidMapTick(G, dt) {
 }
 /* 团灭：在这个区域的复活点站起来；正在打的怪回家回满血（首领从头来），倒下的首领和清掉的小怪不复活 */
 function raidRespawn(G) {
+  G.khRegrouping = G.khRetreat==='manual';
   G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); G.input.pull = 0;
   G.input.press.length = 0; G.input.hold.fill(0); G.player.chase = G.player.queue = null;
   const M = G.map, r = G.region || M.regions[0], [cx, cy] = r.cp;

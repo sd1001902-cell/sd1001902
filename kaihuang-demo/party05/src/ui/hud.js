@@ -34,6 +34,22 @@ function hudLayout() {
   else for (let i=0;i<5;i++) HUD.frames.push({x:SAFE.l+8,y:8+i*(g?.kind==='dungeon'?28:33),w:g?.kind==='dungeon'?111:132,h:g?.kind==='dungeon'?24:29});
   const f = HUD.frames[Math.min(n,10)-1] || HUD.frames[0], dg = g && g.kind === 'dungeon';
   HUD.basic = { x: SAFE.l+(dg?102:8), y:g?.kind==='bg'?127:f.y+f.h+6, w:dg?64:88, h:28 };
+  // 居中排在统计与战斗模式下方，左边让出聊天气泡，右边让出统计浮窗。
+  HUD.retreat = { x:SAFE.l+48, y:HUD.basic.y+35, w:78, h:31 };
+}
+function khRetreatChip(c) {
+  const {x,y,w,h}=HUD.retreat;
+  c.save();
+  rr(c,x+.5,y+.5,w-1,h-1,6);
+  c.fillStyle='rgba(53,28,24,.94)';c.fill();
+  c.lineWidth=1;c.strokeStyle='#bb8061';c.stroke();
+  // 折旗
+  c.fillStyle='#edb090';
+  c.fillRect(x+15,y+8,1.5,16);
+  c.beginPath();c.moveTo(x+16,y+8);c.lineTo(x+29,y+8);c.lineTo(x+25,y+12.5);
+  c.lineTo(x+29,y+17);c.lineTo(x+16,y+17);c.fill();
+  txt(c,'放弃',x+50,y+20,'600 13px '+FONT,'#ffcfaa','center',2);
+  c.restore();
 }
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
 function khBasicChip(c,g) {
@@ -99,6 +115,7 @@ function khBarName(id,sk,f={}){
 }
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
+  const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
   // —— 左上：自己和队友的血条 ——
   if (G.party.length > 5) drawRaidFrames(c, G); else      /* 团本：十个人两列小格 */
   for (let i = 0; i < G.party.length; i++) {
@@ -123,7 +140,8 @@ function drawHud(c, G) {
     if (u.cast) { c.fillStyle = 'rgba(255,214,120,.85)'; c.fillRect(bx, f.y + f.h - 1.5, bw * u.cast.t / u.cast.dur, 1.5) }
   }
   // —— 左边：刚捡到的、刚得的经验 ——
-  { let y = HUD.basic.y+HUD.basic.h+16; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
+  { const bar=retreat?HUD.retreat:HUD.basic;
+    let y = bar.y+bar.h+16; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
   // —— 顶上：目标（首领是大血条，别的怪是小血条） ——
   const tg = G.byId[P.target], top = B && B.alive ? B : null;
   if (G.twins && (G.twins[0].alive || G.twins[1].alive)) drawTwinHud(c, G);      // 第二个副本的双首领：两条血条并排
@@ -246,7 +264,8 @@ function drawHud(c, G) {
   if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; c.font = '700 ' + (19 * sc).toFixed(1) + 'px ' + FONTS; const w = c.measureText(b.s).width + 44; const g = c.createLinearGradient(LW / 2 - w / 2, 0, LW / 2 + w / 2, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.2, 'rgba(0,0,0,.55)'); g.addColorStop(.8, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(LW / 2 - w / 2, 64, w, 30); txt(c, b.s, LW / 2, 86, c.font, b.col, 'center', 3.5); c.globalAlpha = 1 } }
   if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); txt(c, b.s, LW / 2, HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
   if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
-  if (dg) drawMeter(c,G);
+  if (dg) drawMeter(c,G,fighting);
+  if (retreat) khRetreatChip(c);
   if (G.five && HUD.mapBig) drawFiveMap(c,G,true);
   drawStatusTip(c, G);      /* 乙：点了状态图标弹的小卡（52_status.js） */
 }

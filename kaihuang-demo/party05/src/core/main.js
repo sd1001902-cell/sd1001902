@@ -20,6 +20,13 @@ function resize() {
 }
 const toLog = e => { const k = CSSH / LH; return ROT ? { x: e.clientY / k, y: (window.innerWidth - e.clientX) / k } : { x: e.clientX / k, y: e.clientY / k } };
 const live = () => G && SCREEN === 'play' && !PAUSED;
+// 主角倒下后，队友仍在作战时也能撤回。等待分装或胜负结算时不能打断流程。
+function khDungeonFighting(g) {
+  return g?.kind==='dungeon' && g.state==='play' && (g.big ? raidFighting(g) : g.pull && !g.cleared);
+}
+function khCanRetreat(g, fighting=khDungeonFighting(g)) {
+  return !!fighting && !HUD.mapBig && !PEND && !CH?.khLoot?.length;
+}
 function press(i) {
   if (!live() || G.state !== 'play') return;
   if (!G.bar[i]) {
@@ -32,7 +39,14 @@ function press(i) {
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
-  if (G.kind==='dungeon' && khMeterTap(p)) return;
+  if (G.kind==='dungeon') {
+    const b=HUD.retreat;
+    if (b && p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h && khCanRetreat(G)) {
+      khRetreatPrompt();
+      return;
+    }
+    if (khMeterTap(p)) return;
+  }
   {
     const b=HUD.basic;
     if (p.x>=b.x-2 && p.x<=b.x+b.w+2 && p.y>=b.y-2 && p.y<=b.y+b.h+2) {
@@ -189,11 +203,12 @@ function afterStage() {
   if(G.stage.boss)banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4);
   else banner(G.stage.n, '#d8cfbd', 1.8);
 }
-function enterDungeon(id='ruins') {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
+function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
   if(!CH || !Object.hasOwn(DUNGEON,id))return;
-  const why=dgWhy(id);
+  heroic=!!DUNGEON[id].raid && heroic===true;
+  const why=dgWhy(id,heroic);
   if(why){toast(why);return}
-  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { from: raidFrom(CH, id), done: DUNGEON[id] && DUNGEON[id].raid ? raidWeek(CH).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic), done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt=socNow();
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);

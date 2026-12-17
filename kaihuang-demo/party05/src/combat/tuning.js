@@ -51,6 +51,11 @@ const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui:
 // 绿字只提高穿戴者的属性。按队伍实测增幅微调副本首领，保留原有小怪和召唤物血量。
 const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tiangui: 1.03,
   youdu: 1.01, tianqing: 1.01, night: 1.01 };
+// 只在创建敌人时调整数值，不修改公共模板，不放大按生命比例结算的机制。
+const KH_HEROIC = {
+  boss:{hp:1.25,pow:1.15}, mob:{hp:1.10,pow:1.10},
+  bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
+};
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。

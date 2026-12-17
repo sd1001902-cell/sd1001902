@@ -57,10 +57,18 @@ const KH_STABLE_GIFTS={
   kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
   jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
 };
+const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
+// 设置页只管收码。坐骑按登记前缀选取验证器，奖励仍需通过原有摘要和存档校验。
+async function khRedeemGift(raw,stillOpen){
+  const code=khNormalizeGift(raw);
+  const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
+  const error=await khRedeemMount(id,code,stillOpen);
+  return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
+}
 function khRedeemKunpeng(raw,stillOpen){return khRedeemMount('kunpeng',raw,stillOpen)}
 async function khRedeemMount(id,raw,stillOpen){
   const save=SAVE,ch=CH,gift=KH_STABLE_GIFTS[id];
-  const code=raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
+  const code=khNormalizeGift(raw);
   const invalid='兑换码不正确，请检查后重试。';
   if(!gift||!code.startsWith(gift.prefix)||!/^[A-Z]{2}[A-Z2-9]{16}$/.test(code))return invalid;
   let digest;
@@ -68,7 +76,7 @@ async function khRedeemMount(id,raw,stillOpen){
     digest=kh64(new Uint8Array(await crypto.subtle.digest('SHA-256',khBytes(code))));
   }catch{return '请用浏览器打开游戏的 HTTPS 链接后再试。'}
   if(digest!==gift.digest)return invalid;
-  if(!stillOpen())return '请重新打开坐骑页。';
+  if(!stillOpen())return '请重新打开设置中的兑换码页面。';
   return khStableClaim(save,ch,id,gift.flag)
 }
 // 两种礼码各限整份存档一次。碎片归角色，只在主动兑换时消耗。
@@ -76,7 +84,7 @@ const KH_KUN_BOSSES=['tq_kunpeng','tq_gonggong'];
 function khKunReady(ch){return ch?.khKunScales===KH_KUN_COST&&!khMountOwned(ch,'jukun')}
 function khTradeKun(save,ch){return khStableClaim(save,ch,'jukun','')}
 function khStableClaim(save,ch,id,flag){
-  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return '请重新打开坐骑页。';
+  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return flag?'请回主城，在设置中重新打开兑换码页面。':'请重新打开坐骑页。';
   const name=KH_MOUNTS[id].n;
   if(flag&&save[flag])return '这份存档已领取过'+name+'。';
   if(khMountOwned(ch,id))return '当前角色已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');

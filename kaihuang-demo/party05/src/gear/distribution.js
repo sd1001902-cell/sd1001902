@@ -6,8 +6,9 @@ const khLootUnsaved=new WeakSet();
 function khQueueLoot(boss,last) {
   if (!G || G.kind!=='dungeon' || !CH || !boss || !DROP[boss]?.length || !KH_LOOT_RULE[boss] || !G.dg.stages.some(s=>s.boss===boss)) return;
   const paid = G.khCredited || (G.khCredited={});
-  if (paid[boss] || DROP_N[boss] && raidWeek(CH).done.includes(boss)) return;
-  const first = !CH.dg[boss], rolls = rollLoot(CH,boss,G.party);
+  const heroic=!!(G.heroic && G.raid && DROP_N[boss]);
+  if (paid[boss] || DROP_N[boss] && raidWeek(CH,heroic).done.includes(boss)) return;
+  const first = !CH.dg[boss], rolls = rollLoot(CH,boss,G.party,MRND,heroic);
   paid[boss] = 1;
   khRelBattle(G,boss,true,first);
   const xp = khBossXp(G,CH,boss,last);
@@ -18,11 +19,13 @@ function khQueueLoot(boss,last) {
     // 先为本次整箱掉落确定资格，再锁定会员本周的出勤。领取拖到下周也不会占用新一周。
     if(DROP_N[boss]&&CH.guild)for(const v of rolls[0].rolls){
       const p=khGuildPerson(v.guildId,v.n,v.cls);
-      if(!v.khLocked&&khGuildOwn(CH,p))khAutoLock(p,boss,socNow());
+      if(!v.khLocked&&khGuildOwn(CH,p))khAutoLock(p,boss,socNow(),heroic);
     }
     const title = (G.stage?.boss===boss && G.stage.bn) || MOB[boss]?.n.split(' · ').pop() || boss;
     const looks=G.party.map(u=>({cls:u.cls,race:u.race,fac:u.fac,eq:{...heroEq(u)}}));
     const q={boss,title,first,last,index:0,rolls,looks,xp};
+    // 待分配箱独立保存难度，退回主城或换设备后也无需从当前副本推断。
+    if(heroic){q.heroic=true;q.title='英雄 · '+title}
     // 沿用本局和本周的首领结算锁。碎片与战利品一起存盘，回看或重试不补发。
     if(KH_KUN_BOSSES.includes(boss)&&!khMountOwned(CH,'jukun')){
       const have=CH.khKunScales||0;
