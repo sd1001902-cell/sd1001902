@@ -44,7 +44,7 @@ function khTrainPool(dg,cls){
 function khTrainUpgrade(p,who,choices,R,t){
   const candidates=[];
   for(const {it,boss} of choices){
-    if(!it||it.q>2||who.lv<(it.minLv||it.lv||1))continue;
+    if(!it||it.q>2||khKitKnown(p,p.kit,it.id)||who.lv<(it.minLv||it.lv||1))continue;
     const slot=khEquipSlot(who,it),old=ITEM[who.eq[slot]];
     if(!khCanSlot(who,it,slot)||old&&(old.id===it.id||it.il<old.il||khProtectedPiece(who,old)))continue;
     const gain=itemScore(it,who)-itemScore(old,who);
@@ -57,8 +57,10 @@ function khTrainUpgrade(p,who,choices,R,t){
   for(const {it,slot,old,boss} of candidates){
     const next={...who.eq,[slot]:it.id};
     if(khGuildEffect(p,who.lv,next,who.role).score<=before+.00001)continue;
-    who.eq=p.kit.eq=next;
-    return {id:it.id,slot,old:old?.id||'',boss,t};
+    const record={id:it.id,slot,old:old?.id||'',boss,t};
+    p.kit=khNextKit(p,p.kit,next,{...record,by:'solo'});
+    who.eq=next;
+    return record;
   }
   return null;
 }

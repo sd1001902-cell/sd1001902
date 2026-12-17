@@ -1,7 +1,7 @@
 /* 首领战利品。保存物品、意向和每一轮点数，切页或重进不会重掷。
    五人本全自动可收进背包或暂存。换装和出售仍需手动，存档不引用战斗对象。 */
 const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
-// 写盘失败的队列按当前页面跟踪。仅当会员的装备需要补发时，在本轮记录待处理标记。
+// 写盘失败的队列按当前页面跟踪。仅当队友的装备需要补发时，在本轮记录待处理标记。
 const khLootUnsaved=new WeakSet();
 function khQueueLoot(boss,last) {
   if (!G || G.kind!=='dungeon' || !CH || !boss || !DROP[boss]?.length || !KH_LOOT_RULE[boss] || !G.dg.stages.some(s=>s.boss===boss)) return;
@@ -179,7 +179,8 @@ function khLootRoster(r) {
     const who=p.me?'你':esc(p.n);
     const portrait=cvs('data-khl="'+i+'"',25,26);
     const cls=decided ? i===r.win?'won':p.choice==='pass'?'pass':'' : '';
-    const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
+    const skip=p.khSkip==='owned'?'已有同款':p.khSkip==='lower'?'无提升':'';
+    const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':skip&&p.choice==='pass'?'<small>'+skip+'</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
     const pts=decided?'<b>'+(p.v||'—')+'</b>':'';
     return '<div class="khl-member '+cls+'">'+portrait+'<span class="'+(p.me?'gold':'')+'">'+who+role+'</span>'+pts+'</div>';
   }).join('');
@@ -216,6 +217,7 @@ function khRollPanel(q,view) {
   return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+BAG_MAX+'</span></div></div>';
 }
 function khLootOutcome(r) {
+  if(r.khBotAward)return esc(r.rolls[r.win].n)+' 已换上';
   if(r.guildAward)return (r.guildAward.gift?'赠予 ':'')+esc(r.guildAward.n)+' 已换上';
   if(r.claim==='hold')return '已暂存 · 背包待领取';
   if (r.sold) return '已出售　+'+ITEM[r.id].price+' 金币';
@@ -306,8 +308,8 @@ function khRunLoot(done,boss) {
     if(!r.won&&khGuildGrant(CH,q,r,winner,false)){
       khLootUnsaved.delete(q);reveal();return;
     }
-    // 会员分装写入失败会撤回装备。若切后台时自动保存了点数，重进时仍需补完这一笔。
-    if(!r.won&&!r.claim&&!r.guildAward&&winner?.choice!=='pass'&&khGuildUpgrade(CH,r,winner)){
+    // 队友分装写入失败会撤回装备。若切后台时自动保存了点数，重进时仍需补完这一笔。
+    if(!r.won&&!r.claim&&!r.guildAward&&!r.khBotAward&&khRollUpgrade(CH,q,r,winner)){
       r.khGuildPending=true;
       retry(()=>settle(r,reveal));return;
     }
@@ -372,6 +374,7 @@ function khRunLoot(done,boss) {
     // 05 旧版未分完的奖励在队列外层记录首领，恢复来源且保留旧点数。
     r.boss ||= q.boss; r.kills ??= CH.dg[q.boss];
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
+    khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
     if(!r.announced&&(it.legend||r.mount)){
       r.announced=true;khChime('relic',it.q);

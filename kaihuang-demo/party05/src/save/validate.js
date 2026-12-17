@@ -58,6 +58,11 @@ function khCheckImport(save){
       need(item(id)&&khCanSlot({eq,cls,lv},ITEM[id],slot),'装备与栏位或职业不符');
     }
   }
+  function kitHistory(kit){
+    if(kit.lv!==undefined)need(int(kit.lv,1,LV_CAP)&&list(kit.seen),'伙伴装备等级异常');
+    if(kit.seen!==undefined)need(list(kit.seen)&&kit.seen.every(item)&&new Set(kit.seen).size===kit.seen.length,'伙伴已获装备记录异常');
+    for(const row of kit.log)need(obj(row)&&item(row.id),'伙伴换装记录异常');
+  }
   function skills(ch){
     need(obj(ch.tal),'天赋记录损坏');
     const ranks=[];
@@ -103,12 +108,18 @@ function khCheckImport(save){
     need(int(r.win,-1,r.rolls.length-1)&&r.rolls.filter(p=>p?.me).length===1,'掷点名单异常');
     for(const p of r.rolls){
       need(obj(p)&&name(p.n)&&own(CLS,p.cls)&&['','need','greed','pass'].includes(p.choice),'掷点成员异常');
+      if(p.khBot!==undefined)need(!wing&&!p.me&&int(p.khBot,-1,4095)&&int(p.khLv,1,LV_CAP)&&own(RACE,p.race)&&
+        ['tank','heal','dps'].includes(p.guildRole)&&(p.guildId===undefined||p.guildId===p.khBot&&p.guildId>=0),'掷点伙伴身份异常');
       need(int(p.v,0,100)&&list(p.dice)&&p.dice.every(n=>int(n,1,100)),'掷点记录异常');
+    }
+    if(r.khBotAward!==undefined){
+      const x=r.rolls[r.win];
+      need(r.khBotAward===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&x&&!x.me&&int(x.khBot,-1,4095)&&x.choice==='need','队友获装记录异常');
     }
     if(r.khGuildPending!==undefined){
       const x=r.rolls[r.win];
       need(!wing&&r.khGuildPending===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&
-        x&&!x.me&&x.choice!=='pass'&&int(x.guildId),'待补发的会员装备记录异常');
+        !r.khBotAward&&x&&!x.me&&x.choice!=='pass'&&(int(x.guildId)||int(x.khBot,-1,4095)),'待补发的队友装备记录异常');
     }
     if(r.mount)need(own(KH_MOUNTS,r.mount),'坐骑掉落异常');
     if(r.slot)need(SLOTS.includes(r.slot),'战利品栏位异常');
@@ -130,7 +141,7 @@ function khCheckImport(save){
         need(obj(p.kit)&&list(p.kit.log),'伙伴装备记录异常');
         // 当天已穿上的装备可能高于跨日结算前的 p.L。
         equipment(p.kit.eq,p.c,LV_CAP);
-        for(const row of p.kit.log)need(obj(row)&&item(row.id),'伙伴换装记录异常');
+        kitHistory(p.kit);
       }
       if(p.autoLoot!==undefined)week(p.autoLoot?.week);
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
@@ -219,6 +230,14 @@ function khCheckImport(save){
     if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
+    if(ch.khCrewGear!==undefined){
+      need(obj(ch.khCrewGear),'固定队装备记录损坏');
+      for(const [key,kit] of Object.entries(ch.khCrewGear)){
+        const [cls,race,...parts]=key.split('|');
+        need(own(CLS,cls)&&own(RACE,race)&&name(parts.join('|'))&&obj(kit)&&int(kit.lv,1,LV_CAP)&&list(kit.log,16)&&list(kit.seen),'固定队装备资料异常');
+        equipment(kit.eq,cls,LV_CAP);kitHistory(kit);
+      }
+    }
     if(ch.khLoot!==undefined){
       need(list(ch.khLoot),'战利品列表损坏');
       for(const q of ch.khLoot){

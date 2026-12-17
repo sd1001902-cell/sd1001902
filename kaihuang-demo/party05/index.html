@@ -10013,15 +10013,16 @@ function rollLoot(ch,boss,party,random=MRND) {
   const kills=ch.dg[boss];
   const shards=KH_SHARDS[boss]&&!raidWeek(ch).done.includes(boss)?KH_SHARDS[boss]:0;
   if(DROP_N[boss])raidMark(ch,boss);
-  const gear=party.map(p=>p.kind==='pc'?ch.eq:p.gear?.eq||(typeof heroEq==='function'?heroEq(p):{}));
+  const profiles=party.map(u=>u.kind==='bot'?khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u)):null);
   const rows=picks.map(it=>{
     const rolls=party.map((p,i)=>{
-      const me=p.kind==='pc', sheet={eq:gear[i],cls:p.cls,lv:p.lv,role:p.role};
-      const old=ITEM[gear[i]?.[khEquipSlot(sheet,it)]],use=khCanNeed(p,it);
-      const upgrade=use&&old?.id!==it.id&&(!old||it.legend||itemScore(it,sheet)>itemScore(old,sheet)+.001||
-        (it.setTier&&!old.setTier)||(it.khRare&&it.il>=(old.il||0)-2));
-      const choice=me?'':upgrade?'need':random()<.55?'greed':'pass';
-      return {n:p.name,cls:p.cls,race:p.race,fac:p.fac,me:+me,choice,v:0,dice:[]};
+      const me=p.kind==='pc',profile=profiles[i];
+      const x={n:p.name,cls:p.cls,race:p.race,fac:p.fac,me:+me,choice:me?'':'pass',v:0,dice:[]};
+      if(profile){
+        x.khBot=p.soc??-1;x.khLv=profile.lv;x.guildRole=roleOf(p);
+        x.choice=khBotIntent(x,profile,it);
+      }
+      return x;
     });
     return {id:it.id,boss,kills,rolls,win:-1,won:false};
   });
@@ -41815,6 +41816,7 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
   '.zcraid{font:13px/1.5 var(--serif);text-align:left;color:#dec68e;padding:5px 0 3px;border-top:1px solid #5a4f3c;margin-top:6px}.zcraid small{color:#a8d4b4;margin-left:7px;white-space:nowrap}.zcraid div{color:#f0b492}.zrs.zraid .zr{width:clamp(116px,20vw,150px);padding:4px 3px}.zrs.zraid .zr>canvas{width:clamp(44px,13vh,68px);height:auto}.zrs.zraid .zr>small{font-size:11px;color:#d4b98a}.zrs.zraid .zr>span{font-size:10.5px}.zrs.zraid .zr>b{max-width:100%}' +
   '.zc1{display:flex;gap:14px;align-items:center;padding:0 4px 2px}.zc1>canvas{flex:0 0 auto;border:1px solid #5a4f3c;border-radius:4px;background:radial-gradient(ellipse at 50% 62%,#3a2f26,#141210)}' +
   '.zci{display:flex;flex-direction:column;gap:6px;min-width:280px}.zci>b{font:700 20px var(--serif);letter-spacing:2px;color:#f0e4c4}.zrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:#a89f8c}' +
+  '.zci>b{display:flex;align-items:center;justify-content:space-between;gap:10px}.zci>b button{min-height:34px}.pop:has(.zcGear){width:min(100%,574px)}.zcGear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.zcItem{display:flex;align-items:center;gap:6px;min-height:34px;border-bottom:1px solid #42382f;font-size:12px}.zcItem small{font-size:12px;color:#c1b599}.zcItem>canvas{flex:none}.zcItem>em{margin-left:auto;font:13px var(--num);color:#cdb78f}.zcLog{display:block}.zcLog .zcItem{min-height:39px}.zcLog small{margin-left:auto}' +
   '.zst{display:inline-flex;align-items:center;gap:3px;padding:2px 9px 2px 4px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);font:700 16px var(--num);color:#f0e4c4}.zst.hot{color:#ffa088;border-color:#6a3a30}' +
   '.zv{font:700 13px var(--serif);font-style:normal;letter-spacing:2px;padding:2px 10px 3px;border-radius:3px;border:1px solid;background:rgba(10,9,8,.55)}' +
   '.zrs{display:flex;gap:8px;justify-content:center;padding:2px 0 4px}.zr{width:152px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 5px 7px;background:rgba(18,16,14,.86);border:1px solid #c8a86a;border-radius:4px;color:#f0e4c4;box-shadow:0 0 14px rgba(200,168,106,.16)}' +
@@ -41832,9 +41834,31 @@ function crewPause() { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 
 function crewResume() { uiShow(''); PAUSED = false; ACC = 0 }
 const crewStat = (ic, n, hot) => '<span class="zst' + (hot ? ' hot' : '') + '">' + ic + n + '</span>';
 function crewStats(u) { const m = u.mis || {}; return crewStat(cvs('data-ui="zone" data-col="#ff7050"', 22), m.hit || 0, m.hit >= 3) + crewStat(cvs('data-ic="counter" data-col="#ffd766"', 22), m.intr || 0, m.intr >= 1) + crewStat(cvs('data-ui="skull" data-col="#d86a58"', 22), m.die || 0, m.die >= 1) + crewStat(cvs('data-ui="time" data-col="#c8bfa8"', 22), m.gap || 0, m.gap >= 3) }
+// 只在点开队友时读装备。翻页与返回资料期间仍保持暂停。
+function openCrewGear(u, history=false) {
+  const eq=heroEq(u), profile=history&&khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv);
+  const log=profile?profile.kit.log.concat((profile.p.train?.gear||[]).map(v=>({...v,by:'solo'})))
+    .sort((a,b)=>b.t-a.t).slice(0,16):[];
+  const gear=id=>cvs('data-it="'+id+'"',28)+itName(id);
+  const rows=history?log.map(row=>{
+    const source=row.by==='gift'?'队长赠予':row.by==='auto'?'公会出团':row.by==='solo'?'自行刷取':'掷点获得';
+    const boss=MOB[row.boss]?.n?.split(' · ').pop();
+    return '<div class="zcItem">'+gear(row.id)+'<small>'+(boss?esc(boss)+' · ':'')+source+'</small>'+
+      (Object.values(eq).includes(row.id)?'<span class="ok">穿戴中</span>':'<span class="dim">已换下</span>')+'</div>';
+  }):SLOTS.map(slot=>{
+    const id=eq[slot];
+    return '<div class="zcItem"><small>'+SLOT_N[slot]+'</small>'+
+      (ITEM[id]?gear(id)+'<em>'+ITEM[id].il+'</em>':'<span class="dim">空位</span>')+'</div>';
+  });
+  const title=u.name+' · '+(history?'近期获装':'当前装备');
+  popup(title,'<div class="zcGear'+(history?' zcLog':'')+'">'+(rows.join('')||'<div class="note">还没有获得装备的记录。</div>')+'</div>',[
+    {t:'返回队友资料',fn:()=>openCrewCard(u)},
+    {t:history?'当前装备':'近期获装',fn:()=>openCrewGear(u,!history)}
+  ]);
+}
 function openCrewCard(u) {
   crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
-  const h = '<div class="zc1">' + cvs(crewLook(u) + ' data-bust="1" data-glow="1"', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '</b>' +
+  const h = '<div class="zc1">' + cvs('data-crew-portrait', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '<button class="btn" data-crew-gear>查看装备</button></b>' +
     '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il || crewIl(u.lv)) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
     '<div class="zrow">' + crewStats(u) + '</div>' + crewRaidCard(G, u) +
     '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
@@ -41845,9 +41869,9 @@ function openCrewCard(u) {
         if (asks) { u.khBreak = false; G.khCrew.ask = 0; SAYS.delete(u.id); toast(u.name + '「好，我再试一次。」') }
         crewResume();
       } }]);
-    return;
-  }
-  popup('', h, [...khInviteCrew(u), { t: '踢出', big: 1, fn: () => { crewKick(G, u); toast(u.name + ' 被请出了队伍'); openRecruit(u, r) } }, { t: '留着', fn: crewResume }]);
+  } else popup('', h, [...khInviteCrew(u), { t: '踢出', big: 1, fn: () => { crewKick(G, u); toast(u.name + ' 被请出了队伍'); openRecruit(u, r) } }, { t: '留着', fn: crewResume }]);
+  paintLook($('#pbody [data-crew-portrait]'),heroLook(u),true,undefined,true);
+  $('#pbody [data-crew-gear]').onclick=()=>{sfx('click');openCrewGear(u)};
 }
 /* 招人：三四张牌，点一个他就来；「换一批」再抽 */
 function openRecruit(u, role) {
@@ -42265,6 +42289,11 @@ function khCheckImport(save){
       need(item(id)&&khCanSlot({eq,cls,lv},ITEM[id],slot),'装备与栏位或职业不符');
     }
   }
+  function kitHistory(kit){
+    if(kit.lv!==undefined)need(int(kit.lv,1,LV_CAP)&&list(kit.seen),'伙伴装备等级异常');
+    if(kit.seen!==undefined)need(list(kit.seen)&&kit.seen.every(item)&&new Set(kit.seen).size===kit.seen.length,'伙伴已获装备记录异常');
+    for(const row of kit.log)need(obj(row)&&item(row.id),'伙伴换装记录异常');
+  }
   function skills(ch){
     need(obj(ch.tal),'天赋记录损坏');
     const ranks=[];
@@ -42310,12 +42339,18 @@ function khCheckImport(save){
     need(int(r.win,-1,r.rolls.length-1)&&r.rolls.filter(p=>p?.me).length===1,'掷点名单异常');
     for(const p of r.rolls){
       need(obj(p)&&name(p.n)&&own(CLS,p.cls)&&['','need','greed','pass'].includes(p.choice),'掷点成员异常');
+      if(p.khBot!==undefined)need(!wing&&!p.me&&int(p.khBot,-1,4095)&&int(p.khLv,1,LV_CAP)&&own(RACE,p.race)&&
+        ['tank','heal','dps'].includes(p.guildRole)&&(p.guildId===undefined||p.guildId===p.khBot&&p.guildId>=0),'掷点伙伴身份异常');
       need(int(p.v,0,100)&&list(p.dice)&&p.dice.every(n=>int(n,1,100)),'掷点记录异常');
+    }
+    if(r.khBotAward!==undefined){
+      const x=r.rolls[r.win];
+      need(r.khBotAward===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&x&&!x.me&&int(x.khBot,-1,4095)&&x.choice==='need','队友获装记录异常');
     }
     if(r.khGuildPending!==undefined){
       const x=r.rolls[r.win];
       need(!wing&&r.khGuildPending===true&&r.decided&&!r.won&&!r.claim&&!r.guildAward&&
-        x&&!x.me&&x.choice!=='pass'&&int(x.guildId),'待补发的会员装备记录异常');
+        !r.khBotAward&&x&&!x.me&&x.choice!=='pass'&&(int(x.guildId)||int(x.khBot,-1,4095)),'待补发的队友装备记录异常');
     }
     if(r.mount)need(own(KH_MOUNTS,r.mount),'坐骑掉落异常');
     if(r.slot)need(SLOTS.includes(r.slot),'战利品栏位异常');
@@ -42337,7 +42372,7 @@ function khCheckImport(save){
         need(obj(p.kit)&&list(p.kit.log),'伙伴装备记录异常');
         // 当天已穿上的装备可能高于跨日结算前的 p.L。
         equipment(p.kit.eq,p.c,LV_CAP);
-        for(const row of p.kit.log)need(obj(row)&&item(row.id),'伙伴换装记录异常');
+        kitHistory(p.kit);
       }
       if(p.autoLoot!==undefined)week(p.autoLoot?.week);
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
@@ -42426,6 +42461,14 @@ function khCheckImport(save){
     if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
+    if(ch.khCrewGear!==undefined){
+      need(obj(ch.khCrewGear),'固定队装备记录损坏');
+      for(const [key,kit] of Object.entries(ch.khCrewGear)){
+        const [cls,race,...parts]=key.split('|');
+        need(own(CLS,cls)&&own(RACE,race)&&name(parts.join('|'))&&obj(kit)&&int(kit.lv,1,LV_CAP)&&list(kit.log,16)&&list(kit.seen),'固定队装备资料异常');
+        equipment(kit.eq,cls,LV_CAP);kitHistory(kit);
+      }
+    }
     if(ch.khLoot!==undefined){
       need(list(ch.khLoot),'战利品列表损坏');
       for(const q of ch.khLoot){
@@ -44207,7 +44250,7 @@ function khLibrary(back){
 /* 首领战利品。保存物品、意向和每一轮点数，切页或重进不会重掷。
    五人本全自动可收进背包或暂存。换装和出售仍需手动，存档不引用战斗对象。 */
 const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
-// 写盘失败的队列按当前页面跟踪。仅当会员的装备需要补发时，在本轮记录待处理标记。
+// 写盘失败的队列按当前页面跟踪。仅当队友的装备需要补发时，在本轮记录待处理标记。
 const khLootUnsaved=new WeakSet();
 function khQueueLoot(boss,last) {
   if (!G || G.kind!=='dungeon' || !CH || !boss || !DROP[boss]?.length || !KH_LOOT_RULE[boss] || !G.dg.stages.some(s=>s.boss===boss)) return;
@@ -44385,7 +44428,8 @@ function khLootRoster(r) {
     const who=p.me?'你':esc(p.n);
     const portrait=cvs('data-khl="'+i+'"',25,26);
     const cls=decided ? i===r.win?'won':p.choice==='pass'?'pass':'' : '';
-    const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
+    const skip=p.khSkip==='owned'?'已有同款':p.khSkip==='lower'?'无提升':'';
+    const role=p.khYield?'<small class="greed">为你让装</small>':p.khLocked?'<small>本周已打</small>':skip&&p.choice==='pass'?'<small>'+skip+'</small>':decided ? '<small class="'+p.choice+'">'+KH_CHOICE[p.choice]+'</small>' : '<small>'+esc(clsN(p.cls,p.fac))+'</small>';
     const pts=decided?'<b>'+(p.v||'—')+'</b>':'';
     return '<div class="khl-member '+cls+'">'+portrait+'<span class="'+(p.me?'gold':'')+'">'+who+role+'</span>'+pts+'</div>';
   }).join('');
@@ -44422,6 +44466,7 @@ function khRollPanel(q,view) {
   return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+BAG_MAX+'</span></div></div>';
 }
 function khLootOutcome(r) {
+  if(r.khBotAward)return esc(r.rolls[r.win].n)+' 已换上';
   if(r.guildAward)return (r.guildAward.gift?'赠予 ':'')+esc(r.guildAward.n)+' 已换上';
   if(r.claim==='hold')return '已暂存 · 背包待领取';
   if (r.sold) return '已出售　+'+ITEM[r.id].price+' 金币';
@@ -44512,8 +44557,8 @@ function khRunLoot(done,boss) {
     if(!r.won&&khGuildGrant(CH,q,r,winner,false)){
       khLootUnsaved.delete(q);reveal();return;
     }
-    // 会员分装写入失败会撤回装备。若切后台时自动保存了点数，重进时仍需补完这一笔。
-    if(!r.won&&!r.claim&&!r.guildAward&&winner?.choice!=='pass'&&khGuildUpgrade(CH,r,winner)){
+    // 队友分装写入失败会撤回装备。若切后台时自动保存了点数，重进时仍需补完这一笔。
+    if(!r.won&&!r.claim&&!r.guildAward&&!r.khBotAward&&khRollUpgrade(CH,q,r,winner)){
       r.khGuildPending=true;
       retry(()=>settle(r,reveal));return;
     }
@@ -44578,6 +44623,7 @@ function khRunLoot(done,boss) {
     // 05 旧版未分完的奖励在队列外层记录首领，恢复来源且保留旧点数。
     r.boss ||= q.boss; r.kills ??= CH.dg[q.boss];
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
+    khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
     if(!r.announced&&(it.legend||r.mount)){
       r.announced=true;khChime('relic',it.q);
@@ -44625,6 +44671,97 @@ function khRunLoot(done,boss) {
   return q.rolls;
 }
 
+// 世界伙伴用社交编号，未登记的固定队员只在当前角色下按原名、职业和种族识别。
+// 临时初装不写档。只有实际获得装备才为非会员建立记录，避免把候选名单存入存档。
+function khCrewKey(n,c,r){return c+'|'+r+'|'+n}
+function khBotStarter(p,lv,source){
+  const eq=khGuildStarter(p,lv), who={cls:p.c,lv,eq};
+  const old=source||WEAR.botEq(p.c,lv,p.n,0);
+  for(const slot of SLOTS){
+    const it=ITEM[old[slot]];
+    if(it&&khCanSlot(who,it,slot)&&itemScore(it,who)>itemScore(ITEM[eq[slot]],who))eq[slot]=it.id;
+  }
+  return {eq,log:[]};
+}
+// 故交系统会在首次参战时登记旅人，但本场的 u.soc 仍为空。只认本角色确实登记过的人。
+function khCrewHost(ch,n,c,r){
+  return ch?.id&&SAVE.soc?.P.find(p=>p.khHost===ch.id&&p.f===ch.fac&&(p.khOriginal||p.n)===n&&p.c===c&&p.r===r);
+}
+function khCrewGrowth(p,kit,lv){
+  if(!kit?.lv||kit.lv>=lv)return kit;
+  // 升档只补齐未赢过的普通部位。低等级时拿到一件蓝装，不会把其余部位锁死。
+  const eq={...kit.eq},base=khGuildStarter(p,lv),who={cls:p.c,lv,eq};
+  for(const slot of SLOTS){
+    const old=ITEM[eq[slot]],it=ITEM[base[slot]];
+    if(it&&!kit.seen.includes(eq[slot])&&khCanSlot(who,it,slot)&&itemScore(it,who)>itemScore(old,who))eq[slot]=it.id;
+  }
+  return {...kit,lv,eq};
+}
+function khBotProfile(ch,id,n,c,r,level,source,storedOnly=false){
+  if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
+  const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
+  if(id!==undefined&&(!owner||owner.f!==ch.fac||owner.r!==r))return null;
+  const p=owner||{n,c,r,f:ch.fac},key=owner?undefined:khCrewKey(n,c,r);
+  let lv=owner?socLv(SAVE.soc,p,socNow()):level;
+  const saved=owner?khGuildKit(p,lv):ch.khCrewGear?.[key];
+  if(!saved&&storedOnly)return null;
+  if(!owner||!socInMyGuilds(p.i)){
+    if(owner&&ch.id&&p.khHost===ch.id)lv=Math.max(lv,level);
+    lv=Math.max(lv,saved?.lv||0);
+  }
+  return {p,key,lv,kit:khCrewGrowth(p,saved,lv)||khBotStarter(p,lv,source)};
+}
+// 最近换装记录有条数上限。独立保存物品编号，兼容只有旧日志的会员。
+function khKitKnown(p,kit,id){
+  const match=v=>v.id===id||v.old===id;
+  return Object.values(kit.eq).includes(id)||kit.seen?.includes(id)||kit.log.some(match)||!!p.train?.gear?.some(match);
+}
+function khNextKit(p,kit,eq,record){
+  const seen=new Set(kit.seen||[]);
+  for(const row of [...kit.log,...(p.train?.gear||[]),record]){
+    if(ITEM[row.id])seen.add(row.id);
+    if(ITEM[row.old])seen.add(row.old);
+  }
+  return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,16)};
+}
+// 与实际战斗采用同一套有上限的伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
+function khBotImprovement(profile,it,role){
+  if(!profile||!it)return null;
+  const {p,kit,lv}=profile,who={cls:p.c,eq:kit.eq,lv,role};
+  if(khKitKnown(p,kit,it.id))return null;
+  const slot=khEquipSlot(who,it),old=kit.eq[slot]||'',prev=ITEM[old];
+  if(!khCanSlot(who,it,slot)||prev?.legend)return null;
+  if(prev?.setTier&&!(it.setTier>prev.setTier)&&khSetLoss(who,it))return null;
+  const value=itemScore(it,who)-itemScore(prev,who);
+  if(value<=.001)return null;
+  const eq={...kit.eq,[slot]:it.id};
+  const a=khGuildEffect(p,lv,kit.eq,role),b=khGuildEffect(p,lv,eq,role);
+  if(b.score<=a.score+.00001)return null;
+  return {...profile,role,slot,old,eq,a,b,gain:b.score-a.score,value};
+}
+function khBotIntent(x,profile,it){
+  if(khBotImprovement(profile,it,x.guildRole))return 'need';
+  if(profile&&khKitKnown(profile.p,profile.kit,it.id))x.khSkip='owned';
+  else if(profile&&mayEquip({cls:x.cls,lv:profile.lv},it))x.khSkip='lower';
+  return 'pass';
+}
+// 同箱里前一件可能刚换上。只撤销已失效的需求，保留让装、周锁和已投过的点数。
+function khRecheckNeeds(ch,q,r){
+  if(!r||r.decided||r.wing)return;
+  r.rolls.forEach((x,i)=>{
+    if(x.me||x.choice!=='need'||x.khBot===undefined)return;
+    const profile=khBotProfile(ch,x.khBot===-1?undefined:x.khBot,x.n,x.cls,x.race,x.khLv,q.looks?.[i]?.eq);
+    if(x.khLocked||x.khYield)x.choice='pass';
+    else x.choice=khBotIntent(x,profile,ITEM[r.id]);
+  });
+}
+function khRollUpgrade(ch,q,r,x){
+  if(!x||x.me||x.khLocked||x.choice==='pass')return null;
+  if(x.guildId!==undefined)return khGuildUpgrade(ch,r,x);
+  if(!Number.isInteger(x.khBot)||x.choice!=='need')return null;
+  const profile=khBotProfile(ch,x.khBot===-1?undefined:x.khBot,x.n,x.cls,x.race,x.khLv,q.looks?.[r.rolls.indexOf(x)]?.eq);
+  return khBotImprovement(profile,ITEM[r.id],x.guildRole);
+}
 /* 公会装备跟随社交角色编号。只在入会、组队、结算和查阅时计算，帧循环不读装备表。 */
 function khGuildOwn(ch,p) {
   return !!(ch?.guild && p && p.f===ch.fac && ch.guild.mem.some(m=>m.i===p.i));
@@ -44641,12 +44778,12 @@ function khGuildKit(p,lv){
   if(!p||!CLS[p.c]||SAVE.soc?.P?.[p.i]!==p)return null;
   if(!p.kit){
     if(!khGuildOwn(CH,p)&&!socInMyGuilds(p.i))return null;
-    const eq=khGuildStarter(p,lv), old=WEAR.botEq(p.c,lv,p.n,0), who={cls:p.c,lv,eq};
-    for(const slot of SLOTS){
-      const it=ITEM[old[slot]];
-      if(it && khCanSlot(who,it,slot) && itemScore(it,who)>itemScore(ITEM[eq[slot]],who))eq[slot]=it.id;
-    }
-    p.kit={eq,log:[]};
+    p.kit=khBotStarter(p,lv);
+  }else if(p.kit.lv){
+    // 入会时先补齐普通初装，此后沿用公会的离线练级和分装。
+    const kit=khCrewGrowth(p,p.kit,lv);
+    if(!socInMyGuilds(p.i))return kit;
+    p.kit={eq:kit.eq,log:kit.log,seen:kit.seen};
   }
   return p.kit;
 }
@@ -44660,8 +44797,7 @@ function khGuildIl(eq){
 }
 function khGuildOutfit(m,L){
   if(!m||m.self)return false;
-  const p=khGuildPerson(m.id,m.n,m.c);
-  const kit=p&&khGuildKit(p,socLv(SAVE.soc,p,socNow()));
+  const kit=khBotProfile(CH,m.id,m.n,m.c,m.r,L,undefined,true)?.kit;
   if(!kit)return false;
   m.eq={...kit.eq};m.il=khGuildIl(m.eq);m.forLv=L;return true;
 }
@@ -44690,16 +44826,16 @@ function khGuildEffect(p,lv,eq,role){
 }
 function khGuildBind(u,meetIl,refresh=false){
   if(u.kind!=='bot')return;
-  const p=khGuildPerson(u.soc,u.name,u.cls),lv=p&&socLv(SAVE.soc,p,socNow());
-  const kit=p&&khGuildKit(p,lv);
-  if(!kit)return;
+  const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u));
+  if(!profile)return;
+  const {p,lv,kit,key}=profile,member=key??p.i;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
   // 集合石已按装等加过固定系数，先还原，避免同一件装备算两次。
   const meeting=Number.isFinite(meetIl),race=RACE[u.race]||{};
   // 天倾墟另有团队同步曲线，更新未经同步的基准，确保换装和重进所得数值一致。
-  const old=(refresh||u.gear?.guildBase?.member===p.i)&&u.gear?.guildBase;
+  const old=(refresh||u.gear?.guildBase?.member===member)&&u.gear?.guildBase;
   const m7=u.m7g;
-  const base=old||{member:p.i,pow:meeting?lvK(u.lv)*(1+(race.pw||0)):(m7?.pow??u.pow),
+  const base=old||{member,pow:meeting?lvK(u.lv)*(1+(race.pw||0)):(m7?.pow??u.pow),
     hp:meeting?Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))):(m7?.hp??u.hpMax),crit:u.crit,armor:u.armor};
   const effect=khGuildEffect(p,lv,kit.eq,roleOf(u));
   const ratio=u.hp/Math.max(1,u.hpMax);
@@ -44717,14 +44853,13 @@ function khGuildTag(ch,party,rows){
   if(!ch.guild)return;
   party.forEach((u,index)=>{
     if(u.kind!=='bot')return;
-    const p=khGuildPerson(u.soc,u.name,u.cls);
-    if(!khGuildOwn(ch,p))return;
+    const p=u.soc===undefined?khCrewHost(ch,u.name,u.cls,u.race):khGuildPerson(u.soc,u.name,u.cls);
+    if(!khGuildOwn(ch,p)||u.race!==p.r)return;
     for(const row of rows){
       const x=row.rolls?.[index];
-      if(x&&!x.me&&x.n===p.n&&x.cls===p.c){
-        x.guildId=p.i;x.guildRole=roleOf(u);
+      if(x&&x.khBot!==undefined&&!x.me&&x.n===p.n&&x.cls===p.c){
+        x.guildId=p.i;x.khBot=p.i;x.guildRole=roleOf(u);
         if(DROP_N[row.boss]&&khAutoDone(p.autoLoot||{},socNow()).includes(row.boss)){x.choice='pass';x.khLocked=true}
-        if(row.boss?.startsWith('nt_')&&x.choice==='need'&&!khGuildUpgrade(ch,row,x))x.choice='pass';
       }
     }
   });
@@ -44735,36 +44870,40 @@ function khGuildUpgrade(ch,r,x){
   if(!it||!khGuildOwn(ch,p))return null;
   const lv=socLv(SAVE.soc,p,socNow()), kit=khGuildKit(p,lv);
   if(!kit)return null;
-  const role=x.guildRole||CLS[p.c].role,who={cls:p.c,eq:kit.eq,lv,role};
-  const slot=khEquipSlot(who,it),old=kit.eq[slot];
-  if(old===it.id||!khCanSlot(who,it,slot))return null;
-  const eq={...kit.eq,[slot]:it.id};
-  const a=khGuildEffect(p,lv,kit.eq,role),b=khGuildEffect(p,lv,eq,role);
-  if(b.score<=a.score+.00001)return null;
-  return {p,kit,role,slot,old,eq,a,b,gain:b.score-a.score};
+  return khBotImprovement({p,lv,kit},it,x.guildRole||CLS[p.c].role);
 }
 function khGuildGrant(ch,q,r,x,gift){
   // 身份、出勤、掷点归属、队列游标及未领取状态一并校验。旧存档没有出勤编号就不猜人名。
-  if(!ch||ch!==CH||ch.khLoot?.[0]!==q||q.rolls[q.index]!==r||r.claim||r.guildAward||!r.decided||!r.rolls?.includes(x))return false;
+  if(!ch||ch!==CH||ch.khLoot?.[0]!==q||q.rolls[q.index]!==r||r.claim||r.guildAward||r.khBotAward||!r.decided||!r.rolls?.includes(x))return false;
   const winner=r.rolls[r.win];
   if(!winner||winner.choice==='pass'||(gift?(!r.won||!winner.me):(r.won||winner!==x)))return false;
-  const info=khGuildUpgrade(ch,r,x);if(!info)return false;
-  const {p,kit,slot,old,eq}=info;
+  const info=gift?khGuildUpgrade(ch,r,x):khRollUpgrade(ch,q,r,x);
+  if(!info)return false;
+  const {p,kit,slot,old,eq,key,lv}=info;
   const record={id:r.id,slot,old,boss:q.boss,kills:r.kills,by:gift?'gift':'roll',t:socNow()};
   if(gift)record.giver=ch.id;
-  const before=p.kit;
-  p.kit={eq,log:[record,...kit.log].slice(0,16)};
-  r.guildAward={i:p.i,n:p.n,slot,old,gift:!!gift};
+  const before=key?ch.khCrewGear:p.kit, next=khNextKit(p,kit,eq,record);
+  if(key)ch.khCrewGear={...before,[key]:{...next,lv}};
+  else p.kit=socInMyGuilds(p.i)?next:{...next,lv};
+  // 非会员共享装备结算，不触发会员分装、忠诚度或公会日志。
+  const member=Number.isInteger(x.guildId);
+  if(member)r.guildAward={i:p.i,n:p.n,slot,old,gift:!!gift};
+  else r.khBotAward=true;
   if(gift)r.claim='guild';
-  const undoLife=khLifeGrant(ch,p,ITEM[r.id],gift,info.gain);
-  const undoSaga=khSagaUndo(SAVE.soc,[p]);
-  khSagaGear(SAVE.soc,p,record.t,r.id);
+  const undoLife=member&&khLifeGrant(ch,p,ITEM[r.id],gift,info.gain);
+  const undoSaga=!key&&khSagaUndo(SAVE.soc,[p]);
+  if(!key)khSagaGear(SAVE.soc,p,record.t,r.id);
   if(!saveGame()){
-    undoSaga();undoLife();p.kit=before;delete r.guildAward;if(gift)delete r.claim;
+    if(undoSaga)undoSaga();
+    if(undoLife)undoLife();
+    if(key){if(before)ch.khCrewGear=before;else delete ch.khCrewGear}
+    else if(before)p.kit=before;else delete p.kit;
+    delete r.guildAward;delete r.khBotAward;if(gift)delete r.claim;
     toast('存档失败，未分配装备');return false;
   }
   if(G?.kind==='dungeon'){
-    const live=G.party.find(u=>u.kind==='bot'&&u.soc===p.i&&u.name===p.n&&u.cls===p.c);
+    const live=G.party.find(u=>u.kind==='bot'&&u.name===x.n&&u.cls===p.c&&u.race===p.r&&
+      (u.soc===p.i||(u.soc===undefined&&ch.id&&p.khHost===ch.id)));
     if(live)khGuildBind(live,undefined,true);
   }
   return true;
@@ -44848,7 +44987,7 @@ function khInviteInfo(m){
   }else{
     if(!FAC[CH.fac].races.includes(m.r))return bad;
     // 只有本角色亲自登记过的旅人可由旧的固定队卡片找回。切勿把同名的另一人拉进来。
-    p=W?.P.find(x=>x.khHost===CH.id&&x.khHost&&(x.khOriginal||x.n)===m.n&&x.c===m.c&&x.r===m.r&&x.f===CH.fac);
+    p=khCrewHost(CH,m.n,m.c,m.r);
     if(!p&&W?.P.some(x=>x.n===m.n&&x.f===CH.fac)){
       const names=new Set([...W.P,...khInviteRows()].map(x=>x.n));
       for(const name of Object.keys(CH.crewMem||{}))names.add(name);
@@ -44908,8 +45047,15 @@ function khInviteCommit(m,code,q){
     for(const c of SAVE.chars)if(c.guild?.app)remember(c.guild.app,'list');
     remember(SOC,'fresh');SOC.fresh={...SOC.fresh};remember(SOC,'introT');
     remember(SAVE,'t');remember(CH,'last');
+    const key=khCrewKey(orig,m.c,m.r),prior=CH.id&&p.khHost===CH.id&&CH.khCrewGear?.[key];
+    if(prior){
+      // 旅人首次正式入会，沿用同一套换装历史。失败时连同原来的本地身份一并恢复。
+      remember(CH.khCrewGear,key);
+      p.kit=prior;
+      delete CH.khCrewGear[key];
+    }
     if(!khInviteAccept(CH,p.i))throw Error('stale');
-    if(!status.p&&m.eq&&m.lv<=CH.lv){
+    if(!prior&&!status.p&&m.eq&&m.lv<=CH.lv){
       // 保留旅人当下穿的可用装备。未显示的饰品等位置沿用公会入门装，旧成员不被重置。
       const kit=p.kit,who={cls:p.c,lv:p.L,eq:kit.eq};
       for(const slot of SLOTS){
@@ -44940,7 +45086,7 @@ function khInviteCommit(m,code,q){
       (x.soc===p.i||(x.soc===undefined&&p.khHost===CH.id)));
     if(u){
       u.soc=p.i;u.name=p.n;u.rep=socRep(p);
-      khGuildBind(u,G.meetTeam?u.il:undefined);
+      khGuildBind(u,G.meetTeam?u.il:undefined,true);
       const run=SOC.run||(SOC.run={dg:G.dgId,ids:[],loot:{}});
       if(!run.ids.includes(p.i))run.ids.push(p.i);
     }
@@ -45549,7 +45695,7 @@ function khTrainPool(dg,cls){
 function khTrainUpgrade(p,who,choices,R,t){
   const candidates=[];
   for(const {it,boss} of choices){
-    if(!it||it.q>2||who.lv<(it.minLv||it.lv||1))continue;
+    if(!it||it.q>2||khKitKnown(p,p.kit,it.id)||who.lv<(it.minLv||it.lv||1))continue;
     const slot=khEquipSlot(who,it),old=ITEM[who.eq[slot]];
     if(!khCanSlot(who,it,slot)||old&&(old.id===it.id||it.il<old.il||khProtectedPiece(who,old)))continue;
     const gain=itemScore(it,who)-itemScore(old,who);
@@ -45562,8 +45708,10 @@ function khTrainUpgrade(p,who,choices,R,t){
   for(const {it,slot,old,boss} of candidates){
     const next={...who.eq,[slot]:it.id};
     if(khGuildEffect(p,who.lv,next,who.role).score<=before+.00001)continue;
-    who.eq=p.kit.eq=next;
-    return {id:it.id,slot,old:old?.id||'',boss,t};
+    const record={id:it.id,slot,old:old?.id||'',boss,t};
+    p.kit=khNextKit(p,p.kit,next,{...record,by:'solo'});
+    who.eq=next;
+    return record;
   }
   return null;
 }
@@ -47683,19 +47831,12 @@ function khAutoFight(W,team,dg,boss,lead,R){
 function khAutoNeed(u,it){
   const {p,m,lv,role}=u;
   if(!it||lv<(it.minLv||it.lv||1)||!canUse(p.c,it))return null;
-  const kit=p.kit,who={cls:p.c,eq:kit.eq,lv,role};
-  const slot=khEquipSlot(who,it),old=kit.eq[slot]||'',prev=ITEM[old];
-  if(it.id===old||!khCanSlot(who,it,slot)||prev?.legend||khSetLoss(who,it))return null;
-  const gain=itemScore(it,who)-itemScore(prev,who);
-  if(gain<=.001)return null;
-  const eq={...kit.eq,[slot]:it.id};
-  const effect=khGuildEffect(p,lv,eq,role).score-khGuildEffect(p,lv,kit.eq,role).score;
-  if(effect<=.00001)return null;
-  return {p,m,lv,role,old,slot,eq,gain};
+  const up=khBotImprovement({p,kit:p.kit,lv},it,role);
+  return up?{p,m,lv,role,old:up.old,slot:up.slot,eq:up.eq,gain:up.value}:null;
 }
 function khAutoWear(g,u,it,boss,t,why){
   const {p,m,eq,old,slot}=u;
-  p.kit={eq,log:[{id:it.id,slot,old,boss,t,by:'auto'},...p.kit.log].slice(0,16)};
+  p.kit=khNextKit(p,p.kit,eq,{id:it.id,slot,old,boss,t,by:'auto'});
   m.lootMiss=0;
   if(g.auto.rule==='fair'&&why.startsWith('综合优先'))delete m.khWait;
   const gain=it.legend?6:['show','trade'].includes(khLifeTrait(p))?3:1;
@@ -49608,13 +49749,18 @@ function khRelFighter(g,u,register=false){
   const W=SAVE.soc;
   if(u.soc!==undefined)return khGuildPerson(u.soc,u.name,u.cls);
   if(!CH.id||u.name===CH.name||!FAC[CH.fac].races.includes(u.race))return null;
-  const local=W.P.find(p=>p.khHost===CH.id&&p.f===CH.fac&&(p.khOriginal||p.n)===u.name&&p.c===u.cls&&p.r===u.race);
+  const local=khCrewHost(CH,u.name,u.cls,u.race);
   if(local||!register)return local||null;
   // 不按重名推断老关系，也不把一次性演练/随机路人塞进持久世界。
   if(W.P.length>=512||W.P.some(p=>p.n===u.name&&p.f===CH.fac))return null;
   const mate=khInviteRows().find(m=>m.id===undefined&&m.n===u.name&&m.c===u.cls&&m.r===u.race);
   if(!mate)return null;
-  return khInviteCreate(W,{...mate,lv:g.dg.lv});
+  const p=khInviteCreate(W,{...mate,lv:g.dg.lv});
+  const key=khCrewKey(u.name,u.cls,u.race);
+  if(CH.khCrewGear?.[key]){
+    p.kit=CH.khCrewGear[key];delete CH.khCrewGear[key];
+  }
+  return p;
 }
 function khRelJoin(g,p,t){
   const ids=g.khTogether||(g.khTogether=new Set());

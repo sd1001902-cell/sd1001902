@@ -3,19 +3,12 @@
 function khAutoNeed(u,it){
   const {p,m,lv,role}=u;
   if(!it||lv<(it.minLv||it.lv||1)||!canUse(p.c,it))return null;
-  const kit=p.kit,who={cls:p.c,eq:kit.eq,lv,role};
-  const slot=khEquipSlot(who,it),old=kit.eq[slot]||'',prev=ITEM[old];
-  if(it.id===old||!khCanSlot(who,it,slot)||prev?.legend||khSetLoss(who,it))return null;
-  const gain=itemScore(it,who)-itemScore(prev,who);
-  if(gain<=.001)return null;
-  const eq={...kit.eq,[slot]:it.id};
-  const effect=khGuildEffect(p,lv,eq,role).score-khGuildEffect(p,lv,kit.eq,role).score;
-  if(effect<=.00001)return null;
-  return {p,m,lv,role,old,slot,eq,gain};
+  const up=khBotImprovement({p,kit:p.kit,lv},it,role);
+  return up?{p,m,lv,role,old:up.old,slot:up.slot,eq:up.eq,gain:up.value}:null;
 }
 function khAutoWear(g,u,it,boss,t,why){
   const {p,m,eq,old,slot}=u;
-  p.kit={eq,log:[{id:it.id,slot,old,boss,t,by:'auto'},...p.kit.log].slice(0,16)};
+  p.kit=khNextKit(p,p.kit,eq,{id:it.id,slot,old,boss,t,by:'auto'});
   m.lootMiss=0;
   if(g.auto.rule==='fair'&&why.startsWith('综合优先'))delete m.khWait;
   const gain=it.legend?6:['show','trade'].includes(khLifeTrait(p))?3:1;

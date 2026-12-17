@@ -94,6 +94,7 @@ node tests/rewards-test.cjs index.html
 node tests/kun-hunt-test.cjs index.html
 node tests/five-map-test.cjs index.html
 node tests/auto-roll-test.cjs index.html
+node tests/ai-gear-test.cjs index.html
 node tests/ratings-test.cjs index.html
 node tests/fire-mage-test.cjs index.html
 node tests/boss-hp-test.cjs index.html
@@ -103,6 +104,8 @@ node tests/battle-test.cjs index.html
 构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
 
 ## 五人本与配装平衡
+
+五人和十人本脱战后，点左侧队友，再选「查看装备」或「近期获装」。队友只需求能穿且有实际提升的新装备，穿过的同款也会放弃。掷点规则和伙伴装备档案见 [companions.js](src/guild/companions.js)，发装、失败回滚和现场换装见 [equipment.js](src/guild/equipment.js)。用 [ai-gear-test.cjs](tests/ai-gear-test.cjs) 复测重进、同箱二次判断、入会与同名隔离。
 
 在普通五人本切到「全自动」，本趟新掉落能需求就需求，否则贪婪。赢得的装备自动入包，满包转到背包的「待领取」。不会换装、出售或自动重开。通关页可展开掷点明细。手动、基础自动、十人本及读档恢复的旧奖励仍手选。自动掷点测试逐本走到通关，另测同点加掷、满包、会员获装、保存失败重试和旧奖励恢复。
 

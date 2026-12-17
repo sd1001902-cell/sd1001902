@@ -319,15 +319,16 @@ function rollLoot(ch,boss,party,random=MRND) {
   const kills=ch.dg[boss];
   const shards=KH_SHARDS[boss]&&!raidWeek(ch).done.includes(boss)?KH_SHARDS[boss]:0;
   if(DROP_N[boss])raidMark(ch,boss);
-  const gear=party.map(p=>p.kind==='pc'?ch.eq:p.gear?.eq||(typeof heroEq==='function'?heroEq(p):{}));
+  const profiles=party.map(u=>u.kind==='bot'?khBotProfile(ch,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u)):null);
   const rows=picks.map(it=>{
     const rolls=party.map((p,i)=>{
-      const me=p.kind==='pc', sheet={eq:gear[i],cls:p.cls,lv:p.lv,role:p.role};
-      const old=ITEM[gear[i]?.[khEquipSlot(sheet,it)]],use=khCanNeed(p,it);
-      const upgrade=use&&old?.id!==it.id&&(!old||it.legend||itemScore(it,sheet)>itemScore(old,sheet)+.001||
-        (it.setTier&&!old.setTier)||(it.khRare&&it.il>=(old.il||0)-2));
-      const choice=me?'':upgrade?'need':random()<.55?'greed':'pass';
-      return {n:p.name,cls:p.cls,race:p.race,fac:p.fac,me:+me,choice,v:0,dice:[]};
+      const me=p.kind==='pc',profile=profiles[i];
+      const x={n:p.name,cls:p.cls,race:p.race,fac:p.fac,me:+me,choice:me?'':'pass',v:0,dice:[]};
+      if(profile){
+        x.khBot=p.soc??-1;x.khLv=profile.lv;x.guildRole=roleOf(p);
+        x.choice=khBotIntent(x,profile,it);
+      }
+      return x;
     });
     return {id:it.id,boss,kills,rolls,win:-1,won:false};
   });

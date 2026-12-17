@@ -4,13 +4,18 @@ function khRelFighter(g,u,register=false){
   const W=SAVE.soc;
   if(u.soc!==undefined)return khGuildPerson(u.soc,u.name,u.cls);
   if(!CH.id||u.name===CH.name||!FAC[CH.fac].races.includes(u.race))return null;
-  const local=W.P.find(p=>p.khHost===CH.id&&p.f===CH.fac&&(p.khOriginal||p.n)===u.name&&p.c===u.cls&&p.r===u.race);
+  const local=khCrewHost(CH,u.name,u.cls,u.race);
   if(local||!register)return local||null;
   // 不按重名推断老关系，也不把一次性演练/随机路人塞进持久世界。
   if(W.P.length>=512||W.P.some(p=>p.n===u.name&&p.f===CH.fac))return null;
   const mate=khInviteRows().find(m=>m.id===undefined&&m.n===u.name&&m.c===u.cls&&m.r===u.race);
   if(!mate)return null;
-  return khInviteCreate(W,{...mate,lv:g.dg.lv});
+  const p=khInviteCreate(W,{...mate,lv:g.dg.lv});
+  const key=khCrewKey(u.name,u.cls,u.race);
+  if(CH.khCrewGear?.[key]){
+    p.kit=CH.khCrewGear[key];delete CH.khCrewGear[key];
+  }
+  return p;
 }
 function khRelJoin(g,p,t){
   const ids=g.khTogether||(g.khTogether=new Set());

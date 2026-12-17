@@ -290,6 +290,7 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
   '.zcraid{font:13px/1.5 var(--serif);text-align:left;color:#dec68e;padding:5px 0 3px;border-top:1px solid #5a4f3c;margin-top:6px}.zcraid small{color:#a8d4b4;margin-left:7px;white-space:nowrap}.zcraid div{color:#f0b492}.zrs.zraid .zr{width:clamp(116px,20vw,150px);padding:4px 3px}.zrs.zraid .zr>canvas{width:clamp(44px,13vh,68px);height:auto}.zrs.zraid .zr>small{font-size:11px;color:#d4b98a}.zrs.zraid .zr>span{font-size:10.5px}.zrs.zraid .zr>b{max-width:100%}' +
   '.zc1{display:flex;gap:14px;align-items:center;padding:0 4px 2px}.zc1>canvas{flex:0 0 auto;border:1px solid #5a4f3c;border-radius:4px;background:radial-gradient(ellipse at 50% 62%,#3a2f26,#141210)}' +
   '.zci{display:flex;flex-direction:column;gap:6px;min-width:280px}.zci>b{font:700 20px var(--serif);letter-spacing:2px;color:#f0e4c4}.zrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:#a89f8c}' +
+  '.zci>b{display:flex;align-items:center;justify-content:space-between;gap:10px}.zci>b button{min-height:34px}.pop:has(.zcGear){width:min(100%,574px)}.zcGear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.zcItem{display:flex;align-items:center;gap:6px;min-height:34px;border-bottom:1px solid #42382f;font-size:12px}.zcItem small{font-size:12px;color:#c1b599}.zcItem>canvas{flex:none}.zcItem>em{margin-left:auto;font:13px var(--num);color:#cdb78f}.zcLog{display:block}.zcLog .zcItem{min-height:39px}.zcLog small{margin-left:auto}' +
   '.zst{display:inline-flex;align-items:center;gap:3px;padding:2px 9px 2px 4px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);font:700 16px var(--num);color:#f0e4c4}.zst.hot{color:#ffa088;border-color:#6a3a30}' +
   '.zv{font:700 13px var(--serif);font-style:normal;letter-spacing:2px;padding:2px 10px 3px;border-radius:3px;border:1px solid;background:rgba(10,9,8,.55)}' +
   '.zrs{display:flex;gap:8px;justify-content:center;padding:2px 0 4px}.zr{width:152px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 5px 7px;background:rgba(18,16,14,.86);border:1px solid #c8a86a;border-radius:4px;color:#f0e4c4;box-shadow:0 0 14px rgba(200,168,106,.16)}' +
@@ -307,9 +308,31 @@ function crewPause() { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 
 function crewResume() { uiShow(''); PAUSED = false; ACC = 0 }
 const crewStat = (ic, n, hot) => '<span class="zst' + (hot ? ' hot' : '') + '">' + ic + n + '</span>';
 function crewStats(u) { const m = u.mis || {}; return crewStat(cvs('data-ui="zone" data-col="#ff7050"', 22), m.hit || 0, m.hit >= 3) + crewStat(cvs('data-ic="counter" data-col="#ffd766"', 22), m.intr || 0, m.intr >= 1) + crewStat(cvs('data-ui="skull" data-col="#d86a58"', 22), m.die || 0, m.die >= 1) + crewStat(cvs('data-ui="time" data-col="#c8bfa8"', 22), m.gap || 0, m.gap >= 3) }
+// 只在点开队友时读装备。翻页与返回资料期间仍保持暂停。
+function openCrewGear(u, history=false) {
+  const eq=heroEq(u), profile=history&&khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv);
+  const log=profile?profile.kit.log.concat((profile.p.train?.gear||[]).map(v=>({...v,by:'solo'})))
+    .sort((a,b)=>b.t-a.t).slice(0,16):[];
+  const gear=id=>cvs('data-it="'+id+'"',28)+itName(id);
+  const rows=history?log.map(row=>{
+    const source=row.by==='gift'?'队长赠予':row.by==='auto'?'公会出团':row.by==='solo'?'自行刷取':'掷点获得';
+    const boss=MOB[row.boss]?.n?.split(' · ').pop();
+    return '<div class="zcItem">'+gear(row.id)+'<small>'+(boss?esc(boss)+' · ':'')+source+'</small>'+
+      (Object.values(eq).includes(row.id)?'<span class="ok">穿戴中</span>':'<span class="dim">已换下</span>')+'</div>';
+  }):SLOTS.map(slot=>{
+    const id=eq[slot];
+    return '<div class="zcItem"><small>'+SLOT_N[slot]+'</small>'+
+      (ITEM[id]?gear(id)+'<em>'+ITEM[id].il+'</em>':'<span class="dim">空位</span>')+'</div>';
+  });
+  const title=u.name+' · '+(history?'近期获装':'当前装备');
+  popup(title,'<div class="zcGear'+(history?' zcLog':'')+'">'+(rows.join('')||'<div class="note">还没有获得装备的记录。</div>')+'</div>',[
+    {t:'返回队友资料',fn:()=>openCrewCard(u)},
+    {t:history?'当前装备':'近期获装',fn:()=>openCrewGear(u,!history)}
+  ]);
+}
 function openCrewCard(u) {
   crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
-  const h = '<div class="zc1">' + cvs(crewLook(u) + ' data-bust="1" data-glow="1"', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '</b>' +
+  const h = '<div class="zc1">' + cvs('data-crew-portrait', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '<button class="btn" data-crew-gear>查看装备</button></b>' +
     '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il || crewIl(u.lv)) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
     '<div class="zrow">' + crewStats(u) + '</div>' + crewRaidCard(G, u) +
     '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
@@ -320,9 +343,9 @@ function openCrewCard(u) {
         if (asks) { u.khBreak = false; G.khCrew.ask = 0; SAYS.delete(u.id); toast(u.name + '「好，我再试一次。」') }
         crewResume();
       } }]);
-    return;
-  }
-  popup('', h, [...khInviteCrew(u), { t: '踢出', big: 1, fn: () => { crewKick(G, u); toast(u.name + ' 被请出了队伍'); openRecruit(u, r) } }, { t: '留着', fn: crewResume }]);
+  } else popup('', h, [...khInviteCrew(u), { t: '踢出', big: 1, fn: () => { crewKick(G, u); toast(u.name + ' 被请出了队伍'); openRecruit(u, r) } }, { t: '留着', fn: crewResume }]);
+  paintLook($('#pbody [data-crew-portrait]'),heroLook(u),true,undefined,true);
+  $('#pbody [data-crew-gear]').onclick=()=>{sfx('click');openCrewGear(u)};
 }
 /* 招人：三四张牌，点一个他就来；「换一批」再抽 */
 function openRecruit(u, role) {
