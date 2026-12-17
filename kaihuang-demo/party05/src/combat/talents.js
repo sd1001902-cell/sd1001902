@@ -555,7 +555,7 @@ function tal2Tick(G, u, dt) {
     if (G.led) G.led.at(u.id, b.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (b.id === 't_sprout' && t2Sprout(G, u, e, b)) continue;
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
-    if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1 });
+    if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1, khPeriodic:b.id });
     else healU(G, u, e, b.hps, 1, true);
   }
   /* 自己放在地上的：圣泉、灵木、北冥、火遁留下的火、毒爆的定时 */
@@ -565,7 +565,7 @@ function tal2Tick(G, u, dt) {
     if (z.k === 'tox') { if (z.t <= 0) { u.t2z.splice(i, 1); tal2Tox(G, u, z) } continue }
     z.acc -= dt; if (z.acc <= 0) { z.acc += z.k === 'flame' ? .5 : 1;
       if (z.k === 'spring' || z.k === 'grove') { for (const p of G.party) if (p.alive && len2(p.x - z.x, p.y - z.y) <= z.r) healU(G, u, p, z.v); if (z.k === 'grove' && f.t_spring) addStk(u, 'spring', 10, 30) }
-      else for (const e of t2foes(G, u, z.x, z.y, z.r)) { dealDmg(G, u, e, z.v, { nocrit: z.k === 'flame' ? 1 : 0 }); if (z.k === 'abyss' && e.alive) { addBuff(e, 'chill', 1.5); if (e.kind === 'mob') addBuff(e, 'slow', 1.5) } }
+      else for (const e of t2foes(G, u, z.x, z.y, z.r)) { dealDmg(G, u, e, z.v, { nocrit: z.k === 'flame' ? 1 : 0, khPeriodic:z.k }); if (z.k === 'abyss' && e.alive) { addBuff(e, 'chill', 1.5); if (e.kind === 'mob') addBuff(e, 'slow', 1.5) } }
     }
     if (z.t <= 0) u.t2z.splice(i, 1);
   }

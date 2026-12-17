@@ -1,9 +1,9 @@
 /* ================= 战斗界面：血条、技能盘、摇杆、小地图、任务（都画在画布上） ================= */
 const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif', FONTN = '"Avenir Next Condensed","DIN Condensed","Arial Narrow","PingFang SC",system-ui,sans-serif', FONTS = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif';
-// 右下角双弧，三枚近手键、三枚外圈键，增益在弧顶。技能配置页沿用同一坐标。
+// 右下角双弧，三枚近手键、三枚外圈键，流派爆发在弧顶。技能配置页沿用同一坐标。
 const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23], [-111,-94,24], [-52,-131,24]];
-const SK_BOON = { x:4, y:-143, r:19 };
-const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
+const SK_BOON = { x:4, y:-143, r:22 };
+const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS+1).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
 const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7, JGRAB = 92;      // 轮盘固定在左下角：只有按在它附近（JGRAB 以内）才算推轮盘，别处点的是怪
 function hudCtxLayout(w) {
   const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.btn[4].x - HUD.btn[4].r - 14;
@@ -49,6 +49,42 @@ function khRetreatChip(c) {
   c.beginPath();c.moveTo(x+16,y+8);c.lineTo(x+29,y+8);c.lineTo(x+25,y+12.5);
   c.lineTo(x+29,y+17);c.lineTo(x+16,y+17);c.fill();
   txt(c,'放弃',x+50,y+20,'600 13px '+FONT,'#ffcfaa','center',2);
+  c.restore();
+}
+// 金色双翼表示可用，流派色外弧与秒数表示生效，灰色遮罩表示冷却。
+// 和触控、技能页共用坐标。倒计时跟随战斗时钟，切后台与暂停不会偷走时长。
+function khBurstDial(c,g,t) {
+  const p=g.player, id=p.sk[SK_SLOTS], sk=SK[id];
+  if(!sk?.burst)return;
+  const left=khBurstLeft(g), cd=p.cds[id]||0, active=left>0;
+  const ready=!active && cd<=0 && p.alive && !(p.stun>0 || p.swal>0 || p.dash || p.kb);
+  const b=HUD.buff, x=b.x, y=b.y, r=b.r*(HUD.down[SK_SLOTS] && t-HUD.down[SK_SLOTS]<.13 ? .9 : 1);
+  const gold='#ffda85', col=active?sk.col:ready?gold:'#776955';
+  c.save();
+  c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='rgba(13,10,8,.9)';c.fill();
+  c.strokeStyle=col;c.lineWidth=1.25;c.stroke();
+  drawIcon(c,sk.ic,x,y,r/13.4,active||ready?sk.col:'#6a645a');
+  if(active || cd>0){
+    const frac=Math.min(1,active?left/sk.dur:cd/sk.cd);
+    c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-PI/2,-PI/2+TAU*(active?1:frac));c.closePath();
+    c.fillStyle=active?'rgba(19,10,6,.50)':'rgba(5,6,8,.68)';c.fill();
+    c.lineWidth=3;c.lineCap='round';c.strokeStyle=active?sk.col:'#b9ada0';
+    c.beginPath();c.arc(x,y,r+.5,-PI/2,-PI/2+TAU*frac);c.stroke();
+    txt(c,Math.ceil(active?left:cd)+'',x,y+2,'700 16px '+FONTN,active?'#ffecb4':'#e5e2dd','center',3);
+  }
+  if(ready||active){
+    c.strokeStyle=col;c.fillStyle=gold;c.lineWidth=1.6;
+    for(const side of [-1,1]){
+      const k=x+side*(r+3);
+      c.beginPath();c.moveTo(k-side*2,y-10);c.lineTo(k+side*4,y-5);
+      c.lineTo(k+side*1,y+6);c.lineTo(k-side*2,y+10);c.stroke();
+    }
+    c.globalAlpha=active ? .95 : .68+.25*Math.sin(t*3);
+    const h=y-r-3;
+    c.beginPath();c.moveTo(x,h-4);c.lineTo(x+4,h);c.lineTo(x,h+4);c.lineTo(x-4,h);c.fill();
+    c.globalAlpha=1;
+  }
+  txt(c,active?'生效中':cd>0?'冷却':sk.n,x,y+r*.72,'700 10px '+FONT,active?gold:ready?'#fff2ce':'#d3c9b9','center',3);
   c.restore();
 }
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
@@ -127,6 +163,7 @@ function khHeroRageHud(c,clock,t,right,y) {
   txt(c,label,x+34,y+13.5,'700 12px '+FONTN,clock.active?'#fff7dc':urgent?'#ffac91':'#ffdf9f','center',2);
 }
 function drawHud(c, G) {
+  if(G.night)drawNightTop(c,G,NOW);
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
   // —— 左上：自己和队友的血条 ——
@@ -265,12 +302,7 @@ function drawHud(c, G) {
     c.textAlign = 'center'; c.lineWidth = 2.5; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(label, x, b.y + 20, b.w - 12);
     c.fillStyle = '#f4e6c0'; c.fillText(label, x, b.y + 20, b.w - 12);
   }
-  // 这里仅显示增益的施放键。所有已生效增益统一放在人物状态栏。
-  { const id = P.sk[SK_SLOTS], b = HUD.buff;
-    if (id) { const left = G.pb[id] > 0 ? G.pb[id] : 0, cd = P.cds[id] > 0; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = left ? 'rgba(60,46,20,.9)' : 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = left ? '#ffd766' : '#8a7a5a'; c.lineWidth = left ? 2 : 1.4; c.stroke();
-      drawIcon(c, SK[id].ic, b.x, b.y, b.r / 13.4, left ? '#ffe9a8' : cd ? '#6a645a' : SK[id].col); txt(c, left ? Math.ceil(left / 60) + ' 分' : SK[id].n, b.x, b.y + 13, '600 8.5px ' + FONT, left ? '#ffe9a8' : '#e6dcc8', 'center', 2.6);
-      if (!left && !cd) { c.strokeStyle = 'rgba(255,214,102,' + (.4 + .4 * Math.sin(t * 5)) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, b.r + 3.5, 0, TAU); c.stroke() } }
-  }
+  khBurstDial(c,G,t);
   if (G.raid) drawRaidHud(c, G, t);
   if(G.night)drawNightHud(c,G,t);      /* 团本：该你嘲讽了的提示 */
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);
@@ -339,7 +371,7 @@ function drawRaidHud(c, G, t) {
 }
 
 
-/* 马蹄印与摇杆保留 10 像素间隔。它在角色左手边，不占用技能、增益或自动键。 */
+/* 马蹄印与摇杆保留 10 像素间隔。它在角色左手边，不占用技能、爆发或自动键。 */
 function khMountBadge(c,g){
   const b=HUD.mount,on=khRider(g,g.player),blocked=g.kind==='bg'&&khRideInFight(g);
   const ink=blocked?'#8b8172':on?'#ffe3a2':'#d7c9aa';
@@ -415,6 +447,7 @@ function stAbN(G, sid, ks, def) { const e = G.byId[sid]; if (e && e.def) for (co
 function stDotN(G) { for (const e of G.units) if (e.alive && e.team === 1 && e.def && e.def.abil) for (const a of e.def.abil) if (a.k === 'dot' && a.n) return a.n; return '剧毒' }
 /* —— 挂在 u.buffs 里的：名字、图标、增益还是减益、一句说明（b 是那一份，u 是身上挂着的人） —— */
 const ST_BUFF = {
+  khIgnite:{n:'点燃',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
   poison: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'rogue' ? stSN('r_poison', '淬毒') : s && s.cls === 'hunter' ? stTN('venomshot', '毒箭') : '中毒' }, ic: 'poison', d: (b, u, G) => '每秒约 ' + stR(b.dps) + ' 点毒伤' + (b.n > 1 ? '（' + b.n + ' 层叠在一起算）' : '') + stPoisonX(G, b) },
   bleed: { n: '流血', ic: 'bite', d: b => '契兽撕开的口子：每秒约 ' + stR(b.dps) + ' 点伤害' },
   sear: { n: () => stTN('sear', '灼痕'), ic: () => stSI('p_smite', 'smite'), d: b => '圣火烧着：每秒约 ' + stR(b.dps) + ' 点伤害' },
@@ -479,6 +512,8 @@ function stCollect(G, u, mode) {
 const ST_STUNT = new WeakMap();
 /* 主角：叠层、护盾、天赋触发、怒溢、首领点名、全队长期增益 */
 function stCollectMe(G, u, add) {
+  const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
+  if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
   if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
   if(u.khShell>0&&u.khUntil>G.t)add({k:'khShell',n:'传说护盾',ic:'ward',good:true,t:u.khUntil-G.t,T:6,d:'还可吸收 '+stR(u.khShell)+' 点伤害，普通护盾在其后结算。'});
   const soul=u.khSoul;
@@ -577,7 +612,7 @@ function stRow(c, G, u, L, x, yc, w, mode) {
   if (longs.length) {      // 全队长期增益：小一号，右下角写个数
     const e = longs[0], s2 = sz * .78; c.globalAlpha = .9; drawSkillTile(c, e.ic, lx, yc, s2 / 27, '#e8d8ac'); c.beginPath(); c.arc(lx, yc, s2 / 2 + .5, 0, TAU); c.lineWidth = 1.4; c.strokeStyle = 'rgba(216,180,100,.8)'; c.stroke(); c.globalAlpha = 1;
     if (longs.length > 1) txt(c, String(longs.length), lx + s2 / 2 + 2, yc + s2 / 2 + 2, '700 9px ' + FONTN, '#ffe9a8', 'right', 2.4);
-    hit({ k: 'pblist', n: '全队增益', good: true, long: true, d: '' }, lx, longs); lx += slot;
+    hit({ k: 'pblist', n: '全队增益 · 自动续期', good: true, long: true, d: '' }, lx, longs); lx += slot;
   }
   const fold = (list, shown, hx) => { const rest = list.slice(shown); c.beginPath(); c.arc(hx, yc, sz / 2, 0, TAU); c.fillStyle = 'rgba(20,18,16,.88)'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = 'rgba(200,190,170,.7)'; c.stroke(); txt(c, '+' + rest.length, hx, yc + 3.6, '700 10px ' + FONTN, '#f0e6d0', 'center'); hit({ k: 'more:' + (rest[0].good ? 'g' : 'b'), n: '还有 ' + rest.length + ' 个', good: rest[0].good, d: '' }, hx, rest) };
   for (let i = 0; i < ng; i++) { const hx = lx + i * slot; if (i === ng - 1 && goods.length > ng) { fold(goods, ng - 1, hx); break } stIcon(c, goods[i], hx, yc, sz, mode); hit(goods[i], hx) }

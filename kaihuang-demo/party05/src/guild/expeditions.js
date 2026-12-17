@@ -34,11 +34,11 @@ const KH_AUTO_TASK={
   tq_chiyou:[['fog','move','大雾里掉队'],['stance','tank','五兵朝向失控']],
   tq_gonggong:[['ram','swap','没人接触柱'],['lanes','move','没躲过天裂']],
   nt_gargoyle:[['stone','light','石皮未破，双翼俯冲']],
-  nt_wolf:[['wolf','light','狼王没撞上光网']],
+  nt_wolf:[['wolf','light','狼王挣脱了猎索']],
   nt_count:[['coffin','dps','开错了石棺，伯爵吸血']],
   nt_witch:[['witch','light','折射失败，走廊封锁']],
-  nt_rider:[['horse','swap','副坦没到暗窗接应']],
-  nt_siren:[['note','light','漏接音符，全团失声']],
+  nt_rider:[['horse','swap','闸链落晚，骑士冲出了两道闸']],
+  nt_siren:[['note','light','回奏错音，全团失声']],
   nt_king:[['king','light','王冠的刻印没有反噬']],
   nt_dragon:[['scale','light','颚鳞没有击碎']]
 };

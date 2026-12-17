@@ -11,6 +11,8 @@
 | 网页结构、样式、初始化顺序 | [页面](src/page.html.in)、[样式](src/styles/)、[脚本顺序](src/game.js)、[启动和输入](src/core/main.js) |
 | 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
 | 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |
+| 主修爆发 | [18 个爆发及冷却](src/combat/burst.js)、[轮盘](src/ui/hud.js)、[按键](src/core/main.js)、[技能说明](src/ui/skills.js) |
+| 永夜王庭 | [战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[机关绘制](src/render/night.js) |
 | 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
@@ -36,9 +38,15 @@
 
 角色页点「套装」→「外观预览」。切换职业、T1 至 T3 和初装、2、4、6 件，点下方技能名演示。可在未获得装备时比较造型，不改当前穿戴和背包。件数与徽纹在 [insignia.js](src/art/fusion/insignia.js)，招式时序在 [skill-pose.js](src/render/skill-pose.js)，动作在 [motion.js](src/art/fusion/motion.js) 和各甲种的绘制文件。
 
+## 主修爆发与永夜王庭
+
+3 级起点技能轮盘顶端或按键盘 `8` 开启爆发。六职业各三系，技能页可查看对应效果。换主修时自动切换，三系共用 60 秒冷却。七个常规技能仍可自由配置，原职业增益会自动续期。十人团本需要手动开启爆发。
+
+永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。用 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。每场从满状态单独开战，结果仅供比较装备和打法。
+
 ## 十人英雄团本
 
-主城「副本」或「集合石」选择英雄，适用于幽都狱、天倾墟和永夜王庭。沿用普通入场条件。两种难度分别记录每周击杀和开荒成绩，周一重置击杀进度。英雄首领生命增加 25%，攻击强度增加 15%。出现英雄落雷后 2.6 秒内走出红圈。永夜黑龙前四束晨光全接可使龙心额外易伤 15%。
+主城「副本」或「集合石」选择英雄，适用于幽都狱、天倾墟和永夜王庭。沿用普通入场条件。两种难度分别记录每周击杀和开荒成绩，周一重置击杀进度。与普通相比，英雄首领生命增加 65%，攻击强度增加 65.3125%。固定比例伤害和小怪沿用原规则。出现英雄落雷后 2.6 秒内走出红圈。永夜黑龙前四束晨光全接可使龙心额外易伤 15%。
 
 英雄同款装备增加 4 装等并提高属性，同阶套装可混穿。可在职业套装和掉落手册切换难度查看。见[难度参数](src/combat/tuning.js)、[落雷](src/raid/duties.js)、[周进度](src/raid/weekly.js)、[开荒册](src/raid/diary.js)和[英雄物品](src/gear/drops.js)。
 
@@ -99,6 +107,11 @@ node tests/reunions-test.cjs index.html
 node tests/controls-test.cjs index.html
 node tests/touch-test.cjs index.html
 node tests/skills-test.cjs index.html
+node tests/burst-test.cjs index.html
+node tests/night-bridge-test.cjs index.html
+node tests/night-manor-test.cjs index.html
+node tests/night-chapel-test.cjs index.html
+node tests/night-throne-test.cjs index.html
 node tests/talent-test.cjs index.html
 node tests/projectile-test.cjs index.html
 node tests/weekly-test.cjs index.html
@@ -167,6 +180,7 @@ node tests/p0-test.cjs index.html
 node tests/vfx-test.cjs index.html
 node tests/mount-fit-test.cjs index.html
 node tests/world-test.cjs index.html
+node tests/night-input-test.cjs index.html
 node tests/battle-test.cjs --art index.html .build/before.html
 ```
 

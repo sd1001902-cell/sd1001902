@@ -54,6 +54,34 @@ function run(){
       for(const k of ['hit','intr','die','gap','pull'])check.equal(khMeterMis(G,u)?.[k]||0,0);
     }
   };
+  // 点阵或冲锋占用战场时，旧清零热区不能吞点击。统计照记，按原页和详情恢复。
+  for(const width of [640,866]){
+    LW=width;LH=400;open('night');
+    const u=G.player;
+    tap(button('tab',1));tap(button('detail',u.id));reset();
+    const segment=MET.segment;
+    G.night={};
+    let dmg=0;
+    for(const kind of ['stone','wolf','coffin','witch','horse','note','king','scale','breath','wing','bell']){
+      const before=button('reset'),p={x:before.x+2,y:before.y+2};
+      G.night.cast={kind};
+      check.ok(!khMeterTap(p));
+      draw();
+      check.ok(MET.open&&!HUD.meterBox&&!MET.hits.length&&words.includes('待展开'));
+      check.ok(!khMeterTap(p));check.equal(MET.det,u.id);
+      G.t+=.5;hit(u,7,'pet');dmg+=7;
+      G.night.cast=null;
+      check.ok(!khMeterTap(p));
+      draw();check.ok(HUD.meterBox&&button('reset'));
+      check.equal(HUD.meter,1);check.equal(MET.det,u.id);check.equal(MET.segment,segment);
+      amounts(u,1,dmg,{pet:dmg});
+    }
+    G.night.cast={kind:'coffin'};draw();toggle();
+    check.ok(!MET.open&&!HUD.meterBox);
+    G.night.cast=null;draw();check.ok(!MET.open&&!HUD.meterBox);
+    G.night.cast={kind:'witch'};toggle();check.ok(MET.open&&!HUD.meterBox);
+    G.night.cast=null;draw();check.ok(MET.open&&HUD.meterBox);
+  }
   for(const dg of ['ruins','youdu']){
     LW=640;LH=400;open(dg);
     const u=G.player,bot=G.party.find(x=>x!==u);
@@ -104,4 +132,4 @@ script.runInNewContext({check:assert,window:{addEventListener(){}},setInterval()
   document:{head:{insertAdjacentHTML(){}},querySelector(){return {}},querySelectorAll(){return []}},
   localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}
 },{timeout:12000});
-console.log('通过 · 五人和十人统计清零、来源及吸收、失误、计时、换人、切关和原始战报保护');
+console.log('通过 · 五人和十人统计清零、来源及吸收、失误、计时、换人、切关、永夜机关避让和原始战报保护');

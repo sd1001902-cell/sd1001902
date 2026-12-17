@@ -36,6 +36,25 @@ function press(i) {
   }
   G.input.press.push(i); if (!G.raid && G.khBasic === undefined) G.input.hold[i] = 1; HUD.down[i] = NOW;
 }
+// 弧顶的爆发键只在按下瞬间生效，和普通技能一样走下一战斗拍，不注册长按。
+function khPressBurst(){
+  if(!live() || G.state!=='play')return;
+  const p=G.player, id=p.sk[SK_SLOTS];
+  if(!SK[id]?.burst || !p.alive)return;
+  HUD.down[SK_SLOTS]=NOW;
+  const left=khBurstLeft(G);
+  if(left>0||p.cds[id]>0){
+    const msg=left>0?'生效中 · 还剩 '+Math.ceil(left):'冷却中 · 还剩 '+Math.ceil(p.cds[id]);
+    toast(SK[id].n+msg+' 秒','khBurstWait');
+    return;
+  }
+  if(p.stun>0 || p.swal>0 || p.dash || p.kb){
+    toast('暂时无法开启「'+SK[id].n+'」','khBurstStop');
+    return;
+  }
+  if(!G.input.press.includes(SK_SLOTS))G.input.press.push(SK_SLOTS);
+  sfx('click',.6);
+}
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
@@ -64,10 +83,11 @@ function onDown(e) {
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
   if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
-  if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { I.press.push(SK_SLOTS); sfx('click', .6); return }
+  if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
   if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
+  if (G.night && ntEncounterTap(G,p)) { sfx('click', .55); return }
   /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
   const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,p.x-X,p.y-Y) : Math.hypot(p.x-X,p.y-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
@@ -213,7 +233,7 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
-  let seen = false; try { seen = !!localStorage.getItem('kh_party05_tut_'+guide) } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
+  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?done==='3':!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */
@@ -366,7 +386,7 @@ function boot() {
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };

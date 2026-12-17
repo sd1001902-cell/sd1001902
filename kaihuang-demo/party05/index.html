@@ -706,14 +706,14 @@ const CLS = {
   rogue: { n: '刺客', role: 'dps', roleN: '输出', hp: 3700, arm0: .05, at: 'leather', wt: 'dagger', thr: 1, spd: 164, r: 12, res: { n: '能量', max: 100, start: 100, regen: 26, col: '#d8c040' }, auto: { dmg: 95, iv: 1, melee: 1 },
     sk: ['r_cut', 'r_poison', 'r_exec', 'r_evade', 'r_kick', 'r_step'], intro: '贴身快攻，下毒、绕背、躲招。' },
 };
-/* 每个职业一个给全队的增益技能（3 级学会，放一次管 10 分钟，在技能键左边那个小圆键上）。效果在内核里按名字找（G.pb） */
+/* 每职业一个全队被动。3 级学会，内核自动维持 G.pb，同职业不叠加。 */
 Object.assign(SK, {
-  w_shout:  { n: '战吼', lv: 3, ic: 'taunt',  col: '#e0a060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队伤害 +5%，持续 10 分钟。' },
-  pl_bless: { n: '祝福', lv: 3, ic: 'ward',   col: '#fff0b0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队受到的伤害 −5%，持续 10 分钟。' },
-  p_pray:   { n: '祷言', lv: 3, ic: 'prayer', col: '#f0e0a0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队每 3 秒回复 1% 生命，持续 10 分钟。' },
-  m_wit:    { n: '灵光', lv: 3, ic: 'ring',   col: '#9fd8ff', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队暴击 +3%，持续 10 分钟。' },
-  h_horn:   { n: '猎号', lv: 3, ic: 'quick',  col: '#d8c890', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队移动 +8%、伤害 +2%，持续 10 分钟。' },
-  r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队法力、能量、专注回得快 10%，持续 10 分钟。' },
+  w_shout:  { n: '战吼', lv: 3, ic: 'taunt',  col: '#e0a060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队伤害 +5%。' },
+  pl_bless: { n: '祝福', lv: 3, ic: 'ward',   col: '#fff0b0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队受到的伤害 −5%。' },
+  p_pray:   { n: '祷言', lv: 3, ic: 'prayer', col: '#f0e0a0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队每 3 秒回复 1% 生命。' },
+  m_wit:    { n: '灵光', lv: 3, ic: 'ring',   col: '#9fd8ff', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队暴击 +3%。' },
+  h_horn:   { n: '猎号', lv: 3, ic: 'quick',  col: '#d8c890', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队移动 +8%、伤害 +2%。' },
+  r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队法力、能量、专注回得快 10%。' },
 });
 /* 天赋学到的主动技能（0.6）。lv 0 = 不看等级，点了天赋就会 */
 const TS = (n, ic, col, o, d) => Object.assign({ n, lv: 0, tal: 1, ic, col, cast: 0, cd: 10, cost: 0, gcd: 1, tg: 'enemy', d }, o);
@@ -2504,8 +2504,8 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
   Object.assign(RAID_THEME,{
     nt_gargoyle:['灰蓝与铜金','石翼、残破的日轮'],
     nt_wolf:['靛蓝与银灰','弯月、银牙与足迹'],
-    nt_count:['绛红与旧金','血蔷薇、逆风的花瓣'],
-    nt_witch:['冷紫与亮银','碎镜、双重倒影'],
+    nt_count:['绛红与旧金','红心、换位的蔷薇棺'],
+    nt_witch:['冷紫与亮银','斜镜、折光与紫眼'],
     nt_rider:['铁灰与青焰','破盔、幽火、马蹄'],
     nt_siren:['孔雀蓝与金','乐谱与彩窗'],
     nt_king:['暗红与黄金','碎裂的王冠、倒星'],
@@ -2534,7 +2534,7 @@ function ntResume(G){
 const TICK = 1 / 30;
 /* 各挂各的减益：同一个怪身上，玩家和电脑队友（1.0.2 起也点天赋）的毒、流血、灼痕、灼魂、炎爆灼烧、破甲……各算各的，不互相顶掉（以前后挂的把先挂的整个顶掉，层数、主人都换了）。
    带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
-const OWN_BUFF = { poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1 };
+const OWN_BUFF = { poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
     if (b.t>0 && o?.hps<b.hps) return b;
@@ -2589,12 +2589,13 @@ function heroMul(G, src, tg, o) {
   if (f.backstab && o.melee && behind(src, tg)) k *= 1.15;
   if (f.pack && src.pet && src.pet.tid === tg.id) k *= 1.06;
   if (src.t2) k *= tal2Mul(G, src, tg, o);      /* 天赋第二层以后的伤害加成（21_tal2.js） */
-  return k;
+  return G.khBurst ? k*khBurstMul(G,src,tg,o) : k;
 }
 function critChance(G, src, tg, o) {
-  if (o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src)) || hasBuff(src, 'shcrit')) return 2; const f = src.flags || {};
+  const bk=khBurstKey(G,src);
+  if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src)) || hasBuff(src, 'shcrit')) return 2; const f = src.flags || {};
   const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;      /* 天赋第二层以后的暴击（21_tal2.js） */
-  return c2 + src.crit + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+  return c2 + src.crit + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
 }
 /* 契兽：跟着主人，咬主人的目标；不会挨打，伤害算主人的 */
 function petTick(G, u, dt) {
@@ -2603,7 +2604,7 @@ function petTick(G, u, dt) {
   if (on) { gx = tg.x; gy = tg.y; stop = tg.r + 26; p.tid = tg.id }
   const dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
   if (d > 420 && !on) { p.x = u.x; p.y = u.y } else if (d > stop) { const st = Math.min(d - stop, 215 * dt); p.x += dx / d * st; p.y += dy / d * st; p.walk += st * .11; p.mv = 1; p.face = datan2(dy, dx) } else p.mv = 0;
-  p.t -= khPetDelta(G,u,dt); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,tg) }
+  p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,tg) }
 }
 function mkHero(G, ps, x, y, me) {
   const C = CLS[ps.cls];
@@ -2617,6 +2618,7 @@ const BOT_RACE = { seal: { warrior: 'dwarf', priest: 'human', mage: 'elf', hunte
 function botSheet(cls, lv, fac, name) { const C = CLS[cls], L = lv || 10; return botTalSheet({ cls, name: name || BOT_NAME[cls], lv: L, fac: fac || 'seal', race: (BOT_RACE[fac] || BOT_RACE.seal)[cls], pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L).concat(C.buff && SK[C.buff].lv <= L ? [C.buff] : []) }) }      /* 电脑队友也点天赋（24_bottal.js）：按名字挑主修 */
 /* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
 function refreshHero(G, ps) {
+  if(G.khBurst && G.khBurst.id!==ps.sk[SK_SLOTS])G.khBurst=null;
   if(G.player.flags?.khBranch!==ps.flags?.khBranch || G.player.flags?.khInvest!==ps.flags?.khInvest)khResetPaths(G);
   if(ps.cls==='mage' && !ps.sk.includes('m_pyro')){
     G.player.hot=0;
@@ -2671,6 +2673,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
+    if(G.khBurst)amt*=khBurstTaken(G,tg);
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; const bounced=dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }); if(tg===G.player&&tg.cls==='warrior'&&bounced>0){o.khReflected=1;khFrontBlock(G,tg,src)} }                           // 盾反：减半，弹回去
   }      // 帮手活着减伤；露出破绽多挨
@@ -2704,8 +2707,9 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
   }
-  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1)); if (!tg.combat) engage(G, tg, src) }
+  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1)); if (!tg.combat) engage(G, tg, src) }
   if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
+  if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
   if(src?.sec?.leech&&d>0&&tg.team!==src.team)khLeech(G,src,Math.min(d,tg.hp+d));
   khHitPath(G,src,tg,d+abs,crit,o);
@@ -2717,11 +2721,14 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0) kill(G, tg, src);
+  else if(G.khBurst)khBurstHit(G,src,tg,d,crit,o);
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw, periodic) {
   if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
   if (G.kind === 'bg') amt *= bgHealK(G, src);                      /* 战场：治疗打折（23_bg.js） */
+  const bk=khBurstKey(G,src);
+  if(bk==='p_tide' && (!raw||periodic))amt*=1.35;
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if(periodic&&src?.sec)amt*=src.sec.heal;
   if(src===G.player&&src?.flags?.khBranch&&(!raw||periodic))amt*=khPath(G,src)?.power.heal||1;
@@ -2735,6 +2742,7 @@ function healU(G, src, tg, amt, raw, periodic) {
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
   if (src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
+  if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,G.khBurst,khHolyLow(G,src,tg),v*.45);
   if(src?.flags?.khLegend==='paladin')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
   return v;
 }
@@ -2743,7 +2751,7 @@ function kill(G, u, src) {
   if (u.team === 1 && u.def.twin && twinDown(G, u)) return;      // 同命：先垂死，另一只也倒了才真死（第二个副本）
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
-  if(u===G.player)khResetPaths(G);
+  if(u===G.player){khResetPaths(G);G.khBurst=null}
   // 同关重试不换关卡编号。仅在确认死亡后撤掉旧战斗的持续效果和临时层数。
   if (u.t2s) t2EndEffects(u);
   if (u.stk) u.stk = null;
@@ -2881,9 +2889,13 @@ function khPreValid(G,u,q) {
   return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
 }
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
-  if (!basic) return doSkill(G, u, id, tg, empowered);
+  if (!basic) {
+    doSkill(G, u, id, tg, empowered);
+    if (G.khBurst && u===G.player) khBurstAfter(G,u,id,tg);
+    return;
+  }
   u.khBasicAct = true;
-  try { return doSkill(G, u, id, tg) }
+  try { doSkill(G, u, id, tg); if(G.khBurst)khBurstAfter(G,u,id,tg) }
   finally { u.khBasicAct = false }
 }
 // 只有学了咒焰的牧师把群愈变为敌对读条；沿用圣击的射程与通用锁敌、失效取消规则。
@@ -2895,6 +2907,8 @@ function castSk(G, u, id, loud, basic = false) {
   const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
   const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
   if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
+  if(sk.burst)return khBurstOpen(G,u,id,fail);
+  if(sk.buff)return 'unknown';
   const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;
   if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
   const path=u===G.player && khPath(G,u);
@@ -2936,6 +2950,7 @@ function castSk(G, u, id, loud, basic = false) {
     ct=0;
     if(takeBasic)cancelCast(G,u);
   }
+  if(ct>0 && G.khBurst)ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
@@ -2970,18 +2985,19 @@ function khBodySkill(G, u, id, tg, empowered=false) {
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 
   if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
-  u.act = 'skill'; u.actT = 0; u.actId = id; const m = (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khPath(G,u)?.power.ward||1 : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
+  const bk=khBurstKey(G,u);
+  const burstK=id==='p_ward' && bk==='p_sanctuary'?1.5:id==='pl_judge' && bk==='pl_verdict'?1.55:1;
+  u.act = 'skill'; u.actT = 0; u.actId = id; const m = burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khPath(G,u)?.power.ward||1 : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
   if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered)) { tal2After(G, u, id, tg); if (u.flags.khWeave) khSetAfter(u,id,tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
   switch (id) {
-    case 'w_shout': case 'pl_bless': case 'p_pray': case 'm_wit': case 'h_horn': case 'r_oil': G.pb[id] = PB_DUR; ev(G, { k: 'pbuff', id, u: u.id }); break;
-    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10); if (u.flags.sunder && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
+    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
     case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
     case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20); engage(G, tg, u); break;
-    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if (u.flags.seal && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + 1) }) } u.act = 'atk'; break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
     case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
@@ -3622,7 +3638,6 @@ function botAct(G, u, tg, foes, still) {
 function botAI(G, u, dt) {
   const ai = u.ai, C = CLS[u.cls]; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
   if (u.skill !== undefined && skillAI(G, u, dt)) return;      /* 子：发呆、开怪前乱跑、新来的人从入口跑进来（21_skill.js） */
-  if (C.buff && !(G.pb[C.buff] > 30) && u.sk.indexOf(C.buff) >= 0 && !(u.cds[C.buff] > 0)) castSk(G, u, C.buff);
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
   if (G.five && !foes.length) return khFiveWalk(G, u);
   if (G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
@@ -3666,7 +3681,6 @@ function botAI(G, u, dt) {
    不主动惹精英和高两级以上的；血少了先歇着；hold（在营地里）时不主动找怪。没有 autoOpt 是测试用的老办法：挑 G.autoMob 里的怪打。 */
 function soloAI(G, u, dt) {
   const C = CLS[u.cls], O = G.autoOpt; u.mx = u.my = 0; if (u.dash || u.stun > 0) return;
-  if (C.buff && !(G.pb[C.buff] > 30) && u.sk.indexOf(C.buff) >= 0 && !(u.cds[C.buff] > 0)) castSk(G, u, C.buff);
   const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
   if (u.hp < u.hpMax * .35 && foes.length) G.input.pot = 1;
   let dz = null; for (const z of G.zones) if (z.team === 0 && inZone(z, u.x, u.y, 16)) { dz = z; break }
@@ -3742,9 +3756,10 @@ function unitUpdate(G, u, dt) {
     if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && bf.by===G.player?.id)khHolyDual(G,u,bf,dt);
     bf.t -= dt;
     if (G.led) G.led.at(bf.by, bf.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
-    if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true) } }
+    if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
+    else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true) } }
     else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
-    else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison' }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
+    else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison',khPeriodic:bf.id }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
     if (bf.t <= 0) u.buffs.splice(i, 1);
   }
   if (u.shield > 0) { u.shieldT -= dt; if (u.shieldT <= 0) { u.khWardSource=null; u.t2ward=0; wardEnd(G, u) } }
@@ -3794,7 +3809,7 @@ function unitUpdate(G, u, dt) {
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
-  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) / (khBurstKey(G,u)==='w_riot'?1.5:1); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
@@ -3817,6 +3832,7 @@ function tickG(G) {
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
+  khBurstTick(G,manual);
   if (G.five) khFiveInput(G);
   if (!P.alive) { I.press.length = 0; I.target = 0; I.cycle = 0; I.ftarget = -1; I.pot = 0 }
   else if (manual) { applyInput(G, P, I); if (G.five?.walk) khFiveRoute(G) }
@@ -4060,7 +4076,7 @@ function newDungeon(ps, id, seed, opts) {
 }
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
-  khResetPaths(G);
+  khResetPaths(G);G.khBurst=null;
   if(typeof khLegendReset==='function')khLegendReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
@@ -4126,7 +4142,7 @@ function newRaid(ps, id, seed, opts) {
 const isTank = (G, u) => !!G.tanks && G.tanks.indexOf(u) >= 0;
 function mech3Stage(G) {
   if(G.dgId==='night')ntReset(G);
-  khResetPaths(G);
+  khResetPaths(G);G.khBurst=null;
   G.r3 = { spread: null, splits: [], splitG: {}, gales: [], quake: null, eat: null, gather: null, dance: null, inhale: null, swal: null, hunger: null, swap: null, tauntMe: 0, hold: 0 };
   G.tank = G.tanks.find(u => u.alive) || G.tanks[0]; for (const u of G.party) { u.swal = 0; u.habs = 0; u.ai.tq = 0 }
   ydStage(G);      /* 幽都狱第二步（23_raid2.js） */
@@ -4952,7 +4968,7 @@ function tal2Tick(G, u, dt) {
     if (G.led) G.led.at(u.id, b.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (b.id === 't_sprout' && t2Sprout(G, u, e, b)) continue;
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
-    if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1 });
+    if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1, khPeriodic:b.id });
     else healU(G, u, e, b.hps, 1, true);
   }
   /* 自己放在地上的：圣泉、灵木、北冥、火遁留下的火、毒爆的定时 */
@@ -4962,7 +4978,7 @@ function tal2Tick(G, u, dt) {
     if (z.k === 'tox') { if (z.t <= 0) { u.t2z.splice(i, 1); tal2Tox(G, u, z) } continue }
     z.acc -= dt; if (z.acc <= 0) { z.acc += z.k === 'flame' ? .5 : 1;
       if (z.k === 'spring' || z.k === 'grove') { for (const p of G.party) if (p.alive && len2(p.x - z.x, p.y - z.y) <= z.r) healU(G, u, p, z.v); if (z.k === 'grove' && f.t_spring) addStk(u, 'spring', 10, 30) }
-      else for (const e of t2foes(G, u, z.x, z.y, z.r)) { dealDmg(G, u, e, z.v, { nocrit: z.k === 'flame' ? 1 : 0 }); if (z.k === 'abyss' && e.alive) { addBuff(e, 'chill', 1.5); if (e.kind === 'mob') addBuff(e, 'slow', 1.5) } }
+      else for (const e of t2foes(G, u, z.x, z.y, z.r)) { dealDmg(G, u, e, z.v, { nocrit: z.k === 'flame' ? 1 : 0, khPeriodic:z.k }); if (z.k === 'abyss' && e.alive) { addBuff(e, 'chill', 1.5); if (e.kind === 'mob') addBuff(e, 'slow', 1.5) } }
     }
     if (z.t <= 0) u.t2z.splice(i, 1);
   }
@@ -5254,6 +5270,203 @@ function khProcScale(id) {
   return id==='w_quake'?1.4:id==='pl_light'?1.3:id==='p_prayer'?1.25:id==='r_exec'?1.5:1;
 }
 
+/* 第八键固定为主修爆发。旧角色依然只保存七个可换技能，冷却和临时效果均只存在于本局。
+   同一职业三行依次对应 TREE 的三系。未投入五点时先体验第一系。 */
+const KH_BURST = {
+  warrior:[
+    ['w_fort','百战不屈','wall','#b6dbff',12,'自身减伤 35%，受伤额外获得 12 怒气，造成的仇恨翻倍。'],
+    ['w_break','裂甲破军','exec','#ffb069',15,'立刻获得 60 怒气。重斩多叠一层破甲，每层自己的破甲使伤害额外提高 10%。'],
+    ['w_riot','血战狂潮','flame','#ff6d4e',12,'暴击率提高 25 个百分点，普攻加快 50%，暴击回复 8 怒气。']
+  ],
+  paladin:[
+    ['pl_keep','誓约之城','ward','#ffdf88',12,'身边 300 范围的队友减伤 20%，自己减伤 30%。'],
+    ['pl_beacon','双生圣光','mend','#fff0a0',12,'圣疗变为瞬发。直接治疗生效时，另为附近伤势最重的一人恢复有效治疗量的 45%。'],
+    ['pl_verdict','终末宣判','hammer','#ffb952',15,'立即刷新审判。裁决多叠一层圣印，审判伤害提高 55%，冷却减半。']
+  ],
+  priest:[
+    ['p_tide','生命潮汐','hot','#94f6b1',15,'主动和持续治疗提高 35%。开启时及其后每 2 秒，为附近伤势最重的一人恢复 6% 生命。'],
+    ['p_sanctuary','无垢圣域','ward','#a2dfff',12,'立即刷新庇护，庇护强度提高 50%，冷却最多 2 秒。身边 300 范围带盾的队友和自己减伤 20%。'],
+    ['p_eclipse','蚀魂契约','smite','#d79aff',15,'灼痕和灼魂伤害提高 70%，其他伤害提高 20%。造成伤害时治疗附近伤势最重的一人，治疗量为伤害的 20%。']
+  ],
+  mage:[
+    ['m_ignite','点燃','flame','#ff823a',15,'每次直接伤害额外造成 40% 灼烧伤害，分 4 秒结算。连续命中累加余火，持续伤害不再触发。'],
+    ['m_winter','凛冬降临','ice','#88e8ff',12,'刷新冰刺，冰刺必定暴击且冷却最多 1 秒。对带有寒意的目标施放炎弹或寒弹变为瞬发。'],
+    ['m_overload','万雷奔涌','counter','#ca9dff',15,'每三次直接命中召雷，追加这三次总伤害的 40%，并将其中一半传给附近至多两个交战目标。']
+  ],
+  hunter:[
+    ['h_focus','鹰眼贯日','aim','#ffdf8c',15,'瞄射读条缩短 40%，伤害提高 25%。命中时距离超过 240，增伤改为 65%。'],
+    ['h_pack','兽群奔袭','slash','#9ce376',15,'刷新扑咬，契兽普攻加快一倍。与契兽攻击同一目标时，伤害提高 40%。'],
+    ['h_gale','逐风游击','roll','#81eed3',12,'刷新速射，速射冷却最多 1 秒。移动时瞄射改为瞬发，移动中造成的伤害提高 40%。']
+  ],
+  rogue:[
+    ['r_ambush','背影绝杀','exec','#ff987c',12,'刷新影步，背后近战伤害提高 60%，正面近战伤害提高 15%。'],
+    ['r_venom','万毒噬心','poison','#a0e75c',15,'淬毒每跳与毒发伤害翻倍。近战命中自己淬毒的目标时，伤害提高 25%，并延长毒效 1 秒，最多 18 秒。'],
+    ['r_phases','千影连斩','blink','#dca6ff',12,'立即回满能量。撕裂和背刺多得 1 个连击点，处决后回复 30 能量，并至少保留 2 个连击点。']
+  ]
+};
+for(const rows of Object.values(KH_BURST))rows.forEach(([id,n,ic,col,dur,d],ti)=>{
+  SK[id]={n,ic,col,dur,d,ti,lv:3,cast:0,cd:60,cost:0,gcd:0,tg:'self',burst:1,buff:1};
+});
+function khBurstId(ch,ti){
+  return KH_BURST[ch.cls]?.[ti??khSpec(ch)?.ti??0]?.[0]||'';
+}
+function khBurstLeft(g){
+  const a=g?.khBurst,u=g?.player;
+  if(!a||!u?.alive||g.state!=='play'||a.id!==u.sk[SK_SLOTS]||a.owner!==u.id)return 0;
+  return a.until-g.t>1e-7?a.until-g.t:0;
+}
+function khBurstKey(g,u){
+  return g.khBurst && u===g.player && khBurstLeft(g)?g.khBurst.id:'';
+}
+function khBurstHeal(g,u,a,t,hp){
+  if(!t?.alive || t.hp>=t.hpMax || !(hp>0))return;
+  // 额外治疗独立记在爆发名下，不把账本当前结算中的原技能覆盖掉。
+  if(g.led)ledRun(g,u,a.id,healU,null,[g,u,t,hp,1],0);
+  else healU(g,u,t,hp,1);
+}
+function khBurstWave(g,u,a){
+  const t=khHolyLow(g,u);
+  if(t)khBurstHeal(g,u,a,t,t.hpMax*.06);
+}
+function khBurstOpen(g,u,id,fail){
+  if(g.state!=='play'||u!==g.player||u.sk[SK_SLOTS]!==id||u.lv<SK[id].lv||
+     (g.kind!=='field' && g.kind!=='dungeon')||/^(arena|bg|pvp)$/i.test(g.mode))return 'unknown';
+  if(u.swal>0||u.kb)return fail('stun');
+  if(u.cds[id]>1e-7||khBurstLeft(g))return fail('cd');
+  // 换天赋不能绕开冷却。时间不占公共冷却，读条和已排队的普通技能都不打断。
+  for(const [key] of KH_BURST[u.cls])u.cds[key]=SK[id].cd;
+  const a=g.khBurst={id,owner:u.id,until:g.t+SK[id].dur,next:g.t+2,hits:0,sum:0};
+  const reset={pl_verdict:'pl_judge',p_sanctuary:'p_ward',m_winter:'m_ice',h_pack:'h_bite',h_gale:'h_quick',r_ambush:'r_step'}[id];
+  if(reset && u.sk.includes(reset))u.cds[reset]=0;
+  if(id==='w_break')gainRes(u,60);
+  if(id==='r_phases')gainRes(u,u.resMax);
+  if(id==='p_tide')khBurstWave(g,u,a);
+  if(g.khDuty)khRaidActive(g);
+  ev(g,{k:'khBurst',u:u.id,id});
+  return 'ok';
+}
+function khBurstTick(g,manual){
+  const u=g.player,a=g.khBurst;
+  // 每秒检查一次被动。与组队中的同职业共享增益，续期不叠加，不打断读条。
+  if(g.tick%30===1 || !g.tick){
+    for(const member of g.party){
+      const id=CLS[member.cls]?.buff;
+      if(id && member.alive && member.lv>=SK[id].lv && !(member.stun>0||member.swal>0||member.dash) &&
+         !(g.pb[id]>30))g.pb[id]=PB_DUR;
+    }
+  }
+  if(a){
+    if(!khBurstLeft(g))g.khBurst=null;
+    else if(a.id==='p_tide' && g.t>=a.next-1e-7){a.next+=2;khBurstWave(g,u,a)}
+  }
+  // 基础自动只补普通技能，绝不代按爆发。五人本和野外全自动等接敌才用。
+  const id=u.sk[SK_SLOTS];
+  if(!manual && !g.raid && !g.khBurst && u.alive && SK[id]?.burst && !(u.cds[id]>1e-7) &&
+     g.units.some(e=>e.team===1 && e.alive && e.combat && !e.reset && !e.fly && !(e.down>0)))castSk(g,u,id);
+}
+function khBurstCast(g,u,id,t,ct){
+  const key=khBurstKey(g,u);
+  if((key==='pl_beacon' && id==='pl_light') ||
+     (key==='m_winter' && id==='m_bolt' && t && hasBuff(t,'chill')))return 0;
+  if(id==='h_aim'){
+    if(key==='h_focus')return ct*.6;
+    if(key==='h_gale' && (u.mx||u.my))return 0;
+  }
+  return ct;
+}
+function khBurstAfter(g,u,id,t){
+  switch(khBurstKey(g,u)){
+    case 'pl_verdict':
+      if(id==='pl_judge' && u.cds[id]>0)u.cds[id]*=.5;
+      break;
+    case 'p_sanctuary':
+      if(id==='p_ward' && u.cds[id]>2)u.cds[id]=2;
+      break;
+    case 'm_winter':
+      if(id==='m_ice' && u.cds[id]>1)u.cds[id]=1;
+      break;
+    case 'h_gale':
+      if(id==='h_quick' && u.cds[id]>1)u.cds[id]=1;
+      break;
+    case 'r_phases':
+      if(id==='r_cut'||id==='r_stab')u.cp=Math.min(5,(u.cp||0)+1);
+      if(id==='r_exec'){gainRes(u,30);u.cp=Math.max(2,u.cp||0)}
+      break;
+  }
+}
+function khBurstTaken(g,t){
+  const u=g.player;
+  switch(khBurstKey(g,u)){
+    case 'w_fort':return t===u?.65:1;
+    case 'pl_keep':return t===u?.7:dist(u,t)<=300?.8:1;
+    case 'p_sanctuary':return t.shield>0 && dist(u,t)<=300?.8:1;
+    default:return 1;
+  }
+}
+function khBurstMul(g,u,t,o){
+  switch(khBurstKey(g,u)){
+    case 'w_break':return 1+.1*(hasBuff(t,'sunder',u.id)?.n||0);
+    case 'p_eclipse':return o.khPeriodic==='sear'||o.khPeriodic==='drain'?1.7:1.2;
+    case 'h_focus':return o.khFrom==='h_aim'?dist(u,t)>240?1.65:1.25:1;
+    case 'h_pack':return u.pet?.tid===t.id?1.4:1;
+    case 'h_gale':return u.moving||u.mx||u.my?1.4:1;
+    case 'r_ambush':return o.melee?behind(u,t)?1.6:1.15:1;
+    case 'r_venom':
+      if(o.khPoison)return 2;
+      if(o.melee && hasBuff(t,'poison',u.id))return 1.25;
+  }
+  return 1;
+}
+// 每次命中累加到四个即将到期的伤害桶，重复施法不会冲掉上一发的尾跳。
+// 只取目标实际损失的血量，后续不再重复吃增伤或暴击，也不回馈焰心、传奇或点燃。
+function khIgniteAdd(t,u,d){
+  const b=hasBuff(t,'khIgnite',u.id)||addBuff(t,'khIgnite',4,{by:u.id,acc:0,pool:0,parts:[0,0,0,0]});
+  b.lsk='m_ignite'; b.t=4-b.acc;
+  const n=Math.round(d*.4);
+  b.pool+=n;
+  for(let i=0;i<4;i++)b.parts[i]+=Math.floor(n/4)+(i<n%4?1:0);
+}
+function khIgniteTick(g,t,b,dt){
+  const u=g.byId[b.by];
+  if(!u?.alive || t.reset || !t.combat){b.t=0;return}
+  b.acc+=dt;
+  if(b.acc+1e-7<1)return;
+  b.acc-=1;
+  const d=b.parts.shift();b.parts.push(0);b.pool-=d;
+  if(!b.pool)b.t=0;
+  if(d>0)dealDmg(g,u,t,d,{raw:1,khEcho:1,khExtra:1,nocrit:1,khPeriodic:'khIgnite'});
+}
+function khBurstThunder(g,u,t,d){
+  const ids=[t.id];
+  for(const e of g.units){
+    if(ids.length>=3)break;
+    if(e!==t && e.team===1 && e.alive && e.combat && !e.reset && !e.fly && dist(e,t)-e.r<=200)ids.push(e.id);
+  }
+  ev(g,{k:'chain',u:u.id,ids});
+  for(const id of ids){
+    const e=g.byId[id];
+    if(e?.alive && e.combat)dealDmg(g,u,e,e===t?d:d*.5,{raw:1,khEcho:1,khExtra:1,nocrit:1});
+  }
+}
+function khBurstHit(g,u,t,d,crit,o){
+  if(!(d>0)||o.khEcho||o.khExtra||!u?.alive||u!==g.player||t.team!==1)return;
+  const a=g.khBurst,key=khBurstKey(g,u);
+  if(key==='w_riot' && crit)gainRes(u,8);
+  if(key==='p_eclipse')khBurstHeal(g,u,a,khHolyLow(g,u),d*.2);
+  if(!t.alive||t.hp<=0||t.reset||t.down>0||t.m7down||o.khPeriodic)return;
+  if(key==='r_venom' && o.melee){
+    const b=hasBuff(t,'poison',u.id);if(b)b.t=Math.min(18,b.t+1);
+  }
+  if(key==='m_ignite')khIgniteAdd(t,u,d);
+  if(key==='m_overload'){
+    a.sum+=d;
+    if(++a.hits<3)return;
+    const amount=a.sum*.4;
+    a.sum=0;a.hits=0;
+    if(g.led)ledRun(g,u,a.id,khBurstThunder,null,[g,u,t,amount],0);
+    else khBurstThunder(g,u,t,amount);
+  }
+}
 /* 战士和刺客。一次机会只消费一次；多段、持续和残影伤害各自标明来源。 */
 function khFrontBlock(g,u,foe) {
   if (!foe || foe.team===u.team) return;
@@ -5281,6 +5494,7 @@ function khFrontHurt(g,u,d) {
   khPathShield(g,u,p,Math.round(u.hpMax*.15),8,'不屈意志');
 }
 function khFrontSunder(g,u,e,inc,cap) {
+  if(inc===1 && khBurstKey(g,u)==='w_break')inc++;
   const prev=hasBuff(e,'sunder',u.id)?.n||0, n=inc?Math.min(cap,prev+inc):cap;
   addBuff(e,'sunder',12,{n,by:u.id});
   if (u!==g.player || n<cap) return;
@@ -8049,16 +8263,16 @@ const KH_REVIEW={
   far:['青线没拉开','青线一出就分开跑'],
   sea:['有人坠海','地面一裂就往岸上走'],
   kindle:['焚心炸了','治疗先救焚心点名'],
-  stone:['没破石皮','治疗盯紧引光者，进环要停稳'],
-  wolf:['狼王没撞网','治疗盯引狼的人，你跑到灯间停稳'],
-  coffin:['没破晚宴','我们先清蝙蝠，你点花瓣逆飞的棺'],
-  witch:['折光失败','治疗盯紧引光者，进环别动'],
-  horse:['骑士没落马','副坦早点站定，引光者守窗'],
-  note:['漏了音符','我们进前两窗就停步，你守第三窗'],
-  king:['没破王冠','治疗跟着拿王冠的人，进环要停稳'],
-  scale:['破鳞失败','治疗盯紧引光者，左墙右墙各一次'],
-  wing:['两翼没合光','另一队进环就停，四秒内合光'],
-  bell:['漏接晨光','我们接一三束，进环就停稳'],
+  stone:['石翼撞空','让瞄准线穿过石躯，锁定后横移'],
+  wolf:['猎索没拉住狼王','依次穿过金索，再跑远些，别影步回头'],
+  coffin:['晚宴没打断','记住红心，追到停棺再点，错了还能补一次'],
+  witch:['折光失败','从发光的镜子开始转，依次把光引向紫眼'],
+  horse:['骑士没落马','横骑上下躲，纵骑左右躲，闸链亮金再点断绳'],
+  note:['回奏中断','记住亮窗顺序，半血后从最后一音往前弹'],
+  king:['王冠没反噬','点两枚棋子换位，王进斩，渊留空'],
+  scale:['破鳞失败','弩星扫到金槽再发射，每轮两次机会'],
+  wing:['绞索松了','留在本侧索端，按风向反推摇杆'],
+  bell:['漏接晨光','我们接一三束，你追二四束和补接'],
   breath:['有人吃到龙息','我们进断墙就停手，等龙息结束']
 };
 function khReviewFault(g,key) {
@@ -8190,7 +8404,8 @@ const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tian
   youdu: 1.01, tianqing: 1.01, night: 1.01 };
 // 只在创建敌人时调整数值，不修改公共模板，不放大按生命比例结算的机制。
 const KH_HEROIC = {
-  boss:{hp:1.25,pow:1.15}, mob:{hp:1.10,pow:1.10},
+  // 英雄首领生命 1.375 × 1.20，攻强 1.3225 × 1.25。只在 mkMob 最后取整生命。
+  boss:{hp:1.65,pow:1.653125}, mob:{hp:1.10,pow:1.10},
   // 接战起算，单位为战斗秒。含转阶段和强制走位，换装不会改变本场时限。
   grace:8,
   enrage:{
@@ -8254,7 +8469,7 @@ function botTalUnit(G, u) {
   heroExtra(G, u, s);
 }
 
-/* 永夜王庭。机关只走战斗模拟时钟，渲染读取 G.night。光印按真实坐标与停步时长结算。 */
+/* 永夜王庭。机关只走战斗模拟时钟，渲染读取 G.night。同一时间仅有一个主机关，重整时销毁。 */
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 // 龙心只有 15 秒。坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
@@ -8330,10 +8545,10 @@ function ntStart(g,b) {
   }
   if(type==='nt_dragon'){b.ntPose='ground';n.title='破鳞';n.beat=g.t+11}
   const msg={
-    nt_gargoyle:'金环中停稳，照破石皮',nt_wolf:'灯间停步，让狼撞进光网',
-    nt_count:'找逆飞花瓣，点棺开盖',nt_witch:'让晨光穿过镜中倒影',
-    nt_rider:'引马落地，转火头颅',nt_siren:'跟随三道音符，守最后一窗',
-    nt_king:'王冠会复制你的强化',nt_dragon:'破两侧颚鳞，断墙挡龙息'
+    nt_gargoyle:'引石翼撞向石躯，锁线后侧闪',nt_wolf:'带狼王依次穿过猎索，别折返',
+    nt_count:'记红心移位 · 停棺后点真身',nt_witch:'点斜镜，把光折向紫眼',
+    nt_rider:'躲幽骑，亮金时断绳，转火头颅',nt_siren:'记彩窗 · 看提示顺奏或倒奏',
+    nt_king:'点两枚棋子换位，让斩令落在伪王头上',nt_dragon:'准星进金槽发弩，借断墙避息'
   };
   khCall(g,'nightOpen',msg[type]);
 }
@@ -8373,10 +8588,7 @@ function ntDamage(g,src,tg,d,o) {
   const n=g.night,b=g.byId[n.b];
   if(!b?.alive||!d)return d;
   if(tg.ntOwner===b.id){
-    if(tg.mob==='nt_coffin'){
-      if(src===g.player && src.target===tg.id && n.cast?.kind==='coffin' && !n.cast.choice)n.cast.choice=tg.id;
-      return 0;
-    }
+    if(tg.mob==='nt_coffin')return 0;
     if(tg.mob==='nt_twin'||tg.mob==='nt_head'){
       if(src?.team===0 && src.target===tg.id)
         dealDmg(g,src,b,d*(tg.mob==='nt_head'?2.4:1),{raw:1,khEcho:1,nocrit:1,ntMirror:1});
@@ -8487,7 +8699,7 @@ function ntProcessRing(g,b,j,m,dt) {
   }
   const l=m.line;l.x=u.x;l.y=u.y;
   const heal=!m.heal || u.hp+khShieldNow(u,g)>=u.hpMax*.70;
-  const on=dist(u,m)<=m.r && !u.moving && !u.dash && heal && g.t>=m.at;
+  const on=dist(u,m)<=m.r && (j.kind==='bell'||!u.moving) && !u.dash && heal && g.t>=m.at;
   m.hold=on?Math.min(1,m.hold+dt/m.need):0;
   if(m.hold>=1-1e-8){m.done=true;m.doneAt=g.t;m.hold=1;l.solid=true;return true}
   return false;
@@ -8560,6 +8772,18 @@ function ntClose(g,b,yes,why) {
     }else ntHazard(g,b,j.marks[0],78,'断椅',105);
   }
   if(j.kind==='coffin'&&!yes)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.10));
+  // 亲手一击破棺可夺回血祭，无伤截下首轮冲锋会让骑士撞闸。替补和补救仍可正常破防。
+  if(yes && g.player.alive){
+    const blood=j.kind==='coffin'&&j.broken===-1&&j.winAt;
+    const crash=j.kind==='horse'&&j.round===1&&!j.hits&&j.gate?.caught;
+    if(blood||crash){
+      dealDmg(g,g.player,b,b.hpMax*(blood?.007:.015),{raw:1,nocrit:1,khEcho:1,ntMirror:1});
+      if(b.alive){
+        if(crash)ntSay(g,'完美撞闸 · 转火头颅',n.wake);
+        else ntNote(g,true,'一击破棺 · 血祭反噬');
+      }
+    }
+  }
   if(j.kind==='king'){
     const echo=j.echo;
     if(yes){
@@ -8586,118 +8810,32 @@ function ntClose(g,b,yes,why) {
       n.shock=3;n.shockAt=g.t+.7;n.shockPct=j.kind==='stone'?.17:j.kind==='wolf'?.30:.31;
     }
     if(j.kind==='stone' && n.streak>=4)ntWipe(g,'双翼连续俯冲 · 石桥碎裂');
-    if(j.kind==='wolf' && n.streak>=4)ntWipe(g,'两盏石灯熄灭 · 狼群扑向全队');
-    if(b.mob==='nt_dragon' && n.stage<3 && n.streak>=3)ntWipe(g,n.stage===1?'三次未破鳞 · 龙焰灭团':'三次未折翼 · 断桥坍塌');
+    if(j.kind==='wolf' && n.streak>=4)ntWipe(g,'猎索断裂 · 狼群扑向全队');
+    if(b.mob==='nt_dragon' && n.stage<3 && n.streak>=3)ntWipe(g,n.stage===1?'三次未破鳞 · 龙焰灭团':'三次脱索 · 断桥坍塌');
   }
 }
 function ntBegin(g,b){
-  const n=g.night,P=g.player,side=n.cycle%2?1:-1;
+  const n=g.night;
   n.next=g.t+NT_CLOCK[b.mob][2];
-  if(b.mob==='nt_gargoyle'){
-    const j=ntJob(g,b,'stone',5),q=g.byId[n.twin],off=g.tanks.find(u=>u!==g.tank&&u!==P&&u.alive);
-    b.ntPose='stone';q.ntPose='dive';
-    const m=ntRing(g,b,j,'进金环停稳，破掉石皮',{tank:'引石像转向金环，停稳',sign:side});
-    if(off){
-      const spot=ntNear(b,b.x-side*195,b.y+90);
-      ntOrder(g,off,{...spot,r:30});ntLine(g,q,spot,'#9cdbed');
-      ntCrash(g,q,spot);
-    }
-  }
-  if(b.mob==='nt_wolf'){
-    const j=ntJob(g,b,'wolf',5);
-    b.ntPose='dive';
-    const m=ntRing(g,b,j,'跑到两灯之间，停步',{label:'停步',personal:true});
-    if(!m)return;
-    for(const s of [-1,1])ntMark(g,'trap',ntNear(b,m.x+s*56,m.y),15,'',5);
-  }
-  if(b.mob==='nt_count'){
-    const j=ntJob(g,b,'coffin',6);
-    b.ntPose='hide';j.coffins=[];j.real=Math.floor(g.rnd()*3);
-    const p=P.alive?P:liveP(g)[0];if(!p)return;
-    for(let i=0;i<3;i++){
-      // 三棺围绕使用者，保留画面上点选所需的间隙。
-      const x=p.x+(i-1)*64,y=p.y+(i===1?-54:28);
-      const q=ntSpawn(g,b,'nt_coffin',ntNear(b,x,y,24));
-      j.coffins.push(q.id);
-      if(i===j.real){j.realId=q.id;j.trueMark=ntMark(g,'coffin',q,q.r,'',6)}
-    }
-    for(const s of [-1,1])ntSpawn(g,b,'nt_bat',ntNear(b,b.x+s*170,b.y-50));
-    ntSay(g,'点选花瓣逆飞的石棺',j.until);
-  }
-  if(b.mob==='nt_witch'){
-    const j=ntJob(g,b,'witch',5);
-    b.ntPose='cast';
-    const m=ntRing(g,b,j,'进金环，让光穿过倒影',{r:192,label:'折光'});
-    if(!m)return;
-    n.clone=ntMark(g,'echo',{x:(m.x+b.x)/2,y:(m.y+b.y)/2},23,'',5);
-    j.l1=ntLine(g,g.byId[m.by],n.clone,'#9cdbed');j.l2=ntLine(g,n.clone,b,'#9cdbed');
-    ntSpawn(g,b,'nt_choir',ntNear(b,b.x+side*180,b.y-25),{hpK:.78});
-  }
-  if(b.mob==='nt_rider'){
-    const j=ntJob(g,b,'horse',5);
-    const m=ntRing(g,b,j,'点亮彩窗，等骑士落马',{label:'彩窗',r:127});
-    const off=g.tanks.find(u=>u.alive&&u!==P&&u!==g.tank)||g.tanks.find(u=>u.alive&&u!==P);
-    if(m&&off){
-      const p=ntNear(b,2*m.x-b.x,2*m.y-b.y);
-      ntOrder(g,off,{...p,r:48});j.off=off.id;j.aim=p;
-      ntLine(g,b,p,'#9cdbed');
-    }
-  }
-  if(b.mob==='nt_siren'){
-    const j=ntJob(g,b,'note',6);
-    b.ntPose='cast';j.i=0;
-    const center=ntNear(b,b.x,b.y+114,200),x=center.x,y=center.y;
-    const slots=[0,1,2];
-    for(let i=2;i>0;i--){const k=Math.floor(g.rnd()*(i+1));[slots[k],slots[i]]=[slots[i],slots[k]]}
-    const disp=['一','二','三'],staff=[];
-    for(let i=0;i<3;i++){
-      const pos={x:x+(slots[i]-1)*137,y:y+(slots[i]===1?26:0)};
-      if(i===2){
-        const m=ntRing(g,b,j,'听前两音，守住第三窗',{kind:'note',pos,label:'三',at:g.t+4,personal:true,need:.38});
-        if(m)m.active=false;
-      }else{
-        const bot=ntBuddy(g,staff[0]);staff.push(bot);if(!bot)continue;
-        const m=ntMark(g,'note',pos,42,disp[i],i?4:2.7,bot,!i);
-        m.need=.2;m.at=g.t+(i?2.7:1.5);m.line=ntLine(g,bot,m);
-        j.marks.push(m);ntOrder(g,bot,m);
-      }
-    }
-  }
-  if(b.mob==='nt_king'){
-    const j=ntJob(g,b,'king',6);
-    b.ntPose='cast';
-    j.echo=n.memory||{name:'暗星',role:'dps',power:1};
-    n.echoName=j.echo.name;n.memory=null;
-    const m=ntRing(g,b,j,'引冠入光 · '+n.echoName,{personal:true,r:168});
-    if(m)j.crown=ntMark(g,'crown',g.byId[m.by],21,n.echoName,6);
-  }
-  if(b.mob==='nt_dragon'){
-    if(n.stage===1){
-      const j=ntJob(g,b,'scale',5),left=n.shards%2===0;
-      j.side=left?-1:1;
-      ntRing(g,b,j,left?'左墙引光，击碎颚鳞':'右墙引光，击碎颚鳞',{label:left?'左颚':'右颚',pos:{x:b.x+j.side*138,y:b.y+105}});
-      n.breath=g.t+6.2;n.breathSide=j.side;
-    }else if(n.stage===2){
-      const j=ntJob(g,b,'wing',6),k=n.split[1].includes(P.id)?1:2,sy=side*114;
-      for(const z of [k,3-k]){
-        const pos={x:b.x+(z===1?-130:130),y:b.y+sy};
-        ntRing(g,b,j,'守本侧金环，四秒内合光',{side:z,bot:z!==k,silent:z!==k,pos,label:z===1?'左翼':'右翼',at:g.t+1.2});
-      }
-    }
+  switch(b.mob){
+    case 'nt_gargoyle':case 'nt_wolf':return ntBridgeBegin(g,b,n);
+    case 'nt_count':case 'nt_witch':return ntManorBegin(g,b,n);
+    case 'nt_rider':case 'nt_siren':return ntChapelBegin(g,b,n);
+    case 'nt_king':return ntEdict(g,b,n);
+    case 'nt_dragon':
+      if(n.stage===1)return ntBallista(g,b,n);
+      if(n.stage===2)return ntWinch(g,b,n,n.cycle%2?1:-1);
   }
 }
 function ntTickCast(g,b,n,j,dt) {
-  const t=g.t,P=g.player,main=j.marks[0],expired=t+1e-6>=j.until;
-  if(j.kind==='coffin'){
-    const e=g.byId[j.realId];
-    if(e){j.trueMark.x=e.x;j.trueMark.y=e.y}
-    // 自动普攻、宠物或技能只解玩家选中的棺；控制失效时替补接力。
-    if(!P.alive||P.stun>0){if(t-j.t0>2)j.choice=j.realId}
-    if(j.choice||expired){
-      const yes=j.choice===j.realId;
-      ntClose(g,b,yes,yes?'晚宴打断 · 抓紧爆发':j.choice?'误开假棺，伯爵汲血':'未打断晚宴，伯爵汲血');
-    }
-    return;
+  const t=g.t,expired=t+1e-6>=j.until;
+  switch(j.kind){
+    case 'stone':case 'wolf':return ntBridgeTick(g,b,n,j,dt);
+    case 'coffin':case 'witch':return ntManorTick(g,b,n,j,dt);
+    case 'horse':case 'note':return ntChapelTick(g,b,n,j,dt);
+    case 'king':return ntEdictTick(g,b,n,j);
+    case 'scale':return ntBallistaTick(g,b,n,j);
+    case 'wing':return ntWinchTick(g,b,n,j,dt);
   }
   if(j.kind==='breath'){
     if(!expired)return;
@@ -8709,55 +8847,15 @@ function ntTickCast(g,b,n,j,dt) {
     b.ntPose='ground';if(hit)ntNote(g,false,'龙息灼伤 '+hit+' 人');
     return;
   }
-  if(!main){if(expired)ntClose(g,b,false,'无人接光');return}
-  if(j.kind==='wolf'){
-    const u=g.byId[main.by];
-    if(u?.alive && u.moving)j.track={x:u.x,y:u.y,id:u.id};
-    if(t-j.t0<1.1)return;
+  // 晨光横穿钟楼。进入光束即可截获，移动中也能接，不要求读条或站定。
+  if(j.kind==='bell'){
+    const m=j.marks[0];
+    if(!m){if(expired)ntClose(g,b,false,'无人接光');return}
+    m.x=j.baseX+48*dsin((t-j.t0)*1.4);
+    m.line.ex=m.x;
+    if(ntProcessRing(g,b,j,m,dt))ntClose(g,b,true,'接光成功 · '+(n.lights+1)+'/4');
+    else if(expired)ntClose(g,b,false,'漏接第'+j.number+'束晨光');
   }
-  if(j.kind==='witch'){
-    const u=g.byId[main.by],m=n.clone;
-    m.x=(main.x+b.x)*.5-(u.x-main.x)*.32;
-    m.y=(main.y+b.y)*.5+(u.y-main.y)*.32;
-    j.l1.x=u.x;j.l1.y=u.y;j.l1.ex=j.l2.x=m.x;j.l1.ey=j.l2.y=m.y;
-    j.l1.solid=j.l2.solid=dist(main,u)<=main.r;
-  }
-  if(j.kind==='king'){
-    const u=g.byId[main.by];
-    j.crown.x=u.x;j.crown.y=u.y;
-  }
-  if(j.kind==='note'){
-    const ix=t<j.t0+2.7?0:t<j.t0+4?1:2;
-    if(ix!==j.i){
-      for(const [i,m] of j.marks.entries())m.active=i===ix;
-      j.i=ix;ntSay(g,ix===1?'第二窗 · 准备接光':'第三窗 · 现在停稳',j.until);
-    }
-  }
-  let done=true;
-  for(const m of j.marks){
-    if(j.kind==='note'&&m.until<t&&!m.done&&m!==j.marks.at(-1)){done=false;continue}
-    if(!ntProcessRing(g,b,j,m,dt))done=false;
-  }
-  if(j.kind==='wolf' && j.track?.id!==main.by && P.alive)done=false;
-  if(j.kind==='horse'&&j.off&&g.byId[j.off]?.alive&&dist(g.byId[j.off],j.aim)>56)done=false;
-  if(j.kind==='wing'){
-    const first=j.marks.find(m=>m.done);
-    if(first&&t-first.doneAt>4+1e-5){ntClose(g,b,false,'两翼合光超时，断桥坍塌');return}
-    done=done&&j.marks.length===2;
-  }
-  if(!done && !expired)return;
-  const texts={
-    stone:['石皮破裂 · 双翼坠地','未破石皮，双翼俯冲'],
-    wolf:['狼王撞进光网','脚印偏离，狼群扑向后排'],
-    witch:['双环合拢 · 镜面破碎','折射失败，走廊封锁'],
-    horse:['骑士落马 · 转火头颅','暗窗碎裂，远离断椅'],
-    note:['终曲截断','漏音失声，第二次将引发合唱'],
-    king:[j.echo?.name+'反噬伪王',j.echo?.name+'未破，王冠释放'],
-    scale:['颚鳞碎裂 · 准备躲息','颚鳞仍在，接好下一束'],
-    wing:['折断龙翼','两翼未合光，断桥坍塌'],
-    bell:['接光成功 · '+(n.lights+1)+'/4','漏接第'+j.number+'束晨光']
-  };
-  ntClose(g,b,done,texts[j.kind][done?0:1]);
 }
 function ntSplit(g,b,n) {
   n.split={1:[],2:[]};
@@ -8778,7 +8876,7 @@ function ntAdvance(g,b,n,to) {
   n.marks.length=n.zones.length=0;
   if(to===2){
     b.ntPose='fly';n.title='折翼';ntSplit(g,b,n);
-    ntNote(g,true,'桥断 · 五人一侧，配合折翼');
+    ntNote(g,true,'桥断 · 两队拉索，逆风折翼');
   }
   if(to===3){
     n.split=null;b.ntPose='rage';n.title='第十三响';
@@ -8796,8 +8894,8 @@ function ntAdvance(g,b,n,to) {
 function ntDragon(g,b,n,dt) {
   const t=g.t;
   if(b.hp<=ntFloor(n,b)){
-    if(n.stage===1 && n.shards>=2)ntAdvance(g,b,n,2);
-    else if(n.stage===2 && n.wing>=1)ntAdvance(g,b,n,3);
+    if(n.stage===1 && n.shards>=2 && !n.breath && !n.cast)ntAdvance(g,b,n,2);
+    else if(n.stage===2 && n.wing>=1 && !n.cast)ntAdvance(g,b,n,3);
     else if(n.stage===3 && t>=n.final-10){
       for(const a of Object.values(g.khPathState?.active||{}))if(a.until>t)a.until+=dt;
     }
@@ -8819,12 +8917,12 @@ function ntDragon(g,b,n,dt) {
     n.bite=t+12;
   }
   if(n.stage<3){
-    if(n.breath && t>=n.breath && !n.cast){
+    if(n.breath && t>=n.breath && !n.cast && !b.bc){
       n.breath=0;
       const j=ntJob(g,b,'breath',4);
       j.side=n.breathSide;j.walls=[];n.cycle--;
       b.ntPose='breath';
-      for(const s of [-1,1])j.walls.push(ntMark(g,'wall',{x:b.x+s*174,y:b.y-70},90,'避息',4));
+      for(const s of [-1,1])j.walls.push(ntMark(g,'wall',{x:b.x+s*174,y:b.y-70},s===n.cover?118:78,'避息',4));
       for(const u of g.party)if(u!==g.player&&u.alive)ntOrder(g,u,j.walls[u.x<b.x?0:1]);
       ntSay(g,'龙息将至 · 躲到断墙内',j.until);
     }
@@ -8832,6 +8930,7 @@ function ntDragon(g,b,n,dt) {
   }
   if(n.stage===3){
     if(n.cast && n.cast.until<=t+1e-6)ntTickCast(g,b,n,n.cast,dt);
+    if(g.state!=='play')return;
     if(t>=n.final-1e-6){
       if(n.lights!==4)return ntWipe(g,'四塔缺光 · 只接住 '+n.lights+' 束');
       if(b.hp>ntFloor(n,b))return ntWipe(g,'胸甲未破 · 黑龙还剩 '+Math.ceil(100*b.hp/b.hpMax)+'%');
@@ -8843,8 +8942,9 @@ function ntDragon(g,b,n,dt) {
       const j=ntJob(g,b,'bell',Math.min(5,n.final-t));
       const bot=n.count===1||n.count===3;
       j.number=n.count;
-      const title=bot?'队友引光 · 保持输出':n.count===5?'补接最后一束光':'轮到你引光 · 停稳';
-      ntRing(g,b,j,title,{label:'钟 '+Math.min(n.count,4),bot,personal:true,r:141});
+      const title=bot?'队友引光 · 保持输出':n.count===5?'补接最后一束光':'追上移动的晨光';
+      const m=ntRing(g,b,j,title,{label:'钟 '+Math.min(n.count,4),bot,personal:true,r:151,radius:52,need:.12});
+      if(m)j.baseX=m.x;
     }
   }else if(n.stage===4 && t>=n.final+15){
     ntWipe(g,'龙心未碎 · 龙心剩余 '+Math.ceil(b.hp*1000/b.hpMax)+'%');
@@ -8877,10 +8977,1162 @@ function ntTick(g,dt) {
   if(g.state!=='play')return;
   if(b.mob==='nt_dragon')ntDragon(g,b,n,dt);
   if(g.state!=='play')return;
-  if(!n.cast && n.stage<3 && t>=n.next && !b.bc)ntBegin(g,b);
+  if(!n.cast && n.stage<3 && !n.breath && t>=n.next && !b.bc)ntBegin(g,b);
   if(n.cast)ntTickCast(g,b,n,n.cast,dt);
 }
 
+/* 雾门长桥。石翼锁的是方向，狼王追的是旧足迹。
+   marks[0] 是给指针与接替者的路标，判定只读实际位置，和停留时长无关。 */
+function ntBridgeBegin(g,b,n) {
+  const stone=b.mob==='nt_gargoyle', late=b.hp<=b.hpMax*.5;
+  const j=ntJob(g,b,stone?'stone':'wolf',stone?6:late?8:6.8);
+  const p=g.player.alive?g.player:ntBuddy(g)||liveP(g)[0];
+  if(!p){ntDrop(g);return}
+  j.late=late;
+  j.marks.push({x:p.x,y:p.y,r:18,by:p.id});
+  if(p!==g.player)ntOrder(g,p,j.marks[0]);
+  if(stone)ntStoneSet(g,b,n,j,p);
+  else ntHuntSet(g,b,n,j,p);
+}
+function ntBridgeTick(g,b,n,j,dt) {
+  const m=j.marks[0];if(!m)return ntDrop(g);
+  let p=g.byId[m.by];
+  if(!p?.alive){
+    delete j.orders[m.by];
+    p=ntBuddy(g)||liveP(g)[0];if(!p)return;
+    m.by=p.id;ntOrder(g,p,m);
+    // 队友需自己赶路；不把阵亡点和替补位置连成一条可触发猎索的线。
+    if(j.kind==='wolf'){
+      j.last={x:p.x,y:p.y};
+      j.until+=1.5;n.until=j.until;
+    }else if(!j.locked){
+      j.lockAt+=1.5;j.until+=1.5;n.until=j.lockAt;
+    }
+  }
+  if(j.kind==='stone')ntStoneTick(g,b,n,j,p);
+  else ntHuntTick(g,b,n,j,p);
+}
+
+function ntStoneSet(g,b,n,j,p){
+  const q=g.byId[n.twin],s=n.cycle%2?1:-1;
+  if(!q?.alive)return ntClose(g,b,false,'石翼已离开');
+  b.ntPose='stone';q.ntPose='dive';q.act='raise';q.actT=0;
+  // 即便主坦把石躯拖到了封场边，也要给身后引线和侧闪留路。
+  const base=ntNear(b,b.x,b.y,209);
+  const a=datan2(p.y-base.y,p.x-base.x)+s*(1.12+.11*(n.cycle%3));
+  const x=dcos(a),y=dsin(a);
+  const origin=ntNear(b,base.x-218*x,base.y-218*y,43);
+  Object.assign(j,{base,origin,from:{x:q.x,y:q.y},old:{x:b.x,y:b.y},sx:-s*y,sy:s*x});
+  j.lockAt=g.t+Math.max(3.55,dist(base,p)/151+1.32)+(j.late?.45:0);
+  j.until=j.lockAt+2.25;
+  ntSay(g,j.late?'石躯会横移 · 跟线修正':'引石翼撞本体 · 让线穿过石躯',j.lockAt);
+}
+function ntStoneTick(g,b,n,j,p){
+  const t=g.t,age=t-j.t0,q=g.byId[n.twin],o=j.origin,m=j.marks[0];
+  if(!q?.alive)return ntClose(g,b,false,'石翼已离开');
+  if(!j.locked){
+    const slide=j.late?clamp((age-1.05)/.85,0,1)*77:0, k=clamp(age/.65,0,1);
+    b.x=lerp(j.old.x,j.base.x,k)+j.sx*slide;
+    b.y=lerp(j.old.y,j.base.y,k)+j.sy*slide;
+    q.x=lerp(j.from.x,o.x,k);q.y=lerp(j.from.y,o.y,k);
+    const d=dist(b,o)||1;
+    const goal=ntNear(b,b.x+125*(b.x-o.x)/d,b.y+125*(b.y-o.y)/d);
+    m.x=goal.x;m.y=goal.y;
+    const aim=datan2(p.y-o.y,p.x-o.x);
+    q.face=aim;
+    j.dx=dcos(aim);j.dy=dsin(aim);
+    const dx=b.x-o.x,dy=b.y-o.y;
+    j.along=dx*j.dx+dy*j.dy;
+    j.cross=dx*j.dy-dy*j.dx;
+    const f={cx:b.arena.x,cy:b.arena.y,r:b.arena.r};
+    // 瞄准玩家背后少许距离，刻意贴住石躯正面不能白拿一次破甲。
+    const reach=dist(p,o);
+    j.range=Math.min(548,reach+64,boxReach(f,o.x,o.y,aim,37));
+    j.radius=b.r+q.r*.82;
+    j.lined=j.along>0&&reach>=j.along+32&&j.along<=j.range&&Math.abs(j.cross)<=j.radius;
+    if(age>.7)n.goal=j.lined?'已对准 · 等锁线再闪':'绕到石躯背面 · 让线穿过它';
+    if(t+1e-6<j.lockAt)return;
+    j.locked=true;j.launch=t+1.16;j.reach=0;
+    ntSay(g,j.lined?'锁线！横移躲开碎石':'偏离石躯！快闪开',j.launch);
+    // 标出就近的一侧，另一侧同样安全。续走比折返回石躯更安全。
+    const left=ntNear(b,p.x-j.dy*122,p.y+j.dx*122,30);
+    const right=ntNear(b,p.x+j.dy*122,p.y-j.dx*122,30);
+    const space=a=>Math.abs((a.x-o.x)*j.dy-(a.y-o.y)*j.dx)+dist(a,b)*.15;
+    const side=space(left)>space(right)?left:right;
+    m.x=side.x;m.y=side.y;
+  }
+  if(t<j.launch)return;
+  // 石翼实际冲到碰撞面，石屑继续沿锁定方向射出。扫过的区间每拍只判一次。
+  const last=j.reach;
+  j.reach=Math.min(j.range,(t-j.launch)*620);
+  const stop=j.lined?j.along-Math.sqrt(Math.max(0,j.radius*j.radius-j.cross*j.cross)):j.range;
+  const travel=Math.min(j.reach,stop);
+  q.x=o.x+travel*j.dx;q.y=o.y+travel*j.dy;
+  q.moving=+(j.reach<stop);
+  if(j.lined&&j.reach>=stop&&!j.crack){
+    j.crack=t;
+    ev(g,{k:'boom',x:q.x,y:q.y,r:70});
+    q.ntPose='down';
+  }
+  const x=p.x-o.x,y=p.y-o.y,along=x*j.dx+y*j.dy;
+  if(!j.hit&&along>=last-20&&along<=j.reach+20&&Math.abs(x*j.dy-y*j.dx)<=47){
+    j.hit=true;
+    raidHit(g,b,p,.28);
+    if(p.alive)ydPush(g,q,p,98,.08,.38);
+    if(g.state!=='play')return;
+  }
+  if(j.reach<j.range&&t<j.until)return;
+  // 被碎石扫中仍能破甲，代价是击退、掉血和更短的输出时间。
+  ntClose(g,b,j.lined,j.lined?(j.hit?'石甲已破 · 下次横移躲碎石':'双翼相撞 · 石甲崩裂'):'石翼撞空 · 石躯回血');
+  if(j.lined&&j.hit)n.weak=t+3;
+}
+
+// 每轮择一条折线，从玩家处出发；半血后反折第三道索。端点也要在桥面内。
+const NT_SNARE_PCT=.8;
+function ntHuntSet(g,b,n,j,p){
+  b.ntPose='dive';
+  const count=j.late?3:2;
+  let best=-Infinity;
+  for(let h=0;h<24;h++)for(const s of [1,-1]){
+    let start={x:p.x,y:p.y},score=0;
+    const gates=[];
+    for(let i=0;i<count;i++){
+      const a=h*TAU/24+s*(i%2?1.43:0);
+      const dx=dcos(a),dy=dsin(a),len=i===0?138:174;
+      const m={x:start.x+dx*len,y:start.y+dy*len,dx,dy};
+      gates.push(m);
+      const d=dist(m,b.arena);
+      score-=Math.max(0,d-b.arena.r+105)*20+d*.12;
+      // 追猎首步不可让狼挡住玩家。
+      if(!i){
+        const along=(b.x-p.x)*dx+(b.y-p.y)*dy;
+        if(along>0&&along<185&&Math.abs((b.x-p.x)*dy-(b.y-p.y)*dx)<60)score-=650;
+        score+=Math.min(200,dist(b,m))*.4;
+      }
+      start=m;
+    }
+    const exit={x:start.x+start.dx*92,y:start.y+start.dy*92};
+    score-=Math.max(0,dist(exit,b.arena)-b.arena.r+40)*16;
+    // 中央起跑时也轮换折向，避免连续几轮同一线路。
+    score+=s*(n.cycle%2?1:-1)*18+28*dsin(h*TAU/24+n.cycle*2);
+    if(score>best){best=score;j.gates=gates;j.exit=exit}
+  }
+  j.i=0;j.sprung=0;j.bites=0;j.from={x:b.x,y:b.y};
+  j.last={x:p.x,y:p.y};j.trail=[];j.delay=1.38;
+  ntHuntGuide(g,j);
+}
+function ntHuntGuide(g,j){
+  const gate=j.gates[j.i],m=j.marks[0];
+  if(gate){
+    // 路标在索后，避免 AI 到索前就停下。
+    m.x=gate.x+gate.dx*25;m.y=gate.y+gate.dy*25;
+    ntSay(g,'穿过第 '+(j.i+1)+' 道金索 · 别回头',j.until);
+  }else{
+    m.x=j.exit.x;m.y=j.exit.y;
+    ntSay(g,'跑出猎索 · 等狼入网',j.until);
+  }
+}
+function ntHuntTick(g,b,n,j,p){
+  const t=g.t,s=j.last,m=j.gates[j.i];
+  const pos={x:p.x,y:p.y,t};
+  if(m){
+    const a=(s.x-m.x)*m.dx+(s.y-m.y)*m.dy;
+    const z=(p.x-m.x)*m.dx+(p.y-m.y)*m.dy;
+    // 必须穿过两根灯桩之间的有限线段。跑过头可回穿，瞬移越索无效。
+    if(a*z<=0&&a!==z&&dist(p,s)<85){
+      const f=a/(a-z);
+      const x=lerp(s.x,p.x,f)-m.x,y=lerp(s.y,p.y,f)-m.y;
+      if(Math.abs(x*m.dy-y*m.dx)<=63){
+        m.armed=t;pos.trigger=m;
+        j.i++;ntHuntGuide(g,j);
+        // 已经穿过第一道时，近战提前向终点包抄。替补引狼的人沿用自己的路标。
+        if(j.i===1){
+          const tail=j.gates[j.gates.length-1];
+          for(const u of g.party)if(u.alive&&u!==p&&u!==g.player&&CLS[u.cls]?.auto?.melee)
+            ntOrder(g,u,{x:tail.x,y:tail.y,r:46});
+        }
+      }
+    }
+    // 从灯桩外绕过时，向反面引导补穿同一条索，不能再把人指向同侧。
+    if(!m.armed){
+      const side=z>0?-25:25;
+      j.marks[0].x=m.x+m.dx*side;j.marks[0].y=m.y+m.dy*side;
+    }
+  }
+  j.last=pos;j.trail.push(pos);
+  // 延时重走每一拍足迹，触网和扑咬也使用狼王真身坐标。
+  const age=t-j.t0,trail=j.trail;
+  let dest=trail[0];
+  if(age<j.delay){
+    const k=age/j.delay;
+    dest={x:lerp(j.from.x,dest.x,k),y:lerp(j.from.y,dest.y,k)};
+  }else{
+    while(trail.length>1&&trail[1].t<=t-j.delay+1e-6)trail.shift();
+    dest=trail[0];
+  }
+  const d=dist(dest,b);
+  if(d>.1){
+    b.face=datan2(dest.y-b.y,dest.x-b.x);
+    b.walk+=d*.11;b.moving=1;
+  }
+  const spot=ntNear(b,dest.x,dest.y,b.r);
+  b.x=spot.x;b.y=spot.y;
+  if(dest.trigger&&!dest.trigger.sprung){
+    dest.trigger.sprung=t;j.sprung++;
+    ev(g,{k:'trap',x:b.x,y:b.y});
+    // 只在狼身踏过时反伤一次；按血量上限结算，不吃暴击、易伤及爆发倍率。
+    dealDmg(g,p,b,b.hpMax*NT_SNARE_PCT/100,{raw:1,nocrit:1,khEcho:1,ntMirror:1});
+    if(!b.alive||g.state!=='play')return;
+    n.goal='猎索反伤 '+NT_SNARE_PCT+'% · '+(j.i===j.gates.length?'跑开':'穿第 '+(j.i+1)+' 索');
+    if(j.sprung===j.gates.length){
+      // ntClose 将狼王固定于最后一条猎索，而非玩家的离场指针。
+      j.marks[0].x=b.x;j.marks[0].y=b.y;
+      return ntClose(g,b,true,'狼王倒地 · 猎索反伤 '+(NT_SNARE_PCT*j.sprung).toFixed(1)+'%');
+    }
+  }
+  if(age>=j.delay&&dist(p,b)<59&&t>=(j.nextBite||0)){
+    b.act='atk';b.actT=0;j.bites++;j.nextBite=t+1.7;
+    raidHit(g,b,p,.22);
+    if(g.state!=='play')return;
+    if(j.bites===2)return ntClose(g,b,false,'两次被扑 · 狼群赶到');
+    ntSay(g,'被扑！拉开距离再穿索',j.until);
+  }
+  if(t>=j.until-1e-6)return ntClose(g,b,false,'猎索未合 · 幼狼扑向后排');
+}
+
+// 预警线与猎索在演员脚下；箭头与序号在演员上层，窄屏也能向画外目标跑。
+function ntBridgeDraw(c,g,n,j,b){
+  if(!j?.marks[0])return;
+  const z=VIEW.z,t=g.t;
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(j.kind==='stone'){
+    if(j.dx==null){c.restore();return}
+    const [x,y]=W2S(j.origin.x,j.origin.y);
+    c.translate(x,y);c.scale(z,z*KY);c.rotate(Math.atan2(j.dy,j.dx));
+    const l=j.range,k=j.locked?'#ff9875':j.lined?'#8af7cd':'#ffcb79';
+    c.fillStyle=j.locked?'#fc422446':j.lined?'#4cdbc72c':'#ffc86d24';
+    c.fillRect(0,-47,l,94);
+    if(j.reach){c.fillStyle='#ffb55b57';c.fillRect(Math.max(0,j.reach-84),-44,Math.min(84,j.reach),88)}
+    c.beginPath();
+    for(const s of [-47,47]){c.moveTo(0,s);c.lineTo(l,s)}
+    c.strokeStyle='#2c1919de';c.lineWidth=6;c.stroke();
+    c.lineWidth=3;c.strokeStyle=k;c.stroke();
+    if(!j.locked)c.setLineDash([13,10]);
+    c.beginPath();c.moveTo(0,0);c.lineTo(l,0);
+    c.lineWidth=3;c.stroke();c.setLineDash([]);
+    if(!FX.low){
+      for(let h=(t*95)%72;h<l;h+=72){
+        c.beginPath();c.moveTo(h-14,-17);c.lineTo(h,0);c.lineTo(h-14,17);
+        c.lineWidth=5;c.strokeStyle='#352324bf';c.stroke();
+        c.lineWidth=3;c.strokeStyle=k;c.stroke();
+      }
+    }
+    if(j.crack){
+      const f=clamp((g.t-j.crack)*2.5,0,1);
+      for(let i=0;i<(FX.low?5:13);i++){
+        const h=j.along+f*(90+(i*57)%205),v=(i%2?1:-1)*f*((i*13)%44);
+        c.beginPath();c.moveTo(h,v);c.lineTo(h-22,v-3);c.lineTo(h-15,v+5);c.closePath();
+        c.fillStyle=i%2?'#fff3b7':'#c78d66';c.fill();
+      }
+    }
+  }else if(j.kind==='wolf'){
+    const trail=j.trail;
+    if(trail.length){
+      c.beginPath();
+      for(const pt of trail){const [x,y]=W2S(pt.x,pt.y);c.lineTo(x,y)}
+      c.strokeStyle='#361a24b8';c.lineWidth=5;c.stroke();
+      c.setLineDash([4,6]);c.strokeStyle='#ffa298';c.lineWidth=2;c.stroke();c.setLineDash([]);
+      if(!FX.low)for(let i=1;i<trail.length;i+=7){
+        const a=trail[i],u=trail[i-1];if(dist(a,u)<1)continue;
+        const [x,y]=W2S(a.x,a.y);
+        c.save();c.translate(x,y);c.rotate(Math.atan2((a.y-u.y)*KY,a.x-u.x));
+        c.translate(0,(i%2?1:-1)*5);c.fillStyle='#ffe1c5';
+        c.beginPath();c.arc(0,0,2.2,0,TAU);c.fill();
+        for(let h=-1;h<=1;h++){c.beginPath();c.arc(4-Math.abs(h),h*2.8,1.15,0,TAU);c.fill()}
+        c.restore();
+      }
+    }
+    for(const [i,d] of j.gates.entries()){
+      const [x,y]=W2S(d.x,d.y);
+      const on=i===j.i,col=d.sprung?'#afe49e':d.armed?'#83e2e3':on?'#ffd670':'#958ca5';
+      c.save();c.translate(x,y);c.scale(z,z*KY);c.rotate(Math.atan2(d.dy,d.dx));
+      c.beginPath();
+      for(const dx of [-5,5]){
+        c.moveTo(dx,-63);c.quadraticCurveTo(dx+(d.armed?12:0),0,dx,63);
+      }
+      c.strokeStyle='#171520';c.lineWidth=6;c.stroke();c.strokeStyle=col;c.lineWidth=3;c.stroke();
+      if(!d.sprung&&!FX.low){
+        c.beginPath();c.moveTo(-5,-60);
+        for(let h=0;h<=12;h++)c.lineTo((h%2?1:-1)*5,10*h-60);
+        c.lineWidth=1.7;c.stroke();
+      }
+      if(on){
+        c.beginPath();c.moveTo(-14,-14);c.lineTo(1,0);c.lineTo(-14,14);
+        c.lineWidth=8;c.strokeStyle='#261e25';c.stroke();c.lineWidth=5;c.strokeStyle='#fff0ac';c.stroke();
+      }
+      c.restore();
+      for(const s of [-63,63]){
+        const [X,Y]=W2S(d.x-d.dy*s,d.y+d.dx*s);
+        c.save();c.translate(X,Y);const scale=clamp(z,.56,1.05);c.scale(scale,scale);
+        c.fillStyle='#504861';c.strokeStyle='#171521';c.lineWidth=2;
+        c.beginPath();c.moveTo(-9,1);c.lineTo(-5,-7);c.lineTo(-5,-18);
+        c.lineTo(-9,-24);c.lineTo(0,-35);c.lineTo(9,-24);
+        c.lineTo(5,-18);c.lineTo(5,-7);c.lineTo(9,1);c.closePath();c.fill();c.stroke();
+        c.fillStyle=col;
+        c.beginPath();c.moveTo(-6,-24);c.lineTo(0,-31);c.lineTo(6,-24);c.lineTo(0,-16);c.closePath();c.fill();
+        c.fillRect(-6,-8,12,2);
+        c.restore();
+      }
+    }
+  }
+  c.restore();
+}
+function ntBridgeTop(c,g,n,j,b){
+  const m=j?.marks[0];if(!m)return;
+  const p=g.byId[m.by];if(!p?.alive)return;
+  const [x,y]=W2S(p.x,p.y),[tx,ty]=W2S(m.x,m.y);
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(j.kind==='wolf'){
+    for(const [i,d] of j.gates.entries()){
+      if(d.sprung)continue;
+      const [gx,gy]=W2S(d.x,d.y),on=i===j.i;
+      const col=d.armed?'#8ee3e9':on?'#ffe18b':'#c0bacc';
+      if(on){
+        // 透过狼身和队伍仍能看清当前猎索两端与需要穿越的线段。
+        const a=W2S(d.x+63*d.dy,d.y-63*d.dx),b=W2S(d.x-63*d.dy,d.y+63*d.dx);
+        c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
+        c.strokeStyle='#211a24bd';c.lineWidth=4;c.stroke();
+        c.strokeStyle=col;c.lineWidth=1.6;c.stroke();
+        c.beginPath();
+        for(const [xx,yy] of [a,b]){c.moveTo(xx+3,yy);c.arc(xx,yy,3,0,TAU)}
+        c.fillStyle=col;c.fill();
+      }
+      c.beginPath();c.arc(gx,gy-17,on?10:8,0,TAU);
+      c.fillStyle='#1c1625';c.fill();c.lineWidth=1.7;c.strokeStyle=col;c.stroke();
+      if(d.armed){
+        c.beginPath();c.moveTo(gx-4,gy-17);c.lineTo(gx-1,gy-14);c.lineTo(gx+4,gy-20);
+        c.lineWidth=2;c.stroke();
+      }else txt(c,String(i+1),gx,gy-13,'700 12px '+FONTN,col,'center',0);
+    }
+  }
+  const ready=j.kind==='stone'&&!j.locked&&j.lined;
+  const col=j.locked?'#ffab8b':ready?'#9bffc8':'#ffe595';
+  if(j.kind==='stone'&&j.dx!=null){
+    const [bx,by]=W2S(b.x,b.y);
+    const r=clamp(54*VIEW.z,21,51);
+    c.beginPath();
+    for(let i=0;i<4;i++){
+      const a=i*PI/2+.18;
+      c.moveTo(bx+r*Math.cos(a),by+r*KY*Math.sin(a));
+      c.ellipse(bx,by,r,r*KY,0,a,(i+1)*PI/2-.18);
+    }
+    // 画出缺口准星，锁定时与地面的红线同色。
+    c.strokeStyle='#19181e';c.lineWidth=4;c.stroke();c.strokeStyle=col;c.lineWidth=2;c.stroke();
+  }
+  if(!ready&&dist(p,m)>m.r){
+    const d=Math.hypot(tx-x,ty-y);
+    c.translate(x,y);c.rotate(Math.atan2(ty-y,tx-x));
+    c.translate(Math.min(d,32+2*Math.sin(g.t*8)),0);
+    for(let i=0;i<(d>80?2:1);i++){
+      c.beginPath();c.moveTo(-5,-7);c.lineTo(5,0);c.lineTo(-5,7);c.lineTo(-2,0);c.closePath();
+      c.fillStyle=col;c.fill();c.strokeStyle='#271c1a';c.lineWidth=1.6;c.stroke();
+      c.translate(10,0);
+    }
+  }
+  c.restore();
+}
+/* 蔷薇内庭。幻棺和转镜是投向玩家视野的幻术，不进入仇恨表。
+   只由战斗时钟推进。点选命中与绘制共用下方的投影原点，缩放、震屏都不改变机关。 */
+function ntManorBegin(g,b,n){
+  const p=g.player,late=b.hp<=b.hpMax*.50;
+  if(b.mob==='nt_count'){
+    // 第一轮两次换位，至少一次带动真棺。相邻双棺走不同弧线，中途绝不重叠。
+    const swaps=late?4:g.heroic||n.cycle?3:2;
+    const span=late?.76:swaps===3?.88:1.04;
+    const j=ntJob(g,b,'coffin',1.5+span*swaps+3.4);
+    j.coffins=[];j.cards=[-1,0,1].map((slot,id)=>({id,x:84*slot,y:0}));
+    j.heart=Math.floor(g.rnd()*3);
+    j.hide=g.t+1.5;j.ready=j.hide+span*swaps;
+    j.pairs=[];j.span=span;j.step=0;j.broken=-1;
+    const row=[0,1,2];
+    let which=g.rnd()<.5?0:1;
+    for(let i=0;i<swaps;i++){
+      const a=row[which],d=row[which+1];
+      j.pairs.push({a,d,left:which-1,arc:g.rnd()<.5?-1:1});
+      row[which]=d;row[which+1]=a;which=i===0?1-which:g.rnd()<.5?0:1;
+    }
+    b.ntPose='hide';
+    for(const s of [-1,1])ntSpawn(g,b,'nt_bat',ntNear(b,b.x+s*170,b.y-50),{hpK:.64});
+    ntSay(g,'看清红心 · 记住这具棺',j.until);
+    return;
+  }
+  // 直角镜阵。方向随机翻转，两次以上的镜阵可以预先调整还没照亮的镜子。
+  const count=late?3:g.heroic||n.cycle?2:1;
+  const sx=g.rnd()<.5?1:-1,sy=g.rnd()<.5?1:-1;
+  const j=ntJob(g,b,'witch',4.4+count*1.15);
+  const at=(x,y)=>({x:x*sx,y:y*sy});
+  j.sun=at(-101,-33);j.dx=sx;
+  j.eye=count===1?at(0,33):count===2?at(91,33):at(55,-33);
+  j.mirrors=[at(count===3?-34:0,-33)];
+  if(count>1)j.mirrors.push(at(count===3?-34:0,33));
+  if(count>2)j.mirrors.push(at(55,33));
+  for(const m of j.mirrors)m.slope=g.rnd()<.5?-1:1;
+  ntManorRay(j);
+  if(j.lit){
+    j.mirrors[Math.floor(g.rnd()*count)].slope*=-1;
+    ntManorRay(j);
+  }
+  // 复用失误后原有的封路惩罚。镜阵本身不要求站定。
+  j.marks.push(ntNear(b,p.x,p.y));
+  b.ntPose='cast';
+  ntSpawn(g,b,'nt_choir',ntNear(b,b.x+180*sx,b.y-25),{hpK:.78});
+  ntSay(g,'点斜镜转光 · 照亮紫眼',j.until);
+}
+// 沿当前方向找最近交点，镜面斜率 ±1 时交换两轴，再按斜率取符号。
+function ntManorRay(j){
+  let o=j.sun,dx=j.dx,dy=0;
+  const objects=[...j.mirrors,j.eye];
+  j.ray=[o];j.lit=false;
+  for(let i=0;i<=j.mirrors.length;i++){
+    let next=null,near=Infinity;
+    for(const m of objects){
+      const x=m.x-o.x,y=m.y-o.y,d=dx*x+dy*y;
+      if(dx*y===dy*x && d>0 && d<near){near=d;next=m}
+    }
+    if(!next){
+      j.ray.push({x:dx?dx*116:o.x,y:dy?dy*62:o.y});
+      return;
+    }
+    j.ray.push(next);
+    if(next===j.eye){j.lit=true;return}
+    o=next;[dx,dy]=[dy*o.slope,dx*o.slope];
+  }
+}
+function ntManorShuffle(g,j){
+  const elapsed=(g.t-j.hide)/j.span;
+  if(elapsed<0)return;
+  // 直接跳过完整的拍子，低帧率也不会改变最终顺序。
+  while(j.step<j.pairs.length && elapsed+1e-7>=j.step+1){
+    const {a,d,left}=j.pairs[j.step++];
+    j.cards[a].x=(left+1)*84;j.cards[d].x=left*84;
+    j.cards[a].y=j.cards[d].y=0;
+  }
+  if(j.step===j.pairs.length)return;
+  const {a,d,left,arc}=j.pairs[j.step],k=clamp(elapsed-j.step,0,1);
+  const f=(1-dcos(k*PI))*.5,h=arc*dsin(k*PI)*32;
+  j.cards[a].x=(left+f)*84;j.cards[d].x=(left+1-f)*84;
+  j.cards[a].y=h;j.cards[d].y=-h;
+}
+function ntManorTick(g,b,n,j,dt){
+  const t=g.t,p=g.player,coffin=j.kind==='coffin';
+  if(j.winAt){
+    if(t+1e-6>=j.winAt)ntClose(g,b,true,coffin?'红心击破 · 晚宴中断':'镜光反噬 · 乘隙输出');
+    return;
+  }
+  if(coffin){
+    ntManorShuffle(g,j);
+    if(t>=j.ready && !j.still){
+      j.still=true;ntSay(g,'棺已停 · 点出藏红心的棺',j.until);
+    }else if(t>=j.hide && t<j.ready)n.goal='看清换位 · 停下再点';
+  }
+  // 无法操作时才允许伙伴代替。能行动的玩家始终自己点选。
+  if(!p.alive || p.stun>0){
+    j.unable=(j.unable||0)+dt;
+    if(j.unable>=1.2 && (!coffin||j.still) && liveP(g).some(u=>u!==p&&!(u.stun>0))){
+      ntClose(g,b,true,coffin?'队友接应 · 红心击破':'队友接应 · 镜光反噬');return;
+    }
+  }else j.unable=0;
+  if(g.t+1e-6>=j.until || j.busted){
+    ntClose(g,b,false,coffin?'晚宴完成 · 伯爵汲血':'镜光失控 · 远离碎片');return;
+  }
+  if(!coffin && j.mirrors.length>1 && !j.burn){
+    if(t>=j.until-2){
+      j.burn=true;
+      ntSay(g,'暗光灼伤 · 还能转镜',j.until);
+      if(p.alive)raidHit(g,b,p,.12);
+    }else if(t>=j.until-3.6)n.goal='暗光将至 · 尽快照亮紫眼';
+  }
+}
+function ntManorCenter(){
+  return {x:(LW+SAFE.l-SAFE.r)*.5,y:Math.max(174,LH*.41)};
+}
+function ntManorTap(g,b,n,j,x,y,p){
+  if(!j||g.state!=='play'||n.cast!==j||!b.alive)return false;
+  const o=ntManorCenter(),pt=p?[p.x,p.y]:W2S(x,y);
+  x=pt[0]-o.x;y=pt[1]-o.y;
+  const coffin=j.kind==='coffin';
+  const hit=(coffin?j.cards:j.mirrors).find(m=>Math.hypot(x-m.x,y-m.y)<=32);
+  if(!hit)return false;
+  if(g.t>=j.until||j.winAt||j.busted||!g.player.alive||g.player.stun>0||g.t<j.wait)return true;
+  if(coffin){
+    if(!j.still||hit.id===j.broken)return true;
+    if(hit.id!==j.heart){
+      if(j.broken!==-1){j.busted=true;return true}
+      j.broken=hit.id;j.wait=g.t+.35;
+      j.until=Math.max(g.t+1.7,j.until);
+      ntSay(g,'假棺反噬 · 还能再选一次',j.until);
+      raidHit(g,b,g.player,.15);
+      return true;
+    }
+  }else{
+    hit.slope*=-1;hit.flash=g.t+.25;
+    j.wait=g.t+.1;
+    ntManorRay(j);
+    if(!j.lit)return true;
+  }
+  j.winAt=g.t+.34;
+  n.goal=coffin?'抓住了 · 破棺':'紫眼贯穿';
+  return true;
+}
+// 视野中的幻象保持固定尺寸，最小横屏下也保留直径 51 CSS 像素的点选区。
+function ntManorDraw(c,g,n,j,b){
+  const o=ntManorCenter(),t=g.t,ink='#180e1d',ivory='#fff2c5',gold='#ffc773';
+  function trace(x,y,X,Y,col,w){
+    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+  }
+  function poly(points,col,edge,w=1.5){
+    c.beginPath();c.moveTo(points[0],points[1]);
+    for(let k=2;k<points.length;k+=2)c.lineTo(points[k],points[k+1]);
+    c.closePath();c.fillStyle=col;c.fill();
+    if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke()}
+  }
+  function ring(x,y,r,col,edge,w=1.5){
+    c.beginPath();c.arc(x,y,r,0,TAU);
+    if(col){c.fillStyle=col;c.fill()}
+    if(edge){c.strokeStyle=edge;c.lineWidth=w;c.stroke()}
+  }
+  function flare(x,y,r,col){
+    c.save();c.translate(x,y);c.scale(r,r);
+    poly([0,-1,.18,-.2,.86,0,.18,.2,0,1,-.18,.2,-.86,0,-.18,-.2],col);
+    c.restore();
+  }
+  function heart(){
+    const k=1+.09*Math.cos(12*t);
+    c.save();c.scale(k,k);
+    ring(0,0,20,'#ff315f80','#ffd275',1);
+    c.beginPath();c.moveTo(0,11);c.bezierCurveTo(-28,-8,-6,-18,0,-8);
+    c.bezierCurveTo(6,-18,28,-8,0,11);c.fillStyle='#ff2548';c.fill();
+    c.strokeStyle='#fff5ba';c.lineWidth=2.3;c.stroke();flare(-7,-6,3,'#fff');
+    c.restore();
+  }
+  function coffin(m){
+    c.save();c.translate(m.x,m.y);
+    if(m.id===j.broken){
+      ring(0,0,19,'#260f1dd6','#872b48');
+      for(const s of [-1,1])trace(-8,-8*s,8,8*s,'#ff8298',3);
+      c.restore();return;
+    }
+    const marked=(t<j.hide||j.winAt)&&m.id===j.heart;
+    if(j.still||marked){
+      const r=29+Math.sin(t*7);
+      ring(0,0,r,'#421327bc',marked?ivory:gold,1.8);
+      for(const k of [-1,1])flare(k*r,0,5,ivory);
+    }else ring(0,0,29,'#140d19b5');
+    poly([-12,24,-19,-13,-10,-25,10,-25,19,-13,12,24],'#603449',ink,4);
+    poly([-10,22,-17,-13,-9,-23,9,-23,17,-13,10,22],'#531931','#dfa465',2);
+    poly([-7,18,-13,-12,-7,-19,7,-19,13,-12,7,18],'#300f24','#ab5466');
+    poly([-2,-15,2,-15,2,-7,9,-7,9,-3,2,-3,2,11,0,15,-2,11,-2,-3,-9,-3,-9,-7,-2,-7],gold);
+    ring(0,-5,3,'#c52c47',ivory,1);
+    if(marked){
+      heart();
+      if(!FX.low)for(let i=0;i<6;i++){
+        const q=(i/6+t*.85)%1;
+        flare((i%2?1:-1)*(20+Math.sin(7*q+i)*4),20-q*59,4,'#ff92a3');
+      }
+    }
+    c.restore();
+  }
+  function mirrors(){
+    const mcol=j.lit?'#9cffe1':'#90eaff';
+    const eye=j.eye,sun=j.sun;
+    for(let i=1;i<j.ray.length;i++){
+      const a=j.ray[i-1],d=j.ray[i],end=!j.lit&&i===j.ray.length-1;
+      trace(a.x,a.y,d.x,d.y,ink,8);
+      trace(a.x,a.y,d.x,d.y,end?'#ff8571':gold,4.5);
+      trace(a.x,a.y,d.x,d.y,ivory,1.8);
+      const k=(t*1.6)%1;
+      flare(lerp(a.x,d.x,k),lerp(a.y,d.y,k),6,'#fff');
+      if(end)for(const s of [-1,1])trace(d.x-4,d.y-4*s,d.x+4,d.y+4*s,'#ff746c',2.8);
+    }
+    ring(sun.x,sun.y,15,'#60394a',ivory,1.6);
+    flare(sun.x,sun.y,25,gold);ring(sun.x,sun.y,6,ivory,gold);
+    for(const m of j.mirrors){
+      const hit=j.ray.includes(m),k=m.slope;
+      c.save();c.translate(m.x,m.y);
+      ring(0,0,25,ink,hit?gold:'#bab1ed',1.8);
+      ring(0,0,20,hit?'#3e3859':'#24213e','#756a9d',1);
+      c.rotate(k*PI/4);
+      poly([-22,0,-14,-5,14,-5,22,0,14,5,-14,5],mcol,'#f1fdff',1.8);
+      trace(-14,2,14,2,'#5082aa',2);
+      if(t<m.flash)ring(0,0,29,null,ivory,2);
+      c.restore();
+    }
+    c.save();c.translate(eye.x,eye.y);
+    ring(0,0,23,'#2a1738eb','#d3b0ff',1.6);
+    c.beginPath();c.moveTo(-19,0);c.quadraticCurveTo(0,-23,19,0);
+    c.quadraticCurveTo(0,23,-19,0);c.fillStyle='#eedaff';c.fill();
+    ring(0,0,10,j.lit?'#8effd4':'#9f51df',ink);
+    poly([0,-9,4,0,0,9,-4,0],ink);
+    flare(-4,-5,4,'#fff');c.restore();
+  }
+  c.save();c.translate(o.x,o.y);c.lineCap='round';c.lineJoin='round';
+  if(j.kind==='coffin'){
+    trace(-112,0,112,0,'#3316259c',6);
+    trace(-112,0,112,0,'#d99e84',1.4);
+    for(const m of j.cards)coffin(m);
+  }else mirrors();
+  if(j.winAt){
+    const p=j.eye||j.cards[j.heart],[x,y]=W2S(b.x,b.y),k=clamp(1-(j.winAt-t)/.34,0,1);
+    const tx=lerp(p.x,x-o.x,k),ty=lerp(p.y,y-o.y-36,k);
+    trace(p.x,p.y,tx,ty,'#faad67a0',10);trace(p.x,p.y,tx,ty,ivory,3);
+    flare(tx,ty,20,'#fff');
+  }
+  c.restore();
+}
+/* 永夜 · 教堂。幽骑的判定跟随马头扫过的线段。闸链与彩窗固定在触控安全区，
+   避免拉远镜头、屏幕震动、boss走位让按钮突然滑出手指。 */
+const NT_CHIMES=['日','月','星'];
+const NT_GLASS=['#ffbf58','#7ce8ff','#dd9aff'];
+function ntChapelCue(i){
+  if(typeof AC==='undefined'||!AC||!SND_ON||AC.state!=='running')return;
+  if(i<0){sfx(i===-1?'clang':'warn',.55);return}
+  const f=[523.25,659.26,783.99][i],route=KHS.route;
+  try{
+    KHS.route=KHS.cue;
+    tone(f,f,.46,'sine',.23);
+    tone(f*2,f*2,.21,'sine',.058,.015);
+  }finally{KHS.route=route}
+}
+function ntChapelBegin(g,b,n){
+  const late=b.hp<=b.hpMax*.5;
+  if(b.mob==='nt_rider'){
+    const j=ntJob(g,b,'horse',11);
+    j.late=late;j.sweeps=0;j.hits=0;j.round=0;
+    // ntClose 在这处召出头颅，错过两闸则留下断椅。
+    j.marks.push({x:b.x,y:b.y});
+    b.ntPose='dive';
+    ntCavalry(g,b,j);
+    return;
+  }
+  b.ntPose='cast';
+  const j=ntJob(g,b,'note',late?9:7.8);
+  j.seq=[0,1,2];j.reverse=late;j.index=0;j.listen=-1;j.bad=0;
+  for(let i=2;i>0;i--){
+    const k=Math.floor(g.rnd()*(i+1));
+    [j.seq[i],j.seq[k]]=[j.seq[k],j.seq[i]];
+  }
+  // 残血加入回音。相邻音不同，逆奏与原旋律必然不同。
+  if(late)j.seq.push(j.seq[0]);
+  j.step=.71;j.first=g.t+.48;j.reply=j.first+j.seq.length*j.step+.18;
+  ntSay(g,late?'记四声，随后倒序点彩窗':'记三声，随后依次点彩窗',j.reply);
+}
+function ntCavalry(g,b,j){
+  const p=g.player.alive?g.player:ntBuddy(g)||b, a=b.arena;
+  const lane=(j.sweeps===0)!==j.late?'x':'y', cross=lane==='x'?'y':'x';
+  const wait=j.late?1.08:1.32, run=j.late?1.16:1.36;
+  const q=j.wave={lane,cross,track:p[cross],dir:(g.night.cycle+j.sweeps)%2?1:-1,
+    start:g.t,ride:g.t+wait,end:g.t+wait+run,hit:{},radius:j.late?67:56};
+  j.sweeps++;
+  q.from=a[lane]-q.dir*(a.r+55);
+  q.to=a[lane]+q.dir*(a.r+55);
+  q.pos=q.from;
+  j.orders={};
+  for(const u of g.party){
+    if(!u.alive||u===g.player||Math.abs(u[cross]-q.track)>q.radius+20)continue;
+    const safe=ntCavalryExit(b,u,q);
+    ntOrder(g,u,{...safe,r:16});
+  }
+  ntSay(g,(lane==='x'?'上下躲横骑':'左右躲纵骑')+' · '+j.sweeps+'/2',q.end);
+}
+// 优先走较近的一边。靠墙时改选另一侧，投影回场内后仍判实际距离。
+function ntCavalryExit(b,u,q){
+  const prefer=u[q.cross]>=q.track?1:-1;
+  let best;
+  for(const side of [prefer,-prefer]){
+    const v={x:u.x,y:u.y};
+    v[q.cross]=q.track+side*(q.radius+60);
+    const m=ntNear(b,v.x,v.y,38);
+    if(Math.abs(m[q.cross]-q.track)>=q.radius+28)return m;
+    best=m;
+  }
+  return best;
+}
+function ntGateStart(g,b,j){
+  j.round++;j.wave=null;j.orders={};
+  const a=b.arena,o={x:b.x,y:b.y};
+  // 真身从当前地点冲过铁索，失败后沿原路回马。两端都在封场内。
+  let end=j.gate?.origin;
+  if(!end){
+    const speed=g.night.cycle%2?1:-1;
+    const ux=(a.x-o.x)*.8+speed*130,uy=(a.y-o.y)*.8+85;
+    const d=len2(ux,uy)||1;
+    end=ntNear(b,o.x+ux*300/d,o.y+uy*300/d,65);
+    if(dist(o,end)<195)end=ntNear(b,o.x-speed*270,o.y-120,65);
+  }
+  const dur=j.late?2.3:2.72;
+  j.gate={origin:o,end,start:g.t,stop:g.t+dur,
+    x:(o.x+end.x)/2,y:(o.y+end.y)/2,progress:0,cut:false};
+  j.until=j.gate.stop;
+  b.face=datan2(end.y-o.y,end.x-o.x);
+  ntSay(g,j.round===1?'铁链亮金时点断绳':'回马补救 · 金色再断绳',j.until);
+}
+function ntGateOpen(j){return j.gate.progress>=.27&&j.gate.progress<=.73&&!j.gate.cut}
+function ntChapelTick(g,b,n,j,dt){
+  const t=g.t;
+  if(j.kind==='note'){
+    const i=Math.floor((t-j.first)/j.step);
+    if(i>=0&&i<j.seq.length&&i!==j.listen){
+      j.listen=i;ntChapelFlash(g,j,j.seq[i],.52);
+    }
+    if(t>=j.reply&&!j.answering){
+      j.answering=true;
+      ntSay(g,j.reverse?'从末音倒着点彩窗':'按刚才的顺序点彩窗',j.until);
+    }
+    if(j.result||t>=j.until-1e-6){
+      const yes=j.result===1;
+      ntClose(g,b,yes,yes?'回奏破咒 · 抓紧爆发':j.bad>=2?'两次错音 · 全团失声':'漏音失声 · 没有奏完');
+    }else if(!g.player.alive&&j.answering&&t>=(j.nextAid||j.reply+.8)&&ntBuddy(g)){
+      // 阵亡后由仍能行动的同伴继续，不替存活玩家答题。
+      ntChapelPress(g,j,ntNextChime(j));j.nextAid=t+.52;
+    }
+    return;
+  }
+  const q=j.wave;
+  if(q){
+    if(t<q.ride)return;
+    const prev=q.pos;
+    q.pos=lerp(q.from,q.to,clamp((t-q.ride)/(q.end-q.ride),0,1));
+    for(const u of g.party){
+      if(!u.alive||q.hit[u.id]||Math.abs(u[q.cross]-q.track)>q.radius||
+         u[q.lane]<Math.min(prev,q.pos)-24||u[q.lane]>Math.max(prev,q.pos)+24)continue;
+      q.hit[u.id]=1;
+      if(u===g.player){
+        j.hits++;
+        ntSay(g,'遭幽骑践踏 · 快离开红道',q.end);
+      }
+      raidHit(g,b,u,u===g.player?.23:.105);
+      if(g.state!=='play')return;
+    }
+    if(t>=q.end){
+      if(j.sweeps===1)ntCavalry(g,b,j);
+      else ntGateStart(g,b,j);
+    }
+    return;
+  }
+  const h=j.gate;
+  if(!g.player.alive&&ntBuddy(g)&&ntGateOpen(j)&&h.progress>=.6)h.caught=true;
+  if(h.caught){
+    const drop=ntNear(b,b.x,b.y+54,38);
+    Object.assign(j.marks[0],drop);
+    ntClose(g,b,true,'铁索绊马 · 转火头颅');
+    return;
+  }
+  const before=ntGateOpen(j);
+  h.progress=clamp((t-h.start)/(h.stop-h.start),0,1);
+  b.x=lerp(h.origin.x,h.end.x,h.progress);
+  b.y=lerp(h.origin.y,h.end.y,h.progress);
+  if(!before&&ntGateOpen(j))ntChapelCue(-2);
+  if(t>=h.stop-1e-6){
+    if(j.round===1){ntGateStart(g,b,j);return}
+    Object.assign(j.marks[0],{x:h.x,y:h.y});
+    ntClose(g,b,false,'错过两闸 · 避开断椅');
+  }
+}
+function ntChapelFlash(g,j,i,dur){
+  j.flash=i;j.flashEnd=g.t+dur;
+  ntChapelCue(i);
+}
+function ntNextChime(j){return j.seq[j.reverse?j.seq.length-1-j.index:j.index]}
+function ntChapelPress(g,j,i){
+  if(i!==ntNextChime(j)){
+    j.bad++;j.error=g.t+.62;
+    if(j.bad>=2){j.result=-1;return}
+    ntSay(g,'错一音 · 跟随亮窗补回',j.until);
+    ntChapelFlash(g,j,ntNextChime(j),.7);
+    return;
+  }
+  ntChapelFlash(g,j,i,.25);j.error=0;j.index++;
+  if(j.index===j.seq.length)j.result=1;
+  else g.night.goal=(j.reverse?'倒奏':'顺奏')+' · 已奏 '+j.index+'/'+j.seq.length;
+}
+function ntChapelPane(){
+  return {x:(LW+SAFE.l-SAFE.r)*.5-9,y:LH-133-Math.max(0,SAFE.b-21)};
+}
+function ntChapelTap(g,b,n,j,x,y,p){
+  if(!j||g.state!=='play'||n.cast!==j||!b.alive||!g.player.alive||g.player.stun>0)return false;
+  const h=ntChapelPane();
+  if(!p){const [sx,sy]=W2S(x,y);p={x:sx,y:sy}}
+  const dx=p.x-h.x,dy=p.y-h.y;
+  if(j.kind==='horse'){
+    if(!j.gate||Math.abs(dx)>59||Math.abs(dy)>30)return false;
+    if(j.gate.cut||j.gate.caught)return true;
+    if(ntGateOpen(j)){
+      j.gate.caught=true;
+      ntChapelCue(-1);
+    }else{
+      j.gate.cut=true;
+      ntSay(g,j.round===1?'断绳落空 · 等待回马':'断绳落空 · 开减伤',j.until);
+    }
+  }else if(j.kind==='note'){
+    const i=Math.round(dx/72)+1;
+    if(i<0||i>2||Math.abs(dx-72*(i-1))>33||Math.abs(dy)>36)return false;
+    if(!j.answering||j.result||g.t>=j.until||g.t-j.lastKey<.10)return true;
+    j.lastKey=g.t;
+    ntChapelPress(g,j,i);
+  }else return false;
+  if(g.khDuty)khRaidActive(g);
+  return true;
+}
+
+function ntChapelDraw(c,g,n,j,b){
+  if(!j||!b.alive)return;
+  c.save();
+  c.lineJoin=c.lineCap='round';c.textAlign='center';c.textBaseline='middle';
+  if(j.kind==='horse'){
+    if(j.wave)ntCavalryDraw(c,g,j.wave);
+    else if(j.gate)ntGateDraw(c,g,j);
+  }else if(j.kind==='note')ntChoirDraw(c,g,j);
+  c.restore();
+}
+function ntCavalryDraw(c,g,q){
+  const xAxis=q.lane==='x',z=VIEW.z,waiting=g.t<q.ride;
+  const pt=(along,side)=>xAxis?W2S(along,q.track+side):W2S(q.track+side,along);
+  const [x,y]=pt(q.from,0),[ex,ey]=pt(q.to,0);
+  const span=Math.hypot(ex-x,ey-y),w=q.radius*z*(xAxis?KY:1);
+  const frac=clamp((g.t-q.start)/(q.ride-q.start),0,1);
+  c.save();c.translate(x,y);c.rotate(Math.atan2(ey-y,ex-x));
+  // 交错箭头标明实际推进方向。双边高亮条由外向内收窄。
+  c.fillStyle='rgba(183,37,52,.31)';c.fillRect(0,-w,span,2*w);
+  for(const s of [-1,1]){
+    c.fillStyle='#ffab81';c.fillRect(0,s*w-1,span,2);
+    c.fillStyle='rgba(255,106,73,.30)';c.fillRect(0,s*w*(1-frac),span,s*w*frac);
+  }
+  c.strokeStyle='#ffd2aa';c.lineWidth=2;c.globalAlpha=.87;
+  for(let i=(g.t*58)%62;i<span-9;i+=62){
+    c.beginPath();c.moveTo(i,-7);c.lineTo(i+9,0);c.lineTo(i,7);c.stroke();
+  }
+  if(!waiting){
+    const at=span*(q.pos-q.from)/(q.to-q.from);
+    c.fillStyle='rgba(104,246,239,.3)';c.fillRect(at-68,-w,68,w*2);
+    c.fillStyle='#eaffea';c.fillRect(at-1.5,-w,3,w*2);
+  }
+  c.restore();
+  if(waiting)return;
+  for(const row of [-1,1]){
+    const [hx,hy]=pt(q.pos,q.radius*.52*row);
+    c.save();c.globalAlpha=.80;
+    ntDrawMonster(c,hx,hy,'nt_rider',{t:g.t+.23*row,s:.32*z,dir:xAxis?q.dir:row,mv:1});
+    c.restore();
+  }
+}
+function ntGateDraw(c,g,j){
+  const h=j.gate,ready=ntGateOpen(j),col=h.cut?'#ee876f':ready?'#ffda72':'#abe9f0';
+  const dx=h.end.x-h.origin.x,dy=h.end.y-h.origin.y,d=len2(dx,dy)||1;
+  const [x,y]=W2S(h.x,h.y),ax=-dy*99/d*VIEW.z,ay=dx*99/d*VIEW.z*KY;
+  const [ox,oy]=W2S(h.origin.x,h.origin.y),[tx,ty]=W2S(h.end.x,h.end.y);
+  c.save();c.strokeStyle='#9be5fb';c.lineWidth=2;
+  c.setLineDash([6,6]);c.beginPath();c.moveTo(ox,oy);c.lineTo(tx,ty);c.stroke();c.restore();
+  if(!h.cut){
+    c.beginPath();c.moveTo(x-ax,y-ay-12);c.quadraticCurveTo(x,y+8,x+ax,y+ay-12);
+    c.strokeStyle='#171a26';c.lineWidth=5;c.stroke();
+    c.save();c.setLineDash([4,3]);c.strokeStyle=col;c.lineWidth=3;c.stroke();c.restore();
+  }
+  for(const s of [-1,1]){
+    const px=x+s*ax,py=y+s*ay;
+    c.fillStyle='#202238';c.fillRect(px-5,py-20,10,21);
+    c.strokeStyle='#b88b50';c.lineWidth=1.6;c.strokeRect(px-5,py-20,10,21);
+    c.beginPath();c.moveTo(px,py-29);c.lineTo(px+6,py-19);c.lineTo(px,py-10);c.lineTo(px-6,py-19);
+    c.closePath();c.fillStyle=col;c.fill();c.stroke();
+  }
+  // 进度针与世界坐标使用同一插值，灰色阶段误切会失去本次机会。
+  const pane=ntChapelPane();
+  c.translate(pane.x,pane.y);
+  rr(c,-60,-29,120,58,10);c.fillStyle=ready?'#5a341c':'#161e30';c.fill();
+  c.strokeStyle=col;c.lineWidth=ready?2.5:1.3;c.stroke();
+  c.fillStyle='#475167';c.fillRect(-48,-17,96,6);
+  c.fillStyle='#ffcf58';c.fillRect(-48+96*.27,-17,96*.46,6);
+  const ix=-48+96*h.progress;
+  c.beginPath();c.moveTo(ix,-23);c.lineTo(ix+5,-15);c.lineTo(ix,-6);c.lineTo(ix-5,-15);c.closePath();
+  c.fillStyle='#fff8dd';c.fill();c.strokeStyle='#251224';c.lineWidth=1;c.stroke();
+  c.fillStyle=col;c.font='700 15px '+FONT;
+  c.fillText(h.cut?'断绳落空':ready?'点此断绳':h.progress>.73?'错过闸门':'等亮金',0,9);
+}
+function ntChoirDraw(c,g,j){
+  const pane=ntChapelPane();
+  c.translate(pane.x,pane.y);
+  const reply=j.answering,red=g.t<j.error;
+  // 灯带显示当前拍和成功回奏的音数。播放结束后不保留答案。
+  rr(c,-104,-60,208,99,10);c.fillStyle='rgba(16,16,35,.91)';c.fill();
+  c.lineWidth=1.5;c.strokeStyle=red?'#ff8474':'#b7955e';c.stroke();
+  c.font='700 12px '+FONT;c.fillStyle=red?'#ffaf93':'#ffe4ab';
+  c.fillText(red?'补音':(reply?'点奏':'聆听')+(j.reverse?' · 倒序':' · 顺序'),-50,-47);
+  for(let i=0;i<j.seq.length;i++){
+    const x=18+i*21,active=!reply&&i===j.listen;
+    c.beginPath();c.arc(x,-47,active?5.4:3.8,0,TAU);
+    c.fillStyle=reply?(i<j.index?'#81ebbf':'#534d67'):active?NT_GLASS[j.seq[i]]:'#726284';
+    c.fill();
+  }
+  for(let i=0;i<3;i++){
+    c.save();c.translate((i-1)*72,1);
+    const on=j.flash===i&&g.t<j.flashEnd,tint=NT_GLASS[i];
+    if(on)c.translate(0,-3);
+    c.beginPath();c.moveTo(-26,28);c.lineTo(-26,-8);
+    c.quadraticCurveTo(-26,-23,0,-33);c.quadraticCurveTo(26,-23,26,-8);
+    c.lineTo(26,28);c.closePath();
+    c.fillStyle=on?tint:'#292440';c.fill();
+    c.strokeStyle=on?'#fffbd7':reply?tint:'#827296';c.lineWidth=on?3:1.6;c.stroke();
+    c.save();c.clip();c.strokeStyle=on?'#543a67':tint;c.globalAlpha=.34;c.lineWidth=1.4;
+    c.beginPath();c.moveTo(-25,10);c.lineTo(0,-29);c.lineTo(25,10);
+    c.moveTo(-25,-24);c.lineTo(0,14);c.lineTo(25,-24);c.stroke();c.restore();
+    c.fillStyle=c.strokeStyle=on?'#1e1735':tint;c.lineWidth=1.8;
+    c.beginPath();
+    if(i===0){
+      c.arc(0,-8,6,0,TAU);c.fill();c.beginPath();
+      for(let k=0;k<8;k++){
+        const v=k*TAU/8,dx=Math.cos(v),dy=Math.sin(v);
+        c.moveTo(dx*9,-8+dy*9);c.lineTo(dx*12,-8+dy*12);
+      }
+      c.stroke();
+    }else if(i===1){
+      c.moveTo(5,-19);c.bezierCurveTo(-16,-19,-11,10,10,-4);
+      c.bezierCurveTo(1,-1,-5,-12,5,-19);c.fill();
+    }else{
+      for(let k=0;k<10;k++){
+        const v=k*PI/5-PI/2,r=k%2?5:12;
+        c.lineTo(Math.cos(v)*r,-8+Math.sin(v)*r);
+      }
+      c.closePath();c.fill();
+    }
+    c.font='700 15px '+FONT;c.fillText(NT_CHIMES[i],0,15);
+    c.restore();
+  }
+}
+/* 王座的棋局与断桥之战。触碰只改变本次施法，下一拍统一结算。 */
+function ntEncounterTap(g,p) {
+  const n=g.night,j=n?.cast,b=g.byId[n?.b],u=g.player;
+  if(!j||g.state!=='play'||!b?.alive||!b.combat||!u.alive||u.stun>0||g.t>=j.until)return false;
+  const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z, y=CAM.y+(p.y-LH/2-CAM.sy)/(KY*VIEW.z);
+  let used=false;
+  switch(j.kind){
+    case 'coffin':case 'witch':used=ntManorTap(g,b,n,j,x,y,p);break;
+    case 'horse':case 'note':used=ntChapelTap(g,b,n,j,x,y,p);break;
+    case 'king':used=ntEdictTap(g,j,p);break;
+    case 'scale':used=ntBallistaTap(g,j,p);break;
+  }
+  if(used&&g.khDuty)khRaidActive(g);
+  return !!used;
+}
+function ntEdict(g,b,n){
+  const late=b.hp*2<=b.hpMax,j=ntJob(g,b,'king',late?9:7.5);
+  b.ntPose='cast';
+  j.echo=n.memory||{name:'暗星',role:'dps',power:1};
+  n.memory=null;n.echoName=j.echo.name;
+  const team=liveP(g).slice().sort((a,b)=>a.hp/a.hpMax-b.hp/b.hpMax||a.id-b.id);
+  // 王、伤者、护卫、空位。王冠拷贝的招式只有通过换位才能打回去。
+  j.pieces=[b.id,team[0]?.id||0,team.at(-1)?.id===team[0]?.id?0:team.at(-1)?.id||0];
+  j.signs=['斩','泉','盾'];if(late){j.pieces.push(0);j.signs.push('渊')}
+  for(let i=j.signs.length-1;i>0;i--){
+    const k=Math.floor(g.rnd()*(i+1));
+    [j.signs[i],j.signs[k]]=[j.signs[k],j.signs[i]];
+  }
+  if(j.signs[0]==='斩')[j.signs[1],j.signs[0]]=[j.signs[0],j.signs[1]];
+  if(late&&j.signs[3]==='渊')[j.signs[1],j.signs[3]]=[j.signs[3],j.signs[1]];
+  j.picked=-1;j.swapT=-1;
+  ntSay(g,late?'点两枚换位 · 王进斩，渊留空':'点两枚换位 · 王进斩，伤者入泉',j.until);
+}
+function ntThroneCenter(){return (LW+SAFE.l-SAFE.r)*.5-8}
+function ntEdictRect(j,i){
+  return {x:ntThroneCenter()+(i-(j.signs.length-1)*.5)*65,y:LH*.47};
+}
+function ntEdictTap(g,j,p){
+  for(let i=0;i<j.signs.length;i++){
+    const q=ntEdictRect(j,i);
+    if(Math.abs(p.x-q.x)>32||Math.abs(p.y-q.y)>47)continue;
+    if(j.lock)return true;
+    if(j.picked<0){j.picked=i;return true}
+    const k=j.picked;
+    j.picked=-1;
+    if(k===i)return true;
+    [j.pieces[i],j.pieces[k]]=[j.pieces[k],j.pieces[i]];
+    j.swapped=[k,i];j.swapT=g.t;
+    const hit=j.pieces[j.signs.indexOf('斩')]===g.night.b;
+    const hole=j.signs.indexOf('渊');
+    const clear=hole<0||!j.pieces[hole];
+    if(hit&&clear){
+      j.lock=g.t+.55;
+      g.night.goal='王冠易主 · '+j.echo.name+'反噬';
+    }else g.night.goal=hit?'已对准伪王 · 让深渊留空':'把伪王换到斩令下';
+    return true;
+  }
+  return false;
+}
+function ntEdictTick(g,b,n,j){
+  if(g.t<(j.lock||j.until)&&g.t<j.until)return;
+  const victim=s=>g.byId[j.pieces[j.signs.indexOf(s)]];
+  const king=victim('斩'),voidU=victim('渊'),spring=victim('泉'),shield=victim('盾');
+  const yes=king===b&&!voidU;
+  if(spring?.alive&&spring.team===0)healU(g,null,spring,spring.hpMax*.38,1);
+  if(shield?.alive&&shield.team===0)addBuff(shield,'bell',5);
+  if(king?.alive&&king.team===0)raidHit(g,b,king,.31);
+  if(voidU?.alive&&voidU.team===0)raidHit(g,b,voidU,.32);
+  if(g.state==='play')ntClose(g,b,yes,yes?j.echo.name+'反噬伪王':king===b?'深渊吞没了人质':'斩令落错，王冠释放');
+}
+// 破鳞弩有两发。弩星往返扫过准线，命中后留下同侧的宽掩体。
+function ntBallista(g,b,n){
+  const j=ntJob(g,b,'scale',6);
+  j.side=n.shards%2===0?-1:1;
+  j.aim=j.side*.42;j.width=g.heroic?.235:.29;
+  j.shots=2;j.reload=0;
+  j.pin=ntMark(g,'scaleAim',{x:b.x+j.side*72,y:b.y+5},18,'',6);
+  n.breath=g.t+6.2;n.breathSide=j.side;n.cover=0;
+  ntSay(g,(j.side<0?'左颚':'右颚')+' · 准星进金槽时点发弩',j.until);
+}
+function ntAim(g,j){
+  const k=((g.t-j.t0)/1.89)%2;
+  return (k<1?2*k-1:3-2*k)*-j.side;
+}
+function ntBallistaTap(g,j,p){
+  if(Math.abs(p.x-ntThroneCenter())>107||Math.abs(p.y-(LH*.5+43))>32)return false;
+  if(j.hit||g.t<j.reload||!j.shots)return true;
+  j.shots--;j.fire=g.t;j.reload=g.t+.6;
+  j.hit=Math.abs(ntAim(g,j)-j.aim)<=j.width;
+  g.night.goal=j.hit?'命中 · 鳞片落地成墙':j.shots?'偏了 · 等准星回扫再发弩':'弩箭耗尽 · 准备躲息';
+  return true;
+}
+function ntBallistaTick(g,b,n,j){
+  if(!g.player.alive && g.t-j.t0>3 && !j.fire){j.hit=true;j.fire=g.t}
+  if(j.fire && g.t>=j.fire+.32 && (j.hit||!j.shots)||g.t>=j.until){
+    n.cover=j.hit?j.side:0;
+    ntClose(g,b,!!j.hit,j.hit?'颚鳞击碎 · 借墙避息':'射失 · 赶往断墙避息');
+  }
+}
+// 断桥裂开，两队各拉一根绞索。玩家侧要对抗横风，队友会拉紧另一端。
+function ntWinch(g,b,n,side){
+  const j=ntJob(g,b,'wing',7.5),p=g.player;
+  const k=n.split[1].includes(p.id)?1:2;
+  for(const z of [k,3-k]){
+    const carrier=(z===k&&p.alive)?p:ntBuddy(g,null,z)||g.party.find(u=>u.alive&&n.split[z].includes(u.id));
+    if(!carrier)continue;
+    const sign=z===1?-1:1;
+    const m=ntMark(g,'light',{x:b.x+sign*135,y:b.y+side*117},60,sign<0?'左索':'右索',7.5,carrier);
+    m.side=z;m.line=ntLine(g,carrier,m);m.sign=sign;j.marks.push(m);
+    if(carrier!==p)ntOrder(g,carrier,m);
+  }
+  j.pull=0;j.wind=0;j.dir=side;
+  ntSay(g,'拉住本侧绞索 · 逆风推摇杆',j.until);
+}
+function ntWinchTick(g,b,n,j,dt){
+  const d=g.t-j.t0;
+  j.wind=d<1.15?0:j.dir*(d<3.45?1:-1)*(g.heroic?82:64);
+  let taut=j.marks.length===2;
+  for(const m of j.marks){
+    let u=g.byId[m.by];
+    if(!u?.alive){
+      delete j.orders[m.by];
+      u=g.party.find(q=>q.alive&&n.split[m.side].includes(q.id));
+      if(!u){taut=false;continue}
+      m.by=u.id;ntOrder(g,u,m);
+    }
+    if(u===g.player && j.wind){
+      const q=ntNear(b,u.x,u.y+j.wind*dt,24);u.y=q.y;
+    }
+    m.line.x=u.x;m.line.y=u.y;
+    m.line.solid=dist(u,m)<=m.r;
+    if(!m.line.solid)taut=false;
+  }
+  j.pull=clamp(j.pull+(taut?dt:-dt*.38),0,1.55);
+  for(const m of j.marks)m.hold=j.pull/1.55;
+  if(d>=1.15){
+    const mine=j.marks[0];
+    const steer=mine?.by===g.player.id&&!mine.line.solid?'跟箭头回到金索':j.wind>0?'风往下，向上顶':'风往上，向下顶';
+    n.goal=steer+' · 绳力 '+Math.round(j.pull/1.55*100)+'%';
+  }
+  if(j.pull>=1.55||g.t>=j.until)ntClose(g,b,j.pull>=1.55,j.pull>=1.55?'双索绷紧 · 龙翼折断':'绳力不足，断桥坍塌');
+}
+/* 棋盘和弩机按逻辑屏幕绘制。每一枚棋子与点击共用 ntEdictRect。 */
+function ntEdictDraw(c,g,j){
+  const n=g.night,mid=ntThroneCenter(),y=ntEdictRect(j,0).y,w=j.signs.length*65+12;
+  const inks={'斩':'#fe886f','泉':'#70e6bc','盾':'#96d5ff','渊':'#cf9cff'};
+  c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';
+  rr(c,mid-w*.5,y-68,w,118,10);c.fillStyle='#130f1af2';c.fill();
+  c.lineWidth=1.5;c.strokeStyle='#b69054';c.stroke();
+  c.font='bold 12px '+FONT;c.fillStyle='#ffe3a2';
+  c.fillText('窃星棋局  ·  '+j.echo.name,mid,y-55,w-16);
+  for(let i=0;i<j.signs.length;i++){
+    const {x}=ntEdictRect(j,i),s=j.signs[i],col=inks[s],id=j.pieces[i],u=g.byId[id];
+    const good=s==='斩'?id===n.b:s==='渊'?!id:false;
+    const active=j.picked===i;
+    c.save();c.translate(x,y);
+    rr(c,-29,-42,58,85,5);c.fillStyle=active?'#634523':good?'#1b4840':'#2b2331';c.fill();
+    c.lineWidth=active?2.5:1;c.strokeStyle=active?'#fff5b6':good?'#a5f7d9':'#685462';c.stroke();
+    c.fillStyle=col;c.font='bold 18px '+FONT;c.fillText(s,0,-28);
+    c.fillStyle=col+'77';c.fillRect(-20,-16,40,1);
+    c.save();
+    if(j.swapped?.includes(i)&&g.t<j.swapT+.2){
+      const other=j.swapped[0]===i?j.swapped[1]:j.swapped[0],q=clamp((g.t-j.swapT)*5,0,1);
+      c.translate((other-i)*65*(1-q),Math.sign(other-i)*Math.sin(PI*q)*11);
+    }
+    if(active)c.translate(0,-3);
+    c.strokeStyle=id===n.b?'#ffd688':u?'#c3ebf6':'#ada2b6';
+    c.fillStyle=id===n.b?'#763329':u?'#214359':'#161222';c.lineWidth=1.5;
+    c.beginPath();c.arc(0,4,15,0,TAU);c.fill();c.stroke();
+    if(id===n.b){
+      c.fillStyle='#ffda88';c.beginPath();c.moveTo(-11,-3);c.lineTo(-5,2);c.lineTo(0,-6);c.lineTo(5,2);c.lineTo(11,-3);c.lineTo(8,10);c.lineTo(-8,10);c.closePath();c.fill();
+      c.fillStyle='#bb2c35';c.fillRect(-2,4,4,4);
+    }else{
+      c.font='bold 13px '+FONT;c.fillStyle='#ebf8ff';
+      c.fillText(!u?'空':roleOf(u)==='tank'?'坦':roleOf(u)==='heal'?'疗':'攻',0,5);
+    }
+    c.fillStyle=c.strokeStyle;c.font='bold 11px '+FONT;
+    c.fillText(id===n.b?'伪王':u?(u===g.player?'自己':u.name):'空位',0,28,51);
+    if(u&&id!==n.b){c.fillStyle='#544559';c.fillRect(-21,36,42,3);c.fillStyle='#83e0ae';c.fillRect(-21,36,42*clamp(u.hp/u.hpMax,0,1),3)}
+    c.restore();c.restore();
+  }
+}
+function ntBallistaDraw(c,g,j){
+  const [ax,ay]=W2S(j.pin.x,j.pin.y),dy=ay-51*VIEW.z;
+  const cx=ntThroneCenter(),cy=LH/2+43,v=ntAim(g,j),ready=Math.abs(v-j.aim)<=j.width&&g.t>=j.reload;
+  const glow=ready||j.hit?'#9affcf':'#ffdb80';
+  c.lineJoin='round';c.lineCap='round';
+  c.beginPath();c.arc(ax,dy,14,0,TAU);c.moveTo(ax,dy-21);c.lineTo(ax,dy+21);c.moveTo(ax-21,dy);c.lineTo(ax+21,dy);
+  c.strokeStyle='#140f18';c.lineWidth=4;c.stroke();c.strokeStyle=glow;c.lineWidth=2;c.stroke();
+  if(j.fire&&g.t-j.fire<.32){
+    const k=(g.t-j.fire)/.32,tx=j.hit?ax:ax+j.side*72;
+    c.beginPath();c.moveTo(lerp(cx,tx,Math.max(0,k-.24)),lerp(cy,dy,Math.max(0,k-.24)));
+    c.lineTo(lerp(cx,tx,k),lerp(cy,dy,k));c.strokeStyle='#fff1ae';c.lineWidth=4;c.stroke();
+  }
+  c.translate(cx,cy);
+  rr(c,-107,-29,214,58,9);c.fillStyle='#161220ef';c.fill();c.lineWidth=1.5;c.strokeStyle=glow;c.stroke();
+  c.fillStyle='#4a3940';c.fillRect(-94,-16,188,9);
+  c.fillStyle=ready?'#59db9a':'#e1a743';c.fillRect(94*(j.aim-j.width),-16,188*j.width,9);
+  c.fillStyle='#fffdeb';c.fillRect(94*v-1.6,-21,3.2,19);
+  c.font='bold 13px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillStyle=glow;
+  c.fillText(j.hit?'破鳞！':g.t<j.reload?'重新上弦':(ready?'命中区 · 发弩':'点此发弩')+'   '+j.shots+' / 2',0,12);
+}
+function ntGaleDraw(c,g,n,j,b){
+  c.save();const [x,y]=W2S(b.x,b.y),z=VIEW.z;
+  if(j.kind==='wing'){
+    for(const m of j.marks){
+      const [tx,ty]=W2S(m.x,m.y);
+      c.beginPath();c.moveTo(x+m.sign*78*z,y-105*z);c.lineTo(tx,ty);
+      c.lineWidth=4;c.strokeStyle='#131727';c.stroke();c.lineWidth=2;c.strokeStyle=m.line.solid?'#ffde83':'#c9e3f5';c.stroke();
+    }
+    if(j.wind){
+      const s=Math.sign(j.wind);
+      for(let i=0;i<(FX.low?8:18);i++){
+        const xx=x+((i*71)%337-169)*z*2, yy=y+((i*97+g.t*j.wind*2+1e5)%300-150);
+        c.strokeStyle='#b7eaff9c';c.lineWidth=1.5;
+        c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+s*23);c.lineTo(xx-4,yy+s*17);c.stroke();
+      }
+    }
+  }else{
+    const fill=clamp((g.t-j.t0)/4,0,1);
+    c.beginPath();c.ellipse(x,y,510*z,510*z*KY,0,0,TAU);
+    for(const m of j.walls){const [wx,wy]=W2S(m.x,m.y);c.moveTo(wx+m.r*z,wy);c.ellipse(wx,wy,m.r*z,m.r*z*KY,0,0,TAU)}
+    c.globalAlpha=.08+fill*.26;c.fillStyle='#ff641c';c.fill('evenodd');
+  }
+  c.restore();
+}
 /* ================= 战场「裂星原」：阵营对阵营，8 对 8，抢三个据点 =================
    内核那一半（确定性的，node 里能直接跑）+ 文件末尾角色那一层（谁上场、战绩、荣誉）。画面和页面在 66_bg.js。
    做法跟竞技场一样是「换边」：轮到哪一边，就把这一边的八个人临时当成队伍 0 的英雄、对面八个当成队伍 1 的怪，
@@ -9867,7 +11119,8 @@ function charStats(ch) {
   khApplyStats(ch,o,arm/100,rating,armor);
   o.sk = Array(SK_SLOTS + 1).fill('');
   for (let i = 0; i < SK_SLOTS; i++) { const id = ch.bar[i]; if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id }
-  if (C.buff && SK[C.buff].lv <= ch.lv) o.sk[SK_SLOTS] = C.buff;      // 固定增益，不占主动技能格
+  const burst=khBurstId(ch);
+  if (burst && SK[burst].lv <= ch.lv) o.sk[SK_SLOTS] = burst;      // 固定爆发。团队增益自动续期。
   return o;
 }
 /* —— 经验 —— */
@@ -27119,6 +28372,85 @@ const ICO = (() => {
 
   /* ================= 技能：圆牌 ================= */
   const SKP = {
+    /* 流派爆发。每张取招式自身的标记，保留弧顶键下半部给技能名。 */
+    w_fort: [['#33588b','#0f233c'],()=>{
+      for(const d of [-1,1])shield(d*6,-.5,.78,d*.25,STEEL,STEEL_D,GOLD);
+      shield(0,-1,1.06,0,ICE,ICE_D);star4(0,-2,5);
+    }],
+    w_break: [['#8e371b','#370e08'],()=>{
+      for(const d of [-1,1])shield(d*5,1,.72,d*.38,STEEL,STEEL_D);
+      bolt(0,-1,0,1.23,GOLD);star4(-3,-2,2.5);
+    }],
+    w_riot: [['#8a171a','#31090a'],()=>{
+      burst(0,-1,11,6,9,'#ff872f',1);
+      heart(0,-1,1.47,RED,'#ffc68c');L('M-8 -1H-3L-1 -4L1 2L3 -1H8','#fff5b4',1.4);
+    }],
+    pl_keep: [['#906731','#432511'],()=>{
+      S('M-8 6V-6H-5V-3H-2V-8H2V-3H5V-6H8V6Z',GOLD);
+      F('M0 -7H1V-2H7V5H0Z',GOLD_D);
+      S('M-2 6V2Q0 -2 2 2V6Z','#45311d',1);star4(0,-4,3.3);
+    }],
+    pl_beacon: [['#7e6727','#332109'],()=>{
+      arc(0,-1,8,0,TAU,'#ffdc6b',1.1);
+      for(const d of [-1,1]){fig(d*4,1,.91,d<0?'#ffdc67':'#fff7cb');star4(d*3,-4,2)}
+      star4(0,-1,5);
+    }],
+    pl_verdict: [['#9e471c','#481506'],()=>{
+      T(0,-6,PI,.95,()=>sword(14,2.2,{c:'#fffcd8',d:GOLD,g:GOLD_D}));
+      L('M-8 -1L-4 3M-5 -2L-4 3L-9 3M8 -1L4 3M5 -2L4 3L9 3','#ffdd7c',1.7);
+      star4(0,-3,3);
+    }],
+    p_tide: [['#206f64','#083333'],()=>{
+      for(const d of [-1,1])leaf(d*6,1,d*.7,.78,'#c0fa9f',GRN);
+      drop(0,-2,1.21,'#5ccebe','#dafff4');LL('M-3 -1H3M0 -4V2','#ffffdc',1.6);
+    }],
+    p_sanctuary: [['#275883','#0e203f'],()=>{
+      E(0,4,9,3.4,'#4b91b5',1);
+      S('M-9 4Q-8 -8 0 -9Q8 -8 9 4Q0 8 -9 4Z','#84daeb',1.1);
+      F('M0 -8Q7 -7 8 3L0 5Z','#438fc6');star4(0,-2,6);star4(6,-5,2);
+    }],
+    p_eclipse: [['#56288e','#170834'],()=>{
+      E(0,-1,8.6,8.6,'#f3c0fa',1);
+      E(3,-3,7,7,'#2d0c4f',0);skull(2,-1,.8);star4(-6,-5,2.5);
+    }],
+    m_ignite: [['#b3340c','#400b03'],()=>{
+      for(const d of [-1,1])T(d*6,1,d*.28,.74,()=>flame(0,0,1,'#f04b1c','#ffbd51'));
+      flame(0,1,1.24,'#ff7322','#ffce43','#fffad0');star4(0,-1,3.3);
+    }],
+    m_winter: [['#215896','#0b193c'],()=>{
+      for(let i=0;i<6;i++)T(0,-1,i*PI/3,1,()=>L('M0 -9V0M-2.5 -7L0 -4.5L2.5 -7',ICE,1.6));
+      burst(0,-1,4,2,6,'#f0ffff',.85);
+    }],
+    m_overload: [['#633897','#230935'],()=>{
+      cloud(0,-4,1.05,PUR,PUR_D);bolt(-4,1,.1,.68,ICE);
+      bolt(5,1,.1,.68,ICE);bolt(0,-1,0,1.16,'#fff9bd');star4(3,-4,2);
+    }],
+    h_focus: [['#9e5024','#41170b'],()=>{
+      burst(0,-1,10,7,12,GOLD,1);E(0,-1,5.8,5.8,'#fff3ba',1);
+      T(-7,5,.82,1,()=>arrow(17,STEEL));star4(7,-7,2.6);
+    }],
+    h_pack: [['#396a37','#162511'],()=>{
+      S('M-9 -9L-3 -6H3L9 -9L7 -2L9 2L5 1L0 7L-5 1L-9 2L-7 -2Z','#caefa7');
+      F('M0 -5H3L8 -8L6 -2L7 1L5 0L0 6Z','#74a458');
+      LL('M-5 -3L-2 -1M5 -3L2 -1','#ffda42',1.5);F('M-2 2H2L0 4Z',K);
+    }],
+    h_gale: [['#137060','#062c28'],()=>{
+      L('M-10 -3Q1 -2 2 -6C3 -10 -3 -10 -2 -6M-8 4Q1 3 2 6','#a9ffec',1.4);
+      T(-9,1,1.48,1,()=>arrow(17,'#ffdd78'));star4(8,-2,2.5);
+    }],
+    r_ambush: [['#762446','#280924'],()=>{
+      E(-2,-1,7.6,7.6,'#f5ada9',1);
+      E(1,-3,6.3,6.3,'#430c32',0);
+      T(5,4,-.38,1.1,()=>dagger(12));drop(-3,-.5,.42,RED);
+    }],
+    r_venom: [['#386634','#0a2a18'],()=>{
+      drop(0,-1,1.65,'#82d936','#c6ff95');skull(0,.5,.88);
+      E(7,-5,1.6,1.6,'#c2f885',1);E(-7,-4,1,1,'#e0ffaa',0);
+    }],
+    r_phases: [['#683990','#1b1039'],()=>{
+      for(const d of [-1,1,0])T(d*3,4,d*.49,.96,()=>dagger(14,{c:d?PUR:'#fffadb',d:d?PUR_D:'#cbbaf1'}));
+      star4(0,-4,3);
+    }],
     /* —— 兵刃 —— */
     slash: [['#8e3226', '#3d1410'], () => { c.beginPath(); c.arc(-1.5, 3, 11, -2.15, .05); c.arc(-3.5, 5.5, 9, -.15, -1.9, true); c.closePath(); c.fillStyle = tone('#fff1d2'); c.fill(); T(-5.2, 6.4, .72, 1, () => sword(14.5, 2.1)) }],
     rend: [['#7a1f1c', '#310b0c'], () => { for (const [x, k] of [[-5, .8], [-.6, 1], [3.8, .8]]) T(x, -1, .42, k, () => S('M0 -9C1.6 -3 1.6 3 0 9C-1.6 3 -1.6 -3 0 -9Z', '#ff5a3c', 1)); T(4.4, 7.4, .9, .86, () => dagger(9)) }],
@@ -28585,6 +29917,7 @@ const SK_ART = {
   h_conc: 'conc', h_horn: 'horn', h_pierce: 'pierce', h_bite: 'bite', h_bomb: 'bomb', r_cut: 'rend', r_kick: 'kick', r_step: 'shadow', r_oil: 'oil', r_stab: 'stab', r_cloud: 'cloud', r_flurry: 'flurry',
 };
 SK_ART.w_army = 'army';      /* 破军原来跟震地共用一张画，输出战士两个都带在栏上分不清（庚第二轮） */
+for(const id in SK)if(SK[id].burst && ICO.has(id))SK_ART[id]=id;
 for (const id in SK_ART) if (SK[id]) SK[id].ic = SK_ART[id];
 /* 灰着画的颜色（没学会、冷却中）：调用的地方传这几种灰色进来时，整张图去色 */
 const ICON_DIM = { '#6a645a': 1, '#b8b0a0': 1, '#8a8272': 1 }, ICON_SPR = new Map();
@@ -30183,14 +31516,14 @@ function raidCtx() {
 /* 永夜王庭。地面和首领场地用世界坐标，立面由已有深度队列排序。
    每个区域只保留一张石板和一张圆形地花，黑龙另有一张破损桥面。镜头移动或缩放都不分配整屏离屏图。 */
 Object.assign(KH_DUTIES,{
-  nt_gargoyle:['进金环停稳，避开俯冲','引光者的血量和护盾要合计七成','进金环停稳，照破石皮后爆发'],
-  nt_wolf:['跑到两灯之间停步，别让狼追进人群','在两灯之间停稳，小心幼狼','停在两灯之间，狼倒地后爆发'],
-  nt_count:['点逆风飞花的石棺，再接住血蝠','点逆风飞花的石棺，准备团疗','点逆风飞花的石棺，打断晚宴'],
-  nt_witch:['进金环停稳，让光穿过倒影','给引光者补足七成血盾，躲碎镜','沿虚线进金环，用倒影引光'],
-  nt_rider:['站稳彩窗，引骑士落马','给引光者补足七成血盾，躲断椅','点亮彩窗，落马后攻击头颅'],
-  nt_siren:['守第三窗，第三音响时停稳','先抬团血，第三音响时守住第三窗','等前两音结束，守住第三窗'],
-  nt_king:['带王冠进金环，别让伪王得盾','带王冠进金环，阻止伪王回血','王冠窃取强化后，进金环反击'],
-  nt_dragon:['引光破鳞，躲进断墙，分桥后守好半边','进断墙躲龙息，护住引光者','破鳞躲龙息，两翼合击，留爆发打龙心']
+  nt_gargoyle:['让线穿石躯，锁线后横移','引石翼相撞，及时补被击退者','锁线后侧闪，石甲破裂再爆发'],
+  nt_wolf:['穿索后继续跑开，别冲锋回头','引狼过索，防幼狼袭击后排','依次过金索，别影步回头'],
+  nt_count:['记住红心，停棺点选，接住血蝠','追着红心换位，准备补错选者','跟住红心，停棺点真身'],
+  nt_witch:['转镜照紫眼，绕开碎镜','点斜镜转光，及时治疗灼伤','转动斜镜，让光落在紫眼'],
+  nt_rider:['躲冲锋，回马亮金也能断绳','躲幽骑，亮金断绳，救被撞者','躲幽骑，亮金断绳，转火头颅'],
+  nt_siren:['先记日月星，半血后倒奏','弹奏前抬血，错音看回闪','记亮窗顺序，半血后倒奏'],
+  nt_king:['点棋换位，王进斩，渊留空','先让伤者入泉，再让王进斩','王进斩，渊留空，强化反噬'],
+  nt_dragon:['弩破颚鳞，断墙避息，逆风拉索','弩破鳞，逆风拉索，截光后群疗','准星入金槽发弩，留爆发打龙心']
 });
 const ntCourt=(()=>{
   const ink='#0c111b', stone='#394761', bronze='#b68a48', gold='#ead498', red='#813148', cold='#9adbf0';
@@ -30746,6 +32079,8 @@ function khBossView(G,P,B,tg,x,y,dt) {
     const needed=clamp((bottom-87)/span,G.big ? .405 : .60,.9);
     z=lerp(.9,needed,weight);
   }
+  // 黑龙张翼时给两侧拉索和断墙都留出空间，尤其避开窄屏底部的血条和读条。
+  if(G.night?.type==='nt_dragon' && G.night.stage<4)z=Math.min(z,.61);
   VIEW.z=lerp(VIEW.z,z,1-Math.exp(-dt*4.8));
   if(Math.abs(VIEW.z-z)<.0005) VIEW.z=z;
   return weight>0 ? {b,weight,top,bottom} : null;
@@ -31085,6 +32420,18 @@ function drainEvents(G) {
       if (u.kind === 'boss') { if (FX.impact && u.mob !== 'golem' && !u.def.sunk) rs(u).fall = true; sfx('boom', 1); FX.flash = .6; FX.flashC = u.mob === 'golem' ? '170,220,255' : '255,230,200'; FX.shake = 8; banner(u.name.split(' · ').pop() + '倒下了', '#ffd766', 3) }
       else if (u.team === 1) { if (u.def.art[0] === 'shard') { burst(u.x, u.y, 14, 16, 'cyan', 160, 6, .5, 90); sfx('ice', .7) } else sfx('die', .45) }
       else { sfx('die', 1); if (u === P) banner('你倒下了', '#ff5a48', 3); else toast(u.name + '（' + clsN(u.cls, u.fac) + '）倒下了') }
+    } break;
+    case 'khBurst': {
+      const sk=SK[e.id];
+      if(e.u!==me || !sk?.burst)break;
+      const [x,y,h]=khFxAnchor(P,1,66);
+      ftext(x,y,h,sk.n,sk.col,17,{vx:0,vz:26,life:.88});
+      if(FX.impact){
+        const rgb=[1,3,5].map(i=>parseInt(sk.col.slice(i,i+2),16)).join(',');
+        ring(x,y,12,50,.42,rgb,3);
+        burst(x,y,h*.36,10,sk.col,76,3,.53,128);
+      }
+      sfx('holy',.6);
     } break;
     case 'pbuff': if (e.u === P.id) { toast(SK[e.id].n + '：' + SK[e.id].d.replace('，持续 10 分钟。', '')); sfx('holy', .6) } break;
     case 'fixate': { const me = e.t === P.id, f = G.byId[e.t]; banner(me ? '它盯上你了——绕着跑，别让它追上！' : '它在追' + (f ? f.name : '队友') + '——趁现在打它！', me ? '#ff5a48' : '#ffd766', 3); sfx('growl', .9) } break;
@@ -31524,6 +32871,11 @@ function render(G, al) {
   const focus=khBossView(G,P,B,tg,pxw,pyw,dt), Z=VIEW.z;
   if(focus)fx=khBossSide(fx,pxw,focus);
   fy=khBossFocus(fy-16,pyw,focus); const hw = LW / 2 / Z, hh = LH / 2 / (Z * KY), lm = SCENE.lim;
+  const rope=G.night?.cast?.kind==='wing'?G.night.cast.marks[0]:null;
+  if(rope){
+    const edge=LH*.5-(HUD.vitals.y-75);
+    fy=Math.max(fy,rope.y+edge/(KY*Z));
+  }
   fx = hw * 2 >= lm.x1 - lm.x0 ? (lm.x0 + lm.x1) / 2 : clamp(fx, lm.x0 + hw, lm.x1 - hw); fy = hh * 2 >= lm.y1 - lm.y0 ? (lm.y0 + lm.y1) / 2 : clamp(fy, lm.y0 + hh, lm.y1 - hh);
   const kf = 1 - Math.exp(-dt * 5); CAM.x += (fx - CAM.x) * kf; CAM.y += (fy - CAM.y) * kf;
   khCamera(dt);
@@ -31752,7 +33104,7 @@ function drawMechTop(c, G, t) {
   drawMechTop5(c, G, t);      /* 第四个小副本 */
   drawMechTop6(c, G, t);      /* 第五个小副本（45_mech6.js） */
   drawMechTop7(c, G, t);
-  if(G.night)drawNightTop(c,G,t);      /* 第二个团本「天倾墟」（45_mech7.js） */
+  /* 永夜机关在血条与战斗数字之后、界面之前绘制。 */
 }
 
 /* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */
@@ -38574,7 +39926,7 @@ const nightOverlay = (()=>{
     if(shock)msg='连击剩 '+n.shock+' 次 · 开减伤';
     else if(!msg){
       if(final)msg=b.hp>Math.ceil(b.hpMax*.1)?'压到一成血量':n.lights<4?'准备接光':'等龙心暴露';
-      else if(lock)msg=n.stage===1?'黑龙免伤 · 准备破鳞':'黑龙免伤 · 两翼合光';
+      else if(lock)msg=n.stage===1?'黑龙免伤 · 准备破鳞':'黑龙免伤 · 双索折翼';
       else if(n.armor>0)msg='击破王冠护盾 · '+Math.ceil(n.armor);
       else msg=open?'破绽 · 抓紧爆发':n.title||'击碎龙心'
     }
@@ -38608,8 +39960,27 @@ const nightOverlay = (()=>{
   }
   return {ground,top,hud,active}
 })();
-function drawNightGround(c,G,t){nightOverlay.ground(c,G,t)}
-function drawNightTop(c,G,t){nightOverlay.top(c,G,t)}
+function drawNightGround(c,G,t){
+  nightOverlay.ground(c,G,t);
+  const n=G.night,j=n?.cast,b=G.boss;
+  if(!j||!b?.alive)return;
+  if(j.kind==='stone'||j.kind==='wolf')ntBridgeDraw(c,G,n,j,b);
+  if(j.kind==='wing'||j.kind==='breath')ntGaleDraw(c,G,n,j,b);
+}
+function drawNightTop(c,G,t){
+  nightOverlay.top(c,G,t);
+  const n=G.night,j=n?.cast,b=G.boss;
+  if(!j||!b?.alive||HUD.mapBig)return;
+  c.save();
+  switch(j.kind){
+    case 'stone':case 'wolf':ntBridgeTop(c,G,n,j,b);break;
+    case 'coffin':case 'witch':ntManorDraw(c,G,n,j,b);break;
+    case 'horse':case 'note':ntChapelDraw(c,G,n,j,b);break;
+    case 'king':ntEdictDraw(c,G,j);break;
+    case 'scale':ntBallistaDraw(c,G,j);break;
+  }
+  c.restore();
+}
 function drawNightHud(c,G,t){nightOverlay.hud(c,G,t)}
 function nightHasGoal(G){return nightOverlay.active(G)}
 
@@ -39027,10 +40398,10 @@ function khProcLearn(id,cls){
 
 /* ================= 战斗界面：血条、技能盘、摇杆、小地图、任务（都画在画布上） ================= */
 const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif', FONTN = '"Avenir Next Condensed","DIN Condensed","Arial Narrow","PingFang SC",system-ui,sans-serif', FONTS = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif';
-// 右下角双弧，三枚近手键、三枚外圈键，增益在弧顶。技能配置页沿用同一坐标。
+// 右下角双弧，三枚近手键、三枚外圈键，流派爆发在弧顶。技能配置页沿用同一坐标。
 const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23], [-111,-94,24], [-52,-131,24]];
-const SK_BOON = { x:4, y:-143, r:19 };
-const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
+const SK_BOON = { x:4, y:-143, r:22 };
+const HUD = { btn: [], frames: [], menu: null, cyc: null, pot: null, ctx: null, map: null, down: Array(SK_SLOTS+1).fill(0), shake: null, ctxOn: null, track: [], mark: null, xp: null }, SAFE = { l: 0, r: 0, b:0 };
 const JOY = { on: false, id: -1, ox: 0, oy: 0, kx: 0, ky: 0 }, JR = 34, JDEAD = 7, JGRAB = 92;      // 轮盘固定在左下角：只有按在它附近（JGRAB 以内）才算推轮盘，别处点的是怪
 function hudCtxLayout(w) {
   const b = HUD.ctx, lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.btn[4].x - HUD.btn[4].r - 14;
@@ -39076,6 +40447,42 @@ function khRetreatChip(c) {
   c.beginPath();c.moveTo(x+16,y+8);c.lineTo(x+29,y+8);c.lineTo(x+25,y+12.5);
   c.lineTo(x+29,y+17);c.lineTo(x+16,y+17);c.fill();
   txt(c,'放弃',x+50,y+20,'600 13px '+FONT,'#ffcfaa','center',2);
+  c.restore();
+}
+// 金色双翼表示可用，流派色外弧与秒数表示生效，灰色遮罩表示冷却。
+// 和触控、技能页共用坐标。倒计时跟随战斗时钟，切后台与暂停不会偷走时长。
+function khBurstDial(c,g,t) {
+  const p=g.player, id=p.sk[SK_SLOTS], sk=SK[id];
+  if(!sk?.burst)return;
+  const left=khBurstLeft(g), cd=p.cds[id]||0, active=left>0;
+  const ready=!active && cd<=0 && p.alive && !(p.stun>0 || p.swal>0 || p.dash || p.kb);
+  const b=HUD.buff, x=b.x, y=b.y, r=b.r*(HUD.down[SK_SLOTS] && t-HUD.down[SK_SLOTS]<.13 ? .9 : 1);
+  const gold='#ffda85', col=active?sk.col:ready?gold:'#776955';
+  c.save();
+  c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='rgba(13,10,8,.9)';c.fill();
+  c.strokeStyle=col;c.lineWidth=1.25;c.stroke();
+  drawIcon(c,sk.ic,x,y,r/13.4,active||ready?sk.col:'#6a645a');
+  if(active || cd>0){
+    const frac=Math.min(1,active?left/sk.dur:cd/sk.cd);
+    c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-PI/2,-PI/2+TAU*(active?1:frac));c.closePath();
+    c.fillStyle=active?'rgba(19,10,6,.50)':'rgba(5,6,8,.68)';c.fill();
+    c.lineWidth=3;c.lineCap='round';c.strokeStyle=active?sk.col:'#b9ada0';
+    c.beginPath();c.arc(x,y,r+.5,-PI/2,-PI/2+TAU*frac);c.stroke();
+    txt(c,Math.ceil(active?left:cd)+'',x,y+2,'700 16px '+FONTN,active?'#ffecb4':'#e5e2dd','center',3);
+  }
+  if(ready||active){
+    c.strokeStyle=col;c.fillStyle=gold;c.lineWidth=1.6;
+    for(const side of [-1,1]){
+      const k=x+side*(r+3);
+      c.beginPath();c.moveTo(k-side*2,y-10);c.lineTo(k+side*4,y-5);
+      c.lineTo(k+side*1,y+6);c.lineTo(k-side*2,y+10);c.stroke();
+    }
+    c.globalAlpha=active ? .95 : .68+.25*Math.sin(t*3);
+    const h=y-r-3;
+    c.beginPath();c.moveTo(x,h-4);c.lineTo(x+4,h);c.lineTo(x,h+4);c.lineTo(x-4,h);c.fill();
+    c.globalAlpha=1;
+  }
+  txt(c,active?'生效中':cd>0?'冷却':sk.n,x,y+r*.72,'700 10px '+FONT,active?gold:ready?'#fff2ce':'#d3c9b9','center',3);
   c.restore();
 }
 // 一次点击切换下一个模式。下沿标记可选数量，团本只绘制两段。
@@ -39154,6 +40561,7 @@ function khHeroRageHud(c,clock,t,right,y) {
   txt(c,label,x+34,y+13.5,'700 12px '+FONTN,clock.active?'#fff7dc':urgent?'#ffac91':'#ffdf9f','center',2);
 }
 function drawHud(c, G) {
+  if(G.night)drawNightTop(c,G,NOW);
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
   // —— 左上：自己和队友的血条 ——
@@ -39292,12 +40700,7 @@ function drawHud(c, G) {
     c.textAlign = 'center'; c.lineWidth = 2.5; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(label, x, b.y + 20, b.w - 12);
     c.fillStyle = '#f4e6c0'; c.fillText(label, x, b.y + 20, b.w - 12);
   }
-  // 这里仅显示增益的施放键。所有已生效增益统一放在人物状态栏。
-  { const id = P.sk[SK_SLOTS], b = HUD.buff;
-    if (id) { const left = G.pb[id] > 0 ? G.pb[id] : 0, cd = P.cds[id] > 0; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fillStyle = left ? 'rgba(60,46,20,.9)' : 'rgba(20,18,16,.84)'; c.fill(); c.strokeStyle = left ? '#ffd766' : '#8a7a5a'; c.lineWidth = left ? 2 : 1.4; c.stroke();
-      drawIcon(c, SK[id].ic, b.x, b.y, b.r / 13.4, left ? '#ffe9a8' : cd ? '#6a645a' : SK[id].col); txt(c, left ? Math.ceil(left / 60) + ' 分' : SK[id].n, b.x, b.y + 13, '600 8.5px ' + FONT, left ? '#ffe9a8' : '#e6dcc8', 'center', 2.6);
-      if (!left && !cd) { c.strokeStyle = 'rgba(255,214,102,' + (.4 + .4 * Math.sin(t * 5)) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(b.x, b.y, b.r + 3.5, 0, TAU); c.stroke() } }
-  }
+  khBurstDial(c,G,t);
   if (G.raid) drawRaidHud(c, G, t);
   if(G.night)drawNightHud(c,G,t);      /* 团本：该你嘲讽了的提示 */
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);
@@ -39366,7 +40769,7 @@ function drawRaidHud(c, G, t) {
 }
 
 
-/* 马蹄印与摇杆保留 10 像素间隔。它在角色左手边，不占用技能、增益或自动键。 */
+/* 马蹄印与摇杆保留 10 像素间隔。它在角色左手边，不占用技能、爆发或自动键。 */
 function khMountBadge(c,g){
   const b=HUD.mount,on=khRider(g,g.player),blocked=g.kind==='bg'&&khRideInFight(g);
   const ink=blocked?'#8b8172':on?'#ffe3a2':'#d7c9aa';
@@ -39442,6 +40845,7 @@ function stAbN(G, sid, ks, def) { const e = G.byId[sid]; if (e && e.def) for (co
 function stDotN(G) { for (const e of G.units) if (e.alive && e.team === 1 && e.def && e.def.abil) for (const a of e.def.abil) if (a.k === 'dot' && a.n) return a.n; return '剧毒' }
 /* —— 挂在 u.buffs 里的：名字、图标、增益还是减益、一句说明（b 是那一份，u 是身上挂着的人） —— */
 const ST_BUFF = {
+  khIgnite:{n:'点燃',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
   poison: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'rogue' ? stSN('r_poison', '淬毒') : s && s.cls === 'hunter' ? stTN('venomshot', '毒箭') : '中毒' }, ic: 'poison', d: (b, u, G) => '每秒约 ' + stR(b.dps) + ' 点毒伤' + (b.n > 1 ? '（' + b.n + ' 层叠在一起算）' : '') + stPoisonX(G, b) },
   bleed: { n: '流血', ic: 'bite', d: b => '契兽撕开的口子：每秒约 ' + stR(b.dps) + ' 点伤害' },
   sear: { n: () => stTN('sear', '灼痕'), ic: () => stSI('p_smite', 'smite'), d: b => '圣火烧着：每秒约 ' + stR(b.dps) + ' 点伤害' },
@@ -39506,6 +40910,8 @@ function stCollect(G, u, mode) {
 const ST_STUNT = new WeakMap();
 /* 主角：叠层、护盾、天赋触发、怒溢、首领点名、全队长期增益 */
 function stCollectMe(G, u, add) {
+  const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
+  if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
   if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
   if(u.khShell>0&&u.khUntil>G.t)add({k:'khShell',n:'传说护盾',ic:'ward',good:true,t:u.khUntil-G.t,T:6,d:'还可吸收 '+stR(u.khShell)+' 点伤害，普通护盾在其后结算。'});
   const soul=u.khSoul;
@@ -39604,7 +41010,7 @@ function stRow(c, G, u, L, x, yc, w, mode) {
   if (longs.length) {      // 全队长期增益：小一号，右下角写个数
     const e = longs[0], s2 = sz * .78; c.globalAlpha = .9; drawSkillTile(c, e.ic, lx, yc, s2 / 27, '#e8d8ac'); c.beginPath(); c.arc(lx, yc, s2 / 2 + .5, 0, TAU); c.lineWidth = 1.4; c.strokeStyle = 'rgba(216,180,100,.8)'; c.stroke(); c.globalAlpha = 1;
     if (longs.length > 1) txt(c, String(longs.length), lx + s2 / 2 + 2, yc + s2 / 2 + 2, '700 9px ' + FONTN, '#ffe9a8', 'right', 2.4);
-    hit({ k: 'pblist', n: '全队增益', good: true, long: true, d: '' }, lx, longs); lx += slot;
+    hit({ k: 'pblist', n: '全队增益 · 自动续期', good: true, long: true, d: '' }, lx, longs); lx += slot;
   }
   const fold = (list, shown, hx) => { const rest = list.slice(shown); c.beginPath(); c.arc(hx, yc, sz / 2, 0, TAU); c.fillStyle = 'rgba(20,18,16,.88)'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = 'rgba(200,190,170,.7)'; c.stroke(); txt(c, '+' + rest.length, hx, yc + 3.6, '700 10px ' + FONTN, '#f0e6d0', 'center'); hit({ k: 'more:' + (rest[0].good ? 'g' : 'b'), n: '还有 ' + rest.length + ' 个', good: rest[0].good, d: '' }, hx, rest) };
   for (let i = 0; i < ng; i++) { const hx = lx + i * slot; if (i === ng - 1 && goods.length > ng) { fold(goods, ng - 1, hx); break } stIcon(c, goods[i], hx, yc, sz, mode); hit(goods[i], hx) }
@@ -39885,7 +41291,7 @@ function buildMenu() {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
+      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>3 级起全队增益自动续期。点轮盘顶端或按 8 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -39916,14 +41322,14 @@ function popup(title, html, btns, cls) {
 function showTut(kind, done) {
   // 一格一张图，下面只留一句话；点哪格，底下才出那一格的细说明
   const C = CLS[CH.cls], rows = kind === 'night' ? [
-    ['zone','第十三声钟','先学会引光','钟塔城敲响第十三声钟。桥上走着十个人，水里却有十一双眼睛。被晨光点名后，通常有 5 秒走进金环，停稳 0.6 秒。虚线变实线再离开。'],
-    ['hp','我的职责','两坦两疗六输出','坦克把弱点带到光路，副坦会接手正面。治疗盯住引光者，让生命与护盾之和达到七成。输出留好强化技能，破防再打。手动开怪，基础技自动释放。'],
-    ['mark','蔷薇内庭','花瓣与倒影','伯爵藏在逆风飘花的石棺里，点选真棺攻击。对付镜中女巫要先照亮自己的倒影，沿光路走到双环重合。'],
-    ['cast','失声大教堂','彩窗与钟声','把骑士引向亮窗，落马后点选头颅集火。女妖唱诗时，队友接前两扇窗，你看银环收拢的时机，再进最后一扇窗。'],
-    ['arm','窃星伪王','让王冠反噬','王冠会偷走你的天赋强化。留意头顶的刻印，把王冠引进晨光。你刚打出的强化越强，反噬也越强。'],
-    ['skull','断桥决战','四钟与龙心','先照破龙鳞，再分队处理左右龙翼。最后 45 秒点亮四座钟楼，接着只有 15 秒击破龙心。提前留好爆发。团灭后可从本区复活。']
+    ['zone','雾门长桥','借力破石，穿索猎狼','引石翼的瞄准线穿过本体，锁线后横移躲碎石。狼王会追着你的脚印跑，依次穿过金色猎索，再跑开等它入网。半血后注意石躯横移和第三道索。'],
+    ['mark','蔷薇内庭','追红心，转镜面','看清藏红心的石棺，跟住它换位，停下再点。第一次点错还有一次机会。女巫的光路沿斜镜折射，点镜面转向，从光源逐面调到紫眼。'],
+    ['cast','失声大教堂','断绳落马，听音回奏','横骑上下躲，纵骑左右躲。闸链亮金时点断绳，落马转火头颅。女妖的彩窗可静音看图，前半顺奏，半血后倒奏。错一音看回闪补上。'],
+    ['arm','窃星伪王','调换棋子，借刀弑君','依次点两枚棋子换位。把伤者换到泉，盾能减伤。把王冠换到斩令，反弹复制的强化。半血后必须同时让深渊留空，换对后直接结算。'],
+    ['hp','断桥决战','弩破颚鳞，双索折翼','准星划进金槽时点发弩，每轮两发。躲进断墙避龙息，破鳞侧的掩体更大。断桥后进入本侧绞索，逆风推摇杆维持拉力。中途风向会变。'],
+    ['skull','第十三声钟','四钟与龙心','45 秒内接四束晨光，把黑龙打到一成血。队友接一、三束，你追二、四束，漏光再补一次。英雄前四束全接可多打 15% 龙心伤害。龙心只有 15 秒，留好轮盘顶端的爆发。']
   ] : kind === 'raid' ? [
-    ['five','十人团本','主动开怪与走位','手动开怪，默认自动释放「'+SK[C.sk[0]].n+'」。自己走位、打断和施放其余技能。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
+    ['five','十人团本','主动开怪与走位','手动开怪，默认自动释放「'+SK[C.sk[0]].n+'」。自己走位、打断和施放其余技能。首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
     ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与专精。固定队可以保存，下次换人不用重新排全队。'],
     ['dice','掷点','需求优先于贪婪','逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
@@ -39935,16 +41341,16 @@ function showTut(kind, done) {
     C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
     ['dice', '掷点', '全自动可代掷', '手动和基础自动逐件选。全自动优先需求，不能需求就选贪婪。赢得的物品进背包，满包转待领取。通关可查掷点明细。'],
     ['skull', '团灭', '从本区重整', '全队倒下后，可在当前区域入口重新集结。已经清过的区域依然畅通。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动仅本场有效，推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。'],
-    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。键盘 1 到 7 放技能，8 放职业增益。'],
+    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。键盘 1 到 7 放技能，点轮盘顶端或按 8 开启流派爆发。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动仅本场有效，推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ];
-  popup(kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, '2') } catch (e) { } done() } }]);
+  popup(kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, kind==='night'?'3':'2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
 }
 /* —— 营地里的人：任务、买卖 —— */
@@ -39971,7 +41377,12 @@ function buildNpc(msg) {
   for (const b of B.querySelectorAll('[data-sell]')) b.onclick = () => { const r = sellJunk(CH); sfx('coin'); buildNpc('卖了 ' + r.n + ' 件，得 ' + r.g + ' 金币。') };
 }
 function turnMsg(Q, r) { return '<div class="rws"><span>交了「' + Q.n + '」</span>' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + '+' + num(r.xp) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '+' + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '+' + r.pot + '</span>' : '') + (r.item ? itTile(r.item, 1) + (r.worn ? '<span>已换上</span>' : r.sold?'<span>背包已满，自动出售 +'+r.sold+' 金币</span>':'') : '') + '</div>' + (r.up ? '<b class="gold">升到 ' + CH.lv + ' 级！</b>' + levelNote() : '') }
-function levelNote() { const sk = knownSkills(CH).concat(CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []).filter(id => SK[id].lv === CH.lv).map(id => SK[id].n); return (sk.length ? '学会新技能：' + sk.join('、') + '。' : '') + (CH.lv >= 2 ? '得到 1 点天赋。' : '') }
+function levelNote() {
+  const skill=knownSkills(CH).filter(id=>SK[id].lv===CH.lv).map(id=>SK[id].n);
+  const burst=SK[khBurstId(CH)], passive=SK[CLS[CH.cls].buff];
+  const news=burst.lv===CH.lv?'点轮盘顶端开启「'+burst.n+'」，「'+passive.n+'」自动施放。':'';
+  return (skill.length?'学会新技能「'+skill.join('、')+'」。':'')+news+(CH.lv>=2?'得到 1 点天赋。':'');
+}
 function afterTurnIn(Q, r) { sfx(r.up ? 'levelup' : 'loot'); if (r.up && G) { syncHero(); G.player.hp = G.player.hpMax } }
 /* —— 副本：掷点、通关、团灭 —— */
 function statChips(it) { const a = []; for (const [k, ic, suf] of [['pow', 'pow', ''], ['sta', 'hp', ''], ['arm', 'arm', '%'], ['crit', 'crit', '%']]) if (it[k]) a.push('<span class="rw">' + cvs('data-ui="' + ic + '"', 16) + '+' + it[k] + suf + '</span>'); return a.join('') }
@@ -40329,12 +41740,12 @@ function setCityLay(k) { CITY_LAY = k === 'b' ? 'b' : 'a'; try { localStorage.se
 
 /* ================= 技能页（帮手「庚」第四轮，2026-12-15） =================
    玩家：「可以让我直接进行技能的选择，可以安排放在相应位置的那种。现在调整，我都不知道技能放在哪个格子。」
-   左边画一个跟战斗里一模一样的轮盘（位置照 50_hud.js 的 hudLayout：HUD.btn 七格、HUD.buff 增益那一小格，按比例缩小），每格是现在放的技能；
+   左边画一个跟战斗里一模一样的轮盘（位置照 50_hud.js 的 hudLayout：HUD.btn 七格、HUD.buff 流派爆发，按比例缩小），每格是现在放的技能；
    右边是会的技能：「轮盘上」（小轮盘标着在哪格）、「没带上」、「没学会」（灰的，写几级学 / 天赋哪一系第几层）。下面一条是选中技能的说明。
    操作：点右边一个技能 → 轮盘上的格子亮起来 → 点一格放进去（原来那格的退回「没带上」；本来就在轮盘另一格就两格对调）；
-   先点轮盘上的格子、再点右边的技能，也是换进这一格；也能拖：右边拖到格子上，轮盘里格子之间拖着对调。增益那一格固定，不参与换。
+   先点轮盘上的格子、再点右边的技能，也是换进这一格；也能拖：右边拖到格子上，轮盘里格子之间拖着对调。流派爆发固定，不参与换。
    换技能都走 25_char.js 的 barSwap（自己换下的裂锋、挑衅记 lvOff / tkOff，自动上栏的规矩不受影响）。 */
-let SKP = { sel: null, t: 0, last: -1 };      // sel：{ k: 'list', id } 选了右边一个技能；{ k: 'slot', i } 选了轮盘一格；{ k: 'buff' } 选了增益。t：刚拖完的时间（拖完松手时浏览器还会补一个点击，这一下不算）。last：刚放进去的那一格（只亮一下、说明写它，不算选中——免得接着点右边又把它换掉）
+let SKP = { sel: null, t: 0, last: -1 };      // sel：{ k: 'list', id } 选了右边一个技能；{ k: 'slot', i } 选了轮盘一格；{ k: 'buff' } 选了流派爆发。t：刚拖完的时间（拖完松手时浏览器还会补一个点击，这一下不算）。last：刚放进去的那一格（只亮一下、说明写它，不算选中——免得接着点右边又把它换掉）
 // 以菜单实际可用宽度计算，兼容旋屏、刘海与小平板。
 const skpW = () => LW - SAFE.l - SAFE.r, skpK = () => skpW() >= 800 ? 1 : skpW() >= 700 ? .86 : skpW() >= 615 ? .74 : .66;
 function skpWheel() {
@@ -40377,6 +41788,14 @@ function skpLists() {
 /* 说明那一条：读条、冷却、耗多少、能不能打断，再一句话；最后一行是现在能干什么 */
 function skpDesc(id, st, note, hint) {
   const C = CLS[CH.cls], sk = SK[id]; if (!sk) return '<div class="skd skpd"><div><h4>空位</h4><p>' + hint + '。升级或点天赋学会新技能后，也能放进空位。</p></div></div>';
+  if(sk.burst) {
+    const passive=SK[C.buff], ready=CH.lv>=sk.lv, tr=TREE[CH.cls][sk.ti];
+    const detail=passive.d;
+    return '<div class="skd skpd khBurstDesc">'+cvs('data-sk="'+id+'"'+(ready?'':' data-col="#6a645a"'),48)+
+      '<div><h4>'+sk.n+'<em>'+tr.n+'系爆发 · '+(ready?'轮盘顶端 / 8':sk.lv+' 级解锁')+' · '+sk.dur+' 秒 · 冷却 '+sk.cd+' 秒</em></h4>'+
+      '<p>'+sk.d+'</p><p class="khBurstAura"><b>被动 · '+passive.n+'</b> '+detail+(ready?'自动续期。':passive.lv+' 级自动生效。')+
+      ' <button class="khSkillRead" data-khfocus="1">查看各系爆发 〉</button></p></div></div>';
+  }
   const ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost');
   return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + sk.n + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
     '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
@@ -40388,18 +41807,18 @@ function skPageHtml(st) {
   if (SKP.owner !== CH.id) { SKP.owner = CH.id; SKP.sel = null; SKP.last = -1 }
   const S = SKP.sel;
   const pickId = editable && S && S.k === 'list' && L.known.indexOf(S.id) >= 0 && !SK[S.id].buff ? S.id : '', slotSel = S && S.k === 'slot' ? S.i : -1;
-  /* 轮盘：外框按七格加增益算出来 */
+  /* 轮盘：外框按七格加爆发算出来 */
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const c of cells.concat([buff])) { x0 = Math.min(x0, c.x - c.r); x1 = Math.max(x1, c.x + c.r); y0 = Math.min(y0, c.y - c.r); y1 = Math.max(y1, c.y + c.r) }
   const pad = 8, W = (x1 - x0) * k + pad * 2, H = (y1 - y0) * k + pad * 2 + 6, px = c => (c.x - x0) * k + pad, py = c => (c.y - y0) * k + pad;
   const cell = (c, i) => { const id = CH.bar[i], sk = SK[id], d = c.r * 2 * k, on = sk && sk.lv <= CH.lv, tgt = pickId && CH.bar[i] !== pickId;
     return '<button class="whc' + (!sk ? ' empty' : '') + (i === 0 ? ' big' : '') + (slotSel === i ? ' on' : '') + (tgt ? ' tgt' : '') + (pickId && CH.bar[i] === pickId ? ' cur' : '') + (!S && SKP.last === i ? ' just' : '') + '" data-slot="' + i + '" style="left:' + (px(c) - d / 2) + 'px;top:' + (py(c) - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px">' +
       (sk ? cvs('data-sk="' + id + '"' + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + sk.n + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
-  const bid = C.buff, bd = buff.r * 2 * k;
+  const bid = khBurstId(CH), bd = buff.r * 2 * k;
   const sets = '<div class="sksets">' + ['日常', '副本'].map((name, i) =>
     '<button data-preset="' + i + '" aria-pressed="' + ((CH.barSet || 0) === i) + '"' + (editable ? '' : ' disabled') + '>' + name + '</button>').join('') +
     '<span>' + (editable ? '技能方案' : '脱战后可调') + '</span></div>';
   const wheel = '<div class="whl" style="width:' + W + 'px;height:' + H + 'px">' + cells.map(cell).join('') +
-    (bid ? '<button class="whc fix' + (S && S.k === 'buff' ? ' on' : '') + '" data-buff="1" style="left:' + (px(buff) - bd / 2) + 'px;top:' + (py(buff) - bd / 2) + 'px;width:' + bd + 'px;height:' + bd + 'px">' + cvs('data-sk="' + bid + '"' + (SK[bid].lv <= CH.lv ? '' : ' data-col="#6a645a"'), Math.round(bd)) + '<b>' + SK[bid].n + '</b></button>' : '') + '</div>';
+    (bid ? '<button class="whc fix' + (S && S.k === 'buff' ? ' on' : '') + '" data-buff="1" aria-label="流派爆发 · ' + SK[bid].n + '" style="left:' + (px(buff) - bd / 2) + 'px;top:' + (py(buff) - bd / 2) + 'px;width:' + bd + 'px;height:' + bd + 'px">' + cvs('data-sk="' + bid + '"' + (SK[bid].lv <= CH.lv ? '' : ' data-col="#6a645a"'), Math.round(bd)) + '<b>' + (CH.lv<SK[bid].lv?SK[bid].lv+'级':SK[bid].n) + '</b></button>' : '') + '</div>';
   const need = khPathNeed(khSpec(CH));
   const tile = (id, kind) => { const sk = SK[id], ny = kind === 'no' ? skpNotYet(id) : null, i = CH.bar.indexOf(id);
     return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs('data-sk="' + id + '"' + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + sk.n + '</b>' +
@@ -40410,7 +41829,7 @@ function skPageHtml(st) {
   let did = CH.bar[0], note = '', hint = '';
   if (S && S.k === 'list' && SK[S.id]) { did = S.id; if (L.known.indexOf(did) < 0) note = skpNotYet(did).l; else hint = '点轮盘上亮的格子放进去，或者直接拖过去' }
   else if (slotSel >= 0) { did = CH.bar[slotSel]; hint = '点右边的技能，换进这一格'; if (SK[did] && SK[did].lv > CH.lv) note = SK[did].lv + ' 级学会' }
-  else if (S && S.k === 'buff') { did = C.buff; hint = '增益固定在这一格 · 键盘 8' }
+  else if (S && S.k === 'buff') { did = bid }
   else if (SKP.last >= 0 && SK[CH.bar[SKP.last]]) { did = CH.bar[SKP.last]; hint = '放好了。接着点右边的技能再点格子，或者直接拖' }
   else hint = '点右边的技能再点格子，或者直接拖过去';
   if (!editable) hint = '战斗中仅可查看，脱战后可调整技能或切换方案';
@@ -40431,7 +41850,7 @@ function skPageBind(B) {
   for (const b of B.querySelectorAll('.whc[data-slot]')) b.onclick = () => { if (!fresh()) return; const i = +b.dataset.slot, S = SKP.sel;
     if (editable && S && S.k === 'list' && SK[S.id] && knownSkills(CH).indexOf(S.id) >= 0 && SK[S.id].lv <= CH.lv && !SK[S.id].buff) { skpPut(i, S.id); return }
     sfx('click'); SKP.last = -1; SKP.sel = S && S.k === 'slot' && S.i === i ? null : { k: 'slot', i }; buildMenu() };
-  for (const b of B.querySelectorAll('.whc[data-buff]')) b.onclick = () => { if (!fresh()) return; sfx('click'); SKP.last = -1; SKP.sel = { k: 'buff' }; buildMenu() };
+  for (const b of B.querySelectorAll('[data-buff]')) b.onclick = () => { if (!fresh()) return; sfx('click'); SKP.last = -1; SKP.sel = { k: 'buff' }; buildMenu() };
   for (const b of B.querySelectorAll('.skt')) b.onclick = () => { if (!fresh()) return; const id = b.dataset.id, S = SKP.sel;
     if (editable && S && S.k === 'slot' && b.dataset.drag) { skpPut(S.i, id); return }
     sfx('click'); SKP.last = -1; SKP.sel = S && S.k === 'list' && S.id === id ? null : { k: 'list', id }; buildMenu() };
@@ -40472,7 +41891,7 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
   '.whc canvas{display:block;border-radius:50%;pointer-events:none}.whc b{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;font:700 10.5px var(--serif);color:#fff6dc;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000;pointer-events:none}.whc.big b{font-size:12px;bottom:0}' +
   '.whc i{position:absolute;left:0;right:0;top:36%;text-align:center;font:700 10px var(--num);font-style:normal;color:#d8cdb4;text-shadow:0 0 3px #000;pointer-events:none}' +
   '.whc[data-slot]::after{content:"";position:absolute;inset:-6px;border-radius:50%}' +      /* 点的范围比圆大一圈，小屏上不难点 */
-  '.whc.fix{opacity:.8}.whc.fix::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px dashed rgba(232,216,172,.35)}' +
+  '.whc.fix b{color:#ffe3a2}.whc.fix::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:1px solid #dbaa5a;box-shadow:0 0 6px #ba7e3440}' +
   '.whc.on::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ffd766;box-shadow:0 0 10px rgba(255,214,102,.6)}' +
   '.whc.tgt::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(255,214,102,.85);box-shadow:0 0 12px rgba(255,214,102,.55);animation:skpu 1s ease-in-out infinite}' +
   '.whc.cur::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px dashed #b89a55}' +
@@ -40518,7 +41937,7 @@ function khPathPartyTip() {
 }
 function khPathHead(main,editable) {
   const role=roleOfChar(CH), cost=respecCost(CH), read=KH_PATH_UI.read, reset=khPathRoleOK('reset');
-  return '<div class="khPathHead"><div><button data-khread="0" aria-pressed="'+!read+'">天赋加点</button><button data-khread="1" aria-pressed="'+read+'">流派触发</button></div>'+
+  return '<div class="khPathHead"><div><button data-khread="0" aria-pressed="'+!read+'">天赋加点</button><button data-khread="1" aria-pressed="'+read+'">流派与爆发</button></div>'+
     '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (main.manual?'指定':'自动')+'主系 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
     '<span class="gold">余点 <b>'+talLeft(CH)+'</b></span><button id="treset" class="btn sm"'+(editable && reset && talSpent(CH) && CH.gold>=cost?'':' disabled')+'>'+(reset?'洗点 '+cost+' 金':'回城洗点')+'</button></div>';
 }
@@ -40545,7 +41964,7 @@ function khPathHint(ti,main) {
   const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
   const source=main?.ti===ti?'当前主系':'触发预览';
   const hint=intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已解锁 '+Math.min(4,Math.floor(n/5))+' 阶。')+
-    '点「流派触发」查看联动与切换方式。';
+    '点「流派与爆发」查看联动与切换方式。';
   return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
 }
 /* 副系可能直接改写主系依赖的技能。加点前和换系前都提示影响。 */
@@ -40586,6 +42005,13 @@ function khPathLink(k,brief=false) {
   const go=k.t?'data-khtal="'+k.t.id+'"':'data-khskill="'+k.id+'"';
   return '<button class="khPathLink'+(k.on?'':' miss')+'" '+go+'>'+k.name+(k.on && brief?'':' <span>'+k.action+'</span>')+'</button>';
 }
+// 使用实际流派表生成预览。切换左侧分支时只改预览，确认主系后才换上战斗按钮。
+function khBurstPreview(ti){
+  const id=khBurstId(CH,ti), sk=SK[id], current=khBurstId(CH)===id;
+  const note=current?(CH.lv>=sk.lv?'已装备':sk.lv+' 级解锁'):'设为主系后启用';
+  return '<div class="khBurstPreview">'+cvs('data-sk="'+id+'"',30)+
+    '<div><b>爆发 · '+sk.n+'</b>　'+sk.dur+' 秒 · 冷却 '+sk.cd+' 秒　<span>'+note+'</span><br>'+sk.d+'</div></div>';
+}
 function khPathSheet(ti,main,editable) {
   const d=khPathDef(CH.cls,ti), tr=TREE[CH.cls][ti], n=talSpent(CH,ti);
   const on=main?.ti===ti, pinned=on && main.manual, rank=Math.min(4,Math.floor(n/5));
@@ -40604,13 +42030,16 @@ function khPathSheet(ti,main,editable) {
   const note=need.note?'<span class="khPathWarn">'+need.note+'</span>':'满 5 点后只触发主系，保留副系天赋。野外和副本可开基础自动，强化技能自己按。';
   const tips=khPathPartyTip() || (editable ? '自动选投入最多的系，同点取上方。洗点恢复自动。副本中切系须保持职责。' : '战斗中仅可查看，脱战后再调整主系、天赋和轮盘。');
   return '<div class="khPathSheet" style="--ink:'+d.color+'"><div class="khPathTitle">'+cvs('data-sk="'+d.id+'"',34)+
-    '<b>'+tr.n+' · '+d.name+'</b><span>'+state+'</span>'+cta+'</div><div class="khPathRows scroll">'+rows+'</div>'+
+    '<b>'+tr.n+' · '+d.name+'</b><span>'+state+'</span>'+cta+'</div><div class="khPathRows scroll">'+khBurstPreview(ti)+rows+'</div>'+
     '<div class="khPathLinks"><small>关键技能</small>'+need.list.map(k=>khPathLink(k)).join('')+capLink+'</div></div></div>'+
     '<div id="idet" class="khPathFoot"><div class="tx">'+tips+'<br>'+note+'</div></div>';
 }
 function khPathStrip(need) {
   const {main,d,list}=need;
-  return '<div class="khPathStrip"><button data-khfocus="1" style="color:'+d.color+'">'+khPathName(main)+' 〉</button>'+
+  const id=khBurstId(CH), sk=SK[id];
+  const burst='<button class="khBurstLink" data-buff="1" aria-pressed="'+(SKP.sel?.k==='buff')+'">'+
+    cvs('data-sk="'+id+'"',20)+'爆发 · '+sk.n+'</button>';
+  return '<div class="khPathStrip">'+burst+'<button data-khfocus="1" style="color:'+d.color+'">'+khPathName(main)+' 〉</button>'+
     (need.note?'<button class="khPathWarn" data-khfocus="1">天赋冲突 〉</button>':'')+list.map(k=>khPathLink(k,true)).join('')+'</div>';
 }
 function khPathSkillDesc(id) {
@@ -40687,6 +42116,13 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPathTitle b{color:var(--ink);font:700 16px var(--serif);letter-spacing:1px}
 .khPathTitle .btn{margin-left:auto}
 .khPathTitle .khSetMain{color:#ffdf94;border-color:#af8d4a;background:linear-gradient(#44351c,#271d10)}
+.khBurstLink{display:flex;align-items:center;gap:5px;flex:none;min-height:30px;padding:2px 7px 2px 4px;border:1px solid #8d6735;border-radius:3px;background:#312413;color:#ffe6ae;font:600 12px var(--serif)}
+.khBurstLink[aria-pressed=true]{border-color:#ffd766;background:#4d3418}
+.khBurstPreview{display:flex;flex:none;align-items:center;gap:10px;padding:5px 3px;border-bottom:1px solid #4c3a24;background:linear-gradient(100deg,#91632920,transparent);font:12px/1.5 var(--num);color:#dfd2b9}
+.khBurstPreview b,.khBurstDesc .khSkillRead{color:#ffda8a}
+.khBurstPreview span,.khBurstAura b{color:#a9d9b9}
+.khBurstPreview canvas,.khBurstDesc canvas{flex:none}
+.skd.khBurstDesc p{margin:2px 0;color:#ece1cb}.skd.khBurstDesc h4{font-size:16px;margin:0 0 2px}.skd.khBurstDesc .khBurstAura{color:#c6bda8}
 .khPathRows{flex:1;min-height:0;display:flex;flex-direction:column;border-block:1px solid #463b2c}
 .khPathRow{flex:1 0 auto;display:flex;align-items:center;gap:12px;min-height:32px;padding:3px 0;font:12.5px/1.45 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;color:#ac9f89}
 .khPathRow+.khPathRow{border-top:1px solid #2b251d}
@@ -40790,7 +42226,7 @@ function buildArena() {
     '<div class="avtiles">' + tile('crit', '胜场', rec.w) + tile('day', '连胜', rec.s) + tile('il', '最高连胜', rec.b) + tile('gold', '赢了得', '+' + arenaGold(CH, tier)) + '</div>' +
     '<button class="big" id="avgo">开打</button><div class="avbtn"><button class="btn sm" id="avback">回主城</button><button class="btn sm" id="avnew">换个对手</button></div></div>' +
     card('foe', o, FAC[o.fac].n.split(' · ')[1] + ' · 对手', ot, skRow(F.ps.sk.slice(0, SK_SLOTS))) + '</div>' +
-    '<div id="avdet"><button id="avhelp">？</button><span>' + (sel === '?' ? '两分钟一场：先倒下的输；到时间按剩下的血量百分比判。两边生命是平时的两倍半、治疗打折（越拖越低），不能喝药，没有全队增益。读条被打断会锁 3 秒；眩晕、定身刚解开的几秒不会再中。' :
+    '<div id="avdet"><button id="avhelp">？</button><span>' + (sel === '?' ? '两分钟一场：先倒下的输；到时间按剩下的血量百分比判。两边生命是平时的两倍半、治疗打折（越拖越低），不能喝药，全队增益和流派爆发停用。读条被打断会锁 3 秒；眩晕、定身刚解开的几秒不会再中。' :
       sel && SK[sel] ? '<b>' + SK[sel].n + '</b>' + SK[sel].d : '点技能图标看说明。' + (tier === 0 ? '前 3 场是新手，之后对手会越来越强。' : tier === 1 ? '这一档是老手：会打断、会躲、会拉开距离。' : '高手：反应快、失误少；你连胜越多它越硬。')) + '</span></div>';
   paintIcons($('#s-arena')); const ps = $$('#s-arena canvas.pt'); arenaPaint(ps[0], heroLook(CH), 1); arenaPaint(ps[1], mkLook(o.cls, o.race, o.fac, tier), -1);
   $('#avgo').onclick = () => { sfx('click'); enterArena() }; $('#avback').onclick = () => { sfx('click'); buildCity(); uiShow('city') }; $('#avnew').onclick = () => { sfx('click'); arenaNewFoe(); buildArena() };
@@ -42381,7 +43817,7 @@ function khMeterButton(G) {
   }
   return { x: SAFE.l + 8, y: bottom + 6, w: 88, h: 28 };
 }
-function khMeterBadge(c, b) {
+function khMeterBadge(c, b, waiting) {
   const {x,y,w,h} = b, on = MET.open, gold = on ? '#ffdc89' : '#e7c689';
   rr(c, x, y, w, h, 6);
   const g = c.createLinearGradient(0, y, 0, y+h);
@@ -42392,7 +43828,7 @@ function khMeterBadge(c, b) {
   c.fillStyle = gold;
   c.fillRect(x+10,cy+1,3,5); c.fillRect(x+15,cy-6,3,12); c.fillRect(x+20,cy-2,3,8);
   c.fillStyle = '#ffedbb'; c.fillRect(x+15,cy-6,3,2);
-  txt(c, on ? '收起' : '统计', x+46, cy+4.5, '700 13px '+FONT, '#f6e4c1', 'center', 2);
+  txt(c, waiting ? '待展开' : on ? '收起' : '统计', x+46, cy+4.5, '700 13px '+FONT, '#f6e4c1', 'center', 2);
   const d = on ? -1 : 1;
   c.beginPath(); c.moveTo(x+73-2*d,cy-4); c.lineTo(x+73+2*d,cy); c.lineTo(x+73-2*d,cy+4);
   c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = gold; c.stroke();
@@ -42545,8 +43981,12 @@ function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   if (HUD.mapBig) { HUD.meterToggle = null; khMeterClose(false); return }
   c.save();
   HUD.meterToggle = khMeterButton(G);
-  khMeterBadge(c,HUD.meterToggle);
-  if (MET.open) {
+  // 永夜所有机关都需要看清场地或点选。临时让出中间区域，保留原页、详情和统计起点。
+  const waiting = MET.open && !!G.night?.cast;
+  khMeterBadge(c,HUD.meterToggle,waiting);
+  if (waiting) {
+    if (HUD.meterBox) { HUD.meterBox=null; HUD.mRows=[]; MET.hits.length=0 }
+  } else if (MET.open) {
     const m = HUD.meterBox = khMeterLayout(G), {x,y,w,h} = m, mode = HUD.meter || 0;
     const T = khMeterTime(G,mode);
     const u = MET.det && G.byId[MET.det];
@@ -42568,6 +44008,8 @@ function khMeterTap(p) {
     if (MET.open) khMeterClose(false); else MET.open = true;
     sfx('click',.6); return true;
   }
+  // 战斗与绘制并非同时推进。开始及结束之间的旧热区也不能吞掉机关操作。
+  if (G.night?.cast || !HUD.meterBox) return false;
   if (!MET.open || !inBox(HUD.meterBox)) { MET.det = 0; return false }
   const hit = MET.hits.find(inBox);
   if (!hit) return true;
@@ -44555,7 +45997,8 @@ const MEET = (() => {
 })();
 function khHeroRaidHint(){
   const {hp,pow}=KH_HEROIC.boss;
-  return '首领生命 +'+Math.round((hp-1)*100)+'% · 攻强 +'+Math.round((pow-1)*100)+'% · 装等 +'+KH_HERO_IL_BONUS;
+  const pct=k=>Math.round((k-1)*10000)/100;
+  return '首领生命 +'+pct(hp)+'% · 攻强 +'+pct(pow)+'% · 装等 +'+KH_HERO_IL_BONUS;
 }
 function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 function meetApply(g){return MEET.apply(g)}
@@ -45692,44 +47135,44 @@ const khAskBoss = (() => {
   ]);
 
   // 王庭的读条、点名、停步时长与转阶段条件见 23_night.js。
-  add('nt_gargoyle',['石像鬼的石皮又没破','石像鬼的俯冲别往金环带啊'],[
-    ['双生石像鬼怎么破石皮','引光的人进金环，停稳 0.6 秒，等虚线变实再离开，双翼落地就打。','石皮|破防|金环|落地|停稳|充能'],
-    ['石像鬼引光时治疗做什么','看被连线的引光者，让他的血量加护盾至少有七成，缺血会断光。','治疗|奶|护盾|血量|断光'],
-    ['石像鬼的俯冲怎么躲','副坦把另一只引开，其他人躲开俯冲红线，别去抢引光的位置。','俯冲|副坦|红线|另一只']
+  add('nt_gargoyle',['横移等锁线，别让石翼撞空','这次石甲破了，抢这几秒'],[
+    ['双生石像鬼怎么破石皮','绕到石躯背后，让石翼瞄准你的线穿过石躯。锁线再侧闪，别提前跑。','石皮|破防|石躯|锁线|落地|引线'],
+    ['石像鬼半血后为什么撞空','半血后石躯会横移，盯住线和本体一起走。对准后再等锁线。','半血|横移|撞空|偏线'],
+    ['石像鬼的俯冲怎么躲','看见锁线再横移，挨到碎石会被击退，破甲时间也会变短。','俯冲|侧闪|红线|击退|碎石']
   ]);
-  add('nt_wolf',['狼王又跟着脚印冲过去了','狼王没撞上光网，快去救治疗'],[
-    ['蚀月狼王怎么引','先跑让狼王跟上脚印，再停在两盏灯之间的金环里，等它撞网。','脚印|灯|网|追|停|冲|怎么引'],
-    ['狼王的小狼怎么处理','没引进光网就会有幼狼扑治疗，先帮治疗清掉，再接下一轮。','幼狼|小狼|狼群|后排|治疗|奶']
+  add('nt_wolf',['别回头，狼王正踩着你的脚印','幼狼扑后排了，先救治疗'],[
+    ['蚀月狼王怎么引','依次穿过金色猎索，穿完继续跑。狼王跟上脚印触网会掉血。索没亮可以穿回来，别影步回狼身。','脚印|猎索|灯|网|追|停|冲|怎么引'],
+    ['狼王的小狼怎么处理','被扑一次赶紧拉开，两次就会招幼狼。先帮治疗清掉，半血后记得再多穿一道索。','幼狼|小狼|狼群|后排|治疗|奶|被扑']
   ]);
-  add('nt_count',['伯爵这回逆飞的花瓣真难找','伯爵藏起来的时候打他没用'],[
-    ['猩红伯爵哪口棺是真的','看花瓣往哪飞，六秒内点选花瓣逆飞的石棺攻击，别挨个试。','石棺|棺材|真棺|花瓣|藏|怎么找|点哪|选哪|哪个|真假'],
-    ['伯爵为什么回血','开错棺或晚宴读完，伯爵会回一成血。认准逆飞的花瓣再出手。','回血|吸血|汲血|晚宴|加血']
+  add('nt_count',['盯着红心那具棺走，别看旁边','伯爵藏起来的时候打他没用'],[
+    ['猩红伯爵哪口棺是真的','先记住亮红心的石棺，跟着它换位，停稳再点。半血后会换四次。','石棺|棺材|真棺|红心|换位|藏|怎么找|点哪|选哪|哪个|真假'],
+    ['伯爵为什么回血','第一次点错会掉血，可以补选。再错或拖到晚宴结束他就回一成血。一击猜中能反噬伯爵。','回血|吸血|汲血|晚宴|加血|补选']
   ]);
-  add('nt_witch',['镜中女巫的倒影会跟着人动','女巫的碎镜别往光路放'],[
-    ['镜中女巫倒影怎么对','沿光路走进金环，站稳让晨光穿过倒影。虚线变实线再走。','倒影|镜子|折光|晨光|虚线|金环'],
-    ['女巫封路了怎么办','折光失败会留下封路区，先绕开。治疗把引光者的血量和护盾抬到七成。','封路|治疗|护盾|奶|七成'],
-    ['女巫碎镜怎么躲','被碎镜点名先离开红圈，再回到光路上，别带着圈挤队友。','碎镜|红圈']
+  add('nt_witch',['斜镜一转，光就折回去了','最后一面才是要转的'],[
+    ['镜中女巫倒影怎么对','从光源开始，看光在哪面斜镜上拐错了，点它翻转。把光一路引到紫眼。','倒影|镜子|折光|晨光|镜面|斜镜|紫眼'],
+    ['女巫封路了怎么办','折光失败会留下封路区，先绕开。后半场有三面镜，暗光灼伤后还有时间补转。','封路|治疗|护盾|奶|灼伤'],
+    ['女巫碎镜怎么躲','被碎镜点名先离开红圈，别带着圈挤队友。','碎镜|红圈']
   ]);
   add('nt_rider',['无头骑士落马了，快转火','骑士落马那会儿我还在打马'],[
-    ['无头骑士怎么打','点亮彩窗等它落马，马上选中头颅集火，八秒后它就会起身。','集火|头颅|骑士之首|转火|起身|打谁|打不动'],
-    ['无头骑士不落马怎么办','引光的人在亮窗里停稳，副坦去骑士另一侧接应，两边都到位才会落马。','落马|下马|副坦|彩窗|亮窗|引光']
+    ['无头骑士怎么打','横骑上下躲，纵骑左右躲。闸链亮金时点断绳，落马后立即选头颅集火，只有八秒。','集火|头颅|骑士之首|转火|起身|打谁|打不动|幽骑'],
+    ['无头骑士不落马怎么办','第一闸没断好还有回马。躲过两轮幽骑，第一闸就绊倒他，撞闸还能额外伤他。','落马|下马|副坦|断绳|回马|闸链']
   ]);
-  add('nt_siren',['唱诗女妖的第三窗差点错过','女妖一漏音就打断读条'],[
-    ['唱诗女妖音符怎么接','前两窗由队友接，找标着「三」的窗，轮到第三音时在里面站稳。','音符|接光|彩窗|顺序|第几|怎么站|第三|三窗'],
-    ['女妖失声怎么回事','漏音会打断全队读条，前两音先看位置，第三窗亮起时别再走。','失声|漏音|打断|读条|沉默']
+  add('nt_siren',['先看日月星怎么亮，等她唱完','半血后最后一音要先弹'],[
+    ['唱诗女妖音符怎么接','看日月星三扇彩窗。先顺序点三音，半血后倒着点四音，关了声音也能看。','音符|接光|彩窗|顺序|第几|怎么站|倒奏|回奏'],
+    ['女妖失声怎么回事','第一次弹错看回闪，补对就能继续。第二次出错或超时会打断全队读条。','失声|漏音|打断|读条|沉默']
   ]);
-  add('nt_king',['伪王把我的强化偷走了','伪王头上那个刻印我认得'],[
-    ['窃星伪王怎么反噬','看头顶刻印，把王冠带进金环停稳。刚用过的强化越强，反噬越疼。','王冠|反噬|偷|复制|强化|天赋|刻印|晨光'],
+  add('nt_king',['伪王把我的强化偷走了','空位留给深渊，王冠交给斩令'],[
+    ['窃星伪王怎么反噬','点两枚棋子换位，泉能回血，盾能护人。最后让伪王落在斩令下。半血后还得把深渊留空。','王冠|反噬|偷|复制|强化|天赋|刻印|棋局|换位|深渊|斩令'],
     ['伪王为什么突然回血','漏掉治疗强化会给伪王回血，坦克强化会给它护盾，输出强化会伤到自己。','回血|护盾|治疗|血量|加血|套盾']
   ]);
   add('nt_dragon',['黑龙四塔还差一束光','黑龙的龙心只有十五秒，记得留爆发'],[
-    ['永夜黑龙流程是什么','先破两侧颚鳞，断墙躲龙息。分队折翼后接四束光，最后留爆发打龙心。','流程|顺序|开荒|注意什么'],
-    ['永夜黑龙怎么破鳞','左右两侧各引一次光破颚鳞，打到七成血才会折翼。吐息时躲进断墙。','颚鳞|破鳞|龙鳞|一阶段|第一阶段|七成|70%'],
-    ['黑龙吐息怎么躲','看「避息」标记，进任意一侧的断墙保护圈，等龙息结束再出来。','龙息|吐息|喷火|吐火|断墙|避息'],
-    ['黑龙折翼怎么过','断桥后一边五人，守本侧金环，两边要在四秒内合光，再压到 35% 血。','折翼|龙翼|翅膀|合光|分队|断桥|二阶段|第二阶段|35%'],
-    ['黑龙四塔为什么灭团','45 秒内接满四束光并压到 10% 血。你接第二、四束，漏了看补接提示。','四塔|钟|接光|晨光|三阶段|第三阶段|胸甲|10%|一成血'],
+    ['永夜黑龙流程是什么','弩破颚鳞，借墙避息。分队逆风拉索，再截四束晨光，留爆发打龙心。','流程|顺序|开荒|注意什么'],
+    ['永夜黑龙怎么破鳞','等准星进金槽再点发弩。每轮两发，左右颚鳞都击碎并且打到七成血后才能折翼。','颚鳞|破鳞|龙鳞|弩|一阶段|第一阶段|七成|70%'],
+    ['黑龙吐息怎么躲','跑到任意一侧的断墙后等龙息结束。刚打碎的颚鳞能让同侧掩体更大。','龙息|吐息|喷火|吐火|断墙|避息'],
+    ['黑龙折翼怎么过','断桥后一边五人，到本侧绞索逆风推摇杆，维持两侧绳力。风向会反转。折翼并压到 35% 血后转阶段。','折翼|龙翼|翅膀|合光|分队|绞索|绳力|风向|二阶段|第二阶段|35%'],
+    ['黑龙四塔为什么灭团','45 秒内接满四束光并压到 10% 血。追第二、四束，漏了看补接提示。英雄前四束全接会让龙心额外易伤 15%。','四塔|钟|接光|晨光|三阶段|第三阶段|胸甲|10%|一成血'],
     ['黑龙的龙心怎么打','龙心露出来只有十五秒，提前把爆发留好，最后一束光接完别急着交。','龙心|心脏|爆发|四阶段|末阶段|狂暴|收尾|最后|15秒|十五秒'],
-    ['黑龙引光时治疗怎么站','治疗先把引光队友的血量加护盾抬到七成，四塔点到自己时要亲自进环。','治疗|奶|血盾']
+    ['黑龙引光时治疗怎么站','轮到自己也要追移动的晨光。每次接完准备群疗，龙心前尽量抬满全队。','治疗|奶|血盾']
   ]);
 
   // 优先完整名称，避免把鲲鹏识别成鲲。多首领战按同一个进度键算。
@@ -45760,8 +47203,8 @@ const khAskBoss = (() => {
     [/天倾.*滑|触柱/,'tq_gonggong'],[/指南车|五兵/,'tq_chiyou'],
     [/噬义/,'t_qiongqi'],[/焦渴|四目|自号/,'t_yong'],[/噬心|坍缩/,'t_hundun'],
     [/龙心|颚鳞|四塔缺光|折翼|第十三响|两翼合光|避息/,'nt_dragon'],
-    [/逆飞.*花瓣|花瓣.*逆飞|真假石棺/,'nt_count'],
-    [/第三窗|漏音失声/,'nt_siren'],[/引冠入光|王冠反噬/,'nt_king'],
+    [/红心.*石棺|石棺.*红心|真假石棺/,'nt_count'],
+    [/回奏|倒奏|漏音失声/,'nt_siren'],[/斩令|窃星棋局|王冠反噬/,'nt_king'],
     [/雷环|雷骨/,'kui'],[/镇龙符/,'tg_longchi'],[/九首环顾/,'tg_jiufeng'],
     [/伏听|循迹/,'tg_dashe'],[/潮印/,'kun'],[/御火羽/,'t_lei']
   ];
@@ -48123,11 +49566,11 @@ const KH_AUTO_TASK={
   tq_chiyou:[['fog','move','大雾里掉队'],['stance','tank','五兵朝向失控']],
   tq_gonggong:[['ram','swap','没人接触柱'],['lanes','move','没躲过天裂']],
   nt_gargoyle:[['stone','light','石皮未破，双翼俯冲']],
-  nt_wolf:[['wolf','light','狼王没撞上光网']],
+  nt_wolf:[['wolf','light','狼王挣脱了猎索']],
   nt_count:[['coffin','dps','开错了石棺，伯爵吸血']],
   nt_witch:[['witch','light','折射失败，走廊封锁']],
-  nt_rider:[['horse','swap','副坦没到暗窗接应']],
-  nt_siren:[['note','light','漏接音符，全团失声']],
+  nt_rider:[['horse','swap','闸链落晚，骑士冲出了两道闸']],
+  nt_siren:[['note','light','回奏错音，全团失声']],
   nt_king:[['king','light','王冠的刻印没有反噬']],
   nt_dragon:[['scale','light','颚鳞没有击碎']]
 };
@@ -52014,6 +53457,25 @@ function press(i) {
   }
   G.input.press.push(i); if (!G.raid && G.khBasic === undefined) G.input.hold[i] = 1; HUD.down[i] = NOW;
 }
+// 弧顶的爆发键只在按下瞬间生效，和普通技能一样走下一战斗拍，不注册长按。
+function khPressBurst(){
+  if(!live() || G.state!=='play')return;
+  const p=G.player, id=p.sk[SK_SLOTS];
+  if(!SK[id]?.burst || !p.alive)return;
+  HUD.down[SK_SLOTS]=NOW;
+  const left=khBurstLeft(G);
+  if(left>0||p.cds[id]>0){
+    const msg=left>0?'生效中 · 还剩 '+Math.ceil(left):'冷却中 · 还剩 '+Math.ceil(p.cds[id]);
+    toast(SK[id].n+msg+' 秒','khBurstWait');
+    return;
+  }
+  if(p.stun>0 || p.swal>0 || p.dash || p.kb){
+    toast('暂时无法开启「'+SK[id].n+'」','khBurstStop');
+    return;
+  }
+  if(!G.input.press.includes(SK_SLOTS))G.input.press.push(SK_SLOTS);
+  sfx('click',.6);
+}
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
   if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
@@ -52042,10 +53504,11 @@ function onDown(e) {
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
   if (hit(HUD.cyc, 6)) { I.cycle = 1; sfx('click', .6); return }
-  if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { I.press.push(SK_SLOTS); sfx('click', .6); return }
+  if (G.player.sk[SK_SLOTS] && hit(HUD.buff, 5)) { khPressBurst(); return }
   if (hit(HUD.pot, 6)) { I.pot = 1; if (G.player.pot <= 0) toast('没有药水了，回营地找军需官买', 'pot'); else if (G.player.potCd > 0) toast('药水还在冷却', 'pot'); return }
   if (G.kind === 'dungeon' && crewTap(p)) return;      /* 子：不在打的时候点队友的格子：他的小卡、踢人、招人（67_party.js） */
   for (let i = 0; i < G.party.length; i++) { const f = HUD.frames[i]; if (p.x >= f.x - 4 && p.x <= f.x + f.w + 4 && p.y >= f.y - 2 && p.y <= f.y + f.h + 2) { I.ftarget = G.party[i].id; sfx('click', .6); return } }
+  if (G.night && ntEncounterTap(G,p)) { sfx('click', .55); return }
   /* 摇杆又改回「左边按哪儿哪儿就是摇杆」。为了能点到左边的怪：按下去先看手指底下有没有怪——有就是选它；按住拖开一点才变成摇杆 */
   const left = p.x < LW * .46; let best = null, bd = left ? 44 : 52; for (const u of G.units) if (u.team === 1 && u.alive && !u.reset && !u.def.sunk) {
     const [X,Y]=W2S(u.x,u.y), d=u.kind==='boss' ? khBossPick(u,p.x-X,p.y-Y) : Math.hypot(p.x-X,p.y-(Y-uz(u)*VIEW.z)); if (d < bd) { bd = d; best = u } }
@@ -52191,7 +53654,7 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
-  let seen = false; try { seen = !!localStorage.getItem('kh_party05_tut_'+guide) } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
+  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?done==='3':!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */
@@ -52344,7 +53807,7 @@ function boot() {
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8' && live() && G.state === 'play' && G.player.sk[SK_SLOTS]) G.input.press.push(SK_SLOTS); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };

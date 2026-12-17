@@ -52,7 +52,8 @@ function charStats(ch) {
   khApplyStats(ch,o,arm/100,rating,armor);
   o.sk = Array(SK_SLOTS + 1).fill('');
   for (let i = 0; i < SK_SLOTS; i++) { const id = ch.bar[i]; if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id }
-  if (C.buff && SK[C.buff].lv <= ch.lv) o.sk[SK_SLOTS] = C.buff;      // 固定增益，不占主动技能格
+  const burst=khBurstId(ch);
+  if (burst && SK[burst].lv <= ch.lv) o.sk[SK_SLOTS] = burst;      // 固定爆发。团队增益自动续期。
   return o;
 }
 /* —— 经验 —— */

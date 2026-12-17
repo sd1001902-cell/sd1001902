@@ -39,16 +39,27 @@
 ### 普通与英雄团本
 
 - 三个十人本共用上表的入场条件。主城「副本」和集合石可切换难度，初始为普通。五人本始终走原规则。见[招募](../../kaihuang-demo/party05/src/raid/recruit.js)和[进本](../../kaihuang-demo/party05/src/core/main.js)。
-- 英雄首领生命增加 25%，攻击强度增加 15%。地图小怪生命和强度各增加 10%。天倾墟和永夜王庭的英雄队友随装等成长上限放宽 4 级。落雷最早第 15 秒出现，常规间隔 22 秒，给 2.6 秒走出红圈。分摊、强制站位等机制优先。英雄黑龙前四束晨光全部接到，龙心额外易伤 15%，漏接可补，失去这项奖励。见[参数](../../kaihuang-demo/party05/src/combat/tuning.js)、[落雷](../../kaihuang-demo/party05/src/raid/duties.js)和[龙心](../../kaihuang-demo/party05/src/raid/night.js)。
+- 24 名英雄首领的生命为普通的 1.65 倍，攻击强度为 1.653125 倍。生成时只计算一次倍率，生命最后取整。固定比例机制沿用原公式。地图小怪生命和强度各增加 10%。天倾墟和永夜王庭的英雄队友随装等成长上限放宽 4 级。落雷最早第 15 秒出现，常规间隔 22 秒，给 2.6 秒走出红圈。分摊、强制站位等机制优先。英雄黑龙前四束晨光全部接到，龙心额外易伤 15%，漏接可补，失去这项奖励。见[参数](../../kaihuang-demo/party05/src/combat/tuning.js)、[落雷](../../kaihuang-demo/party05/src/raid/duties.js)和[龙心](../../kaihuang-demo/party05/src/raid/night.js)。
 - [周进度](../../kaihuang-demo/party05/src/raid/weekly.js)和[开荒册](../../kaihuang-demo/party05/src/raid/diary.js)按难度保存。普通沿用 `raid` 与 `khBook`，英雄按需建立 `khHeroWeek` 与 `khHeroBook`。角色累计击杀和解锁条件共用，成员出勤按难度分别记录，公会离线出团仍走普通。晨星碎片和巨鲲碎片按各难度周进度结算，同一难度重进不补发。
 - [掉落](../../kaihuang-demo/party05/src/gear/drops.js)生成独立英雄物品编号，沿用原画和特效，同款装等加 4 并提高已有属性。英雄传说武器按 57 → 59 → 61 升阶。同阶普通与英雄套装混穿累计件数，双戒指、双饰品禁止叠戴同款的两个难度。待分配记录保留难度和物品编号，掉落手册、套装和图鉴可分别查看。
 
 ### 英雄首领狂暴
 
-- 保留首领生命提高 25%、攻击强度提高 15%。挑战门槛来自限时内的实际输出和存活。没有额外装等锁，不按玩家实时装等延长或缩短倒计时。三个本各有 8 个独立时限，见[参数](../../kaihuang-demo/party05/src/combat/tuning.js)。
+- 挑战门槛来自限时内的实际输出和存活。没有额外装等锁，不按玩家实时装等延长或缩短倒计时。三个本各有 8 个独立时限，见[参数](../../kaihuang-demo/party05/src/combat/tuning.js)。
 - [集合石](../../kaihuang-demo/party05/src/raid/recruit.js)显示下个首领的时限，[开荒册](../../kaihuang-demo/party05/src/raid/diary.js)可查各首领。接战后按模拟时钟计算，暂停不计时，走位和转阶段计时。血条旁全程倒数，剩余 30 秒与 10 秒分别提醒。狂暴时首领伤害倍率乘 2.5，8 秒内仍可抢杀，期满存活则全团覆灭。固定比例和特殊机制伤害沿用原公式。
 - [战斗时钟](../../kaihuang-demo/party05/src/raid/duties.js)保存在本次封场的 `khDuty.rage` 中。三祝换目标共用主身时钟，叔戈决斗结束保留倍率，黑龙转阶段不重置。重整重新计时，超时记团灭，保留首领剩余生命比例，不发奖励、不记本周击杀。普通团本、五人本及公会离线出团沿用原规则。
 - 英雄幽都狱的[队友装备](../../kaihuang-demo/party05/src/raid/sky.js)也按玩家 14 栏平均装等调整，以 47 为基准，差值限于 −8 到 +6，每级调整队友强度 3.9% 和生命 2.3%。使用未加成基准重算，换人换装不叠加，坦克、治疗提升装等也能带动队伍。
+
+### 永夜王庭八战
+
+普通和英雄共用[首领战流程](../../kaihuang-demo/party05/src/raid/night.js)。机关出现时战斗统计暂时让出操作区。每区的两场战斗分别处理以下操作。
+
+| 区域 | 第一战 | 第二战 |
+| --- | --- | --- |
+| [长桥](../../kaihuang-demo/party05/src/raid/night-bridge.js) | 双生石像鬼锁线后侧闪，引石翼撞石躯 | 带蚀月狼王依次穿过猎索 |
+| [蔷薇内庭](../../kaihuang-demo/party05/src/raid/night-manor.js) | 记住红心，追踪换位后的真棺找到猩红伯爵 | 转动斜镜，把光折向镜中女巫的紫眼 |
+| [教堂](../../kaihuang-demo/party05/src/raid/night-chapel.js) | 躲开幽骑，亮金时断绳，转火无头骑士的头颅 | 记住唱诗女妖的彩窗音序，按提示顺奏或倒奏 |
+| [王座](../../kaihuang-demo/party05/src/raid/night-throne.js) | 棋子换位使斩令命中窃星伪王，后半程还要留空深渊格 | 永夜黑龙分四阶段，发弩破鳞并借墙躲龙息、逆风拉索、四塔接光、15 秒内击破龙心 |
 
 ## 人物融合稿
 
@@ -115,7 +126,9 @@
 
 ## 技能、天赋与骑乘
 
-- 六职业各三系，每系六层。第六层招牌在本系投入 20 点后可学。40 级共有 39 点。第七层仍在讨论，未新增栏位、点数或存档字段。
+- 六职业各三系，每系六层。第六层招牌在本系投入 20 点后可学。40 级共有 39 点。第七层仍在讨论，天赋点数与存档字段保持不变。
+- 3 级开启[主修爆发](../../kaihuang-demo/party05/src/combat/burst.js)。六职业各三种，未定主修时先用第一系。第八键随主修切换，同职业三系共用 60 秒冷却，持续 12 或 15 秒，不占公共冷却。原有职业团队增益自动续期。旧档仍只存七个可换技能。
+- 十人团本和基础自动由玩家决定爆发时机。野外和五人本的全自动在接敌后可主动开启。竞技场和战场不启用。
 - 人物强化、护盾与连线跟随绘制帧的位置、朝向、骑乘鞍位与身高。飞行物从施法位置飞向受击点，尾迹和弹头共用轨迹。已落地的范围保持固定。连环电按真实命中顺序连线，独立于首领的连啼警报。变体只画实际生效的技能。
 - 炎环选敌时射程 460，无目标可在脚下放。咒焰沿用圣击射程，读条锁定原目标。圣泉优先选范围内手动指定的队友，否则找附近血量比例最低者。弹道附带的灼烧、毒、减速和触发按实际命中结算，范围效果逐个目标判断。
 - 14 种坐骑按体型调整坐姿、披风、靴子和手持装备，鹿角与长杖错开。近景主角使用原画，省电模式和队友复用步态缓存。战斗和主城绘制上限为常规 60 帧、省电 30 帧，输入、战斗逻辑和存档独立执行。
@@ -150,6 +163,7 @@
 | --- | --- |
 | 页面、依赖顺序、操作模式 | [页面](../../kaihuang-demo/party05/src/page.html.in) · [模块顺序](../../kaihuang-demo/party05/src/game.js) · [启动与操作](../../kaihuang-demo/party05/src/core/main.js) `khSetMode` |
 | 职业、属性与天赋 | [职业](../../kaihuang-demo/party05/src/data/classes.js) · [天赋](../../kaihuang-demo/party05/src/data/talents.js) · [角色](../../kaihuang-demo/party05/src/player/character.js) `charStats` |
+| 主修爆发与操作 | [主修判定](../../kaihuang-demo/party05/src/combat/procs.js) · [效果](../../kaihuang-demo/party05/src/combat/burst.js) · [轮盘](../../kaihuang-demo/party05/src/ui/hud.js) · [输入](../../kaihuang-demo/party05/src/core/main.js) `khPressBurst` · [回归](../../kaihuang-demo/party05/tests/burst-test.cjs) |
 | 五人本与团本数据 | [低等级](../../kaihuang-demo/party05/src/data/lowlands.js) · [高等级](../../kaihuang-demo/party05/src/data/highlands.js) · [幽都狱](../../kaihuang-demo/party05/src/data/youdu.js) · [天倾墟与永夜王庭](../../kaihuang-demo/party05/src/data/endgame.js) |
 | 五人本连续地图 | [通行和跟随](../../kaihuang-demo/party05/src/combat/five-map.js) · [地图绘制](../../kaihuang-demo/party05/src/render/five-map.js) · [通关回归](../../kaihuang-demo/party05/tests/five-map-test.cjs) |
 | 装备绿字与首领平衡 | [分段公式](../../kaihuang-demo/party05/src/gear/stats.js) · [装备比较](../../kaihuang-demo/party05/src/ui/wardrobe.js) · [血量倍率](../../kaihuang-demo/party05/src/combat/tuning.js) · [两版模拟](../../kaihuang-demo/party05/tests/balance-sim.cjs) |

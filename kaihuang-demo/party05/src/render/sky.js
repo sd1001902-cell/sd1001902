@@ -460,7 +460,7 @@ const nightOverlay = (()=>{
     if(shock)msg='连击剩 '+n.shock+' 次 · 开减伤';
     else if(!msg){
       if(final)msg=b.hp>Math.ceil(b.hpMax*.1)?'压到一成血量':n.lights<4?'准备接光':'等龙心暴露';
-      else if(lock)msg=n.stage===1?'黑龙免伤 · 准备破鳞':'黑龙免伤 · 两翼合光';
+      else if(lock)msg=n.stage===1?'黑龙免伤 · 准备破鳞':'黑龙免伤 · 双索折翼';
       else if(n.armor>0)msg='击破王冠护盾 · '+Math.ceil(n.armor);
       else msg=open?'破绽 · 抓紧爆发':n.title||'击碎龙心'
     }
@@ -494,8 +494,27 @@ const nightOverlay = (()=>{
   }
   return {ground,top,hud,active}
 })();
-function drawNightGround(c,G,t){nightOverlay.ground(c,G,t)}
-function drawNightTop(c,G,t){nightOverlay.top(c,G,t)}
+function drawNightGround(c,G,t){
+  nightOverlay.ground(c,G,t);
+  const n=G.night,j=n?.cast,b=G.boss;
+  if(!j||!b?.alive)return;
+  if(j.kind==='stone'||j.kind==='wolf')ntBridgeDraw(c,G,n,j,b);
+  if(j.kind==='wing'||j.kind==='breath')ntGaleDraw(c,G,n,j,b);
+}
+function drawNightTop(c,G,t){
+  nightOverlay.top(c,G,t);
+  const n=G.night,j=n?.cast,b=G.boss;
+  if(!j||!b?.alive||HUD.mapBig)return;
+  c.save();
+  switch(j.kind){
+    case 'stone':case 'wolf':ntBridgeTop(c,G,n,j,b);break;
+    case 'coffin':case 'witch':ntManorDraw(c,G,n,j,b);break;
+    case 'horse':case 'note':ntChapelDraw(c,G,n,j,b);break;
+    case 'king':ntEdictDraw(c,G,j);break;
+    case 'scale':ntBallistaDraw(c,G,j);break;
+  }
+  c.restore();
+}
 function drawNightHud(c,G,t){nightOverlay.hud(c,G,t)}
 function nightHasGoal(G){return nightOverlay.active(G)}
 

@@ -53,9 +53,10 @@ function unitUpdate(G, u, dt) {
     if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && bf.by===G.player?.id)khHolyDual(G,u,bf,dt);
     bf.t -= dt;
     if (G.led) G.led.at(bf.by, bf.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
-    if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true) } }
+    if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
+    else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true) } }
     else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
-    else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison' }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
+    else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison',khPeriodic:bf.id }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
     if (bf.t <= 0) u.buffs.splice(i, 1);
   }
   if (u.shield > 0) { u.shieldT -= dt; if (u.shieldT <= 0) { u.khWardSource=null; u.t2ward=0; wardEnd(G, u) } }
@@ -105,7 +106,7 @@ function unitUpdate(G, u, dt) {
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
-  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) / (khBurstKey(G,u)==='w_riot'?1.5:1); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
@@ -128,6 +129,7 @@ function tickG(G) {
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
+  khBurstTick(G,manual);
   if (G.five) khFiveInput(G);
   if (!P.alive) { I.press.length = 0; I.target = 0; I.cycle = 0; I.ftarget = -1; I.pot = 0 }
   else if (manual) { applyInput(G, P, I); if (G.five?.walk) khFiveRoute(G) }
@@ -247,7 +249,7 @@ function newDungeon(ps, id, seed, opts) {
 }
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
-  khResetPaths(G);
+  khResetPaths(G);G.khBurst=null;
   if(typeof khLegendReset==='function')khLegendReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;

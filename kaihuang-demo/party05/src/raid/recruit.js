@@ -588,7 +588,8 @@ const MEET = (() => {
 })();
 function khHeroRaidHint(){
   const {hp,pow}=KH_HEROIC.boss;
-  return '首领生命 +'+Math.round((hp-1)*100)+'% · 攻强 +'+Math.round((pow-1)*100)+'% · 装等 +'+KH_HERO_IL_BONUS;
+  const pct=k=>Math.round((k-1)*10000)/100;
+  return '首领生命 +'+pct(hp)+'% · 攻强 +'+pct(pow)+'% · 装等 +'+KH_HERO_IL_BONUS;
 }
 function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 function meetApply(g){return MEET.apply(g)}

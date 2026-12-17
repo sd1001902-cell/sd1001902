@@ -1,4 +1,4 @@
-/* 永夜王庭。机关只走战斗模拟时钟，渲染读取 G.night。光印按真实坐标与停步时长结算。 */
+/* 永夜王庭。机关只走战斗模拟时钟，渲染读取 G.night。同一时间仅有一个主机关，重整时销毁。 */
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 // 龙心只有 15 秒。坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
@@ -74,10 +74,10 @@ function ntStart(g,b) {
   }
   if(type==='nt_dragon'){b.ntPose='ground';n.title='破鳞';n.beat=g.t+11}
   const msg={
-    nt_gargoyle:'金环中停稳，照破石皮',nt_wolf:'灯间停步，让狼撞进光网',
-    nt_count:'找逆飞花瓣，点棺开盖',nt_witch:'让晨光穿过镜中倒影',
-    nt_rider:'引马落地，转火头颅',nt_siren:'跟随三道音符，守最后一窗',
-    nt_king:'王冠会复制你的强化',nt_dragon:'破两侧颚鳞，断墙挡龙息'
+    nt_gargoyle:'引石翼撞向石躯，锁线后侧闪',nt_wolf:'带狼王依次穿过猎索，别折返',
+    nt_count:'记红心移位 · 停棺后点真身',nt_witch:'点斜镜，把光折向紫眼',
+    nt_rider:'躲幽骑，亮金时断绳，转火头颅',nt_siren:'记彩窗 · 看提示顺奏或倒奏',
+    nt_king:'点两枚棋子换位，让斩令落在伪王头上',nt_dragon:'准星进金槽发弩，借断墙避息'
   };
   khCall(g,'nightOpen',msg[type]);
 }
@@ -117,10 +117,7 @@ function ntDamage(g,src,tg,d,o) {
   const n=g.night,b=g.byId[n.b];
   if(!b?.alive||!d)return d;
   if(tg.ntOwner===b.id){
-    if(tg.mob==='nt_coffin'){
-      if(src===g.player && src.target===tg.id && n.cast?.kind==='coffin' && !n.cast.choice)n.cast.choice=tg.id;
-      return 0;
-    }
+    if(tg.mob==='nt_coffin')return 0;
     if(tg.mob==='nt_twin'||tg.mob==='nt_head'){
       if(src?.team===0 && src.target===tg.id)
         dealDmg(g,src,b,d*(tg.mob==='nt_head'?2.4:1),{raw:1,khEcho:1,nocrit:1,ntMirror:1});
@@ -231,7 +228,7 @@ function ntProcessRing(g,b,j,m,dt) {
   }
   const l=m.line;l.x=u.x;l.y=u.y;
   const heal=!m.heal || u.hp+khShieldNow(u,g)>=u.hpMax*.70;
-  const on=dist(u,m)<=m.r && !u.moving && !u.dash && heal && g.t>=m.at;
+  const on=dist(u,m)<=m.r && (j.kind==='bell'||!u.moving) && !u.dash && heal && g.t>=m.at;
   m.hold=on?Math.min(1,m.hold+dt/m.need):0;
   if(m.hold>=1-1e-8){m.done=true;m.doneAt=g.t;m.hold=1;l.solid=true;return true}
   return false;
@@ -304,6 +301,18 @@ function ntClose(g,b,yes,why) {
     }else ntHazard(g,b,j.marks[0],78,'断椅',105);
   }
   if(j.kind==='coffin'&&!yes)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.10));
+  // 亲手一击破棺可夺回血祭，无伤截下首轮冲锋会让骑士撞闸。替补和补救仍可正常破防。
+  if(yes && g.player.alive){
+    const blood=j.kind==='coffin'&&j.broken===-1&&j.winAt;
+    const crash=j.kind==='horse'&&j.round===1&&!j.hits&&j.gate?.caught;
+    if(blood||crash){
+      dealDmg(g,g.player,b,b.hpMax*(blood?.007:.015),{raw:1,nocrit:1,khEcho:1,ntMirror:1});
+      if(b.alive){
+        if(crash)ntSay(g,'完美撞闸 · 转火头颅',n.wake);
+        else ntNote(g,true,'一击破棺 · 血祭反噬');
+      }
+    }
+  }
   if(j.kind==='king'){
     const echo=j.echo;
     if(yes){
@@ -330,118 +339,32 @@ function ntClose(g,b,yes,why) {
       n.shock=3;n.shockAt=g.t+.7;n.shockPct=j.kind==='stone'?.17:j.kind==='wolf'?.30:.31;
     }
     if(j.kind==='stone' && n.streak>=4)ntWipe(g,'双翼连续俯冲 · 石桥碎裂');
-    if(j.kind==='wolf' && n.streak>=4)ntWipe(g,'两盏石灯熄灭 · 狼群扑向全队');
-    if(b.mob==='nt_dragon' && n.stage<3 && n.streak>=3)ntWipe(g,n.stage===1?'三次未破鳞 · 龙焰灭团':'三次未折翼 · 断桥坍塌');
+    if(j.kind==='wolf' && n.streak>=4)ntWipe(g,'猎索断裂 · 狼群扑向全队');
+    if(b.mob==='nt_dragon' && n.stage<3 && n.streak>=3)ntWipe(g,n.stage===1?'三次未破鳞 · 龙焰灭团':'三次脱索 · 断桥坍塌');
   }
 }
 function ntBegin(g,b){
-  const n=g.night,P=g.player,side=n.cycle%2?1:-1;
+  const n=g.night;
   n.next=g.t+NT_CLOCK[b.mob][2];
-  if(b.mob==='nt_gargoyle'){
-    const j=ntJob(g,b,'stone',5),q=g.byId[n.twin],off=g.tanks.find(u=>u!==g.tank&&u!==P&&u.alive);
-    b.ntPose='stone';q.ntPose='dive';
-    const m=ntRing(g,b,j,'进金环停稳，破掉石皮',{tank:'引石像转向金环，停稳',sign:side});
-    if(off){
-      const spot=ntNear(b,b.x-side*195,b.y+90);
-      ntOrder(g,off,{...spot,r:30});ntLine(g,q,spot,'#9cdbed');
-      ntCrash(g,q,spot);
-    }
-  }
-  if(b.mob==='nt_wolf'){
-    const j=ntJob(g,b,'wolf',5);
-    b.ntPose='dive';
-    const m=ntRing(g,b,j,'跑到两灯之间，停步',{label:'停步',personal:true});
-    if(!m)return;
-    for(const s of [-1,1])ntMark(g,'trap',ntNear(b,m.x+s*56,m.y),15,'',5);
-  }
-  if(b.mob==='nt_count'){
-    const j=ntJob(g,b,'coffin',6);
-    b.ntPose='hide';j.coffins=[];j.real=Math.floor(g.rnd()*3);
-    const p=P.alive?P:liveP(g)[0];if(!p)return;
-    for(let i=0;i<3;i++){
-      // 三棺围绕使用者，保留画面上点选所需的间隙。
-      const x=p.x+(i-1)*64,y=p.y+(i===1?-54:28);
-      const q=ntSpawn(g,b,'nt_coffin',ntNear(b,x,y,24));
-      j.coffins.push(q.id);
-      if(i===j.real){j.realId=q.id;j.trueMark=ntMark(g,'coffin',q,q.r,'',6)}
-    }
-    for(const s of [-1,1])ntSpawn(g,b,'nt_bat',ntNear(b,b.x+s*170,b.y-50));
-    ntSay(g,'点选花瓣逆飞的石棺',j.until);
-  }
-  if(b.mob==='nt_witch'){
-    const j=ntJob(g,b,'witch',5);
-    b.ntPose='cast';
-    const m=ntRing(g,b,j,'进金环，让光穿过倒影',{r:192,label:'折光'});
-    if(!m)return;
-    n.clone=ntMark(g,'echo',{x:(m.x+b.x)/2,y:(m.y+b.y)/2},23,'',5);
-    j.l1=ntLine(g,g.byId[m.by],n.clone,'#9cdbed');j.l2=ntLine(g,n.clone,b,'#9cdbed');
-    ntSpawn(g,b,'nt_choir',ntNear(b,b.x+side*180,b.y-25),{hpK:.78});
-  }
-  if(b.mob==='nt_rider'){
-    const j=ntJob(g,b,'horse',5);
-    const m=ntRing(g,b,j,'点亮彩窗，等骑士落马',{label:'彩窗',r:127});
-    const off=g.tanks.find(u=>u.alive&&u!==P&&u!==g.tank)||g.tanks.find(u=>u.alive&&u!==P);
-    if(m&&off){
-      const p=ntNear(b,2*m.x-b.x,2*m.y-b.y);
-      ntOrder(g,off,{...p,r:48});j.off=off.id;j.aim=p;
-      ntLine(g,b,p,'#9cdbed');
-    }
-  }
-  if(b.mob==='nt_siren'){
-    const j=ntJob(g,b,'note',6);
-    b.ntPose='cast';j.i=0;
-    const center=ntNear(b,b.x,b.y+114,200),x=center.x,y=center.y;
-    const slots=[0,1,2];
-    for(let i=2;i>0;i--){const k=Math.floor(g.rnd()*(i+1));[slots[k],slots[i]]=[slots[i],slots[k]]}
-    const disp=['一','二','三'],staff=[];
-    for(let i=0;i<3;i++){
-      const pos={x:x+(slots[i]-1)*137,y:y+(slots[i]===1?26:0)};
-      if(i===2){
-        const m=ntRing(g,b,j,'听前两音，守住第三窗',{kind:'note',pos,label:'三',at:g.t+4,personal:true,need:.38});
-        if(m)m.active=false;
-      }else{
-        const bot=ntBuddy(g,staff[0]);staff.push(bot);if(!bot)continue;
-        const m=ntMark(g,'note',pos,42,disp[i],i?4:2.7,bot,!i);
-        m.need=.2;m.at=g.t+(i?2.7:1.5);m.line=ntLine(g,bot,m);
-        j.marks.push(m);ntOrder(g,bot,m);
-      }
-    }
-  }
-  if(b.mob==='nt_king'){
-    const j=ntJob(g,b,'king',6);
-    b.ntPose='cast';
-    j.echo=n.memory||{name:'暗星',role:'dps',power:1};
-    n.echoName=j.echo.name;n.memory=null;
-    const m=ntRing(g,b,j,'引冠入光 · '+n.echoName,{personal:true,r:168});
-    if(m)j.crown=ntMark(g,'crown',g.byId[m.by],21,n.echoName,6);
-  }
-  if(b.mob==='nt_dragon'){
-    if(n.stage===1){
-      const j=ntJob(g,b,'scale',5),left=n.shards%2===0;
-      j.side=left?-1:1;
-      ntRing(g,b,j,left?'左墙引光，击碎颚鳞':'右墙引光，击碎颚鳞',{label:left?'左颚':'右颚',pos:{x:b.x+j.side*138,y:b.y+105}});
-      n.breath=g.t+6.2;n.breathSide=j.side;
-    }else if(n.stage===2){
-      const j=ntJob(g,b,'wing',6),k=n.split[1].includes(P.id)?1:2,sy=side*114;
-      for(const z of [k,3-k]){
-        const pos={x:b.x+(z===1?-130:130),y:b.y+sy};
-        ntRing(g,b,j,'守本侧金环，四秒内合光',{side:z,bot:z!==k,silent:z!==k,pos,label:z===1?'左翼':'右翼',at:g.t+1.2});
-      }
-    }
+  switch(b.mob){
+    case 'nt_gargoyle':case 'nt_wolf':return ntBridgeBegin(g,b,n);
+    case 'nt_count':case 'nt_witch':return ntManorBegin(g,b,n);
+    case 'nt_rider':case 'nt_siren':return ntChapelBegin(g,b,n);
+    case 'nt_king':return ntEdict(g,b,n);
+    case 'nt_dragon':
+      if(n.stage===1)return ntBallista(g,b,n);
+      if(n.stage===2)return ntWinch(g,b,n,n.cycle%2?1:-1);
   }
 }
 function ntTickCast(g,b,n,j,dt) {
-  const t=g.t,P=g.player,main=j.marks[0],expired=t+1e-6>=j.until;
-  if(j.kind==='coffin'){
-    const e=g.byId[j.realId];
-    if(e){j.trueMark.x=e.x;j.trueMark.y=e.y}
-    // 自动普攻、宠物或技能只解玩家选中的棺；控制失效时替补接力。
-    if(!P.alive||P.stun>0){if(t-j.t0>2)j.choice=j.realId}
-    if(j.choice||expired){
-      const yes=j.choice===j.realId;
-      ntClose(g,b,yes,yes?'晚宴打断 · 抓紧爆发':j.choice?'误开假棺，伯爵汲血':'未打断晚宴，伯爵汲血');
-    }
-    return;
+  const t=g.t,expired=t+1e-6>=j.until;
+  switch(j.kind){
+    case 'stone':case 'wolf':return ntBridgeTick(g,b,n,j,dt);
+    case 'coffin':case 'witch':return ntManorTick(g,b,n,j,dt);
+    case 'horse':case 'note':return ntChapelTick(g,b,n,j,dt);
+    case 'king':return ntEdictTick(g,b,n,j);
+    case 'scale':return ntBallistaTick(g,b,n,j);
+    case 'wing':return ntWinchTick(g,b,n,j,dt);
   }
   if(j.kind==='breath'){
     if(!expired)return;
@@ -453,55 +376,15 @@ function ntTickCast(g,b,n,j,dt) {
     b.ntPose='ground';if(hit)ntNote(g,false,'龙息灼伤 '+hit+' 人');
     return;
   }
-  if(!main){if(expired)ntClose(g,b,false,'无人接光');return}
-  if(j.kind==='wolf'){
-    const u=g.byId[main.by];
-    if(u?.alive && u.moving)j.track={x:u.x,y:u.y,id:u.id};
-    if(t-j.t0<1.1)return;
+  // 晨光横穿钟楼。进入光束即可截获，移动中也能接，不要求读条或站定。
+  if(j.kind==='bell'){
+    const m=j.marks[0];
+    if(!m){if(expired)ntClose(g,b,false,'无人接光');return}
+    m.x=j.baseX+48*dsin((t-j.t0)*1.4);
+    m.line.ex=m.x;
+    if(ntProcessRing(g,b,j,m,dt))ntClose(g,b,true,'接光成功 · '+(n.lights+1)+'/4');
+    else if(expired)ntClose(g,b,false,'漏接第'+j.number+'束晨光');
   }
-  if(j.kind==='witch'){
-    const u=g.byId[main.by],m=n.clone;
-    m.x=(main.x+b.x)*.5-(u.x-main.x)*.32;
-    m.y=(main.y+b.y)*.5+(u.y-main.y)*.32;
-    j.l1.x=u.x;j.l1.y=u.y;j.l1.ex=j.l2.x=m.x;j.l1.ey=j.l2.y=m.y;
-    j.l1.solid=j.l2.solid=dist(main,u)<=main.r;
-  }
-  if(j.kind==='king'){
-    const u=g.byId[main.by];
-    j.crown.x=u.x;j.crown.y=u.y;
-  }
-  if(j.kind==='note'){
-    const ix=t<j.t0+2.7?0:t<j.t0+4?1:2;
-    if(ix!==j.i){
-      for(const [i,m] of j.marks.entries())m.active=i===ix;
-      j.i=ix;ntSay(g,ix===1?'第二窗 · 准备接光':'第三窗 · 现在停稳',j.until);
-    }
-  }
-  let done=true;
-  for(const m of j.marks){
-    if(j.kind==='note'&&m.until<t&&!m.done&&m!==j.marks.at(-1)){done=false;continue}
-    if(!ntProcessRing(g,b,j,m,dt))done=false;
-  }
-  if(j.kind==='wolf' && j.track?.id!==main.by && P.alive)done=false;
-  if(j.kind==='horse'&&j.off&&g.byId[j.off]?.alive&&dist(g.byId[j.off],j.aim)>56)done=false;
-  if(j.kind==='wing'){
-    const first=j.marks.find(m=>m.done);
-    if(first&&t-first.doneAt>4+1e-5){ntClose(g,b,false,'两翼合光超时，断桥坍塌');return}
-    done=done&&j.marks.length===2;
-  }
-  if(!done && !expired)return;
-  const texts={
-    stone:['石皮破裂 · 双翼坠地','未破石皮，双翼俯冲'],
-    wolf:['狼王撞进光网','脚印偏离，狼群扑向后排'],
-    witch:['双环合拢 · 镜面破碎','折射失败，走廊封锁'],
-    horse:['骑士落马 · 转火头颅','暗窗碎裂，远离断椅'],
-    note:['终曲截断','漏音失声，第二次将引发合唱'],
-    king:[j.echo?.name+'反噬伪王',j.echo?.name+'未破，王冠释放'],
-    scale:['颚鳞碎裂 · 准备躲息','颚鳞仍在，接好下一束'],
-    wing:['折断龙翼','两翼未合光，断桥坍塌'],
-    bell:['接光成功 · '+(n.lights+1)+'/4','漏接第'+j.number+'束晨光']
-  };
-  ntClose(g,b,done,texts[j.kind][done?0:1]);
 }
 function ntSplit(g,b,n) {
   n.split={1:[],2:[]};
@@ -522,7 +405,7 @@ function ntAdvance(g,b,n,to) {
   n.marks.length=n.zones.length=0;
   if(to===2){
     b.ntPose='fly';n.title='折翼';ntSplit(g,b,n);
-    ntNote(g,true,'桥断 · 五人一侧，配合折翼');
+    ntNote(g,true,'桥断 · 两队拉索，逆风折翼');
   }
   if(to===3){
     n.split=null;b.ntPose='rage';n.title='第十三响';
@@ -540,8 +423,8 @@ function ntAdvance(g,b,n,to) {
 function ntDragon(g,b,n,dt) {
   const t=g.t;
   if(b.hp<=ntFloor(n,b)){
-    if(n.stage===1 && n.shards>=2)ntAdvance(g,b,n,2);
-    else if(n.stage===2 && n.wing>=1)ntAdvance(g,b,n,3);
+    if(n.stage===1 && n.shards>=2 && !n.breath && !n.cast)ntAdvance(g,b,n,2);
+    else if(n.stage===2 && n.wing>=1 && !n.cast)ntAdvance(g,b,n,3);
     else if(n.stage===3 && t>=n.final-10){
       for(const a of Object.values(g.khPathState?.active||{}))if(a.until>t)a.until+=dt;
     }
@@ -563,12 +446,12 @@ function ntDragon(g,b,n,dt) {
     n.bite=t+12;
   }
   if(n.stage<3){
-    if(n.breath && t>=n.breath && !n.cast){
+    if(n.breath && t>=n.breath && !n.cast && !b.bc){
       n.breath=0;
       const j=ntJob(g,b,'breath',4);
       j.side=n.breathSide;j.walls=[];n.cycle--;
       b.ntPose='breath';
-      for(const s of [-1,1])j.walls.push(ntMark(g,'wall',{x:b.x+s*174,y:b.y-70},90,'避息',4));
+      for(const s of [-1,1])j.walls.push(ntMark(g,'wall',{x:b.x+s*174,y:b.y-70},s===n.cover?118:78,'避息',4));
       for(const u of g.party)if(u!==g.player&&u.alive)ntOrder(g,u,j.walls[u.x<b.x?0:1]);
       ntSay(g,'龙息将至 · 躲到断墙内',j.until);
     }
@@ -576,6 +459,7 @@ function ntDragon(g,b,n,dt) {
   }
   if(n.stage===3){
     if(n.cast && n.cast.until<=t+1e-6)ntTickCast(g,b,n,n.cast,dt);
+    if(g.state!=='play')return;
     if(t>=n.final-1e-6){
       if(n.lights!==4)return ntWipe(g,'四塔缺光 · 只接住 '+n.lights+' 束');
       if(b.hp>ntFloor(n,b))return ntWipe(g,'胸甲未破 · 黑龙还剩 '+Math.ceil(100*b.hp/b.hpMax)+'%');
@@ -587,8 +471,9 @@ function ntDragon(g,b,n,dt) {
       const j=ntJob(g,b,'bell',Math.min(5,n.final-t));
       const bot=n.count===1||n.count===3;
       j.number=n.count;
-      const title=bot?'队友引光 · 保持输出':n.count===5?'补接最后一束光':'轮到你引光 · 停稳';
-      ntRing(g,b,j,title,{label:'钟 '+Math.min(n.count,4),bot,personal:true,r:141});
+      const title=bot?'队友引光 · 保持输出':n.count===5?'补接最后一束光':'追上移动的晨光';
+      const m=ntRing(g,b,j,title,{label:'钟 '+Math.min(n.count,4),bot,personal:true,r:151,radius:52,need:.12});
+      if(m)j.baseX=m.x;
     }
   }else if(n.stage===4 && t>=n.final+15){
     ntWipe(g,'龙心未碎 · 龙心剩余 '+Math.ceil(b.hp*1000/b.hpMax)+'%');
@@ -621,7 +506,7 @@ function ntTick(g,dt) {
   if(g.state!=='play')return;
   if(b.mob==='nt_dragon')ntDragon(g,b,n,dt);
   if(g.state!=='play')return;
-  if(!n.cast && n.stage<3 && t>=n.next && !b.bc)ntBegin(g,b);
+  if(!n.cast && n.stage<3 && !n.breath && t>=n.next && !b.bc)ntBegin(g,b);
   if(n.cast)ntTickCast(g,b,n,n.cast,dt);
 }
 

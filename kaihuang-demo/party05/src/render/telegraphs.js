@@ -56,7 +56,7 @@ function drawMechTop(c, G, t) {
   drawMechTop5(c, G, t);      /* 第四个小副本 */
   drawMechTop6(c, G, t);      /* 第五个小副本（45_mech6.js） */
   drawMechTop7(c, G, t);
-  if(G.night)drawNightTop(c,G,t);      /* 第二个团本「天倾墟」（45_mech7.js） */
+  /* 永夜机关在血条与战斗数字之后、界面之前绘制。 */
 }
 
 /* —— 天赋体系的记号（0.6）：自己脚下的连击点 / 层数，目标头上的破甲、圣印 —— */

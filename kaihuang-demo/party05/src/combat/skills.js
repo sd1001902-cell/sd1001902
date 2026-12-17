@@ -75,9 +75,13 @@ function khPreValid(G,u,q) {
   return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
 }
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
-  if (!basic) return doSkill(G, u, id, tg, empowered);
+  if (!basic) {
+    doSkill(G, u, id, tg, empowered);
+    if (G.khBurst && u===G.player) khBurstAfter(G,u,id,tg);
+    return;
+  }
   u.khBasicAct = true;
-  try { return doSkill(G, u, id, tg) }
+  try { doSkill(G, u, id, tg); if(G.khBurst)khBurstAfter(G,u,id,tg) }
   finally { u.khBasicAct = false }
 }
 // 只有学了咒焰的牧师把群愈变为敌对读条；沿用圣击的射程与通用锁敌、失效取消规则。
@@ -89,6 +93,8 @@ function castSk(G, u, id, loud, basic = false) {
   const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
   const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
   if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
+  if(sk.burst)return khBurstOpen(G,u,id,fail);
+  if(sk.buff)return 'unknown';
   const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;
   if (!use?.bypass && (u.cds[id] || 0)>0) return fail('cd');
   const path=u===G.player && khPath(G,u);
@@ -130,6 +136,7 @@ function castSk(G, u, id, loud, basic = false) {
     ct=0;
     if(takeBasic)cancelCast(G,u);
   }
+  if(ct>0 && G.khBurst)ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
@@ -164,18 +171,19 @@ function khBodySkill(G, u, id, tg, empowered=false) {
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 
   if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
-  u.act = 'skill'; u.actT = 0; u.actId = id; const m = (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khPath(G,u)?.power.ward||1 : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
+  const bk=khBurstKey(G,u);
+  const burstK=id==='p_ward' && bk==='p_sanctuary'?1.5:id==='pl_judge' && bk==='pl_verdict'?1.55:1;
+  u.act = 'skill'; u.actT = 0; u.actId = id; const m = burstK * (1 + skb(u, id, 'dmg')) * (id==='p_ward' && u===G.player ? khPath(G,u)?.power.ward||1 : 1) * (empowered?.legacy?khProcScale(id):(empowered?.mult||1)), foes = r => G.units.filter(e => e.team === 1 && e.alive && !e.reset && dist(u, e) - e.r <= r);
   if(empowered?.legacy && id==='h_quick')addProj(G,u,tg,'arrow',735,{dmg:170*m*u.pow,phys:1});
   if ((u.t2 || SK[id].t2) && tal2Do(G, u, id, tg, m, empowered)) { tal2After(G, u, id, tg); if (u.flags.khWeave) khSetAfter(u,id,tg); ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 }); return }      /* 天赋第二层以后改了用法的技能、招牌技能（21_tal2.js） */
   switch (id) {
-    case 'w_shout': case 'pl_bless': case 'p_pray': case 'm_wit': case 'h_horn': case 'r_oil': G.pb[id] = PB_DUR; ev(G, { k: 'pbuff', id, u: u.id }); break;
-    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10); if (u.flags.sunder && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
+    case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
     case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
     case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
     case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20); engage(G, tg, u); break;
-    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if (u.flags.seal && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + 1) }) } u.act = 'atk'; break;
+    case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
     case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;

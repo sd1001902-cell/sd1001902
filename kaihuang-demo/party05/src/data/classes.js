@@ -62,14 +62,14 @@ const CLS = {
   rogue: { n: '刺客', role: 'dps', roleN: '输出', hp: 3700, arm0: .05, at: 'leather', wt: 'dagger', thr: 1, spd: 164, r: 12, res: { n: '能量', max: 100, start: 100, regen: 26, col: '#d8c040' }, auto: { dmg: 95, iv: 1, melee: 1 },
     sk: ['r_cut', 'r_poison', 'r_exec', 'r_evade', 'r_kick', 'r_step'], intro: '贴身快攻，下毒、绕背、躲招。' },
 };
-/* 每个职业一个给全队的增益技能（3 级学会，放一次管 10 分钟，在技能键左边那个小圆键上）。效果在内核里按名字找（G.pb） */
+/* 每职业一个全队被动。3 级学会，内核自动维持 G.pb，同职业不叠加。 */
 Object.assign(SK, {
-  w_shout:  { n: '战吼', lv: 3, ic: 'taunt',  col: '#e0a060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队伤害 +5%，持续 10 分钟。' },
-  pl_bless: { n: '祝福', lv: 3, ic: 'ward',   col: '#fff0b0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队受到的伤害 −5%，持续 10 分钟。' },
-  p_pray:   { n: '祷言', lv: 3, ic: 'prayer', col: '#f0e0a0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队每 3 秒回复 1% 生命，持续 10 分钟。' },
-  m_wit:    { n: '灵光', lv: 3, ic: 'ring',   col: '#9fd8ff', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队暴击 +3%，持续 10 分钟。' },
-  h_horn:   { n: '猎号', lv: 3, ic: 'quick',  col: '#d8c890', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队移动 +8%、伤害 +2%，持续 10 分钟。' },
-  r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队法力、能量、专注回得快 10%，持续 10 分钟。' },
+  w_shout:  { n: '战吼', lv: 3, ic: 'taunt',  col: '#e0a060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队伤害 +5%。' },
+  pl_bless: { n: '祝福', lv: 3, ic: 'ward',   col: '#fff0b0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队受到的伤害 −5%。' },
+  p_pray:   { n: '祷言', lv: 3, ic: 'prayer', col: '#f0e0a0', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队每 3 秒回复 1% 生命。' },
+  m_wit:    { n: '灵光', lv: 3, ic: 'ring',   col: '#9fd8ff', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队暴击 +3%。' },
+  h_horn:   { n: '猎号', lv: 3, ic: 'quick',  col: '#d8c890', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队移动 +8%、伤害 +2%。' },
+  r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, cost: 0, gcd: 0, tg: 'self', buff: 1, d: '全队法力、能量、专注回得快 10%。' },
 });
 /* 天赋学到的主动技能（0.6）。lv 0 = 不看等级，点了天赋就会 */
 const TS = (n, ic, col, o, d) => Object.assign({ n, lv: 0, tal: 1, ic, col, cast: 0, cd: 10, cost: 0, gcd: 1, tg: 'enemy', d }, o);

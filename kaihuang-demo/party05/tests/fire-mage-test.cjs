@@ -38,7 +38,8 @@ function run(){
     const g=newDungeon(ps,'ruins',123,{}),u=g.player,e=g.units.find(x=>x.team);
     const chance=()=>critChance(g,u,e,{khFrom:'m_bolt'});
     close(chance(),panel);
-    check.equal(castSk(g,u,'m_wit'),'ok');
+    check.equal(castSk(g,u,'m_wit'),'unknown');
+    khBurstTick(g,true);
     check.equal(g.pb.m_wit,600);
     close(chance(),panel+.03);
     const ally=g.party.find(x=>x!==u);
@@ -55,7 +56,7 @@ function run(){
   const g=newDungeon(charStats(ch),'ruins',321,{}),u=g.player,e=g.units.find(x=>x.team);
   e.hp=e.hpMax=1000000;
   u.target=e.id;u.x=u.px=e.x;u.y=u.py=e.y+180;
-  g.rnd=()=>u.crit+.015;
+  g.rnd=()=>u.crit+.03+.015; // 灵光被动常驻。
   for(const [from,to] of [[0,1],[1,0]]){
     check.equal(castSk(g,u,'m_bolt'),'ok');
     for(let i=0;i<120&&(u.t2s.kin||0)===from;i++)tickG(g);

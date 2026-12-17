@@ -74,7 +74,7 @@ function buildArena() {
     '<div class="avtiles">' + tile('crit', '胜场', rec.w) + tile('day', '连胜', rec.s) + tile('il', '最高连胜', rec.b) + tile('gold', '赢了得', '+' + arenaGold(CH, tier)) + '</div>' +
     '<button class="big" id="avgo">开打</button><div class="avbtn"><button class="btn sm" id="avback">回主城</button><button class="btn sm" id="avnew">换个对手</button></div></div>' +
     card('foe', o, FAC[o.fac].n.split(' · ')[1] + ' · 对手', ot, skRow(F.ps.sk.slice(0, SK_SLOTS))) + '</div>' +
-    '<div id="avdet"><button id="avhelp">？</button><span>' + (sel === '?' ? '两分钟一场：先倒下的输；到时间按剩下的血量百分比判。两边生命是平时的两倍半、治疗打折（越拖越低），不能喝药，没有全队增益。读条被打断会锁 3 秒；眩晕、定身刚解开的几秒不会再中。' :
+    '<div id="avdet"><button id="avhelp">？</button><span>' + (sel === '?' ? '两分钟一场：先倒下的输；到时间按剩下的血量百分比判。两边生命是平时的两倍半、治疗打折（越拖越低），不能喝药，全队增益和流派爆发停用。读条被打断会锁 3 秒；眩晕、定身刚解开的几秒不会再中。' :
       sel && SK[sel] ? '<b>' + SK[sel].n + '</b>' + SK[sel].d : '点技能图标看说明。' + (tier === 0 ? '前 3 场是新手，之后对手会越来越强。' : tier === 1 ? '这一档是老手：会打断、会躲、会拉开距离。' : '高手：反应快、失误少；你连胜越多它越硬。')) + '</span></div>';
   paintIcons($('#s-arena')); const ps = $$('#s-arena canvas.pt'); arenaPaint(ps[0], heroLook(CH), 1); arenaPaint(ps[1], mkLook(o.cls, o.race, o.fac, tier), -1);
   $('#avgo').onclick = () => { sfx('click'); enterArena() }; $('#avback').onclick = () => { sfx('click'); buildCity(); uiShow('city') }; $('#avnew').onclick = () => { sfx('click'); arenaNewFoe(); buildArena() };

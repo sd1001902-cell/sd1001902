@@ -19,6 +19,7 @@ const SK_ART = {
   h_conc: 'conc', h_horn: 'horn', h_pierce: 'pierce', h_bite: 'bite', h_bomb: 'bomb', r_cut: 'rend', r_kick: 'kick', r_step: 'shadow', r_oil: 'oil', r_stab: 'stab', r_cloud: 'cloud', r_flurry: 'flurry',
 };
 SK_ART.w_army = 'army';      /* 破军原来跟震地共用一张画，输出战士两个都带在栏上分不清（庚第二轮） */
+for(const id in SK)if(SK[id].burst && ICO.has(id))SK_ART[id]=id;
 for (const id in SK_ART) if (SK[id]) SK[id].ic = SK_ART[id];
 /* 灰着画的颜色（没学会、冷却中）：调用的地方传这几种灰色进来时，整张图去色 */
 const ICON_DIM = { '#6a645a': 1, '#b8b0a0': 1, '#8a8272': 1 }, ICON_SPR = new Map();

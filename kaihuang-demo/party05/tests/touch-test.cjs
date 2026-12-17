@@ -67,6 +67,38 @@ function run(){
       eq(G.ev.filter(e=>e.k==='sk'&&e.u===p.id&&e.id==='m_ice').length,1);
       point('up',10,HUD.joy);verify(!JOY.on&&!PT.size&&!i.mx&&!i.my)
     });
+    test('移动时点弧顶爆发，冷却不重放也不抢摇杆',(i,p,m)=>{
+      const id=p.sk[SK_SLOTS];eq(id,khBurstId(CH));eq(SK[id].n,'点燃');
+      for(const b of HUD.btn)verify(Math.hypot(b.x-HUD.buff.x,b.y-HUD.buff.y)>=b.r+HUD.buff.r+10);
+      m.combat=true;push(12);point('down',13,HUD.buff);point('up',13,HUD.buff);
+      verify(JOY.on&&i.mx>.99);eq(i.press.length,1);eq(i.press[0],SK_SLOTS);
+      step();verify(khBurstLeft(G)>0 && p.cds[id]>0);
+      verify(stCollect(G,p,'me').some(v=>v.k==='burst:'+id && v.t>0));
+      point('down',14,HUD.buff);point('up',14,HUD.buff);eq(i.press.length,0);
+      point('up',12,HUD.joy);verify(!JOY.on&&!PT.size);
+      eq(G.ev.filter(e=>e.k==='khBurst').length,1);
+    });
+    test('按 8 不打断炎爆，与触摸同拍只执行一次',(i,p,m)=>{
+      m.combat=true;point('down',15,HUD.btn[2]);point('up',15,HUD.btn[2]);step();
+      const cast=p.cast;eq(cast?.id,'m_pyro');
+      window.emit('keydown',{key:'8'});window.emit('keydown',{key:'8',repeat:true});
+      eq(i.press.length,1);eq(i.press[0],SK_SLOTS);
+      point('down',16,HUD.buff);point('up',16,HUD.buff);eq(i.press.length,1);
+      window.emit('keyup',{key:'8'});step();eq(p.cast,cast);
+      eq(G.ev.filter(e=>e.k==='khBurst').length,1);
+    });
+    test('爆发与被动说明、三系预览和七个自由格互相独立',()=>{
+      const before=JSON.stringify(CH.bar),id=khBurstId(CH);
+      SKP.owner=CH.id;SKP.sel={k:'buff'};
+      const html=skPageHtml(charStats(CH));
+      eq((html.match(/data-slot=/g)||[]).length,SK_SLOTS);
+      verify(html.includes(SK[id].d)&&html.includes('被动 · '+SK[CLS[CH.cls].buff].n));
+      verify(!skpPut(0,id)&&!skpPut(0,CLS[CH.cls].buff));
+      for(let ti=0;ti<3;ti++){
+        const want=SK[khBurstId(CH,ti)];verify(khBurstPreview(ti).includes(want.d));
+      }
+      eq(khBurstId(CH),id);eq(JSON.stringify(CH.bar),before);
+    });
     test('第二指误触不抢占已活动的摇杆',i=>{
       push(20);const second={x:HUD.joy.x+100,y:HUD.joy.y-30};
       point('down',21,second);point('move',20,{x:HUD.joy.x+54,y:HUD.joy.y-65});

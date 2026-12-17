@@ -19,6 +19,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/youdu.js */
 /* @include combat/talents.js */
 /* @include combat/procs.js */
+/* @include combat/burst.js */
 /* @include combat/warrior-rogue.js */
 /* @include combat/paladin-priest.js */
 /* @include combat/mage-hunter.js */
@@ -32,6 +33,11 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include raid/duties.js */
 /* @include combat/tuning.js */
 /* @include raid/night.js */
+/* @include raid/night-bridge.js */
+/* @include raid/night-manor.js */
+/* @include raid/night-chapel.js */
+/* @include raid/night-throne.js */
+/* @include render/night-throne.js */
 /* @include pvp/battleground.js */
 /* @include raid/sky.js */
 /* @include combat/statistics.js */

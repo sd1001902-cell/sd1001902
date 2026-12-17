@@ -7,6 +7,7 @@ function heroicCombat(){
   const ch=newChar('seal','human','mage','雷雨');
   ch.lv=40;
   const ps=charStats(ch);
+  assert.equal(khHeroRaidHint(),'首领生命 +65% · 攻强 +65.31% · 装等 +4');
   const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic});
   const enemies=g=>g.units.filter(e=>e.team===1);
   const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
@@ -39,8 +40,13 @@ function heroicCombat(){
       const base=MOB[e.mob].hp*lvK(e.lv)*(e.pk?hero.map.hpK||1:1)*dgTalK(id);
       const hp=base*(boss&&!e.sumBy?1.01:1);
       assert.equal(a[i].hpMax,Math.round(hp),e.mob);
-      assert.equal(e.hpMax,Math.round(hp*(boss?1.25:1.1)),e.mob);
-      assert.equal(e.pow,a[i].pow*(boss?1.15:1.1),e.mob);
+      assert.equal(e.hpMax,Math.round(hp*(boss?1.65:1.1)),e.mob);
+      assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
+      if(boss){
+        // 旧英雄生命在生成时已取整，允许反算时出现 1 点以内偏差。
+        assert(Math.abs(e.hpMax-Math.round(Math.round(hp*1.375)*1.20))<=1,e.mob);
+        assert(Math.abs(e.pow-a[i].pow*1.3225*1.25)<1e-8,e.mob);
+      }
       if(!e.sumBy){if(boss)bosses++;else packs++}
     }
     if(id==='tianqing')assert.equal(b.filter(e=>e.m7main && e.def.boss).length,2);
@@ -58,6 +64,10 @@ function heroicCombat(){
     }
     assert(normal.player.hp<normal.player.hpMax);
     assert.equal(hero.player.hp,normal.player.hp);
+    // 在两种难度下交给实际伤害流程结算，验证固定比例伤害不变、常规攻击只提高一次。
+    const hit=(g)=>dealDmg(g,g.bossU[0],g.player,100,{nocrit:1});
+    const ordinary=hit(normal),hard=hit(hero);
+    assert(ordinary>0 && Math.abs(hard-ordinary*1.653125)<1.4,id);
   }
   assert.equal(bosses,24);
   assert(packs>0);

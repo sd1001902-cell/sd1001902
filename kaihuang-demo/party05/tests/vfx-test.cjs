@@ -137,6 +137,38 @@ function exercise(){
   }
   FX.rings.length=0;G.ev.push({k:'sk',id:'m_ring',u:u.id,t:0});drainEvents(G);
   check(FX.rings.length===1&&FX.rings[0].x===u.x,'原版霜环仍在脚下');
+  // 每个流派用实际角色装上第八键，核对实绘、激活挂点、天赋预览与冷却。
+  const plates=new Set();
+  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++){
+    CH=newChar('seal','human',cls,'试演');CH.lv=LV_CAP;lvLearn(CH);
+    for(const talent of TREE[cls][ti].t)while(talCan(CH,talent.id))talAdd(CH,talent.id);
+    G=newDungeon(charStats(CH),'ruins',991,{});
+    const p=G.player,id=p.sk[SK_SLOTS],sk=SK[id];
+    check(sk?.burst && sk.ti===ti && id===khBurstId(CH,ti),cls+' 主修爆发不对应');
+    check(ICO.has(sk.ic) && !plates.has(sk.ic),id+' 图标缺失或重复');plates.add(sk.ic);
+    check(khBurstPreview(ti).includes(sk.d),id+' 天赋预览不符');
+    const paint=()=>{
+      const cv=canvas(144,144),c=cv.getContext('2d');
+      c.scale(2,2);c.translate(36-HUD.buff.x,36-HUD.buff.y);khBurstDial(c,G,NOW);
+      return cv.toBuffer('image/png');
+    };
+    const ready=paint(),at=khFxAnchor(p,1,66);
+    G.ev.length=FX.rings.length=FX.texts.length=0;
+    check(castSk(G,p,id,true)==='ok',id+' 未开启');
+    drainEvents(G);
+    const title=FX.texts.find(q=>q.s===sk.n);
+    check(!!title,id+' 激活提示缺失');
+    match([title.x,title.y,title.z],at,id+' 激活提示偏移');
+    G.t=4.5;p.cds[id]=sk.cd-G.t;const running=paint();
+    G.t=sk.dur+1;p.cds[id]=sk.cd-G.t;const cooling=paint();
+    check(!ready.equals(running)&&!ready.equals(cooling)&&!running.equals(cooling),id+' 三种按钮状态相同');
+    if(id==='m_ignite'){
+      const target=G.units.find(q=>q.team===1);
+      khIgniteAdd(target,p,250);
+      check(stCollect(G,target,'tg').some(e=>e.ic===sk.ic&&e.d.includes('100')),'点燃余量未显示');
+    }
+  }
+  check(plates.size===18,'未覆盖全部爆发图标');
   return checks;
 }
 
@@ -153,6 +185,6 @@ function main(file){
   };
   const js=raw.replace('/* party05-end */',()=> 'globalThis.test='+exercise.toString()+';');
   new Script(js+'\nglobalThis.checks=test();',{filename:file}).runInNewContext(env,{timeout:30000});
-  console.log('PASS 战斗特效 · 炎弹、紫弹、陨石、朱雀、连环电、首领预警、骑乘和多重强化，共 '+env.checks+' 项断言');
+  console.log('PASS 战斗特效 · 炎弹、紫弹、陨石、朱雀、连环电、首领预警、骑乘、多重强化和 18 流派爆发，共 '+env.checks+' 项断言');
 }
 try{main(process.argv[2]||'index.html')}catch(error){console.error(error.stack);process.exitCode=1}

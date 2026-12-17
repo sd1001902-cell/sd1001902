@@ -1,0 +1,360 @@
+/* 雾门长桥。石翼锁的是方向，狼王追的是旧足迹。
+   marks[0] 是给指针与接替者的路标，判定只读实际位置，和停留时长无关。 */
+function ntBridgeBegin(g,b,n) {
+  const stone=b.mob==='nt_gargoyle', late=b.hp<=b.hpMax*.5;
+  const j=ntJob(g,b,stone?'stone':'wolf',stone?6:late?8:6.8);
+  const p=g.player.alive?g.player:ntBuddy(g)||liveP(g)[0];
+  if(!p){ntDrop(g);return}
+  j.late=late;
+  j.marks.push({x:p.x,y:p.y,r:18,by:p.id});
+  if(p!==g.player)ntOrder(g,p,j.marks[0]);
+  if(stone)ntStoneSet(g,b,n,j,p);
+  else ntHuntSet(g,b,n,j,p);
+}
+function ntBridgeTick(g,b,n,j,dt) {
+  const m=j.marks[0];if(!m)return ntDrop(g);
+  let p=g.byId[m.by];
+  if(!p?.alive){
+    delete j.orders[m.by];
+    p=ntBuddy(g)||liveP(g)[0];if(!p)return;
+    m.by=p.id;ntOrder(g,p,m);
+    // 队友需自己赶路；不把阵亡点和替补位置连成一条可触发猎索的线。
+    if(j.kind==='wolf'){
+      j.last={x:p.x,y:p.y};
+      j.until+=1.5;n.until=j.until;
+    }else if(!j.locked){
+      j.lockAt+=1.5;j.until+=1.5;n.until=j.lockAt;
+    }
+  }
+  if(j.kind==='stone')ntStoneTick(g,b,n,j,p);
+  else ntHuntTick(g,b,n,j,p);
+}
+
+function ntStoneSet(g,b,n,j,p){
+  const q=g.byId[n.twin],s=n.cycle%2?1:-1;
+  if(!q?.alive)return ntClose(g,b,false,'石翼已离开');
+  b.ntPose='stone';q.ntPose='dive';q.act='raise';q.actT=0;
+  // 即便主坦把石躯拖到了封场边，也要给身后引线和侧闪留路。
+  const base=ntNear(b,b.x,b.y,209);
+  const a=datan2(p.y-base.y,p.x-base.x)+s*(1.12+.11*(n.cycle%3));
+  const x=dcos(a),y=dsin(a);
+  const origin=ntNear(b,base.x-218*x,base.y-218*y,43);
+  Object.assign(j,{base,origin,from:{x:q.x,y:q.y},old:{x:b.x,y:b.y},sx:-s*y,sy:s*x});
+  j.lockAt=g.t+Math.max(3.55,dist(base,p)/151+1.32)+(j.late?.45:0);
+  j.until=j.lockAt+2.25;
+  ntSay(g,j.late?'石躯会横移 · 跟线修正':'引石翼撞本体 · 让线穿过石躯',j.lockAt);
+}
+function ntStoneTick(g,b,n,j,p){
+  const t=g.t,age=t-j.t0,q=g.byId[n.twin],o=j.origin,m=j.marks[0];
+  if(!q?.alive)return ntClose(g,b,false,'石翼已离开');
+  if(!j.locked){
+    const slide=j.late?clamp((age-1.05)/.85,0,1)*77:0, k=clamp(age/.65,0,1);
+    b.x=lerp(j.old.x,j.base.x,k)+j.sx*slide;
+    b.y=lerp(j.old.y,j.base.y,k)+j.sy*slide;
+    q.x=lerp(j.from.x,o.x,k);q.y=lerp(j.from.y,o.y,k);
+    const d=dist(b,o)||1;
+    const goal=ntNear(b,b.x+125*(b.x-o.x)/d,b.y+125*(b.y-o.y)/d);
+    m.x=goal.x;m.y=goal.y;
+    const aim=datan2(p.y-o.y,p.x-o.x);
+    q.face=aim;
+    j.dx=dcos(aim);j.dy=dsin(aim);
+    const dx=b.x-o.x,dy=b.y-o.y;
+    j.along=dx*j.dx+dy*j.dy;
+    j.cross=dx*j.dy-dy*j.dx;
+    const f={cx:b.arena.x,cy:b.arena.y,r:b.arena.r};
+    // 瞄准玩家背后少许距离，刻意贴住石躯正面不能白拿一次破甲。
+    const reach=dist(p,o);
+    j.range=Math.min(548,reach+64,boxReach(f,o.x,o.y,aim,37));
+    j.radius=b.r+q.r*.82;
+    j.lined=j.along>0&&reach>=j.along+32&&j.along<=j.range&&Math.abs(j.cross)<=j.radius;
+    if(age>.7)n.goal=j.lined?'已对准 · 等锁线再闪':'绕到石躯背面 · 让线穿过它';
+    if(t+1e-6<j.lockAt)return;
+    j.locked=true;j.launch=t+1.16;j.reach=0;
+    ntSay(g,j.lined?'锁线！横移躲开碎石':'偏离石躯！快闪开',j.launch);
+    // 标出就近的一侧，另一侧同样安全。续走比折返回石躯更安全。
+    const left=ntNear(b,p.x-j.dy*122,p.y+j.dx*122,30);
+    const right=ntNear(b,p.x+j.dy*122,p.y-j.dx*122,30);
+    const space=a=>Math.abs((a.x-o.x)*j.dy-(a.y-o.y)*j.dx)+dist(a,b)*.15;
+    const side=space(left)>space(right)?left:right;
+    m.x=side.x;m.y=side.y;
+  }
+  if(t<j.launch)return;
+  // 石翼实际冲到碰撞面，石屑继续沿锁定方向射出。扫过的区间每拍只判一次。
+  const last=j.reach;
+  j.reach=Math.min(j.range,(t-j.launch)*620);
+  const stop=j.lined?j.along-Math.sqrt(Math.max(0,j.radius*j.radius-j.cross*j.cross)):j.range;
+  const travel=Math.min(j.reach,stop);
+  q.x=o.x+travel*j.dx;q.y=o.y+travel*j.dy;
+  q.moving=+(j.reach<stop);
+  if(j.lined&&j.reach>=stop&&!j.crack){
+    j.crack=t;
+    ev(g,{k:'boom',x:q.x,y:q.y,r:70});
+    q.ntPose='down';
+  }
+  const x=p.x-o.x,y=p.y-o.y,along=x*j.dx+y*j.dy;
+  if(!j.hit&&along>=last-20&&along<=j.reach+20&&Math.abs(x*j.dy-y*j.dx)<=47){
+    j.hit=true;
+    raidHit(g,b,p,.28);
+    if(p.alive)ydPush(g,q,p,98,.08,.38);
+    if(g.state!=='play')return;
+  }
+  if(j.reach<j.range&&t<j.until)return;
+  // 被碎石扫中仍能破甲，代价是击退、掉血和更短的输出时间。
+  ntClose(g,b,j.lined,j.lined?(j.hit?'石甲已破 · 下次横移躲碎石':'双翼相撞 · 石甲崩裂'):'石翼撞空 · 石躯回血');
+  if(j.lined&&j.hit)n.weak=t+3;
+}
+
+// 每轮择一条折线，从玩家处出发；半血后反折第三道索。端点也要在桥面内。
+const NT_SNARE_PCT=.8;
+function ntHuntSet(g,b,n,j,p){
+  b.ntPose='dive';
+  const count=j.late?3:2;
+  let best=-Infinity;
+  for(let h=0;h<24;h++)for(const s of [1,-1]){
+    let start={x:p.x,y:p.y},score=0;
+    const gates=[];
+    for(let i=0;i<count;i++){
+      const a=h*TAU/24+s*(i%2?1.43:0);
+      const dx=dcos(a),dy=dsin(a),len=i===0?138:174;
+      const m={x:start.x+dx*len,y:start.y+dy*len,dx,dy};
+      gates.push(m);
+      const d=dist(m,b.arena);
+      score-=Math.max(0,d-b.arena.r+105)*20+d*.12;
+      // 追猎首步不可让狼挡住玩家。
+      if(!i){
+        const along=(b.x-p.x)*dx+(b.y-p.y)*dy;
+        if(along>0&&along<185&&Math.abs((b.x-p.x)*dy-(b.y-p.y)*dx)<60)score-=650;
+        score+=Math.min(200,dist(b,m))*.4;
+      }
+      start=m;
+    }
+    const exit={x:start.x+start.dx*92,y:start.y+start.dy*92};
+    score-=Math.max(0,dist(exit,b.arena)-b.arena.r+40)*16;
+    // 中央起跑时也轮换折向，避免连续几轮同一线路。
+    score+=s*(n.cycle%2?1:-1)*18+28*dsin(h*TAU/24+n.cycle*2);
+    if(score>best){best=score;j.gates=gates;j.exit=exit}
+  }
+  j.i=0;j.sprung=0;j.bites=0;j.from={x:b.x,y:b.y};
+  j.last={x:p.x,y:p.y};j.trail=[];j.delay=1.38;
+  ntHuntGuide(g,j);
+}
+function ntHuntGuide(g,j){
+  const gate=j.gates[j.i],m=j.marks[0];
+  if(gate){
+    // 路标在索后，避免 AI 到索前就停下。
+    m.x=gate.x+gate.dx*25;m.y=gate.y+gate.dy*25;
+    ntSay(g,'穿过第 '+(j.i+1)+' 道金索 · 别回头',j.until);
+  }else{
+    m.x=j.exit.x;m.y=j.exit.y;
+    ntSay(g,'跑出猎索 · 等狼入网',j.until);
+  }
+}
+function ntHuntTick(g,b,n,j,p){
+  const t=g.t,s=j.last,m=j.gates[j.i];
+  const pos={x:p.x,y:p.y,t};
+  if(m){
+    const a=(s.x-m.x)*m.dx+(s.y-m.y)*m.dy;
+    const z=(p.x-m.x)*m.dx+(p.y-m.y)*m.dy;
+    // 必须穿过两根灯桩之间的有限线段。跑过头可回穿，瞬移越索无效。
+    if(a*z<=0&&a!==z&&dist(p,s)<85){
+      const f=a/(a-z);
+      const x=lerp(s.x,p.x,f)-m.x,y=lerp(s.y,p.y,f)-m.y;
+      if(Math.abs(x*m.dy-y*m.dx)<=63){
+        m.armed=t;pos.trigger=m;
+        j.i++;ntHuntGuide(g,j);
+        // 已经穿过第一道时，近战提前向终点包抄。替补引狼的人沿用自己的路标。
+        if(j.i===1){
+          const tail=j.gates[j.gates.length-1];
+          for(const u of g.party)if(u.alive&&u!==p&&u!==g.player&&CLS[u.cls]?.auto?.melee)
+            ntOrder(g,u,{x:tail.x,y:tail.y,r:46});
+        }
+      }
+    }
+    // 从灯桩外绕过时，向反面引导补穿同一条索，不能再把人指向同侧。
+    if(!m.armed){
+      const side=z>0?-25:25;
+      j.marks[0].x=m.x+m.dx*side;j.marks[0].y=m.y+m.dy*side;
+    }
+  }
+  j.last=pos;j.trail.push(pos);
+  // 延时重走每一拍足迹，触网和扑咬也使用狼王真身坐标。
+  const age=t-j.t0,trail=j.trail;
+  let dest=trail[0];
+  if(age<j.delay){
+    const k=age/j.delay;
+    dest={x:lerp(j.from.x,dest.x,k),y:lerp(j.from.y,dest.y,k)};
+  }else{
+    while(trail.length>1&&trail[1].t<=t-j.delay+1e-6)trail.shift();
+    dest=trail[0];
+  }
+  const d=dist(dest,b);
+  if(d>.1){
+    b.face=datan2(dest.y-b.y,dest.x-b.x);
+    b.walk+=d*.11;b.moving=1;
+  }
+  const spot=ntNear(b,dest.x,dest.y,b.r);
+  b.x=spot.x;b.y=spot.y;
+  if(dest.trigger&&!dest.trigger.sprung){
+    dest.trigger.sprung=t;j.sprung++;
+    ev(g,{k:'trap',x:b.x,y:b.y});
+    // 只在狼身踏过时反伤一次；按血量上限结算，不吃暴击、易伤及爆发倍率。
+    dealDmg(g,p,b,b.hpMax*NT_SNARE_PCT/100,{raw:1,nocrit:1,khEcho:1,ntMirror:1});
+    if(!b.alive||g.state!=='play')return;
+    n.goal='猎索反伤 '+NT_SNARE_PCT+'% · '+(j.i===j.gates.length?'跑开':'穿第 '+(j.i+1)+' 索');
+    if(j.sprung===j.gates.length){
+      // ntClose 将狼王固定于最后一条猎索，而非玩家的离场指针。
+      j.marks[0].x=b.x;j.marks[0].y=b.y;
+      return ntClose(g,b,true,'狼王倒地 · 猎索反伤 '+(NT_SNARE_PCT*j.sprung).toFixed(1)+'%');
+    }
+  }
+  if(age>=j.delay&&dist(p,b)<59&&t>=(j.nextBite||0)){
+    b.act='atk';b.actT=0;j.bites++;j.nextBite=t+1.7;
+    raidHit(g,b,p,.22);
+    if(g.state!=='play')return;
+    if(j.bites===2)return ntClose(g,b,false,'两次被扑 · 狼群赶到');
+    ntSay(g,'被扑！拉开距离再穿索',j.until);
+  }
+  if(t>=j.until-1e-6)return ntClose(g,b,false,'猎索未合 · 幼狼扑向后排');
+}
+
+// 预警线与猎索在演员脚下；箭头与序号在演员上层，窄屏也能向画外目标跑。
+function ntBridgeDraw(c,g,n,j,b){
+  if(!j?.marks[0])return;
+  const z=VIEW.z,t=g.t;
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(j.kind==='stone'){
+    if(j.dx==null){c.restore();return}
+    const [x,y]=W2S(j.origin.x,j.origin.y);
+    c.translate(x,y);c.scale(z,z*KY);c.rotate(Math.atan2(j.dy,j.dx));
+    const l=j.range,k=j.locked?'#ff9875':j.lined?'#8af7cd':'#ffcb79';
+    c.fillStyle=j.locked?'#fc422446':j.lined?'#4cdbc72c':'#ffc86d24';
+    c.fillRect(0,-47,l,94);
+    if(j.reach){c.fillStyle='#ffb55b57';c.fillRect(Math.max(0,j.reach-84),-44,Math.min(84,j.reach),88)}
+    c.beginPath();
+    for(const s of [-47,47]){c.moveTo(0,s);c.lineTo(l,s)}
+    c.strokeStyle='#2c1919de';c.lineWidth=6;c.stroke();
+    c.lineWidth=3;c.strokeStyle=k;c.stroke();
+    if(!j.locked)c.setLineDash([13,10]);
+    c.beginPath();c.moveTo(0,0);c.lineTo(l,0);
+    c.lineWidth=3;c.stroke();c.setLineDash([]);
+    if(!FX.low){
+      for(let h=(t*95)%72;h<l;h+=72){
+        c.beginPath();c.moveTo(h-14,-17);c.lineTo(h,0);c.lineTo(h-14,17);
+        c.lineWidth=5;c.strokeStyle='#352324bf';c.stroke();
+        c.lineWidth=3;c.strokeStyle=k;c.stroke();
+      }
+    }
+    if(j.crack){
+      const f=clamp((g.t-j.crack)*2.5,0,1);
+      for(let i=0;i<(FX.low?5:13);i++){
+        const h=j.along+f*(90+(i*57)%205),v=(i%2?1:-1)*f*((i*13)%44);
+        c.beginPath();c.moveTo(h,v);c.lineTo(h-22,v-3);c.lineTo(h-15,v+5);c.closePath();
+        c.fillStyle=i%2?'#fff3b7':'#c78d66';c.fill();
+      }
+    }
+  }else if(j.kind==='wolf'){
+    const trail=j.trail;
+    if(trail.length){
+      c.beginPath();
+      for(const pt of trail){const [x,y]=W2S(pt.x,pt.y);c.lineTo(x,y)}
+      c.strokeStyle='#361a24b8';c.lineWidth=5;c.stroke();
+      c.setLineDash([4,6]);c.strokeStyle='#ffa298';c.lineWidth=2;c.stroke();c.setLineDash([]);
+      if(!FX.low)for(let i=1;i<trail.length;i+=7){
+        const a=trail[i],u=trail[i-1];if(dist(a,u)<1)continue;
+        const [x,y]=W2S(a.x,a.y);
+        c.save();c.translate(x,y);c.rotate(Math.atan2((a.y-u.y)*KY,a.x-u.x));
+        c.translate(0,(i%2?1:-1)*5);c.fillStyle='#ffe1c5';
+        c.beginPath();c.arc(0,0,2.2,0,TAU);c.fill();
+        for(let h=-1;h<=1;h++){c.beginPath();c.arc(4-Math.abs(h),h*2.8,1.15,0,TAU);c.fill()}
+        c.restore();
+      }
+    }
+    for(const [i,d] of j.gates.entries()){
+      const [x,y]=W2S(d.x,d.y);
+      const on=i===j.i,col=d.sprung?'#afe49e':d.armed?'#83e2e3':on?'#ffd670':'#958ca5';
+      c.save();c.translate(x,y);c.scale(z,z*KY);c.rotate(Math.atan2(d.dy,d.dx));
+      c.beginPath();
+      for(const dx of [-5,5]){
+        c.moveTo(dx,-63);c.quadraticCurveTo(dx+(d.armed?12:0),0,dx,63);
+      }
+      c.strokeStyle='#171520';c.lineWidth=6;c.stroke();c.strokeStyle=col;c.lineWidth=3;c.stroke();
+      if(!d.sprung&&!FX.low){
+        c.beginPath();c.moveTo(-5,-60);
+        for(let h=0;h<=12;h++)c.lineTo((h%2?1:-1)*5,10*h-60);
+        c.lineWidth=1.7;c.stroke();
+      }
+      if(on){
+        c.beginPath();c.moveTo(-14,-14);c.lineTo(1,0);c.lineTo(-14,14);
+        c.lineWidth=8;c.strokeStyle='#261e25';c.stroke();c.lineWidth=5;c.strokeStyle='#fff0ac';c.stroke();
+      }
+      c.restore();
+      for(const s of [-63,63]){
+        const [X,Y]=W2S(d.x-d.dy*s,d.y+d.dx*s);
+        c.save();c.translate(X,Y);const scale=clamp(z,.56,1.05);c.scale(scale,scale);
+        c.fillStyle='#504861';c.strokeStyle='#171521';c.lineWidth=2;
+        c.beginPath();c.moveTo(-9,1);c.lineTo(-5,-7);c.lineTo(-5,-18);
+        c.lineTo(-9,-24);c.lineTo(0,-35);c.lineTo(9,-24);
+        c.lineTo(5,-18);c.lineTo(5,-7);c.lineTo(9,1);c.closePath();c.fill();c.stroke();
+        c.fillStyle=col;
+        c.beginPath();c.moveTo(-6,-24);c.lineTo(0,-31);c.lineTo(6,-24);c.lineTo(0,-16);c.closePath();c.fill();
+        c.fillRect(-6,-8,12,2);
+        c.restore();
+      }
+    }
+  }
+  c.restore();
+}
+function ntBridgeTop(c,g,n,j,b){
+  const m=j?.marks[0];if(!m)return;
+  const p=g.byId[m.by];if(!p?.alive)return;
+  const [x,y]=W2S(p.x,p.y),[tx,ty]=W2S(m.x,m.y);
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(j.kind==='wolf'){
+    for(const [i,d] of j.gates.entries()){
+      if(d.sprung)continue;
+      const [gx,gy]=W2S(d.x,d.y),on=i===j.i;
+      const col=d.armed?'#8ee3e9':on?'#ffe18b':'#c0bacc';
+      if(on){
+        // 透过狼身和队伍仍能看清当前猎索两端与需要穿越的线段。
+        const a=W2S(d.x+63*d.dy,d.y-63*d.dx),b=W2S(d.x-63*d.dy,d.y+63*d.dx);
+        c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);
+        c.strokeStyle='#211a24bd';c.lineWidth=4;c.stroke();
+        c.strokeStyle=col;c.lineWidth=1.6;c.stroke();
+        c.beginPath();
+        for(const [xx,yy] of [a,b]){c.moveTo(xx+3,yy);c.arc(xx,yy,3,0,TAU)}
+        c.fillStyle=col;c.fill();
+      }
+      c.beginPath();c.arc(gx,gy-17,on?10:8,0,TAU);
+      c.fillStyle='#1c1625';c.fill();c.lineWidth=1.7;c.strokeStyle=col;c.stroke();
+      if(d.armed){
+        c.beginPath();c.moveTo(gx-4,gy-17);c.lineTo(gx-1,gy-14);c.lineTo(gx+4,gy-20);
+        c.lineWidth=2;c.stroke();
+      }else txt(c,String(i+1),gx,gy-13,'700 12px '+FONTN,col,'center',0);
+    }
+  }
+  const ready=j.kind==='stone'&&!j.locked&&j.lined;
+  const col=j.locked?'#ffab8b':ready?'#9bffc8':'#ffe595';
+  if(j.kind==='stone'&&j.dx!=null){
+    const [bx,by]=W2S(b.x,b.y);
+    const r=clamp(54*VIEW.z,21,51);
+    c.beginPath();
+    for(let i=0;i<4;i++){
+      const a=i*PI/2+.18;
+      c.moveTo(bx+r*Math.cos(a),by+r*KY*Math.sin(a));
+      c.ellipse(bx,by,r,r*KY,0,a,(i+1)*PI/2-.18);
+    }
+    // 画出缺口准星，锁定时与地面的红线同色。
+    c.strokeStyle='#19181e';c.lineWidth=4;c.stroke();c.strokeStyle=col;c.lineWidth=2;c.stroke();
+  }
+  if(!ready&&dist(p,m)>m.r){
+    const d=Math.hypot(tx-x,ty-y);
+    c.translate(x,y);c.rotate(Math.atan2(ty-y,tx-x));
+    c.translate(Math.min(d,32+2*Math.sin(g.t*8)),0);
+    for(let i=0;i<(d>80?2:1);i++){
+      c.beginPath();c.moveTo(-5,-7);c.lineTo(5,0);c.lineTo(-5,7);c.lineTo(-2,0);c.closePath();
+      c.fillStyle=col;c.fill();c.strokeStyle='#271c1a';c.lineWidth=1.6;c.stroke();
+      c.translate(10,0);
+    }
+  }
+  c.restore();
+}

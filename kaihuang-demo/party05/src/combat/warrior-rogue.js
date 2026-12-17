@@ -25,6 +25,7 @@ function khFrontHurt(g,u,d) {
   khPathShield(g,u,p,Math.round(u.hpMax*.15),8,'不屈意志');
 }
 function khFrontSunder(g,u,e,inc,cap) {
+  if(inc===1 && khBurstKey(g,u)==='w_break')inc++;
   const prev=hasBuff(e,'sunder',u.id)?.n||0, n=inc?Math.min(cap,prev+inc):cap;
   addBuff(e,'sunder',12,{n,by:u.id});
   if (u!==g.player || n<cap) return;

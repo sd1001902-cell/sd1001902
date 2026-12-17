@@ -6,6 +6,14 @@ const assert=require('node:assert/strict');
 
 function trial(){
   sceneRaidMap=()=>{};
+  // 旧教程标记首次进永夜应弹新版。只替代弹窗绘制，继续执行原来的已读回调。
+  let tutorial=0;
+  popup=(title,html,actions)=>{
+    check.match(title,/永夜王庭/);
+    check.match(html,/借力破石/);
+    tutorial++;
+    actions[0].fn();
+  };
   loadGame();
   const ch=newChar('seal','human','mage','试炼者');
   ch.lv=40;ch.qd.q11=1;addChar(ch);
@@ -29,6 +37,11 @@ function trial(){
         check.ok(raidTag(id,h).includes((h?'英雄':'普通')+' · '+i+'/8'));
         enterDungeon(id,h);
         check.equal(!!G.heroic,h);
+        if(id==='night'){
+          check.equal(tutorial,1);
+          check.equal(localStorage.getItem('kh_party05_tut_night'),'3');
+          check.equal(PAUSED,false);
+        }
         check.equal(G.party.length,10);
         check.deepEqual(G.bossU.map(e=>e.mob),bosses.slice(i));
         check.equal(raidFrom(CH,id,h),i);

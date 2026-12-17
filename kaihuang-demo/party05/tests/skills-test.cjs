@@ -81,7 +81,7 @@ function run(){
       if(aimed)s.place(a+Math.PI);
       s.finish()
     }
-    const fired=events('sk');
+    const fired=events(sk.burst?'khBurst':'sk');
     eq(fired.length,1,'技能结算次数');eq(fired[0].id,id);
     if(aimed)eq(fired[0].t,target.id,'结算时丢失原目标');
     if(id===INTR_SK[cls]){
@@ -108,7 +108,7 @@ function run(){
     }
     if(a===0){
       for(let n=0;n<65;n++)tickG(g);
-      eq(events('sk').length,1,'命中后重复释放');
+      eq(events(sk.burst?'khBurst':'sk').length,1,'命中后重复释放');
       ok(Number.isFinite(u.dmg)&&Number.isFinite(u.res));
       for(const pr of shots)if(pr.k!=='meteor')ok(g.ev.some(e=>e.k==='hit'&&e.t===pr.tid),'弹道未抵达');
       if(shots.some(pr=>pr.k==='meteor'))ok(g.ev.some(e=>e.k==='boom'),'陨石未落地')
@@ -138,7 +138,15 @@ function run(){
   }
   for(const cls of CLS_LIST)for(const tree of [-1,0,1,2]){
     const ch=build(cls,tree);
-    for(const id of new Set([...knownSkills(ch),CLS[cls].buff])){
+    const passive=CLS[cls].buff;
+    test(cls+'/'+tree+' 被动续期',()=>{
+      const {g,u}=scene(cls,tree,passive);
+      ok(!u.sk.includes(passive));
+      eq(castSk(g,u,passive),'unknown');
+      khBurstTick(g,true);eq(g.pb[passive],PB_DUR);seen.add(passive);
+      g.pb[passive]=1;khBurstTick(g,true);eq(g.pb[passive],PB_DUR)
+    });
+    for(const id of new Set([...knownSkills(ch),khBurstId(ch)])){
       const label=cls+'/'+tree+'/'+id;seen.add(id);
       let cast=false;
       for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2])test(label+' @'+a,()=>{

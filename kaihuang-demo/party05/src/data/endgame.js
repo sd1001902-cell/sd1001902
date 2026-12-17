@@ -277,8 +277,8 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
   Object.assign(RAID_THEME,{
     nt_gargoyle:['灰蓝与铜金','石翼、残破的日轮'],
     nt_wolf:['靛蓝与银灰','弯月、银牙与足迹'],
-    nt_count:['绛红与旧金','血蔷薇、逆风的花瓣'],
-    nt_witch:['冷紫与亮银','碎镜、双重倒影'],
+    nt_count:['绛红与旧金','红心、换位的蔷薇棺'],
+    nt_witch:['冷紫与亮银','斜镜、折光与紫眼'],
     nt_rider:['铁灰与青焰','破盔、幽火、马蹄'],
     nt_siren:['孔雀蓝与金','乐谱与彩窗'],
     nt_king:['暗红与黄金','碎裂的王冠、倒星'],

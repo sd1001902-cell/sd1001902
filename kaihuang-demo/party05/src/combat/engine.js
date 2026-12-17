@@ -5,7 +5,7 @@
 const TICK = 1 / 30;
 /* 各挂各的减益：同一个怪身上，玩家和电脑队友（1.0.2 起也点天赋）的毒、流血、灼痕、灼魂、炎爆灼烧、破甲……各算各的，不互相顶掉（以前后挂的把先挂的整个顶掉，层数、主人都换了）。
    带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
-const OWN_BUFF = { poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1 };
+const OWN_BUFF = { poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
     if (b.t>0 && o?.hps<b.hps) return b;
@@ -60,12 +60,13 @@ function heroMul(G, src, tg, o) {
   if (f.backstab && o.melee && behind(src, tg)) k *= 1.15;
   if (f.pack && src.pet && src.pet.tid === tg.id) k *= 1.06;
   if (src.t2) k *= tal2Mul(G, src, tg, o);      /* 天赋第二层以后的伤害加成（21_tal2.js） */
-  return k;
+  return G.khBurst ? k*khBurstMul(G,src,tg,o) : k;
 }
 function critChance(G, src, tg, o) {
-  if (o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src)) || hasBuff(src, 'shcrit')) return 2; const f = src.flags || {};
+  const bk=khBurstKey(G,src);
+  if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src)) || hasBuff(src, 'shcrit')) return 2; const f = src.flags || {};
   const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;      /* 天赋第二层以后的暴击（21_tal2.js） */
-  return c2 + src.crit + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+  return c2 + src.crit + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
 }
 /* 契兽：跟着主人，咬主人的目标；不会挨打，伤害算主人的 */
 function petTick(G, u, dt) {
@@ -74,7 +75,7 @@ function petTick(G, u, dt) {
   if (on) { gx = tg.x; gy = tg.y; stop = tg.r + 26; p.tid = tg.id }
   const dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
   if (d > 420 && !on) { p.x = u.x; p.y = u.y } else if (d > stop) { const st = Math.min(d - stop, 215 * dt); p.x += dx / d * st; p.y += dy / d * st; p.walk += st * .11; p.mv = 1; p.face = datan2(dy, dx) } else p.mv = 0;
-  p.t -= khPetDelta(G,u,dt); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,tg) }
+  p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,tg) }
 }
 function mkHero(G, ps, x, y, me) {
   const C = CLS[ps.cls];
@@ -88,6 +89,7 @@ const BOT_RACE = { seal: { warrior: 'dwarf', priest: 'human', mage: 'elf', hunte
 function botSheet(cls, lv, fac, name) { const C = CLS[cls], L = lv || 10; return botTalSheet({ cls, name: name || BOT_NAME[cls], lv: L, fac: fac || 'seal', race: (BOT_RACE[fac] || BOT_RACE.seal)[cls], pow: lvK(L), hpMax: Math.round(C.hp * lvK(L)), armor: BOT_ARM[cls], crit: .15, sk: C.sk.filter(id => SK[id].lv <= L).concat(C.buff && SK[C.buff].lv <= L ? [C.buff] : []) }) }      /* 电脑队友也点天赋（24_bottal.js）：按名字挑主修 */
 /* 升级、换装备、点天赋以后，把场上那个人的数值换成新的（血量按比例留着） */
 function refreshHero(G, ps) {
+  if(G.khBurst && G.khBurst.id!==ps.sk[SK_SLOTS])G.khBurst=null;
   if(G.player.flags?.khBranch!==ps.flags?.khBranch || G.player.flags?.khInvest!==ps.flags?.khInvest)khResetPaths(G);
   if(ps.cls==='mage' && !ps.sk.includes('m_pyro')){
     G.player.hot=0;
@@ -142,6 +144,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
+    if(G.khBurst)amt*=khBurstTaken(G,tg);
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; const bounced=dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }); if(tg===G.player&&tg.cls==='warrior'&&bounced>0){o.khReflected=1;khFrontBlock(G,tg,src)} }                           // 盾反：减半，弹回去
   }      // 帮手活着减伤；露出破绽多挨
@@ -175,8 +178,9 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
   }
-  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1)); if (!tg.combat) engage(G, tg, src) }
+  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1)); if (!tg.combat) engage(G, tg, src) }
   if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
+  if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
   if(src?.sec?.leech&&d>0&&tg.team!==src.team)khLeech(G,src,Math.min(d,tg.hp+d));
   khHitPath(G,src,tg,d+abs,crit,o);
@@ -188,11 +192,14 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0) kill(G, tg, src);
+  else if(G.khBurst)khBurstHit(G,src,tg,d,crit,o);
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw, periodic) {
   if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
   if (G.kind === 'bg') amt *= bgHealK(G, src);                      /* 战场：治疗打折（23_bg.js） */
+  const bk=khBurstKey(G,src);
+  if(bk==='p_tide' && (!raw||periodic))amt*=1.35;
   if (src && src.healP > 1 && !raw) amt *= src.healP;
   if(periodic&&src?.sec)amt*=src.sec.heal;
   if(src===G.player&&src?.flags?.khBranch&&(!raw||periodic))amt*=khPath(G,src)?.power.heal||1;
@@ -206,6 +213,7 @@ function healU(G, src, tg, amt, raw, periodic) {
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
   if (src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
+  if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,G.khBurst,khHolyLow(G,src,tg),v*.45);
   if(src?.flags?.khLegend==='paladin')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
   return v;
 }
@@ -214,7 +222,7 @@ function kill(G, u, src) {
   if (u.team === 1 && u.def.twin && twinDown(G, u)) return;      // 同命：先垂死，另一只也倒了才真死（第二个副本）
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
-  if(u===G.player)khResetPaths(G);
+  if(u===G.player){khResetPaths(G);G.khBurst=null}
   // 同关重试不换关卡编号。仅在确认死亡后撤掉旧战斗的持续效果和临时层数。
   if (u.t2s) t2EndEffects(u);
   if (u.stk) u.stk = null;

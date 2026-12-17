@@ -226,7 +226,7 @@ function buildMenu() {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
+      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>3 级起全队增益自动续期。点轮盘顶端或按 8 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -257,14 +257,14 @@ function popup(title, html, btns, cls) {
 function showTut(kind, done) {
   // 一格一张图，下面只留一句话；点哪格，底下才出那一格的细说明
   const C = CLS[CH.cls], rows = kind === 'night' ? [
-    ['zone','第十三声钟','先学会引光','钟塔城敲响第十三声钟。桥上走着十个人，水里却有十一双眼睛。被晨光点名后，通常有 5 秒走进金环，停稳 0.6 秒。虚线变实线再离开。'],
-    ['hp','我的职责','两坦两疗六输出','坦克把弱点带到光路，副坦会接手正面。治疗盯住引光者，让生命与护盾之和达到七成。输出留好强化技能，破防再打。手动开怪，基础技自动释放。'],
-    ['mark','蔷薇内庭','花瓣与倒影','伯爵藏在逆风飘花的石棺里，点选真棺攻击。对付镜中女巫要先照亮自己的倒影，沿光路走到双环重合。'],
-    ['cast','失声大教堂','彩窗与钟声','把骑士引向亮窗，落马后点选头颅集火。女妖唱诗时，队友接前两扇窗，你看银环收拢的时机，再进最后一扇窗。'],
-    ['arm','窃星伪王','让王冠反噬','王冠会偷走你的天赋强化。留意头顶的刻印，把王冠引进晨光。你刚打出的强化越强，反噬也越强。'],
-    ['skull','断桥决战','四钟与龙心','先照破龙鳞，再分队处理左右龙翼。最后 45 秒点亮四座钟楼，接着只有 15 秒击破龙心。提前留好爆发。团灭后可从本区复活。']
+    ['zone','雾门长桥','借力破石，穿索猎狼','引石翼的瞄准线穿过本体，锁线后横移躲碎石。狼王会追着你的脚印跑，依次穿过金色猎索，再跑开等它入网。半血后注意石躯横移和第三道索。'],
+    ['mark','蔷薇内庭','追红心，转镜面','看清藏红心的石棺，跟住它换位，停下再点。第一次点错还有一次机会。女巫的光路沿斜镜折射，点镜面转向，从光源逐面调到紫眼。'],
+    ['cast','失声大教堂','断绳落马，听音回奏','横骑上下躲，纵骑左右躲。闸链亮金时点断绳，落马转火头颅。女妖的彩窗可静音看图，前半顺奏，半血后倒奏。错一音看回闪补上。'],
+    ['arm','窃星伪王','调换棋子，借刀弑君','依次点两枚棋子换位。把伤者换到泉，盾能减伤。把王冠换到斩令，反弹复制的强化。半血后必须同时让深渊留空，换对后直接结算。'],
+    ['hp','断桥决战','弩破颚鳞，双索折翼','准星划进金槽时点发弩，每轮两发。躲进断墙避龙息，破鳞侧的掩体更大。断桥后进入本侧绞索，逆风推摇杆维持拉力。中途风向会变。'],
+    ['skull','第十三声钟','四钟与龙心','45 秒内接四束晨光，把黑龙打到一成血。队友接一、三束，你追二、四束，漏光再补一次。英雄前四束全接可多打 15% 龙心伤害。龙心只有 15 秒，留好轮盘顶端的爆发。']
   ] : kind === 'raid' ? [
-    ['five','十人团本','主动开怪与走位','手动开怪，默认自动释放「'+SK[C.sk[0]].n+'」。自己走位、打断和施放其余技能。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
+    ['five','十人团本','主动开怪与走位','手动开怪，默认自动释放「'+SK[C.sk[0]].n+'」。自己走位、打断和施放其余技能。首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
     ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与专精。固定队可以保存，下次换人不用重新排全队。'],
     ['dice','掷点','需求优先于贪婪','逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
@@ -276,16 +276,16 @@ function showTut(kind, done) {
     C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
     ['dice', '掷点', '全自动可代掷', '手动和基础自动逐件选。全自动优先需求，不能需求就选贪婪。赢得的物品进背包，满包转待领取。通关可查掷点明细。'],
     ['skull', '团灭', '从本区重整', '全队倒下后，可在当前区域入口重新集结。已经清过的区域依然畅通。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动仅本场有效，推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。'],
-    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。键盘 1 到 7 放技能，8 放职业增益。'],
+    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。键盘 1 到 7 放技能，点轮盘顶端或按 8 开启流派爆发。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动仅本场有效，推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ];
-  popup(kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, '2') } catch (e) { } done() } }]);
+  popup(kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, kind==='night'?'3':'2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
 }
 /* —— 营地里的人：任务、买卖 —— */
@@ -312,7 +312,12 @@ function buildNpc(msg) {
   for (const b of B.querySelectorAll('[data-sell]')) b.onclick = () => { const r = sellJunk(CH); sfx('coin'); buildNpc('卖了 ' + r.n + ' 件，得 ' + r.g + ' 金币。') };
 }
 function turnMsg(Q, r) { return '<div class="rws"><span>交了「' + Q.n + '」</span>' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + '+' + num(r.xp) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '+' + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '+' + r.pot + '</span>' : '') + (r.item ? itTile(r.item, 1) + (r.worn ? '<span>已换上</span>' : r.sold?'<span>背包已满，自动出售 +'+r.sold+' 金币</span>':'') : '') + '</div>' + (r.up ? '<b class="gold">升到 ' + CH.lv + ' 级！</b>' + levelNote() : '') }
-function levelNote() { const sk = knownSkills(CH).concat(CLS[CH.cls].buff ? [CLS[CH.cls].buff] : []).filter(id => SK[id].lv === CH.lv).map(id => SK[id].n); return (sk.length ? '学会新技能：' + sk.join('、') + '。' : '') + (CH.lv >= 2 ? '得到 1 点天赋。' : '') }
+function levelNote() {
+  const skill=knownSkills(CH).filter(id=>SK[id].lv===CH.lv).map(id=>SK[id].n);
+  const burst=SK[khBurstId(CH)], passive=SK[CLS[CH.cls].buff];
+  const news=burst.lv===CH.lv?'点轮盘顶端开启「'+burst.n+'」，「'+passive.n+'」自动施放。':'';
+  return (skill.length?'学会新技能「'+skill.join('、')+'」。':'')+news+(CH.lv>=2?'得到 1 点天赋。':'');
+}
 function afterTurnIn(Q, r) { sfx(r.up ? 'levelup' : 'loot'); if (r.up && G) { syncHero(); G.player.hp = G.player.hpMax } }
 /* —— 副本：掷点、通关、团灭 —— */
 function statChips(it) { const a = []; for (const [k, ic, suf] of [['pow', 'pow', ''], ['sta', 'hp', ''], ['arm', 'arm', '%'], ['crit', 'crit', '%']]) if (it[k]) a.push('<span class="rw">' + cvs('data-ui="' + ic + '"', 16) + '+' + it[k] + suf + '</span>'); return a.join('') }

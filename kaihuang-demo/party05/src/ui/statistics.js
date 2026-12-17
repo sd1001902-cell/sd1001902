@@ -112,7 +112,7 @@ function khMeterButton(G) {
   }
   return { x: SAFE.l + 8, y: bottom + 6, w: 88, h: 28 };
 }
-function khMeterBadge(c, b) {
+function khMeterBadge(c, b, waiting) {
   const {x,y,w,h} = b, on = MET.open, gold = on ? '#ffdc89' : '#e7c689';
   rr(c, x, y, w, h, 6);
   const g = c.createLinearGradient(0, y, 0, y+h);
@@ -123,7 +123,7 @@ function khMeterBadge(c, b) {
   c.fillStyle = gold;
   c.fillRect(x+10,cy+1,3,5); c.fillRect(x+15,cy-6,3,12); c.fillRect(x+20,cy-2,3,8);
   c.fillStyle = '#ffedbb'; c.fillRect(x+15,cy-6,3,2);
-  txt(c, on ? '收起' : '统计', x+46, cy+4.5, '700 13px '+FONT, '#f6e4c1', 'center', 2);
+  txt(c, waiting ? '待展开' : on ? '收起' : '统计', x+46, cy+4.5, '700 13px '+FONT, '#f6e4c1', 'center', 2);
   const d = on ? -1 : 1;
   c.beginPath(); c.moveTo(x+73-2*d,cy-4); c.lineTo(x+73+2*d,cy); c.lineTo(x+73-2*d,cy+4);
   c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = gold; c.stroke();
@@ -276,8 +276,12 @@ function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   if (HUD.mapBig) { HUD.meterToggle = null; khMeterClose(false); return }
   c.save();
   HUD.meterToggle = khMeterButton(G);
-  khMeterBadge(c,HUD.meterToggle);
-  if (MET.open) {
+  // 永夜所有机关都需要看清场地或点选。临时让出中间区域，保留原页、详情和统计起点。
+  const waiting = MET.open && !!G.night?.cast;
+  khMeterBadge(c,HUD.meterToggle,waiting);
+  if (waiting) {
+    if (HUD.meterBox) { HUD.meterBox=null; HUD.mRows=[]; MET.hits.length=0 }
+  } else if (MET.open) {
     const m = HUD.meterBox = khMeterLayout(G), {x,y,w,h} = m, mode = HUD.meter || 0;
     const T = khMeterTime(G,mode);
     const u = MET.det && G.byId[MET.det];
@@ -299,6 +303,8 @@ function khMeterTap(p) {
     if (MET.open) khMeterClose(false); else MET.open = true;
     sfx('click',.6); return true;
   }
+  // 战斗与绘制并非同时推进。开始及结束之间的旧热区也不能吞掉机关操作。
+  if (G.night?.cast || !HUD.meterBox) return false;
   if (!MET.open || !inBox(HUD.meterBox)) { MET.det = 0; return false }
   const hit = MET.hits.find(inBox);
   if (!hit) return true;

@@ -44,6 +44,8 @@ function khBossView(G,P,B,tg,x,y,dt) {
     const needed=clamp((bottom-87)/span,G.big ? .405 : .60,.9);
     z=lerp(.9,needed,weight);
   }
+  // 黑龙张翼时给两侧拉索和断墙都留出空间，尤其避开窄屏底部的血条和读条。
+  if(G.night?.type==='nt_dragon' && G.night.stage<4)z=Math.min(z,.61);
   VIEW.z=lerp(VIEW.z,z,1-Math.exp(-dt*4.8));
   if(Math.abs(VIEW.z-z)<.0005) VIEW.z=z;
   return weight>0 ? {b,weight,top,bottom} : null;
@@ -384,6 +386,18 @@ function drainEvents(G) {
       else if (u.team === 1) { if (u.def.art[0] === 'shard') { burst(u.x, u.y, 14, 16, 'cyan', 160, 6, .5, 90); sfx('ice', .7) } else sfx('die', .45) }
       else { sfx('die', 1); if (u === P) banner('你倒下了', '#ff5a48', 3); else toast(u.name + '（' + clsN(u.cls, u.fac) + '）倒下了') }
     } break;
+    case 'khBurst': {
+      const sk=SK[e.id];
+      if(e.u!==me || !sk?.burst)break;
+      const [x,y,h]=khFxAnchor(P,1,66);
+      ftext(x,y,h,sk.n,sk.col,17,{vx:0,vz:26,life:.88});
+      if(FX.impact){
+        const rgb=[1,3,5].map(i=>parseInt(sk.col.slice(i,i+2),16)).join(',');
+        ring(x,y,12,50,.42,rgb,3);
+        burst(x,y,h*.36,10,sk.col,76,3,.53,128);
+      }
+      sfx('holy',.6);
+    } break;
     case 'pbuff': if (e.u === P.id) { toast(SK[e.id].n + '：' + SK[e.id].d.replace('，持续 10 分钟。', '')); sfx('holy', .6) } break;
     case 'fixate': { const me = e.t === P.id, f = G.byId[e.t]; banner(me ? '它盯上你了——绕着跑，别让它追上！' : '它在追' + (f ? f.name : '队友') + '——趁现在打它！', me ? '#ff5a48' : '#ffd766', 3); sfx('growl', .9) } break;
     case 'pcharge': { const me = e.t === P.id; banner(me ? '它瞄着你——躲到柱子后面！' : '它要冲了——别站在线上', me ? '#ff5a48' : '#ffb040', 2.6); sfx('growl', .9) } break;
@@ -572,6 +586,11 @@ function render(G, al) {
   const focus=khBossView(G,P,B,tg,pxw,pyw,dt), Z=VIEW.z;
   if(focus)fx=khBossSide(fx,pxw,focus);
   fy=khBossFocus(fy-16,pyw,focus); const hw = LW / 2 / Z, hh = LH / 2 / (Z * KY), lm = SCENE.lim;
+  const rope=G.night?.cast?.kind==='wing'?G.night.cast.marks[0]:null;
+  if(rope){
+    const edge=LH*.5-(HUD.vitals.y-75);
+    fy=Math.max(fy,rope.y+edge/(KY*Z));
+  }
   fx = hw * 2 >= lm.x1 - lm.x0 ? (lm.x0 + lm.x1) / 2 : clamp(fx, lm.x0 + hw, lm.x1 - hw); fy = hh * 2 >= lm.y1 - lm.y0 ? (lm.y0 + lm.y1) / 2 : clamp(fy, lm.y0 + hh, lm.y1 - hh);
   const kf = 1 - Math.exp(-dt * 5); CAM.x += (fx - CAM.x) * kf; CAM.y += (fy - CAM.y) * kf;
   khCamera(dt);
