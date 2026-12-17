@@ -93,6 +93,7 @@ function castSk(G, u, id, loud, basic = false) {
   const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
   const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
   if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
+  if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
   if(sk.burst)return khBurstOpen(G,u,id,fail);
   if(sk.buff)return 'unknown';
   const use=!basic && u===G.player && G.khProc ? khReady(G,id) : null;

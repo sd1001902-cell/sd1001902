@@ -1,59 +1,194 @@
-/* 永夜 · 教堂。幽骑的判定跟随马头扫过的线段。闸链与彩窗固定在触控安全区，
-   避免拉远镜头、屏幕震动、boss走位让按钮突然滑出手指。 */
-const NT_CHIMES=['日','月','星'];
-const NT_GLASS=['#ffbf58','#7ce8ff','#dd9aff'];
-function ntChapelCue(i){
-  if(typeof AC==='undefined'||!AC||!SND_ON||AC.state!=='running')return;
-  if(i<0){sfx(i===-1?'clang':'warn',.55);return}
-  const f=[523.25,659.26,783.99][i],route=KHS.route;
-  try{
-    KHS.route=KHS.cue;
-    tone(f,f,.46,'sine',.23);
-    tone(f*2,f*2,.21,'sine',.058,.015);
-  }finally{KHS.route=route}
-}
-function ntChapelBegin(g,b,n){
-  const late=b.hp<=b.hpMax*.5;
-  if(b.mob==='nt_rider'){
-    const j=ntJob(g,b,'horse',11);
-    j.late=late;j.sweeps=0;j.hits=0;j.round=0;
-    // ntClose 在这处召出头颅，错过两闸则留下断椅。
-    j.marks.push({x:b.x,y:b.y});
-    b.ntPose='dive';
-    ntCavalry(g,b,j);
-    return;
+/* 失声大教堂 · 路径、碰撞、祷词均由战斗帧判定。所有绘制仅取场中坐标。 */
+const NT_CHAPEL=(()=>{
+  function start(g,b,n){
+    n.horse=b.mob==='nt_rider';
+    n.title=n.horse?'铁骑围猎':'安魂咏叹';
+    n.head=0;n.next=g.t+(n.horse?7:6);
+    n.sisters=[];n.hush=[];n.sweep=0;
+    n.blow=g.t+4.5;
+    ntSay(g,n.horse?'避开幽骑 · 引冲锋撞金柱':'断祷词，杀修女留静音区',n.next);
   }
-  b.ntPose='cast';
-  const j=ntJob(g,b,'note',late?9:7.8);
-  j.seq=[0,1,2];j.reverse=late;j.index=0;j.listen=-1;j.bad=0;
-  for(let i=2;i>0;i--){
-    const k=Math.floor(g.rnd()*(i+1));
-    [j.seq[i],j.seq[k]]=[j.seq[k],j.seq[i]];
+  function tick(g,b,n,dt){
+    if(n.stage===1&&b.hp<=b.hpMax*.5){
+      n.stage=2;n.title=n.horse?'交叉骑阵':'双重合唱';
+      ntNote(g,true,n.horse?'两路幽骑 · 留神纵向冲锋':'双修女入场 · 末段多一轮回响');
+    }
+    if(n.horse)rider(g,b,n,dt);else siren(g,b,n);
   }
-  // 残血加入回音。相邻音不同，逆奏与原旋律必然不同。
-  if(late)j.seq.push(j.seq[0]);
-  j.step=.71;j.first=g.t+.48;j.reply=j.first+j.seq.length*j.step+.18;
-  ntSay(g,late?'记四声，随后倒序点彩窗':'记三声，随后依次点彩窗',j.reply);
-}
-function ntCavalry(g,b,j){
-  const p=g.player.alive?g.player:ntBuddy(g)||b, a=b.arena;
-  const lane=(j.sweeps===0)!==j.late?'x':'y', cross=lane==='x'?'y':'x';
-  const wait=j.late?1.08:1.32, run=j.late?1.16:1.36;
-  const q=j.wave={lane,cross,track:p[cross],dir:(g.night.cycle+j.sweeps)%2?1:-1,
-    start:g.t,ride:g.t+wait,end:g.t+wait+run,hit:{},radius:j.late?67:56};
-  j.sweeps++;
-  q.from=a[lane]-q.dir*(a.r+55);
-  q.to=a[lane]+q.dir*(a.r+55);
-  q.pos=q.from;
-  j.orders={};
-  for(const u of g.party){
-    if(!u.alive||u===g.player||Math.abs(u[cross]-q.track)>q.radius+20)continue;
-    const safe=ntCavalryExit(b,u,q);
-    ntOrder(g,u,{...safe,r:16});
+  function target(g,b,n,u,tg){
+    if(n.head&&roleOf(u)==='dps')return g.byId[n.head];
+    if(!n.horse && u!==g.tank){
+      const s=n.sisters.find(q=>g.byId[q.id]?.alive);
+      if(s)return g.byId[s.id];
+    }
+    return b;
   }
-  ntSay(g,(lane==='x'?'上下躲横骑':'左右躲纵骑')+' · '+j.sweeps+'/2',q.end);
-}
-// 优先走较近的一边。靠墙时改选另一侧，投影回场内后仍判实际距离。
+  function damage(g,b,n,src,tg,d,o){
+    if(!n.head)return d;
+    if(tg.id===n.head){
+      // 仅主目标伤害传回，避免一次群攻重复命中本体和头颅。
+      if(src?.team===0&&src.target===tg.id&&!o.ntMirror)
+        dealDmg(g,src,b,d*2.4,{raw:1,nocrit:1,khEcho:1,ntMirror:1});
+      return 0;
+    }
+    return tg===b&&!o.khEcho?Math.round(d*.26):d;
+  }
+  function walk(u,m,r){
+    dutyHold(u);u.mx=u.my=0;
+    return moveTo(u,m.x,m.y,r)?2:1;
+  }
+  function duty(g,b,n,u){
+    const j=n.cast;
+    if(!j)return 0;
+    const tg=target(g,b,n,u);
+    if(tg?.alive)u.target=tg.id;
+    if(!n.horse){
+      if(!n.hush.length||g.t<j.first-3)return 0;
+      const m=n.hush.reduce((a,h)=>dist(u,a)<dist(u,h)?a:h);
+      if(dist(u,m)<m.r*.78)return dutyStand(g,u);
+      return walk(u,m,m.r*.6);
+    }
+    if(j.wave){
+      const q=j.wave;
+      if(Math.abs(u[q.cross]-q.track)<q.radius+26)return walk(u,ntCavalryExit(b,u,q),9);
+      return dutyStand(g,u);
+    }
+    if(!j.lock&&u.id===j.by)return walk(u,j.behind,10);
+    if(!j.lock)return 0;
+    if(inZone(j.path,u.x,u.y,18)){
+      const normal={x:-dsin(j.path.a),y:dcos(j.path.a)};
+      const dot=normal.x*(u.x-j.path.x)+normal.y*(u.y-j.path.y);
+      let dest;
+      for(const sign of dot>=0?[1,-1]:[-1,1]){
+        dest=ntNear(b,u.x+sign*normal.x*105,u.y+sign*normal.y*105,32);
+        if(!inZone(j.path,dest.x,dest.y,30))break;
+      }
+      return walk(u,dest,8);
+    }
+    return dutyStand(g,u);
+  }
+  /* 骑阵横扫时，骑士仍在和坦克近战；穿过同一骑阵只受一次践踏。 */
+  function cavalry(g,b,n,j){
+    const a=b.arena,p=g.player.alive?g.player:g.tank;
+    const lane=(n.sweep++%2)?'y':'x',cross=lane==='x'?'y':'x',dir=n.sweep%4<2?1:-1;
+    const q=j.wave={lane,cross,dir,track:p[cross],start:g.t,ride:g.t+1.65,end:g.t+3.05,hit:{},radius:58};
+    q.from=a[lane]-dir*(a.r+55);q.to=a[lane]+dir*(a.r+55);q.pos=q.from;
+    ntSay(g,lane==='x'?'幽骑横冲 · 上下避让':'幽骑纵冲 · 左右避让',q.end);
+  }
+  function rider(g,b,n,dt){
+    const j=n.cast;
+    if(n.head){
+      const h=g.byId[n.head];
+      if(h?.alive)h.hp=b.hp;
+      if(g.t>=n.wake){
+        ntDismiss(g,n.head);n.head=0;b.ntPose='';n.goal='';n.until=0;
+        n.blow=g.t+2;
+      }
+      return;
+    }
+    if(!j){
+      if(g.t>=n.next){
+        const a=ntJob(g,b,'horse',17);
+        a.waves=n.stage;a.tries=0;
+        cavalry(g,b,n,a);n.next=g.t+(n.stage===2?24:25);
+      }else if(g.t>=n.blow&&!b.bc){
+        const tank=g.byId[b.target];
+        if(tank?.alive){
+          raidHit(g,b,tank,n.stage===2?.22:.17);
+          if(tank.alive&&tank.hp<tank.hpMax*.5){
+            ntNote(g,false,'斩落伤者 · 抬稳当前坦克');
+            addZone(g,{s:b.id,kind:'circle',x:tank.x,y:tank.y,r:79,t:1.9,n:'追斩',dmg:1220*b.pow});
+          }
+        }
+        n.blow=g.t+10;
+      }
+      return;
+    }
+    const q=j.wave;
+    if(q){
+      if(g.t<q.ride)return;
+      const prev=q.pos;
+      q.pos=lerp(q.from,q.to,clamp((g.t-q.ride)/(q.end-q.ride),0,1));
+      for(const u of liveP(g)){
+        if(q.hit[u.id]||Math.abs(u[q.cross]-q.track)>q.radius||
+           u[q.lane]<Math.min(prev,q.pos)-24||u[q.lane]>Math.max(prev,q.pos)+24)continue;
+        q.hit[u.id]=true;
+        raidHit(g,b,u,.17);
+        if(g.state!=='play')return;
+      }
+      if(g.t>=q.end){
+        j.wave=null;
+        if(--j.waves>0)cavalry(g,b,n,j);
+      }
+      return;
+    }
+    if(!j.pillar){
+      if(!b.bc)aim(g,b,n,j);
+      return;
+    }
+    if(!j.lock){
+      const p=g.byId[j.by];
+      if(!p?.alive){aim(g,b,n,j);return}
+      const a=datan2(p.y-b.y,p.x-b.x);
+      const diff=angDiff(a,datan2(j.pillar.y-b.y,j.pillar.x-b.x));
+      j.lined=dist(b,p)>dist(b,j.pillar)+12&&Math.abs(dsin(diff))*dist(b,j.pillar)<=45&&dcos(diff)>0;
+      b.face=a;
+      j.path={kind:'line',x:b.x,y:b.y,a,w:88,len:j.lined?dist(b,j.pillar):Math.min(550,dist(p,b)+75)};
+      if(g.t<j.at)return;
+      j.lock=true;j.launch=g.t+1.25;j.finish=j.launch+.44;
+      const end=ntNear(b,b.x+dcos(a)*j.path.len,b.y+dsin(a)*j.path.len,42);
+      j.path.len=dist(b,end);j.end=end;j.hit={};
+      ntSay(g,j.lined?'冲锋已锁 · 横移避让':'撞偏了 · 避开冲锋',j.launch);
+      return;
+    }
+    if(g.t<j.launch)return;
+    const k=clamp((g.t-j.launch)/.44,0,1),path=j.path;
+    const travel={...path,x:b.x,y:b.y,len:Math.max(0,path.len*k-dist(path,b))};
+    b.x=lerp(path.x,j.end.x,k);b.y=lerp(path.y,j.end.y,k);b.ntPose='dive';
+    for(const u of liveP(g))if(!j.hit[u.id]&&inZone(travel,u.x,u.y,4)){
+      j.hit[u.id]=1;raidHit(g,b,u,isTank(g,u)?.13:.29);
+      if(g.state!=='play')return;
+    }
+    if(k<1)return;
+    b.bc=null;b.ntPose='';
+    if(j.lined){
+      ntDrop(g);
+      const h=ntSpawn(g,b,'nt_head',ntNear(b,b.x+dsin(path.a)*93,b.y-dcos(path.a)*93,30));
+      h.hp=h.hpMax=b.hpMax;
+      n.head=h.id;n.wake=g.t+8;b.ntPose='down';b.stun=8;
+      ntMark(g,'head',h,37,'转火',8);
+      ntResult(g,true,'撞柱落马 · 攻击头颅','horse');
+      n.goal='转火头颅 · 伤害 ×2.4';n.until=n.wake;
+      if(g.heroic)ntBacklash(g,b,.045);
+    }else if(j.tries===1){
+      ntPulse(g,b,.095);
+      if(g.state==='play')aim(g,b,n,j);
+    }else{
+      ntDrop(g);ntHazard(g,b,b,75,'幽火',11);ntPulse(g,b,.16);
+      ntResult(g,false,'冲锋未挡 · 避开幽火','horse');
+    }
+  }
+  function aim(g,b,n,j){
+    let p=g.player.alive?g.player:ntBuddy(g)||liveP(g)[0];
+    if(!p)return;
+    j.by=p.id;j.tries++;j.path=null;j.lock=false;j.lined=false;
+    let score=Infinity;
+    // 选玩家可及、后方有余量的柱位；正对柱仍必须越过柱心才算成功。
+    for(let i=0;i<16;i++){
+      const ang=i*TAU/16,dx=dcos(ang),dy=dsin(ang);
+      const behind={x:b.x+245*dx,y:b.y+245*dy};
+      if(dist(behind,b.arena)>b.arena.r-42)continue;
+      const v=dist(p,behind)+((i+n.cycle)%5)*18;
+      if(v>=score)continue;
+      score=v;j.behind=behind;j.pillar={x:b.x+155*dx,y:b.y+155*dy};
+    }
+    j.at=g.t+Math.max(j.tries>1?3:3.65,dist(p,j.behind)/Math.max(120,p.spd)+1.1);
+    j.until=j.at+1.69;
+    // 冲锋蓄力是可见的瞄准读条，其余队员可以持续攻击、治疗。
+    b.swing=null;b.bc={id:'ntRide',n:'夺首冲锋',dur:j.until-g.t+.15,t:0,intr:0,hard:1};
+    b.act='charge';b.actT=0;
+    ntSay(g,(j.tries>1?'回马 · ':'')+(p===g.player?'拉到金柱背后':'让开冲锋线'),j.at);
+  }
 function ntCavalryExit(b,u,q){
   const prefer=u[q.cross]>=q.track?1:-1;
   let best;
@@ -65,143 +200,6 @@ function ntCavalryExit(b,u,q){
     best=m;
   }
   return best;
-}
-function ntGateStart(g,b,j){
-  j.round++;j.wave=null;j.orders={};
-  const a=b.arena,o={x:b.x,y:b.y};
-  // 真身从当前地点冲过铁索，失败后沿原路回马。两端都在封场内。
-  let end=j.gate?.origin;
-  if(!end){
-    const speed=g.night.cycle%2?1:-1;
-    const ux=(a.x-o.x)*.8+speed*130,uy=(a.y-o.y)*.8+85;
-    const d=len2(ux,uy)||1;
-    end=ntNear(b,o.x+ux*300/d,o.y+uy*300/d,65);
-    if(dist(o,end)<195)end=ntNear(b,o.x-speed*270,o.y-120,65);
-  }
-  const dur=j.late?2.3:2.72;
-  j.gate={origin:o,end,start:g.t,stop:g.t+dur,
-    x:(o.x+end.x)/2,y:(o.y+end.y)/2,progress:0,cut:false};
-  j.until=j.gate.stop;
-  b.face=datan2(end.y-o.y,end.x-o.x);
-  ntSay(g,j.round===1?'铁链亮金时点断绳':'回马补救 · 金色再断绳',j.until);
-}
-function ntGateOpen(j){return j.gate.progress>=.27&&j.gate.progress<=.73&&!j.gate.cut}
-function ntChapelTick(g,b,n,j,dt){
-  const t=g.t;
-  if(j.kind==='note'){
-    const i=Math.floor((t-j.first)/j.step);
-    if(i>=0&&i<j.seq.length&&i!==j.listen){
-      j.listen=i;ntChapelFlash(g,j,j.seq[i],.52);
-    }
-    if(t>=j.reply&&!j.answering){
-      j.answering=true;
-      ntSay(g,j.reverse?'从末音倒着点彩窗':'按刚才的顺序点彩窗',j.until);
-    }
-    if(j.result||t>=j.until-1e-6){
-      const yes=j.result===1;
-      ntClose(g,b,yes,yes?'回奏破咒 · 抓紧爆发':j.bad>=2?'两次错音 · 全团失声':'漏音失声 · 没有奏完');
-    }else if(!g.player.alive&&j.answering&&t>=(j.nextAid||j.reply+.8)&&ntBuddy(g)){
-      // 阵亡后由仍能行动的同伴继续，不替存活玩家答题。
-      ntChapelPress(g,j,ntNextChime(j));j.nextAid=t+.52;
-    }
-    return;
-  }
-  const q=j.wave;
-  if(q){
-    if(t<q.ride)return;
-    const prev=q.pos;
-    q.pos=lerp(q.from,q.to,clamp((t-q.ride)/(q.end-q.ride),0,1));
-    for(const u of g.party){
-      if(!u.alive||q.hit[u.id]||Math.abs(u[q.cross]-q.track)>q.radius||
-         u[q.lane]<Math.min(prev,q.pos)-24||u[q.lane]>Math.max(prev,q.pos)+24)continue;
-      q.hit[u.id]=1;
-      if(u===g.player){
-        j.hits++;
-        ntSay(g,'遭幽骑践踏 · 快离开红道',q.end);
-      }
-      raidHit(g,b,u,u===g.player?.23:.105);
-      if(g.state!=='play')return;
-    }
-    if(t>=q.end){
-      if(j.sweeps===1)ntCavalry(g,b,j);
-      else ntGateStart(g,b,j);
-    }
-    return;
-  }
-  const h=j.gate;
-  if(!g.player.alive&&ntBuddy(g)&&ntGateOpen(j)&&h.progress>=.6)h.caught=true;
-  if(h.caught){
-    const drop=ntNear(b,b.x,b.y+54,38);
-    Object.assign(j.marks[0],drop);
-    ntClose(g,b,true,'铁索绊马 · 转火头颅');
-    return;
-  }
-  const before=ntGateOpen(j);
-  h.progress=clamp((t-h.start)/(h.stop-h.start),0,1);
-  b.x=lerp(h.origin.x,h.end.x,h.progress);
-  b.y=lerp(h.origin.y,h.end.y,h.progress);
-  if(!before&&ntGateOpen(j))ntChapelCue(-2);
-  if(t>=h.stop-1e-6){
-    if(j.round===1){ntGateStart(g,b,j);return}
-    Object.assign(j.marks[0],{x:h.x,y:h.y});
-    ntClose(g,b,false,'错过两闸 · 避开断椅');
-  }
-}
-function ntChapelFlash(g,j,i,dur){
-  j.flash=i;j.flashEnd=g.t+dur;
-  ntChapelCue(i);
-}
-function ntNextChime(j){return j.seq[j.reverse?j.seq.length-1-j.index:j.index]}
-function ntChapelPress(g,j,i){
-  if(i!==ntNextChime(j)){
-    j.bad++;j.error=g.t+.62;
-    if(j.bad>=2){j.result=-1;return}
-    ntSay(g,'错一音 · 跟随亮窗补回',j.until);
-    ntChapelFlash(g,j,ntNextChime(j),.7);
-    return;
-  }
-  ntChapelFlash(g,j,i,.25);j.error=0;j.index++;
-  if(j.index===j.seq.length)j.result=1;
-  else g.night.goal=(j.reverse?'倒奏':'顺奏')+' · 已奏 '+j.index+'/'+j.seq.length;
-}
-function ntChapelPane(){
-  return {x:(LW+SAFE.l-SAFE.r)*.5-9,y:LH-133-Math.max(0,SAFE.b-21)};
-}
-function ntChapelTap(g,b,n,j,x,y,p){
-  if(!j||g.state!=='play'||n.cast!==j||!b.alive||!g.player.alive||g.player.stun>0)return false;
-  const h=ntChapelPane();
-  if(!p){const [sx,sy]=W2S(x,y);p={x:sx,y:sy}}
-  const dx=p.x-h.x,dy=p.y-h.y;
-  if(j.kind==='horse'){
-    if(!j.gate||Math.abs(dx)>59||Math.abs(dy)>30)return false;
-    if(j.gate.cut||j.gate.caught)return true;
-    if(ntGateOpen(j)){
-      j.gate.caught=true;
-      ntChapelCue(-1);
-    }else{
-      j.gate.cut=true;
-      ntSay(g,j.round===1?'断绳落空 · 等待回马':'断绳落空 · 开减伤',j.until);
-    }
-  }else if(j.kind==='note'){
-    const i=Math.round(dx/72)+1;
-    if(i<0||i>2||Math.abs(dx-72*(i-1))>33||Math.abs(dy)>36)return false;
-    if(!j.answering||j.result||g.t>=j.until||g.t-j.lastKey<.10)return true;
-    j.lastKey=g.t;
-    ntChapelPress(g,j,i);
-  }else return false;
-  if(g.khDuty)khRaidActive(g);
-  return true;
-}
-
-function ntChapelDraw(c,g,n,j,b){
-  if(!j||!b.alive)return;
-  c.save();
-  c.lineJoin=c.lineCap='round';c.textAlign='center';c.textBaseline='middle';
-  if(j.kind==='horse'){
-    if(j.wave)ntCavalryDraw(c,g,j.wave);
-    else if(j.gate)ntGateDraw(c,g,j);
-  }else if(j.kind==='note')ntChoirDraw(c,g,j);
-  c.restore();
 }
 function ntCavalryDraw(c,g,q){
   const xAxis=q.lane==='x',z=VIEW.z,waiting=g.t<q.ride;
@@ -234,85 +232,138 @@ function ntCavalryDraw(c,g,q){
     c.restore();
   }
 }
-function ntGateDraw(c,g,j){
-  const h=j.gate,ready=ntGateOpen(j),col=h.cut?'#ee876f':ready?'#ffda72':'#abe9f0';
-  const dx=h.end.x-h.origin.x,dy=h.end.y-h.origin.y,d=len2(dx,dy)||1;
-  const [x,y]=W2S(h.x,h.y),ax=-dy*99/d*VIEW.z,ay=dx*99/d*VIEW.z*KY;
-  const [ox,oy]=W2S(h.origin.x,h.origin.y),[tx,ty]=W2S(h.end.x,h.end.y);
-  c.save();c.strokeStyle='#9be5fb';c.lineWidth=2;
-  c.setLineDash([6,6]);c.beginPath();c.moveTo(ox,oy);c.lineTo(tx,ty);c.stroke();c.restore();
-  if(!h.cut){
-    c.beginPath();c.moveTo(x-ax,y-ay-12);c.quadraticCurveTo(x,y+8,x+ax,y+ay-12);
-    c.strokeStyle='#171a26';c.lineWidth=5;c.stroke();
-    c.save();c.setLineDash([4,3]);c.strokeStyle=col;c.lineWidth=3;c.stroke();c.restore();
+  function sheltered(n,u){
+    return n.hush.some(m=>dist(u,m)<=m.r);
   }
-  for(const s of [-1,1]){
-    const px=x+s*ax,py=y+s*ay;
-    c.fillStyle='#202238';c.fillRect(px-5,py-20,10,21);
-    c.strokeStyle='#b88b50';c.lineWidth=1.6;c.strokeRect(px-5,py-20,10,21);
-    c.beginPath();c.moveTo(px,py-29);c.lineTo(px+6,py-19);c.lineTo(px,py-10);c.lineTo(px-6,py-19);
-    c.closePath();c.fillStyle=col;c.fill();c.stroke();
-  }
-  // 进度针与世界坐标使用同一插值，灰色阶段误切会失去本次机会。
-  const pane=ntChapelPane();
-  c.translate(pane.x,pane.y);
-  rr(c,-60,-29,120,58,10);c.fillStyle=ready?'#5a341c':'#161e30';c.fill();
-  c.strokeStyle=col;c.lineWidth=ready?2.5:1.3;c.stroke();
-  c.fillStyle='#475167';c.fillRect(-48,-17,96,6);
-  c.fillStyle='#ffcf58';c.fillRect(-48+96*.27,-17,96*.46,6);
-  const ix=-48+96*h.progress;
-  c.beginPath();c.moveTo(ix,-23);c.lineTo(ix+5,-15);c.lineTo(ix,-6);c.lineTo(ix-5,-15);c.closePath();
-  c.fillStyle='#fff8dd';c.fill();c.strokeStyle='#251224';c.lineWidth=1;c.stroke();
-  c.fillStyle=col;c.font='700 15px '+FONT;
-  c.fillText(h.cut?'断绳落空':ready?'点此断绳':h.progress>.73?'错过闸门':'等亮金',0,9);
-}
-function ntChoirDraw(c,g,j){
-  const pane=ntChapelPane();
-  c.translate(pane.x,pane.y);
-  const reply=j.answering,red=g.t<j.error;
-  // 灯带显示当前拍和成功回奏的音数。播放结束后不保留答案。
-  rr(c,-104,-60,208,99,10);c.fillStyle='rgba(16,16,35,.91)';c.fill();
-  c.lineWidth=1.5;c.strokeStyle=red?'#ff8474':'#b7955e';c.stroke();
-  c.font='700 12px '+FONT;c.fillStyle=red?'#ffaf93':'#ffe4ab';
-  c.fillText(red?'补音':(reply?'点奏':'聆听')+(j.reverse?' · 倒序':' · 顺序'),-50,-47);
-  for(let i=0;i<j.seq.length;i++){
-    const x=18+i*21,active=!reply&&i===j.listen;
-    c.beginPath();c.arc(x,-47,active?5.4:3.8,0,TAU);
-    c.fillStyle=reply?(i<j.index?'#81ebbf':'#534d67'):active?NT_GLASS[j.seq[i]]:'#726284';
-    c.fill();
-  }
-  for(let i=0;i<3;i++){
-    c.save();c.translate((i-1)*72,1);
-    const on=j.flash===i&&g.t<j.flashEnd,tint=NT_GLASS[i];
-    if(on)c.translate(0,-3);
-    c.beginPath();c.moveTo(-26,28);c.lineTo(-26,-8);
-    c.quadraticCurveTo(-26,-23,0,-33);c.quadraticCurveTo(26,-23,26,-8);
-    c.lineTo(26,28);c.closePath();
-    c.fillStyle=on?tint:'#292440';c.fill();
-    c.strokeStyle=on?'#fffbd7':reply?tint:'#827296';c.lineWidth=on?3:1.6;c.stroke();
-    c.save();c.clip();c.strokeStyle=on?'#543a67':tint;c.globalAlpha=.34;c.lineWidth=1.4;
-    c.beginPath();c.moveTo(-25,10);c.lineTo(0,-29);c.lineTo(25,10);
-    c.moveTo(-25,-24);c.lineTo(0,14);c.lineTo(25,-24);c.stroke();c.restore();
-    c.fillStyle=c.strokeStyle=on?'#1e1735':tint;c.lineWidth=1.8;
-    c.beginPath();
-    if(i===0){
-      c.arc(0,-8,6,0,TAU);c.fill();c.beginPath();
-      for(let k=0;k<8;k++){
-        const v=k*TAU/8,dx=Math.cos(v),dy=Math.sin(v);
-        c.moveTo(dx*9,-8+dy*9);c.lineTo(dx*12,-8+dy*12);
+  function siren(g,b,n){
+    const j=n.cast;
+    if(!j){
+      if(g.t<n.next)return;
+      const song=ntJob(g,b,'note',9+(n.stage+1)*1.55);
+      song.left=n.stage+2;song.first=song.beat=g.t+9;
+      song.verses=0;song.cover=0;song.singers=n.stage;
+      for(let i=0;i<n.stage;i++){
+        const p=ntNear(b,b.x+(i?1:-1)*160,b.y+55);
+        const s=ntSpawn(g,b,'nt_choir',p,{hpK:2});
+        // 向仇恨目标靠拢。首个静音区也是副坦克处理第二只修女的位置。
+        s.def={...s.def,ranged:55};
+        s.abil=[{a:{...s.abil[0].a,cast:2.7,cd:99},t:.55+i*3.6}];
+        n.sisters.push({id:s.id,x:p.x,y:p.y});
       }
-      c.stroke();
-    }else if(i===1){
-      c.moveTo(5,-19);c.bezierCurveTo(-16,-19,-11,10,10,-4);
-      c.bezierCurveTo(1,-1,-5,-12,5,-19);c.fill();
-    }else{
-      for(let k=0;k<10;k++){
-        const v=k*PI/5-PI/2,r=k%2?5:12;
-        c.lineTo(Math.cos(v)*r,-8+Math.sin(v)*r);
-      }
-      c.closePath();c.fill();
+      n.next=g.t+23;
+      ntSay(g,'断祷词 · 集火修女留下青圈',song.first);
+      return;
     }
-    c.font='700 15px '+FONT;c.fillText(NT_CHIMES[i],0,15);
+    for(const q of n.sisters){
+      if(q.dead)continue;
+      const s=g.byId[q.id];
+      if(s){q.x=s.x;q.y=s.y}
+      if(q.cast&&s?.bc!==q.cast){
+        if(q.cast.t>=q.cast.dur){
+          j.verses++;ntNote(g,false,'漏断祷词 · 合唱增强');
+        }
+        q.cast=null;
+      }
+      if(!s?.alive){
+        q.dead=true;
+        n.hush.push({x:q.x,y:q.y,r:115});
+        ntSay(g,'进青圈避合唱 · 抬血过半',j.beat);
+      }
+    }
+    j.singers=0;
+    for(const q of n.sisters){
+      if(q.dead)continue;
+      const s=g.byId[q.id];
+      if(sheltered(n,s)){
+        if(s.bc?.intr){s.bc=null;s.act='';q.cast=null}
+        if(s.abil[0])s.abil[0].t=Math.max(.25,s.abil[0].t);
+      }else{
+        j.singers++;
+        if(s.bc?.intr)q.cast=s.bc;
+      }
+    }
+    if(g.t<j.beat)return;
+    for(const u of liveP(g)){
+      const safe=sheltered(n,u),low=!safe&&u.hp<u.hpMax*.5;
+      if(u===g.player&&safe)j.cover++;
+      if(low){
+        u.ntMuteUntil=g.t+1.05;
+        cancelCast(g,u);
+      }
+      raidHit(g,b,u,(.107+.038*j.singers+.029*j.verses)*(safe?.32:1)+(low?.05:0));
+      if(g.state!=='play')return;
+    }
+    if(--j.left){
+      j.beat+=1.55;n.until=j.beat;
+      n.goal=n.hush.length?'青圈减伤 · 抬血过半':'集火修女 · 交团减';
+      return;
+    }
+    const win=!j.singers&&(!g.player.alive||j.cover>=2);
+    if(win&&!j.verses){n.weak=g.t+5;n.weakK=1.2}
+    for(const q of n.sisters)ntDismiss(g,q.id);
+    n.hush=[];n.sisters=[];ntDrop(g);
+    ntResult(g,win,win?'合唱平息':j.singers?'修女仍在合唱':'合唱时进入青圈','note');
+    if(win&&g.heroic)ntBacklash(g,b,.0525-.005*j.verses);
+  }
+  function ground(c,g,n,b,t){
+    const j=n.cast;
+    if(!j)return;
+    if(j.wave)return ntCavalryDraw(c,g,j.wave);
+    c.save();
+    const z=VIEW.z;
+    function ring(pos,r,col,fill){
+      const [x,y]=W2S(pos.x,pos.y);
+      c.beginPath();c.ellipse(x,y,r*z,r*z*KY,0,0,TAU);
+      if(fill){c.fillStyle=fill;c.fill()}
+      c.lineWidth=2;c.strokeStyle=col;c.stroke();
+    }
+    if(n.horse&&j.pillar){
+      const col=j.lined?'#ffdb79':'#ff7456',path=j.path;
+      if(path){
+        c.beginPath();
+        for(const [d,k] of [[0,-44],[path.len,-44],[path.len,44],[0,44]]){
+          const [x,y]=W2S(path.x+dcos(path.a)*d-dsin(path.a)*k,path.y+dsin(path.a)*d+dcos(path.a)*k);
+          if(!d&&k<0)c.moveTo(x,y);else c.lineTo(x,y);
+        }
+        c.closePath();c.lineWidth=2;c.strokeStyle=col;c.fillStyle=col+(j.lock?'94':'4c');c.fill();c.stroke();
+      }
+      if(!j.lock)ring(j.behind,26,'#ffed94','#fbbc2445');
+      ring(j.pillar,41,'#ffda6b','#a35d31b0');
+      const [x,y]=W2S(j.pillar.x,j.pillar.y);
+      c.translate(x,y);c.scale(z,z);
+      for(const side of [-1,1]){
+        c.fillStyle=side<0?'#b08b46':'#674528';c.fillRect(0,-59,side*16,59);
+        c.fillStyle=side<0?'#ffeba2':'#e3a64e';
+        for(const dy of [-64,-54,-6])c.fillRect(0,dy,side*22,5);
+      }
+      c.fillStyle='#fff7c1';c.fillRect(-2,-42,4,26);c.fillRect(-7,-33,14,4);
+    }else if(!n.horse){
+      const [bx,by]=W2S(b.x,b.y);
+      for(const q of n.sisters){
+        if(q.dead||sheltered(n,q))continue;
+        const [sx,sy]=W2S(q.x,q.y);
+        c.beginPath();c.moveTo(sx,sy);c.lineTo(bx,by);c.strokeStyle='#ff86df';c.lineWidth=q.cast?4:1.5;c.stroke();
+      }
+      const progress=1-clamp((j.beat-g.t)/1.55,0,1);
+      if(progress>0)ring(b,40+progress*420,'#f59ce0');
+      for(const h of n.hush){
+        ring(h,h.r,'#74ffe9','#13bda657');
+        ring(h,h.r-12,'#379e99');
+        ring(h,20+progress*60,'#aaffeb');
+      }
+    }
     c.restore();
   }
-}
+  function status(g,b,n){
+    const j=n.cast;
+    if(n.head)return '落马 · 头颅伤害 ×2.4';
+    if(!j)return n.horse?'半血以下提防追斩':'抬血过半免失声';
+    if(n.horse)return j.wave?'幽骑践踏 · 离开红道':j.lock?'方向锁定 · 横移':j.lined?'已对准 · 保持至锁定':'引到金柱后方';
+    return '合唱 ×'+j.left+' · 修女 '+j.singers+' · 祷词 '+j.verses;
+  }
+  function reset(g,b,n){
+    if(b.bc?.id==='ntRide')b.bc=null;
+    if(n.head)b.stun=0;
+  }
+  return {start,tick,duty,target,damage,ground,status,reset,rest:(g,b,n,e)=>e.id===n.head};
+})();

@@ -31,58 +31,47 @@ function scenes(){
       p.target=b.id;engage(g,b,p);raidMapTick(g,TICK);
       g.seal.closed=1;for(const u of g.party)u.sealIn=1;
       CAM.x=p.x;CAM.y=p.y-95;b.hp=Math.floor(b.hpMax*(mob==='nt_dragon'?.99:.44));
-      ntStart(g,b);ntBegin(g,b);FX.banner=null;FX.shake=0;
-      const n=g.night,j=n.cast;
+      ntStart(g,b);FX.banner=null;FX.shake=0;
+      const n=g.night;
       function draw(label){
         for(let i=0;i<2;i++){NOW=g.t;FDT=.1;render(g,1);drawHud(CX,g)}
         if(label)save(w+'-'+mob+'-'+label,CV);
       }
-      function hit(q){
+      function touch(q){
         const x=q.x*k,y=q.y*k;
-        const e={pointerId:91,preventDefault(){},clientX:ROT?w-y:x,clientY:ROT?x:y};
-        onDown(e);onUp(e);
+        return {pointerId:91,preventDefault(){},clientX:ROT?w-y:x,clientY:ROT?x:y};
       }
-      function step(t){
-        for(let i=0;i<t;i++){tickG(g);g.ev.length=0}
+      function hit(q){const e=touch(q);onDown(e);onUp(e)}
+      function step(){
+        tickG(g);khStageEvents(g);g.ev.length=0;
       }
-      draw();MET.open=true;draw();
-      assert(!HUD.meterBox);
-      hit(HUD.buff);step(1);assert(khBurstLeft(g)>14);
-      switch(j.kind){
-        case 'stone':case 'wolf':step(38);draw('run');break;
-        case 'coffin':case 'witch':{
-          draw('start');
-          if(j.cards)step(Math.ceil((j.ready-g.t+.15)/TICK));
-          for(let i=0;i<4&&!j.winAt;i++){
-            const o=ntManorCenter(),q=j.cards?j.cards[j.heart]:j.ray.at(-2);
-            draw();hit({x:o.x+q.x,y:o.y+q.y});step(5);
-          }
-          step(12);break;
-        }
-        case 'horse':
-          step(40);draw('cross');
-          for(let i=0;i<210&&!ntGateOpenSafe();i++)step(1);
-          function ntGateOpenSafe(){return j.gate&&j.gate.progress>=.46}
-          draw('cut');hit(ntChapelPane());step(3);break;
-        case 'note':
-          step(22);draw('demo');step(Math.ceil((j.reply-g.t+.2)/TICK));draw('reply');
-          for(let i=0;i<j.seq.length;i++){const q=ntChapelPane();hit({x:q.x+72*(ntNextChime(j)-1),y:q.y});step(12)}
-          step(20);break;
-        case 'king':{
-          draw('board');
-          const swap=(a,d)=>{hit(ntEdictRect(j,a));hit(ntEdictRect(j,d));step(7)};
-          swap(j.pieces.indexOf(b.id),j.signs.indexOf('斩'));
-          if(!j.lock)swap(j.pieces.indexOf(0),j.signs.indexOf('渊'));
-          step(22);break;
-        }
-        case 'scale':
-          step(16);draw('aim');hit({x:ntThroneCenter(),y:LH/2+43});step(14);
-          assert.equal(n.shards,1);
-          step(168);draw('breath');assert.equal(n.cast?.kind,'breath');
-          ntAdvance(g,b,n,2);ntBegin(g,b);step(48);draw('winch');break;
+      draw();
+      let active=false;
+      for(let i=0;i<Math.ceil(18/TICK)&&g.state==='play';i++){
+        step();
+        if(i%60===0)khRaidActive(g);
+        if(khMeterYield(g)){active=true;break}
       }
-      if(!['wolf','stone'].includes(j.kind))assert.equal(n.won,1,w+' '+mob+' '+n.goal);
-      assert(!HUD.mapBig&&!JOY.on&&g.state==='play');count++;
+      assert(active&&n===g.night,w+' '+mob+' 未出现战斗机制');
+      assert(!n.cast?.freeze);
+      MET.open=true;draw('action');assert(!HUD.meterBox);
+      const start={x:LW*.265,y:LH*.59};
+      onDown(touch(start));onMove(touch({x:start.x+55,y:start.y}));
+      assert(JOY.on&&g.input.mx>.9,w+' '+mob+' 走位被截获');
+      onUp(touch(start));assert(!JOY.on&&!g.input.mx);
+      hit(HUD.buff);step();assert(khBurstLeft(g)>14);
+      hit(HUD.cyc);assert.equal(g.input.cycle,1);step();
+      for(let i=0;i<Math.ceil(3/TICK);i++)step();
+      draw('resolve');
+      if(mob==='nt_siren'){
+        const id=p.sk.find(id=>SK[id]?.cast>0);
+        assert(id);p.ntMuteUntil=g.t+1;p.stun=0;p.dash=null;
+        assert.equal(castSk(g,p,id,true),'mute');
+      }
+      assert(!HUD.mapBig&&!JOY.on&&g.state==='play',w+' '+mob);
+      ntReset(g);
+      assert(!g.night&&!g.units.some(u=>u.ntOwner===b.id&&u.alive));
+      assert(g.party.every(u=>!u.ntMuteUntil));count++;
     }
   }
   return count;

@@ -1,142 +1,380 @@
-/* 王座的棋局与断桥之战。触碰只改变本次施法，下一拍统一结算。 */
-function ntEncounterTap(g,p) {
-  const n=g.night,j=n?.cast,b=g.byId[n?.b],u=g.player;
-  if(!j||g.state!=='play'||!b?.alive||!b.combat||!u.alive||u.stun>0||g.t>=j.until)return false;
-  const x=CAM.x+(p.x-LW/2-CAM.sx)/VIEW.z, y=CAM.y+(p.y-LH/2-CAM.sy)/(KY*VIEW.z);
-  let used=false;
-  switch(j.kind){
-    case 'coffin':case 'witch':used=ntManorTap(g,b,n,j,x,y,p);break;
-    case 'horse':case 'note':used=ntChapelTap(g,b,n,j,x,y,p);break;
-    case 'king':used=ntEdictTap(g,j,p);break;
-    case 'scale':used=ntBallistaTap(g,j,p);break;
+/* 王座。窃取的强化只保存在当前战斗中。斩星锁定的是世界位置，
+   玩家可以引导它斩断影卫，也能用已有的控制技能中断献祭。 */
+function ntFloor(n,b){
+  return Math.ceil(b.hpMax*([0,.70,.35,.10][n.stage]||0));
+}
+function ntThronePart(g,b,key,spot,name,frac){
+  const shadow=key==='nt_star_guard';
+  const m=ntMinion(g,b,key,spot,shadow?'nt_guard':'nt_husk',name);
+  m.def={...m.def,noauto:1,abil:[],spd:0,elite:0};
+  m.hp=m.hpMax=Math.ceil(b.hpMax*frac);
+  m.spd=0;m.abil=[];m.prio=3;m.elite=0;m.ntPart=1;
+  m.r=shadow?23:29;
+  return m;
+}
+function ntCrownBegin(g,b,n){
+  const late=b.hp<=b.hpMax*.5, j=ntJob(g,b,'king',9);
+  const p=g.player;
+  j.echo=n.memory||{name:khPathDef(p.cls,(p.flags?.khBranch||1)-1)?.name||'暗星',role:roleOf(p),power:1};
+  n.memory=null;
+  const a=datan2(p.y-b.y,p.x-b.x)+(n.cycle%2?1:-1)*.85;
+  let spot=ntNear(b,b.x+175*dcos(a),b.y+175*dsin(a));
+  if(dist(spot,b)<106)spot=ntNear(b,b.arena.x,b.arena.y);
+  // 影卫蓄满窃取的力量后更耐打，留打断和引斩都能抢到更多本体输出时间。
+  const q=ntThronePart(g,b,'nt_star_guard',spot,'窃星影卫',g.heroic?(late?.034:.029):(late?.024:.021));
+  q.bc={id:'shadow',t:0,dur:9,intr:1,n:'献星 · '+j.echo.name};
+  q.act='cast';q.actT=0;
+  j.guard=q.id;j.late=late;j.slash=g.t+2.9;j.strikes=0;
+  j.chain=ntLine(g,q,b,'#d091ff');
+  n.title=late?'双星坠':'窃星令';
+  ntSay(g,'窃取'+j.echo.name+' · 打断或击杀影卫',j.until);
+}
+function ntCrownTick(g,b,n){
+  const j=n.cast,t=g.t;
+  if(!j){
+    if(t>=n.next)ntCrownBegin(g,b,n);
+    return;
   }
-  if(used&&g.khDuty)khRaidActive(g);
-  return !!used;
-}
-function ntEdict(g,b,n){
-  const late=b.hp*2<=b.hpMax,j=ntJob(g,b,'king',late?9:7.5);
-  b.ntPose='cast';
-  j.echo=n.memory||{name:'暗星',role:'dps',power:1};
-  n.memory=null;n.echoName=j.echo.name;
-  const team=liveP(g).slice().sort((a,b)=>a.hp/a.hpMax-b.hp/b.hpMax||a.id-b.id);
-  // 王、伤者、护卫、空位。王冠拷贝的招式只有通过换位才能打回去。
-  j.pieces=[b.id,team[0]?.id||0,team.at(-1)?.id===team[0]?.id?0:team.at(-1)?.id||0];
-  j.signs=['斩','泉','盾'];if(late){j.pieces.push(0);j.signs.push('渊')}
-  for(let i=j.signs.length-1;i>0;i--){
-    const k=Math.floor(g.rnd()*(i+1));
-    [j.signs[i],j.signs[k]]=[j.signs[k],j.signs[i]];
+  const q=g.byId[j.guard],p=g.player;
+  j.chain.ex=b.x;j.chain.ey=b.y;
+  if(q.alive && q.bc)q.bc.t=Math.min(q.bc.dur,t-j.t0);
+  const stopped=q.alive&&(!q.bc||q.stun>0||hasBuff(q,'root'));
+  if(!j.ray && q.alive && !stopped && t>=j.slash && j.strikes<(j.late?2:1) && t<j.until){
+    const who=p.alive?p:g.tank;
+    j.ray=addZone(g,{kind:'line',x:b.x,y:b.y,a:datan2(who.y-b.y,who.x-b.x),
+      len:620,w:94,dmg:b.pow*1950,t:1.65,s:b.id,n:'斩星',khWave:'king'});
+    j.strikes++;j.land=t+1.65;
+    ntSay(g,inZone(j.ray,q.x,q.y,q.r)?'斩星已锁影卫 · 横移':'横移避斩 · 尽快破影',j.until);
   }
-  if(j.signs[0]==='斩')[j.signs[1],j.signs[0]]=[j.signs[0],j.signs[1]];
-  if(late&&j.signs[3]==='渊')[j.signs[1],j.signs[3]]=[j.signs[3],j.signs[1]];
-  j.picked=-1;j.swapT=-1;
-  ntSay(g,late?'点两枚换位 · 王进斩，渊留空':'点两枚换位 · 王进斩，伤者入泉',j.until);
-}
-function ntThroneCenter(){return (LW+SAFE.l-SAFE.r)*.5-8}
-function ntEdictRect(j,i){
-  return {x:ntThroneCenter()+(i-(j.signs.length-1)*.5)*65,y:LH*.47};
-}
-function ntEdictTap(g,j,p){
-  for(let i=0;i<j.signs.length;i++){
-    const q=ntEdictRect(j,i);
-    if(Math.abs(p.x-q.x)>32||Math.abs(p.y-q.y)>47)continue;
-    if(j.lock)return true;
-    if(j.picked<0){j.picked=i;return true}
-    const k=j.picked;
-    j.picked=-1;
-    if(k===i)return true;
-    [j.pieces[i],j.pieces[k]]=[j.pieces[k],j.pieces[i]];
-    j.swapped=[k,i];j.swapT=g.t;
-    const hit=j.pieces[j.signs.indexOf('斩')]===g.night.b;
-    const hole=j.signs.indexOf('渊');
-    const clear=hole<0||!j.pieces[hole];
-    if(hit&&clear){
-      j.lock=g.t+.55;
-      g.night.goal='王冠易主 · '+j.echo.name+'反噬';
-    }else g.night.goal=hit?'已对准伪王 · 让深渊留空':'把伪王换到斩令下';
-    return true;
+  if(j.ray && t>=j.land){
+    j.cut=inZone(j.ray,q.x,q.y,q.r);j.ray=null;j.slash=t+1.38;
   }
-  return false;
+  const yes=!q.alive||stopped||j.cut;
+  if(!yes && t<j.until-1e-6)return;
+  const echo=j.echo;
+  const scar={x:q.x,y:q.y};
+  ntDismiss(g,j.guard);ntDrop(g);n.next=j.t0+(j.late?21:24);
+  if(yes){
+    const text=j.cut?'王斩破影':stopped?'截断献星':'影卫溃散';
+    ntResult(g,true,text+' · '+echo.name+'反噬','king');
+    n.armor=0;n.weak=t+9;
+    ntBacklash(g,b,.045+.012*echo.power+(j.cut?.012:0));
+  }else{
+    const tank=echo.role==='tank',heal=echo.role==='heal';
+    ntResult(g,false,echo.name+(tank?'化作王盾':heal?'治愈了伪王':'重创持星者'),'king');
+    if(tank)n.armor=Math.round(b.hpMax*.05*echo.power);
+    else if(heal)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038*echo.power));
+    else if(p.alive)raidHit(g,b,p,.21*echo.power);
+    ntPulse(g,b,.26);
+    if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12);
+  }
 }
-function ntEdictTick(g,b,n,j){
-  if(g.t<(j.lock||j.until)&&g.t<j.until)return;
-  const victim=s=>g.byId[j.pieces[j.signs.indexOf(s)]];
-  const king=victim('斩'),voidU=victim('渊'),spring=victim('泉'),shield=victim('盾');
-  const yes=king===b&&!voidU;
-  if(spring?.alive&&spring.team===0)healU(g,null,spring,spring.hpMax*.38,1);
-  if(shield?.alive&&shield.team===0)addBuff(shield,'bell',5);
-  if(king?.alive&&king.team===0)raidHit(g,b,king,.31);
-  if(voidU?.alive&&voidU.team===0)raidHit(g,b,voidU,.32);
-  if(g.state==='play')ntClose(g,b,yes,yes?j.echo.name+'反噬伪王':king===b?'深渊吞没了人质':'斩令落错，王冠释放');
-}
-// 破鳞弩有两发。弩星往返扫过准线，命中后留下同侧的宽掩体。
-function ntBallista(g,b,n){
-  const j=ntJob(g,b,'scale',6);
+// 黑龙地面阶段。颚鳞是可切换的敌方目标。击破后落在同侧成为掩体。
+function ntScaleBegin(g,b,n){
+  const j=ntJob(g,b,'scale',9);
   j.side=n.shards%2===0?-1:1;
-  j.aim=j.side*.42;j.width=g.heroic?.235:.29;
-  j.shots=2;j.reload=0;
-  j.pin=ntMark(g,'scaleAim',{x:b.x+j.side*72,y:b.y+5},18,'',6);
-  n.breath=g.t+6.2;n.breathSide=j.side;n.cover=0;
-  ntSay(g,(j.side<0?'左颚':'右颚')+' · 准星进金槽时点发弩',j.until);
+  const sign=j.side<0?'左':'右';
+  const q=ntThronePart(g,b,'nt_jaw_scale',{x:b.x+j.side*131,y:b.y+76},sign+'颚鳞',.014);
+  j.scale=q.id;j.line=ntLine(g,b,q,'#ffbd5a');
+  ntSay(g,'转火'+sign+'颚鳞 · 借落鳞避息',j.until);
 }
-function ntAim(g,j){
-  const k=((g.t-j.t0)/1.89)%2;
-  return (k<1?2*k-1:3-2*k)*-j.side;
-}
-function ntBallistaTap(g,j,p){
-  if(Math.abs(p.x-ntThroneCenter())>107||Math.abs(p.y-(LH*.5+43))>32)return false;
-  if(j.hit||g.t<j.reload||!j.shots)return true;
-  j.shots--;j.fire=g.t;j.reload=g.t+.6;
-  j.hit=Math.abs(ntAim(g,j)-j.aim)<=j.width;
-  g.night.goal=j.hit?'命中 · 鳞片落地成墙':j.shots?'偏了 · 等准星回扫再发弩':'弩箭耗尽 · 准备躲息';
-  return true;
-}
-function ntBallistaTick(g,b,n,j){
-  if(!g.player.alive && g.t-j.t0>3 && !j.fire){j.hit=true;j.fire=g.t}
-  if(j.fire && g.t>=j.fire+.32 && (j.hit||!j.shots)||g.t>=j.until){
-    n.cover=j.hit?j.side:0;
-    ntClose(g,b,!!j.hit,j.hit?'颚鳞击碎 · 借墙避息':'射失 · 赶往断墙避息');
+function ntScaleTick(g,b,n,j){
+  const q=g.byId[j.scale],ok=!q.alive;
+  if(!ok&&g.t<j.until-1e-6)return;
+  const side=j.side;
+  ntDismiss(g,q.id);ntDrop(g);
+  if(ok){
+    n.shards++;ntBacklash(g,b,.062);
   }
-}
-// 断桥裂开，两队各拉一根绞索。玩家侧要对抗横风，队友会拉紧另一端。
-function ntWinch(g,b,n,side){
-  const j=ntJob(g,b,'wing',7.5),p=g.player;
-  const k=n.split[1].includes(p.id)?1:2;
-  for(const z of [k,3-k]){
-    const carrier=(z===k&&p.alive)?p:ntBuddy(g,null,z)||g.party.find(u=>u.alive&&n.split[z].includes(u.id));
-    if(!carrier)continue;
-    const sign=z===1?-1:1;
-    const m=ntMark(g,'light',{x:b.x+sign*135,y:b.y+side*117},60,sign<0?'左索':'右索',7.5,carrier);
-    m.side=z;m.line=ntLine(g,carrier,m);m.sign=sign;j.marks.push(m);
-    if(carrier!==p)ntOrder(g,carrier,m);
+  ntResult(g,ok,ok?'颚鳞坠地 · 进掩体':'颚鳞未破 · 撤到残墙','scale');
+  const breath=ntJob(g,b,'breath',4.6);
+  breath.side=side;breath.walls=[];b.ntPose='breath';
+  for(const s of [-1,1]){
+    if(s===side&&!ok)continue;
+    const spot={x:b.x+s*176,y:b.y+(s===side?92:-68)};
+    breath.walls.push(ntMark(g,'wall',spot,s===side?111:77,'避息',4.6));
   }
-  j.pull=0;j.wind=0;j.dir=side;
-  ntSay(g,'拉住本侧绞索 · 逆风推摇杆',j.until);
+  ntSay(g,'避开吐息 · 进入掩体',breath.until);
 }
-function ntWinchTick(g,b,n,j,dt){
-  const d=g.t-j.t0;
-  j.wind=d<1.15?0:j.dir*(d<3.45?1:-1)*(g.heroic?82:64);
-  let taut=j.marks.length===2;
-  for(const m of j.marks){
-    let u=g.byId[m.by];
-    if(!u?.alive){
-      delete j.orders[m.by];
-      u=g.party.find(q=>q.alive&&n.split[m.side].includes(q.id));
-      if(!u){taut=false;continue}
-      m.by=u.id;ntOrder(g,u,m);
+function ntBreathTick(g,b,n,j){
+  if(g.t<j.until-1e-6)return;
+  let hit=0;
+  for(const u of liveP(g))if(!j.walls.some(m=>dist(u,m)<=m.r)){
+    hit++;raidHit(g,b,u,.64);if(g.state!=='play')return;
+  }
+  ntDrop(g);b.ntPose='ground';
+  ntResult(g,!hit,hit?'龙息击中 '+hit+' 人':'全员避息 · 反攻','breath');
+  if(!hit)n.weak=g.t+7;
+  const side=j.side;
+  ntHazard(g,b,{x:b.x+side*176,y:b.y+92},78,'熔鳞',8);
+  n.next=g.t+7;n.aftershock=g.t+5;
+}
+function ntSplit(g,b,n){
+  n.split={1:[],2:[]};
+  const pools=[g.tanks,g.heals,g.party.filter(u=>!isTank(g,u)&&!g.heals.includes(u))];
+  for(const pool of pools)for(const [i,u] of pool.entries()){
+    const side=i%2?2:1;
+    n.split[side].push(u.id);
+    if(!u.alive)continue;
+    ev(g,{k:'blink',u:u.id,ox:u.x,oy:u.y});u.dash=null;
+    u.x=u.px=b.x+(side===1?-1:1)*(CLS[u.cls]?.auto?.melee?87:175);
+    u.y=u.py=b.y+(i%3-1)*62;
+  }
+  ntMark(g,'scar',b,14,'',600);
+}
+function ntWingBegin(g,b,n){
+  const j=ntJob(g,b,'wing',12);
+  // 一侧全灭时从存活侧派替补，避免留下只能等待狂暴的断桥。
+  for(const side of [1,2]){
+    if(n.split[side].some(id=>g.byId[id]?.alive))continue;
+    const other=3-side;
+    const live=n.split[other].map(id=>g.byId[id]).filter(u=>u?.alive);
+    if(live.length<2)continue;
+    const u=live.find(p=>roleOf(p)==='dps')||live[0];
+    n.split[other]=n.split[other].filter(id=>id!==u.id);
+    n.split[side].push(u.id);u.x=u.px=b.x+(side===1?-105:105);u.dash=null;
+    ntNote(g,true,u.name+'补位断桥');
+  }
+  j.parts={};j.sweep=g.t+2.8;
+  for(const side of [1,2]){
+    const sign=side===1?-1:1;
+    const q=ntThronePart(g,b,'nt_wing_joint',{x:b.x+sign*164,y:b.y+sign*67},
+      side===1?'左翼根':'右翼根',.008*Math.max(.58,1-(n.fractures||0)*.19));
+    q.ntSide=side;j.parts[side]=q.id;
+  }
+  ntSay(g,'分队击破两侧翼根 · 躲风刃',j.until);
+}
+function ntWingTick(g,b,n,j){
+  const a=g.byId[j.parts[1]],r=g.byId[j.parts[2]];
+  if(!a?.alive&&!r?.alive){
+    for(const id of Object.values(j.parts))ntDismiss(g,id);
+    ntDrop(g);n.wing++;n.weak=g.t+10;n.next=g.t+15;
+    n.split=null;b.ntPose='down';n.grounded=g.t+5;n.aftershock=g.t+8;n.title='坠地';
+    n.marks=n.marks.filter(m=>m.kind!=='scar');
+    ntResult(g,true,'双翼折断 · 黑龙坠地','wing');
+    ntBacklash(g,b,.119);
+    return;
+  }
+  if(g.t>=j.until-1e-6){
+    const left=a?.alive;
+    for(const id of Object.values(j.parts))ntDismiss(g,id);
+    ntDrop(g);ntResult(g,false,'失去平衡 · 断桥坍塌','wing');
+    ntHazard(g,b,left?{x:b.x-182,y:b.y-75}:{x:b.x+182,y:b.y+75},85,'断桥',10);
+    n.fractures=(n.fractures||0)+1;n.next=g.t+4;ntPulse(g,b,.36);
+    return;
+  }
+  if(g.t>=j.sweep){
+    j.sweep=g.t+4.4;
+    for(const side of [1,2]){
+      const who=n.split[side].map(id=>g.byId[id]).filter(u=>u?.alive);
+      const p=who.find(u=>u===g.player)||who[0];if(!p)continue;
+      const sign=side===1?-1:1;
+      addZone(g,{kind:'line',x:b.x,y:p.y,a:sign===1?0:PI,w:76,len:540,t:1.65,dmg:b.pow*1640,s:b.id,n:'裂空风刃',khWave:'wing'});
     }
-    if(u===g.player && j.wind){
-      const q=ntNear(b,u.x,u.y+j.wind*dt,24);u.y=q.y;
-    }
-    m.line.x=u.x;m.line.y=u.y;
-    m.line.solid=dist(u,m)<=m.r;
-    if(!m.line.solid)taut=false;
   }
-  j.pull=clamp(j.pull+(taut?dt:-dt*.38),0,1.55);
-  for(const m of j.marks)m.hold=j.pull/1.55;
-  if(d>=1.15){
-    const mine=j.marks[0];
-    const steer=mine?.by===g.player.id&&!mine.line.solid?'跟箭头回到金索':j.wind>0?'风往下，向上顶':'风往上，向下顶';
-    n.goal=steer+' · 绳力 '+Math.round(j.pull/1.55*100)+'%';
-  }
-  if(j.pull>=1.55||g.t>=j.until)ntClose(g,b,j.pull>=1.55,j.pull>=1.55?'双索绷紧 · 龙翼折断':'绳力不足，断桥坍塌');
+  if(!a?.alive||!r?.alive)n.goal=(a?.alive?'左':'右')+'翼尚在 · 本侧打穿后转火黑龙';
 }
+function ntAdvance(g,b,n,to){
+  ntDrop(g);n.stage=to;n.next=g.t+2.5;n.weak=0;
+  n.marks.length=n.zones.length=0;
+  if(to===2){
+    b.ntPose='fly';n.title='折翼';ntSplit(g,b,n);
+    ntNote(g,true,'桥断 · 两队各攻一翼');
+  }else if(to===3){
+    n.split=null;b.ntPose='rage';n.title='第十三响';
+    n.final=g.t+45;n.count=0;n.lights=0;n.beat=g.t+5;
+    ntNote(g,true,'四钟齐鸣 · 接光破胸甲');
+  }else if(to===4){
+    b.ntPose='heart';n.title='龙心';n.sunHits=0;n.until=n.final+15;
+    n.perfect=g.heroic&&n.count===4&&n.lights===4;
+    n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';
+    n.beat=g.t+5;
+    ntNote(g,true,n.goal);
+  }
+}
+function ntBellTick(g,b,n,dt){
+  const t=g.t,elapsed=t-(n.final-45);
+  if(!n.cast && n.count<5 && n.lights<4 && elapsed>=[5,15,25,35,37][n.count]){
+    n.count++;
+    const j=ntJob(g,b,'bell',Math.min(5,n.final-t));
+    const bot=n.count===1||n.count===3;
+    const u=(bot?ntBuddy(g):null)||(g.player.alive?g.player:ntBuddy(g));
+    if(!u)return;
+    const side=u.x<b.x?-1:1;
+    const pos={x:b.x+side*137,y:b.y+(n.count%3?1:-1)*105};
+    j.baseX=pos.x;
+    j.light=ntMark(g,'light',pos,53,'晨光',j.until-t,u);
+    j.marks.push(j.light);j.line=ntLine(g,u,j.light);
+    ntSay(g,u===g.player?(n.count===5?'补接最后一束光':'拦截移动的晨光'):'队友接光 · 保持输出',j.until);
+  }
+  const j=n.cast;if(!j)return;
+  const m=j.light;let u=m&&g.byId[m.by];
+  if(m&&!u?.alive){
+    u=ntBuddy(g,u)||(g.player.alive?g.player:null);
+    if(u){m.by=u.id;n.goal=u===g.player?'接替队友 · 截住晨光':'替补接光 · 保持输出'}
+  }
+  if(m&&u){
+    m.x=j.baseX+50*dsin((t-j.t0)*1.4);j.line.x=u.x;j.line.y=u.y;j.line.ex=m.x;
+    if(dist(u,m)<=m.r && !u.dash){
+      n.lights++;ntDrop(g);
+      ntResult(g,true,'接光破甲 · '+n.lights+'/4','bell');
+      // 坦克负责牵制龙颚，治疗负责抬血，接光时由另一名队员协击。
+      ntBacklash(g,b,n.hero==='tank'?.029:n.hero==='heal'?.023:.020);
+      return;
+    }
+  }
+  if(t>=j.until-1e-6){
+    ntDrop(g);ntResult(g,false,'漏接晨光 · 准备补位','bell');ntPulse(g,b,.19);
+  }
+}
+function ntDragon(g,b,n,dt){
+  const t=g.t;
+  if(!n.cast&&b.hp<=ntFloor(n,b)){
+    if(n.stage===1&&n.shards>=2)ntAdvance(g,b,n,2);
+    else if(n.stage===2&&n.wing>=1)ntAdvance(g,b,n,3);
+    else if(n.stage===3&&t>=n.final-10){
+      for(const a of Object.values(g.khPathState?.active||{}))if(a.until>t)a.until+=dt;
+    }
+  }
+  if(n.stage===4&&t>=n.final+15-1e-6)return ntWipe(g,'龙心未碎 · 剩余 '+Math.ceil(b.hp*1000/b.hpMax)+'%');
+  // 四塔蓄积的晨光在第四阶段逐次照入龙心。第五束补接只负责解除胸甲。
+  if(n.stage===4&&n.count===4&&n.lights===4&&n.sunHits<4&&t>=n.final+1+n.sunHits*3){
+    n.sunHits++;n.sunAt=t;ntBacklash(g,b,n.perfect&&n.hero==='tank'?.0077:.0055);
+    if(!b.alive||g.state!=='play')return;
+  }
+  if(n.stage===3){
+    ntBellTick(g,b,n,dt);
+    if(g.state!=='play')return;
+    if(t>=n.final-1e-6){
+      if(n.lights!==4)return ntWipe(g,'四塔缺光 · 只接住 '+n.lights+' 束');
+      if(b.hp>ntFloor(n,b))return ntWipe(g,'胸甲未破 · 黑龙剩 '+Math.ceil(100*b.hp/b.hpMax)+'%');
+      ntAdvance(g,b,n,4);return;
+    }
+  }
+  if(n.stage===2&&n.split){
+    for(const side of [1,2])for(const id of n.split[side]){
+      const p=g.byId[id],sign=side===1?-1:1;
+      if(p?.alive&&(p.x-b.x)*sign<18)p.x=b.x+18*sign;
+    }
+  }
+  if(n.stage===2&&n.grounded&&t>=n.grounded){b.ntPose='ground';n.grounded=0}
+  if(n.stage<3&&!n.cast&&t>=n.next&&!b.bc){
+    if(n.stage===1&&n.shards<2)ntScaleBegin(g,b,n);
+    if(n.stage===2&&!n.wing)ntWingBegin(g,b,n);
+  }
+  const j=n.cast;
+  if(j?.kind==='scale')ntScaleTick(g,b,n,j);
+  else if(j?.kind==='breath')ntBreathTick(g,b,n,j);
+  else if(j?.kind==='wing')ntWingTick(g,b,n,j);
+  // 断桥余震。避开连续两道错开的裂缝，落点取自上一轮鸣响时的位置。
+  if(t>=n.aftershock&&n.stage<3&&!n.cast&&(n.stage===1?n.shards===2:n.wing)){
+    const p=g.player.alive?g.player:g.tank,angle=datan2(p.y-b.y,p.x-b.x);
+    n.aftershock=t+14;n.side=-(n.side||-1);
+    for(const step of [0,1]){
+      const a=angle+n.side*step*.62;
+      addZone(g,{kind:'line',x:b.x,y:b.y,a,len:565,w:74,t:1.8+step*1.15,
+        dmg:b.pow*1090,s:b.id,n:'断桥余震',khWave:'wing'});
+    }
+    ntSay(g,'两道裂缝 · 向空侧撤',t+2.95);
+  }
+  if(t>=n.bite&&n.stage<4&&!n.grounded){
+    const ts=g.tanks.filter(u=>u.alive);
+    const u=ts.find(a=>a.id!==n.lastBite)||ts[0];
+    if(u){
+      raidHit(g,b,u,n.lastBite===u.id?.46:.22);
+      if(u.alive){addBuff(b,'taunt',3,{by:u.id});b.target=u.id}
+      n.lastBite=u.id;
+    }
+    n.bite=t+13;
+  }
+}
+function ntThroneTarget(g,b,n,u){
+  const j=n.cast;
+  if(!j)return null;
+  if(j.kind==='king'){
+    if(u===g.tank&&u!==g.player)return b;
+    return g.byId[j.guard]?.alive?g.byId[j.guard]:b;
+  }
+  if(j.kind==='scale')return g.byId[j.scale]?.alive?g.byId[j.scale]:b;
+  if(j.kind==='wing'&&n.split){
+    const wing=g.byId[j.parts[n.split[1].includes(u.id)?1:2]];
+    return wing?.alive?wing:b;
+  }
+  return null;
+}
+function ntThroneDuty(g,b,n,u){
+  const j=n.cast;
+  if(!j)return 0;
+  let spot;
+  if(j.kind==='breath')spot=j.walls.reduce((best,v)=>dist(v,u)<dist(best,u)?v:best);
+  if(j.kind==='bell'&&j.light?.by===u.id)spot=j.light;
+  if(j.kind==='wing'&&n.split){
+    for(const z of g.zones){
+      if(z.khWave!=='wing'||!inZone(z,u.x,u.y,10))continue;
+      spot={x:u.x,y:z.y+(u.y<z.y?-80:80),r:24};break;
+    }
+  }
+  if(!spot)return 0;
+  dutyHold(u);
+  const target=ntThroneTarget(g,b,n,u)||b;
+  u.target=target.id;
+  return moveTo(u,spot.x,spot.y,Math.max(6,spot.r*.48))?2:1;
+}
+const NT_THRONE={
+  start(g,b,n){
+    const king=b.mob==='nt_king';
+    Object.assign(n,{title:king?'窃星令':'破鳞',next:g.t+(king?11:5),bite:g.t+10,
+      beat:g.t+12,shards:0,wing:0,lights:0,count:0,final:0,split:null});
+    if(!king)b.ntPose='ground';
+    ntSay(g,king?'王冠窃取强化 · 转火或控制影卫':'击破颚鳞 · 落鳞掩护全队',n.next);
+  },
+  tick(g,b,n,dt){
+    const king=b.mob==='nt_king';
+    if(g.t>=n.beat){
+      if(king){
+        // 半血以后斩星之外，逐步封锁远处的落脚点。
+        const p=liveP(g).reduce((a,u)=>!a||dist(u,b)>dist(a,b)?u:a,null);
+        if(p?.alive)addZone(g,{kind:'circle',x:p.x,y:p.y,r:b.hp*2<=b.hpMax?113:87,t:1.85,
+          dmg:b.pow*1670,s:b.id,n:'坠星',khWave:'king'});
+      }
+      ntPulse(g,b,king?.25:n.stage>=3?.205:.15);
+      n.beat=g.t+(n.stage>=3?7:12);
+      if(g.state!=='play')return;
+    }
+    if(king)ntCrownTick(g,b,n);
+    else ntDragon(g,b,n,dt);
+  },
+  rest(g,b,n,e){
+    return !!e.ntPart||e===b&&(n.cast?.kind==='breath'||n.grounded>g.t);
+  },
+  target:ntThroneTarget,duty:ntThroneDuty,
+  damage(g,b,n,src,tg,d,o){
+    if(b.mob!=='nt_dragon')return d;
+    if(tg!==b){
+      if(tg.ntSide&&n.split&&src?.team===0){
+        const owner=g.byId[src.owner]||src;
+        if((owner.x-b.x)*(tg.ntSide===1?-1:1)<0)return 0;
+      }
+      return d;
+    }
+    if(!o.khEcho){
+      if(n.weak>g.t)d*=1.38;
+      if(n.stage===3)d*=1.22;
+      if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1);
+    }
+    return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
+  },
+  status(g,b,n){
+    if(b.mob==='nt_king'){
+      if(n.cast)return n.cast.echo.name+' · '+(n.cast.echo.role==='tank'?'王盾':n.cast.echo.role==='heal'?'汲血':'重创');
+      if(n.armor>0)return '击破王盾 · '+Math.ceil(n.armor);
+      return n.memory?'王冠已记录 · '+n.memory.name:'影卫献星前可打断';
+    }
+    if(n.stage===1)return n.shards>=2?'颚鳞已破 · 压到 70%':'颚鳞 '+n.shards+'/2 · 70% 升空';
+    if(n.stage===2)return n.split?(n.split[1].includes(g.player.id)?'左队 · 击破左翼根':'右队 · 击破右翼根'):'黑龙已坠地 · 压到 35%';
+    if(n.stage===3)return '晨光 '+n.lights+'/4 · '+Math.ceil(Math.max(0,n.final-g.t))+' 秒内压到 10%';
+    return '龙心 · 剩余 '+Math.ceil(1000*b.hp/b.hpMax)+'%';
+  },
+  ground(c,g,n,b,t){ntThroneGround(c,g,n,b,t)},
+  top(c,g,n,b,t){ntThroneTop(c,g,n,b,t)}
+};

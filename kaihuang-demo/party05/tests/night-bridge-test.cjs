@@ -22,7 +22,7 @@ function bridgeTest(){
       b.x+=r*dcos(start+1.1);b.y+=r*dsin(start+1.1);
       p.x=b.arena.x+r*dcos(start);p.y=b.arena.y+r*dsin(start);
     }
-    ntStart(g,b);ntBegin(g,b);
+    ntStart(g,b);if(late)g.night.stage=2;ntBridgeBegin(g,b,g.night);
     const n=g.night,j=n.cast;
     if(j.kind==='wolf'){
       assert.equal(j.gates.length,late?3:2);
@@ -37,7 +37,7 @@ function bridgeTest(){
       const m=j.marks[0];
       assert(Number.isFinite(m.x+m.y)&&dist(m,b.arena)<b.arena.r-p.r);
       p.mx=p.my=0;
-      if(mode!=='idle'&&!(mode==='late'&&!j.bites)&&!(mode==='hit'&&j.locked)){
+      if(m.by===p.id&&mode!=='idle'&&!(mode==='late'&&!j.bites)&&!(mode==='hit'&&j.locked)){
         if(dist(p,m)>m.r*.65)moveTo(p,m.x,m.y,5);
       }
       g.input.mx=p.mx;g.input.my=p.my;
@@ -68,12 +68,12 @@ function bridgeTest(){
   }
   const wrong=follow(scene('nt_gargoyle','mage',true,false),'idle');
   assert.equal(wrong.n.miss,1);
-  const hit=follow(scene('nt_gargoyle','warrior',true,true),'hit');
-  assert(hit.j.hit&&hit.n.won===1&&hit.n.weak-hit.g.t<3.1);
+  const hit=follow(scene('nt_gargoyle','mage',true,true),'hit');
+  assert(hit.j.hit&&hit.n.won===1&&hit.n.weak-hit.g.t<5.1);
   const idle=follow(scene('nt_wolf','mage',false,false),'idle');
   assert(idle.j.bites===2&&idle.n.miss===1);
-  assert.equal(idle.g.units.filter(u=>u.alive&&u.mob==='nt_whelp').length,2);
-  const late=follow(scene('nt_wolf','priest',true,true),'late');
+  assert.equal(idle.g.units.filter(u=>u.alive&&u.mob==='nt_whelp').length,1);
+  const late=follow(scene('nt_wolf','mage',true,true),'late');
   assert(late.j.bites===1&&late.n.won===1);
   // 瞬移越过整根索不算，回身补穿会点亮。等狼追到后才扣血，每根仅扣一次。
   for(const heroic of [false,true]){
@@ -83,15 +83,15 @@ function bridgeTest(){
       g.t+=TICK;
       p.x=gate.x+gate.dx*offset;
       p.y=gate.y+gate.dy*offset;
-      ntTickCast(g,b,n,j,TICK);
+      ntBridgeTick(g,b,n,j,TICK);
     }
     sample(20);assert.equal(j.i,0);
     for(let i=1;i<=35;i++)sample(20-i*5);
     assert.equal(j.i,1);assert(!j.sprung&&b.hp===hp);
     for(let i=0;i<29;i++)sample(-154);
     assert.equal(j.sprung,1);
-    assert.equal(hp-b.hp,Math.round(b.hpMax*.008));
-    assert(g.ev.some(e=>e.k==='trap')&&n.goal.includes('0.8%'));
+    assert.equal(hp-b.hp,Math.round(b.hpMax*j.snarePct/100));
+    assert(g.ev.some(e=>e.k==='trap')&&n.goal.includes(j.snarePct+'%'));
   }
   for(const mob of ['nt_gargoyle','nt_wolf']){
     const relay=scene(mob,'mage',false,true);
@@ -102,8 +102,73 @@ function bridgeTest(){
     ntReset(g);assert(!g.night&&!b.ntPose);
     if(n.twin)assert(!g.byId[n.twin].alive);
   }
+  // 双坦各自拉怪。副翼受击只扣共享血量一次，仇恨留在副翼。
+  {
+    const r=scene('nt_gargoyle','mage',true,false),{g,b,n,p}=r;
+    const q=g.byId[n.twin],off=bridgeTank(g);
+    assert(off!==g.tank&&q.target===off.id&&q.def.spd>0&&!q.def.ranged);
+    assert.equal(ntTarget(g,off,b),q);
+    assert.equal(ntTarget(g,g.tank,q),b);
+    assert.equal(r.j.stone,b.id);
+    const hp=b.hp,th=q.threat[off.id];
+    off.target=q.id;
+    for(const e of [q,b])dealDmg(g,off,e,517,{raw:1,nocrit:1,khEcho:1});
+    assert.equal(b.hp,hp-517);
+    assert.equal(q.hp,b.hp);assert(q.threat[off.id]>th);
+    ntDrop(g);b.hp=b.hpMax*.49;
+    g.t=n.rock;NT_BRIDGE.tick(g,b,n,TICK);
+    assert.equal(n.stage,2);
+    assert.equal(g.zones.filter(z=>z.n==='崩石').length,3);
+    assert(g.zones.some(z=>z.n==='逆翼斩'&&z.s===q.id));
+    g.zones.length=0;
+    ntBridgeBegin(g,b,n);
+    assert.equal(n.cast.stone,q.id);
+    follow({...r,j:n.cast});assert.equal(n.won,1);
+    assert.equal(n.shell,null);
+    assert(n.rise>g.t);
+    const before=g.party.reduce((v,u)=>v+u.taken,0);
+    g.t=n.reform+1;
+    q.x=b.x+64;q.y=b.y;
+    bridgeStoneCycle(g,b,n,3.1);
+    assert(g.party.reduce((v,u)=>v+u.taken,0)>before,'双翼贴身应产生共鸣伤害');
+  }
+  {
+    const {g,n,b,p}=wrong;
+    const shell=g.byId[n.shell.id];
+    assert.equal(ntTarget(g,p,b),shell);
+    p.target=shell.id;
+    const hp=b.hp;
+    dealDmg(g,p,shell,n.shell.hp+173,{raw:1,nocrit:1,khEcho:1});
+    assert(!n.shell&&b.hp===hp-173,'撞空后可击碎石甲，溢出计入本体');
+  }
+  // 抬血止血。过期多引一头，转火可减少嚎叫伤害。
+  function pack(late,save){
+    const {g,n,b,p}=scene('nt_wolf','priest',true,false);
+    ntDrop(g);
+    if(late)b.hp=b.hpMax*.45;
+    g.t=n.maul;NT_BRIDGE.tick(g,b,n,TICK);
+    const u=g.byId[n.wound.id];
+    assert(!isTank(g,u));
+    u.hp=u.hpMax*(save?.82:.5);
+    g.t=n.wave;NT_BRIDGE.tick(g,b,n,TICK);
+    assert.equal(!!n.wound,!save);
+    g.t=n.t0+12;NT_BRIDGE.tick(g,b,n,TICK);
+    assert.equal(bridgePack(g,n).length,(late?3:2)+(save?0:1));
+    const wolf=bridgePack(g,n)[0];
+    assert.equal(ntTarget(g,p,b),wolf);
+    assert.equal(ntTarget(g,g.tank,wolf),b);
+    assert.equal(ntTarget(g,bridgeTank(g),b),wolf);
+    const before=g.tanks[0];
+    before.hp=before.hpMax;n.howl=g.t;
+    bridgeWolfCycle(g,b,n);
+    assert(!n.howl);
+    return before.hpMax-before.hp;
+  }
+  assert(pack(true,false)>pack(true,true));
+  assert(pack(false,false)>pack(false,true));
+  assert(idle.n.howl>idle.g.t,'引狼失误后留时间击杀幼狼');
   return checks;
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.bridgeTest='+bridgeTest),env,{timeout:30000});
-console.log('长桥通过',env.bridgeTest(),'组走位、错位、碎石击退、追猎补救、反伤、替补与重置');
+console.log('长桥通过',env.bridgeTest(),'组走位、错位、碎石击退、追猎补救、反伤、替补、转火、双坦仇恨、血痕、狼群与重置');

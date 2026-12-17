@@ -44,7 +44,7 @@ function khBossView(G,P,B,tg,x,y,dt) {
     const needed=clamp((bottom-87)/span,G.big ? .405 : .60,.9);
     z=lerp(.9,needed,weight);
   }
-  // 黑龙张翼时给两侧拉索和断墙都留出空间，尤其避开窄屏底部的血条和读条。
+  // 黑龙张翼时给两侧翼根和断墙都留出空间，尤其避开窄屏底部的血条和读条。
   if(G.night?.type==='nt_dragon' && G.night.stage<4)z=Math.min(z,.61);
   VIEW.z=lerp(VIEW.z,z,1-Math.exp(-dt*4.8));
   if(Math.abs(VIEW.z-z)<.0005) VIEW.z=z;
@@ -419,7 +419,7 @@ function drainEvents(G) {
       sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
-    case 'fail': { const rn = CLS[P.cls].res.n, m = { range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
+    case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
   }
   for (const e of G.ev) mech4Events(G, e);      /* 第三个小副本的事件（45_mech4.js）：放在大 switch 后面，它的大字压过前面的 */
   for (const e of G.ev) mech5Events(G, e);      /* 第四个小副本的事件（45_mech5.js）：放在大 switch 后面，它的大字压过前面的 */
@@ -586,12 +586,18 @@ function render(G, al) {
   const focus=khBossView(G,P,B,tg,pxw,pyw,dt), Z=VIEW.z;
   if(focus)fx=khBossSide(fx,pxw,focus);
   fy=khBossFocus(fy-16,pyw,focus); const hw = LW / 2 / Z, hh = LH / 2 / (Z * KY), lm = SCENE.lim;
-  const rope=G.night?.cast?.kind==='wing'?G.night.cast.marks[0]:null;
-  if(rope){
-    const edge=LH*.5-(HUD.vitals.y-75);
-    fy=Math.max(fy,rope.y+edge/(KY*Z));
-  }
   fx = hw * 2 >= lm.x1 - lm.x0 ? (lm.x0 + lm.x1) / 2 : clamp(fx, lm.x0 + hw, lm.x1 - hw); fy = hh * 2 >= lm.y1 - lm.y0 ? (lm.y0 + lm.y1) / 2 : clamp(fy, lm.y0 + hh, lm.y1 - hh);
+  // 把玩家与必须转火的近处目标一起留在技能栏上方。
+  if(G.night&&P.alive){
+    const j=G.night.cast;
+    const marked=G.byId[j?.guard||j?.scale||G.night.head];
+    if(marked?.alive){
+      const floor=HUD.vitals.y-55;
+      const eye=marked.y-(floor-LH*.5)/(Z*KY);
+      const upper=pyw+(LH*.5-105)/(Z*KY);
+      fy=Math.min(Math.max(fy,eye),Math.max(upper,fy),lm.y1-hh);
+    }
+  }
   const kf = 1 - Math.exp(-dt * 5); CAM.x += (fx - CAM.x) * kf; CAM.y += (fy - CAM.y) * kf;
   khCamera(dt);
   c.setTransform(PXS, 0, 0, PXS, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#060607'; c.fillRect(0, 0, LW, LH);

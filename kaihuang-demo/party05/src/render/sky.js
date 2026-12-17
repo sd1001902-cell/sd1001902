@@ -244,40 +244,12 @@ const nightOverlay = (()=>{
     if(!FX.low&&on){const k=(t*1.6)%1;gem(c,lerp(x,xx,k),lerp(y,yy,k),3,pale)}
   }
   function symbol(c,m,t,g){
-    const P=g.player;
     switch(m.kind){
-      case 'echo': {
-        // 活的镜像与本体共用动作相位，镜面镀银。节能档绘制影形。
-        rune(c,'M0 -84Q22 -77 23 -49L22 -9L0 0L-22 -9L-23 -49Q-22 -77 0 -84Z','#1d3049c4',2,ice);
-        if(!FX.low){
-          c.save();c.globalAlpha*=.55;
-          drawHuman(c,0,-7,heroLook(P),{s:.86,dir:-(rs(P).dir||1),t,walk:P.walk,mv:rs(P).mv||0,act:P.act,at:P.actT,noShadow:true});
-          c.restore()
-        }else{
-          rune(c,'M-14 -14L-11 -37L-6 -42L-10 -51L-6 -60L5 -62L10 -53L6 -43L13 -34L16 -13L0 -9Z','#85c9d7');
-        }
-        rune(c,'M-18 -37L12 -69L14 -66L-18 -25Z M-12 -19L19 -55L18 -48Z','#e1fbff66');
-        break
-      }
-      case 'trap':
-        rune(c,'M-11 0L-6 -6L-4 -17L-8 -20L-10 -34L0 -42L10 -34L8 -20L4 -17L6 -6L11 0L0 3Z','#47424b',2.1);
-        rune(c,'M-7 -31L0 -36L0 -21L-5 -23Z M3 -34L7 -31L5 -23L3 -21Z',m.active?sun:'#70bdd1');
-        rune(c,'M-6 -6L0 -8L6 -6L3 -3L-8 -2Z M-8 -19L0 -17L8 -19L0 -15Z','#b69a75');
-        break;
       case 'wall':
         rune(c,'M-27 -3L-27 -20L-18 -19L-15 -28L-4 -28L3 -19L8 -24L18 -26L17 -13L25 -16L25 0L3 4Z','#4e4953',2.5);
         rune(c,'M-25 -18L-17 -16L-13 -25L-6 -25L-4 -18L-13 -11L-25 -11Z M4 -15L10 -22L15 -23L13 -10L3 -9Z M-8 -8L10 -7L8 -1L-9 -1Z','#887b70');
         rune(c,'M-26 -20L-17 -18L-14 -28L-4 -28L-5 -24L-13 -24L-16 -15Z M6 -20L10 -24L17 -26L11 -20Z',pale);
         break;
-      case 'note':
-        rune(c,'M-15 -3L-15 -27Q-15 -42 0 -50Q15 -42 15 -27L15 -3Z','#322f42',2.3);
-        rune(c,'M-11 -6L-11 -26L-2 -17L-2 -6Z M11 -6L11 -26L2 -17L2 -6Z M-11 -31L-2 -43L-2 -24Z M11 -31L2 -43L2 -24Z',m.active?'#8ed8e4':'#705979',1.1);
-        rune(c,'M0 -36L6 -28L0 -21L-6 -28Z',m.active?pale:'#bf8665',1.6);break;
-      case 'crown':
-        c.translate(0,-27+Math.sin(t*4)*2);
-        rune(c,'M-22 -18L-10 -9L0 -25L10 -9L22 -18L16 3L0 8L-16 3Z','#92723e',2.3);
-        rune(c,'M-17 -11L-8 -4L0 -19L8 -4L17 -11L15 -4L0 3L-15 -4Z M-14 0L0 4L14 0L11 3L0 6Z',pale);
-        gem(c,0,-6,5,'#c777ed',1.7);break;
     }
   }
   function fault(c,m,g,t,x,y,r){
@@ -309,9 +281,8 @@ const nightOverlay = (()=>{
     for(const m of n.marks){
       const [x,y]=W2S(m.x,m.y), r=(m.r||30)*z;
       if(m.kind==='hazard'||m.kind==='scar'){fault(c,m,g,t,x,y,r);continue}
-      if(m.kind==='coffin'||m.kind==='crown')continue;
       const on=m.active, me=m.by===g.player.id;
-      const color=on?(me||!m.by?sun:ice):'#9e94ab';
+      const color=m.color||(on?(me||!m.by?sun:ice):'#9e94ab');
       arc(c,x,y,r,ink,4.5,1,on?me?'#e4a52b48':'#82767f45':'#25243a62');
       arc(c,x,y,r,color,on?2.4:1.4);
       if(on) {
@@ -324,7 +295,7 @@ const nightOverlay = (()=>{
         c.setLineDash([4,5]);c.lineDashOffset=-t*10;arc(c,x,y,r*.8,color,1.15);c.setLineDash([]);
         if(m.kind==='light')flare(c,x,y,.85,color);
       }
-      if(m.kind!=='echo'){
+      if(m.kind==='wall'){
         c.save();c.translate(x,y);const s=clamp(z,.62,1);c.scale(s,s);
         symbol(c,m,t,g);c.restore()
       }
@@ -342,67 +313,30 @@ const nightOverlay = (()=>{
     if(d>85){c.translate(10,0);rune(c,'M-7 -6L4 0L-7 6L-3 0Z',pale,1.7)}
     c.restore();
   }
-  function petals(c,x,y,t,z){
-    // 真棺的花瓣逆风升起。保持纵向羽流，避免覆盖点选位置。
-    const count=FX.low?4:7;
-    for(let j=0;j<count;j++){
-      const k=(t*.82+j/count)%1;
-      c.save();
-      c.translate(x+(Math.sin(k*6.3+j*7)*8+(j%2?14:-14))*z,y-(22+k*60)*z);
-      c.rotate(j*.8+k*4);
-      rune(c,'M0 4Q-8 0 -2 -5L1 -4L4 -5Q6 1 0 4Z',j%2?'#ff839a':'#ff5268',1,'#54142a');
-      c.restore()
-    }
-    c.save();c.translate(x,y-63*z);
-    rune(c,'M-5 3L0 -5L5 3L0 0Z','#ffb6c0',1.4);c.restore()
-  }
-  // 数字保留在窗顶。即使脚下彩窗被读条挡住，也看得清第三扇的位置。
-  function notes(c,m,x,y,z,p){
-    const index=m.title==='一'?1:m.title==='二'?2:m.title==='三'?3:0;
-    if(!index)return;
-    const mine=m.by===p.id, col=m.done?mint:mine?sun:m.active?ice:'#b5a9c8';
-    const h=Math.max(42,62*z);
-    y-=h;
-    c.beginPath();c.arc(x,y,9,0,TAU);c.fillStyle='#17161c';c.fill();
-    c.strokeStyle=col;c.lineWidth=m.active?2:1;c.stroke();
-    c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font='700 12px '+FONTN;
-    c.fillText(index,x,y);
-  }
   function top(c,g,t){
     const n=g.night,p=g.player,z=VIEW.z;
     if(!n?.marks?.length||!g.boss?.alive)return;
     c.save();c.lineJoin='round';let guided=false,wall=null;
     for(const m of n.marks){
       const [x,y]=W2S(m.x,m.y);
-      if(m.kind==='coffin'){petals(c,x,y,t,Math.max(.7,z));continue}
-      if(m.kind==='note')notes(c,m,x,y,z,p);
       if(m.kind==='hazard'||m.kind==='scar'||!m.active)continue;
-      if(m.kind==='crown'||m.kind==='echo'){
-        c.save();c.translate(x,m.kind==='crown'?y-52*z:y);const s=clamp(z,.62,1);c.scale(s,s);
-        if(m.kind==='echo')c.globalAlpha=.87;
-        symbol(c,m,t,g);c.restore();continue
-      }
       if(m.kind==='wall'&&(!wall||dist(m,p)<dist(wall,p)))wall=m;
       const me=m.by===p.id||!m.by, col=me?sun:ice,r=(m.r||30)*z;
-      if(me && !guided && p.alive && !m.done && (m.kind==='light'||m.kind==='note'||m.kind==='head')){
+      if(me && !guided && p.alive && !m.done && (m.kind==='light'||m.kind==='head')){
         pointer(c,p,m,z,t);guided=true;
-      }
-      if(m.kind==='note'){
-        const dt=clamp((m.until-g.t)/Math.max(.1,m.until-(m.at||m.t0)),0,1);
-        arc(c,x,y,r*(1+dt*.7),'#f5fbff',1.5)
       }
       if(m.kind==='head'){
         c.save();c.translate(x,y-57*z+2*Math.sin(t*6));
         rune(c,'M-10 -8L0 -4L10 -8L0 4Z',sun,1.9);c.restore()
       }
-      if(m.kind==='light'||m.kind==='note'||m.kind==='head'||m.kind==='wall'){
+      if(m.kind==='light'||m.kind==='head'||m.kind==='wall'){
         c.globalAlpha=.8;
         arc(c,x,y,r,ink,3.3);
         arc(c,x,y,r,col,1.7);
         c.globalAlpha=1;
         gem(c,x-r,y,3.5,col);gem(c,x+r,y,3.5,col);
         if(m.hold>0){arc(c,x,y,r+4,ink,5);arc(c,x,y,r+4,mint,3.4,m.hold)}
-        if(me && !m.hold && m.kind!=='head' && m.kind!=='note'){
+        if(me && !m.hold && m.kind!=='head'){
           let fy=y-r*KY-5-Math.sin(t*4)*1.8;
           const v=HUD.vitals;
           if(v&&x>=v.x&&x<=v.x+v.w&&fy>v.y-55){
@@ -416,19 +350,14 @@ const nightOverlay = (()=>{
     if(wall&&!guided&&p.alive)pointer(c,p,wall,z,t);
     c.restore()
   }
-  function gated(n,b){
-    return n.type==='nt_dragon'&&n.stage<3&&b.hp<=ntFloor(n,b)
-  }
   function active(g){
     const n=g.night,b=g.boss;
-    return !!(n&&b?.alive&&b.combat&&(!n.b||b.id===n.b)&&g.state==='play'&&!g.khDuty?.warned&&!g.khDuty?.wave&&
-             (n.goal||n.final>g.t||n.stage===4||n.shock>0||n.title&&n.until>g.t||
-               (n.weak>g.t||n.armor>0||gated(n,b))&&!(g.khNotice?.until>g.t)));
+    return !!(n&&b?.alive&&b.combat&&b.id===n.b&&g.state==='play'&&!g.khDuty?.warned&&!g.khDuty?.wave);
   }
   function actor(c,g,n){
     let u=n.lightId||0;
     if(!u)for(const m of n.marks||[]){
-      if(!m.by||!m.active||m.kind!=='light'&&m.kind!=='note')continue;
+      if(!m.by||!m.active||m.kind!=='light')continue;
       if(m.by===g.player.id){u=m.by;break}
       if(!u)u=m.by;
     }
@@ -441,47 +370,43 @@ const nightOverlay = (()=>{
   }
   function hud(c,g,t){
     if(!active(g)||HUD.mapBig)return;
-    const n=g.night,b=g.boss,P=g.player,final=n.stage===3&&n.final>g.t,split=n.stage===2&&n.split;
+    const n=g.night,b=g.boss,final=n.type==='nt_dragon'&&n.stage===3;
+    const notice=g.khNotice?.until>g.t?g.khNotice:null;
+    const report=notice?.task==='night'+n.b && (notice.bad||notice.ok);
+    const urgent=notice && (notice.task==='heroBolt'?!!g.khDuty?.bolt:notice.task!=='night'+n.b&&notice.task!=='idle'&&notice.task!=='open');
+    const msg=urgent?notice.s:n.goal||((report||notice?.task==='open')&&notice.s)||'';
+    const detail=ntArea(n.type)?.status?.(g,b,n)||n.title;
+    const labelText=msg||detail;
+    if(!labelText)return;
+    const left=msg&&msg!==detail?detail:'';
     let y=31+(HUD.stH||0)+(b.bc||b.stun>0&&b.act==='stag'?19:0);
-    const shock=n.shock>0, lock=!n.goal&&gated(n,b);
-    const open=!final&&!n.goal&&!lock&&!shock&&n.weak>g.t&&!(n.armor>0);
-    const until=shock?n.shockAt:n.until>g.t?n.until:open?n.weak:0, remain=until?until-g.t:0;
     if(FX.banner&&y>42)y=97;
-    // 逻辑时钟分帧累加，整数边界消除浮点尾差，避免首帧多出一秒。
-    const finalLeft=final?Math.max(1,Math.ceil(n.final-g.t-1e-6)):0;
+    const end=urgent?0:n.until>g.t?n.until:n.weak>g.t?n.weak:0;
+    const remain=end-g.t;
     const timer=remain>0?(remain>9.95?Math.ceil(remain-1e-6):Math.max(.1,remain).toFixed(1))+'秒':'';
-    const warn=shock||!open&&remain>0&&remain<1.6||final&&n.final-g.t<3,good=open||n.success>0&&g.t-n.success<1.15&&!(n.fail>n.success);
-    const bad=n.fail>0&&g.t-n.fail<1.5&&!(n.success>n.fail);
-    const color=bad||warn?danger:good?mint:sun;
-    const wing=split?(split[1].includes(P.id)?'左翼':'右翼'):'';
-    const left=final?('晨光 '+n.lights+'/4 · '+finalLeft+'秒'):
-      n.type==='nt_dragon'&&n.stage===1&&!shock?'颚鳞 '+Math.min(2,n.shards)+'/2':wing;
-    let msg=n.goal;
-    if(shock)msg='连击剩 '+n.shock+' 次 · 开减伤';
-    else if(!msg){
-      if(final)msg=b.hp>Math.ceil(b.hpMax*.1)?'压到一成血量':n.lights<4?'准备接光':'等龙心暴露';
-      else if(lock)msg=n.stage===1?'黑龙免伤 · 准备破鳞':'黑龙免伤 · 双索折翼';
-      else if(n.armor>0)msg='击破王冠护盾 · '+Math.ceil(n.armor);
-      else msg=open?'破绽 · 抓紧爆发':n.title||'击碎龙心'
-    }
+    const warn=remain>0&&remain<1.6||final&&n.final-g.t<3||g.player.ntMuteUntil>g.t;
+    const color=urgent?notice.color:warn?danger:report&&!n.goal?notice.color:n.weak>g.t?mint:sun;
     c.save();c.textBaseline='middle';c.lineJoin='round';
     actor(c,g,n);
     c.font='700 12.5px '+FONT;
     const limit=Math.max(140,Math.min(407,LW-2*(SAFE.l+145),2*(HUD.map.x-LW*.5-5)));
+    const tw=timer?39:0,natural=c.measureText(labelText).width;
+    c.font='700 11px '+FONT;
+    // 小屏优先保留动作和时间，长状态只留第一项。
     let label=left;
-    const tw=timer?39:0,natural=c.measureText(msg).width;
-    if(final&&natural+113+tw>limit)label=n.lights+'/4 · '+finalLeft+'秒';
+    if(label && c.measureText(label).width+natural+tw+34>limit)label=left.split(' · ')[0];
+    if(label && c.measureText(label).width+natural+tw+34>limit)label='';
     const lw=label?Math.ceil(c.measureText(label).width)+10:0;
     const star=label||natural+tw+40>limit?0:18;
     const width=Math.min(limit,Math.ceil(natural+tw+lw+star+22)),x=(LW-width)/2;
     rr(c,x,y,width,21,4);c.fillStyle='rgba(18,16,21,.92)';c.fill();c.lineWidth=1;c.strokeStyle=warn?'#d07a55':'#846549';c.stroke();
-    if(left){
+    if(label){
       c.textAlign='left';c.fillStyle=final?pale:ice;c.font='700 11px '+FONT;
       c.fillText(label,x+7,y+10.5,lw-9);c.fillStyle='#765b43';c.fillRect(x+lw+1,y+5,1,11);
     }else if(star)flare(c,x+14,y+10.5,.62,color);
     c.fillStyle=color;c.textAlign='center';c.font='700 12.5px '+FONT;
     const sx=x+lw+star+8, sw=width-lw-star-tw-16;
-    c.fillText(msg,sx+sw/2,y+10.5,sw);
+    c.fillText(labelText,sx+sw/2,y+10.5,sw);
     if(timer){
       c.textAlign='right';c.fillStyle=warn?'#ff9273':'#fff4dc';c.font='700 12px '+FONT;
       c.fillText(timer,x+width-6,y+10.5,tw-2)
@@ -496,24 +421,15 @@ const nightOverlay = (()=>{
 })();
 function drawNightGround(c,G,t){
   nightOverlay.ground(c,G,t);
-  const n=G.night,j=n?.cast,b=G.boss;
-  if(!j||!b?.alive)return;
-  if(j.kind==='stone'||j.kind==='wolf')ntBridgeDraw(c,G,n,j,b);
-  if(j.kind==='wing'||j.kind==='breath')ntGaleDraw(c,G,n,j,b);
+  const n=G.night,b=G.boss;
+  if(!n||!b?.alive||n.b!==b.id)return;
+  c.save();ntArea(n.type)?.ground?.(c,G,n,b,t);c.restore();
 }
 function drawNightTop(c,G,t){
   nightOverlay.top(c,G,t);
-  const n=G.night,j=n?.cast,b=G.boss;
-  if(!j||!b?.alive||HUD.mapBig)return;
-  c.save();
-  switch(j.kind){
-    case 'stone':case 'wolf':ntBridgeTop(c,G,n,j,b);break;
-    case 'coffin':case 'witch':ntManorDraw(c,G,n,j,b);break;
-    case 'horse':case 'note':ntChapelDraw(c,G,n,j,b);break;
-    case 'king':ntEdictDraw(c,G,j);break;
-    case 'scale':ntBallistaDraw(c,G,j);break;
-  }
-  c.restore();
+  const n=G.night,b=G.boss;
+  if(!n||!b?.alive||n.b!==b.id||HUD.mapBig)return;
+  c.save();ntArea(n.type)?.top?.(c,G,n,b,t);c.restore();
 }
 function drawNightHud(c,G,t){nightOverlay.hud(c,G,t)}
 function nightHasGoal(G){return nightOverlay.active(G)}

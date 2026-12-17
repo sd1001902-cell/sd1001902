@@ -269,6 +269,10 @@ function drawMeterDet(c,G,m,u,mode,T) {
     khMeterText(c,metFmt(r.v/T)+'/秒',right,cy+3.5,small?38:44,'#d8d1c2',9.5,'right');
   });
 }
+function khMeterYield(g){
+  const n=g.night;
+  return !!(n?.cast||n?.manor?.beam||n?.manor?.burn.length||n?.head);
+}
 function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   if (MET.g !== G) { MET.g = G; MET.snap = {}; MET.segment = null; MET.combat = false; khMeterClose(true) }
   if (MET.combat && !fighting) khMeterClose(false);
@@ -276,8 +280,8 @@ function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   if (HUD.mapBig) { HUD.meterToggle = null; khMeterClose(false); return }
   c.save();
   HUD.meterToggle = khMeterButton(G);
-  // 永夜所有机关都需要看清场地或点选。临时让出中间区域，保留原页、详情和统计起点。
-  const waiting = MET.open && !!G.night?.cast;
+  // 永夜的冲锋、分队、转火和被点名时必须看清场地。临时让出中间区域，保留原页、详情和统计起点。
+  const waiting = MET.open && khMeterYield(G);
   khMeterBadge(c,HUD.meterToggle,waiting);
   if (waiting) {
     if (HUD.meterBox) { HUD.meterBox=null; HUD.mRows=[]; MET.hits.length=0 }
@@ -303,8 +307,8 @@ function khMeterTap(p) {
     if (MET.open) khMeterClose(false); else MET.open = true;
     sfx('click',.6); return true;
   }
-  // 战斗与绘制并非同时推进。开始及结束之间的旧热区也不能吞掉机关操作。
-  if (G.night?.cast || !HUD.meterBox) return false;
+  // 战斗与绘制并非同时推进。开始及结束之间的旧热区也不能吞掉战斗操作。
+  if (khMeterYield(G) || !HUD.meterBox) return false;
   if (!MET.open || !inBox(HUD.meterBox)) { MET.det = 0; return false }
   const hit = MET.hits.find(inBox);
   if (!hit) return true;

@@ -40,7 +40,7 @@ function khHeroBolt(g,d,p) {
   // 必须站定或分摊的机制优先，已经预警但尚未炸开的落雷也让路。
   const forced=r.gather || r.splits.length || r.inhale || r.swal || y.sludge || y.shel || y.twin || y.flap ||
     m && (m.duel || m.fog || m.ram || m.sink || m.teth.length) ||
-    n && (n.cast || n.stage>=3 || n.shock || n.breath);
+    n && (n.cast || n.type==='nt_dragon' && n.stage>=3 || n.breath);
   if (d.bolt) {
     const i=g.zones.indexOf(d.bolt);
     if (i<0) d.bolt=null;
@@ -53,7 +53,7 @@ function khHeroBolt(g,d,p) {
   }
   if (forced || !b?.alive || !b.combat || b.reset || b.fly || b.bc || d.warned || d.wave ||
       !p.alive || p.swal>0 || p.stun>0 || p.kb || p.dash || r3Busy(g) || ydBusy(g) ||
-      m && m7Big(m) || n && n.next-g.t<=cfg.warning) return;
+      m && m7Big(m) || n && n.next>g.t && n.next-g.t<=cfg.warning) return;
   // 坦克生命较高，避免其脚下的红圈对脆弱队友造成过量伤害。
   const hp=g.party.reduce((v,u)=>u.alive?Math.min(v,u.hpMax):v,p.hpMax);
   d.bolt=addZone(g,{kind:'circle',s:b.id,n:'英雄落雷',x:p.x,y:p.y,r:cfg.radius,t:cfg.warning,dmg:hp*cfg.pct});
@@ -317,17 +317,17 @@ const KH_REVIEW={
   far:['青线没拉开','青线一出就分开跑'],
   sea:['有人坠海','地面一裂就往岸上走'],
   kindle:['焚心炸了','治疗先救焚心点名'],
-  stone:['石翼撞空','让瞄准线穿过石躯，锁定后横移'],
-  wolf:['猎索没拉住狼王','依次穿过金索，再跑远些，别影步回头'],
-  coffin:['晚宴没打断','记住红心，追到停棺再点，错了还能补一次'],
-  witch:['折光失败','从发光的镜子开始转，依次把光引向紫眼'],
-  horse:['骑士没落马','横骑上下躲，纵骑左右躲，闸链亮金再点断绳'],
-  note:['回奏中断','记住亮窗顺序，半血后从最后一音往前弹'],
-  king:['王冠没反噬','点两枚棋子换位，王进斩，渊留空'],
-  scale:['破鳞失败','弩星扫到金槽再发射，每轮两次机会'],
-  wing:['绞索松了','留在本侧索端，按风向反推摇杆'],
-  bell:['漏接晨光','我们接一三束，你追二四束和补接'],
-  breath:['有人吃到龙息','我们进断墙就停手，等龙息结束']
+  stone:['双翼没能破甲','两坦分拉，瞄准线穿过石躯后横移，撞偏就转火石甲'],
+  wolf:['狼群追上了','穿过金索后继续拉远，先杀幼狼，血痕抬到八成'],
+  coffin:['伯爵吸到了鲜血','血池排在外圈，拦下回巢血蝠，留打断给鲜血虹吸'],
+  witch:['镜甲还在','转火银镜化身，引光穿过化身，锁定后横移'],
+  horse:['骑士没落马','引到金柱背后，锁定后侧移，落马时转火头颅'],
+  note:['合唱压垮了团队','打断祷词，杀修女留青圈，进圈扛合唱，抬血过半'],
+  king:['影卫献星成功','打断或击杀影卫，引斩星穿过影卫后横移'],
+  scale:['颚鳞未破','转火亮起的颚鳞，破鳞后找掩体避龙息'],
+  wing:['双翼未断','按左右队转火本侧翼根，躲开风刃'],
+  bell:['漏接晨光','队友接一三束，你接二四束，漏接还有一次补救'],
+  breath:['有人吃到龙息','破鳞落下掩体，入圈躲到龙息结束']
 };
 function khReviewFault(g,key) {
   if(g.khDuty?.review && Object.hasOwn(KH_REVIEW,key))g.khDuty.review[key]=g.t;
@@ -378,7 +378,7 @@ function khReviewAct(g,u,still){
   const k=g.khDuty.plan.key,j=g.night?.cast;
   const night=j && j.kind===k;
   // 在接光点站定，避免冲锋或影步离开自己的圈。玩家的手动机制不由队友代劳。
-  if(night&&j.orders[u.id]&&!j.orders[u.id].done)return true;
+  if(night&&j.orders?.[u.id]&&!j.orders[u.id].done)return true;
   if(roleOf(u)!=='heal'||u.cast||u.gcd>0)return false;
   let p;
   if(k==='heart')p=g.byId[g.r3?.eat?.id];
@@ -389,8 +389,7 @@ function khReviewAct(g,u,still){
     u.ftarget=p.id;
     return castSk(g,u,'p_purify')==='ok';
   }else if(night){
-    // 治疗玩家亲自负责的七成血盾仍需自己处理。
-    const m=j.marks.find(q=>!q.done && !q.heal && q.by);
+    const m=j.marks?.find(q=>!q.done && !q.heal && q.by);
     if(m)p=g.byId[m.by];
     if(p && p.hp+p.shield>=p.hpMax*.86)return false;
   }

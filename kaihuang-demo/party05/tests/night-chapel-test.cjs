@@ -1,31 +1,7 @@
 'use strict';
-// 仅在 Node 模拟中加载。每次锁道后横移，金色窗口中段按闸。按原拍间隔回奏。
-function ntChapelGuide(g,b,n,j){
-  if(!j)return;
-  const p=g.player,h=ntChapelPane();
-  if(j.kind==='horse'){
-    const q=j.wave;
-    if(q){
-      if(g.t<q.start+.26)return;
-      p.mx=p.my=0;
-      if(Math.abs(p[q.cross]-q.track)<q.radius+38){
-        const pos=ntCavalryExit(b,p,q);
-        moveTo(p,pos.x,pos.y,4);
-      }
-      g.input.mx=p.mx;g.input.my=p.my;
-    }else if(j.gate&&!j.gate.cut&&!j.gate.caught&&j.gate.progress>=.46){
-      return ntChapelTap(g,b,n,j,0,0,h);
-    }
-  }else if(j.kind==='note'&&j.answering&&!j.result&&g.t>=j.reply+.28+j.index*j.step){
-    const i=j.reverse?j.seq.length-j.index-1:j.index;
-    return ntChapelTap(g,b,n,j,0,0,{x:h.x+72*(j.seq[i]-1),y:h.y});
-  }
-}
-module.exports=ntChapelGuide;
-
 function testChapel(){
   function fight(mob,cls,heroic,late,edge=0,seed=45119){
-    const ch=newChar('seal','human',cls,'试奏');
+    const ch=newChar('seal','human',cls,'教堂演练');
     ch.lv=40;
     const list=raidBosses('night');
     const g=newDungeon(charStats(ch),'night',seed,{from:0,done:list.slice(0,list.indexOf(mob)),heroic});
@@ -45,136 +21,122 @@ function testChapel(){
       p.x=b.arena.x+r*dcos(edge);p.y=b.arena.y+r*dsin(edge);
       b.x=b.arena.x+r*dcos(edge+.38);b.y=b.arena.y+r*dsin(edge+.38);
     }
-    ntStart(g,b);ntBegin(g,b);
-    const n=g.night,j=n.cast;
+    ntStart(g,b);
+    const n=g.night;
+    n.next=g.t;ntTick(g,TICK);
+    const j=n.cast;
+    assert.equal(n.stage,late?2:1);
     assert.equal(j.kind,mob==='nt_rider'?'horse':'note');
-    if(j.kind==='note'){
-      assert.equal(j.seq.length,late?4:3);
-      assert.equal(j.reverse,late);
-      assert.equal(new Set(j.seq).size,3);
-    }
+    assert(!ntRest(g,b));
     return {g,p,b,n,j};
   }
-  function until(s,stop,drive){
-    const {g,p,b,n,j}=s;
-    while(g.state==='play'&&n.cast===j&&!stop?.(s)&&g.t<j.t0+13){
-      if(drive)ntChapelGuide(g,b,n,j);
-      tickG(g);
-      assert(dist(b,b.arena)<b.arena.r);
-      g.ev.length=0;
-    }
-    assert(g.t<j.t0+13);
+  function step(g){
+    g.t+=TICK;ntTick(g,TICK);
   }
-  function press(s,i=1,world=false){
-    const {g,p,b,n,j}=s,m=ntChapelPane();
-    m.x+=72*(i-1);
-    if(!world)return ntEncounterTap(g,m);
-    return ntChapelTap(g,b,n,j,CAM.x+(m.x-LW/2-CAM.sx)/VIEW.z,CAM.y+(m.y-LH/2-CAM.sy)/(VIEW.z*KY));
+  function ride({g,p,b,n,j},miss=0){
+    const end=g.t+22;
+    while(n.cast&&g.t<end){
+      p.mx=p.my=0;
+      if(!j.pillar||j.tries>miss){
+        ntDuty(g,p);
+        p.x+=p.spd*p.mx*TICK;p.y+=p.spd*p.my*TICK;
+      }else if(j.pillar&&!j.lock){
+        p.x=b.x;p.y=b.y+65;
+      }
+      step(g);
+    }
+    assert(!n.cast);
   }
   let count=0;
-  for(const mob of ['nt_rider','nt_siren'])for(const cls of ['priest','warrior','mage','rogue']){
+  for(const cls of ['priest','warrior','mage','rogue']){
     for(const heroic of [true,false])for(const late of [true,false]){
       for(const edge of [0,count*.73+.31]){
-        const s=fight(mob,cls,heroic,late,edge,45119+count);
-        until(s,null,true);
-        const {g,b,n,j}=s;
-        const label=[mob,cls,heroic,late,edge,g.t,g.state,n.failure,j.hits].join(' ');
-        assert.equal(n.cast,null,label);
-        assert.equal(n.won,1,label);
-        assert(n.weak>g.t,label);
-        if(mob==='nt_rider'){
-          assert.equal(j.hits,0,label);
-          assert.equal(j.sweeps,2,label);
-          assert.equal(j.round,1,label);
-          assert.equal(g.byId[n.head].mob,'nt_head');
-          assert(dist(g.byId[n.head],b.arena)<b.arena.r);
-        }else{
-          assert.equal(j.bad,0,label);
-          assert.equal(j.index,j.seq.length,label);
-        }
+        const s=fight('nt_rider',cls,heroic,late,edge,45119+count);
+        const {g,b,p,n,j}=s;
+        const initial=b.hp;
+        ride(s);
+        assert.equal(initial-b.hp,heroic?Math.round(.045*b.hpMax):0);
+        assert.equal(j.tries,1);
+        assert.equal(n.sweep,1+Number(late));
+        assert.equal(n.won,1);
+        const h=g.byId[n.head];
+        assert.equal(h.mob,'nt_head');assert(ntRest(g,h));assert(dist(h,b.arena)<b.arena.r);
+        p.target=h.id;
+        const hp=b.hp;
+        dealDmg(g,p,h,1000,{raw:1,nocrit:1});
+        assert.equal(hp-b.hp,2400);
+        p.target=b.id;
+        dealDmg(g,p,h,1000,{raw:1,nocrit:1});
+        assert.equal(hp-b.hp,2400);
+        assert.equal(ntDamage(g,p,b,1000,{}),260);
+        g.t=n.wake;step(g);
+        assert(!h.alive&&!n.head);
         count++;
       }
     }
   }
-  const rider=()=>fight('nt_rider','warrior',true,false);
-  const choir=()=>fight('nt_siren','priest',false,true);
-  // 无伤首闸奖励仅结算一次，回马及受击后仍有正常的八秒头颅窗口。
-  for(const [dodge,retry] of [[true,false],[true,true],[false,false]]){
-    const v=rider(),{g,b,n,j}=v;
-    until(v,()=>!!j.gate,dodge);
-    if(retry){assert(press(v));until(v,()=>j.round===2)}
-    until(v,()=>ntGateOpen(j));
-    const hp=b.hp;
-    assert(press(v));
-    assert(press(v));
-    ntTickCast(g,b,n,j,TICK);
-    assert.equal(hp-b.hp,dodge&&!retry?Math.round(b.hpMax*.015):0);
-    assert(n.head&&n.won===1&&n.wake===g.t+8);
-    assert(!press(v));
+  for(const miss of [1,2]){
+    const s=fight('nt_rider','priest',false,false);
+    ride(s,miss);
+    assert.equal(s.j.tries,2);
+    assert.equal(s.n.won,miss===1?1:0);
+    assert.equal(s.n.zones.length,miss-1);
+    count++;
   }
-  // 只替换测试内的音源。确认主音、泛音、静音及还原混音通道。
-  {
-    const oldTone=tone,oldAC=AC,oldOn=SND_ON,route=KHS.route;
-    const heard=[];
-    try{
-      AC={state:'running'};SND_ON=true;
-      tone=f=>{heard.push(f);assert.equal(KHS.route,KHS.cue)};
-      for(let i=0;i<3;i++)ntChapelCue(i);
-      SND_ON=false;
-      ntChapelCue(1);
-      assert.deepEqual(heard,[523.25,1046.5,659.26,1318.52,783.99,1567.98]);
-      assert.equal(KHS.route,route);
-    }finally{tone=oldTone;AC=oldAC;SND_ON=oldOn}
-  }
-  const s=rider();
-  until(s,()=>!!s.j.gate);
-  assert.equal(s.j.hits,2,'不动会被两次骑阵击中');
-  assert(press(s));
-  assert(s.j.gate.cut);
-  until(s,null,true);
-  assert.equal(s.j.round,2);
-  assert(s.n.head);
-  const bad=rider();
-  until(bad,null,false);
-  assert.equal(bad.n.miss,1);
-  assert(!bad.n.head&&bad.n.zones.some(z=>z.title==='断椅'));
-  const fix=choir();
-  assert(press(fix,0));
-  assert(!fix.j.index&&!fix.j.bad,'示范拍不接收输入');
-  until(fix,()=>fix.j.answering);
-  const expected=ntNextChime(fix.j);
-  assert(press(fix,(expected+1)%3,true));
-  assert.equal(fix.j.bad,1);
-  assert.equal(fix.j.flash,expected);
-  assert(press(fix,expected));
-  assert(!fix.j.index,'同一拍重复触控去抖');
-  until(fix,null,true);
-  assert.equal(fix.n.won,1);
-  const fail=choir();
-  until(fail,()=>fail.j.answering);
-  for(let i=0;i<2;i++){
-    assert(press(fail,(ntNextChime(fail.j)+1)%3));
-    for(let t=0;t<6;t++)tickG(fail.g);
-  }
-  assert.equal(fail.n.miss,1);
-  assert(fail.p.gcd>1);
-  const silent=choir();
-  until(silent,null,false);
-  assert.equal(silent.n.miss,1);
-  for(const s of [rider(),choir()]){
-    s.p.alive=false;
-    assert(!press(s));
-    until(s,null,false);
-    assert.equal(s.n.won,1,'失去主角后由存活队友补位');
-  }
-  // 控件命中范围不侵占技能盘、药水、增益或切换目标区域。
-  for(const [w,h,pad] of [[640,400,0],[710,400,40],[866,400,54],[640,480,0]]){
-    LW=w;LH=h;SAFE.l=SAFE.r=pad;SAFE.b=24;hudLayout();
-    const pane=ntChapelPane();
-    for(const btn of [...HUD.btn,HUD.pot,HUD.buff,HUD.cyc]){
-      const d=Math.hypot(Math.max(0,Math.abs(btn.x-pane.x)-105),Math.max(0,Math.abs(btn.y-pane.y)-36));
-      assert(d>btn.r+5,[w,h,pad,JSON.stringify(btn),d].join(' '));
+  for(const late of [false,true])for(const heroic of [false,true]){
+    const {g,p,b,n,j}=fight('nt_siren','mage',heroic,late);
+    assert.equal(n.sisters.length,late?2:1);
+    assert.equal(j.left,late?4:3);
+    const s=g.byId[n.sisters[0].id];
+    assert.equal(ntTarget(g,p,b),s);
+    s.abil[0].t=0;s.lock=0;mobAI(g,s,TICK);step(g);
+    assert(tryIntr(g,p,s));step(g);
+    assert.equal(j.verses,0);
+    kill(g,s,p);step(g);
+    assert.equal(n.hush.length,1);
+    if(late){
+      const t=g.byId[n.sisters[1].id];
+      t.abil[0].t=0;t.lock=0;mobAI(g,t,TICK);step(g);
+      assert(t.bc?.intr);
+      assert.equal(j.singers,1);
+      t.x=s.x;t.y=s.y;step(g);
+      assert(!t.bc);assert.equal(j.singers,0);
     }
+    p.x=s.x;p.y=s.y;p.hp=Math.round(p.hpMax*.49);
+    const hp=p.hp,initial=b.hp;
+    for(let k=0;k<4&&n.cast;k++){g.t=j.beat;step(g)}
+    assert(hp>p.hp&&p.alive&&!p.ntMuteUntil);
+    assert.equal(initial-b.hp,heroic?Math.round(.0525*b.hpMax):0);
+    assert.equal(n.sisters.length,0);assert.equal(n.hush.length,0);
+    assert.equal(n.won,1);assert(n.weak>g.t);
+    count++;
+  }
+  {
+    const {g,p,b,n,j}=fight('nt_siren','priest',false,false);
+    const s=g.byId[n.sisters[0].id];
+    s.abil[0].t=0;s.lock=0;mobAI(g,s,TICK);step(g);
+    mobAI(g,s,s.bc.dur);step(g);
+    assert.equal(j.verses,1);
+    p.hp=Math.floor(p.hpMax*.48);
+    g.t=j.beat;step(g);
+    assert(p.ntMuteUntil>g.t);
+    assert.equal(j.singers,1);
+    ntReset(g);
+    assert(!p.ntMuteUntil&&!s.alive);
+    count++;
+  }
+
+  // 跑真战斗帧检查普通招式、队友寻路、转火和整轮战斗不会彼此卡住。
+  for(const mob of ['nt_siren','nt_rider'])for(const cls of ['priest','mage','warrior','rogue'])for(const late of [false,true]){
+    const {g,p,b,n}=fight(mob,cls,false,late);
+    const end=g.t+23;
+    while(n.cast&&g.state==='play'&&g.t<end){
+      p.mx=p.my=0;ntDuty(g,p);g.input.mx=p.mx;g.input.my=p.my;
+      tickG(g);g.ev.length=0;
+    }
+    assert.equal(n.won,1,[mob,cls,late,n.failure].join(' '));
+    assert.equal(n.cast,null);assert(b.alive);
+    count++;
   }
   return count;
 }
@@ -184,6 +146,6 @@ if(require.main===module){
   assert(raw);
   const env={assert,window:{addEventListener(){}},setInterval(){},
     document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
-  vm.runInNewContext(raw.replace('/* party05-end */',()=>ntChapelGuide+'\nglobalThis.result=('+testChapel+')()'),env,{timeout:30000});
-  console.log('通过 · 教堂 '+env.result+' 场机制演练，交叉骑兵、回马、头颅、断椅、倒奏、纠错、失声、阵亡接力与触控范围');
+  vm.runInNewContext(raw.replace('/* party05-end */',()=>'\nglobalThis.result=('+testChapel+')()'),env,{timeout:30000});
+  console.log('通过 · 教堂 '+env.result+' 场机制演练，骑阵、落马、回马、转火、打断、静音区与失声');
 }

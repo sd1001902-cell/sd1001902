@@ -12,7 +12,7 @@
 | 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
 | 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |
 | 主修爆发 | [18 个爆发及冷却](src/combat/burst.js)、[轮盘](src/ui/hud.js)、[按键](src/core/main.js)、[技能说明](src/ui/skills.js) |
-| 永夜王庭 | [战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[机关绘制](src/render/night.js) |
+| 永夜王庭 | [战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
 | 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
@@ -42,7 +42,9 @@
 
 3 级起点技能轮盘顶端或按键盘 `8` 开启爆发。六职业各三系，技能页可查看对应效果。换主修时自动切换，三系共用 60 秒冷却。七个常规技能仍可自由配置，原职业增益会自动续期。十人团本需要手动开启爆发。
 
-永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。用 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。每场从满状态单独开战，结果仅供比较装备和打法。
+永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。原有摇杆控制走位，点敌人切换目标，技能键负责打断、控制和爆发。例如骑士冲锋时绕到金柱后，等冲锋锁定再侧闪，落马后立即转火头颅。远征手记第 4 版按战区说明打法。各职责可在开荒册里查看分工。
+
+用 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。追加 `--boss=nt_dragon --gear=T3 --class=warrior,priest,rogue --seeds=45119` 可用同一随机种子分别模拟三种职业的黑龙战。每场从满状态单独开战，结果仅供比较装备和打法。
 
 ## 十人英雄团本
 
@@ -54,7 +56,7 @@
 
 集合石显示下个英雄首领的时限。开荒册可逐个查看。开战后倒计时常驻，最后 30 秒、10 秒预警，狂暴时首领伤害倍率乘 2.5，8 秒后仍未击败就团灭。饕餮 4:35、共工 4:10、永夜黑龙 3:40。普通团本和五人本维持原规则。英雄幽都狱也会按角色实际装等调整队友战力。
 
-用 `node tests/heroic-gear-sim.cjs index.html` 快测三个尾王。加 `--full` 对三本共跑 168 场，另加 `--details` 输出逐场记录。固定刺客，每次从满状态单独开战，跳过行进和杂兵。T0 为北极天柜，T1 至 T3 为普通各阶套装配散件，H3 为保留普通黑龙掉落的英雄混装。
+用 `node tests/heroic-gear-sim.cjs index.html` 快测三个尾王。加 `--full` 对三本共跑 168 场，另加 `--details` 输出逐场记录。默认使用刺客，每次从满状态单独开战，跳过行进和杂兵。T0 为北极天柜，T1 至 T3 为普通各阶套装配散件，H3 为保留普通黑龙掉落的英雄混装。
 
 ## 神话坐骑 · 巨鲲
 

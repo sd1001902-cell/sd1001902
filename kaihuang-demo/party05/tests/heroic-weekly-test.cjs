@@ -39,7 +39,7 @@ function trial(){
         check.equal(!!G.heroic,h);
         if(id==='night'){
           check.equal(tutorial,1);
-          check.equal(localStorage.getItem('kh_party05_tut_night'),'3');
+          check.equal(localStorage.getItem('kh_party05_tut_night'),'4');
           check.equal(PAUSED,false);
         }
         check.equal(G.party.length,10);

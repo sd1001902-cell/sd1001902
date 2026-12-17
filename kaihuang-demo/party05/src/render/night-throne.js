@@ -1,84 +1,131 @@
-/* 棋盘和弩机按逻辑屏幕绘制。每一枚棋子与点击共用 ntEdictRect。 */
-function ntEdictDraw(c,g,j){
-  const n=g.night,mid=ntThroneCenter(),y=ntEdictRect(j,0).y,w=j.signs.length*65+12;
-  const inks={'斩':'#fe886f','泉':'#70e6bc','盾':'#96d5ff','渊':'#cf9cff'};
-  c.lineJoin='round';c.textAlign='center';c.textBaseline='middle';
-  rr(c,mid-w*.5,y-68,w,118,10);c.fillStyle='#130f1af2';c.fill();
-  c.lineWidth=1.5;c.strokeStyle='#b69054';c.stroke();
-  c.font='bold 12px '+FONT;c.fillStyle='#ffe3a2';
-  c.fillText('窃星棋局  ·  '+j.echo.name,mid,y-55,w-16);
-  for(let i=0;i<j.signs.length;i++){
-    const {x}=ntEdictRect(j,i),s=j.signs[i],col=inks[s],id=j.pieces[i],u=g.byId[id];
-    const good=s==='斩'?id===n.b:s==='渊'?!id:false;
-    const active=j.picked===i;
-    c.save();c.translate(x,y);
-    rr(c,-29,-42,58,85,5);c.fillStyle=active?'#634523':good?'#1b4840':'#2b2331';c.fill();
-    c.lineWidth=active?2.5:1;c.strokeStyle=active?'#fff5b6':good?'#a5f7d9':'#685462';c.stroke();
-    c.fillStyle=col;c.font='bold 18px '+FONT;c.fillText(s,0,-28);
-    c.fillStyle=col+'77';c.fillRect(-20,-16,40,1);
-    c.save();
-    if(j.swapped?.includes(i)&&g.t<j.swapT+.2){
-      const other=j.swapped[0]===i?j.swapped[1]:j.swapped[0],q=clamp((g.t-j.swapT)*5,0,1);
-      c.translate((other-i)*65*(1-q),Math.sign(other-i)*Math.sin(PI*q)*11);
-    }
-    if(active)c.translate(0,-3);
-    c.strokeStyle=id===n.b?'#ffd688':u?'#c3ebf6':'#ada2b6';
-    c.fillStyle=id===n.b?'#763329':u?'#214359':'#161222';c.lineWidth=1.5;
-    c.beginPath();c.arc(0,4,15,0,TAU);c.fill();c.stroke();
-    if(id===n.b){
-      c.fillStyle='#ffda88';c.beginPath();c.moveTo(-11,-3);c.lineTo(-5,2);c.lineTo(0,-6);c.lineTo(5,2);c.lineTo(11,-3);c.lineTo(8,10);c.lineTo(-8,10);c.closePath();c.fill();
-      c.fillStyle='#bb2c35';c.fillRect(-2,4,4,4);
-    }else{
-      c.font='bold 13px '+FONT;c.fillStyle='#ebf8ff';
-      c.fillText(!u?'空':roleOf(u)==='tank'?'坦':roleOf(u)==='heal'?'疗':'攻',0,5);
-    }
-    c.fillStyle=c.strokeStyle;c.font='bold 11px '+FONT;
-    c.fillText(id===n.b?'伪王':u?(u===g.player?'自己':u.name):'空位',0,28,51);
-    if(u&&id!==n.b){c.fillStyle='#544559';c.fillRect(-21,36,42,3);c.fillStyle='#83e0ae';c.fillRect(-21,36,42*clamp(u.hp/u.hpMax,0,1),3)}
-    c.restore();c.restore();
-  }
+/* 王座两战的标记都以实际单位或战场坐标为锚。桥面裂口、龙鳞和钟塔只在相应阶段绘制。 */
+function ntThroneGem(c,x,y,r,col){
+  c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.65,y);c.lineTo(x,y+r);
+  c.lineTo(x-r*.65,y);c.closePath();c.fillStyle=col;c.fill();
+  c.lineWidth=1.5;c.strokeStyle='#190f1e';c.stroke();
+  c.beginPath();c.moveTo(x,y-r*.65);c.lineTo(x+r*.35,y);c.lineTo(x,y);
+  c.fillStyle='#fff8d9';c.fill();
 }
-function ntBallistaDraw(c,g,j){
-  const [ax,ay]=W2S(j.pin.x,j.pin.y),dy=ay-51*VIEW.z;
-  const cx=ntThroneCenter(),cy=LH/2+43,v=ntAim(g,j),ready=Math.abs(v-j.aim)<=j.width&&g.t>=j.reload;
-  const glow=ready||j.hit?'#9affcf':'#ffdb80';
-  c.lineJoin='round';c.lineCap='round';
-  c.beginPath();c.arc(ax,dy,14,0,TAU);c.moveTo(ax,dy-21);c.lineTo(ax,dy+21);c.moveTo(ax-21,dy);c.lineTo(ax+21,dy);
-  c.strokeStyle='#140f18';c.lineWidth=4;c.stroke();c.strokeStyle=glow;c.lineWidth=2;c.stroke();
-  if(j.fire&&g.t-j.fire<.32){
-    const k=(g.t-j.fire)/.32,tx=j.hit?ax:ax+j.side*72;
-    c.beginPath();c.moveTo(lerp(cx,tx,Math.max(0,k-.24)),lerp(cy,dy,Math.max(0,k-.24)));
-    c.lineTo(lerp(cx,tx,k),lerp(cy,dy,k));c.strokeStyle='#fff1ae';c.lineWidth=4;c.stroke();
-  }
-  c.translate(cx,cy);
-  rr(c,-107,-29,214,58,9);c.fillStyle='#161220ef';c.fill();c.lineWidth=1.5;c.strokeStyle=glow;c.stroke();
-  c.fillStyle='#4a3940';c.fillRect(-94,-16,188,9);
-  c.fillStyle=ready?'#59db9a':'#e1a743';c.fillRect(94*(j.aim-j.width),-16,188*j.width,9);
-  c.fillStyle='#fffdeb';c.fillRect(94*v-1.6,-21,3.2,19);
-  c.font='bold 13px '+FONT;c.textAlign='center';c.textBaseline='middle';c.fillStyle=glow;
-  c.fillText(j.hit?'破鳞！':g.t<j.reload?'重新上弦':(ready?'命中区 · 发弩':'点此发弩')+'   '+j.shots+' / 2',0,12);
-}
-function ntGaleDraw(c,g,n,j,b){
-  c.save();const [x,y]=W2S(b.x,b.y),z=VIEW.z;
-  if(j.kind==='wing'){
-    for(const m of j.marks){
-      const [tx,ty]=W2S(m.x,m.y);
-      c.beginPath();c.moveTo(x+m.sign*78*z,y-105*z);c.lineTo(tx,ty);
-      c.lineWidth=4;c.strokeStyle='#131727';c.stroke();c.lineWidth=2;c.strokeStyle=m.line.solid?'#ffde83':'#c9e3f5';c.stroke();
+function ntThroneGround(c,g,n,b,t){
+  const j=n.cast,z=VIEW.z,[x,y]=W2S(b.x,b.y);
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(j?.kind==='king'){
+    const q=g.byId[j.guard];
+    if(q?.alive){
+      const [a,d]=W2S(q.x,q.y);
+      const frac=clamp((g.t-j.t0)/(j.until-j.t0),0,1);
+      c.save();c.translate(a,d);c.scale(z,z*KY);
+      c.fillStyle='#8d4fa846';c.strokeStyle='#44263e';c.lineWidth=5;
+      c.beginPath();c.arc(0,0,66,0,TAU);c.fill();c.stroke();
+      c.beginPath();c.arc(0,0,66,-PI/2,TAU*frac-PI/2);
+      c.strokeStyle=frac>.72?'#ff7859':'#ffce82';c.stroke();
+      c.rotate(t*.7);
+      for(let i=0;i<8;i++){c.rotate(PI/4);ntThroneGem(c,0,-55,8,'#d28cff')}
+      c.restore();
     }
-    if(j.wind){
-      const s=Math.sign(j.wind);
-      for(let i=0;i<(FX.low?8:18);i++){
-        const xx=x+((i*71)%337-169)*z*2, yy=y+((i*97+g.t*j.wind*2+1e5)%300-150);
-        c.strokeStyle='#b7eaff9c';c.lineWidth=1.5;
-        c.beginPath();c.moveTo(xx,yy);c.lineTo(xx,yy+s*23);c.lineTo(xx-4,yy+s*17);c.stroke();
+  }
+  if(n.split){
+    c.save();c.translate(x,y);c.scale(z,z*KY);
+    c.beginPath();
+    for(const k of [-1,1]){
+      for(let i=-13;i<=13;i++){
+        const dx=k*(15+7*Math.sin(i*3.2+k)+4*Math.cos(i*.7)),dy=k*i*44;
+        if(i===-13&&k===-1)c.moveTo(dx,dy);else c.lineTo(dx,dy);
       }
     }
-  }else{
-    const fill=clamp((g.t-j.t0)/4,0,1);
-    c.beginPath();c.ellipse(x,y,510*z,510*z*KY,0,0,TAU);
-    for(const m of j.walls){const [wx,wy]=W2S(m.x,m.y);c.moveTo(wx+m.r*z,wy);c.ellipse(wx,wy,m.r*z,m.r*z*KY,0,0,TAU)}
-    c.globalAlpha=.08+fill*.26;c.fillStyle='#ff641c';c.fill('evenodd');
+    c.closePath();c.fillStyle='#0e0918';c.fill();c.lineWidth=3;c.strokeStyle='#c66235';c.stroke();
+    for(let i=0;i<(FX.low?7:16);i++){
+      const h=((t*46+i*77)%990)-495;
+      c.fillStyle='#ffa94a';c.fillRect(7*Math.sin(h),h,2,6);
+    }
+    c.restore();
+    if(j?.kind==='wing')for(const side of [1,2]){
+      const q=g.byId[j.parts[side]];if(!q?.alive)continue;
+      const [a,d]=W2S(q.x,q.y),s=side===1?-1:1;
+      c.beginPath();c.moveTo(x+s*49*z,y-57*z);
+      c.quadraticCurveTo(a+s*24*z,d-151*z,a,d-10*z);
+      c.quadraticCurveTo(a-s*38*z,d-43*z,x+s*49*z,y-57*z);
+      c.fillStyle='#652434bc';c.fill();c.lineWidth=3;c.strokeStyle='#e79453';c.stroke();
+    }
+  }
+  if(j?.kind==='breath'){
+    const fill=clamp((g.t-j.t0)/4.6,0,1);
+    c.beginPath();c.ellipse(x,y,b.arena.r*z,b.arena.r*z*KY,0,0,TAU);
+    for(const m of j.walls){
+      const [wx,wy]=W2S(m.x,m.y);
+      c.moveTo(wx+m.r*z,wy);c.ellipse(wx,wy,m.r*z,m.r*z*KY,0,0,TAU);
+    }
+    c.save();c.globalAlpha=.09+fill*.29;c.fillStyle='#ff601b';c.fill('evenodd');c.restore();
+    for(const m of j.walls){
+      const [a,d]=W2S(m.x,m.y);
+      c.save();c.translate(a,d);c.scale(z,z*KY);
+      c.beginPath();c.arc(0,0,m.r,0,TAU);c.fillStyle='#65ffbf46';c.fill();c.strokeStyle='#89ffd7';c.lineWidth=3;c.stroke();
+      c.rotate(Math.atan2(b.y-m.y,b.x-m.x));
+      for(let i=-2;i<=2;i++){
+        const k=m.r*.78-i*i*4;
+        c.beginPath();c.moveTo(k,i*20-12);c.lineTo(k+22,i*20);c.lineTo(k,i*20+12);c.lineTo(k-10,i*20);c.closePath();
+        c.fillStyle='#433448';c.fill();c.strokeStyle='#ffc178';c.lineWidth=2;c.stroke();
+      }
+      c.restore();
+    }
+  }
+  if(b.mob==='nt_dragon'&&n.stage>=3){
+    for(let i=0;i<4;i++){
+      const a=x+(i%2?1:-1)*221*z,d=y+(i<2?-1:1)*179*z*KY;
+      const lit=i<n.lights;
+      c.beginPath();c.ellipse(a,d,28*z,28*z*KY,0,0,TAU);
+      c.fillStyle=lit?'#f7b84c68':'#171225bf';c.fill();
+      c.strokeStyle=lit?'#ffe4a3':'#a57558';c.lineWidth=2;c.stroke();
+      ntThroneGem(c,a,d-4*z,lit?11:7,lit?'#ffbc37':'#786984');
+    }
+  }
+  c.restore();
+}
+function ntThroneTop(c,g,n,b,t){
+  const j=n.cast,z=VIEW.z;
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(j?.kind==='king'||j?.kind==='scale'||j?.kind==='wing'){
+    const q=ntThroneTarget(g,b,n,g.player);
+    if(q?.alive&&q!==b){
+      const [x,y]=W2S(q.x,q.y);
+      c.save();c.translate(x,y-34*z);
+      if(j.kind==='king'){
+        c.beginPath();c.moveTo(-14,-6);c.lineTo(-7,0);c.lineTo(0,-9);c.lineTo(7,0);
+        c.lineTo(14,-6);c.lineTo(10,6);c.lineTo(-10,6);c.closePath();
+        c.fillStyle='#f8bc56';c.fill();c.strokeStyle='#361837';c.lineWidth=2;c.stroke();
+        ntThroneGem(c,0,1,5,'#b752f1');
+      }else{
+        c.scale(z,z);c.rotate(.08*Math.sin(t*4));
+        for(let i=-1;i<=1;i++){
+          c.save();c.translate(i*17,Math.abs(i)*8);c.rotate(-i*.41);
+          c.beginPath();c.moveTo(0,-25);c.lineTo(14,-5);c.lineTo(0,16);c.lineTo(-14,-5);c.closePath();
+          c.fillStyle=i?'#4c3746':'#733c31';c.fill();c.strokeStyle='#ffd080';c.lineWidth=2;c.stroke();
+          ntThroneGem(c,0,-5,9,'#ff754c');c.restore();
+        }
+      }
+      c.restore();
+      const ay=y-86*z-7+Math.sin(t*6)*2;
+      c.beginPath();c.moveTo(x-7,ay);c.lineTo(x+7,ay);c.lineTo(x,ay+9);c.closePath();
+      c.fillStyle='#ffda79';c.fill();c.lineWidth=1.5;c.strokeStyle='#1e1120';c.stroke();
+    }
+  }
+  if(j?.kind==='bell'&&j.light){
+    const [x,y]=W2S(j.light.x,j.light.y);
+    c.beginPath();c.moveTo(x-3,y-110);c.lineTo(x+3,y-110);c.lineTo(x+15,y);c.lineTo(x-15,y);
+    c.fillStyle='#ffd56870';c.fill();
+    ntThroneGem(c,x,y-22+2*Math.cos(t*5),9,'#ffd974');
+  }
+  if(n.stage===4){
+    const [x,y]=W2S(b.x,b.y);
+    if(n.sunHits&&g.t-n.sunAt<.65){
+      const i=n.sunHits-1;
+      const a=x+(i%2?1:-1)*221*z,d=y+(i<2?-1:1)*179*z*KY;
+      c.beginPath();c.moveTo(a,d);c.lineTo(x,y-54*z);
+      c.save();c.globalAlpha*=1-(g.t-n.sunAt)/.65;
+      c.strokeStyle='#ff9f3a88';c.lineWidth=9;c.stroke();
+      c.strokeStyle='#fff4b1';c.lineWidth=2;c.stroke();c.restore();
+    }
+    ntThroneGem(c,x,y-54*z,(17+3*Math.sin(t*10))*z,n.perfect?'#ffcc3c':'#ff6060');
   }
   c.restore();
 }
