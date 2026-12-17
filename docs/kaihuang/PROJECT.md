@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`4b6cc5ea`](https://github.com/sd1001902-cell/sd1001902/commit/4b6cc5ea5c4a877b0b05740133b560585de0e4d8)。05 入口最近改动 [`4b6cc5ea`](https://github.com/sd1001902-cell/sd1001902/commit/4b6cc5ea5c4a877b0b05740133b560585de0e4d8)，文件哈希 `5b7c471a62bd9795d9c28020cfc1c2f642980b65`。
+最近游戏提交 2026-12-17 · [`a3c38e9f`](https://github.com/sd1001902-cell/sd1001902/commit/a3c38e9f5e68c5f8e23fee5a43e8e19a599bf063)。05 入口最近改动 [`a3c38e9f`](https://github.com/sd1001902-cell/sd1001902/commit/a3c38e9f5e68c5f8e23fee5a43e8e19a599bf063)，文件哈希 `24f7528e531fcb756b810a79d8018a057107f519`。
 
 05 源码共 177 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 19](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 21](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 14 栏按实穿物品显示金色装等，窄屏保留数字，空位隐藏。右侧标明平均装等，属性与存档不变。
+本次设计记录 · 清零只重设统计表计时与队员读数，本段跨关保留，本关独立更新。替补不继承旧技能读数，通关战报及队友口碑仍按整趟计算，不新增存档字段。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
