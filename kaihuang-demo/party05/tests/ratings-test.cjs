@@ -87,6 +87,27 @@ function run(){
     check.ok(leech<.13&&def<.41,cls+' 吸血或防御三项超出预算');
     console.log(cls,'散搭全能 / 破甲 / 吸血 / 防御合计',[vers,pen,leech,def].map(khStatPct).join(' '));
   }
+  // 角色页每栏显示实穿物品的装等。双戒和双饰品分别取值，空位不显示。
+  {
+    const previous=CH;
+    CH=make('mage');
+    SLOTS.forEach((slot,i)=>{CH.eq[slot]=greenFor(CH.cls,slot,i+4)});
+    const page=khFitCharPage(charStats(CH)),level=tile=>tile.match(/class="khFIl"[^>]*>(\d+)</)?.[1];
+    check.equal(page.match(/class="khFIl"/g)?.length,14);
+    for(const slot of SLOTS){
+      const tile=khFitTile(slot),il=ITEM[CH.eq[slot]].il;
+      check.ok(page.includes(tile),slot);
+      check.equal(level(tile),String(il),slot);
+      for(const attr of ['title','aria-label'])check.match(tile,new RegExp(attr+'="[^"]*装等 '+il+'(?![0-9])'),slot);
+    }
+    CH.eq.head='set2_mage_head';
+    const head=ITEM[CH.eq.head];
+    check.notEqual(head.il,head.minLv||head.lv);
+    check.equal(level(khFitTile('head')),String(head.il));
+    delete CH.eq.head;
+    check.doesNotMatch(khFitTile('head'),/khFIl|装等/);
+    CH=previous;
+  }
   // 旧数据里即便重复写入相同戒指或饰品，换算时也只能计入一次。
   {
     const ch=make('hunter');

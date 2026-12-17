@@ -26,10 +26,10 @@ const KH_FIT_RIGHT=['neck','back','ring','ring2','trinket','trinket2','weapon'];
 function khFitLabel(s){return ({ring:'戒指 Ⅰ',ring2:'戒指 Ⅱ',trinket:'饰品 Ⅰ',trinket2:'饰品 Ⅱ'})[s]||SLOT_N[s]||s}
 function khFitTile(slot) {
   const id=CH.eq[slot], it=ITEM[id], selected=ITEM_SEL==='e:'+slot;
-  const title=khFitLabel(slot)+'　'+(it?it.n:'空位');
+  const label=khFitLabel(slot), title=label+'　'+(it?it.n+'　装等 '+it.il:'空位');
   return '<button class="khFSocket'+(it?'':' empty')+(selected?' active':'')+'" data-khslot="'+slot+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+
-    (it?'<span class="khFIcon" style="border-color:'+QCOL[it.q]+'99">'+cvs('data-it="'+id+'"',32)+'</span>':'<i>'+khFitLabel(slot)+'</i>')+
-    (it?'<span class="khFSlotName"><small>'+khFitLabel(slot)+'</small><b class="q'+it.q+'">'+esc(it.n)+'</b></span>':'')+'</button>'
+    (it?'<span class="khFIcon" style="border-color:'+QCOL[it.q]+'99">'+cvs('data-it="'+id+'"',32)+'</span>':'<i>'+label+'</i>')+
+    (it?'<span class="khFSlotName"><small><span>'+label+'</span><span class="khFIl">'+it.il+'</span></small><b class="q'+it.q+'">'+esc(it.n)+'</b></span>':'')+'</button>'
 }
 function khFitBadge(ch){
   const i=ch.khFits?.findIndex(p=>khFitMatch(ch,p))??-1;
@@ -42,7 +42,7 @@ function khFitStats(st){
   const pct=khStatPct;
   const s=st.sec||{};
   const cell=(label,value,accent='')=>'<div class="khFStat"><span>'+label+'</span><b class="'+accent+'">'+value+'</b></div>';
-  let h='<header class="khFBar"><b>'+ROLE_N[st.role]+'</b><span>装等 <strong class="gold">'+st.il+'</strong></span><button class="khSetLink" data-khf="stats">详细属性 ›</button></header>';
+  let h='<header class="khFBar"><b>'+ROLE_N[st.role]+'</b><span>平均装等 <strong class="gold">'+st.il+'</strong></span><button class="khSetLink" data-khf="stats">详细属性 ›</button></header>';
   h+='<div class="khFStats">'+cell('生命',num(st.hpMax))+cell('耐力',num(st.sta))+cell(s.primaryName||'强度',s.primary!=null?num(s.primary):st.power+'%')+cell('物理减伤',pct(st.armor));
   const sig=KH_GREEN_N;
   for(const k of ['crit','haste','mastery','vers','dodge','parry','block','leech','mana','pen']){

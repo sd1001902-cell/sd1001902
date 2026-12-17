@@ -318,9 +318,11 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFSocket i{font:12px var(--serif);letter-spacing:2px;color:#9b8a6f}
 .khFIcon{display:grid;place-items:center;border:1px solid;border-radius:2px;box-shadow:0 0 4px #0007;background:#0d0c0b;flex:0 1 34px;aspect-ratio:1;max-height:94%;max-width:32%}
 .khFIcon canvas{width:100%!important;height:auto!important}
-.khFSlotName{flex:1}
+.khFSlotName{flex:1;container-type:inline-size}
 .khFSlotName small,.khFSlotName b,.khFPlanText b,.khFActions .btn{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
-.khFSlotName small{font-size:10.5px;color:#ad9f87}
+.khFSlotName small{display:flex;align-items:baseline;justify-content:space-between;gap:2px;font-size:10.5px;color:#ad9f87}
+.khFIl{flex:none;font:600 12px/1 var(--num);font-variant-numeric:tabular-nums;color:#f4d18b}
+@container (min-width:78px){.khFIl::before{content:"装等 ";font:10px var(--serif);color:#ad9f87}}
 .khFSlotName b{font:600 12px var(--serif);margin-top:1px}
 .khFSlotName .q3,.khFCompare .q3,.khFSaved .q3{color:#cd95f9}
 .khFSlotName .q2,.khFCompare .q2,.khFSaved .q2{color:#81b9ff}
@@ -399,8 +401,8 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFPlans input{width:65%;font-size:16px}
 .khFSaved{margin-top:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
 .khFSaved>span{display:flex;align-items:center;gap:8px;background:#120f0c77;padding:2px 6px}
-#mbody.khFitMenu{container-type:inline-size}
-@container (max-width:710px){
+#mbody.khFitMenu{container:khMenu / inline-size}
+@container khMenu (max-width:710px){
  .khFDoll{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr) minmax(0,1fr);gap:3px}
  .khFTop{gap:6px}
  .khFSocket{gap:3px;padding:0 2px}
@@ -414,11 +416,12 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
  .khFBTop .btn{padding:4px 7px}
  .khFGrid{gap:3px}
 }
-@container (max-width:555px){
+@container khMenu (max-width:555px){
  .khFDoll{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
  .khFSocket{justify-content:center}
- .khFSlotName{display:none}
- .khFIcon{max-width:75%}
+ .khFSlotName{flex:0 0 17px}
+ .khFSlotName b,.khFSlotName small>span:first-child{display:none}
+ .khFIcon{max-width:58%}
  .khFBTop{gap:4px}
  .khFBTop .btn{padding:4px}
 }
