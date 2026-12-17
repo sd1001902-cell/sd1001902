@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`e90b7575`](https://github.com/sd1001902-cell/sd1001902/commit/e90b7575f7b7a294ecb87c9cd9c015bb96d70e58)。05 入口最近改动 [`e90b7575`](https://github.com/sd1001902-cell/sd1001902/commit/e90b7575f7b7a294ecb87c9cd9c015bb96d70e58)，文件哈希 `6132c3dd260da3a366ac62acf37e1489b279508d`。
+最近游戏提交 2026-12-17 · [`5e57a69d`](https://github.com/sd1001902-cell/sd1001902/commit/5e57a69d538b4884643cd081f94b3c5865056c76)。05 入口最近改动 [`5e57a69d`](https://github.com/sd1001902-cell/sd1001902/commit/5e57a69d538b4884643cd081f94b3c5865056c76)，文件哈希 `0d852e32e88d42775467075c149647b15f795ddb`。
 
 05 源码共 177 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 19](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 21](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 主城设置统一领取赠礼。三个团本可切换英雄，首领生命提高 25%、强度提高 15%，追加落雷和完美四钟奖励。同款装备提高 4 装等，周进度及开荒册分开。战中支持撤回重整和回城，保留已获奖励。
+本次设计记录 · 保留英雄首领生命提高 25%、攻击强度提高 15%。24 名首领分别限时，30 秒与 10 秒预警，狂暴时伤害倍率乘 2.5，再过 8 秒未击败即团灭。幽都英雄队友也随装等成长，普通和旧档沿用原规则。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
