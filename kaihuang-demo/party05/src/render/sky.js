@@ -147,7 +147,15 @@ function mech7Events(G, e) {
     case 'm7goreHit': an('冲撞', { W: .4 }); sfx('smash', e.boss ? 1 : .5); FX.shake = Math.max(FX.shake, e.boss ? 6 : 3); if (e.boss) { if (!e.tank) banner((me(e.t) ? '你' : nm(e.t)) + '离它最远——没坦克接住，挨了重的', '#ff5a48', 2.2); else if (e.n) toast('冲的路上有 ' + e.n + ' 个人挨了一下', 'goreHit'); else toast(nm(e.t) + ' 接住了', 'goreHit') } break;
     case 'm7lanes': an(U && U.mob === 'tq_jufu' ? '投掷' : '砸地', { W: .5 }); if (e.boss) { banner(e.n === '腥雨' ? '腥雨——几道腥雨从场边扫进来：看地上躲开！' : '撼林——场边的大树朝里倒了：看地上的倒影躲开！', '#e8d0a0', 2.4); sfx('quake', .8); FX.shake = Math.max(FX.shake, 4) } break;
     case 'm7sink': an(U && U.mob === 'tq_kunpeng' ? '猛扇' : '振翅', { W: .5 }); banner(e.n + '——这块地要塌进北冥海了：' + Math.round(e.t) + ' 秒内出来！', '#ff9a80', 3.2); sfx('quake', 1); FX.shake = Math.max(FX.shake, 5); break;
-    case 'm7sunk': sfx('smash', 1); FX.shake = Math.max(FX.shake, 8); FX.flash = .2; FX.flashC = '120,170,220'; if (e.n) toast(e.n + ' 个人没出来，掉进海里了', 'sunk'); else toast('塌下去了——那块站不上去了', 'sunk'); break;
+    case 'm7sunk': {
+      sfx('smash', 1); FX.shake = Math.max(FX.shake, 8); FX.flash = .2; FX.flashC = '120,170,220';
+      const steps=G.m7?.kunSteps;
+      if(U?.mob==='tq_kunpeng'&&steps&&!khMountOwned(CH,'jukun')&&(CH?.khKunScales||0)<KH_KUN_COST){
+        const note=steps<0?'回响消散':steps===1?'北冥回响 1/2':'北冥回响 2/2 · 活着击败鲲鹏';
+        toast((e.n?e.n+' 人坠海 · ':'')+note,'sunk');
+      }else toast(e.n?e.n+' 个人没出来，掉进海里了':'塌下去了——那块站不上去了', 'sunk');
+      break;
+    }
     case 'm7teth': { an('甩羽', { W: .3 }); const i = e.ids.indexOf(P.id), near = e.mode === 'near', pal = i >= 0 ? e.ids[i % 2 ? i - 1 : i + 1] : 0;
       if (i >= 0 && pal) banner(near ? (e.boss && U && U.mob === 'tq_chen' ? '沉锁' : '比翼') + '——你跟' + nm(pal) + '连上了金线：靠到一起！' : '分飞——你跟' + nm(pal) + '连上了青线：分开跑，离远点！', near ? '#ffe9a8' : '#a8f0f8', 3.2);
       else if (e.boss) toast((near ? '金线（靠拢）：' : '青线（分开）：') + e.ids.map(nm).join('、'), 'teth'); sfx('holy', .5) } break;

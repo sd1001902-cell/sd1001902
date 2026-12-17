@@ -34,6 +34,12 @@
 
 角色页点「套装」→「外观预览」。切换职业、T1 至 T3 和初装、2、4、6 件，点下方技能名演示。可在未获得装备时比较造型，不改当前穿戴和背包。件数与徽纹在 [insignia.js](src/art/fusion/insignia.js)，招式时序在 [skill-pose.js](src/render/skill-pose.js)，动作在 [motion.js](src/art/fusion/motion.js) 和各甲种的绘制文件。
 
+## 神话坐骑 · 巨鲲
+
+- 主城 → 坐骑 → 巨鲲，可查看碎片来源或使用驿站赠礼。兑换后坐骑归当前角色，自动骑乘。巨鲲与鲲鹏的收藏、赠礼次数互相独立，每种赠礼每份存档一次。
+- 天倾墟每周首次击败鲲鹏和共工各得 1 枚。隐藏挑战「北冥回响」要求在一次鲲鹏战斗中，在场内躲过两次坠海且在击杀时存活，额外获得 1 枚。上限 6 枚，跨周保留，在主城选择「碎片兑换」。收藏 → 坐骑可追踪心愿。
+- [鱼身与鳍尾](src/art/jukun.js)、[鞍点](src/art/mounts.js)、[坠海](src/raid/sky.js)、[结算](src/gear/distribution.js)、[赠礼和兑换](src/player/mounts.js)、[坐骑页](src/ui/mounts.js)。个人兑换码不进仓库。多设备游玩请先在原设备保存并确认同步，两端更新页面后再继续。
+
 ## 体验山海见闻
 
 - 主城左上角点「山海见闻」，可切换世界、故交、公会、寻人。选中人物查看生平、人脉和往事。点街上的人也可以从资料卡进入生平。
@@ -83,6 +89,7 @@ node tests/talent-test.cjs index.html
 node tests/projectile-test.cjs index.html
 node tests/weekly-test.cjs index.html
 node tests/rewards-test.cjs index.html
+node tests/kun-hunt-test.cjs index.html
 node tests/battle-test.cjs index.html
 ```
 
@@ -111,7 +118,7 @@ node tests/world-test.cjs index.html
 node tests/battle-test.cjs --art index.html .build/before.html
 ```
 
-技能测试覆盖六职业的主动技能、天赋逐级生效、触发消耗、读条中断与投射物命中。特效测试单独计算屏幕落点，区分跟随人物的效果和固定地面范围。骑乘测试覆盖 13 种坐骑、6 个种族和 6 个职业。跨版本严格对照会报告所有差异。此次修改了命中时机和炎环射程，须对照变更记录复查发生变化的轨迹。
+技能测试覆盖六职业的主动技能、天赋逐级生效、触发消耗、读条中断与投射物命中。特效测试单独计算屏幕落点，区分跟随人物的效果和固定地面范围。骑乘测试覆盖 14 种坐骑、6 个种族和 6 个职业。跨版本严格对照会报告所有差异。此次修改了命中时机和炎环射程，须对照变更记录复查发生变化的轨迹。
 
 装备与动作回归覆盖两个阵营的六职业，检查同阶件数、混搭、卸装和传说武器，对照技能蓄力、释放和收招。
 

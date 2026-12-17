@@ -62,6 +62,7 @@ const m7Council = (G, e) => e.m7c ? [e].concat(e.m7c.sibs.map(id => G.byId[id]).
 const m7Live = u => u && u.alive && !u.m7down;
 function mech7Reset(G, e) {      // 脱战（多半是团灭）：机制全清，招从头倒数；三祝换一套新的、相柳的头缩回去
   const M = G.m7; if (!M) return;
+  if (e.mob === 'tq_kunpeng') { delete M.kunSteps; delete M.kunEcho }
   if (e.m7main || (e.sumBy && e.def === MOB.tq_shou)) { e.m7dd = 1; return }      // 跟班先别管：沉祝、相柳那边一起换
   if (!e.def.m7) return;      // 没有 m7 的怪（寒羽鴖、叛军弩手、亲卫……）没东西要清——不加这一行，团灭时这些怪一回家就报错
   if (M.gore && M.gore.s === e.id) M.gore = null; if (M.chorus && M.chorus.s === e.id) M.chorus = null; if (M.sink && M.sink.s === e.id) M.sink = null; if (e.def.m7.some(a => a.k === 'collapse')) { M.sea.length = 0; e.m7ci = 0 }
@@ -224,7 +225,13 @@ function m7SinkTick(G, dt) {
   const M = G.m7, S = M.sink; if (!S) return; const e = G.byId[S.s]; if (!e || !e.alive || e.reset) { M.sink = null; return }
   S.t -= dt; if (S.t > 0) return; M.sink = null; M.sea.push(S); let n = 0;
   for (const p of G.party) if (p.alive && m7InSec(S, p.x, p.y, 0)) { n++; ev(G, { k: 'm7hit', t: p.id, w: 'sea' }); p.stun = Math.max(p.stun, S.ab.stun); cancelCast(G, p); dealDmg(G, e, p, p.hpMax * S.ab.pct * m7K(e), { raw: 1 }); if (G.state !== 'play') return }
-  if(e.mob==='tq_kunpeng')khAftershock(G,e,n?'坠海掀起巨浪':'坠海余波',n?.96:.64);
+  if(e.mob==='tq_kunpeng'){
+    // 北冥回响只看本人，按坍塌判定时的位置记录，先于 m7Moves 把人推回岸上。
+    const p=G.player;
+    const safe=p.alive&&len2(p.x-S.cx,p.y-S.cy)<=S.r&&!m7InSec(S,p.x,p.y,0);
+    M.kunSteps=safe&&M.kunSteps!==-1?(M.kunSteps||0)+1:-1;
+    khAftershock(G,e,n?'坠海掀起巨浪':'坠海余波',n?.96:.64);
+  }
   ev(G, { k: 'm7sunk', u: e.id, n, a: S.a });
 }
 /* 塌了的海里站不住：人和怪都推到最近的岸上（往正中退，或者往旁边那块挪，挑近的） */

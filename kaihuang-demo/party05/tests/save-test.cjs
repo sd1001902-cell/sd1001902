@@ -7,14 +7,18 @@ const assert = require('node:assert/strict');
 const [current = 'index.html', previous = current] = process.argv.slice(2);
 const key = 'kh_party05_save_v2', guard = key + '_guard23', prior = key + '_previous';
 
-function compile(file,giftDigest) {
+function compile(file,giftDigest,kunDigest) {
   const html = readFileSync(file, 'utf8');
   let js = html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
   assert.ok(js, '未找到 05 版内联程序');
   if(giftDigest)js=js.replace(/const KH_KUNPENG_DIGEST='[^']+';/,"const KH_KUNPENG_DIGEST='"+giftDigest+"';");
+  if(kunDigest)js=js.replace(/const KH_JUKUN_DIGEST='[^']+';/,"const KH_JUKUN_DIGEST='"+kunDigest+"';");
   // 只在内存里给原闭包加测试入口，保留初始化顺序和真实的存读档、校验、加密函数。
   return new Script(js.replace('/* party05-end */', `
     globalThis.api = {
+      giant:(...args)=>khRedeemMount('jukun',...args),
+      trade:(s=SAVE,c=CH)=>khTradeKun(s,c),check:s=>khCheckImport(s),
+      wish:()=>khLetterWish(Date.now()),
       pickChar, gift:(...args)=>khRedeemKunpeng(...args),
       saveGame, loadGame, khReadDisk, khPackSave, khUnpackSave, khInstallSave,
       khKeys, khNewCode, khNormCode, khPrintCode, khSealSave, khOpenBox,
@@ -117,7 +121,75 @@ async function giftTest(file){
   console.log('通过 · 鲲鹏赠礼、重入、切角、写入失败回滚与备份恢复');
 }
 
+// 与鲲鹏分别授权。在内存替换两种摘要，验证同存档两角色与本机保存失败。
+async function kunTest(file){
+  const {randomBytes,createHash}=require('node:crypto');
+  const nonce=Array.from(randomBytes(16),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
+  const digest=prefix=>createHash('sha256').update(prefix+nonce).digest('base64url');
+  const script=compile(file,digest('KP'),digest('JK')), data=disk(), api=openPage(script,data);
+  assert.ok(api.seed());
+  const code='JK'+nonce, active=()=>true, grant=()=>api.giant(code,active);
+  assert.match(await api.giant('KP'+nonce,active),/不正确/);
+  assert.match(await api.gift(code,active),/不正确/);
+  assert.match(await api.giant(code,()=>false),/重新打开/);
+  const pending=grant();api.pickChar(0);
+  assert.match(await pending,/重新打开/);
+  api.pickChar(1);
+  assert.equal(await api.gift('KP'+nonce,active),'');
+  const ch=api.hero;
+  ch.khKunScales=3;ch.qd.q11=1;ch.dg.t_taotie=1;ch.khWish=['jukun'];
+  assert.equal(api.wish().boss,'tq_kunpeng');
+  assert.match(api.trade(),/不足/);
+  assert.ok(api.saveGame());
+  const old=data.getItem(key),before=JSON.stringify(api.save);
+  data.fail=key;
+  assert.match(await grant(),/未能保存/);
+  assert.equal(JSON.stringify(api.save),before);
+  assert.equal(data.getItem(key),old);
+  data.fail=null;
+  const results=await Promise.all([api.giant(' jk-'+nonce.toLowerCase(),active),grant()]);
+  assert.equal(results.filter(x=>!x).length,1);
+  assert.ok(results.some(x=>x.includes('已领取')));
+  assert.ok(api.save.khJukunGift&&api.save.khKunpengGift&&ch.mounts.kunpeng&&ch.mounts.horse);
+  assert.equal(ch.khKunScales,3);assert.equal(ch.khSaddle,'jukun');
+  assert.equal(ch.khFinds.jukun.source,'驿站赠礼');
+  assert.equal(api.wish(),null);
+  assert.ok(!data.getItem(key).includes(nonce));
+  const other=openPage(script,data);
+  assert.equal(other.hero.khSaddle,'jukun');
+  other.pickChar(0);
+  assert.match(await other.giant(code,active),/已领取/);
+  assert.match(other.trade(other.save,other.save.chars[1]),/重新打开/);
+  const first=other.hero;
+  first.khKunScales=6;
+  assert.ok(other.saveGame());
+  const full=data.getItem(key);
+  data.fail=key;
+  assert.match(other.trade(),/未能保存/);
+  assert.equal(data.getItem(key),full);
+  assert.equal(first.khKunScales,6);assert.ok(!first.mounts?.jukun&&!first.khFinds?.jukun);
+  data.fail=null;
+  assert.equal(other.trade(),'');
+  assert.match(other.trade(),/已有巨鲲/);
+  assert.equal(first.khKunScales,0);
+  const saved=await other.khUnpackSave(await other.khPackSave(other.save));
+  assert.equal(saved.khJukunGift,1);
+  assert.ok(saved.chars.every(c=>c.khSaddle==='jukun'&&c.khMounted===1&&c.mounts.jukun));
+  for(const v of [-1,7,'6',1.5,null]){
+    const bad=clone(saved);bad.chars[0].khKunScales=v;
+    assert.throws(()=>other.check(bad),/碎片/);
+  }
+  assert.throws(()=>other.check({...saved,khJukunGift:2}),/赠礼/);
+  const single=openPage(script,disk());
+  assert.ok(single.seed());single.hero.khKunScales=6;
+  assert.equal(single.trade(),'');
+  assert.match(await single.giant(code,active),/已有巨鲲/);
+  assert.ok(!single.save.khJukunGift);
+  console.log('通过 · 巨鲲与鲲鹏独立赠礼、心愿、切角、重复领取、两种兑换失败回滚、碎片校验与备份');
+}
+
 async function main() {
+  await kunTest(current);
   await giftTest(current);
   const now = compile(current), old = current === previous ? now : compile(previous);
   const a = disk(), stale = openPage(old,a);

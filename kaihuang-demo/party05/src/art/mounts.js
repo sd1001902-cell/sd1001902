@@ -15,6 +15,7 @@ const khSteeds=(()=>{
     kui:['#405674','#1e3143','#79a0bc','#edbd56','#4f3346','#97efff',45,30,10, -7,203,6,51],
     nightwolf:['#434668','#212237','#767da2','#c9bd8f','#354a69','#82ffe5',47,35,7.4, -5,236,-8,53],
     qiongqi:['#a6522f','#52242a','#efa947','#f8c660','#7c2434','#fcdc60',44,34,8, -6,229,-10,62],
+    jukun:['#204d7a','#112441','#31c9c5','#f3c577','#186367','#aafdf2',62,46,7,-4,342,-17,74],
     kunpeng:['#356484','#182b48','#76aac5','#e2b765','#1e424f','#baf9ff',43,33,6, -8,250,-9,60],
     emberwing:['#3b3653','#1d1d33','#796580','#e8b277','#902f33','#ffac43',46,35,6,-9,243,-7,59],
     dragon:['#1b515c','#151f33','#379b9b','#eba954','#7b2930','#ffe998',47,34,6, -10,263,-14,58],
@@ -25,7 +26,7 @@ const khSteeds=(()=>{
     // 给长颈和角冠预留的前方距离，鞍毯仍在背部的承重点。
     const clearance=id==='deer'?1:id==='horse'?.85:
       ['taotie','dragon','emberwing','baize'].includes(id)?.65:id==='boar'?.25:.4;
-    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,clearance,hoof:['horse','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='emberwing'||id==='dragon'||id==='kunpeng'};
+    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,clearance,hoof:['horse','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='jukun'||id==='emberwing'||id==='dragon'||id==='kunpeng'};
   }
   const traces=new Map(), parts=new Map(), strideTiles=new Map();
   function trace(d){
@@ -451,7 +452,9 @@ const khSteeds=(()=>{
   }
   function body(c,m){back(c,m);saddle(c,m)}
   const bodyBox=[-69,-43,136,80], tailBox=[-85,-55,98,99], wingBox=[-98,-65,118,85], headBox=[-53,-97,116,140];
+/* @include art/jukun.js */
   function draw(c,m,t,ph,v,run,rise,cache,tiny){
+    if(m.id==='jukun')return kunSwim(c,m,t,v,rise,cache,tiny);
     const {id,h}=m, wave=Math.sin(t*2.35),sway=Math.sin(t*2.75+ph*.5);
     c.save();c.lineCap=c.lineJoin='round';
     if(!m.fly&&id!=='kui'){
@@ -496,6 +499,7 @@ const khSteeds=(()=>{
     c.restore()
   }
   function lift(m,t,ph,v){
+    if(m.id==='jukun')return Math.sin(t*2.55+.8)*4.7-1;
     return m.fly?Math.sin(t*3)*4-2:m.id==='kui'?-Math.max(0,-Math.cos(ph))*10*v:Math.sin(t*2.35)*(1-v)*1.06-Math.abs(Math.sin(ph))*v*4
   }
   // 小队只用八个步态和一个待机帧；朝向翻转在合成时处理，画布总量有界。
@@ -550,15 +554,17 @@ const khSteeds=(()=>{
     const m=info[id];if(!m)return drawHuman(c,x,y,L,o);
     const hero=!o.passive, base=o.s||1, dir=o.dir||(Math.cos(o.a||0)>=0?1:-1);
     const giant=L.race==='kuafu';
-    const z=base*(hero?.524:.397)*(giant?1.09:1);
+    const kun=id==='jukun';
+    // 巨鲲单独收束副本体型，保留武器、骑手原比例及同一套髋关节、施法挂点。
+    const z=base*(kun?(o.plaza?.55:hero?.394:.298):(hero?.524:.397))*(giant?1.09:1);
     const v=o.mv||0,ph=(o.walk||0)*Math.PI*2/(.11*157*z/base),t=o.t||0;
     let rise=lift(m,t,ph,v);
     at(c,x,y,0,z*dir,z);
-    oval(c,0,1,72,10,dark);
+    oval(c,0,1,kun?104:72,10,dark);
     // 队友沿用步态图。放大时使用部件原画，避免小尺寸位图拉伸后比骑手模糊。
-    const tile=typeof document!=='undefined'&&(hero?(o.world&&(z<=1.2||FX.low)&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
+    const tile=!kun&&typeof document!=='undefined'&&(hero?(o.world&&(z<=1.2||FX.low)&&closeSprite(c,m,t,ph,v,o.run)):sprite(c,m,ph,v));
     if(tile)rise=tile.rise;
-    else draw(c,m,t,ph,v,o.run?1:0,rise,!!o.world,false);
+    else draw(c,m,t,ph,v,o.run?1:0,rise,!!o.world||kun,!hero&&kun);
     c.restore();
     const s=base*(giant?.773:.837)*(hero?1:.79);
     const high=(m.h+25-rise)*z, leg=FIG.mountLeg(L)*FIG_K*s;

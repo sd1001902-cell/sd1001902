@@ -120,7 +120,7 @@ function clsN(k) { return CLS[k].n }
    0 普通 1 优秀 2 精良 3 史诗 4 传说。两枚戒指和两件饰品共用物品类型。 */
 const SLOTS = ['weapon','head','shoulder','chest','hands','legs','feet','neck','back','wrist','ring','ring2','trinket','trinket2'];
 const SLOT_N = {weapon:'武器',head:'头部',shoulder:'肩甲',chest:'胸甲',hands:'手套',legs:'腿甲',feet:'鞋子',neck:'项链',back:'披风',wrist:'护腕',ring:'戒指Ⅰ',ring2:'戒指Ⅱ',trinket:'饰品Ⅰ',trinket2:'饰品Ⅱ'};
-const QCOL = ['#b8b2a6', '#58c060', '#4a8ae8', '#b060e0', '#f09030'], QN = ['普通', '优秀', '精良', '史诗', '传说'];
+const QCOL = ['#b8b2a6', '#58c060', '#4a8ae8', '#b060e0', '#f09030', '#86f4e5'], QN = ['普通', '优秀', '精良', '史诗', '传说', '神话'];
 const AT_N = { cloth: '布甲', leather: '皮甲', plate: '板甲' }, WT_N = { staff: '法杖', bow: '弓', dagger: '匕首', sword: '剑和盾', mace: '槌和盾' };
 const ITEM = {};
 const SLOT_K={weapon:1.65,head:.86,shoulder:.69,chest:1.02,hands:.68,legs:.90,feet:.60,neck:.43,back:.46,wrist:.36,ring:.43,ring2:.43,trinket:.46,trinket2:.46};

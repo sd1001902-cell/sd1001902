@@ -44,6 +44,7 @@ function khCheckImport(save){
   if(save.t!==undefined)need(time(save.t),'存档时间异常');
   if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
   if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记录异常');
+  if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异常');
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
     for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');
@@ -215,12 +216,15 @@ function khCheckImport(save){
       }
     }
     if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
+    if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
     if(ch.khLoot!==undefined){
       need(list(ch.khLoot),'战利品列表损坏');
       for(const q of ch.khLoot){
         need(obj(q)&&boss(q.boss)&&list(q.rolls)&&q.rolls.length&&int(q.index,0,q.rolls.length),'战利品进度异常');
+        if(q.kunGain!==undefined)need(int(q.kunGain,1,2)&&KH_KUN_BOSSES.includes(q.boss),'巨鲲碎片结算异常');
+        if(q.kunEcho!==undefined)need(q.kunEcho===1&&q.boss==='tq_kunpeng','北冥回响记录异常');
         if(q.looks!==undefined)need(list(q.looks,10)&&q.looks.every(u=>obj(u)&&own(CLS,u.cls)&&own(RACE,u.race)&&obj(u.eq)),'掷点队伍资料异常');
         for(const r of q.rolls)roll(r);
       }

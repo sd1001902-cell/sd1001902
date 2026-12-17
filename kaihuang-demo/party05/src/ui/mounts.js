@@ -60,16 +60,17 @@ function khMountToggle(g) {
     toast(KH_MOUNTS[CH.khSaddle].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
   }else{sfx('click');toast('已下马','ride-off')}
 }
-function khKunpengDialog(back){
-  const name=esc(CH.name);
+function khMountGiftDialog(id,back){
+  const name=esc(CH.name),mount=KH_MOUNTS[id].n,gift=KH_STABLE_GIFTS[id];
+  const field=id==='kunpeng'?'khKunpeng':'khJukun';
   let pending=false;
   const submit=async()=>{
     if(pending)return;
     pending=true;
-    const input=$('#khKunpengCode'),note=$('#khKunpengNote');
-    const active=()=>SCREEN==='pop'&&input.isConnected&&$('#khKunpengCode')===input;
+    const input=$('#'+field+'Code'),note=$('#'+field+'Note');
+    const active=()=>SCREEN==='pop'&&input.isConnected&&$('#'+field+'Code')===input;
     input.readOnly=true;
-    const error=await khRedeemKunpeng(input.value,active);
+    const error=await khRedeemMount(id,input.value,active);
     if(!active())return;
     if(error){
       note.textContent=error;
@@ -80,18 +81,38 @@ function khKunpengDialog(back){
     khChime('talent');
     back();
   };
-  popup('驿站赠礼 · 鲲鹏',
-    '<div class="khGift"><label for="khKunpengCode">领取角色　<b class="gold">'+name+'</b></label>'+
-    '<input id="khKunpengCode" type="text" maxlength="42" aria-label="鲲鹏兑换码" placeholder="粘贴 KP 开头的兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
-    '<div id="khKunpengNote" role="status">每份存档只能领取一次，请确认角色。</div></div>',
+  popup('驿站赠礼 · '+mount,
+    '<div class="khGift"><label for="'+field+'Code">领取角色　<b class="gold">'+name+'</b></label>'+
+    '<input id="'+field+'Code" type="text" maxlength="42" aria-label="'+mount+'兑换码" placeholder="粘贴 '+gift.prefix+' 开头的兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
+    '<div id="'+field+'Note" role="status">每份存档只能领取一次，请确认角色。</div></div>',
     [{t:'领取并骑乘',big:1,fn:submit},{t:'取消',fn:back}]);
-  $('#khKunpengCode').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
+  $('#'+field+'Code').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
 }
-/* 图鉴使用同一张原画。13 枚缩略图静态绘制，只有选中的大像在界面可见时刷新。 */
+function khKunRoute(ch){
+  if(khMountOwned(ch,'jukun'))return '<section class="khKunMap">已收藏巨鲲，不再掉落碎片。<br>天倾墟内击败鲲鹏、共工并完成「北冥回响」可收集碎片，集齐 '+KH_KUN_COST+' 枚兑换。也可通过驿站赠礼获得。</section>';
+  const ready=khKunReady(ch),done=ch.raid?.wk===weekKey(Date.now())?ch.raid.done:[];
+  const row=(id,name)=>'<div class="khKunRow"><b>'+name+'</b><span>'+(done?.includes(id)?'本周已击杀':ready?'碎片已满':'周首杀 +1')+'</span></div>';
+  return '<section class="khKunMap"><div class="khKunRow"><b class="q5">巨鲲碎片　'+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+'</b>天倾墟 · 十人</div>'+
+    row('tq_kunpeng','鲲鹏')+row('tq_gonggong','共工')+
+    '<div class="khKunHint"><b>北冥回响 · 隐藏挑战</b><br>在同一次鲲鹏战中，亲自躲过两次「坠海」，并在击杀时存活，本周首杀额外获得 1 枚。</div>'+
+    (ready?'已集齐，可在主城「坐骑」兑换。':'碎片按角色累积，周一只重置首杀。集齐 '+KH_KUN_COST+' 枚回主城「坐骑」兑换。')+'</section>';
+}
+function khKunDialog(back){
+  const save=SAVE,ch=CH,btn=[],ready=khKunReady(ch)&&!G;
+  if(ready)btn.push({t:'兑换并骑乘',big:1,fn:()=>{
+    const error=khTradeKun(save,ch);
+    if(error){$('#khTradeNote').textContent=error;return}
+    khChime('talent');back()
+  }});
+  btn.push({t:'返回',fn:back});
+  popup('巨鲲 · 北冥回响',khKunRoute(ch)+'<div id="khTradeNote" role="status">'+
+    (ready?'为「'+esc(ch.name)+'」消耗 '+KH_KUN_COST+' 枚巨鲲碎片，兑换后自动骑乘。':'')+'</div>',btn)
+}
+/* 图鉴使用同一张原画。缩略图静态绘制，只有选中的大像在界面可见时刷新。 */
 function khMountPage(back,selected) {
   if(!CH)return;
   if(typeof back!=='function')back=()=>{buildCity();uiShow('city')};
-  let id=Object.hasOwn(KH_MOUNTS,selected)?selected:CH.khSaddle||'horse';
+  let id=Object.hasOwn(KH_MOUNTS,selected)?selected:khKunReady(CH)?'jukun':CH.khSaddle||'horse';
   if(!Object.hasOwn(KH_MOUNTS,id))id='horse';
   const previews=new Map();
   const portrait=(cv,k,t,large)=>{
@@ -99,7 +120,7 @@ function khMountPage(back,selected) {
     const c=cv.getContext('2d'),w=cv.width,h=cv.height;
     if(!large&&previews.has(k)){c.drawImage(previews.get(k),0,0);return}
     c.clearRect(0,0,w,h);c.save();
-    const size=Math.min(w*.92,h*1.18);
+    const size=k==='jukun'?Math.min(w*.97,h*2.12):Math.min(w*.92,h*1.18);
     c.fillStyle='#08060375';c.beginPath();c.ellipse(w/2,h*.82,size*.36,size*.061,0,0,Math.PI*2);c.fill();
     khMountPortrait(c,k,w/2,h*.49,size,t,large?{dir:1}:undefined);
     c.restore();if(!large)previews.set(k,cv)
@@ -123,10 +144,13 @@ function khMountPage(back,selected) {
     if(owned)info='<span>'+esc(meta.source||M.source)+(meta.time?'　'+new Date(meta.time).toLocaleDateString('zh-CN'):'')+'</span>';
     else if(id==='horse')info='<span>驿站来信 · '+(CH.lv>=10?'「好马认主，把缰绳交给你了。」':'升到 10 级，来这里领取第一匹马。')+'</span>';
     else if(id==='deer')info='<span>踏遍四野 · '+ZONE_LIST.map(k=>(CH.khTrail?.[k]?'✓':'○')+ZONES[k].n).join('　')+'</span>';
-    const state=active===id?'骑乘中':owned?'已收藏':khMountClaimable(CH,id)?'待领取':'未获得';
+    const kun=id==='jukun',ready=kun&&khKunReady(CH);
+    if(kun&&!owned)info='<span class="khTide">巨鲲碎片　'+esc(CH.khKunScales||0)+' / '+KH_KUN_COST+
+      '<br>天倾墟 · 鲲鹏、共工周首杀</span>';
+    const state=active===id?'骑乘中':owned?'已收藏':ready?'可兑换':khMountClaimable(CH,id)?'待领取':'未获得';
     const body='<div class="khHorse" style="width:'+w+'px">'+
       '<div class="khHerd">'+cells+'</div>'+
-      '<div class="khSaddle"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+'</b><small>'+state+'</small></div>'+
+      '<div class="khSaddle'+(kun?' khKunArt':'')+'"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+(kun?'<em>神话</em>':'')+'</b><small>'+state+'</small></div>'+
       '<canvas id="khHorseCanvas" width="482" height="268"></canvas><div class="khBridle">'+M.d+'</div>'+info+'</div></div>'+
       '<div class="khHorseNote" style="width:'+w+'px">野外脱战 +60%　副本脱战 +35%　副本可骑战，战斗中恢复原速。<br>战场交锋时自动下马，竞技场禁骑。按 V 或点摇杆左侧的马蹄切换。</div>';
     const btn=[];
@@ -138,8 +162,10 @@ function khMountPage(back,selected) {
       khMountSync(G,CH);saveGame();draw()
     };
     const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
-    if(!G&&id==='kunpeng'&&!owned&&!SAVE.khKunpengGift)
-      btn.push({t:'兑换码',big:1,fn:()=>khKunpengDialog(draw)});
+    const gift=KH_STABLE_GIFTS[id];
+    if(kun&&!owned)btn.push({t:ready&&!G?'碎片兑换':'碎片来源',big:ready&&!G,fn:()=>khKunDialog(draw)});
+    if(!G&&gift&&!owned&&!SAVE[gift.flag])
+      btn.push({t:'兑换码',big:!ready,fn:()=>khMountGiftDialog(id,draw)});
     if((owned||canClaim)&&!locked)btn.push({t:canClaim?'领取并骑乘':active===id?'下马':'骑乘',big:1,fn:equip});
     btn.push({t:SAVE.set.muteRiders?'显示队友坐骑':'隐藏队友坐骑',fn:()=>{
       SAVE.set.muteRiders=SAVE.set.muteRiders?0:1;khMountSync(G,CH);saveGame();draw()
@@ -166,7 +192,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khGift{width:min(356px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
 .khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text}
 .khGift input:focus{outline:1px solid #e5c47f}
-#khKunpengNote{font-size:13px;line-height:1.5;color:#dfba82}
+.khGift [role=status]{font-size:13px;line-height:1.5;color:#dfba82}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
 .khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}
 .khHorseTile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:3px;border:1px solid #514437;background:linear-gradient(#2d2721,#171612);padding:0;min-width:0;overflow:hidden;cursor:pointer}
@@ -183,5 +209,21 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khBridle,.khSaddle>span,.khHorseNote{color:#ad9d83;font:11px/1.45 var(--serif);text-align:center}
 .khSaddle>span{color:#dac598;overflow-wrap:anywhere}.khBridle{margin:3px 0}
 .khHorseNote{margin:6px auto 0;max-width:100%}
+.khHorseTitle em{font:12px var(--serif);letter-spacing:1px;margin-left:9px;color:#ffdc8e}
+.khHerd [data-stable="jukun"]{grid-column:span 3;background:radial-gradient(ellipse at 50% 0%,#254651,#112227);flex-direction:row;gap:3px;border-color:#4e827f}
+.khHerd [data-stable="jukun"].focus{border-color:#ffe1a4;box-shadow:inset 0 0 0 1px #bd9459}
+.khHerd [data-stable="jukun"] canvas{width:65px;height:45px}
+.khHerd [data-stable="jukun"] span{font-size:13px;letter-spacing:2px}
+.khKunArt{background:radial-gradient(ellipse at 50% 46%,#17425788,transparent 78%),linear-gradient(#0d1b2444,#12313b33);border-color:#427777}
+.khKunArt #khHorseCanvas{width:236px}
+.khSaddle .khTide{color:#94e8dd;font-size:12px}
+.khKunMap{width:min(372px,100%);margin:auto;color:#d4c19b;line-height:1.55;font-size:13px;text-align:left}
+.khKunRow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #675b4566}
+.khKunRow span{color:#b1cfbb}
+.khKunHint{margin:9px 0;padding:7px 10px;background:#17475244;border-left:2px solid #81bcb3;color:#e1dac1}
+.khKunHint b{color:#92e3d8}
+#khTradeNote{font-size:13px;color:#edd094;margin-top:8px;text-align:center}
+#khTradeNote:empty{display:none}
+.pop:has(.khHorse) #pbtns:has(button:nth-child(4)) button{padding:8px 11px;letter-spacing:1px;font-size:14px}
 </style>`);
 

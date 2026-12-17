@@ -224,6 +224,8 @@ function flyTick(G, e, dt) {
 }
 function mech3Kill(G, u, src) {
   const R = G.r3; if (!R) return;
+  // 在首领倒下时锁定挑战结果，不能把清场后自动复活算作存活。
+  if (u.mob==='tq_kunpeng' && G.m7?.kunSteps===2 && G.player.alive) G.m7.kunEcho=1;
   if (u.kind === 'boss') { const W = R.swal; if (W && W.s === u.id) { const t = G.byId[W.id]; if (t) { t.swal = 0; t.stun = .4; t.x = u.x; t.y = u.y + u.r + 30; clampB(G, t); t.px = t.x; t.py = t.y } R.swal = null } for (const k of ['spread', 'quake', 'eat', 'gather', 'dance', 'inhale', 'hunger']) if (R[k] && R[k].s === u.id) { if (k === 'eat') { const t = G.byId[R.eat.id]; if (t) t.habs = 0 } R[k] = null } R.splits = []; R.gales.length = 0; R.swap = null }
   if (u.team === 0) { u.habs = 0; if (u === G.tank) { const o = G.tanks.find(t => t !== u && t.alive); if (o) G.tank = o } }
   ydKill(G, u, src);      /* 幽都狱第二步（23_raid2.js） */

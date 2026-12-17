@@ -11,8 +11,9 @@ function exercise(){
   initGlow();
   const frame=canvas(260,188),close=canvas(440,360),mounts=KH_MOUNT_IDS;
   const skills={warrior:'w_slash',paladin:'pl_strike',rogue:'r_exec',hunter:'h_rain',priest:'p_prayer',mage:'m_meteor'};
-  check(mounts.length===13&&new Set(mounts).size===13,'坐骑表缺项');
-  let pairs=0,actions=0;
+  check(mounts.length===14&&new Set(mounts).size===14&&mounts.includes('jukun')&&mounts.includes('kunpeng'),'坐骑表缺项');
+  const city=canvas(232,183);
+  let pairs=0,actions=0,swims=0;
   function shot(id,L,label,pose={}){
     const o={t:1.2,s:1.36,anchor:{},...pose};
     const cv=o.s>1.6?close:frame,c=cv.getContext('2d');
@@ -52,7 +53,20 @@ function exercise(){
       check(right.up===left.up&&right.seatX===-left.seatX&&right.seatScale===left.seatScale,mark+' 向左转身后鞍点偏移');
       check(right.hash!==left.hash&&Math.abs(left.x0+right.x1-frame.width+1)<3&&Math.abs(left.y0-right.y0)<3,mark+' 左右姿态轮廓不匹配');
       images.add(right.hash);pairs++;
-      if(i!==((r*6+CLS_LIST.indexOf(cls))%mounts.length))continue;
+      if(id==='jukun'){
+        const phases=new Set(),cc=city.getContext('2d');
+        for(let j=0;j<12;j++){
+          cc.clearRect(0,0,232,183);
+          khDrawRider(cc,116,165,look,{plaza:true,dir:1,t:j*TAU/12/2.55,s:1},id);
+          phases.add(pixels(city,mark+' 主城游动 '+j).hash);
+        }
+        check(phases.size===12,mark+' 主城游动有重复帧');
+        const low=FX.low;FX.low=true;
+        const dive=shot(id,look,mark,{world:true,mv:1,t:2.0,s:2.7});
+        FX.low=low;
+        check(Math.abs(dive.seatHeight-right.seatHeight)>.1,mark+' 悬浮时骑手没有跟随');
+        swims++;
+      }else if(i!==((r*6+CLS_LIST.indexOf(cls))%13))continue;
       const moving={world:true,mv:1,walk:3.43,dir:r%2?-1:1};
       const npc=shot(id,look,mark,{...moving,passive:true});
       check(npc.seatScale<right.seatScale&&Math.abs(npc.seatScale/right.seatScale-npc.seatX*moving.dir/right.seatX)<.08,mark+' 队友与主角骑乘比例不一致');
@@ -80,8 +94,8 @@ function exercise(){
   const look=mkLook('warrior','human','seal',2);
   const deer=swap('deer','#ffe3a0',1),boar=swap('boar','#e4bc7c',.25);
   check(deer!==boar&&deer===swap('deer','#ffe3a0',1),'同一帧换骑时队友仍用旧骑姿');
-  check(pairs===468&&actions===36,'种族、职业或坐骑覆盖不全');
-  return {pairs,actions};
+  check(pairs===504&&actions===72&&swims===36,'种族、职业或坐骑覆盖不全');
+  return {pairs,actions,swims};
 }
 
 const file=process.argv[2]||join(__dirname,'..','index.html');
@@ -109,4 +123,4 @@ const env={
 };
 const code=js.replace('/* party05-end */',()=> 'globalThis.testMounts='+exercise.toString()+';');
 new Script(code+'\nglobalThis.result=testMounts();',{filename:file}).runInNewContext(env,{timeout:60000});
-console.log('PASS '+env.result.pairs+' 组骑乘左右转向，'+env.result.actions+' 组队友、变焦及技能对照，含同帧换骑缓存，共 '+frames+' 帧，无角色和存储写入');
+console.log('PASS '+env.result.pairs+' 组骑乘左右转向，'+env.result.swims+' 组主城游鲲与低特效，'+env.result.actions+' 组队友、变焦及技能对照，含同帧换骑缓存，共 '+frames+' 帧，无角色和存储写入');

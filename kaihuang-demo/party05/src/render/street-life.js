@@ -191,7 +191,8 @@ const khStreet=(()=>{
       a.dir=S.me.x>a.x?1:-1;
       if(khRideOf(CH)===id&&near(a,S.me)<225){
         a.action='端详'+n;a.stop=t+4.5;
-        const line=a.mount===id?'缘分！我也骑'+n+'。':a.guild?'咱们会里也有'+n+'啦！':a.known>=3?'这身行头跟'+n+'真搭。':
+        const line=id==='jukun'?(a.bio.type==='mount'?'巨鲲！你也听过北冥的回响？':a.guild?'看，咱们的巨鲲游过城门了！':'刚才那阵潮声，是这头巨鲲？'):
+          a.mount===id?'缘分！我也骑'+n+'。':a.guild?'咱们会里也有'+n+'啦！':a.known>=3?'这身行头跟'+n+'真搭。':
           a.bio.wish===id||a.bio.type==='mount'?n+'！我也想骑。':a.style==='好胜'?'骑上'+n+'跟我赛一场？':
           a.style==='话痨'?'能让我摸摸'+n+'吗？':id==='kunpeng'?'这就是传说中的鲲鹏？':n+'，好气派。';
         a.pose='wave';a.poseAt=t;

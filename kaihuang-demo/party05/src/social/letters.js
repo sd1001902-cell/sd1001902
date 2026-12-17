@@ -190,6 +190,8 @@ function khLetterWish(now){
     if(!khLetterAllowed(id,now))continue;
     for(const s of DUNGEON[id].stages){
       if(!s.boss||!khLetterAllowed(id,now,s.boss))continue;
+      if(wants.has('jukun')&&!khKunReady(CH)&&KH_KUN_BOSSES.includes(s.boss))
+        return {dg:id,boss:s.boss,item:KH_MOUNTS.jukun,scales:true};
       const a=khLootInfo(s.boss,[{cls:CH.cls}],CH.cls);
       for(const pool of [a.sets,a.mounts,a.rares,a.base,a.legends]){
         const hit=pool.find(row=>row.p>0&&wants.has(row.id));
@@ -274,7 +276,7 @@ function khLettersTick(W,now=socNow()){
       return post(p,'上回一起打'+khTalkName(loss.boss)+health+'。'+(tip?'这次'+tip+'。':'')+'再去试试？','raid',loss.dg);
     }
     if(wish&&khLetterPlan(p,wish.dg,false,now))
-      return post(p,'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
+      return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
     const gear=mine&&p.train?.gear?.find(a=>ITEM[a.id]&&a.t<=now&&now-a.t<KH_MAIL_DAY&&p.kit?.eq[a.slot]===a.id);
     if(gear&&!recent.some(m=>m.i===p.i&&m.kind==='share'))
       return post(p,'我换上了【'+ITEM[gear.id].n+'】！'+(style==='高冷'?'还不错。':'下次一起打本，看看这件好不好用。'),'share');

@@ -22,7 +22,17 @@ function khQueueLoot(boss,last) {
     }
     const title = (G.stage?.boss===boss && G.stage.bn) || MOB[boss]?.n.split(' · ').pop() || boss;
     const looks=G.party.map(u=>({cls:u.cls,race:u.race,fac:u.fac,eq:{...heroEq(u)}}));
-    (CH.khLoot || (CH.khLoot=[])).push({boss,title,first,last,index:0,rolls,looks,xp});
+    const q={boss,title,first,last,index:0,rolls,looks,xp};
+    // 沿用本局和本周的首领结算锁。碎片与战利品一起存盘，回看或重试不补发。
+    if(KH_KUN_BOSSES.includes(boss)&&!khMountOwned(CH,'jukun')){
+      const have=CH.khKunScales||0;
+      if(have<KH_KUN_COST){
+        if(boss==='tq_kunpeng'&&G.m7?.kunEcho)q.kunEcho=1;
+        q.kunGain=Math.min(q.kunEcho?2:1,KH_KUN_COST-have);
+        CH.khKunScales=have+q.kunGain;
+      }
+    }
+    (CH.khLoot || (CH.khLoot=[])).push(q);
   }
   if(!saveGame()&&CH.khLoot?.length)khLootUnsaved.add(CH.khLoot[0]);
 }
@@ -180,8 +190,11 @@ function khLootHeader(q) {
   const ride=q.index===0&&q.rolls[0]?.mount;
   const amount=q.rolls[0]?.shards;
   const reward=amount?'<span class="ok">晨星碎片 +'+amount+' · 共 '+CH.khShards+' 枚</span>':ride?'<span class="ok">坐骑入藏 · '+esc(KH_MOUNTS[ride].n)+'</span>':'';
+  const scales=q.kunGain?'<div class="khl-hint" style="color:#91e1d5">'+(q.kunEcho?'北冥回响达成 · ':'')+
+    '巨鲲碎片 +'+(q.kunGain===2?2:1)+'　'+esc(CH.khKunScales||0)+' / '+KH_KUN_COST+
+    (CH.khKunScales>=KH_KUN_COST?' · 回城后可在坐骑页兑换':'')+'</div>':'';
   return '<div class="khl-top">'+cvs('data-ui="dice"',23)+'<strong>'+esc(q.title)+'</strong>'+(q.xp?'<span class="ok">经验 +'+q.xp+'</span>':'')+(reward||line||(q.first?'<span class="gold">首次击杀</span>':''))+
-    '<span class="gold">'+(q.index<q.rolls.length?'战利品　'+(q.index+1)+' / '+q.rolls.length:'分配完毕')+'</span></div>';
+    '<span class="gold">'+(q.index<q.rolls.length?'战利品　'+(q.index+1)+' / '+q.rolls.length:'分配完毕')+'</span></div>'+scales;
 }
 function khRollPanel(q,view) {
   const index=view ?? q.index, r=q.rolls[index], it=ITEM[r.id], baseline=r.gear ? {...CH,eq:r.gear} : CH;

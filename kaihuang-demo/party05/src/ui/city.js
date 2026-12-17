@@ -137,7 +137,7 @@ function cityRides(){
   const back=()=>{buildCity();uiShow('city')};
   const create=(key,name,open)=>{
     const b=document.createElement('button');
-    b.className='btn cb'+(key==='mount'&&khMountClaimable(CH,'horse')?' dot':'');
+    b.className='btn cb'+(key==='mount'&&(khMountClaimable(CH,'horse')||khKunReady(CH))?' dot':'');
     b.dataset.k=key;
     b.innerHTML=(key==='mount'?'<canvas width="88" height="52" style="width:37px;height:22px"></canvas>':'<canvas width="66" height="66" style="width:22px;height:22px"></canvas>')+name;
     b.onclick=()=>{sfx('click');open()};

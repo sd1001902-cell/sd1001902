@@ -20,7 +20,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .btn:active{filter:brightness(1.3)}
 .btn.sm{padding:4px 10px;font-size:12px}
 .btn[disabled],.big[disabled]{opacity:.4;pointer-events:none}
-.gold{color:#e8c860}.dim{color:#8a8272}.ok{color:#7fe08a}.bad{color:#d86a58}.q0{color:#b8b2a6}.q1{color:#58c060}.q2{color:#5a9af0}.q3{color:#c283ed}.q4{color:#ffac54}
+.gold{color:#e8c860}.dim{color:#8a8272}.ok{color:#7fe08a}.bad{color:#d86a58}.q0{color:#b8b2a6}.q1{color:#58c060}.q2{color:#5a9af0}.q3{color:#c283ed}.q4{color:#ffac54}.q5{color:#86f4e5}
 .role{font:11px/1 "PingFang SC",system-ui,sans-serif;letter-spacing:1px;padding:3px 6px 3px 7px;border-radius:2px;color:#14110e}
 .r-tank{background:#6f8fb8}.r-heal{background:#d8c070}.r-dps{background:#b85a48}
 /* —— 选角色 —— */

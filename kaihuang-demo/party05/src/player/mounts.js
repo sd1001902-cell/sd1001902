@@ -1,4 +1,5 @@
 /* 坐骑和行迹。物品、角色、首领的资料均来自本副本。坐骑不占装备栏，不写入任何战斗属性。 */
+const KH_KUN_COST=6;
 const KH_MOUNTS = {
   horse: {n:'青骢马',q:1,source:'驿站来信 · 10 级即可领取',d:'晨雾里一声短哨，青骢踏着碎霜赶来。',voice:'hoof',pace:1.02},
   wolf: {n:'赤鬃狼',q:2,source:'四处野外的精英妖兽',d:'跑起来时，背上的赤鬃像一簇火。',voice:'paw',pace:1.14},
@@ -12,7 +13,9 @@ const KH_MOUNTS = {
   kunpeng: {n:'鲲鹏',q:4,source:'天倾墟 · 鲲鹏',d:'风托起双翼，背上仿佛多了一片海。',voice:'wing',pace:.79},
   dragon: {n:'黑水玄龙',q:4,source:'天倾墟 · 共工',d:'角尖还挂着不周山倾倒那天的雨。',voice:'wave',pace:.92},
   emberwing: {n:'烬翼幼龙',q:4,team:1,source:'永夜王庭 · 永夜黑龙 · 全团掷点',d:'断桥的灰烬中，一双琥珀色的眼睛睁开了。',voice:'wing',pace:.93},
-  taotie: {n:'饕餮幼兽',q:4,source:'幽都狱 · 饕餮',d:'出发前要喂饱，不然行囊就要遭殃。',voice:'tusk',pace:.86}
+  taotie: {n:'饕餮幼兽',q:4,source:'幽都狱 · 饕餮',d:'出发前要喂饱，不然行囊就要遭殃。',voice:'tusk',pace:.86},
+  // 只在末尾追加。已存的 NPC 坐骑位图依赖前面 13 项的顺序。
+  jukun: {n:'巨鲲',q:5,source:'天倾墟 · 集齐 '+KH_KUN_COST+' 枚巨鲲碎片在驿站兑换',d:'鳍尖掠过城楼，满街都听见了潮声。',voice:'wave',pace:.68}
 };
 const KH_MOUNT_IDS=Object.keys(KH_MOUNTS);
 const KH_MOUNT_HUNT={
@@ -49,33 +52,50 @@ function khMountGrant(ch,id,meta={}){
 }
 // 在设备上核对驿站赠礼。公开程序只保存摘要，领取标记随整份存档同步。
 const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
-async function khRedeemKunpeng(raw,stillOpen) {
-  const save=SAVE,ch=CH;
+const KH_JUKUN_DIGEST='rrVHyWaWLmRLKVT_NoF772M6CbRiJAFOO4rJnQHJSjQ';
+const KH_STABLE_GIFTS={
+  kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
+  jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
+};
+function khRedeemKunpeng(raw,stillOpen){return khRedeemMount('kunpeng',raw,stillOpen)}
+async function khRedeemMount(id,raw,stillOpen){
+  const save=SAVE,ch=CH,gift=KH_STABLE_GIFTS[id];
   const code=raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
   const invalid='兑换码不正确，请检查后重试。';
-  if(!/^KP[A-Z2-9]{16}$/.test(code))return invalid;
+  if(!gift||!code.startsWith(gift.prefix)||!/^[A-Z]{2}[A-Z2-9]{16}$/.test(code))return invalid;
   let digest;
   try{
     digest=kh64(new Uint8Array(await crypto.subtle.digest('SHA-256',khBytes(code))));
   }catch{return '请用浏览器打开游戏的 HTTPS 链接后再试。'}
-  if(digest!==KH_KUNPENG_DIGEST)return invalid;
-  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G||!stillOpen())return '请重新打开坐骑页。';
-  if(save.khKunpengGift)return '这份存档已领取过鲲鹏。';
-  if(khMountOwned(ch,'kunpeng'))return '当前角色已有鲲鹏，兑换码未使用。';
-  // 用副本准备新记录，保存失败可恢复初始字段及原对象引用。
+  if(digest!==gift.digest)return invalid;
+  if(!stillOpen())return '请重新打开坐骑页。';
+  return khStableClaim(save,ch,id,gift.flag)
+}
+// 两种礼码各限整份存档一次。碎片归角色，只在主动兑换时消耗。
+const KH_KUN_BOSSES=['tq_kunpeng','tq_gonggong'];
+function khKunReady(ch){return ch?.khKunScales===KH_KUN_COST&&!khMountOwned(ch,'jukun')}
+function khTradeKun(save,ch){return khStableClaim(save,ch,'jukun','')}
+function khStableClaim(save,ch,id,flag){
+  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return '请重新打开坐骑页。';
+  const name=KH_MOUNTS[id].n;
+  if(flag&&save[flag])return '这份存档已领取过'+name+'。';
+  if(khMountOwned(ch,id))return '当前角色已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');
+  if(!flag&&ch.khKunScales!==KH_KUN_COST)return '巨鲲碎片不足。';
   const draft={mounts:{...ch.mounts},khFinds:{...ch.khFinds}};
-  if(draft.khFinds.kunpeng)draft.khFinds.kunpeng={...draft.khFinds.kunpeng};
-  if(!khMountGrant(draft,'kunpeng',{source:'驿站赠礼'})||!khMountChoose(draft,'kunpeng'))return '领取失败，请重试。';
+  if(draft.khFinds[id])draft.khFinds[id]={...draft.khFinds[id]};
+  const source=flag?'驿站赠礼':'北冥回响 · 巨鲲碎片兑换';
+  if(!khMountGrant(draft,id,{source})||!khMountChoose(draft,id))return '领取失败，请重试。';
+  if(!flag)draft.khKunScales=ch.khKunScales-KH_KUN_COST;
   const before={};
   for(const k of Object.keys(draft))if(Object.hasOwn(ch,k))before[k]=ch[k];
   Object.assign(ch,draft);
-  save.khKunpengGift=1;
+  if(flag)save[flag]=1;
   if(saveGame())return '';
-  delete save.khKunpengGift;
+  if(flag)delete save[flag];
   for(const k of Object.keys(draft)){
     if(Object.hasOwn(before,k))ch[k]=before[k];else delete ch[k];
   }
-  return '未能保存，兑换码未使用。请处理存档提示后重试。';
+  return '未能保存，'+(flag?'兑换码未使用。':'碎片已保留。')+'请处理存档提示后重试。';
 }
 
 // 全团只出一只幼龙，独立于装备轮次，已收藏者自动放弃。

@@ -15,7 +15,9 @@ function khCollectionPage(back,section='boss',pick='') {
   const all=Object.values(ITEM), seen=id=>!!ch.khFinds?.[id], wanted=id=>khWished(ch,id);
   const owned=id=>khHeldState(ch,id), slotName=s=>({ring:'戒指',trinket:'饰品'})[s]||SLOT_N[s];
   const usable=id=>!!khCatalogMount(id)||canUse(ch.cls,ITEM[id]);
-  const chasing=foe=>foe.rows.some(r=>wanted(r.id)&&!seen(r.id));
+  const kunSource=boss=>KH_KUN_BOSSES.includes(boss);
+  const pursuingKun=()=>wanted('jukun')&&!seen('jukun')&&!khKunReady(ch);
+  const chasing=foe=>kunSource(foe.boss)&&pursuingKun()||foe.rows.some(r=>wanted(r.id)&&!seen(r.id));
   const tabOf=id=>khCatalogMount(id)?'mount':ITEM[id]?.setTier?'set':ITEM[id]?.legend?'legend':ITEM[id]?.khRare?'rare':'item';
   const tierOrder={legends:0,mounts:1,rares:2,sets:3,base:4}, size=15;
   const icon=(id,n)=>khCatalogMount(id)?cvs('data-jride="'+id+'"',n,n):cvs('data-it="'+id+'"',n);
@@ -36,6 +38,8 @@ function khCollectionPage(back,section='boss',pick='') {
         (r.contestants!=null?' · 同档对手 '+r.contestants+' 人':'')+'</div>':'')+'</div>';
   }
   function sourceRows(id) {
+    if(id==='jukun')return heading('神话坐骑 · 获得途径')+khKunRoute(ch)+
+      KH_KUN_BOSSES.map(k=>'<button class="jRoute" data-jtarget="'+k+'"><span>天倾墟 · '+esc(byBoss[k].n)+'</span><em>查看首领 ›</em></button>').join('');
     const src=sources[id];
     if(!src?.length) {
       const it=khCatalogMount(id), origin=it?.source||khJournalOrigin(ch,id);
@@ -92,6 +96,8 @@ function khCollectionPage(back,section='boss',pick='') {
       '<div class="jFace">'+cvs('data-mob="'+boss+'"',88,72)+'<div><small>'+who+' · '+esc(place.n)+' · '+foe.lv+' 级</small>'+
       '<div><b>'+esc(n)+'</b><span>击杀 '+khFindKills(ch,boss)+' 次'+(thisWeek.includes(boss)?' · 本周已结算':'')+'</span></div><div class="jTip">'+esc(tip)+'</div></div></div>'+
       '<div class="jRates">'+rates+(KH_SHARDS[boss]?'<span class="gold">周首杀 · 晨星碎片 ×'+KH_SHARDS[boss]+'</span>':'')+'</div>'+
+      (kunSource(boss)&&!khMountOwned(ch,'jukun')?'<button class="jRoute" data-jdrop="jukun"><span class="q5">巨鲲碎片 '+esc(ch.khKunScales||0)+' / '+KH_KUN_COST+mark('jukun')+'</span><em>'+
+        (khKunReady(ch)?'已集齐':thisWeek.includes(boss)?'本周已结算':boss==='tq_kunpeng'?'周首杀 +1 · 挑战 +1':'周首杀 +1')+' ›</em></button>':'')+
       '<div class="jToolbar"><b>掉落一览</b><small>'+(!place.field?'团队出现率，装备另掷点':'个人掉落')+'</small>'+mineButton()+'</div>'+
       '<div class="jDrops">'+cards+'</div>'+
       '<div class="jNote">'+(place.field?'蓝装已有时改掉绿装，稀有装备和坐骑单独判定。':
@@ -238,7 +244,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #s-pop #pbody:has(.khJ){overflow:hidden}
 #s-pop #pbody:has(.khJ)+#pbtns{display:none}
 .khJ{width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
-.khJ .q1{color:#70cf7f}.khJ .q2{color:#80b7ff}.khJ .q3{color:#d4a1fa}.khJ .q4{color:#ffad56}
+.khJ .q5{color:#86f4e5}.khJ .q1{color:#70cf7f}.khJ .q2{color:#80b7ff}.khJ .q3{color:#d4a1fa}.khJ .q4{color:#ffad56}
 .khJ button{touch-action:pan-y}
 .khJ button:active{filter:brightness(1.3)}
 .khJ header,.jToolbar,.jLabel,.jPager,.jActions,.jRoute,.jEntry,.jDrop,.jFace,.jAnimal,.jRates{display:flex;align-items:center;gap:6px}
