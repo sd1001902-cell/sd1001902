@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-18 · [`736c31f8`](https://github.com/sd1001902-cell/sd1001902/commit/736c31f8a3bb2cf52a36fec6f704eb63bdb4a352)。05 入口最近改动 [`736c31f8`](https://github.com/sd1001902-cell/sd1001902/commit/736c31f8a3bb2cf52a36fec6f704eb63bdb4a352)，文件哈希 `16577da89f4724c932b1d36eb9293294c6018727`。
+最近游戏提交 2026-12-18 · [`ae98e27d`](https://github.com/sd1001902-cell/sd1001902/commit/ae98e27dd222e9abaded8413f08d2eef98286ca7)。05 入口最近改动 [`ae98e27d`](https://github.com/sd1001902-cell/sd1001902/commit/ae98e27dd222e9abaded8413f08d2eef98286ca7)，文件哈希 `0dea80dedeebafe586214ed5d35c92dac5a5209b`。
 
 05 源码共 183 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 20](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 13](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 英雄三本 24 王在开发版基础上生命再增 20%、攻强再增 25%，相对普通为 1.65 倍和 1.653125 倍。沿用固定比例机制和原时限。18 个主修共用第八技能键，永夜八王分设互动机制，保留原存档。
+本次设计记录 · 普通与英雄八战改用走位、转火、打断、换坦与治疗。移除猜棺、记音、换棋等操作。保留英雄数值、狂暴时限与旧档，更新教程、战中预警、队友分工和复盘。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
