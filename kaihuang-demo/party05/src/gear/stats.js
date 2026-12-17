@@ -3,7 +3,25 @@ function khMainName(cls,role){
   if(role==='heal'||cls==='priest'||cls==='mage')return '智力';
   return cls==='rogue'||cls==='hunter'?'敏捷':'力量'
 }
-const KH_GAINS={crit:.001,haste:.001,mastery:.001,vers:.0007,dodge:.00075,parry:.00075,block:.002,leech:.0006,mana:.0016,pen:.001};
+// 存档仍只记装备 ID。按原始点数换算一次，旧装备和新掉落同样生效。
+const KH_GAINS={
+  crit:.0015,haste:.0015,mastery:.0016,vers:.0012,
+  dodge:.001,parry:.001,block:.0021,leech:.0007,mana:.0018,pen:.0012
+};
+// 每项先合计全身装备点数。仅对该项原始加成的前 10%、随后 10% 分段增加收益。
+// 基础暴击、天赋、套装奖励、稀有特效和队伍增益不参与分段。
+const KH_SCALED_RATINGS=new Set(['crit','haste','mastery','vers','mana','pen']);
+function khRatingGain(key,points){
+  const raw=(points||0)*KH_GAINS[key];
+  if(!KH_SCALED_RATINGS.has(key))return raw;
+  const x=Math.abs(raw);
+  return Math.sign(raw)*(x+.30*Math.min(.10,x)+.15*Math.min(.10,Math.max(0,x-.10)))
+}
+const khStatPct=value=>Math.sign(value||0)*Math.round(Math.abs(value||0)*10000+1e-8)/100+'%';
+function khRatingLabel(key,points,change=khRatingGain(key,points)){
+  const sign=points>0?'+':'';
+  return KH_GREEN_N[key]+' '+sign+points+'（'+sign+khStatPct(change)+'）'
+}
 function khMastery(cls,role){
   if(role==='tank')return ['坚守','减免等量的物理伤害，并提高仇恨'];
   if(role==='heal')return ['回春','提高直接治疗与持续治疗量'];
@@ -21,7 +39,7 @@ function khApplyStats(ch,o,baseArmor,rating,armor){
   const sec=o.sec={primaryName,primary:o.power,masterName,masterDesc,rating,armor};
   // 装备护甲收益随等级递减。种族、天赋的固定百分点另加，沿用原本的物理减伤上限。
   o.armor=Math.min(.6,baseArmor+armor/(armor+1200+20*ch.lv));
-  for(const key in KH_GAINS)sec[key]=(rating[key]||0)*KH_GAINS[key];
+  for(const key in KH_GAINS)sec[key]=khRatingGain(key,rating[key]);
   o.crit+=sec.crit;
   o.dmgP*=1+sec.vers;
   sec.heal=(1+sec.vers)*(role==='heal'?1+sec.mastery:1);
@@ -82,13 +100,14 @@ function khItemLines(it,ch){
   if(it.pow)main.push(primary+' +'+it.pow);
   if(it.sta)main.push('耐力 +'+it.sta);
   if(it.arm)main.push('护甲 +'+it.arm);
-  const green=Object.entries(it.green||{}).filter(x=>x[1]>0).map(([k,v])=>KH_GREEN_N[k]+' +'+v);
-  return '<span style="color:#eeeae1">'+main.join('　')+'</span>'+(green.length?'　<span class="ok">'+green.join('　')+'</span>':'')
+  const green=Object.entries(it.green||{}).filter(x=>x[1]>0).map(([k,v])=>
+    '<span style="white-space:nowrap">'+khRatingLabel(k,v)+'</span>');
+  return '<span style="color:#eeeae1">'+main.join('　')+'</span>'+(green.length?'　<span class="ok">单件　'+green.join('　')+'</span>':'')
 }
 function khStatSheet(ch){
-  const st=charStats(ch),s=st.sec,pct=x=>+(100*x).toFixed(2)+'%',mp=CLS[ch.cls].res.n==='法力';
+  const st=charStats(ch),s=st.sec,pct=khStatPct,mp=CLS[ch.cls].res.n==='法力';
   const help={
-    crit:'攻击和直接治疗可暴击，包含种族、天赋及装备加成',
+    crit:'总暴击率 '+pct(st.crit)+'，攻击和直接治疗可暴击',
     haste:'提高普攻与施法速度，缩短公共冷却',
     mastery:s.masterName+' · '+s.masterDesc,
     vers:'提高伤害与治疗，减免 '+pct(s.vers*.5)+' 所受伤害',
@@ -97,13 +116,14 @@ function khStatSheet(ch){
   };
   const rows=Object.keys(KH_GREEN_N).filter(k=>s[k]||['crit','haste','mastery','vers'].includes(k)).map(k=>
     '<div style="display:grid;grid-template-columns:48px 60px 70px auto;border-bottom:1px solid #41372c;padding:4px 0;align-items:center">'+
-    '<b>'+KH_GREEN_N[k]+'</b><span class="dim">+'+(s.rating[k]||0)+'</span><b class="ok">'+pct(s[k])+'</b><span style="color:#bbb197">'+help[k]+'</span></div>');
+    '<b>'+KH_GREEN_N[k]+'</b><span class="dim">+'+(s.rating[k]||0)+'</span><b class="ok">'+pct(khRatingGain(k,s.rating[k]))+'</b><span style="color:#bbb197">'+help[k]+'</span></div>');
   const w=s.weapon;
   let weapon='';
   if(w)weapon=CLS[ch.cls].auto?'普攻间隔 '+(w.iv*s.speed).toFixed(2)+' 秒　基础伤害 '+w.min+'–'+w.max:'法师靠法术攻击，法杖提供属性，无普攻';
   return '<div style="width:520px;max-width:100%;font-size:12px;line-height:1.45;text-align:left">'+
     '<div class="gold" style="margin-bottom:4px">'+s.primaryName+' '+st.power+'　耐力 '+st.sta+'　护甲 '+s.armor+'　物理减伤 '+pct(st.armor)+'</div>'+
     '<div style="color:#cdbfa7">'+weapon+(weapon?'　':'')+'公共冷却 '+(GCD*s.speed).toFixed(2)+' 秒</div>'+
-    '<div class="dim" style="display:grid;grid-template-columns:48px 60px 70px auto;margin-top:9px"><span>属性</span><span>装备点</span><span>生效值</span><span>效果</span></div>'+rows.join('')+'</div>'
+    '<div class="dim" style="display:grid;grid-template-columns:48px 60px 70px auto;margin-top:9px"><span>属性</span><span>装备点</span><span>绿字加成</span><span>效果</span></div>'+rows.join('')+
+    '<div class="dim" style="margin-top:7px">暴击、急速、精通、全能、回蓝、破甲分别按全身点数换算。基础加成前 10% 多得 30%，接下来的 10% 多得 15%，超出部分照常计算。换装时请看对比差值。</div></div>'
 }
 

@@ -189,8 +189,8 @@ function bakeRelic(BS) {
 }
 /* —— 副本的方厅：1160×800，北面一堵墙，四种样子 —— */
 const HALL = { w: 1160, h: 800, mx: 150, top: 230, bot: 170 };
-function bakeHall(theme, BS) {
-  const hw = HALL.w / 2, hh = HALL.h / 2, ox = hw + HALL.mx, oy = hh + HALL.top, W = HALL.w + HALL.mx * 2, Hh = HALL.h + HALL.top + HALL.bot, cv = mkCv(W * BS, Hh * KY * BS), c = cv.getContext('2d'), R = mkRng(40 + theme * 7);
+function bakeHall(theme, BS, extra=0) {
+  const hw = HALL.w / 2, hh = HALL.h / 2, ox = hw + HALL.mx, oy = hh + HALL.top, W = HALL.w + HALL.mx * 2, Hh = HALL.h + HALL.top + HALL.bot, cv = mkCv(W * BS, (Hh + extra) * KY * BS), c = cv.getContext('2d'), R = mkRng(40 + theme * 7);
   c.fillStyle = '#060607'; c.fillRect(0, 0, cv.width, cv.height); c.setTransform(BS, 0, 0, BS * KY, ox * BS, oy * KY * BS);
   const base = [[52, 50, 46], [56, 49, 40], [44, 46, 58], [58, 52, 42]][theme];
   for (let gy = -hh; gy < hh; gy += 80) for (let gx = -hw + ((gy / 80 | 0) % 2 ? 0 : -40); gx < hw; gx += 80) { const v = R() * 14 - 4, x0 = Math.max(-hw, gx), x1 = Math.min(hw, gx + 80); if (x1 <= x0) continue; c.fillStyle = 'rgb(' + (base[0] + v | 0) + ',' + (base[1] + v | 0) + ',' + (base[2] + v | 0) + ')'; c.fillRect(x0, gy, x1 - x0, 80); c.strokeStyle = '#0e0d0c'; c.lineWidth = 2.4; c.strokeRect(x0, gy, x1 - x0, 80); c.strokeStyle = 'rgba(255,244,220,.06)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x0 + 3, gy + 77); c.lineTo(x0 + 3, gy + 3); c.lineTo(x1 - 3, gy + 3); c.stroke() }
@@ -222,24 +222,32 @@ function bakeHall(theme, BS) {
 function sceneBS() { const d = Math.min(window.devicePixelRatio || 1, 2.5); return [Math.min(d, FX.low ? 1.2 : 1.6), Math.min(d * 1.1, FX.low ? 1.6 : 2.4)] }
 function sceneSeal() {
   if (typeof G !== 'undefined' && G && G.kind === 'dungeon' && sceneStage(G)) return;      /* 这一关有自己的场景（34_stage.js）就画它 */
-  if (SCENE.key === 'seal') return; const [BS, SB] = sceneBS(), R = mkRng(9); SCENE.kind = 'room'; SCENE.key = 'seal'; SCENE.g = spr('g_seal', () => ({ cv: bakeGround(BS), ox: WORLD_E, oy: WORLD_E, bs: BS })); SCENE.props = []; SCENE.lim = { x0: -660, x1: 660, y0: -660, y1: 660 };
-  for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + .13 + (R() - .5) * .12, d = 536 + R() * 16, broken = R() < .62, h = broken ? 58 + R() * 70 : 138 + R() * 22, w = 30 + R() * 6; SCENE.props.push({ k: 'pillar', x: Math.cos(a) * d, y: Math.sin(a) * d, sp: spr('pl' + i, () => bakePillar(h, w, broken, 100 + i, SB)) }) }
-  for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .5 + (R() - .5) * .4, d = 640 + R() * 130; SCENE.props.push({ k: 'tree', x: Math.cos(a) * d, y: Math.sin(a) * d, sp: spr('tree' + (i % 4), () => bakeTree(300 + i % 4, Math.min(SB, 1.6))) }) }
-  const bz = spr('braz', () => bakeBrazier(SB)); for (const b of BRAZ) SCENE.props.push({ k: 'brazier', x: b.x, y: b.y, sp: bz, ph: R() * 9 });
-  CRYS.forEach((k, i) => SCENE.props.push({ k: 'crystal', x: k.x, y: k.y, sp: spr('cr' + i, () => bakeCrystal(k.s, 500 + i, SB)), s: k.s, ph: R() * 9 }));
-  SCENE.props.sort((a, b) => a.y - b.y);
+  if (SCENE.key === 'seal') return; const [BS, SB] = sceneBS(); SCENE.kind = 'room'; SCENE.key = 'seal'; SCENE.g = spr('g_seal', () => ({ cv: bakeGround(BS), ox: WORLD_E, oy: WORLD_E, bs: BS })); SCENE.lim = { x0: -660, x1: 660, y0: -660, y1: 660 };
+  SCENE.props = sceneSealProps(SB);
+}
+function sceneSealProps(SB) {
+  const R = mkRng(9), props = [];
+  for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + .13 + (R() - .5) * .12, d = 536 + R() * 16, broken = R() < .62, h = broken ? 58 + R() * 70 : 138 + R() * 22, w = 30 + R() * 6; props.push({ k: 'pillar', x: Math.cos(a) * d, y: Math.sin(a) * d, sp: spr('pl' + i, () => bakePillar(h, w, broken, 100 + i, SB)) }) }
+  for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + .5 + (R() - .5) * .4, d = 640 + R() * 130; props.push({ k: 'tree', x: Math.cos(a) * d, y: Math.sin(a) * d, sp: spr('tree' + (i % 4), () => bakeTree(300 + i % 4, Math.min(SB, 1.6))) }) }
+  const bz = spr('braz', () => bakeBrazier(SB)); for (const b of BRAZ) props.push({ k: 'brazier', x: b.x, y: b.y, sp: bz, ph: R() * 9 });
+  CRYS.forEach((k, i) => props.push({ k: 'crystal', x: k.x, y: k.y, sp: spr('cr' + i, () => bakeCrystal(k.s, 500 + i, SB)), s: k.s, ph: R() * 9 }));
+  return props.sort((a, b) => a.y - b.y);
 }
 function sceneHall(i) {
   if (typeof G !== 'undefined' && G && G.kind === 'dungeon' && sceneStage(G)) return;      /* 这一关有自己的场景（34_stage.js）就画它 */
-  const theme = i % 4, key = 'hall' + theme; if (SCENE.key === key) return; const [BS, SB] = sceneBS(), R = mkRng(60 + theme), hw = HALL.w / 2, hh = HALL.h / 2; SCENE.kind = 'room'; SCENE.key = key; SCENE.g = spr('g_' + key, () => bakeHall(theme, BS)); SCENE.props = [];
+  const theme = i % 4, key = 'hall' + theme; if (SCENE.key === key) return; const [BS, SB] = sceneBS(), hw = HALL.w / 2, hh = HALL.h / 2; SCENE.kind = 'room'; SCENE.key = key; SCENE.g = spr('g_' + key, () => bakeHall(theme, BS));
   SCENE.lim = { x0: -hw - 90, x1: hw + 90, y0: -hh - 250, y1: hh + 110 };
+  SCENE.props = sceneHallProps(theme, SB);
+}
+function sceneHallProps(theme, SB) {
+  const R = mkRng(60 + theme), hw = HALL.w / 2, hh = HALL.h / 2, props = [];
   const bz = spr('braz', () => bakeBrazier(SB));
-  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const broken = R() < .4, y = -hh + 90 + k * 210; SCENE.props.push({ k: 'pillar', x: sx * (hw + 26), y, sp: spr('hp' + (broken ? 'b' : 'f') + (k % 2), () => bakePillar(broken ? 80 + k * 20 : 150, 34, broken, 200 + k, SB)) }) }
-  if (theme !== 2) for (const [x, y] of [[-hw + 40, -hh + 60], [hw - 40, -hh + 60], [-hw + 40, hh - 60], [hw - 40, hh - 60]]) SCENE.props.push({ k: 'brazier', x, y, sp: bz, ph: R() * 9 });
-  if (theme === 1) { SCENE.props.push({ k: 'brazier', x: 0, y: -300, sp: bz, ph: 1, big: 1 }); const cr = spr('crate', () => bakeCrate(SB)), md = spr('mound0', () => bakeMound(1, SB)), tn = spr('tent_r', () => bakeTent('#5a4a36', SB)); SCENE.props.push({ k: 'p', x: -330, y: -310, sp: tn }, { k: 'p', x: 340, y: -300, sp: tn }, { k: 'p', x: -170, y: -340, sp: cr }, { k: 'p', x: 200, y: -350, sp: cr }, { k: 'p', x: -470, y: 60, sp: md }, { k: 'p', x: 460, y: 200, sp: md }) }
-  if (theme === 2) [[-420, -100, 1.1], [430, 60, .9], [-300, 300, .8], [280, -320, 1.2], [-520, -330, .7], [520, 330, .7], [-540, 150, .9], [540, -200, .8]].forEach(([x, y, s], j) => SCENE.props.push({ k: 'crystal', x, y, sp: spr('crs' + s, () => bakeCrystal(s, 520 + j, SB)), s, ph: R() * 9 }));
-  if (theme === 3) { const rk = spr('rock0', () => bakeRock(11, 1, SB)); for (const [x, y] of [[-500, -250], [500, -180], [-480, 260], [470, 300]]) SCENE.props.push({ k: 'p', x, y, sp: rk }) }
-  SCENE.props.sort((a, b) => a.y - b.y);
+  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const broken = R() < .4, y = -hh + 90 + k * 210; props.push({ k: 'pillar', x: sx * (hw + 26), y, sp: spr('hp' + (broken ? 'b' : 'f') + (k % 2), () => bakePillar(broken ? 80 + k * 20 : 150, 34, broken, 200 + k, SB)) }) }
+  if (theme !== 2) for (const [x, y] of [[-hw + 40, -hh + 60], [hw - 40, -hh + 60], [-hw + 40, hh - 60], [hw - 40, hh - 60]]) props.push({ k: 'brazier', x, y, sp: bz, ph: R() * 9 });
+  if (theme === 1) { props.push({ k: 'brazier', x: 0, y: -300, sp: bz, ph: 1, big: 1 }); const cr = spr('crate', () => bakeCrate(SB)), md = spr('mound0', () => bakeMound(1, SB)), tn = spr('tent_r', () => bakeTent('#5a4a36', SB)); props.push({ k: 'p', x: -330, y: -310, sp: tn }, { k: 'p', x: 340, y: -300, sp: tn }, { k: 'p', x: -170, y: -340, sp: cr }, { k: 'p', x: 200, y: -350, sp: cr }, { k: 'p', x: -470, y: 60, sp: md }, { k: 'p', x: 460, y: 200, sp: md }) }
+  if (theme === 2) [[-420, -100, 1.1], [430, 60, .9], [-300, 300, .8], [280, -320, 1.2], [-520, -330, .7], [520, 330, .7], [-540, 150, .9], [540, -200, .8]].forEach(([x, y, s], j) => props.push({ k: 'crystal', x, y, sp: spr('crs' + s, () => bakeCrystal(s, 520 + j, SB)), s, ph: R() * 9 }));
+  if (theme === 3) { const rk = spr('rock0', () => bakeRock(11, 1, SB)); for (const [x, y] of [[-500, -250], [500, -180], [-480, 260], [470, 300]]) props.push({ k: 'p', x, y, sp: rk }) }
+  return props.sort((a, b) => a.y - b.y);
 }
 function sceneField(fac) {
   if (ZONE.scene && SCENE_FN[ZONE.scene]) return SCENE_FN[ZONE.scene](fac);      // 别的图有自己的一套画法（75_zone2.js）

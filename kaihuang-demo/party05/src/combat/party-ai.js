@@ -130,6 +130,11 @@ function botAI(G, u, dt) {
   if (u.skill !== undefined && skillAI(G, u, dt)) return;      /* 子：发呆、开怪前乱跑、新来的人从入口跑进来（21_skill.js） */
   if (C.buff && !(G.pb[C.buff] > 30) && u.sk.indexOf(C.buff) >= 0 && !(u.cds[C.buff] > 0)) castSk(G, u, C.buff);
   const foes = []; let boss = null; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) { foes.push(e); if (e.kind === 'boss') boss = e }
+  if (G.five && !foes.length) return khFiveWalk(G, u);
+  if (G.five && u !== G.player && u.y > G.five.regions[G.stageI].hh - u.r) {
+    khFiveNav(G, u, 0, 245, 12);
+    return;
+  }
   if (G.big && !foes.length) { raidWalk(G, u, dt); return }      /* 团本大地图：不在打的时候跟着走、领队往前推 */
   if (!foes.length) {      // 开打前：坦克等一会儿去拉怪，其他人原地
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }

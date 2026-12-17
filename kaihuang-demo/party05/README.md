@@ -11,6 +11,8 @@
 | 网页结构、样式、初始化顺序 | [页面](src/page.html.in)、[样式](src/styles/)、[脚本顺序](src/game.js)、[启动和输入](src/core/main.js) |
 | 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
 | 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |
+| 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
+| 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
 | 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |
 | 套装、掉落、分装、坐骑 | [gear](src/gear/)、[坐骑](src/player/mounts.js)、[骑乘画面](src/art/mounts.js) |
@@ -90,10 +92,26 @@ node tests/projectile-test.cjs index.html
 node tests/weekly-test.cjs index.html
 node tests/rewards-test.cjs index.html
 node tests/kun-hunt-test.cjs index.html
+node tests/five-map-test.cjs index.html
+node tests/ratings-test.cjs index.html
+node tests/fire-mage-test.cjs index.html
+node tests/boss-hp-test.cjs index.html
 node tests/battle-test.cjs index.html
 ```
 
 构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
+
+## 五人本与配装平衡
+
+五人本测试用临时角色完整跑完五张地图。另用缩短击杀的手动场景检查队友贴边跟随、指挥开怪、折返、封门、团灭与重复领奖。配装测试按可得掉落组装 14 栏，限定同阶六件，分别专堆一项。T2 只用天倾墟及之前的掉落，T3 允许永夜王庭及传说升阶。火法测试单独验证固定特效、灵光和低血阶段。
+
+对照绿字调整前的入口，以下命令在本地内存中跑两版首领战。去掉 `--full` 可先各测 12 场。完整版每版 312 场，十人本由脚本模拟操作，击杀时间只比较同一配置下两版都获胜的战斗。
+
+```sh
+mkdir -p .build
+git show 6e0d16204c28427691ac18b452057002bd7247f4:kaihuang-demo/party05/index.html > .build/pre-five.html
+node tests/balance-sim.cjs .build/pre-five.html index.html --full
+```
 
 ## 对照旧版
 

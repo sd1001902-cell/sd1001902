@@ -103,14 +103,14 @@ function skillAI(G, u, dt) {
     if (fight) ai.walkIn = null;
     else {
       // 换人后队长可能已经穿过下一道门，跟着玩家当前位置寻路。
-      const arrived = G.raid && G.big ? navTo(G, u, G.player.x, G.player.y, 72) : moveTo(u, ai.walkIn.x, ai.walkIn.y, 12);
+      const arrived = G.five ? khFiveNav(G, u, G.player.x, G.player.y, 72) : G.raid && G.big ? navTo(G, u, G.player.x, G.player.y, 72) : moveTo(u, ai.walkIn.x, ai.walkIn.y, 12);
       if (arrived) ai.walkIn = null;
       return true;
     }
   }
   if (fight) { k.acc += dt; if (k.acc >= 1) { k.acc -= 1; skRoll(G, u, S, k) } return false }
   k.idle = 0; k.pos = 0;
-  if (G.raid || G.cleared || G.pull) return false;
+  if (G.raid || G.five || G.cleared || G.pull) return false;
   if (u === G.tank && G.party.some(p => p.alive && p.ai && p.ai.walkIn)) return true;      // 坦克等新来的人跑到了再开怪
   if (k.stg !== G.stageT) { k.stg = G.stageT; k.wanN = 0; k.wan = u !== G.tank && G.rnd() < S.wd * S.wd * .25 ? .3 + G.rnd() * 1.2 : -1 }
   if (k.wan >= 0 && G.t - G.stageT >= k.wan) {      // 乱跑：坦克还没开怪，自己先冲上去打（拉到怪）

@@ -48,6 +48,9 @@ function dgRageEv(G, e) { const B = G.byId[e.u], u = G.byId[e.t], P = G.player; 
    但护盾挡掉的不算在挨的打里，起点偏大，最后按 skill.js 四种队伍的通关率、团灭次数对到原来那张表。 */
 let BOT_TAL_ON = 1;
 const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui: 2.16, youdu: 2.32, tianqing: 2.25 };
+// 绿字只提高穿戴者的属性。按队伍实测增幅微调副本首领，保留原有小怪和召唤物血量。
+const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tiangui: 1.03,
+  youdu: 1.01, tianqing: 1.01, night: 1.01 };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。

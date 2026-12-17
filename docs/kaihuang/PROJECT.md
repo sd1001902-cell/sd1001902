@@ -26,6 +26,8 @@
 
 - 4 个角色位，等级上限 40。战士、圣骑士、牧师、法师、猎人、刺客共 18 个主修。使用扇形技能盘，十人团本只允许手动或基础自动。
 - 五人队为 1 坦、1 治疗、3 输出。星陨遗迹 8 级并完成「遗迹的门」开放，凶水泽 18 级、黑水玄宫 24 级、流波海墟 32 级、北极天柜 38 级开放。这里记录最低等级。
+- 每个五人本独立一张连续地图，五区由石桥相连。清区向北开路，未交战可折返，无重复刷怪或结算。团灭重试当前区，离本后不保存这趟地图进度。右上可放大地图。手动和基础自动可指挥坦克开怪，清区点「自动寻路」只走至下一未清区，摇杆可接管。全自动会自行过桥。队伍过桥保持世界位置，战斗机制继续用本区坐标。
+- 首领本体血量按上述五人本顺序提高 1%、2%、2%、3%、3%，三个十人本各提高 1%。在原血量倍率后统一取整。小怪、野外、召唤物不额外乘该系数，共享首领血量的机制沿用主身血量。
 - 十人队为 2 坦、2 治疗、6 输出。三个团本各 8 名首领，均需 40 级。角色按本地时间每周一重置击杀进度，续打从本周未击败的第一名首领开始。前置击杀看角色累计记录。
 
 | 阶段 | 团本 | 尾王 | 40 级后的额外条件 |
@@ -59,6 +61,8 @@
 ## 装备、坐骑与公会
 
 - 14 个装备栏。装备包含基础属性与绿字属性。40 级时，本职业同阶的头、肩、胸、手、腿、脚按 2 / 4 / 6 件生效。武器、戒指、饰品独立，保留旧物品 ID。
+- 满级保留同阶六件、分别专堆暴击、急速或精通，六职业装备本身均应能超过 20%。按全身同项点数求和，每点原始加成为暴击和急速 0.15%、精通 0.16%、全能和破甲 0.12%、回蓝 0.18%。每项前 10% 收益乘 1.30，10% 至 20% 这一段乘 1.15，超过 20% 的部分乘 1。当原始加成为 5%、15%、27% 时，实际依次为 6.5%、18.75%、31.5%。吸血每点 0.07%、闪避和招架 0.10%、格挡 0.21%，独立线性结算。
+- 旧装备 ID 和原始点数保留。单件显示独立换算，背包比较按全身换装前后实际绿字求差。详细属性列出装备绿字与总暴击率。种族、天赋、套装、固定特效和灵光等另计。避免把单件百分比累加或直接给全部属性再加 30%。
 - 有效掉落中，传说装备额外判定率为五人本尾王 0.05%、团本普通首领 0.15%、团本尾王 1.5%。这是队伍的掉落概率，个人获得还受分配影响。
 - 14 种坐骑，允许骑乘战斗。坐骑不占装备栏，不加战斗属性。永夜黑龙有 2% 概率额外掉落烬翼幼龙，由全团掷点。
 - 鲲鹏赠礼在主城「坐骑 → 鲲鹏 → 兑换码」。客户端用 Web Crypto 校验摘要，不保存或上传明码。领取后写入当前角色的坐骑、收藏来源和骑乘选择，整份存档用可选标记 `khKunpengGift` 限领一次。独立存档间没有全服核销，不能作为付费凭证。副本掉率不变。
@@ -122,6 +126,8 @@
 | 页面、依赖顺序、操作模式 | [页面](../../kaihuang-demo/party05/src/page.html.in) · [模块顺序](../../kaihuang-demo/party05/src/game.js) · [启动与操作](../../kaihuang-demo/party05/src/core/main.js) `khSetMode` |
 | 职业、属性与天赋 | [职业](../../kaihuang-demo/party05/src/data/classes.js) · [天赋](../../kaihuang-demo/party05/src/data/talents.js) · [角色](../../kaihuang-demo/party05/src/player/character.js) `charStats` |
 | 五人本与团本数据 | [低等级](../../kaihuang-demo/party05/src/data/lowlands.js) · [高等级](../../kaihuang-demo/party05/src/data/highlands.js) · [幽都狱](../../kaihuang-demo/party05/src/data/youdu.js) · [天倾墟与永夜王庭](../../kaihuang-demo/party05/src/data/endgame.js) |
+| 五人本连续地图 | [通行和跟随](../../kaihuang-demo/party05/src/combat/five-map.js) · [地图绘制](../../kaihuang-demo/party05/src/render/five-map.js) · [通关回归](../../kaihuang-demo/party05/tests/five-map-test.cjs) |
+| 装备绿字与首领平衡 | [分段公式](../../kaihuang-demo/party05/src/gear/stats.js) · [装备比较](../../kaihuang-demo/party05/src/ui/wardrobe.js) · [血量倍率](../../kaihuang-demo/party05/src/combat/tuning.js) · [两版模拟](../../kaihuang-demo/party05/tests/balance-sim.cjs) |
 | 入场、配队、周进度 | [dgWhy](../../kaihuang-demo/party05/src/ui/character.js) → [raidNeedWhy](../../kaihuang-demo/party05/src/render/sky.js) · [招募](../../kaihuang-demo/party05/src/raid/recruit.js) · [raidFrom](../../kaihuang-demo/party05/src/raid/weekly.js) |
 | 首领与队友 | [团本机制](../../kaihuang-demo/party05/src/raid/) · [战斗循环](../../kaihuang-demo/party05/src/combat/tick.js) · [队友行为](../../kaihuang-demo/party05/src/raid/companion-ai.js) |
 | 套装、掉落、分装、坐骑 | [khSetCount](../../kaihuang-demo/party05/src/gear/sets.js) · [khDrawLoot](../../kaihuang-demo/party05/src/gear/drops.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [KH_MOUNTS](../../kaihuang-demo/party05/src/player/mounts.js) |

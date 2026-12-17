@@ -253,6 +253,7 @@ function drainEvents(G) {
   if (G.m6) for (const e of G.ev) mech6Events(G, e);      /* 第五个小副本的大字和声音（45_mech6.js） */
   if (G.m7) for (const e of G.ev) mech7Events(G, e);      /* 第二个团本「天倾墟」的大字和声音（45_mech7.js） */
   for (const e of G.ev) switch (e.k) {
+    case 'fiveShift': fiveShiftView(G, e); break;
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
     case 'dmg': {
       const t = G.byId[e.t]; if (!t) break;
@@ -536,7 +537,9 @@ function drawUnit(c, G, u, al, t, dt) {
   if (u.cast && u.cls === 'mage' && Math.random() < dt * 24) part({ x: fxX + (Math.random() - .5) * 26, y: wy + (Math.random() - .5) * 10, z: lift+(30 + Math.random() * 30)*bodyScale, vz: 30, life: .4, r: 3.5, c: u.cast.id==='m_bolt' && u.flags?.t_frostbolt?'ice':'fire' });
   if (u.hot && Math.random() < dt * 20) part({ x: fxX + (Math.random() - .5) * 20, y: wy, z: lift+(40 + Math.random() * 20)*bodyScale, vz: 40, life: .4, r: 4, c: 'fire' });
 }
+/* @include render/five-map.js */
 function drawGround(c, hw, hh) {
+  if (SCENE.kind === 'five') return drawFiveGround(c, G, hw, hh);
   if (SCENE.kind === 'big') { drawBigGround(c, hw, hh); return }      /* 团本大地图（36_raidmap.js） */
   const Z = VIEW.z;
   if (SCENE.kind === 'field') {
@@ -546,8 +549,13 @@ function drawGround(c, hw, hh) {
     if (wx1 > wx0 && wy1 > wy0) { const [X, Y] = W2S(wx0, wy0); c.drawImage(tn, (wx0 + zn.w / 2) * K, (wy0 + zn.h / 2) * K * KY, (wx1 - wx0) * K, (wy1 - wy0) * K * KY, X, Y, (wx1 - wx0) * Z, (wy1 - wy0) * Z * KY) }
     return;
   }
-  const G0 = SCENE.g, bs = G0.bs, g = G0.cv, gw = LW / Z * bs, gh = LH / Z * bs, gx = (CAM.x - hw + G0.ox) * bs - CAM.sx / Z * bs, gy = (CAM.y - hh + G0.oy) * KY * bs - CAM.sy / Z * bs;
-  const x0 = Math.max(0, gx), y0 = Math.max(0, gy), x1 = Math.min(g.width, gx + gw), y1 = Math.min(g.height, gy + gh); if (x1 > x0 && y1 > y0) c.drawImage(g, x0, y0, x1 - x0, y1 - y0, (x0 - gx) / gw * LW, (y0 - gy) / gh * LH, (x1 - x0) / gw * LW, (y1 - y0) / gh * LH);
+  drawRoomGround(c, SCENE.g, hw, hh);
+}
+// 裁出镜头内的一块。五人本相邻底图在两地中线拼接，避免覆盖彼此的地面。
+function drawRoomGround(c, G0, hw, hh, dy=0, top=-Infinity, bottom=Infinity) {
+  const Z = VIEW.z, bs = G0.bs, g = G0.cv, gw = LW / Z * bs, gh = LH / Z * bs;
+  const gx = (CAM.x - hw + G0.ox) * bs - CAM.sx / Z * bs, gy = (CAM.y - dy - hh + G0.oy) * KY * bs - CAM.sy / Z * bs;
+  const x0 = Math.max(0, gx), y0 = Math.max(0, gy, (top + G0.oy) * KY * bs), x1 = Math.min(g.width, gx + gw), y1 = Math.min(g.height, gy + gh, (bottom + G0.oy) * KY * bs); if (x1 > x0 && y1 > y0) c.drawImage(g, x0, y0, x1 - x0, y1 - y0, (x0 - gx) / gw * LW, (y0 - gy) / gh * LH, (x1 - x0) / gw * LW, (y1 - y0) / gh * LH);
 }
 function render(G, al) {
   const c = CX, P = G.player, t = NOW, dt = FDT, B = G.boss;

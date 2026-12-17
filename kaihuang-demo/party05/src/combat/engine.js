@@ -22,6 +22,7 @@ function ev(G, o) {
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
 function gainRes(u, v) { u.res = Math.min(u.resMax, u.res + v) }
 function clampB(G, u) {
+  if (G.five && u.team === 0) return khFiveClamp(G, u);
   const B = G.bounds;
   if (B.t === 'm') { clampMap(G, u); return }      /* 团本大地图（21_raidmap.js） */
   if (B.t === 'c') { const d = len2(u.x, u.y), lim = B.r - u.r; if (d > lim) { u.x *= lim / d; u.y *= lim / d } }
@@ -99,7 +100,9 @@ function refreshHero(G, ps) {
   if (G.m7) m7Gear(G);
 }
 function mkMob(G, id, lv, x, y, o) {
-  const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1, hp = Math.round(D.hp * k * hk * (G.hpT || 1));      /* G.hpT：副本、团本里队友点了天赋，怪血跟着乘（24_bottal.js 的 DG_TALK） */
+  const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1;
+  const bossK = G.kind === 'dungeon' && D.boss && !o?.sumBy ? KH_BOSS_HP[G.dgId] || 1 : 1;
+  const hp = Math.round(D.hp * k * hk * (G.hpT || 1) * bossK);
   const e = mkUnit(G, { team: 1, kind: D.boss ? 'boss' : 'mob', cls: 'mob', mob: id, def: D, name: D.n, lv, elite: D.elite || 0, x, y, r: D.r, spd: D.spd, hp, hpMax: hp, pow: k * dk, face: PI / 2, threat: {}, hx: x, hy: y, reset: false, aggro: D.aggro || 190, autoT: .5, lock: 0, stacks: 0, enr: 0, atkK: 1, sumI: 0, frz: 0, starN: 0, combatT: 0,
     wand: { t: 2 + G.rnd() * 6, x, y }, spawnI: o && o.spawnI !== undefined ? o.spawnI : -1, pack: o && o.pack !== undefined ? o.pack : -1, sumBy: (o && o.sumBy) || 0,
     abil: (D.abil || []).map(a => ({ a, t: a.first !== undefined ? a.first : a.cd ? a.cd * (.35 + G.rnd() * .4) : 0 })) });
@@ -114,6 +117,7 @@ function engage(G, e, p) {
     // 点「开打」给坦克一个接近的空档，再按正常仇恨结算。主动打首领仍按实际出手者起算。
     if (G.r3.pullT === e.id && p && isTank(G, p)) { e.target = p.id; e.khPull = p.id }
   }
+  if (G.five) G.five.order = G.five.walk = false;
   if (!G.pull) { G.pull = true; G.pullT = G.t; ev(G, { k: 'pull' }) }
   for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
 }

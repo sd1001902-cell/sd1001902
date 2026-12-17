@@ -1,5 +1,5 @@
 /* ================= 启动、主循环、操作、几个场景之间怎么切 ================= */
-let AUTO_GO = 0, G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
+let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
 const KEYS = {}, PT = new Map(), PERF = { ema: 16, bad: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
 function resize() {
   khPaintMode='';
@@ -45,7 +45,7 @@ function onDown(e) {
   if (G.kind === 'bg' && bgDown(p)) return;      /* 战场：菜单键是离开、药水不能用、点小地图、点队友（66_bg.js） */
   if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (statusTap(p)) return;      /* 乙：点状态栏的图标看说明（52_status.js）；点别处只收起小卡、照常往下走 */
-  if (G.kind === 'field' || G.big) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
+  if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
@@ -117,7 +117,6 @@ function setAuto(on) {
   }
 }
 function khBeginControls(){
-  AUTO_GO=0;
   setAuto(false);
   G.khBasic=SAVE.set.khBasic!==0;
 }
@@ -126,7 +125,7 @@ function khSetMode(mode){
   const p=G.player,I=G.input;
   if(p.cast?.khBasic || (G.auto && p.cast?.khAuto))cancelCast(G,p);
   // 停止旧模式的走位、排队与自动前进，保留实际冷却、当前目标和正在操作的摇杆。
-  AUTO_GO=0;
+  if(G.five){G.five.walk=false;G.five.order=false}
   p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
   I.hold.fill(0);I.press.length=0;I.pot=0;
   setAuto(mode===2);
@@ -146,7 +145,10 @@ function khCycleMode(){
   if(G)khSetMode((khMode(G)+1)%(G.raid?2:3));
 }
 /* —— 场景 —— */
-function resetPlay() { HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
+function resetPlay() {
+  // 离开五人本即释放底图、石桥与场景物件的引用，避免回城后占用画布内存。
+  if(SCENE.kind==='five'){SCENE.g=null;SCENE.props=[];SCENE.kind=SCENE.key=''}
+  HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
 function enterCity() {
   khAutoOccupied(CH?.guild,socNow());
@@ -172,9 +174,21 @@ function enterField(at, zid) {      // zid：去哪张图；不写就去上次�
   CAM.x = G.player.x; CAM.y = G.player.y - 40; hudMeta(); HUD.joyTip = 1; khBeginControls(); uiShow('');
   let seen = false; try { seen = !!localStorage.getItem('kh_party05_tut_field') } catch (e) { } if (!seen) { PAUSED = true; showTut('field', () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
-function afterStage() { if (G.big) return raidAfterStage();      /* 团本大地图（36_raidmap.js） */
-  HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg;      // 伤害统计：记下进这一关之前打了多少
-  if (G.stage.room === 'seal') sceneSeal(); else sceneHall(G.stage.th !== undefined ? G.stage.th : G.stageI); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90; HUD.ctxOn = null; if (G.stage.boss) banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4); else banner(G.stage.n, '#d8cfbd', 1.8) }
+function khStageStart(){
+  HUD.ctxOn = null;
+  HUD.mBase = {};
+  for(const u of G.party)HUD.mBase[u.id] = u.dmg;
+}
+function afterStage() {
+  if(G.big)return raidAfterStage();
+  khStageStart();
+  if(G.five)sceneFiveMap(G);
+  else if(G.stage.room==='seal')sceneSeal();
+  else sceneHall(G.stage.th ?? G.stageI);
+  fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 90;
+  if(G.stage.boss)banner(G.stage.bn || MOB[G.stage.boss].n, '#f0e6d0', 2.4);
+  else banner(G.stage.n, '#d8cfbd', 1.8);
+}
 function enterDungeon(id='ruins') {      // id：哪个副本（DUNGEON 的键）；不传就是第一个「星陨遗迹」——野外那扇门走的就是这个
   if(!CH || !Object.hasOwn(DUNGEON,id))return;
   const why=dgWhy(id);
@@ -216,6 +230,10 @@ function metaEvents() {
     } break;
     case 'respawn': toast('回到营地了。脱战几秒会自己回血'); CAM.x = P.x; CAM.y = P.y; break;
     case 'stage': afterStage(); break;
+    case 'fiveShift':
+      // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
+      khStageStart(); meterSnap();
+      break;
     case 'clear': dirty = true; if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
@@ -229,6 +247,10 @@ function metaEvents() {
   if (dirty) { hudMeta(); SAVET = Math.min(SAVET, 1) }
 }
 /* 每隔一小会儿看一眼：旁边有没有能对话的人、遗迹的门、地上的遗物；副本里这一关清完了没有 */
+function khCanOrderTank(g){
+  return g.five && !g.auto && !g.pull && !g.cleared && !g.five.order && !g.five.walk &&
+    g.tank !== g.player && g.tank?.alive && g.player.y <= 330 && g.state === 'play' && !PEND;
+}
 function slowTick() {
   const P = G.player; HUD.ctxOn = null; if (!P.alive) return;
   if (G.big) { raidCtx(); return }      /* 团本大地图：附近有怪就出「开怪」 */
@@ -244,12 +266,18 @@ function slowTick() {
         {s:'进入 星陨遗迹'+(CH.lv<10?'（建议 10 级）':''),fn:()=>{saveGame();enterDungeon()}};
     } }
     if (G.relics) for (const q of G.relics) if (!q.got && len2(P.x - q.x, P.y - q.y) < 36) { q.got = true; CH.q[q.qid].got.push(q.i); const b = qBump(CH, q.qid); sfx('loot'); burst(q.x, q.y, 10, 12, 'gold', 90, 5, .6, 80); if (b) feed(QBY[q.qid].obj.item + ' ' + b.n + ' / ' + b.need + (b.done ? '　做完了，回去交' : ''), b.done ? '#7fe08a' : '#f0e2b8'); hudMeta(); break }
-  } else if (G.cleared && G.state === 'play' && !PEND) {
-    // 开着自动：打完一关等 3 秒自己往下走；这 3 秒里动一下摇杆就不走了，等你点
-    const go = () => { AUTO_GO = 0; nextStage(G); G.ev.length = 0; afterStage() };
-    if (G.auto && !G.manual && AUTO_GO >= 0) { AUTO_GO += .2; if (AUTO_GO >= 3) { go(); return } } else if (G.auto && G.manual) AUTO_GO = -1; else if (!G.auto) AUTO_GO = 0;
-    HUD.ctxOn = { s: '继续前进' + (G.auto && AUTO_GO > 0 ? ' ' + Math.ceil(3 - AUTO_GO) : ''), fn: go };
-  } else AUTO_GO = 0;
+  } else if (khCanOrderTank(G)) {
+    HUD.ctxOn = { s: '坦克开怪', fn: () => {
+      if(khCanOrderTank(G))G.five.order = true;
+      HUD.ctxOn = null;
+    }};
+  } else if (G.five && G.cleared && G.state === 'play' && !PEND && !G.auto && !G.five.walk) {
+    // 手动与基础自动均可点一次走到下一处，途中推摇杆即可接管。
+    HUD.ctxOn = { s: '自动寻路', fn: () => {
+      if(G.five && G.cleared && G.state === 'play' && !PEND && !G.auto)G.five.walk = true;
+      HUD.ctxOn = null;
+    }};
+  }
 }
 // 遮罩后的场景降低刷新率。菜单、装备预览、音乐和实际战斗仍用各自的时钟。
 let khPaintAt=-100,khPaintMode='',khPaintNext=0;

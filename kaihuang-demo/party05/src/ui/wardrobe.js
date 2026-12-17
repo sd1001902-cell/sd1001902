@@ -39,7 +39,7 @@ function khFitActions(){
   return '<div class="khFActions"><button class="btn sm" data-khf="fits" title="换装方案" aria-label="换装方案">'+khFitBadge(CH)+'</button><button class="btn sm" data-khf="sets">套装</button><button class="btn sm" data-khf="book">图鉴</button><button class="btn sm" data-khf="mount">坐骑</button></div>'
 }
 function khFitStats(st){
-  const pct=x=>+(100*(+x||0)).toFixed(2)+'%';
+  const pct=khStatPct;
   const s=st.sec||{};
   const cell=(label,value,accent='')=>'<div class="khFStat"><span>'+label+'</span><b class="'+accent+'">'+value+'</b></div>';
   let h='<header class="khFBar"><b>'+ROLE_N[st.role]+'</b><span>装等 <strong class="gold">'+st.il+'</strong></span><button class="khSetLink" data-khf="stats">详细属性 ›</button></header>';
@@ -47,6 +47,7 @@ function khFitStats(st){
   const sig=KH_GREEN_N;
   for(const k of ['crit','haste','mastery','vers','dodge','parry','block','leech','mana','pen']){
     if(!['crit','haste','mastery','vers'].includes(k)&&!s[k])continue;
+    if(k==='mana'&&CLS[st.cls].res.n!=='法力')continue;
     h+=cell(sig[k]||k,pct(k==='crit'?st.crit:s[k]),'ok')
   }
   h+='</div>';
@@ -77,18 +78,25 @@ function khFitCharPage(st) {
   return page+'</div>'
 }
 function khFitDelta(ch,it,old){
-  if(!old)return '<span class="ok">这个部位还空着</span>';
-  const diffs=[];
+  const empty=!old, diffs=[];
+  if(empty){old={};diffs.push('<span class="ok">空位装备后</span>')}
   const put=(name,a,b,d=0)=>{
     const diff=Number(((+a||0)-(+b||0)).toFixed(d));
     if(!diff)return;
     diffs.push('<span class="'+(diff>0?'ok':'bad')+'">'+name+(diff>0?' +':' ')+diff+'</span>')
   };
-  put('装等',it.il,old.il);
+  if(!empty)put('装等',it.il,old.il);
   put(khMainName(ch.cls,roleOfChar(ch)),it.pow,old.pow);
   put('耐力',it.sta,old.sta); put('护甲',it.arm,old.arm,1);
   if(it.wmax&&old.wmax)put('秒伤',(it.wmin+it.wmax)/2/it.wspd,(old.wmin+old.wmax)/2/old.wspd,1);
-  for(const k of Object.keys(KH_GREEN_N))put(KH_GREEN_N[k],it.green?.[k],old.green?.[k]);
+  const rating=charStats(ch).sec.rating;
+  for(const k of Object.keys(KH_GREEN_N)){
+    const delta=(it.green?.[k]||0)-(old.green?.[k]||0);
+    if(!delta)continue;
+    const before=rating[k]||0;
+    const change=khRatingGain(k,before+delta)-khRatingGain(k,before);
+    diffs.push('<span class="'+(delta>0?'ok':'bad')+'">'+khRatingLabel(k,delta,change)+'</span>')
+  }
   return diffs.join('　')||'<span class="dim">数值相同</span>'
 }
 function khFitSelected(){
@@ -124,7 +132,7 @@ function khFitBagDetails(){
   }else{
     const use=mayEquip(CH,it),dupe=old?.id===id,can=khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
     const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?'同款限一件':lock?'战斗中':'装备';
-    const cmp=use&&!dupe?khFitDelta(CH,it,old):'';
+    const cmp=can&&!dupe?khFitDelta(CH,it,old):'';
     const loss=khSetLoss(CH,it);
     const compare=use?'<div class="khFCompare">'+
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+

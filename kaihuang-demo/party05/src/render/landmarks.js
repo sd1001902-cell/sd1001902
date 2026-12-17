@@ -286,9 +286,9 @@ let STAGE_G = null;
 function stageSceneName(G) { const S = G.stage; if (!S) return ''; if (S.scene && STAGE_SCENE[S.scene]) return S.scene; const m = STAGE_MAP[G.dgId], n = m && m[G.stageI]; return n && STAGE_SCENE[n] ? n : '' }
 function stageBounds(G) { const B = G.bounds || { t: 'r', w: HALL.w, h: HALL.h }; return B.t === 'c' ? { hw: B.r, hh: B.r, round: 1 } : { hw: B.w / 2, hh: B.h / 2, round: 0 } }
 /* 整张底图：四边各留一圈（北边多留，画立面） */
-function bakeStage(name, B, BS, S) {
+function bakeStage(name, B, BS, S, extra=0) {
   const D = STAGE_SCENE[name], mx = 150, top = 260, bot = 170, ox = B.hw + mx, oy = B.hh + top, W = B.hw * 2 + mx * 2, H = B.hh * 2 + top + bot;
-  const cv = mkCv(W * BS, H * KY * BS), c = cv.getContext('2d'); c.fillStyle = '#060607'; c.fillRect(0, 0, cv.width, cv.height);
+  const cv = mkCv(W * BS, (H + extra) * KY * BS), c = cv.getContext('2d'); c.fillStyle = '#060607'; c.fillRect(0, 0, cv.width, cv.height);
   c.setTransform(BS, 0, 0, BS, ox * BS, oy * KY * BS); c.lineJoin = 'round'; c.lineCap = 'round';
   const k = stKit(c, mkRng(D.seed || 7)); Object.assign(k, { hw: B.hw, hh: B.hh, round: B.round, X0: -ox, X1: W - ox, YT: -oy * KY, YB: (H - oy) * KY });
   D.bake(k, S || {});

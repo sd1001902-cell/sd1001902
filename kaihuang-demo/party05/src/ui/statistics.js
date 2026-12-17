@@ -88,7 +88,7 @@ function khMeterBadge(c, b) {
   c.beginPath(); c.moveTo(x+73-2*d,cy-4); c.lineTo(x+73+2*d,cy); c.lineTo(x+73-2*d,cy+4);
   c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = gold; c.stroke();
 }
-/* 给右下技能的打断提示、增益列、继续前进按钮和右上地图留出空间。
+/* 给右下技能的打断提示、增益列、副本操作按钮和右上地图留出空间。
    窄屏的十人团分两页，各显示五位，点排名范围切换。 */
 function khMeterLayout(G) {
   const x = SAFE.l + 172;

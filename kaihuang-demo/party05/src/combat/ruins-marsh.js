@@ -282,6 +282,12 @@ function mobAI(G, e, dt) {
     if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
   }
   if (!e.combat) {
+    if (G.five && (!G.auto || G.manual)) {
+      const p = G.player;
+      if (G.five.order && G.tank.alive && dist(G.tank, e) < 235) engage(G, e, G.tank);
+      else if (p.alive && dist(p, e) < 235) engage(G, e, p);
+      return;
+    }
     if (G.big) { raidIdle(G, e, dt); return }      /* 团本大地图：远的睡着、巡逻、走近了整窝冲过来 */
     if (G.kind === 'field') {
       const P = G.player, dx = P.x - e.x, dy = P.y - e.y;
