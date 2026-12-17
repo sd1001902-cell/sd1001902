@@ -11,7 +11,8 @@ const NT_CHAPEL=(()=>{
   function tick(g,b,n,dt){
     if(n.stage===1&&b.hp<=b.hpMax*.5){
       n.stage=2;n.title=n.horse?'交叉骑阵':'双重合唱';
-      ntNote(g,true,n.horse?'两路幽骑 · 留神纵向冲锋':'双修女入场 · 末段多一轮回响');
+      if(g.heroic)ntNote(g,true,n.horse?'交叉骑阵 · 落马后幽骑折返':'双修女 · 合唱中途跟青圈走');
+      else ntNote(g,true,n.horse?'两路幽骑 · 留神纵向冲锋':'双修女入场 · 末段多一轮回响');
     }
     if(n.horse)rider(g,b,n,dt);else siren(g,b,n);
   }
@@ -50,6 +51,8 @@ const NT_CHAPEL=(()=>{
     }
     if(j.wave){
       const q=j.wave;
+      // 骑阵已从身前掠过就可以回头打，近战不用在场边等整条骑阵跑完。
+      if(q.back&&(q.pos-u[q.lane])*q.dir>40)return 0;
       if(Math.abs(u[q.cross]-q.track)<q.radius+26)return walk(u,ntCavalryExit(b,u,q),9);
       return dutyStand(g,u);
     }
@@ -72,8 +75,9 @@ const NT_CHAPEL=(()=>{
     const a=b.arena,p=g.player.alive?g.player:g.tank;
     const lane=(n.sweep++%2)?'y':'x',cross=lane==='x'?'y':'x',dir=n.sweep%4<2?1:-1;
     const q=j.wave={lane,cross,dir,track:p[cross],start:g.t,ride:g.t+1.65,end:g.t+3.05,hit:{},radius:58};
+    if(n.head)q.back=true;
     q.from=a[lane]-dir*(a.r+55);q.to=a[lane]+dir*(a.r+55);q.pos=q.from;
-    ntSay(g,lane==='x'?'幽骑横冲 · 上下避让':'幽骑纵冲 · 左右避让',q.end);
+    ntSay(g,(q.back?'折返':'幽骑')+(lane==='x'?'横冲 · 上下避让':'纵冲 · 左右避让'),q.end);
   }
   function rider(g,b,n,dt){
     const j=n.cast;
@@ -81,10 +85,19 @@ const NT_CHAPEL=(()=>{
       const h=g.byId[n.head];
       if(h?.alive)h.hp=b.hp;
       if(g.t>=n.wake){
+        if(j?.wave)ntDrop(g);
         ntDismiss(g,n.head);n.head=0;b.ntPose='';n.goal='';n.until=0;
         n.blow=g.t+2;
+        return;
       }
-      return;
+      // 沿用骑阵的整条红道，瞄准开始时玩家站位，落马八秒不会因走位而延长。
+      if(!j){
+        if(n.returnAt&&g.t>=n.returnAt){
+          n.returnAt=0;
+          cavalry(g,b,n,ntJob(g,b,'horse',3.05));
+        }
+        return;
+      }
     }
     if(!j){
       if(g.t>=n.next){
@@ -113,10 +126,19 @@ const NT_CHAPEL=(()=>{
         if(q.hit[u.id]||Math.abs(u[q.cross]-q.track)>q.radius||
            u[q.lane]<Math.min(prev,q.pos)-24||u[q.lane]>Math.max(prev,q.pos)+24)continue;
         q.hit[u.id]=true;
-        raidHit(g,b,u,.17);
+        if(q.back){
+          cancelCast(g,u);
+          if(u===g.player)ntFaultWave(g,'returnRide');
+        }
+        raidHit(g,b,u,q.back?.36:.17);
         if(g.state!=='play')return;
       }
       if(g.t>=q.end){
+        if(q.back){
+          ntDrop(g);
+          ntSay(g,'继续转火头颅',n.wake);
+          return;
+        }
         j.wave=null;
         if(--j.waves>0)cavalry(g,b,n,j);
       }
@@ -156,15 +178,16 @@ const NT_CHAPEL=(()=>{
       const h=ntSpawn(g,b,'nt_head',ntNear(b,b.x+dsin(path.a)*93,b.y-dcos(path.a)*93,30));
       h.hp=h.hpMax=b.hpMax;
       n.head=h.id;n.wake=g.t+8;b.ntPose='down';b.stun=8;
+      if(g.heroic&&n.stage===2)n.returnAt=g.t+1.8;
       ntMark(g,'head',h,37,'转火',8);
       ntResult(g,true,'撞柱落马 · 攻击头颅','horse');
-      n.goal='转火头颅 · 伤害 ×2.4';n.until=n.wake;
-      if(g.heroic)ntBacklash(g,b,.045);
+      n.goal=n.returnAt?'转火头颅 · 提防折返':'转火头颅 · 伤害 ×2.4';n.until=n.wake;
+      if(g.heroic)ntBacklash(g,b,j.tries===1?.045:.024);
     }else if(j.tries===1){
       ntPulse(g,b,.095);
       if(g.state==='play')aim(g,b,n,j);
     }else{
-      ntDrop(g);ntHazard(g,b,b,75,'幽火',11);ntPulse(g,b,.16);
+      ntDrop(g);ntHazard(g,b,b,75,'幽火',11);ntPulse(g,b,g.heroic&&n.stage===2?.34:.16);
       ntResult(g,false,'冲锋未挡 · 避开幽火','horse');
     }
   }
@@ -173,9 +196,12 @@ const NT_CHAPEL=(()=>{
     if(!p)return;
     j.by=p.id;j.tries++;j.path=null;j.lock=false;j.lined=false;
     let score=Infinity;
+    // 英雄首轮排除点名者正前方的柱位。回马允许就近补救，路远时仍按跑速补足预警。
+    const turn=g.heroic&&j.tries===1,reach=turn?dist(p,b):0;
     // 选玩家可及、后方有余量的柱位；正对柱仍必须越过柱心才算成功。
     for(let i=0;i<16;i++){
       const ang=i*TAU/16,dx=dcos(ang),dy=dsin(ang);
+      if(turn&&(p.x-b.x)*dx+(p.y-b.y)*dy>reach*.82)continue;
       const behind={x:b.x+245*dx,y:b.y+245*dy};
       if(dist(behind,b.arena)>b.arena.r-42)continue;
       const v=dist(p,behind)+((i+n.cycle)%5)*18;
@@ -235,11 +261,22 @@ function ntCavalryDraw(c,g,q){
   function sheltered(n,u){
     return n.hush.some(m=>dist(u,m)<=m.r);
   }
+  // 双重合唱的前两次伤害在原地结算。第二次之后青圈横移，第三次到达箭头终点。
+  // 只移动已存在的圈，晚杀的修女仍可就地补圈。画面、静音与寻路共用坐标。
+  function glide(g,b,j,h){
+    if(!j.duet||g.t>j.first+1.55)return;
+    const dx=h.x>b.arena.x?-1:1;
+    h.from=h.x;
+    h.to=h.x+dx*182;
+    const span=Math.sqrt(Math.max(0,(b.arena.r-40)**2-(h.y-b.arena.y)**2));
+    h.to=clamp(h.to,b.arena.x-span,b.arena.x+span);
+  }
   function siren(g,b,n){
     const j=n.cast;
     if(!j){
       if(g.t<n.next)return;
       const song=ntJob(g,b,'note',9+(n.stage+1)*1.55);
+      if(g.heroic&&n.stage===2)song.duet=true;
       song.left=n.stage+2;song.first=song.beat=g.t+9;
       song.verses=0;song.cover=0;song.singers=n.stage;
       for(let i=0;i<n.stage;i++){
@@ -266,10 +303,14 @@ function ntCavalryDraw(c,g,q){
       }
       if(!s?.alive){
         q.dead=true;
-        n.hush.push({x:q.x,y:q.y,r:115});
-        ntSay(g,'进青圈避合唱 · 抬血过半',j.beat);
+        const h={x:q.x,y:q.y,r:115};
+        glide(g,b,j,h);
+        n.hush.push(h);
+        ntSay(g,h.to!=null?'进青圈 · 两次后跟圈走':'进青圈避合唱 · 抬血过半',j.beat);
       }
     }
+    for(const h of n.hush)if(h.to!=null)
+      h.x=lerp(h.from,h.to,clamp((g.t-j.first-1.55)/1.55,0,1));
     j.singers=0;
     for(const q of n.sisters){
       if(q.dead)continue;
@@ -290,20 +331,21 @@ function ntCavalryDraw(c,g,q){
         u.ntMuteUntil=g.t+1.05;
         cancelCast(g,u);
       }
-      raidHit(g,b,u,(.107+.038*j.singers+.029*j.verses)*(safe?.32:1)+(low?.05:0));
+      const echo=j.duet&&j.left<=2&&!safe?.13:0;
+      raidHit(g,b,u,(.107+.038*j.singers+.029*j.verses)*(safe?.32:1)+(low?.05:0)+echo);
       if(g.state!=='play')return;
     }
     if(--j.left){
       j.beat+=1.55;n.until=j.beat;
-      n.goal=n.hush.length?'青圈减伤 · 抬血过半':'集火修女 · 交团减';
+      n.goal=!n.hush.length?'集火修女 · 交团减':j.duet&&j.left>=2?'跟紧青圈 · 躲回响':'青圈减伤 · 抬血过半';
       return;
     }
-    const win=!j.singers&&(!g.player.alive||j.cover>=2);
+    const win=!j.singers&&((!g.heroic&&!g.player.alive)||j.cover>=(j.duet?3:2));
     if(win&&!j.verses){n.weak=g.t+5;n.weakK=1.2}
     for(const q of n.sisters)ntDismiss(g,q.id);
     n.hush=[];n.sisters=[];ntDrop(g);
     ntResult(g,win,win?'合唱平息':j.singers?'修女仍在合唱':'合唱时进入青圈','note');
-    if(win&&g.heroic)ntBacklash(g,b,.0525-.005*j.verses);
+    if(win&&g.heroic)ntBacklash(g,b,(j.duet?.0425:.0525)-.005*j.verses);
   }
   function ground(c,g,n,b,t){
     const j=n.cast;
@@ -350,13 +392,20 @@ function ntCavalryDraw(c,g,q){
         ring(h,h.r,'#74ffe9','#13bda657');
         ring(h,h.r-12,'#379e99');
         ring(h,20+progress*60,'#aaffeb');
+        if(h.to!=null&&Math.abs(h.to-h.x)>26){
+          const [x,y]=W2S(h.x,h.y),[end]=W2S(h.to,h.y),dir=Math.sign(end-x);
+          c.lineWidth=3;c.strokeStyle='#b5fff4';
+          c.beginPath();c.moveTo(x,y);c.lineTo(end,y);
+          for(const k of [-1,1]){c.moveTo(end,y);c.lineTo(end-10*dir,y+k*7)}
+          c.stroke();
+        }
       }
     }
     c.restore();
   }
   function status(g,b,n){
     const j=n.cast;
-    if(n.head)return '落马 · 头颅伤害 ×2.4';
+    if(n.head)return j?.wave?'离开红道 · 继续打头':'落马 · 头颅伤害 ×2.4';
     if(!j)return n.horse?'半血以下提防追斩':'抬血过半免失声';
     if(n.horse)return j.wave?'幽骑践踏 · 离开红道':j.lock?'方向锁定 · 横移':j.lined?'已对准 · 保持至锁定':'引到金柱后方';
     return '合唱 ×'+j.left+' · 修女 '+j.singers+' · 祷词 '+j.verses;

@@ -48,38 +48,58 @@ function bridgeFinish(g,b,n,j,ok,reason){
   if(ok){
     n.shell=null;
     const clean=stone&&!j.hit;
+    if(stone&&g.heroic)n.cracks=0;
     n.weak=t+(stone?(clean?9:5):7);
     n.weakK=stone?1.44:1.32;
     if(mover){mover.ntPose='down';mover.stun=1.85;mover.swing=null}
     if(stone&&anchor){anchor.ntPose='down';anchor.stun=1.85;anchor.swing=null}
     n.rise=t+1.85;
     if(!stone){
-      n.howl=0;
+      // 英雄猎索只能压下狼王自己的嚎声。漏杀的幼狼仍会在读秒结束后合嚎。
+      if(g.heroic)n.snared=true;
+      else n.howl=0;
       for(const w of bridgePack(g,n))w.stun=2.8;
     }
   }else if(stone&&anchor){
-    // 打对有甲的一尊会把伤害用于破甲，打另一尊仍能压血但伤害降低。
-    n.shell={id:anchor.id,hp:Math.round(b.hpMax*.013),until:t+11};
+    // 连续撞空会加厚石甲。下次撞对就清掉层数，转火仍能抢救本轮。
+    if(g.heroic)n.cracks=Math.min(3,(n.cracks||0)+1);
+    const k=g.heroic?.029+(n.cracks-1)*.009:.013;
+    n.shell={id:anchor.id,hp:Math.round(b.hpMax*k),until:t+(g.heroic?8:11)};
   }else if(!stone){
+    if(g.heroic)n.snared=false;
     n.howl=t+4;
     bridgeCallPack(g,b,n,1);
   }
   ntResult(g,ok,reason,stone?'stone':'wolf');
-  if(ok&&stone&&b.alive)ntBacklash(g,b,j.hit?.019:g.heroic?.039:.033);
+  if(ok&&stone&&b.alive)ntBacklash(g,b,g.heroic?(j.hit?.01:.035):(j.hit?.019:.033));
+  if(g.heroic&&stone&&j.late&&b.alive){
+    // 引导者刚侧闪过的落脚点被崩石锁定，继续移步即可躲避。不给两圈叠伤。
+    const guide=g.byId[j.marks[0]?.by];
+    if(guide?.alive){
+      const r=98;
+      const rock=u=>addZone(g,{kind:'circle',s:b.id,n:'碎岩余震',ntShock:'rock',x:u.x,y:u.y,r,t:1.9,dmg:b.pow*2100});
+      rock(guide);
+      const other=g.party.find(u=>u.alive&&!isTank(g,u)&&dist(u,guide)>r*2+30);
+      if(other)rock(other);
+      n.rock=Math.max(n.rock,t+5);
+      ntSay(g,ok?'碎岩余震 · 移出红圈再爆发':'躲开余震 · 转火金甲',t+2.3);
+    }
+  }
 }
 function bridgeStoneCycle(g,b,n,dt){
   const s=g.byId[n.twin], t=g.t;
   if(!s?.alive)return;
   s.hp=b.hp;
   if(n.shell&&t>=n.shell.until){
-    n.shell=null;ntPulse(g,b,.18);
+    n.shell=null;ntPulse(g,b,g.heroic?.36+.08*(n.cracks-1):.18);
     ntNote(g,false,'石甲炸裂 · 下轮转火护甲');
+    ntFaultWave(g,'stone');
   }
   // 双坦各守桥的一侧。俯冲结束有五秒重新拉开的时间。
   if(!n.cast&&t>=n.reform&&dist(s,b)<140){
     n.link+=dt;
-    if(n.link>=3){
-      ntPulse(g,b,.105);n.link=0;
+    if(n.link>=(g.heroic&&n.stage===2?2.5:3)){
+      ntPulse(g,b,g.heroic?(n.stage===2?.21:.145):.105);n.link=0;
       if(!n.linkWarn)ntSay(g,'双翼共鸣 · 两坦向两侧拉开',t+3);
       n.linkWarn=true;
     }
@@ -127,8 +147,16 @@ function bridgeWolfCycle(g,b,n){
   if(n.howl && t>=n.howl){
     const alive=bridgePack(g,n).length;
     n.howl=0;
-    ntPulse(g,b,.135+.063*alive);
-    ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
+    if(!g.heroic){
+      ntPulse(g,b,.135+.063*alive);
+      ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
+      return;
+    }
+    const pct=(n.snared?0:.32)+alive*.135;
+    if(pct)ntPulse(g,b,Math.min(.85,pct));
+    if(!n.snared||alive>=2)ntFaultWave(g,'wolf');
+    ntNote(g,!pct,alive?'群嚎 · '+alive+'只幼狼助阵':n.snared?'猎索压制 · 狼群已散':'狼王挣脱 · 群嚎');
+    n.snared=false;
   }
 }
 function bridgeOut(g,b,n,u){
@@ -183,7 +211,11 @@ const NT_BRIDGE={
     if(g.state!=='play'||!b.alive)return;
     if(!n.cast&&t>=n.next&&!b.bc){
       n.next=t+(n.twin?(n.stage===1?24:20):(n.stage===1?25:22));
-      if(!n.twin){n.maul=n.next-11;n.wave=n.next-8;n.howl=t+10}
+      if(!n.twin&&g.heroic){
+        // 后半场血痕延续至追猎，漏抬会在带索时多出一只幼狼。
+        n.maul=n.next-(n.stage===1?10:5);n.wave=n.next-(n.stage===1?6:2);
+        n.snared=false;n.howl=t+8.75;
+      }else if(!n.twin){n.maul=n.next-11;n.wave=n.next-8;n.howl=t+10}
       ntBridgeBegin(g,b,n);
     }
     if(n.cast)ntBridgeTick(g,b,n,n.cast,dt);
@@ -250,14 +282,14 @@ const NT_BRIDGE={
   },
   status(g,b,n){
     if(n.twin){
-      if(n.shell)return '转火石甲 · '+Math.ceil(n.shell.hp);
+      if(n.shell)return '转火石甲'+(g.heroic?' '+Math.ceil(n.shell.until-g.t)+'秒':'')+' · '+Math.ceil(n.shell.hp);
       if(n.link>0)return '共鸣 · 向两边拉开';
       return n.weak>g.t?'石甲碎裂 · 爆发':'双坦分拉 · 躲正面';
     }
     const w=g.byId[n.wound?.id];
     if(w?.alive)return w.name+' · 血痕 '+Math.round(w.hp/w.hpMax*100)+'%';
     const count=bridgePack(g,n).length;
-    if(n.howl)return '群嚎 '+Math.ceil(n.howl-g.t)+'秒 · 幼狼 '+count;
+    if(n.howl)return (n.snared?'残嚎 ':'群嚎 ')+Math.ceil(n.howl-g.t)+'秒 · 幼狼 '+count;
     return n.weak>g.t?'困狼 · 集火狼王':'场上幼狼 '+count+' · 护住后排';
   },
   ground(c,g,n,b){
@@ -385,7 +417,7 @@ function ntStoneTick(g,main,n,j,p){
   const x=p.x-o.x,y=p.y-o.y,along=x*j.dx+y*j.dy;
   if(!j.hit&&along>=last-20&&along<=j.reach+20&&Math.abs(x*j.dy-y*j.dx)<=47){
     j.hit=true;
-    raidHit(g,main,p,.28);
+    raidHit(g,main,p,g.heroic?.48:.28);
     if(p.alive)ydPush(g,q,p,98,.08,.38);
     if(g.state!=='play')return;
   }
@@ -398,7 +430,7 @@ function ntStoneTick(g,main,n,j,p){
 function ntHuntSet(g,b,n,j,p){
   b.ntPose='dive';
   const count=j.late?3:2;
-  j.snarePct=g.heroic?2.6:1.4;
+  j.snarePct=g.heroic?(n.hero==='dps'?1.8:2.6):1.4;
   let best=-Infinity;
   for(let h=0;h<24;h++)for(const s of [1,-1]){
     let start={x:p.x,y:p.y},score=0;
@@ -493,7 +525,7 @@ function ntHuntTick(g,b,n,j,p){
   }
   if(age>=j.delay&&dist(p,b)<59&&t>=(j.nextBite||0)){
     b.act='atk';b.actT=0;j.bites++;j.nextBite=t+1.7;
-    raidHit(g,b,p,.22);
+    raidHit(g,b,p,g.heroic?.33:.22);
     if(g.state!=='play')return;
     if(j.bites===2)return bridgeFinish(g,b,n,j,false,'两次被扑 · 狼群赶到');
     ntSay(g,'被扑！拉开距离再穿索',j.until);

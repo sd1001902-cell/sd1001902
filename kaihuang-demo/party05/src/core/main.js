@@ -232,7 +232,7 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
-  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?done==='4':!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
+  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?(done===NT_HERO_GUIDE||(!G.heroic&&done==='4')):!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */

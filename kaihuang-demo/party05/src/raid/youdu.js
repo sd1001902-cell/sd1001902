@@ -233,7 +233,7 @@ function khCall(G, task, text, status) {
   ev(G, o);
 }
 function khDutyStart(G, e) {
-  const role = roleOf(G.player), notes = KH_DUTIES[e.mob];
+  const role = roleOf(G.player), notes = khDutyNotes(e.mob,G.heroic);
   G.khDuty = { id: e.id, mob: e.mob, role, poll: 0, last: G.t };
   if (G.heroic) {
     G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;

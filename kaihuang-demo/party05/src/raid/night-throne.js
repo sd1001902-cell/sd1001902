@@ -18,7 +18,8 @@ function ntCrownBegin(g,b,n){
   j.echo=n.memory||{name:khPathDef(p.cls,(p.flags?.khBranch||1)-1)?.name||'暗星',role:roleOf(p),power:1};
   n.memory=null;
   const a=datan2(p.y-b.y,p.x-b.x)+(n.cycle%2?1:-1)*.85;
-  let spot=ntNear(b,b.x+175*dcos(a),b.y+175*dsin(a));
+  const range=g.heroic?221:175;
+  let spot=ntNear(b,b.x+range*dcos(a),b.y+range*dsin(a));
   if(dist(spot,b)<106)spot=ntNear(b,b.arena.x,b.arena.y);
   // 影卫蓄满窃取的力量后更耐打，留打断和引斩都能抢到更多本体输出时间。
   const q=ntThronePart(g,b,'nt_star_guard',spot,'窃星影卫',g.heroic?(late?.034:.029):(late?.024:.021));
@@ -27,7 +28,16 @@ function ntCrownBegin(g,b,n){
   j.guard=q.id;j.late=late;j.slash=g.t+2.9;j.strikes=0;
   j.chain=ntLine(g,q,b,'#d091ff');
   n.title=late?'双星坠':'窃星令';
-  ntSay(g,'窃取'+j.echo.name+' · 打断或击杀影卫',j.until);
+  if(!g.heroic)return ntSay(g,'窃取'+j.echo.name+' · 打断或击杀影卫',j.until);
+  q.prio=-1; // 王印解除前队友继续压本体，避免抢走持印者的打断。
+  // 半血后需穿过影卫脚下的王印。两阶段均可用控制或引斩直接破解。
+  j.sealed=true;
+  j.seal=ntMark(g,'seal',q,66,'王印',9,p);
+  ntSay(g,late?'王印 · 进金圈或控制影卫':'王印 · 进金圈或亲自攻击影卫',j.until);
+}
+function ntUnsealGuard(g,j){
+  j.sealed=false;j.seal.active=false;j.chain.col='#ffe696';
+  if(!j.ray)g.night.goal='王印已破 · 集火或打断';
 }
 function ntCrownTick(g,b,n){
   const j=n.cast,t=g.t;
@@ -37,6 +47,7 @@ function ntCrownTick(g,b,n){
   }
   const q=g.byId[j.guard],p=g.player;
   j.chain.ex=b.x;j.chain.ey=b.y;
+  if(j.sealed && p.alive && dist(p,j.seal)<=j.seal.r)ntUnsealGuard(g,j);
   if(q.alive && q.bc)q.bc.t=Math.min(q.bc.dur,t-j.t0);
   const stopped=q.alive&&(!q.bc||q.stun>0||hasBuff(q,'root'));
   if(!j.ray && q.alive && !stopped && t>=j.slash && j.strikes<(j.late?2:1) && t<j.until){
@@ -53,20 +64,30 @@ function ntCrownTick(g,b,n){
   if(!yes && t<j.until-1e-6)return;
   const echo=j.echo;
   const scar={x:q.x,y:q.y};
-  ntDismiss(g,j.guard);ntDrop(g);n.next=j.t0+(j.late?21:24);
+  ntDismiss(g,j.guard);ntDrop(g);n.next=j.t0+(j.late?(g.heroic?18:21):24);
   if(yes){
     const text=j.cut?'王斩破影':stopped?'截断献星':'影卫溃散';
     ntResult(g,true,text+' · '+echo.name+'反噬','king');
-    n.armor=0;n.weak=t+9;
-    ntBacklash(g,b,.045+.012*echo.power+(j.cut?.012:0));
+    // 半血后即使提前破招，未挥出的第二刀仍会从影卫落点刺向持印者。
+    if(g.heroic&&j.late&&j.strikes<2&&p.alive){
+      addZone(g,{kind:'line',x:scar.x,y:scar.y,a:datan2(p.y-scar.y,p.x-scar.x),
+        len:740,w:108,dmg:b.pow*1760,t:1.85,s:b.id,n:'回斩',ntShock:'slash',khWave:'king'});
+      n.goal='影卫回斩 · 横移';n.until=t+1.85;
+    }
+    n.armor=0;n.weak=t+(g.heroic?6:9);
+    const bonus=j.cut?(g.heroic?.018:.012):0;
+    ntBacklash(g,b,(g.heroic?.033:.045)+.012*echo.power+bonus);
   }else{
     const tank=echo.role==='tank',heal=echo.role==='heal';
     ntResult(g,false,echo.name+(tank?'化作王盾':heal?'治愈了伪王':'重创持星者'),'king');
     if(tank)n.armor=Math.round(b.hpMax*.05*echo.power);
     else if(heal)b.hp=Math.min(b.hpMax,b.hp+Math.round(b.hpMax*.038*echo.power));
     else if(p.alive)raidHit(g,b,p,.21*echo.power);
-    ntPulse(g,b,.26);
-    if(g.state==='play')ntHazard(g,b,scar,75,'陨星',12);
+    ntPulse(g,b,g.heroic&&n.streak>1?.46:.26);
+    if(g.state==='play'){
+      ntHazard(g,b,scar,75,'陨星',12);
+      if(g.heroic)ntSay(g,'献星得逞 · 再漏全团重伤',t+4);
+    }
   }
 }
 // 黑龙地面阶段。颚鳞是可切换的敌方目标。击破后落在同侧成为掩体。
@@ -186,6 +207,7 @@ function ntAdvance(g,b,n,to){
     ntNote(g,true,'四钟齐鸣 · 接光破胸甲');
   }else if(to===4){
     b.ntPose='heart';n.title='龙心';n.sunHits=0;n.until=n.final+15;
+    if(g.heroic)n.heartCracks=0;
     n.perfect=g.heroic&&n.count===4&&n.lights===4;
     n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';
     n.beat=g.t+5;
@@ -203,21 +225,35 @@ function ntBellTick(g,b,n,dt){
     const side=u.x<b.x?-1:1;
     const pos={x:b.x+side*137,y:b.y+(n.count%3?1:-1)*105};
     j.baseX=pos.x;
-    j.light=ntMark(g,'light',pos,53,'晨光',j.until-t,u);
+    j.light=ntMark(g,'light',pos,g.heroic?47:53,'晨光',j.until-t,u);
+    if(g.heroic)j.channel=n.count===5?.5:1;
     j.marks.push(j.light);j.line=ntLine(g,u,j.light);
-    ntSay(g,u===g.player?(n.count===5?'补接最后一束光':'拦截移动的晨光'):'队友接光 · 保持输出',j.until);
+    const order=g.heroic?'跟住晨光 · 蓄满再走':'拦截移动的晨光';
+    ntSay(g,u===g.player?(n.count===5?'补接最后一束光':order):'队友接光 · 保持输出',j.until);
   }
   const j=n.cast;if(!j)return;
   const m=j.light;let u=m&&g.byId[m.by];
   if(m&&!u?.alive){
     u=ntBuddy(g,u)||(g.player.alive?g.player:null);
-    if(u){m.by=u.id;n.goal=u===g.player?'接替队友 · 截住晨光':'替补接光 · 保持输出'}
+    if(u){m.by=u.id;m.hold=0;n.goal=u===g.player?'接替队友 · 截住晨光':'替补接光 · 保持输出'}
   }
   if(m&&u){
     m.x=j.baseX+50*dsin((t-j.t0)*1.4);j.line.x=u.x;j.line.y=u.y;j.line.ex=m.x;
-    if(dist(u,m)<=m.r && !u.dash){
+    let caught=dist(u,m)<=m.r&&!u.dash;
+    if(g.heroic){
+      // 英雄需要跟住光柱。短暂离圈可追回进度，补光保留较短的引导。
+      m.hold=clamp(m.hold+(caught?1:-1.5)*dt/j.channel,0,1);
+      if(u===g.player)n.goal=(caught?'引光中':n.count===5?'补接晨光':'跟住晨光')+' · '+Math.floor(100*m.hold)+'%';
+      caught=t<=j.until+1e-6&&m.hold>=1-1e-6;
+    }
+    if(caught){
       n.lights++;ntDrop(g);
       ntResult(g,true,'接光破甲 · '+n.lights+'/4','bell');
+      if(g.heroic&&u===g.player&&n.count<5){
+        const delay=1.9;
+        addZone(g,{kind:'circle',x:m.x,y:m.y,r:92,dmg:b.pow*1600,t:delay,s:b.id,n:'晨光余焰',ntShock:'fire',khWave:'bell'});
+        n.goal='接光成功 · 立刻出红圈';n.until=t+delay;
+      }
       // 坦克负责牵制龙颚，治疗负责抬血，接光时由另一名队员协击。
       ntBacklash(g,b,n.hero==='tank'?.029:n.hero==='heal'?.023:.020);
       return;
@@ -237,6 +273,20 @@ function ntDragon(g,b,n,dt){
     }
   }
   if(n.stage===4&&t>=n.final+15-1e-6)return ntWipe(g,'龙心未碎 · 剩余 '+Math.ceil(b.hp*1000/b.hpMax)+'%');
+  // 最后十五秒也要横移。裂隙锁定预警时的位置，不追踪，不覆盖龙心倒计时。
+  if(g.heroic&&n.stage===4&&n.heartCracks<2&&t>=n.final+2+6*n.heartCracks){
+    n.heartCracks++;
+    const u=g.player.alive?g.player:g.tank;
+    if(u?.alive){
+      const a=datan2(u.y-b.y,u.x-b.x);
+      addZone(g,{kind:'line',x:b.x,y:b.y,a,len:675,w:90,t:2,dmg:b.pow*1540,s:b.id,n:'碎心裂隙',ntShock:'crack',khWave:'wing'});
+      n.goal='碎心裂隙 · 横移再打';
+      n.clearCrack=t+2;
+    }
+  }
+  if(n.clearCrack&&t>=n.clearCrack){
+    n.clearCrack=0;n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';
+  }
   // 四塔蓄积的晨光在第四阶段逐次照入龙心。第五束补接只负责解除胸甲。
   if(n.stage===4&&n.count===4&&n.lights===4&&n.sunHits<4&&t>=n.final+1+n.sunHits*3){
     n.sunHits++;n.sunAt=t;ntBacklash(g,b,n.perfect&&n.hero==='tank'?.0077:.0055);
@@ -292,7 +342,7 @@ function ntThroneTarget(g,b,n,u){
   const j=n.cast;
   if(!j)return null;
   if(j.kind==='king'){
-    if(u===g.tank&&u!==g.player)return b;
+    if(u!==g.player&&(j.sealed||u===g.tank))return b;
     return g.byId[j.guard]?.alive?g.byId[j.guard]:b;
   }
   if(j.kind==='scale')return g.byId[j.scale]?.alive?g.byId[j.scale]:b;
@@ -306,6 +356,7 @@ function ntThroneDuty(g,b,n,u){
   const j=n.cast;
   if(!j)return 0;
   let spot;
+  if(j.kind==='king'&&j.sealed&&u===g.player&&(j.late||n.hero==='heal'))spot=j.seal;
   if(j.kind==='breath')spot=j.walls.reduce((best,v)=>dist(v,u)<dist(best,u)?v:best);
   if(j.kind==='bell'&&j.light?.by===u.id)spot=j.light;
   if(j.kind==='wing'&&n.split){
@@ -349,7 +400,15 @@ const NT_THRONE={
   },
   target:ntThroneTarget,duty:ntThroneDuty,
   damage(g,b,n,src,tg,d,o){
-    if(b.mob!=='nt_dragon')return d;
+    if(b.mob==='nt_king'){
+      const j=n.cast;
+      if(j?.sealed&&tg.id===j.guard&&src?.team===0){
+        const mine=src===g.player||src.owner===g.player.id;
+        if(mine&&(!j.late||dist(g.player,j.seal)<=j.seal.r))ntUnsealGuard(g,j);
+        else return d*.2;
+      }
+      return d;
+    }
     if(tg!==b){
       if(tg.ntSide&&n.split&&src?.team===0){
         const owner=g.byId[src.owner]||src;
@@ -366,6 +425,7 @@ const NT_THRONE={
   },
   status(g,b,n){
     if(b.mob==='nt_king'){
+      if(n.cast?.sealed)return '王印 · 可引斩或控制';
       if(n.cast)return n.cast.echo.name+' · '+(n.cast.echo.role==='tank'?'王盾':n.cast.echo.role==='heal'?'汲血':'重创');
       if(n.armor>0)return '击破王盾 · '+Math.ceil(n.armor);
       return n.memory?'王冠已记录 · '+n.memory.name:'影卫献星前可打断';

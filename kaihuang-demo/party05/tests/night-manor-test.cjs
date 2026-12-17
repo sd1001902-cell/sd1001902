@@ -18,7 +18,8 @@ function testManor(){
       const n=g.night,m=n.manor;
       const hp=b.hp,th=JSON.stringify(b.threat),damage=g.party.map(u=>u.dmg);
       ntBacklash(g,b,.01);
-      assert.equal(b.hp,hp-Math.round(.01*b.hpMax));
+      const k=heroic&&n.hero==='dps'?(key==='nt_count'?.88:.62):1;
+      assert.equal(b.hp,hp-Math.round(.01*k*b.hpMax));
       assert.equal(JSON.stringify(b.threat),th);
       assert.deepEqual(g.party.map(u=>u.dmg),damage);
       b.hp=hp;
@@ -49,10 +50,17 @@ function testManor(){
           assert(ntDuty(g,a.u));
           if(good){a.u.x=a.x;a.u.y=a.y}
         }
-        step(4.6);assert.equal(m.pools.length,3);assert.equal(m.bleeds[b.target].level,2);
+        const bloodHP=b.hp=b.hpMax*.9;
+        step(4.6);assert.equal(m.pools.length,3);
+        assert.equal(n.miss,heroic&&!good?3:0);
+        assert.equal(!!g.khDuty.wave,heroic&&!good);
+        assert.equal(g.ev.filter(e=>e.k==='khShockWarning').length,heroic&&!good?1:0,'多池同时落地只出一轮团伤');
+        assert(heroic&&!good?b.hp>bloodHP:b.hp===bloodHP);
+        if(!good)assert(heroic?m.energy>=90:m.energy<1);
+        assert.equal(m.bleeds[b.target].level,2);
         step(1.1);assert.equal(m.pools.length,good?3:0);
-        m.energy=35;interrupt();
-        if(good)assert(b.hp<=b.hpMax*(heroic?.978:.987));
+        m.energy=35;m.moon=0;b.hp=b.hpMax;interrupt();
+        if(good)assert.equal(b.hp,b.hpMax-Math.round(b.hpMax*(heroic?.017:.014)*k));
         assert(good?m.energy<25:m.energy>=61);
         b.hp=b.hpMax*.67;step();assert.equal(n.stage,2);
         step(1.1);assert.equal(m.adds.length,2);
@@ -61,15 +69,27 @@ function testManor(){
           if(good)kill(g,u,g.player);
           else{u.x=b.x;u.y=b.y}
         }
+        // 此用例跳过治疗时钟，满血进入盛宴，比较清蝠和放回巢两种结果。
+        for(const p of g.party)if(p.alive)p.hp=p.hpMax;
         m.energy=100;m.moon=g.t+1;
         step(4.6);
         assert(!m.moon&&!m.adds.length);
         assert(good?m.energy===84:m.energy===0);
+        assert.equal(m.feasts,heroic?(good?0:1):undefined);
         b.hp=b.hpMax*.3;step();assert.equal(n.stage,3);
       }else{
-        step(7.1);assert.equal(m.adds.length,1);
+        const circle=b.abil.find(a=>a.a.k==='circleT');
+        circle.t=3;
+        const hazard=addZone(g,{kind:'circle',s:b.id,x:b.x,y:b.y,r:91,t:.1});
+        step(7.1);assert.equal(m.adds.length,heroic?0:1);
+        g.zones.splice(g.zones.indexOf(hazard),1);
+        step();assert.equal(m.adds.length,1);
+        assert(heroic?circle.t>m.beam.fire-g.t:circle.t===3);
+        if(heroic&&m.beam.u===g.player)assert(g.khDuty.nextBolt>m.beam.fire);
         const v=m.adds[0].u,p=g.player;
-        assert.equal(ntTarget(g,g.party.find(u=>!isTank(g,u)),b),v);
+        const dps=g.party.find(u=>!isTank(g,u));
+        assert.equal(ntTarget(g,dps,b),v);
+        assert.equal(ntDamage(g,p,v,1000),heroic?140:1000);
         for(let i=0;i<8;i++)assert.equal(ntDamage(g,p,b,7777),7777);
         assert.equal(m.debt[p.id],.065);
         step();ntDamage(g,p,b,7777);assert(!m.debt[p.id]);
@@ -77,16 +97,27 @@ function testManor(){
         const u=m.beam.u;
         u.x=good?v.x:2*b.x-v.x;u.y=good?v.y:2*b.y-v.y;
         step(4);assert(m.beam.fixed);
+        if(good&&heroic)n.armor=1000;
         u.x=b.x;u.y=b.y+120;
         step(1.7);assert(!m.beam);assert.equal(v.alive,!good);
-        if(good)assert(b.hp<=b.hpMax*(heroic?.967:.975));
+        assert.equal(n.armor,heroic&&!good?Math.round(b.hpMax*.04):0);
+        assert.equal(!!g.khDuty.wave,heroic&&!good);
+        if(good)assert(b.hp<=b.hpMax-Math.round(b.hpMax*((heroic?.024:.021)+(heroic?.009:.005))*k));
+        else assert.equal(ntDamage(g,p,v,1000),1000);
         interrupt();assert.equal(n.weak>g.t,good);
         if(!good){
           assert(n.miss);kill(g,v,g.player);step();assert(n.weak>g.t);
         }
         b.hp=b.hpMax*.45;step();assert.equal(n.stage,2);
         step(4.1);assert.equal(m.adds.length,2);
-        kill(g,m.adds[0].u,g.player);step();assert.equal(n.zones.length,1);
+        const [gold,plain]=m.adds;
+        assert.equal(ntTarget(g,dps,b),heroic?plain.u:gold.u);
+        assert.equal(ntDamage(g,p,plain.u,1000),1000);
+        assert.equal(ntDamage(g,p,gold.u,1000),heroic?140:1000);
+        kill(g,plain.u,g.player);step();assert.equal(n.zones.length,1);
+        const tagged=m.beam.u;
+        tagged.x=gold.u.x;tagged.y=gold.u.y;
+        step(4);step(1.7);assert.equal(n.armor,0);assert(!m.adds.length);
       }
       ntReset(g);assert(!g.night);
       assert(!g.units.some(u=>u.alive&&u.ntOwner===b.id));

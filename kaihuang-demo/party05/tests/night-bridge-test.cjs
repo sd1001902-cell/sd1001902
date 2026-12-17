@@ -70,6 +70,24 @@ function bridgeTest(){
   assert.equal(wrong.n.miss,1);
   const hit=follow(scene('nt_gargoyle','mage',true,true),'hit');
   assert(hit.j.hit&&hit.n.won===1&&hit.n.weak-hit.g.t<5.1);
+  // 进入碎岩风暴后，余震锁定引线者刚停下来的位置，不会一路追着人走。
+  for(const heroic of [false,true]){
+    const r=follow(scene('nt_gargoyle','mage',heroic,true));
+    const zones=r.g.zones.filter(z=>z.n==='碎岩余震');
+    if(!heroic){assert.equal(zones.length,0);continue}
+    assert(zones.length>0&&zones.length<=2);
+    const z=zones[0];
+    assert(inZone(z,r.p.x,r.p.y,0)&&z.t>1.8&&z.dmg>0);
+    r.p.x+=z.r+10;
+    assert(!inZone(z,r.p.x,r.p.y,0));
+    if(zones.length===2)assert(dist(z,zones[1])>2*z.r);
+  }
+  assert(!wrong.g.zones.some(z=>z.n==='碎岩余震'));
+  const normal=scene('nt_gargoyle','mage',false,false);
+  bridgeFinish(normal.g,normal.b,normal.n,normal.j,false,'撞空');
+  assert.equal(normal.n.shell.hp,Math.round(normal.b.hpMax*.013));
+  assert.equal(normal.n.shell.until,normal.g.t+11);
+  assert.equal(NT_BRIDGE.status(normal.g,normal.b,normal.n),'转火石甲 · '+normal.n.shell.hp);
   const idle=follow(scene('nt_wolf','mage',false,false),'idle');
   assert(idle.j.bites===2&&idle.n.miss===1);
   assert.equal(idle.g.units.filter(u=>u.alive&&u.mob==='nt_whelp').length,1);
@@ -134,12 +152,24 @@ function bridgeTest(){
   }
   {
     const {g,n,b,p}=wrong;
+    assert(!g.khDuty.wave,'补救期间不能预先判负');
     const shell=g.byId[n.shell.id];
     assert.equal(ntTarget(g,p,b),shell);
     p.target=shell.id;
     const hp=b.hp;
     dealDmg(g,p,shell,n.shell.hp+173,{raw:1,nocrit:1,khEcho:1});
     assert(!n.shell&&b.hp===hp-173,'撞空后可击碎石甲，溢出计入本体');
+    ntBridgeBegin(g,b,n);
+    bridgeFinish(g,b,n,n.cast,false,'连续撞空');
+    assert(n.cracks===2&&n.shell.hp>b.hpMax*.035);
+    const before=p.taken;
+    g.t=n.shell.until;
+    bridgeStoneCycle(g,b,n,TICK);
+    assert(!n.shell&&p.taken>before);
+    assert.equal(g.khDuty.wave.reason,'石甲炸裂');
+    ntBridgeBegin(g,b,n);
+    bridgeFinish(g,b,n,n.cast,true,'双翼相撞');
+    assert.equal(n.cracks,0);
   }
   // 抬血止血。过期多引一头，转火可减少嚎叫伤害。
   function pack(late,save){
@@ -167,6 +197,23 @@ function bridgeTest(){
   assert(pack(true,false)>pack(true,true));
   assert(pack(false,false)>pack(false,true));
   assert(idle.n.howl>idle.g.t,'引狼失误后留时间击杀幼狼');
+  // 成功触网只压制狼王，残存幼狼仍会助嚎。首轮处置干净不吃固定伤害。
+  function howl(heroic,count){
+    const {g,n,b,j,p}=scene('nt_wolf','mage',heroic,true);
+    n.maul=n.wave=Infinity;n.howl=g.t+9;
+    bridgeCallPack(g,b,n,count);
+    bridgeFinish(g,b,n,j,true,'穿过三索');
+    if(!heroic){assert.equal(n.howl,0);return 0}
+    assert(n.howl>g.t&&n.snared);
+    const before=p.taken;g.t=n.howl;
+    bridgeWolfCycle(g,b,n);
+    assert(!n.howl&&!n.snared);
+    assert.equal(!!g.khDuty.wave,count>=2);
+    return p.taken-before;
+  }
+  assert.equal(howl(true,0),0);
+  assert.equal(howl(false,1),0);
+  assert(howl(true,2)>howl(true,1)&&howl(true,1)>0);
   return checks;
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};

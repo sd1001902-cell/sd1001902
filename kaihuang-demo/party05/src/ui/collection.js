@@ -81,7 +81,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   }
   function bossDetail(foe) {
     const {boss,n,place,rows,info}=foe, mob=MOB[boss];
-    const guide=KH_DUTIES[boss]?.[({tank:0,heal:1,dps:2})[roleOfChar(ch)]];
+    const guide=khDutyNotes(boss,state.heroic)?.[({tank:0,heal:1,dps:2})[roleOfChar(ch)]];
     const skills=(mob.abil||[]).flatMap(a=>a.n).filter(Boolean).slice(0,5);
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';

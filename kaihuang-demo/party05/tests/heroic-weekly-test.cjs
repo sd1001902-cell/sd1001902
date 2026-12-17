@@ -9,8 +9,9 @@ function trial(){
   // 旧教程标记首次进永夜应弹新版。只替代弹窗绘制，继续执行原来的已读回调。
   let tutorial=0;
   popup=(title,html,actions)=>{
-    check.match(title,/永夜王庭/);
+    check.match(title,/英雄永夜王庭/);
     check.match(html,/借力破石/);
+    check.match(html,/余震/);
     tutorial++;
     actions[0].fn();
   };
@@ -37,9 +38,12 @@ function trial(){
         check.ok(raidTag(id,h).includes((h?'英雄':'普通')+' · '+i+'/8'));
         enterDungeon(id,h);
         check.equal(!!G.heroic,h);
+        if(id!=='night')check.equal(khDutyNotes(boss,h),KH_DUTIES[boss]);
         if(id==='night'){
-          check.equal(tutorial,1);
-          check.equal(localStorage.getItem('kh_party05_tut_night'),'4');
+          check.equal(tutorial,h?1:0);
+          check.equal(khDutyNotes(boss,h),h?NT_HERO_DUTIES[boss]:KH_DUTIES[boss]);
+          check.equal(khDutyNotes(boss,h).length,3);
+          check.equal(localStorage.getItem('kh_party05_tut_night'),h?'5':'4');
           check.equal(PAUSED,false);
         }
         check.equal(G.party.length,10);
@@ -119,7 +123,7 @@ const file=process.argv[2]||'index.html';
 const html=readFileSync(file,'utf8');
 const js=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 版程序');
-const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_night','1']]);
+const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_night','4']]);
 const clock={now:new Date(2027,0,4).getTime()-1};
 const math=Object.create(Math);
 let seed=291;

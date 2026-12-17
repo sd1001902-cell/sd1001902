@@ -291,7 +291,7 @@ const khRaidDiary = (() => {
       (c.first ? '首次击杀　·　第 '+c.n+' 次挑战' : c.record ? '刷新最快击杀纪录' : '击杀用时')+'　'+clock(c.t)+'</div>';
   }
   function detail(id,r,mode,heroic) {
-    const b = title(id), guide = typeof KH_DUTIES!=='undefined' && KH_DUTIES[id];
+    const b = title(id), guide = khDutyNotes(id,heroic);
     const tip = guide ? guide[({tank:0,heal:1,dps:2})[roleOfChar(CH)] ?? 2] : '';
     const top = '<div class="kr-head">'+portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+esc(b)+'</span><small>'+
       (r?.wins?'已击杀 '+esc(r.wins)+' 次':r?'开荒中':'尚未挑战')+'</small></div>'+

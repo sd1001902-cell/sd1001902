@@ -48,7 +48,7 @@
 
 3 级起点技能轮盘顶端或按键盘 `8` 开启爆发。六职业各三系，技能页可查看对应效果。换主修时自动切换，三系共用 60 秒冷却。七个常规技能仍可自由配置，原职业增益会自动续期。十人团本需要手动开启爆发。
 
-永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。原有摇杆控制走位，点敌人切换目标，技能键负责打断、控制和爆发。例如骑士冲锋时绕到金柱后，等冲锋锁定再侧闪，落马后立即转火头颅。远征手记第 4 版按战区说明打法。各职责可在开荒册里查看分工。
+永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。原有摇杆控制走位，点敌人切换目标，技能键负责打断、控制和爆发。例如骑士冲锋时绕到金柱后，等冲锋锁定再侧闪，落马后立即转火头颅。普通远征手记沿用第 4 版。英雄远征手记第 5 版单独提示后半场的变化。各职责可在开荒册里查看分工。
 
 用 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。追加 `--boss=nt_dragon --gear=T3 --class=warrior,priest,rogue --seeds=45119` 可用同一随机种子分别模拟三种职业的黑龙战。每场从满状态单独开战，结果仅供比较装备和打法。
 
@@ -160,6 +160,21 @@ node tests/rotation-sim.cjs index.html --mode=raid --runs=50
 ```
 
 前两组为 180 秒匀速掉血单体木桩，默认六职业增益，也可以用 `--solo` 仅保留自身增益。auto 走正式全自动。manual 由测试脚本主动调用选招并补按爆发，保留手动连携。raid 在英雄梼杌开战后截取 180 秒，由脚本调用队伍走位与选招逻辑。后两种模式只用于离线对比。
+
+## 英雄永夜王庭的执行对照
+
+每个首领满状态单独开战。以下命令固定三组种子，依次比较天倾墟和王庭、主动处理王庭机制和只做通用战斗。用同一脚本替换 HTML 路径可以复测旧版。
+
+```sh
+node tests/heroic-gear-sim.cjs index.html --raid=tianqing --full --gear=T3 --class=mage --details
+node tests/heroic-gear-sim.cjs index.html --night --full --gear=T3,H3 --class=mage --details
+node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage --reaction=0.7 --details
+node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage --basic --details
+```
+
+`--basic` 仅在离线测试中关闭玩家专属的王庭站位、选敌与龙心爆发预留。保留原职业循环、常规转火、躲圈、打断和队友操作，区别于正式游戏里的基础自动。输出中的 `backlashPct` 记录无归属伤害占首领血量的百分比，`downAt` 记录本人首次倒地，`survivors` 记录结算时存活人数。`waves` 列出团伤预警，`enraged` 记录是否进入狂暴。加 `--normal` 检查普通模式。
+
+`--reaction=0.7` 让玩家的王庭专属走位和选敌在新机制开始后等待 0.7 秒。内庭按点名、镜光或血蝠出现计时。通用躲圈、普通选敌、职业打断与队友仍用原逻辑。这项对照只估算开头慢一步的影响，无法模拟真机输入或全部操作延迟。
 
 ## 副本战中放弃
 

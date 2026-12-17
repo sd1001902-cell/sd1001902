@@ -2,12 +2,34 @@
 // node tests/heroic-gear-sim.cjs index.html [--full] [--night] [--normal] [--details]
 // --night --full --normal --class=warrior,priest,rogue,mage --gear=T2,T3 --seeds=45119
 // --boss=nt_dragon --class=mage --spec=0 --gear=H3 --details
+// --night --full --basic 比较只做通用战斗的玩家。--raid=tianqing 单测天倾墟。
 // 每场满状态单独接敌，不写档。默认仍为淬毒刺客。主修序号为 0、1、2。结果不能直接推算玩家胜率。
 const {readFileSync}=require('node:fs');
 const vm=require('node:vm'), assert=require('node:assert/strict');
 const {parseArgs}=require('node:util');
 function simulate(opt){
   const {full,night,normal}=opt;
+  // 只在独立模拟器内改变玩家的输入策略。队友、首领、基础走位和职业打断始终按原逻辑运行。
+  const reaction=Number(opt.reaction??0);
+  assert(Number.isFinite(reaction)&&reaction>=0,'--reaction 仅接受非负秒数');
+  assert(!opt.basic||!reaction,'--basic 不参与机制反应对照');
+  function pending(g){
+    const j=g.night?.cast;
+    if(opt.basic)return true;
+    if(!reaction)return false;
+    const m=g.night?.manor;
+    const burn=m?.burn.find(a=>a.u===g.player);
+    // 两场内庭战独立调度点名和转火，不用王庭其余六战的 cast 时钟。
+    const since=Math.max(j?.t0??-Infinity,(burn?.end??-Infinity)-4.5,
+      (m?.beam?.lock??-Infinity)-4.0,...(m?.adds||[]).map(a=>(a.feed??-Infinity)-4.5));
+    return g.t-since<reaction-1e-6;
+  }
+  if(opt.basic||reaction){
+    assert(night,'--basic、--reaction 需要同时传 --night');
+    const duty=ntDuty,target=ntTarget;
+    ntDuty=(g,u)=>u===g.player&&pending(g)?0:duty(g,u);
+    ntTarget=(g,u,tg)=>u===g.player&&pending(g)?null:target(g,u,tg);
+  }
 
   function outfit(key,cls,ti){
     const ch=newChar('seal','human',cls,'试炼');
@@ -51,26 +73,30 @@ function simulate(opt){
     p.target=b.id;g.input.pull=1;
     const stages=[],bursts=[],casts=new Set(),targets=new Set();
     const elapsed=()=>+(g.t-b.combatT).toFixed(1);
-    let n,downAt=null,skills=0;
+    let n,downAt=null,skills=0,backlash=0;
+    const waves=[];
     while(g.t<540 && g.state==='play' && b.alive){
       if(p.alive && b.combat){
         // botAI 通过 mechDuty 调 ntDuty，空闲时用 ntTarget 选目标，再走位、施法、打断。
         // 不重复调用机制函数，不改首领状态。引狼和对线时避免自动影步跳回首领脚下。
-        if(['wolf','stone'].includes(g.night?.cast?.kind))dutyHold(p);
+        if(!pending(g)&&['wolf','stone'].includes(g.night?.cast?.kind))dutyHold(p);
         botAI(g,p,TICK);
         const target=g.byId[p.target];
         if(target?.alive && target!==b)targets.add(target.mob);
         if(g.night && g.tick%30===0)g.input.press.push(0);
         // 使用实际技能键，黑龙进入分队后预留末段爆发。
         if(g.t-b.combatT>1 && !(p.cds[p.sk[SK_SLOTS]]>0) &&
-           (boss!=='nt_dragon'||n?.stage===1&&b.hp>b.hpMax*.86||n?.stage===4))
+           (opt.basic||boss!=='nt_dragon'||n?.stage===1&&b.hp>b.hpMax*.86||n?.stage===4))
           g.input.press.push(SK_SLOTS);
         g.input.mx=p.mx;g.input.my=p.my;
       }
       const stage=n?.stage;
       tickG(g);
       // 按出手时的阶段记账。首领的反噬也可能计入个人伤害，额外检查真实技能施放。
-      for(const e of g.ev)if(e.u===p.id){
+      for(const e of g.ev){
+        if(e.k==='khShockWarning')waves.push({at:elapsed(),reason:e.reason});
+        if(e.k==='dmg'&&e.s===0&&e.t===b.id)backlash+=e.v;
+        if(e.u!==p.id)continue;
         if(e.k==='khBurst')bursts.push({at:elapsed(),stage});
         if(e.k==='sk'){skills++;if(stage)stages.at(-1).skills++}
       }
@@ -93,14 +119,19 @@ function simulate(opt){
       if(n.stage>=3)assert(n.wing>0,'双翼未断即落地');
       if(n.stage===4)assert.equal(n.lights,4,'四钟未齐即露出龙心');
       if(win)assert.deepEqual(stages.map(s=>s.stage),[1,2,3,4],'未按顺序击败黑龙');
-      assert(bursts.every(s=>s.stage===1||s.stage===4),'未为龙心预留爆发');
+      if(!opt.basic)assert(bursts.every(s=>s.stage===1||s.stage===4),'未为龙心预留爆发');
     }
     return {boss,seed,win,seconds:elapsed(),remaining:+(Math.max(0,b.hp)*100/b.hpMax).toFixed(2),
       expired,reason,firstWarning:n?.failure||'',tries:n?.won||0,miss:n?.miss||0,stages,casts:[...casts],
-      targets:[...targets],downAt,opens:bursts.length,bursts,skills,damage:p.dmg,healing:p.heal};
+      targets:[...targets],downAt,waves,enraged:!!b.enr,opens:bursts.length,bursts,skills,damage:p.dmg,healing:p.heal,
+      backlashPct:+(100*backlash/b.hpMax).toFixed(2),survivors:g.party.filter(u=>u.alive).length};
   }
   const report=[];
   const groups=night?{night:normal?['T2','T3']:['T2','T3','H3']}:{youdu:['T0','T1'],tianqing:['T1','T2'],night:['T2','T3','H3']};
+  if(opt.raid){
+    assert(Object.hasOwn(groups,opt.raid),'未知团本或与 --night 冲突');
+    for(const id of Object.keys(groups))if(id!==opt.raid)delete groups[id];
+  }
   const seeds=opt.seeds?.split(',').map(Number) || (full?[45119,47030,48941]:[45119]);
   assert(seeds.every(s=>Number.isInteger(s)&&s>0&&s<=0xffffffff),'种子必须为正的 32 位整数');
   if(opt.boss)assert(Object.keys(groups).some(dg=>raidBosses(dg).includes(opt.boss)),'未知首领 '+opt.boss);
@@ -116,7 +147,7 @@ function simulate(opt){
         assert(['T0','T1','T2','T3','H3'].includes(key),'未知装备档 '+key);
         const ch=outfit(key,cls,ti),tests=[];
         for(const seed of seeds)for(const b of bosses)tests.push(fight(ch,dg,b,seed));
-        report.push({dg,heroic:!normal,key,il:charStats(ch).gear.il,cls,spec:TREE[cls][ti].n,role:roleOfChar(ch),tests});
+        report.push({dg,heroic:!normal,basic:!!opt.basic,reaction,key,il:charStats(ch).gear.il,cls,spec:TREE[cls][ti].n,role:roleOfChar(ch),tests});
       }
     }
   }
@@ -124,6 +155,7 @@ function simulate(opt){
 }
 const {values:opt,positionals}=parseArgs({allowPositionals:true,options:{
   full:{type:'boolean'},night:{type:'boolean'},normal:{type:'boolean'},details:{type:'boolean'},
+  basic:{type:'boolean'},reaction:{type:'string'},raid:{type:'string'},
   class:{type:'string'},spec:{type:'string'},boss:{type:'string'},gear:{type:'string'},seeds:{type:'string'}
 }});
 const raw=readFileSync(positionals[0]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];

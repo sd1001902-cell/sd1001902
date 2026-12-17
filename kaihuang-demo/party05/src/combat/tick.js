@@ -174,6 +174,7 @@ function tickG(G) {
     const waveKey=z.khWave||z.kh;
     let impact=false;
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
+      if (z.ntShock && u===P && src?.id===G.night?.b) ntFaultWave(G,z.ntShock);
       if (waveKey && !impact && src?.kind==='boss' && !(u.swal>0)) {
         impact=true;
         if (G.khDuty?.review) khReviewFault(G,waveKey);

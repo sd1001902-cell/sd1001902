@@ -30,17 +30,50 @@ function throne(){
       assert(q.alive&&ntRest(g,q)&&ntTarget(g,p,b)===q&&q.bc.intr);
       if(seed===1)assert(tryIntr(g,p,q));
       if(seed===2)addBuff(q,'root',3);
-      if(seed===3)dealDmg(g,p,q,q.hpMax*2,{raw:1,nocrit:1});
+      if(seed===3){
+        if(heroic&&late){p.x=q.x;p.y=q.y}
+        dealDmg(g,p,q,q.hpMax*2,{raw:1,nocrit:1});
+      }
       if(seed===4){
         p.x=q.x;p.y=q.y;
         tick(g,b,n,j.slash+.01);assert(inZone(j.ray,q.x,q.y,q.r));
         p.x=b.x+135;p.y=b.y-125;g.t=j.land+.01;
       }
       tick(g,b,n,g.t+TICK);
-      assert(!n.cast&&!q.alive&&n.won===1&&b.hp<hp*.95&&n.weak>g.t);
+      assert(!n.cast&&!q.alive&&n.won===1&&b.hp<(heroic?hp:hp*.95)&&n.weak>g.t);
       assert(!n.lines.length&&ntDamage(g,p,b,1000,{})===1380);
       rounds++;
     }
+  }
+  for(const heroic of [false,true])for(const via of ['hit','near']){
+    const {g,b,n,p}=battle('nt_king',21,heroic);
+    b.hp=Math.floor(b.hpMax*(via==='hit'?.89:.42));
+    tick(g,b,n,n.next);
+    const j=n.cast,q=g.byId[j.guard],x=q.x,y=q.y,bot=g.party.find(u=>u!==p&&u!==g.tank);
+    if(!heroic){
+      assert(!j.sealed&&!j.seal&&q.prio===3&&ntTarget(g,bot,b)===q);
+      assert.equal(ntDamage(g,bot,q,1000,{}),1000);
+      assert(tryIntr(g,p,q));tick(g,b,n,g.t+TICK);
+      assert.equal(n.weak,g.t+9);
+      assert.equal(n.next,j.t0+(j.late?21:24));
+      assert(!g.zones.some(z=>z.n==='回斩'));
+      continue;
+    }
+    assert(j.sealed&&ntTarget(g,bot,q)===b);
+    assert.equal(ntDamage(g,bot,q,1000,{}),200);
+    if(via==='hit')assert.equal(ntDamage(g,p,q,1000,{}),1000);
+    else{
+      assert.equal(ntDamage(g,p,q,1000,{}),200);
+      assert(j.seal.active&&j.seal.x===q.x&&ntDuty(g,p)>0);
+      p.x=q.x;p.y=q.y;tick(g,b,n,g.t+TICK);
+    }
+    assert(!j.seal.active);
+    assert(!j.sealed&&ntTarget(g,bot,b)===q);
+    assert.equal(ntDamage(g,bot,q,1000,{}),1000);
+    assert(tryIntr(g,p,q));tick(g,b,n,g.t+TICK);
+    const z=g.zones.find(z=>z.n==='回斩');
+    if(j.late)assert(z&&z.t>=1.8&&z.x===x&&z.y===y&&n.goal.includes('横移'));
+    else assert(!z);
   }
   for(const role of ['tank','heal','dps']){
     const {g,b,n,p}=battle('nt_king',47,true);
@@ -49,6 +82,7 @@ function throne(){
     const j=n.cast,hp=b.hp;
     g.t=j.until;ntCrownTick(g,b,n);
     assert(n.miss===1&&!n.cast&&n.zones.length===1);
+    assert.equal(g.khDuty.wave.reason,'献星完成');
     assert(role==='tank'?n.armor>0:role==='heal'?b.hp>hp:p.hp<p.hpMax*.5);
     assert(dist(n.zones[0],b)<250);
     g.khRetreat='manual';retryStage(g);
@@ -102,6 +136,19 @@ function throne(){
         const m=n.cast.light,u=g.byId[m.by];assert.equal(u===p,i%2===1);
         assert(ntDuty(g,u)>0);u.x=m.x;u.y=m.y;u.moving=1;
         g.t+=TICK;ntDragon(g,b,n,TICK);
+        if(!heroic)assert(!n.cast&&m.r===53&&!g.zones.some(z=>z.n==='晨光余焰'));
+        else{
+          assert(n.cast&&m.hold>0&&n.lights===i,'擦过光柱不能激活');
+          u.x=b.x+400;g.t+=TICK;ntDragon(g,b,n,TICK);
+          assert(m.hold<TICK,'离开后进度回退');
+          const until=n.cast.until;
+          while(n.cast&&g.t<until){
+            u.x=m.x;u.y=m.y;g.t+=TICK;ntDragon(g,b,n,TICK);
+          }
+          const fires=g.zones.filter(z=>z.n==='晨光余焰');
+          assert.equal(fires.length,Math.floor((i+1)/2));
+          if(u===p)assert(fires.at(-1).t>=1.8&&fires.at(-1).x===m.x&&n.goal.includes('出红圈'));
+        }
       }
       assert.equal(n.lights,i+1);
     }
@@ -111,6 +158,10 @@ function throne(){
     const before=b.hp;
     for(const time of [1,4,7,10]){g.t=n.final+time;ntDragon(g,b,n,TICK)}
     assert(n.sunHits===4&&b.hp<before);
+    const cracks=g.zones.filter(z=>z.n==='碎心裂隙');
+    assert.equal(cracks.length,heroic?2:0);
+    assert(cracks.every(z=>z.t===2&&z.kind==='line'));
+    assert.equal(n.until,n.final+15,'碎心裂隙不可改动龙心时限');
     g.t=n.until+.01;ntDragon(g,b,n,TICK);
     assert(n.reason.includes('龙心未碎'));rounds++;
   }
@@ -123,17 +174,48 @@ function throne(){
     if(k==='bell')g.byId[j.light.by].x=b.x+400;
     g.t=j.until+.01;ntDragon(g,b,n,TICK);
     assert.equal(n.miss,1);
+    assert.equal(g.khDuty.wave.reason,NT_HERO_FAULT[k][0]);
     if(k==='scale')assert(!n.shards&&n.cast.walls.length===1);
     if(k==='wing')assert(!n.wing&&n.zones.length);
     if(k==='bell'){
       n.count=4;n.lights=3;b.hp=ntFloor(n,b);
       g.player.x=b.x+400;g.t=n.final-7;ntDragon(g,b,n,TICK);
-      const m=n.cast.light;g.player.x=m.x;g.player.y=m.y;g.t+=TICK;ntDragon(g,b,n,TICK);
+      const m=n.cast.light;
+      assert.equal(n.cast.channel,.5);
+      for(let i=0;i<30&&n.cast;i++){
+        g.player.x=m.x;g.player.y=m.y;g.t+=TICK;ntDragon(g,b,n,TICK);
+      }
+      assert(n.lights===4&&!n.cast);
       g.t=n.final;ntDragon(g,b,n,TICK);
       assert(n.stage===4&&!n.perfect);
     }
     g.khRetreat='manual';retryStage(g);
     assert(!g.night&&!g.khDuty&&!g.seal);
+  }
+  // 走位追击仅看本人是否真的中招。检查首轮预警、同拍去重、重犯、重开与普通模式。
+  for(const heroic of [false,true]){
+    const {g,b,p}=battle('nt_dragon',76,heroic);
+    const d=g.khDuty;
+    function fire(u){
+      addZone(g,{kind:'circle',x:u.x,y:u.y,r:6,s:b.id,ntShock:'fire',t:.01,dmg:1});
+    }
+    fire(g.party.find(u=>dist(u,p)>45));tickG(g);
+    assert(!d.wave);
+    fire(p);fire(p);tickG(g);
+    assert.equal(!!d.wave,heroic);
+    if(!heroic)continue;
+    assert.equal(g.ev.filter(e=>e.k==='khShockWarning').length,1);
+    assert.equal(d.wave.at,g.t+2.6);
+    const start=g.t,base=d.wave.pct,hp=p.hp;
+    g.t=d.wave.at-.01;khAftershockTick(g,d);
+    assert.equal(p.hp,hp);
+    for(let i=0;i<3;i++){g.t=d.wave.at;khAftershockTick(g,d)}
+    assert(!d.wave&&p.hp<hp);
+    ntFaultWave(g,'fire');assert(!d.wave,'冷却期间不叠加');
+    g.t=start+12;ntFaultWave(g,'fire');assert(d.wave.pct>base);
+    d.wave=null;g.t+=49;ntFaultWave(g,'fire');assert.equal(d.wave.pct,base);
+    g.khRetreat='manual';retryStage(g);
+    assert(!g.night&&!g.khDuty);
   }
   return rounds;
 }

@@ -55,7 +55,7 @@ function testChapel(){
         const {g,b,p,n,j}=s;
         const initial=b.hp;
         ride(s);
-        assert.equal(initial-b.hp,heroic?Math.round(.045*b.hpMax):0);
+        assert.equal(initial-b.hp,heroic?Math.round(.045*(n.hero==='dps'?.80:1)*b.hpMax):0);
         assert.equal(j.tries,1);
         assert.equal(n.sweep,1+Number(late));
         assert.equal(n.won,1);
@@ -104,9 +104,17 @@ function testChapel(){
     }
     p.x=s.x;p.y=s.y;p.hp=Math.round(p.hpMax*.49);
     const hp=p.hp,initial=b.hp;
-    for(let k=0;k<4&&n.cast;k++){g.t=j.beat;step(g)}
+    for(let k=0;k<4&&n.cast;k++){
+      if(heroic&&late&&k===2){
+        assert(Math.abs(n.hush[0].x-p.x)<5);
+        p.x=n.hush[0].to;
+        assert.equal(Math.round(Math.abs(p.x-s.x)),182);
+        g.byId[n.sisters[1].id].x=p.x;
+      }
+      g.t=j.beat;step(g);
+    }
     assert(hp>p.hp&&p.alive&&!p.ntMuteUntil);
-    assert.equal(initial-b.hp,heroic?Math.round(.0525*b.hpMax):0);
+    assert.equal(initial-b.hp,heroic?Math.round((late?.0425:.0525)*.82*b.hpMax):0);
     assert.equal(n.sisters.length,0);assert.equal(n.hush.length,0);
     assert.equal(n.won,1);assert(n.weak>g.t);
     count++;
@@ -126,6 +134,80 @@ function testChapel(){
     count++;
   }
 
+  for(const heroic of [false,true]){
+    // 同一固定的首轮扫过整圈，英雄的金柱不应自动出现在当前冲锋线上。
+    {
+      const {g,p,b,j}=fight('nt_rider','mage',heroic,false);
+      let aligned=0;
+      j.wave=null;
+      for(let i=0;i<72;i++){
+        p.x=b.x+dcos(i*TAU/72)*250;p.y=b.y+dsin(i*TAU/72)*250;
+        b.bc=null;j.pillar=null;j.tries=0;
+        step(g);
+        assert(j.pillar&&j.at-g.t>=dist(p,j.behind)/Math.max(120,p.spd)+1);
+        step(g);
+        if(j.lined)aligned++;
+      }
+      assert.equal(aligned,heroic?0:71);
+      count++;
+    }
+    {
+      const {g,n,p,j,b}=fight('nt_siren','mage',heroic,true);
+      for(const q of n.sisters)kill(g,g.byId[q.id],p);
+      step(g);
+      const initial=b.hp;
+      kill(g,p,b);
+      for(let k=0;k<4;k++){g.t=j.beat;step(g)}
+      assert.equal(j.cover,0);
+      assert.equal(n.won,heroic?0:1);
+      assert.equal(n.weak>g.t,!heroic);
+      assert.equal(b.hp,initial);
+      count++;
+    }
+    for(const avoid of heroic?[false,true]:[false]){
+      const f=fight('nt_rider','mage',heroic,true);
+      ride(f);
+      const {g,n,p}=f,head=n.head;
+      while(g.t<n.wake&&!n.cast)step(g);
+      if(!heroic){
+        assert(!n.head&&!n.cast&&!n.returnAt);
+        assert.equal(n.sweep,2);
+        count++;
+        continue;
+      }
+      const q=n.cast.wave,hp=p.hp;
+      assert(q.back&&q.ride-g.t>=1.6);
+      assert.equal(ntTarget(g,p,g.boss).id,head);
+      while(n.cast&&g.t<n.wake){
+        if(avoid){
+          p.mx=p.my=0;ntDuty(g,p);
+          p.x+=p.spd*p.mx*TICK;p.y+=p.spd*p.my*TICK;
+        }
+        step(g);
+      }
+      assert.equal(!!q.hit[p.id],!avoid);
+      assert.equal(!!g.khDuty.wave,!avoid);
+      assert.equal(p.hp===hp,avoid);
+      assert.equal(n.head,head);
+      g.t=n.wake;step(g);
+      assert(!n.head&&!n.cast);
+      count++;
+    }
+    {
+      const {g,n,p,j}=fight('nt_siren','mage',heroic,true);
+      const s=g.byId[n.sisters[0].id];
+      for(const q of n.sisters){const u=g.byId[q.id];u.x=s.x;u.y=s.y;kill(g,u,p)}
+      step(g);
+      p.x=s.x;p.y=s.y;
+      for(let k=0;k<4;k++){g.t=j.beat;step(g)}
+      assert.equal(j.cover,heroic?2:4);
+      assert.equal(!!g.khDuty.wave,heroic);
+      assert.equal(n.miss,heroic?1:0);
+      assert(n.hush.length===0&&p.alive);
+      assert(heroic?p.hp<p.hpMax*.6:p.hp>p.hpMax*.8);
+      count++;
+    }
+  }
   // 跑真战斗帧检查普通招式、队友寻路、转火和整轮战斗不会彼此卡住。
   for(const mob of ['nt_siren','nt_rider'])for(const cls of ['priest','mage','warrior','rogue'])for(const late of [false,true]){
     const {g,p,b,n}=fight(mob,cls,false,late);

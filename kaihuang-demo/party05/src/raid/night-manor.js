@@ -6,6 +6,7 @@ const NT_MANOR=(()=>{
     n.manor={count:b.mob==='nt_count',energy:0,moon:0,bleeds:{},burn:[],pools:[],adds:[],
       claw:t+5,boil:t+9,spawn:t+7,cast:t+(b.mob==='nt_count'?17:15),
       debt:{},reflect:{},beam:null,flash:null};
+    if(g.heroic&&n.manor.count){n.manor.inner=b.arena.r*.64;n.manor.feasts=0}
     n.title=b.mob==='nt_count'?'鲜血契约':'银镜照影';
   }
   function feed(b,m,energy,heal){
@@ -20,13 +21,13 @@ const NT_MANOR=(()=>{
       // 读完与职业打断都会移除 bc。只有读条时钟真正走到末尾才结算。
       if(c.t>=c.dur){
         const count=m.adds.filter(a=>a.u.alive).length;
-        if(m.count)feed(b,m,26,.009);
+        if(m.count)feed(b,m,g.heroic?32:26,g.heroic?.024:.009);
         ntResult(g,false,m.count?'虹吸完成 · 血能上升':'回响 · '+count+' 面镜追加震波',m.count?'coffin':'witch');
-        ntPulse(g,b,m.count?.17:.15+.115*count);
+        ntPulse(g,b,g.heroic?(m.count?.21:.18+.135*count):(m.count?.17:.15+.115*count));
       }else{
         if(m.count)feed(b,m,-14);
         ntResult(g,true,m.count?'虹吸逆流 · 血能下降':'回响已断 · 镜甲开裂',m.count?'coffin':'witch');
-        if(m.count)ntBacklash(g,b,g.heroic?.023:.014);
+        if(m.count)ntBacklash(g,b,g.heroic?.017:.014);
         else {n.weak=g.t+5;n.weakK=1.28}
       }
       return;
@@ -60,17 +61,22 @@ const NT_MANOR=(()=>{
     const t=g.t;
     if(t>=m.boil&&!m.moon){
       const ids=pickMarks3(g,b,3,'ntBoilN');
-      m.boil=t+(n.stage===3?17:23);
+      m.boil=t+(n.stage===3?(g.heroic?14:17):23);
       for(const [i,u] of ids.entries()){
         const a=datan2(u.y-b.arena.y,u.x-b.arena.x)+(i-1)*.64;
         m.burn.push({u,end:t+4.5,next:t+.6,x:b.arena.x+dcos(a)*b.arena.r*.78,y:b.arena.y+dsin(a)*b.arena.r*.78});
       }
-      ntSay(g,ids.includes(g.player)?'沸腾点你 · 到外圈排血池':n.hero==='tank'?'远离血池 · 别让伯爵汲血':'鲜血沸腾 · 分散保命',t+4.5);
+      ntSay(g,ids.includes(g.player)?(g.heroic?'沸腾点你 · 越过金线排池':'沸腾点你 · 到外圈排血池'):n.hero==='tank'?'远离血池 · 别让伯爵汲血':'鲜血沸腾 · 分散保命',t+4.5);
     }
     for(let i=m.burn.length-1;i>=0;i--){
       const a=m.burn[i],u=a.u;
       if(t>=a.end||!u.alive){
         m.burn.splice(i,1);
+        // 边界只看落地时的脚下位置。排进内圈当场献血，随后仍可把首领拉开。
+        if(g.heroic&&dist(b.arena,u)<m.inner){
+          feed(b,m,38,.031);
+          ntResult(g,false,'内圈献血 · 下次越过金线排池','coffin');
+        }
         m.pools.push({x:u.x,y:u.y,r:54,end:t+19,next:t+1});
       }else if(t>=a.next){a.next+=1;raidHit(g,b,u,.051)}
     }
@@ -80,7 +86,7 @@ const NT_MANOR=(()=>{
       if(t<p.next)continue;
       p.next+=1;
       if(dist(b,p)<=p.r+b.r*.65){
-        feed(b,m,18,.01);m.pools.splice(i,1);
+        feed(b,m,g.heroic?22:18,g.heroic?.015:.01);m.pools.splice(i,1);
         ntResult(g,false,'伯爵吞掉血池 · 拉开首领','coffin');
       }
       for(const u of g.party)if(u.alive&&dist(p,u)<=p.r)raidHit(g,b,u,.095);
@@ -93,7 +99,7 @@ const NT_MANOR=(()=>{
       for(const [i,v] of prey.slice(0,2).entries()){
         const a=datan2(v.y-b.y,v.x-b.x)+(i?-.32:.32);
         const p=ntNear(b,b.x+dcos(a)*260,b.y+dsin(a)*260);
-        const u=ntSpawn(g,b,'nt_bat',p,{hpK:2.15});u.name='嗜血蝠';u.prio=4;
+        const u=ntSpawn(g,b,'nt_bat',p,{hpK:g.heroic?(n.stage===3?3:2.35):2.15});u.name='嗜血蝠';u.prio=4;
         m.adds.push({u,prey:v,feed:t+4.5,back:false});
       }
       m.spawn=t+(n.stage===3?18:25);
@@ -102,7 +108,7 @@ const NT_MANOR=(()=>{
     for(let i=m.adds.length-1;i>=0;i--){
       const a=m.adds[i],u=a.u;
       if(!u.alive){
-        m.adds.splice(i,1);feed(b,m,-8);ntBacklash(g,b,g.heroic?.0185:.014);
+        m.adds.splice(i,1);feed(b,m,-8);ntBacklash(g,b,g.heroic?.0135:.014);
         if(!b.alive)return;
         if(!m.adds.length&&b.alive)ntResult(g,true,'血蝠已清 · 血能下降','coffin');
         continue;
@@ -113,7 +119,7 @@ const NT_MANOR=(()=>{
       }
       const dest=a.back?b:a.prey;
       if(a.back&&dist(u,b)<b.r+18){
-        ntDismiss(g,u.id);m.adds.splice(i,1);feed(b,m,20,.012);
+        ntDismiss(g,u.id);m.adds.splice(i,1);feed(b,m,g.heroic?25:20,g.heroic?.022:.012);
         ntResult(g,false,'血蝠回巢 · 伯爵汲血','coffin');continue;
       }
       if(u.stun>0||hasBuff(u,'root'))continue;
@@ -131,11 +137,18 @@ const NT_MANOR=(()=>{
       if(t>=m.moon){
         m.moon=0;
         if(m.energy<100)ntResult(g,true,'血能已削弱 · 盛宴中止','coffin');
-        else{m.energy=0;ntPulse(g,b,.39);ntSay(g,'血月盛宴 · 抬起全团',t+2)}
+        else{
+          m.energy=0;
+          ntPulse(g,b,g.heroic?Math.min(.59,.46+.05*m.feasts++):.39);
+          ntSay(g,g.heroic?'盛宴加深 · 抬起全团':'血月盛宴 · 抬起全团',t+2);
+        }
       }
     }else{
-      feed(b,m,dt*[0,1.75,2.1,3.5][n.stage]);
-      if(m.energy>=100){m.moon=t+3.5;ntSay(g,'血月盛宴 · 交团队减伤',m.moon)}
+      feed(b,m,dt*(g.heroic?[0,2.2,2.65,4.35]:[0,1.75,2.1,3.5])[n.stage]);
+      if(m.energy>=100){
+        m.moon=t+3.5;
+        ntSay(g,g.heroic?'盛宴 '+(m.feasts+1)+' · '+(m.read?'打断虹吸':m.adds.length?'速杀血蝠':'交团队减伤'):'血月盛宴 · 交团队减伤',m.moon);
+      }
     }
   }
   function summon(g,b,n,m){
@@ -149,11 +162,19 @@ const NT_MANOR=(()=>{
       u.def={...u.def,art:['dyb','nt_witch',.52],ranged:900,spd:0};
       u.spd=0;u.r=22;u.prio=4;
       u.abil=[{a:{k:'cast',n:'镜刺',cast:2.2,dmg:540,eff:'bolt',cd:4.9},t:2.25}];
-      m.adds.push({u,end:g.t+16});
+      const image={u,end:g.t+(g.heroic&&n.stage===2?13:16)};
+      if(g.heroic&&i===0)image.gold=true;
+      m.adds.push(image);
     }
     m.beam={u:v,lock:g.t+4,fire:g.t+5.6,a,x:b.x,y:b.y,len:700,w:86,kind:'line'};
+    // 引光者锁线后应有完整的侧移窗口。碎镜与落雷顺延到光束落定，不吞掉技能。
+    if(g.heroic){
+      for(const ab of b.abil)if(ab.a.k==='circleT')ab.t=Math.max(ab.t,5.7);
+      if(g.khDuty&&v===g.player)g.khDuty.nextBolt=Math.max(g.khDuty.nextBolt||0,m.beam.fire+.1);
+    }
     m.spawn=g.t+(n.stage===2?21:26);
-    ntSay(g,v===g.player?'贯镜光点你 · 引光穿过化身':'镜甲反伤 · 转火银镜化身',m.beam.lock);
+    if(!g.heroic)ntSay(g,v===g.player?'贯镜光点你 · 引光穿过化身':'镜甲反伤 · 转火银镜化身',m.beam.lock);
+    else ntSay(g,v===g.player?'引光穿过金镜 · 锁定后侧移':n.stage===2?'镜甲反伤 · 先打无甲化身':'镜甲反伤 · 远离光路',m.beam.lock);
   }
   function ray(g,b,n,m){
     const z=m.beam;
@@ -173,6 +194,11 @@ const NT_MANOR=(()=>{
       if(u.alive&&inZone(z,u.x,u.y,u.r)){
         image.pierced=true;
         kill(g,u,z.u);ntResult(g,true,'贯镜光 · 化身破碎','witch');
+      }else if(u.alive&&image.gold){
+        // 引偏后金镜失去护甲，留下的本体护盾可用下一次穿镜消除。
+        image.missed=true;
+        n.armor=Math.round(b.hpMax*.04);
+        ntResult(g,false,'引光偏离 · 速破金镜，打断回响','witch');
       }
     }
     m.beam=null;m.flash=z;
@@ -183,24 +209,26 @@ const NT_MANOR=(()=>{
       n.stage=2;n.title='双镜裂境';
       m.spawn=Math.min(m.spawn,t+4);
     }
-    if(t>=m.spawn&&!m.adds.length&&!m.beam&&!m.read){
+    if(t>=m.spawn&&!m.adds.length&&!m.beam&&!m.read&&
+       (!g.heroic||!g.zones.some(z=>z.s===b.id&&z.kind==='circle'&&z.t>0))){
       summon(g,b,n,m);
       m.cast=t+8;
     }
     ray(g,b,n,m);
     if(m.flash&&t>m.flash.fire+.38)m.flash=null;
     for(let i=m.adds.length-1;i>=0;i--){
-      const {u,end,pierced}=m.adds[i];
+      const {u,end,pierced,missed,gold}=m.adds[i];
       if(!u.alive){
         m.adds.splice(i,1);
         if(n.stage===2)ntHazard(g,b,u,50,'碎镜残片',6);
         if(!m.adds.length){n.weak=t+5;n.weakK=1.28;ntNote(g,true,'镜甲破碎 · 集火女巫')}
-        ntBacklash(g,b,(g.heroic?.031:.021)+(pierced?.005:0));
+        if(pierced&&gold)n.armor=0;
+        if(!missed)ntBacklash(g,b,(g.heroic?.024:.021)+(pierced?(g.heroic?.009:.005):0));
         if(!b.alive)return;
       }else if(t>=end){
         ntDismiss(g,u.id);m.adds.splice(i,1);
         ntResult(g,false,'化身迸裂 · 团队受创','witch');
-        ntPulse(g,b,.115);
+        ntPulse(g,b,g.heroic?.235:.115);
       }
     }
     for(const id in m.debt){
@@ -212,6 +240,7 @@ const NT_MANOR=(()=>{
   // 弹道和持续伤害均合并到同一玩家的返伤上限，避免多段技能瞬间致死。
   function damage(g,b,n,src,tg,d,o){
     const m=n.manor;
+    if(m.beam&&m.adds[0]?.gold&&m.adds[0].u===tg)return d*.14;
     if(!m.count&&tg===b&&src?.team===0&&src.alive&&!o.khEcho&&
        !(m.reflect[src.id]>g.t)&&m.adds.some(a=>a.u.alive)){
       m.debt[src.id]=Math.min(.065,(m.debt[src.id]||0)+d*.35/src.hpMax);
@@ -226,7 +255,8 @@ const NT_MANOR=(()=>{
   function rest(g,b,n,e){return e.ntOwner===b.id&&e.mob==='nt_bat'}
   function target(g,b,n,u){
     if(isTank(g,u))return b;
-    return n.manor.adds.find(a=>a.u.alive)?.u||b;
+    const m=n.manor;
+    return (g.heroic&&m.beam&&m.adds.find(a=>!a.gold&&a.u.alive)?.u)||m.adds.find(a=>a.u.alive)?.u||b;
   }
   function duty(g,b,n,u){
     const m=n.manor;
@@ -240,7 +270,7 @@ const NT_MANOR=(()=>{
       const v=m.adds.find(a=>a.u.alive)?.u;
       if(v){
         u.target=v.id;
-        const pt=ntNear(b,(b.x+v.x)*.5,(b.y+v.y)*.5);
+        const pt=g.heroic?ntNear(b,v.x,v.y):ntNear(b,(b.x+v.x)*.5,(b.y+v.y)*.5);
         dutyHold(u);return moveTo(u,pt.x,pt.y,9)?2:1;
       }
     }
@@ -260,7 +290,8 @@ const NT_MANOR=(()=>{
       return '血能 '+Math.floor(m.energy)+'/100 · '+detail;
     }
     const z=m.beam;
-    if(z&&!z.fixed)return '镜甲反伤 · 化身 '+m.adds.length;
+    if(z&&!z.fixed)return g.heroic?'引光穿金镜 · '+Math.max(0,z.lock-g.t).toFixed(1)+'秒':'镜甲反伤 · 化身 '+m.adds.length;
+    if(g.heroic&&n.armor>0)return '镜盾 '+Math.ceil(n.armor*100/b.hpMax)+'% · 下次穿镜可破';
     return m.adds.length?'反伤 · 化身 '+m.adds.length+' · '+Math.ceil(m.adds[0].end-g.t)+'秒':'镜甲消失 · 集火本体';
   }
   function ground(c,g,n,b,t){
@@ -275,6 +306,7 @@ const NT_MANOR=(()=>{
     }
     c.save();
     c.lineWidth=1.6;
+    if(g.heroic&&m.burn.length)disc(b.arena,m.inner,'#b305180f','#ffd975');
     for(const p of m.pools){
       disc(p,p.r,'#770c2dc9','#ff5c7b');
       disc(p,p.r*(1-(t%1)*.87),'#af062c79','#de7a898a');
@@ -288,7 +320,8 @@ const NT_MANOR=(()=>{
       if(m.count)link(a.u,a.back?b:a.prey,a.back?'#ffb664':'#fb4468',2);
       else{
         link(a.u,b,'#b380ffbf',1.8);
-        disc(a.u,33,'#9f79ff52','#beefff');
+        if(a.gold&&m.beam)disc(a.u,37,'#ffe65447','#ffe976');
+        else disc(a.u,33,'#9f79ff52','#beefff');
       }
     }
     const z=m.beam||m.flash;
@@ -312,8 +345,11 @@ const NT_MANOR=(()=>{
       c.strokeText(txt,x,h);c.fillStyle=col;c.fillText(txt,x,h);
     }
     for(const id in m.bleeds)label(g.byId[id],'撕裂 ×'+m.bleeds[id].level,'#ff978b');
-    for(const a of m.burn)label(a.u,'排池 '+Math.max(0,a.end-g.t).toFixed(1),'#ffb777');
-    for(const a of m.adds)if(a.u.alive)label(a.u,m.count?(a.back?'回巢':'吸血'):'◇ 化身',m.count?'#ffb2a6':'#acebff');
+    for(const a of m.burn){
+      const safe=g.heroic&&dist(a.u,b.arena)>=m.inner;
+      label(a.u,(!g.heroic?'排池 ':safe?'外圈 ':'越线 ')+Math.max(0,a.end-g.t).toFixed(1),safe?'#a3ffbf':'#ffb777');
+    }
+    for(const a of m.adds)if(a.u.alive)label(a.u,m.count?(a.back?'回巢':'吸血'):a.gold&&m.beam?'◆ 金镜':'◇ 化身',m.count?'#ffb2a6':a.gold&&m.beam?'#ffe976':'#acebff');
     if(m.moon)label(b,'血月盛宴','#ff7393');
     if(m.beam&&!m.beam.fixed)label(m.beam.u,'引光','#ffed91');
     c.restore();

@@ -1,5 +1,20 @@
 /* 永夜王庭。地形、召唤物、读条和队员的动作共享战斗时钟。
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
+const NT_HERO_GUIDE='5';
+// 集合石开战、开荒册与收藏页共用同一套英雄职责提示。
+const NT_HERO_DUTIES={
+  nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，半血后躲碎岩余震','锁线侧闪再躲余震，撞偏速拆甲'],
+  nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
+  nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
+  nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
+  nt_rider:['引冲锋撞金柱，半血后躲折返','半血后落马仍有幽骑，躲开再读条','绕到金柱后引撞，边躲折返边打头'],
+  nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
+  nt_king:['引斩破王印，提防影卫回斩','进金圈破印，横移躲开回斩','控制影卫或进圈破印，半血后躲回斩'],
+  nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
+};
+function khDutyNotes(id,heroic){
+  return (heroic&&NT_HERO_DUTIES[id])||KH_DUTIES[id];
+}
 DG_TALK.night=2.25;
 DG_TALD.night=[1.1,1.30];
 // 龙心只有 15 秒。坦克、治疗由玩家负责时，六个输出皆为 AI，补偿少一名手动爆发的差距。
@@ -72,10 +87,22 @@ function ntWipe(g,why) {
   g.night.reason=why; g.night.goal=why;
   for(const p of g.party)if(p.alive)kill(g,p,g.byId[g.night.b]);
 }
+// 英雄团中，玩家担任坦克或治疗时六个输出位全由队友承担，沿用原有反噬补偿。
+// 玩家担任输出时，把更多伤害留给主动输出与破防爆发。猎索每道单列，提示与结算共用数值。
+// 黑龙最后四塔和龙心有单独的职责补偿与限时，调整只到折翼为止。
+const NT_HERO_RECOIL={
+  nt_gargoyle:.68,nt_count:.88,nt_witch:.62,nt_rider:.80,
+  nt_siren:.82,nt_king:.60,nt_dragon:.58
+};
+function ntRecoilK(g,b){
+  const n=g.night;
+  if(!g.heroic||n?.hero!=='dps'||(b.mob==='nt_dragon'&&n.stage>=3))return 1;
+  return NT_HERO_RECOIL[b.mob]??1;
+}
 // 首领因自身招式受到的伤害只扣首领血量，不给任一队员增加仇恨、伤害统计或吸血。
 function ntBacklash(g,b,pct){
   if(b.alive&&g.state==='play'&&pct>0)
-    dealDmg(g,null,b,b.hpMax*pct,{raw:1,khEcho:1,nocrit:1,ntMirror:1});
+    dealDmg(g,null,b,b.hpMax*(pct*ntRecoilK(g,b)),{raw:1,khEcho:1,nocrit:1,ntMirror:1});
 }
 function ntPulse(g,b,pct){
   for(const u of g.party)if(u.alive && g.state==='play')raidHit(g,b,u,pct);
@@ -91,12 +118,31 @@ function ntMinion(g,b,key,p,base,name,extra){
   e.def={...e.def,n:name};e.name=name;
   return e;
 }
+// 沿用天倾墟已有的三段团伤。仅在核心机制真正失败或本人吃到指定追击时触发。
+// 同一次失误只预警一轮，2.6 秒后才开始掉血。可补救的石甲和幼狼等到结算再判定。
+const NT_HERO_FAULT={
+  stone:['石甲炸裂',.42],wolf:['狼群合嚎',.35],
+  coffin:['鲜血失控',.38],witch:['镜阵反噬',.45],
+  horse:['冲锋未挡',.46],note:['合唱失守',.42],
+  king:['献星完成',.42],scale:['颚鳞未破',.37],
+  wing:['断桥坍塌',.36],bell:['晨光漏接',.34],
+  rock:['碎岩余震命中',.39],returnRide:['折返幽骑命中',.44],
+  slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48]
+};
+function ntFaultWave(g,key){
+  if(!g.heroic||!g.night)return;
+  const rule=NT_HERO_FAULT[key];
+  if(!rule)return;
+  const [reason,pct]=rule;
+  khAftershock(g,g.byId[g.night.b],reason,pct,3,[48,pct*1.55,pct*2.15]);
+}
 function ntResult(g,yes,text,key){
   const n=g.night;
   if(yes){n.won++;n.streak=0}
   else{
     n.miss++;n.streak++;
     if(key)khReviewFault(g,key);
+    if(key!=='stone'&&key!=='wolf')ntFaultWave(g,key);
   }
   ntNote(g,yes,text);
 }
