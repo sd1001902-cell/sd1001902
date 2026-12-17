@@ -195,7 +195,7 @@ function skillBarCopy(ch) { return { bar: ch.bar.slice(), lvOff: Object.assign({
 function eachSkillBar(ch, fn) {
   fn(ch);
   if (ch.otherBar) {
-    const other = Object.assign({ cls: ch.cls, lv: ch.lv, tal: ch.tal }, ch.otherBar);
+    const other = Object.assign({ cls: ch.cls, lv: ch.lv, tal: ch.tal, khMain: ch.khMain }, ch.otherBar);
     fn(other); ch.otherBar = skillBarCopy(other);
   }
 }
@@ -205,8 +205,49 @@ function selectSkillBar(ch, idx) {
   if (ch.otherBar) Object.assign(ch, ch.otherBar);
   ch.otherBar = old; ch.barSet = idx; return true;
 }
+// 与流派页共用一份关键技能清单。只有已点出的招牌才计入。
+function khMainSkills(ch, main) {
+  if (!main) return [];
+  const ids = main.d.skills.slice(), cap = TREE[ch.cls][main.ti].t.find(t => t.row === 5);
+  const extra = cap && (cap.learn || cap.on || (cap.id === 'w3b' && 'w_rage'));
+  if (extra && SK[extra] && ch.tal[cap.id] && !ids.includes(extra)) ids.push(extra);
+  return ids;
+}
+// 在副本和日常两套方案中独立计算。只拟定缺招的补位，不重排其他格子。
+function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
+  if (!main || !ch.bar) return [];
+  const {cls} = ch, ids = khMainSkills(ch, main), known = knownSkills(ch);
+  const role = roleOfChar(ch);
+  if (auto && role === 'heal' && cls === 'priest') ids.push('p_purify');
+  const keep = new Set([...ids, ...TAL_CORE[cls], INTR_SK[cls]]);
+  if (role === 'tank') keep.add(TANK_TAUNT[cls]);
+  if (role === 'heal') { keep.add('p_purify'); keep.add('p_prayer'); keep.add('pl_dawn') }
+  const bar = ch.bar.slice(), plan = [], learn = id => TAL_LEARN[cls + ':' + id];
+  for (const id of ids) {
+    if (bar.includes(id) || SK[id].lv > ch.lv || !known.includes(id)) continue;
+    const spare = x => !keep.has(x) && learn(x)?.tree !== main.ti;
+    let slot = bar.indexOf('');
+    // 优先收回被副系顶替的原位，再考虑副系、技能指定的替换位和其他可用格。
+    if (slot < 0) slot = bar.findIndex(x => spare(x) && learn(x)?.rep === id);
+    if (slot < 0) slot = bar.findLastIndex(x => spare(x) && learn(x));
+    if (slot < 0) slot = bar.findIndex(x => spare(x) && x === learn(id)?.rep);
+    if (slot < 0) slot = bar.findLastIndex(spare);
+    if (slot < 0) continue;
+    bar[slot] = id; plan.push({slot,id});
+  }
+  return plan;
+}
+// 首次手调或切换方案都会生成 otherBar。已经分栏时保留两套配置，玩家可以主动补回。
+function khMainBarRefresh(ch) {
+  if (!ch.bar || ch.otherBar) return;
+  tankTaunt(ch); lvLearn(ch);
+  for (const {slot,id} of khMainBarPlan(ch,khSpec(ch),true)) ch.bar[slot] = id;
+}
 function talAdd(ch, id) {
-  if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
+  if (!talCan(ch, id)) return false;
+  const before = khSpec(ch)?.ti, t = TAL[id];
+  ch.tal[id] = (ch.tal[id] || 0) + 1;
+  const main = khSpec(ch), keep = t.learn && khMainSkills(ch, main);
   eachSkillBar(ch, c => {
     if (t.learn && c.bar.indexOf(t.learn) < 0) {
       // 先填空格。输出和治疗仍优先换下挑衅，坦克保留挑衅。
@@ -216,10 +257,11 @@ function talAdd(ch, id) {
       else if (c.bar.length === SK_SLOTS && t.rep === 'p_purify' && i >= 0 && roleOfChar(c) === 'heal') i = -1;
       else if (i >= 0 && tankKeeps(c, t.rep)) i = tankSlot(c);
       else if (i < 0) i = talRepSlot(c, t);
-      if (i >= 0) c.bar[i] = t.learn;
+      if (i >= 0 && !keep.includes(c.bar[i])) c.bar[i] = t.learn;
     }
     lvLearn(c); tankTaunt(c);
   });
+  if (main?.ti !== before || t.learn || t.row === 5) khMainBarRefresh(ch);
   return true;
 }
 /* 职业基础技能 + 等级技能 + 天赋技能（不含固定增益） */
@@ -244,7 +286,15 @@ function talFix(ch) {
   if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = []; ch.tv = TAL_VER; delete ch.tkOff; delete ch.otherBar }
   if (!ch.otherBar || !Array.isArray(ch.otherBar.bar)) delete ch.otherBar;
   ch.barSet = ch.barSet === 1 && ch.otherBar ? 1 : 0;
-  eachSkillBar(ch, repairSkillBar); return ch;
+  eachSkillBar(ch, repairSkillBar);
+  // 仅修正旧版冰系自动生成的原序单栏。曾分栏、换位或其他组合一律不猜。
+  if (!ch.otherBar && ch.cls === 'mage' && khSpec(ch)?.ti === 1) {
+    const [bolt,second,ring,blink,counter,meteor,freeze] = ch.bar;
+    if (bolt === 'm_bolt' && (second === 'm_chain' || second === 'm_pyro') &&
+        (ring === 'm_ring' || ring === 'm_abyss') && blink === 'm_blink' &&
+        counter === 'm_counter' && meteor === 'm_meteor' && freeze === 'm_freeze') ch.bar[1] = 'm_ice';
+  }
+  return ch;
 }
 const respecCost = ch => 10 * ch.lv;
 function talReset(ch) {

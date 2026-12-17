@@ -167,9 +167,12 @@ khRegister('hunter',[
   },
   {
     name:'野性呼唤',id:'h_bite',color:'#8fe581',skills:['h_bite'],
-    steps:['契兽连续攻击同一目标五次，刷新扑咬。呼应也计数。','狂野撕咬。强化扑咬直接伤害提高 50%，流血延长 4 秒。','心灵相通。强化扑咬命中，双方普攻速度提高 15%，持续 5 秒。','兽王的强化扑咬也让附近敌人的流血延长 4 秒。'],
+    steps:['契兽连续攻击同一目标五次，刷新扑咬。呼应也计数。','狂野撕咬。强化扑咬直接伤害提高 50%，流血延长 4 秒。','心灵相通。强化扑咬命中时恢复 30 点专注，双方普攻速度提高 15%，持续 5 秒。','兽王的强化扑咬也让附近敌人的流血延长 4 秒。'],
     hit(g,u,p,src,tg,amount,crit,o){
-      if(src===u && o.khFrom==='h_bite' && o.khBoost && p.rank>=3)p.s.bondUntil=g.t+5;
+      if(src===u && o.khFrom==='h_bite' && o.khBoost && p.rank>=3){
+        p.s.bondUntil=g.t+5;
+        gainRes(u,30);
+      }
     },
     note(g,u,p){if(p.s.bondUntil>g.t)return '心灵相通 '+Math.ceil(p.s.bondUntil-g.t)+'秒';
       if(p.s.bites&&u.target===p.s.prey)return '野性呼唤 '+p.s.bites+'/5'}

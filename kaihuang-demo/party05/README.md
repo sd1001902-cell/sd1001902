@@ -38,6 +38,12 @@
 
 角色页点「套装」→「外观预览」。切换职业、T1 至 T3 和初装、2、4、6 件，点下方技能名演示。可在未获得装备时比较造型，不改当前穿戴和背包。件数与徽纹在 [insignia.js](src/art/fusion/insignia.js)，招式时序在 [skill-pose.js](src/render/skill-pose.js)，动作在 [motion.js](src/art/fusion/motion.js) 和各甲种的绘制文件。
 
+## 主修技能与战斗循环
+
+学习天赋时保留已经上栏的主修关键技能。旧冰法如果使用原始单栏且冰刺被副修替换，读档会补回冰刺。两套自选方案都保留，脱战后可在技能页用「补主修」补回当前方案的缺招。仅补已学技能。
+
+[选招入口](src/combat/party-ai.js)先处理打断和机制，再检查玩家的 PvE 主修。按职业查看[法师](src/combat/rotation-mage.js)、[猎人](src/combat/rotation-hunter.js)、[近战](src/combat/rotation-melee.js)和[圣骑士与牧师](src/combat/rotation-holy.js)。基础自动仍只补基础技，十人团本中仍需玩家操作。驭兽三阶「心灵相通」在强化扑咬命中时恢复 30 专注，不改变被动普攻、流血和普通扑咬。
+
 ## 主修爆发与永夜王庭
 
 3 级起点技能轮盘顶端或按键盘 `8` 开启爆发。六职业各三系，技能页可查看对应效果。换主修时自动切换，三系共用 60 秒冷却。七个常规技能仍可自由配置，原职业增益会自动续期。十人团本需要手动开启爆发。
@@ -131,12 +137,29 @@ node tests/heroic-weekly-test.cjs index.html
 node tests/auto-roll-test.cjs index.html
 node tests/ai-gear-test.cjs index.html
 node tests/ratings-test.cjs index.html
+node tests/core-bar-test.cjs index.html
+node tests/rotation-hunter-test.cjs index.html
+node tests/rotation-holy-test.cjs index.html
+node tests/rotation-mage-test.cjs index.html
+node tests/rotation-melee-test.cjs index.html
 node tests/fire-mage-test.cjs index.html
 node tests/boss-hp-test.cjs index.html
 node tests/battle-test.cjs index.html
 ```
 
 构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
+
+## 同装等循环对照
+
+使用临时 40 级人类、装等 58.7、T3 六件与职业传说武器。沿用游戏的主副修顺序和默认栏，按 22 + 17 点投入。三组模拟的个人伤害均含契兽，提前团灭仍除以完整窗口。每个主修输出一行 JSON，可用 `--details` 逐场复核。对照旧版时只替换入口文件路径。
+
+```sh
+node tests/rotation-sim.cjs index.html --mode=auto --runs=100
+node tests/rotation-sim.cjs index.html --mode=manual --runs=100
+node tests/rotation-sim.cjs index.html --mode=raid --runs=50
+```
+
+前两组为 180 秒匀速掉血单体木桩，默认六职业增益，也可以用 `--solo` 仅保留自身增益。auto 走正式全自动。manual 由测试脚本主动调用选招并补按爆发，保留手动连携。raid 在英雄梼杌开战后截取 180 秒，由脚本调用队伍走位与选招逻辑。后两种模式只用于离线对比。
 
 ## 副本战中放弃
 

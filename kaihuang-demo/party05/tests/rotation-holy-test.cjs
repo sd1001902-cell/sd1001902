@@ -1,0 +1,104 @@
+'use strict';
+// node tests/rotation-holy-test.cjs [index.html]。只在临时场景调用原始 botAct。
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+function run(){
+  function make(cls,ti,hybrid=false) {
+    const ch=Object.assign(newChar('seal','human',cls,'轮转'),{lv:40});
+    for(const branch of [ti,hybrid ? 2 : botSub(cls,ti)])for(const t of TREE[cls][branch].t)
+      for(let n=0;n<t.max;n++)if(!talAdd(ch,t.id))break;
+    check(khMainSet(ch,ti));
+    if(hybrid && !ch.bar.includes('p_drain'))check(barSwap(ch,ch.bar.indexOf('p_bloom'),'p_drain'));
+    const g=baseG('field',123,{}),p=mkHero(g,charStats(ch),0,0,true);
+    const b=mkMob(g,'t_fei',40,45,0),mate=()=>mkHero(g,charStats(ch),0,10,false);
+    g.manual=true;g.calm=0;g.boss=b;g.pull=b.combat=true;
+    b.hp=b.hpMax=1e7;b.target=p.id;p.target=b.id;
+    const act=(still=true)=>botAct(g,p,b,[b],still);
+    const used=id=>g.ev.filter(e=>e.k==='sk' && e.u===p.id && e.id===id).length;
+    return {g,p,b,mate,act,used};
+  }
+  {
+    const {g,p,b,mate,act,used}=make('paladin',0);
+    p.ftarget=mate().id;g.tank=p;
+    check.equal(castSk(g,p,'pl_ground'),'ok');
+    p.gcd=0;
+    for(let i=0;i<5;i++)dealDmg(g,b,p,12,{raw:1});
+    check(khReady(g,'pl_light')?.data.wall);
+    p.hp=p.hpMax;act();check.equal(used('pl_light'),0);
+    p.hp=p.hpMax*.7;p.gcd=0;act(false);
+    check.equal(used('pl_light'),1);check(khPathWallNow(g,p)>0);
+    check(!khReady(g,'pl_light'));
+  }
+  {
+    const {g,p,mate,act,used}=make('paladin',1);
+    const t=mate();p.ftarget=p.id;p.res=55;
+    act();check.equal(p.res,55);check.equal(used('pl_ground'),0);
+    t.hp=t.hpMax*.6;khHolyGrace(g,p,khPath(g,p));act(false);
+    check.equal(used('pl_light'),1);check(t.hp>t.hpMax*.6);check.equal(p.ftarget,p.id);
+  }
+  {
+    const {g,p,b,act,used}=make('paladin',2);
+    addBuff(b,'seal',15,{n:3});khHolyJudge(g,p);
+    act();check.equal(used('pl_ray'),1);check.equal(used('pl_judge'),0);
+    check.equal(hasBuff(b,'seal').n,3);p.gcd=0;act();
+    check.equal(used('pl_judge'),1);check.equal(hasBuff(b,'seal').n,2);
+    check(!khReady(g,'pl_judge'));
+  }
+  {
+    const {g,p,b,act,used}=make('paladin',2);
+    addBuff(b,'seal',15,{n:3});khHolyJudge(g,p);
+    p.res=khSkillCost(g,p,'pl_judge')-1;act();
+    check.equal(used('pl_strike'),0);check.equal(used('pl_ray'),0);
+    p.res++;act();check.equal(used('pl_judge'),1);
+  }
+  {
+    const {g,p,mate,act,used}=make('priest',0);
+    for(let i=0;i<3;i++){const t=mate();t.hp=t.hpMax*.7}
+    khOffer(g,p,{mult:1.25,data:{costK:.7}});
+    act(false);check.equal(used('p_prayer'),1);check(!p.cast);
+  }
+  {
+    const {g,p,mate,act,used}=make('priest',1);
+    const low=mate();low.hp=low.hpMax*.7;
+    khOffer(g,p,{reset:true,mult:1.3});
+    act(false);check.equal(used('p_ward'),1);check(low.shield>0);
+    check(!khReady(g,'p_ward'));
+  }
+  {
+    // 治疗副修咒，手动带上灼魂。队友有伤先治疗，无伤但缺蓝不打灼魂。
+    const {g,p,mate,act,used}=make('priest',0,true);
+    const t=mate();g.auto=true;p.res=200;act();check.equal(p.res,200);
+    p.res=p.resMax;t.hp=t.hpMax*.5;act();
+    check.equal(used('p_drain'),0);check.equal(p.cast?.id,'p_mend');
+    check.equal(p.cast.tid,t.id);
+  }
+  {
+    const {g,p,b,act,used}=make('priest',2);
+    addBuff(b,'sear',8,{by:p.id,dps:100,acc:0});
+    act();check.equal(used('p_drain'),1);
+    const first=hasBuff(b,'drain',p.id);
+    p.gcd=0;act(false);check.equal(used('p_soulburn'),0);
+    khHolyDual(g,b,first,3);check(khReady(g,'p_drain'));
+    rmBuff(b,'drain',p.id);p.cds.p_drain=0;act();
+    check.equal(used('p_drain'),2);check(hasBuff(b,'drain',p.id).khShatter);
+    p.gcd=0;const cd=p.cds.p_drain;act();
+    check.equal(used('p_soulburn'),1);check.equal(p.cds.p_drain,cd-2);
+  }
+  {
+    const {g,p,b,mate,act,used}=make('priest',2),npc=mate();
+    for(const kind of ['arena','bg']){
+      g.kind=kind;check.equal(khHolyAI(g,p,b,[b],true),false);
+    }
+    g.kind='dungeon';check.equal(khHolyAI(g,npc,b,[b],true),false);
+    g.auto=true;p.sk[p.sk.indexOf('p_drain')]='p_ward';
+    addBuff(b,'sear',8,{by:p.id,dps:100,acc:0});p.res=100;
+    act(false);check(!p.cast);check.equal(used('p_drain'),0);
+    act();check.equal(p.cast?.id,'p_smite');check(!khPath(g,p));
+  }
+}
+const file=process.argv[2]||'index.html';
+const js=fs.readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+assert(js);
+vm.runInNewContext(js.replace('/* party05-end */',()=> '('+run.toString()+')()'),{
+  check:assert,window:{addEventListener(){}},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},setInterval(){}
+},{timeout:30000});
+console.log('通过 · 圣骑士和牧师六主修循环、预留法力、走位、技能栏及对战隔离');

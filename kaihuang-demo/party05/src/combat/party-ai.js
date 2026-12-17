@@ -46,18 +46,31 @@ function botPos(G, u, tg, A) {
   if (ai.goal) { moveTo(u, ai.goal.x, ai.goal.y, 8); return false }
   return true;
 }
-function botAct(G, u, tg, foes, still) {
+function botAct(G, u, tg, foes, still, holdPosition=false) {
   if (u.skill !== undefined && skillHold(G, u)) return;      /* 子：发呆的时候不出手（21_skill.js） */
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
-  if(G.auto && u===G.player && u.cls==='mage' && khReady(G,'m_pyro') && castSk(G,u,'m_pyro')==='ok')return;
+  // 正式游戏只有野外/五人本全自动会替玩家选招。手动团本的离线验收也可显式调用 botAI。
+  const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
+  if(playerPve && u.flags.khBranch){
+    if(u.queue || !u.alive || u.stun>0 || u.dash || u.swal>0 || u.kb)return;
+    const target=G.byId[u.target];
+    if(t2ok(u,target) && !target.fly && !(target.down>0) && !target.m7down && !target.def?.sunk){
+      switch(u.cls){
+        case 'mage': if(khMageAI(G,u,target,foes,still))return;break;
+        case 'hunter': if(khHunterAI(G,u,target,foes,still))return;break;
+        case 'warrior': case 'rogue': if(khMeleeAI(G,u,target,foes,still,holdPosition))return;break;
+        case 'priest': case 'paladin': if(khHolyAI(G,u,target,foes,still))return;break;
+      }
+    }else if(roleOf(u)==='dps')return;
+  }
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
     const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
     const want = { w_reflect: () => u === G.tank && u.hp < u.hpMax * .7, w_cleave: () => !u.flags.sunder || (sd && sd.n >= 2) || tg.hp < tg.hpMax * .3, w_rage: () => tg.kind === 'boss' || foes.length > 1, pl_shield: () => u.hp < u.hpMax * .3,
       pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
-      p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow, m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
+      p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow && (!playerPve || roleOf(u)!=='heal' || G.party.length===1 || (u.res>u.resMax*.6 && !hurt(.82))), m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
     for (const id of u.sk) if (id && SK[id].tal && want[id] && want[id]() && castSk(G, u, id) === 'ok') { if (SK[id].gcd || SK[id].cast) return; break }
     if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
     if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒必暴击
@@ -139,14 +152,14 @@ function botAI(G, u, dt) {
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
     return;
   }
-  if (G.kind === 'dungeon') { const md = mechDuty(G, u); if (md) { ai.goal = null; ai.dz = 0; if (md === 1 && u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, md === 2); return } }
+  if (G.kind === 'dungeon') { const md = mechDuty(G, u); if (md) { ai.goal = null; ai.dz = 0; if (md === 1 && u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, md === 2, true); return } }
   let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
   if (dz && !(u === G.tank && dz.kind === 'cone')) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
     if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react += skillReact(G, u) }      /* 子：反应慢的多站一会儿才走（21_skill.js） */
     if (G.khDuty?.plan && (dz.khWave || dz.kh)===G.khDuty.plan.key && khReviewKnows(G,u)) ai.react=Math.min(ai.react,.23);
     ai.react -= dt;
-    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false); return }
+    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
   } else ai.dz = 0;
   // 目标：会加血的怪 > 会读条的怪和召出来的小怪 > 别的 > 首领
   let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
@@ -161,7 +174,7 @@ function botAI(G, u, dt) {
   if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;
-  if ((u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false); return } }
+  if ((u === G.player || u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
   let still = botPos(G, u, tg, A);
   if (u.skill !== undefined) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
@@ -174,7 +187,7 @@ function soloAI(G, u, dt) {
   const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
   if (u.hp < u.hpMax * .35 && foes.length) G.input.pot = 1;
   let dz = null; for (const z of G.zones) if (z.team === 0 && inZone(z, u.x, u.y, 16)) { dz = z; break }
-  if (dz) { escapeZone(G, u, dz); if (u.cast) cancelCast(G, u); if (foes.length) botAct(G, u, foes[0], foes, false); return }
+  if (dz) { escapeZone(G, u, dz); if (u.cast) cancelCast(G, u); if (foes.length) botAct(G, u, foes[0], foes, false, true); return }
   let tg = null; const pk = u.pick ? G.byId[u.pick] : null; if (pk && pk.alive && pk.team === 1 && !pk.reset) tg = pk; else u.pick = 0;
   if (!tg && foes.length) { const cur = G.byId[u.target]; if (cur && cur.alive && cur.combat) tg = cur; else { let bd = 1e9; for (const e of foes) { const d = dist(u, e); if (d < bd) { bd = d; tg = e } } } }
   if (!tg) {

@@ -27,6 +27,13 @@ function skpPreset(idx) {
   if (SKD || !canSetSkills() || !selectSkillBar(CH, idx)) return false;
   SKP.last = -1; skpCommit(); return true;
 }
+function skpFillMain() {
+  if (SKD || !canSetSkills()) return false;
+  const plan = khMainBarPlan(CH);
+  if (!plan.length) return false;
+  for (const {slot,id} of plan) barSwap(CH,slot,id);
+  SKP.last = plan[0].slot; skpCommit(); return true;
+}
 /* 小轮盘：右边「轮盘上」的技能角上标着它在哪一格 */
 function skpMini(i) {
   const { cells } = skpWheel(), k = .087, ox = 19, oy = 14;
@@ -107,6 +114,7 @@ function skPageBind(B) {
   if (MENU_TAB !== 'skill') return;
   const fresh = () => !SKP.t || performance.now() - SKP.t > 200, editable = canSetSkills();
   for (const b of B.querySelectorAll('[data-preset]')) b.onclick = () => { if (fresh()) skpPreset(+b.dataset.preset) };
+  for (const b of B.querySelectorAll('[data-fillmain]')) b.onclick = () => { if (fresh()) skpFillMain() };
   for (const b of B.querySelectorAll('.whc[data-slot]')) b.onclick = () => { if (!fresh()) return; const i = +b.dataset.slot, S = SKP.sel;
     if (editable && S && S.k === 'list' && SK[S.id] && knownSkills(CH).indexOf(S.id) >= 0 && SK[S.id].lv <= CH.lv && !SK[S.id].buff) { skpPut(i, S.id); return }
     sfx('click'); SKP.last = -1; SKP.sel = S && S.k === 'slot' && S.i === i ? null : { k: 'slot', i }; buildMenu() };
@@ -244,11 +252,7 @@ function khPathTalentNote(t,main) {
 /* 关键招式只由注册表指定。已学未带和等级未到必须分别提示。 */
 function khPathNeed(main) {
   const d=main ? main.d : khProcInfo(CH.cls);
-  const ids=main ? d.skills.slice() : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
-  // 满 20 点只是到达招牌门槛。已点的主动招牌如果被方案换下，也要能跳回轮盘。
-  const cap=main && TREE[CH.cls][main.ti].t.find(t=>t.row===5);
-  const extra=cap && (cap.learn || cap.on || (cap.id==='w3b' && 'w_rage'));
-  if (extra && SK[extra] && CH.tal[cap.id] && !ids.includes(extra)) ids.push(extra);
+  const ids=main ? khMainSkills(CH,main) : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
   const known=knownSkills(CH);
   const list=ids.map(id=>{
     const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
@@ -296,10 +300,13 @@ function khPathSheet(ti,main,editable) {
 }
 function khPathStrip(need) {
   const {main,d,list}=need;
+  const plan=main && canSetSkills() ? khMainBarPlan(CH,main) : [];
+  const fill=plan.length ? '<button data-fillmain class="khPathLink miss" aria-label="仅补齐当前方案的主修技能"><span>补主修 · '+
+    plan.map(k=>SK[k.id].n).join('、')+'</span></button>' : '';
   const id=khBurstId(CH), sk=SK[id];
   const burst='<button class="khBurstLink" data-buff="1" aria-pressed="'+(SKP.sel?.k==='buff')+'">'+
     cvs('data-sk="'+id+'"',20)+'爆发 · '+sk.n+'</button>';
-  return '<div class="khPathStrip">'+burst+'<button data-khfocus="1" style="color:'+d.color+'">'+khPathName(main)+' 〉</button>'+
+  return '<div class="khPathStrip">'+fill+burst+'<button data-khfocus="1" style="color:'+d.color+'">'+khPathName(main)+' 〉</button>'+
     (need.note?'<button class="khPathWarn" data-khfocus="1">天赋冲突 〉</button>':'')+list.map(k=>khPathLink(k,true)).join('')+'</div>';
 }
 function khPathSkillDesc(id) {
@@ -405,6 +412,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPathStrip{padding-bottom:3px;border-bottom:1px solid #403628}
 .khPathStrip [data-khfocus]{min-height:30px;text-align:left;font:700 13px var(--serif);padding-left:3px}
 .khPathStrip .khPathLink{font-size:11.5px;min-height:30px;padding:1px 6px}
+.khPathStrip [data-fillmain]{min-height:34px;font-size:13px;touch-action:manipulation}
 .khSkillRead{font-weight:600;padding:3px 0}
 .skt.khCore:before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;background:#f4cf7d;transform:rotate(45deg);box-shadow:0 0 4px #ce9953;pointer-events:none}
 .skr{touch-action:pan-y}

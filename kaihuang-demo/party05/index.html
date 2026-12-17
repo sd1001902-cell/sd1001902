@@ -3517,6 +3517,266 @@ function mobAI(G, e, dt) {
     else e.swing = { t: D.boss ? .42 : .22, tid: tg.id };
   }
 }
+// 主修法师按当前栏和真实就绪状态选招。只决定下一次出手，不生成触发、不改读条和打断分工。
+function khMageAI(g,u,t,foes,still) {
+  const f=u.flags, branch=f.khBranch;
+  if(u.cast || u.gcd>0 || dist(u,t)-t.r>(f.t_firering ? T2_FIRE_RING.range : SK.m_bolt.range))return true;
+  const go=id=>castSk(g,u,id)==='ok';
+  const pack=foes.length>1, big=t.kind==='boss'||t.elite||pack;
+  const chill=hasBuff(t,'chill');
+  const pyro=khReady(g,'m_pyro');
+  if(pyro){
+    // 暂时不够蓝时，普通技能不能抢走下一发焰心。已无法在时限内回够则继续输出。
+    const need=khSkillCost(g,u,'m_pyro')-u.res;
+    const regen=u.resRegen*(g.pb.r_oil>0?1.1:1);
+    if(need<=0 && go('m_pyro'))return true;
+    if(need>0 && need<=regen*(pyro.until-g.t-TICK))return true;
+  }
+  if(branch===2 && khReady(g,'m_ice') && go('m_ice'))return true;
+  if(branch===3){
+    if(big && t.combat)go('m_storm');
+    if((khReady(g,'m_chain') || !still || pack) && go('m_chain'))return true;
+    // 单体站定后再穿插已装备的副系炎爆，留出下一次连环电的法力。
+    if(still && u.sk.includes('m_pyro') && u.res>=khSkillCost(g,u,'m_pyro')+khSkillCost(g,u,'m_chain') && go('m_pyro'))return true;
+  }
+  if(branch===1){
+    if(big && t.combat && go('m_phoenix'))return true;
+    if(f.t_firering && go('m_ring'))return true;
+  }else if(branch===2){
+    if(big && go('m_abyss'))return true;
+    if(!chill && go('m_ice'))return true;
+  }
+  // 多目标才用副修连环电。没有强化的全自动雷法，满充时也可接连环电放电。
+  if((pack || (branch===3 && u.stk?.id==='charge' && u.stk.n>=t2charge(u))) && go('m_chain'))return true;
+  if(pack && dist(u,t)-t.r<=135 && go('m_freeze'))return true;
+  if(!f.t_firering && !chill && dist(u,t)-t.r<=120 && t.kind!=='boss' && go('m_ring'))return true;
+  if(still || (chill && khBurstKey(g,u)==='m_winter')){
+    if(pack && u.res>u.resMax*.5 && go('m_meteor'))return true;
+    if(go('m_bolt'))return true;
+    // 缺蓝时不让低费用冰刺每次抢在主力读条前面。
+    if(u.sk.includes('m_bolt') && u.res<khSkillCost(g,u,'m_bolt'))return true;
+  }
+  if(go('m_ice'))return true;
+  // 自选栏可能不带炎弹。兜底交回原有流程，仍由 castSk 检查技能栏与移动。
+  return u.sk.includes('m_bolt');
+}
+// 玩家在 PvE 交由 AI 出手时的猎人循环。走位、转火、打断仍由调用方决定。
+function khHunterAI(g,u,tg,foes,still) {
+  if (u!==g.player || u.cls!=='hunter' || (g.kind!=='field' && g.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(g.mode)) return false;
+  if (!t2ok(u,tg) || u.target!==tg.id || tg.fly || tg.down>0 || tg.m7down || tg.def?.sunk) return true;
+  const has=id=>u.sk.includes(id), ready=id=>has(id) && !(u.cds[id]>0);
+  const go=id=>ready(id) && castSk(g,u,id)==='ok';
+  const f=u.flags;
+  // 扑咬不占公共冷却，但不能抢走尚在读条的瞄射或穿云箭的专注。
+  if (u.pet && ready('h_bite') && u.res-(u.cast?.cost||0)>=khSkillCost(g,u,'h_bite')) go('h_bite');
+  if (!tg.alive || u.cast || u.gcd>0) return true;
+  const stationary=still && !u.mx && !u.my;
+  const aim=stationary || u.t2s?.rollshot || ((u.mx||u.my) && khBurstKey(g,u)==='h_gale');
+  const poison=f.t_toxicburst && hasBuff(tg,'poison',u.id);
+  // 两种强化都能移动施放。爆裂陷阱在飞蝗结束前打出才能获得单体返还。
+  if (khReady(g,'h_bomb') && go('h_bomb')) return true;
+  if (khReady(g,'h_pierce') && go('h_pierce')) return true;
+  if (go('h_locust')) return true;
+  const group=foes.length>1 && foes.some(e=>e!==tg && e.alive && e.combat && dist(tg,e)-e.r<=110);
+  if ((group || (u.res>=80 && tg.kind==='boss')) && go('h_rain')) return true;
+  const detonate=poison && poison.t>2 && ready('h_bomb') && dist(u,tg)-tg.r<=SK.h_bomb.range;
+  if (detonate && go('h_bomb')) return true;
+  if (stationary && (g.auto || !f.t_hundred) && u.res>=60 && go('h_pierce')) return true;
+  // 速射蓄势后接瞄射，移动时用速射触发狩猎本能。
+  if (u.steady && aim && go('h_aim')) return true;
+  if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick')) && go('h_quick')) return true;
+  if ((poison || !f.t_toxicburst || !has('h_quick')) && go('h_bomb')) return true;
+  if (stationary && (!f.t_chainstring || group) && go('h_pierce')) return true;
+  // 驭兽需要频繁扑咬，毒爆已就绪时先攒到能引爆，避免连续瞄射耗尽专注。
+  if (f.t_echo && detonate && u.res<khSkillCost(g,u,'h_bomb')) return true;
+  if (aim && go('h_aim')) return true;
+  if (!go('h_quick') && !go('h_rain') && stationary) go('h_pierce');
+  return true;
+}
+/* 接在打断之后。只替代玩家的 PvE 出手顺序，目标、走位和是否开启自动由上层决定。
+   机制站位和避险期间 holdPosition 为真，即使影返能越过影步冷却也不能移位。 */
+function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
+  if (u!==G.player || (u.cls!=='warrior' && u.cls!=='rogue') ||
+      (G.kind!=='field' && G.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(G.mode)) return false;
+  if (!u.alive || u.cast || u.dash || u.stun>0 || u.kb || u.swal>0) return true;
+  if (!khFrontEnemy(u,tg) || tg.def?.sunk || u.target!==tg.id) {
+    // 野外主动寻怪、开怪沿用原来的接敌逻辑。
+    return !(G.kind==='field' && !tg?.combat);
+  }
+  const gap=dist(u,tg)-tg.r, close=gap<=u.r+MELEE_R, big=tg.kind==='boss'||foes.length>1;
+  const has=id=>u.sk.includes(id);
+  const go=id=>has(id) && castSk(G,u,id)==='ok';
+  const shift=!holdPosition && !hasBuff(u,'root');
+  const anchor=G.kind==='field' && G.autoOpt;
+  const safe=(x,y)=>(!anchor || len2(x-anchor.ax,y-anchor.ay)<=anchor.r) &&
+    !G.zones.some(z=>z.team===u.team && inZone(z,x,y,u.r));
+  if (u.cls==='warrior') {
+    const tank=u===G.tank || roleOf(u)==='tank';
+    if (tg.bc?.hard || u.hp<u.hpMax*.45) go('w_wall');
+    if (tank) {
+      // 在移动中也要能救队友。保留换坦、待命坦和失控怪的原有仇恨规则。
+      if (u===G.tank && u.hp<u.hpMax*.7) go('w_reflect');
+      if (big && (u===G.tank || G.party.length===1) &&
+          (u.hp<u.hpMax*.6 || G.party.filter(a=>a.alive && a.hp<a.hpMax*.6).length>=2)) go('w_mount');
+      if ((u===G.tank || G.party.length===1) && !(u.cds.w_taunt>0) && has('w_taunt')) {
+        const loose=foes.find(e=>e.target!==u.id && !(e===G.boss && khAwaitTank(G)) &&
+          !hasBuff(e,'taunt') && G.t-e.combatT>.8 && !G.tanks?.includes(G.byId[e.target]));
+        if (loose) { u.target=loose.id; go('w_taunt'); u.target=tg.id }
+      }
+    }
+    if (!tg.alive || u.gcd>0) return true;
+    if (gap<=135 && khReady(G,'w_quake') && go('w_quake')) return true;
+    if (!close) {
+      if (gap>u.r+60 && shift && !G.zones.length && safe(tg.x,tg.y)) go('w_charge');
+      return true;
+    }
+    if (big) go('w_rage');
+    // 满破甲即使已被重斩引爆，也保留这次强化。不要让普通耗怒技抢走血刃。
+    if (khReady(G,'w_cleave') && go('w_cleave')) return true;
+    if (khReady(G,'w_bloodblade')) {
+      if (!go('w_bloodblade')) go('w_slash');
+      return true;
+    }
+    if (shift && big && !(u.cds.w_army>0) && has('w_army')) {
+      const a=datan2(u.y-tg.y,u.x-tg.x), r=tg.r+u.r+8;
+      if (safe(tg.x+dcos(a)*r,tg.y+dsin(a)*r) && go('w_army')) return true;
+    }
+    if (has('w_quake') && ((u.flags.t_tripquake && !u.t2s?.quake) ||
+        foes.some(e=>e!==tg && dist(u,e)-e.r<=135)) && go('w_quake')) return true;
+    if ((!u.flags.fury || u.stk?.n>=3) && go('w_bloodblade')) return true;
+    const n=hasBuff(tg,'sunder',u.id)?.n||0;
+    if ((!u.flags.sunder || n>=Math.min(3,t2cap(u)) || tg.hp<tg.hpMax*.3 || hasBuff(u,'t_army')) && go('w_cleave')) return true;
+    if (go('w_slash')) return true;
+    const reserve=has('w_bloodblade') && !(u.cds.w_bloodblade>1.5) ? khSkillCost(G,u,'w_bloodblade') : 0;
+    if (u.res>=khSkillCost(G,u,'w_rend')+reserve && go('w_rend')) return true;
+    if (u.res>=78) go('w_quake');
+    return true;
+  }
+
+  if (u.hp<u.hpMax*.85 && tg.target===u.id) go('r_evade');
+  const d=tg.r+u.r+6, backSafe=shift && safe(tg.x-dcos(tg.face)*d,tg.y-dsin(tg.face)*d);
+  const ret=khReady(G,'r_step');
+  if (ret) {
+    const z=khShade(G);
+    if (shift && z && dist(z,tg)-tg.r<=u.r+MELEE_R && behind(z,tg) && safe(z.x,z.y) &&
+        (u.res<=u.resMax-30 || z.until-G.t<2 || hasBuff(u,'flurry') || u.flags.t_shadowloop)) go('r_step');
+  } else if (backSafe && gap<300 && (u.flags.shcrit || u.flags.t_poisonstep || !behind(u,tg))) go('r_step');
+  if (!tg.alive) return true;
+  if (dist(u,tg)-tg.r>u.r+MELEE_R) {
+    if (u.gcd<=0 && tg.hp>900*tg.pow) go('r_cloud');
+    return true;
+  }
+  if (backSafe && (u.res<45 || (u.flags.t_windshadow && big))) go('r_flurry');
+  if (u.gcd>0) return true;
+  // 风影会让普通近战也强制绕背。机制站位时不要被它拖出安全点。
+  if (!backSafe && u.flags.t_windshadow && hasBuff(u,'flurry') && !behind(u,tg)) return true;
+  const cp=u.cp||0, proc=khReady(G,'r_poison'), fin=khReady(G,'r_exec');
+  if (proc && go('r_poison')) return true;
+  if (tg.hp>900*tg.pow && go('r_cloud')) return true;
+  // 满层时蚀心每次都额外结算 1.9 秒毒伤，至少有一星就可收割。
+  // 保留五星绝影与影遁连杀，普通循环四星收尾。缺能量时等回复，避免基础技抢掉能量。
+  const poison=hasBuff(tg,'poison',u.id);
+  const fullPoison=poison && (poison.n||1)>=t2pcap(u);
+  const finish=u.flags.t_envenom && fullPoison ? 1 : u.flags.t_chainkill && (u.flags.khBranch===3 || khProcActor(G,u)) ? 5 : 4;
+  if (has('r_exec') && (cp>=finish || (cp>=4 && (fin?.until-G.t<1 || tg.hp<330*u.pow)))) {
+    go('r_exec');
+    return true;
+  }
+  if (backSafe && big && cp<=3 && !fin && has('r_phantom') && !(u.cds.r_phantom>0) &&
+      !G.units.some(e=>e!==tg && t2ok(u,e) && dist(u,e)-e.r<=300 &&
+        (!e.combat || !safe(e.x,e.y))) && go('r_phantom')) return true;
+  if (tg.hp>500*tg.pow && (!fullPoison || poison.t<2) && go('r_poison')) return true;
+  if (khProcActor(G,u) && behind(u,tg) && u.flags.khBranch===1 && !fin && hasBuff(u,'shcrit') && go('r_cut')) return true;
+  if (cp<=3 && go('r_stab')) return true;
+  go('r_cut');
+  return true;
+}
+/* 打断与机制指令已在 botAct 判断。只调整 PvE 玩家走 AI 时的优先级，保留队友原来的职责。 */
+function khHolyAI(G,u,tg,foes,still){
+  if(u!==G.player || !u.flags.khBranch || (u.cls!=='paladin' && u.cls!=='priest') ||
+     (G.kind!=='field' && G.kind!=='dungeon') || /^(arena|bg|pvp)$/i.test(G.mode))return false;
+  const role=roleOf(u), solo=G.party.length===1, f=u.flags;
+  const has=id=>u.sk.includes(id), ready=id=>has(id)&&!(u.cds[id]>0);
+  const use=(id,t)=>{
+    if(!ready(id))return false;
+    const was=u.ftarget;
+    if(t)u.ftarget=t.id;
+    const result=castSk(G,u,id);
+    u.ftarget=was;
+    return result==='ok';
+  };
+  if(u.cls==='paladin'){
+    if(u.hp<u.hpMax*.3)use('pl_shield');
+    if(u.hp<u.hpMax*.5 && u.shield<=0)use('pl_ward',u);
+    if(u.gcd>0 || u.cast)return false;
+    // 壁垒只按有效治疗量给盾，满血时保留机会。喝令仍由坦克逻辑分配。
+    if(role==='tank')return u.hp<u.hpMax*.98 && !!khReady(G,'pl_light') && use('pl_light',u);
+    if(role==='heal'){
+      const low=khHolyLow(G,u);
+      if(!low)return false;
+      const hp=low.hp/low.hpMax;
+      let wounded=0;
+      for(const t of G.party)if(t.alive && t.hp<t.hpMax*.8 && dist(u,t)<=HEAL_RANGE)wounded++;
+      if(hp<.4 || (hp<.6 && wounded>=2))use('pl_corona');
+      if(wounded>=2 && (khReady(G,'pl_dawn') || hp<.7) && use('pl_dawn'))return true;
+      const instant=khReady(G,'pl_light') || hasBuff(u,'t_corona') || khBurstKey(G,u)==='pl_beacon'
+        || (f.t_overflow && u.stk?.id==='glow' && u.stk.n>=5);
+      if(!solo && hp<.95 && instant && use('pl_light',low))return true;
+      if(hp<.55 && still && use('pl_light',low))return true;
+      if(f.t_holyspring && hp<.8 && use('pl_ground',low))return true;
+      if(!solo && hp<.8 && still && use('pl_light',low))return true;
+      // 留蓝给下一轮救急。圣泉没有伤害，不能交给旧的近战填充逻辑空放。
+      if(!solo && (hp<.8 || u.res<u.resMax*.6))return true;
+    }else if(solo && still && u.hp<u.hpMax*.45 && use('pl_light',u))return true;
+    // 陨光不消耗圣印，三印时先打陨光，再吃强化审判。
+    const full=!f.seal || !has('pl_strike') || hasBuff(tg,'seal')?.n>=3;
+    const judge=ready('pl_judge') ? khSkillCost(G,u,'pl_judge') : 0;
+    if(full && u.res>=judge+khSkillCost(G,u,'pl_ray') && use('pl_ray'))return true;
+    if((full || khReady(G,'pl_judge')) && judge){
+      if(use('pl_judge') || u.res<judge)return true;
+    }
+    if(!f.t_holyspring && u.res>=judge+khSkillCost(G,u,'pl_ground') &&
+        foes.some(t=>dist(u,t)-t.r<=(f.bigground?137:105)) && use('pl_ground'))return true;
+    use('pl_strike');
+    return true;
+  }
+
+  if(u.cast || u.gcd>0)return false;
+  if(role==='heal'){
+    // 让常规驱散、单体治疗、坦克维持照常执行。强化群愈留给实际伤员。
+    if(solo || !G.khProc)return false;
+    const low=khHolyLow(G,u);
+    if(!low || low.hp>=low.hpMax*.95)return false;
+    if(khReady(G,'p_ward') && !low.shield && use('p_ward',low))return true;
+    if(khReady(G,'p_prayer') && !f.t_hexflame){
+      let wounded=0;
+      for(const t of G.party)if(t.alive && t.hp<t.hpMax*.95 && dist(u,t)<=HEAL_RANGE)wounded++;
+      if(wounded>=3 && use('p_prayer'))return true;
+    }
+    return false;
+  }
+  if(u.hp<u.hpMax*.4 && u.shield<=0 && use('p_ward',u))return true;
+  if(solo && u.hp<u.hpMax*.5){
+    if(!hasBuff(u,'hot') && use('p_hot',u))return true;
+    if(still && u.hp<u.hpMax*.35 && use('p_mend',u))return true;
+  }
+  if(!solo){
+    const low=khHolyLow(G,u);
+    if(low && low.hp<low.hpMax*.35 && !hasBuff(low,'hot') && use('p_hot',low))return true;
+  }
+  // 普通双灼先共存三秒拿共鸣。强化灼魂一挂上就焚魄，尽量多结算剩余伤害。
+  const s=hasBuff(tg,'sear',u.id), d=hasBuff(tg,'drain',u.id);
+  if(s && d && (d.khShatter || !d.khOwner || d.khReady) && use('p_soulburn'))return true;
+  const durable=tg.kind==='boss' || tg.hp>600*tg.pow;
+  if(durable && !d && ready('p_drain')){
+    if(s || !f.sear || !has('p_smite') || !still || G.proj.some(p=>p.s===u.id && p.tid===tg.id && p.khDot==='sear')){
+      if(use('p_drain') || (khReady(G,'p_drain') && u.res<khSkillCost(G,u,'p_drain')))return true;
+    }
+  }
+  if(f.t_hexflame && still && (foes.length>=2 || u.res>u.resMax*.35) && use('p_prayer'))return true;
+  if(still || u.t2s?.fast)use('p_smite');
+  return true;
+}
 /* ---------- 电脑队友（开自动时玩家的角色也走这一套） ---------- */
 function moveTo(u, x, y, stop) { const dx = x - u.x, dy = y - u.y, d = len2(dx, dy); if (d <= (stop || 6)) return true; u.mx = dx / d; u.my = dy / d; return false }
 function escapeZone(G, u, z) {
@@ -3565,18 +3825,31 @@ function botPos(G, u, tg, A) {
   if (ai.goal) { moveTo(u, ai.goal.x, ai.goal.y, 8); return false }
   return true;
 }
-function botAct(G, u, tg, foes, still) {
+function botAct(G, u, tg, foes, still, holdPosition=false) {
   if (u.skill !== undefined && skillHold(G, u)) return;      /* 子：发呆的时候不出手（21_skill.js） */
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
-  if(G.auto && u===G.player && u.cls==='mage' && khReady(G,'m_pyro') && castSk(G,u,'m_pyro')==='ok')return;
+  // 正式游戏只有野外/五人本全自动会替玩家选招。手动团本的离线验收也可显式调用 botAI。
+  const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
+  if(playerPve && u.flags.khBranch){
+    if(u.queue || !u.alive || u.stun>0 || u.dash || u.swal>0 || u.kb)return;
+    const target=G.byId[u.target];
+    if(t2ok(u,target) && !target.fly && !(target.down>0) && !target.m7down && !target.def?.sunk){
+      switch(u.cls){
+        case 'mage': if(khMageAI(G,u,target,foes,still))return;break;
+        case 'hunter': if(khHunterAI(G,u,target,foes,still))return;break;
+        case 'warrior': case 'rogue': if(khMeleeAI(G,u,target,foes,still,holdPosition))return;break;
+        case 'priest': case 'paladin': if(khHolyAI(G,u,target,foes,still))return;break;
+      }
+    }else if(roleOf(u)==='dps')return;
+  }
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
     const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
     const want = { w_reflect: () => u === G.tank && u.hp < u.hpMax * .7, w_cleave: () => !u.flags.sunder || (sd && sd.n >= 2) || tg.hp < tg.hpMax * .3, w_rage: () => tg.kind === 'boss' || foes.length > 1, pl_shield: () => u.hp < u.hpMax * .3,
       pl_dawn: () => hurt(.7) >= 2, pl_judge: () => !u.flags.seal || (sl && sl.n >= 3), h_pierce: () => still, h_bite: () => true, h_bomb: () => true, r_stab: () => (u.cp || 0) < 4, r_cloud: () => tg.hp > 900 * tg.pow, r_flurry: () => u.res < 45,
-      p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow, m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
+      p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow && (!playerPve || roleOf(u)!=='heal' || G.party.length===1 || (u.res>u.resMax*.6 && !hurt(.82))), m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
     for (const id of u.sk) if (id && SK[id].tal && want[id] && want[id]() && castSk(G, u, id) === 'ok') { if (SK[id].gcd || SK[id].cast) return; break }
     if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
     if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒必暴击
@@ -3658,14 +3931,14 @@ function botAI(G, u, dt) {
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
     return;
   }
-  if (G.kind === 'dungeon') { const md = mechDuty(G, u); if (md) { ai.goal = null; ai.dz = 0; if (md === 1 && u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, md === 2); return } }
+  if (G.kind === 'dungeon') { const md = mechDuty(G, u); if (md) { ai.goal = null; ai.dz = 0; if (md === 1 && u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, md === 2, true); return } }
   let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
   if (dz && !(u === G.tank && dz.kind === 'cone')) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
     if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react += skillReact(G, u) }      /* 子：反应慢的多站一会儿才走（21_skill.js） */
     if (G.khDuty?.plan && (dz.khWave || dz.kh)===G.khDuty.plan.key && khReviewKnows(G,u)) ai.react=Math.min(ai.react,.23);
     ai.react -= dt;
-    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false); return }
+    if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
   } else ai.dz = 0;
   // 目标：会加血的怪 > 会读条的怪和召出来的小怪 > 别的 > 首领
   let tg = foes[0], bp = -1; for (const f of foes) { const p = f.prio || f.def.prio || (f.kind === 'boss' ? 0 : 1); if (p > bp) { bp = p; tg = f } }
@@ -3680,7 +3953,7 @@ function botAI(G, u, dt) {
   if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;
-  if ((u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false); return } }
+  if ((u === G.player || u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
   let still = botPos(G, u, tg, A);
   if (u.skill !== undefined) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
@@ -3693,7 +3966,7 @@ function soloAI(G, u, dt) {
   const foes = []; for (const e of G.units) if (e.team === 1 && e.alive && e.combat) foes.push(e);
   if (u.hp < u.hpMax * .35 && foes.length) G.input.pot = 1;
   let dz = null; for (const z of G.zones) if (z.team === 0 && inZone(z, u.x, u.y, 16)) { dz = z; break }
-  if (dz) { escapeZone(G, u, dz); if (u.cast) cancelCast(G, u); if (foes.length) botAct(G, u, foes[0], foes, false); return }
+  if (dz) { escapeZone(G, u, dz); if (u.cast) cancelCast(G, u); if (foes.length) botAct(G, u, foes[0], foes, false, true); return }
   let tg = null; const pk = u.pick ? G.byId[u.pick] : null; if (pk && pk.alive && pk.team === 1 && !pk.reset) tg = pk; else u.pick = 0;
   if (!tg && foes.length) { const cur = G.byId[u.target]; if (cur && cur.alive && cur.combat) tg = cur; else { let bd = 1e9; for (const e of foes) { const d = dist(u, e); if (d < bd) { bd = d; tg = e } } } }
   if (!tg) {
@@ -5115,9 +5388,14 @@ function khSpec(ch){
 }
 function khMainSet(ch,ti){
   if(!ch)return false;
-  if(ti===-1){delete ch.khMain;return true}
-  if(!Number.isInteger(ti)||!khPathDef(ch.cls,ti)||talSpent(ch,ti)<5)return false;
-  ch.khMain=ti;return true;
+  const before=khSpec(ch)?.ti;
+  if(ti===-1)delete ch.khMain;
+  else {
+    if(!Number.isInteger(ti)||!khPathDef(ch.cls,ti)||talSpent(ch,ti)<5)return false;
+    ch.khMain=ti;
+  }
+  if(ch.bar && khSpec(ch)?.ti!==before)khMainBarRefresh(ch);
+  return true;
 }
 function khResetPaths(g){
   if(g.player?.queue?.khProc)g.player.queue=null;
@@ -6096,9 +6374,12 @@ khRegister('hunter',[
   },
   {
     name:'野性呼唤',id:'h_bite',color:'#8fe581',skills:['h_bite'],
-    steps:['契兽连续攻击同一目标五次，刷新扑咬。呼应也计数。','狂野撕咬。强化扑咬直接伤害提高 50%，流血延长 4 秒。','心灵相通。强化扑咬命中，双方普攻速度提高 15%，持续 5 秒。','兽王的强化扑咬也让附近敌人的流血延长 4 秒。'],
+    steps:['契兽连续攻击同一目标五次，刷新扑咬。呼应也计数。','狂野撕咬。强化扑咬直接伤害提高 50%，流血延长 4 秒。','心灵相通。强化扑咬命中时恢复 30 点专注，双方普攻速度提高 15%，持续 5 秒。','兽王的强化扑咬也让附近敌人的流血延长 4 秒。'],
     hit(g,u,p,src,tg,amount,crit,o){
-      if(src===u && o.khFrom==='h_bite' && o.khBoost && p.rank>=3)p.s.bondUntil=g.t+5;
+      if(src===u && o.khFrom==='h_bite' && o.khBoost && p.rank>=3){
+        p.s.bondUntil=g.t+5;
+        gainRes(u,30);
+      }
     },
     note(g,u,p){if(p.s.bondUntil>g.t)return '心灵相通 '+Math.ceil(p.s.bondUntil-g.t)+'秒';
       if(p.s.bites&&u.target===p.s.prey)return '野性呼唤 '+p.s.bites+'/5'}
@@ -11673,7 +11954,7 @@ function skillBarCopy(ch) { return { bar: ch.bar.slice(), lvOff: Object.assign({
 function eachSkillBar(ch, fn) {
   fn(ch);
   if (ch.otherBar) {
-    const other = Object.assign({ cls: ch.cls, lv: ch.lv, tal: ch.tal }, ch.otherBar);
+    const other = Object.assign({ cls: ch.cls, lv: ch.lv, tal: ch.tal, khMain: ch.khMain }, ch.otherBar);
     fn(other); ch.otherBar = skillBarCopy(other);
   }
 }
@@ -11683,8 +11964,49 @@ function selectSkillBar(ch, idx) {
   if (ch.otherBar) Object.assign(ch, ch.otherBar);
   ch.otherBar = old; ch.barSet = idx; return true;
 }
+// 与流派页共用一份关键技能清单。只有已点出的招牌才计入。
+function khMainSkills(ch, main) {
+  if (!main) return [];
+  const ids = main.d.skills.slice(), cap = TREE[ch.cls][main.ti].t.find(t => t.row === 5);
+  const extra = cap && (cap.learn || cap.on || (cap.id === 'w3b' && 'w_rage'));
+  if (extra && SK[extra] && ch.tal[cap.id] && !ids.includes(extra)) ids.push(extra);
+  return ids;
+}
+// 在副本和日常两套方案中独立计算。只拟定缺招的补位，不重排其他格子。
+function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
+  if (!main || !ch.bar) return [];
+  const {cls} = ch, ids = khMainSkills(ch, main), known = knownSkills(ch);
+  const role = roleOfChar(ch);
+  if (auto && role === 'heal' && cls === 'priest') ids.push('p_purify');
+  const keep = new Set([...ids, ...TAL_CORE[cls], INTR_SK[cls]]);
+  if (role === 'tank') keep.add(TANK_TAUNT[cls]);
+  if (role === 'heal') { keep.add('p_purify'); keep.add('p_prayer'); keep.add('pl_dawn') }
+  const bar = ch.bar.slice(), plan = [], learn = id => TAL_LEARN[cls + ':' + id];
+  for (const id of ids) {
+    if (bar.includes(id) || SK[id].lv > ch.lv || !known.includes(id)) continue;
+    const spare = x => !keep.has(x) && learn(x)?.tree !== main.ti;
+    let slot = bar.indexOf('');
+    // 优先收回被副系顶替的原位，再考虑副系、技能指定的替换位和其他可用格。
+    if (slot < 0) slot = bar.findIndex(x => spare(x) && learn(x)?.rep === id);
+    if (slot < 0) slot = bar.findLastIndex(x => spare(x) && learn(x));
+    if (slot < 0) slot = bar.findIndex(x => spare(x) && x === learn(id)?.rep);
+    if (slot < 0) slot = bar.findLastIndex(spare);
+    if (slot < 0) continue;
+    bar[slot] = id; plan.push({slot,id});
+  }
+  return plan;
+}
+// 首次手调或切换方案都会生成 otherBar。已经分栏时保留两套配置，玩家可以主动补回。
+function khMainBarRefresh(ch) {
+  if (!ch.bar || ch.otherBar) return;
+  tankTaunt(ch); lvLearn(ch);
+  for (const {slot,id} of khMainBarPlan(ch,khSpec(ch),true)) ch.bar[slot] = id;
+}
 function talAdd(ch, id) {
-  if (!talCan(ch, id)) return false; ch.tal[id] = (ch.tal[id] || 0) + 1; const t = TAL[id];
+  if (!talCan(ch, id)) return false;
+  const before = khSpec(ch)?.ti, t = TAL[id];
+  ch.tal[id] = (ch.tal[id] || 0) + 1;
+  const main = khSpec(ch), keep = t.learn && khMainSkills(ch, main);
   eachSkillBar(ch, c => {
     if (t.learn && c.bar.indexOf(t.learn) < 0) {
       // 先填空格。输出和治疗仍优先换下挑衅，坦克保留挑衅。
@@ -11694,10 +12016,11 @@ function talAdd(ch, id) {
       else if (c.bar.length === SK_SLOTS && t.rep === 'p_purify' && i >= 0 && roleOfChar(c) === 'heal') i = -1;
       else if (i >= 0 && tankKeeps(c, t.rep)) i = tankSlot(c);
       else if (i < 0) i = talRepSlot(c, t);
-      if (i >= 0) c.bar[i] = t.learn;
+      if (i >= 0 && !keep.includes(c.bar[i])) c.bar[i] = t.learn;
     }
     lvLearn(c); tankTaunt(c);
   });
+  if (main?.ti !== before || t.learn || t.row === 5) khMainBarRefresh(ch);
   return true;
 }
 /* 职业基础技能 + 等级技能 + 天赋技能（不含固定增益） */
@@ -11722,7 +12045,15 @@ function talFix(ch) {
   if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = []; ch.tv = TAL_VER; delete ch.tkOff; delete ch.otherBar }
   if (!ch.otherBar || !Array.isArray(ch.otherBar.bar)) delete ch.otherBar;
   ch.barSet = ch.barSet === 1 && ch.otherBar ? 1 : 0;
-  eachSkillBar(ch, repairSkillBar); return ch;
+  eachSkillBar(ch, repairSkillBar);
+  // 仅修正旧版冰系自动生成的原序单栏。曾分栏、换位或其他组合一律不猜。
+  if (!ch.otherBar && ch.cls === 'mage' && khSpec(ch)?.ti === 1) {
+    const [bolt,second,ring,blink,counter,meteor,freeze] = ch.bar;
+    if (bolt === 'm_bolt' && (second === 'm_chain' || second === 'm_pyro') &&
+        (ring === 'm_ring' || ring === 'm_abyss') && blink === 'm_blink' &&
+        counter === 'm_counter' && meteor === 'm_meteor' && freeze === 'm_freeze') ch.bar[1] = 'm_ice';
+  }
+  return ch;
 }
 const respecCost = ch => 10 * ch.lv;
 function talReset(ch) {
@@ -42100,6 +42431,13 @@ function skpPreset(idx) {
   if (SKD || !canSetSkills() || !selectSkillBar(CH, idx)) return false;
   SKP.last = -1; skpCommit(); return true;
 }
+function skpFillMain() {
+  if (SKD || !canSetSkills()) return false;
+  const plan = khMainBarPlan(CH);
+  if (!plan.length) return false;
+  for (const {slot,id} of plan) barSwap(CH,slot,id);
+  SKP.last = plan[0].slot; skpCommit(); return true;
+}
 /* 小轮盘：右边「轮盘上」的技能角上标着它在哪一格 */
 function skpMini(i) {
   const { cells } = skpWheel(), k = .087, ox = 19, oy = 14;
@@ -42180,6 +42518,7 @@ function skPageBind(B) {
   if (MENU_TAB !== 'skill') return;
   const fresh = () => !SKP.t || performance.now() - SKP.t > 200, editable = canSetSkills();
   for (const b of B.querySelectorAll('[data-preset]')) b.onclick = () => { if (fresh()) skpPreset(+b.dataset.preset) };
+  for (const b of B.querySelectorAll('[data-fillmain]')) b.onclick = () => { if (fresh()) skpFillMain() };
   for (const b of B.querySelectorAll('.whc[data-slot]')) b.onclick = () => { if (!fresh()) return; const i = +b.dataset.slot, S = SKP.sel;
     if (editable && S && S.k === 'list' && SK[S.id] && knownSkills(CH).indexOf(S.id) >= 0 && SK[S.id].lv <= CH.lv && !SK[S.id].buff) { skpPut(i, S.id); return }
     sfx('click'); SKP.last = -1; SKP.sel = S && S.k === 'slot' && S.i === i ? null : { k: 'slot', i }; buildMenu() };
@@ -42317,11 +42656,7 @@ function khPathTalentNote(t,main) {
 /* 关键招式只由注册表指定。已学未带和等级未到必须分别提示。 */
 function khPathNeed(main) {
   const d=main ? main.d : khProcInfo(CH.cls);
-  const ids=main ? d.skills.slice() : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
-  // 满 20 点只是到达招牌门槛。已点的主动招牌如果被方案换下，也要能跳回轮盘。
-  const cap=main && TREE[CH.cls][main.ti].t.find(t=>t.row===5);
-  const extra=cap && (cap.learn || cap.on || (cap.id==='w3b' && 'w_rage'));
-  if (extra && SK[extra] && CH.tal[cap.id] && !ids.includes(extra)) ids.push(extra);
+  const ids=main ? khMainSkills(CH,main) : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
   const known=knownSkills(CH);
   const list=ids.map(id=>{
     const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
@@ -42369,10 +42704,13 @@ function khPathSheet(ti,main,editable) {
 }
 function khPathStrip(need) {
   const {main,d,list}=need;
+  const plan=main && canSetSkills() ? khMainBarPlan(CH,main) : [];
+  const fill=plan.length ? '<button data-fillmain class="khPathLink miss" aria-label="仅补齐当前方案的主修技能"><span>补主修 · '+
+    plan.map(k=>SK[k.id].n).join('、')+'</span></button>' : '';
   const id=khBurstId(CH), sk=SK[id];
   const burst='<button class="khBurstLink" data-buff="1" aria-pressed="'+(SKP.sel?.k==='buff')+'">'+
     cvs('data-sk="'+id+'"',20)+'爆发 · '+sk.n+'</button>';
-  return '<div class="khPathStrip">'+burst+'<button data-khfocus="1" style="color:'+d.color+'">'+khPathName(main)+' 〉</button>'+
+  return '<div class="khPathStrip">'+fill+burst+'<button data-khfocus="1" style="color:'+d.color+'">'+khPathName(main)+' 〉</button>'+
     (need.note?'<button class="khPathWarn" data-khfocus="1">天赋冲突 〉</button>':'')+list.map(k=>khPathLink(k,true)).join('')+'</div>';
 }
 function khPathSkillDesc(id) {
@@ -42478,6 +42816,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPathStrip{padding-bottom:3px;border-bottom:1px solid #403628}
 .khPathStrip [data-khfocus]{min-height:30px;text-align:left;font:700 13px var(--serif);padding-left:3px}
 .khPathStrip .khPathLink{font-size:11.5px;min-height:30px;padding:1px 6px}
+.khPathStrip [data-fillmain]{min-height:34px;font-size:13px;touch-action:manipulation}
 .khSkillRead{font-weight:600;padding:3px 0}
 .skt.khCore:before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;background:#f4cf7d;transform:rotate(45deg);box-shadow:0 0 4px #ce9953;pointer-events:none}
 .skr{touch-action:pan-y}

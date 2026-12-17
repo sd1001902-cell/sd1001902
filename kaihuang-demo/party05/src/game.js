@@ -14,6 +14,10 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/skills.js */
 /* @include combat/enemies.js */
 /* @include combat/ruins-marsh.js */
+/* @include combat/rotation-mage.js */
+/* @include combat/rotation-hunter.js */
+/* @include combat/rotation-melee.js */
+/* @include combat/rotation-holy.js */
 /* @include combat/party-ai.js */
 /* @include combat/tick.js */
 /* @include combat/youdu.js */

@@ -46,9 +46,14 @@ function khSpec(ch){
 }
 function khMainSet(ch,ti){
   if(!ch)return false;
-  if(ti===-1){delete ch.khMain;return true}
-  if(!Number.isInteger(ti)||!khPathDef(ch.cls,ti)||talSpent(ch,ti)<5)return false;
-  ch.khMain=ti;return true;
+  const before=khSpec(ch)?.ti;
+  if(ti===-1)delete ch.khMain;
+  else {
+    if(!Number.isInteger(ti)||!khPathDef(ch.cls,ti)||talSpent(ch,ti)<5)return false;
+    ch.khMain=ti;
+  }
+  if(ch.bar && khSpec(ch)?.ti!==before)khMainBarRefresh(ch);
+  return true;
 }
 function khResetPaths(g){
   if(g.player?.queue?.khProc)g.player.queue=null;
