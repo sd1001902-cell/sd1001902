@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-18 · [`350f73f8`](https://github.com/sd1001902-cell/sd1001902/commit/350f73f8b6a21bf5611c21b8856e77b4161a006a)。05 入口最近改动 [`350f73f8`](https://github.com/sd1001902-cell/sd1001902/commit/350f73f8b6a21bf5611c21b8856e77b4161a006a)，文件哈希 `6e60f726c1fca520e079d0916e6c7b21c6029203`。
+最近游戏提交 2026-12-18 · [`9007938c`](https://github.com/sd1001902-cell/sd1001902/commit/9007938c85501074ca8f2548b506cf1da72f59ed)。05 入口最近改动 [`9007938c`](https://github.com/sd1001902-cell/sd1001902/commit/9007938c85501074ca8f2548b506cf1da72f59ed)，文件哈希 `6add3e815d4c43a64850a895030b2ad80f4f17be`。
 
-05 源码共 183 个文件（含图片），按目录列出数量。
+05 源码共 187 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 20](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 13](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 13](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 主修炎系的玩家在野外和副本施放炎弹消耗 27、炎爆消耗 72。技能页、缺蓝提示、基础自动预留和实战扣费一致。保留冰雷、寒弹、对战和队友原消耗。
+本次设计记录 · 默认栏保留主修技能，自选双栏支持脱战补招。按职责和资源选招，保留团队副本操作限制。驭兽三阶强化扑咬命中恢复 30 专注，火法耗蓝与伤害、精准系数、对战不变。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
