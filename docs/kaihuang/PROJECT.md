@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-18 · [`ae98e27d`](https://github.com/sd1001902-cell/sd1001902/commit/ae98e27dd222e9abaded8413f08d2eef98286ca7)。05 入口最近改动 [`ae98e27d`](https://github.com/sd1001902-cell/sd1001902/commit/ae98e27dd222e9abaded8413f08d2eef98286ca7)，文件哈希 `0dea80dedeebafe586214ed5d35c92dac5a5209b`。
+最近游戏提交 2026-12-18 · [`350f73f8`](https://github.com/sd1001902-cell/sd1001902/commit/350f73f8b6a21bf5611c21b8856e77b4161a006a)。05 入口最近改动 [`350f73f8`](https://github.com/sd1001902-cell/sd1001902/commit/350f73f8b6a21bf5611c21b8856e77b4161a006a)，文件哈希 `6e60f726c1fca520e079d0916e6c7b21c6029203`。
 
 05 源码共 183 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 20](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 13](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 普通与英雄八战改用走位、转火、打断、换坦与治疗。移除猜棺、记音、换棋等操作。保留英雄数值、狂暴时限与旧档，更新教程、战中预警、队友分工和复盘。
+本次设计记录 · 主修炎系的玩家在野外和副本施放炎弹消耗 27、炎爆消耗 72。技能页、缺蓝提示、基础自动预留和实战扣费一致。保留冰雷、寒弹、对战和队友原消耗。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
