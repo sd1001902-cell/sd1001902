@@ -42,6 +42,12 @@
 
 英雄同款装备增加 4 装等并提高属性，同阶套装可混穿。可在职业套装和掉落手册切换难度查看。见[难度参数](src/combat/tuning.js)、[落雷](src/raid/duties.js)、[周进度](src/raid/weekly.js)、[开荒册](src/raid/diary.js)和[英雄物品](src/gear/drops.js)。
 
+### 狂暴时限
+
+集合石显示下个英雄首领的时限。开荒册可逐个查看。开战后倒计时常驻，最后 30 秒、10 秒预警，狂暴时首领伤害倍率乘 2.5，8 秒后仍未击败就团灭。饕餮 4:35、共工 4:10、永夜黑龙 3:40。普通团本和五人本维持原规则。英雄幽都狱也会按角色实际装等调整队友战力。
+
+用 `node tests/heroic-gear-sim.cjs index.html` 快测三个尾王。加 `--full` 对三本共跑 168 场，另加 `--details` 输出逐场记录。固定刺客，每次从满状态单独开战，跳过行进和杂兵。T0 为北极天柜，T1 至 T3 为普通各阶套装配散件，H3 为保留普通黑龙掉落的英雄混装。
+
 ## 神话坐骑 · 巨鲲
 
 - 礼码统一在主城「设置 → 兑换码」输入，新增赠礼也复用此入口。兑换后坐骑归当前角色，自动骑乘。巨鲲与鲲鹏的收藏、赠礼次数互相独立，每种赠礼每份存档一次。
@@ -103,6 +109,7 @@ node tests/meter-test.cjs index.html
 node tests/retreat-test.cjs index.html
 node tests/gift-settings-test.cjs index.html
 node tests/heroic-combat-test.cjs index.html
+node tests/heroic-enrage-test.cjs index.html
 node tests/heroic-diary-test.cjs index.html
 node tests/heroic-gear-test.cjs index.html
 node tests/heroic-weekly-test.cjs index.html

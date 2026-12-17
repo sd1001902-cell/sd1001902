@@ -395,7 +395,14 @@ function drainEvents(G) {
     case 'padBoom': banner('有水晶没踩灭，炸了！', '#ff5a48', 2.4); sfx('roar', .8); break;
     case 'beam': banner('光束要转了——赶在它前面跑！', '#8fe2ff', 3.2); sfx('warn', .9); break;
     case 'expose': banner('核心露出来了——全力打！', '#ffd766', 3.2); sfx('levelup', .6); break;
-    case 'enrage': banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开始下降':G.map===RAID_MAP.youdu?'首领狂暴！每两秒震伤全团，伤害递增':'首领狂暴了！', '#ff5a48', 3); sfx('roar', 1); break;
+    // 英雄倒数走侧栏，不抢走位、分摊和打断的中央提示。
+    case 'khRageWarn':
+      if(G.heroic){feed('狂暴预警 · '+e.left+' 秒',e.left<=10?'#ff8971':'#ffd492');sfx('warn',e.left<=10 ? .9 : .55)}
+      break;
+    case 'enrage':
+      if(G.heroic)feed('首领狂暴 · 伤害 ×2.5','#ff8971');
+      else banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开始下降':G.map===RAID_MAP.youdu?'首领狂暴！每两秒震伤全团，伤害递增':'首领狂暴了！', '#ff5a48', 3);
+      sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
     case 'fail': { const rn = CLS[P.cls].res.n, m = { range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;

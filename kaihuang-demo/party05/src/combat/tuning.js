@@ -54,6 +54,16 @@ const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tian
 // 只在创建敌人时调整数值，不修改公共模板，不放大按生命比例结算的机制。
 const KH_HEROIC = {
   boss:{hp:1.25,pow:1.15}, mob:{hp:1.10,pow:1.10},
+  // 接战起算，单位为战斗秒。含转阶段和强制走位，换装不会改变本场时限。
+  grace:8,
+  enrage:{
+    t_fei:190, t_taowu:230, t_tuo:290, t_qiongqi:255,
+    t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
+    tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
+    tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
+    nt_gargoyle:170, nt_wolf:185, nt_count:215, nt_witch:205,
+    nt_rider:160, nt_siren:205, nt_king:180, nt_dragon:220
+  },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };

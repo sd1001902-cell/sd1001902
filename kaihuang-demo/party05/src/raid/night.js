@@ -602,7 +602,7 @@ function ntTick(g,dt) {
   }
   if(!g.night || g.night.b!==b.id)ntStart(g,b);
   const n=g.night,t=g.t;
-  if(b.enr && t-b.combatT>b.def.enrage+8){ntWipe(g,'狂暴 · 永夜吞没全团');return}
+  if(!g.heroic && b.enr && t-b.combatT>b.def.enrage+8){ntWipe(g,'狂暴 · 永夜吞没全团');return}
   if(n.twin && g.byId[n.twin])g.byId[n.twin].hp=b.hp;
   if(n.head && g.byId[n.head])g.byId[n.head].hp=b.hp;
   if(n.wake && t>=n.wake){

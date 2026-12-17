@@ -421,7 +421,12 @@ const MEET = (() => {
       if(q.id==='youdu'&&!q.B.some(m=>m.self?CH.bar.includes('p_purify'):m.c==='priest'&&role(m)==='heal'))note='建议带一位能净化的'+clsN('priest',CH.fac);
       else if(!q.B.some(m=>role(m)==='dps'&&!CLS[m.c].auto?.melee))note='全近战输出，转火远处目标较难';
     }
-    const hint=esc(q.hint||(q.D.raid&&q.heroic?khHeroRaidHint():note));
+    if(q.D.raid&&q.heroic){
+      const next=q.D.stages[raidFrom(CH,q.id,true)]?.boss;
+      const t=KH_HEROIC.enrage[next];
+      note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':khHeroRaidHint();
+    }
+    const hint=esc(q.hint||note);
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+
       button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
       (q.D.raid?difficulty(q):'')+

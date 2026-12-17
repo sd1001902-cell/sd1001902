@@ -113,6 +113,19 @@ function khBarName(id,sk,f={}){
   if(id==='pl_ground'&&f.t_holyspring)return '圣泉';
   return sk.n
 }
+// 同一场战斗共用计时，三祝换目标、转阶段和暂停都不重新起算。
+function khHeroRageHud(c,clock,t,right,y) {
+  const left=clock.limit-(t-clock.start);
+  const sec=Math.max(0,Math.ceil(left+(clock.active?KH_HEROIC.grace:0)-1e-6));
+  const urgent=clock.active||sec<=30;
+  const label=clock.active?'灭团 '+sec+' 秒':'狂暴 '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  // 带安全区的窄屏将倒计时收进首领血条，给右侧百分比留空。
+  const inside=right+78>HUD.map.x, x=inside?right-114:right+7;
+  rr(c,x,y+(inside?0:-1),68,inside?18:20,4);
+  c.fillStyle=clock.active?'#982617':urgent?'#511b14':'rgba(24,18,12,.90)';c.fill();
+  c.strokeStyle=urgent?'#ff7959':'#937245';c.lineWidth=1;c.stroke();
+  txt(c,label,x+34,y+13.5,'700 12px '+FONTN,clock.active?'#fff7dc':urgent?'#ffac91':'#ffdf9f','center',2);
+}
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
@@ -150,7 +163,10 @@ function drawHud(c, G) {
     rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = B.enr ? '#e0503a' : '#5a4f3c'; c.lineWidth = 1.2; c.stroke();
     c.fillStyle = '#1a0c0a'; c.fillRect(x, y, w, 18); c.fillStyle = B.enr ? '#d84a2e' : '#a8362a'; c.fillRect(x, y, w * fr, 18); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x, y, w * fr, 6);
     txt(c, B.name, x + 7, y + 13.5, '600 12px ' + FONTS, '#f4ead4', 'left', 2.5); txt(c, Math.ceil(fr * 100) + '%', x + w - 6, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
-    const ft = B.combat ? G.t - B.combatT : 0, left = D.enrage - ft; if (B.combat) {
+    const clock=G.heroic && G.khDuty?.rage;
+    if (clock) khHeroRageHud(c,clock,G.t,x+w,y);
+    else if (B.combat) {
+      const ft=G.t-B.combatT, left=D.enrage-ft;
       const timer=left<60&&!B.enr?'狂暴 '+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);

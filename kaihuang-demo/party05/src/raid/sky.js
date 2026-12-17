@@ -33,7 +33,16 @@ function m7Gear(G) {
   M.il=m7Il(G);
   // 英雄装备高四级，队友仍按实际装等随动，只放开上限。
   const delta=clamp(M.il-D.gearIl,-8,G.heroic?16:12);
-  for(const u of G.party){
+  khScaleRaidCrew(G,delta);
+}
+// 幽都没有天倾的场景机制。复用队友数值基准，重整、换人和换装不叠加。
+function khYouduGear(g,crew) {
+  if (!g.heroic || g.dgId!=='youdu') return;
+  const il=g.player.gear?.il;
+  khScaleRaidCrew(g,clamp((Number.isFinite(il)?il:47)-47,-8,6),crew);
+}
+function khScaleRaidCrew(G,delta,crew=G.party) {
+  for(const u of crew){
     if(u===G.player)continue;
     const base=u.m7g||(u.m7g={pow:u.pow,hp:u.hpMax});
     if(base.delta===delta)continue;
@@ -98,7 +107,7 @@ function mech7Tick(G, dt) {
     if (!e.alive) { if (!e.m7dd) m7Died(G, e); continue }
     if (e.m7c && e.combat && !e.reset) m7Bond(G, m7Council(G, e).filter(m7Live), e.m7c.c, 1);      // 沉祝沉下去了也照样算另两个
     if (!e.combat || e.reset || e.m7down) continue;
-    if (e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1 }); if (G.state !== 'play') return } } }      // 狂暴以后：每 1.5 秒全团掉三成——几秒内打不死就是团灭（装备够不够在这儿见分晓）
+    if (!G.heroic && e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1 }); if (G.state !== 'play') return } } }      // 狂暴以后：每 1.5 秒全团掉三成——几秒内打不死就是团灭（装备够不够在这儿见分晓）
     const ram = e.def.m7.find(a => a.k === 'rampage'), fast = ram && e.hp < e.hpMax * ram.at ? ram.cdK : 1;
     const ph = e.m7ph || 1, inPh = a => !a.ph || a.ph.indexOf(ph) >= 0;
     for (const s of e.m7t) if (inPh(s.a)) s.t -= dt / fast;

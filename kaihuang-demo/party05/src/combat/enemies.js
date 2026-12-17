@@ -105,6 +105,7 @@ function mobAbil(G, e, ab, tg, reach) {
   return true;
 }
 function mobReset(G, e) {
+  if (G.heroic && e.kind==='boss') { e.enr=0; e.dmgK=1 }
   e.combat = false; e.threat = {}; e.reset = true; e.bc = null; e.swing = null; e.target = 0; e.buffs.length = 0; e.sumI = 0; e.frz = 0; e.atkK = 1; if (e.fix) { e.spd /= e.fix.a.spdK; e.fix = null } e.vulnT = 0; e.addsN = 0; e.guardK = 0; if (e.kind === 'boss') { G.beam = null; for (const p of G.pads) p.on = 0 }
   if (e.kind === 'boss' && G.marks) mech2Reset(G, e);
   if (e.kind === 'boss' && G.raid) mech3Reset(G, e);

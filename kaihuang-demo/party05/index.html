@@ -2626,7 +2626,7 @@ function refreshHero(G, ps) {
   if(G.player.flags?.khLegend!==ps.flags?.khLegend)khLegendReset(G);
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
-  if (G.m7) m7Gear(G);
+  if (G.m7) m7Gear(G); else if(G.heroic) khYouduGear(G);
 }
 function mkMob(G, id, lv, x, y, o) {
   const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1;
@@ -3150,6 +3150,7 @@ function mobAbil(G, e, ab, tg, reach) {
   return true;
 }
 function mobReset(G, e) {
+  if (G.heroic && e.kind==='boss') { e.enr=0; e.dmgK=1 }
   e.combat = false; e.threat = {}; e.reset = true; e.bc = null; e.swing = null; e.target = 0; e.buffs.length = 0; e.sumI = 0; e.frz = 0; e.atkK = 1; if (e.fix) { e.spd /= e.fix.a.spdK; e.fix = null } e.vulnT = 0; e.addsN = 0; e.guardK = 0; if (e.kind === 'boss') { G.beam = null; for (const p of G.pads) p.on = 0 }
   if (e.kind === 'boss' && G.marks) mech2Reset(G, e);
   if (e.kind === 'boss' && G.raid) mech3Reset(G, e);
@@ -3461,7 +3462,7 @@ function mobAI(G, e, dt) {
     } else for (const p of G.party) if (p.alive && dist(p, e) < 235) { engage(G, e, p); break }
     return;
   }
-  if (!e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
+  if (!G.heroic && !e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
   if (e.vulnT > 0) e.vulnT -= dt; if (D.boss) bossAdds(G, e, D);
   if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, D.dmg * (e.fix && e.fix.id === t.id ? e.fix.a.hitK : 1), { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
   if (e.stun > 0) return;
@@ -3809,6 +3810,10 @@ function tickG(G) {
   G.tick++; G.t += dt;
   for (const u of G.units) { u.px = u.x; u.py = u.y }
   if (G.state !== 'play') { for (const u of G.units) u.actT += dt; if (G.state === 'ending') { G.endIn -= dt; if (G.endIn <= 0) G.state = 'done' } return }
+  if (G.khDuty?.rage) {
+    khHeroRageTick(G);
+    if (G.state!=='play') return;
+  }
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
@@ -5917,6 +5922,7 @@ function raidMapInit(G, DG, opts) {
   G.region = M.regions[0]; G.stage = { n: G.region.n, room: 'big', boss: '' }; G.stageI = 0; G.stageT = 0; G.pull = true; G.calm = 9; G.boss = null;
   const [ex, ey] = M.entry; G.party.forEach((u, i) => { u.x = u.px = ex + ((i % 5) - 2) * 60; u.y = u.py = ey - 40 + Math.floor(i / 5) * 60; u.face = -PI / 2; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax });
   mech2Stage(G); mech3Stage(G); G.r3.head = -PI / 2; G.door = { x: ex, y: ey - 40 };
+  khYouduGear(G);
   if(G.dgId==='night')ntResume(G);      /* 中途换人从这儿跑进来（子的 crewDoor） */
 }
 /* 走不出地图、穿不过关着的门和墙；首领场地封住以后，里面的出不去、外面的进不来（没有 team 的点——机制算的落脚点——当成在里面） */
@@ -6352,7 +6358,9 @@ function crewSet(G, u, s) {
     res: C.res ? (C.res.n === '怒气' ? 0 : C.res.max) : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (s.regenK || 0)) : 0, rageK: 1 + (s.rageK || 0), sk: s.sk.slice(), mods: s.mods || {}, flags: s.flags || {}, pot: 0,
     cds: {}, gcd: 0, cast: null, queue: null, buffs: [], shield: 0, stk: null, cp: 0, hot: 0, steady: 0, dash: null, swing: null, stun: 0, act: '', actT: 9, target: 0, ftarget: 0, chase: null, pick: 0,
     dmg: 0, heal: 0, taken: 0, mis: null, skill: s.skill, skp: null, soc: s.soc, il: s.il, alive: true, deadT: 0 });
-  heroExtra(G, u, s); u.ai.goal = null; u.ai.dz = 0; u.ai.sk = null; u.ai.walkIn = null; u.ai.flee = null;
+  heroExtra(G, u, s);
+  if (G.heroic) khYouduGear(G,[u]);
+  u.ai.goal = null; u.ai.dz = 0; u.ai.sk = null; u.ai.walkIn = null; u.ai.flee = null;
   return u;
 }
 /* 入口：团本大地图以后可以在 G.door 写复活点 / 入口；没写就是场地南边正中 */
@@ -7684,7 +7692,10 @@ function khCall(G, task, text, status) {
 function khDutyStart(G, e) {
   const role = roleOf(G.player), notes = KH_DUTIES[e.mob];
   G.khDuty = { id: e.id, mob: e.mob, role, poll: 0, last: G.t };
-  if (G.heroic) G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
+  if (G.heroic) {
+    G.khDuty.nextBolt = G.t + KH_HEROIC.bolt.first;
+    G.khDuty.rage = {start:e.combatT,limit:KH_HEROIC.enrage[e.mob],active:false,warn:30};
+  }
   G.castN = 0;
   // 天赋会把净化顶掉。只在疫潮战给电脑牧师的新增空位补回已学会的净化。
   if (e.mob === 't_fei' || e.mob === 't_taotie') for (const h of G.heals) {
@@ -7725,6 +7736,35 @@ function khRaidActive(G) {
   D.last = G.t;
   if (D.warned) { D.warned = 0; if (G.khNotice && G.khNotice.task === 'idle') G.khNotice = null }
 }
+// 封场主身持有唯一时钟。三祝换目标、决斗、转阶段和控制都不会重开计时。
+function khHeroRageTick(g) {
+  const d=g.khDuty, r=d.rage, b=g.byId[d.id];
+  if (!b?.alive || !b.combat || b.reset || g.seal?.b!==b.id) return;
+  const left=r.start+r.limit-g.t;
+  if (left>1e-7) {
+    if (r.warn && left<=r.warn+1e-7) {
+      const seconds=left<=10+1e-7?10:30;
+      r.warn=seconds===30?10:0;
+      ev(g,{k:'khRageWarn',u:b.id,left:seconds});
+    }
+    return;
+  }
+  if (!r.active) {
+    r.active=true;
+    for (const u of b.m7c ? m7Council(g,b) : [b]) {
+      if (!u?.alive || u.enr) continue;
+      u.enr=1;
+      u.dmgK*=2.5;
+      // 斩将结束会还原决斗前的伤害值。
+      if (g.m7?.duel?.s===u.id) g.m7.duel.dk0*=2.5;
+    }
+    ev(g,{k:'enrage',u:b.id});
+  }
+  if (left+KH_HEROIC.grace>1e-7) return;
+  r.expired=true;
+  ev(g,{k:'khHeroTimeout',u:b.id});
+  for (const p of g.party) if (p.alive) kill(g,p,b);
+}
 // 每轮首领战共用一个落雷计时。红圈锁定脚下位置，不跟随角色或跨阶段追击。
 function khHeroBolt(g,d,p) {
   if (!d.bolt && g.t<d.nextBolt) return;
@@ -7756,7 +7796,7 @@ function khDutyTick(G) {
   const D = G.khDuty, P = G.player;
   if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
   // 幽都狱此前狂暴只提高招式伤害，残局可能只剩治疗无限自保。天倾墟有独立的狂暴脉冲。
-  if (G.map===RAID_MAP.youdu && G.boss?.enr && G.boss.id===D.id && G.boss.alive && G.boss.combat && !G.boss.reset) {
+  if (!G.heroic && G.map===RAID_MAP.youdu && G.boss?.enr && G.boss.id===D.id && G.boss.alive && G.boss.combat && !G.boss.reset) {
     const b=G.boss, beat=Math.floor((G.t-b.combatT-b.def.enrage)/2);
     if (beat>(D.rageBeat||0)) {
       D.rageBeat=beat;
@@ -8151,6 +8191,16 @@ const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tian
 // 只在创建敌人时调整数值，不修改公共模板，不放大按生命比例结算的机制。
 const KH_HEROIC = {
   boss:{hp:1.25,pow:1.15}, mob:{hp:1.10,pow:1.10},
+  // 接战起算，单位为战斗秒。含转阶段和强制走位，换装不会改变本场时限。
+  grace:8,
+  enrage:{
+    t_fei:190, t_taowu:230, t_tuo:290, t_qiongqi:255,
+    t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
+    tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
+    tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
+    nt_gargoyle:170, nt_wolf:185, nt_count:215, nt_witch:205,
+    nt_rider:160, nt_siren:205, nt_king:180, nt_dragon:220
+  },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
@@ -8808,7 +8858,7 @@ function ntTick(g,dt) {
   }
   if(!g.night || g.night.b!==b.id)ntStart(g,b);
   const n=g.night,t=g.t;
-  if(b.enr && t-b.combatT>b.def.enrage+8){ntWipe(g,'狂暴 · 永夜吞没全团');return}
+  if(!g.heroic && b.enr && t-b.combatT>b.def.enrage+8){ntWipe(g,'狂暴 · 永夜吞没全团');return}
   if(n.twin && g.byId[n.twin])g.byId[n.twin].hp=b.hp;
   if(n.head && g.byId[n.head])g.byId[n.head].hp=b.hp;
   if(n.wake && t>=n.wake){
@@ -9236,7 +9286,16 @@ function m7Gear(G) {
   M.il=m7Il(G);
   // 英雄装备高四级，队友仍按实际装等随动，只放开上限。
   const delta=clamp(M.il-D.gearIl,-8,G.heroic?16:12);
-  for(const u of G.party){
+  khScaleRaidCrew(G,delta);
+}
+// 幽都没有天倾的场景机制。复用队友数值基准，重整、换人和换装不叠加。
+function khYouduGear(g,crew) {
+  if (!g.heroic || g.dgId!=='youdu') return;
+  const il=g.player.gear?.il;
+  khScaleRaidCrew(g,clamp((Number.isFinite(il)?il:47)-47,-8,6),crew);
+}
+function khScaleRaidCrew(G,delta,crew=G.party) {
+  for(const u of crew){
     if(u===G.player)continue;
     const base=u.m7g||(u.m7g={pow:u.pow,hp:u.hpMax});
     if(base.delta===delta)continue;
@@ -9301,7 +9360,7 @@ function mech7Tick(G, dt) {
     if (!e.alive) { if (!e.m7dd) m7Died(G, e); continue }
     if (e.m7c && e.combat && !e.reset) m7Bond(G, m7Council(G, e).filter(m7Live), e.m7c.c, 1);      // 沉祝沉下去了也照样算另两个
     if (!e.combat || e.reset || e.m7down) continue;
-    if (e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1 }); if (G.state !== 'play') return } } }      // 狂暴以后：每 1.5 秒全团掉三成——几秒内打不死就是团灭（装备够不够在这儿见分晓）
+    if (!G.heroic && e.enr && e.kind === 'boss') { e.m7enr = (e.m7enr || 0) + dt; if (e.m7enr >= 1.5) { e.m7enr -= 1.5; ev(G, { k: 'm7enrage', u: e.id }); for (const p of G.party) if (p.alive && !(p.swal > 0)) { dealDmg(G, e, p, p.hpMax * .3, { raw: 1 }); if (G.state !== 'play') return } } }      // 狂暴以后：每 1.5 秒全团掉三成——几秒内打不死就是团灭（装备够不够在这儿见分晓）
     const ram = e.def.m7.find(a => a.k === 'rampage'), fast = ram && e.hp < e.hpMax * ram.at ? ram.cdK : 1;
     const ph = e.m7ph || 1, inPh = a => !a.ph || a.ph.indexOf(ph) >= 0;
     for (const s of e.m7t) if (inPh(s.a)) s.t -= dt / fast;
@@ -31038,7 +31097,14 @@ function drainEvents(G) {
     case 'padBoom': banner('有水晶没踩灭，炸了！', '#ff5a48', 2.4); sfx('roar', .8); break;
     case 'beam': banner('光束要转了——赶在它前面跑！', '#8fe2ff', 3.2); sfx('warn', .9); break;
     case 'expose': banner('核心露出来了——全力打！', '#ffd766', 3.2); sfx('levelup', .6); break;
-    case 'enrage': banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开始下降':G.map===RAID_MAP.youdu?'首领狂暴！每两秒震伤全团，伤害递增':'首领狂暴了！', '#ff5a48', 3); sfx('roar', 1); break;
+    // 英雄倒数走侧栏，不抢走位、分摊和打断的中央提示。
+    case 'khRageWarn':
+      if(G.heroic){feed('狂暴预警 · '+e.left+' 秒',e.left<=10?'#ff8971':'#ffd492');sfx('warn',e.left<=10 ? .9 : .55)}
+      break;
+    case 'enrage':
+      if(G.heroic)feed('首领狂暴 · 伤害 ×2.5','#ff8971');
+      else banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开始下降':G.map===RAID_MAP.youdu?'首领狂暴！每两秒震伤全团，伤害递增':'首领狂暴了！', '#ff5a48', 3);
+      sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
     case 'fail': { const rn = CLS[P.cls].res.n, m = { range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
@@ -39074,6 +39140,19 @@ function khBarName(id,sk,f={}){
   if(id==='pl_ground'&&f.t_holyspring)return '圣泉';
   return sk.n
 }
+// 同一场战斗共用计时，三祝换目标、转阶段和暂停都不重新起算。
+function khHeroRageHud(c,clock,t,right,y) {
+  const left=clock.limit-(t-clock.start);
+  const sec=Math.max(0,Math.ceil(left+(clock.active?KH_HEROIC.grace:0)-1e-6));
+  const urgent=clock.active||sec<=30;
+  const label=clock.active?'灭团 '+sec+' 秒':'狂暴 '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  // 带安全区的窄屏将倒计时收进首领血条，给右侧百分比留空。
+  const inside=right+78>HUD.map.x, x=inside?right-114:right+7;
+  rr(c,x,y+(inside?0:-1),68,inside?18:20,4);
+  c.fillStyle=clock.active?'#982617':urgent?'#511b14':'rgba(24,18,12,.90)';c.fill();
+  c.strokeStyle=urgent?'#ff7959':'#937245';c.lineWidth=1;c.stroke();
+  txt(c,label,x+34,y+13.5,'700 12px '+FONTN,clock.active?'#fff7dc':urgent?'#ffac91':'#ffdf9f','center',2);
+}
 function drawHud(c, G) {
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
   const fighting=khDungeonFighting(G), retreat=khCanRetreat(G,fighting);
@@ -39111,7 +39190,10 @@ function drawHud(c, G) {
     rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = B.enr ? '#e0503a' : '#5a4f3c'; c.lineWidth = 1.2; c.stroke();
     c.fillStyle = '#1a0c0a'; c.fillRect(x, y, w, 18); c.fillStyle = B.enr ? '#d84a2e' : '#a8362a'; c.fillRect(x, y, w * fr, 18); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x, y, w * fr, 6);
     txt(c, B.name, x + 7, y + 13.5, '600 12px ' + FONTS, '#f4ead4', 'left', 2.5); txt(c, Math.ceil(fr * 100) + '%', x + w - 6, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
-    const ft = B.combat ? G.t - B.combatT : 0, left = D.enrage - ft; if (B.combat) {
+    const clock=G.heroic && G.khDuty?.rage;
+    if (clock) khHeroRageHud(c,clock,G.t,x+w,y);
+    else if (B.combat) {
+      const ft=G.t-B.combatT, left=D.enrage-ft;
       const timer=left<60&&!B.enr?'狂暴 '+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
@@ -40018,7 +40100,11 @@ function raidResultRows(G) {
     '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }
 /* 团本大地图团灭：在这个区域的复活点站起来；打倒的首领、清掉的小怪不复活 */
-function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退':'团灭', ((G.night?.reason||G.night?.failure) && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(G.night.reason||G.night.failure)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
+function showRaidWipe() {
+  PAUSED = true; sfx('lose');
+  const rage=G.khDuty?.rage;
+  const reason=rage?.expired?'狂暴超时 · 提升装备、减少倒地，留好爆发技能。':G.night?.reason||G.night?.failure;
+  popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':'团灭', (reason && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(reason)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
 
 
 /* ================= 主城排版（帮手丁三）：两套排法，CITY_LAY = 'a' | 'b' =================
@@ -43662,7 +43748,8 @@ const khRaidDiary = (() => {
       case 'm7coreBoom': text = '未用炎吐烧掉熔核，爆炸波及全团'; break;
       case 'm7duelEnd': if (e.lost) text = who(g,e.t)+'没撑过斩将，叔戈的伤害提高'; break;
       case 'm7ramBreak': text = '残柱被撞断，场地倾斜加剧'; break;
-      case 'enrage': line(f,t,'战斗超时，首领狂暴',7); return;
+      case 'enrage': line(f,t,'战斗超时，首领狂暴',g.heroic?11:7); return;
+      case 'khHeroTimeout': line(f,t,'狂暴后 '+KH_HEROIC.grace+' 秒未击败首领，全团覆灭',14); return;
     }
     if (text) {
       f.hit++;
@@ -43812,14 +43899,15 @@ const khRaidDiary = (() => {
     return '<div class="note" style="margin:0 0 6px;color:#ebd5a1">'+
       (c.first ? '首次击杀　·　第 '+c.n+' 次挑战' : c.record ? '刷新最快击杀纪录' : '击杀用时')+'　'+clock(c.t)+'</div>';
   }
-  function detail(id,r,mode) {
+  function detail(id,r,mode,heroic) {
     const b = title(id), guide = typeof KH_DUTIES!=='undefined' && KH_DUTIES[id];
     const tip = guide ? guide[({tank:0,heal:1,dps:2})[roleOfChar(CH)] ?? 2] : '';
     const top = '<div class="kr-head">'+portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+esc(b)+'</span><small>'+
       (r?.wins?'已击杀 '+esc(r.wins)+' 次':r?'开荒中':'尚未挑战')+'</small></div>'+
       (r ? '<div class="kr-title"><span>挑战 '+esc(r.tries)+' 次　团灭 '+esc(r.wipes)+' 次'+(r.retreats?'　撤退 '+esc(r.retreats)+' 次':'')+'</span></div><small>首次挑战　'+day(r.first)+'</small>' :
         '<small>战斗开始后，自动记下本次开荒。</small>')+'</div></div>';
-    const note = tip ? '<div class="kr-note">你的职责　'+esc(tip)+'</div>' : '';
+    const rage=heroic?'<div class="kr-note">开战 '+point(KH_HEROIC.enrage[id])+' 后狂暴，伤害 ×2.5。再过 '+KH_HEROIC.grace+' 秒仍未击败首领，全团覆灭。</div>':'';
+    const note = rage+(tip ? '<div class="kr-note">你的职责　'+esc(tip)+'</div>' : '');
     if (!r) return top+note+'<div class="kr-note">周一重置团本进度，开荒册会一直留在这个角色的存档里。</div>';
     const tabs = '<div class="kr-sum">'+[['best','战绩',true],['last','上次团灭',r.last],['first','首杀阵容',r.roster]].map(([key,name,on])=>'<button data-view="'+key+'" aria-pressed="'+(key===mode)+'"'+(on?'':' disabled')+'>'+name+'</button>').join('')+'</div>';
     if (mode==='first' && r.roster) {
@@ -43856,7 +43944,7 @@ const khRaidDiary = (() => {
     };
     const panel=$('#krPanel'), buttons=$$('#pbody [data-rboss]');
     function show(mode) {
-      panel.innerHTML=detail(id,records[id],mode);
+      panel.innerHTML=detail(id,records[id],mode,heroic);
       paintIcons(panel);
       for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.rboss===id));
       for(const b of $$('#krPanel [data-view]')) b.onclick=()=>{sfx('click');show(b.dataset.view)};
@@ -44300,7 +44388,12 @@ const MEET = (() => {
       if(q.id==='youdu'&&!q.B.some(m=>m.self?CH.bar.includes('p_purify'):m.c==='priest'&&role(m)==='heal'))note='建议带一位能净化的'+clsN('priest',CH.fac);
       else if(!q.B.some(m=>role(m)==='dps'&&!CLS[m.c].auto?.melee))note='全近战输出，转火远处目标较难';
     }
-    const hint=esc(q.hint||(q.D.raid&&q.heroic?khHeroRaidHint():note));
+    if(q.D.raid&&q.heroic){
+      const next=q.D.stages[raidFrom(CH,q.id,true)]?.boss;
+      const t=KH_HEROIC.enrage[next];
+      note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':khHeroRaidHint();
+    }
+    const hint=esc(q.hint||note);
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+
       button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
       (q.D.raid?difficulty(q):'')+

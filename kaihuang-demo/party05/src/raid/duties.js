@@ -4,6 +4,35 @@ function khRaidActive(G) {
   D.last = G.t;
   if (D.warned) { D.warned = 0; if (G.khNotice && G.khNotice.task === 'idle') G.khNotice = null }
 }
+// 封场主身持有唯一时钟。三祝换目标、决斗、转阶段和控制都不会重开计时。
+function khHeroRageTick(g) {
+  const d=g.khDuty, r=d.rage, b=g.byId[d.id];
+  if (!b?.alive || !b.combat || b.reset || g.seal?.b!==b.id) return;
+  const left=r.start+r.limit-g.t;
+  if (left>1e-7) {
+    if (r.warn && left<=r.warn+1e-7) {
+      const seconds=left<=10+1e-7?10:30;
+      r.warn=seconds===30?10:0;
+      ev(g,{k:'khRageWarn',u:b.id,left:seconds});
+    }
+    return;
+  }
+  if (!r.active) {
+    r.active=true;
+    for (const u of b.m7c ? m7Council(g,b) : [b]) {
+      if (!u?.alive || u.enr) continue;
+      u.enr=1;
+      u.dmgK*=2.5;
+      // 斩将结束会还原决斗前的伤害值。
+      if (g.m7?.duel?.s===u.id) g.m7.duel.dk0*=2.5;
+    }
+    ev(g,{k:'enrage',u:b.id});
+  }
+  if (left+KH_HEROIC.grace>1e-7) return;
+  r.expired=true;
+  ev(g,{k:'khHeroTimeout',u:b.id});
+  for (const p of g.party) if (p.alive) kill(g,p,b);
+}
 // 每轮首领战共用一个落雷计时。红圈锁定脚下位置，不跟随角色或跨阶段追击。
 function khHeroBolt(g,d,p) {
   if (!d.bolt && g.t<d.nextBolt) return;
@@ -35,7 +64,7 @@ function khDutyTick(G) {
   const D = G.khDuty, P = G.player;
   if(D.wave){khAftershockTick(G,D); if(G.state!=='play')return}
   // 幽都狱此前狂暴只提高招式伤害，残局可能只剩治疗无限自保。天倾墟有独立的狂暴脉冲。
-  if (G.map===RAID_MAP.youdu && G.boss?.enr && G.boss.id===D.id && G.boss.alive && G.boss.combat && !G.boss.reset) {
+  if (!G.heroic && G.map===RAID_MAP.youdu && G.boss?.enr && G.boss.id===D.id && G.boss.alive && G.boss.combat && !G.boss.reset) {
     const b=G.boss, beat=Math.floor((G.t-b.combatT-b.def.enrage)/2);
     if (beat>(D.rageBeat||0)) {
       D.rageBeat=beat;

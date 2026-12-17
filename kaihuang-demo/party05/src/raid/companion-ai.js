@@ -301,7 +301,9 @@ function crewSet(G, u, s) {
     res: C.res ? (C.res.n === '怒气' ? 0 : C.res.max) : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (s.regenK || 0)) : 0, rageK: 1 + (s.rageK || 0), sk: s.sk.slice(), mods: s.mods || {}, flags: s.flags || {}, pot: 0,
     cds: {}, gcd: 0, cast: null, queue: null, buffs: [], shield: 0, stk: null, cp: 0, hot: 0, steady: 0, dash: null, swing: null, stun: 0, act: '', actT: 9, target: 0, ftarget: 0, chase: null, pick: 0,
     dmg: 0, heal: 0, taken: 0, mis: null, skill: s.skill, skp: null, soc: s.soc, il: s.il, alive: true, deadT: 0 });
-  heroExtra(G, u, s); u.ai.goal = null; u.ai.dz = 0; u.ai.sk = null; u.ai.walkIn = null; u.ai.flee = null;
+  heroExtra(G, u, s);
+  if (G.heroic) khYouduGear(G,[u]);
+  u.ai.goal = null; u.ai.dz = 0; u.ai.sk = null; u.ai.walkIn = null; u.ai.flee = null;
   return u;
 }
 /* 入口：团本大地图以后可以在 G.door 写复活点 / 入口；没写就是场地南边正中 */

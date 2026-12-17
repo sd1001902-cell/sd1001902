@@ -139,7 +139,8 @@ const khRaidDiary = (() => {
       case 'm7coreBoom': text = '未用炎吐烧掉熔核，爆炸波及全团'; break;
       case 'm7duelEnd': if (e.lost) text = who(g,e.t)+'没撑过斩将，叔戈的伤害提高'; break;
       case 'm7ramBreak': text = '残柱被撞断，场地倾斜加剧'; break;
-      case 'enrage': line(f,t,'战斗超时，首领狂暴',7); return;
+      case 'enrage': line(f,t,'战斗超时，首领狂暴',g.heroic?11:7); return;
+      case 'khHeroTimeout': line(f,t,'狂暴后 '+KH_HEROIC.grace+' 秒未击败首领，全团覆灭',14); return;
     }
     if (text) {
       f.hit++;
@@ -289,14 +290,15 @@ const khRaidDiary = (() => {
     return '<div class="note" style="margin:0 0 6px;color:#ebd5a1">'+
       (c.first ? '首次击杀　·　第 '+c.n+' 次挑战' : c.record ? '刷新最快击杀纪录' : '击杀用时')+'　'+clock(c.t)+'</div>';
   }
-  function detail(id,r,mode) {
+  function detail(id,r,mode,heroic) {
     const b = title(id), guide = typeof KH_DUTIES!=='undefined' && KH_DUTIES[id];
     const tip = guide ? guide[({tank:0,heal:1,dps:2})[roleOfChar(CH)] ?? 2] : '';
     const top = '<div class="kr-head">'+portrait(id)+'<div><div class="kr-title"><span class="kr-name">'+esc(b)+'</span><small>'+
       (r?.wins?'已击杀 '+esc(r.wins)+' 次':r?'开荒中':'尚未挑战')+'</small></div>'+
       (r ? '<div class="kr-title"><span>挑战 '+esc(r.tries)+' 次　团灭 '+esc(r.wipes)+' 次'+(r.retreats?'　撤退 '+esc(r.retreats)+' 次':'')+'</span></div><small>首次挑战　'+day(r.first)+'</small>' :
         '<small>战斗开始后，自动记下本次开荒。</small>')+'</div></div>';
-    const note = tip ? '<div class="kr-note">你的职责　'+esc(tip)+'</div>' : '';
+    const rage=heroic?'<div class="kr-note">开战 '+point(KH_HEROIC.enrage[id])+' 后狂暴，伤害 ×2.5。再过 '+KH_HEROIC.grace+' 秒仍未击败首领，全团覆灭。</div>':'';
+    const note = rage+(tip ? '<div class="kr-note">你的职责　'+esc(tip)+'</div>' : '');
     if (!r) return top+note+'<div class="kr-note">周一重置团本进度，开荒册会一直留在这个角色的存档里。</div>';
     const tabs = '<div class="kr-sum">'+[['best','战绩',true],['last','上次团灭',r.last],['first','首杀阵容',r.roster]].map(([key,name,on])=>'<button data-view="'+key+'" aria-pressed="'+(key===mode)+'"'+(on?'':' disabled')+'>'+name+'</button>').join('')+'</div>';
     if (mode==='first' && r.roster) {
@@ -333,7 +335,7 @@ const khRaidDiary = (() => {
     };
     const panel=$('#krPanel'), buttons=$$('#pbody [data-rboss]');
     function show(mode) {
-      panel.innerHTML=detail(id,records[id],mode);
+      panel.innerHTML=detail(id,records[id],mode,heroic);
       paintIcons(panel);
       for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.rboss===id));
       for(const b of $$('#krPanel [data-view]')) b.onclick=()=>{sfx('click');show(b.dataset.view)};

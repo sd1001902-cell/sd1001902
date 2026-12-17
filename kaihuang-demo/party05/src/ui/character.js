@@ -441,6 +441,10 @@ function raidResultRows(G) {
     '<span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / t) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / t) : '') + '</u></span></div>').join('') + '</div>';
 }
 /* 团本大地图团灭：在这个区域的复活点站起来；打倒的首领、清掉的小怪不复活 */
-function showRaidWipe() { PAUSED = true; sfx('lose'); popup(G.khRetreat?'撤退':'团灭', ((G.night?.reason||G.night?.failure) && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(G.night.reason||G.night.failure)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
+function showRaidWipe() {
+  PAUSED = true; sfx('lose');
+  const rage=G.khDuty?.rage;
+  const reason=rage?.expired?'狂暴超时 · 提升装备、减少倒地，留好爆发技能。':G.night?.reason||G.night?.failure;
+  popup(G.khRetreat?'撤退':rage?.expired?'狂暴灭团':'团灭', (reason && !G.khRetreat ? '<div class="note" style="color:#ffe1a1">'+esc(reason)+'</div>' : '')+khWipeHTML(G), [{ t: G.khRetreat?'在复活点重整':'在复活点站起来', big: 1, fn: khRegroup }, { t:'开荒册', fn:()=>khBook(showRaidWipe,G.dg.map) }, { t: '离开团本', fn: enterCity }], 'lose') }
 
 
