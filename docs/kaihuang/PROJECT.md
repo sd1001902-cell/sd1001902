@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`d4589b35`](https://github.com/sd1001902-cell/sd1001902/commit/d4589b35dcfb1d34cd2f53de4358a676742c3dd5)。05 入口最近改动 [`d4589b35`](https://github.com/sd1001902-cell/sd1001902/commit/d4589b35dcfb1d34cd2f53de4358a676742c3dd5)，文件哈希 `3b7ec2da6c922b123577eab991fcbadd7c1a0da3`。
+最近游戏提交 2026-12-17 · [`a3d46bd4`](https://github.com/sd1001902-cell/sd1001902/commit/a3d46bd48c84f1f51bcce31a19a482b542bdb556)。05 入口最近改动 [`a3d46bd4`](https://github.com/sd1001902-cell/sd1001902/commit/a3d46bd48c84f1f51bcce31a19a482b542bdb556)，文件哈希 `335ea008b129edc2e7c1833482f32ccd3a8b2030`。
 
-05 源码共 176 个文件（含图片），按目录列出数量。
+05 源码共 177 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 19](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 21](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 19](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 21](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 仅全自动接管本趟五人本新掉落，优先需求，否则贪婪。入包或满包暂存，尾王展示明细。手选、十人本和旧奖励不变。
+本次设计记录 · 五人和十人队友仅需求有实战提升的新装备，逐件复核，保留换装历史和属性。故交登记、招募、入会和重组延续记录，玩家掷点不变。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
