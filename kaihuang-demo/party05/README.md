@@ -93,6 +93,7 @@ node tests/weekly-test.cjs index.html
 node tests/rewards-test.cjs index.html
 node tests/kun-hunt-test.cjs index.html
 node tests/five-map-test.cjs index.html
+node tests/meter-test.cjs index.html
 node tests/auto-roll-test.cjs index.html
 node tests/ai-gear-test.cjs index.html
 node tests/ratings-test.cjs index.html
@@ -102,6 +103,10 @@ node tests/battle-test.cjs index.html
 ```
 
 构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
+
+## 副本实时统计
+
+五人和十人本点「统计 → 清零」，「全程」切为「本段」。[统计表](src/ui/statistics.js)只保存点击时的时间和各队员读数，名单、来源明细与每秒数值共用起点。切关只刷新「本关」。结算和队友评价继续读整趟记录。用 [meter-test.cjs](tests/meter-test.cjs) 复测连续清零、跨关、替补、重进与战报。
 
 ## 五人本与配装平衡
 

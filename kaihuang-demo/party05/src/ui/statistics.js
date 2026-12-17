@@ -33,24 +33,64 @@ function khReviewFinish(g,bots,id,win){
 
 /* 副本战斗统计。默认只画队伍框下的一枚开关，名单与个人详情共用同一块区域。
    24_led.js 负责记账。这里只读数，既不暂停，也不改变选中目标。 */
-const MET = { g: null, open: false, combat: false, det: 0, page: 0, snap: {}, hits: [] };
+const MET = { g: null, open: false, combat: false, det: 0, page: 0, snap: {}, segment: null, hits: [] };
 const MET_TAB = ['本关', '全程', '治疗', '失误'];
 const MET_MISS = [['hit','吃招'], ['intr','漏断'], ['die','倒下'], ['gap','发呆']];
 const MET_NM = { auto: '普攻', pet: '契兽', tal: '天赋', pot: '药水', other: '其他', rest: '其余' };
 /* 护盾吸收（算挂盾那个人的治疗） */
 function ledAb(G, u) { const A = G.led && G.led.m[u.id]; return A ? A.ab : 0 }
 const metFmt = v => v < 1e4 ? String(Math.round(v)) : v < 1e6 ? (v / 1e4).toFixed(1) + '万' : Math.round(v / 1e4) + '万';
-/* 这个人在这一页的各来源：[{ k, v }]，多的在前；tot 是这一页他的总量（跟表上那一行一样） */
-function metRows(G, u, mode) {
-  const A = (G.led && G.led.m[u.id]) || { d: {}, h: {}, sd: 0, sh: 0, ab: 0 }, out = {};
-  let tot;
-  if (mode === 2) { for (const k in A.h) out[k] = A.h[k]; tot = Math.max(0, u.heal) + A.ab; const miss = u.heal - A.sh; if (miss > .5) out.other = (out.other || 0) + miss }      /* 账上没有的（团本「噬心」吃掉的治疗也算治疗）记「其他」 */
-  else {
-    const base = mode === 0 ? (MET.snap[u.id] || {}) : {}; for (const k in A.d) { const v = A.d[k] - (base[k] || 0); if (v > 0) out[k] = v }
-    tot = Math.max(0, u.dmg - (mode === 0 ? ((HUD.mBase || {})[u.id] || 0) : 0)); let s = 0; for (const k in out) s += out[k]; if (tot - s > .5) out.other = (out.other || 0) + tot - s;
+// 清零只截取读数。通关战报、队友评价及还在生效的技能仍使用整场原始数据。
+function khMeterReset(g) {
+  const base = {};
+  for (const u of g.party) {
+    const a = g.led?.m[u.id];
+    base[u.id] = { joined:u.joinT, dmg:u.dmg, heal:u.heal, ab:a?.ab||0,
+      d:{...a?.d}, h:{...a?.h}, mis:{...u.mis} };
   }
-  const rows = Object.keys(out).map(k => ({ k, v: out[k] })).filter(r => r.v > 0).sort((a, b) => b.v - a.v);
-  return { rows, tot };
+  MET.segment = { at:g.t, base };
+  MET.snap = base;
+}
+function khMeterTime(g,mode) {
+  const start = MET.segment?.at ?? 0;
+  return Math.max(1,g.t-(mode===0 ? Math.max(g.stageT||0,start) : start));
+}
+function khMeterBase(u,mode) {
+  const b = (mode===0 ? MET.snap : MET.segment?.base)?.[u.id];
+  // 补位会复用队伍框和单位 id，不能扣掉上一个队员的读数。
+  return b && b.joined===u.joinT ? b : null;
+}
+function khMeterTotal(g,u,mode) {
+  const b=khMeterBase(u,mode);
+  return mode===2 ? Math.max(0,u.heal-(b?.heal||0))+Math.max(0,ledAb(g,u)-(b?.ab||0))
+    : Math.max(0,u.dmg-(b?.dmg||0));
+}
+function khMeterMis(g,u) {
+  const before=khMeterBase(u,3)?.mis;
+  if(!before)return u.mis||{};
+  const mis={};
+  for(const k in u.mis)mis[k]=Math.max(0,u.mis[k]-(before[k]||0));
+  return mis;
+}
+function khMeterMember(g,u) {
+  return MET.segment ? {mis:khMeterMis(g,u),joinT:Math.max(u.joinT||0,MET.segment.at)} : u;
+}
+/* 明细和排名共用总量与计时。治疗包含护盾吸收，未记来源的部分归入其他。 */
+function metRows(G,u,mode) {
+  const key=mode===2?'h':'d', source=G.led?.m[u.id]?.[key], base=khMeterBase(u,mode)?.[key];
+  const tot=khMeterTotal(G,u,mode), rows=[];
+  let sum=0;
+  for (const k in source) {
+    const v=source[k]-(base?.[k]||0);
+    if(v>0){rows.push({k,v});sum+=v}
+  }
+  if(tot-sum>.5){
+    const other=rows.find(r=>r.k==='other');
+    if(other)other.v+=tot-sum;
+    else rows.push({k:'other',v:tot-sum});
+  }
+  rows.sort((a,b)=>b.v-a.v);
+  return {rows,tot};
 }
 /* 来源的小图标 */
 function metIcon(c, k, x, y, sz) {
@@ -110,25 +150,35 @@ function khMeterText(c, s, x, y, max, color, size = 11, align = 'left') {
   c.fillText(s, x, y, max);
 }
 function meterTabs(c, x, y, w, mode) {
-  const cw = (w - 31) / 4;
+  const narrow=w<196, rw=narrow?36:46, close=narrow?24:28;
+  const cw = (w - close - rw - 4) / 4;
   for (let i = 0; i < 4; i++) {
     const on = mode === i, xx = x + 3 + cw * i, accent = i === 3 ? '#ffab91' : i === 2 ? '#ace5b1' : '#ffdb8a';
     if (on) {
       rr(c, xx+1, y+4, cw-2, 22, 4); c.fillStyle = i === 3 ? '#59342d' : i === 2 ? '#244633' : '#554126'; c.fill();
       c.fillStyle = accent; c.fillRect(xx+9, y+25, cw-18, 1.5);
     }
-    txt(c, MET_TAB[i], xx+cw/2, y+19, '700 12px '+FONT, on ? accent : '#cec3ae', 'center');
+    const label=i===1&&MET.segment?'本段':MET_TAB[i];
+    khMeterText(c,label,xx+cw/2,y+19,cw-3,on?accent:'#cec3ae',narrow?11:12,'center');
     khMeterHit({ x:xx, y, w:cw, h:29 }, 'tab', i);
   }
-  const cx = x+w-14, cy = y+15;
+  const rx=x+w-close-rw, recent=MET.segment && MET.g.t-MET.segment.at<1.2;
+  rr(c,rx+2,y+4,rw-4,21,4);
+  c.fillStyle=recent?'#214637':'#3b2b1c'; c.fill();
+  c.strokeStyle=recent?'#619678':'#946b3e'; c.lineWidth=1; c.stroke();
+  khMeterText(c,recent?'已清零':'清零',rx+rw/2,y+19,rw-7,recent?'#bcf3cd':'#ffda95',11,'center');
+  khMeterHit({x:rx,y,w:rw,h:29},'reset');
+  const cx = x+w-close/2, cy = y+15;
   c.beginPath(); c.moveTo(cx-4,cy-4); c.lineTo(cx+4,cy+4); c.moveTo(cx+4,cy-4); c.lineTo(cx-4,cy+4);
   c.strokeStyle = '#decbaa'; c.lineWidth = 1.8; c.stroke();
-  khMeterHit({ x:x+w-28, y, w:28, h:29 }, 'close');
+  khMeterHit({ x:x+w-close, y, w:close, h:29 }, 'close');
 }
 function khMeterRanking(c, G, m, mode, T) {
   const {x,y,w,count,rh} = m, miss = mode === 3, heal = mode === 2;
-  const list = G.party.map(u => ({ u, v:miss ? crewScore(u,G) : Math.max(0, heal ? u.heal + ledAb(G,u) :
-    u.dmg - (mode === 0 ? (HUD.mBase?.[u.id] || 0) : 0)) })).sort((a,b)=>b.v-a.v);
+  const list = G.party.map(u => {
+    const member=miss?khMeterMember(G,u):u;
+    return {u,member,v:miss?crewScore(member,G):khMeterTotal(G,u,mode)};
+  }).sort((a,b)=>b.v-a.v);
   const pages = Math.ceil(list.length/count), small = w<196, gap = small ? 26 : 31;
   if (MET.page >= pages) MET.page = 0;
   const first = MET.page * count, visible = list.slice(first,first+count);
@@ -147,7 +197,7 @@ function khMeterRanking(c, G, m, mode, T) {
     txt(c,heal ? '治疗与吸收' : '伤害',right-49,labelY,'10.5px '+FONT,col,'right');
     txt(c,'每秒',right,labelY,'10.5px '+FONT,col,'right');
   }
-  visible.forEach(({u,v},i)=>{
+  visible.forEach(({u,member,v},i)=>{
     const yy = y+49+i*rh, cy = yy+(rh-2)/2, me = u===G.player, role = roleOf(u);
     const color = role==='tank'?'#466486':role==='heal'?'#886c30':'#924632';
     rr(c,x+5,yy,w-10,rh-2,3); c.fillStyle = me ? '#3a3020' : i%2?'#201e1a':'#29251f'; c.fill();
@@ -157,12 +207,12 @@ function khMeterRanking(c, G, m, mode, T) {
     if (me) { c.strokeStyle = '#dbaf62'; c.lineWidth = 1; c.stroke() }
     const nm = me ? '你' : u.name;
     if (miss) {
-      const verdict = crewVerdict(u,G);
+      const verdict = crewVerdict(member,G);
       c.fillStyle = verdict.k==='bad' ? verdict.col : ROLE_COL[role] || '#aaa';
       c.fillRect(x+8,yy+3,2.5,rh-8);
       khMeterText(c,nm,x+15,cy+4,w-27-4*gap,me?'#ffe2a1':'#f4ead7');
       MET_MISS.forEach(([k],j)=>{
-        const n = u.mis?.[k] || 0;
+        const n = member.mis?.[k] || 0;
         khMeterText(c,String(n),right-10-(3-j)*gap,cy+4,29,n ? '#ffcbab' : '#979080',11,'center');
       });
     } else {
@@ -180,12 +230,12 @@ function drawMeterDet(c,G,m,u,mode,T) {
   khMeterHit({x,y:y+29,w,h:h-29},'back');
   const who = '‹ '+(u===G.player?'你':u.name)+(small?'':' · '+clsN(u.cls,u.fac));
   if (mode===3) {
-    const verdict = crewVerdict(u,G);
+    const member=khMeterMember(G,u), verdict=crewVerdict(member,G);
     khMeterText(c,who,x+9,y+45,w-80,'#ffdc96',12);
     khMeterText(c,verdict.n,right,y+45,62,verdict.col,11,'right');
     const rh = (h-53)/5;
     [['hit','未躲开机制'],['intr','漏掉打断'],['die','倒下'],['gap','发呆'],['pull','抢先开怪']].forEach(([k,n],i)=>{
-      const yy = y+49+rh*i, v = u.mis?.[k] || 0;
+      const yy = y+49+rh*i, v = member.mis?.[k] || 0;
       c.fillStyle = i%2 ? '#201e1a' : '#29251f'; c.fillRect(x+6,yy,w-12,rh-2);
       khMeterText(c,n,x+12,yy+rh/2+3,w-70,'#eadfce',11);
       khMeterText(c,v+' 次',right-3,yy+rh/2+3,55,v?'#ffcbab':'#979080',11,'right');
@@ -220,7 +270,7 @@ function drawMeterDet(c,G,m,u,mode,T) {
   });
 }
 function drawMeter(c,G) {
-  if (MET.g !== G) { MET.g = G; MET.snap = {}; MET.combat = false; khMeterClose(true) }
+  if (MET.g !== G) { MET.g = G; MET.snap = {}; MET.segment = null; MET.combat = false; khMeterClose(true) }
   const fighting = G.state==='play' && (G.big ? raidFighting(G) : G.pull && !G.cleared);
   if (MET.combat && !fighting) khMeterClose(false);
   MET.combat = fighting;
@@ -230,7 +280,7 @@ function drawMeter(c,G) {
   khMeterBadge(c,HUD.meterToggle);
   if (MET.open) {
     const m = HUD.meterBox = khMeterLayout(G), {x,y,w,h} = m, mode = HUD.meter || 0;
-    const T = Math.max(1, mode===0 ? G.t-G.stageT : G.t);
+    const T = khMeterTime(G,mode);
     const u = MET.det && G.byId[MET.det];
     MET.hits.length = 0;
     rr(c,x,y,w,h,7); c.fillStyle = 'rgba(17,16,14,.96)'; c.fill();
@@ -253,6 +303,7 @@ function khMeterTap(p) {
   if (!MET.open || !inBox(HUD.meterBox)) { MET.det = 0; return false }
   const hit = MET.hits.find(inBox);
   if (!hit) return true;
+  if (hit.k==='reset') khMeterReset(G);
   if (hit.k==='close') khMeterClose(false);
   if (hit.k==='tab') {
     HUD.meter = hit.value===HUD.meter ? (hit.value+1)%4 : hit.value;
@@ -268,11 +319,12 @@ function khMeterTap(p) {
 function missMeterTap(p) { return khMeterTap(p) }
 /* 只在进入新关时更新本关的伤害起点，不在折叠或脱战时清账。 */
 function meterSnap() {
+  if(MET.g!==G)MET.segment=null;
   MET.g = G; MET.combat = false; MET.snap = {}; HUD.meterToggle = null;
   khMeterClose(true);
-  if (!G || !G.led) return;
+  if (!G) return;
   for (const u of G.party) {
-    const A = G.led.m[u.id]; MET.snap[u.id] = A ? Object.assign({}, A.d) : {};
+    MET.snap[u.id]={joined:u.joinT,dmg:HUD.mBase?.[u.id]??u.dmg,d:{...G.led?.m[u.id]?.d}};
   }
 }
 if (typeof afterStage === 'function') { const f = afterStage; afterStage = function () { const r = f.apply(this, arguments); meterSnap(); return r } }
