@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`b75ea048`](https://github.com/sd1001902-cell/sd1001902/commit/b75ea048ae825937b0d34221462cce8ab0672446)。05 入口最近改动 [`b75ea048`](https://github.com/sd1001902-cell/sd1001902/commit/b75ea048ae825937b0d34221462cce8ab0672446)，文件哈希 `a4f635d3f003210a48b21c141b1c63710e3a223f`。
+最近游戏提交 2026-12-17 · [`15a8df72`](https://github.com/sd1001902-cell/sd1001902/commit/15a8df724bfd7d819a5ba80e0db534d0d80ab1f3)。05 入口最近改动 [`15a8df72`](https://github.com/sd1001902-cell/sd1001902/commit/15a8df724bfd7d819a5ba80e0db534d0d80ab1f3)，文件哈希 `db47aaab5c592b5ebc818bf2705215a7e632e9f4`。
 
-05 源码共 174 个文件（含图片），按目录列出数量。
+05 源码共 176 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 18](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 20](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 19](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 10](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 21](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 独立鱼形巨鲲，天倾墟周首杀与躲避坠海合计每周至多 3 枚，6 枚兑换。保留鲲鹏、原 13 种编号和存档键。
+本次设计记录 · 每本五区沿桥连续通行，支持寻路、指挥坦克与原地重整。暴击、急速、精通、全能、破甲、回蓝按全身各项分段换算，旧装备生效。五人及十人首领血量提高 1% 至 3%。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
