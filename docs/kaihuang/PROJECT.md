@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`5e57a69d`](https://github.com/sd1001902-cell/sd1001902/commit/5e57a69d538b4884643cd081f94b3c5865056c76)。05 入口最近改动 [`5e57a69d`](https://github.com/sd1001902-cell/sd1001902/commit/5e57a69d538b4884643cd081f94b3c5865056c76)，文件哈希 `0d852e32e88d42775467075c149647b15f795ddb`。
+最近游戏提交 2026-12-18 · [`736c31f8`](https://github.com/sd1001902-cell/sd1001902/commit/736c31f8a3bb2cf52a36fec6f704eb63bdb4a352)。05 入口最近改动 [`736c31f8`](https://github.com/sd1001902-cell/sd1001902/commit/736c31f8a3bb2cf52a36fec6f704eb63bdb4a352)，文件哈希 `16577da89f4724c932b1d36eb9293294c6018727`。
 
-05 源码共 177 个文件（含图片），按目录列出数量。
+05 源码共 183 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 19](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 21](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 20](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 13](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 保留英雄首领生命提高 25%、攻击强度提高 15%。24 名首领分别限时，30 秒与 10 秒预警，狂暴时伤害倍率乘 2.5，再过 8 秒未击败即团灭。幽都英雄队友也随装等成长，普通和旧档沿用原规则。
+本次设计记录 · 英雄三本 24 王在开发版基础上生命再增 20%、攻强再增 25%，相对普通为 1.65 倍和 1.653125 倍。沿用固定比例机制和原时限。18 个主修共用第八技能键，永夜八王分设互动机制，保留原存档。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
