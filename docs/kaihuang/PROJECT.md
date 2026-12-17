@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-17 · [`a3d46bd4`](https://github.com/sd1001902-cell/sd1001902/commit/a3d46bd48c84f1f51bcce31a19a482b542bdb556)。05 入口最近改动 [`a3d46bd4`](https://github.com/sd1001902-cell/sd1001902/commit/a3d46bd48c84f1f51bcce31a19a482b542bdb556)，文件哈希 `335ea008b129edc2e7c1833482f32ccd3a8b2030`。
+最近游戏提交 2026-12-17 · [`4b6cc5ea`](https://github.com/sd1001902-cell/sd1001902/commit/4b6cc5ea5c4a877b0b05740133b560585de0e4d8)。05 入口最近改动 [`4b6cc5ea`](https://github.com/sd1001902-cell/sd1001902/commit/4b6cc5ea5c4a877b0b05740133b560585de0e4d8)，文件哈希 `5b7c471a62bd9795d9c28020cfc1c2f642980b65`。
 
 05 源码共 177 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 19](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 9](../../kaihuang-demo/party05/src/raid/) · [render · 21](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 五人和十人队友仅需求有实战提升的新装备，逐件复核，保留换装历史和属性。故交登记、招募、入会和重组延续记录，玩家掷点不变。
+本次设计记录 · 14 栏按实穿物品显示金色装等，窄屏保留数字，空位隐藏。右侧标明平均装等，属性与存档不变。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
