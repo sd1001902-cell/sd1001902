@@ -56,7 +56,7 @@ function skpDesc(id, st, note, hint) {
       '<p>'+sk.d+'</p><p class="khBurstAura"><b>被动 · '+passive.n+'</b> '+detail+(ready?'自动续期。':passive.lv+' 级自动生效。')+
       ' <button class="khSkillRead" data-khfocus="1">查看各系爆发 〉</button></p></div></div>';
   }
-  const ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost');
+  const ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = khFireCost(st,id,skv(st, id, 'cost'));
   return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + sk.n + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
     '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
     (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +

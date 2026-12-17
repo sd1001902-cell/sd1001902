@@ -61,10 +61,18 @@ function khBasicReady(G, u, id, tid) {
   return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
     dist(u, tg) - tg.r <= (sk.range === 'melee' ? u.r + MELEE_R : sk.range));
 }
+// 炎系主修的两招在野外和副本少耗一成法力。技能页也使用这个静态值。
+function khFireCost(u,id,base){
+  if(u.cls!=='mage'||u.flags?.khBranch!==1)return base;
+  if(id==='m_pyro'||(id==='m_bolt'&&!u.flags.t_frostbolt))return Math.round(base*.9);
+  return base;
+}
 function khSkillCost(G,u,id) {
   const a=u===G.player && G.khProc && khReady(G,id);
   if(a?.free||hasBuff(u, 'flurry'))return 0;
-  const base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
+  let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
+  if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
+    base=khFireCost(u,id,base);
   const k=id==='pl_light' && u===G.player && u.flags.khBranch===2 && khProcActor(G,u) ? 1+.17*Math.min(1,Math.max(0,((u.lv||1)-15)/25)):1;
   return k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
 }

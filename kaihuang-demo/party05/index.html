@@ -2875,10 +2875,18 @@ function khBasicReady(G, u, id, tid) {
   return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
     dist(u, tg) - tg.r <= (sk.range === 'melee' ? u.r + MELEE_R : sk.range));
 }
+// 炎系主修的两招在野外和副本少耗一成法力。技能页也使用这个静态值。
+function khFireCost(u,id,base){
+  if(u.cls!=='mage'||u.flags?.khBranch!==1)return base;
+  if(id==='m_pyro'||(id==='m_bolt'&&!u.flags.t_frostbolt))return Math.round(base*.9);
+  return base;
+}
 function khSkillCost(G,u,id) {
   const a=u===G.player && G.khProc && khReady(G,id);
   if(a?.free||hasBuff(u, 'flurry'))return 0;
-  const base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
+  let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
+  if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
+    base=khFireCost(u,id,base);
   const k=id==='pl_light' && u===G.player && u.flags.khBranch===2 && khProcActor(G,u) ? 1+.17*Math.min(1,Math.max(0,((u.lv||1)-15)/25)):1;
   return k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
 }
@@ -5961,7 +5969,7 @@ function khArcEcho(g,u,ids,m) {
 khRegister('mage',[
   {
     name:'焰心',id:'m_pyro',color:'#ff9957',skills:['m_bolt','m_pyro'],
-    steps:['炎弹暴击刷新炎爆，下一发瞬发，直接伤害提高 50%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
+    steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆，下一发瞬发，直接伤害提高 50%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
     after(g,u,p,id){if(id==='m_phoenix'&&p.rank===4)p.s.bird=true},
     hit(g,u,p,src,tg,amount,crit,o){
       if(src!==u || !o.khFrom)return;
@@ -42121,7 +42129,7 @@ function skpDesc(id, st, note, hint) {
       '<p>'+sk.d+'</p><p class="khBurstAura"><b>被动 · '+passive.n+'</b> '+detail+(ready?'自动续期。':passive.lv+' 级自动生效。')+
       ' <button class="khSkillRead" data-khfocus="1">查看各系爆发 〉</button></p></div></div>';
   }
-  const ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = skv(st, id, 'cost');
+  const ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = khFireCost(st,id,skv(st, id, 'cost'));
   return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + sk.n + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
     '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
     (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +

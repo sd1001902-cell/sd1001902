@@ -52,6 +52,51 @@ function run(){
     close(chance(),panel+.21);
     console.log('人类火法 T2',points,'点，面板',khStatPct(panel),'灵光',khStatPct(panel+.03));
   }
+  // 静态技能页、实战扣费、即时强化与基础自动预留同用一套耗蓝。
+  {
+    CH=ch;
+    const stats=charStats(ch),g=newDungeon(stats,'ruins',887,{}),p=g.player;
+    const e=g.units.find(x=>x.team===1);
+    e.hp=e.hpMax=1e7;e.combat=true;p.target=e.id;p.x=e.x;p.y=e.y+120;
+    const cost=id=>khSkillCost(g,p,id);
+    check.equal(p.flags.khBranch,1);
+    check.ok(p.sk.includes('m_pyro'));
+    for(const [id,expect] of [['m_bolt',27],['m_pyro',72],['m_ice',20],['m_ring',40],['m_phoenix',100],['m_counter',0]]){
+      check.equal(cost(id),expect,id);
+      if(expect)check.ok(skpDesc(id,stats,'','').includes('>'+expect+' 法力<'),id+' 详情耗蓝');
+    }
+    for(const k of ['arena','bg','field','dungeon']){
+      g.kind=k;g.auto=true;
+      const pve=k==='field'||k==='dungeon';
+      check.equal(cost('m_bolt'),pve?27:30);
+      check.equal(cost('m_pyro'),pve?72:80);
+    }
+    g.auto=false;
+    for(const br of [0,2,3]){
+      p.flags.khBranch=br;
+      check.equal(cost('m_bolt'),30);check.equal(cost('m_pyro'),80);
+    }
+    p.flags.khBranch=1;p.flags.t_frostbolt=1;
+    check.equal(cost('m_bolt'),30);
+    delete p.flags.t_frostbolt;
+    check.equal(khSkillCost(g,{...p},'m_pyro'),80);
+    check.equal(khSkillCost(g,{...p},'m_bolt'),30);
+    p.res=27;
+    check.equal(castSk(g,p,'m_bolt'),'ok');check.equal(p.cast.cost,27);
+    cancelCast(g,p);check.equal(p.res,27);
+    p.gcd=0;p.res=72;
+    check.equal(castSk(g,p,'m_pyro'),'ok');check.equal(p.cast.cost,72);
+    finishCast(g,p);check.equal(p.res,0);
+    p.gcd=0;g.khBasic=true;
+    check.ok(khArcFire(g,p,1));
+    p.res=99;check.ok(khBasicReady(g,p,'m_bolt',e.id));
+    p.res=98;check.ok(!khBasicReady(g,p,'m_bolt',e.id));
+    p.res=71;check.equal(castSk(g,p,'m_pyro'),'res');check.ok(khReady(g,'m_pyro'));
+    p.res=72;check.equal(castSk(g,p,'m_pyro'),'ok');
+    check.equal(p.res,0);check.ok(!p.cast&&!khReady(g,'m_pyro'));
+    addBuff(p,'flurry',2);check.equal(cost('m_pyro'),0);
+    check.equal(SK.m_bolt.cost,30);check.equal(SK.m_pyro.cost,80);
+  }
   // 用同一随机值连打两发炎弹。首发未暴击，第二发因薪火提高 3 个百分点而暴击并清层。
   const g=newDungeon(charStats(ch),'ruins',321,{}),u=g.player,e=g.units.find(x=>x.team);
   e.hp=e.hpMax=1000000;
@@ -71,4 +116,4 @@ new Script(js.replace('/* party05-end */',()=>'('+run.toString()+')()'),{filenam
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},
   window:{addEventListener(){}},setInterval(){},check:assert,console
 },{timeout:30000});
-console.log('通过 · T2 火法配装、固定暴击特效、燃心、薪火、焚炽和灵光');
+console.log('通过 · 炎系耗蓝、预留法力、专精隔离、T2 火法配装、固定暴击特效、燃心、薪火、焚炽和灵光');
