@@ -102,9 +102,10 @@
 
 ## 暂停、断线与战利品
 
+- 普通五人本分装时若为全自动，只接管本趟当前首领新生成的奖励。按原资格优先需求，否则贪婪。获胜物品入包，满包转「待领取」，不自动换装或出售。中途分完继续走，尾王结束停在通关页，不重开。点数、获胜者及去向只在本趟战报展示。手动、基础自动、十人本及读档恢复的旧奖励仍手选。
 - 切后台、暂停及离开战斗时清空尚未执行的按键、触控、追击、药水和预按技能。保留当前读条、已选目标和冷却。手动打断施法时清掉同一技能的预按，保留已排队的另一招。
 - 后台停止绘制。团战返回前台后等待玩家继续，菜单下只在需要时重绘。多次收到关页与恢复事件时只计算一次离线收益。
-- 掷点、分装和队列结束须在本机保存后才进入下一步。失败时保留本页点数，重试不再掷骰。公会发装失败回滚后可附带 khGuildPending 标志，读档后复核获奖成员及装备再补发。旧档无需迁移。
+- 掷点结果先保存再发装。自动领取与下一件掷点或整箱出队一同保存，写入成功才继续推进副本。失败时保留本页点数，重试不再掷骰。公会发装失败回滚后可附带 khGuildPending 标志，读档后复核获奖成员及装备再补发。旧档无需迁移。
 - 写入失败时拦住切换角色和可能覆盖本页修改的同步。重试保存当前进度，紧急导出可直接生成本页的未加密备份。关页前须确认保存或备份成功。
 
 ## 存档与恢复
@@ -138,7 +139,7 @@
 | 装备进阶与招式 | [套装预览](../../kaihuang-demo/party05/src/gear/sets.js)、[部件和徽纹](../../kaihuang-demo/party05/src/art/fusion/insignia.js)、[技能姿势](../../kaihuang-demo/party05/src/render/skill-pose.js)、[职业动作](../../kaihuang-demo/party05/src/art/fusion/motion.js)、[外观回归](../../kaihuang-demo/party05/tests/p0-test.cjs) |
 | 幻化与染色 | [解锁和方案](../../kaihuang-demo/party05/src/gear/vanity.js)、[试穿](../../kaihuang-demo/party05/src/ui/vanity.js)、[绘制](../../kaihuang-demo/party05/src/art/outfits.js)、[导入校验](../../kaihuang-demo/party05/src/save/validate.js) |
 | NPC、相册与天气 | [身份](../../kaihuang-demo/party05/src/art/fusion/identity.js)、[营地](../../kaihuang-demo/party05/src/art/fusion/locals.js)、[相册](../../kaihuang-demo/party05/src/ui/album.js)、[天气与观景](../../kaihuang-demo/party05/src/render/atmosphere.js)、[回归](../../kaihuang-demo/party05/tests/world-test.cjs) |
-| 暂停与结算 | [主循环](../../kaihuang-demo/party05/src/core/main.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [操作](../../kaihuang-demo/party05/tests/controls-test.cjs) · [周进度](../../kaihuang-demo/party05/tests/weekly-test.cjs) · [掷点](../../kaihuang-demo/party05/tests/rewards-test.cjs) |
+| 暂停与结算 | [主循环](../../kaihuang-demo/party05/src/core/main.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [操作](../../kaihuang-demo/party05/tests/controls-test.cjs) · [周进度](../../kaihuang-demo/party05/tests/weekly-test.cjs) · [掷点](../../kaihuang-demo/party05/tests/rewards-test.cjs) · [自动掷点](../../kaihuang-demo/party05/tests/auto-roll-test.cjs) |
 | 技能生效与画面落点 | [施法与选敌](../../kaihuang-demo/party05/src/combat/skills.js) · [天赋变体](../../kaihuang-demo/party05/src/combat/talents.js) · [命中判定](../../kaihuang-demo/party05/src/combat/engine.js) `khProjectileDamage` · [特效](../../kaihuang-demo/party05/src/render/battle.js) `khFxAnchor` · [坐骑](../../kaihuang-demo/party05/src/art/mounts.js) |
 | 画面与性能 | [主城](../../kaihuang-demo/party05/src/render/city.js) · [战斗](../../kaihuang-demo/party05/src/render/battle.js) · [预警](../../kaihuang-demo/party05/src/render/telegraphs.js) · [界面](../../kaihuang-demo/party05/src/ui/) |
 

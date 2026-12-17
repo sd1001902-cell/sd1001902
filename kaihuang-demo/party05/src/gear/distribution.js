@@ -1,5 +1,5 @@
 /* 首领战利品。保存物品、意向和每一轮点数，切页或重进不会重掷。
-   只在玩家明确选择时入包、换装或出售，不保存指向战斗对象的引用。 */
+   五人本全自动可收进背包或暂存。换装和出售仍需手动，存档不引用战斗对象。 */
 const KH_CHOICE = {need:'需求',greed:'贪婪',pass:'放弃'};
 // 写盘失败的队列按当前页面跟踪。仅当会员的装备需要补发时，在本轮记录待处理标记。
 const khLootUnsaved=new WeakSet();
@@ -33,6 +33,8 @@ function khQueueLoot(boss,last) {
       }
     }
     (CH.khLoot || (CH.khLoot=[])).push(q);
+    // 会话内只认本次击杀生成的对象，重进后继续手动处理未分完的旧奖励。
+    if(G.five)G.five.loot=q;
   }
   if(!saveGame()&&CH.khLoot?.length)khLootUnsaved.add(CH.khLoot[0]);
 }
@@ -232,15 +234,48 @@ function khLootRecap(q) {
   return khLootStyle()+'<div class="khl">'+khLootHeader(q)+team+steed+khDropCard(kept,q.before||{})+rows+
     (q.last?'<div class="khl-hint">通关奖励　+40 金币</div>':'')+'</div>';
 }
-function khRunLoot(done) {
+// 只保留本趟的战报，避免把整份队员快照或已发放物品再次写入存档。
+function khFiveReceipts(five,q){
+  const log=five.receipts || (five.receipts=[]);
+  const rows=q.rolls.map(r=>{
+    const me=r.rolls.find(x=>x.me),winner=r.rolls[r.win];
+    return {id:r.id,choice:me.choice,points:me.v,who:winner.n,winChoice:winner.choice,winPoints:winner.v,claim:r.claim};
+  });
+  const mount=q.rolls[0]?.mount;
+  log.push({title:q.title,rows,mount});
+  if(!q.last){
+    const held=rows.filter(r=>r.claim==='hold').length;
+    feed('自动掷点 · 入包 '+rows.filter(r=>r.claim==='bag').length+' 件'+(held?' · 待领取 '+held+' 件':''),'#ffda97');
+    if(mount)feed('获得坐骑 · '+KH_MOUNTS[mount].n,'#ffda97');
+  }
+}
+function khFiveLootSummary(five){
+  if(!five?.receipts?.length)return '';
+  let bag=0,held=0;
+  const rows=five.receipts.map(q=>{
+    const lines=q.rows.map(r=>{
+      if(r.claim==='bag')bag++;
+      if(r.claim==='hold')held++;
+      const out=r.claim==='hold'?'背包待领取':r.claim==='bag'?'已入包':
+        esc(r.who)+' '+KH_CHOICE[r.winChoice]+' '+r.winPoints+' 点获得';
+      return '<div>'+itName(r.id)+'　'+KH_CHOICE[r.choice]+' '+r.points+' 点　'+out+'</div>';
+    });
+    if(q.mount)lines.push('<div class="gold">坐骑入藏 · '+esc(KH_MOUNTS[q.mount].n)+'</div>');
+    return '<b class="gold">'+esc(q.title)+'</b>'+lines.join('');
+  });
+  return '<details class="note" style="line-height:1.6"><summary style="cursor:pointer;padding:5px 0">自动掷点 · 入包 '+bag+' 件'+
+    (held?' · 待领取 '+held+' 件':'')+'　查看明细</summary>'+rows.join('')+'</details>';
+}
+function khRunLoot(done,boss) {
   const q=CH.khLoot?.[0];
   if (!q) { done(); return [] }
   PAUSED=true;
-  const box=$('#s-pop .pop');
-  box.classList.add('khLootBox');
-  let page=0;
+  let auto=!!(boss && q.boss===boss && G?.kind==='dungeon' && G.five?.loot===q &&
+    G.auto && !G.raid && !q.rolls.some(r=>r.teamMount));
+  let box, page=0;
   // 每次重画使旧回调失效，连点或已移除的按钮不能再次结算。
   function panel(html,buttons) {
+    if(!box){box=$('#s-pop .pop');box.classList.add('khLootBox')}
     const stamp=++page, active=()=>stamp===page && CH?.khLoot?.[0]===q;
     popup('',html,buttons.map(b=>({...b,fn:()=>{if (!b.disabled && active()) b.fn()}})));
     const el=$('#pbody');el.scrollTop=0;
@@ -287,7 +322,11 @@ function khRunLoot(done) {
       queue.unshift(q);CH.khLoot=queue;
       retry(finish);return;
     }
-    page++;khLootUnsaved.delete(q);box.classList.remove('khLootBox');
+    page++;khLootUnsaved.delete(q);box?.classList.remove('khLootBox');
+    if(G?.five?.loot===q){
+      delete G.five.loot;
+      if(auto)khFiveReceipts(G.five,q);
+    }
     if (CH.khLoot?.length) {khRunLoot(done);return}
     if (G) syncHero(); else PAUSED=false;
     done();
@@ -326,7 +365,8 @@ function khRunLoot(done) {
   function draw() {
     const r=q.rolls[q.index];if (!r) {
       const wing=q.rolls[0]?.teamMount;
-      if(wing&&!wing.decided)wingPanel(wing);else recap();
+      if(auto)finish();
+      else if(wing&&!wing.decided)wingPanel(wing);else recap();
       return;
     }
     // 05 旧版未分完的奖励在队列外层记录首领，恢复来源且保留旧点数。
@@ -336,25 +376,33 @@ function khRunLoot(done) {
     if(!r.announced&&(it.legend||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
-    const btn=[], next=()=>{ q.index++;commit(draw) };
+    // 两种模式共用投骰、同点加掷、公会分装与存盘。自动领取后与下一次决定或出队一起保存。
+    const btn=[], next=()=>{ q.index++;if(auto)draw();else commit(draw) };
     if (!r.decided) {
+      const choose=choice=>{
+        if (!khDecideRoll(CH,r,choice)){
+          if(auto){auto=false;draw()}
+          return;
+        }
+        q.before ||= {...CH.eq}; r.gear={...CH.eq}; r.before=old||''; r.slot=slot;
+        settle(r,()=>{
+          if(G)socialLoot([r],q.boss);
+          if(!auto)sfx('dice');
+          draw();
+        });
+      };
+      if(auto)return choose(use?'need':'greed');
       for (const choice of ['need','greed','pass']) btn.push({
         t:KH_CHOICE[choice], big:choice==='need' && use, disabled:choice==='need' && !use,
-        fn:()=>{
-          if (!khDecideRoll(CH,r,choice)) return;
-          q.before ||= {...CH.eq}; r.gear={...CH.eq}; r.before=old||''; r.slot=slot;
-          settle(r,()=>{
-            if(G)socialLoot([r],q.boss);
-            sfx('dice');draw();
-          });
-        }
+        fn:()=>choose(choice)
       });
     } else if (r.won && !r.claim) {
       const take=how=>{
-        if (!khClaimRoll(CH,r,how,how==='sell')) {draw();return}
+        if (!khClaimRoll(CH,r,how,how==='sell')) {auto=false;draw();return}
         if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend?'relic':'gear',it.q);
         next();
       };
+      if(auto)return take(full?'hold':'bag');
       if (khCanSlot(CH,it,slot) && !khGearLocked(CH) && old!==r.id && (!full || !old)) btn.push({t:'换上',big:true,fn:()=>take('wear')});
       if (!full) btn.push({t:'收下',big:!btn.length,fn:()=>take('bag')});
       else {
@@ -363,7 +411,8 @@ function khRunLoot(done) {
         btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
       }
       if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
-    } else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
+    } else if(auto)return next();
+    else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
     panel(rollHtml(q),btn);
   }
   if(khLootUnsaved.has(q))commit(draw);else draw();
