@@ -256,7 +256,7 @@ function drawHud(c, G) {
       const timer=left<60&&!B.enr?'狂暴 '+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
-      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15:55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
+      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
     }
     const sh = stRowTarget(c, G, B, x, y + 20, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
     if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 26 + sh, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
@@ -283,6 +283,7 @@ function drawHud(c, G) {
     txt(c, G.dg.n + ' · ' + G.stage.n, R - 46, 20, '600 11.5px ' + FONTS, '#e8d8ac', 'right', 3);
     for (let i = 0; i < G.dg.stages.length; i++) { const x = R - 46 - (G.dg.stages.length - 1 - i) * 14, on = i < G.stageI || (i === G.stageI && G.cleared); c.beginPath(); if (G.dg.stages[i].boss) { c.moveTo(x, 27); c.lineTo(x + 5, 32); c.lineTo(x, 37); c.lineTo(x - 5, 32); c.closePath() } else c.arc(x, 32, 3.5, 0, TAU); c.fillStyle = on ? '#ffd766' : i === G.stageI ? '#d86a58' : 'rgba(90,82,70,.9)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1; c.stroke() }
   }
+  if (G.ks) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
   // —— 底下正中：自己的血、能量、读条 ——
   { const {x,y,w}=HUD.vitals, cx=x+w/2, fr=Math.max(0,P.hp/P.hpMax);
     rr(c, x - 2, y - 2, w + 4, 24, 4); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = '#5a4f3c'; c.lineWidth = 1; c.stroke();

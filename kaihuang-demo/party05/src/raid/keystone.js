@@ -135,7 +135,7 @@ function ksInit(G, id, o) {
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
   G.ks = { dg: id, lv, aff, has, dmgK: K.dmg * sc * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
-    own: o.own !== false, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
+    own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
 }
 const ksTime = G => G.ks.res ? G.ks.res.time : G.t - G.ks.t0 + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
@@ -417,7 +417,7 @@ function ksAbandon(ch, G) {
   const K = G && G.ks; if (!K || K.done || K.paid) return false; K.paid = true; K.done = true;
   if (G.t - K.t0 > 180) ksLearn(G, 1);
   ksSync(ch);
-  if (K.own && ch.keystone) { ch.keystone.lv = Math.max(KS_MIN, ch.keystone.lv - 1); return true }
+  if (K.own && ch.keystone) { if (!K.pre) ch.keystone.lv = Math.max(KS_MIN, ch.keystone.lv - 1); return true }      // 从秘境碑进的本，进本时已经降过一层
   return false;
 }
 // 每个参加的队友：本周这几个词缀在这个本上各涨一点熟练（满 12）

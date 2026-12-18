@@ -20,8 +20,8 @@ function cityView() {
 function cityAt(fac, W, H, p) { const u = Math.min(W / 866, H / 400), gy = H * .6; return fac === 'star' ? [W * p[0] + p[1] * u, gy + p[2] * u] : [W * p[0] + p[1] * u, H * p[2]] }
 /* B 的匾挂在哪（匾下面尖角指的那一点）：[横向比例, 横向偏移 u, 扶桑营离地面线 u / 钟塔城画面高度比例] */
 const CITY_B = {
-  star: { 'sp-gate': [.82, 0, -104], 'sp-dg': [.56, 0, -140], 'sp-shop': [.2, 0, -100], 'sp-arena': [.335, 0, -128], 'sp-bg': [.655, 0, -84] },      /* 城门的门匾、天边的遗迹、摊子、兵器架、战鼓 */
-  seal: { 'sp-gate': [.8, 0, .29], 'sp-dg': [.635, 0, .44], 'sp-shop': [.27, 0, .47], 'sp-arena': [.37, 0, .31], 'sp-bg': [.14, 0, .33] },      /* 城门、天边的遗迹、摊子、两面蓝旗 */
+  star: { 'sp-gate': [.82, 0, -104], 'sp-dg': [.56, 0, -140], 'sp-shop': [.2, 0, -100], 'sp-arena': [.335, 0, -128], 'sp-bg': [.655, 0, -84], 'sp-ks': [.45, 0, -96] },      /* 城门的门匾、天边的遗迹、摊子、兵器架、战鼓 */
+  seal: { 'sp-gate': [.8, 0, .29], 'sp-dg': [.635, 0, .44], 'sp-shop': [.27, 0, .47], 'sp-arena': [.37, 0, .31], 'sp-bg': [.14, 0, .33], 'sp-ks': [.52, 0, .38] },      /* 城门、天边的遗迹、摊子、两面蓝旗 */
 };
 /* A 的商人牌：摊子顶上 */
 const CITY_SHOP = { star: [.2, 0, -110], seal: [.27, 0, .45] };
@@ -178,12 +178,12 @@ function cityLay() {
   let folkR = W - sr - 20;
   if (lay === 'a') {
     const cw = KH_DETAIL?clamp((W-sl-sr)*.183,132,156):178, ch = KH_DETAIL?46:50, gap = KH_DETAIL?clamp(H*.014,5,9):6, x = W - sr - cw;
-    const top=KH_DETAIL?Math.max(50,H*.433-2*ch-1.5*gap):46; CITY_COL.forEach((id, i) => place(id, x, top + i * (ch + gap)));
+    const top=KH_DETAIL?Math.max(50,H*.433-2*ch-1.5*gap):46; [...CITY_COL, 'sp-ks'].forEach((id, i) => place(id, x, top + i * (ch + gap)));
     const [sx, sy] = KH_DETAIL?khCityArt.anchor(fac,W,H,'market'):cityAt(fac, W, H, CITY_SHOP[fac]); place('sp-shop', clamp(sx - cw / 2, sl, x - cw - 12), Math.max(top, sy - ch));
     folkR = KH_DETAIL?Math.min(W-sr-25,W*.905):x-18;
   } else {
     const bw = 136, bh = 44, R = [], free = (x, y) => !R.some(r => x < r[2] + 6 && r[0] < x + bw + 6 && y < r[3] + 8 && r[1] < y + bh + 8);
-    for (const id of ['sp-dg', 'sp-gate', 'sp-arena', 'sp-shop', 'sp-bg']) {      /* 先排的占位；后排的撞了先左右挪（小尖还指着原来那点），再往上下挪 */
+    for (const id of ['sp-dg', 'sp-gate', 'sp-arena', 'sp-shop', 'sp-bg', 'sp-ks']) { if (!$('#' + id)) continue;      /* 先排的占位；后排的撞了先左右挪（小尖还指着原来那点），再往上下挪 */
       const [ax, ay] = cityAt(fac, W, H, CITY_B[fac][id]), y0 = clamp(ay - 9 - bh, top, H - 72 - bh), lim = bw / 2 - 16; let best = null;
       for (const dy of [0, -28, 28, -56, 56]) { for (const dx of [0, -24, 24, -48, 48, -lim, lim]) { const x = clamp(ax - bw / 2 + dx, sl, W - sr - bw), y = clamp(y0 + dy, top, H - 72 - bh); if (free(x, y)) { best = [x, y]; break } } if (best) break }
       const [x, y] = best || [clamp(ax - bw / 2, sl, W - sr - bw), y0]; R.push([x, y, x + bw, y + bh]); place(id, x, y);

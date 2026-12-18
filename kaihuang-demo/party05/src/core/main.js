@@ -185,6 +185,7 @@ function resetPlay() {
   HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
 function enterCity() {
+  if (G && G.ks) ksAbandon(CH, G);      // 山海秘境没打完就回城：这把结束，镇石不升
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
@@ -269,7 +270,7 @@ function metaEvents() {
       // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
       khStageStart(); meterSnap();
       break;
-    case 'clear': dirty = true; if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
+    case 'clear': dirty = true; if (G.ks) break; if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;
@@ -327,7 +328,7 @@ function frame(now) {
   const on = live();
   if (on) {
     ACC += dt; let n = 0;
-    while (ACC >= TICK && n++ < 6) { keyInput(); tickG(G); metaEvents(); drainEvents(G); ACC -= TICK; if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
+    while (ACC >= TICK && n++ < 6) { keyInput(); tickG(G); metaEvents(); drainEvents(G); ACC -= TICK; if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
     if (n >= 6) ACC = 0;
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
     SAVET -= dt; if (SAVET <= 0) { SAVET = 20; saveGame() }

@@ -109,6 +109,7 @@
 - **词缀**：饕餮（小怪死时身边同伴回 15% 血）、相柳（怪死留 6 秒毒池，每秒 4% 最大生命）、刑天（首领和大怪三成血以下狂怒，伤害 +30%、攻速 +20%）、毕方（每 25 秒点燃一人 6 秒，烧到 5 码内队友，要跑开）每周一个；5 层起加鲲化（首领每 30 秒召两条小鲲，越拖越疼）或九婴（小怪读九婴啼，不打断全队掉两成）。10 层赛季词缀第二期做。
 - **队友熟练**：沿用团本熟练度新规则 `khCrewRateBase`，每个本每个词缀单独记，满 12 级减约 76% 失误，最低 0.5%。
 - **奖励**：每趟只给玩家一件（队友不记），五人本装备的镇石版。2–4 层同英雄五人本，10 层同普通团本套装装等，15 层接近英雄团本，再往上不涨，超时低一档；不出套装和传说。周宝箱按上周最好一层，自己挑部位。12 层以上偶尔出晨星碎片。秘境分是五个本最好成绩之和。
+- **界面**：主城「秘境碑」在城内列表里，不挡路，副本页也有入口。面板只放图和一句话：镇石、本周词缀、本周最好、秘境分、周宝箱、五本最好成绩。开本时镇石先降一层并存档，打完再按原层数结算。战斗里计时条在小地图下面，不和首领血条抢位置。秘境里不能中途换人。
 - **社交（第一期第三块）**：电脑玩家有秘境分和带镇石的队伍，集合石多一页「找队伍」，频道里求带、组人、吐槽词缀、炫耀，带人有回报。
 
 代码：[raid/keystone.js](../../kaihuang-demo/party05/src/raid/keystone.js) 一个文件管镇石、词缀、队友应对、自动寻路和结算，只在 `G.ks` 存在时通过几处钩子接管（tick.js 刷怪和清场、engine.js 伤害和击杀、five-map.js 封门和寻路、party-ai.js 打断和走位、enemies.js 读条结束）。存档字段在 [validate.js](../../kaihuang-demo/party05/src/save/validate.js)。
@@ -236,7 +237,7 @@
 | 入场、配队、周进度 | [dgWhy](../../kaihuang-demo/party05/src/ui/character.js) → [raidNeedWhy](../../kaihuang-demo/party05/src/render/sky.js) · [招募](../../kaihuang-demo/party05/src/raid/recruit.js) · [raidFrom](../../kaihuang-demo/party05/src/raid/weekly.js) |
 | 首领与队友 | [团本机制](../../kaihuang-demo/party05/src/raid/) · [战斗循环](../../kaihuang-demo/party05/src/combat/tick.js) · [队友行为](../../kaihuang-demo/party05/src/raid/companion-ai.js) |
 | 套装、掉落、分装、坐骑 | [khSetCount](../../kaihuang-demo/party05/src/gear/sets.js) · [khDrawLoot](../../kaihuang-demo/party05/src/gear/drops.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [KH_MOUNTS](../../kaihuang-demo/party05/src/player/mounts.js) |
-| 山海秘境 | [镇石、词缀、结算](../../kaihuang-demo/party05/src/raid/keystone.js) · [层数数值](../../kaihuang-demo/party05/src/combat/tuning.js) `KH_KEYSTONE` · [流程](../../kaihuang-demo/party05/tests/keystone-flow-test.cjs) · [词缀](../../kaihuang-demo/party05/tests/keystone-affix-test.cjs) · [存档](../../kaihuang-demo/party05/tests/keystone-save-test.cjs) |
+| 山海秘境 | [镇石、词缀、结算](../../kaihuang-demo/party05/src/raid/keystone.js) · [层数数值](../../kaihuang-demo/party05/src/combat/tuning.js) `KH_KEYSTONE` · [流程](../../kaihuang-demo/party05/tests/keystone-flow-test.cjs) · [词缀](../../kaihuang-demo/party05/tests/keystone-affix-test.cjs) · [存档](../../kaihuang-demo/party05/tests/keystone-save-test.cjs) · [界面](../../kaihuang-demo/party05/src/ui/keystone.js) · [界面测试](../../kaihuang-demo/party05/tests/keystone-ui-test.cjs) |
 | 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
 | 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |
 | 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |

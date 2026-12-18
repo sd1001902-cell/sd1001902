@@ -14156,7 +14156,7 @@ function ksInit(G, id, o) {
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
   G.ks = { dg: id, lv, aff, has, dmgK: K.dmg * sc * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
-    own: o.own !== false, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
+    own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
 }
 const ksTime = G => G.ks.res ? G.ks.res.time : G.t - G.ks.t0 + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
@@ -14438,7 +14438,7 @@ function ksAbandon(ch, G) {
   const K = G && G.ks; if (!K || K.done || K.paid) return false; K.paid = true; K.done = true;
   if (G.t - K.t0 > 180) ksLearn(G, 1);
   ksSync(ch);
-  if (K.own && ch.keystone) { ch.keystone.lv = Math.max(KS_MIN, ch.keystone.lv - 1); return true }
+  if (K.own && ch.keystone) { if (!K.pre) ch.keystone.lv = Math.max(KS_MIN, ch.keystone.lv - 1); return true }      // 从秘境碑进的本，进本时已经降过一层
   return false;
 }
 // 每个参加的队友：本周这几个词缀在这个本上各涨一点熟练（满 12）
@@ -34096,7 +34096,8 @@ function drainEvents(G) {
   tal2Events(G);      /* 天赋第二层以后的事件（42_tal2fx.js） */
   if (G.kind === 'dungeon') crewEvents(G);      /* 子：队友犯了错头顶冒一句（67_party.js） */
   if (G.m6) for (const e of G.ev) mech6Events(G, e);      /* 第五个小副本的大字和声音（45_mech6.js） */
-  if (G.m7) for (const e of G.ev) mech7Events(G, e);      /* 第二个团本「天倾墟」的大字和声音（45_mech7.js） */
+  if (G.m7) for (const e of G.ev) mech7Events(G, e);
+  if (G.ks) for (const e of G.ev) ksEvents(G, e);      /* 山海秘境的大字和播报（ui/keystone.js） */      /* 第二个团本「天倾墟」的大字和声音（45_mech7.js） */
   for (const e of G.ev) switch (e.k) {
     case 'fiveShift': fiveShiftView(G, e); break;
     default: mech2Events(G, e); break;      // 第二个副本的事件（在文件末尾）
@@ -34728,6 +34729,7 @@ function render(G, al) {
   if (G.kind === 'dungeon') drawMech(c, G, t);
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
   if (G.kind === 'bg') drawBg(c, G, t);      /* 战场：据点的圈、对面铺在地上的东西（66_bg.js） */
+  if (G.ks) ksDraw(c, G, t);      /* 山海秘境：毒滩、火圈、狂怒红光 */
   // 地上的危险区：全场最显眼的红
   let inDanger = false;
   for (const z of G.zones) {
@@ -42383,7 +42385,7 @@ function drawHud(c, G) {
       const timer=left<60&&!B.enr?'狂暴 '+Math.max(0,Math.ceil(left))+' 秒':Math.floor(ft/60)+':'+('0'+Math.floor(ft%60)).slice(-2);
       c.font='600 11px '+FONTN;
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
-      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15:55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
+      txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
     }
     const sh = stRowTarget(c, G, B, x, y + 20, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
     if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 26 + sh, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
@@ -42410,6 +42412,7 @@ function drawHud(c, G) {
     txt(c, G.dg.n + ' · ' + G.stage.n, R - 46, 20, '600 11.5px ' + FONTS, '#e8d8ac', 'right', 3);
     for (let i = 0; i < G.dg.stages.length; i++) { const x = R - 46 - (G.dg.stages.length - 1 - i) * 14, on = i < G.stageI || (i === G.stageI && G.cleared); c.beginPath(); if (G.dg.stages[i].boss) { c.moveTo(x, 27); c.lineTo(x + 5, 32); c.lineTo(x, 37); c.lineTo(x - 5, 32); c.closePath() } else c.arc(x, 32, 3.5, 0, TAU); c.fillStyle = on ? '#ffd766' : i === G.stageI ? '#d86a58' : 'rgba(90,82,70,.9)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 1; c.stroke() }
   }
+  if (G.ks) ksHud(c, G, HUD.map);      /* 山海秘境：小地图下面的倒计时、镇压度、词缀（ui/keystone.js） */
   // —— 底下正中：自己的血、能量、读条 ——
   { const {x,y,w}=HUD.vitals, cx=x+w/2, fr=Math.max(0,P.hp/P.hpMax);
     rr(c, x - 2, y - 2, w + 4, 24, 4); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = '#5a4f3c'; c.lineWidth = 1; c.stroke();
@@ -43037,6 +43040,7 @@ function buildCity() {
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); if(b.dataset.k==='stone')openMeetStone(null,()=>{buildCity();uiShow('city')});else openMenu(b.dataset.k) };
   arenaSpot();      // 竞技场的热点（65_arena.js）
   bgSpot();      /* 战场的热点（66_bg.js） */
+  ksSpot();      /* 山海秘境的秘境碑（ui/keystone.js），没开放时不出现 */
   socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
   cityLay();      /* 排版：热点牌、自己站哪、大屏不放大（61_city.js） */
   paintIcons($('#s-city'));
@@ -43184,6 +43188,7 @@ function showResult() {
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; saveGame(); sfx('win');
   popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : khFiveLootSummary(G.five) + '<div style="min-width:560px">' + rows + '</div>') + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+  ksNormalNote(G);      /* 满级打通五人本：第一次给镇石（ui/keystone.js） */
 }
 function khRegroup() {
   // 撤回时队员可能还活着，不能依赖阵亡来清除北冥等延迟伤害。
@@ -43205,7 +43210,9 @@ function khRetreatPrompt() {
   PAUSED=true;
   const name=(g.heroic?'英雄 · ':'')+(g.boss?.name || g.region?.n || g.stage.n);
   const alive=g.party.filter(u=>u.alive).length;
-  const hint=g.big
+  const hint=g.ks
+    ? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城就结束这把秘境，镇石不会升层。'
+    : g.big
     ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
     : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
   const html='<div class="rws" style="justify-content:center"><span class="rw gold">'+esc(name)+'</span>'+
@@ -43236,7 +43243,7 @@ function khRetreatPrompt() {
     {t:'放弃回城',fn:()=>choose('leave')}
   ]);
 }
-function showWipe() { if (G.big) return showRaidWipe();      /* 团本大地图：在复活点站起来 */
+function showWipe() { if (G.big) return showRaidWipe(); if (G.ks) return ksWipe();      /* 团本大地图：在复活点站起来 */
   PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose') }
 function showIdle(r, done) {
   const h = Math.floor(r.h), m = Math.round((r.h - h) * 60);
@@ -43262,7 +43269,7 @@ function openDgPick(heroic=false) {
       '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? '' : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
   }).join('') + '</div>';
   const back=()=>openDgPick(heroic);
-  popup('副本', h, [{ t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
+  popup('副本', h, [...(ksOpen(CH) ? [{ t: '秘境碑', fn: () => ksPanel(back) }] : []), { t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
   const modes=$$('#pbody [data-raid-mode]'), cards=$$('#pbody .dgc');
   // 切换难度只更新团本的进度与锁定状态，复用刚画好的首领画像。
   function refresh(){
@@ -43326,8 +43333,8 @@ function cityView() {
 function cityAt(fac, W, H, p) { const u = Math.min(W / 866, H / 400), gy = H * .6; return fac === 'star' ? [W * p[0] + p[1] * u, gy + p[2] * u] : [W * p[0] + p[1] * u, H * p[2]] }
 /* B 的匾挂在哪（匾下面尖角指的那一点）：[横向比例, 横向偏移 u, 扶桑营离地面线 u / 钟塔城画面高度比例] */
 const CITY_B = {
-  star: { 'sp-gate': [.82, 0, -104], 'sp-dg': [.56, 0, -140], 'sp-shop': [.2, 0, -100], 'sp-arena': [.335, 0, -128], 'sp-bg': [.655, 0, -84] },      /* 城门的门匾、天边的遗迹、摊子、兵器架、战鼓 */
-  seal: { 'sp-gate': [.8, 0, .29], 'sp-dg': [.635, 0, .44], 'sp-shop': [.27, 0, .47], 'sp-arena': [.37, 0, .31], 'sp-bg': [.14, 0, .33] },      /* 城门、天边的遗迹、摊子、两面蓝旗 */
+  star: { 'sp-gate': [.82, 0, -104], 'sp-dg': [.56, 0, -140], 'sp-shop': [.2, 0, -100], 'sp-arena': [.335, 0, -128], 'sp-bg': [.655, 0, -84], 'sp-ks': [.45, 0, -96] },      /* 城门的门匾、天边的遗迹、摊子、兵器架、战鼓 */
+  seal: { 'sp-gate': [.8, 0, .29], 'sp-dg': [.635, 0, .44], 'sp-shop': [.27, 0, .47], 'sp-arena': [.37, 0, .31], 'sp-bg': [.14, 0, .33], 'sp-ks': [.52, 0, .38] },      /* 城门、天边的遗迹、摊子、两面蓝旗 */
 };
 /* A 的商人牌：摊子顶上 */
 const CITY_SHOP = { star: [.2, 0, -110], seal: [.27, 0, .45] };
@@ -43484,12 +43491,12 @@ function cityLay() {
   let folkR = W - sr - 20;
   if (lay === 'a') {
     const cw = KH_DETAIL?clamp((W-sl-sr)*.183,132,156):178, ch = KH_DETAIL?46:50, gap = KH_DETAIL?clamp(H*.014,5,9):6, x = W - sr - cw;
-    const top=KH_DETAIL?Math.max(50,H*.433-2*ch-1.5*gap):46; CITY_COL.forEach((id, i) => place(id, x, top + i * (ch + gap)));
+    const top=KH_DETAIL?Math.max(50,H*.433-2*ch-1.5*gap):46; [...CITY_COL, 'sp-ks'].forEach((id, i) => place(id, x, top + i * (ch + gap)));
     const [sx, sy] = KH_DETAIL?khCityArt.anchor(fac,W,H,'market'):cityAt(fac, W, H, CITY_SHOP[fac]); place('sp-shop', clamp(sx - cw / 2, sl, x - cw - 12), Math.max(top, sy - ch));
     folkR = KH_DETAIL?Math.min(W-sr-25,W*.905):x-18;
   } else {
     const bw = 136, bh = 44, R = [], free = (x, y) => !R.some(r => x < r[2] + 6 && r[0] < x + bw + 6 && y < r[3] + 8 && r[1] < y + bh + 8);
-    for (const id of ['sp-dg', 'sp-gate', 'sp-arena', 'sp-shop', 'sp-bg']) {      /* 先排的占位；后排的撞了先左右挪（小尖还指着原来那点），再往上下挪 */
+    for (const id of ['sp-dg', 'sp-gate', 'sp-arena', 'sp-shop', 'sp-bg', 'sp-ks']) { if (!$('#' + id)) continue;      /* 先排的占位；后排的撞了先左右挪（小尖还指着原来那点），再往上下挪 */
       const [ax, ay] = cityAt(fac, W, H, CITY_B[fac][id]), y0 = clamp(ay - 9 - bh, top, H - 72 - bh), lim = bw / 2 - 16; let best = null;
       for (const dy of [0, -28, 28, -56, 56]) { for (const dx of [0, -24, 24, -48, 48, -lim, lim]) { const x = clamp(ax - bw / 2 + dx, sl, W - sr - bw), y = clamp(y0 + dy, top, H - 72 - bh); if (free(x, y)) { best = [x, y]; break } } if (best) break }
       const [x, y] = best || [clamp(ax - bw / 2, sl, W - sr - bw), y0]; R.push([x, y, x + bw, y + bh]); place(id, x, y);
@@ -45426,7 +45433,8 @@ function openCrewCard(u) {
     '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il ?? khGuildIl(heroEq(u))) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
     '<div class="zrow">' + crewStats(u) + '</div>' + crewRaidCard(G, u) +
     '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
-  if (G.raid) {
+  if (G.ks) popup('', h + '<div class="note">山海秘境里不能中途换人，打完再说。</div>', [...khInviteCrew(u), { t: '返回', big: 1, fn: crewResume }]);
+  else if (G.raid) {
     const asks = !!u.khBreak;
     popup('', h, [...khInviteCrew(u), { t: asks ? '让他休息' : '换人', big: 1, fn: () => openRecruit(u, r) },
       { t: asks ? '再试一次' : '留队', fn: () => {
@@ -45493,7 +45501,7 @@ function crewEvents(G) {
       else if (e.k === 'wipe') { crewRaidFinish(G, false); r.awake = !G.khRetreat }
     }
     if (e.k === 'oops') { const u = G.byId[e.u]; if (u && u.alive || e.why === 'die') crewSay(u, e.why) }
-    else if (e.k === 'clear' && G.kind === 'dungeon' && !e.last) {
+    else if (e.k === 'clear' && G.kind === 'dungeon' && !e.last && !G.ks) {      // 秘境里不能中途换人，不提示踢人
       const bad = G.party.filter(u => u.kind === 'bot' && crewVerdict(u, G).k === 'bad');
       let tip = false; try { tip = !localStorage.getItem('kh_party05_tip_crew') } catch (er) { }
       if (bad.length && !G.zTip) { G.zTip = 1; feed(bad[0].name + ' 这趟老犯错——点左边他的格子能踢掉换人', '#ff9a80') }
@@ -54922,6 +54930,166 @@ if(typeof window!=='undefined')window.addEventListener('keydown',e=>{
   else if($('#s-bonds')?.khCloseAlbum)$('#s-bonds').khCloseAlbum();
   else $('#s-bonds')?.khExit();
 },true);
+/* ============================================================
+   山海秘境的界面：主城的「秘境碑」、面板、周宝箱、开本、
+   战斗里右上角的计时条、地上的毒滩和火圈、结算和团灭弹窗。
+   规则和数值在 raid/keystone.js；这里只管画和点。
+   ============================================================ */
+function ksCss() {
+  if ($('#ks-css')) return;
+  const st = document.createElement('style'); st.id = 'ks-css';
+  st.textContent = `
+#s-city.vista.lay:not(.tour) #sp-ks{display:none}
+#s-city.vista.lay.expanded:not(.tour) #sp-ks{display:flex;z-index:3;position:absolute;left:auto!important;right:var(--way);top:228px!important;width:160px;height:43px;border-radius:5px;background:#11111bea;box-shadow:0 2px 8px #0c09166b;padding-left:8px}
+.ksp{display:flex;flex-direction:column;gap:8px;min-width:min(540px,82vw)}
+.ksk{display:flex;gap:12px;align-items:center;padding:6px 8px;border:1px solid #6d5a3a;border-radius:6px;background:linear-gradient(90deg,#2a2016e6,#15120ee6)}
+.ksk .kst{display:flex;flex-direction:column;gap:1px}
+.ksk .kst b{font:700 13px var(--serif);letter-spacing:2px;color:#e9c37d}
+.ksk .kst big{font:700 26px var(--serif);color:#ffe9b0;line-height:1.1}
+.ksk .kst span{color:#efe2c4;font-size:13px}.ksk .kst small{color:#a99b80;font-size:11.5px}
+.ksk.none{justify-content:center;color:#a99b80;font-size:13px;min-height:58px}
+.ksa{display:flex;flex-wrap:wrap;gap:6px}
+.ksx{display:flex;align-items:center;gap:6px;flex:1 1 230px;padding:4px 8px 4px 4px;border-radius:5px;background:#16131ccc;border:1px solid #3b3446}
+.ksx i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#14100c;font:700 15px var(--serif);font-style:normal;box-shadow:0 0 6px var(--c)}
+.ksx b{font:600 13px var(--serif);color:#f3e6c8;white-space:nowrap}.ksx em{font-style:normal;font-size:11.5px;color:#b8ad98;line-height:1.3}
+.ksx.off{opacity:.55}.ksx.off b::after{content:' 5层起';font-size:10px;color:#9a8e78}
+.ksd{display:flex;gap:6px;justify-content:space-between}
+.ksd div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:5px;background:#100e0bb0;font-size:11.5px;color:#cfc3a8}
+.ksd div b{font:700 13px var(--serif);color:#ffe2a0}.ksd div.no b{color:#6f675a}
+.kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kss button{height:38px;font:600 13px var(--serif)}
+.ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
+.ksres .it{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}`;
+  document.head.appendChild(st);
+}
+const ksMMSS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) };
+
+/* —— 主城的秘境碑（buildCity 每次叫一下；没开放就拿掉）—— */
+function ksSpot() {
+  let e = $('#sp-ks');
+  if (!ksOpen(CH)) { if (e) e.remove(); return }
+  ksCss(); ksSync(CH);
+  if (!e) { e = document.createElement('button'); e.id = 'sp-ks'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { sfx('click'); ksPanel() } }
+  const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
+  e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
+  e.innerHTML = cvs('data-ui="dg" data-col="#9fd8e0"', 26) + '<span>秘境碑<small>' + (k ? ksDgN(k.dg) + ' ' + k.lv + ' 层' : '还没有镇石') + '</small></span>';
+}
+
+/* —— 秘境碑面板：镇石、本周词缀、本周最好、秘境分、周宝箱 —— */
+function ksAffChip(a, on) { const A = KS_AFF[a]; return '<span class="ksx' + (on ? '' : ' off') + '" style="--c:' + A.col + '"><i>' + A.n[0] + '</i><span><b>' + A.n + '</b><br><em>' + A.d + '</em></span></span>' }
+function ksPanel(back) {
+  if (!CH || !ksOpen(CH)) return;
+  ksCss(); ksSync(CH);
+  back = back || (() => { buildCity(); uiShow('city') });
+  const k = CH.keystone, wb = CH.ksWeekBest, chest = CH.ksChest, lv = k ? k.lv : KS_MIN, aff = ksAffixes(KS_TOP);
+  const key = k ? '<div class="ksk">' + cvs('data-mob="' + ksLastBoss(k.dg) + '"', 132, 72) + '<div class="kst"><b>镇石</b><big>' + k.lv + ' 层</big><span>' + ksDgN(k.dg) + '</span><small>限时 ' + ksMMSS(ksLimit(k.dg)) + ' · 掉落装等 ' + ksIl(ksLootLv(k.lv, false)) + '</small></div></div>'
+    : '<div class="ksk none">满级打通任意一个五人本，会掉一块 2 层的镇石</div>';
+  const dgs = '<div class="ksd">' + KS_DG.map(d => { const r = CH.ksBest && CH.ksBest[d]; return '<div' + (r ? '' : ' class="no"') + '>' + cvs('data-mob="' + ksLastBoss(d) + '"', 44, 30) + '<b>' + (r ? r.lv + (r.inTime ? '' : '·') : '—') + '</b>' + ksDgN(d).slice(0, 4) + '</div>' }).join('') + '</div>';
+  const html = '<div class="ksp">' + key + '<div class="ksa">' + aff.map(a => ksAffChip(a, ksAffixes(lv).includes(a))).join('') + '</div>' +
+    '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + '本周最好 ' + (wb ? wb.lv + ' 层' : '—') + '</span>' +
+    '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + ksScore(CH) + '</span>' +
+    '<span class="rw">' + cvs('data-ui="il"', 18) + (chest ? '周宝箱可开 · 装等 ' + ksIl(ksLootLv(chest.lv, false)) : wb ? '下周宝箱 · 装等 ' + ksIl(ksLootLv(wb.lv, false)) : '本周还没打') + '</span></div>' + dgs +
+    (k ? '<div class="note">进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。</div>' : '') + '</div>';
+  const btns = [];
+  if (k) btns.push({ t: '开始 · ' + k.lv + ' 层', big: 1, fn: ksStart });
+  if (chest) btns.push({ t: '开周宝箱', fn: () => ksChestPick(back) });
+  btns.push({ t: '返回', fn: back });
+  popup('秘境碑', html, btns);
+}
+function ksChestPick(back) {
+  const c = CH.ksChest; if (!c) return ksPanel(back);
+  popup('周宝箱 · 挑一个部位', '<div class="note">上周最好 ' + c.lv + ' 层，装等 ' + ksIl(ksLootLv(c.lv, false)) + '，打开后本周宝箱就领完了。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + SLOT_N[s] + '</button>').join('') + '</div>', [{ t: '返回', fn: () => ksPanel(back) }]);
+  for (const b of $$('#pbody [data-slot]')) b.onclick = () => {
+    sfx('click'); const r = ksChestOpen(CH, b.dataset.slot); if (!r) { sfx('fail'); return }
+    saveGame(); sfx('loot');
+    popup('周宝箱', '<div class="ksres"><div class="it">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
+  };
+}
+
+/* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
+function ksStart() {
+  if (!CH || !ksOpen(CH)) return; ksSync(CH);
+  const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
+  const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
+  k.lv = Math.max(KS_MIN, lv - 1); saveGame();
+  sndInit(); resetPlay();
+  G = newDungeon(charStats(CH), dg, Date.now() & 0xfffffff, { ks: { lv, aff, own: true, pre: true } });
+  G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+  G.khPartyAt = socNow();
+  if (!meetApply(G)) { socialParty(G); crewApply(G) }
+  khRelEnter(G);
+  banner(ksDgN(dg) + ' · ' + lv + ' 层', '#9fe0e8', 2.6);
+}
+
+/* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
+function ksHud(c, G, m) {
+  const K = G.ks; if (!K) return;
+  const x = m.x, y = m.y + m.h + 6, w = Math.min(132, LW - SAFE.r - 6 - x), h = 52, left = K.limit - ksTime(G), over = left < 0;
+  rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = over ? '#b84a3a' : '#4f6f6a'; c.lineWidth = 1; c.stroke();
+  txt(c, (over ? '+' : '') + ksMMSS(Math.abs(left)), x + 7, y + 17, '700 15px ' + FONTN, over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec', 'left', 2);
+  txt(c, K.lv + ' 层', x + w - 7, y + 15, '600 11px ' + FONTS, '#9fe0e8', 'right', 2);
+  if (K.deaths) { txt(c, '倒 ' + K.deaths, x + w - 7, y + 27, '600 10px ' + FONT, '#e8907a', 'right', 2) }
+  const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
+  c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
+  txt(c, '镇压 ' + Math.floor(K.sup / 100) + '%', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
+  let ax = x + w - 10;
+  for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
+}
+
+/* —— 地上：相柳的毒滩、毕方的火圈、刑天狂怒的红光 —— */
+function ksDraw(c, G, t) {
+  const K = G.ks; if (!K) return; const Z = VIEW.z;
+  const ell = (wx, wy, r) => { const [X, Y] = W2S(wx, wy); c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, 0, TAU) };
+  for (const p of K.pools) { const a = Math.min(1, p.t / 1.2); ell(p.x, p.y, p.r); c.fillStyle = 'rgba(110,190,70,' + (.22 * a) + ')'; c.fill(); c.strokeStyle = 'rgba(150,230,90,' + (.55 * a) + ')'; c.lineWidth = 1.6; c.stroke() }
+  const F = K.fire && G.byId[K.fire.u];
+  if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]) }
+  for (const e of G.units) if (e.ksRage && e.alive) { ell(e.x, e.y, e.r + 14); c.strokeStyle = 'rgba(255,70,50,' + (.5 + .3 * Math.sin(t * 7)) + ')'; c.lineWidth = 3; c.stroke() }
+}
+
+/* —— 战斗里的大字和播报 —— */
+function ksEvents(G, e) {
+  const P = G.player, u = e.u && G.byId[e.u], nm = u ? (u === P ? '你' : u.name) : '';
+  switch (e.k) {
+    case 'ksFull': banner('镇压度够了', '#9fe0c8', 2); sfx('quest'); break;
+    case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
+    case 'ksFire': if (u === P) toast('你被毕方点着了，离队友远一点！', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
+    case 'ksRage': feed(nm + ' 狂怒了', '#ff7060'); break;
+    case 'ksKun': banner('小鲲出来了', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
+    case 'ksScream': feed('九婴啼没断住，全队掉血', '#c890f0'); break;
+    case 'ksMiss': if (!FX.ksMissT || NOW - FX.ksMissT > 6) { FX.ksMissT = NOW; feed(nm + (e.a === 'jiuying' ? ' 没断住' : e.a === 'xingtian' ? ' 没开减伤' : ' 没躲开') + KS_AFF[e.a].n, '#d8b890') } break;
+    case 'ksDone': banner(e.inTime ? '限时打通！' : '打通了，可惜超时', e.inTime ? '#ffd766' : '#e8b090', 2.6); break;
+  }
+}
+
+/* —— 结算：记录、镇石、一件装备 —— */
+function ksShowResult() {
+  crewAfterRun(G);
+  const out = ksApply(CH, G); saveGame();
+  if (!out) return enterCity();
+  sfx(out.inTime ? 'win' : 'lose');
+  const up = out.own ? (out.inTime ? '镇石升 ' + out.up + ' 层' : '超时，镇石降一层') : '用的别人的镇石，你的不变';
+  let html = '<div class="ksres"><div class="big">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
+    '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
+    '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
+    '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.floor(out.sup / 100) + '%</span></div>';
+  if (out.item) html += '<div class="it">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '');
+  html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
+    '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
+  if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
+  if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
+  popup(ksDgN(out.dg) + ' · ' + out.lv + ' 层', html + '</div>', [{ t: '回城', big: 1, fn: enterCity }], out.inTime ? 'win' : '');
+}
+// 普通五人本打通：满级第一次给镇石，在结算里提一句
+function ksNormalNote(g) {
+  const k = ksAfterNormal(CH, g); if (!k) return;
+  saveGame();
+  const b = $('#pbody'); if (b) b.insertAdjacentHTML('afterbegin', '<div class="note ok">得到一块镇石：' + ksDgN(k.dg) + ' ' + k.lv + ' 层。去主城的秘境碑开启山海秘境。</div>');
+}
+function ksWipe() {
+  PAUSED = true; sfx('lose');
+  popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div>', [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
+}
 // 主城的见闻入口和旧故交录共用页面。不要在战斗帧模拟社交或绘制档案。
 function khGazetteCity(sc){
   let b=sc.querySelector('#khGazette');
@@ -55527,6 +55695,7 @@ function resetPlay() {
   HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
 function enterCity() {
+  if (G && G.ks) ksAbandon(CH, G);      // 山海秘境没打完就回城：这把结束，镇石不升
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
@@ -55611,7 +55780,7 @@ function metaEvents() {
       // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
       khStageStart(); meterSnap();
       break;
-    case 'clear': dirty = true; if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
+    case 'clear': dirty = true; if (G.ks) break; if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;
@@ -55669,7 +55838,7 @@ function frame(now) {
   const on = live();
   if (on) {
     ACC += dt; let n = 0;
-    while (ACC >= TICK && n++ < 6) { keyInput(); tickG(G); metaEvents(); drainEvents(G); ACC -= TICK; if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
+    while (ACC >= TICK && n++ < 6) { keyInput(); tickG(G); metaEvents(); drainEvents(G); ACC -= TICK; if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
     if (n >= 6) ACC = 0;
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
     SAVET -= dt; if (SAVET <= 0) { SAVET = 20; saveGame() }

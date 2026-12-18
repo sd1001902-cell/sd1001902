@@ -194,6 +194,7 @@ function buildCity() {
   for (const b of $$('#cbar .btn')) b.onclick = () => { sfx('click'); if(b.dataset.k==='stone')openMeetStone(null,()=>{buildCity();uiShow('city')});else openMenu(b.dataset.k) };
   arenaSpot();      // 竞技场的热点（65_arena.js）
   bgSpot();      /* 战场的热点（66_bg.js） */
+  ksSpot();      /* 山海秘境的秘境碑（ui/keystone.js），没开放时不出现 */
   socialCity();      /* 聊天、公会两个键，最新消息那一条（66_social.js） */
   cityLay();      /* 排版：热点牌、自己站哪、大屏不放大（61_city.js） */
   paintIcons($('#s-city'));
@@ -341,6 +342,7 @@ function showResult() {
   const rows = '<div class="rh"><span></span><span>队员</span><span>每秒伤害</span><span>每秒治疗</span><span style="text-align:right">挨的伤害</span></div>' + G.party.map(u => '<div class="rr' + (u === P ? ' me' : '') + '">' + cvs('data-look="' + u.cls + '|' + u.race + '|' + u.fac + (u === P ? '|me' : '|b' + u.lv + ':' + u.name) + '" data-bust="1"', 26, 24) + '<span class="nm">' + (u === P ? '你' : u.name) + ' · ' + clsN(u.cls, u.fac) + '</span><span class="bar"><b class="d" style="width:' + (u.dmg / md * 100).toFixed(1) + '%"></b><u>' + Math.round(u.dmg / Math.max(1, t)) + '</u></span><span class="bar"><b class="h" style="width:' + (u.heal / mh * 100).toFixed(1) + '%"></b><u>' + (u.heal > 0 ? Math.round(u.heal / Math.max(1, t)) : '') + '</u></span><span class="tk">' + num(u.taken) + '</span></div>').join('');
   const q = G.dgId === 'ruins' && CH.q.q12 && CH.q.q12.n >= 1; saveGame(); sfx('win');
   popup((G.heroic?'英雄 · ':'') + G.dg.n + ' · 打通了', '<div class="rws" style="justify-content:center;margin:-2px 0 8px"><span class="rw">' + cvs('data-ui="time"', 18) + mm + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + (G.st.deaths ? '倒了 ' + G.st.deaths + ' 人次' : '没人倒下') + '</span><span class="rw gold">' + cvs('data-ui="gold"', 18) + '+40</span><span class="rw">' + cvs('data-ui="zone"', 18) + (G.st.hitZone ? '你吃了 ' + G.st.hitZone + ' 次红圈' : '红圈一次没吃') + '</span></div>' + (G.party.length > 5 ? raidResultRows(G) : khFiveLootSummary(G.five) + '<div style="min-width:560px">' + rows + '</div>') + (q ? '<div class="note ok">任务「看守者」做完了，回营地找队长交。</div>' : ''), G.dg.raid ? [{ t: '回主城', big: 1, fn: enterCity }] : [{ t: '回主城', big: 1, fn: enterCity }, { t: '再打一趟', fn: () => enterDungeon(G.dgId) }], 'win');
+  ksNormalNote(G);      /* 满级打通五人本：第一次给镇石（ui/keystone.js） */
 }
 function khRegroup() {
   // 撤回时队员可能还活着，不能依赖阵亡来清除北冥等延迟伤害。
@@ -362,7 +364,9 @@ function khRetreatPrompt() {
   PAUSED=true;
   const name=(g.heroic?'英雄 · ':'')+(g.boss?.name || g.region?.n || g.stage.n);
   const alive=g.party.filter(u=>u.alive).length;
-  const hint=g.big
+  const hint=g.ks
+    ? '撤回本区入口重整，计时不停，已经清掉的怪不会回来。<br>放弃回城就结束这把秘境，镇石不会升层。'
+    : g.big
     ? '撤回本区复活点重整，已击败的敌人不会复活。<br>回城后，本周可在同一难度从未击败的首领继续。'
     : '撤回本区入口重整，已通过的区域保持畅通。<br>回城后再进副本，需要从头开始。'+(g.auto?'<br>重整后切回基础自动，等你开怪。':'');
   const html='<div class="rws" style="justify-content:center"><span class="rw gold">'+esc(name)+'</span>'+
@@ -393,7 +397,7 @@ function khRetreatPrompt() {
     {t:'放弃回城',fn:()=>choose('leave')}
   ]);
 }
-function showWipe() { if (G.big) return showRaidWipe();      /* 团本大地图：在复活点站起来 */
+function showWipe() { if (G.big) return showRaidWipe(); if (G.ks) return ksWipe();      /* 团本大地图：在复活点站起来 */
   PAUSED = true; sfx('lose'); popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。可以在本区重新集结，已清区域保持畅通。</div>', [{ t: '本区重试', big: 1, fn: khRegroup }, { t: '离开副本', fn: enterCity }], 'lose') }
 function showIdle(r, done) {
   const h = Math.floor(r.h), m = Math.round((r.h - h) * 60);
@@ -419,7 +423,7 @@ function openDgPick(heroic=false) {
       '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? '' : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
   }).join('') + '</div>';
   const back=()=>openDgPick(heroic);
-  popup('副本', h, [{ t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
+  popup('副本', h, [...(ksOpen(CH) ? [{ t: '秘境碑', fn: () => ksPanel(back) }] : []), { t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
   const modes=$$('#pbody [data-raid-mode]'), cards=$$('#pbody .dgc');
   // 切换难度只更新团本的进度与锁定状态，复用刚画好的首领画像。
   function refresh(){

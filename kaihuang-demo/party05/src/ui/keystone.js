@@ -1,0 +1,160 @@
+/* ============================================================
+   山海秘境的界面：主城的「秘境碑」、面板、周宝箱、开本、
+   战斗里右上角的计时条、地上的毒滩和火圈、结算和团灭弹窗。
+   规则和数值在 raid/keystone.js；这里只管画和点。
+   ============================================================ */
+function ksCss() {
+  if ($('#ks-css')) return;
+  const st = document.createElement('style'); st.id = 'ks-css';
+  st.textContent = `
+#s-city.vista.lay:not(.tour) #sp-ks{display:none}
+#s-city.vista.lay.expanded:not(.tour) #sp-ks{display:flex;z-index:3;position:absolute;left:auto!important;right:var(--way);top:228px!important;width:160px;height:43px;border-radius:5px;background:#11111bea;box-shadow:0 2px 8px #0c09166b;padding-left:8px}
+.ksp{display:flex;flex-direction:column;gap:8px;min-width:min(540px,82vw)}
+.ksk{display:flex;gap:12px;align-items:center;padding:6px 8px;border:1px solid #6d5a3a;border-radius:6px;background:linear-gradient(90deg,#2a2016e6,#15120ee6)}
+.ksk .kst{display:flex;flex-direction:column;gap:1px}
+.ksk .kst b{font:700 13px var(--serif);letter-spacing:2px;color:#e9c37d}
+.ksk .kst big{font:700 26px var(--serif);color:#ffe9b0;line-height:1.1}
+.ksk .kst span{color:#efe2c4;font-size:13px}.ksk .kst small{color:#a99b80;font-size:11.5px}
+.ksk.none{justify-content:center;color:#a99b80;font-size:13px;min-height:58px}
+.ksa{display:flex;flex-wrap:wrap;gap:6px}
+.ksx{display:flex;align-items:center;gap:6px;flex:1 1 230px;padding:4px 8px 4px 4px;border-radius:5px;background:#16131ccc;border:1px solid #3b3446}
+.ksx i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#14100c;font:700 15px var(--serif);font-style:normal;box-shadow:0 0 6px var(--c)}
+.ksx b{font:600 13px var(--serif);color:#f3e6c8;white-space:nowrap}.ksx em{font-style:normal;font-size:11.5px;color:#b8ad98;line-height:1.3}
+.ksx.off{opacity:.55}.ksx.off b::after{content:' 5层起';font-size:10px;color:#9a8e78}
+.ksd{display:flex;gap:6px;justify-content:space-between}
+.ksd div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0;border-radius:5px;background:#100e0bb0;font-size:11.5px;color:#cfc3a8}
+.ksd div b{font:700 13px var(--serif);color:#ffe2a0}.ksd div.no b{color:#6f675a}
+.kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kss button{height:38px;font:600 13px var(--serif)}
+.ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
+.ksres .it{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}`;
+  document.head.appendChild(st);
+}
+const ksMMSS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) };
+
+/* —— 主城的秘境碑（buildCity 每次叫一下；没开放就拿掉）—— */
+function ksSpot() {
+  let e = $('#sp-ks');
+  if (!ksOpen(CH)) { if (e) e.remove(); return }
+  ksCss(); ksSync(CH);
+  if (!e) { e = document.createElement('button'); e.id = 'sp-ks'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { sfx('click'); ksPanel() } }
+  const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
+  e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
+  e.innerHTML = cvs('data-ui="dg" data-col="#9fd8e0"', 26) + '<span>秘境碑<small>' + (k ? ksDgN(k.dg) + ' ' + k.lv + ' 层' : '还没有镇石') + '</small></span>';
+}
+
+/* —— 秘境碑面板：镇石、本周词缀、本周最好、秘境分、周宝箱 —— */
+function ksAffChip(a, on) { const A = KS_AFF[a]; return '<span class="ksx' + (on ? '' : ' off') + '" style="--c:' + A.col + '"><i>' + A.n[0] + '</i><span><b>' + A.n + '</b><br><em>' + A.d + '</em></span></span>' }
+function ksPanel(back) {
+  if (!CH || !ksOpen(CH)) return;
+  ksCss(); ksSync(CH);
+  back = back || (() => { buildCity(); uiShow('city') });
+  const k = CH.keystone, wb = CH.ksWeekBest, chest = CH.ksChest, lv = k ? k.lv : KS_MIN, aff = ksAffixes(KS_TOP);
+  const key = k ? '<div class="ksk">' + cvs('data-mob="' + ksLastBoss(k.dg) + '"', 132, 72) + '<div class="kst"><b>镇石</b><big>' + k.lv + ' 层</big><span>' + ksDgN(k.dg) + '</span><small>限时 ' + ksMMSS(ksLimit(k.dg)) + ' · 掉落装等 ' + ksIl(ksLootLv(k.lv, false)) + '</small></div></div>'
+    : '<div class="ksk none">满级打通任意一个五人本，会掉一块 2 层的镇石</div>';
+  const dgs = '<div class="ksd">' + KS_DG.map(d => { const r = CH.ksBest && CH.ksBest[d]; return '<div' + (r ? '' : ' class="no"') + '>' + cvs('data-mob="' + ksLastBoss(d) + '"', 44, 30) + '<b>' + (r ? r.lv + (r.inTime ? '' : '·') : '—') + '</b>' + ksDgN(d).slice(0, 4) + '</div>' }).join('') + '</div>';
+  const html = '<div class="ksp">' + key + '<div class="ksa">' + aff.map(a => ksAffChip(a, ksAffixes(lv).includes(a))).join('') + '</div>' +
+    '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + '本周最好 ' + (wb ? wb.lv + ' 层' : '—') + '</span>' +
+    '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + ksScore(CH) + '</span>' +
+    '<span class="rw">' + cvs('data-ui="il"', 18) + (chest ? '周宝箱可开 · 装等 ' + ksIl(ksLootLv(chest.lv, false)) : wb ? '下周宝箱 · 装等 ' + ksIl(ksLootLv(wb.lv, false)) : '本周还没打') + '</span></div>' + dgs +
+    (k ? '<div class="note">进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。</div>' : '') + '</div>';
+  const btns = [];
+  if (k) btns.push({ t: '开始 · ' + k.lv + ' 层', big: 1, fn: ksStart });
+  if (chest) btns.push({ t: '开周宝箱', fn: () => ksChestPick(back) });
+  btns.push({ t: '返回', fn: back });
+  popup('秘境碑', html, btns);
+}
+function ksChestPick(back) {
+  const c = CH.ksChest; if (!c) return ksPanel(back);
+  popup('周宝箱 · 挑一个部位', '<div class="note">上周最好 ' + c.lv + ' 层，装等 ' + ksIl(ksLootLv(c.lv, false)) + '，打开后本周宝箱就领完了。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + SLOT_N[s] + '</button>').join('') + '</div>', [{ t: '返回', fn: () => ksPanel(back) }]);
+  for (const b of $$('#pbody [data-slot]')) b.onclick = () => {
+    sfx('click'); const r = ksChestOpen(CH, b.dataset.slot); if (!r) { sfx('fail'); return }
+    saveGame(); sfx('loot');
+    popup('周宝箱', '<div class="ksres"><div class="it">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
+  };
+}
+
+/* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
+function ksStart() {
+  if (!CH || !ksOpen(CH)) return; ksSync(CH);
+  const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
+  const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
+  k.lv = Math.max(KS_MIN, lv - 1); saveGame();
+  sndInit(); resetPlay();
+  G = newDungeon(charStats(CH), dg, Date.now() & 0xfffffff, { ks: { lv, aff, own: true, pre: true } });
+  G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+  G.khPartyAt = socNow();
+  if (!meetApply(G)) { socialParty(G); crewApply(G) }
+  khRelEnter(G);
+  banner(ksDgN(dg) + ' · ' + lv + ' 层', '#9fe0e8', 2.6);
+}
+
+/* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
+function ksHud(c, G, m) {
+  const K = G.ks; if (!K) return;
+  const x = m.x, y = m.y + m.h + 6, w = Math.min(132, LW - SAFE.r - 6 - x), h = 52, left = K.limit - ksTime(G), over = left < 0;
+  rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = over ? '#b84a3a' : '#4f6f6a'; c.lineWidth = 1; c.stroke();
+  txt(c, (over ? '+' : '') + ksMMSS(Math.abs(left)), x + 7, y + 17, '700 15px ' + FONTN, over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec', 'left', 2);
+  txt(c, K.lv + ' 层', x + w - 7, y + 15, '600 11px ' + FONTS, '#9fe0e8', 'right', 2);
+  if (K.deaths) { txt(c, '倒 ' + K.deaths, x + w - 7, y + 27, '600 10px ' + FONT, '#e8907a', 'right', 2) }
+  const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
+  c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
+  txt(c, '镇压 ' + Math.floor(K.sup / 100) + '%', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
+  let ax = x + w - 10;
+  for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
+}
+
+/* —— 地上：相柳的毒滩、毕方的火圈、刑天狂怒的红光 —— */
+function ksDraw(c, G, t) {
+  const K = G.ks; if (!K) return; const Z = VIEW.z;
+  const ell = (wx, wy, r) => { const [X, Y] = W2S(wx, wy); c.beginPath(); c.ellipse(X, Y, r * Z, r * Z * KY, 0, 0, TAU) };
+  for (const p of K.pools) { const a = Math.min(1, p.t / 1.2); ell(p.x, p.y, p.r); c.fillStyle = 'rgba(110,190,70,' + (.22 * a) + ')'; c.fill(); c.strokeStyle = 'rgba(150,230,90,' + (.55 * a) + ')'; c.lineWidth = 1.6; c.stroke() }
+  const F = K.fire && G.byId[K.fire.u];
+  if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]) }
+  for (const e of G.units) if (e.ksRage && e.alive) { ell(e.x, e.y, e.r + 14); c.strokeStyle = 'rgba(255,70,50,' + (.5 + .3 * Math.sin(t * 7)) + ')'; c.lineWidth = 3; c.stroke() }
+}
+
+/* —— 战斗里的大字和播报 —— */
+function ksEvents(G, e) {
+  const P = G.player, u = e.u && G.byId[e.u], nm = u ? (u === P ? '你' : u.name) : '';
+  switch (e.k) {
+    case 'ksFull': banner('镇压度够了', '#9fe0c8', 2); sfx('quest'); break;
+    case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
+    case 'ksFire': if (u === P) toast('你被毕方点着了，离队友远一点！', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
+    case 'ksRage': feed(nm + ' 狂怒了', '#ff7060'); break;
+    case 'ksKun': banner('小鲲出来了', '#7fb0f0', 1.6); sfx('warn', .6); break;
+    case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
+    case 'ksScream': feed('九婴啼没断住，全队掉血', '#c890f0'); break;
+    case 'ksMiss': if (!FX.ksMissT || NOW - FX.ksMissT > 6) { FX.ksMissT = NOW; feed(nm + (e.a === 'jiuying' ? ' 没断住' : e.a === 'xingtian' ? ' 没开减伤' : ' 没躲开') + KS_AFF[e.a].n, '#d8b890') } break;
+    case 'ksDone': banner(e.inTime ? '限时打通！' : '打通了，可惜超时', e.inTime ? '#ffd766' : '#e8b090', 2.6); break;
+  }
+}
+
+/* —— 结算：记录、镇石、一件装备 —— */
+function ksShowResult() {
+  crewAfterRun(G);
+  const out = ksApply(CH, G); saveGame();
+  if (!out) return enterCity();
+  sfx(out.inTime ? 'win' : 'lose');
+  const up = out.own ? (out.inTime ? '镇石升 ' + out.up + ' 层' : '超时，镇石降一层') : '用的别人的镇石，你的不变';
+  let html = '<div class="ksres"><div class="big">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
+    '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
+    '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
+    '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.floor(out.sup / 100) + '%</span></div>';
+  if (out.item) html += '<div class="it">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '');
+  html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
+    '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
+  if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
+  if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
+  popup(ksDgN(out.dg) + ' · ' + out.lv + ' 层', html + '</div>', [{ t: '回城', big: 1, fn: enterCity }], out.inTime ? 'win' : '');
+}
+// 普通五人本打通：满级第一次给镇石，在结算里提一句
+function ksNormalNote(g) {
+  const k = ksAfterNormal(CH, g); if (!k) return;
+  saveGame();
+  const b = $('#pbody'); if (b) b.insertAdjacentHTML('afterbegin', '<div class="note ok">得到一块镇石：' + ksDgN(k.dg) + ' ' + k.lv + ' 层。去主城的秘境碑开启山海秘境。</div>');
+}
+function ksWipe() {
+  PAUSED = true; sfx('lose');
+  popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div>', [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
+}

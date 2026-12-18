@@ -352,7 +352,8 @@ function openCrewCard(u) {
     '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il ?? khGuildIl(heroEq(u))) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
     '<div class="zrow">' + crewStats(u) + '</div>' + crewRaidCard(G, u) +
     '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
-  if (G.raid) {
+  if (G.ks) popup('', h + '<div class="note">山海秘境里不能中途换人，打完再说。</div>', [...khInviteCrew(u), { t: '返回', big: 1, fn: crewResume }]);
+  else if (G.raid) {
     const asks = !!u.khBreak;
     popup('', h, [...khInviteCrew(u), { t: asks ? '让他休息' : '换人', big: 1, fn: () => openRecruit(u, r) },
       { t: asks ? '再试一次' : '留队', fn: () => {
@@ -419,7 +420,7 @@ function crewEvents(G) {
       else if (e.k === 'wipe') { crewRaidFinish(G, false); r.awake = !G.khRetreat }
     }
     if (e.k === 'oops') { const u = G.byId[e.u]; if (u && u.alive || e.why === 'die') crewSay(u, e.why) }
-    else if (e.k === 'clear' && G.kind === 'dungeon' && !e.last) {
+    else if (e.k === 'clear' && G.kind === 'dungeon' && !e.last && !G.ks) {      // 秘境里不能中途换人，不提示踢人
       const bad = G.party.filter(u => u.kind === 'bot' && crewVerdict(u, G).k === 'bad');
       let tip = false; try { tip = !localStorage.getItem('kh_party05_tip_crew') } catch (er) { }
       if (bad.length && !G.zTip) { G.zTip = 1; feed(bad[0].name + ' 这趟老犯错——点左边他的格子能踢掉换人', '#ff9a80') }
