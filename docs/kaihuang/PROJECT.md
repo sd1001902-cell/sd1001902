@@ -40,7 +40,7 @@
 ### 普通与英雄团本
 
 - 三个十人本共用上表的入场条件。主城「副本」和集合石可切换难度，初始为普通。五人本始终走原规则。见[招募](../../kaihuang-demo/party05/src/raid/recruit.js)和[进本](../../kaihuang-demo/party05/src/core/main.js)。
-- 24 名英雄首领的生命为普通的 1.65 倍，攻击强度为 1.653125 倍。生成时只计算一次倍率，生命最后取整。固定比例机制沿用原公式。地图小怪生命和强度各增加 10%。天倾墟和永夜王庭的英雄队友随装等成长上限放宽 4 级。落雷最早第 15 秒出现，常规间隔 22 秒，给 2.6 秒走出红圈。分摊、强制站位等机制优先。英雄黑龙前四束晨光全部接到，龙心额外易伤 15%，漏接可补，失去这项奖励。见[参数](../../kaihuang-demo/party05/src/combat/tuning.js)、[落雷](../../kaihuang-demo/party05/src/raid/duties.js)和[龙心](../../kaihuang-demo/party05/src/raid/night-throne.js)。
+- 24 名英雄首领的生命为普通的 1.485 倍（相对上一版下调 10%），攻击强度为 1.653125 倍。生成时只计算一次倍率，生命最后取整。固定比例机制沿用原公式。地图小怪生命和强度各增加 10%。天倾墟和永夜王庭的英雄队友随装等成长上限放宽 4 级。落雷最早第 15 秒出现，常规间隔 22 秒，给 2.6 秒走出红圈。分摊、强制站位等机制优先。英雄黑龙前四束晨光全部接到，龙心额外易伤 15%，漏接可补，失去这项奖励。见[参数](../../kaihuang-demo/party05/src/combat/tuning.js)、[落雷](../../kaihuang-demo/party05/src/raid/duties.js)和[龙心](../../kaihuang-demo/party05/src/raid/night-throne.js)。
 - [周进度](../../kaihuang-demo/party05/src/raid/weekly.js)和[开荒册](../../kaihuang-demo/party05/src/raid/diary.js)按难度保存。普通沿用 `raid` 与 `khBook`，英雄按需建立 `khHeroWeek` 与 `khHeroBook`。角色累计击杀和解锁条件共用，成员出勤按难度分别记录，公会离线出团仍走普通。晨星碎片和巨鲲碎片按各难度周进度结算，同一难度重进不补发。
 - [掉落](../../kaihuang-demo/party05/src/gear/drops.js)生成独立英雄物品编号，沿用原画和特效，同款装等加 4 并提高已有属性。英雄传说武器按 57 → 59 → 61 升阶。同阶普通与英雄套装混穿累计件数，双戒指、双饰品禁止叠戴同款的两个难度。待分配记录保留难度和物品编号，掉落手册、套装和图鉴可分别查看。
 

@@ -7,7 +7,7 @@ function heroicCombat(){
   const ch=newChar('seal','human','mage','雷雨');
   ch.lv=40;
   const ps=charStats(ch);
-  assert.equal(khHeroRaidHint(),'首领生命 +65% · 攻强 +65.31% · 装等 +4');
+  assert.equal(khHeroRaidHint(),'首领生命 +48.5% · 攻强 +65.31% · 装等 +4');
   const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic});
   const enemies=g=>g.units.filter(e=>e.team===1);
   const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
@@ -40,11 +40,11 @@ function heroicCombat(){
       const base=MOB[e.mob].hp*lvK(e.lv)*(e.pk?hero.map.hpK||1:1)*dgTalK(id);
       const hp=base*(boss&&!e.sumBy?1.01:1);
       assert.equal(a[i].hpMax,Math.round(hp),e.mob);
-      assert.equal(e.hpMax,Math.round(hp*(boss?1.65:1.1)),e.mob);
+      assert.equal(e.hpMax,Math.round(hp*(boss?1.485:1.1)),e.mob);
       assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
       if(boss){
         // 旧英雄生命在生成时已取整，允许反算时出现 1 点以内偏差。
-        assert(Math.abs(e.hpMax-Math.round(Math.round(hp*1.375)*1.20))<=1,e.mob);
+        assert(Math.abs(e.hpMax-Math.round(Math.round(hp*1.65)*.90))<=1,e.mob);
         assert(Math.abs(e.pow-a[i].pow*1.3225*1.25)<1e-8,e.mob);
       }
       if(!e.sumBy){if(boss)bosses++;else packs++}
