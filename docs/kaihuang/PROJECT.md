@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`14d9adf6`](https://github.com/sd1001902-cell/sd1001902/commit/14d9adf634f712da90710fcbd8e3e7ebe70c09e0)。05 入口最近改动 [`14d9adf6`](https://github.com/sd1001902-cell/sd1001902/commit/14d9adf634f712da90710fcbd8e3e7ebe70c09e0)，文件哈希 `23c5396371cdbc287846dea779b64797170795f2`。
+最近游戏提交 2026-12-19 · [`54d7aa06`](https://github.com/sd1001902-cell/sd1001902/commit/54d7aa06894da4320cb1f0dd17650b7713ccb145)。05 入口最近改动 [`54d7aa06`](https://github.com/sd1001902-cell/sd1001902/commit/54d7aa06894da4320cb1f0dd17650b7713ccb145)，文件哈希 `80a8fcb4a0edbc3e1b251ec6c253db3da0d02c97`。
 
-05 源码共 189 个文件（含图片），按目录列出数量。
+05 源码共 190 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 19](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 新增 raid/keystone.js：镇石一人一块，层数×1.08（KH&#95;KEYSTONE），限时、倒人加 5 秒、镇压度满才开末区、团灭不刷已打小怪；周词缀四选一，5 层加鲲化或九婴；队友按本按词缀记熟练不归零；KS&#95;ON 关，?ks=1 开。
+本次设计记录 · 主城城内列表和副本页加秘境碑，面板看镇石、本周词缀、本周最好、秘境分、周宝箱；进本先降层存档；小地图下计时与镇压度；地上毒滩火圈；首领不发普通战利品，打完秘境结算；团灭可本区重来或放弃，秘境里不能换人。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
