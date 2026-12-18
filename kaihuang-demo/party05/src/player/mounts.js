@@ -58,6 +58,8 @@ const KH_STABLE_GIFTS={
   kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
   jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
 };
+// 法师英雄传说武器赠礼：只发「英雄·共工·覆海」，整份存档限领一次，须在法师角色上领取。
+const KH_LEGEND_GIFT={prefix:'LM',digest:'AvMikaAzn97IiRgWvAXCG2to99fRPAyDjiBHFdUu-oc',flag:'khLegendMageGift',cls:'mage',item:'khlegend_mage_hero'};
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
 // 所有礼码共用摘要校验。团本码先预览，确认范围后再修改周进度。
 async function khRedeemGift(raw,stillOpen){
@@ -68,9 +70,32 @@ async function khRedeemGift(raw,stillOpen){
     if(error)return {error};
     return khRaidResetPreview(save,ch,wk,stillOpen);
   }
+  if(code.startsWith(KH_LEGEND_GIFT.prefix)){
+    const save=SAVE,ch=CH,error=await khGiftCheck(KH_LEGEND_GIFT,code);
+    if(error)return {error};
+    if(!stillOpen())return {error:'请重新打开设置中的兑换码页面。'};
+    const e2=khLegendClaim(save,ch,KH_LEGEND_GIFT);
+    return e2?{error:e2}:{message:'「'+ITEM[KH_LEGEND_GIFT.item].n+'」已放进背包。'};
+  }
   const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
   const error=await khRedeemMount(id,code,stillOpen);
   return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
+}
+function khLegendClaim(save,ch,gift){
+  if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return '请回主城，在设置中重新打开兑换码页面。';
+  const it=ITEM[gift.item];
+  if(!it)return '领取失败，请刷新页面后重试。';
+  if(save[gift.flag])return '这份存档已领取过'+it.n+'。';
+  if(ch.cls!==gift.cls)return '请切换到法师角色后再领取，兑换码未使用。';
+  if(hasItem(ch,gift.item))return '当前角色已有'+it.n+'，兑换码未使用。';
+  if(ch.bag.length>=BAG_MAX)return '背包已满，请先整理背包，兑换码未使用。';
+  const bag=ch.bag.slice(),finds=ch.khFinds?{...ch.khFinds}:undefined;
+  if(addItem2(ch,gift.item,{source:'驿站赠礼'})!=='bag'){ch.bag=bag;return '领取失败，请重试。'}
+  save[gift.flag]=1;
+  if(saveGame())return '';
+  delete save[gift.flag];ch.bag=bag;
+  if(finds)ch.khFinds=finds;else delete ch.khFinds;
+  return '未能保存，兑换码未使用。请处理存档提示后重试。';
 }
 function khRedeemKunpeng(raw,stillOpen){return khRedeemMount('kunpeng',raw,stillOpen)}
 async function khRedeemMount(id,raw,stillOpen){
