@@ -307,6 +307,7 @@ function skillTick(G, dt) {
 /* 把场上一个电脑队友整个换成另一个人。s 是 botSheet 那样的一张表，可以多带：skill（水平）、gear（{look, eq} 一身装备）、soc（癸的模拟玩家序号）、il（装等，只给界面看）。
    同一个单位对象：id、在 G.party 里的位置、HUD 的格子、G.tank / G.tanks / G.heals 里的引用都不变 */
 function crewSet(G, u, s) {
+  u.khBurst=null;
   // 新人复用旧 id 时同步移除上一人的技能来源与护盾吸收，不能等新人第一次施法再清。
   if(G.led)delete G.led.m[u.id];
   const C = CLS[s.cls];

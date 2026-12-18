@@ -34,8 +34,11 @@ function exercise(){
   }
   eq(found.size,18);
   // 把属性统一为白板，在真实伤害、治疗、技能和结算函数中测量每系的数值。
+  for(const bot of [false,true]){
+  tested.clear();
   function duel(cls,ti){
-    const ps=charStats(hero(cls,ti)),g=baseG('dungeon',91,{}),u=mkHero(g,ps,0,0,true);
+    const ps=charStats(hero(cls,ti)),g=baseG('dungeon',91,{}),u=mkHero(g,{...ps,tree:ti},0,0,!bot);
+    if(bot){mkHero(g,ps,900,0,true);g.pullT=-2}
     const a=mkUnit(g,{kind:'bot',cls:'priest',x:25,y:0,hp:3000,hpMax:10000});
     const e=mkMob(g,Object.keys(MOB).find(k=>!MOB[k].boss),40,45,0);
     Object.assign(e,{hp:1e6,hpMax:1e6,armor:0,combat:true,dmgK:1,pow:1,face:0,stun:100});
@@ -49,6 +52,8 @@ function exercise(){
       eq(castSk(g,u,key),'ok',key);
     }
     eq(castSk(g,u,id),'ok');
+    eq(khBurstLeft(g,u),SK[id].dur);
+    if(bot)eq(khBurstLeft(g),0);
     return {u,g,a,e,cast,id,hit:(amt=100,o={})=>dealDmg(g,u,e,amt,{nocrit:1,...o})};
   }
   {
@@ -112,7 +117,7 @@ function exercise(){
     const {u,g,e,hit}=duel('mage',2);
     const other=mkMob(g,e.mob,40,140,0),idle=mkMob(g,e.mob,40,60,0);
     other.combat=true;hit();hit();hit();eq(e.taken,420);eq(other.taken,60);eq(idle.taken,0);
-    eq(g.khBurst.hits,0);eq(g.led.m[u.id].d.m_overload,180);
+    eq((bot?u:g).khBurst.hits,0);eq(g.led.m[u.id].d.m_overload,180);
   }
   {
     const {u,e,cast,hit}=duel('hunter',0);
@@ -139,6 +144,30 @@ function exercise(){
     const {u,cast}=duel('rogue',2);eq(u.res,100);cast('r_cut');eq(u.cp,2);cast('r_exec');eq(u.cp,2);eq(u.res,100);
   }
   assert.deepEqual([...tested].sort(),[...found].sort());
+  }
+  // 同一队伍只改当前首领熟练度，验证主动选招、独立归属和玩家手动控制。
+  {
+    const g=newDungeon(charStats(hero('mage',0)),'youdu',308,{from:0,done:[],heroic:true});
+    const b=g.boss=g.bossU.find(e=>e.mob==='t_taotie');
+    b.combat=true;b.combatT=10;g.t=12;g.pullT=10;
+    const h=g.heals[0],tank=g.tank,d=g.party.find(u=>u.kind==='bot'&&u.cls==='hunter');
+    for(const u of g.party){
+      u.x=b.x+90;u.y=b.y;u.target=b.id;u.khCrewXP={t_yong:12,t_taotie:1};
+    }
+    for(const u of [h,d,tank])u.hp=u.hpMax*.6;
+    for(const u of [h,d,tank]){
+      khBotBurst(g,u,b,true);eq(khBurstLeft(g,u),0);
+      u.khCrewXP.t_taotie=12;
+      u.stun=2;khBotBurst(g,u,b,true);eq(khBurstLeft(g,u),0);u.stun=0;
+      khBotBurst(g,u,b,true);ok(khBurstLeft(g,u)>0,u.name);
+      eq(castSk(g,u,u.sk[7]),'cd');
+    }
+    eq(khBurstLeft(g),0);eq(castSk(g,g.player,'m_ignite'),'ok');
+    for(const u of [h,d,tank,g.player])eq(khBurstKey(g,u),u.sk[7]);
+    kill(g,h,b);eq(khBurstLeft(g,h),0);ok(khBurstLeft(g,d)>0);
+    raidRespawn(g);
+    for(const u of g.party)eq(khBurstLeft(g,u),0);
+  }
   // 真实炎弹读条期间开爆发，保留读条、预按、连携，不抢占公共冷却。
   const mage=charStats(hero('mage',null)),g=newDungeon(mage,'ruins',93,{}),u=g.player;
   const e=g.units.find(e=>e.team);u.x=e.x;u.y=e.y+165;u.target=e.id;
@@ -156,7 +185,7 @@ function exercise(){
   const raid=newDungeon(mage,'night',17,{auto:true,from:0,done:[]});
   tickG(raid);eq(khBurstLeft(raid),0);
   for(const ps of [arenaSheet(mage),bgSheet(mage)])eq(ps.sk[7],'');
-  return '18 个主修实效、六职业被动、旧档、真实炎弹、伤害统计、读条与冷却、重整、全自动与对战隔离';
+  return '玩家及队友 18 个主修实效、熟练度与多人独立爆发、六职业被动、旧档、真实炎弹、伤害统计、读条与冷却、重整、全自动与对战隔离';
 }
 const js=readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert(js);

@@ -42,6 +42,9 @@ function mkUnit(G, o) {
 /* 天赋带来的：站哪个位置、伤害和治疗的倍率、契兽 */
 function heroExtra(G, u, ps) {
   u.sec=ps.sec||null;
+  if(u.kind==='bot' && G.kind==='dungeon' && u.lv>=3){
+    u.sk[SK_SLOTS]=khBurstId(u,ps.tree??SK[ps.sk[SK_SLOTS]]?.ti??0);
+  }
   const C = CLS[u.cls]; u.role = ps.role || C.role; u.thr = (u.role === 'tank' ? C.thr : 1) * (1 + (ps.thrK || 0)); u.dmgP = ps.dmgP || 1; u.healP = ps.healP || 1;
   if (ps.pet) { if (!u.pet) u.pet = { x: u.x - 30, y: u.y + 20, px: u.x - 30, py: u.y + 20, t: 1, tid: 0, face: 0, act: '', actT: 9, walk: 0, mv: 0 }; u.pet.k = ps.pet } else u.pet = null;
   tal2Init(G, u, ps);      /* 天赋第二层以后的（21_tal2.js）：有没有点、状态 */
@@ -60,7 +63,7 @@ function heroMul(G, src, tg, o) {
   if (f.backstab && o.melee && behind(src, tg)) k *= 1.15;
   if (f.pack && src.pet && src.pet.tid === tg.id) k *= 1.06;
   if (src.t2) k *= tal2Mul(G, src, tg, o);      /* 天赋第二层以后的伤害加成（21_tal2.js） */
-  return G.khBurst ? k*khBurstMul(G,src,tg,o) : k;
+  return khBurstKey(G,src) ? k*khBurstMul(G,src,tg,o) : k;
 }
 function critChance(G, src, tg, o) {
   const bk=khBurstKey(G,src);
@@ -144,7 +147,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
-    if(G.khBurst)amt*=khBurstTaken(G,tg);
+    if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; const bounced=dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }); if(tg===G.player&&tg.cls==='warrior'&&bounced>0){o.khReflected=1;khFrontBlock(G,tg,src)} }                           // 盾反：减半，弹回去
   }      // 帮手活着减伤；露出破绽多挨
@@ -192,7 +195,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0) kill(G, tg, src);
-  else if(G.khBurst)khBurstHit(G,src,tg,d,crit,o);
+  else if(khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw, periodic) {
@@ -213,7 +216,7 @@ function healU(G, src, tg, amt, raw, periodic) {
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
   if (src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
-  if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,G.khBurst,khHolyLow(G,src,tg),v*.45);
+  if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
   if(src?.flags?.khLegend==='paladin')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
   return v;
 }
@@ -223,6 +226,7 @@ function kill(G, u, src) {
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
   if(u===G.player){khResetPaths(G);G.khBurst=null}
+  else if(u.kind==='bot')u.khBurst=null;
   // 同关重试不换关卡编号。仅在确认死亡后撤掉旧战斗的持续效果和临时层数。
   if (u.t2s) t2EndEffects(u);
   if (u.stk) u.stk = null;

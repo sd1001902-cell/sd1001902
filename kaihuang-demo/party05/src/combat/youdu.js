@@ -27,6 +27,7 @@ const isTank = (G, u) => !!G.tanks && G.tanks.indexOf(u) >= 0;
 function mech3Stage(G) {
   if(G.dgId==='night')ntReset(G);
   khResetPaths(G);G.khBurst=null;
+  for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
   G.r3 = { spread: null, splits: [], splitG: {}, gales: [], quake: null, eat: null, gather: null, dance: null, inhale: null, swal: null, hunger: null, swap: null, tauntMe: 0, hold: 0 };
   G.tank = G.tanks.find(u => u.alive) || G.tanks[0]; for (const u of G.party) { u.swal = 0; u.habs = 0; u.ai.tq = 0 }
   ydStage(G);      /* 幽都狱第二步（23_raid2.js） */

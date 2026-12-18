@@ -2571,6 +2571,9 @@ function mkUnit(G, o) {
 /* 天赋带来的：站哪个位置、伤害和治疗的倍率、契兽 */
 function heroExtra(G, u, ps) {
   u.sec=ps.sec||null;
+  if(u.kind==='bot' && G.kind==='dungeon' && u.lv>=3){
+    u.sk[SK_SLOTS]=khBurstId(u,ps.tree??SK[ps.sk[SK_SLOTS]]?.ti??0);
+  }
   const C = CLS[u.cls]; u.role = ps.role || C.role; u.thr = (u.role === 'tank' ? C.thr : 1) * (1 + (ps.thrK || 0)); u.dmgP = ps.dmgP || 1; u.healP = ps.healP || 1;
   if (ps.pet) { if (!u.pet) u.pet = { x: u.x - 30, y: u.y + 20, px: u.x - 30, py: u.y + 20, t: 1, tid: 0, face: 0, act: '', actT: 9, walk: 0, mv: 0 }; u.pet.k = ps.pet } else u.pet = null;
   tal2Init(G, u, ps);      /* 天赋第二层以后的（21_tal2.js）：有没有点、状态 */
@@ -2589,7 +2592,7 @@ function heroMul(G, src, tg, o) {
   if (f.backstab && o.melee && behind(src, tg)) k *= 1.15;
   if (f.pack && src.pet && src.pet.tid === tg.id) k *= 1.06;
   if (src.t2) k *= tal2Mul(G, src, tg, o);      /* 天赋第二层以后的伤害加成（21_tal2.js） */
-  return G.khBurst ? k*khBurstMul(G,src,tg,o) : k;
+  return khBurstKey(G,src) ? k*khBurstMul(G,src,tg,o) : k;
 }
 function critChance(G, src, tg, o) {
   const bk=khBurstKey(G,src);
@@ -2673,7 +2676,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, tg, o) * (1 + (G.pb.w_shout > 0 ? .05 : 0) + (G.pb.h_horn > 0 ? .02 : 0));      // 天赋的各种加成；战吼、猎号
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
-    if(G.khBurst)amt*=khBurstTaken(G,tg);
+    if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; const bounced=dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }); if(tg===G.player&&tg.cls==='warrior'&&bounced>0){o.khReflected=1;khFrontBlock(G,tg,src)} }                           // 盾反：减半，弹回去
   }      // 帮手活着减伤；露出破绽多挨
@@ -2721,7 +2724,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0) kill(G, tg, src);
-  else if(G.khBurst)khBurstHit(G,src,tg,d,crit,o);
+  else if(khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw, periodic) {
@@ -2742,7 +2745,7 @@ function healU(G, src, tg, amt, raw, periodic) {
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
   if (src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
-  if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,G.khBurst,khHolyLow(G,src,tg),v*.45);
+  if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
   if(src?.flags?.khLegend==='paladin')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
   return v;
 }
@@ -2752,6 +2755,7 @@ function kill(G, u, src) {
   if (u.team === 1 && G.m6 && u.def.m6 && mech6Down(G, u)) return;      /* 第五个小副本：九凤涅槃，打空了先化成火茧（23_mech6.js） */
   if (u.team === 1 && G.m7 && u.def.m7 && mech7Down(G, u)) return;      /* 天倾墟：沉祝先倒了就沉进水里，等另两个祝也倒了才真死（23_mech7.js） */
   if(u===G.player){khResetPaths(G);G.khBurst=null}
+  else if(u.kind==='bot')u.khBurst=null;
   // 同关重试不换关卡编号。仅在确认死亡后撤掉旧战斗的持续效果和临时层数。
   if (u.t2s) t2EndEffects(u);
   if (u.stk) u.stk = null;
@@ -2899,11 +2903,11 @@ function khPreValid(G,u,q) {
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
   if (!basic) {
     doSkill(G, u, id, tg, empowered);
-    if (G.khBurst && u===G.player) khBurstAfter(G,u,id,tg);
+    if (khBurstKey(G,u)) khBurstAfter(G,u,id,tg);
     return;
   }
   u.khBasicAct = true;
-  try { doSkill(G, u, id, tg); if(G.khBurst)khBurstAfter(G,u,id,tg) }
+  try { doSkill(G, u, id, tg); if(khBurstKey(G,u))khBurstAfter(G,u,id,tg) }
   finally { u.khBasicAct = false }
 }
 // 只有学了咒焰的牧师把群愈变为敌对读条；沿用圣击的射程与通用锁敌、失效取消规则。
@@ -2960,7 +2964,7 @@ function castSk(G, u, id, loud, basic = false) {
     ct=0;
     if(takeBasic)cancelCast(G,u);
   }
-  if(ct>0 && G.khBurst)ct=khBurstCast(G,u,id,tg,ct);
+  if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
@@ -3831,6 +3835,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+  if(u.kind==='bot')khBotBurst(G,u,tg,still);
   // 正式游戏只有野外/五人本全自动会替玩家选招。手动团本的离线验收也可显式调用 botAI。
   const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
   if(playerPve && u.flags.khBranch){
@@ -3845,6 +3850,8 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
       }
     }else if(roleOf(u)==='dps')return;
   }
+  // 熟悉首领后利用爆发提供的瞬发和短冷却。保留原来的打断、驱散与救急优先级。
+  const burst=u.kind==='bot' && u.khBurst && khCrewMastery(G,u)>=7 ? khBurstKey(G,u) : '';
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
     const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
@@ -3855,7 +3862,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
     if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒必暴击
     if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;                                   // 碎冰：先让目标挂着寒气
-    if (u.cls === 'paladin' && roleOf(u) === 'heal' && still && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
+    if (u.cls === 'paladin' && roleOf(u) === 'heal' && (still || burst==='pl_beacon') && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
   }
   switch (u.cls) {
     case 'warrior': case 'paladin': {
@@ -3876,6 +3883,10 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     } break;
     case 'mage': {
       if (u.cast || u.gcd > 0) return;
+      if (burst==='m_winter'){
+        if(castSk(G,u,'m_ice')==='ok')return;
+        if(!still && hasBuff(tg,'chill') && castSk(G,u,'m_bolt')==='ok')return;
+      }
       if (!still) { castSk(G, u, 'm_ice'); return }
       if (near(120) > 0 && castSk(G, u, 'm_ring') === 'ok') return;
       if (tg.hp > 1500 * tg.pow && castSk(G, u, 'm_meteor') === 'ok') return;
@@ -3886,6 +3897,10 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
       for (const p of G.party) if (p.alive) { const v = p.hp / p.hpMax; if (v < .72) hurt++; if (v < lv) { lv = v; low = p } if (!dot && hasBuff(p, 'dot') && !khReserved(G, p)) dot = p }
       if (!low || u.cast || u.gcd > 0) return;
       if (dot) { if (!ai.dsp) ai.dsp = G.t + .9 + G.rnd() * 1.2; if (G.t >= ai.dsp) { u.ftarget = dot.id; if (castSk(G, u, 'p_purify') === 'ok') { ai.dsp = 0; return } } } else ai.dsp = 0;
+      if (burst==='p_sanctuary' && lv<.85 && low.shield<=0 && dist(u,low)<=HEAL_RANGE){
+        u.ftarget=low.id;
+        if(castSk(G,u,'p_ward')==='ok')return;
+      }
       if (still && hurt >= 3 && castSk(G, u, 'p_prayer') === 'ok') return;
       const tk = G.tank || u, solo = G.kind === 'field' && G.party.length === 1 && foes.length <= 1 && !tg.elite && tg.lv <= u.lv + 1;
       if (tk.alive && tk.shield <= 0 && tk.hp < tk.hpMax * (solo ? .56 : .9) && foes.length) { u.ftarget = tk.id; if (castSk(G, u, 'p_ward') === 'ok') return }
@@ -3900,6 +3915,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     } break;
     case 'hunter': {
       if (u.cast || u.gcd > 0) return;
+      if (!still && burst==='h_gale' && castSk(G,u,'h_aim')==='ok')return;
       if (!still) { castSk(G, u, 'h_quick'); return }
       if (tg.hp > 1200 * tg.pow && castSk(G, u, 'h_rain') === 'ok') return;
       if (castSk(G, u, 'h_aim') !== 'ok') castSk(G, u, 'h_quick');
@@ -4372,6 +4388,7 @@ function newDungeon(ps, id, seed, opts) {
 function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
   khResetPaths(G);G.khBurst=null;
+  for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
   if(typeof khLegendReset==='function')khLegendReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
@@ -4438,6 +4455,7 @@ const isTank = (G, u) => !!G.tanks && G.tanks.indexOf(u) >= 0;
 function mech3Stage(G) {
   if(G.dgId==='night')ntReset(G);
   khResetPaths(G);G.khBurst=null;
+  for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
   G.r3 = { spread: null, splits: [], splitG: {}, gales: [], quake: null, eat: null, gather: null, dance: null, inhale: null, swal: null, hunger: null, swap: null, tauntMe: 0, hold: 0 };
   G.tank = G.tanks.find(u => u.alive) || G.tanks[0]; for (const u of G.party) { u.swal = 0; u.habs = 0; u.ai.tq = 0 }
   ydStage(G);      /* 幽都狱第二步（23_raid2.js） */
@@ -5654,13 +5672,16 @@ for(const rows of Object.values(KH_BURST))rows.forEach(([id,n,ic,col,dur,d],ti)=
 function khBurstId(ch,ti){
   return KH_BURST[ch.cls]?.[ti??khSpec(ch)?.ti??0]?.[0]||'';
 }
-function khBurstLeft(g){
-  const a=g?.khBurst,u=g?.player;
-  if(!a||!u?.alive||g.state!=='play'||a.id!==u.sk[SK_SLOTS]||a.owner!==u.id)return 0;
+function khBurstState(g,u){
+  return u===g.player?g.khBurst:u?.khBurst;
+}
+function khBurstLeft(g,u=g.player){
+  const a=khBurstState(g,u);
+  if(!a||!u?.alive||g.state!=='play'||a.id!==u.sk?.[SK_SLOTS]||a.owner!==u.id)return 0;
   return a.until-g.t>1e-7?a.until-g.t:0;
 }
 function khBurstKey(g,u){
-  return g.khBurst && u===g.player && khBurstLeft(g)?g.khBurst.id:'';
+  return khBurstLeft(g,u)?khBurstState(g,u).id:'';
 }
 function khBurstHeal(g,u,a,t,hp){
   if(!t?.alive || t.hp>=t.hpMax || !(hp>0))return;
@@ -5673,24 +5694,24 @@ function khBurstWave(g,u,a){
   if(t)khBurstHeal(g,u,a,t,t.hpMax*.06);
 }
 function khBurstOpen(g,u,id,fail){
-  if(g.state!=='play'||u!==g.player||u.sk[SK_SLOTS]!==id||u.lv<SK[id].lv||
+  if(g.state!=='play'||(u!==g.player && !(g.kind==='dungeon' && u.kind==='bot' && g.party.includes(u)))||u.sk[SK_SLOTS]!==id||u.lv<SK[id].lv||
      (g.kind!=='field' && g.kind!=='dungeon')||/^(arena|bg|pvp)$/i.test(g.mode))return 'unknown';
   if(u.swal>0||u.kb)return fail('stun');
-  if(u.cds[id]>1e-7||khBurstLeft(g))return fail('cd');
+  if(u.cds[id]>1e-7||khBurstLeft(g,u))return fail('cd');
   // 换天赋不能绕开冷却。时间不占公共冷却，读条和已排队的普通技能都不打断。
   for(const [key] of KH_BURST[u.cls])u.cds[key]=SK[id].cd;
-  const a=g.khBurst={id,owner:u.id,until:g.t+SK[id].dur,next:g.t+2,hits:0,sum:0};
+  const a=(u===g.player?g:u).khBurst={id,owner:u.id,until:g.t+SK[id].dur,next:g.t+2,hits:0,sum:0};
   const reset={pl_verdict:'pl_judge',p_sanctuary:'p_ward',m_winter:'m_ice',h_pack:'h_bite',h_gale:'h_quick',r_ambush:'r_step'}[id];
   if(reset && u.sk.includes(reset))u.cds[reset]=0;
   if(id==='w_break')gainRes(u,60);
   if(id==='r_phases')gainRes(u,u.resMax);
   if(id==='p_tide')khBurstWave(g,u,a);
-  if(g.khDuty)khRaidActive(g);
+  if(u===g.player && g.khDuty)khRaidActive(g);
   ev(g,{k:'khBurst',u:u.id,id});
   return 'ok';
 }
 function khBurstTick(g,manual){
-  const u=g.player,a=g.khBurst;
+  const u=g.player;
   // 每秒检查一次被动。与组队中的同职业共享增益，续期不叠加，不打断读条。
   if(g.tick%30===1 || !g.tick){
     for(const member of g.party){
@@ -5699,9 +5720,11 @@ function khBurstTick(g,manual){
          !(g.pb[id]>30))g.pb[id]=PB_DUR;
     }
   }
-  if(a){
-    if(!khBurstLeft(g))g.khBurst=null;
-    else if(a.id==='p_tide' && g.t>=a.next-1e-7){a.next+=2;khBurstWave(g,u,a)}
+  for(const member of g.party){
+    const owner=member===u?g:member, a=owner.khBurst;
+    if(!a)continue;
+    if(!khBurstLeft(g,member))owner.khBurst=null;
+    else if(a.id==='p_tide' && g.t>=a.next-1e-7){a.next+=2;khBurstWave(g,member,a)}
   }
   // 基础自动只补普通技能，绝不代按爆发。五人本和野外全自动等接敌才用。
   const id=u.sk[SK_SLOTS];
@@ -5739,13 +5762,16 @@ function khBurstAfter(g,u,id,t){
   }
 }
 function khBurstTaken(g,t){
-  const u=g.player;
-  switch(khBurstKey(g,u)){
-    case 'w_fort':return t===u?.65:1;
-    case 'pl_keep':return t===u?.7:dist(u,t)<=300?.8:1;
-    case 'p_sanctuary':return t.shield>0 && dist(u,t)<=300?.8:1;
-    default:return 1;
+  // 同时覆盖时只取最强一项，重复的团队光环不会乘算。
+  let k=1;
+  for(const u of g.party){
+    switch(khBurstKey(g,u)){
+    case 'w_fort':if(t===u)k=Math.min(k,.65);break;
+    case 'pl_keep':k=Math.min(k,t===u?.7:dist(u,t)<=300?.8:1);break;
+    case 'p_sanctuary':if(t.shield>0 && dist(u,t)<=300)k=Math.min(k,.8);break;
+    }
   }
+  return k;
 }
 function khBurstMul(g,u,t,o){
   switch(khBurstKey(g,u)){
@@ -5793,8 +5819,8 @@ function khBurstThunder(g,u,t,d){
   }
 }
 function khBurstHit(g,u,t,d,crit,o){
-  if(!(d>0)||o.khEcho||o.khExtra||!u?.alive||u!==g.player||t.team!==1)return;
-  const a=g.khBurst,key=khBurstKey(g,u);
+  if(!(d>0)||o.khEcho||o.khExtra||!u?.alive||t.team!==1)return;
+  const a=khBurstState(g,u),key=khBurstKey(g,u);
   if(key==='w_riot' && crit)gainRes(u,8);
   if(key==='p_eclipse')khBurstHeal(g,u,a,khHolyLow(g,u),d*.2);
   if(!t.alive||t.hp<=0||t.reset||t.down>0||t.m7down||o.khPeriodic)return;
@@ -5810,6 +5836,45 @@ function khBurstHit(g,u,t,d,crit,o){
     if(g.led)ledRun(g,u,a.id,khBurstThunder,null,[g,u,t,amount],0);
     else khBurstThunder(g,u,t,amount);
   }
+}
+
+// 接入队友正常出手点，打断和机制优先。只观察此刻的战况，不读取后续招式表。
+function khBotBurst(g,u,t,still){
+  if(g.kind!=='dungeon'||u.kind!=='bot'||!t?.alive||!t.combat||t.reset||t.team!==1)return;
+  const id=u.sk[SK_SLOTS];
+  if(!SK[id]?.burst||u.cds[id]>0||u.stun>0||u.swal>0||u.dash||u.kb)return;
+  const boss=g.boss?.alive && g.boss.combat?g.boss:t;
+  const xp=g.raid?khCrewMastery(g,u):4, skill=xp/12;
+  const role=roleOf(u), hp=u.hp/u.hpMax;
+  // 五人本也能在精英战和小怪群使用。团本保留给首领战。
+  if(g.raid && boss.kind!=='boss' && !g.khDuty)return;
+  const elapsed=g.t-(boss.combatT??g.t);
+  const urgent=boss.hp/boss.hpMax<.12 || boss.enr;
+  if(role==='heal'){
+    let low=1,hurt=0,deficit=0;
+    for(const p of g.party)if(p.alive && dist(u,p)<=HEAL_RANGE){
+      const h=p.hp/p.hpMax;
+      low=Math.min(low,h);deficit+=1-h;
+      if(h<.85)hurt++;
+    }
+    // 新手习惯等到有人残血。熟手能从多人同时掉血识别压力。
+    if(low>.32+.22*skill && !(hurt>=2 && deficit>=1.85-1.1*skill) &&
+       !(xp>=9 && urgent && hurt>=2))return;
+  }else if(role==='tank'){
+    const active=boss.target===u.id || g.tank===u;
+    if(hp>.4+.27*skill && !(xp>=7 && active && boss.bc && hp<.85) &&
+       !(xp>=10 && active && urgent && hp<.9))return;
+    if(xp>=7 && hp>.35 && (hasBuff(u,'wall')||hasBuff(u,'immune')))return;
+  }else{
+    if(t.fly||t.down>0||t.m7down||t.def?.sunk)return;
+    const melee=CLS[u.cls].auto?.melee;
+    if(dist(u,t)-t.r-u.r>(melee?70:460))return;
+    if(xp>=4 && !urgent && ((t.guardK>0 && t.guardK<1) || g.r3?.inhale || g.r3?.dance))return;
+    if(xp>=7 && !urgent && !still && (u.cls==='mage'||id==='h_focus'))return;
+    if(xp>=9 && !urgent && elapsed<5 && id==='r_ambush' && !behind(u,t))return;
+    if(!urgent && !(xp>=6 && t.vulnT>0) && elapsed<3.8-3.5*skill)return;
+  }
+  castSk(g,u,id);
 }
 /* 战士和刺客。一次机会只消费一次；多段、持续和残影伤害各自标明来源。 */
 function khFrontBlock(g,u,foe) {
@@ -6994,6 +7059,7 @@ function skillTick(G, dt) {
 /* 把场上一个电脑队友整个换成另一个人。s 是 botSheet 那样的一张表，可以多带：skill（水平）、gear（{look, eq} 一身装备）、soc（癸的模拟玩家序号）、il（装等，只给界面看）。
    同一个单位对象：id、在 G.party 里的位置、HUD 的格子、G.tank / G.tanks / G.heals 里的引用都不变 */
 function crewSet(G, u, s) {
+  u.khBurst=null;
   // 新人复用旧 id 时同步移除上一人的技能来源与护盾吸收，不能等新人第一次施法再清。
   if(G.led)delete G.led.m[u.id];
   const C = CLS[s.cls];

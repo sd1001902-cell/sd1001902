@@ -85,11 +85,11 @@ function khPreValid(G,u,q) {
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
   if (!basic) {
     doSkill(G, u, id, tg, empowered);
-    if (G.khBurst && u===G.player) khBurstAfter(G,u,id,tg);
+    if (khBurstKey(G,u)) khBurstAfter(G,u,id,tg);
     return;
   }
   u.khBasicAct = true;
-  try { doSkill(G, u, id, tg); if(G.khBurst)khBurstAfter(G,u,id,tg) }
+  try { doSkill(G, u, id, tg); if(khBurstKey(G,u))khBurstAfter(G,u,id,tg) }
   finally { u.khBasicAct = false }
 }
 // 只有学了咒焰的牧师把群愈变为敌对读条；沿用圣击的射程与通用锁敌、失效取消规则。
@@ -146,7 +146,7 @@ function castSk(G, u, id, loud, basic = false) {
     ct=0;
     if(takeBasic)cancelCast(G,u);
   }
-  if(ct>0 && G.khBurst)ct=khBurstCast(G,u,id,tg,ct);
+  if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);

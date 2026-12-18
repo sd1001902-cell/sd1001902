@@ -51,6 +51,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+  if(u.kind==='bot')khBotBurst(G,u,tg,still);
   // 正式游戏只有野外/五人本全自动会替玩家选招。手动团本的离线验收也可显式调用 botAI。
   const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
   if(playerPve && u.flags.khBranch){
@@ -65,6 +66,8 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
       }
     }else if(roleOf(u)==='dps')return;
   }
+  // 熟悉首领后利用爆发提供的瞬发和短冷却。保留原来的打断、驱散与救急优先级。
+  const burst=u.kind==='bot' && u.khBurst && khCrewMastery(G,u)>=7 ? khBurstKey(G,u) : '';
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
     const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
@@ -75,7 +78,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
     if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒必暴击
     if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;                                   // 碎冰：先让目标挂着寒气
-    if (u.cls === 'paladin' && roleOf(u) === 'heal' && still && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
+    if (u.cls === 'paladin' && roleOf(u) === 'heal' && (still || burst==='pl_beacon') && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
   }
   switch (u.cls) {
     case 'warrior': case 'paladin': {
@@ -96,6 +99,10 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     } break;
     case 'mage': {
       if (u.cast || u.gcd > 0) return;
+      if (burst==='m_winter'){
+        if(castSk(G,u,'m_ice')==='ok')return;
+        if(!still && hasBuff(tg,'chill') && castSk(G,u,'m_bolt')==='ok')return;
+      }
       if (!still) { castSk(G, u, 'm_ice'); return }
       if (near(120) > 0 && castSk(G, u, 'm_ring') === 'ok') return;
       if (tg.hp > 1500 * tg.pow && castSk(G, u, 'm_meteor') === 'ok') return;
@@ -106,6 +113,10 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
       for (const p of G.party) if (p.alive) { const v = p.hp / p.hpMax; if (v < .72) hurt++; if (v < lv) { lv = v; low = p } if (!dot && hasBuff(p, 'dot') && !khReserved(G, p)) dot = p }
       if (!low || u.cast || u.gcd > 0) return;
       if (dot) { if (!ai.dsp) ai.dsp = G.t + .9 + G.rnd() * 1.2; if (G.t >= ai.dsp) { u.ftarget = dot.id; if (castSk(G, u, 'p_purify') === 'ok') { ai.dsp = 0; return } } } else ai.dsp = 0;
+      if (burst==='p_sanctuary' && lv<.85 && low.shield<=0 && dist(u,low)<=HEAL_RANGE){
+        u.ftarget=low.id;
+        if(castSk(G,u,'p_ward')==='ok')return;
+      }
       if (still && hurt >= 3 && castSk(G, u, 'p_prayer') === 'ok') return;
       const tk = G.tank || u, solo = G.kind === 'field' && G.party.length === 1 && foes.length <= 1 && !tg.elite && tg.lv <= u.lv + 1;
       if (tk.alive && tk.shield <= 0 && tk.hp < tk.hpMax * (solo ? .56 : .9) && foes.length) { u.ftarget = tk.id; if (castSk(G, u, 'p_ward') === 'ok') return }
@@ -120,6 +131,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     } break;
     case 'hunter': {
       if (u.cast || u.gcd > 0) return;
+      if (!still && burst==='h_gale' && castSk(G,u,'h_aim')==='ok')return;
       if (!still) { castSk(G, u, 'h_quick'); return }
       if (tg.hp > 1200 * tg.pow && castSk(G, u, 'h_rain') === 'ok') return;
       if (castSk(G, u, 'h_aim') !== 'ok') castSk(G, u, 'h_quick');

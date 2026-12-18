@@ -38,13 +38,16 @@ for(const rows of Object.values(KH_BURST))rows.forEach(([id,n,ic,col,dur,d],ti)=
 function khBurstId(ch,ti){
   return KH_BURST[ch.cls]?.[ti??khSpec(ch)?.ti??0]?.[0]||'';
 }
-function khBurstLeft(g){
-  const a=g?.khBurst,u=g?.player;
-  if(!a||!u?.alive||g.state!=='play'||a.id!==u.sk[SK_SLOTS]||a.owner!==u.id)return 0;
+function khBurstState(g,u){
+  return u===g.player?g.khBurst:u?.khBurst;
+}
+function khBurstLeft(g,u=g.player){
+  const a=khBurstState(g,u);
+  if(!a||!u?.alive||g.state!=='play'||a.id!==u.sk?.[SK_SLOTS]||a.owner!==u.id)return 0;
   return a.until-g.t>1e-7?a.until-g.t:0;
 }
 function khBurstKey(g,u){
-  return g.khBurst && u===g.player && khBurstLeft(g)?g.khBurst.id:'';
+  return khBurstLeft(g,u)?khBurstState(g,u).id:'';
 }
 function khBurstHeal(g,u,a,t,hp){
   if(!t?.alive || t.hp>=t.hpMax || !(hp>0))return;
@@ -57,24 +60,24 @@ function khBurstWave(g,u,a){
   if(t)khBurstHeal(g,u,a,t,t.hpMax*.06);
 }
 function khBurstOpen(g,u,id,fail){
-  if(g.state!=='play'||u!==g.player||u.sk[SK_SLOTS]!==id||u.lv<SK[id].lv||
+  if(g.state!=='play'||(u!==g.player && !(g.kind==='dungeon' && u.kind==='bot' && g.party.includes(u)))||u.sk[SK_SLOTS]!==id||u.lv<SK[id].lv||
      (g.kind!=='field' && g.kind!=='dungeon')||/^(arena|bg|pvp)$/i.test(g.mode))return 'unknown';
   if(u.swal>0||u.kb)return fail('stun');
-  if(u.cds[id]>1e-7||khBurstLeft(g))return fail('cd');
+  if(u.cds[id]>1e-7||khBurstLeft(g,u))return fail('cd');
   // 换天赋不能绕开冷却。时间不占公共冷却，读条和已排队的普通技能都不打断。
   for(const [key] of KH_BURST[u.cls])u.cds[key]=SK[id].cd;
-  const a=g.khBurst={id,owner:u.id,until:g.t+SK[id].dur,next:g.t+2,hits:0,sum:0};
+  const a=(u===g.player?g:u).khBurst={id,owner:u.id,until:g.t+SK[id].dur,next:g.t+2,hits:0,sum:0};
   const reset={pl_verdict:'pl_judge',p_sanctuary:'p_ward',m_winter:'m_ice',h_pack:'h_bite',h_gale:'h_quick',r_ambush:'r_step'}[id];
   if(reset && u.sk.includes(reset))u.cds[reset]=0;
   if(id==='w_break')gainRes(u,60);
   if(id==='r_phases')gainRes(u,u.resMax);
   if(id==='p_tide')khBurstWave(g,u,a);
-  if(g.khDuty)khRaidActive(g);
+  if(u===g.player && g.khDuty)khRaidActive(g);
   ev(g,{k:'khBurst',u:u.id,id});
   return 'ok';
 }
 function khBurstTick(g,manual){
-  const u=g.player,a=g.khBurst;
+  const u=g.player;
   // 每秒检查一次被动。与组队中的同职业共享增益，续期不叠加，不打断读条。
   if(g.tick%30===1 || !g.tick){
     for(const member of g.party){
@@ -83,9 +86,11 @@ function khBurstTick(g,manual){
          !(g.pb[id]>30))g.pb[id]=PB_DUR;
     }
   }
-  if(a){
-    if(!khBurstLeft(g))g.khBurst=null;
-    else if(a.id==='p_tide' && g.t>=a.next-1e-7){a.next+=2;khBurstWave(g,u,a)}
+  for(const member of g.party){
+    const owner=member===u?g:member, a=owner.khBurst;
+    if(!a)continue;
+    if(!khBurstLeft(g,member))owner.khBurst=null;
+    else if(a.id==='p_tide' && g.t>=a.next-1e-7){a.next+=2;khBurstWave(g,member,a)}
   }
   // 基础自动只补普通技能，绝不代按爆发。五人本和野外全自动等接敌才用。
   const id=u.sk[SK_SLOTS];
@@ -123,13 +128,16 @@ function khBurstAfter(g,u,id,t){
   }
 }
 function khBurstTaken(g,t){
-  const u=g.player;
-  switch(khBurstKey(g,u)){
-    case 'w_fort':return t===u?.65:1;
-    case 'pl_keep':return t===u?.7:dist(u,t)<=300?.8:1;
-    case 'p_sanctuary':return t.shield>0 && dist(u,t)<=300?.8:1;
-    default:return 1;
+  // 同时覆盖时只取最强一项，重复的团队光环不会乘算。
+  let k=1;
+  for(const u of g.party){
+    switch(khBurstKey(g,u)){
+    case 'w_fort':if(t===u)k=Math.min(k,.65);break;
+    case 'pl_keep':k=Math.min(k,t===u?.7:dist(u,t)<=300?.8:1);break;
+    case 'p_sanctuary':if(t.shield>0 && dist(u,t)<=300)k=Math.min(k,.8);break;
+    }
   }
+  return k;
 }
 function khBurstMul(g,u,t,o){
   switch(khBurstKey(g,u)){
@@ -177,8 +185,8 @@ function khBurstThunder(g,u,t,d){
   }
 }
 function khBurstHit(g,u,t,d,crit,o){
-  if(!(d>0)||o.khEcho||o.khExtra||!u?.alive||u!==g.player||t.team!==1)return;
-  const a=g.khBurst,key=khBurstKey(g,u);
+  if(!(d>0)||o.khEcho||o.khExtra||!u?.alive||t.team!==1)return;
+  const a=khBurstState(g,u),key=khBurstKey(g,u);
   if(key==='w_riot' && crit)gainRes(u,8);
   if(key==='p_eclipse')khBurstHeal(g,u,a,khHolyLow(g,u),d*.2);
   if(!t.alive||t.hp<=0||t.reset||t.down>0||t.m7down||o.khPeriodic)return;
@@ -194,4 +202,43 @@ function khBurstHit(g,u,t,d,crit,o){
     if(g.led)ledRun(g,u,a.id,khBurstThunder,null,[g,u,t,amount],0);
     else khBurstThunder(g,u,t,amount);
   }
+}
+
+// 接入队友正常出手点，打断和机制优先。只观察此刻的战况，不读取后续招式表。
+function khBotBurst(g,u,t,still){
+  if(g.kind!=='dungeon'||u.kind!=='bot'||!t?.alive||!t.combat||t.reset||t.team!==1)return;
+  const id=u.sk[SK_SLOTS];
+  if(!SK[id]?.burst||u.cds[id]>0||u.stun>0||u.swal>0||u.dash||u.kb)return;
+  const boss=g.boss?.alive && g.boss.combat?g.boss:t;
+  const xp=g.raid?khCrewMastery(g,u):4, skill=xp/12;
+  const role=roleOf(u), hp=u.hp/u.hpMax;
+  // 五人本也能在精英战和小怪群使用。团本保留给首领战。
+  if(g.raid && boss.kind!=='boss' && !g.khDuty)return;
+  const elapsed=g.t-(boss.combatT??g.t);
+  const urgent=boss.hp/boss.hpMax<.12 || boss.enr;
+  if(role==='heal'){
+    let low=1,hurt=0,deficit=0;
+    for(const p of g.party)if(p.alive && dist(u,p)<=HEAL_RANGE){
+      const h=p.hp/p.hpMax;
+      low=Math.min(low,h);deficit+=1-h;
+      if(h<.85)hurt++;
+    }
+    // 新手习惯等到有人残血。熟手能从多人同时掉血识别压力。
+    if(low>.32+.22*skill && !(hurt>=2 && deficit>=1.85-1.1*skill) &&
+       !(xp>=9 && urgent && hurt>=2))return;
+  }else if(role==='tank'){
+    const active=boss.target===u.id || g.tank===u;
+    if(hp>.4+.27*skill && !(xp>=7 && active && boss.bc && hp<.85) &&
+       !(xp>=10 && active && urgent && hp<.9))return;
+    if(xp>=7 && hp>.35 && (hasBuff(u,'wall')||hasBuff(u,'immune')))return;
+  }else{
+    if(t.fly||t.down>0||t.m7down||t.def?.sunk)return;
+    const melee=CLS[u.cls].auto?.melee;
+    if(dist(u,t)-t.r-u.r>(melee?70:460))return;
+    if(xp>=4 && !urgent && ((t.guardK>0 && t.guardK<1) || g.r3?.inhale || g.r3?.dance))return;
+    if(xp>=7 && !urgent && !still && (u.cls==='mage'||id==='h_focus'))return;
+    if(xp>=9 && !urgent && elapsed<5 && id==='r_ambush' && !behind(u,t))return;
+    if(!urgent && !(xp>=6 && t.vulnT>0) && elapsed<3.8-3.5*skill)return;
+  }
+  castSk(g,u,id);
 }
