@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-18 · [`671df849`](https://github.com/sd1001902-cell/sd1001902/commit/671df849945364440f0e589c47970adb1277dc04)。05 入口最近改动 [`671df849`](https://github.com/sd1001902-cell/sd1001902/commit/671df849945364440f0e589c47970adb1277dc04)，文件哈希 `142054837be6f8d0989864e4899eb1f08c7dc5bd`。
+最近游戏提交 2026-12-18 · [`fdb444c3`](https://github.com/sd1001902-cell/sd1001902/commit/fdb444c346d679d6d363bdcf0ad9ad5c7ca0317b)。05 入口最近改动 [`fdb444c3`](https://github.com/sd1001902-cell/sd1001902/commit/fdb444c346d679d6d363bdcf0ad9ad5c7ca0317b)，文件哈希 `90a997e6f5a1140b4a7b380caa2f28992becc1d0`。
 
 05 源码共 187 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 13](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 英雄八王分职责调整机制反噬，增加半血追击、转火和三段团伤，更新英雄手记。普通模式、狂暴时限、掉落和存档格式不变。
+本次设计记录 · 主城验证后再确认，可单选或全选已有团本进度。每份存档一次，保留装备和累计击杀，写入失败回滚。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
