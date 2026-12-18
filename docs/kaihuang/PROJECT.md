@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`0eca96f2`](https://github.com/sd1001902-cell/sd1001902/commit/0eca96f287d565c8c5c2bc3d441c5da949127907)。05 入口最近改动 [`0eca96f2`](https://github.com/sd1001902-cell/sd1001902/commit/0eca96f287d565c8c5c2bc3d441c5da949127907)，文件哈希 `e72d1ed64bdda7d172b5701c0cb84064be975043`。
+最近游戏提交 2026-12-19 · [`a74f49ce`](https://github.com/sd1001902-cell/sd1001902/commit/a74f49ce9528a3fb5b568d37173fe4784dc472b6)。05 入口最近改动 [`a74f49ce`](https://github.com/sd1001902-cell/sd1001902/commit/a74f49ce9528a3fb5b568d37173fe4784dc472b6)，文件哈希 `5af2647c05533cd909caac9eb937dfa447d14c60`。
 
 05 源码共 191 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 19](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 满级电脑玩家有按周慢变的秘境分；世界和公会频道求带、组人、吐槽词缀、点名带车；集合石和秘境碑加找队伍（按分拒收秒收，自己镇石不变）和组人（可踢、下周道歉）；带低分的人通关给金币或人情，50 次称号镇石领路人；秘境分每层 20 分。
+本次设计记录 · 限时按 T2 满熟练 2 层用时乘 1.3 定为 375–395 秒；伤害每层 ×1.07、血量每层 ×1.045、遗迹伤害 ×0.9；饕餮不回首领血、孤雕和九尾狐门槛开根号涨；修猎人飞蝗报错；KS&#95;ON 默认打开，?ks=0 关。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
