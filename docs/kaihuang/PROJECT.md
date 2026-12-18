@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`51ce905e`](https://github.com/sd1001902-cell/sd1001902/commit/51ce905e46e73b1f6ba82a7d7bde0180bbf8cf56)。05 入口最近改动 [`51ce905e`](https://github.com/sd1001902-cell/sd1001902/commit/51ce905e46e73b1f6ba82a7d7bde0180bbf8cf56)，文件哈希 `e4d77b3a0f18eda3cc9b557c3f43ecd23aeea181`。
+最近游戏提交 2026-12-19 · [`14d9adf6`](https://github.com/sd1001902-cell/sd1001902/commit/14d9adf634f712da90710fcbd8e3e7ebe70c09e0)。05 入口最近改动 [`14d9adf6`](https://github.com/sd1001902-cell/sd1001902/commit/14d9adf634f712da90710fcbd8e3e7ebe70c09e0)，文件哈希 `23c5396371cdbc287846dea779b64797170795f2`。
 
-05 源码共 188 个文件（含图片），按目录列出数量。
+05 源码共 189 个文件（含图片），按目录列出数量。
 
-[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 14](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 顶部按潮祝、腥祝、沉祝分开显示血条和名字，标正在打、同源、沉水，点血条选中；三祝坦克固定分工（一号沉祝、二号腥祝），分拉时只单体嘲讽，祝被治疗拉走由自己接回。
+本次设计记录 · 新增 raid/keystone.js：镇石一人一块，层数×1.08（KH&#95;KEYSTONE），限时、倒人加 5 秒、镇压度满才开末区、团灭不刷已打小怪；周词缀四选一，5 层加鲲化或九婴；队友按本按词缀记熟练不归零；KS&#95;ON 关，?ks=1 开。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
