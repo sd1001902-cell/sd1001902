@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-18 · [`d5d345dc`](https://github.com/sd1001902-cell/sd1001902/commit/d5d345dc795fad1408f49ec2da63114c0581ec80)。05 入口最近改动 [`d5d345dc`](https://github.com/sd1001902-cell/sd1001902/commit/d5d345dc795fad1408f49ec2da63114c0581ec80)，文件哈希 `4800d3e75c12db8b4f759c3ecaecd3ef775fc24d`。
+最近游戏提交 2026-12-18 · [`c38dcd31`](https://github.com/sd1001902-cell/sd1001902/commit/c38dcd31f5a9ac94f94852e8a9a41fe98863ddcc)。05 入口最近改动 [`c38dcd31`](https://github.com/sd1001902-cell/sd1001902/commit/c38dcd31f5a9ac94f94852e8a9a41fe98863ddcc)，文件哈希 `fe17bc070fc32984710ecc4557a4cb815c8297f5`。
 
 05 源码共 188 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 14](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 满级角色在三个团本都能招募实穿 50+ 和过渡装的旅人，按职责或职业筛选时混排展示。保留固定队、会员和旧装备，五人本招募规则不变。
+本次设计记录 · 设置 → 兑换码新增 LM 前缀赠礼，只发英雄·共工·覆海（装等 57），整份存档限领一次；须在法师角色上领取，非法师、背包满、已有同件、保存失败均不消耗。公开代码只存 SHA-256 摘要。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
