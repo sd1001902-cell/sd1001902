@@ -1,0 +1,431 @@
+/* ---------- 山海秘境（镇石）：第一期 ----------
+   满级以后打通任意五人本（不带镇石）掉一块 2 层镇石：ch.keystone = { dg 哪个本, lv 层数, wk 拿到或换周时的周一 }，一人一块。
+   带镇石进本：怪按层数涨血涨伤害（KH_KEYSTONE），限时、镇压度要满、每倒一人加 5 秒，本周词缀按周数轮换。
+   不改原来五个本的战斗：只在 G.ks 存在时接管刷怪、伤害系数和几个钩子（tick.js、engine.js、five-map.js、party-ai.js、enemies.js）。
+   电脑队友对词缀的应对沿用团本熟练度新规则（khCrewRateBase）：每个本每个词缀单独记熟练，满级大幅少错但不为零。 */
+/* 总开关：界面和掉镇石还没做完以前，线上默认关着；网址带 ?ks=1 才打开（测试里直接改成 true） */
+let KS_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ks') === '1';
+const KS_DG = ['ruins', 'xiong', 'xuangong', 'liubo', 'tiangui'];
+const KS_MIN = 2, KS_TOP = 20, KS_LOOT_TOP = 15, KS_DEATH_S = 5;
+const KS_NEED = 10000, KS_REQ_BP = 8600, KS_OPT_MOB = 363;      // 镇压度按万分记：必经小怪合计 86%，四队可选小怪各 14.5%，全清约 115%
+const KS_OPT_AT = [[-430, 40], [430, -40]];                      // 每个小怪厅左右各一队可选小怪，离进门和主路都远，不会顺带拉到
+const KS_AFF = {
+  taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪倒下时，身边的同伴回一成半血' },
+  xiangliu: { n: '相柳', col: '#7fbf4a', k: 're', d: '怪物倒下留一滩毒，站在里面每秒掉血' },
+  xingtian: { n: '刑天', col: '#c8402e', k: 'tk', d: '首领和大怪血量低于三成会狂怒' },
+  bifang: { n: '毕方', col: '#f08a2a', k: 're', d: '每隔一阵点燃一名队员，要跑开别烧到队友' },
+  kunhua: { n: '鲲化', col: '#4a8ad8', k: 'me', d: '首领每半分钟召出两条小鲲，越拖越凶' },
+  jiuying: { n: '九婴', col: '#9a5ad8', k: 'it', d: '小怪会吟唱九婴啼，不打断全队掉血' },
+};
+const KS_WEEK = ['taotie', 'xiangliu', 'xingtian', 'bifang'], KS_HARD = ['kunhua', 'jiuying'];
+const KS_ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
+MOB.ks_kunmiao = { n: '小鲲', art: ['dy', 'chiru', 1.05, 'hue-rotate(190deg) saturate(1.25)'], hp: 1500, dmg: 120, iv: 1.6, spd: 150, r: 13, aggro: 200, prio: 2 };
+
+/* —— 周数、词缀 —— */
+function ksWeekN(t = Date.now()) {
+  const k = weekKey(t), y = Math.floor(k / 1e4), m = Math.floor(k / 100) % 100, d = k % 100;
+  return Math.floor(Date.UTC(y, m - 1, d) / 6048e5 + .5);
+}
+// 第二期：十层的赛季词缀（例如烛阴昼夜）。现在不返回，接口先留着。
+function ksSeason(n) { return null }
+function ksAffixes(lv, t = Date.now()) {
+  const n = ksWeekN(t), out = [KS_WEEK[(n + 1) % KS_WEEK.length]];
+  if (lv >= 5) out.push(KS_HARD[Math.floor(n / KS_WEEK.length) % KS_HARD.length]);
+  const s = lv >= 10 ? ksSeason(n) : null; if (s) out.push(s);
+  return out;
+}
+const ksLimit = dg => KH_KEYSTONE.limit[dg] || 1020;
+const ksDgN = dg => DUNGEON[dg] ? DUNGEON[dg].n : dg;
+
+/* —— 角色身上的镇石、周记录 —— */
+function ksPick(rnd = MRND) { return KS_DG[Math.floor(rnd() * KS_DG.length) % KS_DG.length] }
+function ksOpen(ch) { return KS_ON && !!ch && ch.lv >= LV_CAP }
+// 换周：镇石降一层（最低 2 层），上周最好成绩变成本周宝箱。
+function ksSync(ch, t = Date.now()) {
+  if (!ch) return;
+  const wk = weekKey(t), k = ch.keystone;
+  if (k && k.wk !== wk) { k.lv = Math.max(KS_MIN, k.lv - 1); k.wk = wk }
+  const b = ch.ksWeekBest;
+  if (b && b.wk !== wk) {
+    if (b.lv >= KS_MIN && !(ch.ksChest && ch.ksChest.lv >= b.lv)) ch.ksChest = { lv: b.lv, wk: b.wk };
+    ch.ksWeekBest = null;
+  }
+}
+// 打通五人本（不带镇石）：满级又没有镇石就给一块 2 层的，本随机
+function ksAfterNormal(ch, g, rnd = MRND) {
+  if (!ksOpen(ch) || !g || g.ks || g.raid || g.kind !== 'dungeon' || g.result !== 'win' || !KS_DG.includes(g.dgId)) return null;
+  ksSync(ch);
+  if (ch.keystone) return null;
+  ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk: weekKey(Date.now()) };
+  return ch.keystone;
+}
+// 每个本只记最好的一次：层数为主，限时内另加剩余时间；超时打七折一样往下扣
+function ksDgScore(r, dg) {
+  if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg), f = r.time / lim;
+  return r.inTime ? Math.round(20 + 10 * r.lv + 5 * clamp(1 - f, 0, 1)) : Math.max(0, Math.round(20 + 10 * (r.lv - 1) - 5 * clamp(f - 1, 0, 1)));
+}
+function ksScore(ch) { let s = 0; for (const dg of KS_DG) s += ksDgScore(ch && ch.ksBest && ch.ksBest[dg], dg); return s }
+const ksUp = (time, lim) => { const f = time / lim; return f <= .6 ? 3 : f <= .8 ? 2 : f <= 1 ? 1 : -1 };
+
+/* —— 奖励：五人本原有掉落的镇石版。2–4 层同英雄五人本，10 层同普通团本，15 层接近英雄团本，再往上不涨 —— */
+const ksLootLv = (lv, over) => Math.max(KS_MIN, Math.min(lv, KS_LOOT_TOP) - (over ? 1 : 0));
+const ksIl = L => 44 + L;
+const ksItemId = (baseId, L) => baseId + '_ks' + ksIl(L);
+const KS_BASE = {};
+{
+  for (const dg of KS_DG) {
+    const ids = [];
+    for (const S of DUNGEON[dg].stages) if (S.boss && DROP[S.boss]) for (const it of DROP[S.boss]) if (ids.indexOf(it.id) < 0) ids.push(it.id);
+    KS_BASE[dg] = ids;
+    for (const baseId of ids) {
+      const b = ITEM[baseId];
+      for (let L = KS_MIN; L <= KS_LOOT_TOP; L++) {
+        const o = { id: ksItemId(baseId, L), n: '镇石·' + b.n, slot: b.slot, q: L >= 5 ? 3 : 2, il: ksIl(L), affix: Object.keys(b.green), from: b.from,
+          baseId, ks: dg, minLv: LV_CAP, source: '山海秘境 · ' + DUNGEON[dg].n };
+        for (const k of ['at', 'wt', 'wspd', 'look', 'd']) if (b[k] !== undefined) o[k] = b[k];
+        addItem(o);
+      }
+    }
+  }
+}
+const ksLastBoss = dg => { const s = DUNGEON[dg].stages.filter(x => x.boss); return s[s.length - 1].boss };
+function ksLootPick(ch, dg, L, rnd = MRND, slot = '') {
+  const pool = (dg ? KS_BASE[dg] : KS_DG.flatMap(d => KS_BASE[d])).filter(id => canUse(ch.cls, ITEM[id]) && (!slot || khSlotBase(ITEM[id].slot) === slot));
+  if (!pool.length) return '';
+  return ksItemId(pool[Math.floor(rnd() * pool.length) % pool.length], L);
+}
+function ksGive(ch, id, dg) {
+  const got = addItem2(ch, id, { boss: ksLastBoss(dg) });
+  if (got === 'full') { khStashPut(ch, { id, boss: ksLastBoss(dg) }); return 'hold' }
+  return got;
+}
+// 周宝箱：上周最好那一层的装等，自己挑部位
+const KS_CHEST_SLOTS = ['weapon', 'head', 'shoulder', 'chest', 'hands', 'legs', 'feet', 'neck', 'back', 'wrist', 'ring', 'trinket'];
+function ksChestOpen(ch, slot, rnd = MRND) {
+  ksSync(ch);
+  const c = ch.ksChest; if (!c || KS_CHEST_SLOTS.indexOf(slot) < 0) return null;
+  const id = ksLootPick(ch, '', ksLootLv(c.lv, false), rnd, slot); if (!id) return null;
+  const got = ksGive(ch, id, ITEM[id].ks);
+  ch.ksChest = null;
+  return { id, got };
+}
+
+/* —— 进本：用满级的本，怪按层数缩放 —— */
+function ksDungeonDef(id) { return { ...DUNGEON[id], lv: LV_CAP, ks: 1 } }
+// 以天鬼泽（满级五人本）为准，把前四个本的小怪、首领血量换算成同一量级，层数再往上乘
+const KS_NORM = {};
+function ksNorm(id) {
+  if (KS_NORM[id]) return KS_NORM[id];
+  const sum = d => { let t = 0, b = 0; for (const S of DUNGEON[d].stages) for (const [m] of S.mobs) { const D = MOB[m], v = D.hp * (S.hpK || 1) * (D.boss ? KH_BOSS_HP[d] || 1 : 1); if (S.boss) b += v; else t += v } return [t, b] };
+  const r = sum('tiangui'), s = sum(id), o = KH_KEYSTONE.dgHp[id] || [1, 1];
+  return KS_NORM[id] = [r[0] / s[0] * o[0], r[1] / s[1] * o[1]];
+}
+// 必经小怪分走 86% 镇压度，按血量分
+function ksReqShare(id) {
+  const out = {}, list = []; let W = 0;
+  DUNGEON[id].stages.forEach((S, i) => { if (!S.boss) S.mobs.forEach(([m], j) => { const w = MOB[m].hp * (S.hpK || 1); list.push([i + ':' + j, w]); W += w }) });
+  let left = KS_REQ_BP;
+  list.forEach(([k, w], n) => { const v = n === list.length - 1 ? left : Math.round(KS_REQ_BP * w / W); out[k] = v; left -= v });
+  return out;
+}
+function ksInit(G, id, o) {
+  const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = Math.pow(K.grow, lv - KS_MIN);
+  G.hpT = K.talK * K.hp * sc;
+  G.dmgT = K.tald.slice();
+  const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
+  for (const a of aff) has[a] = 1;
+  G.ks = { dg: id, lv, aff, has, dmgK: K.dmg * sc * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+    own: o.own !== false, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
+}
+const ksTime = G => G.ks.res ? G.ks.res.time : G.t - G.ks.t0 + KS_DEATH_S * G.ks.deaths;
+function ksMark(G, e, S) {
+  const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
+  e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
+}
+function ksSpawn(G, index, S) {
+  const K = G.ks, N = ksNorm(K.dg), hk = (S.hpK || 1) * (S.boss ? N[1] : N[0]);
+  S.mobs.forEach(([m, x, y], j) => {
+    const key = index + ':' + j; if (!S.boss && K.dead[key]) return;
+    const e = mkMob(G, m, G.dg.lv, x, y, { hpK: hk, dmgK: S.dmgK || 1 }); e.ksKey = key; ksMark(G, e, S);
+    if (e.kind === 'boss') G.boss = e;
+  });
+  ksOptSpawn(G, index);
+}
+// 可选小怪：清过的厅回来也在（还没打的那几队）
+function ksOptSpawn(G, index) {
+  const S = G.dg.stages[index]; if (!S || S.boss) return;
+  const N = ksNorm(G.ks.dg), hk = (S.hpK || 1) * N[0], types = [S.mobs[0][0], S.mobs[S.mobs.length - 1][0]];
+  KS_OPT_AT.forEach(([px, py], p) => types.forEach((m, i) => {
+    const key = index + ':o' + p + ':' + i;
+    if (G.ks.dead[key] || G.units.some(u => u.alive && u.ksKey === key)) return;
+    const e = mkMob(G, m, G.dg.lv, px + (i ? 42 : -42), py + (i ? -22 : 22), { hpK: hk, dmgK: S.dmgK || 1, pack: 900 + index * 10 + p });
+    e.ksKey = key; e.ksOpt = 1; ksMark(G, e, S);
+  }));
+}
+// 还差多少镇压度：必经小怪没打完的加上已有的够不够
+function ksReqLeft(G) { let n = 0; for (const k in G.ks.req) if (!G.ks.dead[k]) n += G.ks.req[k]; return n }
+function ksOptAlive(G) {
+  const out = [];
+  G.dg.stages.forEach((S, i) => { if (!S.boss) KS_OPT_AT.forEach((_, p) => { if (!G.ks.dead[i + ':o' + p + ':0'] || !G.ks.dead[i + ':o' + p + ':1']) out.push(i) }) });
+  return out;
+}
+
+/* —— 每拍：计时、拉怪状态、词缀 —— */
+function ksTick(G, dt) {
+  const K = G.ks; if (!K || K.done || G.state !== 'play') return;
+  let fighting = false, boss = null, left = false;
+  for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
+  // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
+  if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+  if (K.has.xiangliu) ksPools(G, dt);
+  if (K.has.bifang) ksFire(G, dt, fighting);
+  if (K.has.xingtian) ksRage(G);
+  if (K.has.kunhua) ksKun(G, dt, boss);
+  if (K.has.jiuying) ksJiuying(G, dt, fighting);
+}
+function ksKill(G, u) {
+  const K = G.ks; if (!K || K.done) return;
+  if (u.team === 0) { if (G.party.indexOf(u) >= 0) { K.deaths++; ev(G, { k: 'ksDeath', u: u.id }) } return }
+  if (u.ksKey && !K.dead[u.ksKey]) {
+    K.dead[u.ksKey] = 1;
+    const bp = u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0;
+    if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
+  }
+  if (u.kind === 'boss') return;
+  if (K.has.xiangliu) { K.pools.push({ id: ++K.poolN || (K.poolN = 1), x: u.x, y: u.y, r: 70, t: 6, acc: 0 }); ev(G, { k: 'ksPool', x: u.x, y: u.y }) }
+  if (K.has.taotie) {
+    let n = 0;
+    for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .15)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
+    if (n) ev(G, { k: 'ksFeast', u: u.id, n });
+  }
+}
+// 打在队员身上的伤害：层数系数、刑天狂怒、小鲲越拖越凶、坦克开了减伤
+function ksHitK(G, src, tg, o) {
+  if (tg.team !== 0 || o.ksAff || (src && src.team === 0)) return 1;
+  let k = G.ks.dmgK;
+  if (src) { if (src.ksRage) k *= 1.3; if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
+  if (tg.ksGuardT > G.t) k *= .75;
+  return k;
+}
+function ksAffHit(G, src, u, pct) { if (u.alive) dealDmg(G, src, u, u.hpMax * pct, { raw: 1, ksAff: 1, nocrit: 1 }) }
+function ksCountMiss(G, aff, u, miss) { const m = G.ks.miss[aff] || (G.ks.miss[aff] = { n: 0, bad: 0 }); m.n++; if (miss) { m.bad++; if (u.kind === 'bot') ev(G, { k: 'ksMiss', u: u.id, a: aff }) } }
+
+/* 相柳：毒池六秒，站里面每半秒掉 2% 最大生命 */
+function ksPools(G, dt) {
+  const K = G.ks;
+  for (let i = K.pools.length - 1; i >= 0; i--) {
+    const p = K.pools[i]; p.t -= dt; if (p.t <= 0) { K.pools.splice(i, 1); continue }
+    p.acc += dt; if (p.acc < .5) continue; p.acc -= .5;
+    for (const u of G.party) if (u.alive && len2(u.x - p.x, u.y - p.y) <= p.r + u.r * .4) ksAffHit(G, null, u, .02);
+  }
+}
+const ksInPool = (G, u) => G.ks.pools.find(p => p.t > .3 && len2(u.x - p.x, u.y - p.y) <= p.r + u.r * .4);
+/* 毕方：战斗里每 25 秒点燃一人六秒，五码内的队友每半秒掉 2%，自己掉 1% */
+function ksFire(G, dt, fighting) {
+  const K = G.ks, F = K.fire;
+  if (F) {
+    const u = G.byId[F.u];
+    if (!u || !u.alive || G.t >= F.end) { K.fire = null; return }
+    F.acc += dt; if (F.acc < .5) return; F.acc -= .5;
+    ksAffHit(G, null, u, .01);
+    for (const p of G.party) if (p !== u && p.alive && len2(p.x - u.x, p.y - u.y) <= 100) { ksAffHit(G, null, p, .02); F.hit = (F.hit || 0) + 1 }
+    return;
+  }
+  if (!fighting) { K.fireT = Math.min(K.fireT, 15); return }
+  K.fireT += dt; if (K.fireT < 25) return; K.fireT = 0;
+  const pool = G.party.filter(p => p.alive); if (pool.length < 2) return;
+  const u = pool[Math.floor(G.rnd() * pool.length) % pool.length];
+  K.fire = { u: u.id, end: G.t + 6, acc: 0, hit: 0 };
+  if (u.kind === 'bot' || (u === G.player && G.auto && !G.manual)) {
+    const miss = G.rnd() < ksRate(G, u, 'bifang'); ksCountMiss(G, 'bifang', u, miss);
+    u.ksRun = G.t + (miss ? 2.6 + G.rnd() * 1.2 : .4 + G.rnd() * .4);
+  }
+  ev(G, { k: 'ksFire', u: u.id });
+}
+/* 刑天：首领和大怪血量低于三成狂怒，坦克看到了会开减伤 */
+function ksRage(G) {
+  for (const e of G.units) {
+    if (e.team !== 1 || !e.alive || !e.ksBig) continue;
+    if (e.ksRage) { if (e.hp > e.hpMax * .3 || !e.combat) e.ksRage = 0; else if (e.atkK < 1.2) e.atkK = 1.2; continue }
+    if (!e.combat || e.hp > e.hpMax * .3) continue;
+    e.ksRage = 1; e.atkK = Math.max(e.atkK, 1.2); G.ks.rages++;
+    ev(G, { k: 'ksRage', u: e.id });
+    const tk = G.tank;
+    if (tk && tk.alive && (tk.kind === 'bot' || (tk === G.player && G.auto && !G.manual))) {
+      const miss = G.rnd() < ksRate(G, tk, 'xingtian'); ksCountMiss(G, 'xingtian', tk, miss);
+      if (!miss) tk.ksGuardT = G.t + 8;
+    }
+  }
+}
+/* 鲲化：首领在打的时候每 30 秒召两条小鲲，活得越久打人越疼 */
+function ksKun(G, dt, boss) {
+  const K = G.ks; if (!boss) { K.kunT = 0; return }
+  K.kunT += dt; if (K.kunT < 30) return; K.kunT = 0; K.kunW++;
+  for (let i = 0; i < 2; i++) {
+    const ang = boss.face + PI + (i ? .9 : -.9), ad = mkMob(G, 'ks_kunmiao', boss.lv, boss.x + dcos(ang) * (boss.r + 80), boss.y + dsin(ang) * (boss.r + 80), { sumBy: boss.id, face: ang });
+    clampB(G, ad); ad.px = ad.x; ad.py = ad.y; ad.hx = boss.hx; ad.hy = boss.hy; ad.combat = true; ad.combatT = G.t; ad.prio = 2; ad.ksKun = K.kunW; ad.ksBorn = G.t;
+    const pool = G.party.filter(p => p.alive && p !== G.tank), p = pool.length ? pool[Math.floor(G.rnd() * pool.length) % pool.length] : G.party.find(q => q.alive); if (p) addThreat(ad, p, 150);
+  }
+  ev(G, { k: 'ksKun', u: boss.id, w: K.kunW });
+}
+/* 九婴：小怪隔一阵读三秒「九婴啼」，没打断全队掉两成生命 */
+function ksJiuying(G, dt, fighting) {
+  const K = G.ks; if (!fighting) { K.castT = Math.min(K.castT, 4); return }
+  K.castT += dt; if (K.castT < 10) return;
+  const pool = G.units.filter(e => e.team === 1 && e.alive && e.combat && e.kind !== 'boss' && !e.sumBy && !e.bc && !(e.stun > 0));
+  if (!pool.length) return; K.castT = G.rnd() * 2;
+  const e = pool[Math.floor(G.rnd() * pool.length) % pool.length];
+  e.bc = { id: 'ks_jy', n: '九婴啼', t: 0, dur: 3, intr: 1, ks: 1 }; e.swing = null; e.act = 'cast'; e.actT = 0;
+  setIntrDuty(G, e); ev(G, { k: 'ksCast', u: e.id });
+}
+function ksCastDone(G, e, c) {
+  ev(G, { k: 'ksScream', u: e.id });
+  for (const u of G.party) ksAffHit(G, e, u, .2);
+}
+// 九婴啼的打断：派一个能断的队友，按他对这个本这个词缀的熟练决定会不会漏
+function ksIntr(G, u, I, e, fr) {
+  if (I.who !== 'bots') return I.backup > 0 && fr >= I.backup ? e : null;
+  if (I.ksW === undefined) {
+    const c = G.party.filter(p => p.alive && p.kind === 'bot' && INTR_SK[p.cls] && p.sk.indexOf(INTR_SK[p.cls]) >= 0 && !(p.cds[INTR_SK[p.cls]] > 0));
+    const w = c.length ? c[Math.floor(G.rnd() * c.length) % c.length] : null;
+    I.ksW = w ? w.id : 0; I.ksAt = .3 + G.rnd() * .35;
+    I.ksMiss = w ? G.rnd() < ksRate(G, w, 'jiuying') : true;
+    if (w) ksCountMiss(G, 'jiuying', w, I.ksMiss);
+  }
+  return u.id === I.ksW && !I.ksMiss && fr >= I.ksAt ? e : null;
+}
+
+/* —— 队友：熟练度、走位、挑目标 —— */
+// 失误率沿用团本的新规则（mastery.js）：按水平定基础，按这个本这个词缀的熟练减，满级减 76%，最低 0.5%
+function ksSkill(u) { if (u.skill !== undefined) return skillOf(u); return u.ksSkp || (u.ksSkp = skillOf({ skill: .62, name: u.name, id: u.id })) }
+function ksRate(G, u, aff) {
+  if (u.kind !== 'bot') return u === G.player && G.auto && !G.manual ? KH_CREW_MISS_FLOOR : 0;
+  if (u.ksName !== u.name) ksBot(u);      // 集合石、固定队换人以后按新名字重读
+  const lv = khCrewLevel(u.ksXP[G.ks.dg + '_' + aff]);
+  return khCrewRateBase(ksSkill(u), KS_AFF[aff].k, u.ksStyle, lv, false);
+}
+function ksBot(u) {
+  u.ksName = u.name; u.ksSkp = null;
+  u.ksStyle = raidCrewStyle(u.name, u.cls, roleOf(u));
+  const M = typeof CH !== 'undefined' && CH && u.name ? CH.crewMem && Object.prototype.hasOwnProperty.call(CH.crewMem, u.name) ? CH.crewMem[u.name] : null : null;
+  u.ksXP = M && M.ksm && typeof M.ksm === 'object' ? M.ksm : {};
+}
+// 返回 true：这一拍我替它走了
+function ksMove(G, u, dt, foes) {
+  const K = G.ks; if (!K || K.done || (u === G.player && !(G.auto && !G.manual))) return false;
+  if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
+    let cx = 0, cy = 0, n = 0, near = false;
+    for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++; if (len2(p.x - u.x, p.y - u.y) < 135) near = true }
+    if (n && near) {
+      cx /= n; cy /= n; let dx = u.x - cx, dy = u.y - cy; const d = len2(dx, dy) || 1; dx /= d; dy /= d;
+      moveTo(u, u.x + dx * 60, u.y + dy * 60, 2); clampB(G, u);
+      const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t0, foes, false, true);
+      return true;
+    }
+  }
+  if (K.pools.length) {
+    const p = ksInPool(G, u);
+    if (p) {
+      if (u.ksPool !== p.id) {
+        u.ksPool = p.id; const miss = G.rnd() < ksRate(G, u, 'xiangliu'); ksCountMiss(G, 'xiangliu', u, miss);
+        u.ksPoolAt = G.t + (miss ? 2 + G.rnd() : .3 + G.rnd() * .3);
+      }
+      if (G.t >= u.ksPoolAt) {
+        let dx = u.x - p.x, dy = u.y - p.y; const d = len2(dx, dy); if (d < 1) { dx = 1; dy = 0 } else { dx /= d; dy /= d }
+        moveTo(u, p.x + dx * (p.r + u.r + 24), p.y + dy * (p.r + u.r + 24), 3);
+        const t0 = G.byId[u.target]; if (t0 && t0.alive && t0.team === 1) botAct(G, u, t0, foes, false, true);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function ksTarget(G, u, tg, foes) {
+  const K = G.ks; if (!K || u === G.tank) return null;
+  if (K.has.kunhua && K.kunW) {
+    let kun = null; for (const f of foes) if (f.ksKun && (!kun || f.hp < kun.hp)) kun = f;
+    if (kun) {
+      if (u.ksKunW !== K.kunW) {
+        u.ksKunW = K.kunW; const miss = G.rnd() < ksRate(G, u, 'kunhua'); ksCountMiss(G, 'kunhua', u, miss);
+        u.ksKunAt = G.t + (miss ? 6 + G.rnd() * 4 : .5 + G.rnd());
+      }
+      if (G.t >= u.ksKunAt) return kun;
+      const b = foes.find(f => f.kind === 'boss' && !f.sumBy); return b || null;
+    }
+  }
+  if (K.has.taotie && roleOf(u) === 'dps') {
+    const pack = foes.filter(f => f.kind !== 'boss' && !f.sumBy);
+    if (pack.length > 1) {
+      if (!(u.ksFeastT > G.t)) { const miss = G.rnd() < ksRate(G, u, 'taotie'); ksCountMiss(G, 'taotie', u, miss); u.ksFeastMiss = miss; u.ksFeastT = G.t + 6 }
+      let best = null; for (const f of pack) { const v = f.hp / f.hpMax; if (!best || (u.ksFeastMiss ? v < best.hp / best.hpMax : v > best.hp / best.hpMax)) best = f }
+      return best;
+    }
+  }
+  return null;
+}
+
+/* —— 自动寻路：镇压度不够时先去清可选小怪；最后一个首领的门要镇压度满了才开 —— */
+function ksRoute(G) {
+  const K = G.ks, F = G.five, P = G.player;
+  if (!K || K.done || !G.cleared || !(G.auto && !G.manual) || K.sup >= KS_NEED) return false;
+  if (K.sup + ksReqLeft(G) >= KS_NEED) return false;
+  const here = G.units.filter(u => u.team === 1 && u.alive && u.ksOpt && !u.combat);
+  if (!F.walk && G.t < F.readyAt) return true;
+  if (here.length) { let b = here[0]; for (const u of here) if (len2(u.x - P.x, u.y - P.y) < len2(b.x - P.x, b.y - P.y)) b = u; khFiveNav(G, P, b.x, b.y, 40); return true }
+  const rooms = ksOptAlive(G); if (!rooms.length) return false;
+  const back = rooms.filter(i => i < G.stageI), ahead = rooms.filter(i => i > G.stageI && i < F.done);
+  if (back.length) { khFiveNav(G, P, 0, F.gap - 275, 10); return true }
+  if (ahead.length) return false;
+  return false;
+}
+function ksGate(G, step) {
+  const K = G.ks, F = G.five;
+  if (!K || step <= 0 || G.stageI + step !== F.regions.length - 1 || K.sup >= KS_NEED) return false;
+  for (const u of G.party) if (u.y < -F.gap / 2 + 20) { u.y = u.py = -F.gap / 2 + 24 }
+  ev(G, { k: 'ksGate' });
+  return true;
+}
+// 打完最后一个首领：只算结果，不动存档（存档由界面 ksApply 写，模拟器直接读 G.ks.res）
+function ksFinish(G) {
+  const K = G.ks; if (!K || K.done) return;
+  K.done = true;
+  const time = G.t - K.t0 + KS_DEATH_S * K.deaths, inTime = time <= K.limit;
+  K.res = { time, inTime, up: ksUp(time, K.limit), limit: K.limit, deaths: K.deaths, sup: K.sup };
+  ev(G, { k: 'ksDone', inTime });
+}
+// 结算写进存档：记录、秘境分、镇石、奖励、碎片、队友熟练
+function ksApply(ch, G, rnd = MRND) {
+  const K = G.ks, r = K && K.res; if (!r || K.paid) return null; K.paid = true;
+  ksSync(ch);
+  const wk = weekKey(Date.now()), out = { ...r, lv: K.lv, dg: K.dg, own: K.own };
+  out.score0 = ksScore(ch);
+  const rec = { lv: K.lv, time: Math.round(r.time), inTime: r.inTime }, old = ch.ksBest && ch.ksBest[K.dg];
+  if (ksDgScore(rec, K.dg) > ksDgScore(old, K.dg)) { (ch.ksBest || (ch.ksBest = {}))[K.dg] = rec; out.best = true }
+  out.score1 = ch.ksScore = ksScore(ch);
+  if (!ch.ksWeekBest || ch.ksWeekBest.wk !== wk || ch.ksWeekBest.lv < K.lv) ch.ksWeekBest = { wk, lv: K.lv };
+  if (K.own && ch.keystone) { ch.keystone.lv = clamp(K.lv + r.up, KS_MIN, KS_TOP); ch.keystone.dg = ksPick(rnd); ch.keystone.wk = wk }
+  else if (!ch.keystone) ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk };
+  out.key = ch.keystone ? { ...ch.keystone } : null;
+  const L = ksLootLv(K.lv, !r.inTime), id = ksLootPick(ch, K.dg, L, rnd);
+  if (id) { out.item = id; out.got = ksGive(ch, id, K.dg) }
+  if (r.inTime && K.lv >= 12 && rnd() < .08) { ch.khShards = (ch.khShards || 0) + 1; out.shard = 1 }
+  out.learn = ksLearn(G, r.inTime ? 2 : 1);
+  return out;
+}
+// 镇石掉层：放弃、半路回城都算没打完，自己的镇石降一层
+function ksAbandon(ch, G) {
+  const K = G && G.ks; if (!K || K.done || K.paid) return false; K.paid = true; K.done = true;
+  if (G.t - K.t0 > 180) ksLearn(G, 1);
+  ksSync(ch);
+  if (K.own && ch.keystone) { ch.keystone.lv = Math.max(KS_MIN, ch.keystone.lv - 1); return true }
+  return false;
+}
+// 每个参加的队友：本周这几个词缀在这个本上各涨一点熟练（满 12）
+function ksLearn(G, n) {
+  if (typeof CH === 'undefined' || !CH) return 0; let c = 0;
+  for (const u of G.party) if (u.kind === 'bot' && u.name) {
+    const M = crewMem(u.name), m = M.ksm && typeof M.ksm === 'object' ? M.ksm : (M.ksm = {});
+    for (const a of G.ks.aff) { const k = G.ks.dg + '_' + a, v = Math.min(KH_MASTERY_CAP, (m[k] | 0) + n); if (v !== m[k]) { m[k] = v; c++ } }
+  }
+  return c;
+}

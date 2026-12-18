@@ -129,7 +129,7 @@ function engage(G, e, p) {
   }
   if (G.five) G.five.order = G.five.walk = false;
   if (!G.pull) { G.pull = true; G.pullT = G.t; ev(G, { k: 'pull' }) }
-  for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
+  for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big && !(G.ks && (m.ksOpt || e.ksOpt))) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
 }
 function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
@@ -154,8 +154,9 @@ function dealDmg(G, src, tg, amt, o) {
   }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
-  if (G.dmgT && tg.team === 0) amt *= dgTalHit(G, tg);
+  if (G.dmgT && tg.team === 0 && !o.ksAff) amt *= dgTalHit(G, tg);
   if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
+  if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);      /* 山海秘境：层数、狂怒、小鲲、坦克减伤（raid/keystone.js） */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
@@ -237,6 +238,7 @@ function kill(G, u, src) {
   u.khWardSource=null;u.khPathWall=null;
   u.khShell=0;u.khSoul=null;u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.swing = null; u.deadT = 0; u.combat = false;
   ev(G, { k: 'die', u: u.id });
+  if (G.ks) ksKill(G, u);      /* 山海秘境：镇压度、倒人加时、毒池、饕餮 */
   if (G.raid) mech3Kill(G, u, src);      /* 团本 */
   if (u.team === 1) {
     for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === u.id) G.zones.splice(i, 1);

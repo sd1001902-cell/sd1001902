@@ -53,6 +53,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include gear/sets.js */
 /* @include player/mounts.js */
 /* @include gear/drops.js */
+/* @include raid/keystone.js */
 /* @include gear/stats.js */
 /* @include gear/collection.js */
 /* @include gear/vanity.js */

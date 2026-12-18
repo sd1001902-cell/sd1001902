@@ -13,6 +13,7 @@ function wantIntr(G, u) {
   const I = G.intr, e = I && G.byId[I.eid]; if (!I || I.done || !e || !e.alive || !e.bc || !e.bc.intr) return null; const fr = e.bc.t / e.bc.dur;
   if (u === G.player) return (I.who === 'player' ? fr >= .35 : fr >= .9) ? e : null;
   if (G.raid && I.who === 'player') return null;
+  if (G.ks && e.bc.ks) return ksIntr(G, u, I, e, fr);      /* 山海秘境：九婴啼按词缀熟练定会不会漏断 */
   if (u.skill !== undefined) return skillIntr(G, u, I, e, fr);      /* 子：打断归一个人，他可能晚了、漏了（21_skill.js） */
   return (I.who === 'bots' ? fr >= I.at : (I.backup > 0 && fr >= I.backup)) ? e : null;
 }
@@ -164,6 +165,7 @@ function botAI(G, u, dt) {
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
     return;
   }
+  if (G.ks && ksMove(G, u, dt, foes)) return;      /* 山海秘境：跑出毒池、着火了离队友远点 */
   if (G.kind === 'dungeon') {
     const md=mechDuty(G,u);
     if (md) {
@@ -192,6 +194,7 @@ function botAI(G, u, dt) {
   if (G.kind === 'dungeon') tg = mech5Target(G, u, tg, foes) || tg;      /* 第四个小副本：有大泡先打泡 */
   if (G.m7) tg = mech7Target(G, u, tg, foes) || tg;
   if(G.night)tg=ntTarget(G,u,tg)||tg;      /* 天倾墟：三祝的击杀顺序、相柳先砍头（23_mech7.js） */
+  if (G.ks) tg = ksTarget(G, u, tg, foes) || tg;      /* 山海秘境：转火小鲲、饕餮周压血线 */
   if (u.pick) { const pk = G.byId[u.pick]; if (pk && pk.alive && pk.team === 1 && pk.combat) tg = pk; else u.pick = 0 }      // 开着自动时玩家自己点了一个怪：先打它
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;

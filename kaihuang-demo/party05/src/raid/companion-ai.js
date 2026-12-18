@@ -70,13 +70,16 @@ function raidCrewEase(G, u, key) {
    只在收到一次新任务时判定。熟练、延迟后补救及保护措施可能让实际漏机制次数更低。
    12 级约为生疏 6–10%、普通 3–5%、很稳 1%；复练过的招再减半，任何情况都不低于 0.5%。 */
 function raidCrewRate(G, u, key = 'me', focused = false) {
-  const s = skillOf(u), k = s.tier;
+  return khCrewRateBase(skillOf(u), key, u.khCrewStyle, khCrewMastery(G,u), focused);
+}
+// 同一条规则给山海秘境的词缀用（raid/keystone.js 的 ksRate）：s 是 skillOf 的结果，style 是长处短处，xp 是熟练等级
+function khCrewRateBase(s, key, style, xp, focused) {
+  const k = s.tier;
   const a = k === 'steady' ? .03 : k === 'ok' ? .12 : .25;
   const b = k === 'steady' ? .05 : k === 'ok' ? .20 : .40;
   const f = k === 'steady' ? s[key] / .18 : k === 'ok' ? (s[key] - .2) / .4 : (s[key] - .57) / .35;
-  const style = u.khCrewStyle;
   const w = clamp(f + (style && style[1] === key ? -.3 : style && style[2] === key ? .3 : 0), 0, 1);
-  const rate = (a + (b - a) * w) * (1 - khCrewReduction(khCrewMastery(G,u))/100) * (focused ? KH_CREW_FOCUS_K : 1);
+  const rate = (a + (b - a) * w) * (1 - khCrewReduction(xp)/100) * (focused ? KH_CREW_FOCUS_K : 1);
   return Math.max(KH_CREW_MISS_FLOOR, rate);
 }
 /* 同一人连续两次失误后下一次必定集中注意。多人事件最多两人严重迟到，其余人仍有机会赶上。

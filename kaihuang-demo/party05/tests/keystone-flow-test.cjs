@@ -1,0 +1,168 @@
+'use strict';
+// node tests/keystone-flow-test.cjs [index.html]。山海秘境第一期：开关、掉镇石、词缀轮换、层数缩放、镇压度、封门、团灭不刷怪、结算。只用内存存档和临时角色。
+const {readFileSync}=require('node:fs');
+const {Script}=require('node:vm');
+const assert=require('node:assert/strict');
+
+function exercise(){
+  loadGame();
+  const make=(name,cls='mage')=>{
+    const ch=newChar('star','zhong',cls,name);
+    ch.lv=LV_CAP; ch.qd.q11=1; ch.eq={weapon:KH_LEGEND[cls]};
+    for(const part of KH_WEAVE_PARTS.filter(Boolean)) ch.eq[part]='set'+KH_TIERS.at(-1)+'_'+cls+'_'+part;
+    return ch;
+  };
+  CH=make('镇石试跑');SAVE.chars=[CH];SAVE.cur=0;
+  const ps=charStats(CH);
+
+  // 开关：线上默认关，没打开前满级通关也不掉镇石
+  check.equal(KS_ON,false);
+  const fake={kind:'dungeon',dgId:'ruins',result:'win'};
+  check.equal(ksAfterNormal(CH,fake),null);
+  check.equal(CH.keystone,undefined);
+  KS_ON=true;
+  const low=newChar('star','zhong','mage','未满级');low.lv=LV_CAP-1;
+  check.equal(ksAfterNormal(low,fake),null);
+  check.equal(ksAfterNormal(CH,{...fake,ks:{}}),null,'带镇石的本不另掉');
+  check.equal(ksAfterNormal(CH,{...fake,raid:1}),null);
+  const key=ksAfterNormal(CH,fake);
+  check.ok(key && KS_DG.includes(key.dg) && key.lv===KS_MIN && key.wk===weekKey(Date.now()));
+  check.equal(ksAfterNormal(CH,fake),null,'一人只有一块');
+
+  // 词缀：两层起一个本周词缀，五层起加一个难词缀，十层的赛季词缀第一期留空
+  const seen=new Set(), hard=new Set();
+  for(let w=0;w<8;w++){
+    const t=Date.UTC(2027,0,4)+w*6048e5;
+    const a2=ksAffixes(2,t), a5=ksAffixes(5,t), a12=ksAffixes(12,t);
+    check.equal(a2.length,1);check.ok(KS_WEEK.includes(a2[0]));
+    check.equal(a5.length,2);check.equal(a5[0],a2[0]);check.ok(KS_HARD.includes(a5[1]));
+    check.deepEqual(a12,a5);
+    seen.add(a2[0]);hard.add(a5[1]);
+  }
+  check.equal(seen.size,4);check.equal(hard.size,2);
+  check.equal(ksSeason(ksWeekN()),null);
+
+  // 层数缩放：血量、伤害每层乘 1.08，五个本各自有限时
+  const g2=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:2}}), g6=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:6}});
+  check.ok(Math.abs(g6.hpT/g2.hpT-KH_KEYSTONE.grow**4)<1e-9);
+  check.ok(Math.abs(g6.ks.dmgK/g2.ks.dmgK-KH_KEYSTONE.grow**4)<1e-9);
+  const hp=g=>g.units.filter(u=>u.team===1).map(u=>u.hpMax);
+  hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-KH_KEYSTONE.grow**4)<.01,'第 '+i+' 只怪血量没按层数涨'));
+  check.equal(g2.dg.lv,LV_CAP);check.ok(!DUNGEON.xiong.ks,'不改原来的五人本');
+  for(const id of KS_DG)check.ok(ksLimit(id)>0);
+
+  // 五个本两层各跑一次：镇压度满了才进最后一区，通关结算
+  KS_DG.forEach((id,i)=>{
+    const g=G=newDungeon(ps,id,991,{auto:true,ks:{lv:2,aff:[KS_WEEK[i%4]]}}), K=g.ks, last=g.dg.stages.length-1;
+    let wipes=0, deaths=0, entered=-1, gates=0, clears=[];
+    for(let n=0;n<120000 && !g.result;n++){
+      tickG(g);
+      if(g.stageI===last && entered<0)entered=K.sup;
+      for(const e of g.ev){if(e.k==='ksDeath')deaths++;if(e.k==='ksGate')gates++;if(e.k==='clear')clears.push(e.i)}
+      if(g.state==='wipe'){wipes++;retryStage(g)}
+      if(n%60===0)check.ok(g.units.every(u=>[u.x,u.y,u.hp].every(Number.isFinite)),id+' 数值异常');
+      g.ev.length=0;
+    }
+    check.equal(g.result,'win',id+' 两层没打通');
+    check.ok(K.done && K.res,id+' 没出结算');
+    check.ok(entered>=KS_NEED,id+' 镇压度不够就进了最后一区');
+    check.ok(K.sup>=KS_NEED && K.sup<=KS_REQ_BP+KS_OPT_MOB*8);
+    check.equal(K.deaths,deaths);
+    check.ok(Math.abs(K.res.time-(g.t-K.t0+KS_DEATH_S*K.deaths))<.5,id+' 计时没算上倒地加时');
+    check.equal(K.res.inTime,K.res.time<=K.limit);
+    check.equal(K.res.up,ksUp(K.res.time,K.limit));
+    check.deepEqual([...new Set(clears)],[0,1,2,3,4]);
+    console.log(id,'两层',Math.round(K.res.time),'/',K.limit,'秒','镇压度',K.sup,'倒地',K.deaths,'团灭',wipes,'词缀',K.aff.join(','));
+  });
+
+  // 封门：镇压度没满挡在最后一区外面
+  {
+    const g=G=newDungeon(ps,'ruins',5,{auto:true,ks:{lv:2}}), F=g.five;
+    check.ok(F && F.gap>0);
+    g.stageI=g.dg.stages.length-2;
+    const p=g.player;p.y=-F.gap/2-40;
+    check.equal(ksGate(g,1),true);
+    check.ok(p.y>-F.gap/2);
+    check.equal(ksGate(g,-1),false);
+    g.ks.sup=KS_NEED;
+    check.equal(ksGate(g,1),false);
+  }
+
+  // 团灭：回本区入口，计时不停，已打掉的小怪不再刷，首领照常回满
+  {
+    const g=G=newDungeon(ps,'xiong',33,{auto:true,ks:{lv:2}}), K=g.ks;
+    let n=0;
+    while(n++<40000 && !Object.keys(K.dead).some(k=>!k.includes('o')))tickG(g),g.ev.length=0;
+    const dead=Object.keys(K.dead), t=g.t, d0=K.deaths;
+    check.ok(dead.length);
+    for(const u of g.party)if(u.alive)kill(g,u,null);
+    for(let i=0;i<300 && g.state!=='wipe';i++)tickG(g),g.ev.length=0;
+    check.equal(g.state,'wipe');
+    check.equal(K.deaths,d0+g.party.filter(u=>!u.alive).length);
+    retryStage(g);
+    check.ok(g.t>=t,'计时被重置');
+    check.ok(!g.units.some(u=>u.team===1 && u.alive && dead.includes(u.ksKey)),'打掉的小怪又刷出来了');
+    check.equal(g.state,'play');
+  }
+
+  // 结算写存档：成绩、秘境分、镇石升层换本、给一件镇石装备、队友熟练
+  {
+    const ch=make('结算试跑');SAVE.chars.push(ch);
+    const prev=CH;CH=ch;
+    ch.keystone={dg:'ruins',lv:4,wk:weekKey(Date.now())};
+    const g=G=newDungeon(charStats(ch),'ruins',9,{auto:true,ks:{lv:4}});
+    g.ks.done=true;g.ks.res={time:g.ks.limit*.5,inTime:true,up:3,limit:g.ks.limit,deaths:0,sup:KS_NEED};
+    const bag=ch.bag.length, out=ksApply(ch,g);
+    check.ok(out && out.best && out.score1>out.score0 && ch.ksScore===out.score1);
+    check.equal(ch.keystone.lv,7);check.ok(KS_DG.includes(ch.keystone.dg));
+    check.deepEqual(ch.ksWeekBest,{wk:weekKey(Date.now()),lv:4});
+    check.ok(out.item && ITEM[out.item].ks==='ruins' && ITEM[out.item].il===ksIl(4) && ch.bag.length===bag+1);
+    check.ok(canUse(ch.cls,ITEM[out.item]));
+    check.ok(out.learn>0);
+    const bot=g.party.find(u=>u.kind==='bot');
+    check.equal(ch.crewMem[bot.name].ksm['ruins_'+g.ks.aff[0]],2);
+    check.equal(ksApply(ch,g),null,'同一趟只结算一次');
+    // 超时：掉一层，奖励低一档，成绩只在更好时覆盖
+    const g2=G=newDungeon(charStats(ch),ch.keystone.dg,9,{auto:true,ks:{lv:7}});
+    g2.ks.done=true;g2.ks.res={time:g2.ks.limit*1.2,inTime:false,up:-1,limit:g2.ks.limit,deaths:3,sup:KS_NEED};
+    const o2=ksApply(ch,g2);
+    check.equal(ch.keystone.lv,6);
+    check.equal(ITEM[o2.item].il,ksIl(6));
+    // 放弃：自己的镇石掉一层，最低两层
+    const g3=G=newDungeon(charStats(ch),ch.keystone.dg,9,{auto:true,ks:{lv:6}});
+    check.equal(ksAbandon(ch,g3),true);check.equal(ch.keystone.lv,5);
+    check.equal(ksAbandon(ch,g3),false,'放弃只算一次');
+    ch.keystone.lv=2;
+    const g4=G=newDungeon(charStats(ch),ch.keystone.dg,9,{auto:true,ks:{lv:2}});
+    ksAbandon(ch,g4);check.equal(ch.keystone.lv,KS_MIN);
+    // 跟别人的队：自己的镇石不变
+    const before={...ch.keystone};
+    const g5=G=newDungeon(charStats(ch),'tiangui',9,{auto:true,ks:{lv:9,own:false}});
+    g5.ks.done=true;g5.ks.res={time:100,inTime:true,up:3,limit:g5.ks.limit,deaths:0,sup:KS_NEED};
+    ksApply(ch,g5);check.deepEqual(ch.keystone,before);
+    check.equal(ch.ksBest.tiangui.lv,9);
+    CH=prev;
+  }
+
+  // 奖励档位：15 层封顶，超时低一档，两到四层蓝色，五层起紫色
+  check.equal(ksLootLv(20,false),15);check.equal(ksLootLv(15,true),14);check.equal(ksLootLv(2,true),2);
+  for(const dg of KS_DG)for(const base of KS_BASE[dg]){
+    check.equal(ITEM[ksItemId(base,2)].q,2);check.equal(ITEM[ksItemId(base,10)].q,3);
+    check.ok(ITEM[ksItemId(base,15)].il>ITEM[base].il);
+    check.ok(!ITEM[ksItemId(base,15)].setTier && !ITEM[ksItemId(base,15)].legend);
+  }
+  // 镇石装备不进图鉴散件、不进路人随机外观
+  check.ok(!Object.values(ITEM).some(it=>it.ks && (it.heroic || it.khRare)));
+}
+
+const file=process.argv[2]||'index.html';
+const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+assert.ok(js,'未找到 05 程序');
+const disk=new Map(), localStorage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)};
+const math=Object.create(Math);
+let seed=611;
+math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},
+  window:{addEventListener(){}},setInterval(){},document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
+new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
+console.log('通过 · 山海秘境：开关、掉镇石、词缀轮换、层数缩放、五个本通关、镇压度封门、团灭不刷怪、结算与奖励');

@@ -99,6 +99,20 @@
 
 [远征手记](../../kaihuang-demo/party05/src/ui/character.js)普通版沿用第 4 版，英雄版使用第 5 版。[职责提示](../../kaihuang-demo/party05/src/render/night.js)、[团灭复盘](../../kaihuang-demo/party05/src/raid/duties.js)和[公会问答](../../kaihuang-demo/party05/src/guild/advice.js)与各区同步维护。[公会离线出团](../../kaihuang-demo/party05/src/guild/expeditions.js)继续按普通难度估算，沿用原事件键。
 
+## 山海秘境（镇石）
+
+需求文档在 Claude 项目「游戏开发」的 `claude/开荒05-秘境模式需求-山海秘境-镇石-词缀-求带社交-给duet-2026-12-19.md`，第一期在做（进度见[待办](TODO.md#山海秘境第一期)）。题材只用山海经，不用别的游戏的名字、文案和数字。
+
+- **镇石**：一人一块 `{dg, lv, wk}`。满级打通任意五人本、没有镇石时掉一块 2 层。限时内按用时升 1–3 层（≤60% +3，≤80% +2，≤100% +1），超时照样通关拿奖励但掉一层，最低 2 层，打完换本。每周一降一层。
+- **层数**：1–20 层能打，平衡看 2–15 层。怪物血量、伤害 ×1.08^(层−2)，`KH_KEYSTONE` 单独一套，不动五人本原数值。10 层约等于普通团本 T 本难度，15 层约等于英雄团本前半。
+- **限时与镇压度**：限时按满熟练、平均装等的队伍 2 层平均用时乘 1.3。每倒一人加 5 秒；团灭回本区入口，计时不停，打掉的小怪不刷。必经小怪 86%，可选小怪四队，镇压度满 100% 才开最后一区。
+- **词缀**：饕餮（小怪死时身边同伴回 15% 血）、相柳（怪死留 6 秒毒池，每秒 4% 最大生命）、刑天（首领和大怪三成血以下狂怒，伤害 +30%、攻速 +20%）、毕方（每 25 秒点燃一人 6 秒，烧到 5 码内队友，要跑开）每周一个；5 层起加鲲化（首领每 30 秒召两条小鲲，越拖越疼）或九婴（小怪读九婴啼，不打断全队掉两成）。10 层赛季词缀第二期做。
+- **队友熟练**：沿用团本熟练度新规则 `khCrewRateBase`，每个本每个词缀单独记，满 12 级减约 76% 失误，最低 0.5%。
+- **奖励**：每趟只给玩家一件（队友不记），五人本装备的镇石版。2–4 层同英雄五人本，10 层同普通团本套装装等，15 层接近英雄团本，再往上不涨，超时低一档；不出套装和传说。周宝箱按上周最好一层，自己挑部位。12 层以上偶尔出晨星碎片。秘境分是五个本最好成绩之和。
+- **社交（第一期第三块）**：电脑玩家有秘境分和带镇石的队伍，集合石多一页「找队伍」，频道里求带、组人、吐槽词缀、炫耀，带人有回报。
+
+代码：[raid/keystone.js](../../kaihuang-demo/party05/src/raid/keystone.js) 一个文件管镇石、词缀、队友应对、自动寻路和结算，只在 `G.ks` 存在时通过几处钩子接管（tick.js 刷怪和清场、engine.js 伤害和击杀、five-map.js 封门和寻路、party-ai.js 打断和走位、enemies.js 读条结束）。存档字段在 [validate.js](../../kaihuang-demo/party05/src/save/validate.js)。
+
 ## 人物融合稿
 
 2026-12-17 采用已确认的第三稿，沿用勾线和分层明暗。战士保留眉弓，法师眼型偏圆，刺客收窄眼型。六职业、六种族和所有人形 NPC 共用同一套动作及头像，保留身高差、耳形、发髻、面纹、编须和狐尾。后续调整以这一稿为准，避免统一大眼、过度幼态或堆叠亮饰。
@@ -222,6 +236,7 @@
 | 入场、配队、周进度 | [dgWhy](../../kaihuang-demo/party05/src/ui/character.js) → [raidNeedWhy](../../kaihuang-demo/party05/src/render/sky.js) · [招募](../../kaihuang-demo/party05/src/raid/recruit.js) · [raidFrom](../../kaihuang-demo/party05/src/raid/weekly.js) |
 | 首领与队友 | [团本机制](../../kaihuang-demo/party05/src/raid/) · [战斗循环](../../kaihuang-demo/party05/src/combat/tick.js) · [队友行为](../../kaihuang-demo/party05/src/raid/companion-ai.js) |
 | 套装、掉落、分装、坐骑 | [khSetCount](../../kaihuang-demo/party05/src/gear/sets.js) · [khDrawLoot](../../kaihuang-demo/party05/src/gear/drops.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [KH_MOUNTS](../../kaihuang-demo/party05/src/player/mounts.js) |
+| 山海秘境 | [镇石、词缀、结算](../../kaihuang-demo/party05/src/raid/keystone.js) · [层数数值](../../kaihuang-demo/party05/src/combat/tuning.js) `KH_KEYSTONE` · [流程](../../kaihuang-demo/party05/tests/keystone-flow-test.cjs) · [词缀](../../kaihuang-demo/party05/tests/keystone-affix-test.cjs) · [存档](../../kaihuang-demo/party05/tests/keystone-save-test.cjs) |
 | 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
 | 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |
 | 保存、校验、换机 | [khWriteDisk](../../kaihuang-demo/party05/src/save/local.js) · [校验](../../kaihuang-demo/party05/src/save/validate.js) · [备份](../../kaihuang-demo/party05/src/save/backup.js) · [临时换机](../../kaihuang-demo/party05/src/save/transfer.js) · [云同步](../../kaihuang-demo/party05/src/save/cloud.js) |

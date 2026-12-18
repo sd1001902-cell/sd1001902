@@ -176,7 +176,7 @@
   }
   function spec(id, cls, fac) {
     const it = typeof ITEM !== 'undefined' ? ITEM[id] : null; if (!it || !VIS[it.slot]) return null;
-    if (it.heroic) return spec(it.baseId,cls,fac);
+    if (it.heroic || it.ks) return spec(it.baseId,cls,fac);
     const key = id + '|' + cls + '|' + fac; if (SC[key]) return SC[key];
     const I = idiom(cls, fac), U = it.look || WEAR_U[id] || null, v = hash(id), slot = it.slot, IK = iconOf(it);
     /* 精致程度：白装 0；绿装 1–5（五档以上都是 5，靠配色和 alt 分开）；蓝装 6，紫装 7 */
@@ -259,14 +259,14 @@
       if(lv>=8)eq.back=greenFor(cls,'back',n)
     }
     if ((lv || 1) < 3) { eq.head = (h & 1) ? eq.head : null; eq.hands = null }
-    if ((lv || 1) >= 8 || hint > 1) { const blues = Object.keys(ITEM).filter(id => { const it = ITEM[id]; return it.q === 2 && VIS[it.slot] && !(it.at && it.at !== C.at) && !(it.wt && it.wt !== C.wt) && it.il <= (lv || 1) + 4 && it.il >= (lv || 1) - 2 }).sort(); const n = blues.length ? ((lv || 1) >= 10 || hint > 1 ? 2 : 1) : 0; for (let i = 0; i < n; i++) { const id = blues[(h >>> (8 + i * 5)) % blues.length]; eq[ITEM[id].slot] = id } }
+    if ((lv || 1) >= 8 || hint > 1) { const blues = Object.keys(ITEM).filter(id => { const it = ITEM[id]; return it.q === 2 && !it.ks && VIS[it.slot] && !(it.at && it.at !== C.at) && !(it.wt && it.wt !== C.wt) && it.il <= (lv || 1) + 4 && it.il >= (lv || 1) - 2 }).sort(); const n = blues.length ? ((lv || 1) >= 10 || hint > 1 ? 2 : 1) : 0; for (let i = 0; i < n; i++) { const id = blues[(h >>> (8 + i * 5)) % blues.length]; eq[ITEM[id].slot] = id } }
     return eq;
   }
   /* 一整套：q = 0 白装；1 绿装第 t 档；2 蓝装——装等不超过 t 的里头每个部位挑最好的，没有蓝的部位穿差不多装等的绿装（样板、建角色页的预览用） */
   function setEq(cls, q, t) {
     if (typeof ITEM === 'undefined' || !CLS[cls]) return {}; const C = CLS[cls], eq = {};
     for (const s in VIS) eq[s] = q <= 0 ? (s === 'weapon' ? 'w_' + C.wt : ITEM['w_' + C.at + '_' + s] ? 'w_' + C.at + '_' + s : null) : greenFor(cls,s,t);
-    if (q >= 2) { const cap = t || 999, gt = cl(Math.round(Math.min(cap, 24) / 2) - 2, 0, 9); for (const s in VIS) { let k = gt; const gid = n => greenFor(cls,s,n); while (k > 0 && !ITEM[gid(k)]) k--; eq[s] = ITEM[gid(k)] ? gid(k) : null } for (const id of Object.keys(ITEM).sort()) { const it = ITEM[id]; if (it.q === 2 && it.il <= cap && VIS[it.slot] && !(it.at && it.at !== C.at) && !(it.wt && it.wt !== C.wt) && (!ITEM[eq[it.slot]] || ITEM[eq[it.slot]].q < 2 || it.il > ITEM[eq[it.slot]].il)) eq[it.slot] = id } }
+    if (q >= 2) { const cap = t || 999, gt = cl(Math.round(Math.min(cap, 24) / 2) - 2, 0, 9); for (const s in VIS) { let k = gt; const gid = n => greenFor(cls,s,n); while (k > 0 && !ITEM[gid(k)]) k--; eq[s] = ITEM[gid(k)] ? gid(k) : null } for (const id of Object.keys(ITEM).sort()) { const it = ITEM[id]; if (it.q === 2 && !it.ks && it.il <= cap && VIS[it.slot] && !(it.at && it.at !== C.at) && !(it.wt && it.wt !== C.wt) && (!ITEM[eq[it.slot]] || ITEM[eq[it.slot]].q < 2 || it.il > ITEM[eq[it.slot]].il)) eq[it.slot] = id } }
     return eq;
   }
   /* 试画版换装。画笔在握点、脚踝和肩关节上转动。只缓存常量路径。 */

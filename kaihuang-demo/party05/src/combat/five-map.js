@@ -55,6 +55,7 @@ function khFiveNav(G, u, x, y, stop) {
 
 function khFiveRoute(G) {
   const F = G.five, P = G.player;
+  if (G.ks && ksRoute(G)) return;      /* 山海秘境：镇压度不够先去清可选小怪 */
   if (G.cleared) {
     if (F.walk || G.t >= F.readyAt) khFiveNav(G, P, 0, -F.gap + 275, 10);
     return;
@@ -112,6 +113,7 @@ function khFiveTravel(G) {
   const F = G.five, i = G.stageI, y = G.player.y;
   const step = y < -F.gap / 2 && i < F.done ? 1 : y > F.gap / 2 && i > 0 ? -1 : 0;
   if (!step || !F.regions[i + step]) return;
+  if (G.ks && ksGate(G, step)) return;      /* 山海秘境：镇压度满了才进最后一个首领的厅 */
   if (!G.cleared) F.idle = G.units.filter(e => e.team === 1 && e.alive);
   const dy = step * F.gap;
   for (const u of G.party) {

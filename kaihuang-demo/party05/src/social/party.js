@@ -265,12 +265,12 @@ function crewAfterRun(G) {
   for (const u of G.party) { if (u.kind !== 'bot') continue; const M = crewMem(u.name), v = crewVerdict(u, G); M.n++; khRecallRun(G,u); if (v.k === 'bad') M.b++; else if (v.k === 'good') M.g++ }
   const M = CH.crewMem, ks = Object.keys(M);
   if (ks.length > 160) {
-    // 先清理没有团本经验的路人，当前队友和固定团始终保留。
+    // 先清理没有团本、秘境经验的路人，当前队友和固定团始终保留。
     const keep = new Set((CH.crew || []).map(m => m.n).concat(G.party.map(u => u.name)));
     if (CH.meetStone) for (const plan of Object.values(CH.meetStone)) if (Array.isArray(plan)) {
       for (const m of plan) if (m && m.n) keep.add(m.n);
     }
-    const stale = ks.filter(k => !keep.has(k)).sort((a, b) => !!M[a].master - !!M[b].master);
+    const stale = ks.filter(k => !keep.has(k)).sort((a, b) => !!(M[a].master || M[a].ksm) - !!(M[b].master || M[b].ksm));
     for (const k of stale.slice(0, ks.length - 160)) delete M[k];
   }
 }

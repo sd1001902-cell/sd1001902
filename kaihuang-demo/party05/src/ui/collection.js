@@ -141,7 +141,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
         return ids;
       });
     }
-    const ids=all.filter(it=>!!it.heroic===state.heroic&&tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
+    const ids=all.filter(it=>!it.ks&&!!it.heroic===state.heroic&&tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
     if(tab==='item')ids.sort((a,b)=>ITEM[b].il-ITEM[a].il||ITEM[b].q-ITEM[a].q);
     return ids;
   }

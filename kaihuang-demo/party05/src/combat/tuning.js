@@ -123,3 +123,9 @@ function botTalUnit(G, u) {
   heroExtra(G, u, s);
 }
 
+/* 山海秘境（镇石，raid/keystone.js）：怪的血量和打人的伤害每层乘 grow（2 层为 1）。
+   talK 是满级队友点满天赋后怪物血量的底数（同天鬼泽 DG_TALK），hp、dmg 是整体再乘的系数；dgHp 按本再乘 [小怪, 首领]，dgDmg 按本再乘伤害。
+   tald 是满级队友点了天赋挨打的系数（同 DG_TALD 的意思：[坦克, 别人]，别人只在首领战乘）。
+   limit 是每个本的限时（秒）：按满熟练、平均装等的队伍打 2 层的平均用时乘 1.3 定（keystone-scale-sim.cjs）。 */
+const KH_KEYSTONE = { grow: 1.08, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: {}, tald: [1.2, 1.6],
+  limit: { ruins: 900, xiong: 960, xuangong: 960, liubo: 1020, tiangui: 1020 } };

@@ -241,6 +241,11 @@ function khCheckImport(save){
     if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
+    // 山海秘境（raid/keystone.js）：镇石一人一块，每个本只记最好一次，周记录和周宝箱各一份
+    if(ch.keystone!=null)need(obj(ch.keystone)&&KS_DG.includes(ch.keystone.dg)&&int(ch.keystone.lv,KS_MIN,KS_TOP)&&int(ch.keystone.wk),'镇石记录异常');
+    if(ch.ksBest!==undefined)need(obj(ch.ksBest)&&Object.entries(ch.ksBest).every(([d,r])=>KS_DG.includes(d)&&obj(r)&&int(r.lv,KS_MIN,KS_TOP)&&int(r.time,0,86400)&&typeof r.inTime==='boolean'),'秘境成绩异常');
+    for(const k of ['ksWeekBest','ksChest'])if(ch[k]!=null)need(obj(ch[k])&&int(ch[k].lv,KS_MIN,KS_TOP)&&int(ch[k].wk),'秘境周记录异常');
+    if(ch.ksScore!==undefined)need(int(ch.ksScore,0,100000),'秘境分异常');
     if(ch.khCrewGear!==undefined){
       need(obj(ch.khCrewGear),'固定队装备记录损坏');
       for(const [key,kit] of Object.entries(ch.khCrewGear)){
