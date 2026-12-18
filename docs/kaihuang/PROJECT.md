@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-18 · [`95053d1c`](https://github.com/sd1001902-cell/sd1001902/commit/95053d1c9415e150844259ffe1a8bec13b1d9191)。05 入口最近改动 [`95053d1c`](https://github.com/sd1001902-cell/sd1001902/commit/95053d1c9415e150844259ffe1a8bec13b1d9191)，文件哈希 `6eccb5a2095097f26f4bf41d22f7b48ee59ae819`。
+最近游戏提交 2026-12-18 · [`212b9197`](https://github.com/sd1001902-cell/sd1001902/commit/212b91978c2d0ca3cde0916918b5213017d90ac5)。05 入口最近改动 [`212b9197`](https://github.com/sd1001902-cell/sd1001902/commit/212b91978c2d0ca3cde0916918b5213017d90ac5)，文件哈希 `e7fd5e8836991af7fbefd542da87f89d30d76abb`。
 
 05 源码共 188 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 14](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 三个团本的英雄首领生命系数从 1.65 调至 1.485，攻强、狂暴时限、普通难度和小怪保持不变。
+本次设计记录 · 六职业 18 个主修按人独立结算，沿用团本个人熟练度。玩家操作、首领数值、存档不变，不设专属时间轴或团队接力。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
