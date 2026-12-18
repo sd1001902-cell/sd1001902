@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`d02a6f2d`](https://github.com/sd1001902-cell/sd1001902/commit/d02a6f2d3a46bcfc18a5dfffdd7e1781bb8cbcc6)。05 入口最近改动 [`d02a6f2d`](https://github.com/sd1001902-cell/sd1001902/commit/d02a6f2d3a46bcfc18a5dfffdd7e1781bb8cbcc6)，文件哈希 `a36904d8c0a917ead5b06472faac20afadd33874`。
+最近游戏提交 2026-12-19 · [`e6c3cda0`](https://github.com/sd1001902-cell/sd1001902/commit/e6c3cda0468723a2ab7967dc1b20bdd811675fd5)。05 入口最近改动 [`e6c3cda0`](https://github.com/sd1001902-cell/sd1001902/commit/e6c3cda0468723a2ab7967dc1b20bdd811675fd5)，文件哈希 `e202be120ed31bb5a6418edf62c7ee1b01fe23e5`。
 
 05 源码共 188 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 14](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 王庭首领单独攻击倍率（普通 2.8、英雄再乘 2.3、八首领各有系数）；关键失误改为一次重击加全团永夜烙印，每场一次补救，第二次致命、第三次团灭；熟练度 12 级最多减 76%，最低 0.5% 失误率，复练只减半。
+本次设计记录 · 焰心炎爆耗蓝 72→29，炎弹暴击给焰心每 8 秒最多一次，焰心增伤 50%→25%；读条炎爆、冰雷两系、对战与队友不变。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
