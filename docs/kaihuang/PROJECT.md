@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-18 · [`4dcd5f2b`](https://github.com/sd1001902-cell/sd1001902/commit/4dcd5f2b8b98797e257f0f98cfec63031375f31b)。05 入口最近改动 [`4dcd5f2b`](https://github.com/sd1001902-cell/sd1001902/commit/4dcd5f2b8b98797e257f0f98cfec63031375f31b)，文件哈希 `4f78ebdf737fa47d457f36306c1f298a56fd0d32`。
+最近游戏提交 2026-12-18 · [`d5d345dc`](https://github.com/sd1001902-cell/sd1001902/commit/d5d345dc795fad1408f49ec2da63114c0581ec80)。05 入口最近改动 [`d5d345dc`](https://github.com/sd1001902-cell/sd1001902/commit/d5d345dc795fad1408f49ec2da63114c0581ec80)，文件哈希 `4800d3e75c12db8b4f759c3ecaecd3ef775fc24d`。
 
 05 源码共 188 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 14](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 11](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 18](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 集合石与战斗按本人 14 栏装备计算，取消强度和生命装备收益的 6.5% 上限，公会离线出团不再重复加算。玩家属性、首领、存档与周进度不变。
+本次设计记录 · 满级角色在三个团本都能招募实穿 50+ 和过渡装的旅人，按职责或职业筛选时混排展示。保留固定队、会员和旧装备，五人本招募规则不变。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
