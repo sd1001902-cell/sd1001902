@@ -311,6 +311,7 @@ const MEET = (() => {
     q.hint='';
     switch(key){
       case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
+      case 'ksfind':save(q,false);close(q);ksFindPanel(()=>openMeetStone(q.id,q.back,q.heroic));return;
       case 'modal':q.modal=v;break;
       case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
@@ -455,6 +456,7 @@ const MEET = (() => {
       button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
       (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
+      (typeof ksOpen==='function'&&ksOpen(CH)?button('ksfind','','找队伍','btn',false,'山海秘境：申请别人开的车'):'')+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
       button('save','','保存阵容','btn')+button('fill','','一键补齐','btn',full)+button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入')+

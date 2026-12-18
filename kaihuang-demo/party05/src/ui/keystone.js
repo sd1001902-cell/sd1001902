@@ -27,7 +27,29 @@ function ksCss() {
 .kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .kss button{height:38px;font:600 13px var(--serif)}
 .ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
-.ksres .it{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}`;
+.ksres .it{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
+.ksf{display:flex;flex-direction:column;gap:6px;min-width:min(620px,86vw)}
+.ksf-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#b8ad98}
+.ksf-top b{font:700 14px var(--serif);color:#ffe2a0}
+.ksl{max-height:min(54vh,300px);overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.ksg{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;border:1px solid #4a3e2c;border-radius:6px;background:#15120ecc}
+.ksg.on{border-color:#c8a560;background:#2a2114e0}
+.ksg canvas[data-sf]{border:1px solid #806844;border-radius:50%;background:radial-gradient(#655437,#241d13)}
+.ksg-m{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ksg-m .t{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+.ksg-m .t big{font:700 18px var(--serif);color:#ffe2a0}
+.ksg-m .t b{font:600 13px var(--serif);color:#f0e2c0}
+.ksg-m .t small{font-size:11px;color:#a99b80;overflow:hidden;text-overflow:ellipsis}
+.ksg-r{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.ksg-b{display:flex;gap:4px}
+.ksg-b button{min-width:56px;height:34px;padding:0 8px}.ksg-b button:disabled{opacity:.45}
+.ksr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11px var(--serif);font-style:normal;color:#14100c;background:var(--c)}
+.ksr.miss{background:transparent;color:var(--c);border:1.5px dashed var(--c)}
+.ksr.me{box-shadow:0 0 0 2px #ffe9b0}
+.kstag{font-size:10.5px;padding:0 5px;border-radius:8px;background:#3a3020;color:#f0d79a}
+.kstag.new{background:#203a2a;color:#9fe0b0}.kstag.vet{background:#3a2420;color:#f0a890}.kstag.fav,.kstag.friend{background:#20304a;color:#a8c8f0}.kstag.sorry{background:#33284a;color:#c8b0f0}
+.ksq{font-size:11.5px;color:#cfc3a8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ksq.no{color:#f08a70}.ksq.ok{color:#9fe0a0}
+.ksdots{display:inline-flex;gap:3px;vertical-align:middle}.ksdots i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}`;
   document.head.appendChild(st);
 }
 const ksMMSS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) };
@@ -41,6 +63,7 @@ function ksSpot() {
   const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
   e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
   e.innerHTML = cvs('data-ui="dg" data-col="#9fd8e0"', 26) + '<span>秘境碑<small>' + (k ? ksDgN(k.dg) + ' ' + k.lv + ' 层' : '还没有镇石') + '</small></span>';
+  if (ksMail(CH)) saveGame();      // 秘境分高了有人私信求带（一天最多三封）
 }
 
 /* —— 秘境碑面板：镇石、本周词缀、本周最好、秘境分、周宝箱 —— */
@@ -57,9 +80,11 @@ function ksPanel(back) {
     '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + '本周最好 ' + (wb ? wb.lv + ' 层' : '—') + '</span>' +
     '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + ksScore(CH) + '</span>' +
     '<span class="rw">' + cvs('data-ui="il"', 18) + (chest ? '周宝箱可开 · 装等 ' + ksIl(ksLootLv(chest.lv, false)) : wb ? '下周宝箱 · 装等 ' + ksIl(ksLootLv(wb.lv, false)) : '本周还没打') + '</span></div>' + dgs +
+    (CH.ksCarry ? '<div class="note">' + (CH.ksCarry >= KS_GUIDE_N ? '称号「' + KS_GUIDE + '」 · ' : '') + '带人通关 ' + CH.ksCarry + ' 次</div>' : '') +
     (k ? '<div class="note">进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。</div>' : '') + '</div>';
   const btns = [];
-  if (k) btns.push({ t: '开始 · ' + k.lv + ' 层', big: 1, fn: ksStart });
+  if (k) btns.push({ t: '开始 · ' + k.lv + ' 层', big: 1, fn: ksStart }, { t: '组人', fn: () => ksGroupPanel(back) });
+  btns.push({ t: '找队伍', fn: () => ksFindPanel(back) });
   if (chest) btns.push({ t: '开周宝箱', fn: () => ksChestPick(back) });
   btns.push({ t: '返回', fn: back });
   popup('秘境碑', html, btns);
@@ -75,18 +100,88 @@ function ksChestPick(back) {
 }
 
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
-function ksStart() {
+// team：组人挑好的人（世界玩家的序号）；不给就照原来的规则补人（集合石阵容、公会成员、固定队）
+function ksStart(team) {
   if (!CH || !ksOpen(CH)) return; ksSync(CH);
   const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
   k.lv = Math.max(KS_MIN, lv - 1); saveGame();
+  ksLaunch(dg, lv, { aff, own: true, pre: true }, Array.isArray(team) ? team : null);
+}
+function ksLaunch(dg, lv, ks, team) {
   sndInit(); resetPlay();
-  G = newDungeon(charStats(CH), dg, Date.now() & 0xfffffff, { ks: { lv, aff, own: true, pre: true } });
+  G = newDungeon(charStats(CH), dg, Date.now() & 0xfffffff, { ks: Object.assign({ lv }, ks) });
   G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt = socNow();
-  if (!meetApply(G)) { socialParty(G); crewApply(G) }
+  if (!(team && team.length && ksTeamApply(G, team)) && !meetApply(G)) { socialParty(G); crewApply(G) }
+  G.socDone = 1;      // 秘境打完的话由 ksSocialAfter 说，不走普通五人本的那套
   khRelEnter(G);
-  banner(ksDgN(dg) + ' · ' + lv + ' 层', '#9fe0e8', 2.6);
+  banner(ksDgN(dg) + ' · ' + lv + ' 层' + (ks.host ? ' · ' + ks.host + '的车' : ''), '#9fe0e8', 2.6);
+}
+// 进别人的车：用队长的镇石，自己的镇石不动
+function ksJoin(gr) {
+  const W = socWorld(), L = W && W.P[gr.lead]; if (!CH || !ksOpen(CH) || !L) return;
+  ksSync(CH); saveGame();
+  ksLaunch(gr.dg, gr.lv, { aff: gr.aff, own: false, host: L.n }, ksGroupTeam(gr));
+}
+
+/* —— 找队伍、组人用的小零件：位置圆点、词缀圆点 —— */
+const KS_ROLE_C = { tank: '#7fa8e0', heal: '#8fe08a', dps: '#e09070' }, KS_ROLE_G = { tank: '坦', heal: '奶', dps: '输' };
+const ksRoleChip = (r, cls) => '<i class="ksr' + (cls ? ' ' + cls : '') + '" style="--c:' + KS_ROLE_C[r] + '">' + KS_ROLE_G[r] + '</i>';
+const ksAffDots = aff => '<span class="ksdots">' + aff.map(a => '<i style="--c:' + KS_AFF[a].col + '" title="' + KS_AFF[a].n + '"></i>').join('') + '</span>';
+
+/* —— 集合石「找队伍」：电脑开的车，点申请看队长收不收 —— */
+function ksFindPanel(back) {
+  if (!CH || !ksOpen(CH)) return; ksCss(); ksSync(CH);
+  back = back || (() => { buildCity(); uiShow('city') });
+  const W = socWorld(), list = ksGroups(), role = roleOfChar(CH), s = ksScore(CH);
+  const rows = list.map((gr, n) => {
+    const L = W.P[gr.lead], a = KS_SOC.apl[gr.id], fit = gr.miss.includes(role);
+    const roles = gr.mem.map(m => ksRoleChip(m.r)).join('') + gr.miss.map(r => ksRoleChip(r, 'miss' + (r === role ? ' me' : ''))).join('');
+    const want = (gr.req ? '分 ' + gr.req + '+' : '不限分') + (gr.kick ? ' · 要会打断' : '');
+    const btn = a ? (a.ok ? '<button class="btn" data-g="' + n + '">进本</button>' : '<button class="btn" disabled>没收</button>') : fit ? '<button class="big" data-g="' + n + '">申请</button>' : '<button class="btn" disabled>不缺' + ROLE_N[role] + '</button>';
+    return '<div class="ksg' + (a && a.ok ? ' on' : '') + '">' + socFaceCv(L.i, LV_CAP, 38) + '<div class="ksg-m"><div class="t"><big>' + gr.lv + '</big><b>' + ksDgN(gr.dg) + '</b>' + ksAffDots(gr.aff) + '<small>' + esc(L.n) + ' · 分 ' + gr.score + ' · 装等 ' + gr.il + '</small></div>' +
+      '<div class="ksg-r">' + roles + '<span class="ksq">' + want + '</span></div>' + (a ? '<div class="ksq ' + (a.ok ? 'ok' : 'no') + '">「' + esc(a.line) + '」</div>' : '') + '</div><div class="ksg-b">' + btn + '</div></div>';
+  }).join('');
+  const html = '<div class="ksf"><div class="ksf-top">' + ksRoleChip(role, 'me') + '<b>秘境分 ' + s + '</b><span>每十分钟换一批，晚上车多。用别人的镇石，你的镇石不变。</span></div>' +
+    '<div class="ksl">' + (rows || '<div class="note">现在没人开车，晚上再来看看。</div>') + '</div></div>';
+  popup('找队伍', html, [{ t: '刷新', fn: () => ksFindPanel(back) }, { t: '返回', fn: back }]);
+  if (typeof paintFaces === 'function') paintFaces($('#pbody'));
+  for (const b of $$('#pbody [data-g]')) b.onclick = () => {
+    sfx('click'); const gr = list[+b.dataset.g]; if (!gr) return;
+    const a = ksApplyTo(gr);
+    if (a.ok) ksJoinConfirm(gr, a, back); else { sfx('fail'); ksFindPanel(back) }
+  };
+}
+function ksJoinConfirm(gr, a, back) {
+  const W = socWorld(), L = W.P[gr.lead];
+  const html = '<div class="ksp"><div class="ksk">' + socFaceCv(L.i, LV_CAP, 54) + '<div class="kst"><b>' + esc(L.n) + (a.fast ? ' · 秒收' : '') + '</b><span>「' + esc(a.line) + '」</span>' +
+    '<big>' + gr.lv + ' 层</big><span>' + ksDgN(gr.dg) + '</span><small>限时 ' + ksMMSS(ksLimit(gr.dg)) + ' · 掉落装等 ' + ksIl(ksLootLv(gr.lv, false)) + '</small></div></div>' +
+    '<div class="ksa">' + gr.aff.map(x => ksAffChip(x, true)).join('') + '</div>' +
+    '<div class="note">用的是' + esc(L.n) + '的镇石，你的镇石不变；掉落和秘境分照常算你的。进去以后不能换人。</div></div>';
+  popup(L.n + '的车', html, [{ t: '进本', big: 1, fn: () => ksJoin(gr) }, { t: '返回', fn: () => ksFindPanel(back) }]);
+  if (typeof paintFaces === 'function') paintFaces($('#pbody'));
+}
+
+/* —— 秘境碑「组人」：自己的镇石，挑申请的人；可以踢人 —— */
+function ksGroupPanel(back) {
+  if (!CH || !ksOpen(CH)) return; ksCss(); ksSync(CH);
+  back = back || (() => { buildCity(); uiShow('city') });
+  const k = CH.keystone; if (!k) return ksPanel(back);
+  const W = socWorld(), apps = ksApplicants(), need = ksNeedRoles(), P = KS_SOC.pick, role = roleOfChar(CH);
+  const picked = P.map(i => W.P[i]).filter(Boolean), slots = need.slice(), seat = [];
+  for (const p of picked) { const j = slots.indexOf(ksRoleP(p)); if (j >= 0) { slots.splice(j, 1); seat.push(socFaceCv(p.i, LV_CAP, 26)) } }
+  const top = '<div class="ksf-top">' + ksRoleChip(role, 'me') + seat.join('') + slots.map(r => ksRoleChip(r, 'miss')).join('') + '<b>' + ksDgN(k.dg) + ' ' + k.lv + ' 层</b>' + ksAffDots(ksAffixes(k.lv)) + '<span>' + (slots.length ? '空位进本时由系统队友补上' : '人齐了') + '</span></div>';
+  const rows = apps.map(a => {
+    const p = W.P[a.i], on = P.includes(a.i);
+    return '<div class="ksg' + (on ? ' on' : '') + '">' + socFaceCv(p.i, LV_CAP, 38) + '<div class="ksg-m"><div class="t">' + ksRoleChip(a.r) + '<b>' + esc(p.n) + '</b><span class="kstag ' + a.tag + '">' + KS_APP_TAG[a.tag] + '</span><small>分 ' + a.score + ' · 装等 ' + a.il + ' · <span style="color:' + SOC_REP_COL[a.rep] + '">' + a.rep + '</span></small></div>' +
+      '<div class="ksq">「' + esc(a.line) + '」</div></div><div class="ksg-b"><button class="' + (on ? 'btn' : 'big') + '" data-pick="' + a.i + '">' + (on ? '已收' : '收') + '</button><button class="btn" data-kick="' + a.i + '">踢</button></div></div>';
+  }).join('');
+  const html = '<div class="ksf">' + top + '<div class="ksl">' + (rows || '<div class="note">现在没人申请，晚上人多。</div>') + '</div></div>';
+  popup('组人', html, [{ t: '开始 · ' + k.lv + ' 层', big: 1, fn: () => ksStart(KS_SOC.pick.slice()) }, { t: '返回', fn: () => ksPanel(back) }]);
+  if (typeof paintFaces === 'function') paintFaces($('#pbody'));
+  for (const b of $$('#pbody [data-pick]')) b.onclick = () => { sfx('click'); ksPickApp(+b.dataset.pick); ksGroupPanel(back) };
+  for (const b of $$('#pbody [data-kick]')) b.onclick = () => { sfx('click'); ksKickApp(+b.dataset.kick); saveGame(); ksGroupPanel(back) };
 }
 
 /* —— 右上角小地图下面：倒计时、死亡、镇压度、词缀 —— */
@@ -133,10 +228,11 @@ function ksEvents(G, e) {
 /* —— 结算：记录、镇石、一件装备 —— */
 function ksShowResult() {
   crewAfterRun(G);
-  const out = ksApply(CH, G); saveGame();
+  const out = ksApply(CH, G), soc = out && ksSocialAfter(CH, G, out); saveGame();
+  if (typeof SOC !== 'undefined') SOC.run = null;      // 这把的队友名单用完了（普通本由 socRunDone 收走）
   if (!out) return enterCity();
   sfx(out.inTime ? 'win' : 'lose');
-  const up = out.own ? (out.inTime ? '镇石升 ' + out.up + ' 层' : '超时，镇石降一层') : '用的别人的镇石，你的不变';
+  const up = out.own ? (out.inTime ? '镇石升 ' + out.up + ' 层' : '超时，镇石降一层') : '用的' + (G.ks.host || '别人') + '的镇石，你的不变';
   let html = '<div class="ksres"><div class="big">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
     '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
     '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
@@ -144,6 +240,9 @@ function ksShowResult() {
   if (out.item) html += '<div class="it">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '');
   html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
     '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
+  if (soc && soc.carry.length) html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="char"', 18) + '带人 ' + soc.carry.length + ' 位 · 共 ' + soc.n + ' 次</span>' +
+    (soc.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '谢礼 ' + soc.gold + '</span>' : '') + (soc.fav.length ? '<span class="rw">' + esc(soc.fav.join('、')) + ' 欠你一个人情</span>' : '') + '</div>';
+  if (soc && soc.title) html += '<div class="note ok">带人通关五十次，得到称号「' + soc.title + '」。</div>';
   if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
   if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
   popup(ksDgN(out.dg) + ' · ' + out.lv + ' 层', html + '</div>', [{ t: '回城', big: 1, fn: enterCity }], out.inTime ? 'win' : '');

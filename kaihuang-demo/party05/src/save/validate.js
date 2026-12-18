@@ -246,6 +246,8 @@ function khCheckImport(save){
     if(ch.ksBest!==undefined)need(obj(ch.ksBest)&&Object.entries(ch.ksBest).every(([d,r])=>KS_DG.includes(d)&&obj(r)&&int(r.lv,KS_MIN,KS_TOP)&&int(r.time,0,86400)&&typeof r.inTime==='boolean'),'秘境成绩异常');
     for(const k of ['ksWeekBest','ksChest'])if(ch[k]!=null)need(obj(ch[k])&&int(ch[k].lv,KS_MIN,KS_TOP)&&int(ch[k].wk),'秘境周记录异常');
     if(ch.ksScore!==undefined)need(int(ch.ksScore,0,100000),'秘境分异常');
+    if(ch.ksCarry!==undefined)need(int(ch.ksCarry,0,1000000),'带人次数异常');
+    if(ch.ksSoc!==undefined)need(ksSocValid(ch.ksSoc,W),'秘境社交记录异常');      // social/keystone.js：人情、踢过的人、私信求带的节流
     if(ch.khCrewGear!==undefined){
       need(obj(ch.khCrewGear),'固定队装备记录损坏');
       for(const [key,kit] of Object.entries(ch.khCrewGear)){

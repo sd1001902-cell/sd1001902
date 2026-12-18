@@ -124,6 +124,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include guild/schedule.js */
 /* @include guild/reports.js */
 /* @include social/bonds.js */
+/* @include social/keystone.js */
 /* @include social/aspirations.js */
 /* @include social/kin.js */
 /* @include social/saga.js */

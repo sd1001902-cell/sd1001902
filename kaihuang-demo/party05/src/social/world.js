@@ -331,7 +331,7 @@ function socFollow(W, f, chn, list, o, n, not, d0, pool) {
 function socStarter(W, f) {
   const R = SOC.rnd, now = socNow(), on0 = socOnlineList(W, f, now), on = on0.filter(p => !(SOC.spoke[p.i] > now - 100e3)); if (!on.length) return;      /* 刚说过话的人先歇一会，免得一个人刷屏 */
   const p = on[socWPick(on.map(p => SOC_PERS[p.p].w), R)], k = SOC_PERS[p.p].k, h = socHour(now), lv = socLv(W, p, now);
-  const w = { hi: 1.2, chat: 2.2, lfg: lv >= 8 ? 2.4 : 0, show: lv >= 9 ? .9 : 0, trade: .5, ask: 1.4, moan: 1.1, mech: lv >= 9 ? 1 : 0, recruit: p.u >= 0 ? .5 : 0, late: h >= 23 || h < 4 ? 1.5 : 0, hype: lv >= socCap() - 1 && socUpcoming().length ? .7 : 0 };
+  const w = { hi: 1.2, chat: 2.2, lfg: lv >= 8 ? 2.4 : 0, show: lv >= 9 ? .9 : 0, trade: .5, ask: 1.4, moan: 1.1, mech: lv >= 9 ? 1 : 0, recruit: p.u >= 0 ? .5 : 0, late: h >= 23 || h < 4 ? 1.5 : 0, hype: lv >= socCap() - 1 && socUpcoming().length ? .7 : 0, ks: typeof ksChatW === 'function' ? ksChatW(W, p, lv, h) : 0 };      /* ks：山海秘境的话（social/keystone.js） */
   if (k === 'chat') { w.chat *= 2; w.hi *= 1.5 } else if (k === 'help') w.mech *= 1.6; else if (k === 'show') w.show *= 4; else if (k === 'new') { w.ask *= 3.5; w.lfg *= .5 } else if (k === 'vet') { w.lfg *= 1.6; w.mech *= 2 } else if (k === 'trade') w.trade *= 8; else if (k === 'moan') w.moan *= 3;
   const keys = Object.keys(w), topic = keys[socWPick(keys.map(x => w[x]), R)];
   let x = '', o = {};
@@ -351,6 +351,7 @@ function socStarter(W, f) {
   else if (topic === 'mech') { const dg = socDgFor(lv, R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o = { dg, bossId: b, boss: socBossName(b) }; const t = socPickT(M.c, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', (R() < .55 && socMechA(M, t, 1)) || SOC_T.moanR, o, 1, p.i) }
   else if (topic === 'recruit') { o.gname = SOC_GUILDS[f][p.u]; const t = socPickT(SOC_T.recruit, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .35) socFollow(W, f, 'w', SOC_T.recruitR, o, 1, p.i) }
   else if (topic === 'ask') socAsk(W, f, p, on);
+  else if (topic === 'ks') ksChat(W, f, p, on0);
   else if (topic === 'hype') { const dg = socPick(socUpcoming(), R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || {}; o = { dg, min: DUNGEON[dg].min || DUNGEON[dg].lv, bossId: b, boss: socBossName(b), item: socItemOf(b, R), h: M.h || '很难打' }; const t = socPickT(SOC_T.hype, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', SOC_T.hypeR, o, 1, p.i) }
 }
 /* 新人提问、老手回答（答案按游戏里真的数据算，问不到点子上就没人理） */
@@ -421,6 +422,7 @@ function guildStarter(W) {
   const p = on[socWPick(on.map(p => SOC_PERS[p.p].w + .4), R)], others = on.filter(q => q !== p), o = { name2: others.length ? socPick(others, R).n : CH.name, tree: '' };
   const lv = socLv(W, p, socNow()); o.dg = socDgFor(lv, R) || DG_LIST[0];
   if(R()<.28&&khLifeChatter(W,g,p,others))return;
+  if (typeof ksGuildChat === 'function' && ksGuildChat(W, g, p, others)) return;      /* 山海秘境：成员找会长带车 */
   const t = socPickT(SOC_T.gChat, R); socGSay(g, p.i, socStyle(socFill(t, p, W, o), p));
   if (/\{name2\}|一起|谁|有人|带我/.test(t) && R() < .7) { const who = others.filter(q => t.indexOf('{name2}') < 0 || q.n === o.name2); if (who.length) { const q = socPick(who, R); o.tree = socPick(TREE[q.c], R).n; SOC.q.push({ t: socNow() + (5 + R() * 25) * 1000, chn: 'g', f: p.f, s: q.i, x: () => socStyle(socFill(socPick(SOC_T.gChatR, R), q, W, o), q) }) } }
   else if (R() < .3) socFollow(W, p.f, 'g', SOC_T.chatR, {}, 1, p.i);

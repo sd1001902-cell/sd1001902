@@ -59,10 +59,11 @@ function ksAfterNormal(ch, g, rnd = MRND) {
   ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk: weekKey(Date.now()) };
   return ch.keystone;
 }
-// 每个本只记最好的一次：层数为主，限时内另加剩余时间；超时打七折一样往下扣
+// 每个本只记最好的一次：层数为主（每层 20 分），限时内按剩余时间再加最多 10 分；超时按低一层算，超得越多扣得越多。
+// 五个本都打到 N 层限时，秘境分大约是 100×N+200（八层约一千，十层约一千二），频道里喊的「分 1000 以上」就按这个来。
 function ksDgScore(r, dg) {
   if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg), f = r.time / lim;
-  return r.inTime ? Math.round(20 + 10 * r.lv + 5 * clamp(1 - f, 0, 1)) : Math.max(0, Math.round(20 + 10 * (r.lv - 1) - 5 * clamp(f - 1, 0, 1)));
+  return r.inTime ? Math.round(40 + 20 * r.lv + 10 * clamp(1 - f, 0, 1)) : Math.max(0, Math.round(40 + 20 * (r.lv - 1) - 10 * clamp(f - 1, 0, 1)));
 }
 function ksScore(ch) { let s = 0; for (const dg of KS_DG) s += ksDgScore(ch && ch.ksBest && ch.ksBest[dg], dg); return s }
 const ksUp = (time, lim) => { const f = time / lim; return f <= .6 ? 3 : f <= .8 ? 2 : f <= 1 ? 1 : -1 };

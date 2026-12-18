@@ -26,13 +26,13 @@ function exercise(){
   ksSpot();check.ok(ELS.has('sp-ks'),'主城出现秘境碑');
   check.ok(ELS.get('sp-ks').innerHTML.includes('还没有镇石'));
 
-  // 面板：没有镇石只有返回；有镇石能开始，有周宝箱能开
-  ksPanel();check.deepEqual(last.btns,['返回']);check.ok(last.html.includes('满级打通'));
+  // 面板：没有镇石只能找队伍；有镇石能开始、组人，有周宝箱能开
+  ksPanel();check.deepEqual(last.btns,['找队伍','返回']);check.ok(last.html.includes('满级打通'));
   CH.keystone={dg:'ruins',lv:4,wk};CH.ksChest={lv:6,wk:wk-7};
-  ksPanel();check.deepEqual(last.btns,['开始 · 4 层','开周宝箱','返回']);
+  ksPanel();check.deepEqual(last.btns,['开始 · 4 层','组人','找队伍','开周宝箱','返回']);
   check.ok(last.html.includes('4 层')&&last.html.includes(ksDgN('ruins')));
   for(const a of ksAffixes(KS_TOP))check.ok(last.html.includes(KS_AFF[a].n),'面板列出本周词缀 '+a);
-  last.fn[1]();check.equal(last.title,'周宝箱 · 挑一个部位');check.deepEqual(last.btns,['返回']);
+  last.fn[3]();check.equal(last.title,'周宝箱 · 挑一个部位');check.deepEqual(last.btns,['返回']);
   ksSpot();check.ok(ELS.get('sp-ks').innerHTML.includes('4 层'));
 
   // 开本：镇石先降一层并存档，进本按原来的层数
