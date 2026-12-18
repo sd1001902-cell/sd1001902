@@ -12798,11 +12798,12 @@ function raidFrom(ch, id, heroic=false) {
 }
 
 // 预览时直接读周记录，避免 raidWeek 在取消兑换时也写入新周。
-function khRaidResetPreview(save,ch,wk,stillOpen){
+function khRaidResetPreview(save,ch,wk,stillOpen,gift){
+  const flag=gift?.flag||'khRaidResetGift',max=gift?.max||1,used=()=>save[flag]===true?1:(save[flag]|0);
   function invalid(){
     if(!ch||SAVE!==save||CH!==ch||save.chars[save.cur]!==ch||G||!stillOpen())
       return '请回到主城，重新打开兑换码页面。';
-    if(save.khRaidResetGift)return '这份存档已使用过此团本重置码。';
+    if(used()>=max)return max>1?'这份存档已用完此团本重置码（'+max+' 次）。':'这份存档已使用过此团本重置码。';
     if(weekKey(Date.now())!==wk)return '已跨周，请重新输入兑换码。';
     return '';
   }
@@ -12839,14 +12840,15 @@ function khRaidResetPreview(save,ch,wk,stillOpen){
       after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
     }
     Object.assign(ch,after);
-    save.khRaidResetGift=1;
+    const prev=save[flag];save[flag]=used()+1;
     if(!saveGame()){
       Object.assign(ch,before);
-      delete save.khRaidResetGift;
+      if(prev===undefined)delete save[flag];else save[flag]=prev;
       return {error:'未能保存，进度已还原，兑换码未使用。请处理存档提示后重试。'};
     }
     const name=chosen.length===1?chosen[0].label:'全部 '+chosen.length+' 项团本';
-    return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉落。'};
+    const left=max-used();
+    return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉落。'+(max>1?'此码还可用 '+left+' 次。':'')};
   }
   return {options,confirm};
 }
@@ -13398,6 +13400,8 @@ function khMountGrant(ch,id,meta={}){
 const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
 const KH_JUKUN_DIGEST='rrVHyWaWLmRLKVT_NoF772M6CbRiJAFOO4rJnQHJSjQ';
 const KH_RAID_GIFT={prefix:'RR',digest:'285cZN7-LkRt8ZDlmynTQd_WkBysU8vwya1w7gMMvFE'};
+// 第二张团本重置码：每份存档可用 5 次，次数记在 khRaidResetGift2。
+const KH_RAID_GIFT2={prefix:'RS',digest:'uWXFfzY24jVVnO43DizipzUeUC9UGMz7uAz_46Czmjc',flag:'khRaidResetGift2',max:5};
 const KH_STABLE_GIFTS={
   kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
   jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
@@ -13413,6 +13417,12 @@ async function khRedeemGift(raw,stillOpen){
     const error=await khGiftCheck(KH_RAID_GIFT,code);
     if(error)return {error};
     return khRaidResetPreview(save,ch,wk,stillOpen);
+  }
+  if(code.startsWith(KH_RAID_GIFT2.prefix)){
+    const save=SAVE,ch=CH,wk=weekKey(Date.now());
+    const error=await khGiftCheck(KH_RAID_GIFT2,code);
+    if(error)return {error};
+    return khRaidResetPreview(save,ch,wk,stillOpen,KH_RAID_GIFT2);
   }
   if(code.startsWith(KH_LEGEND_GIFT.prefix)){
     const save=SAVE,ch=CH,error=await khGiftCheck(KH_LEGEND_GIFT,code);
@@ -45357,6 +45367,8 @@ function khCheckImport(save){
   if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记录异常');
   if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异常');
   if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置码记录异常');
+  if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
+  if(save.khLegendMageGift!==undefined)need(save.khLegendMageGift===1,'赠礼记录异常');
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
     for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');

@@ -54,6 +54,8 @@ function khMountGrant(ch,id,meta={}){
 const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
 const KH_JUKUN_DIGEST='rrVHyWaWLmRLKVT_NoF772M6CbRiJAFOO4rJnQHJSjQ';
 const KH_RAID_GIFT={prefix:'RR',digest:'285cZN7-LkRt8ZDlmynTQd_WkBysU8vwya1w7gMMvFE'};
+// 第二张团本重置码：每份存档可用 5 次，次数记在 khRaidResetGift2。
+const KH_RAID_GIFT2={prefix:'RS',digest:'uWXFfzY24jVVnO43DizipzUeUC9UGMz7uAz_46Czmjc',flag:'khRaidResetGift2',max:5};
 const KH_STABLE_GIFTS={
   kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
   jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
@@ -69,6 +71,12 @@ async function khRedeemGift(raw,stillOpen){
     const error=await khGiftCheck(KH_RAID_GIFT,code);
     if(error)return {error};
     return khRaidResetPreview(save,ch,wk,stillOpen);
+  }
+  if(code.startsWith(KH_RAID_GIFT2.prefix)){
+    const save=SAVE,ch=CH,wk=weekKey(Date.now());
+    const error=await khGiftCheck(KH_RAID_GIFT2,code);
+    if(error)return {error};
+    return khRaidResetPreview(save,ch,wk,stillOpen,KH_RAID_GIFT2);
   }
   if(code.startsWith(KH_LEGEND_GIFT.prefix)){
     const save=SAVE,ch=CH,error=await khGiftCheck(KH_LEGEND_GIFT,code);

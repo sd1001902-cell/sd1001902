@@ -15,11 +15,12 @@ function raidFrom(ch, id, heroic=false) {
 }
 
 // 预览时直接读周记录，避免 raidWeek 在取消兑换时也写入新周。
-function khRaidResetPreview(save,ch,wk,stillOpen){
+function khRaidResetPreview(save,ch,wk,stillOpen,gift){
+  const flag=gift?.flag||'khRaidResetGift',max=gift?.max||1,used=()=>save[flag]===true?1:(save[flag]|0);
   function invalid(){
     if(!ch||SAVE!==save||CH!==ch||save.chars[save.cur]!==ch||G||!stillOpen())
       return '请回到主城，重新打开兑换码页面。';
-    if(save.khRaidResetGift)return '这份存档已使用过此团本重置码。';
+    if(used()>=max)return max>1?'这份存档已用完此团本重置码（'+max+' 次）。':'这份存档已使用过此团本重置码。';
     if(weekKey(Date.now())!==wk)return '已跨周，请重新输入兑换码。';
     return '';
   }
@@ -56,14 +57,15 @@ function khRaidResetPreview(save,ch,wk,stillOpen){
       after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
     }
     Object.assign(ch,after);
-    save.khRaidResetGift=1;
+    const prev=save[flag];save[flag]=used()+1;
     if(!saveGame()){
       Object.assign(ch,before);
-      delete save.khRaidResetGift;
+      if(prev===undefined)delete save[flag];else save[flag]=prev;
       return {error:'未能保存，进度已还原，兑换码未使用。请处理存档提示后重试。'};
     }
     const name=chosen.length===1?chosen[0].label:'全部 '+chosen.length+' 项团本';
-    return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉落。'};
+    const left=max-used();
+    return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉落。'+(max>1?'此码还可用 '+left+' 次。':'')};
   }
   return {options,confirm};
 }
