@@ -79,8 +79,8 @@ function test(){
   // 持久在线的队员在同一首领、同一招上纠错。故意总抽最低值，验证有记忆才免掉额外迟到。
   {
     const [a,b]=start('youdu',id);
-    check.equal(khCrewReduction(8),80);
-    check.equal(khCrewReduction(12),96);
+    check.equal(khCrewReduction(8),58);
+    check.equal(khCrewReduction(12),76);
     for(let n=1;n<=12;n++)check.ok(khCrewReduction(n)>khCrewReduction(n-1));
     G.rnd=()=>0;
     const task=G.yd.gaze={s:G.boss.id,end:G.t+1};
@@ -93,9 +93,17 @@ function test(){
     check.deepEqual(khCrewNotes(G,a),['gaze']);
     check.ok(!khCrewFocused(G,b,'gaze') && !khCrewFocused(G,a,'scream'));
     check.ok(!khCrewFocused(G,G.player,'gaze'));
+    // 复练过的招只把失误率减半，不再必对；任何时候都留 0.5% 的最低失误率。
+    const r0=raidCrewRate(G,a,'me'),r1=raidCrewRate(G,a,'me',true);
+    check.ok(r1>=KH_CREW_MISS_FLOOR && Math.abs(r1-Math.max(KH_CREW_MISS_FLOOR,r0*KH_CREW_FOCUS_K))<1e-12);
+    const miss={task:G.yd.gaze={s:G.boss.id,end:G.t+1}};
+    raidCrewDecision(G,a,miss);
+    check.ok(miss.late>.1 || miss.forgot,'抽到最低值时复练过的招也会犯错');
+    G.rnd=()=>.99;
     const next={task:G.yd.gaze={s:G.boss.id,end:G.t+1}};
     raidCrewDecision(G,a,next);
     check.ok(next.late<.1 && !next.forgot);
+    G.rnd=()=>0;
     finish(false,40);
     check.equal(CH.khReview.keys.length,0,'个人纠错不冒充末段团灭原因');
     raidRespawn(G);

@@ -1,5 +1,9 @@
-/* 首领经验沿用固定队的逐人、逐首领记录。只影响反应和决策，不改命中、伤害或治疗。 */
-const KH_MASTERY_REDUCTION = [0,5,12,20,30,42,55,68,80,85,89,93,96];
+/* 首领经验沿用固定队的逐人、逐首领记录。只影响反应和决策，不改命中、伤害或治疗。
+   2026-12-18 玩家反馈满级后队友几乎不犯错：应该大大减少，而不是不犯错。12 级最多减 76%（原 96%），每级仍有进步；
+   每次分工另有 0.5% 的最低失误率（KH_CREW_MISS_FLOOR），复练过的招只把失误率减半，不再必对。 */
+const KH_MASTERY_REDUCTION = [0,5,12,20,28,36,44,52,58,64,69,73,76];
+const KH_CREW_MISS_FLOOR = .005;
+const KH_CREW_FOCUS_K = .5;
 const KH_MASTERY_CAP = KH_MASTERY_REDUCTION.length-1;
 const khCrewLevel = x => Number.isFinite(x) ? clamp(Math.trunc(x),0,KH_MASTERY_CAP) : 0;
 const khCrewReduction = xp => KH_MASTERY_REDUCTION[khCrewLevel(xp)];

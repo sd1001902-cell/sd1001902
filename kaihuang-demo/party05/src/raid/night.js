@@ -118,8 +118,10 @@ function ntMinion(g,b,key,p,base,name,extra){
   e.def={...e.def,n:name};e.name=name;
   return e;
 }
-// 沿用天倾墟已有的三段团伤。仅在核心机制真正失败或本人吃到指定追击时触发。
-// 同一次失误只预警一轮，2.6 秒后才开始掉血。可补救的石甲和幼狼等到结算再判定。
+// 中改（2026-12-18）：关键失误不再分三段，预警 2.6 秒后一次重击，同时给全团叠一层永夜烙印（本场受到的伤害提高）。
+// 每场只给一次补救：第一次关键失误能扛住，第二次重击接近致命，第三次直接团灭。普通王庭同样生效，数值较轻。
+// 个人追击（本人被余震、折返幽骑、回斩、余焰、裂隙击中）只重击并叠烙印，不计入失误次数。
+// 6.5 秒内的连锁失误只算一次。首领倒下、团灭或重开时 g.night 清空，次数和烙印一并清除。
 const NT_HERO_FAULT={
   stone:['石甲炸裂',.42],wolf:['狼群合嚎',.35],
   coffin:['鲜血失控',.38],witch:['镜阵反噬',.45],
@@ -129,13 +131,28 @@ const NT_HERO_FAULT={
   rock:['碎岩余震命中',.39],returnRide:['折返幽骑命中',.44],
   slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48]
 };
+const NT_BLOW={
+  normal:{hit:.9,second:1.7,floor:.62,brand:.10},
+  heroic:{hit:1.3,second:2.4,floor:.82,brand:.15},
+  wipe:3,cap:3
+};
+const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
 function ntFaultWave(g,key){
-  if(!g.heroic||!g.night)return;
-  const rule=NT_HERO_FAULT[key];
-  if(!rule)return;
-  const [reason,pct]=rule;
-  khAftershock(g,g.byId[g.night.b],reason,pct,3,[48,pct*1.55,pct*2.15]);
+  const n=g.night,rule=NT_HERO_FAULT[key];
+  if(!n||!rule)return;
+  const b=g.byId[n.b],d=g.khDuty,c=g.heroic?NT_BLOW.heroic:NT_BLOW.normal;
+  if(!g.raid||!d||b?.id!==d.id||!b.alive||!b.combat||b.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
+  const [reason,pct]=rule,own=NT_OWN_FAULT.has(key);
+  n.brand=Math.min(NT_BLOW.cap,(n.brand||0)+1);n.brandK=c.brand;
+  if(!own)n.faults=(n.faults||0)+1;
+  ev(g,{k:'ntBrand',u:b.id,n:n.brand,faults:n.faults||0,key});
+  if(!own&&n.faults>=NT_BLOW.wipe){ntWipe(g,reason+' · 第三次失误，永夜吞没全团');return}
+  const second=!own&&n.faults===2;
+  khAftershock(g,b,reason+(second?' · 再犯致命':own?'':' · 仅此一次补救'),second?Math.max(c.floor,pct*c.second):pct*c.hit,1);
+  khCall(g,'ntBrand','永夜烙印 '+n.brand+' 层 · 全团受伤 +'+Math.round(n.brand*c.brand*100)+'%'+(second?' · 再错一次团灭':''),-1);
 }
+// 普通和英雄王庭的玩家与队友都吃烙印，在 dealDmg 统一乘。
+const ntBrandK=(g,u)=>g.night?.brand&&u.team===0?1+g.night.brand*g.night.brandK:1;
 function ntResult(g,yes,text,key){
   const n=g.night;
   if(yes){n.won++;n.streak=0}

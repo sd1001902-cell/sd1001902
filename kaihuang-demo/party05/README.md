@@ -52,7 +52,9 @@
 
 永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。原有摇杆控制走位，点敌人切换目标，技能键负责打断、控制和爆发。例如骑士冲锋时绕到金柱后，等冲锋锁定再侧闪，落马后立即转火头颅。普通远征手记沿用第 4 版。英雄远征手记第 5 版单独提示后半场的变化。各职责可在开荒册里查看分工。
 
-用 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。追加 `--boss=nt_dragon --gear=T3 --class=warrior,priest,rogue --seeds=45119` 可用同一随机种子分别模拟三种职业的黑龙战。每场从满状态单独开战，结果仅供比较装备和打法。
+队友改用本人装备后，用 `node tests/night-crew-sim.cjs index.html --gear=T2,T3h,T3,H3 --master=12 --seeds=45119,47030,48941` 比较王庭八战，九名队友穿同一档装备并设为同一熟练度，每场开战前按种子重置随机数，结果可复现。追加 `--normal` 测普通，`--raid=tianqing` 或 `--raid=youdu` 测其他团本，`--boss=nt_count --details` 输出单个首领的逐场记录和失误来源。T3h 为 T2 换上 T3 头、胸、腿。
+
+旧的 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。追加 `--boss=nt_dragon --gear=T3 --class=warrior,priest,rogue --seeds=45119` 可用同一随机种子分别模拟三种职业的黑龙战。每场从满状态单独开战，结果仅供比较装备和打法。
 
 ## 十人英雄团本
 
@@ -73,6 +75,8 @@
 缩短反应时间、打断补位和个人纠错见[队友决策](src/raid/companion-ai.js)与[熟练度](src/raid/mastery.js)。[复盘](src/ui/statistics.js)只保留当前一轮重试记录。幽都狱的[背身、停手和喝水](src/raid/youdu.js)与[乱舞换区、吞噬时保留位移](src/combat/youdu.js)仍需队友实际移动到位，来不及时照常受伤。
 
 用 `node tests/raid-mastery-sim.cjs index.html 8 t_yong 24 T2 4500` 比较英雄团本队友的中招次数。可换为 12 级和 `t_hundun`、`t_taotie`。每场独立开战，脚本模拟玩家，只统计完整结算的机制。
+
+熟练度 12 级最多降低 76% 的失误倾向，每次分工保留 0.5% 的最低失误率，复练过的招只把失误率减半。满级队友明显少错，但仍会偶尔犯错。
 
 ## 团本重置
 

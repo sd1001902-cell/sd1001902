@@ -37,11 +37,14 @@ function heroicCombat(){
       const hp=base*(boss&&!e.sumBy?1.01:1);
       assert.equal(a[i].hpMax,Math.round(hp),e.mob);
       assert.equal(e.hpMax,Math.round(hp*(boss?1.485:1.1)),e.mob);
-      assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
+      // 永夜王庭首领另有一套攻击倍率：普通乘 normal，英雄乘 heroic，同一首领系数两边相同，约掉。
+      const nk=id==='night'&&boss?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1;
+      if(nk===1)assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
+      else assert(Math.abs(e.pow/(a[i].pow*1.653125*nk)-1)<1e-12,e.mob);
       if(boss){
         // 旧英雄生命在生成时已取整，允许反算时出现 1 点以内偏差。
         assert(Math.abs(e.hpMax-Math.round(Math.round(hp*1.65)*.90))<=1,e.mob);
-        assert(Math.abs(e.pow-a[i].pow*1.3225*1.25)<1e-8,e.mob);
+        assert(Math.abs(e.pow/(a[i].pow*1.3225*1.25*nk)-1)<1e-12,e.mob);
       }
       if(!e.sumBy){if(boss)bosses++;else packs++}
     }
@@ -63,7 +66,8 @@ function heroicCombat(){
     // 在两种难度下交给实际伤害流程结算，验证固定比例伤害不变、常规攻击只提高一次。
     const hit=(g)=>dealDmg(g,g.bossU[0],g.player,100,{nocrit:1});
     const ordinary=hit(normal),hard=hit(hero);
-    assert(ordinary>0 && Math.abs(hard-ordinary*1.653125)<1.4,id);
+    const hk=1.653125*(id==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1);
+    assert(ordinary>0 && Math.abs(hard-ordinary*hk)<1.4,id);
   }
   assert.equal(bosses,24);
   assert(packs>0);

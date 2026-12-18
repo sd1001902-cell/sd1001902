@@ -39,7 +39,7 @@ function khStageEvents(g){
 function khObjective(c,g){
   const D=g.khDuty;
   const wv=D?.wave;
-  const m=wv&&!D.warned?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':wv.beats+' 次冲击，开减伤'),color:'#ffb490',until:g.t+1}:D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
+  const m=wv&&!D.warned?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':(wv.beats>1?wv.beats+' 次冲击，开减伤':'重击落下')),color:'#ffb490',until:g.t+1}:D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
   if(!m||(m.task==='idle'&&!g.khDuty?.warned)||HUD.mapBig||g.t>=m.until||g.state!=='play')return;
   c.save();
   c.globalAlpha=Math.min(1,(m.until-g.t)*4);

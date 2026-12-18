@@ -67,26 +67,29 @@ function raidCrewEase(G, u, key) {
   return (st && st[1]===key ? .78 : st && st[2]===key ? 1.18 : 1) * (1-reduction);
 }
 /* 新团员单次分工失误概率（很稳 3–5%、普通 12–20%、生疏 25–40%）。
-   只在收到一次新任务时判定。熟练、延迟后补救及保护措施可能让实际漏机制次数更低。 */
-function raidCrewRate(G, u, key = 'me') {
+   只在收到一次新任务时判定。熟练、延迟后补救及保护措施可能让实际漏机制次数更低。
+   12 级约为生疏 6–10%、普通 3–5%、很稳 1%；复练过的招再减半，任何情况都不低于 0.5%。 */
+function raidCrewRate(G, u, key = 'me', focused = false) {
   const s = skillOf(u), k = s.tier;
   const a = k === 'steady' ? .03 : k === 'ok' ? .12 : .25;
   const b = k === 'steady' ? .05 : k === 'ok' ? .20 : .40;
   const f = k === 'steady' ? s[key] / .18 : k === 'ok' ? (s[key] - .2) / .4 : (s[key] - .57) / .35;
   const style = u.khCrewStyle;
   const w = clamp(f + (style && style[1] === key ? -.3 : style && style[2] === key ? .3 : 0), 0, 1);
-  return (a + (b - a) * w) * (1 - khCrewReduction(khCrewMastery(G,u))/100);
+  const rate = (a + (b - a) * w) * (1 - khCrewReduction(khCrewMastery(G,u))/100) * (focused ? KH_CREW_FOCUS_K : 1);
+  return Math.max(KH_CREW_MISS_FLOOR, rate);
 }
-/* 同一人连续两次失误后下一次必定集中注意。多人事件最多两人严重迟到，其余人仍有机会赶上。 */
+/* 同一人连续两次失误后下一次必定集中注意。多人事件最多两人严重迟到，其余人仍有机会赶上。
+   复练过的招（focused）反应更快，失误率减半，但仍可能失误。 */
 function raidCrewDecision(G, u, d) {
   const k = skState(u), xp=khCrewMastery(G,u);
   d.key=khCrewTaskKey(G,d.task);
   const focused=khCrewFocused(G,u,d.key);
-  const miss = G.rnd() < raidCrewRate(G, u) && !focused && (k.misses || 0) < 2;
+  const miss = G.rnd() < raidCrewRate(G, u, 'me', focused) && (k.misses || 0) < 2;
   k.misses = miss ? (k.misses || 0) + 1 : 0;
   const e = skillOf(u).me * raidCrewEase(G, u, 'me');
   d.wrong = d.forgot = 0;
-  if (focused) { d.late=.06; return }
+  if (focused && !miss) { d.late=.06; return }
   if (!miss) { d.late = .08 + e * (.15 + .58 * G.rnd()); return }
   if (!(G.khCrewUntil > G.t)) { G.khCrewUntil = G.t + 1.8; G.khCrewMisses = 0 }
   // 老队员偶尔反应偏慢，但不再因为一次随机失误整段站住 6–8 秒。
@@ -162,8 +165,9 @@ function skillHold(G, u) {
 function skillReact(G, u, z) {
   const e = skillOf(u).re;
   if (G.raid) {
-    const miss = G.rnd() < raidCrewRate(G, u, 're');
-    if (khCrewFocused(G,u,khCrewZoneKey(G,z))) return .12;
+    const focused = khCrewFocused(G,u,khCrewZoneKey(G,z));
+    const miss = G.rnd() < raidCrewRate(G, u, 're', focused);
+    if (focused && !miss) return .12;
     const base=.07 + e * .38 * raidCrewEase(G, u, 're');
     if (khCrewMastery(G,u)>=6) return .12 + base + (miss ? .4+G.rnd()*.6 : 0);
     return u.ai.react + base + (miss ? .85 + G.rnd() * .9 : 0);
@@ -189,8 +193,9 @@ function skillIntr(G, u, I, e, fr) {
       const s = skillOf(w); I.skAt = I.at + s.it * (.1 + G.rnd() * .5);
       if (G.raid) {
         I.skAt = Math.min(.83, I.at + (I.skAt - I.at) * raidCrewEase(G, w, 'it'));
-        I.skMiss = G.rnd() < raidCrewRate(G, w, 'it');
-        if (khCrewFocused(G,w,'interrupt')) { I.skAt = Math.min(.4,I.skAt); I.skMiss=false }
+        const focused = khCrewFocused(G,w,'interrupt');
+        I.skMiss = G.rnd() < raidCrewRate(G, w, 'it', focused);
+        if (focused) I.skAt = Math.min(.4,I.skAt);
         else if (khCrewMastery(G,w)>=8) I.skAt=Math.min(.55,I.skAt);
         // 只容一名队友补断，留出玩家自己救场的窗口。
         if (c.length > 1) {

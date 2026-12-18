@@ -82,7 +82,7 @@ function throne(){
     const j=n.cast,hp=b.hp;
     g.t=j.until;ntCrownTick(g,b,n);
     assert(n.miss===1&&!n.cast&&n.zones.length===1);
-    assert.equal(g.khDuty.wave.reason,'献星完成');
+    assert.equal(g.khDuty.wave.reason,'献星完成 · 仅此一次补救');
     assert(role==='tank'?n.armor>0:role==='heal'?b.hp>hp:p.hp<p.hpMax*.5);
     assert(dist(n.zones[0],b)<250);
     g.khRetreat='manual';retryStage(g);
@@ -174,7 +174,7 @@ function throne(){
     if(k==='bell')g.byId[j.light.by].x=b.x+400;
     g.t=j.until+.01;ntDragon(g,b,n,TICK);
     assert.equal(n.miss,1);
-    assert.equal(g.khDuty.wave.reason,NT_HERO_FAULT[k][0]);
+    assert.equal(g.khDuty.wave.reason,NT_HERO_FAULT[k][0]+' · 仅此一次补救');
     if(k==='scale')assert(!n.shards&&n.cast.walls.length===1);
     if(k==='wing')assert(!n.wing&&n.zones.length);
     if(k==='bell'){
@@ -192,30 +192,52 @@ function throne(){
     g.khRetreat='manual';retryStage(g);
     assert(!g.night&&!g.khDuty&&!g.seal);
   }
-  // 走位追击仅看本人是否真的中招。检查首轮预警、同拍去重、重犯、重开与普通模式。
+  // 走位追击仅看本人是否真的中招。普通和英雄都是预警后一次重击，并给全团叠一层永夜烙印，不计入失误次数。
+  const own={};
   for(const heroic of [false,true]){
     const {g,b,p}=battle('nt_dragon',76,heroic);
-    const d=g.khDuty;
+    const d=g.khDuty,n=g.night;
     function fire(u){
       addZone(g,{kind:'circle',x:u.x,y:u.y,r:6,s:b.id,ntShock:'fire',t:.01,dmg:1});
     }
     fire(g.party.find(u=>dist(u,p)>45));tickG(g);
-    assert(!d.wave);
+    assert(!d.wave&&!n.brand);
     fire(p);fire(p);tickG(g);
-    assert.equal(!!d.wave,heroic);
-    if(!heroic)continue;
-    assert.equal(g.ev.filter(e=>e.k==='khShockWarning').length,1);
+    assert(d.wave&&d.wave.beats===1);
+    assert.equal(g.ev.filter(e=>e.k==='khShockWarning').length,1,'同拍只算一次');
     assert.equal(d.wave.at,g.t+2.6);
-    const start=g.t,base=d.wave.pct,hp=p.hp;
+    assert(n.brand===1&&!n.faults,'个人追击只叠烙印，不计失误');
+    const start=g.t,base=d.wave.pct,hp=p.hp;own[heroic]=base;
     g.t=d.wave.at-.01;khAftershockTick(g,d);
     assert.equal(p.hp,hp);
-    for(let i=0;i<3;i++){g.t=d.wave.at;khAftershockTick(g,d)}
-    assert(!d.wave&&p.hp<hp);
-    ntFaultWave(g,'fire');assert(!d.wave,'冷却期间不叠加');
-    g.t=start+12;ntFaultWave(g,'fire');assert(d.wave.pct>base);
-    d.wave=null;g.t+=49;ntFaultWave(g,'fire');assert.equal(d.wave.pct,base);
+    g.t=d.wave.at;khAftershockTick(g,d);
+    assert(!d.wave&&p.hp<hp,'一次重击后结束');
+    ntFaultWave(g,'fire');assert(!d.wave&&n.brand===1,'冷却期间不叠加');
+    g.t=start+12;ntFaultWave(g,'fire');
+    assert(d.wave.pct===base&&n.brand===2);
+    assert.equal(ntBrandK(g,p),1+2*(heroic?.15:.10));
+    assert.equal(ntBrandK(g,b),1,'烙印只加在玩家一方');
     g.khRetreat='manual';retryStage(g);
     assert(!g.night&&!g.khDuty);
+  }
+  assert(own[true]>own[false],'英雄重击更重');
+  // 关键失误：第一次重击可扛，第二次接近致命，第三次团灭。烙印最多三层。
+  for(const heroic of [false,true]){
+    const {g,b,p}=battle('nt_dragon',77,heroic);
+    const d=g.khDuty,n=g.night;
+    ntFaultWave(g,'scale');
+    assert(n.faults===1&&n.brand===1&&d.wave.reason.endsWith('仅此一次补救'));
+    const first=d.wave.pct;
+    d.wave=null;g.t=d.waveCd+.1;
+    ntFaultWave(g,'scale');
+    assert(n.faults===2&&n.brand===2&&d.wave.reason.endsWith('再犯致命'));
+    assert(d.wave.pct>first*1.5&&d.wave.pct>=(heroic?.82:.62));
+    d.wave=null;g.t=d.waveCd+.1;
+    ntFaultWave(g,'scale');
+    assert(n.faults===3&&n.brand===3);
+    assert(g.party.every(u=>!u.alive),'第三次关键失误团灭');
+    assert(n.reason.includes('第三次失误'));
+    rounds++;
   }
   return rounds;
 }

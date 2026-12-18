@@ -113,6 +113,8 @@ function mkMob(G, id, lv, x, y, o) {
     wand: { t: 2 + G.rnd() * 6, x, y }, spawnI: o && o.spawnI !== undefined ? o.spawnI : -1, pack: o && o.pack !== undefined ? o.pack : -1, sumBy: (o && o.sumBy) || 0,
     abil: (D.abil || []).map(a => ({ a, t: a.first !== undefined ? a.first : a.cd ? a.cd * (.35 + G.rnd() * .4) : 0 })) });
   if (heroic) e.pow *= heroic.pow;
+  // 永夜王庭首领单独一套攻击倍率，不和幽都狱、天倾墟共用。召唤物和按生命比例的机制不乘。
+  if (D.boss && G.dgId === 'night' && (!o?.sumBy || o.council)) e.pow *= (G.heroic ? KH_NIGHT_POW.heroic : KH_NIGHT_POW.normal) * (KH_NIGHT_POW.boss[id] || 1);
   if (o && o.face !== undefined) e.face = o.face; return e;
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
@@ -152,7 +154,8 @@ function dealDmg(G, src, tg, amt, o) {
   }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
-  if (G.dmgT && tg.team === 0) amt *= dgTalHit(G, tg);      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
+  if (G.dmgT && tg.team === 0) amt *= dgTalHit(G, tg);
+  if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
   if (o.phys && tg.armor) d *= 1 - tg.armor;

@@ -2641,6 +2641,8 @@ function mkMob(G, id, lv, x, y, o) {
     wand: { t: 2 + G.rnd() * 6, x, y }, spawnI: o && o.spawnI !== undefined ? o.spawnI : -1, pack: o && o.pack !== undefined ? o.pack : -1, sumBy: (o && o.sumBy) || 0,
     abil: (D.abil || []).map(a => ({ a, t: a.first !== undefined ? a.first : a.cd ? a.cd * (.35 + G.rnd() * .4) : 0 })) });
   if (heroic) e.pow *= heroic.pow;
+  // 永夜王庭首领单独一套攻击倍率，不和幽都狱、天倾墟共用。召唤物和按生命比例的机制不乘。
+  if (D.boss && G.dgId === 'night' && (!o?.sumBy || o.council)) e.pow *= (G.heroic ? KH_NIGHT_POW.heroic : KH_NIGHT_POW.normal) * (KH_NIGHT_POW.boss[id] || 1);
   if (o && o.face !== undefined) e.face = o.face; return e;
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
@@ -2680,7 +2682,8 @@ function dealDmg(G, src, tg, amt, o) {
   }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
-  if (G.dmgT && tg.team === 0) amt *= dgTalHit(G, tg);      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
+  if (G.dmgT && tg.team === 0) amt *= dgTalHit(G, tg);
+  if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
@@ -6678,8 +6681,12 @@ function raidNear(G, u) {
   return best;
 }
 
-/* 首领经验沿用固定队的逐人、逐首领记录。只影响反应和决策，不改命中、伤害或治疗。 */
-const KH_MASTERY_REDUCTION = [0,5,12,20,30,42,55,68,80,85,89,93,96];
+/* 首领经验沿用固定队的逐人、逐首领记录。只影响反应和决策，不改命中、伤害或治疗。
+   2026-12-18 玩家反馈满级后队友几乎不犯错：应该大大减少，而不是不犯错。12 级最多减 76%（原 96%），每级仍有进步；
+   每次分工另有 0.5% 的最低失误率（KH_CREW_MISS_FLOOR），复练过的招只把失误率减半，不再必对。 */
+const KH_MASTERY_REDUCTION = [0,5,12,20,28,36,44,52,58,64,69,73,76];
+const KH_CREW_MISS_FLOOR = .005;
+const KH_CREW_FOCUS_K = .5;
 const KH_MASTERY_CAP = KH_MASTERY_REDUCTION.length-1;
 const khCrewLevel = x => Number.isFinite(x) ? clamp(Math.trunc(x),0,KH_MASTERY_CAP) : 0;
 const khCrewReduction = xp => KH_MASTERY_REDUCTION[khCrewLevel(xp)];
@@ -6816,26 +6823,29 @@ function raidCrewEase(G, u, key) {
   return (st && st[1]===key ? .78 : st && st[2]===key ? 1.18 : 1) * (1-reduction);
 }
 /* 新团员单次分工失误概率（很稳 3–5%、普通 12–20%、生疏 25–40%）。
-   只在收到一次新任务时判定。熟练、延迟后补救及保护措施可能让实际漏机制次数更低。 */
-function raidCrewRate(G, u, key = 'me') {
+   只在收到一次新任务时判定。熟练、延迟后补救及保护措施可能让实际漏机制次数更低。
+   12 级约为生疏 6–10%、普通 3–5%、很稳 1%；复练过的招再减半，任何情况都不低于 0.5%。 */
+function raidCrewRate(G, u, key = 'me', focused = false) {
   const s = skillOf(u), k = s.tier;
   const a = k === 'steady' ? .03 : k === 'ok' ? .12 : .25;
   const b = k === 'steady' ? .05 : k === 'ok' ? .20 : .40;
   const f = k === 'steady' ? s[key] / .18 : k === 'ok' ? (s[key] - .2) / .4 : (s[key] - .57) / .35;
   const style = u.khCrewStyle;
   const w = clamp(f + (style && style[1] === key ? -.3 : style && style[2] === key ? .3 : 0), 0, 1);
-  return (a + (b - a) * w) * (1 - khCrewReduction(khCrewMastery(G,u))/100);
+  const rate = (a + (b - a) * w) * (1 - khCrewReduction(khCrewMastery(G,u))/100) * (focused ? KH_CREW_FOCUS_K : 1);
+  return Math.max(KH_CREW_MISS_FLOOR, rate);
 }
-/* 同一人连续两次失误后下一次必定集中注意。多人事件最多两人严重迟到，其余人仍有机会赶上。 */
+/* 同一人连续两次失误后下一次必定集中注意。多人事件最多两人严重迟到，其余人仍有机会赶上。
+   复练过的招（focused）反应更快，失误率减半，但仍可能失误。 */
 function raidCrewDecision(G, u, d) {
   const k = skState(u), xp=khCrewMastery(G,u);
   d.key=khCrewTaskKey(G,d.task);
   const focused=khCrewFocused(G,u,d.key);
-  const miss = G.rnd() < raidCrewRate(G, u) && !focused && (k.misses || 0) < 2;
+  const miss = G.rnd() < raidCrewRate(G, u, 'me', focused) && (k.misses || 0) < 2;
   k.misses = miss ? (k.misses || 0) + 1 : 0;
   const e = skillOf(u).me * raidCrewEase(G, u, 'me');
   d.wrong = d.forgot = 0;
-  if (focused) { d.late=.06; return }
+  if (focused && !miss) { d.late=.06; return }
   if (!miss) { d.late = .08 + e * (.15 + .58 * G.rnd()); return }
   if (!(G.khCrewUntil > G.t)) { G.khCrewUntil = G.t + 1.8; G.khCrewMisses = 0 }
   // 老队员偶尔反应偏慢，但不再因为一次随机失误整段站住 6–8 秒。
@@ -6911,8 +6921,9 @@ function skillHold(G, u) {
 function skillReact(G, u, z) {
   const e = skillOf(u).re;
   if (G.raid) {
-    const miss = G.rnd() < raidCrewRate(G, u, 're');
-    if (khCrewFocused(G,u,khCrewZoneKey(G,z))) return .12;
+    const focused = khCrewFocused(G,u,khCrewZoneKey(G,z));
+    const miss = G.rnd() < raidCrewRate(G, u, 're', focused);
+    if (focused && !miss) return .12;
     const base=.07 + e * .38 * raidCrewEase(G, u, 're');
     if (khCrewMastery(G,u)>=6) return .12 + base + (miss ? .4+G.rnd()*.6 : 0);
     return u.ai.react + base + (miss ? .85 + G.rnd() * .9 : 0);
@@ -6938,8 +6949,9 @@ function skillIntr(G, u, I, e, fr) {
       const s = skillOf(w); I.skAt = I.at + s.it * (.1 + G.rnd() * .5);
       if (G.raid) {
         I.skAt = Math.min(.83, I.at + (I.skAt - I.at) * raidCrewEase(G, w, 'it'));
-        I.skMiss = G.rnd() < raidCrewRate(G, w, 'it');
-        if (khCrewFocused(G,w,'interrupt')) { I.skAt = Math.min(.4,I.skAt); I.skMiss=false }
+        const focused = khCrewFocused(G,w,'interrupt');
+        I.skMiss = G.rnd() < raidCrewRate(G, w, 'it', focused);
+        if (focused) I.skAt = Math.min(.4,I.skAt);
         else if (khCrewMastery(G,w)>=8) I.skAt=Math.min(.55,I.skAt);
         // 只容一名队友补断，留出玩家自己救场的窗口。
         if (c.length > 1) {
@@ -8972,6 +8984,11 @@ const KH_HEROIC = {
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
+// 永夜王庭首领攻击（中改，2026-12-18）：T3 掉落最好，原来和 T1、T2 共用倍率，装等一高反而最好打。
+// 普通乘 normal；英雄先乘上面的 boss.pow，再乘 heroic。两种难度再乘各首领的 boss 系数（缺省 1），
+// 让八战难度接近：伯爵、女巫、女妖靠失误和限时就够难，系数低；石像鬼、狼人、骑士、国王、巨龙原来几乎不会输，系数高。只作用于首领本体的攻击强度。
+const KH_NIGHT_POW = { normal: 2.8, heroic: 2.3,
+  boss: { nt_gargoyle: 1.95, nt_wolf: 2.75, nt_count: .8, nt_witch: .8, nt_rider: 3.1, nt_siren: .8, nt_king: 2.35, nt_dragon: 1.65 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
@@ -9143,8 +9160,10 @@ function ntMinion(g,b,key,p,base,name,extra){
   e.def={...e.def,n:name};e.name=name;
   return e;
 }
-// 沿用天倾墟已有的三段团伤。仅在核心机制真正失败或本人吃到指定追击时触发。
-// 同一次失误只预警一轮，2.6 秒后才开始掉血。可补救的石甲和幼狼等到结算再判定。
+// 中改（2026-12-18）：关键失误不再分三段，预警 2.6 秒后一次重击，同时给全团叠一层永夜烙印（本场受到的伤害提高）。
+// 每场只给一次补救：第一次关键失误能扛住，第二次重击接近致命，第三次直接团灭。普通王庭同样生效，数值较轻。
+// 个人追击（本人被余震、折返幽骑、回斩、余焰、裂隙击中）只重击并叠烙印，不计入失误次数。
+// 6.5 秒内的连锁失误只算一次。首领倒下、团灭或重开时 g.night 清空，次数和烙印一并清除。
 const NT_HERO_FAULT={
   stone:['石甲炸裂',.42],wolf:['狼群合嚎',.35],
   coffin:['鲜血失控',.38],witch:['镜阵反噬',.45],
@@ -9154,13 +9173,28 @@ const NT_HERO_FAULT={
   rock:['碎岩余震命中',.39],returnRide:['折返幽骑命中',.44],
   slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48]
 };
+const NT_BLOW={
+  normal:{hit:.9,second:1.7,floor:.62,brand:.10},
+  heroic:{hit:1.3,second:2.4,floor:.82,brand:.15},
+  wipe:3,cap:3
+};
+const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
 function ntFaultWave(g,key){
-  if(!g.heroic||!g.night)return;
-  const rule=NT_HERO_FAULT[key];
-  if(!rule)return;
-  const [reason,pct]=rule;
-  khAftershock(g,g.byId[g.night.b],reason,pct,3,[48,pct*1.55,pct*2.15]);
+  const n=g.night,rule=NT_HERO_FAULT[key];
+  if(!n||!rule)return;
+  const b=g.byId[n.b],d=g.khDuty,c=g.heroic?NT_BLOW.heroic:NT_BLOW.normal;
+  if(!g.raid||!d||b?.id!==d.id||!b.alive||!b.combat||b.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
+  const [reason,pct]=rule,own=NT_OWN_FAULT.has(key);
+  n.brand=Math.min(NT_BLOW.cap,(n.brand||0)+1);n.brandK=c.brand;
+  if(!own)n.faults=(n.faults||0)+1;
+  ev(g,{k:'ntBrand',u:b.id,n:n.brand,faults:n.faults||0,key});
+  if(!own&&n.faults>=NT_BLOW.wipe){ntWipe(g,reason+' · 第三次失误，永夜吞没全团');return}
+  const second=!own&&n.faults===2;
+  khAftershock(g,b,reason+(second?' · 再犯致命':own?'':' · 仅此一次补救'),second?Math.max(c.floor,pct*c.second):pct*c.hit,1);
+  khCall(g,'ntBrand','永夜烙印 '+n.brand+' 层 · 全团受伤 +'+Math.round(n.brand*c.brand*100)+'%'+(second?' · 再错一次团灭':''),-1);
 }
+// 普通和英雄王庭的玩家与队友都吃烙印，在 dealDmg 统一乘。
+const ntBrandK=(g,u)=>g.night?.brand&&u.team===0?1+g.night.brand*g.night.brandK:1;
 function ntResult(g,yes,text,key){
   const n=g.night;
   if(yes){n.won++;n.streak=0}
@@ -9441,6 +9475,7 @@ function bridgeWolfCycle(g,b,n){
     n.howl=0;
     if(!g.heroic){
       ntPulse(g,b,.135+.063*alive);
+      if(alive>=2)ntFaultWave(g,'wolf');
       ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
       return;
     }
@@ -42543,7 +42578,7 @@ function showTut(kind, done) {
   // 一格一张图，下面只留一句话；点哪格，底下才出那一格的细说明
   const heroicNight=kind==='night' && G?.heroic;
   const C = CLS[CH.cls], rows = heroicNight ? [
-    ['zone','雾门长桥','借力破石，穿索猎狼','核心失误会引发三段团伤，48 秒内重犯加重。分拉双翼，绕到石像背后引撞。锁线侧闪，半血后再躲余震。打狼王时把血痕目标抬到八成血。被追的人穿完金索继续跑，其他人清幼狼，防止合嚎。'],
+    ['zone','雾门长桥','借力破石，穿索猎狼','核心失误会招来一次重击并叠永夜烙印，每场只有一次补救，第二次接近团灭，第三次直接团灭。分拉双翼，绕到石像背后引撞。锁线侧闪，半血后再躲余震。打狼王时把血痕目标抬到八成血。被追的人穿完金索继续跑，其他人清幼狼，防止合嚎。'],
     ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦。越过金线排池，断虹吸、杀血蝠，盛宴会越来越痛。打女巫时停打本体，引光穿过金镜，锁线再躲。双镜时队友先打银镜。'],
     ['cast','失声大教堂','撞柱落马，静音避歌','绕到金柱后引冲锋，锁线侧闪，落马打头。半血后边打边躲折返的幽骑。女妖战打断祷词，杀修女留青圈。半血后第二次合唱伤害结算，跟着青圈移动。'],
     ['arm','窃星伪王','破献星，躲斩星','影卫献星时，亲自攻击或进金圈破印再集火。半血后要进圈破印。也可以打断、控制影卫，或引斩星劈中它。破招后留心回斩，横移避开。'],
@@ -47356,7 +47391,7 @@ function khStageEvents(g){
 function khObjective(c,g){
   const D=g.khDuty;
   const wv=D?.wave;
-  const m=wv&&!D.warned?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':wv.beats+' 次冲击，开减伤'),color:'#ffb490',until:g.t+1}:D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
+  const m=wv&&!D.warned?{task:'wave',s:wv.reason+' · '+(wv.at-g.t>.85?(wv.at-g.t).toFixed(1)+' 秒后全团受击':(wv.beats>1?wv.beats+' 次冲击，开减伤':'重击落下')),color:'#ffb490',until:g.t+1}:D?.warned?{task:'idle',s:'移动或施法继续战斗　'+Math.max(1,Math.ceil(18-(g.t-D.last)))+' 秒后队伍撤退',until:g.t+1,color:'#ffc584'}:g.khNotice;
   if(!m||(m.task==='idle'&&!g.khDuty?.warned)||HUD.mapBig||g.t>=m.until||g.state!=='play')return;
   c.save();
   c.globalAlpha=Math.min(1,(m.until-g.t)*4);

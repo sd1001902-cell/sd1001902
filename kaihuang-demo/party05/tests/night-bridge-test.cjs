@@ -166,7 +166,7 @@ function bridgeTest(){
     g.t=n.shell.until;
     bridgeStoneCycle(g,b,n,TICK);
     assert(!n.shell&&p.taken>before);
-    assert.equal(g.khDuty.wave.reason,'石甲炸裂');
+    assert.equal(g.khDuty.wave.reason,'石甲炸裂 · 仅此一次补救');
     ntBridgeBegin(g,b,n);
     bridgeFinish(g,b,n,n.cast,true,'双翼相撞');
     assert.equal(n.cracks,0);

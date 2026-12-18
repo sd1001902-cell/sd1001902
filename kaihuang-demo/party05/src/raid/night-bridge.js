@@ -149,6 +149,7 @@ function bridgeWolfCycle(g,b,n){
     n.howl=0;
     if(!g.heroic){
       ntPulse(g,b,.135+.063*alive);
+      if(alive>=2)ntFaultWave(g,'wolf');
       ntNote(g,!alive,alive?'群嚎 · '+alive+'只幼狼助阵':'群嚎 · 狼群已散');
       return;
     }

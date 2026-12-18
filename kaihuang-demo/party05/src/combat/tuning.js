@@ -67,6 +67,11 @@ const KH_HEROIC = {
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
+// 永夜王庭首领攻击（中改，2026-12-18）：T3 掉落最好，原来和 T1、T2 共用倍率，装等一高反而最好打。
+// 普通乘 normal；英雄先乘上面的 boss.pow，再乘 heroic。两种难度再乘各首领的 boss 系数（缺省 1），
+// 让八战难度接近：伯爵、女巫、女妖靠失误和限时就够难，系数低；石像鬼、狼人、骑士、国王、巨龙原来几乎不会输，系数高。只作用于首领本体的攻击强度。
+const KH_NIGHT_POW = { normal: 2.8, heroic: 2.3,
+  boss: { nt_gargoyle: 1.95, nt_wolf: 2.75, nt_count: .8, nt_witch: .8, nt_rider: 3.1, nt_siren: .8, nt_king: 2.35, nt_dragon: 1.65 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
