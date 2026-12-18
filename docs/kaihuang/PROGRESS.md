@@ -5,9 +5,9 @@
 ## 最近一次游戏提交
 
 <!-- kh:auto -->
-2026-12-18 · [`b90e2eb5`](https://github.com/sd1001902-cell/sd1001902/commit/b90e2eb533c6a3e11759af62fa0fa924d22fabb2)　开荒 05 · 第二张团本重置码（每份存档可用 5 次）
+2026-12-19 · [`d02a6f2d`](https://github.com/sd1001902-cell/sd1001902/commit/d02a6f2d3a46bcfc18a5dfffdd7e1781bb8cbcc6)　开荒 05 · 永夜王庭加强首领伤害和失误惩罚，团本队友满级不再零失误
 
-验证记录 · 新增 tests/raid-reset2-test.cjs 通过（5 次全部重置、第 6 次拒绝、旧码记录不动、导入校验通过、存档不含明码）；gift-settings、raid-gift、legend-gift、save、build 回归通过。
+验证记录 · 构建一致，48 组回归通过（5 组缺 canvas 未跑）；night-crew-sim 12 种子：英雄王庭 H3 96→53/96、T2 93→23，普通 T2 新队约团灭 3.2 次；英雄天倾墟 T3 88/96；幽都狱 12 级队友中招明显少于 4 级但不为 0。
 <!-- /kh:auto -->
 
 ## 2026-12-18 · 永夜王庭加强与队友熟练度不再零失误
