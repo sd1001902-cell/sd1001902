@@ -78,6 +78,7 @@ function onDown(e) {
   if (G.kind === 'bg' && bgDown(p)) return;      /* 战场：菜单键是离开、药水不能用、点小地图、点队友（66_bg.js） */
   if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (statusTap(p)) return;      /* 乙：点状态栏的图标看说明（52_status.js）；点别处只收起小卡、照常往下走 */
+  if (G.kind === 'dungeon' && khBossBarTap(G, p)) return;      /* 多首领同场：点血条选中那个首领（ui/hud.js） */
   if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }

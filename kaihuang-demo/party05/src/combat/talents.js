@@ -215,7 +215,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       ev(G, { k: 't2', e: 'bashring', u: u.id }); u.act = 'bash'; return true;
     }
     case 'w_taunt': {
-      if (!f.t_throwtaunt) return false;
+      if (!f.t_throwtaunt || u.m7one) return false;      // 三祝分拉时只要单体挑衅（见 raid/sky.js）
       const hit = [tg]; let cur = tg; t2taunt(G, u, tg, 5); dealDmg(G, u, tg, 60 * m, { phys: 1, thr: 2 });
       for (let i = 0; i < 2; i++) { let nx = null, bd = 230; for (const e of t2foes(G, u, cur.x, cur.y, 230)) if (hit.indexOf(e) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } if (!nx) break; hit.push(nx); t2taunt(G, u, nx, 5); dealDmg(G, u, nx, 60 * m, { phys: 1, thr: 2 }); cur = nx }
       ev(G, { k: 't2', e: 'bounce', u: u.id, ids: hit.map(e => e.id) }); return true;
@@ -250,7 +250,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     /* —— 圣骑士 —— */
     case 'pl_taunt': {
-      if (!f.t_masstaunt) return false;
+      if (!f.t_masstaunt || u.m7one) return false;      // 三祝分拉时只要单体喝令（见 raid/sky.js）
       const hit = t2foes(G, u, u.x, u.y, 220); if (hit.indexOf(tg) < 0) hit.push(tg); for (const e of hit) t2taunt(G, u, e, 5);
       ev(G, { k: 't2', e: 'masstaunt', u: u.id }); return true;
     }

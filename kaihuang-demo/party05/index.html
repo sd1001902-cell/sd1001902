@@ -3876,7 +3876,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   switch (u.cls) {
     case 'warrior': case 'paladin': {
       const W = u.cls === 'warrior';
-      if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !(f === G.boss && khAwaitTank(G)) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8 && !(G.tanks && G.tanks.indexOf(G.byId[f.target]) >= 0)) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
+      if (u === G.tank || G.party.length === 1) for (const f of foes) if (f.target !== u.id && !(f === G.boss && khAwaitTank(G)) && !hasBuff(f, 'taunt') && G.t - f.combatT > .8 && !(G.tanks && G.tanks.indexOf(G.byId[f.target]) >= 0) && !(typeof m7TauntSkip === 'function' && m7TauntSkip(G, u, f))) { const k = u.target; u.target = f.id; castSk(G, u, W ? 'w_taunt' : 'pl_taunt'); u.target = k; break }
       if (W) {
         if ((tg.bc && tg.bc.hard) || u.hp < u.hpMax * .45) castSk(G, u, 'w_wall');
         if (dist(u, tg) - tg.r > u.r + 60) castSk(G, u, 'w_charge');
@@ -4994,7 +4994,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       ev(G, { k: 't2', e: 'bashring', u: u.id }); u.act = 'bash'; return true;
     }
     case 'w_taunt': {
-      if (!f.t_throwtaunt) return false;
+      if (!f.t_throwtaunt || u.m7one) return false;      // 三祝分拉时只要单体挑衅（见 raid/sky.js）
       const hit = [tg]; let cur = tg; t2taunt(G, u, tg, 5); dealDmg(G, u, tg, 60 * m, { phys: 1, thr: 2 });
       for (let i = 0; i < 2; i++) { let nx = null, bd = 230; for (const e of t2foes(G, u, cur.x, cur.y, 230)) if (hit.indexOf(e) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } if (!nx) break; hit.push(nx); t2taunt(G, u, nx, 5); dealDmg(G, u, nx, 60 * m, { phys: 1, thr: 2 }); cur = nx }
       ev(G, { k: 't2', e: 'bounce', u: u.id, ids: hit.map(e => e.id) }); return true;
@@ -5029,7 +5029,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     /* —— 圣骑士 —— */
     case 'pl_taunt': {
-      if (!f.t_masstaunt) return false;
+      if (!f.t_masstaunt || u.m7one) return false;      // 三祝分拉时只要单体喝令（见 raid/sky.js）
       const hit = t2foes(G, u, u.x, u.y, 220); if (hit.indexOf(tg) < 0) hit.push(tg); for (const e of hit) t2taunt(G, u, e, 5);
       ev(G, { k: 't2', e: 'masstaunt', u: u.id }); return true;
     }
@@ -12136,8 +12136,12 @@ function mech7Duty(G, u) {
   for (const S of M.stumps) if (S.by === u.id) { dutyHold(u); return moveTo(u, S.x, S.y, Math.max(8, S.r * .45)) ? 2 : 1 }
   /* 三祝：两个坦克把两个祝拉到场地两头（沉祝往西、腥祝往东），潮祝站在北边的石台上不动 */
   if (tank) { const B = G.boss, main = B && (B.m7c ? B : G.byId[B.m7main]); if (main && main.m7c) { const A = main.arena, L = m7Council(G, main), mob = L.filter(q => m7Live(q) && q.combat && q.def.spd > 0), o = G.tanks.find(q => q !== u && q.alive);
-      if (mob.length === 2 && o && mob.every(q => q.target === o.id)) { const w = mob.find(q => q.mob === 'tq_xing') || mob[1];      // 两个祝都在另一个坦克身上：嘲讽腥祝拉走
-        if (!hasBuff(w, 'taunt')) { u.target = w.id; dutyHold(u); if (dist(u, w) - w.r > 320) { moveTo(u, w.x, w.y, w.r + 40); return 1 } castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') } }
+      if (mob.length === 2 && o && mob.every(q => q.target === o.id)) { const w = mob.find(q => q.mob === m7OwnCouncil(G, u)) || mob.find(q => q.mob === 'tq_xing') || mob[1];      // 两个祝都在另一个坦克身上：按固定分工拉走自己那个，不然拉走后又去抢另一个
+        // 两祝贴在一起时，弹射挑衅和群体喝令会把两个一起拉走，两个坦克就来回抢同一对祝。这里只嘲讽腥祝一个。
+        if (!hasBuff(w, 'taunt')) { u.target = w.id; dutyHold(u); if (dist(u, w) - w.r > 320) { moveTo(u, w.x, w.y, w.r + 40); return 1 } u.m7one = 1; castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt'); u.m7one = 0 } }
+      // 分给自己的祝跑去打别人了（多半是治疗仇恨），自己单体嘲讽接回来。
+      const own = mob.find(q => q.mob === m7OwnCouncil(G, u)), oh = own && G.byId[own.target];
+      if (own && !hasBuff(own, 'taunt') && !(oh && isTank(G, oh)) && !(u.cds[u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt'] > 0)) { u.target = own.id; if (dist(u, own) - own.r <= 320) { u.m7one = 1; castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt'); u.m7one = 0 } }
       const mine = L.find(q => m7Live(q) && q.target === u.id && q.def.spd > 0);
       if (mine) { const west = mine === main, g = { x: A.x + (west ? -.6 : .6) * A.r, y: A.y + .12 * A.r, r: u.r }; dutyHold(u); return moveTo(u, g.x, g.y, 14) ? 2 : 1 } } }
   /* 三祝：打站着不动的潮祝时，远程站在它朝场子正中那一边、三百码上下（不然老想绕到它背后——背后是场边，来回挪着读不了条）；治疗站在正中 */
@@ -12146,6 +12150,10 @@ function mech7Duty(G, u) {
       clampB(G, g); if (len2(g.x - u.x, g.y - u.y) > 30) { moveTo(u, g.x, g.y, 10); return 1 } return 2 } }
   return 0;
 }
+/* 三祝两个坦克的固定分工：一号坦克沉祝、二号坦克腥祝。不能按 G.tank 分，两个祝各在一个坦克身上时 G.tank 每帧都会跟着首领来回换 */
+const m7OwnCouncil = (G, u) => G.tanks.indexOf(u) === 0 ? 'tq_chen' : 'tq_xing';
+/* 主坦顺手嘲讽跑掉的怪时，别去接另一个坦克分到的祝（交给它自己接），否则两个祝又拉到一起 */
+const m7TauntSkip = (G, u, f) => !!(G.m7 && G.tanks && G.tanks.length > 1 && (f.m7c || f.m7main) && f.def.spd > 0 && G.tanks.some(t => t !== u && t.alive && !(t.swal > 0)) && m7OwnCouncil(G, u) !== f.mob);
 const m7Holding = (G, u) => { const B = G.boss, main = B && (B.m7c ? B : G.byId[B.m7main]); return !!(main && main.m7c && m7Council(G, main).some(q => m7Live(q) && q.def.spd > 0 && q.target === u.id)) };
 /* —— 挑目标：三祝按「潮祝 → 腥祝 → 沉祝」打（坦克各拉各的）；相柳先砍头 —— */
 function mech7Target(G, u, tg, foes) {
@@ -12153,7 +12161,8 @@ function mech7Target(G, u, tg, foes) {
   if (M.duel && u.id !== M.duel.id) { const CA = CLS[u.cls].auto; if (tank || (CA && CA.melee)) { let best = null, bd = 1e9; for (const f of foes) if (f.sumBy === M.duel.s && f.alive) { const d = dist(u, f); if (d < bd) { bd = d; best = f } } if (best) return best } }      // 斩将：坦克、近战去打亲卫（叛将在圈里够不着）
   const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
   if (main && main.m7c) { const L = m7Council(G, main), by = m => L.find(q => q.mob === m && m7Live(q) && q.combat);
-    if (tank) return u === G.tank ? by('tq_chen') || by('tq_xing') || by('tq_chao') : by('tq_xing') || by('tq_chen') || by('tq_chao');
+    if (tank) { const mine = L.find(q => m7Live(q) && q.combat && q.def.spd > 0 && q.target === u.id); if (mine) return mine;      // 身上拉着的那个祝先打着，不去抢另一个坦克的
+      const own = m7OwnCouncil(G, u); return by(own) || by(own === 'tq_chen' ? 'tq_xing' : 'tq_chen') || by('tq_chao') }
     return by('tq_chao') || by('tq_xing') || by('tq_chen') || null }
   if (B.m7h && !tank && roleOf(u) !== 'heal') { let best = null, bd = 1e9; for (const f of foes) if (f.sumBy === B.id && f.alive && f.def === MOB.tq_shou) { const d = dist(u, f); if (d < bd) { bd = d; best = f } } if (best) return best }
   return null;
@@ -41829,6 +41838,53 @@ function khHeroRageHud(c,clock,t,right,y) {
   c.strokeStyle=urgent?'#ff7959':'#937245';c.lineWidth=1;c.stroke();
   txt(c,label,x+34,y+13.5,'700 12px '+FONTN,clock.active?'#fff7dc':urgent?'#ffac91':'#ffdf9f','center',2);
 }
+// 多首领同场（2026-12-18 玩家反馈：三祝只有一条血条，不知道在打谁）。沉渊三祝按击杀顺序列出三个祝；
+// 其他团本若有两只以上首领同时在战斗中且离得近，也分开列。双首领五人本仍用 drawTwinHud。
+const KH_GROUP_ORDER = { tq_chao: 0, tq_xing: 1, tq_chen: 2 };
+function khBossGroup(G, B) {
+  if (!B || G.twins || G.kind !== 'dungeon') return null;
+  const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
+  let L;
+  if (main && main.m7c && typeof m7Council === 'function') L = m7Council(G, main);
+  else L = G.units.filter(u => u.team === 1 && u.alive && u.kind === 'boss' && u.combat && !u.reset && (u === B || len2(u.x - B.x, u.y - B.y) < 1400));
+  if (L.length < 2) return null;
+  return L.slice().sort((a, b) => (KH_GROUP_ORDER[a.mob] ?? 9) - (KH_GROUP_ORDER[b.mob] ?? 9));
+}
+function khBossGroupName(u) { const n = u.name || u.def.n, a = n.split(' · '); return a.length > 1 && KH_GROUP_ORDER[u.mob] !== undefined ? a[0] : a.pop() }
+// 点多首领血条直接选中那个首领（沉水、已倒的不选）。
+function khBossBarTap(G, p) {
+  const L = HUD.bossBars; if (!L) return false;
+  for (const b of L) if (p.x >= b.x - 3 && p.x <= b.x + b.w + 3 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) {
+    const u = G.byId[b.id]; if (u && u.alive && !u.m7down) { G.input.target = u.id; HUD.lastPick = u.id; sfx('click', .6) } return true }
+  return false;
+}
+function drawBossGroupHud(c, G, L) {
+  const P = G.player, n = L.length, gap = 8, y = 8, t = NOW;
+  const w = Math.max(96, Math.min(200, (LW - 450 - gap * (n - 1)) / n)), x0 = LW / 2 - (w * n + gap * (n - 1)) / 2;
+  let low = 0; HUD.bossBars = [];
+  L.forEach((u, i) => {
+    const x = x0 + i * (w + gap); HUD.bossBars.push({ x, y, w, h: 18, id: u.id });
+    const dead = !u.alive, sunk = !dead && u.m7down, live = !dead && !sunk, fr = live ? Math.max(0, u.hp / u.hpMax) : 0;
+    const mine = live && P.target === u.id, link = live && u.m7link && G.byId[u.m7link] && G.byId[u.m7link].alive;
+    rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill();
+    c.strokeStyle = mine ? 'rgba(255,214,102,' + (.75 + .25 * Math.sin(t * 6)) + ')' : u.enr ? '#e0503a' : '#5a4f3c'; c.lineWidth = mine ? 2 : 1.2; c.stroke();
+    c.fillStyle = '#1a0c0a'; c.fillRect(x, y, w, 18); c.fillStyle = !live ? '#4a4640' : u.enr ? '#d84a2e' : link ? '#7a4a8a' : '#a8362a'; c.fillRect(x, y, w * fr, 18); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x, y, w * fr, 6);
+    const tag = dead ? '  已倒' : sunk ? '  沉水' : link ? '  同源' : '';
+    txt(c, khBossGroupName(u) + tag, x + 6, y + 13.5, '600 12px ' + FONTS, dead || sunk ? '#a89f8c' : link ? '#e4c0ff' : '#f4ead4', 'left', 2.5);
+    if (live) txt(c, Math.ceil(fr * 100) + '%', x + w - 5, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
+    const sh = live ? stRowTarget(c, G, u, x, y + 20, w) : 0;
+    if (live && u.bc) { const p = u.bc.t / u.bc.dur, yy = y + 25 + sh, ok = u.bc.intr; rr(c, x + 6, yy, w - 12, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.4 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 7, yy + 1, (w - 14) * p, 11); txt(c, u.bc.n, x + w / 2, yy + 10.5, '600 10px ' + FONT, '#fff', 'center', 2.5); low = Math.max(low, sh + 14) }
+    else if (live && u.stun > 0 && u.act === 'stag') txt(c, '已打断', x + w / 2, y + 36 + sh, '600 10.5px ' + FONT, '#ffd766', 'center', 2.5);
+  });
+  const right = x0 + n * w + (n - 1) * gap, B = L.find(u => u.m7c) || L[0], clock = G.heroic && G.khDuty?.rage;
+  if (clock) khHeroRageHud(c, clock, G.t, right, y);
+  else if (B.combatT > 0 && L.some(u => u.alive && u.combat)) {
+    const ft = G.t - B.combatT, left = B.def.enrage - ft, timer = left < 60 && !B.enr ? '狂暴 ' + Math.max(0, Math.ceil(left)) + ' 秒' : Math.floor(ft / 60) + ':' + ('0' + Math.floor(ft % 60)).slice(-2);
+    c.font = '600 11px ' + FONTN; const fit = right + 17 + c.measureText(timer).width < (G.big ? HUD.map.x : LW - SAFE.r - 170);
+    txt(c, timer, fit ? right + 10 : LW - SAFE.r - 8, fit ? y + 13.5 : G.big ? HUD.map.y + HUD.map.h + 15 : 55, c.font, left < 60 ? '#ff8a70' : '#d4cbae', fit ? 'left' : 'right', 2.5);
+  }
+  return low;
+}
 function drawHud(c, G) {
   if(G.night)drawNightTop(c,G,NOW);
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
@@ -41861,7 +41917,9 @@ function drawHud(c, G) {
     let y = bar.y+bar.h+16; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
   // —— 顶上：目标（首领是大血条，别的怪是小血条） ——
   const tg = G.byId[P.target], top = B && B.alive ? B : null;
+  const group = top && khBossGroup(G, B); if (!group) HUD.bossBars = null;
   if (G.twins && (G.twins[0].alive || G.twins[1].alive)) drawTwinHud(c, G);      // 第二个副本的双首领：两条血条并排
+  else if (group) drawBossGroupHud(c, G, group);      // 团本多首领同场（沉渊三祝）：每个首领一条血条
   else if (top) {
     const w = Math.min(310, LW - 440), x = LW / 2 - w / 2, y = 8, fr = Math.max(0, B.hp / B.hpMax), D = B.def;
     rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = B.enr ? '#e0503a' : '#5a4f3c'; c.lineWidth = 1.2; c.stroke();
@@ -54906,6 +54964,7 @@ function onDown(e) {
   if (G.kind === 'bg' && bgDown(p)) return;      /* 战场：菜单键是离开、药水不能用、点小地图、点队友（66_bg.js） */
   if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (statusTap(p)) return;      /* 乙：点状态栏的图标看说明（52_status.js）；点别处只收起小卡、照常往下走 */
+  if (G.kind === 'dungeon' && khBossBarTap(G, p)) return;      /* 多首领同场：点血条选中那个首领（ui/hud.js） */
   if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }

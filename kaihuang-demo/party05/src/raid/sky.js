@@ -402,8 +402,12 @@ function mech7Duty(G, u) {
   for (const S of M.stumps) if (S.by === u.id) { dutyHold(u); return moveTo(u, S.x, S.y, Math.max(8, S.r * .45)) ? 2 : 1 }
   /* 三祝：两个坦克把两个祝拉到场地两头（沉祝往西、腥祝往东），潮祝站在北边的石台上不动 */
   if (tank) { const B = G.boss, main = B && (B.m7c ? B : G.byId[B.m7main]); if (main && main.m7c) { const A = main.arena, L = m7Council(G, main), mob = L.filter(q => m7Live(q) && q.combat && q.def.spd > 0), o = G.tanks.find(q => q !== u && q.alive);
-      if (mob.length === 2 && o && mob.every(q => q.target === o.id)) { const w = mob.find(q => q.mob === 'tq_xing') || mob[1];      // 两个祝都在另一个坦克身上：嘲讽腥祝拉走
-        if (!hasBuff(w, 'taunt')) { u.target = w.id; dutyHold(u); if (dist(u, w) - w.r > 320) { moveTo(u, w.x, w.y, w.r + 40); return 1 } castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt') } }
+      if (mob.length === 2 && o && mob.every(q => q.target === o.id)) { const w = mob.find(q => q.mob === m7OwnCouncil(G, u)) || mob.find(q => q.mob === 'tq_xing') || mob[1];      // 两个祝都在另一个坦克身上：按固定分工拉走自己那个，不然拉走后又去抢另一个
+        // 两祝贴在一起时，弹射挑衅和群体喝令会把两个一起拉走，两个坦克就来回抢同一对祝。这里只嘲讽腥祝一个。
+        if (!hasBuff(w, 'taunt')) { u.target = w.id; dutyHold(u); if (dist(u, w) - w.r > 320) { moveTo(u, w.x, w.y, w.r + 40); return 1 } u.m7one = 1; castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt'); u.m7one = 0 } }
+      // 分给自己的祝跑去打别人了（多半是治疗仇恨），自己单体嘲讽接回来。
+      const own = mob.find(q => q.mob === m7OwnCouncil(G, u)), oh = own && G.byId[own.target];
+      if (own && !hasBuff(own, 'taunt') && !(oh && isTank(G, oh)) && !(u.cds[u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt'] > 0)) { u.target = own.id; if (dist(u, own) - own.r <= 320) { u.m7one = 1; castSk(G, u, u.cls === 'warrior' ? 'w_taunt' : 'pl_taunt'); u.m7one = 0 } }
       const mine = L.find(q => m7Live(q) && q.target === u.id && q.def.spd > 0);
       if (mine) { const west = mine === main, g = { x: A.x + (west ? -.6 : .6) * A.r, y: A.y + .12 * A.r, r: u.r }; dutyHold(u); return moveTo(u, g.x, g.y, 14) ? 2 : 1 } } }
   /* 三祝：打站着不动的潮祝时，远程站在它朝场子正中那一边、三百码上下（不然老想绕到它背后——背后是场边，来回挪着读不了条）；治疗站在正中 */
@@ -412,6 +416,10 @@ function mech7Duty(G, u) {
       clampB(G, g); if (len2(g.x - u.x, g.y - u.y) > 30) { moveTo(u, g.x, g.y, 10); return 1 } return 2 } }
   return 0;
 }
+/* 三祝两个坦克的固定分工：一号坦克沉祝、二号坦克腥祝。不能按 G.tank 分，两个祝各在一个坦克身上时 G.tank 每帧都会跟着首领来回换 */
+const m7OwnCouncil = (G, u) => G.tanks.indexOf(u) === 0 ? 'tq_chen' : 'tq_xing';
+/* 主坦顺手嘲讽跑掉的怪时，别去接另一个坦克分到的祝（交给它自己接），否则两个祝又拉到一起 */
+const m7TauntSkip = (G, u, f) => !!(G.m7 && G.tanks && G.tanks.length > 1 && (f.m7c || f.m7main) && f.def.spd > 0 && G.tanks.some(t => t !== u && t.alive && !(t.swal > 0)) && m7OwnCouncil(G, u) !== f.mob);
 const m7Holding = (G, u) => { const B = G.boss, main = B && (B.m7c ? B : G.byId[B.m7main]); return !!(main && main.m7c && m7Council(G, main).some(q => m7Live(q) && q.def.spd > 0 && q.target === u.id)) };
 /* —— 挑目标：三祝按「潮祝 → 腥祝 → 沉祝」打（坦克各拉各的）；相柳先砍头 —— */
 function mech7Target(G, u, tg, foes) {
@@ -419,7 +427,8 @@ function mech7Target(G, u, tg, foes) {
   if (M.duel && u.id !== M.duel.id) { const CA = CLS[u.cls].auto; if (tank || (CA && CA.melee)) { let best = null, bd = 1e9; for (const f of foes) if (f.sumBy === M.duel.s && f.alive) { const d = dist(u, f); if (d < bd) { bd = d; best = f } } if (best) return best } }      // 斩将：坦克、近战去打亲卫（叛将在圈里够不着）
   const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
   if (main && main.m7c) { const L = m7Council(G, main), by = m => L.find(q => q.mob === m && m7Live(q) && q.combat);
-    if (tank) return u === G.tank ? by('tq_chen') || by('tq_xing') || by('tq_chao') : by('tq_xing') || by('tq_chen') || by('tq_chao');
+    if (tank) { const mine = L.find(q => m7Live(q) && q.combat && q.def.spd > 0 && q.target === u.id); if (mine) return mine;      // 身上拉着的那个祝先打着，不去抢另一个坦克的
+      const own = m7OwnCouncil(G, u); return by(own) || by(own === 'tq_chen' ? 'tq_xing' : 'tq_chen') || by('tq_chao') }
     return by('tq_chao') || by('tq_xing') || by('tq_chen') || null }
   if (B.m7h && !tank && roleOf(u) !== 'heal') { let best = null, bd = 1e9; for (const f of foes) if (f.sumBy === B.id && f.alive && f.def === MOB.tq_shou) { const d = dist(u, f); if (d < bd) { bd = d; best = f } } if (best) return best }
   return null;

@@ -162,6 +162,53 @@ function khHeroRageHud(c,clock,t,right,y) {
   c.strokeStyle=urgent?'#ff7959':'#937245';c.lineWidth=1;c.stroke();
   txt(c,label,x+34,y+13.5,'700 12px '+FONTN,clock.active?'#fff7dc':urgent?'#ffac91':'#ffdf9f','center',2);
 }
+// 多首领同场（2026-12-18 玩家反馈：三祝只有一条血条，不知道在打谁）。沉渊三祝按击杀顺序列出三个祝；
+// 其他团本若有两只以上首领同时在战斗中且离得近，也分开列。双首领五人本仍用 drawTwinHud。
+const KH_GROUP_ORDER = { tq_chao: 0, tq_xing: 1, tq_chen: 2 };
+function khBossGroup(G, B) {
+  if (!B || G.twins || G.kind !== 'dungeon') return null;
+  const main = B.m7c ? B : B.m7main ? G.byId[B.m7main] : null;
+  let L;
+  if (main && main.m7c && typeof m7Council === 'function') L = m7Council(G, main);
+  else L = G.units.filter(u => u.team === 1 && u.alive && u.kind === 'boss' && u.combat && !u.reset && (u === B || len2(u.x - B.x, u.y - B.y) < 1400));
+  if (L.length < 2) return null;
+  return L.slice().sort((a, b) => (KH_GROUP_ORDER[a.mob] ?? 9) - (KH_GROUP_ORDER[b.mob] ?? 9));
+}
+function khBossGroupName(u) { const n = u.name || u.def.n, a = n.split(' · '); return a.length > 1 && KH_GROUP_ORDER[u.mob] !== undefined ? a[0] : a.pop() }
+// 点多首领血条直接选中那个首领（沉水、已倒的不选）。
+function khBossBarTap(G, p) {
+  const L = HUD.bossBars; if (!L) return false;
+  for (const b of L) if (p.x >= b.x - 3 && p.x <= b.x + b.w + 3 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) {
+    const u = G.byId[b.id]; if (u && u.alive && !u.m7down) { G.input.target = u.id; HUD.lastPick = u.id; sfx('click', .6) } return true }
+  return false;
+}
+function drawBossGroupHud(c, G, L) {
+  const P = G.player, n = L.length, gap = 8, y = 8, t = NOW;
+  const w = Math.max(96, Math.min(200, (LW - 450 - gap * (n - 1)) / n)), x0 = LW / 2 - (w * n + gap * (n - 1)) / 2;
+  let low = 0; HUD.bossBars = [];
+  L.forEach((u, i) => {
+    const x = x0 + i * (w + gap); HUD.bossBars.push({ x, y, w, h: 18, id: u.id });
+    const dead = !u.alive, sunk = !dead && u.m7down, live = !dead && !sunk, fr = live ? Math.max(0, u.hp / u.hpMax) : 0;
+    const mine = live && P.target === u.id, link = live && u.m7link && G.byId[u.m7link] && G.byId[u.m7link].alive;
+    rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill();
+    c.strokeStyle = mine ? 'rgba(255,214,102,' + (.75 + .25 * Math.sin(t * 6)) + ')' : u.enr ? '#e0503a' : '#5a4f3c'; c.lineWidth = mine ? 2 : 1.2; c.stroke();
+    c.fillStyle = '#1a0c0a'; c.fillRect(x, y, w, 18); c.fillStyle = !live ? '#4a4640' : u.enr ? '#d84a2e' : link ? '#7a4a8a' : '#a8362a'; c.fillRect(x, y, w * fr, 18); c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(x, y, w * fr, 6);
+    const tag = dead ? '  已倒' : sunk ? '  沉水' : link ? '  同源' : '';
+    txt(c, khBossGroupName(u) + tag, x + 6, y + 13.5, '600 12px ' + FONTS, dead || sunk ? '#a89f8c' : link ? '#e4c0ff' : '#f4ead4', 'left', 2.5);
+    if (live) txt(c, Math.ceil(fr * 100) + '%', x + w - 5, y + 13.5, '700 12px ' + FONTN, '#f4ead4', 'right', 2.5);
+    const sh = live ? stRowTarget(c, G, u, x, y + 20, w) : 0;
+    if (live && u.bc) { const p = u.bc.t / u.bc.dur, yy = y + 25 + sh, ok = u.bc.intr; rr(c, x + 6, yy, w - 12, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.4 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 7, yy + 1, (w - 14) * p, 11); txt(c, u.bc.n, x + w / 2, yy + 10.5, '600 10px ' + FONT, '#fff', 'center', 2.5); low = Math.max(low, sh + 14) }
+    else if (live && u.stun > 0 && u.act === 'stag') txt(c, '已打断', x + w / 2, y + 36 + sh, '600 10.5px ' + FONT, '#ffd766', 'center', 2.5);
+  });
+  const right = x0 + n * w + (n - 1) * gap, B = L.find(u => u.m7c) || L[0], clock = G.heroic && G.khDuty?.rage;
+  if (clock) khHeroRageHud(c, clock, G.t, right, y);
+  else if (B.combatT > 0 && L.some(u => u.alive && u.combat)) {
+    const ft = G.t - B.combatT, left = B.def.enrage - ft, timer = left < 60 && !B.enr ? '狂暴 ' + Math.max(0, Math.ceil(left)) + ' 秒' : Math.floor(ft / 60) + ':' + ('0' + Math.floor(ft % 60)).slice(-2);
+    c.font = '600 11px ' + FONTN; const fit = right + 17 + c.measureText(timer).width < (G.big ? HUD.map.x : LW - SAFE.r - 170);
+    txt(c, timer, fit ? right + 10 : LW - SAFE.r - 8, fit ? y + 13.5 : G.big ? HUD.map.y + HUD.map.h + 15 : 55, c.font, left < 60 ? '#ff8a70' : '#d4cbae', fit ? 'left' : 'right', 2.5);
+  }
+  return low;
+}
 function drawHud(c, G) {
   if(G.night)drawNightTop(c,G,NOW);
   const P = G.player, B = G.boss, t = NOW, C = CLS[P.cls], R = LW - SAFE.r, dg = G.kind === 'dungeon'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
@@ -194,7 +241,9 @@ function drawHud(c, G) {
     let y = bar.y+bar.h+16; for (let i = FX.feed.length - 1; i >= 0; i--) { const f = FX.feed[i]; f.t += FDT; if (f.t > 4.5) { FX.feed.splice(i, 1); continue } } for (const f of FX.feed) { c.globalAlpha = Math.min(1, f.t / .15, (4.5 - f.t) / .6); txt(c, f.s, SAFE.l + (dg?49:12), y, '600 11px ' + FONT, f.col, 'left', 3); y += 15 } c.globalAlpha = 1 }
   // —— 顶上：目标（首领是大血条，别的怪是小血条） ——
   const tg = G.byId[P.target], top = B && B.alive ? B : null;
+  const group = top && khBossGroup(G, B); if (!group) HUD.bossBars = null;
   if (G.twins && (G.twins[0].alive || G.twins[1].alive)) drawTwinHud(c, G);      // 第二个副本的双首领：两条血条并排
+  else if (group) drawBossGroupHud(c, G, group);      // 团本多首领同场（沉渊三祝）：每个首领一条血条
   else if (top) {
     const w = Math.min(310, LW - 440), x = LW / 2 - w / 2, y = 8, fr = Math.max(0, B.hp / B.hpMax), D = B.def;
     rr(c, x - 2, y - 2, w + 4, 22, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = B.enr ? '#e0503a' : '#5a4f3c'; c.lineWidth = 1.2; c.stroke();
