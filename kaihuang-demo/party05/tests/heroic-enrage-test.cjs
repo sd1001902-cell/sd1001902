@@ -135,20 +135,18 @@ function run(){
     at(g,b,8);
     assert.equal(g.state,'wipe');
   }
-  // 幽都按角色装等重算队友，反复穿脱后不累乘，也不影响普通模式。
+  // 幽都两种难度下玩家换装、换人都不联动。
   for(const heroic of [false,true]){
     const {g}=scene('youdu','t_fei',heroic);
     const bot=g.party.find(u=>u!==g.player);
     function scale(il){
-      g.player.gear={il};
-      khYouduGear(g);
+      refreshHero(g,{...ps,gear:{...ps.gear,il}});
       return [bot.pow,bot.hpMax];
     }
     const low=scale(42),high=scale(52);
     assert.deepEqual(scale(52),high);
     assert.deepEqual(scale(42),low);
-    if(heroic)assert(high[0]>low[0] && high[1]>low[1]);
-    else assert.deepEqual(high,low);
+    assert.deepEqual(high,low);
     // 系统组队和集合石都会复用位置。换人后保留新队员基准，旧加成不继承。
     const replacement=raidSheet(bot.cls,40,'seal',1);
     const swap=()=>{
@@ -158,12 +156,11 @@ function run(){
     const replaced=swap();
     assert.deepEqual(swap(),replaced);
     assert.deepEqual(scale(42),replaced);
-    assert.equal(bot.m7g?.delta,heroic?-5:undefined);
-    if(heroic)assert(scale(52)[0]>replaced[0]);
+    assert.deepEqual(scale(52),replaced);
   }
   return checks;
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.result=('+run+')()'),env,{timeout:15000});
-console.log('通过 · '+env.result+' 名英雄首领狂暴、抢杀、团灭重整、三祝换身、决斗、龙心与队友随装等成长');
+console.log('通过 · '+env.result+' 名英雄首领狂暴、抢杀、团灭重整、三祝换身、决斗、龙心与队友独立装备');

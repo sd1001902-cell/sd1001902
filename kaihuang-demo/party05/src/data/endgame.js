@@ -13,8 +13,7 @@
    七号 蚩尤：五兵（矛、斧、钺三种兵器轮着用：矛刺穿坦克身后一条线、斧子劈前面大半圈、钺斩血最少的人——各有各的站法）、大雾（满场大雾，只有指南车那一圈亮的地方不掉血——跟着车走，坦克把它也带进来）；
    八号 共工（最后一战，三个阶段，前面学过的都要用上）：触柱（场里四根残柱，它低头冲一根——副坦挡在柱子前面接住；没接住柱子断了，天往西北倾一截）、
         天倾（断的柱子越多地越斜，所有人往西北滑，西北边是倒灌的洪水——往上坡走）；七成血起加上水锁（羽线）和天裂（躲倒下的柱影）；四成血起再塌一块场地（坠海）、洪荒（全团掉血越来越疼）。
-   难度：要幽都狱的紫装。团本里电脑队友的装备跟你一个档次（gearIl：按你身上看得见的六件的平均装等，比 43 高一点强一截、低一点弱一截），
-   所以一身蓝装进来，十个人都是蓝装的强度，过不去；换上幽都狱的紫装，全队跟着强一截。进门要打倒过幽都狱最后一个首领，或者平均装等到 45。
+   进门要打倒过幽都狱最后一个首领，或者平均装等到 45。
    数值照旧写的是 10 级时的数，按 lvK(40) 缩放；小怪再乘地图的 hpK / dmgK。随机数、三角函数的规矩照旧（只在 23_mech7.js 的内核里取）。 */
 // —— 一区「坠柱林」的小怪：犀渠、鲲鹏两个首领的招，先在小怪身上学一遍（键名都带 tq_） ——
 MOB.tq_bingfeng = { n: '撞林并封', art: ['dy', 'bingfeng', 1.6], hp: 5600, dmg: 210, iv: 2, spd: 120, r: 19, aggro: 150,
@@ -97,8 +96,8 @@ MOB.tq_gonggong = { n: '怒触 · 共工', boss: 1, raid: 1, art: ['dyb', 'gongg
     { k: 'lanes', n: '天裂', ph: [2, 3], cd: 22, first: 12, warn: 2.4, cnt: 5, w: 70, dmg: 1980, stun: .8 },                    // 二阶段起：天裂开，断柱的影子砸下来（犀渠的撼林）
     { k: 'collapse', n: '倾覆', at: [.3], warn: 5, r0: 110, pct: .7, stun: 2 },                                             // 三成血：再塌一块进洪水（鲲鹏的坠海）
     { k: 'ramp', n: '洪荒', ph: [3], iv: 5, pct: .145, grow: .016 }] };                                                     // 三阶段：每 5 秒全团掉血，一次比一次疼（2%、2.4%、2.8%……）
-/* 副本。gearIl：团本里电脑队友的装备按你的平均装等算（43 = 一身满级蓝装，跟原来的电脑一样强）；need：进门的条件（打倒过哪个首领，或者平均装等到多少） */
-DUNGEON.tianqing = { n: '天倾墟', lv: 40, min: 40, size: 10, raid: 1, map: 'tianqing', m7: 1, gearIl: 43, need: { dg: 'youdu', il: 45 }, stages: [
+/* 副本。need：进门的条件（打倒过哪个首领，或者平均装等到多少） */
+DUNGEON.tianqing = { n: '天倾墟', lv: 40, min: 40, size: 10, raid: 1, map: 'tianqing', m7: 1, need: { dg: 'youdu', il: 45 }, stages: [
   { n: '坠柱林', boss: 'tq_xiqu', mobs: [['tq_xiqu']] }, { n: '坠柱林', boss: 'tq_kunpeng', mobs: [['tq_kunpeng']] },
   { n: '逆流渊', boss: 'tq_xiangliu', mobs: [['tq_xiangliu']] }, { n: '逆流渊', boss: 'tq_chen', bn: '沉渊三祝', mobs: [['tq_chen']] },
   { n: '焚天台', boss: 'tq_zhurong', mobs: [['tq_zhurong']] }, { n: '焚天台', boss: 'tq_ge', mobs: [['tq_ge']] },
@@ -269,7 +268,7 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
       [3250,-1050],[3250,0],[3250,150],[3180,1080],[2490,1030],[900,1080]]
   };
   DUNGEON.night={
-    n:'永夜王庭',lv:40,min:40,size:10,raid:1,map:'night',night:1,m7:1,gearIl:43,need:{dg:'tianqing',il:50},
+    n:'永夜王庭',lv:40,min:40,size:10,raid:1,map:'night',night:1,m7:1,need:{dg:'tianqing',il:50},
     stages:arenas.map(a=>({n:areas[a.reg-1],boss:a.boss,mobs:[[a.boss]]}))
   };
   DG_LIST.push('night');

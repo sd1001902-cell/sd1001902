@@ -49,26 +49,9 @@ const MEET = (() => {
   function enough(S,B) {
     return B.length===S.length&&S.every((s,i)=>B[i]&&!!B[i].self===s.self&&role(B[i])===s.r&&B.findIndex(p=>same(p,B[i]))===i);
   }
-  function rating(eq) {
-    let sum=0;for(const k of gearSlots){const item=ITEM[eq[k]];if(item)sum+=item.il}
-    return Math.round(sum/gearSlots.length);
-  }
-  /* 补位用的旧外观只排到了 20 级。高等级绿装按同档补齐，合适的掉落装保留。
-     取可见八件的真实装等，强度沿用旧固定队正负四档的范围。 */
-  function outfit(m,L) {
-    if(khGuildOutfit(m,L))return m;
-    if(m.self||m.forLv===L)return m;
-    const eq=Object.assign({},WEAR.botEq(m.c,L,m.n,0)), h=skHash(m.n+'|'+m.c);
-    for(let j=0;j<gearSlots.length;j++){
-      const s=gearSlots[j], t=clamp(tierOf(L)+Math.round((m.o||0)/2)-(((h>>>(j*3))&3)===0?1:0),0,TIER_MAX);
-      const it=ITEM[eq[s]], id=greenFor(m.c,s,t);
-      if((!it||it.q<2||it.il<L-4)&&ITEM[id])eq[s]=id;
-    }
-    m.eq=eq;m.il=rating(eq);m.forLv=L;return m;
-  }
   function sheet(m,L) {
-    outfit(m,L);
-    const c=m.c, C=CLS[c], R=RACE[m.r]||{}, k=1+clamp(m.il-(L+1),-4,4)*.01;
+    const {eq,il}=khGuildOutfit(m,L);
+    const c=m.c, C=CLS[c], R=RACE[m.r]||{};
     // 沿用队友主副系加点。先用玩家的七格栏与天赋规则，避免旧补位队把输出和治疗的技能挤成嘲讽。
     const ch={cls:c,lv:L,tal:{},bar:C.sk.slice(),eq:{},race:m.r,fac:CH.fac,name:m.n,pot:0};
     while(ch.bar.length<SK_SLOTS)ch.bar.push('');
@@ -88,10 +71,10 @@ const MEET = (() => {
       if(j>=0)ch.bar[j]=id;
     }
     const T=charStats(ch);
-    return {name:m.n,cls:c,race:m.r,fac:CH.fac,lv:L,tree:m.sp,role:role(m),skill:m.x,il:m.il,soc:m.id,
-      hpMax:Math.round(C.hp*lvK(L)*k*(1+(R.sta||0))),pow:lvK(L)*k*(1+(R.pw||0)),
+    return {name:m.n,cls:c,race:m.r,fac:CH.fac,lv:L,tree:m.sp,role:role(m),skill:m.x,il,soc:m.id,
+      hpMax:Math.round(C.hp*lvK(L)*(1+(R.sta||0))),pow:lvK(L)*(1+(R.pw||0)),
       armor:Math.min(.6,BOT_ARM[c]+T.armor-base.armor+(R.arm||0)/100),crit:.15+T.crit-base.crit+(R.crit||0)/100,
-      gear:{eq:m.eq,look:0},mods:T.mods,flags:T.flags,sk:T.sk,pet:T.pet,dmgP:T.dmgP,healP:T.healP,
+      gear:{eq,look:0},mods:T.mods,flags:T.flags,sk:T.sk,pet:T.pet,dmgP:T.dmgP,healP:T.healP,
       dmgK:T.dmgK,thrK:T.thrK,spdK:T.spdK,regenK:T.regenK,rageK:T.rageK};
   }
   function storeTeam(size,ix,B,id){
@@ -109,7 +92,7 @@ const MEET = (() => {
     }
   }
   function setMember(g,u,m,s) {
-    crewSet(g,u,s); khGuildBind(u,m.il);
+    crewSet(g,u,s); khGuildBind(u);
     u.tree=m.sp;u.meetSpec=specName(m);u.rep=crewRep(m);
   }
   function apply(g) {
@@ -130,7 +113,6 @@ const MEET = (() => {
       SOC.run=social.length?{dg:g.dgId,ids:social,loot:{}}:null;
       if(social.length&&SOC.lfg&&(!SOC.lfg.dg||SOC.lfg.dg===g.dgId))SOC.lfg=null;
     }
-    if(g.m7&&typeof m7Gear==='function')m7Gear(g);
     g.meetTeam={key};
     if(typeof crewRaidBind==='function')crewRaidBind(g);
     return true;
@@ -146,7 +128,6 @@ const MEET = (() => {
     const walkIn=u.ai.walkIn;
     setMember(g,u,fresh,sheet(fresh,g.dg.lv));u.ai.walkIn=walkIn;
     if(g.raid&&typeof crewRaidAttach==='function')crewRaidAttach(g,u);
-    if(g.m7&&typeof m7Gear==='function')m7Gear(g);
     if(typeof SOC!=='undefined'&&fresh.id!==undefined){
       const run=SOC.run||(SOC.run={dg:g.dgId,ids:[],loot:{}});if(!run.ids.includes(fresh.id))run.ids.push(fresh.id);
     }
@@ -329,7 +310,7 @@ const MEET = (() => {
     '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+(title?' title="'+esc(title)+'"':'')+'>'+html+'</button>';
   const fcol = (r,s) => '<span style="color:'+clr[r]+'">'+s+'</span>';
   const face = (q,m,large=false) => {
-    outfit(m,q.D.lv);
+    if(!m.self)Object.assign(m,khGuildOutfit(m,q.D.lv));
     const k=q.paint.push(m)-1;
     return cvs('data-ms-face="'+k+'"',large?99:36,large?107:36,large?'ms-hero':'ms-face');
   };

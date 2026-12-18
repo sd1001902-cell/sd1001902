@@ -173,7 +173,6 @@ function mech7Events(G, e) {
     case 'm7down': banner('沉祝沉进水里了——打倒另两个祝它才真的倒下', '#a8d8f0', 3); sfx('ice', .8); break;
     case 'm7inherit': { const h = G.byId[e.to]; banner('承咒——' + (U ? U.name.split(' · ').pop() : '') + '倒了，' + (h ? h.name.split(' · ').pop() : '') + '接过了「' + e.n + '」，剩下的更凶了', '#c8b0ff', 3.2); sfx('roar', .8); if (h) burst(h.x, h.y, 50, 30, 'rgba(190,160,255,.9)', 160, 6, .6, 120) } break;
     case 'm7inheritS': toast('祝从倒了一个，剩下的更凶了', 'inh'); break;
-    case 'm7gear': feed(G.dg.n+'队友按你的 14 栏平均装等调整 · ' + e.il + (e.il < G.dg.gearIl + 2 ? (G.dgId==='night'?'（建议先去天倾墟提升装备）':'（建议先去幽都狱提升装备）') : ''), e.il < G.dg.gearIl + 2 ? '#ff9a80' : '#c8ffd0'); break;
     case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核——地上冒出 ' + e.n + ' 个熔核：坦克把祝融的脸转过去，让它的火烧掉！', '#ffb080', 3); sfx('fire', 1); break;
     case 'm7breath': an('喷吐', { W: .9 }); sfx('fire', .6); break;
     case 'm7coreOk': burst(e.x, e.y, 20, 26, 'fire', 160, 6, .6, 100); ring(e.x, e.y, 10, 90, .4, '255,170,80', 6); sfx('smash', .5); toast('烧掉一个熔核', 'coreOk'); break;

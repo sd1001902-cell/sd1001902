@@ -43,19 +43,18 @@ const KH_AUTO_TASK={
   nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };
 // 秒伤按同等级无走位基准估算，乘各角色的实际天赋倍率、种族和装备。治疗量只记有效治疗。
-function khAutoUnit(W,row,D,lead){
+function khAutoUnit(W,row,lead){
   const {p,lv,role}=row, c=p.c, tree=row.tree??khChatSpec(p,role);
   const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
   const eq=p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
-  const delta=D.m7?clamp(khGuildIl(eq)-D.gearIl,-8,12):0;
-  const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp)*(1+.023*delta);
+  const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
   const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
   const crit=.15+gear.crit+T.crit+(race.crit||0)/100;
   const skill=p.skill??socSkill0(W.seed,p.i,p.p);
   const command=(lead.command??50)/100,tactics=(lead.tactics??50)/100;
   const rank=clamp(.69*skill+.16*command+.15*tactics+.05*(lead.teamwork||0),0,1);
   const avoid=clamp(.43+.56*rank+.026*clamp(row.practice||0,0,8),.43,.985);
-  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*(1+.039*delta)*(.78+.31*rank)*(1+.5*crit);
+  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*(.78+.31*rank)*(1+.5*crit);
   const dmg=role==='tank'?274:role==='heal'?79:({
     warrior:[0,663,672],paladin:[0,0,616],priest:[0,0,714],
     rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799]
@@ -68,7 +67,7 @@ function khAutoUnit(W,row,D,lead){
 }
 function khAutoFight(W,team,dg,boss,lead,R){
   const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=NT_CLOCK[boss];
-  const units=team.map(x=>khAutoUnit(W,x,D,lead)),alive=u=>u.hp>0;
+  const units=team.map(x=>khAutoUnit(W,x,lead)),alive=u=>u.hp>0;
   const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='heal');
   const dps=units.filter(u=>u.role==='dps'),kicks=units.filter(u=>u.interrupt);
   // 双禽、三祝分别计血，双生石像鬼共用一条血。

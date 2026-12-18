@@ -32,10 +32,9 @@ function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
 function khGuildOutfit(m,L){
-  if(!m||m.self)return false;
-  const kit=khBotProfile(CH,m.id,m.n,m.c,m.r,L,undefined,true)?.kit;
-  if(!kit)return false;
-  m.eq={...kit.eq};m.il=khGuildIl(m.eq);m.forLv=L;return true;
+  // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
+  const kit=khBotProfile(CH,m.id,m.n,m.c,m.r,L)?.kit || khBotStarter(m,L);
+  return {eq:{...kit.eq},il:khGuildIl(kit.eq)};
 }
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
    折算装备本身的主属性、绿字与护甲差；不把玩家橙装技能或整套倍率复制给九名队友。 */
@@ -53,34 +52,29 @@ function khGuildEffect(p,lv,eq,role){
   }
   const a=values(khGuildStarter(p,lv)), b=values(eq);
   const blend=(v,k)=>k*Math.tanh(v/k);
-  const pow=blend(.36*(b.force-a.force)/(16+lv*5+a.force),.065);
-  const hp=blend(.36*(b.life-a.life)/(30+lv*5+a.life),.065);
+  // 以同级绿装为基准，按主属性和对应绿字的实际差额折算。装等只用于展示和入场。
+  const pow=(b.force-a.force)/(16+lv*5+a.force);
+  const hp=(b.life-a.life)/(30+lv*5+a.life);
   const armor=blend(.32*(b.armor-a.armor)/(1200+20*lv+a.armor),.022);
   const crit=blend(.00033*(b.crit-a.crit),.022);
   const score=pow+crit*.7+(role==='tank'?1.35:.65)*(hp+armor);
   return {pow,hp,armor,crit,score};
 }
-function khGuildBind(u,meetIl,refresh=false){
+function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
   const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u));
   if(!profile)return;
   const {p,lv,kit,key}=profile,member=key??p.i;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
-  // 集合石已按装等加过固定系数，先还原，避免同一件装备算两次。
-  const meeting=Number.isFinite(meetIl),race=RACE[u.race]||{};
-  // 天倾墟另有团队同步曲线，更新未经同步的基准，确保换装和重进所得数值一致。
-  const old=(refresh||u.gear?.guildBase?.member===member)&&u.gear?.guildBase;
-  const m7=u.m7g;
-  const base=old||{member,pow:meeting?lvK(u.lv)*(1+(race.pw||0)):(m7?.pow??u.pow),
-    hp:meeting?Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))):(m7?.hp??u.hpMax),crit:u.crit,armor:u.armor};
+  // 重算与入会只读取未穿装的基准。换人时 crewSet 会替换掉前一人的 gear。
+  const old=u.gear?.guildBase, race=RACE[u.race]||{};
+  const base=old && (refresh||old.member===member)?{...old,member}:{
+    member,pow:lvK(u.lv)*(1+(race.pw||0)),
+    hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
   const effect=khGuildEffect(p,lv,kit.eq,roleOf(u));
   const ratio=u.hp/Math.max(1,u.hpMax);
   u.pow=base.pow*(1+effect.pow);
   u.hpMax=Math.round(base.hp*(1+effect.hp));
-  if(m7){
-    m7.pow=u.pow;m7.hp=u.hpMax;
-    u.pow*=1+(m7.delta||0)*.039;u.hpMax=Math.round(u.hpMax*(1+(m7.delta||0)*.023));
-  }
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
   u.il=khGuildIl(kit.eq);u.gear={look:0,eq:{...kit.eq},guildBase:base};
@@ -140,7 +134,7 @@ function khGuildGrant(ch,q,r,x,gift){
   if(G?.kind==='dungeon'){
     const live=G.party.find(u=>u.kind==='bot'&&u.name===x.n&&u.cls===p.c&&u.race===p.r&&
       (u.soc===p.i||(u.soc===undefined&&ch.id&&p.khHost===ch.id)));
-    if(live)khGuildBind(live,undefined,true);
+    if(live)khGuildBind(live,true);
   }
   return true;
 }
@@ -322,7 +316,7 @@ function khInviteCommit(m,code,q){
       (x.soc===p.i||(x.soc===undefined&&p.khHost===CH.id)));
     if(u){
       u.soc=p.i;u.name=p.n;u.rep=socRep(p);
-      khGuildBind(u,G.meetTeam?u.il:undefined,true);
+      khGuildBind(u,true);
       const run=SOC.run||(SOC.run={dg:G.dgId,ids:[],loot:{}});
       if(!run.ids.includes(p.i))run.ids.push(p.i);
     }

@@ -175,8 +175,11 @@ function socLast(W, p, t) {
 }
 const socOnlineList = (W, f, t) => W.P.filter(p => p.f === f && socOnline(W, p, t));
 /* 一身装备、装等（按等级配，跟副本里补位时一个样） */
-function socEq(p, lv) { const kit=khGuildKit(p,lv); if(kit)return {...kit.eq}; return typeof WEAR !== 'undefined' ? WEAR.botEq(p.c, lv, p.n, 0) : {} }
-function socIl(p, lv) { const eq = socEq(p, lv); if(p.kit)return khGuildIl(eq); const a = Object.values(eq).filter(id => ITEM[id]).map(id => ITEM[id].il); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : lv }
+function socEq(p,lv) {
+  const kit=khGuildKit(p,lv)||khBotStarter(p,lv);
+  return {...kit.eq};
+}
+function socIl(p,lv) { return khGuildIl(socEq(p,lv)) }
 function socGuildOf(p) {      // 他在哪个公会：玩家的公会 > 别的公会 > 没有
   for (const ch of SAVE.chars) if (ch.guild && ch.fac === p.f && ch.guild.mem.some(m => m.i === p.i)) return { me: ch === CH, n: ch.guild.n, ch };
   return p.u >= 0 ? { me: false, n: SOC_GUILDS[p.f][p.u] } : khKinBanner(SAVE.soc,p);
@@ -494,7 +497,7 @@ function socialLoot(rolls, boss) {
    先看本趟已应约的人，再补公会成员；没公会或没人合适就照旧用原来的电脑队友。 */
 const SOC_ROLE = { tank: ['warrior', 'paladin'], heal: ['priest'], dps: ['mage', 'hunter', 'rogue'] };
 function socialApply(u, r) { u.name = r.name; u.race = r.race; u.soc = r.id; u.skill = r.skill; u.rep = r.rep; u.gear = { look: 0, eq: r.eq } }
-function socRecruitOne(W, p, now, mine) { const lv = socLv(W, p, now); return { id: p.i, name: p.n, fac: p.f, race: p.r, cls: p.c, lv, eq: socEq(p, lv), il: socIl(p, lv), skill: socSkill(p), rep: socRep(p), kicks: p.kick || 0, mine: !!mine, guild: mine ? CH.guild.n : p.u >= 0 ? SOC_GUILDS[p.f][p.u] : '' } }
+function socRecruitOne(W, p, now, mine) { const lv = socLv(W, p, now), eq=socEq(p,lv); return { id: p.i, name: p.n, fac: p.f, race: p.r, cls: p.c, lv, eq, il: khGuildIl(eq), skill: socSkill(p), rep: socRep(p), kicks: p.kick || 0, mine: !!mine, guild: mine ? CH.guild.n : p.u >= 0 ? SOC_GUILDS[p.f][p.u] : '' } }
 /* 给别的帮手（子：踢人招人）用：要 n 个能来的人。role：tank / heal / dps（也可以直接给职业名）；lv：要几级；ex：不要哪些人（序号）。
    在线的、同阵营的；公会成员优先，其次世界频道里答应过的，再其次等级最接近的。今天被你踢过的不来。 */
 function socialRecruit(role, lv, n, ex) {

@@ -19,43 +19,11 @@
      小怪的小样    ：gore / lanes / tether / kindle 照用（数小一点）；regrow（死了留一张蜕，没人踩就再爬出来）、bond（两只游在一起互相护着、回血）、inherit（死一个剩下的更凶）
    挂进旧流程的都是单独一行：mechTick 开头（mech7Tick）、mechDuty（mech7Duty）、botAI 挑目标（mech7Target）、mobReset（mech7Reset）、kill（mech7Down）、dealDmg（m7k：相柳的头护着身子、同源减伤），
    都先看 G.m7 / tg.m7k，别的副本碰都不碰。
-   团本里电脑队友的装备跟玩家一个档次（m7Gear：按角色面板的实际装等修正队友强度和血量），这样「要幽都狱的紫装」对整队都算数。
    内核的规矩照旧：随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2；别的副本 G.m7 是 null，这里一个随机数都不取。 */
 const m7K = e => e.kind === 'boss' ? e.dmgK : 1;      // 机制伤害跟着首领的狂暴、承咒涨；小怪的不乘地图的 dmgK（不然小样也秒人）
 const m7Big = M => !!(M.gore || M.chorus || M.sink || M.ram || M.roar);
-/* 队友参考玩家面板的十四栏平均装等。脱战换装、换人都从未经加成的数值重算。 */
-function m7Il(G) {
-  const il = G.player?.gear?.il;
-  return Number.isFinite(il) ? il : G.dg.gearIl;
-}
-function m7Gear(G) {
-  const M=G.m7, D=G.dg;
-  M.il=m7Il(G);
-  // 英雄装备高四级，队友仍按实际装等随动，只放开上限。
-  const delta=clamp(M.il-D.gearIl,-8,G.heroic?16:12);
-  khScaleRaidCrew(G,delta);
-}
-// 幽都没有天倾的场景机制。复用队友数值基准，重整、换人和换装不叠加。
-function khYouduGear(g,crew) {
-  if (!g.heroic || g.dgId!=='youdu') return;
-  const il=g.player.gear?.il;
-  khScaleRaidCrew(g,clamp((Number.isFinite(il)?il:47)-47,-8,6),crew);
-}
-function khScaleRaidCrew(G,delta,crew=G.party) {
-  for(const u of crew){
-    if(u===G.player)continue;
-    const base=u.m7g||(u.m7g={pow:u.pow,hp:u.hpMax});
-    if(base.delta===delta)continue;
-    base.delta=delta;
-    const ratio=u.hpMax>0?u.hp/u.hpMax:1;
-    u.pow=base.pow*(1+delta*.039);
-    u.hpMax=Math.round(base.hp*(1+delta*.023));
-    u.hp=u.alive?Math.max(1,Math.round(u.hpMax*ratio)):0;
-  }
-}
 function m7Init(G) {
-  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], cores: [], breath: [], balls: [], duel: null, fog: null, pillars: [], ram: null, roar: null, tilt: 0, tiltS: 0, il: m7Il(G) };
-  ev(G, { k: 'm7gear', il: M.il });      // 进门告诉玩家：队友的装备跟着你
+  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], cores: [], breath: [], balls: [], duel: null, fog: null, pillars: [], ram: null, roar: null, tilt: 0, tiltS: 0 };
   m7Scan(G);
   for (const e of M.us) { const c = e.def.m7.find(a => a.k === 'council'); if (c && e.alive) m7Sibs(G, e, c) }      // 沉渊三祝：另两个祝先站到场地里
 }
@@ -102,7 +70,6 @@ function m7Inherit(G, d, L) {
 }
 function mech7Tick(G, dt) {
   if (!G.m7) m7Init(G); const M = G.m7; if (G.state !== 'play') return;
-  m7Gear(G);
   for (const e of M.us) {
     if (!e.alive) { if (!e.m7dd) m7Died(G, e); continue }
     if (e.m7c && e.combat && !e.reset) m7Bond(G, m7Council(G, e).filter(m7Live), e.m7c.c, 1);      // 沉祝沉下去了也照样算另两个

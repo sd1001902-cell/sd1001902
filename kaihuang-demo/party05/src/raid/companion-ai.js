@@ -312,13 +312,12 @@ function crewSet(G, u, s) {
   if(G.led)delete G.led.m[u.id];
   const C = CLS[s.cls];
   if (u.meetSpec || G.raid) { u.meetSpec = null; u.tree = s.tree }
-  if (G.raid) { u.khCrewStyle = null; u.khCrewXP = null; u.m7g = null; u.rep = s.rep }
+  if (G.raid) { u.khCrewStyle = null; u.khCrewXP = null; u.rep = s.rep }
   Object.assign(u, { cls: s.cls, name: s.name, lv: s.lv, race: s.race || 'human', fac: s.fac || u.fac, gear: s.gear || null, r: C.r, spd: C.spd * (1 + (s.spdK || 0)), hp: s.hpMax, hpMax: s.hpMax, armor: s.armor, crit: s.crit, pow: s.pow, thr: C.thr,
     res: C.res ? (C.res.n === '怒气' ? 0 : C.res.max) : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (s.regenK || 0)) : 0, rageK: 1 + (s.rageK || 0), sk: s.sk.slice(), mods: s.mods || {}, flags: s.flags || {}, pot: 0,
     cds: {}, gcd: 0, cast: null, queue: null, buffs: [], shield: 0, stk: null, cp: 0, hot: 0, steady: 0, dash: null, swing: null, stun: 0, act: '', actT: 9, target: 0, ftarget: 0, chase: null, pick: 0,
     dmg: 0, heal: 0, taken: 0, mis: null, skill: s.skill, skp: null, soc: s.soc, il: s.il, alive: true, deadT: 0 });
   heroExtra(G, u, s);
-  if (G.heroic) khYouduGear(G,[u]);
   u.ai.goal = null; u.ai.dz = 0; u.ai.sk = null; u.ai.walkIn = null; u.ai.flee = null;
   return u;
 }

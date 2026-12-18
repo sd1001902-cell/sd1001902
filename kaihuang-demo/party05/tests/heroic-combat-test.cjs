@@ -20,18 +20,14 @@ function heroicCombat(){
   for(const id of ['youdu','tianqing','night']){
     const normal=run(id),hero=run(id,true);
     assert(!normal.heroic && hero.heroic && !run(id,'false').heroic);
-    if(hero.dg.m7){
-      for(const g of [normal,hero]){
-        m7Init(g);
-        g.player.gear={il:65};
-        m7Gear(g);
-        const bot=g.party.find(u=>u!==g.player);
-        assert.equal(bot.m7g.delta,g.heroic?16:12);
-        const value=bot.pow;
-        m7Gear(g);
-        assert.equal(bot.pow,value);
-      }
-    }
+    // 难度只影响敌人，不改变同一批队员的装备和强度。
+    const team=g=>g.party.map(u=>[u.cls,u.pow,u.hpMax]);
+    if(hero.dg.m7)for(const g of [normal,hero])m7Init(g);
+    assert.deepEqual(team(normal),team(hero));
+    const initial=team(hero);
+    hero.player.gear={il:65};
+    if(hero.dg.m7)mech7Tick(hero,TICK);
+    assert.deepEqual(team(hero),initial);
     const a=enemies(normal),b=enemies(hero);
     assert.equal(b.length,a.length);
     for(let i=0;i<b.length;i++){

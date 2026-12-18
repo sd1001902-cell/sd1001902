@@ -45,7 +45,6 @@ function crewMem(n) {
   }
   return M[n];
 }
-const crewIl = (lv, o) => lv + 1 + (o || 0);
 /* 口碑（大家看得到的名声）：水平加一点看不准的偏差，被你踢过、跟你打得差的往下掉 */
 function crewRep(m) {
   if (m.rep && m.id !== undefined) return m.rep;      // 癸的模拟玩家：用他那边算好的口碑
@@ -57,19 +56,22 @@ function crewRep(m) {
 function recruitPool(role, lv, n, o) {
   o = o || {}; const out = [], ex = new Set(o.ex || []), used = new Set(ex);
   if (typeof socialRecruit === 'function') {      // 癸的模拟玩家：公会成员优先，其次世界频道里答应了的
-    try { for (const r of socialRecruit(o.cls || role, lv, n) || []) { if (ex.has(r.name) || used.has(r.name)) continue; used.add(r.name); out.push({ m: { n: r.name, c: r.cls, r: r.race, x: r.skill, o: 0, id: r.id, eq: r.eq, rep: r.rep, src: r.mine ? 'guild' : 'world', guild: r.guild || '' }, lv: r.lv, il: r.il }) } } catch (e) { }
+    try { for (const r of socialRecruit(o.cls || role, lv, n) || []) { if (ex.has(r.name) || used.has(r.name)) continue; used.add(r.name); out.push({ m: { n: r.name, c: r.cls, r: r.race, x: r.skill, o: 0, id: r.id, rep: r.rep, src: r.mine ? 'guild' : 'world', guild: r.guild || '' }, lv: r.lv, il: r.il }) } } catch (e) { }
   }
   const R = o.rnd || Math.random;
   for(const p of SAVE.soc?.P||[])used.add(p.n);
-  for (let k = 0; out.length < n && k < 60; k++) { const cls = o.cls || CREW_CLS[role][Math.floor(R() * CREW_CLS[role].length)], m = crewPerson(crewName(R, used), cls); out.push({ m, lv, il: crewIl(lv, m.o) }) }
-  for (const c of out) { const M = (CH.crewMem || {})[c.m.n]; c.rep = crewRep(c.m); c.tag = M && M.k ? ['被你踢过' + (M.k > 1 ? ' ×' + M.k : ''), 'k'] : c.m.src === 'guild' ? ['公会' + (c.m.guild ? ' · ' + c.m.guild : ''), 'g'] : c.m.src === 'world' ? ['世界频道', ''] : M && M.n ? ['一起打过 ' + M.n + ' 次', ''] : ['路人', ''] }
+  for (let k = 0; out.length < n && k < 60; k++) { const cls = o.cls || CREW_CLS[role][Math.floor(R() * CREW_CLS[role].length)], m = crewPerson(crewName(R, used), cls); out.push({m,lv}) }
+  for (const c of out) { c.il=khGuildOutfit(c.m,lv).il; const M = (CH.crewMem || {})[c.m.n]; c.rep = crewRep(c.m); c.tag = M && M.k ? ['被你踢过' + (M.k > 1 ? ' ×' + M.k : ''), 'k'] : c.m.src === 'guild' ? ['公会' + (c.m.guild ? ' · ' + c.m.guild : ''), 'g'] : c.m.src === 'world' ? ['世界频道', ''] : M && M.n ? ['一起打过 ' + M.n + ' 次', ''] : ['路人', ''] }
   return out;
 }
-/* 场上用的那张表：照电脑原来的等级和数值，装等每高一点强度和血量多一成的十分之一（±4 点以内） */
-function crewSheet(m, lv) {
-  khGuildOutfit(m,lv);
-  const s = botSheet(m.c, lv, CH.fac, m.n), k = 1 + (m.o || 0) * .01;      /* 乙：按名字点天赋（24_bottal.js） */ s.name = m.n; if (m.r) s.race = m.r; s.pow *= k; s.hpMax = Math.round(s.hpMax * k); s.skill = m.x; s.il = crewIl(lv, m.o);
-  if (m.id !== undefined) { s.soc = m.id; s.rep = m.rep; if (m.eq) s.gear = { look: 0, eq: m.eq } } return s;
+/* 固定队和替补读取本人装备。旧存档的装等偏差不再额外改变强度。 */
+function crewSheet(m,lv){
+  const {eq,il}=khGuildOutfit(m,lv);
+  const s=botSheet(m.c,lv,CH.fac,m.n);
+  if(m.r)s.race=m.r;
+  s.skill=m.x;s.il=il;s.gear={look:0,eq};
+  if(m.id!==undefined){s.soc=m.id;s.rep=m.rep}
+  return s;
 }
 /* 癸以后可以给一个 socialAvail(序号)：固定队里的模拟玩家这会儿不在线就不来，换别人顶上 */
 const crewAvail = m => m.id === undefined || typeof socialAvail !== 'function' || socialAvail(m.id);
@@ -347,7 +349,7 @@ function openCrewGear(u, history=false) {
 function openCrewCard(u) {
   crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
   const h = '<div class="zc1">' + cvs('data-crew-portrait', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '<button class="btn" data-crew-gear>查看装备</button></b>' +
-    '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il || crewIl(u.lv)) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
+    '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il ?? khGuildIl(heroEq(u))) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
     '<div class="zrow">' + crewStats(u) + '</div>' + crewRaidCard(G, u) +
     '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
   if (G.raid) {

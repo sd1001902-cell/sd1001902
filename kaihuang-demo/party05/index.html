@@ -2240,8 +2240,7 @@ if (typeof anSet === 'function') {
    七号 蚩尤：五兵（矛、斧、钺三种兵器轮着用：矛刺穿坦克身后一条线、斧子劈前面大半圈、钺斩血最少的人——各有各的站法）、大雾（满场大雾，只有指南车那一圈亮的地方不掉血——跟着车走，坦克把它也带进来）；
    八号 共工（最后一战，三个阶段，前面学过的都要用上）：触柱（场里四根残柱，它低头冲一根——副坦挡在柱子前面接住；没接住柱子断了，天往西北倾一截）、
         天倾（断的柱子越多地越斜，所有人往西北滑，西北边是倒灌的洪水——往上坡走）；七成血起加上水锁（羽线）和天裂（躲倒下的柱影）；四成血起再塌一块场地（坠海）、洪荒（全团掉血越来越疼）。
-   难度：要幽都狱的紫装。团本里电脑队友的装备跟你一个档次（gearIl：按你身上看得见的六件的平均装等，比 43 高一点强一截、低一点弱一截），
-   所以一身蓝装进来，十个人都是蓝装的强度，过不去；换上幽都狱的紫装，全队跟着强一截。进门要打倒过幽都狱最后一个首领，或者平均装等到 45。
+   进门要打倒过幽都狱最后一个首领，或者平均装等到 45。
    数值照旧写的是 10 级时的数，按 lvK(40) 缩放；小怪再乘地图的 hpK / dmgK。随机数、三角函数的规矩照旧（只在 23_mech7.js 的内核里取）。 */
 // —— 一区「坠柱林」的小怪：犀渠、鲲鹏两个首领的招，先在小怪身上学一遍（键名都带 tq_） ——
 MOB.tq_bingfeng = { n: '撞林并封', art: ['dy', 'bingfeng', 1.6], hp: 5600, dmg: 210, iv: 2, spd: 120, r: 19, aggro: 150,
@@ -2324,8 +2323,8 @@ MOB.tq_gonggong = { n: '怒触 · 共工', boss: 1, raid: 1, art: ['dyb', 'gongg
     { k: 'lanes', n: '天裂', ph: [2, 3], cd: 22, first: 12, warn: 2.4, cnt: 5, w: 70, dmg: 1980, stun: .8 },                    // 二阶段起：天裂开，断柱的影子砸下来（犀渠的撼林）
     { k: 'collapse', n: '倾覆', at: [.3], warn: 5, r0: 110, pct: .7, stun: 2 },                                             // 三成血：再塌一块进洪水（鲲鹏的坠海）
     { k: 'ramp', n: '洪荒', ph: [3], iv: 5, pct: .145, grow: .016 }] };                                                     // 三阶段：每 5 秒全团掉血，一次比一次疼（2%、2.4%、2.8%……）
-/* 副本。gearIl：团本里电脑队友的装备按你的平均装等算（43 = 一身满级蓝装，跟原来的电脑一样强）；need：进门的条件（打倒过哪个首领，或者平均装等到多少） */
-DUNGEON.tianqing = { n: '天倾墟', lv: 40, min: 40, size: 10, raid: 1, map: 'tianqing', m7: 1, gearIl: 43, need: { dg: 'youdu', il: 45 }, stages: [
+/* 副本。need：进门的条件（打倒过哪个首领，或者平均装等到多少） */
+DUNGEON.tianqing = { n: '天倾墟', lv: 40, min: 40, size: 10, raid: 1, map: 'tianqing', m7: 1, need: { dg: 'youdu', il: 45 }, stages: [
   { n: '坠柱林', boss: 'tq_xiqu', mobs: [['tq_xiqu']] }, { n: '坠柱林', boss: 'tq_kunpeng', mobs: [['tq_kunpeng']] },
   { n: '逆流渊', boss: 'tq_xiangliu', mobs: [['tq_xiangliu']] }, { n: '逆流渊', boss: 'tq_chen', bn: '沉渊三祝', mobs: [['tq_chen']] },
   { n: '焚天台', boss: 'tq_zhurong', mobs: [['tq_zhurong']] }, { n: '焚天台', boss: 'tq_ge', mobs: [['tq_ge']] },
@@ -2496,7 +2495,7 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
       [3250,-1050],[3250,0],[3250,150],[3180,1080],[2490,1030],[900,1080]]
   };
   DUNGEON.night={
-    n:'永夜王庭',lv:40,min:40,size:10,raid:1,map:'night',night:1,m7:1,gearIl:43,need:{dg:'tianqing',il:50},
+    n:'永夜王庭',lv:40,min:40,size:10,raid:1,map:'night',night:1,m7:1,need:{dg:'tianqing',il:50},
     stages:arenas.map(a=>({n:areas[a.reg-1],boss:a.boss,mobs:[[a.boss]]}))
   };
   DG_LIST.push('night');
@@ -2631,7 +2630,6 @@ function refreshHero(G, ps) {
   if(G.player.flags?.khLegend!==ps.flags?.khLegend)khLegendReset(G);
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
-  if (G.m7) m7Gear(G); else if(G.heroic) khYouduGear(G);
 }
 function mkMob(G, id, lv, x, y, o) {
   const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1;
@@ -6548,7 +6546,6 @@ function raidMapInit(G, DG, opts) {
   G.region = M.regions[0]; G.stage = { n: G.region.n, room: 'big', boss: '' }; G.stageI = 0; G.stageT = 0; G.pull = true; G.calm = 9; G.boss = null;
   const [ex, ey] = M.entry; G.party.forEach((u, i) => { u.x = u.px = ex + ((i % 5) - 2) * 60; u.y = u.py = ey - 40 + Math.floor(i / 5) * 60; u.face = -PI / 2; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax });
   mech2Stage(G); mech3Stage(G); G.r3.head = -PI / 2; G.door = { x: ex, y: ey - 40 };
-  khYouduGear(G);
   if(G.dgId==='night')ntResume(G);      /* 中途换人从这儿跑进来（子的 crewDoor） */
 }
 /* 走不出地图、穿不过关着的门和墙；首领场地封住以后，里面的出不去、外面的进不来（没有 team 的点——机制算的落脚点——当成在里面） */
@@ -7064,13 +7061,12 @@ function crewSet(G, u, s) {
   if(G.led)delete G.led.m[u.id];
   const C = CLS[s.cls];
   if (u.meetSpec || G.raid) { u.meetSpec = null; u.tree = s.tree }
-  if (G.raid) { u.khCrewStyle = null; u.khCrewXP = null; u.m7g = null; u.rep = s.rep }
+  if (G.raid) { u.khCrewStyle = null; u.khCrewXP = null; u.rep = s.rep }
   Object.assign(u, { cls: s.cls, name: s.name, lv: s.lv, race: s.race || 'human', fac: s.fac || u.fac, gear: s.gear || null, r: C.r, spd: C.spd * (1 + (s.spdK || 0)), hp: s.hpMax, hpMax: s.hpMax, armor: s.armor, crit: s.crit, pow: s.pow, thr: C.thr,
     res: C.res ? (C.res.n === '怒气' ? 0 : C.res.max) : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (s.regenK || 0)) : 0, rageK: 1 + (s.rageK || 0), sk: s.sk.slice(), mods: s.mods || {}, flags: s.flags || {}, pot: 0,
     cds: {}, gcd: 0, cast: null, queue: null, buffs: [], shield: 0, stk: null, cp: 0, hot: 0, steady: 0, dash: null, swing: null, stun: 0, act: '', actT: 9, target: 0, ftarget: 0, chase: null, pick: 0,
     dmg: 0, heal: 0, taken: 0, mis: null, skill: s.skill, skp: null, soc: s.soc, il: s.il, alive: true, deadT: 0 });
   heroExtra(G, u, s);
-  if (G.heroic) khYouduGear(G,[u]);
   u.ai.goal = null; u.ai.dz = 0; u.ai.sk = null; u.ai.walkIn = null; u.ai.flee = null;
   return u;
 }
@@ -8944,7 +8940,7 @@ function dgRageEv(G, e) { const B = G.byId[e.u], u = G.byId[e.t], P = G.player; 
      按名字固定（同一个人每次都是那一系，不同的人分散开），不掷随机数，指纹只跟名字有关。
    · 点法跟 test/builds.js 一样：主修从上往下点满，剩下的点副系（主修是输出就挑另一个输出系，奇袭、炎例外；坦克、治疗挑下一系）。
      点数按自己的等级（talPoints：等级 − 1），不到 40 级的点得少。
-   · 只换天赋带来的东西（技能栏、技能改动、天赋效果、暴击、护甲、威胁、位置加成、宠物）；强度和血量照旧按等级（天倾墟「装备跟玩家走」在这之上照乘）。
+   · 只换天赋带来的东西（技能栏、技能改动、天赋效果、暴击、护甲、威胁、位置加成、宠物）；强度和血量按等级建立基准，组队时再计入本人装备。
    · 坦克的技能栏一定留着挑衅（botKeep，见下面）。
    · 竞技场、战场的电脑自己有一套（庚的 arenaBuild、丁二的战场），不走这里。
    挂进旧流程：botSheet 末尾（20_sim.js）、raidSheet 传名字、子的 crewSheet 传名字、癸的 socialParty 换了人以后（botTalUnit）。 */
@@ -11708,43 +11704,11 @@ function bgDone(ch, G, quit) {
      小怪的小样    ：gore / lanes / tether / kindle 照用（数小一点）；regrow（死了留一张蜕，没人踩就再爬出来）、bond（两只游在一起互相护着、回血）、inherit（死一个剩下的更凶）
    挂进旧流程的都是单独一行：mechTick 开头（mech7Tick）、mechDuty（mech7Duty）、botAI 挑目标（mech7Target）、mobReset（mech7Reset）、kill（mech7Down）、dealDmg（m7k：相柳的头护着身子、同源减伤），
    都先看 G.m7 / tg.m7k，别的副本碰都不碰。
-   团本里电脑队友的装备跟玩家一个档次（m7Gear：按角色面板的实际装等修正队友强度和血量），这样「要幽都狱的紫装」对整队都算数。
    内核的规矩照旧：随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2；别的副本 G.m7 是 null，这里一个随机数都不取。 */
 const m7K = e => e.kind === 'boss' ? e.dmgK : 1;      // 机制伤害跟着首领的狂暴、承咒涨；小怪的不乘地图的 dmgK（不然小样也秒人）
 const m7Big = M => !!(M.gore || M.chorus || M.sink || M.ram || M.roar);
-/* 队友参考玩家面板的十四栏平均装等。脱战换装、换人都从未经加成的数值重算。 */
-function m7Il(G) {
-  const il = G.player?.gear?.il;
-  return Number.isFinite(il) ? il : G.dg.gearIl;
-}
-function m7Gear(G) {
-  const M=G.m7, D=G.dg;
-  M.il=m7Il(G);
-  // 英雄装备高四级，队友仍按实际装等随动，只放开上限。
-  const delta=clamp(M.il-D.gearIl,-8,G.heroic?16:12);
-  khScaleRaidCrew(G,delta);
-}
-// 幽都没有天倾的场景机制。复用队友数值基准，重整、换人和换装不叠加。
-function khYouduGear(g,crew) {
-  if (!g.heroic || g.dgId!=='youdu') return;
-  const il=g.player.gear?.il;
-  khScaleRaidCrew(g,clamp((Number.isFinite(il)?il:47)-47,-8,6),crew);
-}
-function khScaleRaidCrew(G,delta,crew=G.party) {
-  for(const u of crew){
-    if(u===G.player)continue;
-    const base=u.m7g||(u.m7g={pow:u.pow,hp:u.hpMax});
-    if(base.delta===delta)continue;
-    base.delta=delta;
-    const ratio=u.hpMax>0?u.hp/u.hpMax:1;
-    u.pow=base.pow*(1+delta*.039);
-    u.hpMax=Math.round(base.hp*(1+delta*.023));
-    u.hp=u.alive?Math.max(1,Math.round(u.hpMax*ratio)):0;
-  }
-}
 function m7Init(G) {
-  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], cores: [], breath: [], balls: [], duel: null, fog: null, pillars: [], ram: null, roar: null, tilt: 0, tiltS: 0, il: m7Il(G) };
-  ev(G, { k: 'm7gear', il: M.il });      // 进门告诉玩家：队友的装备跟着你
+  const M = G.m7 = { us: [], gore: null, chorus: null, sink: null, sea: [], teth: [], stumps: [], cores: [], breath: [], balls: [], duel: null, fog: null, pillars: [], ram: null, roar: null, tilt: 0, tiltS: 0 };
   m7Scan(G);
   for (const e of M.us) { const c = e.def.m7.find(a => a.k === 'council'); if (c && e.alive) m7Sibs(G, e, c) }      // 沉渊三祝：另两个祝先站到场地里
 }
@@ -11791,7 +11755,6 @@ function m7Inherit(G, d, L) {
 }
 function mech7Tick(G, dt) {
   if (!G.m7) m7Init(G); const M = G.m7; if (G.state !== 'play') return;
-  m7Gear(G);
   for (const e of M.us) {
     if (!e.alive) { if (!e.m7dd) m7Died(G, e); continue }
     if (e.m7c && e.combat && !e.reset) m7Bond(G, m7Council(G, e).filter(m7Live), e.m7c.c, 1);      // 沉祝沉下去了也照样算另两个
@@ -14488,8 +14451,11 @@ function socLast(W, p, t) {
 }
 const socOnlineList = (W, f, t) => W.P.filter(p => p.f === f && socOnline(W, p, t));
 /* 一身装备、装等（按等级配，跟副本里补位时一个样） */
-function socEq(p, lv) { const kit=khGuildKit(p,lv); if(kit)return {...kit.eq}; return typeof WEAR !== 'undefined' ? WEAR.botEq(p.c, lv, p.n, 0) : {} }
-function socIl(p, lv) { const eq = socEq(p, lv); if(p.kit)return khGuildIl(eq); const a = Object.values(eq).filter(id => ITEM[id]).map(id => ITEM[id].il); return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : lv }
+function socEq(p,lv) {
+  const kit=khGuildKit(p,lv)||khBotStarter(p,lv);
+  return {...kit.eq};
+}
+function socIl(p,lv) { return khGuildIl(socEq(p,lv)) }
 function socGuildOf(p) {      // 他在哪个公会：玩家的公会 > 别的公会 > 没有
   for (const ch of SAVE.chars) if (ch.guild && ch.fac === p.f && ch.guild.mem.some(m => m.i === p.i)) return { me: ch === CH, n: ch.guild.n, ch };
   return p.u >= 0 ? { me: false, n: SOC_GUILDS[p.f][p.u] } : khKinBanner(SAVE.soc,p);
@@ -14807,7 +14773,7 @@ function socialLoot(rolls, boss) {
    先看本趟已应约的人，再补公会成员；没公会或没人合适就照旧用原来的电脑队友。 */
 const SOC_ROLE = { tank: ['warrior', 'paladin'], heal: ['priest'], dps: ['mage', 'hunter', 'rogue'] };
 function socialApply(u, r) { u.name = r.name; u.race = r.race; u.soc = r.id; u.skill = r.skill; u.rep = r.rep; u.gear = { look: 0, eq: r.eq } }
-function socRecruitOne(W, p, now, mine) { const lv = socLv(W, p, now); return { id: p.i, name: p.n, fac: p.f, race: p.r, cls: p.c, lv, eq: socEq(p, lv), il: socIl(p, lv), skill: socSkill(p), rep: socRep(p), kicks: p.kick || 0, mine: !!mine, guild: mine ? CH.guild.n : p.u >= 0 ? SOC_GUILDS[p.f][p.u] : '' } }
+function socRecruitOne(W, p, now, mine) { const lv = socLv(W, p, now), eq=socEq(p,lv); return { id: p.i, name: p.n, fac: p.f, race: p.r, cls: p.c, lv, eq, il: khGuildIl(eq), skill: socSkill(p), rep: socRep(p), kicks: p.kick || 0, mine: !!mine, guild: mine ? CH.guild.n : p.u >= 0 ? SOC_GUILDS[p.f][p.u] : '' } }
 /* 给别的帮手（子：踢人招人）用：要 n 个能来的人。role：tank / heal / dps（也可以直接给职业名）；lv：要几级；ex：不要哪些人（序号）。
    在线的、同阵营的；公会成员优先，其次世界频道里答应过的，再其次等级最接近的。今天被你踢过的不来。 */
 function socialRecruit(role, lv, n, ex) {
@@ -40943,7 +40909,6 @@ function mech7Events(G, e) {
     case 'm7down': banner('沉祝沉进水里了——打倒另两个祝它才真的倒下', '#a8d8f0', 3); sfx('ice', .8); break;
     case 'm7inherit': { const h = G.byId[e.to]; banner('承咒——' + (U ? U.name.split(' · ').pop() : '') + '倒了，' + (h ? h.name.split(' · ').pop() : '') + '接过了「' + e.n + '」，剩下的更凶了', '#c8b0ff', 3.2); sfx('roar', .8); if (h) burst(h.x, h.y, 50, 30, 'rgba(190,160,255,.9)', 160, 6, .6, 120) } break;
     case 'm7inheritS': toast('祝从倒了一个，剩下的更凶了', 'inh'); break;
-    case 'm7gear': feed(G.dg.n+'队友按你的 14 栏平均装等调整 · ' + e.il + (e.il < G.dg.gearIl + 2 ? (G.dgId==='night'?'（建议先去天倾墟提升装备）':'（建议先去幽都狱提升装备）') : ''), e.il < G.dg.gearIl + 2 ? '#ff9a80' : '#c8ffd0'); break;
     case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核——地上冒出 ' + e.n + ' 个熔核：坦克把祝融的脸转过去，让它的火烧掉！', '#ffb080', 3); sfx('fire', 1); break;
     case 'm7breath': an('喷吐', { W: .9 }); sfx('fire', .6); break;
     case 'm7coreOk': burst(e.x, e.y, 20, 26, 'fire', 160, 6, .6, 100); ring(e.x, e.y, 10, 90, .4, '255,170,80', 6); sfx('smash', .5); toast('烧掉一个熔核', 'coreOk'); break;
@@ -44561,7 +44526,6 @@ function crewMem(n) {
   }
   return M[n];
 }
-const crewIl = (lv, o) => lv + 1 + (o || 0);
 /* 口碑（大家看得到的名声）：水平加一点看不准的偏差，被你踢过、跟你打得差的往下掉 */
 function crewRep(m) {
   if (m.rep && m.id !== undefined) return m.rep;      // 癸的模拟玩家：用他那边算好的口碑
@@ -44573,19 +44537,22 @@ function crewRep(m) {
 function recruitPool(role, lv, n, o) {
   o = o || {}; const out = [], ex = new Set(o.ex || []), used = new Set(ex);
   if (typeof socialRecruit === 'function') {      // 癸的模拟玩家：公会成员优先，其次世界频道里答应了的
-    try { for (const r of socialRecruit(o.cls || role, lv, n) || []) { if (ex.has(r.name) || used.has(r.name)) continue; used.add(r.name); out.push({ m: { n: r.name, c: r.cls, r: r.race, x: r.skill, o: 0, id: r.id, eq: r.eq, rep: r.rep, src: r.mine ? 'guild' : 'world', guild: r.guild || '' }, lv: r.lv, il: r.il }) } } catch (e) { }
+    try { for (const r of socialRecruit(o.cls || role, lv, n) || []) { if (ex.has(r.name) || used.has(r.name)) continue; used.add(r.name); out.push({ m: { n: r.name, c: r.cls, r: r.race, x: r.skill, o: 0, id: r.id, rep: r.rep, src: r.mine ? 'guild' : 'world', guild: r.guild || '' }, lv: r.lv, il: r.il }) } } catch (e) { }
   }
   const R = o.rnd || Math.random;
   for(const p of SAVE.soc?.P||[])used.add(p.n);
-  for (let k = 0; out.length < n && k < 60; k++) { const cls = o.cls || CREW_CLS[role][Math.floor(R() * CREW_CLS[role].length)], m = crewPerson(crewName(R, used), cls); out.push({ m, lv, il: crewIl(lv, m.o) }) }
-  for (const c of out) { const M = (CH.crewMem || {})[c.m.n]; c.rep = crewRep(c.m); c.tag = M && M.k ? ['被你踢过' + (M.k > 1 ? ' ×' + M.k : ''), 'k'] : c.m.src === 'guild' ? ['公会' + (c.m.guild ? ' · ' + c.m.guild : ''), 'g'] : c.m.src === 'world' ? ['世界频道', ''] : M && M.n ? ['一起打过 ' + M.n + ' 次', ''] : ['路人', ''] }
+  for (let k = 0; out.length < n && k < 60; k++) { const cls = o.cls || CREW_CLS[role][Math.floor(R() * CREW_CLS[role].length)], m = crewPerson(crewName(R, used), cls); out.push({m,lv}) }
+  for (const c of out) { c.il=khGuildOutfit(c.m,lv).il; const M = (CH.crewMem || {})[c.m.n]; c.rep = crewRep(c.m); c.tag = M && M.k ? ['被你踢过' + (M.k > 1 ? ' ×' + M.k : ''), 'k'] : c.m.src === 'guild' ? ['公会' + (c.m.guild ? ' · ' + c.m.guild : ''), 'g'] : c.m.src === 'world' ? ['世界频道', ''] : M && M.n ? ['一起打过 ' + M.n + ' 次', ''] : ['路人', ''] }
   return out;
 }
-/* 场上用的那张表：照电脑原来的等级和数值，装等每高一点强度和血量多一成的十分之一（±4 点以内） */
-function crewSheet(m, lv) {
-  khGuildOutfit(m,lv);
-  const s = botSheet(m.c, lv, CH.fac, m.n), k = 1 + (m.o || 0) * .01;      /* 乙：按名字点天赋（24_bottal.js） */ s.name = m.n; if (m.r) s.race = m.r; s.pow *= k; s.hpMax = Math.round(s.hpMax * k); s.skill = m.x; s.il = crewIl(lv, m.o);
-  if (m.id !== undefined) { s.soc = m.id; s.rep = m.rep; if (m.eq) s.gear = { look: 0, eq: m.eq } } return s;
+/* 固定队和替补读取本人装备。旧存档的装等偏差不再额外改变强度。 */
+function crewSheet(m,lv){
+  const {eq,il}=khGuildOutfit(m,lv);
+  const s=botSheet(m.c,lv,CH.fac,m.n);
+  if(m.r)s.race=m.r;
+  s.skill=m.x;s.il=il;s.gear={look:0,eq};
+  if(m.id!==undefined){s.soc=m.id;s.rep=m.rep}
+  return s;
 }
 /* 癸以后可以给一个 socialAvail(序号)：固定队里的模拟玩家这会儿不在线就不来，换别人顶上 */
 const crewAvail = m => m.id === undefined || typeof socialAvail !== 'function' || socialAvail(m.id);
@@ -44863,7 +44830,7 @@ function openCrewGear(u, history=false) {
 function openCrewCard(u) {
   crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
   const h = '<div class="zc1">' + cvs('data-crew-portrait', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '<button class="btn" data-crew-gear>查看装备</button></b>' +
-    '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il || crewIl(u.lv)) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
+    '<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il ?? khGuildIl(heroEq(u))) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
     '<div class="zrow">' + crewStats(u) + '</div>' + crewRaidCard(G, u) +
     '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
   if (G.raid) {
@@ -46736,26 +46703,9 @@ const MEET = (() => {
   function enough(S,B) {
     return B.length===S.length&&S.every((s,i)=>B[i]&&!!B[i].self===s.self&&role(B[i])===s.r&&B.findIndex(p=>same(p,B[i]))===i);
   }
-  function rating(eq) {
-    let sum=0;for(const k of gearSlots){const item=ITEM[eq[k]];if(item)sum+=item.il}
-    return Math.round(sum/gearSlots.length);
-  }
-  /* 补位用的旧外观只排到了 20 级。高等级绿装按同档补齐，合适的掉落装保留。
-     取可见八件的真实装等，强度沿用旧固定队正负四档的范围。 */
-  function outfit(m,L) {
-    if(khGuildOutfit(m,L))return m;
-    if(m.self||m.forLv===L)return m;
-    const eq=Object.assign({},WEAR.botEq(m.c,L,m.n,0)), h=skHash(m.n+'|'+m.c);
-    for(let j=0;j<gearSlots.length;j++){
-      const s=gearSlots[j], t=clamp(tierOf(L)+Math.round((m.o||0)/2)-(((h>>>(j*3))&3)===0?1:0),0,TIER_MAX);
-      const it=ITEM[eq[s]], id=greenFor(m.c,s,t);
-      if((!it||it.q<2||it.il<L-4)&&ITEM[id])eq[s]=id;
-    }
-    m.eq=eq;m.il=rating(eq);m.forLv=L;return m;
-  }
   function sheet(m,L) {
-    outfit(m,L);
-    const c=m.c, C=CLS[c], R=RACE[m.r]||{}, k=1+clamp(m.il-(L+1),-4,4)*.01;
+    const {eq,il}=khGuildOutfit(m,L);
+    const c=m.c, C=CLS[c], R=RACE[m.r]||{};
     // 沿用队友主副系加点。先用玩家的七格栏与天赋规则，避免旧补位队把输出和治疗的技能挤成嘲讽。
     const ch={cls:c,lv:L,tal:{},bar:C.sk.slice(),eq:{},race:m.r,fac:CH.fac,name:m.n,pot:0};
     while(ch.bar.length<SK_SLOTS)ch.bar.push('');
@@ -46775,10 +46725,10 @@ const MEET = (() => {
       if(j>=0)ch.bar[j]=id;
     }
     const T=charStats(ch);
-    return {name:m.n,cls:c,race:m.r,fac:CH.fac,lv:L,tree:m.sp,role:role(m),skill:m.x,il:m.il,soc:m.id,
-      hpMax:Math.round(C.hp*lvK(L)*k*(1+(R.sta||0))),pow:lvK(L)*k*(1+(R.pw||0)),
+    return {name:m.n,cls:c,race:m.r,fac:CH.fac,lv:L,tree:m.sp,role:role(m),skill:m.x,il,soc:m.id,
+      hpMax:Math.round(C.hp*lvK(L)*(1+(R.sta||0))),pow:lvK(L)*(1+(R.pw||0)),
       armor:Math.min(.6,BOT_ARM[c]+T.armor-base.armor+(R.arm||0)/100),crit:.15+T.crit-base.crit+(R.crit||0)/100,
-      gear:{eq:m.eq,look:0},mods:T.mods,flags:T.flags,sk:T.sk,pet:T.pet,dmgP:T.dmgP,healP:T.healP,
+      gear:{eq,look:0},mods:T.mods,flags:T.flags,sk:T.sk,pet:T.pet,dmgP:T.dmgP,healP:T.healP,
       dmgK:T.dmgK,thrK:T.thrK,spdK:T.spdK,regenK:T.regenK,rageK:T.rageK};
   }
   function storeTeam(size,ix,B,id){
@@ -46796,7 +46746,7 @@ const MEET = (() => {
     }
   }
   function setMember(g,u,m,s) {
-    crewSet(g,u,s); khGuildBind(u,m.il);
+    crewSet(g,u,s); khGuildBind(u);
     u.tree=m.sp;u.meetSpec=specName(m);u.rep=crewRep(m);
   }
   function apply(g) {
@@ -46817,7 +46767,6 @@ const MEET = (() => {
       SOC.run=social.length?{dg:g.dgId,ids:social,loot:{}}:null;
       if(social.length&&SOC.lfg&&(!SOC.lfg.dg||SOC.lfg.dg===g.dgId))SOC.lfg=null;
     }
-    if(g.m7&&typeof m7Gear==='function')m7Gear(g);
     g.meetTeam={key};
     if(typeof crewRaidBind==='function')crewRaidBind(g);
     return true;
@@ -46833,7 +46782,6 @@ const MEET = (() => {
     const walkIn=u.ai.walkIn;
     setMember(g,u,fresh,sheet(fresh,g.dg.lv));u.ai.walkIn=walkIn;
     if(g.raid&&typeof crewRaidAttach==='function')crewRaidAttach(g,u);
-    if(g.m7&&typeof m7Gear==='function')m7Gear(g);
     if(typeof SOC!=='undefined'&&fresh.id!==undefined){
       const run=SOC.run||(SOC.run={dg:g.dgId,ids:[],loot:{}});if(!run.ids.includes(fresh.id))run.ids.push(fresh.id);
     }
@@ -47016,7 +46964,7 @@ const MEET = (() => {
     '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+(title?' title="'+esc(title)+'"':'')+'>'+html+'</button>';
   const fcol = (r,s) => '<span style="color:'+clr[r]+'">'+s+'</span>';
   const face = (q,m,large=false) => {
-    outfit(m,q.D.lv);
+    if(!m.self)Object.assign(m,khGuildOutfit(m,q.D.lv));
     const k=q.paint.push(m)-1;
     return cvs('data-ms-face="'+k+'"',large?99:36,large?107:36,large?'ms-hero':'ms-face');
   };
@@ -47860,14 +47808,13 @@ function khCrewGrowth(p,kit,lv){
   }
   return {...kit,lv,eq};
 }
-function khBotProfile(ch,id,n,c,r,level,source,storedOnly=false){
+function khBotProfile(ch,id,n,c,r,level,source){
   if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
   const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
   if(id!==undefined&&(!owner||owner.f!==ch.fac||owner.r!==r))return null;
   const p=owner||{n,c,r,f:ch.fac},key=owner?undefined:khCrewKey(n,c,r);
   let lv=owner?socLv(SAVE.soc,p,socNow()):level;
   const saved=owner?khGuildKit(p,lv):ch.khCrewGear?.[key];
-  if(!saved&&storedOnly)return null;
   if(!owner||!socInMyGuilds(p.i)){
     if(owner&&ch.id&&p.khHost===ch.id)lv=Math.max(lv,level);
     lv=Math.max(lv,saved?.lv||0);
@@ -47887,7 +47834,7 @@ function khNextKit(p,kit,eq,record){
   }
   return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,16)};
 }
-// 与实际战斗采用同一套有上限的伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
+// 与实际战斗采用同一套伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
 function khBotImprovement(profile,it,role){
   if(!profile||!it)return null;
   const {p,kit,lv}=profile,who={cls:p.c,eq:kit.eq,lv,role};
@@ -47959,10 +47906,9 @@ function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
 function khGuildOutfit(m,L){
-  if(!m||m.self)return false;
-  const kit=khBotProfile(CH,m.id,m.n,m.c,m.r,L,undefined,true)?.kit;
-  if(!kit)return false;
-  m.eq={...kit.eq};m.il=khGuildIl(m.eq);m.forLv=L;return true;
+  // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
+  const kit=khBotProfile(CH,m.id,m.n,m.c,m.r,L)?.kit || khBotStarter(m,L);
+  return {eq:{...kit.eq},il:khGuildIl(kit.eq)};
 }
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
    折算装备本身的主属性、绿字与护甲差；不把玩家橙装技能或整套倍率复制给九名队友。 */
@@ -47980,34 +47926,29 @@ function khGuildEffect(p,lv,eq,role){
   }
   const a=values(khGuildStarter(p,lv)), b=values(eq);
   const blend=(v,k)=>k*Math.tanh(v/k);
-  const pow=blend(.36*(b.force-a.force)/(16+lv*5+a.force),.065);
-  const hp=blend(.36*(b.life-a.life)/(30+lv*5+a.life),.065);
+  // 以同级绿装为基准，按主属性和对应绿字的实际差额折算。装等只用于展示和入场。
+  const pow=(b.force-a.force)/(16+lv*5+a.force);
+  const hp=(b.life-a.life)/(30+lv*5+a.life);
   const armor=blend(.32*(b.armor-a.armor)/(1200+20*lv+a.armor),.022);
   const crit=blend(.00033*(b.crit-a.crit),.022);
   const score=pow+crit*.7+(role==='tank'?1.35:.65)*(hp+armor);
   return {pow,hp,armor,crit,score};
 }
-function khGuildBind(u,meetIl,refresh=false){
+function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
   const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u));
   if(!profile)return;
   const {p,lv,kit,key}=profile,member=key??p.i;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
-  // 集合石已按装等加过固定系数，先还原，避免同一件装备算两次。
-  const meeting=Number.isFinite(meetIl),race=RACE[u.race]||{};
-  // 天倾墟另有团队同步曲线，更新未经同步的基准，确保换装和重进所得数值一致。
-  const old=(refresh||u.gear?.guildBase?.member===member)&&u.gear?.guildBase;
-  const m7=u.m7g;
-  const base=old||{member,pow:meeting?lvK(u.lv)*(1+(race.pw||0)):(m7?.pow??u.pow),
-    hp:meeting?Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))):(m7?.hp??u.hpMax),crit:u.crit,armor:u.armor};
+  // 重算与入会只读取未穿装的基准。换人时 crewSet 会替换掉前一人的 gear。
+  const old=u.gear?.guildBase, race=RACE[u.race]||{};
+  const base=old && (refresh||old.member===member)?{...old,member}:{
+    member,pow:lvK(u.lv)*(1+(race.pw||0)),
+    hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
   const effect=khGuildEffect(p,lv,kit.eq,roleOf(u));
   const ratio=u.hp/Math.max(1,u.hpMax);
   u.pow=base.pow*(1+effect.pow);
   u.hpMax=Math.round(base.hp*(1+effect.hp));
-  if(m7){
-    m7.pow=u.pow;m7.hp=u.hpMax;
-    u.pow*=1+(m7.delta||0)*.039;u.hpMax=Math.round(u.hpMax*(1+(m7.delta||0)*.023));
-  }
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
   u.crit=clamp(base.crit+effect.crit,0,1);u.armor=clamp(base.armor+effect.armor,0,.6);
   u.il=khGuildIl(kit.eq);u.gear={look:0,eq:{...kit.eq},guildBase:base};
@@ -48067,7 +48008,7 @@ function khGuildGrant(ch,q,r,x,gift){
   if(G?.kind==='dungeon'){
     const live=G.party.find(u=>u.kind==='bot'&&u.name===x.n&&u.cls===p.c&&u.race===p.r&&
       (u.soc===p.i||(u.soc===undefined&&ch.id&&p.khHost===ch.id)));
-    if(live)khGuildBind(live,undefined,true);
+    if(live)khGuildBind(live,true);
   }
   return true;
 }
@@ -48249,7 +48190,7 @@ function khInviteCommit(m,code,q){
       (x.soc===p.i||(x.soc===undefined&&p.khHost===CH.id)));
     if(u){
       u.soc=p.i;u.name=p.n;u.rep=socRep(p);
-      khGuildBind(u,G.meetTeam?u.il:undefined,true);
+      khGuildBind(u,true);
       const run=SOC.run||(SOC.run={dg:G.dgId,ids:[],loot:{}});
       if(!run.ids.includes(p.i))run.ids.push(p.i);
     }
@@ -50888,19 +50829,18 @@ const KH_AUTO_TASK={
   nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };
 // 秒伤按同等级无走位基准估算，乘各角色的实际天赋倍率、种族和装备。治疗量只记有效治疗。
-function khAutoUnit(W,row,D,lead){
+function khAutoUnit(W,row,lead){
   const {p,lv,role}=row, c=p.c, tree=row.tree??khChatSpec(p,role);
   const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
   const eq=p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
-  const delta=D.m7?clamp(khGuildIl(eq)-D.gearIl,-8,12):0;
-  const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp)*(1+.023*delta);
+  const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
   const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
   const crit=.15+gear.crit+T.crit+(race.crit||0)/100;
   const skill=p.skill??socSkill0(W.seed,p.i,p.p);
   const command=(lead.command??50)/100,tactics=(lead.tactics??50)/100;
   const rank=clamp(.69*skill+.16*command+.15*tactics+.05*(lead.teamwork||0),0,1);
   const avoid=clamp(.43+.56*rank+.026*clamp(row.practice||0,0,8),.43,.985);
-  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*(1+.039*delta)*(.78+.31*rank)*(1+.5*crit);
+  const power=lvK(lv)*(1+(race.pw||0))*(1+gear.pow)*(.78+.31*rank)*(1+.5*crit);
   const dmg=role==='tank'?274:role==='heal'?79:({
     warrior:[0,663,672],paladin:[0,0,616],priest:[0,0,714],
     rogue:[812,810,797],hunter:[795,789,810],mage:[806,824,799]
@@ -50913,7 +50853,7 @@ function khAutoUnit(W,row,D,lead){
 }
 function khAutoFight(W,team,dg,boss,lead,R){
   const D=DUNGEON[dg],M=MOB[boss],k=lvK(D.lv),raid=!!D.raid,nt=NT_CLOCK[boss];
-  const units=team.map(x=>khAutoUnit(W,x,D,lead)),alive=u=>u.hp>0;
+  const units=team.map(x=>khAutoUnit(W,x,lead)),alive=u=>u.hp>0;
   const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='heal');
   const dps=units.filter(u=>u.role==='dps'),kicks=units.filter(u=>u.interrupt);
   // 双禽、三祝分别计血，双生石像鬼共用一条血。

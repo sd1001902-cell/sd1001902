@@ -24,14 +24,13 @@ function khCrewGrowth(p,kit,lv){
   }
   return {...kit,lv,eq};
 }
-function khBotProfile(ch,id,n,c,r,level,source,storedOnly=false){
+function khBotProfile(ch,id,n,c,r,level,source){
   if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
   const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
   if(id!==undefined&&(!owner||owner.f!==ch.fac||owner.r!==r))return null;
   const p=owner||{n,c,r,f:ch.fac},key=owner?undefined:khCrewKey(n,c,r);
   let lv=owner?socLv(SAVE.soc,p,socNow()):level;
   const saved=owner?khGuildKit(p,lv):ch.khCrewGear?.[key];
-  if(!saved&&storedOnly)return null;
   if(!owner||!socInMyGuilds(p.i)){
     if(owner&&ch.id&&p.khHost===ch.id)lv=Math.max(lv,level);
     lv=Math.max(lv,saved?.lv||0);
@@ -51,7 +50,7 @@ function khNextKit(p,kit,eq,record){
   }
   return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,16)};
 }
-// 与实际战斗采用同一套有上限的伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
+// 与实际战斗采用同一套伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
 function khBotImprovement(profile,it,role){
   if(!profile||!it)return null;
   const {p,kit,lv}=profile,who={cls:p.c,eq:kit.eq,lv,role};
