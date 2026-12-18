@@ -8,7 +8,12 @@ function check(){
   const high=charStats(ch),low=charStats(alt);
   assert(high.il>low.il&&high.pow>low.pow);
   const q={drafts:{},preferred:{},faces:new Map(),heroic:true};
-  MEET.roster(q,'youdu',0);MEET.fill(q);
+  MEET.roster(q,'youdu',0);
+  // 招募可能直接补到 T2 猎人，换装对照固定选择一位入门猎人。
+  const starter=q.pool.find(m=>m.c==='hunter'&&m.il<42);
+  assert(starter);
+  q.B[q.S.findIndex((s,i)=>s.r==='dps'&&!q.B[i])]=starter;
+  MEET.fill(q);
   CH.meetStone={'10_0':q.B,pick10:0};
   const bots=g=>g.party.filter(u=>u.kind==='bot');
   const stat=u=>[u.name,u.il,u.pow,u.hpMax,u.crit,u.armor,{...heroEq(u)}];

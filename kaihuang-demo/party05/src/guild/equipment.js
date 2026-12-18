@@ -33,8 +33,9 @@ function khGuildIl(eq){
 }
 function khGuildOutfit(m,L){
   // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
-  const kit=khBotProfile(CH,m.id,m.n,m.c,m.r,L)?.kit || khBotStarter(m,L);
-  return {eq:{...kit.eq},il:khGuildIl(kit.eq)};
+  const eq=khNewRaidRecruit(m,L)?khRaidRecruitEq(m):
+    (khBotProfile(CH,m.id,m.n,m.c,m.r,L)?.kit || khBotStarter(m,L)).eq;
+  return {eq:{...eq},il:khGuildIl(eq)};
 }
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
    折算装备本身的主属性、绿字与护甲差；不把玩家橙装技能或整套倍率复制给九名队友。 */

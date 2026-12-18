@@ -1,5 +1,5 @@
 // 世界伙伴用社交编号，未登记的固定队员只在当前角色下按原名、职业和种族识别。
-// 临时初装不写档。只有实际获得装备才为非会员建立记录，避免把候选名单存入存档。
+// 浏览候选不写档。旅人实际带着团本装进场或赢得装备后，才建立装备记录。
 function khCrewKey(n,c,r){return c+'|'+r+'|'+n}
 function khBotStarter(p,lv,source){
   const eq=khGuildStarter(p,lv), who={cls:p.c,lv,eq};
@@ -9,6 +9,32 @@ function khBotStarter(p,lv,source){
     if(it&&khCanSlot(who,it,slot)&&itemScore(it,who)>itemScore(ITEM[eq[slot]],who))eq[slot]=it.id;
   }
   return {eq,log:[]};
+}
+// 团本新旅人的初装按身份固定，和玩家装等、目标副本、所选专精无关。
+// 有世界身份或已换过装的人始终读原档，不能用初装覆盖后来的掉落。
+function khNewRaidRecruit(m,lv){
+  if(lv!==LV_CAP||!CH||CH.lv<LV_CAP||m.src!=='gen'||m.id!==undefined||![1,2].includes(m.raidTier))return;
+  const key=khCrewKey(m.n,m.c,m.r);
+  if(!CH.khCrewGear?.[key]&&!khCrewHost(CH,m.n,m.c,m.r))return key;
+}
+function khRaidRecruitEq(m){
+  const rng=mkRng(skHash('raid-kit|'+khCrewKey(m.n,m.c,m.r)));
+  const armor={cloth:0,leather:1,plate:2}[CLS[m.c].at];
+  const extra=[null,
+    {wrist:'k6_t_yong_wrist_'+armor,neck:'k6_t_taotie_neck_0',back:'k6_t_yong_back_0',ring2:'r4_ring',trinket2:'r4_trk'},
+    {wrist:'k6_tq_chiyou_wrist_'+armor,neck:'k6_tq_gonggong_neck_0',back:'k6_tq_chiyou_back_0',ring2:'q8_ring',trinket2:'q8_trk'}];
+  // 中档从部分 T1 过渡到少量 T2，高档带 10–14 件 T2。只用普通掉落。
+  const high=m.raidTier===2;
+  const t2=high?10+Math.floor(rng()*5):Math.floor(rng()*7);
+  const count=high?SLOTS.length:10+Math.floor(rng()*5);
+  const slots=SLOTS.slice(),eq=khBotStarter(m,LV_CAP).eq,who={cls:m.c,lv:LV_CAP,eq};
+  for(let i=0;i<count;i++){
+    const slot=slots.splice(Math.floor(rng()*slots.length),1)[0];
+    const tier=i<t2?2:1;
+    const id=extra[tier][slot]||'set'+tier+'_'+m.c+'_'+slot;
+    if(khCanSlot(who,ITEM[id],slot))eq[slot]=id;
+  }
+  return eq;
 }
 // 故交系统会在首次参战时登记旅人，但本场的 u.soc 仍为空。只认本角色确实登记过的人。
 function khCrewHost(ch,n,c,r){

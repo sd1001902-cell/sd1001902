@@ -203,6 +203,8 @@ node tests/heroic-gear-sim.cjs index.html --night --full --gear=H3 --class=mage 
 
 ## 五人本与配装平衡
 
+满级角色在集合石选十人团本，金色装等表示 50 及以上。每批每个职业有一位 50+ 新旅人和一至两位过渡装旅人。点「换一批」更新人选。用 [meeting-gear-test.cjs](tests/meeting-gear-test.cjs) 检查筛选、重登、进场、换装和入会。
+
 五人本和三个团本中，玩家换装只影响自己。队友按本人 14 栏装备计算装等。战斗、掉落判断和公会离线出团使用同一套装备收益。玩家回低级本保留装备属性。用 [independent-gear-test.cjs](tests/independent-gear-test.cjs) 检查换装、替补、重整和固定技能伤害。
 
 用 `node tests/raid-mastery-sim.cjs index.html 12 t_taotie 12 T2 4500 T1` 指定测试队友装备。最后一项可选 T0、T1、T2、T3、H3，省略时使用招募原装。前面的 T2 只给玩家穿。

@@ -22,7 +22,7 @@ const MEET = (() => {
   const same = (a,b) => !!a && !!b && (a.n===b.n || (a.id!==undefined && a.id===b.id));
   const career = m => CH.crewMem&&Object.prototype.hasOwnProperty.call(CH.crewMem,m.n)?CH.crewMem[m.n]:{};
   const readPlans = () => CH.meetStone || {};
-  const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild});
+  const manual = m => ({n:m.n,c:m.c,r:m.r,sp:m.sp,x:m.x,o:m.o,src:m.src,id:m.id,rep:m.rep,guild:m.guild,raidTier:m.raidTier});
   function clean(m) {
     if(!m || m.self || !CLS_LIST.includes(m.c) || typeof m.n!=='string' || !m.n || m.n===CH.name || !FAC[CH.fac].races.includes(m.r))return null;
     const t=manual(m);
@@ -30,6 +30,7 @@ const MEET = (() => {
     t.sp=Number.isInteger(t.sp)&&TREE[t.c][t.sp]?t.sp:defaultSpec(t.c,t.n);
     t.o=Number.isFinite(t.o)?clamp(Math.round(t.o),-4,4):0;
     if(!Number.isInteger(t.id))delete t.id;
+    if(t.src!=='gen'||t.id!==undefined||![1,2].includes(t.raidTier))delete t.raidTier;
     if(t.rep && !Object.prototype.hasOwnProperty.call(CREW_REP_COL,t.rep))delete t.rep;
     return t;
   }
@@ -92,6 +93,8 @@ const MEET = (() => {
     }
   }
   function setMember(g,u,m,s) {
+    const key=khNewRaidRecruit(m,s.lv);
+    if(key)(CH.khCrewGear||={})[key]={lv:s.lv,eq:{...s.gear.eq},log:[],seen:[]};
     crewSet(g,u,s); khGuildBind(u);
     u.tree=m.sp;u.meetSpec=specName(m);u.rep=crewRep(m);
   }
@@ -133,6 +136,16 @@ const MEET = (() => {
     }
     formation(g);
   }
+  // 没有招进过队的旅人也可能隔几批再次出现。同名同职业固定档次，无需逐人写档。
+  function raidName(n,c,tier,used){
+    const rng=mkRng(skHash('recruit|'+c+'|'+n));
+    for(let i=0;i<96;i++){
+      const roll=skHash('tier|'+c+'|'+n)%6;
+      if((roll===0?2:roll<=2?1:0)===tier)break;
+      n=crewName(rng,used);
+    }
+    return n;
+  }
   /* 招募只查现有模拟世界，手动选择的固定队视为长期约好的伙伴。普通路人由现有的招人规则补齐。 */
   function pool(q,refresh) {
     const O=[], names=new Set([CH.name]),ids=new Set();
@@ -144,12 +157,20 @@ const MEET = (() => {
     for(const m of q.B)push(m);
     for(const n of [5,10])for(const p of [0,1]){
       const old=q.drafts[planKey(n,p)]||readPlans()[planKey(n,p)];
-      if(Array.isArray(old))for(const m of old)push(m);
+      if(Array.isArray(old))for(const m of old){
+        // 尚未进场的满级旅人不在练级本提前登记成低级角色。
+        if(n===10&&q.D.lv<LV_CAP&&m?.raidTier&&khNewRaidRecruit(m,LV_CAP))continue;
+        push(m);
+      }
     }
     for(const m of CH.crew||[])push(m);
     const taken=new Set((SAVE.soc?.P||[]).map(p=>p.n));
     if(refresh&&q.pool)for(const m of q.pool)if(m.src==='gen')names.add(m.n);
-    const L=q.D.lv;
+    const L=q.D.lv,raid=q.D.raid&&L===LV_CAP&&CH.lv>=LV_CAP;
+    if(raid){
+      for(const n of Object.keys(CH.crewMem||{}))taken.add(n);
+      for(const key of Object.keys(CH.khCrewGear||{}))taken.add(key.split('|').slice(2).join('|'));
+    }
     for(const c of CLS_LIST){
       let added=0;
       if(typeof socialRecruit==='function')for(const r of socialRecruit(c,L,4,[...ids])||[]){
@@ -158,9 +179,15 @@ const MEET = (() => {
       }
       const R=Math.random;
       for(let j=0;j<24&&added<6;j++){
-        const m=crewPerson(crewName(R,new Set([...names,...taken])),c);if(push(m))added++;
+        // 每职业留一位高装等和一到两位中档旅人。世界招募最多四人，不动其原装。
+        const tier=raid&&added>=3?(added===4?2:1):0;
+        const used=new Set([...names,...taken]),name=crewName(R,used);
+        const m=crewPerson(raid?raidName(name,c,tier,used):name,c);
+        if(tier)m.raidTier=tier;
+        if(push(m))added++;
       }
     }
+    if(raid)for(const m of O)m.il=khGuildOutfit(m,L).il;
     q.pool=O;
   }
   function fill(q) {
@@ -218,7 +245,21 @@ const MEET = (() => {
     // 同一页混排职业，候选不被排在最前的职业占满。
     const seen={};
     for(const p of list)p.rank=((seen[p.c]=(seen[p.c]||0)+1)*10)+(khInviteMine(p)?0:career(p).n?1:2);
-    return list.sort((a,b)=>a.rank-b.rank);
+    if(!q.D.raid||CH.lv<LV_CAP)return list.sort((a,b)=>a.rank-b.rank);
+    // 按实际装等穿插展示，筛选职责或职业后也能在前五行见到不同档次。
+    const bands=[[],[],[]],out=[],shown=new Set();
+    for(const m of list)bands[m.il>=50?2:m.il>=44?1:0].push(m);
+    for(const band of bands)band.sort((a,b)=>a.rank-b.rank||skHash(a.n)-skHash(b.n));
+    while(out.length<list.length){
+      for(const i of [0,2,1,0,1]){
+        const band=bands[i];if(!band.length)continue;
+        if(out.length%5===0)shown.clear();
+        const j=band.findIndex(m=>!shown.has(m.c));
+        const m=band.splice(Math.max(0,j),1)[0];
+        shown.add(m.c);out.push(m);
+      }
+    }
+    return out;
   }
   function page(q,idx,inspect) {
     const list=candidates(q);
@@ -346,7 +387,7 @@ const MEET = (() => {
     const rows=q.rows.map((m,i)=>{
       const r=role(m),p=crewRep(m);
       return button('pick',i,face(q,m)+'<span><b>'+esc(m.n)+'</b><small>'+fcol(r,specName(m))+' '+classShort(m)+' · '+RACE[m.r].n+'</small></span>'+
-        '<em><b>'+m.il+'</b><small style="color:'+(CREW_REP_COL[p]||'#c5af86')+'">'+esc(p)+'</small></em>','ms-row'+(same(q.pick,m)?' ms-sel':''));
+        '<em><b'+(m.il>=50?' style="color:#ffd272"':'')+'>'+m.il+'</b><small style="color:'+(CREW_REP_COL[p]||'#c5af86')+'">'+esc(p)+'</small></em>','ms-row'+(same(q.pick,m)?' ms-sel':''));
     }).join('');
     return '<section class="ms-recruit"><div class="ms-filter">'+filters+cls+'</div><div class="ms-list">'+(rows||'<div class="ms-none">暂无合适人选<br>可换一批再找</div>')+'</div><div class="ms-page">'+
       button('page',-1,'‹','',!q.page,'上一页')+'<span>'+(q.page+1)+' / '+q.pages+'</span>'+button('page',1,'›','',q.page+1===q.pages,'下一页')+button('refresh','','换一批','ms-refresh')+'</div></section>';
