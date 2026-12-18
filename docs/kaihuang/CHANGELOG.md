@@ -50,7 +50,12 @@
 
 ## 后续提交
 
-<!-- kh-head:c38dcd31f5a9ac94f94852e8a9a41fe98863ddcc -->
+<!-- kh-head:b90e2eb533c6a3e11759af62fa0fa924d22fabb2 -->
+
+- 2026-12-18 · [`b90e2eb5`](https://github.com/sd1001902-cell/sd1001902/commit/b90e2eb533c6a3e11759af62fa0fa924d22fabb2) 开荒 05 · 第二张团本重置码（每份存档可用 5 次）
+  - 设计 · 设置 → 兑换码新增 RS 前缀团本重置码，沿用原有预览与按团本、难度选择范围，每份存档可用 5 次（记在 khRaidResetGift2），用完提示；原 RR 码规则不变。存档校验补上 khRaidResetGift2 与法师赠礼标记。公开代码只存摘要。
+  - 验证 · 新增 tests/raid-reset2-test.cjs 通过（5 次全部重置、第 6 次拒绝、旧码记录不动、导入校验通过、存档不含明码）；gift-settings、raid-gift、legend-gift、save、build 回归通过。
+  - 当时的下一步 · 手机上实测重置后重进团本与掉落。
 
 - 2026-12-18 · [`c38dcd31`](https://github.com/sd1001902-cell/sd1001902/commit/c38dcd31f5a9ac94f94852e8a9a41fe98863ddcc) 开荒 05 · 法师英雄传说武器「英雄·共工·覆海」驿站赠礼码
   - 设计 · 设置 → 兑换码新增 LM 前缀赠礼，只发英雄·共工·覆海（装等 57），整份存档限领一次；须在法师角色上领取，非法师、背包满、已有同件、保存失败均不消耗。公开代码只存 SHA-256 摘要。

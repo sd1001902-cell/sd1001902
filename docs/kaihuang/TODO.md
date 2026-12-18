@@ -5,11 +5,11 @@
 ## 最近提交的交接
 
 <!-- kh:auto -->
-对应提交 2026-12-18 · [`c38dcd31`](https://github.com/sd1001902-cell/sd1001902/commit/c38dcd31f5a9ac94f94852e8a9a41fe98863ddcc)
+对应提交 2026-12-18 · [`b90e2eb5`](https://github.com/sd1001902-cell/sd1001902/commit/b90e2eb533c6a3e11759af62fa0fa924d22fabb2)
 
-提交时的建议（完成情况见下方清单） · 手机上实测领取并装备。
+提交时的建议（完成情况见下方清单） · 手机上实测重置后重进团本与掉落。
 
-已记录的验证范围 · 新增 tests/legend-gift-test.cjs 通过（非法师不消耗、错码、法师领取进背包、重复拒绝、存档不含明码）；gift-settings、raid-gift、save、build 回归通过；p0-test 因缺 &#64;napi-rs/canvas 在本环境未运行（改动前同样）。
+已记录的验证范围 · 新增 tests/raid-reset2-test.cjs 通过（5 次全部重置、第 6 次拒绝、旧码记录不动、导入校验通过、存档不含明码）；gift-settings、raid-gift、legend-gift、save、build 回归通过。
 <!-- /kh:auto -->
 
 ## 集合石招募
