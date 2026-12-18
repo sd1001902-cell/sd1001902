@@ -113,7 +113,7 @@ function khDutyTick(G) {
 /* 只在出手、点名和机制结算时触发。伤害和治疗的高频事件不进此处。 */
 function khDutyEvent(G, o) {
   const D = G.khDuty, P = G.player;
-  if (D.review) khReviewEvent(G,o);
+  khReviewEvent(G,o);
   if (!P.alive) return;
   const tk = D.role === 'tank', heal = D.role === 'heal', dps = D.role === 'dps';
   switch (o.k) {
@@ -290,6 +290,8 @@ function khAftershockTick(g,d) {
 
 /* 团队复盘只取机制的实际结算。UI 发给玩家的倒计时、提醒、超时交接都不单独记错。 */
 const KH_REVIEW={
+  bolt:['落雷中招','看到落雷立即出圈'],
+  front:['没躲开正面','下次提前侧移躲开正面'],
   interrupt:['漏断','轮到我们就提前打断，你盯好自己的读条'],
   cloud:['踩到疫云','净化后立刻出圈'],
   purify:['疫气传开了','牧师先解队友，你负责的净化仍留给你'],
@@ -349,30 +351,23 @@ function khReviewEvent(g,e){
     case 'eatEnd': if(e.left>0)key='heart';break;
     case 'm7regrow': if(e.n>0)key='neck';break;
     case 'm7hit': if(e.w==='sea')key='sea';else if(e.w==='gore'||e.w==='gorePath')key='gore';break;
-    case 'm7tethHit': key=e.mode;break;
+    case 'm7tethHit':
+      key=e.mode;
+      khCrewLearn(g,g.byId[e.a],key);
+      khCrewLearn(g,g.byId[e.b],key);
+      break;
   }
-  if(key)khReviewFault(g,key);
+  if(!key)return;
+  // 只给确实漏断或被点名命中的队员记错，不把全团伤害归到每个人头上。
+  if (e.k==='khUnstopped' && g.intr?.eid===e.u && g.intr.who==='bots')
+    khCrewLearn(g,g.byId[g.intr.skW],'interrupt');
+  else if (e.t!==undefined && (key==='gaze'||key==='scream'||key==='shelter'||key==='flap'||
+           key==='dance'||key==='inhale'||key==='sea'||key==='gore')) khCrewLearn(g,g.byId[e.t],key);
+  khReviewFault(g,key);
 }
 function khReviewKnows(g,u){
   const who=g.khDuty?.plan?.by[u.id];
   return !!who && u.kind==='bot' && u.name===who.name && u.soc===who.soc && u.cls===who.cls;
-}
-// 只有分给自己的同类机制才提前行动。金线和青线分开记。
-function khReviewTask(g,task){
-  const k=g.khDuty.plan.key,m=g.m7,y=g.yd,r=g.r3;
-  switch(k){
-    case 'split':return task===r?.splits[0];
-    case 'shelter':return task===y?.shel;
-    case 'sea':return task===m?.sink;
-    case 'near':case 'far':return task.mode===k && m?.teth.includes(task);
-    case 'ball':return m?.balls.includes(task);
-    case 'neck':return task.kind==='neck' && m?.stumps.includes(task);
-    case 'core':return m?.cores.includes(task);
-    case 'fog':case 'ram':case 'gore':return task===m?.[k];
-    case 'flap':case 'gaze':case 'scream':case 'twin':case 'sludge':return task===y?.[k];
-    case 'spread':case 'gather':case 'dance':case 'inhale':return task===r?.[k];
-    default:return false;
-  }
 }
 function khReviewAct(g,u,still){
   const k=g.khDuty.plan.key,j=g.night?.cast;

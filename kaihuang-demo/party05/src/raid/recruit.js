@@ -374,7 +374,9 @@ const MEET = (() => {
     const i=q.slot,m=q.pick||q.B[i];
     if(!m)return '<section class="ms-none">点选一名候选人<br>可更换专精、查看装备</section>';
     const h=career(m),r=role(m),rep=m.self?'队长':crewRep(m);
-    const prof=m.self?'由你亲自操作':(typeof crewRaidProfile==='function'?crewRaidProfile({...m,role:r}):rep);
+    const next=q.D.raid&&!m.self?q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss:null;
+    const prof=m.self?'由你亲自操作':next?raidCrewStyle(m.n,m.c,r)[0]:crewRaidProfile({...m,role:r});
+    const exp=next?'熟练 '+crewMasterLabel(crewRaidXP(m,next))+' · '+crewBossName(next):'';
     const title='<div class="ms-title">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+RACE[m.r].n+' · '+classShort(m)+'</span>'+
       '<span>'+fcol(r,ROLE_N[r])+' · 装等 '+m.il+'</span><span style="color:'+(CREW_REP_COL[rep]||'#d8b472')+'">'+(m.self?'队长':esc(from(m))+' · '+esc(rep))+'</span></div></div>';
     const gear=gearSlots.map((k,j)=>{
@@ -389,7 +391,7 @@ const MEET = (() => {
     else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选专精</span>';
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
-      '<div class="ms-record"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc(prof)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
+      '<div class="ms-record"><span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
       '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
@@ -519,6 +521,9 @@ const MEET = (() => {
 .ms-title span{font-size:12px;line-height:1.5}
 .ms-record{display:flex;justify-content:space-between;gap:2px;font-size:12px;color:#c7af82;border-top:1px solid #4d412b}
 .ms-record span{color:#b8ab97}
+.ms-record .ms-trait,.ms-trait b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ms-trait:has(b){font-size:11px;line-height:12px}
+.ms-trait b{display:block;color:#ebcf91;font-weight:500}
 .ms-spec button{height:37px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .ms-spec b{color:#f4dfb2}
 .ms-spec span,.ms-own{font-size:11px}
@@ -553,6 +558,7 @@ const MEET = (() => {
   .ms-ten small{font-size:10.5px}
   .ms-row b{font-size:12px}
   .ms-filter button,.ms-count,.ms-record{font-size:11px}
+  .ms-trait:has(b)+span{display:none}
   .ms-foot button{padding:8px}
   .ms-foot .big{padding:6px 18px}
   .ms-body .ms-info{padding:0 4px 4px}

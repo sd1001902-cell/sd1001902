@@ -28,6 +28,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/paladin-priest.js */
 /* @include combat/mage-hunter.js */
 /* @include raid/navigation.js */
+/* @include raid/mastery.js */
 /* @include raid/companion-ai.js */
 /* @include pvp/arena.js */
 /* @include combat/palace.js */

@@ -1,10 +1,27 @@
 /* 每个角色只留最近一场有效团灭的记录。参战者用社交编号、职业、名字核对；
    进本和换队友都会重用场上 id，不能把战术传给没见过这两次团灭的替补。 */
 const khReviewId = u => (Number.isInteger(u.soc)?u.soc:'-')+'|'+u.cls+'|'+u.name;
+// 个人记忆只在实际参战者之间传递。旧档没有 practice，仍可用原有的团队复盘。
+function khSavedPractice(last,id,u) {
+  if (!id || last?.boss!==id || !last.practice) return [];
+  const keys=last.practice[khReviewId(u)];
+  return Array.isArray(keys) ? keys.filter(k=>typeof k==='string' && Object.hasOwn(KH_REVIEW,k)) : [];
+}
+function khCrewFocusText(g,u) {
+  const last=CH?.khReview, id=crewBossFocus(g);
+  const keys=khCrewNotes(g,u) || khSavedPractice(last,id,u);
+  if (keys.length) return '重点练习 · '+KH_REVIEW[keys[keys.length-1]][1];
+  if (id && last?.boss===id && Object.hasOwn(KH_REVIEW,last.key) && last.ready?.includes(khReviewId(u)))
+    return '这次调整 · '+KH_REVIEW[last.key][1];
+  return '';
+}
 function khReviewStart(g,id) {
   const d=g.khDuty, last=CH?.khReview;
   if(!d||raidCrewId(d.mob)!==id)return;
   d.review={};
+  if (last?.boss===id) for (const u of g.party) {
+    if (u.kind==='bot') for (const k of khSavedPractice(last,id,u)) khCrewLearn(g,u,k);
+  }
   if(last?.boss!==id||!Object.hasOwn(KH_REVIEW,last.key)||!Array.isArray(last.ready))return;
   const team=g.party.filter(u=>u.kind==='bot'&&last.ready.includes(khReviewId(u)));
   if(!team.length)return;
@@ -17,11 +34,17 @@ function khReviewFinish(g,bots,id,win){
   // 保留收尾前 24 秒里的实际失误，重复命中只记一次。时限之外不推测团灭原因。
   const faults=raidCrewId(d?.mob)===id&&d?.review;
   const keys=faults ? Object.keys(faults).filter(k=>g.t-faults[k]<=24).sort((a,b)=>faults[b]-faults[a]) : [];
-  if(!keys.length){delete CH.khReview;return ''}
+  // 本人的实际中招可在本战直接纠错，有效团灭后同一队员继续练。与末段团灭原因分开记录。
+  const practice={};
+  if (raidCrewId(d?.mob)===id) for (const u of bots) {
+    const seen=khCrewNotes(g,u);
+    if (seen?.length) practice[khReviewId(u)]=seen.slice();
+  }
+  if(!keys.length && !Object.keys(practice).length){delete CH.khReview;return ''}
   const ids=bots.map(khReviewId);
   const ready=last?.boss===id&&Array.isArray(last.ids)?ids.filter(x=>last.ids.includes(x)):[];
   const key=ready.length&&Array.isArray(last.keys)?keys.find(k=>last.keys.includes(k)):'';
-  CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[]};
+  CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[],practice};
   if(!key)return '';
   const [cause,action]=KH_REVIEW[key];
   if(CH.guild&&typeof khLifeLog==='function'){

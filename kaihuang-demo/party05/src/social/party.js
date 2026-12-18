@@ -75,18 +75,24 @@ function crewSheet(m, lv) {
 const crewAvail = m => m.id === undefined || typeof socialAvail !== 'function' || socialAvail(m.id);
 /* 十人团本的首领经验跟着角色的固定队口碑走。重置周进度不清经验。
    招募候选只读，只有确实上场的成员才会写入。 */
+const crewMasterLabel = value => khCrewLevel(value) + '/' + KH_MASTERY_CAP;
+const crewBossName = id => id === 'tq_chen' ? '沉渊三祝' : MOB[id]?.n.split(' · ').pop() || '';
+// 灭团后优先看正在复练的首领，击杀后看下一场，避免拿其他首领的最高记录代替。
+const crewBossFocus = g => g.khCrew?.target || (g.khCrew?.streak && g.khCrew.focus) ||
+  raidCrewId(g.bossU?.find(b=>b.alive)?.mob) || g.khCrew?.focus;
 function crewRaidXP(u, bossId) {
   if (!u || typeof CH === 'undefined' || !CH || !CH.crewMem) return 0;
   const m = CH.crewMem[u.name || u.n], xp = m && m.master;
   if (!xp) return 0;
-  if (bossId) return xp[raidCrewId(bossId)] || 0;
-  let total = 0; for (const id in xp) total += xp[id] || 0;
+  if (bossId) return khCrewLevel(xp[raidCrewId(bossId)]);
+  let total = 0; for (const id in xp) total += khCrewLevel(xp[id]);
   return total;
 }
 function crewRaidProfile(u, bossId) {
   const c = u.cls || u.c, r = u.role || CREW_ROLE[c];
   const style = raidCrewStyle(u.name || u.n, c, r), xp = crewRaidXP(u, bossId);
-  return style[0] + (xp ? ' · ' + (bossId ? '熟练 ' + xp + '/8' : '经验 ' + xp) : '');
+  if (bossId) return '熟练 ' + crewMasterLabel(xp) + ' · ' + style[0];
+  return style[0] + (xp ? ' · 经验 ' + xp : '');
 }
 function crewRaidAttach(G, u) {
   if (!G || !G.raid || !u || u.kind !== 'bot') return;
@@ -100,7 +106,7 @@ function crewRaidBind(G) {
   if (!G || !G.raid || !CH) return;
   SAYS.clear(); SAY_T.clear(); SAY_G = -99;
   for (const u of G.party) crewRaidAttach(G, u);
-  G.khCrew = { target: '', start: 0, focus: '', streak: 0, tip: '', gain: 0, nextAsk: 3, ask: 0, checked: -1 };
+  G.khCrew = { target: '', start: 0, focus: '', streak: 0, tip: '', gain: 0, progress: '', nextAsk: 3, ask: 0, checked: -1 };
 }
 /* 先针对上次漏掉的分工出主意。分工做对了，就聊聊这个首领的其他打法。 */
 const CREW_FIX = {
@@ -154,7 +160,7 @@ function crewRaidFinish(G, win, mob) {
   if (!r || !CH || r.checked === G.tick) return;
   const id = raidCrewId(mob || r.target || (G.boss && G.boss.mob));
   r.checked = G.tick;
-  r.tip = ''; r.ask = 0; r.gain = 0;
+  r.tip = ''; r.ask = 0; r.gain = 0; r.progress = '';
   // 暂停操作触发撤退时，没有团灭，也不给经验或触发离队。
   if (G.khRetreat) { r.target = ''; return }
   const tips = CREW_RAID_TIPS[id];
@@ -163,7 +169,7 @@ function crewRaidFinish(G, win, mob) {
   const bots = G.party.filter(u => u.kind === 'bot');
   if (!bots.length) return;
   // 同一首领击杀给两点，有效尝试给一点；刚进场即退出不计。
-  const points = win ? 2 : r.target === id && G.t - r.start >= 12 ? 1 : 0;
+  const points = win ? 2 : r.target === id && G.t - r.start >= 12 - 1e-7 ? 1 : 0;
   if(points && typeof khLifeFight==='function')khLifeFight(G,bots,id,win);
   const lesson = points ? khReviewFinish(G,bots,id,win) : '';
   for (const u of bots) {
@@ -172,14 +178,21 @@ function crewRaidFinish(G, win, mob) {
     if (!points) continue;
     khRecallFight(G,u,id,win);
     if (!u.khCrewXP) crewRaidAttach(G, u);
-    const old = u.khCrewXP[id] || 0;
-    if (old < 8) { u.khCrewXP[id] = Math.min(8, old + points); r.gain++ }
+    const old = khCrewLevel(u.khCrewXP[id]);
+    u.khCrewXP[id] = Math.min(KH_MASTERY_CAP, old + points);
+    if (u.khCrewXP[id] > old) r.gain++;
   }
   r.target = ''; G.khCrewUntil = 0; G.khCrewMisses = 0;
   if (win) {
     r.streak = 0; r.nextAsk = 3;
     if (r.gain && typeof feed === 'function') feed(r.gain + ' 名队友更熟悉这场战斗了', '#a8d4b4');
   } else {
+    if (points) {
+      const levels = bots.map(u => u.khCrewXP[id]);
+      const low = Math.min(...levels), high = Math.max(...levels);
+      r.progress = (r.gain ? r.gain + ' 人熟练度 +1' : '队友熟练度已满') +
+        ' · ' + crewBossName(id) + ' ' + (low === high ? '' : low + '–') + crewMasterLabel(high);
+    } else r.progress = '战斗未满 12 秒，本次不加熟练度';
     r.streak++;
     const R = mkRng(skHash([G.seed, id, r.streak, 'crew'].join('|')));
     const advisor = bots[Math.floor(R() * bots.length)];
@@ -206,17 +219,18 @@ function crewWipeNote(G) {
   if (!r.tip) return '';
   const tired = r.ask && G.byId[r.ask];
   return '<div class="zcraid">' + esc(r.tip) +
-    (r.gain ? '<small>' + r.gain + ' 人本战熟练度 +1</small>' : '') +
+    (r.progress ? '<small>' + esc(r.progress) + '</small>' : '') +
     (tired && tired.khBreak ? '<div>' + esc(tired.name) + '「我想歇一场。」复活后点我的队伍头像，可以换人或留队。</div>' : '') + '</div>';
 }
 function crewRaidCard(G, u) {
   if (!G.raid) return '';
-  const x = u.khCrewXP || {}, p = G.khCrew && G.khCrew.focus;
-  const top = p && x[p] ? p : Object.keys(x).sort((a, b) => x[b] - x[a])[0];
-  const boss = top === 'tq_chen' ? '沉渊三祝' : top && MOB[top] ? MOB[top].n.split(' · ').pop() : '';
+  const x = u.khCrewXP || {}, top = crewBossFocus(G);
+  const boss = crewBossName(top), xp = khCrewLevel(x[top]);
+  const note = khCrewFocusText(G,u) || (khReviewKnows(G,u) ? '这次调整 · ' + KH_REVIEW[G.khDuty.plan.key][1] : '');
   return '<div class="zrow" style="color:#dec68e">' + esc(crewRaidProfile(u)) + '</div>' +
-    (boss ? '<div class="zrow"><span>' + esc(boss) + ' · 熟练 ' + x[top] + '/8</span><span>机制失误倾向降低 ' + x[top] * 4 + '%</span></div>' : '<div class="zrow">首领战坚持满 12 秒，团灭也能积累熟练度。</div>') +
-    (khReviewKnows(G,u) ? '<div class="zrow" style="color:#a8d4b4">这次调整 · ' + esc(KH_REVIEW[G.khDuty.plan.key][1]) + '</div>' : '') +
+    (boss ? '<div class="zrow"><span>' + esc(boss) + ' · 熟练 ' + crewMasterLabel(xp) + '</span><span>' +
+      (xp ? '机制失误倾向降低 ' + khCrewReduction(xp) + '%' : '击杀 +2，满 12 秒团灭 +1') + '</span></div>' : '') +
+    (note ? '<div class="zrow" style="color:#a8d4b4">' + esc(note) + '</div>' : '') +
     (u.khBreak ? '<div class="zrow" style="color:#efb18a">我想歇一场，能找人替我吗？</div>' : '');
 }
 /* 进副本：电脑的位置按固定队来（癸的 socialParty 先放了公会成员的位置不动） */
@@ -287,7 +301,7 @@ function crewJoin(G, u, c) {
 }
 /* ================= 界面 ================= */
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style>' +
-  '.zcraid{font:13px/1.5 var(--serif);text-align:left;color:#dec68e;padding:5px 0 3px;border-top:1px solid #5a4f3c;margin-top:6px}.zcraid small{color:#a8d4b4;margin-left:7px;white-space:nowrap}.zcraid div{color:#f0b492}.zrs.zraid .zr{width:clamp(116px,20vw,150px);padding:4px 3px}.zrs.zraid .zr>canvas{width:clamp(44px,13vh,68px);height:auto}.zrs.zraid .zr>small{font-size:11px;color:#d4b98a}.zrs.zraid .zr>span{font-size:10.5px}.zrs.zraid .zr>b{max-width:100%}' +
+  '.zcraid{font:13px/1.5 var(--serif);text-align:left;color:#dec68e;padding:5px 0 3px;border-top:1px solid #5a4f3c;margin-top:6px}.zcraid small{display:block;color:#a8d4b4;margin-top:3px}.zcraid div{color:#f0b492}.zrs.zraid .zr{width:clamp(116px,20vw,150px);padding:4px 3px}.zrs.zraid .zr>canvas{width:clamp(44px,13vh,68px);height:auto}.zrs.zraid .zr>small{font-size:11px;color:#d4b98a}.zrs.zraid .zr>span{font-size:10.5px}.zrs.zraid .zr>b{max-width:100%}' +
   '.zc1{display:flex;gap:14px;align-items:center;padding:0 4px 2px}.zc1>canvas{flex:0 0 auto;border:1px solid #5a4f3c;border-radius:4px;background:radial-gradient(ellipse at 50% 62%,#3a2f26,#141210)}' +
   '.zci{display:flex;flex-direction:column;gap:6px;min-width:280px}.zci>b{font:700 20px var(--serif);letter-spacing:2px;color:#f0e4c4}.zrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:#a89f8c}' +
   '.zci>b{display:flex;align-items:center;justify-content:space-between;gap:10px}.zci>b button{min-height:34px}.pop:has(.zcGear){width:min(100%,574px)}.zcGear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.zcItem{display:flex;align-items:center;gap:6px;min-height:34px;border-bottom:1px solid #42382f;font-size:12px}.zcItem small{font-size:12px;color:#c1b599}.zcItem>canvas{flex:none}.zcItem>em{margin-left:auto;font:13px var(--num);color:#cdb78f}.zcLog{display:block}.zcLog .zcItem{min-height:39px}.zcLog small{margin-left:auto}' +
@@ -351,7 +365,7 @@ function openCrewCard(u) {
 function openRecruit(u, role) {
   const ex = G.party.map(q => q.name).concat(u.name), list = recruitPool(role, G.dg.lv, 4, { ex });
   const h = '<div class="zrs' + (G.raid ? ' zraid' : '') + '">' + list.map((c, i) => { const m = c.m, q = { cls: m.c, race: m.r, fac: CH.fac, lv: c.lv, name: m.n }, col = CREW_REP_COL[c.rep] || '#c8bfa8';
-    return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + (typeof botSpecN === 'function' ? botSpecN(m.c, m.n) + '·' : '') + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i>' + (G.raid ? '<small>' + esc(crewRaidProfile(m, G.khCrew && G.khCrew.focus)) + '</small>' : '') + '</button>' }).join('') + '</div>';
+    return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + (typeof botSpecN === 'function' ? botSpecN(m.c, m.n) + '·' : '') + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i>' + (G.raid ? '<small>' + esc(crewRaidProfile(m, crewBossFocus(G))) + '</small>' : '') + '</button>' }).join('') + '</div>';
   const actions = [{ t: '换一批', fn: () => openRecruit(u, role) }];
   if (G.raid) actions.push({ t: '返回', fn: () => openCrewCard(u) });
   popup('招人 · ' + ROLE_N[role], h, actions);
@@ -394,7 +408,7 @@ function crewEvents(G) {
     if (r) {
       if (e.k === 'seal' && G.byId[e.u]) {
         r.target = raidCrewId(G.byId[e.u].mob); r.start = G.t;
-        r.ask = 0; r.tip = ''; r.issue = '';
+        r.ask = 0; r.tip = ''; r.issue = ''; r.progress = ''; r.gain = 0;
         khReviewStart(G,r.target);
         for (const u of G.party) if (u.kind === 'bot') { u.khBreak = false; if (u.ai) u.ai.sk = null }
       } else if (e.k === 'khDuty' && e.bad && e.boss === r.target && CREW_FIX[e.task]) r.issue = e.task;

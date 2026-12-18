@@ -140,10 +140,36 @@ function splitSpot(G, m) {
 /* 坍缩：被点的人走到首领背后贴着站，全团好挤在一起又能接着打 */
 function gatherSpot(G, B) { const tk = G.tank && G.tank.alive ? G.tank : null; let dx = tk ? B.x - tk.x : 0, dy = tk ? B.y - tk.y : 1; const l = len2(dx, dy) || 1; const g = { x: B.x + dx / l * (B.r + 44), y: B.y + dy / l * (B.r + 44), r: 14 }; clampB(G, g); return g }
 const danceIn = (D, x, y) => { const dx = x - D.x, dy = y - D.y; return len2(dx, dy) >= 24 && Math.abs(angDiff(D.q * PI / 2, datan2(dy, dx))) < PI / 4 };
-function danceSpot(G, u, D) {
+function danceSpot(G, u, D, trained = false) {
   const tank = u === G.tank, mel = !tank && CLS[u.cls].auto && CLS[u.cls].auto.melee, base = D.q * PI / 2, off = clamp(u.ai.slot || 0, -.5, .5) * .6, g = { x: 0, y: 0, r: u.r };
-  for (const d of tank ? [150, 110, 80] : mel ? [115, 90, 70] : [215, 160, 110, 80]) { const an = base + (tank ? 0 : off); g.x = D.x + dcos(an) * d; g.y = D.y + dsin(an) * d; clampB(G, g); if (danceIn(D, g.x, g.y) && Math.abs(angDiff(base, datan2(g.y - D.y, g.x - D.x))) < PI / 4 - .12) return g }
+  // 熟手在内圈换区，保留与中心盲点的距离，减少下一拍要跑的路程。
+  const radii = trained ? (tank || mel ? [85, 70] : [140, 110, 80]) :
+    tank ? [150, 110, 80] : mel ? [115, 90, 70] : [215, 160, 110, 80];
+  for (const d of radii) { const an = base + (tank ? 0 : off); g.x = D.x + dcos(an) * d; g.y = D.y + dsin(an) * d; clampB(G, g); if (danceIn(D, g.x, g.y) && Math.abs(angDiff(base, datan2(g.y - D.y, g.x - D.x))) < PI / 4 - .12) return g }
   return g;
+}
+// 目的地在首领另一侧时沿切线绕开，避免每拍直冲首领，被碰撞推回原地。
+function danceDetour(u, boss, goal, dir) {
+  const dx = boss.x - u.x, dy = boss.y - u.y, forward = dx*u.mx + dy*u.my;
+  const side = dx*u.my - dy*u.mx, radius = boss.r + u.r;
+  if (forward <= 0 || forward >= dist(u, goal) || Math.abs(side) >= radius) return;
+  const d = len2(dx, dy), sin = Math.min(1, radius/d) * (Math.sign(side) || dir);
+  const cos = Math.sqrt(1 - sin*sin);
+  u.mx = (dx*cos - dy*sin)/d;
+  u.my = (dy*cos + dx*sin)/d;
+}
+// 仅在队友已开始应对时留住位移。风影的近战技会自动绕背，落点安全时仍可出手。
+function ydMeleeHold(G, u, id) {
+  const r = G.r3;
+  if ((!r.dance && !r.inhale) || (u.cls !== 'warrior' && u.cls !== 'rogue')) return false;
+  const leap = id === 'w_charge' || id === 'w_army' || id === 'r_step' || id === 'r_phantom';
+  const target = G.byId[u.target];
+  if (!leap && !(u.flags.t_windshadow && SK[id]?.range === 'melee' && hasBuff(u,'flurry') &&
+      target && !behind(u,target))) return false;
+  if (!ydPractice(G,u,r.dance ? 'dance' : 'inhale') || skLate(G,u)) return false;
+  if (leap || r.inhale) return true;
+  const d = target.r + u.r + 6;
+  return !danceIn(r.dance, target.x - dcos(target.face)*d, target.y - dsin(target.face)*d);
 }
 function mech3Tick(G, dt) {
   const R = G.r3; if (!R) return; const P = G.player, B = G.boss;
@@ -251,8 +277,26 @@ function mech3Duty(G, u) {
   // 躲旋风：看它的路线会不会扫到我
   for (const w of R.gales) { const al = (u.x - w.x) * w.dx + (u.y - w.y) * w.dy, pe = -(u.x - w.x) * w.dy + (u.y - w.y) * w.dx, lim = w.r + u.r + 26;
     if (al > -lim && Math.abs(pe) < lim && al / w.spd + Math.max(0, w.warm) < 2.6) { let sg = pe >= 0 ? 1 : -1; if (!inBox(fightBox(G), u.x - w.dy * sg * 70, u.y + w.dx * sg * 70, 20)) sg = -sg; dutyHold(u); u.mx = -w.dy * sg; u.my = w.dx * sg; return 1 } }
-  const I = R.inhale; if (I) { const e = G.byId[I.s]; if (e && e.alive) { const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1; if (d < e.r + I.a.r + u.r + 90) { dutyHold(u); u.mx = dx / d; u.my = dy / d; return 1 } u.target = e.id; return dutyStand(G, u) } }
-  const D = R.dance; if (D) { const g = danceSpot(G, u, D); if (len2(g.x - u.x, g.y - u.y) > 14) { dutyHold(u); moveTo(u, g.x, g.y, 8); return 1 } return dutyStand(G, u) }
+  // 吞噬和乱舞尚未结束时，熟手到位后继续留住影步和冲锋，避免主动回到危险区。
+  const I = R.inhale;
+  if (I) {
+    const e = G.byId[I.s];
+    if (e && e.alive) {
+      const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1;
+      if (d < e.r + I.a.r + u.r + 90) { dutyHold(u); u.mx = dx / d; u.my = dy / d; return 1 }
+      u.target = e.id; return dutyStand(G, u);
+    }
+  }
+  const D = R.dance;
+  if (D) {
+    const trained = ydPractice(G,u,'dance') > 0, g = danceSpot(G, u, D, trained);
+    if (dist(g,u) > 14) {
+      dutyHold(u); moveTo(u, g.x, g.y, 8);
+      if (trained && B) danceDetour(u, B, g, D.dir);
+      return 1;
+    }
+    return dutyStand(G, u);
+  }
   const S = R.spread; if (S && S.spots[u.id]) { const g = S.spots[u.id]; dutyHold(u); if (len2(g.x - u.x, g.y - u.y) > 12) { moveTo(u, g.x, g.y, 6); return 1 } return dutyStand(G, u) }
   if (R.splits.length) {
     const mi = R.splits.findIndex(m => m.id === u.id);

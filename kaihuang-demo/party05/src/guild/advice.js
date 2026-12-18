@@ -455,12 +455,12 @@ function khTalkDirect({W,chn,x,dg,target,pool,asked,now}){
   if(gear)return say(khTalkEquipment(p,W,x,slots),{topic:'gear'});
   if(shared){
     const b=asked||a?.last?.id||last?.boss;
-    const xp=b?crewRaidXP(p,b):0;
-    if(asked&&a?.last?.id!==asked)return say(xp?'咱俩练过'+khTalkName(b)+'，我的熟练度 '+xp+'/8。':'我没记到咱俩一起打过'+khTalkName(b)+'。');
+    const xp=b?crewRaidXP(p,b):0, level=crewMasterLabel(xp);
+    if(asked&&a?.last?.id!==asked)return say(xp?'咱俩练过'+khTalkName(b)+'，我的熟练度 '+level+'。':'我没记到咱俩一起打过'+khTalkName(b)+'。');
     const together=a?.runs?'咱俩一起通了 '+a.runs+' 次副本。':'';
-    if(a?.last)return say(together+'上次一起打'+khTalkName(b)+(a.last.win?'，过了！':'，没过。')+(xp?'我的熟练度 '+xp+'/8。':''),{boss:b,j:-1});
+    if(a?.last)return say(together+'上次一起打'+khTalkName(b)+(a.last.win?'，过了！':'，没过。')+(xp?'我的熟练度 '+level+'。':''),{boss:b,j:-1});
     if(a?.complete)return say(together+'上次打的是'+DUNGEON[a.complete].n+'，我负责'+ROLE_N[a.role]+'。');
-    if(xp)return say('咱们练过'+khTalkName(b)+'，熟练度 '+xp+'/8。');
+    if(xp)return say('咱们练过'+khTalkName(b)+'，熟练度 '+level+'。');
     const old=CH.crewMem?.[p.n]?.n;
     if(old)return say('之前一起打完过 '+old+' 趟，具体那场记不清了。');
     return say('还没记到一起通关的记录，有空一起打一次？');

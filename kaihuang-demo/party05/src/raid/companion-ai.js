@@ -61,9 +61,10 @@ function raidCrewStyle(name, cls, role) {
 }
 const raidCrewId = id => id === 'tq_xing' || id === 'tq_chao' ? 'tq_chen' : id;
 function raidCrewEase(G, u, key) {
-  const st = u.khCrewStyle, b = G.boss && raidCrewId(G.boss.mob);
-  const xp = b && u.khCrewXP ? u.khCrewXP[b] || 0 : 0;
-  return (st && st[1] === key ? .78 : st && st[2] === key ? 1.18 : 1) * (1 - Math.min(8, xp) * .04);
+  const st = u.khCrewStyle, xp = khCrewMastery(G,u);
+  // 普通出手和治疗沿用原有上限，机制反应随新等级继续改善。
+  const reduction = key==='me'||key==='re'||key==='it'||key==='wd' ? khCrewReduction(xp)/100 : Math.min(8,xp)*.04;
+  return (st && st[1]===key ? .78 : st && st[2]===key ? 1.18 : 1) * (1-reduction);
 }
 /* 新团员单次分工失误概率（很稳 3–5%、普通 12–20%、生疏 25–40%）。
    只在收到一次新任务时判定。熟练、延迟后补救及保护措施可能让实际漏机制次数更低。 */
@@ -74,19 +75,27 @@ function raidCrewRate(G, u, key = 'me') {
   const f = k === 'steady' ? s[key] / .18 : k === 'ok' ? (s[key] - .2) / .4 : (s[key] - .57) / .35;
   const style = u.khCrewStyle;
   const w = clamp(f + (style && style[1] === key ? -.3 : style && style[2] === key ? .3 : 0), 0, 1);
-  const id = G.boss && raidCrewId(G.boss.mob);
-  const xp = id && u.khCrewXP ? u.khCrewXP[id] || 0 : 0;
-  return (a + (b - a) * w) * (1 - Math.min(8, xp) * .04);
+  return (a + (b - a) * w) * (1 - khCrewReduction(khCrewMastery(G,u))/100);
 }
 /* 同一人连续两次失误后下一次必定集中注意。多人事件最多两人严重迟到，其余人仍有机会赶上。 */
 function raidCrewDecision(G, u, d) {
-  const k = skState(u);
-  const miss = G.rnd() < raidCrewRate(G, u) && (k.misses || 0) < 2;
+  const k = skState(u), xp=khCrewMastery(G,u);
+  d.key=khCrewTaskKey(G,d.task);
+  const focused=khCrewFocused(G,u,d.key);
+  const miss = G.rnd() < raidCrewRate(G, u) && !focused && (k.misses || 0) < 2;
   k.misses = miss ? (k.misses || 0) + 1 : 0;
   const e = skillOf(u).me * raidCrewEase(G, u, 'me');
   d.wrong = d.forgot = 0;
+  if (focused) { d.late=.06; return }
   if (!miss) { d.late = .08 + e * (.15 + .58 * G.rnd()); return }
   if (!(G.khCrewUntil > G.t)) { G.khCrewUntil = G.t + 1.8; G.khCrewMisses = 0 }
+  // 老队员偶尔反应偏慢，但不再因为一次随机失误整段站住 6–8 秒。
+  if (xp>=6) {
+    const severe=G.khCrewMisses<1 && G.rnd()<.45;
+    if (severe) G.khCrewMisses++;
+    d.late=severe ? 1.7+G.rnd()*.5 : .45+G.rnd()*.55;
+    return;
+  }
   const severe = G.khCrewMisses < 2 && G.rnd() < .58;
   if (severe) {
     G.khCrewMisses++; d.forgot = 1;
@@ -149,14 +158,17 @@ function skillHold(G, u) {
   }
   return G.t < k.hd;
 }
-/* 躲红圈：第一次发现脚下有圈时多算的反应时间（秒） */
-function skillReact(G, u) {
+/* 第一次发现脚下有圈时的总反应时间。熟手只判一次迟到。 */
+function skillReact(G, u, z) {
   const e = skillOf(u).re;
   if (G.raid) {
     const miss = G.rnd() < raidCrewRate(G, u, 're');
-    return .07 + e * .38 * raidCrewEase(G, u, 're') + (miss ? .85 + G.rnd() * .9 : 0);
+    if (khCrewFocused(G,u,khCrewZoneKey(G,z))) return .12;
+    const base=.07 + e * .38 * raidCrewEase(G, u, 're');
+    if (khCrewMastery(G,u)>=6) return .12 + base + (miss ? .4+G.rnd()*.6 : 0);
+    return u.ai.react + base + (miss ? .85 + G.rnd() * .9 : 0);
   }
-  return SK_HARD * (e * e * (.5 + G.rnd() * 1.2) + (G.rnd() < e * e * .5 ? .6 + G.rnd() * .8 : 0));
+  return u.ai.react + SK_HARD * (e * e * (.5 + G.rnd() * 1.2) + (G.rnd() < e * e * .5 ? .6 + G.rnd() * .8 : 0));
 }
 /* 站位以后：站错地方的那几秒——坦克站到大家那一边（首领的脸就冲着大家），输出站到首领正面 */
 function skillPos(G, u, tg, A, still) {
@@ -178,11 +190,13 @@ function skillIntr(G, u, I, e, fr) {
       if (G.raid) {
         I.skAt = Math.min(.83, I.at + (I.skAt - I.at) * raidCrewEase(G, w, 'it'));
         I.skMiss = G.rnd() < raidCrewRate(G, w, 'it');
-        if (G.khDuty?.plan?.key==='interrupt' && khReviewKnows(G,w)) I.skAt = Math.min(.4,I.skAt);
+        if (khCrewFocused(G,w,'interrupt')) { I.skAt = Math.min(.4,I.skAt); I.skMiss=false }
+        else if (khCrewMastery(G,w)>=8) I.skAt=Math.min(.55,I.skAt);
         // 只容一名队友补断，留出玩家自己救场的窗口。
         if (c.length > 1) {
           const second = c[(c.indexOf(w) + 1) % c.length];
-          if (G.rnd() < .58 * (1 - raidCrewRate(G, second, 'it'))) I.skB[second.id] = .87 + G.rnd() * .07;
+          const ready=khCrewFocused(G,second,'interrupt') || khCrewMastery(G,second)>=8;
+          if (G.rnd() < .58 * (1 - raidCrewRate(G, second, 'it')) || ready) I.skB[second.id] = ready ? .76 : .87 + G.rnd() * .07;
         }
       } else I.skMiss = G.rnd() < (.02 + Math.pow(s.it, 1.5) * .5) * SK_HARD;
     }
@@ -207,8 +221,8 @@ function raidCrewTask(G, u) {
   const Y = G.yd;
   if (Y) {
     if (Y.flap) return Y.flap;
-    if (Y.gaze && Y.gaze.end - G.t < 1.15) return Y.gaze;
-    if (Y.scream && Y.scream.end - G.t < 1) return Y.scream;
+    if (Y.gaze && Y.gaze.end - G.t < ydTurnWindow(G,u)) return Y.gaze;
+    if (Y.scream && Y.scream.end - G.t < ydStopWindow(G,u)) return Y.scream;
     if (Y.shel || Y.twin || Y.sludge) return Y.shel || Y.twin || Y.sludge;
   }
   const R = G.r3;
@@ -225,10 +239,6 @@ function skillDuty(G, u) {
     d.on = 1; d.t0 = G.t; d.task = task;
     if (G.raid) {
       raidCrewDecision(G, u, d);
-      // 复盘只影响上两次都在场的成员，沿用原有随机结果和严重失误保护。
-      if (G.khDuty?.plan && task && khReviewKnows(G,u) && khReviewTask(G,task)) {
-        d.late *= .6;
-      }
     }
     else { const e = S.me; if (G.rnd() < (.01 + e * e * .75) * SK_HARD) { d.late = 12; d.wrong = G.rnd() < .5 ? 1 : 0; d.forgot = 1 } else { d.late = e * e * (.6 + G.rnd() * 3) * SK_HARD; d.wrong = 0; d.forgot = 0 } }
   }
@@ -250,7 +260,12 @@ function skMarked(G, u) {
 }
 /* 记一次失误；有水平的电脑犯了错报一个 oops 事件（画面上头顶冒一句） */
 function skMis(G, u, why) { const m = u.mis || (u.mis = { hit: 0, intr: 0, die: 0, gap: 0, pull: 0 }); m[why] = (m[why] || 0) + 1; if (u.skill !== undefined && u.kind === 'bot' && why !== 'gap') ev(G, { k: 'oops', u: u.id, why }) }
-function skLateMis(G) { for (const u of G.party) if (u.alive && u.skill !== undefined && skLate(G, u)) skMis(G, u, 'hit') }
+function skLateMis(G,key) {
+  for (const u of G.party) if (u.alive && u.skill !== undefined && skLate(G,u)) {
+    if (key && u.ai.sk.d.key===key) khCrewLearn(G,u,key);
+    skMis(G,u,'hit');
+  }
+}
 /* 每拍最后：漏了的打断记在该断的人头上；吃了机制、倒下的记一笔。只数数 */
 function skillTick(G, dt) {
   const I = G.intr;
@@ -268,9 +283,9 @@ function skillTick(G, dt) {
       case 'losHit': case 'halfHit': case 'beamHit': case 'galeHit': case 'danceHit': case 'inhaleHit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;
       case 'brandBoom': if (e.n) { const t = G.byId[e.u]; if (t) skMis(G, t, 'hit') } break;      // 带着火没跑开，炸到了旁人
       case 'orbBoom': if (e.hit) { let b = null, bd = 1e9; for (const p of G.party) if (p.alive) { const d = len2(p.x - e.x, p.y - e.y); if (d < bd) { bd = d; b = p } } if (b) skMis(G, b, 'hit') } break;      // 火婴撞到人
-      case 'spreadBoom': if (e.bad) skLateMis(G); break;
-      case 'splitBoom': if (e.n < e.need) skLateMis(G); break;
-      case 'gatherBoom': if (e.n < 7) skLateMis(G); break;
+      case 'spreadBoom': if (e.bad) skLateMis(G,'spread'); break;
+      case 'splitBoom': if (e.n < e.need) skLateMis(G,'split'); break;
+      case 'gatherBoom': if (e.n < 7) skLateMis(G,'gather'); break;
       case 'soaked': if (e.n < 3) skLateMis(G); break;
       case 'padBoom': skLateMis(G); break;
       case 'die': { const t = G.byId[e.u]; if (t && t.team === 0) skMis(G, t, 'die') } break;
@@ -282,8 +297,8 @@ function skillTick(G, dt) {
       case 'm7hit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;      /* 天倾墟（23_mech7.js）：抵角冲到了不是坦克的人、站在冲的路上、坠海时没出来、线没做对 */
       /* 幽都狱第二步（乙，23_raid2.js）：撞墙、没躲到羽毛后、脸朝着四目、自号时在读条记在本人头上；喷泥线上人不够、双首齐啄副坦没过来、小鼍爬到了记在正「没反应过来」的人头上 */
       case 'ydWall': case 'ydBurn': case 'ydGazeHit': case 'ydScreamHit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;
-      case 'ydSludgeBoom': if (e.n < e.need) skLateMis(G); break;
-      case 'ydTwinHit': if (e.tk < 2) skLateMis(G); break;
+      case 'ydSludgeBoom': if (e.n < e.need) skLateMis(G,'sludge'); break;
+      case 'ydTwinHit': if (e.tk < 2) skLateMis(G,'twin'); break;
       case 'ydEat': skLateMis(G); break;
     }
   }

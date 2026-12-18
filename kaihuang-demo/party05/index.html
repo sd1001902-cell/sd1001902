@@ -2915,6 +2915,7 @@ function castSk(G, u, id, loud, basic = false) {
   const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
   const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
   if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
+  if (u.kind==='bot' && G.r3 && ydMeleeHold(G,u,id)) return 'moving';
   if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
   if(sk.burst)return khBurstOpen(G,u,id,fail);
   if(sk.buff)return 'unknown';
@@ -3931,12 +3932,21 @@ function botAI(G, u, dt) {
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
     return;
   }
-  if (G.kind === 'dungeon') { const md = mechDuty(G, u); if (md) { ai.goal = null; ai.dz = 0; if (md === 1 && u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, md === 2, true); return } }
+  if (G.kind === 'dungeon') {
+    const md=mechDuty(G,u);
+    if (md) {
+      ai.goal=null; ai.dz=0;
+      if (md===1 && u.cast) cancelCast(G,u);
+      if (md===1 && G.yd && ydGuard(G,u)) return;
+      const t0=G.byId[u.target];
+      botAct(G,u,t0 && t0.alive && t0.team===1 ? t0 : foes[0],foes,md===2,true);
+      return;
+    }
+  }
   let dz = null, dzT = 99; for (const z of G.zones) if (z.team === 0 && z.kind !== 'soak' && z.t < dzT && inZone(z, u.x, u.y, 16)) { dz = z; dzT = z.t }
   if (dz && !(u === G.tank && dz.kind === 'cone')) {
     if (!ai.dz) { ai.dz = 1; ai.react = .25 + G.rnd() * .4 + (G.rnd() < .05 ? .7 : 0) }
-    if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react += skillReact(G, u) }      /* 子：反应慢的多站一会儿才走（21_skill.js） */
-    if (G.khDuty?.plan && (dz.khWave || dz.kh)===G.khDuty.plan.key && khReviewKnows(G,u)) ai.react=Math.min(ai.react,.23);
+    if (u.skill !== undefined && ai.dz === 1) { ai.dz = 2; ai.react = skillReact(G,u,dz) }
     ai.react -= dt;
     if (ai.react <= 0) { escapeZone(G, u, dz); ai.goal = null; if (u.cast) cancelCast(G, u); const t0 = G.byId[u.target]; botAct(G, u, t0 && t0.alive && t0.team === 1 ? t0 : foes[0], foes, false, true); return }
   } else ai.dz = 0;
@@ -4159,6 +4169,8 @@ function tickG(G) {
     const waveKey=z.khWave||z.kh;
     let impact=false;
     for (const u of G.units) if (u.team === z.team && u.alive && inZone(z, u.x, u.y, 0)) {
+      if (G.khDuty && u.kind==='bot' && !(u.swal>0) && !(z.kind==='cone' && skIsTank(G,u)))
+        khCrewLearn(G,u,khCrewZoneKey(G,z));
       if (z.ntShock && u===P && src?.id===G.night?.b) ntFaultWave(G,z.ntShock);
       if (waveKey && !impact && src?.kind==='boss' && !(u.swal>0)) {
         impact=true;
@@ -4539,10 +4551,36 @@ function splitSpot(G, m) {
 /* 坍缩：被点的人走到首领背后贴着站，全团好挤在一起又能接着打 */
 function gatherSpot(G, B) { const tk = G.tank && G.tank.alive ? G.tank : null; let dx = tk ? B.x - tk.x : 0, dy = tk ? B.y - tk.y : 1; const l = len2(dx, dy) || 1; const g = { x: B.x + dx / l * (B.r + 44), y: B.y + dy / l * (B.r + 44), r: 14 }; clampB(G, g); return g }
 const danceIn = (D, x, y) => { const dx = x - D.x, dy = y - D.y; return len2(dx, dy) >= 24 && Math.abs(angDiff(D.q * PI / 2, datan2(dy, dx))) < PI / 4 };
-function danceSpot(G, u, D) {
+function danceSpot(G, u, D, trained = false) {
   const tank = u === G.tank, mel = !tank && CLS[u.cls].auto && CLS[u.cls].auto.melee, base = D.q * PI / 2, off = clamp(u.ai.slot || 0, -.5, .5) * .6, g = { x: 0, y: 0, r: u.r };
-  for (const d of tank ? [150, 110, 80] : mel ? [115, 90, 70] : [215, 160, 110, 80]) { const an = base + (tank ? 0 : off); g.x = D.x + dcos(an) * d; g.y = D.y + dsin(an) * d; clampB(G, g); if (danceIn(D, g.x, g.y) && Math.abs(angDiff(base, datan2(g.y - D.y, g.x - D.x))) < PI / 4 - .12) return g }
+  // 熟手在内圈换区，保留与中心盲点的距离，减少下一拍要跑的路程。
+  const radii = trained ? (tank || mel ? [85, 70] : [140, 110, 80]) :
+    tank ? [150, 110, 80] : mel ? [115, 90, 70] : [215, 160, 110, 80];
+  for (const d of radii) { const an = base + (tank ? 0 : off); g.x = D.x + dcos(an) * d; g.y = D.y + dsin(an) * d; clampB(G, g); if (danceIn(D, g.x, g.y) && Math.abs(angDiff(base, datan2(g.y - D.y, g.x - D.x))) < PI / 4 - .12) return g }
   return g;
+}
+// 目的地在首领另一侧时沿切线绕开，避免每拍直冲首领，被碰撞推回原地。
+function danceDetour(u, boss, goal, dir) {
+  const dx = boss.x - u.x, dy = boss.y - u.y, forward = dx*u.mx + dy*u.my;
+  const side = dx*u.my - dy*u.mx, radius = boss.r + u.r;
+  if (forward <= 0 || forward >= dist(u, goal) || Math.abs(side) >= radius) return;
+  const d = len2(dx, dy), sin = Math.min(1, radius/d) * (Math.sign(side) || dir);
+  const cos = Math.sqrt(1 - sin*sin);
+  u.mx = (dx*cos - dy*sin)/d;
+  u.my = (dy*cos + dx*sin)/d;
+}
+// 仅在队友已开始应对时留住位移。风影的近战技会自动绕背，落点安全时仍可出手。
+function ydMeleeHold(G, u, id) {
+  const r = G.r3;
+  if ((!r.dance && !r.inhale) || (u.cls !== 'warrior' && u.cls !== 'rogue')) return false;
+  const leap = id === 'w_charge' || id === 'w_army' || id === 'r_step' || id === 'r_phantom';
+  const target = G.byId[u.target];
+  if (!leap && !(u.flags.t_windshadow && SK[id]?.range === 'melee' && hasBuff(u,'flurry') &&
+      target && !behind(u,target))) return false;
+  if (!ydPractice(G,u,r.dance ? 'dance' : 'inhale') || skLate(G,u)) return false;
+  if (leap || r.inhale) return true;
+  const d = target.r + u.r + 6;
+  return !danceIn(r.dance, target.x - dcos(target.face)*d, target.y - dsin(target.face)*d);
 }
 function mech3Tick(G, dt) {
   const R = G.r3; if (!R) return; const P = G.player, B = G.boss;
@@ -4650,8 +4688,26 @@ function mech3Duty(G, u) {
   // 躲旋风：看它的路线会不会扫到我
   for (const w of R.gales) { const al = (u.x - w.x) * w.dx + (u.y - w.y) * w.dy, pe = -(u.x - w.x) * w.dy + (u.y - w.y) * w.dx, lim = w.r + u.r + 26;
     if (al > -lim && Math.abs(pe) < lim && al / w.spd + Math.max(0, w.warm) < 2.6) { let sg = pe >= 0 ? 1 : -1; if (!inBox(fightBox(G), u.x - w.dy * sg * 70, u.y + w.dx * sg * 70, 20)) sg = -sg; dutyHold(u); u.mx = -w.dy * sg; u.my = w.dx * sg; return 1 } }
-  const I = R.inhale; if (I) { const e = G.byId[I.s]; if (e && e.alive) { const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1; if (d < e.r + I.a.r + u.r + 90) { dutyHold(u); u.mx = dx / d; u.my = dy / d; return 1 } u.target = e.id; return dutyStand(G, u) } }
-  const D = R.dance; if (D) { const g = danceSpot(G, u, D); if (len2(g.x - u.x, g.y - u.y) > 14) { dutyHold(u); moveTo(u, g.x, g.y, 8); return 1 } return dutyStand(G, u) }
+  // 吞噬和乱舞尚未结束时，熟手到位后继续留住影步和冲锋，避免主动回到危险区。
+  const I = R.inhale;
+  if (I) {
+    const e = G.byId[I.s];
+    if (e && e.alive) {
+      const dx = u.x - e.x, dy = u.y - e.y, d = len2(dx, dy) || 1;
+      if (d < e.r + I.a.r + u.r + 90) { dutyHold(u); u.mx = dx / d; u.my = dy / d; return 1 }
+      u.target = e.id; return dutyStand(G, u);
+    }
+  }
+  const D = R.dance;
+  if (D) {
+    const trained = ydPractice(G,u,'dance') > 0, g = danceSpot(G, u, D, trained);
+    if (dist(g,u) > 14) {
+      dutyHold(u); moveTo(u, g.x, g.y, 8);
+      if (trained && B) danceDetour(u, B, g, D.dir);
+      return 1;
+    }
+    return dutyStand(G, u);
+  }
   const S = R.spread; if (S && S.spots[u.id]) { const g = S.spots[u.id]; dutyHold(u); if (len2(g.x - u.x, g.y - u.y) > 12) { moveTo(u, g.x, g.y, 6); return 1 } return dutyStand(G, u) }
   if (R.splits.length) {
     const mi = R.splits.findIndex(m => m.id === u.id);
@@ -6560,6 +6616,75 @@ function raidNear(G, u) {
   return best;
 }
 
+/* 首领经验沿用固定队的逐人、逐首领记录。只影响反应和决策，不改命中、伤害或治疗。 */
+const KH_MASTERY_REDUCTION = [0,5,12,20,30,42,55,68,80,85,89,93,96];
+const KH_MASTERY_CAP = KH_MASTERY_REDUCTION.length-1;
+const khCrewLevel = x => Number.isFinite(x) ? clamp(Math.trunc(x),0,KH_MASTERY_CAP) : 0;
+const khCrewReduction = xp => KH_MASTERY_REDUCTION[khCrewLevel(xp)];
+function khCrewMastery(g,u) {
+  if (!g.raid || u.kind!=='bot' || !u.khCrewXP) return 0;
+  const id=raidCrewId(g.khDuty?.mob || g.boss?.mob);
+  return id ? khCrewLevel(u.khCrewXP[id]) : 0;
+}
+
+// 战斗内由首领的 khDuty 持有，角色层仅在有效团灭后保存，击杀或更换首领即结束这一轮复练。
+function khCrewNotes(g,u) {
+  const row=g.khDuty?.practice?.[u.id];
+  return row && row.name===u.name && row.soc===u.soc && row.cls===u.cls ? row.keys : null;
+}
+function khCrewFocused(g,u,key) {
+  if (!key || !g.khDuty || u.kind!=='bot') return false;
+  return !!(khCrewNotes(g,u)?.includes(key) || (g.khDuty.plan?.key===key && khReviewKnows(g,u)));
+}
+function khCrewLearn(g,u,key) {
+  const d=g.khDuty;
+  if (!d || u?.kind!=='bot' || u.skill===undefined || !Object.hasOwn(KH_REVIEW,key)) return;
+  let keys=khCrewNotes(g,u);
+  if (!keys) {
+    d.practice ??= {};
+    keys=[];
+    d.practice[u.id]={name:u.name,soc:u.soc,cls:u.cls,keys};
+  }
+  if (!keys.includes(key)) keys.push(key);
+  // 持续伤害的第一跳已经结算。中招后立刻恢复判断，不能站到下一跳还在等同一个延迟。
+  const job=u.ai?.sk?.d;
+  if (job?.on && job.key===key) job.late=job.wrong=job.forgot=0;
+}
+function khCrewZoneKey(g,z) {
+  return z.khWave || z.kh || (g.khDuty?.bolt===z ? 'bolt' : z.kind==='cone' ? 'front' : '');
+}
+// 用对象身份区分每一轮任务。只有真正分给这个人的任务能用到纠错，近线与远线分开。
+function khCrewTaskKey(g,task) {
+  if (!task) return '';
+  const y=g.yd, r=g.r3, m=g.m7;
+  if (y) {
+    if (task===y.gaze) return 'gaze';
+    if (task===y.scream) return 'scream';
+    if (task===y.shel) return 'shelter';
+    if (task===y.twin) return 'twin';
+    if (task===y.sludge) return 'sludge';
+    if (task===y.flap) return 'flap';
+  }
+  if (r) {
+    if (task===r.inhale) return 'inhale';
+    if (task===r.dance) return 'dance';
+    if (task===r.spread) return 'spread';
+    if (task===r.splits[0]) return 'split';
+    if (task===r.gather) return 'gather';
+    if (task===r.eat) return 'heart';
+  }
+  if (m) {
+    if (task===m.sink) return 'sea';
+    if (task===m.fog) return 'fog';
+    if (task===m.gore) return 'gore';
+    if (task===m.ram) return 'ram';
+    if (m.teth.includes(task)) return task.mode;
+    if (m.balls.includes(task)) return 'ball';
+    if (m.cores.includes(task)) return 'core';
+    if (task.kind==='neck' && m.stumps.includes(task)) return 'neck';
+  }
+  return '';
+}
 /* ================= 电脑队友的水平：会犯错的电脑（帮手「子」，2026-12-15） =================
    玩家原话：「电脑 ai 玩家不可能完全不犯错嘛，也有偶尔犯错，经常犯错的我就给他踢出去，组新的人。」
    - 每个电脑队友可以带一个水平 u.skill：一个 0–1 的数（1 最稳；癸的模拟玩家给的就是这个数），或者一个档名（'steady' / 'ok' / 'sloppy'），
@@ -6623,9 +6748,10 @@ function raidCrewStyle(name, cls, role) {
 }
 const raidCrewId = id => id === 'tq_xing' || id === 'tq_chao' ? 'tq_chen' : id;
 function raidCrewEase(G, u, key) {
-  const st = u.khCrewStyle, b = G.boss && raidCrewId(G.boss.mob);
-  const xp = b && u.khCrewXP ? u.khCrewXP[b] || 0 : 0;
-  return (st && st[1] === key ? .78 : st && st[2] === key ? 1.18 : 1) * (1 - Math.min(8, xp) * .04);
+  const st = u.khCrewStyle, xp = khCrewMastery(G,u);
+  // 普通出手和治疗沿用原有上限，机制反应随新等级继续改善。
+  const reduction = key==='me'||key==='re'||key==='it'||key==='wd' ? khCrewReduction(xp)/100 : Math.min(8,xp)*.04;
+  return (st && st[1]===key ? .78 : st && st[2]===key ? 1.18 : 1) * (1-reduction);
 }
 /* 新团员单次分工失误概率（很稳 3–5%、普通 12–20%、生疏 25–40%）。
    只在收到一次新任务时判定。熟练、延迟后补救及保护措施可能让实际漏机制次数更低。 */
@@ -6636,19 +6762,27 @@ function raidCrewRate(G, u, key = 'me') {
   const f = k === 'steady' ? s[key] / .18 : k === 'ok' ? (s[key] - .2) / .4 : (s[key] - .57) / .35;
   const style = u.khCrewStyle;
   const w = clamp(f + (style && style[1] === key ? -.3 : style && style[2] === key ? .3 : 0), 0, 1);
-  const id = G.boss && raidCrewId(G.boss.mob);
-  const xp = id && u.khCrewXP ? u.khCrewXP[id] || 0 : 0;
-  return (a + (b - a) * w) * (1 - Math.min(8, xp) * .04);
+  return (a + (b - a) * w) * (1 - khCrewReduction(khCrewMastery(G,u))/100);
 }
 /* 同一人连续两次失误后下一次必定集中注意。多人事件最多两人严重迟到，其余人仍有机会赶上。 */
 function raidCrewDecision(G, u, d) {
-  const k = skState(u);
-  const miss = G.rnd() < raidCrewRate(G, u) && (k.misses || 0) < 2;
+  const k = skState(u), xp=khCrewMastery(G,u);
+  d.key=khCrewTaskKey(G,d.task);
+  const focused=khCrewFocused(G,u,d.key);
+  const miss = G.rnd() < raidCrewRate(G, u) && !focused && (k.misses || 0) < 2;
   k.misses = miss ? (k.misses || 0) + 1 : 0;
   const e = skillOf(u).me * raidCrewEase(G, u, 'me');
   d.wrong = d.forgot = 0;
+  if (focused) { d.late=.06; return }
   if (!miss) { d.late = .08 + e * (.15 + .58 * G.rnd()); return }
   if (!(G.khCrewUntil > G.t)) { G.khCrewUntil = G.t + 1.8; G.khCrewMisses = 0 }
+  // 老队员偶尔反应偏慢，但不再因为一次随机失误整段站住 6–8 秒。
+  if (xp>=6) {
+    const severe=G.khCrewMisses<1 && G.rnd()<.45;
+    if (severe) G.khCrewMisses++;
+    d.late=severe ? 1.7+G.rnd()*.5 : .45+G.rnd()*.55;
+    return;
+  }
   const severe = G.khCrewMisses < 2 && G.rnd() < .58;
   if (severe) {
     G.khCrewMisses++; d.forgot = 1;
@@ -6711,14 +6845,17 @@ function skillHold(G, u) {
   }
   return G.t < k.hd;
 }
-/* 躲红圈：第一次发现脚下有圈时多算的反应时间（秒） */
-function skillReact(G, u) {
+/* 第一次发现脚下有圈时的总反应时间。熟手只判一次迟到。 */
+function skillReact(G, u, z) {
   const e = skillOf(u).re;
   if (G.raid) {
     const miss = G.rnd() < raidCrewRate(G, u, 're');
-    return .07 + e * .38 * raidCrewEase(G, u, 're') + (miss ? .85 + G.rnd() * .9 : 0);
+    if (khCrewFocused(G,u,khCrewZoneKey(G,z))) return .12;
+    const base=.07 + e * .38 * raidCrewEase(G, u, 're');
+    if (khCrewMastery(G,u)>=6) return .12 + base + (miss ? .4+G.rnd()*.6 : 0);
+    return u.ai.react + base + (miss ? .85 + G.rnd() * .9 : 0);
   }
-  return SK_HARD * (e * e * (.5 + G.rnd() * 1.2) + (G.rnd() < e * e * .5 ? .6 + G.rnd() * .8 : 0));
+  return u.ai.react + SK_HARD * (e * e * (.5 + G.rnd() * 1.2) + (G.rnd() < e * e * .5 ? .6 + G.rnd() * .8 : 0));
 }
 /* 站位以后：站错地方的那几秒——坦克站到大家那一边（首领的脸就冲着大家），输出站到首领正面 */
 function skillPos(G, u, tg, A, still) {
@@ -6740,11 +6877,13 @@ function skillIntr(G, u, I, e, fr) {
       if (G.raid) {
         I.skAt = Math.min(.83, I.at + (I.skAt - I.at) * raidCrewEase(G, w, 'it'));
         I.skMiss = G.rnd() < raidCrewRate(G, w, 'it');
-        if (G.khDuty?.plan?.key==='interrupt' && khReviewKnows(G,w)) I.skAt = Math.min(.4,I.skAt);
+        if (khCrewFocused(G,w,'interrupt')) { I.skAt = Math.min(.4,I.skAt); I.skMiss=false }
+        else if (khCrewMastery(G,w)>=8) I.skAt=Math.min(.55,I.skAt);
         // 只容一名队友补断，留出玩家自己救场的窗口。
         if (c.length > 1) {
           const second = c[(c.indexOf(w) + 1) % c.length];
-          if (G.rnd() < .58 * (1 - raidCrewRate(G, second, 'it'))) I.skB[second.id] = .87 + G.rnd() * .07;
+          const ready=khCrewFocused(G,second,'interrupt') || khCrewMastery(G,second)>=8;
+          if (G.rnd() < .58 * (1 - raidCrewRate(G, second, 'it')) || ready) I.skB[second.id] = ready ? .76 : .87 + G.rnd() * .07;
         }
       } else I.skMiss = G.rnd() < (.02 + Math.pow(s.it, 1.5) * .5) * SK_HARD;
     }
@@ -6769,8 +6908,8 @@ function raidCrewTask(G, u) {
   const Y = G.yd;
   if (Y) {
     if (Y.flap) return Y.flap;
-    if (Y.gaze && Y.gaze.end - G.t < 1.15) return Y.gaze;
-    if (Y.scream && Y.scream.end - G.t < 1) return Y.scream;
+    if (Y.gaze && Y.gaze.end - G.t < ydTurnWindow(G,u)) return Y.gaze;
+    if (Y.scream && Y.scream.end - G.t < ydStopWindow(G,u)) return Y.scream;
     if (Y.shel || Y.twin || Y.sludge) return Y.shel || Y.twin || Y.sludge;
   }
   const R = G.r3;
@@ -6787,10 +6926,6 @@ function skillDuty(G, u) {
     d.on = 1; d.t0 = G.t; d.task = task;
     if (G.raid) {
       raidCrewDecision(G, u, d);
-      // 复盘只影响上两次都在场的成员，沿用原有随机结果和严重失误保护。
-      if (G.khDuty?.plan && task && khReviewKnows(G,u) && khReviewTask(G,task)) {
-        d.late *= .6;
-      }
     }
     else { const e = S.me; if (G.rnd() < (.01 + e * e * .75) * SK_HARD) { d.late = 12; d.wrong = G.rnd() < .5 ? 1 : 0; d.forgot = 1 } else { d.late = e * e * (.6 + G.rnd() * 3) * SK_HARD; d.wrong = 0; d.forgot = 0 } }
   }
@@ -6812,7 +6947,12 @@ function skMarked(G, u) {
 }
 /* 记一次失误；有水平的电脑犯了错报一个 oops 事件（画面上头顶冒一句） */
 function skMis(G, u, why) { const m = u.mis || (u.mis = { hit: 0, intr: 0, die: 0, gap: 0, pull: 0 }); m[why] = (m[why] || 0) + 1; if (u.skill !== undefined && u.kind === 'bot' && why !== 'gap') ev(G, { k: 'oops', u: u.id, why }) }
-function skLateMis(G) { for (const u of G.party) if (u.alive && u.skill !== undefined && skLate(G, u)) skMis(G, u, 'hit') }
+function skLateMis(G,key) {
+  for (const u of G.party) if (u.alive && u.skill !== undefined && skLate(G,u)) {
+    if (key && u.ai.sk.d.key===key) khCrewLearn(G,u,key);
+    skMis(G,u,'hit');
+  }
+}
 /* 每拍最后：漏了的打断记在该断的人头上；吃了机制、倒下的记一笔。只数数 */
 function skillTick(G, dt) {
   const I = G.intr;
@@ -6830,9 +6970,9 @@ function skillTick(G, dt) {
       case 'losHit': case 'halfHit': case 'beamHit': case 'galeHit': case 'danceHit': case 'inhaleHit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;
       case 'brandBoom': if (e.n) { const t = G.byId[e.u]; if (t) skMis(G, t, 'hit') } break;      // 带着火没跑开，炸到了旁人
       case 'orbBoom': if (e.hit) { let b = null, bd = 1e9; for (const p of G.party) if (p.alive) { const d = len2(p.x - e.x, p.y - e.y); if (d < bd) { bd = d; b = p } } if (b) skMis(G, b, 'hit') } break;      // 火婴撞到人
-      case 'spreadBoom': if (e.bad) skLateMis(G); break;
-      case 'splitBoom': if (e.n < e.need) skLateMis(G); break;
-      case 'gatherBoom': if (e.n < 7) skLateMis(G); break;
+      case 'spreadBoom': if (e.bad) skLateMis(G,'spread'); break;
+      case 'splitBoom': if (e.n < e.need) skLateMis(G,'split'); break;
+      case 'gatherBoom': if (e.n < 7) skLateMis(G,'gather'); break;
       case 'soaked': if (e.n < 3) skLateMis(G); break;
       case 'padBoom': skLateMis(G); break;
       case 'die': { const t = G.byId[e.u]; if (t && t.team === 0) skMis(G, t, 'die') } break;
@@ -6844,8 +6984,8 @@ function skillTick(G, dt) {
       case 'm7hit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;      /* 天倾墟（23_mech7.js）：抵角冲到了不是坦克的人、站在冲的路上、坠海时没出来、线没做对 */
       /* 幽都狱第二步（乙，23_raid2.js）：撞墙、没躲到羽毛后、脸朝着四目、自号时在读条记在本人头上；喷泥线上人不够、双首齐啄副坦没过来、小鼍爬到了记在正「没反应过来」的人头上 */
       case 'ydWall': case 'ydBurn': case 'ydGazeHit': case 'ydScreamHit': { const t = G.byId[e.t]; if (t && t.team === 0) skMis(G, t, 'hit') } break;
-      case 'ydSludgeBoom': if (e.n < e.need) skLateMis(G); break;
-      case 'ydTwinHit': if (e.tk < 2) skLateMis(G); break;
+      case 'ydSludgeBoom': if (e.n < e.need) skLateMis(G,'sludge'); break;
+      case 'ydTwinHit': if (e.tk < 2) skLateMis(G,'twin'); break;
       case 'ydEat': skLateMis(G); break;
     }
   }
@@ -7965,7 +8105,7 @@ if (typeof anSet === 'function') {
    ydAbil 出招、ydCastDone 读条读完、ydTick 每拍结算、ydDuty 电脑（和开着自动的玩家）该去哪、ydTarget 该打谁、ydKill 有单位倒下、ydStage 进场清状态。状态都在 G.yd 里。
    鼍：沉泥（泥潭里它只挨四成五、回血——主坦把它拖出来）、喷泥（一条线上的人一起分摊）、鼍鼓（小鼍从场边爬向它，路上打死，爬到了它吃掉回血变凶）
    鸓：双首齐啄（主坦身边的人平分——副坦站过去）、焚风（三根御火羽，每根只护四个人）、振翅（全员往外推，撞上封墙要晕）
-   颙：大旱（全团一层层焦渴，泉眼每眼四口）、四目（到点还脸朝着它的挨）、自号（到点正在读条的挨）
+   颙：大旱（全团一层层焦渴，泉眼每眼三口）、四目（到点还脸朝着它的挨）、自号（到点正在读条的挨）
    饕餮：phase（七成、四成血仰头咆哮，换阶段；ph 写一招在哪几个阶段用）、with（两样一起出）、then（吞噬吸完马上接凶顽）
    随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2。 */
 function ydStage(G) { G.yd = { mud: [], sludge: null, drum: null, twin: null, shel: null, flap: null, dr: null, springs: [], gaze: null, scream: null, ph: null, force: 0 }; for (const u of G.party) { u.thirst = 0; u.kb = null } }
@@ -8115,6 +8255,57 @@ function mudSpot(G, B, u) {
     if (!inBox(F, x, y, u.r + 30)) continue; if (Y.mud.some(m => len2(x - m.x, y - m.y) < m.r + B.r * 2 + 50)) continue; const d = len2(x - u.x, y - u.y); if (d < bd) { bd = d; best = { x, y } } }
   return best;
 }
+// 先认出预警，临近结算再短移背身、停下读条。分工判定和实际走位共用同一提前量。
+function ydPractice(G, u, key) {
+  if (!G.raid || u.kind !== 'bot') return 0;
+  if (khCrewFocused(G, u, key)) return 1;
+  return Math.max(0, khCrewMastery(G, u) - 5) / (KH_MASTERY_CAP - 5);
+}
+const ydTurnWindow = (G, u) => 1.15 + .55 * ydPractice(G, u, 'gaze');
+const ydStopWindow = (G, u) => 1 + .45 * ydPractice(G, u, 'scream');
+const YD_TURN_TIME = .30, YD_STOP_TIME = .20;
+// 仅完成反应的队友才短暂停手。首领先于本拍的移动结算，瞬发技能也可能把朝向转回去。
+function ydGuard(G, u) {
+  const Y = G.yd;
+  if (Y.gaze) return Y.gaze.end - G.t <= YD_TURN_TIME && ydTurnWindow(G, u) > 1.15;
+  return !!Y.scream && Y.scream.end - G.t <= YD_STOP_TIME && ydStopWindow(G, u) > 1;
+}
+// 三眼九口。只安排队友往哪走，喝水仍按实际踩入、先到先喝结算。
+function ydSpringSeat(G, u) {
+  const ss = G.yd.springs, P = G.player;
+  const trained = u.kind === 'bot' && khCrewMastery(G, u) >= 6;
+  let reserved, spare = 0, near = null, best = Infinity;
+  if (trained) {
+    // 泉水每隔五层出现。健康、层数低的队友错开一层再去，给上一轮漏喝的人先走。
+    if (u.thirst < 6 && u.hp > u.hpMax * .65 && ss[0].dur - ss[0].t < G.yd.dr.a.gap) return null;
+    for (const s of ss) {
+      for (const id in s.res) {
+        const p = G.byId[id];
+        if (!p?.alive || !p.thirst) delete s.res[id];
+      }
+    }
+    if (P.alive && P.thirst && ss[0].t > 5 && !ss.some(s => s.res[P.id])) {
+      for (const s of ss) if (Object.keys(s.res).length < s.sips && (!reserved || dist(s, P) < dist(reserved, P))) reserved = s;
+    }
+  }
+  for (const s of ss) {
+    const n = s.sips - Object.keys(s.res).length - (s === reserved ? 1 : 0);
+    if (n <= 0) continue;
+    spare += n;
+    const d = dist(s, u);
+    if (d < best) { best = d; near = s }
+  }
+  if (trained && near) {
+    // 同层按波次轮换，避免总让队尾断水。已经领到名额的队员不再占第二个位置。
+    const wave = Math.floor((G.t + ss[0].t) / G.yd.dr.a.wave);
+    const rank = p => (p.id + wave) % G.party.length;
+    for (const p of G.party) {
+      if (p.kind !== 'bot' || !p.alive || p.thirst < u.thirst || (p.thirst === u.thirst && rank(p) >= rank(u))) continue;
+      if (!ss.some(s => s.res[p.id]) && --spare === 0) return null;
+    }
+  }
+  return near;
+}
 function ydDuty(G, u) {
   const Y = G.yd; if (!Y) return 0; const B = G.boss, F = fightBox(G), tank = isTank(G, u);
   if (u.kb) return 1;
@@ -8123,10 +8314,23 @@ function ydDuty(G, u) {
     const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy) || 1, an = datan2(dy, dx), room = boxReach(F, b.x, b.y, an, u.r + 26) - Y.flap.push;
     if (d > room) { dutyHold(u); const want = Math.max(b.r + u.r + 6, room - 20); if (room < b.r + u.r + 6) { const ca = datan2(F.cy - b.y, F.cx - b.x); moveTo(u, b.x + dcos(ca) * (b.r + u.r + 10), b.y + dsin(ca) * (b.r + u.r + 10), 6) } else moveTo(u, b.x + dx / d * want, b.y + dy / d * want, 6); return 1 }
     return dutyStand(G, u) } }
-  // 四目：最后一秒多往外走（脸就背过去了）
-  if (Y.gaze) { const b = G.byId[Y.gaze.s]; if (b && b.alive && Y.gaze.end - G.t < 1.15) { const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy) || 1; dutyHold(u); u.mx = dx / d; u.my = dy / d; return 1 } }
-  // 自号：最后一秒停手（不读条，瞬发的照放）
-  if (Y.scream && Y.scream.end - G.t < 1.0) { u.mx = u.my = 0; dutyHold(u); return 1 }
+  if (Y.gaze) {
+    const b = G.byId[Y.gaze.s], left = Y.gaze.end - G.t, window = ydTurnWindow(G, u);
+    if (b && b.alive && left < window) {
+      dutyHold(u);
+      if (window > 1.15 && left > YD_TURN_TIME) return dutyStand(G, u);
+      const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy) || 1;
+      u.mx = dx / d; u.my = dy / d; return 1;
+    }
+  }
+  if (Y.scream) {
+    const left = Y.scream.end - G.t, window = ydStopWindow(G, u);
+    if (left < window) {
+      dutyHold(u);
+      if (window > 1 && left > YD_STOP_TIME) return dutyStand(G, u);
+      u.mx = u.my = 0; return 1;
+    }
+  }
   // 焚风：去分给自己的那根羽毛
   const Sh = Y.shel; if (Sh && Sh.as) { const i = Sh.as[u.id]; if (i !== undefined) { const f = Sh.fs[i], an = (u.id % 4) * PI / 2 + .4, g = { x: f.x + dcos(an) * 20, y: f.y + dsin(an) * 14, r: u.r }; dutyHold(u); if (len2(g.x - u.x, g.y - u.y) > 12) { moveTo(u, g.x, g.y, 6); return 1 } return 2 } }
   // 双首齐啄：副坦贴着主坦站；别的人离开主坦身边
@@ -8147,7 +8351,10 @@ function ydDuty(G, u) {
   }
   // 大旱：焦渴到三层（泉眼快干了两层也去）就去喝一口：先在泉眼上记个名，免得五个人挤一眼
   if (Y.springs.length && (u.thirst || 0) >= 2) { let mine = Y.springs.find(s => s.res[u.id]);
-    if (!mine && (u.thirst >= 3 || Y.springs.some(s => s.t < 5))) { let bd = 1e9; for (const s of Y.springs) { const n = Object.keys(s.res).length; if (s.sips - n <= 0) continue; const d = len2(s.x - u.x, s.y - u.y); if (d < bd) { bd = d; mine = s } } if (mine) mine.res[u.id] = 1 }
+    if (!mine && (u.thirst >= 3 || Y.springs.some(s => s.t < 5))) {
+      mine = ydSpringSeat(G, u);
+      if (mine) mine.res[u.id] = 1;
+    }
     if (mine) { dutyHold(u); moveTo(u, mine.x, mine.y, 4); return 1 } }
   return 0;
 }
@@ -8350,7 +8557,7 @@ function khDutyTick(G) {
 /* 只在出手、点名和机制结算时触发。伤害和治疗的高频事件不进此处。 */
 function khDutyEvent(G, o) {
   const D = G.khDuty, P = G.player;
-  if (D.review) khReviewEvent(G,o);
+  khReviewEvent(G,o);
   if (!P.alive) return;
   const tk = D.role === 'tank', heal = D.role === 'heal', dps = D.role === 'dps';
   switch (o.k) {
@@ -8527,6 +8734,8 @@ function khAftershockTick(g,d) {
 
 /* 团队复盘只取机制的实际结算。UI 发给玩家的倒计时、提醒、超时交接都不单独记错。 */
 const KH_REVIEW={
+  bolt:['落雷中招','看到落雷立即出圈'],
+  front:['没躲开正面','下次提前侧移躲开正面'],
   interrupt:['漏断','轮到我们就提前打断，你盯好自己的读条'],
   cloud:['踩到疫云','净化后立刻出圈'],
   purify:['疫气传开了','牧师先解队友，你负责的净化仍留给你'],
@@ -8586,30 +8795,23 @@ function khReviewEvent(g,e){
     case 'eatEnd': if(e.left>0)key='heart';break;
     case 'm7regrow': if(e.n>0)key='neck';break;
     case 'm7hit': if(e.w==='sea')key='sea';else if(e.w==='gore'||e.w==='gorePath')key='gore';break;
-    case 'm7tethHit': key=e.mode;break;
+    case 'm7tethHit':
+      key=e.mode;
+      khCrewLearn(g,g.byId[e.a],key);
+      khCrewLearn(g,g.byId[e.b],key);
+      break;
   }
-  if(key)khReviewFault(g,key);
+  if(!key)return;
+  // 只给确实漏断或被点名命中的队员记错，不把全团伤害归到每个人头上。
+  if (e.k==='khUnstopped' && g.intr?.eid===e.u && g.intr.who==='bots')
+    khCrewLearn(g,g.byId[g.intr.skW],'interrupt');
+  else if (e.t!==undefined && (key==='gaze'||key==='scream'||key==='shelter'||key==='flap'||
+           key==='dance'||key==='inhale'||key==='sea'||key==='gore')) khCrewLearn(g,g.byId[e.t],key);
+  khReviewFault(g,key);
 }
 function khReviewKnows(g,u){
   const who=g.khDuty?.plan?.by[u.id];
   return !!who && u.kind==='bot' && u.name===who.name && u.soc===who.soc && u.cls===who.cls;
-}
-// 只有分给自己的同类机制才提前行动。金线和青线分开记。
-function khReviewTask(g,task){
-  const k=g.khDuty.plan.key,m=g.m7,y=g.yd,r=g.r3;
-  switch(k){
-    case 'split':return task===r?.splits[0];
-    case 'shelter':return task===y?.shel;
-    case 'sea':return task===m?.sink;
-    case 'near':case 'far':return task.mode===k && m?.teth.includes(task);
-    case 'ball':return m?.balls.includes(task);
-    case 'neck':return task.kind==='neck' && m?.stumps.includes(task);
-    case 'core':return m?.cores.includes(task);
-    case 'fog':case 'ram':case 'gore':return task===m?.[k];
-    case 'flap':case 'gaze':case 'scream':case 'twin':case 'sludge':return task===y?.[k];
-    case 'spread':case 'gather':case 'dance':case 'inhale':return task===r?.[k];
-    default:return false;
-  }
 }
 function khReviewAct(g,u,still){
   const k=g.khDuty.plan.key,j=g.night?.cast;
@@ -44323,18 +44525,24 @@ function crewSheet(m, lv) {
 const crewAvail = m => m.id === undefined || typeof socialAvail !== 'function' || socialAvail(m.id);
 /* 十人团本的首领经验跟着角色的固定队口碑走。重置周进度不清经验。
    招募候选只读，只有确实上场的成员才会写入。 */
+const crewMasterLabel = value => khCrewLevel(value) + '/' + KH_MASTERY_CAP;
+const crewBossName = id => id === 'tq_chen' ? '沉渊三祝' : MOB[id]?.n.split(' · ').pop() || '';
+// 灭团后优先看正在复练的首领，击杀后看下一场，避免拿其他首领的最高记录代替。
+const crewBossFocus = g => g.khCrew?.target || (g.khCrew?.streak && g.khCrew.focus) ||
+  raidCrewId(g.bossU?.find(b=>b.alive)?.mob) || g.khCrew?.focus;
 function crewRaidXP(u, bossId) {
   if (!u || typeof CH === 'undefined' || !CH || !CH.crewMem) return 0;
   const m = CH.crewMem[u.name || u.n], xp = m && m.master;
   if (!xp) return 0;
-  if (bossId) return xp[raidCrewId(bossId)] || 0;
-  let total = 0; for (const id in xp) total += xp[id] || 0;
+  if (bossId) return khCrewLevel(xp[raidCrewId(bossId)]);
+  let total = 0; for (const id in xp) total += khCrewLevel(xp[id]);
   return total;
 }
 function crewRaidProfile(u, bossId) {
   const c = u.cls || u.c, r = u.role || CREW_ROLE[c];
   const style = raidCrewStyle(u.name || u.n, c, r), xp = crewRaidXP(u, bossId);
-  return style[0] + (xp ? ' · ' + (bossId ? '熟练 ' + xp + '/8' : '经验 ' + xp) : '');
+  if (bossId) return '熟练 ' + crewMasterLabel(xp) + ' · ' + style[0];
+  return style[0] + (xp ? ' · 经验 ' + xp : '');
 }
 function crewRaidAttach(G, u) {
   if (!G || !G.raid || !u || u.kind !== 'bot') return;
@@ -44348,7 +44556,7 @@ function crewRaidBind(G) {
   if (!G || !G.raid || !CH) return;
   SAYS.clear(); SAY_T.clear(); SAY_G = -99;
   for (const u of G.party) crewRaidAttach(G, u);
-  G.khCrew = { target: '', start: 0, focus: '', streak: 0, tip: '', gain: 0, nextAsk: 3, ask: 0, checked: -1 };
+  G.khCrew = { target: '', start: 0, focus: '', streak: 0, tip: '', gain: 0, progress: '', nextAsk: 3, ask: 0, checked: -1 };
 }
 /* 先针对上次漏掉的分工出主意。分工做对了，就聊聊这个首领的其他打法。 */
 const CREW_FIX = {
@@ -44402,7 +44610,7 @@ function crewRaidFinish(G, win, mob) {
   if (!r || !CH || r.checked === G.tick) return;
   const id = raidCrewId(mob || r.target || (G.boss && G.boss.mob));
   r.checked = G.tick;
-  r.tip = ''; r.ask = 0; r.gain = 0;
+  r.tip = ''; r.ask = 0; r.gain = 0; r.progress = '';
   // 暂停操作触发撤退时，没有团灭，也不给经验或触发离队。
   if (G.khRetreat) { r.target = ''; return }
   const tips = CREW_RAID_TIPS[id];
@@ -44411,7 +44619,7 @@ function crewRaidFinish(G, win, mob) {
   const bots = G.party.filter(u => u.kind === 'bot');
   if (!bots.length) return;
   // 同一首领击杀给两点，有效尝试给一点；刚进场即退出不计。
-  const points = win ? 2 : r.target === id && G.t - r.start >= 12 ? 1 : 0;
+  const points = win ? 2 : r.target === id && G.t - r.start >= 12 - 1e-7 ? 1 : 0;
   if(points && typeof khLifeFight==='function')khLifeFight(G,bots,id,win);
   const lesson = points ? khReviewFinish(G,bots,id,win) : '';
   for (const u of bots) {
@@ -44420,14 +44628,21 @@ function crewRaidFinish(G, win, mob) {
     if (!points) continue;
     khRecallFight(G,u,id,win);
     if (!u.khCrewXP) crewRaidAttach(G, u);
-    const old = u.khCrewXP[id] || 0;
-    if (old < 8) { u.khCrewXP[id] = Math.min(8, old + points); r.gain++ }
+    const old = khCrewLevel(u.khCrewXP[id]);
+    u.khCrewXP[id] = Math.min(KH_MASTERY_CAP, old + points);
+    if (u.khCrewXP[id] > old) r.gain++;
   }
   r.target = ''; G.khCrewUntil = 0; G.khCrewMisses = 0;
   if (win) {
     r.streak = 0; r.nextAsk = 3;
     if (r.gain && typeof feed === 'function') feed(r.gain + ' 名队友更熟悉这场战斗了', '#a8d4b4');
   } else {
+    if (points) {
+      const levels = bots.map(u => u.khCrewXP[id]);
+      const low = Math.min(...levels), high = Math.max(...levels);
+      r.progress = (r.gain ? r.gain + ' 人熟练度 +1' : '队友熟练度已满') +
+        ' · ' + crewBossName(id) + ' ' + (low === high ? '' : low + '–') + crewMasterLabel(high);
+    } else r.progress = '战斗未满 12 秒，本次不加熟练度';
     r.streak++;
     const R = mkRng(skHash([G.seed, id, r.streak, 'crew'].join('|')));
     const advisor = bots[Math.floor(R() * bots.length)];
@@ -44454,17 +44669,18 @@ function crewWipeNote(G) {
   if (!r.tip) return '';
   const tired = r.ask && G.byId[r.ask];
   return '<div class="zcraid">' + esc(r.tip) +
-    (r.gain ? '<small>' + r.gain + ' 人本战熟练度 +1</small>' : '') +
+    (r.progress ? '<small>' + esc(r.progress) + '</small>' : '') +
     (tired && tired.khBreak ? '<div>' + esc(tired.name) + '「我想歇一场。」复活后点我的队伍头像，可以换人或留队。</div>' : '') + '</div>';
 }
 function crewRaidCard(G, u) {
   if (!G.raid) return '';
-  const x = u.khCrewXP || {}, p = G.khCrew && G.khCrew.focus;
-  const top = p && x[p] ? p : Object.keys(x).sort((a, b) => x[b] - x[a])[0];
-  const boss = top === 'tq_chen' ? '沉渊三祝' : top && MOB[top] ? MOB[top].n.split(' · ').pop() : '';
+  const x = u.khCrewXP || {}, top = crewBossFocus(G);
+  const boss = crewBossName(top), xp = khCrewLevel(x[top]);
+  const note = khCrewFocusText(G,u) || (khReviewKnows(G,u) ? '这次调整 · ' + KH_REVIEW[G.khDuty.plan.key][1] : '');
   return '<div class="zrow" style="color:#dec68e">' + esc(crewRaidProfile(u)) + '</div>' +
-    (boss ? '<div class="zrow"><span>' + esc(boss) + ' · 熟练 ' + x[top] + '/8</span><span>机制失误倾向降低 ' + x[top] * 4 + '%</span></div>' : '<div class="zrow">首领战坚持满 12 秒，团灭也能积累熟练度。</div>') +
-    (khReviewKnows(G,u) ? '<div class="zrow" style="color:#a8d4b4">这次调整 · ' + esc(KH_REVIEW[G.khDuty.plan.key][1]) + '</div>' : '') +
+    (boss ? '<div class="zrow"><span>' + esc(boss) + ' · 熟练 ' + crewMasterLabel(xp) + '</span><span>' +
+      (xp ? '机制失误倾向降低 ' + khCrewReduction(xp) + '%' : '击杀 +2，满 12 秒团灭 +1') + '</span></div>' : '') +
+    (note ? '<div class="zrow" style="color:#a8d4b4">' + esc(note) + '</div>' : '') +
     (u.khBreak ? '<div class="zrow" style="color:#efb18a">我想歇一场，能找人替我吗？</div>' : '');
 }
 /* 进副本：电脑的位置按固定队来（癸的 socialParty 先放了公会成员的位置不动） */
@@ -44535,7 +44751,7 @@ function crewJoin(G, u, c) {
 }
 /* ================= 界面 ================= */
 if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend', '<style>' +
-  '.zcraid{font:13px/1.5 var(--serif);text-align:left;color:#dec68e;padding:5px 0 3px;border-top:1px solid #5a4f3c;margin-top:6px}.zcraid small{color:#a8d4b4;margin-left:7px;white-space:nowrap}.zcraid div{color:#f0b492}.zrs.zraid .zr{width:clamp(116px,20vw,150px);padding:4px 3px}.zrs.zraid .zr>canvas{width:clamp(44px,13vh,68px);height:auto}.zrs.zraid .zr>small{font-size:11px;color:#d4b98a}.zrs.zraid .zr>span{font-size:10.5px}.zrs.zraid .zr>b{max-width:100%}' +
+  '.zcraid{font:13px/1.5 var(--serif);text-align:left;color:#dec68e;padding:5px 0 3px;border-top:1px solid #5a4f3c;margin-top:6px}.zcraid small{display:block;color:#a8d4b4;margin-top:3px}.zcraid div{color:#f0b492}.zrs.zraid .zr{width:clamp(116px,20vw,150px);padding:4px 3px}.zrs.zraid .zr>canvas{width:clamp(44px,13vh,68px);height:auto}.zrs.zraid .zr>small{font-size:11px;color:#d4b98a}.zrs.zraid .zr>span{font-size:10.5px}.zrs.zraid .zr>b{max-width:100%}' +
   '.zc1{display:flex;gap:14px;align-items:center;padding:0 4px 2px}.zc1>canvas{flex:0 0 auto;border:1px solid #5a4f3c;border-radius:4px;background:radial-gradient(ellipse at 50% 62%,#3a2f26,#141210)}' +
   '.zci{display:flex;flex-direction:column;gap:6px;min-width:280px}.zci>b{font:700 20px var(--serif);letter-spacing:2px;color:#f0e4c4}.zrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:#a89f8c}' +
   '.zci>b{display:flex;align-items:center;justify-content:space-between;gap:10px}.zci>b button{min-height:34px}.pop:has(.zcGear){width:min(100%,574px)}.zcGear{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.zcItem{display:flex;align-items:center;gap:6px;min-height:34px;border-bottom:1px solid #42382f;font-size:12px}.zcItem small{font-size:12px;color:#c1b599}.zcItem>canvas{flex:none}.zcItem>em{margin-left:auto;font:13px var(--num);color:#cdb78f}.zcLog{display:block}.zcLog .zcItem{min-height:39px}.zcLog small{margin-left:auto}' +
@@ -44599,7 +44815,7 @@ function openCrewCard(u) {
 function openRecruit(u, role) {
   const ex = G.party.map(q => q.name).concat(u.name), list = recruitPool(role, G.dg.lv, 4, { ex });
   const h = '<div class="zrs' + (G.raid ? ' zraid' : '') + '">' + list.map((c, i) => { const m = c.m, q = { cls: m.c, race: m.r, fac: CH.fac, lv: c.lv, name: m.n }, col = CREW_REP_COL[c.rep] || '#c8bfa8';
-    return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + (typeof botSpecN === 'function' ? botSpecN(m.c, m.n) + '·' : '') + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i>' + (G.raid ? '<small>' + esc(crewRaidProfile(m, G.khCrew && G.khCrew.focus)) + '</small>' : '') + '</button>' }).join('') + '</div>';
+    return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + (typeof botSpecN === 'function' ? botSpecN(m.c, m.n) + '·' : '') + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i>' + (G.raid ? '<small>' + esc(crewRaidProfile(m, crewBossFocus(G))) + '</small>' : '') + '</button>' }).join('') + '</div>';
   const actions = [{ t: '换一批', fn: () => openRecruit(u, role) }];
   if (G.raid) actions.push({ t: '返回', fn: () => openCrewCard(u) });
   popup('招人 · ' + ROLE_N[role], h, actions);
@@ -44642,7 +44858,7 @@ function crewEvents(G) {
     if (r) {
       if (e.k === 'seal' && G.byId[e.u]) {
         r.target = raidCrewId(G.byId[e.u].mob); r.start = G.t;
-        r.ask = 0; r.tip = ''; r.issue = '';
+        r.ask = 0; r.tip = ''; r.issue = ''; r.progress = ''; r.gain = 0;
         khReviewStart(G,r.target);
         for (const u of G.party) if (u.kind === 'bot') { u.khBreak = false; if (u.ai) u.ai.sk = null }
       } else if (e.k === 'khDuty' && e.bad && e.boss === r.target && CREW_FIX[e.task]) r.issue = e.task;
@@ -44674,10 +44890,27 @@ function drawSays(c, G, al) {
 /* 每个角色只留最近一场有效团灭的记录。参战者用社交编号、职业、名字核对；
    进本和换队友都会重用场上 id，不能把战术传给没见过这两次团灭的替补。 */
 const khReviewId = u => (Number.isInteger(u.soc)?u.soc:'-')+'|'+u.cls+'|'+u.name;
+// 个人记忆只在实际参战者之间传递。旧档没有 practice，仍可用原有的团队复盘。
+function khSavedPractice(last,id,u) {
+  if (!id || last?.boss!==id || !last.practice) return [];
+  const keys=last.practice[khReviewId(u)];
+  return Array.isArray(keys) ? keys.filter(k=>typeof k==='string' && Object.hasOwn(KH_REVIEW,k)) : [];
+}
+function khCrewFocusText(g,u) {
+  const last=CH?.khReview, id=crewBossFocus(g);
+  const keys=khCrewNotes(g,u) || khSavedPractice(last,id,u);
+  if (keys.length) return '重点练习 · '+KH_REVIEW[keys[keys.length-1]][1];
+  if (id && last?.boss===id && Object.hasOwn(KH_REVIEW,last.key) && last.ready?.includes(khReviewId(u)))
+    return '这次调整 · '+KH_REVIEW[last.key][1];
+  return '';
+}
 function khReviewStart(g,id) {
   const d=g.khDuty, last=CH?.khReview;
   if(!d||raidCrewId(d.mob)!==id)return;
   d.review={};
+  if (last?.boss===id) for (const u of g.party) {
+    if (u.kind==='bot') for (const k of khSavedPractice(last,id,u)) khCrewLearn(g,u,k);
+  }
   if(last?.boss!==id||!Object.hasOwn(KH_REVIEW,last.key)||!Array.isArray(last.ready))return;
   const team=g.party.filter(u=>u.kind==='bot'&&last.ready.includes(khReviewId(u)));
   if(!team.length)return;
@@ -44690,11 +44923,17 @@ function khReviewFinish(g,bots,id,win){
   // 保留收尾前 24 秒里的实际失误，重复命中只记一次。时限之外不推测团灭原因。
   const faults=raidCrewId(d?.mob)===id&&d?.review;
   const keys=faults ? Object.keys(faults).filter(k=>g.t-faults[k]<=24).sort((a,b)=>faults[b]-faults[a]) : [];
-  if(!keys.length){delete CH.khReview;return ''}
+  // 本人的实际中招可在本战直接纠错，有效团灭后同一队员继续练。与末段团灭原因分开记录。
+  const practice={};
+  if (raidCrewId(d?.mob)===id) for (const u of bots) {
+    const seen=khCrewNotes(g,u);
+    if (seen?.length) practice[khReviewId(u)]=seen.slice();
+  }
+  if(!keys.length && !Object.keys(practice).length){delete CH.khReview;return ''}
   const ids=bots.map(khReviewId);
   const ready=last?.boss===id&&Array.isArray(last.ids)?ids.filter(x=>last.ids.includes(x)):[];
   const key=ready.length&&Array.isArray(last.keys)?keys.find(k=>last.keys.includes(k)):'';
-  CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[]};
+  CH.khReview={boss:id,keys,ids,key:key||'',ready:key?ready:[],practice};
   if(!key)return '';
   const [cause,action]=KH_REVIEW[key];
   if(CH.guild&&typeof khLifeLog==='function'){
@@ -46756,7 +46995,9 @@ const MEET = (() => {
     const i=q.slot,m=q.pick||q.B[i];
     if(!m)return '<section class="ms-none">点选一名候选人<br>可更换专精、查看装备</section>';
     const h=career(m),r=role(m),rep=m.self?'队长':crewRep(m);
-    const prof=m.self?'由你亲自操作':(typeof crewRaidProfile==='function'?crewRaidProfile({...m,role:r}):rep);
+    const next=q.D.raid&&!m.self?q.D.stages[raidFrom(CH,q.id,q.heroic)]?.boss:null;
+    const prof=m.self?'由你亲自操作':next?raidCrewStyle(m.n,m.c,r)[0]:crewRaidProfile({...m,role:r});
+    const exp=next?'熟练 '+crewMasterLabel(crewRaidXP(m,next))+' · '+crewBossName(next):'';
     const title='<div class="ms-title">'+face(q,m,true)+'<div><b>'+esc(m.n)+'</b><span>'+RACE[m.r].n+' · '+classShort(m)+'</span>'+
       '<span>'+fcol(r,ROLE_N[r])+' · 装等 '+m.il+'</span><span style="color:'+(CREW_REP_COL[rep]||'#d8b472')+'">'+(m.self?'队长':esc(from(m))+' · '+esc(rep))+'</span></div></div>';
     const gear=gearSlots.map((k,j)=>{
@@ -46771,7 +47012,7 @@ const MEET = (() => {
     else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选专精</span>';
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
-      '<div class="ms-record"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc(prof)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
+      '<div class="ms-record"><span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
       '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
@@ -46901,6 +47142,9 @@ const MEET = (() => {
 .ms-title span{font-size:12px;line-height:1.5}
 .ms-record{display:flex;justify-content:space-between;gap:2px;font-size:12px;color:#c7af82;border-top:1px solid #4d412b}
 .ms-record span{color:#b8ab97}
+.ms-record .ms-trait,.ms-trait b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ms-trait:has(b){font-size:11px;line-height:12px}
+.ms-trait b{display:block;color:#ebcf91;font-weight:500}
 .ms-spec button{height:37px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .ms-spec b{color:#f4dfb2}
 .ms-spec span,.ms-own{font-size:11px}
@@ -46935,6 +47179,7 @@ const MEET = (() => {
   .ms-ten small{font-size:10.5px}
   .ms-row b{font-size:12px}
   .ms-filter button,.ms-count,.ms-record{font-size:11px}
+  .ms-trait:has(b)+span{display:none}
   .ms-foot button{padding:8px}
   .ms-foot .big{padding:6px 18px}
   .ms-body .ms-info{padding:0 4px 4px}
@@ -48487,12 +48732,12 @@ function khTalkDirect({W,chn,x,dg,target,pool,asked,now}){
   if(gear)return say(khTalkEquipment(p,W,x,slots),{topic:'gear'});
   if(shared){
     const b=asked||a?.last?.id||last?.boss;
-    const xp=b?crewRaidXP(p,b):0;
-    if(asked&&a?.last?.id!==asked)return say(xp?'咱俩练过'+khTalkName(b)+'，我的熟练度 '+xp+'/8。':'我没记到咱俩一起打过'+khTalkName(b)+'。');
+    const xp=b?crewRaidXP(p,b):0, level=crewMasterLabel(xp);
+    if(asked&&a?.last?.id!==asked)return say(xp?'咱俩练过'+khTalkName(b)+'，我的熟练度 '+level+'。':'我没记到咱俩一起打过'+khTalkName(b)+'。');
     const together=a?.runs?'咱俩一起通了 '+a.runs+' 次副本。':'';
-    if(a?.last)return say(together+'上次一起打'+khTalkName(b)+(a.last.win?'，过了！':'，没过。')+(xp?'我的熟练度 '+xp+'/8。':''),{boss:b,j:-1});
+    if(a?.last)return say(together+'上次一起打'+khTalkName(b)+(a.last.win?'，过了！':'，没过。')+(xp?'我的熟练度 '+level+'。':''),{boss:b,j:-1});
     if(a?.complete)return say(together+'上次打的是'+DUNGEON[a.complete].n+'，我负责'+ROLE_N[a.role]+'。');
-    if(xp)return say('咱们练过'+khTalkName(b)+'，熟练度 '+xp+'/8。');
+    if(xp)return say('咱们练过'+khTalkName(b)+'，熟练度 '+level+'。');
     const old=CH.crewMem?.[p.n]?.n;
     if(old)return say('之前一起打完过 '+old+' 趟，具体那场记不清了。');
     return say('还没记到一起通关的记录，有空一起打一次？');

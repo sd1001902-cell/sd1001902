@@ -64,6 +64,14 @@
 
 用 `node tests/heroic-gear-sim.cjs index.html` 快测三个尾王。加 `--full` 对三本共跑 168 场，另加 `--details` 输出逐场记录。默认使用刺客，每次从满状态单独开战，跳过行进和杂兵。T0 为北极天柜，T1 至 T3 为普通各阶套装配散件，H3 为保留普通黑龙掉落的英雄混装。
 
+## 团本队友熟练度
+
+集合石点选队员，查看所选难度下一名首领的熟练度。原有 8 级会保留，最高 12 级。击杀加 2，战斗满 12 秒后团灭加 1，主动撤退不加。普通和英雄共享同一首领经验。重整后点队友头像，可以查看这次重试要重点处理的招式。
+
+缩短反应时间、打断补位和个人纠错见[队友决策](src/raid/companion-ai.js)与[熟练度](src/raid/mastery.js)。[复盘](src/ui/statistics.js)只保留当前一轮重试记录。幽都狱的[背身、停手和喝水](src/raid/youdu.js)与[乱舞换区、吞噬时保留位移](src/combat/youdu.js)仍需队友实际移动到位，来不及时照常受伤。
+
+用 `node tests/raid-mastery-sim.cjs index.html 8 t_yong 24 T2 4500` 比较英雄团本队友的中招次数。可换为 12 级和 `t_hundun`、`t_taotie`。每场独立开战，脚本模拟玩家，只统计完整结算的机制。
+
 ## 团本重置
 
 主城「设置 → 兑换码」输入团本重置码。选择当前角色本周有击杀的一项团本难度或全部进度，点「确认重置」。每份存档限一次，取消不消耗。重打可重新获得掉落，保留原有装备和累计击杀。使用 `node tests/raid-gift-test.cjs index.html` 和 `node tests/gift-settings-test.cjs index.html` 验证，测试只用临时角色和随机码。
@@ -127,6 +135,9 @@ node tests/night-throne-test.cjs index.html
 node tests/talent-test.cjs index.html
 node tests/projectile-test.cjs index.html
 node tests/weekly-test.cjs index.html
+node tests/raid-experience-test.cjs index.html
+node tests/youdu-mastery-test.cjs index.html
+node tests/youdu-position-test.cjs index.html
 node tests/rewards-test.cjs index.html
 node tests/kun-hunt-test.cjs index.html
 node tests/five-map-test.cjs index.html

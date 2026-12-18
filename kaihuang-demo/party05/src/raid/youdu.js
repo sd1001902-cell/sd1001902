@@ -3,7 +3,7 @@
    ydAbil 出招、ydCastDone 读条读完、ydTick 每拍结算、ydDuty 电脑（和开着自动的玩家）该去哪、ydTarget 该打谁、ydKill 有单位倒下、ydStage 进场清状态。状态都在 G.yd 里。
    鼍：沉泥（泥潭里它只挨四成五、回血——主坦把它拖出来）、喷泥（一条线上的人一起分摊）、鼍鼓（小鼍从场边爬向它，路上打死，爬到了它吃掉回血变凶）
    鸓：双首齐啄（主坦身边的人平分——副坦站过去）、焚风（三根御火羽，每根只护四个人）、振翅（全员往外推，撞上封墙要晕）
-   颙：大旱（全团一层层焦渴，泉眼每眼四口）、四目（到点还脸朝着它的挨）、自号（到点正在读条的挨）
+   颙：大旱（全团一层层焦渴，泉眼每眼三口）、四目（到点还脸朝着它的挨）、自号（到点正在读条的挨）
    饕餮：phase（七成、四成血仰头咆哮，换阶段；ph 写一招在哪几个阶段用）、with（两样一起出）、then（吞噬吸完马上接凶顽）
    随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2。 */
 function ydStage(G) { G.yd = { mud: [], sludge: null, drum: null, twin: null, shel: null, flap: null, dr: null, springs: [], gaze: null, scream: null, ph: null, force: 0 }; for (const u of G.party) { u.thirst = 0; u.kb = null } }
@@ -153,6 +153,57 @@ function mudSpot(G, B, u) {
     if (!inBox(F, x, y, u.r + 30)) continue; if (Y.mud.some(m => len2(x - m.x, y - m.y) < m.r + B.r * 2 + 50)) continue; const d = len2(x - u.x, y - u.y); if (d < bd) { bd = d; best = { x, y } } }
   return best;
 }
+// 先认出预警，临近结算再短移背身、停下读条。分工判定和实际走位共用同一提前量。
+function ydPractice(G, u, key) {
+  if (!G.raid || u.kind !== 'bot') return 0;
+  if (khCrewFocused(G, u, key)) return 1;
+  return Math.max(0, khCrewMastery(G, u) - 5) / (KH_MASTERY_CAP - 5);
+}
+const ydTurnWindow = (G, u) => 1.15 + .55 * ydPractice(G, u, 'gaze');
+const ydStopWindow = (G, u) => 1 + .45 * ydPractice(G, u, 'scream');
+const YD_TURN_TIME = .30, YD_STOP_TIME = .20;
+// 仅完成反应的队友才短暂停手。首领先于本拍的移动结算，瞬发技能也可能把朝向转回去。
+function ydGuard(G, u) {
+  const Y = G.yd;
+  if (Y.gaze) return Y.gaze.end - G.t <= YD_TURN_TIME && ydTurnWindow(G, u) > 1.15;
+  return !!Y.scream && Y.scream.end - G.t <= YD_STOP_TIME && ydStopWindow(G, u) > 1;
+}
+// 三眼九口。只安排队友往哪走，喝水仍按实际踩入、先到先喝结算。
+function ydSpringSeat(G, u) {
+  const ss = G.yd.springs, P = G.player;
+  const trained = u.kind === 'bot' && khCrewMastery(G, u) >= 6;
+  let reserved, spare = 0, near = null, best = Infinity;
+  if (trained) {
+    // 泉水每隔五层出现。健康、层数低的队友错开一层再去，给上一轮漏喝的人先走。
+    if (u.thirst < 6 && u.hp > u.hpMax * .65 && ss[0].dur - ss[0].t < G.yd.dr.a.gap) return null;
+    for (const s of ss) {
+      for (const id in s.res) {
+        const p = G.byId[id];
+        if (!p?.alive || !p.thirst) delete s.res[id];
+      }
+    }
+    if (P.alive && P.thirst && ss[0].t > 5 && !ss.some(s => s.res[P.id])) {
+      for (const s of ss) if (Object.keys(s.res).length < s.sips && (!reserved || dist(s, P) < dist(reserved, P))) reserved = s;
+    }
+  }
+  for (const s of ss) {
+    const n = s.sips - Object.keys(s.res).length - (s === reserved ? 1 : 0);
+    if (n <= 0) continue;
+    spare += n;
+    const d = dist(s, u);
+    if (d < best) { best = d; near = s }
+  }
+  if (trained && near) {
+    // 同层按波次轮换，避免总让队尾断水。已经领到名额的队员不再占第二个位置。
+    const wave = Math.floor((G.t + ss[0].t) / G.yd.dr.a.wave);
+    const rank = p => (p.id + wave) % G.party.length;
+    for (const p of G.party) {
+      if (p.kind !== 'bot' || !p.alive || p.thirst < u.thirst || (p.thirst === u.thirst && rank(p) >= rank(u))) continue;
+      if (!ss.some(s => s.res[p.id]) && --spare === 0) return null;
+    }
+  }
+  return near;
+}
 function ydDuty(G, u) {
   const Y = G.yd; if (!Y) return 0; const B = G.boss, F = fightBox(G), tank = isTank(G, u);
   if (u.kb) return 1;
@@ -161,10 +212,23 @@ function ydDuty(G, u) {
     const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy) || 1, an = datan2(dy, dx), room = boxReach(F, b.x, b.y, an, u.r + 26) - Y.flap.push;
     if (d > room) { dutyHold(u); const want = Math.max(b.r + u.r + 6, room - 20); if (room < b.r + u.r + 6) { const ca = datan2(F.cy - b.y, F.cx - b.x); moveTo(u, b.x + dcos(ca) * (b.r + u.r + 10), b.y + dsin(ca) * (b.r + u.r + 10), 6) } else moveTo(u, b.x + dx / d * want, b.y + dy / d * want, 6); return 1 }
     return dutyStand(G, u) } }
-  // 四目：最后一秒多往外走（脸就背过去了）
-  if (Y.gaze) { const b = G.byId[Y.gaze.s]; if (b && b.alive && Y.gaze.end - G.t < 1.15) { const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy) || 1; dutyHold(u); u.mx = dx / d; u.my = dy / d; return 1 } }
-  // 自号：最后一秒停手（不读条，瞬发的照放）
-  if (Y.scream && Y.scream.end - G.t < 1.0) { u.mx = u.my = 0; dutyHold(u); return 1 }
+  if (Y.gaze) {
+    const b = G.byId[Y.gaze.s], left = Y.gaze.end - G.t, window = ydTurnWindow(G, u);
+    if (b && b.alive && left < window) {
+      dutyHold(u);
+      if (window > 1.15 && left > YD_TURN_TIME) return dutyStand(G, u);
+      const dx = u.x - b.x, dy = u.y - b.y, d = len2(dx, dy) || 1;
+      u.mx = dx / d; u.my = dy / d; return 1;
+    }
+  }
+  if (Y.scream) {
+    const left = Y.scream.end - G.t, window = ydStopWindow(G, u);
+    if (left < window) {
+      dutyHold(u);
+      if (window > 1 && left > YD_STOP_TIME) return dutyStand(G, u);
+      u.mx = u.my = 0; return 1;
+    }
+  }
   // 焚风：去分给自己的那根羽毛
   const Sh = Y.shel; if (Sh && Sh.as) { const i = Sh.as[u.id]; if (i !== undefined) { const f = Sh.fs[i], an = (u.id % 4) * PI / 2 + .4, g = { x: f.x + dcos(an) * 20, y: f.y + dsin(an) * 14, r: u.r }; dutyHold(u); if (len2(g.x - u.x, g.y - u.y) > 12) { moveTo(u, g.x, g.y, 6); return 1 } return 2 } }
   // 双首齐啄：副坦贴着主坦站；别的人离开主坦身边
@@ -185,7 +249,10 @@ function ydDuty(G, u) {
   }
   // 大旱：焦渴到三层（泉眼快干了两层也去）就去喝一口：先在泉眼上记个名，免得五个人挤一眼
   if (Y.springs.length && (u.thirst || 0) >= 2) { let mine = Y.springs.find(s => s.res[u.id]);
-    if (!mine && (u.thirst >= 3 || Y.springs.some(s => s.t < 5))) { let bd = 1e9; for (const s of Y.springs) { const n = Object.keys(s.res).length; if (s.sips - n <= 0) continue; const d = len2(s.x - u.x, s.y - u.y); if (d < bd) { bd = d; mine = s } } if (mine) mine.res[u.id] = 1 }
+    if (!mine && (u.thirst >= 3 || Y.springs.some(s => s.t < 5))) {
+      mine = ydSpringSeat(G, u);
+      if (mine) mine.res[u.id] = 1;
+    }
     if (mine) { dutyHold(u); moveTo(u, mine.x, mine.y, 4); return 1 } }
   return 0;
 }
