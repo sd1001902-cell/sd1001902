@@ -67,9 +67,17 @@ function khFireCost(u,id,base){
   if(id==='m_pyro'||(id==='m_bolt'&&!u.flags.t_frostbolt))return Math.round(base*.9);
   return base;
 }
+// 焰心（2026-12-18 玩家反馈：暴击高时一直炎爆，蓝撑不住）。原来几乎每发炎弹暴击都接全价炎爆，
+// 英雄团本 180 秒里有 110 多秒低于一成蓝，冰、雷法只有几秒。现在焰心炎爆只收四成法力，
+// 炎弹暴击给焰心每 8 秒最多一次（连环爆燃的追加不受限），增伤由 50% 改为 25%，木桩伤害和冰法接近。
+const KH_PYRO_PROC_COST = .4, KH_PYRO_PROC_DMG = 1.25, KH_PYRO_PROC_ICD = 8;
 function khSkillCost(G,u,id) {
   const a=u===G.player && G.khProc && khReady(G,id);
   if(a?.free||hasBuff(u, 'flurry'))return 0;
+  if(a && id==='m_pyro' && u.cls==='mage')return Math.round(khSkillCost0(G,u,id,a)*KH_PYRO_PROC_COST);
+  return khSkillCost0(G,u,id,a);
+}
+function khSkillCost0(G,u,id,a) {
   let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
   if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
     base=khFireCost(u,id,base);
@@ -247,7 +255,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'p_bloom': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) addBuff(p, 'hot', 10, { hps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
     case 'p_bell': addBuff(tg, 'bell', 5); break;
     case 'p_drain': addBuff(tg, 'drain', 6, { dps: 150 * m * u.pow, by: u.id, acc: 0, leech: .5 }); engage(G, tg, u); break;
-    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); break;
+    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?KH_PYRO_PROC_DMG:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); break;
     case 'm_freeze': for (const e of foes(170)) { dealDmg(G, u, e, 420 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 4); else if (e.alive) addBuff(e, 'slow', 4) } break;
     case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
   }

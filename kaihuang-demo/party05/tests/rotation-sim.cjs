@@ -65,7 +65,7 @@ function simulate(opt){
   function fight(stats,seed){
     const {g,b}=start(stats,seed),p=g.player;
     const casts={},offers={},used={};
-    let burst=0,onTarget=0;
+    let burst=0,onTarget=0,lowRes=0;
     // 英雄梼杌第 1 帧开怪。按相同的 180 秒窗口记账，提前团灭后余时为零伤害。
     const stop=frames+Number(raid);
     while(g.tick<stop&&g.state==='play'&&b.alive){
@@ -77,6 +77,8 @@ function simulate(opt){
         g.input.mx=p.mx;g.input.my=p.my;
       }
       tickG(g);
+      // 法力职业低于一成法力的时长，用来看蓝量能否撑住整场。
+      if(p.alive&&p.resMax&&CLS[p.cls].res?.n==='法力'&&p.res<p.resMax*.1)lowRes+=TICK;
       if(raid&&g.tick===1)assert.equal(b.combatT,TICK);
       for(const e of g.ev){
         if(e.k==='dmg'&&e.s===p.id&&e.t===b.id)onTarget+=e.v+(e.abs||0);
@@ -93,7 +95,7 @@ function simulate(opt){
     assert(g.tick===stop||(raid&&!p.alive&&!g.party.some(u=>u.alive)),'未跑满测试窗口');
     if(!raid)assert(b.alive&&p.alive&&b.combat&&g.calm<1&&b.taken===p.dmg);
     return {seed,damage:p.dmg,heal:p.heal,absorb:g.led?.m[p.id]?.ab||0,dps:p.dmg/opt.seconds,alive:p.alive,elapsed:(g.tick-Number(raid))*TICK,
-      burst,casts,offers,used};
+      burst,casts,offers,used,lowRes:+lowRes.toFixed(1),resEnd:Math.round(p.res)};
   }
   const rows=[];
   for(const cls of opt.class?.split(',')||CLS_LIST){
@@ -104,7 +106,7 @@ function simulate(opt){
       const total=key=>tests.reduce((s,t)=>s+Number(t[key]),0);
       const row={mode:opt.mode,solo:!!opt.solo,seconds:opt.seconds,cls,ti,spec:TREE[cls][ti].n,
         sub:TREE[cls][botSub(cls,ti)].n,role:stats.role,il:stats.gear.il,bar:stats.sk,proc:khPathDef(cls,ti).id,
-        runs:tests.length,alive:total('alive'),burst:total('burst'),
+        runs:tests.length,alive:total('alive'),burst:total('burst'),lowRes:+(total('lowRes')/tests.length).toFixed(1),resEnd:Math.round(total('resEnd')/tests.length),
         dps:total('damage')/(tests.length*opt.seconds),hps:total('heal')/(tests.length*opt.seconds),absorbPS:total('absorb')/(tests.length*opt.seconds)};
       for(const key of ['casts','offers','used']){
         const counts=row[key]={};

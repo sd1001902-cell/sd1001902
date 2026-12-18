@@ -1010,7 +1010,7 @@ const TREE = {
   mage: [
     { n: '炎', d: '暴击连珠，炎爆收尾', t: [
       { id: 'm11', n: '炽焰', max: 3, sk: 'm_bolt', dmg: .1, d: '炎弹伤害 +10%' }, { id: 'm12', n: '燃心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
-      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，命中后灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆，8 秒内下一发炎爆瞬发，直接伤害提高 50%' }] },
+      { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，命中后灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆（每 8 秒最多一次），8 秒内下一发炎爆瞬发，只耗四成法力，直接伤害提高 25%' }] },
     { n: '冰', d: '冻住再打碎', t: [
       { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, d: '霜环的冷却缩短 2 秒' },
       { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
@@ -2886,9 +2886,17 @@ function khFireCost(u,id,base){
   if(id==='m_pyro'||(id==='m_bolt'&&!u.flags.t_frostbolt))return Math.round(base*.9);
   return base;
 }
+// 焰心（2026-12-18 玩家反馈：暴击高时一直炎爆，蓝撑不住）。原来几乎每发炎弹暴击都接全价炎爆，
+// 英雄团本 180 秒里有 110 多秒低于一成蓝，冰、雷法只有几秒。现在焰心炎爆只收四成法力，
+// 炎弹暴击给焰心每 8 秒最多一次（连环爆燃的追加不受限），增伤由 50% 改为 25%，木桩伤害和冰法接近。
+const KH_PYRO_PROC_COST = .4, KH_PYRO_PROC_DMG = 1.25, KH_PYRO_PROC_ICD = 8;
 function khSkillCost(G,u,id) {
   const a=u===G.player && G.khProc && khReady(G,id);
   if(a?.free||hasBuff(u, 'flurry'))return 0;
+  if(a && id==='m_pyro' && u.cls==='mage')return Math.round(khSkillCost0(G,u,id,a)*KH_PYRO_PROC_COST);
+  return khSkillCost0(G,u,id,a);
+}
+function khSkillCost0(G,u,id,a) {
   let base=u.t2 ? tal2Cost(G,u,id) : skv(u,id,'cost');
   if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
     base=khFireCost(u,id,base);
@@ -3066,7 +3074,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'p_bloom': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) addBuff(p, 'hot', 10, { hps: 60 * m * u.pow, by: u.id, acc: 0 }); break;
     case 'p_bell': addBuff(tg, 'bell', 5); break;
     case 'p_drain': addBuff(tg, 'drain', 6, { dps: 150 * m * u.pow, by: u.id, acc: 0, leech: .5 }); engage(G, tg, u); break;
-    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); break;
+    case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?KH_PYRO_PROC_DMG:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); break;
     case 'm_freeze': for (const e of foes(170)) { dealDmg(G, u, e, 420 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 4); else if (e.alive) addBuff(e, 'slow', 4) } break;
     case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
   }
@@ -5181,7 +5189,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'm_pyro': {
       if (!S.hsNow && !(empowered && f.t_chase)) return false;
-      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); S.hsNow = 0; return true;
+      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?KH_PYRO_PROC_DMG:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); S.hsNow = 0; return true;
     }
     case 'm_ring': {
       if (!f.t_firering) return false;
@@ -5419,7 +5427,7 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
 /* PvE 的一次性强化。只挂在本局 G，不进人物存档、队友档案和跨图状态。
    普攻、装备追击、持续伤害、额外弹道没有 khFrom，不会递归触发。 */
 const KH_PROCS = Object.freeze({
-  mage:    {id:'m_pyro',   name:'焰心', color:'#ff9957', reset:true,  desc:'炎弹暴击后，炎爆立即就绪。下一发炎爆瞬发，直接伤害提高 50%。'},
+  mage:    {id:'m_pyro',   name:'焰心', color:'#ff9957', reset:true,  desc:'炎弹暴击后，炎爆立即就绪，每 8 秒最多一次。下一发炎爆瞬发，只耗四成法力，直接伤害提高 25%。'},
   warrior: {id:'w_quake',  name:'震怒', color:'#ffb665', reset:true,  desc:'重斩暴击后，震地立即就绪。下一次震地伤害提高 40%。'},
   paladin: {id:'pl_light', name:'圣辉', color:'#ffe484', reset:false, desc:'裁决暴击后，下一次圣疗瞬发，治疗量提高 30%。'},
   priest:  {id:'p_prayer', name:'回响', color:'#adf2d3', reset:false, desc:'愈合为生命不足一半的队友恢复生命后，下一次群愈瞬发，效果提高 25%。'},
@@ -5600,7 +5608,13 @@ function khProcOffer(g,u) {
 }
 function khProcDirect(g,u,target,key) {
   if(!key || u!==g.player)return;
-  if(u.cls==='mage' && key==='m_bolt')return khArcFire(g,u,1);
+  if(u.cls==='mage' && key==='m_bolt'){
+    // 炎弹暴击给焰心有间隔，高暴击时不会每发炎弹都接炎爆。
+    if(g.t<(u.khPyroIcd||0))return;
+    const a=khArcFire(g,u,1);
+    if(a)u.khPyroIcd=g.t+KH_PYRO_PROC_ICD;
+    return a;
+  }
   if((u.cls==='warrior' && key==='w_slash') || (u.cls==='paladin' && key==='pl_strike') ||
      (u.cls==='hunter' && key==='h_aim') ||
      (u.cls==='rogue' && key==='r_cut' && behind(u,target)))khProcOffer(g,u);
@@ -6340,8 +6354,8 @@ function khArcFire(g,u,chain) {
     return null;
   }
   if(!khPath(g,u))return khProcOffer(g,u);
-  return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:1.5,chain},
-    desc:'第 '+chain+' 发焰心。炎爆瞬发，直接伤害提高 50%。'});
+  return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:KH_PYRO_PROC_DMG,chain},
+    desc:'第 '+chain+' 发焰心。炎爆瞬发，只耗四成法力，直接伤害提高 25%。'});
 }
 function khArcKindled(g,u) {
   const p=u===g.player && khPath(g,u);
@@ -6370,7 +6384,7 @@ function khArcEcho(g,u,ids,m) {
 khRegister('mage',[
   {
     name:'焰心',id:'m_pyro',color:'#ff9957',skills:['m_bolt','m_pyro'],
-    steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆，下一发瞬发，直接伤害提高 50%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
+    steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆（每 8 秒最多一次），下一发瞬发，只耗四成法力，直接伤害提高 25%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
     after(g,u,p,id){if(id==='m_phoenix'&&p.rank===4)p.s.bird=true},
     hit(g,u,p,src,tg,amount,crit,o){
       if(src!==u || !o.khFrom)return;

@@ -1,7 +1,7 @@
 /* PvE 的一次性强化。只挂在本局 G，不进人物存档、队友档案和跨图状态。
    普攻、装备追击、持续伤害、额外弹道没有 khFrom，不会递归触发。 */
 const KH_PROCS = Object.freeze({
-  mage:    {id:'m_pyro',   name:'焰心', color:'#ff9957', reset:true,  desc:'炎弹暴击后，炎爆立即就绪。下一发炎爆瞬发，直接伤害提高 50%。'},
+  mage:    {id:'m_pyro',   name:'焰心', color:'#ff9957', reset:true,  desc:'炎弹暴击后，炎爆立即就绪，每 8 秒最多一次。下一发炎爆瞬发，只耗四成法力，直接伤害提高 25%。'},
   warrior: {id:'w_quake',  name:'震怒', color:'#ffb665', reset:true,  desc:'重斩暴击后，震地立即就绪。下一次震地伤害提高 40%。'},
   paladin: {id:'pl_light', name:'圣辉', color:'#ffe484', reset:false, desc:'裁决暴击后，下一次圣疗瞬发，治疗量提高 30%。'},
   priest:  {id:'p_prayer', name:'回响', color:'#adf2d3', reset:false, desc:'愈合为生命不足一半的队友恢复生命后，下一次群愈瞬发，效果提高 25%。'},
@@ -182,7 +182,13 @@ function khProcOffer(g,u) {
 }
 function khProcDirect(g,u,target,key) {
   if(!key || u!==g.player)return;
-  if(u.cls==='mage' && key==='m_bolt')return khArcFire(g,u,1);
+  if(u.cls==='mage' && key==='m_bolt'){
+    // 炎弹暴击给焰心有间隔，高暴击时不会每发炎弹都接炎爆。
+    if(g.t<(u.khPyroIcd||0))return;
+    const a=khArcFire(g,u,1);
+    if(a)u.khPyroIcd=g.t+KH_PYRO_PROC_ICD;
+    return a;
+  }
   if((u.cls==='warrior' && key==='w_slash') || (u.cls==='paladin' && key==='pl_strike') ||
      (u.cls==='hunter' && key==='h_aim') ||
      (u.cls==='rogue' && key==='r_cut' && behind(u,target)))khProcOffer(g,u);

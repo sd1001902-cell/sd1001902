@@ -10,8 +10,8 @@ function khArcFire(g,u,chain) {
     return null;
   }
   if(!khPath(g,u))return khProcOffer(g,u);
-  return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:1.5,chain},
-    desc:'第 '+chain+' 发焰心。炎爆瞬发，直接伤害提高 50%。'});
+  return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:KH_PYRO_PROC_DMG,chain},
+    desc:'第 '+chain+' 发焰心。炎爆瞬发，只耗四成法力，直接伤害提高 25%。'});
 }
 function khArcKindled(g,u) {
   const p=u===g.player && khPath(g,u);
@@ -40,7 +40,7 @@ function khArcEcho(g,u,ids,m) {
 khRegister('mage',[
   {
     name:'焰心',id:'m_pyro',color:'#ff9957',skills:['m_bolt','m_pyro'],
-    steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆，下一发瞬发，直接伤害提高 50%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
+    steps:['野外和副本中，炎弹与炎爆耗蓝降低 10%。炎弹暴击刷新炎爆（每 8 秒最多一次），下一发瞬发，只耗四成法力，直接伤害提高 25%。','连环爆燃。强化炎爆暴击有 50% 几率再获焰心，每轮最多三发。','烈焰回响。连续四次炎弹未暴击，下一发必暴。','朱雀每次召唤后的首次暴击额外点燃焰心。'],
     after(g,u,p,id){if(id==='m_phoenix'&&p.rank===4)p.s.bird=true},
     hit(g,u,p,src,tg,amount,crit,o){
       if(src!==u || !o.khFrom)return;

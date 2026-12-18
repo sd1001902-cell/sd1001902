@@ -15,10 +15,11 @@ function test(){
   {
     const {g,u,act}=scene(0);
     ok(khArcFire(g,u,1));eq(khPath(g,u),null);
-    u.res=71;act();
-    eq(u.res,71,'缺一点蓝时不能让副系消耗焰心需要的法力');
+    const need=khSkillCost(g,u,'m_pyro');eq(need,Math.round(72*KH_PYRO_PROC_COST),'焰心炎爆只收四成法力');
+    u.res=need-1;act();
+    eq(u.res,need-1,'缺一点蓝时不能让副系消耗焰心需要的法力');
     ok(!u.cast&&khReady(g,'m_pyro'));
-    u.res=72;u.mx=1;act(false);eq(u.res,0);ok(!u.cast&&!khReady(g,'m_pyro'));eq(u.mx,1);
+    u.res=need;u.mx=1;act(false);eq(u.res,0);ok(!u.cast&&!khReady(g,'m_pyro'));eq(u.mx,1);
     eq(g.ev.filter(e=>e.k==='khProcUse'&&e.id==='m_pyro').length,1);
   }
   {
@@ -28,7 +29,7 @@ function test(){
     const saved=u.cast;ok(khArcFire(g,u,1));act();eq(u.cast,saved);ok(khReady(g,'m_pyro'));
     cancelCast(g,u);u.gcd=0;
     b.fly=true;act();ok(khReady(g,'m_pyro'));b.fly=false;
-    u.res=28;g.khProc.until=g.t+.08;act();eq(u.cast?.id,'m_bolt','剩余时间来不及回蓝，不能一直空等');
+    u.res=khSkillCost(g,u,'m_pyro')-2;g.khProc.until=g.t+.08;act();eq(u.cast?.id,'m_bolt','剩余时间来不及回蓝，不能一直空等');
   }
   {
     const {g,u,b}=scene(0);let spent=0,bolts=0,hard=0;

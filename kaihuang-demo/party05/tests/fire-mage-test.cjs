@@ -89,12 +89,24 @@ function run(){
     finishCast(g,p);check.equal(p.res,0);
     p.gcd=0;g.khBasic=true;
     check.ok(khArcFire(g,p,1));
-    p.res=99;check.ok(khBasicReady(g,p,'m_bolt',e.id));
-    p.res=98;check.ok(!khBasicReady(g,p,'m_bolt',e.id));
-    p.res=71;check.equal(castSk(g,p,'m_pyro'),'res');check.ok(khReady(g,'m_pyro'));
-    p.res=72;check.equal(castSk(g,p,'m_pyro'),'ok');
+    // 焰心炎爆只收四成法力（72 × 0.4 = 29），自动炎弹仍要给它留够蓝。
+    check.equal(cost('m_pyro'),29);
+    p.res=56;check.ok(khBasicReady(g,p,'m_bolt',e.id));
+    p.res=55;check.ok(!khBasicReady(g,p,'m_bolt',e.id));
+    p.res=28;check.equal(castSk(g,p,'m_pyro'),'res');check.ok(khReady(g,'m_pyro'));
+    p.res=29;check.equal(castSk(g,p,'m_pyro'),'ok');
     check.equal(p.res,0);check.ok(!p.cast&&!khReady(g,'m_pyro'));
     addBuff(p,'flurry',2);check.equal(cost('m_pyro'),0);
+    // 炎弹暴击给焰心每 8 秒最多一次；间隔内的暴击不再刷新炎爆。
+    delete p.buffs?.flurry;if(Array.isArray(p.buffs))p.buffs=p.buffs.filter(b=>b.id!=='flurry');
+    khClear(g,'m_pyro');p.khPyroIcd=0;
+    khProcDirect(g,p,e,'m_bolt');check.ok(khReady(g,'m_pyro'),'首发暴击给焰心');
+    check.equal(p.khPyroIcd,g.t+KH_PYRO_PROC_ICD);
+    khClear(g,'m_pyro');g.t+=KH_PYRO_PROC_ICD-.5;
+    khProcDirect(g,p,e,'m_bolt');check.ok(!khReady(g,'m_pyro'),'8 秒内的暴击不给焰心');
+    g.t+=1;
+    khProcDirect(g,p,e,'m_bolt');check.ok(khReady(g,'m_pyro'),'过了 8 秒再暴击又给焰心');
+    check.equal(KH_PYRO_PROC_DMG,1.25);check.equal(KH_PYRO_PROC_COST,.4);
     check.equal(SK.m_bolt.cost,30);check.equal(SK.m_pyro.cost,80);
   }
   // 用同一随机值连打两发炎弹。首发未暴击，第二发因薪火提高 3 个百分点而暴击并清层。

@@ -410,7 +410,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'm_pyro': {
       if (!S.hsNow && !(empowered && f.t_chase)) return false;
-      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?1.5:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); S.hsNow = 0; return true;
+      addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?KH_PYRO_PROC_DMG:1)), hs: f.hotstreak ? 1 : 0, big: 1, t2hs: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); S.hsNow = 0; return true;
     }
     case 'm_ring': {
       if (!f.t_firering) return false;
