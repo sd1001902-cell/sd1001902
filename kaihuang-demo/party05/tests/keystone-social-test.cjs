@@ -22,8 +22,8 @@ function trial(){
   const W=socWorld(),wk=ksWeekN(),realDg=new Set(KS_DG.map(ksDgN));
   const best=lv=>{const o={};for(const dg of KS_DG)o[dg]={lv,time:Math.round(ksLimit(dg)*.8),inTime:true};return o};
 
-  // 开关关着：频道不说秘境的话，找队伍也不出车
-  check.equal(KS_ON,false);
+  // 开关（线上默认开，?ks=0 关）关着时：频道不说秘境的话，找队伍也不出车
+  check.equal(KS_ON,true,'线上默认打开');KS_ON=false;
   const anyCap=W.P.find(p=>p.f===CH.fac&&socLv(W,p,socNow())>=LV_CAP);
   check.ok(anyCap,'世界里有满级的电脑玩家');
   check.equal(ksChatW(W,anyCap,LV_CAP,21),0);

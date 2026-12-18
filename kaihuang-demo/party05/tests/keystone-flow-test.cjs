@@ -15,8 +15,8 @@ function exercise(){
   CH=make('镇石试跑');SAVE.chars=[CH];SAVE.cur=0;
   const ps=charStats(CH);
 
-  // 开关：线上默认关，没打开前满级通关也不掉镇石
-  check.equal(KS_ON,false);
+  // 开关：线上默认开；用 ?ks=0 关掉以后满级通关也不掉镇石
+  check.equal(KS_ON,true,'线上默认打开');KS_ON=false;
   const fake={kind:'dungeon',dgId:'ruins',result:'win'};
   check.equal(ksAfterNormal(CH,fake),null);
   check.equal(CH.keystone,undefined);
@@ -42,12 +42,15 @@ function exercise(){
   check.equal(seen.size,4);check.equal(hard.size,2);
   check.equal(ksSeason(ksWeekN()),null);
 
-  // 层数缩放：血量、伤害每层乘 1.08，五个本各自有限时
-  const g2=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:2}}), g6=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:6}});
-  check.ok(Math.abs(g6.hpT/g2.hpT-KH_KEYSTONE.grow**4)<1e-9);
+  // 层数缩放：血量每层乘 hpGrow、伤害每层乘 grow，五个本各自有限时
+  const g2=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:2}}), g6=newDungeon(ps,'xiong',7,{auto:true,ks:{lv:6}}), hg=KH_KEYSTONE.hpGrow;
+  check.ok(hg>1&&hg<=KH_KEYSTONE.grow,'血量每层涨得不比伤害快');
+  check.ok(Math.abs(g6.hpT/g2.hpT-hg**4)<1e-9);
   check.ok(Math.abs(g6.ks.dmgK/g2.ks.dmgK-KH_KEYSTONE.grow**4)<1e-9);
+  check.ok(Math.abs(g6.ks.sc-hg**4)<1e-9&&Math.abs(ksNeedK(g6)-hg**-2)<1e-9,'打够多少血的门槛按层数开根号涨');
+  check.equal(ksNeedK(newDungeon(ps,'xiong',7,{})),1,'普通本门槛不变');
   const hp=g=>g.units.filter(u=>u.team===1).map(u=>u.hpMax);
-  hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-KH_KEYSTONE.grow**4)<.01,'第 '+i+' 只怪血量没按层数涨'));
+  hp(g6).forEach((v,i)=>check.ok(Math.abs(v/hp(g2)[i]-hg**4)<.01,'第 '+i+' 只怪血量没按层数涨'));
   check.equal(g2.dg.lv,LV_CAP);check.ok(!DUNGEON.xiong.ks,'不改原来的五人本');
   for(const id of KS_DG)check.ok(ksLimit(id)>0);
 

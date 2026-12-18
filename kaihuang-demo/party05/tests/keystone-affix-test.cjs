@@ -25,6 +25,11 @@ function exercise(){
     check.equal(b.hp,Math.round(b.hpMax*.5)+Math.round(b.hpMax*.15));
     if(far)check.equal(far.hp,Math.round(far.hpMax*.5),'离得远的不该回血');
     check.ok(g.ev.some(e=>e.k==='ksFeast'));
+    // 首领不吃饕餮的血；鲲化召出来的小鲲倒下也不算（不然鲲化周首领越打越满）
+    const c=foes(g).find(e=>e!==b);if(c){c.x=b.x+40;c.y=b.y;c.kind='boss';c.hp=Math.round(c.hpMax*.5);kill(g,b,g.player);check.equal(c.hp,Math.round(c.hpMax*.5),'首领不该回血')}
+    const g2=fresh(['taotie','kunhua']);fight(g2);
+    const [k,m]=foes(g2);k.ksKun=1;m.x=k.x+50;m.y=k.y;m.hp=Math.round(m.hpMax*.5);
+    kill(g2,k,g2.player);check.equal(m.hp,Math.round(m.hpMax*.5),'小鲲倒下不该给同伴回血');
   }
   // 相柳：怪死留六秒毒池，站在里面每秒掉 4% 最大生命；首领不留
   {

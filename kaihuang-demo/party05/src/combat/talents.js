@@ -532,7 +532,7 @@ function tal2Tick(G, u, dt) {
   if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
-    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
+    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
   }
   if (S.phx) {      // 朱雀：绕着飞，每秒吐一团火
     const B = S.phx; B.t -= dt; B.a += dt * 2.2; B.acc -= dt;

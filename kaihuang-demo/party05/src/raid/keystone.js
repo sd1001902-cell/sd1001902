@@ -3,8 +3,8 @@
    带镇石进本：怪按层数涨血涨伤害（KH_KEYSTONE），限时、镇压度要满、每倒一人加 5 秒，本周词缀按周数轮换。
    不改原来五个本的战斗：只在 G.ks 存在时接管刷怪、伤害系数和几个钩子（tick.js、engine.js、five-map.js、party-ai.js、enemies.js）。
    电脑队友对词缀的应对沿用团本熟练度新规则（khCrewRateBase）：每个本每个词缀单独记熟练，满级大幅少错但不为零。 */
-/* 总开关：界面和掉镇石还没做完以前，线上默认关着；网址带 ?ks=1 才打开（测试里直接改成 true） */
-let KS_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ks') === '1';
+/* 总开关：第一期四块都做完了，线上默认打开；网址带 ?ks=0 可以整个关掉（出问题时临时躲开用，测试里也直接改） */
+let KS_ON = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('ks') === '0');
 const KS_DG = ['ruins', 'xiong', 'xuangong', 'liubo', 'tiangui'];
 const KS_MIN = 2, KS_TOP = 20, KS_LOOT_TOP = 15, KS_DEATH_S = 5;
 const KS_NEED = 10000, KS_REQ_BP = 8600, KS_OPT_MOB = 363;      // 镇压度按万分记：必经小怪合计 86%，四队可选小怪各 14.5%，全清约 115%
@@ -130,14 +130,16 @@ function ksReqShare(id) {
   return out;
 }
 function ksInit(G, id, o) {
-  const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = Math.pow(K.grow, lv - KS_MIN);
+  const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = Math.pow(K.hpGrow || K.grow, lv - KS_MIN), dk = Math.pow(K.grow, lv - KS_MIN);
   G.hpT = K.talK * K.hp * sc;
   G.dmgT = K.tald.slice();
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
-  G.ks = { dg: id, lv, aff, has, dmgK: K.dmg * sc * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
 }
+// 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
+function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
 const ksTime = G => G.ks.res ? G.ks.res.time : G.t - G.ks.t0 + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
   const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
@@ -194,9 +196,9 @@ function ksKill(G, u) {
   }
   if (u.kind === 'boss') return;
   if (K.has.xiangliu) { K.pools.push({ id: ++K.poolN || (K.poolN = 1), x: u.x, y: u.y, r: 70, t: 6, acc: 0 }); ev(G, { k: 'ksPool', x: u.x, y: u.y }) }
-  if (K.has.taotie) {
+  if (K.has.taotie && !u.ksKun) {      // 饕餮只喂小怪：首领不回血，小鲲倒下也不算（不然鲲化周首领永远打不死）
     let n = 0;
-    for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .15)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
+    for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.kind !== 'boss' && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .15)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
     if (n) ev(G, { k: 'ksFeast', u: u.id, n });
   }
 }

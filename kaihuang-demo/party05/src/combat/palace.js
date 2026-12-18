@@ -37,7 +37,7 @@ function m4Fire(G, e, a) {
       if (M.grab) return false; const v = pickMarks(G, e, 1, 'snN')[0]; if (!v) return false;
       const tk = G.tank && G.tank.alive ? G.tank : v, base = datan2(e.y - tk.y, e.x - tk.x); let h = null, hs = -1e9;      // 叼起来往后一跳（离开坦克），好让人看清爪子底下挂着谁；不跳到羽刺上
       for (const da of [0, .7, -.7, 1.4, -1.4]) { const q = { x: e.x + dcos(base + da) * 90, y: e.y + dsin(base + da) * 90, r: e.r + 30 }; clampB(G, q); let sc = len2(q.x - e.x, q.y - e.y) - Math.abs(da) * 20; for (const z of G.zones) if (z.spike && len2(z.x - q.x, z.y - q.y) < z.r + 60) sc -= 200; if (sc > hs) { hs = sc; h = q } }
-      M.grab = { e: e.id, v: v.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need, acc: 0, a, hx: h.x, hy: h.y };
+      M.grab = { e: e.id, v: v.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need * ksNeedK(G), acc: 0, a, hx: h.x, hy: h.y };      /* 山海秘境：门槛按层数开根号涨（raid/keystone.js） */
       e.stun = a.t + .2; e.swing = null; e.act = 'raise'; e.actT = 0; m4Hold(G, v, a.t + .3);
       ev(G, { k: 'm4snatch', u: e.id, t: v.id, n: a.n, dur: a.t }); return true;
     }
@@ -57,7 +57,7 @@ function m4Fire(G, e, a) {
         if (i === ri) return; const f = mkMob(G, 'xg_huan', e.lv, q[0], q[1], {}); f.kind = 'boss'; f.combat = true; f.combatT = G.t; f.pow = e.pow; f.m4of = e.id; f.m4bolt = 1.2 + G.rnd() * 1.5;
         f.face = datan2(160 - q[1], -q[0]); f.act = 'raise'; f.actT = 0; if (G.tank && G.tank.alive) addThreat(f, G.tank, 1e9); fakes.push(f.id);      // 幻象只盯着坦克（坦克就不会去嘲讽它们）
       });
-      M.mir = { e: e.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need, a, fakes, pops: 0, ri };
+      M.mir = { e: e.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need * ksNeedK(G), a, fakes, pops: 0, ri };
       const onFake = z => spots.some((q, j) => j !== ri && len2(q[0] - z.x, q[1] - z.y) <= z.r + 50);      // 化烟把幻象脚下已经铺着的灼地、箭雨、毒雾、兽夹吹散（不然幻象一落地就挨打，算不到谁头上）
       for (let i = G.fz.length - 1; i >= 0; i--) if (onFake(G.fz[i])) G.fz.splice(i, 1); for (let i = G.traps.length - 1; i >= 0; i--) if (onFake(G.traps[i])) G.traps.splice(i, 1);
       for (const u of G.party) if (u.alive) {      // 玩家手上的目标丢了，要自己找；电脑队友愣一下（0.7～1.7 秒）才认出真身

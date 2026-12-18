@@ -5322,7 +5322,7 @@ function tal2Tick(G, u, dt) {
   if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
-    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
+    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
   }
   if (S.phx) {      // 朱雀：绕着飞，每秒吐一团火
     const B = S.phx; B.t -= dt; B.a += dt * 2.2; B.acc -= dt;
@@ -7516,7 +7516,7 @@ function m4Fire(G, e, a) {
       if (M.grab) return false; const v = pickMarks(G, e, 1, 'snN')[0]; if (!v) return false;
       const tk = G.tank && G.tank.alive ? G.tank : v, base = datan2(e.y - tk.y, e.x - tk.x); let h = null, hs = -1e9;      // 叼起来往后一跳（离开坦克），好让人看清爪子底下挂着谁；不跳到羽刺上
       for (const da of [0, .7, -.7, 1.4, -1.4]) { const q = { x: e.x + dcos(base + da) * 90, y: e.y + dsin(base + da) * 90, r: e.r + 30 }; clampB(G, q); let sc = len2(q.x - e.x, q.y - e.y) - Math.abs(da) * 20; for (const z of G.zones) if (z.spike && len2(z.x - q.x, z.y - q.y) < z.r + 60) sc -= 200; if (sc > hs) { hs = sc; h = q } }
-      M.grab = { e: e.id, v: v.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need, acc: 0, a, hx: h.x, hy: h.y };
+      M.grab = { e: e.id, v: v.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need * ksNeedK(G), acc: 0, a, hx: h.x, hy: h.y };      /* 山海秘境：门槛按层数开根号涨（raid/keystone.js） */
       e.stun = a.t + .2; e.swing = null; e.act = 'raise'; e.actT = 0; m4Hold(G, v, a.t + .3);
       ev(G, { k: 'm4snatch', u: e.id, t: v.id, n: a.n, dur: a.t }); return true;
     }
@@ -7536,7 +7536,7 @@ function m4Fire(G, e, a) {
         if (i === ri) return; const f = mkMob(G, 'xg_huan', e.lv, q[0], q[1], {}); f.kind = 'boss'; f.combat = true; f.combatT = G.t; f.pow = e.pow; f.m4of = e.id; f.m4bolt = 1.2 + G.rnd() * 1.5;
         f.face = datan2(160 - q[1], -q[0]); f.act = 'raise'; f.actT = 0; if (G.tank && G.tank.alive) addThreat(f, G.tank, 1e9); fakes.push(f.id);      // 幻象只盯着坦克（坦克就不会去嘲讽它们）
       });
-      M.mir = { e: e.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need, a, fakes, pops: 0, ri };
+      M.mir = { e: e.id, t: a.t, dur: a.t, hp0: e.hp, need: e.hpMax * a.need * ksNeedK(G), a, fakes, pops: 0, ri };
       const onFake = z => spots.some((q, j) => j !== ri && len2(q[0] - z.x, q[1] - z.y) <= z.r + 50);      // 化烟把幻象脚下已经铺着的灼地、箭雨、毒雾、兽夹吹散（不然幻象一落地就挨打，算不到谁头上）
       for (let i = G.fz.length - 1; i >= 0; i--) if (onFake(G.fz[i])) G.fz.splice(i, 1); for (let i = G.traps.length - 1; i >= 0; i--) if (onFake(G.traps[i])) G.traps.splice(i, 1);
       for (const u of G.party) if (u.alive) {      // 玩家手上的目标丢了，要自己找；电脑队友愣一下（0.7～1.7 秒）才认出真身
@@ -9068,12 +9068,15 @@ function botTalUnit(G, u) {
   heroExtra(G, u, s);
 }
 
-/* 山海秘境（镇石，raid/keystone.js）：怪的血量和打人的伤害每层乘 grow（2 层为 1）。
+/* 山海秘境（镇石，raid/keystone.js）：怪打人的伤害每层乘 grow，怪的血量每层乘 hpGrow（2 层都为 1）。
+   需求原定血量、伤害都每层乘 1.08；模拟里血量涨这么快，限时（按 2 层用时定）到七八层就没人赶得上，所以血量的指数单独调小（需求里写了「必要时改指数」）。
    talK 是满级队友点满天赋后怪物血量的底数（同天鬼泽 DG_TALK），hp、dmg 是整体再乘的系数；dgHp 按本再乘 [小怪, 首领]，dgDmg 按本再乘伤害。
    tald 是满级队友点了天赋挨打的系数（同 DG_TALD 的意思：[坦克, 别人]，别人只在首领战乘）。
-   limit 是每个本的限时（秒）：按满熟练、平均装等的队伍打 2 层的平均用时乘 1.3 定（keystone-scale-sim.cjs）。 */
-const KH_KEYSTONE = { grow: 1.08, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: {}, tald: [1.2, 1.6],
-  limit: { ruins: 900, xiong: 960, xuangong: 960, liubo: 1020, tiangui: 1020 } };
+   limit 是每个本的限时（秒）：满熟练度、平均装等（T2 套，装等约 52）的五人队托管打 2 层的平均用时乘 1.3。
+   2026-12-19 用 tests/keystone-scale-sim.cjs 校准：满 T1 套 2 到 5 层全限时；T3 套（普通团本毕业）10 层限时约一半；英雄团本装 15 层托管打得完但超时，要玩家自己指挥。
+   伤害从 1.08 降到 1.07、遗迹伤害再乘 0.9：碎星巨像按血量百分比的机制在高层一失误就全队倒，遗迹团灭次数是别的本的几倍。 */
+const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
+  limit: { ruins: 390, xiong: 380, xuangong: 395, liubo: 395, tiangui: 375 } };
 /* 永夜王庭。地形、召唤物、读条和队员的动作共享战斗时钟。
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
 const NT_HERO_GUIDE='5';
@@ -14024,8 +14027,8 @@ function khStashTake(ch,row){
    带镇石进本：怪按层数涨血涨伤害（KH_KEYSTONE），限时、镇压度要满、每倒一人加 5 秒，本周词缀按周数轮换。
    不改原来五个本的战斗：只在 G.ks 存在时接管刷怪、伤害系数和几个钩子（tick.js、engine.js、five-map.js、party-ai.js、enemies.js）。
    电脑队友对词缀的应对沿用团本熟练度新规则（khCrewRateBase）：每个本每个词缀单独记熟练，满级大幅少错但不为零。 */
-/* 总开关：界面和掉镇石还没做完以前，线上默认关着；网址带 ?ks=1 才打开（测试里直接改成 true） */
-let KS_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ks') === '1';
+/* 总开关：第一期四块都做完了，线上默认打开；网址带 ?ks=0 可以整个关掉（出问题时临时躲开用，测试里也直接改） */
+let KS_ON = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('ks') === '0');
 const KS_DG = ['ruins', 'xiong', 'xuangong', 'liubo', 'tiangui'];
 const KS_MIN = 2, KS_TOP = 20, KS_LOOT_TOP = 15, KS_DEATH_S = 5;
 const KS_NEED = 10000, KS_REQ_BP = 8600, KS_OPT_MOB = 363;      // 镇压度按万分记：必经小怪合计 86%，四队可选小怪各 14.5%，全清约 115%
@@ -14151,14 +14154,16 @@ function ksReqShare(id) {
   return out;
 }
 function ksInit(G, id, o) {
-  const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = Math.pow(K.grow, lv - KS_MIN);
+  const K = KH_KEYSTONE, lv = clamp(o.lv | 0, KS_MIN, KS_TOP), sc = Math.pow(K.hpGrow || K.grow, lv - KS_MIN), dk = Math.pow(K.grow, lv - KS_MIN);
   G.hpT = K.talK * K.hp * sc;
   G.dmgT = K.tald.slice();
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
-  G.ks = { dg: id, lv, aff, has, dmgK: K.dmg * sc * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
 }
+// 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
+function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
 const ksTime = G => G.ks.res ? G.ks.res.time : G.t - G.ks.t0 + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
   const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
@@ -14215,9 +14220,9 @@ function ksKill(G, u) {
   }
   if (u.kind === 'boss') return;
   if (K.has.xiangliu) { K.pools.push({ id: ++K.poolN || (K.poolN = 1), x: u.x, y: u.y, r: 70, t: 6, acc: 0 }); ev(G, { k: 'ksPool', x: u.x, y: u.y }) }
-  if (K.has.taotie) {
+  if (K.has.taotie && !u.ksKun) {      // 饕餮只喂小怪：首领不回血，小鲲倒下也不算（不然鲲化周首领永远打不死）
     let n = 0;
-    for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .15)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
+    for (const m of G.units) if (m.team === 1 && m.alive && m !== u && m.kind !== 'boss' && m.combat && len2(m.x - u.x, m.y - u.y) <= 160) { m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * .15)); n++; ev(G, { k: 'ksHeal', u: m.id }) }
     if (n) ev(G, { k: 'ksFeast', u: u.id, n });
   }
 }
@@ -55552,7 +55557,9 @@ function ksShowResult() {
 function ksNormalNote(g) {
   const k = ksAfterNormal(CH, g); if (!k) return;
   saveGame();
-  const b = $('#pbody'); if (b) b.insertAdjacentHTML('afterbegin', '<div class="note ok">得到一块镇石：' + ksDgN(k.dg) + ' ' + k.lv + ' 层。去主城的秘境碑开启山海秘境。</div>');
+  const b = $('#pbody'); if (!b) return;
+  const h = '<div class="note ok">得到一块镇石：' + ksDgN(k.dg) + ' ' + k.lv + ' 层。去主城的秘境碑开启山海秘境。</div>';
+  if (b.insertAdjacentHTML) b.insertAdjacentHTML('afterbegin', h); else b.innerHTML = h + (b.innerHTML || '');   // 测试里的假页面没有 insertAdjacentHTML
 }
 function ksWipe() {
   PAUSED = true; sfx('lose');

@@ -14,7 +14,7 @@
 | 主修爆发 | [18 个爆发及冷却](src/combat/burst.js)、[轮盘](src/ui/hud.js)、[按键](src/core/main.js)、[技能说明](src/ui/skills.js) |
 | 永夜王庭 | [战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
 | 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
-| 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[秘境碑和结算界面](src/ui/keystone.js)、[找队伍、组人、频道话术和带人](src/social/keystone.js)；第一期分块做，找队伍和层数平衡做完前 `KS_ON` 关着，网址加 `?ks=1` 打开 |
+| 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[秘境碑和结算界面](src/ui/keystone.js)、[找队伍、组人、频道话术和带人](src/social/keystone.js)；第一期已做完，`KS_ON` 线上默认打开，网址加 `?ks=0` 关掉 |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
 | 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |
@@ -78,6 +78,10 @@
 用 `node tests/raid-mastery-sim.cjs index.html 8 t_yong 24 T2 4500` 比较英雄团本队友的中招次数。可换为 12 级和 `t_hundun`、`t_taotie`。每场独立开战，脚本模拟玩家，只统计完整结算的机制。
 
 熟练度 12 级最多降低 76% 的失误倾向，每次分工保留 0.5% 的最低失误率，复练过的招只把失误率减半。满级队友明显少错，但仍会偶尔犯错。
+
+## 山海秘境层数平衡
+
+用 `node tests/keystone-scale-sim.cjs index.html T1,T2,T3,H3 2,5,10,15 5` 跑平衡表：一名法师加四名电脑队友穿同一档整套、全员满熟练，五个本各打 5 趟，输出每层的通关率、限时率、平均用时和团灭次数。配装写成 `T3:G` 时队友穿出生绿装；第五个参数可以只跑一个本（如 `xuangong`）。环境变量 `KS_TUNE='{"grow":1.06}'` 临时改 `KH_KEYSTONE` 试数值，`KS_DIAG=1` 逐趟列出词缀、团灭位置和各段用时。不带参数时每格只跑 2 趟，回归里用。
 
 ## 团本重置
 
@@ -144,6 +148,7 @@ node tests/keystone-affix-test.cjs index.html
 node tests/keystone-save-test.cjs index.html
 node tests/keystone-ui-test.cjs index.html
 node tests/keystone-social-test.cjs index.html
+node tests/keystone-scale-sim.cjs index.html
 node tests/talent-test.cjs index.html
 node tests/projectile-test.cjs index.html
 node tests/weekly-test.cjs index.html

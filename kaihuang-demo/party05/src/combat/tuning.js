@@ -123,9 +123,12 @@ function botTalUnit(G, u) {
   heroExtra(G, u, s);
 }
 
-/* 山海秘境（镇石，raid/keystone.js）：怪的血量和打人的伤害每层乘 grow（2 层为 1）。
+/* 山海秘境（镇石，raid/keystone.js）：怪打人的伤害每层乘 grow，怪的血量每层乘 hpGrow（2 层都为 1）。
+   需求原定血量、伤害都每层乘 1.08；模拟里血量涨这么快，限时（按 2 层用时定）到七八层就没人赶得上，所以血量的指数单独调小（需求里写了「必要时改指数」）。
    talK 是满级队友点满天赋后怪物血量的底数（同天鬼泽 DG_TALK），hp、dmg 是整体再乘的系数；dgHp 按本再乘 [小怪, 首领]，dgDmg 按本再乘伤害。
    tald 是满级队友点了天赋挨打的系数（同 DG_TALD 的意思：[坦克, 别人]，别人只在首领战乘）。
-   limit 是每个本的限时（秒）：按满熟练、平均装等的队伍打 2 层的平均用时乘 1.3 定（keystone-scale-sim.cjs）。 */
-const KH_KEYSTONE = { grow: 1.08, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: {}, tald: [1.2, 1.6],
-  limit: { ruins: 900, xiong: 960, xuangong: 960, liubo: 1020, tiangui: 1020 } };
+   limit 是每个本的限时（秒）：满熟练度、平均装等（T2 套，装等约 52）的五人队托管打 2 层的平均用时乘 1.3。
+   2026-12-19 用 tests/keystone-scale-sim.cjs 校准：满 T1 套 2 到 5 层全限时；T3 套（普通团本毕业）10 层限时约一半；英雄团本装 15 层托管打得完但超时，要玩家自己指挥。
+   伤害从 1.08 降到 1.07、遗迹伤害再乘 0.9：碎星巨像按血量百分比的机制在高层一失误就全队倒，遗迹团灭次数是别的本的几倍。 */
+const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
+  limit: { ruins: 390, xiong: 380, xuangong: 395, liubo: 395, tiangui: 375 } };

@@ -251,7 +251,9 @@ function ksShowResult() {
 function ksNormalNote(g) {
   const k = ksAfterNormal(CH, g); if (!k) return;
   saveGame();
-  const b = $('#pbody'); if (b) b.insertAdjacentHTML('afterbegin', '<div class="note ok">得到一块镇石：' + ksDgN(k.dg) + ' ' + k.lv + ' 层。去主城的秘境碑开启山海秘境。</div>');
+  const b = $('#pbody'); if (!b) return;
+  const h = '<div class="note ok">得到一块镇石：' + ksDgN(k.dg) + ' ' + k.lv + ' 层。去主城的秘境碑开启山海秘境。</div>';
+  if (b.insertAdjacentHTML) b.insertAdjacentHTML('afterbegin', h); else b.innerHTML = h + (b.innerHTML || '');   // 测试里的假页面没有 insertAdjacentHTML
 }
 function ksWipe() {
   PAUSED = true; sfx('lose');

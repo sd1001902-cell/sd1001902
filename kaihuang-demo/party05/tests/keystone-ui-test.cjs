@@ -17,8 +17,8 @@ function exercise(){
   popup=(title,html,btns)=>{last={title,html,btns:btns.map(b=>b.t),fn:btns.map(b=>b.fn)};uiShow('pop')};
   const wk=weekKey(Date.now());
 
-  // 开关关着：副本页没有秘境碑，主城不放热点
-  check.equal(KS_ON,false);
+  // 开关（线上默认开，?ks=0 关）关着时：副本页没有秘境碑，主城不放热点
+  check.equal(KS_ON,true,'线上默认打开');KS_ON=false;
   openDgPick();check.equal(last.btns[0],'集合石');
   ksSpot();check.equal(ELS.has('sp-ks'),false);
   KS_ON=true;
