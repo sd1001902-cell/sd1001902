@@ -19,7 +19,13 @@ async function run(){
   let view;
   popup=(title,html,buttons)=>{
     if(nodes.khGiftCode)nodes.khGiftCode.isConnected=false;
+    if(nodes.khResetScope)nodes.khResetScope.isConnected=false;
+    delete nodes.khResetScope;delete nodes.khResetNote;
     delete nodes.khGiftCode;delete nodes.khGiftNote;
+    if(html.includes('id="khResetScope"')){
+      nodes.khResetScope={isConnected:true,value:''};
+      nodes.khResetNote={};
+    }
     if(html.includes('id="khGiftCode"')){
       nodes.khGiftCode={isConnected:true,value:'',blur(){}};
       nodes.khGiftNote={};
@@ -66,6 +72,30 @@ async function run(){
   check.deepEqual(table(),['本周已击杀','周首杀 +1','周首杀 +1','周首杀 +1']);
   CH.khKunScales=KH_KUN_COST;khMountPage(null,'jukun');
   check.ok(view.buttons.some(b=>b.t==='碎片兑换'));
+  const reset=nonce(KH_RAID_GIFT.prefix);
+  KH_RAID_GIFT.digest=digest(reset);
+  raidMark(CH,'nt_dragon',true);
+  openMenu('set');settings();await claim(reset);
+  check.equal(view.title,'重置团本进度');
+  check.match(view.html,/英雄 · 永夜王庭/);
+  check.match(view.html,/普通 · 天倾墟/);
+  check.match(view.html,/全部已有进度/);
+  const cancel=view.buttons[0].fn;
+  view.buttons[1].fn();cancel();
+  check.ok(!SAVE.khRaidResetGift&&CH.khHeroWeek.done.includes('nt_dragon'));
+  settings();await claim(reset);
+  view.buttons[0].fn();
+  check.ok(!SAVE.khRaidResetGift);
+  nodes.khResetScope.value='night:1';
+  const use=view.buttons[0].fn;
+  use();use();
+  check.equal(view.title,'兑换成功');
+  check.ok(SAVE.khRaidResetGift&&SAVE.khJukunGift&&SAVE.khKunpengGift);
+  check.deepEqual(CH.raid.done,['tq_kunpeng']);
+  check.deepEqual(CH.khHeroWeek.done,[]);
+  view.buttons[1].fn();await claim(reset);
+  check.match(nodes.khGiftNote.textContent,/已使用/);
+  check.ok(!JSON.stringify(SAVE).includes(reset));
   G=newDungeon(charStats(CH),'youdu',77,{done:[]});
   openMenu('set');settings();
   check.ok(PAUSED&&!nodes.khGiftCode&&view.html.includes('主城'));

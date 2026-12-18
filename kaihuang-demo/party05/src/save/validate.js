@@ -45,6 +45,7 @@ function khCheckImport(save){
   if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
   if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记录异常');
   if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异常');
+  if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置码记录异常');
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
     for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');

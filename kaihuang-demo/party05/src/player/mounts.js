@@ -53,14 +53,21 @@ function khMountGrant(ch,id,meta={}){
 // 在设备上核对驿站赠礼。公开程序只保存摘要，领取标记随整份存档同步。
 const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
 const KH_JUKUN_DIGEST='rrVHyWaWLmRLKVT_NoF772M6CbRiJAFOO4rJnQHJSjQ';
+const KH_RAID_GIFT={prefix:'RR',digest:'285cZN7-LkRt8ZDlmynTQd_WkBysU8vwya1w7gMMvFE'};
 const KH_STABLE_GIFTS={
   kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
   jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
 };
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
-// 设置页只管收码。坐骑按登记前缀选取验证器，奖励仍需通过原有摘要和存档校验。
+// 所有礼码共用摘要校验。团本码先预览，确认范围后再修改周进度。
 async function khRedeemGift(raw,stillOpen){
   const code=khNormalizeGift(raw);
+  if(code.startsWith(KH_RAID_GIFT.prefix)){
+    const save=SAVE,ch=CH,wk=weekKey(Date.now());
+    const error=await khGiftCheck(KH_RAID_GIFT,code);
+    if(error)return {error};
+    return khRaidResetPreview(save,ch,wk,stillOpen);
+  }
   const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
   const error=await khRedeemMount(id,code,stillOpen);
   return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
@@ -68,16 +75,19 @@ async function khRedeemGift(raw,stillOpen){
 function khRedeemKunpeng(raw,stillOpen){return khRedeemMount('kunpeng',raw,stillOpen)}
 async function khRedeemMount(id,raw,stillOpen){
   const save=SAVE,ch=CH,gift=KH_STABLE_GIFTS[id];
-  const code=khNormalizeGift(raw);
+  const error=await khGiftCheck(gift,khNormalizeGift(raw));
+  if(error)return error;
+  if(!stillOpen())return '请重新打开设置中的兑换码页面。';
+  return khStableClaim(save,ch,id,gift.flag)
+}
+async function khGiftCheck(gift,code){
   const invalid='兑换码不正确，请检查后重试。';
   if(!gift||!code.startsWith(gift.prefix)||!/^[A-Z]{2}[A-Z2-9]{16}$/.test(code))return invalid;
   let digest;
   try{
     digest=kh64(new Uint8Array(await crypto.subtle.digest('SHA-256',khBytes(code))));
   }catch{return '请用浏览器打开游戏的 HTTPS 链接后再试。'}
-  if(digest!==gift.digest)return invalid;
-  if(!stillOpen())return '请重新打开设置中的兑换码页面。';
-  return khStableClaim(save,ch,id,gift.flag)
+  return digest===gift.digest?'':invalid;
 }
 // 两种礼码各限整份存档一次。碎片归角色，只在主动兑换时消耗。
 const KH_KUN_BOSSES=['tq_kunpeng','tq_gonggong'];

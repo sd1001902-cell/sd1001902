@@ -65,30 +65,50 @@ function khGiftDialog(){
   if(G)return popup('兑换码','<div class="note">请回到主城，在「设置」中使用兑换码。</div>',
     [{t:'返回设置',big:1,fn:back}]);
   const ch=CH,save=SAVE;
-  let pending=false;
-  const submit=async()=>{
-    if(pending||!active())return;
-    pending=true;
-    input.readOnly=true;
-    const {error,message}=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G);
-    if(!active())return;
-    if(error){
-      note.textContent=error;
-      input.readOnly=false;pending=false;
-      return
-    }
-    input.value='';input.blur();
+  let pending=false,scope=null;
+  const success=message=>{
     khChime('talent');
     popup('兑换成功','<div class="khGift"><b class="gold">'+esc(ch.name)+'</b>'+esc(message)+'</div>',
       [{t:'返回设置',big:1,fn:back},{t:'继续兑换',fn:khGiftDialog}]);
   };
+  const preview=({options,confirm})=>{
+    const pick=options.length>1?'<option value="" selected disabled>请选择重置范围</option>':'';
+    const choose=()=>{
+      if(!active())return;
+      const result=confirm(scope.value);
+      if(result.error){$('#khResetNote').textContent=result.error;return}
+      success(result.message);
+    };
+    popup('重置团本进度',
+      '<div class="khGift"><label for="khResetScope">当前角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
+      '<select id="khResetScope" aria-label="重置范围">'+pick+
+        options.map(o=>'<option value="'+esc(o.key)+'">'+esc(o.label)+'</option>').join('')+'</select>'+
+      '<div id="khResetNote" role="status">所选团本本周从头再打，可重新获得掉落。已有装备和累计击杀保留。<br>本存档限用一次，确认后消耗。</div></div>',
+      [{t:'确认重置',big:1,fn:choose},{t:'取消',fn:back}]);
+    scope=$('#khResetScope');
+  };
+  const submit=async()=>{
+    if(pending||!active())return;
+    pending=true;
+    input.readOnly=true;
+    const result=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G);
+    if(!active())return;
+    if(result.error){
+      note.textContent=result.error;
+      input.readOnly=false;pending=false;
+      return
+    }
+    input.value='';input.blur();
+    if(result.options)preview(result);
+    else success(result.message);
+  };
   popup('兑换码',
     '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
     '<input id="khGiftCode" type="text" maxlength="42" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
-    '<div id="khGiftNote" role="status">每个兑换码限本存档领取一次，坐骑领取后自动骑乘。</div></div>',
+    '<div id="khGiftNote" role="status">每个兑换码限本存档使用一次。坐骑领取后自动骑乘，团本重置需另行确认。</div></div>',
     [{t:'立即兑换',big:1,fn:submit},{t:'返回设置',fn:()=>{input.value='';input.blur();back()}}]);
   const input=$('#khGiftCode'),note=$('#khGiftNote');
-  const active=()=>SCREEN==='pop'&&input.isConnected&&$('#khGiftCode')===input;
+  const active=()=>SCREEN==='pop'&&(scope?scope.isConnected&&$('#khResetScope')===scope:input.isConnected&&$('#khGiftCode')===input);
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
 }
 function khKunRoute(ch){
@@ -196,7 +216,8 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #khGiftMenu{color:#f9d589;font-weight:700;background:linear-gradient(#543e22,#2e2114);border-color:#b58d53}
 .khGift{width:min(360px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
 .khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-.khGift input:focus{outline:1px solid #e5c47f}
+.khGift select{width:100%;padding:10px 6px;border:1px solid #94744b;border-radius:5px;background:#15120e;color:#ffebba;font-size:16px;text-align:center}
+.khGift input:focus,.khGift select:focus{outline:1px solid #e5c47f}
 .khGift [role=status]{font-size:13px;line-height:1.5;color:#dfba82}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
 .khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}

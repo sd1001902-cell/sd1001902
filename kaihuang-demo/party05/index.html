@@ -12566,6 +12566,60 @@ function raidFrom(ch, id, heroic=false) {
   for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
 }
 
+// 预览时直接读周记录，避免 raidWeek 在取消兑换时也写入新周。
+function khRaidResetPreview(save,ch,wk,stillOpen){
+  function invalid(){
+    if(!ch||SAVE!==save||CH!==ch||save.chars[save.cur]!==ch||G||!stillOpen())
+      return '请回到主城，重新打开兑换码页面。';
+    if(save.khRaidResetGift)return '这份存档已使用过此团本重置码。';
+    if(weekKey(Date.now())!==wk)return '已跨周，请重新输入兑换码。';
+    return '';
+  }
+  const error=invalid();
+  if(error)return {error};
+  const groups=[];
+  for(const id of DG_LIST){
+    if(!DUNGEON[id].raid)continue;
+    const bosses=raidBosses(id);
+    for(const heroic of [false,true]){
+      const field=heroic?'khHeroWeek':'raid',week=ch[field];
+      if(week?.wk!==wk||!Array.isArray(week.done))continue;
+      const done=bosses.filter(b=>week.done.includes(b));
+      if(!done.length)continue;
+      const label=(heroic?'英雄':'普通')+' · '+DUNGEON[id].n;
+      groups.push({key:id+':'+Number(heroic),label,field,done,total:bosses.length});
+    }
+  }
+  if(!groups.length)return {error:'当前角色本周没有可重置的团本进度，兑换码未使用。'};
+  const options=groups.map(g=>({key:g.key,label:g.label+'　'+g.done.length+'/'+g.total}));
+  if(groups.length>1)options.push({key:'all',label:'全部已有进度（共 '+groups.length+' 项）'});
+  function confirm(key){
+    const error=invalid();
+    if(error)return {error};
+    const chosen=groups.filter(g=>key==='all'||g.key===key);
+    if(!chosen.length)return {error:'请选择重置范围。'};
+    const before={},after={};
+    for(const {field,done} of chosen){
+      const week=ch[field];
+      if(week?.wk!==wk||!Array.isArray(week.done)||!done.every(b=>week.done.includes(b)))
+        return {error:'团本进度已变化，请重新输入兑换码。'};
+      before[field]=week;
+      const current=after[field]||week;
+      after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
+    }
+    Object.assign(ch,after);
+    save.khRaidResetGift=1;
+    if(!saveGame()){
+      Object.assign(ch,before);
+      delete save.khRaidResetGift;
+      return {error:'未能保存，进度已还原，兑换码未使用。请处理存档提示后重试。'};
+    }
+    const name=chosen.length===1?chosen[0].label:'全部 '+chosen.length+' 项团本';
+    return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉落。'};
+  }
+  return {options,confirm};
+}
+
 /* 王庭散件与套装共用每个首领的装等。戒指、饰品和职业武器见 27_sets。 */
 const KH_NIGHT_IL=[54,54,55,55,56,56,57,57];
 if(DUNGEON.night){
@@ -13112,14 +13166,21 @@ function khMountGrant(ch,id,meta={}){
 // 在设备上核对驿站赠礼。公开程序只保存摘要，领取标记随整份存档同步。
 const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
 const KH_JUKUN_DIGEST='rrVHyWaWLmRLKVT_NoF772M6CbRiJAFOO4rJnQHJSjQ';
+const KH_RAID_GIFT={prefix:'RR',digest:'285cZN7-LkRt8ZDlmynTQd_WkBysU8vwya1w7gMMvFE'};
 const KH_STABLE_GIFTS={
   kunpeng:{prefix:'KP',digest:KH_KUNPENG_DIGEST,flag:'khKunpengGift'},
   jukun:{prefix:'JK',digest:KH_JUKUN_DIGEST,flag:'khJukunGift'}
 };
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
-// 设置页只管收码。坐骑按登记前缀选取验证器，奖励仍需通过原有摘要和存档校验。
+// 所有礼码共用摘要校验。团本码先预览，确认范围后再修改周进度。
 async function khRedeemGift(raw,stillOpen){
   const code=khNormalizeGift(raw);
+  if(code.startsWith(KH_RAID_GIFT.prefix)){
+    const save=SAVE,ch=CH,wk=weekKey(Date.now());
+    const error=await khGiftCheck(KH_RAID_GIFT,code);
+    if(error)return {error};
+    return khRaidResetPreview(save,ch,wk,stillOpen);
+  }
   const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
   const error=await khRedeemMount(id,code,stillOpen);
   return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
@@ -13127,16 +13188,19 @@ async function khRedeemGift(raw,stillOpen){
 function khRedeemKunpeng(raw,stillOpen){return khRedeemMount('kunpeng',raw,stillOpen)}
 async function khRedeemMount(id,raw,stillOpen){
   const save=SAVE,ch=CH,gift=KH_STABLE_GIFTS[id];
-  const code=khNormalizeGift(raw);
+  const error=await khGiftCheck(gift,khNormalizeGift(raw));
+  if(error)return error;
+  if(!stillOpen())return '请重新打开设置中的兑换码页面。';
+  return khStableClaim(save,ch,id,gift.flag)
+}
+async function khGiftCheck(gift,code){
   const invalid='兑换码不正确，请检查后重试。';
   if(!gift||!code.startsWith(gift.prefix)||!/^[A-Z]{2}[A-Z2-9]{16}$/.test(code))return invalid;
   let digest;
   try{
     digest=kh64(new Uint8Array(await crypto.subtle.digest('SHA-256',khBytes(code))));
   }catch{return '请用浏览器打开游戏的 HTTPS 链接后再试。'}
-  if(digest!==gift.digest)return invalid;
-  if(!stillOpen())return '请重新打开设置中的兑换码页面。';
-  return khStableClaim(save,ch,id,gift.flag)
+  return digest===gift.digest?'':invalid;
 }
 // 两种礼码各限整份存档一次。碎片归角色，只在主动兑换时消耗。
 const KH_KUN_BOSSES=['tq_kunpeng','tq_gonggong'];
@@ -44995,6 +45059,7 @@ function khCheckImport(save){
   if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
   if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记录异常');
   if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异常');
+  if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置码记录异常');
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
     for(const k of ['snd','low','khBasic','impact','muteRiders'])if(k in save.set)need(flag(save.set[k]),'游戏开关异常');
@@ -49180,30 +49245,50 @@ function khGiftDialog(){
   if(G)return popup('兑换码','<div class="note">请回到主城，在「设置」中使用兑换码。</div>',
     [{t:'返回设置',big:1,fn:back}]);
   const ch=CH,save=SAVE;
-  let pending=false;
-  const submit=async()=>{
-    if(pending||!active())return;
-    pending=true;
-    input.readOnly=true;
-    const {error,message}=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G);
-    if(!active())return;
-    if(error){
-      note.textContent=error;
-      input.readOnly=false;pending=false;
-      return
-    }
-    input.value='';input.blur();
+  let pending=false,scope=null;
+  const success=message=>{
     khChime('talent');
     popup('兑换成功','<div class="khGift"><b class="gold">'+esc(ch.name)+'</b>'+esc(message)+'</div>',
       [{t:'返回设置',big:1,fn:back},{t:'继续兑换',fn:khGiftDialog}]);
   };
+  const preview=({options,confirm})=>{
+    const pick=options.length>1?'<option value="" selected disabled>请选择重置范围</option>':'';
+    const choose=()=>{
+      if(!active())return;
+      const result=confirm(scope.value);
+      if(result.error){$('#khResetNote').textContent=result.error;return}
+      success(result.message);
+    };
+    popup('重置团本进度',
+      '<div class="khGift"><label for="khResetScope">当前角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
+      '<select id="khResetScope" aria-label="重置范围">'+pick+
+        options.map(o=>'<option value="'+esc(o.key)+'">'+esc(o.label)+'</option>').join('')+'</select>'+
+      '<div id="khResetNote" role="status">所选团本本周从头再打，可重新获得掉落。已有装备和累计击杀保留。<br>本存档限用一次，确认后消耗。</div></div>',
+      [{t:'确认重置',big:1,fn:choose},{t:'取消',fn:back}]);
+    scope=$('#khResetScope');
+  };
+  const submit=async()=>{
+    if(pending||!active())return;
+    pending=true;
+    input.readOnly=true;
+    const result=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G);
+    if(!active())return;
+    if(result.error){
+      note.textContent=result.error;
+      input.readOnly=false;pending=false;
+      return
+    }
+    input.value='';input.blur();
+    if(result.options)preview(result);
+    else success(result.message);
+  };
   popup('兑换码',
     '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
     '<input id="khGiftCode" type="text" maxlength="42" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
-    '<div id="khGiftNote" role="status">每个兑换码限本存档领取一次，坐骑领取后自动骑乘。</div></div>',
+    '<div id="khGiftNote" role="status">每个兑换码限本存档使用一次。坐骑领取后自动骑乘，团本重置需另行确认。</div></div>',
     [{t:'立即兑换',big:1,fn:submit},{t:'返回设置',fn:()=>{input.value='';input.blur();back()}}]);
   const input=$('#khGiftCode'),note=$('#khGiftNote');
-  const active=()=>SCREEN==='pop'&&input.isConnected&&$('#khGiftCode')===input;
+  const active=()=>SCREEN==='pop'&&(scope?scope.isConnected&&$('#khResetScope')===scope:input.isConnected&&$('#khGiftCode')===input);
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
 }
 function khKunRoute(ch){
@@ -49311,7 +49396,8 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #khGiftMenu{color:#f9d589;font-weight:700;background:linear-gradient(#543e22,#2e2114);border-color:#b58d53}
 .khGift{width:min(360px,100%);margin:auto;display:grid;gap:12px;color:#e9d6ad;text-align:center;font-size:14px}
 .khGift input{width:100%;box-sizing:border-box;padding:10px 6px;border-radius:5px;border:1px solid #94744b;background:#15120e;color:#ffebba;text-align:center;font:16px monospace;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-.khGift input:focus{outline:1px solid #e5c47f}
+.khGift select{width:100%;padding:10px 6px;border:1px solid #94744b;border-radius:5px;background:#15120e;color:#ffebba;font-size:16px;text-align:center}
+.khGift input:focus,.khGift select:focus{outline:1px solid #e5c47f}
 .khGift [role=status]{font-size:13px;line-height:1.5;color:#dfba82}
 .khHorse{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:10px;max-width:100%;margin:auto}
 .khHerd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,52px);gap:4px}

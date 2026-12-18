@@ -14,3 +14,57 @@ function raidFrom(ch, id, heroic=false) {
   for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
 }
 
+// 预览时直接读周记录，避免 raidWeek 在取消兑换时也写入新周。
+function khRaidResetPreview(save,ch,wk,stillOpen){
+  function invalid(){
+    if(!ch||SAVE!==save||CH!==ch||save.chars[save.cur]!==ch||G||!stillOpen())
+      return '请回到主城，重新打开兑换码页面。';
+    if(save.khRaidResetGift)return '这份存档已使用过此团本重置码。';
+    if(weekKey(Date.now())!==wk)return '已跨周，请重新输入兑换码。';
+    return '';
+  }
+  const error=invalid();
+  if(error)return {error};
+  const groups=[];
+  for(const id of DG_LIST){
+    if(!DUNGEON[id].raid)continue;
+    const bosses=raidBosses(id);
+    for(const heroic of [false,true]){
+      const field=heroic?'khHeroWeek':'raid',week=ch[field];
+      if(week?.wk!==wk||!Array.isArray(week.done))continue;
+      const done=bosses.filter(b=>week.done.includes(b));
+      if(!done.length)continue;
+      const label=(heroic?'英雄':'普通')+' · '+DUNGEON[id].n;
+      groups.push({key:id+':'+Number(heroic),label,field,done,total:bosses.length});
+    }
+  }
+  if(!groups.length)return {error:'当前角色本周没有可重置的团本进度，兑换码未使用。'};
+  const options=groups.map(g=>({key:g.key,label:g.label+'　'+g.done.length+'/'+g.total}));
+  if(groups.length>1)options.push({key:'all',label:'全部已有进度（共 '+groups.length+' 项）'});
+  function confirm(key){
+    const error=invalid();
+    if(error)return {error};
+    const chosen=groups.filter(g=>key==='all'||g.key===key);
+    if(!chosen.length)return {error:'请选择重置范围。'};
+    const before={},after={};
+    for(const {field,done} of chosen){
+      const week=ch[field];
+      if(week?.wk!==wk||!Array.isArray(week.done)||!done.every(b=>week.done.includes(b)))
+        return {error:'团本进度已变化，请重新输入兑换码。'};
+      before[field]=week;
+      const current=after[field]||week;
+      after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
+    }
+    Object.assign(ch,after);
+    save.khRaidResetGift=1;
+    if(!saveGame()){
+      Object.assign(ch,before);
+      delete save.khRaidResetGift;
+      return {error:'未能保存，进度已还原，兑换码未使用。请处理存档提示后重试。'};
+    }
+    const name=chosen.length===1?chosen[0].label:'全部 '+chosen.length+' 项团本';
+    return {message:'已重置'+name+'的本周进度。可重新挑战并获得掉落。'};
+  }
+  return {options,confirm};
+}
+
