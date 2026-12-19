@@ -423,7 +423,7 @@ function openDgPick(heroic=false) {
       '<b>' + D.n + '</b><span class="dgt' + (why ? ' bad' : n ? ' ok' : '') + '">' + (why || (D.raid ? '' : n ? '打通 ' + n + ' 次' : low ? '建议 ' + D.lv + ' 级再来' : '五人 · 自选队伍')) + '</span></button>';
   }).join('') + '</div>';
   const back=()=>openDgPick(heroic);
-  popup('副本', h, [...(ksOpen(CH) ? [{ t: '秘境碑', fn: () => ksPanel(back) }] : []), { t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
+  popup('副本', h, [...(ksOpen(CH) ? [{ t: '山海秘境', fn: () => ksPanel(back) }] : []), { t: '集合石', fn: () => openMeetStone(null,openDgPick,heroic) }, { t: '开荒册', fn: () => khBook(back,undefined,heroic) }, {t:'职业套装',fn:()=>khSetsPage(back,1,CH.cls,-1,heroic)}, {t:'掉落手册',fn:()=>khCollectionPage(back,'boss',heroic?'youdu':'',heroic)}, { t: '返回', fn: () => { buildCity(); uiShow('city') } }]);
   const modes=$$('#pbody [data-raid-mode]'), cards=$$('#pbody .dgc');
   // 切换难度只更新团本的进度与锁定状态，复用刚画好的首领画像。
   function refresh(){

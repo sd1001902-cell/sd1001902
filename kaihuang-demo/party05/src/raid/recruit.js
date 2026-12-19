@@ -309,12 +309,10 @@ const MEET = (() => {
   function act(q,key,v) {
     if(session!==q||G||q.who!==CH)return;
     q.hint='';
+    if(key.startsWith('ks')){if(q.kind!=='ks'||ksAct(q,key,v))return;render(q);return}
     switch(key){
       case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
-      // 山海秘境：满级打开秘境面板（开始、组人、找队伍），没满级在底栏说一声怎么开
-      case 'ksfind':
-        if(!ksOpen(CH)){q.modal='';q.hint='山海秘境 40 级开放：满级打通任意五人本，拿到第一块镇石';break}
-        save(q,false);close(q);ksPanel(()=>openMeetStone(q.id,q.back,q.heroic));return;
+      case 'kind':if(v===q.kind)return;if(q.kind!=='ks')save(q,false);setKind(q,v);break;
       case 'modal':q.modal=v;break;
       case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
@@ -426,21 +424,139 @@ const MEET = (() => {
     return '<div class="ms-mode" role="group" aria-label="十人团本难度">'+
       [false,true].map(h=>'<button data-ms-act="difficulty" data-v="'+(h?'heroic':'normal')+'" aria-pressed="'+(h===q.heroic)+'" class="'+(h===q.heroic?'ms-on':'')+'">'+(h?'英雄':'普通')+'</button>').join('')+'</div>';
   }
-  // 选择副本里的「山海秘境」：满级显示镇石，没满级写明 40 级开放
-  function ksMeetCard(){
-    const k=ksOpen(CH)&&CH.keystone,s=!ksOpen(CH)?'40 级开放':k?'镇石 '+ksDgN(k.dg)+' '+k.lv+' 层':'找队伍 · 还没有镇石';
-    return button('ksfind','','<b>山海秘境</b><span>40 级 · 5 人 · 限时冲层</span><small'+(ksOpen(CH)?'':' style="color:#df9981"')+'>'+s+'</small>','ms-ks');
+  /* ================= 秘境组队：集合石的第三类 =================
+     左边是我的五人队（自己加上收下的申请人，空位出发时由系统队友补上），中间在「找队伍」（电脑开的车）和「来申请」（想上我车的人）之间切换，
+     右边是选中的那辆车或那个人，底下用我的镇石出发。名单和规则在 social/keystone.js，开本和周宝箱在 ui/keystone.js。 */
+  const ksOn = () => typeof KS_ON!=='undefined' && KS_ON;
+  function kinds(q){
+    const list=[['five','五人本'],['raid','团本'],...(ksOn()?[['ks','秘境']]:[])];
+    return '<div class="ms-kind" role="group" aria-label="组队类别">'+list.map(([k,n])=>button('kind',k,n,q.kind===k?'ms-on':'')).join('')+'</div>';
+  }
+  function setKind(q,k){
+    if(k==='ks'){if(!ksOn())return;if(ksOpen(CH))ksSync(CH);q.kind='ks';q.ksTab=q.ksTab||'find';q.ksPage=0;q.ksSel=null;q.ksRole='';q.modal='';return}
+    const ids=DG_LIST.filter(id=>!!DUNGEON[id].raid===(k==='raid')),last=readPlans().last;
+    const id=ids.includes(last)?last:ids.filter(x=>!locked(x,q.heroic)).pop()||ids[0];
+    q.kind=k;roster(q,id,readPlans()['pick'+sizeOf(id)]===1?1:0);
+  }
+  const ksWP = i => { const W=socWorld(); return W&&W.P[i] };
+  const ksFace = (p,w) => socFaceCv(p.i,LV_CAP,w);
+  const ksApps = () => CH.keystone ? ksApplicants() : [];
+  function ksTeam(){
+    const S=slots(5),apps=ksApps(),B=S.map(s=>s.self?{self:true}:null);
+    for(const i of KS_SOC.pick){const a=apps.find(x=>x.i===i),p=ksWP(i);if(!a||!p)continue;const j=S.findIndex((s,k)=>!B[k]&&s.r===a.r);if(j>=0)B[j]={a,p}}
+    return {S,B};
+  }
+  function ksList(q){
+    if(q.ksTab==='apps')return ksApps().filter(a=>!q.ksRole||a.r===q.ksRole).map(a=>({a}));
+    return ksGroups().map(gr=>({gr}));
+  }
+  function ksPicked(q){
+    const s=q.ksSel;if(!s)return null;
+    if(s==='self')return {self:true};
+    if(s[0]==='c'){const gr=ksGroups().find(g=>'c'+g.id===s);return gr?{gr}:null}
+    const a=ksApps().find(x=>'a'+x.i===s);return a?{a}:null;
+  }
+  function ksHead(){
+    const k=ksOpen(CH)&&CH.keystone,wb=CH.ksWeekBest,chest=CH.ksChest;
+    const key=k?'<span class="ms-dg ms-kskey"><b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
+      '<span class="ms-dg ms-kskey"><small>'+(ksOpen(CH)?'还没有镇石':'40 级开放')+'</small></span>';
+    return key+'<div class="ms-ksstat">'+(ksOpen(CH)?'<span>秘境分 <b>'+ksScore(CH)+'</b></span><span>本周最好 <b>'+(wb?wb.lv+' 层':'—')+'</b></span>'+
+      (chest?button('kschest','','周宝箱','btn ms-ks',false,'上周最好 '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
+  }
+  function ksTeamCol(q){
+    const {S,B}=ksTeam(),count=roles.map(r=>{const t=S.filter(s=>s.r===r).length,n=B.filter((m,j)=>m&&S[j].r===r).length;return fcol(r,ROLE_N[r]+' '+n+'/'+t)}).join('');
+    const cards=S.map((s,j)=>{
+      const m=B[j],mark=marker(s,5),bar='<i style="background:'+clr[s.r]+'"></i>';
+      if(!m)return button('ksslot',s.r,bar+'<span class="ms-plus">＋</span><span>'+fcol(s.r,mark)+'<small>看谁来申请</small></span>','ms-row ms-free'+(q.ksTab==='apps'&&q.ksRole===s.r?' ms-sel':''),false,mark);
+      if(m.self){const me0=me();return button('kssel','self',bar+face(q,me0)+'<span><b>'+esc(CH.name)+'</b><small>'+fcol(s.r,'我 · '+specName(me0))+' '+classShort(me0)+'</small></span><em>'+fcol(s.r,mark)+'</em>','ms-row'+(q.ksSel==='self'?' ms-sel':''))}
+      return button('kssel','a'+m.a.i,bar+ksFace(m.p,32)+'<span><b>'+esc(m.p.n)+'</b><small>'+fcol(s.r,clsN(m.p.c,CH.fac))+' · 分 '+m.a.score+'</small></span><em>'+fcol(s.r,mark)+'</em>','ms-row'+(q.ksSel==='a'+m.a.i?' ms-sel':''));
+    }).join('');
+    return '<section class="ms-team"><div class="ms-count">'+count+'</div><div class="ms-slots">'+cards+'</div></section>';
+  }
+  function ksCarRow(q,gr){
+    const L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],mine=roleOfChar(CH);
+    const st=a?'<small style="color:'+(a.ok?'#9fe0a0">收了你':'#f08a70">没收')+'</small>':'<small>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要打断':'')+'</small>';
+    return button('kssel','c'+gr.id,ksFace(L,32)+'<span><b>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+'</b><small>'+esc(L.n)+' · 分 '+gr.score+'</small></span><em><b>'+
+      gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'</b>'+st+'</em>','ms-row'+(q.ksSel==='c'+gr.id?' ms-sel':''));
+  }
+  function ksAppRow(q,a){
+    const p=ksWP(a.i),on=KS_SOC.pick.includes(a.i);
+    return button('kssel','a'+a.i,ksFace(p,32)+'<span><b>'+esc(p.n)+' <span class="kstag '+a.tag+'">'+KS_APP_TAG[a.tag]+'</span></b><small>'+fcol(a.r,clsN(p.c,CH.fac))+' · 装等 '+a.il+'</small></span>'+
+      '<em><b>分 '+a.score+'</b><small'+(on?' style="color:#9fe0a0">已收':'>'+esc(a.rep))+'</small></em>','ms-row'+(q.ksSel==='a'+a.i?' ms-sel':''));
+  }
+  function ksListCol(q){
+    const cars=ksGroups(),apps=ksApps(),k=CH.keystone;
+    const tabs=button('kstab','find','找队伍 · '+cars.length,q.ksTab==='find'?'ms-on':'')+
+      button('kstab','apps','来申请 · '+(k?apps.length:'—'),q.ksTab==='apps'?'ms-on':'',!k,k?'想上你车的人':'有镇石才能开车')+
+      (q.ksTab==='apps'&&q.ksRole?button('ksslot','',fcol(q.ksRole,'只看'+ROLE_N[q.ksRole])+' ✕','ms-on'):'');
+    const list=ksList(q),pages=Math.max(1,Math.ceil(list.length/5));q.ksPage=clamp(q.ksPage||0,0,pages-1);
+    const rows=list.slice(q.ksPage*5,q.ksPage*5+5).map(x=>x.gr?ksCarRow(q,x.gr):ksAppRow(q,x.a)).join('');
+    const empty=q.ksTab==='find'?'现在没人开车<br>晚上车多，过十分钟再看看':'现在没人申请<br>晚上人多';
+    return '<section class="ms-recruit"><div class="ms-filter">'+tabs+'</div><div class="ms-list">'+(rows||'<div class="ms-none">'+empty+'</div>')+'</div><div class="ms-page">'+
+      button('kspage',-1,'‹','',!q.ksPage,'上一页')+'<span>'+(q.ksPage+1)+' / '+pages+'</span>'+button('kspage',1,'›','',q.ksPage+1>=pages,'下一页')+'<small>每十分钟换一批</small></div></section>';
+  }
+  function ksInfo(q){
+    const x=ksPicked(q),k=CH.keystone,mine=roleOfChar(CH),sec=h=>'<section class="ms-info ms-ksinfo">'+h+'</section>';
+    if(!x||x.self){
+      const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN);
+      return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span></div></div>'+
+        '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
+        '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+'</div>');
+    }
+    if(x.gr){
+      const gr=x.gr,L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],fit=gr.miss.includes(mine);
+      const act=a?(a.ok?button('ksjoin','','进本 · '+gr.lv+' 层','big'):button('ksnone','','没收','btn',true)):fit?button('ksapply','','申请','big'):button('ksnone','','不缺'+ROLE_N[mine],'btn',true);
+      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg))+'</span></div></div>'+
+        '<div class="ksa">'+gr.aff.map(af=>ksAffChip(af,true)).join('')+'</div>'+
+        '<div class="ms-ksrow">'+gr.mem.map(m=>ksRoleChip(m.r)).join('')+gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'<span>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要会打断':'')+' · 掉落装等 '+ksIl(ksLootLv(gr.lv,false))+'</span></div>'+
+        (a?'<div class="ksq '+(a.ok?'ok':'no')+'">「'+esc(a.line)+'」</div>':'<div class="ms-note">用'+esc(L.n)+'的镇石，你的镇石不变；掉落和秘境分照常算你的。</div>')+
+        '<div class="ms-action">'+act+'</div>');
+    }
+    const a=x.a,p=ksWP(a.i),on=KS_SOC.pick.includes(a.i);
+    return sec('<div class="ms-kshead">'+ksFace(p,44)+'<div><b>'+esc(p.n)+' <span class="kstag '+a.tag+'">'+KS_APP_TAG[a.tag]+'</span></b><span>'+fcol(a.r,ROLE_N[a.r])+' · '+clsN(p.c,CH.fac)+'</span><span>分 '+a.score+' · 装等 '+a.il+' · '+esc(a.rep)+'</span></div></div>'+
+      '<div class="ksq">「'+esc(a.line)+'」</div><div class="ms-note">'+(on?'已经在你的队伍里。':'收下坐进'+ROLE_N[a.r]+'位，同位置满了会顶掉先收的人。')+'</div>'+
+      '<div class="ms-action">'+button('kspick',a.i,on?'移出队伍':'收进队伍',on?'btn':'big')+button('kskick',a.i,'踢','btn')+'</div>');
+  }
+  function ksFoot(q){
+    const k=ksOpen(CH)&&CH.keystone,n=k?ksTeam().B.filter(Boolean).length:0;
+    const lead=!ksOpen(CH)?'<strong>山海秘境 40 级开放</strong>':k?'用我的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 已集结 '+n+'/5':'还没有镇石 · 可以先找队伍';
+    const hint=q.hint||(!ksOpen(CH)?'满级打通任意五人本，拿到第一块镇石':k?(n<5?'空位出发时由系统队友补上':'五人齐了，可以出发'):'满级打通任意五人本会掉一块 2 层镇石');
+    return '<div>'+lead+'<small>'+esc(hint)+'</small></div>'+button('ksgo','',k?'开始 · '+k.lv+' 层':'开始','big',!k);
+  }
+  function renderKs(q){
+    q.paint=[];ksCss();
+    const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):'<section class="ms-none ms-kslock">山海秘境 40 级开放<br><small>满级打通任意五人本，拿到第一块镇石</small></section>';
+    q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
+      '<div class="ms-body">'+body+'</div><footer class="ms-foot">'+ksFoot(q)+'</footer></div>';
+    drawFaces(q);paintIcons(q.el);if(typeof paintFaces==='function')paintFaces(q.el);
+  }
+  // 秘境这一类的点击；返回 true 表示已经离开集合石
+  function ksAct(q,key,v){
+    switch(key){
+      case 'kstab':q.ksTab=v;q.ksPage=0;q.ksSel=null;q.ksRole='';break;
+      case 'ksslot':if(!CH.keystone){q.hint='有镇石才能开车，可以先找队伍';break}q.ksTab='apps';q.ksRole=q.ksRole===v?'':v;q.ksPage=0;q.ksSel=null;break;
+      case 'kspage':q.ksPage=(q.ksPage||0)+(+v);break;
+      case 'kssel':q.ksSel=q.ksSel===v?null:v;break;
+      case 'ksapply':{const x=ksPicked(q);if(!x||!x.gr)break;const a=ksApplyTo(x.gr);if(!a.ok)sfx('fail');q.hint=a.ok?(a.fast?'秒收！':'收了你')+' · 点「进本」出发':'没收 · '+a.line;break}
+      case 'ksjoin':{const x=ksPicked(q),a=x&&x.gr&&KS_SOC.apl[x.gr.id];if(!a||!a.ok)break;close(q);ksJoin(x.gr);return true}
+      case 'kspick':{const p=ksWP(+v),was=KS_SOC.pick.includes(+v);if(p&&ksPickApp(+v))q.hint=p.n+(was?' 移出了队伍':' 加入了队伍');break}
+      case 'kskick':{const p=ksWP(+v);if(p&&ksKickApp(+v)){saveGame();q.hint='踢掉了 '+p.n+'，这周他不会再来申请'}q.ksSel=null;break}
+      case 'ksgo':if(!ksOpen(CH)||!CH.keystone)break;close(q);ksStart(KS_SOC.pick.slice());return true;
+      case 'kschest':if(!CH.ksChest)break;close(q);ksChestPick(q.back);return true;
+    }
+    return false;
   }
   function overlay(q){
     if(!q.modal)return '';
     const dg=q.modal==='dg';
-    const list=dg?[...(typeof KS_ON!=='undefined'&&KS_ON?[ksMeetCard()]:[]),...DG_LIST.map(id=>{
+    const list=dg?DG_LIST.filter(id=>!!DUNGEON[id].raid===(q.kind==='raid')).map(id=>{
       const d=DUNGEON[id],why=locked(id,q.heroic);
       return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
-    })]:['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
-    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>可在角色详情里调整专精</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
+    }):['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
+    return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?(q.kind==='raid'?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>五人副本</span>'):'<span>可在角色详情里调整专精</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
+    if(q.kind==='ks'){renderKs(q);return}
     q.paint=[];
     const full=enough(q.S,q.B),why=locked(q.id,q.heroic);
     const size=q.size+' 人',need=roles.map(r=>{
@@ -460,18 +576,17 @@ const MEET = (() => {
       note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':khHeroRaidHint();
     }
     const hint=esc(q.hint||note);
-    q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+
+    q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+
       button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
       (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
-      (typeof KS_ON!=='undefined'&&KS_ON?button('ksfind','','山海秘境','btn ms-ks',false,ksOpen(CH)?'找队伍，或用自己的镇石组人':'40 级开放'):'')+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
       button('save','','保存阵容','btn')+button('fill','','一键补齐','btn',full)+button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入')+
       button('go','','出发','big',!full||!!why)+'</footer>'+overlay(q)+'</div>';
     drawFaces(q);paintIcons(q.el);
   }
-  function open(id,back,chat,heroic=false) {
+  function open(id,back,chat,heroic=false,kind='') {
     if(!CH||G)return;
     let e=$('#s-meet');
     if(!e){
@@ -482,12 +597,13 @@ const MEET = (() => {
       const ids=heroic?DG_LIST.filter(k=>DUNGEON[k].raid):DG_LIST;
       id=ids.includes(readPlans().last)?readPlans().last:ids.filter(k=>!locked(k,heroic)).pop()||ids[0];
     }
-    const q=session={el:e,who:CH,heroic,back:back||openDgPick,drafts:{},preferred:{},faces:new Map()};
+    const q=session={el:e,who:CH,heroic,back:back||openDgPick,drafts:{},preferred:{},faces:new Map(),kind:DUNGEON[id].raid?'raid':'five'};
     // 私信可预览有空位的另一支队。离开预览不改常用阵容，只有保存或出发会采用。
     const letter=chat?.letter && chat.owner===CH && chat.dg===id;
     roster(q,id,letter?chat.ix:(readPlans()['pick'+sizeOf(id)]===1?1:0));
     if(letter&&!chat.ids.length)q.hint='赴约的队友已在阵中，确认阵容后出发';
     else if(chat){const i=khChatSeat(q,chat);if(i>=0){pool(q);selectRow(q,i)}}
+    if(kind==='ks')setKind(q,'ks');
     e.onclick=ev=>{
       const b=ev.target.closest('[data-ms-act]');if(!b||b.disabled)return;
       sfx('click');act(q,b.dataset.msAct,b.dataset.v);
@@ -510,7 +626,30 @@ const MEET = (() => {
 .ms-dg{display:flex;align-items:center;gap:10px;padding:5px 13px;border:1px solid #625238;border-radius:2px;box-shadow:inset 0 1px 6px #0009;background:#15120e}
 .ms-dg small{font:12px var(--num);color:#c6ae81;letter-spacing:0}
 .ms-bar>div{margin-left:auto}
-.ms-bar .ms-ks,.ms-grid .ms-ks{border-color:#4f8f8a;color:#bfeae4}
+.ms-bar .ms-ks{border-color:#4f8f8a;color:#bfeae4}
+.ms-frame .ms-kind{display:flex;gap:3px;margin-left:0;flex-shrink:0}
+.ms-frame .ms-kind button{border:1px solid #63503b;border-radius:3px;min-width:44px;height:32px;padding:0 8px;font-size:13px;background:#161310}
+.ms-frame .ms-kind [data-v="ks"]{color:#bfeae4}
+.ms-frame .ms-kind [data-v="ks"].ms-on{background:linear-gradient(#23423f,#152826)!important;border-color:#5fa69f!important;color:#d8fff8!important}
+.ms-kskey{gap:7px!important;cursor:default;min-width:0;flex-shrink:1}
+.ms-kskey b{font-size:15px!important;letter-spacing:1px}
+.ms-ksstat{display:flex;align-items:center;gap:9px;font-size:12px;color:#c8b89a;white-space:nowrap}
+.ms-ksstat b{color:#ffe2a0;font:600 13px var(--serif)}
+.ms-row canvas[data-sf]{flex:none;border:1px solid #806844;border-radius:50%;background:radial-gradient(#655437,#241d13)}
+.ms-row em .ksr{width:18px;height:18px;font-size:10px}
+.ms-row .kstag{display:inline;font-size:10px}
+.ms-page small{margin-left:auto;font-size:11px;color:#9a8e78}
+.ms-body .ms-ksinfo{display:flex;flex-direction:column;gap:6px;padding:6px 8px;overflow:auto}
+.ms-kshead{display:flex;gap:8px;align-items:center;min-width:0}
+.ms-kshead>div{display:flex;flex-direction:column;min-width:0}
+.ms-kshead b{font:600 15px var(--serif);color:#eed79b}
+.ms-kshead span{font-size:12px;color:#cfc3a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-ksinfo .ksa{gap:4px}.ms-ksinfo .ksx{flex:1 1 100%;padding:2px 6px 2px 3px}.ms-ksinfo .ksx i{width:22px;height:22px;font-size:12px}
+.ms-ksrow{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;color:#cfc3a8}
+.ms-ksinfo .ms-note{white-space:normal;font-size:11.5px;color:#b5a58a}
+.ms-ksinfo .ms-action{margin-top:auto;display:flex}
+.ms-body .ms-kslock{grid-column:1/-1;font-size:16px;line-height:2;color:#e8d4a5}
+.ms-kslock small{font-size:12px;color:#b5a285}
 .ms-bar>b,.ms-bar .ms-ks,.ms-bar>[data-ms-act=back]{flex-shrink:0}   /* 顶栏挤的时候让副本名缩，秘境和返回别被截成省略号 */
 .ms-bar .ms-dg{min-width:0;flex-shrink:1}
 .ms-bar>div button,.ms-filter button,.ms-spec button,.ms-page button,.ms-grid button{background:linear-gradient(#28231e,#1c1916);border:1px solid #4d4234;border-radius:2px;height:32px;padding:0 12px}
@@ -633,6 +772,8 @@ function khHeroRaidHint(){
   return '首领生命 +'+pct(hp)+'% · 攻强 +'+pct(pow)+'% · 装等 +'+KH_HERO_IL_BONUS;
 }
 function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
+// 集合石直接翻到「秘境」一类（主城秘境碑、副本页的山海秘境键）
+function openMeetKs(back){MEET.open(null,back,null,false,'ks')}
 function meetApply(g){return MEET.apply(g)}
 function meetKick(g,u){MEET.replace(g,u,null)}
 function meetJoin(g,u,m){MEET.replace(g,u,m)}

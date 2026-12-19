@@ -14,7 +14,7 @@
 | 主修爆发 | [18 个爆发及冷却](src/combat/burst.js)、[轮盘](src/ui/hud.js)、[按键](src/core/main.js)、[技能说明](src/ui/skills.js) |
 | 永夜王庭 | [战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
 | 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
-| 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[秘境碑和结算界面](src/ui/keystone.js)、[找队伍、组人、频道话术和带人](src/social/keystone.js)；第一期已做完，`KS_ON` 线上默认打开，网址加 `?ks=0` 关掉 |
+| 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[计时条和结算界面](src/ui/keystone.js)、[集合石的秘境一类](src/raid/recruit.js)、[找队伍、来申请、频道话术和带人](src/social/keystone.js)；第一期已做完，`KS_ON` 线上默认打开，网址加 `?ks=0` 关掉 |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
 | 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |

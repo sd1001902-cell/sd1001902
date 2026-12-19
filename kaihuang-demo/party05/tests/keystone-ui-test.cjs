@@ -1,5 +1,5 @@
 'use strict';
-// node tests/keystone-ui-test.cjs [index.html]。山海秘境的界面流程：秘境碑入口、面板按钮、开本先降一层、计时条和地面画、
+// node tests/keystone-ui-test.cjs [index.html]。山海秘境的界面流程：秘境碑入口、集合石的秘境一类、开本先降一层、计时条和地面画、
 // 不掉普通首领战利品、团灭弹窗、结算、半路回城、秘境里不能换人、普通五人本结算提示。只用内存存档、临时角色和假页面。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
@@ -22,38 +22,44 @@ function exercise(){
   openDgPick();check.equal(last.btns[0],'集合石');
   ksSpot();check.equal(ELS.has('sp-ks'),false);
   KS_ON=true;
-  openDgPick();check.equal(last.btns[0],'秘境碑','开了以后副本页第一个键是秘境碑');
+  openDgPick();check.equal(last.btns[0],'山海秘境','开了以后副本页第一个键是山海秘境');
   ksSpot();check.ok(ELS.has('sp-ks'),'主城出现秘境碑');
   check.ok(ELS.get('sp-ks').innerHTML.includes('还没有镇石'));
 
-  // 面板：没有镇石只能找队伍；有镇石能开始、组人，有周宝箱能开
-  ksPanel();check.deepEqual(last.btns,['找队伍','返回']);check.ok(last.html.includes('满级打通'));
-  CH.keystone={dg:'ruins',lv:4,wk};CH.ksChest={lv:6,wk:wk-7};
-  ksPanel();check.deepEqual(last.btns,['开始 · 4 层','组人','找队伍','开周宝箱','返回']);
-  check.ok(last.html.includes('4 层')&&last.html.includes(ksDgN('ruins')));
-  for(const a of ksAffixes(KS_TOP))check.ok(last.html.includes(KS_AFF[a].n),'面板列出本周词缀 '+a);
-  last.fn[3]();check.equal(last.title,'周宝箱 · 挑一个部位');check.deepEqual(last.btns,['返回']);
-  ksSpot();check.ok(ELS.get('sp-ks').innerHTML.includes('4 层'));
-  // 找队伍和组人能互相跳，返回回到秘境碑
-  ksPanel();last.fn[2]();check.equal(last.title,'找队伍');check.deepEqual(last.btns,['刷新','用我的镇石组人','返回']);
-  last.fn[1]();check.equal(last.title,'组人');check.deepEqual(last.btns,['开始 · 4 层','找队伍','返回']);
-  last.fn[2]();check.equal(last.title,'秘境碑');
-
-  // 集合石顶栏的「山海秘境」：没满级也看得到，点了在底栏说 40 级开放；满级点了打开秘境碑面板，返回回到集合石
+  // 秘境碑、副本页的山海秘境键都打开集合石的「秘境」一类；集合石顶上分五人本、团本、秘境
   const meetEl=document.createElement('div'),q0=document.querySelector;meetEl.replaceChildren=()=>{};
   document.querySelector=s=>s==='#s-meet'?meetEl:q0(s);
   const press=(act,v='')=>meetEl.onclick({target:{closest:()=>({dataset:{msAct:act,v},disabled:false})}});
-  CH.lv=30;openMeetStone('ruins',()=>{});
-  check.ok(meetEl.innerHTML.includes('>山海秘境<'),'没满级集合石也有山海秘境键');
-  press('ksfind');check.ok(meetEl.innerHTML.includes('40 级开放'),'没满级点了说怎么开');
-  press('modal','dg');check.ok(/山海秘境<\/b>.*40 级开放/.test(meetEl.innerHTML),'选择副本里也有山海秘境');
-  press('ksfind');check.ok(!meetEl.innerHTML.includes('选择副本')&&meetEl.innerHTML.includes('满级打通任意五人本'),'点了关掉选单、底栏说怎么开');
-  CH.lv=LV_CAP;openMeetStone('ruins',()=>{});last=null;
-  press('modal','dg');check.ok(meetEl.innerHTML.includes('镇石 '+ksDgN(CH.keystone.dg)),'满级选单写着自己的镇石');press('modal','');
-  press('ksfind');check.equal(last.title,'秘境碑','满级从集合石打开秘境碑');check.ok(last.btns.includes('找队伍')&&last.btns.includes('组人'));
-  meetEl.innerHTML='';last.fn[last.btns.indexOf('返回')]();check.ok(meetEl.innerHTML.includes('集合石'),'返回回到集合石');
-  KS_ON=false;openMeetStone('ruins',()=>{});check.ok(!meetEl.innerHTML.includes('山海秘境'),'关掉开关集合石不显示');KS_ON=true;
-  press('back');document.querySelector=q0;
+  const on=k=>new RegExp('data-ms-act="kind" data-v="'+k+'" class="ms-on"').test(meetEl.innerHTML);
+  const sh0=SOC.shift;SOC.shift=new Date(2027,0,6,21,30).getTime()-Date.now();      // 周三晚上，车和申请的人都多
+  ksPanel();check.ok(on('ks'),'秘境碑打开集合石的秘境一类');
+  check.ok(meetEl.innerHTML.includes('还没有镇石')&&/data-ms-act="ksgo"[^>]*disabled/.test(meetEl.innerHTML),'没有镇石不能开车');
+  check.ok(/data-ms-act="kstab" data-v="apps"[^>]*disabled/.test(meetEl.innerHTML),'没有镇石看不到来申请的人');
+  for(const a of ksAffixes(KS_TOP))check.ok(meetEl.innerHTML.includes(KS_AFF[a].n),'右边列出本周词缀 '+a);
+  // 找队伍：点车看详情和申请键，申请以后收了显示进本、没收显示没收
+  const cars=ksGroups();check.ok(cars.length>0,'周三晚上有车');
+  press('kssel','c'+cars[0].id);check.ok(meetEl.innerHTML.includes(ksDgN(cars[0].dg))&&/data-ms-act="(ksapply|ksnone)"/.test(meetEl.innerHTML),'点车看到详情和申请键');
+  const fit=cars.find(g=>g.miss.includes(roleOfChar(CH)));
+  if(fit){if(fit!==cars[0])press('kssel','c'+fit.id);press('ksapply');const a=KS_SOC.apl[fit.id];check.ok(a,'申请有结果');check.ok(meetEl.innerHTML.includes(a.ok?'data-ms-act="ksjoin"':'没收'),'收了显示进本，没收显示没收')}
+  // 有镇石：能开车，来申请的人能收能移出，点空位只看这个职责，周宝箱在顶栏
+  CH.keystone={dg:'ruins',lv:4,wk};CH.ksChest={lv:6,wk:wk-7};
+  ksPanel();check.ok(meetEl.innerHTML.includes('开始 · 4 层')&&meetEl.innerHTML.includes(ksDgN('ruins'))&&meetEl.innerHTML.includes('周宝箱'));
+  press('kstab','apps');const apps=ksApplicants();check.ok(apps.length>0,'有人来申请');
+  press('kssel','a'+apps[0].i);press('kspick',String(apps[0].i));check.ok(KS_SOC.pick.includes(apps[0].i),'收进队伍');
+  check.ok(meetEl.innerHTML.includes('已集结 2/5'),'左边队伍多了一个人');
+  press('kspick',String(apps[0].i));check.ok(!KS_SOC.pick.includes(apps[0].i),'再点移出');
+  press('ksslot','tank');check.ok(meetEl.innerHTML.includes('只看坦克'),'点空位只看这个职责的申请');press('ksslot','tank');
+  press('kschest');check.equal(last.title,'周宝箱 · 挑一个部位');last.fn[0]();check.ok(on('ks'),'周宝箱返回回到集合石的秘境');
+  // 换类别：团本、五人本各列各的副本，选单里不再混着秘境
+  press('kind','raid');check.ok(on('raid')&&meetEl.innerHTML.includes('data-ms-act="modal" data-v="dg"'));
+  press('modal','dg');check.ok(meetEl.innerHTML.includes('十人团本')&&!meetEl.innerHTML.includes('>星陨遗迹<'),'团本选单只有团本');press('modal','');
+  press('kind','five');check.ok(on('five'));press('modal','dg');check.ok(meetEl.innerHTML.includes('五人副本')&&!meetEl.innerHTML.includes('>永夜王庭<'),'五人本选单只有五人本');press('modal','');
+  press('kind','ks');check.ok(on('ks'));
+  // 没满级：秘境一类写明 40 级开放；关掉开关就没有这一类
+  CH.lv=30;press('kind','five');press('kind','ks');check.ok(meetEl.innerHTML.includes('40 级开放'),'没满级说怎么开');CH.lv=LV_CAP;
+  KS_ON=false;openMeetStone('ruins',()=>{});check.ok(!meetEl.innerHTML.includes('data-v="ks"'),'关掉开关集合石没有秘境一类');KS_ON=true;
+  press('back');document.querySelector=q0;SOC.shift=sh0;KS_SOC.pick.length=0;
+  ksSpot();check.ok(ELS.get('sp-ks').innerHTML.includes('4 层'));
 
   // 开本：镇石先降一层并存档，进本按原来的层数
   ksStart();
@@ -129,4 +135,4 @@ const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},E
   SAVE_KEY_PROBE:()=>[...disk.keys()].find(k=>{try{return Array.isArray(JSON.parse(disk.get(k)).chars)}catch{return false}}),
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
-console.log('通过 · 秘境碑入口与开关、面板按钮、开本先降层并存档、计时条与地面画、首领不发普通战利品、团灭弹窗、结算升降层、半路回城、秘境里不能换人、普通本结算给镇石、集合石的山海秘境入口');
+console.log('通过 · 秘境碑入口与开关、面板按钮、开本先降层并存档、计时条与地面画、首领不发普通战利品、团灭弹窗、结算升降层、半路回城、秘境里不能换人、普通本结算给镇石、集合石的秘境一类（找队伍、来申请、周宝箱、换类别）');
