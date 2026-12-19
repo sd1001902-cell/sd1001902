@@ -135,7 +135,7 @@ function raidMapTick(G, dt) {
 /* 团灭：在这个区域的复活点站起来；正在打的怪回家回满血（首领从头来），倒下的首领和清掉的小怪不复活 */
 function raidRespawn(G) {
   G.khRegrouping = G.khRetreat==='manual';
-  G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); G.input.pull = 0;
+  G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); G.input.pull = 0;
   G.input.press.length = 0; G.input.hold.fill(0); G.player.chase = G.player.queue = null;
   const M = G.map, r = G.region || M.regions[0], [cx, cy] = r.cp;
   for (const e of G.units) if (e.team === 1 && e.alive && (e.combat || e.reset)) {

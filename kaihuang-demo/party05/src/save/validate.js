@@ -239,6 +239,7 @@ function khCheckImport(save){
     }
     if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
     if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
+    if(ch.khOrPity!==undefined)need(int(ch.khOrPity,1,KH_ORANGE_PITY),'天赋橙装计数异常');      // gear/orange.js
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
     // 山海秘境（raid/keystone.js）：镇石一人一块，每个本只记最好一次，周记录和周宝箱各一份
@@ -266,7 +267,7 @@ function khCheckImport(save){
         if(q.heroic!==undefined)need(q.heroic===true&&own(DROP_N,q.boss),'战利品难度异常');
         for(const r of q.rolls){
           roll(r);
-          need(!!ITEM[r.id].heroic===!!q.heroic,'装备与副本难度不符');
+          need(!!ITEM[r.id].heroic===!!q.heroic||!!ITEM[r.id].khOrange&&r.personal===true,'装备与副本难度不符');      // 天赋橙装没有英雄版，英雄团本里也掉同一件
         }
       }
     }

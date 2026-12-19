@@ -19,6 +19,7 @@
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
 | 竞技场、战场 | [pvp](src/pvp/)、[界面](src/ui/) |
 | 套装、掉落、分装、坐骑 | [gear](src/gear/)、[坐骑](src/player/mounts.js)、[骑乘画面](src/art/mounts.js) |
+| 天赋橙装（每个天赋一件） | [物品、掉落、150 次保底、秘境判定](src/gear/orange.js)、[18 种效果](src/combat/orange.js)、[画面](src/ui/orange.js)、[回归](tests/orange-test.cjs) |
 | 公会、离线出团、组队和聊天 | [guild](src/guild/)、[social](src/social/) |
 | 山海见闻和人物生平 | [人生目标](src/social/aspirations.js)、[关系和公会](src/social/kin.js)、[记录和校验](src/social/saga.js)、[来信](src/social/reunions.js)、[街景](src/render/street-life.js)、[见闻界面](src/ui/chronicle.js) |
 | 故交录 | [性格与记忆](src/social/bonds.js)、[战斗与校验](src/social/events.js)、[私信与约队](src/social/letters.js)、[师徒与重逢](src/social/journey.js)、[公会议事](src/guild/affairs.js)、[界面](src/ui/bonds.js)、[样式](src/styles/bonds.css) |
@@ -181,6 +182,18 @@ node tests/battle-test.cjs index.html
 ```
 
 构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
+
+## 天赋橙装
+
+18 个天赋每个一件橙装，部位只用项链、披风、护腕、戒指、饰品，装等 60。满级击杀同级首领（北极天柜、三个团本普通和英雄）时 1% 额外掉落，掉当时主修那一系的；连续 150 次没出，第 151 次必出（计数存在 `ch.khOrPity`）。已有主修那件就掉另外两系里没有的，三件齐了给 3 枚晨星碎片。山海秘境的首领不走整箱掉落，每打倒一个首领单独判定一次，直接进背包。掉落是个人掉落（战利品一页、不用掷点），电脑队友和公会伙伴拿不到。同时只能穿一件；效果只在主修是这一系、40 级、野外和副本里生效，竞技场和战场只剩属性。
+
+效果都挂在玩家身上，入口是 `engine.js` 的 `ev`、`dealDmg`、`healU` 和 `tick.js` 里各一行。追加伤害先排队，等最外层那一下结算完（含击杀）再打出；橙装自己的伤害、治疗带 `khOr`，不再触发橙装、传说武器和主修强化。伤害统计按物品 id 记一行，显示橙装名。
+
+```sh
+node tests/orange-test.cjs index.html
+```
+
+回归检查 18 件数据和部位、只穿一件、主修和等级、掉落资格与保底、重复和碎片、秘境判定、英雄团本个人掉落存档和弹窗、山海志、18 种效果各自打出（13 个输出系木桩占比 3%–16%，坦克龟甲减伤和圣誓护盾，三种治疗）、竞技场不生效和画面事件。
 
 ## 同装等循环对照
 

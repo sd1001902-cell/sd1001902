@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="371a5c7c8d4d">
+<meta name="kh-ver" content="ab49fa6a00bf">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2552,6 +2552,7 @@ function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) {
   if (!G.opts.noev) G.ev.push(o);
   if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
+  if ((o.k==='sk'||o.k==='finish')&&G.player?.flags?.khOrange&&o.u===G.player.id)khOrAct(G,G.player,o);      /* 天赋橙装（combat/orange.js） */
   if (G.khDuty && o.k !== 'khDuty' && o.k !== 'dmg' && o.k !== 'heal') khDutyEvent(G, o);
 }
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
@@ -2635,6 +2636,7 @@ function refreshHero(G, ps) {
     khClear(G,'m_pyro');
   }
   if(G.player.flags?.khLegend!==ps.flags?.khLegend)khLegendReset(G);
+  if(G.player.flags?.khOrange!==ps.flags?.khOrange)khOrReset(G);
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
@@ -2684,6 +2686,7 @@ function dealDmg(G, src, tg, amt, o) {
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
     if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
+    if (tg.khOrDrT > G.t) amt *= 1 - tg.khOrDr;      /* 天赋橙装 · 玄武背甲（combat/orange.js） */
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; const bounced=dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }); if(tg===G.player&&tg.cls==='warrior'&&bounced>0){o.khReflected=1;khFrontBlock(G,tg,src)} }                           // 盾反：减半，弹回去
   }      // 帮手活着减伤；露出破绽多挨
@@ -2704,6 +2707,7 @@ function dealDmg(G, src, tg, amt, o) {
    const source=G.byId[tg.khCaster];
    if(source){source.heal+=taken;ev(G,{k:'heal',s:source.id,t:tg.id,v:taken,khAbsorb:1})}
   }
+  if (tg.khOrSh > 0 && d > 0) d = khOrAbsorb(G, src, tg, d);      /* 天赋橙装的护盾（combat/orange.js） */
   let pathAbs=0, pathBroken=false;
   if (tg.khPathWall && d>0) {
     pathAbs=Math.min(khPathWallNow(G,tg),d);
@@ -2729,6 +2733,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0 });
   if (o.av && tg === G.player) G.st.hitZone++;
+  if (G.player && (src === G.player || tg === G.player) && G.player.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);      /* 天赋橙装（combat/orange.js） */
   if (tg.team === 0) G.calm = 0;
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
@@ -2756,6 +2761,7 @@ function healU(G, src, tg, amt, raw, periodic) {
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
   if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
   if(src?.flags?.khLegend==='paladin')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
+  if(src&&src===G.player&&src.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);      /* 天赋橙装（combat/orange.js） */
   return v;
 }
 function wardEnd(G, u) { u.shield = 0; if (u.wardBy) { const s = G.byId[u.wardBy]; u.wardBy = 0; if (s && u.alive) healU(G, s, u, 300) } }
@@ -4161,6 +4167,7 @@ function tickG(G) {
   }
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
+  if(G.player.flags?.khOrange||G.player.khOr)khOrTick(G,G.player);      /* 天赋橙装（combat/orange.js） */
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
   khBurstTick(G,manual);
   if (G.five) khFiveInput(G);
@@ -4414,7 +4421,7 @@ function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
   khResetPaths(G);G.khBurst=null;
   for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
-  if(typeof khLegendReset==='function')khLegendReset(G);
+  if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
   for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
@@ -6709,7 +6716,7 @@ function raidMapTick(G, dt) {
 /* 团灭：在这个区域的复活点站起来；正在打的怪回家回满血（首领从头来），倒下的首领和清掉的小怪不复活 */
 function raidRespawn(G) {
   G.khRegrouping = G.khRetreat==='manual';
-  G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); G.input.pull = 0;
+  G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); G.input.pull = 0;
   G.input.press.length = 0; G.input.hold.fill(0); G.player.chase = G.player.queue = null;
   const M = G.map, r = G.region || M.regions[0], [cx, cy] = r.cp;
   for (const e of G.units) if (e.team === 1 && e.alive && (e.combat || e.reset)) {
@@ -12316,6 +12323,361 @@ if (typeof mechTick === 'function') { const f = mechTick; mechTick = function (G
 if (typeof skillTick === 'function') { const f = skillTick; skillTick = function (G) { return ledClean(G, f, this, arguments) } }
 if (typeof dungeonTick === 'function') { const f = dungeonTick; dungeonTick = function (G) { return ledClean(G, f, this, arguments) } }
 
+/* 天赋橙装的战斗效果（物品和掉落在 gear/orange.js）。只挂在玩家身上、只在野外和副本里生效，竞技场、战场不生效。
+   入口都是单独一行：engine.js 的 ev（放技能、处决）、dealDmg（打出伤害、挨打、减伤、橙装护盾）、healU（治疗），tick.js 每一拍。
+   橙装自己打出的伤害、治疗带 khOr，不再触发任何橙装、传说武器和主修强化；伤害统计记在橙装名下（ledger 的键就是物品 id）。
+   追加伤害先排队，等这次伤害结算完（含击杀）再打出去，免得一下打死两次。 */
+const KH_OR_NAME={warrior0:'龟甲',warrior1:'开天',warrior2:'血浪',paladin0:'金纹',paladin1:'金乌',paladin2:'神将',
+  hunter0:'鹰羽',hunter1:'灵狼',hunter2:'毒沼',rogue0:'影印',rogue1:'蛊卵',rogue2:'影分身',
+  priest0:'青莲',priest1:'金莲',priest2:'魂火',mage0:'凤火',mage1:'寒髓',mage2:'雷环'};
+const khOrKeyId=k=>'khor_'+k.slice(0,-1)+'_'+k.slice(-1);
+function khOrReady(g,u){
+  return !!u&&u===g.player&&u.alive&&!!u.flags?.khOrange&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
+}
+function khOrState(u){
+  const k=u.flags.khOrange;
+  if(!u.khOr||u.khOr.key!==k)u.khOr={key:k,id:khOrKeyId(k),n:0,sum:0,list:[]};
+  return u.khOr
+}
+// 这一下伤害、治疗算哪一招（伤害统计的记账，见 statistics.js）
+function khOrSrc(g,u){const L=g.led;return L&&L.cu===u.id?L.ck||'':''}
+function khOrFoe(e){return !!e&&e.team===1&&e.alive&&!e.reset&&!e.fly&&!(e.down>0)}
+function khOrFoes(g,x,y,r,skip){
+  return g.units.filter(e=>e!==skip&&khOrFoe(e)&&e.combat&&len2(e.x-x,e.y-y)-e.r<=r)
+}
+function khOrPulse(g,u,t,kind,pts,extra){
+  ev(g,Object.assign({k:'khOr',kind,key:u.flags.khOrange,u:u.id,t:t?.id||u.id,x:t?.x??u.x,y:t?.y??u.y,pts:pts||0},extra||null))
+}
+function khOrQueue(g,u,t,amt,o){
+  if(!(amt>=1)||!khOrFoe(t))return;
+  (g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:o?.thr||1});
+}
+function khOrFlush(g){
+  if(g.khOrBusy||g.khOrDepth>0||!g.khOrQ?.length)return;
+  g.khOrBusy=1;
+  try{
+    for(let i=0;i<g.khOrQ.length&&i<96;i++){
+      const q=g.khOrQ[i],u=q.u,t=q.t;
+      if(!khOrFoe(t)||g.state!=='play')continue;
+      const args=[g,u,t,q.amt,{raw:1,nocrit:1,khEcho:1,khOr:1,thr:q.thr}];
+      if(g.led)ledRun(g,u,u.khOr?.id||'other',dealDmg,null,args,0);else dealDmg.apply(null,args);
+    }
+  }finally{g.khOrQ.length=0;g.khOrBusy=0}
+}
+function khOrHealTo(g,u,v,amt){
+  if(!v?.alive||!(amt>=1))return 0;
+  g.khOrBusy=(g.khOrBusy||0)+1;
+  try{return g.led?ledRun(g,u,u.khOr?.id||'other',healU,null,[g,u,v,amt,1],0):healU(g,u,v,amt,1)}
+  finally{g.khOrBusy--}
+}
+function khOrLow(g,n,from,r){
+  return g.party.filter(v=>v.alive&&(!from||dist(from,v)<=r)).sort((a,b)=>a.hp/a.hpMax-b.hp/b.hpMax).slice(0,n)
+}
+// 直线上的敌人（从 a 往 b 的方向，长 len、半宽 w）
+function khOrLine(g,a,b,len,w,skip){
+  const d=Math.max(1,dist(a,b)),dx=(b.x-a.x)/d,dy=(b.y-a.y)/d;
+  return g.units.filter(e=>{
+    if(e===skip||!khOrFoe(e)||!e.combat)return false;
+    const x=e.x-a.x,y=e.y-a.y,al=x*dx+y*dy;
+    return al>0&&al<len&&Math.abs(x*dy-y*dx)<e.r+w
+  })
+}
+/* ---------- 打出伤害、挨打（dealDmg 结算之后） ---------- */
+function khOrHit(g,src,tg,v,crit,o){
+  if(o.khOr||g.khOrBusy)return;
+  const P=g.player;if(!khOrReady(g,P))return;
+  const s=khOrState(P),key=s.key;
+  if(tg===P){
+    // 玄武背甲：挨一下浮一片龟甲
+    if(key==='warrior0'&&src&&src.team!==P.team&&v>0&&s.n<10){s.n++;if(s.n%2===0||s.n===10)khOrPulse(g,P,P,'charge',s.n)}
+    return
+  }
+  if(src!==P||!(v>0)||tg.team===P.team)return;
+  const k=khOrSrc(g,P),once=()=>s.fired===g.tick?false:(s.fired=g.tick,true);
+  switch(key){
+    case 'warrior0':
+      if(k==='w_bash'&&s.n>0&&once()){
+        const n=s.n;s.n=0;P.khOrDr=.015*n;P.khOrDrT=g.t+6;
+        khOrQueue(g,P,tg,v*.2*n,{thr:2});addThreat(tg,P,v*P.thr);
+        khOrPulse(g,P,tg,'turtle',n)
+      }
+      break;
+    case 'warrior1':
+      if(k==='w_cleave'&&s.ready&&once()){
+        s.used=g.tick;khOrQueue(g,P,tg,v);
+        for(const e of khOrFoes(g,P.x,P.y,190,tg)){
+          const a=Math.abs(((datan2(e.y-P.y,e.x-P.x)-P.face+PI*3)%(PI*2))-PI);
+          if(a<1.1)khOrQueue(g,P,e,v*.5)
+        }
+        khOrPulse(g,P,tg,'axe')
+      }
+      break;
+    case 'warrior2':
+      if(k==='w_bloodblade'&&once()){
+        const n=P.stk?.id==='fury'?P.stk.n:0;if(!n)break;
+        const amt=v*.06*n;khOrQueue(g,P,tg,amt);
+        for(const e of khOrLine(g,P,tg,460,30,tg))khOrQueue(g,P,e,amt);
+        khOrPulse(g,P,tg,'wave',n,{fx:P.x,fy:P.y})
+      }
+      break;
+    case 'paladin0':
+      if(k==='pl_ground'&&!(s.cd>g.t)){
+        if(++s.n>=30){
+          s.n=0;s.cd=g.t+15;
+          P.khOrSh=Math.round(P.hpMax*.12);P.khOrShT=g.t+10;P.khOrShK='oath';P.khOrShBy=P.id;P.khOrShAbs=0;
+          khOrPulse(g,P,P,'oath')
+        }else if(s.n%10===0)khOrPulse(g,P,P,'charge',s.n)
+      }
+      break;
+    case 'paladin2':
+      if(k==='pl_strike'&&o.melee)s.strike=s.strike?s.strike*.75+v*.25:v;
+      if(k==='pl_judge'&&once()){
+        const b=hasBuff(tg,'seal');
+        if(b&&b.n>=3){
+          const fresh=!(s.guard?.until>g.t);
+          s.guard={until:g.t+8,next:fresh?g.t+.6:s.guard.next,tid:tg.id};
+          khOrPulse(g,P,P,'guard',fresh?1:0)
+        }
+      }
+      break;
+    case 'hunter0':
+      if(k==='h_aim'&&!o.khEcho&&!o.khPeriodic&&tg.id===P.target){
+        s.list.push(v*.2);if(s.list.length>3)s.list.shift();
+        khOrPulse(g,P,P,'charge',s.list.length)
+      }
+      break;
+    case 'hunter1':
+      if(k==='pet'&&tg.id===P.pet?.tid){
+        const n=s.list.filter(t=>t>g.t).length;
+        if(n){khOrQueue(g,P,tg,v*.3*n);if(!(s.fx>g.t)){s.fx=g.t+1.2;khOrPulse(g,P,tg,'cub',n)}}
+      }
+      break;
+    case 'hunter2':
+      if(k==='h_bomb'&&once()){
+        s.list.push({x:tg.x,y:tg.y,dps:v*.15,until:g.t+6,next:g.t+1});
+        if(s.list.length>3)s.list.shift();
+        khOrPulse(g,P,tg,'swamp')
+      }
+      break;
+    case 'rogue0':
+      if(k==='r_exec'&&o.melee&&s.execT!==g.tick){s.execT=g.tick;s.exec=v;s.execTg=tg.id}
+      break;
+    case 'rogue1':
+      if(o.khPoison){tg.khOrEgg=(tg.khOrEgg||0)+v*.2;tg.khOrEggBy=P.id}
+      else if(k==='r_exec'&&o.melee&&tg.khOrEgg>0&&tg.khOrEggBy===P.id){
+        const amt=tg.khOrEgg;tg.khOrEgg=0;khOrQueue(g,P,tg,amt);khOrPulse(g,P,tg,'egg')
+      }
+      break;
+    case 'rogue2':
+      if(o.melee&&s.until>g.t){
+        khOrQueue(g,P,tg,v*.1);
+        if(!(s.fx>g.t)){s.fx=g.t+.8;khOrPulse(g,P,tg,'cloneHit')}
+      }
+      break;
+    case 'priest2':
+      if(o.khPeriodic==='sear'||o.khPeriodic==='drain'){
+        const L=tg.khOrLamp&&tg.khOrLamp.by===P.id?tg.khOrLamp:(tg.khOrLamp={n:0,sum:0,by:P.id});
+        L.n++;L.sum+=v;
+        if(L.n>=20){
+          const amt=L.sum*.26;L.n=0;L.sum=0;khOrQueue(g,P,tg,amt);
+          const b=hasBuff(tg,'sear',P.id)||hasBuff(tg,'drain',P.id);
+          if(b)for(const e of khOrFoes(g,tg.x,tg.y,150,tg))if(!hasBuff(e,'sear',P.id))addBuff(e,'sear',8,{dps:b.dps,by:P.id,acc:0});
+          khOrPulse(g,P,tg,'lamp')
+        }else if(L.n%5===0)khOrPulse(g,P,tg,'charge',L.n)
+      }
+      break;
+    case 'mage0':
+      if(o.khPeriodic)break;
+      if(k==='m_pyro'&&o.khFrom==='m_pyro'&&!s.fire){
+        s.fire={tid:tg.id,until:g.t+6,sum:0,x:tg.x,y:tg.y};khOrPulse(g,P,tg,'mark')
+      }else if(k==='m_bolt'&&o.khFrom==='m_bolt'&&s.fire&&tg.id===s.fire.tid){
+        s.fire.sum+=v*.5;khOrPulse(g,P,tg,'feed',Math.round(s.fire.sum))
+      }
+      break;
+    case 'mage1':
+      if(k==='m_ice'&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter')){
+        s.sum+=v*.3;s.n++;
+        if(s.n<5){khOrPulse(g,P,P,'charge',s.n);break}
+        const amt=s.sum*1.5;s.n=0;s.sum=0;
+        khOrQueue(g,P,tg,amt);if(tg.kind==='mob')stunMob(tg,2);
+        for(const e of khOrLine(g,P,tg,640,34,tg)){khOrQueue(g,P,e,amt*.5);if(e.kind==='mob')stunMob(e,2)}
+        khOrPulse(g,P,tg,'spike',0,{fx:P.x,fy:P.y})
+      }
+      break;
+    case 'mage2':
+      if(!k||o.khPeriodic||o.khEcho||tg.id!==P.target||k==='pet'||k==='auto'||k==='other'||k==='tal')break;
+      s.n++;s.sum+=v;
+      if(s.n<7){khOrPulse(g,P,P,'charge',s.n);break}
+      {
+        const amt=s.sum*.034,list=[tg,...khOrFoes(g,tg.x,tg.y,240,tg).sort((a,b)=>dist(a,tg)-dist(b,tg)).slice(0,3)];
+        s.n=0;s.sum=0;
+        for(let i=0;i<3;i++)khOrQueue(g,P,list[i%list.length],amt);
+        khOrPulse(g,P,tg,'dragon',list.length,{ids:list.map(e=>e.id)})
+      }
+      break;
+  }
+}
+/* ---------- 放技能、处决（ev 里的 sk、finish） ---------- */
+function khOrAct(g,P,o){
+  if(!khOrReady(g,P)||g.khOrBusy)return;
+  const s=khOrState(P),key=s.key,tg=g.byId[o.t];
+  if(o.k==='finish'){
+    if(key!=='rogue0'||s.execT!==g.tick)return;
+    const t=g.byId[s.execTg];
+    if(!(o.n>=5)||!t||!behind(P,t))return;
+    if(++s.n<3){khOrPulse(g,P,t,'charge',s.n);return}
+    s.n=0;for(let i=0;i<3;i++)khOrQueue(g,P,t,s.exec*.15);
+    khOrPulse(g,P,t,'shadow');khOrFlush(g);
+    return
+  }
+  const id=o.id;
+  switch(key){
+    case 'warrior1':
+      if(id!=='w_cleave')break;
+      if(s.ready){if(s.used===g.tick){s.ready=false;s.n=0}break}
+      if(++s.n>=3){s.ready=true;khOrPulse(g,P,P,'charge',3)}
+      break;
+    case 'hunter0':
+      if(id==='h_quick'&&s.list.length&&khOrFoe(tg)){
+        for(const a of s.list)khOrQueue(g,P,tg,a);
+        khOrPulse(g,P,tg,'feather',s.list.length,{fx:P.x,fy:P.y});s.list=[];khOrFlush(g)
+      }
+      break;
+    case 'hunter1':
+      if(id==='h_bite'){
+        s.list=s.list.filter(t=>t>g.t);s.list.push(g.t+10);if(s.list.length>3)s.list.shift();
+        khOrPulse(g,P,P.pet||P,'cubcall',s.list.length)
+      }
+      break;
+    case 'rogue2':
+      if(id==='r_step'||id==='r_phantom'){const fresh=!(s.until>g.t);s.until=g.t+6;if(fresh)khOrPulse(g,P,P,'clone')}
+      break;
+    case 'priest0':
+      if(id==='p_hot'&&tg){const b=hasBuff(tg,'hot');if(b&&b.by===P.id)(s.hots||(s.hots={}))[tg.id]={until:g.t+b.t,sum:0}}
+      break;
+    case 'priest1':
+      if(id==='p_ward'&&tg&&tg.shield>0){tg.khOrW0=tg.shield;tg.khOrWBy=P.id}
+      break;
+  }
+}
+/* ---------- 治疗（healU 结算之后）：full 是这一口本来要加多少，v 是实际加上的 ---------- */
+function khOrHeal(g,P,tg,v,full,raw,periodic){
+  if(g.khOrBusy||!khOrReady(g,P))return;
+  const s=khOrState(P),k=khOrSrc(g,P);
+  if(s.key==='paladin1'&&k==='pl_light'&&!raw){
+    const over=full-v;if(!(over>0))return;
+    s.sum+=over*.5;
+    if(!s.rel&&s.sum>=P.hpMax*.6){s.rel={n:6,next:g.t,amt:s.sum/6};s.sum=0;khOrPulse(g,P,P,'sun')}
+  }else if(s.key==='priest0'&&k==='p_hot'&&periodic){
+    const h=s.hots?.[tg.id];if(h)h.sum+=full
+  }
+}
+/* 庇护结束（打碎或到时间）：挡下的三成化成金莲，飞给血最少的另一个人 */
+if (typeof wardEnd === 'function') { const f = wardEnd; wardEnd = function (G, u) {
+  const P=G.player,by=u.khOrWBy,w0=u.khOrW0||0,left=Math.max(0,u.shield||0);
+  u.khOrWBy=0;u.khOrW0=0;
+  const r=f.apply(this,arguments);
+  if(by&&P&&by===P.id&&khOrReady(G,P)&&P.flags.khOrange==='priest1'){
+    const amt=Math.round((w0-left)*.3),to=khOrLow(G,3,u,420).find(v=>v!==u);
+    if(amt>=1&&to){to.khOrSh=amt;to.khOrShT=G.t+8;to.khOrShK='lotus';to.khOrShBy=P.id;to.khOrShAbs=0;khOrState(P);khOrPulse(G,P,to,'lotusShield',0,{fx:u.x,fy:u.y})}
+  }
+  return r } }
+/* 橙装护盾（圣誓护腕、金钟残片）：先于普通护盾挡伤害，挡下的算挂盾人的治疗 */
+function khOrAbsorb(g,src,tg,d){
+  if(!(tg.khOrShT>g.t)){tg.khOrSh=0;return d}
+  const take=Math.min(d,tg.khOrSh),owner=g.byId[tg.khOrShBy];
+  tg.khOrSh-=take;tg.khOrShAbs=(tg.khOrShAbs||0)+take;d-=take;
+  if(owner&&take>0){
+    owner.heal+=take;const L=g.led,cu=L?.cu,ck=L?.ck;
+    if(L)L.at(owner.id,owner.khOr?.id||'other');
+    ev(g,{k:'heal',s:owner.id,t:tg.id,v:take,khAbsorb:1});
+    if(L){L.cu=cu;L.ck=ck}
+  }
+  if(tg.khOrSh<=0){
+    tg.khOrSh=0;
+    if(tg.khOrShK==='oath'&&owner===g.player&&khOrReady(g,owner)){
+      for(const e of khOrFoes(g,tg.x,tg.y,150))khOrQueue(g,owner,e,tg.khOrShAbs);
+      khOrPulse(g,owner,tg,'oathFire')
+    }
+  }
+  return d
+}
+/* ---------- 每一拍 ---------- */
+function khOrTick(g,P){
+  for(const u of g.party)if(u.khOrSh>0&&!(u.khOrShT>g.t))u.khOrSh=0;
+  if(!khOrReady(g,P)){if(P?.khOr)P.khOr=null;return}
+  if(!g.led&&typeof ledNew==='function')g.led=ledNew();
+  const s=khOrState(P);
+  switch(s.key){
+    case 'paladin1':{
+      const r=s.rel;if(!r||g.t<r.next)break;
+      const low=khOrLow(g,3),v=low[(6-r.n)%Math.max(1,low.length)];
+      if(v){khOrHealTo(g,P,v,r.amt);khOrPulse(g,P,v,'drop')}
+      r.n--;r.next+=.5;if(r.n<=0)s.rel=null;
+      break
+    }
+    case 'paladin2':{
+      const q=s.guard;if(!q)break;
+      if(g.t>=q.until){s.guard=null;break}
+      if(g.t<q.next)break;
+      q.next+=3;
+      const t=khOrFoe(g.byId[P.target])&&g.byId[P.target].combat?g.byId[P.target]:g.byId[q.tid];
+      if(!khOrFoe(t))break;
+      khOrQueue(g,P,t,.7*(s.strike||190*P.pow));khOrPulse(g,P,t,'hammer');
+      break
+    }
+    case 'hunter2':
+      for(const w of s.list){
+        if(g.t<w.next||g.t>w.until+.01)continue;
+        w.next+=1;
+        for(const e of khOrFoes(g,w.x,w.y,110))khOrQueue(g,P,e,w.dps);
+        khOrPulse(g,P,null,'bog',0,{x:w.x,y:w.y})
+      }
+      s.list=s.list.filter(w=>w.until>g.t);
+      break;
+    case 'priest0':{
+      for(const id in s.hots||{}){
+        const h=s.hots[id];if(g.t<h.until+.15)continue;
+        delete s.hots[id];
+        const t=g.byId[id];
+        if(t?.alive&&h.sum>0){s.list.push({x:t.x,y:t.y,at:g.t+1.5,amt:h.sum*.35});khOrPulse(g,P,t,'seed')}
+      }
+      if(!s.list.length)break;
+      for(const l of s.list){
+        if(g.t<l.at)continue;l.done=1;
+        for(const v of khOrLow(g,4,l,150))khOrHealTo(g,P,v,l.amt);
+        khOrPulse(g,P,null,'lotus',0,{x:l.x,y:l.y})
+      }
+      s.list=s.list.filter(l=>!l.done);
+      break
+    }
+    case 'mage0':{
+      const f=s.fire;if(!f)break;
+      const t=g.byId[f.tid];if(khOrFoe(t)){f.x=t.x;f.y=t.y}
+      if(g.t<f.until&&khOrFoe(t))break;
+      s.fire=null;
+      if(f.sum>=1){
+        if(khOrFoe(t))khOrQueue(g,P,t,f.sum);
+        for(const e of khOrFoes(g,f.x,f.y,130,t))khOrQueue(g,P,e,f.sum*.5);
+        khOrPulse(g,P,null,'phoenix',Math.round(f.sum),{x:f.x,y:f.y})
+      }
+      break
+    }
+  }
+  khOrFlush(g)
+}
+function khOrReset(g){
+  if(g.khOrQ)g.khOrQ.length=0;
+  for(const u of g.party){u.khOr=null;u.khOrSh=0;u.khOrDrT=0}
+}
+// 一次伤害结算完（含击杀）再打出排着的追加伤害
+// 嵌套的伤害（溅射、反弹）里不打，等最外层那一下结算完再打。
+if (typeof dealDmg === 'function') { const f = dealDmg; dealDmg = function (G) {
+  G.khOrDepth=(G.khOrDepth||0)+1;
+  let r;
+  try{r=f.apply(this,arguments)}finally{G.khOrDepth--}
+  if(!G.khOrDepth&&G.khOrQ?.length&&!G.khOrBusy)khOrFlush(G);
+  return r } }
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
 const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
@@ -12411,7 +12773,7 @@ function khGearLocked(ch){
  if(G.state==='done'||G.state==='ending'||G.cleared||CH.khLoot?.[0]?.boss&&G.khCredited?.[CH.khLoot[0].boss])return false;
  return !!G.player.combat||!!G.boss?.combat&&!!G.boss?.alive||!!G.units?.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
 }
-const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
+const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.khOrange||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
 // 英雄装备可替换普通同款，双戒指、双饰品不能借不同难度叠加同一特效。
 function khSameGear(id,it){
  return !!id && !!it && (ITEM[id]?.baseId||id)===(it.baseId||it.id);
@@ -12419,6 +12781,8 @@ function khSameGear(id,it){
 function khCanSlot(ch,it,slot){
  if(!mayEquip(ch,it)||!SLOTS.includes(slot)||khSlotBase(slot)!==khSlotBase(it.slot))return false;
  const s=khSlotBase(slot);
+ // 天赋橙装同时只能穿一件（换下同一格的那件除外）
+ if(it.khOrange&&SLOTS.some(k=>k!==slot&&ITEM[ch.eq?.[k]]?.khOrange))return false;
  if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
  return true
 }
@@ -12711,6 +13075,10 @@ function rollLoot(ch,boss,party,random=MRND,heroic=false) {
     if(KH_MOUNTS[ride]?.team)rows[0].teamMount=khWingLot(ch,party,boss,kills);
     else if(khMountGrant(ch,ride,{boss,kills}))rows[0].mount=ride;
   }
+  // 天赋橙装：个人掉落，最后判定，不动前面的掷点顺序（gear/orange.js）
+  const orange=typeof khOrangeRoll==='function'?khOrangeRoll(ch,boss,typeof G!=='undefined'&&!!G?.ks,random):null;
+  if(orange?.id)rows.push(khOrangeRow(ch,orange.id,boss,kills));
+  else if(orange?.shards&&rows.length)rows[0].shards=(rows[0].shards||0)+orange.shards;
   return rows;
 }
 function khDecideRoll(ch,r,choice,random=MRND) {
@@ -14045,6 +14413,126 @@ function khStashTake(ch,row){
   return true;
 }
 
+/* 天赋橙装：每个天赋一件，部位只在项链、披风、护腕、戒指、饰品里选（不占套装和武器）。
+   满级角色击杀同级首领（北极天柜、山海秘境任意层、三个团本）时额外判定：1%，连续 150 次没出第 151 次必出，掉主修那一系的。
+   已有主修那件就给另外两系里没有的，三件都有了给 3 枚晨星碎片。同时只能穿一件；只在主修是这一系、40 级、野外和副本里生效。
+   掉落只归玩家（个人掉落，不进需求贪婪），电脑队友和公会伙伴拿不到。效果写在 combat/orange.js。 */
+const KH_ORANGE_RATE=.01, KH_ORANGE_PITY=150, KH_ORANGE_IL=60, KH_ORANGE_SHARDS=3;
+const KH_ORANGE_PLACES=['tiangui','youdu','tianqing','night'];
+// [名字, 部位, 绿字, 典故, 效果说明, 四色]
+const KH_ORANGE_DEF={
+ warrior:[
+  ['玄武背甲','back','parry vers','北海的老龟驮着碑走了三千年，背上每一道裂纹都挡过一次潮水。',
+   '每挨一次打，背后浮起一片龟甲（最多 10 片）。盾击把龟甲全部压进盾里：每片让你 6 秒内少挨 1.5% 伤害，盾击每片多打 20%、仇恨翻倍。','3d5a4a 1f2e27 d8c27a 7fd1b0'],
+  ['刑天战纹','wrist','crit pen','无首之人仍执干戚而舞，腕上刻着他不肯倒下的那一天。',
+   '每第 4 记断岳变成「开天」：一把巨斧虚影从天劈下，伤害翻倍，身前扇形内的其他敌人各挨一半。','7a3b2c 3a1c16 e8b55c ff8a4a'],
+  ['蚩尤血环','ring','crit haste','涿鹿的血渗进铜里，戴久了，指节会跟着战鼓一起跳。',
+   '血刃出手时，身上每层血怒化出 6% 的血浪：一道血色月牙往前飞，穿过路上所有敌人（8 层多打 48%）。','8a1f22 3c0e10 e6b25e ff4d3a']
+ ],
+ paladin:[
+  ['圣誓护腕','wrist','block vers','誓言念过一万遍，铁也会发光。',
+   '灼地每烧到一个敌人一次，护腕金纹亮一格；亮满 30 格时自动给自己套一层圣光护盾，挡生命上限 12% 的伤害（每 15 秒最多一次）。护盾被打碎时在脚下炸开一圈圣火，伤害等于挡下的量。','c9b27a 6a5530 fff1b8 ffd25a'],
+  ['金乌之卵','trinket','haste mastery','扶桑枝头落下的一枚，摸着还有余温。',
+   '圣疗加满溢出的部分，一半存进金乌；存够你生命上限的 60% 时金乌飞起，3 秒内在血最少的 3 个队友之间来回落下，把存下的量当治疗分给他们。','e29a3a 7a3f14 fff0b0 ffcf4a'],
+  ['金甲神将令','trinket','crit mastery','令牌一亮，天兵自来。',
+   '审判引爆 3 层圣印时，召出一名金甲神将站在你身边 8 秒（只有一名，再触发就续时间），每 3 秒挥锤砸你的目标一下，伤害是你一次裁决的 70%。','d4a640 6a4a14 fff4c8 ffb34a']
+ ],
+ hunter:[
+  ['鹰羽臂鞲','wrist','crit haste','三根白羽，一根比一根快。',
+   '每发瞄射命中，弓上插一支鹰羽（最多 3 支），存下这发瞄射伤害的 20%。下一次速射把鹰羽一起扇形射出，各自打出存下的伤害。','8a6a3c 3e2c18 f3dca0 9fd8ff'],
+  ['兽王项圈','neck','haste mastery','山里的狼认得这枚铜铃。',
+   '扑咬每次命中，召一只灵狼幼崽跟着契兽一起咬 10 秒（最多 3 只）；契兽每咬一口，每只幼崽跟着咬一口，各是这一口的 30%。','6a4a2c 2e1e12 e8c27a ffb040'],
+  ['蛇母毒囊','trinket','pen haste','蛇母死后，毒还活着。',
+   '爆裂陷阱炸完，原地留下一片毒沼 6 秒（最多 3 片），沼里的敌人每秒受到这次陷阱伤害的 15%（共 90%）。','4a7a3a 1e3418 d8e88a b0e060']
+ ],
+ rogue:[
+  ['三影无踪','trinket','crit pen','你回头时，身后从来不止一个人。',
+   '在目标背后用满 5 个连击点处决，身后留一道影印；攒满 3 道时，三道影子从三个方向同时扑上去，各打出这次处决伤害的 15%。','4a3a6a 1c1430 e0d0ff b58cf0'],
+  ['金蚕蛊','ring','mastery haste','养蛊三年，蛊认主。',
+   '淬毒每跳一次，把伤害的 20% 存进目标身上的蛊卵；你下一次处决打中它，蛊卵破开一次打出。','5a8a30 203812 f0d060 90d060'],
+  ['夜行影衣','back','haste crit','穿上它的人，影子会比人先到。',
+   '影步时在身边留下一个影分身，6 秒不影步就散，再影步就刷新（只有一个）。分身照你的普攻、撕裂、处决跟着打，伤害是你的 10%。','2e2a44 110f1c c8b8f0 8a6cff']
+ ],
+ priest:[
+  ['青莲坠','neck','mana mastery','一池春水，只开一朵。',
+   '抚慰完整跳完的那一刻，目标脚下开一朵青莲，1.5 秒后绽放，治疗身边 150 码内的队友（最多 4 人），每人是这次抚慰总量的 35%。','3e8a7a 173a34 e8f0c0 7fe0b0'],
+  ['金钟残片','trinket','haste mana','钟碎了，声音还在。',
+   '庇护被打碎或到时间时，它挡下的量的 30% 化成一朵金莲，飞到身边血最少的另一个队友身上，变成一层新护盾（8 秒）。','c8a44a 5a4418 fff0c0 ffd766'],
+  ['魂灯','neck','crit mastery','灯里烧的不是油。',
+   '灼痕、灼魂每跳一次，往目标头顶的魂灯添一缕魂火；满 20 缕时魂灯炸开，打出这 20 跳伤害总和的 26%，并给附近敌人挂上灼痕。','5a3a7a 20122e e8c8ff c090ff']
+ ],
+ mage:[
+  ['朱雀翎羽','back','crit haste','南方七宿落下的一根羽毛，扇一扇，就是一场火。',
+   '炎爆命中时在目标身上燃起凤火（6 秒，不续）。凤火燃着时，你每发炎弹打中它，凤火吸走这发伤害的 50%；6 秒到了凤火炸开，一只火凤冲天，打出吸走的全部伤害，附近敌人各一半。','b8401c 4a160a ffd27a ff8040'],
+  ['玄冥寒髓','neck','crit mastery','北冥最深处的五颗冰珠，从没化过。',
+   '冰刺照常打满，另外把伤害的 30% 存进项链（5 颗冰珠逐颗亮起）；存满 5 次自动射出一根巨型冰刺，伤害是存下总和的 1.5 倍，穿透一条直线，路上其他敌人各挨一半，打中的小怪冻住 2 秒。','2c5a8a 10243e d8f4ff 8fd0f0'],
+  ['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。',
+   '每 7 次技能命中主目标，召一条雷龙，在目标和附近最多 3 个敌人之间劈 3 下，每下是这 7 次命中伤害总和的 3.4%。','4a3a8a 1a1438 e0d0ff d0b0ff']
+ ]
+};
+const KH_ORANGE=Object.create(null);      // 'warrior:0' → 物品 id
+for(const cls of CLS_LIST)KH_ORANGE_DEF[cls].forEach(([n,slot,affix,lore,text,pal],ti)=>{
+  const id='khor_'+cls+'_'+ti, spec=TREE[cls][ti].n, effect=text+'（主修'+spec+'、40 级时生效，仅野外及副本）';
+  addItem({id,n,q:4,il:KH_ORANGE_IL,lv:40,slot,setCls:cls,khOrange:{cls,ti},d:lore,lore,affix:affix.split(' '),
+    effect,source:'满级同级首领 · 天赋橙装（主修'+spec+'）',look:{pal:pal.split(' ').map(x=>'#'+x)}});
+  KH_ORANGE[cls+':'+ti]=id;
+});
+const khOrangeId=(cls,ti)=>KH_ORANGE[cls+':'+ti]||'';
+const khIsOrange=it=>!!(it&&(typeof it==='string'?ITEM[it]:it)?.khOrange);
+// 身上穿着的那件天赋橙装（只会有一件）
+function khOrangeWorn(ch){
+  for(const s of SLOTS){const it=ITEM[ch?.eq?.[s]];if(it?.khOrange)return it}
+  return null
+}
+function khOrangeEquip(ch,o){
+  const it=khOrangeWorn(ch);if(!it||ch.lv<40||it.khOrange.cls!==ch.cls)return;
+  const sp=typeof khSpec==='function'?khSpec(ch):null;
+  if(sp&&sp.ti===it.khOrange.ti)o.flags.khOrange=ch.cls+it.khOrange.ti;
+}
+// 首领能不能判定天赋橙装：满级，北极天柜、三个团本，或者秘境里的任意五人本首领
+function khOrangeEligible(ch,boss,ks){
+  const rule=KH_LOOT_RULE[boss];
+  if(!ch||ch.lv<40||!rule||rule.kind==='elite')return false;
+  if(KH_ORANGE_PLACES.includes(rule.place))return true;
+  return !!ks&&(rule.kind==='party'||rule.kind==='partyEnd');
+}
+function khOrangeHave(ch,id){return !!(ch.khFinds?.[id]||hasItem(ch,id)||ch.khStash?.some(r=>r.id===id))}
+// 掉哪一件：主修那件；已有就挑另外两系里没有的；都有了返回空（换碎片）
+function khOrangePick(ch){
+  const sp=typeof khSpec==='function'?khSpec(ch):null;
+  const main=sp&&sp.ti>=0?sp.ti:0, order=[main,0,1,2].filter((t,i,a)=>a.indexOf(t)===i);
+  for(const ti of order){const id=khOrangeId(ch.cls,ti);if(id&&!khOrangeHave(ch,id))return id}
+  return '';
+}
+// 每次有效击杀调一次。返回 {id} 或 {shards}，没出返回 null；计数写在 ch.khOrPity
+function khOrangeRoll(ch,boss,ks,random=MRND){
+  if(!khOrangeEligible(ch,boss,ks))return null;
+  const n=(ch.khOrPity||0)+1;
+  if(n<=KH_ORANGE_PITY&&!(random()<KH_ORANGE_RATE)){ch.khOrPity=n;return null}
+  delete ch.khOrPity;
+  const id=khOrangePick(ch);
+  if(!id){ch.khShards=(ch.khShards||0)+KH_ORANGE_SHARDS;return {shards:KH_ORANGE_SHARDS}}
+  return {id};
+}
+// 个人掉落的一行：只有自己，已经定了归属，不用掷点
+function khOrangeRow(ch,id,boss,kills){
+  return {id,boss,kills,rolls:[{n:ch.name,cls:ch.cls,race:ch.race,fac:ch.fac,me:1,choice:'need',v:0,dice:[]}],
+    win:0,won:true,decided:true,personal:true,khOrange:true};
+}
+// 山海秘境：首领不走整箱掉落（奖励在结算时给），每打倒一个首领只判定一次天赋橙装，直接放进背包（满了进待领取）
+function khOrangeKsClear(ch,g,boss,random=MRND){
+  const K=g?.ks;if(!ch||!K||!boss)return null;
+  const paid=K.khOr||(K.khOr={});if(paid[boss])return null;paid[boss]=1;
+  const got=khOrangeRoll(ch,boss,true,random);if(!got)return null;
+  const kills=(ch.dg?.[boss]||0)+1;
+  if(got.id){
+    if(addItem2(ch,got.id,{boss,kills,source:'山海秘境 · 天赋橙装'})!=='bag')khStashPut(ch,{id:got.id,boss,kills});
+    if(typeof feed==='function')feed('天赋橙装 · '+ITEM[got.id].n+(ch.bag.includes(got.id)?' · 已放进背包':' · 背包满了，在待领取里'),'#ffae4a');
+  }else if(typeof feed==='function')feed('天赋橙装三件都有了 · 晨星碎片 +'+got.shards,'#ffae4a');
+  if(typeof khChime==='function')khChime('relic',4);
+  if(typeof saveGame==='function')saveGame();
+  return got;
+}
 /* ---------- 山海秘境（镇石）：第一期 ----------
    满级就有一块 2 层镇石（主城秘境碑、集合石的秘境一类第一次打开时补给；打通五人本也补）：ch.keystone = { dg 哪个本, lv 层数, wk 拿到或换周时的周一 }，一人一块。
    带镇石进本：怪按层数涨血涨伤害（KH_KEYSTONE），限时、镇压度要满、每倒一人加 5 秒，本周词缀按周数轮换。
@@ -14575,6 +15063,7 @@ function khApplyStats(ch,o,baseArmor,rating,armor){
   khRelicEffects(ch,o);
   sec.heal=o.healP/baseHeal;
   khLegendEquip(ch,o);
+  khOrangeEquip(ch,o);
   sec.crit=o.crit
 }
 function khAttackMultiplier(u,tg,o){
@@ -31364,7 +31853,7 @@ const ICO = (() => {
         F('M0 .93L.76 -.14L.23 .06Z',dark);
       })
     }
-    if(it.q>=2)glow(0,.1,13.7,it.legend?'255,145,38':it.q>2?'167,105,216':'98,158,208',it.q>2?.4:.28);
+    if(it.q>=2)glow(0,.1,13.7,it.legend||it.khOrange?'255,145,38':it.q>2?'167,105,216':'98,158,208',it.q>2?.4:.28);
     // 肩甲护腕沿用布、皮、板的剪影。散件和纸娃娃共享襟色与包边色。
     if(k==='shoulder'||k==='wrist'||k==='back'||k==='neck'||code.startsWith('g_trinket2_')){
       const sam=hash(code),tier=Math.max(0,Math.min(19,t)),rich=it.q>=2,seal=it.setTier;
@@ -42914,6 +43403,48 @@ function drawStatusTip(c, G) {
   HUD.stTipBox = { x: bx, y: by, w: W, h: H };
 }
 
+/* 天赋橙装的画面：只读内核报来的 khOr 事件（combat/orange.js），画圈、光束、粒子、跳字和声音。不改内核，不掷内核随机数。 */
+const KH_OR_FX={
+  turtle:['126,214,176','green','玄武震','clang'],axe:['255,150,80','gold','开天','smash'],wave:['255,70,60','red','血浪','swing'],
+  oath:['255,226,140','gold','圣誓护盾','shield'],oathFire:['255,200,90','gold','圣火','holy'],
+  sun:['255,200,90','gold','金乌飞起','holy'],drop:['255,210,110','gold','','heal'],
+  guard:['255,190,80','gold','金甲神将','holy'],hammer:['255,200,100','gold','','smash'],
+  feather:['170,220,255','cyan','鹰羽','bow'],cubcall:['255,180,80','gold','灵狼','taunt'],cub:['240,170,90','gold','',''],
+  swamp:['176,224,96','green','毒沼','boom'],bog:['150,210,80','green','',''],
+  shadow:['200,150,255','violet','三影','smash'],egg:['150,220,90','green','蛊卵破开','boom'],clone:['150,120,255','violet','影分身','blink'],cloneHit:['150,120,255','violet','',''],
+  seed:['127,224,176','green','','heal'],lotus:['127,224,176','green','青莲','heal'],lotusShield:['255,220,110','gold','金莲','shield'],
+  lamp:['200,140,255','violet','魂灯','boom'],mark:['255,128,64','red','凤火','fire'],feed:['255,128,64','red','',''],phoenix:['255,140,60','red','火凤','boom'],
+  spike:['150,215,255','cyan','玄冥冰刺','ice'],dragon:['210,176,255','violet','雷龙','shock']
+};
+function khOrFX(g,e){
+  const P=g.player,t=g.byId[e.t]||P,name=KH_OR_NAME[e.key]||'';
+  if(e.kind==='charge'){
+    if(P)ftext(P.x,P.y,utop(P)+13,name+' · '+e.pts,'#ffc46b',12,{life:.68});
+    return
+  }
+  const row=KH_OR_FX[e.kind];if(!row)return;
+  const [rgb,col,label,sound]=row,x=e.x,y=e.y,z=t?utop(t)*.52:30;
+  switch(e.kind){
+    case 'spike':case 'wave':case 'feather':
+      beam([e.fx,e.fy,36],[x,y,z],rgb,.4);ring(x,y,12,e.kind==='spike'?90:60,.5,rgb,e.kind==='spike'?5:3);
+      burst(x,y,z,e.kind==='spike'?22:12,col,110,5,.6,40);if(e.kind==='spike')FX.shake=Math.max(FX.shake,3);break;
+    case 'axe':case 'turtle':case 'shadow':case 'oathFire':case 'phoenix':case 'lamp':case 'egg':
+      ring(x,y,15,e.kind==='phoenix'||e.kind==='oathFire'?135:95,.6,rgb,5);burst(x,y,z,20,col,130,5,.7,90);
+      FX.shake=Math.max(FX.shake,e.kind==='axe'||e.kind==='phoenix'?4:2);break;
+    case 'dragon':{
+      let a=P;for(const id of e.ids||[]){const b=g.byId[id];if(b){beam([a.x,a.y,40],[b.x,b.y,utop(b)*.5],rgb,.45);ring(b.x,b.y,10,55,.4,rgb,3);a=b}}
+      burst(x,y,z,14,col,120,4,.5,60);break
+    }
+    case 'swamp':case 'bog':ring(x,y,e.kind==='swamp'?20:100,110,e.kind==='swamp'?.6:.9,rgb,e.kind==='swamp'?4:2);burst(x,y,4,e.kind==='swamp'?14:5,col,50,4,.8,20);break;
+    case 'lotus':case 'seed':ring(x,y,10,e.kind==='lotus'?150:40,e.kind==='lotus'?.7:1.4,rgb,3);burst(x,y,6,e.kind==='lotus'?16:6,col,70,4,.8,60);break;
+    case 'lotusShield':beam([e.fx,e.fy,30],[x,y,z],rgb,.45);ring(x,y,40,22,.6,rgb,3);break;
+    case 'sun':case 'oath':case 'guard':case 'clone':case 'cubcall':ring(x,y,48,18,.7,rgb,3);burst(x,y,30,14,col,90,4,.6,80);break;
+    case 'drop':case 'hammer':if(P&&t!==P)beam([P.x,P.y,60],[x,y,z],rgb,.3);ring(x,y,10,48,.4,rgb,3);burst(x,y,z,8,col,70,4,.4,30);break;
+    default:burst(x,y,z,5,col,60,3,.35,20);
+  }
+  if(label)ftext(x,y,(t?utop(t):30)+15,label,'#ffb04a',e.kind==='charge'?12:14,{life:1.1});
+  if(sound)sfx(sound,.6)
+}
 /* ================= 页面：选角色、建角色、主城、角色面板、对话、掷点（网页元素，叠在画布上面） =================
    规矩：能画出来的不写字。人有立绘，怪有画像，装备、技能、天赋、属性都有图标；说明文字只在点了以后出现在底下那一条里。 */
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -45878,7 +46409,7 @@ function drawMeterDet(c,G,m,u,mode,T) {
     c.fillStyle = '#29251f'; c.fillRect(x+24,yy,w-30,rh-2);
     c.fillStyle = heal ? '#316645' : '#753e2e'; c.fillRect(x+24,yy,(w-30)*Math.min(1,sh),rh-2);
     if (r.k!=='rest') metIcon(c,r.k,x+14,cy,Math.min(16,rh-2));
-    const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || SK[r.k]?.n || r.k;
+    const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || SK[r.k]?.n || ITEM[r.k]?.n || r.k;
     khMeterText(c,nm,x+27,cy+3.5,w-(small?144:156),'#faf0db',10);
     khMeterText(c,metFmt(r.v),right-(small?71:81),cy+3.5,small?39:46,'#eee2cc',10,'right');
     khMeterText(c,(sh*100).toFixed(sh<.1?1:0)+'%',right-(small?40:47),cy+3.5,small?29:32,'#fff',10,'right');
@@ -46196,6 +46727,7 @@ function khCheckImport(save){
     }
     if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
     if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
+    if(ch.khOrPity!==undefined)need(int(ch.khOrPity,1,KH_ORANGE_PITY),'天赋橙装计数异常');      // gear/orange.js
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
     // 山海秘境（raid/keystone.js）：镇石一人一块，每个本只记最好一次，周记录和周宝箱各一份
@@ -46223,7 +46755,7 @@ function khCheckImport(save){
         if(q.heroic!==undefined)need(q.heroic===true&&own(DROP_N,q.boss),'战利品难度异常');
         for(const r of q.rolls){
           roll(r);
-          need(!!ITEM[r.id].heroic===!!q.heroic,'装备与副本难度不符');
+          need(!!ITEM[r.id].heroic===!!q.heroic||!!ITEM[r.id].khOrange&&r.personal===true,'装备与副本难度不符');      // 天赋橙装没有英雄版，英雄团本里也掉同一件
         }
       }
     }
@@ -48458,7 +48990,7 @@ function khLootCompare(it,old) {
     (it.effect?'<div class="khl-hint">'+esc(it.effect)+'</div>':'');
 }
 function khLootRoster(r) {
-  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>精英战利品直接归你所有，无需掷点。</div>';
+  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>'+(ITEM[r.id]?.khOrange?'天赋橙装只为你掉落，直接归你所有，无需掷点。':'精英战利品直接归你所有，无需掷点。')+'</div>';
   const decided=r.decided, win=r.rolls[r.win];
   const title=!decided ? '队伍　·　'+r.rolls.length+' 人' : win ? (win.me?'你':esc(win.n))+' 获得　·　'+KH_CHOICE[win.choice]+' '+win.v+' 点' : '全部放弃　·　无人获得';
   const seats=r.rolls.map((p,i)=>{
@@ -48662,7 +49194,7 @@ function khRunLoot(done,boss) {
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
-    if(!r.announced&&(it.legend||r.mount)){
+    if(!r.announced&&(it.legend||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
     // 两种模式共用投骰、同点加掷、公会分装与存盘。自动领取后与下一次决定或出队一起保存。
@@ -51188,7 +51720,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const kunSource=boss=>KH_KUN_BOSSES.includes(boss);
   const pursuingKun=()=>wanted('jukun')&&!seen('jukun')&&!khKunReady(ch);
   const chasing=foe=>kunSource(foe.boss)&&pursuingKun()||foe.rows.some(r=>wanted(r.id)&&!seen(r.id));
-  const tabOf=id=>khCatalogMount(id)?'mount':ITEM[id]?.setTier?'set':ITEM[id]?.legend?'legend':ITEM[id]?.khRare?'rare':'item';
+  const tabOf=id=>khCatalogMount(id)?'mount':ITEM[id]?.setTier?'set':ITEM[id]?.legend||ITEM[id]?.khOrange?'legend':ITEM[id]?.khRare?'rare':'item';
   const tierOrder={legends:0,mounts:1,rares:2,sets:3,base:4}, size=15;
   const icon=(id,n)=>khCatalogMount(id)?cvs('data-jride="'+id+'"',n,n):cvs('data-it="'+id+'"',n);
   const tag=id=>'<b class="q'+khCatalogItem(id).q+'">'+esc(khCatalogItem(id).n)+'</b>';
@@ -51245,7 +51777,14 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       body='<div class="jProp">'+icon(id,55)+'<div>'+khGearInfo(view,it,{allSet:true})+'</div></div>';
     }
     return '<div class="jActions">'+hold(id)+(!usable(id)?'<small>职业不符</small>':'')+'<i></i>'+action+wish+'</div>'+
-      firstFind(id)+body+ascendDetail(it)+sourceRows(id);
+      firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
+  }
+  function orangeDetail(it){
+    if(!it?.khOrange)return '';
+    const left=KH_ORANGE_PITY+1-(ch.khOrPity||0);
+    return heading('天赋橙装 · 掉落')+'<div class="jNote">满级击杀同级首领（北极天柜、山海秘境任意层、幽都狱、天倾墟、永夜王庭）时有 '+Math.round(KH_ORANGE_RATE*100)+'% 额外掉落，掉你当时主修那一系的。'+
+      '连续 '+KH_ORANGE_PITY+' 次没出，下一次必出'+(ch.lv>=40?'（还差 '+left+' 次必出）':'')+'。已有主修那件就掉另外两系；三件都有了给 '+KH_ORANGE_SHARDS+' 枚晨星碎片。'+
+      '只为你掉落，不用掷点；同时只能穿一件，竞技场和战场里只有属性。</div>';
   }
   function bossDetail(foe) {
     const {boss,n,place,rows,info}=foe, mob=MOB[boss];
@@ -51255,7 +51794,8 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
     const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团坐骑':'个人坐骑']].filter(([k])=>info[k])
-      .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('');
+      .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
+      (KH_ORANGE_PLACES.includes(place.id)?'<span>天赋橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
     const list=rows.filter(x=>!state.mine||usable(x.id)).sort((a,b)=>+(b.id===state.focus)-+(a.id===state.focus)||+wanted(b.id)-+wanted(a.id)||tierOrder[a.kind]-tierOrder[b.kind]);
     const cards=list.map(r=>{
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
@@ -51306,6 +51846,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       return [ch.cls,...CLS_LIST.filter(c=>c!==ch.cls)].flatMap(c=>{
         const ids=[];
         for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
+        for(let ti=0;ti<3;ti++)ids.push(khOrangeId(c,ti));      // 天赋橙装（gear/orange.js）没有英雄版，两种难度都列
         return ids;
       });
     }
@@ -51330,7 +51871,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if((state.tab==='wish'||state.tab==='found')&&ITEM[state.id])useMode(!!ITEM[state.id].heroic);
     const picks=visible.map(id=>{
       const it=khCatalogItem(id);
-      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
+      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?TREE[it.khOrange.cls][it.khOrange.ti].n+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
       return '<button class="jEntry" data-jitem="'+id+'" aria-pressed="'+(state.id===id)+'">'+icon(id,33)+
        '<span>'+tag(id)+'<small>'+esc(info)+'　'+(owned(id)||'')+'</small></span>'+mark(id)+'</button>';
     }).join('');
@@ -56438,6 +56979,7 @@ function metaEvents() {
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
   for (const e of G.ev) switch (e.k) {
     case 'khLegend': khLegendFX(G,e); break;
+    case 'khOr': khOrFX(G,e); break;      // 天赋橙装（ui/orange.js）
     case 'kill': {
       const r = onKill(CH, e, dg), nm = MOB[e.mob].n.split(' · ').pop(); dirty = true;
       if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');
@@ -56461,7 +57003,7 @@ function metaEvents() {
       // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
       khStageStart(); meterSnap();
       break;
-    case 'clear': dirty = true; if (G.ks) break; if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
+    case 'clear': dirty = true; if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break; }      /* 秘境首领不走整箱掉落，只判定天赋橙装（gear/orange.js） */ if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;

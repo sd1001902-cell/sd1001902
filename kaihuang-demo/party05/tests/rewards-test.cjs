@@ -9,6 +9,8 @@ const {join}=require('node:path');
 function fixtures(){
   const boss='nt_dragon',ride='emberwing';
   let buttons=[],content='',closed=0,tosses=0;
+  // 这组只测整箱掉落、坐骑和公会分装。固定 MRND 为 0 时天赋橙装必出，另由 orange-test 覆盖，这里不判定。
+  khOrangeRoll=()=>null;
   // 仅接管弹窗输出和声音。决策、奖励、保存、结算游标均使用正式代码。
   popup=(_,html,b)=>{buttons=b;content=html};
   sfx=khChime=()=>{};

@@ -175,7 +175,7 @@ function khLootCompare(it,old) {
     (it.effect?'<div class="khl-hint">'+esc(it.effect)+'</div>':'');
 }
 function khLootRoster(r) {
-  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>精英战利品直接归你所有，无需掷点。</div>';
+  if(r.personal)return '<div class="khl-roster"><h3>个人掉落</h3>'+(ITEM[r.id]?.khOrange?'天赋橙装只为你掉落，直接归你所有，无需掷点。':'精英战利品直接归你所有，无需掷点。')+'</div>';
   const decided=r.decided, win=r.rolls[r.win];
   const title=!decided ? '队伍　·　'+r.rolls.length+' 人' : win ? (win.me?'你':esc(win.n))+' 获得　·　'+KH_CHOICE[win.choice]+' '+win.v+' 点' : '全部放弃　·　无人获得';
   const seats=r.rolls.map((p,i)=>{
@@ -379,7 +379,7 @@ function khRunLoot(done,boss) {
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
-    if(!r.announced&&(it.legend||r.mount)){
+    if(!r.announced&&(it.legend||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
     // 两种模式共用投骰、同点加掷、公会分装与存盘。自动领取后与下一次决定或出队一起保存。

@@ -156,6 +156,18 @@
 - 现有及今后新增的礼码统一走主城「设置 → 兑换码」，由[统一输入框](../../kaihuang-demo/party05/src/ui/mounts.js)和[赠礼校验](../../kaihuang-demo/party05/src/player/mounts.js)识别奖励。碎片兑换保留在坐骑页，云存档和换机码独立。客户端用 Web Crypto 校验摘要，不保存或上传明码。鲲鹏领取后写入当前角色的坐骑、收藏来源和骑乘选择，整份存档用可选标记 `khKunpengGift` 限领一次。独立存档间没有全服核销，不能作为付费凭证。副本掉率不变。
 - 集合石招募、伙伴记忆、会长任命、成员成长、离线出团、分装和日报需要连续保存。公会默认给会长保留新首领首杀。避免同一奖励或同一离线进度重复结算。
 
+### 天赋橙装
+
+2026-12-19 用户定：每个天赋（18 个主修）都有一件强化本系某个技能的橙装，部位在套装和武器以外，由开发选；掉率 1%，任意首领可刷；用户说按方案一次做完、自测通过就推送。
+
+- 部位：项链 4 件（驭兽、祈愈、咒、冰）、披风 3 件（铁壁、影遁、炎）、护腕 3 件（破阵、守誓、精准）、戒指 3 件（狂澜、淬毒、雷）、饰品 5 件（圣疗、惩戒、游猎、奇袭、护佑）。装等 60，品质传说（q 4），属性按同装等算，没有英雄版。
+- 掉落：满级击杀同级首领时 1% 额外判定，算在内的是北极天柜、三个团本（普通和英雄）和山海秘境任意层里的五人本首领；低级五人本和野外精英不算。连续 150 次没出，第 151 次必出（每个角色一个计数）。掉当时主修那一系；已有就掉另外两系里没有的；三件齐了给 3 枚晨星碎片。整箱掉落之后单独判定，不改原掉落和掷点顺序。秘境首领不走整箱掉落，每打倒一个首领判定一次，直接进背包。
+- 归属：个人掉落，战利品里一页、写明「只为你掉落」，不用掷点；电脑队友、公会伙伴和离线出团拿不到。理由是团本、秘境难度按队友现有装备调过，传说武器也只给玩家生效。
+- 穿戴：同时只能穿一件；40 级才能穿；效果只在主修是这一系、野外和副本里生效。竞技场、战场只剩属性（和传说武器一样）。可以和传说武器同时穿。
+- 数值目标：输出系单体木桩橙装占总伤害约 8%（同装等循环对照手动模式实测 7.5%–8.7%）；坦克少挨约 6%–8%（玄武背甲每片龟甲 1.5%，最多 10 片；圣誓护盾生命上限 12%、15 秒一次）；治疗有效治疗约 +8%–10%。
+- 和用户例子的差别：冰法「玄冥寒髓」照例子存冰刺伤害的 30%、满 5 次打出巨型冰刺；实测只算冰刺本体时伤害偏低，巨型冰刺定为存下总和的 1.5 倍，橙装占约 7.5%。
+- 实现：[物品和掉落](../../kaihuang-demo/party05/src/gear/orange.js) · [效果](../../kaihuang-demo/party05/src/combat/orange.js) · [画面](../../kaihuang-demo/party05/src/ui/orange.js) · [回归](../../kaihuang-demo/party05/tests/orange-test.cjs)。效果只挂玩家，入口是 `ev`、`dealDmg`、`healU`、`tick` 各一行；追加伤害排队到最外层伤害结算完再打；橙装伤害带 `khOr` 不连锁；伤害统计按物品 id 记一行。
+
 ### 副本队友装备
 
 - 满级十人团本[集合石](../../kaihuang-demo/party05/src/raid/recruit.js)每批每职业补足六个新候选，其中一名旅人均装等 50+，另有一至两名 44–49.9。按职责或职业筛选后穿插显示各档人选，50+ 标金。五人本按原规则招募。固定队不自动换人。
@@ -246,6 +258,7 @@
 | 入场、配队、周进度 | [dgWhy](../../kaihuang-demo/party05/src/ui/character.js) → [raidNeedWhy](../../kaihuang-demo/party05/src/render/sky.js) · [招募](../../kaihuang-demo/party05/src/raid/recruit.js) · [raidFrom](../../kaihuang-demo/party05/src/raid/weekly.js) |
 | 首领与队友 | [团本机制](../../kaihuang-demo/party05/src/raid/) · [战斗循环](../../kaihuang-demo/party05/src/combat/tick.js) · [队友行为](../../kaihuang-demo/party05/src/raid/companion-ai.js) |
 | 套装、掉落、分装、坐骑 | [khSetCount](../../kaihuang-demo/party05/src/gear/sets.js) · [khDrawLoot](../../kaihuang-demo/party05/src/gear/drops.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [KH_MOUNTS](../../kaihuang-demo/party05/src/player/mounts.js) |
+| 天赋橙装 | [物品、掉落、保底](../../kaihuang-demo/party05/src/gear/orange.js) `khOrangeRoll` · [18 种效果](../../kaihuang-demo/party05/src/combat/orange.js) `khOrHit` · [画面](../../kaihuang-demo/party05/src/ui/orange.js) · [回归](../../kaihuang-demo/party05/tests/orange-test.cjs) |
 | 山海秘境 | [镇石、词缀、结算](../../kaihuang-demo/party05/src/raid/keystone.js) · [层数数值](../../kaihuang-demo/party05/src/combat/tuning.js) `KH_KEYSTONE` · [流程](../../kaihuang-demo/party05/tests/keystone-flow-test.cjs) · [词缀](../../kaihuang-demo/party05/tests/keystone-affix-test.cjs) · [存档](../../kaihuang-demo/party05/tests/keystone-save-test.cjs) · [界面](../../kaihuang-demo/party05/src/ui/keystone.js) · [界面测试](../../kaihuang-demo/party05/tests/keystone-ui-test.cjs) · [社交](../../kaihuang-demo/party05/src/social/keystone.js) · [社交测试](../../kaihuang-demo/party05/tests/keystone-social-test.cjs) · [层数模拟](../../kaihuang-demo/party05/tests/keystone-scale-sim.cjs) |
 | 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
 | 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |

@@ -93,7 +93,7 @@ function khGearLocked(ch){
  if(G.state==='done'||G.state==='ending'||G.cleared||CH.khLoot?.[0]?.boss&&G.khCredited?.[CH.khLoot[0].boss])return false;
  return !!G.player.combat||!!G.boss?.combat&&!!G.boss?.alive||!!G.units?.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset)
 }
-const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
+const mayEquip=(ch,it)=>!!it&&canUse(ch.cls,it)&&(!(it.setTier||it.legend||it.legacyWeave||it.khRare||it.khOrange||it.minLv)||ch.lv>=(it.minLv||it.lv||1));
 // 英雄装备可替换普通同款，双戒指、双饰品不能借不同难度叠加同一特效。
 function khSameGear(id,it){
  return !!id && !!it && (ITEM[id]?.baseId||id)===(it.baseId||it.id);
@@ -101,6 +101,8 @@ function khSameGear(id,it){
 function khCanSlot(ch,it,slot){
  if(!mayEquip(ch,it)||!SLOTS.includes(slot)||khSlotBase(slot)!==khSlotBase(it.slot))return false;
  const s=khSlotBase(slot);
+ // 天赋橙装同时只能穿一件（换下同一格的那件除外）
+ if(it.khOrange&&SLOTS.some(k=>k!==slot&&ITEM[ch.eq?.[k]]?.khOrange))return false;
  if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
  return true
 }
@@ -393,6 +395,10 @@ function rollLoot(ch,boss,party,random=MRND,heroic=false) {
     if(KH_MOUNTS[ride]?.team)rows[0].teamMount=khWingLot(ch,party,boss,kills);
     else if(khMountGrant(ch,ride,{boss,kills}))rows[0].mount=ride;
   }
+  // 天赋橙装：个人掉落，最后判定，不动前面的掷点顺序（gear/orange.js）
+  const orange=typeof khOrangeRoll==='function'?khOrangeRoll(ch,boss,typeof G!=='undefined'&&!!G?.ks,random):null;
+  if(orange?.id)rows.push(khOrangeRow(ch,orange.id,boss,kills));
+  else if(orange?.shards&&rows.length)rows[0].shards=(rows[0].shards||0)+orange.shards;
   return rows;
 }
 function khDecideRoll(ch,r,choice,random=MRND) {

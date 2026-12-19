@@ -20,7 +20,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const kunSource=boss=>KH_KUN_BOSSES.includes(boss);
   const pursuingKun=()=>wanted('jukun')&&!seen('jukun')&&!khKunReady(ch);
   const chasing=foe=>kunSource(foe.boss)&&pursuingKun()||foe.rows.some(r=>wanted(r.id)&&!seen(r.id));
-  const tabOf=id=>khCatalogMount(id)?'mount':ITEM[id]?.setTier?'set':ITEM[id]?.legend?'legend':ITEM[id]?.khRare?'rare':'item';
+  const tabOf=id=>khCatalogMount(id)?'mount':ITEM[id]?.setTier?'set':ITEM[id]?.legend||ITEM[id]?.khOrange?'legend':ITEM[id]?.khRare?'rare':'item';
   const tierOrder={legends:0,mounts:1,rares:2,sets:3,base:4}, size=15;
   const icon=(id,n)=>khCatalogMount(id)?cvs('data-jride="'+id+'"',n,n):cvs('data-it="'+id+'"',n);
   const tag=id=>'<b class="q'+khCatalogItem(id).q+'">'+esc(khCatalogItem(id).n)+'</b>';
@@ -77,7 +77,14 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       body='<div class="jProp">'+icon(id,55)+'<div>'+khGearInfo(view,it,{allSet:true})+'</div></div>';
     }
     return '<div class="jActions">'+hold(id)+(!usable(id)?'<small>职业不符</small>':'')+'<i></i>'+action+wish+'</div>'+
-      firstFind(id)+body+ascendDetail(it)+sourceRows(id);
+      firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
+  }
+  function orangeDetail(it){
+    if(!it?.khOrange)return '';
+    const left=KH_ORANGE_PITY+1-(ch.khOrPity||0);
+    return heading('天赋橙装 · 掉落')+'<div class="jNote">满级击杀同级首领（北极天柜、山海秘境任意层、幽都狱、天倾墟、永夜王庭）时有 '+Math.round(KH_ORANGE_RATE*100)+'% 额外掉落，掉你当时主修那一系的。'+
+      '连续 '+KH_ORANGE_PITY+' 次没出，下一次必出'+(ch.lv>=40?'（还差 '+left+' 次必出）':'')+'。已有主修那件就掉另外两系；三件都有了给 '+KH_ORANGE_SHARDS+' 枚晨星碎片。'+
+      '只为你掉落，不用掷点；同时只能穿一件，竞技场和战场里只有属性。</div>';
   }
   function bossDetail(foe) {
     const {boss,n,place,rows,info}=foe, mob=MOB[boss];
@@ -87,7 +94,8 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
     const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团坐骑':'个人坐骑']].filter(([k])=>info[k])
-      .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('');
+      .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
+      (KH_ORANGE_PLACES.includes(place.id)?'<span>天赋橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
     const list=rows.filter(x=>!state.mine||usable(x.id)).sort((a,b)=>+(b.id===state.focus)-+(a.id===state.focus)||+wanted(b.id)-+wanted(a.id)||tierOrder[a.kind]-tierOrder[b.kind]);
     const cards=list.map(r=>{
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
@@ -138,6 +146,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       return [ch.cls,...CLS_LIST.filter(c=>c!==ch.cls)].flatMap(c=>{
         const ids=[];
         for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
+        for(let ti=0;ti<3;ti++)ids.push(khOrangeId(c,ti));      // 天赋橙装（gear/orange.js）没有英雄版，两种难度都列
         return ids;
       });
     }
@@ -162,7 +171,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if((state.tab==='wish'||state.tab==='found')&&ITEM[state.id])useMode(!!ITEM[state.id].heroic);
     const picks=visible.map(id=>{
       const it=khCatalogItem(id);
-      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
+      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?TREE[it.khOrange.cls][it.khOrange.ti].n+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
       return '<button class="jEntry" data-jitem="'+id+'" aria-pressed="'+(state.id===id)+'">'+icon(id,33)+
        '<span>'+tag(id)+'<small>'+esc(info)+'　'+(owned(id)||'')+'</small></span>'+mark(id)+'</button>';
     }).join('');

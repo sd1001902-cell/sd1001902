@@ -55,6 +55,7 @@ function khApplyStats(ch,o,baseArmor,rating,armor){
   khRelicEffects(ch,o);
   sec.heal=o.healP/baseHeal;
   khLegendEquip(ch,o);
+  khOrangeEquip(ch,o);
   sec.crit=o.crit
 }
 function khAttackMultiplier(u,tg,o){

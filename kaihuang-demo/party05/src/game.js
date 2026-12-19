@@ -46,6 +46,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include pvp/battleground.js */
 /* @include raid/sky.js */
 /* @include combat/statistics.js */
+/* @include combat/orange.js */
 /* @include player/character.js */
 /* @include save/local.js */
 /* @include raid/weekly.js */
@@ -53,6 +54,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include gear/sets.js */
 /* @include player/mounts.js */
 /* @include gear/drops.js */
+/* @include gear/orange.js */
 /* @include raid/keystone.js */
 /* @include gear/stats.js */
 /* @include gear/collection.js */
@@ -91,6 +93,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/raid-effects.js */
 /* @include ui/talents.js */
 /* @include ui/hud.js */
+/* @include ui/orange.js */
 /* @include ui/character.js */
 /* @include ui/city.js */
 /* @include ui/skills.js */

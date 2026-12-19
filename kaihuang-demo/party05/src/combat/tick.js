@@ -128,6 +128,7 @@ function tickG(G) {
   }
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
+  if(G.player.flags?.khOrange||G.player.khOr)khOrTick(G,G.player);      /* 天赋橙装（combat/orange.js） */
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
   khBurstTick(G,manual);
   if (G.five) khFiveInput(G);
@@ -255,7 +256,7 @@ function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
   khResetPaths(G);G.khBurst=null;
   for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
-  if(typeof khLegendReset==='function')khLegendReset(G);
+  if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
   for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
