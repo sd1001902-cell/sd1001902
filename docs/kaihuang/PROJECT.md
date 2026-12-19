@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`58003138`](https://github.com/sd1001902-cell/sd1001902/commit/58003138ad2100ee0a276e9cf91d943e5e18aea4)。05 入口最近改动 [`58003138`](https://github.com/sd1001902-cell/sd1001902/commit/58003138ad2100ee0a276e9cf91d943e5e18aea4)，文件哈希 `69a514a0186af17117a93ace874417e9b478874b`。
+最近游戏提交 2026-12-19 · [`24c27105`](https://github.com/sd1001902-cell/sd1001902/commit/24c27105e1215635184ec082321cb21853e36275)。05 入口最近改动 [`24c27105`](https://github.com/sd1001902-cell/sd1001902/commit/24c27105e1215635184ec082321cb21853e36275)，文件哈希 `9b44c538233e5f1d6da149de549b75dd63047665`。
 
 05 源码共 191 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 19](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 集合石顶栏「找队伍」改叫「山海秘境」，没满级也显示并说明，顶栏挤时不再被截；选择副本第一格加山海秘境；找队伍和组人互跳；第一次开怪才开始计时；结算装备横排；镇压度显示封顶 100%。
+本次设计记录 · 秘境面板宽度不再按 vw 算（界面缩放后手机横屏会把组人页的踢人键挤出屏幕）；「开怪后开始计时」挪到镇压度那行。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
