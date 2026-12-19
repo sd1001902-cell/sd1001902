@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>开荒 05 · 永夜王庭压场招式预览</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head>
+<body style="margin:0;background:#111;color:#ddd;font:14px sans-serif"><p id="msg" style="padding:12px">载入游戏中…</p>
+<script>
+/* 开发用预览：取同目录的 index.html，用临时角色直接进永夜王庭某个首领战，反复放指定的压场招式，用来在真浏览器里看画面。
+   不读也不写你的存档：开头把这个页面的存档读写换成内存，不碰浏览器里的开荒存档。
+   网址参数：boss=nt_rider（首领）、key=rideVolley（招式，见 src/raid/night-terror.js）、h=1（英雄）、stage=2（二阶段）、
+   pause=1.4（每招放出后几秒暂停一下，0 不停）、cls=mage（玩家职业）、auto=1（玩家也自动躲）。 */
+(async()=>{
+  const q=new URLSearchParams(location.search);
+  const html=await (await fetch('index.html',{cache:'no-store'})).text();
+  const cfg=JSON.stringify({boss:q.get('boss')||'nt_rider',key:q.get('key')||'rideVolley',h:q.get('h')==='1',stage:+(q.get('stage')||1),
+    pause:+(q.get('pause')??1.4),cls:q.get('cls')||'mage',auto:q.get('auto')!=='0'});
+  const harness=`
+;(()=>{const P=${cfg};
+ const mem={};try{Object.defineProperty(window,'localStorage',{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},configurable:true})}catch(e){}
+ setTimeout(()=>{
+  resetPlay();CH=newChar('seal','human',P.cls,'预览');CH.lv=40;lvLearn(CH);
+  const list=raidBosses('night');
+  G=newDungeon(charStats(CH),'night',45119,{heroic:P.h,from:0,done:list.slice(0,list.indexOf(P.boss))});
+  G.bar=CH.bar;khMountSync(G,CH);hudLayout();G.ev.length=0;afterStage();hudMeta();HUD.joyTip=0;khBeginControls();uiShow('');
+  if(!meetApply(G)){socialParty(G);crewApply(G)}
+  SCREEN='play';PAUSED=false;
+  const g=G,p=g.player,b=g.bossU.find(u=>u.mob===P.boss);
+  for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
+  g.party.forEach((u,i)=>{u.x=u.px=b.x+(i%5-2)*56;u.y=u.py=b.y+120+Math.floor(i/5)*70});
+  p.target=b.id;engage(g,b,p);raidMapTick(g,TICK);
+  g.seal.closed=1;for(const u of g.party)u.sealIn=1;
+  if(P.stage>=2)b.hp=Math.floor(b.hpMax*.45);
+  ntStart(g,b);NT_TERROR.mute(g.night);g.auto=P.auto;
+  let last=0;
+  setInterval(()=>{
+    const n=g.night;if(!n||g.state!=='play')return;
+    for(const u of g.party)if(u.alive)u.hp=u.hpMax;
+    b.hp=Math.max(b.hp,b.hpMax*(P.stage>=2?.4:.6));
+    if(P.stage>=2)n.stage=Math.max(n.stage,2);
+    if(n.cast||n.tr.list.length||performance.now()-last<2500)return;
+    last=performance.now();
+    NT_TERROR.launch(g,b,n,P.key);
+    if(P.pause>0)setTimeout(()=>{PAUSED=true;setTimeout(()=>{PAUSED=false},2500)},P.pause*1000);
+  },200);
+ },1500);
+})();
+`;
+  const out=html.replace('/* party05-end */',()=>harness+'/* party05-end */');
+  if(out===html){document.getElementById('msg').textContent='index.html 结构变了，预览接不上';return}
+  document.open();document.write(out);document.close();
+})();
+</script></body></html>

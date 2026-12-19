@@ -55,7 +55,7 @@
 
 永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。原有摇杆控制走位，点敌人切换目标，技能键负责打断、控制和爆发。例如骑士冲锋时绕到金柱后，等冲锋锁定再侧闪，落马后立即转火头颅。普通远征手记沿用第 4 版。英雄远征手记第 5 版单独提示后半场的变化。各职责可在开荒册里查看分工。
 
-队友改用本人装备后，用 `node tests/night-crew-sim.cjs index.html --gear=T2,T3h,T3,H3 --master=12 --seeds=45119,47030,48941` 比较王庭八战，九名队友穿同一档装备并设为同一熟练度，每场开战前按种子重置随机数，结果可复现。追加 `--normal` 测普通，`--raid=tianqing` 或 `--raid=youdu` 测其他团本，`--boss=nt_count --details` 输出单个首领的逐场记录和失误来源。T3h 为 T2 换上 T3 头、胸、腿。压场招式的覆盖范围、安全区、队友躲避、承伤圈、烙印、熟练度和画面由 `tests/night-terror-test.cjs` 回归（假画布）；`--details` 的每场记录里 `terror` 一栏列出每招中了几人，带 `!` 的算关键失误。三祝的坦克分拉和顶部三条血条分别由 `tests/council-tank-test.cjs`、`tests/boss-group-hud-test.cjs` 回归，后者用假画布，不需要 canvas。
+队友改用本人装备后，用 `node tests/night-crew-sim.cjs index.html --gear=T2,T3h,T3,H3 --master=12 --seeds=45119,47030,48941` 比较王庭八战，九名队友穿同一档装备并设为同一熟练度，每场开战前按种子重置随机数，结果可复现。追加 `--normal` 测普通，`--raid=tianqing` 或 `--raid=youdu` 测其他团本，`--boss=nt_count --details` 输出单个首领的逐场记录和失误来源。T3h 为 T2 换上 T3 头、胸、腿。压场招式的覆盖范围、安全区、队友躲避、承伤圈、烙印、熟练度和画面由 `tests/night-terror-test.cjs` 回归（假画布）；真浏览器里看画面用 [terror-preview.html](terror-preview.html)（临时角色直接进首领战反复放一招，存档读写换成内存，不碰你的存档；参数 `boss`、`key`、`h=1` 英雄、`stage=2`、`pause` 秒数）；`--details` 的每场记录里 `terror` 一栏列出每招中了几人，带 `!` 的算关键失误。三祝的坦克分拉和顶部三条血条分别由 `tests/council-tank-test.cjs`、`tests/boss-group-hud-test.cjs` 回归，后者用假画布，不需要 canvas。
 
 旧的 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。追加 `--boss=nt_dragon --gear=T3 --class=warrior,priest,rogue --seeds=45119` 可用同一随机种子分别模拟三种职业的黑龙战。每场从满状态单独开战，结果仅供比较装备和打法。
 
