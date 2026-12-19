@@ -23,8 +23,12 @@ function exercise(){
   ksSpot();check.equal(ELS.has('sp-ks'),false);
   KS_ON=true;
   openDgPick();check.equal(last.btns[0],'山海秘境','开了以后副本页第一个键是山海秘境');
+  // 满级还没有镇石：第一次看到秘境碑就补一块 2 层的并存档（新号不会找不到车又开不了组）
+  check.equal(CH.keystone,undefined);
   ksSpot();check.ok(ELS.has('sp-ks'),'主城出现秘境碑');
-  check.ok(ELS.get('sp-ks').innerHTML.includes('还没有镇石'));
+  check.ok(CH.keystone&&CH.keystone.lv===KS_MIN,'满级就送 2 层镇石');check.ok(ELS.get('sp-ks').innerHTML.includes(KS_MIN+' 层'));
+  loadGame();check.ok(CH.keystone&&CH.keystone.lv===KS_MIN,'送的镇石存进了档');
+  CH.keystone=null;
 
   // 秘境碑、副本页的山海秘境键都打开集合石的「秘境」一类；集合石顶上分五人本、团本、秘境
   const meetEl=document.createElement('div'),q0=document.querySelector;meetEl.replaceChildren=()=>{};
@@ -33,14 +37,22 @@ function exercise(){
   const on=k=>new RegExp('data-ms-act="kind" data-v="'+k+'" class="ms-on"').test(meetEl.innerHTML);
   const sh0=SOC.shift;SOC.shift=new Date(2027,0,6,21,30).getTime()-Date.now();      // 周三晚上，车和申请的人都多
   ksPanel();check.ok(on('ks'),'秘境碑打开集合石的秘境一类');
-  check.ok(meetEl.innerHTML.includes('还没有镇石')&&/data-ms-act="ksgo"[^>]*disabled/.test(meetEl.innerHTML),'没有镇石不能开车');
-  check.ok(/data-ms-act="kstab" data-v="apps"[^>]*disabled/.test(meetEl.innerHTML),'没有镇石看不到来申请的人');
+  check.ok(CH.keystone&&meetEl.innerHTML.includes('送你一块 2 层镇石')&&meetEl.innerHTML.includes('开始 · 2 层'),'打开秘境也补镇石，能直接开组');
   for(const a of ksAffixes(KS_TOP))check.ok(meetEl.innerHTML.includes(KS_AFF[a].n),'右边列出本周词缀 '+a);
   // 找队伍：点车看详情和申请键，申请以后收了显示进本、没收显示没收
   const cars=ksGroups();check.ok(cars.length>0,'周三晚上有车');
   press('kssel','c'+cars[0].id);check.ok(meetEl.innerHTML.includes(ksDgN(cars[0].dg))&&/data-ms-act="(ksapply|ksnone)"/.test(meetEl.innerHTML),'点车看到详情和申请键');
   const fit=cars.find(g=>g.miss.includes(roleOfChar(CH)));
   if(fit){if(fit!==cars[0])press('kssel','c'+fit.id);press('ksapply');const a=KS_SOC.apl[fit.id];check.ok(a,'申请有结果');check.ok(meetEl.innerHTML.includes(a.ok?'data-ms-act="ksjoin"':'没收'),'收了显示进本，没收显示没收')}
+  // 没分的新号：有车时总有一辆 2–3 层、不看分、缺自己位置的车，申请一定收
+  const sc0=CH.ksBest;CH.ksBest=null;
+  for(let h=0;h<24;h++){
+    SOC.shift=new Date(2027,0,6,h,5).getTime()-Date.now();KS_SOC.gk='';
+    const cs=ksGroups(),low=cs.find(g=>g.lv<=3&&g.miss.includes(roleOfChar(CH)));
+    check.ok(!cs.length||low,h+' 点有车就有收新人的低层车');
+    if(low){check.equal(low.req,0);const r=ksApplyTo(low);check.equal(r.ok,1,h+' 点低层车收 0 分的新号 '+JSON.stringify(r)+' '+charStats(CH).il+' '+ksScore(CH))}
+  }
+  CH.ksBest=sc0;SOC.shift=new Date(2027,0,6,21,30).getTime()-Date.now();KS_SOC.gk='';
   // 有镇石：能开车，来申请的人能收能移出，点空位只看这个职责，周宝箱在顶栏
   CH.keystone={dg:'ruins',lv:4,wk};CH.ksChest={lv:6,wk:wk-7};
   ksPanel();check.ok(meetEl.innerHTML.includes('开始 · 4 层')&&meetEl.innerHTML.includes(ksDgN('ruins'))&&meetEl.innerHTML.includes('周宝箱'));

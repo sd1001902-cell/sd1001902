@@ -30,11 +30,18 @@ function ksCss() {
 }
 const ksMMSS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) };
 
+/* —— 满级第一次看到秘境：补一块 2 层镇石并存档，提示去集合石开组 —— */
+function ksGift() {
+  const k = ksEnsure(CH); if (!k) return null;
+  saveGame(); toast('拿到一块' + ksDgN(k.dg) + ' 2 层镇石，去集合石的「秘境」开组');
+  return k;
+}
+
 /* —— 主城的秘境碑（buildCity 每次叫一下；没开放就拿掉）—— */
 function ksSpot() {
   let e = $('#sp-ks');
   if (!ksOpen(CH)) { if (e) e.remove(); return }
-  ksCss(); ksSync(CH);
+  ksCss(); ksSync(CH); ksGift();
   if (!e) { e = document.createElement('button'); e.id = 'sp-ks'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { sfx('click'); ksPanel() } }
   const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
   e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
@@ -61,7 +68,7 @@ function ksChestPick(back) {
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
 // team：组人挑好的人（世界玩家的序号）；不给就照原来的规则补人（集合石阵容、公会成员、固定队）
 function ksStart(team) {
-  if (!CH || !ksOpen(CH)) return; ksSync(CH);
+  if (!CH || !ksOpen(CH)) return; ksSync(CH); ksGift();
   const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
   k.lv = Math.max(KS_MIN, lv - 1); saveGame();

@@ -173,6 +173,24 @@ function ksGroups(t = socNow()) {
   const night = ksNight(socHour(t)), n = clamp(Math.round(on.length * .16 * night), on.length >= 5 ? 2 : 0, 8);
   const lead = on.filter(x => x.o.best >= 3).map(x => ({ x, r: R() })).sort((a, b) => a.r - b.r).map(a => a.x);
   const used = new Set(), out = [];
+  // 有车的时候先排一辆 2–3 层、不看分、缺玩家这个位置的车，愿意带人的人优先当队长：新号没分也有车可上
+  const mine = roleOfChar(CH);
+  if (n) {
+    const pool = on.filter(x => !used.has(x.p.i) && (mine === 'dps' || ksRoleP(x.p) !== mine)), help = pool.filter(x => x.o.k === 'help'), from = help.length ? help : pool;
+    const L = from[Math.floor(R() * from.length)];
+    if (L) {
+      used.add(L.p.i);
+      const lv = KS_MIN + (R() < .5 ? 0 : 1), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], lr = ksRoleP(L.p);
+      const rest = KS_ROLES5.slice(); rest.splice(rest.indexOf(lr), 1);
+      const order = rest.map(r => ({ r, k: r === mine ? -1 : R() })).sort((a, b) => a.k - b.k).map(a => a.r), mem = [{ i: L.p.i, r: lr }], miss = [];      // 玩家的位置一定空着
+      order.forEach((r, j) => {
+        if (j < 3) { miss.push(r); return }
+        const c = on.filter(x => !used.has(x.p.i) && ksRoleP(x.p) === r).sort((a, b) => a.o.best - b.o.best || a.p.i - b.p.i)[0];
+        if (c) { used.add(c.p.i); mem.push({ i: c.p.i, r }) } else miss.push(r);
+      });
+      out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff: ksAffixes(lv, t), mem, miss: [...new Set(miss)], req: 0, kick: false, il: L.o.il, score: L.o.score, low: true });
+    }
+  }
   for (const L of lead) {
     if (out.length >= n) break; if (used.has(L.p.i)) continue; used.add(L.p.i);
     const lv = clamp(L.o.best - Math.floor(R() * 3) + (R() < .15 ? 1 : 0), KS_MIN, 18), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], aff = ksAffixes(lv, t);
@@ -185,7 +203,7 @@ function ksGroups(t = socNow()) {
       if (c) { used.add(c.p.i); mem.push({ i: c.p.i, r }) } else miss.push(r);
     });
     const pk = L.o.k, r0 = ksReq(lv), req = pk === 'help' ? Math.round(r0 * .6 / 50) * 50 : pk === 'vet' || pk === 'show' ? Math.round(r0 * 1.15 / 50) * 50 : r0;
-    const kick = miss.includes('dps') && R() < (aff.includes('jiuying') ? .7 : .2);
+    const kick = miss.includes('dps') && R() < (aff.includes('jiuying') ? .7 : .2) && lv >= 5;      // 低层车不挑会不会打断
     out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff, mem, miss: [...new Set(miss)], req, kick, il: L.o.il, score: L.o.score });
   }
   out.sort((a, b) => b.lv - a.lv || a.lead - b.lead);
@@ -200,7 +218,7 @@ function ksApplyTo(gr) {
   let res;
   if (!gr.miss.includes(role)) res = { ok: 0, why: 'role', line: '这车不缺' + ROLE_N[role] };
   else if (gr.kick && !ksCanKick(CH.cls)) res = { ok: 0, line: say(KS_T.rejKick) };
-  else if (il < 44 + gr.lv - 5 && s < gr.req * 1.5 + 200) res = { ok: 0, line: say(KS_T.rejIl) };
+  else if (gr.lv > 3 && il < 44 + gr.lv - 5 && s < gr.req * 1.5 + 200) res = { ok: 0, line: say(KS_T.rejIl) };      // 2–3 层不看装等，新号也收
   else if (gr.req ? s >= Math.max(gr.req * 1.5, gr.req + 300) : s >= 400) res = { ok: 1, fast: 1, line: say(KS_T.accFast) };
   else if (s >= gr.req) res = { ok: 1, line: say(KS_T.acc) };
   else if (s >= gr.req * .8 && SOC_PERS[L.p].k === 'help') res = { ok: 1, line: say(KS_T.accHelp) };

@@ -1,5 +1,5 @@
 /* ---------- 山海秘境（镇石）：第一期 ----------
-   满级以后打通任意五人本（不带镇石）掉一块 2 层镇石：ch.keystone = { dg 哪个本, lv 层数, wk 拿到或换周时的周一 }，一人一块。
+   满级就有一块 2 层镇石（主城秘境碑、集合石的秘境一类第一次打开时补给；打通五人本也补）：ch.keystone = { dg 哪个本, lv 层数, wk 拿到或换周时的周一 }，一人一块。
    带镇石进本：怪按层数涨血涨伤害（KH_KEYSTONE），限时、镇压度要满、每倒一人加 5 秒，本周词缀按周数轮换。
    不改原来五个本的战斗：只在 G.ks 存在时接管刷怪、伤害系数和几个钩子（tick.js、engine.js、five-map.js、party-ai.js、enemies.js）。
    电脑队友对词缀的应对沿用团本熟练度新规则（khCrewRateBase）：每个本每个词缀单独记熟练，满级大幅少错但不为零。 */
@@ -56,6 +56,13 @@ function ksAfterNormal(ch, g, rnd = MRND) {
   if (!ksOpen(ch) || !g || g.ks || g.raid || g.kind !== 'dungeon' || g.result !== 'win' || !KS_DG.includes(g.dgId)) return null;
   ksSync(ch);
   if (ch.keystone) return null;
+  ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk: weekKey(Date.now()) };
+  return ch.keystone;
+}
+// 满级还没有镇石（新号、没打过五人本）：直接补一块 2 层的。不然找不到收新人的车、自己又开不了组，就进不了秘境。
+function ksEnsure(ch, rnd = MRND) {
+  if (!ksOpen(ch) || ch.keystone) return null;
+  ksSync(ch);
   ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk: weekKey(Date.now()) };
   return ch.keystone;
 }

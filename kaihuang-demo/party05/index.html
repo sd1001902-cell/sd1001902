@@ -14023,7 +14023,7 @@ function khStashTake(ch,row){
 }
 
 /* ---------- 山海秘境（镇石）：第一期 ----------
-   满级以后打通任意五人本（不带镇石）掉一块 2 层镇石：ch.keystone = { dg 哪个本, lv 层数, wk 拿到或换周时的周一 }，一人一块。
+   满级就有一块 2 层镇石（主城秘境碑、集合石的秘境一类第一次打开时补给；打通五人本也补）：ch.keystone = { dg 哪个本, lv 层数, wk 拿到或换周时的周一 }，一人一块。
    带镇石进本：怪按层数涨血涨伤害（KH_KEYSTONE），限时、镇压度要满、每倒一人加 5 秒，本周词缀按周数轮换。
    不改原来五个本的战斗：只在 G.ks 存在时接管刷怪、伤害系数和几个钩子（tick.js、engine.js、five-map.js、party-ai.js、enemies.js）。
    电脑队友对词缀的应对沿用团本熟练度新规则（khCrewRateBase）：每个本每个词缀单独记熟练，满级大幅少错但不为零。 */
@@ -14080,6 +14080,13 @@ function ksAfterNormal(ch, g, rnd = MRND) {
   if (!ksOpen(ch) || !g || g.ks || g.raid || g.kind !== 'dungeon' || g.result !== 'win' || !KS_DG.includes(g.dgId)) return null;
   ksSync(ch);
   if (ch.keystone) return null;
+  ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk: weekKey(Date.now()) };
+  return ch.keystone;
+}
+// 满级还没有镇石（新号、没打过五人本）：直接补一块 2 层的。不然找不到收新人的车、自己又开不了组，就进不了秘境。
+function ksEnsure(ch, rnd = MRND) {
+  if (!ksOpen(ch) || ch.keystone) return null;
+  ksSync(ch);
   ch.keystone = { dg: ksPick(rnd), lv: KS_MIN, wk: weekKey(Date.now()) };
   return ch.keystone;
 }
@@ -47707,7 +47714,7 @@ const MEET = (() => {
     return '<div class="ms-kind" role="group" aria-label="组队类别">'+list.map(([k,n])=>button('kind',k,n,q.kind===k?'ms-on':'')).join('')+'</div>';
   }
   function setKind(q,k){
-    if(k==='ks'){if(!ksOn())return;if(ksOpen(CH))ksSync(CH);q.kind='ks';q.ksTab=q.ksTab||'find';q.ksPage=0;q.ksSel=null;q.ksRole='';q.modal='';return}
+    if(k==='ks'){if(!ksOn())return;if(ksOpen(CH)){ksSync(CH);if(ksGift())q.hint='送你一块 2 层镇石：可以直接开组，也可以申请低层的车'}q.kind='ks';q.ksTab=q.ksTab||'find';q.ksPage=0;q.ksSel=null;q.ksRole='';q.modal='';return}
     const ids=DG_LIST.filter(id=>!!DUNGEON[id].raid===(k==='raid')),last=readPlans().last;
     const id=ids.includes(last)?last:ids.filter(x=>!locked(x,q.heroic)).pop()||ids[0];
     q.kind=k;roster(q,id,readPlans()['pick'+sizeOf(id)]===1?1:0);
@@ -47794,12 +47801,12 @@ const MEET = (() => {
   function ksFoot(q){
     const k=ksOpen(CH)&&CH.keystone,n=k?ksTeam().B.filter(Boolean).length:0;
     const lead=!ksOpen(CH)?'<strong>山海秘境 40 级开放</strong>':k?'用我的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 已集结 '+n+'/5':'还没有镇石 · 可以先找队伍';
-    const hint=q.hint||(!ksOpen(CH)?'满级打通任意五人本，拿到第一块镇石':k?(n<5?'空位出发时由系统队友补上':'五人齐了，可以出发'):'满级打通任意五人本会掉一块 2 层镇石');
+    const hint=q.hint||(!ksOpen(CH)?'满级就送一块 2 层镇石':k?(n<5?'空位出发时由系统队友补上':'五人齐了，可以出发'):'满级打通任意五人本会掉一块 2 层镇石');
     return '<div>'+lead+'<small>'+esc(hint)+'</small></div>'+button('ksgo','',k?'开始 · '+k.lv+' 层':'开始','big',!k);
   }
   function renderKs(q){
     q.paint=[];ksCss();
-    const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):'<section class="ms-none ms-kslock">山海秘境 40 级开放<br><small>满级打通任意五人本，拿到第一块镇石</small></section>';
+    const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):'<section class="ms-none ms-kslock">山海秘境 40 级开放<br><small>满级就送一块 2 层镇石</small></section>';
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
       '<div class="ms-body">'+body+'</div><footer class="ms-foot">'+ksFoot(q)+'</footer></div>';
     drawFaces(q);paintIcons(q.el);if(typeof paintFaces==='function')paintFaces(q.el);
@@ -52984,6 +52991,24 @@ function ksGroups(t = socNow()) {
   const night = ksNight(socHour(t)), n = clamp(Math.round(on.length * .16 * night), on.length >= 5 ? 2 : 0, 8);
   const lead = on.filter(x => x.o.best >= 3).map(x => ({ x, r: R() })).sort((a, b) => a.r - b.r).map(a => a.x);
   const used = new Set(), out = [];
+  // 有车的时候先排一辆 2–3 层、不看分、缺玩家这个位置的车，愿意带人的人优先当队长：新号没分也有车可上
+  const mine = roleOfChar(CH);
+  if (n) {
+    const pool = on.filter(x => !used.has(x.p.i) && (mine === 'dps' || ksRoleP(x.p) !== mine)), help = pool.filter(x => x.o.k === 'help'), from = help.length ? help : pool;
+    const L = from[Math.floor(R() * from.length)];
+    if (L) {
+      used.add(L.p.i);
+      const lv = KS_MIN + (R() < .5 ? 0 : 1), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], lr = ksRoleP(L.p);
+      const rest = KS_ROLES5.slice(); rest.splice(rest.indexOf(lr), 1);
+      const order = rest.map(r => ({ r, k: r === mine ? -1 : R() })).sort((a, b) => a.k - b.k).map(a => a.r), mem = [{ i: L.p.i, r: lr }], miss = [];      // 玩家的位置一定空着
+      order.forEach((r, j) => {
+        if (j < 3) { miss.push(r); return }
+        const c = on.filter(x => !used.has(x.p.i) && ksRoleP(x.p) === r).sort((a, b) => a.o.best - b.o.best || a.p.i - b.p.i)[0];
+        if (c) { used.add(c.p.i); mem.push({ i: c.p.i, r }) } else miss.push(r);
+      });
+      out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff: ksAffixes(lv, t), mem, miss: [...new Set(miss)], req: 0, kick: false, il: L.o.il, score: L.o.score, low: true });
+    }
+  }
   for (const L of lead) {
     if (out.length >= n) break; if (used.has(L.p.i)) continue; used.add(L.p.i);
     const lv = clamp(L.o.best - Math.floor(R() * 3) + (R() < .15 ? 1 : 0), KS_MIN, 18), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], aff = ksAffixes(lv, t);
@@ -52996,7 +53021,7 @@ function ksGroups(t = socNow()) {
       if (c) { used.add(c.p.i); mem.push({ i: c.p.i, r }) } else miss.push(r);
     });
     const pk = L.o.k, r0 = ksReq(lv), req = pk === 'help' ? Math.round(r0 * .6 / 50) * 50 : pk === 'vet' || pk === 'show' ? Math.round(r0 * 1.15 / 50) * 50 : r0;
-    const kick = miss.includes('dps') && R() < (aff.includes('jiuying') ? .7 : .2);
+    const kick = miss.includes('dps') && R() < (aff.includes('jiuying') ? .7 : .2) && lv >= 5;      // 低层车不挑会不会打断
     out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff, mem, miss: [...new Set(miss)], req, kick, il: L.o.il, score: L.o.score });
   }
   out.sort((a, b) => b.lv - a.lv || a.lead - b.lead);
@@ -53011,7 +53036,7 @@ function ksApplyTo(gr) {
   let res;
   if (!gr.miss.includes(role)) res = { ok: 0, why: 'role', line: '这车不缺' + ROLE_N[role] };
   else if (gr.kick && !ksCanKick(CH.cls)) res = { ok: 0, line: say(KS_T.rejKick) };
-  else if (il < 44 + gr.lv - 5 && s < gr.req * 1.5 + 200) res = { ok: 0, line: say(KS_T.rejIl) };
+  else if (gr.lv > 3 && il < 44 + gr.lv - 5 && s < gr.req * 1.5 + 200) res = { ok: 0, line: say(KS_T.rejIl) };      // 2–3 层不看装等，新号也收
   else if (gr.req ? s >= Math.max(gr.req * 1.5, gr.req + 300) : s >= 400) res = { ok: 1, fast: 1, line: say(KS_T.accFast) };
   else if (s >= gr.req) res = { ok: 1, line: say(KS_T.acc) };
   else if (s >= gr.req * .8 && SOC_PERS[L.p].k === 'help') res = { ok: 1, line: say(KS_T.accHelp) };
@@ -55497,11 +55522,18 @@ function ksCss() {
 }
 const ksMMSS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) };
 
+/* —— 满级第一次看到秘境：补一块 2 层镇石并存档，提示去集合石开组 —— */
+function ksGift() {
+  const k = ksEnsure(CH); if (!k) return null;
+  saveGame(); toast('拿到一块' + ksDgN(k.dg) + ' 2 层镇石，去集合石的「秘境」开组');
+  return k;
+}
+
 /* —— 主城的秘境碑（buildCity 每次叫一下；没开放就拿掉）—— */
 function ksSpot() {
   let e = $('#sp-ks');
   if (!ksOpen(CH)) { if (e) e.remove(); return }
-  ksCss(); ksSync(CH);
+  ksCss(); ksSync(CH); ksGift();
   if (!e) { e = document.createElement('button'); e.id = 'sp-ks'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { sfx('click'); ksPanel() } }
   const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
   e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
@@ -55528,7 +55560,7 @@ function ksChestPick(back) {
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
 // team：组人挑好的人（世界玩家的序号）；不给就照原来的规则补人（集合石阵容、公会成员、固定队）
 function ksStart(team) {
-  if (!CH || !ksOpen(CH)) return; ksSync(CH);
+  if (!CH || !ksOpen(CH)) return; ksSync(CH); ksGift();
   const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
   k.lv = Math.max(KS_MIN, lv - 1); saveGame();

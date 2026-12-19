@@ -433,7 +433,7 @@ const MEET = (() => {
     return '<div class="ms-kind" role="group" aria-label="组队类别">'+list.map(([k,n])=>button('kind',k,n,q.kind===k?'ms-on':'')).join('')+'</div>';
   }
   function setKind(q,k){
-    if(k==='ks'){if(!ksOn())return;if(ksOpen(CH))ksSync(CH);q.kind='ks';q.ksTab=q.ksTab||'find';q.ksPage=0;q.ksSel=null;q.ksRole='';q.modal='';return}
+    if(k==='ks'){if(!ksOn())return;if(ksOpen(CH)){ksSync(CH);if(ksGift())q.hint='送你一块 2 层镇石：可以直接开组，也可以申请低层的车'}q.kind='ks';q.ksTab=q.ksTab||'find';q.ksPage=0;q.ksSel=null;q.ksRole='';q.modal='';return}
     const ids=DG_LIST.filter(id=>!!DUNGEON[id].raid===(k==='raid')),last=readPlans().last;
     const id=ids.includes(last)?last:ids.filter(x=>!locked(x,q.heroic)).pop()||ids[0];
     q.kind=k;roster(q,id,readPlans()['pick'+sizeOf(id)]===1?1:0);
@@ -520,12 +520,12 @@ const MEET = (() => {
   function ksFoot(q){
     const k=ksOpen(CH)&&CH.keystone,n=k?ksTeam().B.filter(Boolean).length:0;
     const lead=!ksOpen(CH)?'<strong>山海秘境 40 级开放</strong>':k?'用我的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 已集结 '+n+'/5':'还没有镇石 · 可以先找队伍';
-    const hint=q.hint||(!ksOpen(CH)?'满级打通任意五人本，拿到第一块镇石':k?(n<5?'空位出发时由系统队友补上':'五人齐了，可以出发'):'满级打通任意五人本会掉一块 2 层镇石');
+    const hint=q.hint||(!ksOpen(CH)?'满级就送一块 2 层镇石':k?(n<5?'空位出发时由系统队友补上':'五人齐了，可以出发'):'满级打通任意五人本会掉一块 2 层镇石');
     return '<div>'+lead+'<small>'+esc(hint)+'</small></div>'+button('ksgo','',k?'开始 · '+k.lv+' 层':'开始','big',!k);
   }
   function renderKs(q){
     q.paint=[];ksCss();
-    const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):'<section class="ms-none ms-kslock">山海秘境 40 级开放<br><small>满级打通任意五人本，拿到第一块镇石</small></section>';
+    const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):'<section class="ms-none ms-kslock">山海秘境 40 级开放<br><small>满级就送一块 2 层镇石</small></section>';
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
       '<div class="ms-body">'+body+'</div><footer class="ms-foot">'+ksFoot(q)+'</footer></div>';
     drawFaces(q);paintIcons(q.el);if(typeof paintFaces==='function')paintFaces(q.el);
