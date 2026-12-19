@@ -49,13 +49,7 @@ const NT_CHAPEL=(()=>{
       if(dist(u,m)<m.r*.78)return dutyStand(g,u);
       return walk(u,m,m.r*.6);
     }
-    if(j.wave){
-      const q=j.wave;
-      // 骑阵已从身前掠过就可以回头打，近战不用在场边等整条骑阵跑完。
-      if(q.back&&(q.pos-u[q.lane])*q.dir>40)return 0;
-      if(Math.abs(u[q.cross]-q.track)<q.radius+26)return walk(u,ntCavalryExit(b,u,q),9);
-      return dutyStand(g,u);
-    }
+    if(j.wave)return 0;
     if(!j.lock&&u.id===j.by)return walk(u,j.behind,10);
     if(!j.lock)return 0;
     if(inZone(j.path,u.x,u.y,18)){
@@ -63,21 +57,22 @@ const NT_CHAPEL=(()=>{
       const dot=normal.x*(u.x-j.path.x)+normal.y*(u.y-j.path.y);
       let dest;
       for(const sign of dot>=0?[1,-1]:[-1,1]){
-        dest=ntNear(b,u.x+sign*normal.x*105,u.y+sign*normal.y*105,32);
+        dest=ntNear(b,u.x+sign*normal.x*150,u.y+sign*normal.y*150,32);
         if(!inZone(j.path,dest.x,dest.y,30))break;
       }
       return walk(u,dest,8);
     }
     return dutyStand(g,u);
   }
-  /* 骑阵横扫时，骑士仍在和坦克近战；穿过同一骑阵只受一次践踏。 */
+  /* 骑阵（2026-12-19 重做）：原来只有跟着玩家的一条 116 码宽的道，站开一步就躲掉。
+     现在整个场地切成十来条道，幽骑分两波冲过全场，先冲单数道再冲双数道（或反过来），
+     二阶段换成先横后竖的交叉骑阵，落马后的折返也是全场两波。安全的地方永远有，但要看清、走两次。 */
   function cavalry(g,b,n,j){
-    const a=b.arena,p=g.player.alive?g.player:g.tank;
-    const lane=(n.sweep++%2)?'y':'x',cross=lane==='x'?'y':'x',dir=n.sweep%4<2?1:-1;
-    const q=j.wave={lane,cross,dir,track:p[cross],start:g.t,ride:g.t+1.65,end:g.t+3.05,hit:{},radius:58};
-    if(n.head)q.back=true;
-    q.from=a[lane]-dir*(a.r+55);q.to=a[lane]+dir*(a.r+55);q.pos=q.from;
-    ntSay(g,(q.back?'折返':'幽骑')+(lane==='x'?'横冲 · 上下避让':'纵冲 · 左右避让'),q.end);
+    const key=n.head?'rideBack':n.stage>=2?'rideCross':'rideVolley';
+    const w=NT_TERROR.launch(g,b,n,key);
+    n.sweep++;
+    j.wave={terror:w,end:(w?w.end:g.t)+.15,back:!!n.head};
+    ntSay(g,(j.wave.back?'折返':n.stage>=2?'交叉骑阵':'铁骑围猎')+' · 先躲亮的道，冲过去再挪',j.wave.end);
   }
   function rider(g,b,n,dt){
     const j=n.cast;
@@ -94,7 +89,7 @@ const NT_CHAPEL=(()=>{
       if(!j){
         if(n.returnAt&&g.t>=n.returnAt){
           n.returnAt=0;
-          cavalry(g,b,n,ntJob(g,b,'horse',3.05));
+          cavalry(g,b,n,ntJob(g,b,'horse',3.9));
         }
         return;
       }
@@ -119,29 +114,14 @@ const NT_CHAPEL=(()=>{
     }
     const q=j.wave;
     if(q){
-      if(g.t<q.ride)return;
-      const prev=q.pos;
-      q.pos=lerp(q.from,q.to,clamp((g.t-q.ride)/(q.end-q.ride),0,1));
-      for(const u of liveP(g)){
-        if(q.hit[u.id]||Math.abs(u[q.cross]-q.track)>q.radius||
-           u[q.lane]<Math.min(prev,q.pos)-24||u[q.lane]>Math.max(prev,q.pos)+24)continue;
-        q.hit[u.id]=true;
-        if(q.back){
-          cancelCast(g,u);
-          if(u===g.player)ntFaultWave(g,'returnRide');
-        }
-        raidHit(g,b,u,q.back?.36:.17);
-        if(g.state!=='play')return;
+      if(g.t<q.end)return;
+      if(q.back){
+        ntDrop(g);
+        ntSay(g,'继续转火头颅',n.wake);
+        return;
       }
-      if(g.t>=q.end){
-        if(q.back){
-          ntDrop(g);
-          ntSay(g,'继续转火头颅',n.wake);
-          return;
-        }
-        j.wave=null;
-        if(--j.waves>0)cavalry(g,b,n,j);
-      }
+      j.wave=null;
+      if(--j.waves>0)cavalry(g,b,n,j);
       return;
     }
     if(!j.pillar){
@@ -155,7 +135,7 @@ const NT_CHAPEL=(()=>{
       const diff=angDiff(a,datan2(j.pillar.y-b.y,j.pillar.x-b.x));
       j.lined=dist(b,p)>dist(b,j.pillar)+12&&Math.abs(dsin(diff))*dist(b,j.pillar)<=45&&dcos(diff)>0;
       b.face=a;
-      j.path={kind:'line',x:b.x,y:b.y,a,w:88,len:j.lined?dist(b,j.pillar):Math.min(550,dist(p,b)+75)};
+      j.path={kind:'line',x:b.x,y:b.y,a,w:140,len:j.lined?dist(b,j.pillar):Math.min(550,dist(p,b)+75)};
       if(g.t<j.at)return;
       j.lock=true;j.launch=g.t+1.25;j.finish=j.launch+.44;
       const end=ntNear(b,b.x+dcos(a)*j.path.len,b.y+dsin(a)*j.path.len,42);
@@ -215,49 +195,6 @@ const NT_CHAPEL=(()=>{
     b.act='charge';b.actT=0;
     ntSay(g,(j.tries>1?'回马 · ':'')+(p===g.player?'拉到金柱背后':'让开冲锋线'),j.at);
   }
-function ntCavalryExit(b,u,q){
-  const prefer=u[q.cross]>=q.track?1:-1;
-  let best;
-  for(const side of [prefer,-prefer]){
-    const v={x:u.x,y:u.y};
-    v[q.cross]=q.track+side*(q.radius+60);
-    const m=ntNear(b,v.x,v.y,38);
-    if(Math.abs(m[q.cross]-q.track)>=q.radius+28)return m;
-    best=m;
-  }
-  return best;
-}
-function ntCavalryDraw(c,g,q){
-  const xAxis=q.lane==='x',z=VIEW.z,waiting=g.t<q.ride;
-  const pt=(along,side)=>xAxis?W2S(along,q.track+side):W2S(q.track+side,along);
-  const [x,y]=pt(q.from,0),[ex,ey]=pt(q.to,0);
-  const span=Math.hypot(ex-x,ey-y),w=q.radius*z*(xAxis?KY:1);
-  const frac=clamp((g.t-q.start)/(q.ride-q.start),0,1);
-  c.save();c.translate(x,y);c.rotate(Math.atan2(ey-y,ex-x));
-  // 交错箭头标明实际推进方向。双边高亮条由外向内收窄。
-  c.fillStyle='rgba(183,37,52,.31)';c.fillRect(0,-w,span,2*w);
-  for(const s of [-1,1]){
-    c.fillStyle='#ffab81';c.fillRect(0,s*w-1,span,2);
-    c.fillStyle='rgba(255,106,73,.30)';c.fillRect(0,s*w*(1-frac),span,s*w*frac);
-  }
-  c.strokeStyle='#ffd2aa';c.lineWidth=2;c.globalAlpha=.87;
-  for(let i=(g.t*58)%62;i<span-9;i+=62){
-    c.beginPath();c.moveTo(i,-7);c.lineTo(i+9,0);c.lineTo(i,7);c.stroke();
-  }
-  if(!waiting){
-    const at=span*(q.pos-q.from)/(q.to-q.from);
-    c.fillStyle='rgba(104,246,239,.3)';c.fillRect(at-68,-w,68,w*2);
-    c.fillStyle='#eaffea';c.fillRect(at-1.5,-w,3,w*2);
-  }
-  c.restore();
-  if(waiting)return;
-  for(const row of [-1,1]){
-    const [hx,hy]=pt(q.pos,q.radius*.52*row);
-    c.save();c.globalAlpha=.80;
-    ntDrawMonster(c,hx,hy,'nt_rider',{t:g.t+.23*row,s:.32*z,dir:xAxis?q.dir:row,mv:1});
-    c.restore();
-  }
-}
   function sheltered(n,u){
     return n.hush.some(m=>dist(u,m)<=m.r);
   }
@@ -350,7 +287,7 @@ function ntCavalryDraw(c,g,q){
   function ground(c,g,n,b,t){
     const j=n.cast;
     if(!j)return;
-    if(j.wave)return ntCavalryDraw(c,g,j.wave);
+    if(j.wave)return;
     c.save();
     const z=VIEW.z;
     function ring(pos,r,col,fill){
@@ -363,7 +300,7 @@ function ntCavalryDraw(c,g,q){
       const col=j.lined?'#ffdb79':'#ff7456',path=j.path;
       if(path){
         c.beginPath();
-        for(const [d,k] of [[0,-44],[path.len,-44],[path.len,44],[0,44]]){
+        for(const [d,k] of [[0,-70],[path.len,-70],[path.len,70],[0,70]]){
           const [x,y]=W2S(path.x+dcos(path.a)*d-dsin(path.a)*k,path.y+dsin(path.a)*d+dcos(path.a)*k);
           if(!d&&k<0)c.moveTo(x,y);else c.lineTo(x,y);
         }

@@ -21,7 +21,7 @@ function testChapel(){
       p.x=b.arena.x+r*dcos(edge);p.y=b.arena.y+r*dsin(edge);
       b.x=b.arena.x+r*dcos(edge+.38);b.y=b.arena.y+r*dsin(edge+.38);
     }
-    ntStart(g,b);
+    ntStart(g,b);NT_TERROR.mute(g.night);
     const n=g.night;
     n.next=g.t;ntTick(g,TICK);
     const j=n.cast;
@@ -170,13 +170,13 @@ function testChapel(){
       const {g,n,p}=f,head=n.head;
       while(g.t<n.wake&&!n.cast)step(g);
       if(!heroic){
-        assert(!n.head&&!n.cast&&!n.returnAt);
+        assert(!n.head&&!n.cast&&!n.returnAt,JSON.stringify({h:n.head,c:n.cast?.kind,t:g.t,w:n.wake,nx:n.next,r:n.returnAt}));
         assert.equal(n.sweep,2);
         count++;
         continue;
       }
       const q=n.cast.wave,hp=p.hp;
-      assert(q.back&&q.ride-g.t>=1.6);
+      assert(q.back&&q.terror.waves[0].at-g.t>=1.6);
       assert.equal(ntTarget(g,p,g.boss).id,head);
       while(n.cast&&g.t<n.wake){
         if(avoid){
@@ -185,12 +185,12 @@ function testChapel(){
         }
         step(g);
       }
-      assert.equal(!!q.hit[p.id],!avoid);
-      assert.equal(!!g.khDuty.wave,!avoid);
+      assert.equal(!!q.terror.hit[p.id],!avoid);
+      if(!avoid)assert(g.khDuty.wave);
       assert.equal(p.hp===hp,avoid);
       assert.equal(n.head,head);
       g.t=n.wake;step(g);
-      assert(!n.head&&!n.cast);
+      assert(!n.head&&!n.cast,JSON.stringify({h:n.head,c:n.cast?.kind,t:g.t,w:n.wake,nx:n.next,r:n.returnAt,avoid}));
       count++;
     }
     {

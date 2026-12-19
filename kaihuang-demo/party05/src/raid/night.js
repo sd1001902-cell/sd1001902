@@ -1,13 +1,14 @@
 /* 永夜王庭。地形、召唤物、读条和队员的动作共享战斗时钟。
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
-const NT_HERO_GUIDE='5';
+// 2026-12-19 压场招式上线，普通和英雄的远征手记都换新版，进本各弹一次。
+const NT_HERO_GUIDE='7',NT_GUIDE='6';
 // 集合石开战、开荒册与收藏页共用同一套英雄职责提示。
 const NT_HERO_DUTIES={
   nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，半血后躲碎岩余震','锁线侧闪再躲余震，撞偏速拆甲'],
   nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
   nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
   nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
-  nt_rider:['引冲锋撞金柱，半血后躲折返','半血后落马仍有幽骑，躲开再读条','绕到金柱后引撞，边躲折返边打头'],
+  nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，绕到金柱后引撞'],
   nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
   nt_king:['引斩破王印，提防影卫回斩','进金圈破印，横移躲开回斩','控制影卫或进圈破印，半血后躲回斩'],
   nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
@@ -129,7 +130,8 @@ const NT_HERO_FAULT={
   king:['献星完成',.42],scale:['颚鳞未破',.37],
   wing:['断桥坍塌',.36],bell:['晨光漏接',.34],
   rock:['碎岩余震命中',.39],returnRide:['折返幽骑命中',.44],
-  slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48]
+  slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48],
+  terror:['压场招式失守',.40]
 };
 const NT_BLOW={
   normal:{hit:.9,second:1.7,floor:.62,brand:.10},
@@ -137,12 +139,12 @@ const NT_BLOW={
   wipe:3,cap:3
 };
 const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
-function ntFaultWave(g,key){
+function ntFaultWave(g,key,label){
   const n=g.night,rule=NT_HERO_FAULT[key];
   if(!n||!rule)return;
   const b=g.byId[n.b],d=g.khDuty,c=g.heroic?NT_BLOW.heroic:NT_BLOW.normal;
   if(!g.raid||!d||b?.id!==d.id||!b.alive||!b.combat||b.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
-  const [reason,pct]=rule,own=NT_OWN_FAULT.has(key);
+  const [base,pct]=rule,own=NT_OWN_FAULT.has(key),reason=label||base;
   n.brand=Math.min(NT_BLOW.cap,(n.brand||0)+1);n.brandK=c.brand;
   if(!own)n.faults=(n.faults||0)+1;
   ev(g,{k:'ntBrand',u:b.id,n:n.brand,faults:n.faults||0,key});
@@ -215,6 +217,8 @@ function ntBuddy(g,skip,side=0){
 function ntDuty(g,u){
   const n=g.night,b=g.byId[n.b];
   if(!b?.alive||!u.alive)return 0;
+  const dodge=NT_TERROR.duty(g,b,n,u);
+  if(dodge)return dodge;
   const duty=ntArea(n.type).duty?.(g,b,n,u);
   if(duty)return duty;
   const m=n.cast?.orders?.[u.id];
@@ -277,6 +281,8 @@ function ntTick(g,dt){
   if(n.zones.length)ntZones(g,b,n);
   if(g.state!=='play')return;
   ntArea(n.type).tick(g,b,n,dt);
+  if(g.night!==n||g.state!=='play')return;
+  NT_TERROR.tick(g,b,n);
   if(g.night!==n)return;
   for(let i=n.marks.length-1;i>=0;i--){
     if(n.marks[i].until<=g.t)n.marks.splice(i,1);

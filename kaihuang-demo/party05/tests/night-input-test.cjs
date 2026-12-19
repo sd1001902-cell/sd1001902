@@ -31,7 +31,7 @@ function scenes(){
       p.target=b.id;engage(g,b,p);raidMapTick(g,TICK);
       g.seal.closed=1;for(const u of g.party)u.sealIn=1;
       CAM.x=p.x;CAM.y=p.y-95;b.hp=Math.floor(b.hpMax*(mob==='nt_dragon'?.99:.44));
-      ntStart(g,b);FX.banner=null;FX.shake=0;
+      ntStart(g,b);NT_TERROR.mute(g.night);FX.banner=null;FX.shake=0;
       const n=g.night;
       function draw(label){
         for(let i=0;i<2;i++){NOW=g.t;FDT=.1;render(g,1);drawHud(CX,g)}

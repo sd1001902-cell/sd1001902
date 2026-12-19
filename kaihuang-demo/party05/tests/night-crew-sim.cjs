@@ -53,7 +53,7 @@ function run(cfg){
       });
       if(!team)team=g.party.filter(u=>u!==p).map(u=>u.il);
       p.target=b.id;g.input.pull=1;
-      let n=null,shocks=0;const faults=[],bad=[];
+      let n=null,shocks=0;const faults=[],bad=[],terror=[];
       while(g.t<540&&g.state==='play'&&b.alive){
         if(p.alive&&b.combat){
           if(['wolf','stone'].includes(g.night?.cast?.kind))dutyHold(p);
@@ -65,14 +65,14 @@ function run(cfg){
         }
         tickG(g);
         if(g.ev.length&&g.state==='play'&&b.alive)crewEvents(g);
-        for(const e of g.ev){if(e.k==='khShockWarning')shocks++;if(e.k==='ntBrand')faults.push(e.key+'@'+Math.round(g.t-b.combatT));if(e.k==='khDuty'&&e.bad&&/^night/.test(e.task))bad.push(e.text.split(' · ')[0]+'@'+Math.round(g.t-b.combatT))}
+        for(const e of g.ev){if(e.k==='khShockWarning')shocks++;if(e.k==='ntTerrorEnd')terror.push(e.key+':'+e.hits+(e.bad?'!':''));if(e.k==='ntBrand')faults.push(e.key+'@'+Math.round(g.t-b.combatT));if(e.k==='khDuty'&&e.bad&&/^night/.test(e.task))bad.push(e.text.split(' · ')[0]+'@'+Math.round(g.t-b.combatT))}
         if(g.night)n=g.night;
         g.ev.length=0;
       }
       assert(b.combatT>0&&g.t<540,'未正常结算 '+boss+' '+seed);
       const win=!b.alive,timed=!!g.khDuty?.rage?.expired;
       tests.push({boss,seed,win,timed,enraged:!!b.enr,sec:+(g.t-b.combatT).toFixed(1),hp:+(Math.max(0,b.hp)*100/b.hpMax).toFixed(1),
-        reason:win?'':timed?'狂暴超时':n?.reason||(b.enr?'狂暴后团灭':'团灭'),miss:n?.miss||0,shocks,botMis:g.party.filter(u=>u!==p).reduce((a,m)=>a+(m.mis?.hit||0),0),faults:faults.join(' '),bad:bad.join(' '),alive:g.party.filter(u=>u.alive).length});
+        reason:win?'':timed?'狂暴超时':n?.reason||(b.enr?'狂暴后团灭':'团灭'),miss:n?.miss||0,shocks,botMis:g.party.filter(u=>u!==p).reduce((a,m)=>a+(m.mis?.hit||0),0),faults:faults.join(' '),bad:bad.join(' '),terror:terror.join(' '),alive:g.party.filter(u=>u.alive).length});
     }
     rows.push({key,il:charStats(ch).gear.il,crewIl:team,tests});
   }

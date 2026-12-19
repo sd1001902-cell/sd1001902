@@ -43,7 +43,7 @@ function trial(){
           check.equal(tutorial,h?1:0);
           check.equal(khDutyNotes(boss,h),h?NT_HERO_DUTIES[boss]:KH_DUTIES[boss]);
           check.equal(khDutyNotes(boss,h).length,3);
-          check.equal(localStorage.getItem('kh_party05_tut_night'),h?'5':'4');
+          check.equal(localStorage.getItem('kh_party05_tut_night'),h?'7':'6');
           check.equal(PAUSED,false);
         }
         check.equal(G.party.length,10);
@@ -123,7 +123,7 @@ const file=process.argv[2]||'index.html';
 const html=readFileSync(file,'utf8');
 const js=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 版程序');
-const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_night','4']]);
+const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_night','6']]);
 const clock={now:new Date(2027,0,4).getTime()-1};
 const math=Object.create(Math);
 let seed=291;

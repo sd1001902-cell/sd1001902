@@ -14,7 +14,7 @@ function testManor(){
       b.combat=true;g.t=12;b.target=g.tank.id;
       khDutyStart(g,b);
       for(const u of g.party){u.x=b.x+45;u.y=b.y}
-      ntStart(g,b);
+      ntStart(g,b);NT_TERROR.mute(g.night);
       const n=g.night,m=n.manor;
       const hp=b.hp,th=JSON.stringify(b.threat),damage=g.party.map(u=>u.dmg);
       ntBacklash(g,b,.01);

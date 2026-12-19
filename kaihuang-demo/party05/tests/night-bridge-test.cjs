@@ -22,7 +22,7 @@ function bridgeTest(){
       b.x+=r*dcos(start+1.1);b.y+=r*dsin(start+1.1);
       p.x=b.arena.x+r*dcos(start);p.y=b.arena.y+r*dsin(start);
     }
-    ntStart(g,b);if(late)g.night.stage=2;ntBridgeBegin(g,b,g.night);
+    ntStart(g,b);NT_TERROR.mute(g.night);if(late)g.night.stage=2;ntBridgeBegin(g,b,g.night);
     const n=g.night,j=n.cast;
     if(j.kind==='wolf'){
       assert.equal(j.gates.length,late?3:2);

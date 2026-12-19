@@ -15,7 +15,7 @@ function throne(){
     g.party.forEach((u,i)=>{u.x=u.px=b.x+(i-5)*18;u.y=u.py=b.y+118+i*3});
     p.target=b.id;engage(g,b,p);raidMapTick(g,TICK);
     g.seal.closed=1;for(const u of g.party)u.sealIn=1;
-    ntStart(g,b);return {g,b,p,n:g.night};
+    ntStart(g,b);NT_TERROR.mute(g.night);return {g,b,p,n:g.night};
   }
   const classes=['warrior','mage','priest','rogue','paladin','hunter'];
   const tick=(g,b,n,t)=>{g.t=t;NT_THRONE.tick(g,b,n,TICK)};

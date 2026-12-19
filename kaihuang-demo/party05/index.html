@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ab49fa6a00bf">
+<meta name="kh-ver" content="147632516eb9">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -9037,15 +9037,16 @@ const KH_HEROIC = {
     t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
     tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
     tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
-    nt_gargoyle:170, nt_wolf:185, nt_count:215, nt_witch:205,
-    nt_rider:160, nt_siren:205, nt_king:180, nt_dragon:220
+    nt_gargoyle:185, nt_wolf:200, nt_count:230, nt_witch:220,
+    nt_rider:172, nt_siren:220, nt_king:195, nt_dragon:235
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
 // 永夜王庭首领攻击（中改，2026-12-18）：T3 掉落最好，原来和 T1、T2 共用倍率，装等一高反而最好打。
 // 普通乘 normal；英雄先乘上面的 boss.pow，再乘 heroic。两种难度再乘各首领的 boss 系数（缺省 1），
 // 让八战难度接近：伯爵、女巫、女妖靠失误和限时就够难，系数低；石像鬼、狼人、骑士、国王、巨龙原来几乎不会输，系数高。只作用于首领本体的攻击强度。
-const KH_NIGHT_POW = { normal: 2.8, heroic: 2.3,
+// 2026-12-19 压场招式上线（raid/night-terror.js）：躲招时治疗读条会断，英雄 heroic 从 2.3 降到 2.0，英雄狂暴时限各加 12–15 秒。
+const KH_NIGHT_POW = { normal: 2.8, heroic: 2.0,
   boss: { nt_gargoyle: 1.95, nt_wolf: 2.75, nt_count: .8, nt_witch: .8, nt_rider: 3.1, nt_siren: .8, nt_king: 2.35, nt_dragon: 1.65 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
@@ -9109,14 +9110,15 @@ const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp
   limit: { ruins: 480, xiong: 465, xuangong: 480, liubo: 475, tiangui: 460 } };      // 加了第二波和三只一队的可选小怪以后重定（原来 375–395）
 /* 永夜王庭。地形、召唤物、读条和队员的动作共享战斗时钟。
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
-const NT_HERO_GUIDE='5';
+// 2026-12-19 压场招式上线，普通和英雄的远征手记都换新版，进本各弹一次。
+const NT_HERO_GUIDE='7',NT_GUIDE='6';
 // 集合石开战、开荒册与收藏页共用同一套英雄职责提示。
 const NT_HERO_DUTIES={
   nt_gargoyle:['双坦分拉，撞偏就拆甲，半血避余震','照看双坦，半血后躲碎岩余震','锁线侧闪再躲余震，撞偏速拆甲'],
   nt_wolf:['副坦接幼狼，猎索压不住幼狼合嚎','追猎前把血痕目标抬到八成血','被追者穿索跑远，其他人抢杀幼狼'],
   nt_count:['撕裂两层换坦，远离外圈血池','越过金线排池，盛宴逐次加重','越过金线排池，断虹吸，杀回巢血蝠'],
   nt_witch:['避开光路，金镜没破就打断回响','守住反伤血线，回响前抬血','引光穿金镜，双镜先转火无甲化身'],
-  nt_rider:['引冲锋撞金柱，半血后躲折返','半血后落马仍有幽骑，躲开再读条','绕到金柱后引撞，边躲折返边打头'],
+  nt_rider:['骑阵两波都要躲，引冲锋撞金柱','骑阵前先抬血，落马后还有全场折返','先躲亮红的道再挪，绕到金柱后引撞'],
   nt_siren:['打断祷词，半血后跟青圈拉修女','抬血过半，第二次伤害后跟圈走','杀修女，半血后跟圈扛住至少三次'],
   nt_king:['引斩破王印，提防影卫回斩','进金圈破印，横移躲开回斩','控制影卫或进圈破印，半血后躲回斩'],
   nt_dragon:['分队打本侧翼根，接光蓄满一秒','接光蓄满一秒，先躲余焰再群疗','破鳞折翼，跟光一秒，留爆发打龙心']
@@ -9238,7 +9240,8 @@ const NT_HERO_FAULT={
   king:['献星完成',.42],scale:['颚鳞未破',.37],
   wing:['断桥坍塌',.36],bell:['晨光漏接',.34],
   rock:['碎岩余震命中',.39],returnRide:['折返幽骑命中',.44],
-  slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48]
+  slash:['回斩命中',.48],fire:['晨光余焰命中',.42],crack:['碎心裂隙命中',.48],
+  terror:['压场招式失守',.40]
 };
 const NT_BLOW={
   normal:{hit:.9,second:1.7,floor:.62,brand:.10},
@@ -9246,12 +9249,12 @@ const NT_BLOW={
   wipe:3,cap:3
 };
 const NT_OWN_FAULT=new Set(['rock','returnRide','slash','fire','crack']);
-function ntFaultWave(g,key){
+function ntFaultWave(g,key,label){
   const n=g.night,rule=NT_HERO_FAULT[key];
   if(!n||!rule)return;
   const b=g.byId[n.b],d=g.khDuty,c=g.heroic?NT_BLOW.heroic:NT_BLOW.normal;
   if(!g.raid||!d||b?.id!==d.id||!b.alive||!b.combat||b.reset||g.state!=='play'||d.wave||d.waveCd>g.t)return;
-  const [reason,pct]=rule,own=NT_OWN_FAULT.has(key);
+  const [base,pct]=rule,own=NT_OWN_FAULT.has(key),reason=label||base;
   n.brand=Math.min(NT_BLOW.cap,(n.brand||0)+1);n.brandK=c.brand;
   if(!own)n.faults=(n.faults||0)+1;
   ev(g,{k:'ntBrand',u:b.id,n:n.brand,faults:n.faults||0,key});
@@ -9324,6 +9327,8 @@ function ntBuddy(g,skip,side=0){
 function ntDuty(g,u){
   const n=g.night,b=g.byId[n.b];
   if(!b?.alive||!u.alive)return 0;
+  const dodge=NT_TERROR.duty(g,b,n,u);
+  if(dodge)return dodge;
   const duty=ntArea(n.type).duty?.(g,b,n,u);
   if(duty)return duty;
   const m=n.cast?.orders?.[u.id];
@@ -9386,6 +9391,8 @@ function ntTick(g,dt){
   if(n.zones.length)ntZones(g,b,n);
   if(g.state!=='play')return;
   ntArea(n.type).tick(g,b,n,dt);
+  if(g.night!==n||g.state!=='play')return;
+  NT_TERROR.tick(g,b,n);
   if(g.night!==n)return;
   for(let i=n.marks.length-1;i>=0;i--){
     if(n.marks[i].until<=g.t)n.marks.splice(i,1);
@@ -10477,13 +10484,7 @@ const NT_CHAPEL=(()=>{
       if(dist(u,m)<m.r*.78)return dutyStand(g,u);
       return walk(u,m,m.r*.6);
     }
-    if(j.wave){
-      const q=j.wave;
-      // 骑阵已从身前掠过就可以回头打，近战不用在场边等整条骑阵跑完。
-      if(q.back&&(q.pos-u[q.lane])*q.dir>40)return 0;
-      if(Math.abs(u[q.cross]-q.track)<q.radius+26)return walk(u,ntCavalryExit(b,u,q),9);
-      return dutyStand(g,u);
-    }
+    if(j.wave)return 0;
     if(!j.lock&&u.id===j.by)return walk(u,j.behind,10);
     if(!j.lock)return 0;
     if(inZone(j.path,u.x,u.y,18)){
@@ -10491,21 +10492,22 @@ const NT_CHAPEL=(()=>{
       const dot=normal.x*(u.x-j.path.x)+normal.y*(u.y-j.path.y);
       let dest;
       for(const sign of dot>=0?[1,-1]:[-1,1]){
-        dest=ntNear(b,u.x+sign*normal.x*105,u.y+sign*normal.y*105,32);
+        dest=ntNear(b,u.x+sign*normal.x*150,u.y+sign*normal.y*150,32);
         if(!inZone(j.path,dest.x,dest.y,30))break;
       }
       return walk(u,dest,8);
     }
     return dutyStand(g,u);
   }
-  /* 骑阵横扫时，骑士仍在和坦克近战；穿过同一骑阵只受一次践踏。 */
+  /* 骑阵（2026-12-19 重做）：原来只有跟着玩家的一条 116 码宽的道，站开一步就躲掉。
+     现在整个场地切成十来条道，幽骑分两波冲过全场，先冲单数道再冲双数道（或反过来），
+     二阶段换成先横后竖的交叉骑阵，落马后的折返也是全场两波。安全的地方永远有，但要看清、走两次。 */
   function cavalry(g,b,n,j){
-    const a=b.arena,p=g.player.alive?g.player:g.tank;
-    const lane=(n.sweep++%2)?'y':'x',cross=lane==='x'?'y':'x',dir=n.sweep%4<2?1:-1;
-    const q=j.wave={lane,cross,dir,track:p[cross],start:g.t,ride:g.t+1.65,end:g.t+3.05,hit:{},radius:58};
-    if(n.head)q.back=true;
-    q.from=a[lane]-dir*(a.r+55);q.to=a[lane]+dir*(a.r+55);q.pos=q.from;
-    ntSay(g,(q.back?'折返':'幽骑')+(lane==='x'?'横冲 · 上下避让':'纵冲 · 左右避让'),q.end);
+    const key=n.head?'rideBack':n.stage>=2?'rideCross':'rideVolley';
+    const w=NT_TERROR.launch(g,b,n,key);
+    n.sweep++;
+    j.wave={terror:w,end:(w?w.end:g.t)+.15,back:!!n.head};
+    ntSay(g,(j.wave.back?'折返':n.stage>=2?'交叉骑阵':'铁骑围猎')+' · 先躲亮的道，冲过去再挪',j.wave.end);
   }
   function rider(g,b,n,dt){
     const j=n.cast;
@@ -10522,7 +10524,7 @@ const NT_CHAPEL=(()=>{
       if(!j){
         if(n.returnAt&&g.t>=n.returnAt){
           n.returnAt=0;
-          cavalry(g,b,n,ntJob(g,b,'horse',3.05));
+          cavalry(g,b,n,ntJob(g,b,'horse',3.9));
         }
         return;
       }
@@ -10547,29 +10549,14 @@ const NT_CHAPEL=(()=>{
     }
     const q=j.wave;
     if(q){
-      if(g.t<q.ride)return;
-      const prev=q.pos;
-      q.pos=lerp(q.from,q.to,clamp((g.t-q.ride)/(q.end-q.ride),0,1));
-      for(const u of liveP(g)){
-        if(q.hit[u.id]||Math.abs(u[q.cross]-q.track)>q.radius||
-           u[q.lane]<Math.min(prev,q.pos)-24||u[q.lane]>Math.max(prev,q.pos)+24)continue;
-        q.hit[u.id]=true;
-        if(q.back){
-          cancelCast(g,u);
-          if(u===g.player)ntFaultWave(g,'returnRide');
-        }
-        raidHit(g,b,u,q.back?.36:.17);
-        if(g.state!=='play')return;
+      if(g.t<q.end)return;
+      if(q.back){
+        ntDrop(g);
+        ntSay(g,'继续转火头颅',n.wake);
+        return;
       }
-      if(g.t>=q.end){
-        if(q.back){
-          ntDrop(g);
-          ntSay(g,'继续转火头颅',n.wake);
-          return;
-        }
-        j.wave=null;
-        if(--j.waves>0)cavalry(g,b,n,j);
-      }
+      j.wave=null;
+      if(--j.waves>0)cavalry(g,b,n,j);
       return;
     }
     if(!j.pillar){
@@ -10583,7 +10570,7 @@ const NT_CHAPEL=(()=>{
       const diff=angDiff(a,datan2(j.pillar.y-b.y,j.pillar.x-b.x));
       j.lined=dist(b,p)>dist(b,j.pillar)+12&&Math.abs(dsin(diff))*dist(b,j.pillar)<=45&&dcos(diff)>0;
       b.face=a;
-      j.path={kind:'line',x:b.x,y:b.y,a,w:88,len:j.lined?dist(b,j.pillar):Math.min(550,dist(p,b)+75)};
+      j.path={kind:'line',x:b.x,y:b.y,a,w:140,len:j.lined?dist(b,j.pillar):Math.min(550,dist(p,b)+75)};
       if(g.t<j.at)return;
       j.lock=true;j.launch=g.t+1.25;j.finish=j.launch+.44;
       const end=ntNear(b,b.x+dcos(a)*j.path.len,b.y+dsin(a)*j.path.len,42);
@@ -10643,49 +10630,6 @@ const NT_CHAPEL=(()=>{
     b.act='charge';b.actT=0;
     ntSay(g,(j.tries>1?'回马 · ':'')+(p===g.player?'拉到金柱背后':'让开冲锋线'),j.at);
   }
-function ntCavalryExit(b,u,q){
-  const prefer=u[q.cross]>=q.track?1:-1;
-  let best;
-  for(const side of [prefer,-prefer]){
-    const v={x:u.x,y:u.y};
-    v[q.cross]=q.track+side*(q.radius+60);
-    const m=ntNear(b,v.x,v.y,38);
-    if(Math.abs(m[q.cross]-q.track)>=q.radius+28)return m;
-    best=m;
-  }
-  return best;
-}
-function ntCavalryDraw(c,g,q){
-  const xAxis=q.lane==='x',z=VIEW.z,waiting=g.t<q.ride;
-  const pt=(along,side)=>xAxis?W2S(along,q.track+side):W2S(q.track+side,along);
-  const [x,y]=pt(q.from,0),[ex,ey]=pt(q.to,0);
-  const span=Math.hypot(ex-x,ey-y),w=q.radius*z*(xAxis?KY:1);
-  const frac=clamp((g.t-q.start)/(q.ride-q.start),0,1);
-  c.save();c.translate(x,y);c.rotate(Math.atan2(ey-y,ex-x));
-  // 交错箭头标明实际推进方向。双边高亮条由外向内收窄。
-  c.fillStyle='rgba(183,37,52,.31)';c.fillRect(0,-w,span,2*w);
-  for(const s of [-1,1]){
-    c.fillStyle='#ffab81';c.fillRect(0,s*w-1,span,2);
-    c.fillStyle='rgba(255,106,73,.30)';c.fillRect(0,s*w*(1-frac),span,s*w*frac);
-  }
-  c.strokeStyle='#ffd2aa';c.lineWidth=2;c.globalAlpha=.87;
-  for(let i=(g.t*58)%62;i<span-9;i+=62){
-    c.beginPath();c.moveTo(i,-7);c.lineTo(i+9,0);c.lineTo(i,7);c.stroke();
-  }
-  if(!waiting){
-    const at=span*(q.pos-q.from)/(q.to-q.from);
-    c.fillStyle='rgba(104,246,239,.3)';c.fillRect(at-68,-w,68,w*2);
-    c.fillStyle='#eaffea';c.fillRect(at-1.5,-w,3,w*2);
-  }
-  c.restore();
-  if(waiting)return;
-  for(const row of [-1,1]){
-    const [hx,hy]=pt(q.pos,q.radius*.52*row);
-    c.save();c.globalAlpha=.80;
-    ntDrawMonster(c,hx,hy,'nt_rider',{t:g.t+.23*row,s:.32*z,dir:xAxis?q.dir:row,mv:1});
-    c.restore();
-  }
-}
   function sheltered(n,u){
     return n.hush.some(m=>dist(u,m)<=m.r);
   }
@@ -10778,7 +10722,7 @@ function ntCavalryDraw(c,g,q){
   function ground(c,g,n,b,t){
     const j=n.cast;
     if(!j)return;
-    if(j.wave)return ntCavalryDraw(c,g,j.wave);
+    if(j.wave)return;
     c.save();
     const z=VIEW.z;
     function ring(pos,r,col,fill){
@@ -10791,7 +10735,7 @@ function ntCavalryDraw(c,g,q){
       const col=j.lined?'#ffdb79':'#ff7456',path=j.path;
       if(path){
         c.beginPath();
-        for(const [d,k] of [[0,-44],[path.len,-44],[path.len,44],[0,44]]){
+        for(const [d,k] of [[0,-70],[path.len,-70],[path.len,70],[0,70]]){
           const [x,y]=W2S(path.x+dcos(path.a)*d-dsin(path.a)*k,path.y+dsin(path.a)*d+dcos(path.a)*k);
           if(!d&&k<0)c.moveTo(x,y);else c.lineTo(x,y);
         }
@@ -11284,6 +11228,629 @@ const NT_THRONE={
   ground(c,g,n,b,t){ntThroneGround(c,g,n,b,t)},
   top(c,g,n,b,t){ntThroneTop(c,g,n,b,t)}
 };
+/* 永夜王庭 · 压场招式（2026-12-19 重做）。
+   用户反馈：T3 首领像傻子，战斗程序化，团灭点单一；无头骑士冲锋画面那么大只冲两个小位置。
+   每个首领在原有机制之外再按血量阶段轮换几种覆盖全场或大范围的招式：分两波冲过全场的骑阵和直线、
+   由内向外或由外向内的环、半场斩、辐射光、跟人走的分散圈、要人数的承伤圈。招式之间随机轮换，方向和缺口每次都变。
+   - 安全的地方一定有，但要看清、提前走，有的要走两次（先躲单数道再躲双数道，先离开内环再回到已经炸过的内环）。
+   - 一招打中多人（普通 4 人、英雄 3 人）或承伤圈人数不够，算一次关键失误：走原来的永夜烙印，第三次团灭。
+   - 电脑队友每招单独判断反应：按团本熟练度（khCrewRateBase）决定会不会慢、会不会漏，满级大幅少错但不为零。
+     中招记进复盘，同一场重试时这招更专心（复练过的招失误率减半）。
+   - 结算、寻路和画面共用同一组形状：strip 长条、circle 圆、ring 环带、cone 扇形、half 半场。 */
+const NT_TERROR=(()=>{
+  // 普通 / 英雄：一招中了多少人算关键失误，基础伤害（最大生命的比例），出招间隔（一阶段，二阶段）。
+  const RULE={
+    normal:{crowd:3,pct:.6,gap:[16,12.5],warn:.92,first:10},
+    heroic:{crowd:3,pct:.62,gap:[14,11],warn:.82,first:9}
+  };
+  // 各首领的招式伤害系数：骑士、狼王原来最好打，加重；石像鬼本来就卡输出时限，减轻。
+  const BOSS_K={nt_rider:1.5,nt_wolf:1.3,nt_gargoyle:.85,nt_king:.9};
+  const NAME={
+    rideVolley:'铁骑围猎',rideCross:'交叉骑阵',rideBack:'折返骑阵',skullScream:'头颅尖啸',ghostFire:'幽火践踏',
+    stoneRain:'石雨坠落',stoneCross:'裂地十字',stoneGale:'石翼风暴',
+    wolfRun:'群狼奔袭',wolfPounce:'月蚀扑杀',wolfHowl:'血月嚎',
+    bloodTide:'血潮回卷',batDive:'蝠群俯冲',bloodRose:'血蔷薇',
+    mirrorHalf:'镜裂半场',prism:'棱光辐射',shardRain:'碎镜',
+    soundWave:'音浪',wail:'哀嚎',hymnLane:'圣歌长廊',
+    starFall:'群星坠落',starTrail:'星轨斩',starTower:'星陨',
+    dragonSweep:'龙息横扫',wingStorm:'龙翼风暴',dragonStar:'坠星'
+  };
+  // 每个首领一阶段、二阶段轮换的招式。二阶段指原有机制的半血（伯爵三段时按 35% 以下算）。
+  const PLAN={
+    nt_gargoyle:[['stoneRain','stoneGale'],['stoneRain','stoneCross','stoneGale']],
+    nt_wolf:[['wolfRun','wolfPounce'],['wolfRun','wolfPounce','wolfHowl']],
+    nt_count:[['bloodTide','batDive'],['bloodTide','batDive','bloodRose']],
+    nt_witch:[['mirrorHalf','prism'],['mirrorHalf','prism','shardRain']],
+    nt_rider:[['ghostFire','skullScream'],['ghostFire','skullScream']],
+    nt_siren:[['soundWave','hymnLane'],['soundWave','wail','hymnLane']],
+    nt_king:[['starFall','starTrail'],['starFall','starTrail','starTower']],
+    nt_dragon:[['dragonSweep','wingStorm'],['dragonSweep','wingStorm','dragonStar']]
+  };
+  // 复盘和永夜烙印共用的名字。
+  const REVIEW={
+    rideVolley:['被铁骑踩中','先躲亮起的单数道，冲过去马上进刚踩过的道'],
+    rideCross:['交叉骑阵没躲开','找横竖都不亮的格子，第一波过去再挪'],
+    skullScream:['尖啸圈叠在一起','点名就散开，离别人一个圈远'],
+    stoneRain:['被石雨砸中','看到落石圈立刻出圈，点名的人别站人堆'],
+    stoneCross:['被裂地十字扫中','十字亮起就往斜角走'],
+    stoneGale:['没跟上石翼风暴','先离开内圈，内圈炸完马上回来'],
+    wolfRun:['被狼群冲中','狼群分两波，先躲亮的道再回刚冲过的道'],
+    wolfPounce:['被扑杀扇面扫中','扇面对着谁，谁往侧面跑，大家散开'],
+    wolfHowl:['血月嚎圈叠在一起','点名就散开'],
+    bloodTide:['血潮没躲开','看清先炸内圈还是外圈，炸完马上换边'],
+    batDive:['被蝠群俯冲撞到','斜线分两波，先躲亮的再回去'],
+    bloodRose:['血蔷薇人数不够','每朵蔷薇至少进够人，别都挤一朵'],
+    mirrorHalf:['镜裂半场没换边','先躲先亮的半场，碎完马上跑回去'],
+    prism:['被棱光扫中','站在两道光中间，第二轮会转过来再挪半格'],
+    shardRain:['碎镜圈叠在一起','点名就散开，别站人堆'],
+    soundWave:['没跟上音浪','音浪一圈一圈往外推，跟着已经炸过的那圈走'],
+    wail:['哀嚎圈人不够','大家进金圈一起分担'],
+    hymnLane:['被圣歌长廊扫中','长廊分两波，先躲亮的道'],
+    starFall:['被群星砸中','落星分两批，先躲先亮的圈'],
+    starTrail:['被星轨斩中','斜线分两波，先躲亮的再回去'],
+    starTower:['星陨人数不够','每个星陨至少站两个人'],
+    dragonSweep:['被龙息横扫','看龙头朝哪边，往另一边跑，第二口会扫回来'],
+    wingStorm:['被龙翼风暴扫中','风道分两波，先躲亮的道'],
+    dragonStar:['坠星圈叠在一起','点名就散开']
+  };
+  // 压场招式比原有机制更难读：队友在这些招上的失误率在团本熟练度规则上再乘这个数。
+  const TERROR_HARD=1.8;
+  const rule=g=>g.heroic?RULE.heroic:RULE.normal;
+  const arenaOf=b=>b.arena||{x:b.x,y:b.y,r:480};
+  /* ---------------- 形状 ---------------- */
+  function inside(s,x,y,pad=0){
+    switch(s.k){
+      case 'circle':return len2(x-s.x,y-s.y)<=s.r+pad;
+      case 'ring':{const d=len2(x-s.x,y-s.y);return d>=s.r0-pad&&d<=s.r1+pad}
+      case 'strip':{
+        const dx=x-s.x,dy=y-s.y,c=dcos(s.a),sn=dsin(s.a),al=dx*c+dy*sn,pe=Math.abs(-dx*sn+dy*c);
+        return al>=-pad&&al<=s.len+pad&&pe<=s.hw+pad;
+      }
+      case 'cone':{
+        const d=len2(x-s.x,y-s.y);
+        if(d>s.len+pad)return false;
+        if(d<30)return true;
+        return Math.abs(angDiff(s.a,datan2(y-s.y,x-s.x)))<=s.half+pad/Math.max(60,d);
+      }
+      case 'half':return (x-s.x)*dcos(s.a)+(y-s.y)*dsin(s.a)>=-pad;
+    }
+    return false;
+  }
+  function shapePos(g,s){
+    if(s.follow){
+      const u=g.byId[s.follow];
+      if(u?.alive&&!s.locked){s.x=u.x;s.y=u.y}
+    }
+    return s;
+  }
+  // 整个场地按一个方向切成等宽的道，奇偶两组。
+  function lanes(a,ang,w,parity){
+    const out=[],K=Math.ceil(a.r/w)+1,c=dcos(ang),s=dsin(ang),px=-s,py=c,half=a.r+60;
+    for(let k=-K;k<=K;k++){
+      if(((k%2)+2)%2!==parity)continue;
+      const off=k*w;
+      if(Math.abs(off)>a.r+w*.5)continue;
+      out.push({k:'strip',x:a.x+px*off-c*half,y:a.y+py*off-s*half,a:ang,len:half*2,hw:w*.5,lane:1});
+    }
+    return out;
+  }
+  function spokes(c,ang,count,len,hw){
+    const out=[];
+    for(let i=0;i<count;i++)out.push({k:'strip',x:c.x,y:c.y,a:ang+i*TAU/count,len,hw});
+    return out;
+  }
+  function randIn(g,a,pad=60){
+    const r=(a.r-pad)*Math.sqrt(g.rnd()),t=g.rnd()*TAU;
+    return {x:a.x+dcos(t)*r,y:a.y+dsin(t)*r};
+  }
+  function pickPeople(g,count,noTank=true){
+    const pool=liveP(g).filter(u=>!(noTank&&isTank(g,u)));
+    const out=[];
+    while(out.length<count&&pool.length)out.push(pool.splice((g.rnd()*pool.length)|0,1)[0]);
+    return out;
+  }
+  /* ---------------- 招式 ----------------
+     每招返回若干「波」：at 结算时间，shapes 形状，pct 伤害；soak 承伤圈另记人数。 */
+  function volley(g,b,a,ang,w,warn,gap,cross){
+    const first=g.rnd()<.5?0:1;
+    return [
+      {at:g.t+warn,shapes:lanes(a,ang,w,first),ride:1},
+      {at:g.t+warn+gap,shapes:lanes(a,cross?ang+PI/2:ang,w,cross?first:1-first),ride:1}
+    ];
+  }
+  function bands(g,a,c,cuts,warn,gap,outward){
+    const list=[];
+    for(let i=0;i<cuts.length-1;i++)list.push({k:'ring',x:c.x,y:c.y,r0:cuts[i],r1:cuts[i+1]});
+    if(!outward)list.reverse();
+    return list.map((s,i)=>({at:g.t+warn+i*gap,shapes:[s]}));
+  }
+  function drops(g,a,targets,randoms,r,warn){
+    const shapes=[];
+    for(const u of targets)shapes.push({k:'circle',x:u.x,y:u.y,r,follow:u.id,lockAt:g.t+warn-1.25,mark:u.id});
+    for(let i=0;i<randoms;i++){const p=randIn(g,a,r*.6);shapes.push({k:'circle',x:p.x,y:p.y,r})}
+    return shapes;
+  }
+  function towers(g,a,count,need,r,warn){
+    const t0=g.rnd()*TAU,out=[];
+    for(let i=0;i<count;i++){
+      const t=t0+i*TAU/count,d=a.r*.42;
+      out.push({k:'circle',x:a.x+dcos(t)*d,y:a.y+dsin(t)*d,r,need});
+    }
+    return [{at:g.t+warn,shapes:[],soak:out}];
+  }
+  function aimAt(g,b){
+    const p=pickPeople(g,1)[0]||g.player;
+    return datan2(p.y-b.y,p.x-b.x);
+  }
+  function build(g,b,n,key){
+    const a=arenaOf(b),R=rule(g),wk=R.warn,late=n.stage>=2,hero=g.heroic;
+    const W=(t)=>t*wk*(late&&hero?.92:1);
+    const ang=g.rnd()*PI;
+    switch(key){
+      case 'rideVolley':return {waves:volley(g,b,a,g.rnd()<.5?0:PI/2,104,W(2.8),W(1.05)),pct:1,hard:1.25};
+      case 'rideCross':{
+        // 先横后竖；英雄再补一波斜冲，三波都要找格子。
+        const base=g.rnd()<.5?0:PI/2,w=volley(g,b,a,base,110,W(2.9),W(1.15),true);
+        if(hero)w.push({at:w[1].at+W(1.15),shapes:lanes(a,base+PI/4,118,g.rnd()<.5?0:1),ride:1});
+        return {waves:w,pct:1,hard:1.35};
+      }
+      case 'rideBack':return {waves:volley(g,b,a,g.rnd()<.5?0:PI/2,104,W(2.4),W(1.0)),pct:.6,hard:1.1};
+      case 'skullScream':{
+        const t=pickPeople(g,hero?5:4);
+        return {waves:[{at:g.t+W(2.8),shapes:drops(g,a,t,0,115,W(2.8)),spread:1}],pct:.85,hard:1};
+      }
+      case 'ghostFire':{
+        const t=pickPeople(g,3);
+        return {waves:[
+          {at:g.t+W(2.6),shapes:drops(g,a,t,hero?6:4,92,W(2.6))},
+          {at:g.t+W(3.9),shapes:drops(g,a,[],hero?7:5,92,0)}
+        ],pct:.9,hard:1,trail:1};
+      }
+      case 'stoneRain':{
+        const t=pickPeople(g,3);
+        return {waves:[
+          {at:g.t+W(2.6),shapes:drops(g,a,t,hero?5:4,95,W(2.6))},
+          {at:g.t+W(3.8),shapes:drops(g,a,[],hero?6:4,95,0)}
+        ],pct:.9,hard:1};
+      }
+      case 'stoneCross':{
+        const s=[];
+        for(const u of [b,...g.units.filter(e=>e.alive&&e.ntOwner===b.id&&e.mob==='nt_twin')])
+          s.push(...spokes(u,ang,4,a.r*2.2,52));
+        const s2=[];
+        for(const u of [b,...g.units.filter(e=>e.alive&&e.ntOwner===b.id&&e.mob==='nt_twin')])
+          s2.push(...spokes(u,ang+PI/4,4,a.r*2.2,52));
+        return {waves:[{at:g.t+W(2.8),shapes:s},{at:g.t+W(4.1),shapes:s2}],pct:1,hard:1.15};
+      }
+      case 'stoneGale':return {waves:bands(g,a,a,[0,a.r*.42,a.r+60],W(2.8),W(1.5),g.rnd()<.5),pct:1,hard:1.05};
+      case 'wolfRun':return {waves:volley(g,b,a,ang,100,W(2.7),W(1.0),late&&hero),pct:1,hard:late&&hero?1.25:1};
+      case 'wolfPounce':{
+        const a1=aimAt(g,b),a2=a1+PI*(g.rnd()<.5?.62:-.62);
+        const w=[{at:g.t+W(2.3),shapes:[{k:'cone',x:b.x,y:b.y,a:a1,half:.62,len:a.r*1.9}]}];
+        if(late)w.push({at:g.t+W(3.5),shapes:[{k:'cone',x:b.x,y:b.y,a:a2,half:.62,len:a.r*1.9}]});
+        return {waves:w,pct:1,hard:1.1,anchor:b.id};
+      }
+      case 'wolfHowl':{
+        const t=pickPeople(g,hero?5:4);
+        return {waves:[{at:g.t+W(2.8),shapes:drops(g,a,t,0,118,W(2.8)),spread:1}],pct:.85,hard:1};
+      }
+      case 'bloodTide':return {waves:bands(g,a,a,[0,a.r*.46,a.r+60],W(2.8),W(1.45),g.rnd()<.5),pct:1,hard:1.05};
+      case 'batDive':return {waves:volley(g,b,a,PI/4+(g.rnd()<.5?0:PI/2),96,W(2.7),W(1.0),late&&hero),pct:1,hard:1};
+      case 'bloodRose':return {waves:towers(g,a,2,hero?3:2,92,W(4.4)),pct:1,hard:1};
+      case 'mirrorHalf':{
+        const h=g.rnd()*TAU;
+        return {waves:[
+          {at:g.t+W(2.8),shapes:[{k:'half',x:a.x,y:a.y,a:h}]},
+          {at:g.t+W(4.3),shapes:[{k:'half',x:a.x,y:a.y,a:h+PI}]}
+        ],pct:.95,hard:1.15};
+      }
+      case 'prism':{
+        const c={x:b.x,y:b.y},cnt=hero?8:6;
+        return {waves:[
+          {at:g.t+W(2.6),shapes:spokes(c,ang,cnt,a.r*2,50)},
+          {at:g.t+W(3.8),shapes:spokes(c,ang+PI/cnt,cnt,a.r*2,50)}
+        ],pct:.95,hard:1.1};
+      }
+      case 'shardRain':{
+        const t=pickPeople(g,hero?5:4);
+        return {waves:[{at:g.t+W(2.8),shapes:drops(g,a,t,0,110,W(2.8)),spread:1}],pct:.85,hard:1};
+      }
+      case 'soundWave':{
+        const cuts=[0,a.r*.3,a.r*.62,a.r+60];
+        return {waves:bands(g,a,b,cuts,W(2.8),W(1.35),true),pct:1,hard:1.15};
+      }
+      case 'wail':return {waves:[{at:g.t+W(4.4),shapes:[],soak:[{k:'circle',...ntNear(b,b.x,b.y+110,140),r:135,need:hero?6:5}]}],pct:1,hard:1};
+      case 'hymnLane':return {waves:volley(g,b,a,ang,100,W(2.7),W(1.0),late&&hero),pct:1,hard:1};
+      case 'starFall':return {waves:[
+        {at:g.t+W(2.6),shapes:drops(g,a,pickPeople(g,3),hero?6:4,100,W(2.6))},
+        {at:g.t+W(3.8),shapes:drops(g,a,[],hero?7:5,100,0)}
+      ],pct:.9,hard:1};
+      case 'starTrail':return {waves:volley(g,b,a,PI/4+(g.rnd()<.5?0:PI/2),100,W(2.7),W(1.0),late&&hero),pct:1,hard:1};
+      case 'starTower':return {waves:towers(g,a,3,2,82,W(4.4)),pct:1,hard:1};
+      case 'dragonSweep':{
+        const a1=aimAt(g,b);
+        return {waves:[
+          {at:g.t+W(2.6),shapes:[{k:'cone',x:b.x,y:b.y,a:a1,half:1.35,len:a.r*2.2}]},
+          {at:g.t+W(4),shapes:[{k:'cone',x:b.x,y:b.y,a:a1+PI,half:1.35,len:a.r*2.2}]}
+        ],pct:1,hard:1.15,anchor:b.id};
+      }
+      case 'wingStorm':return {waves:volley(g,b,a,ang,120,W(2.8),W(1.05),late&&hero),pct:1,hard:1};
+      case 'dragonStar':{
+        const t=pickPeople(g,hero?5:4);
+        return {waves:[{at:g.t+W(2.8),shapes:drops(g,a,t,0,120,W(2.8)),spread:1}],pct:.85,hard:1};
+      }
+    }
+    return null;
+  }
+  /* ---------------- 出招与结算 ---------------- */
+  function launch(g,b,n,key){
+    const T=n.tr||(n.tr={list:[],next:g.t+rule(g).first,last:'',ver:0});
+    const p=build(g,b,n,key);
+    if(!p)return null;
+    const R=rule(g),stage=(n.stage>=2?1.1:1)*(BOSS_K[b.mob]||1);
+    const w={key,name:NAME[key],t0:g.t,waves:p.waves,pct:R.pct*p.pct*stage,hard:p.hard||1,
+      spread:p.waves.some(v=>v.spread),late:{},dest:{},hit:{},hits:0,end:p.waves[p.waves.length-1].at,anchor:p.anchor||0,trail:p.trail||0};
+    for(const v of w.waves){v.done=false;if(v.soak)v.assign=assign(g,v.soak)}
+    T.list.push(w);T.ver++;
+    decide(g,w);
+    khCall(g,'ntTerror',w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'));
+    ev(g,{k:'ntTerror',key,u:b.id});
+    return w;
+  }
+  // 承伤圈：每个圈按距离派 need+1 个非坦克去站，多的一人是余量。
+  function assign(g,list){
+    const out={},count=new Map(list.map(s=>[s,0]));
+    // 先派非坦克，按离哪个圈近、哪个圈还缺人轮流分；不够再叫坦克补。
+    for(const tanks of [false,true]){
+      const pool=liveP(g).filter(u=>isTank(g,u)===tanks&&!out[u.id]);
+      while(pool.length){
+        const s=list.filter(q=>count.get(q)<q.need+(tanks?0:1)).sort((p,q)=>count.get(p)-count.get(q))[0];
+        if(!s)break;
+        pool.sort((p,q)=>dist(p,s)-dist(q,s));
+        const u=pool.shift();out[u.id]=s;count.set(s,count.get(s)+1);
+      }
+    }
+    return out;
+  }
+  // 每招每人判一次：反应多慢、会不会漏。熟练度高的人少错；玩家自己不替他判。
+  function decide(g,w){
+    let severe=0;
+    for(const u of g.party){
+      if(!u.alive||u.kind!=='bot'||u.skill===undefined){w.late[u.id]=0;continue}
+      const focused=khCrewFocused(g,u,w.key);
+      const rate=Math.min(.9,raidCrewRate(g,u,'re',focused)*TERROR_HARD*w.hard*(w.spread?1.1:1));
+      const S=skillOf(u),warn=w.waves[0].at-g.t;
+      if(g.rnd()<rate&&severe<4){
+        severe++;
+        // 漏看：等到快结算才动，多半来不及；偶尔整招站着不动。
+        w.late[u.id]=g.rnd()<.35?99:warn*(.85+g.rnd()*.3);
+      }else w.late[u.id]=(focused?.08:.14)+S.re*raidCrewEase(g,u,'re')*(.25+.6*g.rnd());
+    }
+  }
+  function hitUnit(g,b,w,u,k){
+    if(!u.alive)return;
+    // 一下最多打掉九成血：满血吃一下不死，叠圈、带着烙印或残血再吃才会倒。
+    raidHit(g,b,u,Math.min(.9,w.pct)*k*(isTank(g,u)?.85:1));
+    if(!w.hit[u.id]){w.hit[u.id]=1;w.hits++}
+    if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,w.key)}
+    if(w.key==='rideBack'){cancelCast(g,u);if(u===g.player)ntFaultWave(g,'returnRide')}
+    ev(g,{k:'ntTerrorHit',key:w.key,t:u.id});
+  }
+  function resolve(g,b,n,w,v){
+    v.done=true;v.flash=g.t;
+    if(v.soak){
+      for(const s of v.soak){
+        const ins=liveP(g).filter(u=>len2(u.x-s.x,u.y-s.y)<=s.r+6);
+        s.got=ins.length;
+        if(ins.length>=s.need){for(const u of ins)raidHit(g,b,u,w.pct*.55*s.need/ins.length)}
+        else{
+          w.fail=1;
+          for(const u of liveP(g))raidHit(g,b,u,w.pct*(.7-.12*ins.length));
+          if(g.state!=='play')return;
+        }
+      }
+      return;
+    }
+    const people=liveP(g);
+    for(const u of people){
+      let k=0;
+      for(const s of v.shapes){
+        if(w.spread&&s.mark===u.id){
+          // 点名者自己挨一下；圈里每多站一个人，所有人都多挨一下。
+          continue;
+        }
+        if(inside(s,u.x,u.y,u.r*.4))k++;
+      }
+      if(w.spread){
+        const own=v.shapes.find(s=>s.mark===u.id);
+        if(own)raidHit(g,b,u,w.pct*.32);
+        if(k)hitUnit(g,b,w,u,k);
+      }else if(k)hitUnit(g,b,w,u,1);
+      if(g.state!=='play')return;
+    }
+    if(w.trail){
+      for(const s of v.shapes)if(g.rnd()<.4)ntHazard(g,b,s,Math.min(70,s.r*.7),'幽火',8);
+    }
+  }
+  function finish(g,b,n,w){
+    const R=rule(g);
+    const bad=w.fail||w.hits>=R.crowd;
+    if(bad){
+      khReviewFault(g,w.key);
+      ntFaultWave(g,'terror',w.name+(w.fail?'人数不够':'失守'));
+      ntNote(g,false,w.name+(w.fail?' · 人数不够':' · 中了 '+w.hits+' 人'));
+    }else if(!w.hits)ntNote(g,true,w.name+' · 全躲开了');
+    ev(g,{k:'ntTerrorEnd',key:w.key,hits:w.hits,bad:!!bad});
+  }
+  function tick(g,b,n){
+    const T=n.tr||(n.tr={list:[],next:g.t+rule(g).first,last:'',ver:0});
+    for(let i=T.list.length-1;i>=0;i--){
+      const w=T.list[i];
+      if(w.anchor){const e=g.byId[w.anchor];if(e?.alive)for(const v of w.waves)if(!v.done)for(const s of v.shapes)if(s.k==='cone'){s.x=e.x;s.y=e.y}}
+      for(const v of w.waves){
+        for(const s of v.shapes){
+          shapePos(g,s);
+          if(s.lockAt&&g.t>=s.lockAt)s.locked=true;
+        }
+        if(!v.done&&g.t>=v.at){resolve(g,b,n,w,v);if(g.state!=='play'||g.night!==n)return}
+      }
+      if(w.waves.every(v=>v.done)&&g.t>=w.end+.55){
+        T.list.splice(i,1);T.ver++;
+        finish(g,b,n,w);
+        if(g.state!=='play'||g.night!==n)return;
+      }
+    }
+    if(T.list.length){
+      // 压场招式没放完，原有机制顺延，免得两套站位叠在一起。
+      const hold=Math.max(...T.list.map(w=>w.end))+.6,m=n.manor;
+      // 首领在放压场招式，正面斩、点名圈这些普通技能等放完再出：大家躲招时坦克会挪，首领转身就会扫到人堆。
+      for(const e of [b,...g.units.filter(e=>e.alive&&e.ntOwner===b.id&&e.kind==='boss')])
+        for(const ab of e.abil||[])if(ab.a&&ab.a.k!=='summon')ab.t=Math.max(ab.t,hold-g.t+1.6);
+      if(n.next<hold)n.next=hold;
+      if(m)for(const k of ['boil','spawn','cast'])if(m[k]<hold)m[k]=hold;
+      return;
+    }
+    if(g.t<T.next)return;
+    if(!ready(g,b,n))return;
+    const plan=PLAN[b.mob];if(!plan)return;
+    const pool=plan[n.stage>=2&&(b.mob!=='nt_count'||n.stage>=3||b.hp<=b.hpMax*.5)?1:0].filter(k=>k!==T.last);
+    if(!pool.length)return;const key=pool[(g.rnd()*pool.length)|0];
+    T.last=key;
+    launch(g,b,n,key);
+    const gap=rule(g).gap[n.stage>=2?1:0];
+    T.next=g.t+gap*(.9+.2*g.rnd());
+  }
+  // 原有的读条、转阶段、龙的空中和龙心阶段时不出压场招式，避免两套站位互相打架。
+  function ready(g,b,n){
+    if(n.cast)return false;
+    if(b.mob==='nt_rider'&&n.head)return false;
+    if(b.mob==='nt_dragon'&&(n.stage>=3||n.split||b.ntPose==='fly'))return false;
+    if(g.khDuty?.wave)return false;
+    if(g.zones.some(z=>z.team===0&&z.t>0&&z.s===b.id&&z.kind!=='cone'))return false;
+    const m=n.manor,soon=t=>t>g.t&&t-g.t<8.6;
+    // 原有机制快到了就先不出，等它放完再插进空档，免得把原有机制往后推。
+    if(soon(n.next))return false;
+    if(m&&(m.read||m.moon||m.beam||m.burn.length||soon(m.cast)||soon(m.boil)||m.count&&n.stage>=2&&soon(m.spawn)||!m.count&&soon(m.spawn)))return false;
+    if(n.hush?.length||n.sisters?.some(q=>!q.dead))return false;
+    return true;
+  }
+  /* ---------------- 电脑队友（和开着自动的玩家）怎么躲 ---------------- */
+  function active(g,n,u){
+    const T=n.tr;if(!T?.list.length)return null;
+    let first=null,later=[],soak=null,mark=null;
+    for(const w of T.list){
+      if(g.t-w.t0<(w.late[u.id]||0))continue;
+      for(const v of w.waves){
+        if(v.done)continue;
+        if(v.assign?.[u.id])soak={w,s:v.assign[u.id]};
+        // 跟着自己的圈：分散圈一直跟，落石圈锁定前也跟，锁定前先离人群远点。
+        for(const s of v.shapes)if(s.mark===u.id&&(w.spread||!s.locked))mark={w,s};
+        if(!first||v.at<first.at-1e-6)first={w,v,at:v.at};
+      }
+    }
+    if(!first&&!soak)return null;
+    const danger=[],next=[];
+    for(const w of T.list){
+      if(g.t-w.t0<(w.late[u.id]||0))continue;
+      for(const v of w.waves){
+        if(v.done)continue;
+        const list=first&&v.at<=first.at+.45?danger:next;
+        for(const s of v.shapes)if(!(s.mark===u.id&&(w.spread||!s.locked)))list.push(s);
+      }
+    }
+    return {danger,next,soak,mark,first};
+  }
+  function unsafe(list,x,y,pad){
+    for(const s of list)if(inside(s,x,y,pad))return true;
+    return false;
+  }
+  function score(g,b,u,st,x,y){
+    const a=arenaOf(b);
+    if(len2(x-a.x,y-a.y)>a.r-34)return 1e9;
+    let v=len2(x-u.x,y-u.y)/Math.max(110,u.spd||150);
+    if(unsafe(st.danger,x,y,u.r+16))v+=40;
+    if(unsafe(st.next,x,y,u.r+10))v+=2.2;
+    // 原有的地面招（斩星、回斩、点名圈）还没落地的，也一起躲。
+    for(const z of g.zones)if(z.team===0&&z.kind!=='soak'&&z.t>0&&inZone(z,x,y,u.r+12)&&!(isTank(g,u)&&z.kind==='cone'))v+=30;
+    if(st.mark){
+      for(const p of g.party)if(p!==u&&p.alive&&len2(p.x-x,p.y-y)<st.mark.s.r+u.r+22)v+=6;
+    }
+    if(isTank(g,u)){
+      // 两个坦克各拉各的（双生石像鬼要分开拉），躲招时别跑到一起；也别把首领拖离原地太远。
+      for(const t of g.tanks)if(t!==u&&t.alive&&len2(t.x-x,t.y-y)<300)v+=(300-len2(t.x-x,t.y-y))*.02;
+      return v+len2(x-u.x,y-u.y)*.004;
+    }
+    const melee=CLS[u.cls]?.auto?.melee,d=len2(x-b.x,y-b.y);
+    if(melee)v+=Math.max(0,d-150)*.0035;
+    else if(roleOf(u)==='heal')v+=Math.max(0,d-420)*.002;
+    else v+=Math.max(0,d-330)*.0025;
+    return v;
+  }
+  // 下一波要从这里走多远才安全：只给分数最好的几个点算，免得每拍算太多。
+  function escape(st,u,x,y){
+    if(!st.next.length||!unsafe(st.next,x,y,u.r+10))return 0;
+    for(const r of [40,80,130,190])for(let i=0;i<8;i++){
+      const t=i*TAU/8;
+      if(!unsafe(st.next,x+dcos(t)*r,y+dsin(t)*r,u.r+10))return r/Math.max(110,u.spd||150);
+    }
+    return 2;
+  }
+  function plan(g,b,n,u,st){
+    const list=[];
+    const rings=[0,45,85,130,180,240,310,390],ang=16;
+    for(const r of rings)for(let i=0;i<(r?ang:1);i++){
+      const t=i*TAU/ang+(u.id%7)*.11,x=u.x+dcos(t)*r,y=u.y+dsin(t)*r;
+      list.push({x,y,v:score(g,b,u,st,x,y)});
+    }
+    list.sort((p,q)=>p.v-q.v);
+    let best=null,bv=1e9;
+    for(const p of list.slice(0,8)){
+      const v=p.v+escape(st,u,p.x,p.y)*2.5;
+      if(v<bv){bv=v;best=p}
+    }
+    return best;
+  }
+  function duty(g,b,n,u){
+    const st=active(g,n,u);
+    if(!st)return 0;
+    if(st.soak){
+      const s=st.soak.s;
+      if(len2(u.x-s.x,u.y-s.y)<s.r*.55)return dutyStand(g,u);
+      dutyHold(u);u.mx=u.my=0;
+      return moveTo(u,s.x+(u.id%3-1)*18,s.y+(u.id%2?14:-14),8)?2:1;
+    }
+    const crowd=st.mark&&g.party.some(p=>p!==u&&p.alive&&len2(p.x-u.x,p.y-u.y)<st.mark.s.r+u.r+14);
+    const zoned=g.zones.some(z=>z.team===0&&z.kind!=='soak'&&z.t>0&&inZone(z,u.x,u.y,u.r+8)&&!(isTank(g,u)&&z.kind==='cone'));
+    if(!unsafe(st.danger,u.x,u.y,u.r+10)&&!crowd&&!zoned){
+      // 已经安全：站住输出，别为了追首领走进下一波。
+      return unsafe(st.next,u.x,u.y,u.r)||isTank(g,u)?0:dutyStand(g,u);
+    }
+    const T=n.tr,key=u.id;
+    let d=T.plans?.[key];
+    if(!d||d.ver!==T.ver||g.t-d.t>.35||zoned||unsafe(st.danger,d.x,d.y,u.r+6)){
+      const p=plan(g,b,n,u,st);
+      if(!p)return 0;
+      d=(T.plans||(T.plans={}))[key]={x:p.x,y:p.y,ver:T.ver,t:g.t};
+    }
+    dutyHold(u);u.mx=u.my=0;
+    return moveTo(u,d.x,d.y,7)?2:1;
+  }
+  /* ---------------- 画面 ---------------- */
+  const COL={
+    lane:['rgba(196,40,52,.24)','rgba(255,92,70,.62)','#ffb28a'],
+    next:['rgba(120,70,160,.14)','rgba(180,130,230,.34)','#cfa9f2'],
+    soak:['rgba(240,190,70,.20)','rgba(255,216,108,.55)','#ffe08a']
+  };
+  function path(c,s){
+    const z=VIEW.z;
+    c.beginPath();
+    switch(s.k){
+      case 'circle':{const [x,y]=W2S(s.x,s.y);c.ellipse(x,y,s.r*z,s.r*z*KY,0,0,TAU);break}
+      case 'ring':{
+        const [x,y]=W2S(s.x,s.y);
+        c.ellipse(x,y,s.r1*z,s.r1*z*KY,0,0,TAU);
+        if(s.r0>2){c.moveTo(x+s.r0*z,y);c.ellipse(x,y,s.r0*z,s.r0*z*KY,0,0,TAU,true)}
+        break;
+      }
+      case 'strip':{
+        const c0=dcos(s.a),s0=dsin(s.a);
+        const pts=[[0,-s.hw],[s.len,-s.hw],[s.len,s.hw],[0,s.hw]];
+        pts.forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
+        c.closePath();break;
+      }
+      case 'cone':{
+        const [x,y]=W2S(s.x,s.y);c.moveTo(x,y);
+        for(let i=0;i<=20;i++){const t=s.a-s.half+i*2*s.half/20,[px,py]=W2S(s.x+dcos(t)*s.len,s.y+dsin(t)*s.len);c.lineTo(px,py)}
+        c.closePath();break;
+      }
+      case 'half':{
+        const R=1400,cx=dcos(s.a),sy=dsin(s.a),px=-sy,py=cx;
+        const pts=[[px*R,py*R],[px*R+cx*R,py*R+sy*R],[-px*R+cx*R,-py*R+sy*R],[-px*R,-py*R]];
+        pts.forEach(([dx,dy],i)=>{const [x,y]=W2S(s.x+dx,s.y+dy);i?c.lineTo(x,y):c.moveTo(x,y)});
+        c.closePath();break;
+      }
+    }
+  }
+  function fill(c,s,col,q,g){
+    path(c,s);
+    c.save();
+    if(s.k==='half'){
+      // 半场只画场地里的部分。
+      const b=g.byId[g.night.b],a=arenaOf(b),[x,y]=W2S(a.x,a.y),z=VIEW.z;
+      c.clip();c.beginPath();c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);
+    }
+    c.fillStyle=col[0];c.fill('evenodd');
+    c.lineWidth=2;c.strokeStyle=col[2];c.stroke();
+    c.restore();
+    if(q>0&&s.k!=='half'){
+      // 进度：圈和环从中间往外长，长条从起点往终点长。
+      c.save();path(c,s);c.clip('evenodd');c.globalAlpha=.85;
+      if(s.k==='strip'){
+        const c0=dcos(s.a),s0=dsin(s.a),L=s.len*q;
+        c.beginPath();
+        [[0,-s.hw],[L,-s.hw],[L,s.hw],[0,s.hw]].forEach(([al,pe],i)=>{const [x,y]=W2S(s.x+c0*al-s0*pe,s.y+s0*al+c0*pe);i?c.lineTo(x,y):c.moveTo(x,y)});
+        c.closePath();c.fillStyle=col[1];c.fill();
+      }else{
+        const [x,y]=W2S(s.x,s.y),z=VIEW.z,r=(s.k==='circle'?s.r:s.k==='ring'?s.r1:s.len)*q;
+        c.beginPath();c.ellipse(x,y,r*z,r*z*KY,0,0,TAU);c.fillStyle=col[1];c.fill();
+      }
+      c.restore();
+    }
+  }
+  function ground(c,g,n,b,t){
+    const T=n.tr;if(!T?.list.length)return;
+    c.save();c.lineJoin='round';
+    for(const w of T.list){
+      let first=true;
+      for(const v of w.waves){
+        if(v.done){
+          if(v.flash&&g.t-v.flash<.4){
+            c.globalAlpha=1-(g.t-v.flash)/.4;
+            for(const s of v.shapes)fill(c,s,['rgba(255,236,190,.55)','rgba(255,240,200,.7)','#fff3c8'],0,g);
+            if(v.ride)for(const s of v.shapes)rider(c,g,s,(g.t-v.flash)/.4,b);
+            c.globalAlpha=1;
+          }
+          continue;
+        }
+        const span=Math.max(.5,v.at-w.t0),q=clamp(1-(v.at-g.t)/span,0,1);
+        const col=v.soak?COL.soak:first?COL.lane:COL.next;
+        for(const s of v.shapes)fill(c,s,col,first?q:0,g);
+        if(v.soak)for(const s of v.soak){
+          fill(c,s,COL.soak,q,g);
+          const [x,y]=W2S(s.x,s.y),cnt=liveP(g).filter(u=>len2(u.x-s.x,u.y-s.y)<=s.r+6).length;
+          c.font='700 15px '+FONT;c.textAlign='center';c.textBaseline='middle';
+          c.lineWidth=3;c.strokeStyle='#1a1214';c.strokeText(cnt+'/'+s.need,x,y);
+          c.fillStyle=cnt>=s.need?'#b6f5c0':'#ffe08a';c.fillText(cnt+'/'+s.need,x,y);
+        }
+        if(first&&w.spread)for(const s of v.shapes)if(s.mark===g.player.id){
+          const [x,y]=W2S(s.x,s.y);
+          c.font='700 13px '+FONT;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1a1214';
+          c.strokeText('散开',x,y-s.r*VIEW.z*KY-8);c.fillStyle='#ffd27a';c.fillText('散开',x,y-s.r*VIEW.z*KY-8);
+        }
+        first=false;
+      }
+    }
+    c.restore();
+  }
+  // 骑阵、狼群冲过时，沿每条道画一排影子掠过。
+  function rider(c,g,s,k,b){
+    if(s.k!=='strip'||FX.low)return;
+    const id=b.mob==='nt_rider'?'nt_rider':b.mob==='nt_wolf'?'nt_wolf':'';
+    if(!id)return;
+    const al=s.len*k,[x,y]=W2S(s.x+dcos(s.a)*al,s.y+dsin(s.a)*al);
+    ntDrawMonster(c,x,y,id,{t:g.t,s:.3*VIEW.z,dir:dcos(s.a)>=0?1:-1,mv:1});
+  }
+  function status(g,n){
+    const w=n.tr?.list?.[0];
+    if(!w)return '';
+    const v=w.waves.find(x=>!x.done);
+    return v?w.name+' · '+Math.max(.1,v.at-g.t).toFixed(1)+'秒':'';
+  }
+  // 单测专门演练原有机制时关掉自动出招（直接 launch 的骑阵不受影响）。
+  function mute(n){(n.tr||(n.tr={list:[],next:0,last:'',ver:0})).next=Infinity}
+  return {tick,duty,ground,status,launch,mute,inside,lanes,REVIEW,NAME};
+})();
+Object.assign(KH_REVIEW,NT_TERROR.REVIEW);
 /* 王座两战的标记都以实际单位或战场坐标为锚。桥面裂口、龙鳞和钟塔只在相应阶段绘制。 */
 function ntThroneGem(c,x,y,r,col){
   c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.65,y);c.lineTo(x,y+r);
@@ -42264,6 +42831,7 @@ function drawNightGround(c,G,t){
   const n=G.night,b=G.boss;
   if(!n||!b?.alive||n.b!==b.id)return;
   c.save();ntArea(n.type)?.ground?.(c,G,n,b,t);c.restore();
+  c.save();NT_TERROR.ground(c,G,n,b,t);c.restore();
 }
 function drawNightTop(c,G,t){
   nightOverlay.top(c,G,t);
@@ -43706,16 +44274,16 @@ function showTut(kind, done) {
   // 一格一张图，下面只留一句话；点哪格，底下才出那一格的细说明
   const heroicNight=kind==='night' && G?.heroic;
   const C = CLS[CH.cls], rows = heroicNight ? [
-    ['zone','雾门长桥','借力破石，穿索猎狼','核心失误会招来一次重击并叠永夜烙印，每场只有一次补救，第二次接近团灭，第三次直接团灭。分拉双翼，绕到石像背后引撞。锁线侧闪，半血后再躲余震。打狼王时把血痕目标抬到八成血。被追的人穿完金索继续跑，其他人清幼狼，防止合嚎。'],
+    ['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数，带「散开」的圈别贴人。一招中三人也算关键失误。核心失误会招来一次重击并叠永夜烙印，每场只有一次补救，第二次接近团灭，第三次直接团灭。分拉双翼，绕到石像背后引撞。锁线侧闪，半血后再躲余震。打狼王时把血痕目标抬到八成血。被追的人穿完金索继续跑，其他人清幼狼，防止合嚎。'],
     ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦。越过金线排池，断虹吸、杀血蝠，盛宴会越来越痛。打女巫时停打本体，引光穿过金镜，锁线再躲。双镜时队友先打银镜。'],
-    ['cast','失声大教堂','撞柱落马，静音避歌','绕到金柱后引冲锋，锁线侧闪，落马打头。半血后边打边躲折返的幽骑。女妖战打断祷词，杀修女留青圈。半血后第二次合唱伤害结算，跟着青圈移动。'],
+    ['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去马上挪进刚踩过的道。半血后先横后竖，再补一波斜冲。绕到金柱后引冲锋，锁线侧闪，落马打头，边打边躲全场折返。女妖战打断祷词，杀修女留青圈。半血后第二次合唱伤害结算，跟着青圈移动。'],
     ['arm','窃星伪王','破献星，躲斩星','影卫献星时，亲自攻击或进金圈破印再集火。半血后要进圈破印。也可以打断、控制影卫，或引斩星劈中它。破招后留心回斩，横移避开。'],
     ['hp','断桥决战','破鳞避息，分队折翼','左右颚鳞出现时转火击碎，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
     ['skull','第十三响','四钟与龙心','35% 血起，45 秒内接四束光并压到一成血。你接第二、四束，跟圈一秒再躲余焰。漏接可补第五束，前四束全接龙心易伤 15%。最后 15 秒躲两道裂隙，开爆发打龙心。']
   ] : kind === 'night' ? [
-    ['zone','雾门长桥','借力破石，穿索猎狼','双坦分拉石像鬼。被盯上就绕到石化那只背后，锁线再侧闪。打狼王先清幼狼，治疗把血痕目标抬到八成血。被追时依次穿过金索，继续跑远。'],
+    ['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数。一招中三人算一次关键失误。双坦分拉石像鬼。被盯上就绕到石化那只背后，锁线再侧闪。打狼王先清幼狼，治疗把血痕目标抬到八成血。被追时依次穿过金索，继续跑远。'],
     ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦，血池放在场边，打断虹吸，先杀血蝠。女巫身边有化身时打本体会反伤。先打化身，或把贯镜光引向它，锁线再躲。'],
-    ['cast','失声大教堂','撞柱落马，静音避歌','躲开幽骑红道。冲锋点你就绕到金柱后，锁线侧闪，让骑士撞柱，落马后集火头颅。打女妖先打断修女祷词，再杀修女，合唱时进青圈。'],
+    ['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去再挪进刚踩过的道，半血后先横后竖。冲锋点你就绕到金柱后，锁线侧闪，让骑士撞柱，落马后集火头颅。打女妖先打断修女祷词，再杀修女，合唱时进青圈。'],
     ['arm','窃星伪王','破献星，躲斩星','伪王会偷用你的流派强化。影卫引导时，转火击杀、打断、定身或击晕都能让强化反噬。也能引斩星劈中影卫，锁线后侧闪。半血后要躲两道斩痕。'],
     ['hp','断桥决战','破鳞避息，分队折翼','左右颚鳞出现时转火击碎，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
     ['skull','第十三响','四钟与龙心','黑龙剩 35% 血时，45 秒内接四束光并压到一成血。队友接一、三束，你追二、四束，漏了有第五束。英雄前四束全接可多打 15% 龙心伤害。留好爆发，15 秒内击碎龙心。']
@@ -43741,7 +44309,7 @@ function showTut(kind, done) {
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
     ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ];
-  popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?'4':'2') } catch (e) { } done() } }]);
+  popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:'2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };
 }
 /* —— 营地里的人：任务、买卖 —— */
@@ -49865,10 +50433,10 @@ const khAskBoss = (() => {
     ['女巫的贯镜光怎么躲','引光穿过化身，锁线再侧闪。英雄要穿金镜。引偏了补打化身、打断回响，下次穿金镜能消掉女巫的盾。','贯镜光|点名|锁线|光路|穿镜|侧闪|引光|金镜|镜盾'],
     ['女巫的万镜回响要打断吗','要。活着的化身会追加全团伤害，打断回响还能趁镜甲开裂打一轮爆发。','回响|打断|镜甲|爆发|群伤']
   ]);
-  add('nt_rider',['幽骑横冲，往上下两边躲','骑士落马了，别再打马，打头！'],[
+  add('nt_rider',['骑阵分两波，先躲亮的道','骑士落马了，别再打马，打头！'],[
     ['无头骑士怎么打下马','冲锋点你时绕到金柱背后，让柱子挡在你和骑士之间。等冲锋锁定再侧闪，撞空了还能趁回马补一次。英雄难度撞柱还会反伤骑士。','冲锋|落马|下马|回马|柱|撞空|点名'],
     ['无头骑士倒下后要换目标吗','撞柱后立刻转火头颅。只有八秒，打头能造成 2.4 倍伤害，别把爆发浪费在身体上。','集火|头颅|骑士之首|转火|换目标|打谁|打不动|几秒|爆发'],
-    ['无头骑士的幽骑怎么躲','看红道方向，横冲就上下躲，纵冲就左右躲。半血后横纵接连来。英雄这时落马后幽骑还会折返。边躲边打头，被撞会断读条。','幽骑|横冲|纵冲|红道|半血|夹击|折返']
+    ['无头骑士的幽骑怎么躲','整个场地切成十来条道，幽骑分两波冲过去：先亮红的道先冲，紫色的是下一波。站在没亮的道里，第一波冲过去马上挪进刚踩过的道。半血后先横后竖，英雄再补一波斜冲，要找横竖都不亮的格子。落马后的折返也是全场两波，边躲边打头，被撞会断读条。','幽骑|横冲|纵冲|红道|半血|夹击|折返']
   ]);
   add('nt_siren',['我来断祷词，先杀修女','合唱要来了，进青圈！'],[
     ['唱诗女妖的合唱怎么躲','先打断修女的祷词，再杀掉她。修女倒下会留下青色静音区，合唱时站进去。英雄半血后第二次伤害一过，按箭头跟紧青圈，最后两次在圈外会多受伤害。','合唱|静音|青圈|怎么躲|站位|脉冲|跟圈'],
@@ -56966,7 +57534,7 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
   const guide=id==='night'?'night':G.big?'raid':'dg';
-  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?(done===NT_HERO_GUIDE||(!G.heroic&&done==='4')):!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
+  let seen = false; try { const done=localStorage.getItem('kh_party05_tut_'+guide); seen=guide==='night'?(done===NT_HERO_GUIDE||(!G.heroic&&done===NT_GUIDE)):!!done } catch (e) { } if (!seen) { PAUSED = true; showTut(guide, () => { uiShow(''); PAUSED = false; ACC = 0 }) }
 }
 /* —— 内核报上来的事：杀了怪、过了关、团灭……在这里结算经验、掉落、任务 —— */
 function onLevelUp() { syncHero(); const P = G.player; P.hp = P.hpMax; if (CLS[P.cls].res.n !== '怒气') P.res = P.resMax; banner('升到 ' + CH.lv + ' 级！', '#ffd766', 2.6); sfx('levelup'); burst(P.x, P.y, 30, 30, 'gold', 160, 6, .9, 120); ring(P.x, P.y, 10, 160, .6, '255,215,102', 5); const s = levelNote(); if (s) feed(s, '#ffd766'); { const zn = zoneNote(CH); if (zn) feed(zn[0], zn[1]) } }      /* 新地图、副本能进了、满级以后干什么（75_zone2.js） */

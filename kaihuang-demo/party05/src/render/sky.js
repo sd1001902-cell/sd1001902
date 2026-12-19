@@ -423,6 +423,7 @@ function drawNightGround(c,G,t){
   const n=G.night,b=G.boss;
   if(!n||!b?.alive||n.b!==b.id)return;
   c.save();ntArea(n.type)?.ground?.(c,G,n,b,t);c.restore();
+  c.save();NT_TERROR.ground(c,G,n,b,t);c.restore();
 }
 function drawNightTop(c,G,t){
   nightOverlay.top(c,G,t);

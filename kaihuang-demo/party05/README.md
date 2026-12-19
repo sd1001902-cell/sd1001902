@@ -12,7 +12,7 @@
 | 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
 | 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |
 | 主修爆发 | [18 个爆发及冷却](src/combat/burst.js)、[轮盘](src/ui/hud.js)、[按键](src/core/main.js)、[技能说明](src/ui/skills.js) |
-| 永夜王庭 | [战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
+| 永夜王庭 | [压场招式（全场骑阵、环、半场、分散、承伤圈和队友躲避）](src/raid/night-terror.js)、[战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
 | 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
 | 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[计时条和结算界面](src/ui/keystone.js)、[集合石的秘境一类](src/raid/recruit.js)、[找队伍、来申请、频道话术和带人](src/social/keystone.js)；第一期已做完，`KS_ON` 线上默认打开，网址加 `?ks=0` 关掉 |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
@@ -55,7 +55,7 @@
 
 永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。原有摇杆控制走位，点敌人切换目标，技能键负责打断、控制和爆发。例如骑士冲锋时绕到金柱后，等冲锋锁定再侧闪，落马后立即转火头颅。普通远征手记沿用第 4 版。英雄远征手记第 5 版单独提示后半场的变化。各职责可在开荒册里查看分工。
 
-队友改用本人装备后，用 `node tests/night-crew-sim.cjs index.html --gear=T2,T3h,T3,H3 --master=12 --seeds=45119,47030,48941` 比较王庭八战，九名队友穿同一档装备并设为同一熟练度，每场开战前按种子重置随机数，结果可复现。追加 `--normal` 测普通，`--raid=tianqing` 或 `--raid=youdu` 测其他团本，`--boss=nt_count --details` 输出单个首领的逐场记录和失误来源。T3h 为 T2 换上 T3 头、胸、腿。三祝的坦克分拉和顶部三条血条分别由 `tests/council-tank-test.cjs`、`tests/boss-group-hud-test.cjs` 回归，后者用假画布，不需要 canvas。
+队友改用本人装备后，用 `node tests/night-crew-sim.cjs index.html --gear=T2,T3h,T3,H3 --master=12 --seeds=45119,47030,48941` 比较王庭八战，九名队友穿同一档装备并设为同一熟练度，每场开战前按种子重置随机数，结果可复现。追加 `--normal` 测普通，`--raid=tianqing` 或 `--raid=youdu` 测其他团本，`--boss=nt_count --details` 输出单个首领的逐场记录和失误来源。T3h 为 T2 换上 T3 头、胸、腿。压场招式的覆盖范围、安全区、队友躲避、承伤圈、烙印、熟练度和画面由 `tests/night-terror-test.cjs` 回归（假画布）；`--details` 的每场记录里 `terror` 一栏列出每招中了几人，带 `!` 的算关键失误。三祝的坦克分拉和顶部三条血条分别由 `tests/council-tank-test.cjs`、`tests/boss-group-hud-test.cjs` 回归，后者用假画布，不需要 canvas。
 
 旧的 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。追加 `--boss=nt_dragon --gear=T3 --class=warrior,priest,rogue --seeds=45119` 可用同一随机种子分别模拟三种职业的黑龙战。每场从满状态单独开战，结果仅供比较装备和打法。
 
@@ -145,6 +145,7 @@ node tests/night-bridge-test.cjs index.html
 node tests/night-manor-test.cjs index.html
 node tests/night-chapel-test.cjs index.html
 node tests/night-throne-test.cjs index.html
+node tests/night-terror-test.cjs index.html
 node tests/keystone-flow-test.cjs index.html
 node tests/keystone-affix-test.cjs index.html
 node tests/keystone-save-test.cjs index.html
