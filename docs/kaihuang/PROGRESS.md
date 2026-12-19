@@ -5,9 +5,9 @@
 ## 最近一次游戏提交
 
 <!-- kh:auto -->
-2026-12-19 · [`bceba188`](https://github.com/sd1001902-cell/sd1001902/commit/bceba188d9d4c676f6f54ba8065145c05e56faf2)　开荒 05 · 天赋橙装：18 个天赋每个一件，满级同级首领 1% 掉主修那系，150 次保底
+2026-12-19 · [`a958cacd`](https://github.com/sd1001902-cell/sd1001902/commit/a958cacda771461d9b98cdc432770e7073f5805f)　开荒 05 · 永夜王庭首领重做：八个首领加全场压场招式，骑士骑阵全场两波，队友按熟练度躲
 
-验证记录 · 构建一致；新增 orange-test 通过；全项目 63 组（装 canvas）62 组通过，night-input-test 改前主分支就失败；rewards-test 夹具关掉橙装判定；rotation-sim 手动 13 个输出系橙装占总伤害 7.5%–8.7%。
+验证记录 · 构建一致；新增 night-terror-test 109 组通过；全项目 64 组 58 组通过，6 组缺 &#64;napi-rs/canvas 未跑（含改前就失败的 night-input-test）；night-crew-sim 96 场：普通 T2 熟练 4 赢 64（估计团灭 4.4，改前 77/2.2），英雄 H3 熟练 12 赢 68（改前 27，多为超时），英雄 T3 熟练 12 赢 56（改前 5）。
 <!-- /kh:auto -->
 
 ## 2026-12-19 · 永夜王庭首领机制重做：压场招式

@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`bceba188`](https://github.com/sd1001902-cell/sd1001902/commit/bceba188d9d4c676f6f54ba8065145c05e56faf2)。05 入口最近改动 [`bceba188`](https://github.com/sd1001902-cell/sd1001902/commit/bceba188d9d4c676f6f54ba8065145c05e56faf2)，文件哈希 `154a88ef21fb950d19cfd6ecaad92caf631643b0`。
+最近游戏提交 2026-12-19 · [`a958cacd`](https://github.com/sd1001902-cell/sd1001902/commit/a958cacda771461d9b98cdc432770e7073f5805f)。05 入口最近改动 [`a958cacd`](https://github.com/sd1001902-cell/sd1001902/commit/a958cacda771461d9b98cdc432770e7073f5805f)，文件哈希 `f2a4b0fedac20d5e6d34842e5beccfd97d3b1641`。
 
-05 源码共 196 个文件（含图片），按目录列出数量。
+05 源码共 197 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 25](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 20](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 25](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 16](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 20](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 新增 gear/orange.js（18 件，项链/披风/护腕/戒指/饰品，装等 60，个人掉落，150 次保底，重复给另两系、齐了给 3 碎片，秘境首领单独判定）、combat/orange.js（18 种效果只挂玩家，ev/dealDmg/healU/tick 各一行，追加伤害排队到最外层结算后，khOr 不连锁）、ui/orange.js（画面）；只穿一件、主修对上才生效、竞技场战场无效；山海志传说页和首领页；
+本次设计记录 · 新增 raid/night-terror.js：八首领各 2–3 种盖住大半场地的招式按阶段随机轮换（两波直线/骑阵、内外环、半场、辐射、分散圈、承伤圈），一招中三人或承伤不够走永夜烙印；骑士幽骑改全场两波、半血交叉（英雄三波）、冲锋宽 140；队友每招按 raidCrewRate×1.8 判反应；英雄 KH&#95;NIGHT&#95;POW.heroic 2.3→2.0、狂暴时限 +12–15 秒；原有机制将至不出、出后顺延；远
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
