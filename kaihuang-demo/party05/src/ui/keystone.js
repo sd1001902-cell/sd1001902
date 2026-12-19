@@ -9,7 +9,10 @@ function ksCss() {
   st.textContent = `
 #s-city.vista.lay:not(.tour) #sp-ks{display:none}
 #s-city.vista.lay.expanded:not(.tour) #sp-ks{display:flex;z-index:3;position:absolute;left:auto!important;right:var(--way);top:228px!important;width:160px;height:43px;border-radius:5px;background:#11111bea;box-shadow:0 2px 8px #0c09166b;padding-left:8px}
-.ksp{display:flex;flex-direction:column;gap:8px;width:540px;max-width:100%}   /* 界面整体缩放过，vw 不准：用 max-width 跟着弹窗走 */
+.ksp{display:flex;flex-direction:column;gap:8px;min-width:0}
+/* 弹窗是 flex 里的一项，里面写死宽度会把弹窗撑出屏幕（界面整体缩放过，vw 也不准）：宽度给弹窗本身，按界面宽度封顶 */
+#s-pop .pop:has(.ksp){width:min(580px,calc(100% - 16px));min-width:0}
+#s-pop .pop:has(.ksf){width:min(660px,calc(100% - 16px));min-width:0}
 .ksk{display:flex;gap:12px;align-items:center;padding:6px 8px;border:1px solid #6d5a3a;border-radius:6px;background:linear-gradient(90deg,#2a2016e6,#15120ee6)}
 .ksk .kst{display:flex;flex-direction:column;gap:1px}
 .ksk .kst b{font:700 13px var(--serif);letter-spacing:2px;color:#e9c37d}
@@ -29,7 +32,7 @@ function ksCss() {
 .ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
 .ksres .ksit{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
 .ksres .ksit b,.ksres .ksit span{white-space:nowrap;writing-mode:horizontal-tb}   /* 别跟背包格子的 .it 撞名，不然装备名会竖着排 */
-.ksf{display:flex;flex-direction:column;gap:6px;width:620px;max-width:100%}
+.ksf{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ksf-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#b8ad98}
 .ksf-top b{font:700 14px var(--serif);color:#ffe2a0}
 .ksl{max-height:min(54vh,300px);overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
