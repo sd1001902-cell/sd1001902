@@ -61,13 +61,12 @@ function compile() {
 }
 
 // 离线缓存：sw.js 由 src/sw.js.in 填上这次的网页版本和每首音乐的内容指纹。网页一变 sw.js 就变，手机下次联网会换上新的缓存逻辑。
-function serviceWorker(html) {
+function serviceWorker(v) {
   const tpl = read('sw.js.in').toString('utf8');
   const audio = {};
   const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
   for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
     audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);
-  const v = createHash('sha256').update(html).digest('hex').slice(0, 12);
   const out = tpl.replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio));
   if (/@@[A-Z]+@@/.test(out)) throw Error('sw.js 模板没填完');
   try { new Script(out, {filename:'sw.js'}) } catch (e) { throw Error('sw.js 语法错误 ' + e.message.slice(0,150)) }
@@ -104,7 +103,10 @@ function main() {
   const [mode,word] = process.argv.slice(2);
   if (mode && !['--check','--find'].includes(mode)) throw Error('用法 node build.cjs [--check | --find 关键词]');
   if (mode==='--find') return lookup(word);
-  const html = compile(), sw = serviceWorker(html);
+  const raw = compile().toString('utf8');      // 页面开头 <meta name="kh-ver" content="@@KHVER@@">：版本号是填之前整页的指纹，sw.js 用同一个
+  if (raw.split('@@KHVER@@').length !== 2) throw Error('page.html.in 里 @@KHVER@@ 应该正好一处');
+  const ver = createHash('sha256').update(raw).digest('hex').slice(0, 12);
+  const html = Buffer.from(raw.replace('@@KHVER@@', ver)), sw = serviceWorker(ver);
   const hash = createHash('sha256').update(html).digest('hex');
   if (mode==='--check') {
     if (!fs.existsSync(entry) || !fs.readFileSync(entry).equals(html))

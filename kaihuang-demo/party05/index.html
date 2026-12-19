@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
+<meta name="kh-ver" content="371a5c7c8d4d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -397,6 +398,9 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .kh-nav{position:absolute;top:11px;right:calc(15px + var(--sr,0px))}
 .kh-nav button{padding:4px 10px;min-height:31px;font-size:13px}
 
+.kh-update{color:#b9f0cf;font-size:14px;letter-spacing:.06em;animation:khUpd 2.4s ease-in-out infinite}
+.kh-update::before{content:'';width:7px;height:7px;border-radius:50%;background:#6fe3a5;box-shadow:0 0 6px #6fe3a5}
+@keyframes khUpd{50%{filter:brightness(1.25)}}
 /* 云存档沿用原版横屏尺寸。信息与备份分区，验证码默认隐藏。 */
 #kcBadge{position:absolute;top:calc(10px + var(--st,0px));right:calc(16px + var(--sr,0px));padding:7px 13px;background:#05131edb;border:1px solid #8c7956;border-radius:4px;letter-spacing:.04em;color:#f8e3b7;font-size:13px}
 #kcBadge:before,#kcState:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 7px 1px 0;background:#d5b475}
@@ -526,6 +530,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
         <button id="khGo" class="kh-play">开始游戏</button>
         <button id="khSelect" class="kh-second">选择角色</button>
         <button id="khMigrate" class="kh-second"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 7 9-4 9 4v12l-9 3-9-3zm0 0 9 4 9-4m-9 15V11m-5-6 9 4v5"/></svg>存档与换机</button>
+        <button id="khUpdate" class="kh-second kh-update" hidden>新版本已下好 · 点这里换上</button>
       </div>
       <button id="kcBadge" aria-label="查看云存档"></button>
       <div class="kh-edition">山海行　·　05</div>
@@ -46970,16 +46975,27 @@ function csInit(){
 }
 
 /* —— 离线缓存（sw.js，由 build.cjs 生成）：联网打开过一次以后断网也能打开，音乐在后台存下来。
-   这里只管注册和在「存档与换机」里显示「离线」一栏：网页存好了没有、音乐存了几首、这次是不是断网打开的。 —— */
-const KH_SW = { reg: null, s: null, err: '' };
+   这里只管注册和在「存档与换机」里显示「离线」一栏：网页存好了没有、音乐存了几首、这次是不是断网打开的。
+   新版：缓存里已经换成新版、这一页还是旧的（手机加到主屏幕后一直没关），首页亮「换上新版」，点一下重新打开。 —— */
+const KH_SW = { reg: null, s: null, err: '', checked: 0 };
+function khVer() { try { return document.querySelector('meta[name="kh-ver"]').content || '' } catch { return '' } }      // 这一页的版本，网页开头写着
+function khOfflineStale(s, ver) { return !!(s && ver && s.pv && s.pv === s.v && s.v !== ver) }      // 新版已经装好存好，这一页还是旧的
 function khOfflineText() {
   const s = KH_SW.s;
   if (KH_SW.err) return KH_SW.err;
   if (!s) return '正在准备离线缓存…';
   const music = s.music >= s.total ? '音乐 ' + s.total + ' 首都已存' : '音乐已存 ' + s.music + '/' + s.total + (s.warming ? '，正在后台下载' : '，联网时会接着存');
-  return (s.page ? '断网也能打开' : '联网打开过一次以后，断网也能打开') + ' · ' + music + (s.served === 'cache' ? ' · 这次是用离线缓存打开的' : '') + ' · 版本 ' + String(s.v).slice(0, 6);
+  const mine = khVer(), ver = ' · 版本 ' + String(mine || s.v).slice(0, 6) + (khOfflineStale(s, mine) ? '，新版 ' + String(s.v).slice(0, 6) + ' 已下好，回首页点「换上」' : '');
+  return (s.page ? '断网也能打开' : '联网打开过一次以后，断网也能打开') + ' · ' + music + (s.served === 'cache' ? ' · 这次是用离线缓存打开的' : '') + ver;
 }
-function khOfflineRender() { const e = document.getElementById('khOffline'); if (e) e.textContent = khOfflineText() }
+function khOfflineRender() {
+  const e = document.getElementById('khOffline'); if (e) e.textContent = khOfflineText();
+  const b = document.getElementById('khUpdate'); if (b) b.hidden = !khOfflineStale(KH_SW.s, khVer());
+}
+function khOfflineCheck(force) {      // 让浏览器看看 sw.js 有没有新版；回到前台、联网、每十分钟各看一次
+  if (!KH_SW.reg || navigator.onLine === false || !force && Date.now() - KH_SW.checked < 60000) return;
+  KH_SW.checked = Date.now(); KH_SW.reg.update().catch(() => null);
+}
 function khOfflineWorker() { const n = navigator.serviceWorker; return n.controller || KH_SW.reg && (KH_SW.reg.active || KH_SW.reg.waiting || KH_SW.reg.installing) }
 function khOfflineAsk(k = 'status') { const w = khOfflineWorker(); if (w && w.state !== 'redundant') w.postMessage({ k }) }
 function khOfflineInit() {
@@ -46989,13 +47005,16 @@ function khOfflineInit() {
   n.addEventListener('message', e => { if (e.data && e.data.k === 'kh-offline') { KH_SW.s = e.data; KH_SW.err = ''; khOfflineRender() } });
   n.addEventListener('controllerchange', () => khOfflineAsk());
   n.register('./sw.js').then(reg => {
-    KH_SW.reg = reg; reg.update().catch(() => null);
+    KH_SW.reg = reg; khOfflineCheck(true);
     const w = reg.installing || reg.waiting; if (w) w.addEventListener('statechange', () => khOfflineAsk());
+    reg.addEventListener('updatefound', () => { const n = reg.installing; if (n) n.addEventListener('statechange', () => khOfflineAsk()) });
     khOfflineAsk();
     setTimeout(() => { if (navigator.onLine !== false) khOfflineAsk('warm') }, 15000);      // 打开一会儿以后后台把音乐存下来，不和开场抢网速
   }).catch(() => { KH_SW.err = '离线缓存没开成，联网时重新打开再试'; khOfflineRender() });
-  setInterval(() => { if (!document.hidden) khOfflineAsk() }, 15000);
-  window.addEventListener('online', () => khOfflineAsk('warm'));
+  setInterval(() => { if (!document.hidden) { khOfflineAsk(); if (Date.now() - KH_SW.checked > 600000) khOfflineCheck(true) } }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { khOfflineCheck(); khOfflineAsk() } });
+  window.addEventListener('online', () => { khOfflineCheck(true); khOfflineAsk('warm') });
+  const b = document.getElementById('khUpdate'); if (b) b.addEventListener('click', () => { b.disabled = true; b.textContent = '正在换上新版…'; location.reload() });
   khOfflineRender();
 }
 window.addEventListener('load', khOfflineInit);

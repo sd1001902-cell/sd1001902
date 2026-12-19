@@ -56,3 +56,6 @@
 .kh-nav{position:absolute;top:11px;right:calc(15px + var(--sr,0px))}
 .kh-nav button{padding:4px 10px;min-height:31px;font-size:13px}
 
+.kh-update{color:#b9f0cf;font-size:14px;letter-spacing:.06em;animation:khUpd 2.4s ease-in-out infinite}
+.kh-update::before{content:'';width:7px;height:7px;border-radius:50%;background:#6fe3a5;box-shadow:0 0 6px #6fe3a5}
+@keyframes khUpd{50%{filter:brightness(1.25)}}

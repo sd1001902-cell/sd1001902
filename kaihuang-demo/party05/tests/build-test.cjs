@@ -25,9 +25,10 @@ try {
   fs.appendFileSync(file('index.html'),' ');
   run(/不一致/,'--check');
   run(null);
-  // 离线缓存 sw.js 跟着构建生成，版本号是网页的指纹；改坏了 --check 拦得住
-  const sw=read('sw.js').toString();
+  // 离线缓存 sw.js 跟着构建生成，版本号是网页的指纹，和网页开头 <meta name="kh-ver"> 是同一个；改坏了 --check 拦得住
+  const sw=read('sw.js').toString(),pv=/<meta name="kh-ver" content="([0-9a-f]{12})">/.exec(read('index.html').toString().slice(0,2000));
   assert.match(sw,/const V = '[0-9a-f]{12}'/);assert.ok(!/@@[A-Z]+@@/.test(sw));
+  assert.ok(pv&&sw.includes("const V = '"+pv[1]+"'"),'网页和 sw.js 版本号一致');assert.ok(!read('index.html').toString().includes('@@KHVER@@'));
   fs.appendFileSync(file('sw.js'),'//x');
   run(/sw\.js/,'--check');
   run(null);

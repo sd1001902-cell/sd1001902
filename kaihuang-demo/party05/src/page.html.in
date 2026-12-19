@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
+<meta name="kh-ver" content="@@KHVER@@">
 <style>
 /* @include styles/base.css */
 /* @include styles/character.css */
@@ -44,6 +45,7 @@
         <button id="khGo" class="kh-play">开始游戏</button>
         <button id="khSelect" class="kh-second">选择角色</button>
         <button id="khMigrate" class="kh-second"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 7 9-4 9 4v12l-9 3-9-3zm0 0 9 4 9-4m-9 15V11m-5-6 9 4v5"/></svg>存档与换机</button>
+        <button id="khUpdate" class="kh-second kh-update" hidden>新版本已下好 · 点这里换上</button>
       </div>
       <button id="kcBadge" aria-label="查看云存档"></button>
       <div class="kh-edition">山海行　·　05</div>

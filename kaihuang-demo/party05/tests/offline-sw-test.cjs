@@ -1,6 +1,7 @@
 'use strict';
 // node tests/offline-sw-test.cjs。离线缓存 sw.js（build.cjs 生成）：装好就存网页；有网先取新版并换掉缓存；断网、出错、太慢用缓存；
-// 带 kh-offline-test 当没网；别的页面不经手；音乐按指纹存、断网直接用、换了指纹的旧音乐清掉；后台存音乐断网就停；状态消息。
+// 带 kh-offline-test 当没网；别的页面不经手；音乐按指纹存、断网直接用、换了指纹的旧音乐清掉；后台存音乐断网就停；状态消息；
+// 发新版：网页和 sw.js 版本对不上不装，装好以后缓存是新版，旧页面（手机主屏幕一直没关）看得出该换上新版。
 // 不联网：假的缓存、假的服务器，浏览器的 Request / Response / URL 用 Node 自带的。
 const {readFileSync}=require('node:fs');
 const path=require('node:path');
@@ -11,10 +12,12 @@ const src=readFileSync(path.join(__dirname,'..','sw.js'),'utf8');
 const AUDIO=JSON.parse(src.match(/AUDIO = (\{.*?\});/)[1]), names=Object.keys(AUDIO);
 assert.ok(names.length>10,'sw.js 里有音乐清单');
 const BASE='https://kh.test/sd/kaihuang-demo/party05/', INDEX=BASE+'index.html';
+const V=src.match(/const V = '([0-9a-f]{12})'/)[1];
+const pageOf=v=>'<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta name="kh-ver" content="'+v+'">\n'+'x'.repeat(9000)+'\n页面 '+v;      // 版本写在开头，后面很长
+const P1=pageOf(V), P2=pageOf('bbbbbbbbbbbb');
 
-function setup(){
-  const server={net:true,slow:false,page:'v1',hits:{}};
-  const store=new Map();      // 缓存名 → Map(url → 内容)
+function setup(code=src,store=new Map()){      // store：缓存名 → Map(url → 内容)，传进来就是同一个浏览器换了新的 sw.js
+  const server={net:true,slow:false,page:P1,hits:{}};
   const cacheOf=name=>{
     if(!store.has(name))store.set(name,new Map());
     const m=store.get(name),key=r=>typeof r==='string'?r:r.url;
@@ -31,7 +34,7 @@ function setup(){
     return Promise.resolve(new Response('别的页面 '+url,{status:200}));
   };
   const on={},self={location:new URL(BASE+'sw.js'),addEventListener:(t,f)=>{on[t]=f},skipWaiting(){},clients:{claim:async()=>{}}};
-  new Script(src,{filename:'sw.js'}).runInNewContext({self,caches,fetch,Response,URL,Headers,setTimeout,console});
+  new Script(code,{filename:'sw.js'}).runInNewContext({self,caches,fetch,Response,URL,Headers,TextDecoder,setTimeout,console});
   const fire=async(type,o={})=>{const waits=[];let res=null,took=false;const e={...o,waitUntil:p=>waits.push(p),respondWith:p=>{took=true;res=p}};on[type](e);const r=took?await res:null;await Promise.race([Promise.all(waits),new Promise(ok=>setTimeout(ok,300))]);return {took,r}};      // 太慢那一项后台还在等新版，不死等
   const nav=async(url,id='c1')=>fire('fetch',{request:{method:'GET',url,mode:'navigate',headers:new Headers()},resultingClientId:id});
   const get=async url=>fire('fetch',{request:{method:'GET',url,mode:'cors',headers:new Headers()}});
@@ -43,33 +46,34 @@ function setup(){
   const t=setup(),{server,store}=t;
   // 装好就把网页存下来；启用时清掉不认识的缓存和换掉的音乐
   await t.fire('install');
-  assert.equal(store.get('kh05-page').get(INDEX),'v1','装好以后网页已经存下来');
+  assert.equal(store.get('kh05-page').get(INDEX),P1,'装好以后网页已经存下来');
+  assert.equal((await t.ask('status')).pv,V,'缓存里网页的版本认得出');
   store.set('old-cache',new Map([['x','y']]));
   const stale=BASE+'audio/'+names[0]+'?v=oldhash';store.set('kh05-audio',new Map([[stale,'old']]));
   await t.fire('activate');
   assert.ok(!store.has('old-cache'),'别的缓存清掉');assert.ok(!store.get('kh05-audio').has(stale),'换了指纹的旧音乐清掉');
 
   // 有网：先取新版，换掉缓存里的旧版
-  server.page='v2';
-  let r=await t.nav(BASE+'?v=abc');assert.ok(r.took);assert.equal(await r.r.text(),'v2','有网打开是新版');
-  assert.equal(store.get('kh05-page').get(INDEX),'v2','新版存进缓存');
-  assert.equal((await t.ask('status')).served,'net');
-  r=await t.nav(INDEX);assert.equal(await r.r.text(),'v2');
+  server.page=P2;
+  let r=await t.nav(BASE+'?v=abc');assert.ok(r.took);assert.equal(await r.r.text(),P2,'有网打开是新版');
+  assert.equal(store.get('kh05-page').get(INDEX),P2,'新版存进缓存');
+  let s=await t.ask('status');assert.equal(s.served,'net');assert.equal(s.pv,'bbbbbbbbbbbb','缓存换成新版以后版本跟着变');
+  r=await t.nav(INDEX);assert.equal(await r.r.text(),P2);
 
   // 断网：用缓存里的；状态里写明这次是缓存打开的
   server.net=false;
-  r=await t.nav(BASE,'c2');assert.equal(await r.r.text(),'v2','断网也能打开');
-  let s=await t.ask('status','c2');assert.equal(s.served,'cache');assert.equal(s.page,true);
+  r=await t.nav(BASE,'c2');assert.equal(await r.r.text(),P2,'断网也能打开');
+  s=await t.ask('status','c2');assert.equal(s.served,'cache');assert.equal(s.page,true);
   // 服务器出错（不是 200）也用缓存
-  server.net=true;server.err=true;r=await t.nav(BASE,'c5');assert.equal(await r.r.text(),'v2','服务器出错用缓存');server.err=false;
+  server.net=true;server.err=true;r=await t.nav(BASE,'c5');assert.equal(await r.r.text(),P2,'服务器出错用缓存');server.err=false;
   // 测试参数：有网也当没网
   const before=server.hits[INDEX]||0;
-  r=await t.nav(BASE+'?kh-offline-test=1','c3');assert.equal(await r.r.text(),'v2');assert.equal(server.hits[INDEX]||0,before,'测试参数不联网');
+  r=await t.nav(BASE+'?kh-offline-test=1','c3');assert.equal(await r.r.text(),P2);assert.equal(server.hits[INDEX]||0,before,'测试参数不联网');
   assert.equal((await t.ask('status','c3')).served,'cache');
 
   // 太慢（4 秒还没回来）：先用缓存里的
   server.slow=true;const t0=Date.now();
-  r=await t.nav(BASE,'c4');assert.equal(await r.r.text(),'v2');assert.ok(Date.now()-t0>=3900&&Date.now()-t0<6000,'等 4 秒左右就用缓存');
+  r=await t.nav(BASE,'c4');assert.equal(await r.r.text(),P2);assert.ok(Date.now()-t0>=3900&&Date.now()-t0<6000,'等 4 秒左右就用缓存');
   server.slow=false;
 
   // 别的页面、跨站请求、POST 不经手
@@ -87,8 +91,29 @@ function setup(){
   // 后台存音乐：断网就停，联网后存满；状态里数得对
   s=await t.ask('warm');assert.ok(s.music<s.total,'断网存不了');
   server.net=true;s=await t.ask('warm');assert.equal(s.music,s.total,'联网以后全部存下');assert.equal(s.total,names.length);
-  assert.equal(s.v.length,12);
+  assert.equal(s.v,V);
 
-  global.__done=1;console.log('通过 · 离线缓存：装好存网页、有网换新版、断网和太慢用缓存、测试参数、别的页面不经手、音乐按指纹存和清旧、后台存音乐、状态消息（音乐 '+names.length+' 首）');
+  // 发新版：服务器上网页还是旧的（还没换完）就不装新的 sw.js，缓存不动
+  const VB='cccccccccccc',srcB=src.replace("const V = '"+V+"'","const V = '"+VB+"'"),PB=pageOf(VB);
+  server.page=P1;await t.nav(BASE,'c6');
+  const t2=setup(srcB,store);t2.server.page=P1;
+  await assert.rejects(t2.fire('install'),/不是同一版/,'网页和 sw.js 版本对不上不装');
+  assert.equal(store.get('kh05-page').get(INDEX),P1,'没装成，缓存还是原来的');
+  // 换完了再装：缓存换成新版；旧页面一看：新版装好存好、自己是旧的 → 首页亮「换上新版」
+  t2.server.page=PB;await t2.fire('install');await t2.fire('activate');
+  assert.equal(store.get('kh05-page').get(INDEX),PB,'新版存进缓存');
+  s=await t2.ask('status','c6');assert.equal(s.v,VB);assert.equal(s.pv,VB);
+  const page={addEventListener(){}};const pg={window:page};new Script(readFileSync(path.join(__dirname,'..','src','save','offline.js'),'utf8')+';this.stale=khOfflineStale;this.ver=khVer()').runInNewContext(pg);
+  assert.equal(pg.ver,'','测试里没有 document');
+  assert.equal(pg.stale(s,V),true,'旧页面要换上新版');assert.equal(pg.stale(s,VB),false,'已是新版不亮');
+  assert.equal(pg.stale({v:VB,pv:V},V),false,'缓存里还是旧网页（新版没存好）不亮，免得点了还是旧的');
+  assert.equal(pg.stale({v:V,pv:VB},V),false,'网页比 sw.js 新（服务器换到一半）不亮');
+  assert.equal(pg.stale({v:VB,pv:''},V),false);assert.equal(pg.stale(s,''),false);assert.equal(pg.stale(null,V),false);
+  // sw.js 被浏览器停掉又醒来：缓存里网页的版本重新读出来
+  const t3=setup(srcB,store);s=await t3.ask('status');assert.equal(s.pv,VB,'醒来以后重新认出缓存里的版本');
+  // 断网打开：用的是新版缓存
+  t3.server.net=false;r=await t3.nav(BASE,'c7');assert.equal(await r.r.text(),PB,'断网打开的是换上的新版');
+
+  global.__done=1;console.log('通过 · 离线缓存：装好存网页、有网换新版、断网和太慢用缓存、测试参数、别的页面不经手、音乐按指纹存和清旧、后台存音乐、状态消息、发新版不装半新不旧的、旧页面亮「换上新版」（音乐 '+names.length+' 首）');
 })().catch(e=>{console.error(e);process.exit(1)});
 process.on('beforeExit',c=>{if(!process.exitCode&&!global.__done)process.exitCode=1});
