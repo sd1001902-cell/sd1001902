@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`2c862369`](https://github.com/sd1001902-cell/sd1001902/commit/2c8623691eae8595568106ab94022bb2309561a7)。05 入口最近改动 [`2c862369`](https://github.com/sd1001902-cell/sd1001902/commit/2c8623691eae8595568106ab94022bb2309561a7)，文件哈希 `d7c6557f833cddf7448b398ad90c23c08bf1da0e`。
+最近游戏提交 2026-12-19 · [`ed8ba950`](https://github.com/sd1001902-cell/sd1001902/commit/ed8ba95053cc8767615c218b91ef9fada80e23f9)。05 入口最近改动 [`ed8ba950`](https://github.com/sd1001902-cell/sd1001902/commit/ed8ba95053cc8767615c218b91ef9fada80e23f9)，文件哈希 `e39111554b6014a875e380f8db3bbf8780e3d57f`。
 
 05 源码共 191 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 19](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 满级第一次看到秘境碑或集合石秘境一类就送 2 层镇石并存档；找队伍有车时先排一辆 2–3 层、不看分和装等、空着玩家位置的车；5 层以下的车不挑打断。
+本次设计记录 · 秘境每个小怪厅打完第一波，出口冲进第二波（三只厅里小怪加两只守门大怪），可选小怪每队三只，每本 31–34 只；镇压度必经 86%、可选每只 2.42%，全清约 115%；限时按 T2 满熟练 2 层×1.3 重定。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
