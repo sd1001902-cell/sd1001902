@@ -9,7 +9,7 @@ function ksCss() {
   st.textContent = `
 #s-city.vista.lay:not(.tour) #sp-ks{display:none}
 #s-city.vista.lay.expanded:not(.tour) #sp-ks{display:flex;z-index:3;position:absolute;left:auto!important;right:var(--way);top:228px!important;width:160px;height:43px;border-radius:5px;background:#11111bea;box-shadow:0 2px 8px #0c09166b;padding-left:8px}
-.ksp{display:flex;flex-direction:column;gap:8px;min-width:min(540px,82vw)}
+.ksp{display:flex;flex-direction:column;gap:8px;width:540px;max-width:100%}   /* 界面整体缩放过，vw 不准：用 max-width 跟着弹窗走 */
 .ksk{display:flex;gap:12px;align-items:center;padding:6px 8px;border:1px solid #6d5a3a;border-radius:6px;background:linear-gradient(90deg,#2a2016e6,#15120ee6)}
 .ksk .kst{display:flex;flex-direction:column;gap:1px}
 .ksk .kst b{font:700 13px var(--serif);letter-spacing:2px;color:#e9c37d}
@@ -29,7 +29,7 @@ function ksCss() {
 .ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
 .ksres .ksit{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
 .ksres .ksit b,.ksres .ksit span{white-space:nowrap;writing-mode:horizontal-tb}   /* 别跟背包格子的 .it 撞名，不然装备名会竖着排 */
-.ksf{display:flex;flex-direction:column;gap:6px;min-width:min(620px,86vw)}
+.ksf{display:flex;flex-direction:column;gap:6px;width:620px;max-width:100%}
 .ksf-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#b8ad98}
 .ksf-top b{font:700 14px var(--serif);color:#ffe2a0}
 .ksl{max-height:min(54vh,300px);overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px}
@@ -195,11 +195,10 @@ function ksHud(c, G, m) {
   rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = over ? '#b84a3a' : '#4f6f6a'; c.lineWidth = 1; c.stroke();
   txt(c, (over ? '+' : '') + ksMMSS(Math.abs(left)), x + 7, y + 17, '700 15px ' + FONTN, over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec', 'left', 2);
   txt(c, K.lv + ' 层', x + w - 7, y + 15, '600 11px ' + FONTS, '#9fe0e8', 'right', 2);
-  if (!K.go) txt(c, '开怪后计时', x + 52, y + 15, '600 9.5px ' + FONT, '#a8c8c0', 'left', 2);
   if (K.deaths) { txt(c, '倒 ' + K.deaths, x + w - 7, y + 27, '600 10px ' + FONT, '#e8907a', 'right', 2) }
   const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
   c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
-  txt(c, '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
+  txt(c, K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' : '开怪后开始计时', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
   let ax = x + w - 10;
   for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
 }
