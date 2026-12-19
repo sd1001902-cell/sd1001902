@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`a958cacd`](https://github.com/sd1001902-cell/sd1001902/commit/a958cacda771461d9b98cdc432770e7073f5805f)。05 入口最近改动 [`a958cacd`](https://github.com/sd1001902-cell/sd1001902/commit/a958cacda771461d9b98cdc432770e7073f5805f)，文件哈希 `f2a4b0fedac20d5e6d34842e5beccfd97d3b1641`。
+最近游戏提交 2026-12-19 · [`ef209bfd`](https://github.com/sd1001902-cell/sd1001902/commit/ef209bfd0f44e1cad9ae840dc8c724f179359032)。05 入口最近改动 [`a958cacd`](https://github.com/sd1001902-cell/sd1001902/commit/a958cacda771461d9b98cdc432770e7073f5805f)，文件哈希 `f2a4b0fedac20d5e6d34842e5beccfd97d3b1641`。
 
 05 源码共 197 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 25](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 16](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 20](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 新增 raid/night-terror.js：八首领各 2–3 种盖住大半场地的招式按阶段随机轮换（两波直线/骑阵、内外环、半场、辐射、分散圈、承伤圈），一招中三人或承伤不够走永夜烙印；骑士幽骑改全场两波、半血交叉（英雄三波）、冲锋宽 140；队友每招按 raidCrewRate×1.8 判反应；英雄 KH&#95;NIGHT&#95;POW.heroic 2.3→2.0、狂暴时限 +12–15 秒；原有机制将至不出、出后顺延；远
+本次设计记录 · 新增开发用 terror-preview.html：取同目录 index.html，临时角色直接进指定首领战反复放一招，存档读写换成内存；游戏本体不变。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
