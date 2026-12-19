@@ -22,6 +22,7 @@
 | 公会、离线出团、组队和聊天 | [guild](src/guild/)、[social](src/social/) |
 | 山海见闻和人物生平 | [人生目标](src/social/aspirations.js)、[关系和公会](src/social/kin.js)、[记录和校验](src/social/saga.js)、[来信](src/social/reunions.js)、[街景](src/render/street-life.js)、[见闻界面](src/ui/chronicle.js) |
 | 故交录 | [性格与记忆](src/social/bonds.js)、[战斗与校验](src/social/events.js)、[私信与约队](src/social/letters.js)、[师徒与重逢](src/social/journey.js)、[公会议事](src/guild/affairs.js)、[界面](src/ui/bonds.js)、[样式](src/styles/bonds.css) |
+| 离线缓存（断网也能打开） | [缓存逻辑模板](src/sw.js.in)，`node build.cjs` 填上网页版本和音乐指纹生成 `sw.js`（别直接改 `sw.js`）；[注册和存档页「离线」一栏](src/save/offline.js)；[回归](tests/offline-sw-test.cjs) |
 | Supabase 云存档 | [上传、取回和并发保护](src/save/cloud.js)、[配对与冲突界面](src/ui/cloud.js)、[样式](src/styles/cloud.css)、[离线回归](tests/cloud-test.cjs) |
 | 本机存档、导入、换机 | [本机读写](src/save/local.js)、[校验](src/save/validate.js)、[备份与安装](src/save/backup.js)、[加密与中转](src/save/transfer.js)、[换机页面](src/ui/home-transfer.js) |
 | 人物融合稿 | [绘制和取景](src/art/fusion.js)、[职业和 NPC](src/art/fusion/)、[种族](src/art/races.js)、[战斗缓存](src/render/actors.js) |

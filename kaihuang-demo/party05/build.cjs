@@ -7,6 +7,7 @@ const {Script} = require('node:vm');
 const {gzipSync, gunzipSync, brotliCompressSync, brotliDecompressSync, constants} = require('node:zlib');
 const root = path.join(__dirname, 'src');
 const entry = path.join(__dirname, 'index.html');
+const swFile = path.join(__dirname, 'sw.js'), audioDir = path.join(__dirname, 'audio');
 const seen = new Set();
 
 const includes = /^\/\* @include ([a-z0-9._/-]+) \*\/\n/gm;
@@ -59,6 +60,20 @@ function compile() {
   return Buffer.from(html);
 }
 
+// 离线缓存：sw.js 由 src/sw.js.in 填上这次的网页版本和每首音乐的内容指纹。网页一变 sw.js 就变，手机下次联网会换上新的缓存逻辑。
+function serviceWorker(html) {
+  const tpl = read('sw.js.in').toString('utf8');
+  const audio = {};
+  const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
+  for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
+    audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);
+  const v = createHash('sha256').update(html).digest('hex').slice(0, 12);
+  const out = tpl.replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio));
+  if (/@@[A-Z]+@@/.test(out)) throw Error('sw.js 模板没填完');
+  try { new Script(out, {filename:'sw.js'}) } catch (e) { throw Error('sw.js 语法错误 ' + e.message.slice(0,150)) }
+  return Buffer.from(out);
+}
+
 function lookup(word) {
   if (!word) throw Error('请提供关键词，例如 --find khWriteDisk');
   let hits=0;
@@ -89,12 +104,14 @@ function main() {
   const [mode,word] = process.argv.slice(2);
   if (mode && !['--check','--find'].includes(mode)) throw Error('用法 node build.cjs [--check | --find 关键词]');
   if (mode==='--find') return lookup(word);
-  const html = compile();
+  const html = compile(), sw = serviceWorker(html);
   const hash = createHash('sha256').update(html).digest('hex');
   if (mode==='--check') {
     if (!fs.existsSync(entry) || !fs.readFileSync(entry).equals(html))
       throw Error('index.html 与源码不一致。先核对差异，再运行 node build.cjs');
-    console.log('校验通过，源码与 index.html 完全一致');
+    if (!fs.existsSync(swFile) || !fs.readFileSync(swFile).equals(sw))
+      throw Error('sw.js 与源码或音乐不一致。先运行 node build.cjs');
+    console.log('校验通过，源码与 index.html、sw.js 完全一致');
   } else {
     const gz = gzipSync(html,{level:9});
     const br = brotliCompressSync(html,{params:{[constants.BROTLI_PARAM_QUALITY]:6}});
@@ -105,6 +122,7 @@ function main() {
     writeIfChanged(path.join(out,'index.html.gz'),gz);
     writeIfChanged(path.join(out,'index.html.br'),br);
     writeIfChanged(entry,html);
+    writeIfChanged(swFile,sw);
     console.log('本地压缩副本 .build/  gzip '+gz.length+' B  brotli '+br.length+' B');
   }
   console.log(seen.size+' 个输入文件  index.html '+html.length+' B  SHA-256 '+hash);

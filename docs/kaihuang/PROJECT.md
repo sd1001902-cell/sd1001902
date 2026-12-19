@@ -99,6 +99,12 @@
 
 [远征手记](../../kaihuang-demo/party05/src/ui/character.js)普通版沿用第 4 版，英雄版使用第 5 版。[职责提示](../../kaihuang-demo/party05/src/render/night.js)、[团灭复盘](../../kaihuang-demo/party05/src/raid/duties.js)和[公会问答](../../kaihuang-demo/party05/src/guild/advice.js)与各区同步维护。[公会离线出团](../../kaihuang-demo/party05/src/guild/expeditions.js)继续按普通难度估算，沿用原事件键。
 
+## 离线缓存
+
+- `sw.js` 由 `build.cjs` 从 [src/sw.js.in](../../kaihuang-demo/party05/src/sw.js.in) 生成，版本号是这次 index.html 的指纹，音乐清单带每首的内容指纹；别直接改 `sw.js`，`--check` 会核对。
+- 网页：有网先取新版（最多等 4 秒）并更新缓存，断网、出错、太慢用缓存。音乐：按指纹缓存，换了才重下；页面打开 15 秒后后台补齐（约 27 MB，只下一次）。只管 05 目录下的 index.html 和 audio/，其他页面和跨站请求不经手。
+- [注册和「离线」一栏](../../kaihuang-demo/party05/src/save/offline.js)在「存档与换机」里显示能否断网打开、音乐存了几首、这次是否缓存打开、版本号。`?kh-offline-test=1` 当没网，用来验证。
+
 ## 山海秘境（镇石）
 
 需求文档在 Claude 项目「游戏开发」的 `claude/开荒05-秘境模式需求-山海秘境-镇石-词缀-求带社交-给duet-2026-12-19.md`，第一期已做完，线上默认打开，网址加 `?ks=0` 可以关掉（进度见[待办](TODO.md#山海秘境第一期)）。题材只用山海经，不用别的游戏的名字、文案和数字。

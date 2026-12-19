@@ -25,6 +25,12 @@ try {
   fs.appendFileSync(file('index.html'),' ');
   run(/不一致/,'--check');
   run(null);
+  // 离线缓存 sw.js 跟着构建生成，版本号是网页的指纹；改坏了 --check 拦得住
+  const sw=read('sw.js').toString();
+  assert.match(sw,/const V = '[0-9a-f]{12}'/);assert.ok(!/@@[A-Z]+@@/.test(sw));
+  fs.appendFileSync(file('sw.js'),'//x');
+  run(/sw\.js/,'--check');
+  run(null);
   const game=read('src/game.js');
   function corrupt(p,bytes,expected){
     const original=fs.existsSync(file(p)) ? read(p) : null;
@@ -41,7 +47,7 @@ try {
   corrupt('src/extra.js','// orphan\n',/未参与构建/);
   corrupt('src/core/random.js','const = ;\n',/index.html/);
   run(null,'--check');
-  console.log('通过 · 构建、发布一致性、重复引用、缺文件、越界路径、图片头、遗漏模块、脚本语法和失败保护');
+  console.log('通过 · 构建、发布一致性、离线缓存 sw.js、重复引用、缺文件、越界路径、图片头、遗漏模块、脚本语法和失败保护');
 } finally {
   fs.rmSync(tmp,{recursive:true,force:true});
 }

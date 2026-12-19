@@ -44,6 +44,7 @@
 #khHere{margin:10px auto;display:grid;place-content:center;font-size:13px;height:36px;line-height:18px;white-space:pre-line}
 .kh-local{padding-top:9px;border-top:1px solid #ab946257;justify-content:center;flex-wrap:wrap}
 .kh-local b{color:#e4c997;letter-spacing:.06em;margin-right:5px}
+.kh-offline{padding-top:6px;font-size:13px;color:#cdbb94;border-top:0}
 #khStatus{text-align:center;min-height:20px;margin-top:8px;font-size:13px;color:#d4cdba;overflow-wrap:anywhere}
 #khStatus.kh-alert{color:#ffb193}
 .kh-center{text-align:center;padding:13px 0 0}
