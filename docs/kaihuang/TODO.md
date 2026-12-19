@@ -5,11 +5,11 @@
 ## 最近提交的交接
 
 <!-- kh:auto -->
-对应提交 2026-12-19 · [`04dc199e`](https://github.com/sd1001902-cell/sd1001902/commit/04dc199ee6623ea566a6877d1414b5ad9f1083b2)
+对应提交 2026-12-19 · [`bceba188`](https://github.com/sd1001902-cell/sd1001902/commit/bceba188d9d4c676f6f54ba8065145c05e56faf2)
 
-提交时的建议（完成情况见下方清单） · 线上验证联网打开换成新版、?kh-offline-test=1 也是新版；首页按钮要等下次发版线上看；手机实机（iPhone 加到主屏幕）断网再看。
+提交时的建议（完成情况见下方清单） · 用户实玩后按反馈调各件；坦克、治疗三件的团本实战量待测；披风三件身上画法待单独设计。
 
-已记录的验证范围 · 构建一致；61 组回归通过（6 组缺 canvas）；offline-sw-test 加版本对不上不装、装好后旧页亮按钮、不该亮的四种、醒来重认版本；build-test 加网页和 sw.js 版本一致。
+已记录的验证范围 · 构建一致；新增 orange-test 通过；全项目 63 组（装 canvas）62 组通过，night-input-test 改前主分支就失败；rewards-test 夹具关掉橙装判定；rotation-sim 手动 13 个输出系橙装占总伤害 7.5%–8.7%。
 <!-- /kh:auto -->
 
 ## 天赋橙装
