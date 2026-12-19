@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`ddd329d6`](https://github.com/sd1001902-cell/sd1001902/commit/ddd329d683568c9f4cb2423e4db7f40da58d233b)。05 入口最近改动 [`ddd329d6`](https://github.com/sd1001902-cell/sd1001902/commit/ddd329d683568c9f4cb2423e4db7f40da58d233b)，文件哈希 `6603ee22c3835269d725c703df6b577d94c453af`。
+最近游戏提交 2026-12-19 · [`04dc199e`](https://github.com/sd1001902-cell/sd1001902/commit/04dc199ee6623ea566a6877d1414b5ad9f1083b2)。05 入口最近改动 [`04dc199e`](https://github.com/sd1001902-cell/sd1001902/commit/04dc199ee6623ea566a6877d1414b5ad9f1083b2)，文件哈希 `5662cfa4a190a354ecea6e17e59c81f8950ae1bc`。
 
 05 源码共 193 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 19](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · build.cjs 从 src/sw.js.in 生成 sw.js（网页指纹做版本、音乐内容指纹）；网页有网先取新版等 4 秒、断网出错太慢用缓存；音乐按指纹缓存、打开 15 秒后后台补齐；存档页加「离线」一栏；?kh-offline-test=1 当没网。
+本次设计记录 · 网页开头 meta kh-ver 和 sw.js 同一版号（build 用填之前整页指纹）；装新 sw.js 先核对网页版本，对不上不装；回前台、联网、每十分钟查新版；新版装好而本页旧时首页亮「新版本已下好 · 点这里换上」。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)

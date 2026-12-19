@@ -5,9 +5,9 @@
 ## 最近一次游戏提交
 
 <!-- kh:auto -->
-2026-12-19 · [`ddd329d6`](https://github.com/sd1001902-cell/sd1001902/commit/ddd329d683568c9f4cb2423e4db7f40da58d233b)　开荒 05 · 离线缓存：联网打开过一次后断网也能打开，音乐后台存下，有网总是新版
+2026-12-19 · [`04dc199e`](https://github.com/sd1001902-cell/sd1001902/commit/04dc199ee6623ea566a6877d1414b5ad9f1083b2)　开荒 05 · 离线缓存发新版：网页和 sw.js 同一版号才装，手机主屏幕一直开着也能点「换上新版」
 
-验证记录 · 构建一致（含 sw.js），61 组回归通过（6 组缺 canvas）；新增 offline-sw-test（换新版、断网、出错、太慢、音乐指纹、后台存、atlas 不经手），build-test 加 sw.js 检查。
+验证记录 · 构建一致；61 组回归通过（6 组缺 canvas）；offline-sw-test 加版本对不上不装、装好后旧页亮按钮、不该亮的四种、醒来重认版本；build-test 加网页和 sw.js 版本一致。
 <!-- /kh:auto -->
 
 ## 2026-12-19 · 离线缓存：断网也能打开
