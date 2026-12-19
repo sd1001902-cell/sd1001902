@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`ed8ba950`](https://github.com/sd1001902-cell/sd1001902/commit/ed8ba95053cc8767615c218b91ef9fada80e23f9)。05 入口最近改动 [`ed8ba950`](https://github.com/sd1001902-cell/sd1001902/commit/ed8ba95053cc8767615c218b91ef9fada80e23f9)，文件哈希 `e39111554b6014a875e380f8db3bbf8780e3d57f`。
+最近游戏提交 2026-12-19 · [`3e30f480`](https://github.com/sd1001902-cell/sd1001902/commit/3e30f480ba013f8d5037c1f5cc953e12c557a61f)。05 入口最近改动 [`3e30f480`](https://github.com/sd1001902-cell/sd1001902/commit/3e30f480ba013f8d5037c1f5cc953e12c557a61f)，文件哈希 `952a8dd3ebfc98be97f755c232992f7c83557304`。
 
 05 源码共 191 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 19](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 秘境每个小怪厅打完第一波，出口冲进第二波（三只厅里小怪加两只守门大怪），可选小怪每队三只，每本 31–34 只；镇压度必经 86%、可选每只 2.42%，全清约 115%；限时按 T2 满熟练 2 层×1.3 重定。
+本次设计记录 · 只在秘境：坦克对小怪仇恨×1.5（首领不加）；震怒 200 码嘲 5 秒、回旋盾弹五只、号令 320 码；电脑坦克跑掉一只就先群嘲（战士镇岳、震怒、回旋盾，圣骑号令瞄最远）；玩家坦克没点群嘲进本提示。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
