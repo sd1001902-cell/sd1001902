@@ -4,7 +4,7 @@
 <body style="margin:0;background:#111;color:#ddd;font:14px sans-serif"><p id="msg" style="padding:12px">载入游戏中…</p>
 <script>
 /* 开发用预览：取同目录的 index.html，用临时角色直接进永夜王庭某个首领战，反复放指定的压场招式，用来在真浏览器里看画面。
-   不读也不写你的存档：开头把这个页面的存档读写换成内存，不碰浏览器里的开荒存档。
+   不读也不写你的存档：游戏启动前就把这个页面的存档读写换成内存，也不连云存档（跨站请求一律拦下）。
    网址参数：boss=nt_rider（首领）、key=rideVolley（招式，见 src/raid/night-terror.js）、h=1（英雄）、stage=2（二阶段）、
    pause=1.4（每招放出后几秒暂停一下，0 不停）、cls=mage（玩家职业）、auto=1（玩家也自动躲）。 */
 (async()=>{
@@ -14,7 +14,6 @@
     pause:+(q.get('pause')??1.4),cls:q.get('cls')||'mage',auto:q.get('auto')!=='0'});
   const harness=`
 ;(()=>{const P=${cfg};
- const mem={};try{Object.defineProperty(window,'localStorage',{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}},configurable:true})}catch(e){}
  setTimeout(()=>{
   resetPlay();CH=newChar('seal','human',P.cls,'预览');CH.lv=40;lvLearn(CH);
   const list=raidBosses('night');
@@ -43,6 +42,11 @@
  },1500);
 })();
 `;
+  // 游戏启动前就把存档读写换成内存、拦下跨站请求（云存档），整页不碰浏览器里的开荒存档。
+  const mem={},_f=window.fetch.bind(window);
+  try{Object.defineProperty(window,'localStorage',{value:{getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]},clear:()=>{for(const k in mem)delete mem[k]},key:i=>Object.keys(mem)[i]??null,get length(){return Object.keys(mem).length}},configurable:true})}
+  catch(e){document.getElementById('msg').textContent='这个浏览器不能替换存档，预览不开';return}
+  window.fetch=(u,o)=>{const s=String(u?.url||u);return s.startsWith(location.origin)||!/^https?:/.test(s)?_f(u,o):Promise.reject(new Error('预览页不连外网'))};
   const out=html.replace('/* party05-end */',()=>harness+'/* party05-end */');
   if(out===html){document.getElementById('msg').textContent='index.html 结构变了，预览接不上';return}
   document.open();document.write(out);document.close();
