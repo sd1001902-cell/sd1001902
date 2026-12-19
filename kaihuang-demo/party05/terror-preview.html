@@ -28,10 +28,11 @@
   g.seal.closed=1;for(const u of g.party)u.sealIn=1;
   if(P.stage>=2)b.hp=Math.floor(b.hpMax*.45);
   ntStart(g,b);NT_TERROR.mute(g.night);g.auto=P.auto;
+  b.pow*=.02; // 临时角色没装备，首领普攻调到几乎不疼，只看招式画面。
   let last=0;
   setInterval(()=>{
     const n=g.night;if(!n||g.state!=='play')return;
-    for(const u of g.party)if(u.alive)u.hp=u.hpMax;
+    for(const u of g.party){if(!u.alive){u.alive=true;u.deadT=0}u.hp=u.hpMax}
     b.hp=Math.max(b.hp,b.hpMax*(P.stage>=2?.4:.6));
     if(P.stage>=2)n.stage=Math.max(n.stage,2);
     if(n.cast||n.tr.list.length||performance.now()-last<2500)return;
