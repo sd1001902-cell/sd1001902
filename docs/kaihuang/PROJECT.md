@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`cef11b6c`](https://github.com/sd1001902-cell/sd1001902/commit/cef11b6c7636d2e3797906610d1abd846f78308c)。05 入口最近改动 [`cef11b6c`](https://github.com/sd1001902-cell/sd1001902/commit/cef11b6c7636d2e3797906610d1abd846f78308c)，文件哈希 `f94379732406cb4a6a179d72d96e3a5cb0ecb0b6`。
+最近游戏提交 2026-12-19 · [`f2365f73`](https://github.com/sd1001902-cell/sd1001902/commit/f2365f737ebc7a45072f82f740d41c38f868554a)。05 入口最近改动 [`f2365f73`](https://github.com/sd1001902-cell/sd1001902/commit/f2365f737ebc7a45072f82f740d41c38f868554a)，文件哈希 `9797673fef12d24a7abd6169f2b5713f8090afbf`。
 
 05 源码共 197 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 25](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 16](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 20](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 压场招式的提示事件带 dur，提示条挂到最后一波落地（原来统一 3.5 秒，哀嚎、血蔷薇这类 4 秒多的招会提前消失）；承伤圈「站够 x/y」挪到圈上方，不被读条条挡住。
+本次设计记录 · 线上预览看到女巫的半场在花纹地板上不显眼，半场改成两层底色加分界虚线，进度条从分界线往危险那边推，都限在场地圆里。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
