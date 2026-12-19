@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-19 · [`214ececf`](https://github.com/sd1001902-cell/sd1001902/commit/214ececfbc0013639b029444e443462ea3ede899)。05 入口最近改动 [`214ececf`](https://github.com/sd1001902-cell/sd1001902/commit/214ececfbc0013639b029444e443462ea3ede899)，文件哈希 `a2d5a42f7f2d66383f38f6e8076bcd59284f3402`。
+最近游戏提交 2026-12-19 · [`8ac55423`](https://github.com/sd1001902-cell/sd1001902/commit/8ac55423404b8964136a1f8dfa2632c8c74e4904)。05 入口最近改动 [`8ac55423`](https://github.com/sd1001902-cell/sd1001902/commit/8ac55423404b8964136a1f8dfa2632c8c74e4904)，文件哈希 `dd3bc8f46f84e1994831b66379c5ca5e23e46588`。
 
 05 源码共 191 个文件（含图片），按目录列出数量。
 
 [根目录 · 2](../../kaihuang-demo/party05/src/) · [art · 53](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 24](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 7](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 15](../../kaihuang-demo/party05/src/raid/) · [render · 22](../../kaihuang-demo/party05/src/render/) · [save · 5](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 19](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 秘境碑、找队伍、组人弹窗里不再写死宽度，改成弹窗本身宽度 min(580/660px, 界面宽度)，手机横屏上组人页的踢人键不再被挤出屏幕。
+本次设计记录 · 集合石顶上分五人本、团本、秘境三类同一版式；秘境一类左边我的五人队、中间找队伍/来申请的人、右边详情、底下用我的镇石开始；秘境分、本周最好、周宝箱在顶栏；秘境碑和副本页入口都打开集合石。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
