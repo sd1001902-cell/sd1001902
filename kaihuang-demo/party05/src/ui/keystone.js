@@ -30,6 +30,15 @@ function ksCss() {
 }
 const ksMMSS = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) };
 
+/* —— 自己当坦克又没点群体嘲讽的天赋：进本时提示在哪一排（秘境小怪一波一波来，单体挑衅拉不住） —— */
+function ksTankTip(G) {
+  const P = G && G.player; if (!P || roleOf(P) !== 'tank') return;
+  const f = P.flags || {};
+  const tip = P.cls === 'warrior' && !f.t_bashaoe && !f.t_throwtaunt ? '秘境小怪多：铁壁第 3 排「震怒」、第 4 排「回旋盾」能一次拉一群'
+    : P.cls === 'paladin' && !f.t_masstaunt ? '秘境小怪多：守誓第 4 排「号令」能一次拉一群' : '';
+  if (tip) toast(tip, 'kstank');
+}
+
 /* —— 满级第一次看到秘境：补一块 2 层镇石并存档，提示去集合石开组 —— */
 function ksGift() {
   const k = ksEnsure(CH); if (!k) return null;
@@ -79,6 +88,7 @@ function ksLaunch(dg, lv, ks, team) {
   G = newDungeon(charStats(CH), dg, Date.now() & 0xfffffff, { ks: Object.assign({ lv }, ks) });
   G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt = socNow();
+  ksTankTip(G);
   if (!(team && team.length && ksTeamApply(G, team)) && !meetApply(G)) { socialParty(G); crewApply(G) }
   G.socDone = 1;      // 秘境打完的话由 ksSocialAfter 说，不走普通五人本的那套
   khRelEnter(G);

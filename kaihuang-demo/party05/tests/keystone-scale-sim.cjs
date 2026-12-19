@@ -82,9 +82,20 @@ const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_night','4']]);
 const clock={now:Date.UTC(2027,0,6,12)};
 const math=Object.create(Math);let seed=4091;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const env={assert,console,Math:math,gears,levels,runs,dgArg,DIAG:!!process.env.KS_DIAG,TUNE:process.env.KS_TUNE||'',performance:{now:()=>0},
+const env={TANKC:process.env.KS_TANK||'warrior',AGGRO:!!process.env.KS_AGGRO,assert,console,Math:math,gears,levels,runs,dgArg,DIAG:!!process.env.KS_DIAG,TUNE:process.env.KS_TUNE||'',performance:{now:()=>0},
   Date:class extends Date{constructor(...a){super(...(a.length?a:[clock.now]))}static now(){return clock.now}},
   window:{addEventListener(){}},setInterval(){},document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
-const body='KS_ON=true;'+suit+'('+sim.toString()+')();';
+// KS_TANK=paladin：电脑坦克换成守誓圣骑（默认铁壁战士）；KS_AGGRO=1：另外统计小怪打坦克 / 打别人的时间和伤害、倒地发生在哪种怪身上
+const aggro=`
+if(TANKC==='paladin'){const _bs=botSheet;botSheet=function(cls,lv,fac,name){return cls==='warrior'?_bs('paladin',lv,fac,name||'铁卫'):_bs(cls,lv,fac,name)}}
+const KSP={dmg:{},deaths:{},tgt:{}};
+if(AGGRO){
+  const kind=e=>e.ksWave?'wave':e.ksOpt?'opt':e.kind==='boss'||e.sumBy?'boss':'main', side=u=>roleOf(u)==='tank'?'_T':'_X', add=(o,k,v)=>{o[k]=(o[k]||0)+v};
+  const _dd=dealDmg;dealDmg=function(G,src,tg,amt,o){const r=_dd.apply(this,arguments);if(G.ks&&src&&src.team===1&&tg&&tg.team===0&&r)add(KSP.dmg,kind(src)+side(tg),r<0?-r-1:r);return r};
+  const _kk=ksKill;ksKill=function(G,u){if(G.ks&&u.team===0&&G.party.indexOf(u)>=0){const fo=G.units.filter(e=>e.team===1&&e.alive&&e.combat);add(KSP.deaths,(fo.some(e=>e.ksWave)?'wave':fo.some(e=>e.kind==='boss')?'boss':fo.some(e=>e.ksOpt)?'opt':'main')+side(u),1)}return _kk.apply(this,arguments)};
+  const _tg=tickG;tickG=function(G){const r=_tg.apply(this,arguments);if(G.ks)for(const e of G.units)if(e.team===1&&e.alive&&e.combat&&e.kind!=='boss'&&!e.sumBy){const t=G.byId[e.target];if(t)add(KSP.tgt,kind(e)+side(t),1)}return r};
+}`;
+const aggroOut=`;if(AGGRO){const t=KSP.tgt,X=['main','wave','opt'].reduce((a,p)=>a+(t[p+'_X']||0),0),T=['main','wave','opt'].reduce((a,p)=>a+(t[p+'_T']||0),0),d=KSP.deaths,all=Object.values(d).reduce((a,b)=>a+b,0),trash=Object.entries(d).filter(([k])=>!k.startsWith('boss')).reduce((a,[,v])=>a+v,0);console.log('小怪打别人的时间 '+Math.round(100*X/Math.max(1,X+T))+'% · 倒地 '+all+' 次里小怪造成 '+trash+' 次');console.log('KSP '+JSON.stringify(KSP))}`;
+const body='KS_ON=true;'+aggro+suit+'('+sim.toString()+')();'+aggroOut;
 new vm.Script(js.replace('/* party05-end */',()=>'(function(){'+body+'\n})();'),{filename:file}).runInNewContext(env);

@@ -184,7 +184,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
   }
-  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1)); if (!tg.combat) engage(G, tg, src) }
+  if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
   if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
   if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));

@@ -8,6 +8,11 @@ let KS_ON = !(typeof location !== 'undefined' && new URLSearchParams(location.se
 const KS_DG = ['ruins', 'xiong', 'xuangong', 'liubo', 'tiangui'];
 const KS_MIN = 2, KS_TOP = 20, KS_LOOT_TOP = 15, KS_DEATH_S = 5;
 const KS_NEED = 10000, KS_REQ_BP = 8600, KS_OPT_MOB = 242;      // 镇压度按万分记：必经小怪（含第二波）合计 86%，四队可选小怪各 7.26%（每队三只），全清约 115%
+// 秘境小怪多、一波一波来：坦克对小怪的仇恨加五成（首领不加）；铁壁战士的群体拉怪在秘境里加强，和守誓圣骑的号令一样好用
+//   震怒（盾击震一圈）：范围 120 → 200 码，小怪转过来打你 3 → 5 秒；回旋盾：多弹两下（三只 → 五只），弹的距离 230 → 300
+//   号令（守誓）：范围 220 → 320 码，站在后排的治疗、远程身边的怪也拉得回来
+const KS_TANK = { thr: 1.5, bashR: 200, bashT: 5, bounce: 4, bounceR: 300, massR: 320 };
+function ksThrK(G, src, tg) { return roleOf(src) === 'tank' && tg.kind !== 'boss' ? KS_TANK.thr : 1 }
 // 每个小怪厅打完第一波，出口冲进来第二波：三只厅里的小怪加两只守门的（厅里血最厚的那种）。普通五人本不动。
 const KS_WAVE_AT = [[-90, -300], [0, -335], [90, -300], [-175, -345], [175, -345]];
 function ksWave(S) {

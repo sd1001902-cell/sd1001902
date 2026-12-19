@@ -210,14 +210,15 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'w_bash': {
       if (!f.t_bashaoe) return false;
-      const hit = t2foes(G, u, u.x, u.y, 120); if (hit.indexOf(tg) < 0) hit.push(tg);
-      for (const e of hit) { dealDmg(G, u, e, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, e); if (e.alive && e.kind === 'mob') t2taunt(G, u, e, 3) }
+      const ks = !!G.ks, hit = t2foes(G, u, u.x, u.y, ks ? KS_TANK.bashR : 120); if (hit.indexOf(tg) < 0) hit.push(tg);      /* 山海秘境：震怒范围更大、嘲讽更久 */
+      for (const e of hit) { dealDmg(G, u, e, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, e); if (e.alive && e.kind === 'mob') t2taunt(G, u, e, ks ? KS_TANK.bashT : 3) }
       ev(G, { k: 't2', e: 'bashring', u: u.id }); u.act = 'bash'; return true;
     }
     case 'w_taunt': {
       if (!f.t_throwtaunt || u.m7one) return false;      // 三祝分拉时只要单体挑衅（见 raid/sky.js）
       const hit = [tg]; let cur = tg; t2taunt(G, u, tg, 5); dealDmg(G, u, tg, 60 * m, { phys: 1, thr: 2 });
-      for (let i = 0; i < 2; i++) { let nx = null, bd = 230; for (const e of t2foes(G, u, cur.x, cur.y, 230)) if (hit.indexOf(e) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } if (!nx) break; hit.push(nx); t2taunt(G, u, nx, 5); dealDmg(G, u, nx, 60 * m, { phys: 1, thr: 2 }); cur = nx }
+      const nb = G.ks ? KS_TANK.bounce : 2, br = G.ks ? KS_TANK.bounceR : 230;      /* 山海秘境：回旋盾多弹两下 */
+      for (let i = 0; i < nb; i++) { let nx = null, bd = br; for (const e of t2foes(G, u, cur.x, cur.y, br)) if (hit.indexOf(e) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } if (!nx) break; hit.push(nx); t2taunt(G, u, nx, 5); dealDmg(G, u, nx, 60 * m, { phys: 1, thr: 2 }); cur = nx }
       ev(G, { k: 't2', e: 'bounce', u: u.id, ids: hit.map(e => e.id) }); return true;
     }
     case 'w_quake': {
@@ -251,7 +252,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     /* —— 圣骑士 —— */
     case 'pl_taunt': {
       if (!f.t_masstaunt || u.m7one) return false;      // 三祝分拉时只要单体喝令（见 raid/sky.js）
-      const hit = t2foes(G, u, u.x, u.y, 220); if (hit.indexOf(tg) < 0) hit.push(tg); for (const e of hit) t2taunt(G, u, e, 5);
+      const hit = t2foes(G, u, u.x, u.y, G.ks ? KS_TANK.massR : 220); if (hit.indexOf(tg) < 0) hit.push(tg); for (const e of hit) t2taunt(G, u, e, 5);      /* 山海秘境：号令范围更大 */
       ev(G, { k: 't2', e: 'masstaunt', u: u.id }); return true;
     }
     case 'pl_shield': {
@@ -575,6 +576,19 @@ function tal2Tox(G, u, z) {      // 毒爆：爆裂陷阱落地那一下，引�
   for (const e of t2foes(G, u, z.x, z.y, z.r)) { const b = hasBuff(e, 'poison', u.id); if (b) { dealDmg(G, u, e, b.dps * Math.max(0, b.t) * T2K.tox, { raw: 1 }); rmBuff(e, 'poison', u.id); n++; gainRes(u, 5) } else if (e.alive) addBuff(e, 'poison', 6, { dps: base, by: u.id, acc: 0 }) }
   ev(G, { k: 't2', e: 'tox', x: z.x, y: z.y, n });
 }
+/* 山海秘境里的坦克：有小怪没在打自己就先拉。
+   铁壁战士：三只以上跑掉先立镇岳，身边两只以上盾击震一圈（震怒），再把回旋盾扔向跑得最远的那只。
+   守誓圣骑：号令以跑得最远、还够得着的那只为目标（号令全场按圣骑身边 220 码算，目标本身一定被拉回来）。 */
+function tal2KsPull(G, u, tg, foes, f, ready, go) {
+  const loose = foes.filter(e => e.kind === 'mob' && e.alive && e.combat && e.target !== u.id); if (!loose.length) return false;
+  const reach = loose.filter(e => dist(u, e) - e.r <= 330), far = (reach.length ? reach : loose).slice().sort((a, b) => dist(u, b) - dist(u, a))[0];
+  const aim = id => { const t0 = u.target; u.target = far.id; const ok = go(id); u.target = t0; return ok };
+  if (u.cls === 'paladin') return !!(f.t_masstaunt && ready('pl_taunt') && aim('pl_taunt'));
+  const nearL = loose.filter(e => dist(u, e) - e.r <= KS_TANK.bashR).length;
+  if (f.t_cap && ready('w_mount') && loose.length >= 3 && go('w_mount')) return true;
+  if (f.t_bashaoe && ready('w_bash') && nearL >= 2 && dist(u, tg) - tg.r <= u.r + MELEE_R && go('w_bash')) return true;
+  return !!(f.t_throwtaunt && ready('w_taunt') && aim('w_taunt'));
+}
 /* ---------- 电脑怎么用（botAct 里：原来 want 表那一圈之后、按职业出手之前）。返回 true = 这一下出手了 ---------- */
 function tal2Bot(G, u, tg, foes, still, near, hurt) {
   const f = u.flags, S = u.t2s || {}, has = id => u.sk.indexOf(id) >= 0, ready = id => has(id) && !((u.cds[id] || 0) > 0), go = id => castSk(G, u, id) === 'ok';
@@ -591,6 +605,7 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
       if (ready('w_mount') && big && (u === G.tank || G.party.length === 1) && (u.hp < u.hpMax * .6 || hurt(.6) >= 2)) go('w_mount');
       if (ready('w_army') && big && dist(u, tg) - tg.r < 400 && go('w_army')) return true;
       if (f.t_tripquake && !S.quake && u.res >= 40 && near(135) >= 1 && go('w_quake')) return true;
+      if (G.ks && u === G.tank && tal2KsPull(G, u, tg, foes, f, ready, go)) return true;      /* 山海秘境：开怪、第二波、可选小怪先群嘲 */
       if (f.t_throwtaunt && (u === G.tank) && ready('w_taunt')) { let loose = 0; for (const e of foes) if (e.target !== u.id && e.kind === 'mob') loose++; if (loose >= 2) { go('w_taunt') } }
       break;
     case 'paladin': {
@@ -603,7 +618,8 @@ function tal2Bot(G, u, tg, foes, still, near, hurt) {
         if (f.t_overflow && still && u.stk && u.stk.id === 'glow' && u.stk.n >= 5 && hurt(.75) >= 1) { let low = null, lv = 2; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } u.ftarget = low.id; if (go('pl_light')) return true }
       }
       if (ready('pl_ray') && go('pl_ray')) return true;
-      if (f.t_masstaunt && u === G.tank && ready('pl_taunt')) { let loose = 0; for (const e of foes) if (e.target !== u.id && e.kind === 'mob') loose++; if (loose >= 2) go('pl_taunt') }
+      if (G.ks && u === G.tank && tal2KsPull(G, u, tg, foes, f, ready, go)) return true;      /* 山海秘境：跑掉一只就号令，瞄跑得最远的 */
+      if (f.t_masstaunt && u === G.tank && ready('pl_taunt')) { let loose = 0; for (const e of foes) if (e.target !== u.id && e.kind === 'mob') loose++; if (loose >= (G.ks ? 1 : 2)) go('pl_taunt') }      /* 山海秘境：跑掉一只就号令 */
       break;
     }
     case 'hunter':

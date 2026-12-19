@@ -156,6 +156,15 @@ function exercise(){
     check.ok(ITEM[ksItemId(base,15)].il>ITEM[base].il);
     check.ok(!ITEM[ksItemId(base,15)].setTier && !ITEM[ksItemId(base,15)].legend);
   }
+  // 秘境里坦克对小怪仇恨加五成（首领不加、别人不加）；普通五人本不加
+  {
+    const g=newDungeon(ps,'xiong',5,{auto:true,ks:{lv:2,aff:['taotie']}}), t=g.tank, m=g.units.find(e=>e.team===1&&e.kind==='mob'), o=g.party.find(u=>roleOf(u)!=='tank');
+    check.ok(t&&m&&o);check.equal(ksThrK(g,t,m),KS_TANK.thr);check.equal(ksThrK(g,t,{kind:'boss'}),1);check.equal(ksThrK(g,o,m),1);
+    const n=newDungeon(ps,'xiong',5,{auto:true}), nm=n.units.find(e=>e.team===1&&e.kind==='mob');m.threat={};nm.threat={};
+    dealDmg(g,t,m,100,{raw:1});dealDmg(n,n.tank,nm,100,{raw:1});
+    check.ok(Math.abs(m.threat[t.id]/nm.threat[n.tank.id]-KS_TANK.thr)<.01,'秘境坦克同样伤害仇恨多五成');
+    G=null;
+  }
   // 镇石装备不进图鉴散件、不进路人随机外观
   check.ok(!Object.values(ITEM).some(it=>it.ks && (it.heroic || it.khRare)));
 }
@@ -170,4 +179,4 @@ math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const env={check:assert,console,Math:math,localStorage,performance:{now:()=>0},
   window:{addEventListener(){}},setInterval(){},document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 new Script(js.replace('/* party05-end */',()=>'('+exercise.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
-console.log('通过 · 山海秘境：开关、掉镇石、词缀轮换、层数缩放、五个本通关、镇压度封门、团灭不刷怪、结算与奖励');
+console.log('通过 · 山海秘境：开关、掉镇石、词缀轮换、层数缩放、五个本通关、镇压度封门、团灭不刷怪、结算与奖励、坦克对小怪仇恨加成');

@@ -91,9 +91,9 @@ const TREE_MORE = {
     [ // 铁壁：盾击减伤、一盾震一圈，扔盾嘲讽一串，招牌是替队友扛伤害
       { id: 'w15', n: '砺盾', max: 3, row: 1, flag: 't_bastion', ic: 'bash', col: '#e0b860', on: 'w_bash', d: '盾击打中后 6 秒内，受到的伤害 −4%' },
       { id: 'w16', n: '铁誓', max: 3, row: 2, sk: 'w_reflect', cd: -3, d: '盾反的冷却缩短 3 秒' },
-      { id: 'w17', n: '震怒', max: 1, row: 3, flag: 't_bashaoe', ic: 'quake', col: '#e0b860', on: 'w_bash', d: '盾击改成震一圈：身边 120 码的怪都挨一下、读条都被打断，小怪全转过来打你 3 秒' },
+      { id: 'w17', n: '震怒', max: 1, row: 3, flag: 't_bashaoe', ic: 'quake', col: '#e0b860', on: 'w_bash', d: '盾击改成震一圈：身边 120 码的怪都挨一下、读条都被打断，小怪全转过来打你 3 秒（山海秘境里 200 码、5 秒）' },
       { id: 'w18', n: '不退', max: 3, row: 3, flag: 't_laststand', ic: 'wall', col: '#c0d0e0', d: '挨了要命的一下时不倒：留一成血、立刻铁壁 4 秒。冷却 120 / 90 / 60 秒（点 1 / 2 / 3 点）' },
-      { id: 'w19', n: '回旋盾', max: 1, row: 4, flag: 't_throwtaunt', ic: 'throwham', col: '#d8583c', on: 'w_taunt', d: '挑衅改成扔盾：打中目标后在身边的怪之间再弹两下，三只怪都被嘲讽 5 秒' },
+      { id: 'w19', n: '回旋盾', max: 1, row: 4, flag: 't_throwtaunt', ic: 'throwham', col: '#d8583c', on: 'w_taunt', d: '挑衅改成扔盾：打中目标后在身边的怪之间再弹两下，三只怪都被嘲讽 5 秒（山海秘境里弹四下，五只怪）' },
       { id: 'w1a', n: '蓄怒', max: 3, row: 4, flag: 't_ragearmor', ic: 'st_rage', d: '身上的怒气每有 20 点，受到的伤害 −1%——攒着怒气就是一层甲（满怒、点满 −15%）' },
       { id: 'w1b', n: '镇岳', max: 1, row: 5, flag: 't_cap', learn: 'w_mount', rep: 'w_charge', d: '学会「镇岳」：立地 10 秒，身边队友挨的伤害三成转到你身上，你自己只挨六成，身边的怪都来打你' }],
     [ // 破阵：破甲叠得更深、叠满了一刀引爆，断岳横着扫，招牌是跳进人堆
@@ -119,7 +119,7 @@ const TREE_MORE = {
       { id: 'l16', n: '长誓', max: 3, row: 2, sk: 'pl_shield', cd: -8, d: '圣盾的冷却缩短 8 秒' },
       { id: 'l17', n: '炽壤', max: 1, row: 3, flag: 't_scorch', ic: 'ground', col: '#ff9a50', on: 'pl_ground', d: '站在你灼地里的怪打人伤害 −15%；灼地里每有一只怪，你每秒回 6 点法力' },
       { id: 'l18', n: '护持', max: 3, row: 3, flag: 't_autoward', ic: 'ward', col: '#fff0b0', d: '生命掉到三成五以下时，自动给自己套一层圣佑。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },
-      { id: 'l19', n: '号令', max: 1, row: 4, flag: 't_masstaunt', ic: 'taunt', col: '#d8583c', on: 'pl_taunt', d: '喝令改成号令全场：身边 220 码的怪全部来打你 5 秒' },
+      { id: 'l19', n: '号令', max: 1, row: 4, flag: 't_masstaunt', ic: 'taunt', col: '#d8583c', on: 'pl_taunt', d: '喝令改成号令全场：身边 220 码的怪全部来打你 5 秒（山海秘境里 320 码）' },
       { id: 'l1a', n: '圣甲', max: 3, row: 4, flag: 't_holyarmor', ic: 'st_arm', on: 'pl_strike', d: '裁决每打中一次攒一层「圣甲」（最多 5 层，10 秒），每层受到的伤害 −1%' },
       { id: 'l1b', n: '还光', max: 1, row: 5, flag: 't_returnlight', ic: 'aegis', col: '#fff0b0', on: 'pl_shield', d: '圣盾改成 5 秒：照样不掉血，但挨的伤害都记下来，结束时一半变成治疗分给身边的队友、一半变成圣火砸在身边的怪身上' }],
     [ // 圣疗：圣疗攒光蕴、普照一次放光，灼地变圣泉，招牌是一段圣疗不读条
