@@ -135,12 +135,13 @@ function ksInit(G, id, o) {
   G.dmgT = K.tald.slice();
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
-  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
 }
 // 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
 function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
-const ksTime = G => G.ks.res ? G.ks.res.time : G.t - G.ks.t0 + KS_DEATH_S * G.ks.deaths;
+// 计时从第一次开怪开始（go）：手动和基础自动要先点「坦克开怪」，进本后看提示、走到第一群怪的时间不算
+const ksTime = G => G.ks.res ? G.ks.res.time : (G.ks.go ? G.t - G.ks.t0 : 0) + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
   const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
   e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
@@ -180,6 +181,7 @@ function ksTick(G, dt) {
   for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
   if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+  if (!K.go && fighting) { K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
   if (K.has.xiangliu) ksPools(G, dt);
   if (K.has.bifang) ksFire(G, dt, fighting);
   if (K.has.xingtian) ksRage(G);
@@ -392,7 +394,7 @@ function ksGate(G, step) {
 function ksFinish(G) {
   const K = G.ks; if (!K || K.done) return;
   K.done = true;
-  const time = G.t - K.t0 + KS_DEATH_S * K.deaths, inTime = time <= K.limit;
+  const time = (K.go ? G.t - K.t0 : 0) + KS_DEATH_S * K.deaths, inTime = time <= K.limit;
   K.res = { time, inTime, up: ksUp(time, K.limit), limit: K.limit, deaths: K.deaths, sup: K.sup };
   ev(G, { k: 'ksDone', inTime });
 }

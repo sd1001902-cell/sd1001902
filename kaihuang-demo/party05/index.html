@@ -14159,12 +14159,13 @@ function ksInit(G, id, o) {
   G.dmgT = K.tald.slice();
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
-  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
 }
 // 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
 function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
-const ksTime = G => G.ks.res ? G.ks.res.time : G.t - G.ks.t0 + KS_DEATH_S * G.ks.deaths;
+// 计时从第一次开怪开始（go）：手动和基础自动要先点「坦克开怪」，进本后看提示、走到第一群怪的时间不算
+const ksTime = G => G.ks.res ? G.ks.res.time : (G.ks.go ? G.t - G.ks.t0 : 0) + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
   const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
   e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
@@ -14204,6 +14205,7 @@ function ksTick(G, dt) {
   for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
   if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+  if (!K.go && fighting) { K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
   if (K.has.xiangliu) ksPools(G, dt);
   if (K.has.bifang) ksFire(G, dt, fighting);
   if (K.has.xingtian) ksRage(G);
@@ -14416,7 +14418,7 @@ function ksGate(G, step) {
 function ksFinish(G) {
   const K = G.ks; if (!K || K.done) return;
   K.done = true;
-  const time = G.t - K.t0 + KS_DEATH_S * K.deaths, inTime = time <= K.limit;
+  const time = (K.go ? G.t - K.t0 : 0) + KS_DEATH_S * K.deaths, inTime = time <= K.limit;
   K.res = { time, inTime, up: ksUp(time, K.limit), limit: K.limit, deaths: K.deaths, sup: K.sup };
   ev(G, { k: 'ksDone', inTime });
 }
@@ -47583,7 +47585,10 @@ const MEET = (() => {
     q.hint='';
     switch(key){
       case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
-      case 'ksfind':save(q,false);close(q);ksFindPanel(()=>openMeetStone(q.id,q.back,q.heroic));return;
+      // 山海秘境：满级打开秘境面板（开始、组人、找队伍），没满级在底栏说一声怎么开
+      case 'ksfind':
+        if(!ksOpen(CH)){q.modal='';q.hint='山海秘境 40 级开放：满级打通任意五人本，拿到第一块镇石';break}
+        save(q,false);close(q);ksPanel(()=>openMeetStone(q.id,q.back,q.heroic));return;
       case 'modal':q.modal=v;break;
       case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
@@ -47695,13 +47700,18 @@ const MEET = (() => {
     return '<div class="ms-mode" role="group" aria-label="十人团本难度">'+
       [false,true].map(h=>'<button data-ms-act="difficulty" data-v="'+(h?'heroic':'normal')+'" aria-pressed="'+(h===q.heroic)+'" class="'+(h===q.heroic?'ms-on':'')+'">'+(h?'英雄':'普通')+'</button>').join('')+'</div>';
   }
+  // 选择副本里的「山海秘境」：满级显示镇石，没满级写明 40 级开放
+  function ksMeetCard(){
+    const k=ksOpen(CH)&&CH.keystone,s=!ksOpen(CH)?'40 级开放':k?'镇石 '+ksDgN(k.dg)+' '+k.lv+' 层':'找队伍 · 还没有镇石';
+    return button('ksfind','','<b>山海秘境</b><span>40 级 · 5 人 · 限时冲层</span><small'+(ksOpen(CH)?'':' style="color:#df9981"')+'>'+s+'</small>','ms-ks');
+  }
   function overlay(q){
     if(!q.modal)return '';
     const dg=q.modal==='dg';
-    const list=dg?DG_LIST.map(id=>{
+    const list=dg?[...(typeof KS_ON!=='undefined'&&KS_ON?[ksMeetCard()]:[]),...DG_LIST.map(id=>{
       const d=DUNGEON[id],why=locked(id,q.heroic);
       return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
-    }):['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
+    })]:['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
     return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>可在角色详情里调整专精</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
@@ -47728,7 +47738,7 @@ const MEET = (() => {
       button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
       (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
-      (typeof ksOpen==='function'&&ksOpen(CH)?button('ksfind','','找队伍','btn',false,'山海秘境：申请别人开的车'):'')+
+      (typeof KS_ON!=='undefined'&&KS_ON?button('ksfind','','山海秘境','btn ms-ks',false,ksOpen(CH)?'找队伍，或用自己的镇石组人':'40 级开放'):'')+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
       button('save','','保存阵容','btn')+button('fill','','一键补齐','btn',full)+button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入')+
@@ -47774,6 +47784,9 @@ const MEET = (() => {
 .ms-dg{display:flex;align-items:center;gap:10px;padding:5px 13px;border:1px solid #625238;border-radius:2px;box-shadow:inset 0 1px 6px #0009;background:#15120e}
 .ms-dg small{font:12px var(--num);color:#c6ae81;letter-spacing:0}
 .ms-bar>div{margin-left:auto}
+.ms-bar .ms-ks,.ms-grid .ms-ks{border-color:#4f8f8a;color:#bfeae4}
+.ms-bar>b,.ms-bar .ms-ks,.ms-bar>[data-ms-act=back]{flex-shrink:0}   /* 顶栏挤的时候让副本名缩，秘境和返回别被截成省略号 */
+.ms-bar .ms-dg{min-width:0;flex-shrink:1}
 .ms-bar>div button,.ms-filter button,.ms-spec button,.ms-page button,.ms-grid button{background:linear-gradient(#28231e,#1c1916);border:1px solid #4d4234;border-radius:2px;height:32px;padding:0 12px}
 .ms-frame .ms-on{color:#ffe1a2!important;border-color:#a98450!important;box-shadow:inset 0 0 0 1px #49361c;background:linear-gradient(#5c4429,#392716)!important}
 .ms-frame .ms-mode{display:flex;gap:3px;margin-left:0}
@@ -55333,7 +55346,8 @@ function ksCss() {
 .kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .kss button{height:38px;font:600 13px var(--serif)}
 .ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
-.ksres .it{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
+.ksres .ksit{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
+.ksres .ksit b,.ksres .ksit span{white-space:nowrap;writing-mode:horizontal-tb}   /* 别跟背包格子的 .it 撞名，不然装备名会竖着排 */
 .ksf{display:flex;flex-direction:column;gap:6px;min-width:min(620px,86vw)}
 .ksf-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#b8ad98}
 .ksf-top b{font:700 14px var(--serif);color:#ffe2a0}
@@ -55401,7 +55415,7 @@ function ksChestPick(back) {
   for (const b of $$('#pbody [data-slot]')) b.onclick = () => {
     sfx('click'); const r = ksChestOpen(CH, b.dataset.slot); if (!r) { sfx('fail'); return }
     saveGame(); sfx('loot');
-    popup('周宝箱', '<div class="ksres"><div class="it">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
+    popup('周宝箱', '<div class="ksres"><div class="ksit">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
   };
 }
 
@@ -55451,7 +55465,10 @@ function ksFindPanel(back) {
   }).join('');
   const html = '<div class="ksf"><div class="ksf-top">' + ksRoleChip(role, 'me') + '<b>秘境分 ' + s + '</b><span>每十分钟换一批，晚上车多。用别人的镇石，你的镇石不变。</span></div>' +
     '<div class="ksl">' + (rows || '<div class="note">现在没人开车，晚上再来看看。</div>') + '</div></div>';
-  popup('找队伍', html, [{ t: '刷新', fn: () => ksFindPanel(back) }, { t: '返回', fn: back }]);
+  const fb = [{ t: '刷新', fn: () => ksFindPanel(back) }];
+  if (CH.keystone) fb.push({ t: '用我的镇石组人', fn: () => ksGroupPanel(back) });
+  fb.push({ t: '返回', fn: () => ksPanel(back) });
+  popup('找队伍', html, fb);
   if (typeof paintFaces === 'function') paintFaces($('#pbody'));
   for (const b of $$('#pbody [data-g]')) b.onclick = () => {
     sfx('click'); const gr = list[+b.dataset.g]; if (!gr) return;
@@ -55484,7 +55501,7 @@ function ksGroupPanel(back) {
       '<div class="ksq">「' + esc(a.line) + '」</div></div><div class="ksg-b"><button class="' + (on ? 'btn' : 'big') + '" data-pick="' + a.i + '">' + (on ? '已收' : '收') + '</button><button class="btn" data-kick="' + a.i + '">踢</button></div></div>';
   }).join('');
   const html = '<div class="ksf">' + top + '<div class="ksl">' + (rows || '<div class="note">现在没人申请，晚上人多。</div>') + '</div></div>';
-  popup('组人', html, [{ t: '开始 · ' + k.lv + ' 层', big: 1, fn: () => ksStart(KS_SOC.pick.slice()) }, { t: '返回', fn: () => ksPanel(back) }]);
+  popup('组人', html, [{ t: '开始 · ' + k.lv + ' 层', big: 1, fn: () => ksStart(KS_SOC.pick.slice()) }, { t: '找队伍', fn: () => ksFindPanel(back) }, { t: '返回', fn: () => ksPanel(back) }]);
   if (typeof paintFaces === 'function') paintFaces($('#pbody'));
   for (const b of $$('#pbody [data-pick]')) b.onclick = () => { sfx('click'); ksPickApp(+b.dataset.pick); ksGroupPanel(back) };
   for (const b of $$('#pbody [data-kick]')) b.onclick = () => { sfx('click'); ksKickApp(+b.dataset.kick); saveGame(); ksGroupPanel(back) };
@@ -55497,10 +55514,11 @@ function ksHud(c, G, m) {
   rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(14,13,12,.84)'; c.fill(); c.strokeStyle = over ? '#b84a3a' : '#4f6f6a'; c.lineWidth = 1; c.stroke();
   txt(c, (over ? '+' : '') + ksMMSS(Math.abs(left)), x + 7, y + 17, '700 15px ' + FONTN, over ? '#ff8a70' : left < K.limit * .2 ? '#f0c060' : '#e8f4ec', 'left', 2);
   txt(c, K.lv + ' 层', x + w - 7, y + 15, '600 11px ' + FONTS, '#9fe0e8', 'right', 2);
+  if (!K.go) txt(c, '开怪后计时', x + 52, y + 15, '600 9.5px ' + FONT, '#a8c8c0', 'left', 2);
   if (K.deaths) { txt(c, '倒 ' + K.deaths, x + w - 7, y + 27, '600 10px ' + FONT, '#e8907a', 'right', 2) }
   const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
   c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
-  txt(c, '镇压 ' + Math.floor(K.sup / 100) + '%', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
+  txt(c, '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
   let ax = x + w - 10;
   for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
 }
@@ -55542,8 +55560,8 @@ function ksShowResult() {
   let html = '<div class="ksres"><div class="big">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
     '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
     '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
-    '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.floor(out.sup / 100) + '%</span></div>';
-  if (out.item) html += '<div class="it">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '');
+    '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.min(100, Math.floor(out.sup / 100)) + '%</span></div>';
+  if (out.item) html += '<div class="ksit">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '');
   html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
     '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
   if (soc && soc.carry.length) html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="char"', 18) + '带人 ' + soc.carry.length + ' 位 · 共 ' + soc.n + ' 次</span>' +

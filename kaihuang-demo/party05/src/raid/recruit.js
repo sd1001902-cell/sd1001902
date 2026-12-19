@@ -311,7 +311,10 @@ const MEET = (() => {
     q.hint='';
     switch(key){
       case 'back':save(q,false);close(q);if(q.back===openDgPick)q.back(q.heroic);else q.back();return;
-      case 'ksfind':save(q,false);close(q);ksFindPanel(()=>openMeetStone(q.id,q.back,q.heroic));return;
+      // 山海秘境：满级打开秘境面板（开始、组人、找队伍），没满级在底栏说一声怎么开
+      case 'ksfind':
+        if(!ksOpen(CH)){q.modal='';q.hint='山海秘境 40 级开放：满级打通任意五人本，拿到第一块镇石';break}
+        save(q,false);close(q);ksPanel(()=>openMeetStone(q.id,q.back,q.heroic));return;
       case 'modal':q.modal=v;break;
       case 'difficulty':q.heroic=v==='heroic';break;
       case 'target':{
@@ -423,13 +426,18 @@ const MEET = (() => {
     return '<div class="ms-mode" role="group" aria-label="十人团本难度">'+
       [false,true].map(h=>'<button data-ms-act="difficulty" data-v="'+(h?'heroic':'normal')+'" aria-pressed="'+(h===q.heroic)+'" class="'+(h===q.heroic?'ms-on':'')+'">'+(h?'英雄':'普通')+'</button>').join('')+'</div>';
   }
+  // 选择副本里的「山海秘境」：满级显示镇石，没满级写明 40 级开放
+  function ksMeetCard(){
+    const k=ksOpen(CH)&&CH.keystone,s=!ksOpen(CH)?'40 级开放':k?'镇石 '+ksDgN(k.dg)+' '+k.lv+' 层':'找队伍 · 还没有镇石';
+    return button('ksfind','','<b>山海秘境</b><span>40 级 · 5 人 · 限时冲层</span><small'+(ksOpen(CH)?'':' style="color:#df9981"')+'>'+s+'</small>','ms-ks');
+  }
   function overlay(q){
     if(!q.modal)return '';
     const dg=q.modal==='dg';
-    const list=dg?DG_LIST.map(id=>{
+    const list=dg?[...(typeof KS_ON!=='undefined'&&KS_ON?[ksMeetCard()]:[]),...DG_LIST.map(id=>{
       const d=DUNGEON[id],why=locked(id,q.heroic);
       return button('target',id,'<b>'+d.n+'</b><span>'+d.lv+' 级 · '+sizeOf(id)+' 人</span><small'+(why?' style="color:#df9981"':'')+'>'+(why||(d.raid?raidTag(id,q.heroic):'可以进入'))+'</small>',id===q.id?'ms-on':'');
-    }):['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
+    })]:['',...CLS_LIST].map(c=>button('class',c,'<b>'+(c?clsN(c,CH.fac):'全部职业')+'</b><span>'+(c?roles.filter(r=>jobs[r].includes(c)).map(r=>fcol(r,ROLE_N[r])).join(' · '):'显示所有职业')+'</span>',q.cls===c?'ms-on':''));
     return '<div class="ms-mask"><div><header><b>'+(dg?'选择副本':'筛选职业')+'</b>'+(dg?'<span>十人团本</span>'+difficulty(q)+'<span>周进度独立</span>':'<span>可在角色详情里调整专精</span>')+button('modal','','返回','btn')+'</header><div class="ms-grid">'+list.join('')+'</div></div></div>';
   }
   function render(q) {
@@ -456,7 +464,7 @@ const MEET = (() => {
       button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
       (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
-      (typeof ksOpen==='function'&&ksOpen(CH)?button('ksfind','','找队伍','btn',false,'山海秘境：申请别人开的车'):'')+
+      (typeof KS_ON!=='undefined'&&KS_ON?button('ksfind','','山海秘境','btn ms-ks',false,ksOpen(CH)?'找队伍，或用自己的镇石组人':'40 级开放'):'')+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
       '<footer class="ms-foot"><div>'+reminder+'<small>'+hint+'</small></div>'+
       button('save','','保存阵容','btn')+button('fill','','一键补齐','btn',full)+button('auto','','系统组队','btn',!!why,'沿用原组队规则直接进入')+
@@ -502,6 +510,9 @@ const MEET = (() => {
 .ms-dg{display:flex;align-items:center;gap:10px;padding:5px 13px;border:1px solid #625238;border-radius:2px;box-shadow:inset 0 1px 6px #0009;background:#15120e}
 .ms-dg small{font:12px var(--num);color:#c6ae81;letter-spacing:0}
 .ms-bar>div{margin-left:auto}
+.ms-bar .ms-ks,.ms-grid .ms-ks{border-color:#4f8f8a;color:#bfeae4}
+.ms-bar>b,.ms-bar .ms-ks,.ms-bar>[data-ms-act=back]{flex-shrink:0}   /* 顶栏挤的时候让副本名缩，秘境和返回别被截成省略号 */
+.ms-bar .ms-dg{min-width:0;flex-shrink:1}
 .ms-bar>div button,.ms-filter button,.ms-spec button,.ms-page button,.ms-grid button{background:linear-gradient(#28231e,#1c1916);border:1px solid #4d4234;border-radius:2px;height:32px;padding:0 12px}
 .ms-frame .ms-on{color:#ffe1a2!important;border-color:#a98450!important;box-shadow:inset 0 0 0 1px #49361c;background:linear-gradient(#5c4429,#392716)!important}
 .ms-frame .ms-mode{display:flex;gap:3px;margin-left:0}
