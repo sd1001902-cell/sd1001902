@@ -7,7 +7,14 @@
 let KS_ON = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('ks') === '0');
 const KS_DG = ['ruins', 'xiong', 'xuangong', 'liubo', 'tiangui'];
 const KS_MIN = 2, KS_TOP = 20, KS_LOOT_TOP = 15, KS_DEATH_S = 5;
-const KS_NEED = 10000, KS_REQ_BP = 8600, KS_OPT_MOB = 363;      // 镇压度按万分记：必经小怪合计 86%，四队可选小怪各 14.5%，全清约 115%
+const KS_NEED = 10000, KS_REQ_BP = 8600, KS_OPT_MOB = 242;      // 镇压度按万分记：必经小怪（含第二波）合计 86%，四队可选小怪各 7.26%（每队三只），全清约 115%
+// 每个小怪厅打完第一波，出口冲进来第二波：三只厅里的小怪加两只守门的（厅里血最厚的那种）。普通五人本不动。
+const KS_WAVE_AT = [[-90, -300], [0, -335], [90, -300], [-175, -345], [175, -345]];
+function ksWave(S) {
+  if (!S || S.boss || !S.mobs.length) return [];
+  const m = S.mobs.map(x => x[0]), big = m.slice().sort((a, b) => MOB[b].hp - MOB[a].hp)[0];
+  return [m[0], m[Math.floor(m.length / 2)], m[m.length - 1], big, big].map((id, j) => [id, KS_WAVE_AT[j][0], KS_WAVE_AT[j][1]]);
+}
 const KS_OPT_AT = [[-430, 40], [430, -40]];                      // 每个小怪厅左右各一队可选小怪，离进门和主路都远，不会顺带拉到
 const KS_AFF = {
   taotie: { n: '饕餮', col: '#d0573c', k: 'dp', d: '小怪倒下时，身边的同伴回一成半血' },
@@ -131,7 +138,11 @@ function ksNorm(id) {
 // 必经小怪分走 86% 镇压度，按血量分
 function ksReqShare(id) {
   const out = {}, list = []; let W = 0;
-  DUNGEON[id].stages.forEach((S, i) => { if (!S.boss) S.mobs.forEach(([m], j) => { const w = MOB[m].hp * (S.hpK || 1); list.push([i + ':' + j, w]); W += w }) });
+  DUNGEON[id].stages.forEach((S, i) => {
+    if (S.boss) return;
+    S.mobs.forEach(([m], j) => { const w = MOB[m].hp * (S.hpK || 1); list.push([i + ':' + j, w]); W += w });
+    ksWave(S).forEach(([m], j) => { const w = MOB[m].hp * (S.hpK || 1); list.push([i + ':w' + j, w]); W += w });
+  });
   let left = KS_REQ_BP;
   list.forEach(([k, w], n) => { const v = n === list.length - 1 ? left : Math.round(KS_REQ_BP * w / W); out[k] = v; left -= v });
   return out;
@@ -165,19 +176,32 @@ function ksSpawn(G, index, S) {
 // 可选小怪：清过的厅回来也在（还没打的那几队）
 function ksOptSpawn(G, index) {
   const S = G.dg.stages[index]; if (!S || S.boss) return;
-  const N = ksNorm(G.ks.dg), hk = (S.hpK || 1) * N[0], types = [S.mobs[0][0], S.mobs[S.mobs.length - 1][0]];
+  const N = ksNorm(G.ks.dg), hk = (S.hpK || 1) * N[0], types = [S.mobs[0][0], S.mobs[Math.floor(S.mobs.length / 2)][0], S.mobs[S.mobs.length - 1][0]];
   KS_OPT_AT.forEach(([px, py], p) => types.forEach((m, i) => {
     const key = index + ':o' + p + ':' + i;
     if (G.ks.dead[key] || G.units.some(u => u.alive && u.ksKey === key)) return;
-    const e = mkMob(G, m, G.dg.lv, px + (i ? 42 : -42), py + (i ? -22 : 22), { hpK: hk, dmgK: S.dmgK || 1, pack: 900 + index * 10 + p });
+    const e = mkMob(G, m, G.dg.lv, px + (i - 1) * 46, py + (i === 1 ? -30 : 22), { hpK: hk, dmgK: S.dmgK || 1, pack: 900 + index * 10 + p });
     e.ksKey = key; e.ksOpt = 1; ksMark(G, e, S);
   }));
+}
+// 第一波打完（厅里不剩必经小怪）就放第二波，从出口冲过来直接开打；团灭重来时只放还没死的
+function ksWaveSpawn(G) {
+  const K = G.ks, index = G.stageI, S = G.stage; K.wvT = G.stageT;
+  const N = ksNorm(K.dg), hk = (S.hpK || 1) * N[0], out = [];
+  ksWave(S).forEach(([m, x, y], j) => {
+    const key = index + ':w' + j; if (K.dead[key]) return;
+    const e = mkMob(G, m, G.dg.lv, x, y, { hpK: hk, dmgK: S.dmgK || 1 }); e.ksKey = key; e.ksWave = 1; ksMark(G, e, S); out.push(e);
+  });
+  if (!out.length) return;
+  const tank = G.party.find(u => u.alive && u.role === 'tank') || G.party.find(u => u.alive) || G.player;
+  engage(G, out[0], tank);
+  ev(G, { k: 'ksWave', n: out.length });
 }
 // 还差多少镇压度：必经小怪没打完的加上已有的够不够
 function ksReqLeft(G) { let n = 0; for (const k in G.ks.req) if (!G.ks.dead[k]) n += G.ks.req[k]; return n }
 function ksOptAlive(G) {
   const out = [];
-  G.dg.stages.forEach((S, i) => { if (!S.boss) KS_OPT_AT.forEach((_, p) => { if (!G.ks.dead[i + ':o' + p + ':0'] || !G.ks.dead[i + ':o' + p + ':1']) out.push(i) }) });
+  G.dg.stages.forEach((S, i) => { if (!S.boss) KS_OPT_AT.forEach((_, p) => { if ([0, 1, 2].some(k => !G.ks.dead[i + ':o' + p + ':' + k])) out.push(i) }) });
   return out;
 }
 
@@ -188,6 +212,7 @@ function ksTick(G, dt) {
   for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
   if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+  if (!fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
   if (!K.go && fighting) { K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
   if (K.has.xiangliu) ksPools(G, dt);
   if (K.has.bifang) ksFire(G, dt, fighting);

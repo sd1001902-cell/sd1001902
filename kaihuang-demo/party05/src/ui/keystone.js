@@ -126,6 +126,7 @@ function ksEvents(G, e) {
   const P = G.player, u = e.u && G.byId[e.u], nm = u ? (u === P ? '你' : u.name) : '';
   switch (e.k) {
     case 'ksFull': banner('镇压度够了', '#9fe0c8', 2); sfx('quest'); break;
+    case 'ksWave': banner('第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
     case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
     case 'ksFire': if (u === P) toast('你被毕方点着了，离队友远一点！', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
     case 'ksRage': feed(nm + ' 狂怒了', '#ff7060'); break;

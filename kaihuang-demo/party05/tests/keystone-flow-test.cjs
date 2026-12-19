@@ -57,11 +57,11 @@ function exercise(){
   // 五个本两层各跑一次：镇压度满了才进最后一区，通关结算
   KS_DG.forEach((id,i)=>{
     const g=G=newDungeon(ps,id,991,{auto:true,ks:{lv:2,aff:[KS_WEEK[i%4]]}}), K=g.ks, last=g.dg.stages.length-1;
-    let wipes=0, deaths=0, entered=-1, gates=0, clears=[];
+    let wipes=0, deaths=0, entered=-1, gates=0, clears=[], waves=0;
     for(let n=0;n<120000 && !g.result;n++){
       tickG(g);
       if(g.stageI===last && entered<0)entered=K.sup;
-      for(const e of g.ev){if(e.k==='ksDeath')deaths++;if(e.k==='ksGate')gates++;if(e.k==='clear')clears.push(e.i)}
+      for(const e of g.ev){if(e.k==='ksDeath')deaths++;if(e.k==='ksGate')gates++;if(e.k==='clear')clears.push(e.i);if(e.k==='ksWave')waves++}
       if(g.state==='wipe'){wipes++;retryStage(g)}
       if(n%60===0)check.ok(g.units.every(u=>[u.x,u.y,u.hp].every(Number.isFinite)),id+' 数值异常');
       g.ev.length=0;
@@ -69,13 +69,15 @@ function exercise(){
     check.equal(g.result,'win',id+' 两层没打通');
     check.ok(K.done && K.res,id+' 没出结算');
     check.ok(entered>=KS_NEED,id+' 镇压度不够就进了最后一区');
-    check.ok(K.sup>=KS_NEED && K.sup<=KS_REQ_BP+KS_OPT_MOB*8);
+    check.ok(K.sup>=KS_NEED && K.sup<=KS_REQ_BP+KS_OPT_MOB*12);
+    check.ok(waves>=2,id+' 两个小怪厅都放了第二波');
+    for(const k in K.req)check.ok(K.dead[k],id+' 必经小怪（含第二波）都打掉了 '+k);
     check.equal(K.deaths,deaths);
     check.ok(Math.abs(K.res.time-(g.t-K.t0+KS_DEATH_S*K.deaths))<.5,id+' 计时没算上倒地加时');
     check.equal(K.res.inTime,K.res.time<=K.limit);
     check.equal(K.res.up,ksUp(K.res.time,K.limit));
     check.deepEqual([...new Set(clears)],[0,1,2,3,4]);
-    console.log(id,'两层',Math.round(K.res.time),'/',K.limit,'秒','镇压度',K.sup,'倒地',K.deaths,'团灭',wipes,'词缀',K.aff.join(','));
+    console.log(id,'两层',Math.round(K.res.time),'/',K.limit,'秒','镇压度',K.sup,'倒地',K.deaths,'团灭',wipes,'第二波',waves,'词缀',K.aff.join(','));
   });
 
   // 封门：镇压度没满挡在最后一区外面

@@ -131,4 +131,4 @@ function botTalUnit(G, u) {
    2026-12-19 用 tests/keystone-scale-sim.cjs 校准：满 T1 套 2 到 5 层全限时；T3 套（普通团本毕业）10 层限时约一半；英雄团本装 15 层托管打得完但超时，要玩家自己指挥。
    伤害从 1.08 降到 1.07、遗迹伤害再乘 0.9：碎星巨像按血量百分比的机制在高层一失误就全队倒，遗迹团灭次数是别的本的几倍。 */
 const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
-  limit: { ruins: 390, xiong: 380, xuangong: 395, liubo: 395, tiangui: 375 } };
+  limit: { ruins: 480, xiong: 465, xuangong: 480, liubo: 475, tiangui: 460 } };      // 加了第二波和三只一队的可选小怪以后重定（原来 375–395）
