@@ -548,10 +548,21 @@ const NT_TERROR=(()=>{
     if(s.k==='half'){
       // 半场只画场地里的部分。
       const b=g.byId[g.night.b],a=arenaOf(b),[x,y]=W2S(a.x,a.y),z=VIEW.z;
-      c.clip();c.beginPath();c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);
+      c.clip();c.beginPath();c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);c.clip();
     }
     c.fillStyle=col[0];c.fill('evenodd');
-    c.lineWidth=2;c.strokeStyle=col[2];c.stroke();
+    if(s.k==='half'){
+      // 半场在花纹地板上不显眼：加深一层，再画一条分界虚线，进度从分界线往外推。
+      c.fill('evenodd');
+      const R=1400,cx=dcos(s.a),sy=dsin(s.a),px=-sy,py=cx;
+      const [x0,y0]=W2S(s.x+px*R,s.y+py*R),[x1,y1]=W2S(s.x-px*R,s.y-py*R);
+      c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineWidth=4;c.setLineDash([12,8]);c.strokeStyle=col[2];c.stroke();c.setLineDash([]);
+      if(q>0){
+        const d=q*1000;c.beginPath();
+        [[px*R,py*R],[px*R+cx*d,py*R+sy*d],[-px*R+cx*d,-py*R+sy*d],[-px*R,-py*R]].forEach(([dx,dy],i)=>{const [x,y]=W2S(s.x+dx,s.y+dy);i?c.lineTo(x,y):c.moveTo(x,y)});
+        c.closePath();c.fillStyle=col[1];c.globalAlpha=.55;c.fill();c.globalAlpha=1;
+      }
+    }else{c.lineWidth=2;c.strokeStyle=col[2];c.stroke()}
     c.restore();
     if(q>0&&s.k!=='half'){
       // 进度：圈和环从中间往外长，长条从起点往终点长。
