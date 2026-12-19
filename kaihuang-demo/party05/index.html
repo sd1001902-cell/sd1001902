@@ -47902,22 +47902,24 @@ const MEET = (() => {
 .ms-bar>div{margin-left:auto}
 .ms-bar .ms-ks{border-color:#4f8f8a;color:#bfeae4}
 .ms-frame .ms-kind{display:flex;gap:3px;margin-left:0;flex-shrink:0}
-.ms-frame .ms-kind button{border:1px solid #63503b;border-radius:3px;min-width:44px;height:32px;padding:0 8px;font-size:13px;background:#161310}
+.ms-frame .ms-bar .ms-kind button{border:1px solid #63503b;border-radius:3px;min-width:44px;height:32px;padding:0 9px;font-size:13px;background:#161310}
 .ms-frame .ms-kind [data-v="ks"]{color:#bfeae4}
 .ms-frame .ms-kind [data-v="ks"].ms-on{background:linear-gradient(#23423f,#152826)!important;border-color:#5fa69f!important;color:#d8fff8!important}
 .ms-kskey{gap:7px!important;cursor:default;min-width:0;flex-shrink:1}
 .ms-kskey b{font-size:15px!important;letter-spacing:1px}
+.ms-kskey{overflow:hidden}.ms-kskey b,.ms-kskey small,.ms-ksstat span{white-space:nowrap}
 .ms-ksstat{display:flex;align-items:center;gap:9px;font-size:12px;color:#c8b89a;white-space:nowrap}
 .ms-ksstat b{color:#ffe2a0;font:600 13px var(--serif)}
 .ms-row canvas[data-sf]{flex:none;border:1px solid #806844;border-radius:50%;background:radial-gradient(#655437,#241d13)}
 .ms-row em .ksr{width:18px;height:18px;font-size:10px}
 .ms-row .kstag{display:inline;font-size:10px}
 .ms-page small{margin-left:auto;font-size:11px;color:#9a8e78}
-.ms-body .ms-ksinfo{display:flex;flex-direction:column;gap:6px;padding:6px 8px;overflow:auto}
+.ms-body .ms-info.ms-ksinfo{display:flex;flex-direction:column;gap:6px;padding:6px 8px;overflow:auto}
+.ms-ksinfo>*{flex:none}
 .ms-kshead{display:flex;gap:8px;align-items:center;min-width:0}
 .ms-kshead>div{display:flex;flex-direction:column;min-width:0}
 .ms-kshead b{font:600 15px var(--serif);color:#eed79b}
-.ms-kshead span{font-size:12px;color:#cfc3a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-kshead span{font-size:12px;color:#cfc3a8}
 .ms-ksinfo .ksa{gap:4px}.ms-ksinfo .ksx{flex:1 1 100%;padding:2px 6px 2px 3px}.ms-ksinfo .ksx i{width:22px;height:22px;font-size:12px}
 .ms-ksrow{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;color:#cfc3a8}
 .ms-ksinfo .ms-note{white-space:normal;font-size:11.5px;color:#b5a58a}
@@ -48012,6 +48014,11 @@ const MEET = (() => {
   .ms-body .ms-info{padding:0 4px 4px}
   .ms-list .ms-face{width:30px!important;height:30px!important}
   .ms-list .ms-row small{font-size:10.5px}
+  .ms-ksstat{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;column-gap:6px;row-gap:0;font-size:11px;line-height:1.25}
+  .ms-ksstat button{grid-row:1/3}
+  .ms-ksstat b{font-size:12px}
+  .ms-bar .ms-kskey{gap:5px!important;padding:4px 7px}
+  .ms-kskey b{font-size:14px!important}
 }
 @container(max-width:650px){
   .ms-body{grid-template-columns:minmax(0,1.07fr) minmax(0,1.04fr) minmax(0,1fr)}
