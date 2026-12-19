@@ -6,7 +6,7 @@ function khStageEvents(g){
     if(e.k==='khDuty'){
       const color=e.bad?'#ffa68b':e.ok?'#99deb2':'#ffe095';
       if(!e.ok || !g.khNotice || g.khNotice.task===e.task || g.t>=g.khNotice.until)
-        g.khNotice={s:e.text,task:e.task,color,until:g.t+(e.ok?1.95:e.task==='open'?4.5:e.task==='idle'?8:3.5),bad:e.bad,ok:e.ok};
+        g.khNotice={s:e.text,task:e.task,color,until:g.t+(e.dur>0?e.dur:e.ok?1.95:e.task==='open'?4.5:e.task==='idle'?8:3.5),bad:e.bad,ok:e.ok};
       else feed(e.text,color);
       if(audible)khChime(e.bad?'miss':e.ok?'held':'duty');
     }

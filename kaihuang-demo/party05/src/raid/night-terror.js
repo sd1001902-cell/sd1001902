@@ -263,7 +263,8 @@ const NT_TERROR=(()=>{
     for(const v of w.waves){v.done=false;if(v.soak)v.assign=assign(g,v.soak)}
     T.list.push(w);T.ver++;
     decide(g,w);
-    khCall(g,'ntTerror',w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'));
+    // 提示条一直挂到最后一波落地（普通提示只挂 3.5 秒，长招会提前消失）。
+    if(g.khDuty)ev(g,{k:'khDuty',task:'ntTerror',boss:g.khDuty.mob,u:g.player.id,text:w.name+' · '+(REVIEW[key]?.[1]||'看清地面再走'),dur:w.end-g.t+.3});
     ev(g,{k:'ntTerror',key,u:b.id});
     return w;
   }
@@ -587,10 +588,10 @@ const NT_TERROR=(()=>{
         for(const s of v.shapes)fill(c,s,col,first?q:0,g);
         if(v.soak)for(const s of v.soak){
           fill(c,s,COL.soak,q,g);
-          const [x,y]=W2S(s.x,s.y),cnt=liveP(g).filter(u=>len2(u.x-s.x,u.y-s.y)<=s.r+6).length;
+          const [x,y0]=W2S(s.x,s.y),y=y0-s.r*VIEW.z*KY-12,cnt=liveP(g).filter(u=>len2(u.x-s.x,u.y-s.y)<=s.r+6).length;
           c.font='700 15px '+FONT;c.textAlign='center';c.textBaseline='middle';
-          c.lineWidth=3;c.strokeStyle='#1a1214';c.strokeText(cnt+'/'+s.need,x,y);
-          c.fillStyle=cnt>=s.need?'#b6f5c0':'#ffe08a';c.fillText(cnt+'/'+s.need,x,y);
+          c.lineWidth=3;c.strokeStyle='#1a1214';c.strokeText('站够 '+cnt+'/'+s.need,x,y);
+          c.fillStyle=cnt>=s.need?'#b6f5c0':'#ffe08a';c.fillText('站够 '+cnt+'/'+s.need,x,y);
         }
         if(first&&w.spread)for(const s of v.shapes)if(s.mark===g.player.id){
           const [x,y]=W2S(s.x,s.y);
