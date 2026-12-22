@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`d13e70e8`](https://github.com/sd1001902-cell/sd1001902/commit/d13e70e86d30f79e00b1855b5ecf33bee31df77f)。05 入口最近改动 [`d13e70e8`](https://github.com/sd1001902-cell/sd1001902/commit/d13e70e86d30f79e00b1855b5ecf33bee31df77f)，文件哈希 `aaf20d095a1a9ea34f22fadf17e071a9237e1073`。
+最近游戏提交 2026-12-23 · [`f30d71a8`](https://github.com/sd1001902-cell/sd1001902/commit/f30d71a8267a10e545f4798c3f1511f58815b244)。05 入口最近改动 [`f30d71a8`](https://github.com/sd1001902-cell/sd1001902/commit/f30d71a8267a10e545f4798c3f1511f58815b244)，文件哈希 `73c3fa1c17d6d912398651ceb222ef80e1d8789c`。
 
 05 源码共 308 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 153](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 26](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 22](../../kaihuang-demo/party05/src/raid/) · [render · 25](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 21](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 用 IndexedDB 存放可恢复副本，原角色键兼容，云端冲突先确认。关键结算优先存，后台回来由玩家恢复。只取当前场景的地图，离线保留成功加载的旧页。
+本次设计记录 · 队友按现有装备参战，2–3 层限时放宽 10%，补齐申请和车队缺口。猰貐不再无限回血，周宝箱最多排队三周。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
