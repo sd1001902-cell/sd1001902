@@ -485,8 +485,10 @@ const MEET = (() => {
     // 私信可预览有空位的另一支队。离开预览不改常用阵容，只有保存或出发会采用。
     const letter=chat?.letter && chat.owner===CH && chat.dg===id;
     roster(q,id,letter?chat.ix:(readPlans()['pick'+sizeOf(id)]===1?1:0));
+    if(letter&&chat.swap>=0&&!q.S[chat.swap]?.self)q.B[chat.swap]=null;
     if(letter&&!chat.ids.length)q.hint='赴约的队友已在阵中，确认阵容后出发';
     else if(chat){const i=khChatSeat(q,chat);if(i>=0){pool(q);selectRow(q,i)}}
+    if(letter&&chat.complete){fill(q);q.hint=enough(q.S,q.B)?'队员已到齐，可以出发':'有位置空着，请补齐队员'}
     if(kind==='ks')setKind(q,'ks');
     e.onclick=ev=>{
       const b=ev.target.closest('[data-ms-act]');if(!b||b.disabled)return;

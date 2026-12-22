@@ -2,7 +2,7 @@
 const khAutoDesk=(()=>{
   const rules={fair:['提升优先','综合实际提升、出勤和掷点，也会照顾最近没拿到装备的成员。'],
     roll:['需求掷点','只有能穿且有提升的人才掷点，点数高的拿装备。'],
-    dkp:['DKP 积分','打倒五人本首领得 2 分，团本得 5 分。按积分出价，获胜者扣分。'],
+    dkp:['出勤积分','打倒五人本首领得 2 分，团本得 5 分。按积分出价，获胜者扣分。'],
     lead:['团长分配','团长根据提升幅度和个人判断分配，公正度会影响决定。']};
   const title=(i)=>KH_AUTO_TITLES[i]||KH_AUTO_TITLES.member;
   const button=g=>'<button id="gauto" class="btn'+(khAutoUnread(g)?' dot':'')+'">公会日报</button>';
@@ -68,6 +68,16 @@ const khAutoDesk=(()=>{
           '<small>'+(r.lead!=null?name(W,r.lead)+' · ':'')+(r.manual?'会长召集':'自主召集')+'</small></span><span>›</span></button>';
       }
     }
+    const events=(g.chronicle||[]).slice(0,15);
+    const pairs=new Set();
+    for(const m of g.mem){
+      const p=W.P[m.i],other=khBondList(g,p)?.[0]?.p;
+      if(other&&pairs.size<6)pairs.add([p.n,other.n].sort().join('、'));
+    }
+    const notes=events.map(e=>'<div class="ao-row"><time>'+khLifeClock(e.t)+'</time> '+esc(khPalNewsText(e.x))+'</div>').join('');
+    const who=g.mem.slice().sort((a,b)=>(W.P[b.i]?.train?.t||0)-(W.P[a.i]?.train?.t||0)).slice(0,8);
+    const updates=who.map(m=>btn('card',m.i,esc(W.P[m.i].n)+' · '+socLv(W,W.P[m.i],socNow())+' 级')).join('');
+    body+=sub('成员近况')+updates+(pairs.size?sub('熟人搭档')+note(esc([...pairs].join('　'))):'')+sub('公会日志')+(notes||note('还没有新消息'));
     return grid(aside,body);
   }
   const roster=q=>[q.dg,q.lead?.p.i,...q.team.map(u=>[u.p.i,u.tree,u.role])].join('|');
@@ -135,7 +145,7 @@ const khAutoDesk=(()=>{
     }).join('');
     const post=u.post||m.office||'member',before=['vice','captain','mentor','recruit'].includes(post)&&members.find(v=>v.office===post&&v!==m);
     const roles={vice:'团长缺席时优先代班',captain:'优先带十人团本',mentor:'优先带五人本',recruit:'协助物色新成员，入会仍由你批准',elite:'优先参加活动',member:'按天赋和队伍需要入选',trial:'老成员优先，空缺时补位'};
-    const body='<div class="ao-row">'+face(p,lv,36)+'<span class="ao-expand"><b>'+esc(p.n)+' · '+title(m.office)+'</b><small>'+esc(SOC_PERS[p.p].n)+'　出勤 '+(m.autoRuns||0)+' 次 · 带团 '+(m.autoLed||0)+' 次 · '+(m.dkp||0)+' DKP</small></span>'+
+    const body='<div class="ao-row">'+face(p,lv,36)+'<span class="ao-expand"><b>'+esc(p.n)+' · '+title(m.office)+'</b><small>'+esc(SOC_PERS[p.p].n)+'　出勤 '+(m.autoRuns||0)+' 次 · 带团 '+(m.autoLed||0)+' 次</small></span>'+
       btn('card',m.i,'资料')+'</div><div class="ao-apt">'+
       [['领导',apt.command],['战术',apt.tactics],['公正',apt.fair],['责任',apt.duty],['人缘',apt.pop]].map(([key,n])=>'<span>'+key+'<b>'+n+'</b></span>').join('')+'</div>'+
       '<div class="ao-select ao-office">'+sort.map(k=>selected('post',k,post,title(k))).join('')+'</div>'+

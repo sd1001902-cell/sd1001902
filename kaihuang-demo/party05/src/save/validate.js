@@ -307,6 +307,7 @@ function khCheckImport(save,repair=false){
       }
     }
     if(ch.guild!=null)guild(ch.guild,ch.fac);
+    need(khPalsValid(ch,W),'好友名单异常');
     if(ch.khRel!==undefined)need(khRelValid(ch,W),'故交记录异常');
   }
   return save;

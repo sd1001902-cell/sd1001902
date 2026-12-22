@@ -447,14 +447,19 @@ function ksMail(ch, t = socNow(), rnd = SOC.rnd) {
   if (!S.dm || S.dm.d !== d) S.dm = { d, n: 0, t: 0 };
   if (S.dm.n >= cap || t - S.dm.t < 2 * 3600e3 || rnd() > .6) return 0;
   const role = roleOfChar(ch), inv = ksGroups(t).find(gr => gr.miss.includes(role) && gr.req && s >= gr.req * 1.6 && W.P[gr.lead]);
-  let p, x;
-  if (inv && rnd() < .4) { p = W.P[inv.lead]; x = socFill(socPick(KS_T.inv, rnd), p, W, { lv: inv.lv, dg: inv.dg, need: ROLE_N[role], me: ch.name }) }
+  let p, x, ks;
+  if (inv && rnd() < .4) { p = W.P[inv.lead];ks={dg:inv.dg,lv:inv.lv,own:false} }
   else {
-    const c = ksOnline(W, t).filter(y => y.o.score < s * .6 && !ksKickedNow(S, y.p.i, wk)); if (!c.length) return 0;
+    if(!ch.keystone)return 0;
+    const c = ksOnline(W, t).filter(y => ksNeedRoles().includes(ksRoleP(y.p))&&khPalMaySend(ch,y.p,t)&&y.o.score < s * .6 && !ksKickedNow(S, y.p.i, wk)); if (!c.length) return 0;
     const y = socPick(c, rnd); p = y.p;
-    x = socFill(socPick(KS_T.dm, rnd), p, W, { lv: clamp(y.o.best + 2, KS_MIN, 18), dg: socPick(KS_DG, rnd), score: s, can: KS_CAN[ksRoleP(p)] });
+    ks={dg:ch.keystone.dg,lv:ch.keystone.lv,own:true};
   }
-  if (khLetterSend(ch, p, x, 'chat', '', t)) { S.dm.n++; S.dm.t = t; n++ }
+  const name='+'+ks.lv+' '+ksDgN(ks.dg);
+  x=(ks.own?['带我打个'+name+'呗？',name+'，我能跟一趟吗？','你开'+name+'的时候喊我呗','求带'+name+'！','想跟你打'+name+'，行吗？']:
+    ['我开'+name+'了，就差你！',name+'缺个'+ROLE_N[role]+'，来吗？','我这儿有'+name+'，一起？']).find(x=>khPalMaySend(ch,p,t,x));
+  const m=x&&khPalPost(ch,p,x,ks.own?'help':'invite',ks.dg,t);
+  if(m){m.ks=ks;S.dm.n++;S.dm.t=t;n++}
   return n;
 }
 // 存档校验：ch.ksSoc

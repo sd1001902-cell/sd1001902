@@ -193,7 +193,7 @@ function buildSoc() {
   for (const b of $$('#stabs .tab')) b.onclick = () => { sfx('click'); SOCU.pendingMember=null; SOCU.tab = b.dataset.k; SOCU.gv = ''; buildSoc() };
   if(!G){
     const b=document.createElement('button');
-    b.className='tab'+(khRelUnread()?' dot':'');b.id='kh-knows';b.textContent='故交';
+    b.className='tab'+(khRelUnread()?' dot':'');b.id='kh-knows';b.textContent='好友';
     b.onclick=()=>{sfx('click');khBondsOpen(null,'',()=>{uiShow('soc');buildSoc()})};
     $('#stabs').insertBefore(b,$('#stabs .on2'));
   }
@@ -202,11 +202,11 @@ function buildSoc() {
   else if (!g) h = socNewHtml();
   else if (SOCU.gv === 'app') h = socAppHtml();
   else if (SOCU.gv === 'auto') h=khAutoHtml(W,g);
-  else if (SOCU.gv === 'life') h = khLifeHtml(W,g);
+
   else h = socGuildHtml();
   B.innerHTML = h; paintSocIcons($('#s-soc')); paintEmbs(B); paintIcons(B); paintFaces(B);
   if ($('#slog')) socLogFill(true);
-  socWire(B);khLifeWire(B);khAutoWire(B);
+  socWire(B);khAutoWire(B);
 }
 // 频道满 90 条后会滚动淘汰。按消息对象确定增量，同毫秒同内容也不会丢。
 function socLogFill(all, send=false) {
@@ -356,7 +356,7 @@ function socGuildHtml() {
   const mem = guildMem(W, g).map(p => { const st = socStatus(W, p, now); return { p, lv: socLv(W, p, now), st, on: st[1], t: socLast(W, p, now) } }).sort((a, b) => b.on - a.on || b.t - a.t || b.lv - a.lv);
   const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + '</b>' + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '<em>' + (s >= 0 && typeof botSpecN === 'function' ? botSpecN(cls, nm) + '·' : '') + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
   return '<div class="ghead"><canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
-    khLifeButton(g)+khAutoButton(g)+'<button class="btn' + (app ? ' dot' : '') + '" id="gapp">' + socFaceCv(app ? g.app.list[0].i : -2, 1, 18) + ' 申请 ' + app + '</button></div>' +
+    khAutoButton(g)+'<button class="btn' + (app ? ' dot' : '') + '" id="gapp">' + socFaceCv(app ? g.app.list[0].i : -2, 1, 18) + ' 申请 ' + app + '</button></div>' +
     '<div class="gmain"><div class="gmem">' + row(-1, CH.name + '（会长）', CH.cls, CH.race, CH.lv, '在线', 1, 1) + mem.map(m => row(m.p.i, m.p.n, m.p.c, m.p.r, m.lv, m.st[0], m.on, 0)).join('') + '</div>' +
     '<div class="gchat"><div class="slog" id="slog"></div>' + socLfgHtml() + socQuickHtml('g') + socInHtml() + '</div></div>';
 }
@@ -374,21 +374,16 @@ function socCard(i) {
     '<h3>' + esc(p.n) + '</h3><div class="fc" style="color:' + FAC[p.f].col2 + '">' + FAC[p.f].n + '</div>' +
     '<div class="rws"><span class="rw">' + cvs('data-ui="char"', 18) + RACE[p.r].n + clsN(p.c, p.f) + (typeof botSpecN === 'function' ? '（' + botSpecN(p.c, p.n) + '系）' : '') + '</span><span class="rw">' + cvs('data-ui="xp"', 18) + lv + ' 级</span><span class="rw">' + cvs('data-ui="il"', 18) + '装等 ' + socIl(p, lv) + '</span></div>' +
     '<div class="gd">' + (gd && gd.me ? cvs('data-emb="' + CH.guild.e + '|' + CH.guild.c + '|' + guildLv(CH.guild) + '"', 22) : '<canvas data-soc="guild" data-col="#a89f8c" width="40" height="40" style="width:20px;height:20px"></canvas>') + (gd ? '【' + esc(gd.n) + '】' + (gd.me ? '<span class="ok">你的公会</span>' : '') : '<span class="dim">没有公会</span>') + '</div>' +
-    '<div class="gd"><span class="tg2" style="background:' + SOC_REP_COL[socRep(p)] + ';color:#14110e">' + socRep(p) + '</span>' + (p.kick ? '<span class="bad">被你踢过 ' + p.kick + ' 次</span>' : p.wk ? '<span class="dim">听说被人踢过</span>' : '') + '</div><div class="gd"><span class="' + (st[1] ? 'ok' : 'dim') + '">● ' + (st[1] ? '在线' : '上次上线 ' + st[0]) + '</span></div>' +
-    '<div class="sig"><span class="tg2">' + P.n + '</span>「' + P.sig[p.sg % P.sig.length] + '」</div>'+khLifeCardInfo(p)+'</div></div>';
+    '<div class="gd"><span class="'+(st[1]?'ok':'dim')+'">● '+(st[1]?'在线':'上次上线 '+st[0])+'</span></div></div></div>';
+  paintIcons(e);paintEmbs(e);paintSocIcons(e);e.classList.add('on');khGuildCard(e,p,lv);
+  khInviteCard(e,p);socMention(e,p);
   if(!G&&p.f===CH.fac&&p.n!==CH.name){
-    const b=document.createElement('button');
-    b.id='kh-friend'; b.textContent=khRelProfile(p).stage+' · 故交录 ›';
-    b.onclick=()=>{sfx('click');e.classList.remove('on');khBondsOpen(p.i,'people')};
-    e.querySelector('.fc').appendChild(b);
+    const host=e.querySelector('.pc').lastElementChild,actions=document.createElement('div');
+    actions.className='kh-invite-actions';host.appendChild(actions);
+    const button=(x,fn)=>{const b=document.createElement('button');b.className='btn sm';b.textContent=x;b.onclick=fn;actions.appendChild(b)};
+    if(!khPals().includes(i))button('＋加好友',()=>{if(khPalEdit(p))socCard(i)});
+    button('发消息',()=>{e.classList.remove('on');khBondsOpen(i)});
   }
-  if(!G&&p.f===CH.fac){
-    const life=document.createElement('button');
-    life.id='kh-personal-life';life.textContent='生平 ›';
-    life.onclick=()=>{sfx('click');e.classList.remove('on');khBondsOpen(p.i,'saga')};
-    e.querySelector('.fc').appendChild(life);
-  }
-  paintIcons(e); paintEmbs(e); paintSocIcons(e); e.classList.add('on'); khGuildCard(e,p,lv); khInviteCard(e,p); socMention(e,p); khLifeCardWire(e,p);
 }
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
 function socSaveQuiet() { if(typeof khWriteDisk==='function')return khWriteDisk() }      // 只写存档，不碰 CH.last（不然后台挂着也算在线，离线挂机就没了）
@@ -498,14 +493,14 @@ function socBanner(c, x, y, u, t, g) {
 
 // 故交入口沿用主城按钮和朱砂未读点，战斗中不弹窗也不改变操作焦点。
 function khRelUnread(){
-  return !!(CH?.khRel?.mail.some(m=>!m.read)||CH?.guild?.aff?.cases?.length||CH?.guild?.aff?.offer);
+  return !!(CH?.khRel?.mail.some(m=>!m.read)||CH?.khPalAsk?.length);
 }
 function khRelGate(bar){
   bar.querySelector('#kh-friends')?.remove();
   const b=document.createElement('button');
   b.className='btn cb'+(khRelUnread()?' dot':'');b.id='kh-friends';
-  b.innerHTML='<canvas width="66" height="66" style="width:22px;height:22px"></canvas>故交';
-  b.onclick=()=>{sfx('click');khBondsOpen(null,CH.khRel?.mail.some(m=>!m.read)?'mail':khRelUnread()?'news':'')};
+  b.innerHTML='<canvas width="66" height="66" style="width:22px;height:22px"></canvas>好友';
+  b.onclick=()=>{sfx('click');khBondsOpen()};
   bar.insertBefore(b,bar.querySelector('.socb2'));
   const c=b.querySelector('canvas').getContext('2d');
   c.scale(3,3);c.lineJoin='round';c.lineWidth=1.1;

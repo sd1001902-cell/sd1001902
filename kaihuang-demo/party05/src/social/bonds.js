@@ -108,6 +108,7 @@ function khRelNews(ch,p,x,t=socNow(),j=-1){
 function khRelTxn(fn){
   if(!CH||khOtherSave())return false;
   const who=CH,old=who.khRel?JSON.parse(JSON.stringify(who.khRel)):null,at=who.last,stamp=SAVE.t;
+  const {khPals,khPalAsk,gold}=who;
   let ok=false;
   try{
     if(fn()===false)return false;
@@ -117,7 +118,7 @@ function khRelTxn(fn){
   }finally{
     if(!ok){
       if(old)who.khRel=old;else delete who.khRel;
-      who.last=at;SAVE.t=stamp;
+      Object.assign(who,{khPals,khPalAsk,gold});who.last=at;SAVE.t=stamp;
     }
   }
 }
@@ -167,5 +168,93 @@ function khRelGreet(p){
     r.greetings=(r.greetings||0)+1;r.greetAt=now;r.talkDay=socDayN(now);
     khRelChange(CH,p,[gain?3:0,0,0],'talk',gain?'你捎去问候，对方回了信。':'',now);
     return !!khLetterSend(CH,p,reply,'chat','',now,storyNow?.topic);
+  });
+}
+
+// 好友只代表主动互加。旧交情只在第一次建立名单时读取一次，移除好友保留旧记录。
+function khPals(ch=CH){
+  if(!ch||!SAVE.soc)return [];
+  if(!ch.khPals)ch.khPals=Object.values(ch.khRel?.people||{})
+    .filter(r=>khRelRank(r)>=2&&SAVE.soc.P[r.i]?.f===ch.fac&&SAVE.soc.P[r.i].n!==ch.name)
+    .sort((a,b)=>b.close-a.close||b.last-a.last||a.i-b.i).slice(0,20).map(r=>r.i);
+  ch.khPalAsk ||= [];
+  return ch.khPals;
+}
+function khPalsValid(ch,W){
+  const known=i=>Number.isSafeInteger(i)&&i>=0&&W?.P[i]?.f===ch.fac;
+  const pals=ch.khPals,ask=ch.khPalAsk;
+  return (pals===undefined||Array.isArray(pals)&&pals.length<=50&&new Set(pals).size===pals.length&&pals.every(known))&&
+    (ask===undefined||Array.isArray(ask)&&ask.length<=5&&ask.every(a=>a&&known(a.i)&&!pals?.includes(a.i)&&Number.isFinite(a.t)&&a.t>=0&&a.t<864e13)&&new Set(ask.map(a=>a.i)).size===ask.length);
+}
+function khPalEdit(p,mode='add'){
+  if(!p||SAVE.soc?.P[p.i]!==p||p.f!==CH?.fac||p.n===CH.name)return false;
+  const pals=khPals(),i=p.i;
+  if(mode==='add'&&!pals.includes(i)&&pals.length>=50){toast('已满 50 位好友');return false}
+  const ok=khRelTxn(()=>{
+    CH.khPalAsk=CH.khPalAsk.filter(a=>a.i!==i);
+    if(mode==='remove')CH.khPals=pals.filter(id=>id!==i);
+    if(mode==='add'&&!pals.includes(i)){
+      CH.khPals=[...pals,i];
+      khRelChange(CH,p,[1,0,0],'pal','加为好友。');
+    }
+  });
+  if(ok&&mode==='add')toast('已加 '+p.n+' 为好友');
+  return ok;
+}
+// 只对这次真正一起通关的伙伴发申请。处理过即计入当日限额。
+function khPalFinish(g){
+  if(!CH||!SAVE.soc||!g||g.khPalDone||g.result!=='win')return;
+  g.khPalDone=true;
+  const ch=CH,pals=khPals(),t=socNow(),d=socDayN(t),rel=khRel(ch,true);
+  if(pals.length>=50||ch.khPalAsk.length>=5||g.ks&&!g.ks.res?.inTime||g.st?.deaths>=g.party.length)return;
+  if(rel.askDay!==d){rel.askDay=d;rel.askCount=0}
+  for(const u of g.party){
+    if(rel.askCount>=2||ch.khPalAsk.length>=5)break;
+    const p=khRelFighter(g,u,true);
+    if(!p||pals.includes(p.i)||ch.khPalAsk.some(a=>a.i===p.i)||!socOnline(SAVE.soc,p,t))continue;
+    const r=khRelPerson(ch,p,true);
+    if(r.lastAsk>=d-7)continue;
+    r.lastAsk=d;rel.askCount++;
+    ch.khPalAsk.unshift({i:p.i,t});
+    break;
+  }
+}
+function khPalButton(g,u){
+  if(u.kind!=='bot'||!CH||!SAVE.soc)return '';
+  const p=khRelFighter(g,u);
+  if(p&&khPals().includes(p.i))return '';
+  return '<button class="kp-plus" data-kp-add="'+g.party.indexOf(u)+'">＋好友</button>';
+}
+function khPalWire(g){
+  const ch=CH;
+  for(const b of $$('#pbody [data-kp-add]'))b.onclick=()=>{
+    if(g!==G||CH!==ch||b.disabled||khOtherSave())return;
+    const u=g.party[+b.dataset.kpAdd],W=socWorld();
+    if(!u||!W)return;
+    const before=W.P.length;
+    // 临时队员没有编号时只在点击加好友后登记。不能凭同名认作另一位居民。
+    let p=khRelFighter(g,u);
+    if(!p&&u.soc===undefined&&W.P.length<512&&u.name!==ch.name){
+      const alias=W.P.some(q=>q.f===ch.fac&&q.n===u.name)?crewName(MRND,new Set(W.P.map(q=>q.n))):'';
+      p=khInviteCreate(W,{n:u.name,c:u.cls,r:u.race,lv:u.lv},alias);
+    }
+    if(!p){toast('没有找到这位队友');return}
+    if(khPalEdit(p)){b.textContent='已添加';b.disabled=true}
+    else if(W.P.length>before)W.P.pop();
+  };
+}
+function khPalQuick(p,k){
+  const now=socNow(),W=SAVE.soc;
+  if(!socOnline(W,p,now)){toast('对方暂时离线，等上线再聊');return false}
+  const dg=k===1?khLetterTarget(p,now):'';
+  const lines=['在吗','一起打本？','最近缺什么装备','哈哈哈'];
+  const eq=socEq(p,socLv(W,p,now)),slot=SLOTS.slice().sort((a,b)=>(ITEM[eq[a]]?.il||0)-(ITEM[eq[b]]?.il||0))[0];
+  const msg=['在呢，你说',dg?ksDgN(dg)+'，一起走？':'暂时没合适的本，晚点约？','想换个'+khFitLabel(slot)+'，有合适的喊我','哈哈，什么事这么开心？'][k];
+  return khRelTxn(()=>{
+    const m=khLetterSend(CH,p,msg,'chat',dg,now);
+    if(!m)return false;
+    m.sent=lines[k];m.read=true;
+    if(!dg)m.state='reply';
+    khRelMention(CH,p,now);
   });
 }

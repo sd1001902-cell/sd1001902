@@ -192,7 +192,7 @@ function khAffResolve(g,a,W,p,m,card,key,t){
     if(a.lesson===d||marks[k]>=3||marks.reduce((n,v)=>n+v,0)>(m.autoRuns||0))return false;
     marks[k]++;a.lesson=d;
     const apt=khAutoApt(W,p,m);
-    note='一起研习了'+['临场指挥','首领战术','公正分配'][k]+'，'+['指挥','战术','公正'][k]+'达到 '+[apt.command,apt.tactics,apt.fair][k]+'。';
+    note='练习了'+['临场指挥','首领战术','公正分配'][k]+'，'+['指挥','战术','公正'][k]+'达到 '+[apt.command,apt.tactics,apt.fair][k]+'。';
     change=[2,1,2];khLifeChange(g,m,p,2,'会长指导',t);
   }else if(key==='explain'||key==='wait'){
     const idx=a.cases.findIndex(e=>'case'+e.key===card.id&&e.i===p.i);
@@ -227,22 +227,50 @@ function khAffResolve(g,a,W,p,m,card,key,t){
   khRelChange(CH,p,change,'guild',note,t);khRelNews(CH,p,note,t);
   return true;
 }
-function khAffAct(card,key,back){
+function khAffAct(card,key,back,mail=null){
   const g=CH?.guild,W=SAVE.soc,t=socNow();
   const refresh=()=>{if(typeof back==='function')back()};
   if(G||!g||!W||KH_AUTO_BUSY||W.d!==socDayN(t)||khOtherSave()){
-    toast('请回主城后重新打开公会议事');refresh();return;
+    toast('请回主城后再回复');refresh();return;
   }
   const current=khAffCards().find(c=>c.id===card.id&&c.i===card.i),p=W.P[card.i],m=khLifeMember(g,p);
   if(!current?.actions.some(a=>a.key===key)||!m||!khGuildOwn(CH,p)){toast('议事内容已更新');refresh();return}
   const old={...g},u=p.u;
   const ok=khRelTxn(()=>{
     Object.assign(g,JSON.parse(JSON.stringify(g)));
-    return khAffResolve(g,khAffState(g),W,p,khLifeMember(g,p),current,key,t);
+    if(!khAffResolve(g,khAffState(g),W,p,khLifeMember(g,p),current,key,t))return false;
+    if(mail&&key!=='review'){
+      mail.state='reply';mail.read=true;
+      mail.answer=({wait:'下次优先',explain:'一起复盘',stay:'留下吧',leave:'好走'})[key];
+      mail.reply=({wait:'多谢会长！',explain:'好，咱们一起看看',stay:'行，我留下',leave:'谢谢！以后有空一起玩'})[key];
+    }
+    return true;
   });
   if(!ok){
     for(const field of Object.keys(g))if(!(field in old))delete g[field];
     Object.assign(g,old);p.u=u;
-  }else if(key!=='review')toast(key==='duel'?g.chronicle[0].x:'已记入公会动态');
+  }else if(key!=='review')toast(key==='duel'?g.chronicle[0].x:'已记入公会日报');
   refresh();
+}
+
+// 主城每天处理一次既有课程、切磋和带新安排。转会及分装意见始终留给会长在私聊里回复。
+function khPalGuildDaily(W,t){
+  const g=CH?.guild,d=socDayN(t);
+  if(!g?.mem.length||G||KH_AUTO_BUSY||W!==SAVE.soc||W.d!==d||g.aff?.palDay===d||khOtherSave())return false;
+  const a=khAffState(g);
+  a.palDay=d;
+  for(const card of khAffCards()){
+    if(!/^(duel|train)/.test(card.id)||!card.actions.length)continue;
+    const p=W.P[card.i],m=khLifeMember(g,p);
+    khAffResolve(g,a,W,p,m,card,card.actions[0].key,t);
+  }
+  for(const {i} of khKinAgenda(W,CH)){
+    const choice=khKinChoice(W,W.P[i],CH,true);
+    const o=choice?.options.find(o=>['一起复盘','带新分团','结盟共建'].includes(o.label));
+    if(o)o.act();
+  }
+  return true;
+}
+function khPalNewsText(x){
+  return String(x).replace(/忠诚度回升到\s*\d+/g,'心情好多了').replace(/研习/g,'练习').replace(/出价\s*\d+\s*DKP/g,'出勤积分优先');
 }

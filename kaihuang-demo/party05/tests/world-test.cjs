@@ -61,6 +61,8 @@ function trial(){
   SAVE.chars=[CH];SAVE.cur=0;
   const W=socWorld(),p=W.P.find(p=>p.f===CH.fac);
   khRelChange(CH,p,[1,2,3],'first','共同的初战',socNow());
+  check(khPals(CH).length===0&&!CH.khPalAsk.length,'初识不是好友，也不应生成申请');
+  check(khPalsValid(CH,W),'新建好友名单异常');
   const source=JSON.stringify(SAVE);
   const same=JSON.stringify;
   const style=heroLook(CH);
@@ -111,4 +113,4 @@ const env={
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
   .runInNewContext(env,{timeout:60000});
 const {frames,people}=env.result;
-console.log('通过 · '+frames+' 帧试穿与染色、24 位营地人物、'+people+' 位伙伴身份、4 种相册插画、8 种天气时辰');
+console.log('通过 · '+frames+' 帧试穿与染色、24 位营地人物、'+people+' 位伙伴身份、好友名单与 4 种历史插画、8 种天气时辰');

@@ -194,11 +194,11 @@ function khGuildGivePanel(q,r,panel,back,next){
   });
 }
 function khGuildCard(el,p,lv){
-  const kit=khGuildKit(p,lv), pc=el.querySelector('.pc');
+  const kit={eq:socEq(p,lv),log:p.kit?.log||[]}, pc=el.querySelector('.pc');
   if(!kit||!pc)return;
   const hero=pc.querySelector('canvas[data-look]');
   if(hero)paintLook(hero,KH_FUSION.companion(WEAR.look(p.c,p.r,p.f,kit.eq),p.n),false);
-  const b=document.createElement('button');b.className='btn sm';b.textContent='查看装备 · '+khGuildIl(kit.eq);
+  const b=document.createElement('button');b.className='btn sm';b.textContent='看装备';
   b.style.cssText='margin-top:9px;min-height:32px';pc.lastElementChild.appendChild(b);
   b.onclick=()=>{
     const row=SLOTS.map(s=>{

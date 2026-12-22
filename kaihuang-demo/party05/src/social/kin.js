@@ -456,7 +456,7 @@ function khKinAgenda(W,ch){
   }
   return out;
 }
-function khKinChoice(W,p,ch){
+function khKinChoice(W,p,ch,auto=false){
   const req=khKinRequest(W,p,ch,socNow());
   if(!req)return null;
   const guild=ch.guild;
@@ -491,9 +491,10 @@ function khKinChoice(W,p,ch){
         const line=k==='ally'?'与「'+KH_KIN_NAMES[p.f][req.group]+'」联训':k==='stay'?'留队，陪老队员磨合':'领一支新人成长团';
         khSagaEvent(W,p,t,'guild',p.n+' 收到会长的安排，接下来七天'+line+'。');
       }
-      ok=saveGame();
+      if(auto)khLifeLog(ch.guild,p.n+' · '+({talk:'已约好一起复盘',split:'开始带新人',join:'分团结盟，共同训练',stay:'留队磨合'})[k],[p.i],t);
+      ok=auto||saveGame();
     }finally{if(!ok)W.life=prev}
-    toast(ok?'已记下这次商议':'未能保存，已撤回这次商议');
+    if(!auto)toast(ok?'已记下这次商议':'未能保存，已撤回这次商议');
     return !!ok;
   }
   return {text:req.text,options:req.choices.map(([k,label])=>({label,act:()=>act(k)}))};

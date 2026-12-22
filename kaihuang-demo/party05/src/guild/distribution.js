@@ -63,7 +63,7 @@ function khAutoPick(g,candidates,lead,t,R){
   }
   const winner=tied[Math.floor(R()*tied.length)];
   if(rule==='dkp')winner.m.dkp-=winner.score;
-  const why=rule==='dkp'?'出价 '+winner.score+' DKP':
+  const why=rule==='dkp'?'出勤积分优先':
     rule==='roll'?'需求 '+winner.die+' 点':
     rule==='lead'?'团长指定':'综合优先';
   return {winner,why:why+(extra?' · 加掷 '+winner.tie+' 点':'')};

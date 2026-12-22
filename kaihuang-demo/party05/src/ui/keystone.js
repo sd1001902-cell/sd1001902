@@ -165,7 +165,7 @@ function ksPayNow(g){
   if(!k?.done||!k.res||k.paid||!CH)return k?.out;
   k.out=ksApply(CH,g);
   try{
-    if(k.out){crewAfterRun(g);k.soc=ksSocialAfter(CH,g,k.out)}
+    if(k.out){khPalFinish(g);crewAfterRun(g);k.soc=ksSocialAfter(CH,g,k.out)}
   }finally{
     kcUrgent();saveGame();
   }
@@ -190,7 +190,9 @@ function ksShowResult() {
   if(out.crown)html+='<div class="note ok">20 层限时，获得称号「'+out.crown+'」。</div>';
   if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
   if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
+  html+='<div class="kp-party">'+G.party.filter(u=>u.kind==='bot').map(u=>'<span>'+esc(u.name)+khPalButton(G,u)+'</span>').join('')+'</div>';
   popup(ksDgN(out.dg) + ' · ' + out.lv + ' 层', html + '</div>', [{ t: '回城', big: 1, fn: enterCity }], out.inTime ? 'win' : '');
+  khPalWire(G);
 }
 // 普通五人本打通：满级第一次给镇石，在结算里提一句
 function ksNormalNote(g) {

@@ -86,16 +86,14 @@ function khRelTick(W,now){
   if(last&&now>=last&&now-last<30000)return;
   KH_REL_CLOCK.set(CH,now);
   // 仅主城低频推进。动作只在一轮结束后合并保存，同一账号的其他角色不产生代答。
+  const migrate=!CH.khPals;khPals();
   const saga=khSagaTick(W,now);
   const journey=khJourneyTick(W,now);
   const affairs=khAffTick(W,now);
   const letters=khLettersTick(W,now);
-  if(SCREEN==='city'&&typeof document?.querySelector==='function'){
-    const sc=$('#s-city');
-    if(sc?.querySelector('#khGazette'))khGazetteCity(sc);
-  }
-  if(saga||journey||affairs||letters){
-    if(!khWriteDisk()&&!khLostFocus)toast('故交记录暂未写入，请检查本机空间');
+  const daily=khPalGuildDaily(W,now);
+  if(migrate||saga||journey||affairs||letters||daily){
+    if(!khWriteDisk()&&!khLostFocus)toast('好友消息未保存，请检查本机空间');
   }
 }
 function khRelValid(ch,W){
@@ -115,6 +113,7 @@ function khRelValid(ch,W){
     const z=r.retry;
     if(z!==undefined&&(!map(z)||!time(z.t)||!n(z.n)||!DG_LIST.includes(z.dg)||z.boss!==''&&!Object.hasOwn(MOB,z.boss)||!Number.isFinite(z.left)||z.left<0||z.left>100))return false;
   }
+  if(a.askDay!==undefined&&(!n(a.askDay)||!n(a.askCount)||a.askCount>2))return false;
   if(a.offerDay!==undefined&&!n(a.offerDay))return false;
   if(!a.news.every(m=>map(m)&&person(m.i)&&(m.j===-1||person(m.j))&&time(m.t)&&text(m.x,180)))return false;
   return khLettersValid(a,W)&&a.mail.every(m=>person(m.i))&&khJourneyValid(a,W);

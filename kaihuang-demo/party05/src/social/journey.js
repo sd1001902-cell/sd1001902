@@ -282,7 +282,7 @@ function khJourneyTick(W,now) {
     const {p,s}=next,dg=khLetterTarget(p,now);
     const msg=s?(s.teach?'师父，我出师了！这回换我来照应你。':'出师了，往后咱们就是并肩的队友。')
       :khJourneyReturn(CH,p);
-    khLetterSend(CH,p,msg+(dg?'一起去'+DUNGEON[dg].n+'吗？':''),s?(s.teach?'apprentice':'journey'):'return',dg,now);
+    if(!khPalPost(CH,p,msg+(dg?'一起去'+DUNGEON[dg].n+'吗？':''),s?(s.teach?'apprentice':'journey'):'return',dg,now))return dirty;
     khJourneyBook(CH).sentDay=d;
     if(s)s.sent=true;
     dirty=true;

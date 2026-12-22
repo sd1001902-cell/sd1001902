@@ -2,6 +2,28 @@
 const KH_MAIL_WAIT=30*60e3, KH_MAIL_DAY=86400e3;
 const KH_MAIL_KINDS=['hello','invite','raid','help','share','wish','return','apprentice','journey','chat'];
 const khLetterPact=m=>m.state==='later'||m.state==='go'||m.state==='ask';
+// 限制作用于所有主动私聊，包括秘境、成长与公会请求。只在当下在线时发送。
+function khPalMaySend(ch,p,t,x=''){
+  if(!p||!socOnline(SAVE.soc,p,t))return false;
+  const prior=(ch.khRel?.mail||[]).filter(m=>m.kind!=='chat'&&m.t<=t),day=socDayN(t);
+  const today=prior.filter(m=>socDayN(m.t)===day);
+  if(x&&ch.khRel?.phrases?.some(a=>a.h===khPalLine(x)&&t-a.t<7*KH_MAIL_DAY))return false;
+  return today.length<4&&today.filter(m=>m.i===p.i).length<2&&
+    !prior.some(m=>t-m.t<45*60000||x&&m.x===x&&t-m.t<7*KH_MAIL_DAY);
+}
+// 七天最多 28 句。只留短指纹，避免 24 封信被玩家主动聊天顶掉后重发。
+function khPalLine(x){
+  let h=0;
+  for(let i=0;i<x.length;i++)h=(Math.imul(h,31)+x.charCodeAt(i))>>>0;
+  return h;
+}
+function khPalPost(ch,p,x,kind,dg,t,topic=''){
+  if(x.length>30)x=x.match(/^.{1,29}[。？！]/)?.[0]||x.slice(0,29)+'…';
+  if(!khPalMaySend(ch,p,t,x))return false;
+  const m=khLetterSend(ch,p,x,kind,dg,t,topic);
+  if(m)ch.khRel.phrases=[{h:khPalLine(x),t},...(ch.khRel.phrases||[])].slice(0,28);
+  return m;
+}
 function khLetterSend(ch,p,x,kind='chat',dg='',t=socNow(),topic=''){
   if(!ch||!p||SAVE.soc?.P[p.i]!==p||ch.fac!==p.f||p.n===ch.name||typeof x!=='string'||!x.trim()||!KH_MAIL_KINDS.includes(kind))return false;
   const mail=khRel(ch,true).mail;
@@ -22,18 +44,25 @@ function khLetterSend(ch,p,x,kind='chat',dg='',t=socNow(),topic=''){
   mail.splice(j<0?mail.length:j,0,m);
   return m;
 }
-function khLettersRead(){
+function khLettersRead(i){
   const mail=khRel()?.mail;
-  if(!mail?.some(m=>!m.read))return true;
-  return khRelTxn(()=>{for(const m of mail)m.read=true});
+  if(!mail?.some(m=>m.i===i&&!m.read))return true;
+  return khRelTxn(()=>{for(const m of mail)if(m.i===i)m.read=true});
 }
 function khLettersValid(rel,W){
+  if(rel.phrases!==undefined&&(!Array.isArray(rel.phrases)||rel.phrases.length>28||
+    !rel.phrases.every(a=>a&&Number.isSafeInteger(a.h)&&a.h>=0&&a.h<=4294967295&&Number.isFinite(a.t)&&a.t>=0)))return false;
   if(!rel.mail)return rel.mail===undefined;
   const states=['go','ask','later','met','cancel','expired','decline','reply'];
   const time=t=>Number.isFinite(t)&&t>=0&&t<864e13;
   return Array.isArray(rel.mail)&&rel.mail.length<=24&&rel.mail.every(m=>
     m&&Number.isInteger(m.i)&&m.i>=0&&W?.P?.[m.i]&&time(m.t)&&typeof m.read==='boolean'&&
     typeof m.x==='string'&&m.x.length<=200&&KH_MAIL_KINDS.includes(m.kind)&&
+    (m.ks===undefined||m.ks&&KS_DG.includes(m.ks.dg)&&m.ks.dg===m.dg&&Number.isInteger(m.ks.lv)&&m.ks.lv>=KS_MIN&&m.ks.lv<=KS_TOP&&typeof m.ks.own==='boolean')&&
+    (m.item===undefined||typeof m.item==='string'&&Object.hasOwn(ITEM,m.item))&&
+    (m.gift===undefined||m.gift===10&&m.kind==='share')&&
+    (m.sent===undefined||typeof m.sent==='string'&&m.sent.length<=30)&&
+    (m.issue===undefined||typeof m.issue==='string'&&/^(case|offer)\d+$/.test(m.issue))&&
     (m.topic===undefined||typeof m.topic==='string'&&Object.hasOwn(KH_REUNION_THREADS,m.topic))&&
     (m.dg===undefined||DG_LIST.includes(m.dg))&&(m.state===undefined||states.includes(m.state))&&
     [m.answer,m.reply].every(s=>s===undefined||typeof s==='string'&&s.length<=200)&&
@@ -54,8 +83,15 @@ function khLetterPlan(p,dg,more=false,now=socNow()){
   const W=SAVE.soc;
   if(!p||!khLetterAllowed(dg,now)||!khChatAvailable(W,p,'w',dg,now))return null;
   const first=MEET.chatSlots(dg);
-  for(let k=0;k<2;k++){
-    const {ix,S,B}=k?MEET.chatSlots(dg,1-first.ix):first;
+  for(let k=0;k<3;k++){
+    const {ix,S,B}=k===1?MEET.chatSlots(dg,1-first.ix):first;
+    let swap=-1;
+    // 甲乙队都没有合适空位时仅在预览中临时换一个位置。
+    if(k===2){
+      swap=S.findIndex((s,j)=>!s.self&&B[j]&&khChatSpec(p,s.r)>=0);
+      if(swap<0)return null;
+      B[swap]=null;
+    }
     const seats=S.filter((s,i)=>!s.self&&!B[i]).map(s=>s.r);
     const ids=[],roles=[],names=new Set(B.filter(Boolean).map(m=>m.n));
     const join=q=>{
@@ -76,7 +112,7 @@ function khLetterPlan(p,dg,more=false,now=socNow()){
         .sort((a,b)=>b.v-a.v);
       for(const {q} of pool){if(!seats.length)break;join(q)}
     }
-    return {letter:true,book:true,owner:CH,guild:CH.guild,chn:'w',dg,ix,ids,roles};
+    return {letter:true,swap,complete:more,book:true,owner:CH,guild:CH.guild,chn:'w',dg,ix,ids,roles};
   }
   return null;
 }
@@ -96,13 +132,23 @@ function khLetterActions(m){
   const now=socNow(),p=SAVE.soc?.P[m.i];
   if(!p||p.f!==CH.fac||p.n===CH.name)return [];
   const btn=(key,label,primary=false)=>({key,label,primary});
+  if(m.issue){
+    const card=khAffCards().find(a=>a.i===m.i&&a.id===m.issue);
+    return card?card.actions.map(a=>btn(a.key,({explain:'一起复盘',wait:'下次优先',stay:'挽留',review:'好走',leave:'确认转会'})[a.key]||a.label,a.primary)):[];
+  }
+  if(m.gift)return [btn('take','收下',true),btn('pass','不用啦')];
+  if(m.dg&&!khLetterPact(m)&&now-m.t>=KH_MAIL_DAY)return [];
+  if(m.ks||m.dg&&!m.topic&&['invite','raid','help','wish','chat'].includes(m.kind))
+    return khLetterPact(m)?now<=m.until?[btn('go','走，现在就打',true),btn('cancel','今天不了')]:[]:
+      [btn('go','走，现在就打',true),btn('later','等我半小时'),btn('decline','今天不了')];
+  if(!m.dg&&m.kind==='share'&&!m.topic)return [btn('reply','恭喜',true),btn('envy','羡慕'),btn('guide','带带我')];
   const story=khReunionReply(m);
   if(khLetterPact(m)&&now>m.until)return [];
   if(m.dg&&(khLetterPact(m)||now-m.t<KH_MAIL_DAY)){
     const a=[btn('go','现在开组',true),btn('ask','帮我喊人')];
     if(khLetterPact(m))return [...a,btn('cancel','取消约定')];
     const greet=story?btn('reply',story.label):m.kind==='return'?btn('reply','当然记得'):m.kind==='apprentice'?btn('reply','做得好'):null;
-    return [...a,btn('later','等我半小时'),greet||btn('decline','下次再约')];
+    return [btn('go','走，现在就打',true),btn('later','等我半小时'),greet||btn('decline','今天不了')];
   }
   const options=[btn('reply',story?.label||({share:'恭喜啊！',return:'当然记得',apprentice:'做得好'})[m.kind]||'打个招呼',true)];
   if(m.kind==='chat'&&dgOpen()&&now-m.t<KH_MAIL_DAY&&socOnline(SAVE.soc,p,now))
@@ -112,6 +158,18 @@ function khLetterActions(m){
 function khLetterAct(m,key,back){
   if(!khLetterActions(m).some(a=>a.key===key)){back();return}
   const W=SAVE.soc,p=W.P[m.i],now=socNow(),kind=khRelProfile(p).style;
+  if(m.issue)return khAffAct({id:m.issue,i:m.i},key,back,m);
+  if(m.gift||m.kind==='share'&&!m.topic&&!m.dg){
+    const a=khLetterActions(m).find(a=>a.key===key);
+    khRelTxn(()=>{
+      if(m.gift&&key==='take')CH.gold+=m.gift;
+      m.state='reply';m.read=true;m.answer=a.label;
+      m.reply=({reply:'嘿嘿，多谢！',envy:'下次一起刷！',guide:'行呀，上线喊我',take:'收到就好，下回还找你！',pass:'那我留着买药啦'})[key];
+      const r=khRelPerson(CH,p,true),d=socDayN(now);
+      if(!m.gift&&r.shareDay!==d){r.shareDay=d;khRelChange(CH,p,[1,0,0],'answer','',now)}
+    });back();return;
+  }
+  if(m.ks)return khPalKeyAction(m,key,back);
   const quick=key==='reply'||key==='decline',open=key==='go'||key==='ask',again=khLetterPact(m);
   const say=x=>{toast(x);return false};
   let plan=null;
@@ -123,7 +181,7 @@ function khLetterAct(m,key,back){
     if(!target)return say('暂无双方都能进入且有空位的队伍。');
     if(!khLetterAllowed(target,now))return say('暂时进不了这个副本，请核对等级和本周进度。');
     if(!khChatAvailable(W,p,'w',target,now))return say(p.n+' 现在不能来，等对方上线再约。');
-    plan=khLetterPlan(p,target,key==='ask',now);
+    plan=khLetterPlan(p,target,true,now);
     if(!plan)return say('两队都没有合适的空位，先在集合石调整阵容。');
   }
   const ok=khRelTxn(()=>{
@@ -136,10 +194,7 @@ function khLetterAct(m,key,back){
         m.until=now+KH_MAIL_WAIT;
       }
       m.answer=({go:'现在开组。',ask:'帮我喊人吧。',later:'等我半小时，咱们一起去。'})[key];
-      const extra=plan.ids.filter(i=>i!==p.i).map(i=>W.P[i].n);
-      const note=extra.length?'我还约到了'+extra.slice(0,2).join('、')+(extra.length>2?'等 '+extra.length+' 人':'')+'。':
-        key==='ask'?'暂时没多约到人，咱们先集合。':kind==='高冷'?'好。':'行，我给你留着时间。';
-      m.reply=note+socClock(m.until)+' 前一起进'+n+'，集合石见。';
+      m.reply=key==='later'?'好，等你到 '+socClock(m.until):'集合石见，一起去'+n+'！';
       if(!again)khRelChange(CH,p,[0,0,0],'promise','约好一起去'+n+'。',now);
     }else if(key==='cancel'){
       m.answer='抱歉，这趟我来不了了。';
@@ -178,8 +233,7 @@ function khLetterRetry(W,now){
   for(const m of r.team.slice().sort((a,b)=>+(b.i===r.lead)-+(a.i===r.lead))){
     const p=W.P[m.i];
     if(!khGuildOwn(CH,p)||!khLetterPlan(p,r.dg,false,now))continue;
-    const hp=Number.isFinite(f.left)&&f.left>0&&f.left<100?'，最好一把还剩 '+(f.left<.1?'不到 0.1':+f.left.toFixed(1))+'%':'';
-    return {p,dg:r.dg,x:'会长，我们打了 '+f.tries.length+' 次'+khTalkName(f.boss)+hp+'。你带一趟'+DUNGEON[r.dg].n+'，怎么样？'};
+    return {p,dg:r.dg,x:'会长，'+khTalkName(f.boss)+'没过，带我们再试试？'};
   }
   return null;
 }
@@ -209,9 +263,16 @@ const KH_LETTER_HELLO={
   好胜:'我想再练练，看这次能不能打得更漂亮。',热心:'今天有哪一步卡住了吗？我可以帮忙。'
 };
 const KH_LETTER_POLL=new WeakMap();
+// 旧版把秘境邀请写成普通闲聊。只从有明确本名、层数的邀请还原，缺信息不乱选普通本。
+function khPalRestore(m){
+  if(m.kind!=='chat'||m.state||m.dg||m.ks||!/(带我|我开|我这|秒拉|秘境分|下次开车)/.test(m.x))return;
+  const dg=KS_DG.find(id=>m.x.includes(ksDgN(id))),lv=+(m.x.match(/\+(\d+)/)?.[1]||0);
+  if(!dg||lv<KS_MIN||lv>KS_TOP){m.state='expired';return}
+  m.dg=dg;m.ks={dg,lv,own:!/我开|我这|秒拉/.test(m.x)};
+}
 function khLetterExpire(mail,now){
   let dirty=false;
-  for(const m of mail)if(khLetterPact(m)&&m.until<now){
+  for(const m of mail)if(khLetterPact(m)&&m.until<now||!m.state&&m.dg&&now-m.t>=KH_MAIL_DAY){
     // 到点后和平改期。玩家只在主动毁约时轻微失信，断网或不在线不会被惩罚。
     m.state='expired';m.reply='没能碰上，咱们下回再约。';dirty=true;
   }
@@ -229,10 +290,11 @@ function khLettersTick(W,now=socNow()){
      proactive.some(m=>now-m.t<75*60000)||mail.some(khLetterPact))return dirty;
   const sent=p=>mail.some(m=>m.i===p.i&&socDayN(m.t)===day);
   const post=(p,x,kind,dg='',topic='')=>{
-    if(!khLetterSend(CH,p,x,kind,dg,now,topic))return dirty;
+    if(!khPalPost(CH,p,x,kind,dg,now,topic))return dirty;
     if(!khRelPerson(CH,p))khRelChange(CH,p,[0,0,0],'meet','在主城收到了第一封来信。',now);
     return true;
   };
+  if(khPalUpdates(W,now,mail))return true;
   const retry=khLetterRetry(W,now);
   if(retry&&!sent(retry.p)&&!proactive.some(m=>m.kind==='raid'&&m.t>=CH.guild.auto.reports[0].t))
     return post(retry.p,retry.x,'raid',retry.dg);
@@ -251,8 +313,7 @@ function khLettersTick(W,now=socNow()){
     if(!newcomers.length||Object.keys(khRel()?.people||{}).length)return dirty;
     const p=newcomers.find(q=>khRelProfile(q).style==='热心')||
       newcomers.find(q=>['help','chat'].includes(khLifeTrait(q)))||newcomers[0];
-    const text=dgOpen()?'你好！我是'+p.n+'。有空一起打本？进集合石可以先看看阵容。':
-      '你好，我是'+p.n+'。有空找我聊聊呀。跟着队长的任务找到遗迹入口，咱们就能约队了。';
+    const text=dgOpen()?'你好，我是'+p.n+'，有空一起打本？':'嗨，找到遗迹入口了喊我一起！';
     return post(p,text,'hello',khLetterTarget(p,now));
   }
   known.sort((a,b)=>b.score-a.score);
@@ -263,7 +324,11 @@ function khLettersTick(W,now=socNow()){
     for(const a of new Set([...students,...known.slice(0,5)])){
       if(!a.r||a.r.retry)continue;
       const story=khReunionStory(W,a.p,a.r,a.style,now);
-      if(story)return post(a.p,story.x,story.kind,story.dg,story.topic);
+      if(story&&story.topic!=='study'){
+        const text=story.topic==='student'?'我 '+socLv(W,a.p,now)+' 级了！':story.topic==='retry'&&story.dg?
+          '上回没打过，陪我再去'+ksDgN(story.dg)+'试试？':story.x;
+        return post(a.p,text,story.kind,story.dg,story.topic);
+      }
     }
   }
   const wish=proactive.some(m=>m.kind==='wish'&&now-m.t<2*KH_MAIL_DAY)?null:khLetterWish(now);
@@ -271,9 +336,8 @@ function khLettersTick(W,now=socNow()){
     const loss=r?.retry||(old?.last&&!old.last.win&&{boss:old.last.id,dg:old.dg});
     if(loss&&MOB[loss.boss]&&khLetterAllowed(loss.dg,now,loss.boss)&&
       khLetterPlan(p,loss.dg,false,now)&&!recent.some(m=>m.i===p.i&&m.kind==='raid')){
-      const tip=CH.khReview?.boss===loss.boss&&CH.khReview.ready?.includes(khReviewId({soc:p.i,name:p.n,cls:p.c}))&&KH_REVIEW[CH.khReview.key]?.[1];
       const health=loss.left>0&&loss.left<100?'，还剩 '+loss.left+'% 血':'没过';
-      return post(p,'上回一起打'+khTalkName(loss.boss)+health+'。'+(tip?'这次'+tip+'。':'')+'再去试试？','raid',loss.dg);
+      return post(p,'上回一起打'+khTalkName(loss.boss)+health+'，再试试？','raid',loss.dg);
     }
     if(wish&&khLetterPlan(p,wish.dg,false,now))
       return post(p,wish.scales?'还在攒巨鲲碎片吗？这周一起去天倾墟打'+khTalkName(wish.boss)+'吧。':'你想要的【'+wish.item.n+'】，'+khTalkName(wish.boss)+'有机会掉。去'+DUNGEON[wish.dg].n+'碰碰运气？','wish',wish.dg);
@@ -286,10 +350,97 @@ function khLettersTick(W,now=socNow()){
       const intro=style==='高冷'?place+'，走？':style==='指挥'?place+'开组吗？职责咱俩先分好。':
         (r?.teams>2?'老搭档，':'')+'要不要一起去'+place+'？';
       const story=help?'我想打'+place+'，你方便带我一趟吗？':intro;
-      if(!recent.some(m=>m.i===p.i&&m.x===story))return post(p,story,help?'help':'invite',dg);
+      const placeName=ksDgN(dg);
+      const options=[story,placeName+'走一趟？',placeName+'，你有空吗？','来不来'+placeName+'？','想去'+placeName+'，一起？',
+        '今天刷'+placeName+'吗？','组个'+placeName+'？','有空带我去'+placeName+'吗？'];
+      const line=options.find(x=>khPalMaySend(CH,p,now,x));
+      if(line)return post(p,line,help?'help':'invite',dg);
     }
     const text=KH_LETTER_HELLO[style]||'来了呀，今天想去哪里？';
-    if(!recent.some(m=>m.i===p.i&&m.x===text))return post(p,text,'hello');
+    if(khPalMaySend(CH,p,now,text))return post(p,text,'hello');
   }
   return dirty;
+}
+
+// 只转发确实发生的事。分享附上当时的装备编号，换装后仍能查看。
+function khPalUpdates(W,now,mail){
+  for(const a of khAffCards()){
+    if(!/^(case|offer)/.test(a.id)||mail.some(m=>m.issue===a.id&&m.i===a.i))continue;
+    const p=W.P[a.i],o=CH.guild.aff;
+    const item=ITEM[o.cases.find(c=>'case'+c.key===a.id)?.item];
+    const x=item?'会长，能聊聊【'+item.n+'】怎么分的吗？':'会长，'+SOC_GUILDS[p.f][o.offer.u]+'喊我过去，你怎么看？';
+    const m=khPalPost(CH,p,x,'hello','',now);
+    if(m){m.issue=a.id;return true}
+  }
+  const friends=new Set([...(CH.khPals||[]),...Object.keys(CH.khRel?.people||{}).map(Number),...(CH.guild?.mem||[]).map(m=>m.i)]);
+  for(const i of friends){
+    const p=W.P[i];if(!p||!khPalMaySend(CH,p,now))continue;
+    const r=khRelPerson(CH,p),recent=mail.find(m=>m.i===i&&!m.sent)?.t||0;
+    const fresh=t=>t>recent&&t<=now&&now-t<=2*KH_MAIL_DAY;
+    const carry=r?.mem.find(v=>v.k==='carry'&&fresh(v.t));
+    if(carry&&CH.ksSoc?.fav?.[i]===ksWeekN(carry.t)&&r.thanked!==carry.t){
+      const m=khPalPost(CH,p,'谢谢带我！这 10 金币你收着','share','',now);
+      if(m){m.gift=10;r.thanked=carry.t;return true}
+    }
+    const row=[...(p.kit?.log||[]),...(p.train?.gear||[])].filter(x=>ITEM[x.id]&&fresh(x.t)).sort((a,b)=>b.t-a.t)[0];
+    if(row){
+      const m=khPalPost(CH,p,'刚换上【'+ITEM[row.id].n+'】，好看吗？','share','',now);
+      if(m){m.item=row.id;return true}
+    }
+    const cap=W.life?.events?.find(e=>e.i===i&&e.kind==='cap'&&fresh(e.t));
+    if(cap&&socLv(W,p,now)===LV_CAP&&khPalPost(CH,p,'我满级了！','share','',now))return true;
+    const run=p.train;
+    if(run?.ks&&fresh(run.t)&&khPalPost(CH,p,'我过了 '+run.ks+' 层'+ksDgN(run.dg)+'！','share','',now))return true;
+  }
+  return false;
+}
+function khPalKeyTeam(p,ks,now=socNow()){
+  if(!ksOpen(CH)||!p||p.f!==CH.fac||!ksPeep(SAVE.soc,p,now))return [];
+  const W=SAVE.soc,r=ksRoleP(p),need=ksNeedRoles(),group={lead:p.i,mem:[{i:p.i,r}],lv:ks.lv};
+  if(!need.includes(r))return [];
+  need.splice(need.indexOf(r),1);
+  const apps=ksApplicants(now).slice().sort((a,b)=>b.score-a.score);
+  for(const role of need){
+    const a=apps.find(x=>x.r===role&&!group.mem.some(m=>m.i===x.i));
+    if(a)group.mem.push({i:a.i,r:role});
+  }
+  return ksGroupTeam(group,now);
+}
+// 答复和开本分开校验。好友约车只使用临时编号列表，不写甲、乙队。
+function khPalKeyAction(m,key,back){
+  const ch=CH,W=SAVE.soc,p=W.P[m.i],now=socNow(),ks=m.ks;
+  if(!p||!ks||G||!ksOpen(ch)){toast('请回主城后再组队');return}
+  if(key==='cancel'||key==='decline'||key==='later'){
+    const hold=key==='later';
+    if(hold&&khRel()?.mail.some(v=>v!==m&&khLetterPact(v)&&v.until>=now)){toast('还有一场约好没去的副本');return}
+    khRelTxn(()=>{
+      khLetterExpire(khRel().mail,now);
+      m.read=true;m.state=key;m.answer=hold?'等我半小时':'今天不了';
+      if(hold)m.until=now+KH_MAIL_WAIT;
+      m.reply=hold?'行，我等你到 '+socClock(m.until):'好，下次再约';
+    });
+    back();return;
+  }
+  ksSync(ch);
+  const error=x=>{toast(x);back();return false};
+  const valid=()=>CH===ch&&SAVE.soc===W&&!G&&ksOpen(ch)&&(!ks.own||ch.keystone?.dg===ks.dg&&ch.keystone.lv===ks.lv);
+  if(!valid())return error('镇石已经换了，重新约一趟吧');
+  const old=ks.own?null:ksGroups().find(g=>g.lead===p.i&&g.lv===ks.lv&&g.dg===ks.dg&&g.miss.includes(roleOfChar(ch)));
+  const live=old&&ksApplyTo(old).ok&&ksCanJoin(old);
+  const team=live?ksGroupTeam(old):khPalKeyTeam(p,ks,now);
+  if(team.length!==4)return error('当前职责或名额不合适，换个专精再试');
+  const go=()=>{
+    if(G)return;
+    ksSync(ch);
+    if(!valid()||m.state==='met'||socNow()>(khLetterPact(m)?m.until:m.t+KH_MAIL_DAY))return error('邀请或镇石已变化，重新约一趟吧');
+    const before={...m};
+    m.read=true;m.state='met';m.answer='走，现在就打';m.reply='来了！';
+    if(ks.own?ksStart(team):live&&ksCanJoin(old)?ksJoin(old):
+      saveGame()&&(ksLaunch(ks.dg,ks.lv,{aff:ksAffixes(ks.lv),own:false,host:p.n},team),true))return true;
+    Object.assign(m,{state:undefined,answer:undefined,reply:undefined},before);back();return false;
+  };
+  if(!ks.own)return go();
+  popup(ksDgN(ks.dg)+' · '+ks.lv+' 层','<div class="kp-ready"><div>使用你的镇石 · 限时 '+ksMMSS(ksLimit(ks.dg,ks.lv))+'</div>'+
+    '<div>你 · '+ROLE_N[roleOfChar(CH)]+'</div>'+team.map(i=>'<div>'+esc(W.P[i].n)+' · '+ROLE_N[ksRoleP(W.P[i])]+'</div>').join('')+'</div>',
+    [{t:'返回',fn:back},{t:'开始',big:1,fn:go}]);
 }
