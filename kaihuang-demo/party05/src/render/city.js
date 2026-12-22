@@ -193,13 +193,15 @@ const khPlaza = (() => {
   function cam(S,W,H){return khCityArt.frame(W,H)}
   const project=(r,q)=>[r.x+q.x*r.k,r.y+q.y*r.k];
   const hScale=(q,r)=>r.k*clamp(1.44+(q.y-470)*.0041,1.37,2.56);
-  // 角色静止时缓存一个姿势；跑步用真实步态分帧。换装和换坐骑时只丢弃自己的图块。
+  // 六件套保留待机动画，低画质与普通着装静止时只缓存一个姿势。换装和换坐骑时只丢弃自己的图块。
   function portrait(c,a,x,y,size,ride,me,t){
     // 游鲲待机也有独立的悬浮周期，游动与静止共享同一圈图块，省电档只留八帧。
     const kun=ride==='jukun', phases=FX.low?8:12, walk=me && a.mv>.08;
-    const step=kun?Math.floor((t*2.55%TAU)*phases/TAU):walk?1+Math.floor((a.step%TAU)*12/TAU):0;
+    const look=me?heroLook(CH):a.look;
+    const gleam=me&&!kun&&!walk&&!FX.low&&KH_FUSION.progress(look).rank===6;
+    const step=kun?Math.floor((t*2.55%TAU)*phases/TAU):walk?1+Math.floor((a.step%TAU)*12/TAU):gleam?13+Math.floor((t%TAU)*16/TAU):0;
     const zoom=FX.low?1.25:clamp(PXS*CITY_L.z*(me?1.28:1.07),1.48,2.55);
-    if(me && (a.vanity!==CH.vanity||a.insignia!==CH.ksDress)){a.insignia=CH.ksDress;a.vanity=CH.vanity;a.stamps=null}
+    if(me && a.outfit!==look){a.outfit=look;a.stamps=null}
     if(!a.stamps || a.mounted!==ride || a.zoom!==zoom || a.sign!==a.dir){
       a.stamps=[];a.mounted=ride;a.zoom=zoom;a.sign=a.dir
     }
@@ -208,8 +210,8 @@ const khPlaza = (() => {
     if(!frame){
       frame=document.createElement('canvas');frame.width=Math.ceil(w*zoom);frame.height=Math.ceil(h*zoom);
       const cc=frame.getContext('2d');cc.scale(zoom,zoom);
-      if(kun)khDrawRider(cc,w/2,h-18,heroLook(CH),{plaza:true,dir:a.dir,t:step*TAU/phases/2.55,s:1},ride);
-      else if(me)khDrawRider(cc,w/2,h-18,heroLook(CH),{a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/12:0,mv:walk?1:0,t:walk?step*.08:.4,s:1},ride);
+      if(kun)khDrawRider(cc,w/2,h-18,look,{plaza:true,dir:a.dir,t:step*TAU/phases/2.55,s:1},ride);
+      else if(me)khDrawRider(cc,w/2,h-18,look,{a:a.dir>0?.5:PI-.5,dir:a.dir,walk:walk?(step-1)*TAU/12:0,mv:walk?1:0,t:walk?step*.08:gleam?(step-13)*TAU/16:.4,s:1},ride);
       else drawHuman(cc,w/2,h-18,a.look,{t:.45+a.idx,s:1,dir:a.dir,noShadow:true,passive:true});
       a.stamps[step]=frame;
     }

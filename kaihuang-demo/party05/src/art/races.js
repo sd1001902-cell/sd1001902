@@ -88,6 +88,7 @@ function coiffure(A,T,gem,gold){
     L('M-38 -32Q-33 -40 -20 -43M-12 -46L-1 -50L-3 -46L6 -48M-25 -10Q-20 -21 -12 -25',shine,1.7)
   }
   A.part('head');
+  if(A.form.head){A.part('');return}
   const gemTone=A.item('head')?.tone||(east?'#55c7ad':knight?'#68b8eb':T?'#55c9a6':'#70aacc');
   if(cult||priest){
     const hi=look.cls==='hpriest',outer=cult?'#291f39':T?'#20505d':'#394567',cloth=cult?'#654472':'#fff3d6';

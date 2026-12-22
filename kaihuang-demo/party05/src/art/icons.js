@@ -9,6 +9,7 @@ const ICO = (() => {
 /* @include art/icons/rare.js */
 /* @include art/icons/field.js */
 /* @include art/icons/highlands.js */
+/* @include art/icons/suits.js */
 /* @include art/icons/relics.js */
   return { skill, item, ui, hasUi: k => !!UIP[k], has: ic => !!SKP[ic], art: ITEM_ART, list: () => Object.keys(SKP), uiList: () => Object.keys(UIP) };
 })();

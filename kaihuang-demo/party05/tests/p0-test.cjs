@@ -122,8 +122,8 @@ function exercise(){
     ch.eq={...initial,weapon:KH_LEGEND[cls]};
     inspect('单件传说',0,0,0);
     for(const [order,tier,n,rank] of [
-      [[1,2,3,1,2,3],3,2,2],[[1,1,1,2,3,2],1,3,2],
-      [[2,3,2,3,2,3],3,3,2],[[2,2,3,2,3,2],2,4,4]
+      [[1,2,3,1,2,3],3,6,6],[[1,1,1,2,3,2],1,6,6],
+      [[2,3,2,3,2,3],3,6,6],[[2,2,3,2,3,2],2,6,6]
     ]){
       parts.forEach((slot,i)=>{ch.eq[slot]=setId(order[i],slot)});
       inspect('混搭 '+order.join(''),tier,n,rank);

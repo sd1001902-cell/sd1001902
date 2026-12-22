@@ -98,7 +98,7 @@ function features(A,role,T,t,a){
    no('M-26 -31L-11 -37L-12 -33L-2 -38L10 -38L-2 -30L-1 -34L-10 -29L-11 -31L-20 -27L-20 -31ZM29 -38L37 -34L30 -32Z','#ef9950');
    L('M-61 -39L-38 -36M-20 -62L-6 -57M6 -69L12 -57M-34 -25Q-27 -36 -15 -37','#ffcf7a',1.9);
    A.part('head');
-   if(T){
+   if(T&&!A.form.head){
      P('M-48 -8L-58 -42L-39 -52L-21 -62L9 -53L30 -60L46 -45L47 -25L40 -33L23 -33L-8 -38L-34 -26L-35 -6Z',G(-12,-55,0,-5,'#7087ad','#253354','#13192f','#536588'),ink,2.8);
 
      P('M-45 -16L-38 -30L-10 -42L12 -39L27 -46L43 -42L46 -32L31 -37L23 -25L12 -32L-9 -36L-32 -24L-37 -11Z',metallic,ink,2);
@@ -120,7 +120,7 @@ function features(A,role,T,t,a){
      L('M1 1Q-10 30 -6 44M3 19Q9 34 0 46',id?id.colors[1]:'#fffcff',1.6);
    });
    A.part('head');
-   if(!T){
+   if((!A.form.head||A.form.head===2)&&!T){
      P('M-78 -22Q-66 -36 -48 -51Q-45 -73 -71 -83L-59 -95Q-32 -99 -5 -83L28 -68L48 -43Q62 -38 65 -23Q36 -38 12 -31L-19 -35Z',G(-36,-89,-16,-28,'#8c9ad0','#385787','#152245','#374b7d'),ink,3.1);
      no('M-60 -90Q-26 -98 -4 -78L15 -58L-16 -69L-43 -57Q-35 -84 -60 -90Z','#738bc4');
      P('M-52 -53Q-7 -73 43 -51L49 -38Q-5 -60 -58 -38Z',gold,ink,2);
@@ -141,7 +141,7 @@ function features(A,role,T,t,a){
      gem(24,-38,11,'#ff8f38');
    }
  }
- if(z){
+ if(z&&A.form.head!==2){
    A.part('head');
    const trim=T?'#8676a1':'#4c9a98';
    P('M-37 11Q-46 -5 -42 -24L-15 -44L23 -34Q39 -31 45 -5L38 -10L31 -6L27 -20Q19 -8 8 -2L12 -14L-10 -4L-6 -15Q-21 -8 -23 10L-29 6L-26 20Z',id?G(-37,-36,0,4,...id.colors):G(-37,-36,0,4,'#aca3ce','#686396','#303354','#14172d'),ink,2.6);
@@ -161,6 +161,7 @@ function features(A,role,T,t,a){
      gem(-29,-16,7,'#9765c1');
    }else{ P('M-43 -11L-33 -17L-27 -12L-37 -2Z','#ab8855',ink,1.8);E(-36,-10,1.8,1.8,'#efe2b1') }
  }
+ if(z&&A.form.head===2)coiffure(A,T,gem,gold);
  if(!custom&&!z&&!fullHat&&(role!=='warrior'||east||elf))coiffure(A,T,gem,gold);
  A.part('');
  if(elf){
@@ -168,8 +169,9 @@ function features(A,role,T,t,a){
    no('M-58 -2L-32 12L-39 16L-42 12L-40 11Z','#b3605c');L('M-63 -6L-43 5','#fff1b9',1.5);
    X(-37,18,.08*Math.sin(t*2.6),()=>{E(0,1,3,3,gold,ink,1.2);L('M0 3L0 11','#a96c30',1.9);gem(0,13,6,T?'#ff7443':'#48d8f1')});
  }
+ if(A.form.head)suitCrown(A,gem);
  heritage(A,T,t,gem);
  if(id)identityMark(A,id);
  if(look.local)insignia(A,gem);
- headPiece(A,gem)
+ if(!A.form.head)headPiece(A,gem)
 }

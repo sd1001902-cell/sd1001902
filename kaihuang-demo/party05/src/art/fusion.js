@@ -3,6 +3,7 @@
 const KH_FUSION=(()=>{
 /* @include art/fusion/insignia.js */
 /* @include art/fusion/brush.js */
+/* @include art/fusion/suits.js */
 /* @include art/fusion/motion.js */
 /* @include art/races.js */
 /* @include art/fusion/identity.js */
@@ -47,10 +48,13 @@ const KH_FUSION=(()=>{
       if(ring>.02)h.castRing(fx,ring,t,look.B.sw,o.riding);
       gesture(A,o.hit);
       if(M.race==='qingqiu')foxTails(A,t);
-      if(look.ksCape)ksMantle(A);else if(A.stage('back'))streamers(A);
+      A.specialCape=look.ksCape||A.mantle&&!(gear?.real&&gear.real.back!==gear.back);
+      if(A.mantle)suitBack(A);
+      if(look.ksCape)ksMantle(A);else if(!A.specialCape&&A.stage('back'))streamers(A);
       paint(A,M.rich('chest'),t,p,(hx,hy,rot)=>{
         A.part('');
-        if(A.rank)regalia(A,hx,hy);
+        if(A.form.shoulder)suitPauldrons(A,hx,hy);
+        else if(A.rank)regalia(A,hx,hy);
         A.X(hx,hy,rot,()=>portrait(A,M.rich('head'),t,p));
         A.part('')
       });
@@ -61,14 +65,14 @@ const KH_FUSION=(()=>{
   }
   // 大头像按头部取景，全身图为披风、长杖和耳尖留出余量。
   function frame(look,w,h,bust){
-    const {sx,sy,race,role,rich}=style(look);
+    const {sx,sy,race,role,rich,form,mantle}=style(look);
     if(bust){
       const high=race==='dwarf'?1.15:1, center=role==='rogue'?187:role==='hunter'?193:204;
-      const pad=(role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
+      const pad=(form.head?118:role==='mage'&&!rich('head')||race==='qingqiu'?90:look.identity?.back===2?84:76)*high;
       const s=Math.min(w/(152*sx),h/(sy*(pad+69*high)));
       return {x:w/2-(role==='rogue'?12:5)*sx*s,y:h/2+(center+(pad-69*high)/2)*sy*s,s}
     }
-    const s=Math.min(h*.87/Math.max(61,sy*298),w/Math.max(53,sx*(role==='mage'||role==='priest'?309:298)));
+    const s=Math.min(h*.87/Math.max(61,sy*(form.head||mantle?334:298)),w/Math.max(53,sx*(role==='mage'||role==='priest'?309:298)));
     return {x:w/2,y:h*.94,s}
   }
   return {draw,frame,mountLeg,local,companion,progress}

@@ -42,7 +42,10 @@ function style(look){
   if(role!=='npc'){
     for(const slot of ['chest','head','shoulder','back','hands','legs','feet','weapon']){
       const spec=item(slot);
-      if(spec)dyes[slot]=dye(spec);
+      if(spec){
+        const n=ITEM[spec.id]?.setTier;
+        dyes[slot]=dye(n&&suitCloth[role]&&!spec.vanityDye&&slot!=='head'?suitTone(role,n,spec):spec)
+      }
       else if(!gear&&(look.O.hi||look.O!==FIG.OUTFIT[look.cls]?.[0])&&slot!=='weapon')dyes[slot]=dye(look.O);
     }
   }

@@ -104,7 +104,7 @@ function rogue(A,T,t,a,head) {
  }
  function hunterBack(){
    A.part('back');
-   X(-7+x,-150+y,.05*wind+.23*run+.11*up,()=>{
+   if(!A.specialCape)X(-7+x,-150+y,.05*wind+.23*run+.11*up,()=>{
      p('M-19-9Q-35 30-52 52Q-72 78-97 86L-80 89-87 95Q-53 123-24 115L-26 110Q13 113 36 88Q19 50 23 1Z',silk(-49,16,-28,103));
      patch('M-13 1Q-42 57-78 85Q-57 93-31 60L-61 101Q-35 94-8 59L-28 103Q-12 98 8 82L18 35Z',shade);
      patch('M-29 22Q-44 69-81 83L-51 74-63 82Q-36 73-18 32Z',tint);
@@ -263,7 +263,7 @@ function rogue(A,T,t,a,head) {
  }
 
  A.part('back');
- if(hunter)hunterBack();else{
+ if(hunter)hunterBack();else if(!A.specialCape){
  // 后襟和两条错开起伏的披巾。
  X(x*.65-3,-90+y*.67,.035*wind+.11*flash,()=>{
    if(royal){

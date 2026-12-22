@@ -1,14 +1,19 @@
 // 外观仅由实际穿着推导。武器可带同阶造型，但不占防具件数。
-// 同时满足多套时沿用件数最高的一套纹样，平手显示高阶。
+// 实穿累加决定徽记与常驻，外形与背饰则以幻化后的形制为准。
 const dressSlots=['head','shoulder','chest','hands','legs','feet','back','weapon'];
 function atelier(role,item,real){
   const levels=Object.create(null),counts=[0,0,0,0],palettes=[];
-  let tier=0,pieces=0;
+  let tier=0,pieces=0,mantle=0,visible=0;
+  const form=Object.create(null),seen=[0,0,0,0];
   for(const slot of dressSlots){
     const part=item(slot),it=part?.id&&ITEM[part.id];
     const grade=it?.setTier||it?.legacyWeave||0;
     levels[slot]=!it?0:it.legend?6:grade?grade+2:Math.min(3,it.q||0);
-    // 幻化会改变单件的轮廓，套装徽记只按真实防具计算。
+    if(it?.setTier&&it.setCls===role&&it.slot===slot){
+      form[slot]=it.setTier;
+      const n=++seen[it.setTier];visible++;
+      if(n>seen[mantle]||n===seen[mantle]&&it.setTier>mantle)mantle=it.setTier;
+    }
     const worn=real?real[slot]:part,source=real?(worn?.id&&ITEM[worn.id]):it;
     const weave=source?.setTier||0;
     if(!weave||source.setCls!==role||source.slot!==slot||slot==='weapon'||slot==='back')continue;
@@ -16,8 +21,9 @@ function atelier(role,item,real){
     palettes[weave]=worn;
     if(n>pieces||n===pieces&&weave>tier){tier=weave;pieces=n}
   }
+  pieces=counts[1]+counts[2]+counts[3];
   const rank=pieces-pieces%2;
-  return {stage:slot=>levels[slot]||0,tier,pieces,rank,thread:palettes[tier]}
+  return {stage:slot=>levels[slot]||0,form,mantle:visible>=2?mantle:0,tier,pieces,rank,thread:palettes[tier]}
 }
 function progress(look){
   const {tier,pieces,rank}=style(look);

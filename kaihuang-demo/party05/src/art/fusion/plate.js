@@ -48,7 +48,7 @@ function warrior(A,T,t,a,head){
   }
   // 穿戴披风时始终使用披风材质。无披风时保留高阶胸甲的衬里。
   A.part(back?'back':'chest');
-  if(T||back||(!A.gear&&A.look.O.cape&&A.look.local)){
+  if(!A.specialCape&&(T||back||(!A.gear&&A.look.O.cape&&A.look.local))){
     const flap=ride?.56:back&&cape<5?.7+.09*cape:1.13;
     at(0,-160+breath,.023*ruffle+.04*salute+.18*move+.09*hit-.06*draw,.96+.025*ruffle,flap);
     P('M26 2Q41 38 84 81L68 78Q80 91 76 109C52 96 41 115 22 117L-42 115Q-62 115-62 123Q-78 104-100 106L-91 99Q-119 100-130 86Q-99 84-87 49Q-69 1-24 0Z',pal?G(-86,38,74,108,'#f7de9d','#957347','#413044','#846238','#eeb655'):G(-86,38,74,108,'#cd2f32','#752335','#331934','#671b2d','#c32826'),2.5);

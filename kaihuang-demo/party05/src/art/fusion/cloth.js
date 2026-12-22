@@ -37,7 +37,7 @@ function mage(A,T,t,a,head){
  const shoulder=A.stage('shoulder'),chest=A.stage('chest'),cuff=A.stage('hands'),skirt=A.stage('legs');
  const heel=A.stage('feet'),mantle=A.stage('back'),staffRank=A.stage('weapon');
  const robe=A.rich('legs'),trim=A.rich('shoulder'),shoe=A.rich('feet'),wrists=A.rich('hands'),wand=A.rich('weapon');
- const cape=A.rich('back'),wearCape=cape||!!A.item('back'),skin=A.skin||'#f7d4ae';
+ const cape=A.rich('back'),wearCape=!A.specialCape&&(cape||!!A.item('back')),skin=A.skin||'#f7d4ae';
  const ink='#211c29',draw=(d,f,w=2.45)=>P(d,f,ink,w),flat=(d,f)=>P(d,f,null);
  const cream='#fff2d4',linen='#e4ceab',fold='#b79f8e',shade='#746269';
  const darkest=priest?'#223448':T?'#22172f':'#28393d',night=priest?(T?'#214e55':'#314760'):T?'#3b254f':east?'#1f465f':'#283a69',
