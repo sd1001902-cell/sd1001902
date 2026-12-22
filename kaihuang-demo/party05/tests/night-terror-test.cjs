@@ -41,6 +41,64 @@ function run(){
   }
   const inAny=(list,p,pad=0)=>list.some(s=>NT_TERROR.inside(s,p.x,p.y,pad));
   let count=0;
+  {
+    loadGame();
+    CH=newChar('seal','human','mage','问路');CH.lv=40;
+    const target={i:0,p:0,n:'小鱼',c:'warrior'};
+    const reply=khTalkReply;
+    khTalkReply=(chn,p,body)=>body;
+    for(const [id,moves] of Object.entries(PLAN)){
+      assert.deepEqual(NT_TERROR.MOVES[id].slice().sort(),moves.slice().sort());
+      for(const key of moves){
+        const name=NT_TERROR.NAME[key],x=name+'怎么躲',asked=khAskBoss(x);
+        assert.equal(asked,id,name);
+        const help=NT_TERROR.REVIEW[key][1];
+        assert.equal(KH_REVIEW[key][1],help,name);
+        assert(socMechA(SOC_MECH[id],x,true)[0].includes(help),name);
+        assert(khTalkGuide({x,chn:'g',target,asked,pool:[],now:123}).includes(help),name);
+        count++;
+      }
+    }
+    khTalkReply=reply;
+    for(const [x,word] of [['石雨怎么躲','落石圈'],['血蔷薇怎么办','红圈要躲开'],['碎镜怎么躲','离开脚下的红圈']]){
+      assert(socMechA(SOC_MECH[khAskBoss(x)],x,true)[0].includes(word),x);
+    }
+  }
+  // 避息圈临时离开、重新接手，同一轮只判一次。新任务能重新判，英雄仍直接响应。
+  for(const xp of [0,12]){
+    const {g,n}=scene('nt_dragon',false);
+    const u=g.party.find(u=>u.kind==='bot'&&roleOf(u)==='dps');
+    u.skill={k:.62,me:.38};u.khCrewXP={nt_dragon:xp};u.khCrewStyle=null;
+    const job=()=>({kind:'breath',walls:[{x:u.x+140,y:u.y,r:30}]});
+    let ok=0;const size=2500;
+    for(let i=0;i<size;i++){
+      g.t+=5;const cur=n.cast=job();mechDuty(g,u);
+      const first=u.ai.sk.d;
+      assert.equal(first.task,cur);assert.equal(first.key,'breath');
+      g.t+=.5;
+      if(mechDuty(g,u))ok++;
+      n.cast=null;g.t+=.9;mechDuty(g,u);
+      n.cast=cur;mechDuty(g,u);
+      assert.equal(u.ai.sk.d,first);assert(Math.abs(first.t0-(g.t-1.4))<.001);
+    }
+    console.log('普通避息分工，熟练度',xp,'半秒内行动',ok+'/'+size);
+    assert(ok/size>=(xp?.95:.85)&&ok/size<=(xp?.99:.92));
+    g.heroic=true;n.cast=job();assert(mechDuty(g,u));
+    assert.notEqual(u.ai.sk.d.task,n.cast);
+    count++;
+  }
+  for(const heroic of [false,true]){
+    const {g,b,p,n}=scene('nt_witch',heroic);
+    dealDmg(g,b,p,10*p.hpMax,{raw:1,av:1});
+    assert(p.alive&&p.hp>=Math.floor(.1*p.hpMax));
+    n.brand=2;n.brandK=(heroic?NT_BLOW.heroic:NT_BLOW.normal).brand;p.hp=p.hpMax;
+    dealDmg(g,b,p,10*p.hpMax,{raw:1,av:1});
+    assert(!p.alive);
+    for(const u of g.party)u.cds.test=17;
+    g.khRetreat='manual';raidRespawn(g);assert(g.party.every(u=>u.cds.test===17));
+    raidRespawn(g);assert(g.party.every(u=>!u.cds.test));
+    count++;
+  }
   for(const heroic of [false,true])for(const [id,keys] of Object.entries(PLAN))for(const key of keys){
     const {g,b,n}=scene(id,heroic);
     if(key==='rideCross'||key==='stoneCross'||key==='wolfHowl'||key==='bloodRose'||key==='shardRain'||key==='wail'||key==='starTower'||key==='dragonStar')n.stage=2;
@@ -117,7 +175,7 @@ function run(){
   {
     const {g,b,n}=scene('nt_king',true);
     for(const u of g.party)u.x=b.arena.x+b.arena.r*.9,u.y=b.arena.y;
-    const w=NT_TERROR.launch(g,b,n,'starTower');
+    const w=NT_TERROR.launch(g,b,n,'starTower');w.pct=.3;      // 三个塔全空会直接团灭，走不到计失误那一步
     while(g.t<w.end+.7&&g.state==='play'){g.t+=TICK;NT_TERROR.tick(g,b,n)}
     assert(w.fail&&n.faults===1);
     count++;

@@ -47,7 +47,7 @@ function ksAffixes(lv, t = Date.now()) {
   return out;
 }
 const KS_CROWN='镇石登峰者';
-const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*(lv>=KS_MIN&&lv<=3?1.1:1));
+const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*(lv>=KS_MIN&&lv<=3?1.1:lv===4?1.05:1+.018*clamp((lv||5)-5,0,5)+.024*clamp((lv||5)-10,0,5)));
 const ksDgN = dg => DUNGEON[dg] ? DUNGEON[dg].n : dg;
 
 /* —— 角色身上的镇石、周记录 —— */

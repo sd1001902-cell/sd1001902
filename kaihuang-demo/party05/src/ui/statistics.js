@@ -294,7 +294,7 @@ function drawMeterDet(c,G,m,u,mode,T) {
 }
 function khMeterYield(g){
   const n=g.night;
-  return !!(n?.cast||n?.manor?.beam||n?.manor?.burn.length||n?.head);
+  return !!(n?.cast||n?.tr?.list?.length||n?.manor?.beam||n?.manor?.burn.length||n?.head);
 }
 function drawMeter(c,G,fighting=khDungeonFighting(G)) {
   if (MET.g !== G) { MET.g = G; MET.snap = {}; MET.segment = null; MET.combat = false; khMeterClose(true) }

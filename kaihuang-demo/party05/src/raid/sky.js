@@ -193,8 +193,18 @@ function m7Arena(G, e) { const A = e.arena || (G.seal ? { x: G.seal.x, y: G.seal
 const m7InSec = (S, x, y, m) => { const d = len2(x - S.cx, y - S.cy); return d >= S.r0 - (m || 0) && d <= S.r + 60 && Math.abs(angDiff(S.a, datan2(y - S.cy, x - S.cx))) <= S.half + (m || 0) / Math.max(40, d) };
 const m7InSea = (M, x, y, m) => M.sea.some(S => m7InSec(S, x, y, m));
 function m7Sink(G, e, a) {
-  const M = G.m7, A = m7Arena(G, e); if (!A) return; let best = -1, bn = 1e9;
-  for (let k = 0; k < 4; k++) { const an = k * PI / 2; if (M.sea.some(S => Math.abs(angDiff(S.a, an)) < .1)) continue; let n = G.rnd() * .5; for (const p of G.party) if (p.alive && m7InSec({ cx: A.cx, cy: A.cy, a: an, half: PI / 4, r0: a.r0, r: A.r }, p.x, p.y, 0)) n++; if (n < bn) { bn = n; best = k } }
+  const M = G.m7, A = m7Arena(G, e); if (!A) return; let best = -1, bn = -1;
+  // 第一次找人群，第二次优先玩家脚下。中心安全岛、已经塌过的海面不能再塌。
+  const second = M.sea.some(S => S.s===e.id);
+  for (let k = 0; k < 4; k++) {
+    const an=k*PI/2;
+    if (M.sea.some(S=>Math.abs(angDiff(S.a,an))<.1)) continue;
+    const area={...A,a:an,half:PI/4,r0:a.r0};
+    let n=G.rnd()*.5;
+    for (const p of G.party) if (p.alive && m7InSec(area,p.x,p.y,0))
+      n+=second && p===G.player ? G.party.length+1 : 1;
+    if (n>bn) {bn=n;best=k}
+  }
   if (best < 0) return; M.sink = { s: e.id, cx: A.cx, cy: A.cy, a: best * PI / 2, half: PI / 4, r0: a.r0, r: A.r, t: a.warn, dur: a.warn, ab: a };
   e.act = 'raise'; e.actT = 0; e.actId = 'm7sink'; for (const p of G.party) p.ai.m7r = G.t + .2 + G.rnd() * .5; ev(G, { k: 'm7sink', u: e.id, n: a.n, t: a.warn, a: M.sink.a });
 }

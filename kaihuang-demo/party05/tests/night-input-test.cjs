@@ -57,6 +57,7 @@ function scenes(){
       }
       function hit(q){const e=touch(q);onDown(e);onUp(e)}
       function step(){
+        for(const u of g.party)if(u.alive){u.hpMax=5e7;u.hp=u.hpMax}      // 只测输入，不让没装备的临时角色先倒
         tickG(g);khStageEvents(g);g.ev.length=0;
       }
       draw();

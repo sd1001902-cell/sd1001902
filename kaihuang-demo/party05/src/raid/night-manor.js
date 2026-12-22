@@ -158,20 +158,18 @@ const NT_MANOR=(()=>{
     for(let i=0;i<n.stage;i++){
       const angle=a+(i?-1.35:.55);
       const p=ntNear(b,b.x+dcos(angle)*180,b.y+dsin(angle)*180);
-      const u=ntMinion(g,b,'nt_image',p,'nt_choir','银镜化身',{hpK:4.1});
+      const u=ntMinion(g,b,'nt_image',p,'nt_choir','银镜化身',{hpK:g.heroic?4.1:3.1});
       u.def={...u.def,art:['dyb','nt_witch',.52],ranged:900,spd:0};
       u.spd=0;u.r=22;u.prio=4;
       u.abil=[{a:{k:'cast',n:'镜刺',cast:2.2,dmg:540,eff:'bolt',cd:4.9},t:2.25}];
-      const image={u,end:g.t+(g.heroic&&n.stage===2?13:16)};
+      const image={u,end:g.t+(g.heroic&&n.stage===2?13:g.heroic?16:18)};
       if(g.heroic&&i===0)image.gold=true;
       m.adds.push(image);
     }
     m.beam={u:v,lock:g.t+4,fire:g.t+5.6,a,x:b.x,y:b.y,len:700,w:86,kind:'line'};
     // 引光者锁线后应有完整的侧移窗口。碎镜与落雷顺延到光束落定，不吞掉技能。
-    if(g.heroic){
-      for(const ab of b.abil)if(ab.a.k==='circleT')ab.t=Math.max(ab.t,5.7);
-      if(g.khDuty&&v===g.player)g.khDuty.nextBolt=Math.max(g.khDuty.nextBolt||0,m.beam.fire+.1);
-    }
+    for(const ab of b.abil)if(ab.a.k==='circleT')ab.t=Math.max(ab.t,5.7);
+    if(g.khDuty&&v===g.player)g.khDuty.nextBolt=Math.max(g.khDuty.nextBolt||0,m.beam.fire+.1);
     m.spawn=g.t+(n.stage===2?21:26);
     if(!g.heroic)ntSay(g,v===g.player?'贯镜光点你 · 引光穿过化身':'镜甲反伤 · 转火银镜化身',m.beam.lock);
     else ntSay(g,v===g.player?'引光穿过金镜 · 锁定后侧移':n.stage===2?'镜甲反伤 · 先打无甲化身':'镜甲反伤 · 远离光路',m.beam.lock);
@@ -258,17 +256,18 @@ const NT_MANOR=(()=>{
     const m=n.manor;
     return (g.heroic&&m.beam&&m.adds.find(a=>!a.gold&&a.u.alive)?.u)||m.adds.find(a=>a.u.alive)?.u||b;
   }
-  function duty(g,b,n,u){
+  function duty(g,b,n,u,crew){
     const m=n.manor;
     if(m.count&&isTank(g,u)&&b.target!==u.id&&m.bleeds[b.target]?.level>=2&&!m.bleeds[u.id]){
       u.target=b.id;castSk(g,u,TANK_TAUNT[u.cls]);
     }
     const burn=m.burn.find(a=>a.u===u);
-    if(burn){dutyHold(u);return moveTo(u,burn.x,burn.y,14)?2:1}
+    if(burn){if(crew)crew.ntTask=burn;dutyHold(u);return moveTo(u,burn.x,burn.y,14)?2:1}
     const z=m.beam;
     if(z&&z.u===u&&!z.fixed){
       const v=m.adds.find(a=>a.u.alive)?.u;
       if(v){
+        if(crew)crew.ntTask=z;
         u.target=v.id;
         const pt=g.heroic?ntNear(b,v.x,v.y):ntNear(b,(b.x+v.x)*.5,(b.y+v.y)*.5);
         dutyHold(u);return moveTo(u,pt.x,pt.y,9)?2:1;
@@ -278,6 +277,7 @@ const NT_MANOR=(()=>{
       if(dist(u,p)>p.r+12&&!(b.target===u.id&&dist(b,p)<p.r+b.r+16))continue;
       const a=datan2(b.arena.y-p.y,b.arena.x-p.x),r=b.target===u.id?168:94;
       const pt=ntNear(b,p.x+dcos(a)*r,p.y+dsin(a)*r);
+      if(crew)crew.ntTask=p;
       dutyHold(u);return moveTo(u,pt.x,pt.y,7)?2:1;
     }
     return 0;

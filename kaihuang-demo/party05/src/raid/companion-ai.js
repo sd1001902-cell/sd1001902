@@ -88,7 +88,9 @@ function raidCrewDecision(G, u, d) {
   const k = skState(u), xp=khCrewMastery(G,u);
   d.key=khCrewTaskKey(G,d.task);
   const focused=khCrewFocused(G,u,d.key);
-  const miss = G.rnd() < raidCrewRate(G, u, 'me', focused) && (k.misses || 0) < 2;
+  // 普通王庭的原有分工常与压场衔接。给普通水平的队员约 87% 的及时响应率，满熟练约 97%。
+  const rate=raidCrewRate(G,u,'me',focused)*(G.night&&!G.heroic?.84:1);
+  const miss = G.rnd() < Math.max(KH_CREW_MISS_FLOOR,rate) && (k.misses || 0) < 2;
   k.misses = miss ? (k.misses || 0) + 1 : 0;
   const e = skillOf(u).me * raidCrewEase(G, u, 'me');
   d.wrong = d.forgot = 0;
@@ -216,6 +218,7 @@ function skillIntr(G, u, I, e, fr) {
 }
 /* 副坦侧站、三祝拉位可能持续一整场。用机制实例辨认接踵而来的新分工，跑到一半不重掷。 */
 function raidCrewTask(G, u) {
+  if(G.night&&!G.heroic&&u.kind==='bot')return u.ai.sk?.ntTask||G.night.cast;
   const M = G.m7;
   if (M) {
     if (M.sink || M.fog) return M.sink || M.fog;
@@ -239,10 +242,18 @@ function raidCrewTask(G, u) {
 /* 机制：mechDuty 照常算出该干什么，再看这个人反应过来没有。一个「活」只掷一次。 */
 function skillDuty(G, u) {
   G.skD = 1; const md = mechDuty(G, u); G.skD = 0;
-  const S = skillOf(u), k = skState(u), d = k.d || (k.d = { on: 0, t0: 0, last: -9, late: 0, wrong: 0, forgot: 0 });
-  if (!md) { if (d.on && G.t - d.last > .6) d.on = 0; return 0 }
-  d.last = G.t;
+  const S = skillOf(u), k = skState(u);
+  if (!md) { if (k.d?.on && G.t - k.d.last > .6) k.d.on = 0; return 0 }
   const task = G.raid && raidCrewTask(G, u);
+  // 临时躲压场招式或血池，再接同一任务时沿用原来的反应时刻。
+  if(task&&G.night&&!G.heroic&&u.kind==='bot'){
+    const jobs=k.ntJobs??=new WeakMap();
+    k.d=jobs.get(task);
+    if(k.d)k.d.on=1;
+    else jobs.set(task,k.d={on:0});
+  }
+  const d=k.d??={on:0};
+  d.last=G.t;
   if (!d.on || (task && task !== d.task)) {
     d.on = 1; d.t0 = G.t; d.task = task;
     if (G.raid) {

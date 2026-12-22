@@ -217,6 +217,7 @@ function raidRespawn(G) {
     if (e.pat) e.pat.i = 0;
   }
   G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.seal = null; G.boss = null; G.intr = null;
+  if (!G.khRegrouping) for (const u of G.party) for (const id in u.cds) u.cds[id] = 0;      // 真团灭才清冷却，主动放弃不清
   G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = cx + ((i % 5) - 2) * 55; u.y = u.py = cy + (Math.floor(i / 5) - .5) * 55; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.swal = 0; u.habs = 0; u.sealIn = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   mech3Stage(G); G.state = 'play'; G.calm = 9;
   if(G.dgId==='night')ntDistrictTick(G,0,true);

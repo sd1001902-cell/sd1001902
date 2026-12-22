@@ -23,36 +23,38 @@ MOB.t_yihuai = Object.assign({}, MOB.t_menghuai, { n: '疫孟槐', art: ['dy', '
 // —— 一号：蜚（大地图第一个首领：只教两样——正面顺劈要背对大家拉，疫潮要驱散、驱散完脚下冒疫云快走开）。黑水玄宫里也有一只缩小的蜚当精英：这里放大到 1.4 倍、换成枯白泛绿的配色、身边一团疫雾，名字叫「疫主」 ——
 MOB.t_fei = { n: '疫主 · 蜚', boss: 1, raid: 1, art: ['dyb', 'fei', 1.4, 'hue-rotate(70deg) saturate(.7) brightness(1.15)'], aura: 'plague', hp: 440000, dmg: 950, iv: 1.9, spd: 100, r: 36, enrage: 420,
   abil: [{ k: 'cone', n: '疫角', range: 215, half: 1, wind: 1.2, dmg: 1650, cd: 8, first: 5 },                                          // 常出的正面顺劈：坦克把它的头背对大家，别人别站它正面
-    { k: 'plague', n: '疫潮', cnt: 2, more: .5, pct: .042, t: 12, r: 110, delay: 2.4, bdmg: 1830, cd: 17, first: 10 }] };      // 点两个人（半血以后三个）中疫潮：每秒掉 3.5%；牧师驱散后那人脚下冒一圈疫云 2.4 秒后炸——走开。没人驱散，12 秒后传给身边两个人
+    { k: 'plague', n: '疫潮', cnt: 3, more: .5, pct: .042, t: 12, r: 125, delay: 2.4, bdmg: 1830, cd: 14, first: 10 }] };      // 点三个人（半血以后四个）中疫潮：每秒掉 3.5%；牧师驱散后那人脚下冒一圈疫云 2.4 秒后炸——走开。没人驱散，12 秒后传给身边两个人
 // —— 二号：梼杌 ——
 MOB.t_taowu = { n: '傲狠 · 梼杌', boss: 1, raid: 1, art: ['dyb', 'taowu', 1.25], hp: 520000, dmg: 1130, iv: 1.9, spd: 100, r: 36, enrage: 420,
   abil: [{ k: 'cone', n: '獠牙横扫', range: 190, half: .9, wind: 1.4, dmg: 1650, cd: 14, first: 8 },
     { k: 'gnaw', n: '碎骨', wind: 1.1, dmg: 1830, stk: .72, dur: 24, swap: 3, cd: 9, first: 4 },                          // 对着拉住它的坦克重重一下，叠一层「碎骨」（每层这一下多疼五成五）；三层就该另一个坦克嘲讽
-    { k: 'spread3', n: '凶顽', t: 5, r: 75, pct: .45, self: .105, cd: 32, first: 18 },                                      // 每个人脚下一个圈，5 秒后一起炸：圈里每多一个别人，多挨三成血——散开
-    { k: 'quake3', n: '震狱', cast: 2.5, cnt: 5, pct: .18, cd: 42, first: 30 }] };                                      // 读条 2.5 秒，然后全团每秒掉 8.5% 血、连着 5 下：治疗顶住
+    { k: 'spread3', n: '凶顽', t: 5, r: 75, pct: .45, self: .105, cd: 24, first: 12 },                                      // 每个人脚下一个圈，5 秒后一起炸：圈里每多一个别人，多挨三成血——散开
+    { k: 'quake3', n: '震狱', cast: 2.5, cnt: 5, pct: .18, cd: 36, first: 30, with: 'spread3' }] };                                      // 读条后同时起凶顽，震狱连着 5 下
 // —— 三号：鼍（风穴西边的泥潭）。黑水玄宫里也有缩小的鼍当精英：这里放大到 1.55 倍、泥褐配色、抬着头趴着，身边一圈泥水 ——
 MOB.t_tuo = { n: '鼓腹 · 鼍', boss: 1, raid: 1, art: ['dyb', 'tuo', 1.55, 'sepia(.6) saturate(1.35) hue-rotate(-12deg) brightness(.92)', { tilt: -.16, lift: 6 }], aura: 'mud', hp: 500000, dmg: 1090, iv: 2, spd: 95, r: 40, enrage: 450,
   abil: [{ k: 'cone', n: '鼍吻', range: 200, half: .85, wind: 1.3, dmg: 1750, cd: 11, first: 6 },                       // 正面一口
     { k: 'mire', n: '沉泥', r: 115, life: 75, max: 3, guard: .45, regen: .004, cd: 24, first: 9 },                     // 脚下吐一片泥潭（留 75 秒，最多三片）：它躺在泥里只挨四成五、每秒回 0.4% 血——坦克把它拖出来
-    { k: 'sludge', n: '喷泥', t: 5, w: 76, tot: 4.12, cap: 1.5, need: 5, cd: 28, first: 15 },                         // 点一个人：5 秒后一股泥浆从它嘴里冲向那人（一直冲到场边），站在这条线上的人一起分摊（一共 2.8 个人的血）——五个人以上站进线里
+    { k: 'sludge', n: '喷泥', t: 5, w: 76, tot: 4.12, cap: 1.5, need: 5, cd: 24, first: 15 },                         // 点一个人：5 秒后一股泥浆从它嘴里冲向那人（一直冲到场边），站在这条线上的人一起分摊（一共 2.8 个人的血）——五个人以上站进线里
     { k: 'brood', n: '鼍鼓', cnt: 3, more: .5, mob: 't_tuozi', beats: 3, pct: .115, eat: .055, buff: .22, cd: 40, first: 26 }] };      // 敲三下肚子（全团每下掉 5%），三只小鼍（半血以后四只）从场边往它身上爬：爬到了它吃掉，回 4% 血、伤害多一成五
 // —— 四号：穷奇 ——
 MOB.t_qiongqi = { n: '翼虎 · 穷奇', boss: 1, raid: 1, art: ['dyb', 'qiongqiB', 1.15], hp: 540000, dmg: 1040, iv: 1.8, spd: 108, r: 36, enrage: 420,
   abil: [{ k: 'cone', n: '扑爪', range: 180, half: .95, wind: 1.3, dmg: 1460, cd: 12, first: 7 },
     { k: 'split3', n: '噬义', cnt: 2, t: 6, r: 95, tot: 1.6, cap: 1.7, need: 4, cd: 30, first: 12 },                    // 点两个人：6 秒后各自身边一圈分摊一下（一共 1.6 个人的血）。四个人一组挨四成，一个人挨就是死
-    { k: 'gale', n: '风旋', cnt: 3, r: 44, spd: 170, warm: 1.4, pct: .33, push: 90, cd: 24, first: 20 },                 // 三股旋风从墙边刮过来（先画出路线）：碰到掉两成半血、被吹开
+    { k: 'gale', n: '风旋', cnt: 5, r: 44, spd: 170, warm: 1.4, pct: .33, push: 90, cd: 18, first: 14 },                 // 五股旋风从墙边刮过来（先画出路线）：碰到掉两成半血、被吹开
     { k: 'fly', n: '腾空', at: .5, t: 26, adds: [['t_jiao', 2], ['t_menghuai', 1]], hpK: 4, feather: { cnt: 2, r: 62, delay: 1.6, dmg: 1400, cd: 4.5 }, land: { r: 130, delay: 2.2, dmg: 2600 }, buff: .12 }] };      // 半血飞上狱墙：打不到，放三只小怪、往下扔羽刃；时间到（或小怪死光）落回来砸一圈。没杀掉的小怪被它吃了，每只让它更凶一成二
 // —— 五号：鸓（无面廊入口）。「其状如鹊，赤黑而两首四足，可以御火」：放大到 1.45 倍、赤黑更深，两只翅膀一直半张着 ——
 MOB.t_lei = { n: '两首 · 鸓', boss: 1, raid: 1, art: ['dyb', 'lei2', 1.45, 'saturate(1.5) contrast(1.15) brightness(.92)', { lift: 14 }], aura: 'ember', hp: 560000, dmg: 1170, iv: 1.8, spd: 105, r: 38, enrage: 270,
   abil: [{ k: 'cone', n: '赤喙', range: 190, half: .8, wind: 1.2, dmg: 1750, cd: 12, first: 7 },
     { k: 'twin', n: '双首齐啄', wind: 2.2, r: 75, dmg: 9250, cd: 18, first: 11 },                                    // 两个头一起啄主坦：主坦身边 75 码里的人平分这一下——副坦站过去一起挨，一个人挨要去八成血
-    { k: 'shelter', n: '焚风', cnt: 3, t: 6, r: 70, cap: 4, pct: 1.2, cd: 46, first: 30 },                            // 插下三根御火羽，6 秒后焚风扫过全场：站在羽毛旁边（70 码）的人没事，每根最多护四个人（离得近的先算），其余的人烧死
-    { k: 'flap', n: '振翅', wind: 2.2, push: 260, wall: .65, stun: 2.5, cd: 30, first: 20 }] };                       // 蓄 2.2 秒，两翅一扇：所有人被往外推 260 码；撞上封住场地的光墙的人掉五成、晕 2.5 秒——站得离它近一点
+    { k: 'shelter', n: '焚风', cnt: 3, t: 6, r: 70, cap: 4, pct: 1.2, cd: 30, first: 16 },                            // 插下三根御火羽，6 秒后焚风扫过全场：站在羽毛旁边（70 码）的人没事，每根最多护四个人（离得近的先算），其余的人烧死
+    { k: 'gale', n: '赤羽风', cnt: 3, r: 44, spd: 170, warm: 1.4, pct: .33, push: 90, cd: 24, first: 24 },
+    { k: 'flap', n: '振翅', wind: 2.2, push: 260, wall: .65, stun: 2.5, cd: 22, first: 9 }] };                       // 蓄 2.2 秒，两翅一扇：所有人被往外推 260 码；撞上封住场地的光墙的人掉五成、晕 2.5 秒——站得离它近一点
 // —— 六号：浑沌 ——
 MOB.t_hundun = { n: '无面 · 浑沌', boss: 1, raid: 1, art: ['dyb', 'hundunB', 1.2], hp: 580000, dmg: 1140, iv: 1.9, spd: 100, r: 38, enrage: 420,
   abil: [{ k: 'eat', n: '噬心', pct: .78, t: 12, raid: .08, gap: 2, cd: 34, first: 10 },                                // 主坦身上一层「噬心」：吃掉 55% 血量的治疗，14 秒后没吃满的部分变成伤害；同时全团每 2 秒掉 3.5%
-    { k: 'gather', n: '坍缩', t: 6, r: 110, tot: 4.86, cap: 1.5, cd: 36, first: 24 },                                   // 点一个人：6 秒后他身边一圈分摊 3.6 个人的血——全团挤过去
-    { k: 'dance', n: '乱舞', beats: 3, warm: 3, gap: 2.4, pct: .455, cd: 42, first: 38 }] };                              // 以它为中心分四块：三块起火、一块安全，一拍一拍转（共三拍），没站对挨三成半
+    { k: 'gather', n: '坍缩', t: 6, r: 110, tot: 4.86, cap: 1.5, cd: 30, first: 24 },                                   // 点一个人：6 秒后他身边一圈分摊 3.6 个人的血——全团挤过去
+    { k: 'gale', n: '乱风', cnt: 3, r: 44, spd: 180, warm: 1.4, pct: .33, push: 90, cd: 22, first: 16 },
+    { k: 'dance', n: '乱舞', beats: 4, warm: 2.6, gap: 2.1, pct: .455, cd: 36, first: 30 }] };                              // 以它为中心分四块：三块起火、一块安全，一拍一拍转（共四拍），没站对挨三成半
 // —— 七号：颙（饕餮宴西边的焦土）。「其状如枭，人面四目而有耳……见则天下大旱」：放大到 1.5 倍、焦黄配色、飘在半空 ——
 MOB.t_yong = { n: '大旱 · 颙', boss: 1, raid: 1, art: ['dyb', 'yong', 1.5, 'sepia(.45) saturate(1.6) hue-rotate(-8deg) brightness(1.08)', { lift: 22, bob: 1 }], aura: 'heat', hp: 600000, dmg: 1210, iv: 1.9, spd: 100, r: 38, enrage: 300,
   abil: [{ k: 'cone', n: '枭爪', range: 190, half: .9, wind: 1.3, dmg: 1840, cd: 12, first: 6 },

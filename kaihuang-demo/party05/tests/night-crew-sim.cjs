@@ -1,5 +1,5 @@
 'use strict';
-// node tests/night-crew-sim.cjs index.html [--normal] [--raid=tianqing] [--gear=T2,T3h,T3,H3]
+// node tests/night-crew-sim.cjs index.html [--normal] [--raid=tianqing] [--gear=T0,T1,T2,T3h,T3,H3] [--sky=1.2]
 //   [--class=mage] [--spec=0] [--master=8] [--skill=.62] [--seeds=45119,47030,48941] [--boss=nt_king] [--details]
 // 全队同档装备：玩家和九名集合石队友都穿所选档位的套装与散件，队友熟练度和个人水平统一设置。
 // T3h 为 T2 底子换上三件 T3 套装（头、胸、腿），介于 T2 满身与 T3 满身之间。
@@ -8,7 +8,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const {parseArgs}=require('node:util');
 const root=path.resolve(__dirname,'..');
 const {values:opt,positionals}=parseArgs({allowPositionals:true,options:{
-  normal:{type:'boolean'},raid:{type:'string'},gear:{type:'string'},class:{type:'string'},spec:{type:'string'},
+  normal:{type:'boolean'},sky:{type:'string'},raid:{type:'string'},gear:{type:'string'},class:{type:'string'},spec:{type:'string'},
   master:{type:'string'},skill:{type:'string'},pow:{type:'string'},seeds:{type:'string'},boss:{type:'string'},details:{type:'boolean'}
 }});
 const file=positionals[0]||'index.html';
@@ -23,6 +23,7 @@ function run(cfg){
     for(const s of ['head','chest','legs'])a.eq[s]=b.eq[s];
     return a;
   }
+  if(cfg.sky) KH_SKY_NORMAL.boss=cfg.sky;
   loadGame();
   const rows=[];
   for(const key of gears){
@@ -79,10 +80,11 @@ function run(cfg){
   return rows;
 }
 const dg=opt.raid||'night',heroic=!opt.normal,cls=opt.class||'mage',ti=opt.spec===undefined?0:+opt.spec;
-const cfg={dg,heroic,cls,ti,gears:(opt.gear||'T2,T3h,T3,H3').split(','),master:+(opt.master??8),skill:+(opt.skill??.62),
+if(opt.sky)assert(opt.normal&&dg==='tianqing'&&+opt.sky>=.5&&+opt.sky<=2,'仅用于普通天倾墟');
+const cfg={dg,heroic,cls,ti,sky:+opt.sky,gears:(opt.gear||'T2,T3h,T3,H3').split(','),master:+(opt.master??8),skill:+(opt.skill??.62),
   seeds:(opt.seeds||'45119,47030,48941').split(',').map(Number),only:opt.boss||''};
 assert(['night','tianqing','youdu'].includes(dg));
-assert(cfg.gears.every(k=>['T1','T2','T3h','T3','H3'].includes(k)),'未知装备档');
+assert(cfg.gears.every(k=>['T0','T1','T2','T3h','T3','H3'].includes(k)),'未知装备档');
 assert(Number.isInteger(cfg.master)&&cfg.master>=0&&cfg.master<=12);
 assert(cfg.seeds.every(s=>Number.isInteger(s)&&s>0));
 const body=js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill};')
@@ -105,7 +107,7 @@ for(const r of rows){
   // 每王按「失败场数 ÷ 胜场」估算首杀前团灭次数，八王相加。某王全败记为无穷。
   const wipes=Object.values(by).reduce((a,o)=>a+(o.w?(o.n-o.w)/o.w:Infinity),0);
   const crew=r.crewIl.length?(r.crewIl.reduce((a,b)=>a+b,0)/r.crewIl.length).toFixed(1):'-';
-  console.log(dg,heroic?'英雄':'普通',cls,ti,r.key,'玩家装等',r.il,'队友均',crew,'熟练',cfg.master,
+  console.log(dg+(cfg.sky?' ×'+cfg.sky:''),heroic?'英雄':'普通',cls,ti,r.key,'玩家装等',r.il,'队友均',crew,'熟练',cfg.master,
     '击败',w+'/'+r.tests.length,'队友每场中招',(r.tests.reduce((a,t)=>a+t.botMis,0)/r.tests.length).toFixed(2),'关键失误',(r.tests.reduce((a,t)=>a+t.miss,0)/r.tests.length).toFixed(2),'超时',r.tests.filter(t=>t.timed).length,'估计团灭',Number.isFinite(wipes)?wipes.toFixed(1):'∞',
     Object.entries(by).map(([k,o])=>k.replace(/^(nt|tq|t)_/,'')+' '+o.w+'/'+o.n).join(' '));
   if(opt.details)for(const t of r.tests)console.log(' ',JSON.stringify(t));

@@ -40,7 +40,7 @@ function khHeroBolt(g,d,p) {
   // 必须站定或分摊的机制优先，已经预警但尚未炸开的落雷也让路。
   const forced=r.gather || r.splits.length || r.inhale || r.swal || y.sludge || y.shel || y.twin || y.flap ||
     m && (m.duel || m.fog || m.ram || m.sink || m.teth.length) ||
-    n && (n.cast || n.type==='nt_dragon' && n.stage>=3 || n.breath);
+    n && (n.cast || n.tr?.list?.length || n.type==='nt_dragon' && n.stage>=3 || n.breath);
   if (d.bolt) {
     const i=g.zones.indexOf(d.bolt);
     if (i<0) d.bolt=null;

@@ -84,7 +84,7 @@ function testManor(){
         step(7.1);assert.equal(m.adds.length,heroic?0:1);
         g.zones.splice(g.zones.indexOf(hazard),1);
         step();assert.equal(m.adds.length,1);
-        assert(heroic?circle.t>m.beam.fire-g.t:circle.t===3);
+        assert(circle.t>m.beam.fire-g.t);
         if(heroic&&m.beam.u===g.player)assert(g.khDuty.nextBolt>m.beam.fire);
         const v=m.adds[0].u,p=g.player;
         const dps=g.party.find(u=>!isTank(g,u));

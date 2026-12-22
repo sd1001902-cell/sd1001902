@@ -38,7 +38,8 @@ const T2K = {
   envenom: 1.9, envenomPvP: 1.2,        // 蚀心：处决打出毒几秒的伤害
   wave: .1,          // 血浪：第二刀几成（血浪已撤，w37 改成「血刃」；这段留着不生效）
   kindle: .01,       // 薪火：每点每层多少暴击
-  chase: .2,         // 追焰：追的那团火几成
+  chase: .2,         // 追焰：主目标
+  chaseSpread: .23,  // 追焰：分击不再触发点燃，按本次炎爆的基础伤害结算
   frostbolt: 1.25,      // 寒魄：寒弹是炎弹的几成伤害
   twinsear: .25,     // 双灼：圣击多几成
   searproc: .05,     // 燎魂：每点每秒几率
@@ -500,7 +501,18 @@ function t2petBite(G, u, tg) {
 function tal2Proj(G, u, tg, p, r) {
   const f = u.flags, S = u.t2s; u.t2p = null;
   if (f.t_kindling && p.khFrom === 'm_bolt' && r) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
-  if (p.t2hs && f.t_chase && p.khLanded && tg.alive) addProj(G, u, tg, 'fire', 720, { dmg: p.dmg * T2K.chase, t2sub: 1 });
+  if (p.t2hs && f.t_chase && p.khLanded && tg.alive) {
+    const dmg=p.dmg*T2K.chase;
+    addProj(G,u,tg,'fire',720,{dmg,t2sub:1});
+    // 炎系副修不再能学连环电。追焰额外分击已交战目标，脱战时取消，不再触发强化。
+    if(p.khFrom==='m_pyro'&&(G.kind==='field'||G.kind==='dungeon')){
+      let n=0;
+      for(const e of t2foes(G,u,tg.x,tg.y,130))if(e!==tg&&e.combat){
+        addProj(G,u,e,'fire',720,{dmg:p.dmg*T2K.chaseSpread,t2sub:1,khExtra:1,khBasic:1});
+        if(++n===6)break;
+      }
+    }
+  }
   if (p.k === 'ice' && f.t_icesplit && r < 0 && hasBuff(tg, 'chill')) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { if (khStatusHit(G, u, e, p.dmg * .3, { raw: 1 })) addBuff(e, 'chill', 5) } ev(G, { k: 't2', e: 'icesplit', x: tg.x, y: tg.y }) }
 }
 /* ---------- 每一拍 ---------- */

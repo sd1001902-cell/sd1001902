@@ -328,7 +328,8 @@ SOC_MECH.tq_ge = { h: '披上铁甲打不动 要去场边射弩车', qa: [['叛�
 SOC_MECH.tq_chiyou = { h: '大雾里只有指南车边上不掉血', qa: [['蚩尤五兵怎么站', '拿矛别站坦克身后 拿斧别站它前面 拿钺血最少的挨斩 奶满', '五兵|矛|斧|钺'], ['大雾怎么办', '跟着指南车走 车边那圈亮的不掉血 坦克把蚩尤也带进来', '雾|指南车|车']], c: ['大雾里跟丢了指南车 掉了半管血', '蚩尤换斧子了还站它脸上😂', '钺砍血最少的 奶妈先奶满啊'] };
 SOC_MECH.tq_gonggong = { h: '撞一根柱子天就斜一截 人一直往洪水里滑', qa: [['共工触柱怎么挡', '副坦站到柱子前面那个金圈里接住 柱子就不断', '触柱|柱|挡'], ['天倾一直滑怎么办', '往东南走 别滑进西北的洪水 柱子断得越多滑得越快', '滑|天倾|洪水|斜'], ['共工三阶段好难', '最后洪荒越来越疼 前面打快点 别拖', '阶段|洪荒|最后']], c: ['柱子全断了 整个人往洪水里溜', '三阶段又塌一块 地方都不够站了', '天倾墟终于通了！！共工好帅', '共工那一撞 屏幕都在抖'] };
 const SOC_MECH0 = { qa: [['{boss}有啥技巧吗', '看屏幕中间的大字 让你干嘛就干嘛', ''], ['{boss}怎么打', '别站红圈里 打断别漏', '']], c: ['{boss}好难', '{boss}那几下根本躲不开', '{boss}打了一晚上'] };
-const socMechA = (M, x, strict) => { const hit = x && M.qa.find(q => q[2] && new RegExp(q[2]).test(x)); return hit ? [hit[1]] : strict ? null : [socPick(M.qa)[1]] };      /* strict：吐槽里没提到哪个机制就不硬给建议 */
+const socNamedMove = (M,x) => M?.moves?.find(q=>new RegExp(q[2]).test(x));
+const socMechA = (M, x, strict) => { const hit = x && (socNamedMove(M,x)||M.qa.find(q => q[2] && new RegExp(q[2]).test(x))); return hit ? [hit[1]] : strict ? null : [socPick(M.qa)[1]] };      /* strict：吐槽里没提到哪个机制就不硬给建议 */
 const SOC_EMO = ['😂', '🤣', '😭', '😅', '👍', '🙏', '😎', '🤔', '💪', '😴'], SOC_KAO = ['hhh', '233', 'orz', 'QAQ', '=。=', 'QwQ', '哈哈哈哈'];
 
 /* —— 挑游戏里真的东西 —— */

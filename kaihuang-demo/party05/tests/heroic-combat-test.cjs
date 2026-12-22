@@ -7,6 +7,8 @@ function heroicCombat(){
   const ch=newChar('seal','human','mage','雷雨');
   ch.lv=40;
   const ps=charStats(ch);
+  assert(khHeroRaidHint('all').includes('王庭 -2.76%'));
+  assert(khHeroRaidHint('night').includes('攻强 -2.76%'));
   assert.equal(khHeroRaidHint(),'首领生命 +48.5% · 攻强 +65.31% · 装等 +4');
   const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic});
   const enemies=g=>g.units.filter(e=>e.team===1);

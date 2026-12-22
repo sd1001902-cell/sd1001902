@@ -46,7 +46,16 @@ function mechTick(G, dt) {
 }
 /* 电脑队友（和开着自动的玩家）该干的活。返回 1 = 正在赶路；2 = 到位了，站着可以接着打；0 = 没活 */
 function mechDuty(G, u) {
-  if(G.night){const n=ntDuty(G,u);if(n)return n}
+  if(G.night){
+    // 压场招式自带一次反应判断。普通王庭其余分工由 skillDuty 统一处理。
+    const bot=!G.heroic && u.kind==='bot' && u.skill!==undefined;
+    if(bot&&!G.skD){
+      const n=G.night,b=G.byId[n.b];
+      if(!b?.alive||!u.alive)return 0;
+      return NT_TERROR.duty(G,b,n,u)||skillDuty(G,u);
+    }
+    const n=ntDuty(G,u,bot?skState(u):null);if(n)return n;
+  }
   if (u.skill !== undefined && !G.skD) return skillDuty(G, u);      /* 子：有水平的电脑——机制反应慢、偶尔漏、点名了往人堆里跑（21_skill.js） */
   if (G.m6) { const d6 = mech6Duty(G, u); if (d6) return d6 }      /* 第五个小副本 */
   if (G.m7) { const d7 = mech7Duty(G, u); if (d7) return d7 }      /* 天倾墟 */

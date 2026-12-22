@@ -2,7 +2,12 @@
    由 67_party 的 crewRaidFinish 负责熟练度。这里只登记王庭的复盘提示。 */
 const khAskBoss = (() => {
   const add = (id, chat, qa) => {
-    SOC_MECH[id] = { qa, c: chat };
+    const moves=(NT_TERROR.MOVES[id]||[]).map(key=>{
+      const name=NT_TERROR.NAME[key];
+      return [name+'怎么躲',name+'，'+NT_TERROR.REVIEW[key][1]+'。',name+(key==='stoneRain'?'|石雨':'')];
+    });
+    qa.push(...moves);
+    SOC_MECH[id] = { qa, c: chat, moves };
     if (id.startsWith('nt_')) CREW_RAID_TIPS[id] = qa.map(row => row[1]);
   };
   add('kui',['夔的雷环缺口还会转啊','拿着雷骨找不到人传，差点炸了'],[
@@ -60,7 +65,7 @@ const khAskBoss = (() => {
   add('t_hundun',['浑沌噬心一出咱们分开奶','浑沌乱舞最后一拍又踩火了'],[
     ['浑沌的噬心怎么奶',tips.t_hundun[0],'噬心|盾|吸收|加血|治疗|奶'],
     ['浑沌坍缩怎么站',CREW_FIX.gather,'坍缩|分摊|集合|点名'],
-    ['浑沌乱舞怎么躲','乱舞连跳三拍，每拍找没起火的那一块，安全区会换。','乱舞|拍|起火|安全区']
+    ['浑沌乱舞怎么躲','乱舞连跳四拍，每拍找没起火的那一块，安全区会换。','乱舞|拍|起火|安全区']
   ]);
   add('t_yong',['颙睁眼的时候记得转身','颙这边泉眼快干了'],[
     ['颙的四目怎么躲',CREW_FIX.gaze,'四目|睁眼|转身|背对'],
@@ -88,11 +93,13 @@ const khAskBoss = (() => {
   ]);
   add('nt_count',['血池放外圈，我把伯爵拉走','血蝠要飞回去了，先杀它！'],[
     ['猩红伯爵怎么打','撕裂两层就换坦。鲜血沸腾点你就去场边放池。英雄要越过金线，否则伯爵会回血、涨血能。坦克也要把它拉离血池。','撕裂|几层|换坦|血池|沸腾|汲血|站位|金线|排池'],
+    ['血蔷薇要站进去吗','血蔷薇的红圈要躲开。蔷薇血宴才需要进金圈分担。','血蔷薇'],
     ['伯爵的血蝠要先杀吗','伯爵剩七成血就会放出血蝠。它吸完后排的血会飞回去给伯爵回血，赶在回巢前杀掉还能降血能。','蝙蝠|血蝠|回巢|转火|后排|七成|回血'],
     ['伯爵放血月盛宴怎么保命','血能满后，赶在盛宴读条结束前打断虹吸或击杀血蝠，压下血能。英雄盛宴会逐次加重，提前抬满全团，开减伤。','虹吸|打断|血能|盛宴|血月|35%|减伤']
   ]);
   add('nt_witch',['化身还在，别打女巫本体','贯镜光对准了，锁线就躲'],[
     ['镜中女巫为什么反伤','场上有银镜化身时打本体会反伤，先集火化身。半血后有两面镜。英雄被点名的人引光穿金镜，其他人先打无甲的银镜，再躲碎片。','化身|反伤|掉血|本体|转火|半血|碎片|封路'],
+    ['碎镜怎么躲','离开脚下的红圈。如果是裂镜齐落点名，和队友拉开距离。','碎镜'],
     ['女巫的贯镜光怎么躲','引光穿过化身，锁线再侧闪。英雄要穿金镜。引偏了补打化身、打断回响，下次穿金镜能消掉女巫的盾。','贯镜光|点名|锁线|光路|穿镜|侧闪|引光|金镜|镜盾'],
     ['女巫的万镜回响要打断吗','要。活着的化身会追加全团伤害，打断回响还能趁镜甲开裂打一轮爆发。','回响|打断|镜甲|爆发|群伤']
   ]);
@@ -151,7 +158,7 @@ const khAskBoss = (() => {
     [/天倾.*滑|触柱/,'tq_gonggong'],[/指南车|五兵/,'tq_chiyou'],
     [/噬义/,'t_qiongqi'],[/焦渴|四目|自号/,'t_yong'],[/噬心|坍缩/,'t_hundun'],
     [/裂岩翼|石化冲撞|双翼共鸣|碎岩余震/,'nt_gargoyle'],[/血痕|猎索|金索|幼狼/,'nt_wolf'],
-    [/鲜血沸腾|鲜血虹吸|撕裂之爪|血月盛宴|血池|越线排池/,'nt_count'],[/贯镜光|万镜回响|银镜|金镜|镜盾/,'nt_witch'],
+    [/血蔷薇|鲜血沸腾|鲜血虹吸|撕裂之爪|血月盛宴|血池|越线排池/,'nt_count'],[/碎镜|贯镜光|万镜回响|银镜|金镜|镜盾/,'nt_witch'],
     [/夺首冲锋|撞金柱|幽骑/,'nt_rider'],[/静音区|祷词|修女|合唱/,'nt_siren'],
     [/窃星令|斩星|献星|影卫|王印|回斩/,'nt_king'],[/龙心|颚鳞|四塔缺光|折翼|第十三响|翼根|避息|断桥余震|晨光余焰|碎心裂隙/,'nt_dragon'],
     [/雷环|雷骨/,'kui'],[/镇龙符/,'tg_longchi'],[/九首环顾/,'tg_jiufeng'],
@@ -167,6 +174,7 @@ const khAskBoss = (() => {
       if(/^(?:的)?(?:尾王|尾领|最后(?:一个|一只|的|个)?(?:王|首领|boss))/i.test(next))return ids.at(-1)||'';
       if(match){const a=match[1]||match[2];return ids[(Number(a)||'一二三四五六七八'.indexOf(a)+1)-1]||''}
     }
+    for(const id of Object.keys(NT_TERROR.MOVES))if(socNamedMove(SOC_MECH[id],x))return id;
     for(const [n,id] of one){
       const at=x.indexOf(n);if(at<0)continue;
       const tail=x.slice(at+1);
@@ -407,7 +415,8 @@ function khTalkGuide({W,x,chn,target,asked,dg,pool,now}){
   }
   if(!p)return khChatNotice(chn,'目前没有在线的伙伴可以答疑。');
   const specific=x.replace(/怎么打|怎么过|如何打|怎么躲|怎么办|打不动|怎么处理|打法|机制|攻略/g,'');
-  let j=qa.findIndex(a=>a[2]&&new RegExp(a[2]).test(specific));
+  let j=qa.indexOf(socNamedMove(SOC_MECH[boss],x));
+  if(j<0)j=qa.findIndex(a=>a[2]&&new RegExp(a[2]).test(specific));
   if(j<0)j=qa.findIndex(a=>a[2]&&new RegExp(a[2]).test(x));
   if(j<0)j=follow?(last.j+1)%qa.length:0;
   const xp=crewRaidXP(p,id),name=khTalkName(boss);

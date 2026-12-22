@@ -214,12 +214,15 @@ function ntBuddy(g,skip,side=0){
   return pool.find(u=>roleOf(u)==='dps'&&!CLS[u.cls]?.auto?.melee) || pool.find(u=>roleOf(u)==='dps') || pool[0];
 }
 
-function ntDuty(g,u){
+function ntDuty(g,u,crew){
   const n=g.night,b=g.byId[n.b];
   if(!b?.alive||!u.alive)return 0;
-  const dodge=NT_TERROR.duty(g,b,n,u);
-  if(dodge)return dodge;
-  const duty=ntArea(n.type).duty?.(g,b,n,u);
+  if(crew)crew.ntTask=n.cast||n;
+  else{
+    const dodge=NT_TERROR.duty(g,b,n,u);
+    if(dodge)return dodge;
+  }
+  const duty=ntArea(n.type).duty?.(g,b,n,u,crew);
   if(duty)return duty;
   const m=n.cast?.orders?.[u.id];
   if(m&&!m.done){
@@ -231,6 +234,7 @@ function ntDuty(g,u){
     if(d>=z.r+8)continue;
     const dx=d?(u.x-z.x)/d:1,dy=d?(u.y-z.y)/d:0;
     const pos=ntNear(b,z.x+dx*(z.r+36),z.y+dy*(z.r+36),18);
+    if(crew)crew.ntTask=z;
     dutyHold(u);return moveTo(u,pos.x,pos.y,6)?2:1;
   }
   return 0;

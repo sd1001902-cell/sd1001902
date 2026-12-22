@@ -67,6 +67,20 @@ function hunt(){
     check.equal(CH.khKunScales||0,before+expected);
     return calls;
   }
+  enter();m7Init(G);
+  for(const id of [bird,last]){
+    const b=G.bossU.find(u=>u.mob===id),a=b.def.m7.find(a=>a.k==='collapse');
+    const {x,y}=b.arena;
+    G.party.forEach((u,i)=>{u.x=x+(u===G.player?-200:i<6?200:0);u.y=y+(u!==G.player&&i>=6?200:0)});
+    m7Sink(G,b,a);
+    check.equal(G.m7.sink.a,0,id+'第一次选人数最多的东区');check.equal(G.m7.sink.t,5);
+    G.m7.sea.push(G.m7.sink);
+    if(id===bird){
+      m7Sink(G,b,a);check.equal(G.m7.sink.a,PI,'第二次选玩家所在的西区');
+      G.player.x=x;m7Sink(G,b,a);check.equal(G.m7.sink.a,PI/2,'中心安全岛不塌');
+    }
+    G.m7.sea.length=0;G.m7.sink=null;
+  }
   enter();wave(1,G.party.find(p=>p!==G.player));wave(2);
   const paid=finish(bird,2,true);
   check.ok(!khMountOwned(CH,'jukun'));

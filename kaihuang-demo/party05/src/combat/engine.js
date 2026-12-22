@@ -118,11 +118,12 @@ function mkMob(G, id, lv, x, y, o) {
   const bossK = G.kind === 'dungeon' && D.boss && !o?.sumBy ? KH_BOSS_HP[G.dgId] || 1 : 1;
   // 三祝各有独立血条。其他召唤物沿用招式给的倍率，石像鬼和骑士头颅由主身同步血量。
   const heroic = G.heroic && (!o?.sumBy || o.council) && (D.boss ? KH_HEROIC.boss : KH_HEROIC.mob);
-  const hp = Math.round(D.hp * k * hk * (G.hpT || 1) * bossK * (heroic ? heroic.hp : 1));
+  const sky = G.kind==='dungeon' && G.dgId==='tianqing' && !G.heroic && D.boss && (!o?.sumBy || o.council) ? KH_SKY_NORMAL.boss : 1;
+  const hp = Math.round(D.hp * k * hk * (G.hpT || 1) * bossK * (heroic ? heroic.hp : sky));
   const e = mkUnit(G, { team: 1, kind: D.boss ? 'boss' : 'mob', cls: 'mob', mob: id, def: D, name: D.n, lv, elite: D.elite || 0, x, y, r: D.r, spd: D.spd, hp, hpMax: hp, pow: k * dk, face: PI / 2, threat: {}, hx: x, hy: y, reset: false, aggro: D.aggro || 190, autoT: .5, lock: 0, stacks: 0, enr: 0, atkK: 1, sumI: 0, frz: 0, starN: 0, combatT: 0,
     wand: { t: 2 + G.rnd() * 6, x, y }, spawnI: o && o.spawnI !== undefined ? o.spawnI : -1, pack: o && o.pack !== undefined ? o.pack : -1, sumBy: (o && o.sumBy) || 0,
     abil: (D.abil || []).map(a => ({ a, t: a.first !== undefined ? a.first : a.cd ? a.cd * (.35 + G.rnd() * .4) : 0 })) });
-  if (heroic) e.pow *= heroic.pow;
+  if (heroic) e.pow *= heroic.pow; else e.pow *= sky;
   // 永夜王庭首领单独一套攻击倍率，不和幽都狱、天倾墟共用。召唤物和按生命比例的机制不乘。
   if (D.boss && G.dgId === 'night' && (!o?.sumBy || o.council)) e.pow *= (G.heroic ? KH_NIGHT_POW.heroic : KH_NIGHT_POW.normal) * (KH_NIGHT_POW.boss[id] || 1);
   if (o && o.face !== undefined) e.face = o.face; return e;
@@ -174,6 +175,8 @@ function dealDmg(G, src, tg, amt, o) {
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
   if (G.dmgT && tg.team === 0 && !o.ksAff) amt *= dgTalHit(G, tg);
+  // 王庭首领的地面招和压场招式一个规矩：满血的人踩一下留一口气（坦克不算；带着永夜烙印照样会死）
+  if (G.night && o.av && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
   if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);      /* 山海秘境：层数、狂怒、小鲲、坦克减伤（raid/keystone.js） */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;

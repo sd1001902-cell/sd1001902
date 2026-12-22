@@ -242,7 +242,7 @@ function mech3Events(G, e) {
     case 'quakeHit': { const u = G.byId[e.u]; sfx('quake', .9); FX.shake = Math.max(FX.shake, 4); if (u) { ring(u.x, u.y, 30, 620, .6, '200,150,90', 8); burst(u.x, u.y, 4, 14, 'rgba(130,120,104,.75)', 220, 5, .6, 100) } } return true;
     case 'split3': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '噬义点了你——站到首领侧面，等一半人过来分摊' : '噬义——分成两组，站进一个金圈（每圈要 4 个人）', '#ffd766', 3.4); sfx('warn', .9) } return true;
     case 'splitBoom': sfx('boom', .7); burst(e.x, e.y, 6, 18, 'gold', 180, 7, .55, 100); ring(e.x, e.y, 16, e.r, .35, '255,214,102', 6); if (e.n < e.need) banner('金圈里人不够，挨得很疼', '#ff5a48', 2.2); return true;
-    case 'gale': banner('风旋——看地上的路线，躲开！', '#bfeee8', 3); sfx('warn', .8); return true;
+    case 'gale': banner((e.n || '风旋')+'——看地上的路线，躲开！', '#bfeee8', 3); sfx('warn', .8); return true;
     case 'galeHit': { const u = G.byId[e.t]; sfx('rush', u === P ? 1 : .4); if (u) burst(u.x, u.y, 20, 10, 'rgba(220,240,235,.8)', 160, 5, .45, 60); if (u === P) toast('被旋风刮到了', 'gale') } return true;
     case 'fly': banner('穷奇腾空了——先打小怪！', '#9fd8ff', 3.4); sfx('roar', 1); FX.shake = 6; return true;
     case 'feather': sfx('bow', .5); return true;
@@ -254,7 +254,7 @@ function mech3Events(G, e) {
     case 'songHit': { const u = G.byId[e.u]; if (u) ring(u.x, u.y, 30, 520, .5, '190,120,240', 5); sfx('shock', .3) } return true;
     case 'gather': { const me = e.t === P.id; banner(me ? '坍缩点了你——走到首领背后，全团都会过来' : '坍缩——全团挤进金圈一起分摊！', '#ffd766', 3.4); sfx('warn', .9) } return true;
     case 'gatherBoom': sfx('boom', 1); FX.shake = 6; burst(e.x, e.y, 6, 26, 'violet', 200, 8, .6, 110); ring(e.x, e.y, 16, e.r, .4, '200,150,255', 8); if (e.n < 7) banner('挤过去的人太少，挨得很疼', '#ff5a48', 2.2); return true;
-    case 'dance': banner('乱舞——跟着绿色那块走，一共三拍！', '#b8ffc0', 3.2); sfx('alarm', .9); return true;
+    case 'dance': banner('乱舞——跟着绿色那块走，一共四拍！', '#b8ffc0', 3.2); sfx('alarm', .9); return true;
     case 'danceBeat': sfx('quake', .8); FX.shake = Math.max(FX.shake, 5); ring(e.x, e.y, 30, 700, .5, '255,140,90', 8); return true;
     case 'danceHit': if (e.t === P.id) toast('站错块了', 'dance'); return true;
     case 'inhale': banner('吞噬——它在往嘴里吸，往外走！', '#ff8a70', 3.2); sfx('roar', 1); return true;

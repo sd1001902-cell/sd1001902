@@ -80,6 +80,7 @@ function skpSkillText(id,st) {
     case 'p_bloom': if(f.t_grove)return '种下灵木，200 码内队友持续回血 12 秒，每秒攒一层春意。';break;
     case 'p_hot': return (8+skb(st,id,'dur'))+' 秒内持续回血，走位时也能放。';
     case 'p_bell': return d+(f.t_massbell?TAL.p2b.d+'。':'');
+    case 'm_pyro': return d+(f.t_chase?TAL.m17.d+'。':'');
     case 'm_ring': if(f.t_firering)return '在 460 码内的目标处引爆炎环，无目标时在脚下施放。范围内敌人灼烧 4 秒。'+(f.hotstreak?'可触发焰心。':'');break;
     case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。';break;
     case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'立即叠满充能。':'');break;

@@ -3,24 +3,24 @@
    每个首领在原有机制之外再按血量阶段轮换几种覆盖全场或大范围的招式：分两波冲过全场的骑阵和直线、
    由内向外或由外向内的环、半场斩、辐射光、跟人走的分散圈、要人数的承伤圈。招式之间随机轮换，方向和缺口每次都变。
    - 安全的地方一定有，但要看清、提前走，有的要走两次（先躲单数道再躲双数道，先离开内环再回到已经炸过的内环）。
-   - 一招打中多人（普通 4 人、英雄 3 人）或承伤圈人数不够，算一次关键失误：走原来的永夜烙印，第三次团灭。
+   - 一招打中多人（普通和英雄均为 3 人）或承伤圈人数不够，算一次关键失误：走原来的永夜烙印，第三次团灭。
    - 电脑队友每招单独判断反应：按团本熟练度（khCrewRateBase）决定会不会慢、会不会漏，满级大幅少错但不为零。
      中招记进复盘，同一场重试时这招更专心（复练过的招失误率减半）。
    - 结算、寻路和画面共用同一组形状：strip 长条、circle 圆、ring 环带、cone 扇形、half 半场。 */
 const NT_TERROR=(()=>{
   // 普通 / 英雄：一招中了多少人算关键失误，基础伤害（最大生命的比例），出招间隔（一阶段，二阶段）。
   const RULE={
-    normal:{crowd:3,pct:.6,gap:[16,12.5],warn:.92,first:10},
-    heroic:{crowd:3,pct:.62,gap:[14,11],warn:.82,first:9}
+    normal:{crowd:3,pct:.7,gap:[11.5,9],warn:.92,first:10},
+    heroic:{crowd:3,pct:.62,gap:[12,9.5],warn:.82,first:9}
   };
   // 各首领的招式伤害系数：骑士、狼王原来最好打，加重；石像鬼本来就卡输出时限，减轻。
-  const BOSS_K={nt_rider:1.5,nt_wolf:1.3,nt_gargoyle:.85,nt_king:.9};
+  const BOSS_K={nt_rider:1.5,nt_wolf:1.3,nt_gargoyle:1,nt_king:1.1};
   const NAME={
     rideVolley:'铁骑围猎',rideCross:'交叉骑阵',rideBack:'折返骑阵',skullScream:'头颅尖啸',ghostFire:'幽火践踏',
     stoneRain:'石雨坠落',stoneCross:'裂地十字',stoneGale:'石翼风暴',
     wolfRun:'群狼奔袭',wolfPounce:'月蚀扑杀',wolfHowl:'血月嚎',
-    bloodTide:'血潮回卷',batDive:'蝠群俯冲',bloodRose:'血蔷薇',
-    mirrorHalf:'镜裂半场',prism:'棱光辐射',shardRain:'碎镜',
+    bloodTide:'血潮回卷',batDive:'蝠群俯冲',bloodRose:'蔷薇血宴',
+    mirrorHalf:'镜裂半场',prism:'棱光辐射',shardRain:'裂镜齐落',
     soundWave:'音浪',wail:'哀嚎',hymnLane:'圣歌长廊',
     starFall:'群星坠落',starTrail:'星轨斩',starTower:'星陨',
     dragonSweep:'龙息横扫',wingStorm:'龙翼风暴',dragonStar:'坠星'
@@ -36,10 +36,15 @@ const NT_TERROR=(()=>{
     nt_king:[['starFall','starTrail'],['starFall','starTrail','starTower']],
     nt_dragon:[['dragonSweep','wingStorm'],['dragonSweep','wingStorm','dragonStar']]
   };
+  // 骑阵由骑士的冲锋和落马阶段触发，不在日常轮换里。
+  const MOVES=Object.fromEntries(Object.entries(PLAN).map(([id,phases])=>[id,[...new Set(phases.flat())]]));
+  MOVES.nt_rider.push('rideVolley','rideCross','rideBack');
   // 复盘和永夜烙印共用的名字。
   const REVIEW={
     rideVolley:['被铁骑踩中','先躲亮起的单数道，冲过去马上进刚踩过的道'],
     rideCross:['交叉骑阵没躲开','找横竖都不亮的格子，第一波过去再挪'],
+    rideBack:['折返骑阵没躲开','幽骑会掉头再冲一次，先让开红道再打头'],
+    ghostFire:['被幽火践踏踩中','点到你就往人少处跑，留下的幽火会烧八秒，别站回去'],
     skullScream:['尖啸圈叠在一起','点名就散开，离别人一个圈远'],
     stoneRain:['被石雨砸中','看到落石圈立刻出圈，点名的人别站人堆'],
     stoneCross:['被裂地十字扫中','十字亮起就往斜角走'],
@@ -49,10 +54,10 @@ const NT_TERROR=(()=>{
     wolfHowl:['血月嚎圈叠在一起','点名就散开'],
     bloodTide:['血潮没躲开','看清先炸内圈还是外圈，炸完马上换边'],
     batDive:['被蝠群俯冲撞到','斜线分两波，先躲亮的再回去'],
-    bloodRose:['血蔷薇人数不够','每朵蔷薇至少进够人，别都挤一朵'],
+    bloodRose:['蔷薇血宴人数不够','分开进金圈分担，每朵蔷薇都要站够人，别挤在一朵里'],
     mirrorHalf:['镜裂半场没换边','先躲先亮的半场，碎完马上跑回去'],
     prism:['被棱光扫中','站在两道光中间，第二轮会转过来再挪半格'],
-    shardRain:['碎镜圈叠在一起','点名就散开，别站人堆'],
+    shardRain:['裂镜齐落圈叠在一起','点名就散开，别站人堆'],
     soundWave:['没跟上音浪','音浪一圈一圈往外推，跟着已经炸过的那圈走'],
     wail:['哀嚎圈人不够','大家进金圈一起分担'],
     hymnLane:['被圣歌长廊扫中','长廊分两波，先躲亮的道'],
@@ -637,6 +642,6 @@ const NT_TERROR=(()=>{
   }
   // 单测专门演练原有机制时关掉自动出招（直接 launch 的骑阵不受影响）。
   function mute(n){(n.tr||(n.tr={list:[],next:0,last:'',ver:0})).next=Infinity}
-  return {tick,duty,ground,status,launch,mute,inside,lanes,REVIEW,NAME};
+  return {tick,duty,ground,status,launch,mute,inside,lanes,REVIEW,NAME,MOVES};
 })();
 Object.assign(KH_REVIEW,NT_TERROR.REVIEW);

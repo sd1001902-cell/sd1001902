@@ -457,7 +457,7 @@ const MEET = (() => {
     if(q.D.raid&&q.heroic){
       const next=q.D.stages[raidFrom(CH,q.id,true)]?.boss;
       const t=KH_HEROIC.enrage[next];
-      note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':khHeroRaidHint();
+      note=t?'下个首领 '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 狂暴 · '+KH_HEROIC.grace+' 秒后灭团':khHeroRaidHint(q.id);
     }
     const hint=esc(q.hint||note);
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+
@@ -690,10 +690,12 @@ const MEET = (() => {
   }
   return {open,apply,replace,chatSlots};
 })();
-function khHeroRaidHint(){
+function khHeroRaidHint(id){
   const {hp,pow}=KH_HEROIC.boss;
-  const pct=k=>Math.round((k-1)*10000)/100;
-  return '首领生命 +'+pct(hp)+'% · 攻强 +'+pct(pow)+'% · 装等 +'+KH_HERO_IL_BONUS;
+  const pct=k=>(k>=1?'+':'')+Math.round((k-1)*10000)/100+'%';
+  const night=pct(pow*KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal);
+  const power=id==='night'?night:pct(pow)+(id==='all'?'（王庭 '+night+'）':'');
+  return '首领生命 '+pct(hp)+' · 攻强 '+power+' · 装等 +'+KH_HERO_IL_BONUS;
 }
 function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 // 集合石直接翻到「秘境」一类（主城秘境碑、副本页的山海秘境键）

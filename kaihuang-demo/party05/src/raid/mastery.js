@@ -42,6 +42,10 @@ function khCrewZoneKey(g,z) {
 // 用对象身份区分每一轮任务。只有真正分给这个人的任务能用到纠错，近线与远线分开。
 function khCrewTaskKey(g,task) {
   if (!task) return '';
+  if(g.night){
+    if(task===g.night.cast)return task.kind;
+    if(g.night.manor)return g.night.manor.count?'coffin':'witch';
+  }
   const y=g.yd, r=g.r3, m=g.m7;
   if (y) {
     if (task===y.gaze) return 'gaze';

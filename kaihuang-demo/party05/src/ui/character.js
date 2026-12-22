@@ -442,7 +442,7 @@ function openDgPick(heroic=false) {
   // 切换难度只更新团本的进度与锁定状态，复用刚画好的首领画像。
   function refresh(){
     for(const b of modes)b.setAttribute('aria-pressed',String((b.dataset.raidMode==='heroic')===heroic));
-    $('#pbody .dg-mode span').textContent=heroic?khHeroRaidHint()+' · 周进度独立':'普通与英雄的周进度独立，五人本固定为普通难度';
+    $('#pbody .dg-mode span').textContent=heroic?khHeroRaidHint('all')+' · 周进度独立':'普通与英雄的周进度独立，五人本固定为普通难度';
     for(const b of cards){
       const id=b.dataset.id;
       if(!DUNGEON[id].raid)continue;

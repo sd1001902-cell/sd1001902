@@ -47,7 +47,7 @@ function ntCrownTick(g,b,n){
   }
   const q=g.byId[j.guard],p=g.player;
   j.chain.ex=b.x;j.chain.ey=b.y;
-  if(j.sealed && p.alive && dist(p,j.seal)<=j.seal.r)ntUnsealGuard(g,j);
+  if(j.sealed && (!p.alive || dist(p,j.seal)<=j.seal.r))ntUnsealGuard(g,j);
   if(q.alive && q.bc)q.bc.t=Math.min(q.bc.dur,t-j.t0);
   const stopped=q.alive&&(!q.bc||q.stun>0||hasBuff(q,'root'));
   if(!j.ray && q.alive && !stopped && t>=j.slash && j.strikes<(j.late?2:1) && t<j.until){
@@ -131,6 +131,9 @@ function ntBreathTick(g,b,n,j){
   n.next=g.t+7;n.aftershock=g.t+5;
 }
 function ntSplit(g,b,n){
+  // 先清掉手上还没落地的横扫，免得把人传送进去当场倒。
+  for(let i=g.zones.length-1;i>=0;i--)if(g.zones[i].s===b.id)g.zones.splice(i,1);
+  b.bc=null;b.swing=null;for(const ab of b.abil||[])ab.t=Math.max(ab.t,8);
   n.split={1:[],2:[]};
   const pools=[g.tanks,g.heals,g.party.filter(u=>!isTank(g,u)&&!g.heals.includes(u))];
   for(const pool of pools)for(const [i,u] of pool.entries()){
@@ -342,7 +345,7 @@ function ntThroneTarget(g,b,n,u){
   const j=n.cast;
   if(!j)return null;
   if(j.kind==='king'){
-    if(u!==g.player&&(j.sealed||u===g.tank))return b;
+    if(u!==g.player&&(j.sealed||u===g.tank||!g.heroic&&g.t<j.t0+4.6))return b;
     return g.byId[j.guard]?.alive?g.byId[j.guard]:b;
   }
   if(j.kind==='scale')return g.byId[j.scale]?.alive?g.byId[j.scale]:b;

@@ -71,8 +71,10 @@ const KH_HEROIC = {
 // 普通乘 normal；英雄先乘上面的 boss.pow，再乘 heroic。两种难度再乘各首领的 boss 系数（缺省 1），
 // 让八战难度接近：伯爵、女巫、女妖靠失误和限时就够难，系数低；石像鬼、狼人、骑士、国王、巨龙原来几乎不会输，系数高。只作用于首领本体的攻击强度。
 // 2026-12-19 压场招式上线（raid/night-terror.js）：躲招时治疗读条会断，英雄 heroic 从 2.3 降到 2.0，英雄狂暴时限各加 12–15 秒。
-const KH_NIGHT_POW = { normal: 2.8, heroic: 2.0,
-  boss: { nt_gargoyle: 1.95, nt_wolf: 2.75, nt_count: .8, nt_witch: .8, nt_rider: 3.1, nt_siren: .8, nt_king: 2.35, nt_dragon: 1.65 } };
+// 普通天倾墟试验台阶。正式服保留当前数值，模拟器可独立试验 1.2。
+const KH_SKY_NORMAL = { boss: 1 };
+const KH_NIGHT_POW = { normal: 3.4, heroic: 2.0,
+  boss: { nt_gargoyle: 1.3, nt_wolf: 1.4, nt_count: .8, nt_witch: .8, nt_rider: 1.4, nt_siren: .8, nt_king: 1.3, nt_dragon: 1.15 } };
 const DG_TALD = { ruins: [1.1, 1.1], xiong: [1.15, 1.25], xuangong: [1.1, 1.15], liubo: [1.2, 1.38], tiangui: [1.2, 2.85], youdu: [1.35, 1.7], tianqing: [1.1, 1.25] };
 const dgTalK = id => BOT_TAL_ON ? DG_TALK[id] || 1 : 1, dgTalD = id => BOT_TAL_ON ? DG_TALD[id] || null : null;
 /* 打在电脑队友身上的伤害乘多少：坦克一个数，别人一个数。玩家自己不乘（玩家的天赋本来就有，没变）。
@@ -130,8 +132,7 @@ function botTalUnit(G, u) {
    需求原定血量、伤害都每层乘 1.08；模拟里血量涨这么快，限时（按 2 层用时定）到七八层就没人赶得上，所以血量的指数单独调小（需求里写了「必要时改指数」）。
    talK 是满级队友点满天赋后怪物血量的底数（同天鬼泽 DG_TALK），hp、dmg 是整体再乘的系数；dgHp 按本再乘 [小怪, 首领]，dgDmg 按本再乘伤害。
    tald 是满级队友点了天赋挨打的系数（同 DG_TALD 的意思：[坦克, 别人]，别人只在首领战乘）。
-   limit 是每个本的限时（秒）：满熟练度、平均装等（T2 套，装等约 52）的五人队托管打 2 层的平均用时乘 1.3。
-   2026-12-19 用 tests/keystone-scale-sim.cjs 校准：满 T1 套 2 到 5 层全限时；T3 套（普通团本毕业）10 层限时约一半；英雄团本装 15 层托管打得完但超时，要玩家自己指挥。
+   limit 以五种地图的五层基准秒数配置。2–3 层延长一成，4 层过渡，高层按实测通关时长缓增，15 层后不再放宽。
    伤害从 1.08 降到 1.07、遗迹伤害再乘 0.9：碎星巨像按血量百分比的机制在高层一失误就全队倒，遗迹团灭次数是别的本的几倍。 */
 const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
-  limit: { ruins: 480, xiong: 465, xuangong: 480, liubo: 475, tiangui: 460 } };      // 加了第二波和三只一队的可选小怪以后重定（原来 375–395）
+  limit: { ruins: 361, xiong: 335, xuangong: 345, liubo: 337, tiangui: 327 } };      // 加了第二波和三只一队的可选小怪以后重定（原来 375–395）

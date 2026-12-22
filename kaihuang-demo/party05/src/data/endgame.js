@@ -42,7 +42,8 @@ MOB.tq_xiqu = { n: '撼林 · 犀渠', boss: 1, raid: 1, art: ['dyb', 'xiqu', 1.
 MOB.tq_kunpeng = { n: '垂天 · 鲲鹏', boss: 1, raid: 1, art: ['dyb', 'kunpengB', 1.9], hp: 770000, dmg: 1620, iv: 1.9, spd: 100, r: 44, enrage: 263,
   abil: [{ k: 'cast', n: '覆海长鸣', eff: 'raidShock', cast: 3, pct: 0.61, wave: 0.86, cd: 33, first: 17, intr: 1 }, { k: 'cone', n: '垂天之翼', range: 220, half: 1, wind: 1.3, dmg: 2140, cd: 11, first: 6 }],
   m7: [{ k: 'collapse', n: '坠海', at: [.7, .4], warn: 5, r0: 95, pct: .83, stun: 2 },                                  // 七成、四成血：场地四块（东南西北）塌一块进北冥海，预警 5 秒；没出来挨七成、晕 2 秒；塌了的站不上去
-    { k: 'tether', n: '羽缚', cd: 22, first: 8, t: 6.5, near: 90, far: 320, pct: .76, stun: 1.5, pairs: 1, more: .45 }] };      // 两个人连上羽线：金线「比翼」要靠到 90 码以内，青线「分飞」要离开 320 码；没做到两人各挨五成五、晕一下。四成五血以下一次连两对
+    { k: 'lanes', n: '坠羽', cd: 22, first: 14, warn: 2.4, cnt: 5, w: 66, dmg: 1980, stun: .6 },
+    { k: 'tether', n: '羽缚', cd: 20, first: 8, t: 6.5, near: 90, far: 320, pct: .76, stun: 1.5, pairs: 2, more: .45 }] };      // 两个人连上羽线：金线「比翼」要靠到 90 码以内，青线「分飞」要离开 320 码；没做到两人各挨五成五、晕一下。四成五血以下一次连三对
 // —— 三号：相柳（不会走，身边长着头） ——
 MOB.tq_xiangliu = { n: '九首 · 相柳', boss: 1, raid: 1, art: ['dyb', 'xiangliu', 1.3], hp: 420000, dmg: 1590, iv: 1.9, spd: 0, r: 46, enrage: 285,
   abil: [{ k: 'cone', n: '巨口', range: 210, half: .8, wind: 1.3, dmg: 1970, cd: 11, first: 6 }],
@@ -74,18 +75,20 @@ MOB.tq_shuijing = { n: '倒灌水精', art: ['dy', 'xixi', 2, 'hue-rotate(160deg
 // —— 五号：祝融（焚天台上的火神，被共工的洪水逼急了） ——
 MOB.tq_zhurong = { n: '赤帝 · 祝融', boss: 1, raid: 1, art: ['dyb', 'zhurong', 1.35], hp: 640000, dmg: 1490, iv: 1.9, spd: 100, r: 42, enrage: 280,
   abil: [{ k: 'cast', n: '焚天', eff: 'raidShock', cast: 3, pct: 0.62, wave: 0.88, cd: 31, first: 13, intr: 1 }, { k: 'cone', n: '火鞭', range: 190, half: .8, wind: 1.2, dmg: 1890, cd: 10, first: 6 }],
-  m7: [{ k: 'pyre', n: '熔核', cd: 26, first: 10, cnt: 2, t: 20, r: 40, pct: .48, enr: .12 },                                // 地上冒出两个熔核，20 秒后炸：全团掉三成五，祝融多凶一成二
+  m7: [{ k: 'pyre', n: '熔核', cd: 26, first: 10, cnt: 3, t: 20, r: 40, pct: .48, enr: .12 },                                // 地上冒出三个熔核，20 秒后炸：全团掉三成五，祝融多凶一成二
+    { k: 'lanes', n: '火柱', cd: 20, first: 18, warn: 2.4, cnt: 5, w: 66, dmg: 1980, stun: .6 },
     { k: 'breath', n: '炎吐', cd: 6, first: 4, warn: 1.1, range: 300, half: .5, dmg: 2040 },                                  // 冲着拉它的坦克喷一口火（正面一长条）：熔核在火里就烧没了——坦克把它的脸转向熔核
     { k: 'kindle', n: '焚心', cd: 26, first: 15, cnt: 4, hit: .46, base: .044, grow: .011, clear: .8, min: 3, max: 16, boom: .54 }] };     // 点三个人（不点坦克）身上起火：先烧掉三成，之后每秒掉 2%、越来越疼；治疗把他们奶回八成以上才灭（至少烧 3 秒），16 秒还没灭就炸
 // —— 六号：叛将（人形）：天柱倒了，镇守焚天台的将军反了，投了共工 ——
 MOB.tq_ge = { n: '烬甲 · 叔戈', boss: 1, raid: 1, art: ['human', 'tq_ge', 1.7], hp: 600000, dmg: 1670, iv: 1.8, spd: 110, r: 24, enrage: 290,
   abil: [{ k: 'cone', n: '断戟', range: 180, half: .85, wind: 1.2, dmg: 2220, cd: 10, first: 6 }],
   m7: [{ k: 'armor', n: '铁甲', cd: 38, first: 14, t: 20, dr: .1, load: 2.5, stun: 5, vuln: 1.3, vt: 8, enr: .15, balls: [[-.78, .4], [.78, .4]] },      // 披上铁甲 20 秒只挨一成：场边两架弩车，站上去 2.5 秒射一箭——铁甲碎了，晕 5 秒、8 秒里多挨三成。没射穿它更凶一成五
+    { k: 'lanes', n: '箭雨', cd: 20, first: 20, warn: 2.3, cnt: 5, w: 60, dmg: 1980, stun: .6 },
     { k: 'duel', n: '斩将', cd: 44, first: 26, t: 10, r: 115, dk: .78, win: 1.25, guards: ['tq_qinwei', 2] }] };                 // 把一个人（不点坦克）拉进圈里单挑 10 秒：圈外的人进不去，它这时伤害减半；两个亲卫冲出来——坦克接住。圈里的人死了它更凶两成五
 // —— 七号：蚩尤（兵主） ——
 MOB.tq_chiyou = { n: '兵主 · 蚩尤', boss: 1, raid: 1, art: ['dyb', 'chiyou', 1.5], hp: 680000, dmg: 1550, iv: 1.9, spd: 105, r: 40, enrage: 282,
-  m7: [{ k: 'stance', t: 22, list: ['spear', 'axe', 'yue'], spear: { iv: 3.2, len: 460, w: 56, warn: 1, dmg: 2190 }, axe: { iv: 3.6, r: 220, half: 1.45, warn: 1.1, dmg: 2100 }, yue: { iv: 6, r: 520, pct: .49 } },      // 五兵：矛（刺穿坦克身后一条线）、斧（劈前面大半圈）、钺（斩血最少的那个人四成二），22 秒换一种
-    { k: 'fog', n: '大雾', cd: 55, first: 28, t: 18, r: 150, spd: 60, pct: .102 }] };                                         // 满场大雾 18 秒：指南车绕着场子走，只有车边 150 码亮——在亮光外每秒掉 6%
+  m7: [{ k: 'stance', t: 16, list: ['spear', 'axe', 'yue'], spear: { iv: 3.2, len: 460, w: 56, warn: 1, dmg: 2190 }, axe: { iv: 3.6, r: 220, half: 1.45, warn: 1.1, dmg: 2100 }, yue: { iv: 6, r: 520, pct: .49 } },      // 五兵：矛（刺穿坦克身后一条线）、斧（劈前面大半圈）、钺（斩血最少的那个人四成二），22 秒换一种
+    { k: 'fog', n: '大雾', cd: 42, first: 20, t: 18, r: 140, spd: 70, pct: .102 }] };                                         // 满场大雾 18 秒：指南车绕着场子走，只有车边 140 码亮——在亮光外每秒掉 6%
 // —— 八号：共工（最后一战）：phase 写三个阶段，ph 写一招在哪几个阶段用 ——
 MOB.tq_gonggong = { n: '怒触 · 共工', boss: 1, raid: 1, art: ['dyb', 'gonggong', 1.75], hp: 760000, dmg: 1740, iv: 1.9, spd: 100, r: 46, enrage: 420,
   abil: [{ k: 'cone', n: '怒首', range: 210, half: .85, wind: 1.3, dmg: 2260, cd: 11, first: 6 }],

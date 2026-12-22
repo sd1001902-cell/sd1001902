@@ -51,7 +51,8 @@ function throne(){
     tick(g,b,n,n.next);
     const j=n.cast,q=g.byId[j.guard],x=q.x,y=q.y,bot=g.party.find(u=>u!==p&&u!==g.tank);
     if(!heroic){
-      assert(!j.sealed&&!j.seal&&q.prio===3&&ntTarget(g,bot,b)===q);
+      assert(!j.sealed&&!j.seal&&q.prio===3&&ntTarget(g,bot,b)===b);      // 前 4.6 秒留给玩家自己打断
+      {const at=g.t;g.t=j.t0+4.7;assert(ntTarget(g,bot,b)===q);g.t=at}
       assert.equal(ntDamage(g,bot,q,1000,{}),1000);
       assert(tryIntr(g,p,q));tick(g,b,n,g.t+TICK);
       assert.equal(n.weak,g.t+9);

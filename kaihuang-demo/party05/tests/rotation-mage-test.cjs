@@ -12,6 +12,27 @@ function test(){
     return {g,u,b,act:(still=true)=>botAct(g,u,b,[b],still)};
   }
   mobAI=()=>{};
+  // 追焰保留单体追击，分击仅限野外和副本；未交战、脱战、远处目标不受伤。
+  for(const kind of ['field','dungeon','arena','bg']){
+    const {g,u,b}=scene(0,false);g.kind=kind;
+    const mobs=Array.from({length:9},(_,i)=>{
+      const e=mkMob(g,'tq_panzu',40,i===0?350:30,0);
+      e.combat=i!==1;e.hp=e.hpMax=1e6;return e;
+    });
+    const p={khFrom:'m_pyro',dmg:1000,t2hs:1,khLanded:true};
+    tal2Proj(g,u,b,p,1000);
+    const pve=kind==='field'||kind==='dungeon';
+    eq(g.proj.length,pve?7:1);eq(g.proj.filter(q=>q.tid===b.id).length,1);
+    ok(g.proj.every(q=>q.dmg===(q.tid===b.id?200:230)&&!q.t2hs&&q.tid!==mobs[0].id&&q.tid!==mobs[1].id));
+    if(kind==='field'){
+      mobs[2].combat=false;
+      for(let i=0;i<18;i++)tickG(g);
+      eq(mobs[2].hp,mobs[2].hpMax);ok(!mobs[2].combat);
+      eq(mobs.filter(e=>e.hp<e.hpMax).length,5);
+    }
+    g.proj.length=0;tal2Proj(g,u,b,{...p,khLanded:false},0);eq(g.proj.length,0);
+    tal2Proj(g,u,b,{...p,t2hs:0},1000);eq(g.proj.length,0);
+  }
   {
     const {g,u,act}=scene(0);
     ok(khArcFire(g,u,1));eq(khPath(g,u),null);
