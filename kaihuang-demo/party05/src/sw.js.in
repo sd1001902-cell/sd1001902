@@ -1,12 +1,13 @@
 /* 开荒 05 · 离线缓存。build.cjs 从 src/sw.js.in 生成 sw.js，版本号和音乐清单按这次构建填进去，别直接改 sw.js。
-   网页：有网时先取新版（最多等 4 秒），取到就换掉缓存里的旧版；断网、出错或太慢就用缓存里的。有网打开总是新版，没网也打得开。
+   网页：先问 ver.txt（12 个字的版本号，最多等 1.5 秒）。没变就直接用本机那份，不花流量；变了才下整页，下完整、核对过才用，8 秒下不完先用旧的、后台接着下。
    音乐：按文件内容的指纹存，缓存里有就直接用；换了音乐（指纹变了）才重新下载。页面打开一会儿后，后台把还没存的音乐一首一首存下来。
    新版：网页开头 <meta name="kh-ver"> 写着版本，和这里的 V 是同一个。装新的 sw.js 时先取网页核对版本，对不上（服务器还没全换完）就这次不装，下次再来。
    缓存里那份网页的版本记在 pageVer，页面看到「缓存里已是新版、自己还是旧的」，就在首页亮「换上新版」（手机加到主屏幕后一直不关，也能换）。
    别的页面（atlas.html）、云存档和换机这些跨站请求一概不经手。 */
 const V = '@@VERSION@@', AUDIO = @@AUDIO@@;
-const PAGE = 'kh05-page', MUSIC = 'kh05-audio', WAIT = 4000;
+const PAGE = 'kh05-page', MUSIC = 'kh05-audio';
 const BASE = new URL('./', self.location).href, INDEX = BASE + 'index.html';
+const MAPS='kh05-maps', PLATES = new Set(@@MAPS@@.map(n=>BASE+n));
 const served = new Map();      // 每个页面这次是联网拿的（net）还是缓存里的（cache），存档页的「离线」一栏显示
 const audioKey = name => BASE + 'audio/' + name + '?v=' + AUDIO[name];
 let pageVer = null;            // 缓存里那份网页的版本；null 是还没看过
@@ -19,39 +20,51 @@ async function verOf(r) {      // 只读网页开头一小段，找 <meta name="
 async function putPage(c, r) { const v = await verOf(r.clone()); await c.put(INDEX, r); pageVer = v }
 
 self.addEventListener('install', e => {
-  self.skipWaiting();
+
   e.waitUntil((async () => {
-    const r = await fetch(INDEX, { cache: 'reload' });
-    if (!r.ok || await verOf(r.clone()) !== V) throw Error('网页和 sw.js 不是同一版，这次不装');      // 服务器还在换版本，下次再装
-    await putPage(await caches.open(PAGE), r);
+    const have = await (await caches.open(PAGE)).match(INDEX);
+    if (have && await verOf(have) === V) { pageVer = V; return self.skipWaiting() }      // 刚才打开时已经存好这一版，不再下第二遍
+    await fresh(await caches.open(PAGE),V);
+    await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== PAGE && k !== MUSIC) await caches.delete(k);
+  for (const k of await caches.keys()) if (/^kh05-/.test(k) && ![PAGE,MUSIC,MAPS].includes(k)) await caches.delete(k);
+  const maps=await caches.open(MAPS);
+  for(const r of await maps.keys())if(!PLATES.has(r.url))await maps.delete(r);
   const c = await caches.open(MUSIC), want = new Set(Object.keys(AUDIO).map(audioKey));
   for (const r of await c.keys()) if (!want.has(r.url)) await c.delete(r);      // 换掉的音乐、删掉的音乐不留着占地方
   await self.clients.claim();
 })()));
 
 const isPage = url => url.href.split(/[?#]/)[0] === BASE || url.href.split(/[?#]/)[0] === INDEX;
-async function page(e, url) {
-  const c = await caches.open(PAGE), test = url.searchParams.has('kh-offline-test');      // 测试用：带这个参数就当没网
-  const mark = how => { if (e.resultingClientId) served.set(e.resultingClientId, how) };
-  if (!test) {
-    const net = fetch(INDEX, { cache: 'no-store' }).then(r => { if (r.ok && r.status === 200) putPage(c, r.clone()).catch(() => null); return r });
-    const r = await Promise.race([net.catch(() => null), new Promise(ok => setTimeout(() => ok('slow'), WAIT))]);
-    if (r && r !== 'slow' && r.ok) { mark('net'); return r }
-    if (r === 'slow') {
-      const hit = await c.match(INDEX);
-      if (hit) { mark('cache'); e.waitUntil(net.catch(() => null)); return hit }      // 太慢先用旧的，新版下完存进去，下次打开就是新版
-      const late = await net.catch(() => null);
-      if (late && late.ok) { mark('net'); return late }
-    }
+const VER = BASE + 'ver.txt', ASK = 1500, FULL = 8000, later = ms => new Promise(ok => setTimeout(ok, ms));
+async function fresh(c,expected,before) {      // 取新版：整页下完、开头有版本号、结尾完整，才存进缓存、才拿来用
+  const r = await fetch(INDEX, { cache: 'no-store' });
+  if (!r.ok || r.status !== 200) throw Error('网页 ' + r.status);
+  const buf = await r.arrayBuffer(), txt = x => new TextDecoder().decode(x);      // 断在半路，这里就会抛错
+  const v = (/<meta name="kh-ver" content="([0-9a-f]{12})">/.exec(txt(buf.slice(0, 4096))) || [])[1];
+  if (!v || !txt(buf.slice(-64)).includes('</html>')) throw Error('网页没下完整');
+  if(v!==expected)throw Error('页面和预期不是同一版，稍后再试');
+  const make = () => new Response(buf, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  // 慢请求返回时不许覆盖另一个页面刚存的新版本。
+  const current=await c.match(INDEX);
+  if (!current || !before || await verOf(current)===before) {
+    await c.put(INDEX,make());pageVer=v;
   }
-  const hit = await c.match(INDEX);
-  if (hit) { mark('cache'); return hit }
-  if (test) return new Response('还没有离线缓存', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  return fetch(e.request);
+  return make();
+}
+async function page(e, url) {
+  const c = await caches.open(PAGE), test = url.searchParams.has('kh-offline-test'), hit = await c.match(INDEX);
+  const mark = how => { if (e.resultingClientId) served.set(e.resultingClientId, how) };
+  if (test) return hit ? (mark('cache'), hit) : new Response('还没有离线缓存', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  if (!hit) { mark('net'); return fetch(e.request) }                    // 第一次打开：照常边下边显示
+  const have = pageVer = await verOf(hit.clone());
+  const now = await Promise.race([fetch(VER, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => ''), later(ASK).then(() => '')]);
+  if (!/^[0-9a-f]{12}\s*$/.test(now) || now.trim() === have) { mark('cache'); return hit }      // 没变、没网、太慢：用本机那份，不花流量
+  const up = fresh(c,now.trim(),have), r = await Promise.race([up.catch(() => null), later(FULL)]);
+  if (r) { mark('net'); return r }
+  e.waitUntil(up.catch(() => null)); mark('cache'); return hit;         // 新版太大网太慢：先用旧的，后台下完，首页亮「换上新版」
 }
 async function music(e, name) {
   const c = await caches.open(MUSIC), key = audioKey(name), hit = await c.match(key);
@@ -63,6 +76,17 @@ async function music(e, name) {
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url); if (url.origin !== self.location.origin) return;
+  if(PLATES.has(url.href)){
+    e.respondWith((async()=>{
+      const c=await caches.open(MAPS),hit=await c.match(url.href);
+      if(hit)return hit;
+      const r=await fetch(url.href);
+      if(r.status===200&&/^image\/webp/i.test(r.headers.get('content-type')||'')){
+        e.waitUntil(c.put(url.href,r.clone()).catch(()=>{}));
+      }
+      return r;
+    })());return;
+  }
   if (isPage(url)) return e.respondWith(page(e, url));
   const m = url.href.startsWith(BASE + 'audio/') && !req.headers.has('range') && /\/audio\/([a-z0-9_]+\.mp3)$/.exec(url.pathname);
   if (m && AUDIO[m[1]]) e.respondWith(music(e, m[1]));

@@ -4,3 +4,5 @@ src/art/images/*.webp binary -eol
 src/art/nt/*.webp binary -eol
 src/art/lands/**/*.webp binary -eol
 *.cjs text eol=lf
+maps/*.webp binary -eol
+ver.txt text eol=lf

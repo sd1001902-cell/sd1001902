@@ -159,6 +159,7 @@ function trial(){
   check.equal(new Set(socs).size,4);
   for(const i of socs)check.ok(team.includes(i),'队友都是这辆车的人');
   for(const u of G.party.filter(u=>u.kind==='bot'))check.equal(u.il,ksPeep(W,W.P[u.soc]).il,'进别人车装等准确');
+  const carry0=CH.ksCarry|0;
   check.equal(G.socDone,1,'秘境打完的话不走普通五人本那套');
   setAuto(true);
   let guard=0;
@@ -167,8 +168,10 @@ function trial(){
     if(PEND){const p=PEND;PEND=null;if(p.fn===showWipe){p.fn();last.fn[0]()}else p.fn()}
   }
   check.equal(G.state,'done','两层的车能打完');
-  const carry0=CH.ksCarry|0,gold0=CH.gold|0;
+  const gold0=CH.gold|0;
+  check.ok(G.ks.out&&G.ks.paid,'结算面板出现前已经到账');
   ksShowResult();
+  check.equal(CH.gold,gold0,'结算页不重复发谢礼');
   check.ok(last.html.includes(W.P[gr.lead].n+'的镇石，你的不变'),'结算里写清用的是谁的镇石');
   check.deepEqual(CH.keystone,{dg:'xiong',lv:7,wk:weekKey(Date.now())},'打完自己的镇石还是原样');
   check.ok(CH.ksBest.tiangui,'成绩照常记给自己');

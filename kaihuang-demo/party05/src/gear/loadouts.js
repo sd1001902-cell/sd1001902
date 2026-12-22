@@ -92,7 +92,7 @@ function khFitSave(ch,index,name){
   const eq={};
   for(const s of SLOTS)if(ch.eq[s]&&ITEM[ch.eq[s]])eq[s]=ch.eq[s];
   if(!Object.keys(eq).length)return false;
-  const clean=Array.from(String(name||ch.khFits[index]?.name||'').trim()).slice(0,8).join('');
+  const clean=Array.from(khPlain(name||ch.khFits[index]?.name||'').trim()).slice(0,8).join('');
   ch.khFits[index]={name:clean||KH_FIT_NAMES[index],eq};
   return true;
 }

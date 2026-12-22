@@ -263,7 +263,7 @@ function socRefreshParty(){
   if(near)list.scrollTop=list.scrollHeight;
 }
 function socSend(chn,x) {
-  x=String(x||'').trim().slice(0,60);if(!CH||!x||chn==='g'&&!CH.guild)return false;
+  x=khPlain(x||'').trim().slice(0,60);if(!CH||!x||chn==='g'&&!CH.guild)return false;
   const W=socWorld();
   if(chn==='g')socGSay(CH.guild,-1,x);else socSay(W,CH.fac,-1,x);
   // 发送和回显不依赖 AI 是否接得上话。

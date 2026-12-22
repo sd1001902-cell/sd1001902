@@ -4,7 +4,7 @@ const KC_URL = 'https://ttmvtftgncavnocfvwrk.supabase.co/rest/v1/rpc/', KC_PUBLI
 const KC_META=SAVE_KEY+'_cloud05',KC_ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',KC_TAG='JY2.KH05.';
 const KC_ORIG=SAVE_KEY+'_before_cloud05',KC_MANUAL=SAVE_KEY+'_before_binding05';
 const KC={active:false,meta:null,source:null,busy:null,pending:false,leaving:false,delay:0,
-  timer:0,flush:false,review:null,block:false,notice:'',mode:''};
+  timer:0,flush:false,review:null,block:false,notice:'',mode:'',putAt:0,urgent:false,prompt:false,checking:false};
 function kcRandom(n=16){
   return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>KC_ALPH[b&31]).join('');
 }
@@ -33,7 +33,11 @@ function kcValid(){
 function kcSave(meta){
   kcValid();
   const data=JSON.stringify(meta);
-  try{localStorage.setItem(KC_META,data)}catch{throw Error('无法保存同步信息，请腾出本机空间')}
+  try{localStorage.setItem(KC_META,data)}catch{
+    // 已经绑定的设备即使一字节也写不进，仍可传内存快照。旧基准保留到下次核对。
+    if(khDiskFailed&&KC.source&&KC.meta?.code===meta.code){KC.meta=meta;return}
+    throw Error('无法保存同步信息，请腾出本机空间')
+  }
   KC.meta=meta;KC.source=data;
 }
 function kcNew(code){return {code,dev:'d'+kcRandom(10),base:0,sig:'',at:0}}
@@ -55,7 +59,7 @@ function kcHistory(list){
     if(!Number.isSafeInteger(id)||id<1||m?.game!=='kh05'||!Array.isArray(m.parents)||
        !m.parents.every(p=>Number.isSafeInteger(p)&&p>0&&p<id)||!/^[A-HJ-NP-Z2-9]{16}$/.test(m.op))
       throw Error('这份云档不兼容，未改动进度');
-    return {id,op:m.op,parents:m.parents,stamp:row.t};
+    return {id,op:m.op,parents:m.parents,stamp:row.t||m.t};
   }).sort((a,b)=>b.id-a.id);
   // RPC 只追加快照，不提供条件更新。父列表记录写前见过的版本，两个同时写入者会留下两个分支。
   const parents=new Set(rows.flatMap(v=>v.parents));
@@ -80,72 +84,124 @@ function kcMessage(s,mode=''){
   KC.notice=s;KC.mode=mode;
   if(KC.active)kcRender();
 }
+// 完整摘要用于去重。进度摘要另排除世界频道、排班和浏览时钟，保留换装、天赋、
+// 任务、礼码、未领取物品等同样重要但不一定能从数字看出来的操作。
+function kcMark(save){
+  return save.chars.map(c=>({
+    id:c.id,lv:c.lv,gold:c.gold,il:khGuildIl(c.eq),
+    bosses:Object.values(c.dg||{}).reduce((n,v)=>n+v,0),
+    items:Object.keys(c.khFinds||{}).length,score:c.ksScore||0,stone:c.keystone?.lv||0,
+    week:[c.raid,c.khHeroWeek].reduce((n,x)=>n+(x?.wk===weekKey(Date.now())?x.done.length:0),0),
+    shards:c.khShards||0
+  }));
+}
+function kcProgressText(save){
+  const {khRev,t,cur,soc,chars,...data}=save;
+  return JSON.stringify({...data,chars:chars.map(c=>{
+    const {last,day,seen,soc,khSagaSeen,guild,khRel,ksSoc,...profile}=c;
+    if(guild){
+      const {log,ev,app,gd,pd,inv,chronicle,khBonds,auto,aff,...g}=guild;
+      profile.guild={...g,pending:auto?.pending,week:auto?.week,rule:auto?.rule,
+        rep:aff?.rep,cases:aff?.cases};
+    }
+    if(khRel)profile.people=khRel.people;
+    if(ksSoc){const {whispers,dm,...social}=ksSoc;profile.ksSoc=social}
+    return profile;
+  })});
+}
+async function kcStateOf(save){
+  save=JSON.parse(khSerialize(save));
+  const sig=await kcSig(save),mark=kcMark(save);
+  const stable=kh64(await khDigest(khBytes(kcProgressText(save))));
+  return {sig,mark,stable};
+}
+function kcChanged(state,base){
+  if(state.sig===base.sig)return false;
+  return !base.stable||state.stable!==base.stable;
+}
+function kcParents(list){
+  const ids=[...new Set([...list.ids,...list.rows.flatMap(r=>r.parents)])];
+  // 超过上限时先保留本次实际看到的末端，不能让最近的一条变成并行分支。
+  return ids.length<=400?ids:ids.sort((a,b)=>b-a).slice(0,400);
+}
+function kcCurrent(){return khDiskFailed?khSerialize(SAVE):khDiskRaw}
 function kcAlert(msg='两边进度不同，已暂停同步'){
-  const first=!KC.block;
-  KC.block=true;clearTimeout(KC.timer);KC.timer=0;
+  KC.prompt=!KC.block&&!!KC.meta&&!!SAVE.chars.length;
+  KC.block=true;if(KC.timer)clearTimeout(KC.timer);KC.timer=0;
   kcMessage(msg,'warn');
-  if(first&&CH&&typeof toast==='function')toast('云端有新进度，请在存档与换机中查看',6);
+  kcPrompt();
 }
 function kcClean(){
-  KC.block=false;KC.delay=0;
-  kcMessage('已同步 · '+khStamp(KC.meta.at),'ok');
+  KC.block=KC.prompt=false;KC.delay=0;
+  if(khDiskFailed){
+    const msg='手机存不下了，进度已传到云端，先别清浏览器数据';
+    const tip=document.getElementById?.('khDiskTip');
+    if(tip)tip.textContent=msg;
+    kcMessage(msg,'warn');
+  }else kcMessage('已同步 · '+khStamp(KC.meta.at),'ok');
 }
 function kcQueue(wait=1600,now=false){
   if(!KC.active||KC.leaving||KC.block||KC.review||khLostFocus)return;
   if(KC.busy){KC.pending=true;return}
   if(KC.timer&&!now)return;
   clearTimeout(KC.timer);
-  KC.timer=setTimeout(()=>{KC.timer=0;khCloudSync()},wait);
+  KC.timer=setTimeout(()=>{KC.timer=0;khCloudSync(false,true)},wait);
+}
+function kcUrgent(){
+  KC.putAt=0;KC.urgent=true;
+  if(KC.timer)clearTimeout(KC.timer);KC.timer=0;
 }
 function kcWritten(){
+  if(KC.prompt)kcPrompt();
   if(!KC.active||KC.leaving||KC.block||KC.review)return;
   if(!SAVE.chars.length){
     kcAlert('本机暂无角色，原云档已保留');return;
   }
   if(!KC.meta)kcSave(kcNew(kcRandom()));
-  if(!KC.busy&&!KC.delay)kcMessage('本机已保存 · 等待同步');
-  kcQueue();
+  if(!KC.busy&&!KC.delay)kcMessage(khDiskFailed?'手机存不下了，正在尝试上传云端':'本机已保存 · 等待同步');
+  const gap=G?90000:30000,left=KC.putAt+gap-Date.now();
+  kcQueue(KC.urgent?0:Math.max(1600,Math.min(gap,left)),KC.urgent||!!KC.idleWait);
 }
-async function kcPut(keys,list,save,sig,raw,keep){
-  const op=kcRandom(),parents=list.ids;
+async function kcPut(keys,list,save,state,raw,keep){
+  const op=kcRandom(),parents=kcParents(list);
   const pack=await khPackSave(save);
   const data=KC_TAG+await khSealSave(JSON.stringify({op,parents,pack}),keys);
   if(data.length>600000)throw Error('存档过大，请先导出本地文件');
   kcValid();
-  if(raw!==khDiskRaw||KC.review||khWorking){KC.pending=true;return}
-  // 写前持久化操作号。断网丢失回执时，下一次可在列表中确认已经写入，避免重复。
-  kcSave({...KC.meta,sending:{op,sig}});
+  if(raw!==kcCurrent()||KC.review||khWorking){KC.pending=true;return}
+  // 写前记录确认号与当时的小结，丢失回执后不能把下一次的本机改变当成已同步。
+  // 主档写不下时把旧主档的摘要一起记下。重开不能把它当成「新的本机改动」再传回去。
+  const stale=khDiskFailed&&khDiskRaw?await kcSig(JSON.parse(khDiskRaw)):null;
+  if(raw!==kcCurrent()){KC.pending=true;return}
+  kcSave({...KC.meta,sending:{op,...state,stale}});
+  KC.putAt=Date.now();KC.urgent=false;
   const response=await kcRpc('cs_put',{p_code:keys.addr,p_dev:KC.meta.dev,p_data:data,
     p_meta:{game:'kh05',op,parents,t:Date.now(),sz:data.length}},keep);
   const after=await kcList(keys,keep);
   kcValid();
   const mine=after.rows.find(x=>x.op===op);
   if(!mine||response?.id&&mine.id!==Number(response.id))throw Error('尚未确认写入，稍后自动复查');
-  kcSave({...KC.meta,base:mine.id,sig,at:Date.now(),sending:null});
+  kcSave({...KC.meta,...state,stale,base:mine.id,at:Date.now(),sending:null});
   if(after.heads.length!==1||after.heads[0].id!==mine.id)return kcAlert();
-  if(raw!==khDiskRaw){KC.pending=true;kcMessage('本机有新进度 · 继续同步');return}
+  if(raw!==kcCurrent()){KC.pending=true;kcMessage('本机有新进度 · 继续同步');return}
   kcClean();
 }
-function kcCanPull(unchanged){
-  if(!unchanged||khDiskFailed||CH||G||KH_AUTO_BUSY||khWorking||KC.review||khLostFocus||
-    (SCREEN!=='home'&&SCREEN!=='title')){
-    kcAlert('云端有其他进度，请查看后选择');return false;
+function kcCanPull(){
+  if(document.hidden||G||KH_AUTO_BUSY||khWorking||KC.review||khLostFocus||khDraft||khOffering){
+    kcMessage('云端有新进度 · 回到前台或结束本场后继续核对');return false;
   }
-  // 后台不重载。干净的首页等 visibilitychange / pageshow 唤醒后再核对。
-  if(document.hidden){kcMessage('云端有新进度 · 回到前台后继续核对');return false}
   return true;
 }
-function kcApply(save,meta,automatic=false){
+async function kcApply(save,meta,automatic=false){
   kcValid();
-  khInstallSave(save,meta,automatic);
+  await khInstallSave(save,meta,automatic);
   KC.leaving=true;
   try{sessionStorage.setItem(SAVE_KEY+'_receipt','云端进度已同步')}catch{}
   location.reload();
 }
-async function kcSyncRound(keep){
+async function kcSyncRound(keep,automatic=false){
   kcValid();
-  if(khDiskFailed){kcMessage('本机尚未保存，重新保存后再同步','warn');return}
-  let raw=khDiskRaw;
+  let raw=kcCurrent();
   if(!raw||!SAVE.chars.length){
     if(KC.meta)kcAlert('本机暂无角色，原云档已保留');
     else kcMessage('创建角色后自动开启云存档');
@@ -153,60 +209,76 @@ async function kcSyncRound(keep){
   }
   if(!KC.meta)kcSave(kcNew(kcRandom()));
   const save=JSON.parse(raw),keys=await kcKeys(KC.meta.code);
-  const sig=await kcSig(save);
+  const state=await kcStateOf(save);
   kcMessage('正在核对云端进度…');
   const list=await kcList(keys,keep);
   kcValid();
-  if(raw!==khDiskRaw&&keep&&khDiskRaw){
-    // iOS 后台与离开页可能连续两次存盘。仅保存时间变化时允许第一份继续提交。
-    const last=khDiskRaw;
-    if(sig===await kcSig(JSON.parse(last)))raw=last;
+  if(raw!==kcCurrent()&&keep&&kcCurrent()){
+    const last=kcCurrent();
+    if(state.sig===await kcSig(JSON.parse(last)))raw=last;
   }
-  if(raw!==khDiskRaw||khWorking||KC.review){KC.pending=true;return}
+  if(raw!==kcCurrent()||khWorking||KC.review||KH_AUTO_BUSY){KC.pending=true;return}
   if(KC.meta.sending){
-    const mine=list.rows.find(v=>v.op===KC.meta.sending.op);
-    if(mine)kcSave({...KC.meta,sig:KC.meta.sending.sig,base:mine.id,sending:null,at:Date.now()});
+    const {op,...sent}=KC.meta.sending,mine=list.rows.find(v=>v.op===op);
+    if(mine)kcSave({...KC.meta,...sent,base:mine.id,sending:null,at:Date.now()});
   }
   const {base,sig:prior}=KC.meta;
   const head=list.heads[0];
   if(list.heads.length>1)return kcAlert('发现同时写入，请选择要继续的进度');
   if(!head&&base)return kcAlert('未找到原云档，已暂停上传');
-  if(head&&head.id!==base){
-    if(!base||head.id<base||sig!==prior)return kcAlert('云端有其他进度，请查看后选择');
-    // 只有一个末端，且父版本号严格递减，列表内各行都在该末端的历史中。
-    // 即使旧行已被裁掉，任一行的父列表提到本机基准即可证明延续；序号较大本身不够。
-    if(!list.rows.some(r=>r.parents.includes(base)))return kcAlert('无法确认云端延续了本机进度，请查看后选择');
-    if(!kcCanPull(true))return;
-    const incoming=await kcRead(keys,head);
-    const stamp=await kcSig(incoming);
+  const rescue=!khDiskFailed&&KC.meta.stale===state.sig&&prior!==state.sig;
+  const changed=!rescue&&kcChanged(state,KC.meta);
+  if(head&&(head.id!==base||rescue)){
+    if(head.id!==base&&(!base||head.id<base||!list.rows.some(r=>r.parents.includes(base))))
+      return kcAlert('无法确认云端延续了本机进度，请查看后选择');
+    if(!kcCanPull())return;
+    const incoming=await kcRead(keys,head),remote=await kcStateOf(incoming);
     kcValid();
-    if(!kcCanPull(raw===khDiskRaw))return;
-    const updated={...KC.meta,base:head.id,sig:stamp,sending:null,at:Date.now()};
-    if(stamp!==sig)return kcApply(incoming,updated,true);
-    kcSave(updated);kcClean();return;
+    if(!kcCanPull()||raw!==kcCurrent()){KC.pending=true;return}
+    // 页面尚未写盘的操作（刚刚换装、刚结算、正在切场景）不能随旧快照一起被替换。
+    if(CH&&kcProgressText(JSON.parse(khSerialize(SAVE)))!==kcProgressText(save)){KC.pending=true;return}
+    const other=kcChanged(remote,KC.meta);
+    if(changed&&other&&state.stable!==remote.stable)return kcAlert();
+    if(!changed||remote.stable===state.stable){
+      const updated={...KC.meta,...remote,stale:null,base:head.id,sending:null,at:Date.now()};
+      if(remote.sig!==state.sig)return kcApply(incoming,updated,true);
+      kcSave(updated);kcClean();return;
+    }
+    // 云端只变了聊天、作息。本机有实际进度，可以延续云端版本。
   }
-  if(head&&sig===prior){
-    if(KC.meta.sending)kcSave({...KC.meta,sending:null});
-    kcClean();return;
+  if(head?.id===base&&state.sig===prior){
+    if(KC.meta.sending||!KC.meta.mark||KC.meta.stale&&!khDiskFailed)kcSave({...KC.meta,...state,stale:khDiskFailed?KC.meta.stale:null,sending:null});
+    KC.urgent=false;kcClean();return;
+  }
+  const gap=changed?(G?90000:30000):300000;
+  const left=KC.putAt+gap-Date.now();
+  if(automatic&&!keep&&!KC.urgent&&KC.putAt&&left>0){
+    KC.wait=Math.min(gap,left);KC.idleWait=!changed;
+    kcMessage('本机已保存 · 等待同步');return;
+  }
+  if(khDiskFailed){
+    // 补上内存里的存档时间，避免重开后再次累计已领过的离线奖励。
+    save.t=Date.now();
+    if(CH&&save.chars[save.cur])save.chars[save.cur].last=save.t;
   }
   kcMessage('正在加密上传…');
-  await kcPut(keys,list,save,sig,raw,keep);
+  await kcPut(keys,list,save,state,raw,keep);
 }
 function kcFail(e){
   let msg=/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'网络未连接，将自动重试';
   KC.delay=Math.min(120000,KC.delay?KC.delay*2:6000);
-  kcMessage('仅本机 · '+msg,'warn');
+  kcMessage((khDiskFailed?'本机与云端都未保存 · ':'仅本机 · ')+msg,'warn');
 }
-function khCloudSync(keep=false){
+function khCloudSync(keep=false,automatic=false){
   if(!KC.active||KC.leaving||KC.block||KC.review||khLostFocus)return;
   if(khWorking){KC.pending=true;return}
   if(KC.busy){KC.pending=true;KC.flush=KC.flush||keep;return KC.busy}
-  clearTimeout(KC.timer);KC.timer=0;KC.pending=false;
-  KC.busy=kcSyncRound(keep).catch(kcFail).finally(()=>{
+  if(KC.timer)clearTimeout(KC.timer);KC.timer=0;KC.pending=false;KC.wait=0;KC.idleWait=false;
+  KC.busy=kcSyncRound(keep,automatic).catch(kcFail).finally(()=>{
     KC.busy=null;
     const flush=KC.flush;KC.flush=false;
     if(flush&&!KC.delay)khCloudSync(true);
-    else if(KC.delay||KC.pending)kcQueue(KC.delay||1000);
+    else if(KC.delay||KC.pending||KC.wait)kcQueue(KC.delay||(KC.urgent?0:KC.pending?(KC.putAt?Math.max(1000,KC.putAt+(G?90000:30000)-Date.now()):1000):KC.wait));
     kcRender();
   });
   return KC.busy;

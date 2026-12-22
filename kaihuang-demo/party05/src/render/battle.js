@@ -158,7 +158,7 @@ function khFxShot(G,p,al){
   return [wx,y,h,ang]
 }
 function banner(s, col, life) { FX.banner = { s, col: col || '#f0e6d0', t: 0, life: life || 2.2 } }
-function toast(s, key) { if (key) { if (FX.hint[key] && NOW - FX.hint[key] < 1.8) return; FX.hint[key] = NOW } FX.toast = { s, t: 0, life: 1.9 } }
+function toast(s, key) { if (key) { if (FX.hint[key] && NOW - FX.hint[key] < 1.8) return; FX.hint[key] = NOW } if(!G||SCREEN!=='play'){if(khPanelToast(s)){FX.toast=null;return}} FX.toast = { s, t: 0, life: 1.9 } }
 function feed(s, col) { FX.feed.push({ s, col: col || '#d8cfbd', t: 0 }); if (FX.feed.length > 5) FX.feed.shift() }
 const uz = u => u.kind === 'boss' ? utop(u)*.49 : u.team === 1 ? 18 + u.r * .6 : 34;      // 打在身上大概多高
 function utop(u) {

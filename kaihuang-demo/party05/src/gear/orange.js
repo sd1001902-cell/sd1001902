@@ -95,6 +95,7 @@ function khOrangeRoll(ch,boss,ks,random=MRND){
   const n=(ch.khOrPity||0)+1;
   if(n<=KH_ORANGE_PITY&&!(random()<KH_ORANGE_RATE)){ch.khOrPity=n;return null}
   delete ch.khOrPity;
+  if(ch===CH)kcUrgent();
   const id=khOrangePick(ch);
   if(!id){ch.khShards=(ch.khShards||0)+KH_ORANGE_SHARDS;return {shards:KH_ORANGE_SHARDS}}
   return {id};

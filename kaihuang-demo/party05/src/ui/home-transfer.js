@@ -30,13 +30,29 @@ function khVaultPage(id,msg){
   for(const key of ['Actions','Review','Offer'])$('#kh'+key).hidden=key!==id;
   $('#khPing').hidden=id!=='Actions'||$('#kcTemp').hidden;
   if(id!=='Review')khDraft=null;
+  $('#khArchivesList').hidden=true;
   if(id!=='Offer'){khOffering=null;$('#khOutput').value=''}
   if(id!=='Actions')$('#khInput').value='';
   $('#khInput').blur?.();
   khVaultNotice(msg);
   $('.kh-vault').scrollTop=0;
 }
+async function khArchiveMenu(){
+  const list=$('#khArchivesList'),rows=(await khArchiveList()).filter(r=>!r.k.startsWith('deleted:'));
+  $('#khArchives').hidden=!rows.length;
+  if(!list.replaceChildren)return;
+  list.replaceChildren();
+  for(const {k,t} of rows){
+    const button=document.createElement('button');
+    const title=k.startsWith('cloud:')?'原云档 · 保留 7 天':k.startsWith('manual:')?'替换前':
+      k.startsWith('auto:')?'自动接档前':k===KC_ORIG?'启用云存档前':k.endsWith('_before14')?'装备升级前':'旧备份';
+    button.textContent=title+'　'+khStamp(t);
+    button.onclick=()=>khVaultRun('正在读取备份…',async()=>khPreviewSave(await khArchiveRead(k),title));
+    list.appendChild(button);
+  }
+}
 function khVaultRefresh(){
+  khArchiveMenu().catch(()=>khVaultNotice('暂时无法打开备份库，请稍后再试。',true));
   const c=SAVE.chars[khLastSlot()];
   $('#khHere').textContent=c?khHeroLine(c)+'　等 '+SAVE.chars.length+' 人\n'+khStamp(SAVE.t):'本机暂无角色';
   $('#khSend').disabled=$('#khExport').disabled=!c;
@@ -51,9 +67,9 @@ function khVaultRefresh(){
 }
 function khPortalOpen(){
   if(khWorking||G||KH_AUTO_BUSY||khOtherSave())return;
-  if(!CH&&khDiskFailed&&!khWriteDisk())return;
+  if(!CH&&khDiskFailed)khWriteDisk();
   if(CH){
-    if(!saveGame()){toast('未能保存，请腾出存储空间后重试');return}
+    if(!saveGame()&&khOtherSave())return;
     CH=null;
   }
   $('#khInput').value='';
@@ -64,7 +80,7 @@ function khProfile(s){
   return khStamp(s.t)+'\n'+s.chars.map(khHeroLine).join('\n');
 }
 function khPreviewSave(save,kind,keys){
-  khCheckImport(save);
+  khCheckImport(save,true);
   if(khOtherSave())return;
   khDraft={save,keys};
   $('#khReviewTitle').textContent=kind+' · '+save.chars.length+' 个角色';
@@ -122,7 +138,7 @@ async function khConfirmSave(){
   const {save,keys}=khDraft;
   if(KC.busy)await KC.busy;
   if(KC.active)kcValid();
-  khInstallSave(save);
+  await khInstallSave(save);
   KC.leaving=true;
   khDraft=null;
   let msg='已导入全部角色，正在返回首页…';
@@ -149,6 +165,20 @@ async function khBackupFile(snapshot=SAVE){
 }
 function csInit(){
   const bind=(id,fn)=>{$('#'+id).onclick=fn};
+  bind('khArchives',()=>{
+    const list=$('#khArchivesList');list.hidden=!list.hidden;
+    if(!list.hidden)list.scrollIntoView?.({block:'nearest'});
+  });
+  bind('khCleanOld',async()=>{
+    if(!khDiskFailed||khOtherSave()||KH_AUTO_BUSY)return;
+    const tip=$('#khDiskTip');
+    try{
+      await khMigrateArchives();
+      if(khOtherSave())return;
+      // 先迁移再腾出本机槽位，绝不一键清除七日找回或唯一的历史副本。
+      if(!khWriteDisk(true))tip.textContent='旧备份已尽量移出。请导出备份，先别清浏览器数据。';
+    }catch{tip.textContent='旧备份仍在，请先导出文件。'}
+  });
   bind('khSaveAgain',()=>{
     if(!khDiskFailed||khOtherSave())return;
     if(KH_AUTO_BUSY){$('#khDiskTip').textContent='公会正在结算，请稍后重试';return}
@@ -201,9 +231,9 @@ function csInit(){
     });
   };
   for(const [id,key,name] of [['kcReturn',KC_MANUAL,'手动替换前的进度'],['kcOrigin',KC_ORIG,'云存档升级前的进度']])
-    bind(id,()=>khVaultRun('正在读取备份…',async()=>khPreviewSave(JSON.parse(localStorage.getItem(key)),name)));
+    bind(id,()=>khVaultRun('正在读取备份…',async()=>khPreviewSave(await khArchiveRead(key),name)));
   bind('khUndo',()=>khVaultRun('正在读取导入前的存档…',async()=>{
-    khPreviewSave(JSON.parse(localStorage.getItem(KH_PRIOR)),'恢复上次存档');
+    khPreviewSave(await khArchiveRead(KH_PRIOR),'恢复上次存档');
   }));
   $('#khInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#khFetch').onclick()}};
   khPortalHome();

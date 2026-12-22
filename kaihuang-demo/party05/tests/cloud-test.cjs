@@ -17,6 +17,11 @@ function compile() {
       KC, kcHistory, kcRead, kcKeys, kcFormat, kcParse, kcChoose, khInstallSave, khRelTraits,
       sync:khCloudSync, round:kcSyncRound,
       get save(){return SAVE},
+      get packed(){return JSON.parse(khSerialize(SAVE))},
+      kcUrgent,kcBeforeResume,khArchiveRead,khArchiveList,
+      city(){pickChar(SAVE.cur);G=null;SCREEN='city';return saveGame()},
+      field(){pickChar(SAVE.cur);G={kind:'field'};SCREEN='play'},
+      chat(){const W=socWorld();socSay(W,CH.fac,-1,'<VIP>');return khWriteDisk()},
       get gold(){return SAVE.chars[SAVE.cur]?.gold},
       open(){
         loadGame(); CH=G=null; SCREEN='home';
@@ -104,6 +109,7 @@ function compile() {
 function disk(){
   const data=new Map();
   return {
+    get length(){return data.size},key(i){return Array.from(data.keys())[i]},
     getItem(k){return data.get(k)??null},
     setItem(k,v){if(this.fail===k)throw Error('模拟本机空间不足');data.set(k,String(v))},
     removeItem(k){data.delete(k)},
@@ -150,7 +156,8 @@ const game=compile();
 function page(server,store=disk(),start=false){
   const timers=new Map(),nodes=new Map();
   let sequence=0, reloads=0;
-  const env={
+  let now=Date.now();
+  const env={Date:class extends Date{static now(){return now}},
     localStorage:store,sessionStorage:disk(),crypto,TextEncoder,TextDecoder,atob,btoa,Blob,
     CompressionStream,DecompressionStream,AbortController,URLSearchParams,
     performance:{now:()=>0},requestAnimationFrame(){},
@@ -169,6 +176,8 @@ function page(server,store=disk(),start=false){
   const a=env.api;
   if(start)a.start();else a.open();
   a.store=store;
+  a.advance=ms=>{now+=ms};
+  a.node=s=>env.document.querySelector(s);
   a.reloads=()=>reloads;
   a.reopen=()=>page(server,store);
   a.fire=(name,hidden=env.document.hidden)=>{
@@ -181,6 +190,7 @@ function page(server,store=disk(),start=false){
     const id=a.KC.timer, task=timers.get(id);
     assert.ok(task,'应有待执行的同步');
     assert.ok(task.ms>=0);
+    now+=task.ms;
     timers.delete(id);
     task.fn();
     await a.KC.busy;
@@ -339,7 +349,7 @@ async function trimmedHistory(){
   clean.server.list=addr=>list(addr).filter(r=>r.id>1);
   clean.a.change(932);await clean.a.sync();
   clean.a.change(933);await clean.a.sync();
-  assert.deepEqual(clean.server.rows[3].meta.parents,[3,2]);
+  assert.deepEqual(clean.server.rows[3].meta.parents,[3,2,1]);
   await clean.b.sync();
   assert.equal(clean.b.KC.block,false);
   assert.equal(clean.b.reloads(),1);
@@ -411,30 +421,35 @@ async function storage(){
   await stale.sync();
   assert.deepEqual(a.store.snapshot(),latest);
   const before=b.store.snapshot();
-  for(const k of savedKeys){
+  for(const k of savedKeys.filter(k=>k!==guard)){
     b.store.fail=k;
     await assert.rejects(b.round());
     assert.deepEqual(b.store.snapshot(),before,'失败回滚 '+k);
     assert.equal(b.gold,721);
     assert.equal(b.reloads(),0);
   }
-  b.store.fail=null;
+  b.store.fail=guard;
   await b.sync();
   assert.equal(b.gold,901);
+  assert.equal(b.reopen().gold,901);
   a.store.fail=key;
   assert.equal(a.change(950),false);
   await a.sync();
-  assert.deepEqual(a.store.snapshot(),latest);
-  assert.equal(server.rows.length,2);
+  assert.equal(a.store.getItem(key),latest[0]);
+  assert.equal(server.rows.length,3);
+  const rescue=b.reopen();await rescue.sync();
+  assert.equal(rescue.gold,950,'本机写满仍应传递内存进度');
+  const full=a.reopen();await full.sync();
+  assert.equal(server.rows.length,3,'重开不可把旧主档回传覆盖云端');
   a.store.fail=meta;
   assert.ok(a.change(951));
   await a.sync();
-  assert.equal(server.rows.length,2);
+  assert.equal(server.rows.length,3);
   assert.equal(JSON.parse(a.store.getItem(key)).chars[1].gold,951);
   a.store.fail=null;
   await a.sync();
-  assert.equal(server.rows.length,3);
-  console.log('通过 · 旧标签拦截、主档和同步信息写失败、五处导入写失败回滚');
+  assert.equal(server.rows.length,4);
+  console.log('通过 · 旧标签拦截、主档写满云端续存、同步信息回滚、副本不足仍保留主档');
 }
 
 async function separate(){
@@ -554,7 +569,7 @@ async function offlineJourney(){
   assert.equal(right.reloads(),1);
   right.fire('pagehide',true);
   const chosen=await open(right);
-  assert.deepEqual(progress(chosen),progress(left));
+  assert.deepEqual(progress({save:chosen.packed,khRelTraits:chosen.khRelTraits}),progress({save:left.packed,khRelTraits:left.khRelTraits}));
   const item='set3_mage_hands',ch=current(chosen);
   assert.equal(ch.eq.hands,item);
   assert.ok(!ch.bag.includes(item));
@@ -567,8 +582,60 @@ async function offlineJourney(){
   console.log('通过 · 离线后台存盘与关页重开、联网续传、双向装备天赋与幻化、公会赠装和故交回忆、冲突后防重复领奖');
 }
 
+async function handoff(){
+  const {server,a,b}=await fixture();
+  assert.equal(a.KC.meta.mark[1].gold,721);
+  assert.ok(a.city());assert.ok(a.chat());
+  assert.equal(a.save.soc.log.star.at(-1).x,'＜VIP＞');
+  b.change(1234);await b.sync();
+  let entered=0;
+  await a.kcBeforeResume(()=>entered++);
+  assert.equal(entered,0,'回前台应先接档');
+  assert.equal(a.reloads(),1);assert.equal(a.gold,1234);
+  const c=a.reopen();
+  const list=server.list;
+  server.list=addr=>list(addr).slice(0,3);
+  for(let i=0;i<10;i++){b.change(1240+i);await b.sync()}
+  await c.sync();assert.equal(c.gold,1249);assert.equal(c.KC.block,false);
+  const idle=await fixture();
+  idle.a.city();idle.a.chat();await idle.a.sync();
+  idle.b.change(760);await idle.b.sync();
+  assert.equal(idle.b.KC.block,false);assert.equal(idle.server.rows.length,3);
+  const both=await fixture();
+  both.a.change(811);both.b.change(845);await both.a.sync();
+  both.b.field();await both.b.sync();
+  assert.equal(both.b.KC.block,false,'战斗中不应弹层');
+  both.b.city();await both.b.sync();assert.ok(both.b.KC.block);
+  await both.b.preview(both.code);
+  assert.match(both.b.node('#kcHere').textContent,/\+124 金币/);
+  assert.match(both.b.node('#kcThere').textContent,/\+90 金币/);
+  await both.b.kcChoose(true);
+  const [old]=await both.b.khArchiveList('cloud:');
+  assert.equal((await both.b.khArchiveRead(old.k)).chars[1].gold,811);
+  both.b.advance(7*86400000);
+  assert.equal((await both.b.khArchiveList('cloud:')).length,0);
+  console.log('通过 · 主城回前台先接档、聊天无假冲突、短历史十次续传、战斗延迟、双端差值和七天备份');
+}
+async function throttle(){
+  const {a,server}=await fixture();
+  a.field();
+  for(let i=0;i<20;i++){
+    a.advance(3000);a.change(800+i);
+    await a.sync(false,true);
+  }
+  assert.equal(server.rows.length,1,'60 秒野外不重复上传');
+  a.advance(30000);await a.sync(false,true);assert.equal(server.rows.length,2);
+  a.kcUrgent();a.city();a.change(990);assert.equal(await a.tick(),0);
+  assert.equal(server.rows.length,3);
+  a.chat();a.advance(295000);await a.sync(false,true);
+  assert.equal(server.rows.length,3);
+  a.advance(5000);await a.sync(false,true);assert.equal(server.rows.length,4);
+  a.change(991);await a.sync(true);assert.equal(server.rows.length,5);
+  a.change(992);await a.sync();assert.equal(server.rows.length,6);
+  console.log('通过 · 野外自动 60 秒 0 次、90 秒 1 次，回城、聊天 5 分钟、后台与立即同步');
+}
 async function run(){
-  for(const test of [roundTrip,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
+  for(const test of [handoff,throttle,roundTrip,retry,conflict,trimmedHistory,backgroundPull,invalid,storage,separate,cosmeticTransfer,offlineJourney])await test();
 }
 // 屏障任一侧提前退出，未解决的 Promise 不应让 Node 以成功状态结束。
 process.exitCode=1;

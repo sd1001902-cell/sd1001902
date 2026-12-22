@@ -1,12 +1,13 @@
 /* 开荒 05 · 离线缓存。build.cjs 从 src/sw.js.in 生成 sw.js，版本号和音乐清单按这次构建填进去，别直接改 sw.js。
-   网页：有网时先取新版（最多等 4 秒），取到就换掉缓存里的旧版；断网、出错或太慢就用缓存里的。有网打开总是新版，没网也打得开。
+   网页：先问 ver.txt（12 个字的版本号，最多等 1.5 秒）。没变就直接用本机那份，不花流量；变了才下整页，下完整、核对过才用，8 秒下不完先用旧的、后台接着下。
    音乐：按文件内容的指纹存，缓存里有就直接用；换了音乐（指纹变了）才重新下载。页面打开一会儿后，后台把还没存的音乐一首一首存下来。
    新版：网页开头 <meta name="kh-ver"> 写着版本，和这里的 V 是同一个。装新的 sw.js 时先取网页核对版本，对不上（服务器还没全换完）就这次不装，下次再来。
    缓存里那份网页的版本记在 pageVer，页面看到「缓存里已是新版、自己还是旧的」，就在首页亮「换上新版」（手机加到主屏幕后一直不关，也能换）。
    别的页面（atlas.html）、云存档和换机这些跨站请求一概不经手。 */
-const V = 'c490d5f6fa5b', AUDIO = {"arena.mp3":"a0fd885ea5a9","badger.mp3":"4bcb8094bbc0","bg.mp3":"ac009f47ba21","bifang.mp3":"bcdb55567d13","daxie.mp3":"53a8fc250574","foley.mp3":"8dfc29abfb9c","golem.mp3":"67882ddab48a","gudiao.mp3":"02c379a3058f","jiuweihu.mp3":"a5ea19e3519f","jiuying.mp3":"99c61fe7c7b0","kui.mp3":"123ccd8f63e8","kun.mp3":"66e271cf5db4","liubo.mp3":"3e544008b00b","marsh.mp3":"8366ce282c24","qinpi.mp3":"fbc370015f96","ruins.mp3":"ad6b2818e9b3","seal.mp3":"c3b707f793b4","star.mp3":"6b33cac7cc9a","t_fei.mp3":"43f449e13267","t_hundun.mp3":"580b816d1474","t_lei.mp3":"f43cb09c6d6a","t_qiongqi.mp3":"609335e6daa2","t_taotie.mp3":"86e400ef7e56","t_taotie_chant.mp3":"5c531496fe85","t_taotie_surge.mp3":"06a0e1bfc17f","t_taowu.mp3":"acfacd8169d9","t_tuo.mp3":"cd3057691ec8","t_yong.mp3":"f7529e866f0a","tg_dashe.mp3":"c2438b1239a0","tg_jiufeng.mp3":"1d921fbbb6ee","tg_longchi.mp3":"61d1d1806cd8","tiangui.mp3":"bc7824aa1dbf","tianqing.mp3":"b92c1c0f90fc","title.mp3":"235e12c70100","tq_chen.mp3":"d5821ff29ef6","tq_chiyou.mp3":"e34ca09a2b6a","tq_ge.mp3":"7dbd82016113","tq_gonggong.mp3":"d46766ee4efc","tq_gonggong_chant.mp3":"5c9b6f0f408d","tq_gonggong_surge.mp3":"a31916471d04","tq_kunpeng.mp3":"f4507905293d","tq_xiangliu.mp3":"ff46dcadeec1","tq_xiqu.mp3":"701ea01e3a2f","tq_zhurong.mp3":"48240a1c5471","tusk.mp3":"88a1e291b7b8","wastes.mp3":"9bf7020a10c2","xiong.mp3":"450a4f5bf413","xuangong.mp3":"3ff6e8b50d4c","yayu.mp3":"25b333576072","youdu.mp3":"d84bf84c224a","youshan.mp3":"15b4758f872c","zhuolu.mp3":"0dc71cfac2cb"};
-const PAGE = 'kh05-page', MUSIC = 'kh05-audio', WAIT = 4000;
+const V = '916afe3772f4', AUDIO = {"arena.mp3":"a0fd885ea5a9","badger.mp3":"4bcb8094bbc0","bg.mp3":"ac009f47ba21","bifang.mp3":"bcdb55567d13","daxie.mp3":"53a8fc250574","foley.mp3":"8dfc29abfb9c","golem.mp3":"67882ddab48a","gudiao.mp3":"02c379a3058f","jiuweihu.mp3":"a5ea19e3519f","jiuying.mp3":"99c61fe7c7b0","kui.mp3":"123ccd8f63e8","kun.mp3":"66e271cf5db4","liubo.mp3":"3e544008b00b","marsh.mp3":"8366ce282c24","qinpi.mp3":"fbc370015f96","ruins.mp3":"ad6b2818e9b3","seal.mp3":"c3b707f793b4","star.mp3":"6b33cac7cc9a","t_fei.mp3":"43f449e13267","t_hundun.mp3":"580b816d1474","t_lei.mp3":"f43cb09c6d6a","t_qiongqi.mp3":"609335e6daa2","t_taotie.mp3":"86e400ef7e56","t_taotie_chant.mp3":"5c531496fe85","t_taotie_surge.mp3":"06a0e1bfc17f","t_taowu.mp3":"acfacd8169d9","t_tuo.mp3":"cd3057691ec8","t_yong.mp3":"f7529e866f0a","tg_dashe.mp3":"c2438b1239a0","tg_jiufeng.mp3":"1d921fbbb6ee","tg_longchi.mp3":"61d1d1806cd8","tiangui.mp3":"bc7824aa1dbf","tianqing.mp3":"b92c1c0f90fc","title.mp3":"235e12c70100","tq_chen.mp3":"d5821ff29ef6","tq_chiyou.mp3":"e34ca09a2b6a","tq_ge.mp3":"7dbd82016113","tq_gonggong.mp3":"d46766ee4efc","tq_gonggong_chant.mp3":"5c9b6f0f408d","tq_gonggong_surge.mp3":"a31916471d04","tq_kunpeng.mp3":"f4507905293d","tq_xiangliu.mp3":"ff46dcadeec1","tq_xiqu.mp3":"701ea01e3a2f","tq_zhurong.mp3":"48240a1c5471","tusk.mp3":"88a1e291b7b8","wastes.mp3":"9bf7020a10c2","xiong.mp3":"450a4f5bf413","xuangong.mp3":"3ff6e8b50d4c","yayu.mp3":"25b333576072","youdu.mp3":"d84bf84c224a","youshan.mp3":"15b4758f872c","zhuolu.mp3":"0dc71cfac2cb"};
+const PAGE = 'kh05-page', MUSIC = 'kh05-audio';
 const BASE = new URL('./', self.location).href, INDEX = BASE + 'index.html';
+const MAPS='kh05-maps', PLATES = new Set(["maps/dafca62484ee5942744f.webp","maps/98300869213fd14dfa8d.webp","maps/251041b9b2ed70727d8a.webp","maps/f6f6da99981c5252f385.webp","maps/aa50fd1c2682ddf24d6b.webp","maps/adc7586572244a290e7f.webp","maps/5735171a476ce5dab399.webp","maps/9544e8eaf0cdc3184553.webp","maps/7cace8ce6a0e06bdbdce.webp","maps/cf0ae05af62e8b9077dc.webp","maps/11aa6a486fb626336955.webp","maps/a2831c1345b818e988d1.webp","maps/c7066c46af4a3302c7ac.webp","maps/9ea20900c397e1496fb4.webp","maps/715f25350289f9941033.webp","maps/c0cc513b1e90fdb2379a.webp","maps/b2a13cd8b3a1c26102b6.webp","maps/de497abc63f00c632f19.webp","maps/ab718b0382f6f2921f6a.webp","maps/65140718d13db4788e3c.webp","maps/027aba4fb467780c04e9.webp","maps/5fbe9cb958ef241350e2.webp","maps/11207815290958fb4d7e.webp","maps/112e3c31064a6aee1391.webp","maps/897f8115e40cd5197aa1.webp","maps/c17caf823438d920dbd9.webp","maps/fd85b1d40fa4c762d500.webp","maps/a790ea8828548333dce0.webp","maps/893dee695ef5ce1807ff.webp","maps/a099494ccc2468d4a9d7.webp","maps/0d5e9d767db0a4edfc2e.webp","maps/a693d82cd4b6393e498d.webp","maps/4ab6bbfe65640a7ac7ce.webp","maps/6688903476e93750e4ff.webp","maps/0500764feb3114fdfc3d.webp","maps/08ab45b3acbdfcb592a6.webp","maps/f9e200c4cc24b591546c.webp","maps/6bf801ce83944884412b.webp","maps/0db6aff11e5e357813bb.webp","maps/f9557ff5a76cc454d156.webp","maps/230d1c84a570e61b4165.webp","maps/9cbf1149a3a6f53028d1.webp","maps/fc69d2e9a58fff1ace29.webp","maps/358e618f927066f27d33.webp","maps/db37d080b841fe57b588.webp","maps/7b7e6287b26095b8ea74.webp","maps/cc343e5d002bb40920b5.webp","maps/aa5dd8e084abf759e47a.webp","maps/c415dbce72aeb83f91fd.webp","maps/4c2324f0a45d21ec1302.webp","maps/b8ace3153c8742f870e3.webp","maps/ef6c4175a91bedb091fa.webp","maps/14bd41cd64fd7da5d663.webp","maps/2b6660ce676f369fd0a6.webp","maps/be131871327ee5fa537a.webp","maps/3b55466083ea94f6933a.webp","maps/9caf6c89e289e0ab127c.webp","maps/29d98633a333cea915e0.webp","maps/a7b9f52ec8aace99a01f.webp","maps/ef308528d8ba6c3f41d8.webp","maps/547c5998c1d1475f9c65.webp","maps/94611c4fdd8051905bef.webp","maps/0cd2ff8e209c99150886.webp","maps/275718244a1661d82d2e.webp","maps/f56bb96d1d2102cb00a7.webp","maps/1207b3bffade36ebba26.webp","maps/5b50550221d53cdddaea.webp","maps/8603562c6db6e1fdcbaa.webp","maps/f85696ae84f5733bc72b.webp","maps/5a313be3e920bd040a65.webp","maps/d4912da4a2b645cb1c3d.webp","maps/2a0f52ad75255b3e8af2.webp","maps/50da9adfda2248d73fc4.webp","maps/bca5a8a03e938a631c06.webp","maps/9c4111cbea490b0194f9.webp","maps/096991de68cf7164e0f5.webp","maps/8a88da7ebdad620c4f61.webp","maps/dcec162ab5b83a32ce6c.webp","maps/c27fb804e05c3a6efa14.webp","maps/31c9ecd491f1a098b8b5.webp","maps/a9cb1e9c04c4e875c551.webp","maps/e61b44748d51c5b3eb0c.webp","maps/c6b9a57fe2c66ce901a6.webp","maps/1ebf3776eba292ba5f46.webp","maps/fc98ba96a9aa02312f3c.webp","maps/ab9581dc1c6374d33459.webp","maps/a7af78a06cca7a81f578.webp","maps/e92237ea9af432ec851e.webp","maps/555f4e0b558ac10c7653.webp","maps/470e116760efb76b2782.webp","maps/86120be086e2c5b4bfbb.webp","maps/cb8d8a929745165117f2.webp","maps/ef0a434c48c01c980a4c.webp","maps/e38269a6fb8af9949e4a.webp","maps/70a82e0b9fbcda7c038b.webp","maps/8c757c2ce11e971c5a9a.webp","maps/0db98529d00ab54cfda6.webp","maps/d41e6803931ec99eb57f.webp","maps/5fbe074283484c0b3a1c.webp"].map(n=>BASE+n));
 const served = new Map();      // 每个页面这次是联网拿的（net）还是缓存里的（cache），存档页的「离线」一栏显示
 const audioKey = name => BASE + 'audio/' + name + '?v=' + AUDIO[name];
 let pageVer = null;            // 缓存里那份网页的版本；null 是还没看过
@@ -19,39 +20,51 @@ async function verOf(r) {      // 只读网页开头一小段，找 <meta name="
 async function putPage(c, r) { const v = await verOf(r.clone()); await c.put(INDEX, r); pageVer = v }
 
 self.addEventListener('install', e => {
-  self.skipWaiting();
+
   e.waitUntil((async () => {
-    const r = await fetch(INDEX, { cache: 'reload' });
-    if (!r.ok || await verOf(r.clone()) !== V) throw Error('网页和 sw.js 不是同一版，这次不装');      // 服务器还在换版本，下次再装
-    await putPage(await caches.open(PAGE), r);
+    const have = await (await caches.open(PAGE)).match(INDEX);
+    if (have && await verOf(have) === V) { pageVer = V; return self.skipWaiting() }      // 刚才打开时已经存好这一版，不再下第二遍
+    await fresh(await caches.open(PAGE),V);
+    await self.skipWaiting();
   })());
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== PAGE && k !== MUSIC) await caches.delete(k);
+  for (const k of await caches.keys()) if (/^kh05-/.test(k) && ![PAGE,MUSIC,MAPS].includes(k)) await caches.delete(k);
+  const maps=await caches.open(MAPS);
+  for(const r of await maps.keys())if(!PLATES.has(r.url))await maps.delete(r);
   const c = await caches.open(MUSIC), want = new Set(Object.keys(AUDIO).map(audioKey));
   for (const r of await c.keys()) if (!want.has(r.url)) await c.delete(r);      // 换掉的音乐、删掉的音乐不留着占地方
   await self.clients.claim();
 })()));
 
 const isPage = url => url.href.split(/[?#]/)[0] === BASE || url.href.split(/[?#]/)[0] === INDEX;
-async function page(e, url) {
-  const c = await caches.open(PAGE), test = url.searchParams.has('kh-offline-test');      // 测试用：带这个参数就当没网
-  const mark = how => { if (e.resultingClientId) served.set(e.resultingClientId, how) };
-  if (!test) {
-    const net = fetch(INDEX, { cache: 'no-store' }).then(r => { if (r.ok && r.status === 200) putPage(c, r.clone()).catch(() => null); return r });
-    const r = await Promise.race([net.catch(() => null), new Promise(ok => setTimeout(() => ok('slow'), WAIT))]);
-    if (r && r !== 'slow' && r.ok) { mark('net'); return r }
-    if (r === 'slow') {
-      const hit = await c.match(INDEX);
-      if (hit) { mark('cache'); e.waitUntil(net.catch(() => null)); return hit }      // 太慢先用旧的，新版下完存进去，下次打开就是新版
-      const late = await net.catch(() => null);
-      if (late && late.ok) { mark('net'); return late }
-    }
+const VER = BASE + 'ver.txt', ASK = 1500, FULL = 8000, later = ms => new Promise(ok => setTimeout(ok, ms));
+async function fresh(c,expected,before) {      // 取新版：整页下完、开头有版本号、结尾完整，才存进缓存、才拿来用
+  const r = await fetch(INDEX, { cache: 'no-store' });
+  if (!r.ok || r.status !== 200) throw Error('网页 ' + r.status);
+  const buf = await r.arrayBuffer(), txt = x => new TextDecoder().decode(x);      // 断在半路，这里就会抛错
+  const v = (/<meta name="kh-ver" content="([0-9a-f]{12})">/.exec(txt(buf.slice(0, 4096))) || [])[1];
+  if (!v || !txt(buf.slice(-64)).includes('</html>')) throw Error('网页没下完整');
+  if(v!==expected)throw Error('页面和预期不是同一版，稍后再试');
+  const make = () => new Response(buf, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+  // 慢请求返回时不许覆盖另一个页面刚存的新版本。
+  const current=await c.match(INDEX);
+  if (!current || !before || await verOf(current)===before) {
+    await c.put(INDEX,make());pageVer=v;
   }
-  const hit = await c.match(INDEX);
-  if (hit) { mark('cache'); return hit }
-  if (test) return new Response('还没有离线缓存', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  return fetch(e.request);
+  return make();
+}
+async function page(e, url) {
+  const c = await caches.open(PAGE), test = url.searchParams.has('kh-offline-test'), hit = await c.match(INDEX);
+  const mark = how => { if (e.resultingClientId) served.set(e.resultingClientId, how) };
+  if (test) return hit ? (mark('cache'), hit) : new Response('还没有离线缓存', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  if (!hit) { mark('net'); return fetch(e.request) }                    // 第一次打开：照常边下边显示
+  const have = pageVer = await verOf(hit.clone());
+  const now = await Promise.race([fetch(VER, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => ''), later(ASK).then(() => '')]);
+  if (!/^[0-9a-f]{12}\s*$/.test(now) || now.trim() === have) { mark('cache'); return hit }      // 没变、没网、太慢：用本机那份，不花流量
+  const up = fresh(c,now.trim(),have), r = await Promise.race([up.catch(() => null), later(FULL)]);
+  if (r) { mark('net'); return r }
+  e.waitUntil(up.catch(() => null)); mark('cache'); return hit;         // 新版太大网太慢：先用旧的，后台下完，首页亮「换上新版」
 }
 async function music(e, name) {
   const c = await caches.open(MUSIC), key = audioKey(name), hit = await c.match(key);
@@ -63,6 +76,17 @@ async function music(e, name) {
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url); if (url.origin !== self.location.origin) return;
+  if(PLATES.has(url.href)){
+    e.respondWith((async()=>{
+      const c=await caches.open(MAPS),hit=await c.match(url.href);
+      if(hit)return hit;
+      const r=await fetch(url.href);
+      if(r.status===200&&/^image\/webp/i.test(r.headers.get('content-type')||'')){
+        e.waitUntil(c.put(url.href,r.clone()).catch(()=>{}));
+      }
+      return r;
+    })());return;
+  }
   if (isPage(url)) return e.respondWith(page(e, url));
   const m = url.href.startsWith(BASE + 'audio/') && !req.headers.has('range') && /\/audio\/([a-z0-9_]+\.mp3)$/.exec(url.pathname);
   if (m && AUDIO[m[1]]) e.respondWith(music(e, m[1]));

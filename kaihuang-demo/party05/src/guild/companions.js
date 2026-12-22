@@ -46,7 +46,7 @@ function khCrewGrowth(p,kit,lv){
   const eq={...kit.eq},base=khGuildStarter(p,lv),who={cls:p.c,lv,eq};
   for(const slot of SLOTS){
     const old=ITEM[eq[slot]],it=ITEM[base[slot]];
-    if(it&&!kit.seen.includes(eq[slot])&&khCanSlot(who,it,slot)&&itemScore(it,who)>itemScore(old,who))eq[slot]=it.id;
+    if(it&&!kit.log.some(r=>r.id===eq[slot])&&khCanSlot(who,it,slot)&&itemScore(it,who)>itemScore(old,who))eq[slot]=it.id;
   }
   return {...kit,lv,eq};
 }
@@ -63,7 +63,7 @@ function khBotProfile(ch,id,n,c,r,level,source){
   }
   return {p,key,lv,kit:khCrewGrowth(p,saved,lv)||khBotStarter(p,lv,source)};
 }
-// 最近换装记录有条数上限。独立保存物品编号，兼容只有旧日志的会员。
+// 用实穿、最近换装和训练记录判断。旧版的 seen 只在迁移前读取。
 function khKitKnown(p,kit,id){
   const match=v=>v.id===id||v.old===id;
   return Object.values(kit.eq).includes(id)||kit.seen?.includes(id)||kit.log.some(match)||!!p.train?.gear?.some(match);
@@ -74,7 +74,7 @@ function khNextKit(p,kit,eq,record){
     if(ITEM[row.id])seen.add(row.id);
     if(ITEM[row.old])seen.add(row.old);
   }
-  return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,16)};
+  return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,6)};
 }
 // 与实际战斗采用同一套伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
 function khBotImprovement(profile,it,role){

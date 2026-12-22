@@ -28,3 +28,10 @@
 .kh-vault{padding-top:9px}
 .kh-vault header{padding-bottom:6px}
 #s-home #kcBadge:empty{display:none}
+.kc-cover{position:fixed;inset:0;display:grid;place-items:center;z-index:9998;background:#0a0806cf;pointer-events:auto;color:#fee8c2;font:16px/1.5 system-ui,sans-serif}
+.kc-cover>div{padding:20px;max-width:min(85vw,360px);border:1px solid #94774d;border-radius:6px;text-align:center;background:#221d17;box-shadow:0 10px 40px #0009}
+.kc-cover p{font-size:14px;margin:10px 0 14px}
+.kc-cover button:first-of-type{background:#8d3023;color:#fff1cc;border-color:#bd9856}
+#kcReview .kh-relic{min-height:42px;padding-inline:22px}
+#khArchivesList:not([hidden]){display:flex;flex-direction:column;gap:6px;margin:10px auto;max-width:450px}
+#khDiskIssue:not([hidden]){flex-wrap:wrap;justify-content:center;max-width:calc(100% - 32px)}

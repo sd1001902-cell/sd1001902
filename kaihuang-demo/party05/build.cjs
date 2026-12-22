@@ -7,8 +7,8 @@ const {Script} = require('node:vm');
 const {gzipSync, gunzipSync, brotliCompressSync, brotliDecompressSync, constants} = require('node:zlib');
 const root = path.join(__dirname, 'src');
 const entry = path.join(__dirname, 'index.html');
-const swFile = path.join(__dirname, 'sw.js'), audioDir = path.join(__dirname, 'audio');
-const seen = new Set();
+const swFile = path.join(__dirname, 'sw.js'), verFile = path.join(__dirname, 'ver.txt'), audioDir = path.join(__dirname, 'audio');
+const seen = new Set(), maps = new Map();
 
 const includes = /^\/\* @include ([a-z0-9._/-]+) \*\/\n/gm;
 const images = /@@base64\(([a-z0-9._/-]+\.webp)\)@@/g;
@@ -27,6 +27,10 @@ function encode(name) {
   const data = read(name);
   if (data.toString('ascii',0,4)!=='RIFF' || data.toString('ascii',8,12)!=='WEBP'
       || data.readUInt32LE(4)+8!==data.length) throw Error('WebP 文件损坏 ' + name);
+  if (/^art\/(nt|lands)\//.test(name)) {
+    const url='maps/'+createHash('sha256').update(data).digest('hex').slice(0,20)+'.webp';
+    maps.set(url,data); return url;
+  }
   return data.toString('base64');
 }
 
@@ -67,7 +71,7 @@ function serviceWorker(v) {
   const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
   for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
     audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);
-  const out = tpl.replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio));
+  const out = tpl.replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys()]));
   if (/@@[A-Z]+@@/.test(out)) throw Error('sw.js 模板没填完');
   try { new Script(out, {filename:'sw.js'}) } catch (e) { throw Error('sw.js 语法错误 ' + e.message.slice(0,150)) }
   return Buffer.from(out);
@@ -108,11 +112,20 @@ function main() {
   const ver = createHash('sha256').update(raw).digest('hex').slice(0, 12);
   const html = Buffer.from(raw.replace('@@KHVER@@', ver)), sw = serviceWorker(ver);
   const hash = createHash('sha256').update(html).digest('hex');
+  if (!mode) fs.mkdirSync(path.join(__dirname,'maps'),{recursive:true});
+  for(const [name,bytes] of maps){
+    const dest=path.join(__dirname,name);
+    if(mode==='--check'){
+      if(!fs.existsSync(dest)||!fs.readFileSync(dest).equals(bytes))throw Error(name+' 分区图缺失或不一致');
+    }else writeIfChanged(dest,bytes);
+  }
   if (mode==='--check') {
     if (!fs.existsSync(entry) || !fs.readFileSync(entry).equals(html))
       throw Error('index.html 与源码不一致。先核对差异，再运行 node build.cjs');
     if (!fs.existsSync(swFile) || !fs.readFileSync(swFile).equals(sw))
       throw Error('sw.js 与源码或音乐不一致。先运行 node build.cjs');
+    if (!fs.existsSync(verFile) || fs.readFileSync(verFile,'utf8').trim() !== ver)
+      throw Error('ver.txt 与网页版本不一致。先运行 node build.cjs');
     console.log('校验通过，源码与 index.html、sw.js 完全一致');
   } else {
     const gz = gzipSync(html,{level:9});
@@ -125,6 +138,7 @@ function main() {
     writeIfChanged(path.join(out,'index.html.br'),br);
     writeIfChanged(entry,html);
     writeIfChanged(swFile,sw);
+    writeIfChanged(verFile,Buffer.from(ver+'\n'));      // sw.js 打开时先问它，没变就不重下整页
     console.log('本地压缩副本 .build/  gzip '+gz.length+' B  brotli '+br.length+' B');
   }
   console.log(seen.size+' 个输入文件  index.html '+html.length+' B  SHA-256 '+hash);

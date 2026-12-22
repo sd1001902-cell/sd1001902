@@ -14,7 +14,7 @@ function kcTab(temp){
 }
 function kcRender(){
   if(typeof document==='undefined'||!document.querySelector||!$('#kcState'))return;
-  const status=khDiskFailed?'本机保存失败，请先重新保存':KC.notice||'本机存档';
+  const status=KC.notice||(khDiskFailed?'手机存不下了，请导出备份':'本机存档');
   const badge=$('#kcBadge');
   badge.textContent=khDiskFailed?'本机未保存':KC.block?'查看云端进度':KC.mode==='ok'?'云端已同步':KC.mode==='warn'?'仅本机 · 查看详情':!KC.meta?'云存档':'同步中…';
   badge.dataset.state=$('#kcState').dataset.state=khDiskFailed?'warn':KC.mode;
@@ -34,9 +34,65 @@ function kcRender(){
   $('.kh-local').hidden=!!KC.review;
   $('.kc-line').hidden=!!KC.review;
 }
-function kcProfile(s){
+function kcCover(id,content){
+  if(!document.body||!document.createElement)return;
+  const cover=document.createElement('div');
+  cover.id=id;cover.className='kc-cover';
+  cover.setAttribute('role','dialog');cover.setAttribute('aria-modal','true');
+  cover.innerHTML='<div>'+content+'</div>';
+  document.body.appendChild(cover);return cover;
+}
+function kcPrompt(){
+  if(!KC.prompt||document.hidden||G||KH_AUTO_BUSY||khWorking||KC.review||KC.checking||KC.leaving||
+     document.getElementById?.('kh-cloud-conflict'))return;
+  const el=kcCover('kh-cloud-conflict','<b>另一台设备有新进度</b><p>同步已暂停。可以先比较两边，再选一份继续玩。</p><button class="btn">去选一份</button> <button class="btn">先接着玩</button>');
+  if(!el)return;
+  KC.prompt=false;
+  const [compare,stay]=el.querySelectorAll('button');
+  compare.onclick=()=>{
+    el.remove();khPortalOpen();
+    if(SCREEN==='transfer')$('#kcCompare').click();
+  };
+  stay.onclick=()=>el.remove();
+}
+async function kcBeforeResume(resume){
+  if(!KC.active||!KC.meta||KC.block||KC.review||khWorking){kcPrompt();resume();return}
+  if(KC.checking)return;
+  KC.checking=true;
+  const el=kcCover('kh-cloud-check','正在看另一台有没有新进度…');
+  let timer;
+  try{
+    const check=async()=>{
+      if(KC.busy)await KC.busy;
+      if(!KC.leaving&&!document.hidden)await khCloudSync(false,true);
+    };
+    await Promise.race([check(),new Promise(resolve=>{timer=setTimeout(resolve,3000)})]);
+  }finally{
+    clearTimeout(timer);el?.remove();KC.checking=false;
+    if(!KC.leaving&&!khOtherSave()){kcPrompt();resume()}
+  }
+}
+function kcProfile(s,stamp,baseline,changed){
   if(!s?.chars?.length)return '暂无角色';
-  return khStamp(s.t)+'\n'+s.chars.map(c=>khHeroLine(c)+' · '+(c.gold||0)+' 金').join('\n');
+  const names={lv:' 级',gold:' 金币',il:' 装等',bosses:' 个首领',items:' 件收藏',score:' 秘境分',stone:' 层镇石',week:' 个本周首领',shards:' 碎片'};
+  const lines=s.chars.map(c=>khHeroLine(c)+' · '+(c.gold||0)+' 金');
+  if(baseline){
+    const mark=kcMark(s),deltas=[];
+    for(const [i,m] of mark.entries()){
+      const prev=baseline.find(x=>x.id===m.id);
+      if(!prev){deltas.push('新增角色 '+s.chars[i].name);continue}
+      const diff=[];
+      for(const [k,label] of Object.entries(names)){
+        const n=Math.round((m[k]-prev[k])*10)/10;
+        if(n)diff.push((n>0?'+':'')+n+label);
+      }
+      if(diff.length)deltas.push(s.chars[i].name+'　'+diff.join('、'));
+    }
+    const gone=baseline.filter(p=>!mark.some(m=>m.id===p.id)).length;
+    if(gone)deltas.push('少了 '+gone+' 名角色');
+    lines.push('比上次同步',...deltas.length?deltas:[changed?'装备或其他角色进度有变化':'没有新进度']);
+  }
+  return khStamp(stamp)+'\n'+lines.join('\n');
 }
 async function kcPreview(code,idx=0){
   if(KC.busy)await KC.busy;
@@ -49,11 +105,18 @@ async function kcPreview(code,idx=0){
   kcValid();
   if(SCREEN!=='transfer')return;
   const multi=list.heads.length>1;
-  KC.review={code,keys,list,row,save,i,same,raw:khDiskRaw};
+  const base=same&&KC.meta?.mark,raw=kcCurrent();
+  const here=base&&kcChanged(await kcStateOf(SAVE),KC.meta),there=base&&kcChanged(await kcStateOf(save),KC.meta);
+  const recommend=base&&!!here!==!!there;
+  KC.review={code,keys,list,row,save,i,same,raw};
   $('#kcInput').value='';$('#kcCode').value='';$('#kcSecret').hidden=true;
   $('#kcGrid').hidden=true;$('#kcReview').hidden=false;
-  $('#kcHere').textContent=kcProfile(SAVE);$('#kcThere').textContent=kcProfile(save);
-  $('#kcWhich').textContent='云端进度'+(multi?' '+(i+1)+' / '+list.heads.length:'');
+  $('#kcHere').textContent=kcProfile(SAVE,KC.meta?.at,base,here);
+  $('#kcThere').textContent=kcProfile(save,row.stamp,base,there);
+  $('#kcHereTitle').textContent='本机进度'+(recommend&&here?' · 推荐':'');
+  $('#kcWhich').textContent='另一台设备'+(multi?' '+(i+1)+' / '+list.heads.length:'')+(recommend&&there?' · 推荐':'');
+  $('#kcLocal').classList.toggle('kh-relic',!!(recommend&&here));
+  $('#kcUse').classList.toggle('kh-relic',!same||!!(recommend&&there));
   $('#kcWarning').textContent=(SAVE.chars.length?'使用云端会替换本机全部角色，先自动保留本机备份。':'')+
     (multi?'存在并行进度，所选版本将同步到两端。':same?'选择后两端沿用同一份进度。':'确认后自动同步，原云档不会被覆盖。');
   $('#kcNext').hidden=!multi;
@@ -64,22 +127,27 @@ async function kcPreview(code,idx=0){
 async function kcChoose(local){
   const d=KC.review;if(!d||local&&!d.same)return;
   const save=local?JSON.parse(d.raw):d.save;
-  const sig=await kcSig(save);
+  const state=await kcStateOf(save);
   const latest=await kcList(d.keys);
   kcValid();
-  if(d.raw!==khDiskRaw||latest.key!==d.list.key){
+  if(d.raw!==kcCurrent()||latest.key!==d.list.key){
     kcReset();throw Error('进度刚刚有变化，请重新预览');
   }
   let meta=d.same?KC.meta:kcNew(d.code);
   if(local||latest.heads.length>1){
     // 保留所有分支，追加一次显式选择。目标可能是新绑定的另一个云档。
-    const op=kcRandom(),parents=latest.ids,pack=await khPackSave(save);
+    for(const row of latest.heads){
+      if(!local&&row.id===d.row.id)continue;
+      const archive=row.id===d.row.id?d.save:await kcRead(d.keys,row);
+      await khArchivePut('cloud:'+row.id+':'+row.op,archive);
+    }
+    const op=kcRandom(),parents=kcParents(latest),pack=await khPackSave(save);
     const data=KC_TAG+await khSealSave(JSON.stringify({op,parents,pack}),d.keys);
     if(data.length>600000)throw Error('存档过大，请先导出本地文件');
     kcValid();
     const again=await kcList(d.keys);
     kcValid();
-    if(again.key!==latest.key){kcReset();throw Error('云端刚刚更新，请重新预览')}
+    if(again.key!==latest.key||d.raw!==kcCurrent()||KC.review!==d){kcReset();throw Error('云端刚刚更新，请重新预览')}
     await kcRpc('cs_put',{p_code:d.keys.addr,p_dev:meta.dev,p_data:data,p_meta:{game:'kh05',op,parents,t:Date.now(),sz:data.length}});
     const after=await kcList(d.keys);
     kcValid();
@@ -88,9 +156,9 @@ async function kcChoose(local){
     }
     meta={...meta,base:after.heads[0].id};
   }else meta={...meta,base:d.row.id};
-  meta={...meta,sig,at:Date.now(),sending:null};
-  if(!local){kcApply(save,meta);return}
-  kcSave(meta);kcReset();kcClean();khVaultNotice('已保留本机进度并同步到云端。');
+  meta={...meta,...state,at:Date.now(),sending:null};
+  if(!local)return kcApply(save,meta);
+  KC.putAt=Date.now();kcSave(meta);kcReset();kcClean();khVaultNotice('已同步本机进度。原云档可在「本地备份」中找回，保留 7 天。');
 }
 function kcInit(){
   const bind=(id,fn)=>{$('#'+id).onclick=fn};
@@ -129,11 +197,12 @@ function kcInit(){
   }
   // 仅给升级前已有的 05 本机角色留一份不轮换的原始备份，不写主档或旧版存储区。
   if(!KC.meta&&khDiskRaw&&SAVE.chars.length){
-    try{if(!localStorage.getItem(KC_ORIG))localStorage.setItem(KC_ORIG,khDiskRaw)}catch{}
+    khOriginal(KC_ORIG,khDiskRaw).catch(()=>{});
   }
   KC.active=true;
   const wake=()=>{
-    if(document.hidden||KC.leaving||KC.block||KC.review||khWorking||!KC.meta)return;
+    kcPrompt();
+    if(document.hidden||KC.checking||KC.leaving||KC.block||KC.review||khWorking||!KC.meta)return;
     kcQueue(50,true);
   };
   const flush=()=>{if(KC.meta)khCloudSync(true)};
@@ -147,7 +216,7 @@ function kcInit(){
       kcMessage('同步信息已在另一页更新，请刷新','warn');kcRender();
     }
   });
-  setInterval(()=>{if(!KC.timer&&!KC.busy&&KC.meta&&!document.hidden)khCloudSync()},20000);
+  setInterval(()=>{if(!document.hidden){kcPrompt();if(!KC.busy&&KC.meta&&!KC.delay)khCloudSync(false,true)}},20000);
   // 已绑定用户先在首页核对一次。网络慢时仍能进入离线模式，写入前会重新检查。
   if(KC.meta?.base&&SAVE.chars.length){
     const buttons=[$('#khGo'),$('#khSelect')];

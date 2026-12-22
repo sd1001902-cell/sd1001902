@@ -350,6 +350,7 @@ function khPathBind(B) {
 }
 if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',`<style id="khPathsCss">
 .khPathHead,.khPathTitle,.khPathLinks,.khPathStrip{display:flex;align-items:center;gap:8px;flex:none}
+.khPathHead #treset{order:-1;margin-right:4px}
 .khPathHead{font-size:12px;white-space:nowrap;margin-bottom:6px}
 .khPathHead>div{display:flex;background:#171410;border:1px solid #5a4f3c;border-radius:3px;overflow:hidden}
 .khPathHead [data-khread]{min-height:31px;padding:0 12px;font:600 13px var(--serif);letter-spacing:1px;color:#bdb19b}

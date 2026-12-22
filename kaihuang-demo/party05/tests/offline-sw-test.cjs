@@ -13,7 +13,7 @@ const AUDIO=JSON.parse(src.match(/AUDIO = (\{.*?\});/)[1]), names=Object.keys(AU
 assert.ok(names.length>10,'sw.js 里有音乐清单');
 const BASE='https://kh.test/sd/kaihuang-demo/party05/', INDEX=BASE+'index.html';
 const V=src.match(/const V = '([0-9a-f]{12})'/)[1];
-const pageOf=v=>'<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta name="kh-ver" content="'+v+'">\n'+'x'.repeat(9000)+'\n页面 '+v;      // 版本写在开头，后面很长
+const pageOf=v=>'<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta name="kh-ver" content="'+v+'">\n'+'x'.repeat(9000)+'\n页面 '+v+'</html>';      // 版本写在开头，后面很长
 const P1=pageOf(V), P2=pageOf('bbbbbbbbbbbb');
 
 function setup(code=src,store=new Map()){      // store：缓存名 → Map(url → 内容)，传进来就是同一个浏览器换了新的 sw.js
@@ -28,7 +28,10 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   const fetch=(url,o)=>{
     url=typeof url==='string'?url:url.url;server.hits[url]=(server.hits[url]||0)+1;
     if(!server.net)return Promise.reject(new TypeError('Failed to fetch'));
-    if(server.slow&&url===INDEX)return new Promise(()=>{});
+    if(server.slow&&url===BASE+'ver.txt')return new Promise(()=>{});
+    if(url===BASE+'ver.txt')return Promise.resolve(new Response(server.want||server.page.match(/content="(\w+)"/)[1]));
+    if(url.startsWith(BASE+'maps/'))return Promise.resolve(new Response('image',{headers:{'content-type':'image/webp'}}));
+    if(url===INDEX&&server.body)return Promise.resolve({ok:true,status:200,arrayBuffer:server.body});
     if(url===INDEX)return Promise.resolve(server.err?new Response('坏了',{status:502}):new Response(server.page,{status:200}));
     if(url.startsWith(BASE+'audio/'))return Promise.resolve(new Response('mp3:'+url.slice(url.lastIndexOf('/')+1),{status:200}));
     return Promise.resolve(new Response('别的页面 '+url,{status:200}));
@@ -48,11 +51,19 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   await t.fire('install');
   assert.equal(store.get('kh05-page').get(INDEX),P1,'装好以后网页已经存下来');
   assert.equal((await t.ask('status')).pv,V,'缓存里网页的版本认得出');
-  store.set('old-cache',new Map([['x','y']]));
+  store.set('other-app',new Map());store.set('kh05-old-cache',new Map([['x','y']]));
   const stale=BASE+'audio/'+names[0]+'?v=oldhash';store.set('kh05-audio',new Map([[stale,'old']]));
   await t.fire('activate');
-  assert.ok(!store.has('old-cache'),'别的缓存清掉');assert.ok(!store.get('kh05-audio').has(stale),'换了指纹的旧音乐清掉');
+  assert.ok(store.has('other-app')&&!store.has('kh05-old-cache'),'只清理自己的旧缓存');assert.ok(!store.get('kh05-audio').has(stale),'换了指纹的旧音乐清掉');
 
+  const seen=server.hits[INDEX];
+  await t.nav(BASE);assert.equal(server.hits[INDEX],seen);assert.equal(server.hits[BASE+'ver.txt'],1);
+  const plates=JSON.parse(src.match(/PLATES = new Set\((\[.*?\])\.map/)[1]);
+  assert(plates.length>=99);
+  for(const i of [0,plates.length-1]){
+    const url=BASE+plates[i];await t.get(url);server.net=false;
+    assert.equal(await (await t.get(url)).r.text(),'image');assert.equal(server.hits[url],1);server.net=true;
+  }
   // 有网：先取新版，换掉缓存里的旧版
   server.page=P2;
   let r=await t.nav(BASE+'?v=abc');assert.ok(r.took);assert.equal(await r.r.text(),P2,'有网打开是新版');
@@ -71,11 +82,22 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   r=await t.nav(BASE+'?kh-offline-test=1','c3');assert.equal(await r.r.text(),P2);assert.equal(server.hits[INDEX]||0,before,'测试参数不联网');
   assert.equal((await t.ask('status','c3')).served,'cache');
 
-  // 太慢（4 秒还没回来）：先用缓存里的
+  // 太慢（1.5 秒还没回来）：先用缓存里的
   server.slow=true;const t0=Date.now();
-  r=await t.nav(BASE,'c4');assert.equal(await r.r.text(),P2);assert.ok(Date.now()-t0>=3900&&Date.now()-t0<6000,'等 4 秒左右就用缓存');
+  r=await t.nav(BASE,'c4');assert.equal(await r.r.text(),P2);assert.ok(Date.now()-t0>=1400&&Date.now()-t0<3500,'等 1.5 秒左右就用缓存');
   server.slow=false;
 
+  server.want='dddddddddddd';
+  server.body=()=>Promise.reject(new Error('正文断流'));
+  assert.equal(await (await t.nav(BASE)).r.text(),P2);
+  server.body=async()=>new TextEncoder().encode(pageOf(server.want).slice(0,-8)).buffer;
+  assert.equal(await (await t.nav(BASE)).r.text(),P2);
+  let complete;server.body=()=>new Promise(resolve=>complete=resolve);
+  assert.equal(await (await t.nav(BASE)).r.text(),P2);
+  complete(new TextEncoder().encode(pageOf(server.want)).buffer);
+  await new Promise(ok=>setTimeout(ok,40));
+  assert.equal(store.get('kh05-page').get(INDEX),pageOf(server.want));
+  server.body=null;server.want='';await t.nav(BASE);
   // 别的页面、跨站请求、POST 不经手
   assert.equal((await t.nav(BASE+'atlas.html')).took,false,'atlas.html 不经手');
   assert.equal((await t.get('https://cloud.example/rpc')).took,false,'跨站请求不经手');

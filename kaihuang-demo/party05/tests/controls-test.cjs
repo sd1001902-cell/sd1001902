@@ -11,14 +11,14 @@ function target(){
     emit(k,e={}){for(const fn of handlers.get(k)||[])fn(e)}
   }
 }
-const canvas={...target(),getContext(){return {}},setPointerCapture(){},remove(){}};
+const canvas={...target(),style:{},getContext(){return {}},setPointerCapture(){},remove(){}};
 const document={...target(),head:{insertAdjacentHTML(){}},hidden:false,
   querySelector(){return canvas},querySelectorAll(){return []},createElement(){return canvas}};
 const math=Object.create(Math);
 let seed=151;
 math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const env={Math:math,Date:class extends Date{static now(){return 1788015100000}},
-  document,window:target(),requestAnimationFrame(){},setInterval(){},performance:{now:()=>42},
+  document,window:target(),setTimeout(fn,ms){if(ms===1000)fn()},requestAnimationFrame(){},setInterval(){},performance:{now:()=>42},
   objectiveCanvas:require('@napi-rs/canvas').createCanvas(960,540).getContext('2d'),
   verify:assert.ok, eq:assert.equal};
 function run(){
@@ -149,6 +149,8 @@ function run(){
     e.x=p.x+1000;bg.tick++;bg.ev.push({k:'sk',u:p.id});khMountEvents(bg,CH);
     bg.t+=3.9;bg.tick++;eq(khRider(bg,p),'');bg.t+=.2;bg.tick++;eq(khRider(bg,p),'horse')
   });
+  let pausedChoices=null;
+  popup=(title,html,buttons)=>{uiShow('pop');pausedChoices=buttons};
   const interrupts={
     '暂停菜单':()=>openMenu('set'),
     '窗口失焦':()=>window.emit('blur'),
@@ -159,6 +161,10 @@ function run(){
   function resume(){
     if(document.hidden){document.hidden=false;document.emit('visibilitychange')}
     window.emit('pageshow');
+    if(SCREEN==='pop'){
+      eq(pausedChoices[0].t,'继续');eq(pausedChoices[1].t,'设置');
+      verify(PAUSED);pausedChoices[0].fn();verify(live());
+    }
     if(SCREEN==='menu')closeMenu()
   }
   function stale(p,I){
@@ -228,7 +234,7 @@ function run(){
     document.hidden=false;window.emit('pageshow');document.emit('visibilitychange');
     for(let i=1;i<=600;i++)frame(20000+i*1000/60);
     eq(paints,1);eq(G.tick,tick);
-    uiShow('pop');frame(30020);eq(paints,2)
+    eq(SCREEN,'pop');openMenu('set');frame(30020);eq(paints,2)
   });
   // 仅替换绘制和音效，按屏幕回调跑实际战斗、输入、技能和存盘计时。
   for(const hz of [30,60,90,120,144])for(const low of [false,true]){
@@ -263,6 +269,18 @@ function run(){
     eq(times.join(','),'8,41,268');
     openMenu('set');frame(290);frame(295);eq(times.at(-1),290);
     closeMenu();frame(299);eq(times.at(-1),299);
+  });
+  check('特效连续抛错只结算一次，触发暂停后不再推进',()=>{
+    const {m}=ready();
+    ACC=LAST=0;SLOWT=SAVET=100;KH_FAULT.n=0;
+    const gold=CH.gold,kills=CH.kills;
+    G.ev.push({k:'kill',mob:m.mob,lv:20});
+    tickG=g=>g.tick++;render=drawHud=drawChatHud=()=>{};
+    drainEvents=()=>{throw new Error('测试特效故障')};
+    for(let i=1;i<=60;i++)frame(i*1000/60);
+    eq(CH.kills,kills+1);verify(CH.gold>gold&&CH.gold<=gold+15);
+    eq(G.ev.length,0);verify(PAUSED&&KH_FAULT.open);eq(KH_FAULT.n,12);
+    verify(khFaults().some(e=>e.where==='fx'&&e.n===12));
   });
   return {passed,failures}
 }

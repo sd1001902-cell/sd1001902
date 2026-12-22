@@ -26,7 +26,7 @@ function khOtherSave(){
   return true;
 }
 // 写入失败时只记录状态。重试读取此刻的 SAVE，不复用某个操作回滚前的临时数据。
-let khDiskFailed=false;
+let khDiskFailed=false,khDiskRetry=null;
 function khDiskStatus(failed){
   if(!failed&&!khDiskFailed)return;
   khDiskFailed=failed;
@@ -39,22 +39,39 @@ function khDiskStatus(failed){
     document.getElementById('khRescueFile').hidden=!SAVE.chars.length
   }
 }
-function khWriteDisk(){
+function khRetryAfterMigration(){
+  if(khDiskRetry||!khUseArchive())return;
+  // 让赠礼、领装等同步事务先完成回滚。重试永远从此刻的 SAVE 取快照。
+  khDiskRetry=khMigrateArchives().then(()=>{
+    if(khDiskFailed&&!khOtherSave()&&!KC.leaving&&!KH_AUTO_BUSY)khWriteDisk(true);
+  }).catch(()=>{}).finally(()=>{khDiskRetry=null});
+}
+function khWriteDisk(retry=false){
   if(khOtherSave())return false;
   const rev=SAVE.khRev;
   SAVE.khRev=(Number.isSafeInteger(rev)?rev:0)+1;
   let raw;
   try{
-    raw=JSON.stringify(SAVE);
-    localStorage.setItem(SAVE_KEY,raw);
+    raw=khSerialize(SAVE);
+    const old=()=>khUseArchive()&&khArchiveKeys().some(k=>localStorage.getItem(k));
+    try{khStoreMain(raw,false)}
+    catch(e){
+      if(!retry&&old())throw e;
+      khStoreMain(raw,true);
+    }
   }catch(e){
     if(rev===undefined)delete SAVE.khRev;else SAVE.khRev=rev;
+    const first=!khDiskFailed;
     khDiskStatus(true);
+    if(!retry){
+      khRetryAfterMigration();
+      // 存储不足也要保留云端通路。实际同步在当前事务完成后读取内存。
+      try{if(first)kcUrgent();kcWritten()}catch{}
+    }
     return false;
   }
   khDiskRaw=raw;
   khDiskStatus(false);
-  try{localStorage.setItem(KH_GUARD_KEY,raw)}catch(e){}
   // 云端失败不能影响本机保存的返回值。
   try{kcWritten()}catch(e){try{kcFail(e)}catch{}}
   return true;
@@ -94,16 +111,17 @@ function loadGame() {
     const raw=khReadDisk(),s=JSON.parse(raw||'null');
     khDiskRaw=raw;khLostFocus=false;
     if(s&&s.v===1&&Array.isArray(s.chars)){
-      SAVE=s; if(!SAVE.set)SAVE.set={snd:1,low:0};
+      SAVE=khRepair(s); if(!SAVE.set)SAVE.set={snd:1,low:0};
       previous=!s.khWardrobe;
       if(!s.khOldSupply&&!previous){
         const backup=JSON.parse(localStorage.getItem(SAVE_KEY+'_before14')||'null');
         if(backup && !backup.khWardrobe && Array.isArray(backup.chars))legacy=backup.chars;
       }
       if(previous&&s.chars.length&&!localStorage.getItem(SAVE_KEY+'_before14'))
-        localStorage.setItem(SAVE_KEY+'_before14',raw);
+        khOriginal(SAVE_KEY+'_before14',raw).catch(()=>{});
     }
   } catch(e) {}
+  khMigrateArchives().then(()=>khArchiveList()).catch(()=>{});
   for (const c of SAVE.chars) {
     if(c.guild&&!c.guild.auto)khAutoState(c.guild);
     talFix(c); tkFix(c); khMigrateXp(c);
@@ -141,4 +159,10 @@ function loadGame() {
 function tkFix(c) { if (c.tkFix) return; tankTaunt(c); c.tkFix = 1 }
 function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof khCollectSync==='function')khCollectSync(CH); return CH }
 function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; eachSkillBar(ch, lvLearn); if(typeof khCollectSync==='function')khCollectSync(ch,true); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
-function delChar(i) { SAVE.chars.splice(i, 1); SAVE.cur = -1; CH = null; saveGame() }
+function delChar(i){
+  if(!SAVE.chars[i])return false;
+  const before=SAVE.cur,prior=CH,[ch]=SAVE.chars.splice(i,1);
+  SAVE.cur=-1;CH=null;
+  if(saveGame())return true;
+  SAVE.chars.splice(i,0,ch);SAVE.cur=before;CH=prior;return false;
+}

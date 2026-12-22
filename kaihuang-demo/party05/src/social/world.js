@@ -316,8 +316,8 @@ function socStyle(x, p, rep) {      /* rep：接话，少加尾巴 */
 
 /* ================= 说一句：写进频道 ================= */
 /* 世界频道：f 阵营；s 说话的人（模拟玩家的序号，-1 是玩家，-2 是系统） */
-function socSay(W, f, s, x, t) { const m = socPush(W.log[f], { t: t || socNow(), s, x }); if (s >= 0) SOC.spoke[s] = m.t; SOC.recent.push(x); if (SOC.recent.length > 40) SOC.recent.shift(); return m }
-function socGSay(g, s, x, t) { if (!g.log) g.log = []; return socPush(g.log, { t: t || socNow(), s, x }) }
+function socSay(W, f, s, x, t) { if(s===-1)x=khPlain(x); const m = socPush(W.log[f], { t: t || socNow(), s, x }); if (s >= 0) SOC.spoke[s] = m.t; SOC.recent.push(x); if (SOC.recent.length > 40) SOC.recent.shift(); return m }
+function socGSay(g, s, x, t) { if(s===-1)x=khPlain(x); if (!g.log) g.log = []; return socPush(g.log, { t: t || socNow(), s, x }) }
 /* 过几秒有人接话：k 是一张说法表，n 个人，排进 SOC.q */
 function socFollow(W, f, chn, list, o, n, not, d0, pool) {
   const R = SOC.rnd, now = socNow(), got = []; let cand = pool || (chn === 'g' ? socGuildOnline(W) : socOnlineList(W, f, now)); cand = cand.filter(p => p.i !== not && (pool || SOC_PERS[p.p].k !== 'lurk'));
@@ -382,7 +382,7 @@ function socAnswer(W, f, p, on, ans, o) {
 function guildLv(g) { let l = 1; for (let i = 1; i < GUILD_LV.length; i++) if (g.pts >= GUILD_LV[i]) l = i + 1; return l }
 function guildMem(W, g) { return g.mem.map(m => W.P[m.i]).filter(Boolean) }
 function socGuildOnline(W) { const g = CH && CH.guild; if (!g) return []; const now = socNow(); return guildMem(W, g).filter(p => socOnline(W, p, now)) }
-function guildNew(ch, n, e, c) { const W = socWorld(), d = socDayN(socNow()); ch.guild = { n, e, c, d0: d, pts: 0, lvS: 1, mem: [], app: null, rej: {}, log: [], gd: d - 1, inv: d + 2, ev: [], pd: { d, n: 0 } }; khAutoState(ch.guild);socGSay(ch.guild, -2, '公会「' + n + '」建好了。每天会有人来申请'); guildDays(W, ch, d); return ch.guild }
+function guildNew(ch, n, e, c) { n=khPlain(n); const W = socWorld(), d = socDayN(socNow()); ch.guild = { n, e, c, d0: d, pts: 0, lvS: 1, mem: [], app: null, rej: {}, log: [], gd: d - 1, inv: d + 2, ev: [], pd: { d, n: 0 } }; khAutoState(ch.guild);socGSay(ch.guild, -2, '公会「' + n + '」建好了。每天会有人来申请'); guildDays(W, ch, d); return ch.guild }
 /* 能来申请、能被拉进来的人：同阵营、没在玩家的公会里、最近没被拒 */
 function guildPool(W, g, f, d) { return W.P.filter(p => p.f === f && p.j <= d && p.L >= 3 && !socInMyGuilds(p.i) && !(g.rej[p.i] > d - 7) && !(g.app && g.app.list.some(a => a.i === p.i))) }
 const GUILD_APP = ['求收留 每天晚上都在', '{lv}级{mycls} 能打本 求个家', '会断读条 {dg}熟练 求收', '新人 想找个公会学学', '之前的公会散了 求收', '看到你们的旗子了 想加', '上班族 晚上在线', '能带我打{dg}吗 嘿嘿', '老玩家了 {dg}打通过{n}次', '随便收收 我很安静的', '我{mycls} 缺人的话叫我', '求组织 一个人刷好无聊'];

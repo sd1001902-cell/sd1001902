@@ -270,7 +270,7 @@ async function main() {
   console.log('通过 · 幻化备份、旧页回存、非法外观拦截、原进度保护');
 
   const before = clone(live.save);
-  for (const k of [prior,key,guard]) {
+  for (const k of [prior,key]) {
     a.fail = k;
     assert.throws(()=>live.khInstallSave(original),/未导入/);
     assert.equal(a.getItem(prior),null);
@@ -281,13 +281,14 @@ async function main() {
   a.fail = key;
   assert.equal(live.saveGame(),false);
   assert.deepEqual(clone(live.save),before);
-  a.fail = null;
+  a.fail = guard;
   assert.ok(live.khInstallSave(original));
+  a.fail = null;
   assert.equal(a.getItem(prior),latest);
   assert.equal(openPage(now,a).hero.gold,721);
   assert.ok(live.khInstallSave(JSON.parse(a.getItem(prior))));
   assert.deepEqual(progress(openPage(now,a).save),progress(before));
   assert.equal(a.getItem(key),a.getItem(guard));
-  console.log('通过 · 保存失败还原、导入三处写入失败回滚、导入前备份及恢复');
+  console.log('通过 · 保存失败还原、导入主档写失败回滚、副本空间不足时主档仍可读、导入前备份及恢复');
 }
 main().catch(error=>{ console.error(error.stack?.slice(0,1200) || error.message); process.exitCode=1 });

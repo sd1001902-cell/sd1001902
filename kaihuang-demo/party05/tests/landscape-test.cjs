@@ -16,9 +16,20 @@ if(!district){
   console.log('两团本、五秘境共 82 张地形实绘，8 个地标交互前后与贴图缓存通过');
   process.exit(0);
 }
-const {createCanvas,Path2D,Image,GlobalFonts}=require('@napi-rs/canvas');
+const {createCanvas,Path2D,Image:NativeImage,GlobalFonts}=require('@napi-rs/canvas');
 const root=process.argv[3];
 if(root)fs.mkdirSync(root,{recursive:true});
+// 用实际发布目录的独立 WebP 模拟网页相对路径，缺图或指纹不一致立即失败。
+function Image(){
+  const img=new NativeImage(),set=Object.getOwnPropertyDescriptor(NativeImage.prototype,'src').set;
+  Object.defineProperty(img,'src',{set(url){
+    assert.match(url,/^maps\/[0-9a-f]{20}\.webp$/);
+    const data=fs.readFileSync(require('node:path').join(require('node:path').dirname(process.argv[2]||'index.html'),url));
+    assert(url.includes(require('node:crypto').createHash('sha256').update(data).digest('hex').slice(0,20)));
+    set.call(img,'data:image/webp;base64,'+data.toString('base64'));
+  }});
+  return img;
+}
 for(const file of ['NotoSansCJK-Regular','NotoSansCJK-Bold']){
   const path='/usr/share/fonts/opentype/noto/'+file+'.ttc';
   if(fs.existsSync(path))GlobalFonts.registerFromPath(path,'Noto Sans SC');

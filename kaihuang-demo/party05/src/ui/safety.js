@@ -1,0 +1,132 @@
+/* 角色操作、回到前台和危险按钮。即使界面停在旧状态，提交前也要重新确认归属。 */
+let khToastTimer=0,khPauseToken=0;
+function khPanelToast(text){
+  const node=typeof document!=='undefined'&&document.querySelector?.('#khToast');
+  if(!node||typeof node.classList?.add!=='function')return;
+  if(typeof setTimeout!=='function'||typeof clearTimeout!=='function')return;
+  clearTimeout(khToastTimer);
+  node.textContent=text;node.classList.add('visible');
+  khToastTimer=setTimeout(()=>node.classList.remove('visible'),text.length>22?4000:2400);
+  return true;
+}
+async function khCopyFaults(){
+  if(!khFaults().length)return toast('还没有错误记录');
+  const s=khFaultText();
+  try{await navigator.clipboard.writeText(s);toast('错误记录已复制')}
+  catch{window.prompt('长按复制错误记录',s)}
+}
+function khPauseCard(){
+  const g=G,key=++khPauseToken;
+  PAUSED=true;khReleaseControls();
+  const ready=()=>g===G&&key===khPauseToken&&SCREEN==='pop'&&!document.hidden&&!khSuspended;
+  const count=()=>{
+    if(!ready())return;
+    const n=$('#khCountdown'),b=$('#pbtns');
+    b.style.visibility='hidden';
+    let seconds=3;
+    const next=()=>{
+      if(!ready()){b.style.visibility='';return}
+      if(seconds>0){n.textContent=seconds--;setTimeout(next,1000);return}
+      b.style.visibility='';khReleaseControls();ACC=0;PAUSED=false;LAST=performance.now();uiShow('');
+    };
+    next();
+  };
+  popup('已暂停','<div class="note" id="khCountdown">继续后倒数 3 秒再开打。</div>',
+    [{t:'继续',big:1,fn:count},{t:'设置',fn:()=>{if(ready()){khPauseToken++;openMenu('set')}}}]);
+}
+function khAskExit(){
+  const g=G;
+  if(!g)return;
+  if(g.kind==='arena')return arenaAskQuit();
+  if(g.kind==='bg')return bgAskQuit();
+  if(g.kind==='field'){
+    if(g.calm<4&&g.player.alive){$('#sback').textContent='还在打，脱战了再回';sfx('fail');return}
+    return enterCity();
+  }
+  const tip=g.ks?(g.ks.done?'本次秘境已经结算。':'本次秘境会结束，镇石不会升层。'):
+    g.big?'已击败的首领保留本周进度。':'离开后下次要从头打。';
+  popup('离开副本？','<div class="note">'+tip+'</div>',[
+    {t:'接着打',big:1,fn:()=>{if(g===G)closeMenu()}},
+    {t:'离开',fn:()=>{if(g===G)enterCity()}}
+  ]);
+}
+function khResetPrompt(){
+  const ch=CH;
+  if(!canSetSkills()||!khPathRoleOK('reset')||!talSpent(ch))return;
+  const back=()=>{buildMenu();uiShow('menu')};
+  popup('重置天赋？','<div class="note">花费 '+respecCost(ch)+' 金返还 '+talSpent(ch)+' 点天赋，相关技能会从技能栏移除。</div>',[
+    {t:'不洗了',big:1,fn:back},{t:'洗点',fn:()=>{
+      if(ch===CH&&canSetSkills()&&khPathRoleOK('reset')&&talReset(ch)){sfx('coin');saveGame();if(G)syncHero()}
+      back();
+    }}]);
+}
+function khBackToSlots(){buildTitle();uiShow('title')}
+function khSlotInfo(c){return esc(c.name)+' · '+c.lv+' 级 · 装等 '+Number(charStats(c).il||0).toFixed(1)}
+function khAskDelete(){
+  const i=SEL,c=SAVE.chars[i];
+  if(!c||khOtherSave())return;
+  let token=0,holding=false,busy=false;
+  const stop=()=>{
+    if(!holding)return;
+    holding=false;token++;b.textContent='按住 1.5 秒删除';b.classList.remove('armed');
+  };
+  popup('删除角色？','<div class="note">'+khSlotInfo(c)+'<br>删除会同步到云端。本机保留 7 天，可在选角页找回。</div>',
+    [{t:'保留角色',big:1,fn:()=>{if(!busy){stop();khBackToSlots()}}},{t:'按住 1.5 秒删除',fn:()=>{}}]);
+  const b=$('#pbtns').lastElementChild;
+  // 离开页面中断长按，回来不能接着删。
+  b.onblur=stop;
+  document.addEventListener('visibilitychange',stop,{once:true});
+  b.style.touchAction='none';
+  b.onpointerdown=e=>{
+    if(busy||holding||e.button!==0||e.isPrimary===false)return;
+    e.preventDefault();const stamp=++token;
+    holding=true;b.classList.add('armed');b.textContent='继续按住…';
+    setTimeout(async()=>{
+      if(!holding||token!==stamp||!b.isConnected||SCREEN!=='pop'||document.hidden)return;
+      stop();busy=true;b.disabled=true;b.textContent='正在备份…';
+      const raw=khDiskRaw;
+      try{
+        if(khOtherSave()||c!==SAVE.chars[i])throw Error();
+        await khArchivePut('deleted:'+c.id,c);
+        if(khOtherSave()||khDiskRaw!==raw||SAVE.chars[i]!==c||KC.leaving||!b.isConnected||document.hidden)throw Error();
+        if(!delChar(i))throw Error();
+        khBackToSlots();toast('已删除，7 天内可以在本机找回');
+      }catch{
+        if(b.isConnected){khBackToSlots();toast('备份或保存未完成，角色已保留')}
+      }
+    },1500);
+  };
+  b.onpointerup=b.onpointercancel=b.onpointerleave=b.onlostpointercapture=stop;
+  b.onpointermove=e=>{
+    const r=b.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)stop();
+  };
+}
+let khRestoreEpoch=0;
+async function khRestoreButton(){
+  const b=$('#khRecoverChar'),epoch=++khRestoreEpoch;
+  if(!b||typeof khArchiveList!=='function')return;
+  b.hidden=true;
+  try{
+    const rows=await khArchiveList('deleted:');
+    const row=rows.find(r=>!SAVE.chars.some(c=>'deleted:'+c.id===r.k));
+    if(!row)return;
+    const ch=await khArchiveRead(row.k);
+    if(!ch||epoch!==khRestoreEpoch||'deleted:'+ch.id!==row.k)return;
+    b.textContent='找回 '+ch.name;b.hidden=false;
+    b.onclick=()=>{
+      if(SAVE.chars.length>=CHAR_MAX)return toast('角色栏已满，请先腾出一个空位');
+      const raw=khDiskRaw;
+      popup('找回角色','<div class="note">'+khSlotInfo(ch)+'<br>删除于 '+new Date(row.t).toLocaleString('zh-CN')+'</div>',
+        [{t:'取消',fn:khBackToSlots},{t:'找回',big:1,fn:async()=>{
+          try{
+            if(khOtherSave()||khDiskRaw!==raw||KC.leaving||SAVE.chars.length>=CHAR_MAX||SAVE.chars.some(c=>c.id===ch.id))throw Error();
+            const draft=JSON.parse(JSON.stringify(SAVE));draft.chars.push(ch);
+            const repaired=khRepair(draft)||draft;khCheckImport(repaired);
+            SEL=SAVE.chars.length;SAVE.chars.push(repaired.chars[SEL]);
+            if(!saveGame()){SAVE.chars.pop();throw Error()}
+            khBackToSlots();toast('角色已找回');await khArchiveRemove(row.k).catch(()=>{});
+          }catch{khBackToSlots();toast('当前存档无法合并，角色备份已保留')}
+        }}]);
+    };
+  }catch{/* 隐私模式可能无法访问本机备份。 */}
+}

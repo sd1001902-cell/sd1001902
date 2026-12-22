@@ -89,9 +89,21 @@ function exercise(){
   G.ks.pools.length=0;G.ks.fire=null;
 
   // 打一遍：首领不发普通战利品，团灭弹的是秘境的弹窗
-  let wipes=0,guard=0;
+  let wipes=0,guard=0,atKill=null,counts=0;
+  const priorCrew=crewAfterRun;
+  crewAfterRun=g=>{counts++;return priorCrew(g)};
   while(G.state!=='done'&&guard++<120000){
-    tickG(G);metaEvents();drainEvents(G);
+    tickG(G);metaEvents();
+    if(!atKill&&G.ks?.res){
+      check.equal(G.state,'ending');check.ok(G.ks.paid&&G.ks.out&&G.ks.out.item);
+      const disk=JSON.parse(localStorage.getItem(SAVE_KEY)),c=disk.chars[disk.cur];
+      check.ok(c.ksBest.ruins&&c.ksScore>0,'关页前进度已写入');
+      check.equal(c.keystone.lv,CH.keystone.lv);
+      check.ok(c.bag.includes(G.ks.out.item)||G.ks.out.got==='hold'||G.ks.out.got==='full');
+      atKill=G.ks.out;
+      const score=c.ksScore;ksPayNow(G);check.equal(CH.ksScore,score);
+    }
+    drainEvents(G);
     if(PEND){const p=PEND;PEND=null;
       if(p.fn===showWipe){p.fn();wipes++;check.equal(last.title,'团灭');check.deepEqual(last.btns,['本区重来','放弃秘境']);last.fn[0]()}
       else p.fn();
@@ -102,6 +114,7 @@ function exercise(){
   check.ok(G.ks.res,'有结算');check.ok(G.ks.go&&G.ks.res.time>60,'开怪以后才开始计时');
   const res=G.ks.res;
   ksShowResult();
+  check.ok(atKill&&G.ks.out===atKill);check.equal(counts,1,'结算页不重发队友经验');
   check.ok(last.title.includes('4 层'));check.deepEqual(last.btns,['回城']);
   check.ok(last.html.includes(res.inTime?'限时打通':'超时打通')&&last.html.includes('class="ksit"'),'结算的装备一行横排');
   check.ok(CH.ksBest.ruins&&CH.ksBest.ruins.lv===4);

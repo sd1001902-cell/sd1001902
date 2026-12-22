@@ -68,8 +68,11 @@ function khRelRemember(r,k,x,t){
   const idx=mem.findIndex(e=>e.t<t);
   mem.splice(idx<0?mem.length:idx,0,line);
   // 不用战斗流水挤掉初识、出师、赠礼和首杀。长历史只保留精选片段和累计次数。
-  const cap=Math.min(80,(r.teams>=3||r.gifts||r.close>=30?24:10)+r.first);
-  if(mem.length>cap){
+  khTrimMem(r);
+}
+function khTrimMem(r){
+  const mem=r.mem,cap=Math.min(24,(r.teams>=3||r.gifts||r.close>=30?24:10)+r.first);
+  while(mem.length>cap){
     let victim=mem.length-1,score=100;
     for(let i=mem.length-1;i>=0;i--){
       const a=mem[i],priority=({meet:10,graduate:9,mentor:7,home:6,first:9,gift:4,stage:3,wipe:2})[a.k]||1;

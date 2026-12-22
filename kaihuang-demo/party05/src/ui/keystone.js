@@ -156,9 +156,19 @@ function ksEvents(G, e) {
 }
 
 /* —— 结算：记录、镇石、一件装备 —— */
+function ksPayNow(g){
+  const k=g?.ks;
+  if(!k?.done||!k.res||k.paid||!CH)return k?.out;
+  k.out=ksApply(CH,g);
+  try{
+    if(k.out){crewAfterRun(g);k.soc=ksSocialAfter(CH,g,k.out)}
+  }finally{
+    kcUrgent();saveGame();
+  }
+  return k.out;
+}
 function ksShowResult() {
-  crewAfterRun(G);
-  const out = ksApply(CH, G), soc = out && ksSocialAfter(CH, G, out); saveGame();
+  const out=ksPayNow(G),soc=G.ks.soc;
   if (typeof SOC !== 'undefined') SOC.run = null;      // 这把的队友名单用完了（普通本由 socRunDone 收走）
   if (!out) return enterCity();
   sfx(out.inTime ? 'win' : 'lose');

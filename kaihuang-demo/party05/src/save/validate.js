@@ -1,5 +1,5 @@
 // 外部档一律先校验 JSON 数据，再交给原有读档迁移。这里不改 SAVE、角色或传入对象。
-function khCheckImport(save){
+function khCheckImport(save,repair=false){
   const need=(ok,why='存档数据损坏')=>{if(!ok)throw new Error(why)};
   const num=(v,lo=0,hi=Number.MAX_SAFE_INTEGER)=>Number.isFinite(v)&&v>=lo&&v<=hi;
   const int=(v,lo,hi)=>Number.isSafeInteger(v)&&num(v,lo,hi);
@@ -41,6 +41,7 @@ function khCheckImport(save){
   need(obj(save)&&save.v===1,'不支持这个存档版本');
   need(list(save.chars,CHAR_MAX)&&save.chars.length>0,'存档角色数量异常');
   need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
+  if(repair)khRepair(save); // 仅对通过全结构扫描的私有副本做兼容性迁移
   if(save.t!==undefined)need(time(save.t),'存档时间异常');
   if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
   if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记录异常');
@@ -62,7 +63,8 @@ function khCheckImport(save){
     }
   }
   function kitHistory(kit){
-    if(kit.lv!==undefined)need(int(kit.lv,1,LV_CAP)&&list(kit.seen),'伙伴装备等级异常');
+    if(kit.lv!==undefined)need(int(kit.lv,1,LV_CAP),'伙伴装备等级异常');
+    if(kit.past!==undefined)need(list(kit.past)&&kit.past.every(item),"伙伴历史装备异常");
     if(kit.seen!==undefined)need(list(kit.seen)&&kit.seen.every(item)&&new Set(kit.seen).size===kit.seen.length,'伙伴已获装备记录异常');
     for(const row of kit.log)need(obj(row)&&item(row.id),'伙伴换装记录异常');
   }
@@ -261,7 +263,7 @@ function khCheckImport(save){
       need(obj(ch.khCrewGear),'固定队装备记录损坏');
       for(const [key,kit] of Object.entries(ch.khCrewGear)){
         const [cls,race,...parts]=key.split('|');
-        need(own(CLS,cls)&&own(RACE,race)&&name(parts.join('|'))&&obj(kit)&&int(kit.lv,1,LV_CAP)&&list(kit.log,16)&&list(kit.seen),'固定队装备资料异常');
+        need(own(CLS,cls)&&own(RACE,race)&&name(parts.join('|'))&&obj(kit)&&int(kit.lv,1,LV_CAP)&&list(kit.log,16),'固定队装备资料异常');
         equipment(kit.eq,cls,LV_CAP);kitHistory(kit);
       }
     }
@@ -305,3 +307,128 @@ function khCheckImport(save){
   return save;
 }
 
+
+function khPlain(s){return String(s).replace(/</g,'＜').replace(/>/g,'＞')}
+// 写盘与上传用同一份精简格式。保留正在掷点的完整箱子，首获流水只存时间和来源。
+function khSerialize(save){
+  const light=kit=>{
+    if(!kit||!Array.isArray(kit.log))return kit;
+    const {seen,past,...data}=kit,log=kit.log.slice(0,6);
+    // 仅保存已让出的物品中无法从实穿和换装记录还原的那部分，避免重进后再次需求。
+    const known=new Set([...Object.values(data.eq||{}),...log.flatMap(r=>[r?.id,r?.old])]);
+    const older=(seen||past||[]).filter(id=>!known.has(id));
+    return {...data,log,...(older.length?{past:older}:{})};
+  };
+  const copy={...save,chars:save.chars.map(c=>{
+    const x={...c};
+    if(c.khFinds)x.khFinds=Object.fromEntries(Object.entries(c.khFinds).map(([id,r])=>
+      [id,r&&{at:r.at,boss:r.boss,kills:r.kills,source:r.source}]));
+    if(c.khCrewGear)x.khCrewGear=Object.fromEntries(Object.entries(c.khCrewGear).map(([k,v])=>[k,light(v)]));
+    return x;
+  })};
+  if(Array.isArray(save.soc?.P))copy.soc={...save.soc,P:save.soc.P.map(p=>p?.kit?{...p,kit:light(p.kit)}:p)};
+  return JSON.stringify(copy);
+}
+// 仅迁移已知旧字段，绝不替换角色身份、财物或猜测同名物品。丢失的内容连同原路径、数量保留。
+function khRepair(save){
+  const W=save.soc,arr=a=>Array.isArray(a)?a:[],map=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  const check=fn=>{try{return fn()}catch{return false}};
+  const missing=id=>typeof id==='string'&&!!id&&!Object.hasOwn(ITEM,id);
+  function lost(path,id,data){
+    if(save.khLost===undefined)save.khLost=[];
+    if(!Array.isArray(save.khLost))throw Error('遗失物记录异常');
+    save.khLost.push(data===undefined?{path,id}:{path,id,data});
+  }
+  function gear(eq,path){
+    if(!map(eq))return;
+    for(const [slot,id] of Object.entries(eq))if(missing(id)){
+      lost(path+'.'+slot,id);eq[slot]='';
+    }
+  }
+  function filter(x,key,path,get=a=>a,unknown=missing){
+    if(!Array.isArray(x?.[key]))return;
+    x[key]=x[key].filter(r=>{
+      const id=get(r);
+      if(!unknown(id))return true;
+      lost(path+'.'+key,id,r);return false;
+    });
+  }
+  function kit(v,path){
+    if(!map(v))return;
+    gear(v.eq,path+'.eq');filter(v,'log',path,r=>r?.id);filter(v,'seen',path);filter(v,'past',path);
+    if(Array.isArray(v.log)){
+      const prior=[...arr(v.seen),...arr(v.past),...v.log.flatMap(r=>[r?.id,r?.old])];
+      v.log=v.log.slice(0,6);
+      const ids=new Set(prior.filter(id=>id&&Object.hasOwn(ITEM,id)));
+      if(ids.size)v.seen=[...ids];
+    }
+  }
+  function plain(x,k){if(typeof x?.[k]==='string')x[k]=khPlain(x[k])}
+  function chat(log){for(const m of arr(log))plain(m,'x')}
+  if(W?.life!==undefined&&!check(()=>khSagaValid(W))){
+    delete W.life;
+    for(const c of arr(save.chars))if(c)delete c.khSagaSeen;
+  }
+  chat(W?.log?.seal);chat(W?.log?.star);
+  for(const p of arr(W?.P)){
+    kit(p?.kit,'soc.'+p?.i);filter(p?.train,'gear','train.'+p?.i,r=>r?.id);
+  }
+  for(const c of arr(save.chars)){
+    if(!map(c))continue;
+    const path=c.id;
+    plain(c,'name');plain(c.guild,'n');chat(c.guild?.log);
+    const valid=map(c.tal)&&Object.hasOwn(CLS,c.cls);
+    let adjusted=false;
+    if(valid)for(const [id,n] of Object.entries(c.tal)){
+      if(!Number.isSafeInteger(n)||n<1)continue;
+      if(!Object.hasOwn(TAL,id)){lost(path+'.tal',id,n);delete c.tal[id];adjusted=true}
+      else if(TAL[id].cls===c.cls&&n>TAL[id].max){c.tal[id]=TAL[id].max;adjusted=true}
+    }
+    if(adjusted){
+      const spent=[0,0,0];
+      for(const id of Object.keys(c.tal).sort((a,b)=>talNeed(TAL[a])-talNeed(TAL[b]))){
+        const t=TAL[id];
+        if(spent[t.tree]<talNeed(t))delete c.tal[id];
+        else spent[t.tree]+=c.tal[id];
+      }
+      if(c.khMain!==undefined&&spent[c.khMain]<5)delete c.khMain;
+      if(Array.isArray(c.bar))eachSkillBar(c,repairSkillBar);
+    }
+    gear(c.eq,path+'.eq');filter(c,'bag',path);filter(c,'khStash',path,r=>r?.id);
+    filter(c.soc,'bl',path+'.soc');
+    for(const [i,p] of arr(c.khFits).entries()){plain(p,'name');gear(p?.eq,path+'.fit.'+i)}
+    for(const [id,v] of Object.entries(c.khCrewGear||{}))kit(v,path+'.crew.'+id);
+    for(const [slot,r] of Object.entries(c.vanity||{}))if(missing(r?.id)){
+      lost(path+'.vanity.'+slot,r.id,r);delete c.vanity[slot];
+    }
+    filter(c,'khWish',path,id=>typeof id==='string'&&!khCatalogItem(id));
+    for(const [id,r] of Object.entries(c.khFinds||{}))if(!khCatalogItem(id)){
+      lost(path+'.khFinds',id,r);delete c.khFinds[id];
+    }
+    for(const q of arr(c.khLoot)){
+      if(!Array.isArray(q?.rolls))continue;
+      let before=0;
+      q.rolls=q.rolls.filter((r,i)=>{
+        if(!missing(r?.id))return true;
+        lost(path+'.khLoot.'+q.boss,r.id,r);
+        if(i<q.index)before++;
+        return false;
+      });
+      q.index-=before;
+    }
+    if(Array.isArray(c.khLoot))c.khLoot=c.khLoot.filter(q=>q?.rolls?.length!==0);
+    const a=c.guild?.auto;
+    if(Array.isArray(a?.reports)){
+      filter(a,'pending',path+'.guild',r=>r?.id);
+      a.reports=a.reports.slice(0,7);
+      for(const r of a.reports)for(const f of arr(r?.fights))filter(f,'loot',path+'.report',r=>r?.id);
+    }
+    if(c.guild?.aff!==undefined&&!check(()=>khAffValid(c.guild,W?.P)))delete c.guild.aff;
+    if(c.ksSoc!==undefined&&!check(()=>ksSocValid(c.ksSoc,W)))delete c.ksSoc;
+    if(c.khRel!==undefined){
+      if(!check(()=>khRelValid(c,W)))delete c.khRel;
+      else for(const r of Object.values(c.khRel.people))if(r.mem.length>24)khTrimMem(r);
+    }
+  }
+  return save;
+}

@@ -200,6 +200,8 @@ function resetPlay() {
   HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
 function enterCity() {
+  if(G)kcUrgent();
+  if(G?.ks?.done&&G.ks.res)ksPayNow(G);
   if (G && G.ks) ksAbandon(CH, G);      // 山海秘境没打完就回城：这把结束，镇石不升
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
@@ -296,6 +298,7 @@ function metaEvents() {
       PEND = { t: 1.6, fn: showWipe }; break;
   }
   if (P.pot !== CH.pot) CH.pot = P.pot;
+  if(G.ks?.done&&G.ks.res&&!G.ks.paid)ksPayNow(G);
   if (dirty) { hudMeta(); SAVET = Math.min(SAVET, 1) }
 }
 /* 每隔一小会儿看一眼：旁边有没有能对话的人、遗迹的门、地上的遗物；副本里这一关清完了没有 */
@@ -340,18 +343,59 @@ function slowTick() {
 }
 // 遮罩后的场景降低刷新率。菜单、装备预览、音乐和实际战斗仍用各自的时钟。
 let khPaintAt=-100,khPaintMode='',khPaintNext=0;
-let khSuspended=false;
-function frame(now) {
+let khSuspended=false,khSuspendedAt=0,khWaitResume=false;
+/* —— 出错兜底：坏掉的那一拍跳过去，事件不重复结算；连着出错就停下来，先存档，再让玩家选怎么走。错误记在本机，设置页可以一键复制 —— */
+const KH_FAULT={key:'kh_party05_faults',rows:null,n:0,t0:0,open:false};
+function khFaults(){
+  if(!KH_FAULT.rows){try{KH_FAULT.rows=JSON.parse(localStorage.getItem(KH_FAULT.key)||'[]')}catch(e){}if(!Array.isArray(KH_FAULT.rows))KH_FAULT.rows=[]}
+  return KH_FAULT.rows
+}
+function khFault(where,e,soft){      // soft：声音这类不影响打的，只记不停
+  const text=String(e&&e.stack||e&&e.message||e).replace(/https?:\/\/[^\s)]+/g,'[网页]').slice(0,900),v=khVer(),L=khFaults();
+  let r=L.find(x=>x.text===text&&x.where===where&&x.v===v);
+  if(r){r.n++;r.t=Date.now()}
+  else{
+    r={t:Date.now(),n:1,v,where,scr:SCREEN,at:G?(G.dgId||G.zone&&G.zone.id||G.kind):'',boss:G&&G.boss&&G.boss.mob||'',hero:!!(G&&G.heroic),sec:G?Math.round(G.t):0,who:CH?CH.cls+' '+CH.lv+' 级':'',text};
+    L.unshift(r);if(L.length>20)L.length=20;
+  }
+  if(r.n===1||r.n%100===0)try{localStorage.setItem(KH_FAULT.key,JSON.stringify(L))}catch(err){}
+  if(soft)return;
+  if(NOW-KH_FAULT.t0>6||NOW<KH_FAULT.t0){KH_FAULT.n=0;KH_FAULT.t0=NOW}
+  if(++KH_FAULT.n>=12)khFaultStop();
+}
+function khFaultText(){
+  return '开荒05 错误记录 '+new Date().toLocaleString('zh-CN')+' '+navigator.userAgent+'\n'+khFaults().map(r=>[new Date(r.t).toLocaleString('zh-CN'),'版本'+r.v,'×'+r.n,r.where,r.scr,r.at,r.boss,r.hero?'英雄':'',r.sec+'秒',r.who].filter(Boolean).join(' | ')+'\n'+r.text).join('\n\n')
+}
+function khFaultStop(){
+  if(KH_FAULT.open||!G)return;
+  KH_FAULT.open=true;PAUSED=true;khReleaseControls();
+  const saved=CH?saveGame():true,done=fn=>()=>{KH_FAULT.open=false;KH_FAULT.n=0;fn()};
+  const b=[{t:'回主城',big:1,fn:done(()=>{try{enterCity()}catch(e){khFault('回城',e,1);G=null;resetPlay();buildCity();uiShow('city')}})},{t:'复制错误信息',fn:khCopyFaults}];
+  if(G.kind==='dungeon'&&!G.ks?.done&&G.state!=='done')b.unshift({t:'重整再打',fn:done(khRegroup)});
+  popup('这一场出了点问题','<div class="note">'+(saved?'进度已经保存。':'进度没存上，请先去「存档与换机」导出备份。')+'可以重整再打，或者回主城。把错误信息发给开发者能更快修好。</div>',b,'lose');
+}
+function frame(now){
   requestAnimationFrame(frame);
+  try{khFrame(now)}catch(e){khFault('frame',e)}
+}
+function khFrame(now) {
   if(khSuspended||document.hidden){LAST=now;khPaintMode='';return}
-  const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)khSoundTick(dt);
+  const dt = Math.min(.1, (now - LAST) / 1000 || 0); LAST = now; FDT = dt; NOW += dt; if(AC)try{khSoundTick(dt)}catch(e){khFault('声音',e,1)}
   if(SCREEN==='home'||SCREEN==='transfer')return;
   // 暂停时保留遮罩下的最后一帧。切页、旋转和回到前台会让底图失效。
   if(G&&PAUSED&&SCREEN!=='play'&&khPaintMode===SCREEN)return;
+  if(KH_FAULT.open)return;
   const on = live();
   if (on) {
     ACC += dt; let n = 0;
-    while (ACC >= TICK && n++ < 6) { keyInput(); tickG(G); metaEvents(); drainEvents(G); ACC -= TICK; if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
+    while (ACC >= TICK && n++ < 6) { ACC -= TICK;      // 先扣时间：抛错以后不会原地重来
+      keyInput();
+      try{tickG(G)}catch(e){khFault('tick',e)}
+      try{metaEvents()}catch(e){khFault('meta',e)}
+      try{if(G)drainEvents(G)}catch(e){khFault('fx',e)}finally{if(G)G.ev.length=0}      // 不管成不成，这一拍的事只结算一次
+      if(!G||KH_FAULT.open)break;
+      if (G.state === 'done' && !PEND) { PEND = { t: 0, fn: G.ks ? ksShowResult : () => { const b = G.stage.boss; showRoll(b, showResult) } }; break } if (!live()) break }
+    if(KH_FAULT.open)return;
     if (n >= 6) ACC = 0;
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
     SAVET -= dt; if (SAVET <= 0) { SAVET = 20; saveGame() }
@@ -372,7 +416,8 @@ function frame(now) {
   }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
   khPaintAt=now;khPaintMode=SCREEN;
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
-  render(G, on ? ACC / TICK : 1); drawHud(CX, G);
+  try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
+  drawHud(CX, G);
   if(!(khHasAtlas(G)&&HUD.mapBig)){
     if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
     drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
@@ -383,19 +428,31 @@ function khSuspendGame(){
   khReleaseControls();
   khPaintMode='';
   if(khSuspended)return;
-  khSuspended=true;
+  khSuspended=true;khSuspendedAt=Date.now();
   if(khOtherSave())return;
   if(KH_AUTO_BUSY){khWriteDisk();return}
+  if(G?.ks?.done&&G.ks.res&&!G.ks.paid)ksPayNow(G);
   if(CH)saveGame();
-  if(live())openMenu('set')
+  if(live()){khWaitResume=true;PAUSED=true}
+  else if($('#khCountdown')?.isConnected&&SCREEN==='pop'){khWaitResume=true;khPauseToken++}
 }
 function khResumeGame(){
   if(document.hidden||!khSuspended)return;
   khSuspended=false;khPaintMode='';LAST=performance.now();ACC=0;
   if(khOtherSave()||KH_AUTO_BUSY||!CH)return;
   if(!G){
-    if(SCREEN==='city')enterCity();
+    if(SCREEN==='city'){
+      const back=()=>{if(!document.hidden&&!khSuspended&&!G&&CH&&SCREEN==='city')enterCity()};
+      if(Date.now()-khSuspendedAt>=30000)kcBeforeResume(back);else back();
+    }
     return
+  }
+  if(khWaitResume){
+    khWaitResume=false;
+    const r=idleCalc(CH,Date.now());
+    const show=()=>{const btns=$('#pbtns');if(btns?.style)btns.style.visibility='';khPauseCard()};
+    if(r)showIdle(r,()=>{saveGame();syncHero();show()});else show();
+    return;
   }
   if(SCREEN!=='menu'&&!live())return;
   const r=idleCalc(CH,Date.now());
@@ -407,6 +464,8 @@ function khResumeGame(){
     else{PAUSED=false;ACC=0;uiShow('')}
   })
 }
+window.addEventListener('error',e=>{if(e.error)khFault('页面',e.error,1)});
+window.addEventListener('unhandledrejection',e=>khFault('异步',e.reason,1));
 function boot() {
   CV = $('#cv'); CX = CV.getContext('2d'); loadGame();khAudioBoot(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = !!SAVE.set.low; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
@@ -423,9 +482,9 @@ function boot() {
   if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
-  $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };
+  $('#tdel').onclick = khAskDelete;
   $('#cback').onclick = () => { sfx('click'); buildTitle(); uiShow('title') }; $('#crand').onclick = () => { sfx('click'); $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)] };
-  $('#cok').onclick = () => { sndInit(); const nm = ($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, NEW.race, NEW.cls, nm); if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
+  $('#cok').onclick = () => { sndInit(); const nm = khPlain($('#cname').value || '').trim().slice(0, 6) || NAMES[0], ch = newChar(NEW.fac, NEW.race, NEW.cls, nm); if (!addChar(ch)) return; sfx('quest'); SEL = SAVE.cur; enterCity() };
   $('#sp-gate').onclick = () => { sfx('click'); leaveCity() };      // 能去的图不止一张就先选（75_zone2.js）
   $('#sp-dg').onclick = () => { if (dgOpen()) { sfx('open'); openDgPick() } else { sfx('fail'); $('#sp-dg').querySelector('small').textContent = CH.qd.q11 ? '8 级以后能进，建议 10 级' : '做任务做到「遗迹的门」就能进' } };
   $('#sp-shop').onclick = () => { NPC_ON = { id: 'vendor', n: CH.fac === 'seal' ? '城里的商人' : '营里的货郎' }; buildNpc(''); uiShow('npc'); sfx('open') };

@@ -74,7 +74,7 @@ function khAutoReport(g,r){
   const geared=entries.filter(v=>v.gear?.some(x=>x.t>=v.t&&x.t<=r.t)).length;
   const notices=(g.chronicle||[]).filter(x=>x.t<=r.t&&socDayN(x.t)===d&&/固定组队|成了好友|想离会|升到 40 级|有点失落/.test(x.x));
   r.highlights=['集合前有 '+entries.length+' 位会员完成训练，'+geared+' 人在训练中换装。',...notices.slice(0,3).map(x=>x.x)];
-  a.reports=[r,...a.reports.filter(x=>socDayN(x.t)!==d)].slice(0,14);
+  a.reports=[r,...a.reports.filter(x=>socDayN(x.t)!==d)].slice(0,7);
   const ids=r.team.map(u=>u.i),prefix=r.fights.length?DUNGEON[r.dg].n+' · ':'未成团 · ';
   khLifeLog(g,prefix+r.why,ids,r.t);
   khSagaExpedition(SAVE.soc,r);

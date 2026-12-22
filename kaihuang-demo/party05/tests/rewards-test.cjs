@@ -138,7 +138,9 @@ function wingRoll(script){
   assert.equal(won.wing.rolls[1].dice.join(','),'73,30');
   assert.equal(won.ch.mounts.emberwing.partySize,10);
   assert.equal(won.ch.mounts.emberwing.contestants,1);
-  assert.equal(won.ch.khFinds.emberwing.roll,100);
+  assert.equal(won.ch.khFinds.emberwing.roll,undefined);
+  assert.equal(won.ch.khFinds.emberwing.boss,"nt_dragon");
+  assert.equal(won.ch.mounts.emberwing.roll,100);
   assert.equal(won.ch.bag.length,0);
   assert.ok(!won.replay());assert.equal(won.tosses,0);
   disk.fail=true;won.click('继续');blocked(won);

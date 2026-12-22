@@ -36,8 +36,11 @@ async function khCompressed(bytes,unzip){
   return out;
 }
 async function khPackSave(save){
-  const json=JSON.stringify(save);
-  khCheckImport(JSON.parse(json));
+  // 只检查导出副本。版本迁移期间即使有个别历史字段过期，也能先把原始数据救出来。
+  const copy=JSON.parse(khSerialize(save));
+  try{khRepair(copy);khCheckImport(copy)}
+  catch(e){if(typeof console!=='undefined')console.warn('存档兼容性提示',e.message)}
+  const json=khSerialize(copy);
   const raw=khBytes(json);
   if(raw.length>KH_RAW_MAX)throw Error('存档过大，无法打包');
   const zip=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
@@ -56,39 +59,176 @@ async function khUnpackSave(str){
     if(raw.length>KH_RAW_MAX||kh64(await khDigest(raw))!==parts[3])throw Error();
     data=JSON.parse(khText(raw));
   }catch(e){throw Error('备份不完整或已损坏，请重新导出')}
-  return khCheckImport(data);
+  return khCheckImport(data,true);
 }
-// 先备份当前有效存档，再写入主档和防覆盖副本。任一步失败都逆序恢复。
+// 备份与主档分开存放。只有不提供 IndexedDB 的旧浏览器才沿用本机键。
+const KH_ARCHIVE_TTL=7*86400000,KH_ARCHIVE_PREFIX=SAVE_KEY+'_archive:';
+const khArchiveKeys=()=>[KH_PRIOR,KC_MANUAL,KC_ORIG,SAVE_KEY+'_before14'];
+const khArchiveExpired=r=>/^(deleted|cloud):/.test(r.k)&&Date.now()-r.t>=KH_ARCHIVE_TTL;
+let khArchiveDb=null,khMigrating=null;
+function khUseArchive(){return typeof indexedDB!=='undefined'&&!!indexedDB}
+function khArchiveOpen(){
+  if(!khArchiveDb)khArchiveDb=new Promise((resolve,reject)=>{
+    const request=indexedDB.open('kh05-backup',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('copies',{keyPath:'k'});
+    request.onerror=request.onblocked=()=>reject(Error('备份库暂不可用，请关闭其他游戏页面后重试'));
+    request.onsuccess=()=>{
+      const db=request.result;
+      db.onversionchange=()=>{db.close();khArchiveDb=null};
+      resolve(db);
+    };
+  }).catch(e=>{khArchiveDb=null;throw e});
+  return khArchiveDb;
+}
+async function khArchiveTx(action,write=false){
+  const db=await khArchiveOpen();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('copies',write?'readwrite':'readonly');
+    // oncomplete 才表示提交成功，request.onsuccess 之后仍可能因配额不足回滚。
+    const request=action(tx.objectStore('copies'));
+    tx.oncomplete=()=>resolve(request?.result);
+    tx.onabort=()=>reject(Error('本机备份未写入，请腾出空间后重试'));
+  });
+}
+async function khArchiveText(r){
+  if(!r||khArchiveExpired(r))throw Error('没有找到这份备份或已过期');
+  if(typeof r.gz==='string')return r.gz;
+  return khText(r.gz[0]===31&&r.gz[1]===139?await khCompressed(r.gz,true):r.gz);
+}
+async function khArchivePut(k,value,original=false){
+  const raw=original?value:JSON.stringify(value),t=Date.now();
+  if(!khUseArchive()){
+    const name=KH_ARCHIVE_PREFIX+k,entry=JSON.stringify({k,t,gz:raw});
+    localStorage.setItem(name,entry);
+    if(localStorage.getItem(name)!==entry)throw Error('无法确认备份，请重试');
+  }else{
+    const data=khBytes(raw);
+    if(data.length>KH_RAW_MAX)throw Error('文件过大，未改动原档');
+    const gz=typeof CompressionStream==='function'&&typeof DecompressionStream==='function'?await khCompressed(data,false):data;
+    await khArchiveTx(s=>s.put({k,t,gz}),true);
+    const read=await khArchiveTx(s=>s.get(k));
+    if(await khArchiveText(read)!==raw)throw Error('备份校验失败，未改动原档');
+  }
+  return {k,t};
+}
+async function khArchiveRemove(k){
+  if(khUseArchive())return khArchiveTx(s=>s.delete(k),true);
+  localStorage.removeItem(KH_ARCHIVE_PREFIX+k);
+}
+async function khArchiveRead(k){
+  if(khArchiveKeys().includes(k)){
+    const old=localStorage.getItem(k);
+    if(old)return JSON.parse(old);
+  }
+  const r=khUseArchive()?await khArchiveTx(s=>s.get(k)):JSON.parse(localStorage.getItem(KH_ARCHIVE_PREFIX+k)||'null');
+  return JSON.parse(await khArchiveText(r));
+}
+async function khArchiveList(prefix=''){
+  const rows=[];
+  if(khUseArchive()){
+    // 游标只把小结留在内存中；同一事务按时间删除已过期备份，避免误删刚更新的角色。
+    await khArchiveTx(s=>{
+      const q=s.openCursor();
+      q.onsuccess=()=>{
+        const c=q.result;if(!c)return;
+        const r=c.value;
+        if(khArchiveExpired(r))c.delete();
+        else if(r.k.startsWith(prefix))rows.push({k:r.k,t:r.t});
+        c.continue();
+      };
+    },true);
+  }else{
+    for(let i=localStorage.length-1;i>=0;i--){
+      const name=localStorage.key(i);
+      if(!name?.startsWith(KH_ARCHIVE_PREFIX))continue;
+      try{
+        const r=JSON.parse(localStorage.getItem(name));
+        if(khArchiveExpired(r))localStorage.removeItem(name);
+        else if(r.k.startsWith(prefix))rows.push({k:r.k,t:r.t});
+      }catch{}
+    }
+  }
+  return rows.sort((a,b)=>b.t-a.t);
+}
+function khMigrateArchives(){
+  if(!khUseArchive())return Promise.resolve();
+  if(!khMigrating)khMigrating=(async()=>{
+    for(const k of khArchiveKeys())try{
+      const raw=localStorage.getItem(k);
+      if(!raw)continue;
+      const saved=await khArchiveTx(s=>s.get(k));
+      if(!saved)await khArchivePut(k,raw,true);
+      else if(await khArchiveText(saved)!==raw)await khArchivePut('legacy:'+Date.now()+':'+k,raw,true);
+      if(localStorage.getItem(k)===raw)localStorage.removeItem(k);
+    }catch{} // 保留未能迁移的原件，下一次启动或配额告急时再试。
+  })().finally(()=>{khMigrating=null});
+  return khMigrating;
+}
+async function khOriginal(k,raw){
+  if(!raw||localStorage.getItem(k))return;
+  if(!khUseArchive()){localStorage.setItem(k,raw);return}
+  if(!await khArchiveTx(s=>s.get(k)))await khArchivePut(k,raw,true);
+}
+// 保护副本最后才腾位置。只允许删除已确认与主档相同的一份。
+function khGuardSpace(){
+  if(khDiskRaw&&localStorage.getItem(SAVE_KEY)===khDiskRaw&&localStorage.getItem(KH_GUARD_KEY)===khDiskRaw){
+    localStorage.removeItem(KH_GUARD_KEY);return true;
+  }
+  return false;
+}
+function khStoreMain(raw,allowGuard){
+  try{localStorage.setItem(SAVE_KEY,raw)}
+  catch(e){
+    if(!allowGuard||!khGuardSpace())throw e;
+    try{localStorage.setItem(SAVE_KEY,raw)}
+    catch(err){try{localStorage.setItem(KH_GUARD_KEY,khDiskRaw)}catch{}throw err}
+  }
+  try{localStorage.setItem(KH_GUARD_KEY,raw)}catch{} // 主档已落盘，副本不足不撤销进度。
+}
+// 同步校验原始结构，异步写备份后再校对本机主档、云绑定和内存快照。
 function khInstallSave(save,cloudMeta=null,automatic=false){
-  const next=khCheckImport(JSON.parse(JSON.stringify(save)));
+  const next=khCheckImport(JSON.parse(JSON.stringify(save)),true);
   if(khOtherSave())throw Error('另一页有新进度，请刷新后再导入');
-  const old=khReadDisk();
-  if(old!==khDiskRaw)throw Error('本机进度有变动，请刷新后再导入');
+  const old=khReadDisk(),bound=localStorage.getItem(KC_META),start=khSerialize(SAVE);
   const prior=old?JSON.parse(old):null;
   const rev=Math.max(next.khRev||0,prior?.khRev||0);
   if(!Number.isSafeInteger(rev+1))throw Error('版本号异常，未导入');
   next.khRev=rev+1;
-  const raw=JSON.stringify(next),undo=[];
+  const raw=khSerialize(next),undo=[];
   function write(k,v){
     const previous=localStorage.getItem(k);
     localStorage.setItem(k,v);undo.push([k,previous]);
   }
-  try{
-    if(old&&prior?.chars?.length)write(KH_PRIOR,old);
-    // 切换绑定与角色替换使用同一回滚记录。临时码和文件导入不得覆盖原云档。
-    const bound=localStorage.getItem(KC_META);
-    if(bound&&old&&prior?.chars?.length)write(KC_META+'_previous',bound);
-    // 滚动备份之外，保留最近一次手动替换前的角色。自动拉取不能挤掉这个恢复点。
-    if(!automatic&&old&&prior?.chars?.length)write(KC_MANUAL,old);
-    if(cloudMeta)write(KC_META,JSON.stringify(cloudMeta));
-    else if(bound){localStorage.removeItem(KC_META);undo.push([KC_META,bound])}
-    write(SAVE_KEY,raw);write(KH_GUARD_KEY,raw);
-  }catch(e){
-    for(const [k,v] of undo.reverse()){
-      if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+  const backup=khDiskFailed&&SAVE.chars.length?start:prior?.chars?.length?old:null;
+  function commit(){
+    if(khOtherSave()||old!==khDiskRaw||start!==khSerialize(SAVE)||localStorage.getItem(KC_META)!==bound||
+      automatic&&(G||document.hidden||khWorking||KC.review||KH_AUTO_BUSY))throw Error('进度刚刚有变化，请重新核对');
+    try{
+      if(backup&&!khUseArchive()){
+        write(KH_PRIOR,backup);
+        if(!automatic)write(KC_MANUAL,backup);
+      }
+      if(bound&&backup)write(KC_META+'_previous',bound);
+      if(cloudMeta)write(KC_META,JSON.stringify(cloudMeta));
+      else if(bound){localStorage.removeItem(KC_META);undo.push([KC_META,bound])}
+      khStoreMain(raw,true);
+    }catch(e){
+      for(const [k,v] of undo.reverse()){
+        if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+      }
+      throw Error('本机存储不可用或空间不足，未导入。请腾出空间后重试');
     }
-    throw Error('本机存储不可用或空间不足，未导入。请腾出空间后重试');
+    CH=null;G=null;SAVE=next;khDiskRaw=raw;khLostFocus=false;khDiskStatus(false);
+    return true;
   }
-  CH=null;G=null;SAVE=next;khDiskRaw=raw;khLostFocus=false;khDiskStatus(false);
-  return true;
+  if(!khUseArchive()||!backup)return commit();
+  return (async()=>{
+    await khMigrateArchives();
+    // 先追加，避免在导入失败时挤掉上一个恢复点。手动替换和自动接档分别保留。
+    const prefix=automatic?'auto:':'manual:',k=prefix+Date.now()+':'+Math.random().toString(36).slice(2);
+    await khArchivePut(k,backup,true);
+    const result=commit();
+    khArchiveList(prefix).then(rows=>Promise.all(rows.slice(2).map(r=>khArchiveRemove(r.k)))).catch(()=>{});
+    return result;
+  })();
 }

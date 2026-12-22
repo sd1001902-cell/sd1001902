@@ -25,9 +25,11 @@
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="ui">
+    <div id="khToast" role="status" aria-live="polite"></div>
     <aside id="khDiskIssue" hidden aria-label="本机存档异常">
       <div role="status"><strong>本机保存失败，请勿关闭</strong><span id="khDiskTip">请腾出空间后重试</span></div>
       <button id="khSaveAgain" class="btn">重新保存</button>
+      <button id="khCleanOld" class="btn">清掉旧备份</button>
       <button id="khRescueFile" class="btn">导出备份</button>
     </aside>
         <section class="scr" id="s-home" aria-label="开荒 · 山海行">
@@ -74,7 +76,7 @@
               </div>
             </div>
             <div id="kcReview" hidden>
-              <div class="kh-ledger"><div><b>本机进度</b><p id="kcHere"></p></div><div><b id="kcWhich">云端进度</b><p id="kcThere"></p></div></div>
+              <div class="kh-ledger"><div><b id="kcHereTitle">本机进度</b><p id="kcHere"></p></div><div><b id="kcWhich">云端进度</b><p id="kcThere"></p></div></div>
               <p id="kcWarning"></p>
               <div class="kh-controls"><button id="kcCancel">取消</button><button id="kcNext" hidden>另一份云档</button><button id="kcLocal" hidden>保留本机并上传</button><button id="kcUse" class="kh-relic">确认绑定</button></div>
             </div>
@@ -91,7 +93,8 @@
               <p>换机码只传递生成时的进度。换回去玩时请重新生成。</p>
             </div>
           </div>
-          <div class="kh-local"><b>本地备份</b><button id="khExport">导出文件</button><button id="khImport">导入文件</button><button id="khUndo" hidden>上次存档</button><button id="kcReturn" hidden>替换前</button><button id="kcOrigin" hidden>升级前</button></div>
+          <div class="kh-local"><b>本地备份</b><button id="khExport">导出文件</button><button id="khImport">导入文件</button><button id="khUndo" hidden>上次存档</button><button id="kcReturn" hidden>替换前</button><button id="kcOrigin" hidden>升级前</button><button id="khArchives" hidden>找回备份</button></div>
+          <div id="khArchivesList" hidden></div>
           <div class="kh-local kh-offline"><b>离线</b><span id="khOffline">正在准备离线缓存…</span></div>
           <input type="file" id="khFile" hidden>
         </div>
@@ -116,7 +119,7 @@
       <div class="tt"><b>开荒</b><span>山海行　·　骑乘出征，寻访传说</span></div>
       <div class="kh-nav"><button id="khVaultTab">存档与换机</button><button id="khMain">返回首页</button></div>
       <div id="slots"></div>
-      <div id="tbot"><div id="tnote"></div><button class="btn" id="tdel">删掉这个角色</button><button class="big" id="tgo">进入游戏</button></div>
+      <div id="tbot"><button class="btn" id="tdel">删除角色</button><button class="btn" id="khRecoverChar" hidden></button><div id="tnote"></div><button class="big" id="tgo">进入游戏</button></div>
     </div>
     <div class="scr" id="s-create">
       <div class="crL">

@@ -39,6 +39,7 @@ function khQueueLoot(boss,last) {
     // 会话内只认本次击杀生成的对象，重进后继续手动处理未分完的旧奖励。
     if(G.five)G.five.loot=q;
   }
+  if(G.big)kcUrgent();
   if(!saveGame()&&CH.khLoot?.length)khLootUnsaved.add(CH.khLoot[0]);
 }
 function khClaimRoll(ch,r,how,confirmed=false) {
