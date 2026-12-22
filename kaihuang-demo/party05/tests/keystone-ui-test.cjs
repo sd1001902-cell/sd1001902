@@ -57,10 +57,10 @@ function exercise(){
   CH.keystone={dg:'ruins',lv:4,wk};CH.ksChest={lv:6,wk:wk-7};
   ksPanel();check.ok(meetEl.innerHTML.includes('开始 · 4 层')&&meetEl.innerHTML.includes(ksDgN('ruins'))&&meetEl.innerHTML.includes('周宝箱'));
   press('kstab','apps');const apps=ksApplicants();check.ok(apps.length>0,'有人来申请');
-  press('kssel','a'+apps[0].i);press('kspick',String(apps[0].i));check.ok(KS_SOC.pick.includes(apps[0].i),'收进队伍');
+  press('kssel','a'+apps[0].i);press('kspick',String(apps[0].i));check.ok(CH.meetStone.ks_0.some(m=>m?.id===apps[0].i),'收进当前角色的秘境甲队');
   check.ok(meetEl.innerHTML.includes('已集结 2/5'),'左边队伍多了一个人');
-  press('kspick',String(apps[0].i));check.ok(!KS_SOC.pick.includes(apps[0].i),'再点移出');
-  press('ksslot','tank');check.ok(meetEl.innerHTML.includes('只看坦克'),'点空位只看这个职责的申请');press('ksslot','tank');
+  press('kspick',String(apps[0].i));check.ok(!CH.meetStone.ks_0.some(m=>m?.id===apps[0].i),'再点移出');
+  press('ksseat','0');check.ok(meetEl.innerHTML.includes('只看坦克'),'点空位只看这个职责的申请');press('ksslot','');
   press('kschest');check.equal(last.title,'周宝箱 · 挑一个部位');last.fn[0]();check.ok(on('ks'),'周宝箱返回回到集合石的秘境');
   // 换类别：团本、五人本各列各的副本，选单里不再混着秘境
   press('kind','raid');check.ok(on('raid')&&meetEl.innerHTML.includes('data-ms-act="modal" data-v="dg"'));

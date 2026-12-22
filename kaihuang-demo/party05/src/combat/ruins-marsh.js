@@ -282,6 +282,7 @@ function mobAI(G, e, dt) {
     if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
   }
   if (!e.combat) {
+    if(G.stage?.fork){ksStarIdle(G,e);return}
     if (G.five && (!G.auto || G.manual)) {
       const p = G.player;
       if (G.five.order && G.tank.alive && dist(G.tank, e) < 235) engage(G, e, G.tank);

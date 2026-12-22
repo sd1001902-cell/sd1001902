@@ -37,6 +37,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include raid/youdu.js */
 /* @include raid/duties.js */
 /* @include combat/tuning.js */
+/* @include raid/night-court.js */
 /* @include raid/night.js */
 /* @include raid/night-bridge.js */
 /* @include raid/night-manor.js */

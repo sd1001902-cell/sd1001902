@@ -139,7 +139,10 @@ function tickG(G) {
     const u = G.units[i]; if (!u.alive) { u.actT += dt; u.deadT += dt; continue }
     if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (!manual) { if (G.kind === 'field') soloAI(G, u, dt); else botAI(G, u, dt) }
   }
-  for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') unitUpdate(G, u, dt) }
+  for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') {
+    if(G.stage?.fork)ksStarWaypoint(G,u);
+    unitUpdate(G, u, dt)
+  } }
   // 飞行物
   for (let i = G.proj.length - 1; i >= 0; i--) {
     const p = G.proj[i]; if (G.state !== 'play') break; const src = G.byId[p.s];
@@ -258,6 +261,11 @@ function setupStage(G, index, travel) {
   for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
   if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
+  if(G.ks?.star){
+    const s=G.ks.star;
+    s.order=null;s.pull=0;s.room=s.watch=null;
+    G.ks.pools.length=0;G.ks.fire=null;
+  }
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
   for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
   G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.pull = false; G.cleared = false; G.boss = null; G.intr = null; G.state = 'play'; G.stageT = G.t; if (!travel) G.calm = 9;
@@ -266,7 +274,7 @@ function setupStage(G, index, travel) {
     if (!travel) { G.five.walk = false; G.five.idle = null }
   }
   if (!travel) {
-    const sy = S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
+    const sy = S.fork ? 480 : S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
     G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   }
   if (!G.cleared && G.five?.idle) {

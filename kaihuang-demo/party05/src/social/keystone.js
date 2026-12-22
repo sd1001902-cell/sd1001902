@@ -7,7 +7,14 @@
 const KS_SLOT_MS = 600e3, KS_GUIDE_N = 50, KS_GUIDE = '镇石领路人';
 const KS_ROLES5 = ['tank', 'heal', 'dps', 'dps', 'dps'];
 const KS_HARDK = { taotie: 1, xingtian: 1.1, xiangliu: 1.25, bifang: 1.35, kunhua: 1.15, jiuying: 1.25 };
-const KS_SOC = { gk: '', groups: [], ak: '', apps: [], apl: {}, pick: [], peepK: '', peep: new Map() };
+const KS_SOC = { owner: null, world: null, key: '', gk: '', groups: [], ak: '', apps: [], apl: {}, pick: [], peepK: '', peep: new Map() };
+// 同世界同阵营也可能有多个角色。读档、切人、改职责和换周都必须先作废上一批申请。
+// pick 只为旧的 ID 数组入口保留，新集合石在角色自己的固定队里保存正式成员。
+function ksSession(W, t) {
+  const key = [CH.id, CH.fac, CH.cls, roleOfChar(CH), ksWeekN(t)].join(':');
+  if (KS_SOC.owner === CH && KS_SOC.world === W && KS_SOC.key === key) return;
+  Object.assign(KS_SOC, { owner: CH, world: W, key, gk: '', groups: [], ak: '', apps: [], apl: {}, pick: [] });
+}
 const ksRoleP = p => CREW_ROLE[p.c] || 'dps';
 const ksReq = lv => lv <= 3 ? 0 : 100 * lv;                 // 找队伍的分数门槛：大约是五个本都限时打过低两层
 const ksCanKick = c => c !== 'priest';                      // 牧师没有打断技能
@@ -22,29 +29,32 @@ function ksWorstAff(lv, t) { const a = ksAffixes(lv, t); return a.slice().sort((
 function ksPeep(W, p, t = socNow()) {
   if (!W || !p) return null;
   const wk = ksWeekN(t), key = W.seed + ':' + wk + ':' + socDayN(t);
-  if (KS_SOC.peepK !== key) { KS_SOC.peep.clear(); KS_SOC.peepK = key }
+  if (KS_SOC.peepWorld !== W || KS_SOC.peepK !== key) { KS_SOC.peep.clear(); KS_SOC.peepK = key; KS_SOC.peepWorld = W }
   if (KS_SOC.peep.has(p.i)) return KS_SOC.peep.get(p.i);
   let o = null;
   if (socLv(W, p, t) >= LV_CAP) {
     const R = socR(W.seed, p.i, 4711), grind = R(), trend = R() * 1.6 - .5, k = SOC_PERS[p.p].k, sk = socSkill(p);
     const age = clamp(wk - ksEpoch(), 0, 12), Rw = socR(W.seed, p.i, wk, 4712);
-    const il = clamp(Math.round(46 + grind * 9 + sk * 4 + Math.max(0, trend) * Math.min(age, 8) * .6 + (Rw() - .5) * 2), 44, 62);
+    // 历史冲层水平与实装分开。沿用原来的周成绩，不因修正装等把旧车队全变成新手。
+    const practice = clamp(Math.round(2 + grind * 9 + sk * 4 + Math.max(0, trend) * Math.min(age, 8) * .6 + (Rw() - .5) * 2), 0, 18);
     const kk = { new: -2, lurk: -1, chill: -1, vet: 1, show: 1 }[k] || 0;
-    const best = clamp(Math.round((il - 44) * .75 + sk * 4 + kk + trend * Math.min(age, 6) * .4 + (Rw() * 2 - 1)), KS_MIN, 18);
+    const best = clamp(Math.round(practice * .75 + sk * 4 + kk + trend * Math.min(age, 6) * .4 + (Rw() * 2 - 1)), KS_MIN, 18);
     const dgs = {}; let score = 0;
     for (const dg of KS_DG) {
       const lv = Math.max(KS_MIN, best - Math.floor(Rw() * 3)), inTime = lv < best || Rw() < .75;
       const r = { lv, time: Math.round(ksLimit(dg) * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime };
       dgs[dg] = r; score += ksDgScore(r, dg);
     }
-    o = { il, best, score, dgs, sk, k };
+    // 装等只在显示时读取十四件个人装备，同十分钟内分到新装备也立刻反映到申请卡。
+    o = { get il() { return socIl(p, LV_CAP) }, best, score, dgs, sk, k };
   }
-  KS_SOC.peep.set(p.i, o); return o;
+  if (o) KS_SOC.peep.set(p.i, o);
+  return o;
 }
 // 在线、同阵营、满级、有秘境身份的人
 function ksOnline(W, t) {
   if (!W || !CH) return [];
-  return socOnlineList(W, CH.fac, t).map(p => ({ p, o: ksPeep(W, p, t) })).filter(x => x.o);
+  return socOnlineList(W, CH.fac, t).filter(p => p.n !== CH.name).map(p => ({ p, o: ksPeep(W, p, t) })).filter(x => x.o);
 }
 
 /* —— 角色身上的社交记录 —— */
@@ -58,6 +68,12 @@ function ksSocOf(ch, t = socNow()) {
   return S;
 }
 const ksKickedNow = (S, i, wk) => S.kick[i] === wk;
+function ksFamiliar(p, S, wk, t) {
+  if (S.fav[p.i] >= wk - 3) return 'fav';
+  if (S.kick[p.i] === -wk) return 'sorry';
+  if (khGuildOwn(CH,p) || khRelRank(khRelPerson(CH,p), t) >= 3) return 'friend';
+  return '';
+}
 
 /* ================= 频道话术 =================
    {lv} 层数 {dg} 本名（真实存在的五个本）{aff} 词缀 {need} 缺的位置 {req} 分数门槛 {il} 装等 {score} 秘境分 {mycls} 自己的职业 {cls} 别的职业 {me} 玩家 {can} 会什么 */
@@ -165,22 +181,51 @@ function ksGuildChat(W, g, p, others) {
 
 /* ================= 集合石「找队伍」：电脑开的车 =================
    每十分钟换一批；在线的人越多、越是晚上，车越多。每辆车：队长、本、层数、词缀、已有的人、缺的位置、分数门槛、要不要会打断。 */
+function ksReserved() {
+  const a = CH.meetStone, roster = a?.['ks_' + (a.pickKS===1 ? 1 : 0)];
+  const ids = new Set(KS_SOC.pick);
+  if (Array.isArray(roster)) for (const m of roster) {
+    if (!m) continue;
+    // 参战后才登记到世界的旅人，旧名册仍可能只存了原名、职业和种族。
+    const p = m.id===undefined ? khCrewHost(CH,m.n,m.c,m.r) : khGuildPerson(m.id,m.n,m.c);
+    if (p) ids.add(p.i);
+  }
+  return ids;
+}
 function ksGroups(t = socNow()) {
   const W = socWorld(); if (!W || !CH) return [];
-  const slot = Math.floor(t / KS_SLOT_MS), key = CH.fac + ':' + slot + ':' + W.seed;
-  if (KS_SOC.gk === key) return KS_SOC.groups;
-  const S = ksSocOf(CH, t), wk = ksWeekN(t), on = ksOnline(W, t).filter(x => !ksKickedNow(S, x.p.i, wk)), R = socR(W.seed, slot, 6301);
-  const night = ksNight(socHour(t)), n = clamp(Math.round(on.length * .16 * night), on.length >= 5 ? 2 : 0, 8);
+  ksSession(W, t);
+  const slot = Math.floor(t / KS_SLOT_MS), key = KS_SOC.key + ':' + slot + ':' + W.seed;
+  const held = ksReserved();
+  if (KS_SOC.gk === key && !KS_SOC.groups.some(g=>g.mem.some(m=>held.has(m.i)))) return KS_SOC.groups;
+  const S = ksSocOf(CH, t), wk = ksWeekN(t), all = ksOnline(W, t).filter(x => !ksKickedNow(S, x.p.i, wk)), R = socR(W.seed, slot, 6301);
+  const night = ksNight(socHour(t)), n = clamp(Math.round(all.length * .16 * night), all.length >= 5 ? 2 : 0, 8);
+  // 车上已有的人不再同时向我申请，先给自组预留各职责，尽量让熟人来申请而非被其他队抢走。
+  const reserve = new Set(all.filter(x=>held.has(x.p.i)).map(x=>x.p.i)), mine = roleOfChar(CH);
+  const wait = all.map(x => ({ i:x.p.i, r:ksRoleP(x.p), friend:!!ksFamiliar(x.p,S,wk,t), order:R() }))
+    .sort((a,b) => b.friend-a.friend || a.order-b.order);
+  for (const r of ['heal','tank','dps','dps','tank','heal']) {
+    if (all.length-reserve.size <= Math.max(n,2)) break;
+    const x = wait.find(a => a.r===r && !reserve.has(a.i));
+    if (x) reserve.add(x.i);
+  }
+  const leadFits = x => mine === 'dps' || ksRoleP(x.p) !== mine;
+  const on = all.filter(x => !reserve.has(x.p.i));
+  // 如果预留后剩下的队长和玩家全是同一个坦位或治疗位，放回一名可开新手车的申请人。
+  if (n && !on.some(leadFits)) {
+    const backup = all.find(x => !held.has(x.p.i) && leadFits(x));
+    if (backup) on.push(backup);
+  }
   const lead = on.filter(x => x.o.best >= 3).map(x => ({ x, r: R() })).sort((a, b) => a.r - b.r).map(a => a.x);
   const used = new Set(), out = [];
   // 有车的时候先排一辆 2–3 层、不看分、缺玩家这个位置的车，愿意带人的人优先当队长：新号没分也有车可上
-  const mine = roleOfChar(CH);
   if (n) {
-    const pool = on.filter(x => !used.has(x.p.i) && (mine === 'dps' || ksRoleP(x.p) !== mine)), help = pool.filter(x => x.o.k === 'help'), from = help.length ? help : pool;
+    const pool = on.filter(leadFits);
+    const help = pool.filter(x => x.o.k === 'help'), from = help.length ? help : pool;
     const L = from[Math.floor(R() * from.length)];
     if (L) {
       used.add(L.p.i);
-      const lv = KS_MIN + (R() < .5 ? 0 : 1), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], lr = ksRoleP(L.p);
+      const lv = Math.min(L.o.best, KS_MIN + (R() < .5 ? 0 : 1)), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], lr = ksRoleP(L.p);
       const rest = KS_ROLES5.slice(); rest.splice(rest.indexOf(lr), 1);
       const order = rest.map(r => ({ r, k: r === mine ? -1 : R() })).sort((a, b) => a.k - b.k).map(a => a.r), mem = [{ i: L.p.i, r: lr }], miss = [];      // 玩家的位置一定空着
       order.forEach((r, j) => {
@@ -188,11 +233,11 @@ function ksGroups(t = socNow()) {
         const c = on.filter(x => !used.has(x.p.i) && ksRoleP(x.p) === r).sort((a, b) => a.o.best - b.o.best || a.p.i - b.p.i)[0];
         if (c) { used.add(c.p.i); mem.push({ i: c.p.i, r }) } else miss.push(r);
       });
-      out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff: ksAffixes(lv, t), mem, miss: [...new Set(miss)], req: 0, kick: false, il: L.o.il, score: L.o.score, low: true });
+      out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff: ksAffixes(lv, t), mem, miss, req: 0, kick: false, get il() { return L.o.il }, score: L.o.score, low: true });
     }
   }
   for (const L of lead) {
-    if (out.length >= n) break; if (used.has(L.p.i)) continue; used.add(L.p.i);
+    if (!out.length || out.length >= n) break; if (used.has(L.p.i)) continue; used.add(L.p.i);
     const lv = clamp(L.o.best - Math.floor(R() * 3) + (R() < .15 ? 1 : 0), KS_MIN, 18), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], aff = ksAffixes(lv, t);
     const lr = ksRoleP(L.p), rest = KS_ROLES5.slice(); rest.splice(rest.indexOf(lr), 1);
     const order = rest.map(r => ({ r, k: R() })).sort((a, b) => a.k - b.k).map(a => a.r), nMiss = R() < .6 ? 1 : 2;
@@ -204,15 +249,14 @@ function ksGroups(t = socNow()) {
     });
     const pk = L.o.k, r0 = ksReq(lv), req = pk === 'help' ? Math.round(r0 * .6 / 50) * 50 : pk === 'vet' || pk === 'show' ? Math.round(r0 * 1.15 / 50) * 50 : r0;
     const kick = miss.includes('dps') && R() < (aff.includes('jiuying') ? .7 : .2) && lv >= 5;      // 低层车不挑会不会打断
-    out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff, mem, miss: [...new Set(miss)], req, kick, il: L.o.il, score: L.o.score });
+    out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff, mem, miss, req, kick, get il() { return L.o.il }, score: L.o.score });
   }
   out.sort((a, b) => b.lv - a.lv || a.lead - b.lead);
-  KS_SOC.gk = key; KS_SOC.groups = out; KS_SOC.apl = {};
+  KS_SOC.gk = key; KS_SOC.groups = out; KS_SOC.apl = {}; KS_SOC.ak = '';
   return out;
 }
 // 申请：队长按玩家的秘境分、装等、职业决定。同一辆车同一批里结果固定，不能反复点到收为止。
-function ksApplyTo(gr) {
-  if (KS_SOC.apl[gr.id]) return KS_SOC.apl[gr.id];
+function ksJudge(gr) {
   const W = socWorld(), L = W.P[gr.lead], role = roleOfChar(CH), s = ksScore(CH), il = charStats(CH).il, R = socR(W.seed, gr.slot, gr.lead, 6311);
   const say = list => socFill(socPick(list, R), L, W, { req: gr.req, lv: gr.lv, dg: gr.dg });
   let res;
@@ -223,16 +267,47 @@ function ksApplyTo(gr) {
   else if (s >= gr.req) res = { ok: 1, line: say(KS_T.acc) };
   else if (s >= gr.req * .8 && SOC_PERS[L.p].k === 'help') res = { ok: 1, line: say(KS_T.accHelp) };
   else res = { ok: 0, line: say(KS_T.rejScore) };
-  return KS_SOC.apl[gr.id] = res;
+  return res;
 }
-// 进别人的车：车上原有的人，加上队长临时补的人（玩家补了一个空，另一个空队长再拉人）
+function ksApplyTo(gr, t = socNow()) {
+  if (!ksOpen(CH) || !ksGroups(t).includes(gr)) return { ok:0, why:'expired', line:'队伍已刷新，请重新选队' };
+  if (KS_SOC.apl[gr.id]) return KS_SOC.apl[gr.id];
+  const reply = ksJudge(gr);
+  return KS_SOC.apl[gr.id] = reply.ok && ksGroupTeam(gr, t).length !== 4
+    ? { ok:0, why:'vacancy', line:'还没凑齐五人，请换一队或等下一批' } : reply;
+}
+function ksCanJoin(gr, t = socNow()) {
+  // 不能只按队长编号查申请。换角色、换职责或换批后同名队伍仍可能出现。
+  if (!ksOpen(CH) || !ksGroups(t).includes(gr) || !KS_SOC.apl[gr.id]?.ok || !gr.miss.includes(roleOfChar(CH))) return false;
+  const check = ksJudge(gr);
+  if (!check.ok) { KS_SOC.apl[gr.id] = check; return false }
+  return ksGroupTeam(gr, t).length === 4;
+}
+// 每个空位各补一次。按真实车上人数计算，缺三个输出时玩家占一个，还要再招两个。
 function ksGroupTeam(gr, t = socNow()) {
-  const W = socWorld(), role = roleOfChar(CH), team = gr.mem.map(m => m.i), miss = gr.miss.slice();
-  miss.splice(miss.indexOf(role), 1);
-  if (miss.length) {
-    const busy = new Set(); for (const g of KS_SOC.groups) for (const m of g.mem) busy.add(m.i);
-    const R = socR(W.seed, gr.slot, gr.lead, 6321), on = ksOnline(W, t).filter(x => !busy.has(x.p.i) && !team.includes(x.p.i));
-    for (const r of miss) { const c = on.filter(x => ksRoleP(x.p) === r && !team.includes(x.p.i)).sort((a, b) => Math.abs(a.o.best - gr.lv) - Math.abs(b.o.best - gr.lv) || R() - .5)[0]; if (c) team.push(c.p.i) }
+  const W = socWorld(); if (!W || !CH || !gr) return [];
+  const S = ksSocOf(CH, t), wk = ksWeekN(t), team = [], miss = ksNeedRoles();
+  for (const { i, r } of gr.mem) {
+    const p = W.P[i], j = miss.indexOf(r);
+    if (!p || p.n===CH.name || p.f !== CH.fac || ksKickedNow(S,i,wk) || team.includes(i) || ksRoleP(p)!==r || j<0) return [];
+    team.push(i); miss.splice(j, 1);
+  }
+  if (!team.includes(gr.lead)) return [];
+  if (!miss.length) return team;
+  const busy = new Set(ksGroups(t).flatMap(g => g.mem.map(m => m.i)).concat(team, [...ksReserved()]));
+  const ready = p => p.n!==CH.name && p.f===CH.fac && !busy.has(p.i) && !ksKickedNow(S,p.i,wk);
+  // 先问在线队员，冷清时段由队长临时叫回同阵营满级玩家，优先公会和熟人。
+  const on = ksOnline(W, t).filter(x => ready(x.p));
+  for (const r of miss) {
+    const byLevel = (a,b) => Math.abs(a.o.best-gr.lv)-Math.abs(b.o.best-gr.lv) || a.p.i-b.p.i;
+    let chosen = on.filter(x => ksRoleP(x.p)===r && !busy.has(x.p.i)).sort(byLevel)[0];
+    if (!chosen) {
+      const bench = W.P.filter(p => ready(p) && ksRoleP(p)===r && socLv(W,p,t)>=LV_CAP)
+        .map(p => ({p, o:ksPeep(W,p,t), friend:!!ksFamiliar(p,S,wk,t)}));
+      chosen = bench.sort((a,b) => b.friend-a.friend || byLevel(a,b))[0];
+    }
+    if (!chosen) return [];
+    team.push(chosen.p.i); busy.add(chosen.p.i);
   }
   return team;
 }
@@ -240,49 +315,61 @@ function ksGroupTeam(gr, t = socNow()) {
 /* ================= 秘境碑「组人」：用自己的镇石开车，看谁来申请 =================
    熟人（公会成员、故交）和欠你人情的先来；分低的新人求带，分高的老手嘴硬；上周被踢、这周来道歉的也在里面。 */
 function ksApplicants(t = socNow()) {
-  const W = socWorld(), k = CH && CH.keystone; if (!W || !k) return [];
-  const slot = Math.floor(t / KS_SLOT_MS), key = CH.fac + ':' + slot + ':' + k.dg + ':' + k.lv + ':' + W.seed;
+  const W = socWorld(); if (!W || !CH) return [];
+  const cars = ksGroups(t), k = CH.keystone; if (!k) return [];
+  const key = KS_SOC.gk + ':' + k.dg + ':' + k.lv;
   if (KS_SOC.ak === key) return KS_SOC.apps;
-  const S = ksSocOf(CH, t), wk = ksWeekN(t), lv = k.lv, req = ksReq(lv) || 200, R = socR(W.seed, slot, lv, 6401);
-  const mine = new Set(CH.guild ? CH.guild.mem.map(m => m.i) : []);
+  const S = ksSocOf(CH, t), wk = ksWeekN(t), lv = k.lv, req = ksReq(lv) || 200, R = socR(W.seed, Math.floor(t / KS_SLOT_MS), lv, 6401);
+  const busy = new Set(cars.flatMap(g => g.mem.map(m => m.i)));
   const tagOf = x => {
-    const i = x.p.i;
-    if (S.fav[i] >= wk - 3) return 'fav';
-    if (S.kick[i] === -wk) return 'sorry';
-    if (mine.has(i) || khRelRank(khRelPerson(CH, x.p), t) >= 3) return 'friend';
+    const friend = ksFamiliar(x.p, S, wk, t);
+    if (friend) return friend;
     if (x.o.score >= req * 1.1 && x.o.score >= 300) return 'vet';
     if (x.o.score < req * .7 || x.o.k === 'new') return 'new';
     return 'any';
   };
   const pri = { fav: 0, friend: 1, sorry: 2, vet: 3, new: 3, any: 4 };
-  const all = ksOnline(W, t).filter(x => !ksKickedNow(S, x.p.i, wk)).map(x => ({ x, tag: tagOf(x), r: R() }));
-  all.sort((a, b) => pri[a.tag] - pri[b.tag] || a.r - b.r);
+  const all = ksOnline(W, t).filter(x => !busy.has(x.p.i) && !ksKickedNow(S, x.p.i, wk))
+    .map(x => ({ x, tag: tagOf(x), high: x.o.il>=50, r: R() }));
+  all.sort((a, b) => pri[a.tag] - pri[b.tag] || b.high-a.high || a.r - b.r);
   const quota = { tank: 3, heal: 3, dps: 6 }, got = { tank: 0, heal: 0, dps: 0 }, out = [];
   for (const a of all) {
     const r = ksRoleP(a.x.p); if (got[r] >= quota[r]) continue; got[r]++;
     const o = { lv, dg: k.dg, score: a.x.o.score };
-    out.push({ i: a.x.p.i, r, tag: a.tag, score: a.x.o.score, il: a.x.o.il, rep: socRep(a.x.p), line: socFill(socPick(KS_T.app[a.tag], R), a.x.p, W, o) });
+    out.push({ i: a.x.p.i, r, tag: a.tag, score: a.x.o.score, get il() { return a.x.o.il }, rep: socRep(a.x.p), line: socFill(socPick(KS_T.app[a.tag], R), a.x.p, W, o) });
   }
   KS_SOC.ak = key; KS_SOC.apps = out;
-  KS_SOC.pick = KS_SOC.pick.filter(i => out.some(a => a.i === i));
   return out;
 }
 // 队伍里除了玩家还要哪几个位置
 function ksNeedRoles() { const a = KS_ROLES5.slice(), r = roleOfChar(CH); a.splice(a.indexOf(r), 1); return a }
-// 收一个人：这个位置满了就把同位置最早收的那个换掉
-function ksPickApp(i) {
-  const W = socWorld(), p = W && W.P[i]; if (!p) return false;
+// 兼容旧的世界编号入口。满位时必须明确指定替换同职责的哪一人。
+function ksPickApp(i, replaceId) {
+  const W = socWorld(), p = W && W.P[i]; if (!p || !CH || CH.fac!==p.f) return false;
+  ksSession(W, socNow());
   const r = ksRoleP(p), need = ksNeedRoles().filter(x => x === r).length; if (!need) return false;
   const P = KS_SOC.pick; if (P.includes(i)) { P.splice(P.indexOf(i), 1); return true }
+  if (!ksApplicants().some(a=>a.i===i)) return false;
   const same = P.filter(j => W.P[j] && ksRoleP(W.P[j]) === r);
-  if (same.length >= need) P.splice(P.indexOf(same[0]), 1);
+  if (replaceId!==undefined) {
+    if (!same.includes(replaceId)) return false;
+    P[P.indexOf(replaceId)] = i;
+    return true;
+  }
+  if (same.length >= need) return false;
   P.push(i); return true;
 }
 // 踢人：记一笔，这周不再来申请；他那边口碑往下掉，有时在频道嘟囔（socialKicked），下周可能来道歉
-function ksKickApp(i, t = socNow()) {
-  const W = socWorld(), p = W && W.P[i]; if (!p || !CH) return false;
-  ksSocOf(CH, t).kick[i] = ksWeekN(t);
-  KS_SOC.pick = KS_SOC.pick.filter(j => j !== i); KS_SOC.apps = KS_SOC.apps.filter(a => a.i !== i);
+function ksKickApp(i, t = socNow(), roster) {
+  const W = socWorld(), p = W && W.P[i]; if (!p || !CH || p.f!==CH.fac) return false;
+  ksSession(W, t);
+  const members = roster || KS_SOC.pick;
+  if (!members.some(m=>m===i || (m && !m.self && m.id===i && m.n===p.n && m.c===p.c))) return false;
+  const S = ksSocOf(CH,t), wk = ksWeekN(t);
+  if (ksKickedNow(S,i,wk)) return false;
+  S.kick[i] = wk;
+  KS_SOC.pick = KS_SOC.pick.filter(j => j !== i); KS_SOC.apps = KS_SOC.apps.filter(a => a.i !== i); KS_SOC.ak = '';
+  if (KS_SOC.groups.some(g => g.mem.some(m => m.i===i))) { KS_SOC.gk=''; KS_SOC.apl={} }
   socialKicked(i);
   return true;
 }
@@ -291,7 +378,7 @@ function ksKickApp(i, t = socNow()) {
    按位置对上（坦克换坦克、治疗换治疗、输出换输出），职业不同就整个换成他的职业和一身行头；记进 SOC.run，打完他们会在频道里说两句。 */
 function ksTeamApply(G, team) {
   const W = socWorld(); if (!W || !G || !G.party || !team || !team.length) return 0;
-  const left = team.map(i => W.P[i]).filter(p => p && p.f === CH.fac), ids = [];
+  const left = [...new Set(team)].map(i => W.P[i]).filter(p => p && p.f === CH.fac), ids = [];
   for (const u of G.party) {
     if (u.kind !== 'bot') continue;
     const r = roleOf(u), j = left.findIndex(p => ksRoleP(p) === r); if (j < 0) continue;
@@ -301,7 +388,7 @@ function ksTeamApply(G, team) {
     if (typeof khGuildBind === 'function') khGuildBind(u);
     ids.push(p.i);
   }
-  if (ids.length) SOC.run = { dg: G.dgId, ids, loot: {} };
+  if (ids.length) SOC.run = { dg: G.dgId, ids: ids.slice(), loot: {} };
   G.ks.team = ids;
   return ids.length;
   function mineOf(p) { return CH.guild && CH.guild.mem.some(m => m.i === p.i) }

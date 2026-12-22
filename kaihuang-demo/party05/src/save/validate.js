@@ -282,6 +282,15 @@ function khCheckImport(save){
     const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r);
     if(ch.crew!==undefined)need(list(ch.crew)&&ch.crew.every(mate),'固定队成员异常');
     if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,2)),'集合石队伍异常');
+    if(ch.meetStone){
+      const a=ch.meetStone;
+      need(a.pickKS===undefined||int(a.pickKS,0,1),'秘境阵容选择异常');
+      for(const key of ['ks_0','ks_1'])if(a[key]!==undefined){
+        const b=a[key];
+        need(list(b,5)&&b.length===5&&b.every(m=>m===null||mate(m)&&int(m.sp,0,2)&&FAC[ch.fac].races.includes(m.r)
+          &&(m.id===undefined||int(m.id,0,1000000))),'秘境固定队异常');
+      }
+    }
     if(ch.guild!=null)guild(ch.guild,ch.fac);
     if(ch.khRel!==undefined)need(khRelValid(ch,W),'故交记录异常');
   }

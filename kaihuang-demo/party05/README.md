@@ -12,8 +12,10 @@
 | 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
 | 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |
 | 主修爆发 | [18 个爆发及冷却](src/combat/burst.js)、[轮盘](src/ui/hud.js)、[按键](src/core/main.js)、[技能说明](src/ui/skills.js) |
-| 永夜王庭 | [压场招式（全场骑阵、环、半场、分散、承伤圈和队友躲避）](src/raid/night-terror.js)、[战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
+| 永夜王庭 | [双翼路线、近路、场地边缘和续打](src/raid/night-court.js)、[王庭地图数据](src/data/endgame.js)、[压场招式（全场骑阵、环、半场、分散、承伤圈和队友躲避）](src/raid/night-terror.js)、[战斗流程](src/raid/night.js)、[长桥](src/raid/night-bridge.js)、[内庭](src/raid/night-manor.js)、[教堂](src/raid/night-chapel.js)、[王座](src/raid/night-throne.js)、[场景与职责](src/render/night.js) |
 | 五人本连续地图 | [通行、寻路与跟随](src/combat/five-map.js)、[地面与小地图](src/render/five-map.js)、[操作](src/core/main.js) |
+| 秘境集合石 | [自组、甲乙队、导入和专精](src/raid/keystone-roster.js)、[出战面板](src/raid/recruit.js)、[申请与补位](src/social/keystone.js)、[入场核对](tests/keystone-roster-test.cjs) |
+| 星陨遗迹秘境 | [怪群、镇压、断壁和寻路](src/combat/star-route.js)、[路线图与点选](src/render/star-route.js)、[流程](tests/keystone-star-test.cjs)、[触控](tests/keystone-star-input-test.cjs) |
 | 山海秘境（镇石） | [镇石、词缀、队友应对、结算](src/raid/keystone.js)、[层数数值](src/combat/tuning.js) `KH_KEYSTONE`、[计时条和结算界面](src/ui/keystone.js)、[集合石的秘境一类](src/raid/recruit.js)、[找队伍、来申请、频道话术和带人](src/social/keystone.js)；第一期已做完，`KS_ON` 线上默认打开，网址加 `?ks=0` 关掉 |
 | 装备收益与首领血量 | [绿字分段](src/gear/stats.js)、[换装差值](src/ui/wardrobe.js)、[副本倍率](src/combat/tuning.js)、[首领生成](src/combat/engine.js) |
 | 团队副本、集合石、周进度 | [raid](src/raid/)、[招募](src/raid/recruit.js)、[周进度](src/raid/weekly.js) |
@@ -30,6 +32,23 @@
 | 画面、动作、界面、音效 | [原画](src/art/)、[三张原图](src/art/images/)、[场景与动画](src/render/)、[界面](src/ui/)、[混音](src/audio/sound.js) |
 
 源码按功能分文件，组装后仍在原私有作用域中执行。保留跨文件的变量可见性、重复声明的先后顺序和事件注册时机。部分旧注释提到的编号文件名只作历史参考。
+
+## 秘境组队和地图回归
+
+在 05 目录执行以下命令。触控脚本使用 `@napi-rs/canvas`，可在 `index.html` 后追加临时目录保存画面。社交抽查覆盖两个阵营、三种职责和各时段。王庭路线测试覆盖普通和英雄、两种通关顺序、周进度、门和近路，首领技能另由各分区测试和 `night-crew-sim.cjs` 验证。
+
+```sh
+node build.cjs --check
+node tests/keystone-roster-test.cjs index.html
+KS_MATRIX=1 node tests/keystone-social-test.cjs index.html
+node tests/keystone-ui-test.cjs index.html
+node tests/keystone-star-test.cjs index.html
+node tests/keystone-star-input-test.cjs index.html
+node tests/night-court-test.cjs index.html
+node tests/night-input-test.cjs index.html
+node tests/weekly-test.cjs index.html
+node tests/heroic-weekly-test.cjs index.html
+```
 
 ## 幻化、伙伴与主城天色
 

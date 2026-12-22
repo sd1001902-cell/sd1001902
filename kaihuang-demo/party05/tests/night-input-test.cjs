@@ -20,19 +20,33 @@ function scenes(){
     SAFE.l=w===844?44:0;SAFE.b=w===844?21:0;
     for(const mob of raidBosses('night')){
       resetPlay();CH=newChar('seal','human','mage','演练者');CH.lv=40;lvLearn(CH);
+      // 英雄八王触控使用实际 T3 套装。裸体法师会在按键演练前被压场招式击倒。
+      CH.eq={weapon:KH_LEGEND.mage,trinket:'nt_dragon_trinket',trinket2:'nt_rider_trinket',ring2:'rare6_nt_king',
+        back:'nt_dragon_back',neck:'nt_dragon_neck',wrist:'nt_dragon_wristcloth'};
+      for(const slot of SLOTS){
+        const id=CH.eq[slot]||'set3_mage_'+slot;
+        assert(ITEM[id],id);CH.eq[slot]=id;
+      }
       SAVE.chars=[CH];SAVE.cur=0;
       const list=raidBosses('night');
       G=newDungeon(charStats(CH),'night',45119,{from:0,done:list.slice(0,list.indexOf(mob)),heroic:true});
       SCREEN='play';PAUSED=false;CV=canvas(CSSW*2,CSSH*2);CX=CV.getContext('2d');
       G.bar=CH.bar;khMountSync(G,CH);hudLayout();G.ev.length=0;afterStage();hudMeta();HUD.joyTip=0;khBeginControls();
       const g=G,p=g.player,b=g.bossU.find(u=>u.mob===mob);
+      if(mob==='nt_count'||mob==='nt_king'||mob==='nt_gargoyle'){
+        FX.banner=null;FX.shake=0;HUD.mapBig=false;draw('spawn');
+        HUD.mapBig=true;draw('map');HUD.mapBig=false;
+      }
       g.t=17;g.party.forEach((u,i)=>{u.x=u.px=b.x+(i%5-2)*56;u.y=u.py=b.y+85+Math.floor(i/5)*84});
       for(const u of g.units)if(u.team===1&&u.pk)u.alive=false;
-      p.target=b.id;engage(g,b,p);raidMapTick(g,TICK);
+      p.target=b.id;g.input.pull=1;raidMapTick(g,TICK);raidMapTick(g,TICK);
       g.seal.closed=1;for(const u of g.party)u.sealIn=1;
       CAM.x=p.x;CAM.y=p.y-95;b.hp=Math.floor(b.hpMax*(mob==='nt_dragon'?.99:.44));
       ntStart(g,b);NT_TERROR.mute(g.night);FX.banner=null;FX.shake=0;
       const n=g.night;
+      // 提前触发第一轮原生读条，避免站桩等待时吃满多个英雄机制。
+      if(n.manor)n.manor[n.manor.count?"boil":"spawn"]=g.t+TICK;
+      else n.next=g.t+TICK;
       function draw(label){
         for(let i=0;i<2;i++){NOW=g.t;FDT=.1;render(g,1);drawHud(CX,g)}
         if(label)save(w+'-'+mob+'-'+label,CV);
@@ -59,7 +73,8 @@ function scenes(){
       onDown(touch(start));onMove(touch({x:start.x+55,y:start.y}));
       assert(JOY.on&&g.input.mx>.9,w+' '+mob+' 走位被截获');
       onUp(touch(start));assert(!JOY.on&&!g.input.mx);
-      hit(HUD.buff);step();assert(khBurstLeft(g)>14);
+      assert(p.alive,w+' '+mob+' 触控前玩家已倒下');
+      hit(HUD.buff);step();assert(khBurstLeft(g)>14,w+' '+mob+' 爆发按键未生效');
       hit(HUD.cyc);assert.equal(g.input.cycle,1);step();
       for(let i=0;i<Math.ceil(3/TICK);i++)step();
       draw('resolve');

@@ -34,7 +34,8 @@ function trial(){
   const on=ksOnline(W,socNow());
   check.ok(on.length>=10,'晚上在线的满级电脑玩家够多：'+on.length);
   for(const {p,o} of on){
-    check.ok(o.il>=44&&o.il<=62&&o.best>=KS_MIN&&o.best<=18,'装等和最高层在合理范围');
+    check.equal(o.il,khGuildOutfit({id:p.i,n:p.n,c:p.c,r:p.r},LV_CAP).il,'秘境卡与战斗读取同一身装备');
+    check.ok(o.il>0&&o.best>=KS_MIN&&o.best<=18,'装等和最高层在合理范围');
     check.equal(o.score,KS_DG.reduce((s,dg)=>s+ksDgScore(o.dgs[dg],dg),0));
     KS_SOC.peepK='';check.deepEqual(ksPeep(W,p),o,'同一个人同一天算出来一样');
   }
@@ -79,7 +80,9 @@ function trial(){
   for(const gr of groups){
     check.ok(KS_DG.includes(gr.dg)&&gr.lv>=KS_MIN&&gr.lv<=18);
     const roles=gr.mem.map(m=>m.r).concat(gr.miss).sort();
-    check.ok(gr.miss.length>=1&&gr.mem.length+gr.miss.length<=5&&roles.filter(r=>r==='tank').length<=1&&roles.filter(r=>r==='heal').length<=1);
+    check.ok(gr.miss.length>=1);
+    check.deepEqual(roles,KS_ROLES5.slice().sort(),'每辆车精确列出五个位，不合并多个输出空位');
+    check.equal(gr.il,socIl(W.P[gr.lead],LV_CAP));
     check.ok(ksPeep(W,W.P[gr.lead]).best>=3,'队长自己打过三层以上');
     check.ok(gr.req===0||gr.req%50===0);
   }
@@ -88,27 +91,63 @@ function trial(){
   const L=on.find(x=>SOC_PERS[x.p.p].k!=='help').p, mk=(id,o)=>Object.assign({id:'t'+id,slot:1,lead:L.i,dg:'ruins',lv:10,aff:ksAffixes(10),mem:[{i:L.i,r:ksRoleP(L)}],miss:['dps'],req:1000,kick:false,il:55,score:1500},o);
   CH.ksBest=best(15);CH.ksScore=ksScore(CH);
   check.ok(ksScore(CH)>=1500);
-  let a=ksApplyTo(mk(1));check.equal(a.ok,1);check.equal(a.fast,1,'分很高秒收');check.ok(KS_T.accFast.includes(a.line));
-  check.equal(ksApplyTo(mk(2,{miss:['tank']})).why,'role','不缺你的位置');
+  let a=ksJudge(mk(1));check.equal(a.ok,1);check.equal(a.fast,1,'分很高秒收');check.ok(KS_T.accFast.includes(a.line));
+  check.equal(ksJudge(mk(2,{miss:['tank']})).why,'role','不缺你的位置');
   CH.ksBest=best(9);CH.ksScore=ksScore(CH);
-  a=ksApplyTo(mk(3));check.equal(a.ok,1);check.ok(!a.fast,'够分但不算高，正常收');
+  a=ksJudge(mk(3));check.equal(a.ok,1);check.ok(!a.fast,'够分但不算高，正常收');
   CH.ksBest={ruins:{lv:4,time:900,inTime:true}};CH.ksScore=ksScore(CH);
-  a=ksApplyTo(mk(4));check.equal(a.ok,0);check.ok(KS_T.rejScore.some(x=>a.line===socFill(x,L,W,{req:1000})),'分不够被拒，说的是分数的话：'+a.line);
+  a=ksJudge(mk(4));check.equal(a.ok,0);check.ok(KS_T.rejScore.some(x=>a.line===socFill(x,L,W,{req:1000})),'分不够被拒，说的是分数的话：'+a.line);
+  const hard=groups.find(g=>g.req>=400&&g.miss.includes('dps'));
+  check.ok(hard);check.equal(ksApplyTo(hard).ok,0);
   CH.ksBest=best(15);CH.ksScore=ksScore(CH);
-  check.equal(ksApplyTo(mk(4)).ok,0,'同一辆车拒过就是拒过，不能反复点');
+  check.equal(ksApplyTo(hard).ok,0,'同一辆车拒过就是拒过，不能反复点');
   const cls0=CH.cls;CH.cls='priest';
-  a=ksApplyTo(mk(5,{miss:['heal','dps'],kick:true}));
+  a=ksJudge(mk(5,{miss:['heal','dps'],kick:true}));
   CH.cls=cls0;
   check.equal(a.ok,0);check.ok(KS_T.rejKick.includes(a.line),'要会打断的车不收牧师');
-  check.ok(ksApplyTo(mk(6,{lv:3,req:0})).ok,'三层以下不限分');
+  check.ok(ksJudge(mk(6,{lv:3,req:0})).ok,'三层以下不限分');
+  check.equal(ksApplyTo(mk(7)).why,'expired','非本批车不能拿到许可');
+  const lowCar=groups.find(g=>g.low);
+  check.equal(ksCanJoin(lowCar),false);
+  check.ok(ksApplyTo(lowCar).ok&&ksCanJoin(lowCar),'真实低层车申请通过后能上车');
+  check.ok(lowCar.miss.filter(r=>r==='dps').length>=2);
+  const lowTeam=ksGroupTeam(lowCar);
+  check.equal(new Set(lowTeam).size,4);
+  check.deepEqual(lowTeam.map(i=>ksRoleP(W.P[i])).sort(),ksNeedRoles().sort(),'玩家只占一个输出，剩余空位都有世界人物补上');
+  const before=CH,alt=newChar('star','zhong','mage','秘境分身');alt.lv=LV_CAP;
+  KS_SOC.pick=[lowTeam[0]];CH=alt;
+  check.equal(ksCanJoin(lowCar),false,'同阵营相同职责不能继承其他角色的许可');
+  check.equal(KS_SOC.pick.length,0);
+  const same=ksGroups().find(g=>g.low);check.ok(same);
+  check.equal(ksCanJoin(same),false);
+  check.ok(ksApplyTo(same).ok&&ksCanJoin(same));
+  CH.cls='priest';
+  check.equal(ksCanJoin(same),false,'换职责后必须重新申请');
+  CH=before;
+  const nowCar=ksGroups().find(g=>g.low);
+  check.ok(ksApplyTo(nowCar).ok&&ksCanJoin(nowCar));
+  check.equal(ksCanJoin(nowCar,clock.now+KS_SLOT_MS),false,'十分钟换批作废');
+  const nextCar=ksGroups().find(g=>g.low);check.ok(ksApplyTo(nextCar).ok);
+  check.equal(ksCanJoin(nextCar,clock.now+7*864e5),false,'换周作废');
+  const car=ksGroups().find(g=>g.low),held=W.P[car.lead];
+  const plans=CH.meetStone;
+  CH.meetStone={pickKS:1,ks_1:[null,null,null,{id:held.i,c:held.c,r:held.r,n:held.n},null]};
+  check.ok(!ksGroups().some(g=>g.mem.some(m=>m.i===held.i)),'导入固定乙队后，已约好的伙伴不会同时在另一辆车上');
+  Object.assign(held,{khHost:CH.id,khOriginal:'老旅人'});
+  CH.meetStone={ks_0:[null,null,null,{c:held.c,r:held.r,n:held.khOriginal},null]};
+  check.ok(ksReserved().has(held.i),'固定队中后来登记到世界的旅人也不能同时出现在另一辆车上');
+  delete held.khOriginal;delete held.khHost;
+  if(plans)CH.meetStone=plans;else delete CH.meetStone;
+  KS_SOC.gk='';
 
   // 进别人的车：用队长的镇石，自己的镇石不动；掉落和秘境分照常算自己的；车上的人都是那辆车的电脑玩家
   CH.keystone={dg:'xiong',lv:7,wk:weekKey(Date.now())};
   CH.ksBest=best(15);CH.ksScore=ksScore(CH);
   delete ksSocOf(CH).fav[on[0].p.i];
-  const real=groups[0], mem=real.mem.filter(m=>m.r!=='dps').concat(real.mem.filter(m=>m.r==='dps').slice(0,2));
-  const miss=KS_ROLES5.slice();for(const m of mem)miss.splice(miss.indexOf(m.r),1);
-  const gr=Object.assign({},real,{id:'join',dg:'tiangui',lv:2,aff:ksAffixes(2),mem,miss:[...new Set(miss)]});
+  const gr=ksGroups().find(g=>g.low);
+  // 使用实际的一辆新手车，仅固定副本和层数，保证回归覆盖天柜。
+  Object.assign(gr,{dg:'tiangui',lv:2,aff:ksAffixes(2)});
+  check.ok(ksApplyTo(gr).ok&&ksCanJoin(gr));
   check.ok(gr.miss.includes('dps'));
   const team=ksGroupTeam(gr);
   check.ok(team.includes(gr.lead)&&team.length>=gr.mem.length,'队伍里有队长和原来车上的人');
@@ -117,7 +156,9 @@ function trial(){
   check.deepEqual(CH.keystone,{dg:'xiong',lv:7,wk:weekKey(Date.now())},'进本不扣自己的镇石');
   const socs=G.party.filter(u=>u.kind==='bot').map(u=>u.soc);
   check.ok(socs.includes(gr.lead),'队长真的在队伍里');
-  for(const i of socs)check.ok(i===undefined||team.includes(i),'队友都是这辆车的人');
+  check.equal(new Set(socs).size,4);
+  for(const i of socs)check.ok(team.includes(i),'队友都是这辆车的人');
+  for(const u of G.party.filter(u=>u.kind==='bot'))check.equal(u.il,ksPeep(W,W.P[u.soc]).il,'进别人车装等准确');
   check.equal(G.socDone,1,'秘境打完的话不走普通五人本那套');
   setAuto(true);
   let guard=0;
@@ -168,29 +209,65 @@ function trial(){
   const favP=on.find(x=>x.p.i!==on[0].p.i).p;S.fav[favP.i]=wk;
   let apps=ksApplicants();
   check.ok(apps.length>=4,'晚上有人申请：'+apps.length);
+  const occupied=ksGroups().flatMap(g=>g.mem.map(m=>m.i));
+  check.equal(new Set(occupied).size,occupied.length,'同批队员不重叠');
+  for(const app of apps){
+    check.ok(!occupied.includes(app.i),'车上已有的人不会同时向我申请');
+    check.equal(app.il,socIl(W.P[app.i],LV_CAP),'申请卡真实装等');
+  }
+  const fitting=apps[0], fp=W.P[fitting.i], oldKit=fp.kit;
+  fp.kit={eq:khRaidRecruitEq({...fp,raidTier:2}),log:[],seen:[],lv:LV_CAP};
+  check.ok(fitting.il>=50&&fitting.il===socIl(fp,LV_CAP),'同批次新换的装备同步显示');
+  if(oldKit)fp.kit=oldKit;else delete fp.kit;
   const cnt=r=>apps.filter(a=>a.r===r).length;
   check.ok(cnt('tank')<=3&&cnt('heal')<=3&&cnt('dps')<=6);
   for(const x of apps){check.ok(KS_APP_TAG[x.tag]);scan(x.line)}
   const fa=apps.find(x=>x.i===favP.i);
   if(fa){check.equal(fa.tag,'fav');check.ok(apps.filter(x=>x.r===fa.r).indexOf(fa)===0,'欠人情的排在同位置最前面')}
   check.ok(apps.some(x=>x.tag==='new')||apps.some(x=>x.tag==='vet'),'有新人或者老手');
-  // 收人：位置满了换掉最早收的；人齐了就按挑的人进本
+  // 收人：满位不顶人，明确指定要换掉谁；进本带上挑好的人。
   const need=ksNeedRoles();check.deepEqual(need.slice().sort(),['dps','dps','heal','tank']);
   const tk=apps.filter(x=>x.r==='tank');
-  if(tk.length>=2){ksPickApp(tk[0].i);ksPickApp(tk[1].i);check.deepEqual(KS_SOC.pick.filter(i=>tk.some(t=>t.i===i)),[tk[1].i],'坦克只能收一个，后收的顶掉先收的')}
+  check.ok(tk.length>=2);
+  check.ok(ksPickApp(tk[0].i));
+  check.equal(ksPickApp(tk[1].i),false);
+  check.deepEqual(KS_SOC.pick,[tk[0].i],'满位不能自动踢掉先到的坦克');
+  check.equal(ksPickApp(tk[1].i,apps.find(a=>a.r==='dps').i),false,'不能替换别的职责');
+  check.ok(ksPickApp(tk[1].i,tk[0].i));
+  check.deepEqual(KS_SOC.pick,[tk[1].i],'明确指定替换目标时正确换人');
+  check.ok(ksPickApp(tk[1].i));
+  check.deepEqual(KS_SOC.pick,[],'普通移出清空位置，不计为踢人');
   // 踢人：这周不再出现在申请和车里，他那边口碑往下掉
-  const kicked=apps.filter(x=>x.i!==favP.i).slice(0,6).map(x=>x.i);
-  for(const i of kicked)check.ok(ksKickApp(i));
+  const healer=apps.find(x=>x.r==='heal');
+  check.ok(healer,'本组用例保留一名治疗，确保进本验的是非空名单');
+  const priorKick=W.P[healer.i].kick;
+  check.equal(ksKickApp(healer.i),false,'不能踢尚未入队的申请人');
+  check.equal(W.P[healer.i].kick,priorKick);
+  check.equal(S.kick[healer.i],undefined);
+  const kicked=apps.filter(x=>x.i!==favP.i&&x.i!==healer.i).slice(0,6).map(x=>x.i);
+  for(const i of kicked){
+    if(!KS_SOC.pick.includes(i))check.ok(ksPickApp(i));
+    check.ok(ksKickApp(i));
+    check.equal(ksKickApp(i),false,'不能重复处罚');
+  }
   check.ok(kicked.every(i=>S.kick[i]===wk));
   KS_SOC.ak='';KS_SOC.gk='';apps=ksApplicants();
   check.ok(!apps.some(x=>kicked.includes(x.i)),'踢掉的人这周不再申请');
   check.ok(!ksGroups().some(gr=>kicked.includes(gr.lead)),'踢掉的人开的车这周也不出现');
-  ksPickApp(apps.find(x=>x.r==='heal')?.i);
+  check.ok(ksPickApp(healer.i));
   const pick=KS_SOC.pick.slice();
+  check.ok(pick.includes(healer.i));
+  clock.now+=KS_SLOT_MS;
+  ksApplicants();check.deepEqual(KS_SOC.pick,pick,'换批只换申请，已选成员不变');
+  clock.now-=KS_SLOT_MS;
   ksStart(pick);
   check.ok(G&&G.ks.own&&G.ks.team.length===pick.length,'按挑的人进本');
   check.equal(CH.keystone.lv,6,'自己开车照常先降一层');
-  for(const i of pick)check.ok(G.party.some(u=>u.soc===i));
+  for(const i of pick){
+    const u=G.party.find(u=>u.soc===i);
+    check.ok(u);
+    check.equal(u.il,socIl(W.P[i],LV_CAP),'自己选的成员带真实装等进本');
+  }
   last={fn:[]};enterCity();check.equal(G,null);
 
   // 下周：被踢的人有的来道歉（再申请时标着「练好了」），有的就算了
@@ -198,10 +275,11 @@ function trial(){
   const wk2=ksWeekN();
   CH.ksBest=best(15);CH.ksScore=ksScore(CH);
   SOC.q.length=0;
-  ksMail(CH);
+  // 第一人道歉并排定发言时间，其他人不再联系，不依赖战斗消耗的随机数。
+  let roll=0;ksMail(CH,socNow(),()=>++roll <= 2 ? .25 : .75);
   const sorry=kicked.filter(i=>S.kick[i]===-wk2),gone=kicked.filter(i=>S.kick[i]===undefined);
   check.equal(sorry.length+gone.length,kicked.length,'上周踢的人都处理了');
-  check.ok(sorry.length>=1,'有人来道歉');
+  check.ok(sorry.length>=1&&gone.length>=1,'有人来道歉，也有人不再联系');
   check.ok(sorry.every(i=>SOC.q.some(q=>q.s===i&&q.chn==='w')),'道歉的人在世界频道说了');
   for(const q of SOC.q)scan(typeof q.x==='function'?q.x():q.x);
   apps=ksApplicants();
@@ -245,6 +323,44 @@ function trial(){
   check.equal(SAVE.chars.filter(c=>c.ksSoc||c.ksCarry).length,1);
   out('话术 '+lines.length+' 句 · 车 '+groups.length+' 辆 · 申请 '+apps.length+' 人 · 带人 '+carried.length+' 位 · 道歉 '+sorry.length+'/'+kicked.length);
 }
+// KS_MATRIX=1 可附测多阵营、职责和时段。只验证集合石组队，不把组队轮次当作实战通关。
+function rosterMatrix(){
+  let samples=0, groups=0;
+  for(const [fac,race] of [['seal','human'],['star','zhong']])for(const cls of ['mage','warrior','priest']){
+    CH=newChar(fac,race,cls,'秘境换批测试');
+    CH.lv=LV_CAP;SAVE.chars=[CH];SAVE.cur=0;
+    for(let d=0;d<8;d++){
+      clock.now=new Date(2027,0,6+d,20,30,d*10).getTime();
+      CH.keystone={dg:'ruins',lv:7,wk:weekKey(clock.now)};
+      SAVE.soc=null;const W=socWorld();
+      for(const h of [0,4,8,10,12,14,16,18,19,20,21,22,23]){
+        clock.now=new Date(2027,0,6+d,h,30,d*10).getTime();
+        const on=ksOnline(W,clock.now),cars=ksGroups(),apps=ksApplicants();
+        samples++;groups+=cars.length;
+        const busy=cars.flatMap(g=>g.mem.map(m=>m.i));
+        check.equal(new Set(busy).size,busy.length);
+        check.ok(apps.every(a=>!busy.includes(a.i)));
+        if(on.length>=5&&on.some(x=>roleOfChar(CH)==='dps'||ksRoleP(x.p)!==roleOfChar(CH))){
+          check.ok(cars.length&&apps.length,'人手够时，车和自组申请都要保留');
+        }
+        if(!cars.length)continue;
+        const low=cars.find(g=>g.low);
+        check.ok(low&&low.miss.includes(roleOfChar(CH))&&low.req===0);
+        check.ok(ksApplyTo(low).ok&&ksCanJoin(low),'新人可以加入适合自己的车');
+        for(const g of cars){
+          check.deepEqual(g.mem.map(m=>m.r).concat(g.miss).sort(),KS_ROLES5.slice().sort());
+          if(!g.miss.includes(roleOfChar(CH)))continue;
+          const team=ksGroupTeam(g);
+          check.equal(new Set(team).size,4);
+          check.ok(team.includes(g.lead));
+          check.deepEqual(team.map(i=>ksRoleP(W.P[i])).sort(),ksNeedRoles().sort());
+          check.ok(!cars.some(other=>other!==g&&other.mem.some(m=>team.includes(m.i))));
+        }
+      }
+    }
+  }
+  out('组队抽查 '+samples+' 组，共 '+groups+' 辆车');
+}
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 程序');
@@ -259,5 +375,7 @@ const document={hidden:true,head:{appendChild(){},insertAdjacentHTML(){}},create
 const env={check:assert,console,Math:math,localStorage,clock,out:(...a)=>console.log(...a),performance:{now:()=>0},
   Date:class extends Date{constructor(...args){super(...(args.length?args:[clock.now]))}static now(){return clock.now}},
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
-new Script(js.replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
-console.log('通过 · 山海秘境社交：电脑玩家秘境分按周慢变、频道话术只提真本和合理层数、找队伍按分拒收秒收、进别人的车不动自己的镇石、组人与踢人、下周道歉、私信封顶、带人回报与称号、存档校验');
+const run=fn=>new Script(js.replace('/* party05-end */',()=>'('+fn.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
+run(trial);
+if(process.env.KS_MATRIX==='1')run(rosterMatrix);
+console.log('通过 · 山海秘境社交：真实装等、角色与职责隔离、完整补位、旧许可失效、拒绝踢未入队者、频道、私信、带人、称号与存档');

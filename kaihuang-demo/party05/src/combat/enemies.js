@@ -36,7 +36,7 @@ function mobCastDone(G, e, c) {
     const ox = e.x, oy = e.y, L = Math.max(0, c.len - e.r); e.x += dcos(c.ang) * L; e.y += dsin(c.ang) * L; clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy });
     if (c.pil >= 0) { const p = G.pillars[c.pil]; p.t = 22; e.stun = a.stun; e.vulnT = a.stun; e.vulnK = a.vuln; e.swing = null; e.act = 'stag'; e.actT = 0; ev(G, { k: 'pillar', u: e.id, x: p.x, y: p.y }) }
   }
-  else if (c.id === 'line') { const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
+  else if (c.id === 'line') { if(e.starRam)ksStarCrash(G,e,c); const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
   else if (c.id === 'cast') {
     if (a.eff === 'bolt') { const t = G.byId[c.tid]; if (t && t.alive) addProj(G, e, t, 'vbolt', 560, { dmg: a.dmg * e.pow * e.dmgK }) }
     else if (G.raid && a.eff === 'raidShock') {

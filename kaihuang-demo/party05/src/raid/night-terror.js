@@ -111,7 +111,8 @@ const NT_TERROR=(()=>{
   }
   function randIn(g,a,pad=60){
     const r=(a.r-pad)*Math.sqrt(g.rnd()),t=g.rnd()*TAU;
-    return {x:a.x+dcos(t)*r,y:a.y+dsin(t)*r};
+    const v={x:a.x+dcos(t)*r,y:a.y+dsin(t)*r};
+    return a.edges?ntRoomClip(a,v,pad):v;
   }
   function pickPeople(g,count,noTank=true){
     const pool=liveP(g).filter(u=>!(noTank&&isTank(g,u)));
@@ -437,7 +438,7 @@ const NT_TERROR=(()=>{
   }
   function score(g,b,u,st,x,y){
     const a=arenaOf(b);
-    if(len2(x-a.x,y-a.y)>a.r-34)return 1e9;
+    if(len2(x-a.x,y-a.y)>a.r-34||a.edges&&!ntRoomHas(a,x,y,22))return 1e9;
     let v=len2(x-u.x,y-u.y)/Math.max(110,u.spd||150);
     if(unsafe(st.danger,x,y,u.r+16))v+=40;
     if(unsafe(st.next,x,y,u.r+10))v+=2.2;
@@ -548,7 +549,7 @@ const NT_TERROR=(()=>{
     if(s.k==='half'){
       // 半场只画场地里的部分。
       const b=g.byId[g.night.b],a=arenaOf(b),[x,y]=W2S(a.x,a.y),z=VIEW.z;
-      c.clip();c.beginPath();c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);c.clip();
+      c.clip();c.beginPath();if(a.edges)ntArenaPath(c,a,x,y,z,z*KY);else c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);c.clip();
     }
     c.fillStyle=col[0];c.fill('evenodd');
     if(s.k==='half'){

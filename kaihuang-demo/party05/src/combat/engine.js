@@ -23,6 +23,7 @@ function ev(G, o) {
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
 function gainRes(u, v) { u.res = Math.min(u.resMax, u.res + v) }
 function clampB(G, u) {
+  if(G.stage?.fork)ksStarClamp(G,u);
   if (G.five && u.team === 0) return khFiveClamp(G, u);
   const B = G.bounds;
   if (B.t === 'm') { clampMap(G, u); return }      /* 团本大地图（21_raidmap.js） */
@@ -130,6 +131,10 @@ function engage(G, e, p) {
     if (G.r3.pullT === e.id && p && isTank(G, p)) { e.target = p.id; e.khPull = p.id }
   }
   if (G.five) G.five.order = G.five.walk = false;
+  if(G.stage?.fork){
+    const s=G.ks.star;s.order=null;s.pull=0;
+    if(e.starLane!==undefined)s.plan[G.stageI]=e.starLane;
+  }
   if (!G.pull) { G.pull = true; G.pullT = G.t; ev(G, { k: 'pull' }) }
   for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big && !(G.ks && (m.ksOpt || e.ksOpt))) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
 }
@@ -140,6 +145,8 @@ function dealDmg(G, src, tg, amt, o) {
   if(src===G.player && G.khPathState?.id && !o.khSkill){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害
   if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0; // 自动基础技的穿透、顺劈不能拉到旁观怪
+  if(G.stage?.fork&&tg.team===1&&!tg.combat&&src?.team===0 &&
+      (src!==G.player||src.target!==tg.id||ksStarBlocked(ksStarBlocks(G),src,tg,0)))return 0;
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
   if (tg.fly || (tg.swal > 0 && !o.swal)) return 0;      /* 团本：飞上狱墙的穷奇、被饕餮吞进肚子的坦克打不到 */
   if (!o.khEcho && tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }

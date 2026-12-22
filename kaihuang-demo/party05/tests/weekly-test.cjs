@@ -48,7 +48,12 @@ function trial(){
       check.equal(G.units.filter(u=>u.pk?.reg===r.id).length,expected,id+' 区域小怪 '+r.id);
     }
     if(id==='night'){
-      check.equal(G.region.id,G.bossU[0].arena.reg,'永夜王庭续打区域');
+      if(done.length===2&&done.includes('nt_gargoyle')&&done.includes('nt_wolf')){
+        check.equal(G.region.id,1,'双翼未动时应停在前庭');
+        check.deepEqual(G.bossU.filter(b=>ntUnlocked(G,b)).map(b=>b.mob),['nt_count','nt_rider'],'双翼可以任选');
+        for(const to of [2,3])check.ok(ntFirstGate(G,1,to),'两翼入口均开放');
+        check.equal(ntFirstGate(G,1,4),null,'王宫入口仍关闭');
+      }else check.equal(G.region.id,G.bossU[0].arena.reg,'永夜王庭续打区域');
       check.ok(ntUnlocked(G,G.bossU[0]),'永夜王庭无法开打当前首领');
     }
   }

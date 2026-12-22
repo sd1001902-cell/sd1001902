@@ -75,13 +75,15 @@ function ksChestPick(back) {
 }
 
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
-// team：组人挑好的人（世界玩家的序号）；不给就照原来的规则补人（集合石阵容、公会成员、固定队）
+// 自组读取角色保存的秘境队，保留旧世界队员编号入口供演练。
 function ksStart(team) {
   if (!CH || !ksOpen(CH)) return; ksSync(CH); ksGift();
   const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
-  k.lv = Math.max(KS_MIN, lv - 1); saveGame();
+  k.lv = Math.max(KS_MIN, lv - 1);
+  if (!saveGame()) { k.lv = lv; return false }
   ksLaunch(dg, lv, { aff, own: true, pre: true }, Array.isArray(team) ? team : null);
+  return true;
 }
 function ksLaunch(dg, lv, ks, team) {
   sndInit(); resetPlay();
@@ -96,9 +98,13 @@ function ksLaunch(dg, lv, ks, team) {
 }
 // 进别人的车：用队长的镇石，自己的镇石不动
 function ksJoin(gr) {
+  if (!gr || !ksCanJoin(gr)) return false;
+  const team = ksGroupTeam(gr);
+  if (team.length !== 4) return false;
   const W = socWorld(), L = W && W.P[gr.lead]; if (!CH || !ksOpen(CH) || !L) return;
-  ksSync(CH); saveGame();
-  ksLaunch(gr.dg, gr.lv, { aff: gr.aff, own: false, host: L.n }, ksGroupTeam(gr));
+  ksSync(CH); if (!saveGame()) return false;
+  ksLaunch(gr.dg, gr.lv, { aff: gr.aff, own: false, host: L.n }, team);
+  return true;
 }
 
 /* —— 找队伍、组人用的小零件：位置圆点、词缀圆点 —— */
@@ -136,7 +142,8 @@ function ksEvents(G, e) {
   const P = G.player, u = e.u && G.byId[e.u], nm = u ? (u === P ? '你' : u.name) : '';
   switch (e.k) {
     case 'ksFull': banner('镇压度够了', '#9fe0c8', 2); sfx('quest'); break;
-    case 'ksWave': banner('第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
+    case 'ksBreach': banner('断壁崩塌 · 捷径已开', '#f8cf82', 2);sfx('warn',.45);break;
+    case 'ksWave': banner(e.star?'出口守卫现身 · 镇压 20%':'第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
     case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
     case 'ksFire': if (u === P) toast('你被毕方点着了，离队友远一点！', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
     case 'ksRage': feed(nm + ' 狂怒了', '#ff7060'); break;

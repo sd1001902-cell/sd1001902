@@ -131,7 +131,10 @@ function ksChestOpen(ch, slot, rnd = MRND) {
 }
 
 /* —— 进本：用满级的本，怪按层数缩放 —— */
-function ksDungeonDef(id) { return { ...DUNGEON[id], lv: LV_CAP, ks: 1 } }
+function ksDungeonDef(id) {
+  const d={ ...DUNGEON[id], lv: LV_CAP, ks: 1 };
+  return id==='ruins'?ksStarDungeon(d):d;
+}
 // 以天鬼泽（满级五人本）为准，把前四个本的小怪、首领血量换算成同一量级，层数再往上乘
 const KS_NORM = {};
 function ksNorm(id) {
@@ -160,6 +163,7 @@ function ksInit(G, id, o) {
   for (const a of aff) has[a] = 1;
   G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
+  if(G.dg.star)ksStarInit(G);
 }
 // 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
 function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
@@ -170,6 +174,7 @@ function ksMark(G, e, S) {
   e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
 }
 function ksSpawn(G, index, S) {
+  if(S.fork)return ksStarSpawn(G,index,S);
   const K = G.ks, N = ksNorm(K.dg), hk = (S.hpK || 1) * (S.boss ? N[1] : N[0]);
   S.mobs.forEach(([m, x, y], j) => {
     const key = index + ':' + j; if (!S.boss && K.dead[key]) return;
@@ -181,6 +186,7 @@ function ksSpawn(G, index, S) {
 // 可选小怪：清过的厅回来也在（还没打的那几队）
 function ksOptSpawn(G, index) {
   const S = G.dg.stages[index]; if (!S || S.boss) return;
+  if(S.fork)return ksStarSpawn(G,index,S);
   const N = ksNorm(G.ks.dg), hk = (S.hpK || 1) * N[0], types = [S.mobs[0][0], S.mobs[Math.floor(S.mobs.length / 2)][0], S.mobs[S.mobs.length - 1][0]];
   KS_OPT_AT.forEach(([px, py], p) => types.forEach((m, i) => {
     const key = index + ':o' + p + ':' + i;
@@ -216,8 +222,9 @@ function ksTick(G, dt) {
   let fighting = false, boss = null, left = false;
   for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
-  if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
-  if (!fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
+  if(G.stage.fork)ksStarTick(G,fighting);
+  else if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+  if (!G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
   if (!K.go && fighting) { K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
   if (K.has.xiangliu) ksPools(G, dt);
   if (K.has.bifang) ksFire(G, dt, fighting);
@@ -230,7 +237,7 @@ function ksKill(G, u) {
   if (u.team === 0) { if (G.party.indexOf(u) >= 0) { K.deaths++; ev(G, { k: 'ksDeath', u: u.id }) } return }
   if (u.ksKey && !K.dead[u.ksKey]) {
     K.dead[u.ksKey] = 1;
-    const bp = u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0;
+    const bp = u.starBp || (u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0);
     if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
   }
   if (u.kind === 'boss') return;
@@ -355,6 +362,7 @@ function ksBot(u) {
 // 返回 true：这一拍我替它走了
 function ksMove(G, u, dt, foes) {
   const K = G.ks; if (!K || K.done || (u === G.player && !(G.auto && !G.manual))) return false;
+  if(G.stage.fork&&ksStarLure(G,u,foes))return true;
   if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
     let cx = 0, cy = 0, n = 0, near = false;
     for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++; if (len2(p.x - u.x, p.y - u.y) < 135) near = true }

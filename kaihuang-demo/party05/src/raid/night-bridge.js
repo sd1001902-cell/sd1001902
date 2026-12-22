@@ -375,7 +375,7 @@ function ntStoneTick(g,main,n,j,p){
     const dx=b.x-o.x,dy=b.y-o.y;
     j.along=dx*j.dx+dy*j.dy;
     j.cross=dx*j.dy-dy*j.dx;
-    const f={cx:main.arena.x,cy:main.arena.y,r:main.arena.r};
+    const f={cx:main.arena.x,cy:main.arena.y,r:main.arena.r,court:main.arena};
     // 瞄准玩家背后少许距离，刻意贴住石躯正面不能白拿一次破甲。
     const reach=dist(p,o);
     j.range=Math.min(548,reach+64,boxReach(f,o.x,o.y,aim,37));
@@ -443,6 +443,7 @@ function ntHuntSet(g,b,n,j,p){
       gates.push(m);
       const d=dist(m,b.arena);
       score-=Math.max(0,d-b.arena.r+105)*20+d*.12;
+      if(!ntRoomHas(b.arena,m.x,m.y,70))score-=10000;
       // 追猎首步不可让狼挡住玩家。
       if(!i){
         const along=(b.x-p.x)*dx+(b.y-p.y)*dy;
@@ -453,6 +454,7 @@ function ntHuntSet(g,b,n,j,p){
     }
     const exit={x:start.x+start.dx*92,y:start.y+start.dy*92};
     score-=Math.max(0,dist(exit,b.arena)-b.arena.r+40)*16;
+    if(!ntRoomHas(b.arena,exit.x,exit.y,34))score-=5000;
     // 中央起跑时也轮换折向，避免连续几轮同一线路。
     score+=s*(n.cycle%2?1:-1)*18+28*dsin(h*TAU/24+n.cycle*2);
     if(score>best){best=score;j.gates=gates;j.exit=exit}

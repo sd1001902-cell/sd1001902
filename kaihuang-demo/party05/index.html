@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e32e4013868e">
+<meta name="kh-ver" content="db130e64c9f3">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2456,50 +2456,82 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
     {k:'cast',n:'无声祷词',eff:'bolt',cast:2.25,dmg:470,cd:4.9,first:2.25,intr:1,an:'蓄力'}
   ],{noauto:1,ranged:310,prio:2});
   minor('nt_husk','黑鳞幼龙','quad',6300,221,2.1,114,20,'扑咬',[slash('灼息',196,.79,1.62,590,11,4,'喷吐')],{elite:1});
-  const areas=['雾门长桥','蔷薇内庭','失声大教堂','王座与断桥'];
+  // 四片城区保留原来的区域和首领编号，周进度按已击杀首领还原。
+  const areas=['雾林长桥','蔷薇内庭','墓穴与教堂','王座与屋顶'];
+  // 封场使用世界坐标的凸多边形。r 仍是各招式原来的施法尺度。
   const arenas=[
-    {boss:'nt_gargoyle', reg:1, x:-1430,y:1040,r:460,o:2},
-    {boss:'nt_wolf',     reg:1, x:-3260,y:1040,r:480,o:5},
-    {boss:'nt_count',    reg:2, x:-3020,y:-1140,r:470,o:7},
-    {boss:'nt_witch',    reg:2, x:-810,y:-1080,r:480,o:10},
-    {boss:'nt_rider',    reg:3, x:1370,y:-1120,r:520,o:12},
-    {boss:'nt_siren',    reg:3, x:3250,y:-1050,r:510,o:15},
-    {boss:'nt_king',     reg:4, x:3180,y:1080,r:520,o:17},
-    {boss:'nt_dragon',   reg:4, x:900,y:1080,r:600,o:20}
+    {boss:'nt_gargoyle',reg:1,x:-2680,y:1080,r:460,o:2,n:'深渊长桥',
+      rim:[[-460,-290],[-402,-336],[402,-336],[460,-290],[460,290],[402,336],[-402,336],[-460,290]]},
+    {boss:'nt_wolf',reg:1,x:-815,y:1060,r:480,o:5,n:'蚀月林地',
+      rim:[[-486,15],[-362,-277],[-104,-456],[213,-415],[430,-216],[471,85],[283,356],[-28,475],[-361,299]]},
+    {boss:'nt_count',reg:2,x:-860,y:-1100,r:470,o:7,n:'绯红宴厅',
+      rim:[[-438,-394],[438,-394],[438,306],[319,394],[-319,394],[-438,306]]},
+    {boss:'nt_witch',reg:2,x:-3090,y:-950,r:480,o:10,n:'环镜回廊',
+      rim:[[-469,-191],[-191,-469],[191,-469],[469,-191],[469,191],[191,469],[-191,469],[-469,191]]},
+    {boss:'nt_rider',reg:3,x:1030,y:960,r:520,o:12,n:'铁骑马场',
+      rim:[[-541,-377],[541,-377],[541,377],[-541,377]]},
+    {boss:'nt_siren',reg:3,x:3050,y:955,r:510,o:15,n:'失声大教堂',
+      rim:[[-382,-277],[-218,-466],[0,-535],[218,-466],[382,-277],[382,483],[-382,483]]},
+    {boss:'nt_king',reg:4,x:935,y:-870,r:520,o:17,n:'双阶王座',
+      rim:[[-496,-151],[-286,-466],[286,-466],[496,-151],[496,282],[275,470],[-275,470],[-496,282]]},
+    {boss:'nt_dragon',reg:4,x:3030,y:-1000,r:600,o:20,n:'破晓穹顶',
+      rim:[[-606,-211],[-393,-495],[315,-495],[570,-326],[616,202],[350,470],[-282,544],[-571,358]]}
   ];
+  for(const a of arenas){
+    a.w=Math.max(...a.rim.map(v=>Math.abs(v[0])))+15;
+    a.h=Math.max(...a.rim.map(v=>Math.abs(v[1])))+15;
+    a.edges=a.rim.map(([x,y],i)=>{
+      const [u,v]=a.rim[(i+1)%a.rim.length],d=Math.hypot(u-x,v-y);
+      const nx=(v-y)/d,ny=(x-u)/d;
+      return {nx,ny,h:nx*x+ny*y};
+    });
+  }
   const pack=(reg,o,x,y,...ids)=>({reg,o,at:[x,y],mobs:ids.map((id,i)=>['nt_'+id,...[[-68,0],[68,0],[0,-59],[0,60]][i]])});
   const patrol=(reg,o,pat,...ids)=>({reg,o,pat,mobs:ids.map((id,i)=>['nt_'+id,i===0?-45:45,0])});
   RAID_MAP.night={
-    w:8000,h:3840,entry:[-325,1040],hpK:5,dmgK:1.7,
+    w:8000,h:3840,entry:[-3740,1080],hpK:5,dmgK:1.7,
     regions:[
-      {id:1,n:areas[0],scene:'xinghai',x0:-4000,x1:0,y0:0,y1:1920,cp:[-325,1040]},
-      {id:2,n:areas[1],scene:'rongyan',x0:-4000,x1:0,y0:-1920,y1:0,cp:[-3250,-215]},
-      {id:3,n:areas[2],scene:'gumu',x0:0,x1:4000,y0:-1920,y1:0,cp:[245,-1080]},
-      {id:4,n:areas[3],scene:'jitan',x0:0,x1:4000,y0:0,y1:1920,cp:[3250,150]}
+      {id:1,n:areas[0],scene:'xinghai',x0:-4000,x1:0,y0:0,y1:1920,cp:[-3740,1080],mid:[-2450,1080]},
+      {id:2,n:areas[1],scene:'rongyan',x0:-4000,x1:0,y0:-1920,y1:0,cp:[-785,-174],mid:[-1010,-1090]},
+      {id:3,n:areas[2],scene:'gumu',x0:0,x1:4000,y0:0,y1:1920,cp:[180,903],mid:[1050,960]},
+      {id:4,n:areas[3],scene:'jitan',x0:0,x1:4000,y0:-1920,y1:0,cp:[420,-401],mid:[1100,-900]}
     ],
+    // 前庭北、东门同属首区。两翼全部清掉后，王宫两扇门同时可走。
     walls:[
-      {a:'h',at:0,from:-4000,to:0,gate:{c:-3250,w:360,r:1}},
-      {a:'v',at:0,from:-1920,to:0,gate:{c:-1080,w:360,r:2}},
-      {a:'h',at:0,from:0,to:4000,gate:{c:3250,w:360,r:3}},
-      {a:'v',at:0,from:0,to:1920}
+      {a:'h',at:0,from:-4000,to:0,gate:{c:-785,w:394,r:1,link:[1,2]}},
+      {a:'v',at:0,from:0,to:1920,gate:{c:903,w:394,r:1,link:[1,3]}},
+      {a:'h',at:0,from:0,to:4000,gate:{c:935,w:394,r:4,link:[3,4]}},
+      {a:'v',at:0,from:-1920,to:0,gate:{c:-1100,w:394,r:4,link:[2,4]}}
     ], arenas,
+    // 宽窄过渡的实体桥面。深渊夹在林地与前庭之间，屋顶只在伪王陨落后贯通。
+    decks:[{reg:1,x0:-3510,x1:-1890,y:1080,half:367,ramp:216},
+           {reg:4,x0:1520,x1:2330,y:-1000,half:195,ramp:185}],
+    // 两条支路绕行的中岛。西翼蔷薇泉、东翼石冢，各有一侧驻军与一侧巡逻。
+    islands:[{reg:2,x:-1980,y:-974,r:174},{reg:3,x:2075,y:739,r:141}],
+    fork:[-785,425],
     packs:[
-      pack(1,1,-812,1040,'bat','bat','guard'),
-      pack(1,3,-2170,960,'whelp','whelp','whelp'),
-      patrol(1,4,[[-2610,580],[-2610,1540]],'guard','whelp'),
-      pack(2,6,-3120,-655,'bat','bat','bat'),
-      pack(2,8,-2220,-1080,'choir','choir','guard'),
-      patrol(2,9,[[-1520,-570],[-1520,-1530]],'bat','choir'),
-      pack(3,11,779,-1130,'guard','guard','choir'),
-      pack(3,13,2070,-1220,'guard','choir','whelp'),
-      patrol(3,14,[[2510,-590],[2510,-1550]],'choir','choir'),
-      pack(4,16,3310,740,'guard','guard','choir','choir'),
-      pack(4,18,2490,1030,'husk','guard','whelp'),
-      patrol(4,19,[[1740,580],[1740,1570]],'husk','husk')
+      pack(1,1,-3300,1080,'bat','bat','guard'),
+      pack(1,3,-1850,1010,'whelp','whelp','whelp'),
+      patrol(1,4,[[-1500,455],[-1500,1590]],'guard','whelp'),
+      pack(2,6,-864,-580,'bat','bat','bat'),
+      pack(2,8,-2020,-1410,'choir','choir','guard'),
+      patrol(2,9,[[-1520,-545],[-2430,-612]],'bat','choir'),
+      pack(3,11,614,925,'guard','guard','choir'),
+      pack(3,13,2050,1090,'guard','guard','whelp'),
+      patrol(3,14,[[1850,373],[2450,414]],'choir','choir'),
+      pack(4,16,508,-899,'guard','guard','choir','choir'),
+      pack(4,18,1760,-1005,'husk','guard','whelp'),
+      patrol(4,19,[[2410,-1240],[2410,-787]],'husk','husk')
     ],
-    route:[[-325,1040],[-1430,1040],[-2170,960],[-3260,1040],[-3250,530],[-3250,0],[-3250,-215],
-      [-3020,-1140],[-2220,-1080],[-810,-1080],[0,-1080],[245,-1080],[1370,-1120],[2070,-1220],
-      [3250,-1050],[3250,0],[3250,150],[3180,1080],[2490,1030],[900,1080]]
+    roads:[
+      [[-3740,1080],[-2680,1080],[-1700,1080],[-815,1060],[-785,903]],
+      [[-785,903],[-785,425],[-785,-174],[-860,-1100],[-1560,-1390],[-2310,-1390],[-3090,-950]],
+      [[-860,-1100],[-1510,-590],[-2340,-590],[-3090,-950]],
+      [[-785,903],[180,903],[1030,960],[2080,1090],[3050,955]],
+      [[1030,960],[1680,395],[2420,395],[3050,955]],
+      [[-860,-1100],[0,-1100],[935,-870]],[[935,960],[935,-870]],
+      [[935,-870],[1700,-1000],[3030,-1000]]
+    ]
   };
   DUNGEON.night={
     n:'永夜王庭',lv:40,min:40,size:10,raid:1,map:'night',night:1,m7:1,need:{dg:'tianqing',il:50},
@@ -2518,21 +2550,6 @@ Object.assign(RAID_THEME, { tq_xiqu: ['青黑、骨白、一线暗金', '犀角�
     nt_dragon:['曜黑与熔金','断桥、龙鳞与初升的太阳']
   });
 }
-// 同一区的第二位首领必须在第一场打完后开启。
-function ntUnlocked(G,e){
-  const a=e.arena;
-  return !a||!G.bossU.some(b=>b.alive && b.arena.reg===a.reg && b.arena.o<a.o);
-}
-// 进度由本周击杀记录还原。连续清掉的区域可以跳过，保留未清区域的小怪和巡逻。
-function ntResume(G){
-  const r=G.map.regions.find(q=>!G.gates[q.id]);
-  if(!r || r.id===1)return;
-  const [x,y]=r.cp;
-  G.region=r; G.stage.n=r.n; G.door={x,y};
-  G.r3.head=r.id===4?PI/2:r.id===3?0:-PI/2;
-  G.party.forEach((p,i)=>{p.x=p.px=x+(i%5-2)*55;p.y=p.py=y+(Math.floor(i/5)-.5)*55;p.face=G.r3.head});
-}
-
 /* ================= 战斗内核：固定节拍，不碰画面，不碰存档 =================
    一秒 30 拍。同一个种子、同样的操作，算出来的结果一位不差（随机数只用 G.rnd，三角函数只用 dsin / dcos / datan2）。
    野外（field）和副本（dungeon）是同一套：单位、技能、仇恨、地上的范围、怪的招式、电脑队友。
@@ -2558,6 +2575,7 @@ function ev(G, o) {
 function addThreat(e, u, v) { e.threat[u.id] = (e.threat[u.id] || 0) + v }
 function gainRes(u, v) { u.res = Math.min(u.resMax, u.res + v) }
 function clampB(G, u) {
+  if(G.stage?.fork)ksStarClamp(G,u);
   if (G.five && u.team === 0) return khFiveClamp(G, u);
   const B = G.bounds;
   if (B.t === 'm') { clampMap(G, u); return }      /* 团本大地图（21_raidmap.js） */
@@ -2665,6 +2683,10 @@ function engage(G, e, p) {
     if (G.r3.pullT === e.id && p && isTank(G, p)) { e.target = p.id; e.khPull = p.id }
   }
   if (G.five) G.five.order = G.five.walk = false;
+  if(G.stage?.fork){
+    const s=G.ks.star;s.order=null;s.pull=0;
+    if(e.starLane!==undefined)s.plan[G.stageI]=e.starLane;
+  }
   if (!G.pull) { G.pull = true; G.pullT = G.t; ev(G, { k: 'pull' }) }
   for (const m of G.units) if (m.team === 1 && m.alive && !m.combat && !m.reset && m !== e && ((G.kind === 'dungeon' && !G.big && !(G.ks && (m.ksOpt || e.ksOpt))) || (m.pack >= 0 && m.pack === e.pack) || (m.sumBy && m.sumBy === e.id) || (e.sumBy && e.sumBy === m.id))) { m.combat = true; m.combatT = G.t; if (p) addThreat(m, p, 1) }
 }
@@ -2675,6 +2697,8 @@ function dealDmg(G, src, tg, amt, o) {
   if(src===G.player && G.khPathState?.id && !o.khSkill){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害
   if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0; // 自动基础技的穿透、顺劈不能拉到旁观怪
+  if(G.stage?.fork&&tg.team===1&&!tg.combat&&src?.team===0 &&
+      (src!==G.player||src.target!==tg.id||ksStarBlocked(ksStarBlocks(G),src,tg,0)))return 0;
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
   if (tg.fly || (tg.swal > 0 && !o.swal)) return 0;      /* 团本：飞上狱墙的穷奇、被饕餮吞进肚子的坦克打不到 */
   if (!o.khEcho && tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
@@ -3135,7 +3159,7 @@ function mobCastDone(G, e, c) {
     const ox = e.x, oy = e.y, L = Math.max(0, c.len - e.r); e.x += dcos(c.ang) * L; e.y += dsin(c.ang) * L; clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy });
     if (c.pil >= 0) { const p = G.pillars[c.pil]; p.t = 22; e.stun = a.stun; e.vulnT = a.stun; e.vulnK = a.vuln; e.swing = null; e.act = 'stag'; e.actT = 0; ev(G, { k: 'pillar', u: e.id, x: p.x, y: p.y }) }
   }
-  else if (c.id === 'line') { const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
+  else if (c.id === 'line') { if(e.starRam)ksStarCrash(G,e,c); const ox = e.x, oy = e.y; e.x += dcos(c.ang) * (a.len - e.r); e.y += dsin(c.ang) * (a.len - e.r); clampB(G, e); ev(G, { k: 'rush', u: e.id, ox, oy }) }
   else if (c.id === 'cast') {
     if (a.eff === 'bolt') { const t = G.byId[c.tid]; if (t && t.alive) addProj(G, e, t, 'vbolt', 560, { dmg: a.dmg * e.pow * e.dmgK }) }
     else if (G.raid && a.eff === 'raidShock') {
@@ -3501,6 +3525,7 @@ function mobAI(G, e, dt) {
     if (d < 12) { e.reset = false; e.hp = e.hpMax } else { e.mx = dx / d * 1.7; e.my = dy / d * 1.7 } return;
   }
   if (!e.combat) {
+    if(G.stage?.fork){ksStarIdle(G,e);return}
     if (G.five && (!G.auto || G.manual)) {
       const p = G.player;
       if (G.five.order && G.tank.alive && dist(G.tank, e) < 235) engage(G, e, G.tank);
@@ -4178,7 +4203,10 @@ function tickG(G) {
     const u = G.units[i]; if (!u.alive) { u.actT += dt; u.deadT += dt; continue }
     if (u.team === 1) { if (u.combat) G.calm = 0; mobAI(G, u, dt) } else if (u !== P) botAI(G, u, dt); else if (!manual) { if (G.kind === 'field') soloAI(G, u, dt); else botAI(G, u, dt) }
   }
-  for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') unitUpdate(G, u, dt) }
+  for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (u.alive && G.state === 'play') {
+    if(G.stage?.fork)ksStarWaypoint(G,u);
+    unitUpdate(G, u, dt)
+  } }
   // 飞行物
   for (let i = G.proj.length - 1; i >= 0; i--) {
     const p = G.proj[i]; if (G.state !== 'play') break; const src = G.byId[p.s];
@@ -4281,8 +4309,257 @@ function fieldTick(G, dt) {
 /* 五人本用同一条路连接原来的战斗场地。世界 Y = 区域中心 y + 单位 y。
    过桥中线才移动坐标原点，让柱子、踏板、潮水等机制沿用原来的局部坐标。
    每趟只记录已打通的区域数，没接战就折返的怪休眠，其他区域不进战斗循环。 */
+/* 星陨遗迹·镇石。只有这条远征采用分路，首领仍用原场地坐标、技能与掉落。
+   两处岔路各需一条完整路径（30%）和出口守卫（20%）。同一窝才联动。
+   线路、破墙和逐只击杀仅属这一趟，团灭和回走不重置。 */
+const STAR_FORK = {
+  0: {
+    n:'破碎广场', blocks:[[-453,-295,-248,295],[248,-295,453,295]],
+    lanes:[
+      {x:-730,n:'祭坛',sub:'打断祷言',col:'#c0a2eb',packs:[
+        ['acolyte','zealot','acolyte'], ['hpriest','zealot','zealot']]},
+      {x:0,n:'大道',sub:'成群信徒',col:'#ffd288',packs:[
+        ['zealot','zealot','shard','zealot'], ['shard','zealot','shard','zealot']]},
+      {x:730,n:'甬道',sub:'精英重击',col:'#fa9d7e',packs:[
+        ['hook','zealot'], ['greymane','acolyte']]}
+    ],
+    guards:['zealot','zealot','acolyte','zealot','zealot']
+  },
+  2: {
+    n:'水晶矿洞', blocks:[[-455,-295,-248,295],[248,-295,1070,295]],
+    wall:[-248,-295,248,-264],
+    lanes:[
+      {x:-730,n:'外回廊',sub:'分批清理',col:'#78ded8',packs:[
+        ['shard','shard','acolyte','shard'],['zealot','shard','acolyte','zealot']]},
+      {x:0,n:'断壁',sub:'引并封撞墙',col:'#ffcf84',packs:[
+        ['cboar','zealot','shard','shard']]}
+    ],
+    guards:['zealot','shard','acolyte','shard','zealot']
+  }
+};
+function ksStarDungeon(dg){
+  return {...dg,star:true,stages:dg.stages.map((s,i)=>STAR_FORK[i]?
+    {...s,n:STAR_FORK[i].n,scene:"starFork",fork:STAR_FORK[i],w:2140,h:1216}:s)};
+}
+function ksStarInit(g){
+  const k=g.ks;
+  k.star={plan:{0:k.has.taotie?2:k.has.bifang?0:1,2:0},open:false,order:null};
+  k.req={};
+  for(const i of [0,2]) STAR_FORK[i].guards.forEach((_,j)=>{k.req[i+':w'+j]=400});
+}
+const ksStarTag=(i,l,p)=>'fork:'+i+':'+l+':'+p+':';
+const ksStarComplete=(k,i,l,p)=>STAR_FORK[i].lanes[l].packs[p].every((_,j)=>k.dead[ksStarTag(i,l,p)+j]);
+function ksStarPassed(k,i,l){
+  const lane=STAR_FORK[i].lanes[l];
+  return (i!==2||l!==1||k.star.open)&&lane.packs.every((_,p)=>ksStarComplete(k,i,l,p));
+}
+function ksStarArmed(k,i){
+  return STAR_FORK[i].lanes.some((lane,l)=>ksStarPassed(k,i,l));
+}
+function ksStarSpawn(g,i,s){
+  const k=g.ks,f=s.fork;
+  f.lanes.forEach((lane,l)=>lane.packs.forEach((mobs,p)=>{
+    const bp=3000/lane.packs.length;
+    mobs.forEach((mob,j)=>{
+      const key=ksStarTag(i,l,p)+j;
+      if(k.dead[key])return;
+      const boar=mob==='cboar',short=i===2&&l===1,
+        x=boar?0:lane.x+(j-(mobs.length-1)*.5)*57, y=(short?-20:p?-168:165)+(j%2?16:-16);
+      const e=mkMob(g,mob,g.dg.lv,x,y,{hpK:s.hpK*ksNorm('ruins')[0]*(short?(boar?2.85:1.25):1.13),dmgK:s.dmgK,pack:800+l*10+p});
+      e.ksOpt=1;e.ksKey=key;e.starLane=l;e.starPack=p;
+      e.starBp=Math.floor(bp*(j+1)/mobs.length)-Math.floor(bp*j/mobs.length);
+      ksMark(g,e,s);
+      if(boar){
+        e.starRam=true;
+        const ab=e.abil.find(t=>t.a.k==='line');
+        ab.a={...ab.a,first:3,cd:6,len:420,wind:1.5,n:'破壁冲撞'};
+        ab.t=ab.a.first;
+      }
+    });
+  }));
+  if(ksStarArmed(k,i))ksStarWave(g,true);
+}
+function ksStarWave(g,quiet){
+  const k=g.ks,i=g.stageI,s=g.stage;
+  if(!s.fork||g.cleared)return;
+  k.star.watch=g.stageT;k.star.room=i;
+  if(g.units.some(e=>e.ksWave&&e.alive))return;
+  let n=0;
+  s.fork.guards.forEach((mob,j)=>{
+    const key=i+':w'+j;
+    if(k.dead[key])return;
+    const e=mkMob(g,mob,g.dg.lv,(j-2)*67,-500+(j%2?26:-16),{hpK:s.hpK*ksNorm('ruins')[0],dmgK:s.dmgK,pack:880});
+    e.ksKey=key;e.ksWave=true;ksMark(g,e,s);n++;
+  });
+  if(n&&!quiet)ev(g,{k:'ksWave',n,star:true});
+}
+function ksStarTick(g,fighting){
+  const k=g.ks,s=k.star,i=g.stageI;
+  if(fighting)return;
+  // 每群独立脱战，沿用清场时半血起身的规则，保留死亡罚时。
+  // 毒池、碎裂等收尾伤害仍会结算，脱战后才倒下的队员也能重新跟上。
+  if(g.state==='play'&&g.party.some(u=>u.alive))for(const u of g.party)if(!u.alive&&(g.pull||u.deadT>=3)){
+    u.alive=true;u.hp=Math.round(u.hpMax*.5);u.act='';u.stun=0;u.buffs.length=0;
+    u.target=u.pick=0;u.ai.goal=u.ai.flee=null;
+  }
+  if(g.pull&&g.t>g.pullT){g.five.readyAt=g.t+.9; g.player.target=0}
+  if(g.cleared){g.pull=false;return}
+  // 没撞开仍有外廊可过，未走的支路保留在原处，绝不会因换路丢失镇压度。
+  if(i===2&&!s.open&&ksStarComplete(k,i,1,0))s.plan[2]=0;
+  const armed=ksStarArmed(k,i);
+  if(armed&&!(s.watch===g.stageT&&s.room===i))ksStarWave(g,false);
+  // 最后一只守卫倒下才让 dungeonTick 清区，不能在两拨之间误清。
+  g.pull=armed&&g.stage.fork.guards.every((_,j)=>k.dead[i+':w'+j]);
+}
+function ksStarCrash(g,e,c){
+  if(!e.starRam||g.ks.star.open)return;
+  const dy=dsin(c.ang)*c.ab.len, t=(-264-e.y)/dy;
+  if(dy>=0||t<0||t>1||Math.abs(e.x+dcos(c.ang)*c.ab.len*t)>248)return;
+  g.ks.star.open=true;
+  ev(g,{k:'ksBreach',x:0,y:-278});
+}
+// 断壁挡路时，电脑坦克主动带并封朝北，红线定向后回到普通躲招与词缀逻辑。
+function ksStarLure(g,u,foes){
+  if(u!==g.tank||g.stageI!==2||g.ks.star.open)return false;
+  const ram=foes.find(e=>e.starRam);
+  if(!ram||ram.bc||ram.abil[0].t>3.1||ram.y< -211)return false;
+  u.target=ram.id;
+  moveTo(u,clamp(ram.x,-170,170),-230,8);
+  botAct(g,u,ram,foes,false,true);
+  return true;
+}
+
+/* 裂隙和残墙用同一组碰撞框画图和寻路。直线能走就不建图，拐弯时只看可见角点。 */
+function ksStarBlocks(g){
+  const f=g.stage.fork;
+  return f.wall&&!g.ks.star.open?[...f.blocks,f.wall]:f.blocks;
+}
+function ksStarClamp(g,u){
+  const r=u.r||0,blocks=ksStarBlocks(g);
+  // 瞬步、冲锋等一次位移可能越过整道断壁。沿实际移动方向截断，禁止落到对岸。
+  const dx=u.x-u.px,dy=u.y-u.py;
+  if(Math.abs(dx)>30||Math.abs(dy)>30){
+    const from={x:u.px,y:u.py},pad=Math.max(0,r-.01);
+    if(ksStarBlocked(blocks,from,u,pad)&&!ksStarBlocked(blocks,from,from,pad)){
+      let lo=0,hi=1;
+      for(let j=0;j<14;j++){
+        const t=(lo+hi)/2,p={x:from.x+dx*t,y:from.y+dy*t};
+        if(ksStarBlocked(blocks,from,p,pad))hi=t;else lo=t;
+      }
+      u.x=from.x+dx*lo;u.y=from.y+dy*lo;
+    }
+  }
+  for(const [x0,y0,x1,y1] of blocks){
+    const l=x0-r,t=y0-r,b=y1+r,h=x1+r;
+    if(u.x<=l||u.y<=t||u.x>=h||u.y>=b)continue;
+    if(u.py<=t)u.y=t;else if(u.py>=b)u.y=b;
+    else if(u.px<=l)u.x=l;else if(u.px>=h)u.x=h;
+    else{
+      const d=Math.min(u.x-l,h-u.x,u.y-t,b-u.y);
+      if(d===u.x-l)u.x=l;else if(d===h-u.x)u.x=h;else if(d===u.y-t)u.y=t;else u.y=b;
+    }
+  }
+}
+// Liang–Barsky 线段裁切；允许贴着边缘滑行。
+function ksStarBlocked(blocks,a,b,r){
+  for(const q of blocks){
+    const dx=b.x-a.x,dy=b.y-a.y;
+    let lo=0,hi=1;
+    if(!dx){if(a.x<=q[0]-r||a.x>=q[2]+r)continue}
+    else{
+      const l=(q[0]-r-a.x)/dx,h=(q[2]+r-a.x)/dx;
+      lo=Math.max(lo,Math.min(l,h));hi=Math.min(hi,Math.max(l,h));
+    }
+    if(!dy){if(a.y<=q[1]-r||a.y>=q[3]+r)continue}
+    else{
+      const t=(q[1]-r-a.y)/dy,bottom=(q[3]+r-a.y)/dy;
+      lo=Math.max(lo,Math.min(t,bottom));hi=Math.min(hi,Math.max(t,bottom));
+    }
+    if(hi-lo>1e-6)return true;
+  }
+  return false;
+}
+function ksStarNav(g,u,x,y,stop){
+  const blocks=ksStarBlocks(g),r=Math.max(0,u.r-.5);
+  const to={x,y,r:u.r};ksStarClamp(g,to);
+  if(!ksStarBlocked(blocks,u,to,r))return moveTo(u,to.x,to.y,stop);
+  const nodes=[u,to],b=r+11;
+  for(const [l,t,h,d] of blocks)for(const X of [l-b,h+b])for(const Y of [t-b,d+b]){
+    const p={x:X,y:Y};
+    if(Math.abs(X)<1070-r&&!ksStarBlocked(blocks,p,p,r))nodes.push(p);
+  }
+  const distTo=nodes.map(()=>Infinity),prev=[],used=[];
+  distTo[0]=0;
+  for(let k=0;k<nodes.length;k++){
+    let i=-1;
+    for(let j=0;j<nodes.length;j++)if(!used[j]&&distTo[j]<(i<0?Infinity:distTo[i]))i=j;
+    if(i<0||i===1)break;
+    used[i]=true;
+    for(let j=1;j<nodes.length;j++)if(!used[j]){
+      const d=distTo[i]+dist(nodes[i],nodes[j]);
+      if(d<distTo[j]&&!ksStarBlocked(blocks,nodes[i],nodes[j],r)){distTo[j]=d;prev[j]=i}
+    }
+  }
+  let at=1;
+  while(prev[at]>0)at=prev[at];
+  return moveTo(u,nodes[at].x,nodes[at].y,at===1?stop:3);
+}
+function ksStarWaypoint(g,u){
+  if(!g.pull||u===g.player&&g.manual||!u.alive||u.stun>0||u.cast||u.bc||u.team===1&&!u.combat)return;
+  const tg=g.byId[u.target];
+  if(!tg||!tg.alive||!u.team&&!tg.combat)return;
+  if(ksStarBlocked(ksStarBlocks(g),u,tg,Math.max(0,Math.min(u.r,tg.r)-1))){
+    u.dash=null;
+    ksStarNav(g,u,tg.x,tg.y,6);
+  }
+}
+function ksStarIdle(g,e){
+  const s=g.ks.star;
+  if(g.auto&&!g.manual||s.order){
+    // 按标记由坦克先接，队友跟随过弯时不会隔着裂隙误拉另一组。
+    if(e.id===s.pull&&g.tank?.alive&&dist(g.tank,e)<=127)engage(g,e,g.tank);
+  }else if(g.player.alive&&dist(g.player,e)<106&&!ksStarBlocked(ksStarBlocks(g),g.player,e,0))engage(g,e,g.player);
+}
+function ksStarSelect(g){
+  const k=g.ks,s=k.star,i=g.stageI;
+  const live=g.units.filter(e=>e.team===1&&e.alive&&!e.reset);
+  if(ksStarArmed(k,i))return live.find(e=>e.ksWave);
+  const lane=s.plan[i];
+  return live.find(e=>e.starLane===lane);
+}
+function ksStarOrder(g,i,l){
+  if(!g.ks?.star||!STAR_FORK[i]?.lanes[l]||g.state!=='play'||g.pull||i<g.five.done)return false;
+  const s=g.ks.star;
+  if(i===2&&l===1&&!s.open&&ksStarComplete(g.ks,2,1,0))return false;
+  s.plan[i]=l;
+  if(i===g.stageI){
+    s.order=true;g.five.walk=g.five.order=true;
+    g.player.chase=null;g.player.pick=g.player.target=0;
+  }
+  return true;
+}
+// 行进命令只到所选的下一群，手动/基础自动推进一群后停下。
+function ksStarMarch(g,u){
+  const f=g.five,s=g.ks.star;
+  if(g.cleared||g.pull||!g.stage.fork)return false;
+  if(!s.order&&(!g.auto||g.manual))return false;
+  if(!s.order&&(g.t-g.stageT<2.2||g.t<f.readyAt))return true;
+  const e=ksStarSelect(g);
+  if(!e)return true;
+  s.pull=e.id;
+  const t=g.tank?.alive?g.tank:g.player;
+  const dx=e.x-t.x, dy=e.y-t.y, len=len2(dx,dy)||1;
+  if(u===t){
+    if(g.party.some(p=>p.alive&&dist(t,p)>235))return true;
+    ksStarNav(g,u,e.x,e.y,38);
+  }else{
+    const j=g.party.indexOf(u),trailing=70+(j%2)*37;
+    ksStarNav(g,u,t.x-dx/len*trailing+(j<2?-34:34),Math.max(-570,Math.min(600,t.y-dy/len*trailing)),14);
+  }
+  return true;
+}
 function khFiveMap(dg) {
-  const gap = 1200;
+  const gap = dg.star?1260:1200;
   const regions = dg.stages.map((stage, i) => {
     const round = stage.room === 'seal';
     return { i, stage, n: stage.n, x: 0, y: -i * gap, round,
@@ -4296,7 +4573,7 @@ function khFiveMap(dg) {
 function khFiveClamp(G, u) {
   const F = G.five, i = G.stageI;
   // 战斗时南北门都封住，击退和位移也只能落在本区。尚在桥上的后排可单向进场。
-  const fighting = G.pull && !G.cleared;
+  const fighting = G.pull && (!G.cleared || G.stage?.fork);
   const j = fighting && (u === G.player || u.py <= F.regions[i].hh - u.r)
     ? i : clamp(i - Math.round(u.y / F.gap), 0, Math.min(F.done, F.regions.length - 1));
   const a = F.regions[j], center = (i - j) * F.gap;
@@ -4323,6 +4600,11 @@ function khFiveNav(G, u, x, y, stop) {
   const j = clamp(i - Math.round(u.y / F.gap), 0, F.regions.length - 1);
   const center = (i - j) * F.gap, edge = F.regions[j].hh - u.r;
   const inRoom = Math.abs(u.y - center) <= edge, lane = F.half - 36;
+  if(G.stage.fork && j===i && inRoom){
+    if(Math.abs(y)<=edge)return ksStarNav(G,u,x,y,stop);
+    if(Math.abs(u.x)>lane||Math.abs(u.y)<350||Math.sign(y)!==Math.sign(u.y))
+      return ksStarNav(G,u,0,Math.sign(y)*(edge-65),10);
+  }
   if (Math.abs(y - center) > edge) {
     // 目标还在下一段时只对准前方的桥，不能因为它靠墙而折回上一段。
     if (inRoom && Math.abs(u.x) > lane) return moveTo(u, 0, center + Math.sign(y - center) * (edge - 36), 8);
@@ -4335,7 +4617,11 @@ function khFiveNav(G, u, x, y, stop) {
 
 function khFiveRoute(G) {
   const F = G.five, P = G.player;
-  if (G.ks && ksRoute(G)) return;      /* 山海秘境：镇压度不够先去清可选小怪 */
+  if(G.stage.fork){
+    if(ksStarMarch(G,P))return;
+    if(!G.cleared){if(P.y>510)khFiveNav(G,P,0,500,8);else F.walk=false;return}
+  }
+  if (G.ks && !G.ks.star && ksRoute(G)) return;      /* 山海秘境：镇压度不够先去清可选小怪 */
   if (G.cleared) {
     if (F.walk || G.t >= F.readyAt) khFiveNav(G, P, 0, -F.gap + 275, 10);
     return;
@@ -4347,6 +4633,7 @@ function khFiveRoute(G) {
 /* 进战前玩家领路，手动及基础自动都不会被队友代开怪。全自动等坦克到场再冲锋。 */
 function khFiveWalk(G, u) {
   const F = G.five, P = G.player;
+  if(G.stage.fork&&ksStarMarch(G,u))return;
   if (F.order || G.auto && !G.manual && !G.cleared && P.y <= 285) {
     if (u === G.tank) {
       if ((!F.order && G.t - G.stageT <= 2.2) || G.party.some(p => p.alive && p.ai.walkIn)) return;
@@ -4372,6 +4659,10 @@ function khFiveWalk(G, u) {
 /* 指定寻路只走到首个未清区的入口，摇杆和施法都可立即接手。 */
 function khFiveInput(G) {
   const I = G.input, F = G.five;
+  if(G.stage.fork&&G.ks.star.order){
+    if(Math.abs(I.mx)<=.05 && Math.abs(I.my)<=.05 && !I.press.length && !I.pot && !G.pull && G.tank?.alive)return;
+    F.order=F.walk=false;G.ks.star.order=false;G.ks.star.pull=0;
+  }
   if (F.order && (G.auto || G.pull || G.cleared || !G.tank?.alive || G.player.y > 330)) F.order = false;
   if (Math.abs(I.mx) > .05 || Math.abs(I.my) > .05 || I.press.length || I.pot || G.pull && !G.cleared)
     F.walk = false;
@@ -4393,6 +4684,7 @@ function khFiveTravel(G) {
   const F = G.five, i = G.stageI, y = G.player.y;
   const step = y < -F.gap / 2 && i < F.done ? 1 : y > F.gap / 2 && i > 0 ? -1 : 0;
   if (!step || !F.regions[i + step]) return;
+  if(G.stage.fork&&G.pull)return;
   if (G.ks && ksGate(G, step)) return;      /* 山海秘境：镇压度满了才进最后一个首领的厅 */
   if (!G.cleared) F.idle = G.units.filter(e => e.team === 1 && e.alive);
   const dy = step * F.gap;
@@ -4423,6 +4715,11 @@ function setupStage(G, index, travel) {
   for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
   if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
+  if(G.ks?.star){
+    const s=G.ks.star;
+    s.order=null;s.pull=0;s.room=s.watch=null;
+    G.ks.pools.length=0;G.ks.fire=null;
+  }
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
   for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
   G.zones.length = G.proj.length = G.fz.length = G.traps.length = 0; G.pull = false; G.cleared = false; G.boss = null; G.intr = null; G.state = 'play'; G.stageT = G.t; if (!travel) G.calm = 9;
@@ -4431,7 +4728,7 @@ function setupStage(G, index, travel) {
     if (!travel) { G.five.walk = false; G.five.idle = null }
   }
   if (!travel) {
-    const sy = S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
+    const sy = S.fork ? 480 : S.room === 'seal' ? 250 : 230, pos = G.party.length > 5 ? G.party.map((u, i) => [-240 + (i % 5) * 120, sy - 40 + Math.floor(i / 5) * 80]) : [[0, sy - 40], [-55, sy + 70], [75, sy + 80], [-150, sy + 50], [150, sy + 20]];
     G.party.forEach((u, i) => { u.alive = true; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax; u.x = u.px = pos[i][0]; u.y = u.py = pos[i][1]; u.face = -PI / 2; u.buffs.length = 0; u.shield = 0; u.cast = null; u.act = ''; u.target = 0; u.dash = null; u.stun = 0; u.ai.goal = null; u.ai.dz = 0; u.mx = u.my = 0 });
   }
   if (!G.cleared && G.five?.idle) {
@@ -6604,38 +6901,49 @@ function raidMapInit(G, DG, opts) {
   G.region = M.regions[0]; G.stage = { n: G.region.n, room: 'big', boss: '' }; G.stageI = 0; G.stageT = 0; G.pull = true; G.calm = 9; G.boss = null;
   const [ex, ey] = M.entry; G.party.forEach((u, i) => { u.x = u.px = ex + ((i % 5) - 2) * 60; u.y = u.py = ey - 40 + Math.floor(i / 5) * 60; u.face = -PI / 2; u.hp = u.hpMax; u.res = CLS[u.cls].res.n === '怒气' ? 0 : u.resMax });
   mech2Stage(G); mech3Stage(G); G.r3.head = -PI / 2; G.door = { x: ex, y: ey - 40 };
-  if(G.dgId==='night')ntResume(G);      /* 中途换人从这儿跑进来（子的 crewDoor） */
+  if(G.dgId==='night')ntResume(G,done);      /* 中途换人从这儿跑进来（子的 crewDoor） */
 }
 /* 走不出地图、穿不过关着的门和墙；首领场地封住以后，里面的出不去、外面的进不来（没有 team 的点——机制算的落脚点——当成在里面） */
 function clampMap(G, u) {
   const M = G.map, hw = M.w / 2 - u.r, hh = M.h / 2 - u.r;
   if (u.x < -hw) u.x = -hw; else if (u.x > hw) u.x = hw; if (u.y < -hh) u.y = -hh; else if (u.y > hh) u.y = hh;
   for (const W of M.walls) {
-    const v = W.a === 'h', p = v ? u.y : u.x, q = v ? u.x : u.y, lim = u.r + 16; if (q < W.from - u.r || q > W.to + u.r || Math.abs(p - W.at) >= lim) continue;
-    const g = W.gate; if (g && G.gates[g.r] && Math.abs(q - g.c) <= g.w / 2 - u.r) continue;
-    const pp = u.py !== undefined ? (v ? u.py : u.px) : p, side = (pp !== W.at ? pp - W.at : p - W.at) >= 0 ? 1 : -1; if (v) u.y = W.at + side * lim; else u.x = W.at + side * lim;
+    const v = W.a === 'h', p = v ? u.y : u.x, q = v ? u.x : u.y, lim = u.r + 16;
+    const pp = u.py !== undefined ? (v ? u.py : u.px) : p;
+    // 闪现和暗影步可能一拍跨过整面墙。以穿墙交点判定是否经过门洞。
+    const crosses=G.dgId==='night'&&(pp-W.at)*(p-W.at)<0;
+    if (!crosses&&Math.abs(p-W.at)>=lim)continue;
+    const old=v?u.px:u.py,hit=crosses?old+(q-old)*(W.at-pp)/(p-pp):q;
+    if(hit<W.from-u.r||hit>W.to+u.r)continue;
+    const g = W.gate;
+    if (g && (G.dgId==='night'?ntGateOpen(G,g):G.gates[g.r]) && Math.abs(hit-g.c)<=g.w/2-u.r) continue;
+    const side=(pp!==W.at?pp-W.at:p-W.at)>=0?1:-1;
+    if(v)u.y=W.at+side*lim;else u.x=W.at+side*lim;
   }
+  if(G.dgId==='night'){ntDeckBound(G,u);ntIslandBound(G,u)}
   const S = G.seal; if (S && S.closed) {
     const dx = u.x - S.x, dy = u.y - S.y, d = len2(dx, dy) || 1, inside = u.team === undefined || (u.team === 0 ? u.sealIn : u.id === S.b || u.sumBy === S.b);
+    if (inside && S.court) { ntRoomClip(S.court,u,u.r);return }
     if (inside) { const m = S.r - u.r; if (d > m) { u.x = S.x + dx / d * m; u.y = S.y + dy / d * m } }
     else if (u.team === 0) { const m = S.r + u.r + 4; if (d < m) { u.x = S.x + dx / d * m; u.y = S.y + dy / d * m } }
   }
 }
 /* 首领场地（机制要用的范围）：封着的时候是那一圈，不然照旧是房间 */
-function fightBox(G) { const S = G.seal; if (G.big && S) return { cx: S.x, cy: S.y, r: S.r, hw: S.r, hh: S.r }; const B = G.bounds; return B.t === 'c' ? { cx: 0, cy: 0, r: B.r, hw: B.r, hh: B.r } : { cx: 0, cy: 0, hw: B.w / 2, hh: B.h / 2 } }
+function fightBox(G) { const S = G.seal; if (G.big && S) return { cx: S.x, cy: S.y, r: S.r, hw: S.r, hh: S.r, court:S.court }; const B = G.bounds; return B.t === 'c' ? { cx: 0, cy: 0, r: B.r, hw: B.r, hh: B.r } : { cx: 0, cy: 0, hw: B.w / 2, hh: B.h / 2 } }
 /* 从 (x, y) 朝 an 方向走到场地边上有多远（留出 m） */
 function boxReach(F, x, y, an, m) {
+  if(F.court)return ntRoomRay(F.court,x,y,an,m);
   const c = dcos(an), s = dsin(an);
   if (F.r) { const ox = x - F.cx, oy = y - F.cy, R = F.r - m, b = ox * c + oy * s, cc = ox * ox + oy * oy - R * R, D = b * b - cc; return D > 0 ? -b + Math.sqrt(D) : 0 }
   return Math.min(c > .01 ? (F.cx + F.hw - m - x) / c : c < -.01 ? (F.cx - F.hw + m - x) / c : 1e9, s > .01 ? (F.cy + F.hh - m - y) / s : s < -.01 ? (F.cy - F.hh + m - y) / s : 1e9);
 }
-const inBox = (F, x, y, m) => F.r ? len2(x - F.cx, y - F.cy) <= F.r - m : Math.abs(x - F.cx) <= F.hw - m && Math.abs(y - F.cy) <= F.hh - m;
+const inBox = (F, x, y, m) => F.court?ntRoomHas(F.court,x,y,m): F.r ? len2(x - F.cx, y - F.cy) <= F.r - m : Math.abs(x - F.cx) <= F.hw - m && Math.abs(y - F.cy) <= F.hh - m;
 /* 不在打的怪：远的睡着；巡逻的在两个点之间来回走；有人走近整窝冲过来（首领等玩家开怪） */
 function raidIdle(G, e, dt) {
-  if (e.arena) return;
+  if (e.arena || G.dgId==='night'&&G.seal) return;
   const P = G.player; if (Math.abs(e.x - P.x) > 1700 || Math.abs(e.y - P.y) > 1300) return;
   // 部分复活点在巡逻范围内。主动重整后继续巡逻，等玩家行动再恢复警戒。
-  if (!G.khRegrouping) for (const p of G.party) if (p.alive && !(p.swal > 0) && dist(p, e) < e.aggro) { engage(G, e, p); return }
+  if (!G.khRegrouping) for (const p of G.party) if (p.alive && !(p.swal > 0) && dist(p, e) < e.aggro && (G.dgId!=='night'||regionAt(G.map,p.x,p.y)?.id===e.pk?.reg)) { engage(G, e, p); return }
   const pt = e.pat && e.pk.pat; if (pt) { const k = e.pat.i, tx = pt[k][0] + e.pkOff[0], ty = pt[k][1] + e.pkOff[1], dx = tx - e.x, dy = ty - e.y, d = len2(dx, dy); if (d < 8) e.pat.i = 1 - k; else { e.mx = dx / d * .45; e.my = dy / d * .45 } }
 }
 /* 玩家领队；玩家暂时离场时队友跟着主坦等待 */
@@ -6644,10 +6952,15 @@ function raidLeader(G) { const P = G.player; if (P.alive && !(P.swal > 0)) retur
 function navTo(G, u, x, y, stop) {
   const M = G.map, ra = regionAt(M, u.x, u.y), rb = regionAt(M, x, y);
   if (ra && rb && ra !== rb) {
-    const nx = M.regions[M.regions.indexOf(ra) + (rb.id > ra.id ? 1 : -1)], W = nx && gateBetween(M, ra, nx);
+    const nx = M.regions[M.regions.indexOf(ra) + (rb.id > ra.id ? 1 : -1)], W = G.dgId==='night'?ntFirstGate(G,ra.id,rb.id):nx && gateBetween(M, ra, nx);
     if (W) { const g = W.gate, v = W.a === 'h', sa = Math.sign(v ? (ra.y0 + ra.y1) / 2 - W.at : (ra.x0 + ra.x1) / 2 - W.at), off = (v ? u.x : u.y) - g.c, near = Math.abs((v ? u.y : u.x) - W.at) < 130, k = Math.abs(off) < g.w / 2 - 30 && near ? -110 : 95;
-      if (v) moveTo(u, g.c, W.at + sa * k, 10); else moveTo(u, W.at + sa * k, g.c, 10); return false }
+      x=v?g.c:W.at+sa*k; y=v?W.at+sa*k:g.c;
+      if(G.dgId==='night'){
+        const pt=ntTerrainPath(G,u,x,y);if(pt){x=pt[0];y=pt[1]}
+      }
+      moveTo(u,x,y,10);return false }
   }
+  if(G.dgId==='night'){const pt=ntTerrainPath(G,u,x,y);if(pt){moveTo(u,pt[0],pt[1],8);return false}}
   return moveTo(u, x, y, stop);
 }
 const raidFighting = G => G.units.some(e => e.team === 1 && e.alive && e.combat);
@@ -6660,7 +6973,13 @@ function raidPullTarget(G) {
   for (const e of G.units) {
     if (e.team !== 1 || !e.alive || e.combat || e.reset || e.m7main) continue;
     const d = dist(P, e);
-    if (e.arena) { if(G.dgId==='night'&&!ntUnlocked(G,e))continue; if (e.arena.reg === r.id && (d <= 650 || dist(P, e.arena) < e.arena.r - 30)) return e }
+    if (e.arena) {
+      if(e.arena.reg!==r.id)continue;
+      if(G.dgId==='night'){
+        if(!ntUnlocked(G,e))continue;
+        if(d<=bd){best=e;bd=d}
+      }else if(d<=650||dist(P,e.arena)<e.arena.r-30)return e;
+    }
     else if (d < bd && regionAt(G.map, e.x, e.y) === r) { best = e; bd = d }
   }
   return best;
@@ -6675,6 +6994,13 @@ function raidCanPull(G, e, u) {
 function raidFollow(G, u, L) {
   const R = G.r3; if (L.moving) R.head = L.face; const h = R.head === undefined ? -PI / 2 : R.head, fol = G.party.filter(p => p.alive && p !== L && !(p.swal > 0)), i = fol.indexOf(u), S = RAID_FORM[Math.max(0, i) % RAID_FORM.length];
   const ch = dcos(h), sh = dsin(h), g = { x: L.x + ch * S[0] - sh * S[1], y: L.y + sh * S[0] + ch * S[1], r: u.r }; clampB(G, g);
+  // 领队过了岔门就先过门，再恢复队形。背后的队形点可能仍在上一个区。
+  if(G.dgId==='night'){
+    const r=regionAt(G.map,L.x,L.y);
+    if(regionAt(G.map,u.x,u.y)!==r){navTo(G,u,L.x,L.y,12);return}
+    const m=u.r+23;
+    g.x=clamp(g.x,r.x0+m,r.x1-m);g.y=clamp(g.y,r.y0+m,r.y1-m);
+  }
   if (len2(g.x - u.x, g.y - u.y) > 26) navTo(G, u, g.x, g.y, 10);
 }
 /* 开怪前队友只跟随，绝不替玩家寻路或启动下一场。 */
@@ -6685,19 +7011,23 @@ function raidWalk(G, u, dt) {
 /* 每一拍（dungeonTick 转过来）：玩家在哪个区域、首领场地封不封、首领倒了开门和掉落、打完扶起倒下的队友、手动领队时谁去开怪 */
 function raidMapTick(G, dt) {
   const M = G.map, R = G.r3, P = G.player, I = G.input;
-  { const r = regionAt(M, P.x, P.y); if (r && r !== G.region) { G.region = r; G.stage.n = r.n; G.door = { x: r.cp[0], y: r.cp[1] }; ev(G, { k: 'region', n: r.n, id: r.id }) } }
+  { const r = regionAt(M, P.x, P.y); if (r && r !== G.region) { G.region = r; G.stage.n = r.n;
+    const [x,y]=G.dgId==='night'?ntCheckPoint(G,r):r.cp; G.door={x,y}; ev(G, { k: 'region', n: r.n, id: r.id }) } }
   for (const e of G.bossU) {
-    if (e.alive && e.combat && !G.seal) { G.seal = { x: e.arena.x, y: e.arena.y, r: e.arena.r, b: e.id, t: 3, closed: 0 }; G.boss = e; R.pullT = 0; for (const p of G.party) p.sealIn = 0; ev(G, { k: 'seal', u: e.id, t: 3 }); khDutyStart(G, e) }
+    if (e.alive && e.combat && !G.seal) { G.seal = { x: e.arena.x, y: e.arena.y, r: e.arena.r, b: e.id, t: 3, closed: 0 }; if(e.arena.edges)G.seal.court=e.arena; G.boss = e; R.pullT = 0; for (const p of G.party) p.sealIn = 0; ev(G, { k: 'seal', u: e.id, t: 3 }); khDutyStart(G, e) }
     if (!e.alive && !e.r3done) {
       e.r3done = 1; const reg = e.arena.reg, left = G.bossU.filter(b => b.alive).length; G.stage.boss = e.mob; if (G.boss === e) G.boss = null; G.seal = null;
       if (G.bossU.filter(b => b.arena.reg === reg).every(b => !b.alive) && !G.gates[reg]) { G.gates[reg] = 1; ev(G, { k: 'gateOpen', r: reg }) }
+      if(G.dgId==='night'&&G.region.id===reg){const [x,y]=ntCheckPoint(G,G.region);G.door={x,y}}
       ev(G, { k: 'clear', i: Math.max(0, G.dg.stages.findIndex(s => s.boss === e.mob)), boss: e.mob, last: left ? 0 : 1 }); if (!left) { G.result = 'win'; G.state = 'ending'; G.endIn = 2.8 }
     }
   }
   const S = G.seal; if (S) { const e = G.byId[S.b];
     if (!e || !e.alive || e.reset) { G.seal = null; if (G.boss === e) G.boss = null; ev(G, { k: 'unseal' }) }
     else if (!S.closed && (S.t -= dt) <= 0) { S.closed = 1;
-      for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (d <= S.r - p.r) p.sealIn = 1; else if (d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d; p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k; p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }
+      for (const p of G.party) if (p.alive) { const dx = p.x - S.x, dy = p.y - S.y, d = len2(dx, dy) || 1; if (S.court?ntRoomHas(S.court,p.x,p.y,p.r):d <= S.r - p.r) p.sealIn = 1; else if (S.court || d < S.r + 900) { const ox = p.x, oy = p.y, k = (S.r - 50) / d;
+          if(S.court){ntRoomClip(S.court,p,50);p.px=p.x;p.py=p.y}
+          else{p.x = p.px = S.x + dx * k; p.y = p.py = S.y + dy * k} p.sealIn = 1; p.dash = null; ev(G, { k: 'blink', u: p.id, ox, oy }) } }
       ev(G, { k: 'sealClose', u: e.id }) } }
   const fight = raidFighting(G); if (fight) R.waitT = 0;
   if (!fight && G.calm > 3) for (const u of G.party) if (!u.alive) { u.alive = true; u.hp = Math.round(u.hpMax * .3); u.act = ''; u.buffs.length = 0; u.swal = 0; u.habs = 0; ev(G, { k: 'revive', u: u.id }) }
@@ -6718,7 +7048,7 @@ function raidRespawn(G) {
   G.khRegrouping = G.khRetreat==='manual';
   G.auto = false; G.manual = true; G.khDuty = G.khNotice = null; G.khRetreat = G.khSwingUntil = 0; if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); G.input.pull = 0;
   G.input.press.length = 0; G.input.hold.fill(0); G.player.chase = G.player.queue = null;
-  const M = G.map, r = G.region || M.regions[0], [cx, cy] = r.cp;
+  const M = G.map, r = G.region || M.regions[0], [cx, cy] = G.dgId==='night'?ntCheckPoint(G,r):r.cp;
   for (const e of G.units) if (e.team === 1 && e.alive && (e.combat || e.reset)) {
     mobReset(G, e); if (!e.alive) continue; e.reset = false; e.x = e.px = e.hx; e.y = e.py = e.hy; e.hp = e.hpMax; e.stun = 0; e.bc = null; e.swing = null; e.act = '';
     if (e.kind === 'boss') { e.khPull = 0; e.dmgK = 1; e.enr = 0; e.stacks = 0; e.flyDone = 0; e.fly = null; e.r3a = null; e.face = PI / 2; e.guardK = 0; ydReset(G, e) }
@@ -6732,7 +7062,7 @@ function raidRespawn(G) {
 function raidNear(G, u) {
   const M = G.map, ra = regionAt(M, u.x, u.y); let best = null, bd = 600;
   for (const e of G.units) { if (e.team === u.team || !e.alive || e.reset) continue; const d = dist(u, e) - e.r; if (d >= bd) continue;
-    if (e.arena && dist(u, e.arena) > e.arena.r) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && !G.gates[Math.min(ra.id, rb.id)]) continue; bd = d; best = e }
+    if (e.arena && (G.dgId==='night'?(!ntUnlocked(G,e)||!ntRoomHas(e.arena,u.x,u.y)):dist(u,e.arena)>e.arena.r)) continue; const rb = regionAt(M, e.x, e.y); if (ra && rb && ra !== rb && (G.dgId==='night'||!G.gates[Math.min(ra.id, rb.id)])) continue; bd = d; best = e }
   return best;
 }
 
@@ -9108,6 +9438,176 @@ function botTalUnit(G, u) {
    伤害从 1.08 降到 1.07、遗迹伤害再乘 0.9：碎星巨像按血量百分比的机制在高层一失误就全队倒，遗迹团灭次数是别的本的几倍。 */
 const KH_KEYSTONE = { grow: 1.07, hpGrow: 1.045, talK: 2.16, hp: 1, dmg: 1, dgHp: {}, dgDmg: { ruins: .9 }, tald: [1.2, 1.6],
   limit: { ruins: 480, xiong: 465, xuangong: 480, liubo: 475, tiangui: 460 } };      // 加了第二波和三只一队的可选小怪以后重定（原来 375–395）
+/* 永夜王庭。boss 次序仍按周记录存，通路、合流和复活点由未击杀的首领推算。 */
+function ntGateOpen(g,gate) {
+  return gate.r===4 ? ntRegionOpen(g,4) : !!g.gates[gate.r];
+}
+function ntRegionOpen(g,id){
+  return id===1||!!g.gates[1]&&(id!==4||!!g.gates[2]&&!!g.gates[3]);
+}
+function ntUnlocked(g,e){
+  const a=e.arena;
+  return !a||ntRegionOpen(g,a.reg)&&!g.bossU.some(b=>b.alive&&b.arena.reg===a.reg&&b.arena.o<a.o);
+}
+function ntGateText(g,id){
+  if(id===1)return '前庭开了 · 向北进蔷薇内庭，向东入墓穴';
+  if(id===4)return '永夜散尽 · 王庭重见晨光';
+  if(g.gates[2]&&g.gates[3])return '双翼已清 · 可走近路直达王宫';
+  return '近路已开 · 前往'+(id===2?'东翼墓穴':'西翼内庭');
+}
+// 直达门或最短开放路径上的首道门。角色和目标之间不再假设区域编号顺次相邻。
+function ntFirstGate(g,from,to){
+  if(from===to)return null;
+  const q=[{id:from,first:null}];
+  let mask=1<<from;
+  for(const cur of q)for(const w of g.map.walls){
+    const v=w.gate;if(!v||!v.link.includes(cur.id)||!ntGateOpen(g,v))continue;
+    const id=v.link[0]===cur.id?v.link[1]:v.link[0];
+    if(id===to)return cur.first||w;
+    if(mask&(1<<id))continue;
+    mask|=1<<id;q.push({id,first:cur.first||w});
+  }
+  return null;
+}
+function ntCheckPoint(g,reg){
+  const next=g.bossU.find(b=>b.alive&&b.arena.reg===reg.id);
+  if(reg.id===1&&g.gates[1])return g.map.fork;
+  if(next&&next.arena!==g.map.arenas.find(a=>a.reg===reg.id))return reg.mid;
+  return reg.cp;
+}
+function ntMoveParty(g,r,cp){
+  const [x,y]=cp;
+  g.region=r;g.stage.n=r.n;g.door={x,y};
+  g.r3.head=r.id===2?-Math.PI/2:0;
+  g.party.forEach((u,i)=>{
+    u.x=u.px=x+(i%5-2)*48;u.y=u.py=y+(Math.floor(i/5)-.5)*55;
+    u.face=g.r3.head;u.mx=u.my=u.target=u.ftarget=0;u.chase=u.queue=u.dash=null;
+    if(u.ai){u.ai.walkIn=u.ai.goal=null}
+    if(u.pet){u.pet.x=u.pet.px=u.x;u.pet.y=u.pet.py=u.y}
+  });
+}
+function ntResume(g,done=[]){
+  // 保持首领和召唤物编号稳定。前一个首领已击杀时，沿途卫兵不再堵复活点。
+  for(const e of g.units)if(e.pk&&g.map.arenas.some(a=>a.reg===e.pk.reg&&a.o>e.pk.o&&done.includes(a.boss)))e.alive=false;
+  let r=g.map.regions.find(q=>!g.gates[q.id]);
+  // 先打东翼并停在骑士之后时，续打教堂。未动过的双翼仍可从前庭选择。
+  if(r?.id===2&&!g.gates[3]&&g.bossU.some(b=>b.mob==='nt_count')){
+    r=g.map.regions[g.bossU.some(b=>b.mob==='nt_rider')?0:2];
+  }
+  if(r)ntMoveParty(g,r,ntCheckPoint(g,r));
+}
+// 附近首领和战斗始终优先，传送只在该翼完成并脱战后可用，不能用来跳过首领。
+function ntShortcut(g){
+  if(!g||g.dgId!=='night'||g.state!=='play'||g.seal||!g.player.alive||raidFighting(g)||g.gates[4])return null;
+  const id=g.region.id;
+  if(id===2||id===3){
+    if(!g.gates[id])return null;
+    return g.map.regions[(g.gates[2]&&g.gates[3]?4:5-id)-1];
+  }
+  if(id===1&&g.gates[1]&&g.gates[2]&&g.gates[3])return g.map.regions[3];
+  return null;
+}
+function ntTravel(g,dest){
+  if(!dest||dest!==ntShortcut(g)||g.party.some(u=>!u.alive))return false;
+  ntMoveParty(g,dest,ntCheckPoint(g,dest));
+  g.input.pull=0;g.input.target=0;g.proj.length=g.zones.length=g.traps.length=g.fz.length=0;
+  ev(g,{k:'region',id:dest.id,n:dest.n});
+  return true;
+}
+// 法线指向封场外。画线、人物半径、冲撞终点和 AI 候选点全部读同一组边。
+function ntRoomHas(a,x,y,pad=0){
+  const dx=x-a.x,dy=y-a.y;
+  for(const e of a.edges)if(e.nx*dx+e.ny*dy>e.h-pad+1e-6)return false;
+  return true;
+}
+function ntRoomClip(a,u,pad){
+  const dx=u.x-a.x,dy=u.y-a.y;
+  let k=1;
+  for(const e of a.edges){
+    const dot=e.nx*dx+e.ny*dy;
+    if(dot>e.h-pad)k=Math.min(k,(e.h-pad)/dot);
+  }
+  if(k<1){u.x=a.x+dx*k;u.y=a.y+dy*k}
+  return u;
+}
+function ntRoomRay(a,x,y,t,pad){
+  const dx=dcos(t),dy=dsin(t);
+  let limit=Infinity;
+  for(const e of a.edges){
+    const dd=e.nx*dx+e.ny*dy;
+    if(dd>1e-6)limit=Math.min(limit,(e.h-pad-(x-a.x)*e.nx-(y-a.y)*e.ny)/dd);
+  }
+  return Math.max(0,limit);
+}
+// 桥头外宽内窄，避免侧面撞入桥时瞬移。屋顶的吊桥由伪王死亡触发放下。
+function ntSpan(d,x){
+  const k=Math.min(x-d.x0,d.x1-x)/d.ramp;
+  return d.half+Math.max(0,1-k)*(1120-d.half);
+}
+// 落点沿法线贴住中岛。与首领场地互不重叠，冲锋、闪现和队形落点也走同一约束。
+function ntIslandBound(g,u){
+  for(const p of g.map.islands){
+    const dx=u.x-p.x,dy=u.y-p.y,r=p.r+u.r;
+    if(dx*dx+dy*dy>=r*r)continue;
+    let a=datan2(dy,dx);
+    // 战斗追击向圆心正撞时，给非玩家单位一个切向分量，避免反复撞在同一个点。
+    if(u.team!==undefined&&u!==g.player&&u.px!==undefined){
+      const vx=u.x-u.px,vy=u.y-u.py,speed=len2(vx,vy);
+      if(speed>0&&speed<30&&Math.abs(dx*vy-dy*vx)<speed*r*.22)a+=speed/r*.3;
+    }
+    u.x=p.x+dcos(a)*(r+.03);u.y=p.y+dsin(a)*(r+.03);
+  }
+}
+function ntIslandPath(g,u,x,y){
+  const dx=x-u.x,dy=y-u.y,dd=dx*dx+dy*dy;
+  if(dd<1)return null;
+  for(const p of g.map.islands){
+    const r=p.r+u.r,ox=p.x-u.x,oy=p.y-u.y;
+    const t=clamp((ox*dx+oy*dy)/dd,0,1);
+    if(t<=0||len2(ox-t*dx,oy-t*dy)>=r-.1)continue;
+    // 走圆弧上的下一个点，目标偏向哪条路就绕哪侧。两侧等距取固定方向。
+    const side=ox*dy-oy*dx>=0?-1:1;
+    const a=datan2(-oy,-ox)+side*.39;
+    return [p.x+dcos(a)*(r+23),p.y+dsin(a)*(r+23)];
+  }
+  return null;
+}
+function ntDeckBound(g,u){
+  const d=g.map.decks[u.x<0?0:1];
+  if(u.x<d.x0||u.x>d.x1||(u.y<0)!==(d.y<0))return;
+  const dy=u.y-d.y,distY=Math.abs(dy)+u.r;
+  if(distY>ntSpan(d,u.x)){
+    const room=d.ramp*clamp((1120-distY)/(1120-d.half),0,1);
+    if(u.x<d.x0+d.ramp)u.x=Math.min(u.x,d.x0+room);
+    else if(u.x>d.x1-d.ramp)u.x=Math.max(u.x,d.x1-room);
+    const h=ntSpan(d,u.x)-u.r;
+    u.y=d.y+clamp(dy,-h,h);
+  }
+  if(d.reg===4&&u.team===0&&g.bossU.some(e=>e.alive&&e.mob==='nt_king'))u.x=Math.min(u.x,d.x0+90-u.r);
+}
+function ntTerrainPath(g,u,x,y){
+  const mid=ntIslandPath(g,u,x,y);
+  if(mid)return mid;
+  const d=g.map.decks[u.x<0?0:1];
+  if((u.y<0)!==(d.y<0)||Math.max(x,u.x)<=d.x0||Math.min(x,u.x)>=d.x1)return null;
+  const left=d.x0+d.ramp,right=d.x1-d.ramp,edge=d.half-35;
+  if(Math.max(u.x,x)<left||Math.min(u.x,x)>right)return null;
+  if(u.x<left&&x>=left&&Math.abs(u.y-d.y)>edge)return [left,d.y];
+  if(u.x>right&&x<=right&&Math.abs(u.y-d.y)>edge)return [right,d.y];
+  if(Math.abs(y-d.y)>edge){
+    if(u.x<right&&x>right)return [right+12,d.y];
+    if(u.x>left&&x<left)return [left-12,d.y];
+  }
+  return null;
+}
+// 封印、战斗预警、全图和场地铺装共用路径。
+function ntArenaPath(c,a,x,y,k,l){
+  for(let i=0;i<a.rim.length;i++){
+    const p=a.rim[i],u=x+p[0]*k,v=y+p[1]*l;
+    if(i)c.lineTo(u,v);else c.moveTo(u,v);
+  }
+  c.closePath();
+}
 /* 永夜王庭。地形、召唤物、读条和队员的动作共享战斗时钟。
    战区自行调度多个技能。cast 只描述当前需要避让的读条，不暂停首领常规 AI。 */
 // 2026-12-19 压场招式上线，普通和英雄的远征手记都换新版，进本各弹一次。
@@ -9172,7 +9672,7 @@ function ntLine(g,a,b,col='#ffd477',solid=false){
 function ntNear(b,x,y,pad=52) {
   const a=b.arena, dx=x-a.x,dy=y-a.y,d=len2(dx,dy);
   if(d>a.r-pad){x=a.x+dx*(a.r-pad)/d;y=a.y+dy*(a.r-pad)/d}
-  return {x,y};
+  return a.edges?ntRoomClip(a,{x,y},pad):{x,y};
 }
 function ntSpawn(g,b,key,p,extra){
   const q=mkMob(g,key,b.lv,p.x,p.y,Object.assign({sumBy:b.id},extra));
@@ -9775,7 +10275,7 @@ function ntStoneTick(g,main,n,j,p){
     const dx=b.x-o.x,dy=b.y-o.y;
     j.along=dx*j.dx+dy*j.dy;
     j.cross=dx*j.dy-dy*j.dx;
-    const f={cx:main.arena.x,cy:main.arena.y,r:main.arena.r};
+    const f={cx:main.arena.x,cy:main.arena.y,r:main.arena.r,court:main.arena};
     // 瞄准玩家背后少许距离，刻意贴住石躯正面不能白拿一次破甲。
     const reach=dist(p,o);
     j.range=Math.min(548,reach+64,boxReach(f,o.x,o.y,aim,37));
@@ -9843,6 +10343,7 @@ function ntHuntSet(g,b,n,j,p){
       gates.push(m);
       const d=dist(m,b.arena);
       score-=Math.max(0,d-b.arena.r+105)*20+d*.12;
+      if(!ntRoomHas(b.arena,m.x,m.y,70))score-=10000;
       // 追猎首步不可让狼挡住玩家。
       if(!i){
         const along=(b.x-p.x)*dx+(b.y-p.y)*dy;
@@ -9853,6 +10354,7 @@ function ntHuntSet(g,b,n,j,p){
     }
     const exit={x:start.x+start.dx*92,y:start.y+start.dy*92};
     score-=Math.max(0,dist(exit,b.arena)-b.arena.r+40)*16;
+    if(!ntRoomHas(b.arena,exit.x,exit.y,34))score-=5000;
     // 中央起跑时也轮换折向，避免连续几轮同一线路。
     score+=s*(n.cycle%2?1:-1)*18+28*dsin(h*TAU/24+n.cycle*2);
     if(score>best){best=score;j.gates=gates;j.exit=exit}
@@ -10618,10 +11120,15 @@ const NT_CHAPEL=(()=>{
       const ang=i*TAU/16,dx=dcos(ang),dy=dsin(ang);
       if(turn&&(p.x-b.x)*dx+(p.y-b.y)*dy>reach*.82)continue;
       const behind={x:b.x+245*dx,y:b.y+245*dy};
-      if(dist(behind,b.arena)>b.arena.r-42)continue;
+      if(dist(behind,b.arena)>b.arena.r-42||!ntRoomHas(b.arena,behind.x,behind.y,42))continue;
       const v=dist(p,behind)+((i+n.cycle)%5)*18;
       if(v>=score)continue;
       score=v;j.behind=behind;j.pillar={x:b.x+155*dx,y:b.y+155*dy};
+    }
+    if(score===Infinity){
+      // 角落朝墙时，回到能容下冲锋的方向，不能沿用上一次柱位。
+      const t=datan2(b.arena.y-b.y,b.arena.x-b.x),dx=dcos(t),dy=dsin(t);
+      j.behind={x:b.x+245*dx,y:b.y+245*dy};j.pillar={x:b.x+155*dx,y:b.y+155*dy};
     }
     j.at=g.t+Math.max(j.tries>1?3:3.65,dist(p,j.behind)/Math.max(120,p.spd)+1.1);
     j.until=j.at+1.69;
@@ -11341,7 +11848,8 @@ const NT_TERROR=(()=>{
   }
   function randIn(g,a,pad=60){
     const r=(a.r-pad)*Math.sqrt(g.rnd()),t=g.rnd()*TAU;
-    return {x:a.x+dcos(t)*r,y:a.y+dsin(t)*r};
+    const v={x:a.x+dcos(t)*r,y:a.y+dsin(t)*r};
+    return a.edges?ntRoomClip(a,v,pad):v;
   }
   function pickPeople(g,count,noTank=true){
     const pool=liveP(g).filter(u=>!(noTank&&isTank(g,u)));
@@ -11667,7 +12175,7 @@ const NT_TERROR=(()=>{
   }
   function score(g,b,u,st,x,y){
     const a=arenaOf(b);
-    if(len2(x-a.x,y-a.y)>a.r-34)return 1e9;
+    if(len2(x-a.x,y-a.y)>a.r-34||a.edges&&!ntRoomHas(a,x,y,22))return 1e9;
     let v=len2(x-u.x,y-u.y)/Math.max(110,u.spd||150);
     if(unsafe(st.danger,x,y,u.r+16))v+=40;
     if(unsafe(st.next,x,y,u.r+10))v+=2.2;
@@ -11778,7 +12286,7 @@ const NT_TERROR=(()=>{
     if(s.k==='half'){
       // 半场只画场地里的部分。
       const b=g.byId[g.night.b],a=arenaOf(b),[x,y]=W2S(a.x,a.y),z=VIEW.z;
-      c.clip();c.beginPath();c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);c.clip();
+      c.clip();c.beginPath();if(a.edges)ntArenaPath(c,a,x,y,z,z*KY);else c.ellipse(x,y,a.r*z,a.r*z*KY,0,0,TAU);c.clip();
     }
     c.fillStyle=col[0];c.fill('evenodd');
     if(s.k==='half'){
@@ -13845,6 +14353,9 @@ function raidBosses(id) { const out = []; for (const S of DUNGEON[id].stages) if
 /* 进团本从第几关开始：这周一个没打从头来；打过的直接到下一个没打的首领那一关；全打完了返回 -1 */
 function raidFrom(ch, id, heroic=false) {
   const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch,heroic).done; if (!done.length) return 0;
+  // 王庭先清东翼时，集合石展示正在推进的教堂首领，与进本落点一致。
+  if(id==='night'&&done.includes('nt_wolf')&&done.includes('nt_rider')&&!done.includes('nt_siren')&&!done.includes('nt_count'))
+    return D.stages.findIndex(s=>s.boss==='nt_siren');
   for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
 }
 
@@ -15245,7 +15756,10 @@ function ksChestOpen(ch, slot, rnd = MRND) {
 }
 
 /* —— 进本：用满级的本，怪按层数缩放 —— */
-function ksDungeonDef(id) { return { ...DUNGEON[id], lv: LV_CAP, ks: 1 } }
+function ksDungeonDef(id) {
+  const d={ ...DUNGEON[id], lv: LV_CAP, ks: 1 };
+  return id==='ruins'?ksStarDungeon(d):d;
+}
 // 以天鬼泽（满级五人本）为准，把前四个本的小怪、首领血量换算成同一量级，层数再往上乘
 const KS_NORM = {};
 function ksNorm(id) {
@@ -15274,6 +15788,7 @@ function ksInit(G, id, o) {
   for (const a of aff) has[a] = 1;
   G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
+  if(G.dg.star)ksStarInit(G);
 }
 // 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
 function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
@@ -15284,6 +15799,7 @@ function ksMark(G, e, S) {
   e.ksBig = e.kind === 'boss' || MOB[e.mob].hp >= avg * 1.3 ? 1 : 0;
 }
 function ksSpawn(G, index, S) {
+  if(S.fork)return ksStarSpawn(G,index,S);
   const K = G.ks, N = ksNorm(K.dg), hk = (S.hpK || 1) * (S.boss ? N[1] : N[0]);
   S.mobs.forEach(([m, x, y], j) => {
     const key = index + ':' + j; if (!S.boss && K.dead[key]) return;
@@ -15295,6 +15811,7 @@ function ksSpawn(G, index, S) {
 // 可选小怪：清过的厅回来也在（还没打的那几队）
 function ksOptSpawn(G, index) {
   const S = G.dg.stages[index]; if (!S || S.boss) return;
+  if(S.fork)return ksStarSpawn(G,index,S);
   const N = ksNorm(G.ks.dg), hk = (S.hpK || 1) * N[0], types = [S.mobs[0][0], S.mobs[Math.floor(S.mobs.length / 2)][0], S.mobs[S.mobs.length - 1][0]];
   KS_OPT_AT.forEach(([px, py], p) => types.forEach((m, i) => {
     const key = index + ':o' + p + ':' + i;
@@ -15330,8 +15847,9 @@ function ksTick(G, dt) {
   let fighting = false, boss = null, left = false;
   for (const u of G.units) if (u.team === 1 && u.alive) { if (u.combat) { fighting = true; if (u.kind === 'boss' && !u.sumBy) boss = u } else if (!u.ksOpt) left = true }
   // 打完可选小怪、或者小怪厅里只打了一队可选的：回到没开打的状态，门和寻路照常；必打的都死了就让本区照常清场
-  if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
-  if (!fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
+  if(G.stage.fork)ksStarTick(G,fighting);
+  else if (G.pull && !fighting && (G.cleared || (!G.stage.boss && left))) G.pull = false;
+  if (!G.stage.fork && !fighting && !left && !G.cleared && !G.stage.boss && K.wvT !== G.stageT) ksWaveSpawn(G);
   if (!K.go && fighting) { K.go = true; K.t0 = G.t }   // 第一次开怪才开始计时
   if (K.has.xiangliu) ksPools(G, dt);
   if (K.has.bifang) ksFire(G, dt, fighting);
@@ -15344,7 +15862,7 @@ function ksKill(G, u) {
   if (u.team === 0) { if (G.party.indexOf(u) >= 0) { K.deaths++; ev(G, { k: 'ksDeath', u: u.id }) } return }
   if (u.ksKey && !K.dead[u.ksKey]) {
     K.dead[u.ksKey] = 1;
-    const bp = u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0;
+    const bp = u.starBp || (u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0);
     if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
   }
   if (u.kind === 'boss') return;
@@ -15469,6 +15987,7 @@ function ksBot(u) {
 // 返回 true：这一拍我替它走了
 function ksMove(G, u, dt, foes) {
   const K = G.ks; if (!K || K.done || (u === G.player && !(G.auto && !G.manual))) return false;
+  if(G.stage.fork&&ksStarLure(G,u,foes))return true;
   if (K.fire && K.fire.u === u.id && u.ksRun && G.t >= u.ksRun) {
     let cx = 0, cy = 0, n = 0, near = false;
     for (const p of G.party) if (p !== u && p.alive) { cx += p.x; cy += p.y; n++; if (len2(p.x - u.x, p.y - u.y) < 135) near = true }
@@ -34426,11 +34945,12 @@ function drawBigGround(c, hw, hh) {
 /* 首领场地封住：一圈光墙（还没封的时候虚线闪、写着几秒） */
 function drawSeal(c, G, t) {
   const S = G.seal; if (!S) return; const [X, Y] = W2S(S.x, S.y), Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 8);
-  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = S.closed ? 'rgba(255,170,90,' + (.55 + .25 * pu) + ')' : 'rgba(255,214,120,' + (.4 + .4 * pu) + ')'; c.lineWidth = S.closed ? 5 : 3; if (!S.closed) c.setLineDash([14, 10]); c.beginPath(); c.ellipse(X, Y, S.r * Z, S.r * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore();
-  if (!S.closed) { const P = G.player; if (P.alive && len2(P.x - S.x, P.y - S.y) > S.r) txt(c, '进场！' + Math.ceil(S.t), X, Y + S.r * Z * KY + 18, '700 15px ' + FONT, '#ffd766', 'center', 3) }
+  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = S.closed ? 'rgba(255,170,90,' + (.55 + .25 * pu) + ')' : 'rgba(255,214,120,' + (.4 + .4 * pu) + ')'; c.lineWidth = S.closed ? 5 : 3; if (!S.closed) c.setLineDash([14, 10]); c.beginPath(); if(S.court)ntArenaPath(c,S.court,X,Y,Z,Z*KY);else c.ellipse(X, Y, S.r * Z, S.r * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore();
+  if (!S.closed) { const P = G.player; if (P.alive && (S.court?!ntRoomHas(S.court,P.x,P.y,P.r):len2(P.x-S.x,P.y-S.y)>S.r)) txt(c, '进场！' + Math.ceil(S.t), X, Y + S.r * Z * KY + 18, '700 15px ' + FONT, '#ffd766', 'center', 3) }
 }
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
+  if(G.dgId==='night')return ntCartography(c,G,m,big,t);
   const M = G.map, P = G.player, kx = m.w / M.w, ky = m.h / M.h, mp = (x, y) => [m.x + (x + M.w / 2) * kx, m.y + (y + M.h / 2) * ky], k = big ? 1.7 : 1;
   if (big) { c.fillStyle = 'rgba(6,5,4,.6)'; c.fillRect(0, 0, LW, LH) }
   rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
@@ -34455,12 +34975,20 @@ function raidAfterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u
 /* 所有职业都可按键开怪。按钮与实际拉怪共用同一视野、区域和距离检查。 */
 function raidCtx() {
   if (G.state !== 'play') return;
+  const jump = ntShortcut(G);
+  if(jump&&G.party.every(u=>u.alive)){
+    const g=G;
+    HUD.ctxOn={s:'走近路 · '+['','','西翼','东翼','王宫'][jump.id],fn:()=>{
+      if(g===G&&ntTravel(g,jump)){HUD.ctxOn=null;CAM.x=g.player.x;CAM.y=g.player.y-80;sfx('open')}
+    }};
+    return;
+  }
   const best = raidPullTarget(G);
   if (best) HUD.ctxOn = { s: best.arena ? '开打 · ' + best.name.split(' · ').pop() : '开怪', fn: () => { G.input.pull = 1; sfx('click') } };
 }
 
 /* 永夜王庭。地面和首领场地用世界坐标，立面由已有深度队列排序。
-   每个区域只保留一张石板和一张圆形地花，黑龙另有一张破损桥面。镜头移动或缩放都不分配整屏离屏图。 */
+   每个区域缓存一张石板，每座战场一张地花。镜头移动或缩放都不分配整屏离屏图。 */
 Object.assign(KH_DUTIES,{
   nt_gargoyle:['双坦分拉，别让两只靠近共鸣','照看双坦，躲开脚下的崩石','绕到石像背后，锁线侧闪引撞'],
   nt_wolf:['主坦拉狼王，副坦接住幼狼','把血痕目标抬到八成血止血','先杀幼狼，被追时依次穿索跑远'],
@@ -34817,7 +35345,7 @@ const ntCourt=(()=>{
         const px=a.x+side*r*.79, py=a.y-r*.66;
         if(id===1)flag(px,py,id,.76);
         if(id===2){plant(px,py,1.1);plant(px+side*65,py+98,.85);window(a.x+side*r*.45,a.y-r*.95,id,.7)}
-        if(id===3){window(px,py,id,.96);window(a.x+side*r*.5,a.y-r*.91,id,.83);window(a.x+side*r*.97,a.y-r*.28,id,.78)}
+        if(b==='nt_siren'){window(px,py,id,.96);window(a.x+side*r*.5,a.y-r*.91,id,.83);window(a.x+side*r*.97,a.y-r*.28,id,.78)}
         if(id===4)flag(px,py,id,.98);
         post(a.x+side*r*.59,a.y-r*.86,id,false,.81);
         post(a.x+side*r*.86,a.y+r*.56,id,false,.7);
@@ -34827,26 +35355,112 @@ const ntCourt=(()=>{
       if(b==='nt_king')put(a.x,a.y-r,get('throne',220,239,209,throne));
       if(b==='nt_siren'||b==='nt_witch')window(a.x,a.y-r,id,1.14);
     }
-    for(const id of [1,2,3]){
-      const W=m.walls[id-1],h=W.a==='h',x=h?W.gate.c:0,y=h?0:W.gate.c;
-      post(x+(h?-234:0),y+(h?0:-245),id,true,.94);
-      post(x+(h?230:0),y+(h?0:235),id,false,.9);
+    for(const W of m.walls){
+      const id=W.gate.r,h=W.a==='h',x=h?W.gate.c:W.at,y=h?W.at:W.gate.c;
+      post(x+(h?-245:0),y+(h?0:-245),id,true,.86);
+      post(x+(h?245:0),y+(h?0:245),id,false,.84);
     }
-    post(1880,802,4,true,.95);
-    for(const x of [-2530,-1840,-1270]){
-      plant(x,-1450,.91);plant(x-125,-774,.8);
-      if(x!==-1270)flag(x-180,-1402,2,.8);
+    // 入口薄雾与林地。侧景避开战斗地面，由现有深度序列排序。
+    const dead=get('elm',198,228,211,k=>{
+      const c=k.c;
+      k.ell(0,0,67,13,'#06091e66');
+      for(const [x,y,q] of [[3,-10,1],[-22,-36,.73],[17,-67,.6]]){
+        c.save();c.translate(x,y);c.scale(q,q);
+        path(c,'M-53 14L-16 -9L-8 -71L-41 -99L-72 -99L-91 -123L-69 -109L-36 -110L-60 -152L-27 -112L-11 -94L0 -130L-12 -168L-32 -188L-7 -176L8 -148L37 -199L24 -156L47 -171L23 -139L10 -95L40 -111L58 -148L52 -113L86 -128L48 -101L11 -75L18 -10L40 12L0 0Z','#141921',3,'#090d18');
+        k.line([-38,4,-10,-12,0,-78,-30,-103],'#524454',3);k.line([11,-44,4,-85,39,-105],'#434b60',2);c.restore();
+      }
+    });
+    for(const x of [-3880,-3590,-1730,-1530,-1220,-375]){
+      for(const s of [-1,1]){const y=1060+s*(582+Math.abs(x%140));put(x,y,dead,1+(x%7)*.045);put(x+82,y+41,dead,.63)}
     }
-    for(let i=0;i<4;i++){window(2240+i*86,-1540,3,.77);post(2270+i*85,-785,3,false,.62)}
-    for(const x of [-2780,-2320,-1870,-1050,-725,-258,270,1080,1600]){
-      flag(x,438,x<0?1:4,.75);post(x,1620,x<0?1:4,false,.83);
+    for(const side of [-1,1]){
+      for(let x=-3230;x<=-2050;x+=230)post(x,1080+side*377,1,false,.72);
+      for(let x=1730;x<2190;x+=190)post(x,-1000+side*205,4,false,.74);
+      for(let i=0;i<5;i++){
+        const x=-1640-i*182;plant(x,-962+side*51,.88);
+        flag(1705+i*170,737+side*25,3,.7);
+        if(i%2===0)window(x,-1590,2,.85);
+      }
+      for(let i=0;i<4;i++){
+        const x=671+i*235;flag(x,955+side*434,3,.76);
+        window(3050+side*429,780+i*198,3,1);
+      }
+      for(let i=0;i<6;i++)flag(934+side*(343+i*47),-1344+i*117,4,.74);
     }
-    for(let i=0;i<3;i++){
-      flag(2725+i*455,515,4,.85);flag(2725+i*455,1580,4,.87);
+    for(let i=0;i<5;i++){
+      put(-860+(i-2)*131,-1545,get('can',102,112,87,k=>lamp(k,true)),.79);
+      put(-3090+(i-2)*212,-1480+Math.abs(2-i)*57,get('mirror',136,238,214,k=>arch(k,2,true)),.93);
     }
+    // 王庭中央的两处实体地形。泉池旁有蔷薇树篱，石冢入口以青灯引路。
+    for(const p of m.islands){
+      const west=p.reg===2;
+      const island=get('isle'+p.reg,432,428,214,k=>{
+        const c=k.c,t=themes[p.reg],r=p.r;
+        k.ell(0,0,r,r,t.shade,10,ink);k.ell(0,0,r-6,r-6,'#182137',5,t.rim);
+        for(let i=0;i<24;i++){
+          c.rotate(TA/24);
+          const a=r-19;
+          brick(k,-16,-a-11,32,25,west?'#674452':'#3c385a',t.key,ink);
+          if(i%3===0)gem(k,0,-a,6,9,t.key);
+        }
+        if(west){
+          for(let i=0;i<5;i++)k.ell(0,0,134-i*17,134-i*17,i%2?'#264552':'#2c535e',3,'#8ed6d04c');
+          for(let i=0;i<12;i++){
+            c.rotate(TA/12);
+            path(c,'M0 0Q23 -98 0 -120Q-23 -98 0 0Z','#73bfd93a',2,'#92e3f36a');
+            rose(k,0,-141,.82);
+          }
+          k.ell(0,0,46,46,'#45354a',4,bronze);rose(k,0,0,2.1);
+        }else{
+          path(c,'M-46 -93L46 -93L69 -49L36 92H-36L-69 -49Z','#4c4e67',9,ink);
+          path(c,'M-39 -81L39 -81L58 -45L28 81H-28L-58 -45Z','#272b44',4,'#a1a2be');
+          path(c,'M-8 -68H8V-38H40V-22H8V48L0 63L-8 48V-22H-40V-38H-8Z','#8f90aa',2,ink);
+          gem(k,0,-30,11,14,cold);
+          for(const s of [-1,1]){glow(c,s*91,0,49,'#36cbd9');gem(k,s*91,0,9,17,cold)}
+        }
+      });
+      // 直接铺在地面，避免立面排序盖过从后方经过的队员。
+      if(west)S.pool=island;else S.crypt=island;
+    }
+    S.fork=get('fork',408,408,204,k=>{
+      const c=k.c;
+      k.ell(0,0,166,166,'#182337bb',7,'#141625');
+      k.ell(0,0,159,159,null,3,'#c59c68');
+      for(let i=0;i<16;i++){
+        c.rotate(TA/16);
+        k.poly([0,-149,23,-106,0,-65,-23,-106],i%2?'#495573':'#35405a',3,'#272537');
+        gem(k,0,-129,6,11,i%2?'#9ac9e0':bronze);
+      }
+    });
+    for(const s of [-1,1]){
+      put(-785+s*237,375,get('statue'+s,86,192,171,k=>banner(k,s<0?2:3)),1);
+      for(let i=0;i<3;i++){
+        const grave=get('grave',86,113,100,k=>{
+          path(k.c,'M-28 0V-56Q0 -95 28 -56V0Z','#454c65',4,ink);
+          brick(k,-37,-15,74,17,'#494862','#7886a2',ink);
+          k.line([0,-66,0,-27],'#a19bbf',6);k.line([-14,-52,14,-52],'#a19bbf',6);
+        });
+        put(244+i*105,903+s*241,grave,.87);
+      }
+    }
+    const chain=get('chandelier',187,177,155,k=>{
+      const c=k.c;
+      k.line([0,-149,0,-35],bronze,4);
+      for(const s of [-1,1]){
+        c.save();c.scale(s,1);
+        path(c,'M0 -40Q45 -12 76 -59L79 -46Q48 -7 0 -22Z',bronze,2,ink);
+        for(let i=1;i<4;i++){
+          const x=i*25,y=-35-i*i*3;
+          brick(k,x-4,y-20,8,22,gold,'#f4e5d3',ink);glow(c,x,y-24,34,'#dd882f');gem(k,x,y-24,4,10,'#ffebbf');
+        }
+        c.restore();
+      }
+      gem(k,0,-18,13,17,'#c85147',gold);
+    });
+    for(const s of [-1,1])put(-860+s*247,-1494,chain,.93);
     S.eye=get('eye',334,126,60,eye);
     S.route=new Path2D();
-    m.route.forEach(([x,y],i)=>i?S.route.lineTo(x,y):S.route.moveTo(x,y));
+    for(const road of m.roads)road.forEach(([x,y],i)=>i?S.route.lineTo(x,y):S.route.moveTo(x,y));
     S.edges=[
       {a:'h',at:-1920,from:-4000,to:4000},{a:'h',at:1920,from:-4000,to:4000},
       {a:'v',at:-4000,from:-1920,to:1920},{a:'v',at:4000,from:-1920,to:1920}
@@ -34891,7 +35505,7 @@ const ntCourt=(()=>{
     c.save();
     if(h)c.translate(Q.c,v);else {c.translate(v,Q.c);c.rotate(Math.PI/2)}
     const a=Q.w/2;
-    if(!G.gates[Q.r]){
+    if(!ntGateOpen(G,Q)){
       c.fillStyle='#221c2c';c.fillRect(-a,-17,Q.w,35);
       for(let i=-a;i<=a;i+=20){
         c.fillStyle='#895b38';c.fillRect(i-3,-55,7,78);
@@ -34909,25 +35523,161 @@ const ntCourt=(()=>{
     }
     c.restore();
   }
-  // 脚下的两枚小箭头只在脱战时引向同区首领。跨区先指门，避免误导玩家穿墙。
+  // 岔口给玩家两支箭头，清掉一翼后指向下一座未清翼。
   function guide(c,G){
     if(!G.player.alive||G.seal||raidFighting(G))return;
     const r=G.region, b=G.bossU.find(e=>e.alive&&e.arena.reg===r.id);
-    let target=b;
-    if(!target && G.gates[r.id]){
-      const next=G.map.regions[r.id],w=next&&gateBetween(G.map,r,next);
-      if(!w)return;
-      target={x:w.a==='h'?w.gate.c:w.at,y:w.a==='v'?w.gate.c:w.at};
-      if(dist(G.player,target)<100)target={x:next.cp[0],y:next.cp[1]};
+    const P=G.player;
+    const arrow=(x,y,label,col)=>{
+      const a=Math.atan2(y-P.y,x-P.x);
+      c.save();c.translate(P.x,P.y);c.rotate(a);c.lineCap='round';c.lineJoin='round';
+      for(let j=0;j<2;j++){
+        const v=(label?126:97)+j*15;
+        c.beginPath();c.moveTo(v-12,-12);c.lineTo(v,0);c.lineTo(v-12,12);
+        c.lineWidth=7;c.strokeStyle='#0e1420bf';c.stroke();
+        c.lineWidth=3.3;c.strokeStyle=col;c.stroke();
+      }
+      c.restore();
+      if(label){
+        const [px,py]=W2S(P.x+166*Math.cos(a),P.y+179*Math.sin(a)+(Math.sin(a)>.25?18:-15));
+        c.save();c.setTransform(PXS,0,0,PXS,0,0);txt(c,label,px,py,'700 12px '+FONT,col,'center',3);c.restore();
+      }
+    };
+    if(b){if(dist(P,b)>300)arrow(b.x,b.y,'','#ffda92');return}
+    if(G.gates[4]||ntShortcut(G))return;
+    const wings=[2,3].filter(i=>!G.gates[i]);
+    for(const id of wings){
+      const wall=ntFirstGate(G,r.id,id);if(!wall)continue;
+      const h=wall.a==='h',x=h?wall.gate.c:wall.at,y=h?wall.at:wall.gate.c;
+      const near=len2(x-P.x,y-P.y)<114,cp=G.map.regions[id-1].cp;
+      arrow(near?cp[0]:x,near?cp[1]:y,id===2?'蔷薇内庭':'墓穴马场',id===2?'#ffa9ba':'#9ddcf3');
     }
-    if(!target||dist(G.player,target)<300&&b)return;
-    const P=G.player,ang=Math.atan2(target.y-P.y,target.x-P.x);
-    c.save();c.translate(P.x,P.y);c.rotate(ang);c.lineCap='round';c.lineJoin='round';
-    for(let j=0;j<2;j++){
-      const x=124+j*15;
-      c.beginPath();c.moveTo(x-12,-12);c.lineTo(x,0);c.lineTo(x-12,12);
-      c.lineWidth=7;c.strokeStyle='#0e1420bf';c.stroke();
-      c.lineWidth=3.3;c.strokeStyle=j?'#ffdcae':'#c69759';c.stroke();
+  }
+  // 保留旧徽章作为中央暗纹，外轮廓、地材和陈设按实际场地绘制。每座场地仅首次进入视野时烘焙。
+  function courtFloor(a,bs){
+    const b=a.boss,t=themes[a.reg],r=a.r;
+    const {w,h}=a;
+    return tile(w*2,h*2,w,h,.55*bs,k=>{
+      const c=k.c,R=k.R;
+      const rim=q=>{c.beginPath();ntArenaPath(c,a,0,0,q,q)};
+      const stripe=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+      const step=(x,y,w,n)=>{for(let i=0;i<n;i++)brick(k,x,y+i*15,w,16,'#4a4149','#9a7e6a',ink)};
+      const runner=(x,y,w,h,f)=>{
+        stripe(x,y,w,h,f);
+        for(const j of [9,17,w-9,w-17])stripe(x+j,y,2,h,'#d9b17188');
+      };
+      rim(1);c.save();c.clip();
+      stripe(-w,-h,2*w,2*h,t.shade+'75');
+      const size=b==='nt_witch'?440:r*1.48;
+      c.globalAlpha=b==='nt_gargoyle'||b==='nt_dragon'?.88:.62;
+      c.drawImage(mosaic(a.reg,bs,b==='nt_dragon'),-size,-size,2*size,2*size);
+      c.globalAlpha=1;
+      if(b==='nt_gargoyle'){
+        for(const s of [-1,1]){
+          for(let i=-6;i<6;i++)brick(k,i*81,s*309-13,80,26,'#384965','#90a5be',ink);
+          for(let i=-4;i<=4;i++)gem(k,i*104,s*308,9,11,'#cba65a');
+          for(const j of [148,155,280])stripe(-w,s*j,w*2,3,'#8ba0b778');
+        }
+      }else if(b==='nt_wolf'){
+        stripe(-w,-h,w*2,h*2,'#203e3dc5');
+        for(let i=0;i<440;i++){
+          const x=R()*2*w-w,y=R()*2*h-h;
+          k.ell(x,y,4+R()*24,1+R()*7,i%3?'#111f284c':'#779c723c',0,null,R()*TA);
+        }
+        glow(c,18,-68,420,'#516b85');
+        path(c,'M-11 -182A175 175 0 1 0 168 18A163 163 0 0 1 -11 -182Z','#9dcfe545',4,'#a6ebf048');
+        for(const [x,y] of a.rim)for(let i=0;i<3;i++)brick(k,x*.86-64+i*44,y*.85,43,28,'#465463','#728377',ink);
+      }else if(b==='nt_count'){
+        runner(-116,-h,232,2*h,'#671a30a6');
+        for(const s of [-1,1]){
+          step(s*271-117,-389,234,6);
+          const x=s*373;
+          brick(k,x-39,-246,78,507,'#451b28','#c49766',ink);
+          runner(x-36,-243,72,498,'#872638a9');
+          for(let i=-4;i<=4;i++){
+            const y=i*53;
+            for(const j of [-20,20])k.ell(x+j,y,11,14,'#84675d',2,'#d0b18d');
+            if(i%2===0){glow(c,x,y,45,'#ce7031');gem(k,x,y,5,10,gold)}
+          }
+        }
+      }else if(b==='nt_witch'){
+        for(let i=0;i<8;i++){
+          c.rotate(TA/8);
+          stripe(-47,-510,94,357,'#677bbc32');
+          for(const x of [-47,47])stripe(x,-488,3,348,'#bcb7e273');
+          path(c,'M-79 -437L-56 -463H56L79 -437L32 -393H-32Z','#473952',4,'#bdadce');
+          path(c,'M-64 -437L-48 -453H48L64 -437L28 -403H-28Z','#6595ae');
+          path(c,'M-36 -449H-7L-42 -422L-54 -437ZM25 -449H39L-6 -406H-20Z','#9ce8ee96');
+        }
+        for(const radius of [145,213,328,384])k.ell(0,0,radius,radius,null,3,'#b5b5ed5a');
+      }else if(b==='nt_rider'){
+        stripe(-w,-h,w*2,h*2,'#5f4737dc');
+        for(let i=0;i<840;i++)stripe(R()*2*w-w,R()*2*h-h,3+R()*14,2,i%2?'#b8885642':'#381a2345');
+        for(let i=-2;i<=2;i++){
+          stripe(-w,148*i-2,w*2,4,'#ceb18357');
+          for(const s of [-1,1])k.line([s*352,i*148-50,s*407,i*148,s*352,i*148+50],'#ddac755c',5);
+        }
+        for(const s of [-1,1]){
+          for(let i=0;i<3;i++)for(let j=-6;j<6;j++)brick(k,j*92,s*(318+i*22)-11,91,22,'#393746','#96888a',ink);
+          stripe(s*452,-296,4,592,'#d9b3717a');
+        }
+      }else if(b==='nt_siren'){
+        runner(-98,-h,196,2*h,'#28255d94');
+        step(-140,-391,280,5);brick(k,-115,-433,230,55,'#645983','#d7c89c',ink);
+        for(const s of [-1,1]){
+          for(let i=0;i<8;i++){
+            const y=-222+i*88;
+            brick(k,s*303-48,y,96,26,'#43374b','#a48a64',ink);
+            k.poly([s*377,y-6,s*360,y+55,s*131,y+211,s*139,y+101],['#81c4e634','#e89dd622','#9e8df639'][i%3]);
+          }
+        }
+        k.ell(0,0,162,162,'#1921384d',5,'#8d8ababb');
+        for(let i=0;i<12;i++){c.rotate(TA/12);path(c,'M0 0Q-65 -79 0 -151Q65 -79 0 0Z',i%2?'#4974b344':'#b46f9e47',4,'#9483976b')}
+      }else if(b==='nt_king'){
+        runner(-144,-495,288,986,'#6a1f339a');
+        for(const s of [-1,1]){
+          step(s*194-77,-418,154,14);
+          stripe(s*194-43,-418,86,209,'#75193080');
+          for(let i=0;i<7;i++)gem(k,s*292,i*95-179,13,20,'#99703f');
+        }
+        path(c,'M-121 -75L-38 -43L0 -125L38 -43L121 -75L76 52H-76Z','#ad713834',6,'#bd985c73');
+        gem(k,0,-17,23,36,'#ab713676','#cca37e86');
+      }else{
+        for(const [x,y] of a.rim){
+          const p=[x,y,.77*x+44,.79*y,.72*x-2,.71*y,.52*x+18,.54*y];
+          k.line(p,ink,14);k.line(p,'#db7b3b9b',4);
+          k.poly([x-68,y+57,.85*x,.86*y,x+82,y-52],ink);
+          glow(c,x*.9,y*.87,86,'#a84422');
+        }
+      }
+      c.restore();
+      for(const [q,color,n] of [[1,ink,11],[1,t.rim,3],[.962,t.key+'70',2.5]]){
+        rim(q);c.lineWidth=n;c.strokeStyle=color;c.stroke();
+      }
+      for(const [x,y] of a.rim)gem(k,x*.991,y*.99,9,13,t.key);
+    }).cv;
+  }
+  // 深渊轮廓取自碰撞数据。屋顶吊桥落下前，齿闸后方可望见城中灯火。
+  function chasm(c,d,locked){
+    const {x0,x1,y,half,ramp}=d;
+    c.save();c.beginPath();c.rect(x0,y>0?0:-1920,x1-x0,1920);c.clip();
+    for(const s of [-1,1]){
+      c.save();c.translate(0,y);c.scale(1,s);
+      c.beginPath();c.moveTo(x0,1120);c.lineTo(x0+ramp,half);c.lineTo(x1-ramp,half);c.lineTo(x1,1120);
+      const fog=c.createLinearGradient(0,half,0,1100);
+      fog.addColorStop(0,'#070c1b');fog.addColorStop(1,d.reg===4?'#6d4145':'#314b69');
+      c.fillStyle=fog;c.fill();c.strokeStyle='#6e778e';c.lineWidth=11;c.stroke();c.clip();
+      c.fillStyle='#141929';
+      for(let i=0;i<18;i++){
+        const x=x0+93+i*94,v=half+93+((i*67)%201);
+        c.fillRect(x-34,v,68,850);c.beginPath();c.moveTo(x-47,v);c.lineTo(x,v-107);c.lineTo(x+47,v);c.fill();
+        if(d.reg===4){c.fillStyle='#e29b60';for(let j=0;j<3;j++)c.fillRect(x-19+j*17,v+12,6,13);c.fillStyle='#141929'}
+      }
+      c.restore();
+    }
+    if(locked){
+      c.fillStyle=ink;c.fillRect(x0+90,y-half,155,2*half);c.fillStyle=bronze;c.fillRect(x0+84,y-half,7,2*half);
+      for(let i=-4;i<=4;i++){c.fillStyle='#8e745d';c.fillRect(x0+77,y+i*44-4,29,9)}
     }
     c.restore();
   }
@@ -34938,7 +35688,7 @@ const ntCourt=(()=>{
     c.save();c.translate(LW/2+CAM.sx-CAM.x*Z,LH/2+CAM.sy-CAM.y*Z*KY);c.scale(Z,Z*KY);
     for(const r of M.regions){
       if(r.x0>x1||r.x1<x0||r.y0>y1||r.y1<y0)continue;
-      const f=S.fields[r.id]||(S.fields[r.id]={ground:floor(r.id,S.bs),seal:null});
+      const f=S.fields[r.id]||(S.fields[r.id]={ground:floor(r.id,S.bs)});
       const l=Math.max(r.x0,Math.floor(x0/400)*400),u=Math.max(r.y0,Math.floor(y0/320)*320);
       const ri=Math.min(r.x1,x1),bo=Math.min(r.y1,y1);
       for(let x=l;x<ri;x+=400)for(let y=u;y<bo;y+=320)c.drawImage(f.ground,x,y,400+.6/Z,320+1/Z);
@@ -34947,38 +35697,122 @@ const ntCourt=(()=>{
     for(const [width,col] of [[197,'#0b0e1942'],[166,'#ba986225'],[159,'#1c192c62'],[130,'#090c1333'],[123,'#9f7b5921']]){
       c.strokeStyle=col;c.lineWidth=width;c.stroke(S.route);
     }
+    const stamp=(x,y,i)=>{
+      if(x>x1+i.ax||x<x0-i.ax||y>y1+i.ay||y<y0-i.ay)return;
+      c.drawImage(i.cv,x-i.ax,y-i.ay,i.w,i.h);
+    };
+    for(const p of M.islands)stamp(p.x,p.y,p.reg===2?S.pool:S.crypt);
+    stamp(...M.fork,S.fork);
+    for(const d of M.decks)if(d.x0<=x1&&d.x1>=x0)chasm(c,d,d.reg===4&&!(S.lit&16));
     for(const a of M.arenas){
-      const x=a.x,y=a.y,r=a.r;
-      if(x+r<x0||x-r>x1||y+r<y0||y-r>y1)continue;
+      const {w,h}=a;
+      if(a.x+w<x0||a.x-w>x1||a.y+h<y0||a.y-h>y1)continue;
       const f=S.fields[a.reg];if(!f)continue;
-      const dragon=a.boss==='nt_dragon', slot=dragon?'bridge':'seal';
-      if(!f[slot])f[slot]=mosaic(a.reg,S.bs,dragon);
-      c.drawImage(f[slot],x-r,y-r,r*2,r*2);
+      if(!f[a.boss])f[a.boss]=courtFloor(a,S.bs);
+      c.drawImage(f[a.boss],a.x-w,a.y-h,w*2,h*2);
     }
     for(const r of M.regions){
-      const [x,y]=r.cp;if(x<x0-85||x>x1+85||y<y0-85||y>y1+85)continue;
+      const [x,y]=ntCheckPoint(G,r);if(x<x0-85||x>x1+85||y<y0-85||y>y1+85)continue;
       c.lineWidth=2.6;c.strokeStyle='#e2be7199';c.beginPath();c.arc(x,y,77,0,TA);c.stroke();
       c.lineWidth=1.7;c.strokeStyle='#ffe7a766';c.beginPath();c.arc(x,y,67,0,TA);c.stroke();
       c.fillStyle='#f2c2751f';c.fill();
     }
     for(const w of S.edges)walls(c,G,w,x0,y0,x1,y1);
-    if(x0<-255&&x1>-666&&y0<945&&y1>683&&!G.gates[4]){
+    if(x0<-3550&&x1>-3890&&y0<945&&y1>683&&!G.gates[4]){
       const e=S.eye;
       const f=Math.max(.07,Math.min(1,3.9-(G.t||0)));
-      c.drawImage(e.cv,-457-e.ax,804-e.ay*f,e.w,e.h*f);
+      c.drawImage(e.cv,-3680-e.ax,804-e.ay*f,e.w,e.h*f);
     }
-    guide(c,G);
     c.restore();
     if(G.gates[4]){
       c.fillStyle='rgba(255,204,130,.09)';c.fillRect(0,0,LW,LH);
       c.save();c.globalAlpha=.38;c.drawImage(GLOW.gold,-LW*.5,-LH,LW*1.8,LH*2);c.restore();
     }
   }
-  return {prepare,draw};
+  return {prepare,draw,guide};
 })();
 function ntScene(G){ntCourt.prepare(G)}
 function ntGround(c,G,hw,hh){ntCourt.draw(c,G,hw,hh)}
 
+
+// 王庭地图以可走的廊道和每个首领的实地轮廓标注进度。两翼互不锁门。
+function ntCartography(c,g,m,big,t){
+  const M=g.map,kx=m.w/M.w,ky=(m.h-(big?28:11))/M.h;
+  const X=x=>m.x+(x+4000)*kx,Y=y=>m.y+(y+1920)*ky;
+  const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+  const stroke=(x1,y1,x2,y2,w,color)=>{
+    c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(X(x1),Y(y1));c.lineTo(X(x2),Y(y2));c.stroke();
+  };
+  c.save();
+  if(big){c.fillStyle='#070912c9';c.fillRect(0,0,LW,LH)}
+  else{
+    // 字与箭头在景物之后、地图之前绘制，经过树冠时仍能看清。
+    const z=VIEW.z;
+    c.save();c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
+    ntCourt.guide(c,g);c.restore();
+  }
+  rr(c,m.x-3,m.y-3,m.w+6,m.h+6,4);
+  c.fillStyle='#0c101bf5';c.fill();c.strokeStyle='#987450';c.lineWidth=1.5;c.stroke();
+  const label=(s,x,y,v,k=11)=>txt(c,s,x,y,'600 '+k+'px '+FONT,v,'center',2.6);
+  const col=['','#acd2e1','#f1a8b9','#b0b8fb','#f4c788'];
+  for(const r of M.regions){
+    const open=ntRegionOpen(g,r.id);
+    c.fillStyle=col[r.id]+(open?'29':'10');
+    c.fillRect(X(r.x0)+1,Y(r.y0)+1,(r.x1-r.x0)*kx-2,(r.y1-r.y0)*ky-2);
+    if(big)label((g.gates[r.id]?'✓ ':'')+['','雾林 · 前庭','西翼 · 蔷薇内庭','东翼 · 墓穴与教堂','王宫 · 穹顶'][r.id],X((r.x0+r.x1)/2),Y(r.y0)+14,open?col[r.id]:'#97888b',12);
+  }
+  for(const [i,line] of M.roads.entries()){
+    const open=i===7?!g.bossU.some(u=>u.alive&&u.mob==='nt_king'):i>=5?ntRegionOpen(g,4):!i||g.gates[1];
+    c.beginPath();
+    line.forEach(([x,y],j)=>j?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));
+    c.strokeStyle=open?'#857864':'#3e3644';c.lineWidth=big?6:1.4;c.stroke();
+    if(big){c.strokeStyle=open?'#f3d6a7':'#8b7b71';c.lineWidth=1.1;c.setLineDash([5,4]);c.stroke();c.setLineDash([])}
+  }
+  for(const p of M.islands){
+    const x=X(p.x),y=Y(p.y);
+    dot(x,y,p.r*kx+1,col[p.reg]);dot(x,y,p.r*kx,'#16162a');
+    if(big)label(p.reg===2?'泉':'冢',x,y+3,col[p.reg],9);
+  }
+  if(big)for(const [i,tag] of [['2','血蝠侧廊'],['4','修女侧廊']]){
+    const [x,y]=M.roads[i][1];label(tag,X(x+(i==='2'?-351:375)),Y(y)+(i==='2'?14:10),'#cfbea3',10);
+  }
+  for(const w of M.walls){
+    const v=w.a==='h',q=w.gate,color=ntGateOpen(g,q)?'#89e0af':'#c55b61',r=big?4.1:2;
+    if(v)stroke(w.from,w.at,w.to,w.at,big?3:1.5,'#090b12');
+    else stroke(w.at,w.from,w.at,w.to,big?3:1.5,'#090b12');
+    dot(X(v?q.c:w.at),Y(v?w.at:q.c),r+1,'#0d101a');dot(X(v?q.c:w.at),Y(v?w.at:q.c),r,color);
+  }
+  if(big){
+    for(const p of M.packs)if(p.pat&&g.units.some(u=>u.alive&&u.pk===p)){
+      c.setLineDash([2,3]);stroke(...p.pat[0],...p.pat[1],1.5,'#f8a877');c.setLineDash([]);
+    }
+    for(const u of g.units)if(u.alive&&u.pk)dot(X(u.x),Y(u.y),1.6,'#eb9b7c');
+  }
+  for(const a of M.arenas){
+    const b=g.bossU.find(b=>b.arena===a&&b.alive),on=b&&ntUnlocked(g,b);
+    const x=X(a.x),y=Y(a.y),v=b?(on?'#ffad8f':'#ab8b89'):'#8ec7af';
+    c.beginPath();ntArenaPath(c,a,x,y,kx,ky);c.fillStyle=on?'#60363e':'#171b2b';c.fill();c.strokeStyle=v;c.lineWidth=big?1.7:1;c.stroke();
+    if(on||big)dot(x,y,big?4:2,v);
+    if(big){
+      label((!b?'✓ ':'')+MOB[a.boss].n,x,y+15,v);
+      label(a.n,x,y-14,on?'#f8dfb6':'#aeaba5',10);
+    }
+  }
+  if(big){
+    const [cx,cy]=ntCheckPoint(g,g.region);
+    dot(X(cx),Y(cy),4.5,'#f6d370');
+    for(const u of g.party)if(u.alive&&u!==g.player)dot(X(u.x),Y(u.y),1.9,'#88dfad');
+  }
+  const x=X(g.player.x),y=Y(g.player.y),size=big?5:2.7;
+  dot(x,y,size+1.5,'#151628');dot(x,y,size,'#fff8d6');
+  if(big){
+    const status=g.gates[4]?'王庭已清':ntRegionOpen(g,4)?'两翼已清 · 进入王宫':g.gates[1]?(g.gates[2]?'走近路前往东翼':g.gates[3]?'走近路前往西翼':'先打任意一翼 · 清完两翼开王宫'):'跨过长桥 · 过狼王开两翼';
+    txt(c,(g.heroic?'英雄 · ':'')+'永夜王庭',m.x+9,m.y+m.h-12,'700 13px '+FONT,'#f6dfb2','left',3);
+    label(status,m.x+m.w*.56,m.y+m.h-12,'#f4deb7',12);
+    txt(c,'点按收起',m.x+m.w-8,m.y+m.h-12,'11px '+FONT,'#b7bfd3','right',2);
+  }else label((g.heroic?'英雄 · ':'')+g.region.n,m.x+m.w/2,m.y+m.h-5,'#f3e4c7',g.heroic?8.5:9);
+  c.restore();
+}
 /* ================= 战场绘制 + 把内核的事件变成特效和声音 ================= */
 let CV = null, CX = null, LW = 866, LH = 400, PXS = 2, NOW = 0, FDT = 1 / 60, VIG = null;
 const VIEW = { z: .9 }, CAM = { x: 0, y: 200, sx: 0, sy: 0 };
@@ -35542,6 +36376,251 @@ function drawUnit(c, G, u, al, t, dt) {
 }
 /* 五人本沿用各地原画。战斗以所在区为原点，镜头和小地图按整条路的位置取景。
    底图跟着 SCENE.g 释放，桥面只按跨度烤一次。走到桥心时只移坐标，不重置镜头。 */
+/* 两处岔路的地面一次烘好。裂隙来自实际碰撞框，动态层只画指路灯和断壁状态。 */
+function ksStarFloor(k,s){
+  const {c,R,Y,hw,hh}=k,f=s.fork,cave=!!f.wall;
+  const stone=cave?['#29424c','#446274','#12232e']:['#494455','#716374','#25202e'];
+  const cyan=cave?'64,237,237':'155,149,255';
+  stGround(k,{out:'#090c17',outTex:[[cyan,.065],['12,17,29',.5]],base:cave?'#253441':'#35313f',
+    tex:[['8,8,12',.2],[cyan,.034],['170,132,79',.04]],edge:[7,14],rim:.8,n:215,
+    decor(){
+      // 破损的菱格与手凿石板。
+      for(let j=-7;j<7;j++)for(let i=-12;i<12;i++){
+        const a=i*98+(j%2)*49,b=j*60;
+        k.poly([a,b+3,a+94,b+3,a+96,b+58,a+2,b+58],'rgba(5,6,12,'+R()*.18+')',1.8,'#1c1c27');
+        k.line([a+4,b+51,a+3,b+5,a+92,b+5],'#cbdcf018',1.6);
+      }
+      stCracks(k,120,.45,-hw,hw,-hh,hh);
+      const astro=(x,y,r,p)=>{
+        k.at(x,Y(y),()=>{
+          c.scale(1,KY);
+          for(const a of [r,r*.95,r*.74,r*.69,r*.26])k.ell(0,0,a,a,null,2.5,p);
+          for(let i=0;i<24;i++)k.at(0,0,()=>k.line([0,r*.78,0,r*(i%3?.83:.93)],p,3),1,i*PI/12);
+          for(let i=0;i<8;i++)k.at(0,0,()=>k.poly([0,r*.18,-.08*r,r*.28,0,r*(i%2?.47:.63),r*.08,r*.28],p),1,i*PI/4);
+        });
+      };
+      if(cave){
+        // 外廊会车道，铜轨实际通向北侧汇合口。
+        for(const side of [-1,1]){
+          const x=-730+side*42;
+          k.line([-160,288,x+210,288,x,205,x,-205,x+210,-288,-160,-288],'#151b22',10);
+          k.line([-160,287,x+210,287,x,204,x,-206,x+210,-289,-160,-289],'#998165',3);
+        }
+        for(let j=-6;j<=6;j++)k.line([-788,j*31,-670,j*31],'#18191b88',7);
+        astro(0,0,184,'#95dbe633');
+      }else{
+        astro(-730,0,235,'#be9fdf48');astro(730,0,213,'#e5986848');
+        for(const side of [-1,1]){
+          k.line([side*140,-268,side*140,268],'#b6936652',4);
+          k.line([side*148,-272,side*148,272],'#b6936652',1);
+          for(let j=-3;j<=3;j++)k.poly([side*155,j*68,side*162,j*68-6,side*169,j*68,side*162,j*68+6],'#cca97475');
+        }
+        astro(0,0,122,'#dab5784a');
+      }
+      for(const y of [456,-456])astro(0,y,107,cave?'#87e8d55e':'#e6c78752');
+      stPebbles(k,180,stone,-hw,hw,-hh,hh,1,3.3);
+    }});
+  // 深井底部残存星空，开采面向下逐层变暗。
+  for(const [l,t,r,b] of f.blocks){
+    const w=r-l,h=Y(b-t);
+    c.save();c.beginPath();c.rect(l,Y(t),w,h);c.clip();
+    k.vgrad(l,Y(t),w,Y(b),[[0,'#262943'],[.32,'#090b18'],[.76,'#101832'],[1,cave?'#21475c':'#2b2843']]);
+    for(let i=0;i<w*.48;i++)k.ell(k.rnd(l,r),k.rnd(Y(t),Y(b)),R()*1.6,.9,'#afddff98');
+    for(let x=l;x<r;x+=33){
+      const d=Y(t)+41+R()*46;
+      k.poly([x,Y(t),x+33,Y(t),x+33,d-18,x+15,d+6,x,d],stone[2],2,'#12111b');
+      k.line([x+1,Y(t)+4,x+1,d-3],stone[0],3);
+    }
+    k.glow((l+r)/2,Y(b)-50,Math.min(215,w*.7),cyan,.32,1.3);
+    if(cave&&w>500){
+      // 巨型斜生晶簇与远处的断轨，标出不可通行的东矿坑。
+      for(let j=0;j<20;j++){
+        const x=k.rnd(l+50,r-50),y=k.rnd(30,Y(b)+35),a=k.rnd(16,50),h=2*a+R()*110;
+        k.at(x,y,()=>{
+          k.poly([-a,0,-a*.8,-h*.71,0,-h,a*.8,-h*.71,a,0],'#286190',2,'#101a33');
+          k.poly([-a*.8,-h*.71,0,-h,a*.8,-h*.71,0,-h*.54],'#87e8f4');
+          k.poly([-a,0,-a*.8,-h*.71,0,-h*.54,0,0],'#45aac6');
+          k.line([0,-h,0,-h*.55,-a*.8,-h*.71],'#c8f8ff',1.5);
+        },1,k.rnd(-.34,.4));
+      }
+    }
+    c.restore();
+    for(const side of [l,r]){
+      k.limb([side,Y(t),side,Y(b)],11,stone[0],stone[1]);
+      for(let y=Y(t);y<Y(b);y+=31+R()*13)k.at(side,y,()=>stRock(k,.33+R()*.44,stone,7));
+    }
+    for(const side of [t,b]){
+      k.line([l,Y(side),r,Y(side)],'#b6b1ba70',2);
+      for(let x=l;x<r;x+=21+R()*16)k.at(x,Y(side),()=>stRock(k,.4+R()*.26,stone,6));
+    }
+  }
+  stCliff(k,-hw-90,hw+90,Y(-hh),114,stone,170);
+  stVignette(k,'rgba(6,8,14,');
+}
+function ksStarProps(_,add,B,s){
+  const f=s.fork,cave=!!f.wall;
+  const crystal=stSpr('sr_blue',94,167,47,150,q=>stStarShard(q,1.1),8163);
+  const candle=stSpr('sr_lamp',60,55,30,45,q=>stCandles(q),8137);
+  const pl=stSpr('sr_ruin',84,142,42,131,q=>stRuinPillar(q,110,true),8148);
+  for(const [l,t,r,b] of f.blocks){
+    for(const x of [l+34,r-34])for(const y of [t+35,b-30]){
+      if(x>1070)continue;
+      if(cave)add('p',x,y,crystal,{glow:['cyan',69,109,.5],ph:x});
+      else{
+        add('p',x,y,pl);
+        add('p',x-4,y+13,candle,{glow:['gold',24,70,.6],ph:y});
+      }
+    }
+  }
+  for(const side of [-1,1])for(let i=-2;i<=2;i++)add('p',side*1100,i*210,cave?crystal:pl);
+}
+STAGE_SCENE.starFork={seed:14567,bake:ksStarFloor,props:ksStarProps};
+
+function ksStarOverlay(c,g){
+  const i=g.stageI;
+  if(!g.stage.fork)return;
+  const f=g.stage.fork,k=g.ks,s=k.star;
+  const z=VIEW.z, [cx,cy]=W2S(0,0);
+  c.save();c.translate(cx,cy);c.scale(z,z);
+  if(f.wall){
+    const [l,,r,b]=f.wall,top=b*KY;
+    const q=stKit(c,mkRng(680));
+    if(!s.open){
+      for(let j=0;j<3;j++)for(let x=l;x<r;x+=62){
+        const y=top-j*17,h=q.R()*4;
+        q.poly([x,y,x+61,y,x+61,y-16,x+4,y-14-h],j===2?'#71634e':'#504742',1.5,'#1b1722');
+        q.line([x+2,y-13-h,x+58,y-15],'#e4c99988',1.3);
+      }
+      for(let j=-2;j<=2;j++){
+        const x=j*88;
+        q.line([x,top,x-11,top-20,x+6,top-26,x+14,top-53],'#ffbd6866',7);
+        q.line([x,top,x-11,top-20,x+6,top-26,x+14,top-53],'#ffe5a9',1.3);
+      }
+      txt(c,'引并封撞开断壁',0,top-59,'700 16px '+FONT,'#ffe1a4','center',3);
+    }else{
+      for(let j=0;j<15;j++)q.at((q.R()>.5?1:-1)*(145+q.R()*85),top-q.R()*40,()=>stRock(q,.42+q.R()*.6));
+      txt(c,'捷径已开',0,top-15,'600 14px '+FONT,'#ade7cc','center',3);
+    }
+  }
+  if(!g.pull&&!g.cleared){
+    const next=ksStarSelect(g);
+    if(next){
+      const x=next.hx,y=next.hy*KY+30;
+      c.strokeStyle='#ffe3a4';c.lineWidth=3.3;c.lineJoin='round';
+      for(let j=0;j<2;j++){
+        const v=y+9*j+3*Math.sin(NOW*4);
+        c.beginPath();c.moveTo(x-12,v+7);c.lineTo(x,v);c.lineTo(x+12,v+7);c.stroke();
+      }
+    }
+    if(!ksStarArmed(k,i)&&Math.abs(cy+z*268*KY-74)>26)f.lanes.forEach((a,l)=>{
+      const col=s.plan[i]===l?'#ffe397':a.col;
+      txt(c,a.n+' · '+a.sub,a.x,268*KY,'600 15px '+FONT,col,'center',4);
+      if(a.x){
+        const side=Math.sign(a.x);
+        txt(c,side<0?'‹ '+a.n:a.n+' ›',side*146,272*KY,'700 16px '+FONT,col,'center',4);
+      }
+    });
+  }
+  c.restore();
+}
+
+// 点选与绘制共用矩形。触控以游戏逻辑像素计，竖屏旋转后也沿用同一布局。
+function ksStarChart(box,big){
+  const {x,y,w,h}=box;
+  const cx=x+w*(big?.186:.5),y0=y+(big?48:5),mh=h-(big?75:11),dx=big?61:26;
+  const yStage=i=>y0+mh*[.83,.60,.40,.195,.025][i];
+  const xm=(i,l)=>cx+dx*(l-(STAR_FORK[i].lanes.length-1)/2);
+  return {cx,y0,mh,dx,yStage,xm};
+}
+function ksStarPanel(g){
+  const w=Math.min(596,LW-36),h=Math.min(354,LH-22),x=(LW-w)/2,y=(LH-h)/2;
+  const list=[],frac=h/354,{xm,yStage}=ksStarChart({x,y,w,h},true);
+  for(const i of [0,2]){
+    const here=i===g.stageI&&!g.cleared,done=g.five.done>i,gate=ksStarArmed(g.ks,i);
+    const f=STAR_FORK[i],lane=g.ks.star.plan[i];
+    f.lanes.forEach((a,l)=>{
+      const fail=i===2&&l===1&&!g.ks.star.open&&ksStarComplete(g.ks,i,1,0);
+      const selected=lane===l, toGate=gate&&ksStarPassed(g.ks,i,l);
+      const locked=g.pull||done||fail||gate&&!toGate;
+      const n=a.packs.filter((_,p)=>!ksStarComplete(g.ks,i,l,p)).length;
+      const state=done?'已通过':fail?'走外廊':gate?(toGate?'拉守卫':'已绕行'):g.pull?'交战中':here?'拉下一群':selected?'已预选':'预选';
+      list.push({i,l,a,selected,toGate,here,locked,n,state,mx:xm(i,l),my:yStage(i),x:x+w*.424,y:y+frac*((i?234:70)+l*43),w:w*.546,h:39*frac});
+    });
+  }
+  return {x,y,w,h,list};
+}
+function ksStarTap(g,p){
+  const b=ksStarPanel(g).list.find(b=>
+    p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h ||
+    Math.abs(p.x-b.mx)<29&&Math.abs(p.y-b.my)<29);
+  if(b&&!b.locked)ksStarOrder(g,b.i,b.l);
+}
+function ksStarMap(c,g,big){
+  const box=big?ksStarPanel(g):HUD.map,{x,y,w,h}=box;
+  const k=g.ks,s=k.star,accent='#e8c688';
+  c.save();
+  const block=(x,y,w,h,fill,col,r=6)=>{
+    rr(c,x,y,w,h,r);c.fillStyle=fill;c.fill();
+    if(col){c.strokeStyle=col;c.lineWidth=1;c.stroke()}
+  };
+  const label=(t,x,y,col,size=13,align='left')=>txt(c,t,x,y,'600 '+size+'px '+FONT,col,align,2);
+  if(big){c.fillStyle='#050815b9';c.fillRect(0,0,LW,LH)}
+  block(x,y,w,h,'#131620f7','#987852',8);
+  const {cx,y0,mh,dx,yStage,xm}=ksStarChart(box,big);
+  const dot=(x,y,r,col)=>{
+    c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill();c.lineWidth=1;c.strokeStyle='#140f15';c.stroke();
+  };
+  const path=(pts,col,width)=>{
+    c.beginPath();pts.forEach(([x,y],j)=>{if(j)c.lineTo(x,y);else c.moveTo(x,y)});
+    c.strokeStyle=col;c.lineWidth=width;c.stroke();
+  };
+  path([[cx,y0],[cx,y0+mh]],'#655941',3);
+  for(const i of [0,2]){
+    const f=STAR_FORK[i],ym=yStage(i),pad=mh*.136;
+    c.fillStyle='#131620';c.fillRect(cx-4,ym-pad,8,pad*2);
+    f.lanes.forEach((a,l)=>{
+      const x=xm(i,l),picked=s.plan[i]===l,passed=ksStarPassed(k,i,l);
+      const col=passed?'#79c594':picked?accent:'#5b5661';
+      path([[cx,ym-pad],[x,ym-pad*.62],[x,ym+pad*.62],[cx,ym+pad]],col,big?picked?3:2:1.4);
+      a.packs.forEach((_,p)=>dot(x,ym+(p-(a.packs.length-1)/2)*pad*.87,big?4.5:1.9,ksStarComplete(k,i,l,p)?'#7add98':a.col));
+      if(big)label(a.n,x,ym+4,passed||picked?col:'#bab5bf',12,'center');
+    });
+    dot(cx,ym-pad,big?4:1.8,g.five.done>i?'#73cc99':'#cb8462');
+  }
+  for(const i of [1,3,4]){
+    const cleared=g.five.done>i;
+    const ym=yStage(i);
+    dot(cx,ym,big?8:3.7,cleared?'#73cc99':'#e68a71');
+    if(big)label(['','朱厌','','诸怀','碎星巨像'][i],cx+15,ym+4,cleared?'#7ac793':'#efddd2',13);
+  }
+  const i=g.stageI,a=g.stage.fork,px=cx+(a?(i===2?dx*.5:0)+g.player.x/730*dx:g.player.x/580*dx*.34);
+  const py=yStage(i)+clamp(g.player.y/608,-1,1)*mh*(a?.133:.057);
+  dot(px,py,big?7:3.3,'#fffbee');dot(px,py,big?4:1.8,'#31cde4');
+  if(!big){c.restore();return}
+  label('星陨遗迹',x+17,y+28,accent,18);
+  label('镇压 '+Math.min(100,k.sup/100).toFixed(1)+'%',x+w*.39-8,y+27,'#c6e7d7',13,'right');
+  path([[x+w*.397,y+17],[x+w*.397,y+h-18]],'#524b46',1);
+  const head=x+w*.424;
+  label('秘境路线',head,y+28,'#f3e9d2',17);
+  label('轻点空白收起',x+w-17,y+27,'#abacbb',12,'right');
+  for(const j of [0,2]){
+    const top=y+(j?224:61)*h/354;
+    label(STAR_FORK[j].n,head,top,accent,14);
+    label('任选一路 30%  ＋  守卫 20%',x+w-18,top,'#c5bdad',12,'right');
+  }
+  for(const b of box.list){
+    const {a,locked,selected,toGate}=b,X=b.x,Y=b.y+b.h/2;
+    block(X,b.y,b.w,b.h,locked?'#1c1e26':selected?'#3a3025':'#232630',locked?'#393842':selected?'#af8a54':'#4b4f5b',4);
+    dot(X+14,Y,4,locked?'#777784':a.col);
+    label(a.n,X+26,Y+5,locked?'#9c9daa':'#f1e6ce',14);
+    label(toGate?'出口守卫':a.sub,X+82,Y+4,locked?'#898a9a':'#c3c6d1',12);
+    const n=toGate?1:b.n;
+    if(!locked)label(toGate?'20%':(30/a.packs.length)+'% × '+n,X+b.w-80,Y+4,'#aeb6c8',12,'right');
+    label(b.state,X+b.w-12,Y+4,locked?'#828494':b.here?'#a6e3c4':accent,13,'right');
+  }
+  label(g.pull?'战斗中 · 脱战后可换路线':'点选路线，坦克领队开下一群。推摇杆可接管。',head,y+h-14,'#c8c9da',12);
+  c.restore();
+}
 const FIVE_INLAY = {
   ruins: ['#68605a','#b8955e','248,185,88'],
   xiong: ['#64493c','#ca7551','255,129,62'],
@@ -35640,6 +36719,7 @@ function drawFiveGround(c,G,hw,hh) {
     }
     drawRoomGround(c,S.tiles.get(r.i),hw,hh,r.y-origin,r.i===regions.length-1?-Infinity:-gap/2-2,r.i?gap/2+2:Infinity);
   }
+  if(G.stage.fork)ksStarOverlay(c,G);
   if(G.cleared)fiveWarm(G,S,regions[G.stageI+1]);
   for(let i=0;i<regions.length-1;i++){
     const a=regions[i], b=regions[i+1], north=b.y+b.hh, south=a.y-a.hh;
@@ -35724,7 +36804,13 @@ function fiveHint(c,G) {
   if(HUD.mapBig || FX.banner || !G.player.alive || G.state!=='play' || G.pull && !G.cleared)return;
   const F=G.five, next=F.regions[G.stageI+1];
   let s='';
-  if(F.walk)s='自动寻路中 · 推动摇杆可接手';
+  if(G.stage.fork&&!G.cleared){
+    const k=G.ks,i=G.stageI,plan=G.stage.fork.lanes[k.star.plan[i]];
+    s=ksStarArmed(k,i)?'出口守卫 · 镇压 20%':
+      i===2&&!k.star.open&&ksStarComplete(k,i,1,0)?'断壁未开，沿左侧外回廊前进':
+      (k.star.order?'坦克带队 · ':G.auto?'前往':'点小地图选路 · ')+plan.n+' · '+plan.sub;
+  }
+  else if(F.walk)s='自动寻路中 · 推动摇杆可接手';
   else if(G.cleared && next && !G.auto)s='向北过桥 · '+next.n;
   else if(!G.cleared && !G.auto){
     if(F.order)s='坦克正在接近敌人';
@@ -35736,6 +36822,7 @@ function fiveHint(c,G) {
 }
 // 竖向缩略图保持上北下南。放大后显示队伍、守敌和每道封印，不改变战斗节奏。
 function drawFiveMap(c,G,big) {
+  if(G.ks?.star)return ksStarMap(c,G,big);
   const M=G.five, rooms=M.regions, n=rooms.length;
   const m=big?{x:LW/2-172,y:LH/2-172,w:344,h:344}:HUD.map;
   const w=m.w,h=m.h, X=big?w/2:20, top=big?44:16, dy=(h-top-(big?34:3))/n;
@@ -36269,7 +37356,7 @@ function mech3Events(G, e) {
     case 'seal': banner('首领开打了——3 秒内进场，场地要封住！', '#ffd766', 2.6); sfx('alarm', .8); return true;
     case 'sealClose': sfx('shield', 1); FX.shake = Math.max(FX.shake, 3); return true;
     case 'unseal': return true;
-    case 'gateOpen': { const r = G.map.regions[e.r]; banner(r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
+    case 'gateOpen': { const r = G.map.regions[e.r]; banner(G.dgId==='night'?ntGateText(G,e.r):r ? '门开了——往「' + r.n + '」走' : '幽都狱打通了', '#9fe08a', 3.2); sfx('levelup', .6) } return true;
     case 'revive': { const u = G.byId[e.u]; if (u) { burst(u.x, u.y, 20, 10, 'gold', 70, 4, .6, 60); if (u === P) toast('被队友扶起来了', 'revive') } } return true;
     case 'respawn3': banner('在「' + e.n + '」的复活点站起来了——再来', '#f0e6d0', 3); sfx('quest', .6); return true;
     case 'plague': { const me = e.ids.indexOf(P.id) >= 0; banner(me ? '你染了疫潮——等治疗驱散，驱散完脚下冒疫云，快走开' : P.cls === 'priest' ? '疫潮——用净化驱散（被驱散的人脚下会冒疫云）' : '疫潮——治疗会驱散，被驱散的人快走开', '#a8e08a', 3.2); sfx('poison', .9) } return true;
@@ -47350,6 +48437,15 @@ function khCheckImport(save){
     const mate=m=>obj(m)&&name(m.n)&&!reserved(m.n)&&own(CLS,m.c)&&own(RACE,m.r);
     if(ch.crew!==undefined)need(list(ch.crew)&&ch.crew.every(mate),'固定队成员异常');
     if(ch.meetStone)for(const [k,a] of Object.entries(ch.meetStone))if(/^\d+_\d+$/.test(k))need(list(a,10)&&a.every(m=>m===null||mate(m)&&int(m.sp,0,2)),'集合石队伍异常');
+    if(ch.meetStone){
+      const a=ch.meetStone;
+      need(a.pickKS===undefined||int(a.pickKS,0,1),'秘境阵容选择异常');
+      for(const key of ['ks_0','ks_1'])if(a[key]!==undefined){
+        const b=a[key];
+        need(list(b,5)&&b.length===5&&b.every(m=>m===null||mate(m)&&int(m.sp,0,2)&&FAC[ch.fac].races.includes(m.r)
+          &&(m.id===undefined||int(m.id,0,1000000))),'秘境固定队异常');
+      }
+    }
     if(ch.guild!=null)guild(ch.guild,ch.fac);
     if(ch.khRel!==undefined)need(khRelValid(ch,W),'故交记录异常');
   }
@@ -48527,6 +49623,7 @@ const MEET = (() => {
   function me() {
     let sp=-1,best=0;
     for(let t=0;t<3;t++){const n=talSpent(CH,t);if(n>best){sp=t;best=n}}
+    sp=khSpec(CH)?.ti??sp;
     return {self:true,n:CH.name,c:CH.cls,r:CH.race,sp,eq:CH.eq,il:charStats(CH).il};
   }
   function lineUp(size,raw) {
@@ -48591,7 +49688,10 @@ const MEET = (() => {
   function apply(g) {
     if(!CH||!g||g.kind!=='dungeon'||!g.dg||!g.party)return false;
     const q=launch;launch=null;if(q&&(q.auto||q.who!==CH||q.id!==g.dgId))return false;
-    const size=g.party.length, a=readPlans(), ix=q?q.ix:(a['pick'+size]||0), key=planKey(size,ix);
+    const size=g.party.length, a=readPlans(), ix=q?q.ix:(a['pick'+size]||0);
+    // 别人的车绝不借用自己的阵容，秘境自组也不从普通本暗中补位。
+    if(g.ks&&!g.ks.own)return false;
+    const key=g.ks?ksKey(a.pickKS===1?1:0):planKey(size,ix);
     const raw=q?q.B:a[key];if(!raw)return false;
     const S=slots(size), B=lineUp(size,raw);
     if(!enough(S,B)||!g.party.every((u,i)=>roleOf(u)===S[i].r&&(u===g.player)===S[i].self))return false;
@@ -48607,6 +49707,7 @@ const MEET = (() => {
       if(social.length&&SOC.lfg&&(!SOC.lfg.dg||SOC.lfg.dg===g.dgId))SOC.lfg=null;
     }
     g.meetTeam={key};
+    if(g.ks)g.ks.team=social.slice();
     if(typeof crewRaidBind==='function')crewRaidBind(g);
     return true;
   }
@@ -48794,7 +49895,7 @@ const MEET = (() => {
     try{enterDungeon(q.id,heroic)}finally{launch=null}
   }
   function close(q) {
-    session=null;q.el.onclick=null;q.el.replaceChildren();q.faces.clear();
+    session=null;q.el.onclick=null;q.el.textContent='';q.faces.clear();
   }
   function act(q,key,v) {
     if(session!==q||G||q.who!==CH)return;
@@ -48843,7 +49944,7 @@ const MEET = (() => {
     '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+(title?' title="'+esc(title)+'"':'')+'>'+html+'</button>';
   const fcol = (r,s) => '<span style="color:'+clr[r]+'">'+s+'</span>';
   const face = (q,m,large=false) => {
-    if(!m.self)Object.assign(m,khGuildOutfit(m,q.D.lv));
+    if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv));
     const k=q.paint.push(m)-1;
     return cvs('data-ms-face="'+k+'"',large?99:36,large?107:36,large?'ms-hero':'ms-face');
   };
@@ -48914,37 +50015,162 @@ const MEET = (() => {
     return '<div class="ms-mode" role="group" aria-label="十人团本难度">'+
       [false,true].map(h=>'<button data-ms-act="difficulty" data-v="'+(h?'heroic':'normal')+'" aria-pressed="'+(h===q.heroic)+'" class="'+(h===q.heroic?'ms-on':'')+'">'+(h?'英雄':'普通')+'</button>').join('')+'</div>';
   }
-  /* ================= 秘境组队：集合石的第三类 =================
-     左边是我的五人队（自己加上收下的申请人，空位出发时由系统队友补上），中间在「找队伍」（电脑开的车）和「来申请」（想上我车的人）之间切换，
-     右边是选中的那辆车或那个人，底下用我的镇石出发。名单和规则在 social/keystone.js，开本和周宝箱在 ui/keystone.js。 */
+  // 组队只在集合石里编辑。候选人会轮换，甲乙两份名册与申请缓存、普通五人本完全独立。
   const ksOn = () => typeof KS_ON!=='undefined' && KS_ON;
+  const ksWP = i => socWorld()?.P[i];
+  const ksFace = (p,w) => socFaceCv(p.i,LV_CAP,w);
+  const ksApps = () => CH.keystone ? ksApplicants() : [];
+  const ksKey = ix=>'ks_'+ix;
   function kinds(q){
     const list=[['five','五人本'],['raid','团本'],...(ksOn()?[['ks','秘境']]:[])];
     return '<div class="ms-kind" role="group" aria-label="组队类别">'+list.map(([k,n])=>button('kind',k,n,q.kind===k?'ms-on':'')).join('')+'</div>';
   }
   function setKind(q,k){
-    if(k==='ks'){if(!ksOn())return;if(ksOpen(CH)){ksSync(CH);if(ksGift())q.hint='送你一块 2 层镇石：可以直接开组，也可以申请低层的车'}q.kind='ks';q.ksTab=q.ksTab||'find';q.ksPage=0;q.ksSel=null;q.ksRole='';q.modal='';return}
+    if(k==='ks'){
+      if(!ksOn())return;
+      q.kind=k;q.modal='';q.hint='';q.ksTab='apps';
+      if(ksOpen(CH)){
+        ksSync(CH);
+        if(ksGift())q.hint='送你一块 2 层镇石，可以直接开组，也可以申请低层的车';
+        ksRoster(q,readPlans().pickKS===1?1:0);
+      }
+      return;
+    }
     const ids=DG_LIST.filter(id=>!!DUNGEON[id].raid===(k==='raid')),last=readPlans().last;
     const id=ids.includes(last)?last:ids.filter(x=>!locked(x,q.heroic)).pop()||ids[0];
     q.kind=k;roster(q,id,readPlans()['pick'+sizeOf(id)]===1?1:0);
   }
-  const ksWP = i => { const W=socWorld(); return W&&W.P[i] };
-  const ksFace = (p,w) => socFaceCv(p.i,LV_CAP,w);
-  const ksApps = () => CH.keystone ? ksApplicants() : [];
-  function ksTeam(){
-    const S=slots(5),apps=ksApps(),B=S.map(s=>s.self?{self:true}:null);
-    for(const i of KS_SOC.pick){const a=apps.find(x=>x.i===i),p=ksWP(i);if(!a||!p)continue;const j=S.findIndex((s,k)=>!B[k]&&s.r===a.r);if(j>=0)B[j]={a,p}}
-    return {S,B};
+  function ksResetPick(q,tab){
+    q.ksTab=tab;q.ksPage=0;q.ksSel=null;q.ksRole='';q.ksSwap=-1;q.ksPrompt=null;q.ksChoice=null;
+  }
+  function ksRoster(q,ix){
+    ksResetPick(q,'apps');
+    if(q.K)q.hint='';
+    const raw=readPlans()[ksKey(ix)];
+    q.K={ix,S:slots(5),B:lineUp(5,raw),D:{lv:LV_CAP,min:LV_CAP,raid:1},drafts:{}};
+    if(Array.isArray(raw)&&raw.filter(Boolean).length>q.K.B.filter(m=>m&&!m.self).length)
+      q.hint='职责有变，冲突的队友未上阵，原队保留到下次编辑';
+  }
+  function ksStore(q,hint){
+    const K=q.K,a=CH.meetStone||(CH.meetStone={});
+    a[ksKey(K.ix)]=K.B.map(m=>m&&!m.self?manual(m):null);
+    a.pickKS=K.ix;
+    const ok=saveGame();
+    q.hint=ok?hint:'存档未写入，请检查存储空间再保存';
+    return ok;
+  }
+  function ksMember(a){
+    const p=ksWP(a.i);
+    if(!p||p.f!==CH.fac)return null;
+    const m={n:p.n,c:p.c,r:p.r,x:socSkill(p),o:0,id:p.i,rep:a.rep,sp:defaultSpec(p.c,p.n)};
+    m.src=khInviteMine(m)?'guild':'world';return m;
+  }
+  function ksTravelers(q,refresh=false){
+    const K=q.K;
+    if(!K.visitors||refresh){
+      pool(K,refresh);
+      // 旅人按自己的初装参战。与模拟世界同名的角色由申请名单处理。
+      K.visitors=K.pool.filter(m=>m.id===undefined&&!K.B.some(b=>same(m,b)))
+        .sort((a,b)=>b.il-a.il);
+    }
+    return K.visitors;
+  }
+  function ksAdapt(m,r){
+    if(!m||!r||role(m)===r)return m;
+    const sp=TREE[m.c].findIndex((t,j)=>specRole(m.c,j)===r);
+    return sp<0?null:{...m,sp};
+  }
+  function ksFill(q){
+    const K=q.K;
+    K.pool=[...ksApps().map(ksMember).filter(Boolean),...ksTravelers(q)];
+    fill(K);
+    ksResetPick(q,'apps');
+    return ksStore(q,'只补空位，点左侧队友可改专精');
   }
   function ksList(q){
-    if(q.ksTab==='apps')return ksApps().filter(a=>!q.ksRole||a.r===q.ksRole).map(a=>({a}));
-    return ksGroups().map(gr=>({gr}));
+    if(q.ksTab==='find')return ksGroups().map(gr=>({gr}));
+    const list=q.ksTab==='apps'?ksApps().map(a=>({a,m:ksMember(a),key:'a'+a.i})):
+      ksTravelers(q).map((m,i)=>({m,key:'v'+i}));
+    return list.flatMap(x=>{
+      const on=q.K.B.find(b=>!b?.self&&same(b,x.m)),m=on||ksAdapt(x.m,q.ksRole);
+      return !m||q.ksRole&&role(m)!==q.ksRole?[]:[{...x,m,on:!!on}];
+    });
   }
   function ksPicked(q){
     const s=q.ksSel;if(!s)return null;
     if(s==='self')return {self:true};
     if(s[0]==='c'){const gr=ksGroups().find(g=>'c'+g.id===s);return gr?{gr}:null}
-    const a=ksApps().find(x=>'a'+x.i===s);return a?{a}:null;
+    if(s[0]==='m'){
+      const j=+s.slice(1),m=q.K.B[j];return m&&!m.self?{m,j}:null;
+    }
+    const x=ksList(q).find(a=>a.key===s);if(!x)return null;
+    const j=q.K.B.findIndex(b=>!b?.self&&same(x.m,b));
+    return {...x,j,m:j>=0?q.K.B[j]:q.ksChoice||x.m};
+  }
+  function ksSelect(q,v){
+    q.ksPrompt=null;q.ksChoice=null;q.ksSel=v;
+    if(v&&(v[0]==='m'||v==='self')){
+      q.ksSwap=-1;q.ksRole='';
+      if(q.ksTab==='find')q.ksTab='apps';
+    }
+  }
+  function ksSeat(q,m){
+    const K=q.K,r=role(m),j=q.ksSwap;
+    return j>=0&&K.S[j].r===r&&!K.S[j].self?j:vacancy(K,r);
+  }
+  function ksAssign(q,x,j){
+    const K=q.K,m=x.m,s=K.S[j];
+    if(!s||s.self||!m||role(m)!==s.r||K.B.some(b=>same(b,m)))return;
+    const old=K.B[j];K.B[j]=manual(m);ksSelect(q,'m'+j);
+    ksStore(q,m.n+(old?' 替换了 '+old.n:' 已入队')+' · 已保存');
+  }
+  function ksTeamCol(q){
+    const {S,B,ix}=q.K;
+    const head=[0,1].map(i=>button('ksteam',i,teamN(i),ix===i?'ms-on':'')).join('')+
+      button('ksimport','','导入五人队','',false,'选普通五人本甲队或乙队，保留队员和专精');
+    const cards=S.map((s,j)=>{
+      const m=B[j],mark=marker(s,5),bar='<i style="background:'+clr[s.r]+'"></i>';
+      const id=m?(m.self?'self':'m'+j):'';
+      if(!m)return button('ksseat',j,bar+'<span class="ms-plus">＋</span><span>'+fcol(s.r,mark)+'<small>选人入队</small></span>','ms-row ms-free'+(q.ksSwap===j?' ms-sel':''),false,mark);
+      const il=m.self?m.il:khGuildOutfit(m,LV_CAP).il;
+      return button('kssel',id,bar+face(q,m)+'<span><b>'+esc(m.n)+(m.self?' · 我':'')+'</b><small>'+fcol(s.r,specName(m))+' · '+classShort(m)+'</small></span>'+
+        '<em>'+fcol(s.r,mark)+'<small>装等 '+il+'</small></em>','ms-row'+(q.ksSel===id||q.ksSwap===j?' ms-sel':''));
+    }).join('');
+    return '<section class="ms-team"><div class="ms-filter ks-tabs">'+head+'</div><div class="ms-slots">'+cards+'</div></section>';
+  }
+  function ksAppRow(q,x){
+    const {m,a,key,on}=x,r=role(m),il=khGuildOutfit(m,LV_CAP).il;
+    const tag=a?'<span class="kstag '+a.tag+'">'+KS_APP_TAG[a.tag]+'</span>':'';
+    return button('kssel',key,face(q,m)+'<span><b>'+esc(m.n)+' '+tag+'</b><small>'+fcol(r,specName(m))+' · '+classShort(m)+'</small></span>'+
+      '<em><b'+(il>=50?' style="color:#ffd272"':'')+'>装等 '+il+'</b><small'+(on?' style="color:#9fe0a0">已收':'>'+(a?'分 '+a.score:esc(crewRep(m))))+'</small></em>','ms-row'+(q.ksSel===key?' ms-sel':''));
+  }
+  function ksListCol(q){
+    const tabs=[['apps','来申请'],['visitors','旅人'],['find','找队伍']].map(([id,n])=>button('kstab',id,n,id===q.ksTab?'ms-on':'')).join('');
+    const list=ksList(q),pages=Math.max(1,Math.ceil(list.length/5));q.ksPage=clamp(q.ksPage||0,0,pages-1);
+    const rows=list.slice(q.ksPage*5,q.ksPage*5+5).map(x=>x.gr?ksCarRow(q,x.gr):ksAppRow(q,x)).join('');
+    const other=q.ksTab==='find',empty=other?'暂无队伍，十分钟后再看':'暂无合适人选<br>可选旅人或一键补齐';
+    const tail=q.ksRole?button('ksslot','',fcol(q.ksRole,'只看'+ROLE_N[q.ksRole])+' ×','ms-refresh'):
+      q.ksTab==='visitors'?button('ksrefresh','','换一批','ms-refresh'):'<small>每十分钟换一批</small>';
+    return '<section class="ms-recruit"><div class="ms-filter">'+tabs+'</div><div class="ms-list">'+(rows||'<div class="ms-none">'+empty+'</div>')+'</div><div class="ms-page">'+
+      button('kspage',-1,'‹','',!q.ksPage,'上一页')+'<span>'+(q.ksPage+1)+' / '+pages+'</span>'+button('kspage',1,'›','',q.ksPage+1>=pages,'下一页')+tail+'</div></section>';
+  }
+  function ksDossier(q,x){
+    const {m,j,a}=x,k=CH.keystone,r=role(m),on=j>=0,seat=ksSeat(q,m),old=q.K.B[seat];
+    const p=khGuildPerson(m.id,m.n,m.c),score=p?ksPeep(socWorld(),p)?.score:null;
+    const rank=(score==null?'旅人':'秘境分 '+score)+' · '+esc(crewRep(m));
+    const xp=career(m).ksm||{},aff=ksAffixes(k.lv).map(id=>KS_AFF[id].n+' '+khCrewLevel(xp[k.dg+'_'+id])+'/'+KH_MASTERY_CAP).join(' · ');
+    const {il,eq}=khGuildOutfit(m,LV_CAP);
+    const specs=TREE[m.c].map((t,i)=>button('ksspec',i,'<b>'+t.n+'</b>'+fcol(specRole(m.c,i),ROLE_N[specRole(m.c,i)]),m.sp===i?'ms-on':'',false,t.d)).join('');
+    const gear=SLOTS.map((slot,i)=>{
+      const it=ITEM[eq[slot]];return it?button('ksgear',i,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',24)+'</span>','',false,it.n+' · 装等 '+it.il):'<i></i>';
+    }).join('');
+    const available=q.K.S.some(s=>s.r===r&&!s.self);
+    const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换专精':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人以个人装备和所选专精入场';
+    const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
+      button('kspick',m.id??'',!available?'请换专精':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
+    return '<section class="ms-info ms-ksinfo ks-bio"><div class="ms-kshead">'+face(q,m)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+'</span><span>'+rank+'</span></div></div>'+
+      '<div class="ks-xp">熟练 · '+aff+'</div><div class="ms-spec">'+specs+'</div><div class="ms-gear">'+gear+'</div>'+
+      '<div class="ksq">'+info+'</div><div class="ms-action">'+action+'</div></section>';
   }
   function ksHead(){
     const k=ksOpen(CH)&&CH.keystone,wb=CH.ksWeekBest,chest=CH.ksChest;
@@ -48953,40 +50179,15 @@ const MEET = (() => {
     return key+'<div class="ms-ksstat">'+(ksOpen(CH)?'<span>秘境分 <b>'+ksScore(CH)+'</b></span><span>本周最好 <b>'+(wb?wb.lv+' 层':'—')+'</b></span>'+
       (chest?button('kschest','','周宝箱','btn ms-ks',false,'上周最好 '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
   }
-  function ksTeamCol(q){
-    const {S,B}=ksTeam(),count=roles.map(r=>{const t=S.filter(s=>s.r===r).length,n=B.filter((m,j)=>m&&S[j].r===r).length;return fcol(r,ROLE_N[r]+' '+n+'/'+t)}).join('');
-    const cards=S.map((s,j)=>{
-      const m=B[j],mark=marker(s,5),bar='<i style="background:'+clr[s.r]+'"></i>';
-      if(!m)return button('ksslot',s.r,bar+'<span class="ms-plus">＋</span><span>'+fcol(s.r,mark)+'<small>看谁来申请</small></span>','ms-row ms-free'+(q.ksTab==='apps'&&q.ksRole===s.r?' ms-sel':''),false,mark);
-      if(m.self){const me0=me();return button('kssel','self',bar+face(q,me0)+'<span><b>'+esc(CH.name)+'</b><small>'+fcol(s.r,'我 · '+specName(me0))+' '+classShort(me0)+'</small></span><em>'+fcol(s.r,mark)+'</em>','ms-row'+(q.ksSel==='self'?' ms-sel':''))}
-      return button('kssel','a'+m.a.i,bar+ksFace(m.p,32)+'<span><b>'+esc(m.p.n)+'</b><small>'+fcol(s.r,clsN(m.p.c,CH.fac))+' · 分 '+m.a.score+'</small></span><em>'+fcol(s.r,mark)+'</em>','ms-row'+(q.ksSel==='a'+m.a.i?' ms-sel':''));
-    }).join('');
-    return '<section class="ms-team"><div class="ms-count">'+count+'</div><div class="ms-slots">'+cards+'</div></section>';
-  }
   function ksCarRow(q,gr){
     const L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],mine=roleOfChar(CH);
     const st=a?'<small style="color:'+(a.ok?'#9fe0a0">收了你':'#f08a70">没收')+'</small>':'<small>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要打断':'')+'</small>';
     return button('kssel','c'+gr.id,ksFace(L,32)+'<span><b>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+'</b><small>'+esc(L.n)+' · 分 '+gr.score+'</small></span><em><b>'+
       gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'</b>'+st+'</em>','ms-row'+(q.ksSel==='c'+gr.id?' ms-sel':''));
   }
-  function ksAppRow(q,a){
-    const p=ksWP(a.i),on=KS_SOC.pick.includes(a.i);
-    return button('kssel','a'+a.i,ksFace(p,32)+'<span><b>'+esc(p.n)+' <span class="kstag '+a.tag+'">'+KS_APP_TAG[a.tag]+'</span></b><small>'+fcol(a.r,clsN(p.c,CH.fac))+' · 装等 '+a.il+'</small></span>'+
-      '<em><b>分 '+a.score+'</b><small'+(on?' style="color:#9fe0a0">已收':'>'+esc(a.rep))+'</small></em>','ms-row'+(q.ksSel==='a'+a.i?' ms-sel':''));
-  }
-  function ksListCol(q){
-    const cars=ksGroups(),apps=ksApps(),k=CH.keystone;
-    const tabs=button('kstab','find','找队伍 · '+cars.length,q.ksTab==='find'?'ms-on':'')+
-      button('kstab','apps','来申请 · '+(k?apps.length:'—'),q.ksTab==='apps'?'ms-on':'',!k,k?'想上你车的人':'有镇石才能开车')+
-      (q.ksTab==='apps'&&q.ksRole?button('ksslot','',fcol(q.ksRole,'只看'+ROLE_N[q.ksRole])+' ✕','ms-on'):'');
-    const list=ksList(q),pages=Math.max(1,Math.ceil(list.length/5));q.ksPage=clamp(q.ksPage||0,0,pages-1);
-    const rows=list.slice(q.ksPage*5,q.ksPage*5+5).map(x=>x.gr?ksCarRow(q,x.gr):ksAppRow(q,x.a)).join('');
-    const empty=q.ksTab==='find'?'现在没人开车<br>晚上车多，过十分钟再看看':'现在没人申请<br>晚上人多';
-    return '<section class="ms-recruit"><div class="ms-filter">'+tabs+'</div><div class="ms-list">'+(rows||'<div class="ms-none">'+empty+'</div>')+'</div><div class="ms-page">'+
-      button('kspage',-1,'‹','',!q.ksPage,'上一页')+'<span>'+(q.ksPage+1)+' / '+pages+'</span>'+button('kspage',1,'›','',q.ksPage+1>=pages,'下一页')+'<small>每十分钟换一批</small></div></section>';
-  }
   function ksInfo(q){
     const x=ksPicked(q),k=CH.keystone,mine=roleOfChar(CH),sec=h=>'<section class="ms-info ms-ksinfo">'+h+'</section>';
+    if(!x&&q.ksTab==='find')return sec('<div class="ms-kshead"><b>加入别人的队伍</b></div><div class="ms-note">从中间选择一支队伍。使用对方的镇石，你的镇石和固定队不变。</div>');
     if(!x||x.self){
       const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN);
       return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span></div></div>'+
@@ -49002,36 +50203,149 @@ const MEET = (() => {
         (a?'<div class="ksq '+(a.ok?'ok':'no')+'">「'+esc(a.line)+'」</div>':'<div class="ms-note">用'+esc(L.n)+'的镇石，你的镇石不变；掉落和秘境分照常算你的。</div>')+
         '<div class="ms-action">'+act+'</div>');
     }
-    const a=x.a,p=ksWP(a.i),on=KS_SOC.pick.includes(a.i);
-    return sec('<div class="ms-kshead">'+ksFace(p,44)+'<div><b>'+esc(p.n)+' <span class="kstag '+a.tag+'">'+KS_APP_TAG[a.tag]+'</span></b><span>'+fcol(a.r,ROLE_N[a.r])+' · '+clsN(p.c,CH.fac)+'</span><span>分 '+a.score+' · 装等 '+a.il+' · '+esc(a.rep)+'</span></div></div>'+
-      '<div class="ksq">「'+esc(a.line)+'」</div><div class="ms-note">'+(on?'已经在你的队伍里。':'收下坐进'+ROLE_N[a.r]+'位，同位置满了会顶掉先收的人。')+'</div>'+
-      '<div class="ms-action">'+button('kspick',a.i,on?'移出队伍':'收进队伍',on?'btn':'big')+button('kskick',a.i,'踢','btn')+'</div>');
+    return ksDossier(q,x);
   }
   function ksFoot(q){
-    const k=ksOpen(CH)&&CH.keystone,n=k?ksTeam().B.filter(Boolean).length:0;
-    const lead=!ksOpen(CH)?'<strong>山海秘境 40 级开放</strong>':k?'用我的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 已集结 '+n+'/5':'还没有镇石 · 可以先找队伍';
-    const hint=q.hint||(!ksOpen(CH)?'满级就送一块 2 层镇石':k?(n<5?'空位出发时由系统队友补上':'五人齐了，可以出发'):'满级打通任意五人本会掉一块 2 层镇石');
-    return '<div>'+lead+'<small>'+esc(hint)+'</small></div>'+button('ksgo','',k?'开始 · '+k.lv+' 层':'开始','big',!k);
+    if(!ksOpen(CH))return '<div>山海秘境 40 级开放<small>满级就送一块 2 层镇石</small></div>';
+    const k=CH.keystone,n=q.K.B.filter(Boolean).length;
+    if(q.ksTab==='find'||q.ksSel?.startsWith('c')){
+      const g=ksPicked(q)?.gr;
+      return '<div>加入'+(g?esc(ksWP(g.lead).n)+'的':'其他')+'队伍 · 不消耗自己的镇石<small>'+esc(q.hint||'选择队伍，在右侧申请或进本')+'</small></div>'+button('kstab','apps','返回自组','btn');
+    }
+    const hint=q.hint||(n<5?'点空位选人，编辑自动保存':'点左侧队员改专精、换人');
+    return '<div>我的镇石 · '+teamN(q.K.ix)+' · 已集结 '+n+'/5<small>'+esc(hint)+'</small></div>'+
+      button('kssave','','保存阵容','btn')+button('ksfill','','一键补齐','btn',n===5)+
+      button('ksgo','',k?'开始 · '+k.lv+' 层':'无镇石','big',!k);
+  }
+  function ksPrompt(q){
+    const kind=q.ksPrompt;if(!kind)return '';
+    const K=q.K,x=ksPicked(q);
+    let title='',list='';
+    if(kind==='import'){
+      title='复制到秘境'+teamN(K.ix)+' · 会替换当前阵容';
+      for(const i of [0,1]){
+        const n=lineUp(5,readPlans()[planKey(5,i)]).filter(m=>m&&!m.self).length;
+        list+=button('kscopy',i,'<b>五人'+teamN(i)+'</b><small>'+n+' 位可用队友</small>','',!n);
+      }
+    }else if(kind==='kick'&&x?.j>=0){
+      title='移出并谢绝 '+esc(x.m.n)+'？会影响交情，本周不再申请';
+      list=button('ksconfirm',x.m.id,'确认谢绝','btn');
+    }else if(kind==='swap'&&x?.m){
+      title='让 '+esc(x.m.n)+' 替换哪位队友？';
+      K.S.forEach((s,j)=>{
+        if(!s.self&&s.r===role(x.m))list+=button('ksassign',j,'<b>'+esc(K.B[j]?.n||'空位')+'</b><small>'+marker(s,5)+'</small>');
+      });
+    }else return '';
+    return '<div class="ms-mask"><div><header><b>'+title+'</b>'+button('kscancel','','取消','btn')+'</header><div class="ms-grid">'+list+'</div></div></div>';
   }
   function renderKs(q){
-    q.paint=[];ksCss();
+    q.paint=[];ksCss();q.ksWeek=weekKey(Date.now());
+    if(q.ksSel?.startsWith('c')&&!ksPicked(q)){ksResetPick(q,'find');q.hint='队伍已换批，请重新选择'}
+    if(q.ksSel?.startsWith('a')&&!ksPicked(q)){ksSelect(q,null);q.hint='申请名单已刷新，请重新选择'}
     const body=ksOpen(CH)?ksTeamCol(q)+ksListCol(q)+ksInfo(q):'<section class="ms-none ms-kslock">山海秘境 40 级开放<br><small>满级就送一块 2 层镇石</small></section>';
-    q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
-      '<div class="ms-body">'+body+'</div><footer class="ms-foot">'+ksFoot(q)+'</footer></div>';
+    q.el.innerHTML='<div class="ms-frame ks-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+ksHead()+button('back','','返回','btn')+'</header>'+
+      '<div class="ms-body">'+body+'</div><footer class="ms-foot">'+ksFoot(q)+'</footer>'+ksPrompt(q)+'</div>';
     drawFaces(q);paintIcons(q.el);if(typeof paintFaces==='function')paintFaces(q.el);
   }
-  // 秘境这一类的点击；返回 true 表示已经离开集合石
   function ksAct(q,key,v){
+    if(!ksOpen(CH)||!q.K)return false;
+    const K=q.K;
+    if(q.ksWeek!==weekKey(Date.now())){
+      ksSync(CH);ksResetPick(q,q.ksTab);
+      q.hint=saveGame()?'已跨周，请核对镇石、词缀和队伍后再操作':'存档未写入，请检查存储空间再保存';
+      return false;
+    }
     switch(key){
-      case 'kstab':q.ksTab=v;q.ksPage=0;q.ksSel=null;q.ksRole='';break;
-      case 'ksslot':if(!CH.keystone){q.hint='有镇石才能开车，可以先找队伍';break}q.ksTab='apps';q.ksRole=q.ksRole===v?'':v;q.ksPage=0;q.ksSel=null;break;
-      case 'kspage':q.ksPage=(q.ksPage||0)+(+v);break;
-      case 'kssel':q.ksSel=q.ksSel===v?null:v;break;
-      case 'ksapply':{const x=ksPicked(q);if(!x||!x.gr)break;const a=ksApplyTo(x.gr);if(!a.ok)sfx('fail');q.hint=a.ok?(a.fast?'秒收！':'收了你')+' · 点「进本」出发':'没收 · '+a.line;break}
-      case 'ksjoin':{const x=ksPicked(q),a=x&&x.gr&&KS_SOC.apl[x.gr.id];if(!a||!a.ok)break;close(q);ksJoin(x.gr);return true}
-      case 'kspick':{const p=ksWP(+v),was=KS_SOC.pick.includes(+v);if(p&&ksPickApp(+v))q.hint=p.n+(was?' 移出了队伍':' 加入了队伍');break}
-      case 'kskick':{const p=ksWP(+v);if(p&&ksKickApp(+v)){saveGame();q.hint='踢掉了 '+p.n+'，这周他不会再来申请'}q.ksSel=null;break}
-      case 'ksgo':if(!ksOpen(CH)||!CH.keystone)break;close(q);ksStart(KS_SOC.pick.slice());return true;
+      case 'ksteam':
+        if(+v!==K.ix){ksRoster(q,+v);(CH.meetStone||={}).pickKS=+v;if(!saveGame())q.hint='切换未保存'}
+        break;
+      case 'kssave':ksStore(q,'秘境'+teamN(K.ix)+'已保存');break;
+      case 'ksfill':ksFill(q);break;
+      case 'ksimport':q.ksPrompt='import';break;
+      case 'kscancel':q.ksPrompt=null;break;
+      case 'kscopy':{
+        if(q.ksPrompt!=='import')break;
+        const source=lineUp(5,readPlans()[planKey(5,+v)]);
+        if(!source.some(m=>m&&!m.self))break;
+        K.B=source;ksResetPick(q,'apps');ksStore(q,'已复制五人'+teamN(+v)+'，普通队不变');break;
+      }
+      case 'kstab':{
+        const j=q.ksSwap;
+        ksResetPick(q,v);
+        if(j>=0&&v!=='find'){q.ksSwap=j;q.ksRole=K.S[j].r}
+        break;
+      }
+      case 'ksseat':case 'ksreplace':{
+        const j=key==='ksseat'?+v:ksPicked(q)?.j;
+        if(!K.S[j]||K.S[j].self)break;
+        ksResetPick(q,'apps');q.ksRole=K.S[j].r;q.ksSwap=j;
+        q.hint=K.B[j]?'选择替换 '+K.B[j].n+' 的队友':'已筛选可担任'+ROLE_N[q.ksRole]+'的队友';break;
+      }
+      case 'ksslot':{
+        const r=q.ksRole===v?'':v;
+        ksResetPick(q,q.ksTab==='visitors'?'visitors':'apps');q.ksRole=r;break;
+      }
+      case 'ksrefresh':ksTravelers(q,true);ksSelect(q,null);q.ksPage=0;break;
+      case 'kspage':q.ksPage+=+v;ksSelect(q,null);break;
+      case 'kssel':
+        if(v[0]==='c'&&q.ksTab!=='find')ksResetPick(q,'find');
+        ksSelect(q,q.ksSel===v?null:v);break;
+      case 'ksapply':{
+        const gr=ksPicked(q)?.gr;if(!gr)break;
+        const a=ksApplyTo(gr);if(!a.ok)sfx('fail');
+        q.hint=a.ok?'已获准，点右侧「进本」':'没收 · '+a.line;break;
+      }
+      case 'ksjoin':{
+        const gr=ksPicked(q)?.gr;
+        if(!gr||!ksJoin(gr)){q.hint='无法进本，请核对队伍、职责和存档';break}
+        close(q);return true;
+      }
+      case 'ksgear':{
+        const m=ksPicked(q)?.m,it=m&&ITEM[khGuildOutfit(m,LV_CAP).eq[SLOTS[+v]]];
+        if(it)q.hint=it.n+' · 装等 '+it.il;break;
+      }
+      case 'ksspec':{
+        const x=ksPicked(q);if(!x?.m||!TREE[x.m.c][+v])break;
+        const m={...x.m,sp:+v},r=role(m);
+        if(x.j<0){q.ksChoice=m;if(q.ksSwap>=0&&K.S[q.ksSwap].r!==r)q.ksSwap=-1;break}
+        const j=role(x.m)===r?x.j:vacancy(K,r);
+        if(j<0){q.hint=ROLE_N[r]+'位已满，请先腾出空位';break}
+        K.B[x.j]=null;K.B[j]=manual(m);ksSelect(q,'m'+j);
+        ksStore(q,m.n+' 已改为'+specName(m)+' · '+ROLE_N[r]);break;
+      }
+      case 'kspick':{
+        const x=ksPicked(q);if(!x?.m)break;
+        if(x.j>=0){
+          K.B[x.j]=null;ksSelect(q,null);ksStore(q,x.m.n+' 已移出，不影响交情');break;
+        }
+        const j=ksSeat(q,x.m);
+        if(j>=0)ksAssign(q,x,j);
+        else if(K.S.some(s=>!s.self&&s.r===role(x.m)))q.ksPrompt='swap';
+        else q.hint='该位置由你担任，请换专精';
+        break;
+      }
+      case 'ksassign':{
+        const x=ksPicked(q);
+        if(q.ksPrompt==='swap'&&x?.m&&x.j<0)ksAssign(q,x,+v);break;
+      }
+      case 'kskick':case 'ksconfirm':{
+        const x=ksPicked(q);if(!(x?.j>=0)||x.m.id!==+v||!khGuildPerson(x.m.id,x.m.n,x.m.c))break;
+        if(key==='kskick'){q.ksPrompt='kick';break}
+        if(q.ksPrompt!=='kick')break;
+        if(ksKickApp(+v,socNow(),K.B.filter(m=>m&&!m.self))){
+          K.B[x.j]=null;ksSelect(q,null);ksStore(q,'已谢绝 '+x.m.n+' 本周的申请');
+        }else{q.ksPrompt=null;q.hint='本周已经谢绝过，可直接移出'}break;
+      }
+      case 'ksgo':{
+        if(q.ksTab==='find'||q.ksSel?.startsWith('c')||!CH.keystone)break;
+        if(!enough(K.S,K.B)){
+          if(ksFill(q))q.hint=enough(K.S,K.B)?'已补齐，请核对阵容后再点开始':'还有空位，请手动选择队友';
+          break;
+        }
+        if(!ksStore(q,''))break;
+        if(!ksStart()){q.hint='镇石未写入，请检查存储空间';break}
+        close(q);return true;
+      }
       case 'kschest':if(!CH.ksChest)break;close(q);ksChestPick(q.back);return true;
     }
     return false;
@@ -49216,7 +50530,38 @@ const MEET = (() => {
 .ms-grid b{font-size:14px}
 .ms-grid span{font-size:12px}
 .ms-grid small{color:#8fc892;font-size:11px}
+.ks-tabs button:last-child{flex:1.64}
+.ks-frame .ms-kshead>div>span span{display:inline}
+.ks-frame .ks-bio{gap:4px!important}
+.ks-frame .ks-bio .ms-gear{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.ks-frame .ks-bio .ms-gear button{padding:0}
+.ks-frame .ks-bio .ms-gear span{width:21px;height:21px}
+.ks-frame .ks-bio .ms-spec button{min-width:0;height:33px}
+.ks-frame .ks-bio .ms-action button{min-width:0;padding-inline:2px}
+.ks-frame .ms-list .ms-row em{flex-shrink:0}
+.ks-frame .ms-kshead>div{min-width:0}
+.ks-frame .ms-kshead>div>*{overflow:hidden;text-overflow:ellipsis}
+.ks-frame .ms-bar .ms-kskey{flex:0 1 auto}
+.ks-frame .ms-action .big{font-size:13px}
+.ks-frame .ms-foot .big{padding-inline:15px}
+.ks-frame .ks-tabs button{min-width:0}
+
+.ks-frame .ms-ksinfo .ms-note{white-space:normal}
+.ks-frame .ks-xp{color:#a1e0d2;font-size:12px;line-height:1.4;border-block:1px solid #3d544e;padding:4px 0}
+.ks-frame .ms-kshead .ms-face{flex:none;object-fit:contain;height:38px;width:38px}
+.ks-frame .ks-bio .ms-action{position:sticky;bottom:0;background:#15120f}
+.ks-frame .ms-page small{font-size:11px;white-space:nowrap;color:#b8aa91}
+.ks-frame .ms-page .ms-refresh{flex:2.6}
+.ks-frame .ms-bar .ms-kskey b{overflow:hidden;text-overflow:ellipsis}
 @container(max-width:765px){
+  .ks-frame .ms-bar .ms-kskey small{display:none}
+  .ks-frame .ks-xp{font-size:11px}
+  .ks-frame .ms-page small{font-size:10px}
+  .ks-frame .ms-ksinfo .ms-gear span{width:19px;height:19px}
+  .ks-frame .ms-ksinfo .ms-gear{gap:0}
+  .ks-frame .ms-foot button{padding-inline:6px}
+  .ks-frame .ms-bar>b{display:none}
+
   .ms-body{padding:6px 8px;gap:5px}
   .ms-bar,.ms-foot{gap:4px;margin:0 6px}
   .ms-row{gap:2px;padding:1px 4px}
@@ -54043,7 +55388,14 @@ function khRelGreet(p){
 const KS_SLOT_MS = 600e3, KS_GUIDE_N = 50, KS_GUIDE = '镇石领路人';
 const KS_ROLES5 = ['tank', 'heal', 'dps', 'dps', 'dps'];
 const KS_HARDK = { taotie: 1, xingtian: 1.1, xiangliu: 1.25, bifang: 1.35, kunhua: 1.15, jiuying: 1.25 };
-const KS_SOC = { gk: '', groups: [], ak: '', apps: [], apl: {}, pick: [], peepK: '', peep: new Map() };
+const KS_SOC = { owner: null, world: null, key: '', gk: '', groups: [], ak: '', apps: [], apl: {}, pick: [], peepK: '', peep: new Map() };
+// 同世界同阵营也可能有多个角色。读档、切人、改职责和换周都必须先作废上一批申请。
+// pick 只为旧的 ID 数组入口保留，新集合石在角色自己的固定队里保存正式成员。
+function ksSession(W, t) {
+  const key = [CH.id, CH.fac, CH.cls, roleOfChar(CH), ksWeekN(t)].join(':');
+  if (KS_SOC.owner === CH && KS_SOC.world === W && KS_SOC.key === key) return;
+  Object.assign(KS_SOC, { owner: CH, world: W, key, gk: '', groups: [], ak: '', apps: [], apl: {}, pick: [] });
+}
 const ksRoleP = p => CREW_ROLE[p.c] || 'dps';
 const ksReq = lv => lv <= 3 ? 0 : 100 * lv;                 // 找队伍的分数门槛：大约是五个本都限时打过低两层
 const ksCanKick = c => c !== 'priest';                      // 牧师没有打断技能
@@ -54058,29 +55410,32 @@ function ksWorstAff(lv, t) { const a = ksAffixes(lv, t); return a.slice().sort((
 function ksPeep(W, p, t = socNow()) {
   if (!W || !p) return null;
   const wk = ksWeekN(t), key = W.seed + ':' + wk + ':' + socDayN(t);
-  if (KS_SOC.peepK !== key) { KS_SOC.peep.clear(); KS_SOC.peepK = key }
+  if (KS_SOC.peepWorld !== W || KS_SOC.peepK !== key) { KS_SOC.peep.clear(); KS_SOC.peepK = key; KS_SOC.peepWorld = W }
   if (KS_SOC.peep.has(p.i)) return KS_SOC.peep.get(p.i);
   let o = null;
   if (socLv(W, p, t) >= LV_CAP) {
     const R = socR(W.seed, p.i, 4711), grind = R(), trend = R() * 1.6 - .5, k = SOC_PERS[p.p].k, sk = socSkill(p);
     const age = clamp(wk - ksEpoch(), 0, 12), Rw = socR(W.seed, p.i, wk, 4712);
-    const il = clamp(Math.round(46 + grind * 9 + sk * 4 + Math.max(0, trend) * Math.min(age, 8) * .6 + (Rw() - .5) * 2), 44, 62);
+    // 历史冲层水平与实装分开。沿用原来的周成绩，不因修正装等把旧车队全变成新手。
+    const practice = clamp(Math.round(2 + grind * 9 + sk * 4 + Math.max(0, trend) * Math.min(age, 8) * .6 + (Rw() - .5) * 2), 0, 18);
     const kk = { new: -2, lurk: -1, chill: -1, vet: 1, show: 1 }[k] || 0;
-    const best = clamp(Math.round((il - 44) * .75 + sk * 4 + kk + trend * Math.min(age, 6) * .4 + (Rw() * 2 - 1)), KS_MIN, 18);
+    const best = clamp(Math.round(practice * .75 + sk * 4 + kk + trend * Math.min(age, 6) * .4 + (Rw() * 2 - 1)), KS_MIN, 18);
     const dgs = {}; let score = 0;
     for (const dg of KS_DG) {
       const lv = Math.max(KS_MIN, best - Math.floor(Rw() * 3)), inTime = lv < best || Rw() < .75;
       const r = { lv, time: Math.round(ksLimit(dg) * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime };
       dgs[dg] = r; score += ksDgScore(r, dg);
     }
-    o = { il, best, score, dgs, sk, k };
+    // 装等只在显示时读取十四件个人装备，同十分钟内分到新装备也立刻反映到申请卡。
+    o = { get il() { return socIl(p, LV_CAP) }, best, score, dgs, sk, k };
   }
-  KS_SOC.peep.set(p.i, o); return o;
+  if (o) KS_SOC.peep.set(p.i, o);
+  return o;
 }
 // 在线、同阵营、满级、有秘境身份的人
 function ksOnline(W, t) {
   if (!W || !CH) return [];
-  return socOnlineList(W, CH.fac, t).map(p => ({ p, o: ksPeep(W, p, t) })).filter(x => x.o);
+  return socOnlineList(W, CH.fac, t).filter(p => p.n !== CH.name).map(p => ({ p, o: ksPeep(W, p, t) })).filter(x => x.o);
 }
 
 /* —— 角色身上的社交记录 —— */
@@ -54094,6 +55449,12 @@ function ksSocOf(ch, t = socNow()) {
   return S;
 }
 const ksKickedNow = (S, i, wk) => S.kick[i] === wk;
+function ksFamiliar(p, S, wk, t) {
+  if (S.fav[p.i] >= wk - 3) return 'fav';
+  if (S.kick[p.i] === -wk) return 'sorry';
+  if (khGuildOwn(CH,p) || khRelRank(khRelPerson(CH,p), t) >= 3) return 'friend';
+  return '';
+}
 
 /* ================= 频道话术 =================
    {lv} 层数 {dg} 本名（真实存在的五个本）{aff} 词缀 {need} 缺的位置 {req} 分数门槛 {il} 装等 {score} 秘境分 {mycls} 自己的职业 {cls} 别的职业 {me} 玩家 {can} 会什么 */
@@ -54201,22 +55562,51 @@ function ksGuildChat(W, g, p, others) {
 
 /* ================= 集合石「找队伍」：电脑开的车 =================
    每十分钟换一批；在线的人越多、越是晚上，车越多。每辆车：队长、本、层数、词缀、已有的人、缺的位置、分数门槛、要不要会打断。 */
+function ksReserved() {
+  const a = CH.meetStone, roster = a?.['ks_' + (a.pickKS===1 ? 1 : 0)];
+  const ids = new Set(KS_SOC.pick);
+  if (Array.isArray(roster)) for (const m of roster) {
+    if (!m) continue;
+    // 参战后才登记到世界的旅人，旧名册仍可能只存了原名、职业和种族。
+    const p = m.id===undefined ? khCrewHost(CH,m.n,m.c,m.r) : khGuildPerson(m.id,m.n,m.c);
+    if (p) ids.add(p.i);
+  }
+  return ids;
+}
 function ksGroups(t = socNow()) {
   const W = socWorld(); if (!W || !CH) return [];
-  const slot = Math.floor(t / KS_SLOT_MS), key = CH.fac + ':' + slot + ':' + W.seed;
-  if (KS_SOC.gk === key) return KS_SOC.groups;
-  const S = ksSocOf(CH, t), wk = ksWeekN(t), on = ksOnline(W, t).filter(x => !ksKickedNow(S, x.p.i, wk)), R = socR(W.seed, slot, 6301);
-  const night = ksNight(socHour(t)), n = clamp(Math.round(on.length * .16 * night), on.length >= 5 ? 2 : 0, 8);
+  ksSession(W, t);
+  const slot = Math.floor(t / KS_SLOT_MS), key = KS_SOC.key + ':' + slot + ':' + W.seed;
+  const held = ksReserved();
+  if (KS_SOC.gk === key && !KS_SOC.groups.some(g=>g.mem.some(m=>held.has(m.i)))) return KS_SOC.groups;
+  const S = ksSocOf(CH, t), wk = ksWeekN(t), all = ksOnline(W, t).filter(x => !ksKickedNow(S, x.p.i, wk)), R = socR(W.seed, slot, 6301);
+  const night = ksNight(socHour(t)), n = clamp(Math.round(all.length * .16 * night), all.length >= 5 ? 2 : 0, 8);
+  // 车上已有的人不再同时向我申请，先给自组预留各职责，尽量让熟人来申请而非被其他队抢走。
+  const reserve = new Set(all.filter(x=>held.has(x.p.i)).map(x=>x.p.i)), mine = roleOfChar(CH);
+  const wait = all.map(x => ({ i:x.p.i, r:ksRoleP(x.p), friend:!!ksFamiliar(x.p,S,wk,t), order:R() }))
+    .sort((a,b) => b.friend-a.friend || a.order-b.order);
+  for (const r of ['heal','tank','dps','dps','tank','heal']) {
+    if (all.length-reserve.size <= Math.max(n,2)) break;
+    const x = wait.find(a => a.r===r && !reserve.has(a.i));
+    if (x) reserve.add(x.i);
+  }
+  const leadFits = x => mine === 'dps' || ksRoleP(x.p) !== mine;
+  const on = all.filter(x => !reserve.has(x.p.i));
+  // 如果预留后剩下的队长和玩家全是同一个坦位或治疗位，放回一名可开新手车的申请人。
+  if (n && !on.some(leadFits)) {
+    const backup = all.find(x => !held.has(x.p.i) && leadFits(x));
+    if (backup) on.push(backup);
+  }
   const lead = on.filter(x => x.o.best >= 3).map(x => ({ x, r: R() })).sort((a, b) => a.r - b.r).map(a => a.x);
   const used = new Set(), out = [];
   // 有车的时候先排一辆 2–3 层、不看分、缺玩家这个位置的车，愿意带人的人优先当队长：新号没分也有车可上
-  const mine = roleOfChar(CH);
   if (n) {
-    const pool = on.filter(x => !used.has(x.p.i) && (mine === 'dps' || ksRoleP(x.p) !== mine)), help = pool.filter(x => x.o.k === 'help'), from = help.length ? help : pool;
+    const pool = on.filter(leadFits);
+    const help = pool.filter(x => x.o.k === 'help'), from = help.length ? help : pool;
     const L = from[Math.floor(R() * from.length)];
     if (L) {
       used.add(L.p.i);
-      const lv = KS_MIN + (R() < .5 ? 0 : 1), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], lr = ksRoleP(L.p);
+      const lv = Math.min(L.o.best, KS_MIN + (R() < .5 ? 0 : 1)), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], lr = ksRoleP(L.p);
       const rest = KS_ROLES5.slice(); rest.splice(rest.indexOf(lr), 1);
       const order = rest.map(r => ({ r, k: r === mine ? -1 : R() })).sort((a, b) => a.k - b.k).map(a => a.r), mem = [{ i: L.p.i, r: lr }], miss = [];      // 玩家的位置一定空着
       order.forEach((r, j) => {
@@ -54224,11 +55614,11 @@ function ksGroups(t = socNow()) {
         const c = on.filter(x => !used.has(x.p.i) && ksRoleP(x.p) === r).sort((a, b) => a.o.best - b.o.best || a.p.i - b.p.i)[0];
         if (c) { used.add(c.p.i); mem.push({ i: c.p.i, r }) } else miss.push(r);
       });
-      out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff: ksAffixes(lv, t), mem, miss: [...new Set(miss)], req: 0, kick: false, il: L.o.il, score: L.o.score, low: true });
+      out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff: ksAffixes(lv, t), mem, miss, req: 0, kick: false, get il() { return L.o.il }, score: L.o.score, low: true });
     }
   }
   for (const L of lead) {
-    if (out.length >= n) break; if (used.has(L.p.i)) continue; used.add(L.p.i);
+    if (!out.length || out.length >= n) break; if (used.has(L.p.i)) continue; used.add(L.p.i);
     const lv = clamp(L.o.best - Math.floor(R() * 3) + (R() < .15 ? 1 : 0), KS_MIN, 18), dg = KS_DG[Math.floor(R() * KS_DG.length) % KS_DG.length], aff = ksAffixes(lv, t);
     const lr = ksRoleP(L.p), rest = KS_ROLES5.slice(); rest.splice(rest.indexOf(lr), 1);
     const order = rest.map(r => ({ r, k: R() })).sort((a, b) => a.k - b.k).map(a => a.r), nMiss = R() < .6 ? 1 : 2;
@@ -54240,15 +55630,14 @@ function ksGroups(t = socNow()) {
     });
     const pk = L.o.k, r0 = ksReq(lv), req = pk === 'help' ? Math.round(r0 * .6 / 50) * 50 : pk === 'vet' || pk === 'show' ? Math.round(r0 * 1.15 / 50) * 50 : r0;
     const kick = miss.includes('dps') && R() < (aff.includes('jiuying') ? .7 : .2) && lv >= 5;      // 低层车不挑会不会打断
-    out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff, mem, miss: [...new Set(miss)], req, kick, il: L.o.il, score: L.o.score });
+    out.push({ id: slot + ':' + L.p.i, slot, lead: L.p.i, dg, lv, aff, mem, miss, req, kick, get il() { return L.o.il }, score: L.o.score });
   }
   out.sort((a, b) => b.lv - a.lv || a.lead - b.lead);
-  KS_SOC.gk = key; KS_SOC.groups = out; KS_SOC.apl = {};
+  KS_SOC.gk = key; KS_SOC.groups = out; KS_SOC.apl = {}; KS_SOC.ak = '';
   return out;
 }
 // 申请：队长按玩家的秘境分、装等、职业决定。同一辆车同一批里结果固定，不能反复点到收为止。
-function ksApplyTo(gr) {
-  if (KS_SOC.apl[gr.id]) return KS_SOC.apl[gr.id];
+function ksJudge(gr) {
   const W = socWorld(), L = W.P[gr.lead], role = roleOfChar(CH), s = ksScore(CH), il = charStats(CH).il, R = socR(W.seed, gr.slot, gr.lead, 6311);
   const say = list => socFill(socPick(list, R), L, W, { req: gr.req, lv: gr.lv, dg: gr.dg });
   let res;
@@ -54259,16 +55648,47 @@ function ksApplyTo(gr) {
   else if (s >= gr.req) res = { ok: 1, line: say(KS_T.acc) };
   else if (s >= gr.req * .8 && SOC_PERS[L.p].k === 'help') res = { ok: 1, line: say(KS_T.accHelp) };
   else res = { ok: 0, line: say(KS_T.rejScore) };
-  return KS_SOC.apl[gr.id] = res;
+  return res;
 }
-// 进别人的车：车上原有的人，加上队长临时补的人（玩家补了一个空，另一个空队长再拉人）
+function ksApplyTo(gr, t = socNow()) {
+  if (!ksOpen(CH) || !ksGroups(t).includes(gr)) return { ok:0, why:'expired', line:'队伍已刷新，请重新选队' };
+  if (KS_SOC.apl[gr.id]) return KS_SOC.apl[gr.id];
+  const reply = ksJudge(gr);
+  return KS_SOC.apl[gr.id] = reply.ok && ksGroupTeam(gr, t).length !== 4
+    ? { ok:0, why:'vacancy', line:'还没凑齐五人，请换一队或等下一批' } : reply;
+}
+function ksCanJoin(gr, t = socNow()) {
+  // 不能只按队长编号查申请。换角色、换职责或换批后同名队伍仍可能出现。
+  if (!ksOpen(CH) || !ksGroups(t).includes(gr) || !KS_SOC.apl[gr.id]?.ok || !gr.miss.includes(roleOfChar(CH))) return false;
+  const check = ksJudge(gr);
+  if (!check.ok) { KS_SOC.apl[gr.id] = check; return false }
+  return ksGroupTeam(gr, t).length === 4;
+}
+// 每个空位各补一次。按真实车上人数计算，缺三个输出时玩家占一个，还要再招两个。
 function ksGroupTeam(gr, t = socNow()) {
-  const W = socWorld(), role = roleOfChar(CH), team = gr.mem.map(m => m.i), miss = gr.miss.slice();
-  miss.splice(miss.indexOf(role), 1);
-  if (miss.length) {
-    const busy = new Set(); for (const g of KS_SOC.groups) for (const m of g.mem) busy.add(m.i);
-    const R = socR(W.seed, gr.slot, gr.lead, 6321), on = ksOnline(W, t).filter(x => !busy.has(x.p.i) && !team.includes(x.p.i));
-    for (const r of miss) { const c = on.filter(x => ksRoleP(x.p) === r && !team.includes(x.p.i)).sort((a, b) => Math.abs(a.o.best - gr.lv) - Math.abs(b.o.best - gr.lv) || R() - .5)[0]; if (c) team.push(c.p.i) }
+  const W = socWorld(); if (!W || !CH || !gr) return [];
+  const S = ksSocOf(CH, t), wk = ksWeekN(t), team = [], miss = ksNeedRoles();
+  for (const { i, r } of gr.mem) {
+    const p = W.P[i], j = miss.indexOf(r);
+    if (!p || p.n===CH.name || p.f !== CH.fac || ksKickedNow(S,i,wk) || team.includes(i) || ksRoleP(p)!==r || j<0) return [];
+    team.push(i); miss.splice(j, 1);
+  }
+  if (!team.includes(gr.lead)) return [];
+  if (!miss.length) return team;
+  const busy = new Set(ksGroups(t).flatMap(g => g.mem.map(m => m.i)).concat(team, [...ksReserved()]));
+  const ready = p => p.n!==CH.name && p.f===CH.fac && !busy.has(p.i) && !ksKickedNow(S,p.i,wk);
+  // 先问在线队员，冷清时段由队长临时叫回同阵营满级玩家，优先公会和熟人。
+  const on = ksOnline(W, t).filter(x => ready(x.p));
+  for (const r of miss) {
+    const byLevel = (a,b) => Math.abs(a.o.best-gr.lv)-Math.abs(b.o.best-gr.lv) || a.p.i-b.p.i;
+    let chosen = on.filter(x => ksRoleP(x.p)===r && !busy.has(x.p.i)).sort(byLevel)[0];
+    if (!chosen) {
+      const bench = W.P.filter(p => ready(p) && ksRoleP(p)===r && socLv(W,p,t)>=LV_CAP)
+        .map(p => ({p, o:ksPeep(W,p,t), friend:!!ksFamiliar(p,S,wk,t)}));
+      chosen = bench.sort((a,b) => b.friend-a.friend || byLevel(a,b))[0];
+    }
+    if (!chosen) return [];
+    team.push(chosen.p.i); busy.add(chosen.p.i);
   }
   return team;
 }
@@ -54276,49 +55696,61 @@ function ksGroupTeam(gr, t = socNow()) {
 /* ================= 秘境碑「组人」：用自己的镇石开车，看谁来申请 =================
    熟人（公会成员、故交）和欠你人情的先来；分低的新人求带，分高的老手嘴硬；上周被踢、这周来道歉的也在里面。 */
 function ksApplicants(t = socNow()) {
-  const W = socWorld(), k = CH && CH.keystone; if (!W || !k) return [];
-  const slot = Math.floor(t / KS_SLOT_MS), key = CH.fac + ':' + slot + ':' + k.dg + ':' + k.lv + ':' + W.seed;
+  const W = socWorld(); if (!W || !CH) return [];
+  const cars = ksGroups(t), k = CH.keystone; if (!k) return [];
+  const key = KS_SOC.gk + ':' + k.dg + ':' + k.lv;
   if (KS_SOC.ak === key) return KS_SOC.apps;
-  const S = ksSocOf(CH, t), wk = ksWeekN(t), lv = k.lv, req = ksReq(lv) || 200, R = socR(W.seed, slot, lv, 6401);
-  const mine = new Set(CH.guild ? CH.guild.mem.map(m => m.i) : []);
+  const S = ksSocOf(CH, t), wk = ksWeekN(t), lv = k.lv, req = ksReq(lv) || 200, R = socR(W.seed, Math.floor(t / KS_SLOT_MS), lv, 6401);
+  const busy = new Set(cars.flatMap(g => g.mem.map(m => m.i)));
   const tagOf = x => {
-    const i = x.p.i;
-    if (S.fav[i] >= wk - 3) return 'fav';
-    if (S.kick[i] === -wk) return 'sorry';
-    if (mine.has(i) || khRelRank(khRelPerson(CH, x.p), t) >= 3) return 'friend';
+    const friend = ksFamiliar(x.p, S, wk, t);
+    if (friend) return friend;
     if (x.o.score >= req * 1.1 && x.o.score >= 300) return 'vet';
     if (x.o.score < req * .7 || x.o.k === 'new') return 'new';
     return 'any';
   };
   const pri = { fav: 0, friend: 1, sorry: 2, vet: 3, new: 3, any: 4 };
-  const all = ksOnline(W, t).filter(x => !ksKickedNow(S, x.p.i, wk)).map(x => ({ x, tag: tagOf(x), r: R() }));
-  all.sort((a, b) => pri[a.tag] - pri[b.tag] || a.r - b.r);
+  const all = ksOnline(W, t).filter(x => !busy.has(x.p.i) && !ksKickedNow(S, x.p.i, wk))
+    .map(x => ({ x, tag: tagOf(x), high: x.o.il>=50, r: R() }));
+  all.sort((a, b) => pri[a.tag] - pri[b.tag] || b.high-a.high || a.r - b.r);
   const quota = { tank: 3, heal: 3, dps: 6 }, got = { tank: 0, heal: 0, dps: 0 }, out = [];
   for (const a of all) {
     const r = ksRoleP(a.x.p); if (got[r] >= quota[r]) continue; got[r]++;
     const o = { lv, dg: k.dg, score: a.x.o.score };
-    out.push({ i: a.x.p.i, r, tag: a.tag, score: a.x.o.score, il: a.x.o.il, rep: socRep(a.x.p), line: socFill(socPick(KS_T.app[a.tag], R), a.x.p, W, o) });
+    out.push({ i: a.x.p.i, r, tag: a.tag, score: a.x.o.score, get il() { return a.x.o.il }, rep: socRep(a.x.p), line: socFill(socPick(KS_T.app[a.tag], R), a.x.p, W, o) });
   }
   KS_SOC.ak = key; KS_SOC.apps = out;
-  KS_SOC.pick = KS_SOC.pick.filter(i => out.some(a => a.i === i));
   return out;
 }
 // 队伍里除了玩家还要哪几个位置
 function ksNeedRoles() { const a = KS_ROLES5.slice(), r = roleOfChar(CH); a.splice(a.indexOf(r), 1); return a }
-// 收一个人：这个位置满了就把同位置最早收的那个换掉
-function ksPickApp(i) {
-  const W = socWorld(), p = W && W.P[i]; if (!p) return false;
+// 兼容旧的世界编号入口。满位时必须明确指定替换同职责的哪一人。
+function ksPickApp(i, replaceId) {
+  const W = socWorld(), p = W && W.P[i]; if (!p || !CH || CH.fac!==p.f) return false;
+  ksSession(W, socNow());
   const r = ksRoleP(p), need = ksNeedRoles().filter(x => x === r).length; if (!need) return false;
   const P = KS_SOC.pick; if (P.includes(i)) { P.splice(P.indexOf(i), 1); return true }
+  if (!ksApplicants().some(a=>a.i===i)) return false;
   const same = P.filter(j => W.P[j] && ksRoleP(W.P[j]) === r);
-  if (same.length >= need) P.splice(P.indexOf(same[0]), 1);
+  if (replaceId!==undefined) {
+    if (!same.includes(replaceId)) return false;
+    P[P.indexOf(replaceId)] = i;
+    return true;
+  }
+  if (same.length >= need) return false;
   P.push(i); return true;
 }
 // 踢人：记一笔，这周不再来申请；他那边口碑往下掉，有时在频道嘟囔（socialKicked），下周可能来道歉
-function ksKickApp(i, t = socNow()) {
-  const W = socWorld(), p = W && W.P[i]; if (!p || !CH) return false;
-  ksSocOf(CH, t).kick[i] = ksWeekN(t);
-  KS_SOC.pick = KS_SOC.pick.filter(j => j !== i); KS_SOC.apps = KS_SOC.apps.filter(a => a.i !== i);
+function ksKickApp(i, t = socNow(), roster) {
+  const W = socWorld(), p = W && W.P[i]; if (!p || !CH || p.f!==CH.fac) return false;
+  ksSession(W, t);
+  const members = roster || KS_SOC.pick;
+  if (!members.some(m=>m===i || (m && !m.self && m.id===i && m.n===p.n && m.c===p.c))) return false;
+  const S = ksSocOf(CH,t), wk = ksWeekN(t);
+  if (ksKickedNow(S,i,wk)) return false;
+  S.kick[i] = wk;
+  KS_SOC.pick = KS_SOC.pick.filter(j => j !== i); KS_SOC.apps = KS_SOC.apps.filter(a => a.i !== i); KS_SOC.ak = '';
+  if (KS_SOC.groups.some(g => g.mem.some(m => m.i===i))) { KS_SOC.gk=''; KS_SOC.apl={} }
   socialKicked(i);
   return true;
 }
@@ -54327,7 +55759,7 @@ function ksKickApp(i, t = socNow()) {
    按位置对上（坦克换坦克、治疗换治疗、输出换输出），职业不同就整个换成他的职业和一身行头；记进 SOC.run，打完他们会在频道里说两句。 */
 function ksTeamApply(G, team) {
   const W = socWorld(); if (!W || !G || !G.party || !team || !team.length) return 0;
-  const left = team.map(i => W.P[i]).filter(p => p && p.f === CH.fac), ids = [];
+  const left = [...new Set(team)].map(i => W.P[i]).filter(p => p && p.f === CH.fac), ids = [];
   for (const u of G.party) {
     if (u.kind !== 'bot') continue;
     const r = roleOf(u), j = left.findIndex(p => ksRoleP(p) === r); if (j < 0) continue;
@@ -54337,7 +55769,7 @@ function ksTeamApply(G, team) {
     if (typeof khGuildBind === 'function') khGuildBind(u);
     ids.push(p.i);
   }
-  if (ids.length) SOC.run = { dg: G.dgId, ids, loot: {} };
+  if (ids.length) SOC.run = { dg: G.dgId, ids: ids.slice(), loot: {} };
   G.ks.team = ids;
   return ids.length;
   function mineOf(p) { return CH.guild && CH.guild.mem.some(m => m.i === p.i) }
@@ -56785,13 +58217,15 @@ function ksChestPick(back) {
 }
 
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
-// team：组人挑好的人（世界玩家的序号）；不给就照原来的规则补人（集合石阵容、公会成员、固定队）
+// 自组读取角色保存的秘境队，保留旧世界队员编号入口供演练。
 function ksStart(team) {
   if (!CH || !ksOpen(CH)) return; ksSync(CH); ksGift();
   const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
-  k.lv = Math.max(KS_MIN, lv - 1); saveGame();
+  k.lv = Math.max(KS_MIN, lv - 1);
+  if (!saveGame()) { k.lv = lv; return false }
   ksLaunch(dg, lv, { aff, own: true, pre: true }, Array.isArray(team) ? team : null);
+  return true;
 }
 function ksLaunch(dg, lv, ks, team) {
   sndInit(); resetPlay();
@@ -56806,9 +58240,13 @@ function ksLaunch(dg, lv, ks, team) {
 }
 // 进别人的车：用队长的镇石，自己的镇石不动
 function ksJoin(gr) {
+  if (!gr || !ksCanJoin(gr)) return false;
+  const team = ksGroupTeam(gr);
+  if (team.length !== 4) return false;
   const W = socWorld(), L = W && W.P[gr.lead]; if (!CH || !ksOpen(CH) || !L) return;
-  ksSync(CH); saveGame();
-  ksLaunch(gr.dg, gr.lv, { aff: gr.aff, own: false, host: L.n }, ksGroupTeam(gr));
+  ksSync(CH); if (!saveGame()) return false;
+  ksLaunch(gr.dg, gr.lv, { aff: gr.aff, own: false, host: L.n }, team);
+  return true;
 }
 
 /* —— 找队伍、组人用的小零件：位置圆点、词缀圆点 —— */
@@ -56846,7 +58284,8 @@ function ksEvents(G, e) {
   const P = G.player, u = e.u && G.byId[e.u], nm = u ? (u === P ? '你' : u.name) : '';
   switch (e.k) {
     case 'ksFull': banner('镇压度够了', '#9fe0c8', 2); sfx('quest'); break;
-    case 'ksWave': banner('第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
+    case 'ksBreach': banner('断壁崩塌 · 捷径已开', '#f8cf82', 2);sfx('warn',.45);break;
+    case 'ksWave': banner(e.star?'出口守卫现身 · 镇压 20%':'第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
     case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
     case 'ksFire': if (u === P) toast('你被毕方点着了，离队友远一点！', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
     case 'ksRage': feed(nm + ' 狂怒了', '#ff7060'); break;
@@ -57369,7 +58808,10 @@ function khPressBurst(){
 }
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
-  if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
+  if (HUD.mapBig) {
+    if(G.ks?.star) ksStarTap(G,p);
+    HUD.mapBig = false; sfx('click', .6); return
+  }
   if (G.kind==='dungeon') {
     const b=HUD.retreat;
     if (b && p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h && khCanRetreat(G)) {
@@ -57472,6 +58914,7 @@ function khSetMode(mode){
   if(p.cast?.khBasic || (G.auto && p.cast?.khAuto))cancelCast(G,p);
   // 停止旧模式的走位、排队与自动前进，保留实际冷却、当前目标和正在操作的摇杆。
   if(G.five){G.five.walk=false;G.five.order=false}
+  if(G.ks?.star){G.ks.star.order=null;G.ks.star.pull=0}
   p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
   I.hold.fill(0);I.press.length=0;I.pot=0;
   setAuto(mode===2);
@@ -57615,6 +59058,13 @@ function slowTick() {
         {s:'进入 星陨遗迹'+(CH.lv<10?'（建议 10 级）':''),fn:()=>{saveGame();enterDungeon()}};
     } }
     if (G.relics) for (const q of G.relics) if (!q.got && len2(P.x - q.x, P.y - q.y) < 36) { q.got = true; CH.q[q.qid].got.push(q.i); const b = qBump(CH, q.qid); sfx('loot'); burst(q.x, q.y, 10, 12, 'gold', 90, 5, .6, 80); if (b) feed(QBY[q.qid].obj.item + ' ' + b.n + ' / ' + b.need + (b.done ? '　做完了，回去交' : ''), b.done ? '#7fe08a' : '#f0e2b8'); hudMeta(); break }
+  } else if(G.stage?.fork&&!G.cleared&&!G.pull&&!G.ks.star.order&&G.state==='play'&&!PEND&&!G.auto){
+    HUD.ctxOn={s:ksStarArmed(G.ks,G.stageI)?'拉出口守卫':'选路开怪',fn:()=>{
+      if(!G.stage?.fork||G.cleared||G.pull)return;
+      if(ksStarArmed(G.ks,G.stageI))ksStarOrder(G,G.stageI,G.ks.star.plan[G.stageI]);
+      else HUD.mapBig=true;
+      HUD.ctxOn=null;
+    }};
   } else if (khCanOrderTank(G)) {
     HUD.ctxOn = { s: '坦克开怪', fn: () => {
       if(khCanOrderTank(G))G.five.order = true;

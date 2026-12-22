@@ -57,7 +57,10 @@ function khPressBurst(){
 }
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
-  if (HUD.mapBig) { HUD.mapBig = false; sfx('click', .6); return }      // 大地图开着：点哪儿都是收起
+  if (HUD.mapBig) {
+    if(G.ks?.star) ksStarTap(G,p);
+    HUD.mapBig = false; sfx('click', .6); return
+  }
   if (G.kind==='dungeon') {
     const b=HUD.retreat;
     if (b && p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h && khCanRetreat(G)) {
@@ -160,6 +163,7 @@ function khSetMode(mode){
   if(p.cast?.khBasic || (G.auto && p.cast?.khAuto))cancelCast(G,p);
   // 停止旧模式的走位、排队与自动前进，保留实际冷却、当前目标和正在操作的摇杆。
   if(G.five){G.five.walk=false;G.five.order=false}
+  if(G.ks?.star){G.ks.star.order=null;G.ks.star.pull=0}
   p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
   I.hold.fill(0);I.press.length=0;I.pot=0;
   setAuto(mode===2);
@@ -303,6 +307,13 @@ function slowTick() {
         {s:'进入 星陨遗迹'+(CH.lv<10?'（建议 10 级）':''),fn:()=>{saveGame();enterDungeon()}};
     } }
     if (G.relics) for (const q of G.relics) if (!q.got && len2(P.x - q.x, P.y - q.y) < 36) { q.got = true; CH.q[q.qid].got.push(q.i); const b = qBump(CH, q.qid); sfx('loot'); burst(q.x, q.y, 10, 12, 'gold', 90, 5, .6, 80); if (b) feed(QBY[q.qid].obj.item + ' ' + b.n + ' / ' + b.need + (b.done ? '　做完了，回去交' : ''), b.done ? '#7fe08a' : '#f0e2b8'); hudMeta(); break }
+  } else if(G.stage?.fork&&!G.cleared&&!G.pull&&!G.ks.star.order&&G.state==='play'&&!PEND&&!G.auto){
+    HUD.ctxOn={s:ksStarArmed(G.ks,G.stageI)?'拉出口守卫':'选路开怪',fn:()=>{
+      if(!G.stage?.fork||G.cleared||G.pull)return;
+      if(ksStarArmed(G.ks,G.stageI))ksStarOrder(G,G.stageI,G.ks.star.plan[G.stageI]);
+      else HUD.mapBig=true;
+      HUD.ctxOn=null;
+    }};
   } else if (khCanOrderTank(G)) {
     HUD.ctxOn = { s: '坦克开怪', fn: () => {
       if(khCanOrderTank(G))G.five.order = true;

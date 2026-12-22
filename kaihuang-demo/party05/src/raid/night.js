@@ -62,7 +62,7 @@ function ntLine(g,a,b,col='#ffd477',solid=false){
 function ntNear(b,x,y,pad=52) {
   const a=b.arena, dx=x-a.x,dy=y-a.y,d=len2(dx,dy);
   if(d>a.r-pad){x=a.x+dx*(a.r-pad)/d;y=a.y+dy*(a.r-pad)/d}
-  return {x,y};
+  return a.edges?ntRoomClip(a,{x,y},pad):{x,y};
 }
 function ntSpawn(g,b,key,p,extra){
   const q=mkMob(g,key,b.lv,p.x,p.y,Object.assign({sumBy:b.id},extra));

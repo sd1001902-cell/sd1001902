@@ -1,8 +1,9 @@
 /* 五人本用同一条路连接原来的战斗场地。世界 Y = 区域中心 y + 单位 y。
    过桥中线才移动坐标原点，让柱子、踏板、潮水等机制沿用原来的局部坐标。
    每趟只记录已打通的区域数，没接战就折返的怪休眠，其他区域不进战斗循环。 */
+/* @include combat/star-route.js */
 function khFiveMap(dg) {
-  const gap = 1200;
+  const gap = dg.star?1260:1200;
   const regions = dg.stages.map((stage, i) => {
     const round = stage.room === 'seal';
     return { i, stage, n: stage.n, x: 0, y: -i * gap, round,
@@ -16,7 +17,7 @@ function khFiveMap(dg) {
 function khFiveClamp(G, u) {
   const F = G.five, i = G.stageI;
   // 战斗时南北门都封住，击退和位移也只能落在本区。尚在桥上的后排可单向进场。
-  const fighting = G.pull && !G.cleared;
+  const fighting = G.pull && (!G.cleared || G.stage?.fork);
   const j = fighting && (u === G.player || u.py <= F.regions[i].hh - u.r)
     ? i : clamp(i - Math.round(u.y / F.gap), 0, Math.min(F.done, F.regions.length - 1));
   const a = F.regions[j], center = (i - j) * F.gap;
@@ -43,6 +44,11 @@ function khFiveNav(G, u, x, y, stop) {
   const j = clamp(i - Math.round(u.y / F.gap), 0, F.regions.length - 1);
   const center = (i - j) * F.gap, edge = F.regions[j].hh - u.r;
   const inRoom = Math.abs(u.y - center) <= edge, lane = F.half - 36;
+  if(G.stage.fork && j===i && inRoom){
+    if(Math.abs(y)<=edge)return ksStarNav(G,u,x,y,stop);
+    if(Math.abs(u.x)>lane||Math.abs(u.y)<350||Math.sign(y)!==Math.sign(u.y))
+      return ksStarNav(G,u,0,Math.sign(y)*(edge-65),10);
+  }
   if (Math.abs(y - center) > edge) {
     // 目标还在下一段时只对准前方的桥，不能因为它靠墙而折回上一段。
     if (inRoom && Math.abs(u.x) > lane) return moveTo(u, 0, center + Math.sign(y - center) * (edge - 36), 8);
@@ -55,7 +61,11 @@ function khFiveNav(G, u, x, y, stop) {
 
 function khFiveRoute(G) {
   const F = G.five, P = G.player;
-  if (G.ks && ksRoute(G)) return;      /* 山海秘境：镇压度不够先去清可选小怪 */
+  if(G.stage.fork){
+    if(ksStarMarch(G,P))return;
+    if(!G.cleared){if(P.y>510)khFiveNav(G,P,0,500,8);else F.walk=false;return}
+  }
+  if (G.ks && !G.ks.star && ksRoute(G)) return;      /* 山海秘境：镇压度不够先去清可选小怪 */
   if (G.cleared) {
     if (F.walk || G.t >= F.readyAt) khFiveNav(G, P, 0, -F.gap + 275, 10);
     return;
@@ -67,6 +77,7 @@ function khFiveRoute(G) {
 /* 进战前玩家领路，手动及基础自动都不会被队友代开怪。全自动等坦克到场再冲锋。 */
 function khFiveWalk(G, u) {
   const F = G.five, P = G.player;
+  if(G.stage.fork&&ksStarMarch(G,u))return;
   if (F.order || G.auto && !G.manual && !G.cleared && P.y <= 285) {
     if (u === G.tank) {
       if ((!F.order && G.t - G.stageT <= 2.2) || G.party.some(p => p.alive && p.ai.walkIn)) return;
@@ -92,6 +103,10 @@ function khFiveWalk(G, u) {
 /* 指定寻路只走到首个未清区的入口，摇杆和施法都可立即接手。 */
 function khFiveInput(G) {
   const I = G.input, F = G.five;
+  if(G.stage.fork&&G.ks.star.order){
+    if(Math.abs(I.mx)<=.05 && Math.abs(I.my)<=.05 && !I.press.length && !I.pot && !G.pull && G.tank?.alive)return;
+    F.order=F.walk=false;G.ks.star.order=false;G.ks.star.pull=0;
+  }
   if (F.order && (G.auto || G.pull || G.cleared || !G.tank?.alive || G.player.y > 330)) F.order = false;
   if (Math.abs(I.mx) > .05 || Math.abs(I.my) > .05 || I.press.length || I.pot || G.pull && !G.cleared)
     F.walk = false;
@@ -113,6 +128,7 @@ function khFiveTravel(G) {
   const F = G.five, i = G.stageI, y = G.player.y;
   const step = y < -F.gap / 2 && i < F.done ? 1 : y > F.gap / 2 && i > 0 ? -1 : 0;
   if (!step || !F.regions[i + step]) return;
+  if(G.stage.fork&&G.pull)return;
   if (G.ks && ksGate(G, step)) return;      /* 山海秘境：镇压度满了才进最后一个首领的厅 */
   if (!G.cleared) F.idle = G.units.filter(e => e.team === 1 && e.alive);
   const dy = step * F.gap;

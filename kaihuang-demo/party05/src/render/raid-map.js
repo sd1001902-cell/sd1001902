@@ -76,11 +76,12 @@ function drawBigGround(c, hw, hh) {
 /* 首领场地封住：一圈光墙（还没封的时候虚线闪、写着几秒） */
 function drawSeal(c, G, t) {
   const S = G.seal; if (!S) return; const [X, Y] = W2S(S.x, S.y), Z = VIEW.z, pu = .5 + .5 * Math.sin(t * 8);
-  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = S.closed ? 'rgba(255,170,90,' + (.55 + .25 * pu) + ')' : 'rgba(255,214,120,' + (.4 + .4 * pu) + ')'; c.lineWidth = S.closed ? 5 : 3; if (!S.closed) c.setLineDash([14, 10]); c.beginPath(); c.ellipse(X, Y, S.r * Z, S.r * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore();
-  if (!S.closed) { const P = G.player; if (P.alive && len2(P.x - S.x, P.y - S.y) > S.r) txt(c, '进场！' + Math.ceil(S.t), X, Y + S.r * Z * KY + 18, '700 15px ' + FONT, '#ffd766', 'center', 3) }
+  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = S.closed ? 'rgba(255,170,90,' + (.55 + .25 * pu) + ')' : 'rgba(255,214,120,' + (.4 + .4 * pu) + ')'; c.lineWidth = S.closed ? 5 : 3; if (!S.closed) c.setLineDash([14, 10]); c.beginPath(); if(S.court)ntArenaPath(c,S.court,X,Y,Z,Z*KY);else c.ellipse(X, Y, S.r * Z, S.r * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]); c.restore();
+  if (!S.closed) { const P = G.player; if (P.alive && (S.court?!ntRoomHas(S.court,P.x,P.y,P.r):len2(P.x-S.x,P.y-S.y)>S.r)) txt(c, '进场！' + Math.ceil(S.t), X, Y + S.r * Z * KY + 18, '700 15px ' + FONT, '#ffd766', 'center', 3) }
 }
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
+  if(G.dgId==='night')return ntCartography(c,G,m,big,t);
   const M = G.map, P = G.player, kx = m.w / M.w, ky = m.h / M.h, mp = (x, y) => [m.x + (x + M.w / 2) * kx, m.y + (y + M.h / 2) * ky], k = big ? 1.7 : 1;
   if (big) { c.fillStyle = 'rgba(6,5,4,.6)'; c.fillRect(0, 0, LW, LH) }
   rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
@@ -105,6 +106,14 @@ function raidAfterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u
 /* 所有职业都可按键开怪。按钮与实际拉怪共用同一视野、区域和距离检查。 */
 function raidCtx() {
   if (G.state !== 'play') return;
+  const jump = ntShortcut(G);
+  if(jump&&G.party.every(u=>u.alive)){
+    const g=G;
+    HUD.ctxOn={s:'走近路 · '+['','','西翼','东翼','王宫'][jump.id],fn:()=>{
+      if(g===G&&ntTravel(g,jump)){HUD.ctxOn=null;CAM.x=g.player.x;CAM.y=g.player.y-80;sfx('open')}
+    }};
+    return;
+  }
   const best = raidPullTarget(G);
   if (best) HUD.ctxOn = { s: best.arena ? '开打 · ' + best.name.split(' · ').pop() : '开怪', fn: () => { G.input.pull = 1; sfx('click') } };
 }

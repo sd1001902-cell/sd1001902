@@ -183,10 +183,15 @@ const NT_CHAPEL=(()=>{
       const ang=i*TAU/16,dx=dcos(ang),dy=dsin(ang);
       if(turn&&(p.x-b.x)*dx+(p.y-b.y)*dy>reach*.82)continue;
       const behind={x:b.x+245*dx,y:b.y+245*dy};
-      if(dist(behind,b.arena)>b.arena.r-42)continue;
+      if(dist(behind,b.arena)>b.arena.r-42||!ntRoomHas(b.arena,behind.x,behind.y,42))continue;
       const v=dist(p,behind)+((i+n.cycle)%5)*18;
       if(v>=score)continue;
       score=v;j.behind=behind;j.pillar={x:b.x+155*dx,y:b.y+155*dy};
+    }
+    if(score===Infinity){
+      // 角落朝墙时，回到能容下冲锋的方向，不能沿用上一次柱位。
+      const t=datan2(b.arena.y-b.y,b.arena.x-b.x),dx=dcos(t),dy=dsin(t);
+      j.behind={x:b.x+245*dx,y:b.y+245*dy};j.pillar={x:b.x+155*dx,y:b.y+155*dy};
     }
     j.at=g.t+Math.max(j.tries>1?3:3.65,dist(p,j.behind)/Math.max(120,p.spd)+1.1);
     j.until=j.at+1.69;

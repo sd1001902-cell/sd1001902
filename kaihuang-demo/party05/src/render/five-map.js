@@ -1,5 +1,6 @@
 /* 五人本沿用各地原画。战斗以所在区为原点，镜头和小地图按整条路的位置取景。
    底图跟着 SCENE.g 释放，桥面只按跨度烤一次。走到桥心时只移坐标，不重置镜头。 */
+/* @include render/star-route.js */
 const FIVE_INLAY = {
   ruins: ['#68605a','#b8955e','248,185,88'],
   xiong: ['#64493c','#ca7551','255,129,62'],
@@ -98,6 +99,7 @@ function drawFiveGround(c,G,hw,hh) {
     }
     drawRoomGround(c,S.tiles.get(r.i),hw,hh,r.y-origin,r.i===regions.length-1?-Infinity:-gap/2-2,r.i?gap/2+2:Infinity);
   }
+  if(G.stage.fork)ksStarOverlay(c,G);
   if(G.cleared)fiveWarm(G,S,regions[G.stageI+1]);
   for(let i=0;i<regions.length-1;i++){
     const a=regions[i], b=regions[i+1], north=b.y+b.hh, south=a.y-a.hh;
@@ -182,7 +184,13 @@ function fiveHint(c,G) {
   if(HUD.mapBig || FX.banner || !G.player.alive || G.state!=='play' || G.pull && !G.cleared)return;
   const F=G.five, next=F.regions[G.stageI+1];
   let s='';
-  if(F.walk)s='自动寻路中 · 推动摇杆可接手';
+  if(G.stage.fork&&!G.cleared){
+    const k=G.ks,i=G.stageI,plan=G.stage.fork.lanes[k.star.plan[i]];
+    s=ksStarArmed(k,i)?'出口守卫 · 镇压 20%':
+      i===2&&!k.star.open&&ksStarComplete(k,i,1,0)?'断壁未开，沿左侧外回廊前进':
+      (k.star.order?'坦克带队 · ':G.auto?'前往':'点小地图选路 · ')+plan.n+' · '+plan.sub;
+  }
+  else if(F.walk)s='自动寻路中 · 推动摇杆可接手';
   else if(G.cleared && next && !G.auto)s='向北过桥 · '+next.n;
   else if(!G.cleared && !G.auto){
     if(F.order)s='坦克正在接近敌人';
@@ -194,6 +202,7 @@ function fiveHint(c,G) {
 }
 // 竖向缩略图保持上北下南。放大后显示队伍、守敌和每道封印，不改变战斗节奏。
 function drawFiveMap(c,G,big) {
+  if(G.ks?.star)return ksStarMap(c,G,big);
   const M=G.five, rooms=M.regions, n=rooms.length;
   const m=big?{x:LW/2-172,y:LH/2-172,w:344,h:344}:HUD.map;
   const w=m.w,h=m.h, X=big?w/2:20, top=big?44:16, dy=(h-top-(big?34:3))/n;

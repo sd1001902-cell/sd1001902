@@ -11,6 +11,9 @@ function raidBosses(id) { const out = []; for (const S of DUNGEON[id].stages) if
 /* 进团本从第几关开始：这周一个没打从头来；打过的直接到下一个没打的首领那一关；全打完了返回 -1 */
 function raidFrom(ch, id, heroic=false) {
   const D = DUNGEON[id]; if (!D || !D.raid) return 0; const done = raidWeek(ch,heroic).done; if (!done.length) return 0;
+  // 王庭先清东翼时，集合石展示正在推进的教堂首领，与进本落点一致。
+  if(id==='night'&&done.includes('nt_wolf')&&done.includes('nt_rider')&&!done.includes('nt_siren')&&!done.includes('nt_count'))
+    return D.stages.findIndex(s=>s.boss==='nt_siren');
   for (let i = 0; i < D.stages.length; i++) { const b = D.stages[i].boss; if (b && done.indexOf(b) < 0) return i } return -1;
 }
 
