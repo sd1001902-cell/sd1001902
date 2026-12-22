@@ -303,6 +303,7 @@ function metaEvents() {
   for (const e of G.ev) switch (e.k) {
     case 'khLegend': khLegendFX(G,e); break;
     case 'khOr': khOrFX(G,e); break;      // 天赋橙装（ui/orange.js）
+    case 'khSu': khSuFX(G,e); break;      // 团本套装（ui/suits.js）
     case 'kill': {
       const r = onKill(CH, e, dg), nm = MOB[e.mob].n.split(' · ').pop(); dirty = true;
       if (!dg) feed(nm + (r.xp ? '　经验 +' + r.xp : '') + '　金币 +' + r.gold, '#c8b8f0'); else if (e.boss) feed(nm + '　金币 +' + r.gold, '#e8c860');

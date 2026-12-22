@@ -64,7 +64,7 @@ function openArena() {
   const foe=ARENA_UI.foe;
   if (!foe || foe.ch.fac===CH.fac || foe.ch.lv!==CH.lv || foe.tier!==arenaTier(CH)) arenaNewFoe();
   // 在主城换装备后返回同一对手，按当前面板重算，避免脱装匹配后再穿回。
-  else foe.ps=arenaFoeStats(charStats(CH),foe.ch,foe.tier,arenaRec(CH).s);
+  else foe.ps=arenaFoeStats(charStats(CH,true),foe.ch,foe.tier,arenaRec(CH).s);
   buildArena(); uiShow('arena'); sfx('open');
 }
 function buildArena() {

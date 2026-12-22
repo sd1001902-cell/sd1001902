@@ -31,52 +31,16 @@ const KH_PATTERN = {
     ['共工潮','水叩天门，霜华落地。','4b689a 22233f 9ad6ee 70ecff','回澜']
   ]
 };
-/* 2 件提供基础属性，4 件修改技能冷却或消耗，6 件在成功施法时结算回馈。 */
-const KH_WEAVE = {
-  warrior: [
-    [['耐力提高 3%', 'sta', .03], ['盾击冷却缩短 1 秒','cd','w_bash',-1],  ['施放重斩时额外获得 3 点怒气']],
-    [['暴击率提高 2 个百分点','crit',.02], ['震地少耗 5 点怒气','cost','w_quake',-.125],  ['每次震地使铁壁和盾反剩余冷却缩短 3 秒']]
-  ],
-  paladin: [
-    [['耐力提高 3%','sta',.03], ['圣疗消耗降低 10%','cost','pl_light',-.10],  ['每次裁决回复 8 点法力']],
-    [['法力回复提高 5%','regenK',.05], ['制裁冷却缩短 1 秒','cd','pl_hammer',-1],  ['每次裁决使灼地和普照剩余冷却缩短 1 秒']]
-  ],
-  hunter: [
-    [['暴击率提高 1 个百分点','crit',.01], ['翻滚冷却缩短 1 秒','cd','h_roll',-1],  ['每次速射回复 5 点专注']],
-    [['专注回复提高 5%','regenK',.05], ['震箭冷却缩短 1 秒','cd','h_conc',-1],  ['每次瞄射使箭雨和飞蝗剩余冷却缩短 1 秒']]
-  ],
-  rogue: [
-    [['移动速度提高 3%','spdK',.03], ['闪避冷却缩短 2 秒','cd','r_evade',-2],  ['每次处决回复 6 点能量']],
-    [['暴击率提高 2 个百分点','crit',.02], ['影步冷却缩短 2 秒','cd','r_step',-2],  ['敌人中毒时，处决额外保留 1 个连击点']]
-  ],
-  priest: [
-    [['法力回复提高 4%','regenK',.04], ['净化冷却缩短 1 秒','cd','p_purify',-1],  ['每次愈合或圣击回复 3 点法力']],
-    [['耐力提高 4%','sta',.04], ['群愈消耗降低 10%','cost','p_prayer',-.1],  ['每次抚慰使群愈和回春剩余冷却缩短 1 秒']]
-  ],
-  mage: [
-    [['法力回复提高 4%','regenK',.04], ['瞬步冷却缩短 1 秒','cd','m_blink',-1],  ['每次炎弹回复 4 点法力']],
-    [['暴击率提高 2 个百分点','crit',.02], ['断咒冷却缩短 1 秒','cd','m_counter',-1],  ['每次炎弹使坠焰、朱雀、北冥和九霄剩余冷却缩短 1 秒']]
-  ]
-};
 const KH_TIERS=DUNGEON.night?[1,2,3]:[1,2];
 const KH_DAWN={
-  warrior:['守夜誓约','旧桥已断，最后一人仍在守望。','49577a 1b213e f7c467 e35c3f','残阳重剑',
-    ['复仇获得 5% 最大生命的护盾，持续 8 秒','破绽返还 15 点怒气','嗜血额外恢复 3% 最大生命']],
-  paladin:['白银烛台','只要还有人举着火，黑夜终将过去。','947044 39253a ffe59b 92e3ff','黎明之锤',
-    ['圣光壁垒使制裁冷却缩短 3 秒','圣辉为圣疗目标追加 5% 最大生命的治疗','神圣裁决使灼地冷却缩短 3 秒']],
-  hunter:['逐月猎手','听风辨翼，追猎至月落。','486366 182f3a d5bf84 89e79e','弦月长弓',
-    ['连射或弱点洞察返还 12 点专注','野性呼唤使扑咬冷却缩短 2 秒','狩猎本能使箭雨或飞蝗冷却缩短 3 秒']],
-  rogue:['鸦羽密约','没有一只渡鸦会出卖同伴。','59506c 201833 d5b783 b177fb','鸦喙',
-    ['绝影额外保留 1 个连击点','剧毒渗透返还 10 点能量','影返使闪避冷却缩短 4 秒']],
-  priest:['晨祷颂歌','黎明之前，总有人为归人歌唱。','688399 2c344a f3db9b 99f1dc','圣坛烛火',
-    ['回响额外治疗低血队友 5% 最大生命','圣盾回响使庇护冷却缩短 2 秒','灵魂共鸣恢复 4% 最大法力']],
-  mage:['星火余烬','燃尽群星，换回清晨第一缕微光。','5f4778 241b38 e8b575 fe8664','暮星之杖',
-    ['焰心炎爆追加本次直接伤害 15% 的余烬','寒冰指使瞬步冷却缩短 3 秒','雷电过载恢复 4% 最大法力']]
+  warrior:['守夜誓约','旧桥已断，最后一人仍在守望。','49577a 1b213e f7c467 e35c3f','残阳重剑'],
+  paladin:['白银烛台','只要还有人举着火，黑夜终将过去。','947044 39253a ffe59b 92e3ff','黎明之锤'],
+  hunter:['逐月猎手','听风辨翼，追猎至月落。','486366 182f3a d5bf84 89e79e','弦月长弓'],
+  rogue:['鸦羽密约','没有一只渡鸦会出卖同伴。','59506c 201833 d5b783 b177fb','鸦喙'],
+  priest:['晨祷颂歌','黎明之前，总有人为归人歌唱。','688399 2c344a f3db9b 99f1dc','圣坛烛火'],
+  mage:['星火余烬','燃尽群星，换回清晨第一缕微光。','5f4778 241b38 e8b575 fe8664','暮星之杖']
 };
-for(const cls of CLS_LIST){
-  KH_PATTERN[cls].push(KH_DAWN[cls].slice(0,4));
-  KH_WEAVE[cls].push([['主属性提高 2%'],['可储存的强化延长 1 秒，影返改回 5% 能量上限'],['强化技能获得主系联动，每 12 秒一次']]);
-}
+for(const cls of CLS_LIST)KH_PATTERN[cls].push(KH_DAWN[cls]);
 const KH_SET_BOSS = {};
 for (const tier of KH_TIERS) {
   const data = KH_WARDROBE[tier], stages = DUNGEON[data.dg].stages;
@@ -113,120 +77,64 @@ function khSetDrop(boss,cls,heroic=false) {
   const id=KH_SET_BOSS[boss]?.[cls] || '';
   return heroic?khHeroItemId(id):id;
 }
-function khSetCount(ch,tier,cls=ch.cls) {
-  if (cls!==ch.cls || ch.lv<40) return 0;
-  let n=0; for (const s of SLOTS) { const it=ITEM[ch.eq[s]]; if (it?.setTier===tier && it.setCls===cls && it.slot===s) n++ }
-  return n;
+function khSetCount(ch,tier,cls=ch.cls) {return khSuitCounts(ch,cls)[tier]||0}
+// 换上 it 以后的件数
+function khSuitAfter(ch,it) {
+  const c=khSuitCounts(ch),old=ITEM[ch.eq[it.slot]];
+  if(old?.setTier&&old.setCls===ch.cls&&khSlotBase(it.slot)===old.slot)c[old.setTier]--;
+  if(it.setTier&&it.setCls===ch.cls)c[it.setTier]++;
+  return c;
 }
 function khSetInfo(ch,it) {
   if (typeof it==='string') it=ITEM[it];
   if (!it?.setTier) return null;
-  const tier=it.setTier, cls=it.setCls, count=khSetCount(ch,tier,cls);
-  const worn=ITEM[ch.eq[it.slot]], same=worn?.setTier===tier && worn.setCls===cls;
-  const next=count+(ch.cls===cls && ch.lv>=40 && !same?1:0);
-  const branch=tier===3&&ch.cls===cls?khSpec(ch):null;
-  return {tier,name:KH_PATTERN[cls][tier-1][0],count,next,source:it.source,
-    bonuses:KH_WEAVE[cls][tier-1].map(([text],i)=>({n:2*i+2,text:i===2&&branch?KH_DAWN[cls][4][branch.ti]+'（12 秒）':text}))};
+  const tier=it.setTier, cls=it.setCls, mine=ch.cls===cls && ch.lv>=40;
+  const now=khSuitCounts(ch,cls), then=mine?khSuitAfter(ch,it):now, spec=mine?khSpec(ch):null;
+  return {tier,name:KH_PATTERN[cls][tier-1][0],count:khSuitTotal(now),next:khSuitTotal(then),source:it.source,
+    bonuses:[2,4,6].map((n,i)=>{
+      const on=khSuitRank(now,n), to=khSuitRank(then,n);
+      return {on,to,...khSuitLines(cls,spec?.ti,to||on||tier)[i]};
+    })};
 }
+// 换下套装件会掉效果或掉档时，说清楚掉了什么
 function khSetLoss(ch,it) {
   if (typeof it==='string') it=ITEM[it];
-  const prev=it&&ITEM[ch.eq[it.slot]];
-  if (!prev?.setTier || prev.setTier===it.setTier || !canUse(ch.cls,it)) return '';
-  const a=khSetInfo(ch,prev), b=a.bonuses.find(v=>v.n===a.count);
-  return b?'换下将失去「'+a.name+'」'+b.n+' 件效果 · '+b.text:'';
+  if (!it || ch.lv<40 || !canUse(ch.cls,it) || !ITEM[ch.eq[it.slot]]?.setTier) return '';
+  const now=khSuitCounts(ch), then=khSuitAfter(ch,it), ti=khSpec(ch)?.ti;
+  for(const n of [6,4,2]){
+    const a=khSuitRank(now,n), b=khSuitRank(then,n);
+    if(b<a)return b?'换下以后，套装 '+n+' 件效果从 T'+a+' 降到 T'+b:'换下将失去套装 '+n+' 件效果 · '+khSuitLines(ch.cls,ti,a)[n/2-1].text;
+  }
+  return '';
 }
 function khSetTip(ch,it) {
   const a=khSetInfo(ch,it); if (!a) return '';
-  const b=a.bonuses.find(v=>v.n>a.count)||a.bonuses[2];
-  return '<span class="gold">T'+a.tier+' · '+a.name+' '+a.count+(a.next>a.count?' → '+a.next:'')+'/6</span>　<span class="'+(a.next>=b.n?'ok':'dim')+'">'+b.n+' 件 · '+b.text+'</span>';
+  const b=a.bonuses.find(v=>v.to>v.on)||a.bonuses.find(v=>!v.on)||a.bonuses[2];
+  return '<span class="gold">套装 '+a.count+(a.next>a.count?' → '+a.next:'')+'/6</span>　<span class="'+(b.to?'ok':'dim')+'">'+b.n+' 件 · '+b.name+(b.on&&b.to>b.on?' 升到 T'+b.to:'')+' · '+b.text+'</span>';
 }
 function khApplySets(o,ch,counts) {
-  for (const tier of KH_TIERS) {
-    const count=counts[tier]; if (count<2) continue;
-    if(tier===3){
-      o.power=Math.round(o.power*1.02);o.pow=o.power/100;
-      if(count>=4)o.flags.khDawn=count;
-      continue;
-    }
-    const list=KH_WEAVE[ch.cls][tier-1];
-    for(let i=0;i<2 && count>=2*i+2;i++){
-      const [,key,target,value]=list[i];
-      if(i===0){if (key==='sta') { o.sta=Math.round(o.sta*(1+target)); o.hpMax=Math.round(CLS[ch.cls].hp*o.sta/100) } else o[key]+=target}
-      else for(const id of target.split(' ')){const m=o.mods[id]||(o.mods[id]={}); m[key]=(m[key]||0)+value}
-    }
-    if(count===6)o.flags.khWeave=tier;
+  const two=khSuitRank(counts,2),four=khSuitRank(counts,4),six=khSuitRank(counts,6);
+  if(two){
+    const k=1+KH_SU_STAT[two];
+    o.power=Math.round(o.power*k);o.pow=o.power/100;
+    o.sta=Math.round(o.sta*k);o.hpMax=Math.round(CLS[ch.cls].hp*o.sta/100);
   }
-}
-// 六件联动只从已消费的强化进入。弹道沿用本次强化的数据，命中时再取实际伤害。
-function khDawnUse(g,u,p,id,t,a){
-  if(a.bypass&&id==='r_step')gainRes(u,u.resMax*.05);
-  if(u.flags.khDawn!==6 || g.t<(p.s.dawnAt||0) || id!==p.d.id&&id!=='h_pierce')return;
-  p.s.dawnAt=g.t+12;
-  const cut=(k,n)=>{if(u.cds[k]>0)u.cds[k]=Math.max(0,u.cds[k]-n)};
-  const heal=(who,k)=>{
-    if(!who?.alive)return;
-    const busy=p.healing;
-    p.healing=true;
-    try{healU(g,u,who,who.hpMax*k,1)}finally{p.healing=busy}
-  };
-  switch(id){
-    case 'w_quake': khPathShield(g,u,p,u.hpMax*.05,8,'守夜誓约');break;
-    case 'w_cleave': gainRes(u,15);break;
-    case 'w_bloodblade': heal(u,.03);break;
-    case 'pl_light': if(p.ti===0)cut('pl_hammer',3);else heal(t,.05);break;
-    case 'pl_judge': cut('pl_ground',3);break;
-    case 'h_quick':case 'h_pierce':gainRes(u,12);break;
-    case 'h_bite': cut('h_bite',2);break;
-    case 'h_bomb': cut('h_rain',3);cut('h_locust',3);break;
-    case 'r_exec': u.cp=Math.min(5,(u.cp||0)+1);break;
-    case 'r_poison': gainRes(u,10);break;
-    case 'r_step': cut('r_evade',4);break;
-    case 'p_prayer': heal(khHolyLow(g,u,u),.05);break;
-    case 'p_ward': cut('p_ward',2);break;
-    case 'p_drain':case 'm_chain':gainRes(u,u.resMax*.04);break;
-    case 'm_pyro': a.data.dawn=true;break;
-    case 'm_ice': cut('m_blink',3);break;
-  }
-  ev(g,{k:'khDawn',u:u.id,name:KH_DAWN[u.cls][0],text:KH_DAWN[u.cls][4][p.ti]});
-}
-function khDawnEmber(g,u,t,r){
-  const amount=(r<0?-r-1:r)*.15;
-  if(t.alive&&amount>0)dealDmg(g,u,t,amount,{nocrit:1,raw:1,khExtra:1,khEcho:1});
-}
-const KH_WEAVE_REFUND = {w_slash:3,pl_strike:8,h_quick:5,r_exec:6,p_mend:3,p_smite:3,m_bolt:4};
-// 成功施法时结算一次，不额外跑逐帧或寻敌循环。两个团本的六件效果互斥。
-function khSetAfter(u,id,tg) {
-  if (u.flags.khWeave===1) {
-    const refund=KH_WEAVE_REFUND[id];
-    if (refund) gainRes(u,refund);
-    return;
-  }
-  const cut=(k,n=1)=>{if(u.cds[k]>0)u.cds[k]=Math.max(0,u.cds[k]-n)};
-  switch(id) {
-    case 'w_quake': cut('w_wall',3);cut('w_reflect',3);break;
-    case 'pl_strike': cut('pl_ground');cut('pl_dawn');break;
-    case 'h_aim': cut('h_rain');cut('h_locust');break;
-    case 'r_exec': if(tg && hasBuff(tg,'poison',u.id))u.cp=Math.min(5,(u.cp||0)+1);break;
-    case 'p_hot': cut('p_prayer');cut('p_bloom');break;
-    case 'm_bolt': cut('m_meteor');cut('m_phoenix');cut('m_abyss');cut('m_storm');break;
-  }
+  if(four)o.flags.khSu4=four;
+  if(six)o.flags.khSu6=six;
 }
 /* 图鉴展示全套试穿，不写入角色的装备槽。点击部件可看掉落首领、装等、属性和持有状态。 */
 function khSetSummary(ch) {
-  const buttons=[];
-  for (const tier of KH_TIERS) {
-    const count=khSetCount(ch,tier); if (!count) continue;
-    const name=KH_PATTERN[ch.cls][tier-1][0], active=Math.floor(count/2);
-    buttons.push('<button class="khSetLink" data-goset="'+tier+'"><b class="gold">T'+tier+' · '+name+' '+count+'/6</b>　<span class="'+(active?'ok':'dim')+'">'+(active?'已激活 '+active+' 项':'再穿 1 件激活')+'</span>　图鉴 ›</button>');
-  }
-  return buttons.join('　　 ');
+  const c=khSuitCounts(ch), n=khSuitTotal(c); if(!n)return '';
+  const top=c[3]?3:c[2]?2:1, on=[2,4,6].filter(k=>n>=k);
+  return '<button class="khSetLink" data-goset="'+top+'"><b class="gold">套装 '+n+'/6</b>　<span class="'+(on.length?'ok':'dim')+'">'+
+    (on.length?on.map(k=>k+' 件 T'+khSuitRank(c,k)).join('　'):'再穿 1 件激活')+'</span>　图鉴 ›</button>';
 }
 function khSetDesc(ch,it) {
   const a=khSetInfo(ch,it);
   return '<b class="q3">'+it.n+'</b>　'+SLOT_N[it.slot]+' · 装等 '+it.il+' · 40 级　'+itStats(it)+'<br>'+
     '<button class="khSetLink" data-slotname="'+it.slot+'" data-goset="'+a.tier+'">'+khSetTip(ch,it)+'　<span class="gold">图鉴 ›</span></button>';
 }
-function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic) {
+function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=cls===CH.cls?khSpec(CH)?.ti||0:0) {
   const data=KH_WARDROBE[tier], dg=DUNGEON[data.dg], list=dg.stages.map(s=>ITEM[khSetDrop(s.boss,cls,heroic)]).filter(Boolean);
   const a=khSetInfo(CH,list[0]), eq={}, worn=it=>CH.eq[it.slot]===it.id;
   if (CH.cls===cls) Object.assign(eq,CH.eq);for (const it of list) eq[it.slot]=it.id;
@@ -237,7 +145,8 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic) {
   const tabs=(KH_TIERS.map(t=>'<button class="'+(tier===t?'sel':'')+'" data-khtier="'+t+'">T'+t+'</button>').join('')+
     CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join('')+
     '<button data-khsetmode aria-label="切换团本难度" aria-pressed="'+heroic+'" class="'+(heroic?'sel':'')+'">'+(heroic?'英雄':'普通')+' ⇄</button>');
-  const bonus=a.bonuses.map(b=>'<div class="khSB'+(b.n<=a.count?' active':'')+'"><b>'+b.n+' 件</b><span>'+b.text+'</span></div>').join('');
+  const counts=khSuitCounts(CH), specs='<div class="khSSpec">'+TREE[cls].map((t,i)=>'<button class="'+(i===ti?'sel':'')+'" data-khti="'+i+'">'+t.n+'</button>').join('')+'</div>';
+  const bonus=specs+khSuitLines(cls,ti,tier).map(b=>'<div class="khSB'+(mine&&ti===(khSpec(CH)?.ti||0)&&khSuitRank(counts,b.n)>=tier?' active':'')+'"><b>'+b.n+' 件</b><span><i>'+b.name+'</i>'+b.text+'</span></div>').join('');
   const grid=list.map((it,i)=>{
     const status=worn(it)?'已穿':CH.bag.includes(it.id)?'背包':'';
     return '<button class="khSC'+(pick===i?' sel':'')+'" data-khpiece="'+i+'">'+cvs('data-it="'+it.id+'"',32)+
@@ -245,15 +154,16 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic) {
   }).join('');
   popup('', '<div class="khSets" style="width:'+w+'px"><div class="khSTabs">'+tabs+'</div>'+
     '<div class="khSBody"><button class="khSOpen" data-khpreview>'+cvs('id="khSetModel"',104,98)+'<span>外观预览 ›</span></button><div class="khSStats"><div class="khSName"><b>'+a.name+'</b> <span>'+dg.n+' · 40 级</span><span class="gold">'+(mine?'已穿 '+a.count+'/6':'试穿')+'</span></div>'+
-      '<div class="dim">'+item.d+'</div>'+bonus+'</div></div><div class="khSGrid">'+grid+'</div>'+
+      bonus+'</div></div><div class="khSGrid">'+grid+'</div>'+
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+itStats(item)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
   const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq),false);
-  const choose=(t,c,i)=>{sfx('click');khSetsPage(back,t,c,i,heroic)};
+  const choose=(t,c,i,s=c===cls?ti:undefined)=>{sfx('click');khSetsPage(back,t,c,i,heroic,s)};
+  for (const b of $$('#pbody [data-khti]')) b.onclick=()=>choose(tier,cls,pick,+b.dataset.khti);
   const mode=$('#pbody [data-khsetmode]');
-  if(mode)mode.onclick=()=>{sfx('click');khSetsPage(back,tier,cls,pick,!heroic)};
+  if(mode)mode.onclick=()=>{sfx('click');khSetsPage(back,tier,cls,pick,!heroic,ti)};
   const preview=$('#pbody [data-khpreview]');
-  if(preview)preview.onclick=()=>{sfx('click');khSetPreview(()=>khSetsPage(back,tier,cls,pick,heroic),tier,cls,6,heroic)};
+  if(preview)preview.onclick=()=>{sfx('click');khSetPreview(()=>khSetsPage(back,tier,cls,pick,heroic,ti),tier,cls,6,heroic)};
   for (const b of $$('#pbody [data-khtier]')) b.onclick=()=>choose(+b.dataset.khtier,cls,-1);
   for (const b of $$('#pbody [data-khclass]')) b.onclick=()=>choose(tier,b.dataset.khclass,-1);
   for (const b of $$('#pbody [data-khpiece]')) b.onclick=()=>choose(tier,cls,+b.dataset.khpiece);
@@ -355,6 +265,9 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khSB{display:flex;gap:9px;color:#b3a898;min-height:17px;align-items:baseline}
 .khSB b{font:600 11.5px var(--serif);color:#b59d75;flex:0 0 auto}
 .khSB.active,.khSB.active b{color:#9ed183}
+.khSB i{font:600 11.5px var(--serif);color:#f2dcad;margin-right:6px}
+.khSSpec{display:flex;gap:4px;margin:2px 0 3px}
+.khSSpec button{padding:2px 12px;font:600 12px var(--serif);color:#c3b695;background:#1b1714;border:1px solid #4e4438;border-radius:3px}
 .khSGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:5px 0}
 .khSC{display:flex;align-items:center;gap:5px;border:1px solid #483c30;background:#171411;text-align:left;min-width:0;padding:3px 4px;border-radius:3px}
 .khSC span{flex:1;min-width:0}

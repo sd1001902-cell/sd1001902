@@ -65,6 +65,7 @@ const KH_STABLE_GIFTS={
 };
 // 法师英雄传说武器赠礼：只发「英雄·共工·覆海」，整份存档限领一次，须在法师角色上领取。
 const KH_LEGEND_GIFT={prefix:'LM',digest:'AvMikaAzn97IiRgWvAXCG2to99fRPAyDjiBHFdUu-oc',flag:'khLegendMageGift',cls:'mage',item:'khlegend_mage_hero'};
+const KH_SUIT_GIFT={prefix:'TZ',digest:'AvEXlkcWMozO14Dt40JbkgBerwkWTNJ2oNTN3ldbaiY',source:'驿站赠礼·王庭六件'};
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
 // 所有礼码共用摘要校验。团本码先预览，确认范围后再修改周进度。
 async function khRedeemGift(raw,stillOpen){
@@ -81,6 +82,12 @@ async function khRedeemGift(raw,stillOpen){
     if(error)return {error};
     return khRaidResetPreview(save,ch,wk,stillOpen,KH_RAID_GIFT2);
   }
+  if(code.startsWith(KH_SUIT_GIFT.prefix)){
+    const save=SAVE,ch=CH,error=await khGiftCheck(KH_SUIT_GIFT,code);
+    if(error)return {error};
+    if(!stillOpen()||!ch||save!==SAVE||ch!==CH||save.chars[save.cur]!==ch||G)return {error:'请回到主城，重新打开兑换码页面。'};
+    return khSuitGift(save,ch)
+  }
   if(code.startsWith(KH_LEGEND_GIFT.prefix)){
     const save=SAVE,ch=CH,error=await khGiftCheck(KH_LEGEND_GIFT,code);
     if(error)return {error};
@@ -91,6 +98,34 @@ async function khRedeemGift(raw,stillOpen){
   const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
   const error=await khRedeemMount(id,code,stillOpen);
   return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
+}
+// 六件一起提交，领取凭据随角色的图鉴来源保留，换装、卖出或取走待领物品不会清除。
+function khSuitGift(save,ch){
+  const source=KH_SUIT_GIFT.source;
+  if(save.chars.some(c=>c&&Object.values(c.khFinds||{}).some(r=>typeof r?.source==='string'&&r.source.includes(source))))
+    return {error:'这份存档已领取过王庭套装。'};
+  const ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
+  if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
+  const fields=['bag','khStash','khFinds'],old=fields.map(k=>ch[k]);
+  const draft={...ch,bag:ch.bag.slice(),khFinds:{...ch.khFinds}};
+  if(ch.khStash)draft.khStash=ch.khStash.slice();
+  let bag=0;
+  for(const id of ids){
+    if(draft.khFinds[id])draft.khFinds[id]={...draft.khFinds[id]};
+    if(addItem2(draft,id,{source,hold:true})==='bag')bag++;
+    else {khStashPut(draft,{id});khRemember(draft,id,{source})}
+  }
+  // 已收藏过所有部位时，保留首获来源、日期与掷点，另记一次获赠。
+  if(!ids.some(id=>draft.khFinds[id]?.source===source)){
+    const row=draft.khFinds[ids[0]];
+    row.source=[row.source,source].filter(Boolean).join(' · ');
+  }
+  for(const k of fields)if(draft[k])ch[k]=draft[k];
+  if(!saveGame()){
+    fields.forEach((k,i)=>{if(old[i]===undefined)delete ch[k];else ch[k]=old[i]});
+    return {error:'未能保存，兑换码未使用。请处理存档提示后重试。'}
+  }
+  return {message:'已领取普通 T3「'+KH_PATTERN[ch.cls][2][0]+'」六件套。背包 '+bag+' 件'+(bag<6?'，待领取 '+(6-bag)+' 件':'')+'。'}
 }
 function khLegendClaim(save,ch,gift){
   if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return '请回主城，在设置中重新打开兑换码页面。';

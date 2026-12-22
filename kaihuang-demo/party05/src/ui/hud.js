@@ -599,6 +599,7 @@ function stCollectMe(G, u, add) {
   if (u.hot && u.flags && u.flags.hotstreak) add({ k: 'hotstreak', n: stTN('hotstreak', '连珠'), ic: stSI('m_pyro', 'pyro'), good: true, d: '下一发炎爆无需读条。' });
   if (u.steady && u.flags && u.flags.steady) add({ k: 'steady', n: stTN('steady', '蓄势'), ic: 'aim', good: true, d: stTD('steady') });
   if (u.cls === 'warrior' && u.role === 'dps' && u.lv >= WAR_OVF.lv && u.res >= WAR_OVF.at) add({ k: 'overflow', n: '怒溢', ic: 'sx_overflow', good: true, d: '怒气 ' + WAR_OVF.at + ' 以上：普通攻击自动多耗 ' + WAR_OVF.cost + ' 怒气、多砍一截' });
+  for (const r of khSuStates(G, u)) add(r);      /* 团本套装（ui/suits.js） */
   stMarks(G, u, add);
   const pb = G.pb || {}; for (const k in pb) if (pb[k] > 0 && SK[k]) add({ k: 'pb:' + k, n: SK[k].n, ic: SK[k].ic, good: true, long: true, t: pb[k], T: Math.max(600, pb[k]), d: stSD(k) });
 }

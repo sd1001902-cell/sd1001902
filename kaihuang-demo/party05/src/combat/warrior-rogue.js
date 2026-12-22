@@ -1,6 +1,7 @@
 /* 战士和刺客。一次机会只消费一次；多段、持续和残影伤害各自标明来源。 */
 function khFrontBlock(g,u,foe) {
   if (!foe || foe.team===u.team) return;
+  khSuBlocked(g,u);
   const p=khPath(g,u);
   if (p?.ti===0 && p.cls==='warrior') khRevenge(g,u,p);
 }

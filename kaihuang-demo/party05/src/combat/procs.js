@@ -61,8 +61,14 @@ function khResetPaths(g){
   if(g.player?.queue?.khProc)g.player.queue=null;
   g.khProc=g.khPathState=g.khGlint=null;
 }
+// 全自动与手动共用主修的基础倍率。自动战斗不伪造玩家专属强化，也不写入手动循环状态。
+function khSpecScale(g,u,key){
+  if(!g.auto)return khPath(g,u)?.power[key]||1;
+  if(!(u.flags?.khInvest>=5)||!u.flags.khBranch||!['field','dungeon'].includes(g.kind)||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
+  return khPathPower(u,u.flags.khBranch-1)[key]
+}
 function khPath(g,u){
-  // 全自动只兑现炎系连珠，不开启高阶主修、套装联动和其他职业的手动强化。
+  // 全自动不代替玩家消耗高阶手动强化，套装在独立的技能和命中事件里结算。
   if(g?.auto || !u?.flags?.khBranch || !khProcActor(g,u))return null;
   const ti=u.flags.khBranch-1,pts=u.flags.khInvest,d=khPathDef(u.cls,ti);
   if(!d||!(pts>=5))return null;
@@ -107,7 +113,7 @@ function khOffer(g,u,o={}){
   const d=p.d,id=o.id||d.id;
   if(!u.sk.includes(id))return null;
   if(o.reset)u.cds[id]=0;
-  const fixed=o.strict||o.bypass, dur=Math.max(o.dur||8,fixed?0:(u.cds[id]||0)+1)+(!fixed&&u.flags.khDawn>=4?1:0);
+  const fixed=o.strict||o.bypass, dur=Math.max(o.dur||8,fixed?0:(u.cds[id]||0)+1);
   const info={id,name:o.name||d.name,color:o.color||d.color,desc:o.desc||d.steps.slice(0,p.rank).join('。'),dur,instant:o.instant!==false,reset:!!o.reset};
   const prev=khReady(g,id);
   const a=Object.assign(prev||{},{info,dur,until:g.t+dur,owner:u.id,stage:g.stage,arena:p.arena,
@@ -160,12 +166,10 @@ function doSkill(g,u,id,tg,a=false){
   try{
     if(p.d.before?.(g,u,p,id,tg,a)===true){
       ev(g,{k:'sk',u:u.id,id,t:tg?.id||0});
-      if(a&&u.flags.khDawn)khDawnUse(g,u,p,id,tg,a);
       return;
     }
     const out=khBodySkill(g,u,id,tg,a);
     p.d.after?.(g,u,p,id,tg,a);
-    if(a&&u.flags.khDawn)khDawnUse(g,u,p,id,tg,a);
     return out;
   }finally{p.id=keep;p.a=old}
 }
@@ -176,7 +180,7 @@ function khProcOffer(g,u) {
   const prev=khProcCurrent(g);
   if(d.reset)u.cds[d.id]=0;
   // 不给治疗无限重置群愈，若此前群愈仍在冷却，至少留出一秒操作。
-  const dur=Math.max(d.dur,(u.cds[d.id]||0)+1)+(u.flags.khDawn>=4?1:0), until=g.t+dur;
+  const dur=Math.max(d.dur,(u.cds[d.id]||0)+1), until=g.t+dur;
   if(prev){prev.until=until;prev.dur=dur}
   else g.khProc={legacy:true,stacks:1,info:d,owner:u.id,stage:g.stage,arena:khProcArena(g),dur,until};
   khProcEmit(g,u,d,'khProc',!!prev);

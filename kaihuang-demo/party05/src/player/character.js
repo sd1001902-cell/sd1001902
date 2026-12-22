@@ -18,7 +18,7 @@ function talSpent(ch, tree) { let n = 0; for (const id in ch.tal) if (TAL[id] &&
 /* 哪一系点得最多，进副本就按那一系的位置；一点没点按职业默认 */
 function roleOfChar(ch) { const C = CLS[ch.cls], trs = TREE[ch.cls]; const sp=typeof khSpec==="function"&&khSpec(ch); if(sp)return trs[sp.ti].role || C.role; let best = -1, bn = 0; trs.forEach((t, i) => { const n = talSpent(ch, i); if (n > bn) { bn = n; best = i } }); return best >= 0 && trs[best].role ? trs[best].role : C.role }
 const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
-function charStats(ch) {
+function charStats(ch,pvp=false) {
   const rating = {}; let armor=0;
   const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
   for (const s of SLOTS) { const it = ITEM[ch.eq[s]];
@@ -49,7 +49,7 @@ function charStats(ch) {
   // 只把外观带到渲染端。技能、装等和套装判定始终读取原 eq。
   if(ch.ksDress){o.gear.ksDress=ch.ksDress;o.gear.ksPoints=ksScore(ch)}
   if(ch.vanity)o.gear.vanity=khVanityClean(ch);
-  if (sets) khApplySets(o,ch,sets);
+  if (sets && pvp!==true) khApplySets(o,ch,sets);
   khApplyStats(ch,o,arm/100,rating,armor);
   o.sk = Array(SK_SLOTS + 1).fill('');
   for (let i = 0; i < SK_SLOTS; i++) { const id = ch.bar[i]; if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id }

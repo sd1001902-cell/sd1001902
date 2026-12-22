@@ -70,18 +70,21 @@ function khAttackMultiplier(u,tg,o){
   }
 }
 // 同一次近战只掷一次，招架、闪避和格挡互斥。范围机制、点名和持续伤害不能被躲掉。
+// 电脑同伴的绿字已折入其基础属性。门神窗口只补上本次强制格挡。
+const KH_SU_GUARD={taken:1,phys:1,dodge:0,parry:0,block:0};
 function khGuard(g,src,tg,d,o){
-  const s=tg.sec;
+  const s=tg.sec||KH_SU_GUARD;
   d*=s.taken;
   if(o.phys)d*=s.phys;
-  if(!o.melee||o.av||!src||src===tg||!(s.dodge+s.parry+s.block))return d;
+  const sure=khSuSure(g,tg);      // 团本套装：门神
+  if(!o.melee||o.av||!src||src===tg||!sure&&!(s.dodge+s.parry+s.block))return d;
   const r=g.rnd();
   if(r<s.dodge+s.parry){
     ev(g,{k:'miss',t:tg.id,khGuard:r<s.dodge?'dodge':'parry'});
     return 0
   }
-  if(r<s.dodge+s.parry+s.block){
-    if(tg===g.player&&tg.cls==='warrior'&&!o.khReflected&&d>0)khFrontBlock(g,tg,src);
+  if(sure||r<s.dodge+s.parry+s.block){
+    if((tg===g.player||tg.flags?.khSu6)&&tg.cls==='warrior'&&!o.khReflected&&d>0)khFrontBlock(g,tg,src);
     if(tg.flags?.khLegend==='warrior')khLegendBlock(g,tg,src);
     return d*.65
   }

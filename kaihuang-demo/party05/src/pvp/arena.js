@@ -76,7 +76,7 @@ const arenaVsK = (ps, foe) => arenaBandK(ps.lv, A => A.vs[ps.cls] && A.vs[ps.cls
 const arenaTreeH = ps => { const T = ARENA.theal[ps.cls]; return T ? arenaMix(T, ps.atw) : 1 };
 /* 角色的面板再带上「三系各投了几点」（atw）：竞技场按它取伤害系数。arenaTreeOf 是点得最多的那一系（对阵页上写名字用） */
 function arenaTreeOf(ch) { let best = -1, bn = 0; TREE[ch.cls].forEach((t, i) => { const n = talSpent(ch, i); if (n > bn) { bn = n; best = i } }); return best }
-function arenaStats(ch) { const ps = charStats(ch); ps.atw = TREE[ch.cls].map((t, i) => talSpent(ch, i)); return ps }
+function arenaStats(ch) { const ps = charStats(ch,true); ps.atw = TREE[ch.cls].map((t, i) => talSpent(ch, i)); return ps }
 /* 升级、换装、改天赋以后把场上的玩家换成新面板（竞技场里用它代替 refreshHero） */
 function arenaRefresh(G, ps) { refreshHero(G, arenaSheet(ps)); const P = G.player; P.aK = arenaTreeK(ps); P.aH = arenaTreeH(ps); P.aV = arenaVsK(ps, G.arena.b.cls) }
 /* ps 玩家的面板，os 对手的面板（都是 charStats 那种）。opts.lvl 对手是第几档；opts.lvlP 开自动时替玩家打的是第几档（默认老手） */
@@ -341,7 +341,7 @@ function arenaBuild(ch, tree, pts) {
 /* 造一个对手：对面阵营的种族和行头、随机职业、带一套天赋；强度和耐力对齐玩家，再乘这一档的系数。
    opt 可以指定 { cls, tree, tier, race, name }（测试用）。返回 { ch, ps, tier, tree } */
 function arenaFoe(ch, rnd, opt) {
-  opt = opt || {}; const rec = arenaRec(ch), tier = opt.tier !== undefined ? opt.tier : arenaTier(ch), D = ARENA_AI[tier], me = charStats(ch);
+  opt = opt || {}; const rec = arenaRec(ch), tier = opt.tier !== undefined ? opt.tier : arenaTier(ch), D = ARENA_AI[tier], me = charStats(ch,true);
   const fac = ch.fac === 'seal' ? 'star' : 'seal', races = FAC[fac].races, pick = a => a[Math.floor(rnd() * a.length)];
   const cls = opt.cls || pick(CLS_LIST), race = opt.race || pick(races), tree = opt.tree !== undefined ? opt.tree : Math.floor(rnd() * 3), o = newChar(fac, race, cls, opt.name || pick(ARENA_NAME[fac])); o.lv = ch.lv;
   for (const s of SLOTS) { const id = s === 'trinket' ? (ch.lv >= 9 ? 'g_trk_2' : ch.lv >= 4 ? 'g_trk_1' : '') : greenFor(cls, s, tierOf(ch.lv)); if (id && ITEM[id]) o.eq[s] = id }
@@ -350,7 +350,7 @@ function arenaFoe(ch, rnd, opt) {
   return { ch: o, ps, tier, tree };
 }
 function arenaFoeStats(me,o,tier,streak){
-  const cls=o.cls, ps=charStats(o), k = ARENA_AI[tier].statK * (tier >= 2 ? 1 + Math.min(.12, .02 * streak) : 1);      // 高手和宗师随连胜增长，最多 +12%
+  const cls=o.cls, ps=charStats(o,true), k = ARENA_AI[tier].statK * (tier >= 2 ? 1 + Math.min(.12, .02 * streak) : 1);      // 高手和宗师随连胜增长，最多 +12%
   if(tier===3){
     // 先扣掉对手原有全能再应用新值，保留职业天赋、专精和种族的独立加成。
     const s=ps.sec,vers=me.sec.vers*.9,factor=(1+vers)/(1+s.vers);

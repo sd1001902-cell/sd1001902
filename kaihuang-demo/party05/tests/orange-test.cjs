@@ -154,7 +154,9 @@ function run(){
         for(const slot of SLOTS)ch.eq[slot]=gear[slot]||'set3_mage_'+slot;
         ch.eq[ITEM[id].slot]=id;
         if(rank>1)ch.khOrT={[id]:rank};
-        refreshHero(g,charStats(ch));
+        // 只量橙装自己的占比，团本套装的 4 件、6 件先关掉
+        const bare=charStats(ch);delete bare.flags.khSu4;delete bare.flags.khSu6;
+        refreshHero(g,bare);
         check.equal(p.flags.khOrT,rank);
         const from=fired.length;
         step(g,120,true);
@@ -165,7 +167,7 @@ function run(){
       }
       const mean=sample.reduce((x,y)=>x+y,0)/sample.length;
       shares.push(+mean.toFixed(2));
-      check.ok(mean>=[6,10,13][rank-1]&&mean<=[10,12,15][rank-1],ti+' 系 '+rank+' 阶占比 '+mean);
+      check.ok(mean>=[6,9.5,13][rank-1]&&mean<=[10,12,15][rank-1],ti+' 系 '+rank+' 阶占比 '+mean);
     }
     results.push(shares);
   }

@@ -351,7 +351,7 @@ function bgStats(ch) { return arenaStats(ch) }      // 玩家的面板：charSta
 function bgMate(fac, cls, tree, lv, name, race) {
   const o = newChar(fac, race, cls, name); o.lv = lv;
   for (const s of SLOTS) { const id = s === 'trinket' ? (lv >= 9 ? 'g_trk_2' : '') : greenFor(cls, s, tierOf(lv)); if (id && ITEM[id]) o.eq[s] = id }
-  arenaBuild(o, tree, talPoints(lv)); const ps = charStats(o); ps.atw = TREE[cls].map((t, i) => talSpent(o, i)); ps.gear = { look: 1, tier: ps.gear.tier }; return ps;
+  arenaBuild(o, tree, talPoints(lv)); const ps = charStats(o,true); ps.atw = TREE[cls].map((t, i) => talSpent(o, i)); ps.gear = { look: 1, tier: ps.gear.tier }; return ps;
 }
 /* 两边各 8 个：玩家那一边按玩家的位置补齐（玩家是坦克就少一个电脑坦克……），对面 8 个都是电脑。等级都按玩家的。返回 { a: [8 张面板，第一张是玩家], b: [8 张] } */
 function bgTeams(ch, rnd, me) {

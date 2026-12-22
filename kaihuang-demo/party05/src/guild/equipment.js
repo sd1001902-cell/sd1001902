@@ -91,12 +91,16 @@ function khGuildEffect(p,lv,eq,role){
   const a=values(khGuildStarter(p,lv)), b=values(eq);
   const blend=(v,k)=>k*Math.tanh(v/k);
   // 以同级绿装为基准，按主属性和对应绿字的实际差额折算。装等只用于展示和入场。
-  const pow=(b.force-a.force)/(16+lv*5+a.force);
-  const hp=(b.life-a.life)/(30+lv*5+a.life);
+  const counts=khSuitCounts({cls:p.c,lv,eq}),two=khSuitRank(counts,2),four=khSuitRank(counts,4),six=khSuitRank(counts,6);
+  // 同级绿装是队友面板基准。先算实际装备差值，再将两件属性施加一次。
+  const bonus=KH_SU_STAT[two];
+  let pow=(b.force-a.force)/(16+lv*5+a.force);
+  let hp=(b.life-a.life)/(30+lv*5+a.life);
+  if(bonus){pow=(1+pow)*(1+bonus)-1;hp=(1+hp)*(1+bonus)-1}
   const armor=blend(.32*(b.armor-a.armor)/(1200+20*lv+a.armor),.022);
   const crit=blend(.00033*(b.crit-a.crit),.022);
   const score=pow+crit*.7+(role==='tank'?1.35:.65)*(hp+armor);
-  return {pow,hp,armor,crit,score};
+  return {pow,hp,armor,crit,score,two,four,six};
 }
 function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
@@ -111,6 +115,12 @@ function khGuildBind(u,refresh=false){
     hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
   const effect=khGuildEffect(p,lv,kit.eq,roleOf(u));
   const ratio=u.hp/Math.max(1,u.hpMax);
+  // 重新绑定不改天赋模板，装备升级掉档只重置这名成员的计数。
+  const flags={...u.flags};
+  if((flags.khSu4||0)!==effect.four||(flags.khSu6||0)!==effect.six)u.khSu=null;
+  if(effect.four)flags.khSu4=effect.four;else delete flags.khSu4;
+  if(effect.six)flags.khSu6=effect.six;else delete flags.khSu6;
+  u.flags=flags;
   u.pow=base.pow*(1+effect.pow);
   u.hpMax=Math.round(base.hp*(1+effect.hp));
   u.hp=u.alive?clamp(Math.round(u.hpMax*ratio),1,u.hpMax):0;
@@ -218,7 +228,8 @@ function khGuildCard(el,p,lv){
     }).join('');
     const log=kit.log.concat((p.train?.gear||[]).map(a=>({...a,by:'solo'}))).sort((a,b)=>b.t-a.t).map(v=>'<div style="font-size:12px;line-height:1.8">'+esc((MOB[v.boss]?.n||(v.by==='solo'?'野外':'副本')).split('·').pop())+(v.kills?' · 第 '+v.kills+' 次':'')+'　'+(v.by==='gift'?'队长赠予':v.by==='solo'?'自行刷取':v.by==='auto'?'公会出团':v.by==='ks'?'秘境 '+v.layer+' 层':'掷点获得')+'　'+itName(v.id)+'</div>').join('');
     const effect=khGuildEffect(p,lv,kit.eq,CLS[p.c].role);
-    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
+    const suit=[effect.two,effect.four,effect.six].map((v,i)=>v?(2*i+2)+' 件 T'+v:'').filter(Boolean).join('　');
+    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
     paintIcons(el);el.querySelector('[data-goback]').onclick=()=>socCard(p.i);
   };
 }

@@ -63,6 +63,11 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if(!tg.alive)return;
   }
   if(u.kind==='bot')khBotBurst(G,u,tg,still);
+  // 按本人的技能栏、法力和冷却打出连刺。手动操作不代按，队友不能消耗队长的寒冰指。
+  if((u.kind==='bot'||G.auto)&&u.cls==='mage'&&u.flags.khSu4&&khSuKey(u)==='mage1'&&
+     !u.queue&&!u.cast&&!u.kb&&!u.dash&&!(u.gcd>0||u.swal>0||u.stun>0||u.cds.m_ice>0)&&
+     (!still||u.khSu?.finger>G.t||khBurstKey(G,u)==='m_winter')&&
+     tg?.id===u.target&&khOrFoe(tg)&&khSuOn(G,u)&&castSk(G,u,'m_ice')==='ok')return;
   // 正式游戏只有野外/五人本全自动会替玩家选招。手动团本的离线验收也可显式调用 botAI。
   const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
   if(playerPve && u.flags.khBranch){

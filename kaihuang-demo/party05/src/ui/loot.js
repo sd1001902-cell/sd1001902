@@ -12,10 +12,6 @@ function khStageEvents(g){
       else feed(e.text,color);
       if(audible)khChime(e.bad?'miss':e.ok?'held':'duty');
     }
-    if(e.k==='khDawn'){
-      if(P)ring(P.x,P.y,15,54,.42,'255,208,139',2);
-      feed(e.name+' · '+e.text,'#ffda97');
-    }
     if(e.k==='khShockHit') {
       FX.shake=Math.max(FX.shake,2.2);
       const b=g.byId[e.u];if(b)ring(b.x,b.y,25,630,.58,'230,118,66',6);

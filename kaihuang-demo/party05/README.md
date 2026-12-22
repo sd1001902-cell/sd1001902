@@ -6,6 +6,7 @@
 
 ## 本轮验证
 
+- 套装使用 `node tests/suits-test.cjs`、`node tests/suit-ranks-test.cjs` 和 `node tests/suits-ai-test.cjs` 验证混穿、三档进阶、留招和队友独立结算。用 `node tests/suit-effects-test.cjs` 验证战斗绘图与降级，`node tests/suit-gift-test.cjs` 验证普通王庭六件的领取、满包与回滚。
 - 秘境队伍与续打见 `keystone-roster-test.cjs`、`keystone-save-test.cjs` 和 `keystone-ui-test.cjs`，六个词缀见 `keystone-affix-test.cjs`，秘境碑及复盘见 `keystone-records-test.cjs`，橙装试炼与升阶见 `orange-test.cjs`。运行方式为 `node tests/keystone-records-test.cjs index.html`，按需替换文件名。
 - 五本对照可执行 `node tests/keystone-scale-sim.cjs index.html H3 12 4 all dps`，将末项分别换成 tank 和 heal。通关与限时分开记录。
 - 使用 Node 22 或更新版执行下方构建和回归。验证扩容与满包、分解、兑换和保底可运行 `node tests/workshop-test.cjs index.html`。旧档容量仍为 48 格。
@@ -17,6 +18,7 @@
 
 | 任务 | 首先查看 |
 | --- | --- |
+| 团本套装与队友 | [件数与数值](src/gear/suits.js)、[触发](src/combat/suits.js)、[进阶](src/combat/suit-ranks.js)、[战斗绘图](src/render/suit-effects.js)、[状态](src/ui/suits.js) |
 | 网页结构、样式、初始化顺序 | [页面](src/page.html.in)、[样式](src/styles/)、[脚本顺序](src/game.js)、[启动和输入](src/core/main.js) |
 | 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
 | 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |

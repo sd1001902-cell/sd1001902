@@ -25,7 +25,7 @@ function run(){
   }
   for(let t=0;t<=TIER_MAX;t++)pool.add(greenFor('mage','wrist',t));
   // 装备点数和最终面板分别校验。固定暴击、灵光和焚炽都不进绿字分段。
-  for(const [extra,points,panel] of [[{},10,.1295],[ordinary,75,.254375],[critical,127,.344075],[rare,113,.369925]]){
+  for(const [extra,points,panel] of [[{},10,.1095],[ordinary,75,.234375],[critical,127,.324075],[rare,113,.349925]]){
     ch.eq={};
     for(const [slot,id] of Object.entries({...set,...extra})){
       check.ok(pool.has(id)&&khCanSlot(ch,ITEM[id],slot),id);
@@ -118,7 +118,7 @@ function run(){
     check.equal(castSk(g,u,'m_bolt'),'ok');
     for(let i=0;i<120&&(u.t2s.kin||0)===from;i++)tickG(g);
     check.equal(u.t2s.kin,to);
-    close(u.crit,.369925);
+    close(u.crit,.349925);
   }
 }
 const file=process.argv[2]||'index.html';

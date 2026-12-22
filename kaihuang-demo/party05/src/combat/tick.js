@@ -134,6 +134,10 @@ function tickG(G) {
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
   if(G.player.flags?.khOrange||G.player.khOr)khOrTick(G,G.player);      /* 天赋橙装（combat/orange.js） */
+  for(const u of G.party){      /* 团本套装（combat/suits.js） */
+    if(u.khSuVeils?.[0]?.until<=G.t)khSuAbsorb(G,u,0);
+    if(u.flags?.khSu4||u.flags?.khSu6||u.khSu)khSuTick(G,u);
+  }
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
   khBurstTick(G,manual);
   if (G.five) khFiveInput(G);
@@ -160,7 +164,6 @@ function tickG(G) {
       if (p.khBasic) src.khBasicAct = true;
       if (src.t2) src.t2p = p;      /* 天赋第二层以后：这一下是哪种飞行物（21_tal2.js） */
       G.proj.splice(i, 1); ev(G, { k: 'hit', p: p.k, t: tg.id }); const r = khProjectileDamage(G,src,tg,p);
-      if (p.khBoost?.data?.dawn && r && khProcActor(G,src)) khDawnEmber(G,src,tg,r);
       if (p.khBurst && r && khProcActor(G,src)) khArcBurst(G,src,tg,true);
       if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.khBasic) src.khBasicAct = false;
@@ -273,7 +276,7 @@ function nextStage(G) { setupStage(G, G.stageI + 1, false) }
 function setupStage(G, index, travel) {
   khResetPaths(G);G.khBurst=null;
   for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
-  if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G);
+  if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G); if(typeof khSuReset==='function')khSuReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
   if(G.ks){
     G.ks.feast.length=0;G.ks.feastUntil=0;

@@ -68,8 +68,7 @@ function run(){
         close(khRatingGain(k,s.rating[k]),expected);
         if(k==='crit'){
           const fixed=items.reduce((n,it)=>n+(it.relic==='sky' ? .02 : it.relic==='edge' ? .01 : 0),0);
-          const bonus=tier===2&&['mage','rogue','warrior'].includes(cls) ? .02 : 0;
-          close(st.crit,.05+bonus+fixed+expected);
+          close(st.crit,.05+fixed+expected);
         }
         else close(s[k],expected);
       }

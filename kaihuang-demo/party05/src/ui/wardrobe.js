@@ -17,7 +17,7 @@ function khGearInfo(ch,it,opt={}) {
   if(set){
     if(opt.allSet){
       h+='<div class="khFSet"><b class="gold">T'+set.tier+' · '+set.name+'　'+set.count+(opt.compare&&set.next>set.count?' → '+set.next:'')+'/6</b>';
-      h+=set.bonuses.map(x=>'<div class="'+(x.n<=set.count?'ok':x.n<=set.next?'gold':'dim')+'"><b>'+x.n+' 件</b>　'+x.text+'</div>').join('')+'</div>';
+      h+=set.bonuses.map(x=>'<div class="'+(x.on?'ok':x.to?'gold':'dim')+'"><b>'+x.n+' 件 · '+x.name+'</b>　'+x.text+'</div>').join('')+'</div>';
     }else h+='<div class="khFSet">'+khSetTip(ch,it)+'</div>';
   }
   if(drop)h+='<div class="khFSource">掉落　'+esc(drop)+'</div>';
@@ -55,7 +55,7 @@ function khFitStats(st){
   }
   h+='</div>';
   if(s.masterName||s.masterDesc)h+='<div class="khFMaster"><b>'+esc(s.masterName||'精通')+'</b>　'+esc(s.masterDesc||'')+'</div>';
-  if(KH_TIERS.some(t=>khSetCount(CH,t)))h+='<div class="khFActive">'+khSetSummary(CH)+'</div>';
+  if(khSuitTotal(khSuitCounts(CH)))h+='<div class="khFActive">'+khSetSummary(CH)+'</div>';
   h+='<div class="khFStatus"><span class="gold">'+num(CH.gold)+' 金币</span>　'+(CH.lv>=LV_CAP?'已满级':num(CH.xp)+' / '+num(xpNeed(CH.lv))+' 经验')+'</div>';
 
   return h
