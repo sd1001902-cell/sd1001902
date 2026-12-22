@@ -22,7 +22,8 @@ function run(mode){
   if(social){
     const W=socWorld();
     [person,other]=W.P.filter(p=>p.f===CH.fac&&p.c==='warrior'&&socEq(p,40).chest!==drop).map(p=>p.i);
-    for(const id of [person,other])Object.assign(W.P[id],{L:40,g:0});
+    // 固定入门个人装以验证低级蓝装的提升；无个人装的满级世界居民已有镇石装。
+    for(const id of [person,other])Object.assign(W.P[id],{L:40,g:0,kit:{eq:khGuildStarter(W.P[id],40),lv:40,log:[],seen:[]}});
     if(guild){
       const club=guildNew(CH,'同行会',0,0);
       club.mem.push({i:person,j:socDayN(socNow()),t:socNow()-1000});

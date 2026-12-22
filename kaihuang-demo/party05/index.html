@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="916afe3772f4">
+<meta name="kh-ver" content="a256b6f6642c">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -3650,6 +3650,10 @@ function mobAI(G, e, dt) {
     return;
   }
   if (!G.heroic && !e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
+  if(e.enr && !G.raid && e.kind==='boss' && D.enrage){
+    const step=Math.floor((G.t-e.combatT-D.enrage)/10);
+    if(step>(e.fiveRage||0)){e.dmgK*=Math.pow(1.2,step-(e.fiveRage||0));e.fiveRage=step}
+  }
   if (e.vulnT > 0) e.vulnT -= dt; if (D.boss) bossAdds(G, e, D);
   if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, D.dmg * (e.fix && e.fix.id === t.id ? e.fix.a.hitK : 1), { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
   if (e.stun > 0) return;
@@ -4778,7 +4782,8 @@ function ksStarMarch(g,u){
   const t=g.tank?.alive?g.tank:g.player;
   const dx=e.x-t.x, dy=e.y-t.y, len=len2(dx,dy)||1;
   if(u===t){
-    if(g.party.some(p=>p.alive&&dist(t,p)>235))return true;
+    // 坦克还落在桥上（y>600）时自己走进来，别等人：队友的站位最远只到 600，两边会互相等住。
+    if(t.y<=600&&g.party.some(p=>p.alive&&dist(t,p)>235))return true;
     ksStarNav(g,u,e.x,e.y,38);
   }else{
     const j=g.party.indexOf(u),trailing=70+(j%2)*37;
@@ -4934,6 +4939,7 @@ function newDungeon(ps, id, seed, opts) {
   const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
   let si = 0;
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
+  if(G.ks)for(const u of G.party)if(u.kind==='bot'){u.ksLoan=true;khGuildBind(u)}
   G.five = khFiveMap(DG);
   nextStage(G); return G;
 }
@@ -8507,9 +8513,9 @@ function m4Charm(G, dt) {
   ch.t -= dt; if (ch.t <= 0) { v.stun = 0; M.charm = null; ev(G, { k: 'm4charmFree', t: v.id, late: 1 }) }
 }
 /* —— 不死药：药光从巫像照到猰貐身上；路上离巫像最近的那个人把它挡住（挡的人疼），没人挡它就回血 —— */
-function m4BeamPick(G) {      // 派谁去挡：远程输出优先，其次近战，治疗最后；坦克、被锁的、被迷的不派
+function m4BeamPick(G,skip=0) {      // 派谁去挡：远程输出优先，其次近战，治疗最后；坦克、被锁的、被迷的不派
   const M = G.m4, b = M.beam, e = G.byId[b.e]; if (!e) return; const ch = M.chain, mx = (b.x + e.x) / 2, my = (b.y + e.y) / 2; let best = null, bs = 1e9;
-  for (const q of G.party) if (q.alive && q !== G.tank && q.stun <= 0 && (q.kind === 'bot' || G.auto) && !(ch && (ch.a === q.id || ch.b === q.id)) && !(M.charm && M.charm.v === q.id)) {
+  for (const q of G.party) if (q.alive && q.id!==skip && q !== G.tank && q.stun <= 0 && (q.kind === 'bot' || G.auto) && !(ch && (ch.a === q.id || ch.b === q.id)) && !(M.charm && M.charm.v === q.id)) {
     const A = CLS[q.cls].auto, s = len2(q.x - mx, q.y - my) + (roleOf(q) === 'heal' ? 260 : A && A.melee ? 140 : 0); if (s < bs) { bs = s; best = q } }
   b.by = best ? best.id : 0;
 }
@@ -8523,8 +8529,15 @@ function m4BeamSpot(b, e) {      // 挡药站哪：药光上、离猰貐 110 码
 }
 function m4Beam(G, dt) {
   const M = G.m4, b = M.beam; if (!b) return; const e = G.byId[b.e]; if (!e || !e.alive || e.down > 0) { M.beam = null; return }
-  { const by = G.byId[b.by]; if (!by || !by.alive || by.stun > 0) m4BeamPick(G) }
+  { const by = G.byId[b.by]; if (!by || !by.alive || by.stun > 0) { m4BeamPick(G); b.uncovered=0 } }
   const u = m4BeamBlocker(G, b, e); b.blk = u ? u.id : 0; b.t -= dt; b.acc += dt;
+  b.uncovered=u?0:(b.uncovered||0)+dt;
+  if(b.uncovered>=2){
+    const old=b.by;
+    m4BeamPick(G,old);
+    if(!b.by)b.by=old;
+    b.uncovered=0;
+  }
   if (b.acc >= b.a.tick) {
     b.acc -= b.a.tick;
     if (u) { b.held++; dealDmg(G, e, u, u.hpMax * b.a.burn, { raw: 1 }); ev(G, { k: 'm4block', t: u.id }) }
@@ -15198,7 +15211,7 @@ const hasItem=(ch,id)=>ch.bag.includes(id)||SLOTS.some(s=>ch.eq[s]===id);
 function addItem2(ch,id,info){
  if(!ITEM[id])return false;
  if(ch.bag.length>=BAG_MAX){
-  if(ITEM[id].q>=3)return 'full';
+  if(info?.hold||ITEM[id].q>=3)return 'full';
   ch.gold+=ITEM[id].price;return 'sold'
  }
  ch.bag.push(id);
@@ -16986,12 +16999,22 @@ function ksAffixes(lv, t = Date.now()) {
   const s = lv >= 10 ? ksSeason(n) : null; if (s) out.push(s);
   return out;
 }
-const ksLimit = dg => KH_KEYSTONE.limit[dg] || 1020;
+const KS_CROWN='镇石登峰者';
+const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*(lv>=KS_MIN&&lv<=3?1.1:1));
 const ksDgN = dg => DUNGEON[dg] ? DUNGEON[dg].n : dg;
 
 /* —— 角色身上的镇石、周记录 —— */
 function ksPick(rnd = MRND) { return KS_DG[Math.floor(rnd() * KS_DG.length) % KS_DG.length] }
 function ksOpen(ch) { return KS_ON && !!ch && ch.lv >= LV_CAP }
+// 兼容只读一只宝箱的旧页面，第一只保留 lv、wk。最多另排两只，先领取最早的。
+function ksChests(ch){
+  const c=ch.ksChest;
+  return c?[{lv:c.lv,wk:c.wk},...(c.waiting||[])]:[];
+}
+function ksSetChests(ch,list){
+  const [head,...waiting]=list.slice(-3);
+  ch.ksChest=waiting.length?{...head,waiting}:head||null;
+}
 // 换周：镇石降一层（最低 2 层），上周最好成绩变成本周宝箱。
 function ksSync(ch, t = Date.now()) {
   if (!ch) return;
@@ -16999,7 +17022,10 @@ function ksSync(ch, t = Date.now()) {
   if (k && k.wk !== wk) { k.lv = Math.max(KS_MIN, k.lv - 1); k.wk = wk }
   const b = ch.ksWeekBest;
   if (b && b.wk !== wk) {
-    if (b.lv >= KS_MIN && !(ch.ksChest && ch.ksChest.lv >= b.lv)) ch.ksChest = { lv: b.lv, wk: b.wk };
+    const queue=ksChests(ch), old=queue.find(x=>x.wk===b.wk);
+    if(old)old.lv=Math.max(old.lv,b.lv);
+    else if(b.lv>=KS_MIN)queue.push({lv:b.lv,wk:b.wk});
+    ksSetChests(ch,queue);
     ch.ksWeekBest = null;
   }
 }
@@ -17021,7 +17047,7 @@ function ksEnsure(ch, rnd = MRND) {
 // 每个本只记最好的一次：层数为主（每层 20 分），限时内按剩余时间再加最多 10 分；超时按低一层算，超得越多扣得越多。
 // 五个本都打到 N 层限时，秘境分大约是 100×N+200（八层约一千，十层约一千二），频道里喊的「分 1000 以上」就按这个来。
 function ksDgScore(r, dg) {
-  if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg), f = r.time / lim;
+  if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg,r.lv), f = r.time / lim;
   return r.inTime ? Math.round(40 + 20 * r.lv + 10 * clamp(1 - f, 0, 1)) : Math.max(0, Math.round(40 + 20 * (r.lv - 1) - 10 * clamp(f - 1, 0, 1)));
 }
 function ksScore(ch) { let s = 0; for (const dg of KS_DG) s += ksDgScore(ch && ch.ksBest && ch.ksBest[dg], dg); return s }
@@ -17055,7 +17081,7 @@ function ksLootPick(ch, dg, L, rnd = MRND, slot = '') {
   return ksItemId(pool[Math.floor(rnd() * pool.length) % pool.length], L);
 }
 function ksGive(ch, id, dg) {
-  const got = addItem2(ch, id, { boss: ksLastBoss(dg) });
+  const got = addItem2(ch, id, { boss: ksLastBoss(dg),hold:true });
   if (got === 'full') { khStashPut(ch, { id, boss: ksLastBoss(dg) }); return 'hold' }
   return got;
 }
@@ -17066,7 +17092,7 @@ function ksChestOpen(ch, slot, rnd = MRND) {
   const c = ch.ksChest; if (!c || KS_CHEST_SLOTS.indexOf(slot) < 0) return null;
   const id = ksLootPick(ch, '', ksLootLv(c.lv, false), rnd, slot); if (!id) return null;
   const got = ksGive(ch, id, ITEM[id].ks);
-  ch.ksChest = null;
+  ksSetChests(ch,ksChests(ch).slice(1));
   return { id, got };
 }
 
@@ -17101,7 +17127,7 @@ function ksInit(G, id, o) {
   G.dmgT = K.tald.slice();
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
-  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
   if(G.dg.star)ksStarInit(G);
 }
@@ -17399,7 +17425,8 @@ function ksApply(ch, G, rnd = MRND) {
   out.key = ch.keystone ? { ...ch.keystone } : null;
   const L = ksLootLv(K.lv, !r.inTime), id = ksLootPick(ch, K.dg, L, rnd);
   if (id) { out.item = id; out.got = ksGive(ch, id, K.dg) }
-  if (r.inTime && K.lv >= 12 && rnd() < .08) { ch.khShards = (ch.khShards || 0) + 1; out.shard = 1 }
+  if(r.inTime&&K.lv===KS_TOP&&!ch.ksCrown){ch.ksCrown=true;out.crown=KS_CROWN}
+  if (r.inTime && K.lv >= 12 && (K.lv>KS_LOOT_TOP || rnd() < .08)) { ch.khShards = (ch.khShards || 0) + 1; out.shard = 1 }
   out.learn = ksLearn(G, r.inTime ? 2 : 1);
   return out;
 }
@@ -17812,7 +17839,26 @@ const socWeekend = dn => { const w = new Date(socT(dn, 12)).getDay(); return w =
 function socR(...a) { let h = 0x811c9dc5; for (const v of a) { h = Math.imul(h ^ (v | 0), 0x01000193); h ^= h >>> 13 } return mkRng(h >>> 0) }
 const socPick = (a, R) => a[Math.floor((R || SOC.rnd)() * a.length)];
 /* 挑一句说法：最近说过的那几句先不挑（不然一会儿就有两个人说一模一样的话） */
-function socPickT(a, R) { let x = socPick(a, R); for (let k = 0; k < 5 && SOC.recentT.indexOf(x) >= 0; k++) x = socPick(a, R); SOC.recentT.push(x); if (SOC.recentT.length > 36) SOC.recentT.shift(); return x }
+function socPickT(a, R, c) { if (c) { const b = a.filter(x => socFits(x, c)); if (b.length) a = b } let x = socPick(a, R); for (let k = 0; k < 9 && SOC.recentT.indexOf(x) >= 0; k++) x = socPick(a, R); SOC.recentT.push(x); if (SOC.recentT.length > 60) SOC.recentT.shift(); return x }
+/* 这句话由他说合不合适：c = { lv 等级, g 有没有公会, h 钟点, dn 第几天 }。没列的都能说 */
+const SOC_FIT = [
+  [/升了一级|刷到升级|一起练级|绿装 比身上的还好|怪等级有点低|我[的得]?\{mycls\}终于|任务做完了/, c => c.lv < LV_CAP],
+  [/^我刚升\{lv\}了/, c => c.lv < LV_CAP],
+  [/求个公会/, c => !c.g],
+  [/一身蓝了|两件蓝|一件蓝都没出/, c => c.lv < LV_CAP],
+  [/周末冲/, c => { const w = new Date(socT(c.dn, 12)).getDay(); return w === 5 || w === 6 || w === 0 }],
+  [/一晚上|今晚|晚上打|今天早点下/, c => c.h >= 16 || c.h < 2],
+  [/刚吃完饭/, c => c.h >= 12 && c.h < 14 || c.h >= 18 && c.h < 21],
+  [/下班了/, c => c.h >= 17 && c.h < 22],
+];
+const socFits = (x, c) => { const s = Array.isArray(x) ? x[0] : x; return SOC_FIT.every(([re, ok]) => !re.test(s) || ok(c)) };
+/* 时辰：早 5–11、午 11–14、下午 14–18、晚 18–24、深夜 0–5 */
+const socPart = h => h < 5 ? 'late' : h < 11 ? 'am' : h < 14 ? 'noon' : h < 18 ? 'aft' : 'eve';
+const SOC_HI = {
+  am: ['早', '早上好', '早啊各位', '上班摸会鱼', '早起练级', '早 有人吗'], noon: ['中午好', '午休摸鱼', '吃完饭了 上来刷两把', '有人吗'],
+  aft: ['下午好', '有人吗', '摸鱼上线', '大家好', '下午人不多啊', '上来看看', '来了来了'], eve: ['晚上好啊', '有人吗', '来了来了', '下班了 上线', '大家好', '今天人好多啊', '上线打卡', '我又来了', '晚上好各位', '刚吃完饭 上线'],
+  late: ['还有人吗', '夜班上线', '这么晚还有人啊', '睡前再刷一把', '夜猫子报到'] };
+const SOC_HIR = { am: ['早', '早啊', '早上好', '在的', '来了', '嗨'], noon: ['中午好', '在的', '嗨', '吃了吗'], aft: ['下午好', '在的', '嗨', '哈喽', '有人'], eve: ['晚上好', '有人', '来了', '嗨', '哈喽', '晚上好呀', '在的'], late: ['还没睡啊', '在的', '夜猫子+1', '嗨'] };
 const socShort = n => String(n).split(' · ').pop();
 
 /* ================= 名字：像真人起的游戏名，各种风格。全部原创，不用名人、不用别的作品里的角色名 ================= */
@@ -17892,13 +17938,21 @@ function socNew(W, i, d, lv0, used) {
 }
 /* 每天涨多少级（按 1 倍速的人算；k 是这个人肝不肝） */
 const socRate = L => L < 10 ? 2.6 : L < 20 ? 1.05 : L < 30 ? .7 : .45;
+/* 首杀：五人本到等级就会打；三个团本要一个接一个，平均满级后八天、再十二天、再二十天。SOC_FK 是有空的那天打过的机会 */
+const SOC_FK = { youdu: .12, tianqing: .08, night: .05 }, SOC_FK0 = { youdu: .75, tianqing: .55, night: .4 };
+const socRaidBefore = id => { const n = DUNGEON[id].need; return n ? DG_LIST.indexOf(n.dg) : -1 };
+function socOldKills(W, i, lv) {      // 一开服就在的人已经打过哪些
+  const R = socR(W.seed, i, 7303); let fk = 0;
+  DG_LIST.forEach((id, k) => { const D = DUNGEON[id], b = D.raid ? socRaidBefore(id) : -1; if (lv >= D.lv && (!D.raid || (b < 0 || fk >> b & 1) && R() < (SOC_FK0[id] || .5))) fk |= 1 << k });
+  return fk;
+}
 /* ================= 世界：建、按日期往前推 ================= */
 function socWorld() {
   if (typeof SAVE === 'undefined') return null;
   if (CH) khTalkSession(CH);
   if (SAVE.soc && SAVE.soc.v === 1) return SAVE.soc;
   const now = socNow(), d = socDayN(now), seed = (now ^ 0x5bd1e995) >>> 0, W = { v: 1, seed, d0: d, d: d - 1, P: [], log: { seal: [], star: [] }, ev: [] }, used = new Set(), R = socR(seed, 1);
-  for (let i = 0; i < SOC_N0; i++) { const r = R(), lv = r < .26 ? 1 + Math.floor(R() * 9) : r < .66 ? 10 + Math.floor(R() * Math.max(1, LV_CAP - 10)) : LV_CAP; const p = socNew(W, i, d - 30 - Math.floor(R() * 30), lv, used); p.L = lv + (lv < LV_CAP ? R() * .9 : 0); p.lo = d - 1 - Math.floor(R() * R() * 6); p.a = R() < p.act ? 1 : 0; DG_LIST.forEach((id, k) => { if (lv >= DUNGEON[id].lv + 1) p.fk |= 1 << k }); W.P.push(p) }      /* 一开服就在的人：打过的副本算首杀过了，免得头两天公告刷屏 */
+  for (let i = 0; i < SOC_N0; i++) { const r = R(), lv = r < .26 ? 1 + Math.floor(R() * 9) : r < .66 ? 10 + Math.floor(R() * Math.max(1, LV_CAP - 10)) : LV_CAP; const p = socNew(W, i, d - 30 - Math.floor(R() * 30), lv, used); p.L = lv + (lv < LV_CAP ? R() * .9 : 0); p.lo = d - 1 - Math.floor(R() * R() * 6); p.a = R() < p.act ? 1 : 0; p.fk = socOldKills(W, p.i, lv); W.P.push(p) }      /* 一开服就在的人：打过的副本算首杀过了，免得头两天公告刷屏 */
   SAVE.soc = W; socDays(W, d); return W;
 }
 const socCap = () => LV_CAP;
@@ -17909,12 +17963,13 @@ function socDays(W, today, until=today) {
   const inGuild = new Set(SAVE.chars.flatMap(ch=>ch.guild?.mem.map(m=>m.i)||[]));
   until=Math.min(today,Math.max(W.d+1,until));
   for (let d = W.d + 1; d <= until; d++) {
-    const live = d === today;
+    const live = d === today; SOC_AT = d - 1;
     if(d>today-14)khLifeDay(W,d-1);
     // 上一日的作息尚未被覆盖。离线见闻仅补最近七天，保留更早的师门、等级和交情。
     if(d>today-7)khJourneyDay(W,d-1);
     // 必须在覆盖昨日作息前结算，首次升级没有档案时不追溯。
     if(W.life&&d>today-KH_SAGA_DAYS)khSagaAdvance(W,d-1,socT(d,0)-1,true);
+    SOC_AT = -2;
     for (const p of W.P) {
       if (p.j > d) continue;
       if (p.a) { p.L = Math.min(socCap(), p.L + p.g); p.lo = d - 1 } p.ya = p.a; p.g = 0;
@@ -17928,11 +17983,13 @@ function socDays(W, today, until=today) {
       /* 今天会到满级、会首杀哪个首领：算出几点，排进公告 */
       const win = socWin(W, p, d), [s, e] = win[win.length - 1], cap = socCap();
       if (p.L < cap && p.L + p.g >= cap) socEv(W, d, today, { t: socT(d, s + (e - s) * clamp((cap - p.L) / p.g, .05, 1)), k: 'cap', i: p.i, f: p.f, lv: cap });
-      DG_LIST.forEach((id, k) => { const D = DUNGEON[id]; if (!(p.fk >> k & 1) && p.L + p.g >= D.lv && R() < .5) { if(inGuild.has(p.i))return; p.fk |= 1 << k; const st = D.stages.filter(x => x.boss), b = st[st.length - 1].boss; socEv(W, d, today, { t: socT(d, s + (e - s) * (.3 + R() * .65)), k: 'fk', i: p.i, f: p.f, b }) } });
+      const fk0 = p.fk;      // 只看今天以前打过的：一天不会连着首杀两个团本
+      DG_LIST.forEach((id, k) => { const D = DUNGEON[id]; const b = D.raid ? socRaidBefore(id) : -1; if (!(p.fk >> k & 1) && (D.raid ? p.L >= LV_CAP && (b < 0 || fk0 >> b & 1) : p.L + p.g >= D.lv) && R() < (D.raid ? SOC_FK[id] || .08 : .5)) { if(inGuild.has(p.i))return; p.fk |= 1 << k; const st = D.stages.filter(x => x.boss), b = st[st.length - 1].boss; socEv(W, d, today, { t: socT(d, s + (e - s) * (.3 + R() * .65)), k: 'fk', i: p.i, f: p.f, b }) } });
     }
     if (d > W.d0 && W.P.length < SOC_MAX) { const R = socR(W.seed, d, 31), n = 2 + Math.floor(R() * 3); for (let k = 0; k < n && W.P.length < SOC_MAX; k++) W.P.push(socNew(W, W.P.length, d, 1, used)) }      // 每天有几个新人进来
+    if (d > W.d0) socTopUp(W, d, used); SOC_AT = d;
   }
-  W.d = until;
+  W.d = until; SOC_AT = -1;
 }
 /* 公告：今天的排进 W.ev 等时间到了再出；之前的直接写进频道（带当时的时间） */
 function socEv(W, d, today, e) { if (d === today) W.ev.push(e); else if (d === today - 1 && e.k !== 'kick') socSys(W, e) }
@@ -17950,7 +18007,41 @@ function socOnline(W, p, t) {
   const d = socDayN(t), h = socHour(t); if (p.j > d) return false;
   if (p.a && socWin(W, p, d).some(([s, e]) => h >= s && h < e)) return true;
   if (p.ya && socWin(W, p, d - 1).some(([s, e]) => h + 24 >= s && h + 24 < e)) return true;
-  return false;
+  const duty = p.L >= LV_CAP && socDuty(W, d);
+  return !!duty && (duty.get(p.i) || []).some(([s, e]) => h >= s && h < e);
+}
+/* 值班：满级的人在冷清的时段也会上来打一两把。每两小时、每个阵营至少有这么多坦克、治疗、输出在线（[几点, 到几点, 坦, 奶, 输]），
+   免得集合石的「秘境」一类整段时间没车、没奶。只从今天会上线的人里按种子轮着排，当天算一次放内存，不进存档。
+   SOC_AT：推日期时 p.a 正对应哪一天（-1 就是 W.d），离线补算和在线推进要算出同一张表。 */
+const SOC_DUTY = [[0, 2, 1, 2, 4], [2, 8, 1, 1, 3], [8, 10, 1, 2, 3], [10, 19, 2, 2, 5], [19, 24, 2, 3, 6]], SOC_DUTY_C = new WeakMap();
+let SOC_AT = -1;
+const socRole5 = p => CREW_ROLE[p.c] || 'dps';
+function socDuty(W, d) {
+  if ((SOC_AT === -1 ? W.d : SOC_AT) !== d) return null;
+  const c = SOC_DUTY_C.get(W); if (c && c.d === d && c.n === W.P.length) return c.m;
+  const m = new Map(), load = new Map();
+  for (const f of ['seal', 'star']) {
+    const cap = W.P.filter(p => p.f === f && p.a && p.j <= d && p.L >= LV_CAP);
+    for (let b = 0; b < 24; b += 2) {
+      const row = SOC_DUTY.find(r => b >= r[0] && b < r[1]);
+      ['tank', 'heal', 'dps'].forEach((r, k) => {
+        const list = cap.filter(p => socRole5(p) === r).map(p => { const R = socR(W.seed, p.i, d, b, 7301); return { p, R, v: R() + .45 * (load.get(p.i) || 0) } }).sort((x, y) => x.v - y.v);
+        for (const { p, R } of list.slice(0, row[2 + k])) { load.set(p.i, (load.get(p.i) || 0) + 1); if (!m.has(p.i)) m.set(p.i, []); m.get(p.i).push([Math.max(0, b - R() * .4), Math.min(24, b + 2 + R() * .4)]) }
+      });
+    }
+  }
+  SOC_DUTY_C.set(W, { d, n: W.P.length, m }); return m;
+}
+/* 满级的坦克、治疗太少时，每天有一两个「回来的老玩家」补进来（满级、散人），到够为止。旧存档第二天起慢慢补齐。 */
+const SOC_CORE = { tank: 9, heal: 9 };
+function socTopUp(W, d, used) {
+  for (const f of ['seal', 'star']) for (const r of ['heal', 'tank']) {
+    let n = W.P.filter(p => p.f === f && p.L >= LV_CAP && socRole5(p) === r).length;
+    for (let k = 0; k < 2 && n < SOC_CORE[r] && W.P.length < SOC_MAX; k++, n++) {
+      const i = W.P.length, R = socR(W.seed, i, d, 7302), p = socNew(W, i, d, LV_CAP, used), cl = Object.keys(CREW_ROLE).filter(c => CREW_ROLE[c] === r), rs = FAC[f].races;
+      Object.assign(p, { f, r: rs[Math.floor(R() * rs.length)], c: cl[Math.floor(R() * cl.length)], u: -1, a: 1 }); DG_LIST.forEach((id, j) => { p.fk |= 1 << j }); W.P.push(p);
+    }
+  }
 }
 /* 现在几级：今天涨的级按他今天玩了多久一点点涨上去 */
 function socLv(W, p, t) {
@@ -17960,15 +18051,14 @@ function socLv(W, p, t) {
 /* 上次上线：0 = 现在在线；否则是毫秒时间 */
 function socLast(W, p, t) {
   if (socOnline(W, p, t)) return 0; const d = socDayN(t), h = socHour(t);
-  if (p.a) { const ends = socWin(W, p, d).filter(([s]) => s < h).map(([s, e]) => e); if (ends.length) return socT(d, Math.min(h, Math.max(...ends))) }
+  if (p.a) { const ends = socWin(W, p, d).concat((p.L >= LV_CAP && socDuty(W, d)?.get(p.i)) || []).filter(([s]) => s < h).map(([s, e]) => e); if (ends.length) return socT(d, Math.min(h, Math.max(...ends))) }
   if (p.ya) { const w = socWin(W, p, d - 1); return socT(d - 1, w[w.length - 1][1]) }
   return socT(Math.max(p.j, p.lo), 21 + (p.i % 3));
 }
 const socOnlineList = (W, f, t) => W.P.filter(p => p.f === f && socOnline(W, p, t));
 /* 一身装备、装等（按等级配，跟副本里补位时一个样） */
 function socEq(p,lv) {
-  const kit=khGuildKit(p,lv)||khBotStarter(p,lv);
-  return {...kit.eq};
+  return {...khWorldEq(p,lv,khCrewGrowth(p,p.kit,lv))};
 }
 function socIl(p,lv) { return khGuildIl(socEq(p,lv)) }
 function socGuildOf(p) {      // 他在哪个公会：玩家的公会 > 别的公会 > 没有
@@ -17985,11 +18075,12 @@ const SOC_T = {
   hiNoon: ['中午好', '午休摸鱼', '吃完饭了 上来刷两把'],
   hiR: ['晚上好', '有人', '来了', '嗨', '哈喽', '晚上好呀', '在的'],
   late: ['困了 挂机睡觉', '明天还上班 再刷一把就睡', '吃宵夜去了', '这个点还有人啊', '睡不着 上来逛逛', '熬夜冠军报道', '再打一把就睡 真的'],
-  chat: ['这游戏挺上头的', '离线挂机一晚上升了一级 舒服', '挂机党来报道', '周末冲冲冲', '{city}今天好热闹', '{zone}风景还挺好看', '我的{cls}终于{lv}级了', '有没有一起练级的', '求个公会 每天在线', '谁一起刷到升级啊', '今天手好顺', '自动战斗真香', '有人玩{cls}吗 怎么样', '{area}那边好多人', '刚掉了一件绿装 比身上的还好', '今天运气不错', '{name} 你也在啊', '有没有{cls}来聊聊天赋', '一个人刷{zone}好无聊', '今晚就刷{dg}了', '有人玩{cls}吗 怎么样？', '{zone}哪里怪最多？'],
+  chat: ['这游戏挺上头的', '离线挂机一晚上升了一级 舒服', '挂机党来报道', '周末冲冲冲', '{city}今天好热闹', '{zone}风景还挺好看', '我的{mycls}终于{lv}级了', '有没有一起练级的', '求个公会 每天在线', '谁一起刷到升级啊', '今天手好顺', '自动战斗真香', '有人玩{cls}吗 怎么样', '{area}那边好多人', '刚掉了一件绿装 比身上的还好', '今天运气不错', '{name} 你也在啊', '有没有{cls}来聊聊天赋', '一个人刷{zone}好无聊', '今晚就刷{dg}了', '有人玩{cls}吗 怎么样？', '{zone}哪里怪最多？'],
   chatLow: ['刚开的号 有人带吗', '萌新求带', '这游戏怎么玩啊 刚来', '刚建的号 {lv}级了', '新人报到'],
   chatQ: ['还行', '挺好玩的', '我玩的就是', '有', '+1', '看你喜欢', '{area}'],
   chatR: ['哈哈', '+1', '是的', '哈哈哈', '我也是', '真的', '可以可以', '6', '确实', '同感', '笑死'],
   lfg: ['{dg} 缺{need} 来的打1', '{dg}来人 缺{need}', '组{dg} 刷【{item}】 缺{need}', '{dg}四缺一 缺{one} 速来', '有{dg}的队吗 {mycls}{lv}级 会断读条', '{dg} 还差{k}个 来', '{dg}开车了 来{need}', '{dg} 来{need}就走', '{dg} 三缺二 来{need}'],
+  lfgRaid: ['{dg} 缺{need} 来的打1', '{dg}十人 还差{k}个 来{need}', '组{dg} 刷【{item}】 缺{need}', '{dg}开荒 缺{one} 听指挥就行', '有{dg}的团吗 {mycls} 会断读条', '{dg} 来{need}就开', '{dg} 八等二 来{need}', '{dg}老一团 缺{one}'],
   lfgR: ['1', '我来 {mycls}', '1 {mycls}{lv}级', '带我一个', '几个人了', '等我交个任务', '满了吗', '我{mycls} 要不'],
   lfgGood: ['{name} 来{dg}不 就差你了', '{name}在吗 {dg}缺{one}', '@{name} {dg}走起 带你', '{name}来不来 你在就稳'],
   lfgBad: ['{name}你先练练 下次带你', '{name}算了吧 上次团灭三次', '{name}……要不你换个本'],
@@ -18094,7 +18185,8 @@ function socFill(x, p, W, o) {
 /* 口气：按性格加点尾巴，偶尔打错字、换成口语 */
 function socStyle(x, p, rep) {      /* rep：接话，少加尾巴 */
   const R = SOC.rnd, k = p && !rep ? SOC_PERS[p.p].k : '';
-  if (R() < .06) x = x.replace('在', '再'); else if (R() < .04) x = x.replace('的', '得');
+  const plain = x.length > 3 && !/[@【]/.test(x) && !(SAVE.soc && SAVE.soc.P.some(q => x.includes(q.n)));      // 带人名、装备名的不打错字
+  if (plain && R() < .05) x = x.replace('在', '再'); else if (plain && R() < .04) x = x.replace('的', '得');
   if (R() < .25) x = x.replace('什么', '啥').replace('怎么', '咋');
   if (R() < .05) x = x.replace('没有', '木有');
   if (k === 'chat' && R() < .35) x += socPick(['哈哈哈', '～', '！', '哈哈', '嘿嘿'], R);
@@ -18125,21 +18217,22 @@ function socStarter(W, f) {
   const w = { hi: 1.2, chat: 2.2, lfg: lv >= 8 ? 2.4 : 0, show: lv >= 9 ? .9 : 0, trade: .5, ask: 1.4, moan: 1.1, mech: lv >= 9 ? 1 : 0, recruit: p.u >= 0 ? .5 : 0, late: h >= 23 || h < 4 ? 1.5 : 0, hype: lv >= socCap() - 1 && socUpcoming().length ? .7 : 0, ks: typeof ksChatW === 'function' ? ksChatW(W, p, lv, h) : 0 };      /* ks：山海秘境的话（social/keystone.js） */
   if (k === 'chat') { w.chat *= 2; w.hi *= 1.5 } else if (k === 'help') w.mech *= 1.6; else if (k === 'show') w.show *= 4; else if (k === 'new') { w.ask *= 3.5; w.lfg *= .5 } else if (k === 'vet') { w.lfg *= 1.6; w.mech *= 2 } else if (k === 'trade') w.trade *= 8; else if (k === 'moan') w.moan *= 3;
   const keys = Object.keys(w), topic = keys[socWPick(keys.map(x => w[x]), R)];
-  let x = '', o = {};
+  let x = '', o = {}; const fit = { lv, g: !!socGuildOf(p), h, dn: socDayN(now) };
   const say = (s, follow) => { for (let tries = 0; tries < 4 && SOC.recent.indexOf(s) >= 0; tries++) s = socStyle(socFill(follow, p, W, o), p); socSay(W, f, p.i, s) };
-  if (topic === 'hi') { const L = h < 10 && h >= 5 ? SOC_T.hiAm : h >= 11 && h < 14 ? SOC_T.hiNoon : SOC_T.hi, t = socPickT(L, R); say(socStyle(t, p), t); if (R() < .5) socFollow(W, f, 'w', SOC_T.hiR, {}, 1 + Math.floor(R() * 2), p.i) }
+  if (topic === 'hi') { const L = SOC_HI[socPart(h)], t = socPickT(L, R, fit); say(socStyle(t, p), t); if (R() < .5) socFollow(W, f, 'w', SOC_HIR[socPart(h)], {}, 1 + Math.floor(R() * 2), p.i) }
   else if (topic === 'late') { const t = socPickT(SOC_T.late, R); say(socStyle(t, p), t); if (R() < .35) socFollow(W, f, 'w', ['早点睡', '晚安', '我也困了', '哈哈 熬着'], {}, 1, p.i) }
-  else if (topic === 'chat') { o.name = (socPick(on0.filter(q => q !== p), R) || { n: '大家' }).n; const t = socPickT(lv < 7 && R() < .5 ? SOC_T.chatLow : SOC_T.chat, R), q = /[吗？]$/.test(t); say(socStyle(socFill(t, p, W, o), p), t); if (R() < (q ? .7 : .4)) socFollow(W, f, 'w', q ? SOC_T.chatQ : SOC_T.chatR, {}, 1, p.i) }
+  else if (topic === 'chat') { o.name = (socPick(on0.filter(q => q !== p), R) || { n: '大家' }).n; const t = socPickT(lv < 7 && R() < .5 ? SOC_T.chatLow : SOC_T.chat, R, fit), q = /[吗？]$/.test(t); say(socStyle(socFill(t, p, W, o), p), t); if (R() < (q ? .7 : .4)) socFollow(W, f, 'w', q ? SOC_T.chatQ : SOC_T.chatR, {}, 1, p.i) }
   else if (topic === 'lfg') {
     o.dg = socDgFor(lv, R); if (!o.dg) return;
-    const good = on0.filter(q => q.i !== p.i && socRep(q) === '很稳' && socLv(W, q, now) >= (DUNGEON[o.dg].min || 1));
-    if (good.length && R() < .2) { const q = socPick(good, R); o.name = q.n; const t = socPickT(SOC_T.lfgGood, R); say(socStyle(socFill(t, p, W, o), p), t); SOC.q.push({ t: now + (8 + R() * 20) * 1000, chn: 'w', f, s: q.i, x: () => socStyle(socPick(['来', '等我五分钟', '好嘞', '马上', '来了来了'], R), q, 1) }); if (R() < .5) socFollow(W, f, 'w', ['{name}在就稳了', '带我一个 跟大腿', '我也想跟{name}的车'], o, 1, p.i); return } const t = socPickT(SOC_T.lfg, R); say(socStyle(socFill(t, p, W, o), p), t);
-    const fit = on0.filter(q => q.i !== p.i && socLv(W, q, now) >= (DUNGEON[o.dg].min || 1)); if (fit.length && R() < .8) { const got = socFollow(W, f, 'w', SOC_T.lfgR, o, 1 + Math.floor(R() * 3), p.i, 5, fit.slice()), bad = got.find(x => socRep(x.p) === '经常犯错'); if (bad && R() < .4) SOC.q.push({ t: bad.t + (6 + R() * 10) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgBad, R).replace('{name}', bad.p.n), p, 1) }); if (R() < .6) SOC.q.push({ t: now + (50 + R() * 80) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgDone, R), p) }) }
+    const raid = DUNGEON[o.dg].raid, min = DUNGEON[o.dg].min || 1, near = q => { const l = socLv(W, q, now); return q.i !== p.i && l >= min && (raid || l <= lv + 6) };      // 别让十几级的喊满级的来打低级本
+    const good = on0.filter(q => near(q) && socRep(q) === '很稳');
+    if (good.length && R() < .2) { const q = socPick(good, R); o.name = q.n; const t = socPickT(SOC_T.lfgGood.filter(x => lv >= socLv(W, q, now) || !x.includes('带你')), R); say(socStyle(socFill(t, p, W, o), p), t); SOC.q.push({ t: now + (8 + R() * 20) * 1000, chn: 'w', f, s: q.i, x: () => socStyle(socPick(['来', '等我五分钟', '好嘞', '马上', '来了来了'], R), q, 1) }); if (R() < .5) socFollow(W, f, 'w', ['{name}在就稳了', '带我一个 跟大腿', '我也想跟{name}的车'], o, 1, p.i); return } const t = socPickT(raid ? SOC_T.lfgRaid : SOC_T.lfg, R); say(socStyle(socFill(t, p, W, o), p), t);
+    const can = on0.filter(near); if (can.length && R() < .8) { const got = socFollow(W, f, 'w', SOC_T.lfgR, o, 1 + Math.floor(R() * 3), p.i, 5, can.slice()), bad = got.find(x => socRep(x.p) === '经常犯错'); if (bad && R() < .4) SOC.q.push({ t: bad.t + (6 + R() * 10) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgBad, R).replace('{name}', bad.p.n), p, 1) }); if (R() < .6) SOC.q.push({ t: now + (50 + R() * 80) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgDone, R), p) }) }
   }
-  else if (topic === 'show') { const dg = socDgFor(lv, R), bs = socBosses(dg), b = socPick(bs, R); o = { dg, bossId: b, boss: socBossName(b), item: socItemOf(b, R) }; if (!o.item) return; const t = socPickT(SOC_T.show, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .75) socFollow(W, f, 'w', SOC_T.showR, o, 1 + Math.floor(R() * 3), p.i) }
+  else if (topic === 'show') { const dg = socDgFor(lv, R), bs = socBosses(dg), b = socPick(bs, R); o = { dg, bossId: b, boss: socBossName(b), item: socItemOf(b, R) }; const own = (DROP[b] || []).filter(it => canUse(p.c, ITEM[it.id] || it)); if (own.length) o.item = socPick(own, R).n; if (!o.item) return; const t = socPickT(own.length ? SOC_T.show.filter(x => !x.includes('用不了')) : SOC_T.show.filter(x => x.includes('用不了')), R, fit); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .75) socFollow(W, f, 'w', SOC_T.showR, o, 1 + Math.floor(R() * 3), p.i) }
   else if (topic === 'trade') { const t = socPickT(SOC_T.trade, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .25) socFollow(W, f, 'w', SOC_T.tradeR, o, 1, p.i) }
-  else if (topic === 'moan') { const [t, rs] = socPickT(SOC_T.moan, R); o.mob = socMobFor(lv, R).mob; say(socStyle(socFill(t, p, W, o), p), t); if (R() < .45) socFollow(W, f, 'w', rs, o, 1, p.i) }
-  else if (topic === 'mech') { const dg = socDgFor(lv, R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o = { dg, bossId: b, boss: socBossName(b) }; const t = socPickT(M.c, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', (R() < .55 && socMechA(M, t, 1)) || SOC_T.moanR, o, 1, p.i) }
+  else if (topic === 'moan') { const [t, rs] = socPickT(SOC_T.moan, R, fit); o.cls = clsN(socPick(CLS_LIST, R), f); o.mob = socMobFor(lv, R).mob; say(socStyle(socFill(t, p, W, o), p), t); if (R() < .45) socFollow(W, f, 'w', rs, o, 1, p.i) }
+  else if (topic === 'mech') { const dg = socDgFor(lv, R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o = { dg, bossId: b, boss: socBossName(b) }; const t = socPickT(M.c, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) { const a = R() < .55 && socMechA(M, t, 1), min = DUNGEON[dg].min || 1; socFollow(W, f, 'w', a ? [a[0].split('。')[0]] : SOC_T.moanR, o, 1, p.i, 3, a ? on0.filter(q => socLv(W, q, now) >= min) : undefined) } }
   else if (topic === 'recruit') { o.gname = SOC_GUILDS[f][p.u]; const t = socPickT(SOC_T.recruit, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .35) socFollow(W, f, 'w', SOC_T.recruitR, o, 1, p.i) }
   else if (topic === 'ask') socAsk(W, f, p, on);
   else if (topic === 'ks') ksChat(W, f, p, on0);
@@ -18147,14 +18240,14 @@ function socStarter(W, f) {
 }
 /* 新人提问、老手回答（答案按游戏里真的数据算，问不到点子上就没人理） */
 function socAsk(W, f, p, on) {
-  const R = SOC.rnd, [t, kind] = socPickT(SOC_T.ask, R), lv = socLv(W, p, socNow()); let o = {}, ans = null;
+  const R = SOC.rnd, lv = socLv(W, p, socNow()), cap = { quest: 39, elite: 36, dgLv: 30, dgGate: 20, pot: 15, zone2: 12, auto: 15, xp: 25, equip: 10, skill: 15, arena: 12 }, list = SOC_T.ask.filter(a => !(lv > cap[a[1]])); const [t, kind] = socPickT(list, R); let o = {}, ans = null;
   if (kind === 'quest') { const Q = socQuestFor(lv, R), pl = Q && socQuestPlace(Q, f); if (!pl) return; o.quest = Q.n; const n = NPC[f].find(x => x.id === Q.npc); ans = [pl.n ? pl.n + '那边' : '营地往' + pl.dir + '走', '出营地往' + pl.dir + '走 ' + (pl.n || ''), (n ? '找' + n.n.split(' ').pop() + '接 ' : '') + '然后去' + (pl.n || pl.dir + '边'), '在' + pl.zone + ' 往' + pl.dir] }
   else if (kind === 'elite') { const e = socEliteFor(lv, R), z = ZONES[socZoneFor(lv)], E = z.elites.find(x => x.mob === e); if (!E) return; o.elite = socShort(MOB[e].n); const A = z.areas.slice().sort((a, b) => len2(a.x - E.x, a.y - E.y) - len2(b.x - E.x, b.y - E.y))[0]; ans = [A.n + '那块 两分半刷一次', '在' + A.n + ' 小地图点开能看到精英', A.n + ' 打不过叫人', '小地图点一下 红色那个就是'] }
   else if (kind === 'dgLv' || kind === 'dgGate') { const dg = socPick(DG_LIST, R), D = DUNGEON[dg]; o.dg = dg; ans = kind === 'dgLv' ? [(D.min || D.lv) + '级能进 建议' + D.lv + '级', D.lv + '级去 ' + (D.min || D.lv) + '级也能进 就是难打', (D.min || D.lv) + '级'] : ['主城点副本就能选', '回城 点副本 选' + D.n, '主城里那个副本的牌子']; }
   else if (kind === 'tal') { const c = socPick(CLS_LIST, R); o.cls = clsN(c, f); const T = TREE[c]; ans = [T[0].n + '系 打本好用', '看你干啥 刷怪点' + T[1].n + ' 打本点' + T[0].n, '我点的' + socPick(T, R).n + ' 还行', T[2].n + '系也不错 看手法']; }
   else if (kind === 'pot') { const n = NPC[f].find(x => x.id === 'shop'); ans = ['营地' + (n ? n.n.split(' ')[0] : '') + '那买', '主城商人', '营地里卖药的', '主城商人那 ' + POT_PRICE + '金一瓶'] }
   else if (kind === 'zone2') { const zs = Object.keys(ZONES); if (zs.length < 2) return; const z = ZONES[zs[1]]; ans = ['回城 出城选' + z.n, z.n + ' ' + z.lv[0] + '到' + z.lv[1] + '级', '出城的时候选' + z.n] }
-  else if (kind === 'auto') ans = ['点队伍下面的模式键就能切换', '按 G 切换战斗模式', '团本只能选手动或基础自动'];
+  else if (kind === 'auto') ans = ['点队伍下面的模式键就能切换', '队伍头像下面那个键 点一下换一种', '团本只能选手动或基础自动'];
   else if (kind === 'xp') ans = ['随便刷，打怪经验不设每日上限', '找同级的怪刷，太低的经验少'];
   else if (kind === 'equip') ans = ['背包里点那件 再点装备', '背包里有个 换上更好的', '带箭头的就是比身上好的'];
   else if (kind === 'skill') ans = ['技能页点没带上的 换上去', '技能页里换', '天赋学到的技能在技能页换上'];
@@ -18164,7 +18257,7 @@ function socAsk(W, f, p, on) {
   if (!ans) return; socSay(W, f, p.i, socStyle(socFill(t, p, W, o), p)); socAnswer(W, f, p, on, ans, o);
 }
 function socAnswer(W, f, p, on, ans, o) {
-  const R = SOC.rnd, now = socNow(), helpers = on.filter(q => q.i !== p.i && ['help', 'vet', 'chat'].indexOf(SOC_PERS[q.p].k) >= 0);
+  const R = SOC.rnd, now = socNow(), need = o.bossId && DUNGEON[o.dg] ? DUNGEON[o.dg].min || 1 : 1, helpers = on.filter(q => q.i !== p.i && socLv(W, q, now) >= need && ['help', 'vet', 'chat'].indexOf(SOC_PERS[q.p].k) >= 0); if (o.bossId) ans = ans.map(x => x.split('。').slice(0, x.length > 40 ? 1 : 2).join('。'));      // 答打法的要自己进得去，只说要点
   if (R() < .22 || !helpers.length) { if (R() < .3) socFollow(W, f, 'w', SOC_T.askHelp, o, 1, p.i); return }      // 有时候没人理
   const h = socPick(helpers, R), at = now + (6 + R() * 25) * 1000; SOC.q.push({ t: at, chn: 'w', f, s: h.i, x: () => socStyle(socFill(socPick(ans, R), h, W, o), h) });
   if (R() < .6) SOC.q.push({ t: at + (5 + R() * 15) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.thanks, R), p) });
@@ -18207,16 +18300,28 @@ function guildDo(g, e, past) {
 function guildAccept(ch, i) { return khInviteAccept(ch,i) }
 function guildReject(ch, i) { const g = ch.guild; g.app.list = g.app.list.filter(a => a.i !== i); g.rej[i] = socDayN(socNow()) }
 function guildAddPts(g, n, cap) { const d = socDayN(socNow()); if (!g.pd || g.pd.d !== d) g.pd = { d, n: 0 }; const v = cap ? Math.min(n, Math.max(0, cap - g.pd.n)) : n; g.pd.n += v; g.pts += v }
+/* 公会频道的话头：[说的话, 接话（没有就没人接）]。接话只回答这一句，不混用 */
+const SOC_GT = [
+  ['{name2} 晚上打{dg}不', ['打', '等我十分钟', '行 你组', '今晚有事 明天吧', '缺啥位置']], ['@{name2} 来{dg} 缺你一个', ['来了', '马上', '等我换个装备', '刚开了一把 半小时后行不']],
+  ['老大今晚开本吗', ['跟一个', '开的话喊我', '我也在等', '+1']], ['我刚升{lv}了', ['恭喜', '这么快', '来 带你刷装备']], ['{zone}的任务做完了 有人一起吗', ['我还差两个 一起', '等我', '我早做完了 带你']],
+  ['今天挂机升了一级', ['舒服', '挂机党+1']], ['谁有空 带我打{dg}', ['我带你', '几个人了', '等会 我在打一把', '你啥位置']], ['我那件【{item}】还没出 心累', ['这周再刷刷', '我也缺', '下次出了让你']],
+  ['今晚谁上 一起刷{dg}', ['我', '算我一个', '九点后可以', '我来 {mycls}']], ['{name2}你天赋怎么点的', ['我点的{tree}系', '{tree}系点满 剩下随便', '还是{tree} 顺手']], ['有人会打{boss}吗 我总倒', ['开打前先说好分工', '看地上 别贪刀', '上次我也倒了 多练几把']],
+  ['明天加班 今天早点下', ['早点休息', '拜拜', '辛苦']], ['会里有没有{cls} 一起研究下', ['有 你说', '我小号是', '去世界问问']],
+  ['刚才那把{dg}打得真顺', ['车好', '谁带的', '下次叫我']], ['仓库里还有药水吗', ['商人那买几瓶', '我有 给你两瓶']], ['这周团本打到哪了', ['看公会动态', '老大知道', '还差几个']],
+  ['有人一起跑秘境吗 随便几层', ['来 低层就行', '我镇石 {klv} 层', '等我打完这把']], ['刚跑了把秘境 超时一分钟', ['差一点', '下把换个走法', '谁倒得多']], ['{boss}那下到底怎么躲啊', ['提前走', '跟着大部队', '看大字提示']],
+  ['今天手气真差 三把没装备', ['我五把了', '攒着 明天出', '摸摸']], ['有没有人换披风 我多一件', ['啥属性', '留给新人吧']], ['我去吃饭 半小时回', ['去吧', '回来喊你', '好']],
+];
 /* 公会频道冒一句 */
+const socSpecOf = q => TREE[q.c][botTree(q.c, q.n)].n;
 function guildStarter(W) {
-  const g = CH.guild, R = SOC.rnd, on = socGuildOnline(W); if (!on.length) return;
-  const p = on[socWPick(on.map(p => SOC_PERS[p.p].w + .4), R)], others = on.filter(q => q !== p), o = { name2: others.length ? socPick(others, R).n : CH.name, tree: '' };
-  const lv = socLv(W, p, socNow()); o.dg = socDgFor(lv, R) || DG_LIST[0];
+  const g = CH.guild, R = SOC.rnd, now0 = socNow(); SOC.gSaid = SOC.gSaid || {}; const all = socGuildOnline(W), on = all.filter(p => !(SOC.gSaid[p.i] > now0 - 8 * 60e3)); if (!on.length || all.length < 3 && R() < .7) return;
+  const p = on[socWPick(on.map(p => SOC_PERS[p.p].w + .4), R)], others = all.filter(q => q !== p), lv = socLv(W, p, now0); SOC.gSaid[p.i] = now0;
+  const dg0 = socDgFor(lv, R) || DG_LIST[0], mates = others.filter(q => socLv(W, q, now0) >= (DUNGEON[dg0].min || 1)), o = { name2: mates.length ? socPick(mates, R).n : CH.name, tree: '', klv: CH.keystone ? CH.keystone.lv : 2 }; o.dg = dg0;
   if(R()<.28&&khLifeChatter(W,g,p,others))return;
   if (typeof ksGuildChat === 'function' && ksGuildChat(W, g, p, others)) return;      /* 山海秘境：成员找会长带车 */
-  const t = socPickT(SOC_T.gChat, R); socGSay(g, p.i, socStyle(socFill(t, p, W, o), p));
-  if (/\{name2\}|一起|谁|有人|带我/.test(t) && R() < .7) { const who = others.filter(q => t.indexOf('{name2}') < 0 || q.n === o.name2); if (who.length) { const q = socPick(who, R); o.tree = socPick(TREE[q.c], R).n; SOC.q.push({ t: socNow() + (5 + R() * 25) * 1000, chn: 'g', f: p.f, s: q.i, x: () => socStyle(socFill(socPick(SOC_T.gChatR, R), q, W, o), q) }) } }
-  else if (R() < .3) socFollow(W, p.f, 'g', SOC_T.chatR, {}, 1, p.i);
+  const pool = SOC_GT.filter(e => socFits(e[0], { lv, g: 1, h: socHour(now0), dn: socDayN(now0) }) && (lv >= LV_CAP || !e[0].includes('秘境'))), [t, back] = socPickT(pool, R);
+  socGSay(g, p.i, socStyle(socFill(t, p, W, o), p));
+  if (R() < .75) { const who = t.includes('{name2}') ? others.filter(q => q.n === o.name2) : /带我|一起|今晚谁/.test(t) ? mates : others; if (who.length) { const q = socPick(who, R); o.tree = socSpecOf(q); SOC.gSaid[q.i] = now0 - 5 * 60e3; SOC.q.push({ t: now0 + (5 + R() * 25) * 1000, chn: 'g', f: p.f, s: q.i, x: () => socStyle(socFill(socPick(back, R), q, W, o), q, 1) }) } }
 }
 /* ================= 玩家自己说话：按关键词简单回应（有时候没人理） ================= */
 function socHear(chn, x) {
@@ -18357,7 +18462,7 @@ function socTick(now) {
   if (!SOC.nextW) SOC.nextW = now + 2000 + R() * 6000; if (now >= SOC.nextW) { socStarter(W, f); SOC.nextW = now + 60e3 / rate * (.35 + R() * 1.3) }
   if (CH.guild) { const gon = socGuildOnline(W).length; if (gon) { const gr = clamp(gon * .09, .15, 1.6); if (!SOC.nextG) SOC.nextG = now + 8000 + R() * 20000; if (now >= SOC.nextG) { guildStarter(W); SOC.nextG = now + 60e3 / gr * (.35 + R() * 1.3) } }
     /* 有成员上线：有时候打个招呼 */
-    const ids = socGuildOnline(W).map(p => p.i); if (SOC.gOn) for (const i of ids) if (SOC.gOn.indexOf(i) < 0 && R() < .35) { const p = W.P[i]; SOC.q.push({ t: now + 3000 + R() * 9000, chn: 'g', f, s: i, x: () => socStyle(socPick(SOC_T.gHi, R), p) }); if (R() < .5) socFollow(W, f, 'g', SOC_T.gHiR, { name: p.n }, 1, i, 12) } SOC.gOn = ids }
+    const ids = socGuildOnline(W).map(p => p.i); if (SOC.gOn) for (const i of ids) if (SOC.gOn.indexOf(i) < 0 && R() < .35) { const p = W.P[i]; SOC.q.push({ t: now + 3000 + R() * 9000, chn: 'g', f, s: i, x: () => socStyle(socPick(SOC_HI[socPart(socHour(now))].filter(x => socFits(x, { lv: 40, g: 1, h: socHour(now), dn: d })), R), p) }); if (R() < .5) socFollow(W, f, 'g', SOC_HIR[socPart(socHour(now))], { name: p.n }, 1, i, 12) } SOC.gOn = ids }
   if (now - SOC.pollT > 1800) { SOC.pollT = now; socPoll(W) }
 }
 /* 刚打开游戏时频道是空的：补十来条「刚才」的话（时间写成过去几分钟），像是一进来就有人在聊 */
@@ -49149,7 +49254,8 @@ function crewApply(G) {
   for (const u of G.party) if (u.soc !== undefined) { used.add('#' + u.soc); used.add(u.name) }
   for (const u of G.party) {
     if (u.kind !== 'bot' || u.soc !== undefined) continue;
-    const role = roleOf(u), ok = q => !used.has(q.n) && !(q.id !== undefined && used.has('#' + q.id)) && crewAvail(q);
+    const gone = q => { const p = q.id !== undefined && SAVE.soc?.P[q.id], t = socNow(); return !!p && (p.kick > 0 && p.kd === socDayN(t) || CH.ksSoc?.kick?.[q.id] === ksWeekN(t)) };      // 今天刚踢、这周请走的人不拉回来
+    const role = roleOf(u), ok = q => !gone(q) && !used.has(q.n) && !(q.id !== undefined && used.has('#' + q.id)) && crewAvail(q);
     let m = crew.find(q => ok(q) && q.c === u.cls) || crew.find(q => ok(q) && CREW_ROLE[q.c] === role);
     if (!m) {      // 补一个：第一次用原来那几个名字（大家认得），以后从招人的池子里挑
       const i = cnt[u.cls] = (cnt[u.cls] || 0) + 1, old = i === 1 ? BOT_NAME[u.cls] || RAID_NAME[u.cls][0] : RAID_NAME[u.cls] && RAID_NAME[u.cls][1];
@@ -49971,6 +50077,11 @@ function khCheckImport(save,repair=false){
     if(ch.ksBest!==undefined)need(obj(ch.ksBest)&&Object.entries(ch.ksBest).every(([d,r])=>KS_DG.includes(d)&&obj(r)&&int(r.lv,KS_MIN,KS_TOP)&&int(r.time,0,86400)&&typeof r.inTime==='boolean'),'秘境成绩异常');
     for(const k of ['ksWeekBest','ksChest'])if(ch[k]!=null)need(obj(ch[k])&&int(ch[k].lv,KS_MIN,KS_TOP)&&int(ch[k].wk),'秘境周记录异常');
     if(ch.ksScore!==undefined)need(int(ch.ksScore,0,100000),'秘境分异常');
+    if(ch.ksChest?.waiting!==undefined){
+      const q=ch.ksChest.waiting;
+      need(list(q)&&q.length<=2&&q.every(x=>obj(x)&&int(x.lv,KS_MIN,KS_TOP)&&int(x.wk)&&!('waiting' in x))&&new Set([ch.ksChest.wk,...q.map(x=>x.wk)]).size===1+q.length,'秘境宝箱异常');
+    }
+    if(ch.ksCrown!==undefined)need(typeof ch.ksCrown==='boolean','秘境称号异常');
     if(ch.ksCarry!==undefined)need(int(ch.ksCarry,0,1000000),'带人次数异常');
     if(ch.ksSoc!==undefined)need(ksSocValid(ch.ksSoc,W),'秘境社交记录异常');      // social/keystone.js：人情、踢过的人、私信求带的节流
     if(ch.khCrewGear!==undefined){
@@ -51769,13 +51880,13 @@ const MEET = (() => {
     }
     for(const c of CLS_LIST){
       let added=0;
-      if(typeof socialRecruit==='function')for(const r of socialRecruit(c,L,4,[...ids])||[]){
+      if(typeof socialRecruit==='function')for(const r of socialRecruit(c,L,raid?2:4,[...ids])||[]){
         if(r.lv<(q.D.min||L)||r.fac!==CH.fac)continue;
         if(push({n:r.name,c:r.cls,r:r.race,x:r.skill,o:0,id:r.id,rep:r.rep,guild:r.guild||'',src:r.mine?'guild':'world'}))added++;
       }
       const R=Math.random;
       for(let j=0;j<24&&added<6;j++){
-        // 每职业留一位高装等和一到两位中档旅人。世界招募最多四人，不动其原装。
+        // 每职业留一位高装等和一到两位中档旅人。另留一位入门旅人；世界招募最多两人，不动其原装。
         const tier=raid&&added>=3?(added===4?2:1):0;
         const used=new Set([...names,...taken]),name=crewName(R,used);
         const m=crewPerson(raid?raidName(name,c,tier,used):name,c);
@@ -51949,7 +52060,7 @@ const MEET = (() => {
     '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+(title?' title="'+esc(title)+'"':'')+'>'+html+'</button>';
   const fcol = (r,s) => '<span style="color:'+clr[r]+'">'+s+'</span>';
   const face = (q,m,large=false) => {
-    if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv));
+    if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv,q.kind==='ks'));
     const k=q.paint.push(m)-1;
     return cvs('data-ms-face="'+k+'"',large?99:36,large?107:36,large?'ms-hero':'ms-face');
   };
@@ -52137,14 +52248,14 @@ const MEET = (() => {
       const m=B[j],mark=marker(s,5),bar='<i style="background:'+clr[s.r]+'"></i>';
       const id=m?(m.self?'self':'m'+j):'';
       if(!m)return button('ksseat',j,bar+'<span class="ms-plus">＋</span><span>'+fcol(s.r,mark)+'<small>选人入队</small></span>','ms-row ms-free'+(q.ksSwap===j?' ms-sel':''),false,mark);
-      const il=m.self?m.il:khGuildOutfit(m,LV_CAP).il;
+      const il=m.self?m.il:khGuildOutfit(m,LV_CAP,true).il;
       return button('kssel',id,bar+face(q,m)+'<span><b>'+esc(m.n)+(m.self?' · 我':'')+'</b><small>'+fcol(s.r,specName(m))+' · '+classShort(m)+'</small></span>'+
         '<em>'+fcol(s.r,mark)+'<small>装等 '+il+'</small></em>','ms-row'+(q.ksSel===id||q.ksSwap===j?' ms-sel':''));
     }).join('');
     return '<section class="ms-team"><div class="ms-filter ks-tabs">'+head+'</div><div class="ms-slots">'+cards+'</div></section>';
   }
   function ksAppRow(q,x){
-    const {m,a,key,on}=x,r=role(m),il=khGuildOutfit(m,LV_CAP).il;
+    const {m,a,key,on}=x,r=role(m),il=khGuildOutfit(m,LV_CAP,true).il;
     const tag=a?'<span class="kstag '+a.tag+'">'+KS_APP_TAG[a.tag]+'</span>':'';
     return button('kssel',key,face(q,m)+'<span><b>'+esc(m.n)+' '+tag+'</b><small>'+fcol(r,specName(m))+' · '+classShort(m)+'</small></span>'+
       '<em><b'+(il>=50?' style="color:#ffd272"':'')+'>装等 '+il+'</b><small'+(on?' style="color:#9fe0a0">已收':'>'+(a?'分 '+a.score:esc(crewRep(m))))+'</small></em>','ms-row'+(q.ksSel===key?' ms-sel':''));
@@ -52164,13 +52275,13 @@ const MEET = (() => {
     const p=khGuildPerson(m.id,m.n,m.c),score=p?ksPeep(socWorld(),p)?.score:null;
     const rank=(score==null?'旅人':'秘境分 '+score)+' · '+esc(crewRep(m));
     const xp=career(m).ksm||{},aff=ksAffixes(k.lv).map(id=>KS_AFF[id].n+' '+khCrewLevel(xp[k.dg+'_'+id])+'/'+KH_MASTERY_CAP).join(' · ');
-    const {il,eq}=khGuildOutfit(m,LV_CAP);
+    const {il,eq}=khGuildOutfit(m,LV_CAP,true);
     const specs=TREE[m.c].map((t,i)=>button('ksspec',i,'<b>'+t.n+'</b>'+fcol(specRole(m.c,i),ROLE_N[specRole(m.c,i)]),m.sp===i?'ms-on':'',false,t.d)).join('');
     const gear=SLOTS.map((slot,i)=>{
       const it=ITEM[eq[slot]];return it?button('ksgear',i,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',24)+'</span>','',false,it.n+' · 装等 '+it.il):'<i></i>';
     }).join('');
     const available=q.K.S.some(s=>s.r===r&&!s.self);
-    const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换专精':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人以个人装备和所选专精入场';
+    const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换专精':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选专精入场，临时补至装等 46';
     const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
       button('kspick',m.id??'',!available?'请换专精':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
     return '<section class="ms-info ms-ksinfo ks-bio"><div class="ms-kshead">'+face(q,m)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+'</span><span>'+rank+'</span></div></div>'+
@@ -52179,10 +52290,10 @@ const MEET = (() => {
   }
   function ksHead(){
     const k=ksOpen(CH)&&CH.keystone,wb=CH.ksWeekBest,chest=CH.ksChest;
-    const key=k?'<span class="ms-dg ms-kskey"><b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
+    const key=k?'<span class="ms-dg ms-kskey"><b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg,k.lv))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
       '<span class="ms-dg ms-kskey"><small>'+(ksOpen(CH)?'还没有镇石':'40 级开放')+'</small></span>';
     return key+'<div class="ms-ksstat">'+(ksOpen(CH)?'<span>秘境分 <b>'+ksScore(CH)+'</b></span><span>本周最好 <b>'+(wb?wb.lv+' 层':'—')+'</b></span>'+
-      (chest?button('kschest','','周宝箱','btn ms-ks',false,'上周最好 '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
+      (chest?button('kschest','','周宝箱','btn ms-ks',false,'待领 '+ksChests(CH).length+' 箱 · '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
   }
   function ksCarRow(q,gr){
     const L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],mine=roleOfChar(CH);
@@ -52197,12 +52308,14 @@ const MEET = (() => {
       const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN);
       return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span></div></div>'+
         '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
-        '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+'</div>');
+        '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+
+        '<br>15 层装等到顶，16 层起限时多给 1 枚晨星碎片，20 层限时获称号「'+KS_CROWN+'」。'+
+        (CH.ksCrown?' · 已获得':'')+'</div>');
     }
     if(x.gr){
       const gr=x.gr,L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],fit=gr.miss.includes(mine);
       const act=a?(a.ok?button('ksjoin','','进本 · '+gr.lv+' 层','big'):button('ksnone','','没收','btn',true)):fit?button('ksapply','','申请','big'):button('ksnone','','不缺'+ROLE_N[mine],'btn',true);
-      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg))+'</span></div></div>'+
+      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span></div></div>'+
         '<div class="ksa">'+gr.aff.map(af=>ksAffChip(af,true)).join('')+'</div>'+
         '<div class="ms-ksrow">'+gr.mem.map(m=>ksRoleChip(m.r)).join('')+gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'<span>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要会打断':'')+' · 掉落装等 '+ksIl(ksLootLv(gr.lv,false))+'</span></div>'+
         (a?'<div class="ksq '+(a.ok?'ok':'no')+'">「'+esc(a.line)+'」</div>':'<div class="ms-note">用'+esc(L.n)+'的镇石，你的镇石不变；掉落和秘境分照常算你的。</div>')+
@@ -52306,7 +52419,7 @@ const MEET = (() => {
         close(q);return true;
       }
       case 'ksgear':{
-        const m=ksPicked(q)?.m,it=m&&ITEM[khGuildOutfit(m,LV_CAP).eq[SLOTS[+v]]];
+        const m=ksPicked(q)?.m,it=m&&ITEM[khGuildOutfit(m,LV_CAP,true).eq[SLOTS[+v]]];
         if(it)q.hint=it.n+' · 装等 '+it.il;break;
       }
       case 'ksspec':{
@@ -53225,18 +53338,20 @@ function khCrewGrowth(p,kit,lv){
   }
   return {...kit,lv,eq};
 }
-function khBotProfile(ch,id,n,c,r,level,source){
+function khBotProfile(ch,id,n,c,r,level,source,loan=false){
   if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
   const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
   if(id!==undefined&&(!owner||owner.f!==ch.fac||owner.r!==r))return null;
   const p=owner||{n,c,r,f:ch.fac},key=owner?undefined:khCrewKey(n,c,r);
   let lv=owner?socLv(SAVE.soc,p,socNow()):level;
-  const saved=owner?khGuildKit(p,lv):ch.khCrewGear?.[key];
+  const saved=owner?p.kit:ch.khCrewGear?.[key];
   if(!owner||!socInMyGuilds(p.i)){
     if(owner&&ch.id&&p.khHost===ch.id)lv=Math.max(lv,level);
     lv=Math.max(lv,saved?.lv||0);
   }
-  return {p,key,lv,kit:khCrewGrowth(p,saved,lv)||khBotStarter(p,lv,source)};
+  const personal=khCrewGrowth(p,saved,lv);
+  const eq=khWorldEq(p,lv,personal,source,loan);
+  return {p,key,lv,kit:personal?.eq===eq?personal:{eq,log:[]}};
 }
 // 用实穿、最近换装和训练记录判断。旧版的 seen 只在迁移前读取。
 function khKitKnown(p,kit,id){
@@ -53322,10 +53437,36 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
-function khGuildOutfit(m,L){
+// 满级世界居民没领过个人装备时，按当周实绩推算。借用装只传给面板和战斗。
+const KH_WORLD_SETS=new Map();
+function khWorldEq(p,lv,personal,source,loan=false){
+  const world=Number.isInteger(p.i)&&SAVE.soc?.P[p.i]===p&&!p.khHost;
+  if(personal&&!loan)return personal.eq;
+  const practice=lv===LV_CAP&&world&&!personal&&KS_ON?ksPeep(SAVE.soc,p)?.practice:null;
+  const old=personal?.eq;
+  if(practice==null&&!loan)return old||khBotStarter(p,lv,source).eq;
+  if(old&&khGuildIl(old)>=ksIl(KS_MIN))return old;
+  const layer=clamp(practice||KS_MIN,KS_MIN,KS_LOOT_TOP),key=p.c+':'+layer;
+  if(!KH_WORLD_SETS.has(key)){
+    const eq={},pool=Object.values(KS_BASE).flat().map(id=>ITEM[ksItemId(id,layer)]).filter(it=>canUse(p.c,it));
+    const who={cls:p.c,lv:LV_CAP,eq};
+    for(const slot of SLOTS){
+      const it=pool.filter(it=>khCanSlot(who,it,slot)).sort((a,b)=>itemScore(b,who)-itemScore(a,who))[0];
+      eq[slot]=it?.id||greenFor(p.c,slot,tierOf(LV_CAP));
+    }
+    KH_WORLD_SETS.set(key,eq);
+  }
+  const eq={...KH_WORLD_SETS.get(key)};
+  if(old)for(const slot of SLOTS){
+    const it=ITEM[old[slot]];
+    if(it&&it.il>=ksIl(KS_MIN)&&khCanSlot({cls:p.c,lv:LV_CAP,eq},it,slot))eq[slot]=it.id;
+  }
+  return eq;
+}
+function khGuildOutfit(m,L,ks=false){
   // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
   const eq=khNewRaidRecruit(m,L)?khRaidRecruitEq(m):
-    (khBotProfile(CH,m.id,m.n,m.c,m.r,L)?.kit || khBotStarter(m,L)).eq;
+    (khBotProfile(CH,m.id,m.n,m.c,m.r,L,null,ks&&m.id===undefined)?.kit || khBotStarter(m,L)).eq;
   return {eq:{...eq},il:khGuildIl(eq)};
 }
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
@@ -53354,7 +53495,7 @@ function khGuildEffect(p,lv,eq,role){
 }
 function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
-  const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u));
+  const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u),u.ksLoan&&u.soc===undefined);
   if(!profile)return;
   const {p,lv,kit,key}=profile,member=key??p.i;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}
@@ -57435,11 +57576,11 @@ function ksPeep(W, p, t = socNow()) {
     const dgs = {}; let score = 0;
     for (const dg of KS_DG) {
       const lv = Math.max(KS_MIN, best - Math.floor(Rw() * 3)), inTime = lv < best || Rw() < .75;
-      const r = { lv, time: Math.round(ksLimit(dg) * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime };
+      const r = { lv, time: Math.round(ksLimit(dg,lv) * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime };
       dgs[dg] = r; score += ksDgScore(r, dg);
     }
     // 装等只在显示时读取十四件个人装备，同十分钟内分到新装备也立刻反映到申请卡。
-    o = { get il() { return socIl(p, LV_CAP) }, best, score, dgs, sk, k };
+    o = { get il() { return socIl(p, LV_CAP) }, practice, best, score, dgs, sk, k };
   }
   if (o) KS_SOC.peep.set(p.i, o);
   return o;
@@ -60170,7 +60311,8 @@ function ksCss() {
 .ksx.off{opacity:.55}.ksx.off b::after{content:' 5层起';font-size:10px;color:#9a8e78}
 .kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .kss button{height:38px;font:600 13px var(--serif)}
-.ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
+#s-city .spot.ks-red::after,#s-city .meet-gate.ks-red::after{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#ed4a3a;box-shadow:0 0 0 1px #ffc394}
+.ksres .ks-outcome{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
 .ksres .ksit{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
 .ksres .ksit b,.ksres .ksit span{white-space:nowrap;writing-mode:horizontal-tb}   /* 别跟背包格子的 .it 撞名，不然装备名会竖着排 */
 .ksr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11px var(--serif);font-style:normal;color:#14100c;background:var(--c)}
@@ -60206,6 +60348,8 @@ function ksSpot() {
   if (!ksOpen(CH)) { if (e) e.remove(); return }
   ksCss(); ksSync(CH); ksGift();
   if (!e) { e = document.createElement('button'); e.id = 'sp-ks'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { sfx('click'); ksPanel() } }
+  e.className='spot'+(CH.ksChest?' ks-red':'');
+  $('#cbar .meet-gate')?.classList?.toggle?.('ks-red',!!CH.ksChest);
   const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
   e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
   e.innerHTML = cvs('data-ui="dg" data-col="#9fd8e0"', 26) + '<span>秘境碑<small>' + (k ? ksDgN(k.dg) + ' ' + k.lv + ' 层' : '还没有镇石') + '</small></span>';
@@ -60220,11 +60364,12 @@ function ksPanel(back) {
 }
 function ksChestPick(back) {
   const c = CH.ksChest; if (!c) return ksPanel(back);
-  popup('周宝箱 · 挑一个部位', '<div class="note">上周最好 ' + c.lv + ' 层，装等 ' + ksIl(ksLootLv(c.lv, false)) + '，打开后本周宝箱就领完了。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + SLOT_N[s] + '</button>').join('') + '</div>', [{ t: '返回', fn: () => ksPanel(back) }]);
+  popup('周宝箱 · 挑一个部位', '<div class="note">待领 '+ksChests(CH).length+' 箱，最多保留最近 3 箱。先领 '+c.wk+' 那周的 ' + c.lv + ' 层，装等 ' + ksIl(ksLootLv(c.lv, false)) + '。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + SLOT_N[s] + '</button>').join('') + '</div>', [{ t: '返回', fn: () => ksPanel(back) }]);
   for (const b of $$('#pbody [data-slot]')) b.onclick = () => {
+    if(CH.ksChest!==c)return;
     sfx('click'); const r = ksChestOpen(CH, b.dataset.slot); if (!r) { sfx('fail'); return }
     saveGame(); sfx('loot');
-    popup('周宝箱', '<div class="ksres"><div class="ksit">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
+    popup('周宝箱', '<div class="ksres"><div class="ksit">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
   };
 }
 
@@ -60327,16 +60472,17 @@ function ksShowResult() {
   if (!out) return enterCity();
   sfx(out.inTime ? 'win' : 'lose');
   const up = out.own ? (out.inTime ? '镇石升 ' + out.up + ' 层' : '超时，镇石降一层') : '用的' + (G.ks.host || '别人') + '的镇石，你的不变';
-  let html = '<div class="ksres"><div class="big">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
+  let html = '<div class="ksres"><div class="ks-outcome">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
     '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
     '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
     '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.min(100, Math.floor(out.sup / 100)) + '%</span></div>';
-  if (out.item) html += '<div class="ksit">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '');
+  if (out.item) html += '<div class="ksit">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '');
   html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
     '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
   if (soc && soc.carry.length) html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="char"', 18) + '带人 ' + soc.carry.length + ' 位 · 共 ' + soc.n + ' 次</span>' +
     (soc.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '谢礼 ' + soc.gold + '</span>' : '') + (soc.fav.length ? '<span class="rw">' + esc(soc.fav.join('、')) + ' 欠你一个人情</span>' : '') + '</div>';
   if (soc && soc.title) html += '<div class="note ok">带人通关五十次，得到称号「' + soc.title + '」。</div>';
+  if(out.crown)html+='<div class="note ok">20 层限时，获得称号「'+out.crown+'」。</div>';
   if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
   if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
   popup(ksDgN(out.dg) + ' · ' + out.lv + ' 层', html + '</div>', [{ t: '回城', big: 1, fn: enterCity }], out.inTime ? 'win' : '');

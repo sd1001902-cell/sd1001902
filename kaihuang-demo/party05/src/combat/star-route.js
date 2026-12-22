@@ -354,7 +354,8 @@ function ksStarMarch(g,u){
   const t=g.tank?.alive?g.tank:g.player;
   const dx=e.x-t.x, dy=e.y-t.y, len=len2(dx,dy)||1;
   if(u===t){
-    if(g.party.some(p=>p.alive&&dist(t,p)>235))return true;
+    // 坦克还落在桥上（y>600）时自己走进来，别等人：队友的站位最远只到 600，两边会互相等住。
+    if(t.y<=600&&g.party.some(p=>p.alive&&dist(t,p)>235))return true;
     ksStarNav(g,u,e.x,e.y,38);
   }else{
     const j=g.party.indexOf(u),trailing=70+(j%2)*37;

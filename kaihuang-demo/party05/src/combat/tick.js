@@ -253,6 +253,7 @@ function newDungeon(ps, id, seed, opts) {
   const order = role === 'tank' ? [ps, bs('priest'), bs('mage'), bs('hunter'), bs('rogue')] : role === 'heal' ? [bs('warrior'), ps, bs('mage'), bs('hunter'), bs('rogue')] : [bs('warrior'), bs('priest'), ps, bs(dps[0]), bs(dps[1])];
   let si = 0;
   for (const s of order) { const u = mkHero(G, s, 0, 0, s === ps), r = roleOf(u), A = CLS[u.cls].auto; if (r === 'tank' && !G.tank) G.tank = u; u.ai.slot = r === 'heal' ? 0 : A && A.melee ? .4 : [.85, -.85, .45][si++ % 3] }
+  if(G.ks)for(const u of G.party)if(u.kind==='bot'){u.ksLoan=true;khGuildBind(u)}
   G.five = khFiveMap(DG);
   nextStage(G); return G;
 }

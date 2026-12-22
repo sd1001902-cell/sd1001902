@@ -28,8 +28,9 @@ function check(){
         assert(effect.pow>0&&effect.hp>0);
       }
     }
-    assert.equal(counts[2],6,'每个职业应有一位 50+');
-    assert(counts[1]>=6&&counts[0]>=18);
+    assert.equal(list.filter(m=>m.raidTier===2).length,6,'每个职业应有一位 50+ 旅人');
+    assert(counts[2]>=6&&counts[1]>=6&&counts[0]>=6);
+    for(const cls of CLS_LIST)assert.deepEqual(new Set(list.filter(m=>m.c===cls).map(band)),new Set([0,1,2]));
     for(const key of ['', 'tank','heal','dps',...CLS_LIST]){
       q.cls=CLS_LIST.includes(key)?key:'';q.filter=q.cls?'':key;
       MEET.page(q,0,true);
@@ -72,7 +73,7 @@ function check(){
   for(const role of ['tank','heal','dps']){
     const i=q.S.findIndex((s,i)=>s.r===role&&!q.B[i]);
     MEET.selectRow(q,i);
-    const m=q.rows.find(v=>band(v)===2);
+    const m=MEET.candidates(q).find(v=>v.raidTier===2);
     selected.push([m,gear(m)]);
     MEET.choose(q,m);MEET.invite(q);
     assert.equal(q.B[i].n,m.n);
@@ -88,7 +89,7 @@ function check(){
   const full=meeting('night');
   MEET.pool(full,true);
   assert.equal(JSON.stringify(CH.meetStone),saved);
-  assert.equal(MEET.candidates({...full,filter:'',cls:''}).filter(m=>band(m)===2).length,6);
+  assert(MEET.candidates({...full,filter:'',cls:''}).filter(m=>band(m)===2).length>=6);
   function enter(id){
     const g=newDungeon(charStats(CH),id,4500,{heroic:true,from:0,done:[]});
     assert(meetApply(g));tickG(g);

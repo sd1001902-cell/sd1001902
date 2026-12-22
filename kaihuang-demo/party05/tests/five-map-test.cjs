@@ -17,6 +17,23 @@ function exercise(){
     for(let k=0;k<n && condition();k++)tickG(g);
     check.ok(!condition(),g.dgId+' '+g.stage.n+' 行走超时');
   }
+  // 黑水玄宫药光若无人拦截，两秒后换人。六职业按开放等级实打尾王。
+  const keep=CH, times=[];
+  for(const cls of CLS_LIST){
+    CH=newChar('star','zhong',cls,'下玄宫');CH.lv=DUNGEON.xuangong.lv;
+    CH.eq=khGuildStarter({c:cls},CH.lv);
+    for(const j of [0,botSub(cls,0),1,2])for(const t of TREE[cls][j].t)for(let i=0;i<t.max;i++)talAdd(CH,t.id);
+    const g=G=newDungeon(charStats(CH),'xuangong',207,{auto:true});
+    g.five.done=4;setupStage(g,4);
+    const b=g.boss;
+    const beam=g.m4.beam={e:b.id,x:340,y:-240,by:g.party[3].id,a:{tick:50},acc:0,t:9};
+    const old=beam.by;
+    m4Beam(g,2.01);check.ok(beam.by&&beam.by!==old,'连续漏药应改派他人');
+    g.m4.beam=null;
+    runWhile(g,()=>!g.cleared&&!g.result&&g.state!=='wipe',Math.floor(240/TICK));
+    times.push(cls+' '+Math.round(g.t)+'秒 '+(g.state==='wipe'?'团灭':'打通'));
+  }
+  console.log('猰貐',times.join(' · '));CH=keep;
   // 手动和基础自动待命，指挥坦克开怪时站定。这里使用真实上下文按钮。
   for(const basic of [false,true]){
     const g=G=newDungeon(ps,'ruins',991,{}), p=g.player, F=g.five;

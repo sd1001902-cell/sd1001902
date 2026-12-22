@@ -50,18 +50,20 @@ function khCrewGrowth(p,kit,lv){
   }
   return {...kit,lv,eq};
 }
-function khBotProfile(ch,id,n,c,r,level,source){
+function khBotProfile(ch,id,n,c,r,level,source,loan=false){
   if(!ch||!n||!CLS[c]||!RACE[r]||!Number.isInteger(level)||level<1||level>LV_CAP)return null;
   const owner=id===undefined?khCrewHost(ch,n,c,r):khGuildPerson(id,n,c);
   if(id!==undefined&&(!owner||owner.f!==ch.fac||owner.r!==r))return null;
   const p=owner||{n,c,r,f:ch.fac},key=owner?undefined:khCrewKey(n,c,r);
   let lv=owner?socLv(SAVE.soc,p,socNow()):level;
-  const saved=owner?khGuildKit(p,lv):ch.khCrewGear?.[key];
+  const saved=owner?p.kit:ch.khCrewGear?.[key];
   if(!owner||!socInMyGuilds(p.i)){
     if(owner&&ch.id&&p.khHost===ch.id)lv=Math.max(lv,level);
     lv=Math.max(lv,saved?.lv||0);
   }
-  return {p,key,lv,kit:khCrewGrowth(p,saved,lv)||khBotStarter(p,lv,source)};
+  const personal=khCrewGrowth(p,saved,lv);
+  const eq=khWorldEq(p,lv,personal,source,loan);
+  return {p,key,lv,kit:personal?.eq===eq?personal:{eq,log:[]}};
 }
 // 用实穿、最近换装和训练记录判断。旧版的 seen 只在迁移前读取。
 function khKitKnown(p,kit,id){

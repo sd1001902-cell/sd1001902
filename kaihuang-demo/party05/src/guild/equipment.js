@@ -31,10 +31,36 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
-function khGuildOutfit(m,L){
+// 满级世界居民没领过个人装备时，按当周实绩推算。借用装只传给面板和战斗。
+const KH_WORLD_SETS=new Map();
+function khWorldEq(p,lv,personal,source,loan=false){
+  const world=Number.isInteger(p.i)&&SAVE.soc?.P[p.i]===p&&!p.khHost;
+  if(personal&&!loan)return personal.eq;
+  const practice=lv===LV_CAP&&world&&!personal&&KS_ON?ksPeep(SAVE.soc,p)?.practice:null;
+  const old=personal?.eq;
+  if(practice==null&&!loan)return old||khBotStarter(p,lv,source).eq;
+  if(old&&khGuildIl(old)>=ksIl(KS_MIN))return old;
+  const layer=clamp(practice||KS_MIN,KS_MIN,KS_LOOT_TOP),key=p.c+':'+layer;
+  if(!KH_WORLD_SETS.has(key)){
+    const eq={},pool=Object.values(KS_BASE).flat().map(id=>ITEM[ksItemId(id,layer)]).filter(it=>canUse(p.c,it));
+    const who={cls:p.c,lv:LV_CAP,eq};
+    for(const slot of SLOTS){
+      const it=pool.filter(it=>khCanSlot(who,it,slot)).sort((a,b)=>itemScore(b,who)-itemScore(a,who))[0];
+      eq[slot]=it?.id||greenFor(p.c,slot,tierOf(LV_CAP));
+    }
+    KH_WORLD_SETS.set(key,eq);
+  }
+  const eq={...KH_WORLD_SETS.get(key)};
+  if(old)for(const slot of SLOTS){
+    const it=ITEM[old[slot]];
+    if(it&&it.il>=ksIl(KS_MIN)&&khCanSlot({cls:p.c,lv:LV_CAP,eq},it,slot))eq[slot]=it.id;
+  }
+  return eq;
+}
+function khGuildOutfit(m,L,ks=false){
   // 候选名单与实战都按十四个部位取值。旧名单身份失效时不借用同名者的装备。
   const eq=khNewRaidRecruit(m,L)?khRaidRecruitEq(m):
-    (khBotProfile(CH,m.id,m.n,m.c,m.r,L)?.kit || khBotStarter(m,L)).eq;
+    (khBotProfile(CH,m.id,m.n,m.c,m.r,L,null,ks&&m.id===undefined)?.kit || khBotStarter(m,L)).eq;
   return {eq:{...eq},il:khGuildIl(eq)};
 }
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
@@ -63,7 +89,7 @@ function khGuildEffect(p,lv,eq,role){
 }
 function khGuildBind(u,refresh=false){
   if(u.kind!=='bot')return;
-  const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u));
+  const profile=khBotProfile(CH,u.soc,u.name,u.cls,u.race,u.lv,heroEq(u),u.ksLoan&&u.soc===undefined);
   if(!profile)return;
   const {p,lv,kit,key}=profile,member=key??p.i;
   if(p.wing){u.khSteed='emberwing';u.khSteedName=u.name}

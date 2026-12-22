@@ -65,6 +65,13 @@ function exercise(){
     check.equal(g.stageI,2);
     check.equal(g.units.filter(e=>e.ksWave).length,n,'回走不得重复刷守卫');
   }
+  {
+    // 坦克落在桥上、其余人已进厅：不能互相等住。
+    const g=fresh(true);g.five.done=2;setupStage(g,2);
+    g.party.forEach((u,i)=>{u.x=u.px=(i-2)*20;u.y=u.py=u===g.tank?943:611});
+    for(let n=0;n<20/TICK&&!g.pull;n++)step(g);
+    check.ok(g.tank.y<600&&g.pull,'坦克应自己走进厅里开怪');
+  }
   // 玩家三职责的手动和基础自动。指挥首包、拉另一侧首包再转身，队友需能绕崖。
   const saved=CH;
   for(const cls of ['warrior','priest','mage'])for(const basic of [false,true]){

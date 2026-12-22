@@ -13,7 +13,7 @@ function test(mode){
   const open=()=>openMeetKs(()=>{}), roster=()=>CH.meetStone.ks_0;
   const saved=()=>khCheckImport(JSON.parse(khReadDisk()));
   const view=()=>node.innerHTML;
-  const snapshot=()=>q().K.B.map(m=>m&&!m.self?[m.n,m.sp,khGuildOutfit(m,LV_CAP).il]:null);
+  const snapshot=()=>q().K.B.map(m=>m&&!m.self?[m.n,m.sp,khGuildOutfit(m,LV_CAP,true).il]:null);
   function verify(g,plan){
     check.deepEqual(g.party.map(u=>u.kind==='bot'?[u.name,u.tree,u.il]:null),plan);
     for(const [j,u] of g.party.entries()){
@@ -23,6 +23,8 @@ function test(mode){
       check.equal(roleOf(u),TREE[m.c][m.sp].role||'dps');
       check.deepEqual(u.sk,MEET.sheet(m,LV_CAP).sk);
       check.equal(u.il,khGuildIl(heroEq(u)));
+      check.deepEqual(heroEq(u),khGuildOutfit(m,LV_CAP,true).eq,'申请页与进本后的装备逐件一致');
+      if(m.id===undefined)check.ok(u.il>=46,'临时旅人至少46装等');
     }
     check.deepEqual(g.party.map(roleOf),['tank','heal','dps','dps','dps']);
   }

@@ -45,6 +45,9 @@ function trial(){
     c=>{c.ksWeekBest={wk,lv:'7'}},
     c=>{c.ksChest={lv:0,wk}},
     c=>{c.ksScore=-3},
+    c=>{c.ksChest={lv:8,wk,waiting:[{lv:8,wk}]}},
+    c=>{c.ksChest={lv:8,wk,waiting:[{lv:3,wk:1},{lv:3,wk:2},{lv:3,wk:3}]}},
+    c=>{c.ksCrown=1},
   ];
   for(const f of bad){
     const s=JSON.parse(JSON.stringify(disk));f(s.chars[0]);
@@ -65,11 +68,33 @@ function trial(){
   check.ok(got && ITEM[got.id].ks && khSlotBase(ITEM[got.id].slot)==='hands' && ITEM[got.id].il===ksIl(7));
   check.equal(CH.bag.length,bag+1);check.equal(CH.ksChest,null);
   check.equal(ksChestOpen(CH,'hands'),null);
-  // 宝箱只留更好的那个：本周又打了更低的，换周不会把旧宝箱换差
+  // 老格式与新箱共存，先领较早的，满三只才淘汰。
   CH.ksChest={lv:9,wk:weekKey(monday-1)};CH.ksWeekBest={wk:weekKey(Date.now()),lv:4};
   clock.now=monday+7*864e5+3600e3;ksSync(CH);
-  check.equal(CH.ksChest.lv,9);
-  CH.keystone.lv=2;clock.now=monday+14*864e5+3600e3;ksSync(CH);check.equal(CH.keystone.lv,KS_MIN);
+  check.deepEqual(ksChests(CH).map(c=>c.lv),[9,4]);
+  const prior=CH.bag.slice(),gold=CH.gold;
+  CH.bag=Array(BAG_MAX).fill(got.id);
+  const blue=ksLootPick(CH,'ruins',3);
+  check.equal(ksGive(CH,blue,'ruins'),'hold');
+  check.equal(CH.khStash.at(-1).id,blue);
+  check.equal(ksChestOpen(CH,'hands').got,'hold');
+  check.equal(ksChestOpen(CH,'hands').got,'hold');
+  check.equal(CH.gold,gold);check.equal(CH.ksChest,null);
+  for(let n=0;n<4;n++){
+    CH.ksWeekBest={wk:weekKey(clock.now),lv:n+2};
+    clock.now+=7*864e5;ksSync(CH);
+  }
+  check.deepEqual(ksChests(CH).map(c=>c.lv),[3,4,5]);
+  CH.bag=prior;
+  for(const lv of [16,20,20]){
+    const g={ks:{res:{inTime:true,time:60,up:1},lv,dg:'ruins',aff:[]},party:[]};
+    const prior=CH.ksCrown;
+    const o=ksApply(CH,g,()=>.99);
+    check.equal(o.shard,1);check.equal(!!o.crown,!prior&&lv===20);
+    check.equal(ksApply(CH,g),null);
+  }
+  check.equal(CH.khShards,3);check.ok(CH.ksCrown);
+  CH.keystone.lv=2;clock.now+=7*864e5+3600e3;ksSync(CH);check.equal(CH.keystone.lv,KS_MIN);
   // 镇石装备：背包、身上都能通过校验
   CH.eq.hands=got.id;
   check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));loadGame();

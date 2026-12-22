@@ -21,7 +21,26 @@ const socWeekend = dn => { const w = new Date(socT(dn, 12)).getDay(); return w =
 function socR(...a) { let h = 0x811c9dc5; for (const v of a) { h = Math.imul(h ^ (v | 0), 0x01000193); h ^= h >>> 13 } return mkRng(h >>> 0) }
 const socPick = (a, R) => a[Math.floor((R || SOC.rnd)() * a.length)];
 /* 挑一句说法：最近说过的那几句先不挑（不然一会儿就有两个人说一模一样的话） */
-function socPickT(a, R) { let x = socPick(a, R); for (let k = 0; k < 5 && SOC.recentT.indexOf(x) >= 0; k++) x = socPick(a, R); SOC.recentT.push(x); if (SOC.recentT.length > 36) SOC.recentT.shift(); return x }
+function socPickT(a, R, c) { if (c) { const b = a.filter(x => socFits(x, c)); if (b.length) a = b } let x = socPick(a, R); for (let k = 0; k < 9 && SOC.recentT.indexOf(x) >= 0; k++) x = socPick(a, R); SOC.recentT.push(x); if (SOC.recentT.length > 60) SOC.recentT.shift(); return x }
+/* 这句话由他说合不合适：c = { lv 等级, g 有没有公会, h 钟点, dn 第几天 }。没列的都能说 */
+const SOC_FIT = [
+  [/升了一级|刷到升级|一起练级|绿装 比身上的还好|怪等级有点低|我[的得]?\{mycls\}终于|任务做完了/, c => c.lv < LV_CAP],
+  [/^我刚升\{lv\}了/, c => c.lv < LV_CAP],
+  [/求个公会/, c => !c.g],
+  [/一身蓝了|两件蓝|一件蓝都没出/, c => c.lv < LV_CAP],
+  [/周末冲/, c => { const w = new Date(socT(c.dn, 12)).getDay(); return w === 5 || w === 6 || w === 0 }],
+  [/一晚上|今晚|晚上打|今天早点下/, c => c.h >= 16 || c.h < 2],
+  [/刚吃完饭/, c => c.h >= 12 && c.h < 14 || c.h >= 18 && c.h < 21],
+  [/下班了/, c => c.h >= 17 && c.h < 22],
+];
+const socFits = (x, c) => { const s = Array.isArray(x) ? x[0] : x; return SOC_FIT.every(([re, ok]) => !re.test(s) || ok(c)) };
+/* 时辰：早 5–11、午 11–14、下午 14–18、晚 18–24、深夜 0–5 */
+const socPart = h => h < 5 ? 'late' : h < 11 ? 'am' : h < 14 ? 'noon' : h < 18 ? 'aft' : 'eve';
+const SOC_HI = {
+  am: ['早', '早上好', '早啊各位', '上班摸会鱼', '早起练级', '早 有人吗'], noon: ['中午好', '午休摸鱼', '吃完饭了 上来刷两把', '有人吗'],
+  aft: ['下午好', '有人吗', '摸鱼上线', '大家好', '下午人不多啊', '上来看看', '来了来了'], eve: ['晚上好啊', '有人吗', '来了来了', '下班了 上线', '大家好', '今天人好多啊', '上线打卡', '我又来了', '晚上好各位', '刚吃完饭 上线'],
+  late: ['还有人吗', '夜班上线', '这么晚还有人啊', '睡前再刷一把', '夜猫子报到'] };
+const SOC_HIR = { am: ['早', '早啊', '早上好', '在的', '来了', '嗨'], noon: ['中午好', '在的', '嗨', '吃了吗'], aft: ['下午好', '在的', '嗨', '哈喽', '有人'], eve: ['晚上好', '有人', '来了', '嗨', '哈喽', '晚上好呀', '在的'], late: ['还没睡啊', '在的', '夜猫子+1', '嗨'] };
 const socShort = n => String(n).split(' · ').pop();
 
 /* ================= 名字：像真人起的游戏名，各种风格。全部原创，不用名人、不用别的作品里的角色名 ================= */
@@ -101,13 +120,21 @@ function socNew(W, i, d, lv0, used) {
 }
 /* 每天涨多少级（按 1 倍速的人算；k 是这个人肝不肝） */
 const socRate = L => L < 10 ? 2.6 : L < 20 ? 1.05 : L < 30 ? .7 : .45;
+/* 首杀：五人本到等级就会打；三个团本要一个接一个，平均满级后八天、再十二天、再二十天。SOC_FK 是有空的那天打过的机会 */
+const SOC_FK = { youdu: .12, tianqing: .08, night: .05 }, SOC_FK0 = { youdu: .75, tianqing: .55, night: .4 };
+const socRaidBefore = id => { const n = DUNGEON[id].need; return n ? DG_LIST.indexOf(n.dg) : -1 };
+function socOldKills(W, i, lv) {      // 一开服就在的人已经打过哪些
+  const R = socR(W.seed, i, 7303); let fk = 0;
+  DG_LIST.forEach((id, k) => { const D = DUNGEON[id], b = D.raid ? socRaidBefore(id) : -1; if (lv >= D.lv && (!D.raid || (b < 0 || fk >> b & 1) && R() < (SOC_FK0[id] || .5))) fk |= 1 << k });
+  return fk;
+}
 /* ================= 世界：建、按日期往前推 ================= */
 function socWorld() {
   if (typeof SAVE === 'undefined') return null;
   if (CH) khTalkSession(CH);
   if (SAVE.soc && SAVE.soc.v === 1) return SAVE.soc;
   const now = socNow(), d = socDayN(now), seed = (now ^ 0x5bd1e995) >>> 0, W = { v: 1, seed, d0: d, d: d - 1, P: [], log: { seal: [], star: [] }, ev: [] }, used = new Set(), R = socR(seed, 1);
-  for (let i = 0; i < SOC_N0; i++) { const r = R(), lv = r < .26 ? 1 + Math.floor(R() * 9) : r < .66 ? 10 + Math.floor(R() * Math.max(1, LV_CAP - 10)) : LV_CAP; const p = socNew(W, i, d - 30 - Math.floor(R() * 30), lv, used); p.L = lv + (lv < LV_CAP ? R() * .9 : 0); p.lo = d - 1 - Math.floor(R() * R() * 6); p.a = R() < p.act ? 1 : 0; DG_LIST.forEach((id, k) => { if (lv >= DUNGEON[id].lv + 1) p.fk |= 1 << k }); W.P.push(p) }      /* 一开服就在的人：打过的副本算首杀过了，免得头两天公告刷屏 */
+  for (let i = 0; i < SOC_N0; i++) { const r = R(), lv = r < .26 ? 1 + Math.floor(R() * 9) : r < .66 ? 10 + Math.floor(R() * Math.max(1, LV_CAP - 10)) : LV_CAP; const p = socNew(W, i, d - 30 - Math.floor(R() * 30), lv, used); p.L = lv + (lv < LV_CAP ? R() * .9 : 0); p.lo = d - 1 - Math.floor(R() * R() * 6); p.a = R() < p.act ? 1 : 0; p.fk = socOldKills(W, p.i, lv); W.P.push(p) }      /* 一开服就在的人：打过的副本算首杀过了，免得头两天公告刷屏 */
   SAVE.soc = W; socDays(W, d); return W;
 }
 const socCap = () => LV_CAP;
@@ -118,12 +145,13 @@ function socDays(W, today, until=today) {
   const inGuild = new Set(SAVE.chars.flatMap(ch=>ch.guild?.mem.map(m=>m.i)||[]));
   until=Math.min(today,Math.max(W.d+1,until));
   for (let d = W.d + 1; d <= until; d++) {
-    const live = d === today;
+    const live = d === today; SOC_AT = d - 1;
     if(d>today-14)khLifeDay(W,d-1);
     // 上一日的作息尚未被覆盖。离线见闻仅补最近七天，保留更早的师门、等级和交情。
     if(d>today-7)khJourneyDay(W,d-1);
     // 必须在覆盖昨日作息前结算，首次升级没有档案时不追溯。
     if(W.life&&d>today-KH_SAGA_DAYS)khSagaAdvance(W,d-1,socT(d,0)-1,true);
+    SOC_AT = -2;
     for (const p of W.P) {
       if (p.j > d) continue;
       if (p.a) { p.L = Math.min(socCap(), p.L + p.g); p.lo = d - 1 } p.ya = p.a; p.g = 0;
@@ -137,11 +165,13 @@ function socDays(W, today, until=today) {
       /* 今天会到满级、会首杀哪个首领：算出几点，排进公告 */
       const win = socWin(W, p, d), [s, e] = win[win.length - 1], cap = socCap();
       if (p.L < cap && p.L + p.g >= cap) socEv(W, d, today, { t: socT(d, s + (e - s) * clamp((cap - p.L) / p.g, .05, 1)), k: 'cap', i: p.i, f: p.f, lv: cap });
-      DG_LIST.forEach((id, k) => { const D = DUNGEON[id]; if (!(p.fk >> k & 1) && p.L + p.g >= D.lv && R() < .5) { if(inGuild.has(p.i))return; p.fk |= 1 << k; const st = D.stages.filter(x => x.boss), b = st[st.length - 1].boss; socEv(W, d, today, { t: socT(d, s + (e - s) * (.3 + R() * .65)), k: 'fk', i: p.i, f: p.f, b }) } });
+      const fk0 = p.fk;      // 只看今天以前打过的：一天不会连着首杀两个团本
+      DG_LIST.forEach((id, k) => { const D = DUNGEON[id]; const b = D.raid ? socRaidBefore(id) : -1; if (!(p.fk >> k & 1) && (D.raid ? p.L >= LV_CAP && (b < 0 || fk0 >> b & 1) : p.L + p.g >= D.lv) && R() < (D.raid ? SOC_FK[id] || .08 : .5)) { if(inGuild.has(p.i))return; p.fk |= 1 << k; const st = D.stages.filter(x => x.boss), b = st[st.length - 1].boss; socEv(W, d, today, { t: socT(d, s + (e - s) * (.3 + R() * .65)), k: 'fk', i: p.i, f: p.f, b }) } });
     }
     if (d > W.d0 && W.P.length < SOC_MAX) { const R = socR(W.seed, d, 31), n = 2 + Math.floor(R() * 3); for (let k = 0; k < n && W.P.length < SOC_MAX; k++) W.P.push(socNew(W, W.P.length, d, 1, used)) }      // 每天有几个新人进来
+    if (d > W.d0) socTopUp(W, d, used); SOC_AT = d;
   }
-  W.d = until;
+  W.d = until; SOC_AT = -1;
 }
 /* 公告：今天的排进 W.ev 等时间到了再出；之前的直接写进频道（带当时的时间） */
 function socEv(W, d, today, e) { if (d === today) W.ev.push(e); else if (d === today - 1 && e.k !== 'kick') socSys(W, e) }
@@ -159,7 +189,41 @@ function socOnline(W, p, t) {
   const d = socDayN(t), h = socHour(t); if (p.j > d) return false;
   if (p.a && socWin(W, p, d).some(([s, e]) => h >= s && h < e)) return true;
   if (p.ya && socWin(W, p, d - 1).some(([s, e]) => h + 24 >= s && h + 24 < e)) return true;
-  return false;
+  const duty = p.L >= LV_CAP && socDuty(W, d);
+  return !!duty && (duty.get(p.i) || []).some(([s, e]) => h >= s && h < e);
+}
+/* 值班：满级的人在冷清的时段也会上来打一两把。每两小时、每个阵营至少有这么多坦克、治疗、输出在线（[几点, 到几点, 坦, 奶, 输]），
+   免得集合石的「秘境」一类整段时间没车、没奶。只从今天会上线的人里按种子轮着排，当天算一次放内存，不进存档。
+   SOC_AT：推日期时 p.a 正对应哪一天（-1 就是 W.d），离线补算和在线推进要算出同一张表。 */
+const SOC_DUTY = [[0, 2, 1, 2, 4], [2, 8, 1, 1, 3], [8, 10, 1, 2, 3], [10, 19, 2, 2, 5], [19, 24, 2, 3, 6]], SOC_DUTY_C = new WeakMap();
+let SOC_AT = -1;
+const socRole5 = p => CREW_ROLE[p.c] || 'dps';
+function socDuty(W, d) {
+  if ((SOC_AT === -1 ? W.d : SOC_AT) !== d) return null;
+  const c = SOC_DUTY_C.get(W); if (c && c.d === d && c.n === W.P.length) return c.m;
+  const m = new Map(), load = new Map();
+  for (const f of ['seal', 'star']) {
+    const cap = W.P.filter(p => p.f === f && p.a && p.j <= d && p.L >= LV_CAP);
+    for (let b = 0; b < 24; b += 2) {
+      const row = SOC_DUTY.find(r => b >= r[0] && b < r[1]);
+      ['tank', 'heal', 'dps'].forEach((r, k) => {
+        const list = cap.filter(p => socRole5(p) === r).map(p => { const R = socR(W.seed, p.i, d, b, 7301); return { p, R, v: R() + .45 * (load.get(p.i) || 0) } }).sort((x, y) => x.v - y.v);
+        for (const { p, R } of list.slice(0, row[2 + k])) { load.set(p.i, (load.get(p.i) || 0) + 1); if (!m.has(p.i)) m.set(p.i, []); m.get(p.i).push([Math.max(0, b - R() * .4), Math.min(24, b + 2 + R() * .4)]) }
+      });
+    }
+  }
+  SOC_DUTY_C.set(W, { d, n: W.P.length, m }); return m;
+}
+/* 满级的坦克、治疗太少时，每天有一两个「回来的老玩家」补进来（满级、散人），到够为止。旧存档第二天起慢慢补齐。 */
+const SOC_CORE = { tank: 9, heal: 9 };
+function socTopUp(W, d, used) {
+  for (const f of ['seal', 'star']) for (const r of ['heal', 'tank']) {
+    let n = W.P.filter(p => p.f === f && p.L >= LV_CAP && socRole5(p) === r).length;
+    for (let k = 0; k < 2 && n < SOC_CORE[r] && W.P.length < SOC_MAX; k++, n++) {
+      const i = W.P.length, R = socR(W.seed, i, d, 7302), p = socNew(W, i, d, LV_CAP, used), cl = Object.keys(CREW_ROLE).filter(c => CREW_ROLE[c] === r), rs = FAC[f].races;
+      Object.assign(p, { f, r: rs[Math.floor(R() * rs.length)], c: cl[Math.floor(R() * cl.length)], u: -1, a: 1 }); DG_LIST.forEach((id, j) => { p.fk |= 1 << j }); W.P.push(p);
+    }
+  }
 }
 /* 现在几级：今天涨的级按他今天玩了多久一点点涨上去 */
 function socLv(W, p, t) {
@@ -169,15 +233,14 @@ function socLv(W, p, t) {
 /* 上次上线：0 = 现在在线；否则是毫秒时间 */
 function socLast(W, p, t) {
   if (socOnline(W, p, t)) return 0; const d = socDayN(t), h = socHour(t);
-  if (p.a) { const ends = socWin(W, p, d).filter(([s]) => s < h).map(([s, e]) => e); if (ends.length) return socT(d, Math.min(h, Math.max(...ends))) }
+  if (p.a) { const ends = socWin(W, p, d).concat((p.L >= LV_CAP && socDuty(W, d)?.get(p.i)) || []).filter(([s]) => s < h).map(([s, e]) => e); if (ends.length) return socT(d, Math.min(h, Math.max(...ends))) }
   if (p.ya) { const w = socWin(W, p, d - 1); return socT(d - 1, w[w.length - 1][1]) }
   return socT(Math.max(p.j, p.lo), 21 + (p.i % 3));
 }
 const socOnlineList = (W, f, t) => W.P.filter(p => p.f === f && socOnline(W, p, t));
 /* 一身装备、装等（按等级配，跟副本里补位时一个样） */
 function socEq(p,lv) {
-  const kit=khGuildKit(p,lv)||khBotStarter(p,lv);
-  return {...kit.eq};
+  return {...khWorldEq(p,lv,khCrewGrowth(p,p.kit,lv))};
 }
 function socIl(p,lv) { return khGuildIl(socEq(p,lv)) }
 function socGuildOf(p) {      // 他在哪个公会：玩家的公会 > 别的公会 > 没有
@@ -194,11 +257,12 @@ const SOC_T = {
   hiNoon: ['中午好', '午休摸鱼', '吃完饭了 上来刷两把'],
   hiR: ['晚上好', '有人', '来了', '嗨', '哈喽', '晚上好呀', '在的'],
   late: ['困了 挂机睡觉', '明天还上班 再刷一把就睡', '吃宵夜去了', '这个点还有人啊', '睡不着 上来逛逛', '熬夜冠军报道', '再打一把就睡 真的'],
-  chat: ['这游戏挺上头的', '离线挂机一晚上升了一级 舒服', '挂机党来报道', '周末冲冲冲', '{city}今天好热闹', '{zone}风景还挺好看', '我的{cls}终于{lv}级了', '有没有一起练级的', '求个公会 每天在线', '谁一起刷到升级啊', '今天手好顺', '自动战斗真香', '有人玩{cls}吗 怎么样', '{area}那边好多人', '刚掉了一件绿装 比身上的还好', '今天运气不错', '{name} 你也在啊', '有没有{cls}来聊聊天赋', '一个人刷{zone}好无聊', '今晚就刷{dg}了', '有人玩{cls}吗 怎么样？', '{zone}哪里怪最多？'],
+  chat: ['这游戏挺上头的', '离线挂机一晚上升了一级 舒服', '挂机党来报道', '周末冲冲冲', '{city}今天好热闹', '{zone}风景还挺好看', '我的{mycls}终于{lv}级了', '有没有一起练级的', '求个公会 每天在线', '谁一起刷到升级啊', '今天手好顺', '自动战斗真香', '有人玩{cls}吗 怎么样', '{area}那边好多人', '刚掉了一件绿装 比身上的还好', '今天运气不错', '{name} 你也在啊', '有没有{cls}来聊聊天赋', '一个人刷{zone}好无聊', '今晚就刷{dg}了', '有人玩{cls}吗 怎么样？', '{zone}哪里怪最多？'],
   chatLow: ['刚开的号 有人带吗', '萌新求带', '这游戏怎么玩啊 刚来', '刚建的号 {lv}级了', '新人报到'],
   chatQ: ['还行', '挺好玩的', '我玩的就是', '有', '+1', '看你喜欢', '{area}'],
   chatR: ['哈哈', '+1', '是的', '哈哈哈', '我也是', '真的', '可以可以', '6', '确实', '同感', '笑死'],
   lfg: ['{dg} 缺{need} 来的打1', '{dg}来人 缺{need}', '组{dg} 刷【{item}】 缺{need}', '{dg}四缺一 缺{one} 速来', '有{dg}的队吗 {mycls}{lv}级 会断读条', '{dg} 还差{k}个 来', '{dg}开车了 来{need}', '{dg} 来{need}就走', '{dg} 三缺二 来{need}'],
+  lfgRaid: ['{dg} 缺{need} 来的打1', '{dg}十人 还差{k}个 来{need}', '组{dg} 刷【{item}】 缺{need}', '{dg}开荒 缺{one} 听指挥就行', '有{dg}的团吗 {mycls} 会断读条', '{dg} 来{need}就开', '{dg} 八等二 来{need}', '{dg}老一团 缺{one}'],
   lfgR: ['1', '我来 {mycls}', '1 {mycls}{lv}级', '带我一个', '几个人了', '等我交个任务', '满了吗', '我{mycls} 要不'],
   lfgGood: ['{name} 来{dg}不 就差你了', '{name}在吗 {dg}缺{one}', '@{name} {dg}走起 带你', '{name}来不来 你在就稳'],
   lfgBad: ['{name}你先练练 下次带你', '{name}算了吧 上次团灭三次', '{name}……要不你换个本'],
@@ -303,7 +367,8 @@ function socFill(x, p, W, o) {
 /* 口气：按性格加点尾巴，偶尔打错字、换成口语 */
 function socStyle(x, p, rep) {      /* rep：接话，少加尾巴 */
   const R = SOC.rnd, k = p && !rep ? SOC_PERS[p.p].k : '';
-  if (R() < .06) x = x.replace('在', '再'); else if (R() < .04) x = x.replace('的', '得');
+  const plain = x.length > 3 && !/[@【]/.test(x) && !(SAVE.soc && SAVE.soc.P.some(q => x.includes(q.n)));      // 带人名、装备名的不打错字
+  if (plain && R() < .05) x = x.replace('在', '再'); else if (plain && R() < .04) x = x.replace('的', '得');
   if (R() < .25) x = x.replace('什么', '啥').replace('怎么', '咋');
   if (R() < .05) x = x.replace('没有', '木有');
   if (k === 'chat' && R() < .35) x += socPick(['哈哈哈', '～', '！', '哈哈', '嘿嘿'], R);
@@ -334,21 +399,22 @@ function socStarter(W, f) {
   const w = { hi: 1.2, chat: 2.2, lfg: lv >= 8 ? 2.4 : 0, show: lv >= 9 ? .9 : 0, trade: .5, ask: 1.4, moan: 1.1, mech: lv >= 9 ? 1 : 0, recruit: p.u >= 0 ? .5 : 0, late: h >= 23 || h < 4 ? 1.5 : 0, hype: lv >= socCap() - 1 && socUpcoming().length ? .7 : 0, ks: typeof ksChatW === 'function' ? ksChatW(W, p, lv, h) : 0 };      /* ks：山海秘境的话（social/keystone.js） */
   if (k === 'chat') { w.chat *= 2; w.hi *= 1.5 } else if (k === 'help') w.mech *= 1.6; else if (k === 'show') w.show *= 4; else if (k === 'new') { w.ask *= 3.5; w.lfg *= .5 } else if (k === 'vet') { w.lfg *= 1.6; w.mech *= 2 } else if (k === 'trade') w.trade *= 8; else if (k === 'moan') w.moan *= 3;
   const keys = Object.keys(w), topic = keys[socWPick(keys.map(x => w[x]), R)];
-  let x = '', o = {};
+  let x = '', o = {}; const fit = { lv, g: !!socGuildOf(p), h, dn: socDayN(now) };
   const say = (s, follow) => { for (let tries = 0; tries < 4 && SOC.recent.indexOf(s) >= 0; tries++) s = socStyle(socFill(follow, p, W, o), p); socSay(W, f, p.i, s) };
-  if (topic === 'hi') { const L = h < 10 && h >= 5 ? SOC_T.hiAm : h >= 11 && h < 14 ? SOC_T.hiNoon : SOC_T.hi, t = socPickT(L, R); say(socStyle(t, p), t); if (R() < .5) socFollow(W, f, 'w', SOC_T.hiR, {}, 1 + Math.floor(R() * 2), p.i) }
+  if (topic === 'hi') { const L = SOC_HI[socPart(h)], t = socPickT(L, R, fit); say(socStyle(t, p), t); if (R() < .5) socFollow(W, f, 'w', SOC_HIR[socPart(h)], {}, 1 + Math.floor(R() * 2), p.i) }
   else if (topic === 'late') { const t = socPickT(SOC_T.late, R); say(socStyle(t, p), t); if (R() < .35) socFollow(W, f, 'w', ['早点睡', '晚安', '我也困了', '哈哈 熬着'], {}, 1, p.i) }
-  else if (topic === 'chat') { o.name = (socPick(on0.filter(q => q !== p), R) || { n: '大家' }).n; const t = socPickT(lv < 7 && R() < .5 ? SOC_T.chatLow : SOC_T.chat, R), q = /[吗？]$/.test(t); say(socStyle(socFill(t, p, W, o), p), t); if (R() < (q ? .7 : .4)) socFollow(W, f, 'w', q ? SOC_T.chatQ : SOC_T.chatR, {}, 1, p.i) }
+  else if (topic === 'chat') { o.name = (socPick(on0.filter(q => q !== p), R) || { n: '大家' }).n; const t = socPickT(lv < 7 && R() < .5 ? SOC_T.chatLow : SOC_T.chat, R, fit), q = /[吗？]$/.test(t); say(socStyle(socFill(t, p, W, o), p), t); if (R() < (q ? .7 : .4)) socFollow(W, f, 'w', q ? SOC_T.chatQ : SOC_T.chatR, {}, 1, p.i) }
   else if (topic === 'lfg') {
     o.dg = socDgFor(lv, R); if (!o.dg) return;
-    const good = on0.filter(q => q.i !== p.i && socRep(q) === '很稳' && socLv(W, q, now) >= (DUNGEON[o.dg].min || 1));
-    if (good.length && R() < .2) { const q = socPick(good, R); o.name = q.n; const t = socPickT(SOC_T.lfgGood, R); say(socStyle(socFill(t, p, W, o), p), t); SOC.q.push({ t: now + (8 + R() * 20) * 1000, chn: 'w', f, s: q.i, x: () => socStyle(socPick(['来', '等我五分钟', '好嘞', '马上', '来了来了'], R), q, 1) }); if (R() < .5) socFollow(W, f, 'w', ['{name}在就稳了', '带我一个 跟大腿', '我也想跟{name}的车'], o, 1, p.i); return } const t = socPickT(SOC_T.lfg, R); say(socStyle(socFill(t, p, W, o), p), t);
-    const fit = on0.filter(q => q.i !== p.i && socLv(W, q, now) >= (DUNGEON[o.dg].min || 1)); if (fit.length && R() < .8) { const got = socFollow(W, f, 'w', SOC_T.lfgR, o, 1 + Math.floor(R() * 3), p.i, 5, fit.slice()), bad = got.find(x => socRep(x.p) === '经常犯错'); if (bad && R() < .4) SOC.q.push({ t: bad.t + (6 + R() * 10) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgBad, R).replace('{name}', bad.p.n), p, 1) }); if (R() < .6) SOC.q.push({ t: now + (50 + R() * 80) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgDone, R), p) }) }
+    const raid = DUNGEON[o.dg].raid, min = DUNGEON[o.dg].min || 1, near = q => { const l = socLv(W, q, now); return q.i !== p.i && l >= min && (raid || l <= lv + 6) };      // 别让十几级的喊满级的来打低级本
+    const good = on0.filter(q => near(q) && socRep(q) === '很稳');
+    if (good.length && R() < .2) { const q = socPick(good, R); o.name = q.n; const t = socPickT(SOC_T.lfgGood.filter(x => lv >= socLv(W, q, now) || !x.includes('带你')), R); say(socStyle(socFill(t, p, W, o), p), t); SOC.q.push({ t: now + (8 + R() * 20) * 1000, chn: 'w', f, s: q.i, x: () => socStyle(socPick(['来', '等我五分钟', '好嘞', '马上', '来了来了'], R), q, 1) }); if (R() < .5) socFollow(W, f, 'w', ['{name}在就稳了', '带我一个 跟大腿', '我也想跟{name}的车'], o, 1, p.i); return } const t = socPickT(raid ? SOC_T.lfgRaid : SOC_T.lfg, R); say(socStyle(socFill(t, p, W, o), p), t);
+    const can = on0.filter(near); if (can.length && R() < .8) { const got = socFollow(W, f, 'w', SOC_T.lfgR, o, 1 + Math.floor(R() * 3), p.i, 5, can.slice()), bad = got.find(x => socRep(x.p) === '经常犯错'); if (bad && R() < .4) SOC.q.push({ t: bad.t + (6 + R() * 10) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgBad, R).replace('{name}', bad.p.n), p, 1) }); if (R() < .6) SOC.q.push({ t: now + (50 + R() * 80) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.lfgDone, R), p) }) }
   }
-  else if (topic === 'show') { const dg = socDgFor(lv, R), bs = socBosses(dg), b = socPick(bs, R); o = { dg, bossId: b, boss: socBossName(b), item: socItemOf(b, R) }; if (!o.item) return; const t = socPickT(SOC_T.show, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .75) socFollow(W, f, 'w', SOC_T.showR, o, 1 + Math.floor(R() * 3), p.i) }
+  else if (topic === 'show') { const dg = socDgFor(lv, R), bs = socBosses(dg), b = socPick(bs, R); o = { dg, bossId: b, boss: socBossName(b), item: socItemOf(b, R) }; const own = (DROP[b] || []).filter(it => canUse(p.c, ITEM[it.id] || it)); if (own.length) o.item = socPick(own, R).n; if (!o.item) return; const t = socPickT(own.length ? SOC_T.show.filter(x => !x.includes('用不了')) : SOC_T.show.filter(x => x.includes('用不了')), R, fit); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .75) socFollow(W, f, 'w', SOC_T.showR, o, 1 + Math.floor(R() * 3), p.i) }
   else if (topic === 'trade') { const t = socPickT(SOC_T.trade, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .25) socFollow(W, f, 'w', SOC_T.tradeR, o, 1, p.i) }
-  else if (topic === 'moan') { const [t, rs] = socPickT(SOC_T.moan, R); o.mob = socMobFor(lv, R).mob; say(socStyle(socFill(t, p, W, o), p), t); if (R() < .45) socFollow(W, f, 'w', rs, o, 1, p.i) }
-  else if (topic === 'mech') { const dg = socDgFor(lv, R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o = { dg, bossId: b, boss: socBossName(b) }; const t = socPickT(M.c, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) socFollow(W, f, 'w', (R() < .55 && socMechA(M, t, 1)) || SOC_T.moanR, o, 1, p.i) }
+  else if (topic === 'moan') { const [t, rs] = socPickT(SOC_T.moan, R, fit); o.cls = clsN(socPick(CLS_LIST, R), f); o.mob = socMobFor(lv, R).mob; say(socStyle(socFill(t, p, W, o), p), t); if (R() < .45) socFollow(W, f, 'w', rs, o, 1, p.i) }
+  else if (topic === 'mech') { const dg = socDgFor(lv, R), b = socPick(socBosses(dg), R), M = SOC_MECH[b] || SOC_MECH0; o = { dg, bossId: b, boss: socBossName(b) }; const t = socPickT(M.c, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .5) { const a = R() < .55 && socMechA(M, t, 1), min = DUNGEON[dg].min || 1; socFollow(W, f, 'w', a ? [a[0].split('。')[0]] : SOC_T.moanR, o, 1, p.i, 3, a ? on0.filter(q => socLv(W, q, now) >= min) : undefined) } }
   else if (topic === 'recruit') { o.gname = SOC_GUILDS[f][p.u]; const t = socPickT(SOC_T.recruit, R); say(socStyle(socFill(t, p, W, o), p), t); if (R() < .35) socFollow(W, f, 'w', SOC_T.recruitR, o, 1, p.i) }
   else if (topic === 'ask') socAsk(W, f, p, on);
   else if (topic === 'ks') ksChat(W, f, p, on0);
@@ -356,14 +422,14 @@ function socStarter(W, f) {
 }
 /* 新人提问、老手回答（答案按游戏里真的数据算，问不到点子上就没人理） */
 function socAsk(W, f, p, on) {
-  const R = SOC.rnd, [t, kind] = socPickT(SOC_T.ask, R), lv = socLv(W, p, socNow()); let o = {}, ans = null;
+  const R = SOC.rnd, lv = socLv(W, p, socNow()), cap = { quest: 39, elite: 36, dgLv: 30, dgGate: 20, pot: 15, zone2: 12, auto: 15, xp: 25, equip: 10, skill: 15, arena: 12 }, list = SOC_T.ask.filter(a => !(lv > cap[a[1]])); const [t, kind] = socPickT(list, R); let o = {}, ans = null;
   if (kind === 'quest') { const Q = socQuestFor(lv, R), pl = Q && socQuestPlace(Q, f); if (!pl) return; o.quest = Q.n; const n = NPC[f].find(x => x.id === Q.npc); ans = [pl.n ? pl.n + '那边' : '营地往' + pl.dir + '走', '出营地往' + pl.dir + '走 ' + (pl.n || ''), (n ? '找' + n.n.split(' ').pop() + '接 ' : '') + '然后去' + (pl.n || pl.dir + '边'), '在' + pl.zone + ' 往' + pl.dir] }
   else if (kind === 'elite') { const e = socEliteFor(lv, R), z = ZONES[socZoneFor(lv)], E = z.elites.find(x => x.mob === e); if (!E) return; o.elite = socShort(MOB[e].n); const A = z.areas.slice().sort((a, b) => len2(a.x - E.x, a.y - E.y) - len2(b.x - E.x, b.y - E.y))[0]; ans = [A.n + '那块 两分半刷一次', '在' + A.n + ' 小地图点开能看到精英', A.n + ' 打不过叫人', '小地图点一下 红色那个就是'] }
   else if (kind === 'dgLv' || kind === 'dgGate') { const dg = socPick(DG_LIST, R), D = DUNGEON[dg]; o.dg = dg; ans = kind === 'dgLv' ? [(D.min || D.lv) + '级能进 建议' + D.lv + '级', D.lv + '级去 ' + (D.min || D.lv) + '级也能进 就是难打', (D.min || D.lv) + '级'] : ['主城点副本就能选', '回城 点副本 选' + D.n, '主城里那个副本的牌子']; }
   else if (kind === 'tal') { const c = socPick(CLS_LIST, R); o.cls = clsN(c, f); const T = TREE[c]; ans = [T[0].n + '系 打本好用', '看你干啥 刷怪点' + T[1].n + ' 打本点' + T[0].n, '我点的' + socPick(T, R).n + ' 还行', T[2].n + '系也不错 看手法']; }
   else if (kind === 'pot') { const n = NPC[f].find(x => x.id === 'shop'); ans = ['营地' + (n ? n.n.split(' ')[0] : '') + '那买', '主城商人', '营地里卖药的', '主城商人那 ' + POT_PRICE + '金一瓶'] }
   else if (kind === 'zone2') { const zs = Object.keys(ZONES); if (zs.length < 2) return; const z = ZONES[zs[1]]; ans = ['回城 出城选' + z.n, z.n + ' ' + z.lv[0] + '到' + z.lv[1] + '级', '出城的时候选' + z.n] }
-  else if (kind === 'auto') ans = ['点队伍下面的模式键就能切换', '按 G 切换战斗模式', '团本只能选手动或基础自动'];
+  else if (kind === 'auto') ans = ['点队伍下面的模式键就能切换', '队伍头像下面那个键 点一下换一种', '团本只能选手动或基础自动'];
   else if (kind === 'xp') ans = ['随便刷，打怪经验不设每日上限', '找同级的怪刷，太低的经验少'];
   else if (kind === 'equip') ans = ['背包里点那件 再点装备', '背包里有个 换上更好的', '带箭头的就是比身上好的'];
   else if (kind === 'skill') ans = ['技能页点没带上的 换上去', '技能页里换', '天赋学到的技能在技能页换上'];
@@ -373,7 +439,7 @@ function socAsk(W, f, p, on) {
   if (!ans) return; socSay(W, f, p.i, socStyle(socFill(t, p, W, o), p)); socAnswer(W, f, p, on, ans, o);
 }
 function socAnswer(W, f, p, on, ans, o) {
-  const R = SOC.rnd, now = socNow(), helpers = on.filter(q => q.i !== p.i && ['help', 'vet', 'chat'].indexOf(SOC_PERS[q.p].k) >= 0);
+  const R = SOC.rnd, now = socNow(), need = o.bossId && DUNGEON[o.dg] ? DUNGEON[o.dg].min || 1 : 1, helpers = on.filter(q => q.i !== p.i && socLv(W, q, now) >= need && ['help', 'vet', 'chat'].indexOf(SOC_PERS[q.p].k) >= 0); if (o.bossId) ans = ans.map(x => x.split('。').slice(0, x.length > 40 ? 1 : 2).join('。'));      // 答打法的要自己进得去，只说要点
   if (R() < .22 || !helpers.length) { if (R() < .3) socFollow(W, f, 'w', SOC_T.askHelp, o, 1, p.i); return }      // 有时候没人理
   const h = socPick(helpers, R), at = now + (6 + R() * 25) * 1000; SOC.q.push({ t: at, chn: 'w', f, s: h.i, x: () => socStyle(socFill(socPick(ans, R), h, W, o), h) });
   if (R() < .6) SOC.q.push({ t: at + (5 + R() * 15) * 1000, chn: 'w', f, s: p.i, x: () => socStyle(socPick(SOC_T.thanks, R), p) });
@@ -416,16 +482,28 @@ function guildDo(g, e, past) {
 function guildAccept(ch, i) { return khInviteAccept(ch,i) }
 function guildReject(ch, i) { const g = ch.guild; g.app.list = g.app.list.filter(a => a.i !== i); g.rej[i] = socDayN(socNow()) }
 function guildAddPts(g, n, cap) { const d = socDayN(socNow()); if (!g.pd || g.pd.d !== d) g.pd = { d, n: 0 }; const v = cap ? Math.min(n, Math.max(0, cap - g.pd.n)) : n; g.pd.n += v; g.pts += v }
+/* 公会频道的话头：[说的话, 接话（没有就没人接）]。接话只回答这一句，不混用 */
+const SOC_GT = [
+  ['{name2} 晚上打{dg}不', ['打', '等我十分钟', '行 你组', '今晚有事 明天吧', '缺啥位置']], ['@{name2} 来{dg} 缺你一个', ['来了', '马上', '等我换个装备', '刚开了一把 半小时后行不']],
+  ['老大今晚开本吗', ['跟一个', '开的话喊我', '我也在等', '+1']], ['我刚升{lv}了', ['恭喜', '这么快', '来 带你刷装备']], ['{zone}的任务做完了 有人一起吗', ['我还差两个 一起', '等我', '我早做完了 带你']],
+  ['今天挂机升了一级', ['舒服', '挂机党+1']], ['谁有空 带我打{dg}', ['我带你', '几个人了', '等会 我在打一把', '你啥位置']], ['我那件【{item}】还没出 心累', ['这周再刷刷', '我也缺', '下次出了让你']],
+  ['今晚谁上 一起刷{dg}', ['我', '算我一个', '九点后可以', '我来 {mycls}']], ['{name2}你天赋怎么点的', ['我点的{tree}系', '{tree}系点满 剩下随便', '还是{tree} 顺手']], ['有人会打{boss}吗 我总倒', ['开打前先说好分工', '看地上 别贪刀', '上次我也倒了 多练几把']],
+  ['明天加班 今天早点下', ['早点休息', '拜拜', '辛苦']], ['会里有没有{cls} 一起研究下', ['有 你说', '我小号是', '去世界问问']],
+  ['刚才那把{dg}打得真顺', ['车好', '谁带的', '下次叫我']], ['仓库里还有药水吗', ['商人那买几瓶', '我有 给你两瓶']], ['这周团本打到哪了', ['看公会动态', '老大知道', '还差几个']],
+  ['有人一起跑秘境吗 随便几层', ['来 低层就行', '我镇石 {klv} 层', '等我打完这把']], ['刚跑了把秘境 超时一分钟', ['差一点', '下把换个走法', '谁倒得多']], ['{boss}那下到底怎么躲啊', ['提前走', '跟着大部队', '看大字提示']],
+  ['今天手气真差 三把没装备', ['我五把了', '攒着 明天出', '摸摸']], ['有没有人换披风 我多一件', ['啥属性', '留给新人吧']], ['我去吃饭 半小时回', ['去吧', '回来喊你', '好']],
+];
 /* 公会频道冒一句 */
+const socSpecOf = q => TREE[q.c][botTree(q.c, q.n)].n;
 function guildStarter(W) {
-  const g = CH.guild, R = SOC.rnd, on = socGuildOnline(W); if (!on.length) return;
-  const p = on[socWPick(on.map(p => SOC_PERS[p.p].w + .4), R)], others = on.filter(q => q !== p), o = { name2: others.length ? socPick(others, R).n : CH.name, tree: '' };
-  const lv = socLv(W, p, socNow()); o.dg = socDgFor(lv, R) || DG_LIST[0];
+  const g = CH.guild, R = SOC.rnd, now0 = socNow(); SOC.gSaid = SOC.gSaid || {}; const all = socGuildOnline(W), on = all.filter(p => !(SOC.gSaid[p.i] > now0 - 8 * 60e3)); if (!on.length || all.length < 3 && R() < .7) return;
+  const p = on[socWPick(on.map(p => SOC_PERS[p.p].w + .4), R)], others = all.filter(q => q !== p), lv = socLv(W, p, now0); SOC.gSaid[p.i] = now0;
+  const dg0 = socDgFor(lv, R) || DG_LIST[0], mates = others.filter(q => socLv(W, q, now0) >= (DUNGEON[dg0].min || 1)), o = { name2: mates.length ? socPick(mates, R).n : CH.name, tree: '', klv: CH.keystone ? CH.keystone.lv : 2 }; o.dg = dg0;
   if(R()<.28&&khLifeChatter(W,g,p,others))return;
   if (typeof ksGuildChat === 'function' && ksGuildChat(W, g, p, others)) return;      /* 山海秘境：成员找会长带车 */
-  const t = socPickT(SOC_T.gChat, R); socGSay(g, p.i, socStyle(socFill(t, p, W, o), p));
-  if (/\{name2\}|一起|谁|有人|带我/.test(t) && R() < .7) { const who = others.filter(q => t.indexOf('{name2}') < 0 || q.n === o.name2); if (who.length) { const q = socPick(who, R); o.tree = socPick(TREE[q.c], R).n; SOC.q.push({ t: socNow() + (5 + R() * 25) * 1000, chn: 'g', f: p.f, s: q.i, x: () => socStyle(socFill(socPick(SOC_T.gChatR, R), q, W, o), q) }) } }
-  else if (R() < .3) socFollow(W, p.f, 'g', SOC_T.chatR, {}, 1, p.i);
+  const pool = SOC_GT.filter(e => socFits(e[0], { lv, g: 1, h: socHour(now0), dn: socDayN(now0) }) && (lv >= LV_CAP || !e[0].includes('秘境'))), [t, back] = socPickT(pool, R);
+  socGSay(g, p.i, socStyle(socFill(t, p, W, o), p));
+  if (R() < .75) { const who = t.includes('{name2}') ? others.filter(q => q.n === o.name2) : /带我|一起|今晚谁/.test(t) ? mates : others; if (who.length) { const q = socPick(who, R); o.tree = socSpecOf(q); SOC.gSaid[q.i] = now0 - 5 * 60e3; SOC.q.push({ t: now0 + (5 + R() * 25) * 1000, chn: 'g', f: p.f, s: q.i, x: () => socStyle(socFill(socPick(back, R), q, W, o), q, 1) }) } }
 }
 /* ================= 玩家自己说话：按关键词简单回应（有时候没人理） ================= */
 function socHear(chn, x) {
@@ -566,7 +644,7 @@ function socTick(now) {
   if (!SOC.nextW) SOC.nextW = now + 2000 + R() * 6000; if (now >= SOC.nextW) { socStarter(W, f); SOC.nextW = now + 60e3 / rate * (.35 + R() * 1.3) }
   if (CH.guild) { const gon = socGuildOnline(W).length; if (gon) { const gr = clamp(gon * .09, .15, 1.6); if (!SOC.nextG) SOC.nextG = now + 8000 + R() * 20000; if (now >= SOC.nextG) { guildStarter(W); SOC.nextG = now + 60e3 / gr * (.35 + R() * 1.3) } }
     /* 有成员上线：有时候打个招呼 */
-    const ids = socGuildOnline(W).map(p => p.i); if (SOC.gOn) for (const i of ids) if (SOC.gOn.indexOf(i) < 0 && R() < .35) { const p = W.P[i]; SOC.q.push({ t: now + 3000 + R() * 9000, chn: 'g', f, s: i, x: () => socStyle(socPick(SOC_T.gHi, R), p) }); if (R() < .5) socFollow(W, f, 'g', SOC_T.gHiR, { name: p.n }, 1, i, 12) } SOC.gOn = ids }
+    const ids = socGuildOnline(W).map(p => p.i); if (SOC.gOn) for (const i of ids) if (SOC.gOn.indexOf(i) < 0 && R() < .35) { const p = W.P[i]; SOC.q.push({ t: now + 3000 + R() * 9000, chn: 'g', f, s: i, x: () => socStyle(socPick(SOC_HI[socPart(socHour(now))].filter(x => socFits(x, { lv: 40, g: 1, h: socHour(now), dn: d })), R), p) }); if (R() < .5) socFollow(W, f, 'g', SOC_HIR[socPart(socHour(now))], { name: p.n }, 1, i, 12) } SOC.gOn = ids }
   if (now - SOC.pollT > 1800) { SOC.pollT = now; socPoll(W) }
 }
 /* 刚打开游戏时频道是空的：补十来条「刚才」的话（时间写成过去几分钟），像是一进来就有人在聊 */

@@ -1,4 +1,5 @@
 'use strict';
+process.env.TZ='UTC';
 // node tests/keystone-social-test.cjs [index.html]。山海秘境的社交：电脑玩家的秘境分和最高层（按周慢慢变）、世界和公会频道的求带话术
 // （只提真实的五个本和合理的层数）、集合石「找队伍」按分数拒收秒收、进别人的车不动自己的镇石、组人申请和踢人、下周道歉、
 // 私信求带的上限、带人回报和称号、新存档字段的校验。只用内存存档、临时角色、假时钟和假页面。
@@ -20,7 +21,7 @@ function trial(){
   let last=null;
   popup=(title,html,btns)=>{last={title,html,btns:btns.map(b=>b.t),fn:btns.map(b=>b.fn)};uiShow('pop')};
   const W=socWorld(),wk=ksWeekN(),realDg=new Set(KS_DG.map(ksDgN));
-  const best=lv=>{const o={};for(const dg of KS_DG)o[dg]={lv,time:Math.round(ksLimit(dg)*.8),inTime:true};return o};
+  const best=lv=>{const o={};for(const dg of KS_DG)o[dg]={lv,time:Math.round(ksLimit(dg,lv)*.8),inTime:true};return o};
 
   // 开关（线上默认开，?ks=0 关）关着时：频道不说秘境的话，找队伍也不出车
   check.equal(KS_ON,true,'线上默认打开');KS_ON=false;
@@ -41,7 +42,11 @@ function trial(){
   }
   const low=W.P.find(p=>socLv(W,p,socNow())<LV_CAP);
   if(low)check.equal(ksPeep(W,low),null,'没满级没有秘境分');
-  check.ok(on.some(x=>x.o.best>=8)&&on.some(x=>x.o.best<=5),'有高手也有新人');
+  check.ok(on.every(({p,o})=>!p.kit&&o.il===ksIl(clamp(o.practice,2,15))),'未分装居民按实绩穿装且不落档');
+  for(const {p} of on){
+    const eq=socEq(p,LV_CAP);
+    for(const s of SLOTS)check.ok(khCanSlot({cls:p.c,lv:LV_CAP,eq},ITEM[eq[s]],s),p.c+' '+s);
+  }
   // 按周慢慢变：三周以后有人进步，有人原地或者往回掉
   const later=clock.now+21*864e5,diff=on.map(({p,o})=>{const o2=ksPeep(W,p,later);return o2?o2.score-o.score:0});
   KS_SOC.peepK='';
@@ -226,7 +231,7 @@ function trial(){
   check.ok(cnt('tank')<=3&&cnt('heal')<=3&&cnt('dps')<=6);
   for(const x of apps){check.ok(KS_APP_TAG[x.tag]);scan(x.line)}
   const fa=apps.find(x=>x.i===favP.i);
-  if(fa){check.equal(fa.tag,'fav');check.ok(apps.filter(x=>x.r===fa.r).indexOf(fa)===0,'欠人情的排在同位置最前面')}
+  if(fa){check.equal(fa.tag,'fav');const same=apps.filter(x=>x.r===fa.r);check.ok(same.slice(0,same.indexOf(fa)).every(x=>x.tag==='fav'),'欠人情的排在同位置最前面')}
   check.ok(apps.some(x=>x.tag==='new')||apps.some(x=>x.tag==='vet'),'有新人或者老手');
   // 收人：满位不顶人，明确指定要换掉谁；进本带上挑好的人。
   const need=ksNeedRoles();check.deepEqual(need.slice().sort(),['dps','dps','heal','tank']);
@@ -379,6 +384,31 @@ const env={check:assert,console,Math:math,localStorage,clock,out:(...a)=>console
   Date:class extends Date{constructor(...args){super(...(args.length?args:[clock.now]))}static now(){return clock.now}},
   window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},document};
 const run=fn=>new Script(js.replace('/* party05-end */',()=>'('+fn.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:300000});
+function coverage(){
+  let total=0,newbie=0,vet=0,samples=[];
+  for(let j=0;j<6;j++){
+    clock.now=new Date(2027,0,6,20,30,j*7).getTime();
+    const fac=j%2?'seal':'star';CH=newChar(fac,j%2?'human':'zhong',['mage','warrior','priest'][j%3],'七日组队');
+    CH.lv=LV_CAP;SAVE.chars=[CH];SAVE.cur=0;SAVE.soc=null;
+    const W=socWorld();
+    clock.now+=6*864e5;socDays(W,socDayN(clock.now));
+    CH.keystone={dg:'ruins',lv:5,wk:weekKey(clock.now)};
+    for(let h=0;h<24;h++){
+      clock.now=new Date(2027,0,12,h,30).getTime();
+      const cars=ksGroups(),apps=ksApplicants();
+      check.ok(cars.length>0&&['tank','heal','dps'].every(r=>apps.some(a=>a.r===r)),'第七天 '+j+' '+h+'时 缺车或职责 '+apps.map(a=>a.r));
+      for(const a of apps){const p=W.P[a.i],o=ksPeep(W,p);
+        if(o.best>=8)vet++;if(o.best<=5)newbie++;
+        samples.push([a.score,a.il]);
+      }
+      total++;
+    }
+  }
+  const avg=a=>a.reduce((n,x)=>n+x[1],0)/a.length;
+  check.ok(newbie&&vet&&avg(samples.filter(x=>x[0]>1000))>avg(samples.filter(x=>x[0]<700)),'有高手也有新人，分数高的申请人平均装等更高');
+  out('六个世界第七天 '+total+' 个时段都有队伍和三职责申请人');
+}
 run(trial);
+run(coverage);
 if(process.env.KS_MATRIX==='1')run(rosterMatrix);
 console.log('通过 · 山海秘境社交：真实装等、角色与职责隔离、完整补位、旧许可失效、拒绝踢未入队者、频道、私信、带人、称号与存档');

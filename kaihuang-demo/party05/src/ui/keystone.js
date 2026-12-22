@@ -16,7 +16,8 @@ function ksCss() {
 .ksx.off{opacity:.55}.ksx.off b::after{content:' 5层起';font-size:10px;color:#9a8e78}
 .kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .kss button{height:38px;font:600 13px var(--serif)}
-.ksres .big{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
+#s-city .spot.ks-red::after,#s-city .meet-gate.ks-red::after{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#ed4a3a;box-shadow:0 0 0 1px #ffc394}
+.ksres .ks-outcome{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
 .ksres .ksit{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
 .ksres .ksit b,.ksres .ksit span{white-space:nowrap;writing-mode:horizontal-tb}   /* 别跟背包格子的 .it 撞名，不然装备名会竖着排 */
 .ksr{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11px var(--serif);font-style:normal;color:#14100c;background:var(--c)}
@@ -52,6 +53,8 @@ function ksSpot() {
   if (!ksOpen(CH)) { if (e) e.remove(); return }
   ksCss(); ksSync(CH); ksGift();
   if (!e) { e = document.createElement('button'); e.id = 'sp-ks'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { sfx('click'); ksPanel() } }
+  e.className='spot'+(CH.ksChest?' ks-red':'');
+  $('#cbar .meet-gate')?.classList?.toggle?.('ks-red',!!CH.ksChest);
   const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
   e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
   e.innerHTML = cvs('data-ui="dg" data-col="#9fd8e0"', 26) + '<span>秘境碑<small>' + (k ? ksDgN(k.dg) + ' ' + k.lv + ' 层' : '还没有镇石') + '</small></span>';
@@ -66,11 +69,12 @@ function ksPanel(back) {
 }
 function ksChestPick(back) {
   const c = CH.ksChest; if (!c) return ksPanel(back);
-  popup('周宝箱 · 挑一个部位', '<div class="note">上周最好 ' + c.lv + ' 层，装等 ' + ksIl(ksLootLv(c.lv, false)) + '，打开后本周宝箱就领完了。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + SLOT_N[s] + '</button>').join('') + '</div>', [{ t: '返回', fn: () => ksPanel(back) }]);
+  popup('周宝箱 · 挑一个部位', '<div class="note">待领 '+ksChests(CH).length+' 箱，最多保留最近 3 箱。先领 '+c.wk+' 那周的 ' + c.lv + ' 层，装等 ' + ksIl(ksLootLv(c.lv, false)) + '。</div><div class="kss">' + KS_CHEST_SLOTS.map(s => '<button class="btn" data-slot="' + s + '">' + SLOT_N[s] + '</button>').join('') + '</div>', [{ t: '返回', fn: () => ksPanel(back) }]);
   for (const b of $$('#pbody [data-slot]')) b.onclick = () => {
+    if(CH.ksChest!==c)return;
     sfx('click'); const r = ksChestOpen(CH, b.dataset.slot); if (!r) { sfx('fail'); return }
     saveGame(); sfx('loot');
-    popup('周宝箱', '<div class="ksres"><div class="ksit">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
+    popup('周宝箱', '<div class="ksres"><div class="ksit">' + cvs('data-it="' + r.id + '"', 34) + '<b style="color:' + QCOL[ITEM[r.id].q] + '">' + ITEM[r.id].n + '</b><span>装等 ' + ITEM[r.id].il + '</span></div>' + (r.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '') + '</div>', [{ t: '好', big: 1, fn: () => ksPanel(back) }]);
   };
 }
 
@@ -173,16 +177,17 @@ function ksShowResult() {
   if (!out) return enterCity();
   sfx(out.inTime ? 'win' : 'lose');
   const up = out.own ? (out.inTime ? '镇石升 ' + out.up + ' 层' : '超时，镇石降一层') : '用的' + (G.ks.host || '别人') + '的镇石，你的不变';
-  let html = '<div class="ksres"><div class="big">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
+  let html = '<div class="ksres"><div class="ks-outcome">' + (out.inTime ? '限时打通' : '超时打通') + '</div>' +
     '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
     '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
     '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.min(100, Math.floor(out.sup / 100)) + '%</span></div>';
-  if (out.item) html += '<div class="ksit">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，先放进了临时仓库。</div>' : '');
+  if (out.item) html += '<div class="ksit">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '');
   html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
     '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
   if (soc && soc.carry.length) html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="char"', 18) + '带人 ' + soc.carry.length + ' 位 · 共 ' + soc.n + ' 次</span>' +
     (soc.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '谢礼 ' + soc.gold + '</span>' : '') + (soc.fav.length ? '<span class="rw">' + esc(soc.fav.join('、')) + ' 欠你一个人情</span>' : '') + '</div>';
   if (soc && soc.title) html += '<div class="note ok">带人通关五十次，得到称号「' + soc.title + '」。</div>';
+  if(out.crown)html+='<div class="note ok">20 层限时，获得称号「'+out.crown+'」。</div>';
   if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
   if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
   popup(ksDgN(out.dg) + ' · ' + out.lv + ' 层', html + '</div>', [{ t: '回城', big: 1, fn: enterCity }], out.inTime ? 'win' : '');

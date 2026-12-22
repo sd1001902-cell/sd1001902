@@ -300,6 +300,10 @@ function mobAI(G, e, dt) {
     return;
   }
   if (!G.heroic && !e.enr && D.enrage && G.t - e.combatT >= D.enrage) { e.enr = 1; e.dmgK *= 2.5; ev(G, { k: 'enrage', u: e.id }) }
+  if(e.enr && !G.raid && e.kind==='boss' && D.enrage){
+    const step=Math.floor((G.t-e.combatT-D.enrage)/10);
+    if(step>(e.fiveRage||0)){e.dmgK*=Math.pow(1.2,step-(e.fiveRage||0));e.fiveRage=step}
+  }
   if (e.vulnT > 0) e.vulnT -= dt; if (D.boss) bossAdds(G, e, D);
   if (e.swing) { e.swing.t -= dt; if (e.swing.t <= 0) { const t = G.byId[e.swing.tid]; e.swing = null; if (t && t.alive && dist(e, t) - t.r <= e.r + 60) { dealDmg(G, e, t, D.dmg * (e.fix && e.fix.id === t.id ? e.fix.a.hitK : 1), { phys: 1, melee: 1 }); ev(G, { k: 'smash', t: t.id, u: e.id }) } } }
   if (e.stun > 0) return;

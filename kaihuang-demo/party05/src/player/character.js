@@ -147,7 +147,7 @@ const hasItem=(ch,id)=>ch.bag.includes(id)||SLOTS.some(s=>ch.eq[s]===id);
 function addItem2(ch,id,info){
  if(!ITEM[id])return false;
  if(ch.bag.length>=BAG_MAX){
-  if(ITEM[id].q>=3)return 'full';
+  if(info?.hold||ITEM[id].q>=3)return 'full';
   ch.gold+=ITEM[id].price;return 'sold'
  }
  ch.bag.push(id);

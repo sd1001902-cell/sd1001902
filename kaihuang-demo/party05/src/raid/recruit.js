@@ -178,13 +178,13 @@ const MEET = (() => {
     }
     for(const c of CLS_LIST){
       let added=0;
-      if(typeof socialRecruit==='function')for(const r of socialRecruit(c,L,4,[...ids])||[]){
+      if(typeof socialRecruit==='function')for(const r of socialRecruit(c,L,raid?2:4,[...ids])||[]){
         if(r.lv<(q.D.min||L)||r.fac!==CH.fac)continue;
         if(push({n:r.name,c:r.cls,r:r.race,x:r.skill,o:0,id:r.id,rep:r.rep,guild:r.guild||'',src:r.mine?'guild':'world'}))added++;
       }
       const R=Math.random;
       for(let j=0;j<24&&added<6;j++){
-        // 每职业留一位高装等和一到两位中档旅人。世界招募最多四人，不动其原装。
+        // 每职业留一位高装等和一到两位中档旅人。另留一位入门旅人；世界招募最多两人，不动其原装。
         const tier=raid&&added>=3?(added===4?2:1):0;
         const used=new Set([...names,...taken]),name=crewName(R,used);
         const m=crewPerson(raid?raidName(name,c,tier,used):name,c);
@@ -358,7 +358,7 @@ const MEET = (() => {
     '<button data-ms-act="'+cmd+'" data-v="'+val+'" class="'+cls+'"'+(disabled?' disabled':'')+(title?' title="'+esc(title)+'"':'')+'>'+html+'</button>';
   const fcol = (r,s) => '<span style="color:'+clr[r]+'">'+s+'</span>';
   const face = (q,m,large=false) => {
-    if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv));
+    if(!m.self)Object.assign(m,khGuildOutfit(m,q.kind==='ks'?LV_CAP:q.D.lv,q.kind==='ks'));
     const k=q.paint.push(m)-1;
     return cvs('data-ms-face="'+k+'"',large?99:36,large?107:36,large?'ms-hero':'ms-face');
   };

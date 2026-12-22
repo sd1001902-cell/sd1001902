@@ -46,12 +46,22 @@ function ksAffixes(lv, t = Date.now()) {
   const s = lv >= 10 ? ksSeason(n) : null; if (s) out.push(s);
   return out;
 }
-const ksLimit = dg => KH_KEYSTONE.limit[dg] || 1020;
+const KS_CROWN='镇石登峰者';
+const ksLimit = (dg,lv) => Math.round((KH_KEYSTONE.limit[dg] || 1020)*(lv>=KS_MIN&&lv<=3?1.1:1));
 const ksDgN = dg => DUNGEON[dg] ? DUNGEON[dg].n : dg;
 
 /* —— 角色身上的镇石、周记录 —— */
 function ksPick(rnd = MRND) { return KS_DG[Math.floor(rnd() * KS_DG.length) % KS_DG.length] }
 function ksOpen(ch) { return KS_ON && !!ch && ch.lv >= LV_CAP }
+// 兼容只读一只宝箱的旧页面，第一只保留 lv、wk。最多另排两只，先领取最早的。
+function ksChests(ch){
+  const c=ch.ksChest;
+  return c?[{lv:c.lv,wk:c.wk},...(c.waiting||[])]:[];
+}
+function ksSetChests(ch,list){
+  const [head,...waiting]=list.slice(-3);
+  ch.ksChest=waiting.length?{...head,waiting}:head||null;
+}
 // 换周：镇石降一层（最低 2 层），上周最好成绩变成本周宝箱。
 function ksSync(ch, t = Date.now()) {
   if (!ch) return;
@@ -59,7 +69,10 @@ function ksSync(ch, t = Date.now()) {
   if (k && k.wk !== wk) { k.lv = Math.max(KS_MIN, k.lv - 1); k.wk = wk }
   const b = ch.ksWeekBest;
   if (b && b.wk !== wk) {
-    if (b.lv >= KS_MIN && !(ch.ksChest && ch.ksChest.lv >= b.lv)) ch.ksChest = { lv: b.lv, wk: b.wk };
+    const queue=ksChests(ch), old=queue.find(x=>x.wk===b.wk);
+    if(old)old.lv=Math.max(old.lv,b.lv);
+    else if(b.lv>=KS_MIN)queue.push({lv:b.lv,wk:b.wk});
+    ksSetChests(ch,queue);
     ch.ksWeekBest = null;
   }
 }
@@ -81,7 +94,7 @@ function ksEnsure(ch, rnd = MRND) {
 // 每个本只记最好的一次：层数为主（每层 20 分），限时内按剩余时间再加最多 10 分；超时按低一层算，超得越多扣得越多。
 // 五个本都打到 N 层限时，秘境分大约是 100×N+200（八层约一千，十层约一千二），频道里喊的「分 1000 以上」就按这个来。
 function ksDgScore(r, dg) {
-  if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg), f = r.time / lim;
+  if (!r || !(r.lv >= KS_MIN)) return 0; const lim = ksLimit(dg,r.lv), f = r.time / lim;
   return r.inTime ? Math.round(40 + 20 * r.lv + 10 * clamp(1 - f, 0, 1)) : Math.max(0, Math.round(40 + 20 * (r.lv - 1) - 10 * clamp(f - 1, 0, 1)));
 }
 function ksScore(ch) { let s = 0; for (const dg of KS_DG) s += ksDgScore(ch && ch.ksBest && ch.ksBest[dg], dg); return s }
@@ -115,7 +128,7 @@ function ksLootPick(ch, dg, L, rnd = MRND, slot = '') {
   return ksItemId(pool[Math.floor(rnd() * pool.length) % pool.length], L);
 }
 function ksGive(ch, id, dg) {
-  const got = addItem2(ch, id, { boss: ksLastBoss(dg) });
+  const got = addItem2(ch, id, { boss: ksLastBoss(dg),hold:true });
   if (got === 'full') { khStashPut(ch, { id, boss: ksLastBoss(dg) }); return 'hold' }
   return got;
 }
@@ -126,7 +139,7 @@ function ksChestOpen(ch, slot, rnd = MRND) {
   const c = ch.ksChest; if (!c || KS_CHEST_SLOTS.indexOf(slot) < 0) return null;
   const id = ksLootPick(ch, '', ksLootLv(c.lv, false), rnd, slot); if (!id) return null;
   const got = ksGive(ch, id, ITEM[id].ks);
-  ch.ksChest = null;
+  ksSetChests(ch,ksChests(ch).slice(1));
   return { id, got };
 }
 
@@ -161,7 +174,7 @@ function ksInit(G, id, o) {
   G.dmgT = K.tald.slice();
   const aff = (o.aff || ksAffixes(lv)).filter(a => KS_AFF[a]), has = {};
   for (const a of aff) has[a] = 1;
-  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
+  G.ks = { dg: id, lv, aff, has, sc, dmgK: K.dmg * dk * (K.dgDmg[id] || 1), limit: ksLimit(id,lv), t0: G.t, go: false, deaths: 0, sup: 0, dead: {}, req: ksReqShare(id),
     own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, pools: [], fire: null, fireT: 0, castT: 0, kunT: 0, kunW: 0, done: false, res: null, rages: 0, miss: {} };
   if(G.dg.star)ksStarInit(G);
 }
@@ -459,7 +472,8 @@ function ksApply(ch, G, rnd = MRND) {
   out.key = ch.keystone ? { ...ch.keystone } : null;
   const L = ksLootLv(K.lv, !r.inTime), id = ksLootPick(ch, K.dg, L, rnd);
   if (id) { out.item = id; out.got = ksGive(ch, id, K.dg) }
-  if (r.inTime && K.lv >= 12 && rnd() < .08) { ch.khShards = (ch.khShards || 0) + 1; out.shard = 1 }
+  if(r.inTime&&K.lv===KS_TOP&&!ch.ksCrown){ch.ksCrown=true;out.crown=KS_CROWN}
+  if (r.inTime && K.lv >= 12 && (K.lv>KS_LOOT_TOP || rnd() < .08)) { ch.khShards = (ch.khShards || 0) + 1; out.shard = 1 }
   out.learn = ksLearn(G, r.inTime ? 2 : 1);
   return out;
 }

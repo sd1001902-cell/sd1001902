@@ -241,7 +241,8 @@ function crewApply(G) {
   for (const u of G.party) if (u.soc !== undefined) { used.add('#' + u.soc); used.add(u.name) }
   for (const u of G.party) {
     if (u.kind !== 'bot' || u.soc !== undefined) continue;
-    const role = roleOf(u), ok = q => !used.has(q.n) && !(q.id !== undefined && used.has('#' + q.id)) && crewAvail(q);
+    const gone = q => { const p = q.id !== undefined && SAVE.soc?.P[q.id], t = socNow(); return !!p && (p.kick > 0 && p.kd === socDayN(t) || CH.ksSoc?.kick?.[q.id] === ksWeekN(t)) };      // 今天刚踢、这周请走的人不拉回来
+    const role = roleOf(u), ok = q => !gone(q) && !used.has(q.n) && !(q.id !== undefined && used.has('#' + q.id)) && crewAvail(q);
     let m = crew.find(q => ok(q) && q.c === u.cls) || crew.find(q => ok(q) && CREW_ROLE[q.c] === role);
     if (!m) {      // 补一个：第一次用原来那几个名字（大家认得），以后从招人的池子里挑
       const i = cnt[u.cls] = (cnt[u.cls] || 0) + 1, old = i === 1 ? BOT_NAME[u.cls] || RAID_NAME[u.cls][0] : RAID_NAME[u.cls] && RAID_NAME[u.cls][1];

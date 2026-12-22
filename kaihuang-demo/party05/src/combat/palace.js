@@ -191,9 +191,9 @@ function m4Charm(G, dt) {
   ch.t -= dt; if (ch.t <= 0) { v.stun = 0; M.charm = null; ev(G, { k: 'm4charmFree', t: v.id, late: 1 }) }
 }
 /* —— 不死药：药光从巫像照到猰貐身上；路上离巫像最近的那个人把它挡住（挡的人疼），没人挡它就回血 —— */
-function m4BeamPick(G) {      // 派谁去挡：远程输出优先，其次近战，治疗最后；坦克、被锁的、被迷的不派
+function m4BeamPick(G,skip=0) {      // 派谁去挡：远程输出优先，其次近战，治疗最后；坦克、被锁的、被迷的不派
   const M = G.m4, b = M.beam, e = G.byId[b.e]; if (!e) return; const ch = M.chain, mx = (b.x + e.x) / 2, my = (b.y + e.y) / 2; let best = null, bs = 1e9;
-  for (const q of G.party) if (q.alive && q !== G.tank && q.stun <= 0 && (q.kind === 'bot' || G.auto) && !(ch && (ch.a === q.id || ch.b === q.id)) && !(M.charm && M.charm.v === q.id)) {
+  for (const q of G.party) if (q.alive && q.id!==skip && q !== G.tank && q.stun <= 0 && (q.kind === 'bot' || G.auto) && !(ch && (ch.a === q.id || ch.b === q.id)) && !(M.charm && M.charm.v === q.id)) {
     const A = CLS[q.cls].auto, s = len2(q.x - mx, q.y - my) + (roleOf(q) === 'heal' ? 260 : A && A.melee ? 140 : 0); if (s < bs) { bs = s; best = q } }
   b.by = best ? best.id : 0;
 }
@@ -207,8 +207,15 @@ function m4BeamSpot(b, e) {      // 挡药站哪：药光上、离猰貐 110 码
 }
 function m4Beam(G, dt) {
   const M = G.m4, b = M.beam; if (!b) return; const e = G.byId[b.e]; if (!e || !e.alive || e.down > 0) { M.beam = null; return }
-  { const by = G.byId[b.by]; if (!by || !by.alive || by.stun > 0) m4BeamPick(G) }
+  { const by = G.byId[b.by]; if (!by || !by.alive || by.stun > 0) { m4BeamPick(G); b.uncovered=0 } }
   const u = m4BeamBlocker(G, b, e); b.blk = u ? u.id : 0; b.t -= dt; b.acc += dt;
+  b.uncovered=u?0:(b.uncovered||0)+dt;
+  if(b.uncovered>=2){
+    const old=b.by;
+    m4BeamPick(G,old);
+    if(!b.by)b.by=old;
+    b.uncovered=0;
+  }
   if (b.acc >= b.a.tick) {
     b.acc -= b.a.tick;
     if (u) { b.held++; dealDmg(G, e, u, u.hpMax * b.a.burn, { raw: 1 }); ev(G, { k: 'm4block', t: u.id }) }

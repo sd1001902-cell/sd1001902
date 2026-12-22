@@ -115,14 +115,14 @@
       const m=B[j],mark=marker(s,5),bar='<i style="background:'+clr[s.r]+'"></i>';
       const id=m?(m.self?'self':'m'+j):'';
       if(!m)return button('ksseat',j,bar+'<span class="ms-plus">＋</span><span>'+fcol(s.r,mark)+'<small>选人入队</small></span>','ms-row ms-free'+(q.ksSwap===j?' ms-sel':''),false,mark);
-      const il=m.self?m.il:khGuildOutfit(m,LV_CAP).il;
+      const il=m.self?m.il:khGuildOutfit(m,LV_CAP,true).il;
       return button('kssel',id,bar+face(q,m)+'<span><b>'+esc(m.n)+(m.self?' · 我':'')+'</b><small>'+fcol(s.r,specName(m))+' · '+classShort(m)+'</small></span>'+
         '<em>'+fcol(s.r,mark)+'<small>装等 '+il+'</small></em>','ms-row'+(q.ksSel===id||q.ksSwap===j?' ms-sel':''));
     }).join('');
     return '<section class="ms-team"><div class="ms-filter ks-tabs">'+head+'</div><div class="ms-slots">'+cards+'</div></section>';
   }
   function ksAppRow(q,x){
-    const {m,a,key,on}=x,r=role(m),il=khGuildOutfit(m,LV_CAP).il;
+    const {m,a,key,on}=x,r=role(m),il=khGuildOutfit(m,LV_CAP,true).il;
     const tag=a?'<span class="kstag '+a.tag+'">'+KS_APP_TAG[a.tag]+'</span>':'';
     return button('kssel',key,face(q,m)+'<span><b>'+esc(m.n)+' '+tag+'</b><small>'+fcol(r,specName(m))+' · '+classShort(m)+'</small></span>'+
       '<em><b'+(il>=50?' style="color:#ffd272"':'')+'>装等 '+il+'</b><small'+(on?' style="color:#9fe0a0">已收':'>'+(a?'分 '+a.score:esc(crewRep(m))))+'</small></em>','ms-row'+(q.ksSel===key?' ms-sel':''));
@@ -142,13 +142,13 @@
     const p=khGuildPerson(m.id,m.n,m.c),score=p?ksPeep(socWorld(),p)?.score:null;
     const rank=(score==null?'旅人':'秘境分 '+score)+' · '+esc(crewRep(m));
     const xp=career(m).ksm||{},aff=ksAffixes(k.lv).map(id=>KS_AFF[id].n+' '+khCrewLevel(xp[k.dg+'_'+id])+'/'+KH_MASTERY_CAP).join(' · ');
-    const {il,eq}=khGuildOutfit(m,LV_CAP);
+    const {il,eq}=khGuildOutfit(m,LV_CAP,true);
     const specs=TREE[m.c].map((t,i)=>button('ksspec',i,'<b>'+t.n+'</b>'+fcol(specRole(m.c,i),ROLE_N[specRole(m.c,i)]),m.sp===i?'ms-on':'',false,t.d)).join('');
     const gear=SLOTS.map((slot,i)=>{
       const it=ITEM[eq[slot]];return it?button('ksgear',i,'<span style="border-color:'+QCOL[it.q]+'">'+cvs('data-it="'+it.id+'"',24)+'</span>','',false,it.n+' · 装等 '+it.il):'<i></i>';
     }).join('');
     const available=q.K.S.some(s=>s.r===r&&!s.self);
-    const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换专精':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人以个人装备和所选专精入场';
+    const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换专精':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选专精入场，临时补至装等 46';
     const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
       button('kspick',m.id??'',!available?'请换专精':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
     return '<section class="ms-info ms-ksinfo ks-bio"><div class="ms-kshead">'+face(q,m)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+'</span><span>'+rank+'</span></div></div>'+
@@ -157,10 +157,10 @@
   }
   function ksHead(){
     const k=ksOpen(CH)&&CH.keystone,wb=CH.ksWeekBest,chest=CH.ksChest;
-    const key=k?'<span class="ms-dg ms-kskey"><b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
+    const key=k?'<span class="ms-dg ms-kskey"><b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg,k.lv))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
       '<span class="ms-dg ms-kskey"><small>'+(ksOpen(CH)?'还没有镇石':'40 级开放')+'</small></span>';
     return key+'<div class="ms-ksstat">'+(ksOpen(CH)?'<span>秘境分 <b>'+ksScore(CH)+'</b></span><span>本周最好 <b>'+(wb?wb.lv+' 层':'—')+'</b></span>'+
-      (chest?button('kschest','','周宝箱','btn ms-ks',false,'上周最好 '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
+      (chest?button('kschest','','周宝箱','btn ms-ks',false,'待领 '+ksChests(CH).length+' 箱 · '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
   }
   function ksCarRow(q,gr){
     const L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],mine=roleOfChar(CH);
@@ -175,12 +175,14 @@
       const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN);
       return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span></div></div>'+
         '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
-        '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+'</div>');
+        '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+
+        '<br>15 层装等到顶，16 层起限时多给 1 枚晨星碎片，20 层限时获称号「'+KS_CROWN+'」。'+
+        (CH.ksCrown?' · 已获得':'')+'</div>');
     }
     if(x.gr){
       const gr=x.gr,L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],fit=gr.miss.includes(mine);
       const act=a?(a.ok?button('ksjoin','','进本 · '+gr.lv+' 层','big'):button('ksnone','','没收','btn',true)):fit?button('ksapply','','申请','big'):button('ksnone','','不缺'+ROLE_N[mine],'btn',true);
-      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg))+'</span></div></div>'+
+      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span></div></div>'+
         '<div class="ksa">'+gr.aff.map(af=>ksAffChip(af,true)).join('')+'</div>'+
         '<div class="ms-ksrow">'+gr.mem.map(m=>ksRoleChip(m.r)).join('')+gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'<span>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要会打断':'')+' · 掉落装等 '+ksIl(ksLootLv(gr.lv,false))+'</span></div>'+
         (a?'<div class="ksq '+(a.ok?'ok':'no')+'">「'+esc(a.line)+'」</div>':'<div class="ms-note">用'+esc(L.n)+'的镇石，你的镇石不变；掉落和秘境分照常算你的。</div>')+
@@ -284,7 +286,7 @@
         close(q);return true;
       }
       case 'ksgear':{
-        const m=ksPicked(q)?.m,it=m&&ITEM[khGuildOutfit(m,LV_CAP).eq[SLOTS[+v]]];
+        const m=ksPicked(q)?.m,it=m&&ITEM[khGuildOutfit(m,LV_CAP,true).eq[SLOTS[+v]]];
         if(it)q.hint=it.n+' · 装等 '+it.il;break;
       }
       case 'ksspec':{

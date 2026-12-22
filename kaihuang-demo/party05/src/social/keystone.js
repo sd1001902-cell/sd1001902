@@ -42,11 +42,11 @@ function ksPeep(W, p, t = socNow()) {
     const dgs = {}; let score = 0;
     for (const dg of KS_DG) {
       const lv = Math.max(KS_MIN, best - Math.floor(Rw() * 3)), inTime = lv < best || Rw() < .75;
-      const r = { lv, time: Math.round(ksLimit(dg) * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime };
+      const r = { lv, time: Math.round(ksLimit(dg,lv) * (inTime ? .7 + Rw() * .28 : 1.03 + Rw() * .15)), inTime };
       dgs[dg] = r; score += ksDgScore(r, dg);
     }
     // 装等只在显示时读取十四件个人装备，同十分钟内分到新装备也立刻反映到申请卡。
-    o = { get il() { return socIl(p, LV_CAP) }, best, score, dgs, sk, k };
+    o = { get il() { return socIl(p, LV_CAP) }, practice, best, score, dgs, sk, k };
   }
   if (o) KS_SOC.peep.set(p.i, o);
   return o;
