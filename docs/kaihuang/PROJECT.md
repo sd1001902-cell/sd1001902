@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`a30be29f`](https://github.com/sd1001902-cell/sd1001902/commit/a30be29f417390c75faf2ad6a2960ec0dcc5ef59)。05 入口最近改动 [`a30be29f`](https://github.com/sd1001902-cell/sd1001902/commit/a30be29f417390c75faf2ad6a2960ec0dcc5ef59)，文件哈希 `24c205aa2a7a5dab2bc4e00c8c50dc0c8b91d71a`。
+最近游戏提交 2026-12-23 · [`8b86dc86`](https://github.com/sd1001902-cell/sd1001902/commit/8b86dc86af11af7f1ff3c7cabda8459dec0869e2)。05 入口最近改动 [`8b86dc86`](https://github.com/sd1001902-cell/sd1001902/commit/8b86dc86af11af7f1ff3c7cabda8459dec0869e2)，文件哈希 `cd7fcc88aa9db389e9d75ae7183e5c59aa0571d5`。
 
-05 源码共 317 个文件（含图片），按目录列出数量。
+05 源码共 319 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 153](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 10](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 27](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 23](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 155](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 10](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 27](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 23](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 跨档混穿分取第 2、4、6 件，队友按本人装备和主修独立生效，T2 起可留部分防护和治疗效果，竞技场和战场排除，保留首领与掉落。
+本次设计记录 · 独立绘制 18 套头肩背饰和 108 件装备图标，跨阶穿着按部位显示，保留幻化、染色与秘境披风，满六件常亮。
 <!-- /kh:auto -->
 
 ## 2026-12-23 · 第 14 批 · 六职业三阶外观
