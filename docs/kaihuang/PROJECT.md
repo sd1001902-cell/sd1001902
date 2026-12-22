@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`cce388fe`](https://github.com/sd1001902-cell/sd1001902/commit/cce388fe1df745add82fb93abad8d9711b465807)。05 入口最近改动 [`cce388fe`](https://github.com/sd1001902-cell/sd1001902/commit/cce388fe1df745add82fb93abad8d9711b465807)，文件哈希 `1fc2f5f8b14e73ec76e2491cdc346a4dd80337d2`。
+最近游戏提交 2026-12-23 · [`b6d4448b`](https://github.com/sd1001902-cell/sd1001902/commit/b6d4448bef79c3705200c690c7657d880ce82a92)。05 入口最近改动 [`b6d4448b`](https://github.com/sd1001902-cell/sd1001902/commit/b6d4448bef79c3705200c690c7657d880ce82a92)，文件哈希 `e7ac5a9473a31ed6c7dd8fb5ed8a927a19ea0aa3`。
 
 05 源码共 309 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 153](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 26](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 9](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 22](../../kaihuang-demo/party05/src/raid/) · [render · 25](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 21](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 每天在线约 90 分钟加 12 小时离线，目标第 2–3 天满级。经验每小时折算 65 只同级怪，金币和装备维持 4 只。背包整理、精粹兑换与扩容，团本尾王 40 次未掉本职传说则第 41 次必掉。公会 20–50 人，老成员保留，竞技场增宗师。
+本次设计记录 · 邀约保留人物、层数和五分钟上下文。禁止后台自动预取整套音乐，按需加载 101 张城镇及副本图，手机支持自动、正常与省电。跨时区防重复结算。普通长桥误判可回正，五人本选路优先，处理跟随点贴墙。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
