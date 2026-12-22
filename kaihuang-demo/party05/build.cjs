@@ -27,18 +27,64 @@ function encode(name) {
   const data = read(name);
   if (data.toString('ascii',0,4)!=='RIFF' || data.toString('ascii',8,12)!=='WEBP'
       || data.readUInt32LE(4)+8!==data.length) throw Error('WebP 文件损坏 ' + name);
-  if (/^art\/(nt|lands)\//.test(name)) {
+  if (/^art\/(?:nt\/|lands\/|images\/(?:seal|star)\.webp$)/.test(name)) {
     const url='maps/'+createHash('sha256').update(data).digest('hex').slice(0,20)+'.webp';
     maps.set(url,data); return url;
   }
   return data.toString('base64');
 }
 
+// 保留代码行之间的换行（包括 return 后的换行），不改变量名、字符串、运算符。
+// 不引入压缩器依赖。按源文件处理，带模板、续行或特殊换行的模块直接原样保留。
+function compactScript(text) {
+  if (/[`\r\u2028\u2029]|\\\n|\/\*!|@license|@preserve|party05-end/.test(text)) return text;
+  const out=[];
+  let block=false;
+  for (let line of text.split('\n')) {
+    line=line.trim();
+    if (block) {
+      const end=line.indexOf('*/');
+      if (end<0) continue;
+      if (line.slice(end+2)) return text;
+      block=false;
+      continue;
+    }
+    if (!line) continue;
+    if (/\/\*\s*@include/.test(line)) {out.push(line);continue}
+    let quote='';
+    for (let i=0;i<line.length;i++) {
+      const c=line[i];
+      if (quote) {
+        if (c==='\\') i++;
+        else if (c===quote) quote='';
+      } else if (c==='"'||c==="'") quote=c;
+      else if (c==='/') {
+        // 只处理字符串外第一处斜杠。遇到正则或除法，就不再猜后面有哪些注释。
+        if (line[i+1]==='/') line=line.slice(0,i).trimEnd();
+        else if (line[i+1]==='*') {
+          const end=line.indexOf('*/',i+2);
+          if (end<0 || end===line.length-2) {
+            block=end<0;
+            line=line.slice(0,i).trimEnd();
+          }
+        }
+        // 行尾若还有未闭合的注释起点，就不碰这个模块。
+        const last=line.lastIndexOf('/*');
+        if (last>=0 && line.indexOf('*/',last+2)<0) return text;
+        break;
+      }
+    }
+    if (line) out.push(line);
+  }
+  return block?text:out.join('\n')+'\n';
+}
+
 function expand(name) {
   const data = read(name);
   const text = data.toString('utf8').replace(/\r\n/g,'\n');
   if (text.includes('\uFFFD') || !text.endsWith('\n')) throw Error('请使用 UTF-8 并保留末尾换行 ' + name);
-  const result = text.replace(images,(_,file)=>encode(file))
+  const src=name.endsWith('.js')?compactScript(text):text;
+  const result = src.replace(images,(_,file)=>encode(file))
     .replace(includes,(_,file)=>expand(file));
   if (/@@base64|\/\*\s*@include/.test(result)) throw Error('未展开的构建指令 ' + name);
   return result;

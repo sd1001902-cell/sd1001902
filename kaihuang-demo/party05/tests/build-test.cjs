@@ -48,7 +48,38 @@ try {
   corrupt('src/extra.js','// orphan\n',/未参与构建/);
   corrupt('src/core/random.js','const = ;\n',/index.html/);
   run(null,'--check');
-  console.log('通过 · 构建、发布一致性、离线缓存 sw.js、重复引用、缺文件、越界路径、图片头、遗漏模块、脚本语法和失败保护');
+  const source=html.toString();
+  for(const token of ['/* party05-end */','return {open,apply,replace,chatSlots};','function khCloudSync(']){
+    assert.equal(source.split(token).length,2,'脚本插桩点 '+token);
+  }
+  for(const city of ['seal','star']){
+    const bytes=read('src/art/images/'+city+'.webp');
+    const name='maps/'+require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,20)+'.webp';
+    assert.ok(read(name).equals(bytes)&&source.includes(name)&&sw.includes(name));
+    assert.ok(!source.includes(bytes.subarray(0,120).toString('base64')));
+    fs.writeFileSync(file(name),'bad');run(/分区图/,'--check');fs.writeFileSync(file(name),bytes);
+  }
+  // 独立夹具同时验证中文、嵌套模板、正则、行尾注释、除法和受换行影响的 return。
+  const template='const origin=`中  文\n    // 保留缩进\n  ${`嵌套`}  `;';
+  fs.appendFileSync(file('src/core/random.js'),template+'\n');
+  const sample=[
+    '  // 可删除的备注',
+    '  const testUrl="https://示例/甲 /*中文*/"; // 行尾备注',
+    '  const testRegex=/[/][*]/;',
+    '  const testDivide=12 / 3 / 2;',
+    '  function testEnd(){return /* 这里必须换行',
+    '    注释结束 */',
+    '    "不可达";}'
+  ];
+  fs.writeFileSync(file('src/compact.js'),sample.join('\n')+'\n');
+  fs.appendFileSync(file('src/game.js'),'/* @include compact.js */\n');
+  run(null);
+  const output=read('index.html').toString();
+  assert.ok(output.includes(template));
+  assert.ok(!output.includes('可删除的备注')&&!output.includes('行尾备注'));
+  assert.ok(output.includes('const testUrl="https://示例/甲 /*中文*/";\nconst testRegex=/[/][*]/;'));
+  assert.ok(output.includes('const testDivide=12 / 3 / 2;\nfunction testEnd(){return\n"不可达";}'));
+  console.log('通过 · 构建、发布一致性、离线缓存、主城指纹图、注释处理和脚本插桩点、重复引用、缺文件、越界路径、图片头、遗漏模块、脚本语法和失败保护');
 } finally {
   fs.rmSync(tmp,{recursive:true,force:true});
 }

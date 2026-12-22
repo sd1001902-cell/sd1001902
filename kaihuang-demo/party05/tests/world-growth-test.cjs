@@ -39,8 +39,25 @@ run(function limits(){
   check.ok(khGuildDismiss(g,p));check.equal(g.mem.length,48);check.ok(khPals().includes(p.i));
   check.equal(khInviteInfo(khInviteRef(p)).code,'wait');check.ok(!guildAccept(ch,p.i));
   clock.now+=14*864e5-1;check.ok(!guildAccept(ch,p.i));clock.now++;check.ok(guildAccept(ch,p.i));
+  const m=khLifeMember(g,p);
+  m.trust=20;m.warnedAt=clock.now-864e5;
+  khLifeKick(g,p,clock.now);
+  check.ok(!khGuildOwn(ch,p));check.equal(khInviteInfo(khInviteRef(p)).code,'wait');
+  clock.now+=14*864e5-1;check.ok(!guildAccept(ch,p.i));clock.now++;check.ok(guildAccept(ch,p.i));
   check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
-  out('六档会长计入上限，旧会超员保留，主动请离、写盘失败回退、14 天限制通过');
+  out('六档会长计入上限，旧会超员保留，主动请离、被踢退会、写盘失败回退、14 天限制通过');
+});
+disk.clear();
+run(function stay(){
+  loadGame();const ch=newChar('star','zhong','mage','同伴');ch.lv=LV_CAP;ch.qd.q11=1;addChar(ch);
+  const W=socWorld(),g=guildNew(ch,'同伴会',0,0),p=ksOnline(W,clock.now)[0].p;
+  check.ok(khInviteAccept(ch,p.i));
+  khLifeChange(g,g.mem[0],p,-30,'测试',clock.now);
+  check.ok(khPalUpdates(W,clock.now,[]));
+  const m=khRel().mail[0];check.ok(m.issue.startsWith('mood'));
+  khLetterAct(m,'stay',()=>{});
+  check.equal(khLifeTrust(g.mem[0]),40);check.ok(m.reply&&m.read&&!khLetterActions(m).length);
+  check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
 });
 disk.clear();
 run(function raids(){

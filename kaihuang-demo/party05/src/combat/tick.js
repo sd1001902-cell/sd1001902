@@ -226,11 +226,18 @@ function tickG(G) {
 const FIELD_DMG = .85;      // 野外的怪手轻一点：练级是放松的，难的留给精英和副本
 function zoneSpawns(Z) {      // 按地图数据把怪摆出来：每片区域几窝，一窝一到两只，窝和窝之间隔开，免得一拉拉一串（位置是定死的）
   const R = mkRng(4711), out = [], cs = []; let pack = 0;
-  for (const A of Z.areas) for (let i = 0; i < A.packs; i++) {
-    let cx = 0, cy = 0;
-    for (let k = 0; k < 60; k++) { const a = R() * TAU, d = Math.sqrt(R()) * A.r; cx = A.x + dcos(a) * d; cy = A.y + dsin(a) * d; const min = 250 - k * 2.5; let ok = len2(cx - Z.camp.seal[0], cy - Z.camp.seal[1]) > 430 && len2(cx - Z.camp.star[0], cy - Z.camp.star[1]) > 430; for (const c of cs) if (len2(c[0] - cx, c[1] - cy) < min) { ok = false; break } if (ok) break }
-    cs.push([cx, cy]); const n = A.size[1] > A.size[0] && R() < .35 ? A.size[1] : A.size[0]; pack++;
-    for (let j = 0; j < n; j++) out.push({ mob: A.mobs[Math.floor(R() * A.mobs.length)], lv: A.lv[0] + Math.floor(R() * (A.lv[1] - A.lv[0] + 1)), x: cx + (j ? (R() - .5) * 90 : 0), y: cy + (j ? 30 + R() * 40 : 0), pack, area: A.id });
+  for (const A of Z.areas) {
+    const kinds=[...new Set(A.mobs)];
+    for (let i = 0; i < A.packs; i++) {
+      let cx = 0, cy = 0;
+      for (let k = 0; k < 60; k++) { const a = R() * TAU, d = Math.sqrt(R()) * A.r; cx = A.x + dcos(a) * d; cy = A.y + dsin(a) * d; const min = 250 - k * 2.5; let ok = len2(cx - Z.camp.seal[0], cy - Z.camp.seal[1]) > 430 && len2(cx - Z.camp.star[0], cy - Z.camp.star[1]) > 430; for (const c of cs) if (len2(c[0] - cx, c[1] - cy) < min) { ok = false; break } if (ok) break }
+      cs.push([cx, cy]); const n = A.size[1] > A.size[0] && R() < .35 ? A.size[1] : A.size[0]; pack++;
+      // 每种至少安排一窝，后续仍按原权重抽取。保留随机数调用次序，地点和等级不变。
+      for (let j = 0; j < n; j++){
+        const pick=A.mobs[Math.floor(R()*A.mobs.length)];
+        out.push({ mob: kinds[i]||pick, lv: A.lv[0] + Math.floor(R() * (A.lv[1] - A.lv[0] + 1)), x: cx + (j ? (R() - .5) * 90 : 0), y: cy + (j ? 30 + R() * 40 : 0), pack, area: A.id });
+      }
+    }
   }
   for (const e of Z.elites) { pack++; out.push({ mob: e.mob, lv: e.lv, x: e.x, y: e.y, pack, elite: 1 }) }
   return out;

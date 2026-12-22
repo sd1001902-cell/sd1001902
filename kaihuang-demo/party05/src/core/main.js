@@ -1,6 +1,33 @@
 /* ================= 启动、主循环、操作、几个场景之间怎么切 ================= */
 let G = null, ACC = 0, LAST = 0, ROT = false, CSSW = 0, CSSH = 0, PAUSED = false, SLOWT = 0, SAVET = 0, PEND = null;
-const KEYS = {}, PT = new Map(), PERF = { ema: 16, bad: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
+const KEYS = {}, PT = new Map(), PERF = { ema: 16, draw: 0, bad: 0, active: 0 }, SKEY = { j: 0, k: 1, l: 2, u: 3, i: 4, o: 5, p: 6, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
+// 自动模式只在刷新间隔和绘制耗时都持续偏高时降低画质。系统主动限制刷新率不会触发。
+function khQuality(){
+  const q=SAVE.set.quality;
+  return q===0||q===1||q===2?q:SAVE.set.low?2:0;
+}
+function khApplyQuality(){
+  const was=FX.low;
+  FX.low=khQuality()===2;
+  PERF.ema=16;PERF.draw=PERF.bad=0;
+  if(was!==FX.low&&CV)resize();
+}
+function khPaintCost(ms){
+  if(khQuality()!==0||FX.low)return;
+  PERF.draw+=(Math.min(100,Math.max(ms,0))-PERF.draw)*.05;
+  if(PERF.ema>22&&PERF.draw>15)PERF.bad++;
+  else PERF.bad=Math.max(0,PERF.bad-2);
+  if(PERF.bad<120)return;
+  FX.low=true;PERF.bad=0;
+  if(CV)resize();
+  toast('画面有点卡，已自动切到省电画质。回城后会恢复。');
+}
+function khCityQuiet(now){
+  const s=khPlaza.state;
+  if(khPaintMode!=='city'||s?.route?.length||s?.stick||s?.me?.mv>.01||khCityArt.tour.drag||
+     KEYS.a||KEYS.w||KEYS.s||KEYS.d||KEYS.arrowleft||KEYS.arrowright||KEYS.arrowup||KEYS.arrowdown)PERF.active=now;
+  return now-PERF.active>=3000;
+}
 function resize() {
   khPaintMode='';
   const vw = window.innerWidth, vh = window.innerHeight;
@@ -202,6 +229,7 @@ function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiS
 function enterCity() {
   if(G)kcUrgent();
   if(G?.ks?.done&&G.ks.res)ksPayNow(G);
+  if(G)khApplyQuality();
   if (G && G.ks) ksAbandon(CH, G);      // 山海秘境没打完就回城：这把结束，镇石不升
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
@@ -309,6 +337,10 @@ function metaEvents() {
   if (dirty) { hudMeta(); SAVET = Math.min(SAVET, 1) }
 }
 /* 每隔一小会儿看一眼：旁边有没有能对话的人、遗迹的门、地上的遗物；副本里这一关清完了没有 */
+function khCanResumeWalk(g){
+  return g?.five&&!g.pull&&!g.auto&&!g.five.walk&&!g.five.order&&!PEND&&g.state==='play'&&
+    (g.cleared||g.player.y>(g.stage?.fork?510:g.tank===g.player?285:330));
+}
 function khCanOrderTank(g){
   return g.five && !g.auto && !g.pull && !g.cleared && !g.five.order && !g.five.walk &&
     g.tank !== g.player && g.tank?.alive && g.player.y <= 330 && g.state === 'play' && !PEND;
@@ -340,10 +372,10 @@ function slowTick() {
       if(khCanOrderTank(G))G.five.order = true;
       HUD.ctxOn = null;
     }};
-  } else if (G.five && G.cleared && G.state === 'play' && !PEND && !G.auto && !G.five.walk) {
+  } else if (khCanResumeWalk(G)) {
     // 手动与基础自动均可点一次走到下一处，途中推摇杆即可接管。
     HUD.ctxOn = { s: '自动寻路', fn: () => {
-      if(G.five && G.cleared && G.state === 'play' && !PEND && !G.auto)G.five.walk = true;
+      if(khCanResumeWalk(G))G.five.walk = true;
       HUD.ctxOn = null;
     }};
   }
@@ -407,11 +439,11 @@ function khFrame(now) {
     SLOWT -= dt; if (SLOWT <= 0 && G) { SLOWT = .2; slowTick() }
     SAVET -= dt; if (SAVET <= 0) { SAVET = 20; saveGame() }
     if (PEND && G) { PEND.t -= dt; if (PEND.t <= 0) { const f = PEND.fn; PEND = null; f() } }
-    PERF.ema += (dt * 1000 - PERF.ema) * .03; if (PERF.ema > 27) { if (++PERF.bad > 180 && !FX.low) { FX.low = true; resize() } } else PERF.bad = Math.max(0, PERF.bad - 2);
+    PERF.ema += (dt * 1000 - PERF.ema) * .03;
   }
   // 跳过多余的绘制，不跳过战斗、输入、音效或存盘。主城与战斗共用正常和省电两档。
   if(SCREEN==='city'||SCREEN==='play'){
-    const span=1000/(FX.low?30:60);
+    const span=1000/(FX.low||SCREEN==='city'&&khCityQuiet(now)?30:60);
     if(khPaintMode!==SCREEN||now<khPaintAt)khPaintNext=now;
     else{
       if(now+.8<khPaintNext)return;
@@ -422,6 +454,7 @@ function khFrame(now) {
     khPaintNext+=span;
   }else if(khPaintMode===SCREEN&&now-khPaintAt<(G?75:165))return;
   khPaintAt=now;khPaintMode=SCREEN;
+  const drawStart=on&&typeof performance!=='undefined'?performance.now():null;
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
   try{render(G, on ? ACC / TICK : 1)}catch(e){khFault('render',e);if(CX.reset)CX.reset();else CV.width=CV.width;CX.setTransform(PXS,0,0,PXS,0,0)}
   drawHud(CX, G);
@@ -429,6 +462,7 @@ function khFrame(now) {
     if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
     drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
   }
+  if(drawStart!==null)khPaintCost(performance.now()-drawStart);
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
 function khSuspendGame(){
@@ -474,7 +508,7 @@ function khResumeGame(){
 window.addEventListener('error',e=>{if(e.error)khFault('页面',e.error,1)});
 window.addEventListener('unhandledrejection',e=>khFault('异步',e.reason,1));
 function boot() {
-  CV = $('#cv'); CX = CV.getContext('2d'); loadGame();khAudioBoot(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = !!SAVE.set.low; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
+  CV = $('#cv'); CX = CV.getContext('2d'); loadGame();khAudioBoot(); CH = null; SND_ON = SAVE.set.snd !== 0; FX.low = khQuality()===2; initGlow(); bakeVignette(); resize(); SEL = Math.max(0, SAVE.cur); buildTitle(); uiShow('title');
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
@@ -502,6 +536,7 @@ function boot() {
     if(!document.hidden && e.newValue!==khDiskRaw)khOtherSave();
   });
   window.addEventListener('blur',khReleaseControls);
+  document.addEventListener('pointerdown',()=>{PERF.active=performance.now()},true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)khSuspendGame();else khResumeGame()});
   window.addEventListener('pagehide',()=>{
     // 部分浏览器只派发 pagehide。已经存过同一帧时不再推进修订号。

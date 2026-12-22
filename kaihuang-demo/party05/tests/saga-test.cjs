@@ -31,8 +31,9 @@ async function scenario(pack){
   if(pack){
     const data=await khUnpackSave(pack);
     assert.ok(khInstallSave(data));CH=SAVE.chars[0];
+    // 模拟同一时刻换设备。先对齐新机时钟，再调用会处理时钟回拨的 socWorld。
+    now=SAVE.soc.life.until;
     const W=socWorld(),serial=W.life.serial;
-    now=W.life.until;
     khSagaTick(W,now);
     assert.equal(W.life.serial,serial);
     assert.ok(khCheckImport(SAVE));

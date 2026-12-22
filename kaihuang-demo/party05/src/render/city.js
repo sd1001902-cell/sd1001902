@@ -1,18 +1,20 @@
-/* 钟塔城与扶桑营。原景保留给原画开关和解码中的首帧。每座城按需解码，不走额外网络请求。
+/* 钟塔城与扶桑营。只在展示时请求该城的指纹图，断网或图片未到时仍有手绘底景。
    虚拟坐标是 1881 × 836，场景、火盆、门、镜头和人物脚下的位置都从同一坐标变换取得。 */
 const khCityArt = (() => {
   const art = {seal:"@@base64(art/images/seal.webp)@@",star:"@@base64(art/images/star.webp)@@"}, assets = {}, aw = 1881, ah = 836;
-  function get(fac){
+  function get(fac,request=true){
     if(!KH_DETAIL || !art[fac] || typeof Image==='undefined')return null;
-    if(!assets[fac]){
+    if(!request)return assets[fac]?.ready?assets[fac].img:null;
+    if(!assets[fac]||assets[fac].retry&&Date.now()>=assets[fac].retry){
       const img=new Image(), a=assets[fac]={img,ready:false};
       img.decoding='async';
+      img.onerror=()=>{a.retry=Date.now()+30000};
       img.onload=()=>{
-        if(!img.width||!img.height)return;
+        if(!img.width||!img.height)return img.onerror();
         a.ready=true;
         for(const cv of $$('canvas[data-city="'+fac+'"]'))paintCityThumb(cv,fac);
       };
-      img.src='data:image/webp;base64,'+art[fac];
+      img.src=art[fac];
     }
     return assets[fac].ready?assets[fac].img:null;
   }
@@ -65,7 +67,7 @@ const khCityArt = (() => {
     return cv;
   }
   function draw(c,fac,t,hero,V){
-    const img=get(fac);if(!img)return false;
+    const img=get(fac,!!hero||SCREEN==='city');if(!img)return false;
     const {w:W,h:H,z}=V,Z=z*PXS, mode=SCREEN==='city'&&tour.on, walk=hero&&!mode;
     const r=walk?khPlaza.view(hero,W,H):frame(W,H,mode);
     c.setTransform(1,0,0,1,0,0); c.globalAlpha=1;c.globalCompositeOperation='source-over';

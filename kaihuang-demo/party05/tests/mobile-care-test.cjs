@@ -1,0 +1,132 @@
+'use strict';
+// node tests/mobile-care-test.cjs index.html。独立内存档、伪时钟、离线消息桩和本地像素比较。
+const assert=require('node:assert/strict');
+const {Script}=require('node:vm');
+const {readFileSync}=require('node:fs');
+const {createCanvas,Path2D}=require('@napi-rs/canvas');
+const html=readFileSync(process.argv[2]||'index.html','utf8');
+const source=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+assert.ok(source);
+const store=new Map(),nodes=new Map(),timeouts=new Map(),timers=[],posts=[];
+let timer=0;
+const node=id=>{
+  if(!nodes.has(id))nodes.set(id,{id,dataset:{},addEventListener(){},classList:{toggle(){}}});
+  return nodes.get(id);
+};
+const serviceWorker=Object.assign(new EventTarget(),{
+  controller:{postMessage:message=>posts.push(message.k)},
+  register:async()=>({update:async()=>{},addEventListener(){}})
+});
+const document=Object.assign(new EventTarget(),{hidden:false,head:{insertAdjacentHTML(){}},
+  createElement:()=>createCanvas(10,10),getElementById:node,querySelector:x=>node(x.replace(/^#/,'')),querySelectorAll:()=>[]});
+const env={
+  assert,console,nodes,timers,timeouts,posts,document,Path2D,createCanvas,Event,URLSearchParams,
+  localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
+  location:{search:'',protocol:'https:'},navigator:{serviceWorker,onLine:true},
+  window:new EventTarget(),setTimeout(fn,ms){timeouts.set(++timer,{fn,ms});return timer},
+  setInterval(fn,ms){timers.push({fn,ms})},clearTimeout(id){timeouts.delete(id)},performance:{now:()=>10},
+  crypto,TextEncoder,TextDecoder,btoa,atob,Blob,CompressionStream,DecompressionStream
+};
+async function check(){
+  let now=new Date(2027,0,4,0,10).getTime();Date.now=()=>now;
+  loadGame();
+  const ch=CH=newChar('seal','human','mage','行路');
+  ch.lv=8;ch.qd.q10=1;assert.ok(qAccept(ch,'q11'));
+  ch.lv=LV_CAP;
+  SAVE.chars=[ch];SAVE.cur=0;
+  const W=socWorld(),g=guildNew(ch,'路友',0,0);
+  const today=socDayN(now);
+  khSagaStart(W,now);
+  W.life.day=today+18;W.life.until=now+20*86400000;W.life.kin.day=today+19;
+  W.d=today+20;g.gd=today+20;g.auto.day=today+20;g.auto.from=now+15*86400000;
+  socWorld();
+  assert.ok(khSagaValid(W));assert.equal(W.life.until,now);
+  assert.equal(W.d,today);assert.equal(g.gd,today);
+  assert.equal(g.auto.day,today);assert.equal(g.auto.from,now);
+  const current=weekKey(now),boss=raidBosses('youdu')[0];
+  raidMark(ch,boss);raidMark(ch,boss,true);
+  ch.keystone={dg:'ruins',wk:current,lv:11};ch.ksWeekBest={wk:current,lv:10};
+  now-=3600000; // 周一 00:10 → 上周日 23:10
+  for(const heroic of [false,true])assert.ok(raidWeek(ch,heroic).done.includes(boss));
+  ksSync(ch);assert.equal(ch.keystone.lv,11);assert.equal(ch.keystone.wk,current);
+  assert.ok(!ch.ksChest);assert.equal(ch.ksWeekBest.lv,10);
+  now+=3600000;ksSync(ch);assert.equal(ch.keystone.lv,11);
+  now+=7*86400000;ksSync(ch);assert.equal(ch.keystone.lv,10);assert.equal(ch.ksChest.lv,10);
+  assert.equal(raidWeek(ch).done.length,0);
+  now-=21*86400000;ksSync(ch);
+  assert.equal(raidWeek(ch).wk,weekKey(now));assert.equal(ch.keystone.wk,weekKey(now));
+  assert.equal(ch.keystone.lv,10);
+  console.log('通过 · 作息与公会日历回拨、跨年跨时区保留双周锁、正常换周降一次、远期时钟纠偏');
+  for(const Z of Object.values(ZONES)){
+    const spawns=zoneSpawns(Z);
+    for(const area of Z.areas)for(const id of new Set(area.mobs)){
+      assert.ok(spawns.some(s=>s.area===area.id&&s.mob===id),id+' 不在 '+area.id);
+    }
+  }
+  G=newDungeon(charStats(ch),'ruins',674,{});G.bar=ch.bar;
+  G.player.y=480;G.player.x=0;
+  G.five.walk=true;G.input.pot=true;khFiveInput(G);G.input.pot=false;
+  assert.equal(G.five.walk,false);slowTick();
+  assert.equal(HUD.ctxOn.s,'自动寻路');HUD.ctxOn.fn();assert.equal(G.five.walk,true);
+  G.pull=true;assert.equal(khCanResumeWalk(G),false);
+  G=null;console.log('通过 · 8 级接遗迹的门、每区全物种、五人本门口打断后恢复寻路');
+  const notices=[];toast=x=>notices.push(x);
+  assert.equal(khQuality(),0);
+  PERF.ema=33;
+  for(let i=0;i<300;i++)khPaintCost(2);
+  assert.ok(!FX.low,'系统 30 Hz 不应误降');
+  PERF.ema=25;
+  for(let i=0;i<300;i++)khPaintCost(19);
+  assert.ok(FX.low);assert.equal(notices.length,1);
+  khApplyQuality();assert.ok(!FX.low);
+  SAVE.set.quality=1;PERF.ema=35;
+  for(let i=0;i<300;i++)khPaintCost(32);
+  assert.ok(!FX.low);SAVE.set.quality=2;khApplyQuality();assert.ok(FX.low);
+  SAVE.set.quality=0;khApplyQuality();
+  khPaintMode='city';PERF.active=100;
+  assert.ok(!khCityQuiet(3099));assert.ok(khCityQuiet(3100));
+  KEYS.d=1;assert.ok(!khCityQuiet(4000));delete KEYS.d;
+  console.log('通过 · 30 Hz 低负载保持清晰、40 Hz 重负载自动降档、恢复与手动档、主城 3 秒闲置');
+  const variants=['tq_manman','tq_hui','tq_shou','tq_yiji','tq_shuijing','ks_kunmiao'];
+  for(const id of variants){
+    const k=MOB[id].art[1],base=dySprite(k),variant=dySprite(k,id);
+    assert.notEqual(base,variant);
+    const get=cv=>cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;
+    const a=get(base.f[0]),b=get(variant.f[0]);let distinct=0;
+    for(let i=0;i<a.length;i+=4)if(a[i+3]&&b[i+3]&&Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>20)distinct++;
+    assert.ok(distinct>50,id+' 没有独立配色');
+  }
+  for(const id of ['t_fei','t_tuo','t_yong']){
+    const cv=createCanvas(250,240);
+    assert.ok(khBestiary.find(id));assert.ok(!MOB[id].art[3]);
+    khBestiary.portrait(cv.getContext('2d'),khBestiary.find(id),250,240);
+    assert.ok(cv.getContext('2d').getImageData(0,0,250,240).data.some(n=>n));
+  }
+  console.log('通过 · 六种小妖真实画布像素差异、三位幽都独立首领原画');
+  SCREEN='home';khOfflineInit();await Promise.resolve();await Promise.resolve();
+  window.dispatchEvent(new Event('online'));
+  for(const t of timers.filter(t=>t.ms===15000))t.fn();
+  assert.ok(posts.includes('status'));assert.ok(!posts.includes('warm'));
+  assert.ok(!Array.from(timeouts.values()).some(t=>t.ms===15000));
+  const before=posts.length;
+  SCREEN='play';
+  for(const t of timers.filter(t=>t.ms===15000))t.fn();
+  assert.equal(posts.length,before);
+  SCREEN='transfer';KH_SW.s={music:1,total:10};khOfflineRender();
+  const all=document.getElementById('khMusicAll');all.onclick();all.onclick();
+  assert.equal(posts.filter(k=>k==='warm').length,1);
+  console.log('通过 · 启动、恢复联网、定时检查均不拉整包音乐，用户手动下载一次');
+  const label='继续游戏';$('#khGo').textContent=label;
+  const meta=kcNew(kcRandom());meta.base=1;localStorage.setItem(KC_META,JSON.stringify(meta));
+  khCloudSync=()=>new Promise(()=>{});
+  kcInit();assert.ok($('#khGo').disabled);assert.match($('#khGo').textContent,/正在核对云存档/);
+  const gate=[...timeouts.values()].find(t=>t.ms===2000);assert.ok(gate);
+  gate.fn();assert.equal($('#khGo').disabled,false);assert.equal($('#khGo').textContent,label);
+  khVer=()=> 'new';kcRpc=async()=>KC_TAG+'broken';
+  await assert.rejects(kcRead({}, {id:1,ver:'other'}),/换上新版/);
+  assert.ok(KC.upgrade);assert.equal(CH,ch);
+  console.log('通过 · 首页等候文案与 2 秒上限、版本不兼容保留进度并提示更新');
+}
+new Script(source.replace('/* party05-end */',()=>`globalThis.test=(${check.toString()})`)).runInNewContext(env,{timeout:5000});
+process.exitCode=1;
+env.test().then(()=>process.exitCode=0).catch(e=>console.error(e.stack?.slice(0,1000)||e.message));

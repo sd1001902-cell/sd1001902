@@ -283,9 +283,10 @@ function ksStarBlocked(blocks,a,b,r){
   }
   return false;
 }
-function ksStarNav(g,u,x,y,stop){
+function ksStarNav(g,u,x,y,stop,margin=0){
   const blocks=ksStarBlocks(g),r=Math.max(0,u.r-.5);
-  const to={x,y,r:u.r};ksStarClamp(g,to);
+  // 跟随点贴墙时留 1 码，避免斜向趋近拐角时被碰撞修正永远推回原边。角色半径不变。
+  const to={x,y,r:u.r+margin};ksStarClamp(g,to);
   if(!ksStarBlocked(blocks,u,to,r))return moveTo(u,to.x,to.y,stop);
   const nodes=[u,to],b=r+11;
   for(const [l,t,h,d] of blocks)for(const X of [l-b,h+b])for(const Y of [t-b,d+b]){
@@ -359,7 +360,7 @@ function ksStarMarch(g,u){
     ksStarNav(g,u,e.x,e.y,38);
   }else{
     const j=g.party.indexOf(u),trailing=70+(j%2)*37;
-    ksStarNav(g,u,t.x-dx/len*trailing+(j<2?-34:34),Math.max(-570,Math.min(600,t.y-dy/len*trailing)),14);
+    ksStarNav(g,u,t.x-dx/len*trailing+(j<2?-34:34),Math.max(-570,Math.min(600,t.y-dy/len*trailing)),14,1);
   }
   return true;
 }

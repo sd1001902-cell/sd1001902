@@ -23,6 +23,7 @@ function kcRender(){
   if(SCREEN!=='transfer'||khWorking)return;
   const c=SAVE.chars[khLastSlot()];
   $('#kcHero').textContent=c?khHeroLine(c)+' · 共 '+SAVE.chars.length+' 人':'本机还没有角色';
+  $('#kcUpgrade').hidden=!KC.upgrade;
   $('#kcCompare').hidden=!KC.block||!KC.meta;
   $('#kcNow').hidden=KC.block;
   $('#kcNow').disabled=!KC.active||!c||!!KC.review;
@@ -148,7 +149,7 @@ async function kcChoose(local){
     const again=await kcList(d.keys);
     kcValid();
     if(again.key!==latest.key||d.raw!==kcCurrent()||KC.review!==d){kcReset();throw Error('云端刚刚更新，请重新预览')}
-    await kcRpc('cs_put',{p_code:d.keys.addr,p_dev:meta.dev,p_data:data,p_meta:{game:'kh05',op,parents,t:Date.now(),sz:data.length}});
+    await kcRpc('cs_put',{p_code:d.keys.addr,p_dev:meta.dev,p_data:data,p_meta:{game:'kh05',ver:khVer(),op,parents,t:Date.now(),sz:data.length}});
     const after=await kcList(d.keys);
     kcValid();
     if(after.heads.length!==1||after.heads[0].op!==op){
@@ -163,6 +164,10 @@ async function kcChoose(local){
 function kcInit(){
   const bind=(id,fn)=>{$('#'+id).onclick=fn};
   bind('kcBadge',khPortalOpen);
+  bind('kcUpgrade',()=>{
+    if(khOtherSave()||khWorking||khDiskFailed){khVaultNotice('请先保存或导出本机进度。',true);return}
+    khOfflineCheck(true);location.reload();
+  });
   bind('kcCloudTab',()=>kcTab(false));bind('kcTempTab',()=>kcTab(true));
   bind('kcReveal',()=>{
     if(!KC.meta)return;
@@ -220,9 +225,14 @@ function kcInit(){
   // 已绑定用户先在首页核对一次。网络慢时仍能进入离线模式，写入前会重新检查。
   if(KC.meta?.base&&SAVE.chars.length){
     const buttons=[$('#khGo'),$('#khSelect')];
+    const label=buttons[0].textContent;
     for(const b of buttons)b.disabled=true;
-    const start=()=>{for(const b of buttons)b.disabled=false};
-    const timer=setTimeout(start,4000);
+    buttons[0].textContent='正在核对云存档…';
+    const start=()=>{
+      for(const b of buttons)b.disabled=false;
+      if(buttons[0].textContent==='正在核对云存档…')buttons[0].textContent=label;
+    };
+    const timer=setTimeout(start,2000);
     Promise.resolve(khCloudSync()).finally(()=>{clearTimeout(timer);if(!KC.leaving)start()});
   }else khCloudSync();
 }

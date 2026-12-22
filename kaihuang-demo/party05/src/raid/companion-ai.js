@@ -98,18 +98,25 @@ function raidCrewDecision(G, u, d) {
   if (!miss) { d.late = .08 + e * (.15 + .58 * G.rnd()); return }
   if (!(G.khCrewUntil > G.t)) { G.khCrewUntil = G.t + 1.8; G.khCrewMisses = 0 }
   // 老队员偶尔反应偏慢，但不再因为一次随机失误整段站住 6–8 秒。
-  if (xp>=6) {
-    const severe=G.khCrewMisses<1 && G.rnd()<.45;
-    if (severe) G.khCrewMisses++;
-    d.late=severe ? 1.7+G.rnd()*.5 : .45+G.rnd()*.55;
-    return;
+  const veteran=xp>=6;
+  const turn=G.khCrewMisses<(veteran?1:2)?G.rnd():null;
+  const severe=turn!==null && turn<(veteran?.45:.58);
+  const delay=G.rnd();
+  if(severe)G.khCrewMisses++;
+  if(veteran)d.late=severe ? 1.7+delay*.5 : .45+delay*.55;
+  else if(severe){
+    d.forgot=1;d.late=6+delay*2;
+    if(skMarked(G,u)&&G.rnd()<.4)d.wrong=1;
+  }else d.late=1.05+delay*1.3+e*.65;
+  // 普通长桥的引撞、带狼误判为避让，先拉远再回正。沿用本次失误的方向和延迟判定。
+  const j=G.night?.cast;
+  if(!G.heroic && u.kind==='bot' && j && d.task===j &&
+      (j.kind==='stone'||j.kind==='wolf') && j.marks[0]?.by===u.id){
+    const b=G.byId[G.night.b],a=datan2(u.y-b.y,u.x-b.x)+((turn??.5)-.5)*1.5;
+    d.wrong=1;d.forgot=0;
+    d.wrongWay=ntNear(b,u.x+dcos(a)*250,u.y+dsin(a)*250,40);
+    d.late=(veteran?1.8:2.3)+delay*.55;
   }
-  const severe = G.khCrewMisses < 2 && G.rnd() < .58;
-  if (severe) {
-    G.khCrewMisses++; d.forgot = 1;
-    d.late = 6 + G.rnd() * 2;
-    if (skMarked(G, u) && G.rnd() < .4) d.wrong = 1;
-  } else d.late = 1.05 + G.rnd() * 1.3 + e * .65;
 }
 /* botAI 开头：返回 true = 这一拍就到这儿（在赶路），false = 照常往下走 */
 function skillAI(G, u, dt) {
@@ -263,6 +270,7 @@ function skillDuty(G, u) {
   }
   if (G.t - d.t0 >= d.late) return md;
   u.mx = u.my = 0;      // 还没反应过来：照平常打
+  if (d.wrong && d.wrongWay) return moveTo(u,d.wrongWay.x,d.wrongWay.y,8)?2:1;
   if (d.wrong && skMarked(G, u)) { let cx = 0, cy = 0, n = 0; for (const p of G.party) if (p.alive && p !== u) { cx += p.x; cy += p.y; n++ } if (n && !moveTo(u, cx / n, cy / n, 24)) return 1 }
   return 0;
 }

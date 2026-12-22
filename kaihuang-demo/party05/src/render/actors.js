@@ -494,8 +494,8 @@ function drawDyBoss(c, x, y, id, o) {
   c.save(); c.translate(x + lunge * dir * k, y); c.scale(dir * k, k); if (o.dead > 0) { c.globalAlpha *= 1 - o.dead * .5; c.scale(1 + o.dead * .08, 1 - o.dead * .5) } c.rotate(tip);
   c.translate(-(bb[0] + bb[2] / 2), -(bb[1] + bb[3])); if (typeof KH_DETAIL!=='undefined' && KH_DETAIL && (o.mv>.2 || o.dead || o.act==='cast' || o.act==='raise' || o.act==='stag' || o.act==='charge')) {
     const st=o.dead?'dead':o.act==='stag'?'stun':o.act==='charge'?'charge':o.act==='cast'||o.act==='raise'?'cast':'run';
-    DY.boss(c,id,o.t||0,Object.assign({royal:o.royal,flinch:o.hit?1:0,st},o.bs||{},o.mv>.2?{move:true}:null));
-  } else DY.boss(c, id, o.t || 0, Object.assign({royal:o.royal,flinch:o.hit?1:0},o.bs)); c.restore();      /* o.bs：攻击动作要的状态（俯冲、落地、张嘴……各凶兽的画法里认的 st，见 41_anim.js） */
+    DY.boss(c,id,o.t||0,Object.assign({brood:o.actor?.def?.brood||o.variant==='t_tuozi',royal:o.royal,flinch:o.hit?1:0,st},o.bs||{},o.mv>.2?{move:true}:null));
+  } else DY.boss(c, id, o.t || 0, Object.assign({brood:o.actor?.def?.brood||o.variant==='t_tuozi',royal:o.royal,flinch:o.hit?1:0},o.bs)); c.restore();      /* o.bs：攻击动作要的状态（俯冲、落地、张嘴……各凶兽的画法里认的 st，见 41_anim.js） */
 }
 
 // 只给画像和图鉴留边。战斗位置仍取原有脚点。

@@ -4,6 +4,13 @@
 
 改功能先从下表找文件。网页入口 [index.html](index.html) 由构建脚本生成，保留原来的网址、资源路径和浏览器存储键。图鉴和音频文件继续放在原处。
 
+## 本轮验证
+
+- 使用 Node 22 或更新版执行下方构建和回归。验证扩容与满包、分解、兑换和保底可运行 `node tests/workshop-test.cjs index.html`。旧档容量仍为 48 格。
+- `node tests/keystone-scale-sim.cjs index.html G:A 2,3,5 3 all tank` 可将最后一项替换为 heal 或 dps。G:A 表示玩家刚满级，申请人按实际装等和分数选取，队友起始熟练度低。另以 T3,H3 验证高层。
+- `node tests/friends-test.cjs index.html` 验证好友。可追加旧版入口路径检查双向读取。频道、手机模式、世界轮换和离线备份分别见 channel、mobile-care、world-growth、vault 测试。
+- `node tests/leveling-sim.cjs index.html 120 all dps 8221` 在野外按等级采样。目标是每天 90 分钟加一晚 12 小时离线，约第 2–3 天满级。跑图、任务和五人本会影响实际进度。
+
 ## 从哪里改
 
 | 任务 | 首先查看 |
@@ -201,7 +208,7 @@ node tests/boss-hp-test.cjs index.html
 node tests/battle-test.cjs index.html
 ```
 
-构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的入口一并提交。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
+构建会检查缺失、重复引用及未引用的模块，检查脚本语法和压缩还原结果，再替换入口。将源码和重建后的 `index.html`、`sw.js`、`ver.txt`、`maps/`、`apple-touch-icon.png` 一并提交。城市和副本大图按内容指纹寻址，保留旧版本引用的图。生成的 `.build/index.html.gz` 与 `.build/index.html.br` 是本地无损压缩副本，可用于支持对应内容编码的服务器。GitHub Pages 仍使用原 HTML，浏览器无需逐个加载源码模块。原有档案同步任务覆盖整个 05 目录。
 
 ## 天赋橙装
 

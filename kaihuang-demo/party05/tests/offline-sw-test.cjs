@@ -63,9 +63,17 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   const seen=server.hits[INDEX];
   await t.nav(BASE);assert.equal(server.hits[INDEX],seen);assert.equal(server.hits[BASE+'ver.txt'],1);
   const plates=JSON.parse(src.match(/PLATES = new Set\((\[.*?\])\.map/)[1]);
-  assert(plates.length>=99);
-  for(const i of [0,plates.length-1]){
-    const url=BASE+plates[i];await t.get(url);server.net=false;
+  const cities=['seal','star'].map(fac=>{
+    const bytes=readFileSync(path.join(__dirname,'../src/art/images/'+fac+'.webp'));
+    const name='maps/'+require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,20)+'.webp';
+    assert.ok(plates.includes(name),'离线清单缺少 '+fac);
+    return name;
+  });
+  const terrain=plates.filter(k=>!cities.includes(k));
+  assert(terrain.length>=99);
+  for(const name of [terrain[0],terrain.at(-1),...cities]){
+    const url=BASE+name;assert.equal(server.hits[url],undefined,'不预取 '+name);
+    await t.get(url);server.net=false;
     assert.equal(await (await t.get(url)).r.text(),'image');assert.equal(server.hits[url],1);server.net=true;
   }
   // 有网：先取新版，换掉缓存里的旧版

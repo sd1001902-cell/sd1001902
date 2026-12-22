@@ -329,7 +329,7 @@ function khAutoCatch(resume){
   KH_AUTO_BUSY=true;
   const panel=document.createElement('div');
   panel.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#100e0be8;color:#efdaaf;font:600 17px var(--serif);z-index:9990';
-  panel.textContent='整理山海见闻…';$('#app').appendChild(panel);
+  panel.textContent='整理离线进度…';$('#app').appendChild(panel);
   const finish=()=>{KH_AUTO_BUSY=false;panel.remove()};
   function step(){
     if(owner!==CH||SAVE.soc!==W||khOtherSave()){finish();return}
@@ -337,10 +337,10 @@ function khAutoCatch(resume){
       const start=performance.now();
       do{socDays(W,today,Math.min(W.d+1,today))}while(W.d<today&&performance.now()-start<7);
       if(W.d<today){
-        panel.textContent='整理山海见闻　还剩 '+(today-W.d)+' 天';
+        panel.textContent='整理离线进度　还剩 '+(today-W.d)+' 天';
         requestAnimationFrame(step);return;
       }
-    }catch(e){finish();console.error(e);toast('见闻和公会日报未能结算，请重新进入。');return}
+    }catch(e){finish();console.error(e);toast('离线进度和公会日报未能结算，请重新进入。');return}
     finish();resume();
   }
   requestAnimationFrame(step);return true;

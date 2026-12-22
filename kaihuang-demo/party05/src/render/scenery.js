@@ -337,8 +337,12 @@ function paintCity(c, fac, t, hero) {
     for (const [fx, fy, s] of S.fires) { const x = W * fx, y = H * fy; drawFlame(c, x, y, s, t, fx * 9); LIGHTS.push({ x, y: y - 10 * s, r: (70 + Math.sin(t * 11 + fx * 20) * 5) * (s > 2 ? 2.4 : 1.3), c: 'fire', a: .5 }) }
     LIGHTS.push({ x: W * S.dg[0], y: H * .45, r: 40 + Math.sin(t * 1.5) * 6, c: 'cyan', a: .7 });
   }
-  if (hero && typeof cityFolk === 'function') cityFolk(c, fac, t);      /* 主城里走动的模拟玩家、公会旗（66_social.js），画在自己后面 */
-  if (hero) { const P = cityHero(W, H), x = P.x, y = P.y, L = heroLook(hero), sc = P.s; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 16 * sc, 5 * sc, 0, 0, TAU); c.fill(); khDrawRider(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }, khRideOf(hero)) }      /* 站哪、多大看 61_city.js 的 cityHero */
+  // 大图还在路上时仍走实际主城坐标。人物、商店和点击热区保持对齐。
+  if (hero && KH_DETAIL) khPlaza.draw(c,hero,khPlaza.view(hero,W,H),t,V);
+  else if (hero) {
+    if (typeof cityFolk === 'function') cityFolk(c, fac, t);
+    const P = cityHero(W, H), x = P.x, y = P.y, L = heroLook(hero), sc = P.s; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 16 * sc, 5 * sc, 0, 0, TAU); c.fill(); khDrawRider(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }, khRideOf(hero))
+  }
   c.globalCompositeOperation = 'lighter'; for (const L of LIGHTS) { c.globalAlpha = Math.min(1, L.a); c.drawImage(GLOW[L.c] || GLOW.white, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0;
   c.setTransform(PXS, 0, 0, PXS, 0, 0);      /* 换回全局的：外面接着按 LW × LH 盖一层暗色 */
 }
@@ -524,7 +528,7 @@ function bakeCityStar(W, H, bs) {
 const CITY_BAND = { seal: .38, star: .4 };      // 这一条的中线在画面高度的哪里
 function paintCityThumb(cv, fac) {
   const r = cv.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4)) { if (!cv._w) { cv._w = 1; requestAnimationFrame(() => { cv._w = 0; if (cv.isConnected) paintCityThumb(cv, fac) }) } return }
-  const art=khCityArt.get(fac);
+  const art=khCityArt.get(fac,false);      // 创建页不预取两座城的大图
   if(art){
     const w=Math.min(art.width,art.height*r.width/r.height),h=w*r.height/r.width;
     cv.getContext('2d').drawImage(art,(art.width-w)*.5,(art.height-h)*.23,w,h,0,0,cv.width,cv.height);

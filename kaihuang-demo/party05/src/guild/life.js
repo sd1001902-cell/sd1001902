@@ -32,7 +32,7 @@ function khLifeChange(g,m,p,n,why,now=socNow()){
   if(next>=36)delete m.warnedAt;
   if(next<36&&m.warnedAt==null){
     m.warnedAt=now;
-    const note=p.n+' 想离会。点头像谈谈心，或一起通关挽留。';
+    const note=p.n+' 想离会。留意好友私信，也可以一起通关挽留。';
     khLifeLog(g,note,[m.i],now);socGSay(g,-2,note,now);
   }
 }
@@ -70,19 +70,20 @@ function khLifeKick(g,p,now){
   // 不因离线、团灭或过期的随机事件退会。警告后最少有一天可以挽留，只有再次踢人才会离开。
   if(warned!=null&&now-warned>=864e5&&khLifeTrust(m)<36){
     guildDo(g,{k:'left',i:p.i,t:now,deliberate:true},false);
+    (g.depart||={})[p.i]=now;
     g.rej[p.i]=socDayN(now);
     khLifeLog(g,p.n+' 再次被请离队伍，决定退出公会。',[p.i],now);
   }
 }
-function khLifeTalk(g,p){
+function khLifeTalk(g,p,viaMail=false){
   if(!g||g!==CH.guild||!khGuildOwn(CH,p))return false;
   const m=khLifeMember(g,p),now=socNow();
-  if(khLifeTrust(m)>=50||!socOnline(SAVE.soc,p,now)||now-(m.talkedAt||0)<864e5)return false;
+  if(khLifeTrust(m)>=50||!viaMail&&!socOnline(SAVE.soc,p,now)||now-(m.talkedAt||0)<864e5)return false;
   const oldLast=CH.last,oldT=SAVE.t;
   const tmp={...m,talkedAt:now},i=g.mem.indexOf(m),before=g.chronicle,log=g.log;
   g.mem[i]=tmp;g.chronicle=(before||[]).slice();g.log=log.slice();
   khLifeChange(g,tmp,p,10,'会长挽留');
-  khLifeLog(g,'你找'+p.n+'谈了谈，忠诚度回升到 '+tmp.trust+'。',[p.i]);
+  khLifeLog(g,'你找'+p.n+'谈了谈，心情好多了。',[p.i]);
   const still=tmp.trust<36;
   socGSay(g,p.i,still?'我还得想想，咱们下次再一起打一场吧。':'谢谢你来找我聊，下次有空位再喊我。');
   if(!saveGame()){
@@ -218,8 +219,15 @@ function khLifeChatter(W,g,p,others){
   let msg='';
   if(khLifeTrust(m)<36)msg='之前总是被换下来，下次开打前能跟我说说分工吗？';
   else if(item&&ITEM[item.id]&&p.kit?.eq[item.slot]===item.id)msg='刚换上了【'+ITEM[item.id].n+'】，下次进本试试。';
-  else if(friend)msg=friend.p.n+'，今晚还一起吗？上回配合得挺顺。';
+  else if(friend)msg=friend.p.n+'，今天还一起吗？上回配合得挺顺。';
   else if(p.train?.d===d)msg=khTrainStatus(W,p);
+  else{
+    const last=g.auto?.reports?.find(r=>socDayN(r.t)===d-1&&r.fights.length&&r.team.some(a=>a.i===p.i));
+    if(last){
+      const f=last.fights.at(-1),name=socBossName(f.boss);
+      msg='昨天打到'+name+(f.win?'，拿下了！':'，最低还剩 '+f.left+'%，下次再来');
+    }
+  }
   if(!msg)return false;
   m.chatted=d;socGSay(g,p.i,msg,now);return true;
 }

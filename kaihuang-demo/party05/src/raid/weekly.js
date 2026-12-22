@@ -1,9 +1,16 @@
 /* —— 团本的每周进度：每周一（本地时间）重置；打倒的首领记在角色身上 ch.raid = { wk: 这周一的日期数, done: [首领键…] }（老存档没有这个字段，读的时候补） —— */
 function weekKey(t) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d.getTime()) }
 // 两个难度按相同的本地周一边界各自续打。普通沿用原字段，旧档没有英雄记录。
+// 日期键不是连续整数。跨月、跨年按民用日期相减，向西跨时区回到上周日时不二次换周。
+function khWeekChanged(before,wk){
+  if(!Number.isSafeInteger(before)||before<wk)return true;
+  if(before===wk)return false;
+  const day=k=>Date.UTC(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100);
+  return day(before)-day(wk)>=14*86400000;
+}
 function raidWeek(ch,heroic=false) {
   const k=heroic?'khHeroWeek':'raid', wk=weekKey(Date.now()), r=ch[k];
-  if (!r || r.wk!==wk || !Array.isArray(r.done)) ch[k]={wk,done:[]};
+  if (!r || khWeekChanged(r.wk,wk) || !Array.isArray(r.done)) ch[k]={wk,done:[]};
   return ch[k];
 }
 function raidMark(ch, boss, heroic=false) { const r = raidWeek(ch,heroic); if (r.done.indexOf(boss) < 0) r.done.push(boss) }

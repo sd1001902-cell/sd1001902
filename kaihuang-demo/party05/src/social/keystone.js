@@ -168,14 +168,23 @@ function ksChat(W, f, p, on0) {
   else if (topic === 'brag') { o.lv = P.best; o.score = P.score; say(KS_T.brag); if (R() < .7) follow(KS_T.bragR, 1 + Math.floor(R() * 2)) }
   else if (topic === 'blame') { say(KS_T.blame); if (R() < .4) follow(KS_T.blameR, 1) }
   else if (topic === 'thanks') { o.lv = clamp(CH.ksWeekBest ? CH.ksWeekBest.lv : lv, KS_MIN, 18); say(KS_T.thanks) }
-  else if (topic === 'call') { o.score = ksScore(CH); say(KS_T.call) }
+  else if (topic === 'call') {
+    o.score=ksScore(CH);
+    if(CH.keystone&&ksNeedRoles().includes(ksRoleP(p))){
+      o.dg=CH.keystone.dg;o.lv=CH.keystone.lv;
+      say(['@{me} 带我打 +{lv} {dg} 呗？','@{me} 求带 +{lv} {dg}，一起走吗？']);
+    }else say(['{me} 的秘境分 {score}，有空交流下吗？']);
+  }
   return true;
 }
 /* —— 公会频道：guildStarter 先问这里；成员点名找会长（玩家）带车 —— */
 function ksGuildChat(W, g, p, others) {
   if (!KS_ON || !CH || !ksOpen(CH) || !ksPeep(W, p) || SOC.rnd() > .22) return false;
   const R = SOC.rnd, lv = CH.keystone ? CH.keystone.lv : clamp(ksPeep(W, p).best, KS_MIN, 18);
-  socGSay(g, p.i, socStyle(socFill(socPick(KS_T.gCall, R), p, W, { lv, me: CH.name, aff: KS_AFF[ksWorstAff(lv)].n }), p));
+  const lines=CH.keystone&&ksNeedRoles().includes(ksRoleP(p))?
+    ['@{me} 带我打 +{lv} {dg} 吗？','@{me} 求带 +{lv} {dg}，我有空','@{me} 你开 +{lv} {dg}，一起走？']:
+    ['会长，这周{aff}怎么打？','{me} 这周宝箱开了吗','谁有 +{lv} 的镇石 带我一个'];
+  socGSay(g,p.i,socStyle(socFill(socPick(lines,R),p,W,{lv,dg:CH.keystone?.dg,me:CH.name,aff:KS_AFF[ksWorstAff(lv)].n}),p));
   return true;
 }
 

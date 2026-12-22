@@ -222,7 +222,82 @@ function khChatSpec(p,r){
   const i=botTree(p.c,p.n), T=TREE[p.c];
   return (T[i].role||'dps')===r?i:T.findIndex(t=>(t.role||'dps')===r);
 }
+// 点名邀请只保存在当前会话，按频道隔离，时间到或角色改变即失效。
+const khChatIsKey=x=>/[+＋]\s*\d+|秘境|镇石|冲层|\d+\s*层/.test(x);
+function khChatKeyLevel(x){
+  const m=x.match(/[+＋]\s*(\d+)|(\d+)\s*层/);
+  return m?+(m[1]||m[2]):null;
+}
+function khChatInvite(W,chn,m){
+  const ch=CH,p=W?.P[m.s],x=m.x;
+  if(!ch||!p||p.f!==ch.fac||p.n===ch.name||!x||typeof x!=='string'||!x.includes('@'+ch.name)&&!x.includes('＠'+ch.name))return;
+  const tail=x.split('@'+ch.name).pop().split('＠'+ch.name).pop();
+  if(!/^(?:[\s，,!！：:+＋]|来|走|缺|求|带|打|组|要|一起|开|你|我)/.test(tail)||!/来|走|缺|开|一起|带|冲层|组队|打本/.test(x))return;
+  const key=khChatIsKey(x),own=/求带|带我|你开|你的镇石|带带/.test(x);
+  const dg=DG_LIST.find(id=>x.includes(DUNGEON[id].n))||(key&&own&&ch.keystone?.dg);
+  if(!dg||key&&!KS_DG.includes(dg))return;
+  const lv=key&&(khChatKeyLevel(x)??(own?ch.keystone?.lv:null));
+  if(key&&!(lv>=KS_MIN&&lv<=KS_TOP))return;
+  const a={owner:ch,guild:chn==='g'?ch.guild:null,i:p.i,p,dg,t:m.t,until:m.t+5*60e3};
+  if(key)a.ks={dg,lv,own};
+  (SOC.invited||={})[chn]=a;
+}
+function khChatAccept({W,chn,x,now,target}){
+  if(!/^(?:来|好|行|走|1)[！!。.,，~～\s]*$/.test(x.trim()))return false;
+  const a=SOC.invited?.[chn];
+  if(!a||target&&a.p!==target)return false;
+  delete SOC.invited[chn];
+  if(a.owner!==CH||a.p!==W.P[a.i]||a.guild&&CH.guild!==a.guild||now<a.t||now>=a.until)return false;
+  if(!khChatAvailable(W,a.p,chn,a.dg,now))return khChatNotice(chn,'对方现在不能组队，稍后再约。');
+  if(a.ks){
+    if(!ksOpen(CH)||socLv(W,a.p,now)<LV_CAP||!ksNeedRoles().includes(ksRoleP(a.p)))return khChatNotice(chn,'当前等级或职责不能加入这辆车。');
+    if(a.ks.own&&(a.dg!==CH.keystone?.dg||a.ks.lv!==CH.keystone.lv))return khChatNotice(chn,'镇石已变，按现在的本和层数重新约一次吧。');
+  }else if(!khLetterAllowed(a.dg,now))return khChatNotice(chn,dgWhy(a.dg)||'请先确认副本条件和本周进度。');
+  const role=a.ks?ksRoleP(a.p):TREE[a.p.c][botTree(a.p.c,a.p.n)].role||'dps';
+  SOC.lfg={owner:CH,guild:a.guild,chn,dg:a.dg,ks:a.ks,invited:true,ids:[a.i],roles:[role],until:a.until};
+  return khTalkReply(chn,a.p,'来啦，'+(a.ks?'+'+a.ks.lv+' ':'')+DUNGEON[a.dg].n+'，点「去组队」！');
+}
+function khChatKeyAnswer({W,chn,x,now,pool,target}){
+  if(!/词缀|周宝箱|每周宝箱|镇石|升层|冲层|秘境/.test(x))return false;
+  const ask=/哪|怎么|咋|为什么|如何|啥|什么|几层|领取|怎么领|能领|在哪|多久|谁懂|请问|[?？]/.test(x);
+  let body='';
+  if(/词缀/.test(x)&&(ask||/这周|本周/.test(x)))body='这周是'+ksAffixes(2,now).map(id=>KS_AFF[id].n).join('、')+'，5 层起再加'+KS_AFF[ksAffixes(5,now)[1]].n+'。';
+  else if(/周宝箱|每周宝箱/.test(x)&&ask)body='上周打完秘境，回主城点秘境碑，打开周宝箱选部位。';
+  else if(/升层|冲层|镇石.*升|秘境.*升/.test(x)&&ask)body='用自己的镇石限时过本升 1 层，用时不超过八成升 2 层，六成内升 3 层。';
+  else if(/镇石/.test(x)&&/怎么来|怎么拿|哪.*[来拿领获出找]|获得|掉落|获取|没镇石|咋来|怎么得|怎么领/.test(x))body='满 '+LV_CAP+' 级回主城会拿到 2 层镇石，在集合石选「秘境」。';
+  else if(/秘境/.test(x)&&/怎么开|哪.*进|在哪|几级|多少级/.test(x))body='满 '+LV_CAP+' 级回主城，点秘境碑或集合石里的「秘境」。';
+  if(!body)return false;
+  if(!KS_ON)body='秘境暂时还没开放。';
+  const p=target||pool.find(p=>socLv(W,p,now)>=LV_CAP)||pool[0];
+  return p?khTalkReply(chn,p,body):khChatNotice(chn,body);
+}
+function khChatKeyParty({W,chn,x,dg,pool,now,target}){
+  const note=t=>khChatNotice(chn,t);
+  if(!ksOpen(CH))return note('满 '+LV_CAP+' 级开放秘境。');
+  if(!/缺|来|喊|走|打|开|带|组|冲|约|补|找|求|上车|一起/.test(x))return note('说一下秘境名字、层数和缺什么位置吧。');
+  ksSync(CH);
+  const own=!/求带|带我|求组|求车|蹭车|上车|你开/.test(x);
+  const key=CH.keystone,lv=khChatKeyLevel(x)??key?.lv;
+  dg=dg||key?.dg;
+  if(!KS_DG.includes(dg)||!(lv>=KS_MIN&&lv<=KS_TOP))return note('请核对秘境名字与层数，镇石从 '+KS_MIN+' 层开始。');
+  const title='+'+lv+' '+ksDgN(dg);
+  if(own&&(!key||key.dg!==dg||key.lv!==lv))return note('没有对应的 '+title+' 镇石。想坐别人的车，可以喊「求组 '+title+'」。');
+  const need=ksNeedRoles(),kicked=ksSocOf(CH,now),wk=ksWeekN(now);
+  const job=/治疗|奶|加血|heal/i.test(x)?'heal':/坦|[Tt]|拉怪/.test(x)?'tank':/输出|打手|dps/i.test(x)?'dps':'';
+  const ready=p=>khChatAvailable(W,p,chn,dg,now)&&socLv(W,p,now)>=LV_CAP&&need.includes(ksRoleP(p))&&!ksKickedNow(kicked,p.i,wk);
+  let p;
+  if(own)p=(target?[target]:pool).find(q=>ready(q)&&(!job||ksRoleP(q)===job));
+  else{
+    const group=ksGroups(now).find(gr=>gr.dg===dg&&gr.lv===lv&&gr.miss.includes(roleOfChar(CH))&&
+      (!target||gr.lead===target.i)&&ready(W.P[gr.lead])&&ksApplyTo(gr).ok);
+    if(group)p=W.P[group.lead];
+  }
+  if(!p)return note(title+' 现在没有合适的'+(own?job?ROLE_N[job]:'队友':'车')+'，过会儿再试。');
+  SOC.lfg={owner:CH,guild:chn==='g'?CH.guild:null,chn,dg,ks:{dg,lv,own},ids:[p.i],roles:[ksRoleP(p)],until:now+5*60e3};
+  return khTalkReply(chn,p,own?'我打'+ROLE_N[ksRoleP(p)]+'，'+title+' 算我一个！':'来我这辆 '+title+'，位置留好了！');
+}
 function khChatParty({W,chn,x,dg,pool,now,target}){
+  if(khChatIsKey(x))return khChatKeyParty({W,chn,x,dg,pool,now,target});
   const s=x.toLowerCase().replace(/\s+/g,'').replace(/【[^】]*】/g,'');
   if(/一起打过|打过几|上次|还记得|缺什么|缺啥/.test(s))return false;
   const wantStart=s.search(/(?:缺|找|求|喊|来|招|有没有|组|补|还要)(?:[一两二三俩123个名位只]+)?(?:坦|[主副]坦|防骑|盾战|t|奶|治疗|加血|拉怪|抗怪|heal|输出|打手|dps|战士|猎人|刺客|圣骑|牧师|法师)/);
@@ -246,7 +321,7 @@ function khChatParty({W,chn,x,dg,pool,now,target}){
   const D=DUNGEON[dg], why=dgWhy(dg);
   if(why)return note(D.n+' · '+why);
   const {ix,S,B}=MEET.chatSlots(dg), team=ix?'乙队':'甲队';
-  const L=old&&old.dg===dg&&old.ix===ix?old:{owner:CH,guild:chn==='g'?CH.guild:null,chn,dg,ix,ids:[],roles:[]};
+  const L=old&&!old.invited&&!old.ks&&old.dg===dg&&old.ix===ix?old:{owner:CH,guild:chn==='g'?CH.guild:null,chn,dg,ix,ids:[],roles:[]};
   const members=new Set(B.filter(Boolean).map(m=>m.n));
   const open=S.filter((r,i)=>!B[i]).map(r=>r.r);
   if(!open.length){if(L===old)SOC.lfg=null;return note(team+'已满，可在集合石切队或调整人选。')}
@@ -317,8 +392,17 @@ function khChatGo(chn){
   const L=khChatLfg(chn);
   if(!L)return khChatNotice(chn,'应约已到期或队友已下线，请重新喊人。');
   if(G)return khChatNotice(chn,'回主城后就能去集合石组队。');
+  if(L.ks){
+    const m={i:L.ids[0],dg:L.dg,ks:L.ks,state:'go',until:L.until};
+    return khPalKeyAction(m,'go',()=>openSoc(chn));
+  }
   const why=dgWhy(L.dg);
   if(why||!dgOpen())return khChatNotice(chn,why||'先完成寻找遗迹入口的任务。');
+  if(L.invited){
+    const plan=khLetterPlan(SAVE.soc.P[L.ids[0]],L.dg,true);
+    if(!plan)return khChatNotice(chn,'阵容或进度变了，请重新约队。');
+    MEET.open(L.dg,()=>openSoc(chn),plan);return true;
+  }
   MEET.open(L.dg,()=>openSoc(chn),L);
 }
 function khChatSeat(q,L){
@@ -342,7 +426,7 @@ let khTalkOwner=null,khTopics={};
 function khTalkSession(ch){
   if(khTalkOwner===ch)return;
   if(khTalkOwner){
-    Object.assign(SOC,{q:[],gOn:null,run:null,lfg:null,brag:'',fresh:{},introT:0,partyNotice:null,pollT:0,nextW:0,nextG:0});
+    Object.assign(SOC,{q:[],invited:{},gOn:null,run:null,lfg:null,brag:'',fresh:{},introT:0,partyNotice:null,pollT:0,nextW:0,nextG:0});
     if(typeof SOCU!=='undefined'){SOCU.folk=null;SOCU.tab='w';SOCU.gv='';SOCU.pendingMember=null;SOCU.lineC={}}
   }
   khTalkOwner=ch;khTopics={};

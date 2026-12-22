@@ -62,7 +62,7 @@ function khLettersValid(rel,W){
     (m.item===undefined||typeof m.item==='string'&&Object.hasOwn(ITEM,m.item))&&
     (m.gift===undefined||m.gift===10&&m.kind==='share')&&
     (m.sent===undefined||typeof m.sent==='string'&&m.sent.length<=30)&&
-    (m.issue===undefined||typeof m.issue==='string'&&/^(case|offer)\d+$/.test(m.issue))&&
+    (m.issue===undefined||typeof m.issue==='string'&&/^(case|offer|mood)\d+$/.test(m.issue))&&
     (m.topic===undefined||typeof m.topic==='string'&&Object.hasOwn(KH_REUNION_THREADS,m.topic))&&
     (m.dg===undefined||DG_LIST.includes(m.dg))&&(m.state===undefined||states.includes(m.state))&&
     [m.answer,m.reply].every(s=>s===undefined||typeof s==='string'&&s.length<=200)&&
@@ -132,6 +132,11 @@ function khLetterActions(m){
   const now=socNow(),p=SAVE.soc?.P[m.i];
   if(!p||p.f!==CH.fac||p.n===CH.name)return [];
   const btn=(key,label,primary=false)=>({key,label,primary});
+  if(m.issue?.startsWith('mood')){
+    const u=khLifeMember(CH.guild,p);
+    return u?.warnedAt!=null&&m.issue==='mood'+u.warnedAt&&khLifeTrust(u)<36&&now-(u.talkedAt||0)>=KH_MAIL_DAY?
+      [btn('stay','挽留',true),btn('leave','好走')]:[];
+  }
   if(m.issue){
     const card=khAffCards().find(a=>a.i===m.i&&a.id===m.issue);
     return card?card.actions.map(a=>btn(a.key,({explain:'一起复盘',wait:'下次优先',stay:'挽留',review:'好走',leave:'确认转会'})[a.key]||a.label,a.primary)):[];
@@ -158,6 +163,14 @@ function khLetterActions(m){
 function khLetterAct(m,key,back){
   if(!khLetterActions(m).some(a=>a.key===key)){back();return}
   const W=SAVE.soc,p=W.P[m.i],now=socNow(),kind=khRelProfile(p).style;
+  if(m.issue?.startsWith('mood')){
+    const keep=key==='stay',before={...m};
+    m.read=true;m.state='reply';m.answer=keep?'留下吧，下次一起打':'好走，以后有空一起玩';
+    m.reply=keep?'好，咱们再试试':'谢谢你，以后再约';
+    // 使用原有挽留、离会事务，把两条回话同批写盘。
+    if(!(keep?khLifeTalk(CH.guild,p,true):khGuildDismiss(CH.guild,p)))Object.assign(m,{state:undefined,answer:undefined,reply:undefined},before);
+    back();return;
+  }
   if(m.issue)return khAffAct({id:m.issue,i:m.i},key,back,m);
   if(m.gift||m.kind==='share'&&!m.topic&&!m.dg){
     const a=khLetterActions(m).find(a=>a.key===key);
@@ -364,6 +377,13 @@ function khLettersTick(W,now=socNow()){
 
 // 只转发确实发生的事。分享附上当时的装备编号，换装后仍能查看。
 function khPalUpdates(W,now,mail){
+  for(const u of CH.guild?.mem||[]){
+    if(u.warnedAt==null||u.warnedAt>now||khLifeTrust(u)>=36||now-(u.talkedAt||0)<KH_MAIL_DAY)continue;
+    const issue='mood'+u.warnedAt;
+    if(mail.some(m=>m.i===u.i&&m.issue===issue))continue;
+    const m=khPalPost(CH,W.P[u.i],'会长，我有点想离会，能聊聊吗？','hello','',now);
+    if(m){m.issue=issue;return true}
+  }
   for(const a of khAffCards()){
     if(!/^(case|offer)/.test(a.id)||mail.some(m=>m.issue===a.id&&m.i===a.i))continue;
     const p=W.P[a.i],o=CH.guild.aff;
@@ -436,7 +456,10 @@ function khPalKeyAction(m,key,back){
     const before={...m};
     m.read=true;m.state='met';m.answer='走，现在就打';m.reply='来了！';
     if(ks.own?ksStart(team):live&&ksCanJoin(old)?ksJoin(old):
-      saveGame()&&(ksLaunch(ks.dg,ks.lv,{aff:ksAffixes(ks.lv),own:false,host:p.n},team),true))return true;
+      saveGame()&&(ksLaunch(ks.dg,ks.lv,{aff:ksAffixes(ks.lv),own:false,host:p.n},team),true)){
+      if(SOC.lfg?.ks===ks)SOC.lfg=null;
+      return true;
+    }
     Object.assign(m,{state:undefined,answer:undefined,reply:undefined},before);back();return false;
   };
   if(!ks.own)return go();

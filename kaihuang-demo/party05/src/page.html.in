@@ -63,7 +63,7 @@
           </div>
           <section id="kcPanel">
             <div class="kc-line"><strong id="kcState" role="status" aria-live="polite">本机存档</strong>
-              <button id="kcCompare" class="kh-relic" hidden>对比进度</button><button id="kcNow">立即同步</button></div>
+              <button id="kcUpgrade" class="kh-relic" hidden>换上新版</button><button id="kcCompare" class="kh-relic" hidden>对比进度</button><button id="kcNow">立即同步</button></div>
             <div id="kcGrid" class="kh-columns">
               <div><h3>本机云存档</h3>
                 <div id="kcHero"></div>
@@ -97,7 +97,7 @@
           </div>
           <div class="kh-local"><b>本地备份</b><button id="khExport">导出文件</button><button id="khImport">导入文件</button><button id="khUndo" hidden>上次存档</button><button id="kcReturn" hidden>替换前</button><button id="kcOrigin" hidden>升级前</button><button id="khArchives" hidden>找回备份</button></div>
           <div id="khArchivesList" hidden></div>
-          <div class="kh-local kh-offline"><b>离线</b><span id="khOffline">正在准备离线缓存…</span></div>
+          <div class="kh-local kh-offline"><b>离线</b><span id="khOffline">正在准备离线缓存…</span><button id="khMusicAll" hidden>下载全部音乐（约 27 MB，建议连 Wi-Fi）</button></div>
           <input type="file" id="khFile" hidden>
         </div>
         <div id="khOffer" class="kh-center" hidden>

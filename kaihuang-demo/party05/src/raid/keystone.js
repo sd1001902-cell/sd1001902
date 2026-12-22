@@ -31,7 +31,7 @@ const KS_AFF = {
 };
 const KS_WEEK = ['taotie', 'xiangliu', 'xingtian', 'bifang'], KS_HARD = ['kunhua', 'jiuying'];
 const KS_ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
-MOB.ks_kunmiao = { n: '小鲲', art: ['dy', 'chiru', 1.05, 'hue-rotate(190deg) saturate(1.25)'], hp: 1500, dmg: 120, iv: 1.6, spd: 150, r: 13, aggro: 200, prio: 2 };
+MOB.ks_kunmiao = { n: '小鲲', art: ['dy', 'chiru', 1.05], hp: 1500, dmg: 120, iv: 1.6, spd: 150, r: 13, aggro: 200, prio: 2 };
 
 /* —— 周数、词缀 —— */
 function ksWeekN(t = Date.now()) {
@@ -66,9 +66,13 @@ function ksSetChests(ch,list){
 function ksSync(ch, t = Date.now()) {
   if (!ch) return;
   const wk = weekKey(t), k = ch.keystone;
-  if (k && k.wk !== wk) { k.lv = Math.max(KS_MIN, k.lv - 1); k.wk = wk }
+  if (k && khWeekChanged(k.wk,wk)) {
+    if(k.wk<wk)k.lv=Math.max(KS_MIN,k.lv-1);
+    k.wk=wk;
+  }
   const b = ch.ksWeekBest;
-  if (b && b.wk !== wk) {
+  if (b && khWeekChanged(b.wk,wk)) {
+    if(b.wk>wk){b.wk=wk;return}
     const queue=ksChests(ch), old=queue.find(x=>x.wk===b.wk);
     if(old)old.lv=Math.max(old.lv,b.lv);
     else if(b.lv>=KS_MIN)queue.push({lv:b.lv,wk:b.wk});
@@ -461,7 +465,7 @@ function ksFinish(G) {
 function ksApply(ch, G, rnd = MRND) {
   const K = G.ks, r = K && K.res; if (!r || K.paid) return null; K.paid = true;
   ksSync(ch);
-  const wk = weekKey(Date.now()), out = { ...r, lv: K.lv, dg: K.dg, own: K.own };
+  const wk = Math.max(weekKey(Date.now()),ch.keystone?.wk||0,ch.ksWeekBest?.wk||0), out = { ...r, lv: K.lv, dg: K.dg, own: K.own };
   out.score0 = ksScore(ch);
   const rec = { lv: K.lv, time: Math.round(r.time), inTime: r.inTime }, old = ch.ksBest && ch.ksBest[K.dg];
   if (ksDgScore(rec, K.dg) > ksDgScore(old, K.dg)) { (ch.ksBest || (ch.ksBest = {}))[K.dg] = rec; out.best = true }

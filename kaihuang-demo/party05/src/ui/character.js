@@ -29,7 +29,7 @@ function paintMob(cv, id) {
   const portrait=khBestiary.find(id);
   if(portrait)khBestiary.portrait(c,portrait,W,H);
   else if (k === 'dy') { const bb = (KH_BRUSH4 && khPins4[art[1]] || dySprite(art[1],id).bb), box=KH_BRUSH4&&khFrame4[art[1]],u=(box?Math.min(W*.88/box[0],H*.76/box[1]):Math.min(W*.78/bb[2],H*.7/bb[3]))/DY_K; drawDy(c, W / 2, H * .86, art[1], { variant:id,s: u, dir: 1, t: 1 }) }
-  else if (k === 'dyb') { const bb = dyBossBox(art[1]), box=KH_BRUSH4&&khFrame4[art[1]],u=(box?Math.min(W*.86/box[0],H*.74/box[1]):Math.min(W*.84/bb[2],H*.74/bb[3]))/DY_K; drawDyBoss(c, W / 2, H * .88, art[1], { s: u, dir: 1, t: 1.2 }) }
+  else if (k === 'dyb') { const bb = dyBossBox(art[1]), box=KH_BRUSH4&&khFrame4[art[1]],u=(box?Math.min(W*.86/box[0],H*.74/box[1]):Math.min(W*.84/bb[2],H*.74/bb[3]))/DY_K; drawDyBoss(c, W / 2, H * .88, art[1], { variant:id,s: u, dir: 1, t: 1.2 }) }
   else if (k === 'beast') drawBeast(c, W * .47, H * .84, art[1], { s: Math.min(W / 60, H / 46), a: .42, t: 1, walk: .6, mv: 0 });
   else if (k === 'shard') drawShard(c, W / 2, H * .86, { s: Math.min(W / 46, H / 50), t: 1,mother:id==='shardmom', idx: 1 });
   else if (k === 'golem') drawGolem(c, W / 2, H * .94, { s: KH_BRUSH4?Math.min(H*.88/175,W*.88/146):H * .9 / 165, a: PI / 2 - .3, t: 1, act: '', at: 9 });
@@ -236,7 +236,7 @@ function buildMenu() {
     h = '<div class="qcs scroll">' + (all.length ? all.map(Q => { const s = CH.q[Q.id], nd = qNeed(Q), done = s && s.n >= nd; return '<button class="qc' + (Q === S ? ' on' : '') + (s ? '' : ' av') + '" data-id="' + Q.id + '">' + qPic(Q, 132, 78) + '<b>' + Q.n + '</b><span>' + qObj(Q) + '</span>' + (s ? '<div class="pb' + (done ? ' ok' : '') + '"><i style="width:' + (s.n / nd * 100) + '%"></i><u>' + (done ? '回去交' : nd > 1 ? s.n + ' / ' + nd : '进行中') + '</u></div>' : '<div class="pb new"><u>去营地接</u></div>') + '</button>' }).join('') : '<div class="dim" style="margin:auto">手上没有任务' + (dn >= QUEST.length ? '，这一版的任务做完了' : '。出城就是营地，头上有「！」的人有任务') + '</div>') + '</div>' +
       '<div id="idet"><div class="tx">' + (S ? '<b style="font:700 14px var(--serif);letter-spacing:1px;color:#f0e4c4">' + S.n + '</b>　<span class="dim">' + NPC[CH.fac].find(n => n.id === S.npc).n + '</span><br>' + (CH.fac === 'seal' ? S.s : S.t) + rewardHtml(S) : '<span class="dim">已完成 ' + dn + ' / ' + QUEST.length + ' 个任务</span>') + '</div></div>';
   } else {
-    h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
+    h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (['自动','正常','省电'][khQuality()]) + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
       '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 G')+' 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>'+khBasicHint()+'<br>3 级起全队增益自动续期。点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 V')+' 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线挂机每小时获得相当于击杀 ' + IDLE_PER_H + ' 只同级怪的经验。金币和绿装另算，最多积累 ' + IDLE_MAX_H + ' 小时。</div></div>';
@@ -257,7 +257,7 @@ function buildMenu() {
   on('#treset',khResetPrompt);
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
   on('#khGiftMenu',khGiftDialog);
-  on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { FX.low = !FX.low; SAVE.set.low = FX.low ? 1 : 0; resize(); buildMenu() });
+  on('#ssnd', () => { SND_ON = !SND_ON; SAVE.set.snd = SND_ON ? 1 : 0; khSoundSwitch(); sfx('click'); buildMenu() }); on('#slow', () => { SAVE.set.quality=(khQuality()+1)%3;SAVE.set.low=Number(SAVE.set.quality===2);khApplyQuality();saveGame();buildMenu() });
   on('#stut', () => showTut(G?.dgId==='night' ? 'night' : G?.big ? 'raid' : G && G.kind === 'dungeon' ? 'dg' : 'field', () => { buildMenu(); uiShow('menu') }));
   on('#khFaultCopy',khCopyFaults);on('#sback',khAskExit); on('#khSaveMenu',khPortalOpen); on('#sswitch', () => { sfx('click'); if(saveGame())toTitle() });
 }

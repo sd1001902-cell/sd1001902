@@ -59,3 +59,7 @@
 .kh-update{color:#b9f0cf;font-size:14px;letter-spacing:.06em;animation:khUpd 2.4s ease-in-out infinite}
 .kh-update::before{content:'';width:7px;height:7px;border-radius:50%;background:#6fe3a5;box-shadow:0 0 6px #6fe3a5}
 @keyframes khUpd{50%{filter:brightness(1.25)}}
+
+#khGo:disabled,#khSelect:disabled{opacity:.58;cursor:wait}
+#khGo:disabled{font-size:16px;letter-spacing:.08em}
+.kh-offline #khMusicAll{min-height:34px;font-size:13px}

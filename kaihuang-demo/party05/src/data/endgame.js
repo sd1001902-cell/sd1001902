@@ -22,10 +22,10 @@ MOB.tq_jufu = { n: '掷木举父', art: ['dy', 'jufu', 1.6], hp: 3600, dmg: 160,
   m7: [{ k: 'lanes', n: '掷木', cd: 14, first: 5, warn: 2.2, cnt: 2, w: 54, dmg: 520, r: 300, stun: .6 }] };      // 会扔东西的猿：抡起断木砸过来——看地上的影子躲（犀渠「撼林」的小样）
 MOB.tq_min = { n: '寒羽鴖', art: ['dy', 'min', 2], hp: 2600, dmg: 70, iv: 2, spd: 125, r: 14, aggro: 190, ranged: 330, noauto: 1, prio: 2,
   abil: [{ k: 'cast', n: '寒羽', eff: 'bolt', cast: 2.1, dmg: 430, cd: 4.6, first: 1.4, intr: 1 }] };      // 翠羽赤嘴的鸟：读条射寒羽——打断
-MOB.tq_manman = { n: '缚羽蛮蛮', art: ['dy', 'jiegou', 2, 'hue-rotate(170deg) saturate(.8)'], hp: 3400, dmg: 150, iv: 1.7, spd: 140, r: 15, aggro: 160,
+MOB.tq_manman = { n: '缚羽蛮蛮', art: ['dy', 'jiegou', 2], hp: 3400, dmg: 150, iv: 1.7, spd: 140, r: 15, aggro: 160,
   m7: [{ k: 'tether', n: '缚羽', cd: 18, first: 6, t: 6, near: 90, far: 300, pct: .14, stun: 1, pairs: 1 }] };      // 一只翅膀一只眼的鸟：拿羽线把两个人连上（鲲鹏「比翼 / 分飞」的小样）
 // —— 二区「逆流渊」的小怪 ——
-MOB.tq_hui = { n: '断尾化蛇', art: ['dy', 'huashe', 1.5, 'hue-rotate(40deg) saturate(1.2)'], hp: 3600, dmg: 170, iv: 1.6, spd: 135, r: 15, aggro: 150,
+MOB.tq_hui = { n: '断尾化蛇', art: ['dy', 'huashe', 1.5], hp: 3600, dmg: 170, iv: 1.6, spd: 135, r: 15, aggro: 150,
   m7: [{ k: 'regrow', n: '蜕', t: 6, seal: 1, r: 44, back: .5 }] };      // 人面豺身鸟翼蛇行：打死了留一张蜕，6 秒内没人踩上去封住就从蜕里再爬出来（相柳「封颈」的小样）
 MOB.tq_xixi = { n: '同游鳛鳛', art: ['dy', 'xixi', 1.9], hp: 4200, dmg: 175, iv: 1.8, spd: 125, r: 16, aggro: 150,
   m7: [{ k: 'bond', near: 220, guard: .5, heal: .012 }] };      // 十只翅膀的鱼：两条游在一起互相护着（挨的伤害减半、慢慢回血）——拉开打（三祝「同源」的小样）
@@ -49,7 +49,7 @@ MOB.tq_xiangliu = { n: '九首 · 相柳', boss: 1, raid: 1, art: ['dyb', 'xiang
   abil: [{ k: 'cone', n: '巨口', range: 210, half: .8, wind: 1.3, dmg: 1970, cd: 11, first: 6 }],
   m7: [{ k: 'heads', mob: 'tq_shou', start: 3, max: 6, ring: 190, regrow: 10, seal: 1.5, sr: 50, blood: .081, cut: .18, floor: .28, grow: 40 },      // 开打时三个头；砍掉一个留一截断颈：10 秒内有人站上去 1.5 秒封住，不然长出两个（最多六个）。每个头让它少挨一成八的伤害；每 40 秒自己再长一个
     { k: 'chorus', n: '九首齐啸', cd: 26, first: 14, warn: 2.4, pct: .124 }] };                                           // 读条 2.4 秒，全团每人掉「头数 × 4%」的血
-MOB.tq_shou = { n: '相柳之首', art: ['dy', 'xuanshe', 2.2, 'hue-rotate(70deg) saturate(1.3) brightness(.9)'], hp: 40000, dmg: 260, iv: 2.2, spd: 0, r: 18, aggro: 900, ranged: 700, proj: 'vbolt', prio: 2 };      // 一个头：不会走，往人身上吐毒涎
+MOB.tq_shou = { n: '相柳之首', art: ['dy', 'xuanshe', 2.2], hp: 40000, dmg: 260, iv: 2.2, spd: 0, r: 18, aggro: 900, ranged: 700, proj: 'vbolt', prio: 2 };      // 一个头：不会走，往人身上吐毒涎
 // —— 四号：沉渊三祝（议会战：沉祝是这个场地的首领，另两个开打时一起上；三个都倒了才算打完） ——
 MOB.tq_chen = { n: '沉祝 · 渌', boss: 1, raid: 1, art: ['human', 'tq_chen', 1.6], hp: 250000, dmg: 780, iv: 1.8, spd: 105, r: 22, enrage: 300,
   m7: [{ k: 'council', sib: [['tq_xing', .55, .1], ['tq_chao', 0, -.7]], near: 300, guard: .45, heal: .004, inh: 1.25 },      // 另两个祝的位置（按场地半径）；两个祝相距不到 300 码就「同源」：挨的伤害只剩四成五、每秒回 0.4% 血。死一个，剩下的接过它的咒、更凶两成五
@@ -60,7 +60,7 @@ MOB.tq_chao = { n: '潮祝 · 涣', boss: 1, art: ['human', 'tq_chao', 1.6], hp:
   abil: [{ k: 'cast', n: '潮咒', eff: 'bolt', cast: 2.2, dmg: 620, cd: 5, first: 2 }],
   m7: [{ k: 'gore', n: '逆潮', still: 1, cd: 24, first: 7, warn: 3, w: 80, hit: .95, tank: .38, path: .28 }] };         // 站在石台上不动：一股逆流冲向离它最远的人——副坦当最远的那个
 // —— 三区「焚天台」的小怪 ——
-MOB.tq_yiji = { n: '燎原㺔即', art: ['dy', 'yiji', 1.6, 'saturate(1.4) hue-rotate(-12deg)'], hp: 3600, dmg: 165, iv: 1.6, spd: 145, r: 15, aggro: 160,
+MOB.tq_yiji = { n: '燎原㺔即', art: ['dy', 'yiji', 1.6], hp: 3600, dmg: 165, iv: 1.6, spd: 145, r: 15, aggro: 160,
   m7: [{ k: 'kindle', n: '引火', cd: 16, first: 6, cnt: 1, hit: .15, base: .012, grow: .004, clear: .8, min: 2, max: 12, boom: .15 }] };      // 狐身鸟嘴、见了它就起火：给人身上点一把火，奶满了才灭（祝融「焚心」的小样）
 MOB.tq_panzu = { n: '叛卒', art: ['human', 'tq_panzu', 1.15], hp: 4200, dmg: 190, iv: 1.6, spd: 135, r: 14, aggro: 160, abil: [{ k: 'cone', n: '横刀', range: 130, half: .8, wind: 1.2, dmg: 380, cd: 9, first: 4 }] };      // 跟着叛将反了的兵
 MOB.tq_panshe = { n: '叛军弩手', art: ['human', 'tq_panshe', 1.1], hp: 2600, dmg: 120, iv: 2, spd: 125, r: 12, aggro: 190, ranged: 360, proj: 'arrow' };
@@ -70,7 +70,7 @@ MOB.tq_tongtou = { n: '铜头兵', art: ['human', 'tq_tongtou', 1.2], hp: 5400, 
   abil: [{ k: 'line', n: '长矛', wind: 1.1, len: 300, w: 48, dmg: 420, cd: 8, first: 3 }] };      // 铜头铁额的兵：一矛刺穿一条线（蚩尤「矛」的小样）
 MOB.tq_fuyue = { n: '执钺兵', art: ['human', 'tq_fuyue', 1.2], hp: 5000, dmg: 210, iv: 2, spd: 125, r: 16, aggro: 150,
   abil: [{ k: 'cone', n: '大钺', range: 170, half: 1.4, wind: 1.3, dmg: 460, cd: 9, first: 4 }] };      // 抡大钺劈前面大半圈（蚩尤「斧」的小样）
-MOB.tq_shuijing = { n: '倒灌水精', art: ['dy', 'xixi', 2, 'hue-rotate(160deg) saturate(.7) brightness(1.2)'], hp: 3400, dmg: 70, iv: 2, spd: 125, r: 15, aggro: 190, ranged: 330, noauto: 1, prio: 2,
+MOB.tq_shuijing = { n: '倒灌水精', art: ['dy', 'xixi', 2], hp: 3400, dmg: 70, iv: 2, spd: 125, r: 15, aggro: 190, ranged: 330, noauto: 1, prio: 2,
   abil: [{ k: 'cast', n: '回流', eff: 'heal', cast: 2.4, pct: .25, cd: 8, first: 3, intr: 1 }, { k: 'cast', n: '水箭', eff: 'bolt', cast: 2, dmg: 420, cd: 5, first: 1.5, intr: 1 }] };      // 共工的水：给同伴回血，打断、先杀
 // —— 五号：祝融（焚天台上的火神，被共工的洪水逼急了） ——
 MOB.tq_zhurong = { n: '赤帝 · 祝融', boss: 1, raid: 1, art: ['dyb', 'zhurong', 1.35], hp: 640000, dmg: 1490, iv: 1.9, spd: 100, r: 42, enrage: 280,

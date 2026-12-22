@@ -241,7 +241,7 @@ function socDgPick() { const a = socDgs(CH.lv); return a.length ? a[a.length - 1
 function socBragItem() { if (SOC.brag && ITEM[SOC.brag]) return SOC.brag; const b = CH.bag.concat(Object.values(CH.eq)).filter(id => ITEM[id] && ITEM[id].q >= 2); return b.length ? b[b.length - 1] : '' }
 function socQuickHtml(chn) {
   const dg = DUNGEON[socDgPick()].n, it = socBragItem(), g = CH.guild;
-  const a = chn === 'g' ? ['大家好', '开' + dg + ' 来人', '谢谢大家', '有人一起吗', '晚安', '哈哈哈'] : ['大家好', dg + '来人', '谢谢', '哈哈哈', '有人一起练级吗', g ? '【' + g.n + '】招人' : '求个公会'];
+  const a = chn === 'g' ? ['大家好', '开' + dg + ' 来人', '谢谢大家', '有人一起吗', socBye(socHour(socNow())), '哈哈哈'] : ['大家好', dg + '来人', '谢谢', '哈哈哈', '有人一起练级吗', g ? '【' + g.n + '】招人' : '求个公会'];
   if (it) a.splice(chn === 'g' ? 3 : 4, 0, '晒一下【' + ITEM[it].n + '】');
   return '<div class="sq">' + a.map(x => '<button data-q="' + esc(x) + '">' + socTxt(x) + '</button>').join('') + '</div>';
 }
@@ -250,13 +250,13 @@ const socLfgHtml=()=>'<div id="soc-ready" class="slfg"></div>';
 function socRefreshParty(){
   const bar=$('#soc-ready');if(!bar)return;
   const chn=SOCU.tab,L=khChatLfg(chn),W=SAVE.soc;
-  const key=L?[chn,L.dg,...L.ids,...L.roles,!!G].join('|'):'';
+  const key=L?[chn,L.dg,L.ks?.lv,L.ks?.own,...L.ids,...L.roles,!!G].join('|'):'';
   if(bar.khKey===key)return;
   bar.khKey=key;
   const list=$('#slog'),near=list&&list.scrollHeight-list.scrollTop-list.clientHeight<40;
   if(!L){bar.innerHTML='';return}
   bar.innerHTML=L.ids.slice(0,3).map(i=>socFaceCv(i,socLv(W,W.P[i],socNow()),22)).join('')+
-    '<span>'+DUNGEON[L.dg].n+' · '+L.ids.map((i,j)=>esc(W.P[i].n)+'（'+ROLE_N[L.roles[j]]+'）').join('、')+'</span>'+
+    '<span>'+(L.ks?'秘境 +'+L.ks.lv+' ':'')+DUNGEON[L.dg].n+' · '+L.ids.map((i,j)=>esc(W.P[i].n)+'（'+ROLE_N[L.roles[j]]+'）').join('、')+'</span>'+
     (G?'<small>回城组队</small>':'<button class="btn" id="slgo">去组队</button>');
   paintFaces(bar);
   const go=bar.querySelector('#slgo');if(go)go.onclick=()=>khChatGo(chn);
@@ -438,7 +438,13 @@ function socUnderSpot(x, y, u) {
 }
 /* 走在哪：自己站的地方右边那一片空地（左下角是消息条和两个键、左边是商人，都让开） */
 const socFolkX = r => { const b = CITY_L.folk || [.55, .97]; return b[0] + r * (b[1] - b[0]) };      /* 那片空地的左右边由主城排版定（61_city.js 的 cityLay） */
-const SOC_CITY_SAY = ['有人打本吗', '嗨', '等人中…', '去哪练级好', '刚出了蓝装', '组{dg}', '挂机去了', '好热闹', '……', '哈哈', '谁有药水', '今晚刷{dg}', '晚上好', '来了来了'];
+const SOC_CITY_SAY = ['有人打本吗', '嗨', '等人中…', '去哪练级好', '看看装备', '组{dg}', '挂机去了', '好热闹', '……', '哈哈', '谁有药水', '今晚刷{dg}', '晚上好', '来了来了'];
+function socCityTalk(W,p,now){
+  const h=socHour(now),lv=socLv(W,p,now),dg=socDgFor(lv,Math.random);
+  const lines=SOC_CITY_SAY.concat(SOC_HI[socPart(h)]).filter(x=>
+    (!x.includes('{dg}')||dg)&&socFits(x,{lv,h,dn:socDayN(now),g:!!socGuildOf(p)}));
+  return socFill(socPick(lines,Math.random),p,W,{dg});
+}
 function cityFolk(c, fac, t) {
   if (!CH || !SAVE.soc || CH.fac !== fac) return; const W = SAVE.soc, S = CITY_SPOT[fac], Wd = CITY_L.w, Ht = CITY_L.h, now = socNow(), dt = Math.min(.1, FDT || .016), u = Math.min(Wd / 866, Ht / 400);
   const [rear,front]=CITY_L.folkY||[.75,.84];
@@ -459,7 +465,7 @@ function cityFolk(c, fac, t) {
     else { const dx = (f.tx - f.x) * Wd, dy = (f.ty - f.y) * Ht, d = Math.hypot(dx, dy), sp = 46 * u * dt; f.mv = Math.min(1, f.mv + dt * 6); if (d <= sp) { f.x = f.tx; f.y = f.ty; f.st = 'idle'; f.tm = 2 + Math.random() * 7 } else { f.x += dx / d * sp / Wd; f.y += dy / d * sp / Ht; f.walk += sp * .11; if (Math.abs(dx) > 2) f.dir = dx > 0 ? 1 : -1 } }
   }
   F.list = F.list.filter(f => !(f.out && Math.abs(f.x - f.tx) < .01));
-  if (t > F.sayT && F.list.length) { F.sayT = t + 7 + Math.random() * 10; const f = F.list[Math.floor(Math.random() * F.list.length)]; f.say = { x: socFill(SOC_CITY_SAY[Math.floor(Math.random() * SOC_CITY_SAY.length)], W.P[f.i], W), t: t + 3.6 } }
+  if (t > F.sayT && F.list.length) { F.sayT = t + 7 + Math.random() * 10; const f = F.list[Math.floor(Math.random() * F.list.length)]; f.say = { x: socCityTalk(W,W.P[f.i],now), t: t + 3.6 } }
   const ord = F.list.slice().sort((a, b) => a.y - b.y), lab = [];
   for (const f of ord) { const p = W.P[f.i]; if (!p) continue; const X = Wd * f.x, Y = Ht * f.y, k = size(f), S = socFolkSpr(p, f.lv, 1.24 * u), gd = socGuildOf(p); lab.push({ f, X, Y, ny: Y - S.hh * k / (1.24 * u) - 5, n: p.n, g: gd ? '<' + gd.n + '>' : '' }) }
   const nm = cityNames(c, lab), NL = new Map(lab.map(o => [o.f, nm.get(o)]));      /* 名字不叠：挤的只留名字或不写（61_city.js） */

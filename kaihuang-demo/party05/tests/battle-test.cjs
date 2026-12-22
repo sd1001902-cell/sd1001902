@@ -109,6 +109,16 @@ async function probe(file){
   const env={
     Image:art ? function(){
       const img=new canvas.Image();
+      const set=Object.getOwnPropertyDescriptor(canvas.Image.prototype,'src').set;
+      Object.defineProperty(img,'src',{set(url){
+        if(/^maps\/[0-9a-f]{20}\.webp$/.test(url)){
+          const path=require('node:path'),data=fs.readFileSync(path.join(path.dirname(file),url));
+          assert.equal(url,'maps/'+sha(data).slice(0,20)+'.webp');
+          url='data:image/webp;base64,'+data.toString('base64');
+        }
+        assert.match(url,/^data:image\/webp;base64,/);
+        set.call(img,url);
+      }});
       pending.push(img);
       return img;
     } : undefined,

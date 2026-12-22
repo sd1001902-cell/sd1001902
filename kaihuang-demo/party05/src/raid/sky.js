@@ -57,7 +57,6 @@ function mech7Reset(G, e) {      // 脱战（多半是团灭）：机制全清�
 function mech7Down(G, e) {
   if (!e.m7c || e.m7down || e.reset) return false; const L = m7Council(G, e).filter(u => u !== e && m7Live(u)); if (!L.length) return false;
   e.hp = 1; e.down = 1e9; e.m7down = 1; e.stun = 1e9; e.bc = null; e.swing = null; e.act = 'stag'; e.actT = 0; e.m7k = 0; e.m7link = 0;
-  e.def = Object.assign({}, e.def, { art: e.def.art.slice(0, 3).concat(['opacity(.35) saturate(.3) brightness(.8)']) });
   for (let i = G.zones.length - 1; i >= 0; i--) if (G.zones[i].s === e.id) G.zones.splice(i, 1);
   m7Inherit(G, e, L); if (G.boss === e) G.boss = L[0]; ev(G, { k: 'm7down', u: e.id }); return true;
 }

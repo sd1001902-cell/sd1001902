@@ -59,7 +59,7 @@ function kcHistory(list){
     if(!Number.isSafeInteger(id)||id<1||m?.game!=='kh05'||!Array.isArray(m.parents)||
        !m.parents.every(p=>Number.isSafeInteger(p)&&p>0&&p<id)||!/^[A-HJ-NP-Z2-9]{16}$/.test(m.op))
       throw Error('这份云档不兼容，未改动进度');
-    return {id,op:m.op,parents:m.parents,stamp:row.t||m.t};
+    return {id,op:m.op,parents:m.parents,stamp:row.t||m.t,ver:typeof m.ver==='string'?m.ver:''};
   }).sort((a,b)=>b.id-a.id);
   // RPC 只追加快照，不提供条件更新。父列表记录写前见过的版本，两个同时写入者会留下两个分支。
   const parents=new Set(rows.flatMap(v=>v.parents));
@@ -77,8 +77,15 @@ async function kcRead(keys,row){
   try{
     const v=JSON.parse(await khOpenBox(packet.slice(KC_TAG.length),keys));
     if(v.op!==row.op||JSON.stringify(v.parents)!==JSON.stringify(row.parents))throw Error();
-    return await khUnpackSave(v.pack);
-  }catch{throw Error('云档校验失败，已保留本机存档')}
+    const restored=await khUnpackSave(v.pack);
+    KC.upgrade=false;return restored;
+  }catch{
+    if(row.ver&&khVer()&&row.ver!==khVer()){
+      KC.upgrade=true;
+      throw Error('这一页与云档版本不同，请点「换上新版」再同步，已保留本机进度')
+    }
+    throw Error('云档校验失败，已保留本机存档')
+  }
 }
 function kcMessage(s,mode=''){
   KC.notice=s;KC.mode=mode;
@@ -176,7 +183,7 @@ async function kcPut(keys,list,save,state,raw,keep){
   kcSave({...KC.meta,sending:{op,...state,stale}});
   KC.putAt=Date.now();KC.urgent=false;
   const response=await kcRpc('cs_put',{p_code:keys.addr,p_dev:KC.meta.dev,p_data:data,
-    p_meta:{game:'kh05',op,parents,t:Date.now(),sz:data.length}},keep);
+    p_meta:{game:'kh05',ver:khVer(),op,parents,t:Date.now(),sz:data.length}},keep);
   const after=await kcList(keys,keep);
   kcValid();
   const mine=after.rows.find(x=>x.op===op);

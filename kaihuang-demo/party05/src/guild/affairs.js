@@ -27,7 +27,7 @@ function khAffCase(g,p,it,kind,t,w=-1){
   a.cases.unshift({key:++a.seq,i:p.i,item:it.id,kind,t,w});
   const msg=kind==='wait'?'几次没轮到我了，能一起看看分装记录吗？':
     kind==='favor'?'装备总给同一个人，我心里有点过不去。':'这件我换了也很合适，能讲讲为啥这么分吗？';
-  khLifeLog(g,p.n+' 想谈谈【'+it.n+'】的分配。去「故交」看看。',[p.i],t);
+  khLifeLog(g,p.n+' 想谈谈【'+it.n+'】的分配。去「好友」查看私信。',[p.i],t);
   if(kind!=='wait')socGSay(g,p.i,msg,t);
 }
 // 双方都确实能穿、确实提升才比较。手动赠予和会长指定橙装才计入偏袒。

@@ -681,7 +681,7 @@ const wild4 = (()=>{
   // 变体只按已有的怪物 id 启用。四帧缓存各自独立，动作参数和足点与基础造型一致。
   let form;
   const forms={
-    jiaxing:'xingxing',lb_chi:'chiru',tg_chiru:'chiru',panmu:'xuangui',lb_gui:'xuangui',
+    ks_kunmiao:'chiru',jiaxing:'xingxing',lb_chi:'chiru',tg_chiru:'chiru',panmu:'xuangui',lb_gui:'xuangui',
     tg_feiyi:'feiyi',hanfei:'feiyi',cihao:'haozhi',silou:'tulou',tq_min:'min',jiajiao:'jiao',
     t_yihuai:'menghuai',chimeng:'menghuai',haozhu:'zhujian',tg_changshe:'changshe',xg_youyan:'youyan',
     d_heluo:'heluo',lb_zhu:'zhubie',leibie:'zhubie',xg_hu:'zhuru',e_heyu:'heyu',lb_luo:'luoyu',tg_luoyu:'luoyu',shuzao:'zaochi',e_shukui:'zaochi',
@@ -795,6 +795,7 @@ const wild4 = (()=>{
   }
   function fishForm(){
     switch(form){
+      case 'ks_kunmiao':stripes(-2.3,-1,.04,ivory,2);drift(-6.8,.7,-.12+sin(t*10)*.14,.82,'#46c7e4',ivory);break;
       case 'lb_chi':stripes(-2.3,-.88,-.05,gold,1);crest(.04,-5.13,.04,.69,'#fe9b24',cream,2);break;
       case 'tg_chiru':stripes(-2.31,-1.57,.18,'#ffcb65',2);drift(-7.45,1.05,-.15+sin(10*t)*.13,.72,red,gold);break;
       case 'd_heluo':crest(3.56,-3.04,-.13,.84,'#4db5b0','#beeee3',2);stripes(-1.36,1.5,.07,r,1);break;
@@ -840,9 +841,19 @@ const wild4 = (()=>{
     }
   }
 
+  // 和野外同族共用步态、轮廓，四色直接落进各形态的四帧图块和图鉴。
+  const formInk={
+    tq_manman:['#442548','#815781','#cf8fa1','#ffe4b6'],
+    tq_hui:['#153835','#3d8463','#9dd677','#f7ecac'],
+    tq_shou:['#471d36','#934446','#ef9c53','#ffe1a9'],
+    tq_yiji:['#5f1022','#ce301f','#ff8139','#fff19e'],
+    tq_shuijing:['#14384e','#267e85','#63cfbd','#e9fff1'],
+    ks_kunmiao:['#152d59','#276fa2','#67d5d8','#e6fff9']
+  };
   function paint(k,a,tm,s,variant){
     form=variant&&forms[variant]===k?variant:'';
-    id=k;p=a[1];t=tm;[d,m,h,r]=color[k];
+    id=k;p=a[1];t=tm;[d,m,h,r]=formInk[form]||color[k];
+    if(form==='ks_kunmiao')p={...p,face:'#8ae3df',scale:'#defff5'};
     const q=tune[id];c.lineCap=c.lineJoin='round';
     if(q){c.translate(q[0]/s,q[1]/s);c.scale(q[2],q[2])}
     if(p.head)beast();
