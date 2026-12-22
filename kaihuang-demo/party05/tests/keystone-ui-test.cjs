@@ -122,6 +122,48 @@ function exercise(){
   check.ok(g.ks.paid&&g.ks.done);check.equal(CH.keystone.lv,5,'半路回城不再多扣');
   loadGame();check.equal(CH.keystone.lv,5);
 
+  // 旧档不保存战斗现场。试跑低层和顶层，半路换道、团灭、刷新、重新开本和回城。
+  for(const id of KS_DG)for(const lv of [KS_MIN,KS_TOP]){
+    CH.keystone={dg:id,lv,wk};
+    check.ok(ksStart());
+    const run=G,k=run.ks,drop=Math.max(KS_MIN,lv-1),pick=(l,p)=>
+      run.units.filter(e=>e.team===1&&e.alive&&e.starLane===l&&e.starPack===p);
+    check.ok(ksStarOrder(run,2,1));
+    const fight=(l,p)=>{
+      const pack=pick(l,p);check.ok(pack.length);
+      check.ok(ksStarOrder(run,0,l));engage(run,pack[0],run.tank);
+      tickG(run);run.ev.length=0;
+      return pack;
+    };
+    const first=fight(0,0);
+    for(const e of first)kill(run,e,run.tank);
+    tickG(run);
+    check.equal(k.sup,1500);check.equal(k.star.relay,null);
+    const next=fight(2,0);kill(run,next[0],run.tank);
+    const got=k.sup,elapsed=ksTime(run),down=k.deaths;
+    for(const u of run.party)if(u.alive)kill(run,u,null);
+    for(let j=0;j<300&&run.state!=='wipe';j++)tickG(run);
+    check.equal(run.state,'wipe');check.ok(k.deaths>down);
+    retryStage(run);
+    check.ok(ksTime(run)>=elapsed&&k.go,'重试清掉了计时或罚时');
+    check.deepEqual(k.star.plan,{0:2,2:1});check.equal(k.sup,got);
+    check.equal(pick(0,0).length,0);check.equal(pick(2,0).length,next.length-1);
+    for(const p of [0,1]){
+      for(const e of fight(2,p))kill(run,e,run.tank);
+      tickG(run);
+    }
+    check.equal(k.star.relay,2);check.equal(k.sup,4500);
+    check.equal(run.units.filter(e=>e.ksWave).length,5,'换道只触发一拨守卫');
+    check.ok(saveGame());G=null;loadGame();
+    check.deepEqual(CH.keystone,{dg:id,lv:drop,wk},'刷新时不重复扣层');
+    check.ok(ksStart());
+    check.equal(G.ks.lv,drop);check.equal(G.ks.sup,0);check.equal(G.ks.star.relay,null);
+    check.equal(G.ks.star.plan[2],0);check.equal(G.ks.star.open,id!=='ruins');
+    check.deepEqual(G.ks.dead,{});check.equal(G.ks.deaths,0);check.equal(G.ks.go,false);
+    enterCity();loadGame();
+    check.deepEqual(CH.keystone,{dg:id,lv:Math.max(KS_MIN,drop-1),wk},'每次新开只扣一次');
+  }
+
   // 普通五人本打通：没镇石的满级角色在结算里得到一块
   CH.keystone=null;
   G={kind:'dungeon',dgId:'tiangui',result:'win',party:[]};

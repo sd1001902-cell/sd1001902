@@ -1,4 +1,4 @@
-/* 星陨遗迹·镇石。只有这条远征采用分路，首领仍用原场地坐标、技能与掉落。
+/* 五座镇石秘境。沿用星陨遗迹的分路、转弯与选怪，首领仍用原场地坐标、技能与掉落。
    两处岔路各需一条完整路径（30%）和出口守卫（20%）。同一窝才联动。
    线路、破墙和逐只击杀仅属这一趟，团灭和回走不重置。 */
 const STAR_FORK = {
@@ -26,24 +26,135 @@ const STAR_FORK = {
     guards:['zealot','shard','acolyte','shard','zealot']
   }
 };
-function ksStarDungeon(dg){
-  return {...dg,star:true,stages:dg.stages.map((s,i)=>STAR_FORK[i]?
-    {...s,n:STAR_FORK[i].n,scene:"starFork",fork:STAR_FORK[i],w:2140,h:1216}:s)};
+// 分区编号为主厅 01–05，前三岔 06–08，后二岔 09–10。每行怪独立仇恨。
+// 首条打通的支路决定下一处岔路的驻防。只作用于本趟、该厅的小怪和守卫。
+function ksBranch(n,sub,...packs){return {n,sub,packs}}
+function ksForks(id,offset,first,watch,second,guard){
+  const lanes=(list,xs,colors)=>list.map((a,j)=>({...a,x:xs[j],col:colors[j]}));
+  return {
+    0:{biome:id,blocks:[[-455,-295+offset,-248,295+offset],[248,-295-offset,455,295-offset]],
+      lanes:lanes(first,[-730,0,730],['#9bdfd8','#eac882','#f6aa88']),guards:watch},
+    2:{biome:id,blocks:[[-210,-295-offset,210,295-offset]],
+      lanes:lanes(second,[-510,510],['#9bdfd8','#eac882']),guards:guard}
+  };
+}
+const KS_FORKS={
+  ruins:STAR_FORK,
+  xiong:ksForks('xiong',30,[
+    ksBranch('鸣羽林','打断怪笑',['shengyu','bibi','qitu'],['bibi','shengyu','bibi','shengyu']),
+    ksBranch('焦木寨','火狐围攻',['bibi','bibi','shengyu','bibi'],['bibi','yonghe','bibi','bibi']),
+    ksBranch('赤猿岩','避开惊吼',['yonghe','bibi'],['yonghe','shengyu','yonghe'])
+  ],['bibi','shengyu','yonghe','bibi','shengyu'],[
+    ksBranch('芦苇湾','分批断箭',['d_heluo','d_ranyi','d_shuima'],['d_heluo','d_ranyi','xuangui','d_heluo']),
+    ksBranch('奔流渡','双马踏浪',['d_shuima','d_ranyi','xuangui','d_heluo','d_shuima'])
+  ],['d_heluo','d_shuima','xuangui','d_ranyi','d_shuima']),
+  xuangong:ksForks('xuangong',-24,[
+    ksBranch('引魂渠','打断自呼',['xg_huashe','xg_she','xg_youyan'],['xg_huashe','xg_she','xg_she','xg_huashe']),
+    ksBranch('玄甲门','避开扑水',['xg_tuo','xg_huashe'],['xg_she','xg_tuo','xg_she']),
+    ksBranch('蛇骨道','群蛇绞身',['xg_she','xg_she','xg_huashe'],['xg_she','xg_she','xg_she','xg_youyan'])
+  ],['xg_she','xg_huashe','xg_tuo','xg_huashe','xg_she'],[
+    ksBranch('焚香庭','净化疫气',['xg_hu','xg_fei','xg_hu'],['xg_hu','xg_yong','xg_hu','xg_huashe']),
+    ksBranch('镜池','双枭旱啼',['xg_yong','xg_hu','xg_fei','xg_hu','xg_yong'])
+  ],['xg_hu','xg_yong','xg_fei','xg_hu','xg_huashe']),
+  liubo:ksForks('liubo',-12,[
+    ksBranch('断桅港','打断鲛歌',['lb_jiao','lb_zhu','lb_luo'],['lb_zhu','lb_jiao','lb_zhu','lb_zhu']),
+    ksBranch('珠贝滩','赤珠成群',['lb_zhu','lb_zhu','lb_zhu','lb_zhu'],['lb_zhu','lb_luo','lb_luo','lb_zhu']),
+    ksBranch('龟背礁','避开甩礁',['lb_gui','lb_luo'],['lb_zhu','lb_gui','lb_zhu'])
+  ],['lb_zhu','lb_luo','lb_gui','lb_zhu','lb_jiao'],[
+    ksBranch('海螺窟','分批断潮',['lb_chi','lb_ran','lb_chi'],['lb_luo','lb_ge','lb_chi','lb_ran']),
+    ksBranch('沉船舱','双鱼撞潮',['lb_ge','lb_chi','lb_ran','lb_luo','lb_ge'])
+  ],['lb_luo','lb_chi','lb_ge','lb_ran','lb_chi']),
+  tiangui:ksForks('tiangui',20,[
+    ksBranch('寒泉渡','打断潮音',['tg_luoyu','tg_lingyu','tg_chiru'],['tg_lingyu','tg_luoyu','tg_luoyu','tg_lingyu']),
+    ksBranch('巨象径','避开撞击',['tg_lingyu','tg_gui','tg_luoyu'],['tg_lingyu','tg_gui','tg_lingyu']),
+    ksBranch('伏波巢','伏听停步',['tg_lingyu','tg_changshe'],['tg_luoyu','tg_changshe','tg_lingyu'])
+  ],['tg_lingyu','tg_luoyu','tg_gui','tg_lingyu','tg_chiru'],[
+    ksBranch('悬链栈','绕到鳞缝',['tg_mingshe','tg_feiyi','tg_shengyu'],['tg_mingshe','tg_suanyu','tg_mingshe','tg_qitu']),
+    ksBranch('风鸣台','打断惊鸣',['tg_shengyu','tg_mingshe','tg_feiyi','tg_mingshe','tg_suanyu'])
+  ],['tg_mingshe','tg_suanyu','tg_feiyi','tg_qitu','tg_shengyu'])
+};
+const KS_RELAY={
+  ruins:[
+    {n:'祭火熄灭，裂片不再碎裂',mob:'shard',burst:true},
+    {n:'截断补给，少一名信徒守卫',cut:true},
+    {n:'击破先锋，信徒不再发狂',mob:'zealot',stop:'frenzy'}
+  ],
+  xiong:[
+    {n:'惊散鱼群，水箭换为普通吐水',mob:'d_ranyi',swap:'d_heluo'},
+    {n:'焚断浮桥，少一匹水马守卫',cut:true},
+    {n:'落石拦河，水马不能踏浪',mob:'d_shuima',stop:'line'}
+  ],
+  xuangong:[
+    {n:'引水润庭，颙不能旱啼',mob:'xg_yong',stop:'shock'},
+    {n:'锁住水门，少一名化蛇守卫',cut:true},
+    {n:'采蛇胆解毒，蜚不再散布疫气',mob:'xg_fei',stop:'dot'}
+  ],
+  liubo:[
+    {n:'沉锚阻航，鮯鮯不能撞潮',mob:'lb_ge',stop:'line'},
+    {n:'夺回镇珠，冉遗不能施放潮音',mob:'lb_ran',stop:'shock'},
+    {n:'封住礁口，少一名赤鱬守卫',cut:true}
+  ],
+  tiangui:[
+    {n:'寒泉封喉，酸与不能惊鸣',mob:'tg_suanyu',stop:'shock'},
+    {n:'象骨压阵，肥遗退为鸣蛇',mob:'tg_feiyi',swap:'tg_mingshe'},
+    {n:'巢穴被毁，少一名胜遇守卫',cut:true}
+  ]
+};
+function ksStarDungeon(dg,id='ruins'){
+  const forks=KS_FORKS[id];
+  if(!forks)return dg;
+  return {...dg,star:true,stages:dg.stages.map((s,i)=>forks[i]?
+    {...s,n:forks[i].n||s.n,scene:"starFork",fork:forks[i],w:2140,h:1216}:s)};
 }
 function ksStarInit(g){
-  const k=g.ks;
-  k.star={plan:{0:k.has.taotie?2:k.has.bifang?0:1,2:0},open:false,order:null};
+  const k=g.ks,id=k.dg;
+  // 饕餮避大群，刑天避精英，九婴周优先减轻下一厅读条压力。
+  const first=k.has.taotie?(id==='xuangong'?1:2):
+    k.has.jiuying?(id==='liubo'?1:0):k.has.bifang||k.has.xingtian?0:1;
+  k.star={plan:{0:first,2:0},open:!KS_FORKS[id][2].wall,order:null,relay:null};
   k.req={};
-  for(const i of [0,2]) STAR_FORK[i].guards.forEach((_,j)=>{k.req[i+':w'+j]=400});
+  for(const i of [0,2])ksStarGuardShare(k,i);
+}
+function ksStarRelay(k,i){
+  return i===2&&k.star.relay!=null?KS_RELAY[k.dg][k.star.relay]:null;
+}
+function ksStarGuards(k,i){
+  const guards=KS_FORKS[k.dg][i].guards;
+  return ksStarRelay(k,i)?.cut?guards.slice(0,-1):guards;
+}
+function ksStarGuardShare(k,i){
+  const guards=ksStarGuards(k,i);
+  KS_FORKS[k.dg][i].guards.forEach((_,j)=>{
+    const key=i+':w'+j;
+    if(j<guards.length)k.req[key]=2000/guards.length;
+    else delete k.req[key];
+  });
+}
+function ksStarLink(k,i,l){
+  // 在最后一只死亡时锁定，而非点选时，且不受团灭或返回前厅影响。
+  if(i!==0||l==null||k.star.relay!=null||!ksStarPassed(k,0,l))return;
+  k.star.relay=l;
+  ksStarGuardShare(k,2);
+}
+function ksStarMob(g,i,mob,x,y,hpK,pack){
+  const k=g.ks,s=g.stage,link=ksStarRelay(k,i);
+  const rule=link?.mob===mob?link:null;
+  const e=mkMob(g,rule?.swap||mob,g.dg.lv,x,y,{
+    hpK:(s.hpK||1)*ksNorm(k.dg)[0]*hpK,dmgK:s.dmgK,pack
+  });
+  if(rule?.stop)e.abil=e.abil.filter(t=>t.a.k!==rule.stop&&t.a.eff!==rule.stop);
+  if(rule?.burst)e.def={...e.def,burst:null};
+  ksMark(g,e,s);
+  return e;
 }
 const ksStarTag=(i,l,p)=>'fork:'+i+':'+l+':'+p+':';
-const ksStarComplete=(k,i,l,p)=>STAR_FORK[i].lanes[l].packs[p].every((_,j)=>k.dead[ksStarTag(i,l,p)+j]);
+const ksStarComplete=(k,i,l,p)=>KS_FORKS[k.dg][i].lanes[l].packs[p].every((_,j)=>k.dead[ksStarTag(i,l,p)+j]);
 function ksStarPassed(k,i,l){
-  const lane=STAR_FORK[i].lanes[l];
+  const lane=KS_FORKS[k.dg][i].lanes[l];
   return (i!==2||l!==1||k.star.open)&&lane.packs.every((_,p)=>ksStarComplete(k,i,l,p));
 }
 function ksStarArmed(k,i){
-  return STAR_FORK[i].lanes.some((lane,l)=>ksStarPassed(k,i,l));
+  return KS_FORKS[k.dg][i].lanes.some((lane,l)=>ksStarPassed(k,i,l));
 }
 function ksStarSpawn(g,i,s){
   const k=g.ks,f=s.fork;
@@ -52,12 +163,11 @@ function ksStarSpawn(g,i,s){
     mobs.forEach((mob,j)=>{
       const key=ksStarTag(i,l,p)+j;
       if(k.dead[key])return;
-      const boar=mob==='cboar',short=i===2&&l===1,
-        x=boar?0:lane.x+(j-(mobs.length-1)*.5)*57, y=(short?-20:p?-168:165)+(j%2?16:-16);
-      const e=mkMob(g,mob,g.dg.lv,x,y,{hpK:s.hpK*ksNorm('ruins')[0]*(short?(boar?2.85:1.25):1.13),dmgK:s.dmgK,pack:800+l*10+p});
+      const boar=mob==='cboar',short=f.wall&&l===1,
+        x=boar?0:lane.x+(j-(mobs.length-1)*.5)*57, y=(short?-20:lane.packs.length===1?0:p?-168:165)+(j%2?16:-16);
+      const e=ksStarMob(g,i,mob,x,y,short?(boar?2.85:1.25):lane.packs.length===1?1.38:1.13,800+l*10+p);
       e.ksOpt=1;e.ksKey=key;e.starLane=l;e.starPack=p;
       e.starBp=Math.floor(bp*(j+1)/mobs.length)-Math.floor(bp*j/mobs.length);
-      ksMark(g,e,s);
       if(boar){
         e.starRam=true;
         const ab=e.abil.find(t=>t.a.k==='line');
@@ -74,13 +184,18 @@ function ksStarWave(g,quiet){
   k.star.watch=g.stageT;k.star.room=i;
   if(g.units.some(e=>e.ksWave&&e.alive))return;
   let n=0;
-  s.fork.guards.forEach((mob,j)=>{
+  const guards=ksStarGuards(k,i);
+  guards.forEach((mob,j)=>{
     const key=i+':w'+j;
     if(k.dead[key])return;
-    const e=mkMob(g,mob,g.dg.lv,(j-2)*67,-500+(j%2?26:-16),{hpK:s.hpK*ksNorm('ruins')[0],dmgK:s.dmgK,pack:880});
-    e.ksKey=key;e.ksWave=true;ksMark(g,e,s);n++;
+    const e=ksStarMob(g,i,mob,(j-(guards.length-1)/2)*67,-500+(j%2?26:-16),1,880);
+    e.ksKey=key;e.ksWave=true;n++;
   });
-  if(n&&!quiet)ev(g,{k:'ksWave',n,star:true});
+  if(n&&!quiet){
+    // 过厅或团灭重刷由 setupStage 统一初始化，新赶来的肥遗也要有翻鳞。
+    if(guards.some(id=>MOB[id].m6))mech6Stage(g);
+    ev(g,{k:'ksWave',n,star:true});
+  }
 }
 function ksStarTick(g,fighting){
   const k=g.ks,s=k.star,i=g.stageI;
@@ -98,7 +213,7 @@ function ksStarTick(g,fighting){
   const armed=ksStarArmed(k,i);
   if(armed&&!(s.watch===g.stageT&&s.room===i))ksStarWave(g,false);
   // 最后一只守卫倒下才让 dungeonTick 清区，不能在两拨之间误清。
-  g.pull=armed&&g.stage.fork.guards.every((_,j)=>k.dead[i+':w'+j]);
+  g.pull=armed&&ksStarGuards(k,i).every((_,j)=>k.dead[i+':w'+j]);
 }
 function ksStarCrash(g,e,c){
   if(!e.starRam||g.ks.star.open)return;
@@ -217,7 +332,7 @@ function ksStarSelect(g){
   return live.find(e=>e.starLane===lane);
 }
 function ksStarOrder(g,i,l){
-  if(!g.ks?.star||!STAR_FORK[i]?.lanes[l]||g.state!=='play'||g.pull||i<g.five.done)return false;
+  if(!g.ks?.star||!KS_FORKS[g.ks.dg][i]?.lanes[l]||g.state!=='play'||g.pull||i<g.five.done)return false;
   const s=g.ks.star;
   if(i===2&&l===1&&!s.open&&ksStarComplete(g.ks,2,1,0))return false;
   s.plan[i]=l;

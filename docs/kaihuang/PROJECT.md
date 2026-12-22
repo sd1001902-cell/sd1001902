@@ -16,6 +16,13 @@
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
 
+## 两座团本与五个秘境的地图
+
+- 沿用王庭确认的低饱和度和战斗投影。幽都狱和天倾墟各 16 区，保留四道进度和八位原首领。每个秘境有 5 个主区和两处共 5 条支路。82 张分区图按镜头范围解码。地标、怪物、玩家和技能预警独立绘制，未解码时保留道路与碰撞。
+- 幽都狱的囚笼、绞盘、空面、粮索会分别牵走猎犬、驱散咒术师、骗开仓门、停掉运粮巡逻。天倾墟的浮渡、水渠、弩车、天河闸分别影响河口、弩营、战壕和下游。清掉守卫后在地标附近操作，支线均可跳过。部分小怪会发令呼援。
+- 小地图点开后选区带队，接敌前自动停步，摇杆可随时接管。清完本区两位首领后可乘吊笼或云渡去下一区。中途续打与重整统一朝向未清首领的前哨。
+- 分区联动写入各难度的周记录 `khLandVisit[副本编号]`，只存已完成的支线。指定重置仅删除对应副本该难度的状态。旧存档可无此字段。秘境支线只保留在本趟，重登仍回城。
+
 ## 已定方向
 
 继续开发 **05 版**，沿用原试玩地址、美术、操作手感与角色进度。**保留三个十人团本，暂不开发第四个。** 云存档用于手机和电脑持续同步，**保留临时换机**、本机备份和文件恢复。旧入口 `kaihuang/` 仍在，不能直接拿旧页面覆盖 05。根目录首页属于另一款游戏。
@@ -149,8 +156,9 @@
 
 - **镇石**：一人一块 `{dg, lv, wk}`。满级第一次看到秘境就送一块 2 层（打通五人本、没有镇石时也补）。限时内按用时升 1–3 层（≤60% +3，≤80% +2，≤100% +1），超时照样通关拿奖励但掉一层，最低 2 层，打完换本。每周一降一层。
 - **层数**：1–20 层能打，平衡看 2–15 层。怪物伤害 ×1.07^(层−2)，血量 ×1.045^(层−2)（需求原定都是 1.08，血量涨这么快限时就赶不上，改了指数），遗迹伤害再乘 0.9；`KH_KEYSTONE` 单独一套，不动五人本原数值。打够多少血才松口的门槛（蛊雕叼人、九尾狐镜像）按血量倍率开根号涨。用 [keystone-scale-sim](../../kaihuang-demo/party05/tests/keystone-scale-sim.cjs) 校准：整套团本装 2–5 层基本全限时，普通团本毕业装 10 层约一半限时，15 层托管都超时，要英雄装加玩家指挥。
-- **限时与镇压度**：限时按满熟练、平均装等（T2 套，装等约 52）的队伍 2 层平均用时乘 1.3，五个本 460–480 秒（加怪以前 375–395 秒），第一次开怪才开始计时。每倒一人加 5 秒；团灭回本区入口，计时不停，打掉的小怪不刷。星陨遗迹按下文的分路规则计算。其余四本每个小怪厅打完第一波，出口冲进来第二波 5 只（三只厅里的小怪加两只守门的，只有秘境有）；每厅左右各一队可选小怪，每队三只。每本必经 19–22 只加可选 12 只，共 31–34 只（普通五人本 9–12 只）。必经小怪（含第二波）86%，可选每只 2.42%，全清约 115%，镇压度满 100% 才开最后一区。
-- **星陨遗迹样板**仅在镇石模式开启。破碎广场三选一，祭坛优先打断，大道对付成群信徒，甬道扛精英重击。朱厌之后，矿洞可走外回廊，或引并封撞断壁，未撞开可改走外廊。每厅完整一路 30% 加守卫 20%，两厅合计 100%。回走和团灭保留本趟击杀与破墙。点击放大的路线图可预选后续路径，手动和基础自动下可指挥坦克接下一群，摇杆接管，完整自动自行推进。普通五人星陨沿用原图。
+- **限时与镇压度**：限时按满熟练、平均装等（T2 套，装等约 52）的队伍 2 层平均用时乘 1.3，五个本 460–480 秒（加怪以前 375–395 秒），第一次开怪才开始计时。每倒一人加 5 秒；团灭回本区入口，计时不停，打掉的小怪不刷。五个秘境均按两处岔路分别独立计算，第一厅选三路之一，第二厅选两路之一。每厅完整打通一路得 30%，收掉出口守卫得 20%，两厅合计 100%。普通五人本照旧。
+- **路线指挥** 在小地图里预选支路，提前看第二厅的驻防变化。实际打通的首条支路决定效果。折返或重试保留本趟击杀、联动和破墙。带队指挥只引所选怪群，手动推杆可接管。完整自动自行推进。星陨遗迹可引并封撞断壁，失败后仍可走外回廊。
+- **各本联动** 星陨遗迹可以熄祭火、断补给或击破先锋。凶水泽可惊散鱼群、焚桥或落石拦河。黑水玄宫可引水、锁门或取蛇胆。流波海墟可沉锚、夺珠或封礁口。北极天柜可封喉、压阵或毁巢。对应第二厅小怪的技能、种类或守卫数量变化。
 - **词缀**：饕餮（小怪死时身边小怪回 15% 血，首领不回，小鲲倒下不算）、相柳（怪死留 6 秒毒池，每秒 4% 最大生命）、刑天（首领和大怪三成血以下狂怒，伤害 +30%、攻速 +20%）、毕方（每 25 秒点燃一人 6 秒，烧到 5 码内队友，要跑开）每周一个；5 层起加鲲化（首领每 30 秒召两条小鲲，越拖越疼）或九婴（小怪读九婴啼，不打断全队掉两成）。10 层赛季词缀第二期做。
 - **坦克拉小怪**：秘境里坦克对小怪仇恨加五成（首领不加）；铁壁震怒 200 码、嘲讽 5 秒，回旋盾弹五只；守誓号令 320 码。电脑坦克有一只小怪跑掉就先群嘲。玩家坦克没点群嘲天赋时进本提示。只在秘境生效，普通五人本和团本不变。小怪打非坦克的时间战士 7–12%、圣骑 14–23%。
 - **队友熟练**：沿用团本熟练度新规则 `khCrewRateBase`，每个本每个词缀单独记，满 12 级减约 76% 失误，最低 0.5%。
@@ -299,7 +307,8 @@
 | 套装、掉落、分装、坐骑 | [khSetCount](../../kaihuang-demo/party05/src/gear/sets.js) · [khDrawLoot](../../kaihuang-demo/party05/src/gear/drops.js) · [分装](../../kaihuang-demo/party05/src/gear/distribution.js) · [KH_MOUNTS](../../kaihuang-demo/party05/src/player/mounts.js) |
 | 天赋橙装 | [物品、掉落、保底](../../kaihuang-demo/party05/src/gear/orange.js) `khOrangeRoll` · [18 种效果](../../kaihuang-demo/party05/src/combat/orange.js) `khOrHit` · [画面](../../kaihuang-demo/party05/src/ui/orange.js) · [回归](../../kaihuang-demo/party05/tests/orange-test.cjs) |
 | 秘境组队 | [甲乙队与专精](../../kaihuang-demo/party05/src/raid/keystone-roster.js) · [实际出战](../../kaihuang-demo/party05/src/raid/recruit.js) |
-| 两张地图样板 | [星陨路线](../../kaihuang-demo/party05/src/combat/star-route.js) · [路线指挥](../../kaihuang-demo/party05/src/render/star-route.js) · [王庭通行](../../kaihuang-demo/party05/src/raid/night-court.js) · [地形和守军](../../kaihuang-demo/party05/src/data/endgame.js) |
+| 幽都狱、天倾墟与秘境地形 | [分区与支线](../../kaihuang-demo/party05/src/raid/raid-lands.js) · [团本地图](../../kaihuang-demo/party05/src/raid/night-atlas.js) · [地形与交互](../../kaihuang-demo/party05/src/render/landscape.js) · [地形索引](../../kaihuang-demo/party05/src/art/land-plates.js) |
+| 秘境路线和永夜王庭 | [星陨路线](../../kaihuang-demo/party05/src/combat/star-route.js) · [路线指挥](../../kaihuang-demo/party05/src/render/star-route.js) · [王庭通行](../../kaihuang-demo/party05/src/raid/night-court.js) · [地形和守军](../../kaihuang-demo/party05/src/data/endgame.js) |
 | 山海秘境 | [镇石、词缀、结算](../../kaihuang-demo/party05/src/raid/keystone.js) · [层数数值](../../kaihuang-demo/party05/src/combat/tuning.js) `KH_KEYSTONE` · [流程](../../kaihuang-demo/party05/tests/keystone-flow-test.cjs) · [词缀](../../kaihuang-demo/party05/tests/keystone-affix-test.cjs) · [存档](../../kaihuang-demo/party05/tests/keystone-save-test.cjs) · [界面](../../kaihuang-demo/party05/src/ui/keystone.js) · [界面测试](../../kaihuang-demo/party05/tests/keystone-ui-test.cjs) · [社交](../../kaihuang-demo/party05/src/social/keystone.js) · [社交测试](../../kaihuang-demo/party05/tests/keystone-social-test.cjs) · [层数模拟](../../kaihuang-demo/party05/tests/keystone-scale-sim.cjs) |
 | 公会与伙伴 | [作息与出团](../../kaihuang-demo/party05/src/guild/schedule.js) · [分配](../../kaihuang-demo/party05/src/guild/distribution.js) · [日报](../../kaihuang-demo/party05/src/guild/reports.js) · [社交](../../kaihuang-demo/party05/src/social/) |
 | 故交录 | [模块表](../../kaihuang-demo/party05/README.md#从哪里改) · [事件接入](../../kaihuang-demo/party05/src/social/events.js) · [回归](../../kaihuang-demo/party05/tests/bonds-test.cjs) |

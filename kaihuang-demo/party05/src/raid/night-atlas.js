@@ -1,4 +1,4 @@
-/* 永夜王庭 · 领队地图。地图只指定目的地，实际移动与跟随继续走 navTo，不写移动输入或目标。 */
+/* 十人团本 · 领队地图。地图只指定目的地，实际移动与跟随继续走 navTo，不写移动输入或目标。 */
 const NT_ATLAS_INFO = [
   '', '盘查官与铁卫守在桥头。', '桥面狭窄，留意石翼的击退。', '穿过猎场，击败狼王后两翼开放。',
   '支线 · 地下当铺', '清掉西北酒窖的守军，可从后厨进入宴会厅。', '伯爵倒下后，沿花园前往工坊。',
@@ -12,10 +12,13 @@ const NT_ATLAS_SIDE = {
   15:['vault','到禁卫区东北角，挑战宝库守卫。']
 };
 const NT_ATLAS_PATHS = [[1,2,3,4],[4,5,6,7,8,9],[4,10,11,12,13,14],[5,15],[10,15,16,17]];
+function khHasAtlas(g){return !!g&&(g.dgId==='night'||!!g.khLand)}
 function ntAtlasHere(g){
+  if(g.khLand)return khLandAt(g.map,g.player.x,g.player.y);
   return ntZoneAt(g.map,g.player.x,g.player.y);
 }
 function ntAtlasLock(g,z){
+  if(g.khLand)return khLandLock(g,z);
   if(!ntRegionOpen(g,z.reg)){
     if(!g.gates[1])return '击败蚀月狼王，开放东西两翼';
     if(!g.gates[2]&&!g.gates[3])return '清完东西两翼，王宫才会开放';
@@ -33,7 +36,7 @@ function ntAtlasLock(g,z){
   return '';
 }
 function ntAtlasBusy(g){
-  return g.dgId!=='night'||g.state!=='play'||!g.player.alive||g.player.swal>0||g.seal||raidFighting(g);
+  return !khHasAtlas(g)||g.state!=='play'||!g.player.alive||g.player.swal>0||g.seal||raidFighting(g);
 }
 function ntAtlasClose(){
   HUD.mapBig=false;HUD.ntAtlas=null;
@@ -45,11 +48,13 @@ function ntAtlasStop(g,msg){
   if(msg&&g===G)toast(msg,'ntRoute');
 }
 function ntAtlasGoal(g,z){
-  const p=g.player,[x,y]=z.nav;
+  const p=g.player,s=z.spot;
+  const target=g.khLand&&s&&!khLandFlags(g)[s.key];
+  const [x,y]=target?[s.x,s.y]:z.nav;
   const lock=ntAtlasLock(g,z);
   // 靠近首领时给玩家留出集合和手动开怪的距离。
   const boss=z.boss&&g.bossU.find(e=>e.alive&&e.mob===z.boss);
-  const stop=boss?360:48;
+  const stop=target?110:boss?(g.khLand?370:360):48;
   const near=len2(x-p.x,y-p.y)<=stop;
   const available=!near&&!lock&&!ntAtlasBusy(g)&&!g.input.pull&&!p.cast&&!p.dash&&!p.kb&&!(p.stun>0);
   return {x,y,stop,near,lock,available};
@@ -81,7 +86,7 @@ function ntAtlasWalk(g){
   for(const e of g.units){
     if(!e.pk||!e.alive||e.reset||e.pk.reg!==reg?.id)continue;
     const dx=e.x-p.x,dy=e.y-p.y;
-    if(dx*p.mx+dy*p.my>0&&len2(dx,dy)<e.aggro+52&&(!e.pk.life||ntLifeCanEngage(g,e))){
+    if(dx*p.mx+dy*p.my>0&&len2(dx,dy)<e.aggro+52&&(!e.pk.life||ntLifeCanEngage(g,e))&&(!e.pk.land||khLandCanEngage(g,e))){
       ntAtlasStop(g,'前方有敌人，已停下');return;
     }
   }
@@ -100,6 +105,7 @@ function ntAtlasTick(g){
 }
 /* 整张图与触点共用同一套坐标。四片城区保持实际方位，小屏给每区至少约 48 × 80 的触摸区域。 */
 function ntAtlasLayout(g){
+  if(g.khLand)return khLandChartLayout(g);
   const w=Math.min(954,LW-SAFE.l-SAFE.r-18),h=Math.min(468,LH-SAFE.b-16);
   const x=SAFE.l+(LW-SAFE.l-SAFE.r-w)/2,y=(LH-SAFE.b-h)/2;
   const top=y+46,bottom=y+h-81,left=x+9,span=w-18;
@@ -114,7 +120,7 @@ function ntAtlasLayout(g){
     action:{x:x+w-142,y:bottom+16,w:128,h:49}};
 }
 function ntAtlasOpen(g){
-  if(ntAtlasBusy(g)){toast('脱战后可展开王庭地图','ntMap');return}
+  if(ntAtlasBusy(g)){toast('脱战后可展开团本地图','ntMap');return}
   if(JOY.on)return;
   HUD.mapBig=true;
   HUD.ntAtlas={id:g.ntRoute?.zone.id||ntAtlasHere(g)?.id||1};
@@ -171,7 +177,7 @@ function ntAtlasDraw(c,g,m,big){
   }
   c.save();c.textBaseline='middle';c.lineCap=c.lineJoin='round';
   if(!big){
-    if(!HUD.mapBig&&!g.ntRoute){
+    if(!HUD.mapBig&&!g.ntRoute&&!g.khLand){
       const z=VIEW.z;
       c.save();c.translate(LW/2+CAM.sx-CAM.x*z,LH/2+CAM.sy-CAM.y*z*KY);c.scale(z,z*KY);
       ntCourt.guide(c,g);c.restore();
@@ -179,20 +185,27 @@ function ntAtlasDraw(c,g,m,big){
     const X=x=>m.x+3+(x/M.w+.5)*(m.w-6),Y=y=>m.y+2+(y/M.h+.5)*(m.h-16);
     box(m.x-3,m.y-3,m.w+6,m.h+6,4,'#0d1220f5','#927650',1.4);
     for(const r of M.regions){
-      c.fillStyle=ntRegionOpen(g,r.id)?r.id===here?.reg?'#24414a':'#303644':'#191e2b';
+      c.fillStyle=(g.khLand?(r.id===1||g.gates[r.id-1]):ntRegionOpen(g,r.id))?r.id===here?.reg?'#24414a':'#303644':'#191e2b';
       c.fillRect(X(r.x0),Y(r.y0),X(r.x1)-X(r.x0)-1,Y(r.y1)-Y(r.y0)-1);
     }
-    for(const path of M.roads){
+    if(g.khLand){
+      for(const [a,b] of khLandLinks(g)){
+        c.beginPath();c.moveTo(X(a.x),Y(a.y));c.lineTo(X(b.x),Y(b.y));
+        c.strokeStyle='#7f735e';c.lineWidth=1.15;c.stroke();
+      }
+      for(const s of M.spots)if(!khLandFlags(g)[s.key]&&!khLandLock(g,M.zones[s.id-1]))
+        dot(X(s.x),Y(s.y),2.2,gold,'#17121a');
+    }else for(const path of M.roads){
       c.beginPath();for(const [x,y] of path)c.lineTo(X(x),Y(y));
       c.strokeStyle='#7f735e';c.lineWidth=1.35;c.stroke();
     }
     for(const w of M.walls){
       const a=w.gate;if(!a)continue;
-      dot(X(w.a==='h'?a.c:w.at),Y(w.a==='h'?w.at:a.c),1.8,ntGateOpen(g,a)?aqua:'#dd7761','#141827');
+      dot(X(w.a==='h'?a.c:w.at),Y(w.a==='h'?w.at:a.c),1.8,(g.khLand?g.gates[a.r]:ntGateOpen(g,a))?aqua:'#dd7761','#141827');
     }
     for(const a of M.arenas){
       const b=g.bossU.find(e=>e.alive&&e.arena===a);
-      dot(X(a.x),Y(a.y),2.5,!b?'#628b82':ntUnlocked(g,b)?'#ffac87':'#815965','#161626');
+      dot(X(a.x),Y(a.y),2.5,!b?'#628b82':(g.khLand?!khLandLock(g,M.zones.find(v=>v.boss===a.boss)):ntUnlocked(g,b))?'#ffac87':'#815965','#161626');
     }
     for(const u of g.party)if(u.alive&&u!==p)dot(X(u.x),Y(u.y),1,'#74d1b0');
     if(g.ntRoute)dot(X(g.ntRoute.x),Y(g.ntRoute.y),3.7,'#6f5025',gold,1.4);
@@ -204,6 +217,7 @@ function ntAtlasDraw(c,g,m,big){
     }
     c.restore();return;
   }
+  if(g.khLand){khLandChart(c,g,here,box,dot,text);c.restore();return}
   const L=ntAtlasLayout(g),{x,y,w,h,top,bottom,points,action:A}=L;
   const focus=points[(HUD.ntAtlas?.id||here?.id||1)-1].z;
   const boss=focus.boss,target=g.ntRoute?.zone===focus;
@@ -279,4 +293,97 @@ function ntAtlasDraw(c,g,m,big){
   box(A.x,A.y,A.w,A.h,6,target?'#692e2b':available?'#27504a':'#222631',target?'#d8946a':available?'#91cabc':'#505565',1.5);
   text(target?'停止寻路':lock?'尚未解锁':near?'已抵达':available?'带队前往':'暂不可用',A.x+A.w/2,A.y+A.h/2,16,available||target?cream:dim);
   c.restore();
+}
+
+// 两座古城共用带队操作。幽都狱四重院落，天倾墟外环沿三边上山，内圈另有四区。
+// 四格院落横竖相通，跨区只显示真实门洞。大地图和小地图用同一组连接。
+function khLandLinks(g){
+  const m=g.map;
+  if(m.landLinks)return m.landLinks;
+  const links=[];
+  for(const a of m.zones)for(const b of m.zones)
+    if(a.id<b.id&&a.reg===b.reg&&((a.x===b.x&&Math.abs(a.y-b.y)===a.h)||(a.y===b.y&&Math.abs(a.x-b.x)===a.w)))links.push([a,b]);
+  for(const w of m.walls)if(w.gate){
+    const at=d=>w.a==='h'?khLandAt(m,w.gate.c,w.at+d):khLandAt(m,w.at+d,w.gate.c);
+    const a=at(-3),b=at(3);if(a&&b)links.push([a,b]);
+  }
+  return m.landLinks=links;
+}
+function khLandChartLayout(g){
+  const w=Math.min(970,LW-SAFE.l-SAFE.r-16),h=Math.min(480,LH-SAFE.b-12);
+  const x=SAFE.l+(LW-SAFE.l-SAFE.r-w)/2,y=(LH-SAFE.b-h)/2;
+  const top=y+41,bottom=y+h-69,span=w-20,tall=bottom-top;
+  const points=g.map.zones.map(z=>{
+    const group=g.map.zones.filter(v=>v.reg===z.reg);
+    const ordered=axis=>group.slice().sort((a,b)=>a[axis]-b[axis]).indexOf(z);
+    let u=0,v=0,a=1/4,b=1/4;
+    if(g.dgId==='youdu'){
+      u=(z.x>0?.5:0)+(ordered('x')>=2?.25:0);
+      v=(z.y>0?.5:0)+(ordered('y')>=2?.25:0);
+    }else{
+      b=1/6;
+      if(z.reg===1||z.reg===3){v=z.reg===1?5/6:0;u=ordered('x')/4}
+      else if(z.reg===2){u=0;v=(1+ordered('y'))/6}
+      else{a=3/8;b=2/6;u=1/4+(ordered('x')>=2?a:0);v=1/6+(ordered('y')>=2?b:0)}
+    }
+    const l=x+10+u*span,t=top+v*tall;
+    return {z,x:l,y:t,w:a*span,h:b*tall,cx:l+a*span/2,cy:t+b*tall/2};
+  });
+  return {x,y,w,h,top,bottom,points,close:{x:x+w-49,y:y,w:47,h:41},action:{x:x+w-135,y:bottom+11,w:121,h:47}};
+}
+function khLandChart(c,g,here,box,dot,text){
+  const {x,y,w,h,top,bottom,points,action:A}=khLandChartLayout(g),flags=khLandFlags(g);
+  const focus=points[(HUD.ntAtlas?.id||here?.id||1)-1].z;
+  const active=g.ntRoute?.zone===focus,{lock,near,available}=ntAtlasGoal(g,focus);
+  const gold='#ebcc8c',dim='#a7b1c1',teal='#8de3cf',base='#121826',cream='#f2e9d9';
+  const palette=g.dgId==='youdu'?['#31262c','#1d3031','#2d2237','#3d2824']:['#24302e','#182e3e','#392826','#282943'];
+  c.fillStyle='#060812cd';c.fillRect(0,0,LW,LH);
+  box(x,y,w,h,10,base,'#a28862',1.65);
+  text(g.dg.n,x+14,y+21,17,gold,'left');
+  const n=8-g.bossU.filter(b=>b.alive).length;
+  text((g.heroic?'英雄':'普通')+'  ·  首领 '+n+'/8',x+86,y+21,13,cream,'left');
+  const crown=(rx,cy,col)=>{
+    c.fillStyle=col;c.beginPath();c.moveTo(rx-5,cy+4);c.lineTo(rx-6,cy-3);c.lineTo(rx-2,cy-1);
+    c.lineTo(rx,cy-5);c.lineTo(rx+2,cy-1);c.lineTo(rx+6,cy-3);c.lineTo(rx+5,cy+4);c.closePath();c.fill();
+  };
+  if(w>625){text('◆ 支线',x+w/2-34,y+21,12,gold);crown(x+w/2+6,y+21,'#ffb18d');text('首领',x+w/2+30,y+21,12,dim)}
+  text('所在  '+(here?.n||g.stage.n),x+w-53,y+21,13,teal,'right',w-280);
+  const close=x+w-25;
+  dot(close,y+21,13,'#292530','#766550');c.beginPath();
+  for(const j of [-1,1]){c.moveTo(close-5,y+21+j*5);c.lineTo(close+5,y+21-j*5)}
+  c.strokeStyle=cream;c.lineWidth=1.5;c.stroke();
+  box(x+2,top-2,w-4,bottom-top+4,0,'#080e17');
+  const locked=points.map(p=>ntAtlasLock(g,p.z));
+  const done=z=>z.boss?!!flags[z.boss]:z.spot?!!flags[z.spot.key]:false;
+  for(const {z,x:l,y:t,w:a,h:b} of points){
+    box(l+1,t+1,a-2,b-2,5,palette[z.reg-1]);
+  }
+  for(const [a,b] of khLandLinks(g)){
+    const p=points[a.id-1],q=points[b.id-1],shut=locked[a.id-1]||locked[b.id-1];
+    c.beginPath();c.moveTo(q.cx,q.cy);c.lineTo(p.cx,p.cy);c.lineWidth=1.7;
+    c.strokeStyle=shut?'#565565':'#ad965f';c.setLineDash(shut?[3,4]:[]);c.stroke();
+  }
+  c.setLineDash([]);
+  for(const p of points){
+    const {z,cx,cy}=p,on=z===focus,me=z.id===here?.id,dimmed=locked[z.id-1],ok=done(z);
+    const col=me?teal:dimmed?'#9096a7':ok?'#a2cda8':z.boss?'#ffb18d':z.spot?gold:cream;
+    const width=Math.min(p.w-12,Math.max(92,56+z.n.length*13)),hi=Math.min(35,p.h-7),u=cx-width/2;
+    box(u,cy-hi/2,width,hi,6,me?'#183c3b':on?'#3c342a':dimmed?'#181d2a':'#1d2635',on?gold:me?teal:'#445062',on?1.75:1);
+    dot(u+16,cy,10,z.boss&&!ok?'#4e3035':'#101923',col);
+    text(ok?'✓':String(z.id),u+16,cy+.4,11.5,col);
+    text(z.n,u+32,cy+.5,p.w<135?12:13,col,'left',width-50);
+    const rx=u+width-11;
+    if(dimmed){
+      c.beginPath();c.arc(rx,cy-1,3,PI,TAU);c.lineWidth=1.4;c.strokeStyle=col;c.stroke();
+      box(rx-4,cy-1,8,6,1,col);
+    }else if(!ok&&z.spot)text('◆',rx,cy,11,gold);
+    else if(!ok&&z.boss)crown(rx,cy,col);
+  }
+  const label=focus.boss?MOB[focus.boss].n:focus.spot?.label||g.map.regions[focus.reg-1].n;
+  const title=focus.n+'  ·  '+label+(done(focus)?(focus.boss?'  已击败':'  已完成'):'');
+  const tip=lock||(active?'推摇杆可接管，接近守军会停下。':focus.spot&&done(focus)&&focus.spot.done||focus.tip||'');
+  text(title,x+15,bottom+22,14.5,cream,'left',w-166);
+  text(tip,x+15,bottom+47,13,lock?'#efb59a':dim,'left',w-166);
+  box(A.x,A.y,A.w,A.h,6,active?'#70322f':available?'#225148':'#242b37',active?'#e1a589':available?'#8dcdbe':'#576174');
+  text(active?'停止寻路':lock?'尚未解锁':near?'已抵达':available?'带队前往':'暂不可用',A.x+A.w/2,A.y+A.h/2,15,available||active?cream:dim);
 }

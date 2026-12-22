@@ -17,8 +17,10 @@ function exercise(){
 
   const fresh=(auto=false)=>G=newDungeon(ps,'ruins',991,{auto,ks:{lv:2,aff:['taotie']}});
   const step=g=>{tickG(g);g.ev.length=0};
-  check.ok(!newDungeon(ps,'ruins',991,{}).dg.star);
-  for(const id of KS_DG)if(id!=='ruins')check.ok(!newDungeon(ps,id,991,{ks:{lv:2}}).dg.star);
+  for(const id of KS_DG){
+    check.ok(!newDungeon(ps,id,991,{}).dg.star);
+    check.ok(newDungeon(ps,id,991,{ks:{lv:2}}).dg.star);
+  }
   {
     const g=fresh();
     check.ok(ksStarOrder(g,2,1)&&!g.five.walk,'提前预选矿道不得现在就开怪');

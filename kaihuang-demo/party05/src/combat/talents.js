@@ -46,7 +46,8 @@ const T2K = {
 };
 const t2n = (u, k) => (u.flags && u.flags[k]) || 0;      // 这个天赋点了几点
 const t2ok = (u, e) => e && e.alive && !e.reset && e.team !== u.team;
-function t2foes(G, u, x, y, r) { const out = []; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!u.khBasicAct || e.combat) && len2(e.x - x, e.y - y) - e.r <= r) out.push(e); return out }
+// 秘境岔路上的震怒、弹射和溅射只波及已进战敌人，主动点选的首目标另行处理。
+function t2foes(G, u, x, y, r) { const out = []; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && ((!u.khBasicAct && !G.stage?.fork) || e.combat) && len2(e.x - x, e.y - y) - e.r <= r) out.push(e); return out }
 function t2cone(G, u, a, r, half) { const out = []; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, d = len2(dx, dy); if (d - e.r <= r && (d < e.r + u.r || Math.abs(angDiff(a, datan2(dy, dx))) <= half + e.r / Math.max(30, d))) out.push(e) } return out }
 function t2taunt(G, u, e, t) { if (!e.threat) return; addBuff(e, 'taunt', t, { by: u.id }); let mx = 0; for (const k in e.threat) if (e.threat[k] > mx) mx = e.threat[k]; e.threat[u.id] = mx * 1.2 + 400; e.target = u.id; engage(G, e, u) }
 function t2behind(G, u, tg) {      // 闪到目标背后（不算影步）

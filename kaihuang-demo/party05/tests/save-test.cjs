@@ -207,6 +207,16 @@ async function main() {
 
   const live = openPage(now,a);
   assert.deepEqual(progress(live.save),progress(original));
+  // 旧角色初次进入新版，普通与英雄的分区状态可分别导入。
+  const lands=JSON.parse(raw);
+  const ch=lands.chars[lands.cur];
+  ch.raid.khLandVisit={youdu:{freed:true,mask:true}};
+  ch.khHeroWeek={wk:ch.raid.wk,done:[],khLandVisit:{tianqing:{ferry:true}}};
+  live.check(lands);
+  for(const v of [{youdu:{freed:'true'}},{night:{}},{tianqing:{mask:true}},[]]){
+    ch.raid.khLandVisit=v;
+    assert.throws(()=>live.check(lands),/分区/);
+  }
   live.hero.gold += 10;
   assert.ok(live.saveGame());
   const latest = a.getItem(key);

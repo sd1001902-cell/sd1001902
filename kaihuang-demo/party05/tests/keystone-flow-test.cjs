@@ -97,7 +97,7 @@ function exercise(){
   {
     const g=G=newDungeon(ps,'xiong',33,{auto:true,ks:{lv:2}}), K=g.ks;
     let n=0;
-    while(n++<40000 && !Object.keys(K.dead).some(k=>!k.includes('o')))tickG(g),g.ev.length=0;
+    while(n++<40000 && !Object.keys(K.dead).some(k=>!k.includes(':o')))tickG(g),g.ev.length=0;
     const dead=Object.keys(K.dead), t=g.t, d0=K.deaths;
     check.ok(dead.length);
     for(const u of g.party)if(u.alive)kill(g,u,null);
@@ -160,8 +160,9 @@ function exercise(){
   {
     const g=newDungeon(ps,'xiong',5,{auto:true,ks:{lv:2,aff:['taotie']}}), t=g.tank, m=g.units.find(e=>e.team===1&&e.kind==='mob'), o=g.party.find(u=>roleOf(u)!=='tank');
     check.ok(t&&m&&o);check.equal(ksThrK(g,t,m),KS_TANK.thr);check.equal(ksThrK(g,t,{kind:'boss'}),1);check.equal(ksThrK(g,o,m),1);
-    const n=newDungeon(ps,'xiong',5,{auto:true}), nm=n.units.find(e=>e.team===1&&e.kind==='mob');m.threat={};nm.threat={};
-    dealDmg(g,t,m,100,{raw:1});dealDmg(n,n.tank,nm,100,{raw:1});
+    const n=newDungeon(ps,'xiong',5,{auto:true}), nm=n.units.find(e=>e.team===1&&e.kind==='mob');
+    engage(g,m,t);engage(n,nm,n.tank);m.threat={};nm.threat={};
+    dealDmg(g,t,m,100,{raw:1,nocrit:1});dealDmg(n,n.tank,nm,100,{raw:1,nocrit:1});
     check.ok(Math.abs(m.threat[t.id]/nm.threat[n.tank.id]-KS_TANK.thr)<.01,'秘境坦克同样伤害仇恨多五成');
     G=null;
   }

@@ -132,7 +132,7 @@ function tickG(G) {
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
   khBurstTick(G,manual);
   if (G.five) khFiveInput(G);
-  if(G.dgId==='night')ntAtlasInput(G);
+  if(khHasAtlas(G))ntAtlasInput(G);
   if (!P.alive) { I.press.length = 0; I.target = 0; I.cycle = 0; I.ftarget = -1; I.pot = 0 }
   else if (manual) { applyInput(G, P, I); if (G.five?.walk) khFiveRoute(G); if(G.ntRoute)ntAtlasWalk(G) }
   else { inputPick(G, P, I, true); for (const i of I.press) if (P.sk[i]) castSk(G, P, P.sk[i], true); I.press.length = 0 }

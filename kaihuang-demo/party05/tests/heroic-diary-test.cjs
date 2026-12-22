@@ -38,9 +38,10 @@ function run(){
     drawRaidMap(c,G,{x:10,y:10,w:96,h:74},false,0);
     drawRaidMap(c,G,{x:10,y:10,w:420,h:260},true,0);
     const prefix=heroic?'英雄 · ':'';
-    check.ok(labels.includes(prefix+G.dg.n+' · '+(G.dgId==='night'?'边境关卡':G.region.n)));
-    if(G.dgId==='night'){
-      check.ok(labels.includes(prefix+'边境关卡')&&labels.includes(G.dg.n));
+    const start={night:'边境关卡',youdu:'押解狱门',tianqing:'伐木营'}[G.dgId];
+    check.ok(labels.includes(prefix+G.dg.n+' · '+start));
+    if(start){
+      check.ok(labels.includes(prefix+start)&&labels.includes(G.dg.n));
       check.ok(labels.includes((heroic?'英雄':'普通')+'  ·  首领 0/8'));
     }else check.ok(labels.includes(prefix+G.region.n)&&labels.includes(prefix+G.dg.n));
   }

@@ -166,7 +166,7 @@ function botAI(G, u, dt) {
     return;
   }
   // 刚过门就开怪时，仍在上一翼的队员须走门洞入场，不能隔墙朝目标直线冲刺。
-  if(G.dgId==='night'&&u!==G.player&&!G.seal?.closed&&G.player.alive&&
+  if((G.dgId==='night'||(G.khLand&&(!G.boss?.combat||G.seal)))&&u!==G.player&&!G.seal?.closed&&G.player.alive&&
      regionAt(G.map,u.x,u.y)!==regionAt(G.map,G.player.x,G.player.y)){
     ai.goal=null;navTo(G,u,G.player.x,G.player.y,10);return;
   }

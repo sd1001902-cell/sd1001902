@@ -1,0 +1,100 @@
+'use strict';
+// 正式入口的 WebP 逐区解码和实绘。可选参数 2 指定本地截图目录，不读写真实角色。
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+// 一次加载一个副本，子进程结束后归还原生画布和字体占用。
+const district=process.env.KH_TEST_AREA;
+if(!district){
+  const {execFileSync}=require('node:child_process');
+  const ids=['youdu','tianqing','ruins','xiong','xuangong','liubo','tiangui'];
+  let count=0;
+  for(const id of ids){
+    const n=execFileSync(process.execPath,[__filename,...process.argv.slice(2)],
+      {env:{...process.env,KH_TEST_AREA:id},encoding:'utf8'});
+    count+=Number(n);
+  }
+  assert.equal(count,82);
+  console.log('两团本、五秘境共 82 张地形实绘，8 个地标交互前后与贴图缓存通过');
+  process.exit(0);
+}
+const {createCanvas,Path2D,Image,GlobalFonts}=require('@napi-rs/canvas');
+const root=process.argv[3];
+if(root)fs.mkdirSync(root,{recursive:true});
+for(const file of ['NotoSansCJK-Regular','NotoSansCJK-Bold']){
+  const path='/usr/share/fonts/opentype/noto/'+file+'.ttc';
+  if(fs.existsSync(path))GlobalFonts.registerFromPath(path,'Noto Sans SC');
+}
+const raw=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+async function run(){
+  SND_ON=false;SAVE.set.impact=1;SAVE.set.snd=0;
+  initGlow();bakeVignette();
+  window.innerWidth=CSSW=844;window.innerHeight=CSSH=390;ROT=false;
+  LW=CSSW/.975;LH=400;PXS=1.95;SAFE.l=44;SAFE.b=21;
+  CH=newChar('seal','human','mage','巡访者');CH.lv=40;lvLearn(CH);SAVE.chars=[CH];SAVE.cur=0;
+  SCREEN='play';PAUSED=false;CV=canvas(CSSW*2,CSSH*2);CX=CV.getContext('2d');
+  const unique=new Set();
+  function prepare(id,ks=false,i=0){
+    resetPlay();G=newDungeon(charStats(CH),id,45119,ks?{ks:{lv:2,aff:['taotie']}}:{heroic:true,done:[]});
+    if(ks&&i){G.five.done=i;setupStage(G,i)}
+    G.bar=CH.bar;khMountSync(G,CH);hudLayout();G.ev.length=0;afterStage();hudMeta();
+    HUD.joyTip=0;khBeginControls();G.t=5;
+  }
+  async function draw(id,x,y,name){
+    const g=G,cache=()=>g.big?SCENE.tiles.panels:SCENE.g.panels;
+    CAM.x=x;CAM.y=y-62;VIEW.z=.9;
+    FX.banner=null;FX.shake=0;HUD.mapBig=false;NOW=g.t;FDT=.05;
+    render(g,1);drawHud(CX,g);
+    for(let j=0;j<3;j++){
+      const pending=Array.from(cache().values()).filter(e=>e.img).map(e=>e.img.decode());
+      if(!pending.length)break;
+      await Promise.all(pending);render(g,1);drawHud(CX,g);
+    }
+    const cv=cache().get(id)?.cv;
+    assert(cv&&cv.width>=550&&cv.height>=400,'分区图片未解码 '+g.dgId+' '+id);
+    assert.equal(cv.getContext('2d').getImageData(cv.width>>1,cv.height>>1,1,1).data[3],255);
+    assert(cache().size<=(g.big?9:7));
+    unique.add(KH_LAND_PLATES[g.dgId][id]);
+    save(g.dgId+'-'+(name||String(id).padStart(2,'0')),CV);
+  }
+  function move(x,y){
+    const dx=x-G.player.x,dy=y-G.player.y;
+    for(const u of G.party){u.x=u.px=u.x+dx;u.y=u.py=u.y+dy}
+    if(G.big)khLandDistrict(G,true);
+  }
+  for(const dg of ['youdu','tianqing']){
+    if(dg!==district)continue;
+    prepare(dg);
+    await draw(1,G.player.x,G.player.y,'entry');
+    for(const z of G.map.zones){
+      move(z.x-99,z.y-36);assert.equal(G.district,z.id);
+      await draw(z.id,G.player.x,G.player.y);
+      const s=z.spot;
+      if(s){
+        for(const v of s.guards)for(const u of G.khLand.groups[v]||[])u.alive=false;
+        for(let j=1;j<z.reg;j++)G.gates[j]=true;
+        move(s.x+115,s.y+8);await draw(z.id,G.player.x,G.player.y,s.key);
+        raidCtx();assert.equal(HUD.ctxOn?.s,s.label);HUD.ctxOn.fn();assert(khLandFlags(G)[s.key]);
+        if(s.withdraw)assert(!G.khLand.groups[s.withdraw]);
+        await draw(z.id,G.player.x,G.player.y,s.key+'-done');
+      }
+    }
+  }
+  for(const dg of KS_DG){
+    if(dg!==district)continue;
+    for(let i=0;i<5;i++){
+      prepare(dg,true,i);
+      const p=G.player;await draw(i+1,p.x,p.y,'spawn'+i);
+      move(-99,-60);await draw(i+1,p.x,p.y);
+      const f=G.stage.fork;
+      if(f)for(let j=0;j<f.lanes.length;j++){
+        move(f.lanes[j].x,-80);await draw((i===0?6:9)+j,p.x,p.y);
+      }
+    }
+  }
+  assert.equal(unique.size,['youdu','tianqing'].includes(district)?16:10);
+  return unique.size;
+}
+const env={district,Math,Date,assert,canvas:createCanvas,Path2D,Image,window:{addEventListener(){}},setInterval(){},
+  document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(tag){assert.equal(tag,'canvas');return createCanvas(1,1)}},
+  save:(name,img)=>{if(root)fs.writeFileSync(require('node:path').join(root,name+'.png'),img.toBuffer('image/png'))}};
+const js=raw.replace('/* party05-end */',()=> 'globalThis.test='+run.toString()+';');
+new vm.Script(js+'\ntest();',{filename:'index.html'}).runInNewContext(env,{timeout:90000}).then(console.log).catch(e=>{console.error(e.stack);process.exitCode=1});

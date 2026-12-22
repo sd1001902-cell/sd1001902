@@ -19,6 +19,7 @@ let seed=151;
 math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const env={Math:math,Date:class extends Date{static now(){return 1788015100000}},
   document,window:target(),requestAnimationFrame(){},setInterval(){},performance:{now:()=>42},
+  objectiveCanvas:require('@napi-rs/canvas').createCanvas(960,540).getContext('2d'),
   verify:assert.ok, eq:assert.equal};
 function run(){
   // 不加载本机存档、不联机、不运行帧循环。测试实际 boot 注册的键盘和页面生命周期监听。
@@ -238,7 +239,8 @@ function run(){
       const times=[],tick0=G.tick;
       let elapsed=0,heads=0,chat=0,writes=0;
       render=()=>{times.push(LAST);elapsed+=FDT};
-      drawHud=()=>heads++;drawChatHud=()=>chat++;
+      // 发令者的增援倒计时独立于 drawHud 绘制，交给真实画布。
+      CX=objectiveCanvas;hudLayout();drawHud=()=>heads++;drawChatHud=()=>chat++;
       saveGame=()=>{writes++;return true};
       press(1);
       for(let i=1;i<=hz*3;i++)frame(i*1000/hz);

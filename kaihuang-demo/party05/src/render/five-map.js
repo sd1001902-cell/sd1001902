@@ -30,6 +30,8 @@ function fiveStageName(G,r) {
   return stageSceneName({stage:r.stage,stageI:r.i,dgId:G.dgId});
 }
 function fiveScenery(G,r,dy) {
+  // 秘境道具已进分区原画，机制石柱和踏板仍由战斗层绘制。
+  if(G.ks?.star)return;
   const n=fiveStageName(G,r), sb=sceneBS()[1], M=G.five;
   const add=p=>{
     // 南北门的石桥上不放原来的断柱和树。
@@ -98,6 +100,10 @@ function drawFiveGround(c,G,hw,hh) {
       S.tiles.set(r.i,fiveFloor(G,r));
     }
     drawRoomGround(c,S.tiles.get(r.i),hw,hh,r.y-origin,r.i===regions.length-1?-Infinity:-gap/2-2,r.i?gap/2+2:Infinity);
+    if(G.ks?.star&&typeof ksDistrictPlate==='function'){
+      ksDistrictPlate(c,G,r,r.y-origin);
+      if(r.stage.fork)ksDistrictEdges(c,S.tiles.get(r.i),r.stage.fork,r.y-origin);
+    }
   }
   if(G.stage.fork)ksStarOverlay(c,G);
   if(G.cleared)fiveWarm(G,S,regions[G.stageI+1]);
@@ -187,9 +193,11 @@ function fiveHint(c,G) {
   if(G.stage.fork&&!G.cleared){
     const k=G.ks,i=G.stageI,plan=G.stage.fork.lanes[k.star.plan[i]];
     s=ksStarArmed(k,i)?'出口守卫 · 镇压 20%':
-      i===2&&!k.star.open&&ksStarComplete(k,i,1,0)?'断壁未开，沿左侧外回廊前进':
-      (k.star.order?'坦克带队 · ':G.auto?'前往':'点小地图选路 · ')+plan.n+' · '+plan.sub;
+      G.stage.fork.wall&&!k.star.open&&ksStarComplete(k,i,1,0)?'断壁未开，沿左侧外回廊前进':
+      (k.star.order?'坦克带队 · ':G.auto?'前往':'点小地图选路 · ')+plan.n+' · '+ksDistrictTip(k,i,k.star.plan[i]);
   }
+  else if(G.ks?.star&&G.stageI===0&&G.cleared&&G.ks.star.relay!=null)
+    s=G.dg.stages[2].n+' · '+ksStarRelay(G.ks,2).n;
   else if(F.walk)s='自动寻路中 · 推动摇杆可接手';
   else if(G.cleared && next && !G.auto)s='向北过桥 · '+next.n;
   else if(!G.cleared && !G.auto){

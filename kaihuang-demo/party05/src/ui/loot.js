@@ -1,6 +1,7 @@
 /* 本副本的轻量战斗提示。主模拟时钟不受画面或音频影响。 */
 function khImpactOn(){return SAVE?.set?.impact!==0}
 function khStageEvents(g){
+  if(g.khLand&&khLandRecord(g,CH))SAVET=Math.min(SAVET,1);
   if(g.dgId==='night'&&ntDistrictRecord(g,CH))SAVET=Math.min(SAVET,1);
   const P=g.player, audible=AC&&SND_ON&&AC.state==='running';
   for(const e of g.ev){

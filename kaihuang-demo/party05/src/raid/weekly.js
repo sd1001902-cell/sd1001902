@@ -39,7 +39,7 @@ function khRaidResetPreview(save,ch,wk,stillOpen,gift){
       const done=bosses.filter(b=>week.done.includes(b));
       if(!done.length)continue;
       const label=(heroic?'英雄':'普通')+' · '+DUNGEON[id].n;
-      groups.push({key:id+':'+Number(heroic),label,field,done,total:bosses.length});
+      groups.push({id,key:id+':'+Number(heroic),label,field,done,total:bosses.length});
     }
   }
   if(!groups.length)return {error:'当前角色本周没有可重置的团本进度，兑换码未使用。'};
@@ -51,14 +51,19 @@ function khRaidResetPreview(save,ch,wk,stillOpen,gift){
     const chosen=groups.filter(g=>key==='all'||g.key===key);
     if(!chosen.length)return {error:'请选择重置范围。'};
     const before={},after={};
-    for(const {field,done} of chosen){
+    for(const {id,field,done} of chosen){
       const week=ch[field];
       if(week?.wk!==wk||!Array.isArray(week.done)||!done.every(b=>week.done.includes(b)))
         return {error:'团本进度已变化，请重新输入兑换码。'};
       before[field]=week;
       const current=after[field]||week;
       after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
-      if(done.some(b=>b.startsWith('nt_')))delete after[field].ntVisit;
+      if(id==='night')delete after[field].ntVisit;
+      if(current.khLandVisit?.[id]){
+        // 只重置所选团本，保存失败时旧对象也要能完整回退。
+        after[field].khLandVisit={...current.khLandVisit};
+        delete after[field].khLandVisit[id];
+      }
     }
     Object.assign(ch,after);
     const prev=save[flag];save[flag]=used()+1;

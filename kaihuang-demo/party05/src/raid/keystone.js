@@ -133,7 +133,7 @@ function ksChestOpen(ch, slot, rnd = MRND) {
 /* —— 进本：用满级的本，怪按层数缩放 —— */
 function ksDungeonDef(id) {
   const d={ ...DUNGEON[id], lv: LV_CAP, ks: 1 };
-  return id==='ruins'?ksStarDungeon(d):d;
+  return ksStarDungeon(d,id);
 }
 // 以天鬼泽（满级五人本）为准，把前四个本的小怪、首领血量换算成同一量级，层数再往上乘
 const KS_NORM = {};
@@ -237,6 +237,7 @@ function ksKill(G, u) {
   if (u.team === 0) { if (G.party.indexOf(u) >= 0) { K.deaths++; ev(G, { k: 'ksDeath', u: u.id }) } return }
   if (u.ksKey && !K.dead[u.ksKey]) {
     K.dead[u.ksKey] = 1;
+    if(K.star)ksStarLink(K,G.stageI,u.starLane);
     const bp = u.starBp || (u.ksOpt ? KS_OPT_MOB : K.req[u.ksKey] || 0);
     if (bp) { const was = K.sup; K.sup += bp; ev(G, { k: 'ksSup', v: bp, u: u.id }); if (was < KS_NEED && K.sup >= KS_NEED) ev(G, { k: 'ksFull' }) }
   }

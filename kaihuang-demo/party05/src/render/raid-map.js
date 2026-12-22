@@ -24,6 +24,7 @@ function bakeRaidTile(th, BS) {
 /* 换到大地图：烤四种地皮、摆景物（只在进团本时做一次） */
 function sceneRaidMap(G) {
   if(G.dgId==='night')return ntScene(G);
+  if(G.khLand)return khLandscapeStart(G);
   const M = G.map, [BS] = sceneBS(), key = 'big_' + G.dgId + '_' + BS; if (SCENE.key === key) return;
   SCENE.kind = 'big'; SCENE.key = key; SCENE.g = null; SCENE.tint = null; SCENE.lim = { x0: -M.w / 2 - 150, x1: M.w / 2 + 150, y0: -M.h / 2 - 260, y1: M.h / 2 + 160 };
   SCENE.tiles = {}; for (const th in RM_THEME) SCENE.tiles[th] = bakeRaidTile(th, BS);
@@ -47,6 +48,7 @@ function sceneRaidMap(G) {
 function drawBigGround(c, hw, hh) {
   if(G.dgId==='night')return ntGround(c,G,hw,hh);
   const M = G.map, Z = VIEW.z, TW = RM_TW, t = NOW;
+  if(G.khLand)khLandscapeGround(c,G,hw,hh);else{
   { const a = W2S(-M.w / 2, -M.h / 2), b = W2S(M.w / 2, M.h / 2); c.save(); c.beginPath(); c.rect(a[0], a[1], b[0] - a[0], b[1] - a[1]); c.clip();
     const x0 = Math.floor((CAM.x - hw - 10) / TW), x1 = Math.floor((CAM.x + hw + 10) / TW), y0 = Math.floor((CAM.y - hh - 10) / TW), y1 = Math.floor((CAM.y + hh + 10) / TW), w = TW * Z + .6, h = TW * Z * KY + .6;
     for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) { const r = regionAt(M, (i + .5) * TW, (j + .5) * TW); if (!r) continue; const [X, Y] = W2S(i * TW, j * TW); c.drawImage(SCENE.tiles[r.scene], X, Y, w, h) }
@@ -58,6 +60,7 @@ function drawBigGround(c, hw, hh) {
     c.strokeStyle = 'rgba(23,17,13,.85)'; c.lineWidth = 3; for (const k of [1, .92]) { c.beginPath(); c.ellipse(X, Y, a.r * Z * k, a.r * Z * KY * k, 0, 0, TAU); c.stroke() }
     c.strokeStyle = 'rgba(' + th.ring + ',' + (live ? .45 : .2) + ')'; c.lineWidth = 1.6; const n = Math.round(a.r / 14); for (let i = 0; i < n; i++) { const an = i / n * TAU, rm = a.r * .96; c.beginPath(); c.ellipse(X + Math.cos(an) * rm * Z, Y + Math.sin(an) * rm * Z * KY, 5 * Z, 5 * Z * KY, 0, 0, TAU); c.stroke() }
     c.beginPath(); c.ellipse(X, Y, a.r * .35 * Z, a.r * .35 * Z * KY, 0, 0, TAU); c.stroke();
+  }
   }
   if (!M.edges) { const hw2 = M.w / 2, hh2 = M.h / 2; M.edges = [{ a: 'h', at: -hh2, from: -hw2, to: 0 }, { a: 'h', at: -hh2, from: 0, to: hw2 }, { a: 'h', at: hh2, from: -hw2, to: 0 }, { a: 'h', at: hh2, from: 0, to: hw2 }, { a: 'v', at: -hw2, from: -hh2, to: 0 }, { a: 'v', at: -hw2, from: 0, to: hh2 }, { a: 'v', at: hw2, from: -hh2, to: 0 }, { a: 'v', at: hw2, from: 0, to: hh2 }] }      // 地图外沿也是一道墙
   for (const W of M.walls.concat(M.edges)) {      // 墙：一道矮石墙（顶面亮、侧面暗）；门：开了的两扇往两边撇，关着的两扇朱门带一道封印
@@ -71,6 +74,7 @@ function drawBigGround(c, hw, hh) {
         else { c.fillStyle = dw[0]; c.fillRect(X - 10, Y - hw2 - 30 * Z, 20, hw2 * 2 + 30 * Z); c.strokeStyle = ST_INK; c.lineWidth = 1.8; c.strokeRect(X - 10, Y - hw2 - 30 * Z, 20, hw2 * 2 + 30 * Z); c.fillStyle = 'rgba(255,200,120,' + (.5 + .4 * pu) + ')'; c.beginPath(); c.arc(X, Y - 20 * Z, 9 * Z, 0, TAU); c.fill() } }
     }
   }
+  if(G.khLand)return khLandSigns(c,G);
   for (const r of M.regions) { const [X, Y] = W2S(r.cp[0], r.cp[1]); if (X < -60 || X > LW + 60 || Y < -60 || Y > LH + 60) continue; c.strokeStyle = 'rgba(255,214,120,.5)'; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.ellipse(X, Y, 70 * Z, 70 * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) }      // 复活点
 }
 /* 首领场地封住：一圈光墙（还没封的时候虚线闪、写着几秒） */
@@ -81,7 +85,7 @@ function drawSeal(c, G, t) {
 }
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
-  if(G.dgId==='night')return ntAtlasDraw(c,G,m,big);
+  if(khHasAtlas(G))return ntAtlasDraw(c,G,m,big);
   const M = G.map, P = G.player, kx = m.w / M.w, ky = m.h / M.h, mp = (x, y) => [m.x + (x + M.w / 2) * kx, m.y + (y + M.h / 2) * ky], k = big ? 1.7 : 1;
   if (big) { c.fillStyle = 'rgba(6,5,4,.6)'; c.fillRect(0, 0, LW, LH) }
   rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
@@ -105,19 +109,20 @@ function raidBigMapRect() { const M = G.map, bh = Math.min(LH - 60, (LW - 40) * 
 function raidAfterStage() {
   HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg;
   sceneRaidMap(G); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 60; HUD.ctxOn = null;
-  const place=G.dgId==='night'?G.stage.n:G.region.n;
+  const place=khHasAtlas(G)?G.stage.n:G.region.n;
   banner((G.heroic?'英雄 · ':'') + G.dg.n + ' · ' + place, '#f0e6d0', 2.4);
 }
 /* 所有职业都可按键开怪。按钮与实际拉怪共用同一视野、区域和距离检查。 */
 function raidCtx() {
   if (G.state !== 'play') return;
-  const g=G, ward=g.dgId==='night'&&ntWardAction(g);
+  const g=G, ward=g.khLand?khLandAction(g):g.dgId==='night'&&ntWardAction(g);
   if(ward){
     HUD.ctxOn={s:ward.label,fn:()=>{
       if(g!==G)return;
-      const current=ntWardAction(g);
+      const current=g.khLand?khLandAction(g):ntWardAction(g);
       if(!current||current.label!==ward.label)return;
-      ntAtlasStop(g);HUD.ctxOn=null;current.run();
+      const prev=g.region;ntAtlasStop(g);HUD.ctxOn=null;current.run();
+      if(g.khLand&&prev!==g.region){CAM.x=g.player.x;CAM.y=g.player.y-60;fxReset();sfx('open')}
     }};
     return;
   }
@@ -125,7 +130,7 @@ function raidCtx() {
   if(best){
     HUD.ctxOn={s:best.arena?'开打 · '+best.name.split(' · ').pop():'开怪',fn:()=>{
       if(g!==G)return;
-      if(g.dgId==='night'){
+      if(khHasAtlas(g)){
         // 下一帧刷新按钮，角色跨过巡逻队与首领的分界后要重新确认。
         SLOWT=0;
         if(raidPullTarget(g)!==best)return;

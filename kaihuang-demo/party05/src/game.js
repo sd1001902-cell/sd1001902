@@ -27,6 +27,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/warrior-rogue.js */
 /* @include combat/paladin-priest.js */
 /* @include combat/mage-hunter.js */
+/* @include raid/raid-lands.js */
 /* @include raid/navigation.js */
 /* @include raid/mastery.js */
 /* @include raid/companion-ai.js */
@@ -78,6 +79,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/dungeons.js */
 /* @include render/landmarks.js */
 /* @include audio/sound.js */
+/* @include render/landscape.js */
 /* @include render/raid-map.js */
 /* @include render/night.js */
 /* @include render/night-world.js */

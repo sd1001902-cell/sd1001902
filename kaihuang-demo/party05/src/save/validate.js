@@ -105,6 +105,14 @@ function khCheckImport(save){
   }
   function week(w){
     need(obj(w)&&int(w.wk)&&list(w.done)&&w.done.every(boss),'团本进度异常');
+    if(w.khLandVisit!==undefined){
+      need(obj(w.khLandVisit),'分区记录异常');
+      for(const [id,v] of Object.entries(w.khLandVisit)){
+        need((id==='youdu'||id==='tianqing')&&obj(v),'分区副本异常');
+        for(const [key,value] of Object.entries(v))
+          need(RAID_MAP[id].spots.some(s=>s.key===key)&&typeof value==='boolean','分区支线异常');
+      }
+    }
   }
   function heroWeek(w){
     week(w);

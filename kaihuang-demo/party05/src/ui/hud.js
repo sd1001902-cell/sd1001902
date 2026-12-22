@@ -365,7 +365,7 @@ function drawHud(c, G) {
   if (dg) drawMeter(c,G,fighting);
   if (retreat) khRetreatChip(c);
   if (G.five && HUD.mapBig) drawFiveMap(c,G,true);
-  if(G.big&&G.dgId==='night'&&HUD.mapBig)return drawRaidMap(c,G,raidBigMapRect(),true,t);
+  if(G.big&&khHasAtlas(G)&&HUD.mapBig)return drawRaidMap(c,G,raidBigMapRect(),true,t);
   drawStatusTip(c, G);      /* 乙：点了状态图标弹的小卡（52_status.js） */
 }
 /* ================= 团本（幽都狱）的界面：十个人的两列小格、该你嘲讽了 =================
@@ -411,7 +411,7 @@ function khRaidNote(c,s,y,col) {
 }
 function drawRaidHud(c, G, t) {
   const R = G.r3, P = G.player, B = G.boss; if (!R) return;
-  if (G.big && G.dgId!=='night' && HUD.mapBig) drawRaidMap(c, G, raidBigMapRect(), true, t);      /* 点小地图放大 */
+  if (G.big && !khHasAtlas(G) && HUD.mapBig) drawRaidMap(c, G, raidBigMapRect(), true, t);      /* 点小地图放大 */
   if (B && B.alive && B.combat && !B.bc) {      // 首领血条底下一行：飞着、饿疯了、肚子里有人（首领飞上墙时镜头里看不见它）
     const s = B.fly ? (B.fly.land ? '要落下来了！' : '腾空 · 打不到 · 先打小怪 ' + Math.max(0, Math.ceil(B.fly.t))) : R.swal && R.swal.s === B.id ? '肚子里：' + (G.byId[R.swal.id] === P ? '你' : (G.byId[R.swal.id] || {}).name || '') + ' ' + Math.ceil(R.swal.t) : R.hunger && R.hunger.s === B.id ? '饥饿 · 全团越来越疼' : '';
     if (s) txt(c, s, LW / 2, 40 + (HUD.stH || 0), '700 12px ' + FONT, B.fly ? '#9fd8ff' : '#ff9a80', 'center', 3);

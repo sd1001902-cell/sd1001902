@@ -588,6 +588,11 @@ function render(G, al) {
   if(focus)fx=khBossSide(fx,pxw,focus);
   fy=khBossFocus(fy-16,pyw,focus); const hw = LW / 2 / Z, hh = LH / 2 / (Z * KY), lm = SCENE.lim;
   fx = hw * 2 >= lm.x1 - lm.x0 ? (lm.x0 + lm.x1) / 2 : clamp(fx, lm.x0 + hw, lm.x1 - hw); fy = hh * 2 >= lm.y1 - lm.y0 ? (lm.y0 + lm.y1) / 2 : clamp(fy, lm.y0 + hh, lm.y1 - hh);
+  // 入口在地图边缘时给队伍留出空间，避免队长落在技能键或选路按钮下面。
+  if(!focus&&P.alive&&(G.khLand||G.ks?.star)){
+    if(G.khLand)fx=clamp(fx,pxw-.13*LW/Z,pxw+.22*LW/Z);
+    fy=Math.max(fy,pyw-(LH*.12)/(Z*KY));
+  }
   // 把玩家与必须转火的近处目标一起留在技能栏上方。
   if(G.night&&P.alive){
     const j=G.night.cast;
@@ -666,10 +671,12 @@ function render(G, al) {
   // 按远近排着画：景物、人、怪、飞行物
   for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) if (vis(p.x,p.y,200)) list.push([p.y, 5, p]); for (const u of G.party) if (u.pet && u.alive && vis(u.pet.x,u.pet.y,110)) list.push([u.pet.y, 6, u]); for (const p of G.proj) if (vis(p.x,p.y,p.k === 'meteor' ? 420 : 150)) list.push([p.y + 4, 2, p]);
   if(G.dgId==='night')ntDistrictCast(G,list,vis);
+  else if(G.khLand)khLandProps(G,list,vis);
   anList(list);      /* 攻击动作里立着的特效（晶刺、水柱、落羽）和打在人身上的（咬、爪痕），跟人一起按远近排（41_anim.js） */
   let behindBoss=false, mask=null;
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
+    if(k===38){khLandProp(c,G,o,Z);continue}
     if(k===37){ntDrawCitizen(c,G,o,Z,t);continue}
     if (k === 0) {
       const [X, Y] = W2S(o.x, o.y), sp = o.sp, sz = Z * (o.sc || 1), hide = o.k === 'tree' && o.y > pyw && o.y - pyw < 190 && Math.abs(o.x - pxw) < 70;      // 树挡住自己的时候让它变淡

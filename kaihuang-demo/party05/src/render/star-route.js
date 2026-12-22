@@ -1,5 +1,77 @@
 /* 两处岔路的地面一次烘好。裂隙来自实际碰撞框，动态层只画指路灯和断壁状态。 */
+// 石堤、礁石等按碰撞范围一次烘焙，画完分区原画后只重贴不可走的部分。
+// 原画未就绪或弱网下，底层仍是一张带相同道路、材质与边界的完整地图。
+const KS_FORK_PALETTE={
+  xiong:['#615042','#8c7251','#312b29','#41332d','#211917','193,125,74'],
+  xuangong:['#466263','#769493','#23333b','#304244','#10212a','108,189,171'],
+  liubo:['#425968','#7993a0','#242f41','#354555','#132235','103,170,197'],
+  tiangui:['#596b87','#96aec5','#2b3b5b','#3e485d','#1e2033','160,184,226']
+};
+function ksDistrictFloor(k,f){
+  const {c,hw,hh,R,Y,rnd}=k,id=f.biome,p=KS_FORK_PALETTE[id],split=f.lanes.length===2;
+  stGround(k,{out:p[4],outTex:[[p[5],.05]],base:p[3],tex:[['9,12,16',.2],[p[5],.06]],edge:[8,12],rim:.9,
+    decor(){
+      for(const a of f.lanes){
+        const road=[-1,1];
+        for(const side of road){
+          const dx=side*66;
+          k.line([dx,Y(482),a.x+dx,Y(402),a.x+dx,Y(-402),dx,Y(-482)],p[4]+'99',6);
+          k.line([dx,Y(478),a.x+dx,Y(398),a.x+dx,Y(-398),dx,Y(-478)],p[1]+'66',2);
+        }
+      }
+      stCracks(k,80,.42,-hw,hw,-hh,hh);
+      stPebbles(k,145,p,-hw,hw,-hh,hh,1,3.3);
+    }});
+  stCliff(k,-hw-90,hw+90,Y(-hh),114,p,170);
+  for(const [l,a,r,b] of f.blocks){
+    const t=Y(a),d=Y(b),w=r-l;
+    c.save();c.beginPath();c.rect(l,t,w,d-t);c.clip();
+    k.vgrad(l,t,w,d,[[0,p[2]],[.27,p[4]],[1,p[2]]]);
+    if(id==='xiong'&&!split){
+      for(let y=t+56;y<d+45;y+=58)for(let x=l+41;x<r;x+=79)
+        k.at(x+rnd(-16,16),y+rnd(-12,12),()=>stPine(k,rnd(.68,1.06),R()<.5?-1:1));
+      c.fillStyle='#50241466';c.fillRect(l,t,w,d-t);
+      for(let j=0;j<43;j++)k.ell(rnd(l,r),rnd(t,d),1.75,1.12,'#efac6dab');
+    }else if(id==='tiangui'){
+      for(let y=t+58;y<d+65;y+=55)for(let x=l+16;x<r;x+=42)
+        k.at(x+rnd(-13,13),y+rnd(-12,12),()=>stSpire(k,rnd(60,128),rnd(18,32),p,rnd(-1,.6)));
+      if(split)for(const x of [l+58,r-58])for(let y=t;y<d;y+=20){
+        k.ell(x,y,5,13,null,6,p[2]);k.ell(x-1,y-1,5,13,null,1.7,p[1]);
+      }
+    }else{
+      for(let j=0;j<64;j++){
+        const x=rnd(l,r-30),y=rnd(t,d),s=rnd(6,29);
+        k.line([x,y,x+s*.5,y-2,x+s,y-1],p[1]+'68',1.5);
+      }
+      for(let y=t+33;y<d;y+=68){
+        if(id==='liubo')k.at(rnd(l+35,r-35),y,()=>stRock(k,rnd(.8,1.45),p,8,'#618980'));
+        if(id==='xiong')for(const side of [l+30,r-30])k.at(side,y,()=>stReeds(k,rnd(.8,1.3)));
+        if(id==='xuangong')for(const side of [l+36,r-36]){
+          k.ell(side,y,11,6,'#31423e',1.4,p[1]);k.ell(side,y-4,4,6,'#84c6a7');
+          k.glow(side,y-3,28,p[5],.34,1);
+        }
+      }
+    }
+    c.restore();
+    for(const side of [l,r])for(let y=t+12;y<d;y+=19){
+      if(id==='xuangong')k.poly([side-12,y-11,side+12,y-10,side+12,y+9,side-12,y+8],p[0],1.4,p[2]);
+      else k.at(side,y,()=>stRock(k,rnd(.38,.67),p,7));
+    }
+    for(const y of [t+9,d-2])for(let x=l;x<r;x+=21)k.at(x,y,()=>stRock(k,rnd(.38,.63),p,7));
+  }
+  stVignette(k,'rgba(6,8,14,');
+}
+function ksDistrictEdges(c,tile,f,dy){
+  const {cv,ox,oy,bs}=tile,zoom=VIEW.z;
+  for(const [l,t,r,b] of f.blocks){
+    const [x,y]=W2S(l,dy+t),w=r-l,h=(b-t)*KY;
+    // 保留石沿最外侧的手绘轮廓。
+    c.drawImage(cv,(ox+l-5)*bs,((oy+t)*KY-5)*bs,(w+10)*bs,(h+10)*bs,
+      x-5*zoom,y-5*zoom,(w+10)*zoom,(h+10)*zoom);
+  }
+}
 function ksStarFloor(k,s){
+  if(s.fork.biome)return ksDistrictFloor(k,s.fork);
   const {c,R,Y,hw,hh}=k,f=s.fork,cave=!!f.wall;
   const stone=cave?['#29424c','#446274','#12232e']:['#494455','#716374','#25202e'];
   const cyan=cave?'64,237,237':'155,149,255';
@@ -98,6 +170,23 @@ function ksStarProps(_,add,B,s){
 }
 STAGE_SCENE.starFork={seed:14567,bake:ksStarFloor,props:ksStarProps};
 
+// 第二厅已经失效的技能不再列作威胁。路线面板、路牌和行进提示共用。
+function ksDistrictTip(k,i,l){
+  const a=KS_FORKS[k.dg][i].lanes[l];
+  const link=ksStarRelay(k,i);
+  if(!link)return a.sub;
+  switch(link.mob){
+    case 'd_ranyi':return l?a.sub:'先清远程';
+    case 'd_shuima':return l?'先断水箭':a.sub;
+    case 'xg_yong':return l?'净化疫气':a.sub;
+    case 'xg_fei':return l?a.sub:'打断旱啼';
+    case 'lb_ge':return l?'打断潮音':a.sub;
+    case 'lb_ran':return l?a.sub:'分批断电';
+    case 'tg_suanyu':return l?'打断赤羽':a.sub;
+    case 'tg_feiyi':return l?a.sub:'打断怪笑';
+    default:return a.sub;
+  }
+}
 function ksStarOverlay(c,g){
   const i=g.stageI;
   if(!g.stage.fork)return;
@@ -136,7 +225,7 @@ function ksStarOverlay(c,g){
     }
     if(!ksStarArmed(k,i)&&Math.abs(cy+z*268*KY-74)>26)f.lanes.forEach((a,l)=>{
       const col=s.plan[i]===l?'#ffe397':a.col;
-      txt(c,a.n+' · '+a.sub,a.x,268*KY,'600 15px '+FONT,col,'center',4);
+      txt(c,a.n+' · '+ksDistrictTip(k,i,l),a.x,268*KY,'600 15px '+FONT,col,'center',4);
       if(a.x){
         const side=Math.sign(a.x);
         txt(c,side<0?'‹ '+a.n:a.n+' ›',side*146,272*KY,'700 16px '+FONT,col,'center',4);
@@ -149,9 +238,9 @@ function ksStarOverlay(c,g){
 // 点选与绘制共用矩形。触控以游戏逻辑像素计，竖屏旋转后也沿用同一布局。
 function ksStarChart(box,big){
   const {x,y,w,h}=box;
-  const cx=x+w*(big?.186:.5),y0=y+(big?48:5),mh=h-(big?75:11),dx=big?61:26;
+  const cx=x+w*(big?.186:.5),y0=y+(big?48:5),mh=h-(big?98:11),dx=big?61:26;
   const yStage=i=>y0+mh*[.83,.60,.40,.195,.025][i];
-  const xm=(i,l)=>cx+dx*(l-(STAR_FORK[i].lanes.length-1)/2);
+  const xm=(i,l)=>cx+dx*(l-(i===0?1:.5));
   return {cx,y0,mh,dx,yStage,xm};
 }
 function ksStarPanel(g){
@@ -159,13 +248,13 @@ function ksStarPanel(g){
   const list=[],frac=h/354,{xm,yStage}=ksStarChart({x,y,w,h},true);
   for(const i of [0,2]){
     const here=i===g.stageI&&!g.cleared,done=g.five.done>i,gate=ksStarArmed(g.ks,i);
-    const f=STAR_FORK[i],lane=g.ks.star.plan[i];
+    const f=g.dg.stages[i].fork,lane=g.ks.star.plan[i];
     f.lanes.forEach((a,l)=>{
-      const fail=i===2&&l===1&&!g.ks.star.open&&ksStarComplete(g.ks,i,1,0);
+      const fail=f.wall&&l===1&&!g.ks.star.open&&ksStarComplete(g.ks,i,1,0);
       const selected=lane===l, toGate=gate&&ksStarPassed(g.ks,i,l);
       const locked=g.pull||done||fail||gate&&!toGate;
       const n=a.packs.filter((_,p)=>!ksStarComplete(g.ks,i,l,p)).length;
-      const state=done?'已通过':fail?'走外廊':gate?(toGate?'拉守卫':'已绕行'):g.pull?'交战中':here?'拉下一群':selected?'已预选':'预选';
+      const state=done?(ksStarPassed(g.ks,i,l)?'已通过':'已绕行'):fail?'走外廊':gate?(toGate?'拉守卫':'已绕行'):g.pull?'交战中':here?'拉下一群':selected?'已预选':'预选';
       list.push({i,l,a,selected,toGate,here,locked,n,state,mx:xm(i,l),my:yStage(i),x:x+w*.424,y:y+frac*((i?234:70)+l*43),w:w*.546,h:39*frac});
     });
   }
@@ -198,7 +287,7 @@ function ksStarMap(c,g,big){
   };
   path([[cx,y0],[cx,y0+mh]],'#655941',3);
   for(const i of [0,2]){
-    const f=STAR_FORK[i],ym=yStage(i),pad=mh*.136;
+    const f=g.dg.stages[i].fork,ym=yStage(i),pad=mh*.136;
     c.fillStyle='#131620';c.fillRect(cx-4,ym-pad,8,pad*2);
     f.lanes.forEach((a,l)=>{
       const x=xm(i,l),picked=s.plan[i]===l,passed=ksStarPassed(k,i,l);
@@ -213,33 +302,39 @@ function ksStarMap(c,g,big){
     const cleared=g.five.done>i;
     const ym=yStage(i);
     dot(cx,ym,big?8:3.7,cleared?'#73cc99':'#e68a71');
-    if(big)label(['','朱厌','','诸怀','碎星巨像'][i],cx+15,ym+4,cleared?'#7ac793':'#efddd2',13);
+    if(big)label(g.dg.stages[i].n,cx+15,ym+4,cleared?'#7ac793':'#efddd2',13);
   }
-  const i=g.stageI,a=g.stage.fork,px=cx+(a?(i===2?dx*.5:0)+g.player.x/730*dx:g.player.x/580*dx*.34);
+  const i=g.stageI,a=g.stage.fork,px=cx+(a?(a.wall?dx*.5:0)+g.player.x/(i===2&&!a.wall?1020:730)*dx:g.player.x/580*dx*.34);
   const py=yStage(i)+clamp(g.player.y/608,-1,1)*mh*(a?.133:.057);
   dot(px,py,big?7:3.3,'#fffbee');dot(px,py,big?4:1.8,'#31cde4');
   if(!big){c.restore();return}
-  label('星陨遗迹',x+17,y+28,accent,18);
+  label(g.dg.n,x+17,y+28,accent,18);
   label('镇压 '+Math.min(100,k.sup/100).toFixed(1)+'%',x+w*.39-8,y+27,'#c6e7d7',13,'right');
   path([[x+w*.397,y+17],[x+w*.397,y+h-18]],'#524b46',1);
   const head=x+w*.424;
   label('秘境路线',head,y+28,'#f3e9d2',17);
+  label(k.aff.map(a=>KS_AFF[a].n).join(' · '),head+84,y+27,'#cead87',12);
   label('轻点空白收起',x+w-17,y+27,'#abacbb',12,'right');
   for(const j of [0,2]){
     const top=y+(j?224:61)*h/354;
-    label(STAR_FORK[j].n,head,top,accent,14);
+    label(g.dg.stages[j].n,head,top,accent,14);
     label('任选一路 30%  ＋  守卫 20%',x+w-18,top,'#c5bdad',12,'right');
   }
   for(const b of box.list){
     const {a,locked,selected,toGate}=b,X=b.x,Y=b.y+b.h/2;
     block(X,b.y,b.w,b.h,locked?'#1c1e26':selected?'#3a3025':'#232630',locked?'#393842':selected?'#af8a54':'#4b4f5b',4);
     dot(X+14,Y,4,locked?'#777784':a.col);
-    label(a.n,X+26,Y+5,locked?'#9c9daa':'#f1e6ce',14);
-    label(toGate?'出口守卫':a.sub,X+82,Y+4,locked?'#898a9a':'#c3c6d1',12);
+    const preview=b.i===0&&s.relay==null,base=preview?Y-7:Y;
+    label(a.n,X+26,base+5,locked?'#9c9daa':'#f1e6ce',14);
+    if(preview)label('→ '+KS_RELAY[k.dg][b.l].n,X+26,Y+14,'#9ac6b7',11);
+    label(toGate?'出口守卫':ksDistrictTip(k,b.i,b.l),X+82,base+4,locked?'#898a9a':'#c3c6d1',12);
     const n=toGate?1:b.n;
     if(!locked)label(toGate?'20%':(30/a.packs.length)+'% × '+n,X+b.w-80,Y+4,'#aeb6c8',12,'right');
     label(b.state,X+b.w-12,Y+4,locked?'#828494':b.here?'#a6e3c4':accent,13,'right');
   }
+  const relay=s.relay??s.plan[0],lane=g.dg.stages[0].fork.lanes[relay];
+  label((s.relay==null?'预选':'已生效')+' · '+lane.n+' → '+g.dg.stages[2].n,cx,y+h-30,accent,12,'center');
+  label(s.relay==null?'按最先打通的路线改变下一区驻防':KS_RELAY[k.dg][relay].n,cx,y+h-12,'#b1e7d6',12,'center');
   label(g.pull?'战斗中 · 脱战后可换路线':'点选路线，坦克领队开下一群。推摇杆可接管。',head,y+h-14,'#c8c9da',12);
   c.restore();
 }
