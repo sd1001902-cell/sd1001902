@@ -20,8 +20,8 @@ const ARENA = {
   lock: 3,                // 读条被断以后，读条技能锁 3 秒
   heal: { warrior: 1, paladin: .8, hunter: 1, rogue: 1, priest: 1.2, mage: 1 },      // 各职业在竞技场里的治疗系数
   theal: { priest: [1.5, 1, 1] },                                                    // 个别天赋系的治疗再乘一个数：祈愈系靠的就是加血，不然这一系在一对一里什么都没有
-  /* 下面三张表是电脑对电脑跑出来的（node test/arena.js tune，见 README），目标是职业之间、十八套天赋之间胜率都在一半上下。
-     10 / 20 / 30 / 40 级各一套（天赋每系 22 点以后：10 级主修 9 点，20 级主修 19 点，30 级主修点满 + 副系 7 点，40 级主修点满 + 副系 17 点），
+  /* 下面三张表是电脑对电脑跑出来的（node tests/arena-balance-test.cjs index.html 3），目标是职业之间、十八套天赋之间胜率都在一半上下。
+     10 / 20 / 30 / 40 级各一套（天赋每系 22 点以后：10 级主修 9 点，20 级主修 19 点，30 级主修点满 + 副系 7 点，40 级主修点满 + 两副系各 9 / 8 点），
      中间的等级相邻两套之间按比例取，10 级以下用 10 级的、40 级以上用 40 级的。
        hp   各职业的生命系数（板甲职业本来血就厚一倍，布甲的补一点）
        tree 每套天赋的伤害系数：主修哪一系用哪一系的（两系一样多就各一半，算法见 arenaMix；没点天赋取三个的平均）。坦克系、治疗系在副本里伤害本来就低，一对一里不补就打不死人
@@ -40,17 +40,19 @@ const ARENA = {
       tree: { warrior: [1.53, .83, .7], paladin: [1.56, 1.63, .71], hunter: [1.13, .89, 1.08], rogue: [1.52, .88, 1.06], priest: [1.42, .5, .87], mage: [1.15, .96, 1.01] },
       vs: { warrior: { paladin: 1.09, hunter: .97, rogue: .95, priest: 1.05, mage: 1 }, paladin: { warrior: .93, hunter: .95, rogue: .94, priest: 1.3, mage: 1.18 }, hunter: { warrior: 1.12, paladin: 1.06, rogue: .94, priest: 1.03, mage: .92 }, rogue: { warrior: 1.04, paladin: 1.07, hunter: 1.03, priest: 1.08, mage: 1 }, priest: { warrior: .89, paladin: .78, hunter: 1, rogue: .94, mage: 1.12 }, mage: { warrior: 1.02, paladin: .82, hunter: 1, rogue: 1.02, priest: .9 } } },
     40: {
-      hp: { warrior: .66, paladin: .9, hunter: 1.08, rogue: 1, priest: 1.1, mage: 1.39 },
-      tree: { warrior: [1.78, .97, .5], paladin: [1.68, 2.19, .5], hunter: [1.05, .8, .85], rogue: [1.67, .99, .5], priest: [2.19, .56, .5], mage: [.94, .74, 1.03] },
+      hp: { warrior: .66, paladin: .875, hunter: 1.08, rogue: 1.02, priest: 1.17, mage: 1.39 },
+      tree: { warrior: [1.38, .785, .67], paladin: [1.34, 2.675, .73], hunter: [.86, .68, .85], rogue: [.925, .88, .83], priest: [1.45, 1.28, 1.72], mage: [.95, .74, .96] },
       vs: { warrior: { paladin: 1.03, hunter: .93, rogue: 1.31, priest: .98, mage: 1.02 }, paladin: { warrior: .96, hunter: .94, rogue: 1.05, priest: 1.27, mage: 1.13 }, hunter: { warrior: 1.19, paladin: 1.07, rogue: .96, priest: 1.09, mage: .89 }, rogue: { warrior: .74, paladin: .95, hunter: 1.01, priest: 1.12, mage: .99 }, priest: { warrior: .96, paladin: .8, hunter: .95, rogue: .88, mage: .98 }, mage: { warrior: 1.02, paladin: .9, hunter: 1.07, rogue: 1.02, priest: 1.04 } } },
   },
 };
-/* 对手的三档：反应时间、会不会打断、会不会躲、出手的间隔、发呆的几率、数值。前几场容易，之后越来越强 */
+/* 对手的四档：反应时间、会不会打断、会不会躲、出手的间隔、发呆的几率、数值。前几场容易，之后越来越强 */
 const ARENA_AI = [
   { n: '新手', lvl: 0, intrP: .3, intrT: [.8, 1.4], dodgeP: .4, dodgeT: [.8, 1.5], defT: [.7, 1.6], gap: [.3, .9], idleP: .12, idle: [.8, 1.8], kite: .3, trapSee: .15, statK: .82, talK: .45 },
   { n: '老手', lvl: 1, intrP: .65, intrT: [.45, .95], dodgeP: .8, dodgeT: [.4, .85], defT: [.3, .8], gap: [.1, .4], idleP: .045, idle: [.5, 1.1], kite: .75, trapSee: .6, statK: .94, talK: 1 },
   { n: '高手', lvl: 2, intrP: .9, intrT: [.3, .6], dodgeP: .95, dodgeT: [.25, .5], defT: [.15, .4], gap: [.03, .18], idleP: .015, idle: [.4, .8], kite: 1, trapSee: .95, statK: 1, talK: 1 },
 ];
+// 宗师沿用高手的反应节奏，额外跟随玩家的装备副属性。
+ARENA_AI.push({...ARENA_AI[2],n:'宗师',lvl:3});
 const ARENA_BIG = { m_meteor: 1, m_pyro: 1, h_pierce: 1, pl_light: 1, p_mend: 1, p_prayer: 1 };      // 值得打断、值得开保命技能的读条
 const ARENA_NOCAST = { warrior: 1, rogue: 1 };                                                       // 这两个职业不读条：打断技能可以拿来当控制用
 /* 对手学了天赋技能要顶掉技能栏上的哪个：先顶 first 里一对一没用的，再顶天赋自己写的那个（rep），都不在了顶 then 里的（20 级能学两个天赋技能）；
@@ -64,7 +66,7 @@ const aFoe = (G, u) => u === G.arena.a ? G.arena.b : G.arena.a;
 /* 竞技场里的面板：不带全队增益（最后的固定技能）、不带药水，生命乘竞技场系数 */
 function arenaSheet(ps) { const o = Object.assign({}, ps); o.sk = ps.sk.slice(0, SK_SLOTS); o.sk.push(''); o.pot = 0; o.hpMax = Math.round(ps.hpMax * ARENA.hpK * arenaHpK(ps)); return o }
 /* 按三系投的点数加权（ps.atw = [点数, 点数, 点数]），权数 =（比投得最少的那一系多出来的点数）的三次方——主修的那一系说了算：
-   10、20 级一般只点一系（9 / 0 / 0、19 / 0 / 0），就是那一系的数；30 级 22 / 7 / 0 几乎全是主修的；40 级 22 / 17 / 0 主修占七成 */
+   10、20 级一般只点一系（9 / 0 / 0、19 / 0 / 0），就是那一系的数；30 级 22 / 7 / 0 几乎全是主修的；40 级 22 / 9 / 8 几乎全是主修 */
 const arenaMix = (T, w) => { if (!w) return (T[0] + T[1] + T[2]) / 3; const m = Math.min(w[0], w[1], w[2]), cu = v => (v - m) * (v - m) * (v - m), a = cu(w[0]), b = cu(w[1]), c = cu(w[2]), n = a + b + c; return n > 0 ? (T[0] * a + T[1] * b + T[2] * c) / n : (T[0] + T[1] + T[2]) / 3 };
 const arenaLvT = lv => { const L = Object.keys(ARENA.band).map(Number).sort((a, b) => a - b); if (lv <= L[0]) return [L[0], L[0], 0]; for (let i = 1; i < L.length; i++) if (lv <= L[i]) return [L[i - 1], L[i], (lv - L[i - 1]) / (L[i] - L[i - 1])]; return [L[L.length - 1], L[L.length - 1], 0] };      // 夹在哪两套之间、后一套占多少
 const arenaBandK = (lv, f) => { const [a, b, t] = arenaLvT(lv), B = ARENA.band; return lerp(f(B[a]), f(B[b]), t) };
@@ -323,7 +325,7 @@ function arenaGround(G, dt) {
 /* ================= 竞技场的角色那一层：对手是谁、战绩、奖励（不在确定性范围里，随机数从外面传进来） ================= */
 const ARENA_NAME = { seal: ['柯恩', '薇尔', '巴隆', '艾汶', '葛雷', '洛珊', '铁眉', '霜刃'], star: ['云岫', '赤松', '白蘅', '玄戈', '青梧', '阿蛮', '孤山', '夜雨'] };
 function arenaRec(ch) { return ch.arena || (ch.arena = { w: 0, l: 0, s: 0, b: 0 }) }      // 胜、负、连胜、最高连胜：存在角色存档里
-const arenaTier = ch => { const w = arenaRec(ch).w; return w < 3 ? 0 : w < 8 ? 1 : 2 };      // 前 3 场新手，再 5 场老手，之后都是高手
+const arenaTier = ch => { const w = arenaRec(ch).w; return w < 3 ? 0 : w < 8 ? 1 : w < 20 ? 2 : 3 };
 const arenaOpen = ch => !!ch && ch.lv >= ARENA.minLv;
 const arenaGold = (ch, tier) => Math.round((8 + ch.lv) * (1 + .25 * tier)) + Math.min(5, arenaRec(ch).s) * 2;      // 赢一场给多少金币：等级、档次、连胜
 /* 给对手点天赋：一系点到底（tree 这一系，22 点），剩下的点副系（下一系），再下一系（按 pts 封顶）；学到的技能先顶掉一对一里没用的那个 */
@@ -344,9 +346,21 @@ function arenaFoe(ch, rnd, opt) {
   const cls = opt.cls || pick(CLS_LIST), race = opt.race || pick(races), tree = opt.tree !== undefined ? opt.tree : Math.floor(rnd() * 3), o = newChar(fac, race, cls, opt.name || pick(ARENA_NAME[fac])); o.lv = ch.lv;
   for (const s of SLOTS) { const id = s === 'trinket' ? (ch.lv >= 9 ? 'g_trk_2' : ch.lv >= 4 ? 'g_trk_1' : '') : greenFor(cls, s, tierOf(ch.lv)); if (id && ITEM[id]) o.eq[s] = id }
   arenaBuild(o, tree, Math.floor(talPoints(o.lv) * D.talK + .5));
-  const ps = charStats(o), k = D.statK * (tier === 2 ? 1 + Math.min(.12, .02 * rec.s) : 1);      // 高手那一档：你连胜越多它越硬（最多 +12%）
-  ps.pow = me.pow * k; ps.power = Math.round(ps.pow * 100); ps.hpMax = Math.round(CLS[cls].hp * me.sta / 100 * k); ps.gear = Object.assign({}, ps.gear, { look: tier }); ps.atw = TREE[cls].map((t, i) => talSpent(o, i));      // 行头跟着档次走：新手普通装、老手精良、高手高阶
+  const ps=arenaFoeStats(me,o,tier,rec.s);
   return { ch: o, ps, tier, tree };
+}
+function arenaFoeStats(me,o,tier,streak){
+  const cls=o.cls, ps=charStats(o), k = ARENA_AI[tier].statK * (tier >= 2 ? 1 + Math.min(.12, .02 * streak) : 1);      // 高手和宗师随连胜增长，最多 +12%
+  if(tier===3){
+    // 先扣掉对手原有全能再应用新值，保留职业天赋、专精和种族的独立加成。
+    const s=ps.sec,vers=me.sec.vers*.9,factor=(1+vers)/(1+s.vers);
+    s.crit=ps.crit=me.crit*.9;
+    s.haste=me.sec.haste*.9;s.speed=1/(1+s.haste);
+    s.vers=vers;s.taken=1-vers*.5;
+    ps.dmgP*=factor;ps.healP*=factor;s.heal*=factor;
+  }
+  ps.pow = me.pow * k; ps.power = Math.round(ps.pow * 100); ps.hpMax = Math.round(CLS[cls].hp * me.sta / 100 * k); ps.gear = Object.assign({}, ps.gear, { look: Math.min(2,tier) }); ps.atw = TREE[cls].map((t, i) => talSpent(o, i));      // 行头跟着档次走：新手普通装、老手精良、高手高阶
+  return ps;
 }
 /* 打完记一笔：赢了给金币、连胜 +1；输了连胜清零；平局不动。返回 { gold, rec, up } up = 这一场打完升了一档 */
 function arenaDone(ch, res, tier) {

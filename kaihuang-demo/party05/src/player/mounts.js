@@ -96,7 +96,7 @@ function khLegendClaim(save,ch,gift){
   if(save[gift.flag])return '这份存档已领取过'+it.n+'。';
   if(ch.cls!==gift.cls)return '请切换到法师角色后再领取，兑换码未使用。';
   if(hasItem(ch,gift.item))return '当前角色已有'+it.n+'，兑换码未使用。';
-  if(ch.bag.length>=BAG_MAX)return '背包已满，请先整理背包，兑换码未使用。';
+  if(ch.bag.length>=khBagCap(ch))return '背包已满，请先整理背包，兑换码未使用。';
   const bag=ch.bag.slice(),finds=ch.khFinds?{...ch.khFinds}:undefined;
   if(addItem2(ch,gift.item,{source:'驿站赠礼'})!=='bag'){ch.bag=bag;return '领取失败，请重试。'}
   save[gift.flag]=1;

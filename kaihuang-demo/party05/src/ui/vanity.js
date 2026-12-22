@@ -5,7 +5,7 @@ function khVanityPage(back=khFitBack){
   let base=false,options=[],page=0;
   const differs=s=>draft[s]?.id!==initial[s]?.id||draft[s]?.dye!==initial[s]?.dye;
   const idOf=s=>draft[s]?.id||eq[s];
-  const paints=Object.keys(KH_DYES);
+  const paints=Object.keys(KH_DYES).filter(k=>k!=='dawn'||ch.khDawn);
   const shell='<section class="khV">'+
     '<div class="khVStage">'+
       '<div class="khVCompare"><button data-khv="base">原装</button><button data-khv="preview">试穿</button></div>'+
@@ -178,7 +178,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khVItems span,.khVEmpty{align-self:center;text-align:center}
 .khVItems .q0{color:#e0d6c1}.khVItems .q2{color:#8fbeff}.khVItems .q3{color:#deabff}
 .khVPaint{grid-template-rows:23px 1fr}
-.khVColors{grid-template-columns:repeat(9,1fr)}
+.khVColors{grid-template-columns:repeat(auto-fit,minmax(24px,1fr))}
 .khVColors button{display:grid;place-items:center;position:relative}
 .khVColors i{display:block;width:30px;aspect-ratio:1;border-radius:50%;border:2px solid #1a1410;box-shadow:0 0 0 1px #77634c,inset 0 2px 2px #ffffff4d,inset 0 -4px 4px #0005;background:var(--vink)}
 .khVColors [data-khvdye=""] i{background:linear-gradient(135deg,#d2c9b1 46%,#a43d2a 47% 54%,#d2c9b1 55%)}

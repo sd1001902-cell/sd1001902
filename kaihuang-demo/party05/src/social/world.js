@@ -10,7 +10,7 @@
    时间都走 socNow()（= Date.now() + SOC.shift），调试时把 SOC.shift 往后拨几天就能看到成员涨级、新的申请。 */
 const SOC = { spoke: {}, recentT: [], shift: 0, q: [], lfg: null, run: null, gOn: null, recent: [], rnd: Math.random, nextW: 0, nextG: 0, tickT: 0, seen: { w: 0, g: 0 }, brag: '', pollT: 0 };
 const SOC_MAX = 320, SOC_N0 = 230, SOC_LOG = 90, SOC_CATCH = 120;
-const GUILD_LV = [0, 40, 160, 450, 1000, 1900];      // 公会等级：活跃度到这些数就升一级（只给面子：会徽边框、主城挂旗）
+const GUILD_LV = [0, 40, 160, 450, 1000, 1900];      // 公会等级同时决定人数上限
 /* —— 时间：本地日期的「第几天」、钟点 —— */
 const socNow = () => Date.now() + SOC.shift;
 function socDayN(t) { return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5) }
@@ -113,8 +113,8 @@ const socRepV = p => socSkill(p) - .045 * Math.min(4, p.wk || 0) - .09 * Math.mi
 function socRep(p) { const v = socRepV(p); return v >= .86 ? '很稳' : v >= .6 ? '靠谱' : v >= .4 ? '偶尔失误' : '经常犯错' }
 const SOC_REP_COL = { '很稳': '#7fe08a', '靠谱': '#b8d890', '偶尔失误': '#c8bfa8', '经常犯错': '#e0806a' };
 /* 一个新的模拟玩家。lv0：一开始几级 */
-function socNew(W, i, d, lv0, used) {
-  const R = socR(W.seed, i, 977), f = i % 2 ? 'star' : 'seal', cl = Object.keys(SOC_CLS_W), c = cl[socWPick(cl.map(k => SOC_CLS_W[k]), R)], races = FAC[f].races;
+function socNew(W, i, d, lv0, used, previous) {
+  const R = previous?socR(W.seed,i,977,d):socR(W.seed,i,977), f = previous?previous.f:i % 2 ? 'star' : 'seal', cl = Object.keys(SOC_CLS_W), c = cl[socWPick(cl.map(k => SOC_CLS_W[k]), R)], races = FAC[f].races;
   let p = socWPick(SOC_PW, R); if (lv0 < 8 && R() < .25) p = 3; if (lv0 >= LV_CAP - 1 && p === 3) p = 4;
   return { i, n: socName(R, used), f, r: races[Math.floor(R() * races.length)], c, p, s: socWPick(SOC_SCHED.map(s => s.w), R), k: +(.5 + R() * 1.1).toFixed(2), act: +(.42 + R() * .52).toFixed(2), j: d, L: lv0, g: 0, a: 0, ya: 0, w: 0, lo: d - 1, u: R() < .35 ? Math.floor(R() * 10) : -1, fk: 0, sg: Math.floor(R() * 4), skill: socSkill0(W.seed, i, p), kick: 0, wk: 0 };
 }
@@ -138,6 +138,58 @@ function socWorld() {
   SAVE.soc = W; socDays(W, d); return W;
 }
 const socCap = () => LV_CAP;
+// 只轮换没有牵挂的满级路人。玩家关系、固定队、会员、待办、仍可查的往事都按编号保护。
+function socNewFaces(W,d,used){
+  const life=W.life,K=life?.kin,keep=new Set(),names=new Set();
+  const add=ids=>{for(const i of ids||[])if(Number.isInteger(i))keep.add(i)};
+  const rows=a=>{for(const r of a||[])if(r)add([r.i,r.j,r.s,r.by,r.guildId,r.soc])};
+  const channels=[W.log.seal,W.log.star];
+  rows(W.ev);rows(life?.events);rows(life?.keeps);
+  for(const e of K?.edges||[])add([e.a,e.b]);
+  for(const a of [K?.groups,K?.schools,K?.plans])for(const r of a||[]){keep.add(r.i);add(r.ids);add(r.pupils)}
+  for(const ch of SAVE.chars){
+    const rel=ch.khRel,g=ch.guild;
+    names.add(ch.name);
+    for(const k of Object.keys(ch.crewMem||{}))names.add(k);
+    for(const a of [ch.crew,...Object.values(ch.meetStone||{})])if(Array.isArray(a))for(const v of a)if(v){
+      if(typeof v==='number')keep.add(v);
+      else{add([v.id,v.soc]);names.add(v.n)}
+    }
+    for(const o of [rel?.people,ch.khShared,ch.ksSoc?.fav,ch.ksSoc?.kick,g?.rej,g?.depart])add(Object.keys(o||{}).map(Number));
+    add(ch.khPals);rows(ch.khPalAsk);rows(rel?.news);rows(rel?.mail);rows(rel?.journey?.school);
+    for(const a of rel?.journey?.net||[])add(a.slice(0,2));
+    for(const b of ch.khLoot||[])for(const a of b.rolls||[])rows(a?.rolls);
+    if(!g)continue;
+    channels.push(g.log);
+    rows(g.mem);rows(g.app?.list);rows(g.ev);rows(g.aff?.cases);rows([g.aff?.offer]);
+    for(const r of g.chronicle||[])add(r.ids);
+    for(const r of g.auto?.reports||[]){keep.add(r.lead);rows(r.team);rows(r.chat)}
+    for(const a of g.auto?.pending||[])add(a.ids);
+    for(const ids of Object.values(g.auto?.busy||{}))add(ids);
+  }
+  for(const log of channels)rows(log);
+  if(W===SAVE.soc){
+    rows(SOC.q);rows(SOCU.folk?.list);add(SOC.run?.ids);add(SOC.lfg?.ids);rows(G?.party);
+    add(KS_SOC.pick);rows(KS_SOC.apps);for(const a of KS_SOC.groups)rows(a.mem);
+  }
+  const R=socR(W.seed,d,24538),pool=W.P.filter(p=>p.L>=LV_CAP&&!p.kit&&!p.train&&!p.khHost&&
+    !keep.has(p.i)&&!names.has(p.n)&&!p.autoLoot);
+  const need=pool.length<18||R()<.65?1:2;
+  let n=0;
+  while(n<need&&pool.length){
+    const p=pool.splice(Math.floor(R()*pool.length),1)[0],r=socRole5(p);
+    if(SOC_CORE[r]&&W.P.filter(q=>q.f===p.f&&q.L>=LV_CAP&&socRole5(q)===r).length<=SOC_CORE[r])continue;
+    if(channels.some(log=>log?.some(m=>m.x?.includes(p.n))))continue;
+    if(life){delete life.actors[p.i];KH_SAGA_PLAN.delete(life)}
+    const fresh=socNew(W,p.i,d,1,used,p);
+    fresh.u=-1;fresh.a=1;W.P[p.i]=fresh;n++;
+  }
+  if(n){
+    SOC_DUTY_C.delete(W);
+    if(KS_SOC.world===W){KS_SOC.peepK='';KS_SOC.gk='';KS_SOC.ak=''}
+  }
+  return n;
+}
 /* 把世界推到第 today 天：每个人收掉昨天涨的级，定今天上不上线、涨多少；有人到满级、首杀首领就排一条系统公告 */
 function socDays(W, today, until=today) {
   if (W.d >= today) return; if (today - W.d > SOC_CATCH) W.d = today - SOC_CATCH;
@@ -168,6 +220,7 @@ function socDays(W, today, until=today) {
       const fk0 = p.fk;      // 只看今天以前打过的：一天不会连着首杀两个团本
       DG_LIST.forEach((id, k) => { const D = DUNGEON[id]; const b = D.raid ? socRaidBefore(id) : -1; if (!(p.fk >> k & 1) && (D.raid ? p.L >= LV_CAP && (b < 0 || fk0 >> b & 1) : p.L + p.g >= D.lv) && R() < (D.raid ? SOC_FK[id] || .08 : .5)) { if(inGuild.has(p.i))return; p.fk |= 1 << k; const st = D.stages.filter(x => x.boss), b = st[st.length - 1].boss; socEv(W, d, today, { t: socT(d, s + (e - s) * (.3 + R() * .65)), k: 'fk', i: p.i, f: p.f, b }) } });
     }
+    if(d>W.d0&&W.P.length>=SOC_MAX)socNewFaces(W,d,used);
     if (d > W.d0 && W.P.length < SOC_MAX) { const R = socR(W.seed, d, 31), n = 2 + Math.floor(R() * 3); for (let k = 0; k < n && W.P.length < SOC_MAX; k++) W.P.push(socNew(W, W.P.length, d, 1, used)) }      // 每天有几个新人进来
     if (d > W.d0) socTopUp(W, d, used); SOC_AT = d;
   }
@@ -447,19 +500,25 @@ function socAnswer(W, f, p, on, ans, o) {
 }
 /* ================= 公会 ================= */
 function guildLv(g) { let l = 1; for (let i = 1; i < GUILD_LV.length; i++) if (g.pts >= GUILD_LV[i]) l = i + 1; return l }
+const guildLimit=g=>[20,26,32,38,44,50][guildLv(g)-1];
+const guildFull=g=>g.mem.length+1>=guildLimit(g); // 会长也占一个位置，旧会超员不自动移除。
+const guildCooling=(g,i,t)=>g.depart?.[i]>t-14*864e5;
 function guildMem(W, g) { return g.mem.map(m => W.P[m.i]).filter(Boolean) }
 function socGuildOnline(W) { const g = CH && CH.guild; if (!g) return []; const now = socNow(); return guildMem(W, g).filter(p => socOnline(W, p, now)) }
 function guildNew(ch, n, e, c) { n=khPlain(n); const W = socWorld(), d = socDayN(socNow()); ch.guild = { n, e, c, d0: d, pts: 0, lvS: 1, mem: [], app: null, rej: {}, log: [], gd: d - 1, inv: d + 2, ev: [], pd: { d, n: 0 } }; khAutoState(ch.guild);socGSay(ch.guild, -2, '公会「' + n + '」建好了。每天会有人来申请'); guildDays(W, ch, d); return ch.guild }
 /* 能来申请、能被拉进来的人：同阵营、没在玩家的公会里、最近没被拒 */
-function guildPool(W, g, f, d) { return W.P.filter(p => p.f === f && p.j <= d && p.L >= 3 && !socInMyGuilds(p.i) && !(g.rej[p.i] > d - 7) && !(g.app && g.app.list.some(a => a.i === p.i))) }
+function guildPool(W, g, f, d) { return guildFull(g)?[]:W.P.filter(p => !guildCooling(g,p.i,socT(d,0)) && p.f === f && p.j <= d && p.L >= 3 && !socInMyGuilds(p.i) && !(g.rej[p.i] > d - 7) && !(g.app && g.app.list.some(a => a.i === p.i))) }
 const GUILD_APP = ['求收留 每天晚上都在', '{lv}级{mycls} 能打本 求个家', '会断读条 {dg}熟练 求收', '新人 想找个公会学学', '之前的公会散了 求收', '看到你们的旗子了 想加', '上班族 晚上在线', '能带我打{dg}吗 嘿嘿', '老玩家了 {dg}打通过{n}次', '随便收收 我很安静的', '我{mycls} 缺人的话叫我', '求组织 一个人刷好无聊'];
 function guildApps(W, g, f, d, n, R) {
+  if(guildFull(g)){g.app={d,list:[]};return}
   const pool = guildPool(W, g, f, d).filter(p => p.u < 0 || R() < .15); if (!g.app || g.app.d !== d) g.app = { d, list: [] };
   for (let k = 0; k < n && pool.length; k++) { const p = pool.splice(Math.floor(R() * pool.length), 1)[0], lv = Math.floor(p.L); let m = socPick(GUILD_APP, R); if (p.c === 'priest' && R() < .4) m = '治疗来了 求收'; else if ((p.c === 'warrior' || p.c === 'paladin') && R() < .3) m = '坦克缺吗 我{mycls}'; g.app.list.push({ i: p.i, m: socFill(m, p, W, { lv }) }) }
 }
 /* 公会按日期往前推：今天的申请、退会、拉人、活跃度 */
 function guildDays(W, ch, today) {
-  const g = ch.guild; if (!g || g.gd >= today) return; if (today - g.gd > 30) g.gd = today - 30;
+  const g = ch.guild; if(!g)return;
+  if(guildFull(g)&&g.app?.list?.length)g.app.list=[];
+  if(g.gd>=today)return; if (today - g.gd > 30) g.gd = today - 30;
   for (let d = g.gd + 1; d <= today; d++) {
     const R = socR(W.seed, d, 4421, g.d0), live = d === today, mem = guildMem(W, g);
     g.pts += mem.filter(p => p.a || p.ya).length;
@@ -478,7 +537,7 @@ function guildDo(g, e, past) {
   const W = SAVE.soc, p = W.P[e.i]; if (!p) return;
   if (e.k === 'left') { const j = g.mem.findIndex(m => m.i === e.i); if (j < 0) return; g.mem.splice(j, 1); khBondClean(g); socGSay(g, -2, p.n + ' 退出了公会', e.t); if (!past && g === (CH && CH.guild)) socFollow(W, p.f, 'g', SOC_T.gBye, { name: p.n }, 1, p.i) }
   else if(e.k==='inv'){const d=socDayN(socNow());khAutoSuggest(W,g,p.f,d,socR(W.seed,d,e.i,24005),e.by)}
-  else if (e.k === 'join') { if (g.mem.some(m => m.i === e.i) || socInMyGuilds(e.i)) return; g.mem.push({ i: e.i, j: socDayN(e.t),t:e.t,trust:60 }); KH_LIFE_POLL.delete(W); khInviteCleanup(e.i); p.u = -1; khGuildKit(p,socLv(W,p,socNow())); const by = W.P[e.by]; socGSay(g, -2, by ? by.n + ' 邀请 ' + p.n + ' 加入了公会' : p.n + ' 加入了公会', e.t); if (!past && g === (CH && CH.guild)) { const now = socNow(), at = Math.max(now, SOC.introT || 0) + 4e3 + SOC.rnd() * 9e3; SOC.introT = at; SOC.fresh = SOC.fresh || {}; SOC.fresh[p.i] = at + 120e3; SOC.q.push({ t: at, chn: 'g', f: p.f, s: p.i, x: () => socStyle(by ? '大家好 ' + by.n + '拉我来的' : socPick(['大家好 新人报到', '大家好', '新人报到 多多关照', '来了来了 大家好'], SOC.rnd), p) }); socFollow(W, p.f, 'g', SOC_T.gWelcome, {}, 1 + Math.floor(SOC.rnd() * 3), p.i, (at - now) / 1000 + 2, socGuildOnline(W).filter(q => q.i !== p.i && !(SOC.fresh[q.i] > now))) } }
+  else if (e.k === 'join') { if (guildFull(g)||guildCooling(g,e.i,e.t)||g.mem.some(m => m.i === e.i) || socInMyGuilds(e.i)) return; g.mem.push({ i: e.i, j: socDayN(e.t),t:e.t,trust:60 }); KH_LIFE_POLL.delete(W); khInviteCleanup(e.i); if(guildFull(g)&&g.app)g.app.list=[]; p.u = -1; khGuildKit(p,socLv(W,p,socNow())); const by = W.P[e.by]; socGSay(g, -2, by ? by.n + ' 邀请 ' + p.n + ' 加入了公会' : p.n + ' 加入了公会', e.t); if (!past && g === (CH && CH.guild)) { const now = socNow(), at = Math.max(now, SOC.introT || 0) + 4e3 + SOC.rnd() * 9e3; SOC.introT = at; SOC.fresh = SOC.fresh || {}; SOC.fresh[p.i] = at + 120e3; SOC.q.push({ t: at, chn: 'g', f: p.f, s: p.i, x: () => socStyle(by ? '大家好 ' + by.n + '拉我来的' : socPick(['大家好 新人报到', '大家好', '新人报到 多多关照', '来了来了 大家好'], SOC.rnd), p) }); socFollow(W, p.f, 'g', SOC_T.gWelcome, {}, 1 + Math.floor(SOC.rnd() * 3), p.i, (at - now) / 1000 + 2, socGuildOnline(W).filter(q => q.i !== p.i && !(SOC.fresh[q.i] > now))) } }
 }
 function guildAccept(ch, i) { return khInviteAccept(ch,i) }
 function guildReject(ch, i) { const g = ch.guild; g.app.list = g.app.list.filter(a => a.i !== i); g.rej[i] = socDayN(socNow()) }

@@ -2,6 +2,7 @@
 // 缺省即沿用身上装备。卸下某件装备时暂不显示该部位的方案。
 const KH_VANITY_SLOTS=['head','shoulder','back','chest','hands','legs','feet','weapon'];
 const KH_DYES={
+  dawn:{n:'曙金',c:'#e6ac51',dark:'#482854',trim:'#fff2af'},
   jade:  {n:'翡翠',c:'#379b82',dark:'#163d42',trim:'#eacb82'},
   indigo:{n:'靛青',c:'#4763a5',dark:'#23274f',trim:'#b9daed'},
   ice:   {n:'霜蓝',c:'#78b7d0',dark:'#365270',trim:'#dfeff6'},
@@ -34,7 +35,7 @@ function khVanityClean(ch,raw=ch?.vanity){
     if(!row||typeof row!=='object'||Array.isArray(row))continue;
     const piece={};
     if(Object.hasOwn(row,'id')&&khVanityCan(ch,slot,row.id))piece.id=row.id;
-    if(Object.hasOwn(row,'dye')&&typeof row.dye==='string'&&Object.hasOwn(KH_DYES,row.dye))piece.dye=row.dye;
+    if(Object.hasOwn(row,'dye')&&typeof row.dye==='string'&&Object.hasOwn(KH_DYES,row.dye)&&(row.dye!=='dawn'||ch.khDawn))piece.dye=row.dye;
     if(piece.id||piece.dye)out[slot]=piece;
   }
   return Object.keys(out).length?out:undefined;

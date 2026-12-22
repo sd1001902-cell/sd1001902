@@ -78,11 +78,14 @@ function khTrainDay(W,p,d,lv,g,now){
   const role=TREE[p.c]?.[botTree(p.c,p.n)]?.role||'dps',who={cls:p.c,lv,role,eq:kit.eq};
   const best=khTrainDungeon(lv);
   const chance=({show:.95,vet:.93,help:.9,chat:.8,trade:.65,chill:.55,new:.7})[kind]||.78;
-  const dg=g.auto?.five!==false&&best&&(lv===socCap()||R()<chance)?best:'';
+  // 满级轮换实际秘境和 2–4 层奖励，仍只在原训练时段结算一次。
+  const turn=(p.train?.runs||0)+p.i;
+  const ks=g.auto?.five!==false&&KS_ON&&lv===socCap()?2+turn%3:0;
+  const dg=ks?KS_DG[turn%KS_DG.length]:g.auto?.five!==false&&best&&R()<chance?best:'';
   const friends=khBondTrip(g,p,d,lv,dg,t)||[];
   const changes=[];
   if(dg){
-    const pool=khTrainPool(dg,p.c);
+    const pool=ks?KS_BASE[dg].filter(id=>canUse(p.c,ITEM[id])).map(id=>({it:ITEM[ksItemId(id,ks)],boss:ksLastBoss(dg)})):khTrainPool(dg,p.c);
     // 每趟从普通掉落中随机遇到少数适用散件，最多拿走一件。
     if(pool.length&&R()<.66+.18*socSkill(p)){
       const draws=Array.from({length:3},()=>socPick(pool,R));
@@ -100,7 +103,7 @@ function khTrainDay(W,p,d,lv,g,now){
     changes.push(upgrade);
   }
   const gear=changes.slice().reverse().concat(p.train?.gear||[]).slice(0,4);
-  const place=dg?DUNGEON[dg].n:ZONES[socZoneFor(lv)].n;
+  const place=ks?'+'+ks+' '+ksDgN(dg):dg?DUNGEON[dg].n:ZONES[socZoneFor(lv)].n;
   const names=p.n+(friends.length?'和'+friends.map(q=>q.n).join('、'):'');
   const last=p.train?.lv??Math.floor(p.L);
   const report=[];
@@ -108,6 +111,7 @@ function khTrainDay(W,p,d,lv,g,now){
   if(changes.length)report.push('换上了'+changes.map(a=>ITEM[a.id].n).join('、'));
   const result=report.length?(friends.length?'。'+p.n:'，')+report.join('，'):'';
   p.train={d,t,lv,dg,gear,days:(p.train?.days||0)+1,runs:(p.train?.runs||0)+(dg?1:0)};
+  if(ks)p.train.ks=ks;
   if(changes.length)khSagaGear(W,p,t,changes[0].id);
   const action=dg?'刷了'+place:'在'+place+'练级';
   khLifeLog(g,names+action+result+'。',[p.i,...friends.map(q=>q.i)],t);
@@ -116,7 +120,7 @@ function khTrainDay(W,p,d,lv,g,now){
 function khTrainStatus(W,p){
   const now=socNow(),lv=socLv(W,p,now),train=p.train;
   if(train){
-    const when=socDayN(now)-train.d,where=DUNGEON[train.dg]?.n||ZONES[socZoneFor(train.lv)].n;
+    const when=socDayN(now)-train.d,where=train.ks?'+'+train.ks+' '+ksDgN(train.dg):DUNGEON[train.dg]?.n||ZONES[socZoneFor(train.lv)].n;
     const action=train.dg?'刷了'+where:'在'+where+'练级';
     const it=ITEM[(train.gear?.find(a=>a.t>=train.t&&a.boss)||train.gear?.find(a=>a.t>=train.t))?.id];
     return (when<=0?'今天':when===1?'昨天':'上次')+action+(it?'，换上了'+it.n:lv>train.lv?'，现在 '+lv+' 级':'')+'。';

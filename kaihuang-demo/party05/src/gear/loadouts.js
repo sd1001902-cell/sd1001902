@@ -116,7 +116,7 @@ function khFitApply(ch,index) {
     }
     eq[slot]=id
   }
-  if(worn.length+bag.length>BAG_MAX)return fail('需再腾出 '+(worn.length+bag.length-BAG_MAX)+' 个背包格');
+  if(worn.length+bag.length>khBagCap(ch))return fail('需再腾出 '+(worn.length+bag.length-khBagCap(ch))+' 个背包格');
   ch.bag=bag.concat(worn);
   ch.eq=eq;
   return {ok:true,reason:''};

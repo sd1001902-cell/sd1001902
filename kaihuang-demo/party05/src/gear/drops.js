@@ -160,7 +160,7 @@ function khRelicEffects(ch,o){
     }
   }
 }
-function khLootInfo(boss,party,cls,heroic=false){
+function khLootInfo(boss,party,cls,heroic=false,ch=null){
   const rule=KH_LOOT_RULE[boss],wild=rule?.kind==='elite';
   const count=rule&&!wild?(DROP_N[boss]||2):0;
   const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:CLS_LIST;
@@ -182,10 +182,11 @@ function khLootInfo(boss,party,cls,heroic=false){
   if(heroic&&DROP_N[boss])for(const key of ['sets','base','rares','legends']){
     for(const row of info[key])row.id=khHeroItemId(row.id);
   }
+  if(ch&&info.legend)khPersonalLegends(ch,info,rule.kind);
   return info;
 }
-function khDrawLoot(boss,party,cls,random=MRND,heroic=false){
-  const info=khLootInfo(boss,party,cls,heroic),picks=[];
+function khDrawLoot(boss,party,cls,random=MRND,heroic=false,ch=null){
+  const info=khLootInfo(boss,party,cls,heroic,ch),picks=[];
   const take=pool=>{if(pool.length)picks.push(ITEM[pool[Math.floor(random()*pool.length)].id])};
   take(info.sets);
   const rest=info.base.slice(),mine=rest.filter(x=>x.favored);
@@ -195,7 +196,17 @@ function khDrawLoot(boss,party,cls,random=MRND,heroic=false){
     take(next);
   }
   if(info.rare&&random()<info.rare)take(info.rares);
-  if(info.legend&&random()<info.legend)take(info.legends);
+  if(info.legend&&(info.forced||random()<info.legend)){
+    if(info.bias||info.forced){
+      let roll=random()*info.legend;
+      const row=info.legends.find(r=>(roll-=r.p)<0)||info.legends.find(r=>r.p>0);
+      if(row)picks.push(ITEM[row.id]);
+    }else take(info.legends);
+  }
+  if(ch&&info.legend){
+    if(picks.some(it=>it.legend&&it.setCls===ch.cls))delete ch.khLegPity;
+    else if(KH_LOOT_RULE[boss].kind==='raidEnd')ch.khLegPity=Math.min(40,(ch.khLegPity||0)+1);
+  }
   const ride=info.mount&&random()<info.mount?info.mounts[0].id:'';
   return {picks,ride};
 }
@@ -222,7 +233,7 @@ function khStashPut(ch,r){
 }
 function khStashTake(ch,row){
   const i=ch.khStash?.indexOf(row)??-1;
-  if(i<0||!ITEM[row.id]||ch.bag.length>=BAG_MAX)return false;
+  if(i<0||!ITEM[row.id]||ch.bag.length>=khBagCap(ch))return false;
   const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize};
   if(row.roll)info.roll={rolls:[{me:1,v:row.roll,choice:row.choice,dice:row.dice}]};
   if(addItem2(ch,row.id,info)!=='bag')return false;

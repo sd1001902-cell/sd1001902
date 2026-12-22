@@ -46,7 +46,7 @@ function khClaimRoll(ch,r,how,confirmed=false) {
   if (!r?.decided || !r.won || r.claim || !['wear','bag','sell','hold'].includes(how)) return false;
   const it=ITEM[r.id]; if(!it)return false;
   if(r.rolls?.length && !r.rolls[r.win]?.me)return false;
-  const slot=khEquipSlot(ch,it),old=ch.eq[slot],space=ch.bag.length<BAG_MAX;
+  const slot=khEquipSlot(ch,it),old=ch.eq[slot],space=ch.bag.length<khBagCap(ch);
   if (how==='hold') {
     if(space)return false;
     khStashPut(ch,r);
@@ -73,7 +73,7 @@ function khStashOpen(back) {
   function draw() {
     const list=ch.khStash||[];
     if (!list.length) {back();return}
-    const room=Math.max(0,BAG_MAX-ch.bag.length);
+    const room=Math.max(0,khBagCap(ch)-ch.bag.length);
     const rows=list.map((r,i)=>{
       const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||'旧藏';
       return '<div class="khl-sell">'+cvs('data-it="'+it.id+'"',36)+'<div>'+itName(it.id)+'　<small class="dim">装等 '+it.il+'</small>'+
@@ -217,8 +217,8 @@ function khRollPanel(q,view) {
   const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
     '<div class="khl-line">'+prev+'</div>'+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
   const msg=view!==undefined?'第 '+(index+1)+' 件　·　'+khLootOutcome(r):!r.decided?it.legend&&use&&!mayEquip(CH,it)?'本职业可以需求。达到 '+it.lv+' 级后即可装备。':'需求优先，贪婪次之。同档掷 1–100 点，最高同点加掷。':
-    r.won?(CH.bag.length>=BAG_MAX?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'你赢得了这件装备，可自行决定是否换上。'):khLootOutcome(r);
-  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+BAG_MAX+'</span></div></div>';
+    r.won?(CH.bag.length>=khBagCap(CH)?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'你赢得了这件装备，可自行决定是否换上。'):khLootOutcome(r);
+  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+khBagCap(CH)+'</span></div></div>';
 }
 function khLootOutcome(r) {
   if(r.khBotAward)return esc(r.rolls[r.win].n)+' 已换上';
@@ -278,7 +278,7 @@ function khRunLoot(done,boss) {
   PAUSED=true;
   let auto=!!(boss && q.boss===boss && G?.kind==='dungeon' && G.five?.loot===q &&
     G.auto && !G.raid && !q.rolls.some(r=>r.teamMount));
-  let box, page=0;
+  let box, page=0,skipWeak=false;
   // 每次重画使旧回调失效，连点或已移除的按钮不能再次结算。
   function panel(html,buttons) {
     if(!box){box=$('#s-pop .pop');box.classList.add('khLootBox')}
@@ -379,7 +379,7 @@ function khRunLoot(done,boss) {
     r.boss ||= q.boss; r.kills ??= CH.dg[q.boss];
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
-    const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
+    const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=khBagCap(CH);
     const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'');
     const gain=use&&!caution&&itemScore(it,CH)>itemScore(ITEM[old],CH);
     if(!r.announced&&(it.legend||it.khOrange||r.mount)){
@@ -401,6 +401,7 @@ function khRunLoot(done,boss) {
         });
       };
       if(auto)return choose(use?'need':'greed');
+      if(skipWeak&&khMayPass(CH,r))return choose('pass');
       for (const choice of ['need','greed','pass']) btn.push({
         t:KH_CHOICE[choice], big:choice===(gain?'need':'greed'), disabled:choice==='need' && !use,
         fn:()=>choose(choice)
@@ -425,6 +426,9 @@ function khRunLoot(done,boss) {
       if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
     } else if(auto)return next();
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
+    const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)).length;
+    if(n>1)btn.push({t:'放弃无提升 ×'+n,fn:()=>panel('<div class="note">放弃剩下的 '+n+' 件无提升装备？套装、心愿、稀有、传说和橙装仍会逐件询问。</div>',
+      [{t:'返回',fn:draw},{t:'确认放弃',fn:()=>{skipWeak=true;draw()}}])});
     panel(rollHtml(q),btn);
   }
   if(khLootUnsaved.has(q))commit(draw);else draw();

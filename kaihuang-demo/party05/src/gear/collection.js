@@ -86,7 +86,7 @@ function khJournalPlaces() {
 }
 function khJournalLoot(ch,foe,party=null,heroic=false) {
   const {boss,place}=foe;
-  const info=khLootInfo(boss,party,ch.cls,heroic), rows=[];
+  const info=khLootInfo(boss,party,ch.cls,heroic,ch), rows=[];
   for (const kind of ['sets','base','rares','legends','mounts']) {
     if (place.field && kind==='base') {
       const id=ELITE_DROP[boss]||MOB[boss]?.drop;
@@ -120,7 +120,9 @@ function khJournalIndex(ch,g,heroic=!!g?.heroic) {
       }
       for (const r of rows) {
         const pool=r.kind==='legends'?info.legend:r.kind==='sets'?1:0;
-        if (pool && !party) r.pool=pool;
+        if(r.kind==='legends'&&(info.bias||info.forced)){
+          if(!party&&!info.forced&&info.legends.length>1&&ITEM[r.id].setCls!==ch.cls)r.others=info.legend*.4;
+        }else if (pool && !party) r.pool=pool;
         (sources[r.id]||(sources[r.id]=[])).push({foe,row:r});
       }
     }
@@ -129,7 +131,7 @@ function khJournalIndex(ch,g,heroic=!!g?.heroic) {
 }
 function khJournalRate(row) {
   const pct=n=>+(100*n).toFixed(4)+'%';
-  return row.replace?'已持有':row.missing?'队伍缺此职业 · 0%':row.pool?pct(row.pool)+' ÷ 职业数':pct(row.p);
+  return row.others?pct(row.others)+' ÷ 其他职业数':row.replace?'已持有':row.missing?'队伍缺此职业 · 0%':row.pool?pct(row.pool)+' ÷ 职业数':pct(row.p);
 }
 /* 只在点开没有首领来源的普通、优秀装备和任务奖励时才反查对应等级与任务。 */
 function khJournalOrigin(ch,id) {

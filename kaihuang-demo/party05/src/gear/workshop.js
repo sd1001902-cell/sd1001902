@@ -1,0 +1,123 @@
+// 只看当前角色。首获倾斜只改变职业分布，团队仍然掷点。
+function khPersonalLegends(ch,info,kind){
+  const own=info.legends.find(x=>ITEM[x.id].setCls===ch.cls);
+  if(!own)return;
+  const first=!Object.keys(ch.khFinds||{}).concat(ch.bag||[],[ch.eq?.weapon],(ch.khStash||[]).map(a=>a.id))
+    .some(id=>ITEM[id]?.legend&&ITEM[id].setCls===ch.cls);
+  if(kind==='raidEnd'&&ch.khLegPity>=40){
+    info.legend=1;info.forced=true;
+    for(const x of info.legends)x.p=+(x===own);
+  }else if(first&&info.legends.length>1){
+    info.bias=true;
+    for(const x of info.legends)x.p=info.legend*(x===own?.6:.4/(info.legends.length-1));
+  }
+}
+function khBagCap(ch){return [72,96].includes(ch?.khBagCap)?ch.khBagCap:BAG_MAX}
+function khSafeSpare(ch,id){
+  const it=ITEM[id];
+  if(!it||it.q>3||it.khOrange||it.legend||it.khRare||it.setTier||it.effect||it.legacyWeave||khFitProtected(ch,id)||khWished(ch,id))return false;
+  if(!canUse(ch.cls,it))return true;
+  if(!mayEquip(ch,it))return false;
+  const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]];
+  return !!old&&itemScore(old,ch)>=itemScore(it,ch);
+}
+function khMayPass(ch,row){
+  return !row.decided&&!row.wing&&!row.mount&&!row.teamMount&&khSafeSpare(ch,row.id);
+}
+function khSalvageValue(id){return clamp(Math.floor((ITEM[id].il-30)/6)+1,1,5)}
+function khSpareRows(ch){
+  return ch.bag.flatMap((id,i)=>ITEM[id]?.q===3&&khSafeSpare(ch,id)?[{id,i,value:khSalvageValue(id)}]:[]);
+}
+function khSalvage(ch,rows,sell){
+  if(!rows.length||new Set(rows.map(x=>x.i)).size!==rows.length||
+    !rows.every(x=>ch.bag[x.i]===x.id&&ITEM[x.id]?.q===3&&khSafeSpare(ch,x.id)))return false;
+  const gone=new Set(rows.map(x=>x.i));
+  ch.bag=ch.bag.filter((_,i)=>!gone.has(i));
+  if(sell)ch.gold+=rows.reduce((s,x)=>s+ITEM[x.id].price,0);
+  else ch.khEssence=(ch.khEssence||0)+rows.reduce((s,x)=>s+khSalvageValue(x.id),0);
+  return true;
+}
+function khForge(ch,id){
+  const it=ITEM[id],cost=it?.setTier*30+30;
+  if(!it||it.heroic||it.setCls!==ch.cls||!KH_TIERS.includes(it.setTier)||!mayEquip(ch,it)||
+    (ch.khEssence||0)<cost||ch.bag.length>=khBagCap(ch)||it.id!==khSetDrop(it.from,ch.cls))return false;
+  if(addItem2(ch,id,{source:'山海精粹兑换'})!=='bag')return false;
+  ch.khEssence-=cost;return true;
+}
+function khUtility(ch,kind,arg){
+  if(kind==='dawn'&&!ch.khDawn&&ch.gold>=30000){ch.khDawn=1;ch.gold-=30000;return true}
+  if(kind==='bag'&&khBagCap(ch)===arg&&arg<96){
+    const cost=arg===48?20000:80000;if(ch.gold<cost)return false;
+    ch.gold-=cost;ch.khBagCap=arg+24;return true;
+  }
+  if(kind==='stone'&&ksOpen(ch)&&ch.keystone?.dg===arg&&ch.gold>=5000&&!(typeof G!=='undefined'&&G)){
+    const list=KS_DG.filter(d=>d!==arg);
+    ch.keystone={...ch.keystone,dg:list[Math.floor(MRND()*list.length)]};ch.gold-=5000;return true;
+  }
+  return false;
+}
+// 操作保留原角色对象。背包采用写时复制，写盘失败可恢复首获、金额和镇石。
+function khShopWrite(ch,fn){
+  if(ch!==CH||khGearLocked(ch))return false;
+  const keys=['gold','khEssence','khDawn','khBagCap','bag','khFinds','khWish','keystone'];
+  const old=new Map(keys.filter(k=>Object.hasOwn(ch,k)).map(k=>[k,ch[k]]));
+  ch.bag=ch.bag.slice();
+  if(ch.khFinds)ch.khFinds={...ch.khFinds};
+  if(ch.khWish)ch.khWish=ch.khWish.slice();
+  let ok=false;
+  try{ok=!!(fn()&&saveGame());return ok}
+  finally{if(!ok)for(const k of keys){if(old.has(k))ch[k]=old.get(k);else delete ch[k]}}
+}
+function khWorkshop(tab='tidy',tier=1){
+  const ch=CH,cap=khBagCap(ch),ess=ch.khEssence||0;
+  if(khGearLocked(ch))return khFitNotice('脱战后再整理装备。');
+  const rows=khSpareRows(ch),back=()=>khWorkshop(tab,tier);
+  const go=(msg,fn,ok)=>{
+    let pending=true;
+    popup('确认操作','<div class="note">'+msg+'</div>',[{t:'取消',fn:back},{t:'确认',big:true,fn:()=>{
+      if(!pending||CH!==ch)return;pending=false;
+      if(!khShopWrite(ch,fn))return khFitNotice('未完成。请检查金币、精粹、背包和本机存储空间。',back);
+      ITEM_SEL=null;back();toast(typeof ok==='function'?ok():ok);
+    }}]);
+  };
+  const btn=(k,v,dis=false,on=false)=>'<button class="btn sm" style="margin:3px;min-height:32px;'+(on?'color:#ffe2a0;border-color:#dda854':'')+'" data-forge="'+k+'"'+(dis?' disabled':'')+'>'+v+'</button>';
+  const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
+    '<div class="note" style="padding:5px">山海精粹 '+ess+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
+  let body='',actions=[{t:'返回背包',fn:khFitBack}];
+  if(tab==='tidy'){
+    body='<div class="dim">仅列出无提升的普通紫装，已排除换装方案、心愿和特殊装备。</div>'+
+      rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'" checked>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
+    if(!rows.length)body+='<div class="note">没有可以批量处理的紫装。</div>';
+    else for(const sell of [true,false])actions.push({t:sell?'批量出售':'分解',big:!sell,fn:()=>{
+      const selected=new Set(Array.from($$('#pbody [data-scrap]')).filter(b=>b.checked).map(b=>+b.dataset.scrap));
+      const parts=rows.filter(x=>selected.has(x.i));if(!parts.length)return toast('先选择装备');
+      const gain=parts.reduce((s,x)=>s+(sell?ITEM[x.id].price:x.value),0)+(sell?' 金币':' 山海精粹');
+      go((sell?'出售':'分解')+'已选的 '+parts.length+' 件装备，获得 '+gain+'？操作后无法找回。',()=>khSalvage(ch,parts,sell),'获得 '+gain);
+    }});
+  }else if(tab==='set'){
+    body='<div class="row">'+KH_TIERS.map(t=>btn('tier'+t,'T'+t+' · '+(t*30+30)+' 精粹',false,t===tier)).join('')+'</div><div class="note">40 级可换本职业普通套装，自选部位。</div>'+
+      KH_WEAVE_PARTS.filter(Boolean).map(s=>{
+        const id='set'+tier+'_'+ch.cls+'_'+s;
+        return btn(id,SLOT_N[s]+' · '+ITEM[id].n+(hasItem(ch,id)?'（已有）':''),!mayEquip(ch,ITEM[id])||ess<tier*30+30||ch.bag.length>=cap);
+      }).join('');
+  }else{
+    const price=cap===48?20000:80000;
+    body=btn('bag',cap>=96?'背包已满级':'扩到 '+(cap+24)+' 格 · '+num(price)+' 金',cap>=96||ch.gold<price)+
+      btn('dawn',ch.khDawn?'已解锁曙金染色':'曙金染色 · 30,000 金',ch.khDawn||ch.gold<30000)+
+      btn('stone','镇石随机换本 · 5,000 金',!!G||!ch.keystone||ch.gold<5000)+
+      '<div class="note">染色在角色的幻化页使用。回城后可将镇石换到另一个随机秘境，层数不变。'+(ch.keystone?'当前 '+esc(ksDgN(ch.keystone.dg))+' +'+ch.keystone.lv:'')+'</div>';
+  }
+  popup('行囊整理',h+'<div class="scroll" style="max-height:min(158px,38vh);touch-action:pan-x pan-y">'+body+'</div></div>',actions);
+  for(const b of $$('#pbody [data-forge]'))b.onclick=()=>{
+    const k=b.dataset.forge;
+    if(b.disabled||CH!==ch)return;
+    if(['tidy','set','buy'].includes(k))return khWorkshop(k,tier);
+    if(k.startsWith('tier'))return khWorkshop('set',+k.slice(4));
+    if(k==='bag')go('花费 '+(cap===48?'20,000':'80,000')+' 金扩到 '+(cap+24)+' 格？',()=>khUtility(ch,'bag',cap),'背包已扩容');
+    else if(k==='dawn')go('花费 30,000 金解锁曙金染色？',()=>khUtility(ch,k),'已解锁曙金');
+    else if(k==='stone'){
+      const id=ch.keystone.dg;
+      go('花费 5,000 金，把 '+esc(ksDgN(id))+' 镇石换到其他随机秘境？',()=>khUtility(ch,k,id),()=> '已换成 '+ksDgN(ch.keystone.dg));
+    }else if(ITEM[k])go('花费 '+(tier*30+30)+' 山海精粹兑换 '+itName(k)+'？',()=>khForge(ch,k),'已收入背包');
+  };
+}

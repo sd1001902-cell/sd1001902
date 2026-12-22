@@ -1,4 +1,4 @@
-// 自主开团只从会内真实名册选人。筹备阶段不改装备、天赋、忠诚度或主随机数。
+// 自主开团优先会内真实成员，十人团最后一两席可邀请同阵营外援。筹备阶段不改装备、天赋、忠诚度或主随机数。
 // 个人底子随世界编号固定，出勤和带团积累有限经验。任命本身不提高战斗属性。
 function khAutoApt(W,p,m){
   const rng=socR(W.seed,p.i,24011),skill=p.skill??socSkill0(W.seed,p.i,p.p);
@@ -99,6 +99,29 @@ function khAutoTeam(W,g,dg,t,R){
   for(let r=dp[at];r.prev;r=r.prev){
     const {p,m,lv,k,tree}=r;
     team.push({p,m,lv,role:roles[k],tree,practice:0});missing[k]--;
+  }
+  if(raid&&team.length>=8&&team.length<10){
+    const fac=lead.p.f,names=new Set(team.map(u=>u.p.n));
+    const bench=W.P.filter(p=>p.f===fac&&!names.has(p.n)&&p.n!==CH?.name&&!socInMyGuilds(p.i)&&
+      !guildCooling(g,p.i,t)&&!g.auto?.busy?.[t]?.includes(p.i)&&socLv(W,p,t)>=LV_CAP&&socOnline(W,p,t));
+    // 联合检查剩余职责，避免多专精成员顶了另一位的唯一可用位置。
+    const jobs=missing.flatMap((n,j)=>Array(n).fill(j));
+    const pick=(k,used)=>{
+      if(k===jobs.length)return true;
+      const role=roles[jobs[k]];
+      for(const p of bench){
+        const tree=khChatSpec(p,role);
+        if(tree<0||used.has(p.i))continue;
+        used.add(p.i);
+        if(pick(k+1,used)){
+          team.push({p,m:{i:p.i},lv:LV_CAP,guest:true,role,tree,practice:0,eq:socEq(p,LV_CAP)});
+          missing[jobs[k]]--;return true;
+        }
+        used.delete(p.i);
+      }
+      return false;
+    };
+    pick(0,new Set());
   }
   team.sort((a,b)=>roles.indexOf(a.role)-roles.indexOf(b.role)||a.p.i-b.p.i);
   const lack=missing.map((n,j)=>n?n+' 名'+ROLE_N[roles[j]]:'').filter(Boolean);

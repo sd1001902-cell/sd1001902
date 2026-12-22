@@ -222,7 +222,7 @@ function khInviteCleanup(i){
 }
 function khInviteAccept(ch,i){
   const g=ch?.guild,p=SAVE.soc?.P?.[i];
-  if(!g||!p||p.i!==i||p.f!==ch.fac||socInMyGuilds(i)||g.mem.some(m=>m.i===i))return false;
+  if(!g||guildFull(g)||guildCooling(g,i,socNow())||!p||p.i!==i||p.f!==ch.fac||socInMyGuilds(i)||g.mem.some(m=>m.i===i))return false;
   guildDo(g,{k:'join',i,t:socNow()});
   if(!g.mem.some(m=>m.i===i))return false;
   g.pts+=2;
@@ -256,10 +256,13 @@ function khInviteInfo(m){
   if(p){
     const member=socGuildOf(p);
     if(member?.me)return {code:'mine',label:'本会成员',p};
+    if(guildCooling(g,p.i,socNow()))return {code:'wait',label:'暂不入会',note:p.n+' 婉拒了邀请，离会满 14 天后再问问吧。',p};
+    if(guildFull(g))return {code:'full',label:'公会已满',note:'当前公会最多 '+guildLimit(g)+' 人，包括会长。',p};
     if(!member?.ch&&g.app?.d===socDayN(socNow())&&g.app.list.some(a=>a.i===p.i))
       return {code:'apply',label:'通过申请',p};
     if(member)return {code:'other',label:'已有公会',note:p.n+' 已加入「'+member.n+'」，不能直接邀请。',p};
   }
+  if(guildFull(g))return {code:'full',label:'公会已满',note:'当前公会最多 '+guildLimit(g)+' 人，包括会长。'};
   return {code:'invite',label:'邀请入会',p,alias};
 }
 function khInviteCreate(W,m,alias){

@@ -46,7 +46,7 @@ const KH_AUTO_TASK={
 function khAutoUnit(W,row,lead){
   const {p,lv,role}=row, c=p.c, tree=row.tree??khChatSpec(p,role);
   const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
-  const eq=p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
+  const eq=row.eq||p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
   const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
   const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
   const crit=.15+gear.crit+T.crit+(race.crit||0)/100;

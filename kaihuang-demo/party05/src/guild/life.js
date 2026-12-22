@@ -36,6 +36,32 @@ function khLifeChange(g,m,p,n,why,now=socNow()){
     khLifeLog(g,note,[m.i],now);socGSay(g,-2,note,now);
   }
 }
+// 会长主动请离。历史战报和分装记录保留，当前编制与待处理申请一起提交。
+function khGuildDismiss(g,p,now=socNow()){
+  if(!g||g!==CH?.guild||G||KH_AUTO_BUSY||SAVE.soc?.P[p?.i]!==p||!khGuildOwn(CH,p)||khOtherSave())return false;
+  const old={...g},last=CH.last,stamp=SAVE.t;
+  let ok=false;
+  try{
+    g.mem=g.mem.filter(m=>m.i!==p.i);
+    g.rej={...g.rej,[p.i]:socDayN(now)};
+    g.depart={...g.depart,[p.i]:now};
+    g.ev=g.ev.filter(e=>e.i!==p.i&&e.by!==p.i);
+    if(g.app)g.app={...g.app,list:g.app.list.filter(a=>a.i!==p.i)};
+    if(g.khBonds)g.khBonds={...g.khBonds};
+    if(g.khTrips)g.khTrips={...g.khTrips};
+    khBondClean(g);
+    g.log=g.log.slice();g.chronicle=(g.chronicle||[]).slice();
+    khLifeLog(g,'会长请 '+p.n+' 离开了公会。',[p.i],now);
+    socGSay(g,-2,p.n+' 已离会',now);
+    if(saveGame()){ok=true;KH_LIFE_POLL.delete(SAVE.soc);return true}
+    toast('本机存档失败，已取消离会');return false;
+  }finally{
+    if(!ok){
+      for(const k of Object.keys(g))if(!Object.hasOwn(old,k))delete g[k];
+      Object.assign(g,old);CH.last=last;SAVE.t=stamp;
+    }
+  }
+}
 function khLifeKick(g,p,now){
   const m=khLifeMember(g,p);if(!m)return;
   const warned=m.warnedAt;

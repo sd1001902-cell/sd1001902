@@ -379,7 +379,9 @@ function khKinMeet(W,d,t,visit){
     }
   }
   for(const f of ['seal','star']){
-    const a=byFac[f],offset=Math.floor(seed()*a.length);
+    // 保留一部分散人不强行配对，避免长期运行后人人都绑定关系、再无新人位置。
+    // 已有关系仍照常练习，拜访事件也照常触发，不解散任何旧关系。
+    const a=byFac[f].filter(p=>visit||p.i%9>=5),offset=Math.floor(seed()*a.length);
     let remaining=visit?1:5;
     for(let k=0;k<a.length&&remaining&&K.edges.length<KH_KIN_LIMIT;k++){
       const p=a[(offset+k)%a.length];

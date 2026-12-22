@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="cfe04851ad48">
+<meta name="kh-ver" content="2d14cc35deef">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1491,9 +1491,11 @@ QUEST.push(
   { id: 'm8', zone: 'marsh', n: '黑竹林', npc: 'cap2', lv: 14, pre: 'm6', obj: { k: 'kill', mobs: ['lei', 'zhujian', 'youyan', 'jufu'], n: 12, at: 'bamboo' }, rew: { xp: 6200, gold: 130, slot: 'legs', t: 7 }, s: '东边的竹林黑压压的，里头的诸犍一嗓子能把人震翻，举父躲在竹子后面扔石头。清掉十二只。', t: '东边的竹林黑压压的，里头的诸犍一嗓子能把人震翻，举父躲在竹子后面扔石头。清掉十二只。' },
   { id: 'm9', zone: 'marsh', n: '白蓑', npc: 'scout2', lv: 15, pre: 'm8', obj: { k: 'elite', mob: 'baisuo', at: 'baisuo' }, rew: { xp: 7000, gold: 170, bw: 'b_m9_' }, s: '竹林东头有一头白毛四角的獓狠，毛长得像披着蓑衣。它低头是要直着撞过来，甩头是四只角横着扫，血少了会发狂。', t: '竹林东头有一头白毛四角的獓狠，毛长得像披着蓑衣。它低头是要直着撞过来，甩头是四只角横着扫，血少了会发狂。它的角是好材料。' },
   { id: 'm10', zone: 'marsh', n: '蟞珠', npc: 'shop2', lv: 15, pre: 'm8', obj: { k: 'collect', mobs: ['zhubie', 'heluo', 'shuima', 'lingyu', 'heluo_s'], n: 8, p: .55, item: '蟞珠', u: '颗' }, rew: { xp: 7200, gold: 150, slot: 'ring', t: 7 }, s: '西北的湾里，珠蟞鱼吐的珠子吸了星骸的气。带八颗回来，别让它们流到外面去。', t: '西北的湾里，珠蟞鱼吐的珠子吸了星骸的气，一颗顶十颗。带八颗回来。' },
+  { id: 'm15', zone: 'marsh', n: '护渡', npc: 'scout2', lv: 16, pre: 'm8', obj: { k: 'kill', mobs: ['zhubie', 'heluo', 'shuima', 'lingyu'], n: 12, at: 'pearl' }, rew: { xp: 7800, gold: 160, slot: 'feet', t: 7 }, s: '昨夜又有一条渡船翻在珠蟞湾。去西北岸赶走十二只水兽，让伤员能坐船回营。', t: '珠蟞湾的水兽一入夜就来撞船。你去西北岸清掉十二只，我去接还困在对岸的人。' },
   { id: 'm11', zone: 'marsh', n: '蛇谷', npc: 'cap2', lv: 17, pre: 'm10', obj: { k: 'kill', mobs: ['changshe', 'feiyi', 'xuanshe', 'yu'], n: 14, at: 'snake' }, rew: { xp: 8500, gold: 180, slot: 'chest', t: 8 }, s: '东北的山谷里盘满了蛇。蜮含着沙子读条，打断它；肥遗死了会留一团火，别踩。清掉十四条。', t: '东北的山谷里盘满了蛇，挡着去祭坛的路。蜮含着沙子读条，打断它；肥遗死了会留一团火，别踩。清掉十四条。' },
   { id: 'm12', zone: 'marsh', n: '镇渊', npc: 'scout2', lv: 18, pre: 'm11', obj: { k: 'elite', mob: 'zhenyuan', at: 'zhenyuan' }, rew: { xp: 9500, gold: 220, trk: 'g_trk_4' }, s: '湾子最里头沉着一只龙龟，老人叫它镇渊。它脚下冒泉眼，一次两个，还会唤小鱼来帮忙。', t: '湾子最里头沉着一只龙龟，老人叫它镇渊。它脚下冒泉眼，一次两个，还会唤小鱼来帮忙。' },
   { id: 'm13', zone: 'marsh', n: '古祭坛', npc: 'cap2', lv: 18, pre: 'm11', obj: { k: 'reach', at: 'altar', spr: 'altar', txt: '找到北边的古祭坛', done: '找到了古祭坛　回去告诉营地' }, rew: { xp: 8000, gold: 150, slot: 'head', t: 9 }, s: '碎星骸都是往北漂的。泽的最北边据说有一座老祭坛，去看看它们是不是都聚到那儿了。', t: '碎星骸都是往北漂的。泽的最北边据说有一座老祭坛，去看看它们是不是都聚到那儿了。' },
+  { id: 'm16', zone: 'marsh', n: '避毒香', npc: 'shop2', lv: 19, pre: 'm11', obj: { k: 'collect', mobs: ['changshe', 'feiyi', 'xuanshe'], n: 7, p: .65, at: 'snake', item: '蛇蜕', u: '张' }, rew: { xp: 9600, gold: 200, pot: 5 }, s: '去祭坛的路上毒雾又重了。到蛇谷从长蛇、肥遗、玄蛇身上取七张蛇蜕，我给大伙配些避毒香。', t: '我有个熏香的老方子，能祛蛇谷里的毒雾。长蛇、肥遗、玄蛇身上的蛇蜕都能用，带七张回来。' },
   { id: 'm14', zone: 'marsh', n: '九婴', npc: 'cap2', lv: 20, pre: 'm13', obj: { k: 'boss', mob: 'jiuying', at: 'gate' }, rew: { xp: 12000, gold: 320, slot: 'chest', t: 10 }, s: '祭坛底下是一片凶水，碎星骸全沉在那儿，养出了一只九个头的九婴。一个人打不过，五个人一起从祭坛下去，把它打倒。', t: '祭坛底下是一片凶水，最大的几块星骸都沉在那儿，被一只九个头的九婴守着。五个人一起从祭坛下去，把它打倒，星骸就是咱们的。' },
 );
 
@@ -1661,6 +1663,7 @@ QUEST.push(
   { id: 'y11', zone: 'youshan', n: '玄豹岭', npc: 'cap3', lv: 27, pre: 'y10', obj: { k: 'kill', mobs: ['xuanbao', 'huan', 'xuanhu'], n: 14, at: 'leop' }, rew: { xp: 23000, gold: 200, slot: 'chest', t: 13 }, s: '东北的山岭是玄豹的地盘，挡着去石门的路。它低头就是要扑，往旁边让。清掉十四只。', t: '东北的山岭是玄豹的地盘，挡着去石门的路。它低头就是要扑，往旁边让。清掉十四只。' },
   { id: 'y12', zone: 'youshan', n: '蜂君', npc: 'scout3', lv: 28, pre: 'y10', obj: { k: 'elite', mob: 'fengjun', at: 'fengjun' }, rew: { xp: 25000, gold: 260, trk: 'g_trk_6' }, s: '蜂崖最里头住着骄虫的头儿，人身两个头，老人叫它蜂君。它翅膀越振越响的时候打断它；尾针朝天一抖，脚下就落毒针；还会唤小骄虫来。', t: '蜂崖最里头住着骄虫的头儿，人身两个头，老人叫它蜂君。它翅膀越振越响的时候打断它；尾针朝天一抖，脚下就落毒针；还会唤小骄虫来。' },
   { id: 'y13', zone: 'youshan', n: '黑水之门', npc: 'cap3', lv: 26, pre: 'y10', obj: { k: 'reach', at: 'door', spr: 'ydoor', txt: '找到北边的黑水之门', done: '找到了黑水之门　回去告诉营地' }, rew: { xp: 19000, gold: 200, slot: 'head', t: 13 }, s: '黑水是从山顶一道石门底下流出来的。去看看那道门，碎星骸是不是都进了门里。', t: '黑水是从山顶一道石门底下流出来的。去看看那道门，星骸是不是都进了门里。' },
+  { id: 'y15', zone: 'youshan', n: '雪夜送信', npc: 'shop3', lv: 29, pre: 'y11', obj: { k: 'collect', mobs: ['xuanbao', 'huan', 'xuanhu'], n: 8, p: .6, at: 'leop', item: '厚绒皮', u: '张' }, rew: { xp: 25000, gold: 230, slot: 'hands', t: 14 }, s: '送信的斥候昨夜冻伤了手。去玄豹岭从玄豹、讙和玄狐身上取八张厚绒皮，赶天黑前给他们缝副手套。', t: '过雪岭要把手裹严实，信使没了手可拉不开弓。玄豹岭上的玄豹、讙和玄狐都有厚绒皮，我要八张。' },
   { id: 'y14', zone: 'youshan', n: '猰貐', npc: 'cap3', lv: 26, pre: 'y13', obj: { k: 'boss', mob: 'yayu', at: 'gate' }, rew: { xp: 15000, gold: 360, slot: 'chest', t: 13 }, s: '黑水之门后面是黑水底下的玄宫，碎星骸全沉在那儿。里头的巫师拿不死药续着一头猰貐的命。五个人一起进去，把它打倒。', t: '黑水之门后面是黑水底下的玄宫，最大的几块星骸都在那儿，被一头吃了不死药的猰貐守着。五个人一起进去，把它打倒，星骸就是咱们的。' },
 );
 /* 刺客的野外被动「趁势」（20_sim.js 末尾 fieldKill）：建角色页的职业介绍里带一句 */
@@ -2307,6 +2310,7 @@ QUEST.push(
   { id: 'z11', zone: 'zhuolu', n: '万人冢', npc: 'cap4', lv: 36, pre: 'z10', obj: { k: 'kill', mobs: ['zhongqi', 'zhongyu', 'hanfei', 'cihao'], n: 14, at: 'mound' }, rew: { xp: 29000, gold: 200, slot: 'legs', t: 18 }, s: '西北那片土丘全是埋人的冢，冢上的东西越聚越多。旱魃肥遗死了会留一团火，别踩。清掉十四只。', t: '西北那片土丘全是埋人的冢，冢上的东西越聚越多。旱魃肥遗死了会留一团火，别踩。清掉十四只。' },
   { id: 'z12', zone: 'zhuolu', n: '兵主旧垒', npc: 'cap4', lv: 37, pre: 'z11', obj: { k: 'kill', mobs: ['silou', 'chimeng', 'jiajiao'], n: 14, at: 'fort' }, rew: { xp: 31000, gold: 220, slot: 'chest', t: 18 }, s: '东北是蚩尤当年的营垒，土蝼和狡占了那儿，挡着去断戟门的路。土蝼低头就是要撞，往旁边让。清掉十四只。', t: '东北是蚩尤当年的营垒，土蝼和狡占了那儿，挡着去断戟门的路。土蝼低头就是要撞，往旁边让。清掉十四只。' },
   { id: 'z13', zone: 'zhuolu', n: '啼虎', npc: 'scout4', lv: 38, pre: 'z11', obj: { k: 'elite', mob: 'e_mafu', at: 'e_mafu' }, rew: { xp: 33000, gold: 340, trk: 'g_trk_8' }, s: '万人冢后头蹲着一只人脸老虎，叫起来像小孩哭，叫啼虎。它一伏身就是往面前扑；听见哭声别慌，那是在叫帮手。', t: '万人冢后头蹲着一只人脸老虎，叫起来像小孩哭，叫啼虎。它一伏身就是往面前扑；听见哭声别慌，那是在叫帮手。' },
+  { id: 'z16', zone: 'zhuolu', n: '旧垒的军牌', npc: 'scout4', lv: 39, pre: 'z12', obj: { k: 'collect', mobs: ['silou', 'chimeng', 'jiajiao'], n: 9, p: .6, at: 'fort', item: '旧军牌', u: '枚' }, rew: { xp: 34000, gold: 300, slot: 'ring', t: 19 }, s: '旧垒里的兽群叼走了阵亡将士的军牌。带九枚回来，认出名字的，我会托人送回家。', t: '旧垒的名册缺了最后一页。去兵主旧垒找那些叼着军牌的野兽，带回九枚旧军牌，别让守军连名字都留不下。' },
   { id: 'z14', zone: 'zhuolu', n: '断戟门', npc: 'cap4', lv: 38, pre: 'z12', obj: { k: 'reach', at: 'gate5', spr: 'zgate', txt: '找到北边的断戟门', done: '找到了断戟门　回去告诉营地' }, rew: { xp: 28000, gold: 260, slot: 'head', t: 19 }, s: '旧垒后面有一道青铜大门，门口插满了断戟。星骸的气是从门缝里出来的。去看看。', t: '旧垒后面有一道青铜大门，门口插满了断戟。星骸的气是从门缝里出来的。去看看。' },
 );
 /* 第五个小副本做好以后（DUNGEON 里有 DG5_KEY），自动加一个「进去打倒最后一个首领」的任务（14_dg5.js 要排在这个文件前面） */
@@ -8116,8 +8120,8 @@ const ARENA = {
   lock: 3,                // 读条被断以后，读条技能锁 3 秒
   heal: { warrior: 1, paladin: .8, hunter: 1, rogue: 1, priest: 1.2, mage: 1 },      // 各职业在竞技场里的治疗系数
   theal: { priest: [1.5, 1, 1] },                                                    // 个别天赋系的治疗再乘一个数：祈愈系靠的就是加血，不然这一系在一对一里什么都没有
-  /* 下面三张表是电脑对电脑跑出来的（node test/arena.js tune，见 README），目标是职业之间、十八套天赋之间胜率都在一半上下。
-     10 / 20 / 30 / 40 级各一套（天赋每系 22 点以后：10 级主修 9 点，20 级主修 19 点，30 级主修点满 + 副系 7 点，40 级主修点满 + 副系 17 点），
+  /* 下面三张表是电脑对电脑跑出来的（node tests/arena-balance-test.cjs index.html 3），目标是职业之间、十八套天赋之间胜率都在一半上下。
+     10 / 20 / 30 / 40 级各一套（天赋每系 22 点以后：10 级主修 9 点，20 级主修 19 点，30 级主修点满 + 副系 7 点，40 级主修点满 + 两副系各 9 / 8 点），
      中间的等级相邻两套之间按比例取，10 级以下用 10 级的、40 级以上用 40 级的。
        hp   各职业的生命系数（板甲职业本来血就厚一倍，布甲的补一点）
        tree 每套天赋的伤害系数：主修哪一系用哪一系的（两系一样多就各一半，算法见 arenaMix；没点天赋取三个的平均）。坦克系、治疗系在副本里伤害本来就低，一对一里不补就打不死人
@@ -8136,17 +8140,19 @@ const ARENA = {
       tree: { warrior: [1.53, .83, .7], paladin: [1.56, 1.63, .71], hunter: [1.13, .89, 1.08], rogue: [1.52, .88, 1.06], priest: [1.42, .5, .87], mage: [1.15, .96, 1.01] },
       vs: { warrior: { paladin: 1.09, hunter: .97, rogue: .95, priest: 1.05, mage: 1 }, paladin: { warrior: .93, hunter: .95, rogue: .94, priest: 1.3, mage: 1.18 }, hunter: { warrior: 1.12, paladin: 1.06, rogue: .94, priest: 1.03, mage: .92 }, rogue: { warrior: 1.04, paladin: 1.07, hunter: 1.03, priest: 1.08, mage: 1 }, priest: { warrior: .89, paladin: .78, hunter: 1, rogue: .94, mage: 1.12 }, mage: { warrior: 1.02, paladin: .82, hunter: 1, rogue: 1.02, priest: .9 } } },
     40: {
-      hp: { warrior: .66, paladin: .9, hunter: 1.08, rogue: 1, priest: 1.1, mage: 1.39 },
-      tree: { warrior: [1.78, .97, .5], paladin: [1.68, 2.19, .5], hunter: [1.05, .8, .85], rogue: [1.67, .99, .5], priest: [2.19, .56, .5], mage: [.94, .74, 1.03] },
+      hp: { warrior: .66, paladin: .875, hunter: 1.08, rogue: 1.02, priest: 1.17, mage: 1.39 },
+      tree: { warrior: [1.38, .785, .67], paladin: [1.34, 2.675, .73], hunter: [.86, .68, .85], rogue: [.925, .88, .83], priest: [1.45, 1.28, 1.72], mage: [.95, .74, .96] },
       vs: { warrior: { paladin: 1.03, hunter: .93, rogue: 1.31, priest: .98, mage: 1.02 }, paladin: { warrior: .96, hunter: .94, rogue: 1.05, priest: 1.27, mage: 1.13 }, hunter: { warrior: 1.19, paladin: 1.07, rogue: .96, priest: 1.09, mage: .89 }, rogue: { warrior: .74, paladin: .95, hunter: 1.01, priest: 1.12, mage: .99 }, priest: { warrior: .96, paladin: .8, hunter: .95, rogue: .88, mage: .98 }, mage: { warrior: 1.02, paladin: .9, hunter: 1.07, rogue: 1.02, priest: 1.04 } } },
   },
 };
-/* 对手的三档：反应时间、会不会打断、会不会躲、出手的间隔、发呆的几率、数值。前几场容易，之后越来越强 */
+/* 对手的四档：反应时间、会不会打断、会不会躲、出手的间隔、发呆的几率、数值。前几场容易，之后越来越强 */
 const ARENA_AI = [
   { n: '新手', lvl: 0, intrP: .3, intrT: [.8, 1.4], dodgeP: .4, dodgeT: [.8, 1.5], defT: [.7, 1.6], gap: [.3, .9], idleP: .12, idle: [.8, 1.8], kite: .3, trapSee: .15, statK: .82, talK: .45 },
   { n: '老手', lvl: 1, intrP: .65, intrT: [.45, .95], dodgeP: .8, dodgeT: [.4, .85], defT: [.3, .8], gap: [.1, .4], idleP: .045, idle: [.5, 1.1], kite: .75, trapSee: .6, statK: .94, talK: 1 },
   { n: '高手', lvl: 2, intrP: .9, intrT: [.3, .6], dodgeP: .95, dodgeT: [.25, .5], defT: [.15, .4], gap: [.03, .18], idleP: .015, idle: [.4, .8], kite: 1, trapSee: .95, statK: 1, talK: 1 },
 ];
+// 宗师沿用高手的反应节奏，额外跟随玩家的装备副属性。
+ARENA_AI.push({...ARENA_AI[2],n:'宗师',lvl:3});
 const ARENA_BIG = { m_meteor: 1, m_pyro: 1, h_pierce: 1, pl_light: 1, p_mend: 1, p_prayer: 1 };      // 值得打断、值得开保命技能的读条
 const ARENA_NOCAST = { warrior: 1, rogue: 1 };                                                       // 这两个职业不读条：打断技能可以拿来当控制用
 /* 对手学了天赋技能要顶掉技能栏上的哪个：先顶 first 里一对一没用的，再顶天赋自己写的那个（rep），都不在了顶 then 里的（20 级能学两个天赋技能）；
@@ -8160,7 +8166,7 @@ const aFoe = (G, u) => u === G.arena.a ? G.arena.b : G.arena.a;
 /* 竞技场里的面板：不带全队增益（最后的固定技能）、不带药水，生命乘竞技场系数 */
 function arenaSheet(ps) { const o = Object.assign({}, ps); o.sk = ps.sk.slice(0, SK_SLOTS); o.sk.push(''); o.pot = 0; o.hpMax = Math.round(ps.hpMax * ARENA.hpK * arenaHpK(ps)); return o }
 /* 按三系投的点数加权（ps.atw = [点数, 点数, 点数]），权数 =（比投得最少的那一系多出来的点数）的三次方——主修的那一系说了算：
-   10、20 级一般只点一系（9 / 0 / 0、19 / 0 / 0），就是那一系的数；30 级 22 / 7 / 0 几乎全是主修的；40 级 22 / 17 / 0 主修占七成 */
+   10、20 级一般只点一系（9 / 0 / 0、19 / 0 / 0），就是那一系的数；30 级 22 / 7 / 0 几乎全是主修的；40 级 22 / 9 / 8 几乎全是主修 */
 const arenaMix = (T, w) => { if (!w) return (T[0] + T[1] + T[2]) / 3; const m = Math.min(w[0], w[1], w[2]), cu = v => (v - m) * (v - m) * (v - m), a = cu(w[0]), b = cu(w[1]), c = cu(w[2]), n = a + b + c; return n > 0 ? (T[0] * a + T[1] * b + T[2] * c) / n : (T[0] + T[1] + T[2]) / 3 };
 const arenaLvT = lv => { const L = Object.keys(ARENA.band).map(Number).sort((a, b) => a - b); if (lv <= L[0]) return [L[0], L[0], 0]; for (let i = 1; i < L.length; i++) if (lv <= L[i]) return [L[i - 1], L[i], (lv - L[i - 1]) / (L[i] - L[i - 1])]; return [L[L.length - 1], L[L.length - 1], 0] };      // 夹在哪两套之间、后一套占多少
 const arenaBandK = (lv, f) => { const [a, b, t] = arenaLvT(lv), B = ARENA.band; return lerp(f(B[a]), f(B[b]), t) };
@@ -8419,7 +8425,7 @@ function arenaGround(G, dt) {
 /* ================= 竞技场的角色那一层：对手是谁、战绩、奖励（不在确定性范围里，随机数从外面传进来） ================= */
 const ARENA_NAME = { seal: ['柯恩', '薇尔', '巴隆', '艾汶', '葛雷', '洛珊', '铁眉', '霜刃'], star: ['云岫', '赤松', '白蘅', '玄戈', '青梧', '阿蛮', '孤山', '夜雨'] };
 function arenaRec(ch) { return ch.arena || (ch.arena = { w: 0, l: 0, s: 0, b: 0 }) }      // 胜、负、连胜、最高连胜：存在角色存档里
-const arenaTier = ch => { const w = arenaRec(ch).w; return w < 3 ? 0 : w < 8 ? 1 : 2 };      // 前 3 场新手，再 5 场老手，之后都是高手
+const arenaTier = ch => { const w = arenaRec(ch).w; return w < 3 ? 0 : w < 8 ? 1 : w < 20 ? 2 : 3 };
 const arenaOpen = ch => !!ch && ch.lv >= ARENA.minLv;
 const arenaGold = (ch, tier) => Math.round((8 + ch.lv) * (1 + .25 * tier)) + Math.min(5, arenaRec(ch).s) * 2;      // 赢一场给多少金币：等级、档次、连胜
 /* 给对手点天赋：一系点到底（tree 这一系，22 点），剩下的点副系（下一系），再下一系（按 pts 封顶）；学到的技能先顶掉一对一里没用的那个 */
@@ -8440,9 +8446,21 @@ function arenaFoe(ch, rnd, opt) {
   const cls = opt.cls || pick(CLS_LIST), race = opt.race || pick(races), tree = opt.tree !== undefined ? opt.tree : Math.floor(rnd() * 3), o = newChar(fac, race, cls, opt.name || pick(ARENA_NAME[fac])); o.lv = ch.lv;
   for (const s of SLOTS) { const id = s === 'trinket' ? (ch.lv >= 9 ? 'g_trk_2' : ch.lv >= 4 ? 'g_trk_1' : '') : greenFor(cls, s, tierOf(ch.lv)); if (id && ITEM[id]) o.eq[s] = id }
   arenaBuild(o, tree, Math.floor(talPoints(o.lv) * D.talK + .5));
-  const ps = charStats(o), k = D.statK * (tier === 2 ? 1 + Math.min(.12, .02 * rec.s) : 1);      // 高手那一档：你连胜越多它越硬（最多 +12%）
-  ps.pow = me.pow * k; ps.power = Math.round(ps.pow * 100); ps.hpMax = Math.round(CLS[cls].hp * me.sta / 100 * k); ps.gear = Object.assign({}, ps.gear, { look: tier }); ps.atw = TREE[cls].map((t, i) => talSpent(o, i));      // 行头跟着档次走：新手普通装、老手精良、高手高阶
+  const ps=arenaFoeStats(me,o,tier,rec.s);
   return { ch: o, ps, tier, tree };
+}
+function arenaFoeStats(me,o,tier,streak){
+  const cls=o.cls, ps=charStats(o), k = ARENA_AI[tier].statK * (tier >= 2 ? 1 + Math.min(.12, .02 * streak) : 1);      // 高手和宗师随连胜增长，最多 +12%
+  if(tier===3){
+    // 先扣掉对手原有全能再应用新值，保留职业天赋、专精和种族的独立加成。
+    const s=ps.sec,vers=me.sec.vers*.9,factor=(1+vers)/(1+s.vers);
+    s.crit=ps.crit=me.crit*.9;
+    s.haste=me.sec.haste*.9;s.speed=1/(1+s.haste);
+    s.vers=vers;s.taken=1-vers*.5;
+    ps.dmgP*=factor;ps.healP*=factor;s.heal*=factor;
+  }
+  ps.pow = me.pow * k; ps.power = Math.round(ps.pow * 100); ps.hpMax = Math.round(CLS[cls].hp * me.sta / 100 * k); ps.gear = Object.assign({}, ps.gear, { look: Math.min(2,tier) }); ps.atw = TREE[cls].map((t, i) => talSpent(o, i));      // 行头跟着档次走：新手普通装、老手精良、高手高阶
+  return ps;
 }
 /* 打完记一笔：赢了给金币、连胜 +1；输了连胜清零；平局不动。返回 { gold, rec, up } up = 这一场打完升了一档 */
 function arenaDone(ch, res, tier) {
@@ -15221,7 +15239,7 @@ if (typeof dealDmg === 'function') { const f = dealDmg; dealDmg = function (G) {
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
 const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
-const IDLE_PER_H = 4, IDLE_MAX_H = 12;      // 离线挂机：每小时顶 4 只同级怪，最多攒 12 小时
+const IDLE_PER_H = 65, IDLE_LOOT_PER_H = 4, IDLE_MAX_H = 12;      // 经验与金币、装备分开结算，离线最多 12 小时
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 // 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
 const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20)));
@@ -15366,7 +15384,7 @@ const isJunk=(ch,id)=>{
 const hasItem=(ch,id)=>ch.bag.includes(id)||SLOTS.some(s=>ch.eq[s]===id);
 function addItem2(ch,id,info){
  if(!ITEM[id])return false;
- if(ch.bag.length>=BAG_MAX){
+ if(ch.bag.length>=khBagCap(ch)){
   if(info?.hold||ITEM[id].q>=3)return 'full';
   ch.gold+=ITEM[id].price;return 'sold'
  }
@@ -15384,7 +15402,7 @@ function equip(ch,bi,slot){
  return true
 }
 function khUnequip(ch,slot){
- if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=BAG_MAX)return false;
+ if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=khBagCap(ch))return false;
  ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
 }
 function equipBest(ch){
@@ -15591,9 +15609,10 @@ function lootGreen(ch, lv) {
   return greenFor(ch.cls,s,tierOf(lv))
 }
 const ELITE_DROP = { greymane: 'b_greymane', hook: 'b_hook', shardmom: 'b_shardmom' };
+const fieldKillXp = (e,lv) => Math.round(mobXp(e.lv,lv)*(e.elite?4:1)*(e.sum?.3:1));
 function onKill(ch, e, inDg) {
   const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
-  if (!inDg) { const g = gainXp(ch, Math.round(mobXp(e.lv, ch.lv) * (e.elite ? 4 : 1) * (e.sum ? .3 : 1))); out.xp = g.v; out.up = g.up }
+  if (!inDg) { const g = gainXp(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up }
   out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
   if (!inDg && !e.sum) {
     if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
@@ -15614,7 +15633,7 @@ function khCanNeed(p,it) {
   return it?.legend ? p.cls===it.setCls && canUse(p.cls,it) : mayEquip(p,it);
 }
 function rollLoot(ch,boss,party,random=MRND,heroic=false) {
-  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic);
+  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic,ch);
   ch.dg[boss]=(ch.dg[boss]||0)+1;
   const kills=ch.dg[boss];
   const shards=KH_SHARDS[boss]&&!raidWeek(ch,heroic).done.includes(boss)?KH_SHARDS[boss]:0;
@@ -15666,8 +15685,8 @@ function khDecideRoll(ch,r,choice,random=MRND) {
 /* —— 离线挂机 —— */
 function idleCalc(ch, now) {
   const h = Math.min(IDLE_MAX_H, (now - ch.last) / 3600e3); if (!(h >= .15)) return null;
-  const k = h * IDLE_PER_H, out = { h, xp: 0, up: 0, gold: Math.round(k * (1 + ch.lv * .5) * 1.5), items: [] }; ch.gold += out.gold;
-  const g = gainXp(ch, Math.round(k * (45 + 12 * ch.lv))); out.xp = g.v; out.up = g.up;
+  const k = h * IDLE_LOOT_PER_H, out = { h, xp: 0, up: 0, gold: Math.round(k * (1 + ch.lv * .5) * 1.5), items: [] }; ch.gold += out.gold;
+  const g = gainXp(ch, Math.round(h * IDLE_PER_H * mobXp(ch.lv,ch.lv))); out.xp = g.v; out.up = g.up;
   const n = Math.floor(k / 12 + MRND() * .999); for (let i = 0; i < n; i++) { const id = lootGreen(ch, ch.lv); if(addItem2(ch,id,{source:'离线历练'})==='bag')out.items.push(id);else out.sold=(out.sold||0)+ITEM[id].price }
   ch.last = now; return out;
 }
@@ -16038,7 +16057,7 @@ function khFitApply(ch,index) {
     }
     eq[slot]=id
   }
-  if(worn.length+bag.length>BAG_MAX)return fail('需再腾出 '+(worn.length+bag.length-BAG_MAX)+' 个背包格');
+  if(worn.length+bag.length>khBagCap(ch))return fail('需再腾出 '+(worn.length+bag.length-khBagCap(ch))+' 个背包格');
   ch.bag=bag.concat(worn);
   ch.eq=eq;
   return {ok:true,reason:''};
@@ -16509,7 +16528,7 @@ function khLegendClaim(save,ch,gift){
   if(save[gift.flag])return '这份存档已领取过'+it.n+'。';
   if(ch.cls!==gift.cls)return '请切换到法师角色后再领取，兑换码未使用。';
   if(hasItem(ch,gift.item))return '当前角色已有'+it.n+'，兑换码未使用。';
-  if(ch.bag.length>=BAG_MAX)return '背包已满，请先整理背包，兑换码未使用。';
+  if(ch.bag.length>=khBagCap(ch))return '背包已满，请先整理背包，兑换码未使用。';
   const bag=ch.bag.slice(),finds=ch.khFinds?{...ch.khFinds}:undefined;
   if(addItem2(ch,gift.item,{source:'驿站赠礼'})!=='bag'){ch.bag=bag;return '领取失败，请重试。'}
   save[gift.flag]=1;
@@ -16936,7 +16955,7 @@ function khRelicEffects(ch,o){
     }
   }
 }
-function khLootInfo(boss,party,cls,heroic=false){
+function khLootInfo(boss,party,cls,heroic=false,ch=null){
   const rule=KH_LOOT_RULE[boss],wild=rule?.kind==='elite';
   const count=rule&&!wild?(DROP_N[boss]||2):0;
   const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:CLS_LIST;
@@ -16958,10 +16977,11 @@ function khLootInfo(boss,party,cls,heroic=false){
   if(heroic&&DROP_N[boss])for(const key of ['sets','base','rares','legends']){
     for(const row of info[key])row.id=khHeroItemId(row.id);
   }
+  if(ch&&info.legend)khPersonalLegends(ch,info,rule.kind);
   return info;
 }
-function khDrawLoot(boss,party,cls,random=MRND,heroic=false){
-  const info=khLootInfo(boss,party,cls,heroic),picks=[];
+function khDrawLoot(boss,party,cls,random=MRND,heroic=false,ch=null){
+  const info=khLootInfo(boss,party,cls,heroic,ch),picks=[];
   const take=pool=>{if(pool.length)picks.push(ITEM[pool[Math.floor(random()*pool.length)].id])};
   take(info.sets);
   const rest=info.base.slice(),mine=rest.filter(x=>x.favored);
@@ -16971,7 +16991,17 @@ function khDrawLoot(boss,party,cls,random=MRND,heroic=false){
     take(next);
   }
   if(info.rare&&random()<info.rare)take(info.rares);
-  if(info.legend&&random()<info.legend)take(info.legends);
+  if(info.legend&&(info.forced||random()<info.legend)){
+    if(info.bias||info.forced){
+      let roll=random()*info.legend;
+      const row=info.legends.find(r=>(roll-=r.p)<0)||info.legends.find(r=>r.p>0);
+      if(row)picks.push(ITEM[row.id]);
+    }else take(info.legends);
+  }
+  if(ch&&info.legend){
+    if(picks.some(it=>it.legend&&it.setCls===ch.cls))delete ch.khLegPity;
+    else if(KH_LOOT_RULE[boss].kind==='raidEnd')ch.khLegPity=Math.min(40,(ch.khLegPity||0)+1);
+  }
   const ride=info.mount&&random()<info.mount?info.mounts[0].id:'';
   return {picks,ride};
 }
@@ -16998,7 +17028,7 @@ function khStashPut(ch,r){
 }
 function khStashTake(ch,row){
   const i=ch.khStash?.indexOf(row)??-1;
-  if(i<0||!ITEM[row.id]||ch.bag.length>=BAG_MAX)return false;
+  if(i<0||!ITEM[row.id]||ch.bag.length>=khBagCap(ch))return false;
   const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize};
   if(row.roll)info.roll={rolls:[{me:1,v:row.roll,choice:row.choice,dice:row.dice}]};
   if(addItem2(ch,row.id,info)!=='bag')return false;
@@ -17843,7 +17873,7 @@ function khJournalPlaces() {
 }
 function khJournalLoot(ch,foe,party=null,heroic=false) {
   const {boss,place}=foe;
-  const info=khLootInfo(boss,party,ch.cls,heroic), rows=[];
+  const info=khLootInfo(boss,party,ch.cls,heroic,ch), rows=[];
   for (const kind of ['sets','base','rares','legends','mounts']) {
     if (place.field && kind==='base') {
       const id=ELITE_DROP[boss]||MOB[boss]?.drop;
@@ -17877,7 +17907,9 @@ function khJournalIndex(ch,g,heroic=!!g?.heroic) {
       }
       for (const r of rows) {
         const pool=r.kind==='legends'?info.legend:r.kind==='sets'?1:0;
-        if (pool && !party) r.pool=pool;
+        if(r.kind==='legends'&&(info.bias||info.forced)){
+          if(!party&&!info.forced&&info.legends.length>1&&ITEM[r.id].setCls!==ch.cls)r.others=info.legend*.4;
+        }else if (pool && !party) r.pool=pool;
         (sources[r.id]||(sources[r.id]=[])).push({foe,row:r});
       }
     }
@@ -17886,7 +17918,7 @@ function khJournalIndex(ch,g,heroic=!!g?.heroic) {
 }
 function khJournalRate(row) {
   const pct=n=>+(100*n).toFixed(4)+'%';
-  return row.replace?'已持有':row.missing?'队伍缺此职业 · 0%':row.pool?pct(row.pool)+' ÷ 职业数':pct(row.p);
+  return row.others?pct(row.others)+' ÷ 其他职业数':row.replace?'已持有':row.missing?'队伍缺此职业 · 0%':row.pool?pct(row.pool)+' ÷ 职业数':pct(row.p);
 }
 /* 只在点开没有首领来源的普通、优秀装备和任务奖励时才反查对应等级与任务。 */
 function khJournalOrigin(ch,id) {
@@ -17905,10 +17937,134 @@ function khJournalOrigin(ch,id) {
   return quests.join('　')||it.source||'';
 }
 
+// 只看当前角色。首获倾斜只改变职业分布，团队仍然掷点。
+function khPersonalLegends(ch,info,kind){
+  const own=info.legends.find(x=>ITEM[x.id].setCls===ch.cls);
+  if(!own)return;
+  const first=!Object.keys(ch.khFinds||{}).concat(ch.bag||[],[ch.eq?.weapon],(ch.khStash||[]).map(a=>a.id))
+    .some(id=>ITEM[id]?.legend&&ITEM[id].setCls===ch.cls);
+  if(kind==='raidEnd'&&ch.khLegPity>=40){
+    info.legend=1;info.forced=true;
+    for(const x of info.legends)x.p=+(x===own);
+  }else if(first&&info.legends.length>1){
+    info.bias=true;
+    for(const x of info.legends)x.p=info.legend*(x===own?.6:.4/(info.legends.length-1));
+  }
+}
+function khBagCap(ch){return [72,96].includes(ch?.khBagCap)?ch.khBagCap:BAG_MAX}
+function khSafeSpare(ch,id){
+  const it=ITEM[id];
+  if(!it||it.q>3||it.khOrange||it.legend||it.khRare||it.setTier||it.effect||it.legacyWeave||khFitProtected(ch,id)||khWished(ch,id))return false;
+  if(!canUse(ch.cls,it))return true;
+  if(!mayEquip(ch,it))return false;
+  const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]];
+  return !!old&&itemScore(old,ch)>=itemScore(it,ch);
+}
+function khMayPass(ch,row){
+  return !row.decided&&!row.wing&&!row.mount&&!row.teamMount&&khSafeSpare(ch,row.id);
+}
+function khSalvageValue(id){return clamp(Math.floor((ITEM[id].il-30)/6)+1,1,5)}
+function khSpareRows(ch){
+  return ch.bag.flatMap((id,i)=>ITEM[id]?.q===3&&khSafeSpare(ch,id)?[{id,i,value:khSalvageValue(id)}]:[]);
+}
+function khSalvage(ch,rows,sell){
+  if(!rows.length||new Set(rows.map(x=>x.i)).size!==rows.length||
+    !rows.every(x=>ch.bag[x.i]===x.id&&ITEM[x.id]?.q===3&&khSafeSpare(ch,x.id)))return false;
+  const gone=new Set(rows.map(x=>x.i));
+  ch.bag=ch.bag.filter((_,i)=>!gone.has(i));
+  if(sell)ch.gold+=rows.reduce((s,x)=>s+ITEM[x.id].price,0);
+  else ch.khEssence=(ch.khEssence||0)+rows.reduce((s,x)=>s+khSalvageValue(x.id),0);
+  return true;
+}
+function khForge(ch,id){
+  const it=ITEM[id],cost=it?.setTier*30+30;
+  if(!it||it.heroic||it.setCls!==ch.cls||!KH_TIERS.includes(it.setTier)||!mayEquip(ch,it)||
+    (ch.khEssence||0)<cost||ch.bag.length>=khBagCap(ch)||it.id!==khSetDrop(it.from,ch.cls))return false;
+  if(addItem2(ch,id,{source:'山海精粹兑换'})!=='bag')return false;
+  ch.khEssence-=cost;return true;
+}
+function khUtility(ch,kind,arg){
+  if(kind==='dawn'&&!ch.khDawn&&ch.gold>=30000){ch.khDawn=1;ch.gold-=30000;return true}
+  if(kind==='bag'&&khBagCap(ch)===arg&&arg<96){
+    const cost=arg===48?20000:80000;if(ch.gold<cost)return false;
+    ch.gold-=cost;ch.khBagCap=arg+24;return true;
+  }
+  if(kind==='stone'&&ksOpen(ch)&&ch.keystone?.dg===arg&&ch.gold>=5000&&!(typeof G!=='undefined'&&G)){
+    const list=KS_DG.filter(d=>d!==arg);
+    ch.keystone={...ch.keystone,dg:list[Math.floor(MRND()*list.length)]};ch.gold-=5000;return true;
+  }
+  return false;
+}
+// 操作保留原角色对象。背包采用写时复制，写盘失败可恢复首获、金额和镇石。
+function khShopWrite(ch,fn){
+  if(ch!==CH||khGearLocked(ch))return false;
+  const keys=['gold','khEssence','khDawn','khBagCap','bag','khFinds','khWish','keystone'];
+  const old=new Map(keys.filter(k=>Object.hasOwn(ch,k)).map(k=>[k,ch[k]]));
+  ch.bag=ch.bag.slice();
+  if(ch.khFinds)ch.khFinds={...ch.khFinds};
+  if(ch.khWish)ch.khWish=ch.khWish.slice();
+  let ok=false;
+  try{ok=!!(fn()&&saveGame());return ok}
+  finally{if(!ok)for(const k of keys){if(old.has(k))ch[k]=old.get(k);else delete ch[k]}}
+}
+function khWorkshop(tab='tidy',tier=1){
+  const ch=CH,cap=khBagCap(ch),ess=ch.khEssence||0;
+  if(khGearLocked(ch))return khFitNotice('脱战后再整理装备。');
+  const rows=khSpareRows(ch),back=()=>khWorkshop(tab,tier);
+  const go=(msg,fn,ok)=>{
+    let pending=true;
+    popup('确认操作','<div class="note">'+msg+'</div>',[{t:'取消',fn:back},{t:'确认',big:true,fn:()=>{
+      if(!pending||CH!==ch)return;pending=false;
+      if(!khShopWrite(ch,fn))return khFitNotice('未完成。请检查金币、精粹、背包和本机存储空间。',back);
+      ITEM_SEL=null;back();toast(typeof ok==='function'?ok():ok);
+    }}]);
+  };
+  const btn=(k,v,dis=false,on=false)=>'<button class="btn sm" style="margin:3px;min-height:32px;'+(on?'color:#ffe2a0;border-color:#dda854':'')+'" data-forge="'+k+'"'+(dis?' disabled':'')+'>'+v+'</button>';
+  const h='<div class="khWork"><div class="row">'+[['tidy','整理紫装'],['set','兑换套装'],['buy','扩容与其他']].map(([k,v])=>btn(k,v,false,k===tab)).join('')+'</div>'+
+    '<div class="note" style="padding:5px">山海精粹 '+ess+'　金币 '+num(ch.gold)+'　背包 '+ch.bag.length+'/'+cap+'</div>';
+  let body='',actions=[{t:'返回背包',fn:khFitBack}];
+  if(tab==='tidy'){
+    body='<div class="dim">仅列出无提升的普通紫装，已排除换装方案、心愿和特殊装备。</div>'+
+      rows.map(x=>'<label style="display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid #453b31"><input type="checkbox" style="width:18px;height:18px" data-scrap="'+x.i+'" checked>'+itName(x.id)+' · '+ITEM[x.id].il+' 级<span style="margin-left:auto">'+x.value+' 精粹 / '+ITEM[x.id].price+' 金</span></label>').join('');
+    if(!rows.length)body+='<div class="note">没有可以批量处理的紫装。</div>';
+    else for(const sell of [true,false])actions.push({t:sell?'批量出售':'分解',big:!sell,fn:()=>{
+      const selected=new Set(Array.from($$('#pbody [data-scrap]')).filter(b=>b.checked).map(b=>+b.dataset.scrap));
+      const parts=rows.filter(x=>selected.has(x.i));if(!parts.length)return toast('先选择装备');
+      const gain=parts.reduce((s,x)=>s+(sell?ITEM[x.id].price:x.value),0)+(sell?' 金币':' 山海精粹');
+      go((sell?'出售':'分解')+'已选的 '+parts.length+' 件装备，获得 '+gain+'？操作后无法找回。',()=>khSalvage(ch,parts,sell),'获得 '+gain);
+    }});
+  }else if(tab==='set'){
+    body='<div class="row">'+KH_TIERS.map(t=>btn('tier'+t,'T'+t+' · '+(t*30+30)+' 精粹',false,t===tier)).join('')+'</div><div class="note">40 级可换本职业普通套装，自选部位。</div>'+
+      KH_WEAVE_PARTS.filter(Boolean).map(s=>{
+        const id='set'+tier+'_'+ch.cls+'_'+s;
+        return btn(id,SLOT_N[s]+' · '+ITEM[id].n+(hasItem(ch,id)?'（已有）':''),!mayEquip(ch,ITEM[id])||ess<tier*30+30||ch.bag.length>=cap);
+      }).join('');
+  }else{
+    const price=cap===48?20000:80000;
+    body=btn('bag',cap>=96?'背包已满级':'扩到 '+(cap+24)+' 格 · '+num(price)+' 金',cap>=96||ch.gold<price)+
+      btn('dawn',ch.khDawn?'已解锁曙金染色':'曙金染色 · 30,000 金',ch.khDawn||ch.gold<30000)+
+      btn('stone','镇石随机换本 · 5,000 金',!!G||!ch.keystone||ch.gold<5000)+
+      '<div class="note">染色在角色的幻化页使用。回城后可将镇石换到另一个随机秘境，层数不变。'+(ch.keystone?'当前 '+esc(ksDgN(ch.keystone.dg))+' +'+ch.keystone.lv:'')+'</div>';
+  }
+  popup('行囊整理',h+'<div class="scroll" style="max-height:min(158px,38vh);touch-action:pan-x pan-y">'+body+'</div></div>',actions);
+  for(const b of $$('#pbody [data-forge]'))b.onclick=()=>{
+    const k=b.dataset.forge;
+    if(b.disabled||CH!==ch)return;
+    if(['tidy','set','buy'].includes(k))return khWorkshop(k,tier);
+    if(k.startsWith('tier'))return khWorkshop('set',+k.slice(4));
+    if(k==='bag')go('花费 '+(cap===48?'20,000':'80,000')+' 金扩到 '+(cap+24)+' 格？',()=>khUtility(ch,'bag',cap),'背包已扩容');
+    else if(k==='dawn')go('花费 30,000 金解锁曙金染色？',()=>khUtility(ch,k),'已解锁曙金');
+    else if(k==='stone'){
+      const id=ch.keystone.dg;
+      go('花费 5,000 金，把 '+esc(ksDgN(id))+' 镇石换到其他随机秘境？',()=>khUtility(ch,k,id),()=> '已换成 '+ksDgN(ch.keystone.dg));
+    }else if(ITEM[k])go('花费 '+(tier*30+30)+' 山海精粹兑换 '+itName(k)+'？',()=>khForge(ch,k),'已收入背包');
+  };
+}
 // 图鉴只记录装备的获得，外观方案只保存每个部位选中的物品和色卡。
 // 缺省即沿用身上装备。卸下某件装备时暂不显示该部位的方案。
 const KH_VANITY_SLOTS=['head','shoulder','back','chest','hands','legs','feet','weapon'];
 const KH_DYES={
+  dawn:{n:'曙金',c:'#e6ac51',dark:'#482854',trim:'#fff2af'},
   jade:  {n:'翡翠',c:'#379b82',dark:'#163d42',trim:'#eacb82'},
   indigo:{n:'靛青',c:'#4763a5',dark:'#23274f',trim:'#b9daed'},
   ice:   {n:'霜蓝',c:'#78b7d0',dark:'#365270',trim:'#dfeff6'},
@@ -17941,7 +18097,7 @@ function khVanityClean(ch,raw=ch?.vanity){
     if(!row||typeof row!=='object'||Array.isArray(row))continue;
     const piece={};
     if(Object.hasOwn(row,'id')&&khVanityCan(ch,slot,row.id))piece.id=row.id;
-    if(Object.hasOwn(row,'dye')&&typeof row.dye==='string'&&Object.hasOwn(KH_DYES,row.dye))piece.dye=row.dye;
+    if(Object.hasOwn(row,'dye')&&typeof row.dye==='string'&&Object.hasOwn(KH_DYES,row.dye)&&(row.dye!=='dawn'||ch.khDawn))piece.dye=row.dye;
     if(piece.id||piece.dye)out[slot]=piece;
   }
   return Object.keys(out).length?out:undefined;
@@ -18006,7 +18162,7 @@ function khVanityHero(u,eq){
    时间都走 socNow()（= Date.now() + SOC.shift），调试时把 SOC.shift 往后拨几天就能看到成员涨级、新的申请。 */
 const SOC = { spoke: {}, recentT: [], shift: 0, q: [], lfg: null, run: null, gOn: null, recent: [], rnd: Math.random, nextW: 0, nextG: 0, tickT: 0, seen: { w: 0, g: 0 }, brag: '', pollT: 0 };
 const SOC_MAX = 320, SOC_N0 = 230, SOC_LOG = 90, SOC_CATCH = 120;
-const GUILD_LV = [0, 40, 160, 450, 1000, 1900];      // 公会等级：活跃度到这些数就升一级（只给面子：会徽边框、主城挂旗）
+const GUILD_LV = [0, 40, 160, 450, 1000, 1900];      // 公会等级同时决定人数上限
 /* —— 时间：本地日期的「第几天」、钟点 —— */
 const socNow = () => Date.now() + SOC.shift;
 function socDayN(t) { return Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5) }
@@ -18109,8 +18265,8 @@ const socRepV = p => socSkill(p) - .045 * Math.min(4, p.wk || 0) - .09 * Math.mi
 function socRep(p) { const v = socRepV(p); return v >= .86 ? '很稳' : v >= .6 ? '靠谱' : v >= .4 ? '偶尔失误' : '经常犯错' }
 const SOC_REP_COL = { '很稳': '#7fe08a', '靠谱': '#b8d890', '偶尔失误': '#c8bfa8', '经常犯错': '#e0806a' };
 /* 一个新的模拟玩家。lv0：一开始几级 */
-function socNew(W, i, d, lv0, used) {
-  const R = socR(W.seed, i, 977), f = i % 2 ? 'star' : 'seal', cl = Object.keys(SOC_CLS_W), c = cl[socWPick(cl.map(k => SOC_CLS_W[k]), R)], races = FAC[f].races;
+function socNew(W, i, d, lv0, used, previous) {
+  const R = previous?socR(W.seed,i,977,d):socR(W.seed,i,977), f = previous?previous.f:i % 2 ? 'star' : 'seal', cl = Object.keys(SOC_CLS_W), c = cl[socWPick(cl.map(k => SOC_CLS_W[k]), R)], races = FAC[f].races;
   let p = socWPick(SOC_PW, R); if (lv0 < 8 && R() < .25) p = 3; if (lv0 >= LV_CAP - 1 && p === 3) p = 4;
   return { i, n: socName(R, used), f, r: races[Math.floor(R() * races.length)], c, p, s: socWPick(SOC_SCHED.map(s => s.w), R), k: +(.5 + R() * 1.1).toFixed(2), act: +(.42 + R() * .52).toFixed(2), j: d, L: lv0, g: 0, a: 0, ya: 0, w: 0, lo: d - 1, u: R() < .35 ? Math.floor(R() * 10) : -1, fk: 0, sg: Math.floor(R() * 4), skill: socSkill0(W.seed, i, p), kick: 0, wk: 0 };
 }
@@ -18134,6 +18290,58 @@ function socWorld() {
   SAVE.soc = W; socDays(W, d); return W;
 }
 const socCap = () => LV_CAP;
+// 只轮换没有牵挂的满级路人。玩家关系、固定队、会员、待办、仍可查的往事都按编号保护。
+function socNewFaces(W,d,used){
+  const life=W.life,K=life?.kin,keep=new Set(),names=new Set();
+  const add=ids=>{for(const i of ids||[])if(Number.isInteger(i))keep.add(i)};
+  const rows=a=>{for(const r of a||[])if(r)add([r.i,r.j,r.s,r.by,r.guildId,r.soc])};
+  const channels=[W.log.seal,W.log.star];
+  rows(W.ev);rows(life?.events);rows(life?.keeps);
+  for(const e of K?.edges||[])add([e.a,e.b]);
+  for(const a of [K?.groups,K?.schools,K?.plans])for(const r of a||[]){keep.add(r.i);add(r.ids);add(r.pupils)}
+  for(const ch of SAVE.chars){
+    const rel=ch.khRel,g=ch.guild;
+    names.add(ch.name);
+    for(const k of Object.keys(ch.crewMem||{}))names.add(k);
+    for(const a of [ch.crew,...Object.values(ch.meetStone||{})])if(Array.isArray(a))for(const v of a)if(v){
+      if(typeof v==='number')keep.add(v);
+      else{add([v.id,v.soc]);names.add(v.n)}
+    }
+    for(const o of [rel?.people,ch.khShared,ch.ksSoc?.fav,ch.ksSoc?.kick,g?.rej,g?.depart])add(Object.keys(o||{}).map(Number));
+    add(ch.khPals);rows(ch.khPalAsk);rows(rel?.news);rows(rel?.mail);rows(rel?.journey?.school);
+    for(const a of rel?.journey?.net||[])add(a.slice(0,2));
+    for(const b of ch.khLoot||[])for(const a of b.rolls||[])rows(a?.rolls);
+    if(!g)continue;
+    channels.push(g.log);
+    rows(g.mem);rows(g.app?.list);rows(g.ev);rows(g.aff?.cases);rows([g.aff?.offer]);
+    for(const r of g.chronicle||[])add(r.ids);
+    for(const r of g.auto?.reports||[]){keep.add(r.lead);rows(r.team);rows(r.chat)}
+    for(const a of g.auto?.pending||[])add(a.ids);
+    for(const ids of Object.values(g.auto?.busy||{}))add(ids);
+  }
+  for(const log of channels)rows(log);
+  if(W===SAVE.soc){
+    rows(SOC.q);rows(SOCU.folk?.list);add(SOC.run?.ids);add(SOC.lfg?.ids);rows(G?.party);
+    add(KS_SOC.pick);rows(KS_SOC.apps);for(const a of KS_SOC.groups)rows(a.mem);
+  }
+  const R=socR(W.seed,d,24538),pool=W.P.filter(p=>p.L>=LV_CAP&&!p.kit&&!p.train&&!p.khHost&&
+    !keep.has(p.i)&&!names.has(p.n)&&!p.autoLoot);
+  const need=pool.length<18||R()<.65?1:2;
+  let n=0;
+  while(n<need&&pool.length){
+    const p=pool.splice(Math.floor(R()*pool.length),1)[0],r=socRole5(p);
+    if(SOC_CORE[r]&&W.P.filter(q=>q.f===p.f&&q.L>=LV_CAP&&socRole5(q)===r).length<=SOC_CORE[r])continue;
+    if(channels.some(log=>log?.some(m=>m.x?.includes(p.n))))continue;
+    if(life){delete life.actors[p.i];KH_SAGA_PLAN.delete(life)}
+    const fresh=socNew(W,p.i,d,1,used,p);
+    fresh.u=-1;fresh.a=1;W.P[p.i]=fresh;n++;
+  }
+  if(n){
+    SOC_DUTY_C.delete(W);
+    if(KS_SOC.world===W){KS_SOC.peepK='';KS_SOC.gk='';KS_SOC.ak=''}
+  }
+  return n;
+}
 /* 把世界推到第 today 天：每个人收掉昨天涨的级，定今天上不上线、涨多少；有人到满级、首杀首领就排一条系统公告 */
 function socDays(W, today, until=today) {
   if (W.d >= today) return; if (today - W.d > SOC_CATCH) W.d = today - SOC_CATCH;
@@ -18164,6 +18372,7 @@ function socDays(W, today, until=today) {
       const fk0 = p.fk;      // 只看今天以前打过的：一天不会连着首杀两个团本
       DG_LIST.forEach((id, k) => { const D = DUNGEON[id]; const b = D.raid ? socRaidBefore(id) : -1; if (!(p.fk >> k & 1) && (D.raid ? p.L >= LV_CAP && (b < 0 || fk0 >> b & 1) : p.L + p.g >= D.lv) && R() < (D.raid ? SOC_FK[id] || .08 : .5)) { if(inGuild.has(p.i))return; p.fk |= 1 << k; const st = D.stages.filter(x => x.boss), b = st[st.length - 1].boss; socEv(W, d, today, { t: socT(d, s + (e - s) * (.3 + R() * .65)), k: 'fk', i: p.i, f: p.f, b }) } });
     }
+    if(d>W.d0&&W.P.length>=SOC_MAX)socNewFaces(W,d,used);
     if (d > W.d0 && W.P.length < SOC_MAX) { const R = socR(W.seed, d, 31), n = 2 + Math.floor(R() * 3); for (let k = 0; k < n && W.P.length < SOC_MAX; k++) W.P.push(socNew(W, W.P.length, d, 1, used)) }      // 每天有几个新人进来
     if (d > W.d0) socTopUp(W, d, used); SOC_AT = d;
   }
@@ -18443,19 +18652,25 @@ function socAnswer(W, f, p, on, ans, o) {
 }
 /* ================= 公会 ================= */
 function guildLv(g) { let l = 1; for (let i = 1; i < GUILD_LV.length; i++) if (g.pts >= GUILD_LV[i]) l = i + 1; return l }
+const guildLimit=g=>[20,26,32,38,44,50][guildLv(g)-1];
+const guildFull=g=>g.mem.length+1>=guildLimit(g); // 会长也占一个位置，旧会超员不自动移除。
+const guildCooling=(g,i,t)=>g.depart?.[i]>t-14*864e5;
 function guildMem(W, g) { return g.mem.map(m => W.P[m.i]).filter(Boolean) }
 function socGuildOnline(W) { const g = CH && CH.guild; if (!g) return []; const now = socNow(); return guildMem(W, g).filter(p => socOnline(W, p, now)) }
 function guildNew(ch, n, e, c) { n=khPlain(n); const W = socWorld(), d = socDayN(socNow()); ch.guild = { n, e, c, d0: d, pts: 0, lvS: 1, mem: [], app: null, rej: {}, log: [], gd: d - 1, inv: d + 2, ev: [], pd: { d, n: 0 } }; khAutoState(ch.guild);socGSay(ch.guild, -2, '公会「' + n + '」建好了。每天会有人来申请'); guildDays(W, ch, d); return ch.guild }
 /* 能来申请、能被拉进来的人：同阵营、没在玩家的公会里、最近没被拒 */
-function guildPool(W, g, f, d) { return W.P.filter(p => p.f === f && p.j <= d && p.L >= 3 && !socInMyGuilds(p.i) && !(g.rej[p.i] > d - 7) && !(g.app && g.app.list.some(a => a.i === p.i))) }
+function guildPool(W, g, f, d) { return guildFull(g)?[]:W.P.filter(p => !guildCooling(g,p.i,socT(d,0)) && p.f === f && p.j <= d && p.L >= 3 && !socInMyGuilds(p.i) && !(g.rej[p.i] > d - 7) && !(g.app && g.app.list.some(a => a.i === p.i))) }
 const GUILD_APP = ['求收留 每天晚上都在', '{lv}级{mycls} 能打本 求个家', '会断读条 {dg}熟练 求收', '新人 想找个公会学学', '之前的公会散了 求收', '看到你们的旗子了 想加', '上班族 晚上在线', '能带我打{dg}吗 嘿嘿', '老玩家了 {dg}打通过{n}次', '随便收收 我很安静的', '我{mycls} 缺人的话叫我', '求组织 一个人刷好无聊'];
 function guildApps(W, g, f, d, n, R) {
+  if(guildFull(g)){g.app={d,list:[]};return}
   const pool = guildPool(W, g, f, d).filter(p => p.u < 0 || R() < .15); if (!g.app || g.app.d !== d) g.app = { d, list: [] };
   for (let k = 0; k < n && pool.length; k++) { const p = pool.splice(Math.floor(R() * pool.length), 1)[0], lv = Math.floor(p.L); let m = socPick(GUILD_APP, R); if (p.c === 'priest' && R() < .4) m = '治疗来了 求收'; else if ((p.c === 'warrior' || p.c === 'paladin') && R() < .3) m = '坦克缺吗 我{mycls}'; g.app.list.push({ i: p.i, m: socFill(m, p, W, { lv }) }) }
 }
 /* 公会按日期往前推：今天的申请、退会、拉人、活跃度 */
 function guildDays(W, ch, today) {
-  const g = ch.guild; if (!g || g.gd >= today) return; if (today - g.gd > 30) g.gd = today - 30;
+  const g = ch.guild; if(!g)return;
+  if(guildFull(g)&&g.app?.list?.length)g.app.list=[];
+  if(g.gd>=today)return; if (today - g.gd > 30) g.gd = today - 30;
   for (let d = g.gd + 1; d <= today; d++) {
     const R = socR(W.seed, d, 4421, g.d0), live = d === today, mem = guildMem(W, g);
     g.pts += mem.filter(p => p.a || p.ya).length;
@@ -18474,7 +18689,7 @@ function guildDo(g, e, past) {
   const W = SAVE.soc, p = W.P[e.i]; if (!p) return;
   if (e.k === 'left') { const j = g.mem.findIndex(m => m.i === e.i); if (j < 0) return; g.mem.splice(j, 1); khBondClean(g); socGSay(g, -2, p.n + ' 退出了公会', e.t); if (!past && g === (CH && CH.guild)) socFollow(W, p.f, 'g', SOC_T.gBye, { name: p.n }, 1, p.i) }
   else if(e.k==='inv'){const d=socDayN(socNow());khAutoSuggest(W,g,p.f,d,socR(W.seed,d,e.i,24005),e.by)}
-  else if (e.k === 'join') { if (g.mem.some(m => m.i === e.i) || socInMyGuilds(e.i)) return; g.mem.push({ i: e.i, j: socDayN(e.t),t:e.t,trust:60 }); KH_LIFE_POLL.delete(W); khInviteCleanup(e.i); p.u = -1; khGuildKit(p,socLv(W,p,socNow())); const by = W.P[e.by]; socGSay(g, -2, by ? by.n + ' 邀请 ' + p.n + ' 加入了公会' : p.n + ' 加入了公会', e.t); if (!past && g === (CH && CH.guild)) { const now = socNow(), at = Math.max(now, SOC.introT || 0) + 4e3 + SOC.rnd() * 9e3; SOC.introT = at; SOC.fresh = SOC.fresh || {}; SOC.fresh[p.i] = at + 120e3; SOC.q.push({ t: at, chn: 'g', f: p.f, s: p.i, x: () => socStyle(by ? '大家好 ' + by.n + '拉我来的' : socPick(['大家好 新人报到', '大家好', '新人报到 多多关照', '来了来了 大家好'], SOC.rnd), p) }); socFollow(W, p.f, 'g', SOC_T.gWelcome, {}, 1 + Math.floor(SOC.rnd() * 3), p.i, (at - now) / 1000 + 2, socGuildOnline(W).filter(q => q.i !== p.i && !(SOC.fresh[q.i] > now))) } }
+  else if (e.k === 'join') { if (guildFull(g)||guildCooling(g,e.i,e.t)||g.mem.some(m => m.i === e.i) || socInMyGuilds(e.i)) return; g.mem.push({ i: e.i, j: socDayN(e.t),t:e.t,trust:60 }); KH_LIFE_POLL.delete(W); khInviteCleanup(e.i); if(guildFull(g)&&g.app)g.app.list=[]; p.u = -1; khGuildKit(p,socLv(W,p,socNow())); const by = W.P[e.by]; socGSay(g, -2, by ? by.n + ' 邀请 ' + p.n + ' 加入了公会' : p.n + ' 加入了公会', e.t); if (!past && g === (CH && CH.guild)) { const now = socNow(), at = Math.max(now, SOC.introT || 0) + 4e3 + SOC.rnd() * 9e3; SOC.introT = at; SOC.fresh = SOC.fresh || {}; SOC.fresh[p.i] = at + 120e3; SOC.q.push({ t: at, chn: 'g', f: p.f, s: p.i, x: () => socStyle(by ? '大家好 ' + by.n + '拉我来的' : socPick(['大家好 新人报到', '大家好', '新人报到 多多关照', '来了来了 大家好'], SOC.rnd), p) }); socFollow(W, p.f, 'g', SOC_T.gWelcome, {}, 1 + Math.floor(SOC.rnd() * 3), p.i, (at - now) / 1000 + 2, socGuildOnline(W).filter(q => q.i !== p.i && !(SOC.fresh[q.i] > now))) } }
 }
 function guildAccept(ch, i) { return khInviteAccept(ch,i) }
 function guildReject(ch, i) { const g = ch.guild; g.app.list = g.app.list.filter(a => a.i !== i); g.rej[i] = socDayN(socNow()) }
@@ -47220,7 +47435,7 @@ function buildMenu() {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 G')+' 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>'+khBasicHint()+'<br>3 级起全队增益自动续期。点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 V')+' 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
+      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 G')+' 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>'+khBasicHint()+'<br>3 级起全队增益自动续期。点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 V')+' 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线挂机每小时获得相当于击杀 ' + IDLE_PER_H + ' 只同级怪的经验。金币和绿装另算，最多积累 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -48218,22 +48433,25 @@ function arenaNewFoe() { let f = null; for (let i = 0; i < 4; i++) { f = arenaFo
 function openArena() {
   arenaCss();
   if (!$('#s-arena')) { const d = document.createElement('div'); d.className = 'scr'; d.id = 's-arena'; $('#ui').appendChild(d) }
-  if (!ARENA_UI.foe || ARENA_UI.foe.ch.lv !== CH.lv || ARENA_UI.foe.tier !== arenaTier(CH)) arenaNewFoe();
+  const foe=ARENA_UI.foe;
+  if (!foe || foe.ch.fac===CH.fac || foe.ch.lv!==CH.lv || foe.tier!==arenaTier(CH)) arenaNewFoe();
+  // 在主城换装备后返回同一对手，按当前面板重算，避免脱装匹配后再穿回。
+  else foe.ps=arenaFoeStats(charStats(CH),foe.ch,foe.tier,arenaRec(CH).s);
   buildArena(); uiShow('arena'); sfx('open');
 }
 function buildArena() {
   const F = ARENA_UI.foe, o = F.ch, rec = arenaRec(CH), tier = F.tier, D = ARENA_AI[tier], sel = ARENA_UI.sel, mt = arenaTreeN(CH), ot = arenaTreeN(o);
   const card = (cls, ch, tag, tn, sk) => '<div class="avp ' + cls + '"><span class="avtag">' + tag + '</span><canvas class="pt" width="400" height="500"></canvas><div class="plate"><b>' + esc(ch.name) + '</b><span>' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + (tn ? ' · ' + tn : '') + '</span></div>' + (sk || '') + '</div>';
   const skRow = sk => '<div class="avsk">' + sk.filter(id => id).map(id => '<button data-sk="' + id + '" class="' + (id === sel ? 'on' : '') + (SK[id].tal ? ' tal' : '') + '">' + cvs('data-sk="' + id + '"', 24) + '</button>').join('') + '</div>';
-  const pips = [0, 1, 2].map(i => cvs('data-ui="skull" data-col="' + (i <= tier ? '#f0c890' : '#4a443a') + '"', 16)).join('');
+  const pips = ARENA_AI.map((_,i) => cvs('data-ui="skull" data-col="' + (i <= tier ? '#f0c890' : '#4a443a') + '"', 16)).join('');
   $('#s-arena').innerHTML = '<div class="av">' + card('me', CH, FAC[CH.fac].n.split(' · ')[1] + ' · 你', mt, skRow(arenaStats(CH).sk.slice(0, SK_SLOTS))) +
     '<div class="avmid"><h3>竞技场</h3>' + cvs('data-ui="pow" data-col="#f0c890"', 46) + '<div class="avtier">' + pips + '<b>' + D.n + '</b></div>' +
     '<div class="avtiles">' + tile('crit', '胜场', rec.w) + tile('day', '连胜', rec.s) + tile('il', '最高连胜', rec.b) + tile('gold', '赢了得', '+' + arenaGold(CH, tier)) + '</div>' +
     '<button class="big" id="avgo">开打</button><div class="avbtn"><button class="btn sm" id="avback">回主城</button><button class="btn sm" id="avnew">换个对手</button></div></div>' +
     card('foe', o, FAC[o.fac].n.split(' · ')[1] + ' · 对手', ot, skRow(F.ps.sk.slice(0, SK_SLOTS))) + '</div>' +
     '<div id="avdet"><button id="avhelp">？</button><span>' + (sel === '?' ? '两分钟一场：先倒下的输；到时间按剩下的血量百分比判。两边生命是平时的两倍半、治疗打折（越拖越低），不能喝药，全队增益和流派爆发停用。读条被打断会锁 3 秒；眩晕、定身刚解开的几秒不会再中。' :
-      sel && SK[sel] ? '<b>' + SK[sel].n + '</b>' + SK[sel].d : '点技能图标看说明。' + (tier === 0 ? '前 3 场是新手，之后对手会越来越强。' : tier === 1 ? '这一档是老手：会打断、会躲、会拉开距离。' : '高手：反应快、失误少；你连胜越多它越硬。')) + '</span></div>';
-  paintIcons($('#s-arena')); const ps = $$('#s-arena canvas.pt'); arenaPaint(ps[0], heroLook(CH), 1); arenaPaint(ps[1], mkLook(o.cls, o.race, o.fac, tier), -1);
+      sel && SK[sel] ? '<b>' + SK[sel].n + '</b>' + SK[sel].d : '点技能图标看说明。' + (tier === 0 ? '赢满 3 场，对手升为老手。' : tier === 1 ? '老手会打断和走位，累计 8 胜进入高手档。' : tier === 2 ? '连胜会增强对手，累计 20 胜进入宗师档。' : '宗师的暴击、急速、全能取你当前面板的九成。')) + '</span></div>';
+  paintIcons($('#s-arena')); const ps = $$('#s-arena canvas.pt'); arenaPaint(ps[0], heroLook(CH), 1); arenaPaint(ps[1], mkLook(o.cls, o.race, o.fac, F.ps.gear.look), -1);
   $('#avgo').onclick = () => { sfx('click'); enterArena() }; $('#avback').onclick = () => { sfx('click'); buildCity(); uiShow('city') }; $('#avnew').onclick = () => { sfx('click'); arenaNewFoe(); buildArena() };
   $('#avhelp').onclick = () => { sfx('click'); ARENA_UI.sel = sel === '?' ? '' : '?'; buildArena() };
   for (const b of $$('#s-arena .avsk button')) b.onclick = () => { sfx('click'); ARENA_UI.sel = b.dataset.sk; buildArena() };
@@ -48422,7 +48640,7 @@ function bgCss() {
 .bgm .rw{font-size:13.5px}.bgm .gold{color:#f0d488}`;
   document.head.appendChild(st);
 }
-/* —— 小图标：旗、荣誉、三个据点。跟主线界面小图标（33_icon.js 的 UIP）一个画法：墨线勾边、平涂、亮面暗面、点一点金；都画在 ±12.5 里。
+/* —— 小图标：旗、战绩分、三个据点。跟主线界面小图标（33_icon.js 的 UIP）一个画法：墨线勾边、平涂、亮面暗面、点一点金；都画在 ±12.5 里。
    旗面的颜色用 col（阵营色）；col 传灰（#8a8272）就整个灰着画（没到等级时） —— */
 function bgIcon(c, k, x, y, s, col) {
   const K = '#17110d', dim = col === '#8a8272', G = '#f2c452';
@@ -48459,7 +48677,7 @@ function bgSpot() {
   bgCss(); let e = $('#sp-bg');
   if (!e) { e = document.createElement('button'); e.id = 'sp-bg'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { if (bgOpen(CH)) { sfx('click'); openBg() } else { sfx('fail'); e.querySelector('small').textContent = BG.minLv + ' 级以后能进（你现在 ' + CH.lv + ' 级）' } } }
   const p = BG_SPOT[CH.fac], open = bgOpen(CH), rec = bgRec(CH); e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; e.className = 'spot' + (open ? '' : ' lock');
-  e.innerHTML = cvs('data-bgi="flag"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>战场<small>' + (open ? '八对八 · ' + (rec.n ? '荣誉 ' + rec.h : '还没打过') : BG.minLv + ' 级以后能进') + '</small></span>';
+  e.innerHTML = cvs('data-bgi="flag"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>战场<small>' + (open ? '八对八 · ' + (rec.n ? '战绩分 ' + rec.h : '还没打过') : BG.minLv + ' 级以后能进') + '</small></span>';
   bgPaint(e);
 }
 /* —— 进场前：左边一张地图（三个据点、两边的旗、你从哪边出来），右边战绩和「开始」—— */
@@ -48470,9 +48688,9 @@ function openBg() {
 function buildBg() {
   const rec = bgRec(CH), sel = BGUI.sel;
   $('#s-bg').innerHTML = '<div class="bgv"><div class="bgmap"><canvas id="bgthumb"></canvas></div><div class="bgside"><h3>战场</h3><span class="bgsub">裂星原 · 八对八</span>' +
-    '<div class="bgtiles">' + tile('crit', '胜场', rec.w + (rec.n ? ' / ' + rec.n : '')) + bgTile('honor', '荣誉', rec.h) + tile('pow', '参与击杀', rec.k) + bgTile('flag', '占点', rec.c) + '</div>' +
+    '<div class="bgtiles">' + tile('crit', '胜场', rec.w + (rec.n ? ' / ' + rec.n : '')) + bgTile('honor', '战绩分', rec.h) + tile('pow', '参与击杀', rec.k) + bgTile('flag', '占点', rec.c) + '</div>' +
     '<button class="big" id="bggo">开始</button><div class="bgbtn"><button class="btn sm" id="bgback">回主城</button></div></div></div>' +
-    '<div id="bgdet"><button id="bghelp">？</button><span>' + (sel === '?' ? '两边各八个人（空位电脑补）。站在据点的圈里、圈里没有对面的人，就慢慢占下来；占下的据点每秒给分，先到 ' + BG.win + ' 分的赢，' + BG.time / 60 + ' 分钟到了分高的赢。死了 ' + BG.respawn + ' 秒后在出生点出来。生命是平时的两倍、治疗打折、不能喝药。赢了荣誉多，击杀和占点另有荣誉。' :
+    '<div id="bgdet"><button id="bghelp">？</button><span>' + (sel === '?' ? '两边各八个人（空位电脑补）。站在据点的圈里、圈里没有对面的人，就慢慢占下来；占下的据点每秒给分，先到 ' + BG.win + ' 分的赢，' + BG.time / 60 + ' 分钟到了分高的赢。死了 ' + BG.respawn + ' 秒后在出生点出来。生命是平时的两倍、治疗打折、不能喝药。赢了战绩分多，击杀和占点另有战绩分。' :
       '先到 ' + BG.win + ' 分的一边赢。点「？」看规矩。') + '</span></div>';
   paintIcons($('#s-bg')); bgPaint($('#s-bg')); bgThumb($('#bgthumb'));
   $('#bggo').onclick = () => { sfx('click'); enterBg() }; $('#bgback').onclick = () => { sfx('click'); buildCity(); uiShow('city') };
@@ -48636,7 +48854,7 @@ function bgDown(p) {
 }
 function bgAskQuit() {
   PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0);
-  popup('离开战场吗', '<div class="lhead">' + cvs('data-bgi="flag" data-col="#d86a58"', 46) + '</div><div class="note">中途离开算输一场，这一场的荣誉不给。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开，回主城', fn: () => { bgDone(CH, G, true); saveGame(); enterCity() } }]);
+  popup('离开战场吗', '<div class="lhead">' + cvs('data-bgi="flag" data-col="#d86a58"', 46) + '</div><div class="note">中途离开算输一场，这一场的战绩分不给。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开，回主城', fn: () => { bgDone(CH, G, true); saveGame(); enterCity() } }]);
   bgPaint($('#pbody'));
 }
 /* —— 内核报上来的事（代替 metaEvents）：倒计时、开打、占点、拔点、击杀、复活、打完。
@@ -48671,14 +48889,14 @@ function bgMeta() {
   }
   E.length = j;
 }
-/* —— 结算：两边的比分、你的击杀和占点、荣誉 —— */
+/* —— 结算：两边的比分、你的击杀和占点、战绩分 —— */
 function showBgResult() {
   const S = G.bg, P = G.player, res = G.result, r = bgDone(CH, G, false), mm = Math.floor(S.t / 60) + ':' + ('0' + Math.floor(S.t % 60)).slice(-2);
   PAUSED = true; saveGame(); sfx(res === 'win' ? 'win' : 'lose'); if (r.honor) sfx('coin', .8);
   const side = s => { const f = S.fac[s], won = res !== 'draw' && (res === 'win') === (s === 0); let best = null; for (const u of S.sides[s]) if (!best || u.hk > best.hk || (u.hk === best.hk && u.kb > best.kb)) best = u;
     return '<div class="bgc ' + (s ? 'foe' : 'me') + (won ? ' w' : '') + '">' + cvs('data-bgi="flag" data-col="' + FAC[f].col + '"', 30) + '<b>' + (s ? '对面' : '我方') + ' · ' + FAC[f].n.split(' · ')[1] + '</b><span class="sc">' + Math.round(S.sc[s]) + '</span><span class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="pow"', 14) + S.kills[s] + '</span><span class="rw">' + cvs('data-bgi="flag"', 14) + S.pts.filter(p => p.own === s).length + ' / 3</span></span>' + (best.hk ? '<span>最多击杀 ' + esc(bgName(best)) + ' ' + best.hk + '</span>' : '') + '</div>' };
-  const html = '<div class="bgres">' + side(0) + '<div class="bgm"><canvas class="apt" width="128" height="120" style="width:64px;height:60px"></canvas><span class="rw">' + cvs('data-ui="pow"', 18) + '击杀 ' + P.hk + '</span><span class="rw">' + cvs('data-bgi="flag"', 18) + '占点 ' + P.caps + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + '倒下 ' + P.dd + '</span><span class="rw gold">' + cvs('data-bgi="honor"', 18) + '荣誉 +' + r.honor + '</span></div>' + side(1) + '</div>' +
-    '<div class="note dim">' + mm + (S.why === 'time' ? ' · 时间到了，按比分判' : '') + ' · 一共 ' + r.rec.n + ' 场，赢 ' + r.rec.w + ' 场，荣誉 ' + r.rec.h + '</div>';
+  const html = '<div class="bgres">' + side(0) + '<div class="bgm"><canvas class="apt" width="128" height="120" style="width:64px;height:60px"></canvas><span class="rw">' + cvs('data-ui="pow"', 18) + '击杀 ' + P.hk + '</span><span class="rw">' + cvs('data-bgi="flag"', 18) + '占点 ' + P.caps + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + '倒下 ' + P.dd + '</span><span class="rw gold">' + cvs('data-bgi="honor"', 18) + '战绩分 +' + r.honor + '</span></div>' + side(1) + '</div>' +
+    '<div class="note dim">' + mm + (S.why === 'time' ? ' · 时间到了，按比分判' : '') + ' · 一共 ' + r.rec.n + ' 场，赢 ' + r.rec.w + ' 场，战绩分 ' + r.rec.h + '</div>';
   popup(res === 'win' ? '赢了' : res === 'lose' ? '输了' : '平局', html, [{ t: '再来一局', big: 1, fn: () => enterBg() }, { t: '回主城', fn: enterCity }], res === 'win' ? 'win' : res === 'lose' ? 'lose' : '');
   bgPaint($('#pbody')); paintLook($('#pbody canvas.apt'), heroLook(P), true);
 }
@@ -49119,7 +49337,7 @@ function socGuildHtml() {
   const W = SAVE.soc, g = CH.guild, now = socNow(), lv = guildLv(g), nx = GUILD_LV[lv] || 0, pv = GUILD_LV[lv - 1] || 0, app = g.app && g.app.d === socDayN(now) ? g.app.list.length : 0;
   const mem = guildMem(W, g).map(p => { const st = socStatus(W, p, now); return { p, lv: socLv(W, p, now), st, on: st[1], t: socLast(W, p, now) } }).sort((a, b) => b.on - a.on || b.t - a.t || b.lv - a.lv);
   const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + '</b>' + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '<em>' + (s >= 0 && typeof botSpecN === 'function' ? botSpecN(cls, nm) + '·' : '') + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
-  return '<div class="ghead"><canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
+  return '<div class="ghead"><canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + '/' + guildLimit(g) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
     khAutoButton(g)+'<button class="btn' + (app ? ' dot' : '') + '" id="gapp">' + socFaceCv(app ? g.app.list[0].i : -2, 1, 18) + ' 申请 ' + app + '</button></div>' +
     '<div class="gmain"><div class="gmem">' + row(-1, CH.name + '（会长）', CH.cls, CH.race, CH.lv, '在线', 1, 1) + mem.map(m => row(m.p.i, m.p.n, m.p.c, m.p.r, m.lv, m.st[0], m.on, 0)).join('') + '</div>' +
     '<div class="gchat"><div class="slog" id="slog"></div>' + socLfgHtml() + socQuickHtml('g') + socInHtml() + '</div></div>';
@@ -49127,6 +49345,7 @@ function socGuildHtml() {
 /* —— 今天来申请的人：一人一张资料卡，同意或拒绝 —— */
 function socAppHtml() {
   const W = SAVE.soc, g = CH.guild, now = socNow(), list = g.app && g.app.d === socDayN(now) ? g.app.list : [];
+  if(guildFull(g))return '<div class="rws"><button class="btn sm" id="gback">返回</button><span class="dim">公会已满 · 当前 '+(g.mem.length+1)+'/'+guildLimit(g)+' 人，空出位置后再收人</span></div>';
   return '<div class="rws" style="flex:0 0 auto"><button class="btn sm" id="gback">返回</button><span class="dim">今天来申请的人（每天按日期推荐几个，明天还有）</span></div><div class="gapps">' +
     (list.length ? list.map(a => { const p = W.P[a.i], lv = socLv(W, p, now); return '<div class="gapp"><canvas data-look="' + p.c + '|' + p.r + '|' + p.f + '|b' + lv + ':' + esc(p.n) + '" data-bust="1" data-glow="1" width="196" height="180" style="width:98px;height:90px"></canvas><b>' + esc(p.n) + '</b><span class="cl">' + lv + ' 级 ' + RACE[p.r].n + clsN(p.c, p.f) + (typeof botSpecN === 'function' ? '·' + botSpecN(p.c, p.n) : '') + '</span><span class="il">装等 ' + socIl(p, lv) + '　<span style="color:' + SOC_REP_COL[socRep(p)] + '">' + socRep(p) + '</span></span><p>「' + esc(a.m) + '」</p><div class="row2"><button class="btn" data-rej="' + a.i + '">拒绝</button><button class="btn ok" data-acc="' + a.i + '">同意</button></div></div>' }).join('') : '<div class="dim" style="margin:auto">今天的申请都处理完了，明天还有人来</div>') + '</div>';
 }
@@ -49147,6 +49366,13 @@ function socCard(i) {
     const button=(x,fn)=>{const b=document.createElement('button');b.className='btn sm';b.textContent=x;b.onclick=fn;actions.appendChild(b)};
     if(!khPals().includes(i))button('＋加好友',()=>{if(khPalEdit(p))socCard(i)});
     button('发消息',()=>{e.classList.remove('on');khBondsOpen(i)});
+    if(khGuildOwn(CH,p))button('请他离会',()=>{
+      const screen=SCREEN,ch=CH,g=ch.guild;
+      const refresh=()=>{if(CH!==ch||G)return;uiShow(screen);if(screen==='soc')buildSoc();else if(screen==='city')buildCity()};
+      e.classList.remove('on');
+      popup('请他离会','确认请 '+esc(p.n)+' 离开公会？14 天内他不会重新入会。好友和聊天记录保留。',[
+        {t:'取消',fn:refresh},{t:'确认离会',fn:()=>{if(CH===ch&&g===ch.guild&&khGuildDismiss(g,p))toast(p.n+' 已离会');refresh()}}]);
+    });
   }
 }
 /* ================= 每秒一下：跑模拟、刷新看得见的地方 ================= */
@@ -50252,6 +50478,7 @@ function khCheckImport(save,repair=false){
         week(p.autoLoot?.week);
         if(p.autoLoot.heroWeek!==undefined)heroWeek(p.autoLoot.heroWeek);
       }
+      if(p.train?.ks!==undefined)need(KS_DG.includes(p.train.dg)&&int(p.train.ks,2,4),'秘境训练异常');
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
     }
     need(khSagaValid(W),'山海见闻或人物经历异常');
@@ -50263,6 +50490,7 @@ function khCheckImport(save,repair=false){
     const same=i=>member(i)&&people[i].f===fac;
     need(W&&obj(g)&&name(g.n)&&int(g.e,0,EMB_N.length-1)&&int(g.c,0,EMB_COL.length-1),'公会资料损坏');
     need(int(g.pts)&&int(g.gd)&&int(g.d0)&&obj(g.rej)&&list(g.mem)&&list(g.ev),'公会记录异常');
+    if(g.depart!==undefined)need(obj(g.depart)&&Object.entries(g.depart).every(([i,t])=>String(+i)===i&&same(+i)&&time(t)),'离会记录异常');
     chat(g.log);
     for(const m of g.mem){
       need(obj(m)&&same(m.i)&&!joined.has(m.i)&&int(m.j),'公会成员重复或无效');joined.add(m.i);
@@ -50305,7 +50533,11 @@ function khCheckImport(save,repair=false){
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
     if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
     equipment(ch.eq,ch.cls,ch.lv);
-    need(list(ch.bag,BAG_MAX)&&ch.bag.every(item),'背包物品异常');
+    if(ch.khBagCap!==undefined)need([72,96].includes(ch.khBagCap),'背包容量异常');
+    if(ch.khLegPity!==undefined)need(int(ch.khLegPity,0,40),'传说保底异常');
+    if(ch.khEssence!==undefined)need(int(ch.khEssence,0,99999999),'山海精粹异常');
+    if(ch.khDawn!==undefined)need(ch.khDawn===1,'特殊染色异常');
+    need(list(ch.bag,khBagCap(ch))&&ch.bag.every(item),'背包物品异常');
     skills(ch);
     need(obj(ch.q)&&obj(ch.qd)&&obj(ch.dg)&&obj(ch.seen),'任务或副本记录损坏');
     for(const [id,q] of Object.entries(ch.q)){
@@ -53184,7 +53416,7 @@ function khClaimRoll(ch,r,how,confirmed=false) {
   if (!r?.decided || !r.won || r.claim || !['wear','bag','sell','hold'].includes(how)) return false;
   const it=ITEM[r.id]; if(!it)return false;
   if(r.rolls?.length && !r.rolls[r.win]?.me)return false;
-  const slot=khEquipSlot(ch,it),old=ch.eq[slot],space=ch.bag.length<BAG_MAX;
+  const slot=khEquipSlot(ch,it),old=ch.eq[slot],space=ch.bag.length<khBagCap(ch);
   if (how==='hold') {
     if(space)return false;
     khStashPut(ch,r);
@@ -53211,7 +53443,7 @@ function khStashOpen(back) {
   function draw() {
     const list=ch.khStash||[];
     if (!list.length) {back();return}
-    const room=Math.max(0,BAG_MAX-ch.bag.length);
+    const room=Math.max(0,khBagCap(ch)-ch.bag.length);
     const rows=list.map((r,i)=>{
       const it=ITEM[r.id],foe=MOB[r.boss]?.n.split(' · ').pop()||'旧藏';
       return '<div class="khl-sell">'+cvs('data-it="'+it.id+'"',36)+'<div>'+itName(it.id)+'　<small class="dim">装等 '+it.il+'</small>'+
@@ -53355,8 +53587,8 @@ function khRollPanel(q,view) {
   const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
     '<div class="khl-line">'+prev+'</div>'+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
   const msg=view!==undefined?'第 '+(index+1)+' 件　·　'+khLootOutcome(r):!r.decided?it.legend&&use&&!mayEquip(CH,it)?'本职业可以需求。达到 '+it.lv+' 级后即可装备。':'需求优先，贪婪次之。同档掷 1–100 点，最高同点加掷。':
-    r.won?(CH.bag.length>=BAG_MAX?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'你赢得了这件装备，可自行决定是否换上。'):khLootOutcome(r);
-  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+BAG_MAX+'</span></div></div>';
+    r.won?(CH.bag.length>=khBagCap(CH)?'背包已满，选择「稍后领取」可在背包中取回。':!mayEquip(CH,it)?'暂时无法穿戴，收下后放入背包。':old?.id===r.id?'身上已有同款，收下后放入背包。':'你赢得了这件装备，可自行决定是否换上。'):khLootOutcome(r);
+  return khLootStyle()+'<div class="khl">'+khLootHeader(q)+'<div class="khl-deck">'+info+khLootRoster(r)+'</div><div class="khl-foot"><span>'+msg+'</span><span class="dim">背包 '+CH.bag.length+' / '+khBagCap(CH)+'</span></div></div>';
 }
 function khLootOutcome(r) {
   if(r.khBotAward)return esc(r.rolls[r.win].n)+' 已换上';
@@ -53416,7 +53648,7 @@ function khRunLoot(done,boss) {
   PAUSED=true;
   let auto=!!(boss && q.boss===boss && G?.kind==='dungeon' && G.five?.loot===q &&
     G.auto && !G.raid && !q.rolls.some(r=>r.teamMount));
-  let box, page=0;
+  let box, page=0,skipWeak=false;
   // 每次重画使旧回调失效，连点或已移除的按钮不能再次结算。
   function panel(html,buttons) {
     if(!box){box=$('#s-pop .pop');box.classList.add('khLootBox')}
@@ -53517,7 +53749,7 @@ function khRunLoot(done,boss) {
     r.boss ||= q.boss; r.kills ??= CH.dg[q.boss];
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
-    const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
+    const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=khBagCap(CH);
     const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'');
     const gain=use&&!caution&&itemScore(it,CH)>itemScore(ITEM[old],CH);
     if(!r.announced&&(it.legend||it.khOrange||r.mount)){
@@ -53539,6 +53771,7 @@ function khRunLoot(done,boss) {
         });
       };
       if(auto)return choose(use?'need':'greed');
+      if(skipWeak&&khMayPass(CH,r))return choose('pass');
       for (const choice of ['need','greed','pass']) btn.push({
         t:KH_CHOICE[choice], big:choice===(gain?'need':'greed'), disabled:choice==='need' && !use,
         fn:()=>choose(choice)
@@ -53563,6 +53796,9 @@ function khRunLoot(done,boss) {
       if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
     } else if(auto)return next();
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
+    const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)).length;
+    if(n>1)btn.push({t:'放弃无提升 ×'+n,fn:()=>panel('<div class="note">放弃剩下的 '+n+' 件无提升装备？套装、心愿、稀有、传说和橙装仍会逐件询问。</div>',
+      [{t:'返回',fn:draw},{t:'确认放弃',fn:()=>{skipWeak=true;draw()}}])});
     panel(rollHtml(q),btn);
   }
   if(khLootUnsaved.has(q))commit(draw);else draw();
@@ -53911,7 +54147,7 @@ function khInviteCleanup(i){
 }
 function khInviteAccept(ch,i){
   const g=ch?.guild,p=SAVE.soc?.P?.[i];
-  if(!g||!p||p.i!==i||p.f!==ch.fac||socInMyGuilds(i)||g.mem.some(m=>m.i===i))return false;
+  if(!g||guildFull(g)||guildCooling(g,i,socNow())||!p||p.i!==i||p.f!==ch.fac||socInMyGuilds(i)||g.mem.some(m=>m.i===i))return false;
   guildDo(g,{k:'join',i,t:socNow()});
   if(!g.mem.some(m=>m.i===i))return false;
   g.pts+=2;
@@ -53945,10 +54181,13 @@ function khInviteInfo(m){
   if(p){
     const member=socGuildOf(p);
     if(member?.me)return {code:'mine',label:'本会成员',p};
+    if(guildCooling(g,p.i,socNow()))return {code:'wait',label:'暂不入会',note:p.n+' 婉拒了邀请，离会满 14 天后再问问吧。',p};
+    if(guildFull(g))return {code:'full',label:'公会已满',note:'当前公会最多 '+guildLimit(g)+' 人，包括会长。',p};
     if(!member?.ch&&g.app?.d===socDayN(socNow())&&g.app.list.some(a=>a.i===p.i))
       return {code:'apply',label:'通过申请',p};
     if(member)return {code:'other',label:'已有公会',note:p.n+' 已加入「'+member.n+'」，不能直接邀请。',p};
   }
+  if(guildFull(g))return {code:'full',label:'公会已满',note:'当前公会最多 '+guildLimit(g)+' 人，包括会长。'};
   return {code:'invite',label:'邀请入会',p,alias};
 }
 function khInviteCreate(W,m,alias){
@@ -54692,11 +54931,14 @@ function khTrainDay(W,p,d,lv,g,now){
   const role=TREE[p.c]?.[botTree(p.c,p.n)]?.role||'dps',who={cls:p.c,lv,role,eq:kit.eq};
   const best=khTrainDungeon(lv);
   const chance=({show:.95,vet:.93,help:.9,chat:.8,trade:.65,chill:.55,new:.7})[kind]||.78;
-  const dg=g.auto?.five!==false&&best&&(lv===socCap()||R()<chance)?best:'';
+  // 满级轮换实际秘境和 2–4 层奖励，仍只在原训练时段结算一次。
+  const turn=(p.train?.runs||0)+p.i;
+  const ks=g.auto?.five!==false&&KS_ON&&lv===socCap()?2+turn%3:0;
+  const dg=ks?KS_DG[turn%KS_DG.length]:g.auto?.five!==false&&best&&R()<chance?best:'';
   const friends=khBondTrip(g,p,d,lv,dg,t)||[];
   const changes=[];
   if(dg){
-    const pool=khTrainPool(dg,p.c);
+    const pool=ks?KS_BASE[dg].filter(id=>canUse(p.c,ITEM[id])).map(id=>({it:ITEM[ksItemId(id,ks)],boss:ksLastBoss(dg)})):khTrainPool(dg,p.c);
     // 每趟从普通掉落中随机遇到少数适用散件，最多拿走一件。
     if(pool.length&&R()<.66+.18*socSkill(p)){
       const draws=Array.from({length:3},()=>socPick(pool,R));
@@ -54714,7 +54956,7 @@ function khTrainDay(W,p,d,lv,g,now){
     changes.push(upgrade);
   }
   const gear=changes.slice().reverse().concat(p.train?.gear||[]).slice(0,4);
-  const place=dg?DUNGEON[dg].n:ZONES[socZoneFor(lv)].n;
+  const place=ks?'+'+ks+' '+ksDgN(dg):dg?DUNGEON[dg].n:ZONES[socZoneFor(lv)].n;
   const names=p.n+(friends.length?'和'+friends.map(q=>q.n).join('、'):'');
   const last=p.train?.lv??Math.floor(p.L);
   const report=[];
@@ -54722,6 +54964,7 @@ function khTrainDay(W,p,d,lv,g,now){
   if(changes.length)report.push('换上了'+changes.map(a=>ITEM[a.id].n).join('、'));
   const result=report.length?(friends.length?'。'+p.n:'，')+report.join('，'):'';
   p.train={d,t,lv,dg,gear,days:(p.train?.days||0)+1,runs:(p.train?.runs||0)+(dg?1:0)};
+  if(ks)p.train.ks=ks;
   if(changes.length)khSagaGear(W,p,t,changes[0].id);
   const action=dg?'刷了'+place:'在'+place+'练级';
   khLifeLog(g,names+action+result+'。',[p.i,...friends.map(q=>q.i)],t);
@@ -54730,7 +54973,7 @@ function khTrainDay(W,p,d,lv,g,now){
 function khTrainStatus(W,p){
   const now=socNow(),lv=socLv(W,p,now),train=p.train;
   if(train){
-    const when=socDayN(now)-train.d,where=DUNGEON[train.dg]?.n||ZONES[socZoneFor(train.lv)].n;
+    const when=socDayN(now)-train.d,where=train.ks?'+'+train.ks+' '+ksDgN(train.dg):DUNGEON[train.dg]?.n||ZONES[socZoneFor(train.lv)].n;
     const action=train.dg?'刷了'+where:'在'+where+'练级';
     const it=ITEM[(train.gear?.find(a=>a.t>=train.t&&a.boss)||train.gear?.find(a=>a.t>=train.t))?.id];
     return (when<=0?'今天':when===1?'昨天':'上次')+action+(it?'，换上了'+it.n:lv>train.lv?'，现在 '+lv+' 级':'')+'。';
@@ -54923,6 +55166,32 @@ function khLifeChange(g,m,p,n,why,now=socNow()){
     m.warnedAt=now;
     const note=p.n+' 想离会。点头像谈谈心，或一起通关挽留。';
     khLifeLog(g,note,[m.i],now);socGSay(g,-2,note,now);
+  }
+}
+// 会长主动请离。历史战报和分装记录保留，当前编制与待处理申请一起提交。
+function khGuildDismiss(g,p,now=socNow()){
+  if(!g||g!==CH?.guild||G||KH_AUTO_BUSY||SAVE.soc?.P[p?.i]!==p||!khGuildOwn(CH,p)||khOtherSave())return false;
+  const old={...g},last=CH.last,stamp=SAVE.t;
+  let ok=false;
+  try{
+    g.mem=g.mem.filter(m=>m.i!==p.i);
+    g.rej={...g.rej,[p.i]:socDayN(now)};
+    g.depart={...g.depart,[p.i]:now};
+    g.ev=g.ev.filter(e=>e.i!==p.i&&e.by!==p.i);
+    if(g.app)g.app={...g.app,list:g.app.list.filter(a=>a.i!==p.i)};
+    if(g.khBonds)g.khBonds={...g.khBonds};
+    if(g.khTrips)g.khTrips={...g.khTrips};
+    khBondClean(g);
+    g.log=g.log.slice();g.chronicle=(g.chronicle||[]).slice();
+    khLifeLog(g,'会长请 '+p.n+' 离开了公会。',[p.i],now);
+    socGSay(g,-2,p.n+' 已离会',now);
+    if(saveGame()){ok=true;KH_LIFE_POLL.delete(SAVE.soc);return true}
+    toast('本机存档失败，已取消离会');return false;
+  }finally{
+    if(!ok){
+      for(const k of Object.keys(g))if(!Object.hasOwn(old,k))delete g[k];
+      Object.assign(g,old);CH.last=last;SAVE.t=stamp;
+    }
   }
 }
 function khLifeKick(g,p,now){
@@ -55605,7 +55874,7 @@ function khFitCharPage(st) {
     '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><button data-khf="vanity" class="khVanityGate">幻化</button><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+RACE[CH.race].n+clsN(CH.cls,CH.fac)+'</span></div></div>'+
     '<div class="khFRack">'+KH_FIT_RIGHT.map(khFitTile).join('')+'</div></div>';
   if(it){
-    const full=CH.bag.length>=BAG_MAX;
+    const full=CH.bag.length>=khBagCap(CH);
     const actions='<button class="btn sm" data-khf="off"'+(lock||full?' disabled':'')+'>'+(lock?'战斗中':full?'背包已满':'卸下')+'</button>'+
       (it.legend?'<button class="btn sm" data-khf="legend">'+(KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
       (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
@@ -55651,12 +55920,12 @@ function khFitBagPage(st,up){
   const {i:sel}=khFitSelected(),lock=khGearLocked(CH);
   const junk=CH.bag.filter(x=>isJunk(CH,x)),jg=junk.reduce((a,x)=>a+ITEM[x].price,0);
   const label=lock?'脱战再换装':'换上更好的';
-  let h='<div class="khFBTop"><span class="rw gold">'+cvs('data-ui="gold"',17)+num(CH.gold)+'</span><span class="rw">'+cvs('data-ui="pot"',17)+'× '+CH.pot+'</span><span>'+CH.bag.length+'/'+BAG_MAX+'</span>'+
-    '<i></i>'+(CH.khStash?.length?'<button class="btn sm" data-khf="stash">待领取 '+CH.khStash.length+'</button>':'')+
+  let h='<div class="khFBTop"><span class="rw gold">'+cvs('data-ui="gold"',17)+num(CH.gold)+'</span><span class="rw">'+cvs('data-ui="pot"',17)+'× '+CH.pot+'</span><span>'+CH.bag.length+'/'+khBagCap(CH)+'</span>'+
+    '<i></i><button class="btn sm" data-khf="tidy">整理</button>'+(CH.khStash?.length?'<button class="btn sm" data-khf="stash">待领取 '+CH.khStash.length+'</button>':'')+
     '<button class="btn sm" data-khf="best"'+(up&&!lock?'':' disabled')+'>'+label+'</button>'+
     '<button class="btn sm" data-khf="junk"'+(junk.length?'':' disabled')+'>卖掉杂物'+(junk.length?' +'+jg:'')+'</button></div>';
   h+='<div class="khFTop khFBWrap"><div class="khFGrid scroll">';
-  for(let j=0;j<BAG_MAX;j++){
+  for(let j=0;j<khBagCap(CH);j++){
     const x=CH.bag[j], item=ITEM[x];
     if(!item){h+='<div class="khFItem e"></div>';continue}
     const protect=khFitProtected(CH,x)&&!khFitSpares(CH,x);
@@ -55798,6 +56067,7 @@ function khFitBind(B,scope=B){
       else khFitNotice('当前无法换上这件装备。')
     };
     switch(command){
+      case 'tidy':khWorkshop();break;
       case 'fits':khFitChooser();break;
       case 'vanity':khVanityPage(khFitBack);break;
       case 'book':khCollectionPage(khFitBack);break;
@@ -55870,7 +56140,7 @@ function khVanityPage(back=khFitBack){
   let base=false,options=[],page=0;
   const differs=s=>draft[s]?.id!==initial[s]?.id||draft[s]?.dye!==initial[s]?.dye;
   const idOf=s=>draft[s]?.id||eq[s];
-  const paints=Object.keys(KH_DYES);
+  const paints=Object.keys(KH_DYES).filter(k=>k!=='dawn'||ch.khDawn);
   const shell='<section class="khV">'+
     '<div class="khVStage">'+
       '<div class="khVCompare"><button data-khv="base">原装</button><button data-khv="preview">试穿</button></div>'+
@@ -56043,7 +56313,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khVItems span,.khVEmpty{align-self:center;text-align:center}
 .khVItems .q0{color:#e0d6c1}.khVItems .q2{color:#8fbeff}.khVItems .q3{color:#deabff}
 .khVPaint{grid-template-rows:23px 1fr}
-.khVColors{grid-template-columns:repeat(9,1fr)}
+.khVColors{grid-template-columns:repeat(auto-fit,minmax(24px,1fr))}
 .khVColors button{display:grid;place-items:center;position:relative}
 .khVColors i{display:block;width:30px;aspect-ratio:1;border-radius:50%;border:2px solid #1a1410;box-shadow:0 0 0 1px #77634c,inset 0 2px 2px #ffffff4d,inset 0 -4px 4px #0005;background:var(--vink)}
 .khVColors [data-khvdye=""] i{background:linear-gradient(135deg,#d2c9b1 46%,#a43d2a 47% 54%,#d2c9b1 55%)}
@@ -56116,7 +56386,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const split=src.some(x=>x.row.pool);
     const list=src.slice().sort((a,b)=>(b.row.pool||b.row.p)-(a.row.pool||a.row.p));
     return heading('掉落首领　<small>每次有效击杀</small>')+
-      (split?'<div class="jNote">组队后按队中不同职业等分，队中缺少该职业时不会掉落。装备还需掷点。</div>':'')+
+      (split?'<div class="jNote">只掉队内职业的装备。套装平分职业概率，传说按首获规则分配，仍须掷点。</div>':'')+
       list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+'</span>'+
       '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
   }
@@ -56125,7 +56395,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const step=KH_ASCEND[it.id],have=ch.khShards||0;
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
       have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
-    return heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
+    return '<div class="jNote">未持有本职业传说时，若掉传说且队伍有其他职业，60% 为本职业。连续 '+(ch.khLegPity||0)+'/40 次团本尾王未掉本职业传说，满 40 后下一次团本尾王必掉。掉落仍需掷点。</div>'+heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
       '<br>每种难度每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。'+
       (it.heroic?'英雄装等 57 → 59 → 61':'普通装等 53 → 55 → 57')+'，两次升阶各需 4 枚、8 枚，保留原特效。</div>';
   }
@@ -56484,9 +56754,9 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFActions .btn{flex:1 1 auto;min-height:30px;padding:4px 6px;letter-spacing:0}
 .khFActions .btn[data-khf=fits]{max-width:38%}
 .khFActions [data-khf=wear]:enabled,.khFBTop [data-khf=best]:enabled,.khFBTop [data-khf=stash]{color:#ffe7b9;border-color:#b18c50;background:linear-gradient(#734323,#462818)}
-.khFBTop{flex-wrap:wrap;gap:10px;margin-bottom:7px;font-size:12px;color:#cfbfa0;line-height:1.2}
+.khFBTop{flex-wrap:wrap;gap:5px;margin-bottom:7px;font-size:12px;color:#cfbfa0;line-height:1.2}
 .khFBTop i{flex:1}
-.khFBTop .btn{padding:5px 10px;letter-spacing:0;min-height:29px}
+.khFBTop .btn{padding:5px 7px;letter-spacing:0;min-height:29px}
 .khFGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(6,minmax(36px,1fr));gap:4px;position:relative;align-content:start}
 .khFItem{position:relative;display:grid;place-items:center;min-height:0;background:radial-gradient(ellipse at center,#2d251c,#13110f 80%);overflow:hidden}
 .khFItem.e{border-style:dashed;background:#12100e;border-color:#372e24}
@@ -56537,7 +56807,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 }
 </style>`);
 
-// 自主开团只从会内真实名册选人。筹备阶段不改装备、天赋、忠诚度或主随机数。
+// 自主开团优先会内真实成员，十人团最后一两席可邀请同阵营外援。筹备阶段不改装备、天赋、忠诚度或主随机数。
 // 个人底子随世界编号固定，出勤和带团积累有限经验。任命本身不提高战斗属性。
 function khAutoApt(W,p,m){
   const rng=socR(W.seed,p.i,24011),skill=p.skill??socSkill0(W.seed,p.i,p.p);
@@ -56639,6 +56909,29 @@ function khAutoTeam(W,g,dg,t,R){
     const {p,m,lv,k,tree}=r;
     team.push({p,m,lv,role:roles[k],tree,practice:0});missing[k]--;
   }
+  if(raid&&team.length>=8&&team.length<10){
+    const fac=lead.p.f,names=new Set(team.map(u=>u.p.n));
+    const bench=W.P.filter(p=>p.f===fac&&!names.has(p.n)&&p.n!==CH?.name&&!socInMyGuilds(p.i)&&
+      !guildCooling(g,p.i,t)&&!g.auto?.busy?.[t]?.includes(p.i)&&socLv(W,p,t)>=LV_CAP&&socOnline(W,p,t));
+    // 联合检查剩余职责，避免多专精成员顶了另一位的唯一可用位置。
+    const jobs=missing.flatMap((n,j)=>Array(n).fill(j));
+    const pick=(k,used)=>{
+      if(k===jobs.length)return true;
+      const role=roles[jobs[k]];
+      for(const p of bench){
+        const tree=khChatSpec(p,role);
+        if(tree<0||used.has(p.i))continue;
+        used.add(p.i);
+        if(pick(k+1,used)){
+          team.push({p,m:{i:p.i},lv:LV_CAP,guest:true,role,tree,practice:0,eq:socEq(p,LV_CAP)});
+          missing[jobs[k]]--;return true;
+        }
+        used.delete(p.i);
+      }
+      return false;
+    };
+    pick(0,new Set());
+  }
   team.sort((a,b)=>roles.indexOf(a.role)-roles.indexOf(b.role)||a.p.i-b.p.i);
   const lack=missing.map((n,j)=>n?n+' 名'+ROLE_N[roles[j]]:'').filter(Boolean);
   const why=lack.length?'到位 '+team.length+'/'+need*5+'，缺'+lack.join('、'):'';
@@ -56693,7 +56986,7 @@ const KH_AUTO_TASK={
 function khAutoUnit(W,row,lead){
   const {p,lv,role}=row, c=p.c, tree=row.tree??khChatSpec(p,role);
   const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
-  const eq=p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
+  const eq=row.eq||p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
   const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
   const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
   const crit=.15+gear.crit+T.crit+(race.crit||0)/100;
@@ -57061,7 +57354,7 @@ function khAutoPlan(W,g,t,onlyRaid=false){
       if(q.why){short=q;break}
       const need=DUNGEON[dg].need;
       if(need&&!khAutoKnown(CH,socBosses(need.dg).slice(-1)[0])){
-        const avg=q.team.reduce((s,u)=>s+(u.p.kit?khGuildIl(u.p.kit.eq):u.lv),0)/q.team.length;
+        const avg=q.team.reduce((s,u)=>s+(u.eq?khGuildIl(u.eq):u.p.kit?khGuildIl(u.p.kit.eq):u.lv),0)/q.team.length;
         if(avg<need.il){stop='需先通关'+DUNGEON[need.dg].n+'或团队装等达到 '+need.il+'。';continue}
       }
       return q;
@@ -57108,8 +57401,10 @@ function khAutoRun(W,g,t,q,manual=false){
     khAutoReport(g,r);return true;
   }
   const raid=!!DUNGEON[dg].raid;
-  if(team.length!==(raid?10:5)||!team.some(u=>u.p===lead.p)||!team.every(u=>khGuildOwn(CH,u.p)))return false;
-  const members=team.map(u=>u.p);
+  const guests=team.filter(u=>u.guest),members=team.filter(u=>!u.guest).map(u=>u.p);
+  if(team.length!==(raid?10:5)||new Set(team.map(u=>u.p.i)).size!==team.length||!members.includes(lead.p)||
+    !members.every(p=>khGuildOwn(CH,p))||guests.length>(raid?2:0)||guests.some(({p})=>W.P[p.i]!==p||
+      p.f!==CH.fac||socInMyGuilds(p.i)||guildCooling(g,p.i,t)||!socOnline(W,p,t)||socLv(W,p,t)<LV_CAP))return false;
   const oldLog=new Set(g.log),say=(p,x)=>socGSay(g,p.i,x,t);
   const R=socR(W.seed,g.d0,d,DG_LIST.indexOf(dg),lead.p.i,24002);
   const done=khAutoDone(a,t);
@@ -57123,13 +57418,13 @@ function khAutoRun(W,g,t,q,manual=false){
   const patience=raid?Math.min(8,3+Math.floor(lead.duty/30)+(eager?1:0)):3;
   const budget=raid?Math.round(2100+12*lead.duty):1450;
   let cost=0,wipes=0,end='';
-  r.team=team.map(({p,m,lv,role,tree})=>{
-    const kit=khGuildKit(p,lv);
+  r.team=team.map(({p,m,lv,role,tree,guest,eq})=>{
+    const kit=guest?{eq}:khGuildKit(p,lv);
     m.autoRuns=(m.autoRuns||0)+1;
     if(p===captain)m.autoLed=(m.autoLed||0)+1;
-    return {i:p.i,role,tree,lv,tier:khGuildIl(kit.eq),dmg:0,heal:0,dead:0};
+    return {i:p.i,role,tree,lv,...(guest?{guest:true}:{}),tier:khGuildIl(kit.eq),dmg:0,heal:0,dead:0};
   });
-  say(captain,(q.fallback?'团本'+q.fallback.replace(/。$/,'')+'。改约':'开组')+DUNGEON[dg].n+'，'+team.length+' 人到齐。');
+  say(captain,(q.fallback?'团本'+q.fallback.replace(/。$/,'')+'。改约':'开组')+DUNGEON[dg].n+'，'+team.length+' 人到齐。'+(guests.length?'外援：'+guests.map(u=>u.p.n).join('、')+'。':''));
   const healer=team.find(u=>u.role==='heal'&&u.p!==captain),tank=team.find(u=>u.role==='tank'&&u.p!==captain);
   if(healer)say(healer.p,(healer.tree===botTree(healer.p.c,healer.p.n)?'我来治疗':'我切治疗')+(tank?'，先盯着'+tank.p.n+'。':'，看好血条。'));
   for(const boss of socBosses(dg)){
@@ -57160,7 +57455,7 @@ function khAutoRun(W,g,t,q,manual=false){
           if(!a.cleared.includes(boss))a.cleared.push(boss);
         }
         khBondConnect(g,members,t,2,'击败'+name);
-        const eligible=team.filter(({p})=>!raid||!khAutoDone(p.autoLoot||{},t).includes(boss));
+        const eligible=team.filter(({p,guest})=>!guest&&(!raid||!khAutoDone(p.autoLoot||{},t).includes(boss)));
         f.loot=khAutoLoot(W,g,eligible,boss,t,lead,socR(W.seed,g.d0,d,DG_LIST.indexOf(dg),socBosses(dg).indexOf(boss),24004));
         if(raid)for(const {p} of eligible)khAutoLock(p,boss,t);
         if(first||n>=2)say(captain,name+'倒了！'+(first?'公会自主首杀。':'第 '+(n+1)+' 次总算过了。'));
@@ -57270,7 +57565,7 @@ function khAutoAction(kind,key,value){
   if(q?.why){toast(q.why);return false}
   if(kind==='read'&&!(a.reports[0]?.t>a.read))return true;
   const oldRel=CH.khRel,prev={...g},orig=g.mem.map(m=>W.P[m.i]).filter(Boolean).map(p=>[p,p.kit,p.autoLoot]);
-  const undoSaga=kind==='run'||kind==='award'?khSagaUndo(W,orig.map(a=>a[0])):null;
+  const undoSaga=kind==='run'||kind==='award'?khSagaUndo(W,orig.map(a=>a[0]).concat(q?.team.filter(u=>u.guest).map(u=>u.p)||[])):null;
   const rollback=()=>{
     undoSaga?.();
     for(const k of Object.keys(g))if(!(k in prev))delete g[k];
@@ -57419,7 +57714,7 @@ const khAutoDesk=(()=>{
     let body='';
     if(!a.reports.length){
       body='<div class="ao-empty">'+insignia(g,58)+'<b>等第一份战报</b>'+
-        '<span>五人本要 1 坦、1 治疗、3 输出。<br>团本要 10 位满级成员，2 坦、2 治疗、6 输出。</span>'+
+        '<span>五人本要 1 坦、1 治疗、3 输出。<br>十人团要 2 坦、2 治疗、6 输出，可请 1～2 位满级外援。</span>'+
         '<small>建议招满 25～30 位满级成员，更容易凑齐十人团。<br>会长不用到场，个人进度和奖励独立结算。</small>'+(g.mem.length?btn('page','staff','挑选团长'):'')+'</div>';
     }else{
       let day;
@@ -57452,8 +57747,8 @@ const khAutoDesk=(()=>{
     const aside=insignia(g,42)+sub(esc(DUNGEON[dg].n))+note(name(W,lead.p.i)+' 带队 · '+rules[a.rule][0])+
       note('确认后立即模拟并结算，用掉今日唯一一次机会。会长进度不受影响。')+
       '<button class="btn ao-go" '+act('run',dg)+' data-roster="'+esc(roster(q))+'">确认出发</button>'+btn('page','news','再等等');
-    return grid(aside,sub('出发名单　'+team.length+' 人')+team.map(({p,lv,role,tree})=>
-      '<button class="ao-row" '+act('card',p.i)+'>'+face(p,lv)+'<b class="ao-expand">'+esc(p.n)+(p.i===lead.p.i?' · 团长':'')+'</b><small>'+lv+' 级 '+clsN(p.c)+' · '+esc(TREE[p.c][tree].n)+'</small><span class="role r-'+role+'">'+ROLE_N[role]+'</span></button>').join(''));
+    return grid(aside,sub('出发名单　'+team.length+' 人')+team.map(({p,lv,role,tree,guest})=>
+      '<button class="ao-row" '+act('card',p.i)+'>'+face(p,lv)+'<b class="ao-expand">'+esc(p.n)+(guest?' · 外援':p.i===lead.p.i?' · 团长':'')+'</b><small>'+lv+' 级 '+clsN(p.c)+' · '+esc(TREE[p.c][tree].n)+'</small><span class="role r-'+role+'">'+ROLE_N[role]+'</span></button>').join(''));
   }
   function chat(W,r){
     return r.chat.map(row=>'<div class="ao-talk"><time>'+khLifeClock(row.t)+'</time><span>'+(row.s>=0?'<b>'+name(W,row.s)+'</b>　':'')+esc(row.x)+'</span></div>').join('')||note('这次没有对话记录。');
@@ -57485,7 +57780,7 @@ const khAutoDesk=(()=>{
       body+=sub(key==='dmg'?'总伤害':'总治疗','<small>含团灭场次</small>');
       for(const m of sorted){
         const p=W.P[m.i];
-        body+='<button class="ao-row" '+act('card',m.i)+'>'+face(p,m.lv)+'<span class="ao-expand"><b>'+name(W,m.i)+'</b>　'+ROLE_N[m.role]+
+        body+='<button class="ao-row" '+act('card',m.i)+'>'+face(p,m.lv)+'<span class="ao-expand"><b>'+name(W,m.i)+(m.guest?' · 外援':'')+'</b>　'+ROLE_N[m.role]+
           '<small>'+esc(TREE[p?.c]?.[m.tree]?.n||'')+' · 装等 '+m.tier+' · 倒地 '+m.dead+' 次</small></span>'+
           '<span class="ao-value">'+num(m[key])+'<i style="width:'+Math.round(100*m[key]/max)+'%;background:'+(key==='heal'?'#80ba8b':'#cd7d5c')+'"></i></span></button>';
       }
@@ -59013,7 +59308,9 @@ function khKinMeet(W,d,t,visit){
     }
   }
   for(const f of ['seal','star']){
-    const a=byFac[f],offset=Math.floor(seed()*a.length);
+    // 保留一部分散人不强行配对，避免长期运行后人人都绑定关系、再无新人位置。
+    // 已有关系仍照常练习，拜访事件也照常触发，不解散任何旧关系。
+    const a=byFac[f].filter(p=>visit||p.i%9>=5),offset=Math.floor(seed()*a.length);
     let remaining=visit?1:5;
     for(let k=0;k<a.length&&remaining&&K.edges.length<KH_KIN_LIMIT;k++){
       const p=a[(offset+k)%a.length];

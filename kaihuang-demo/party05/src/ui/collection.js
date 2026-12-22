@@ -50,7 +50,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const split=src.some(x=>x.row.pool);
     const list=src.slice().sort((a,b)=>(b.row.pool||b.row.p)-(a.row.pool||a.row.p));
     return heading('掉落首领　<small>每次有效击杀</small>')+
-      (split?'<div class="jNote">组队后按队中不同职业等分，队中缺少该职业时不会掉落。装备还需掷点。</div>':'')+
+      (split?'<div class="jNote">只掉队内职业的装备。套装平分职业概率，传说按首获规则分配，仍须掷点。</div>':'')+
       list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+'</span>'+
       '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
   }
@@ -59,7 +59,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const step=KH_ASCEND[it.id],have=ch.khShards||0;
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
       have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
-    return heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
+    return '<div class="jNote">未持有本职业传说时，若掉传说且队伍有其他职业，60% 为本职业。连续 '+(ch.khLegPity||0)+'/40 次团本尾王未掉本职业传说，满 40 后下一次团本尾王必掉。掉落仍需掷点。</div>'+heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
       '<br>每种难度每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。'+
       (it.heroic?'英雄装等 57 → 59 → 61':'普通装等 53 → 55 → 57')+'，两次升阶各需 4 枚、8 枚，保留原特效。</div>';
   }
@@ -418,9 +418,9 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFActions .btn{flex:1 1 auto;min-height:30px;padding:4px 6px;letter-spacing:0}
 .khFActions .btn[data-khf=fits]{max-width:38%}
 .khFActions [data-khf=wear]:enabled,.khFBTop [data-khf=best]:enabled,.khFBTop [data-khf=stash]{color:#ffe7b9;border-color:#b18c50;background:linear-gradient(#734323,#462818)}
-.khFBTop{flex-wrap:wrap;gap:10px;margin-bottom:7px;font-size:12px;color:#cfbfa0;line-height:1.2}
+.khFBTop{flex-wrap:wrap;gap:5px;margin-bottom:7px;font-size:12px;color:#cfbfa0;line-height:1.2}
 .khFBTop i{flex:1}
-.khFBTop .btn{padding:5px 10px;letter-spacing:0;min-height:29px}
+.khFBTop .btn{padding:5px 7px;letter-spacing:0;min-height:29px}
 .khFGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(6,minmax(36px,1fr));gap:4px;position:relative;align-content:start}
 .khFItem{position:relative;display:grid;place-items:center;min-height:0;background:radial-gradient(ellipse at center,#2d251c,#13110f 80%);overflow:hidden}
 .khFItem.e{border-style:dashed;background:#12100e;border-color:#372e24}

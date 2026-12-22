@@ -54,7 +54,7 @@ const khAutoDesk=(()=>{
     let body='';
     if(!a.reports.length){
       body='<div class="ao-empty">'+insignia(g,58)+'<b>等第一份战报</b>'+
-        '<span>五人本要 1 坦、1 治疗、3 输出。<br>团本要 10 位满级成员，2 坦、2 治疗、6 输出。</span>'+
+        '<span>五人本要 1 坦、1 治疗、3 输出。<br>十人团要 2 坦、2 治疗、6 输出，可请 1～2 位满级外援。</span>'+
         '<small>建议招满 25～30 位满级成员，更容易凑齐十人团。<br>会长不用到场，个人进度和奖励独立结算。</small>'+(g.mem.length?btn('page','staff','挑选团长'):'')+'</div>';
     }else{
       let day;
@@ -87,8 +87,8 @@ const khAutoDesk=(()=>{
     const aside=insignia(g,42)+sub(esc(DUNGEON[dg].n))+note(name(W,lead.p.i)+' 带队 · '+rules[a.rule][0])+
       note('确认后立即模拟并结算，用掉今日唯一一次机会。会长进度不受影响。')+
       '<button class="btn ao-go" '+act('run',dg)+' data-roster="'+esc(roster(q))+'">确认出发</button>'+btn('page','news','再等等');
-    return grid(aside,sub('出发名单　'+team.length+' 人')+team.map(({p,lv,role,tree})=>
-      '<button class="ao-row" '+act('card',p.i)+'>'+face(p,lv)+'<b class="ao-expand">'+esc(p.n)+(p.i===lead.p.i?' · 团长':'')+'</b><small>'+lv+' 级 '+clsN(p.c)+' · '+esc(TREE[p.c][tree].n)+'</small><span class="role r-'+role+'">'+ROLE_N[role]+'</span></button>').join(''));
+    return grid(aside,sub('出发名单　'+team.length+' 人')+team.map(({p,lv,role,tree,guest})=>
+      '<button class="ao-row" '+act('card',p.i)+'>'+face(p,lv)+'<b class="ao-expand">'+esc(p.n)+(guest?' · 外援':p.i===lead.p.i?' · 团长':'')+'</b><small>'+lv+' 级 '+clsN(p.c)+' · '+esc(TREE[p.c][tree].n)+'</small><span class="role r-'+role+'">'+ROLE_N[role]+'</span></button>').join(''));
   }
   function chat(W,r){
     return r.chat.map(row=>'<div class="ao-talk"><time>'+khLifeClock(row.t)+'</time><span>'+(row.s>=0?'<b>'+name(W,row.s)+'</b>　':'')+esc(row.x)+'</span></div>').join('')||note('这次没有对话记录。');
@@ -120,7 +120,7 @@ const khAutoDesk=(()=>{
       body+=sub(key==='dmg'?'总伤害':'总治疗','<small>含团灭场次</small>');
       for(const m of sorted){
         const p=W.P[m.i];
-        body+='<button class="ao-row" '+act('card',m.i)+'>'+face(p,m.lv)+'<span class="ao-expand"><b>'+name(W,m.i)+'</b>　'+ROLE_N[m.role]+
+        body+='<button class="ao-row" '+act('card',m.i)+'>'+face(p,m.lv)+'<span class="ao-expand"><b>'+name(W,m.i)+(m.guest?' · 外援':'')+'</b>　'+ROLE_N[m.role]+
           '<small>'+esc(TREE[p?.c]?.[m.tree]?.n||'')+' · 装等 '+m.tier+' · 倒地 '+m.dead+' 次</small></span>'+
           '<span class="ao-value">'+num(m[key])+'<i style="width:'+Math.round(100*m[key]/max)+'%;background:'+(key==='heal'?'#80ba8b':'#cd7d5c')+'"></i></span></button>';
       }

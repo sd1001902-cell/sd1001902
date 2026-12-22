@@ -64,7 +64,7 @@ function khFitCharPage(st) {
     '<div class="khFPortrait"><canvas id="mport" width="360" height="490"></canvas><button data-khf="vanity" class="khVanityGate">幻化</button><div class="khFPlate"><b>'+esc(CH.name)+'</b><span>'+CH.lv+' 级 '+RACE[CH.race].n+clsN(CH.cls,CH.fac)+'</span></div></div>'+
     '<div class="khFRack">'+KH_FIT_RIGHT.map(khFitTile).join('')+'</div></div>';
   if(it){
-    const full=CH.bag.length>=BAG_MAX;
+    const full=CH.bag.length>=khBagCap(CH);
     const actions='<button class="btn sm" data-khf="off"'+(lock||full?' disabled':'')+'>'+(lock?'战斗中':full?'背包已满':'卸下')+'</button>'+
       (it.legend?'<button class="btn sm" data-khf="legend">'+(KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
       (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
@@ -110,12 +110,12 @@ function khFitBagPage(st,up){
   const {i:sel}=khFitSelected(),lock=khGearLocked(CH);
   const junk=CH.bag.filter(x=>isJunk(CH,x)),jg=junk.reduce((a,x)=>a+ITEM[x].price,0);
   const label=lock?'脱战再换装':'换上更好的';
-  let h='<div class="khFBTop"><span class="rw gold">'+cvs('data-ui="gold"',17)+num(CH.gold)+'</span><span class="rw">'+cvs('data-ui="pot"',17)+'× '+CH.pot+'</span><span>'+CH.bag.length+'/'+BAG_MAX+'</span>'+
-    '<i></i>'+(CH.khStash?.length?'<button class="btn sm" data-khf="stash">待领取 '+CH.khStash.length+'</button>':'')+
+  let h='<div class="khFBTop"><span class="rw gold">'+cvs('data-ui="gold"',17)+num(CH.gold)+'</span><span class="rw">'+cvs('data-ui="pot"',17)+'× '+CH.pot+'</span><span>'+CH.bag.length+'/'+khBagCap(CH)+'</span>'+
+    '<i></i><button class="btn sm" data-khf="tidy">整理</button>'+(CH.khStash?.length?'<button class="btn sm" data-khf="stash">待领取 '+CH.khStash.length+'</button>':'')+
     '<button class="btn sm" data-khf="best"'+(up&&!lock?'':' disabled')+'>'+label+'</button>'+
     '<button class="btn sm" data-khf="junk"'+(junk.length?'':' disabled')+'>卖掉杂物'+(junk.length?' +'+jg:'')+'</button></div>';
   h+='<div class="khFTop khFBWrap"><div class="khFGrid scroll">';
-  for(let j=0;j<BAG_MAX;j++){
+  for(let j=0;j<khBagCap(CH);j++){
     const x=CH.bag[j], item=ITEM[x];
     if(!item){h+='<div class="khFItem e"></div>';continue}
     const protect=khFitProtected(CH,x)&&!khFitSpares(CH,x);
@@ -257,6 +257,7 @@ function khFitBind(B,scope=B){
       else khFitNotice('当前无法换上这件装备。')
     };
     switch(command){
+      case 'tidy':khWorkshop();break;
       case 'fits':khFitChooser();break;
       case 'vanity':khVanityPage(khFitBack);break;
       case 'book':khCollectionPage(khFitBack);break;

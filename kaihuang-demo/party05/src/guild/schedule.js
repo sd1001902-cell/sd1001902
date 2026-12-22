@@ -43,7 +43,7 @@ function khAutoPlan(W,g,t,onlyRaid=false){
       if(q.why){short=q;break}
       const need=DUNGEON[dg].need;
       if(need&&!khAutoKnown(CH,socBosses(need.dg).slice(-1)[0])){
-        const avg=q.team.reduce((s,u)=>s+(u.p.kit?khGuildIl(u.p.kit.eq):u.lv),0)/q.team.length;
+        const avg=q.team.reduce((s,u)=>s+(u.eq?khGuildIl(u.eq):u.p.kit?khGuildIl(u.p.kit.eq):u.lv),0)/q.team.length;
         if(avg<need.il){stop='需先通关'+DUNGEON[need.dg].n+'或团队装等达到 '+need.il+'。';continue}
       }
       return q;
@@ -90,8 +90,10 @@ function khAutoRun(W,g,t,q,manual=false){
     khAutoReport(g,r);return true;
   }
   const raid=!!DUNGEON[dg].raid;
-  if(team.length!==(raid?10:5)||!team.some(u=>u.p===lead.p)||!team.every(u=>khGuildOwn(CH,u.p)))return false;
-  const members=team.map(u=>u.p);
+  const guests=team.filter(u=>u.guest),members=team.filter(u=>!u.guest).map(u=>u.p);
+  if(team.length!==(raid?10:5)||new Set(team.map(u=>u.p.i)).size!==team.length||!members.includes(lead.p)||
+    !members.every(p=>khGuildOwn(CH,p))||guests.length>(raid?2:0)||guests.some(({p})=>W.P[p.i]!==p||
+      p.f!==CH.fac||socInMyGuilds(p.i)||guildCooling(g,p.i,t)||!socOnline(W,p,t)||socLv(W,p,t)<LV_CAP))return false;
   const oldLog=new Set(g.log),say=(p,x)=>socGSay(g,p.i,x,t);
   const R=socR(W.seed,g.d0,d,DG_LIST.indexOf(dg),lead.p.i,24002);
   const done=khAutoDone(a,t);
@@ -105,13 +107,13 @@ function khAutoRun(W,g,t,q,manual=false){
   const patience=raid?Math.min(8,3+Math.floor(lead.duty/30)+(eager?1:0)):3;
   const budget=raid?Math.round(2100+12*lead.duty):1450;
   let cost=0,wipes=0,end='';
-  r.team=team.map(({p,m,lv,role,tree})=>{
-    const kit=khGuildKit(p,lv);
+  r.team=team.map(({p,m,lv,role,tree,guest,eq})=>{
+    const kit=guest?{eq}:khGuildKit(p,lv);
     m.autoRuns=(m.autoRuns||0)+1;
     if(p===captain)m.autoLed=(m.autoLed||0)+1;
-    return {i:p.i,role,tree,lv,tier:khGuildIl(kit.eq),dmg:0,heal:0,dead:0};
+    return {i:p.i,role,tree,lv,...(guest?{guest:true}:{}),tier:khGuildIl(kit.eq),dmg:0,heal:0,dead:0};
   });
-  say(captain,(q.fallback?'团本'+q.fallback.replace(/。$/,'')+'。改约':'开组')+DUNGEON[dg].n+'，'+team.length+' 人到齐。');
+  say(captain,(q.fallback?'团本'+q.fallback.replace(/。$/,'')+'。改约':'开组')+DUNGEON[dg].n+'，'+team.length+' 人到齐。'+(guests.length?'外援：'+guests.map(u=>u.p.n).join('、')+'。':''));
   const healer=team.find(u=>u.role==='heal'&&u.p!==captain),tank=team.find(u=>u.role==='tank'&&u.p!==captain);
   if(healer)say(healer.p,(healer.tree===botTree(healer.p.c,healer.p.n)?'我来治疗':'我切治疗')+(tank?'，先盯着'+tank.p.n+'。':'，看好血条。'));
   for(const boss of socBosses(dg)){
@@ -142,7 +144,7 @@ function khAutoRun(W,g,t,q,manual=false){
           if(!a.cleared.includes(boss))a.cleared.push(boss);
         }
         khBondConnect(g,members,t,2,'击败'+name);
-        const eligible=team.filter(({p})=>!raid||!khAutoDone(p.autoLoot||{},t).includes(boss));
+        const eligible=team.filter(({p,guest})=>!guest&&(!raid||!khAutoDone(p.autoLoot||{},t).includes(boss)));
         f.loot=khAutoLoot(W,g,eligible,boss,t,lead,socR(W.seed,g.d0,d,DG_LIST.indexOf(dg),socBosses(dg).indexOf(boss),24004));
         if(raid)for(const {p} of eligible)khAutoLock(p,boss,t);
         if(first||n>=2)say(captain,name+'倒了！'+(first?'公会自主首杀。':'第 '+(n+1)+' 次总算过了。'));
@@ -252,7 +254,7 @@ function khAutoAction(kind,key,value){
   if(q?.why){toast(q.why);return false}
   if(kind==='read'&&!(a.reports[0]?.t>a.read))return true;
   const oldRel=CH.khRel,prev={...g},orig=g.mem.map(m=>W.P[m.i]).filter(Boolean).map(p=>[p,p.kit,p.autoLoot]);
-  const undoSaga=kind==='run'||kind==='award'?khSagaUndo(W,orig.map(a=>a[0])):null;
+  const undoSaga=kind==='run'||kind==='award'?khSagaUndo(W,orig.map(a=>a[0]).concat(q?.team.filter(u=>u.guest).map(u=>u.p)||[])):null;
   const rollback=()=>{
     undoSaga?.();
     for(const k of Object.keys(g))if(!(k in prev))delete g[k];

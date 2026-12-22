@@ -1,7 +1,7 @@
 /* ================= 角色：面板、经验、任务、掉落、掷点、挂机、存档 =================
    这一层不在战斗内核里：内核报「杀了什么」，这里算给多少经验、掉什么、任务走到哪。 */
 const SAVE_KEY = 'kh_party05_save_v2', BAG_MAX = 48, POT_MAX = 20, POT_PRICE = 8, CHAR_MAX = 4;
-const IDLE_PER_H = 4, IDLE_MAX_H = 12;      // 离线挂机：每小时顶 4 只同级怪，最多攒 12 小时
+const IDLE_PER_H = 65, IDLE_LOOT_PER_H = 4, IDLE_MAX_H = 12;      // 经验与金币、装备分开结算，离线最多 12 小时
 let SAVE = { v: 1, chars: [], cur: -1, set: { snd: 1, low: 0 }, cid: '' }, CH = null, MRND = Math.random;
 // 按同级普通怪折算。前期较快，10、20 级各换一次斜率，后期逐级放缓。
 const xpNeed = L => Math.round((45 + 12 * L) * (L < 10 ? 4 + 1.4*L + .55*L*L : L < 20 ? 64 + 3.6*(L - 10) : 100 + 2.5*(L - 20)));
@@ -146,7 +146,7 @@ const isJunk=(ch,id)=>{
 const hasItem=(ch,id)=>ch.bag.includes(id)||SLOTS.some(s=>ch.eq[s]===id);
 function addItem2(ch,id,info){
  if(!ITEM[id])return false;
- if(ch.bag.length>=BAG_MAX){
+ if(ch.bag.length>=khBagCap(ch)){
   if(info?.hold||ITEM[id].q>=3)return 'full';
   ch.gold+=ITEM[id].price;return 'sold'
  }
@@ -164,7 +164,7 @@ function equip(ch,bi,slot){
  return true
 }
 function khUnequip(ch,slot){
- if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=BAG_MAX)return false;
+ if(khGearLocked(ch)||!SLOTS.includes(slot)||!ITEM[ch.eq[slot]]||ch.bag.length>=khBagCap(ch))return false;
  ch.bag.push(ch.eq[slot]);delete ch.eq[slot];return true
 }
 function equipBest(ch){
@@ -371,9 +371,10 @@ function lootGreen(ch, lv) {
   return greenFor(ch.cls,s,tierOf(lv))
 }
 const ELITE_DROP = { greymane: 'b_greymane', hook: 'b_hook', shardmom: 'b_shardmom' };
+const fieldKillXp = (e,lv) => Math.round(mobXp(e.lv,lv)*(e.elite?4:1)*(e.sum?.3:1));
 function onKill(ch, e, inDg) {
   const out = { xp: 0, up: 0, gold: 0, items: [], q: [] }; ch.kills++;
-  if (!inDg) { const g = gainXp(ch, Math.round(mobXp(e.lv, ch.lv) * (e.elite ? 4 : 1) * (e.sum ? .3 : 1))); out.xp = g.v; out.up = g.up }
+  if (!inDg) { const g = gainXp(ch, fieldKillXp(e,ch.lv)); out.xp = g.v; out.up = g.up }
   out.gold = Math.max(1, Math.round((1 + e.lv * .5) * (e.elite ? 6 : e.boss ? 10 : 1) * (e.sum ? .3 : 1) * (.7 + MRND() * .6))); ch.gold += out.gold;
   if (!inDg && !e.sum) {
     if (e.elite) { const b = ELITE_DROP[e.mob] || MOB[e.mob].drop; out.items.push(b && !hasItem(ch, b) ? b : lootGreen(ch, e.lv)) }
@@ -394,7 +395,7 @@ function khCanNeed(p,it) {
   return it?.legend ? p.cls===it.setCls && canUse(p.cls,it) : mayEquip(p,it);
 }
 function rollLoot(ch,boss,party,random=MRND,heroic=false) {
-  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic);
+  const {picks,ride}=khDrawLoot(boss,party,ch.cls,random,heroic,ch);
   ch.dg[boss]=(ch.dg[boss]||0)+1;
   const kills=ch.dg[boss];
   const shards=KH_SHARDS[boss]&&!raidWeek(ch,heroic).done.includes(boss)?KH_SHARDS[boss]:0;
@@ -446,8 +447,8 @@ function khDecideRoll(ch,r,choice,random=MRND) {
 /* —— 离线挂机 —— */
 function idleCalc(ch, now) {
   const h = Math.min(IDLE_MAX_H, (now - ch.last) / 3600e3); if (!(h >= .15)) return null;
-  const k = h * IDLE_PER_H, out = { h, xp: 0, up: 0, gold: Math.round(k * (1 + ch.lv * .5) * 1.5), items: [] }; ch.gold += out.gold;
-  const g = gainXp(ch, Math.round(k * (45 + 12 * ch.lv))); out.xp = g.v; out.up = g.up;
+  const k = h * IDLE_LOOT_PER_H, out = { h, xp: 0, up: 0, gold: Math.round(k * (1 + ch.lv * .5) * 1.5), items: [] }; ch.gold += out.gold;
+  const g = gainXp(ch, Math.round(h * IDLE_PER_H * mobXp(ch.lv,ch.lv))); out.xp = g.v; out.up = g.up;
   const n = Math.floor(k / 12 + MRND() * .999); for (let i = 0; i < n; i++) { const id = lootGreen(ch, ch.lv); if(addItem2(ch,id,{source:'离线历练'})==='bag')out.items.push(id);else out.sold=(out.sold||0)+ITEM[id].price }
   ch.last = now; return out;
 }

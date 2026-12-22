@@ -164,6 +164,7 @@ function khCheckImport(save,repair=false){
         week(p.autoLoot?.week);
         if(p.autoLoot.heroWeek!==undefined)heroWeek(p.autoLoot.heroWeek);
       }
+      if(p.train?.ks!==undefined)need(KS_DG.includes(p.train.dg)&&int(p.train.ks,2,4),'秘境训练异常');
       if(p.train!==undefined)need(obj(p.train)&&list(p.train.gear)&&p.train.gear.every(x=>item(x?.id)),'训练记录异常');
     }
     need(khSagaValid(W),'山海见闻或人物经历异常');
@@ -175,6 +176,7 @@ function khCheckImport(save,repair=false){
     const same=i=>member(i)&&people[i].f===fac;
     need(W&&obj(g)&&name(g.n)&&int(g.e,0,EMB_N.length-1)&&int(g.c,0,EMB_COL.length-1),'公会资料损坏');
     need(int(g.pts)&&int(g.gd)&&int(g.d0)&&obj(g.rej)&&list(g.mem)&&list(g.ev),'公会记录异常');
+    if(g.depart!==undefined)need(obj(g.depart)&&Object.entries(g.depart).every(([i,t])=>String(+i)===i&&same(+i)&&time(t)),'离会记录异常');
     chat(g.log);
     for(const m of g.mem){
       need(obj(m)&&same(m.i)&&!joined.has(m.i)&&int(m.j),'公会成员重复或无效');joined.add(m.i);
@@ -217,7 +219,11 @@ function khCheckImport(save,repair=false){
     need(int(ch.lv,1,LV_CAP)&&int(ch.xp)&&(!ch.khXpV||ch.xp<xpNeed(ch.lv))&&int(ch.gold)&&int(ch.pot,0,POT_MAX)&&time(ch.last),'角色等级或财物异常');
     if(ch.khSagaSeen!==undefined)need(int(ch.khSagaSeen,0,W?.life?.serial??0),'见闻阅读位置异常');
     equipment(ch.eq,ch.cls,ch.lv);
-    need(list(ch.bag,BAG_MAX)&&ch.bag.every(item),'背包物品异常');
+    if(ch.khBagCap!==undefined)need([72,96].includes(ch.khBagCap),'背包容量异常');
+    if(ch.khLegPity!==undefined)need(int(ch.khLegPity,0,40),'传说保底异常');
+    if(ch.khEssence!==undefined)need(int(ch.khEssence,0,99999999),'山海精粹异常');
+    if(ch.khDawn!==undefined)need(ch.khDawn===1,'特殊染色异常');
+    need(list(ch.bag,khBagCap(ch))&&ch.bag.every(item),'背包物品异常');
     skills(ch);
     need(obj(ch.q)&&obj(ch.qd)&&obj(ch.dg)&&obj(ch.seen),'任务或副本记录损坏');
     for(const [id,q] of Object.entries(ch.q)){

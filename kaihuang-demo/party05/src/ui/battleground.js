@@ -39,7 +39,7 @@ function bgCss() {
 .bgm .rw{font-size:13.5px}.bgm .gold{color:#f0d488}`;
   document.head.appendChild(st);
 }
-/* —— 小图标：旗、荣誉、三个据点。跟主线界面小图标（33_icon.js 的 UIP）一个画法：墨线勾边、平涂、亮面暗面、点一点金；都画在 ±12.5 里。
+/* —— 小图标：旗、战绩分、三个据点。跟主线界面小图标（33_icon.js 的 UIP）一个画法：墨线勾边、平涂、亮面暗面、点一点金；都画在 ±12.5 里。
    旗面的颜色用 col（阵营色）；col 传灰（#8a8272）就整个灰着画（没到等级时） —— */
 function bgIcon(c, k, x, y, s, col) {
   const K = '#17110d', dim = col === '#8a8272', G = '#f2c452';
@@ -76,7 +76,7 @@ function bgSpot() {
   bgCss(); let e = $('#sp-bg');
   if (!e) { e = document.createElement('button'); e.id = 'sp-bg'; e.className = 'spot'; $('#s-city').insertBefore(e, $('#cbar')); e.onclick = () => { if (bgOpen(CH)) { sfx('click'); openBg() } else { sfx('fail'); e.querySelector('small').textContent = BG.minLv + ' 级以后能进（你现在 ' + CH.lv + ' 级）' } } }
   const p = BG_SPOT[CH.fac], open = bgOpen(CH), rec = bgRec(CH); e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; e.className = 'spot' + (open ? '' : ' lock');
-  e.innerHTML = cvs('data-bgi="flag"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>战场<small>' + (open ? '八对八 · ' + (rec.n ? '荣誉 ' + rec.h : '还没打过') : BG.minLv + ' 级以后能进') + '</small></span>';
+  e.innerHTML = cvs('data-bgi="flag"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>战场<small>' + (open ? '八对八 · ' + (rec.n ? '战绩分 ' + rec.h : '还没打过') : BG.minLv + ' 级以后能进') + '</small></span>';
   bgPaint(e);
 }
 /* —— 进场前：左边一张地图（三个据点、两边的旗、你从哪边出来），右边战绩和「开始」—— */
@@ -87,9 +87,9 @@ function openBg() {
 function buildBg() {
   const rec = bgRec(CH), sel = BGUI.sel;
   $('#s-bg').innerHTML = '<div class="bgv"><div class="bgmap"><canvas id="bgthumb"></canvas></div><div class="bgside"><h3>战场</h3><span class="bgsub">裂星原 · 八对八</span>' +
-    '<div class="bgtiles">' + tile('crit', '胜场', rec.w + (rec.n ? ' / ' + rec.n : '')) + bgTile('honor', '荣誉', rec.h) + tile('pow', '参与击杀', rec.k) + bgTile('flag', '占点', rec.c) + '</div>' +
+    '<div class="bgtiles">' + tile('crit', '胜场', rec.w + (rec.n ? ' / ' + rec.n : '')) + bgTile('honor', '战绩分', rec.h) + tile('pow', '参与击杀', rec.k) + bgTile('flag', '占点', rec.c) + '</div>' +
     '<button class="big" id="bggo">开始</button><div class="bgbtn"><button class="btn sm" id="bgback">回主城</button></div></div></div>' +
-    '<div id="bgdet"><button id="bghelp">？</button><span>' + (sel === '?' ? '两边各八个人（空位电脑补）。站在据点的圈里、圈里没有对面的人，就慢慢占下来；占下的据点每秒给分，先到 ' + BG.win + ' 分的赢，' + BG.time / 60 + ' 分钟到了分高的赢。死了 ' + BG.respawn + ' 秒后在出生点出来。生命是平时的两倍、治疗打折、不能喝药。赢了荣誉多，击杀和占点另有荣誉。' :
+    '<div id="bgdet"><button id="bghelp">？</button><span>' + (sel === '?' ? '两边各八个人（空位电脑补）。站在据点的圈里、圈里没有对面的人，就慢慢占下来；占下的据点每秒给分，先到 ' + BG.win + ' 分的赢，' + BG.time / 60 + ' 分钟到了分高的赢。死了 ' + BG.respawn + ' 秒后在出生点出来。生命是平时的两倍、治疗打折、不能喝药。赢了战绩分多，击杀和占点另有战绩分。' :
       '先到 ' + BG.win + ' 分的一边赢。点「？」看规矩。') + '</span></div>';
   paintIcons($('#s-bg')); bgPaint($('#s-bg')); bgThumb($('#bgthumb'));
   $('#bggo').onclick = () => { sfx('click'); enterBg() }; $('#bgback').onclick = () => { sfx('click'); buildCity(); uiShow('city') };
@@ -253,7 +253,7 @@ function bgDown(p) {
 }
 function bgAskQuit() {
   PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0);
-  popup('离开战场吗', '<div class="lhead">' + cvs('data-bgi="flag" data-col="#d86a58"', 46) + '</div><div class="note">中途离开算输一场，这一场的荣誉不给。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开，回主城', fn: () => { bgDone(CH, G, true); saveGame(); enterCity() } }]);
+  popup('离开战场吗', '<div class="lhead">' + cvs('data-bgi="flag" data-col="#d86a58"', 46) + '</div><div class="note">中途离开算输一场，这一场的战绩分不给。</div>', [{ t: '接着打', big: 1, fn: () => { PAUSED = false; ACC = 0; uiShow('') } }, { t: '离开，回主城', fn: () => { bgDone(CH, G, true); saveGame(); enterCity() } }]);
   bgPaint($('#pbody'));
 }
 /* —— 内核报上来的事（代替 metaEvents）：倒计时、开打、占点、拔点、击杀、复活、打完。
@@ -288,14 +288,14 @@ function bgMeta() {
   }
   E.length = j;
 }
-/* —— 结算：两边的比分、你的击杀和占点、荣誉 —— */
+/* —— 结算：两边的比分、你的击杀和占点、战绩分 —— */
 function showBgResult() {
   const S = G.bg, P = G.player, res = G.result, r = bgDone(CH, G, false), mm = Math.floor(S.t / 60) + ':' + ('0' + Math.floor(S.t % 60)).slice(-2);
   PAUSED = true; saveGame(); sfx(res === 'win' ? 'win' : 'lose'); if (r.honor) sfx('coin', .8);
   const side = s => { const f = S.fac[s], won = res !== 'draw' && (res === 'win') === (s === 0); let best = null; for (const u of S.sides[s]) if (!best || u.hk > best.hk || (u.hk === best.hk && u.kb > best.kb)) best = u;
     return '<div class="bgc ' + (s ? 'foe' : 'me') + (won ? ' w' : '') + '">' + cvs('data-bgi="flag" data-col="' + FAC[f].col + '"', 30) + '<b>' + (s ? '对面' : '我方') + ' · ' + FAC[f].n.split(' · ')[1] + '</b><span class="sc">' + Math.round(S.sc[s]) + '</span><span class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="pow"', 14) + S.kills[s] + '</span><span class="rw">' + cvs('data-bgi="flag"', 14) + S.pts.filter(p => p.own === s).length + ' / 3</span></span>' + (best.hk ? '<span>最多击杀 ' + esc(bgName(best)) + ' ' + best.hk + '</span>' : '') + '</div>' };
-  const html = '<div class="bgres">' + side(0) + '<div class="bgm"><canvas class="apt" width="128" height="120" style="width:64px;height:60px"></canvas><span class="rw">' + cvs('data-ui="pow"', 18) + '击杀 ' + P.hk + '</span><span class="rw">' + cvs('data-bgi="flag"', 18) + '占点 ' + P.caps + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + '倒下 ' + P.dd + '</span><span class="rw gold">' + cvs('data-bgi="honor"', 18) + '荣誉 +' + r.honor + '</span></div>' + side(1) + '</div>' +
-    '<div class="note dim">' + mm + (S.why === 'time' ? ' · 时间到了，按比分判' : '') + ' · 一共 ' + r.rec.n + ' 场，赢 ' + r.rec.w + ' 场，荣誉 ' + r.rec.h + '</div>';
+  const html = '<div class="bgres">' + side(0) + '<div class="bgm"><canvas class="apt" width="128" height="120" style="width:64px;height:60px"></canvas><span class="rw">' + cvs('data-ui="pow"', 18) + '击杀 ' + P.hk + '</span><span class="rw">' + cvs('data-bgi="flag"', 18) + '占点 ' + P.caps + '</span><span class="rw">' + cvs('data-ui="skull"', 18) + '倒下 ' + P.dd + '</span><span class="rw gold">' + cvs('data-bgi="honor"', 18) + '战绩分 +' + r.honor + '</span></div>' + side(1) + '</div>' +
+    '<div class="note dim">' + mm + (S.why === 'time' ? ' · 时间到了，按比分判' : '') + ' · 一共 ' + r.rec.n + ' 场，赢 ' + r.rec.w + ' 场，战绩分 ' + r.rec.h + '</div>';
   popup(res === 'win' ? '赢了' : res === 'lose' ? '输了' : '平局', html, [{ t: '再来一局', big: 1, fn: () => enterBg() }, { t: '回主城', fn: enterCity }], res === 'win' ? 'win' : res === 'lose' ? 'lose' : '');
   bgPaint($('#pbody')); paintLook($('#pbody canvas.apt'), heroLook(P), true);
 }

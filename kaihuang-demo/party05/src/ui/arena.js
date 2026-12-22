@@ -61,22 +61,25 @@ function arenaNewFoe() { let f = null; for (let i = 0; i < 4; i++) { f = arenaFo
 function openArena() {
   arenaCss();
   if (!$('#s-arena')) { const d = document.createElement('div'); d.className = 'scr'; d.id = 's-arena'; $('#ui').appendChild(d) }
-  if (!ARENA_UI.foe || ARENA_UI.foe.ch.lv !== CH.lv || ARENA_UI.foe.tier !== arenaTier(CH)) arenaNewFoe();
+  const foe=ARENA_UI.foe;
+  if (!foe || foe.ch.fac===CH.fac || foe.ch.lv!==CH.lv || foe.tier!==arenaTier(CH)) arenaNewFoe();
+  // 在主城换装备后返回同一对手，按当前面板重算，避免脱装匹配后再穿回。
+  else foe.ps=arenaFoeStats(charStats(CH),foe.ch,foe.tier,arenaRec(CH).s);
   buildArena(); uiShow('arena'); sfx('open');
 }
 function buildArena() {
   const F = ARENA_UI.foe, o = F.ch, rec = arenaRec(CH), tier = F.tier, D = ARENA_AI[tier], sel = ARENA_UI.sel, mt = arenaTreeN(CH), ot = arenaTreeN(o);
   const card = (cls, ch, tag, tn, sk) => '<div class="avp ' + cls + '"><span class="avtag">' + tag + '</span><canvas class="pt" width="400" height="500"></canvas><div class="plate"><b>' + esc(ch.name) + '</b><span>' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + (tn ? ' · ' + tn : '') + '</span></div>' + (sk || '') + '</div>';
   const skRow = sk => '<div class="avsk">' + sk.filter(id => id).map(id => '<button data-sk="' + id + '" class="' + (id === sel ? 'on' : '') + (SK[id].tal ? ' tal' : '') + '">' + cvs('data-sk="' + id + '"', 24) + '</button>').join('') + '</div>';
-  const pips = [0, 1, 2].map(i => cvs('data-ui="skull" data-col="' + (i <= tier ? '#f0c890' : '#4a443a') + '"', 16)).join('');
+  const pips = ARENA_AI.map((_,i) => cvs('data-ui="skull" data-col="' + (i <= tier ? '#f0c890' : '#4a443a') + '"', 16)).join('');
   $('#s-arena').innerHTML = '<div class="av">' + card('me', CH, FAC[CH.fac].n.split(' · ')[1] + ' · 你', mt, skRow(arenaStats(CH).sk.slice(0, SK_SLOTS))) +
     '<div class="avmid"><h3>竞技场</h3>' + cvs('data-ui="pow" data-col="#f0c890"', 46) + '<div class="avtier">' + pips + '<b>' + D.n + '</b></div>' +
     '<div class="avtiles">' + tile('crit', '胜场', rec.w) + tile('day', '连胜', rec.s) + tile('il', '最高连胜', rec.b) + tile('gold', '赢了得', '+' + arenaGold(CH, tier)) + '</div>' +
     '<button class="big" id="avgo">开打</button><div class="avbtn"><button class="btn sm" id="avback">回主城</button><button class="btn sm" id="avnew">换个对手</button></div></div>' +
     card('foe', o, FAC[o.fac].n.split(' · ')[1] + ' · 对手', ot, skRow(F.ps.sk.slice(0, SK_SLOTS))) + '</div>' +
     '<div id="avdet"><button id="avhelp">？</button><span>' + (sel === '?' ? '两分钟一场：先倒下的输；到时间按剩下的血量百分比判。两边生命是平时的两倍半、治疗打折（越拖越低），不能喝药，全队增益和流派爆发停用。读条被打断会锁 3 秒；眩晕、定身刚解开的几秒不会再中。' :
-      sel && SK[sel] ? '<b>' + SK[sel].n + '</b>' + SK[sel].d : '点技能图标看说明。' + (tier === 0 ? '前 3 场是新手，之后对手会越来越强。' : tier === 1 ? '这一档是老手：会打断、会躲、会拉开距离。' : '高手：反应快、失误少；你连胜越多它越硬。')) + '</span></div>';
-  paintIcons($('#s-arena')); const ps = $$('#s-arena canvas.pt'); arenaPaint(ps[0], heroLook(CH), 1); arenaPaint(ps[1], mkLook(o.cls, o.race, o.fac, tier), -1);
+      sel && SK[sel] ? '<b>' + SK[sel].n + '</b>' + SK[sel].d : '点技能图标看说明。' + (tier === 0 ? '赢满 3 场，对手升为老手。' : tier === 1 ? '老手会打断和走位，累计 8 胜进入高手档。' : tier === 2 ? '连胜会增强对手，累计 20 胜进入宗师档。' : '宗师的暴击、急速、全能取你当前面板的九成。')) + '</span></div>';
+  paintIcons($('#s-arena')); const ps = $$('#s-arena canvas.pt'); arenaPaint(ps[0], heroLook(CH), 1); arenaPaint(ps[1], mkLook(o.cls, o.race, o.fac, F.ps.gear.look), -1);
   $('#avgo').onclick = () => { sfx('click'); enterArena() }; $('#avback').onclick = () => { sfx('click'); buildCity(); uiShow('city') }; $('#avnew').onclick = () => { sfx('click'); arenaNewFoe(); buildArena() };
   $('#avhelp').onclick = () => { sfx('click'); ARENA_UI.sel = sel === '?' ? '' : '?'; buildArena() };
   for (const b of $$('#s-arena .avsk button')) b.onclick = () => { sfx('click'); ARENA_UI.sel = b.dataset.sk; buildArena() };
