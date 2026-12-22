@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`b939978d`](https://github.com/sd1001902-cell/sd1001902/commit/b939978d7b7d71c22ce3abb7be20aea60ee090d9)。05 入口最近改动 [`b939978d`](https://github.com/sd1001902-cell/sd1001902/commit/b939978d7b7d71c22ce3abb7be20aea60ee090d9)，文件哈希 `c7e25f2a4045ef42cd3af99fc49ad31d524e57ee`。
+最近游戏提交 2026-12-23 · [`ef3a3fa4`](https://github.com/sd1001902-cell/sd1001902/commit/ef3a3fa4f2406372b7739389f1ec8bac0c93c429)。05 入口最近改动 [`ef3a3fa4`](https://github.com/sd1001902-cell/sd1001902/commit/ef3a3fa4f2406372b7739389f1ec8bac0c93c429)，文件哈希 `7dba57cf61bd83acf453dbd0de8a80171d6f3133`。
 
 05 源码共 308 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 153](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 26](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 22](../../kaihuang-demo/party05/src/raid/) · [render · 25](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 21](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 好友、最近消息和当前对话同屏，旧关系、旧信保留。可看装备、回应约本、直接随好友入队。秘境结算在首次保存前登记好友邀请。
+本次设计记录 · 第一个投入第三层的天赋树成为主系，副系最多两层。兼容旧双深系、双技能栏。修复刺客暴击和基础自动。按玩家要求收敛过强法师并加强偏弱专精，不额外提高首领血量。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
