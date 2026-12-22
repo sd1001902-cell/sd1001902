@@ -34,7 +34,7 @@ function simulate(opt){
   function outfit(key,cls,ti){
     const ch=newChar('seal','human',cls,'试炼');
     ch.lv=40;
-    for(const branch of [ti,botSub(cls,ti)])for(const talent of TREE[cls][branch].t){
+    for(const branch of botTrees(cls,ti))for(const talent of TREE[cls][branch].t){
       for(let n=0;n<talent.max;n++)if(!talAdd(ch,talent.id))break;
     }
     assert(khMainSet(ch,ti));

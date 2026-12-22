@@ -206,9 +206,16 @@ function enterCity() {
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(enterCity))return;
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
-  const back = () => { buildCity(); uiShow('city') };
+  const back = () => {
+    buildCity(); uiShow('city');
+    const points = Number(CH.talBack);
+    if (!(points > 0)) return;
+    const close = go => { delete CH.talBack; saveGame(); if (go) openMenu('tal'); else uiShow('city') };
+    popup('天赋点已退回', '<div class="note">现在可以点满一系，另外两系最多点到第二层。已退回 <b class="gold">'+points+' 点</b>，请到天赋页重新分配。</div>',
+      [{t:'稍后再点',fn:()=>close(false)},{t:'去天赋页',big:1,fn:()=>close(true)}]);
+  };
   const ready = () => r ? showIdle(r,back) : back();
-  if (CH.khLoot?.length) khRunLoot(ready); else if (r) showIdle(r,back); else uiShow('city');
+  if (CH.khLoot?.length) khRunLoot(ready); else if (r || CH.talBack) ready(); else uiShow('city');
 }
 function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else if (G.kind === 'bg') bgSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; khMountSync(G,CH); HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {

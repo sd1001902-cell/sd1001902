@@ -201,6 +201,17 @@ function buildCity() {
   paintIcons($('#s-city'));
 }
 /* —— 面板：角色、背包、技能、天赋、任务、设置 —— */
+function khBasicHint() {
+  const s=charStats(CH), id=CLS[s.cls].sk[0], has=key=>s.sk.includes(key);
+  let text='基础自动在交战后施放「'+khBarName(id,SK[id],s.flags)+'」';
+  if (s.cls==='rogue') {
+    if (has('r_exec'))text+='，满 5 点用处决';
+    if (s.flags.khBranch===2 && has('r_poison'))text+='，缺毒时补淬毒';
+  }
+  if (has('pl_judge'))text+='，三印用审判';
+  if (s.flags.khBranch===3 && has('p_drain'))text+='，缺灼魂时补上';
+  return text+'。强化、打断、爆发和走位由你控制。';
+}
 function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 const TAL_IC = { arm: 'st_arm', crit: 'st_crit', thr: 'st_thr', spd: 'st_spd', regen: 'st_regen', rage: 'st_rage', pet: 'paw', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
@@ -228,7 +239,7 @@ function buildMenu() {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 G')+' 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>3 级起全队增益自动续期。点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 V')+' 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
+      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 G')+' 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>'+khBasicHint()+'<br>3 级起全队增益自动续期。点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 V')+' 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -274,7 +285,7 @@ function showTut(kind, done) {
     ['hp','断桥决战','破鳞避息，分队折翼','左右颚鳞出现时转火击碎，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
     ['skull','第十三响','四钟与龙心','黑龙剩 35% 血时，45 秒内接四束光并压到一成血。队友接一、三束，你追二、四束，漏了有第五束。英雄前四束全接可多打 15% 龙心伤害。留好爆发，15 秒内击碎龙心。']
   ] : kind === 'raid' ? [
-    ['five','十人团本','主动开怪与走位','手动开怪，默认自动释放「'+SK[C.sk[0]].n+'」。自己走位、打断和施放其余技能。首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
+    ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
     ['zone','你的任务','看清职责再行动','每位首领都有专属分工。留意战场标记、队友喊话与上方提示，队友也会失误，能补救时及时接手。'],
     ['hp','阵容','两坦两疗六输出','城里点集合石，招募队友并调整职业与专精。固定队可以保存，下次换人不用重新排全队。'],
     ['dice','掷点','需求优先于贪婪','逐件决定需求、贪婪或放弃。同档最高者获得，平点加掷。留意新装备与当前装备的属性和套装进度。'],
@@ -286,14 +297,14 @@ function showTut(kind, done) {
     C.role === 'tank' ? ['arm', '坦克', '你先开怪', '你先开怪。首领面前是扇形横扫，把它的脸转开别对着队友；小怪出来用群体技能和嘲讽拉住。'] : C.role === 'heal' ? ['hp', '治疗', '盯左上血条', '盯着左上的血条。点一下血条能指定加给谁，再点一下取消；不点就自动加给血最少的。'] : ['cast', '打断', '亮了就按', '怪读条时技能键会亮「打断！」，按你的打断技能。首领的大招一半归你断，一半归队友断。'],
     ['dice', '掷点', '全自动可代掷', '手动和基础自动逐件选。全自动优先需求，不能需求就选贪婪。赢得的物品进背包，满包转待领取。通关可查掷点明细。'],
     ['skull', '团灭', '从本区重整', '全队倒下后，可在当前区域入口重新集结。已经清过的区域依然畅通。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。'],
     ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启流派爆发。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
-    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
+    ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。'+khBasicHint()+'全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ];
   popup(heroicNight ? '英雄永夜王庭 · 远征手记' : kind === 'night' ? '永夜王庭 · 远征手记' : kind === 'raid' ? '十人团本 · 手动开荒' : kind === 'dg' ? '副本怎么打' : '怎么玩', '<div class="tgrid">' + rows.map((r, i) => '<button class="tg' + (i ? '' : ' on') + '" data-i="' + i + '">' + cvs('data-ui="' + r[0] + '"', 40) + '<b>' + r[1] + '</b><span>' + r[2] + '</span></button>').join('') + '</div><div class="tdesc" id="tdesc">' + rows[0][3] + '</div>', [{ t: '知道了', big: 1, fn: () => { try { localStorage.setItem('kh_party05_tut_' + kind, heroicNight?NT_HERO_GUIDE:kind==='night'?NT_GUIDE:'2') } catch (e) { } done() } }]);
   for (const b of $$('#pbody .tg')) b.onclick = () => { sfx('click'); for (const o of $$('#pbody .tg')) o.classList.toggle('on', o === b); $('#tdesc').textContent = rows[+b.dataset.i][3] };

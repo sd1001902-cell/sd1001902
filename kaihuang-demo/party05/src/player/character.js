@@ -191,7 +191,20 @@ function buyPot(ch, n) { n = Math.min(n, POT_MAX - ch.pot, Math.floor(ch.gold / 
 /* —— 天赋 —— */
 const talLeft = ch => talPoints(ch.lv) - talSpent(ch);
 const talNeed = t => TAL_NEED[t.row || 0];      // 这一系要先投几点才能点它（3 / 5 / 10 / 15 / 20，表在 13_talents.js）
-function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; return talSpent(ch, t.tree) >= talNeed(t) }
+function talCan(ch, id) { const t = TAL[id]; if (!t || t.cls !== ch.cls || talLeft(ch) <= 0 || (ch.tal[id] || 0) >= t.max) return false; if (talRuleLock(ch, t)) return false; return talSpent(ch, t.tree) >= talNeed(t) }
+/* 一系点满、另外两系最多两层：第三层（row 2）起只能点一系 */
+const TAL_DEEP = 2;
+function talDeepTree(ch) { const sum = [0, 0, 0]; for (const id in ch.tal) { const t = TAL[id]; if (t && t.cls === ch.cls && ch.tal[id] > 0 && (t.row || 0) >= TAL_DEEP) sum[t.tree] += ch.tal[id] } const best = sum.indexOf(Math.max(...sum)); return sum[best] > 0 ? best : -1 }
+function talRuleLock(ch, t) { if ((t.row || 0) < TAL_DEEP) return false; const d = talDeepTree(ch); return d >= 0 && d !== t.tree }
+/* 老存档：点了两系深层的，留主系（手选过就留手选的，否则留投得最多的），其余系第三层以上退点 */
+function talRuleFix(ch) {
+  const sum = [0, 0, 0]; for (const id in ch.tal) { const t = TAL[id]; if (t && t.cls === ch.cls && (t.row || 0) >= TAL_DEEP) sum[t.tree] += ch.tal[id] }
+  const deep = [0, 1, 2].filter(j => sum[j] > 0); if (deep.length < 2) return 0;
+  const keep = deep.includes(ch.khMain) ? ch.khMain : deep.sort((a, b) => talSpent(ch, b) - talSpent(ch, a))[0];
+  let back = 0; for (const id of Object.keys(ch.tal)) { const t = TAL[id]; if (t && t.cls === ch.cls && t.tree !== keep && (t.row || 0) >= TAL_DEEP) { back += ch.tal[id]; delete ch.tal[id] } }
+  if (ch.khMain !== undefined && talSpent(ch, ch.khMain) < 5) delete ch.khMain;
+  ch.talBack = (ch.talBack || 0) + back; return back;
+}
 /* ch.bar 始终是当前方案，另一套只保存按键位置与手动换下的标记。两套共用等级、天赋和技能冷却。 */
 function skillBarCopy(ch) { return { bar: ch.bar.slice(), lvOff: Object.assign({}, ch.lvOff), tkOff: ch.tkOff || 0 } }
 function eachSkillBar(ch, fn) {
@@ -222,6 +235,8 @@ function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
   const role = roleOfChar(ch);
   if (auto && role === 'heal' && cls === 'priest') ids.push('p_purify');
   const keep = new Set([...ids, ...TAL_CORE[cls], INTR_SK[cls]]);
+  if (ch.tal.w28) keep.add('w_charge');
+  if (main.d.id==='m_ice' && ch.tal.m22) keep.add('m_ring');
   if (role === 'tank') keep.add(TANK_TAUNT[cls]);
   if (role === 'heal') { keep.add('p_purify'); keep.add('p_prayer'); keep.add('pl_dawn') }
   const bar = ch.bar.slice(), plan = [], learn = id => TAL_LEARN[cls + ':' + id];
@@ -233,6 +248,7 @@ function khMainBarPlan(ch, main = khSpec(ch), auto = false) {
     if (slot < 0) slot = bar.findIndex(x => spare(x) && learn(x)?.rep === id);
     if (slot < 0) slot = bar.findLastIndex(x => spare(x) && learn(x));
     if (slot < 0) slot = bar.findIndex(x => spare(x) && x === learn(id)?.rep);
+    if (slot < 0 && id==='m_ice' && main.ti===1 && spare('m_meteor')) slot=bar.indexOf('m_meteor');
     if (slot < 0) slot = bar.findLastIndex(spare);
     if (slot < 0) continue;
     bar[slot] = id; plan.push({slot,id});
@@ -286,12 +302,18 @@ function repairSkillBar(c) {
 }
 function talFix(ch) {
   if (ch.tv !== TAL_VER) { ch.tal = {}; ch.bar = []; ch.tv = TAL_VER; delete ch.tkOff; delete ch.otherBar }
+  const back = talRuleFix(ch);
   if (!ch.otherBar || !Array.isArray(ch.otherBar.bar)) delete ch.otherBar;
   ch.barSet = ch.barSet === 1 && ch.otherBar ? 1 : 0;
   eachSkillBar(ch, repairSkillBar);
+  if (back) eachSkillBar(ch, c => { for (const id of CLS[c.cls].sk) { const i = c.bar.indexOf(''); if (i < 0) break; if (!c.bar.includes(id) && SK[id].lv <= c.lv) c.bar[i] = id } });      /* 退掉副系深层技能留下的空格，用没带上的基础技补上 */
   // 仅修正旧版冰系自动生成的原序单栏。曾分栏、换位或其他组合一律不猜。
   if (!ch.otherBar && ch.cls === 'mage' && khSpec(ch)?.ti === 1) {
     const [bolt,second,ring,blink,counter,meteor,freeze] = ch.bar;
+    if (bolt==='m_bolt' && second==='m_ice' && ring==='m_abyss' && blink==='m_blink' &&
+        counter==='m_counter' && meteor==='m_meteor' && freeze==='m_freeze' && ch.tal.m22) {
+      ch.bar[2]='m_ring';ch.bar[5]='m_abyss';
+    }
     if (bolt === 'm_bolt' && (second === 'm_chain' || second === 'm_pyro') &&
         (ring === 'm_ring' || ring === 'm_abyss') && blink === 'm_blink' &&
         counter === 'm_counter' && meteor === 'm_meteor' && freeze === 'm_freeze') ch.bar[1] = 'm_ice';

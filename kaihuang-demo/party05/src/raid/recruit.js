@@ -58,7 +58,7 @@ const MEET = (() => {
     const ch={cls:c,lv:L,tal:{},bar:C.sk.slice(),eq:{},race:m.r,fac:CH.fac,name:m.n,pot:0};
     while(ch.bar.length<SK_SLOTS)ch.bar.push('');
     const base=charStats(ch);
-    for(const j of [m.sp,botSub(c,m.sp)])for(const t of TREE[c][j].t)
+    for(const j of botTrees(c,m.sp))for(const t of TREE[c][j].t)
       for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
     if(role(m)==='tank')tankTaunt(ch);
     // 保护职责技能；填空时优先留住群疗、净化、打断与输出战士的怒气技。

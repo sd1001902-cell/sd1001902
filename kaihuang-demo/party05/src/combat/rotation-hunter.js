@@ -25,8 +25,8 @@ function khHunterAI(g,u,tg,foes,still) {
   if ((f.steady || f.t_echo || f.venomshot || !stationary || khReady(g,'h_quick')) && go('h_quick')) return true;
   if ((poison || !f.t_toxicburst || !has('h_quick')) && go('h_bomb')) return true;
   if (stationary && (!f.t_chainstring || group) && go('h_pierce')) return true;
-  // 驭兽需要频繁扑咬，毒爆已就绪时先攒到能引爆，避免连续瞄射耗尽专注。
-  if (f.t_echo && detonate && u.res<khSkillCost(g,u,'h_bomb')) return true;
+  // 游猎的毒爆已就绪时先攒到能引爆，避免连续瞄射耗尽专注。
+  if (detonate && u.res<khSkillCost(g,u,'h_bomb')) return true;
   if (aim && go('h_aim')) return true;
   if (!go('h_quick') && !go('h_rain') && stationary) go('h_pierce');
   return true;

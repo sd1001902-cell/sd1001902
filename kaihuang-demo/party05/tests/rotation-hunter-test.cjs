@@ -9,7 +9,7 @@ function exercise(){
   function scene(ti,auto=false){
     const ch=newChar('seal','human','hunter','猎场');
     ch.lv=40;
-    for(const tree of [ti,botSub('hunter',ti)])for(const t of TREE.hunter[tree].t)
+    for(const tree of botTrees('hunter',ti))for(const t of TREE.hunter[tree].t)
       for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
     assert.ok(khMainSet(ch,ti));
     const g=baseG('field',45119,{auto});
@@ -37,8 +37,9 @@ function exercise(){
   }
   // 毒爆就绪时，先等一次专注回复，不能被重复瞄射耗尽。
   {
-    const {g,u,b,act,used}=scene(1,true);
-    u.cds.h_quick=u.cds.h_bite=2;
+    const {g,u,b,act,used}=scene(2,true);
+    u.cds.h_quick=u.cds.h_locust=2;
+    assert.ok(!u.sk.includes('h_bite'));
     u.res=khSkillCost(g,u,'h_bomb')-1;
     addBuff(b,'poison',5,{dps:90,by:u.id,acc:0});
     act(true);

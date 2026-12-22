@@ -52,6 +52,16 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
   if (G.khDuty?.plan && khReviewKnows(G,u) && khReviewAct(G,u,still)) return;
   const ce = INTR_SK[u.cls] ? wantIntr(G, u) : null;
   if (ce) { const k = u.target; u.target = ce.id; castSk(G, u, INTR_SK[u.cls]); u.target = k }
+  // 砺盾主动覆盖，打断职责优先。避开有预告的读条与未交战的小怪群。
+  if (!ce && u.cls==='warrior' && roleOf(u)==='tank' && u.flags?.t_bastion &&
+      (G.kind==='field'||G.kind==='dungeon') && !u.queue && !u.cast && !u.kb &&
+      !(u.cds.w_bash>0) && !hasBuff(u,'t_bastion') && khFrontEnemy(u,tg) && tg.id===u.target &&
+      dist(u,tg)-tg.r<=u.r+MELEE_R && !G.units.some(e=>t2ok(u,e) && (
+        e.combat ? e.bc?.intr || e.chain || e.abil?.some(ab=>ab.t<=2 && (ab.a.intr || ['chain','m4charm'].includes(ab.a.k))) :
+          u.flags.t_bashaoe && dist(e,u)-e.r<=(G.ks?KS_TANK.bashR:120)))) {
+    castSk(G,u,'w_bash');
+    if(!tg.alive)return;
+  }
   if(u.kind==='bot')khBotBurst(G,u,tg,still);
   // 正式游戏只有野外/五人本全自动会替玩家选招。手动团本的离线验收也可显式调用 botAI。
   const playerPve = u===G.player && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode);
@@ -77,7 +87,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
       p_bloom: () => hurt(.8) >= 2, p_bell: () => hurt(.45) >= 1, p_drain: () => tg.hp > 600 * tg.pow && (!playerPve || roleOf(u)!=='heal' || G.party.length===1 || (u.res>u.resMax*.6 && !hurt(.82))), m_pyro: () => still || u.hot, m_freeze: () => near(150) >= 2, m_chain: () => true };
     for (const id of u.sk) if (id && SK[id].tal && want[id] && want[id]() && castSk(G, u, id) === 'ok') { if (SK[id].gcd || SK[id].cast) return; break }
     if ((u.t2 || u.cls === 'priest' || u.cls === 'warrior') && tal2Bot(G, u, tg, foes, still, near, hurt)) return;      /* 天赋第二层以后学的、改了用法的技能，电脑怎么用（21_tal2.js） */
-    if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒必暴击
+    if (u.flags.shcrit && dist(u, tg) - tg.r < 300) castSk(G, u, 'r_step');                                                  // 影袭：影步好了就用，换 4 秒暴击率加成
     if (u.flags.shatter && !hasBuff(tg, 'chill') && castSk(G, u, 'm_ice') === 'ok') return;                                   // 碎冰：先让目标挂着寒气
     if (u.cls === 'paladin' && roleOf(u) === 'heal' && (still || burst==='pl_beacon') && hurt(.72) >= 1 && castSk(G, u, 'pl_light') === 'ok') return;
   }

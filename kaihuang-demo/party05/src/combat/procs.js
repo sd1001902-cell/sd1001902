@@ -20,7 +20,7 @@ function khProcArena(g) {
   return g.seal?.b || (g.big && g.bossU?.find(b=>b.alive && b.combat && !b.reset)?.id) || 0;
 }
 // 树序与TREE完全相同。存档只记录玩家选定的主修，其余均由投入计算。
-const KH_DAMAGE={warrior:[1,.75,.845],paladin:[1,1,1.125],hunter:[1.115,.89,1.15],rogue:[1.08,1.04,1.035],priest:[1,1,1.12],mage:[1,.98,.938]};
+const KH_DAMAGE={warrior:[1,.76,.87],paladin:[1,1,1.06],hunter:[1.03,.87,1.38],rogue:[.92,1.09,1.06],priest:[1,1,1.13],mage:[.82,.76,1.11]};
 function khPathPower(u,ti){
   const k=Math.min(1,Math.max(0,((u.lv||1)-15)/25));
   const cls=u.cls;
@@ -35,8 +35,10 @@ function khRegister(cls,defs){
 function khPathDef(cls,ti){return KH_PATHS[cls]?.[ti]||null}
 function khSpec(ch){
   if(!ch?.tal||!KH_PATHS[ch.cls])return null;
-  let ti=ch.khMain,pts=Number.isInteger(ti)&&ti>=0&&ti<3?talSpent(ch,ti):0;
-  const manual=pts>=5;
+  const deep=talDeepTree(ch);
+  let ti=deep>=0?deep:ch.khMain,pts=Number.isInteger(ti)&&ti>=0&&ti<3?talSpent(ch,ti):0;
+  const manual=deep<0&&pts>=5;
+  if(deep>=0&&pts>=5)return {ti,pts,rank:Math.min(4,Math.floor(pts/5)),d:khPathDef(ch.cls,ti),manual:false};
   if(!manual){
     ti=-1;pts=4;
     for(let i=0;i<3;i++){const n=talSpent(ch,i);if(n>pts){ti=i;pts=n}}
@@ -49,7 +51,7 @@ function khMainSet(ch,ti){
   const before=khSpec(ch)?.ti;
   if(ti===-1)delete ch.khMain;
   else {
-    if(!Number.isInteger(ti)||!khPathDef(ch.cls,ti)||talSpent(ch,ti)<5)return false;
+    if(!Number.isInteger(ti)||!khPathDef(ch.cls,ti)||talSpent(ch,ti)<5||talDeepTree(ch)>=0&&talDeepTree(ch)!==ti)return false;
     ch.khMain=ti;
   }
   if(ch.bar && khSpec(ch)?.ti!==before)khMainBarRefresh(ch);

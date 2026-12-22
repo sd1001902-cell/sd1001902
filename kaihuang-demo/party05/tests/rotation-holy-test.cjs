@@ -2,12 +2,12 @@
 // node tests/rotation-holy-test.cjs [index.html]。只在临时场景调用原始 botAct。
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
 function run(){
-  function make(cls,ti,hybrid=false) {
+  function make(cls,ti) {
     const ch=Object.assign(newChar('seal','human',cls,'轮转'),{lv:40});
-    for(const branch of [ti,hybrid ? 2 : botSub(cls,ti)])for(const t of TREE[cls][branch].t)
+    for(const branch of botTrees(cls,ti))for(const t of TREE[cls][branch].t)
       for(let n=0;n<t.max;n++)if(!talAdd(ch,t.id))break;
     check(khMainSet(ch,ti));
-    if(hybrid && !ch.bar.includes('p_drain'))check(barSwap(ch,ch.bar.indexOf('p_bloom'),'p_drain'));
+    if(cls==='priest' && ti!==2)check(!knownSkills(ch).includes('p_drain'));
     const g=baseG('field',123,{}),p=mkHero(g,charStats(ch),0,0,true);
     const b=mkMob(g,'t_fei',40,45,0),mate=()=>mkHero(g,charStats(ch),0,10,false);
     g.manual=true;g.calm=0;g.boss=b;g.pull=b.combat=true;
@@ -64,8 +64,8 @@ function run(){
     check(!khReady(g,'p_ward'));
   }
   {
-    // 治疗副修咒，手动带上灼魂。队友有伤先治疗，无伤但缺蓝不打灼魂。
-    const {g,p,mate,act,used}=make('priest',0,true);
+    // 祈愈不能带咒系深层灼魂。队友有伤先治疗，无伤缺蓝时保留法力。
+    const {g,p,mate,act,used}=make('priest',0);
     const t=mate();g.auto=true;p.res=200;act();check.equal(p.res,200);
     p.res=p.resMax;t.hp=t.hpMax*.5;act();
     check.equal(used('p_drain'),0);check.equal(p.cast?.id,'p_mend');

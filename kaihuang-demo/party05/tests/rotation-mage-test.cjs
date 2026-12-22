@@ -5,7 +5,7 @@ function test(){
   const {equal:eq,ok}=assert;
   function scene(ti,auto=true){
     const ch=newChar('seal','human','mage','试法');ch.lv=40;
-    for(const j of [ti,botSub('mage',ti)])for(const t of TREE.mage[j].t)while(talCan(ch,t.id))ok(talAdd(ch,t.id));
+    for(const j of botTrees('mage',ti))for(const t of TREE.mage[j].t)while(talCan(ch,t.id))ok(talAdd(ch,t.id));
     ok(khMainSet(ch,ti));
     const g=baseG('field',352,{auto}),u=mkHero(g,charStats(ch),-250,0,true),b=mkMob(g,'t_fei',40,0,0);
     g.khBasic=false;g.calm=0;g.boss=b;b.combat=true;b.hpMax=b.hp=1e8;u.target=b.id;

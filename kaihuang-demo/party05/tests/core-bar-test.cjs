@@ -25,12 +25,33 @@ function exercise(){
   let count=0;
   for(const cls of CLS_LIST)for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(i!==j){
     const ch=fresh(cls);invest(ch,i);invest(ch,j);
-    eq(talSpent(ch),39);inspect(ch);
+    eq(talSpent(ch),31);invest(ch,3-i-j);
+    same([i,j,3-i-j].map(n=>talSpent(ch,n)),[22,9,8]);inspect(ch);
+    const legacy=copy(ch);
+    for(const id in legacy.tal)if(TAL[id].tree!==i)delete legacy.tal[id];
+    for(const t of TREE[cls][j].t){
+      if(talSpent(legacy)>=39)break;
+      legacy.tal[t.id]=Math.min(t.max,39-talSpent(legacy));
+    }
+    eq(talSpent(legacy,j),17);
+    const extra=TREE[cls][j].t.find(t=>t.learn && legacy.tal[t.id]);
+    if(extra)legacy.bar[1]=extra.learn;
+    legacy.otherBar=skillBarCopy(legacy);
+    const fixed=roundTrip(legacy);
+    eq(fixed.talBack,8);eq(talLeft(fixed),8);eq(khSpec(fixed).ti,i);
+    eq(roundTrip(fixed).talBack,8);
+    for(const kit of [fixed,fixed.otherBar]){
+      ok(kit.bar.every(id=>id && knownSkills(fixed).includes(id)),[cls,i,j,kit.bar]);
+      eq(new Set(kit.bar).size,7);
+    }
+    legacy.khMain=j;const pinned=roundTrip(legacy);
+    eq(khSpec(pinned).ti,j);eq(talLeft(pinned),13);
+    eq(talSpent(pinned,j),17);eq(talSpent(pinned,i),9);
     for(const ti of [i,j,-1]){
-      ok(khMainSet(ch,ti));inspect(ch);
+      eq(khMainSet(ch,ti),ti!==j);eq(khSpec(ch).ti,i);inspect(ch);
       const bar=ch.bar.slice();
       talFix(ch);same(ch.bar,bar);
-      ok(khMainSet({cls,tal:ch.tal},ti)); // 无技能栏的职责预判
+      eq(khMainSet({cls,tal:ch.tal},ti),ti!==j); // 无技能栏的职责预判
     }
     count++;
   }
@@ -45,9 +66,9 @@ function exercise(){
     khCheckImport(save);return c;
   }
   for(const sub of [2,0]){
-    const incoming=sub===2?'m_chain':'m_pyro';
+    const incoming='m_meteor';
     const c=ice(sub), original=c.bar.slice();
-    c.bar[1]=incoming; // 旧版的自动单栏
+    ok(original.includes('m_ring')); // 霜纹保留在栏
     same(roundTrip(c).bar,original);
     const custom=copy(c);
     [custom.bar[2],custom.bar[3]]=[custom.bar[3],custom.bar[2]];
@@ -55,15 +76,15 @@ function exercise(){
     const manual=ice(sub);
     ok(barSwap(manual,1,incoming));
     const x=roundTrip(manual);
-    same(x.bar,c.bar);same(x.otherBar.bar,original);
-    ok(khMainSet(x,sub));ok(khMainSet(x,1));same(x.bar,c.bar);
+    c.bar[1]=incoming;same(x.bar,c.bar);same(x.otherBar.bar,original);
+    ok(!khMainSet(x,sub));ok(khMainSet(x,1));same(x.bar,c.bar);
     ok(selectSkillBar(x,1));same(x.bar,original);
     ok(selectSkillBar(x,0));same(x.bar,c.bar);
   }
   // 两套栏在不同的等级和天赋下都以指定主系为准。挑衅/裂锋手动换下后继续尊重。
   {
-    const ch=fresh('warrior');invest(ch,1);invest(ch,0);ok(khMainSet(ch,0));inspect(ch);
-    ok(barSwap(ch,ch.bar.indexOf('w_taunt'),'w_wall'));
+    const ch=fresh('warrior');invest(ch,0);invest(ch,1);ok(khMainSet(ch,0));inspect(ch);
+    ok(barSwap(ch,ch.bar.indexOf('w_taunt'),'w_charge'));
     ok(ch.tkOff);const x=roundTrip(ch);
     ok(!x.bar.includes('w_taunt'));ok(x.otherBar.bar.includes('w_taunt'));
     const war=fresh('warrior');invest(war,1);ok(barSwap(war,war.bar.indexOf('w_rend'),'w_taunt'));
@@ -79,7 +100,7 @@ function exercise(){
   }
   // 验证技能页按钮绑定。战斗和拖动中不允许补位，只保存当前栏一次。
   {
-    CH=ice();ok(barSwap(CH,1,'m_chain'));const backup=copy(CH.otherBar);
+    CH=ice();ok(barSwap(CH,1,'m_meteor'));const backup=copy(CH.otherBar);
     MENU_TAB='skill';G=null;
     const html=()=>skPageHtml(charStats(CH));
     for(const [w,h] of [[568,320],[844,390],[390,844]]){
@@ -94,7 +115,7 @@ function exercise(){
     G={kind:'field',state:'play',player:{alive:true},calm:0};button.onclick();eq(saved,0);
     G=null;SKD={};button.onclick();eq(saved,0);SKD=null;
     button.onclick();eq(saved,1);ok(!html().includes('data-fillmain'));
-    inspect(CH);same(CH.otherBar,backup);ok(CH.bar.includes('m_ice'));ok(!CH.bar.includes('m_chain'));
+    inspect(CH);same(CH.otherBar,backup);ok(CH.bar.includes('m_ice'));ok(!CH.bar.includes('m_meteor'));
     button.onclick();eq(saved,1);same(roundTrip(CH).bar,CH.bar);
   }
   console.log('主修技能栏通过',count,'组主副修、旧栏迁移、手动双栏、升级重置及脱战补位');

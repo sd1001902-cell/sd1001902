@@ -163,7 +163,7 @@ function trial(){
     check.equal(x.buff()?.t,6);
     check.ok(!khReady(x.g,'h_pierce'));
     x.land();
-    check.equal(x.lost(),legacy?340:380);
+    check.equal(x.lost(),legacy?340:350);
     check.ok(x.buff().t<6,'连射的追加箭刷新了毒');
     check.equal(!!khReady(x.g,'h_pierce'),!legacy);
   }

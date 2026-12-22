@@ -18,7 +18,7 @@ const T2K = {
   shatter: 55,       // 崩甲：每层破甲引爆打多少（重斩是 180）
   army: 200,         // 破军砸地
   sea: [80, 12],     // 怒海：狂暴结束炸开 = 底数 + 每次暴击
-  quake: .35,         // 三叠浪每下是震地的几成
+  quake: .6,         // 三叠浪每下是震地的几成
   ray: [640, 190],   // 陨光：底数 + 每层圣印
   sealburst: .5,     // 印爆溅射几成
   locust: 200,       // 飞蝗每箭
@@ -201,7 +201,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'w_slash': {
       if (!(f.t_sunder5 || f.t_shatter || f.t_furywave)) return false;
       const cap = t2cap(u), b0 = hasBuff(tg, 'sunder', u.id), n0 = b0 ? b0.n : 0;
-      dealDmg(G, u, tg, 180 * m * (f.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10);
+      dealDmg(G, u, tg, 180 * m * (f.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1));
       if (f.sunder && tg.alive) {
         if (f.t_shatter && n0 >= cap) { b0.n = Math.floor(n0 / 2); dealDmg(G, u, tg, T2K.shatter * n0 * m, { phys: 1, melee: 1, thr: 2 }); stunMob(tg, 1.5); if (f.t_warpath) addBuff(u, 't_war', 8); ev(G, { k: 't2', e: 'shatter', u: u.id, t: tg.id, n: n0 }) }
         else { khFrontSunder(G, u, tg, 1, cap) }
@@ -406,7 +406,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     /* —— 法师 —— */
     case 'm_bolt': {
-      if (f.t_frostbolt) { addProj(G, u, tg, 'ice', 760, { dmg: 560 * m * u.pow * T2K.frostbolt, slow: 3, big: 1, khFrom:'m_frostbolt' }); S.hsNow = 0; return true }
+      if (f.t_frostbolt) { addProj(G, u, tg, 'ice', 760, { dmg: 560 * m * u.pow * T2K.frostbolt * (1 + .04 * (f.t_frostrune || 0)), slow: 3, big: 1, khFrom:'m_frostbolt' }); S.hsNow = 0; return true }
       if (!S.hsNow) return false;
       addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * u.pow, khFrom:id, hs: f.hotstreak ? 1 : 0, t2hs: 1 }); S.hsNow = 0; return true;
     }
@@ -463,12 +463,11 @@ function tal2After(G, u, id, tg) {
     }
     case 'h_quick': if (f.t_echo && foe && u.pet) { const p = u.pet; p.act = 'atk'; p.actT = 0; p.tid = foe.id; p.face = datan2(foe.y - p.y, foe.x - p.x); if (dealDmg(G, u, foe, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,foe); t2petBite(G, u, foe) } break;
     case 'h_roll': if (f.t_rollshot) S.rollshot = 1; if (f.t_snake) addBuff(u, 't_snake', 4); break;
-    case 'h_bite': if (f.t_beastking && foe) for (const e of t2foes(G, u, foe.x, foe.y, 120)) if (e !== foe) addBuff(e, 'bleed', khArcBeastBleed(G,u), { dps: 60 * m * u.pow * u.pet.k, by: u.id, acc: 0 }); break;
+    case 'h_bite': if (f.t_beastking && foe) for (const e of t2foes(G, u, foe.x, foe.y, 120)) if (e !== foe) addBuff(e, 'bleed', khArcBeastBleed(G,u), { dps: khBiteBleed(u,m), by: u.id, acc: 0 }); break;
     case 'h_bomb': if (f.t_toxicburst && foe && !khArcDetonated(G,u)) u.t2z.push({ k: 'tox', x: foe.x, y: foe.y, r: 95, t: 1, dur: 1 }); break;
     case 'r_step':
       if (f.t_ghost) addBuff(u, 'evade', Math.max(t2n(u, 't_ghost'), (hasBuff(u, 'evade') || { t: 0 }).t));
       if (f.t_daze && foe) stunMob(foe, .3 * f.t_daze);
-      if (f.t_shadowlong) { const b = hasBuff(u, 'shcrit'); if (b) b.t += f.t_shadowlong }
       if (f.t_shadowenergy) { gainRes(u, 15 * f.t_shadowenergy); addBuff(u, 't_glide', 6) }
       if (f.t_poisonstep && foe) { for (const e of t2foes(G, u, foe.x, foe.y, 120)) t2poison(G, u, e, 1); ev(G, { k: 't2', e: 'poisonstep', u: u.id, x: foe.x, y: foe.y }) }
       break;
@@ -502,7 +501,7 @@ function tal2Proj(G, u, tg, p, r) {
   const f = u.flags, S = u.t2s; u.t2p = null;
   if (f.t_kindling && p.khFrom === 'm_bolt' && r) S.kin = r < 0 ? 0 : (S.kin || 0) + 1;
   if (p.t2hs && f.t_chase && p.khLanded && tg.alive) addProj(G, u, tg, 'fire', 720, { dmg: p.dmg * T2K.chase, t2sub: 1 });
-  if (p.k === 'ice' && f.t_icesplit && r < 0 && hasBuff(tg, 'chill')) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { if (khStatusHit(G, u, e, p.dmg * .5, { raw: 1 })) addBuff(e, 'chill', 5) } ev(G, { k: 't2', e: 'icesplit', x: tg.x, y: tg.y }) }
+  if (p.k === 'ice' && f.t_icesplit && r < 0 && hasBuff(tg, 'chill')) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { if (khStatusHit(G, u, e, p.dmg * .3, { raw: 1 })) addBuff(e, 'chill', 5) } ev(G, { k: 't2', e: 'icesplit', x: tg.x, y: tg.y }) }
 }
 /* ---------- 每一拍 ---------- */
 function t2EndEffects(u) {

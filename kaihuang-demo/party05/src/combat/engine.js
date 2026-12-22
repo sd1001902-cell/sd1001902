@@ -58,6 +58,7 @@ const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (has
 /* 英雄打怪的伤害倍率：天赋的位置加成、破甲、审判、血怒、充能、背袭、同猎 */
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
+  if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
   if(src===G.player&&src.flags?.khBranch)k*=khPath(G,src)?.power.dmg||1; if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
   const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
   if (hasBuff(tg, 'judged')) k *= 1.08;
@@ -67,11 +68,17 @@ function heroMul(G, src, tg, o) {
   if (src.t2) k *= tal2Mul(G, src, tg, o);      /* 天赋第二层以后的伤害加成（21_tal2.js） */
   return khBurstKey(G,src) ? k*khBurstMul(G,src,tg,o) : k;
 }
+const khShadowCrit = f => (f.shcrit ? .6 : 0) + .05 * (f.t_shadowcrit || 0);
 function critChance(G, src, tg, o) {
   const bk=khBurstKey(G,src);
-  if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src)) || hasBuff(src, 'shcrit')) return 2; const f = src.flags || {};
+  if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src))) return 2; const f = src.flags || {};
   const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;      /* 天赋第二层以后的暴击（21_tal2.js） */
-  return c2 + src.crit + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+  return c2 + src.crit + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+}
+// 满级装备、冷血和残影可能让影步期间的暴击率超过 100%。只转化面板和影步的溢出，不计必暴标记。
+function khShadowOverflow(G,u) {
+  if (u.cls!=='rogue' || !hasBuff(u,'shcrit')) return 0;
+  return clamp(u.crit + khShadowCrit(u.flags) + (G.pb.m_wit>0?.03:0) - 1,0,.2);
 }
 /* 契兽：跟着主人，咬主人的目标；不会挨打，伤害算主人的 */
 function petTick(G, u, dt) {
@@ -162,7 +169,7 @@ function dealDmg(G, src, tg, amt, o) {
     if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
     if (tg.khOrDrT > G.t) amt *= 1 - tg.khOrDr;      /* 天赋橙装 · 玄武背甲（combat/orange.js） */
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
-    if (o.melee && src && src.alive && hasBuff(tg, 'reflect')) { amt *= .5; const bounced=dealDmg(G, tg, src, amt, { nocrit: 1, thr: 2 }); if(tg===G.player&&tg.cls==='warrior'&&bounced>0){o.khReflected=1;khFrontBlock(G,tg,src)} }                           // 盾反：减半，弹回去
+    if (o.melee && src?.alive && hasBuff(tg, 'reflect')) o.khReflected=1;
   }      // 帮手活着减伤；露出破绽多挨
   if (o.melee && tg.team === 0 && hasBuff(tg, 'evade')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
   if (o.av && tg.team === 0) amt *= dgScar(G, tg, src);
@@ -173,7 +180,13 @@ function dealDmg(G, src, tg, amt, o) {
   if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
   if (!o.khEcho && hasBuff(tg, 'wall')) d *= .5;
-  let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
+  // 盾反按同一击经副本、格挡、护甲与减伤后实际挡下的量回弹，不再乘自身强度或暴击。
+  if (o.khReflected && d>0) {
+    const incoming=Math.round(d); d=Math.round(incoming/2);
+    const bounced=dealDmg(G,tg,src,incoming-d,{raw:1,khEcho:1,nocrit:1,thr:2});
+    if (tg===G.player && tg.cls==='warrior' && bounced>0) khFrontBlock(G,tg,src);
+  }
+  let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0) + khShadowOverflow(G,src); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
   d = Math.floor(d + .5); let abs = 0;
   if(tg.pk?.life&&!(d=ntLifeDamage(G,src,tg,d,o)))return 0;
   if(G.khLand&&tg.pk?.land&&!tg.combat&&(!khLandCanEngage(G,tg)||src!==G.player||src.target!==tg.id))return 0;
@@ -194,7 +207,7 @@ function dealDmg(G, src, tg, amt, o) {
   }
   if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) { if(tg.khWardSource)khHolyWardEnd(G,tg,src); wardEnd(G, tg) } }
   abs+=pathAbs;
-  if(src===G.player&&src?.flags?.khLegend==='rogue'&&src.actId==='r_exec'&&o.melee)khLegendState(src).hit=d;
+  if(src===G.player&&src?.flags?.khLegend==='rogue'&&src.actId==='r_exec'&&o.melee&&!o.khExtra)khLegendState(src).hit=d;
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);

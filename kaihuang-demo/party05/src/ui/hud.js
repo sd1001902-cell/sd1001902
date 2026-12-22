@@ -141,6 +141,8 @@ function drawMap(c, G, m, big, t) {
 }
 // 显示当前技能实际生效的变体，沿用原来的槽位、冷却和输入。
 function khBarName(id,sk,f={}){
+  if(id==='p_bloom'&&f.t_grove)return '灵木';
+  if(id==='r_cut'&&f.t_windblade)return '风刃';
   if(id==='m_ring'&&f.t_firering)return '炎环';
   if(id==='m_bolt'&&f.t_frostbolt)return '寒弹';
   if(id==='m_counter'&&f.t_thunderlock)return '雷锁';
@@ -538,7 +540,7 @@ const ST_BUFF = {
   immune: { n: () => stSN('pl_shield', '圣盾'), ic: () => stSI('pl_shield', 'aegis'), good: 1, d: '不受任何伤害' },
   flurry: { n: () => stSN('r_flurry', '疾风'), ic: () => stSI('r_flurry', 'flurry'), good: 1, d: (b, u) => '技能不耗能量' + (u.flags && u.flags.t_windshadow ? '；伤害 +12%，每一刀先绕到背后' : '') },
   bell: { n: () => stSN('p_bell', '金钟'), ic: () => stSI('p_bell', 'bell'), good: 1, d: '受到的伤害 −60%' },
-  shcrit: { n: () => stTN('shcrit', '影袭'), ic: 'shadow', good: 1, d: '影步以后这几秒必定暴击' },
+  shcrit: { n: () => stTN('shcrit', '影袭'), ic: 'shadow', good: 1, d: '影步后 4 秒内提高暴击率' },
   mount: { n: () => stSN('w_mount', '镇岳'), ic: () => stSI('w_mount', 'wall'), good: 1, d: '身边队友挨的打三成转到你身上，你自己只挨六成' },
   t_war: { n: () => stTN('t_warpath', '战意'), ic: 'shout', good: 1, d: (b, u) => '引爆了破甲：伤害 +' + 3 * ((u.flags && u.flags.t_warpath) || 1) + '%' },
   t_storm: { n: () => stSN('m_storm', '九霄'), ic: () => stSI('m_storm', 'chain'), good: 1, d: () => stSD('m_storm') },

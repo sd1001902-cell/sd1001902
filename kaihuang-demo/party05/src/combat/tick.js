@@ -25,6 +25,11 @@ function applyInput(G, P, I) {
   if (controlled) {
     // 只补空档。绝不向输入队列塞按键，不抢手动预按，不走按住连放和近战追击。
     if (G.khBasic === true && !requested && !P.queue && !P.cast && !(P.gcd > 0)) {
+      const finish = khBasicFinish(G,P,G.byId[P.target]);
+      if (finish && khBasicReady(G,P,finish,P.target)) {
+        const result = castSk(G,P,finish,false,true);
+        if (result==='ok' || (finish==='r_exec' && result==='res')) return;
+      }
       const id = CLS[P.cls].sk[0];
       if (khBasicReady(G, P, id, P.target)) castSk(G, P, id, false, true);
     }
@@ -109,7 +114,7 @@ function unitUpdate(G, u, dt) {
   u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) / (khBurstKey(G,u)==='w_riot'?1.5:1); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
-  if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
+  if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8 * (u.rageK || 1)); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
   else { addProj(G, u, tg, A.proj, 840, { dmg: swing * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
   if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u) === 'dps' && tg.alive) warOverflow(G, u, tg);      /* 怒溢：输出战士怒气快满时，这一下普攻多耗怒、多砍一截（21_tal2.js） */
 }

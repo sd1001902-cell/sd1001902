@@ -16,10 +16,10 @@ function simulate(opt){
   function outfit(cls,ti){
     const ch=newChar('seal','human',cls,'试炼'),sub=botSub(cls,ti);
     ch.lv=40;
-    for(const branch of [ti,sub])for(const t of TREE[cls][branch].t){
+    for(const branch of botTrees(cls,ti))for(const t of TREE[cls][branch].t){
       for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
     }
-    assert(talSpent(ch,ti)===22&&talSpent(ch,sub)===17&&khMainSet(ch,ti));
+    assert(talSpent(ch,ti)===22&&talSpent(ch,sub)===9&&talSpent(ch,3-ti-sub)===8&&khMainSet(ch,ti));
     const gear={weapon:'khlegend_'+cls+'_57',trinket:'nt_dragon_trinket',trinket2:'nt_rider_trinket',
       ring2:'rare6_nt_king',back:'nt_dragon_back',neck:'nt_dragon_neck',wrist:'nt_dragon_wrist'+CLS[cls].at};
     ch.eq={};

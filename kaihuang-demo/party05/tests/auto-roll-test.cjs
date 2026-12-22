@@ -10,6 +10,8 @@ function run(mode){
   const dungeon=mode.startsWith('run-')?mode.slice(4):'';
   if(dungeon){
     ch.qd.q11=1;
+    ch.lv=LV_CAP; // 正常满级角色使用合法主副系，避免用零点天赋测自动分装。
+    for(const ti of botTrees(ch.cls,0))for(const t of TREE[ch.cls][ti].t)for(let n=0;n<t.max;n++)if(!talAdd(ch,t.id))break;
     ch.eq={weapon:KH_LEGEND.mage};
     for(const part of KH_WEAVE_PARTS.filter(Boolean))ch.eq[part]='set'+KH_TIERS.at(-1)+'_mage_'+part;
   }

@@ -7,7 +7,7 @@ assert(raw);
 function check(){
   function scene(cls,i,auto=false){
     const ch=newChar('seal','human',cls,'验证');ch.lv=40;
-    for(const branch of [i,botSub(cls,i)])for(const t of TREE[cls][branch].t)
+    for(const branch of botTrees(cls,i))for(const t of TREE[cls][branch].t)
       for(let n=0;n<t.max;n++)if(!talAdd(ch,t.id))break;
     assert(khMainSet(ch,i));
     const g=baseG('field',45119,{auto}),p=mkHero(g,charStats(ch),-60,0,true);
@@ -46,6 +46,8 @@ function check(){
   {
     const {g,p,b,act,spent}=scene('rogue',2);
     assert.equal(castSk(g,p,'r_step'),'ok');
+    const chance=critChance(g,p,b,{});
+    assert(Math.abs(chance-p.crit-.6-.05*(p.flags.t_shadowcrit||0))<1e-8);
     const z=khShade(g);z.ready=true;
     khOffer(g,p,{self:true,bypass:true,free:true});p.res=40;
     act(true);assert.equal(spent('r_step'),0);

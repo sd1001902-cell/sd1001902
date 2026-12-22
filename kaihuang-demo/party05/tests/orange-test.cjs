@@ -23,8 +23,7 @@ function run(){
   // —— 角色：点天赋、定主修 ——
   function hero(cls,ti,lv=40){
     const ch=newChar('seal','human',cls,'橙装'+cls+ti);ch.lv=lv;
-    const sub=botSub(cls,ti);
-    for(const branch of [ti,sub])for(const t of TREE[cls][branch].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+    for(const branch of botTrees(cls,ti))for(const t of TREE[cls][branch].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
     check.ok(khMainSet(ch,ti));
     return ch;
   }
@@ -35,7 +34,11 @@ function run(){
     check.equal(charStats(ch).flags.khOrange,'rogue1');
     check.ok(!khCanSlot(ch,other,'trinket'),'已穿一件就不能再穿第二件');
     check.ok(khCanSlot(ch,ITEM.khor_rogue_2,'back')===false,'披风那件也不行');
-    check.ok(khMainSet(ch,botSub('rogue',1)));
+    const otherTree=botSub('rogue',1);
+    check.ok(!khMainSet(ch,otherTree));
+    ch.gold=respecCost(ch);check.ok(talReset(ch));
+    for(const t of TREE.rogue[otherTree].t)while(talCan(ch,t.id))check.ok(talAdd(ch,t.id));
+    check.ok(khMainSet(ch,otherTree));
     check.equal(charStats(ch).flags.khOrange,undefined,'换了主修只剩属性');
     check.ok(!mayEquip(hero('rogue',1,39),mine),'39 级穿不上');
     check.ok(!canUse('mage',mine),'别的职业用不了');

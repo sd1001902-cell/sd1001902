@@ -53,6 +53,55 @@ function skpLists() {
   return { onBar, spare, no, known };
 }
 /* 说明那一条：读条、冷却、耗多少、能不能打断，再一句话；最后一行是现在能干什么 */
+// 技能页预览无临时增益、无连携触发的手动 PvE 数值。用独立状态，不能消耗战斗中的叠层。
+function skpSkillText(id,st) {
+  const f=st.flags, d=SK[id].d.replace(/^读条 [\d.]+ 秒，/,'');
+  const ward=()=>700*(1+skb(st,'p_ward','dmg'))*st.pow*(f.khBranch?khPathPower(st,f.khBranch-1).ward:1);
+  switch(id){
+    case 'w_slash': return '近身一刀，涨 '+ +(10*(1+st.rageK)).toFixed(1)+' 点怒气，很招仇恨。'+(f.sunder?'命中叠一层破甲。':'');
+    case 'w_charge': return '冲到目标面前，涨 '+ +(20*(1+st.rageK)).toFixed(1)+' 点怒气。'+(f.t_chargesunder&&f.sunder?'撞上后叠两层破甲。':'');
+    case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
+    case 'w_taunt': if(f.t_throwtaunt)return TAL.w19.d+'。';break;
+    case 'w_quake': if(f.t_tripquake)return TAL.w39.d+'。';break;
+    case 'w_cleave': if(f.t_sweep)return TAL.w29.d+'。';break;
+    case 'pl_ward': return '给自己或队友一层护盾，吸收 '+Math.round(900*st.pow)+' 伤害，持续 8 秒。';
+    case 'pl_light': return d+(f.t_overflow?TAL.l27.d+'。':'');
+    case 'pl_ground': if(f.t_holyspring)return '在指定队友或生命比例最低者脚下涌出圣泉，泉中的队友持续回血 8 秒。';if(f.t_followground)return '圣火跟随你移动 8 秒，范围内的敌人持续受伤。';break;
+    case 'pl_judge': return d+(f.t_sealburst?TAL.l37.d+'。':'');
+    case 'pl_taunt': if(f.t_masstaunt)return '喝令周围敌人和当前目标攻击你 5 秒，仇恨拉到最高。';break;
+    case 'pl_shield': if(f.t_returnlight)return TAL.l1b.d+'。';break;
+    case 'p_prayer':
+      if(f.t_hexflame)return '对目标周围 150 码内的敌人造成伤害，留下持续 8 秒的灼痕。';
+      if(f.t_prayershield)return '为附近队友各套一层护盾，吸收 '+Math.round(ward()*.4)+' 伤害，持续 12 秒。';
+      return d+(f.t_rebirth?TAL.p17.d+'。':'');
+    case 'p_ward':
+      if(f.t_sprout)return '种下春芽，持续回血 12 秒。队友生命低于一半时立即绽开，恢复大量生命。';
+      return '给队友一层护盾，吸收 '+Math.round(ward())+' 伤害，持续 12 秒。'+(f.t_massward?'每第 5 次施放，附近其他队友各得六成护盾。':'');
+    case 'p_bloom': if(f.t_grove)return '种下灵木，200 码内队友持续回血 12 秒，每秒攒一层春意。';break;
+    case 'p_hot': return (8+skb(st,id,'dur'))+' 秒内持续回血，走位时也能放。';
+    case 'p_bell': return d+(f.t_massbell?TAL.p2b.d+'。':'');
+    case 'm_ring': if(f.t_firering)return '在 460 码内的目标处引爆炎环，无目标时在脚下施放。范围内敌人灼烧 4 秒。'+(f.hotstreak?'可触发焰心。':'');break;
+    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。';break;
+    case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'立即叠满充能。':'');break;
+    case 'm_blink': return d+(f.t_firetrail?'原地留火 4 秒。':f.t_blinkguard?'接下来 3 秒减伤 '+8*f.t_blinkguard+'%。':'');
+    case 'm_ice': return d+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
+    case 'm_chain': return d+(f.t_conduct?'带有充能时伤害提高 '+8*f.t_conduct+'%。':'');
+    case 'h_aim': return d+(f.t_hundred?TAL.h1b.d+'。':'');
+    case 'h_quick': if(f.t_twinshot)return TAL.h39.d+'。';break;
+    case 'h_conc': if(f.t_petintr)return TAL.h29.d+'。';break;
+    case 'h_bite': return d+(f.t_beastking?'附近敌人也会流血。':'')+(f.t_bitebleed?'流血伤害提高 '+10*f.t_bitebleed+'%。':'');
+    case 'h_roll': return d+(f.t_rollshot?'下一发瞄射瞬发。':'');
+    case 'h_rain': if(f.t_followrain)return '箭雨跟随目标移动，持续 4 秒。';break;
+    case 'h_bomb': return d+(f.t_toxicburst?TAL.h37.d+'。':'');
+    case 'r_cut': if(f.t_windblade)return '攻击身前所有敌人，获得 1 个连击点。';if(f.t_backcut)return d+'背后出手多得 1 个连击点。';break;
+    case 'r_exec': return d+(f.t_windblade||f.t_backcut?'溅射附近最多 3 个交战目标，各五成基础伤害。':'');
+    case 'r_step': return d+(khShadowCrit(f)?'4 秒内暴击率提高 '+Math.round(khShadowCrit(f)*100)+'%。':'')+(f.t_poisonstep?'给目标和周围敌人叠一层毒。':'');
+    case 'r_evade': return (4+skb(st,id,'dur'))+' 秒内躲开所有近身攻击。';
+    case 'r_cloud': if(f.t_plaguebody)return '随身毒雾持续 8 秒，对范围内敌人持续造成伤害并叠毒。';break;
+    case 'r_flurry': if(f.t_windshadow)return '12 秒内技能不耗能量，伤害提高 12%。近战必定暴击，手动出招会绕背。';break;
+  }
+  return d;
+}
 function skpDesc(id, st, note, hint) {
   const C = CLS[CH.cls], sk = SK[id]; if (!sk) return '<div class="skd skpd"><div><h4>空位</h4><p>' + hint + '。升级或点天赋学会新技能后，也能放进空位。</p></div></div>';
   if(sk.burst) {
@@ -63,11 +112,12 @@ function skpDesc(id, st, note, hint) {
       '<p>'+sk.d+'</p><p class="khBurstAura"><b>被动 · '+passive.n+'</b> '+detail+(ready?'自动续期。':passive.lv+' 级自动生效。')+
       ' <button class="khSkillRead" data-khfocus="1">查看各系爆发 〉</button></p></div></div>';
   }
-  const ct = skv(st, id, 'cast'), cd = skv(st, id, 'cd'), co = khFireCost(st,id,skv(st, id, 'cost'));
-  return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + sk.n + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
-    '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(1) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
+  const ct=tal2Cast(null,{flags:st.flags,t2s:{},buffs:[]},id,skv(st,id,'cast'))*(st.sec?.speed||1);
+  const cd=skv(st,id,'cd'), co=Math.round(khFireCost(st,id,skv(st,id,'cost'))*(id==='pl_light'?khLightCostK(st):1));
+  return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + khBarName(id,sk,st.flags) + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
+    '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(2) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
     (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +
-    (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + sk.d + khPathSkillDesc(id) + '</p></div></div>';
+    (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + skpSkillText(id,st) + khPathSkillDesc(id) + '</p></div></div>';
 }
 function skPageHtml(st) {
   const C = CLS[CH.cls], { cells, buff } = skpWheel(), L = skpLists(), k = Math.min(skpK(),(LH-234)/197), editable = canSetSkills();
@@ -79,7 +129,7 @@ function skPageHtml(st) {
   const pad = 8, W = (x1 - x0) * k + pad * 2, H = (y1 - y0) * k + pad * 2 + 6, px = c => (c.x - x0) * k + pad, py = c => (c.y - y0) * k + pad;
   const cell = (c, i) => { const id = CH.bar[i], sk = SK[id], d = c.r * 2 * k, on = sk && sk.lv <= CH.lv, tgt = pickId && CH.bar[i] !== pickId;
     return '<button class="whc' + (!sk ? ' empty' : '') + (i === 0 ? ' big' : '') + (slotSel === i ? ' on' : '') + (tgt ? ' tgt' : '') + (pickId && CH.bar[i] === pickId ? ' cur' : '') + (!S && SKP.last === i ? ' just' : '') + '" data-slot="' + i + '" style="left:' + (px(c) - d / 2) + 'px;top:' + (py(c) - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px">' +
-      (sk ? cvs('data-sk="' + id + '"' + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + sk.n + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
+      (sk ? cvs('data-sk="' + id + '"' + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + khBarName(id,sk,st.flags) + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
   const bid = khBurstId(CH), bd = buff.r * 2 * k;
   const sets = '<div class="sksets">' + ['日常', '副本'].map((name, i) =>
     '<button data-preset="' + i + '" aria-pressed="' + ((CH.barSet || 0) === i) + '"' + (editable ? '' : ' disabled') + '>' + name + '</button>').join('') +
@@ -88,7 +138,7 @@ function skPageHtml(st) {
     (bid ? '<button class="whc fix' + (S && S.k === 'buff' ? ' on' : '') + '" data-buff="1" aria-label="流派爆发 · ' + SK[bid].n + '" style="left:' + (px(buff) - bd / 2) + 'px;top:' + (py(buff) - bd / 2) + 'px;width:' + bd + 'px;height:' + bd + 'px">' + cvs('data-sk="' + bid + '"' + (SK[bid].lv <= CH.lv ? '' : ' data-col="#6a645a"'), Math.round(bd)) + '<b>' + (CH.lv<SK[bid].lv?SK[bid].lv+'级':SK[bid].n) + '</b></button>' : '') + '</div>';
   const need = khPathNeed(khSpec(CH));
   const tile = (id, kind) => { const sk = SK[id], ny = kind === 'no' ? skpNotYet(id) : null, i = CH.bar.indexOf(id);
-    return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs('data-sk="' + id + '"' + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + sk.n + '</b>' +
+    return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs('data-sk="' + id + '"' + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + khBarName(id,sk,st.flags) + '</b>' +
       (kind === 'on' ? skpMini(i) : kind === 'spare' ? '<i>没带上</i>' : '<i>' + (ny.lock ? cvs('data-ui="lock"', 10) : '') + ny.s + '</i>') + '</button>' };
   const grp = (n, ids, kind) => ids.length ? '<div class="skg ' + kind + '"><h6>' + n + '</h6><div class="skl">' + ids.map(id => tile(id, kind)).join('') + '</div></div>' : '';
   const list = '<div class="skr">' + khPathStrip(need) + grp('轮盘上', L.onBar.filter(id => SK[id] && SK[id].lv <= CH.lv), 'on') + grp('没带上', L.spare, 'spare') + grp('没学会', L.no.filter(id => CH.bar.indexOf(id) < 0 || SK[id].lv > CH.lv).filter((id, j, a) => a.indexOf(id) === j), 'no') + '</div>';
@@ -137,7 +187,7 @@ function skpOver(e) { const el = document.elementFromPoint(e.clientX, e.clientY)
 function skpDragMove(e) {
   const D = SKD; if (!D || e.pointerId !== D.pid) return;
   if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 8) return; D.on = true;
-    const g = document.createElement('div'); g.className = 'skghost'; g.innerHTML = cvs('data-sk="' + D.id + '"', 46) + '<b>' + SK[D.id].n + '</b>'; paintIcons(g); $('#app').appendChild(g); D.ghost = g;
+    const g = document.createElement('div'); g.className = 'skghost'; g.innerHTML = cvs('data-sk="' + D.id + '"', 46) + '<b>' + khBarName(D.id,SK[D.id],charStats(CH).flags) + '</b>'; paintIcons(g); $('#app').appendChild(g); D.ghost = g;
     const W = $('.whl'); if (W) { W.classList.add('drag'); for (const c of W.querySelectorAll('.whc[data-slot]')) if (+c.dataset.slot !== D.slot) c.classList.add('tgt') } }
   e.preventDefault(); const p = skpLocal(e); D.ghost.style.left = p.x + 'px'; D.ghost.style.top = p.y + 'px';
   const o = skpOver(e); if (o !== D.over) { for (const c of document.querySelectorAll('.whc.hov')) c.classList.remove('hov'); const c = o >= 0 ? document.querySelector('.whc[data-slot="' + o + '"]') : null; if (c && o !== D.slot) c.classList.add('hov'); D.over = o }
@@ -206,7 +256,7 @@ function khPathPartyTip() {
 function khPathHead(main,editable) {
   const role=roleOfChar(CH), cost=respecCost(CH), read=KH_PATH_UI.read, reset=khPathRoleOK('reset');
   return '<div class="khPathHead"><div><button data-khread="0" aria-pressed="'+!read+'">天赋加点</button><button data-khread="1" aria-pressed="'+read+'">流派与爆发</button></div>'+
-    '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (main.manual?'指定':'自动')+'主系 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
+    '<span class="role r-'+role+'">'+ROLE_N[role]+'</span><span class="khPathNow">'+(main ? (talDeepTree(CH)>=0?'锁定':main.manual?'指定':'自动')+'主系 · '+TREE[CH.cls][main.ti].n : khPathName(main))+'</span>'+
     '<span class="gold">余点 <b>'+talLeft(CH)+'</b></span><button id="treset" class="btn sm"'+(editable && reset && talSpent(CH) && CH.gold>=cost?'':' disabled')+'>'+(reset?'洗点 '+cost+' 金':'回城洗点')+'</button></div>';
 }
 function khPathCard(ti,main) {
@@ -215,10 +265,11 @@ function khPathCard(ti,main) {
 }
 function khPathPeek(ti,main) {
   const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti);
-  const status=n<5?'差 '+(5-n)+' 点':main?.ti===ti?'第'+TAL_LAYER_N[main.rank-1]+'阶':'可改主系';
+  const status=talDeepTree(CH)>=0 && main?.ti!==ti?'洗点后可换':n<5?'差 '+(5-n)+' 点':main?.ti===ti?'第'+TAL_LAYER_N[main.rank-1]+'阶':'可改主系';
   return '<button class="khPeek" data-khread="1" style="color:'+d.color+'">'+d.name+' · '+status+' 〉</button>';
 }
 function khPyroTip(ch){
+  if(talDeepTree(ch)>0)return '洗点后主修炎系，学会并装备炎爆才能触发焰心';
   if(!ch.tal.m14){
     if(talSpent(ch,0)<5)return '炎系先投入 5 点，再点亮「炎爆」才能触发焰心';
     return ch.lv<7?'升到 7 级，再点亮「炎爆」即可触发焰心':'在炎系天赋中点亮「炎爆」才能触发焰心';
@@ -231,8 +282,8 @@ function khPathHint(ti,main) {
   const d=khPathDef(CH.cls,ti), n=talSpent(CH,ti), name=TREE[CH.cls][ti].n;
   const intro=CH.lv<2?'2 级起每升一级得 1 点。':'点选天赋，再点「加一点」。';
   const source=main?.ti===ti?'当前主系':'触发预览';
-  const hint=intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已解锁 '+Math.min(4,Math.floor(n/5))+' 阶。')+
-    '点「流派与爆发」查看联动与切换方式。';
+  const hint=talDeepTree(CH)>=0 && main?.ti!==ti ? '副系最多点到第二层，洗点后可换主系。' : intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已解锁 '+Math.min(4,Math.floor(n/5))+' 阶。')+
+    '先点到第三层的成为主系，其他两系最多点到第二层。';
   return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH) && intro+khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
 }
 /* 副系可能直接改写主系依赖的技能。加点前和换系前都提示影响。 */
@@ -254,11 +305,12 @@ function khPathNeed(main) {
   const d=main ? main.d : khProcInfo(CH.cls);
   const ids=main ? khMainSkills(CH,main) : [CH.cls==='priest'?'p_mend':CLS[CH.cls].sk[0], d.id];
   const known=knownSkills(CH);
+  const flags=charStats(CH).flags;
   const list=ids.map(id=>{
     const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
     const on=learnt && CH.bar.includes(id);
     const action=on?'已带':learnt?'去装备':t?'看天赋':sk.lv+' 级';
-    return {id, t:!learnt && t, on, action, name:sk.n};
+    return {id, t:!learnt && t, on, action, name:khBarName(id,sk,flags)};
   });
   // 跳过第二层核心被动时，单独指出联动依赖，避免装备齐全却仍触发不了。
   const id=main && ({w_cleave:'w23',w_bloodblade:'w33',pl_judge:'l33',p_drain:'p33',m_chain:'m33',h_bomb:'h33'})[d.id];
@@ -272,7 +324,7 @@ function khPathLink(k,brief=false) {
 // 使用实际流派表生成预览。切换左侧分支时只改预览，确认主系后才换上战斗按钮。
 function khBurstPreview(ti){
   const id=khBurstId(CH,ti), sk=SK[id], current=khBurstId(CH)===id;
-  const note=current?(CH.lv>=sk.lv?'已装备':sk.lv+' 级解锁'):'设为主系后启用';
+  const note=current?(CH.lv>=sk.lv?'已装备':sk.lv+' 级解锁'):talDeepTree(CH)>=0?'洗点后可换':'设为主系后启用';
   return '<div class="khBurstPreview">'+cvs('data-sk="'+id+'"',30)+
     '<div><b>爆发 · '+sk.n+'</b>　'+sk.dur+' 秒 · 冷却 '+sk.cd+' 秒　<span>'+note+'</span><br>'+sk.d+'</div></div>';
 }
@@ -281,18 +333,19 @@ function khPathSheet(ti,main,editable) {
   const on=main?.ti===ti, pinned=on && main.manual, rank=Math.min(4,Math.floor(n/5));
   const need=khPathNeed({d,ti}), cap=tr.t.find(t=>t.row===5);
   const choice=pinned?-1:ti, sameRole=khPathRoleOK('main',choice);
-  const cta=n<5 ? '<button class="btn sm" data-khread="0">'+(editable?'去加点':'看天赋')+'</button>' :
+  const locked=talDeepTree(CH)>=0;
+  const cta=locked ? '<button class="btn sm" disabled>'+(on?'主系已锁定':'洗点后可换')+'</button>' : n<5 ? '<button class="btn sm" data-khread="0">'+(editable?'去加点':'看天赋')+'</button>' :
     '<button class="btn sm'+(on?'':' khSetMain')+'" data-khmain="'+choice+'"'+(editable && sameRole?'':' disabled')+'>'+
       (!sameRole?'回城切换':pinned?'恢复自动':on?'固定主系':'设为主系')+'</button>';
-  const state=n<5?'还差 '+(5-n)+' 点':(on?'主系':'可选')+' · 第'+TAL_LAYER_N[rank-1]+'阶';
+  const state=locked&&!on?'副系 · 最多两层':n<5?'还差 '+(5-n)+' 点':(on?'主系':'可选')+' · 第'+TAL_LAYER_N[rank-1]+'阶';
   const rows=d.steps.map((s,j)=>{
-    const status=j<rank ? on?' on':' open' : '';
+    const status=(!locked || on) && j<rank ? on?' on':' open' : '';
     return '<div class="khPathRow'+status+'"><b>'+(j+1)*5+' 点</b><span>'+s+'</span></div>';
   }).join('');
   const capLink=cap && !CH.tal[cap.id] && n>=20 && !d.skills.includes(cap.learn)
     ? '<button class="khPathLink miss" data-khtal="'+cap.id+'">'+cap.n+' <span>招牌未点</span></button>' : '';
   const note=need.note?'<span class="khPathWarn">'+need.note+'</span>':'满 5 点后只触发主系，保留副系天赋。野外和副本可开基础自动，强化技能自己按。';
-  const tips=khPathPartyTip() || (editable ? '自动选投入最多的系，同点取上方。洗点恢复自动。副本中切系须保持职责。' : '战斗中仅可查看，脱战后再调整主系、天赋和轮盘。');
+  const tips=khPathPartyTip() || (editable ? '第三层起锁定主系，其他两系最多点到第二层。洗点后可换。' : '战斗中仅可查看，脱战后再调整主系、天赋和轮盘。');
   return '<div class="khPathSheet" style="--ink:'+d.color+'"><div class="khPathTitle">'+cvs('data-sk="'+d.id+'"',34)+
     '<b>'+tr.n+' · '+d.name+'</b><span>'+state+'</span>'+cta+'</div><div class="khPathRows scroll">'+khBurstPreview(ti)+rows+'</div>'+
     '<div class="khPathLinks"><small>关键技能</small>'+need.list.map(k=>khPathLink(k)).join('')+capLink+'</div></div></div>'+
@@ -302,7 +355,7 @@ function khPathStrip(need) {
   const {main,d,list}=need;
   const plan=main && canSetSkills() ? khMainBarPlan(CH,main) : [];
   const fill=plan.length ? '<button data-fillmain class="khPathLink miss" aria-label="仅补齐当前方案的主修技能"><span>补主修 · '+
-    plan.map(k=>SK[k.id].n).join('、')+'</span></button>' : '';
+    plan.map(k=>khBarName(k.id,SK[k.id],charStats(CH).flags)).join('、')+'</span></button>' : '';
   const id=khBurstId(CH), sk=SK[id];
   const burst='<button class="khBurstLink" data-buff="1" aria-pressed="'+(SKP.sel?.k==='buff')+'">'+
     cvs('data-sk="'+id+'"',20)+'爆发 · '+sk.n+'</button>';

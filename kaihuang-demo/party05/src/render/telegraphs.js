@@ -64,7 +64,7 @@ function drawSys(c, G, t) {
   const P = G.player, Z = VIEW.z; if (!P.alive) return; const [X, Y] = W2S(P.x, P.y);
   if (P.cls === 'rogue') { const n = P.cp || 0; for (let i = 0; i < 5; i++) { const x = X + (i - 2) * 9, y = Y + 17 * Z; c.beginPath(); c.moveTo(x, y - 4); c.lineTo(x + 3.6, y); c.lineTo(x, y + 4); c.lineTo(x - 3.6, y); c.closePath(); c.fillStyle = i < n ? (n >= 4 ? '#ff6a48' : '#ffd766') : 'rgba(0,0,0,.5)'; c.fill(); c.strokeStyle = 'rgba(0,0,0,.8)'; c.lineWidth = 1; c.stroke() } }
   if (P.stk) txt(c, stkName(P.stk.id) + ' ' + P.stk.n, X, Y + 21 * Z, '700 11px ' + FONT, P.stk.id === 'fury' ? '#ff8a60' : '#b58cf0', 'center', 3);
-  for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '必暴击'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
+  for (const [id, s] of [['berserk', '狂暴'], ['flurry', '疾风'], ['shcrit', '影袭'], ['reflect', '盾反'], ['immune', '圣盾']]) if (hasBuff(P, id)) { txt(c, s, X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffd766', 'center', 3); break }
   if (P.hot || (G.khProc && khReady(G,'m_pyro'))) txt(c, '炎爆 · 瞬发', X, Y - (uz(P) + 84) * Z, '700 12px ' + FONT, '#ffb060', 'center', 3);
   const tg = G.byId[P.target]; if (tg && tg.alive && tg.team === 1) { const sd = hasBuff(tg, 'sunder', P.id), sl = hasBuff(tg, 'seal'), b = sd ? ['破甲', sd.n] : sl ? ['圣印', sl.n] : null; if (b) { const [TX, TY] = W2S(tg.x, tg.y); txt(c, b[0] + ' ' + b[1], TX, TY + 16 * Z, '700 11px ' + FONT, '#ffd766', 'center', 3) } }
 }

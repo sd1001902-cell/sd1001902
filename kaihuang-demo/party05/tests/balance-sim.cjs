@@ -11,7 +11,7 @@ function battles(full) {
     const ch = newChar('seal','human',cls,'模拟');
     ch.lv = lv;
     const primary = {warrior:1, paladin:2, priest:2, hunter:0, rogue:1, mage:0}[cls];
-    for (const tree of [primary, botSub(cls,primary)]) {
+    for (const tree of botTrees(cls,primary)) {
       for (const talent of TREE[cls][tree].t) {
         for (let i=0; i<talent.max; i++) if (!talAdd(ch,talent.id)) break;
       }

@@ -50,11 +50,11 @@ const TREE = {
       { id: 'r11', n: '狠手', max: 3, sk: 'r_cut', dmg: .08, d: '撕裂伤害 +8%' }, { id: 'r12', n: '冷血', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
       { id: 'r13', n: '背袭', max: 1, row: 1, flag: 'backstab', sk: 'r_step', d: '在目标背后出手，伤害 +15%' }, { id: 'r14', n: '背刺', max: 1, row: 2, learn: 'r_stab', rep: 'r_evade', d: '学会「背刺」：狠狠一刺，得 2 个连击点；在背后时必定暴击' }] },
     { n: '淬毒', d: '毒越挂越多，持续掉血', t: [
-      { id: 'r21', n: '剧毒', max: 3, sk: 'r_poison', dmg: .1, d: '淬毒的伤害 +10%' }, { id: 'r22', n: '持久', max: 2, sk: 'r_poison', dur: 3, d: '淬毒多持续 3 秒' },
+      { id: 'r21', n: '剧毒', max: 3, sk: 'r_poison', dmg: .1, d: '淬毒的伤害 +10%' }, { id: 'r22', n: '持久', max: 2, sk: 'r_poison', dmg: .05, d: '淬毒伤害再 +5%' },
       { id: 'r23', n: '毒发', max: 1, row: 1, flag: 'venom', sk: 'r_poison', d: '撕裂有三成几率让目标身上的毒立刻再发作一次' }, { id: 'r24', n: '毒雾', max: 1, row: 2, learn: 'r_cloud', rep: 'r_evade', d: '学会「毒雾」：在目标脚下放一片毒雾 8 秒' }] },
     { n: '影遁', d: '来去如风，能量用不完', t: [
-      { id: 'r31', n: '调息', max: 3, stat: 'regen', v: .08, d: '能量回复 +8%' }, { id: 'r32', n: '滑步', max: 2, sk: 'r_evade', dur: .5, d: '闪避多持续 0.5 秒' },
-      { id: 'r33', n: '影袭', max: 1, row: 1, flag: 'shcrit', sk: 'r_step', cd: -4, d: '影步的冷却缩短 4 秒，影步之后 4 秒内必定暴击' }, { id: 'r34', n: '疾风', max: 1, row: 2, learn: 'r_flurry', rep: 'r_evade', d: '学会「疾风」：8 秒内出手不耗能量' }] },
+      { id: 'r31', n: '调息', max: 3, flag: 't_cutpower', ic: 'slash', on: 'r_cut', d: '撕裂、背刺伤害 +4%' }, { id: 'r32', n: '滑步', max: 2, sk: 'r_evade', dur: .5, d: '闪避多持续 0.5 秒' },
+      { id: 'r33', n: '影袭', max: 1, row: 1, flag: 'shcrit', sk: 'r_step', cd: -4, d: '影步的冷却缩短 4 秒，影步之后 4 秒内暴击率 +60%。野外和副本中，溢出部分转为暴击伤害，最多 +20%' }, { id: 'r34', n: '疾风', max: 1, row: 2, learn: 'r_flurry', rep: 'r_evade', d: '学会「疾风」：8 秒内出手不耗能量' }] },
   ],
   priest: [
     { n: '祈愈', role: 'heal', d: '治疗 · 加得多，加得久', t: [
@@ -72,10 +72,10 @@ const TREE = {
       { id: 'm11', n: '炽焰', max: 3, sk: 'm_bolt', dmg: .1, d: '炎弹伤害 +10%' }, { id: 'm12', n: '燃心', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
       { id: 'm13', n: '连珠', max: 1, row: 1, flag: 'hotstreak', sk: 'm_bolt', d: '主修炎系并装备炎爆后，炎弹暴击只强化炎爆。点出连珠后，炎环也能触发焰心，全自动也生效。对战中只提供瞬发' }, { id: 'm14', n: '炎爆', max: 1, row: 2, learn: 'm_pyro', rep: 'm_ice', d: '学会炎爆，读条 2 秒，命中后灼烧 6 秒。主修炎系并装备后，炎弹暴击刷新炎爆（每 8 秒最多一次），8 秒内下一发炎爆瞬发，只耗四成法力，直接伤害提高 25%' }] },
     { n: '冰', d: '冻住再打碎', t: [
-      { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, d: '霜环的冷却缩短 2 秒' },
+      { id: 'm21', n: '寒锋', max: 3, sk: 'm_ice', dmg: .15, d: '冰刺伤害 +15%' }, { id: 'm22', n: '霜纹', max: 2, sk: 'm_ring', cd: -2, flag: 't_frostrune', d: '霜环的冷却缩短 2 秒，寒弹伤害 +4%' },
       { id: 'm23', n: '碎冰', max: 1, row: 1, flag: 'shatter', sk: 'm_ice', d: '冰刺打中的目标 5 秒内带着寒气；对带寒气、被减速或定住的目标，暴击率 +40%' }, { id: 'm24', n: '冰封', max: 1, row: 2, learn: 'm_freeze', rep: 'm_meteor', d: '学会「冰封」：把周围的怪冻住 4 秒并造成伤害' }] },
     { n: '雷', d: '连着出手叠充能', t: [
-      { id: 'm31', n: '导能', max: 3, sk: 'm_bolt', cast: -.1, d: '炎弹的读条缩短 0.1 秒' }, { id: 'm32', n: '聚气', max: 2, stat: 'regen', v: .08, d: '法力回复 +8%' },
+      { id: 'm31', n: '导能', max: 3, sk: 'm_bolt', cast: -.1, d: '炎弹的读条缩短 0.1 秒' }, { id: 'm32', n: '聚气', max: 2, flag: 't_conduct', ic: 'chain', on: 'm_chain', d: '带有充能时，连环电伤害 +8%' },
       { id: 'm33', n: '充能', max: 1, row: 1, flag: 'charge', ic: 'quick', d: '每放一个技能叠一层「充能」（最多 4 层，4 秒不出手就散），每层伤害 +5%' }, { id: 'm34', n: '连环电', max: 1, row: 2, learn: 'm_chain', rep: 'm_ice', d: '学会「连环电」：一道电在最多 4 个怪之间跳' }] },
   ],
 };
@@ -98,9 +98,9 @@ const TREE_MORE = {
       { id: 'w1b', n: '镇岳', max: 1, row: 5, flag: 't_cap', learn: 'w_mount', rep: 'w_charge', d: '学会「镇岳」：立地 10 秒，身边队友挨的伤害三成转到你身上，你自己只挨六成，身边的怪都来打你' }],
     [ // 破阵：破甲叠得更深、叠满了一刀引爆，断岳横着扫，招牌是跳进人堆
       { id: 'w25', n: '深创', max: 3, row: 1, flag: 't_sunder5', ic: 'rend', col: '#e0a070', d: '破甲最多叠的层数 +1（3 层 → 6 层）' },
-      { id: 'w26', n: '岳势', max: 3, row: 2, sk: 'w_cleave', cost: -.143, d: '断岳耗的怒气 −5' },
+      { id: 'w26', n: '岳势', max: 3, row: 2, sk: 'w_cleave', dmg: .05, d: '断岳伤害 +5%' },
       { id: 'w27', n: '崩甲', max: 1, row: 3, flag: 't_shatter', ic: 'exec', col: '#f0a060', d: '破甲叠满以后，下一记重斩把它引爆：每层再打一截伤害，小怪晕 1.5 秒；破甲掉一半接着叠' },
-      { id: 'w28', n: '踏阵', max: 3, row: 3, flag: 't_chargesunder', sk: 'w_charge', cd: -2, d: '冲锋的冷却缩短 2 秒；冲锋撞上的目标直接叠两层破甲' },
+      { id: 'w28', n: '踏阵', max: 3, row: 3, flag: 't_chargesunder', sk: 'w_charge', cd: -2, d: '每点使冲锋的冷却缩短 2 秒，冲锋撞上后直接叠两层破甲' },
       { id: 'w29', n: '横岳', max: 1, row: 4, flag: 't_sweep', ic: 'cleave', col: '#f0a060', on: 'w_cleave', d: '断岳改成横着一扫：身前的怪全挨，每只按它自己身上的破甲算' },
       { id: 'w2a', n: '战意', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每引爆一次破甲，8 秒内你的伤害 +3%' },
       { id: 'w2b', n: '破军', max: 1, row: 5, flag: 't_cap', learn: 'w_army', rep: 'w_wall', d: '学会「破军」：跳到目标身边砸地，身边的怪全部叠满破甲；之后 6 秒断岳不耗怒气' }],
@@ -109,7 +109,7 @@ const TREE_MORE = {
       { id: 'w36', n: '怒涛', max: 3, row: 2, sk: 'w_rage', cd: -5, d: '狂暴的冷却缩短 5 秒' },
       { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
       { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
-      { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下三成半伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
+      { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下六成伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
       { id: 'w3a', n: '狂血', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '暴击的伤害 +3%' },
       { id: 'w3b', n: '怒海', max: 1, row: 5, flag: 't_ragesea', ic: 'rage', col: '#ff5030', d: '狂暴期间每暴击一次，狂暴多 0.5 秒（最多多 2.5 秒）；狂暴结束时炸开一圈怒浪，这次狂暴里暴击越多越疼' }],
   ],
@@ -144,13 +144,13 @@ const TREE_MORE = {
       { id: 'h15', n: '凝神', max: 3, row: 1, flag: 't_steadydmg', ic: 'aim', col: '#f0e0a0', on: 'h_aim', d: '蓄势触发的那一发瞄射少耗 8 点专注、伤害 +12%' },
       { id: 'h16', n: '透甲', max: 3, row: 2, sk: 'h_pierce', cast: -.3, dmg: .1, d: '穿云箭的读条缩短 0.3 秒、伤害 +10%' },
       { id: 'h17', n: '连弦', max: 1, row: 3, flag: 't_chainstring', ic: 'quick', col: '#f0e0a0', on: 'h_aim', d: '蓄势的瞄射打出去，速射立刻冷却好、还你 10 点专注——速射、瞄射、速射、瞄射连成一串' },
-      { id: 'h18', n: '退射', max: 3, row: 3, flag: 't_rollshot', sk: 'h_roll', cd: -1, d: '翻滚的冷却缩短 1 秒；翻滚之后下一发瞄射不用读条' },
+      { id: 'h18', n: '退射', max: 3, row: 3, flag: 't_rollshot', sk: 'h_roll', cd: -1, d: '每点使翻滚的冷却缩短 1 秒，翻滚后下一发瞄射不用读条' },
       { id: 'h19', n: '追雨', max: 1, row: 4, flag: 't_followrain', ic: 'rain', col: '#d8c890', on: 'h_rain', d: '箭雨改成钉在目标身上：它走到哪下到哪，时间 3 秒 → 4 秒' },
       { id: 'h1a', n: '鹰目', max: 3, row: 4, flag: 't_eagle', ic: 'st_crit', d: '离目标远（260 码以外）时，伤害 +6%' },
       { id: 'h1b', n: '穿杨', max: 1, row: 5, flag: 't_hundred', ic: 'pierce', col: '#9fd8ff', d: '每第三发瞄射变成「穿杨」：读条减半、必定暴击、打穿一条线上所有的怪' }],
     [ // 驭兽：契兽咬得快、跟着速射补口，护主，招牌是契兽长成兽王
       { id: 'h25', n: '野性', max: 3, row: 1, flag: 't_petspeed', ic: 'paw', col: '#d8a060', d: '契兽咬得更快：每口的间隔 −0.1 秒（1.4 秒 → 1.1 秒）' },
-      { id: 'h26', n: '猛咬', max: 3, row: 2, sk: 'h_bite', cd: -1.5, d: '扑咬的冷却缩短 1.5 秒' },
+      { id: 'h26', n: '猛咬', max: 3, row: 2, flag: 't_bitebleed', ic: 'bite', on: 'h_bite', d: '扑咬的流血伤害 +10%' },
       { id: 'h27', n: '呼应', max: 1, row: 3, flag: 't_echo', ic: 'bite', col: '#e0b070', on: 'h_quick', d: '你的速射一出手，契兽马上跟着补咬一口' },
       { id: 'h28', n: '护主', max: 3, row: 3, flag: 't_guardian', ic: 'paw', col: '#c0d0e0', d: '契兽替你挡着：受到的伤害 −5%' },
       { id: 'h29', n: '扑断', max: 1, row: 4, flag: 't_petintr', ic: 'conc', col: '#e0b860', on: 'h_conc', d: '震箭改成契兽扑上去打断：伤害翻倍；断成了契兽狂咬 4 秒（咬得快一倍）' },
@@ -171,7 +171,7 @@ const TREE_MORE = {
       { id: 'r16', n: '透心', max: 3, row: 2, sk: 'r_stab', cd: -.5, d: '背刺的冷却缩短 0.5 秒' },
       { id: 'r17', n: '连杀', max: 1, row: 3, flag: 't_chainkill', ic: 'exec', col: '#f0603c', on: 'r_exec', d: '在目标背后用处决花满 5 个连击点，立刻还你 3 个' },
       { id: 'r18', n: '鬼影', max: 3, row: 3, flag: 't_ghost', ic: 'evade', col: '#b58cf0', on: 'r_step', d: '影步之后 1 秒内躲开所有近身攻击' },
-      { id: 'r19', n: '背割', max: 1, row: 4, flag: 't_backcut', ic: 'rend', col: '#e0d0c0', on: 'r_cut', d: '撕裂在目标背后出手时多得 1 个连击点' },
+      { id: 'r19', n: '背割', max: 1, row: 4, flag: 't_backcut', ic: 'rend', col: '#e0d0c0', on: 'r_cut', d: '撕裂在目标背后出手时多得 1 个连击点。处决溅射附近最多 3 个交战目标，各五成伤害' },
       { id: 'r1a', n: '夺命', max: 3, row: 4, flag: 't_ruthless', ic: 'st_crit', d: '近身暴击时有 20% 几率多得 1 个连击点' },
       { id: 'r1b', n: '无影', max: 1, row: 5, flag: 't_cap', learn: 'r_phantom', rep: 'r_evade', d: '学会「无影」：连闪三下，在身边三只怪（不够就同一只）背后各刺一刀、必定暴击，最后回到目标背后，连击点攒满' }],
     [ // 淬毒：毒能叠层、处决引爆毒，影步带毒，招牌是毒雾跟着人走
@@ -182,12 +182,12 @@ const TREE_MORE = {
       { id: 'r29', n: '毒步', max: 1, row: 4, flag: 't_poisonstep', ic: 'shadow', col: '#90d060', on: 'r_step', d: '影步改成带毒：闪到背后的同时，给目标和它身边的怪各叠一层淬毒' },
       { id: 'r2a', n: '腐骨', max: 3, row: 4, flag: 't_rot', ic: 'rend', col: '#b0e060', on: 'r_cut', d: '目标身上你的毒每有一层，你的撕裂伤害 +2%' },
       { id: 'r2b', n: '蛊身', max: 1, row: 5, flag: 't_plaguebody', ic: 'cloud', col: '#c0f080', on: 'r_cloud', d: '毒雾改成跟着你走、更大（半径 150），烟里的怪每秒叠一层淬毒；中了毒的怪一死，毒跳到身边最近的两只身上' }],
-    [ // 影遁：必暴击的时间更长、暴击缩影步，撕裂扫一片，招牌是疾风里来去无形
-      { id: 'r35', n: '残影', max: 3, row: 1, flag: 't_shadowlong', ic: 'shadow', col: '#b58cf0', on: 'r_step', d: '影步之后必定暴击的时间 +1 秒（4 秒 → 7 秒）' },
+    [ // 影遁：影步的暴击加成更高、暴击缩影步，撕裂扫一片，招牌是疾风里来去无形
+      { id: 'r35', n: '残影', max: 3, row: 1, flag: 't_shadowcrit', ic: 'shadow', col: '#b58cf0', on: 'r_step', d: '影步后 4 秒内暴击率再 +5%' },
       { id: 'r36', n: '御风', max: 3, row: 2, sk: 'r_flurry', cd: -4, d: '疾风的冷却缩短 4 秒' },
-      { id: 'r37', n: '影返', max: 1, row: 3, flag: 't_shadowloop', ic: 'shadow', col: '#d0b0ff', on: 'r_step', d: '必定暴击的那几秒里，暴击的伤害再 +20%，每暴击一次影步的冷却 −1 秒、回 4 点能量' },
+      { id: 'r37', n: '影返', max: 1, row: 3, flag: 't_shadowloop', ic: 'shadow', col: '#d0b0ff', on: 'r_step', d: '影步后的 4 秒内，暴击的伤害再 +20%，每暴击一次影步的冷却 −1 秒、回 4 点能量' },
       { id: 'r38', n: '遁形', max: 3, row: 3, flag: 't_vanish', ic: 'evade', col: '#c0d0e0', d: '生命掉到四成以下时，自动闪避 3 秒。冷却 90 / 70 / 50 秒（点 1 / 2 / 3 点）' },
-      { id: 'r39', n: '风刃', max: 1, row: 4, flag: 't_windblade', ic: 'flurry', col: '#d8c040', on: 'r_cut', d: '撕裂改成风刃：身前的怪一刀全砍到（连击点还是 1 个）' },
+      { id: 'r39', n: '风刃', max: 1, row: 4, flag: 't_windblade', ic: 'flurry', col: '#d8c040', on: 'r_cut', d: '撕裂改成风刃：身前的怪一刀全砍到（连击点还是 1 个）。处决溅射附近最多 3 个交战目标，各五成伤害' },
       { id: 'r3a', n: '掠影', max: 3, row: 4, flag: 't_shadowenergy', ic: 'st_regen', on: 'r_step', d: '每次影步回 15 点能量，之后 6 秒伤害 +5%' },
       { id: 'r3b', n: '风影', max: 1, row: 5, flag: 't_windshadow', ic: 'flurry', col: '#ffe070', on: 'r_flurry', d: '疾风多 4 秒；疾风期间伤害 +12%，每一刀出手前先绕到目标背后，必定暴击' }],
   ],
@@ -220,27 +220,27 @@ const TREE_MORE = {
   mage: [
     [ // 炎：没暴击就越来越烫，连珠追一发，霜环变炎环，招牌是朱雀
       { id: 'm15', n: '薪火', max: 3, row: 1, flag: 't_kindling', ic: 'flame', col: '#f0a050', on: 'm_bolt', d: '炎弹没暴击，下一发炎弹暴击 +1%——一直叠到暴击为止' },
-      { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', cd: -.5, d: '炎爆的冷却缩短 0.5 秒' },
+      { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', dmg: .06, d: '炎爆伤害 +6%' },
       { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后，追加一团火，造成两成伤害' },
-      { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '瞬步的冷却缩短 2 秒；瞬步的地方留下一圈火，烧 4 秒' },
+      { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，瞬步的地方留下一圈火，烧 4 秒' },
       { id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'ring', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
       { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
       { id: 'm1b', n: '朱雀', max: 1, row: 5, flag: 't_cap', learn: 'm_phoenix', rep: 'm_meteor', d: '学会「朱雀」：召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系四阶时，每次召唤后的首次暴击触发焰心）' }],
     [ // 冰：冰刺更勤，暴击炸开寒气，炎弹变寒弹，招牌是北冥寒潮
-      { id: 'm25', n: '冰棱', max: 3, row: 1, sk: 'm_ice', cd: -.3, d: '冰刺的冷却缩短 0.3 秒' },
+      { id: 'm25', n: '冰棱', max: 3, row: 1, flag: 't_iceshard', ic: 'ice', on: 'm_ice', d: '强化冰刺伤害 +15%' },
       { id: 'm26', n: '凝寒', max: 3, row: 2, sk: 'm_freeze', cd: -2, d: '冰封的冷却缩短 2 秒' },
-      { id: 'm27', n: '冰裂', max: 1, row: 3, flag: 't_icesplit', ic: 'ice', col: '#c0f0ff', on: 'm_ice', d: '冰刺、寒弹打带寒气的目标打出暴击时，寒气炸开：身边的怪各挨一半，都带上寒气' },
-      { id: 'm28', n: '冰甲', max: 3, row: 3, flag: 't_icearmor', ic: 'freeze', col: '#c0d0e0', d: '受到的伤害 −3%；近身打你的怪带上寒气' },
+      { id: 'm27', n: '冰裂', max: 1, row: 3, flag: 't_icesplit', ic: 'ice', col: '#c0f0ff', on: 'm_ice', d: '冰刺、寒弹打带寒气的目标打出暴击时，寒气炸开：身边的怪各挨三成，都带上寒气' },
+      { id: 'm28', n: '冰甲', max: 3, row: 3, flag: 't_icearmor', ic: 'freeze', col: '#c0d0e0', d: '每点使受到的伤害 −3%，近身打你的怪带上寒气' },
       { id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒、伤害多两成半，打中带上寒气（小怪还减速）' },
       { id: 'm2a', n: '冰心', max: 3, row: 4, flag: 't_frozenheart', ic: 'st_crit', d: '带着寒气的目标挨你的伤害 +6%' },
-      { id: 'm2b', n: '北冥', max: 1, row: 5, flag: 't_cap', learn: 'm_abyss', rep: 'm_ring', d: '学会「北冥」：在目标脚下招来 8 秒寒潮（半径 160），里面的怪每秒挨冻、一直带着寒气，小怪被减速' }],
+      { id: 'm2b', n: '北冥', max: 1, row: 5, flag: 't_cap', learn: 'm_abyss', rep: 'm_meteor', d: '学会「北冥」：在目标脚下招来 8 秒寒潮（半径 160），里面的怪每秒挨冻、一直带着寒气，小怪被减速' }],
     [ // 雷：充能叠得更高、叠满放电，断咒带雷，招牌是九霄落雷
       { id: 'm35', n: '蓄电', max: 3, row: 1, flag: 't_chargemax', ic: 'quick', col: '#b58cf0', d: '充能最多叠的层数 +1（4 层 → 7 层）' },
       { id: 'm36', n: '多跳', max: 3, row: 2, sk: 'm_chain', cd: -1, d: '连环电的冷却缩短 1 秒' },
       { id: 'm37', n: '放电', max: 1, row: 3, flag: 't_discharge', ic: 'chain', col: '#d0b0ff', d: '充能叠满以后再出手，放出一道雷：打目标和它身边的怪，充能有几层就有几份；放完充能清零' },
-      { id: 'm38', n: '雷遁', max: 3, row: 3, flag: 't_blinkguard', sk: 'm_blink', cd: -2, d: '瞬步的冷却缩短 2 秒；瞬步之后 3 秒内受到的伤害 −8%' },
+      { id: 'm38', n: '雷遁', max: 3, row: 3, flag: 't_blinkguard', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，并使瞬步后 3 秒内受到的伤害 −8%' },
       { id: 'm39', n: '雷锁', max: 1, row: 4, flag: 't_thunderlock', ic: 'counter', col: '#b58cf0', on: 'm_counter', d: '断咒改成雷锁：打断的同时劈一道雷，小怪定住 3 秒（首领减速），充能直接叠满' },
-      { id: 'm3a', n: '雷心', max: 3, row: 4, flag: 't_stormheart', ic: 'st_regen', d: '充能 8 秒不出手才散（原来 4 秒），每层充能再 +1% 伤害' },
+      { id: 'm3a', n: '雷心', max: 3, row: 4, flag: 't_stormheart', ic: 'st_regen', d: '每点使每层充能再 +1% 伤害，充能延长至 8 秒' },
       { id: 'm3b', n: '九霄', max: 1, row: 5, flag: 't_cap', learn: 'm_storm', rep: 'm_meteor', d: '学会「九霄」：10 秒内你每放一个技能，天上落一道雷劈你的目标（充能越多越疼），充能不会散' }],
   ],
 };
@@ -277,7 +277,7 @@ const lvSkills = ch => (LV_SK[ch.cls] || []).filter(id => SK[id].lv <= ch.lv);
 const LV_DROP = { warrior: ['w_taunt', 'w_wall', 'w_reflect', 'w_mount', 'w_charge'] };
 function lvLearn(ch) {
   if (!ch || !ch.bar || !LV_SK[ch.cls] || roleOfChar(ch) !== 'dps') return ch;
-  for (const id of lvSkills(ch)) { if (ch.bar.indexOf(id) >= 0 || (ch.lvOff && ch.lvOff[id])) continue; let j = -1; for (const x of LV_DROP[ch.cls]) if (j < 0) j = ch.bar.indexOf(x); if (j >= 0) ch.bar[j] = id }
+  for (const id of lvSkills(ch)) { if (ch.bar.indexOf(id) >= 0 || (ch.lvOff && ch.lvOff[id])) continue; let j = -1; for (const x of LV_DROP[ch.cls]) if (j < 0 && !(x === 'w_charge' && ch.tal?.w28)) j = ch.bar.indexOf(x); if (j >= 0) ch.bar[j] = id }
   return ch;
 }
 /* 玩家在技能页自己把等级技能换下来了：记住，以后升级、点天赋、读档都不再自动放回去；自己再放上去就取消（25_char.js 的 barSwap 开头调） */
@@ -293,7 +293,7 @@ const talPoints = lv => Math.max(0, lv - 1);
    一个都找不到就返回 -1：不上技能栏，放在技能页「没带上」那一排，自己换 */
 const TAL_CORE = { warrior: ['w_slash'], paladin: ['pl_strike', 'pl_light'], hunter: ['h_aim', 'h_quick'], rogue: ['r_cut', 'r_exec'], priest: ['p_smite', 'p_mend', 'p_hot'], mage: ['m_bolt', 'm_ice'] };      // 打法离不开的，新技能不顶它们
 function talRepSlot(ch, t) {
-  if (LV_DROP[ch.cls] && roleOfChar(ch) === 'dps') for (const x of LV_DROP[ch.cls]) { const j = ch.bar.indexOf(x); if (j >= 0) return j }      // 输出位置的战士：先顶坦克技能，再顶冲锋
+  if (LV_DROP[ch.cls] && roleOfChar(ch) === 'dps') for (const x of LV_DROP[ch.cls]) { if (x === 'w_charge' && ch.tal?.w28) continue; const j = ch.bar.indexOf(x); if (j >= 0) return j }      // 输出位置的战士：先顶坦克技能，再顶冲锋
   if (TANK_TAUNT[ch.cls] && roleOfChar(ch) === 'tank') return tankSlot(ch);      /* 坦克位置：只顶这个位置用不上的格子（乙，见下面） */
   const C = CLS[ch.cls], ik = INTR_SK[ch.cls], keep = {}; for (const id of TAL_CORE[ch.cls]) keep[id] = 1; for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id]) { if (TAL[id].sk) keep[TAL[id].sk] = 1; if (TAL[id].on) keep[TAL[id].on] = 1 }
   for (let i = ch.bar.length - 1; i > 0; i--) { const id = ch.bar[i]; if (id && C.sk.indexOf(id) > 0 && id !== ik && !keep[id]) return i }

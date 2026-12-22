@@ -117,6 +117,14 @@ function khFrontExec(g,u,tg,m,n,a) {
   const shadow=a?.data?.echo && n===5 && tg.hp<tg.hpMax*.25;
   const hit=dealDmg(g,u,tg,(50+72*n)*m*(tg.hp<tg.hpMax*.35?1.6:1),{phys:1,melee:1});
   const dmg=hit<0?-hit-1:hit;
+  if (dmg>0 && u.alive && (u.flags.t_windblade || u.flags.t_backcut)) {
+    let count=0;
+    for (const e of t2foes(g,u,tg.x,tg.y,120)) {
+      if(e===tg || !khFrontEnemy(u,e))continue;
+      dealDmg(g,u,e,(50+72*n)*m*.5,{phys:1,melee:1,khExtra:1});
+      if(++count===3)break;
+    }
+  }
   if (shadow && dmg>0 && tg.alive && u.alive) {
     dealDmg(g,u,tg,dmg*.3,{raw:1,nocrit:1,khEcho:1,khExtra:1});
   }
@@ -227,7 +235,7 @@ khRegister('rogue',[
       if (++z.n===1) gainRes(u,5);
       if (p.rank<2 || z.locked || (z.n<2 && !(p.rank>=4 && u.flags.t_windshadow && hasBuff(u,'flurry')))) return;
       z.ready=!!khOffer(g,u,{self:true,bypass:true,strict:true,free:true,dur:z.until-g.t,
-        desc:'再次点击影步返回残影处。保留原冷却，不会重新获得必暴。'+(p.rank>=3?'影返时恢复 30 能量，残影追击当前目标。':'')});
+        desc:'再次点击影步返回残影处。保留原冷却，不会重新获得暴击率加成。'+(p.rank>=3?'影返时恢复 30 能量，残影追击当前目标。':'')});
     },
     note(g,u,p) {
       const z=p.s.shade;
