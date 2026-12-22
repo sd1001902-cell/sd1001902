@@ -16,6 +16,7 @@ function rmBuff(u, id, by) { const i = u.buffs.findIndex(b => b.id === id && (by
 function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) {
   if (!G.opts.noev) G.ev.push(o);
+  if(o.k==='wipe'&&G.player?.khOr)khOrReset(G);
   if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
   if ((o.k==='sk'||o.k==='finish')&&G.player?.flags?.khOrange&&o.u===G.player.id)khOrAct(G,G.player,o);      /* 天赋橙装（combat/orange.js） */
   if (G.khDuty && o.k !== 'khDuty' && o.k !== 'dmg' && o.k !== 'heal') khDutyEvent(G, o);
@@ -109,7 +110,8 @@ function refreshHero(G, ps) {
     khClear(G,'m_pyro');
   }
   if(G.player.flags?.khLegend!==ps.flags?.khLegend)khLegendReset(G);
-  if(G.player.flags?.khOrange!==ps.flags?.khOrange)khOrReset(G);
+  if(G.ks?.go&&G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';
+  if(G.player.flags?.khOrange!==ps.flags?.khOrange||G.player.flags?.khOrT!==ps.flags?.khOrT)khOrReset(G);
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
@@ -211,6 +213,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) { if(tg.khWardSource)khHolyWardEnd(G,tg,src); wardEnd(G, tg) } }
   abs+=pathAbs;
   if(src===G.player&&src?.flags?.khLegend==='rogue'&&src.actId==='r_exec'&&o.melee&&!o.khExtra)khLegendState(src).hit=d;
+  if(G.ks&&(o.av||o.ksAff))ksReviewHurt(G,tg,d,o,src);
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
@@ -231,6 +234,8 @@ function dealDmg(G, src, tg, amt, o) {
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0) kill(G, tg, src);
   else if(khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
+  if(G.ks && src?.team===0 && tg.team===1 && tg.alive && tg.hp>0 && d>0 &&
+     !o.ksAff && !o.khEcho && (tg.ksRage||tg.ksSoftUntil>G.t))ksExploit(G,tg,d);
   return crit ? -d - 1 : d;
 }
 function healU(G, src, tg, amt, raw, periodic) {
@@ -246,6 +251,10 @@ function healU(G, src, tg, amt, raw, periodic) {
   if (src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
   if (tg.habs > 0) { amt = habsEat(G, src, tg, amt, raw); if (amt <= 0) return 0 }      /* 团本：噬心先吃掉治疗 */
   if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor((raw ? amt : amt * src.pow) + .5)); tg.hp += v;
+  if(G.ks?.go&&!G.ks.done&&src?.team===0&&tg.team===0&&G.pull&&G.party.includes(src)&&G.party.includes(tg)){
+    const r=ksReview(G),full=Math.max(0,Math.round(raw?amt:amt*src.pow));
+    r.heals+=full;r.over+=Math.max(0,full-v);
+  }
   if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
   if(src===G.player && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;

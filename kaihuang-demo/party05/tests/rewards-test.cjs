@@ -22,7 +22,8 @@ function fixtures(){
     const members=SAVE.soc.P.filter(p=>p.f===CH.fac);
     if(withGuild){
       const g=guildNew(CH,'同队公会',0,0),p=members.find(p=>p.c===CH.cls);
-      p.L=LV_CAP;p.g=0;p.kit={eq:khGuildStarter(p,LV_CAP),log:[]};
+      // 用已登记旅人测试会员收取战利品，其绿装不会按居民秘境分回补。
+      p.khHost=CH.id;p.L=LV_CAP;p.g=0;p.kit={eq:khGuildStarter(p,LV_CAP),log:[]};
       g.mem.push({i:p.i,j:socDayN(socNow()),t:socNow()-1000});
       members.splice(members.indexOf(p),1);members.unshift(p);
     }

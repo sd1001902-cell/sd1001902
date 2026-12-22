@@ -141,6 +141,128 @@ function run(){
     const {g,p}=fight('mage',1);
     check.ok(khOrReady(g,p));g.kind='arena';check.ok(!khOrReady(g,p));g.kind='bg';check.ok(!khOrReady(g,p));
   }
+  // 三系升阶。用同样的 T3 装备与木桩核对来源占比，真正的火、冰、雷事件都须命中。
+  const results=[];
+  for(const ti of [0,1,2]){
+    const shares=[];
+    for(const rank of [1,2,3]){
+      const sample=[];
+      for(let seed=45119;seed<45124;seed++){
+        const {ch,g,p,id}=fight('mage',ti,{seed});
+        const gear={weapon:'khlegend_mage_57',trinket:'nt_dragon_trinket',trinket2:'nt_rider_trinket',
+          ring2:'rare6_nt_king',back:'nt_dragon_back',neck:'nt_dragon_neck',wrist:'nt_dragon_wrist'+CLS.mage.at};
+        for(const slot of SLOTS)ch.eq[slot]=gear[slot]||'set3_mage_'+slot;
+        ch.eq[ITEM[id].slot]=id;
+        if(rank>1)ch.khOrT={[id]:rank};
+        refreshHero(g,charStats(ch));
+        check.equal(p.flags.khOrT,rank);
+        const from=fired.length;
+        step(g,120,true);
+        sample.push(share(g,p,id)*100);
+        const effects=fired.slice(from);
+        if(rank===3)for(const k of [['dive'],['echo'],['stake','awake','spark']][ti])check.ok(effects.includes('mage'+ti+':'+k),'三阶事件 '+k);
+        else for(const k of ['dive','echo','awake'])check.ok(!effects.includes('mage'+ti+':'+k));
+      }
+      const mean=sample.reduce((x,y)=>x+y,0)/sample.length;
+      shares.push(+mean.toFixed(2));
+      check.ok(mean>=[6,10,13][rank-1]&&mean<=[10,12,15][rank-1],ti+' 系 '+rank+' 阶占比 '+mean);
+    }
+    results.push(shares);
+  }
+  for(const i of [1,2]){
+    const v=results.map(r=>r[i]);check.ok(Math.max(...v)-Math.min(...v)<2);
+  }
+  console.log('五种子 120 秒 T3 单体木桩，橙装占比 %（炎、冰、雷）',JSON.stringify(results));
+  // 炎爆只能引爆有蓄能的凤火。追加伤害不递归、不多生成朱雀。
+  {
+    const {g,p,b}=fight('mage',0);
+    p.flags.khOrT=3;g.led=ledNew();
+    const impact=(id,ex={})=>{
+      g.led.at(p.id,id);
+      khOrHit(g,p,b,100,true,{khFrom:id,...ex});
+      khOrFlush(g);
+    };
+    impact('m_pyro');const first=p.khOr.fire;
+    impact('m_pyro');check.equal(p.khOr.fire,first);
+    for(let i=0;i<8;i++)impact('m_bolt');
+    check.equal(p.khOr.fire.until,10);
+    const old=first.sum;
+    impact('m_bolt',{khOr:1});check.equal(first.sum,old);
+    impact('m_pyro');check.notEqual(p.khOr.fire,first);check.equal(p.khOr.fire.sum,0);
+    check.ok(p.khOr.bird.until===8);
+    const bird=p.khOr.bird;impact('m_pyro');check.equal(p.khOr.bird,bird);
+    const enemy=mkMob(g,'t_fei',40,30,10,{face:0});enemy.combat=true;p.target=enemy.id;b.alive=false;
+    khOrTick(g,p);check.equal(bird.tid,enemy.id);
+    ev(g,{k:'wipe'});check.equal(p.khOr,null);
+  }
+  // 进入冰面后移动读条，短暂擦边容错，持续走出后中断。竞技场和战场不保留效果。
+  {
+    const {g,p,b}=fight('mage',1);
+    p.flags.khOrT=3;khOrState(p);khOrIce(g,p,b,200);
+    p.mx=.1;p.my=0;
+    check.equal(castSk(g,p,'m_bolt',true),'ok');
+    check.ok(p.cast&&p.cast.dur<skv(p,'m_bolt','cast'));
+    for(let i=0;i<60;i++){g.t+=TICK;unitUpdate(g,p,TICK)}
+    check.ok(!p.cast&&g.proj.some(o=>o.s===p.id));
+    check.equal(castSk(g,p,'m_bolt',true),'ok');
+    p.y=57;g.t+=.1;unitUpdate(g,p,TICK);check.ok(p.cast);
+    g.t+=.1;unitUpdate(g,p,TICK);check.ok(!p.cast);
+    p.y=0;g.kind='arena';check.ok(!khOrSkate(g,p));
+    g.kind='bg';check.ok(!khOrSkate(g,p));
+    g.kind='field';khOrReset(g);check.ok(!khOrSkate(g,p));
+  }
+  {
+    const {g,p,b}=fight('mage',2);
+    p.flags.khOrT=3;g.led=ledNew();
+    p.stk=null;doSkill(g,p,'m_chain',b);check.ok(!p.khOr?.list.length);
+    p.stk={id:'charge',n:t2charge(p),t:4};doSkill(g,p,'m_chain',b);
+    check.equal(p.khOr.list.length,1);
+    doSkill(g,p,'m_blink',null);
+    check.equal(p.khOr.list[0].x,p.x);check.equal(p.khOr.list[0].y,p.y);
+    for(let i=0;i<4;i++)khOrStake(g,p,b);
+    check.equal(p.khOr.list.length,2);
+    const s=p.khOr;s.dragons=0;
+    for(let i=0;i<3;i++)khOrLightning(g,p,b,s,50);
+    check.equal(s.awake.free,3);
+    for(let i=0;i<3;i++){
+      p.gcd=0;p.cds.m_bolt=0;p.res=p.resMax;
+      check.equal(castSk(g,p,'m_bolt',true),'ok');check.equal(s.awake.free,2-i);check.ok(!p.cast);
+    }
+    for(let i=1;i<=6;i++){g.t=i;khOrTick(g,p)}
+    check.ok(!s.awake);g.t=9;khOrTick(g,p);check.equal(s.list.length,0);
+  }
+  // 试炼按阶位和穿戴判断。高层向下兼得，搭车同样算。跨周回拨和连点不能多发。
+  {
+    const {ch,g,p,id}=fight('mage',0);
+    addChar(ch);const wk=weekKey(Date.now());
+    const run=(lv,inTime=true,week=wk,key=p.flags.khOrange)=>{
+      const out={lv,inTime};
+      khOrKeystone(ch,{ks:{own:false,orKey:key},player:p},out,week);return out;
+    };
+    check.ok(!run(12,false).weekShards&&!ch.khOrTry);
+    check.equal(run(8).weekShards,1);check.equal(ch.khOrTry[id].lv,8);
+    check.equal(run(9,true,wk,'').orTrial,undefined);check.equal(ch.khOrTry[id].lv,8);
+    check.equal(run(10).weekShards,1);check.equal(run(10).weekShards,undefined);
+    check.equal(run(11,true,weekKey(Date.now()+7*864e5)).weekShards,2);
+    check.ok(!run(12).weekShards);check.equal(ch.khShards,4);
+    check.ok(!khOrAscend(ch,id,1,saveGame));ch.khShards=34;
+    check.ok(!khOrAscend(ch,id,1,()=>false));check.equal(ch.khShards,34);check.ok(!ch.khOrT);
+    check.ok(!khOrAscend(ch,id,1,()=>{throw Error('模拟写入失败')}));
+    check.ok(khOrAscend(ch,id,1,saveGame));check.equal(ch.khShards,24);
+    check.ok(!khOrAscend(ch,id,1,saveGame));check.ok(!khOrAscend(ch,id,2,saveGame));
+    check.equal(khOrTrial(ch,0,true,{khOrange:'mage1'}),'');check.equal(ch.khOrTry[id].boss,0);
+    const globalG=G;
+    G=newDungeon(charStats(ch),'youdu',45119,{heroic:true,from:0,done:[]});
+    khQueueLoot('t_taotie',true);check.equal(ch.khOrTry[id].boss,1);
+    check.ok(ch.khLoot[0].orTrial.includes('三阶'));G=globalG;
+    check.ok(khOrAscend(ch,id,2,saveGame));check.equal(ch.khShards,0);check.equal(ch.khOrT[id],3);
+    check.ok(!khOrAscend(ch,id,2,saveGame));
+    const disk=JSON.parse(khReadDisk());khCheckImport(disk);
+    const saved=disk.chars[disk.cur];check.equal(saved.khOrT[id],3);
+    saved.khOrT[id]=4;check.throws(()=>khCheckImport(disk),/阶位/);
+    saved.khOrT[id]=3;saved.khOrTry[id].boss=5;check.throws(()=>khCheckImport(disk),/试炼/);
+    saved.khOrTry[id].boss=1;saved.khOrWeek.n=3;check.throws(()=>khCheckImport(disk),/每周碎片/);
+  }
   // 守誓：灼地烧满 30 次套盾
   {
     const {g,p}=fight('paladin',0,{tough:true});

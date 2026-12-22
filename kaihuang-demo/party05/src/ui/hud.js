@@ -450,7 +450,7 @@ function khMountBadge(c,g){
   c.beginPath();c.lineWidth=3.9;c.lineCap='square';c.strokeStyle=ink;
   c.moveTo(-6.6,2.1);c.bezierCurveTo(-11,-16,11,-16,6.6,2.1);c.stroke();
   c.fillStyle='#4c3822';for(let q=-1;q<=1;q+=2){c.fillRect(q*7-1,-3,1.7,1.7);c.fillRect(q*5-1,-9,1.7,1.7)}
-  c.textBaseline='alphabetic';txt(c,blocked?'交战':on?'下马':CH.khSaddle?'上马':'坐骑',0,14,'600 10px '+FONT,ink,'center',2.4);
+  c.textBaseline='alphabetic';txt(c,blocked?'交战':on?'下马':khSelectedRide(CH)?'上马':'坐骑',0,14,'600 10px '+FONT,ink,'center',2.4);
   c.restore()
 }
 

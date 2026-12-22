@@ -17,6 +17,29 @@ function ksCss() {
 .kss{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .kss button{height:38px;font:600 13px var(--serif)}
 #s-city .spot.ks-red::after,#s-city .meet-gate.ks-red::after{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#ed4a3a;box-shadow:0 0 0 1px #ffc394}
+
+.ks-report{margin:6px auto;max-width:510px;border:1px solid #5f513c;border-radius:4px;text-align:left;font:12px/1.48 var(--serif);color:#c8b9a0;background:#141312;padding:0 10px}
+.ks-report summary{cursor:pointer;font-weight:bold;color:#9fdbd6;line-height:2.55}
+.ks-report div{display:flex;justify-content:space-between;gap:5px;padding:3px 0;border-top:1px solid #393328}
+.ks-report b{font-weight:500;color:#f1debc}
+.ks-report p{margin:0 0 6px;color:#ffe0a0}
+.ks-report small,.ks-honors small{display:block;padding:5px 0;line-height:1.55;color:#b1a68e;font-size:11px}
+.ks-frame .ms-ksstat .ks-record-btn{display:flex;flex-direction:column;justify-content:center;text-align:left;min-width:88px;max-width:144px;height:38px;font:12px/1.4 var(--serif);color:#ffdb95;padding:0 6px;background:#201d18;border:1px solid #776042;border-radius:3px}
+.ks-record-btn small{display:block;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#a6d4d1;font-size:10px}
+.ms-frame .ks-honors>div{box-sizing:border-box;max-height:95%;min-height:0;display:flex;flex-direction:column;text-align:left}
+.ms-frame .ks-honors{grid-template-rows:minmax(0,1fr)}
+.ms-frame .ks-honors header span{margin-left:7px}.ks-honors .ks-scroll{overflow:auto;min-height:0;touch-action:pan-y}
+.ks-honor-row{display:grid;align-items:center;grid-template-columns:12% 24% 1fr 24%;min-height:38px;border-bottom:1px solid #53463277;font:13px var(--serif);color:#a29480}
+.ks-honor-row b,.ks-honor-row small,.ks-honor-row button{text-align:center}
+.ks-honor-row.earned strong,.ks-honor-row.earned b{color:#ffd688}
+.ks-honor-row.earned span{color:#decaa8}
+.ms-frame .ks-honor-row button{font-size:12px;min-height:30px;height:30px}
+.ks-honor-hint{font:12px/1.65 var(--serif);color:#bfddd5}
+.ks-dg-best{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:5px 0 7px}
+.ks-dg-best>div{display:grid;text-align:center;padding:5px 0;background:#161715;font:11px/1.55 var(--serif);color:#b6ac92}
+.ks-dg-best b{color:#eddbb9}
+.ks-dg-best strong{color:#90d5cd}
+@media(max-width:780px){.ks-frame .ms-ksstat .ks-record-btn{width:116px;font-size:11px}.ks-frame .ms-ksstat>span{display:none}.ks-honors header span{letter-spacing:0;font-size:11px}}
 .ksres .ks-outcome{font:700 28px var(--serif);color:#ffe9b0;text-align:center}
 .ksres .ksit{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
 .ksres .ksit b,.ksres .ksit span{white-space:nowrap;writing-mode:horizontal-tb}   /* 别跟背包格子的 .it 撞名，不然装备名会竖着排 */
@@ -57,8 +80,10 @@ function ksSpot() {
   $('#cbar .meet-gate')?.classList?.toggle?.('ks-red',!!CH.ksChest);
   const k = CH.keystone, S = CITY_SPOT[CH.fac], p = S.dg;
   e.style.left = p[0] * 100 + '%'; e.style.top = (p[1] * 100 + 14) + '%';
-  e.innerHTML = cvs('data-ui="dg" data-col="#9fd8e0"', 26) + '<span>秘境碑<small>' + (k ? ksDgN(k.dg) + ' ' + k.lv + ' 层' : '还没有镇石') + '</small></span>';
-  if (ksMail(CH)) saveGame();      // 秘境分高了有人私信求带（一天最多三封）
+  const line=ksScore(CH)>=1700?'刻名 · '+esc(CH.name):k?ksDgN(k.dg)+' '+k.lv+' 层':'还没有镇石';
+  e.innerHTML=cvs('data-ui="dg" data-col="#9fd8e0"',26)+'<span>秘境碑<small>'+line+'</small></span>';
+  const fresh=ksRivalSync(CH,socWorld());
+  if (ksMail(CH)||fresh) saveGame();      // 秘境分高了有人私信求带（一天最多三封）
 }
 
 /* —— 秘境碑：不再单独弹一页，主城秘境碑和副本页的入口都打开集合石里的「秘境」一类（raid/recruit.js 的 MEET） —— */
@@ -80,22 +105,22 @@ function ksChestPick(back) {
 
 /* —— 开本：带自己的镇石进本；进本先降一层并存档，半路退出不会白捡 —— */
 // 自组读取角色保存的秘境队，保留旧世界队员编号入口供演练。
-function ksStart(team) {
+function ksStart(team,again) {
   if (!CH || !ksOpen(CH)) return; ksSync(CH); ksGift();
   const k = CH.keystone; if (!k || !Object.hasOwn(DUNGEON, k.dg)) { toast('还没有镇石'); return }
   const lv = k.lv, dg = k.dg, aff = ksAffixes(lv);
   k.lv = Math.max(KS_MIN, lv - 1);
   if (!saveGame()) { k.lv = lv; return false }
-  ksLaunch(dg, lv, { aff, own: true, pre: true }, Array.isArray(team) ? team : null);
+  ksLaunch(dg, lv, { aff, own: true, pre: true }, Array.isArray(team) ? team : null,again);
   return true;
 }
-function ksLaunch(dg, lv, ks, team) {
+function ksLaunch(dg, lv, ks, team,again) {
   sndInit(); resetPlay();
   G = newDungeon(charStats(CH), dg, Date.now() & 0xfffffff, { ks: Object.assign({ lv }, ks) });
   G.bar = CH.bar; khMountSync(G, CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt = socNow();
   ksTankTip(G);
-  if (!(team && team.length && ksTeamApply(G, team)) && !meetApply(G)) { socialParty(G); crewApply(G) }
+  if (!(team && team.length && ksTeamApply(G, team)) && !meetApply(G,again)) { socialParty(G); crewApply(G) }
   G.socDone = 1;      // 秘境打完的话由 ksSocialAfter 说，不走普通五人本的那套
   khRelEnter(G);
   banner(ksDgN(dg) + ' · ' + lv + ' 层' + (ks.host ? ' · ' + ks.host + '的车' : ''), '#9fe0e8', 2.6);
@@ -127,6 +152,7 @@ function ksHud(c, G, m) {
   const fr = Math.min(1, K.sup / KS_NEED), bx = x + 7, by = y + 24, bw = w - (K.deaths ? 44 : 14);
   c.fillStyle = '#0a0a0a'; c.fillRect(bx, by, bw, 6); c.fillStyle = fr >= 1 ? '#e8c060' : '#5ab8a8'; c.fillRect(bx, by, bw * fr, 6);
   txt(c, K.go ? '镇压 ' + Math.min(100, Math.floor(K.sup / 100)) + '%' : '开怪后开始计时', bx, by + 17, '600 9.5px ' + FONT, fr >= 1 ? '#f0d488' : '#bfe0d8', 'left', 2);
+  if(K.feastUntil>G.t)txt(c,'急速 '+Math.ceil(K.feastUntil-G.t)+'秒',bx+53,by+17,'600 9.5px '+FONT,'#ffe495','left',2);
   let ax = x + w - 10;
   for (let i = K.aff.length - 1; i >= 0; i--) { const A = KS_AFF[K.aff[i]]; c.beginPath(); c.arc(ax, by + 13, 7, 0, TAU); c.fillStyle = A.col; c.fill(); txt(c, A.n[0], ax, by + 16.5, '700 9px ' + FONT, '#140f0a', 'center'); ax -= 17 }
 }
@@ -138,6 +164,9 @@ function ksDraw(c, G, t) {
   for (const p of K.pools) { const a = Math.min(1, p.t / 1.2); ell(p.x, p.y, p.r); c.fillStyle = 'rgba(110,190,70,' + (.22 * a) + ')'; c.fill(); c.strokeStyle = 'rgba(150,230,90,' + (.55 * a) + ')'; c.lineWidth = 1.6; c.stroke() }
   const F = K.fire && G.byId[K.fire.u];
   if (F && F.alive) { ell(F.x, F.y, 100); c.fillStyle = 'rgba(255,130,40,' + (.1 + .05 * Math.sin(t * 9)) + ')'; c.fill(); c.setLineDash([8, 6]); c.strokeStyle = 'rgba(255,170,70,.9)'; c.lineWidth = 2; c.stroke(); c.setLineDash([]) }
+  for(const e of G.units)if(e.ksSoftUntil>G.t && e.alive){
+    ell(e.x,e.y,e.r+9);c.strokeStyle='#eec4ff';c.lineWidth=2;c.stroke();
+  }
   for (const e of G.units) if (e.ksRage && e.alive) { ell(e.x, e.y, e.r + 14); c.strokeStyle = 'rgba(255,70,50,' + (.5 + .3 * Math.sin(t * 7)) + ')'; c.lineWidth = 3; c.stroke() }
 }
 
@@ -149,8 +178,11 @@ function ksEvents(G, e) {
     case 'ksBreach': banner('断壁崩塌 · 捷径已开', '#f8cf82', 2);sfx('warn',.45);break;
     case 'ksWave': banner(e.star?'出口守卫现身 · 镇压 20%':'第二波冲进来了', '#f0c890', 1.6); sfx('warn', .5); break;
     case 'ksDeath': feed(nm + '倒下 · 计时加 ' + KS_DEATH_S + ' 秒', '#ff9a80'); break;
-    case 'ksFire': if (u === P) toast('你被毕方点着了，离队友远一点！', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
-    case 'ksRage': feed(nm + ' 狂怒了', '#ff7060'); break;
+    case 'ksFire': if (u === P) toast('毕方点燃！先离队，安全时贴怪群外沿', 'ksfire'); else feed(nm + ' 被毕方点着了', '#f0a050'); sfx('warn', .5); break;
+    case 'ksRage': feed(nm + ' 狂怒 · 易伤20%', '#ff9370'); break;
+    case 'ksHaste': feed('饕餮连杀 · 全队急速提高20%，持续8秒','#ffe495'); break;
+    case 'ksRecoil': feed('鲲化反噬 · '+nm,'#98c4ed'); break;
+    case 'ksBroken': feed('九婴打断 · '+nm+' 易伤30%','#deb2f0'); break;
     case 'ksKun': banner('小鲲出来了', '#7fb0f0', 1.6); sfx('warn', .6); break;
     case 'ksCast': toast('九婴啼：快打断！', 'ksjy'); break;
     case 'ksScream': feed('九婴啼没断住，全队掉血', '#c890f0'); break;
@@ -167,7 +199,7 @@ function ksPayNow(g){
   try{
     if(k.out){khPalFinish(g);crewAfterRun(g);k.soc=ksSocialAfter(CH,g,k.out)}
   }finally{
-    kcUrgent();saveGame();
+    kcUrgent();k.saved=saveGame();
   }
   return k.out;
 }
@@ -181,6 +213,9 @@ function ksShowResult() {
     '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="time"', 18) + ksMMSS(out.time) + ' / ' + ksMMSS(out.limit) + '</span>' +
     '<span class="rw">' + cvs('data-ui="skull"', 18) + (out.deaths ? '倒 ' + out.deaths + ' 次 · +' + out.deaths * KS_DEATH_S + ' 秒' : '没人倒下') + '</span>' +
     '<span class="rw">' + cvs('data-ui="zone"', 18) + '镇压 ' + Math.min(100, Math.floor(out.sup / 100)) + '%</span></div>';
+  const unlocked=KS_MEDALS.filter(([n])=>n>out.score0&&n<=out.score1);
+  if(unlocked.length)html+='<div class="note ok">秘境碑解锁 · '+unlocked.map(x=>x[3]).join('、')+'　点集合石「秘境分」穿戴</div>';
+  if(out.rival)html+='<div class="note gold">新纪录 · 已超过 '+esc(out.rival)+'</div>';
   if (out.item) html += '<div class="ksit">' + cvs('data-it="' + out.item + '"', 34) + '<b style="color:' + QCOL[ITEM[out.item].q] + '">' + ITEM[out.item].n + '</b><span>装等 ' + ITEM[out.item].il + '</span></div>' + (out.got === 'hold' ? '<div class="note">背包满了，已放进背包的「待领取」。</div>' : '');
   html += '<div class="rws" style="justify-content:center"><span class="rw">' + cvs('data-ui="dg" data-col="#9fd8e0"', 18) + up + (out.key ? ' · 现在 ' + ksDgN(out.key.dg) + ' ' + out.key.lv + ' 层' : '') + '</span>' +
     '<span class="rw gold">' + cvs('data-ui="crit"', 18) + '秘境分 ' + out.score0 + ' → ' + out.score1 + (out.best ? ' · 新纪录' : '') + '</span></div>';
@@ -188,11 +223,34 @@ function ksShowResult() {
     (soc.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + '谢礼 ' + soc.gold + '</span>' : '') + (soc.fav.length ? '<span class="rw">' + esc(soc.fav.join('、')) + ' 欠你一个人情</span>' : '') + '</div>';
   if (soc && soc.title) html += '<div class="note ok">带人通关五十次，得到称号「' + soc.title + '」。</div>';
   if(out.crown)html+='<div class="note ok">20 层限时，获得称号「'+out.crown+'」。</div>';
+  if(out.weekShards)html+='<div class="note ok">本周首次限时达标 · 晨星碎片 +'+out.weekShards+'</div>';
+  if(out.orTrial)html+='<div class="note gold">'+esc(out.orTrial)+'</div>';
   if (out.shard) html += '<div class="note ok">额外得到一块晨星碎片。</div>';
+  if(out.crew?.length){
+    const found=out.crew.slice(0,2).map(x=>esc(x.name)+' '+SLOT_N[x.slot]+' '+x.old+' → '+x.il);
+    html+='<div class="note ok">队友收获　'+found.join('　')+(out.crew.length>2?'　等 '+out.crew.length+' 人':'')+'</div>';
+  }
+  html+=ksReportView(G,false);
   if (out.learn) html += '<div class="note">队友对这周的词缀更熟了，下次少犯错。</div>';
   html+='<div class="kp-party">'+G.party.filter(u=>u.kind==='bot').map(u=>'<span>'+esc(u.name)+khPalButton(G,u)+'</span>').join('')+'</div>';
-  popup(ksDgN(out.dg) + ' · ' + out.lv + ' 层', html + '</div>', [{ t: '回城', big: 1, fn: enterCity }], out.inTime ? 'win' : '');
-  khPalWire(G);
+  const g=G, k=g.ks,ch=CH, title=ksDgN(out.dg)+' · '+out.lv+' 层';
+  const buttons=[];
+  if(!k.saved){
+    html+='<div class="note bad">本次收获尚未保存，请腾出空间后重试。不会重复发奖。</div>';
+    buttons.push({t:'重试保存',big:1,fn:()=>{kcUrgent();k.saved=saveGame();ksShowResult()}});
+  }else{
+    buttons.push({t:'回城',fn:enterCity});
+    const full=ch.bag.length>=khBagCap(ch);
+    if(full){
+      if(out.got!=='hold')html+='<div class="note">背包已满，后续战利品会进入待领取。</div>';
+      buttons.push({t:ch.khStash?.length?'去待领取':'整理背包',fn:()=>ksStopFor('bag')});
+    }
+    if(ksNewWeek(g))html+='<div class="note">新的一周开始了，请回集合石查看词缀。</div>';
+    const label=!out.own?'再找一辆':ksNewWeek(g)||!out.key?'回集合石':'下一把 · '+out.key.lv+' 层 '+ksDgN(out.key.dg);
+    buttons.push({t:label,big:1,fn:()=>ksAgain(g)});
+  }
+  ksResultPopup(g,title,html+'</div>',buttons,out.inTime?'win':'');
+  if(k.saved)khPalWire(g);
 }
 // 普通五人本打通：满级第一次给镇石，在结算里提一句
 function ksNormalNote(g) {
@@ -204,5 +262,66 @@ function ksNormalNote(g) {
 }
 function ksWipe() {
   PAUSED = true; sfx('lose');
-  popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div>', [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
+  popup('团灭', '<div class="lhead">' + cvs('data-ui="skull" data-col="#d86a58"', 54) + '</div><div class="note">倒在了「' + G.stage.n + '」。计时不停，已经清掉的怪不会回来。</div>'+ksReportView(G,true), [{ t: '本区重来', big: 1, fn: khRegroup }, { t: '放弃秘境', fn: enterCity }], 'lose');
+}
+
+// 弹窗重新打开、切号或进入下一局后，旧按钮全部失效。存盘失败仅重试写入。
+function ksResultPopup(g,title,body,buttons,style){
+  const ch=CH,k=g.ks,token={};k.action=token;
+  popup(title,body,buttons.map(b=>({...b,fn:()=>{
+    if(G!==g||CH!==ch||k.action!==token||khOtherSave())return;
+    k.action=null;
+    b.fn();
+  }})),style);
+}
+function ksStopFor(dest){
+  const ch=CH;
+  enterCity(()=>{
+    if(G||CH!==ch)return;
+    if(dest==='bag'){
+      const bag=()=>openMenu('bag');
+      if(CH.khStash?.length)khStashOpen(bag);else bag();
+    }else{
+      openMeetKs(()=>{buildCity();uiShow('city')},dest==='find');
+    }
+  });
+}
+function ksNewWeek(g){
+  return g.ks.wk!==weekKey(Date.now())||g.ks.out?.key?.wk!==weekKey(Date.now());
+}
+function ksAgain(g){
+  const k=g.ks;
+  if(!k.saved||!k.paid||!k.out)return ksShowResult();
+  if(!k.own)return ksStopFor('find');
+  const key=k.out.key;
+  const stale=()=>!key||ksNewWeek(g)||CH.keystone?.lv!==key.lv||CH.keystone.dg!==key.dg;
+  if(stale())return ksStopFor('apps');
+  const W=SAVE.soc,used=new Set([...(W?.P||[]).map(p=>p.n),...g.party.map(u=>u.name)]);
+  const changes=[],now=socNow();
+  const plan=g.party.map(u=>{
+    if(u.kind!=='bot')return null;
+    const c=u.cls,n=u.name,r=u.race,id=u.soc,sp=u.tree??botTree(c,n),slot=u.ai.slot;
+    if(id!==undefined){
+      const p=khGuildPerson(id,n,c);
+      if(!p||p.r!==r||!socOnline(W,p,now)){
+        const m=crewPerson(crewName(MRND,used),c);
+        changes.push(esc(n)+' 已下线，'+esc(m.n)+' 临时补位 · '+TREE[c][sp].n);
+        return {...m,sp,slot};
+      }
+    }
+    return {n,c,r,id,sp,slot,x:u.skill,rep:u.rep,src:id===undefined?'gen':'world'};
+  });
+  const launch=()=>{
+    if(stale())return ksStopFor('apps');
+    khAutoOccupied(CH.guild,socNow());
+    if(!ksStart(null,plan)){
+      k.saved=false;ksShowResult();return;
+    }
+    // 重置旧结算页的事件闭包，避免连续开本时留住前一局的场景。
+    $('#pbody')?.replaceChildren?.();$('#pbtns')?.replaceChildren?.();
+  };
+  if(!changes.length)return launch();
+  ksResultPopup(g,'临时补位','<div class="note">'+changes.join('<br>')+'<br>固定队保留原阵容。</div>',[
+    {t:'去集合石',fn:()=>ksStopFor('apps')},{t:'继续出发',big:1,fn:launch}
+  ]);
 }

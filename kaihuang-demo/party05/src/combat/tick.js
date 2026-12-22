@@ -73,7 +73,7 @@ function unitUpdate(G, u, dt) {
     if (!tg || !tg.alive || u.dash.t > .8) u.dash = null;
     else { const dx = tg.x - u.x, dy = tg.y - u.y, d = len2(dx, dy), stop = tg.r + u.r + 8; if (d <= stop + 2) u.dash = null; else { const st = Math.min(1500 * dt, d - stop); u.x += dx / d * st; u.y += dy / d * st; u.face = datan2(dy, dx); u.moving = 1; u.walk += st * .11 } }
   } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
-    if (u.cast) cancelCast(G, u);
+    if (u.cast&&!khOrSkate(G,u)) cancelCast(G, u);
     let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1); if (hasBuff(u, 'slow')) sp *= .6;
     { const s2 = sp * (u.team === 0 && G.pb.h_horn > 0 ? 1.08 : 1); u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt } u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
     if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
@@ -111,7 +111,7 @@ function unitUpdate(G, u, dt) {
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
-  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) / (khBurstKey(G,u)==='w_riot'?1.5:1); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8 * (u.rageK || 1)); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
@@ -275,10 +275,16 @@ function setupStage(G, index, travel) {
   for(const u of G.party)if(u.kind==='bot')u.khBurst=null;
   if(typeof khLegendReset==='function')khLegendReset(G); if(typeof khOrReset==='function')khOrReset(G);
   G.stageI = index; const S = G.dg.stages[G.stageI]; G.stage = S; G.bounds = S.room === 'seal' ? { t: 'c', r: 500 } : { t: 'r', w: S.w || 1160, h: S.h || 800 };
+  if(G.ks){
+    G.ks.feast.length=0;G.ks.feastUntil=0;
+    G.ks.pools.length=0;G.ks.fire=null;
+    for(const u of G.party){
+      u.ksGuardT=u.ksRun=u.ksFeastT=u.ksHoldEnd=u.ksHoldLock=0;u.ksPost=null;
+    }
+  }
   if(G.ks?.star){
     const s=G.ks.star;
     s.order=null;s.pull=0;s.room=s.watch=null;
-    G.ks.pools.length=0;G.ks.fire=null;
   }
   G.pillars = (S.pillars || []).map(q => ({ x: q[0], y: q[1], r: 26, t: 0 })); G.pads = (S.pads || []).map((q, i) => ({ i, x: q[0], y: q[1], r: 38, on: 0, dur: 1, p: 0, need: 2, by: 0, me: 0 })); G.beam = null;
   for (let i = G.units.length - 1; i >= 0; i--) { const u = G.units[i]; if (u.team === 1) { G.units.splice(i, 1); delete G.byId[u.id] } }
@@ -306,7 +312,7 @@ function setupStage(G, index, travel) {
 function retryStage(G) { if (G.big) return raidRespawn(G); G.stageI--; nextStage(G) }
 function dungeonTick(G, dt) {
   if (G.big) return raidMapTick(G, dt);      /* 团本大地图 */
-  if (G.ks) ksTick(G, dt);      /* 山海秘境：毒池、点燃、狂怒、小鲲、九婴啼 */
+  if (G.ks) { ksTick(G, dt); if(G.state!=='play')return }      /* 山海秘境：毒池、点燃、狂怒、小鲲、九婴啼 */
   if (G.cleared || !G.pull) { if (G.five) khFiveTravel(G); return }
   for (const u of G.units) if (u.team === 1 && u.alive && !(u.ksOpt && !u.combat)) return;
   G.cleared = true; G.zones.length = 0; const last = G.stageI >= G.dg.stages.length - 1;

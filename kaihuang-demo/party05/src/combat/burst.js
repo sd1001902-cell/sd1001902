@@ -210,12 +210,14 @@ function khBotBurst(g,u,t,still){
   const id=u.sk[SK_SLOTS];
   if(!SK[id]?.burst||u.cds[id]>0||u.stun>0||u.swal>0||u.dash||u.kb)return;
   const boss=g.boss?.alive && g.boss.combat?g.boss:t;
-  const xp=g.raid?khCrewMastery(g,u):4, skill=xp/12;
+  const xp=g.raid?khCrewMastery(g,u):g.ks?ksExperience(g,u):4, skill=xp/12;
   const role=roleOf(u), hp=u.hp/u.hpMax;
   // 五人本也能在精英战和小怪群使用。团本保留给首领战。
   if(g.raid && boss.kind!=='boss' && !g.khDuty)return;
   const elapsed=g.t-(boss.combatT??g.t);
   const urgent=boss.hp/boss.hpMax<.12 || boss.enr;
+  const danger=g.ks && ((boss.ksRage&&ksKnow(g,u,'xingtian')>=10)||
+    (g.ks.fire && ksKnow(g,u,'bifang')>=12));
   if(role==='heal'){
     let low=1,hurt=0,deficit=0;
     for(const p of g.party)if(p.alive && dist(u,p)<=HEAL_RANGE){
@@ -225,11 +227,11 @@ function khBotBurst(g,u,t,still){
     }
     // 新手习惯等到有人残血。熟手能从多人同时掉血识别压力。
     if(low>.32+.22*skill && !(hurt>=2 && deficit>=1.85-1.1*skill) &&
-       !(xp>=9 && urgent && hurt>=2))return;
+       !(xp>=9 && urgent && hurt>=2) && !(danger && hurt>=2 && low<.72))return;
   }else if(role==='tank'){
     const active=boss.target===u.id || g.tank===u;
     if(hp>.4+.27*skill && !(xp>=7 && active && boss.bc && hp<.85) &&
-       !(xp>=10 && active && urgent && hp<.9))return;
+       !(xp>=10 && active && urgent && hp<.9) && !(danger && active && hp<.8))return;
     if(xp>=7 && hp>.35 && (hasBuff(u,'wall')||hasBuff(u,'immune')))return;
   }else{
     if(t.fly||t.down>0||t.m7down||t.def?.sunk)return;
@@ -238,7 +240,9 @@ function khBotBurst(g,u,t,still){
     if(xp>=4 && !urgent && ((t.guardK>0 && t.guardK<1) || g.r3?.inhale || g.r3?.dance))return;
     if(xp>=7 && !urgent && !still && (u.cls==='mage'||id==='h_focus'))return;
     if(xp>=9 && !urgent && elapsed<5 && id==='r_ambush' && !behind(u,t))return;
-    if(!urgent && !(xp>=6 && t.vulnT>0) && elapsed<3.8-3.5*skill)return;
+    const plan=g.ks?ksBurstPlan(g,u,t):0;
+    if(!urgent && plan<0)return;
+    if(!urgent && !plan && !(xp>=6 && t.vulnT>0) && elapsed<3.8-3.5*skill)return;
   }
   castSk(g,u,id);
 }

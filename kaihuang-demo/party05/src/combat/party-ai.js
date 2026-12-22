@@ -78,7 +78,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     }else if(roleOf(u)==='dps')return;
   }
   // 熟悉首领后利用爆发提供的瞬发和短冷却。保留原来的打断、驱散与救急优先级。
-  const burst=u.kind==='bot' && u.khBurst && khCrewMastery(G,u)>=7 ? khBurstKey(G,u) : '';
+  const burst=u.kind==='bot' && u.khBurst && (G.ks?ksExperience(G,u):khCrewMastery(G,u))>=7 ? khBurstKey(G,u) : '';
   const near = r => { let n = 0; for (const f of foes) if (dist(u, f) - f.r <= r) n++; return n };
   { // 天赋学到的技能：条件到了就用
     const hurt = k => { let n = 0; for (const p of G.party) if (p.alive && p.hp < p.hpMax * k) n++; return n }, sd = hasBuff(tg, 'sunder', u.id), sl = hasBuff(tg, 'seal');
@@ -214,7 +214,7 @@ function botAI(G, u, dt) {
   u.target = tg.id; const tk = G.tank, tt = tk && tk.alive ? G.byId[tk.target] : null, A = boss || (tt && tt.alive && tt.team === 1 ? tt : tg);
   if (u !== G.tank && G.t - G.pullT < .9) return;
   if ((u === G.player || u.meetSpec ? roleOf(u) : C.role) === 'heal') { let low = null, lv = .8; for (const p of G.party) if (p.alive && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p } if (low && dist(u, low) > HEAL_RANGE - 20) { moveTo(u, low.x, low.y, 300); ai.goal = null; botAct(G, u, tg, foes, false, true); return } }
-  let still = botPos(G, u, tg, A);
+  let still = G.ks && !dz && ksPost(G,u,foes) ? !u.mx&&!u.my : botPos(G, u, tg, A);
   if (u.skill !== undefined) still = skillPos(G, u, tg, A, still);      /* 子：站错地方（21_skill.js） */
   if (u.mx !== 0 || u.my !== 0) for (const z of G.zones) if (z.team === 0 && inZone(z, u.x + u.mx * 26, u.y + u.my * 26, 10)) { u.mx = u.my = 0; still = u === G.tank || !!(C.auto && C.auto.melee); break }
   botAct(G, u, tg, foes, still && u.mx === 0 && u.my === 0);

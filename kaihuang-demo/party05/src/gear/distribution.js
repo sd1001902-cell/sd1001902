@@ -26,6 +26,10 @@ function khQueueLoot(boss,last) {
     const q={boss,title,first,last,index:0,rolls,looks,xp};
     // 待分配箱独立保存难度，退回主城或换设备后也无需从当前副本推断。
     if(heroic){q.heroic=true;q.title='英雄 · '+title}
+    if(heroic&&['t_taotie','tq_gonggong','nt_dragon'].includes(boss)){
+      const message=khOrTrial(CH,0,true,G.player?.flags);
+      if(message)q.orTrial=message;
+    }
     // 沿用本局和本周的首领结算锁。碎片与战利品一起存盘，回看或重试不补发。
     if(KH_KUN_BOSSES.includes(boss)&&!khMountOwned(CH,'jukun')){
       const have=CH.khKunScales||0;
@@ -201,7 +205,8 @@ function khLootHeader(q) {
     '巨鲲碎片 +'+(q.kunGain===2?2:1)+'　'+esc(CH.khKunScales||0)+' / '+KH_KUN_COST+
     (CH.khKunScales>=KH_KUN_COST?' · 回城后可在坐骑页兑换':'')+'</div>':'';
   return '<div class="khl-top">'+cvs('data-ui="dice"',23)+'<strong>'+esc(q.title)+'</strong>'+(q.xp?'<span class="ok">经验 +'+q.xp+'</span>':'')+(reward||line||(q.first?'<span class="gold">首次击杀</span>':''))+
-    '<span class="gold">'+(q.index<q.rolls.length?'战利品　'+(q.index+1)+' / '+q.rolls.length:'分配完毕')+'</span></div>'+scales;
+    '<span class="gold">'+(q.index<q.rolls.length?'战利品　'+(q.index+1)+' / '+q.rolls.length:'分配完毕')+'</span></div>'+scales+
+    (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'');
 }
 function khRollPanel(q,view) {
   const index=view ?? q.index, r=q.rolls[index], it=ITEM[r.id], baseline=r.gear ? {...CH,eq:r.gear} : CH;

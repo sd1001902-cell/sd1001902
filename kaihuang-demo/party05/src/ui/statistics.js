@@ -71,6 +71,7 @@ function khMeterReset(g) {
     base[u.id] = { joined:u.joinT, dmg:u.dmg, heal:u.heal, ab:a?.ab||0,
       d:{...a?.d}, h:{...a?.h}, mis:{...u.mis} };
   }
+  if(g.ks)base.affDamage=g.ks.affDamage;
   MET.segment = { at:g.t, base };
   MET.snap = base;
 }
@@ -207,13 +208,15 @@ function khMeterRanking(c, G, m, mode, T) {
   const first = MET.page * count, visible = list.slice(first,first+count);
   const hi = Math.max(1,list[0].v), col = '#c2b9a7', labelY = y+43, right = x+w-10;
   HUD.mRows = visible.map(r=>r.u.id);
+  const aff=G.ks && mode<2 ? G.ks.affDamage-((mode===0 ? MET.snap : MET.segment?.base)?.affDamage||0):0;
   if (pages > 1) {
     const pw = small ? 46 : 61;
     rr(c,x+6,y+31,pw,16,4); c.fillStyle = '#443520'; c.fill();
     const label = small ? (MET.page+1)+'/'+pages+'  ›' : (first+1)+'–'+(first+visible.length)+' 名  ›';
     txt(c, label, x+6+pw/2, labelY, '700 11px '+FONT, '#ffe0a2', 'center');
     khMeterHit({x,y:y+29,w:pw+11,h:20},'page', (MET.page+1)%pages);
-  } else txt(c, miss ? '成员' : '成员  ›', x+11, labelY, '10.5px '+FONT, col);
+  } else if(aff>0)khMeterText(c,'词缀 '+metFmt(aff),x+10,labelY,w-104,'#b4e7c0',10.5);
+  else txt(c, miss ? '成员' : '成员  ›', x+11, labelY, '10.5px '+FONT, col);
   if (miss) {
     MET_MISS.forEach((a,j)=>txt(c,a[1],right-10-(3-j)*gap,labelY,'10.5px '+FONT,col,'center'));
   } else {
@@ -355,6 +358,7 @@ function meterSnap() {
   MET.g = G; MET.combat = false; MET.snap = {}; HUD.meterToggle = null;
   khMeterClose(true);
   if (!G) return;
+  if(G.ks)MET.snap.affDamage=G.ks.affDamage;
   for (const u of G.party) {
     MET.snap[u.id]={joined:u.joinT,dmg:HUD.mBase?.[u.id]??u.dmg,d:{...G.led?.m[u.id]?.d}};
   }

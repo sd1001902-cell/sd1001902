@@ -72,7 +72,10 @@ function khOrangeWorn(ch){
 function khOrangeEquip(ch,o){
   const it=khOrangeWorn(ch);if(!it||ch.lv<40||it.khOrange.cls!==ch.cls)return;
   const sp=typeof khSpec==='function'?khSpec(ch):null;
-  if(sp&&sp.ti===it.khOrange.ti)o.flags.khOrange=ch.cls+it.khOrange.ti;
+  if(sp&&sp.ti===it.khOrange.ti){
+    o.flags.khOrange=ch.cls+it.khOrange.ti;
+    o.flags.khOrT=khOrTier(ch,it.id);
+  }
 }
 // 首领能不能判定天赋橙装：满级，北极天柜、三个团本，或者秘境里的任意五人本首领
 function khOrangeEligible(ch,boss,ks){
@@ -118,4 +121,66 @@ function khOrangeKsClear(ch,g,boss,random=MRND){
   if(typeof khChime==='function')khChime('relic',4);
   if(typeof saveGame==='function')saveGame();
   return got;
+}
+
+// 升阶记在藏品编号上，不克隆新物品。未开放的系和老存档永远从一阶开始。
+const KH_ORANGE_UP=Object.create(null);
+for(const [ti,rows] of [
+  [['续火','炎弹暴击续火 1 秒，最长 10 秒。再次炎爆可引爆已蓄能的凤火并续上新火，余焰最多传给两名敌人。'],
+   ['不灭','引爆后朱雀跟随 8 秒，炎弹命中时俯冲，原目标死亡后可转火。']],
+  [['凝霜','巨型冰刺留下 6 秒冰面，最多两条。冰面上可移动施法，读条与公共冷却加速 10%。'],
+   ['小鲲','巨型冰刺发射后，小鲲沿原路补刺。凛冬降临期间仅需 3 次冰刺。']],
+  [['引雷','满充连环电在目标身边布下雷桩，最多两根。雷龙可引动雷桩，瞬步能将最早一根移到落点。'],
+   ['龙醒','每第三条雷龙觉醒 6 秒，每秒追击主目标一次，前三个需要读条的技能瞬发。']]
+].entries()){
+  const id=khOrangeId('mage',ti);
+  KH_ORANGE_UP[id]=[
+    {n:ITEM[id].n,d:['炎爆点燃凤火，6 秒后引爆。','每 5 次冰刺射出巨型冰刺。','每 7 次技能命中主目标召唤雷龙。'][ti],cost:0,lv:0},
+    {n:rows[0][0],d:rows[0][1],cost:10,lv:8},
+    {n:rows[1][0],d:rows[1][1],cost:24,lv:10,boss:1}
+  ];
+}
+const khOrTier=(ch,id)=>KH_ORANGE_UP[id]?.[ch.khOrT?.[id]-1]?ch.khOrT[id]:1;
+function khOrActive(ch){
+  const it=khOrangeWorn(ch);
+  return it&&ch.lv>=40&&it.setCls===ch.cls&&khSpec(ch)?.ti===it.khOrange.ti&&KH_ORANGE_UP[it.id]?it.id:'';
+}
+function khOrPassed(ch,id,step){
+  const t=ch.khOrTry?.[id];
+  return !!step&&t?.lv>=step.lv&&(!step.boss||t.boss===1);
+}
+function khOrTrial(ch,lv,boss,flags){
+  const id=khOrActive(ch);
+  if(!id||flags?.khOrange!=='mage'+ITEM[id].khOrange.ti||khOrTier(ch,id)===3)return '';
+  const previous=ch.khOrTry?.[id]||{lv:0,boss:0},rows=KH_ORANGE_UP[id];
+  const done=rows.map(step=>khOrPassed(ch,id,step));
+  const t={lv:Math.max(previous.lv,lv),boss:boss?1:previous.boss};
+  if(previous.lv===t.lv&&previous.boss===t.boss)return '';
+  (ch.khOrTry||(ch.khOrTry={}))[id]=t;
+  const label=rows.slice(1).flatMap((step,i)=>!done[i+1]&&khOrPassed(ch,id,step)?[i?'三阶':'二阶']:[]);
+  return ITEM[id].n+' · '+(label.length?label.join('、')+'试炼完成，去衣橱升阶':boss?'已击败英雄尾王':'已限时完成 '+lv+' 层');
+}
+// 结算锁 ksApply 负责幂等。整趟第一场战斗至尾王保持主修与橙装，搭车同样计算。
+function khOrKeystone(ch,g,out,wk){
+  if(!out.inTime||out.lv<8)return;
+  const last=ch.khOrWeek,n=out.lv>=10?2:1;
+  const before=last&&!khWeekChanged(last.wk,wk)?last.n:0;
+  if(n>before){
+    out.weekShards=n-before;
+    ch.khShards=(ch.khShards||0)+out.weekShards;
+    ch.khOrWeek={wk:before?Math.max(last.wk,wk):wk,n};
+  }
+  if(g.ks.orKey&&g.ks.orKey===g.player?.flags?.khOrange)
+    out.orTrial=khOrTrial(ch,out.lv,false,g.player.flags);
+}
+function khOrAscend(ch,id,from,save){
+  const step=KH_ORANGE_UP[id]?.[from];
+  if(!step||khOrActive(ch)!==id||khOrTier(ch,id)!==from||!khOrPassed(ch,id,step)||khGearLocked(ch)||
+     !Number.isSafeInteger(ch.khShards)||ch.khShards<step.cost||typeof save!=='function')return false;
+  const was=ch.khOrT,shards=ch.khShards;
+  ch.khOrT={...was,[id]:from+1};ch.khShards-=step.cost;
+  try{if(save())return true}catch(_){}
+  if(was)ch.khOrT=was;else delete ch.khOrT;
+  ch.khShards=shards;
+  return false;
 }

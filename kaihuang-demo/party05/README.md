@@ -6,6 +6,8 @@
 
 ## 本轮验证
 
+- 秘境队伍与续打见 `keystone-roster-test.cjs`、`keystone-save-test.cjs` 和 `keystone-ui-test.cjs`，六个词缀见 `keystone-affix-test.cjs`，秘境碑及复盘见 `keystone-records-test.cjs`，橙装试炼与升阶见 `orange-test.cjs`。运行方式为 `node tests/keystone-records-test.cjs index.html`，按需替换文件名。
+- 五本对照可执行 `node tests/keystone-scale-sim.cjs index.html H3 12 4 all dps`，将末项分别换成 tank 和 heal。通关与限时分开记录。
 - 使用 Node 22 或更新版执行下方构建和回归。验证扩容与满包、分解、兑换和保底可运行 `node tests/workshop-test.cjs index.html`。旧档容量仍为 48 格。
 - `node tests/keystone-scale-sim.cjs index.html G:A 2,3,5 3 all tank` 可将最后一项替换为 heal 或 dps。G:A 表示玩家刚满级，申请人按实际装等和分数选取，队友起始熟练度低。另以 T3,H3 验证高层。
 - `node tests/friends-test.cjs index.html` 验证好友。可追加旧版入口路径检查双向读取。频道、手机模式、世界轮换和离线备份分别见 channel、mobile-care、world-growth、vault 测试。

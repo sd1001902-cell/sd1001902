@@ -14,6 +14,7 @@
       q.kind=k;q.modal='';q.hint='';q.ksTab='apps';
       if(ksOpen(CH)){
         ksSync(CH);
+        if(ksRivalSync(CH,socWorld()))saveGame();
         if(ksGift())q.hint='送你一块 2 层镇石，可以直接开组，也可以申请低层的车';
         ksRoster(q,readPlans().pickKS===1?1:0);
       }
@@ -159,7 +160,7 @@
     const k=ksOpen(CH)&&CH.keystone,wb=CH.ksWeekBest,chest=CH.ksChest;
     const key=k?'<span class="ms-dg ms-kskey"><b>'+esc(ksDgN(k.dg))+' '+k.lv+' 层</b><small>限时 '+ksMMSS(ksLimit(k.dg,k.lv))+'</small>'+ksAffDots(ksAffixes(k.lv))+'</span>':
       '<span class="ms-dg ms-kskey"><small>'+(ksOpen(CH)?'还没有镇石':'40 级开放')+'</small></span>';
-    return key+'<div class="ms-ksstat">'+(ksOpen(CH)?'<span>秘境分 <b>'+ksScore(CH)+'</b></span><span>本周最好 <b>'+(wb?wb.lv+' 层':'—')+'</b></span>'+
+    return key+'<div class="ms-ksstat">'+(ksOpen(CH)?ksMedalHeader(CH,button)+'<span>本周最好 <b>'+(wb?wb.lv+' 层':'—')+'</b></span>'+
       (chest?button('kschest','','周宝箱','btn ms-ks',false,'待领 '+ksChests(CH).length+' 箱 · '+chest.lv+' 层，挑一个部位'):''):'')+'</div>';
   }
   function ksCarRow(q,gr){
@@ -176,7 +177,7 @@
       return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span></div></div>'+
         '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
         '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+
-        '<br>15 层装等到顶，16 层起限时多给 1 枚晨星碎片，20 层限时获称号「'+KS_CROWN+'」。'+
+        '<br>每周限时 8、10 层各得 1 枚晨星碎片。15 层装等到顶，16 层起限时多给 1 枚，20 层限时获称号「'+KS_CROWN+'」。'+
         (CH.ksCrown?' · 已获得':'')+'</div>');
     }
     if(x.gr){
@@ -206,6 +207,7 @@
     const kind=q.ksPrompt;if(!kind)return '';
     const K=q.K,x=ksPicked(q);
     let title='',list='';
+    if(kind==='medals')return ksMedalPanel(CH,button);
     if(kind==='import'){
       title='复制到秘境'+teamN(K.ix)+' · 会替换当前阵容';
       for(const i of [0,1]){
@@ -241,6 +243,13 @@
       return false;
     }
     switch(key){
+      case 'ksmedals':q.ksPrompt='medals';break;
+      case 'kswear':
+        if(q.ksPrompt==='medals'){
+          if(!ksWear(CH,v,saveGame))toast('未能保存外观，请检查存储空间');
+          else {khMountSync(G,CH);sfx('loot')}
+        }
+        break;
       case 'ksteam':
         if(+v!==K.ix){ksRoster(q,+v);(CH.meetStone||={}).pickKS=+v;if(!saveGame())q.hint='切换未保存'}
         break;

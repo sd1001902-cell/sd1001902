@@ -2,6 +2,15 @@
 // 复用图鉴的原画与配色；这里仅根据掌心、动作和画布比例定位。
 function relic(A,x,y,rotation,scale=1,off=false){
   const s=A.item('weapon');
+  if(A.look.ksGlint&&s&&!off){
+    A.X(x,y,rotation,()=>{
+      const {P,E,L}=A,spin=Math.sin(A.time*3);
+      E(0,-10,23,40,'rgba(76,239,229,.21)');
+      L('M-11 -44Q17 -31 5 -9Q-5 4 -15 8','#8ae5e3',3.7);
+      L('M8 -46Q27 -25 5 -4L-6 5','#ffdb89',2);
+      for(let j=0;j<3;j++)A.X(17-j*16,-19-j*10+spin*7,0,()=>P('M0 -11L3 -2L8 0L2 3L0 10L-2 2L-7 0L-2 -2Z',j===1?'#fff1af':'#baffff',null,0));
+    },scale,scale)
+  }
   if(!s||(!s.legend&&!s.u)||s.id.startsWith('set3_')||(off&&!s.off))return false;
   const c=A.c,fac=s.E?'star':'seal',u=s.u;
   if(s.k==='bow'||s.k==='jiaogong'){

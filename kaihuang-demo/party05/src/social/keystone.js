@@ -418,6 +418,7 @@ function ksSocialAfter(ch, G, out, rnd = SOC.rnd) {
   const inG = p => !!(g && g.mem.some(m => m.i === p.i));
   const q = (p, list, o, d, chn) => SOC.q.push({ t: t + d * 1000, chn: chn || (inG(p) ? 'g' : 'w'), f: p.f, s: p.i, x: () => socStyle(socFill(socPick(list, rnd), p, W, o), p, 1), force: 1 });
   const o = { lv: K.lv, dg: K.dg, me: ch.name }, res = { carry: [], gold: 0, fav: [] };
+  ksRivalSync(ch,W,t,out);
   const carried = ksCarryOf(W, ids, ps, t);
   if (carried.length) {
     ch.ksCarry = Math.min(1e6, (ch.ksCarry | 0) + 1); res.n = ch.ksCarry; if (ch.ksCarry === KS_GUIDE_N) res.title = KS_GUIDE;

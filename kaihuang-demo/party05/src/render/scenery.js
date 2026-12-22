@@ -341,7 +341,8 @@ function paintCity(c, fac, t, hero) {
   if (hero && KH_DETAIL) khPlaza.draw(c,hero,khPlaza.view(hero,W,H),t,V);
   else if (hero) {
     if (typeof cityFolk === 'function') cityFolk(c, fac, t);
-    const P = cityHero(W, H), x = P.x, y = P.y, L = heroLook(hero), sc = P.s; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 16 * sc, 5 * sc, 0, 0, TAU); c.fill(); khDrawRider(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }, khRideOf(hero))
+    const P = cityHero(W, H), x = P.x, y = P.y, L = heroLook(hero), sc = P.s; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 2, 16 * sc, 5 * sc, 0, 0, TAU); c.fill(); khDrawRider(c, x, y, L, { a: PI / 2 - .5, walk: 0, mv: 0, t, s: sc }, khRideOf(hero));
+    khOrCity(c,hero,x,y,sc,t,1,khRideOf(hero));
   }
   c.globalCompositeOperation = 'lighter'; for (const L of LIGHTS) { c.globalAlpha = Math.min(1, L.a); c.drawImage(GLOW[L.c] || GLOW.white, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; LIGHTS.length = 0;
   c.setTransform(PXS, 0, 0, PXS, 0, 0);      /* 换回全局的：外面接着按 LW × LH 盖一层暗色 */

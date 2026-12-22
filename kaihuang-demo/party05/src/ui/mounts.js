@@ -36,7 +36,7 @@ function khMountEvents(g,ch) {
   }
 }
 function khMountAvailable(g) {
-  return !!(g?.player?.alive&&g.kind!=='arena'&&g.state==='play'&&CH&&(CH.khSaddle||CH.lv>=10))
+  return !!(g?.player?.alive&&g.kind!=='arena'&&g.state==='play'&&CH&&(khSelectedRide(CH)||CH.lv>=10))
 }
 function khMountTap(g,p) {
   const b=HUD.mount;
@@ -47,7 +47,7 @@ function khMountTap(g,p) {
 function khMountToggle(g) {
   if(!khMountAvailable(g))return;
   if(g.kind==='bg'&&khRideInFight(g)){toast('战场交锋中，脱战后才能骑乘','mount');return}
-  if(!khMountOwned(CH,CH.khSaddle)){
+  if(!khMountOwned(CH,khSelectedRide(CH))){
     if(g.kind==='bg'){toast('先回主城领取坐骑','mount');return}
     PAUSED=true;JOY.on=false;g.input.mx=g.input.my=0;g.input.hold.fill(0);
     khMountPage(()=>{PAUSED=false;ACC=0;uiShow('')},'horse');
@@ -57,7 +57,7 @@ function khMountToggle(g) {
   khMountSync(g,CH);saveGame();
   if(CH.khMounted){
     sfx('open',.75);
-    toast(KH_MOUNTS[CH.khSaddle].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
+    toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
   }else{sfx('click');toast('已下马','ride-off')}
 }
 function khGiftDialog(){
@@ -137,7 +137,7 @@ function khKunDialog(back){
 function khMountPage(back,selected) {
   if(!CH)return;
   if(typeof back!=='function')back=()=>{buildCity();uiShow('city')};
-  let id=Object.hasOwn(KH_MOUNTS,selected)?selected:khKunReady(CH)?'jukun':CH.khSaddle||'horse';
+  let id=Object.hasOwn(KH_MOUNTS,selected)?selected:khKunReady(CH)?'jukun':khSelectedRide(CH)||'horse';
   if(!Object.hasOwn(KH_MOUNTS,id))id='horse';
   const previews=new Map();
   const portrait=(cv,k,t,large)=>{
@@ -152,7 +152,7 @@ function khMountPage(back,selected) {
   };
   const draw=()=>{
     const M=KH_MOUNTS[id],n=KH_MOUNT_IDS.filter(k=>khMountOwned(CH,k)).length;
-    const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=CH.mounts?.[id];
+    const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=CH.mounts?.[id]||{};
     const w=Math.max(430,Math.min(640,LW-SAFE.l-SAFE.r-80));
     const title='坐骑　'+n+' / '+KH_MOUNT_IDS.length;
     const cells=KH_MOUNT_IDS.map(k=>{

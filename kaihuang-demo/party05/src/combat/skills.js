@@ -35,8 +35,11 @@ function tryIntr(G, u, tg) {
   if (G.kind === 'arena') return arenaIntr(G, u, tg);               // 竞技场：断的是英雄的读条
   if (G.kind === 'bg') return bgIntr(G, u, tg);                     /* 战场：断的是英雄的读条（23_bg.js） */
   if (tg.bc && tg.bc.intr) {
+    if(G.ks&&!tg.bc.ks)ksReviewCast(G,tg.bc.n,true);
     if (G.khDuty && tg.bc.khMine && u === G.player) khCall(G, 'interrupt', '已打断' + tg.bc.n, 1);
-    const n = tg.bc.n; tg.bc = null; tg.stun = 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
+    const ks=G.ks && tg.bc.ks && tg.bc.id==='ks_jy';
+    if(ks){G.ks.reviewCasts.kick++;tg.ksSoftUntil=G.t+5;ev(G,{k:'ksBroken',u:tg.id})}
+    const n = tg.bc.n; tg.bc = null; tg.stun = ks ? 3 : 1.3; tg.act = 'stag'; tg.actT = 0; G.st.intr++; if (G.intr && G.intr.eid === tg.id) G.intr.done = 1; ev(G, { k: 'intr', by: u.id, t: tg.id, n }); return true }
   return false;
 }
 function cancelCast(G, u) {
@@ -65,7 +68,7 @@ function khBasicFinish(G,u,tg) {
   return '';
 }
 function khBasicReady(G, u, id, tid) {
-  if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || u.mx || u.my) return false;
+  if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.player || !u.alive || u.stun > 0 || u.dash || u.kb || u.swal > 0 || u.chase || ((u.mx || u.my)&&!khOrSkate(G,u))) return false;
   if (G.yd?.gaze || G.yd?.scream || (id !== CLS[u.cls].sk[0] && id !== khBasicFinish(G,u,G.byId[tid])) || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
@@ -171,9 +174,16 @@ function castSk(G, u, id, loud, basic = false) {
   }
   if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
-  if (ct > 0 && (u.mx !== 0 || u.my !== 0)) return fail('moving');
+  if(ct>0 && G.ks)ct*=ksSwift(G);
+  const ice=khOrSkate(G,u);
+  const wake=u.khOr?.awake;
+  if(ct>0&&wake?.until>G.t&&wake.free>0&&khOrReady(G,u)){
+    wake.free--;ct=0;
+  }
+  if(ice)ct/=1.1;
+  if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
-  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1)/(ice?1.1:1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
   if (ct > 0) {
     u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
     if (basic) u.cast.khBasic = true;
@@ -203,6 +213,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
   if(id==='r_exec'&&u.flags?.khLegend==='rogue')khLegendState(u).hit=0;
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 
+  if(id==='m_chain'&&u.stk?.id==='charge'&&u.stk.n>=t2charge(u))khOrStake(G,u,tg);
   if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
   const bk=khBurstKey(G,u);
   const talentK=(id==='r_cut'||id==='r_stab') ? 1+.04*(u.flags.t_cutpower||0) :
@@ -244,6 +255,10 @@ function khBodySkill(G, u, id, tg, empowered=false) {
       let dx = u.mx, dy = u.my; const L = id === 'h_roll' ? 150 : 175;
       if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face); if (id === 'h_roll') { dx = -dx; dy = -dy } }
       const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
+      if(id==='m_blink'&&u.khOr?.key==='mage2'&&khOrReady(G,u)){
+        const f=u.khOr.list.find(f=>f.until>G.t);
+        if(f){f.x=u.x;f.y=u.y}
+      }
     } break;
     case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
     case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;

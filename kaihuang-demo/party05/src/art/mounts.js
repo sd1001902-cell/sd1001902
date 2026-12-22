@@ -9,6 +9,7 @@ const khSteeds=(()=>{
     horse:['#8eaba9','#526176','#d5e1cf','#f4cd78','#a33231','#ffe19d',53,33,5, -4,212,0,63],
     wolf:['#ae452e','#612c2c','#e88845','#ffc175','#3b5860','#f5e455',44,34,7, -4,213,-3,49],
     boar:['#605965','#33303d','#968588','#e4bc7c','#8c2721','#ffb03f',39,31,7, -7,192,9,43],
+    starstag:['#406c86','#242d50','#90c6cc','#efd899','#23435a','#97fff5',56,30,4.1,-4,212,11,74],
     deer:['#b9763a','#6e3e32','#edb866','#ffe3a0','#236557','#83fff1',56,30,4.1, -4,212,11,74],
     baize:['#ddd6c0','#888787','#fff7d8','#f7c95d','#17817a','#80ffe5',45,33,8.1, -7,218,0,55],
     fox:['#864969','#452742','#d3798a','#fed292','#b62839','#80f8ff',42,31,6, -6,227,-12,47],
@@ -24,9 +25,9 @@ const khSteeds=(()=>{
   for(const [id,s] of Object.entries(info)){
     const [b,d,l,g,r,e,h,w,f,x,box,dx,dy]=s;
     // 给长颈和角冠预留的前方距离，鞍毯仍在背部的承重点。
-    const clearance=id==='deer'?1:id==='horse'?.85:
+    const clearance=(id==='deer'||id==='starstag')?1:id==='horse'?.85:
       ['taotie','dragon','emberwing','baize'].includes(id)?.65:id==='boar'?.25:.4;
-    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,clearance,hoof:['horse','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='jukun'||id==='emberwing'||id==='dragon'||id==='kunpeng'};
+    info[id]={id,b,d,l,g,r,e,h,w,f,x,box,dx,dy,clearance,hoof:['horse','starstag','deer','kui','boar','taotie'].includes(id),wing:id==='emberwing'||id==='kunpeng'||id==='qiongqi',fly:id==='jukun'||id==='emberwing'||id==='dragon'||id==='kunpeng'};
   }
   const traces=new Map(), parts=new Map(), strideTiles=new Map();
   function trace(d){
@@ -130,12 +131,17 @@ const khSteeds=(()=>{
       }
       return
     }
-    const fine=id==='horse'||id==='deer';
+    const fine=id==='horse'||(id==='deer'||id==='starstag');
     path(c,fine?'M-50 -3Q-45 -24 -27 -22Q-6 -15 26 -22Q42 -26 48 -8Q48 13 32 17Q14 24 -10 14L-24 10 -35 19 -48 12Z':'M-50 0Q-47 -19 -29 -20L-12 -17Q8 -16 28 -24L48 -18 51 3 43 19 27 24 11 17Q-5 10 -29 11L-39 17Z',b,3.4);
     path(c,'M-43 2L-31 -4Q-16 11 16 7L43 -5 40 10 29 17Q13 19 -11 11L-35 8 -40 14Z',d,0);
     path(c,'M-47 -3Q-43 -21 -28 -20L-20 -17 -33 -15Z',l,0);
-    if(id==='deer'||id==='fox'||id==='qiongqi')path(c,'M-19 7Q0 16 19 10L37 4 32 16 22 18 1 13Z',V,0);
-    if(id==='deer')for(const [x,y] of [[-41,-7],[-35,-3],[-32,-10],[-24,-5],[-39,1],[-26,-12]])oval(c,x,y,1.8,1.2,V);
+    if((id==='deer'||id==='starstag')||id==='fox'||id==='qiongqi')path(c,'M-19 7Q0 16 19 10L37 4 32 16 22 18 1 13Z',V,0);
+    if(id==='starstag'){
+      path(c,'M-11 2Q-32 21 -62 19L-53 13Q-64 14 -73 10Q-48 6 -39 -6Z','#23435a',1.5);
+      line(c,'M-56 15Q-31 15 -14 2','#eac278',1.8);
+      gem(c,-44,3,5,'#a9eae3');
+    }
+    if((id==='deer'||id==='starstag'))for(const [x,y] of [[-41,-7],[-35,-3],[-32,-10],[-24,-5],[-39,1],[-26,-12]])oval(c,x,y,1.8,1.2,V);
     if(id==='qiongqi'||id==='nightwolf')path(c,'M-47 -4L-37 -15 -41 -5 -45 1M-33 -17L-31 -3 -28 -8 -26 -17M-25 -11L-19 3 -17 -12Z',K,0);
     if(id==='horse'){
       band(c,'M-22 -11Q-30 4 -46 8',4,'#643929');
@@ -208,7 +214,7 @@ const khSteeds=(()=>{
   }
   // 青骢、灵鹿的长颈采用分离头骨，吻和鹿角跟随落蹄轻点。
   function grazer(c,m){
-    const {id,b,d,l,g,r}=m,stag=id==='deer';
+    const {id,b,d,l,g,r}=m,stag=(id==='deer'||id==='starstag');
     path(c,'M-23 -8Q-12 -35 0 -45L12 -47 17 -37 9 -28 15 0Q8 13 -7 9L-19 -1Z',b,3.6);
     path(c,'M-3 -31L12 -43 13 -36 5 -25 12 -3 6 6 -2 -5Z',stag?V:d,0);
     path(c,'M-16 -12Q-8 -37 1 -41L-3 -28 -5 -18 -12 -8Z',l,0);
@@ -243,6 +249,11 @@ const khSteeds=(()=>{
       path(c,'M4 0L11 -4 19 0 25 6 20 7 16 4 5 5Z',V,0);
       path(c,'M27 8L34 6 38 9 35 13 30 12Z',K,1);
       line(c,'M16 10Q22 13 31 13',K,1.6);gem(c,15,-6,4,m.e)
+    }
+    if(id==='starstag'){
+      path(c,'M-16 -49C-38 -37 -23 -11 -1 -26C-15 -24 -25 -37 -16 -49Z','#ffedb3',1.3,'#7b5540');
+      path(c,'M-5 -47L-4 -40 2 -38 -4 -36 -5 -29 -7 -36 -12 -38 -7 -40Z','#b0ffff',0);
+      line(c,'M-5 -15Q-19 3 -12 20M-5 -12Q-22 5 -18 14','#88e5df',2);
     }
     eye(c,10,2,stag?.84:.75,stag?m.e:'#f6d981',true);
     if(!stag)oval(c,30,13,1.9,2,K);
@@ -433,7 +444,7 @@ const khSteeds=(()=>{
       path(c,'M8 0Q-12 -18 -30 -3L-51 19 -41 19 -54 37 -33 29 -35 34 -19 26 -15 12 0 3Z','#243444',3);
       path(c,'M0 -3L-18 -3 -39 18 -27 12 -39 24 -25 19 -14 4Z',d,0);
       line(c,'M-23 -4L-34 5',l,1.9)
-    }else if(id==='deer'){
+    }else if((id==='deer'||id==='starstag')){
       path(c,'M3 0Q-8 -13 -23 -14Q-19 5 3 6Z',V,2.8)
     }else{
       path(c,'M6 -3C-13 -21 -29 -13 -47 3L-66 5 -56 14 -63 17Q-41 23 -28 14L-33 25 -12 17 1 3Z',b,3.4);
@@ -443,7 +454,7 @@ const khSteeds=(()=>{
   }
   function head(c,m){
     switch(m.id){
-      case 'horse':case 'deer':return grazer(c,m);
+      case 'horse':case 'deer':case 'starstag':return grazer(c,m);
       case 'baize':return white(c,m);
       case 'boar':return boar(c,m);
       case 'fox':case 'wolf':case 'nightwolf':case 'qiongqi':return canine(c,m);
@@ -484,8 +495,8 @@ const khSteeds=(()=>{
         gait(c,m,true,false,ph,v,run,rise,0,tiny)
       }
     }
-    const grazes=id==='horse'||id==='deer',snout=id==='taotie';
-    const turn=(id==='deer'?.155:grazes?.082:0)+wave*.037+v*Math.sin(ph)*.078;
+    const grazes=id==='horse'||(id==='deer'||id==='starstag'),snout=id==='taotie';
+    const turn=((id==='deer'||id==='starstag')?.155:grazes?.082:0)+wave*.037+v*Math.sin(ph)*.078;
     at(c,grazes?42:snout?43:48,rise-h-(grazes?5:id==='kui'||id==='baize'?11:3),turn);
     piece(c,m,'head',head,headBox,cache);c.restore();
     if(grazes){
@@ -545,7 +556,7 @@ const khSteeds=(()=>{
   }
   function portrait(c,id,x,y,w,t=0,o={}){
     const m=info[id];if(!m)return;
-    const sc=w/(id==='deer'?276:id==='horse'?230:m.box);
+    const sc=w/((id==='deer'||id==='starstag')?276:id==='horse'?230:m.box);
     at(c,x,y,0,sc*(o.dir||1),sc);c.translate(-m.dx,m.dy);
     const ph=o.walk||0,v=o.mv||0;
     draw(c,m,t,ph,v,0,lift(m,t,ph,v),false,false);c.restore()

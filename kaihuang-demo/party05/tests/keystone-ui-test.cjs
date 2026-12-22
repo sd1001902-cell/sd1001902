@@ -115,7 +115,7 @@ function exercise(){
   const res=G.ks.res;
   ksShowResult();
   check.ok(atKill&&G.ks.out===atKill);check.equal(counts,1,'结算页不重发队友经验');
-  check.ok(last.title.includes('4 层'));check.deepEqual(last.btns,['回城']);
+  check.ok(last.title.includes('4 层'));check.equal(last.btns[0],'回城');check.match(last.btns.at(-1),/^下一把 · /);
   check.ok(last.html.includes(res.inTime?'限时打通':'超时打通')&&last.html.includes('class="ksit"'),'结算的装备一行横排');
   check.ok(CH.ksBest.ruins&&CH.ksBest.ruins.lv===4);
   check.equal(CH.keystone.lv,res.inTime?Math.min(KS_TOP,4+res.up):KS_MIN+1,'结算按原来的层数升降');

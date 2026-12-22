@@ -7,9 +7,12 @@ function khGearInfo(ch,it,opt={}) {
   const slot=it.slot==='ring'?'戒指':it.slot==='trinket'?'饰品':SLOT_N[it.slot];
   const req=it.minLv||it.lv||0;
   const drop=it.source||(it.from&&MOB[it.from]?.n.split(' · ').pop())||'';
-  const extra=[...new Set([it.effect,it.legendText])].filter(v=>typeof v==='string'&&v.trim()).map(v=>'<div class="khFEff">'+esc(v)+'</div>').join('');
+  const orTier=it.khOrange?khOrTier(ch,it.id):1;
+  const orStep=orTier>1&&KH_ORANGE_UP[it.id][orTier-1];
+  const desc=orStep?KH_ORANGE_UP[it.id].slice(0,orTier).map(r=>r.d).join('')+'（仅对应主修，野外与副本）':it.effect;
+  const extra=[...new Set([desc,it.legendText])].filter(v=>typeof v==='string'&&v.trim()).map(v=>'<div class="khFEff">'+esc(v)+'</div>').join('');
   const sub=[QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
-  let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
+  let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(orStep?' · '+orStep.n:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
   h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
   if(set){
     if(opt.allSet){
@@ -66,6 +69,7 @@ function khFitCharPage(st) {
   if(it){
     const full=CH.bag.length>=khBagCap(CH);
     const actions='<button class="btn sm" data-khf="off"'+(lock||full?' disabled':'')+'>'+(lock?'战斗中':full?'背包已满':'卸下')+'</button>'+
+      (it.khOrange?'<button class="btn sm" data-khf="orange">'+(KH_ORANGE_UP[it.id]&&khOrTier(CH,it.id)<3?'升阶':'橙装')+'</button>':'')+
       (it.legend?'<button class="btn sm" data-khf="legend">'+(KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
       (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
       '<button class="btn sm" data-khf="reset">属性</button>';
@@ -173,7 +177,7 @@ function khFitTry(it,slot){
     '<div>'+khGearInfo(CH,it,{allSet:true})+khFitPreview(wearer,it,slot)+'<div class="dim">'+(mine?'试穿不会更换身上装备':'试穿职业　'+clsN(cls,CH.fac))+'</div></div></div>';
   const buttons=[];
   if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.setTier,cls,it.slot,!!it.heroic)});
-  if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend?'legend':it.setTier?'set':'item',it.id)});
+  if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
   buttons.push({t:'返回',fn:khFitBack});
   popup('试穿',h,buttons);
   const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq))
@@ -261,6 +265,11 @@ function khFitBind(B,scope=B){
       case 'fits':khFitChooser();break;
       case 'vanity':khVanityPage(khFitBack);break;
       case 'book':khCollectionPage(khFitBack);break;
+      case 'orange':{
+        const worn=khOrangeWorn(CH);
+        if(worn)khCollectionPage(khFitBack,'legend',worn.id);
+        break;
+      }
       case 'legend':khLegendBook(khFitBack);break;
       case 'mount':khMountPage(khFitBack);break;
       case 'stash':ITEM_SEL=null;khStashOpen(khFitBack);break;

@@ -239,8 +239,11 @@ function khPalWire(g){
       p=khInviteCreate(W,{n:u.name,c:u.cls,r:u.race,lv:u.lv},alias);
     }
     if(!p){toast('没有找到这位队友');return}
+    // 临时替补首次登记为好友时，带走本角色记下的秘境装备。写盘失败连同编号一起回滚。
+    const key=khCrewKey(u.name,u.cls,u.race), kit=W.P.length>before&&ch.khCrewGear?.[key];
+    if(kit){p.kit=kit;delete ch.khCrewGear[key]}
     if(khPalEdit(p)){b.textContent='已添加';b.disabled=true}
-    else if(W.P.length>before)W.P.pop();
+    else if(W.P.length>before){W.P.pop();if(kit)ch.khCrewGear[key]=kit}
   };
 }
 function khPalQuick(p,k){

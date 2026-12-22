@@ -78,12 +78,93 @@ function test(mode){
   pickChar(0);open();const K=q().K;
   check.equal(JSON.stringify(snapshot()),expected,'新脚本重登');
   const data=JSON.stringify(CH.meetStone);
+  if(mode==='loans'){
+    // 抽取同一批次的全部中档旅人，包含原装低于借装线的角色。看过候选不能写档。
+    const visitors=MEET.visitors(q()).filter(m=>m.raidTier===1);
+    let low=0;
+    for(const m of visitors){
+      const j=K.S.findIndex(s=>!s.self&&s.r===(TREE[m.c][m.sp].role||'dps'));
+      const old=roster()[j];roster()[j]=m;
+      if(khGuildOutfit(m,LV_CAP).il<46)low++;
+      const before=khGuildOutfit(m,LV_CAP,true);
+      check.ok(khNewRaidRecruit(m,LV_CAP));
+      const run=G=newDungeon(charStats(CH),'ruins',888,{ks:{lv:6,own:true}});
+      check.ok(meetApply(run));
+      const u=run.party[j];roster()[j]=old;
+      check.equal(u.il,before.il);
+      check.deepEqual(heroEq(u),before.eq);
+    }
+    check.ok(low>0);return;
+  }
   if(mode==='week'){
     const now=Date.now();Date.now=()=>now+7*86400000;
     press('ksgo');check.ok(!G&&view().includes('已跨周')&&CH.keystone.lv===10);
     press('ksgo');check.equal(G.ks.lv,10);check.equal(CH.keystone.lv,9);return;
   }
   if(mode==='again'){press('ksgo');verify(G,JSON.parse(expected));return}
+  let buttons=[],shown='';
+  popup=(title,html,list)=>{buttons=list;shown=html};
+  const action=re=>{
+    const button=buttons.find(b=>re.test(b.t));
+    check.ok(button,'缺少 '+re+'，当前按钮 '+buttons.map(b=>b.t));
+    return button.fn;
+  };
+  function clear(inTime=true){
+    G.result='win';G.state='done';G.ks.done=true;
+    const time=G.ks.limit+(inTime?-1:1);
+    G.ks.res={time,limit:G.ks.limit,inTime,up:inTime?1:-1,deaths:0,sup:KS_NEED};
+    ksPayNow(G);ksShowResult();
+  }
+  if(['chain','fail','pack','change'].includes(mode)){
+    press('ksgo');
+    const party=()=>G.party.map(u=>[u.name,u.soc,u.tree,roleOf(u),u.ai.slot]);
+    const original=party();
+    if(mode==='fail'){
+      const put=localStorage.setItem;
+      localStorage.setItem=()=>{throw Error('满盘')};clear();
+      check.ok(!G.ks.saved);
+      const k=G.ks,tally=()=>JSON.stringify([CH.bag,CH.keystone,CH.crewMem,CH.khCrewGear,SAVE.soc.P.map(p=>p.kit)]);
+      const old=tally();action(/重试保存/)();check.equal(tally(),old);
+      localStorage.setItem=put;action(/重试保存/)();check.ok(k.saved);saved();
+      const key=CH.keystone.lv;
+      localStorage.setItem=()=>{throw Error('写入失败')};action(/下一把/)();
+      check.equal(k,G.ks);check.equal(CH.keystone.lv,key);check.equal(tally(),old);
+      localStorage.setItem=put;action(/重试保存/)();action(/下一把/)();
+      check.notEqual(k,G.ks);check.equal(G.ks.lv,key);saved();return;
+    }
+    if(mode==='pack'){
+      CH.bag=Array(khBagCap(CH)).fill('d1_hands');clear();
+      check.equal(G.ks.out.got,'hold');check.match(shown,/待领取/);
+      action(/去待领取/)();check.ok(!G&&CH.khStash.length);action(/返回背包/);return;
+    }
+    if(mode==='change'){
+      clear();const before=CH.keystone.lv,now=Date.now();Date.now=()=>now+7*86400000;
+      action(/下一把/)();action(/收下/)();check.ok(!G&&q().kind==='ks');check.equal(CH.keystone.lv,before-1);return;
+    }
+    const first=G.ks.lv;
+    for(let i=0;i<5;i++){
+      const old=G,k=G.ks,bag=CH.bag.length;
+      clear(i!==2);check.equal(CH.bag.length,bag+1);
+      const out=k.out, key=CH.keystone.lv;check.equal(key,k.lv+(i===2?-1:1));
+      const go=action(/下一把/);go();go();ksPayNow(old);
+      check.ok(G!==old);check.equal(G.ks.lv,key);check.equal(CH.keystone.lv,key-1);
+      check.equal(k.out,out);check.equal(CH.bag.length,bag+1);
+      check.deepEqual(party(),original);check.equal(JSON.stringify(CH.meetStone),data);
+      for(const [j,m] of roster().entries())if(m)check.deepEqual(heroEq(G.party[j]),khGuildOutfit(m,40,true).eq);
+      saved();
+    }
+    check.equal(G.ks.lv,first+3);
+    // 模拟仅一名申请人在再开前掉线。预览确认后替补相同专精，不改甲乙队。
+    const gone=G.party.findIndex(u=>Number.isInteger(u.soc)),id=G.party[gone].soc;
+    check.ok(gone>=0);
+    clear();const online=socOnline;socOnline=(w,p,t)=>p.i!==id&&online(w,p,t);
+    action(/下一把/)();check.match(shown,/临时补位/);action(/继续出发/)();
+    check.notEqual(G.party[gone].name,original[gone][0]);
+    check.deepEqual(party()[gone].slice(2),original[gone].slice(2));
+    check.equal(JSON.stringify(CH.meetStone),data);saved();
+    console.log('连续5次按键，实名、职责、专精、站位、实装、同局防重发与临时补位通过');
+    return;
+  }
   if(mode==='join'){
     press('kstab','find');check.ok(!view().includes('"ksgo"'));
     const g=ksGroups().find(g=>g.low);check.ok(g);
@@ -91,6 +172,7 @@ function test(mode){
     press('kssel','c'+g.id);press('ksapply');
     check.ok(view().includes('"ksjoin"')&&!view().includes('"ksgo"'));
     press('ksjoin');check.ok(G&&!G.ks.own);check.equal(CH.keystone.lv,11);check.equal(G.ks.team.length,4);
+    clear();action(/再找一辆/)();check.ok(!G&&q().kind==='ks'&&q().ksTab==='find');
     check.equal(JSON.stringify(CH.meetStone),data);return;
   }
   if(mode==='start'){
@@ -131,7 +213,7 @@ const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\
   .replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,current:()=>session,sheet,visitors:ksTravelers};')
   .replace('/* party05-end */',()=>';globalThis.probe='+test+';');
 let saved,expected,afterRun;
-for(const mode of ['setup','join','start','again','week','talents']){
+for(const mode of ['setup','join','start','again','week','talents','chain','fail','pack','change','loans']){
   const disk=new Map(mode==='again'?afterRun:saved),math=Object.create(Math);let seed=998;
   math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const el=()=>({style:{setProperty(){}},classList:{toggle(){},add(){},remove(){},contains(){return false}},dataset:{},innerHTML:'',textContent:'',

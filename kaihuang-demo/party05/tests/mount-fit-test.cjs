@@ -11,7 +11,7 @@ function exercise(){
   initGlow();
   const frame=canvas(260,188),close=canvas(440,360),mounts=KH_MOUNT_IDS;
   const skills={warrior:'w_slash',paladin:'pl_strike',rogue:'r_exec',hunter:'h_rain',priest:'p_prayer',mage:'m_meteor'};
-  check(mounts.length===14&&new Set(mounts).size===14&&mounts.includes('jukun')&&mounts.includes('kunpeng'),'坐骑表缺项');
+  check(mounts.length===15&&new Set(mounts).size===15&&mounts.includes('starstag')&&mounts.includes('jukun')&&mounts.includes('kunpeng'),'坐骑表缺项');
   const city=canvas(232,183);
   let pairs=0,actions=0,swims=0;
   function shot(id,L,label,pose={}){
@@ -94,7 +94,7 @@ function exercise(){
   const look=mkLook('warrior','human','seal',2);
   const deer=swap('deer','#ffe3a0',1),boar=swap('boar','#e4bc7c',.25);
   check(deer!==boar&&deer===swap('deer','#ffe3a0',1),'同一帧换骑时队友仍用旧骑姿');
-  check(pairs===504&&actions===72&&swims===36,'种族、职业或坐骑覆盖不全');
+  check(pairs===540&&actions===72&&swims===36,'种族、职业或坐骑覆盖不全');
   return {pairs,actions,swims};
 }
 

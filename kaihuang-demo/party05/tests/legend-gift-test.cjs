@@ -20,7 +20,8 @@ async function run(){
   const claim=raw=>{nodes.khGiftCode.value=raw;return view.buttons[0].fn()};
   settings();await claim(code);
   check.match(nodes.khGiftNote.textContent,/法师/);check.ok(!SAVE.khLegendMageGift,'战士角色不消耗');
-  await claim('LM'+code.slice(2,17)+'Z');check.match(nodes.khGiftNote.textContent,/不正确/);
+  // 随机生成的末位也可能是 Z，错误样本必须保证与原样本不同。
+  await claim(code.slice(0,-1)+(code.endsWith('Z')?'A':'Z'));check.match(nodes.khGiftNote.textContent,/不正确/);
   view.buttons[1].fn();
   addChar(newChar('seal','human','mage','测试乙'));
   check.equal(CH.cls,'mage');

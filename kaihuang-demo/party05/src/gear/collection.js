@@ -5,9 +5,11 @@ function khCatalogMount(id) {
 function khCatalogItem(id) {
   return typeof id==='string' && Object.prototype.hasOwnProperty.call(ITEM,id) ? ITEM[id] : khCatalogMount(id);
 }
-function khWished(ch,id) {return !!ch?.khWish?.includes(id)}
+function khWished(ch,id) {return id==='starstag'?!!ch?.ksDress?.wish:!!ch?.khWish?.includes(id)}
 function khWishToggle(ch,id) {
   if (!ch || typeof id!=='string' || !khCatalogItem(id)) return false;
+  // 成绩坐骑不写老版本要求为物品编号的心愿数组。
+  if(id==='starstag'){ch.ksDress={...ch.ksDress,wish:!khWished(ch,id)};return ch.ksDress.wish}
   const ids=ch.khWish||(ch.khWish=[]), i=ids.indexOf(id);
   if (i<0) ids.push(id); else ids.splice(i,1);
   return i<0;

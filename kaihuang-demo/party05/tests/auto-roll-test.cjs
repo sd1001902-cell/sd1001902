@@ -74,7 +74,8 @@ function run(mode){
   if(guild){
     const W=socWorld(),club=guildNew(CH,'拾遗会',0,0);
     const p=W.P.find(p=>p.f===CH.fac&&p.c==='warrior');
-    p.L=40;p.g=0;p.kit={eq:khGuildStarter(p,40),log:[]};
+    // 用入会旅人验证低级蓝装分配，满级世界居民已按实绩补回镇石装。
+    p.khHost=CH.id;p.L=40;p.g=0;p.kit={eq:khGuildStarter(p,40),log:[]};
     club.mem.push({i:p.i,j:socDayN(socNow()),t:socNow()-1000});
     Object.assign(g.party[0],{soc:p.i,name:p.n,race:p.r});
     const q=queue('tg_dashe'),r=q.rolls[0],winner=r.rolls[0];

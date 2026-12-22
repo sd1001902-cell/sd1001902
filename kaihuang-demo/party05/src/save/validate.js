@@ -67,7 +67,10 @@ function khCheckImport(save,repair=false){
     if(kit.lv!==undefined)need(int(kit.lv,1,LV_CAP),'伙伴装备等级异常');
     if(kit.past!==undefined)need(list(kit.past)&&kit.past.every(item),"伙伴历史装备异常");
     if(kit.seen!==undefined)need(list(kit.seen)&&kit.seen.every(item)&&new Set(kit.seen).size===kit.seen.length,'伙伴已获装备记录异常');
-    for(const row of kit.log)need(obj(row)&&item(row.id),'伙伴换装记录异常');
+    for(const row of kit.log){
+      need(obj(row)&&item(row.id),'伙伴换装记录异常');
+      if(row.by==='ks')need(int(row.layer,KS_MIN,KS_TOP)&&ITEM[row.id].ks&&SLOTS.includes(row.slot)&&time(row.t),'伙伴秘境掉落记录异常');
+    }
   }
   function skills(ch){
     need(obj(ch.tal),'天赋记录损坏');
@@ -256,6 +259,13 @@ function khCheckImport(save,repair=false){
     }
     if(ch.mounts!==undefined)need(obj(ch.mounts)&&Object.keys(ch.mounts).every(id=>own(KH_MOUNTS,id)),'坐骑记录异常');
     if(ch.khKunScales!==undefined)need(int(ch.khKunScales,0,KH_KUN_COST),'巨鲲碎片数异常');
+    if(ch.khShards!==undefined)need(int(ch.khShards),'晨星碎片异常');
+    const orange=id=>own(KH_ORANGE_UP,id)&&ITEM[id].setCls===ch.cls;
+    if(ch.khOrT!==undefined)
+      need(obj(ch.khOrT)&&Object.entries(ch.khOrT).every(([id,n])=>orange(id)&&int(n,1,3)),'天赋橙装阶位异常');
+    if(ch.khOrTry!==undefined)
+      need(obj(ch.khOrTry)&&Object.entries(ch.khOrTry).every(([id,r])=>orange(id)&&obj(r)&&int(r.lv,0,KS_TOP)&&int(r.boss,0,1)),'天赋橙装试炼异常');
+    if(ch.khOrWeek!==undefined)need(obj(ch.khOrWeek)&&int(ch.khOrWeek.wk)&&int(ch.khOrWeek.n,1,2),'秘境每周碎片异常');
     if(ch.khOrPity!==undefined)need(int(ch.khOrPity,1,KH_ORANGE_PITY),'天赋橙装计数异常');      // gear/orange.js
     if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
     if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
@@ -267,6 +277,16 @@ function khCheckImport(save,repair=false){
     if(ch.ksChest?.waiting!==undefined){
       const q=ch.ksChest.waiting;
       need(list(q)&&q.length<=2&&q.every(x=>obj(x)&&int(x.lv,KS_MIN,KS_TOP)&&int(x.wk)&&!('waiting' in x))&&new Set([ch.ksChest.wk,...q.map(x=>x.wk)]).size===1+q.length,'秘境宝箱异常');
+    }
+    if(ch.ksRival!==undefined){
+      const a=ch.ksRival;
+      need(obj(a)&&int(a.week,0,1000000)&&int(a.id,-1,1000000)&&int(a.last,-1,1000000)&&
+        int(a.score,0,2250)&&int(a.lines,0,2),'秘境对手记录异常');
+    }
+    if(ch.ksDress!==undefined){
+      const a=ch.ksDress;
+      need(obj(a)&&Object.entries(a).every(([key,v])=>key==='title'?['','trail','peak'].includes(v):
+        ['cape','stag','glint','wish'].includes(key)&&typeof v==='boolean'),'秘境外观记录异常');
     }
     if(ch.ksCrown!==undefined)need(typeof ch.ksCrown==='boolean','秘境称号异常');
     if(ch.ksCarry!==undefined)need(int(ch.ksCarry,0,1000000),'带人次数异常');

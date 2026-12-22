@@ -89,6 +89,123 @@ function exercise(){
     g.party.forEach((u,i)=>check.ok(before[i]-u.hp>=u.hpMax*.15||!u.alive,'九婴啼应全队掉两成'));
   }
 
+  // 反制收益与原有惩罚同时生效。六个词缀不挂到角色属性或永久存档。
+  {
+    const g=fresh(['taotie']);fight(g);
+    const [a,b,c,d,e,f]=foes(g);
+    kill(g,a,g.player);g.t=2.51;
+    kill(g,b,g.player);kill(g,c,g.player);
+    check.equal(ksSwift(g),1,'窗口前的击杀不重用');
+    kill(g,d,g.player);
+    check.ok(Math.abs(ksSwift(g)*1.2-1)<1e-8);
+    const until=g.ks.feastUntil;
+    g.t++;kill(g,e,g.player);kill(g,f,g.player);
+    check.equal(g.ks.feastUntil,until,'每三次新击杀才刷新一次');
+    const u=g.player,t=foes(g)[0];
+    u.x=t.x;u.y=t.y;u.target=t.id;
+    check.equal(castSk(g,u,'m_bolt'),'ok');
+    check.ok(Math.abs(u.gcd-GCD*(u.sec?.speed||1)/1.2)<1e-7);
+    check.ok(Math.abs(u.cast.dur-skv(u,'m_bolt','cast')*(u.sec?.speed||1)/1.2)<1e-7);
+    g.t=until;check.equal(ksSwift(g),1);
+    nextStage(g);check.equal(g.ks.feast.length,0);check.equal(g.ks.feastUntil,0);
+  }
+  {
+    const g=fresh(['xiangliu']);const [a,t,other]=foes(g);
+    a.combat=t.combat=true;
+    other.x=t.x=a.x;other.y=t.y=a.y;
+    const hp=t.hp,base=g.player.dmg;
+    kill(g,a,g.player);g.ks.pools.push({...g.ks.pools[0],id:9});
+    ksPools(g,.5);
+    check.equal(t.hp,hp-Math.round(t.hpMax*.015),'重叠毒池只对怪物生效一次');
+    check.equal(other.hp,other.hpMax,'未开怪不吃毒池');check.equal(other.combat,false);
+    check.equal(g.player.dmg,base);check.equal(g.ks.affDamage,hp-t.hp);
+    check.equal(g.ks.affBy.xiangliu,g.ks.affDamage);
+    nextStage(g);check.equal(g.ks.pools.length,0);check.ok(g.ks.affDamage>0);
+  }
+  {
+    const g=fresh(['xingtian']);nextStage(g);fight(g);
+    const b=g.boss,u=g.player;b.hp=Math.floor(b.hpMax*.25);ksRage(g);
+    const hp=b.hp,base=u.dmg,v=dealDmg(g,u,b,1000,{raw:1,nocrit:1});
+    check.equal(hp-b.hp,v+Math.round(v*.2));check.equal(g.ks.affDamage,Math.round(v*.2));
+    check.equal(u.dmg-base,v,'易伤增量在独立的词缀统计内');
+    b.hp=9;ksExploit(g,b,1000);
+    check.ok(b.alive&&b.hp===1,'词缀不能越过首领最后一击');
+    check.equal(ksBacklash(g,b,'bifang',1000),0);
+    check.equal(ksBacklash(g,b,'xiangliu',1000),0);
+    check.equal(ksBacklash(g,b,'kunhua',1000),0);
+    const to=g.party.find(p=>p.kind==='bot'&&roleOf(p)==='dps');
+    ksBot(to);to.ksXP={ruins_xingtian:12};b.ksRage=0;b.hp=b.hpMax*.34;
+    check.equal(ksBurstPlan(g,to,b),-1,'熟练队员为斩杀留爆发');
+    g.t+=4;check.equal(ksBurstPlan(g,to,b),0,'过了短窗口不再空等');
+    b.ksRage=1;check.equal(ksBurstPlan(g,to,b),1);
+  }
+  {
+    const g=fresh(['bifang']);fight(g);
+    const p=g.player, m=g.tank,t=foes(g)[0];
+    g.party.forEach(u=>{u.x=580;u.y=250});p.x=m.x=t.x=0;p.y=m.y=t.y=0;
+    g.ks.fire={u:p.id,end:g.t+6,acc:0};
+    const hp=t.hp;ksFire(g,.5,true);check.equal(hp,t.hp,'误伤队友没有收益');
+    m.x=300;ksFire(g,.5,true);check.equal(hp-t.hp,Math.round(t.hpMax*.01));
+    check.equal(g.ks.affBy.bifang,hp-t.hp);
+    // 寻找不穿队友且贴近目标的安全点。墙和预警区域不可穿。
+    const u=g.party.find(q=>q.kind==='bot'&&roleOf(q)==='dps');
+    u.x=0;u.y=140;p.x=0;p.y=-145;
+    ksBot(u);u.ksXP={ruins_bifang:6};g.ks.fire.u=u.id;u.ksRun=0;
+    check.equal(ksPost(g,u,[t]),false);
+    u.ksXP.ruins_bifang=7;
+    check.equal(ksPost(g,u,[t]),true);
+    const pos=u.ksPost.p;
+    check.ok(dist(t,pos)<100&&dist(p,pos)>100&&ksSafeStep(g,u,pos,true));
+    check.equal(ksSafeStep(g,u,{x:560,y:140},true),false,'不能穿墙');
+    addZone(g,{kind:'circle',x:pos.x,y:pos.y,r:50,t:1});
+    check.equal(ksSafeStep(g,u,pos,true),false,'不能抢危险位置');
+    nextStage(g);check.equal(g.ks.fire,null);check.equal(u.ksPost,null);
+  }
+  {
+    const g=fresh(['kunhua']);nextStage(g);fight(g);
+    const b=g.boss;
+    ksKun(g,30,b);const kun=foes(g).filter(m=>m.ksKun);
+    const hp=b.hp;kill(g,kun[0],g.player);check.equal(hp-b.hp,Math.round(b.hpMax*.015));
+    b.hp=5;kill(g,kun[1],g.player);check.ok(b.alive&&b.hp===1);
+    check.equal(g.ks.affBy.kunhua,Math.round(b.hpMax*.015)+4);
+  }
+  {
+    const g=fresh(['jiuying']);fight(g);
+    ksJiuying(g,10,true);
+    const es=foes(g),t=es.find(e=>e.bc?.ks),u=g.player;
+    const bot=g.party.find(p=>p.kind==='bot'&&roleOf(p)==='dps');
+    ksBot(bot);bot.ksXP={ruins_jiuying:12};
+    check.ok(tryIntr(g,u,t));check.equal(tryIntr(g,u,t),false);
+    check.equal(g.ks.reviewCasts.kick,1);check.equal(t.stun,3);
+    check.equal(ksTarget(g,bot,es[0],es),t,'熟练队友主动转火');
+    const hp=t.hp,v=dealDmg(g,u,t,1000,{raw:1,nocrit:1});
+    check.equal(hp-t.hp,v+Math.round(v*.3));
+    const stat=g.ks.affDamage;
+    g.t+=5;dealDmg(g,u,t,1000,{raw:1,nocrit:1});
+    check.equal(g.ks.affDamage,stat);
+    ksCastDone(g,t,{});check.deepEqual(g.ks.reviewCasts,{kick:1,miss:1});
+  }
+  {
+    const g=fresh(['xiangliu']),u=g.tank, t=foes(g).find(e=>!e.def.ranged);
+    u.x=0;u.y=180;t.x=0;t.y=-110;t.target=u.id;t.combat=true;
+    const p={x:0,y:0,r:70,t:5,acc:0,id:1};g.ks.pools.push(p);g.ks.poolN=1;
+    ksBot(u);u.ksXP={ruins_xiangliu:12};
+    check.equal(ksPost(g,u,[t]),true);
+    check.ok(u.my<0&&dist(u.ksPost.p,p)>p.r+u.r*.4,'坦克牵引但停在毒池外');
+  }
+  // 毒池在 dungeonTick 当拍击杀最后一只支线怪，不能跳过守卫并在尾王门口卡住。
+  for(const a of ['xiangliu','bifang']){
+    const g=fresh([a]);
+    const list=foes(g).filter(e=>e.starLane===0),t=list.pop();
+    for(const m of list)kill(g,m,g.player);
+    g.ks.pools.length=0;
+    g.pull=true;g.pullT=0;g.t=2;t.combat=true;t.hp=1;
+    if(a==='xiangliu')g.ks.pools.push({id:1,x:t.x,y:t.y,t:5,r:70,acc:.48});
+    else{g.player.x=t.x;g.player.y=t.y;g.ks.fire={u:g.player.id,end:6,acc:.48}}
+    dungeonTick(g,TICK);
+    check.ok(!t.alive&&!g.cleared&&g.units.some(e=>e.ksWave),'末次词缀击杀也需清理出口守卫');
+  }
+
   // 熟练度：沿用团本新规则，满熟练大幅少错但不归零
   {
     const g=fresh(['bifang']);const bot=g.party.find(u=>u.kind==='bot');

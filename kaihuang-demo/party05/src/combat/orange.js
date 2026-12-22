@@ -57,6 +57,112 @@ function khOrLine(g,a,b,len,w,skip){
     return al>0&&al<len&&Math.abs(x*dy-y*dx)<e.r+w
   })
 }
+// 射线从施法时的位置出发。小鲲延迟取原方向上当前仍在战斗的敌人。
+function khOrIce(g,p,t,amt){
+  const s=p.khOr,d=Math.max(1,dist(p,t)),dx=(t.x-p.x)/d,dy=(t.y-p.y)/d;
+  const ice={x:p.x,y:p.y,dx,dy,until:g.t+6};
+  if(p.flags.khOrT>=3)ice.echo={at:g.t+.4,amt:amt*.35,tid:t.id};
+  s.list.push(ice);if(s.list.length>2)s.list.shift();
+}
+function khOrSkate(g,u){
+  if(u?.flags?.khOrange!=='mage1'||!(u.flags.khOrT>=2)||!khOrReady(g,u)||u.stun>0||u.kb||u.dash||u.swal>0)return false;
+  const s=u.khOr;if(!s)return false;
+  for(const f of s.list){
+    if(f.until<=g.t)continue;
+    const x=u.x-f.x,y=u.y-f.y,h=x*f.dx+y*f.dy;
+    if(h>=-5&&h<=640&&Math.abs(x*f.dy-y*f.dx)<=45){
+      s.grace=Math.min(g.t+.18,f.until);
+      return true;
+    }
+  }
+  return s.grace>g.t;
+}
+function khOrFireEnd(g,p,s){
+  const f=s.fire,t=g.byId[f.tid];s.fire=null;
+  if(f.sum<1)return;
+  if(khOrFoe(t)){f.x=t.x;f.y=t.y;khOrQueue(g,p,t,f.sum)}
+  for(const e of khOrFoes(g,f.x,f.y,130,t))khOrQueue(g,p,e,f.sum*.5);
+  if(p.flags.khOrT>=2){
+    const near=khOrFoes(g,f.x,f.y,240,t).sort((a,b)=>dist(f,a)-dist(f,b)).slice(0,2);
+    for(const e of near)khOrQueue(g,p,e,f.sum*.2);
+    if(p.flags.khOrT>=3)s.bird={tid:f.tid,until:g.t+8};
+  }
+  khOrPulse(g,p,null,'phoenix',Math.round(f.sum),{x:f.x,y:f.y})
+}
+function khOrFireHit(g,p,t,v,crit,o,k,s){
+  const tier=p.flags.khOrT;
+  if(k==='m_pyro'&&o.khFrom==='m_pyro'){
+    if(tier>=2&&s.fire?.sum>=1)khOrFireEnd(g,p,s);
+    if(!s.fire){
+      s.fire={tid:t.id,until:g.t+6,cap:g.t+10,sum:0,x:t.x,y:t.y};khOrPulse(g,p,t,'mark')
+    }
+  }else if(k==='m_bolt'&&o.khFrom==='m_bolt'){
+    if(s.fire?.tid===t.id){
+      if(crit&&tier>=2)s.fire.until=Math.min(s.fire.until+1,s.fire.cap);
+      s.fire.sum+=v*(tier>=2?.47:.5);khOrPulse(g,p,t,'feed',Math.round(s.fire.sum))
+    }
+    if(s.bird?.until>g.t){
+      const v0=g.byId[s.bird.tid],aim=khOrFoe(v0)&&v0.combat?v0:t;
+      s.bird.tid=aim.id;khOrQueue(g,p,aim,v*.08);
+      khOrPulse(g,p,aim,'dive',1,{fx:aim.x+36,fy:aim.y-36});
+    }
+  }
+}
+// 满充连环电布桩。每根分别追击范围内一个敌人，两桩夹线额外命中沿途其他怪物。
+function khOrStake(g,p,t){
+  if(!(p.flags?.khOrT>=2)||p.flags.khOrange!=='mage2'||!khOrReady(g,p)||!khOrFoe(t))return;
+  const s=khOrState(p);
+  s.list=s.list.filter(f=>f.until>g.t).slice(-1);
+  const dx=s.list.length&&s.list[0].x<t.x?45:-45;
+  s.list.push({x:t.x+dx,y:t.y,until:g.t+8});
+  khOrPulse(g,p,t,'stake',s.list.length);
+}
+function khOrLightning(g,p,t,s,amt){
+  const strikes=new Set(),posts=s.list.filter(f=>f.until>g.t);
+  for(const f of posts){
+    const aim=khOrFoes(g,f.x,f.y,150).sort((a,b)=>dist(f,a)-dist(f,b))[0];
+    if(!aim)continue;
+    khOrQueue(g,p,aim,amt);strikes.add(aim);
+    khOrPulse(g,p,aim,'spark',1,{fx:f.x,fy:f.y});
+  }
+  if(posts.length===2)for(const e of khOrLine(g,posts[0],posts[1],Math.min(450,dist(...posts)),35)){
+    if(!strikes.has(e))khOrQueue(g,p,e,amt*.5);
+  }
+  if(p.flags.khOrT>=3){
+    s.dragons=(s.dragons||0)+1;
+    if(s.dragons%3===0){
+      s.awake={until:g.t+6,next:g.t+1,hits:6,free:3,amt:amt*.72};
+      khOrPulse(g,p,t,'awake');
+    }
+  }
+}
+function khOrMagicTick(g,p,s){
+  const t=g.byId[p.target];
+  if(s.key==='mage0'){
+    if(s.bird){
+      if(g.t>=s.bird.until)s.bird=null;
+      else if(!khOrFoe(g.byId[s.bird.tid])&&khOrFoe(t)&&t.combat)s.bird.tid=t.id;
+    }
+    const f=s.fire;if(!f)return;
+    const v=g.byId[f.tid];if(khOrFoe(v)){f.x=v.x;f.y=v.y}
+    if(g.t>=f.until||!khOrFoe(v))khOrFireEnd(g,p,s);
+    return;
+  }
+  if(s.key==='mage1')for(const f of s.list){
+    const echo=f.echo;if(!echo||echo.at>g.t)continue;
+    f.echo=null;
+    const end={x:f.x+640*f.dx,y:f.y+640*f.dy};
+    for(const e of khOrLine(g,f,end,640,34))khOrQueue(g,p,e,e.id===echo.tid?echo.amt:echo.amt*.5);
+    khOrPulse(g,p,null,'echo',1,{fx:f.x,fy:f.y,x:end.x,y:end.y});
+  }
+  if(s.list.length&&s.list[0].until<=g.t)s.list=s.list.filter(f=>f.until>g.t);
+  const a=s.awake;
+  if(a?.hits&&a.next<=g.t+1e-7){
+    a.next++;a.hits--;
+    if(khOrFoe(t)&&t.combat){khOrQueue(g,p,t,a.amt);khOrPulse(g,p,t,'spark',1,{fx:p.x,fy:p.y})}
+  }
+  if(a&&a.until<=g.t+1e-7)s.awake=null;
+}
 /* ---------- 打出伤害、挨打（dealDmg 结算之后） ---------- */
 function khOrHit(g,src,tg,v,crit,o){
   if(o.khOr||g.khOrBusy)return;
@@ -163,17 +269,15 @@ function khOrHit(g,src,tg,v,crit,o){
       break;
     case 'mage0':
       if(o.khPeriodic)break;
-      if(k==='m_pyro'&&o.khFrom==='m_pyro'&&!s.fire){
-        s.fire={tid:tg.id,until:g.t+6,sum:0,x:tg.x,y:tg.y};khOrPulse(g,P,tg,'mark')
-      }else if(k==='m_bolt'&&o.khFrom==='m_bolt'&&s.fire&&tg.id===s.fire.tid){
-        s.fire.sum+=v*.5;khOrPulse(g,P,tg,'feed',Math.round(s.fire.sum))
-      }
+      khOrFireHit(g,P,tg,v,crit,o,k,s);
       break;
     case 'mage1':
       if(k==='m_ice'&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter')){
         s.sum+=v*.3;s.n++;
-        if(s.n<5){khOrPulse(g,P,P,'charge',s.n);break}
-        const amt=s.sum*1.5;s.n=0;s.sum=0;
+        const count=P.flags.khOrT>=3&&khBurstKey(g,P)==='m_winter'?3:5;
+        if(s.n<count){khOrPulse(g,P,P,'charge',s.n);break}
+        const amt=s.sum*(P.flags.khOrT>=2?2.08:1.5);s.n=0;s.sum=0;
+        if(P.flags.khOrT>=2)khOrIce(g,P,tg,amt);
         khOrQueue(g,P,tg,amt);if(tg.kind==='mob')stunMob(tg,2);
         for(const e of khOrLine(g,P,tg,640,34,tg)){khOrQueue(g,P,e,amt*.5);if(e.kind==='mob')stunMob(e,2)}
         khOrPulse(g,P,tg,'spike',0,{fx:P.x,fy:P.y})
@@ -187,6 +291,7 @@ function khOrHit(g,src,tg,v,crit,o){
         const amt=s.sum*.034,list=[tg,...khOrFoes(g,tg.x,tg.y,240,tg).sort((a,b)=>dist(a,tg)-dist(b,tg)).slice(0,3)];
         s.n=0;s.sum=0;
         for(let i=0;i<3;i++)khOrQueue(g,P,list[i%list.length],amt);
+        if(P.flags.khOrT>=2)khOrLightning(g,P,tg,s,amt);
         khOrPulse(g,P,tg,'dragon',list.length,{ids:list.map(e=>e.id)})
       }
       break;
@@ -326,18 +431,7 @@ function khOrTick(g,P){
       s.list=s.list.filter(l=>!l.done);
       break
     }
-    case 'mage0':{
-      const f=s.fire;if(!f)break;
-      const t=g.byId[f.tid];if(khOrFoe(t)){f.x=t.x;f.y=t.y}
-      if(g.t<f.until&&khOrFoe(t))break;
-      s.fire=null;
-      if(f.sum>=1){
-        if(khOrFoe(t))khOrQueue(g,P,t,f.sum);
-        for(const e of khOrFoes(g,f.x,f.y,130,t))khOrQueue(g,P,e,f.sum*.5);
-        khOrPulse(g,P,null,'phoenix',Math.round(f.sum),{x:f.x,y:f.y})
-      }
-      break
-    }
+    case 'mage0':case 'mage1':case 'mage2':khOrMagicTick(g,P,s);break;
   }
   khOrFlush(g)
 }

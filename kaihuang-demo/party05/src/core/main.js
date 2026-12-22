@@ -226,24 +226,27 @@ function resetPlay() {
   if(SCENE.kind==='five'){SCENE.g=null;SCENE.props=[];SCENE.kind=SCENE.key=''}
   HUD.mapBig = false; fxReset(); ACC = 0; PAUSED = false; khReleaseControls(); PEND = null; HUD.ctxOn = null; HUD.track = []; HUD.mark = null; SLOWT = 0 }
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
-function enterCity() {
+function enterCity(after) {
+  // 秘境续队返回集合石时，先处理跨日、战利品和离线结算，再打开目标页。
+  const readyCity=()=>{uiShow('city');if(typeof after==='function')after()};
   if(G)kcUrgent();
   if(G?.ks?.done&&G.ks.res)ksPayNow(G);
   if(G)khApplyQuality();
   if (G && G.ks) ksAbandon(CH, G);      // 山海秘境没打完就回城：这把结束，镇石不升
   khAutoOccupied(CH?.guild,socNow());
-  if(khAutoCatch(enterCity))return;
+  if(khAutoCatch(()=>enterCity(after)))return;
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   const back = () => {
-    buildCity(); uiShow('city');
+    buildCity();
     const points = Number(CH.talBack);
-    if (!(points > 0)) return;
-    const close = go => { delete CH.talBack; saveGame(); if (go) openMenu('tal'); else uiShow('city') };
+    if (!(points > 0)) return readyCity();
+    uiShow('city');
+    const close = go => { delete CH.talBack; saveGame(); if (go) openMenu('tal'); else readyCity() };
     popup('天赋点已退回', '<div class="note">现在可以点满一系，另外两系最多点到第二层。已退回 <b class="gold">'+points+' 点</b>，请到天赋页重新分配。</div>',
       [{t:'稍后再点',fn:()=>close(false)},{t:'去天赋页',big:1,fn:()=>close(true)}]);
   };
   const ready = () => r ? showIdle(r,back) : back();
-  if (CH.khLoot?.length) khRunLoot(ready); else if (r || CH.talBack) ready(); else uiShow('city');
+  if (CH.khLoot?.length) khRunLoot(ready); else if (r || CH.talBack) ready(); else readyCity();
 }
 function syncHero() { if (!G) return; if (G.kind === 'arena') arenaSync(); else if (G.kind === 'bg') bgSync(); else refreshHero(G, charStats(CH)); G.bar = CH.bar; khMountSync(G,CH); HUD.dotMenu = hasDot(); hudMeta() }
 function hudMeta() {

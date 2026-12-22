@@ -14,7 +14,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const index=hero=>indexes[+hero]??=khJournalIndex(ch,G,hero);
   let {places,byBoss,sources}=index(ITEM[pick]?!!ITEM[pick].heroic:heroic), thisWeek;
   const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'传说',mount:'坐骑',wish:'心愿',found:'首获'};
-  const all=Object.values(ITEM), seen=id=>!!ch.khFinds?.[id], wanted=id=>khWished(ch,id);
+  const all=Object.values(ITEM), seen=id=>id==='starstag'?khMountOwned(ch,id):!!ch.khFinds?.[id], wanted=id=>khWished(ch,id);
   const owned=id=>khHeldState(ch,id), slotName=s=>({ring:'戒指',trinket:'饰品'})[s]||SLOT_N[s];
   const usable=id=>!!khCatalogMount(id)||canUse(ch.cls,ITEM[id]);
   const kunSource=boss=>KH_KUN_BOSSES.includes(boss);
@@ -60,7 +60,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
       have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
     return '<div class="jNote">未持有本职业传说时，若掉传说且队伍有其他职业，60% 为本职业。连续 '+(ch.khLegPity||0)+'/40 次团本尾王未掉本职业传说，满 40 后下一次团本尾王必掉。掉落仍需掷点。</div>'+heading('晨星升阶 · '+have+' 枚碎片')+'<div class="jNote">'+status+
-      '<br>每种难度每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。'+
+      '<br>每种难度每周首次击败唱诗女妖、窃星伪王、永夜黑龙，分别获得 1、1、2 枚。每周首次限时达秘境 8、10 层各得 1 枚。'+
       (it.heroic?'英雄装等 57 → 59 → 61':'普通装等 53 → 55 → 57')+'，两次升阶各需 4 枚、8 枚，保留原特效。</div>';
   }
   function itemDetail(id) {
@@ -77,7 +77,41 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       body='<div class="jProp">'+icon(id,55)+'<div>'+khGearInfo(view,it,{allSet:true})+'</div></div>';
     }
     return '<div class="jActions">'+hold(id)+(!usable(id)?'<small>职业不符</small>':'')+'<i></i>'+action+wish+'</div>'+
-      firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
+      (it?.khOrange?orangeRanks(it):'')+firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
+  }
+  function orangeRanks(it){
+    const id=it.id,rows=KH_ORANGE_UP[id];
+    if(!rows)return it.khOrange?'<div class="jNote">升阶将在以后开放。</div>':'';
+    const n=khOrTier(ch,id),next=rows[n],have=ch.khShards||0,tr=ch.khOrTry?.[id];
+    const current=khOrActive(ch)===id,labels=['一阶','二阶','三阶'];
+    const status=!next?'已升至三阶':!current?'穿戴并主修'+TREE.mage[it.khOrange.ti].n+'系后可升阶':
+      khGearLocked(ch)?'脱战后可升阶':!khOrPassed(ch,id,next)?'等待试炼完成':have<next.cost?'还差 '+(next.cost-have)+' 枚碎片':
+      '<button data-jgo="orangeUp" class="btn sm">升到'+labels[n]+' · '+next.n+'</button>';
+    const week=ch.khOrWeek&&!khWeekChanged(ch.khOrWeek.wk,weekKey(Date.now()))?ch.khOrWeek.n:0;
+    return '<section class="jOr"><div class="jOrTitle">'+icon(id,35)+'<div><b class="q4">'+it.n+' · '+labels[n-1]+'</b><br>装等 60　晨星碎片 '+have+'</div><span>'+status+'</span></div>'+
+      rows.map((r,i)=>{
+        const mark=i<n?'✓':'', req=i<n?'':'<div class="jOrReq">'+
+          ['晨星碎片 '+have+'/'+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
+        return '<div class="jOrRow"><b class="'+(i<n?'ok':'gold')+'">'+labels[i]+(i?' · '+r.n:'')+' '+mark+'</b><div>'+r.d+req+'</div></div>'
+      }).join('')+'<div class="jNote">试炼需穿戴并主修对应天赋。秘境全程保持，搭车也算。英雄饕餮、共工、永夜黑龙任选其一。<br>每周首次限时达 8、10 层各得 1 枚碎片，本周已领 '+week+'/2。王庭普通、英雄每周各可得 4 枚。</div></section>';
+  }
+  function upgradeOrange(){
+    const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];
+    if(!next||khOrActive(ch)!==id)return;
+    let closed=false;
+    popup('天赋橙装升阶','<div class="note"><b class="q4">'+it.n+' · '+next.n+'</b><br>'+next.d+'<br>消耗 '+next.cost+' 枚晨星碎片，装等和属性保持不变。</div>',[
+      {t:'取消',fn:()=>{closed=true;draw()}},
+      {t:'确认升阶',big:1,fn:()=>{
+        if(closed||ch!==CH)return;closed=true;
+        if(!khOrAscend(ch,id,n,saveGame)){draw();toast('升阶未完成，碎片已保留');return}
+        khChime('relic',4);if(G)syncHero();
+        popup('升阶完成','<div class="jOrRise"><div>'+icon(id,60)+'</div><b>'+it.n+' · '+next.n+'</b><p>'+next.d+'</p></div>',[{t:'返回山海志',big:1,fn:()=>draw()}]);
+        if(SAVE.soc&&SOC.rnd&&!(SOC.orNext>socNow())){
+          SOC.orNext=socNow()+30000;
+          socFollow(SAVE.soc,ch.fac,'w',['恭喜{me}，这件【{item}】升阶了！'],{me:ch.name,item:it.n+' · '+next.n},1,-1);
+        }
+      }}
+    ]);
   }
   function orangeDetail(it){
     if(!it?.khOrange)return '';
@@ -134,13 +168,13 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       const own=ITEM[ch.eq.weapon];
       id=own?.legend&&!!own.heroic===hero?own.id:hero?khHeroItemId(KH_LEGEND[ch.cls]):KH_LEGEND[ch.cls];
     }
-    if(tab==='mount'&&!id)id=ch.khSaddle||'horse';
+    if(tab==='mount'&&!id)id=khSelectedRide(ch)||'horse';
     return {tab,id,heroic:hero,slot:'',mine:tab==='boss'||!id||!khCatalogItem(id)||usable(id),page:0};
   }
   function items() {
     const {tab,mine,slot}=state;
-    if(tab==='wish')return (ch.khWish||[]).filter(khCatalogItem).slice().reverse();
-    if(tab==='found')return Object.keys(ch.khFinds||{}).filter(khCatalogItem).sort((a,b)=>ch.khFinds[b].at-ch.khFinds[a].at);
+    if(tab==='wish')return (ch.khWish||[]).filter(khCatalogItem).reverse().concat(wanted('starstag')?['starstag']:[]);
+    if(tab==='found')return Object.keys(ch.khFinds||{}).filter(khCatalogItem).sort((a,b)=>ch.khFinds[b].at-ch.khFinds[a].at).concat(seen('starstag')?['starstag']:[]);
     if(tab==='mount')return KH_MOUNT_IDS;
     if(tab==='legend'){
       // 未获得的两阶也要能从图鉴、首获和心愿列表直接定位到详情。
@@ -260,6 +294,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       else if(go==='mine'){state.mine=!state.mine;if(state.tab!=='boss'){state.id='';state.page=0}}
       else if(go==='prev'||go==='next'){state.page+=go==='prev'?-1:1;state.id=''}
       else if(go==='leave'){if(!prior){root.onclick=null;if(select)select.onchange=null;portraits.clear();back();return}state=prior;prior=null}
+      else if(go==='orangeUp'){upgradeOrange();return}
       else if(go==='ascend'){
         const id=state.id,it=ITEM[id],step=KH_ASCEND[id];
         if(!step||ch.eq.weapon!==id)return;
@@ -334,6 +369,23 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .jDrop small{word-break:keep-all}.jDrop.jMark{border-color:#b58c4e;background:#32281c}
 .jActions i{flex:1}
 .jActions .jWish{color:#e9cf91;min-width:90px}
+.jOr{background:linear-gradient(110deg,#38291b90,#1b181480);padding:6px 8px;border:1px solid #705437;border-radius:5px}
+.jOrTitle{display:flex;align-items:center;gap:7px;font-size:11px}
+.jOrTitle b{font:700 15px var(--serif);color:#fac176}
+.jOrTitle span{margin-left:auto;color:#f1dba5;text-align:right;max-width:44%}
+.jOrTitle .btn{min-height:36px}
+.jOrRow{margin-top:5px;padding-top:5px;border-top:1px solid #5d493380;display:grid;grid-template-columns:6.8em 1fr;line-height:1.5}
+.jOrReq{font-size:11.5px;color:#dfbc86;margin-top:2px}
+.jOr .jNote{padding:5px 0 0;color:#b9aa94}
+.jOrRise{overflow:hidden;display:grid;place-items:center;padding:10px 12px;text-align:center;line-height:1.55;background:radial-gradient(ellipse at 50% 37%,#b17a363f,transparent 68%)}
+.jOrRise div{position:relative;margin:15px auto 18px}
+.jOrRise canvas{border:1px solid #e8c28c;border-radius:5px;background:#1c120c;animation:khOrBloom 2s both}
+.jOrRise div::after{content:'';position:absolute;inset:0;background:#fff4ce;clip-path:polygon(60% 0,43% 40%,57% 49%,35% 100%,49% 53%,35% 42%);animation:khOrCrack 1.5s both}
+.jOrRise b{font:700 20px var(--serif);letter-spacing:1.5px;color:#ffd387}
+.jOrRise p{font-size:13px;color:#e5d2ac;margin:6px 0}
+@keyframes khOrBloom{0%{transform:scale(.7)}36%{transform:scale(1.23)}50%{transform:scale(.99);box-shadow:0 0 55px 40px #ffd785;filter:brightness(2)}100%{transform:scale(1);box-shadow:0 0 20px #e29f42}}
+@keyframes khOrCrack{0%,22%,100%{opacity:0}50%{opacity:1;transform:scale(1.28)}}
+@media(prefers-reduced-motion:reduce){.jOrRise canvas,.jOrRise div::after{animation:none;opacity:1}.jOrRise div::after{display:none}}
 .jProp{display:flex;align-items:flex-start;gap:9px;padding:8px 3px 7px}
 .jProp>canvas{border-radius:3px;background:#120f0c;box-shadow:0 0 0 1px #674a30}
 .jProp>div{flex:1;min-width:0}

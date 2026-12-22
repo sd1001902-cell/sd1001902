@@ -47,6 +47,7 @@ function charStats(ch) {
   pw = Math.round(pw); sta = Math.round(sta); o.power = pw; o.sta = sta; o.pow = pw / 100; o.hpMax = Math.round(C.hp * sta / 100); o.armor = Math.min(.6, arm / 100); o.crit = crit / 100; o.il = Math.round(il / SLOTS.length * 10) / 10;
   o.gear.il = o.il;  // 装等来自所有有效装备，外观只取可见部位。
   // 只把外观带到渲染端。技能、装等和套装判定始终读取原 eq。
+  if(ch.ksDress){o.gear.ksDress=ch.ksDress;o.gear.ksPoints=ksScore(ch)}
   if(ch.vanity)o.gear.vanity=khVanityClean(ch);
   if (sets) khApplySets(o,ch,sets);
   khApplyStats(ch,o,arm/100,rating,armor);

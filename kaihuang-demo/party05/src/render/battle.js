@@ -449,7 +449,7 @@ function heroLook(u) {
     const L=WEAR.look(u.cls,u.race||'human',u.fac||'seal',eq);
     return KH_FUSION.companion(L,u.name)
   }
-  return khVanityHero(u,eq)
+  return ksRegalia(khVanityHero(u,eq),u)
 }
 // 首领失力、触地、回弹三段。只有收到倒下事件才扬尘，读档或换房不会重播。
 function khFall(u, r, dt) {
@@ -636,6 +636,7 @@ function render(G, al) {
     }
     c.restore()
   }
+  if(P.flags?.khOrT>=2)khOrTerrain(c,G,Z);
   tal2Ground(c, G, t);      /* 天赋第二层以后铺在地上的：圣泉、灵木、北冥、火遁的火（42_tal2fx.js） */
   if (G.kind === 'dungeon') drawMech(c, G, t);
   if (G.kind === 'arena') drawArena(c, G, t);      // 竞技场：对手铺在地上的东西描红（65_arena.js）
@@ -687,6 +688,7 @@ function render(G, al) {
       else if (o.k === 'gate') { LIGHTS.push({ x: X, y: Y - 50 * Z, r: 150 * Z, c: 'cyan', a: .5 + Math.sin(t * 1.6) * .1 }); if (!FX.low && Math.random() < dt * 8) part({ x: o.x + (Math.random() - .5) * 80, y: o.y + 4, z: 10 + Math.random() * 70, vz: 30, life: 1.2, r: 3, c: 'cyan' }) }
     } else if (k === 1) {
       drawUnit(c, G, o, al, t, dt);
+      if(o===P&&P.flags?.khOrT>=2)khOrTrail(c,G,...W2S(pxw,pyw),Z,t);
       if(o.kind==='boss' && o.alive && !o.def.sunk) {
         const ap=anPose(G,o,al), x=lerp(o.px,o.x,al)+(ap?ap.ox:0), y=lerp(o.py,o.y,al)+(ap?ap.oy:0);
         const h=khBossHeight(o), w=khBossWidth(o,1);

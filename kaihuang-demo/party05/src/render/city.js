@@ -199,7 +199,7 @@ const khPlaza = (() => {
     const kun=ride==='jukun', phases=FX.low?8:12, walk=me && a.mv>.08;
     const step=kun?Math.floor((t*2.55%TAU)*phases/TAU):walk?1+Math.floor((a.step%TAU)*12/TAU):0;
     const zoom=FX.low?1.25:clamp(PXS*CITY_L.z*(me?1.28:1.07),1.48,2.55);
-    if(me && a.vanity!==CH.vanity){a.vanity=CH.vanity;a.stamps=null}
+    if(me && (a.vanity!==CH.vanity||a.insignia!==CH.ksDress)){a.insignia=CH.ksDress;a.vanity=CH.vanity;a.stamps=null}
     if(!a.stamps || a.mounted!==ride || a.zoom!==zoom || a.sign!==a.dir){
       a.stamps=[];a.mounted=ride;a.zoom=zoom;a.sign=a.dir
     }
@@ -214,6 +214,7 @@ const khPlaza = (() => {
       a.stamps[step]=frame;
     }
     c.drawImage(frame,x-size*w/2,y-(h-18)*size,w*size,h*size);
+    if(me)khOrCity(c,CH,x,y,size,t,a.dir,ride);
   }
   function tick(S,dt){
     const P=S.me,L=S.lane,d=S.stick,step=(khRideOf(CH)?502:365)*dt;
@@ -369,6 +370,7 @@ const khPlaza = (() => {
         floor(c,X,Y+2,(id?58:25)*pS,(id?9:6)*pS,'#0b09186d');
         c.save();c.strokeStyle='rgba(255,219,117,'+(.79+.16*Math.sin(t*2.8))+')';c.lineWidth=1.5;c.beginPath();c.ellipse(X,Y+1,(id?49:23)*pS,(id?11:7)*pS,0,0,TAU);c.stroke();c.restore();
         portrait(c,P,X,Y,pS,id,true,t);
+        if(CH.ksDress?.title)txt(c,ksHonorTitle(CH),X,Y-(id?113:94)*pS,'600 11px '+FONT,'#ffe3a0','center',3);
         continue;
       }
       if(a.role==='folk'){

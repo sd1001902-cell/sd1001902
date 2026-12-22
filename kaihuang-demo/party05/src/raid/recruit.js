@@ -99,14 +99,14 @@ const MEET = (() => {
     crewSet(g,u,s); khGuildBind(u);
     u.tree=m.sp;u.meetSpec=specName(m);u.rep=crewRep(m);
   }
-  function apply(g) {
+  function apply(g,again) {
     if(!CH||!g||g.kind!=='dungeon'||!g.dg||!g.party)return false;
     const q=launch;launch=null;if(q&&(q.auto||q.who!==CH||q.id!==g.dgId))return false;
     const size=g.party.length, a=readPlans(), ix=q?q.ix:(a['pick'+size]||0);
     // 别人的车绝不借用自己的阵容，秘境自组也不从普通本暗中补位。
     if(g.ks&&!g.ks.own)return false;
     const key=g.ks?ksKey(a.pickKS===1?1:0):planKey(size,ix);
-    const raw=q?q.B:a[key];if(!raw)return false;
+    const raw=again|| (q?q.B:a[key]);if(!raw)return false;
     const S=slots(size), B=lineUp(size,raw);
     if(!enough(S,B)||!g.party.every((u,i)=>roleOf(u)===S[i].r&&(u===g.player)===S[i].self))return false;
     const social=[], sheets=B.map(m=>m.self?null:sheet(m,g.dg.lv));
@@ -121,12 +121,17 @@ const MEET = (() => {
       if(social.length&&SOC.lfg&&(!SOC.lfg.dg||SOC.lfg.dg===g.dgId))SOC.lfg=null;
     }
     g.meetTeam={key};
+    if(again){
+      // 连战只复用实战名册。旅人补位和本趟换人都不写回甲乙队。
+      g.meetTeam.temporary=true;
+      for(const [i,u] of g.party.entries())if(Number.isFinite(again[i]?.slot))u.ai.slot=again[i].slot;
+    }
     if(g.ks)g.ks.team=social.slice();
     if(typeof crewRaidBind==='function')crewRaidBind(g);
     return true;
   }
   function replace(g,u,m){
-    if(!g||!g.meetTeam||!CH)return;
+    if(!g||!g.meetTeam||g.meetTeam.temporary||!CH)return;
     const idx=g.party.indexOf(u), plan=readPlans()[g.meetTeam.key];
     if(idx<0||!plan||u===g.player)return;
     if(!m){plan[idx]=null;return}
@@ -489,7 +494,7 @@ const MEET = (() => {
     if(letter&&!chat.ids.length)q.hint='赴约的队友已在阵中，确认阵容后出发';
     else if(chat){const i=khChatSeat(q,chat);if(i>=0){pool(q);selectRow(q,i)}}
     if(letter&&chat.complete){fill(q);q.hint=enough(q.S,q.B)?'队员已到齐，可以出发':'有位置空着，请补齐队员'}
-    if(kind==='ks')setKind(q,'ks');
+    if(kind==='ks'||kind==='ksFind'){setKind(q,'ks');if(kind==='ksFind')ksResetPick(q,'find')}
     e.onclick=ev=>{
       const b=ev.target.closest('[data-ms-act]');if(!b||b.disabled)return;
       sfx('click');act(q,b.dataset.msAct,b.dataset.v);
@@ -699,8 +704,8 @@ function khHeroRaidHint(id){
 }
 function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 // 集合石直接翻到「秘境」一类（主城秘境碑、副本页的山海秘境键）
-function openMeetKs(back){MEET.open(null,back,null,false,'ks')}
-function meetApply(g){return MEET.apply(g)}
+function openMeetKs(back,find=false){MEET.open(null,back,null,false,find?'ksFind':'ks')}
+function meetApply(g,again){return MEET.apply(g,again)}
 function meetKick(g,u){MEET.replace(g,u,null)}
 function meetJoin(g,u,m){MEET.replace(g,u,m)}
 

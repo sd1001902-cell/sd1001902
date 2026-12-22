@@ -146,7 +146,7 @@ function cityRides(){
   };
   const el=create('mount','坐骑',()=>khMountPage(back));
   const c=el.querySelector('canvas')?.getContext?.('2d');
-  if(c)khMountPortrait(c,CH.khSaddle||'horse',44,26,82,0);
+  if(c)khMountPortrait(c,khSelectedRide(CH)||'horse',44,26,82,0);
   const atlas=create('collection','收藏',()=>khCollectionPage(back));
   const g=atlas.querySelector('canvas')?.getContext?.('2d');
   if(g){

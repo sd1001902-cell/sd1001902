@@ -93,7 +93,7 @@ function trial(){
     check.equal(o.shard,1);check.equal(!!o.crown,!prior&&lv===20);
     check.equal(ksApply(CH,g),null);
   }
-  check.equal(CH.khShards,3);check.ok(CH.ksCrown);
+  check.equal(CH.khOrWeek.n,2);check.equal(CH.khShards,5,'原高层三枚加每周两枚');check.ok(CH.ksCrown);
   CH.keystone.lv=2;clock.now+=7*864e5+3600e3;ksSync(CH);check.equal(CH.keystone.lv,KS_MIN);
   // 镇石装备：背包、身上都能通过校验
   CH.eq.hands=got.id;
@@ -107,6 +107,74 @@ function trial(){
   crewAfterRun(g);
   check.ok(Object.keys(CH.crewMem).length<=160+g.party.length);
   for(let i=0;i<30;i++)check.ok(CH.crewMem['路人'+i],'带秘境熟练的路人被清掉了');
+  // 不借会长的装备，沿正常收人流程建档。已出现绿装回退的旧会员也按部位补回。
+  G=null;
+  const W=socWorld(),club=guildNew(CH,'秘境同伴',0,0);
+  const veterans=W.P.filter(p=>p.f===CH.fac&&!socInMyGuilds(p.i));
+  for(const p of veterans)Object.assign(p,{L:40,g:0});
+  KS_SOC.peep.clear();
+  const aces=veterans.filter(p=>ksPeep(W,p).score>=1100).sort((a,b)=>socIl(b,40)-socIl(a,40)).slice(0,4);
+  check.equal(aces.length,4);
+  const initial=aces.map(p=>socIl(p,40));
+  for(const p of aces){
+    const before=socEq(p,40);
+    check.ok(khInviteAccept(CH,p.i));
+    check.deepEqual(p.kit.eq,before);
+    check.deepEqual(socEq(p,40),before);
+    const id='set1_'+p.c+'_hands';
+    const kit=p.kit={eq:{...khGuildStarter(p,40),hands:id},log:[{id,slot:'hands',by:'roll'}],seen:[id]};
+    const recovered=khBotProfile(CH,p.i,p.n,p.c,p.r,40);
+    check.equal(recovered.kit.log.length,1);
+    check.equal(recovered.kit.eq.hands,id);
+    for(const s of SLOTS.filter(k=>k!=='hands'))check.equal(recovered.kit.eq[s],before[s]);
+    check.ok(kit===p.kit,'浏览不写回');
+    check.deepEqual(khGuildKit(p,40).eq,recovered.kit.eq);
+    const ks=ksPeep(W,p),old=ks.practice;
+    ks.practice=2;check.deepEqual(socEq(p,40),recovered.kit.eq,'跨周实绩下降不能脱装');
+    ks.practice=old;
+  }
+  // 四位旅人从借装起步，40 把真实入场和结算（不模拟耗时战斗）。含坐车与重读。
+  const members=[null,['青藤','priest'],['小卯','mage'],['黄钟','hunter'],['点墨','rogue']];
+  CH.meetStone={pickKS:0,ks_0:members.map(row=>row&&{...crewPerson(...row),sp:botTree(row[1],row[0])})};
+  const rolls=mkRng(921),beforeSize=khSerialize(SAVE).length;
+  let gear,grants=0;const progression=[];
+  for(let i=0;i<40;i++){
+    const dg=KS_DG[i%KS_DG.length],lv=4+Math.floor(i/3),own=i%2===0;
+    const run=G=newDungeon(charStats(CH),dg,10+i,{ks:{lv}});
+    check.ok(meetApply(run));
+    const team=run.party.slice(1),after=team.map(u=>u.il);
+    check.equal(team.length,4);
+    if(i%20===0)progression.push(after);
+    for(const [j,u] of team.entries()){
+      if(gear)check.ok(u.il>=gear[j]);
+      check.deepEqual(heroEq(u),khGuildOutfit(CH.meetStone.ks_0[j+1],40,true).eq);
+    }
+    run.ks.own=own;run.ks.res={inTime:true,time:120,up:1};
+    const out=ksApply(CH,run,rolls);
+    check.equal(out.crew.length,new Set(out.crew.map(x=>x.name)).size);
+    check.equal(ksApply(CH,run),null);
+    for(const x of out.crew){
+      check.ok(x.il>x.old);
+      check.equal(x.il,ksIl(ksLootLv(lv,false)));
+      check.equal(ITEM[x.id].ks,dg);
+    }
+    grants+=out.crew.length;
+    gear=team.map((u,j)=>{
+      const kit=khBotProfile(CH,u.soc,u.name,u.cls,u.race,40,null,true).kit;
+      const il=khGuildIl(kit.eq);
+      check.ok(il>=after[j]&&kit.log.length<=6);
+      return il;
+    });
+    check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));
+    if(i%10===9){G=null;loadGame()}
+  }
+  progression.push(gear);
+  check.ok(grants>30&&gear.every(il=>il>46));
+  const growth=khSerialize(SAVE).length-beforeSize;
+  check.ok(growth<35000,'存档不应按局累积');
+  const snap=JSON.parse(khReadDisk()),member=Object.values(snap.chars[snap.cur].khCrewGear)[0];
+  member.log[0].layer=30;check.throws(()=>khCheckImport(snap),/伙伴秘境/);
+  console.log('入会前后',initial,'固定队0/20/40把',progression,'收获',grants,'整档增量',growth);
   // 别的角色不受影响
   check.equal(SAVE.chars[1].keystone,undefined);
 }
@@ -120,7 +188,7 @@ const math=Object.create(Math);
 let seed=83;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
 const env={
-  check:assert,clock,Math:math,
+  check:assert,clock,console,Math:math,
   Date:class extends Date{
     constructor(...args){super(...(args.length?args:[clock.now]))}
     static now(){return clock.now}

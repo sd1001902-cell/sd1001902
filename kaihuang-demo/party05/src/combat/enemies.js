@@ -26,6 +26,7 @@ function spawnAdds(G, e, a) {
 }
 function mobCastDone(G, e, c) {
   if (c.ks) return ksCastDone(G, e, c);      /* 山海秘境：九婴啼 */
+  if(G.ks&&c.intr)ksReviewCast(G,c.n,false);
   if (G.big && c.intr) {
     ev(G, { k: 'khUnstopped', u: e.id, n: c.n });
     if (c.khMine && G.player.alive) khCall(G, 'interrupt', '漏断' + c.n + '，下一轮提前留技能', -1);

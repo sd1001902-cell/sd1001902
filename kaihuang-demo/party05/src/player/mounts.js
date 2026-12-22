@@ -15,7 +15,8 @@ const KH_MOUNTS = {
   emberwing: {n:'烬翼幼龙',q:4,team:1,source:'永夜王庭 · 永夜黑龙 · 全团掷点',d:'断桥的灰烬中，一双琥珀色的眼睛睁开了。',voice:'wing',pace:.93},
   taotie: {n:'饕餮幼兽',q:4,source:'幽都狱 · 饕餮',d:'出发前要喂饱，不然行囊就要遭殃。',voice:'tusk',pace:.86},
   // 只在末尾追加。已存的 NPC 坐骑位图依赖前面 13 项的顺序。
-  jukun: {n:'巨鲲',q:5,source:'天倾墟 · 集齐 '+KH_KUN_COST+' 枚巨鲲碎片在驿站兑换',d:'鳍尖掠过城楼，满街都听见了潮声。',voice:'wave',pace:.68}
+  jukun: {n:'巨鲲',q:5,source:'天倾墟 · 集齐 '+KH_KUN_COST+' 枚巨鲲碎片在驿站兑换',d:'鳍尖掠过城楼，满街都听见了潮声。',voice:'wave',pace:.68},
+  starstag:{n:'逐月灵鹿',q:4,source:'秘境分达到 1200',d:'五关踏遍，鹿角托着的一轮新月照亮归途。',voice:'deer',pace:1.18}
 };
 const KH_MOUNT_IDS=Object.keys(KH_MOUNTS);
 const KH_MOUNT_HUNT={
@@ -34,9 +35,11 @@ function khMountChance(boss){
   if(boss==='nt_dragon'||boss==='tq_gonggong'||boss==='t_taotie')return .02;
   return DROP_N[boss] ? .003 : MOB[boss]?.elite&&!MOB[boss].boss ? .001 : .005
 }
-function khMountOwned(ch,id){return !!(ch?.mounts?.[id]&&Object.hasOwn(KH_MOUNTS,id))}
+// 星鹿由历史成绩解锁，穿戴栏只存布尔开关，旧页面仍能使用原坐骑。
+function khSelectedRide(ch){return ch?.ksDress?.stag&&khMountOwned(ch,'starstag')?'starstag':ch?.khSaddle}
+function khMountOwned(ch,id){if(id==='starstag')return !!ch&&ksScore(ch)>=1200;return !!(ch?.mounts?.[id]&&Object.hasOwn(KH_MOUNTS,id))}
 function khMountGrant(ch,id,meta={}){
-  if(!ch||!Object.hasOwn(KH_MOUNTS,id)||khMountOwned(ch,id))return false;
+  if(id==='starstag'||!ch||!Object.hasOwn(KH_MOUNTS,id)||khMountOwned(ch,id))return false;
   const boss=meta.boss||'',source=meta.source||MOB[boss]?.n||KH_MOUNTS[id].source;
   const m={source,boss,time:meta.time||Date.now()};
   if(meta.roll)m.roll=meta.roll;
@@ -181,10 +184,15 @@ function khMountClaimable(ch,id){
 }
 function khMountChoose(ch,id){
   if(!khMountOwned(ch,id))return false;
-  ch.khSaddle=id;ch.khMounted=1;return true
+  if(id==='starstag')ch.ksDress={...ch.ksDress,stag:true};
+  else {
+    if(ch.ksDress?.stag)ch.ksDress={...ch.ksDress,stag:false};
+    ch.khSaddle=id;
+  }
+  ch.khMounted=1;return true
 }
 function khRideOf(ch){
-  const id=ch?.khSaddle;
+  const id=khSelectedRide(ch);
   return id&&ch.khMounted&&khMountOwned(ch,id)?id:''
 }
 /* 战场内核让所有玩家永远处于 combat。单独判定交锋，在身边有敌手或交手后四秒内收起坐骑。 */
