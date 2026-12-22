@@ -23,7 +23,7 @@ function hudLayout() {
   // 血条、状态、读条和开怪键共享中间的可用空间，避让两侧触控区和底部手势条。
   const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
   const w = Math.min(216, hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
-  HUD.vitals = { x, y:floor - 35, w };
+  HUD.vitals = { x, y:floor - 46, w };
   HUD.ctx = { x:0, y:floor - 122, w:144, h:30 };
   const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h;
   HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh };
@@ -132,8 +132,8 @@ function drawMap(c, G, m, big, t) {
     for (const f of ['seal', 'star']) if (f !== CH.fac) { const [x, y] = mp(Z.camp[f][0], Z.camp[f][1]); txt(c, '对面的营地', x, y + 4, '9.5px ' + FONT, 'rgba(200,190,168,.6)', 'center', 2.4) }
   }
   { const [x, y] = mp(G.camp[0], G.camp[1]); c.fillStyle = '#e8d8ac'; c.beginPath(); c.moveTo(x - 4 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 4 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '营地', x, y + 17, '600 10.5px ' + FONT, '#f0e4c4', 'center', 2.6) }
-  if (Z.gate) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 10.5px ' + FONT, '#bfeeff', 'center', 2.6) }
-  if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 10.5px ' + FONT, '#c8f0e0', 'center', 2.6) }
+  if (Z.gate) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 11px ' + FONT, '#bfeeff', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
+  if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 11px ' + FONT, '#c8f0e0', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
   if (HUD.mark) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5); c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill(); if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
   { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
@@ -184,7 +184,7 @@ function khBossBarTap(G, p) {
 }
 function drawBossGroupHud(c, G, L) {
   const P = G.player, n = L.length, gap = 8, y = 8, t = NOW;
-  const w = Math.max(96, Math.min(200, (LW - 450 - gap * (n - 1)) / n)), x0 = LW / 2 - (w * n + gap * (n - 1)) / 2;
+  const kc = G.heroic && G.khDuty?.rage ? 80 : 0, kl = SAFE.l + 146, kr = (G.big ? HUD.map.x : LW - SAFE.r - 170) - 6 - kc, w = Math.min(200, (kr - kl - gap * (n - 1)) / n), x0 = kl + ((kr - kl) - (w * n + gap * (n - 1))) / 2;
   let low = 0; HUD.bossBars = [];
   L.forEach((u, i) => {
     const x = x0 + i * (w + gap); HUD.bossBars.push({ x, y, w, h: 18, id: u.id });
@@ -258,9 +258,9 @@ function drawHud(c, G) {
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
       txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
     }
-    const sh = stRowTarget(c, G, B, x, y + 20, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
-    if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 26 + sh, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
-    else if (B.stun > 0 && B.act === 'stag') txt(c, '已打断', LW / 2, y + 37 + sh, '600 11px ' + FONT, '#ffd766', 'center', 2.5);
+    const kbc = B.bc || (B.stun > 0 && B.act === 'stag') ? 18 : 0, sh = stRowTarget(c, G, B, x, y + 20 + kbc, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
+    if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 23, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
+    else if (B.stun > 0 && B.act === 'stag') txt(c, '已打断', LW / 2, y + 34, '600 11px ' + FONT, '#ffd766', 'center', 2.5);
   } else if (tg && tg.alive && tg.team === 1) {
     const w = 190, x = LW / 2 - w / 2, y = 8, fr = Math.max(0, tg.hp / tg.hpMax), d = tg.lv - P.lv;
     rr(c, x - 2, y - 2, w + 4, 20, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = tg.elite ? '#d8a030' : '#5a4f3c'; c.lineWidth = 1.2; c.stroke();
@@ -297,7 +297,7 @@ function drawHud(c, G) {
       const desc=path.d.note(G,P,path);
       if(desc)txt(c,desc,cx,y-10-sp,'600 10px '+FONT,path.d.color,'center',3);
     }
-    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y - 21 - sp; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
   // —— 右下：技能盘 ——
@@ -359,7 +359,7 @@ function drawHud(c, G) {
   // —— 提示：大字横幅、小字提示 ——
   if (G.five) fiveHint(c,G);
   else if (dg && !G.pull && G.state === 'play' && !G.cleared) { const s = C.role === 'tank' ? '你是坦克：走过去开怪' + (P.sk.indexOf('w_charge') >= 0 ? '，或者按「冲锋」' : '') : '等坦克开怪……先别动手'; txt(c, s, LW / 2, 74, '600 14px ' + FONT, '#e6dcc8', 'center', 3.5) }
-  if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; c.font = '700 ' + (19 * sc).toFixed(1) + 'px ' + FONTS; const w = c.measureText(b.s).width + 44; const g = c.createLinearGradient(LW / 2 - w / 2, 0, LW / 2 + w / 2, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.2, 'rgba(0,0,0,.55)'); g.addColorStop(.8, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(LW / 2 - w / 2, 64, w, 30); txt(c, b.s, LW / 2, 86, c.font, b.col, 'center', 3.5); c.globalAlpha = 1 } }
+  if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; khBannerText(c,G,b,sc); c.globalAlpha = 1 } }
   if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); txt(c, b.s, LW / 2, HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
   if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
   if (dg) drawMeter(c,G,fighting);
@@ -409,7 +409,23 @@ function khRaidNote(c,s,y,col) {
   rr(c,LW/2-w/2,y,w,17,4); c.fillStyle='rgba(14,13,12,.85)'; c.fill(); c.strokeStyle='rgba(120,100,70,.8)'; c.lineWidth=1; c.stroke();
   c.textAlign='center'; c.fillStyle=col; c.fillText(s,LW/2,y+12.5,w-10);
 }
+function khSkyHint(c,G){
+  const B=G.boss,M=G.m7,main=B&&(B.m7c?B:B.m7main?G.byId[B.m7main]:null);
+  /* —— 首领血条下面一行：现在在走哪样机制（乙：有状态栏时往下让 HUD.stH） —— */
+  if (!B || !B.alive || !B.combat || !B.def.m7) return; let s = '', col = '#ffd766';
+  if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 头（减伤 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '%）· 砍头封颈'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
+  else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
+  else if (B.def.m7.some(a => a.k === 'gore')) s = '副坦最远接角 · 躲倒树';
+  else if (main && main.m7c) s = '拉开双祝 · 先潮祝、再腥祝、最后沉祝';
+  else if (B.def.m7.some(a => a.k === 'pyre')) s = '引火烧核 · 焚心奶到八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
+  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲 · 十秒内破甲，超时全团受击' : '斩将：圈里的人撑住，坦克接亲卫';
+  else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾 · 跟紧指南车，持续掉队八秒会重创全团' : '矛避坦背 · 斧避正面 · 钺奶低血';
+  else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? ' · 西北滑' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? ' · 洪荒加重' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
+  else if (B.def.m7.some(a => a.k === 'collapse')) s = '七四坠海 · 金聚青分' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
+  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
+}
 function drawRaidHud(c, G, t) {
+  if(G.m7&&!FX.banner&&!HUD.mapBig)khSkyHint(c,G);
   const R = G.r3, P = G.player, B = G.boss; if (!R) return;
   if (G.big && !khHasAtlas(G) && HUD.mapBig) drawRaidMap(c, G, raidBigMapRect(), true, t);      /* 点小地图放大 */
   if (B && B.alive && B.combat && !B.bc) {      // 首领血条底下一行：飞着、饿疯了、肚子里有人（首领飞上墙时镜头里看不见它）
@@ -716,3 +732,21 @@ function drawStatusTip(c, G) {
   HUD.stTipBox = { x: bx, y: by, w: W, h: H };
 }
 
+
+function khBannerText(c,g,b,sc) {
+  const side=HUD.frames[Math.min(g.party.length,10)-1]||HUD.frames[0], mid=LW/2;
+  const max=Math.max(96,2*Math.min(mid-side.x-side.w-10,(g.big||g.five||g.kind==='field'?HUD.map.x:LW-SAFE.r-60)-mid-10));
+  let lines=[b.s],size=19;
+  c.font='700 19px '+FONTS;
+  if(c.measureText(b.s).width>max || b.s.length>22) {
+    const split=[...b.s.matchAll(/：|——|，| · |！/g)].map(m=>m.index+m[0].length).filter(i=>i>=2&&i<b.s.length-1).sort((x,y)=>Math.abs(x-b.s.length/2)-Math.abs(y-b.s.length/2))[0]||Math.ceil(b.s.length/2);
+    lines=[b.s.slice(0,split),b.s.slice(split)];
+  }
+  const w0=Math.max(1,...lines.map(x=>c.measureText(x).width));
+  size=Math.min(size*sc,19*max/w0,lines.length>1?17:21);
+  c.font='700 '+size.toFixed(2)+'px '+FONTS;
+  const w=w0*size/19+32,grad=c.createLinearGradient(mid-w/2,0,mid+w/2,0);
+  grad.addColorStop(0,'#0000');grad.addColorStop(.12,'#000a');grad.addColorStop(.88,'#000a');grad.addColorStop(1,'#0000');
+  c.fillStyle=grad;c.fillRect(mid-w/2,66,w,lines.length===2?47:29);
+  lines.forEach((line,i)=>txt(c,line.trim(),mid,86+i*21,c.font,b.col,'center',3.5));
+}

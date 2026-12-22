@@ -70,7 +70,7 @@ function skpDesc(id, st, note, hint) {
     (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + sk.d + khPathSkillDesc(id) + '</p></div></div>';
 }
 function skPageHtml(st) {
-  const C = CLS[CH.cls], { cells, buff } = skpWheel(), L = skpLists(), k = Math.min(skpK(),(LH-209)/188), editable = canSetSkills();
+  const C = CLS[CH.cls], { cells, buff } = skpWheel(), L = skpLists(), k = Math.min(skpK(),(LH-234)/197), editable = canSetSkills();
   if (SKP.owner !== CH.id) { SKP.owner = CH.id; SKP.sel = null; SKP.last = -1 }
   const S = SKP.sel;
   const pickId = editable && S && S.k === 'list' && L.known.indexOf(S.id) >= 0 && !SK[S.id].buff ? S.id : '', slotSel = S && S.k === 'slot' ? S.i : -1;
@@ -171,12 +171,12 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
   '.skg.on h6{color:#d8b464}.skl{flex:1;display:flex;flex-wrap:wrap;gap:4px}' +
   '.skt{position:relative;width:54px;height:64px;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.45);color:#e8d8ac;font:inherit;touch-action:none;-webkit-user-select:none;user-select:none}' +
   '.skt canvas{pointer-events:none}.skt b{font:600 11px var(--serif);white-space:nowrap;pointer-events:none}.skt i{font-size:9.5px;font-style:normal;color:#8a8272;white-space:nowrap;display:flex;align-items:center;gap:1px;pointer-events:none}' +
-  '.skt.spare{border-style:dashed}.skt.spare i{color:#d8b464}.skt.no{opacity:.7;touch-action:pan-y}.skt.no b{color:#8a8272}' +
+  '.skt.spare{border-style:dashed}.skt.spare i{color:#d8b464}.skt.no{opacity:.7;touch-action:pan-x pan-y}.skt.no b{color:#8a8272}' +
   '.skp.narrow .skt{width:49px}.skp.narrow .skg h6{flex-basis:12px;font-size:10px}.skp.narrow .skl{gap:3px}' +
   '.skg.on .skl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start}.skp .skg.on .skt{min-width:0;width:100%;max-width:54px}.skg.on b{max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
   '.skt.on{border-color:#ffd766;background:rgba(60,48,20,.7);box-shadow:0 0 8px rgba(255,214,102,.4)}' +
   '.skt .skm{position:absolute;right:1px;top:1px;pointer-events:none}' +
-  '.skpd{flex:0 0 auto;max-height:98px;overflow-y:auto;touch-action:pan-y;align-items:flex-start;margin-top:6px;padding:6px 12px;gap:12px;font-size:12px}.skpd h4{font-size:16px;margin-bottom:3px}.skpd p{margin:4px 0 0;line-height:1.45}.skph{margin-left:auto;color:#d8b464;font-size:11.5px}' +
+  '.skpd{flex:0 0 auto;max-height:98px;overflow-y:auto;touch-action:pan-x pan-y;align-items:flex-start;margin-top:6px;padding:6px 12px;gap:12px;font-size:12px}.skpd h4{font-size:16px;margin-bottom:3px}.skpd p{margin:4px 0 0;line-height:1.45}.skph{margin-left:auto;color:#d8b464;font-size:11.5px}' +
   '.skghost{position:absolute;z-index:99;pointer-events:none;transform:translate(-50%,-60%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}.skghost canvas{border-radius:50%;box-shadow:0 0 0 2px #ffd766}.skghost b{font:700 11px var(--serif);color:#fff6dc;text-shadow:0 0 3px #000}' +
   '.whl.drag .whc.tgt::before{animation-duration:.6s}' +
   '</style>');
@@ -233,7 +233,7 @@ function khPathHint(ti,main) {
   const source=main?.ti===ti?'当前主系':'触发预览';
   const hint=intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已解锁 '+Math.min(4,Math.floor(n/5))+' 阶。')+
     '点「流派与爆发」查看联动与切换方式。';
-  return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
+  return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH) && intro+khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
 }
 /* 副系可能直接改写主系依赖的技能。加点前和换系前都提示影响。 */
 function khPathConflict(d,tal) {
@@ -374,7 +374,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPaths .tlh small{font-size:11.5px;color:#b7a88b}
 .khPeek{min-height:28px;font-size:12px;white-space:nowrap}
 .khPaths + #idet{min-height:47px;margin-top:5px;padding-top:4px}
-.khPaths + #idet .tx{max-height:57px;overflow-y:auto;touch-action:pan-y}
+.khPaths + #idet .tx{max-height:57px;overflow-y:auto;touch-action:pan-x pan-y}
 .khPaths .tly .lk{pointer-events:none;font-size:10px;line-height:11px}
 .khPaths .tly.lock .tns{padding-bottom:21px}
 .khPaths .tly .tns{gap:4px}
@@ -416,6 +416,6 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPathStrip [data-fillmain]{min-height:34px;font-size:13px;touch-action:manipulation}
 .khSkillRead{font-weight:600;padding:3px 0}
 .skt.khCore:before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;background:#f4cf7d;transform:rotate(45deg);box-shadow:0 0 4px #ce9953;pointer-events:none}
-.skr{touch-action:pan-y}
+.skr{touch-action:pan-x pan-y}
 </style>`);
 

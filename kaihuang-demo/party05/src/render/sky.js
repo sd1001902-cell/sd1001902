@@ -120,22 +120,11 @@ function drawMechTop7(c, G, t) {
   }
   /* —— 三祝：另两个祝的小血条，放在首领血条下面 —— */
   const B = G.boss, main = B && (B.m7c ? B : B.m7main ? G.byId[B.m7main] : null);
-  if (main && main.m7c && B.combat) { const L = m7Council(G, main), w = Math.min(96,khRaidNoteWidth()/L.length - 8), x0 = LW / 2 - (L.length * (w + 8)) / 2 + 4, y = 52 + (B.bc ? 18 : 0) + (HUD.stH || 0);
+  if (main && main.m7c && B.combat && !HUD.bossBars) { const L = m7Council(G, main), w = Math.min(96,khRaidNoteWidth()/L.length - 8), x0 = LW / 2 - (L.length * (w + 8)) / 2 + 4, y = 52 + (B.bc ? 18 : 0) + (HUD.stH || 0);
     L.forEach((u, i) => { const x = x0 + i * (w + 8), fr = u.alive ? u.hp / u.hpMax : 0; rr(c, x, y, w, 15, 3); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = u === B ? '#c8a86a' : '#5a4f3c'; c.lineWidth = 1; c.stroke();
       c.fillStyle = !u.alive ? '#3a3430' : u.m7down ? '#3a5a6a' : u.m7link ? '#5a8aa8' : '#a8362a'; c.fillRect(x + 1, y + 1, (w - 2) * fr, 13);
       c.font='600 10.5px '+FONT; c.textAlign='center'; c.fillStyle='#fff5dc'; c.fillText(u.name.split(' · ').pop()+(u.alive?u.m7down?' 下沉':' '+Math.ceil(fr*100)+'%':' 倒下')+(u.m7link?' 同源':''),x+w/2,y+11.5,w-4) }) }
-  /* —— 首领血条下面一行：现在在走哪样机制（乙：有状态栏时往下让 HUD.stH） —— */
-  if (!B || !B.alive || mine || !B.def.m7) return; let s = '', col = '#ffd766';
-  if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 个头（它少挨 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '% 伤害）——先砍头，断颈要有人去封'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
-  else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
-  else if (B.def.m7.some(a => a.k === 'gore')) s = '抵角：副坦跑最远去接，别人别比他远；撼林：躲倒下的树';
-  else if (main && main.m7c) s = '同源：两个祝别挨着；先打潮祝、再打腥祝，最后沉祝';
-  else if (B.def.m7.some(a => a.k === 'pyre')) s = '熔核：坦克把祝融的脸转向熔核烧掉；焚心：治疗把起火的人奶回八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
-  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲 · 十秒内破甲，超时全团受击' : '斩将：圈里的人撑住，坦克接亲卫';
-  else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾 · 跟紧指南车，持续掉队八秒会重创全团' : '五兵：矛别站坦克身后、斧别站它前面、钺斩血少的——奶满';
-  else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? '，天倾：往西北滑 ' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? '，洪荒越来越疼' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
-  else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
-  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
+
 }
 /* 天倾墟的事件 → 屏幕中间的大字、声音、特效（drainEvents 开头一行转过来，只认 m7 开头的） */
 function mech7Events(G, e) {
@@ -173,7 +162,7 @@ function mech7Events(G, e) {
     case 'm7down': banner('沉祝沉进水里了——打倒另两个祝它才真的倒下', '#a8d8f0', 3); sfx('ice', .8); break;
     case 'm7inherit': { const h = G.byId[e.to]; banner('承咒——' + (U ? U.name.split(' · ').pop() : '') + '倒了，' + (h ? h.name.split(' · ').pop() : '') + '接过了「' + e.n + '」，剩下的更凶了', '#c8b0ff', 3.2); sfx('roar', .8); if (h) burst(h.x, h.y, 50, 30, 'rgba(190,160,255,.9)', 160, 6, .6, 120) } break;
     case 'm7inheritS': toast('祝从倒了一个，剩下的更凶了', 'inh'); break;
-    case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核——地上冒出 ' + e.n + ' 个熔核：坦克把祝融的脸转过去，让它的火烧掉！', '#ffb080', 3); sfx('fire', 1); break;
+    case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核 ' + e.n + ' 个：坦克引火去烧', '#ffb080', 3); sfx('fire', 1); break;
     case 'm7breath': an('喷吐', { W: .9 }); sfx('fire', .6); break;
     case 'm7coreOk': burst(e.x, e.y, 20, 26, 'fire', 160, 6, .6, 100); ring(e.x, e.y, 10, 90, .4, '255,170,80', 6); sfx('smash', .5); toast('烧掉一个熔核', 'coreOk'); break;
     case 'm7coreBoom': banner('熔核炸了——祝融更凶了', '#ff5a48', 2.4); sfx('boom', 1); FX.shake = Math.max(FX.shake, 8); FX.flash = .4; FX.flashC = '255,120,40'; ring(e.x, e.y, 20, 600, .6, '255,120,40', 10); break;
@@ -183,14 +172,14 @@ function mech7Events(G, e) {
     case 'm7armor': banner('铁甲 · 十秒内站上弩车破甲', '#e0d8c8', 3); sfx('clang', 1); break;
     case 'm7ballista': if (U) { ring(U.x, U.y, 20, 160, .4, M7C.gold, 8); burst(U.x, U.y, 50, 30, 'rgba(220,220,210,.9)', 200, 6, .6, 120) } banner('弩车射穿了铁甲——它晕了，全力打！', '#ffd766', 2.6); sfx('smash', 1); FX.shake = Math.max(FX.shake, 6); break;
     case 'm7armorEnd': banner('铁甲没射穿——叛将更凶了', '#ff8a70', 2.2); sfx('roar', .8); break;
-    case 'm7duel': banner(me(e.t) ? '斩将——叛将把你拉进圈里单挑：撑住 ' + e.dur + ' 秒！' : '斩将——' + nm(e.t) + '被拉进圈里单挑，亲卫冲出来了：坦克接住！', '#ffc090', 3); sfx('roar', 1); break;
+    case 'm7duel': banner(me(e.t) ? '斩将——叛将把你拉进圈里单挑：撑住 ' + e.dur + ' 秒！' : '斩将——' + nm(e.t) + '单挑：坦克接亲卫', '#ffc090', 3); sfx('roar', 1); break;
     case 'm7duelEnd': if (e.lost) banner('单挑输了——叛将更凶了', '#ff5a48', 2.4); else toast(nm(e.t) + ' 撑过了单挑', 'duel'); break;
     case 'm7stance': an('捶胸', { W: .4 }); banner({ spear: '蚩尤换了矛——别站在坦克身后', axe: '蚩尤换了斧——别站在它前面', yue: '蚩尤换了钺——血最少的人要挨斩，奶满' }[e.w], '#ffe0a0', 2.4); sfx('clang', .9); break;
     case 'm7poke': an(e.w === 'spear' ? '跃扑' : '横扫', { W: .5 }); break;
     case 'm7chop': an('砸地', { W: .3 }); { const u = G.byId[e.t]; if (u) ftext(u.x, u.y, 96, '斩！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) toast('你血最少——挨了一钺', 'chop'); sfx('smash', .7); break;
-    case 'm7fog': an('咆哮', { W: .5 }); banner('大雾——满场大雾：跟着指南车走，只有车边亮的地方不掉血！', '#ffe9a8', 3); sfx('alarm', .6); break;
+    case 'm7fog': an('咆哮', { W: .5 }); banner('大雾：跟紧指南车，站在光里', '#ffe9a8', 3); sfx('alarm', .6); break;
     case 'm7fogEnd': toast('雾散了', 'fog'); break;
-    case 'm7ram': an('蓄力', { W: e.t }); banner(me(e.c) ? '触柱——你去接：站到金圈里挡在柱子前面！' : '触柱——共工要撞柱子：' + (e.c ? nm(e.c) + '去挡，' : '') + '别站在它冲的路上！', '#ffe9a8', 3); sfx('growl', 1); break;
+    case 'm7ram': an('蓄力', { W: e.t }); banner(me(e.c) ? '触柱：你站金圈挡在柱前' : '触柱：' + (e.c ? nm(e.c) + '去挡，' : '') + '让开冲撞路线', '#ffe9a8', 3); sfx('growl', 1); break;
     case 'm7ramBlock': an('冲撞', { W: .4 }); sfx('smash', 1); FX.shake = Math.max(FX.shake, 7); toast(nm(e.t) + ' 挡住了——柱子还立着', 'ram'); break;
     case 'm7ramBreak': an('冲撞', { W: .4 }); banner('柱子断了——天又往西北倾了一截' + (e.n ? '（还剩 ' + e.n + ' 根）' : ''), '#a8d8f0', 2.8); sfx('quake', 1); FX.shake = Math.max(FX.shake, 10); burst(e.x, e.y, 40, 40, 'rgba(160,120,90,.9)', 220, 8, .8, 140); break;
     case 'm7phase': an('咆哮', { W: e.t }); banner('共工仰天长啸——' + e.n + '！', '#a8d8f0', 3); sfx('roar', 1); FX.shake = Math.max(FX.shake, 6); break;

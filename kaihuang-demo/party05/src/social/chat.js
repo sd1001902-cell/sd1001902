@@ -21,7 +21,7 @@ function socCss() {
 #stabs .tab{position:relative}#stabs .on2{margin-left:auto;font-size:11.5px;color:#8a8272;display:flex;align-items:center;gap:5px}#stabs .on2 i{width:7px;height:7px;border-radius:50%;background:#6fd06a;box-shadow:0 0 5px #6fd06a}
 #sx{position:absolute;right:4px;top:2px;width:38px;height:36px;font:300 26px/1 var(--serif);color:#a89f8c}
 #sbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 12px 8px}
-.slog{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:2px 2px 4px;display:flex;flex-direction:column;gap:2px}
+.slog{flex:1;min-height:0;overflow-y:auto;touch-action:pan-x pan-y;padding:2px 2px 4px;display:flex;flex-direction:column;gap:2px}
 .sm{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.45;padding:1px 2px}
 .sm canvas{flex:0 0 auto;border-radius:50%;background:#1c1915;box-shadow:0 0 0 1px #3a342c;margin-top:1px}
 .sm .tx{flex:1;min-width:0;color:#d8cfbd;word-break:break-all}.sm .tx b{font-weight:600;color:#e8c890;margin-right:2px}.sm .tx em{font-style:normal;font-size:10.5px;color:#7d766a;margin-right:4px}
@@ -53,10 +53,10 @@ function socCss() {
 .ghead .gp{flex:0 0 120px;height:7px;background:rgba(0,0,0,.6);border:1px solid #4a4136;border-radius:2px;position:relative;overflow:hidden}.ghead .gp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#d8b464,#9a7a38)}
 .ghead .gm{font-size:11.5px;color:#a89f8c}.ghead .btn{position:relative;margin-left:auto}
 .gmain{display:flex;gap:10px;flex:1;min-height:0;padding-top:6px}
-.gmem{flex:0 0 268px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:3px;padding-right:2px}
+.gmem{flex:0 0 268px;overflow-y:auto;touch-action:pan-x pan-y;display:flex;flex-direction:column;gap:3px;padding-right:2px}
 .gmr{display:flex;align-items:center;gap:7px;padding:3px 6px;border:1px solid #2e2a25;border-radius:3px;background:rgba(10,9,8,.45);font-size:11.5px;text-align:left}
 .gmr canvas{border-radius:50%;background:#1c1915;flex:0 0 auto}.gmr b{font:600 12.5px var(--serif);color:#e8dcc0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmr em{font-style:normal;color:#a89f8c;white-space:nowrap}.gmr u{text-decoration:none;font:600 12px var(--num);color:#f0e4c4;flex:0 0 22px;text-align:right}
-.gmr .rp{font:600 10px var(--num);font-style:normal;margin-left:4px;padding:0 3px;border:1px solid currentColor;border-radius:2px}.gmr .st{flex:0 0 52px;text-align:right;font-size:10.5px;color:#6a645a;white-space:nowrap}.gmr .st.on{color:#7fe08a}.gmr.me{border-color:#6a5a38;background:rgba(60,48,26,.4)}.gmr.off{opacity:.62}
+.gmr .rp{flex:none;font:600 11px var(--num);font-style:normal;margin-left:4px;padding:0 3px;border:1px solid currentColor;border-radius:2px}.gmr .st{flex:0 0 52px;text-align:right;font-size:10.5px;color:#6a645a;white-space:nowrap}.gmr .st.on{color:#7fe08a}.gmr.me{border-color:#6a5a38;background:rgba(60,48,26,.4)}.gmr.off{opacity:.62}
 .gchat{flex:1;min-width:0;display:flex;flex-direction:column}
 .gapps{display:flex;gap:9px;justify-content:center;flex:1;min-height:0;align-items:stretch;padding-top:6px}
 .gapp{flex:0 1 150px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 7px;border:1px solid #5a4f3c;border-radius:4px;background:linear-gradient(rgba(34,30,26,.95),rgba(18,16,14,.95));text-align:center}
@@ -354,7 +354,7 @@ function socStatus(W, p, now) { const t = socLast(W, p, now); if (!t) return ['�
 function socGuildHtml() {
   const W = SAVE.soc, g = CH.guild, now = socNow(), lv = guildLv(g), nx = GUILD_LV[lv] || 0, pv = GUILD_LV[lv - 1] || 0, app = g.app && g.app.d === socDayN(now) ? g.app.list.length : 0;
   const mem = guildMem(W, g).map(p => { const st = socStatus(W, p, now); return { p, lv: socLv(W, p, now), st, on: st[1], t: socLast(W, p, now) } }).sort((a, b) => b.on - a.on || b.t - a.t || b.lv - a.lv);
-  const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '</b><em>' + (s >= 0 && typeof botSpecN === 'function' ? botSpecN(cls, nm) + '·' : '') + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
+  const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + '</b>' + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '<em>' + (s >= 0 && typeof botSpecN === 'function' ? botSpecN(cls, nm) + '·' : '') + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
   return '<div class="ghead"><canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
     khLifeButton(g)+khAutoButton(g)+'<button class="btn' + (app ? ' dot' : '') + '" id="gapp">' + socFaceCv(app ? g.app.list[0].i : -2, 1, 18) + ' 申请 ' + app + '</button></div>' +
     '<div class="gmain"><div class="gmem">' + row(-1, CH.name + '（会长）', CH.cls, CH.race, CH.lv, '在线', 1, 1) + mem.map(m => row(m.p.i, m.p.n, m.p.c, m.p.r, m.lv, m.st[0], m.on, 0)).join('') + '</div>' +

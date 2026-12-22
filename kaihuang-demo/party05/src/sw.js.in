@@ -8,6 +8,8 @@ const V = '@@VERSION@@', AUDIO = @@AUDIO@@;
 const PAGE = 'kh05-page', MUSIC = 'kh05-audio';
 const BASE = new URL('./', self.location).href, INDEX = BASE + 'index.html';
 const MAPS='kh05-maps', PLATES = new Set(@@MAPS@@.map(n=>BASE+n));
+const ICON=BASE+'apple-touch-icon.png';
+PLATES.add(ICON);
 const served = new Map();      // 每个页面这次是联网拿的（net）还是缓存里的（cache），存档页的「离线」一栏显示
 const audioKey = name => BASE + 'audio/' + name + '?v=' + AUDIO[name];
 let pageVer = null;            // 缓存里那份网页的版本；null 是还没看过
@@ -22,6 +24,13 @@ async function putPage(c, r) { const v = await verOf(r.clone()); await c.put(IND
 self.addEventListener('install', e => {
 
   e.waitUntil((async () => {
+    try{
+      const images=await caches.open(MAPS);
+      if(!(await images.match(ICON))){
+        const image=await fetch(ICON);
+        if(image.ok&&/^image\/png/i.test(image.headers.get('content-type')||''))await images.put(ICON,image);
+      }
+    }catch{}
     const have = await (await caches.open(PAGE)).match(INDEX);
     if (have && await verOf(have) === V) { pageVer = V; return self.skipWaiting() }      // 刚才打开时已经存好这一版，不再下第二遍
     await fresh(await caches.open(PAGE),V);
@@ -81,7 +90,7 @@ self.addEventListener('fetch', e => {
       const c=await caches.open(MAPS),hit=await c.match(url.href);
       if(hit)return hit;
       const r=await fetch(url.href);
-      if(r.status===200&&/^image\/webp/i.test(r.headers.get('content-type')||'')){
+      if(r.status===200&&/^image\/(?:webp|png)/i.test(r.headers.get('content-type')||'')){
         e.waitUntil(c.put(url.href,r.clone()).catch(()=>{}));
       }
       return r;

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>开荒 · 山海行 | 副本 05</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#0b0a09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="a256b6f6642c">
+<meta name="kh-ver" content="89ef647d1e38">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -40,7 +41,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .tt{display:flex;align-items:baseline;gap:14px;padding:12px 2px 8px}
 .tt b{font:700 30px var(--serif);letter-spacing:8px;color:#e8d8ac;text-shadow:0 2px 0 #000}
 .tt span{font:13px var(--serif);color:#a89f8c;letter-spacing:1px}
-.ver{position:absolute;right:calc(14px + var(--sr,0px));top:16px;font-size:10.5px;color:#6a645a}
+.ver{position:absolute;right:calc(14px + var(--sr,0px));top:16px;font-size:11px;color:#6a645a}
 #slots{display:flex;gap:10px;flex:1;min-height:0;padding-bottom:4px}
 .card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:8px 6px;border:1px solid #4a4136;border-radius:4px;background:linear-gradient(rgba(30,27,24,.93),rgba(18,16,15,.93));position:relative}
 .card.sel{border-color:#c8a86a;box-shadow:0 0 0 1px #c8a86a,0 0 18px rgba(200,168,106,.22);background:linear-gradient(rgba(44,38,30,.95),rgba(22,19,16,.95))}
@@ -58,23 +59,23 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .opts{display:flex;gap:6px}
 .opt{flex:1;min-width:0;border:1px solid #4a4136;border-radius:3px;background:rgba(20,18,16,.92);color:#a89f8c;position:relative;overflow:hidden}
 .opt.on{border-color:#c8a86a;background:rgba(60,48,28,.92);box-shadow:0 0 0 1px #c8a86a}
-.opt.fc{text-align:left;font-size:10.5px;line-height:1.35;padding:0 0 4px}
+.opt.fc{text-align:left;font-size:11px;line-height:1.35;padding:0 0 4px}
 .opt.fc canvas{display:block;width:100%!important;height:50px!important;border-bottom:1px solid #3a342c}
 .opt.fc b{position:absolute;left:8px;top:25px;font:700 17px var(--serif);letter-spacing:3px;text-shadow:0 1px 4px #000,0 0 8px #000}
 .opt.fc b small{font:11px var(--serif);letter-spacing:1px;color:#d8cfbd;margin-left:8px}
 .opt.fc span{display:block;padding:3px 8px 0}
 .opt.pc{display:flex;flex-direction:column;align-items:center;padding:2px 0 4px}
 .opt.pc b{font:700 13.5px var(--serif);color:#e8dcc0;letter-spacing:1px;line-height:1.2}
-.opt.pc .role{font-style:normal;font-size:10px;padding:2px 5px;margin-top:2px}
+.opt.pc .role{font-style:normal;font-size:11px;padding:2px 5px;margin-top:2px}
 .crn{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;font-size:12px}
 .ck{display:flex;align-items:center;gap:5px;margin-left:auto;color:#e8d8ac}.ck input{width:16px;height:16px;padding:0}
 .crR{flex:0 0 236px;display:flex;flex-direction:column;align-items:center;border:1px solid #4a4136;border-radius:4px;background:linear-gradient(rgba(30,27,24,.93),rgba(18,16,15,.93));padding:4px 10px 8px}
-#cport{width:136px;height:200px}
-#cinfo{font-size:11px;line-height:1.45;color:#bdb4a0;flex:1;min-height:0;overflow:hidden;width:100%}
+#cport{width:102px;height:150px;object-fit:contain;max-height:45%}
+#cinfo{font-size:11px;line-height:1.45;color:#bdb4a0;flex:1;min-height:0;overflow:auto;width:100%;touch-action:pan-x pan-y}
 #cinfo p{margin:4px 0 0}
-.ctr{font-size:11px;color:#cfc6b2;margin:2px 0 3px}.ctr b{color:#d8b464;font-weight:600;margin-right:6px}.opt.pc .trait{font-style:normal;font-size:9.5px;color:#d8b464;line-height:1.1}
+.ctr{font-size:11px;color:#cfc6b2;margin:2px 0 3px}.ctr b{color:#d8b464;font-weight:600;margin-right:6px}.opt.pc .trait{font-style:normal;font-size:11px;color:#d8b464;line-height:1.1}
 .cnm{display:flex;align-items:baseline;gap:8px}.cnm b{color:#e8d8ac;font:700 15px var(--serif);letter-spacing:2px}.cnm span{color:#8a8272}
-.csk{display:flex;gap:2px;margin-top:4px}.csk span{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.csk i{font-style:normal;font-size:9.5px;color:#a89f8c;white-space:nowrap}
+.csk{display:flex;gap:2px;margin-top:4px}.csk span{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.csk i{font-style:normal;font-size:11px;color:#a89f8c;white-space:nowrap}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;align-items:center}
 /* —— 主城 —— */
 #ctop{display:flex;align-items:center;gap:12px;padding:9px 2px 0;font-size:12.5px;text-shadow:0 1px 3px #000}
@@ -93,13 +94,13 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .rws{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .rw{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px}
 .tile{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);min-width:0}
-.tile span{display:flex;flex-direction:column;min-width:0;line-height:1.2}.tile small{font-size:10px;color:#8a8272;white-space:nowrap}.tile b{font:600 14px var(--num);color:#f0e4c4}.tile.bad b{color:#d86a58}
+.tile span{display:flex;flex-direction:column;min-width:0;line-height:1.2}.tile small{font-size:11px;color:#8a8272;white-space:nowrap}.tile b{font:600 14px var(--num);color:#f0e4c4}.tile.bad b{color:#d86a58}
 /* —— 弹窗、面板 —— */
 .pop{margin:auto;min-width:320px;max-width:700px;max-height:calc(100% - 16px);display:flex;flex-direction:column;padding:14px 20px 16px;border:1px solid #5a4f3c;border-radius:4px;background:linear-gradient(rgba(30,27,24,.97),rgba(16,15,13,.97));box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,240,210,.06);position:relative}
 .pop h2{margin:0 0 8px;font:700 20px var(--serif);letter-spacing:4px;color:#e8d8ac;text-align:center}
 .pop h2.win{color:#ffd766}.pop h2.lose{color:#d86a58}
 .pop.wide{width:calc(100% - 4px);max-width:780px;height:calc(100% - 14px);padding:0}
-.scroll{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;min-height:0}
+.scroll{overflow-y:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;min-height:0}
 #mtabs{display:flex;border-bottom:1px solid #4a4136;padding:0 44px 0 6px;flex:0 0 auto}
 .tab{display:flex;align-items:center;gap:5px;padding:8px 13px 7px;font:14px var(--serif);letter-spacing:2px;color:#8a8272;border-bottom:2px solid transparent;position:relative}
 .tab.on{color:#f0e4c4;border-bottom-color:#c8a86a}
@@ -112,10 +113,18 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 #khRecoverChar[hidden]{display:none}
 #pbtns .armed{color:#ffe0c8;background:#803a2b}
 #khCountdown{font-size:18px;min-height:48px}
+
+.crR .crn{width:100%;flex:none;gap:5px;padding:3px 0 0}
+.crR .crn input{flex:1;min-width:0;width:96px}
+#khAddHome{position:absolute;right:3%;bottom:5%;z-index:3;font-size:12px;line-height:1.55;text-align:right;color:#ffedc4;padding:5px 9px;border-radius:4px;background:#120f0bc2;pointer-events:none}
+#s-city #sp-gate{overflow:visible}
+#s-city #sp-gate .kh-first-gate{pointer-events:none;position:absolute;right:0;bottom:calc(100% + 4px);width:146px;background:#17110dea;border:1px solid #c29650;border-radius:5px;color:#ffeab7;font:600 12px/1.45 var(--serif);letter-spacing:0;white-space:nowrap;text-align:center;padding:4px 3px}
+.kh-first-gate b{position:absolute;right:24px;top:100%;font-size:19px;color:#ffe380;animation:khPoint .9s ease-in-out infinite alternate}
+@keyframes khPoint{to{transform:translateY(5px)}}
 /* 角色：人站在中间，装备挂在两边，属性是一块块牌子 */
 .doll{display:flex;gap:10px;flex:1;min-height:0;align-items:stretch}
 .eqc{display:flex;flex-direction:column;gap:5px;justify-content:center;flex:0 0 78px}
-.eq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:55px;padding:2px 3px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.55);font-size:10px;min-width:0}
+.eq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:55px;padding:2px 3px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.55);font-size:11px;min-width:0}
 .eq span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .eq.e{border-style:dashed}.eq i{font-style:normal;color:#5a544a;font-size:11px}
 .eq.on,.it.on{border-color:#c8a86a!important;background:rgba(70,56,30,.5)}
@@ -123,7 +132,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.5));border-top:1px solid rgba(120,104,76,.25)}
 .stage canvas{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:160px;height:240px;z-index:1}
 .plate{position:absolute;left:0;right:0;bottom:0;z-index:2;text-align:center;padding:2px 0 4px;background:rgba(10,9,8,.72);line-height:1.25}
-.plate b{display:block;font:700 14px var(--serif);letter-spacing:2px;color:#f0e4c4}.plate span{font-size:10.5px;color:#a89f8c}
+.plate b{display:block;font:700 14px var(--serif);letter-spacing:2px;color:#f0e4c4}.plate span{font-size:11px;color:#a89f8c}
 .tiles{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:center}
 #idet{flex:0 0 auto;min-height:44px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(90,79,60,.4);font-size:12px;display:flex;align-items:center;gap:10px}
 #idet .tx{flex:1;min-width:0;line-height:1.5}
@@ -138,7 +147,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 /* 技能：一排大图标，点哪个底下说哪个 */
 .skbar{display:flex;gap:5px}.skb.spare{border-style:dashed;opacity:.85}.skb.spare i{color:#d8b464}.swp{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font-size:11.5px;color:#d8b464}.role.r-tank{background:#3a5a8a;color:#dfeaff}.role.r-heal{background:#8a7428;color:#fff2c0}.role.r-dps{background:#8a3a2a;color:#ffe0d6}
 .skb{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 0 5px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);min-width:0}
-.skb b{font:700 13px var(--serif);color:#e8dcc0;letter-spacing:1px;margin-top:2px}.skb i{font-style:normal;font-size:10px;color:#7fa86a}
+.skb b{font:700 13px var(--serif);color:#e8dcc0;letter-spacing:1px;margin-top:2px}.skb i{font-style:normal;font-size:11px;color:#7fa86a}
 .skb.lock b{color:#8a8272}.skb.lock i{color:#8a8272}
 .skb.on{border-color:#c8a86a;background:rgba(70,56,30,.5);box-shadow:0 0 0 1px #c8a86a}
 .skd{flex:1;min-height:0;display:flex;gap:16px;align-items:center;margin-top:8px;padding:8px 14px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.4);font-size:12.5px}
@@ -163,7 +172,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .qc{flex:0 0 146px;display:flex;flex-direction:column;align-items:center;padding:6px 6px 6px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.5);font-size:11px;color:#a89f8c;text-align:center}
 .qc canvas{border-radius:2px}
 .qc b{font:700 14px var(--serif);letter-spacing:2px;color:#f0e4c4;margin-top:3px}
-.qc span{line-height:1.3;min-height:28px;display:flex;align-items:center}
+.qc span{justify-content:center;line-height:1.3;min-height:28px;display:flex;align-items:center}
 .qc.on{border-color:#c8a86a;background:rgba(70,56,30,.5);box-shadow:0 0 0 1px #c8a86a}
 .qc.av{opacity:.75}
 .pb{position:relative;align-self:stretch;height:15px;margin-top:auto;background:rgba(0,0,0,.5);border:1px solid #3a342c;border-radius:2px;overflow:hidden}
@@ -237,9 +246,9 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .lboss{flex:0 0 auto;display:flex;align-items:center;background:rgba(18,16,14,.7);border:1px solid #3a342c;border-radius:3px}
 .lc{flex:1 1 0;min-width:210px;max-width:270px;padding:8px 9px 7px;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:3px;font-size:12px}
 .lc.won{border-color:#d8b464;box-shadow:0 0 0 1px #d8b464 inset,0 0 14px rgba(216,180,100,.25)}
-.lct{display:flex;gap:9px;align-items:center}.lrs .lwear{margin:-6px 0 -4px auto;flex:none;align-self:flex-end}.lct b{display:block;font:700 14px var(--serif);letter-spacing:1px;line-height:1.25}.lct .dim{font-size:10.5px}.lct .rws{margin-top:2px;gap:2px 8px}
+.lct{display:flex;gap:9px;align-items:center}.lrs .lwear{margin:-6px 0 -4px auto;flex:none;align-self:flex-end}.lct b{display:block;font:700 14px var(--serif);letter-spacing:1px;line-height:1.25}.lct .dim{font-size:11px}.lct .rws{margin-top:2px;gap:2px 8px}
 .lrs{display:flex;gap:6px;margin-top:7px;padding-top:6px;border-top:1px solid rgba(90,79,60,.4);min-height:52px}
-.lr{display:flex;flex-direction:column;align-items:center;width:38px;line-height:1.15}.lr canvas{border-radius:50%;background:#1c1915;box-shadow:0 0 0 1px #4a4236}.lr b{font:700 13px var(--num);color:#cfc6b2;margin-top:2px}.lr i{font-style:normal;font-size:9.5px;color:#8a8272;white-space:nowrap}
+.lr{display:flex;flex-direction:column;align-items:center;width:38px;line-height:1.15}.lr canvas{border-radius:50%;background:#1c1915;box-shadow:0 0 0 1px #4a4236}.lr b{font:700 13px var(--num);color:#cfc6b2;margin-top:2px}.lr i{font-style:normal;font-size:11px;color:#8a8272;white-space:nowrap}
 .lr.w canvas{box-shadow:0 0 0 2px #ffd766,0 0 8px rgba(255,215,102,.6)}.lr.w b{color:#ffd766}.lr.p{opacity:.45}
 .ltag{margin-top:4px;text-align:center;font-size:12px;font-weight:600}.ltag.ok{color:#8fd06a}
 .lt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(90,79,60,.4);font-size:12px}
@@ -257,14 +266,14 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .rr2.me .nm{color:#f0dca8;font-weight:600}
 .loot.raid .lc{min-width:0;flex:1 1 0;max-width:228px;padding:7px 7px 6px}
 .loot.raid .lrs{flex-wrap:wrap;gap:2px 3px;min-height:0}
-.loot.raid .lr{width:34px}.loot.raid .lr i{font-size:9px;max-width:34px;overflow:hidden}
+.loot.raid .lr{width:34px}.loot.raid .lr i{font-size:11px;max-width:34px;overflow:hidden}
 .bar{position:relative;height:13px;background:rgba(0,0,0,.45);border-radius:2px;overflow:hidden}
 .bar b{position:absolute;left:0;top:0;bottom:0;border-radius:2px}.bar b.d{background:linear-gradient(#b8503c,#8a3426)}.bar b.h{background:linear-gradient(#5aa856,#3a7a38)}
 .bar u{position:absolute;right:5px;top:-1.5px;text-decoration:none;font:600 11px var(--num);color:#f4ead4;text-shadow:0 1px 2px #000}
 .tk{text-align:right;color:#a89f8c;font:11px var(--num)}
 .tr{display:flex;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(90,79,60,.35);font-size:12.5px;line-height:1.45}
 .tgrid{display:flex;gap:7px;justify-content:center}
-.tg{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:3px;color:#cfc6b2;font-size:10.5px;line-height:1.3}
+.tg{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;background:rgba(18,16,14,.8);border:1px solid #3a342c;border-radius:3px;color:#cfc6b2;font-size:11px;line-height:1.3}
 .tg.on{border-color:#d8b464;background:rgba(72,58,30,.55);box-shadow:0 0 0 1px #d8b464 inset}
 .tg b{font:700 14px var(--serif);color:#e8d8ac;letter-spacing:2px}
 .tdesc{margin-top:9px;min-height:38px;font-size:12.5px;line-height:1.5;color:#cfc6b2;text-align:center;padding:0 10px}
@@ -291,8 +300,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .khPrize>div:nth-child(2){flex:1}.khMedal{line-height:0;filter:drop-shadow(0 0 6px #c38fe654)}
 .khDelta{font-size:12px;line-height:1.5;color:#bbb1a0;margin-top:4px}
 .khDesk{width:min(430px,100%);margin:auto;font-size:13px}
-.khFader{padding:7px 0;border-bottom:1px solid #ddd1a414;color:#d5c7ac;min-height:39px}
-.khFader input{padding:0;accent-color:#d4ae6b;flex:1;min-width:50px;margin:0;height:22px;touch-action:pan-y;cursor:pointer}
+.khFader{padding:7px 0;border-bottom:1px solid #ddd1a414;color:#d5c7ac;min-height:36px}
+.khFader input{padding:0;accent-color:#d4ae6b;flex:1;min-width:50px;margin:0;height:22px;touch-action:pan-x pan-y;cursor:pointer}
 .khFader span{width:80px}.khFader output{text-align:right;min-width:27px;font-variant-numeric:tabular-nums}
 .khTools{margin:12px 0;flex-wrap:wrap;justify-content:center}.khDesk .dim{font-size:12px;color:#ac9f8d;text-align:center}
 .khTrack{justify-content:space-between;color:#edcd8b;font:16px var(--serif);border-left:2px solid #ae8754;background:#ceb6790c;padding:8px 12px;margin-bottom:4px}
@@ -532,6 +541,7 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
       <button id="khRescueFile" class="btn">导出备份</button>
     </aside>
         <section class="scr" id="s-home" aria-label="开荒 · 山海行">
+        <div id="khAddHome" hidden>先绑定云存档码，主屏幕和 Safari 存档分开<br>点分享 → 添加到主屏幕，画面更大</div>
       <div class="kh-motes" aria-hidden="true"></div>
       <div class="kh-gate">
         <div class="kh-brand">
@@ -625,9 +635,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
         <h3>阵营</h3><div class="opts" id="cfac"></div>
         <h3>种族</h3><div class="opts" id="crace"></div>
         <h3>职业</h3><div class="opts" id="ccls"></div>
-        <div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button></div>
       </div>
-      <div class="crR"><canvas id="cport" width="340" height="500"></canvas><div id="cinfo"></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
+      <div class="crR"><canvas id="cport" width="340" height="500"></canvas><div id="cinfo"></div><div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
     </div>
     <div class="scr" id="s-city">
       <div id="ctop"></div>
@@ -33197,7 +33206,7 @@ const khPlaza = (() => {
     }
     if(time&&S.welcome>t&&!S.near&&!S.locked) {
       c.save();c.globalAlpha=clamp(S.welcome-t,0,1);
-      txt(c,'点地面行走   ·   按住拖动控制方向',W/2,H-64,'600 11px '+FONT,'#fff3c9','center',3);
+      txt(c,'点地面行走   ·   按住拖动控制方向',W/2,H-68-Math.min(13,Math.max(0,SAFE.b/z-8)),'600 11px '+FONT,'#fff3c9','center',3);
       c.restore();
     }
     if(S.locked && S.lockUntil>t) txt(c,S.locked,W/2,68,'600 13px '+FONT,'#ffe79f','center',4)
@@ -45288,22 +45297,11 @@ function drawMechTop7(c, G, t) {
   }
   /* —— 三祝：另两个祝的小血条，放在首领血条下面 —— */
   const B = G.boss, main = B && (B.m7c ? B : B.m7main ? G.byId[B.m7main] : null);
-  if (main && main.m7c && B.combat) { const L = m7Council(G, main), w = Math.min(96,khRaidNoteWidth()/L.length - 8), x0 = LW / 2 - (L.length * (w + 8)) / 2 + 4, y = 52 + (B.bc ? 18 : 0) + (HUD.stH || 0);
+  if (main && main.m7c && B.combat && !HUD.bossBars) { const L = m7Council(G, main), w = Math.min(96,khRaidNoteWidth()/L.length - 8), x0 = LW / 2 - (L.length * (w + 8)) / 2 + 4, y = 52 + (B.bc ? 18 : 0) + (HUD.stH || 0);
     L.forEach((u, i) => { const x = x0 + i * (w + 8), fr = u.alive ? u.hp / u.hpMax : 0; rr(c, x, y, w, 15, 3); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = u === B ? '#c8a86a' : '#5a4f3c'; c.lineWidth = 1; c.stroke();
       c.fillStyle = !u.alive ? '#3a3430' : u.m7down ? '#3a5a6a' : u.m7link ? '#5a8aa8' : '#a8362a'; c.fillRect(x + 1, y + 1, (w - 2) * fr, 13);
       c.font='600 10.5px '+FONT; c.textAlign='center'; c.fillStyle='#fff5dc'; c.fillText(u.name.split(' · ').pop()+(u.alive?u.m7down?' 下沉':' '+Math.ceil(fr*100)+'%':' 倒下')+(u.m7link?' 同源':''),x+w/2,y+11.5,w-4) }) }
-  /* —— 首领血条下面一行：现在在走哪样机制（乙：有状态栏时往下让 HUD.stH） —— */
-  if (!B || !B.alive || mine || !B.def.m7) return; let s = '', col = '#ffd766';
-  if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 个头（它少挨 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '% 伤害）——先砍头，断颈要有人去封'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
-  else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
-  else if (B.def.m7.some(a => a.k === 'gore')) s = '抵角：副坦跑最远去接，别人别比他远；撼林：躲倒下的树';
-  else if (main && main.m7c) s = '同源：两个祝别挨着；先打潮祝、再打腥祝，最后沉祝';
-  else if (B.def.m7.some(a => a.k === 'pyre')) s = '熔核：坦克把祝融的脸转向熔核烧掉；焚心：治疗把起火的人奶回八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
-  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲 · 十秒内破甲，超时全团受击' : '斩将：圈里的人撑住，坦克接亲卫';
-  else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾 · 跟紧指南车，持续掉队八秒会重创全团' : '五兵：矛别站坦克身后、斧别站它前面、钺斩血少的——奶满';
-  else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? '，天倾：往西北滑 ' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? '，洪荒越来越疼' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
-  else if (B.def.m7.some(a => a.k === 'collapse')) s = '坠海：七成、四成血各塌一块；金线靠拢、青线分开' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
-  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
+
 }
 /* 天倾墟的事件 → 屏幕中间的大字、声音、特效（drainEvents 开头一行转过来，只认 m7 开头的） */
 function mech7Events(G, e) {
@@ -45341,7 +45339,7 @@ function mech7Events(G, e) {
     case 'm7down': banner('沉祝沉进水里了——打倒另两个祝它才真的倒下', '#a8d8f0', 3); sfx('ice', .8); break;
     case 'm7inherit': { const h = G.byId[e.to]; banner('承咒——' + (U ? U.name.split(' · ').pop() : '') + '倒了，' + (h ? h.name.split(' · ').pop() : '') + '接过了「' + e.n + '」，剩下的更凶了', '#c8b0ff', 3.2); sfx('roar', .8); if (h) burst(h.x, h.y, 50, 30, 'rgba(190,160,255,.9)', 160, 6, .6, 120) } break;
     case 'm7inheritS': toast('祝从倒了一个，剩下的更凶了', 'inh'); break;
-    case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核——地上冒出 ' + e.n + ' 个熔核：坦克把祝融的脸转过去，让它的火烧掉！', '#ffb080', 3); sfx('fire', 1); break;
+    case 'm7pyre': an('咆哮', { W: .4 }); banner('熔核 ' + e.n + ' 个：坦克引火去烧', '#ffb080', 3); sfx('fire', 1); break;
     case 'm7breath': an('喷吐', { W: .9 }); sfx('fire', .6); break;
     case 'm7coreOk': burst(e.x, e.y, 20, 26, 'fire', 160, 6, .6, 100); ring(e.x, e.y, 10, 90, .4, '255,170,80', 6); sfx('smash', .5); toast('烧掉一个熔核', 'coreOk'); break;
     case 'm7coreBoom': banner('熔核炸了——祝融更凶了', '#ff5a48', 2.4); sfx('boom', 1); FX.shake = Math.max(FX.shake, 8); FX.flash = .4; FX.flashC = '255,120,40'; ring(e.x, e.y, 20, 600, .6, '255,120,40', 10); break;
@@ -45351,14 +45349,14 @@ function mech7Events(G, e) {
     case 'm7armor': banner('铁甲 · 十秒内站上弩车破甲', '#e0d8c8', 3); sfx('clang', 1); break;
     case 'm7ballista': if (U) { ring(U.x, U.y, 20, 160, .4, M7C.gold, 8); burst(U.x, U.y, 50, 30, 'rgba(220,220,210,.9)', 200, 6, .6, 120) } banner('弩车射穿了铁甲——它晕了，全力打！', '#ffd766', 2.6); sfx('smash', 1); FX.shake = Math.max(FX.shake, 6); break;
     case 'm7armorEnd': banner('铁甲没射穿——叛将更凶了', '#ff8a70', 2.2); sfx('roar', .8); break;
-    case 'm7duel': banner(me(e.t) ? '斩将——叛将把你拉进圈里单挑：撑住 ' + e.dur + ' 秒！' : '斩将——' + nm(e.t) + '被拉进圈里单挑，亲卫冲出来了：坦克接住！', '#ffc090', 3); sfx('roar', 1); break;
+    case 'm7duel': banner(me(e.t) ? '斩将——叛将把你拉进圈里单挑：撑住 ' + e.dur + ' 秒！' : '斩将——' + nm(e.t) + '单挑：坦克接亲卫', '#ffc090', 3); sfx('roar', 1); break;
     case 'm7duelEnd': if (e.lost) banner('单挑输了——叛将更凶了', '#ff5a48', 2.4); else toast(nm(e.t) + ' 撑过了单挑', 'duel'); break;
     case 'm7stance': an('捶胸', { W: .4 }); banner({ spear: '蚩尤换了矛——别站在坦克身后', axe: '蚩尤换了斧——别站在它前面', yue: '蚩尤换了钺——血最少的人要挨斩，奶满' }[e.w], '#ffe0a0', 2.4); sfx('clang', .9); break;
     case 'm7poke': an(e.w === 'spear' ? '跃扑' : '横扫', { W: .5 }); break;
     case 'm7chop': an('砸地', { W: .3 }); { const u = G.byId[e.t]; if (u) ftext(u.x, u.y, 96, '斩！', '#ff7050', 15, { vx: 0 }) } if (me(e.t)) toast('你血最少——挨了一钺', 'chop'); sfx('smash', .7); break;
-    case 'm7fog': an('咆哮', { W: .5 }); banner('大雾——满场大雾：跟着指南车走，只有车边亮的地方不掉血！', '#ffe9a8', 3); sfx('alarm', .6); break;
+    case 'm7fog': an('咆哮', { W: .5 }); banner('大雾：跟紧指南车，站在光里', '#ffe9a8', 3); sfx('alarm', .6); break;
     case 'm7fogEnd': toast('雾散了', 'fog'); break;
-    case 'm7ram': an('蓄力', { W: e.t }); banner(me(e.c) ? '触柱——你去接：站到金圈里挡在柱子前面！' : '触柱——共工要撞柱子：' + (e.c ? nm(e.c) + '去挡，' : '') + '别站在它冲的路上！', '#ffe9a8', 3); sfx('growl', 1); break;
+    case 'm7ram': an('蓄力', { W: e.t }); banner(me(e.c) ? '触柱：你站金圈挡在柱前' : '触柱：' + (e.c ? nm(e.c) + '去挡，' : '') + '让开冲撞路线', '#ffe9a8', 3); sfx('growl', 1); break;
     case 'm7ramBlock': an('冲撞', { W: .4 }); sfx('smash', 1); FX.shake = Math.max(FX.shake, 7); toast(nm(e.t) + ' 挡住了——柱子还立着', 'ram'); break;
     case 'm7ramBreak': an('冲撞', { W: .4 }); banner('柱子断了——天又往西北倾了一截' + (e.n ? '（还剩 ' + e.n + ' 根）' : ''), '#a8d8f0', 2.8); sfx('quake', 1); FX.shake = Math.max(FX.shake, 10); burst(e.x, e.y, 40, 40, 'rgba(160,120,90,.9)', 220, 8, .8, 140); break;
     case 'm7phase': an('咆哮', { W: e.t }); banner('共工仰天长啸——' + e.n + '！', '#a8d8f0', 3); sfx('roar', 1); FX.shake = Math.max(FX.shake, 6); break;
@@ -46039,7 +46037,7 @@ function hudLayout() {
   // 血条、状态、读条和开怪键共享中间的可用空间，避让两侧触控区和底部手势条。
   const lo = HUD.joy.x + HUD.joy.r + 12, hi = HUD.pot.x - HUD.pot.r - 12;
   const w = Math.min(216, hi - lo), x = Math.max(lo, Math.min(hi - w, (LW - w) / 2));
-  HUD.vitals = { x, y:floor - 35, w };
+  HUD.vitals = { x, y:floor - 46, w };
   HUD.ctx = { x:0, y:floor - 122, w:144, h:30 };
   const bh = Math.min(LH - 76, (LW - 40) * ZONE.h / ZONE.w), bw = bh * ZONE.w / ZONE.h;
   HUD.bigMap = { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh };
@@ -46148,8 +46146,8 @@ function drawMap(c, G, m, big, t) {
     for (const f of ['seal', 'star']) if (f !== CH.fac) { const [x, y] = mp(Z.camp[f][0], Z.camp[f][1]); txt(c, '对面的营地', x, y + 4, '9.5px ' + FONT, 'rgba(200,190,168,.6)', 'center', 2.4) }
   }
   { const [x, y] = mp(G.camp[0], G.camp[1]); c.fillStyle = '#e8d8ac'; c.beginPath(); c.moveTo(x - 4 * k, y + 3 * k); c.lineTo(x, y - 4 * k); c.lineTo(x + 4 * k, y + 3 * k); c.closePath(); c.fill(); if (big) txt(c, '营地', x, y + 17, '600 10.5px ' + FONT, '#f0e4c4', 'center', 2.6) }
-  if (Z.gate) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 10.5px ' + FONT, '#bfeeff', 'center', 2.6) }
-  if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 10.5px ' + FONT, '#c8f0e0', 'center', 2.6) }
+  if (Z.gate) { const [x, y] = mp(Z.gate[0], Z.gate[1]); c.fillStyle = '#8fe2ff'; c.fillRect(x - 2.5 * k, y - 2.5 * k, 5 * k, 5 * k); if (big) txt(c, Z.gateN || '副本', x, y + 17, '600 11px ' + FONT, '#bfeeff', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
+  if (big && Z.spotN) for (const id in Z.spotN) { const [x, y] = mp(Z.spots[id][0], Z.spots[id][1]); c.fillStyle = '#9fe0c8'; c.fillRect(x - 3, y - 3, 6, 6); txt(c, Z.spotN[id], x, y + 17, '600 11px ' + FONT, '#c8f0e0', x>m.x+m.w-80?'right':x<m.x+80?'left':'center', 2.6) }
   if (HUD.mark) { const [x, y] = mp(HUD.mark[0], HUD.mark[1]), pu = .5 + .5 * Math.sin(t * 5); c.strokeStyle = 'rgba(255,215,102,' + (.5 + pu * .5) + ')'; c.lineWidth = 1.6; c.beginPath(); c.arc(x, y, (4 + pu * 2.5) * k, 0, TAU); c.stroke(); c.fillStyle = '#ffd766'; c.beginPath(); c.arc(x, y, 2 * k, 0, TAU); c.fill(); if (big) txt(c, '任务', x, y - 10, '600 10.5px ' + FONT, '#ffd766', 'center', 2.6) }
   { const [x, y] = mp(P.x, P.y), a = Math.atan2(Math.sin(P.face) * KY, Math.cos(P.face)); c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(5, 0); c.lineTo(-3.5, 3.5); c.lineTo(-1.5, 0); c.lineTo(-3.5, -3.5); c.closePath(); c.fill(); c.stroke(); c.restore(); if (big) txt(c, '你', x, y - 10, '600 10.5px ' + FONT, '#fff', 'center', 2.6) }
   if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left', 3); txt(c, '点一下收起', m.x + m.w - 10, m.y + m.h - 9, '10px ' + FONT, 'rgba(232,216,172,.7)', 'right', 2.4) }
@@ -46200,7 +46198,7 @@ function khBossBarTap(G, p) {
 }
 function drawBossGroupHud(c, G, L) {
   const P = G.player, n = L.length, gap = 8, y = 8, t = NOW;
-  const w = Math.max(96, Math.min(200, (LW - 450 - gap * (n - 1)) / n)), x0 = LW / 2 - (w * n + gap * (n - 1)) / 2;
+  const kc = G.heroic && G.khDuty?.rage ? 80 : 0, kl = SAFE.l + 146, kr = (G.big ? HUD.map.x : LW - SAFE.r - 170) - 6 - kc, w = Math.min(200, (kr - kl - gap * (n - 1)) / n), x0 = kl + ((kr - kl) - (w * n + gap * (n - 1))) / 2;
   let low = 0; HUD.bossBars = [];
   L.forEach((u, i) => {
     const x = x0 + i * (w + gap); HUD.bossBars.push({ x, y, w, h: 18, id: u.id });
@@ -46274,9 +46272,9 @@ function drawHud(c, G) {
       const fit=x+w+17+c.measureText(timer).width < (G.big||G.five?HUD.map.x:R-170);
       txt(c,timer,fit?x+w+10:R-8,fit?y+13.5:G.big||G.five?HUD.map.y+HUD.map.h+15+(G.ks?60:0):55,c.font,left<60?'#ff8a70':'#d4cbae',fit?'left':'right',2.5);
     }
-    const sh = stRowTarget(c, G, B, x, y + 20, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
-    if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 26 + sh, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
-    else if (B.stun > 0 && B.act === 'stag') txt(c, '已打断', LW / 2, y + 37 + sh, '600 11px ' + FONT, '#ffd766', 'center', 2.5);
+    const kbc = B.bc || (B.stun > 0 && B.act === 'stag') ? 18 : 0, sh = stRowTarget(c, G, B, x, y + 20 + kbc, w);      /* 乙：血条下面一行状态栏（52_status.js），读条、已打断往下让 */
+    if (B.bc) { const p = B.bc.t / B.bc.dur, yy = y + 23, ok = B.bc.intr; rr(c, x + 20, yy, w - 40, 14, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = ok ? '#ffd766' : '#5a5650'; c.lineWidth = ok ? 1.6 : 1; c.stroke(); c.fillStyle = ok ? '#7a56c8' : '#8a4a3a'; c.fillRect(x + 21, yy + 1, (w - 42) * p, 12); txt(c, B.bc.n + (ok ? '（可打断）' : ''), LW / 2, yy + 11, '600 10.5px ' + FONT, '#fff', 'center', 2.5) }
+    else if (B.stun > 0 && B.act === 'stag') txt(c, '已打断', LW / 2, y + 34, '600 11px ' + FONT, '#ffd766', 'center', 2.5);
   } else if (tg && tg.alive && tg.team === 1) {
     const w = 190, x = LW / 2 - w / 2, y = 8, fr = Math.max(0, tg.hp / tg.hpMax), d = tg.lv - P.lv;
     rr(c, x - 2, y - 2, w + 4, 20, 4); c.fillStyle = 'rgba(14,13,12,.86)'; c.fill(); c.strokeStyle = tg.elite ? '#d8a030' : '#5a4f3c'; c.lineWidth = 1.2; c.stroke();
@@ -46313,7 +46311,7 @@ function drawHud(c, G) {
       const desc=path.d.note(G,P,path);
       if(desc)txt(c,desc,cx,y-10-sp,'600 10px '+FONT,path.d.color,'center',3);
     }
-    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y - 21 - sp; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+    if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
   // —— 最底下一条：经验 ——
   if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
   // —— 右下：技能盘 ——
@@ -46375,7 +46373,7 @@ function drawHud(c, G) {
   // —— 提示：大字横幅、小字提示 ——
   if (G.five) fiveHint(c,G);
   else if (dg && !G.pull && G.state === 'play' && !G.cleared) { const s = C.role === 'tank' ? '你是坦克：走过去开怪' + (P.sk.indexOf('w_charge') >= 0 ? '，或者按「冲锋」' : '') : '等坦克开怪……先别动手'; txt(c, s, LW / 2, 74, '600 14px ' + FONT, '#e6dcc8', 'center', 3.5) }
-  if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; c.font = '700 ' + (19 * sc).toFixed(1) + 'px ' + FONTS; const w = c.measureText(b.s).width + 44; const g = c.createLinearGradient(LW / 2 - w / 2, 0, LW / 2 + w / 2, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.2, 'rgba(0,0,0,.55)'); g.addColorStop(.8, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(LW / 2 - w / 2, 64, w, 30); txt(c, b.s, LW / 2, 86, c.font, b.col, 'center', 3.5); c.globalAlpha = 1 } }
+  if (FX.banner) { const b = FX.banner; b.t += FDT; if (b.t >= b.life) FX.banner = null; else { const a = Math.min(1, b.t / .15, (b.life - b.t) / .3), sc = b.t < .12 ? 1.25 - b.t / .12 * .25 : 1; c.globalAlpha = a; khBannerText(c,G,b,sc); c.globalAlpha = 1 } }
   if (FX.toast) { const b = FX.toast; b.t += FDT; if (b.t >= b.life) FX.toast = null; else { c.globalAlpha = Math.min(1, b.t / .1, (b.life - b.t) / .3); txt(c, b.s, LW / 2, HUD.ctxOn ? HUD.ctx.y - 12 : HUD.vitals.y - 63, '600 13px ' + FONT, '#f4e6c0', 'center', 3.5); c.globalAlpha = 1 } }
   if (!P.alive && G.state === 'play') txt(c, dg ? '你倒下了，看队友能不能打完' : '你倒下了，马上回营地……', LW / 2, LH - 120, '13px ' + FONT, '#d8a090', 'center', 3.5);
   if (dg) drawMeter(c,G,fighting);
@@ -46425,7 +46423,23 @@ function khRaidNote(c,s,y,col) {
   rr(c,LW/2-w/2,y,w,17,4); c.fillStyle='rgba(14,13,12,.85)'; c.fill(); c.strokeStyle='rgba(120,100,70,.8)'; c.lineWidth=1; c.stroke();
   c.textAlign='center'; c.fillStyle=col; c.fillText(s,LW/2,y+12.5,w-10);
 }
+function khSkyHint(c,G){
+  const B=G.boss,M=G.m7,main=B&&(B.m7c?B:B.m7main?G.byId[B.m7main]:null);
+  /* —— 首领血条下面一行：现在在走哪样机制（乙：有状态栏时往下让 HUD.stH） —— */
+  if (!B || !B.alive || !B.combat || !B.def.m7) return; let s = '', col = '#ffd766';
+  if (B.m7h) { const n = m7HeadN(G, B); s = '九首 · ' + n + ' 头（减伤 ' + Math.round((1 - Math.max(B.m7h.a.floor, 1 - B.m7h.a.cut * n)) * 100) + '%）· 砍头封颈'; col = n >= 4 ? '#ff8a70' : '#c8f0a0' }
+  else if (M.chorus) s = '九首齐啸 · 全团要掉血了';
+  else if (B.def.m7.some(a => a.k === 'gore')) s = '副坦最远接角 · 躲倒树';
+  else if (main && main.m7c) s = '拉开双祝 · 先潮祝、再腥祝、最后沉祝';
+  else if (B.def.m7.some(a => a.k === 'pyre')) s = '引火烧核 · 焚心奶到八成' + (M.cores.length ? '（地上 ' + M.cores.length + ' 个熔核）' : '');
+  else if (B.def.m7.some(a => a.k === 'armor')) s = B.m7arm ? '铁甲 · 十秒内破甲，超时全团受击' : '斩将：圈里的人撑住，坦克接亲卫';
+  else if (B.def.m7.some(a => a.k === 'stance')) s = M.fog ? '大雾 · 跟紧指南车，持续掉队八秒会重创全团' : '矛避坦背 · 斧避正面 · 钺奶低血';
+  else if (B.def.m7.some(a => a.k === 'ram')) { const n = M.pillars.filter(q => q.alive).length; s = (B.m7ph || 1) + ' 阶段 · 残柱还剩 ' + n + ' 根' + (M.tilt ? ' · 西北滑' + Math.round(M.tilt) + ' 码/秒' : '') + ((B.m7ph || 1) >= 3 ? ' · 洪荒加重' : ''); col = (B.m7ph || 1) >= 3 ? '#ff9a80' : '#ffd766' }
+  else if (B.def.m7.some(a => a.k === 'collapse')) s = '七四坠海 · 金聚青分' + (M.sea.length ? '（已经塌了 ' + M.sea.length + ' 块）' : '');
+  if (!s || B.m7c && !main) return; c.font = '600 11.5px ' + FONT; const y = (main && main.m7c ? 72 + (B.bc ? 18 : 0) : B.bc || (B.stun > 0 && B.act === 'stag') ? 50 : 32) + (HUD.stH || 0); khRaidNote(c,s,y,col);
+}
 function drawRaidHud(c, G, t) {
+  if(G.m7&&!FX.banner&&!HUD.mapBig)khSkyHint(c,G);
   const R = G.r3, P = G.player, B = G.boss; if (!R) return;
   if (G.big && !khHasAtlas(G) && HUD.mapBig) drawRaidMap(c, G, raidBigMapRect(), true, t);      /* 点小地图放大 */
   if (B && B.alive && B.combat && !B.bc) {      // 首领血条底下一行：飞着、饿疯了、肚子里有人（首领飞上墙时镜头里看不见它）
@@ -46732,6 +46746,24 @@ function drawStatusTip(c, G) {
   HUD.stTipBox = { x: bx, y: by, w: W, h: H };
 }
 
+
+function khBannerText(c,g,b,sc) {
+  const side=HUD.frames[Math.min(g.party.length,10)-1]||HUD.frames[0], mid=LW/2;
+  const max=Math.max(96,2*Math.min(mid-side.x-side.w-10,(g.big||g.five||g.kind==='field'?HUD.map.x:LW-SAFE.r-60)-mid-10));
+  let lines=[b.s],size=19;
+  c.font='700 19px '+FONTS;
+  if(c.measureText(b.s).width>max || b.s.length>22) {
+    const split=[...b.s.matchAll(/：|——|，| · |！/g)].map(m=>m.index+m[0].length).filter(i=>i>=2&&i<b.s.length-1).sort((x,y)=>Math.abs(x-b.s.length/2)-Math.abs(y-b.s.length/2))[0]||Math.ceil(b.s.length/2);
+    lines=[b.s.slice(0,split),b.s.slice(split)];
+  }
+  const w0=Math.max(1,...lines.map(x=>c.measureText(x).width));
+  size=Math.min(size*sc,19*max/w0,lines.length>1?17:21);
+  c.font='700 '+size.toFixed(2)+'px '+FONTS;
+  const w=w0*size/19+32,grad=c.createLinearGradient(mid-w/2,0,mid+w/2,0);
+  grad.addColorStop(0,'#0000');grad.addColorStop(.12,'#000a');grad.addColorStop(.88,'#000a');grad.addColorStop(1,'#0000');
+  c.fillStyle=grad;c.fillRect(mid-w/2,66,w,lines.length===2?47:29);
+  lines.forEach((line,i)=>txt(c,line.trim(),mid,86+i*21,c.font,b.col,'center',3.5));
+}
 /* 天赋橙装的画面：只读内核报来的 khOr 事件（combat/orange.js），画圈、光束、粒子、跳字和声音。不改内核，不掷内核随机数。 */
 const KH_OR_FX={
   turtle:['126,214,176','green','玄武震','clang'],axe:['255,150,80','gold','开天','smash'],wave:['255,70,60','red','血浪','swing'],
@@ -46964,7 +46996,7 @@ function buildCity() {
   $('#ctop').innerHTML = '<b>' + esc(CH.name) + '</b><span>' + CH.lv + ' 级 ' + RACE[CH.race].n + clsN(CH.cls, CH.fac) + '</span>' + (cap ? '<span class="dim">已满级</span>' : '<span class="xp"><i style="width:' + (CH.xp / xpNeed(CH.lv) * 100).toFixed(1) + '%"></i><em>' + num(CH.xp) + ' / ' + num(xpNeed(CH.lv)) + '</em></span>') + '<span class="rw gold">' + cvs('data-ui="gold"', 16) + num(CH.gold) + '</span><span id="cname2" style="color:' + F.col2 + '">' + F.n.split(' · ').pop() + ' · ' + F.city + '</span>';      /* 一行排开：经验数字写在条里，阵营只写「逐星 · 扶桑营」（61_city.js 的样式） */
   const pos = (id, p) => { const e = $(id); e.style.left = (p[0] * 100) + '%'; e.style.top = (p[1] * 100) + '%' };
   pos('#sp-gate', S.gate); pos('#sp-dg', S.dg); pos('#sp-shop', S.shop);
-  $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>' + gateLabel(CH) + '</small></span>';
+  $('#sp-gate').innerHTML = cvs('data-ui="gate"', 26) + '<span>出城<small>' + gateLabel(CH) + '</small></span>'+(CH.lv===1&&!Object.values(CH.qd||{}).some(Boolean)?'<i class="kh-first-gate">先从这里出城<br>找头上有「！」的队长<b>↓</b></i>':'');
   const open = dgOpen(), dgs = DG_LIST.filter(id => !dgWhy(id)); $('#sp-dg').className = 'spot' + (open ? '' : ' lock'); $('#sp-dg').innerHTML = cvs('data-ui="dg"' + (open ? '' : ' data-col="#8a8272"'), 26) + '<span>副本<small>' + (open ? (dgs.length > 1 ? DUNGEON[dgs[dgs.length - 1]].n + ' 等 ' + dgs.length + ' 个' : '五人 · ' + dgs.map(id => DUNGEON[id].n).join('')) : CH.qd.q11 ? '8 级以后能进' : '还没找到入口') + '</small></span>';      /* 小字一行写得下：能进的多了只写最新那个和个数 */      // 点开是选副本的牌（openDgPick）
   $('#sp-shop').innerHTML = cvs('data-ui="shop"', 26) + '<span>商人<small>药水 · 卖东西</small></span>';
   $('#cbar').innerHTML = '<button class="btn cb meet-gate" data-k="stone">'+cvs('data-ui="dg"',22)+'集合石</button>'+TABS.map(([k, n]) => '<button class="btn cb' + (tabDot(k) ? ' dot' : '') + '" data-k="' + k + '">' + cvs('data-ui="' + k + '"', 22) + n + '</button>').join('');
@@ -47004,7 +47036,7 @@ function buildMenu() {
     h = '<div class="set"><div class="ln"><button class="btn" id="ssnd">声音：' + (SND_ON ? '开' : '关') + '</button><button class="btn" id="khmix">配乐与音效</button><button class="btn" id="slow">画质：' + (FX.low ? '省电' : '正常') + '</button><button class="btn" id="stut">操作说明</button></div><div class="ln">' +
       '<button class="btn" id="khFaultCopy">复制错误记录（'+khFaults().length+' 条）</button><button class="btn" id="khGiftMenu">兑换码</button>' +
       (G ? '<button class="btn" id="sback">' + (G.kind === 'dungeon' ? '离开副本，回主城' : '回主城') + '</button>' : '<button class="btn" id="meet2">集合石</button><button class="btn" id="khrec">开荒册</button><button class="btn" id="sswitch">换角色</button><button class="btn" id="khSaveMenu">存档与换机</button>') + '</div>' +
-      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键或按 G 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>3 级起全队增益自动续期。点轮盘顶端或按 8 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑或按 V 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
+      '<div class="dim" style="line-height:1.6"><span id="kcMenu"></span><br>点击队伍下方的模式键'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 G')+' 切换。'+(G?.raid?'团本可选手动、基础自动。':'依次切换手动、基础自动、全自动。全自动仅本场生效，团本仅开放前两种。')+'<br>基础自动只施放「' + SK[CLS[CH.cls].sk[0]].n + '」，其他技能和走位由你控制。<br>3 级起全队增益自动续期。点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开爆发，读条时也能开。全自动会在接战后代开。<br>点坐骑'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 V')+' 上下马。脱战后野外加速 60%，副本加速 35%。战斗时可以继续骑乘。<br>离线的时候角色会自己挂机：每小时顶 ' + IDLE_PER_H + ' 只同级怪的经验和金币，偶尔捡到绿装，最多攒 ' + IDLE_MAX_H + ' 小时。</div></div>';
   }
   B.classList.toggle('khFitMenu',MENU_TAB==='char'||MENU_TAB==='bag');
   B.innerHTML = h; kcRender(); paintIcons($('#s-menu')); const P0 = $('#mport'); if (P0) khFitPortrait(P0, heroLook(CH));
@@ -47065,7 +47097,7 @@ function showTut(kind, done) {
     ['auto','战斗模式','点队伍下方切换','手动、基础自动、全自动依次切换。基础自动只在交战后释放「'+SK[C.sk[0]].n+'」，其他技能与走位由你控制。全自动会代开爆发，仅本场有效。推摇杆可暂时接手。'],
   ] : [
     ['joy', '左手', '拖动走路', '按住屏幕左半边拖动，就是走路；松手就停。'],
-    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。键盘 1 到 7 放技能，点轮盘顶端或按 8 开启流派爆发。'],
+    ['btn', '右手', '按下就放', '点怪选目标，右下角按技能。脱战后点空位或进技能页，拖动调整七格，切换日常和副本方案。3 级起全队增益自动施放。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'键盘 1 到 7 放技能，')+'点轮盘顶端'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'或按 8')+' 开启流派爆发。'],
     ['cast', '读条', '站着别动', '要读条的技能得站着不动，一走就断。'],
     ['mark', '任务', '找头上有「！」的人', '营地里头上有「！」的人有任务，走过去点「对话」。右上的小地图上黄点是任务要去的地方。'],
     ['zone', '红线', '走出去', '怪要放大招时地上会出红色范围，走出去就打不着你。血少了点药水，脱战几秒会自己回血。'],
@@ -47185,7 +47217,7 @@ function showIdle(r, done) {
 /* —— 选副本（主城的副本热点点开）：一个副本一张牌——最后那个首领的大画像、其余首领的小像、建议等级；没到等级的灰掉 —— */
 function dgWhy(id,heroic=false) {      // 能进返回空串，不能进返回一句原因
   const D = DUNGEON[id]; if (CH.lv < D.min) return D.min + ' 级开放';
-  if (id==='ruins' && !CH.qd.q11) return '先完成「遗迹的门」';
+  if ((id==='ruins'||D.raid) && !dgOpen()) return '先完成「遗迹的门」';
   { const w7 = raidNeedWhy(id); if (w7) return w7 }      /* 第二个团本：要打倒过幽都狱最后一个首领，或者平均装等够（45_mech7.js） */
   if (D.raid && raidFrom(CH,id,heroic) < 0) return '本周打完了 · 周一重置';      /* 团本：每周一次 */
   return '';
@@ -47534,7 +47566,7 @@ function skpDesc(id, st, note, hint) {
     (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + sk.d + khPathSkillDesc(id) + '</p></div></div>';
 }
 function skPageHtml(st) {
-  const C = CLS[CH.cls], { cells, buff } = skpWheel(), L = skpLists(), k = Math.min(skpK(),(LH-209)/188), editable = canSetSkills();
+  const C = CLS[CH.cls], { cells, buff } = skpWheel(), L = skpLists(), k = Math.min(skpK(),(LH-234)/197), editable = canSetSkills();
   if (SKP.owner !== CH.id) { SKP.owner = CH.id; SKP.sel = null; SKP.last = -1 }
   const S = SKP.sel;
   const pickId = editable && S && S.k === 'list' && L.known.indexOf(S.id) >= 0 && !SK[S.id].buff ? S.id : '', slotSel = S && S.k === 'slot' ? S.i : -1;
@@ -47635,12 +47667,12 @@ if (typeof document !== 'undefined') document.head.insertAdjacentHTML('beforeend
   '.skg.on h6{color:#d8b464}.skl{flex:1;display:flex;flex-wrap:wrap;gap:4px}' +
   '.skt{position:relative;width:54px;height:64px;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid #3a342c;border-radius:3px;background:rgba(10,9,8,.45);color:#e8d8ac;font:inherit;touch-action:none;-webkit-user-select:none;user-select:none}' +
   '.skt canvas{pointer-events:none}.skt b{font:600 11px var(--serif);white-space:nowrap;pointer-events:none}.skt i{font-size:9.5px;font-style:normal;color:#8a8272;white-space:nowrap;display:flex;align-items:center;gap:1px;pointer-events:none}' +
-  '.skt.spare{border-style:dashed}.skt.spare i{color:#d8b464}.skt.no{opacity:.7;touch-action:pan-y}.skt.no b{color:#8a8272}' +
+  '.skt.spare{border-style:dashed}.skt.spare i{color:#d8b464}.skt.no{opacity:.7;touch-action:pan-x pan-y}.skt.no b{color:#8a8272}' +
   '.skp.narrow .skt{width:49px}.skp.narrow .skg h6{flex-basis:12px;font-size:10px}.skp.narrow .skl{gap:3px}' +
   '.skg.on .skl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-content:start}.skp .skg.on .skt{min-width:0;width:100%;max-width:54px}.skg.on b{max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
   '.skt.on{border-color:#ffd766;background:rgba(60,48,20,.7);box-shadow:0 0 8px rgba(255,214,102,.4)}' +
   '.skt .skm{position:absolute;right:1px;top:1px;pointer-events:none}' +
-  '.skpd{flex:0 0 auto;max-height:98px;overflow-y:auto;touch-action:pan-y;align-items:flex-start;margin-top:6px;padding:6px 12px;gap:12px;font-size:12px}.skpd h4{font-size:16px;margin-bottom:3px}.skpd p{margin:4px 0 0;line-height:1.45}.skph{margin-left:auto;color:#d8b464;font-size:11.5px}' +
+  '.skpd{flex:0 0 auto;max-height:98px;overflow-y:auto;touch-action:pan-x pan-y;align-items:flex-start;margin-top:6px;padding:6px 12px;gap:12px;font-size:12px}.skpd h4{font-size:16px;margin-bottom:3px}.skpd p{margin:4px 0 0;line-height:1.45}.skph{margin-left:auto;color:#d8b464;font-size:11.5px}' +
   '.skghost{position:absolute;z-index:99;pointer-events:none;transform:translate(-50%,-60%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}.skghost canvas{border-radius:50%;box-shadow:0 0 0 2px #ffd766}.skghost b{font:700 11px var(--serif);color:#fff6dc;text-shadow:0 0 3px #000}' +
   '.whl.drag .whc.tgt::before{animation-duration:.6s}' +
   '</style>');
@@ -47697,7 +47729,7 @@ function khPathHint(ti,main) {
   const source=main?.ti===ti?'当前主系':'触发预览';
   const hint=intro+name+'系'+(n<5?'还差 '+(5-n)+' 点解锁触发。':'已解锁 '+Math.min(4,Math.floor(n/5))+' 阶。')+
     '点「流派与爆发」查看联动与切换方式。';
-  return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
+  return (khPathPartyTip()||(CH.lv>=2 && d.id==='m_pyro' && khPyroTip(CH) && intro+khPyroTip(CH))||hint)+'<br><span style="color:'+d.color+'">'+source+' · '+d.name+'</span>　'+d.steps[0];
 }
 /* 副系可能直接改写主系依赖的技能。加点前和换系前都提示影响。 */
 function khPathConflict(d,tal) {
@@ -47838,7 +47870,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPaths .tlh small{font-size:11.5px;color:#b7a88b}
 .khPeek{min-height:28px;font-size:12px;white-space:nowrap}
 .khPaths + #idet{min-height:47px;margin-top:5px;padding-top:4px}
-.khPaths + #idet .tx{max-height:57px;overflow-y:auto;touch-action:pan-y}
+.khPaths + #idet .tx{max-height:57px;overflow-y:auto;touch-action:pan-x pan-y}
 .khPaths .tly .lk{pointer-events:none;font-size:10px;line-height:11px}
 .khPaths .tly.lock .tns{padding-bottom:21px}
 .khPaths .tly .tns{gap:4px}
@@ -47880,7 +47912,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khPathStrip [data-fillmain]{min-height:34px;font-size:13px;touch-action:manipulation}
 .khSkillRead{font-weight:600;padding:3px 0}
 .skt.khCore:before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;background:#f4cf7d;transform:rotate(45deg);box-shadow:0 0 4px #ce9953;pointer-events:none}
-.skr{touch-action:pan-y}
+.skr{touch-action:pan-x pan-y}
 </style>`);
 
 /* ================= 竞技场的画面和页面：主城的入口、对阵页、斗场、战斗里多出来的记号、结算 =================
@@ -48513,7 +48545,7 @@ function socCss() {
 #stabs .tab{position:relative}#stabs .on2{margin-left:auto;font-size:11.5px;color:#8a8272;display:flex;align-items:center;gap:5px}#stabs .on2 i{width:7px;height:7px;border-radius:50%;background:#6fd06a;box-shadow:0 0 5px #6fd06a}
 #sx{position:absolute;right:4px;top:2px;width:38px;height:36px;font:300 26px/1 var(--serif);color:#a89f8c}
 #sbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 12px 8px}
-.slog{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:2px 2px 4px;display:flex;flex-direction:column;gap:2px}
+.slog{flex:1;min-height:0;overflow-y:auto;touch-action:pan-x pan-y;padding:2px 2px 4px;display:flex;flex-direction:column;gap:2px}
 .sm{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.45;padding:1px 2px}
 .sm canvas{flex:0 0 auto;border-radius:50%;background:#1c1915;box-shadow:0 0 0 1px #3a342c;margin-top:1px}
 .sm .tx{flex:1;min-width:0;color:#d8cfbd;word-break:break-all}.sm .tx b{font-weight:600;color:#e8c890;margin-right:2px}.sm .tx em{font-style:normal;font-size:10.5px;color:#7d766a;margin-right:4px}
@@ -48545,10 +48577,10 @@ function socCss() {
 .ghead .gp{flex:0 0 120px;height:7px;background:rgba(0,0,0,.6);border:1px solid #4a4136;border-radius:2px;position:relative;overflow:hidden}.ghead .gp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#d8b464,#9a7a38)}
 .ghead .gm{font-size:11.5px;color:#a89f8c}.ghead .btn{position:relative;margin-left:auto}
 .gmain{display:flex;gap:10px;flex:1;min-height:0;padding-top:6px}
-.gmem{flex:0 0 268px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:3px;padding-right:2px}
+.gmem{flex:0 0 268px;overflow-y:auto;touch-action:pan-x pan-y;display:flex;flex-direction:column;gap:3px;padding-right:2px}
 .gmr{display:flex;align-items:center;gap:7px;padding:3px 6px;border:1px solid #2e2a25;border-radius:3px;background:rgba(10,9,8,.45);font-size:11.5px;text-align:left}
 .gmr canvas{border-radius:50%;background:#1c1915;flex:0 0 auto}.gmr b{font:600 12.5px var(--serif);color:#e8dcc0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmr em{font-style:normal;color:#a89f8c;white-space:nowrap}.gmr u{text-decoration:none;font:600 12px var(--num);color:#f0e4c4;flex:0 0 22px;text-align:right}
-.gmr .rp{font:600 10px var(--num);font-style:normal;margin-left:4px;padding:0 3px;border:1px solid currentColor;border-radius:2px}.gmr .st{flex:0 0 52px;text-align:right;font-size:10.5px;color:#6a645a;white-space:nowrap}.gmr .st.on{color:#7fe08a}.gmr.me{border-color:#6a5a38;background:rgba(60,48,26,.4)}.gmr.off{opacity:.62}
+.gmr .rp{flex:none;font:600 11px var(--num);font-style:normal;margin-left:4px;padding:0 3px;border:1px solid currentColor;border-radius:2px}.gmr .st{flex:0 0 52px;text-align:right;font-size:10.5px;color:#6a645a;white-space:nowrap}.gmr .st.on{color:#7fe08a}.gmr.me{border-color:#6a5a38;background:rgba(60,48,26,.4)}.gmr.off{opacity:.62}
 .gchat{flex:1;min-width:0;display:flex;flex-direction:column}
 .gapps{display:flex;gap:9px;justify-content:center;flex:1;min-height:0;align-items:stretch;padding-top:6px}
 .gapp{flex:0 1 150px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 7px;border:1px solid #5a4f3c;border-radius:4px;background:linear-gradient(rgba(34,30,26,.95),rgba(18,16,14,.95));text-align:center}
@@ -48846,7 +48878,7 @@ function socStatus(W, p, now) { const t = socLast(W, p, now); if (!t) return ['�
 function socGuildHtml() {
   const W = SAVE.soc, g = CH.guild, now = socNow(), lv = guildLv(g), nx = GUILD_LV[lv] || 0, pv = GUILD_LV[lv - 1] || 0, app = g.app && g.app.d === socDayN(now) ? g.app.list.length : 0;
   const mem = guildMem(W, g).map(p => { const st = socStatus(W, p, now); return { p, lv: socLv(W, p, now), st, on: st[1], t: socLast(W, p, now) } }).sort((a, b) => b.on - a.on || b.t - a.t || b.lv - a.lv);
-  const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '</b><em>' + (s >= 0 && typeof botSpecN === 'function' ? botSpecN(cls, nm) + '·' : '') + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
+  const row = (s, nm, cls, rc, lvl, st, on, me) => { const rp = s >= 0 ? socRep(W.P[s]) : ''; return '<button class="gmr' + (me ? ' me' : on ? '' : ' off') + '"' + (s >= 0 ? ' data-who="' + s + '"' : '') + '>' + socFaceCv(s, lvl, 26) + '<b>' + esc(nm) + '</b>' + (rp === '很稳' || rp === '经常犯错' ? '<i class="rp" style="color:' + SOC_REP_COL[rp] + '">' + (rp === '很稳' ? '稳' : '坑') + '</i>' : '') + '<em>' + (s >= 0 && typeof botSpecN === 'function' ? botSpecN(cls, nm) + '·' : '') + clsN(cls, CH.fac) + '</em><u>' + lvl + '</u><span class="st' + (on ? ' on' : '') + '">' + st + '</span></button>' };
   return '<div class="ghead"><canvas data-emb="' + g.e + '|' + g.c + '|' + lv + '" width="96" height="96" style="width:48px;height:48px"></canvas><div><h3>' + esc(g.n) + '</h3><div class="rws"><span class="gl">' + lv + ' 级</span><span class="gp"><i style="width:' + (nx ? Math.min(100, (g.pts - pv) / (nx - pv) * 100) : 100).toFixed(1) + '%"></i></span><span class="gm">' + (g.mem.length + 1) + ' 人 · 在线 ' + (mem.filter(m => m.on).length + 1) + '</span></div></div>' +
     khLifeButton(g)+khAutoButton(g)+'<button class="btn' + (app ? ' dot' : '') + '" id="gapp">' + socFaceCv(app ? g.app.list[0].i : -2, 1, 18) + ' 申请 ' + app + '</button></div>' +
     '<div class="gmain"><div class="gmem">' + row(-1, CH.name + '（会长）', CH.cls, CH.race, CH.lv, '在线', 1, 1) + mem.map(m => row(m.p.i, m.p.n, m.p.c, m.p.r, m.lv, m.st[0], m.on, 0)).join('') + '</div>' +
@@ -49374,7 +49406,7 @@ function openCrewCard(u) {
         if (asks) { u.khBreak = false; G.khCrew.ask = 0; SAYS.delete(u.id); toast(u.name + '「好，我再试一次。」') }
         crewResume();
       } }]);
-  } else popup('', h, [...khInviteCrew(u), { t: '踢出', big: 1, fn: () => { crewKick(G, u); toast(u.name + ' 被请出了队伍'); openRecruit(u, r) } }, { t: '留着', fn: crewResume }]);
+  } else popup('', h, [...khInviteCrew(u), { t: '留着', big: 1, fn: crewResume }, { t: '换人', fn: () => openRecruit(u, r) }]);
   paintLook($('#pbody [data-crew-portrait]'),heroLook(u),true,undefined,true);
   $('#pbody [data-crew-gear]').onclick=()=>{sfx('click');openCrewGear(u)};
 }
@@ -49384,10 +49416,11 @@ function openRecruit(u, role) {
   const h = '<div class="zrs' + (G.raid ? ' zraid' : '') + '">' + list.map((c, i) => { const m = c.m, q = { cls: m.c, race: m.r, fac: CH.fac, lv: c.lv, name: m.n }, col = CREW_REP_COL[c.rep] || '#c8bfa8';
     return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + (typeof botSpecN === 'function' ? botSpecN(m.c, m.n) + '·' : '') + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i>' + (G.raid ? '<small>' + esc(crewRaidProfile(m, crewBossFocus(G))) + '</small>' : '') + '</button>' }).join('') + '</div>';
   const actions = [{ t: '换一批', fn: () => openRecruit(u, role) }];
-  if (G.raid) actions.push({ t: '返回', fn: () => openCrewCard(u) });
+  actions.push({ t: '返回', fn: () => openCrewCard(u) });
   popup('招人 · ' + ROLE_N[role], h, actions);
   for (const b of $$('#pbody .zr')) b.onclick = () => { const c = list[+b.dataset.i]; sfx('quest');
-    if (G.raid) {
+    if (!G.raid) crewKick(G,u);
+    else {
       // 选定接替者之后才离队。查看招募名单、刷新、返回均不会损失成员。
       if (u.khBreak) G.khCrew.ask = 0;
       crewKick(G, u, u.khBreak);
@@ -51074,6 +51107,11 @@ function khPortalHome(){
   $('#khWho').textContent=c?khHeroLine(c):'';
   $('#khSelect').hidden=!c;
   $('#khOutput').value='';$('#khInput').value='';
+  const tip=$('#khAddHome');
+  if(tip&&typeof navigator!=='undefined'){
+    const ua=navigator.userAgent||'';
+    tip.hidden=!!navigator.standalone||!(/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)||!/Safari/.test(ua)||/CriOS|FxiOS|EdgiOS/.test(ua);
+  }
   uiShow('home');
 }
 function khVaultNotice(msg,bad=false){
@@ -52499,7 +52537,7 @@ const MEET = (() => {
     }
     const hint=esc(q.hint||note);
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+
-      button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
+      button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small><i style="flex:none;font-style:normal">▾</i>','ms-dg')+
       (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
@@ -52559,8 +52597,8 @@ const MEET = (() => {
 .ms-ksstat{display:flex;align-items:center;gap:9px;font-size:12px;color:#c8b89a;white-space:nowrap}
 .ms-ksstat b{color:#ffe2a0;font:600 13px var(--serif)}
 .ms-row canvas[data-sf]{flex:none;border:1px solid #806844;border-radius:50%;background:radial-gradient(#655437,#241d13)}
-.ms-row em .ksr{width:18px;height:18px;font-size:10px}
-.ms-row .kstag{display:inline;font-size:10px}
+.ms-row em .ksr{width:18px;height:18px;font-size:11px}
+.ms-row .kstag{display:inline;font-size:11px}
 .ms-page small{margin-left:auto;font-size:11px;color:#9a8e78}
 .ms-body .ms-info.ms-ksinfo{display:flex;flex-direction:column;gap:6px;padding:6px 8px;overflow:auto}
 .ms-ksinfo>*{flex:none}
@@ -52588,9 +52626,9 @@ const MEET = (() => {
 .ms-slots,.ms-list{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));grid-template-columns:minmax(0,1fr);gap:4px}
 .ms-ten{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ms-row{display:flex;position:relative;align-items:center;gap:5px;width:100%;height:100%;padding:2px 6px;border:1px solid #50412d;border-radius:2px;background:linear-gradient(98deg,#30271f,#1d1a17);box-shadow:inset 0 1px #ffffff08,0 1px #000b;text-align:left}
-.ms-row i{position:absolute;top:3px;bottom:3px;left:1px;width:2px;opacity:.8}
+.ms-row>i{position:absolute;top:3px;bottom:3px;left:1px;width:2px;opacity:.8}
 .ms-row>span,.ms-title>div{display:block;min-width:0;flex:1}
-.ms-row b,.ms-row small,.ms-title b,.ms-title span,.ms-foot small,.ms-note,.ms-record{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row b,.ms-row small,.ms-title b,.ms-title>div>span,.ms-foot small,.ms-note,.ms-record{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-row b{font-size:13px;color:#efe1c6}
 .ms-row small,.ms-foot small{font-size:11px;color:#bcafa0;margin-top:2px}
 .ms-row em{margin-left:auto;text-align:right;font:12px var(--num)}
@@ -52616,7 +52654,7 @@ const MEET = (() => {
 .ms-title{gap:4px;min-height:0}
 .ms-hero{max-width:45%;max-height:100%;object-fit:contain}
 .ms-title b{font-size:16px;margin-bottom:3px}
-.ms-title span{font-size:12px;line-height:1.5}
+.ms-title>div>span{font-size:12px;line-height:1.5}
 .ms-record{display:flex;justify-content:space-between;gap:2px;font-size:12px;color:#c7af82;border-top:1px solid #4d412b}
 .ms-record span{color:#b8ab97}
 .ms-record .ms-trait,.ms-trait b{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -52674,7 +52712,7 @@ const MEET = (() => {
 @container(max-width:765px){
   .ks-frame .ms-bar .ms-kskey small{display:none}
   .ks-frame .ks-xp{font-size:11px}
-  .ks-frame .ms-page small{font-size:10px}
+  .ks-frame .ms-page small{font-size:11px}
   .ks-frame .ms-ksinfo .ms-gear span{width:19px;height:19px}
   .ks-frame .ms-ksinfo .ms-gear{gap:0}
   .ks-frame .ms-foot button{padding-inline:6px}
@@ -52684,7 +52722,7 @@ const MEET = (() => {
   .ms-bar,.ms-foot{gap:4px;margin:0 6px}
   .ms-row{gap:2px;padding:1px 4px}
   .ms-ten .ms-face{width:26px!important;height:26px!important}
-  .ms-ten small{font-size:10.5px}
+  .ms-ten small{font-size:11px}
   .ms-row b{font-size:12px}
   .ms-filter button,.ms-count,.ms-record{font-size:11px}
   .ms-trait:has(b)+span{display:none}
@@ -52692,7 +52730,7 @@ const MEET = (() => {
   .ms-foot .big{padding:6px 18px}
   .ms-body .ms-info{padding:0 4px 4px}
   .ms-list .ms-face{width:30px!important;height:30px!important}
-  .ms-list .ms-row small{font-size:10.5px}
+  .ms-list .ms-row small{font-size:11px}
   .ms-ksstat{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;column-gap:6px;row-gap:0;font-size:11px;line-height:1.25}
   .ms-ksstat button{grid-row:1/3}
   .ms-ksstat b{font-size:12px}
@@ -52706,11 +52744,11 @@ const MEET = (() => {
   .ms-bar>b{font-size:16px!important;letter-spacing:1px!important}
   .ms-bar .ms-dg{font-size:14px;gap:5px;padding:5px}
   .ms-list .ms-face{width:25px!important;height:25px!important}
-  .ms-row small,.ms-ten small,.ms-list .ms-row small{font-size:10px}
-  .ms-filter button{font-size:10px;padding:0 1px}
+  .ms-row small,.ms-ten small,.ms-list .ms-row small{font-size:11px}
+  .ms-filter button{font-size:11px;padding:0 1px}
   .ms-gear{gap:1px}
   .ms-gear span{width:20px;height:20px}
-  .ms-count,.ms-note,.ms-title span,.ms-foot small,.ms-grid small{font-size:10.5px}
+  .ms-count,.ms-note,.ms-title>div>span,.ms-foot small,.ms-grid small{font-size:11px}
   .ms-foot>div{font-size:11px}
   .ms-foot .big{padding:7px 9px;font-size:14px}
 }
@@ -53240,6 +53278,8 @@ function khRunLoot(done,boss) {
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
+    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'');
+    const gain=use&&!caution&&itemScore(it,CH)>itemScore(ITEM[old],CH);
     if(!r.announced&&(it.legend||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
@@ -53260,7 +53300,7 @@ function khRunLoot(done,boss) {
       };
       if(auto)return choose(use?'need':'greed');
       for (const choice of ['need','greed','pass']) btn.push({
-        t:KH_CHOICE[choice], big:choice==='need' && use, disabled:choice==='need' && !use,
+        t:KH_CHOICE[choice], big:choice===(gain?'need':'greed'), disabled:choice==='need' && !use,
         fn:()=>choose(choice)
       });
     } else if (r.won && !r.claim) {
@@ -53270,13 +53310,16 @@ function khRunLoot(done,boss) {
         next();
       };
       if(auto)return take(full?'hold':'bag');
-      if (khCanSlot(CH,it,slot) && !khGearLocked(CH) && old!==r.id && (!full || !old)) btn.push({t:'换上',big:true,fn:()=>take('wear')});
+      const canWear=khCanSlot(CH,it,slot) && !khGearLocked(CH) && old!==r.id && (!full || !old);
+      const wear={t:'换上',big:gain,fn:()=>caution?panel('<div class="note">换下 '+itName(old)+'，穿上 '+itName(r.id)+'。<br><span class="bad">'+caution+'</span></div>',[{t:'取消',fn:draw},{t:'确认更换',big:true,fn:()=>take('wear')}]):take('wear')};
+      if(canWear&&gain)btn.push(wear);
       if (!full) btn.push({t:'收下',big:!btn.length,fn:()=>take('bag')});
       else {
         btn.push({t:'稍后领取',big:!btn.length,fn:()=>take('hold')});
         btn.push({t:'整理背包',fn:()=>manage()});
         btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
       }
+      if(canWear&&!gain)btn.push(wear);
       if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
     } else if(auto)return next();
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
@@ -53763,7 +53806,7 @@ function khInviteApprove(i){
   return result.ok;
 }
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-#soc-card .pc{max-height:94%;max-width:94%;overflow:auto;touch-action:pan-y}
+#soc-card .pc{max-height:94%;max-width:94%;overflow:auto;touch-action:pan-x pan-y}
 #soc-card .kh-invite-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px}
 #soc-card .kh-invite-actions .btn{margin:0!important;min-height:32px;letter-spacing:.5px}
 #soc-card .kh-invite-actions .join,#kh-invite .join{color:#ffde99;border-color:#937042;background:linear-gradient(#533c21,#322718)}
@@ -54954,7 +54997,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .gl-sign{margin-left:auto;font:600 14px var(--serif);letter-spacing:2px;color:#c4a775;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gl-rows{flex:1;min-height:0;position:relative;background:linear-gradient(110deg,#7654230d,transparent 51%),#0b0a0955}
 .gl-row{gap:12px;min-height:58px;padding:2px 12px;border-bottom:1px solid #86745140}
-.gl-row button,.gl-line,.gl-places button{touch-action:pan-y;text-align:left}
+.gl-row button,.gl-line,.gl-places button{touch-action:pan-x pan-y;text-align:left}
 .gl-name{flex:1 0 133px;gap:9px;min-width:0;max-width:27%;padding:6px 0}
 .gl-name canvas,.gl-line canvas{background:radial-gradient(#655437,#241d13);border:1px solid #947042;border-radius:50%;flex:none}
 .gl-name span{overflow:hidden}.gl-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font:600 14px var(--serif);color:#f1dbac}
@@ -55165,7 +55208,7 @@ function khMountPage(back,selected) {
       '<br>天倾墟 · 鲲鹏、共工周首杀</span>';
     const state=active===id?'骑乘中':owned?'已收藏':ready?'可兑换':khMountClaimable(CH,id)?'待领取':'未获得';
     const gift=KH_STABLE_GIFTS[id];
-    const hint=gift&&!owned&&!SAVE[gift.flag]?'赠礼请到主城「设置 → 兑换码」领取。':'战场交锋时自动下马，竞技场禁骑。按 V 或点摇杆左侧的马蹄切换。';
+    const hint=gift&&!owned&&!SAVE[gift.flag]?'赠礼请到主城「设置 → 兑换码」领取。':'战场交锋时自动下马，竞技场禁骑。'+(typeof navigator!=='undefined'&&navigator.maxTouchPoints?'':'按 V 或')+'点摇杆左侧的马蹄切换。';
     const body='<div class="khHorse" style="width:'+w+'px">'+
       '<div class="khHerd">'+cells+'</div>'+
       '<div class="khSaddle'+(kun?' khKunArt':'')+'"><div class="khHorseTitle"><b style="color:'+QCOL[M.q]+'">'+M.n+(kun?'<em>神话</em>':'')+'</b><small>'+state+'</small></div>'+
@@ -56062,7 +56105,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #s-pop #pbody:has(.khJ)+#pbtns{display:none}
 .khJ{width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
 .khJ .q5{color:#86f4e5}.khJ .q1{color:#70cf7f}.khJ .q2{color:#80b7ff}.khJ .q3{color:#d4a1fa}.khJ .q4{color:#ffad56}
-.khJ button{touch-action:pan-y}
+.khJ button{touch-action:pan-x pan-y}
 .khJ button:active{filter:brightness(1.3)}
 .khJ header,.jToolbar,.jLabel,.jPager,.jActions,.jRoute,.jEntry,.jDrop,.jFace,.jAnimal,.jRates{display:flex;align-items:center;gap:6px}
 .khJ header{border-bottom:1px solid #7b6040;gap:3px;padding:0 0 6px}
@@ -57309,7 +57352,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-grid small,.ao-note{display:block;color:#bdad93;font-size:11.5px}
 .ao-grid b,.ao-grid strong{color:#eed8a7;font:600 14px/1.4 var(--serif)}
 .ao-grid em{color:#ee9d80;font-style:normal}
-.ao-grid button{touch-action:pan-y}
+.ao-grid button{touch-action:pan-x pan-y}
 .ao-grid button:active{filter:brightness(1.2);background-color:#674c3055}
 .ao-grid .btn{font-size:12px;min-height:35px;padding:5px 10px}
 .ao-grid>aside>.btn{margin:2px 4px 3px 0}

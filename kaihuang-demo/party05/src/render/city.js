@@ -402,7 +402,7 @@ const khPlaza = (() => {
     }
     if(time&&S.welcome>t&&!S.near&&!S.locked) {
       c.save();c.globalAlpha=clamp(S.welcome-t,0,1);
-      txt(c,'点地面行走   ·   按住拖动控制方向',W/2,H-64,'600 11px '+FONT,'#fff3c9','center',3);
+      txt(c,'点地面行走   ·   按住拖动控制方向',W/2,H-68-Math.min(13,Math.max(0,SAFE.b/z-8)),'600 11px '+FONT,'#fff3c9','center',3);
       c.restore();
     }
     if(S.locked && S.lockUntil>t) txt(c,S.locked,W/2,68,'600 13px '+FONT,'#ffe79f','center',4)

@@ -357,7 +357,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .gl-sign{margin-left:auto;font:600 14px var(--serif);letter-spacing:2px;color:#c4a775;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gl-rows{flex:1;min-height:0;position:relative;background:linear-gradient(110deg,#7654230d,transparent 51%),#0b0a0955}
 .gl-row{gap:12px;min-height:58px;padding:2px 12px;border-bottom:1px solid #86745140}
-.gl-row button,.gl-line,.gl-places button{touch-action:pan-y;text-align:left}
+.gl-row button,.gl-line,.gl-places button{touch-action:pan-x pan-y;text-align:left}
 .gl-name{flex:1 0 133px;gap:9px;min-width:0;max-width:27%;padding:6px 0}
 .gl-name canvas,.gl-line canvas{background:radial-gradient(#655437,#241d13);border:1px solid #947042;border-radius:50%;flex:none}
 .gl-name span{overflow:hidden}.gl-name b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font:600 14px var(--serif);color:#f1dbac}

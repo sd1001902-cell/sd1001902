@@ -236,7 +236,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .ao-grid small,.ao-note{display:block;color:#bdad93;font-size:11.5px}
 .ao-grid b,.ao-grid strong{color:#eed8a7;font:600 14px/1.4 var(--serif)}
 .ao-grid em{color:#ee9d80;font-style:normal}
-.ao-grid button{touch-action:pan-y}
+.ao-grid button{touch-action:pan-x pan-y}
 .ao-grid button:active{filter:brightness(1.2);background-color:#674c3055}
 .ao-grid .btn{font-size:12px;min-height:35px;padding:5px 10px}
 .ao-grid>aside>.btn{margin:2px 4px 3px 0}

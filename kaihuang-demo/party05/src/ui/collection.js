@@ -288,7 +288,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 #s-pop #pbody:has(.khJ)+#pbtns{display:none}
 .khJ{width:100%;height:350px;display:flex;flex-direction:column;font-size:12px;line-height:1.36;color:#d1c5af;letter-spacing:0;font-variant-numeric:tabular-nums}
 .khJ .q5{color:#86f4e5}.khJ .q1{color:#70cf7f}.khJ .q2{color:#80b7ff}.khJ .q3{color:#d4a1fa}.khJ .q4{color:#ffad56}
-.khJ button{touch-action:pan-y}
+.khJ button{touch-action:pan-x pan-y}
 .khJ button:active{filter:brightness(1.3)}
 .khJ header,.jToolbar,.jLabel,.jPager,.jActions,.jRoute,.jEntry,.jDrop,.jFace,.jAnimal,.jRates{display:flex;align-items:center;gap:6px}
 .khJ header{border-bottom:1px solid #7b6040;gap:3px;padding:0 0 6px}

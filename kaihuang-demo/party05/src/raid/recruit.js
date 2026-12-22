@@ -461,7 +461,7 @@ const MEET = (() => {
     }
     const hint=esc(q.hint||note);
     q.el.innerHTML='<div class="ms-frame"><header class="ms-bar"><b>'+cvs('data-ui="dg"',24)+'集合石</b>'+kinds(q)+
-      button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small> ▾','ms-dg')+
+      button('modal','dg',q.D.n+'<small>'+(q.D.raid?raidTag(q.id,q.heroic):q.D.lv+' 级 · '+size)+'</small><i style="flex:none;font-style:normal">▾</i>','ms-dg')+
       (q.D.raid?difficulty(q):'')+
       '<div>'+[0,1].map(ix=>button('team',ix,teamN(ix),ix===q.ix?'ms-on':'')).join('')+'</div>'+
       button('back','','返回','btn')+'</header><div class="ms-body">'+memberRows(q)+recruit(q)+dossier(q)+'</div>'+
@@ -521,8 +521,8 @@ const MEET = (() => {
 .ms-ksstat{display:flex;align-items:center;gap:9px;font-size:12px;color:#c8b89a;white-space:nowrap}
 .ms-ksstat b{color:#ffe2a0;font:600 13px var(--serif)}
 .ms-row canvas[data-sf]{flex:none;border:1px solid #806844;border-radius:50%;background:radial-gradient(#655437,#241d13)}
-.ms-row em .ksr{width:18px;height:18px;font-size:10px}
-.ms-row .kstag{display:inline;font-size:10px}
+.ms-row em .ksr{width:18px;height:18px;font-size:11px}
+.ms-row .kstag{display:inline;font-size:11px}
 .ms-page small{margin-left:auto;font-size:11px;color:#9a8e78}
 .ms-body .ms-info.ms-ksinfo{display:flex;flex-direction:column;gap:6px;padding:6px 8px;overflow:auto}
 .ms-ksinfo>*{flex:none}
@@ -550,9 +550,9 @@ const MEET = (() => {
 .ms-slots,.ms-list{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));grid-template-columns:minmax(0,1fr);gap:4px}
 .ms-ten{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ms-row{display:flex;position:relative;align-items:center;gap:5px;width:100%;height:100%;padding:2px 6px;border:1px solid #50412d;border-radius:2px;background:linear-gradient(98deg,#30271f,#1d1a17);box-shadow:inset 0 1px #ffffff08,0 1px #000b;text-align:left}
-.ms-row i{position:absolute;top:3px;bottom:3px;left:1px;width:2px;opacity:.8}
+.ms-row>i{position:absolute;top:3px;bottom:3px;left:1px;width:2px;opacity:.8}
 .ms-row>span,.ms-title>div{display:block;min-width:0;flex:1}
-.ms-row b,.ms-row small,.ms-title b,.ms-title span,.ms-foot small,.ms-note,.ms-record{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-row b,.ms-row small,.ms-title b,.ms-title>div>span,.ms-foot small,.ms-note,.ms-record{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-row b{font-size:13px;color:#efe1c6}
 .ms-row small,.ms-foot small{font-size:11px;color:#bcafa0;margin-top:2px}
 .ms-row em{margin-left:auto;text-align:right;font:12px var(--num)}
@@ -578,7 +578,7 @@ const MEET = (() => {
 .ms-title{gap:4px;min-height:0}
 .ms-hero{max-width:45%;max-height:100%;object-fit:contain}
 .ms-title b{font-size:16px;margin-bottom:3px}
-.ms-title span{font-size:12px;line-height:1.5}
+.ms-title>div>span{font-size:12px;line-height:1.5}
 .ms-record{display:flex;justify-content:space-between;gap:2px;font-size:12px;color:#c7af82;border-top:1px solid #4d412b}
 .ms-record span{color:#b8ab97}
 .ms-record .ms-trait,.ms-trait b{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -636,7 +636,7 @@ const MEET = (() => {
 @container(max-width:765px){
   .ks-frame .ms-bar .ms-kskey small{display:none}
   .ks-frame .ks-xp{font-size:11px}
-  .ks-frame .ms-page small{font-size:10px}
+  .ks-frame .ms-page small{font-size:11px}
   .ks-frame .ms-ksinfo .ms-gear span{width:19px;height:19px}
   .ks-frame .ms-ksinfo .ms-gear{gap:0}
   .ks-frame .ms-foot button{padding-inline:6px}
@@ -646,7 +646,7 @@ const MEET = (() => {
   .ms-bar,.ms-foot{gap:4px;margin:0 6px}
   .ms-row{gap:2px;padding:1px 4px}
   .ms-ten .ms-face{width:26px!important;height:26px!important}
-  .ms-ten small{font-size:10.5px}
+  .ms-ten small{font-size:11px}
   .ms-row b{font-size:12px}
   .ms-filter button,.ms-count,.ms-record{font-size:11px}
   .ms-trait:has(b)+span{display:none}
@@ -654,7 +654,7 @@ const MEET = (() => {
   .ms-foot .big{padding:6px 18px}
   .ms-body .ms-info{padding:0 4px 4px}
   .ms-list .ms-face{width:30px!important;height:30px!important}
-  .ms-list .ms-row small{font-size:10.5px}
+  .ms-list .ms-row small{font-size:11px}
   .ms-ksstat{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;column-gap:6px;row-gap:0;font-size:11px;line-height:1.25}
   .ms-ksstat button{grid-row:1/3}
   .ms-ksstat b{font-size:12px}
@@ -668,11 +668,11 @@ const MEET = (() => {
   .ms-bar>b{font-size:16px!important;letter-spacing:1px!important}
   .ms-bar .ms-dg{font-size:14px;gap:5px;padding:5px}
   .ms-list .ms-face{width:25px!important;height:25px!important}
-  .ms-row small,.ms-ten small,.ms-list .ms-row small{font-size:10px}
-  .ms-filter button{font-size:10px;padding:0 1px}
+  .ms-row small,.ms-ten small,.ms-list .ms-row small{font-size:11px}
+  .ms-filter button{font-size:11px;padding:0 1px}
   .ms-gear{gap:1px}
   .ms-gear span{width:20px;height:20px}
-  .ms-count,.ms-note,.ms-title span,.ms-foot small,.ms-grid small{font-size:10.5px}
+  .ms-count,.ms-note,.ms-title>div>span,.ms-foot small,.ms-grid small{font-size:11px}
   .ms-foot>div{font-size:11px}
   .ms-foot .big{padding:7px 9px;font-size:14px}
 }

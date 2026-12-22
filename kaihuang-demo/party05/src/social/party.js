@@ -361,7 +361,7 @@ function openCrewCard(u) {
         if (asks) { u.khBreak = false; G.khCrew.ask = 0; SAYS.delete(u.id); toast(u.name + '「好，我再试一次。」') }
         crewResume();
       } }]);
-  } else popup('', h, [...khInviteCrew(u), { t: '踢出', big: 1, fn: () => { crewKick(G, u); toast(u.name + ' 被请出了队伍'); openRecruit(u, r) } }, { t: '留着', fn: crewResume }]);
+  } else popup('', h, [...khInviteCrew(u), { t: '留着', big: 1, fn: crewResume }, { t: '换人', fn: () => openRecruit(u, r) }]);
   paintLook($('#pbody [data-crew-portrait]'),heroLook(u),true,undefined,true);
   $('#pbody [data-crew-gear]').onclick=()=>{sfx('click');openCrewGear(u)};
 }
@@ -371,10 +371,11 @@ function openRecruit(u, role) {
   const h = '<div class="zrs' + (G.raid ? ' zraid' : '') + '">' + list.map((c, i) => { const m = c.m, q = { cls: m.c, race: m.r, fac: CH.fac, lv: c.lv, name: m.n }, col = CREW_REP_COL[c.rep] || '#c8bfa8';
     return '<button class="zr" data-i="' + i + '">' + cvs(crewLook(q) + ' data-bust="1"', 84, 84) + '<b>' + esc(m.n) + '</b><span><i class="role r-' + CREW_ROLE[m.c] + '">' + (typeof botSpecN === 'function' ? botSpecN(m.c, m.n) + '·' : '') + clsN(m.c, CH.fac) + '</i>' + c.lv + ' 级</span><span>' + cvs('data-ui="il"', 14) + '装等 ' + c.il + '</span><em class="zv" style="color:' + col + ';border-color:' + col + '66">' + c.rep + '</em><i class="ztag ' + c.tag[1] + '">' + esc(c.tag[0]) + '</i>' + (G.raid ? '<small>' + esc(crewRaidProfile(m, crewBossFocus(G))) + '</small>' : '') + '</button>' }).join('') + '</div>';
   const actions = [{ t: '换一批', fn: () => openRecruit(u, role) }];
-  if (G.raid) actions.push({ t: '返回', fn: () => openCrewCard(u) });
+  actions.push({ t: '返回', fn: () => openCrewCard(u) });
   popup('招人 · ' + ROLE_N[role], h, actions);
   for (const b of $$('#pbody .zr')) b.onclick = () => { const c = list[+b.dataset.i]; sfx('quest');
-    if (G.raid) {
+    if (!G.raid) crewKick(G,u);
+    else {
       // 选定接替者之后才离队。查看招募名单、刷新、返回均不会损失成员。
       if (u.khBreak) G.khCrew.ask = 0;
       crewKick(G, u, u.khBreak);

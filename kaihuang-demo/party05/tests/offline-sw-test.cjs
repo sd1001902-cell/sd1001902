@@ -30,6 +30,7 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
     if(!server.net)return Promise.reject(new TypeError('Failed to fetch'));
     if(server.slow&&url===BASE+'ver.txt')return new Promise(()=>{});
     if(url===BASE+'ver.txt')return Promise.resolve(new Response(server.want||server.page.match(/content="(\w+)"/)[1]));
+    if(url===BASE+'apple-touch-icon.png')return Promise.resolve(new Response('icon',{headers:{'content-type':'image/png'}}));
     if(url.startsWith(BASE+'maps/'))return Promise.resolve(new Response('image',{headers:{'content-type':'image/webp'}}));
     if(url===INDEX&&server.body)return Promise.resolve({ok:true,status:200,arrayBuffer:server.body});
     if(url===INDEX)return Promise.resolve(server.err?new Response('坏了',{status:502}):new Response(server.page,{status:200}));
@@ -56,6 +57,9 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   await t.fire('activate');
   assert.ok(store.has('other-app')&&!store.has('kh05-old-cache'),'只清理自己的旧缓存');assert.ok(!store.get('kh05-audio').has(stale),'换了指纹的旧音乐清掉');
 
+  server.net=false;
+  assert.equal(await (await t.get(BASE+'apple-touch-icon.png')).r.text(),'icon');
+  server.net=true;
   const seen=server.hits[INDEX];
   await t.nav(BASE);assert.equal(server.hits[INDEX],seen);assert.equal(server.hits[BASE+'ver.txt'],1);
   const plates=JSON.parse(src.match(/PLATES = new Set\((\[.*?\])\.map/)[1]);

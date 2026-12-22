@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>开荒 · 山海行 | 副本 05</title>
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#0b0a09">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,6 +34,7 @@
       <button id="khRescueFile" class="btn">导出备份</button>
     </aside>
         <section class="scr" id="s-home" aria-label="开荒 · 山海行">
+        <div id="khAddHome" hidden>先绑定云存档码，主屏幕和 Safari 存档分开<br>点分享 → 添加到主屏幕，画面更大</div>
       <div class="kh-motes" aria-hidden="true"></div>
       <div class="kh-gate">
         <div class="kh-brand">
@@ -126,9 +128,8 @@
         <h3>阵营</h3><div class="opts" id="cfac"></div>
         <h3>种族</h3><div class="opts" id="crace"></div>
         <h3>职业</h3><div class="opts" id="ccls"></div>
-        <div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button></div>
       </div>
-      <div class="crR"><canvas id="cport" width="340" height="500"></canvas><div id="cinfo"></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
+      <div class="crR"><canvas id="cport" width="340" height="500"></canvas><div id="cinfo"></div><div class="crn"><span>名字</span><input id="cname" maxlength="6" autocomplete="off"><button class="btn sm" id="crand">换一个</button></div><div class="row" style="margin-top:6px"><button class="btn" id="cback">返回</button><button class="big" id="cok">创建</button></div></div>
     </div>
     <div class="scr" id="s-city">
       <div id="ctop"></div>

@@ -380,6 +380,8 @@ function khRunLoot(done,boss) {
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=BAG_MAX;
+    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'');
+    const gain=use&&!caution&&itemScore(it,CH)>itemScore(ITEM[old],CH);
     if(!r.announced&&(it.legend||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
@@ -400,7 +402,7 @@ function khRunLoot(done,boss) {
       };
       if(auto)return choose(use?'need':'greed');
       for (const choice of ['need','greed','pass']) btn.push({
-        t:KH_CHOICE[choice], big:choice==='need' && use, disabled:choice==='need' && !use,
+        t:KH_CHOICE[choice], big:choice===(gain?'need':'greed'), disabled:choice==='need' && !use,
         fn:()=>choose(choice)
       });
     } else if (r.won && !r.claim) {
@@ -410,13 +412,16 @@ function khRunLoot(done,boss) {
         next();
       };
       if(auto)return take(full?'hold':'bag');
-      if (khCanSlot(CH,it,slot) && !khGearLocked(CH) && old!==r.id && (!full || !old)) btn.push({t:'换上',big:true,fn:()=>take('wear')});
+      const canWear=khCanSlot(CH,it,slot) && !khGearLocked(CH) && old!==r.id && (!full || !old);
+      const wear={t:'换上',big:gain,fn:()=>caution?panel('<div class="note">换下 '+itName(old)+'，穿上 '+itName(r.id)+'。<br><span class="bad">'+caution+'</span></div>',[{t:'取消',fn:draw},{t:'确认更换',big:true,fn:()=>take('wear')}]):take('wear')};
+      if(canWear&&gain)btn.push(wear);
       if (!full) btn.push({t:'收下',big:!btn.length,fn:()=>take('bag')});
       else {
         btn.push({t:'稍后领取',big:!btn.length,fn:()=>take('hold')});
         btn.push({t:'整理背包',fn:()=>manage()});
         btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
       }
+      if(canWear&&!gain)btn.push(wear);
       if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
     } else if(auto)return next();
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});

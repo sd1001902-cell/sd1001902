@@ -19,6 +19,11 @@ function khPortalHome(){
   $('#khWho').textContent=c?khHeroLine(c):'';
   $('#khSelect').hidden=!c;
   $('#khOutput').value='';$('#khInput').value='';
+  const tip=$('#khAddHome');
+  if(tip&&typeof navigator!=='undefined'){
+    const ua=navigator.userAgent||'';
+    tip.hidden=!!navigator.standalone||!(/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)||!/Safari/.test(ua)||/CriOS|FxiOS|EdgiOS/.test(ua);
+  }
   uiShow('home');
 }
 function khVaultNotice(msg,bad=false){

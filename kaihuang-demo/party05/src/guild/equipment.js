@@ -357,7 +357,7 @@ function khInviteApprove(i){
   return result.ok;
 }
 if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<style>
-#soc-card .pc{max-height:94%;max-width:94%;overflow:auto;touch-action:pan-y}
+#soc-card .pc{max-height:94%;max-width:94%;overflow:auto;touch-action:pan-x pan-y}
 #soc-card .kh-invite-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:8px}
 #soc-card .kh-invite-actions .btn{margin:0!important;min-height:32px;letter-spacing:.5px}
 #soc-card .kh-invite-actions .join,#kh-invite .join{color:#ffde99;border-color:#937042;background:linear-gradient(#533c21,#322718)}
