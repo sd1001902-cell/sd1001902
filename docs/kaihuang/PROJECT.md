@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`b6d4448b`](https://github.com/sd1001902-cell/sd1001902/commit/b6d4448bef79c3705200c690c7657d880ce82a92)。05 入口最近改动 [`b6d4448b`](https://github.com/sd1001902-cell/sd1001902/commit/b6d4448bef79c3705200c690c7657d880ce82a92)，文件哈希 `e7ac5a9473a31ed6c7dd8fb5ed8a927a19ea0aa3`。
+最近游戏提交 2026-12-23 · [`2918b4fe`](https://github.com/sd1001902-cell/sd1001902/commit/2918b4fe32d0a760702f2a8c2e7fc0439d899583)。05 入口最近改动 [`2918b4fe`](https://github.com/sd1001902-cell/sd1001902/commit/2918b4fe32d0a760702f2a8c2e7fc0439d899583)，文件哈希 `10ec1cb6310ec5a9a0f94b535bb4ebce0e88992b`。
 
-05 源码共 309 个文件（含图片），按目录列出数量。
+05 源码共 311 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 153](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 26](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 9](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 22](../../kaihuang-demo/party05/src/raid/) · [render · 25](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 21](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 153](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 26](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 9](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 25](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 22](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 邀约保留人物、层数和五分钟上下文。禁止后台自动预取整套音乐，按需加载 101 张城镇及副本图，手机支持自动、正常与省电。跨时区防重复结算。普通长桥误判可回正，五人本选路优先，处理跟随点贴墙。
+本次设计记录 · 保留固定路线、原时限与首领强度。固定队继承装备并可续打，六词缀可反制，新增秘境复盘、追分与五档外观。法师三系按试炼升阶。暂缓首领后三选一与随机镇石特性。
 <!-- /kh:auto -->
 
 ## 05 秘境与橙装 · 2026-12-23
