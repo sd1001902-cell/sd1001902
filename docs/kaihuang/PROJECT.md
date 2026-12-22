@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`2fbffb91`](https://github.com/sd1001902-cell/sd1001902/commit/2fbffb91f22e5f578de8a8e553bb035ab6d26a8a)。05 入口最近改动 [`2fbffb91`](https://github.com/sd1001902-cell/sd1001902/commit/2fbffb91f22e5f578de8a8e553bb035ab6d26a8a)，文件哈希 `4ec3143cf56ad280d1f02b5444fa457c1becc31f`。
+最近游戏提交 2026-12-23 · [`978f1c0c`](https://github.com/sd1001902-cell/sd1001902/commit/978f1c0c92c375e1bed34e37d57bb552a45fe951)。05 入口最近改动 [`978f1c0c`](https://github.com/sd1001902-cell/sd1001902/commit/978f1c0c92c375e1bed34e37d57bb552a45fe951)，文件哈希 `71578a370b7e6c2e59f118f6eec7b79f587ae639`。
 
-05 源码共 222 个文件（含图片），按目录列出数量。
+05 源码共 307 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 70](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 26](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 21](../../kaihuang-demo/party05/src/raid/) · [render · 24](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 20](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 153](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 26](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 8](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 22](../../kaihuang-demo/party05/src/raid/) · [render · 25](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 20](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 王庭保留八王周进度和原镜头，增加十七区、巡逻与支线，双翼互相撤兵，过门重整和脱战清除旧站位。
+本次设计记录 · 两座团本各 16 区与 4 处支线，普通和英雄分别保存。五个秘境各 5 主区和 5 支路，首条打通的路线影响后续驻防。保持原镜头投影、首领数值和限时。
 <!-- /kh:auto -->
 
 [打开 05 版](https://sd1001902-cell.github.io/sd1001902/kaihuang-demo/party05/) · [构建与测试](../../kaihuang-demo/party05/README.md) · [发布入口](../../kaihuang-demo/party05/index.html) · [图鉴](../../kaihuang-demo/party05/atlas.html) · [音频](../../kaihuang-demo/party05/audio/)
