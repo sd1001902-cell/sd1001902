@@ -10,10 +10,10 @@ function ntUnlocked(g,e){
   return !a||ntRegionOpen(g,a.reg)&&!g.bossU.some(b=>b.alive&&b.arena.reg===a.reg&&b.arena.o<a.o);
 }
 function ntGateText(g,id){
-  if(id===1)return '前庭开了 · 向北进蔷薇内庭，向东入墓穴';
+  if(id===1)return '集市开放 · 向北去酒庄，向东进军营';
   if(id===4)return '永夜散尽 · 王庭重见晨光';
   if(g.gates[2]&&g.gates[3])return '双翼已清 · 可走近路直达王宫';
-  return '近路已开 · 前往'+(id===2?'东翼墓穴':'西翼内庭');
+  return '近路已开 · 前往'+(id===2?'东翼军营':'西翼内庭');
 }
 // 直达门或最短开放路径上的首道门。角色和目标之间不再假设区域编号顺次相邻。
 function ntFirstGate(g,from,to){
@@ -70,8 +70,8 @@ function ntShortcut(g){
 function ntTravel(g,dest){
   if(!dest||dest!==ntShortcut(g)||g.party.some(u=>!u.alive))return false;
   ntMoveParty(g,dest,ntCheckPoint(g,dest));
-  g.input.pull=0;g.input.target=0;g.proj.length=g.zones.length=g.traps.length=g.fz.length=0;
-  ev(g,{k:'region',id:dest.id,n:dest.n});
+  g.ntRoute=null;g.input.pull=0;g.input.target=0;g.proj.length=g.zones.length=g.traps.length=g.fz.length=0;
+  ntDistrictTick(g,0);
   return true;
 }
 // 法线指向封场外。画线、人物半径、冲撞终点和 AI 候选点全部读同一组边。
@@ -101,7 +101,7 @@ function ntRoomRay(a,x,y,t,pad){
 }
 // 桥头外宽内窄，避免侧面撞入桥时瞬移。屋顶的吊桥由伪王死亡触发放下。
 function ntSpan(d,x){
-  const k=Math.min(x-d.x0,d.x1-x)/d.ramp;
+  const k=(d.dome?x-d.x0:Math.min(x-d.x0,d.x1-x))/d.ramp;
   return d.half+Math.max(0,1-k)*(1120-d.half);
 }
 // 落点沿法线贴住中岛。与首领场地互不重叠，冲锋、闪现和队形落点也走同一约束。
@@ -134,23 +134,33 @@ function ntIslandPath(g,u,x,y){
 }
 function ntDeckBound(g,u){
   const d=g.map.decks[u.x<0?0:1];
-  if(u.x<d.x0||u.x>d.x1||(u.y<0)!==(d.y<0))return;
+  if(u.x<d.x0||(u.y<0)!==(d.y<0))return;
   const dy=u.y-d.y,distY=Math.abs(dy)+u.r;
+  if(d.dome){
+    // 穹顶外缘下方是深渊。西侧仅留桥口，斜着出场时沿边缘贴行，不能跳到桥面。
+    if(u.team===0&&g.bossU.some(e=>e.alive&&e.mob==='nt_king'))u.x=Math.min(u.x,d.x0+90-u.r);
+    if(u.px>=d.x1&&distY>d.half)u.x=Math.max(d.x1,u.x);
+    if(u.x>=d.x1){
+      const a=d.dome,dx=u.x-a.x,n=len2(dx/(a.w-u.r),dy/(a.h-u.r));
+      if(n>1){u.x=a.x+dx/n;u.y=d.y+dy/n}
+      return;
+    }
+  }
+  if(u.x>d.x1)return;
   if(distY>ntSpan(d,u.x)){
     const room=d.ramp*clamp((1120-distY)/(1120-d.half),0,1);
     if(u.x<d.x0+d.ramp)u.x=Math.min(u.x,d.x0+room);
-    else if(u.x>d.x1-d.ramp)u.x=Math.max(u.x,d.x1-room);
+    else if(!d.dome&&u.x>d.x1-d.ramp)u.x=Math.max(u.x,d.x1-room);
     const h=ntSpan(d,u.x)-u.r;
     u.y=d.y+clamp(dy,-h,h);
   }
-  if(d.reg===4&&u.team===0&&g.bossU.some(e=>e.alive&&e.mob==='nt_king'))u.x=Math.min(u.x,d.x0+90-u.r);
 }
 function ntTerrainPath(g,u,x,y){
   const mid=ntIslandPath(g,u,x,y);
   if(mid)return mid;
   const d=g.map.decks[u.x<0?0:1];
   if((u.y<0)!==(d.y<0)||Math.max(x,u.x)<=d.x0||Math.min(x,u.x)>=d.x1)return null;
-  const left=d.x0+d.ramp,right=d.x1-d.ramp,edge=d.half-35;
+  const left=d.x0+d.ramp,right=d.dome?d.x1:d.x1-d.ramp,edge=d.half-35;
   if(Math.max(u.x,x)<left||Math.min(u.x,x)>right)return null;
   if(u.x<left&&x>=left&&Math.abs(u.y-d.y)>edge)return [left,d.y];
   if(u.x>right&&x<=right&&Math.abs(u.y-d.y)>edge)return [right,d.y];

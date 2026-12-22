@@ -57,7 +57,9 @@ function khPressBurst(){
 }
 function onDown(e) {
   e.preventDefault(); sndInit(); if (!live()) return; const p = toLog(e), I = G.input, hit = (b, m) => Math.hypot(p.x - b.x, p.y - b.y) <= b.r + m;
+  if(!HUD.mapBig&&G.dgId==='night'&&ntAtlasRepeat(G,p))return;
   if (HUD.mapBig) {
+    if(G.dgId==='night')return ntAtlasDown(G,p,e);
     if(G.ks?.star) ksStarTap(G,p);
     HUD.mapBig = false; sfx('click', .6); return
   }
@@ -82,7 +84,7 @@ function onDown(e) {
   if (chatDown(p)) return;      /* 左边的聊天小气泡（66_social.js） */
   if (statusTap(p)) return;      /* 乙：点状态栏的图标看说明（52_status.js）；点别处只收起小卡、照常往下走 */
   if (G.kind === 'dungeon' && khBossBarTap(G, p)) return;      /* 多首领同场：点血条选中那个首领（ui/hud.js） */
-  if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { HUD.mapBig = true; sfx('open'); return } }
+  if (G.kind === 'field' || G.big || G.five) { const m = HUD.map; if (p.x >= m.x - 6 && p.x <= m.x + m.w + 6 && p.y >= m.y - 4 && p.y <= m.y + m.h + 6) { if(G.dgId==='night')return ntAtlasOpen(G); HUD.mapBig = true; sfx('open'); return } }
   if (hit(HUD.menu, 10)) { sfx('click'); openMenu(hasDot() ? (talLeft(CH) > 0 ? 'tal' : 'bag') : 'char'); return }
   if (HUD.ctxOn) { const b = HUD.ctx; if (p.x >= b.x - 6 && p.x <= b.x + b.w + 6 && p.y >= b.y - 6 && p.y <= b.y + b.h + 6) { sfx('click'); HUD.ctxOn.fn(); return } }
   for (let i = 0; i < SK_SLOTS; i++) if (hit(HUD.btn[i], 5)) { press(i); if (live()) PT.set(e.pointerId, { role: 'btn', i }); return }
@@ -97,9 +99,13 @@ function onDown(e) {
   if (best) { I.target = best.id; HUD.lastPick = best.id; sfx('click', .5) }
   if (left && !JOY.on) { if (best) { PT.set(e.pointerId, { role: 'tap', x: p.x, y: p.y }); try { CV.setPointerCapture(e.pointerId) } catch (er) { } } else startJoy(e.pointerId, p) }
 }
-function startJoy(id, p) { JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
+function startJoy(id, p) { if(G?.ntRoute)ntAtlasStop(G); JOY.on = true; JOY.id = id; JOY.ox = p.x; JOY.oy = p.y; JOY.kx = JOY.ky = 0; HUD.joyTip = 0; PT.set(id, { role: 'joy' }); try { CV.setPointerCapture(id) } catch (er) { } }
 function onMove(e) {
   if (!live()) return; const r = PT.get(e.pointerId);
+  if(r?.role==='ntMap'){
+    const p=toLog(e);if(Math.hypot(p.x-r.x,p.y-r.y)>13)r.cancel=true;
+    return;
+  }
   if (r && r.role === 'tap' && !JOY.on) { const p = toLog(e); if (Math.hypot(p.x - r.x, p.y - r.y) > 14) { startJoy(e.pointerId, r); joyMove(p) } return }      // 按在怪身上、又拖开了：还是要走路
   if (!JOY.on || e.pointerId !== JOY.id) return; joyMove(toLog(e));
 }
@@ -110,11 +116,14 @@ function joyMove(p) {
 }
 function onUp(e) {
   const r = PT.get(e.pointerId); PT.delete(e.pointerId);
+  if(r?.role==='ntMap')return ntAtlasUp(r,e);
   if (r && r.role === 'btn' && G) { let still = false; for (const v of PT.values()) if (v.role === 'btn' && v.i === r.i) still = true; if (!still) G.input.hold[r.i] = 0 }
   if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; if (G) { G.input.mx = G.input.my = 0 } }
 }
 // 锁屏、失焦和暂停都可能没有 pointerup 或 keyup。只撤销还没执行的指令，保留读条、目标和冷却。
 function khReleaseControls(){
+  if(G?.ntRoute)ntAtlasStop(G);
+  if(HUD.ntAtlas)ntAtlasClose();
   for(const k of Object.keys(KEYS))delete KEYS[k];
   for(const id of PT.keys()){
     try{if(CV?.hasPointerCapture?.(id))CV.releasePointerCapture(id)}catch{}
@@ -125,6 +134,7 @@ function khReleaseControls(){
   if(!G)return;
   const i=G.input,p=G.player;
   if(i){
+    if(G.dgId==='night')i.ntPullId=i.pull=0;
     i.press.length=0;i.hold.fill(0);
     i.mx=i.my=i.pot=i.cycle=i.target=0;i.ftarget=-1
   }
@@ -162,6 +172,7 @@ function khSetMode(mode){
   const p=G.player,I=G.input;
   if(p.cast?.khBasic || (G.auto && p.cast?.khAuto))cancelCast(G,p);
   // 停止旧模式的走位、排队与自动前进，保留实际冷却、当前目标和正在操作的摇杆。
+  if(G.ntRoute)ntAtlasStop(G);
   if(G.five){G.five.walk=false;G.five.order=false}
   if(G.ks?.star){G.ks.star.order=null;G.ks.star.pull=0}
   p.chase=null;p.queue=null;p.mx=I.mx;p.my=I.my;
@@ -233,7 +244,7 @@ function enterDungeon(id='ruins',heroic=false) {      // id：哪个副本（DUN
   heroic=!!DUNGEON[id].raid && heroic===true;
   const why=dgWhy(id,heroic);
   if(why){toast(why);return}
-  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic), done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
+  sndInit(); resetPlay(); G = newDungeon(charStats(CH), id, Date.now() & 0xfffffff, { heroic, from: raidFrom(CH,id,heroic), ntVisit:id==='night'?raidWeek(CH,heroic).ntVisit:null, done: DUNGEON[id].raid ? raidWeek(CH,heroic).done.slice() : [] }); G.bar = CH.bar; khMountSync(G,CH); hudLayout(); G.ev.length = 0; afterStage(); hudMeta(); HUD.joyTip = 0; khBeginControls(); uiShow('');
   G.khPartyAt=socNow();
   if (!meetApply(G)) { socialParty(G); crewApply(G) }
   khRelEnter(G);
@@ -362,8 +373,10 @@ function frame(now) {
   khPaintAt=now;khPaintMode=SCREEN;
   if (!G) { paintCity(CX, CH ? CH.fac : 'seal', NOW, SCREEN === 'city' || SCREEN === 'menu' || SCREEN === 'npc' || SCREEN === 'pop' ? CH : null); if (SCREEN !== 'city') { CX.fillStyle = SCREEN === 'title' || SCREEN === 'create' ? 'rgba(8,7,6,.74)' : 'rgba(8,7,6,.6)'; CX.fillRect(0, 0, LW, LH) } return }
   render(G, on ? ACC / TICK : 1); drawHud(CX, G);
-  if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
-  drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
+  if(!(G.dgId==='night'&&HUD.mapBig)){
+    if(G.big && !(G.night && nightHasGoal(G)) && (G.khNotice||G.khDuty?.warned||G.khDuty?.wave) && SCREEN==='play')khObjective(CX,G);
+    drawChatHud(CX, G);      /* 左边一条很淡的最新消息（66_social.js） */
+  }
   if (SCREEN !== 'play') { CX.fillStyle = 'rgba(8,7,6,.66)'; CX.fillRect(0, 0, LW, LH) }
 }
 function khSuspendGame(){
@@ -399,7 +412,15 @@ function boot() {
   // 手指按在画面上弹出一页时，同一下点击别落到新页面的按钮上（不然刚打开就被关掉）
   document.addEventListener('click', e => { if (performance.now() - UI_T < 140) { e.stopPropagation(); e.preventDefault() } }, true); CV.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   CV.addEventListener('pointerdown', onDown); CV.addEventListener('pointermove', onMove); CV.addEventListener('pointerup', onUp); CV.addEventListener('pointercancel', onUp); CV.addEventListener('lostpointercapture', onUp);
-  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
+  window.addEventListener('keydown', e => { if (e.repeat || khSuspended || document.hidden || e.target?.tagName === 'INPUT') return; const k = e.key.toLowerCase(); if(k==='escape' && (SCREEN==='transfer'||SCREEN==='title')){if(!khWorking)khPortalHome();return} if(HUD.mapBig&&G?.dgId==='night'&&live()){
+    if(k==='escape')ntAtlasClose();
+    if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+      ntAtlasStop(G);ntAtlasClose();KEYS[k]=1;e.preventDefault();
+    }
+    if(k==='tab'||k===' ')e.preventDefault();
+    return;
+  }
+  if (KEYS[k]) return; KEYS[k] = 1; if (k in SKEY && live()) press(SKEY[k]); if (k === '8') khPressBurst(); if (k === 'tab' && live()) { G.input.cycle = 1; e.preventDefault() } if (k === 'q' && live()) G.input.pot = 1; if (k === 'v' && live()) khMountToggle(G); if (k === 'r' && live() && !G.raid) khSetMode(G.auto?1:2); if (k==='g' && live()) khCycleMode(); if ((k === 'f' || k === ' ') && live() && HUD.ctxOn) { HUD.ctxOn.fn(); e.preventDefault() } if (k === 'escape' || k === 'b') { if (SCREEN==='city'&&khCityArt.tour.on)khCityArt.leave(); else if (SCREEN === 'menu') closeMenu(); else if (SCREEN === 'npc') closeNpc(); else if (live() || SCREEN === 'city') openMenu() } });
   window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); KEYS[k] = 0; if (k in SKEY && G) G.input.hold[SKEY[k]] = 0 });
   $('#tgo').onclick = () => { sndInit(); sfx('click'); if(SAVE.chars[SEL]){pickChar(SEL);enterCity()}else openCreate() };
   $('#tdel').onclick = () => { sfx('click'); if (DEL_ARM !== SEL + 1) { DEL_ARM = SEL + 1; $('#tdel').textContent = '真的删？再点一次'; return } delChar(SEL); buildTitle() };

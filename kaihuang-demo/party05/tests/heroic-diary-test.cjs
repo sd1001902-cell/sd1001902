@@ -38,8 +38,11 @@ function run(){
     drawRaidMap(c,G,{x:10,y:10,w:96,h:74},false,0);
     drawRaidMap(c,G,{x:10,y:10,w:420,h:260},true,0);
     const prefix=heroic?'英雄 · ':'';
-    check.ok(labels.includes(prefix+G.dg.n+' · '+G.region.n));
-    check.ok(labels.includes(prefix+G.region.n)&&labels.includes(prefix+G.dg.n));
+    check.ok(labels.includes(prefix+G.dg.n+' · '+(G.dgId==='night'?'边境关卡':G.region.n)));
+    if(G.dgId==='night'){
+      check.ok(labels.includes(prefix+'边境关卡')&&labels.includes(G.dg.n));
+      check.ok(labels.includes((heroic?'英雄':'普通')+'  ·  首领 0/8'));
+    }else check.ok(labels.includes(prefix+G.region.n)&&labels.includes(prefix+G.dg.n));
   }
   // 先写一份只有普通记录的旧档。查看英雄空页也不能创建战绩。
   for(const dg of raids){const b=start(dg,false);mapCheck(false);finish(b,20,true)}

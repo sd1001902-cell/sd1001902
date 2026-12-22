@@ -165,6 +165,11 @@ function botAI(G, u, dt) {
     if (u === G.tank && !G.cleared && G.t - G.stageT > 2.2) { const e = nearestEnemy(G, u); if (e) { u.target = e.id; if (castSk(G, u, 'w_charge') !== 'ok') moveTo(u, e.x, e.y, e.r + u.r + 20) } }
     return;
   }
+  // 刚过门就开怪时，仍在上一翼的队员须走门洞入场，不能隔墙朝目标直线冲刺。
+  if(G.dgId==='night'&&u!==G.player&&!G.seal?.closed&&G.player.alive&&
+     regionAt(G.map,u.x,u.y)!==regionAt(G.map,G.player.x,G.player.y)){
+    ai.goal=null;navTo(G,u,G.player.x,G.player.y,10);return;
+  }
   if (G.ks && ksMove(G, u, dt, foes)) return;      /* 山海秘境：跑出毒池、着火了离队友远点 */
   if (G.kind === 'dungeon') {
     const md=mechDuty(G,u);

@@ -10,18 +10,33 @@ function run(){
   const expected=['gargoyle','wolf','count','witch','rider','siren','king','dragon'].map(s=>'nt_'+s);
   assert.deepEqual(ids,expected);
   let count=0;
-  const body=(x,y)=>({team:0,px:x,py:y,x,y,r:18});
+  const body=(x,y,r=18)=>({team:0,px:x,py:y,x,y,r});
+  function validPoint(g,x,y,r=18){
+    const u=body(x,y,r);
+    clampMap(g,u);
+    assert.equal(u.x,x,'落点横坐标受阻 '+[x,y]+' → '+[u.x,u.y]);
+    assert.equal(u.y,y,'落点纵坐标受阻 '+[x,y]+' → '+[u.x,u.y]);
+  }
   function walk(g,from,to){
+    validPoint(g,...from);
+    validPoint(g,...to);
     const [x,y]=to,u=body(...from);
     for(let j=0;j<3600;j++){
       u.mx=u.my=0;
-      if(navTo(g,u,x,y,9)){count++;return}
+      if(navTo(g,u,x,y,9)){
+        assert(dist(u,{x,y})<=9,'未到终点 '+to+' 停在 '+[u.x,u.y]);
+        count++;return;
+      }
       u.px=u.x;u.py=u.y;
       u.x+=u.mx*7;u.y+=u.my*7;
       clampMap(g,u);
-      assert(dist(u,{x:u.px,y:u.py})<9,'撞墙跳跃');
+      assert(dist(u,{x:u.px,y:u.py})<9,'撞墙跳跃 '+from+' 到 '+to+' 在 '+[u.px,u.py]+' → '+[u.x,u.y]);
       for(const p of g.map.islands)assert(dist(p,u)>=p.r+u.r-.1,'穿越中岛');
       for(const d of g.map.decks){
+        if(d.dome&&u.x>=d.x1&&u.y<0){
+          assert(Math.hypot((u.x-d.dome.x)/(d.dome.w-u.r),(u.y-d.y)/(d.dome.h-u.r))<=1+1e-6);
+          continue;
+        }
         if(u.x<d.x0||u.x>d.x1||(u.y<0)!==(d.y<0))continue;
         assert(Math.abs(u.y-d.y)+u.r<=ntSpan(d,u.x)+1e-5,'进入深渊');
       }
@@ -48,6 +63,7 @@ function run(){
     assert.equal(g.region.id,region);
     for(const u of g.party){
       assert(u.alive);
+      validPoint(g,u.x,u.y,u.r);
       assert.equal(regionAt(g.map,u.x,u.y),g.region);
       for(const e of g.units)if(e.pk&&e.alive&&e.pk.reg===region)assert(dist(e,u)>=e.aggro,'复活点在警戒范围 '+e.mob+' '+region);
     }
@@ -81,7 +97,14 @@ function run(){
       g.input.pull=1;raidMapTick(g,TICK);raidMapTick(g,TICK);
       assert(g.seal&&g.seal.b===b.id);
       assert(!ntTravel(g,g.map.regions[3]));
-      g.party[1].x=a.x+720;g.party[2].x=a.x+1820;
+      // 两个落后的队友留在来路上，既在封场外，又不越过未解锁的路障。
+      const back=a.reg===2?1:-1;
+      for(const [j,lag] of [[1,720],[2,1820]]){
+        const u=g.party[j];
+        u.x=u.px=a.x+back*lag;
+        validPoint(g,u.x,u.y,u.r);
+        assert(!ntRoomHas(a,u.x,u.y,u.r));
+      }
       raidMapTick(g,3.1);
       assert.equal(g.seal.court,a);
       assert(g.party.every(u=>u.sealIn&&ntRoomHas(a,u.x,u.y,u.r)));
@@ -121,18 +144,47 @@ function run(){
     }
     assert.equal(g.result,'win');assert(!ntShortcut(g));
   }
+  // 四处街区路障应挡住瞬步，击败本区首领后可沿原路穿过。
+  for(const i of [0,1,2,4]){
+    const locked=fresh(ids.slice(0,i)),open=fresh(ids.slice(0,i+1));
+    const gate=locked.map.barriers.find(w=>w.boss===ids[i]);
+    const y=boss(locked,i).arena.y,from=[gate.x-100*gate.dir,y],to=[gate.x+100*gate.dir,y];
+    validPoint(locked,...from);
+    const dash=body(...from);dash.x=to[0];clampMap(locked,dash);
+    assert((gate.x-dash.x)*gate.dir>=dash.r,'瞬步越过街区路障 '+gate.boss);
+    walk(open,from,to);
+  }
   // 两侧从远离桥头的位置入桥，路径不能在斜边来回抖动。伪王存活时吊桥保持升起。
   const g=fresh(ids.slice(0,7));
-  for(const [a,b] of [[[-3890,110],[-1600,1722]],[[1340,-1800],[2830,-120]],[[-3090,-950],[3050,955]],[[3050,955],[960,-870]]]){
+  const {decks,zones}=g.map;
+  assert.equal(decks.length,2);assert.equal(g.map.islands.length,3);
+  for(const d of decks){
+    // 两种斜向都从斜坡外出发，覆盖上下桥面的四个转角。
+    for(const dy of [-850,850]){
+      const a=[d.x0-440,d.y+dy],b=[d.x1+440,d.y-dy];
+      if(d.dome){
+        const v=body(...b);clampMap(g,v);
+        assert(Math.hypot((v.x-d.dome.x)/(d.dome.w-v.r),(v.y-d.y)/(d.dome.h-v.r))<=1+1e-6,'不能踩到穹顶外的星空');
+        b[1]=d.y-Math.sign(dy)*590;
+      }
+      walk(g,a,b);walk(g,b,a);
+    }
+  }
+  // 工坊、安息堂和王宫之间需经过实际进度门。
+  const [workshop,crypt,palace]=[8,13,15].map(id=>zones[id-1].nav);
+  for(const [a,b] of [[workshop,crypt],[crypt,palace]]){
     walk(g,a,b);walk(g,b,a);
   }
   for(const p of g.map.islands)for(let i=0;i<24;i++){
     const t=Math.PI*i/12,dx=Math.cos(t)*302,dy=Math.sin(t)*302;
     walk(g,[p.x-dx,p.y-dy],[p.x+dx,p.y+dy]);
   }
-  const before=fresh(ids.slice(0,6)),u=body(1500,-1041);
+  const before=fresh(ids.slice(0,6)),bridge=decks.find(d=>d.reg===4);
+  const u=body(bridge.x0-180,bridge.y-81);
+  validPoint(before,u.x,u.y);
   for(let i=0;i<300;i++){u.px=u.x;u.x+=7;clampMap(before,u)}
-  assert(u.x<1610);walk(g,[u.x,u.y],[3030,-1000]);
+  assert.equal(u.x,bridge.x0+90-u.r,'伪王存活时吊桥应在桥头拦住角色');
+  walk(g,[u.x,u.y],zones[16].nav);
   return count;
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},

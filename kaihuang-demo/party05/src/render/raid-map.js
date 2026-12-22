@@ -81,7 +81,7 @@ function drawSeal(c, G, t) {
 }
 /* 小地图：区域、墙和门、主路、首领场地（倒了灰掉）、小怪、复活点、队友、自己 */
 function drawRaidMap(c, G, m, big, t) {
-  if(G.dgId==='night')return ntCartography(c,G,m,big,t);
+  if(G.dgId==='night')return ntAtlasDraw(c,G,m,big);
   const M = G.map, P = G.player, kx = m.w / M.w, ky = m.h / M.h, mp = (x, y) => [m.x + (x + M.w / 2) * kx, m.y + (y + M.h / 2) * ky], k = big ? 1.7 : 1;
   if (big) { c.fillStyle = 'rgba(6,5,4,.6)'; c.fillRect(0, 0, LW, LH) }
   rr(c, m.x - 2, m.y - 2, m.w + 4, m.h + 4, 4); c.fillStyle = 'rgba(14,13,12,.94)'; c.fill(); c.strokeStyle = big ? '#b89a5a' : '#5a4f3c'; c.lineWidth = big ? 1.6 : 1; c.stroke();
@@ -102,19 +102,47 @@ function drawRaidMap(c, G, m, big, t) {
 }
 function raidBigMapRect() { const M = G.map, bh = Math.min(LH - 60, (LW - 40) * M.h / M.w), bw = bh * M.w / M.h; return { x: LW / 2 - bw / 2, y: LH / 2 - bh / 2, w: bw, h: bh } }
 /* 进团本、团灭站起来以后：换场景、镜头对到自己 */
-function raidAfterStage() { HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg; sceneRaidMap(G); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 60; HUD.ctxOn = null; banner((G.heroic?'英雄 · ':'') + G.dg.n + ' · ' + G.region.n, '#f0e6d0', 2.4) }
+function raidAfterStage() {
+  HUD.mBase = {}; for (const u of G.party) HUD.mBase[u.id] = u.dmg;
+  sceneRaidMap(G); fxReset(); CAM.x = G.player.x; CAM.y = G.player.y - 60; HUD.ctxOn = null;
+  const place=G.dgId==='night'?G.stage.n:G.region.n;
+  banner((G.heroic?'英雄 · ':'') + G.dg.n + ' · ' + place, '#f0e6d0', 2.4);
+}
 /* 所有职业都可按键开怪。按钮与实际拉怪共用同一视野、区域和距离检查。 */
 function raidCtx() {
   if (G.state !== 'play') return;
-  const jump = ntShortcut(G);
-  if(jump&&G.party.every(u=>u.alive)){
-    const g=G;
-    HUD.ctxOn={s:'走近路 · '+['','','西翼','东翼','王宫'][jump.id],fn:()=>{
-      if(g===G&&ntTravel(g,jump)){HUD.ctxOn=null;CAM.x=g.player.x;CAM.y=g.player.y-80;sfx('open')}
+  const g=G, ward=g.dgId==='night'&&ntWardAction(g);
+  if(ward){
+    HUD.ctxOn={s:ward.label,fn:()=>{
+      if(g!==G)return;
+      const current=ntWardAction(g);
+      if(!current||current.label!==ward.label)return;
+      ntAtlasStop(g);HUD.ctxOn=null;current.run();
     }};
     return;
   }
-  const best = raidPullTarget(G);
-  if (best) HUD.ctxOn = { s: best.arena ? '开打 · ' + best.name.split(' · ').pop() : '开怪', fn: () => { G.input.pull = 1; sfx('click') } };
+  const best=raidPullTarget(g);
+  if(best){
+    HUD.ctxOn={s:best.arena?'开打 · '+best.name.split(' · ').pop():'开怪',fn:()=>{
+      if(g!==G)return;
+      if(g.dgId==='night'){
+        // 下一帧刷新按钮，角色跨过巡逻队与首领的分界后要重新确认。
+        SLOWT=0;
+        if(raidPullTarget(g)!==best)return;
+        g.input.ntPullId=best.id;
+      }
+      if(g.ntRoute)ntAtlasStop(g);
+      g.input.pull=1;sfx('click');
+    }};
+    return;
+  }
+  const jump=ntShortcut(g);
+  if(jump&&g.party.every(u=>u.alive)){
+    HUD.ctxOn={s:'走近路 · '+['','','西翼','东翼','王宫'][jump.id],fn:()=>{
+      if(g===G&&!raidPullTarget(g)&&!ntWardAction(g)&&ntTravel(g,jump)){
+        HUD.ctxOn=null;CAM.x=g.player.x;CAM.y=g.player.y-80;sfx('open');
+      }
+    }};
+  }
 }
 

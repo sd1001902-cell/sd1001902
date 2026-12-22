@@ -43,8 +43,11 @@ function trial(){
     for(const r of G.map.regions){
       const clear=G.map.arenas.filter(a=>a.reg===r.id).every(a=>done.includes(a.boss));
       check.equal(!!G.gates[r.id],clear,id+' 区域门 '+r.id);
-      const packs=G.map.packs.filter(p=>p.reg===r.id);
-      const expected=clear?0:packs.reduce((n,p)=>n+p.mobs.length,0);
+      const packs=G.map.packs.filter(p=>p.reg===r.id&&!p.side);
+      check.ok(!G.units.some(u=>u.pk?.side),id+" 进本时不应自动激活支线");
+      const hidden=id==='night'&&r.id===4&&!clear&&!done.includes('nt_witch')?1:0;
+      if(hidden)check.equal(G.ntLife.shade.mob,'nt_shade','女巫存活，王宫暗哨应隐藏');
+      const expected=clear?0:packs.reduce((n,p)=>n+p.mobs.length,0)-hidden;
       check.equal(G.units.filter(u=>u.pk?.reg===r.id).length,expected,id+' 区域小怪 '+r.id);
     }
     if(id==='night'){

@@ -122,6 +122,7 @@ function mkMob(G, id, lv, x, y, o) {
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
 function engage(G, e, p) {
+  if(e.pk?.life&&!ntLifeCanEngage(G,e))return;
   if (G.big && e.arena && !e.combat && !raidCanPull(G, e, p)) return;
   if (e.combat || !e.alive || e.reset) return; e.combat = true; e.combatT = G.t; if (p && !(e.threat[p.id] > 0)) addThreat(e, p, 1);
   if (G.khRegrouping) G.khRegrouping = false;
@@ -173,6 +174,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (!o.khEcho && hasBuff(tg, 'wall')) d *= .5;
   let crit = false; if (src && src.team === 0 && tg.team === 1 && !o.nocrit && G.rnd() < critChance(G, src, tg, o)) { d *= 1.6 + (src.t2 ? tal2CritDmg(src) : 0); crit = true; if (src.flags && src.flags.fury) khFrontFury(G, src, 5 + (src.flags.t_furymax || 0)) }
   d = Math.floor(d + .5); let abs = 0;
+  if(tg.pk?.life&&!(d=ntLifeDamage(G,src,tg,d,o)))return 0;
   if(G.night && tg.team===1 && !(d=ntDamage(G,src,tg,d,o)))return 0;
   if(tg.khShell>0&&tg.khUntil>G.t&&d>0){
    const taken=Math.min(d,tg.khShell);d-=taken;tg.khShell-=taken;

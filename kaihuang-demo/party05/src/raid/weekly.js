@@ -58,6 +58,7 @@ function khRaidResetPreview(save,ch,wk,stillOpen,gift){
       before[field]=week;
       const current=after[field]||week;
       after[field]={...current,done:current.done.filter(b=>!done.includes(b))};
+      if(done.some(b=>b.startsWith('nt_')))delete after[field].ntVisit;
     }
     Object.assign(ch,after);
     const prev=save[flag];save[flag]=used()+1;

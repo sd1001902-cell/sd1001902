@@ -469,10 +469,16 @@ const NT_TERROR=(()=>{
   }
   function plan(g,b,n,u,st){
     const list=[];
+    // 按本波结算前能跑出的距离选方向。分散圈一直跟人，仍按队友间距选点。
+    const speed=u.spd*(hasBuff(u,'slow')?.6:1);
+    const reach=st.first.w.spread?Infinity:Math.max(0,st.first.at-g.t-TICK)*speed;
     const rings=[0,45,85,130,180,240,310,390],ang=16;
     for(const r of rings)for(let i=0;i<(r?ang:1);i++){
-      const t=i*TAU/ang+(u.id%7)*.11,x=u.x+dcos(t)*r,y=u.y+dsin(t)*r;
-      list.push({x,y,v:score(g,b,u,st,x,y)});
+      const t=i*TAU/ang+(u.id%7)*.11,c=dcos(t),s=dsin(t),x=u.x+c*r,y=u.y+s*r;
+      let v=score(g,b,u,st,x,y);
+      // 在命中半径外多留 4 点余量。赶不到的安全点仍优于留在危险区，避免原地不动。
+      if(r>reach&&unsafe(st.danger,u.x+c*reach,u.y+s*reach,u.r*.4+4))v+=20;
+      list.push({x,y,v});
     }
     list.sort((p,q)=>p.v-q.v);
     let best=null,bv=1e9;

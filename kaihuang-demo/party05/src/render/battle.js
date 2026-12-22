@@ -665,10 +665,12 @@ function render(G, al) {
   if (P.alive) { const [X, Y] = W2S(pxw, pyw), rr = (P.r + 7) * Z, col = inDanger ? '255,70,50' : '255,214,120', pu = inDanger ? .5 + .5 * Math.sin(t * 18) : 0; c.fillStyle = 'rgba(' + col + ',' + (.14 + pu * .2) + ')'; c.beginPath(); c.ellipse(X, Y, rr, rr * KY, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(' + col + ',.98)'; c.lineWidth = 2.2 + pu * 1.5; c.stroke(); for (const u of G.party) if (hasBuff(u, 'burn') && u.alive) { const [x2, y2] = W2S(lerp(u.px, u.x, al), lerp(u.py, u.y, al)); c.strokeStyle = 'rgba(255,150,60,.7)'; c.lineWidth = 1.4; c.setLineDash([3, 4]); c.beginPath(); c.ellipse(x2, y2, (u.r + 2) * Z, (u.r + 2) * Z * KY, 0, 0, TAU); c.stroke(); c.setLineDash([]) } }
   // 按远近排着画：景物、人、怪、飞行物
   for (const p of SCENE.props) if (vis(p.x, p.y, 200)) list.push([p.y, 0, p]); for (const p of G.pillars) if (vis(p.x,p.y,200)) list.push([p.y, 5, p]); for (const u of G.party) if (u.pet && u.alive && vis(u.pet.x,u.pet.y,110)) list.push([u.pet.y, 6, u]); for (const p of G.proj) if (vis(p.x,p.y,p.k === 'meteor' ? 420 : 150)) list.push([p.y + 4, 2, p]);
+  if(G.dgId==='night')ntDistrictCast(G,list,vis);
   anList(list);      /* 攻击动作里立着的特效（晶刺、水柱、落羽）和打在人身上的（咬、爪痕），跟人一起按远近排（41_anim.js） */
   let behindBoss=false, mask=null;
   list.sort((a, b) => a[0] - b[0]);
   for (const [, k, o] of list) {
+    if(k===37){ntDrawCitizen(c,G,o,Z,t);continue}
     if (k === 0) {
       const [X, Y] = W2S(o.x, o.y), sp = o.sp, sz = Z * (o.sc || 1), hide = o.k === 'tree' && o.y > pyw && o.y - pyw < 190 && Math.abs(o.x - pxw) < 70;      // 树挡住自己的时候让它变淡
       if (hide) c.globalAlpha = .3; c.drawImage(sp.cv, X - sp.ax * sz, Y - sp.ay * sz, sp.w * sz, sp.h * sz); c.globalAlpha = 1;

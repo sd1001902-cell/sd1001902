@@ -38,6 +38,9 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include raid/duties.js */
 /* @include combat/tuning.js */
 /* @include raid/night-court.js */
+/* @include raid/night-life.js */
+/* @include raid/night-atlas.js */
+/* @include raid/night-districts.js */
 /* @include raid/night.js */
 /* @include raid/night-bridge.js */
 /* @include raid/night-manor.js */
@@ -77,6 +80,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include audio/sound.js */
 /* @include render/raid-map.js */
 /* @include render/night.js */
+/* @include render/night-world.js */
 /* @include render/battle.js */
 /* @include render/telegraphs.js */
 /* @include art/mounts.js */
