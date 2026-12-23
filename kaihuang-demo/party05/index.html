@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="74f5e40109d3">
+<meta name="kh-ver" content="30b73bf55369">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -15196,9 +15196,12 @@ function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof k
 function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; eachSkillBar(ch, lvLearn); if(typeof khCollectSync==='function')khCollectSync(ch,true); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i){
 if(!SAVE.chars[i])return false;
+const priorStable=SAVE.khStable;
+khRetireMounts(SAVE,SAVE.chars[i]);
 const before=SAVE.cur,prior=CH,[ch]=SAVE.chars.splice(i,1);
 SAVE.cur=-1;CH=null;
 if(saveGame())return true;
+if(priorStable===undefined)delete SAVE.khStable;else SAVE.khStable=priorStable;
 SAVE.chars.splice(i,0,ch);SAVE.cur=before;CH=prior;return false;
 }
 function weekKey(t) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d.getTime()) }
@@ -15876,8 +15879,45 @@ if(!khMountDrop(boss))return 0;
 if(boss==='nt_dragon'||boss==='tq_gonggong'||boss==='t_taotie')return .02;
 return DROP_N[boss] ? .003 : MOB[boss]?.elite&&!MOB[boss].boss ? .001 : .005
 }
-function khSelectedRide(ch){return ch?.ksDress?.stag&&khMountOwned(ch,'starstag')?'starstag':ch?.khSaddle}
-function khMountOwned(ch,id){if(id==='starstag')return !!ch&&ksScore(ch)>=1200;return !!(ch?.mounts?.[id]&&Object.hasOwn(KH_MOUNTS,id))}
+function khPersonalMount(ch,id){
+return id==='starstag'?!!ch&&ksScore(ch)>=1200:ch?.mounts?.[id]
+}
+function khSaveHasMount(save,id){
+return !!save.khStable?.[id]||save.chars.some(c=>khPersonalMount(c,id))
+}
+function khMountOwned(ch,id){
+if(!ch||!Object.hasOwn(KH_MOUNTS,id))return false;
+return SAVE.chars.includes(ch)?khSaveHasMount(SAVE,id):!!khPersonalMount(ch,id)
+}
+function khMountRecord(save,id){
+let best=save.khStable?.[id];
+for(const c of save.chars){
+const m=khPersonalMount(c,id);
+if(!m)continue;
+const f=c.khFinds?.[id],at=m.time||f?.at;
+const time=Number.isFinite(at)&&at>0&&at<=8640000000000000?at:0;
+if(best&&(!time||best.time&&best.time<=time))continue;
+best={time};
+for(const key of ['source','boss','kills','roll','partySize','contestants']){
+const v=m[key]??f?.[key];
+if(key==='source'||key==='boss'){
+if(typeof v==='string')best[key]=v.slice(0,256);
+}else if(Number.isSafeInteger(v)&&v>=0)best[key]=v;
+}
+}
+return best
+}
+function khRetireMounts(save,ch){
+const kept={...save.khStable};
+for(const id of KH_MOUNT_IDS)if(khPersonalMount(ch,id))kept[id]=khMountRecord(save,id);
+if(Object.keys(kept).length)save.khStable=kept
+}
+function khSelectedRide(ch){
+if(!ch)return '';
+if(ch.ksDress?.stag&&khMountOwned(ch,'starstag'))return 'starstag';
+if(ch.khSaddle)return ch.khSaddle;
+return KH_MOUNT_IDS.find(id=>khMountOwned(ch,id))||''
+}
 function khMountGrant(ch,id,meta={}){
 if(id==='starstag'||!ch||!Object.hasOwn(KH_MOUNTS,id)||khMountOwned(ch,id))return false;
 const boss=meta.boss||'',source=meta.source||MOB[boss]?.n||KH_MOUNTS[id].source;
@@ -15889,12 +15929,13 @@ if(meta.kills!=null)m.kills=meta.kills;
 else if(boss&&ch.dg?.[boss])m.kills=ch.dg[boss];
 if(!ch.mounts)ch.mounts={};
 ch.mounts[id]=m;
-if(!ch.khSaddle)ch.khSaddle=id;
+if(!ch.khSaddle&&!ch.ksDress?.stag)ch.khSaddle=id;
 if(typeof khRemember==='function')khRemember(ch,id,m);
 return true
 }
 const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
 const KH_JUKUN_DIGEST='rrVHyWaWLmRLKVT_NoF772M6CbRiJAFOO4rJnQHJSjQ';
+const KH_GOLD_GIFT={prefix:'JB',digest:'YxydsZTpD5Kx3ci75ZcCYX-VxS1cjndsVNW53ft3eZs',amount:20000};
 const KH_RAID_GIFT={prefix:'RR',digest:'285cZN7-LkRt8ZDlmynTQd_WkBysU8vwya1w7gMMvFE'};
 const KH_RAID_GIFT2={prefix:'RS',digest:'uWXFfzY24jVVnO43DizipzUeUC9UGMz7uAz_46Czmjc',flag:'khRaidResetGift2',max:5};
 const KH_STABLE_GIFTS={
@@ -15908,7 +15949,8 @@ const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐�
 async function khRedeemGift(raw,stillOpen){
 const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
 if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
-const code=khNormalizeGift(raw);
+const code=khNormalizeGift(signed);
+if(code.startsWith(KH_GOLD_GIFT.prefix))return khRedeemGold(code,stillOpen);
 if(code.startsWith(KH_RAID_GIFT.prefix)){
 const save=SAVE,ch=CH,wk=weekKey(Date.now());
 const error=await khGiftCheck(KH_RAID_GIFT,code);
@@ -15938,6 +15980,32 @@ return e2?{error:e2}:{message:'「'+ITEM[KH_LEGEND_GIFT.item].n+'」已放进背
 const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
 const error=await khRedeemMount(id,code,stillOpen);
 return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
+}
+async function khRedeemGold(code,stillOpen){
+const save=SAVE,ch=CH;
+const active=()=>ch&&stillOpen()&&SCREEN==='pop'&&!G&&save===SAVE&&ch===CH&&save.chars[save.cur]===ch;
+const invalid={error:'请用领取金币的角色回到主城，重新打开兑换码页面。'};
+if(!active())return invalid;
+const error=await khGiftCheck(KH_GOLD_GIFT,code);
+if(error)return {error};
+if(!active())return invalid;
+try{
+if(KC.busy)await KC.busy;
+if(!active())return invalid;
+if(KC.active)kcValid();
+if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)throw Error()
+}catch{return {error:'请先处理存档同步提示，兑换码未使用。'}}
+if(save.khGoldGift)return {error:'本存档已领取过这份金币。'};
+const prior=ch.gold,amount=KH_GOLD_GIFT.amount;
+if(!Number.isSafeInteger(prior)||prior<0||!Number.isSafeInteger(prior+amount))return {error:'金币余额异常，兑换码未使用。'};
+ch.gold=prior+amount;save.khGoldGift=1;
+let written=false;
+try{written=saveGame()}catch{}
+if(!written){
+ch.gold=prior;delete save.khGoldGift;
+return {error:'保存失败，金币未变，兑换码未使用。'}
+}
+return {message:'获得 '+amount+' 金币，当前余额 '+ch.gold+' 金币。'}
 }
 function khEquipmentGift(save,ch,gift){
 const ice=gift===KH_ICE_GIFT,source=gift.source;
@@ -16015,9 +16083,10 @@ function khStableClaim(save,ch,id,flag){
 if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return flag?'请回主城，在设置中重新打开兑换码页面。':'请重新打开坐骑页。';
 const name=KH_MOUNTS[id].n;
 if(flag&&save[flag])return '这份存档已领取过'+name+'。';
-if(khMountOwned(ch,id))return '当前角色已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');
+if(khMountOwned(ch,id))return '本存档已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');
 if(!flag&&ch.khKunScales!==KH_KUN_COST)return '巨鲲碎片不足。';
 const draft={mounts:{...ch.mounts},khFinds:{...ch.khFinds}};
+if(ch.ksDress)draft.ksDress={...ch.ksDress};
 if(draft.khFinds[id])draft.khFinds[id]={...draft.khFinds[id]};
 const source=flag?'驿站赠礼':'北冥回响 · 巨鲲碎片兑换';
 if(!khMountGrant(draft,id,{source})||!khMountChoose(draft,id))return '领取失败，请重试。';
@@ -16072,8 +16141,9 @@ ch.khSaddle=id;
 ch.khMounted=1;return true
 }
 function khRideOf(ch){
+if(!ch?.khMounted)return '';
 const id=khSelectedRide(ch);
-return id&&ch.khMounted&&khMountOwned(ch,id)?id:''
+return id&&khMountOwned(ch,id)?id:''
 }
 function khRideInFight(g){
 if(!g)return false;
@@ -17367,7 +17437,7 @@ return k==='stag'?khRideOf(ch)==='starstag':k==='cape'||k==='glint'?!!d?.[k]:d?.
 }
 function ksWear(ch,k,save){
 const row=KS_MEDALS.find(a=>a[1]===k);
-if(!row||ksScore(ch)<row[0])return false;
+if(!row||(k==='stag'?!khMountOwned(ch,'starstag'):ksScore(ch)<row[0]))return false;
 const was=ch.ksDress,ride=ch.khMounted;
 const d=ch.ksDress={...was};
 if(k==='stag'){if(khRideOf(ch)==='starstag')ch.khMounted=0;else khMountChoose(ch,'starstag')}
@@ -50218,6 +50288,17 @@ need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
 if(repair)khRepair(save);
 if(save.t!==undefined)need(time(save.t),'存档时间异常');
 if(save.khRev!==undefined)need(int(save.khRev,0,Number.MAX_SAFE_INTEGER-1),'存档版本号异常');
+if(save.khStable!==undefined){
+need(obj(save.khStable),'共享坐骑记录异常');
+for(const [id,r] of Object.entries(save.khStable)){
+need(own(KH_MOUNTS,id)&&obj(r)&&time(r.time),'共享坐骑来源异常');
+for(const [k,x] of Object.entries(r)){
+if(k==='time')continue;
+need(k==='source'||k==='boss'?str(x,256):['kills','roll','partySize','contestants'].includes(k)&&int(x),'共享坐骑详情异常');
+}
+}
+}
+if(save.khGoldGift!==undefined)need(save.khGoldGift===1,'金币赠礼记录异常');
 if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记录异常');
 if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异常');
 if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置码记录异常');
@@ -50442,7 +50523,7 @@ if(ch.khOrTry!==undefined)
 need(obj(ch.khOrTry)&&Object.entries(ch.khOrTry).every(([id,r])=>orange(id)&&obj(r)&&int(r.lv,0,KS_TOP)&&int(r.boss,0,1)),'天赋橙装试炼异常');
 if(ch.khOrWeek!==undefined)need(obj(ch.khOrWeek)&&int(ch.khOrWeek.wk)&&int(ch.khOrWeek.n,1,2),'秘境每周碎片异常');
 if(ch.khOrPity!==undefined)need(int(ch.khOrPity,1,KH_ORANGE_PITY),'天赋橙装计数异常');
-if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&ch.mounts?.[ch.khSaddle],'当前坐骑异常');
+if(ch.khSaddle)need(own(KH_MOUNTS,ch.khSaddle)&&khSaveHasMount(save,ch.khSaddle),'当前坐骑异常');
 if(ch.khStash!==undefined)need(list(ch.khStash)&&ch.khStash.every(r=>item(r?.id)),'待领取物品异常');
 if(ch.keystone!=null)need(obj(ch.keystone)&&KS_DG.includes(ch.keystone.dg)&&int(ch.keystone.lv,KS_MIN,KS_TOP)&&int(ch.keystone.wk),'镇石记录异常');
 if(ch.ksBest!==undefined)need(obj(ch.ksBest)&&Object.entries(ch.ksBest).every(([d,r])=>KS_DG.includes(d)&&obj(r)&&int(r.lv,KS_MIN,KS_TOP)&&int(r.time,0,86400)&&typeof r.inTime==='boolean'),'秘境成绩异常');
@@ -55627,6 +55708,24 @@ function khMountTap(g,p) {
   khMountToggle(g);
   return true
 }
+// 马蹄快捷键与坐骑页共用保存逻辑。保存失败时不切换画面或写入共享收藏。
+function khSaveRide(g,id,claim=false){
+  const ch=CH,before={};
+  for(const k of ['khMounted','khSaddle','ksDress','mounts','khFinds'])before[k]=ch[k];
+  if(claim){
+    if(!khMountClaimable(ch,id))return false;
+    ch.mounts={...ch.mounts};ch.khFinds={...ch.khFinds};
+    if(ch.khFinds[id])ch.khFinds[id]={...ch.khFinds[id]};
+    khMountGrant(ch,id,{source:KH_MOUNTS[id].source});
+  }
+  if(khRideOf(ch)===id)ch.khMounted=0;
+  else if(!khMountChoose(ch,id))return false;
+  if(!saveGame()){
+    for(const [k,v] of Object.entries(before))if(v===undefined)delete ch[k];else ch[k]=v;
+    toast('未能保存，坐骑未变更');return false
+  }
+  khMountSync(g,ch);return true
+}
 function khMountToggle(g) {
   if(!khMountAvailable(g))return;
   if(g.kind==='bg'&&khRideInFight(g)){toast('战场交锋中，脱战后才能骑乘','mount');return}
@@ -55636,8 +55735,7 @@ function khMountToggle(g) {
     khMountPage(()=>{PAUSED=false;ACC=0;uiShow('')},'horse');
     return
   }
-  CH.khMounted=CH.khMounted?0:1;
-  khMountSync(g,CH);saveGame();
+  if(!khSaveRide(g,khSelectedRide(CH)))return;
   if(CH.khMounted){
     sfx('open',.75);
     toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
@@ -55700,7 +55798,7 @@ function khGiftDialog(){
   popup('兑换码',
     '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
     '<input id="khGiftCode" type="text" maxlength="128" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">'+
-    '<div id="khGiftNote" role="status">每个兑换码限本存档使用一次。坐骑领取后自动骑乘，团本重置需另行确认。</div></div>',
+    '<div id="khGiftNote" role="status">坐骑全角色共享，金币发给当前角色。团本重置需另行确认。</div></div>',
     [{t:'立即兑换',big:1,fn:submit},{t:'返回设置',fn:()=>{input.value='';input.blur();back()}}]);
   const input=$('#khGiftCode'),note=$('#khGiftNote');
   const active=()=>SCREEN==='pop'&&(scope?scope.isConnected&&$('#khResetScope')===scope:input.isConnected&&$('#khGiftCode')===input);
@@ -55747,9 +55845,9 @@ function khMountPage(back,selected) {
   };
   const draw=()=>{
     const M=KH_MOUNTS[id],n=KH_MOUNT_IDS.filter(k=>khMountOwned(CH,k)).length;
-    const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=CH.mounts?.[id]||{};
+    const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=khMountRecord(SAVE,id)||{};
     const w=Math.max(430,Math.min(640,LW-SAFE.l-SAFE.r-80));
-    const title='坐骑　'+n+' / '+KH_MOUNT_IDS.length;
+    const title='坐骑　'+n+' / '+KH_MOUNT_IDS.length+'　·　全角色共享';
     const cells=KH_MOUNT_IDS.map(k=>{
       const m=KH_MOUNTS[k],have=khMountOwned(CH,k);
       return '<button type="button" class="khHorseTile'+(id===k?' focus':'')+(have?' have':'')+'" data-stable="'+k+'" style="--mt:'+QCOL[m.q]+'" aria-label="'+m.n+(active===k?' · 骑乘中':have?' · 已收藏':' · 未获得')+'" aria-pressed="'+(id===k)+'">'+
@@ -55778,10 +55876,9 @@ function khMountPage(back,selected) {
     const btn=[];
     const canClaim=khMountClaimable(CH,id);
     const equip=()=>{
-      if(canClaim&&khMountGrant(CH,id,{source:M.source}))khChime('talent');
-      if(active===id)CH.khMounted=0;
-      else if(!khMountChoose(CH,id))return;
-      khMountSync(G,CH);saveGame();draw()
+      if(!khSaveRide(G,id,canClaim))return;
+      if(canClaim)khChime('talent');
+      draw()
     };
     const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
     if(kun&&!owned)btn.push({t:ready&&!G?'碎片兑换':'碎片来源',big:ready&&!G,fn:()=>khKunDialog(draw)});
@@ -56408,7 +56505,12 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const index=hero=>indexes[+hero]??=khJournalIndex(ch,G,hero);
   let {places,byBoss,sources}=index(ITEM[pick]?!!ITEM[pick].heroic:heroic), thisWeek;
   const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'传说',mount:'坐骑',wish:'心愿',found:'首获'};
-  const all=Object.values(ITEM), seen=id=>id==='starstag'?khMountOwned(ch,id):!!ch.khFinds?.[id], wanted=id=>khWished(ch,id);
+  const finds={...ch.khFinds};
+  for(const id of KH_MOUNT_IDS){
+    const m=khMountRecord(SAVE,id);
+    if(m)finds[id]={...m,at:m.time}
+  }
+  const all=Object.values(ITEM), seen=id=>!!finds[id], wanted=id=>khWished(ch,id);
   const owned=id=>khHeldState(ch,id), slotName=s=>({ring:'戒指',trinket:'饰品'})[s]||SLOT_N[s];
   const usable=id=>!!khCatalogMount(id)||canUse(ch.cls,ITEM[id]);
   const kunSource=boss=>KH_KUN_BOSSES.includes(boss);
@@ -56424,7 +56526,8 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const pad=n=>String(n).padStart(2,'0');
   const time=at=>{const d=new Date(at);return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
   function firstFind(id) {
-    const r=ch.khFinds?.[id];if(!r)return '';
+    const r=finds[id];if(!r)return '';
+    if(id==='starstag')return '<div class="jFirst">本存档已达成 1200 秘境分，所有角色均可骑乘。</div>';
     if(!r.at)return '<div class="jFirst">旧存档已收录，首获时间不详。</div>';
     const fo=byBoss[r.boss], origin=fo?(ITEM[id]?.heroic?'英雄 · ':'')+fo.place.n+' · '+fo.n:MOB[r.boss]?.n||r.source||'';
     const dice=r.dice?.length>1?'同点加掷 '+r.dice.join(' → '):(r.choice==='greed'?'贪婪':r.choice==='need'?'需求':'掷出')+' '+r.roll;
@@ -56521,13 +56624,13 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
-    const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团坐骑':'个人坐骑']].filter(([k])=>info[k])
+    const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落']].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
       (KH_ORANGE_PLACES.includes(place.id)?'<span>天赋橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
     const list=rows.filter(x=>!state.mine||usable(x.id)).sort((a,b)=>+(b.id===state.focus)-+(a.id===state.focus)||+wanted(b.id)-+wanted(a.id)||tierOrder[a.kind]-tierOrder[b.kind]);
     const cards=list.map(r=>{
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
-      const label=khCatalogMount(r.id)?(item.team?'全团坐骑':'个人坐骑'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
+      const label=khCatalogMount(r.id)?(item.team?'全团掷点':'个人掉落'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
       return '<button class="jDrop'+(r.id===state.focus?' jMark':'')+'" data-jdrop="'+r.id+'">'+icon(r.id,33)+'<span>'+tag(r.id)+
        '<small>'+esc(label)+(place.raid&&item.il?' · 装等 '+item.il:'')+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
     }).join('');
@@ -56568,7 +56671,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   function items() {
     const {tab,mine,slot}=state;
     if(tab==='wish')return (ch.khWish||[]).filter(khCatalogItem).reverse().concat(wanted('starstag')?['starstag']:[]);
-    if(tab==='found')return Object.keys(ch.khFinds||{}).filter(khCatalogItem).sort((a,b)=>ch.khFinds[b].at-ch.khFinds[a].at).concat(seen('starstag')?['starstag']:[]);
+    if(tab==='found')return Object.keys(finds).filter(khCatalogItem).sort((a,b)=>finds[b].at-finds[a].at);
     if(tab==='mount')return KH_MOUNT_IDS;
     if(tab==='legend'){
       // 未获得的两阶也要能从图鉴、首获和心愿列表直接定位到详情。
@@ -61396,12 +61499,13 @@ function ksMedalHeader(ch,button){
 return button('ksmedals','','<strong>秘境分 '+ksScore(ch)+' · 奖励 ›</strong><small>'+ksRecordLine(ch)+'</small>','ks-record-btn');
 }
 function ksMedalPanel(ch,button){
-const s=ksScore(ch),w=ksWeakest(ch),next=KS_MEDALS.find(([n])=>s<n);
+const s=ksScore(ch),w=ksWeakest(ch),unlocked=(n,k)=>k==='stag'?khMountOwned(ch,'starstag'):s>=n;
+const next=KS_MEDALS.find(([n,k])=>!unlocked(n,k));
 const weekly=ch.khOrWeek,got=weekly&&!khWeekChanged(weekly.wk,weekKey(Date.now()))?weekly.n:0;
 const rows=KS_MEDALS.map(([n,k,label,name])=>{
-const on=ksShows(ch,k);
-return '<div class="ks-honor-row'+(s>=n?' earned':'')+'"><b>'+n+'</b><span>'+label+'</span><strong>'+name+'</strong>'+
-(s>=n?button('kswear',k,on?k==='stag'?'下马':'卸下':k==='stag'?'骑乘':'穿戴',on?'ms-on':'btn'):'<small>还差 '+(n-s)+' 分</small>')+'</div>';
+const on=ksShows(ch,k),earned=unlocked(n,k);
+return '<div class="ks-honor-row'+(earned?' earned':'')+'"><b>'+n+'</b><span>'+(earned&&s<n?'共享':label)+'</span><strong>'+name+'</strong>'+
+(earned?button('kswear',k,on?k==='stag'?'下马':'卸下':k==='stag'?'骑乘':'穿戴',on?'ms-on':'btn'):'<small>还差 '+(n-s)+' 分</small>')+'</div>';
 }).join('');
 const scores=KS_DG.map(dg=>{
 const b=ch.ksBest?.[dg];
@@ -61410,7 +61514,7 @@ return '<div><b>'+esc(ksDgN(dg))+'</b><span>'+(b?b.lv+' 层 · '+(b.inTime?'限�
 const mark=s>=1700?'碑上留名 · '+esc(ch.name):next?'再得 '+(next[0]-s)+' 分 · '+next[3]:'';
 return '<div class="ms-mask ks-honors"><div><header><b>秘境碑　'+s+' 分</b><span>'+mark+'</span>'+button('kscancel','','返回','btn')+'</header>'+
 '<div class="ks-scroll"><div class="ks-honor-hint">追赶目标　'+ksRecordLine(ch)+'<br>优先补分　'+esc(ksDgN(w.dg))+' · 当前 '+w.n+' 分</div>'+
-'<div class="ks-dg-best">'+scores+'</div><small>每周首通限时　8 层 '+(got>=1?'✓':'○')+'　10 层 '+(got>=2?'✓':'○')+'　各 1 枚晨星碎片，高层可一次领齐。</small>'+rows+'<small>各本只计最好一次，达标自动解锁。外观不增加战斗属性，坐骑也可在驿站选择。</small></div></div></div>';
+'<div class="ks-dg-best">'+scores+'</div><small>每周首通限时　8 层 '+(got>=1?'✓':'○')+'　10 层 '+(got>=2?'✓':'○')+'　各 1 枚晨星碎片，高层可一次领齐。</small>'+rows+'<small>各本只计最好一次。逐月灵鹿全角色共享，其他奖励按个人秘境分解锁。</small></div></div></div>';
 }
 // 主城的见闻入口和旧故交录共用页面。不要在战斗帧模拟社交或绘制档案。
 function khGazetteCity(sc){

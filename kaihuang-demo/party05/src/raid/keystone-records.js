@@ -51,7 +51,7 @@ function ksShows(ch,k){
 }
 function ksWear(ch,k,save){
   const row=KS_MEDALS.find(a=>a[1]===k);
-  if(!row||ksScore(ch)<row[0])return false;
+  if(!row||(k==='stag'?!khMountOwned(ch,'starstag'):ksScore(ch)<row[0]))return false;
   const was=ch.ksDress,ride=ch.khMounted;
   const d=ch.ksDress={...was};
   if(k==='stag'){if(khRideOf(ch)==='starstag')ch.khMounted=0;else khMountChoose(ch,'starstag')}

@@ -14,7 +14,12 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const index=hero=>indexes[+hero]??=khJournalIndex(ch,G,hero);
   let {places,byBoss,sources}=index(ITEM[pick]?!!ITEM[pick].heroic:heroic), thisWeek;
   const sections={boss:'首领',item:'散件',rare:'稀有',set:'套装',legend:'传说',mount:'坐骑',wish:'心愿',found:'首获'};
-  const all=Object.values(ITEM), seen=id=>id==='starstag'?khMountOwned(ch,id):!!ch.khFinds?.[id], wanted=id=>khWished(ch,id);
+  const finds={...ch.khFinds};
+  for(const id of KH_MOUNT_IDS){
+    const m=khMountRecord(SAVE,id);
+    if(m)finds[id]={...m,at:m.time}
+  }
+  const all=Object.values(ITEM), seen=id=>!!finds[id], wanted=id=>khWished(ch,id);
   const owned=id=>khHeldState(ch,id), slotName=s=>({ring:'戒指',trinket:'饰品'})[s]||SLOT_N[s];
   const usable=id=>!!khCatalogMount(id)||canUse(ch.cls,ITEM[id]);
   const kunSource=boss=>KH_KUN_BOSSES.includes(boss);
@@ -30,7 +35,8 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const pad=n=>String(n).padStart(2,'0');
   const time=at=>{const d=new Date(at);return d.getFullYear()+'.'+pad(d.getMonth()+1)+'.'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
   function firstFind(id) {
-    const r=ch.khFinds?.[id];if(!r)return '';
+    const r=finds[id];if(!r)return '';
+    if(id==='starstag')return '<div class="jFirst">本存档已达成 1200 秘境分，所有角色均可骑乘。</div>';
     if(!r.at)return '<div class="jFirst">旧存档已收录，首获时间不详。</div>';
     const fo=byBoss[r.boss], origin=fo?(ITEM[id]?.heroic?'英雄 · ':'')+fo.place.n+' · '+fo.n:MOB[r.boss]?.n||r.source||'';
     const dice=r.dice?.length>1?'同点加掷 '+r.dice.join(' → '):(r.choice==='greed'?'贪婪':r.choice==='need'?'需求':'掷出')+' '+r.roll;
@@ -127,13 +133,13 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const preview=place.foes.map(f=>'<button data-jboss="'+f.boss+'" aria-pressed="'+(boss===f.boss)+'">'+esc(f.n)+(chasing(f)?'<i class="jStar"> ★</i>':'')+'</button>').join('');
     const who=place.raid?(state.heroic?'英雄':'普通')+'十人团本':place.field?'野外精英':'五人副本';
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
-    const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团坐骑':'个人坐骑']].filter(([k])=>info[k])
+    const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落']].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
       (KH_ORANGE_PLACES.includes(place.id)?'<span>天赋橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
     const list=rows.filter(x=>!state.mine||usable(x.id)).sort((a,b)=>+(b.id===state.focus)-+(a.id===state.focus)||+wanted(b.id)-+wanted(a.id)||tierOrder[a.kind]-tierOrder[b.kind]);
     const cards=list.map(r=>{
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
-      const label=khCatalogMount(r.id)?(item.team?'全团坐骑':'个人坐骑'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
+      const label=khCatalogMount(r.id)?(item.team?'全团掷点':'个人掉落'):item.setCls?clsN(item.setCls,ch.fac):slotName(item.slot);
       return '<button class="jDrop'+(r.id===state.focus?' jMark':'')+'" data-jdrop="'+r.id+'">'+icon(r.id,33)+'<span>'+tag(r.id)+
        '<small>'+esc(label)+(place.raid&&item.il?' · 装等 '+item.il:'')+' · '+rate+'</small></span>'+mark(r.id)+(seen(r.id)?'<i class="jHave">✓</i>':'')+'</button>';
     }).join('');
@@ -174,7 +180,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   function items() {
     const {tab,mine,slot}=state;
     if(tab==='wish')return (ch.khWish||[]).filter(khCatalogItem).reverse().concat(wanted('starstag')?['starstag']:[]);
-    if(tab==='found')return Object.keys(ch.khFinds||{}).filter(khCatalogItem).sort((a,b)=>ch.khFinds[b].at-ch.khFinds[a].at).concat(seen('starstag')?['starstag']:[]);
+    if(tab==='found')return Object.keys(finds).filter(khCatalogItem).sort((a,b)=>finds[b].at-finds[a].at);
     if(tab==='mount')return KH_MOUNT_IDS;
     if(tab==='legend'){
       // 未获得的两阶也要能从图鉴、首获和心愿列表直接定位到详情。

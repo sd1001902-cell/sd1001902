@@ -161,8 +161,11 @@ function pickChar(i) { SAVE.cur = i; CH = SAVE.chars[i] || null; if(CH&&typeof k
 function addChar(ch) { if (SAVE.chars.length >= CHAR_MAX) return false; eachSkillBar(ch, lvLearn); if(typeof khCollectSync==='function')khCollectSync(ch,true); SAVE.chars.push(ch); pickChar(SAVE.chars.length - 1); saveGame(); return true }
 function delChar(i){
   if(!SAVE.chars[i])return false;
+  const priorStable=SAVE.khStable;
+  khRetireMounts(SAVE,SAVE.chars[i]);
   const before=SAVE.cur,prior=CH,[ch]=SAVE.chars.splice(i,1);
   SAVE.cur=-1;CH=null;
   if(saveGame())return true;
+  if(priorStable===undefined)delete SAVE.khStable;else SAVE.khStable=priorStable;
   SAVE.chars.splice(i,0,ch);SAVE.cur=before;CH=prior;return false;
 }

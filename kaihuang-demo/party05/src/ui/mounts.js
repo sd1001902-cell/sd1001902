@@ -44,6 +44,24 @@ function khMountTap(g,p) {
   khMountToggle(g);
   return true
 }
+// 马蹄快捷键与坐骑页共用保存逻辑。保存失败时不切换画面或写入共享收藏。
+function khSaveRide(g,id,claim=false){
+  const ch=CH,before={};
+  for(const k of ['khMounted','khSaddle','ksDress','mounts','khFinds'])before[k]=ch[k];
+  if(claim){
+    if(!khMountClaimable(ch,id))return false;
+    ch.mounts={...ch.mounts};ch.khFinds={...ch.khFinds};
+    if(ch.khFinds[id])ch.khFinds[id]={...ch.khFinds[id]};
+    khMountGrant(ch,id,{source:KH_MOUNTS[id].source});
+  }
+  if(khRideOf(ch)===id)ch.khMounted=0;
+  else if(!khMountChoose(ch,id))return false;
+  if(!saveGame()){
+    for(const [k,v] of Object.entries(before))if(v===undefined)delete ch[k];else ch[k]=v;
+    toast('未能保存，坐骑未变更');return false
+  }
+  khMountSync(g,ch);return true
+}
 function khMountToggle(g) {
   if(!khMountAvailable(g))return;
   if(g.kind==='bg'&&khRideInFight(g)){toast('战场交锋中，脱战后才能骑乘','mount');return}
@@ -53,8 +71,7 @@ function khMountToggle(g) {
     khMountPage(()=>{PAUSED=false;ACC=0;uiShow('')},'horse');
     return
   }
-  CH.khMounted=CH.khMounted?0:1;
-  khMountSync(g,CH);saveGame();
+  if(!khSaveRide(g,khSelectedRide(CH)))return;
   if(CH.khMounted){
     sfx('open',.75);
     toast(KH_MOUNTS[khSelectedRide(CH)].n+(khRideInFight(g)?' · 战斗中保持原速':g.kind==='field'?' · 移速 +60%':' · 移速 +35%'),'ride-on')
@@ -117,7 +134,7 @@ function khGiftDialog(){
   popup('兑换码',
     '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
     '<input id="khGiftCode" type="text" maxlength="128" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">'+
-    '<div id="khGiftNote" role="status">每个兑换码限本存档使用一次。坐骑领取后自动骑乘，团本重置需另行确认。</div></div>',
+    '<div id="khGiftNote" role="status">坐骑全角色共享，金币发给当前角色。团本重置需另行确认。</div></div>',
     [{t:'立即兑换',big:1,fn:submit},{t:'返回设置',fn:()=>{input.value='';input.blur();back()}}]);
   const input=$('#khGiftCode'),note=$('#khGiftNote');
   const active=()=>SCREEN==='pop'&&(scope?scope.isConnected&&$('#khResetScope')===scope:input.isConnected&&$('#khGiftCode')===input);
@@ -164,9 +181,9 @@ function khMountPage(back,selected) {
   };
   const draw=()=>{
     const M=KH_MOUNTS[id],n=KH_MOUNT_IDS.filter(k=>khMountOwned(CH,k)).length;
-    const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=CH.mounts?.[id]||{};
+    const active=khRideOf(CH),owned=khMountOwned(CH,id),meta=khMountRecord(SAVE,id)||{};
     const w=Math.max(430,Math.min(640,LW-SAFE.l-SAFE.r-80));
-    const title='坐骑　'+n+' / '+KH_MOUNT_IDS.length;
+    const title='坐骑　'+n+' / '+KH_MOUNT_IDS.length+'　·　全角色共享';
     const cells=KH_MOUNT_IDS.map(k=>{
       const m=KH_MOUNTS[k],have=khMountOwned(CH,k);
       return '<button type="button" class="khHorseTile'+(id===k?' focus':'')+(have?' have':'')+'" data-stable="'+k+'" style="--mt:'+QCOL[m.q]+'" aria-label="'+m.n+(active===k?' · 骑乘中':have?' · 已收藏':' · 未获得')+'" aria-pressed="'+(id===k)+'">'+
@@ -195,10 +212,9 @@ function khMountPage(back,selected) {
     const btn=[];
     const canClaim=khMountClaimable(CH,id);
     const equip=()=>{
-      if(canClaim&&khMountGrant(CH,id,{source:M.source}))khChime('talent');
-      if(active===id)CH.khMounted=0;
-      else if(!khMountChoose(CH,id))return;
-      khMountSync(G,CH);saveGame();draw()
+      if(!khSaveRide(G,id,canClaim))return;
+      if(canClaim)khChime('talent');
+      draw()
     };
     const locked=G?.kind==='arena'||G?.kind==='bg'&&khRideInFight(G);
     if(kun&&!owned)btn.push({t:ready&&!G?'碎片兑换':'碎片来源',big:ready&&!G,fn:()=>khKunDialog(draw)});

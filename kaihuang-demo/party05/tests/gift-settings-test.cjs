@@ -7,8 +7,9 @@ const check=require('node:assert/strict');
 
 async function run(){
   loadGame();
-  addChar(newChar('seal','human','mage','测试'));
-  CH.khKunScales=3;SND_ON=false;
+  const nick=()=>'QA'+(SAVE.chars.length+1);
+  addChar(newChar('seal','human','mage',nick()));
+  SND_ON=false;
   const codes={};
   for(const id of ['jukun','kunpeng']){
     const gift=KH_STABLE_GIFTS[id];
@@ -39,6 +40,16 @@ async function run(){
     check.equal(view.title,'兑换码');
   };
   const claim=raw=>{nodes.khGiftCode.value=raw;return view.buttons[0].fn()};
+  // 未解锁时显示个人碎片、分难度首杀和兑换按钮。
+  const wk=weekKey(Date.now());
+  CH.raid={wk,done:['tq_kunpeng']};CH.khHeroWeek={wk,done:['tq_gonggong']};
+  const table=()=>[...khKunRoute(CH).matchAll(/<td>(.*?)<\/td>/g)].map(m=>m[1]);
+  check.deepEqual(table(),['本周已击杀','周首杀 +1','周首杀 +1','本周已击杀']);
+  CH.khHeroWeek.wk=0;
+  check.deepEqual(table(),['本周已击杀','周首杀 +1','周首杀 +1','周首杀 +1']);
+  CH.khKunScales=KH_KUN_COST;khMountPage(null,'jukun');
+  check.ok(view.buttons.some(b=>b.t==='碎片兑换'));
+  CH.khKunScales=3;
   openMenu('set');settings();
   await claim('无效');
   check.match(nodes.khGiftNote.textContent,/不正确/);
@@ -59,19 +70,20 @@ async function run(){
   for(const raw of Object.values(codes))check.ok(!JSON.stringify(SAVE).includes(raw));
   view.buttons[0].fn();
   check.ok(SCREEN==='menu'&&MENU_TAB==='set');
-  addChar(newChar('seal','human','warrior','测试乙'));
+  const caster=CH;
+  addChar(newChar('seal','human','warrior',nick()));
+  check.equal(khRideOf(CH),'');
+  check.deepEqual(table(),[],'已共享巨鲲，无须再刷碎片');
+  CH.khKunScales=KH_KUN_COST;
   for(const id of Object.keys(codes)){
     khMountPage(null,id);
+    check.ok(khMountOwned(CH,id));
+    check.ok(view.buttons.some(b=>b.t==='骑乘'));
+    check.ok(!view.buttons.some(b=>b.t==='碎片兑换'||b.t==='碎片来源'));
     check.ok(!nodes.khGiftCode&&!view.buttons.some(b=>b.t==='兑换码'));
   }
-  const wk=weekKey(Date.now());
-  CH.raid={wk,done:['tq_kunpeng']};CH.khHeroWeek={wk,done:['tq_gonggong']};
-  const table=()=>[...khKunRoute(CH).matchAll(/<td>(.*?)<\/td>/g)].map(m=>m[1]);
-  check.deepEqual(table(),['本周已击杀','周首杀 +1','周首杀 +1','本周已击杀']);
-  CH.khHeroWeek.wk=0;
-  check.deepEqual(table(),['本周已击杀','周首杀 +1','周首杀 +1','周首杀 +1']);
-  CH.khKunScales=KH_KUN_COST;khMountPage(null,'jukun');
-  check.ok(view.buttons.some(b=>b.t==='碎片兑换'));
+  check.equal(CH.khKunScales,KH_KUN_COST);
+  CH.raid={wk,done:['tq_kunpeng']};CH.khHeroWeek={wk:0,done:['tq_gonggong']};
   const reset=nonce(KH_RAID_GIFT.prefix);
   KH_RAID_GIFT.digest=digest(reset);
   raidMark(CH,'nt_dragon',true);
@@ -91,6 +103,7 @@ async function run(){
   use();use();
   check.equal(view.title,'兑换成功');
   check.ok(SAVE.khRaidResetGift&&SAVE.khJukunGift&&SAVE.khKunpengGift);
+  check.equal(caster.khKunScales,3);check.equal(khRideOf(caster),'kunpeng');
   check.deepEqual(CH.raid.done,['tq_kunpeng']);
   check.deepEqual(CH.khHeroWeek.done,[]);
   view.buttons[1].fn();await claim(reset);

@@ -35,9 +35,49 @@ function khMountChance(boss){
   if(boss==='nt_dragon'||boss==='tq_gonggong'||boss==='t_taotie')return .02;
   return DROP_N[boss] ? .003 : MOB[boss]?.elite&&!MOB[boss].boss ? .001 : .005
 }
-// 星鹿由历史成绩解锁，穿戴栏只存布尔开关，旧页面仍能使用原坐骑。
-function khSelectedRide(ch){return ch?.ksDress?.stag&&khMountOwned(ch,'starstag')?'starstag':ch?.khSaddle}
-function khMountOwned(ch,id){if(id==='starstag')return !!ch&&ksScore(ch)>=1200;return !!(ch?.mounts?.[id]&&Object.hasOwn(KH_MOUNTS,id))}
+// 旧档直接读取同一存档下的角色收藏。只有移除角色时才另存其解锁记录，查询不改存档。
+function khPersonalMount(ch,id){
+  return id==='starstag'?!!ch&&ksScore(ch)>=1200:ch?.mounts?.[id]
+}
+function khSaveHasMount(save,id){
+  return !!save.khStable?.[id]||save.chars.some(c=>khPersonalMount(c,id))
+}
+function khMountOwned(ch,id){
+  if(!ch||!Object.hasOwn(KH_MOUNTS,id))return false;
+  // 校验草稿、独立模拟和外部角色不能借用当前存档的收藏。
+  return SAVE.chars.includes(ch)?khSaveHasMount(SAVE,id):!!khPersonalMount(ch,id)
+}
+// 仅用于图鉴和删除时的归档。取最早有时间的来源，旧版布尔记录不虚构时间。
+function khMountRecord(save,id){
+  let best=save.khStable?.[id];
+  for(const c of save.chars){
+    const m=khPersonalMount(c,id);
+    if(!m)continue;
+    const f=c.khFinds?.[id],at=m.time||f?.at;
+    const time=Number.isFinite(at)&&at>0&&at<=8640000000000000?at:0;
+    if(best&&(!time||best.time&&best.time<=time))continue;
+    best={time};
+    for(const key of ['source','boss','kills','roll','partySize','contestants']){
+      const v=m[key]??f?.[key];
+      if(key==='source'||key==='boss'){
+        if(typeof v==='string')best[key]=v.slice(0,256);
+      }else if(Number.isSafeInteger(v)&&v>=0)best[key]=v;
+    }
+  }
+  return best
+}
+function khRetireMounts(save,ch){
+  const kept={...save.khStable};
+  for(const id of KH_MOUNT_IDS)if(khPersonalMount(ch,id))kept[id]=khMountRecord(save,id);
+  if(Object.keys(kept).length)save.khStable=kept
+}
+function khSelectedRide(ch){
+  if(!ch)return '';
+  if(ch.ksDress?.stag&&khMountOwned(ch,'starstag'))return 'starstag';
+  if(ch.khSaddle)return ch.khSaddle;
+  // 新角色直接使用第一匹已有坐骑。只有主动上马才记录选择。
+  return KH_MOUNT_IDS.find(id=>khMountOwned(ch,id))||''
+}
 function khMountGrant(ch,id,meta={}){
   if(id==='starstag'||!ch||!Object.hasOwn(KH_MOUNTS,id)||khMountOwned(ch,id))return false;
   const boss=meta.boss||'',source=meta.source||MOB[boss]?.n||KH_MOUNTS[id].source;
@@ -49,13 +89,14 @@ function khMountGrant(ch,id,meta={}){
   else if(boss&&ch.dg?.[boss])m.kills=ch.dg[boss];
   if(!ch.mounts)ch.mounts={};
   ch.mounts[id]=m;
-  if(!ch.khSaddle)ch.khSaddle=id;
+  if(!ch.khSaddle&&!ch.ksDress?.stag)ch.khSaddle=id;
   if(typeof khRemember==='function')khRemember(ch,id,m);
   return true
 }
 // 在设备上核对驿站赠礼。公开程序只保存摘要，领取标记随整份存档同步。
 const KH_KUNPENG_DIGEST='h54dxNyEIu5szUkiRha2hUQCg285_TOmNudjJBFHbfk';
 const KH_JUKUN_DIGEST='rrVHyWaWLmRLKVT_NoF772M6CbRiJAFOO4rJnQHJSjQ';
+const KH_GOLD_GIFT={prefix:'JB',digest:'YxydsZTpD5Kx3ci75ZcCYX-VxS1cjndsVNW53ft3eZs',amount:20000};
 const KH_RAID_GIFT={prefix:'RR',digest:'285cZN7-LkRt8ZDlmynTQd_WkBysU8vwya1w7gMMvFE'};
 // 第二张团本重置码：每份存档可用 5 次，次数记在 khRaidResetGift2。
 const KH_RAID_GIFT2={prefix:'RS',digest:'uWXFfzY24jVVnO43DizipzUeUC9UGMz7uAz_46Czmjc',flag:'khRaidResetGift2',max:5};
@@ -72,7 +113,8 @@ const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐�
 async function khRedeemGift(raw,stillOpen){
   const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
   if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
-  const code=khNormalizeGift(raw);
+  const code=khNormalizeGift(signed);
+  if(code.startsWith(KH_GOLD_GIFT.prefix))return khRedeemGold(code,stillOpen);
   if(code.startsWith(KH_RAID_GIFT.prefix)){
     const save=SAVE,ch=CH,wk=weekKey(Date.now());
     const error=await khGiftCheck(KH_RAID_GIFT,code);
@@ -102,6 +144,33 @@ async function khRedeemGift(raw,stillOpen){
   const id=Object.keys(KH_STABLE_GIFTS).find(k=>code.startsWith(KH_STABLE_GIFTS[k].prefix));
   const error=await khRedeemMount(id,code,stillOpen);
   return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
+}
+// 金币发给打开窗口的角色。与整档领取标记一次写入，落盘失败同时撤回。
+async function khRedeemGold(code,stillOpen){
+  const save=SAVE,ch=CH;
+  const active=()=>ch&&stillOpen()&&SCREEN==='pop'&&!G&&save===SAVE&&ch===CH&&save.chars[save.cur]===ch;
+  const invalid={error:'请用领取金币的角色回到主城，重新打开兑换码页面。'};
+  if(!active())return invalid;
+  const error=await khGiftCheck(KH_GOLD_GIFT,code);
+  if(error)return {error};
+  if(!active())return invalid;
+  try{
+    if(KC.busy)await KC.busy;
+    if(!active())return invalid;
+    if(KC.active)kcValid();
+    if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)throw Error()
+  }catch{return {error:'请先处理存档同步提示，兑换码未使用。'}}
+  if(save.khGoldGift)return {error:'本存档已领取过这份金币。'};
+  const prior=ch.gold,amount=KH_GOLD_GIFT.amount;
+  if(!Number.isSafeInteger(prior)||prior<0||!Number.isSafeInteger(prior+amount))return {error:'金币余额异常，兑换码未使用。'};
+  ch.gold=prior+amount;save.khGoldGift=1;
+  let written=false;
+  try{written=saveGame()}catch{}
+  if(!written){
+    ch.gold=prior;delete save.khGoldGift;
+    return {error:'保存失败，金币未变，兑换码未使用。'}
+  }
+  return {message:'获得 '+amount+' 金币，当前余额 '+ch.gold+' 金币。'}
 }
 // 一次发完，满包转待领取。用图鉴来源区分两份赠礼，换装或取走待领物品不重复发放。
 function khEquipmentGift(save,ch,gift){
@@ -182,9 +251,10 @@ function khStableClaim(save,ch,id,flag){
   if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return flag?'请回主城，在设置中重新打开兑换码页面。':'请重新打开坐骑页。';
   const name=KH_MOUNTS[id].n;
   if(flag&&save[flag])return '这份存档已领取过'+name+'。';
-  if(khMountOwned(ch,id))return '当前角色已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');
+  if(khMountOwned(ch,id))return '本存档已有'+name+'，'+(flag?'兑换码未使用。':'碎片已保留。');
   if(!flag&&ch.khKunScales!==KH_KUN_COST)return '巨鲲碎片不足。';
   const draft={mounts:{...ch.mounts},khFinds:{...ch.khFinds}};
+  if(ch.ksDress)draft.ksDress={...ch.ksDress};
   if(draft.khFinds[id])draft.khFinds[id]={...draft.khFinds[id]};
   const source=flag?'驿站赠礼':'北冥回响 · 巨鲲碎片兑换';
   if(!khMountGrant(draft,id,{source})||!khMountChoose(draft,id))return '领取失败，请重试。';
@@ -241,8 +311,9 @@ function khMountChoose(ch,id){
   ch.khMounted=1;return true
 }
 function khRideOf(ch){
+  if(!ch?.khMounted)return '';
   const id=khSelectedRide(ch);
-  return id&&ch.khMounted&&khMountOwned(ch,id)?id:''
+  return id&&khMountOwned(ch,id)?id:''
 }
 /* 战场内核让所有玩家永远处于 combat。单独判定交锋，在身边有敌手或交手后四秒内收起坐骑。 */
 function khRideInFight(g){

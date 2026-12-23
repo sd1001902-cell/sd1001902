@@ -9,9 +9,13 @@ function hunt(){
   const bird='tq_kunpeng',last='tq_gonggong';
   sceneRaidMap=()=>{};
   loadGame();
+  const blank=JSON.stringify(SAVE);
+  let trial=0;
   function enter(start=0,owned=false){
     G=null;
-    CH=newChar('seal','human','mage','听潮');
+    // 每条挑战路线使用一份新存档，避免上个用例已解锁的坐骑抑制碎片掉落。
+    SAVE=JSON.parse(blank);
+    CH=newChar('seal','human','mage','QA'+(++trial));
     CH.lv=40;CH.qd.q11=1;CH.dg.t_taotie=1;
     if(start)CH.khKunScales=start;
     if(owned)check.ok(khMountGrant(CH,'jukun'));
@@ -125,6 +129,13 @@ function hunt(){
   check.equal(finish(bird,0),paid,'挑战意外改变掉落随机数用量');
   finish(last,0);
   check.ok(!Object.hasOwn(CH,'khKunScales'));
+  // 换到同档未自己获得巨鲲的角色。旧碎片保留，双首领和隐藏挑战都不再发放。
+  G=null;
+  const alt=newChar('seal','human','mage','QA'+(++trial));
+  alt.lv=40;alt.qd.q11=1;alt.dg.t_taotie=1;alt.khKunScales=3;
+  check.ok(addChar(alt));check.ok(khMountOwned(CH,'jukun'));
+  pull();wave(1);wave(2);finish(bird,0);finish(last,0);
+  check.equal(CH.khKunScales,3);
   enter();wave(1);wave(2);
   disk.fail=true;finish(bird,2,true);
   check.ok(khLootUnsaved.has(CH.khLoot[0]));
