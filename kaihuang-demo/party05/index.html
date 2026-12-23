@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="b35685a3b7ee">
+<meta name="kh-ver" content="74f5e40109d3">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -15424,6 +15424,47 @@ if(!khBurstId(c)||!c.otherBar.bar.includes('w_wall')||
 Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:c.otherBar},skillBarCopy(c));
 return true
 }
+const KH_WARRIOR_VOUCHER={publicKey:{"kty":"EC","crv":"P-256","x":"H-j6OhMAwBG8WmvUxnxmk_QCxjKdoDzfp2dGvZD-8Q0","y":"Rcy9PPVWb1znqKS2wiSzaRYOHp0nzK0wCKPz8EzPZcM"}};
+function khWarriorPreset(){
+const common={
+weapon:'khlegend_warrior_57_hero',neck:'nt_dragon_neck_hero',back:'rare6_nt_dragon_hero',
+wrist:'nt_dragon_wristplate_hero',ring:'rare6_nt_king_hero',ring2:'set3_warrior_ring_hero',
+trinket:'nt_dragon_trinket_hero',trinket2:'nt_king_trinket_hero'
+};
+for(const slot of KH_WEAVE_PARTS)if(slot)common[slot]=khHeroItemId('set3_warrior_'+slot);
+const fits=[
+{...common,back:khOrangeId('warrior',0),wrist:'nt_king_wristplate_hero'},
+{...common,wrist:khOrangeId('warrior',1)},
+{...common,ring2:khOrangeId('warrior',2)}
+];
+const tree=TREE.warrior[0],cap=tree.t.find(t=>t.row===5);
+return {name:cap?.n||tree.n,fits}
+}
+async function khRedeemWarrior(code,stillOpen){
+const ch=CH,save=SAVE,owner=ch?.name,revision=save.khRev;
+const valid=()=>stillOpen()&&SCREEN==='pop'&&!G&&SAVE===save&&CH===ch&&save.chars[save.cur]===ch&&
+ch.name===owner&&ch.cls==='mage'&&ch.lv===40&&save.khRev===revision;
+const stale={error:'请在原角色的主城中重新打开兑换码页面。'};
+if(!ch||ch.cls!=='mage'||ch.lv!==40)return {error:'请使用对应的 40 级法师在主城领取。'};
+if(!valid())return stale;
+if(!/^ZS1-[A-Za-z0-9_-]{86}$/i.test(code))return {error:'战士兑换码不完整，请复制整行，保留大小写。'};
+if(typeof crypto==='undefined'||!crypto.subtle)return {error:'请用系统浏览器从 HTTPS 入口打开游戏。'};
+try{
+const key=await crypto.subtle.importKey('jwk',KH_WARRIOR_VOUCHER.publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,khBin(code.slice(4)),khBytes('kh05/warrior-card/v1/'+owner));
+if(!ok)return {error:'兑换码与当前法师不匹配，请检查角色名和兑换码。'}
+}catch{return {error:'无法验证战士兑换码，请复制完整原码。'}}
+if(!valid())return stale;
+try{
+if(KC.busy)await KC.busy;
+if(!valid())return stale;
+if(KC.active)kcValid();
+if(khWarriorDestination(owner,true)!==ch)return stale;
+const {hero}=khWarriorFromFits(khWarriorPreset(),ch);
+khAppendWarrior(hero);
+return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。在角色页点「铁壁 ▾」切换破阵或狂澜。'}
+}catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加战士，请检查存档后重试。'}}
+}
 const KH_SU_STAT=[0,.02,.03,.04], KH_SU_K=[0,.5,.75,1];
 const khSuPct=v=>Math.round(v*1000)/10+'%', khSuSec=v=>Math.round(v*10)/10+' 秒';
 const KH_SU_V={
@@ -15865,6 +15906,8 @@ const KH_SUIT_GIFT={prefix:'TZ',digest:'AvEXlkcWMozO14Dt40JbkgBerwkWTNJ2oNTN3ldb
 const KH_ICE_GIFT={prefix:'XM',digest:'ukPkSvokfZNpPWmNrI85Kq7NXC9F4h3STzBV3ztdhoo',source:'驿站赠礼·玄冥寒髓'};
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
 async function khRedeemGift(raw,stillOpen){
+const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
+if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
 const code=khNormalizeGift(raw);
 if(code.startsWith(KH_RAID_GIFT.prefix)){
 const save=SAVE,ch=CH,wk=weekKey(Date.now());
@@ -51624,13 +51667,14 @@ const id=SAVE_KEY+'_receipt',msg=sessionStorage.getItem(id);
 if(msg){sessionStorage.removeItem(id);$('#khWho').textContent=msg==='云端进度已同步'?'云端已更新 · '+khHeroLine(SAVE.chars[khLastSlot()]):msg.startsWith('已导入。')?'导入成功，换机码到期前请保密':'导入成功　·　'+khHeroLine(SAVE.chars[khLastSlot()])}
 }catch(e){}
 }
-function khWarriorDestination(owner){
-if(SCREEN!=='transfer'||CH||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
+function khWarriorDestination(owner,redeem=false){
+const outside=redeem?SCREEN!=='pop'||!CH||SAVE.chars[SAVE.cur]!==CH:SCREEN!=='transfer'||!!CH;
+if(outside||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
 throw Error('请先核对存档并完成同步，再导入角色。');
-if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial))throw Error('这份存档已导入过三系战士。');
+if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
 if(SAVE.chars.length>=CHAR_MAX)throw Error('角色栏已满，未替换任何角色。');
 const match=SAVE.chars.filter(c=>c.cls==='mage'&&c.lv===40&&c.name===owner);
-if(match.length!==1)throw Error('请在持有对应 40 级法师的原存档中打开文件。');
+if(match.length!==1)throw Error('请核对存档中是否只有一名对应的 40 级法师。');
 return match[0]
 }
 function khReadWarriorCard(raw){
@@ -51639,7 +51683,10 @@ if(typeof raw!=='string'||raw.length>16384)bad();
 let card;try{card=JSON.parse(raw)}catch{bad()}
 if(card?.type!=='kh05.warrior.v1'||typeof card.owner!=='string'||typeof card.name!=='string'||
 Object.keys(card).length!==4||!Array.isArray(card.fits)||card.fits.length!==3)bad();
-const host=khWarriorDestination(card.owner);
+return khWarriorFromFits(card,khWarriorDestination(card.owner))
+}
+function khWarriorFromFits(card,host){
+const bad=()=>{throw Error('战士配装与当前版本不兼容。')};
 if(!card.name.trim()||card.name!==khPlain(card.name).trim()||card.name.length>6)bad();
 const name=[card.name,card.name+'一',card.name+'二',card.name+'三'].find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
 if(!name)throw Error('同名角色已存在，未修改原角色。');
@@ -51690,6 +51737,11 @@ if(KC.active)kcValid();
 const {warrior:hero,host}=draft;
 if(khDraft!==draft||SAVE!==draft.original||SAVE.khRev!==draft.revision||khWarriorDestination(host.name)!==host)
 throw Error('当前存档已变化，请重新打开角色文件。');
+khAppendWarrior(hero);
+khDraft=null;SEL=SAVE.chars.length-1;
+toTitle();
+}
+function khAppendWarrior(hero){
 hero.last=Date.now();
 khValidateWarriorAddition(hero);
 const before=SAVE.t;
@@ -51699,8 +51751,6 @@ SAVE.chars.pop();delete SAVE.khWarriorImported;
 if(before===undefined)delete SAVE.t;else SAVE.t=before;
 throw Error('保存失败，原角色已保留，请检查本机空间。')
 }
-khDraft=null;SEL=SAVE.chars.length-1;
-toTitle();
 }
 const KH_SW = { reg: null, s: null, err: '', checked: 0 };
 function khVer() { try { return document.querySelector('meta[name="kh-ver"]').content || '' } catch { return '' } }
@@ -55624,7 +55674,9 @@ function khGiftDialog(){
     if(pending||!active())return;
     pending=true;
     input.readOnly=true;
-    const result=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G);
+    let result;
+    try{result=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G)}
+    catch{result={error:'未能完成兑换，请检查存档后重试。'}}
     if(!active())return;
     if(result.error){
       note.textContent=result.error;
@@ -55632,12 +55684,22 @@ function khGiftDialog(){
       return
     }
     input.value='';input.blur();
-    if(result.options)preview(result);
+    if(result.warrior){
+      khChime('talent');
+      popup('兑换成功','<div class="khGift">'+esc(result.message)+'</div>',[
+        {t:'去选战士',big:1,fn:()=>{
+          const i=save.chars.indexOf(result.warrior);
+          if(i<0||save!==SAVE||CH!==ch||G||khOtherSave()||KC.leaving)return;
+          SEL=i;toTitle()
+        }},
+        {t:'返回设置',fn:back}
+      ]);
+    }else if(result.options)preview(result);
     else success(result.message);
   };
   popup('兑换码',
     '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
-    '<input id="khGiftCode" type="text" maxlength="42" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
+    '<input id="khGiftCode" type="text" maxlength="128" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">'+
     '<div id="khGiftNote" role="status">每个兑换码限本存档使用一次。坐骑领取后自动骑乘，团本重置需另行确认。</div></div>',
     [{t:'立即兑换',big:1,fn:submit},{t:'返回设置',fn:()=>{input.value='';input.blur();back()}}]);
   const input=$('#khGiftCode'),note=$('#khGiftNote');

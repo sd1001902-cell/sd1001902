@@ -68,8 +68,10 @@ const KH_LEGEND_GIFT={prefix:'LM',digest:'AvMikaAzn97IiRgWvAXCG2to99fRPAyDjiBHFd
 const KH_SUIT_GIFT={prefix:'TZ',digest:'AvEXlkcWMozO14Dt40JbkgBerwkWTNJ2oNTN3ldbaiY',source:'驿站赠礼·王庭六件'};
 const KH_ICE_GIFT={prefix:'XM',digest:'ukPkSvokfZNpPWmNrI85Kq7NXC9F4h3STzBV3ztdhoo',source:'驿站赠礼·玄冥寒髓'};
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
-// 所有礼码共用摘要校验。团本码先预览，确认范围后再修改周进度。
+// 原有礼码共用摘要校验。战士码区分大小写，单独验签。
 async function khRedeemGift(raw,stillOpen){
+  const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
+  if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
   const code=khNormalizeGift(raw);
   if(code.startsWith(KH_RAID_GIFT.prefix)){
     const save=SAVE,ch=CH,wk=weekKey(Date.now());

@@ -1,12 +1,13 @@
 // 单角色文件只提供三份配装和用于避免误选存档的昵称。忽略整档导入路径，先预览再追加。
 // 永远从 newChar 创建独立背包、收藏和任务，不接收外部角色对象、财物、进度或同步信息。
-function khWarriorDestination(owner){
-  if(SCREEN!=='transfer'||CH||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
+function khWarriorDestination(owner,redeem=false){
+  const outside=redeem?SCREEN!=='pop'||!CH||SAVE.chars[SAVE.cur]!==CH:SCREEN!=='transfer'||!!CH;
+  if(outside||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
     throw Error('请先核对存档并完成同步，再导入角色。');
-  if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial))throw Error('这份存档已导入过三系战士。');
+  if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial))throw Error('这份存档已领取过三系战士，请在选角页查看。');
   if(SAVE.chars.length>=CHAR_MAX)throw Error('角色栏已满，未替换任何角色。');
   const match=SAVE.chars.filter(c=>c.cls==='mage'&&c.lv===40&&c.name===owner);
-  if(match.length!==1)throw Error('请在持有对应 40 级法师的原存档中打开文件。');
+  if(match.length!==1)throw Error('请核对存档中是否只有一名对应的 40 级法师。');
   return match[0]
 }
 function khReadWarriorCard(raw){
@@ -15,7 +16,10 @@ function khReadWarriorCard(raw){
   let card;try{card=JSON.parse(raw)}catch{bad()}
   if(card?.type!=='kh05.warrior.v1'||typeof card.owner!=='string'||typeof card.name!=='string'||
     Object.keys(card).length!==4||!Array.isArray(card.fits)||card.fits.length!==3)bad();
-  const host=khWarriorDestination(card.owner);
+  return khWarriorFromFits(card,khWarriorDestination(card.owner))
+}
+function khWarriorFromFits(card,host){
+  const bad=()=>{throw Error('战士配装与当前版本不兼容。')};
   if(!card.name.trim()||card.name!==khPlain(card.name).trim()||card.name.length>6)bad();
   const name=[card.name,card.name+'一',card.name+'二',card.name+'三'].find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
   if(!name)throw Error('同名角色已存在，未修改原角色。');
@@ -66,6 +70,12 @@ async function khConfirmWarriorCard(draft){
   const {warrior:hero,host}=draft;
   if(khDraft!==draft||SAVE!==draft.original||SAVE.khRev!==draft.revision||khWarriorDestination(host.name)!==host)
     throw Error('当前存档已变化，请重新打开角色文件。');
+  khAppendWarrior(hero);
+  khDraft=null;SEL=SAVE.chars.length-1;
+  toTitle();
+}
+// 文件和主城兑换共用追加流程。保持当前角色、原角色时间和现有云端绑定。
+function khAppendWarrior(hero){
   hero.last=Date.now();
   khValidateWarriorAddition(hero);
   const before=SAVE.t;
@@ -75,6 +85,4 @@ async function khConfirmWarriorCard(draft){
     if(before===undefined)delete SAVE.t;else SAVE.t=before;
     throw Error('保存失败，原角色已保留，请检查本机空间。')
   }
-  khDraft=null;SEL=SAVE.chars.length-1;
-  toTitle();
 }

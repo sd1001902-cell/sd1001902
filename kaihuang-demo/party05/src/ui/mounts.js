@@ -91,7 +91,9 @@ function khGiftDialog(){
     if(pending||!active())return;
     pending=true;
     input.readOnly=true;
-    const result=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G);
+    let result;
+    try{result=await khRedeemGift(input.value,()=>active()&&CH===ch&&SAVE===save&&!G)}
+    catch{result={error:'未能完成兑换，请检查存档后重试。'}}
     if(!active())return;
     if(result.error){
       note.textContent=result.error;
@@ -99,12 +101,22 @@ function khGiftDialog(){
       return
     }
     input.value='';input.blur();
-    if(result.options)preview(result);
+    if(result.warrior){
+      khChime('talent');
+      popup('兑换成功','<div class="khGift">'+esc(result.message)+'</div>',[
+        {t:'去选战士',big:1,fn:()=>{
+          const i=save.chars.indexOf(result.warrior);
+          if(i<0||save!==SAVE||CH!==ch||G||khOtherSave()||KC.leaving)return;
+          SEL=i;toTitle()
+        }},
+        {t:'返回设置',fn:back}
+      ]);
+    }else if(result.options)preview(result);
     else success(result.message);
   };
   popup('兑换码',
     '<div class="khGift"><label for="khGiftCode">领取角色　<b class="gold">'+esc(ch.name)+'</b></label>'+
-    '<input id="khGiftCode" type="text" maxlength="42" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">'+
+    '<input id="khGiftCode" type="text" maxlength="128" aria-label="兑换码" placeholder="输入或粘贴兑换码" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">'+
     '<div id="khGiftNote" role="status">每个兑换码限本存档使用一次。坐骑领取后自动骑乘，团本重置需另行确认。</div></div>',
     [{t:'立即兑换',big:1,fn:submit},{t:'返回设置',fn:()=>{input.value='';input.blur();back()}}]);
   const input=$('#khGiftCode'),note=$('#khGiftNote');
