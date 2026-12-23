@@ -591,7 +591,9 @@ function stCollect(G, u, mode) {
 }
 const ST_STUNT = new WeakMap();
 /* 主角：叠层、护盾、天赋触发、怒溢、首领点名、全队长期增益 */
+/* @include ui/orange-states.js */
 function stCollectMe(G, u, add) {
+  const orange=khOrStatus(G,u);if(orange)add(orange);
   const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
   if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
   if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
@@ -708,12 +710,21 @@ function stRowTarget(c, G, u, x, y, w) {
 /* 主角那一行：y 是血条框的上沿，画在它上面。返回占的高度（读条往上让） */
 function stRowMe(c, G, P, x, y, w) {
   stBegin(); if (!stOn(G) || !P || !P.alive) return 0;
-  return stRow(c, G, P, stCollect(G, P, 'me'), x, y - 3 - ST_SZ.me / 2, w, 'me');
+  const list=stCollect(G,P,'me'),yc=y-3-ST_SZ.me/2;
+  const i=list.findIndex(e=>e.k?.startsWith?.('khOr:'));
+  if(i<0)return stRow(c,G,P,list,x,yc,w,'me');
+  // 宽屏优先使用血条左侧余量，窄屏把其他状态折叠到右侧，保留减益与首领点名。
+  const [orange]=list.splice(i,1),size=Math.min(80,w),left=Math.max(HUD.joy.x+HUD.joy.r+12,x-size-6);
+  const next=left+size+6,space=x+w-next;
+  khOrGauge(c,P,orange,left,yc,size);
+  if(space<3*(ST_SZ.me+ST_GAP))return ST_SZ.me+6+stRow(c,G,P,list,x,yc-ST_SZ.me-6,w,'me');
+  stRow(c,G,P,list,next,yc,space,'me');
+  return ST_SZ.me+6;
 }
 /* —— 点一下看说明 —— */
 function statusTap(p) {
   if (!stOn(G)) return false;
-  for (const h of HUD.stHit || []) if (Math.hypot(p.x - h.x, p.y - h.y) <= h.r) {
+  for (const h of HUD.stHit || []) if (h.half ? Math.abs(p.x-h.x)<=h.half&&Math.abs(p.y-h.y)<=h.r : Math.hypot(p.x - h.x, p.y - h.y) <= h.r) {
     const T = HUD.stTip; HUD.stTip = T && T.k === h.e.k && T.u === h.u ? null : { k: h.e.k, u: h.u, mode: h.mode, x: h.x, y: h.y, at: NOW, snap: h.e, list: h.list || null }; sfx('click', .5); return true;
   }
   if (HUD.stTip) { const B = HUD.stTipBox; HUD.stTip = null; if (B && p.x >= B.x && p.x <= B.x + B.w && p.y >= B.y && p.y <= B.y + B.h) return true }

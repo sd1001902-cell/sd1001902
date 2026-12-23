@@ -58,6 +58,7 @@ function khOrLine(g,a,b,len,w,skip){
   })
 }
 // 射线从施法时的位置出发。小鲲延迟取原方向上当前仍在战斗的敌人。
+function khOrSpikeNeed(g,u){return u.flags.khOrT>=3&&khBurstKey(g,u)==='m_winter'?6:10}
 function khOrIce(g,p,t,amt){
   const s=p.khOr,d=Math.max(1,dist(p,t)),dx=(t.x-p.x)/d,dy=(t.y-p.y)/d;
   const ice={x:p.x,y:p.y,dx,dy,until:g.t+6};
@@ -274,7 +275,7 @@ function khOrHit(g,src,tg,v,crit,o){
     case 'mage1':
       if(k==='m_ice'&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter')){
         s.sum+=v*.1;s.n++;
-        const count=P.flags.khOrT>=3&&khBurstKey(g,P)==='m_winter'?6:10;
+        const count=khOrSpikeNeed(g,P);
         if(s.n<count){if(s.n%2===0)khOrPulse(g,P,P,'charge',s.n/2);break}
         const amt=s.sum*(P.flags.khOrT>=2?2.08:1.5);s.n=0;s.sum=0;
         if(P.flags.khOrT>=2)khOrIce(g,P,tg,amt);

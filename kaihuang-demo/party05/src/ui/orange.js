@@ -14,34 +14,24 @@ const KH_OR_FX={
   spike:['150,215,255','cyan','玄冥冰刺','ice'],dragon:['210,176,255','violet','雷龙','shock']
 };
 function khOrFX(g,e){
-  const P=g.player,t=g.byId[e.t]||P,name=KH_OR_NAME[e.key]||'';
-  if(e.kind==='charge'){
-    if(P)ftext(P.x,P.y,utop(P)+13,name+' · '+e.pts,'#ffc46b',12,{life:.68});
-    return
-  }
+  const P=g.player,t=g.byId[e.t]||P;
+  // 层数在状态栏常驻。寒髓的冰珠和冰刺计数不同，不再用不带单位的数字跳字。
+  if(e.kind==='charge')return;
   const row=KH_OR_FX[e.kind];if(!row)return;
   const [rgb,col,label,sound]=row,x=e.x,y=e.y,z=t?utop(t)*.52:30;
-  switch(e.kind){
-    case 'echo':case 'spark':case 'dive':
-      beam([e.fx,e.fy,30],[x,y,z],rgb,.28);burst(x,y,z,5,col,66,3,.3,22);break;
-    case 'spike':case 'wave':case 'feather':
-      beam([e.fx,e.fy,36],[x,y,z],rgb,.4);ring(x,y,12,e.kind==='spike'?90:60,.5,rgb,e.kind==='spike'?5:3);
-      burst(x,y,z,e.kind==='spike'?22:12,col,110,5,.6,40);if(e.kind==='spike')FX.shake=Math.max(FX.shake,3);break;
-    case 'axe':case 'turtle':case 'shadow':case 'oathFire':case 'phoenix':case 'lamp':case 'egg':
-      ring(x,y,15,e.kind==='phoenix'||e.kind==='oathFire'?135:95,.6,rgb,5);burst(x,y,z,20,col,130,5,.7,90);
-      FX.shake=Math.max(FX.shake,e.kind==='axe'||e.kind==='phoenix'?4:2);break;
-    case 'dragon':{
-      let a=P;for(const id of e.ids||[]){const b=g.byId[id];if(b){beam([a.x,a.y,40],[b.x,b.y,utop(b)*.5],rgb,.45);ring(b.x,b.y,10,55,.4,rgb,3);a=b}}
-      burst(x,y,z,14,col,120,4,.5,60);break
+  if(e.kind==='spark'||e.kind==='dive'){
+    beam([e.fx,e.fy,30],[x,y,z],rgb,.23);burst(x,y,z,3,col,54,2,.28,20)
+  }else if(e.kind==='mark'||e.kind==='feed'||e.kind==='stake'){
+    if(label)ring(x,y,8,27,.27,rgb,1.8);
+    burst(x,y,z,label?5:2,col,50,3,.32,20)
+  }else{
+    khOrCanvas.pulse(g,e);
+    if(label&&e.kind!=='spike'&&e.kind!=='dragon'){
+      ring(x,y,8,32,.27,rgb,1.6);burst(x,y,z,4,col,57,3,.34,22)
     }
-    case 'swamp':case 'bog':ring(x,y,e.kind==='swamp'?20:100,110,e.kind==='swamp'?.6:.9,rgb,e.kind==='swamp'?4:2);burst(x,y,4,e.kind==='swamp'?14:5,col,50,4,.8,20);break;
-    case 'lotus':case 'seed':ring(x,y,10,e.kind==='lotus'?150:40,e.kind==='lotus'?.7:1.4,rgb,3);burst(x,y,6,e.kind==='lotus'?16:6,col,70,4,.8,60);break;
-    case 'lotusShield':beam([e.fx,e.fy,30],[x,y,z],rgb,.45);ring(x,y,40,22,.6,rgb,3);break;
-    case 'sun':case 'oath':case 'guard':case 'clone':case 'cubcall':ring(x,y,48,18,.7,rgb,3);burst(x,y,30,14,col,90,4,.6,80);break;
-    case 'drop':case 'hammer':if(P&&t!==P)beam([P.x,P.y,60],[x,y,z],rgb,.3);ring(x,y,10,48,.4,rgb,3);burst(x,y,z,8,col,70,4,.4,30);break;
-    default:burst(x,y,z,5,col,60,3,.35,20);
+    if(khFxEnabled()&&['axe','phoenix','shadow'].includes(e.kind))FX.shake=Math.max(FX.shake,2)
   }
-  if(label)ftext(x,y,(t?utop(t):30)+15,label,'#ffb04a',e.kind==='charge'?12:14,{life:1.1});
+  if(label)ftext(x,y,(t?utop(t):30)+15,label,e.kind==='spike'?'#bbd6df':'#efc18a',14,{life:.88});
   if(sound)sfx(sound,.6)
 }
 
