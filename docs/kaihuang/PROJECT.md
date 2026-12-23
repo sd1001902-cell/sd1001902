@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`a15469fa`](https://github.com/sd1001902-cell/sd1001902/commit/a15469fad723d90090d6103b03b563b8d89fb2c8)。05 入口最近改动 [`a15469fa`](https://github.com/sd1001902-cell/sd1001902/commit/a15469fad723d90090d6103b03b563b8d89fb2c8)，文件哈希 `84cdc11366b03cabf93dcbbd3bca1c206b45ee88`。
+最近游戏提交 2026-12-23 · [`35b4f933`](https://github.com/sd1001902-cell/sd1001902/commit/35b4f933ba65d695c0187fe665fe44db1eb3198b)。05 入口最近改动 [`35b4f933`](https://github.com/sd1001902-cell/sd1001902/commit/35b4f933ba65d695c0187fe665fe44db1eb3198b)，文件哈希 `56cde4812b3250ae9daf439b7e9724e61b1e3800`。
 
-05 源码共 328 个文件（含图片），按目录列出数量。
+05 源码共 330 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 156](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 10](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 4](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 25](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 156](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 11](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 4](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 26](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 同档角色共享坐骑，骑乘选择、碎片与评分独立。删除角色保留收藏。金币发给当前角色，每份存档限领一次。
+本次设计记录 · 每把武器保留原物品编号和升阶，随主修切换外观、副属性及特效。山海志可预览。旧体验战士仅迁移未改动的副本栏。
 <!-- /kh:auto -->
 
 ## 2026-12-23 · 传说武器随主修切换
