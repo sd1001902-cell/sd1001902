@@ -38,10 +38,12 @@ function exercise(){
   const sh0=SOC.shift;SOC.shift=new Date(2027,0,6,21,30).getTime()-Date.now();      // 周三晚上，车和申请的人都多
   ksPanel();check.ok(on('ks'),'秘境碑打开集合石的秘境一类');
   check.ok(CH.keystone&&meetEl.innerHTML.includes('送你一块 2 层镇石')&&meetEl.innerHTML.includes('开始 · 2 层'),'打开秘境也补镇石，能直接开组');
+  check.ok(meetEl.innerHTML.includes('首领生命 · 2 层基准'),'本人 2 层镇石显示首领加成');
   for(const a of ksAffixes(KS_TOP))check.ok(meetEl.innerHTML.includes(KS_AFF[a].n),'右边列出本周词缀 '+a);
   // 找队伍：点车看详情和申请键，申请以后收了显示进本、没收显示没收
   const cars=ksGroups();check.ok(cars.length>0,'周三晚上有车');
   press('kssel','c'+cars[0].id);check.ok(meetEl.innerHTML.includes(ksDgN(cars[0].dg))&&/data-ms-act="(ksapply|ksnone)"/.test(meetEl.innerHTML),'点车看到详情和申请键');
+  check.ok(meetEl.innerHTML.includes('首领生命 · '+(cars[0].lv===2?'2 层基准':'约为 2 层的 '+ksBossHpRatio(cars[0].dg,cars[0].lv).toFixed(2)+' 倍')),'他人镇石按实际地图和层数显示首领加成');
   const fit=cars.find(g=>g.miss.includes(roleOfChar(CH)));
   if(fit){if(fit!==cars[0])press('kssel','c'+fit.id);press('ksapply');const a=KS_SOC.apl[fit.id];check.ok(a,'申请有结果');check.ok(meetEl.innerHTML.includes(a.ok?'data-ms-act="ksjoin"':'没收'),'收了显示进本，没收显示没收')}
   // 没分的新号：有车时总有一辆 2–3 层、不看分、缺自己位置的车，申请一定收

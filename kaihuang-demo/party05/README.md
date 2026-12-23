@@ -6,6 +6,8 @@
 
 ## 本轮验证
 
+- 团本按[首领与难度](src/combat/tuning.js)分别调整。用 `node tests/boss-hp-test.cjs index.html`、`node tests/night-throne-test.cjs index.html` 和 `node tests/expedition-health-test.cjs index.html` 检查团队生命、黑龙分段与公会自主出团。
+- [秘境首领](src/raid/keystone.js)用 `node tests/keystone-boss-hp-test.cjs index.html` 核对五图 2～20 层、双禽、召唤和团灭重开。用 `node tests/keystone-scale-sim.cjs index.html H3 15 3` 对照 15 层的全自动通关与限时情况。
 - [套装绿字](src/gear/suit-stats.js) 按主修逐件换算。用 `node tests/suit-stats-test.cjs index.html` 检查 648 种部位组合、混穿、预览和重载，用 `node tests/suit-bot-stats-test.cjs index.html` 检查队友进本、分装和自主出团。
 - [技能图标](src/art/icons/skills.js)、[远程与刺客](src/art/icons/skills-wild.js) 和 [天赋图标](src/art/icons/talent-skills.js) 用 `node tests/skill-art-test.cjs index.html` 检查 90 项技能、11 个变招及 198 个天赋节点。依赖 `@napi-rs/canvas`。
 - [传说武器形态](src/gear/legend-forms.js) 由主修决定。用 `node tests/legend-forms-test.cjs index.html` 检查六职业 108 种组合、换装、升阶、战斗与存档，用 `node tests/legend-ui-test.cjs index.html` 检查山海志预览、计数和冷却。`warrior-card-test.cjs` 也覆盖旧预设迁移和自定义栏保留。
@@ -95,13 +97,13 @@ node tests/heroic-weekly-test.cjs index.html
 
 永夜王庭两种难度均按[八战机制](../../docs/kaihuang/PROJECT.md#永夜王庭八战)推进。原有摇杆控制走位，点敌人切换目标，技能键负责打断、控制和爆发。例如骑士冲锋时绕到金柱后，等冲锋锁定再侧闪，落马后立即转火头颅。伯爵的血蔷薇与女巫的碎镜要出红圈，蔷薇血宴要进金圈分担，裂镜齐落则要分散。普通远征手记第 6 版，英雄远征手记第 7 版单独提示后半场的变化。各职责可在开荒册里查看分工。
 
-队友改用本人装备后，用 `node tests/night-crew-sim.cjs index.html --gear=T2,T3h,T3,H3 --master=12 --seeds=45119,47030,48941` 比较王庭八战，九名队友穿同一档装备并设为同一熟练度，每场开战前按种子重置随机数，结果可复现。追加 `--normal` 测普通，`--raid=tianqing` 或 `--raid=youdu` 测其他团本，`--boss=nt_count --details` 输出单个首领的逐场记录和失误来源。T3h 为 T2 换上 T3 头、胸、腿。普通天倾墟可用 `--normal --raid=tianqing --gear=T0,T1 --master=0 --sky=1.2` 单独模拟提高首领血量与攻击强度，正式倍率仍为 1。压场招式的覆盖范围、安全区、队友躲避、承伤圈、烙印、熟练度和画面由 `tests/night-terror-test.cjs` 回归（假画布）；真浏览器里看画面用 [terror-preview.html](terror-preview.html)（临时角色直接进首领战反复放一招，存档读写换成内存，不碰你的存档；参数 `boss`、`key`、`h=1` 英雄、`stage=2`、`pause` 秒数）；`--details` 的每场记录里 `terror` 一栏列出每招中了几人，带 `!` 的算关键失误。三祝的坦克分拉和顶部三条血条分别由 `tests/council-tank-test.cjs`、`tests/boss-group-hud-test.cjs` 回归，后者用假画布，不需要 canvas。
+队友改用本人装备后，用 `node tests/night-crew-sim.cjs index.html --gear=T2,T3h,T3,H3 --master=12 --seeds=45119,47030,48941` 比较王庭八战，九名队友穿同一档装备并设为同一熟练度，每场开战前按种子重置随机数，结果可复现。追加 `--normal` 测普通，`--raid=tianqing` 或 `--raid=youdu` 测其他团本，`--boss=nt_count --details` 输出单个首领的逐场记录和失误来源。T3h 为 T2 换上 T3 头、胸、腿。普通天倾墟可用 `--normal --raid=tianqing --gear=T0,T1 --master=0 --sky=1.2` 单独模拟提高首领血量与攻击强度，该试验倍率保留 1，逐王生命加成另算。压场招式的覆盖范围、安全区、队友躲避、承伤圈、烙印、熟练度和画面由 `tests/night-terror-test.cjs` 回归（假画布）；真浏览器里看画面用 [terror-preview.html](terror-preview.html)（临时角色直接进首领战反复放一招，存档读写换成内存，不碰你的存档；参数 `boss`、`key`、`h=1` 英雄、`stage=2`、`pause` 秒数）；`--details` 的每场记录里 `terror` 一栏列出每招中了几人，带 `!` 的算关键失误。三祝的坦克分拉和顶部三条血条分别由 `tests/council-tank-test.cjs`、`tests/boss-group-hud-test.cjs` 回归，后者用假画布，不需要 canvas。
 
 旧的 `node tests/heroic-gear-sim.cjs index.html --night --full --details` 比较三档装备，追加 `--normal` 测普通的两档装备。追加 `--boss=nt_dragon --gear=T3 --class=warrior,priest,rogue --seeds=45119` 可用同一随机种子分别模拟三种职业的黑龙战。每场从满状态单独开战，结果仅供比较装备和打法。
 
 ## 十人英雄团本
 
-主城「副本」或「集合石」选择英雄，适用于幽都狱、天倾墟和永夜王庭。沿用普通入场条件。两种难度分别记录每周击杀和开荒成绩，周一重置击杀进度。与普通相比，英雄首领生命增加 48.5%，幽都狱和天倾墟的首领攻击强度增加 65.3125%，永夜王庭按独立倍率折算，英雄比普通低约 2.76%。小怪的生命和攻击强度增加 10%。固定比例伤害按招式单独计算。出现英雄落雷后 2.6 秒内走出红圈。永夜黑龙前四束晨光全接可使龙心额外易伤 15%。
+主城「副本」或「集合石」选择英雄，适用于幽都狱、天倾墟和永夜王庭。沿用普通入场条件。两种难度分别记录每周击杀和开荒成绩，周一重置击杀进度。英雄首领生命基准倍率 1.485，普通和英雄另按每位首领分别调整。与普通相比，幽都狱和天倾墟的首领攻击强度增加 65.3125%，永夜王庭按独立倍率折算，英雄比普通低约 2.76%。小怪的生命和攻击强度增加 10%。固定比例伤害按招式单独计算。出现英雄落雷后 2.6 秒内走出红圈。永夜黑龙前四束晨光全接可使龙心额外易伤 15%。
 
 英雄同款装备增加 4 装等并提高属性，同阶套装可混穿。可在职业套装和掉落手册切换难度查看。见[难度参数](src/combat/tuning.js)、[落雷](src/raid/duties.js)、[周进度](src/raid/weekly.js)、[开荒册](src/raid/diary.js)和[英雄物品](src/gear/drops.js)。
 

@@ -169,12 +169,13 @@
     return button('kssel','c'+gr.id,ksFace(L,32)+'<span><b>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+'</b><small>'+esc(L.n)+' · 分 '+gr.score+'</small></span><em><b>'+
       gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'</b>'+st+'</em>','ms-row'+(q.ksSel==='c'+gr.id?' ms-sel':''));
   }
+  const ksBossLine=k=>'<span>首领生命 · '+(k.lv===KS_MIN?'2 层基准':'约为 2 层的 '+ksBossHpRatio(k.dg,k.lv).toFixed(2)+' 倍')+'</span>';
   function ksInfo(q){
     const x=ksPicked(q),k=CH.keystone,mine=roleOfChar(CH),sec=h=>'<section class="ms-info ms-ksinfo">'+h+'</section>';
     if(!x&&q.ksTab==='find')return sec('<div class="ms-kshead"><b>加入别人的队伍</b></div><div class="ms-note">从中间选择一支队伍。使用对方的镇石，你的镇石和固定队不变。</div>');
     if(!x||x.self){
       const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN);
-      return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span></div></div>'+
+      return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span>'+(k?ksBossLine(k):'')+'</div></div>'+
         '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
         '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+
         '<br>每周限时 8、10 层各得 1 枚晨星碎片。15 层装等到顶，16 层起限时多给 1 枚，20 层限时获称号「'+KS_CROWN+'」。'+
@@ -183,7 +184,7 @@
     if(x.gr){
       const gr=x.gr,L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],fit=gr.miss.includes(mine);
       const act=a?(a.ok?button('ksjoin','','进本 · '+gr.lv+' 层','big'):button('ksnone','','没收','btn',true)):fit?button('ksapply','','申请','big'):button('ksnone','','不缺'+ROLE_N[mine],'btn',true);
-      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span></div></div>'+
+      return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span>'+ksBossLine(gr)+'</div></div>'+
         '<div class="ksa">'+gr.aff.map(af=>ksAffChip(af,true)).join('')+'</div>'+
         '<div class="ms-ksrow">'+gr.mem.map(m=>ksRoleChip(m.r)).join('')+gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'<span>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要会打断':'')+' · 掉落装等 '+ksIl(ksLootLv(gr.lv,false))+'</span></div>'+
         (a?'<div class="ksq '+(a.ok?'ok':'no')+'">「'+esc(a.line)+'」</div>':'<div class="ms-note">用'+esc(L.n)+'的镇石，你的镇石不变；掉落和秘境分照常算你的。</div>')+

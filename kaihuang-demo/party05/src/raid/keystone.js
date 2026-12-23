@@ -160,6 +160,19 @@ function ksNorm(id) {
   const r = sum('tiangui'), s = sum(id), o = KH_KEYSTONE.dgHp[id] || [1, 1];
   return KS_NORM[id] = [r[0] / s[0] * o[0], r[1] / s[1] * o[1]];
 }
+// 只提高秘境首领本体的生命。2 层 +5%，5 层 +8%，之后按每座秘境的限时余量逐层增加。
+// 15 层后时限不再增加。额外部分逐步收至 6%，叠加原本的每层 4.5% 后，生命仍逐层增加。
+const KS_BOSS_15={ruins:18,xiong:17,xuangong:12,liubo:12,tiangui:16};
+function ksBossHpK(dg,lv) {
+  const level=clamp(lv,KS_MIN,KS_TOP), target=KS_BOSS_15[dg]??16;
+  const pct=level<=5?level+3:level<=15?8+(target-8)*(level-5)/10:target+(6-target)*(level-15)/(KS_TOP-15);
+  return 1+pct/100;
+}
+// 集合石显示相同首领相对 2 层的总倍率，避免后五层只显示新增部分产生误解。
+function ksBossHpRatio(dg,lv){
+  const base=KH_KEYSTONE.hpGrow||KH_KEYSTONE.grow;
+  return Math.pow(base,clamp(lv,KS_MIN,KS_TOP)-KS_MIN)*ksBossHpK(dg,lv)/ksBossHpK(dg,KS_MIN);
+}
 // 必经小怪分走 86% 镇压度，按血量分
 function ksReqShare(id) {
   const out = {}, list = []; let W = 0;
@@ -184,7 +197,12 @@ function ksInit(G, id, o) {
   if(G.dg.star)ksStarInit(G);
 }
 // 「打够多少血才松口」这类门槛：怪的血涨多少，门槛只按开根号涨，不然高层第一下就打不够、一叼一个死
-function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
+function ksNeedK(G) {
+  const k=G?.ks;
+  if(!k)return 1;
+  // 玄宫掠食、幻身的限时伤害要求仍按原来的层数曲线计算。
+  return 1/Math.sqrt(k.sc||1)/(k.dg==='xuangong'?ksBossHpK(k.dg,k.lv):1);
+}
 // 计时从第一次开怪开始（go）：手动和基础自动要先点「坦克开怪」，进本后看提示、走到第一群怪的时间不算
 const ksTime = G => G.ks.res ? G.ks.res.time : (G.ks.go ? G.t - G.ks.t0 : 0) + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
@@ -196,7 +214,9 @@ function ksSpawn(G, index, S) {
   const K = G.ks, N = ksNorm(K.dg), hk = (S.hpK || 1) * (S.boss ? N[1] : N[0]);
   S.mobs.forEach(([m, x, y], j) => {
     const key = index + ':' + j; if (!S.boss && K.dead[key]) return;
-    const e = mkMob(G, m, G.dg.lv, x, y, { hpK: hk, dmgK: S.dmgK || 1 }); e.ksKey = key; ksMark(G, e, S);
+    // 双禽两只都算首领。跟班、幻象和词缀召唤物不吃额外倍率，重开仍从模板算起。
+    const hpK = S.boss && MOB[m].boss ? hk * ksBossHpK(K.dg,K.lv) : hk;
+    const e = mkMob(G, m, G.dg.lv, x, y, { hpK, dmgK: S.dmgK || 1 }); e.ksKey = key; ksMark(G, e, S);
     if (e.kind === 'boss') G.boss = e;
   });
   ksOptSpawn(G, index);

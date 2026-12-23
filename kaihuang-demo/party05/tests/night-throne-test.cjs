@@ -91,11 +91,16 @@ function throne(){
   }
   for(const heroic of [true,false])for(const cls of classes){
     const {g,b,n,p}=battle('nt_dragon',12,heroic,cls);
+    const armored=Math.round(1000/(heroic?1.35:1.25));
+    assert.equal(ntDamage(g,p,b,1000,{}),armored);
+    assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
     assert.equal(ntDamage(g,p,b,b.hpMax,{}),b.hp-Math.ceil(b.hpMax*.7));
     for(let turn=0;turn<2;turn++){
       tick(g,b,n,n.next);
       const j=n.cast,m=g.byId[j.scale],before=b.hp;
       assert(j.kind==='scale'&&m.alive&&ntTarget(g,p,b)===m);
+      assert.equal(m.hpMax,Math.ceil(b.hpMax*.014));
+      assert.equal(ntDamage(g,p,m,1000,{}),1000);
       assert.equal(j.side,turn===0?-1:1);
       dealDmg(g,p,m,m.hpMax*2,{raw:1});
       tick(g,b,n,g.t+TICK);
@@ -109,6 +114,7 @@ function throne(){
       assert(!n.cast&&p.hp===hp&&n.zones.length);
     }
     b.hp=ntFloor(n,b);ntDragon(g,b,n,TICK);
+    assert.equal(ntDamage(g,p,b,1000,{}),armored);
     assert(n.stage===2&&!n.zones.length&&n.split[1].length===5&&n.split[2].length===5);
     g.t=n.next;ntDragon(g,b,n,TICK);
     const j=n.cast;
@@ -130,6 +136,7 @@ function throne(){
     const faults=g.zones.filter(z=>z.n==='断桥余震');
     assert.equal(faults.length,2);assert(faults[0].a!==faults[1].a&&faults[0].t<faults[1].t);
     b.hp=ntFloor(n,b);ntDragon(g,b,n,TICK);assert.equal(n.stage,3);
+    assert.equal(ntDamage(g,p,b,1000,{}),1220);
     b.hp=ntFloor(n,b);
     for(let i=0;i<4;i++){
       g.t=n.final-39.9+i*10;ntDragon(g,b,n,TICK);

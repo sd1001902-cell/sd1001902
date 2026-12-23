@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="a363e316b2bb">
+<meta name="kh-ver" content="0aa718ee006d">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2499,7 +2499,8 @@ const D = MOB[id], k = lvK(lv), hk = (o && o.hpK) || 1, dk = (o && o.dmgK) || 1;
 const bossK = G.kind === 'dungeon' && D.boss && !o?.sumBy ? KH_BOSS_HP[G.dgId] || 1 : 1;
 const heroic = G.heroic && (!o?.sumBy || o.council) && (D.boss ? KH_HEROIC.boss : KH_HEROIC.mob);
 const sky = G.kind==='dungeon' && G.dgId==='tianqing' && !G.heroic && D.boss && (!o?.sumBy || o.council) ? KH_SKY_NORMAL.boss : 1;
-const hp = Math.round(D.hp * k * hk * (G.hpT || 1) * bossK * (heroic ? heroic.hp : sky));
+const raidK = G.kind==='dungeon' && G.raid && D.boss && (!o?.sumBy || o.council) ? khRaidBossHpK(id,G.heroic) : 1;
+const hp = Math.round(D.hp * k * hk * (G.hpT || 1) * bossK * (heroic ? heroic.hp : sky) * raidK);
 const e = mkUnit(G, { team: 1, kind: D.boss ? 'boss' : 'mob', cls: 'mob', mob: id, def: D, name: D.n, lv, elite: D.elite || 0, x, y, r: D.r, spd: D.spd, hp, hpMax: hp, pow: k * dk, face: PI / 2, threat: {}, hx: x, hy: y, reset: false, aggro: D.aggro || 190, autoT: .5, lock: 0, stacks: 0, enr: 0, atkK: 1, sumI: 0, frz: 0, starN: 0, combatT: 0,
 wand: { t: 2 + G.rnd() * 6, x, y }, spawnI: o && o.spawnI !== undefined ? o.spawnI : -1, pack: o && o.pack !== undefined ? o.pack : -1, sumBy: (o && o.sumBy) || 0,
 abil: (D.abil || []).map(a => ({ a, t: a.first !== undefined ? a.first : a.cd ? a.cd * (.35 + G.rnd() * .4) : 0 })) });
@@ -9184,6 +9185,18 @@ let BOT_TAL_ON = 1;
 const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui: 2.16, youdu: 2.32, tianqing: 2.25 };
 const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tiangui: 1.03,
 youdu: 1.01, tianqing: 1.01, night: 1.01 };
+const KH_RAID_EXTRA_HP={
+t_fei:[30,25], t_taowu:[25,20], t_tuo:[20,15], t_qiongqi:[15,10],
+t_lei:[22,18], t_hundun:[20,12], t_yong:[25,20], t_taotie:[25,15],
+tq_xiqu:[20,12], tq_kunpeng:[12,5], tq_xiangliu:[25,22], tq_chen:[12,8],
+tq_zhurong:[20,8], tq_ge:[18,10], tq_chiyou:[12,5], tq_gonggong:[18,8],
+nt_gargoyle:[35,40], nt_wolf:[28,35], nt_count:[23,28], nt_witch:[20,18],
+nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
+};
+function khRaidBossHpK(id,heroic){
+return 1+(KH_RAID_EXTRA_HP[raidCrewId(id)]?.[heroic?1:0]||0)/100;
+}
+const khDragonPhaseK=heroic=>heroic?1.35:1.25;
 const KH_HEROIC = {
 boss:{hp:1.485,pow:1.653125}, mob:{hp:1.10,pow:1.10},
 grace:8,
@@ -12196,6 +12209,7 @@ return d;
 }
 if(!o.khEcho){
 if(n.weak>g.t)d*=1.38;
+if(n.stage<=2)d/=khDragonPhaseK(g.heroic);
 if(n.stage===3)d*=1.22;
 if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1);
 }
@@ -17086,6 +17100,16 @@ const sum = d => { let t = 0, b = 0; for (const S of DUNGEON[d].stages) for (con
 const r = sum('tiangui'), s = sum(id), o = KH_KEYSTONE.dgHp[id] || [1, 1];
 return KS_NORM[id] = [r[0] / s[0] * o[0], r[1] / s[1] * o[1]];
 }
+const KS_BOSS_15={ruins:18,xiong:17,xuangong:12,liubo:12,tiangui:16};
+function ksBossHpK(dg,lv) {
+const level=clamp(lv,KS_MIN,KS_TOP), target=KS_BOSS_15[dg]??16;
+const pct=level<=5?level+3:level<=15?8+(target-8)*(level-5)/10:target+(6-target)*(level-15)/(KS_TOP-15);
+return 1+pct/100;
+}
+function ksBossHpRatio(dg,lv){
+const base=KH_KEYSTONE.hpGrow||KH_KEYSTONE.grow;
+return Math.pow(base,clamp(lv,KS_MIN,KS_TOP)-KS_MIN)*ksBossHpK(dg,lv)/ksBossHpK(dg,KS_MIN);
+}
 function ksReqShare(id) {
 const out = {}, list = []; let W = 0;
 DUNGEON[id].stages.forEach((S, i) => {
@@ -17108,7 +17132,11 @@ own: o.own !== false, pre: !!o.pre, host: o.host || '', carry: o.carry || null, 
 reviewCasts:{kick:0,miss:0}, affDamage:0, affBy:{}, feast:[], feastUntil:0 };
 if(G.dg.star)ksStarInit(G);
 }
-function ksNeedK(G) { return G && G.ks ? 1 / Math.sqrt(G.ks.sc || 1) : 1 }
+function ksNeedK(G) {
+const k=G?.ks;
+if(!k)return 1;
+return 1/Math.sqrt(k.sc||1)/(k.dg==='xuangong'?ksBossHpK(k.dg,k.lv):1);
+}
 const ksTime = G => G.ks.res ? G.ks.res.time : (G.ks.go ? G.t - G.ks.t0 : 0) + KS_DEATH_S * G.ks.deaths;
 function ksMark(G, e, S) {
 const avg = S.mobs.reduce((a, [m]) => a + MOB[m].hp, 0) / S.mobs.length;
@@ -17119,7 +17147,8 @@ if(S.fork)return ksStarSpawn(G,index,S);
 const K = G.ks, N = ksNorm(K.dg), hk = (S.hpK || 1) * (S.boss ? N[1] : N[0]);
 S.mobs.forEach(([m, x, y], j) => {
 const key = index + ':' + j; if (!S.boss && K.dead[key]) return;
-const e = mkMob(G, m, G.dg.lv, x, y, { hpK: hk, dmgK: S.dmgK || 1 }); e.ksKey = key; ksMark(G, e, S);
+const hpK = S.boss && MOB[m].boss ? hk * ksBossHpK(K.dg,K.lv) : hk;
+const e = mkMob(G, m, G.dg.lv, x, y, { hpK, dmgK: S.dmgK || 1 }); e.ksKey = key; ksMark(G, e, S);
 if (e.kind === 'boss') G.boss = e;
 });
 ksOptSpawn(G, index);
@@ -49140,14 +49169,14 @@ const C = CLS[CH.cls], rows = heroicNight ? [
 ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦。越过金线排池，断虹吸、杀血蝠，盛宴会越来越痛。打女巫时停打本体，引光穿过金镜，锁线再躲。双镜时队友先打银镜。'],
 ['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去马上挪进刚踩过的道。半血后先横后竖，再补一波斜冲。绕到金柱后引冲锋，锁线侧闪，落马打头，边打边躲全场折返。女妖战打断祷词，杀修女留青圈。半血后第二次合唱伤害结算，跟着青圈移动。'],
 ['arm','窃星伪王','破献星，躲斩星','影卫献星时，亲自攻击或进金圈破印再集火。半血后要进圈破印。也可以打断、控制影卫，或引斩星劈中它。破招后留心回斩，横移避开。'],
-['hp','断桥决战','破鳞避息，分队折翼','左右颚鳞出现时转火击碎，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
+['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
 ['skull','第十三响','四钟与龙心','35% 血起，45 秒内接四束光并压到一成血。你接第二、四束，跟圈一秒再躲余焰。漏接可补第五束，前四束全接龙心易伤 15%。最后 15 秒躲两道裂隙，开爆发打龙心。']
 ] : kind === 'night' ? [
 ['zone','雾门长桥','借力破石，穿索猎狼','每个首领都有几招盖住大半个场地的压场招式：先亮红的先炸，紫色是下一波，金圈要站够人数。一招中三人算一次关键失误。双坦分拉石像鬼。被盯上就绕到石化那只背后，锁线再侧闪。打狼王先清幼狼，治疗把血痕目标抬到八成血。被追时依次穿过金索，继续跑远。'],
 ['mark','蔷薇内庭','换坦断虹吸，引光破镜','伯爵撕裂两层换坦，血池放在场边，打断虹吸，先杀血蝠。女巫身边有化身时打本体会反伤。先打化身，或把贯镜光引向它，锁线再躲。'],
 ['cast','失声大教堂','撞柱落马，静音避歌','幽骑分两波冲过全场，先躲亮红的道，冲过去再挪进刚踩过的道，半血后先横后竖。冲锋点你就绕到金柱后，锁线侧闪，让骑士撞柱，落马后集火头颅。打女妖先打断修女祷词，再杀修女，合唱时进青圈。'],
 ['arm','窃星伪王','破献星，躲斩星','伪王会偷用你的流派强化。影卫引导时，转火击杀、打断、定身或击晕都能让强化反噬。也能引斩星劈中影卫，锁线后侧闪。半血后要躲两道斩痕。'],
-['hp','断桥决战','破鳞避息，分队折翼','左右颚鳞出现时转火击碎，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
+['hp','断桥决战','破鳞避息，分队折翼','前两阶段龙甲使本体有效生命提高 '+Math.round((khDragonPhaseK(heroicNight)-1)*100)+'%，剩 35% 血时解除。转火击碎颚鳞，吐息前进避息圈。七成血时黑龙升空，分队打本侧翼根，躲开风刃。破鳞后和黑龙坠地后都要躲两道裂缝。'],
 ['skull','第十三响','四钟与龙心','黑龙剩 35% 血时，45 秒内接四束光并压到一成血。队友接一、三束，你追二、四束，漏了有第五束。英雄前四束全接可多打 15% 龙心伤害。留好爆发，15 秒内击碎龙心。']
 ] : kind === 'raid' ? [
 ['five','十人团本','主动开怪与走位','手动开怪。'+khBasicHint()+'首领破防时点轮盘顶端开爆发。点队伍下方可切换手动、基础自动，也可展开统计。自动施法不计操作，持续 18 秒未操作会撤退。'],
@@ -54522,12 +54551,13 @@ const st=a?'<small style="color:'+(a.ok?'#9fe0a0">收了你':'#f08a70">没收')+
 return button('kssel','c'+gr.id,ksFace(L,32)+'<span><b>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+'</b><small>'+esc(L.n)+' · 分 '+gr.score+'</small></span><em><b>'+
 gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'</b>'+st+'</em>','ms-row'+(q.ksSel==='c'+gr.id?' ms-sel':''));
 }
+const ksBossLine=k=>'<span>首领生命 · '+(k.lv===KS_MIN?'2 层基准':'约为 2 层的 '+ksBossHpRatio(k.dg,k.lv).toFixed(2)+' 倍')+'</span>';
 function ksInfo(q){
 const x=ksPicked(q),k=CH.keystone,mine=roleOfChar(CH),sec=h=>'<section class="ms-info ms-ksinfo">'+h+'</section>';
 if(!x&&q.ksTab==='find')return sec('<div class="ms-kshead"><b>加入别人的队伍</b></div><div class="ms-note">从中间选择一支队伍。使用对方的镇石，你的镇石和固定队不变。</div>');
 if(!x||x.self){
 const aff=ksAffixes(KS_TOP),on=ksAffixes(k?k.lv:KS_MIN);
-return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span></div></div>'+
+return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b><span>'+(k?'你的镇石 · '+esc(ksDgN(k.dg))+' '+k.lv+' 层 · 掉落装等 '+ksIl(ksLootLv(k.lv,false)):'满级打通任意五人本，会掉一块 2 层镇石')+'</span>'+(k?ksBossLine(k):'')+'</div></div>'+
 '<div class="ksa">'+aff.map(a=>ksAffChip(a,on.includes(a))).join('')+'</div>'+
 '<div class="ms-note">'+(k?'进本时镇石先降一层；限时内打通按快慢升 1 到 3 层。':'没有镇石也可以在「找队伍」上别人的车。')+
 '<br>每周限时 8、10 层各得 1 枚晨星碎片。15 层装等到顶，16 层起限时多给 1 枚，20 层限时获称号「'+KS_CROWN+'」。'+
@@ -54536,7 +54566,7 @@ return sec('<div class="ms-kshead"><div><b>'+(x?'你开车':'本周词缀')+'</b
 if(x.gr){
 const gr=x.gr,L=ksWP(gr.lead),a=KS_SOC.apl[gr.id],fit=gr.miss.includes(mine);
 const act=a?(a.ok?button('ksjoin','','进本 · '+gr.lv+' 层','big'):button('ksnone','','没收','btn',true)):fit?button('ksapply','','申请','big'):button('ksnone','','不缺'+ROLE_N[mine],'btn',true);
-return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span></div></div>'+
+return sec('<div class="ms-kshead">'+ksFace(L,44)+'<div><b>'+esc(L.n)+'</b><span>分 '+gr.score+' · 装等 '+gr.il+'</span><span>'+gr.lv+' 层 · '+esc(ksDgN(gr.dg))+' · 限时 '+ksMMSS(ksLimit(gr.dg,gr.lv))+'</span>'+ksBossLine(gr)+'</div></div>'+
 '<div class="ksa">'+gr.aff.map(af=>ksAffChip(af,true)).join('')+'</div>'+
 '<div class="ms-ksrow">'+gr.mem.map(m=>ksRoleChip(m.r)).join('')+gr.miss.map(r=>ksRoleChip(r,'miss'+(r===mine?' me':''))).join('')+'<span>'+(gr.req?'分 '+gr.req+'+':'不限分')+(gr.kick?' · 要会打断':'')+' · 掉落装等 '+ksIl(ksLootLv(gr.lv,false))+'</span></div>'+
 (a?'<div class="ksq '+(a.ok?'ok':'no')+'">「'+esc(a.line)+'」</div>':'<div class="ms-note">用'+esc(L.n)+'的镇石，你的镇石不变；掉落和秘境分照常算你的。</div>')+
@@ -54958,11 +54988,14 @@ return false;
   return {open,apply,replace,chatSlots};
 })();
 function khHeroRaidHint(id){
-  const {hp,pow}=KH_HEROIC.boss;
+  const {pow}=KH_HEROIC.boss;
   const pct=k=>(k>=1?'+':'')+Math.round((k-1)*10000)/100+'%';
   const night=pct(pow*KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal);
   const power=id==='night'?night:pct(pow)+(id==='all'?'（王庭 '+night+'）':'');
-  return '首领生命 '+pct(hp)+' · 攻强 '+power+' · 装等 +'+KH_HERO_IL_BONUS;
+  const raids=DG_LIST.filter(dg=>DUNGEON[dg].raid&&(!id||id==='all'||id===dg));
+  const gains=raids.flatMap(dg=>raidBosses(dg)).map(m=>Math.round(100*(KH_HEROIC.boss.hp*khRaidBossHpK(m,true)/khRaidBossHpK(m,false)-1)));
+  const hp=gains.length?'首领生命约 +'+Math.min(...gains)+'%～'+Math.max(...gains)+'%':'首领生命逐王调整';
+  return hp+' · 攻强 '+power+' · 装等 +'+KH_HERO_IL_BONUS;
 }
 function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 // 集合石直接翻到「秘境」一类（主城秘境碑、副本页的山海秘境键）
@@ -58918,7 +58951,8 @@ const tanks=units.filter(u=>u.role==='tank'),heals=units.filter(u=>u.role==='hea
 const dps=units.filter(u=>u.role==='dps'),kicks=units.filter(u=>u.interrupt);
 const spells=[M.abil,M.m4,M.m5,M.m6,M.m7].filter(Boolean).flat();
 const echo=M.twin?MOB[M.twin].hp:boss==='tq_chen'?MOB.tq_xing.hp+MOB.tq_chao.hp:0;
-const scale=k*dgTalK(dg),max=Math.round((M.hp+echo)*scale);
+const scale=k*dgTalK(dg),bossK=raid?khRaidBossHpK(boss,false):1;
+const max=Math.round((M.hp+echo)*scale*bossK);
 const head=spells.find(a=>a.k==='heads');
 const tasks=KH_AUTO_TASK[boss].map(([key,mode,text,need])=>{
 const a=spells.find(x=>x.k===key);
@@ -58934,6 +58968,7 @@ let adds=head?head.start*MOB[head.mob].hp*scale:0;
 let stage=1,lights=0,marks=0,finish=0,bells=0,heart=0;
 const lightTimes=[5,15,25,35,37];
 const dragon=boss==='nt_dragon',cap=M.enrage||360;
+const earlyDmg=dragon?1/khDragonPhaseK(false):1;
 const pick=arr=>{
 if(!arr.length)return null;
 const n=Math.floor(R()*arr.length);
@@ -59014,7 +59049,7 @@ next+=nt?(stage>=3?7:11):14;
 const pct=nt?nt[3]*(stage>=3?1.32:1):raid?.15+.10*tail:.105*Math.sqrt(otherHit);
 pulse(pct,'连续全团伤害压垮治疗');
 }
-const phaseDmg=!dragon?1:stage===3?1.22:stage===4?NT_HEART.heal:1;
+const phaseDmg=!dragon||stage<3?earlyDmg:stage===3?1.22:NT_HEART.heal;
 const mult=phaseDmg*(t<slow?.55:t<burst?1.38:1)*dt;
 const floor=dragon?ntFloor({stage},{hpMax:max}):0;
 for(let i=0;i<units.length;i++){

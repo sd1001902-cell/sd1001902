@@ -9,7 +9,18 @@ function heroicCombat(){
   const ps=charStats(ch);
   assert(khHeroRaidHint('all').includes('王庭 -2.76%'));
   assert(khHeroRaidHint('night').includes('攻强 -2.76%'));
-  assert.equal(khHeroRaidHint(),'首领生命 +48.5% · 攻强 +65.31% · 装等 +4');
+  assert.equal(khHeroRaidHint(),'首领生命约 +34%～65% · 攻强 +65.31% · 装等 +4');
+  // 固定期望来自本轮逐王调血表，不从正式函数生成期望值。
+  const extra={
+    t_fei:[30,25],t_taowu:[25,20],t_tuo:[20,15],t_qiongqi:[15,10],
+    t_lei:[22,18],t_hundun:[20,12],t_yong:[25,20],t_taotie:[25,15],
+    tq_xiqu:[20,12],tq_kunpeng:[12,5],tq_xiangliu:[25,22],tq_chen:[12,8],
+    tq_xing:[12,8],tq_chao:[12,8],tq_zhurong:[20,8],tq_ge:[18,10],
+    tq_chiyou:[12,5],tq_gonggong:[18,8],nt_gargoyle:[35,40],nt_wolf:[28,35],
+    nt_count:[23,28],nt_witch:[20,18],nt_rider:[25,22],nt_siren:[15,28],
+    nt_king:[32,30],nt_dragon:[0,0]
+  };
+  const seen=new Set();
   const run=(id,heroic)=>newDungeon(ps,id,17,{from:0,done:[],heroic});
   const enemies=g=>g.units.filter(e=>e.team===1);
   const stats=g=>enemies(g).map(e=>[e.mob,e.hpMax,e.pow]);
@@ -37,15 +48,16 @@ function heroicCombat(){
       assert.equal(a[i].mob,e.mob);
       const base=MOB[e.mob].hp*lvK(e.lv)*(e.pk?hero.map.hpK||1:1)*dgTalK(id);
       const hp=base*(boss&&!e.sumBy?1.01:1);
-      assert.equal(a[i].hpMax,Math.round(hp),e.mob);
-      assert.equal(e.hpMax,Math.round(hp*(boss?1.485:1.1)),e.mob);
+      const [n,h]=boss?extra[e.mob]:[0,0];
+      if(boss)seen.add(e.mob);
+      assert.equal(a[i].hpMax,Math.round(hp*(1+n/100)),e.mob);
+      assert.equal(e.hpMax,Math.round(hp*(boss?1.485:1.1)*(1+h/100)),e.mob);
       // 永夜王庭首领另有一套攻击倍率：普通乘 normal，英雄乘 heroic，同一首领系数两边相同，约掉。
       const nk=id==='night'&&boss?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1;
       if(nk===1)assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
       else assert(Math.abs(e.pow/(a[i].pow*1.653125*nk)-1)<1e-12,e.mob);
       if(boss){
-        // 旧英雄生命在生成时已取整，允许反算时出现 1 点以内偏差。
-        assert(Math.abs(e.hpMax-Math.round(Math.round(hp*1.65)*.90))<=1,e.mob);
+        assert(e.hpMax>a[i].hpMax,e.mob);
         assert(Math.abs(e.pow/(a[i].pow*1.3225*1.25*nk)-1)<1e-12,e.mob);
       }
       if(!e.sumBy){if(boss)bosses++;else packs++}
@@ -127,6 +139,7 @@ function heroicCombat(){
     assert.equal(ntDamage(g,g.player,b,1000,{}),perfect?1541:1340);
     assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
   }
+  assert.deepEqual(seen,new Set(Object.keys(extra)));
   return {bosses,packs};
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},

@@ -421,6 +421,8 @@ const NT_THRONE={
     }
     if(!o.khEcho){
       if(n.weak>g.t)d*=1.38;
+      // 只给前两阶段本体增加等效生命。机制反噬、按实伤结算的追击不再抵扣。
+      if(n.stage<=2)d/=khDragonPhaseK(g.heroic);
       if(n.stage===3)d*=1.22;
       if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1);
     }

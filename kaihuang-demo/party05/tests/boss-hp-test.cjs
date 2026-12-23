@@ -19,7 +19,7 @@ function checkBossHealth(){
     };
     if(g.raid){
       assert.equal(g.bossU.length,8);
-      for(const e of g.bossU){check(e,1,scale);bosses++}
+      for(const e of g.bossU){check(e,1,scale*khRaidBossHpK(e.mob,false));bosses++}
       for(const e of g.units)if(e.pk){check(e,g.map.hpK||1);packs++}
     }else{
       for(let i=0;i<g.dg.stages.length;i++){

@@ -51,6 +51,21 @@ const DG_TALK = { ruins: 1.24, xiong: 1.46, xuangong: 1.64, liubo: 2.2, tiangui:
 // 绿字只提高穿戴者的属性。按队伍实测增幅微调副本首领，保留原有小怪和召唤物血量。
 const KH_BOSS_HP = { ruins: 1.01, xiong: 1.02, xuangong: 1.02, liubo: 1.03, tiangui: 1.03,
   youdu: 1.01, tianqing: 1.01, night: 1.01 };
+// 十人团本固定调血。每行按普通、英雄给出相对原难度增加的百分比。
+// 三祝的两名共战首领与沉祝同档。其余召唤物、普通五人本和秘境不读这里。
+const KH_RAID_EXTRA_HP={
+  t_fei:[30,25], t_taowu:[25,20], t_tuo:[20,15], t_qiongqi:[15,10],
+  t_lei:[22,18], t_hundun:[20,12], t_yong:[25,20], t_taotie:[25,15],
+  tq_xiqu:[20,12], tq_kunpeng:[12,5], tq_xiangliu:[25,22], tq_chen:[12,8],
+  tq_zhurong:[20,8], tq_ge:[18,10], tq_chiyou:[12,5], tq_gonggong:[18,8],
+  nt_gargoyle:[35,40], nt_wolf:[28,35], nt_count:[23,28], nt_witch:[20,18],
+  nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
+};
+function khRaidBossHpK(id,heroic){
+  return 1+(KH_RAID_EXTRA_HP[raidCrewId(id)]?.[heroic?1:0]||0)/100;
+}
+// 黑龙的龙甲仅在破鳞、折翼阶段生效，不放大颚鳞、翼根、接光或龙心的血量。
+const khDragonPhaseK=heroic=>heroic?1.35:1.25;
 // 只在创建敌人时调整数值，不修改公共模板，不放大按生命比例结算的机制。
 const KH_HEROIC = {
   // 英雄首领生命 1.65 × 0.90，攻强 1.3225 × 1.25。只在 mkMob 最后取整生命。

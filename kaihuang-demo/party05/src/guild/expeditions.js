@@ -73,7 +73,9 @@ function khAutoFight(W,team,dg,boss,lead,R){
   // 双禽、三祝分别计血，双生石像鬼共用一条血。
   const spells=[M.abil,M.m4,M.m5,M.m6,M.m7].filter(Boolean).flat();
   const echo=M.twin?MOB[M.twin].hp:boss==='tq_chen'?MOB.tq_xing.hp+MOB.tq_chao.hp:0;
-  const scale=k*dgTalK(dg),max=Math.round((M.hp+echo)*scale);
+  // 公会自主出团只打普通。三祝总血一起调，相柳蛇首和其余召唤物仍用原来的 scale。
+  const scale=k*dgTalK(dg),bossK=raid?khRaidBossHpK(boss,false):1;
+  const max=Math.round((M.hp+echo)*scale*bossK);
   const head=spells.find(a=>a.k==='heads');
   const tasks=KH_AUTO_TASK[boss].map(([key,mode,text,need])=>{
     const a=spells.find(x=>x.k===key);
@@ -89,6 +91,8 @@ function khAutoFight(W,team,dg,boss,lead,R){
   let stage=1,lights=0,marks=0,finish=0,bells=0,heart=0;
   const lightTimes=[5,15,25,35,37];
   const dragon=boss==='nt_dragon',cap=M.enrage||360;
+  // 黑龙分段结算，额外生命只算在破鳞与折翼，保留胸甲、龙心原有血量和时限。
+  const earlyDmg=dragon?1/khDragonPhaseK(false):1;
   const pick=arr=>{
     if(!arr.length)return null;
     const n=Math.floor(R()*arr.length);
@@ -170,7 +174,7 @@ function khAutoFight(W,team,dg,boss,lead,R){
       pulse(pct,'连续全团伤害压垮治疗');
     }
     // 每人只治疗活着且受伤的成员，优先低血线，不计过量治疗。输出扣除移动、转火和破甲时间。
-    const phaseDmg=!dragon?1:stage===3?1.22:stage===4?NT_HEART.heal:1;
+    const phaseDmg=!dragon||stage<3?earlyDmg:stage===3?1.22:NT_HEART.heal;
     const mult=phaseDmg*(t<slow?.55:t<burst?1.38:1)*dt;
     const floor=dragon?ntFloor({stage},{hpMax:max}):0;
     // 轮流先行动，避免每轮都由同一名治疗抢到全部有效治疗量。
