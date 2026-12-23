@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`d55e2ebb`](https://github.com/sd1001902-cell/sd1001902/commit/d55e2ebb161ae7152f9cc94b65cba36977d30610)。05 入口最近改动 [`d55e2ebb`](https://github.com/sd1001902-cell/sd1001902/commit/d55e2ebb161ae7152f9cc94b65cba36977d30610)，文件哈希 `e4891ffe0567f721cb2e1c8c1e9f621765b5ac02`。
+最近游戏提交 2026-12-23 · [`20028f79`](https://github.com/sd1001902-cell/sd1001902/commit/20028f792652f4145577dea258ee281168acd7ed)。05 入口最近改动 [`20028f79`](https://github.com/sd1001902-cell/sd1001902/commit/20028f792652f4145577dea258ee281168acd7ed)，文件哈希 `c1450d4381b0be0a1c7a8409053b4048ceb2a224`。
 
 05 源码共 320 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 156](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 10](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 27](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 23](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 桌面图标改用首页原画重新构图，主角、落日和巨龙。原图放进源码，构建时带出，网址带内容指纹，网页和离线缓存共用。炎环不再用霜环的蓝色图标，施法手势换成火的。玩法和存档不变。
+本次设计记录 · 仅法师领取玄冥寒髓，每份存档一次，满包转待领取，不改变天赋、装备、保底、升阶或战斗数值。
 <!-- /kh:auto -->
 
 ## 2026-12-23 · 玄冥寒髓赠礼
