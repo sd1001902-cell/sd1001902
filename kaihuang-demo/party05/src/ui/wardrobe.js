@@ -17,7 +17,7 @@ function khGearInfo(ch,it,opt={}) {
   h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
   if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · 随主修切换，三系共用升阶进度</div>';
   if(set){
-    if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 套装绿字随主修切换</div>';
+    if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 绿字和套装效果随主修切换 · 各阶独立计件</div>';
     if(opt.allSet){
       h+='<div class="khFSet"><b class="gold">T'+set.tier+' · '+set.name+'　'+set.count+(opt.compare&&set.next>set.count?' → '+set.next:'')+'/6</b>';
       h+=set.bonuses.map(x=>'<div class="'+(x.on?'ok':x.to?'gold':'dim')+'"><b>'+x.n+' 件 · '+x.name+'</b>　'+x.text+'</div>').join('')+'</div>';

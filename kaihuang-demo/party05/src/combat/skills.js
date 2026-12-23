@@ -100,7 +100,8 @@ function khSkillCost0(G,u,id,a) {
   if(u===G.player && u.cls==='mage' && (G.kind==='field'||G.kind==='dungeon') && !/^(arena|bg|pvp)$/i.test(G.mode))
     base=khFireCost(u,id,base);
   const k=id==='pl_light' && u===G.player && khProcActor(G,u) ? khLightCostK(u) : 1;
-  return k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
+  const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
+  return khV2Cost(G,u,id,cost,a);
 }
 // 自动基础技占用期间预按的敌对技能锁定当时的目标，死亡、脱战、切目标时不能补到另一只怪上。
 function khPreValid(G,u,q) {
@@ -170,7 +171,7 @@ function castSk(G, u, id, loud, basic = false) {
   const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
   let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
   if (u.t2) ct = tal2Cast(G, u, id, ct);      /* 天赋第二层以后：哪些时候不用读条（21_tal2.js） */
-  if (ct>0 && u.khSu && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);      /* 团本套装（combat/suits.js） */
+  if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);      /* 团本套装（combat/suits.js） */
   if(use){
     ct=0;
     if(takeBasic)cancelCast(G,u);
@@ -194,6 +195,7 @@ function castSk(G, u, id, loud, basic = false) {
     u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
   } else {
     if(use)khProcTake(G,u,use);
+    if(streak&&u.khSu)u.khSu.hotId=id;
     if(streak)u.hot=0;
     u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
   }
@@ -213,10 +215,6 @@ function finishCast(G, u) {
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {
-  // 队友和全自动玩家的套装寒冰指独立保存，不能借用手动玩家的强化与冷却。
-  if(id==='m_ice'&&!empowered&&u.khSu?.finger>G.t&&khSuOn(G,u)){
-    empowered={mult:1.4,data:{shatter:true}};u.khSu.finger=0;
-  }
   if(id==='r_exec'&&u.flags?.khForm==='rogue0'&&khLegendReady(G,u))khLegendState(u).hit=0;
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 
@@ -241,7 +239,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'pl_light': if(empowered?.data?.wall)tg=u; khHolyLight(G,u,tg,m,empowered); break;
     case 'pl_hammer': dealDmg(G, u, tg, 120 * m, { thr: 2 }); tryIntr(G, u, tg); stunMob(tg, 2); u.act = 'bash'; break;
     case 'pl_ground': G.fz.push({ id: G.nid++, k: 'holy', x: u.x, y: u.y, r: u.flags.bigground ? 137 : 105, t: 8, acc: 0, dmg: 55 * m, thr: 3, by: u.id }); break;
-    case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
+    case 'pl_ward': tg.khWardSource=null; tg.t2ward=0; tg.shU=u.id; tg.shK=id; tg.shield = 900 * u.pow; tg.shieldT = 8; tg.wardBy = 0; break;
     case 'p_smite': addProj(G, u, tg, 'holy', 700, { dmg: 330 * m * u.pow, khDot:u.flags.sear?'sear':null, khDps:70*m*u.pow }); break;
     case 'p_mend': {
       const low=tg.hp<tg.hpMax*.5;
@@ -252,7 +250,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
       plagueBurst(G, tg, pb)
     } } break;
     case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
-    case 'p_ward': tg.khWardSource=null; tg.t2ward=u.flags.khForm==='priest1'&&khLegendReady(G,u)?u.id:0; tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
+    case 'p_ward': tg.khWardSource=null; tg.t2ward=u.flags.khForm==='priest1'&&khLegendReady(G,u)?u.id:0; tg.shU=u.id; tg.shK=id; tg.shield = 700 * m * u.pow * khSuWardMul(G,u,id); tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
     case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
     case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * u.pow, khFrom:id, hs: u.flags.hotstreak ? 1 : 0 }); break;
     case 'm_counter': tryIntr(G, u, tg); engage(G, tg, u); break;

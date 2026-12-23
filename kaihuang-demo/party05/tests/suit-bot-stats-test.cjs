@@ -35,7 +35,7 @@ function run(){
       const eq={...start};
       for(const s of parts)eq[s]='set'+tier+'_'+c+'_'+s+(heroic?'_hero':'');
       const before=JSON.stringify(eq),t=sum(eq,ti,role==='heal'),e=khGuildEffect(p,40,eq,role,ti);
-      const two=1+KH_SU_STAT[tier];
+      const two=1; // 套装只在战斗中触发，无额外面板百分比。
       near(e.pow+1,(216+t.pow)/(216+g.pow)*two);
       near(e.hp+1,(230+t.hp)/(230+g.hp)*two);
       near(e.crit,.022*Math.tanh(.00033*(t.crit-g.crit)/.022));

@@ -18,7 +18,7 @@ function khHolyCount(g,u,s,key,id,name,opts){
 function khPathShield(g,u,p,amount,dur=8,name='圣光壁垒'){
   if(!(amount>0))return;
   const old=khPathWallNow(g,u);
-  p.s.wall=u.khPathWall={amount:Math.max(Math.round(amount),old),until:g.t+dur,dur,name};
+  p.s.wall=u.khPathWall={amount:Math.max(Math.round(amount*khV2Shield(g,u,u)),old),until:g.t+dur,dur,name};
 }
 function khPathWallNow(g,u){
   const w=u.khPathWall, p=g.khPathState;
@@ -183,7 +183,7 @@ khRegister('priest',[
        if(!a || p.rank<2)return;
        const next=khHolyLow(g,u,t), amount=t.shield*.5;
        if(next && next.shield<amount){
-         next.khWardSource=null; next.shield=amount; next.shieldT=12; next.wardBy=0; next.t2ward=u.id;
+         next.khWardSource=null; next.shU=u.id; next.shK=id; next.shield=amount; next.shieldT=12; next.wardBy=0; next.t2ward=u.id;
        }
        if(p.rank>=3)khHolyCount(g,u,p.s,'bell','p_bell','神圣屏障',{desc:'下一次金钟持续时间延长 2 秒。'});
      }

@@ -154,8 +154,8 @@ function run(){
         for(const slot of SLOTS)ch.eq[slot]=gear[slot]||'set3_mage_'+slot;
         ch.eq[ITEM[id].slot]=id;
         if(rank>1)ch.khOrT={[id]:rank};
-        // 只量橙装自己的占比，团本套装的 4 件、6 件先关掉
-        const bare=charStats(ch);delete bare.flags.khSu4;delete bare.flags.khSu6;
+        // 只量橙装自己的占比，团本套装的 2、4、6 件先关掉
+        const bare=charStats(ch);delete bare.flags.khSuC;delete bare.flags.khSu2;delete bare.flags.khSu4;delete bare.flags.khSu6;
         refreshHero(g,bare);
         check.equal(p.flags.khOrT,rank);
         const from=fired.length;

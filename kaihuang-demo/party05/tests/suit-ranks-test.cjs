@@ -37,48 +37,40 @@ function run(){
     const base=charStats(ch);khApplySets=original;
     check.equal(pv.power,base.power);check.equal(pv.sta,base.sta);
     for(const mode of ['arena','bg','pvp']){g.mode=mode;check.ok(!khSuOn(g,p))}
-    g.mode='';g.kind='dungeon';g.auto=true;
+    g.mode='';g.kind='dungeon';g.auto=true;g.led=ledNew();
     check.equal(khSpecScale(g,p,'dmg'),khPathPower(p,ti).dmg);
     g.auto=false;g.t=10;p.hp=p.hpMax;p.res=0;
-    const spell=KH_SU_STORE[kind]?.[0];
-    if(spell){
-      khSuHold(g,p,kind);
-      if(tier>=2){
-        check.equal(state.hold,kind);khSuRelease(g,p,'unused');check.equal(state.hold,kind);
-        khSuRelease(g,p,spell);check.ok(!state.hold);
-      }
-      check.equal(state.until,18);
-      if(kind==='veil')check.equal(khSuVeilNow(g,p),Math.round(p.hpMax*.1*KH_SU_K[tier]));
-      if(tier>=2){
-        khSuReset(g);g.t=30;khSuHold(g,p,kind);g.t=36;khSuTick(g,p);check.equal(p.khSu.until,44);
-        khSuReset(g);g.t=55;g.auto=true;khSuHold(g,p,kind);check.equal(p.khSu.hold,kind);
-        p.hp=p.hpMax*.3;khSuTick(g,p);check.equal(p.khSu.until,63);
-      }
-    }else{
-      state.avg.hit=1000;t.x=320;state.until=18;
-      for(const k of ['h_bite','p_ward','m_chain','m_blink','r_step','pl_ward','h_roll','pl_judge'])p.cds[k]=10;
-      khSuPulse(g,p,t,kind);
-      if(kind==='pillar')check.equal(state.late.length,+(tier===3));
-      if(kind==='dragons')check.equal(p.cds.m_blink,tier===3?8:10);
-      if(kind==='drum')check.equal(p.cds.m_chain,tier===3?8:10);
-      if(kind==='hydra'||kind==='kill')check.equal(state.comboReturn||0,+(tier===3));
-      if(kind==='banner')check.equal(state.soul||0,tier===3?2:0);
-      if(kind==='herd')check.equal(p.cds.h_bite,tier===1?10:8.5);
-      if(kind==='wings'||kind==='demon'){
-        state.refunds=2;
-        for(let i=0;i<4;i++)khSuRankHit(g,p,t,1000,true,{khFrom:'m_bolt',melee:true});
-        check.equal(state.until,tier===3?19:18);
-        if(kind==='wings'){
-          check.equal(state.embers||0,tier===3?300:0);
-          check.equal(state.refunds,tier>=2?0:2);
-          g.t=20;khSuRankTick(g,p,state,t);khSuRankTick(g,p,state,t);
-          check.equal(fired.get('mage0:embers')||0,+(tier===3));
-        }
-      }
-    }
-    khSuReset(g);check.ok(!p.khSu);
+    check.equal(pv.flags.khSu2,undefined);
+    for(const r of [1,2,3])for(const n of [2,4,6])check.equal(khV2(p,r,n),r===tier);
+    khV2Gauge(p,2,5,'测试');khV2Proc(g,p,t);
+    const o=g.ev.at(-1),hud=khSuStates(g,p)[0];
+    check.equal(o.kind,kind);check.equal(o.tier,tier);
+    check.equal(o.title,khSuitLines(cls,ti,tier)[2].name);
+    check.ok(hud.n.includes(o.title)&&hud.d.includes('2/5'));
+    check.equal(khSuMul(g,p,t,{khEcho:1}),1);
+    check.equal(khSuMul(g,p,t,{khOr:1}),1);
+    check.equal(khSuMul(g,p,t,{khExtra:1}),1);
+    const before=p.dmg;
+    khSuQueue(g,p,t,177,6);khOrFlush(g);
+    check.equal(p.dmg-before,177);check.equal(g.led.m[p.id].d.khsu6,177);
+    check.ok(!g.khOrBusy&&!g.khOrQ?.length);
+    khSuVeil(g,p,p,100,6,'a');khSuVeil(g,p,p,80,6,'b');
+    check.equal(khSuVeilNow(g,p),cls==='warrior'&&ti===0&&tier===3?202:180);
+    ev(g,{k:'wipe'});check.equal(khSuVeilNow(g,p),0);check.equal(p.khSu,null)
   }
-  ev=realEv;mobAI=realMob;botAI=realBot;
+  {
+    const {p,g,es}=stage('hunter',0);
+    tickG(g);khSuState(p).moon=5;
+    for(const e of es){e.combat=false;e.alive=false}
+    p.target=0;g.calm=4.1;tickG(g);
+    check.ok(!p.khSu?.moon,'脱战丢弃满层月华')
+  }
+  // 混搭同时吃两档或三档二件，且不借用未达门槛的六件效果。
+  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++)for(const tiers of [[1,1,2,2,3,3],[3,3,3,3,2,2],[2,2,2,2,3,3],[3,3,3,1,1,1]]){
+    const {p,g}=stage(cls,ti,{tiers});
+    for(const r of [1,2,3])for(const n of [2,4,6])check.equal(khV2(p,r,n),tiers.filter(x=>x===r).length>=n);
+    check.equal(khSuStates(g,p).length,0);
+  }
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -93,4 +85,4 @@ const context={check,console,Math:math,Date:class extends Date{static now(){retu
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:180000});
-console.log('通过 · 18 主修三档六件、留招与自动释放、返蓝和余烬、自动系数、竞技场和战场排除属性及触发');
+console.log('通过 · 54 套独立计件、72 种跨阶组合、竞技场和战场排除、进度与名称、护盾叠层、追加单次结算和团灭清理');

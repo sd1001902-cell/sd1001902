@@ -44,7 +44,7 @@ function trial(){
             check.ok(n>0&&KH_GREEN_N[k]);ratings[k]=(ratings[k]||0)+n;
             check.ok(card.includes(khRatingLabel(k,n))&&compare.includes(KH_GREEN_N[k]+' '+n));
           }
-          check.ok(card.includes(TREE[cls][ti].n+' · 套装绿字随主修切换'));
+          check.ok(card.includes(TREE[cls][ti].n+' · 绿字和套装效果随主修切换'));
           check.ok(card.includes(khMainName(cls,role)+' +'+v.pow));
           cases++
         }
@@ -62,7 +62,7 @@ function trial(){
         check.equal(JSON.stringify(ch.eq),old);
         const next=(ti+1)%3,prior=JSON.stringify(ch);
         khSetsPage(()=>{},tier,cls,'head',!!heroMode,next);
-        check.ok(html.includes(TREE[cls][next].n+' · 六件绿字'));
+        check.ok(html.includes(TREE[cls][next].n+' · 同阶普英通算，跨阶独立 · 六件绿字'));
         const sample=khSuitFormView(ITEM[id('head')],next);
         check.ok(html.includes(khItemLines(sample,ch))&&html.includes(khSuitLines(cls,next,tier)[1].name));
         check.equal(JSON.stringify(ch),prior,'图鉴试穿不得改主修和装备');
@@ -75,7 +75,7 @@ function trial(){
       }
     }
     ch.eq={head:'set3_'+cls+'_head',hands:'set2_'+cls+'_hands_hero',feet:'set1_'+cls+'_feet'};
-    main(1);check.equal(khSuitRank(khSuitCounts(ch),2),2);
+    main(1);check.equal(khSuitRank(khSuitCounts(ch),2),0);
     const diff=khFitDelta(ch,ITEM['set3_'+cls+'_hands_hero'],ITEM[ch.eq.hands]);
     check.ok(!/NaN|undefined/.test(diff));
     const prev=ch.eq.head;ch.eq={head:prev};

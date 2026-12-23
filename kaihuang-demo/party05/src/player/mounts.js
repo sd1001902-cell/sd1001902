@@ -428,7 +428,7 @@ function khLegendBlock(g,u,src){
 }
 function khPartyShell(g,u,rate){
  for(const v of g.party)if(v.alive&&dist(u,v)<=HEAL_RANGE){
-  v.khShell=Math.round(v.hpMax*rate);v.khUntil=g.t+6;v.khCaster=u.id
+  v.khShell=Math.round(v.hpMax*rate*khV2Shield(g,u,v));v.khUntil=g.t+6;v.khCaster=u.id
  }
  khPulse(g,u,u,'ward')
 }

@@ -55,6 +55,9 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include combat/orange.js */
 /* @include combat/suits.js */
 /* @include combat/suit-ranks.js */
+/* @include combat/suit-melee.js */
+/* @include combat/suit-ranged.js */
+/* @include combat/suit-holy.js */
 /* @include player/character.js */
 /* @include save/local.js */
 /* @include raid/weekly.js */

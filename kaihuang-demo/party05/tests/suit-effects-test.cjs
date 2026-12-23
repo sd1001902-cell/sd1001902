@@ -19,7 +19,7 @@ function exercise(){
     const b=mkMob(G,'bibi',40,73,0);b.combat=true;p.target=b.id;p.face=0;
     fxReset();VIEW.z=1;CAM.x=CAM.y=0;CAM.sx=CAM.sy=0;G.t=7;
     p.flags.khBranch=j+1;p.flags.khSu6=3;
-    const s=p.khSu={key:cls+j,n:8,kill:1,sun:1,until:15};
+    const s=p.khSu={key:cls+j,gauge:{value:8},fxUntil:15};
     if(k==='veil')khSuVeil(G,p,p,1000);
     if(k==='debt')addBuff(p,'flurry',3);
     if(k==='lamp')G.fz=[{x:p.x,y:p.y,by:p.id,r:51,k:'holy'}];
@@ -53,7 +53,7 @@ function exercise(){
     paint();assert.ok(drawn.length>0,k+' 未绘制');
     assert.equal(khSuCanvas.body(G,p),k==='demon'?1.2:1);
     ctx.drawImage(cv,j*520,i*336);ctx.fillStyle='#ead5ac';ctx.font='bold 23px "Noto Sans CJK SC", sans-serif';ctx.textAlign='center';
-    ctx.fillText(KH_SUIT[s.key][2],j*520+256,i*336+303);
+    ctx.fillText(KH_V2_SETS[s.key][2][0],j*520+256,i*336+303);
     const size=khSuArt.size;
     paint();assert.equal(size,khSuArt.size,'重复烘焙');
     G.zones=[{}];paint();assert.ok(drawn.length>0);
@@ -91,7 +91,7 @@ function exercise(){
   bakeVignette();hudLayout();afterStage();hudMeta();
   NOW=1.32;FDT=0;VIEW.z=.96;CAM.x=-27;CAM.y=-40;
   G.t=15;G.zones=[{s:b.id,kind:'circle',x:-30,y:89,dur:2,t:.73,r:86}];
-  const s=khSuState(p);s.until=G.t+6;
+  const s=khSuState(p);s.fxUntil=G.t+6;
   assert.equal(p.flags.khSu6,3);assert.equal(s.key,'mage0');
   khSuPulse(G,p,b,'spark',{ids:[b.id,b.id]});metaEvents();drainEvents(G);G.t+=.15;
   const sprites=[],draw=CX.drawImage.bind(CX);

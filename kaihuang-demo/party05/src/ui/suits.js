@@ -20,7 +20,8 @@ const KH_SU_FX={
 };
 function khSuFX(g,e){
   const row=KH_SU_FX[e.kind];if(!row||khSuCanvas.pulse(g,e))return;
-  const P=g.player,t=e.t&&g.byId[e.t]||null,[rgb,col,label,sound,r]=row,x=e.x,y=e.y,z=t?utop(t)*.52:30;
+  const P=g.player,t=e.t&&g.byId[e.t]||null,[rgb,col,oldLabel,sound,r]=row,label=e.title||oldLabel,x=e.x,y=e.y,z=t?utop(t)*.52:30;
+  if(e.tier)ring(x,y,8,20+e.tier*8,.42,['','117,217,183','126,192,255','255,202,102'][e.tier],2);
   if(!khSuCanvas.full()){
     if(e.kind==='spark')for(const id of e.ids||[]){const b=g.byId[id];if(b)beam([x,y,z],[b.x,b.y,utop(b)*.5],rgb,.28)}
     if(e.kind==='twin'||e.kind==='sun'||e.kind==='herd')beam([e.fx,e.fy,36],[x,y,z],rgb,e.kind==='sun'?.5:.3);
@@ -39,21 +40,12 @@ function khSuFX(g,e){
   if(label)ftext(x,y,(t?utop(t):30)+15,label,'#ffd27a',14,{life:1.1});
   if(sound)sfx(sound,label?.6:.35)
 }
-// 主角状态栏：六件开着的倒计时、攒了几次、四件攒着的层数
+// 只显示本主修真正激活的六件套进度。两件与四件见装备详情。
 function khSuStates(g,u){
-  if(!khSuOn(g,u)||!u.khSu)return [];
-  const s=u.khSu,v=KH_SU_V[s.key],[a,at,b,bt]=KH_SUIT[s.key],six=u.flags.khSu6,four=u.flags.khSu4,out=[];
-  const ic=SK[u.sk[SK_SLOTS]]?.ic||'gem';
-  if(six){
-    const d=khSuSixText(s.key,six),on=s.until>g.t;
-    if(s.hold)out.push({k:'khSuReady',n:b+' · 可释放',ic,good:true,badge:'!',t:s.release-g.t,T:6,d:KH_SU_STORE[s.hold].map(id=>SK[id].n).join('、')+'可提前开启，到时自动开启。'+d});
-    else if(on)out.push({k:'khSu6',n:'套装 · '+b,ic,good:true,t:s.until-g.t,T:v.dur||8,d});
-    else if(s.kill||s.sun)out.push({k:'khSu6',n:'套装 · '+b,ic,good:true,badge:'!',d});
-    else if(s.n>0&&v.need)out.push({k:'khSu6n',n:'套装 · '+b,ic,good:true,st:s.n,stk:1,d:'攒了 '+s.n+'/'+v.need+'。'+d});
-  }
-  if(four){
-    const n=s.quick||s.chain&&g.t-s.last<=3&&s.chain||s.marks||s.soul||0;
-    if(n>0)out.push({k:'khSu4',n:'套装 · '+a,ic:'gem',good:true,st:n,stk:1,d:at(v,KH_SU_K[four])});
-  }
-  return out
+  const s=u.khSu,tier=u.flags?.khSu6;
+  if(!tier||!s||!khSuOn(g,u))return [];
+  const row=KH_V2_SETS[s.key][tier-1],ic=SK[u.sk?.[SK_SLOTS]]?.ic||'gem',r=s.gauge;
+  const on=s.fxUntil>g.t, line=r?r.label+' '+r.value+'/'+r.max+'。':'';
+  return [{k:'khSu6',n:'T'+tier+' · '+row[0],ic,good:true,d:line+row[3],
+    ...(r?{st:r.value,stk:1}:{}),...(on?{t:s.fxUntil-g.t,T:s.fxDur}:{})}]
 }

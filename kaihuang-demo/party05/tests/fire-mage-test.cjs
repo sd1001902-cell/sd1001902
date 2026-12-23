@@ -61,7 +61,7 @@ function run(){
     const cost=id=>khSkillCost(g,p,id);
     check.equal(p.flags.khBranch,1);
     check.ok(p.sk.includes('m_pyro'));
-    for(const [id,expect] of [['m_bolt',27],['m_pyro',72],['m_ice',20],['m_ring',40],['m_phoenix',100],['m_counter',0]]){
+    for(const [id,expect] of [['m_bolt',27],['m_pyro',61],['m_ice',20],['m_ring',40],['m_phoenix',100],['m_counter',0]]){
       check.equal(cost(id),expect,id);
       if(expect)check.ok(skpDesc(id,stats,'','').includes('>'+expect+' 法力<'),id+' 详情耗蓝');
     }
@@ -69,12 +69,12 @@ function run(){
       g.kind=k;g.auto=true;
       const pve=k==='field'||k==='dungeon';
       check.equal(cost('m_bolt'),pve?27:30);
-      check.equal(cost('m_pyro'),pve?72:80);
+      check.equal(cost('m_pyro'),pve?61:80);
     }
     g.auto=false;
     for(const br of [0,2,3]){
       p.flags.khBranch=br;
-      check.equal(cost('m_bolt'),30);check.equal(cost('m_pyro'),80);
+      check.equal(cost('m_bolt'),30);check.equal(cost('m_pyro'),br===0?68:80);
     }
     p.flags.khBranch=1;p.flags.t_frostbolt=1;
     check.equal(cost('m_bolt'),30);
@@ -84,17 +84,17 @@ function run(){
     p.res=27;
     check.equal(castSk(g,p,'m_bolt'),'ok');check.equal(p.cast.cost,27);
     cancelCast(g,p);check.equal(p.res,27);
-    p.gcd=0;p.res=72;
-    check.equal(castSk(g,p,'m_pyro'),'ok');check.equal(p.cast.cost,72);
+    p.gcd=0;p.res=61;
+    check.equal(castSk(g,p,'m_pyro'),'ok');check.equal(p.cast.cost,61);
     finishCast(g,p);check.equal(p.res,0);
     p.gcd=0;g.khBasic=true;
     check.ok(khArcFire(g,p,1));
-    // 焰心炎爆只收四成法力（72 × 0.4 = 29），自动炎弹仍要给它留够蓝。
-    check.equal(cost('m_pyro'),29);
-    p.res=56;check.ok(khBasicReady(g,p,'m_bolt',e.id));
-    p.res=55;check.ok(!khBasicReady(g,p,'m_bolt',e.id));
-    p.res=28;check.equal(castSk(g,p,'m_pyro'),'res');check.ok(khReady(g,'m_pyro'));
-    p.res=29;check.equal(castSk(g,p,'m_pyro'),'ok');
+    // 焰心炎爆只收四成法力（T2 折后 61 × 0.4 约为 24），自动炎弹仍要给它留够蓝。
+    check.equal(cost('m_pyro'),24);
+    p.res=51;check.ok(khBasicReady(g,p,'m_bolt',e.id));
+    p.res=50;check.ok(!khBasicReady(g,p,'m_bolt',e.id));
+    p.res=23;check.equal(castSk(g,p,'m_pyro'),'res');check.ok(khReady(g,'m_pyro'));
+    p.res=24;check.equal(castSk(g,p,'m_pyro'),'ok');
     check.equal(p.res,0);check.ok(!p.cast&&!khReady(g,'m_pyro'));
     addBuff(p,'flurry',2);check.equal(cost('m_pyro'),0);
     // 炎弹暴击给焰心每 8 秒最多一次；间隔内的暴击不再刷新炎爆。

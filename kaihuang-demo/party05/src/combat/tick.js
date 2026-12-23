@@ -59,7 +59,7 @@ function unitUpdate(G, u, dt) {
     bf.t -= dt;
     if (G.led) G.led.at(bf.by, bf.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
-    else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true) } }
+    else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true,false,'hot') } }
     else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
     else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison',khPeriodic:bf.id }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
     if (bf.t <= 0) u.buffs.splice(i, 1);
@@ -111,11 +111,11 @@ function unitUpdate(G, u, dt) {
   const d = dist(u, tg) - tg.r; if (d > (A.melee ? u.r + MELEE_R : A.range)) return;
   if (!A.melee && u.moving) return;
   const weapon=u.sec?.weapon, swing=weapon?weapon.min+Math.floor(G.rnd()*(weapon.max-weapon.min+1)):A.dmg;
-  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
+  u.autoT = (weapon?.iv||A.iv) * (u.sec?.speed||1) * hasteK(u) * (G.ks?ksSwift(G):1) / (khBurstKey(G,u)==='w_riot'?1.5:1) / khV2Speed(G,u); if (!u.moving) u.face = datan2(tg.y - u.y, tg.x - u.x);
   if (u.act !== 'skill' || u.actT > .3) { u.act = A.melee ? 'atk' : 'shoot'; u.actT = 0 }
   if (G.led) G.led.at(u.id, 'auto');      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
-  if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1 }); if (u.cls === 'warrior') gainRes(u, 8 * (u.rageK || 1)); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
-  else { addProj(G, u, tg, A.proj, 840, { dmg: swing * u.pow, phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
+  if (A.melee) { dealDmg(G, u, tg, swing, { phys: 1, melee: 1, khFrom:'auto',khAuto:1 }); if (u.cls === 'warrior') gainRes(u, 8 * (u.rageK || 1)); ev(G, { k: 'swing', u: u.id, t: tg.id }) }
+  else { addProj(G, u, tg, A.proj, 840, { dmg: swing * u.pow, khFrom:'auto',khAuto:1,phys: A.proj === 'arrow' ? 1 : 0 }); ev(G, { k: 'shoot', u: u.id }) }
   if (u.cls === 'warrior' && u.res >= WAR_OVF.at && u.lv >= WAR_OVF.lv && roleOf(u) === 'dps' && tg.alive) warOverflow(G, u, tg);      /* 怒溢：输出战士怒气快满时，这一下普攻多耗怒、多砍一截（21_tal2.js） */
 }
 function tickG(G) {
@@ -134,9 +134,14 @@ function tickG(G) {
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
   if(G.player.flags?.khOrange||G.player.khOr)khOrTick(G,G.player);      /* 天赋橙装（combat/orange.js） */
+  // 与生命回复使用同一脱战阈值。离开本场一次性清除月华、风矢及其他跨技能进度。
+  if(G.calm<=4)G.khSuEngaged=true;
+  else if(G.khSuEngaged&&!G.units.some(e=>e.team===1&&e.alive&&e.combat)){
+    khSuReset(G);G.khSuEngaged=false
+  }
   for(const u of G.party){      /* 团本套装（combat/suits.js） */
     if(u.khSuVeils?.[0]?.until<=G.t)khSuAbsorb(G,u,0);
-    if(u.flags?.khSu4||u.flags?.khSu6||u.khSu)khSuTick(G,u);
+    if(u.flags?.khSu2||u.flags?.khSu4||u.flags?.khSu6||u.khSu)khSuTick(G,u);
   }
   const P = G.player, I = G.input, manual = !G.auto || I.mx > .05 || I.mx < -.05 || I.my > .05 || I.my < -.05; G.calm += dt; G.manual = manual;      // 开着自动，摇杆一动就归手动
   khBurstTick(G,manual);
@@ -157,7 +162,7 @@ function tickG(G) {
   for (let i = G.proj.length - 1; i >= 0; i--) {
     const p = G.proj[i]; if (G.state !== 'play') break; const src = G.byId[p.s];
     if (G.led) G.led.at(p.s, p.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
-    if (p.k === 'meteor') { p.t -= dt; if (p.t <= 0) { G.proj.splice(i, 1); ev(G, { k: 'boom', x: p.x, y: p.y, r: 95, fire: 1 }); if (src) for (const e of G.units) if (e.team === 1 && e.alive && len2(e.x - p.x, e.y - p.y) - e.r <= 95) dealDmg(G, src, e, e.id === p.tid ? p.dmg : p.dmg * .5, { raw: 1 }) } continue }
+    if (p.k === 'meteor') { p.t -= dt; if (p.t <= 0) { G.proj.splice(i, 1); ev(G, { k: 'boom', x: p.x, y: p.y, r: 95, fire: 1 }); if (src) for (const e of G.units) if (e.team === 1 && e.alive && len2(e.x - p.x, e.y - p.y) - e.r <= 95) dealDmg(G, src, e, e.id === p.tid ? p.dmg : p.dmg * .5, src.cls==='hunter'?{raw:1,khSkill:'h_bomb',khV2Trap:p}:{raw:1}) } continue }
     const tg = G.byId[p.tid]; if (!tg || !tg.alive || !src || (p.khBasic && (!tg.combat || tg.reset))) { G.proj.splice(i, 1); continue }
     p.px = p.x; p.py = p.y; const dx = tg.x - p.x, dy = tg.y - p.y, d = len2(dx, dy), st = p.spd * dt;
     if (d <= st + tg.r * .6) {
@@ -167,7 +172,7 @@ function tickG(G) {
       if (p.khBurst && r && khProcActor(G,src)) khArcBurst(G,src,tg,true);
       if (src.t2) tal2Proj(G, src, tg, p, r);
       if (p.khBasic) src.khBasicAct = false;
-      if (p.slow && p.khLanded && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && p.khLanded && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src !== G.player) khOldStreak(G,src);
+      if (p.slow && p.khLanded && tg.alive) addBuff(tg, 'chill', 5); if (p.slow && p.khLanded && tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', p.slow); if (p.hs && r < 0 && src !== G.player) khOldStreak(G,src,p);
     } else { p.x += dx / d * st; p.y += dy / d * st }
   }
   for (const k in G.pb) if (G.pb[k] > 0) G.pb[k] -= dt;
@@ -209,7 +214,7 @@ function tickG(G) {
   for (let i = G.fz.length - 1; i >= 0; i--) {
     const f = G.fz[i]; f.t -= dt; f.acc += dt; const src = G.byId[f.by];
     if (G.led) G.led.at(f.by, f.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
-    if (f.acc >= .5 && src) { f.acc -= .5; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - f.x, e.y - f.y) - e.r <= f.r) dealDmg(G, src, e, f.dmg, { thr: f.thr, nocrit: 1 }) }
+    if (f.acc >= .5 && src) { f.acc -= .5; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && len2(e.x - f.x, e.y - f.y) - e.r <= f.r) dealDmg(G, src, e, f.dmg, { thr: f.thr, nocrit: 1,khPeriodic:f.k }) }
     if (f.t <= 0 || !src) G.fz.splice(i, 1);
   }
   for (let i = G.traps.length - 1; i >= 0; i--) {

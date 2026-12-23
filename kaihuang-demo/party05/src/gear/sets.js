@@ -90,10 +90,10 @@ function khSetInfo(ch,it) {
   if (!it?.setTier) return null;
   const tier=it.setTier, cls=it.setCls, mine=ch.cls===cls && ch.lv>=40;
   const now=khSuitCounts(ch,cls), then=mine?khSuitAfter(ch,it):now, spec=mine?khSpec(ch):null;
-  return {tier,name:KH_PATTERN[cls][tier-1][0],count:khSuitTotal(now),next:khSuitTotal(then),source:it.source,
+  return {tier,name:KH_PATTERN[cls][tier-1][0],count:now[tier],next:then[tier],source:it.source,
     bonuses:[2,4,6].map((n,i)=>{
-      const on=khSuitRank(now,n), to=khSuitRank(then,n);
-      return {on,to,...khSuitLines(cls,it.khSuitTi??spec?.ti,to||on||tier)[i]};
+      const on=now[tier]>=n?tier:0, to=then[tier]>=n?tier:0;
+      return {on,to,...khSuitLines(cls,it.khSuitTi??spec?.ti,tier)[i]};
     })};
 }
 // 换下套装件会掉效果或掉档时，说清楚掉了什么
@@ -101,33 +101,29 @@ function khSetLoss(ch,it) {
   if (typeof it==='string') it=ITEM[it];
   if (!it || ch.lv<40 || !canUse(ch.cls,it) || !ITEM[ch.eq[it.slot]]?.setTier) return '';
   const now=khSuitCounts(ch), then=khSuitAfter(ch,it), ti=khSpec(ch)?.ti;
-  for(const n of [6,4,2]){
-    const a=khSuitRank(now,n), b=khSuitRank(then,n);
-    if(b<a)return b?'换下以后，套装 '+n+' 件效果从 T'+a+' 降到 T'+b:'换下将失去套装 '+n+' 件效果 · '+khSuitLines(ch.cls,ti,a)[n/2-1].text;
+  const tier=ITEM[ch.eq[it.slot]].setTier;
+  for(const n of [6,4,2])if(now[tier]>=n&&then[tier]<n){
+    const b=khSuitLines(ch.cls,ti,tier)[n/2-1];
+    return '换下将失去 T'+tier+' 套装 '+n+' 件效果 · '+b.name+' · '+b.text;
   }
   return '';
 }
 function khSetTip(ch,it) {
   const a=khSetInfo(ch,it); if (!a) return '';
   const b=a.bonuses.find(v=>v.to>v.on)||a.bonuses.find(v=>!v.on)||a.bonuses[2];
-  return '<span class="gold">套装 '+a.count+(a.next>a.count?' → '+a.next:'')+'/6</span>　<span class="'+(b.to?'ok':'dim')+'">'+b.n+' 件 · '+b.name+(b.on&&b.to>b.on?' 升到 T'+b.to:'')+' · '+b.text+'</span>';
+  return '<span class="gold">T'+a.tier+' 套装 '+a.count+(a.next>a.count?' → '+a.next:'')+'/6</span>　<span class="'+(b.to?'ok':'dim')+'">'+b.n+' 件 · '+b.name+(b.on&&b.to>b.on?' 升到 T'+b.to:'')+' · '+b.text+'</span>';
 }
 function khApplySets(o,ch,counts) {
   const two=khSuitRank(counts,2),four=khSuitRank(counts,4),six=khSuitRank(counts,6);
-  if(two){
-    const k=1+KH_SU_STAT[two];
-    o.power=Math.round(o.power*k);o.pow=o.power/100;
-    o.sta=Math.round(o.sta*k);o.hpMax=Math.round(CLS[ch.cls].hp*o.sta/100);
-  }
+  if(two){o.flags.khSuC=counts.slice();o.flags.khSu2=two}
   if(four)o.flags.khSu4=four;
   if(six)o.flags.khSu6=six;
 }
 /* 图鉴展示全套试穿，不写入角色的装备槽。点击部件可看掉落首领、装等、属性和持有状态。 */
 function khSetSummary(ch) {
   const c=khSuitCounts(ch), n=khSuitTotal(c); if(!n)return '';
-  const top=c[3]?3:c[2]?2:1, on=[2,4,6].filter(k=>n>=k);
-  return '<button class="khSetLink" data-goset="'+top+'"><b class="gold">套装 '+n+'/6</b>　<span class="'+(on.length?'ok':'dim')+'">'+
-    (on.length?on.map(k=>k+' 件 T'+khSuitRank(c,k)).join('　'):'再穿 1 件激活')+'</span>　图鉴 ›</button>';
+  const top=c[3]?3:c[2]?2:1;
+  return '<button class="khSetLink" data-goset="'+top+'"><b class="gold">已穿 '+n+' 件</b>　<span class="'+(khSuitRank(c,2)?'ok':'dim')+'">'+khSuitActive(c)+'</span>　图鉴 ›</button>';
 }
 function khSetDesc(ch,it) {
   it=khGearView(it,ch);
@@ -150,7 +146,7 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=khSuitT
     CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join('')+
     '<button data-khsetmode aria-label="切换团本难度" aria-pressed="'+heroic+'" class="'+(heroic?'sel':'')+'">'+(heroic?'英雄':'普通')+' ⇄</button>');
   const counts=khSuitCounts(CH), specs='<div class="khSSpec">'+TREE[cls].map((t,i)=>'<button class="'+(i===ti?'sel':'')+'" data-khti="'+i+'">'+t.n+'</button>').join('')+'</div>';
-  const bonus=specs+khSuitLines(cls,ti,tier).map(b=>'<div class="khSB'+(mine&&ti===khSuitTree(CH,cls)&&khSuitRank(counts,b.n)>=tier?' active':'')+'"><b>'+b.n+' 件</b><span><i>'+b.name+'</i>'+b.text+'</span></div>').join('');
+  const bonus=specs+khSuitLines(cls,ti,tier).map(b=>'<div class="khSB'+(mine&&ti===khSuitTree(CH,cls)&&counts[tier]>=b.n?' active':'')+'"><b>'+b.n+' 件</b><span><i>'+b.name+'</i>'+b.text+'</span></div>').join('');
   const grid=list.map((it,i)=>{
     const status=worn(it)?'已穿':CH.bag.includes(it.id)?'背包':'';
     return '<button class="khSC'+(pick===i?' sel':'')+'" data-khpiece="'+i+'">'+cvs('data-it="'+it.id+'"',32)+
@@ -158,7 +154,7 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=khSuitT
   }).join('');
   popup('', '<div class="khSets" style="width:'+w+'px"><div class="khSTabs">'+tabs+'</div>'+
     '<div class="khSBody"><button class="khSOpen" data-khpreview>'+cvs('id="khSetModel"',104,98)+'<span>外观预览 ›</span></button><div class="khSStats"><div class="khSName"><b>'+a.name+'</b> <span>'+dg.n+' · 40 级</span><span class="gold">'+(mine?'已穿 '+a.count+'/6':'试穿')+'</span></div>'+
-      bonus+'<div class="khSuitTotal"><b>'+TREE[cls][ti].n+' · 六件绿字</b>　'+attrs+'</div></div></div><div class="khSGrid">'+grid+'</div>'+
+      bonus+'<div class="khSuitTotal"><b>'+TREE[cls][ti].n+' · 同阶普英通算，跨阶独立 · 六件绿字</b>　'+attrs+'</div></div></div><div class="khSGrid">'+grid+'</div>'+
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+khItemLines(item,CH)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
   const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq,khLegendFormView(ITEM[eq.weapon],ti)),false);

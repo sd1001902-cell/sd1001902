@@ -35,41 +35,46 @@ const khSuCanvas=(()=>{
     }
     if(!full())return false;
     sync(g);
+    if(e.kind==='wings'&&e.tier){
+      if(shots.length>=10)shots.shift();
+      shots.push({e:{...e,kind:'embers'},start:g.t,index:0})
+    }
     if(span[e.kind]){
       if(shots.length>=10)shots.shift();
       if(e.kind==='herd'&&g.t-last>.75)steps=0;
       shots.push({e,start:g.t,index:e.kind==='herd'?steps++%3:0});
-      if(e.kind==='herd')last=g.t
+      if(e.kind==='herd')last=g.t;
+      if(e.kind==='sun'&&e.tier===3)shots.push({e:{...e,kind:'spark'},start:g.t,index:0})
     }
     return false
   }
   function skill(g,u,t,id){
     if(u!==g.player||!u.khSu||!full())return;
-    if(u.khSu.key==='paladin1'&&id==='pl_light'&&u.khSu.until>g.t&&t)pulse(g,{kind:'ray',u:u.id,t:t.id,x:t.x,y:t.y})
+    if(u.khSu.key==='paladin1'&&id==='pl_light'&&u.khSu.fxUntil>g.t&&t)pulse(g,{kind:'ray',u:u.id,t:t.id,x:t.x,y:t.y})
   }
   function shot(c,g,p,x,y,angle,z){
-    if(remaining&&p.s===g.player.id&&p.k==='arrow'&&g.player.khSu?.key==='hunter2'&&g.player.khSu.until>g.t){
+    if(remaining&&p.s===g.player.id&&p.k==='arrow'&&g.player.khSu?.key==='hunter2'&&g.player.khSu.fxUntil>g.t){
       paint(c,'venom',x-22*z*Math.cos(angle),y-22*z*Math.sin(angle),48*z,25*z,.85,angle)
     }
   }
   function body(g,u){
-    return scene===g&&u===g.player&&u.khSu?.key==='warrior2'&&u.khSu.until>g.t?1.2:1
+    return scene===g&&u===g.player&&u.khSu?.key==='warrior2'&&u.khSu.fxUntil>g.t?1.2:1
   }
   function eyes(c,g,u,x,y,z,dir){
-    if(remaining&&u===g.player&&u.khSu?.key==='rogue0'&&u.khSu.kill)paint(c,'eyes',x+3*dir*z,y-43*z,31*z,18*z,.94)
+    if(remaining&&u===g.player&&u.khSu?.key==='rogue0'&&u.khSu.fxUntil>g.t)paint(c,'eyes',x+3*dir*z,y-43*z,31*z,18*z,.94)
   }
   function follow(c,g,u,x,y,z,d,s){
-    const t=g.t,a=Math.sin(t*3),on=s.until>t,k=s.key;
+    const t=g.t,a=Math.sin(t*3),on=s.fxUntil>t,k=s.key;
     // 下列三种常驻判断由技能、蓄力或盾量决定，没有统一倒计时。
-    if(k==='hunter0'&&s.sun)paint(c,'dawn',x+24*z*d,y-39*z,(21+a)*z);
-    if(k==='rogue0'&&s.n>0){
-      for(let i=0;i<3;i++)paint(c,'shade',x-(8+i*7)*z*d,y-(33+Math.sin(t*4+i)*4)*z,64*z*d,80*z,Math.min(1,s.n/8)*(.9-i*.17))
+    if(k==='hunter0'&&s.fxUntil>t)paint(c,'dawn',x+24*z*d,y-39*z,(21+a)*z);
+    if(k==='rogue0'&&s.gauge?.value>0){
+      for(let i=0;i<3;i++)paint(c,'shade',x-(8+i*7)*z*d,y-(33+Math.sin(t*4+i)*4)*z,64*z*d,80*z,Math.min(1,s.gauge.value/8)*(.9-i*.17))
     }
     if(k==='rogue2'&&hasBuff(u,'flurry')){
       for(let i=1;i<=3;i++)paint(c,'shade',x-d*i*19*z,y-(32+Math.sin(t*9+i)*4)*z,62*z*d,82*z,.83-i*.16)
     }
     if(!on)return;
-    const fade=clamp((s.until-t)*6,.25,1);
+    const fade=clamp((s.fxUntil-t)*6,.25,1);
     switch(k){
       case 'warrior0':{
         const ox=x-17*z*d;
@@ -96,7 +101,7 @@ const khSuCanvas=(()=>{
         }
         break;
       case 'paladin1':
-        paint(c,'dawn',x,y-(99-20*clamp((s.until-t-6)/2,0,1)+a*3)*z,58*z,58*z,.95*fade,t*.44);break;
+        paint(c,'dawn',x,y-(99-20*clamp((s.fxUntil-t-6)/2,0,1)+a*3)*z,58*z,58*z,.95*fade,t*.44);break;
       case 'paladin2':
         paint(c,'wheel',x-8*d*z,y-46*z,143*z,143*z,.87*fade,t*.53);break;
       case 'hunter2':
@@ -104,7 +109,7 @@ const khSuCanvas=(()=>{
         break;
       case 'rogue1':{
         const target=g.byId[u.target];if(!target)break;
-        const [ox,oy]=W2S(target.x,target.y),beat=8-(s.until-t);
+        const [ox,oy]=W2S(target.x,target.y),beat=8-(s.fxUntil-t);
         for(let i=-4;i<=4;i++){
           const hit=Math.max(0,1-Math.abs(beat-(i+4)%8-.5)*4),ph=i*.35,dy=Math.cos(ph);
           const dx=(Math.sin(ph)*77*(1-.45*hit)+3*Math.sin(t*5+i))*z;
@@ -113,7 +118,7 @@ const khSuCanvas=(()=>{
         break
       }
       case 'priest0':{
-        const nod=Math.max(0,Math.cos((s.until-t+.2)*PI))**6;
+        const nod=Math.max(0,Math.cos((s.fxUntil-t+.2)*PI))**6;
         paint(c,'baize',x-66*d*z,y-(42+4*a-8*nod)*z,d*86*z,86*z,.9*fade,d*(.08+.32*nod));break
       }
       case 'priest2':
@@ -156,6 +161,12 @@ const khSuCanvas=(()=>{
           const j=i?1:-1,foe=g.byId[e.ids?.[i]]||o,
           [end,foot]=foe?W2S(foe.x,foe.y):[tx,ground],ey=foot-(foe?clamp(utop(foe)*.5,20,85):32)*z;
           const bx=x+j*69*z,by=y-70*z,fin=e.kind==='embers';
+          if(fin&&e.tier===3){
+            const X=lerp(bx,end,p),Y=lerp(by,ey,p)-85*z*wave;
+            paint(c,'flare',X,Y,108*z,106*z,a,-p*5*j);
+            paint(c,'spark',X,Y,99*z,72*z,a,theta+wave*j*.4);
+            continue
+          }
           paint(c,'spark',lerp(bx,end,p),lerp(by,ey,p)+(j*28-15)*z*wave,(fin?68:40)*z,(fin?40:25)*z,a,Math.atan2(ey-by,end-bx));
           if(fin)paint(c,'wing',lerp(bx,end,p),lerp(by,ey,p)-22*z*wave,j*78*z*(1-p),59*z*(1-p),a*.72,j*p*1.4)
         }

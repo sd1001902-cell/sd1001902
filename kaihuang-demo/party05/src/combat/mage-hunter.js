@@ -9,7 +9,12 @@ function khArcFire(g,u,chain) {
     }
     return null;
   }
-  if(!khPath(g,u))return khProcOffer(g,u);
+  if(!khPath(g,u)){
+    const ready=khProcOffer(g,u);
+    // 全自动没有手动主修对象，连爆轮数仍按本次强化保存。
+    if(ready&&khV2Fire4(g,u))g.khProc.data={chain};
+    return ready;
+  }
   return khOffer(g,u,{id:'m_pyro',reset:true,data:{pyro:KH_PYRO_PROC_DMG,chain},
     desc:'第 '+chain+' 发焰心。炎爆瞬发，只耗四成法力，直接伤害提高 25%。'});
 }
@@ -44,6 +49,19 @@ function khArcEcho(g,u,ids,m) {
   }
   ev(g,{k:'chain',u:u.id,ids,echo:true});
 }
+// 夔鼓返满与自然叠满共用过载入口。全自动和队友只重置技能冷却。
+function khArcOverload(g,u,tg,p){
+  if(!p){if(u.sk.includes('m_chain'))u.cds.m_chain=0;return}
+  const s=p.s;
+  if(!khOffer(g,u,{reset:true,data:{echo:p.rank>=2},
+    desc:p.rank>=2?'连环电就绪，沿原路线追加 60% 伤害。':'连环电立即就绪。'}))return;
+  if(p.rank>=3){
+    const target=tg&&tg!==u?tg:g.byId[u.target];
+    if(s.stormUntil>0 && s.stormUntil>=g.t && target && target.combat && !target.reset){
+      s.stormUntil=0;khArcBurst(g,u,target,false);
+    }else s.stormUntil=g.t+8;
+  }
+}
 khRegister('mage',[
   {
     name:'焰心',id:'m_pyro',color:'#ff9957',skills:['m_bolt','m_pyro'],
@@ -57,7 +75,8 @@ khRegister('mage',[
         else if(p.rank>=3)s.embers=Math.min(4,(s.embers||0)+1);
       }else if(crit && o.khFrom==='m_pyro' && p.rank>=2){
         const n=o.khBoost?.data?.chain;
-        if(n && n<3 && !khReady(g,'m_pyro') && g.rnd()<.5)khArcFire(g,u,n+1);
+        const endless=khV2Fire4(g,u);
+        if(n && n<(endless?4:3) && !khReady(g,'m_pyro') && g.rnd()<(endless?.7:.5))khArcFire(g,u,n+1);
       }else if(crit && o.khFrom==='m_phoenix' && s.bird){
         s.bird=false;khArcFire(g,u,1);
       }
@@ -94,14 +113,7 @@ khRegister('mage',[
       if(!u.flags.charge||SK[id].buff||u.stk?.id!=='charge'||u.stk.n<t2charge(u))return;
       const s=p.s;
       if(id==='m_chain'&&a&&!u.flags.t_discharge){u.stk=null;return}
-      if(s.full || !khOffer(g,u,{reset:true,data:{echo:p.rank>=2},
-        desc:p.rank>=2?'连环电就绪，沿原路线追加 60% 伤害。':'连环电立即就绪。'}))return;
-      if(p.rank>=3){
-        const target=tg&&tg!==u?tg:g.byId[u.target];
-        if(s.stormUntil>0 && s.stormUntil>=g.t && target && target.combat && !target.reset){
-          s.stormUntil=0;khArcBurst(g,u,target,false);
-        }else s.stormUntil=g.t+8;
-      }
+      if(!s.full)khArcOverload(g,u,tg,p);
     },
     note(g,u,p){if(p.s.stormUntil>g.t)return '天雷引 1/2'}
   }
@@ -139,9 +151,10 @@ function khArcTrap(g,u,t,m,a) {
   engage(g,t,u);u.act='shoot';
   ev(g,{k:'boom',x:t.x,y:t.y,r:95,fire:1});
   const dmg=520*m*u.pow*(a.data.explosive?1.4:1);
+  const trap={tid:t.id};
   let hits=0;
   for(const e of g.units) if(e.team!==u.team&&e.alive&&!e.reset&&dist(t,e)-e.r<=95){
-    if(dealDmg(g,u,e,e===t?dmg:dmg*.5,{raw:1,khExtra:1}))hits++;
+    if(dealDmg(g,u,e,e===t?dmg:dmg*.5,{raw:1,khExtra:1,khSkill:'h_bomb',khV2Trap:trap}))hits++;
   }
   if(u.flags.t_toxicburst)tal2Tox(g,u,{x:t.x,y:t.y,r:95});
   if(a.data.refund && hits>=(a.data.locust && hasBuff(u,'t_locust')?1:3)){

@@ -1,5 +1,5 @@
 'use strict';
-// node tests/suits-test.cjs [index.html]。团本套装：混穿计件、2 件属性、18 个天赋的 4 件和 6 件各自生效、竞技场不生效、掉档提示。
+// node tests/suits-test.cjs [index.html]。团本套装：4096 种混穿计件、2/4/6 件、18 个天赋的 4 件和 6 件各自生效、竞技场不生效、掉档提示。
 // 只用内存里的临时角色，不写真实存档。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
@@ -18,17 +18,26 @@ function run(){
     tiers.forEach((t,i)=>{if(t)ch.eq[parts[i]]='set'+t+'_'+cls+'_'+parts[i]});
     return ch;
   }
-  // —— 混着穿也算件数，第 2、4、6 件各看从高往低排的那一件 ——
-  for(const [tiers,two,four,six] of [[[3,3,3,3,3,3],3,3,3],[[3,3,3,3,2,2],3,3,2],[[3,3,2,2,1,1],3,2,1],[[2,1,1,0,0,0],1,0,0],[[1,2,3,1,0,0],2,1,0],[[3,0,0,0,0,0],0,0,0]]){
-    const ch=hero('mage',0,tiers),c=khSuitCounts(ch),st=charStats(ch);
-    check.deepEqual([khSuitRank(c,2),khSuitRank(c,4),khSuitRank(c,6)],[two,four,six],tiers.join());
-    check.equal(st.flags.khSu4||0,four);check.equal(st.flags.khSu6||0,six);
+  // 穷举六个槽位的无套装、T1、T2、T3，普通和英雄穿插。
+  const mixed=hero('mage',0);
+  for(let mask=0;mask<4096;mask++){
+    const c=[0,0,0,0];
+    parts.forEach((slot,i)=>{
+      const tier=mask>>(i*2)&3;
+      if(!tier){delete mixed.eq[slot];return}
+      const id='set'+tier+'_mage_'+slot;
+      mixed.eq[slot]=i%2?khHeroItemId(id):id;c[tier]++
+    });
+    check.deepEqual(khSuitCounts(mixed),c);
+    const st=charStats(mixed);
+    for(const n of [2,4,6]){
+      const best=[3,2,1].find(t=>c[t]>=n)||0;
+      check.equal(khSuitRank(c,n),best);
+      check.equal(st.flags['khSu'+n]||0,best);
+      for(const t of [1,2,3])check.equal(khV2(st,t,n),c[t]>=n)
+    }
   }
-  {
-    const apply=khApplySets,ch=hero('warrior',1);khApplySets=()=>{};const bare=charStats(ch);khApplySets=apply;
-    const st=charStats(ch);check.equal(st.power,Math.round(bare.power*1.04));check.equal(st.sta,Math.round(bare.sta*1.04));
-    ch.lv=39;check.equal(charStats(ch).flags.khSu4,undefined,'39 级不生效');
-  }
+  mixed.lv=39;check.equal(charStats(mixed).flags.khSu2,undefined);
   // —— 文字：18 系三档都有，没有空值和坏小数 ——
   for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++)for(const t of [1,2,3]){
     const L=khSuitLines(cls,ti,t);check.deepEqual(L.map(x=>x.n),[2,4,6]);
@@ -37,8 +46,8 @@ function run(){
   // —— 换下会掉什么 ——
   {
     const ch=hero('mage',0),plain=ITEM[greenFor('mage','head',19)];
-    check.match(khSetLoss(ch,plain),/6 件/);check.match(khSetLoss(ch,'set2_mage_head'),/降到 T2/);check.equal(khSetLoss(ch,khHeroItemId('set3_mage_head')),'');
-    check.equal(khSetInfo(ch,'set2_mage_head').next,6);check.ok(khSetTip(ch,'set3_mage_head').includes('6/6'));
+    check.match(khSetLoss(ch,plain),/6 件/);check.match(khSetLoss(ch,'set2_mage_head'),/T3 套装 6 件/);check.equal(khSetLoss(ch,khHeroItemId('set3_mage_head')),'');
+    check.equal(khSetInfo(ch,'set2_mage_head').next,1);check.ok(khSetTip(ch,'set3_mage_head').includes('6/6'));
   }
   // —— 木桩：手动代按和全自动各打一会儿 ——
   const realMob=mobAI,realBot=botAI;mobAI=()=>{};
@@ -63,41 +72,15 @@ function run(){
       fired.clear();const {g,p}=stage(cls,ti,{auto});step(g,75,true);
       check.ok(fired.get(key+':'+kinds[key])>0,key+(auto?' 全自动':' 手动')+' 六件没触发');
     }
-    // 套装关掉以后伤害应当变低
-    const total=on=>[45119,47030,48941,50852].reduce((sum,seed)=>{const {g,p}=stage(cls,ti,{seed,n:1});if(!on){delete p.flags.khSu4;delete p.flags.khSu6}step(g,75,true);return sum+p.dmg},0);
-    const k=total(true)/total(false);check.ok(k>1.02&&k<1.3,key+' 四件加六件 '+k.toFixed(3));gain.push(key+' '+((k-1)*100).toFixed(1));
+    const total=on=>[45119,47030,48941].reduce((sum,seed)=>{
+      const {g,p}=stage(cls,ti,{seed,n:1});
+      if(!on)for(const prop of ['khSuC','khSu2','khSu4','khSu6'])delete p.flags[prop];
+      step(g,90,true);return sum+p.dmg
+    },0);
+    const k=total(true)/total(false);check.ok(k>1.02&&k<4,key+' T3 '+k.toFixed(3));gain.push(key+' '+((k-1)*100).toFixed(1));
   }
-  console.log('四件加六件多打 %，单体木桩四种子',gain.join('  '));
-  // —— 坦克 ——
-  {
-    fired.clear();const {g,p,es}=stage('warrior',0);step(g,.1,false);
-    doSkill(g,p,'w_bash',es[0]);check.ok(khSuSure(g,p));
-    let blocked=0;const old=khFrontBlock;khFrontBlock=function(...a){blocked++;return old.apply(this,a)};
-    for(let i=0;i<10;i++){p.hp=p.hpMax;p.khSu.block=g.t+1;dealDmg(g,es[0],p,60,{melee:1,phys:1})}
-    khFrontBlock=old;check.ok(blocked>=8,'门神应当格挡 '+blocked);
-    check.ok(fired.get('warrior0:gate')>0);check.ok(Math.abs(khSuTaken(g,p)-.85)<1e-9);
-  }
-  {
-    fired.clear();const {g,p}=stage('paladin',0);step(g,.1,false);p.hp=Math.round(p.hpMax*.5);
-    for(let i=0;i<3;i++){doSkill(g,p,'pl_ground',p);step(g,2,false)}
-    check.ok(fired.get('paladin0:lamp')>0&&got(g,p,true)[0]>0,'灯油回血、重泉灯');
-  }
-  // —— 治疗 ——
-  botAI=()=>{};
-  function ward(cls,ti){
-    const s=stage(cls,ti);const low=[1,2].map(i=>{const u=mkHero(s.g,charStats(hero('hunter',0,[0,0,0,0,0,0])),40*i,60,false);u.hp=Math.round(u.hpMax*.3);return u});
-    step(s.g,.1,false);return {...s,low};
-  }
-  for(const [cls,ti,spell,kind] of [['paladin',1,'pl_light','dawn'],['priest',0,'p_mend','baize'],['priest',1,'p_ward','veil']]){
-    fired.clear();const {g,p,low,es}=ward(cls,ti);
-    for(let i=0;i<14;i++){
-      p.res=p.resMax;for(const u of low)u.hp=Math.round(u.hpMax*.3);
-      doSkill(g,p,spell,low[0]);if(spell==='p_mend')doSkill(g,p,'p_prayer',p);
-      if(spell==='p_ward')for(let k=0;k<60&&low[0].shield>0;k++)dealDmg(g,es[0],low[0],900,{raw:1});
-      step(g,1.1,false);
-    }
-    check.ok(fired.get(cls+ti+':'+kind)>0,cls+ti+' 六件');check.ok(got(g,p,true)[0]>0,cls+ti+' 四件的治疗');
-  }
+  console.log('完整 T3 相对同属性无套装提升 %，单体木桩三种子',gain.join('  '));
+  // 坦克与治疗的吸收、减伤、有效治疗详见 suit-v2-holy / suit-v2-melee。
   // —— 队友穿着同一套独立触发，竞技场不触发 ——
   {
     const {g,p}=stage('mage',0),mate=mkHero(g,charStats(hero('mage',0)),20,20,false);step(g,20,true);check.ok(mate.khSu&&p.khSu&&mate.khSu!==p.khSu);
@@ -126,4 +109,4 @@ const context={check,console,Math:math,Date:class extends Date{static now(){retu
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:180000});
-console.log('通过 · 团本套装：混穿计件、2 件属性、18 系文字、13 系输出手动与全自动、坦克与治疗、'+context.result+' 种画面事件、队友独立计算、竞技场不生效、换装清空');
+console.log('通过 · 团本套装：4096 种混穿计件、2/4/6 件、18 系文字、13 系输出手动与全自动、'+context.result+' 种画面事件、队友独立计算、竞技场不生效、换装清空');

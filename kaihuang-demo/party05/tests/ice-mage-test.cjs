@@ -16,7 +16,7 @@ function run(){
   }
   const realMob=mobAI;mobAI=()=>{};
   function stage(seed=45119,auto=false){
-    const st=charStats(hero());delete st.flags.khSu4;delete st.flags.khSu6;
+    const st=charStats(hero());delete st.flags.khSuC;delete st.flags.khSu2;delete st.flags.khSu4;delete st.flags.khSu6;
     const g=baseG('field',seed,{auto});g.khBasic=false;g.pull=true;g.calm=0;g.manual=!auto;g.led=ledNew();
     const p=mkHero(g,st,-200,0,true),e=mkMob(g,'t_fei',40,0,0,{face:0});e.combat=true;e.hp=e.hpMax=1e10;p.target=e.id;g.boss=e;
     return {g,p,e};
@@ -52,7 +52,7 @@ function run(){
   {
     const {g,p,e}=stage();const o=k=>({khFrom:k});const manual=heroMul(g,p,e,{});g.auto=true;check.ok(Math.abs(heroMul(g,p,e,{})/manual-1)<1e-9,'全自动也乘天赋系数');g.auto=false;
     const mate=mkHero(g,charStats(hero()),30,30,false);
-    check.equal(heroMul(g,mate,e,o('m_frostbolt')),heroMul(g,mate,e,{}));check.ok(heroMul(g,p,e,o('m_shatter'))>heroMul(g,p,e,o('m_frostbolt'))*2);
+    check.ok(Math.abs(heroMul(g,mate,e,o('m_frostbolt'))/heroMul(g,mate,e,{})-1.20)<1e-9,'队友仅吃 T3 两件寒弹增伤');check.ok(heroMul(g,p,e,o('m_shatter'))>heroMul(g,p,e,o('m_frostbolt'))*2);
   }
   // —— 自动寒弹快读完时按冰刺：寒弹先打出去，冰刺紧跟着放 ——
   {
@@ -93,4 +93,4 @@ const context={check,console,Math:math,Date:class extends Date{static now(){retu
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:120000});
-console.log('通过 · 冰系主修：爆发五层寒冰指、寒弹照常读条、队友不变。'+context.result);
+console.log('通过 · 冰系主修：爆发五层寒冰指、寒弹照常读条、队友独立计件。'+context.result);

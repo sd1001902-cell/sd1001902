@@ -192,7 +192,7 @@ function khProcDirect(g,u,target,key) {
     // 炎弹暴击给焰心有间隔，高暴击时不会每发炎弹都接炎爆。
     if(g.t<(u.khPyroIcd||0))return;
     const a=khArcFire(g,u,1);
-    if(a)u.khPyroIcd=g.t+KH_PYRO_PROC_ICD;
+    if(a)u.khPyroIcd=g.t+(khV2Fire4(g,u)?6:KH_PYRO_PROC_ICD);
     return a;
   }
   if((u.cls==='warrior' && key==='w_slash') || (u.cls==='paladin' && key==='pl_strike') ||
@@ -200,16 +200,30 @@ function khProcDirect(g,u,target,key) {
      (u.cls==='rogue' && key==='r_cut' && behind(u,target)))khProcOffer(g,u);
 }
 // 对战双方沿用连珠的瞬发效果，不套用冒险中的增伤。副本队友保留自己的施法节奏。
-function khOldStreak(g,u){
+function khOldStreak(g,u,shot){
   if(!u.alive)return;
   if(g.kind==='arena'||g.kind==='bg'){
     if(!u.sk.includes('m_pyro'))return;
   }else if(u===g.player)return;
+  if(khV2Fire4(g,u)&&u.sk.includes('m_pyro')){
+    const s=khSuState(u);
+    let chain=1;
+    if(shot?.khFrom==='m_bolt'){
+      if(g.t<(u.khPyroIcd||0))return;
+      u.khPyroIcd=g.t+6;
+    }else if(shot?.khFrom==='m_pyro'){
+      const prev=shot.khV2Shot?.chain;
+      if(!prev||prev>=4||u.hot||g.rnd()>=.7)return;
+      chain=prev+1;
+    }
+    s.hotChain=chain;
+    u.cds.m_pyro=0;
+  }
   u.hot=1;
   ev(g,{k:'proc',u:u.id});
 }
 function khBotStreak(g,u){
-  return u!==g.player && g.kind!=='arena' && g.kind!=='bg';
+  return u!==g.player && g.kind!=='arena' && g.kind!=='bg' && !(khV2Fire4(g,u)&&u.sk.includes('m_pyro'));
 }
 function khProcQueue(g,u,id,use) {
   const q={id,t:.7};

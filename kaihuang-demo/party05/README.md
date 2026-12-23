@@ -17,7 +17,7 @@
 - 用 `node tests/warrior-card-test.cjs index.html` 检查单角色文件的预览、追加、重载、三系预设、橙装实战触发及异常回滚。入口位于「存档与换机 → 导入文件」，按钮显示「添加战士」。原 .kh05 仍是全档替换。
 - 天赋橙装使用 `node tests/orange-states-test.cjs index.html` 检查状态栏与冰刺门槛，使用 `node tests/orange-effects-test.cjs index.html` 检查 18 主修两档画质、预警优先和换场清理。两条命令都可在末尾追加一个 PNG 输出路径。
 - [套装外观](src/art/fusion/suits.js) 与 [装备图标](src/art/icons/suits.js) 使用同一色板。运行 `node tests/suit-shape-test.cjs` 核对 36 组剪影，`node tests/suit-icons-test.cjs` 核对 108 件及英雄复用。两个命令都可在脚本名后追加 `index.html` 和输出 PNG 路径。
-- 套装使用 `node tests/suits-test.cjs`、`node tests/suit-ranks-test.cjs` 和 `node tests/suits-ai-test.cjs` 验证混穿、三档进阶、留招和队友独立结算。用 `node tests/suit-effects-test.cjs` 验证战斗绘图与降级，`node tests/suit-gift-test.cjs` 验证普通王庭六件的领取、满包与回滚。
+- 套装使用 `node tests/suits-test.cjs`、`node tests/suit-ranks-test.cjs` 和 `node tests/suits-ai-test.cjs` 验证 4096 种槽位组合、各档独立计件、54 套队友触发和换装重置。三个专项测试为 `node tests/suit-v2-melee-test.cjs`、`node tests/suit-v2-holy-test.cjs` 和 `node tests/suit-v2-ranged-test.cjs`。用 `node tests/suit-effects-test.cjs` 验证战斗绘图与降级，`node tests/suit-gift-test.cjs` 验证普通王庭六件的领取、满包与回滚。
 - `node tests/ice-mage-test.cjs index.html` 验证冰法：爆发给五层寒冰指、寒弹照常读条、冰刺占大头、队友和竞技场不变，以及寒弹图标。
 - 秘境队伍与续打见 `keystone-roster-test.cjs`、`keystone-save-test.cjs` 和 `keystone-ui-test.cjs`，六个词缀见 `keystone-affix-test.cjs`，秘境碑及复盘见 `keystone-records-test.cjs`，橙装试炼与升阶见 `orange-test.cjs`。运行方式为 `node tests/keystone-records-test.cjs index.html`，按需替换文件名。
 - 五本对照可执行 `node tests/keystone-scale-sim.cjs index.html H3 12 4 all dps`，将末项分别换成 tank 和 heal。通关与限时分开记录。
@@ -30,7 +30,7 @@
 
 | 任务 | 首先查看 |
 | --- | --- |
-| 团本套装与队友 | [件数与数值](src/gear/suits.js)、[触发](src/combat/suits.js)、[进阶](src/combat/suit-ranks.js)、[战斗绘图](src/render/suit-effects.js)、[状态](src/ui/suits.js) |
+| 团本套装与队友 | [件数与数值](src/gear/suits.js)、[触发](src/combat/suits.js)、[六件表现](src/combat/suit-ranks.js)、[战士刺客](src/combat/suit-melee.js)、[法师猎人](src/combat/suit-ranged.js)、[骑士牧师](src/combat/suit-holy.js)、[战斗绘图](src/render/suit-effects.js)、[状态](src/ui/suits.js) |
 | 网页结构、样式、初始化顺序 | [页面](src/page.html.in)、[样式](src/styles/)、[脚本顺序](src/game.js)、[启动和输入](src/core/main.js) |
 | 职业、天赋、地图和副本数据 | [data](src/data/)、[角色](src/player/character.js) |
 | 技能、伤害、队友 AI、战斗节拍 | [combat](src/combat/)，法师炎爆可查 [技能](src/combat/skills.js) 和 [职业连携](src/combat/mage-hunter.js) |

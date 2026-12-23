@@ -60,7 +60,7 @@ const t2charge = u => 4 + t2n(u, 't_chargemax');            // 充能最多几�
 const t2pcap = u => 1 + t2n(u, 't_poisonstack');            // 淬毒最多几层
 function t2poison(G, u, e, add) {      // 给 e 叠 add 层淬毒（刺客的）
   const b = hasBuff(e, 'poison', u.id), mine = !!b, n = Math.min(t2pcap(u), (mine ? b.n || 1 : 0) + add), base = 60 * (1 + skb(u, 'r_poison', 'dmg')) * u.pow;
-  addBuff(e, 'poison', 12 + skb(u, 'r_poison', 'dur'), { dps: base * (1 + T2K.pstack * (n - 1)), by: u.id, acc: mine ? b.acc : 0, n });
+  addBuff(e, 'poison', Math.max(khV2(u,3,4)&&khSuKey(u)==='rogue1'&&khSuOn(G,u)?b?.t||0:0,12 + skb(u, 'r_poison', 'dur')), { dps: base * (1 + T2K.pstack * (n - 1)), by: u.id, acc: mine ? b.acc : 0, n });
 }
 /* 没点第二层以后天赋的人也会走到 tal2Do / tal2After（等级技能裂锋、血刃带 t2）：身上的状态、内置冷却、地上的东西三样一起建，免得以后点了天赋 tal2Init 以为建过了 */
 function t2state(u) { u.t2s = {}; u.t2c = u.t2c || {}; u.t2z = u.t2z || []; return u.t2s }
@@ -156,7 +156,7 @@ function t2Spread(G, tg) {
 /* ---------- 治疗 ---------- */
 function t2Sprout(G, u, tg, b) {
   if (tg.hp <= 0 || tg.hp >= tg.hpMax * .5) return false;
-  healU(G, u, tg, b.pop, 1, true);
+  healU(G, u, tg, b.pop, 1, true,false,'sproutPop');
   rmBuff(tg, 't_sprout', u.id);
   ev(G, { k: 't2', e: 'sprout', u: tg.id });
   return true;
@@ -204,7 +204,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       const cap = t2cap(u), b0 = hasBuff(tg, 'sunder', u.id), n0 = b0 ? b0.n : 0;
       dealDmg(G, u, tg, 180 * m * (f.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1));
       if (f.sunder && tg.alive) {
-        if (f.t_shatter && n0 >= cap) { b0.n = Math.floor(n0 / 2); dealDmg(G, u, tg, T2K.shatter * n0 * m, { phys: 1, melee: 1, thr: 2 }); stunMob(tg, 1.5); if (f.t_warpath) addBuff(u, 't_war', 8); ev(G, { k: 't2', e: 'shatter', u: u.id, t: tg.id, n: n0 }) }
+        if (f.t_shatter && n0 >= cap) { b0.n = Math.floor(n0 / 2); dealDmg(G, u, tg, T2K.shatter * n0 * m, { khShatter:1, phys: 1, melee: 1, thr: 2 }); stunMob(tg, 1.5); if (f.t_warpath) addBuff(u, 't_war', 8); ev(G, { k: 't2', e: 'shatter', u: u.id, t: tg.id, n: n0 }) }
         else { khFrontSunder(G, u, tg, 1, cap) }
       }
       if (f.t_furywave && f.fury && u.stk && u.stk.id === 'fury' && u.stk.n >= t2fury(u) && tg.alive) { dealDmg(G, u, tg, 180 * m * T2K.wave, { phys: 1, melee: 1, thr: 1.5 }); u.stk.t = 8; ev(G, { k: 't2', e: 'wave', u: u.id, t: tg.id }) }
@@ -370,9 +370,9 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
         ev(G, { k: 't2', e: 'hexflame', u: u.id, x: tg.x, y: tg.y }); return true;
       }
       if (f.t_prayershield) {
-        const ids=[],v=700*(1+skb(u,'p_ward','dmg'))*(khPath(G,u)?.power.ward||1)*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
+        const ids=[],v=700*khSuWardMul(G,u,id)*(1+skb(u,'p_ward','dmg'))*(u===G.player?khSpecScale(G,u,'ward'):1)*u.pow*.4*(empowered?.legacy?1.25:empowered?.mult||1);
         for(const p of G.party)if(p.alive&&dist(u,p)<=HEAL_RANGE&&p.shield<v){
-          p.khWardSource=null;p.shield=v;p.shieldT=12;p.wardBy=0;p.t2ward=u.id;ids.push(p.id)
+          p.khWardSource=null;p.shU=u.id;p.shK=id;p.shield=v;p.shieldT=12;p.wardBy=0;p.t2ward=u.id;ids.push(p.id)
         }
         ev(G,{k:'t2',e:'massward',u:u.id,ids});return true
       }
@@ -392,7 +392,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       const ids=all?[]:null;
       for (const p of all ? G.party : [tg]) if (p.alive && (p === tg || dist(u, p) <= HEAL_RANGE)) {
         if(all)ids.push(p.id);
-        p.khWardSource=null; p.shield = 700 * m * u.pow * (p === tg ? 1 : .6); p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id; if (f.wardmend) healU(G, u, p, p.hpMax * .08, 1) }
+        p.khWardSource=null; p.shU=u.id; p.shK=id; p.shield = 700 * m * u.pow * khSuWardMul(G,u,id) * (p === tg ? 1 : .6); p.shieldT = 12; p.wardBy = 0; p.t2ward = u.id; if (f.wardmend) healU(G, u, p, p.hpMax * .08, 1) }
       if (all) ev(G, { k: 't2', e: 'massward', u: u.id, ids }); return true;
     }
     case 'p_bloom': {
@@ -453,7 +453,7 @@ function tal2After(G, u, id, tg) {
       if (foe && f.seal && ((f.t_sealx && G.rnd() < .2 * f.t_sealx) || hasBuff(u, 't_ray'))) { const b = hasBuff(foe, 'seal'); if (b) b.n = Math.min(3, b.n + 1) }
       if (f.t_holyarmor) { const b = hasBuff(u, 't_harm'); addBuff(u, 't_harm', 10, { n: Math.min(5, (b ? b.n : 0) + 1) }) }
       break;
-    case 'pl_judge': if (f.t_sealward) { const v = 200 * f.t_sealward * u.pow; if (u.shield < v) { u.khWardSource=null; u.t2ward=0; u.shield = v; u.shieldT = 8; u.wardBy = 0 } } break;
+    case 'pl_judge': if (f.t_sealward) { const v = 200 * f.t_sealward * u.pow; if (u.shield < v) { u.khWardSource=null; u.t2ward=0; u.shU=u.id; u.shK='pl_judge'; u.shield = v; u.shieldT = 8; u.wardBy = 0 } } break;
     case 'pl_light': {
       if (S.inst === 'glow' && u.stk && u.stk.id === 'glow') {      // 满溢：用掉光蕴，溅给血最少的另一个人
         u.stk = null; let low = null, lv = 2; for (const p of G.party) if (p.alive && p !== tg && dist(u, p) <= HEAL_RANGE && p.hp / p.hpMax < lv) { lv = p.hp / p.hpMax; low = p }
@@ -480,7 +480,7 @@ function tal2After(G, u, id, tg) {
   if (SK[id].buff) return;
   if (f.t_stormheart && u.stk && u.stk.id === 'charge') u.stk.t = 8;
   if (f.t_discharge && f.charge) {      // 放电：叠满以后再出手的那一下放出去
-    if (S.dis) { S.dis = 0; const c = foe || G.byId[u.target], n = u.stk && u.stk.id === 'charge' ? u.stk.n : t2charge(u); if (t2ok(u, c)) { for (const e of t2foes(G, u, c.x, c.y, 120)) dealDmg(G, u, e, T2K.discharge * n, {}); ev(G, { k: 't2', e: 'discharge', u: u.id, x: c.x, y: c.y }) } u.stk = null }
+    if (S.dis) { S.dis = 0; const c = foe || G.byId[u.target], n = u.stk && u.stk.id === 'charge' ? u.stk.n : t2charge(u); if (t2ok(u, c)) { for (const e of t2foes(G, u, c.x, c.y, 120)) dealDmg(G, u, e, T2K.discharge * n, {khSkill:"m_discharge"}); ev(G, { k: 't2', e: 'discharge', u: u.id, t:c.id,n, x: c.x, y: c.y }) } u.stk = null }
     else if (u.stk && u.stk.id === 'charge' && u.stk.n >= t2charge(u)) S.dis = 1;
   }
   if (hasBuff(u, 't_storm') && id !== 'm_storm') { const c = foe || G.byId[u.target]; if (t2ok(u, c)) { dealDmg(G, u, c, T2K.storm[0] + T2K.storm[1] * (u.stk && u.stk.id === 'charge' ? u.stk.n : 0), {}); ev(G, { k: 't2', e: 'bolt', u: u.id, x: c.x, y: c.y }) } }
@@ -495,7 +495,7 @@ function warOverflow(G, u, tg) {
 function t2petBite(G, u, tg) {
   const f = u.flags; if (!tg) return;
   if (f.t_bond) addStk(u, 'bond', 5, 6);
-  if (f.t_beastking) for (const e of t2foes(G, u, tg.x, tg.y, 90)) if (e !== tg && (e.combat || u !== G.player || !khManualPve(G))) dealDmg(G, u, e, 24 * u.pet.k, { phys: 1, nocrit: 1 });
+  if (f.t_beastking) for (const e of t2foes(G, u, tg.x, tg.y, 90)) if (e !== tg && (e.combat || u !== G.player || !khManualPve(G))) dealDmg(G, u, e, 24 * u.pet.k, { khSkill:'pet_splash', phys: 1, nocrit: 1 });
 }
 /* ---------- 飞行物打中以后 ---------- */
 function tal2Proj(G, u, tg, p, r) {
@@ -528,7 +528,7 @@ function tal2Tick(G, u, dt) {
   if (S.stg !== G.stageI) { S.stg = G.stageI; t2EndEffects(u) }
   for (const k in C) if (C[k] > 0) C[k] -= dt;
   const P = u.pet; if (P && P.act === 'atk' && P.actT === 0) { if (f.t_petspeed) P.t -= .1 * f.t_petspeed; if (hasBuff(u, 't_frenzy')) P.t *= .5; t2petBite(G, u, G.byId[P.tid]) }      // 契兽这一拍刚咬了一口
-  if (f.t_autoward && u.hp < u.hpMax * .35 && !(C.aw > 0) && u.shield <= 0) { u.khWardSource=null; u.t2ward=0; u.shield = 900 * u.pow; u.shieldT = 8; u.wardBy = 0; C.aw = [90, 70, 50][f.t_autoward - 1]; ev(G, { k: 't2', e: 'autoward', u: u.id }) }
+  if (f.t_autoward && u.hp < u.hpMax * .35 && !(C.aw > 0) && u.shield <= 0) { u.khWardSource=null; u.t2ward=0; u.shU=u.id; u.shK='tal'; u.shield = 900 * u.pow; u.shieldT = 8; u.wardBy = 0; C.aw = [90, 70, 50][f.t_autoward - 1]; ev(G, { k: 't2', e: 'autoward', u: u.id }) }
   if (f.t_vanish && u.hp < u.hpMax * .4 && !(C.vn > 0)) { addBuff(u, 'evade', 3); C.vn = [90, 70, 50][f.t_vanish - 1]; ev(G, { k: 't2', e: 'vanish', u: u.id }) }
   if (f.t_autobell && u.hp < u.hpMax * .4 && !(C.ab > 0)) { addBuff(u, 'bell', 5); C.ab = [90, 70, 50][f.t_autobell - 1]; ev(G, { k: 't2', e: 'autobell', u: u.id }) }
   if (S.follow) { let any = false; for (const z of G.fz) if (z.by === u.id) { if (z.follow) { z.x = u.x; z.y = u.y; any = true } else if (z.followT) { const t = G.byId[z.followT]; if (t && t.alive) { z.x = t.x; z.y = t.y } any = true }
@@ -545,7 +545,7 @@ function tal2Tick(G, u, dt) {
   if (G.led) G.led.at(u.id, S.loc && S.loc.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
   if (S.loc) {      // 飞蝗
     if (!hasBuff(u, 't_locust')) S.loc = null;
-    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
+    else { S.loc.acc += dt; if (S.loc.acc >= .5) { S.loc.acc -= .5; const c = G.byId[S.loc.tid], at = t2ok(u, c) ? c : G.byId[u.target]; if (t2ok(u, at)) { for (const e of t2foes(G, u, at.x, at.y, 200)) { if (!S.loc || !u.alive) break; if (khStatusHit(G, u, e, T2K.locust * S.loc.m, { khSkill:'h_locust', phys: 1 })) addBuff(e, 'poison', 6, { dps: 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow, by: u.id, acc: 0 }) } ev(G, { k: 't2', e: 'volley', u: u.id, x: at.x, y: at.y }) } } }
   }
   if (S.phx) {      // 朱雀：绕着飞，每秒吐一团火
     const B = S.phx; B.t -= dt; B.a += dt * 2.2; B.acc -= dt;
@@ -569,7 +569,7 @@ function tal2Tick(G, u, dt) {
     if (b.id === 't_sprout' && t2Sprout(G, u, e, b)) continue;
     b.acc += dt; if (b.acc < 1) continue; b.acc -= 1;
     if (b.id === 't_burn') dealDmg(G, u, e, b.dps, { raw: 1, khPeriodic:b.id });
-    else healU(G, u, e, b.hps, 1, true);
+    else healU(G, u, e, b.hps, 1, true,false,'t_sprout');
   }
   /* 自己放在地上的：圣泉、灵木、北冥、火遁留下的火、毒爆的定时 */
   for (let i = u.t2z.length - 1; i >= 0 && u.alive; i--) {
@@ -577,7 +577,7 @@ function tal2Tick(G, u, dt) {
     if (G.led) G.led.at(u.id, z.lsk);      /* 伤害统计按来源记账：这一下算谁的哪一招（24_led.js，寅） */
     if (z.k === 'tox') { if (z.t <= 0) { u.t2z.splice(i, 1); tal2Tox(G, u, z) } continue }
     z.acc -= dt; if (z.acc <= 0) { z.acc += z.k === 'flame' ? .5 : 1;
-      if (z.k === 'spring' || z.k === 'grove') { for (const p of G.party) if (p.alive && len2(p.x - z.x, p.y - z.y) <= z.r) healU(G, u, p, z.v); if (z.k === 'grove' && f.t_spring) addStk(u, 'spring', 10, 30) }
+      if (z.k === 'spring' || z.k === 'grove') { for (const p of G.party) if (p.alive && len2(p.x - z.x, p.y - z.y) <= z.r) healU(G, u, p, z.v,0,false,false,z.k); if (z.k === 'grove' && f.t_spring) addStk(u, 'spring', 10, 30) }
       else for (const e of t2foes(G, u, z.x, z.y, z.r)) { dealDmg(G, u, e, z.v, { nocrit: z.k === 'flame' ? 1 : 0, khPeriodic:z.k }); if (z.k === 'abyss' && e.alive) { addBuff(e, 'chill', 1.5); if (e.kind === 'mob') addBuff(e, 'slow', 1.5) } }
     }
     if (z.t <= 0) u.t2z.splice(i, 1);
@@ -585,8 +585,8 @@ function tal2Tick(G, u, dt) {
 }
 function tal2Tox(G, u, z) {      // 毒爆：爆裂陷阱落地那一下，引爆中毒的（剩下的毒伤一下打出来，毒就散了）、没中毒的染上毒
   const base = 80 * (1 + skb(u, 'h_quick', 'dmg')) * u.pow; let n = 0;      /* 引爆完不再给它续一整份新毒：以前炸完马上又挂满 6 秒，陷阱一好就再炸一整份，毒伤翻了好几倍 */
-  for (const e of t2foes(G, u, z.x, z.y, z.r)) { const b = hasBuff(e, 'poison', u.id); if (b) { dealDmg(G, u, e, b.dps * Math.max(0, b.t) * T2K.tox, { raw: 1 }); rmBuff(e, 'poison', u.id); n++; gainRes(u, 5) } else if (e.alive) addBuff(e, 'poison', 6, { dps: base, by: u.id, acc: 0 }) }
-  ev(G, { k: 't2', e: 'tox', x: z.x, y: z.y, n });
+  for (const e of t2foes(G, u, z.x, z.y, z.r)) { const b = hasBuff(e, 'poison', u.id); if (b) { dealDmg(G, u, e, b.dps * Math.max(0, b.t) * T2K.tox, { khSkill:'h_tox',raw: 1 }); rmBuff(e, 'poison', u.id); n++; gainRes(u, 5) } else if (e.alive) addBuff(e, 'poison', 6, { dps: base, by: u.id, acc: 0 }) }
+  ev(G, { k: 't2', e: 'tox', u:u.id, x: z.x, y: z.y, n });
 }
 /* 山海秘境里的坦克：有小怪没在打自己就先拉。
    铁壁战士：三只以上跑掉先立镇岳，身边两只以上盾击震一圈（震怒），再把回旋盾扔向跑得最远的那只。
