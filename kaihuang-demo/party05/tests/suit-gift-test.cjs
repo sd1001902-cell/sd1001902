@@ -1,5 +1,5 @@
 'use strict';
-// node tests/legend-gift-test.cjs [index.html]。内存角色、临时随机码，仅替换测试进程内的摘要。
+// node tests/suit-gift-test.cjs [index.html]。内存角色、临时随机码，仅替换测试进程内的摘要。
 const {readFileSync}=require('node:fs');
 const {randomBytes,createHash}=require('node:crypto');
 const {Script}=require('node:vm');
@@ -35,6 +35,54 @@ async function run(){
     addChar(newChar('seal','human','priest','另一角色'));
     check.match((await claim()).error,/已领取/);
   }
+  // 冰系项链与王庭套装独立，在同一份存档中分别限领。
+  const ice=nonce(KH_ICE_GIFT.prefix),id=khOrangeId('mage',1);
+  KH_ICE_GIFT.digest=digest(ice);
+  const take=()=>claim(ice.slice(0,2)+'-'+ice.slice(2).toLowerCase());
+  check.match((await take()).error,/法师/);
+  for(const full of [false,true]){
+    SAVE=JSON.parse(clean);
+    const ch=newChar('seal','human','mage','寒髓试穿');ch.lv=40;addChar(ch);
+    for(const branch of botTrees('mage',1))for(const t of TREE.mage[branch].t)for(let i=0;i<t.max;i++)if(!talAdd(ch,t.id))break;
+    check.ok(khMainSet(ch,1));
+    ch.khOrPity=149;ch.khShards=7;
+    if(full){
+      ch.khOrT={[id]:2};ch.khOrTry={[id]:{lv:8,boss:0}};
+      khRemember(ch,id,{source:'旧收藏'});
+    }
+    ch.bag=Array(full?khBagCap(ch):0).fill('w_sword');
+    const before=JSON.stringify(SAVE),backup=saveGame;
+    check.ok((await claim(ice,()=>false)).error);
+    const waiting=take();G={};check.ok((await waiting).error);G=null;
+    saveGame=()=>false;check.ok((await take()).error);saveGame=backup;
+    check.equal(JSON.stringify(SAVE),before);
+    const both=await Promise.all([take(),take()]);
+    check.equal(both.filter(r=>r.message).length,1);
+    check.match(both.find(r=>r.message).message,full?/待领取/:/背包/);
+    check.equal(ch.khOrPity,149);check.equal(ch.khShards,7);
+    if(full){
+      check.ok(ch.khFinds[id].source.includes('旧收藏'));check.equal(ch.khOrTry[id].lv,8);
+      check.equal(ch.khStash.length,1);ch.bag.pop();check.ok(khStashTake(ch,ch.khStash[0]));
+    }
+    check.equal(ch.bag.filter(x=>x===id).length,1);check.ok(equip(ch,ch.bag.indexOf(id)));
+    check.equal(ch.eq.neck,id);check.equal(khOrActive(ch),id);
+    const stats=charStats(ch);check.equal(stats.flags.khOrange,'mage1');check.equal(stats.flags.khOrT,full?2:1);
+    const g=baseG('field',45119,{auto:false}),u=mkHero(g,stats,0,0,true),b=mkMob(g,'t_fei',40,140,0,{face:0});
+    g.boss=b;b.combat=true;b.hp=b.hpMax=1e10;u.target=b.id;g.led=ledNew();
+    for(let i=1;i<=10;i++){
+      g.led.at(u.id,'m_ice');khOrHit(g,u,b,100,true,{khFrom:'m_ice'});
+      check.equal(u.khOr.n,i%10);
+      check.equal(g.ev.filter(e=>e.k==='khOr'&&e.kind==='spike').length,+(i===10));
+    }
+    check.equal(g.khOrQ[0].amt,full?208:150);
+    check.ok((await claim()).message);
+    addChar(newChar('seal','human','mage','第二法师'));
+    check.match((await take()).error,/已领取/);
+  }
+  SAVE=JSON.parse(clean);addChar(newChar('seal','human','mage','已持有'));
+  CH.khStash=[{id}];check.match((await take()).error,/已有/);CH.khStash=[];
+  CH.bag.push(id);check.match((await take()).error,/已有/);
+
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -52,4 +100,4 @@ const context={
 };
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 六职业王庭赠礼，满包、待领、重复、并发、旧收藏、切换角色、写入失败')).catch(e=>{console.error(e);process.exitCode=1});
+context.result.then(()=>console.log('通过 · 玄冥寒髓领取和第十根冰刺、六职业王庭赠礼，满包、待领、重复、并发、旧收藏、切换角色、写入失败')).catch(e=>{console.error(e);process.exitCode=1});

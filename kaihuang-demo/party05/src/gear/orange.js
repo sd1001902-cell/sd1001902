@@ -135,7 +135,7 @@ for(const [ti,rows] of [
 ].entries()){
   const id=khOrangeId('mage',ti);
   KH_ORANGE_UP[id]=[
-    {n:ITEM[id].n,d:['炎爆点燃凤火，6 秒后引爆。','每 5 次冰刺射出巨型冰刺。','每 7 次技能命中主目标召唤雷龙。'][ti],cost:0,lv:0},
+    {n:ITEM[id].n,d:['炎爆点燃凤火，6 秒后引爆。','每 2 根冰刺点亮 1 颗冰珠，攒满 10 根自动射出巨型冰刺。','每 7 次技能命中主目标召唤雷龙。'][ti],cost:0,lv:0},
     {n:rows[0][0],d:rows[0][1],cost:10,lv:8},
     {n:rows[1][0],d:rows[1][1],cost:24,lv:10,boss:1}
   ];

@@ -66,6 +66,7 @@ const KH_STABLE_GIFTS={
 // 法师英雄传说武器赠礼：只发「英雄·共工·覆海」，整份存档限领一次，须在法师角色上领取。
 const KH_LEGEND_GIFT={prefix:'LM',digest:'AvMikaAzn97IiRgWvAXCG2to99fRPAyDjiBHFdUu-oc',flag:'khLegendMageGift',cls:'mage',item:'khlegend_mage_hero'};
 const KH_SUIT_GIFT={prefix:'TZ',digest:'AvEXlkcWMozO14Dt40JbkgBerwkWTNJ2oNTN3ldbaiY',source:'驿站赠礼·王庭六件'};
+const KH_ICE_GIFT={prefix:'XM',digest:'ukPkSvokfZNpPWmNrI85Kq7NXC9F4h3STzBV3ztdhoo',source:'驿站赠礼·玄冥寒髓'};
 const khNormalizeGift=raw=>raw.normalize('NFKC').toUpperCase().replace(/[\s‐‑–—-]/g,'');
 // 所有礼码共用摘要校验。团本码先预览，确认范围后再修改周进度。
 async function khRedeemGift(raw,stillOpen){
@@ -82,11 +83,12 @@ async function khRedeemGift(raw,stillOpen){
     if(error)return {error};
     return khRaidResetPreview(save,ch,wk,stillOpen,KH_RAID_GIFT2);
   }
-  if(code.startsWith(KH_SUIT_GIFT.prefix)){
-    const save=SAVE,ch=CH,error=await khGiftCheck(KH_SUIT_GIFT,code);
+  const gearGift=[KH_SUIT_GIFT,KH_ICE_GIFT].find(gift=>code.startsWith(gift.prefix));
+  if(gearGift){
+    const save=SAVE,ch=CH,error=await khGiftCheck(gearGift,code);
     if(error)return {error};
     if(!stillOpen()||!ch||save!==SAVE||ch!==CH||save.chars[save.cur]!==ch||G)return {error:'请回到主城，重新打开兑换码页面。'};
-    return khSuitGift(save,ch)
+    return khEquipmentGift(save,ch,gearGift)
   }
   if(code.startsWith(KH_LEGEND_GIFT.prefix)){
     const save=SAVE,ch=CH,error=await khGiftCheck(KH_LEGEND_GIFT,code);
@@ -99,13 +101,22 @@ async function khRedeemGift(raw,stillOpen){
   const error=await khRedeemMount(id,code,stillOpen);
   return error?{error}:{message:'已领取并骑乘「'+KH_MOUNTS[id].n+'」。'}
 }
-// 六件一起提交，领取凭据随角色的图鉴来源保留，换装、卖出或取走待领物品不会清除。
-function khSuitGift(save,ch){
-  const source=KH_SUIT_GIFT.source;
+// 一次发完，满包转待领取。用图鉴来源区分两份赠礼，换装或取走待领物品不重复发放。
+function khEquipmentGift(save,ch,gift){
+  const ice=gift===KH_ICE_GIFT,source=gift.source;
   if(save.chars.some(c=>c&&Object.values(c.khFinds||{}).some(r=>typeof r?.source==='string'&&r.source.includes(source))))
-    return {error:'这份存档已领取过王庭套装。'};
-  const ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
-  if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
+    return {error:'这份存档已领取过'+(ice?'玄冥寒髓':'王庭套装')+'。'};
+  let ids;
+  if(ice){
+    if(ch.cls!=='mage')return {error:'请切换到法师角色后再领取，兑换码未使用。'};
+    const id=khOrangeId('mage',1);
+    if(!ITEM[id]?.khOrange)return {error:'领取失败，请刷新页面后重试。'};
+    if(hasItem(ch,id)||ch.khStash?.some(r=>r.id===id))return {error:'当前角色已有玄冥寒髓，请查看装备、背包或待领取。兑换码未使用。'};
+    ids=[id];
+  }else{
+    ids=KH_WEAVE_PARTS.filter(Boolean).map(k=>'set3_'+ch.cls+'_'+k);
+    if(ids.length!==6||ids.some(id=>ITEM[id]?.setTier!==3||ITEM[id].heroic))return {error:'无此职业的套装，兑换码未使用。'};
+  }
   const fields=['bag','khStash','khFinds'],old=fields.map(k=>ch[k]);
   const draft={...ch,bag:ch.bag.slice(),khFinds:{...ch.khFinds}};
   if(ch.khStash)draft.khStash=ch.khStash.slice();
@@ -125,6 +136,7 @@ function khSuitGift(save,ch){
     fields.forEach((k,i)=>{if(old[i]===undefined)delete ch[k];else ch[k]=old[i]});
     return {error:'未能保存，兑换码未使用。请处理存档提示后重试。'}
   }
+  if(ice)return {message:'已领取「玄冥寒髓」，已放入'+(bag?'背包':'待领取')+'。40 级法师主修冰并装备这条项链后生效。'};
   return {message:'已领取普通 T3「'+KH_PATTERN[ch.cls][2][0]+'」六件套。背包 '+bag+' 件'+(bag<6?'，待领取 '+(6-bag)+' 件':'')+'。'}
 }
 function khLegendClaim(save,ch,gift){
