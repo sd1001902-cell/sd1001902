@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`5f3ccb7a`](https://github.com/sd1001902-cell/sd1001902/commit/5f3ccb7ae668a3176ccbaa6c72cd61539f86ccc9)。05 入口最近改动 [`5f3ccb7a`](https://github.com/sd1001902-cell/sd1001902/commit/5f3ccb7ae668a3176ccbaa6c72cd61539f86ccc9)，文件哈希 `7dd173cdd4df7d7f73dc8b732c56098054853966`。
+最近游戏提交 2026-12-23 · [`8fbb937e`](https://github.com/sd1001902-cell/sd1001902/commit/8fbb937e30cd5f3cb1e5beeed58c2cd3694c5d8b)。05 入口最近改动 [`8fbb937e`](https://github.com/sd1001902-cell/sd1001902/commit/8fbb937e30cd5f3cb1e5beeed58c2cd3694c5d8b)，文件哈希 `a83b767429c056162e49d29306f198ca28eae92c`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 三阶 162 条 2/4/6 件按各自主修、实际部位与档位生效，同阶普通与英雄件相通。玩家和队友独立结算，焰心、穿云、断岳等按真实手法触发，保留存档与首领数值。
+本次设计记录 · 各阶按实际件数结算追加伤害、治疗与护盾。落柱需要 T2 六件，护佑的修补和护膜计入四件。首领与技能数值保持原样。
 <!-- /kh:auto -->
 
 ## 2026-12-23 · 混搭补丁与全程限时
