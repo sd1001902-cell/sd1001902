@@ -84,7 +84,7 @@ function khFitSpares(ch,id){
   return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
 }
 function khFitMatch(ch,p){
-  return !!p && SLOTS.every(s=>(p.eq?.[s]||'')===(ch.eq[s]||''));
+  return !!p && (!p.khWarrior||khSpec(ch)?.ti===p.khWarrior-1) && SLOTS.every(s=>(p.eq?.[s]||'')===(ch.eq[s]||''));
 }
 function khFitSave(ch,index,name){
   if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -117,6 +117,16 @@ function khFitApply(ch,index) {
     eq[slot]=id
   }
   if(worn.length+bag.length>khBagCap(ch))return fail('需再腾出 '+(worn.length+bag.length-khBagCap(ch))+' 个背包格');
+  // 仅导入战士的预设联动主修，所有穿戴和背包检查通过后才写入。
+  if(p.khWarrior){
+    if(ch.khWarriorTrial!==1||p.khWarrior!==index+1)return fail('战士预设无效');
+    if(G&&ch===CH){
+      if(!canSetSkills())return fail('请在脱战后再切换主修');
+      const role=TREE.warrior[index].role||CLS.warrior.role;
+      if(G.kind==='dungeon'&&role!==roleOf(G.player))return fail('切换坦克和输出职责请先回城');
+    }
+    if(!khWarriorTrain(ch,index))return fail('未能切换战士主修，原方案已保留');
+  }
   ch.bag=bag.concat(worn);
   ch.eq=eq;
   return {ok:true,reason:''};

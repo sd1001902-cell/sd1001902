@@ -59,6 +59,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include save/local.js */
 /* @include raid/weekly.js */
 /* @include gear/loadouts.js */
+/* @include player/warrior-kit.js */
 /* @include gear/suits.js */
 /* @include gear/sets.js */
 /* @include player/mounts.js */
@@ -122,6 +123,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include save/cloud.js */
 /* @include ui/cloud.js */
 /* @include ui/home-transfer.js */
+/* @include ui/warrior-card.js */
 /* @include save/offline.js */
 /* @include raid/diary.js */
 /* @include raid/recruit.js */

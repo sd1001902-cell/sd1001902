@@ -1,0 +1,171 @@
+'use strict';
+// node tests/warrior-card-test.cjs [index.html]。单角色文件和现有角色均为进程内的虚拟测试数据。
+const {readFileSync}=require('node:fs');
+const {Script}=require('node:vm');
+const check=require('node:assert/strict');
+
+async function trial(){
+  loadGame();SND_ON=false;
+  toTitle=()=>{CH=G=null;uiShow('title')};
+  const mage=newChar('seal','human','mage','测试甲'),old=newChar('seal','human','warrior','测试乙');
+  mage.lv=40;lvLearn(mage);mage.gold=731;mage.khShards=13;old.gold=87;
+  check.ok(addChar(mage));check.ok(addChar(old));
+  pickChar(0);check.ok(saveGame());
+  const common={
+    weapon:'khlegend_warrior_57_hero',neck:'nt_dragon_neck_hero',back:'rare6_nt_dragon_hero',
+    wrist:'nt_dragon_wristplate_hero',ring:'rare6_nt_king_hero',ring2:'set3_warrior_ring_hero',
+    trinket:'nt_dragon_trinket_hero',trinket2:'nt_king_trinket_hero'
+  };
+  for(const slot of KH_WEAVE_PARTS)if(slot)common[slot]=khHeroItemId('set3_warrior_'+slot);
+  const fits=['back','wrist','ring2'].map((slot,i)=>{
+    const eq={...common};if(i===0)eq.wrist='nt_king_wristplate_hero';
+    eq[slot]=khOrangeId('warrior',i);return eq;
+  });
+  const card={type:'kh05.warrior.v1',owner:mage.name,name:'镇岳',fits};
+  const raw=JSON.stringify(card),used=SAVE.chars.length;
+  const open=()=>{SCREEN='transfer';CH=null;G=null;khDraft=null};
+  const preview=async()=>{
+    open();$('#khAccept').textContent='';
+    await khPreviewWarriorCard(raw);
+    check.ok(khDraft,'应显示角色追加预览');
+    check.equal($('#khAccept').textContent,'添加战士');check.match($('#khIncoming').textContent,/铁壁.*破阵.*狂澜/);
+  };
+  async function unchanged(fn,why){
+    const prior=JSON.stringify(SAVE),disk=khReadDisk();
+    try{await fn()}catch(e){if(e?.name!=='Error'&&e?.name!=='SyntaxError')throw e}
+    check.equal(JSON.stringify(SAVE),prior,why);check.equal(khReadDisk(),disk,why);
+  }
+  async function reject(text,why){
+    open();
+    await unchanged(async()=>{await khPreviewWarriorCard(text);if(khDraft)await khConfirmSave()},why);
+  }
+  await reject('{','无效 JSON');
+  await reject(JSON.stringify({...card,gold:1000}),'禁止附带财产和全档数据');
+  await reject(JSON.stringify({...card,fits:[fits[0],fits[0],fits[2]]}),'橙装必须和方案对应');
+  await reject(JSON.stringify({...card,owner:'测试丙'}),'非本角色文件');
+  await reject(JSON.stringify({...card,fits:fits.slice(0,2)}),'少一套不能追加');
+  const bad=JSON.parse(raw);bad.fits[2].weapon='khlegend_mage_57_hero';
+  await reject(JSON.stringify(bad),'战士不允许跨职业装备');
+  while(SAVE.chars.length<CHAR_MAX)SAVE.chars.push(newChar('seal','human','priest','满栏'));
+  await reject(raw,'满栏不可顶替角色或消耗导入资格');
+  SAVE.chars.length=used;
+  const before=JSON.stringify(SAVE),disk=khReadDisk();
+  await preview();
+  check.equal(JSON.stringify(SAVE),before);check.equal(khReadDisk(),disk,'预览不写盘');
+  khVaultPage('Actions');check.equal(khDraft,null);
+  await unchanged(()=>khConfirmSave(),'取消预览不追加');
+  await preview();
+  const rev=SAVE.khRev;SAVE.khRev++;
+  await unchanged(()=>khConfirmSave(),'预览后版本变更不得使用旧预览');SAVE.khRev=rev;
+  await preview();KC.block=true;
+  await unchanged(()=>khConfirmSave(),'云端冲突时不得追加');KC.block=false;
+  await preview();
+  const write=khWriteDisk;let writes=0;
+  try{khWriteDisk=()=>{writes++;return false};await unchanged(()=>khConfirmSave(),'写入失败完整回滚')}
+  finally{khWriteDisk=write}
+  check.ok(writes>0,'应走到实际保存步骤');
+  await preview();
+  await khConfirmSave();
+  check.equal(SEL,used);check.equal(CH,null);check.equal(SCREEN,'title');check.equal(khDraft,null);
+  check.equal(SAVE.khWarriorImported,1);check.equal(SAVE.chars.length,used+1);
+  check.equal(SAVE.cur,0);check.deepEqual(SAVE.chars.slice(0,used),JSON.parse(before).chars,'原角色保持不变');
+  const fresh=SAVE.chars[used];
+  check.ok(fresh.id&&SAVE.chars.filter(c=>c.id===fresh.id).length===1);
+  check.equal(fresh.cls,'warrior');check.equal(fresh.lv,40);check.equal(fresh.khWarriorTrial,1);
+  check.equal(fresh.name,card.name);check.equal(khSpec(fresh)?.ti,0);check.equal(fresh.khFits.length,3);
+  for(let i=0;i<3;i++)check.deepEqual(fresh.khFits[i].eq,fits[i]);
+  const imported=JSON.parse(khReadDisk());khCheckImport(imported);
+  check.equal(imported.khWarriorImported,1);check.equal(imported.chars[used].id,fresh.id);
+  check.equal(imported.cur,0);check.deepEqual(imported.chars.slice(0,used),JSON.parse(disk).chars);
+  loadGame();check.equal(SAVE.cur,0);check.equal(CH.id,mage.id);
+  await reject(raw,'重进后也不重复追加');
+  pickChar(used);SCREEN='city';
+  const ch=CH;
+  const pack=c=>[...SLOTS.map(s=>c.eq[s]),...c.bag].sort();
+  const stock=pack(ch);
+  check.equal(stock.length,18);check.equal(new Set(stock).size,18);
+  for(const id of stock)check.ok(ITEM[id]&&khFitProtected(ch,id),'每件换装所需物品都应在方案内 '+id);
+
+  function combat(st,i){
+    const g=baseG('field',45119,{auto:false}),p=mkHero(g,st,0,0,true),b=mkMob(g,'t_fei',40,38,0,{face:0});
+    g.led=ledNew();g.boss=b;b.combat=true;b.hp=b.hpMax=1e8;p.target=b.id;
+    const id=['w_bash','w_cleave','w_bloodblade'][i];
+    check.ok(p.sk.includes(id),'实战栏缺少 '+id);
+    if(i===0){
+      for(let n=0;n<3;n++){khOrHit(g,b,p,100,false,{});khLegendBlock(g,p,b)}
+      khLegendAct(g,p,'w_wall',b);check.ok(p.khShell>0,'传说武器触发护盾');
+    }
+    if(i===1)for(let n=0;n<3;n++)khOrAct(g,p,{k:'sk',id,t:b.id});
+    if(i===2)p.stk={id:'fury',n:4};
+    g.led.at(p.id,id);khOrHit(g,p,b,1000,false,{});
+    check.equal(g.khOrQ?.[0]?.amt,[600,1000,240][i],'橙装追加伤害');
+    check.ok(g.ev.some(e=>e.k==='khOr'&&e.key==='warrior'+i&&e.kind===['turtle','axe','wave'][i]),'专属战斗事件');
+    khOrFlush(g);check.ok(b.hp<b.hpMax);
+  }
+  function verify(i){
+    check.equal(ch.khFits[i].khWarrior,i+1);check.ok(khFitMatch(ch,ch.khFits[i]));
+    check.equal(ch.bag.length,4);check.equal(SLOTS.filter(s=>ITEM[ch.eq[s]]).length,14);
+    check.deepEqual(pack(ch),stock,'反复切换不可增减道具');
+    check.equal(khSpec(ch)?.ti,i);check.equal(talSpent(ch),39);check.equal(talLeft(ch),0);
+    const st=charStats(ch),armor=SLOTS.map(s=>ITEM[ch.eq[s]]);
+    check.equal(st.il,60.1);check.equal(st.role,i?'dps':'tank');
+    check.equal(st.sk[SK_SLOTS],khBurstId(ch,i));
+    for(const bar of [ch.bar,ch.otherBar.bar]){
+      check.equal(bar.length,SK_SLOTS);check.ok(!bar.includes(''));check.equal(new Set(bar).size,SK_SLOTS);
+      for(const id of ['w_bash',...khMainSkills(ch,khSpec(ch))])check.ok(bar.includes(id),'主修栏缺少 '+id);
+    }
+    check.ok(ch.otherBar.bar.includes('w_wall'),'副本栏缺少传说护盾技能');
+    if(!i)check.ok(st.sk.includes('w_taunt'));
+    check.equal(ch.eq.weapon,'khlegend_warrior_57_hero');check.equal(ITEM[ch.eq.weapon].il,61);
+    check.equal(st.flags.khLegend,'warrior');
+    check.equal(armor.filter(t=>t.heroic&&t.setTier===3&&t.setCls==='warrior').length,6);
+    check.equal(st.flags.khSu4,3);check.equal(st.flags.khSu6,3);
+    check.equal(armor.filter(t=>t.khOrange).length,1);
+    check.equal(khOrangeWorn(ch)?.id,khOrangeId('warrior',i));check.equal(st.flags.khOrange,'warrior'+i);
+    khCheckImport(JSON.parse(khSerialize(SAVE)));
+    return st;
+  }
+  combat(verify(0),0);
+  G={kind:'dungeon',state:'play',player:{combat:false,alive:true,role:'tank'},input:{},calm:9,units:[]};
+  const tank=JSON.stringify(ch);
+  check.ok(!khFitApply(ch,1).ok);check.equal(JSON.stringify(ch),tank,'副本中不能从坦克切到输出');
+  G=null;
+  G={kind:'field',player:{combat:true}};
+  const locked=JSON.stringify(ch);
+  check.ok(!khFitApply(ch,1).ok);check.equal(JSON.stringify(ch),locked);G=null;
+  const missing=JSON.parse(locked);missing.bag=missing.bag.filter(id=>id!==khOrangeId('warrior',1));
+  const prior=JSON.stringify(missing);
+  check.ok(!khFitApply(missing,1).ok);check.equal(JSON.stringify(missing),prior,'缺件不改天赋和物品');
+  for(const i of [1,2,0,2,1]){
+    const result=khFitApply(ch,i);check.ok(result.ok,result.reason);
+    const st=verify(i);if(i)combat(st,i);
+  }
+  check.ok(saveGame());loadGame();check.equal(CH.id,ch.id);check.equal(khSpec(CH)?.ti,1);
+  check.equal(charStats(CH).flags.khOrange,'warrior1');check.deepEqual(pack(CH),stock);
+  // 普通角色原有换装只调整装备，不动技能和天赋。
+  pickChar(1);
+  const plain=CH,skills=JSON.stringify([plain.tal,plain.bar,plain.khMain]);
+  check.ok(khFitSave(plain,1,'普通方案'));
+  plain.bag.push(plain.eq.chest);delete plain.eq.chest;
+  check.ok(khFitApply(plain,1).ok);check.ok(plain.eq.chest);
+  check.equal(JSON.stringify([plain.tal,plain.bar,plain.khMain]),skills);
+  check.ok(!plain.khFits[1].khWarrior);
+}
+const file=process.argv[2]||'index.html';
+const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
+check.ok(js,'未找到游戏入口');
+
+const nodes=new Map(),node=s=>{
+  if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
+  return nodes.get(s);
+};
+const disk=new Map(),context={
+  check,crypto,TextEncoder,TextDecoder,btoa,atob,
+  window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
+  document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
+  localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
+};
+new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
+  .runInNewContext(context,{timeout:12000});
+context.result.then(()=>console.log('通过 · 战士单角色导入预览、取消、满栏与写入回滚、重进防重、三系换装与技能、英雄套装、武器和橙装实战触发、普通方案'))
+  .catch(e=>{console.error(e);process.exitCode=1});

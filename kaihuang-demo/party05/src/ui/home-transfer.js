@@ -140,6 +140,7 @@ async function khConnectionTest(){
 }
 async function khConfirmSave(){
   if(!khDraft)return;
+  if(khDraft.warrior)return khConfirmWarriorCard(khDraft);
   const {save,keys}=khDraft;
   if(KC.busy)await KC.busy;
   if(KC.active)kcValid();
@@ -232,7 +233,9 @@ function csInit(){
     if(!file||SCREEN!=='transfer'||$('#khActions').hidden)return;
     return khVaultRun('正在校验本地文件…',async()=>{
       if(file.size>KH_FILE_MAX)throw Error('文件太大，请使用 .kh05 备份');
-      khPreviewSave(await khUnpackSave(await file.text()),'本地备份');
+      const raw=(await file.text()).trim();
+      if(raw.startsWith('{'))return khPreviewWarriorCard(raw);
+      khPreviewSave(await khUnpackSave(raw),'本地备份');
     });
   };
   for(const [id,key,name] of [['kcReturn',KC_MANUAL,'手动替换前的进度'],['kcOrigin',KC_ORIG,'云存档升级前的进度']])

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="08b28c41e69b">
+<meta name="kh-ver" content="b35685a3b7ee">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -15360,7 +15360,7 @@ function khFitSpares(ch,id){
 return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
 }
 function khFitMatch(ch,p){
-return !!p && SLOTS.every(s=>(p.eq?.[s]||'')===(ch.eq[s]||''));
+return !!p && (!p.khWarrior||khSpec(ch)?.ti===p.khWarrior-1) && SLOTS.every(s=>(p.eq?.[s]||'')===(ch.eq[s]||''));
 }
 function khFitSave(ch,index,name){
 if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -15392,9 +15392,37 @@ bag.splice(j,1)
 eq[slot]=id
 }
 if(worn.length+bag.length>khBagCap(ch))return fail('需再腾出 '+(worn.length+bag.length-khBagCap(ch))+' 个背包格');
+if(p.khWarrior){
+if(ch.khWarriorTrial!==1||p.khWarrior!==index+1)return fail('战士预设无效');
+if(G&&ch===CH){
+if(!canSetSkills())return fail('请在脱战后再切换主修');
+const role=TREE.warrior[index].role||CLS.warrior.role;
+if(G.kind==='dungeon'&&role!==roleOf(G.player))return fail('切换坦克和输出职责请先回城');
+}
+if(!khWarriorTrain(ch,index))return fail('未能切换战士主修，原方案已保留');
+}
 ch.bag=bag.concat(worn);
 ch.eq=eq;
 return {ok:true,reason:''};
+}
+function khWarriorTrain(ch,ti){
+if(ch?.khWarriorTrial!==1||ch.cls!=='warrior'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
+const c={cls:ch.cls,lv:ch.lv,tal:{},bar:CLS.warrior.sk.concat(''),barSet:0};
+lvLearn(c);
+for(const branch of [[0,1,2],[1,2,0],[2,1,0]][ti]){
+for(const t of TREE.warrior[branch].t)while(talAdd(c,t.id)){}
+}
+if(talLeft(c)!==0||!khMainSet(c,ti)||khSpec(c)?.ti!==ti)return false;
+khMainBarRefresh(c);
+selectSkillBar(c,1);
+const slot=c.bar.indexOf(ti===0?'w_reflect':'w_rend');
+if(!barSwap(c,slot,ti===0?'w_charge':'w_wall'))return false;
+selectSkillBar(c,0);
+const core=['w_bash',...khMainSkills(c,khSpec(c))];
+if(!khBurstId(c)||!c.otherBar.bar.includes('w_wall')||
+[c.bar,c.otherBar.bar].some(bar=>bar.includes('')||new Set(bar).size!==SK_SLOTS||!core.every(id=>bar.includes(id))))return false;
+Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:c.otherBar},skillBarCopy(c));
+return true
 }
 const KH_SU_STAT=[0,.02,.03,.04], KH_SU_K=[0,.5,.75,1];
 const khSuPct=v=>Math.round(v*1000)/10+'%', khSuSec=v=>Math.round(v*10)/10+' 秒';
@@ -50151,6 +50179,7 @@ if(save.khKunpengGift!==undefined)need(save.khKunpengGift===1,'驿站赠礼记�
 if(save.khJukunGift!==undefined)need(save.khJukunGift===1,'巨鲲赠礼记录异常');
 if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置码记录异常');
 if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
+if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
 if(save.khLegendMageGift!==undefined)need(save.khLegendMageGift===1,'赠礼记录异常');
 if(save.set!==undefined){
 need(obj(save.set),'游戏设置损坏');
@@ -50338,9 +50367,13 @@ if(ch.zone)need(own(ZONES,ch.zone),'地图记录异常');
 if(ch.raid)week(ch.raid);
 if(ch.khHeroWeek!==undefined)heroWeek(ch.khHeroWeek);
 if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
+if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
 if(ch.khFits!==undefined){
 need(list(ch.khFits,3),'换装方案损坏');
-for(const p of ch.khFits)if(p!==null){need(obj(p)&&name(p.name),'换装方案损坏');equipment(p.eq,ch.cls,ch.lv)}
+for(const [index,p] of ch.khFits.entries())if(p!==null){
+need(obj(p)&&name(p.name),'换装方案损坏');equipment(p.eq,ch.cls,ch.lv);
+if(p.khWarrior!==undefined)need(ch.khWarriorTrial===1&&p.khWarrior===index+1,'战士换装方案异常');
+}
 }
 if(ch.khWish!==undefined)need(list(ch.khWish)&&ch.khWish.every(id=>str(id)&&khCatalogItem(id)),'收藏心愿异常');
 if(ch.khFinds!==undefined){
@@ -51484,6 +51517,7 @@ khVaultNotice('连接正常，测试数据已加密、取回并请求删除。�
 }
 async function khConfirmSave(){
 if(!khDraft)return;
+if(khDraft.warrior)return khConfirmWarriorCard(khDraft);
 const {save,keys}=khDraft;
 if(KC.busy)await KC.busy;
 if(KC.active)kcValid();
@@ -51573,7 +51607,9 @@ const file=$('#khFile').files?.[0];
 if(!file||SCREEN!=='transfer'||$('#khActions').hidden)return;
 return khVaultRun('正在校验本地文件…',async()=>{
 if(file.size>KH_FILE_MAX)throw Error('文件太大，请使用 .kh05 备份');
-khPreviewSave(await khUnpackSave(await file.text()),'本地备份');
+const raw=(await file.text()).trim();
+if(raw.startsWith('{'))return khPreviewWarriorCard(raw);
+khPreviewSave(await khUnpackSave(raw),'本地备份');
 });
 };
 for(const [id,key,name] of [['kcReturn',KC_MANUAL,'手动替换前的进度'],['kcOrigin',KC_ORIG,'云存档升级前的进度']])
@@ -51587,6 +51623,84 @@ try{
 const id=SAVE_KEY+'_receipt',msg=sessionStorage.getItem(id);
 if(msg){sessionStorage.removeItem(id);$('#khWho').textContent=msg==='云端进度已同步'?'云端已更新 · '+khHeroLine(SAVE.chars[khLastSlot()]):msg.startsWith('已导入。')?'导入成功，换机码到期前请保密':'导入成功　·　'+khHeroLine(SAVE.chars[khLastSlot()])}
 }catch(e){}
+}
+function khWarriorDestination(owner){
+if(SCREEN!=='transfer'||CH||G||khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
+throw Error('请先核对存档并完成同步，再导入角色。');
+if(SAVE.khWarriorImported||SAVE.chars.some(c=>c.khWarriorTrial))throw Error('这份存档已导入过三系战士。');
+if(SAVE.chars.length>=CHAR_MAX)throw Error('角色栏已满，未替换任何角色。');
+const match=SAVE.chars.filter(c=>c.cls==='mage'&&c.lv===40&&c.name===owner);
+if(match.length!==1)throw Error('请在持有对应 40 级法师的原存档中打开文件。');
+return match[0]
+}
+function khReadWarriorCard(raw){
+const bad=()=>{throw Error('战士角色文件不完整或与本版本不兼容。')};
+if(typeof raw!=='string'||raw.length>16384)bad();
+let card;try{card=JSON.parse(raw)}catch{bad()}
+if(card?.type!=='kh05.warrior.v1'||typeof card.owner!=='string'||typeof card.name!=='string'||
+Object.keys(card).length!==4||!Array.isArray(card.fits)||card.fits.length!==3)bad();
+const host=khWarriorDestination(card.owner);
+if(!card.name.trim()||card.name!==khPlain(card.name).trim()||card.name.length>6)bad();
+const name=[card.name,card.name+'一',card.name+'二',card.name+'三'].find(n=>n.length<=6&&SAVE.chars.every(c=>c.name!==n));
+if(!name)throw Error('同名角色已存在，未修改原角色。');
+const race=host.fac==='star'?'kuafu':'human';
+const hero=newChar(host.fac,race,'warrior',name),owned=new Set();
+hero.lv=40;hero.khWarriorTrial=1;
+for(const [i,eq] of card.fits.entries()){
+if(!eq||typeof eq!=='object'||Array.isArray(eq)||Object.keys(eq).length!==SLOTS.length)bad();
+hero.eq={};
+for(const slot of SLOTS){
+const id=eq[slot];
+if(typeof id!=='string'||!Object.hasOwn(ITEM,id)||!khCanSlot(hero,ITEM[id],slot))bad();
+hero.eq[slot]=id;owned.add(id)
+}
+if(!khFitSave(hero,i,TREE.warrior[i].n)||!khWarriorTrain(hero,i))bad();
+hero.khFits[i].khWarrior=i+1;
+const st=charStats(hero);
+if(st.flags.khOrange!=='warrior'+i||st.flags.khLegend!=='warrior'||st.flags.khSu6!==3||
+ITEM[hero.eq.weapon].il!==61||st.il!==60.1||SLOTS.some(s=>{const it=ITEM[hero.eq[s]];return !it.khOrange&&!it.heroic}))bad();
+}
+if(owned.size!==18||!khWarriorTrain(hero,0))bad();
+hero.eq={...hero.khFits[0].eq};
+const worn=new Set(Object.values(hero.eq));
+hero.bag=[...owned].filter(id=>!worn.has(id));
+for(const id of owned)khRemember(hero,id,{source:'战士体验装备'});
+return {hero,host}
+}
+function khValidateWarriorAddition(hero){
+if(SAVE.chars.some(c=>c.id===hero.id||c.name===hero.name))throw Error('角色已存在，未替换原角色。');
+const preview={...SAVE,chars:[...SAVE.chars,hero],khWarriorImported:1,t:Date.now()};
+khCheckImport(JSON.parse(khSerialize(preview)));
+}
+function khPreviewWarriorCard(raw){
+khDraft=null;
+const {hero,host}=khReadWarriorCard(raw);
+khValidateWarriorAddition(hero);
+khDraft={warrior:hero,host,original:SAVE,revision:SAVE.khRev};
+$('#khReviewTitle').textContent='添加战士 · 保留现有角色';
+$('#khLocalDetail').textContent=khProfile(SAVE);
+$('#khIncoming').textContent=khHeroLine(hero)+'\n装等 '+charStats(hero).il+' · 铁壁 / 破阵 / 狂澜';
+$('#khWarnings').textContent='仅新增一名战士，占用一个空位。原角色、公会和云存档绑定均保留。';
+$('#khAccept').textContent='添加战士';
+khVaultPage('Review','已检查三套配装。取消不会更改存档。');
+}
+async function khConfirmWarriorCard(draft){
+if(KC.busy)await KC.busy;
+if(KC.active)kcValid();
+const {warrior:hero,host}=draft;
+if(khDraft!==draft||SAVE!==draft.original||SAVE.khRev!==draft.revision||khWarriorDestination(host.name)!==host)
+throw Error('当前存档已变化，请重新打开角色文件。');
+hero.last=Date.now();
+khValidateWarriorAddition(hero);
+const before=SAVE.t;
+SAVE.chars.push(hero);SAVE.khWarriorImported=1;SAVE.t=hero.last;
+if(!khWriteDisk()){
+SAVE.chars.pop();delete SAVE.khWarriorImported;
+if(before===undefined)delete SAVE.t;else SAVE.t=before;
+throw Error('保存失败，原角色已保留，请检查本机空间。')
+}
+khDraft=null;SEL=SAVE.chars.length-1;
+toTitle();
 }
 const KH_SW = { reg: null, s: null, err: '', checked: 0 };
 function khVer() { try { return document.querySelector('meta[name="kh-ver"]').content || '' } catch { return '' } }
@@ -55869,16 +55983,29 @@ return '<div class="khFPlan'+(same?' current':'')+'">'+icon+'<div class="khFPlan
 (p?'<button class="btn sm" data-khapply="'+i+'"'+(same||locked?' disabled':'')+'>换上</button>':'')+
 '<button class="btn sm" data-khedit="'+i+'">'+(p?'管理':'保存当前')+'</button></div>'
 }).join('');
-const note=msg|| (locked?'战斗中无法切换装备，可以保存当前搭配。':'方案装备不会被自动替换。同款多件时，可手动出售多余的。');
+const linked=CH.khWarriorTrial&&CH.khFits?.some(p=>p?.khWarrior);
+const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配。':linked?
+'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。':
+'方案装备不会被自动替换。同款多件时，可手动出售多余的。');
 popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
 for(let i=0;i<3;i++){
 const p=CH.khFits?.[i],cv=$('#khFitPortrait'+i);
 if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq));
 }
 for(const b of $$('#pbody [data-khapply]'))b.onclick=()=>{
-const i=+b.dataset.khapply,r=khFitApply(CH,i);
+const i=+b.dataset.khapply,linked=CH.khFits?.[i]?.khWarrior;
+const before=linked?{...CH}:null,r=khFitApply(CH,i);
 if(!r.ok){sfx('fail');khFitChooser(r.reason);return}
-ITEM_SEL=null;saveGame();if(G)syncHero();sfx('loot');khFitBack()
+if(!saveGame()&&before){
+for(const k of Object.keys(CH))if(!Object.hasOwn(before,k))delete CH[k];
+Object.assign(CH,before);sfx('fail');khFitChooser('无法保存，原方案已保留。');return
+}
+ITEM_SEL=null;
+if(G){
+if(linked){G.input.press.length=0;G.input.hold.fill(0)}
+syncHero()
+}
+sfx('loot');khFitBack()
 };
 for(const b of $$('#pbody [data-khedit]'))b.onclick=()=>khFitEdit(+b.dataset.khedit)
 }
@@ -55887,7 +56014,7 @@ const saved=CH.khFits?.[i],eq=saved?saved.eq:CH.eq;
 const show=SLOTS.filter(s=>eq[s]&&ITEM[eq[s]]);
 const rows=show.map(s=>'<span>'+cvs('data-it="'+eq[s]+'"',22)+itName(eq[s])+'</span>').join('');
 const h='<div class="khFPlans"><label>方案名　<input id="khFitName" maxlength="8" value="'+esc(saved?.name||KH_FIT_NAMES[i])+'"></label>'+
-'<div class="khFStatus">'+(saved?'已保存的装备。覆盖时使用当前身上的整套装备。':'将保存当前身上的 '+show.length+' 件装备。')+'</div>'+
+'<div class="khFStatus">'+(saved?.khWarrior?'战士预设。覆盖或移除后，此栏将不再联动天赋和技能。':saved?'已保存的装备。覆盖时使用当前身上的整套装备。':'将保存当前身上的 '+show.length+' 件装备。')+'</div>'+
 '<div class="khFSaved">'+(rows||'<span class="dim">空</span>')+'</div></div>';
 const back=()=>khFitChooser(),buttons=[{t:'取消',fn:back}];
 const name=()=>$('#khFitName').value.trim().slice(0,8)||KH_FIT_NAMES[i];

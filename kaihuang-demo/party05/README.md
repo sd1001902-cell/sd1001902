@@ -6,6 +6,7 @@
 
 ## 本轮验证
 
+- 用 `node tests/warrior-card-test.cjs index.html` 检查单角色文件的预览、追加、重载、三系预设、橙装实战触发及异常回滚。入口位于「存档与换机 → 导入文件」，按钮显示「添加战士」。原 .kh05 仍是全档替换。
 - 天赋橙装使用 `node tests/orange-states-test.cjs index.html` 检查状态栏与冰刺门槛，使用 `node tests/orange-effects-test.cjs index.html` 检查 18 主修两档画质、预警优先和换场清理。两条命令都可在末尾追加一个 PNG 输出路径。
 - [套装外观](src/art/fusion/suits.js) 与 [装备图标](src/art/icons/suits.js) 使用同一色板。运行 `node tests/suit-shape-test.cjs` 核对 36 组剪影，`node tests/suit-icons-test.cjs` 核对 108 件及英雄复用。两个命令都可在脚本名后追加 `index.html` 和输出 PNG 路径。
 - 套装使用 `node tests/suits-test.cjs`、`node tests/suit-ranks-test.cjs` 和 `node tests/suits-ai-test.cjs` 验证混穿、三档进阶、留招和队友独立结算。用 `node tests/suit-effects-test.cjs` 验证战斗绘图与降级，`node tests/suit-gift-test.cjs` 验证普通王庭六件的领取、满包与回滚。
