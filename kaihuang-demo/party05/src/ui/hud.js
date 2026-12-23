@@ -153,7 +153,9 @@ function khBarName(id,sk,f={}){
 }
 // 名字变了的技能，图标和颜色跟着换。没变就用原来的。
 function khBarArt(id,sk,f={}){
-  return id==='m_bolt'&&f.t_frostbolt?{ic:'frostbolt',col:'#8fd0f0'}:sk
+  if(id==='m_bolt'&&f.t_frostbolt)return {ic:'frostbolt',col:'#8fd0f0'};
+  if(id==='m_ring'&&f.t_firering)return {ic:'firering',col:'#f08a3c'};
+  return sk
 }
 function khSkAttr(id,f){
   const a=khBarArt(id,SK[id],f);
@@ -531,7 +533,7 @@ const ST_BUFF = {
   sear: { n: () => stTN('sear', '灼痕'), ic: () => stSI('p_smite', 'smite'), d: b => '圣火烧着：每秒约 ' + stR(b.dps) + ' 点伤害' },
   drain: { n: () => stSN('p_drain', '灼魂'), ic: () => stSI('p_drain', 'drain'), d: b => '每秒约 ' + stR(b.dps) + ' 点伤害，一半回到施法的人身上' },
   pyro: { n: '炎爆灼烧', ic: () => stSI('m_pyro', 'pyro'), d: b => '炎爆留下的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
-  t_burn: { n: () => stTN('t_firering', '炎环') + '灼烧', ic: 'ring', d: b => '炎环点着的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
+  t_burn: { n: () => stTN('t_firering', '炎环') + '灼烧', ic: 'firering', d: b => '炎环点着的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
   sunder: { n: () => stTN('sunder', '破甲'), ic: 'sx_sunder', st: 1, d: (b, u, G) => b.n + ' 层：' + (G.player && b.by === G.player.id ? '你' : '挂它的人') + '对它的伤害 +' + 5 * b.n + '%；断岳每层再 +20%' },
   seal: { n: () => stTN('seal', '圣印'), ic: 'sx_seal', st: 1, d: b => b.n + ' 层（最多 3 层）：审判把它引爆，每层多打一截' },
   judged: { n: () => stSN('pl_judge', '审判'), ic: () => stSI('pl_judge', 'judge'), d: '刚挨了审判：受到的伤害 +8%' },

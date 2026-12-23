@@ -74,6 +74,7 @@ function run(){
     check.equal(khBarArt('m_bolt',SK.m_bolt,{}),SK.m_bolt);check.equal(khBarArt('m_bolt',SK.m_bolt),SK.m_bolt);check.equal(khBarArt('m_ice',SK.m_ice,f),SK.m_ice);
     check.match(khSkAttr('m_bolt',f),/data-art="frostbolt"/);check.equal(khSkAttr('m_bolt',{}),'data-sk="m_bolt"');
     check.equal(khPoseId({flags:f},'m_bolt'),'m_frostbolt');check.equal(khPoseId({flags:{}},'m_bolt'),'m_bolt');check.equal(khPoseId({flags:f},'m_ice'),'m_ice');
+    const r={t_firering:1};check.ok(ICO.has('firering'));check.equal(khBarArt('m_ring',SK.m_ring,r).ic,'firering');check.equal(khBarArt('m_ring',SK.m_ring,f),SK.m_ring);check.equal(khPoseId({flags:r},'m_ring'),'m_firering');check.equal(TAL.m19.ic,'firering');
     check.equal(SK.m_abyss.ic,'abyss');check.equal(SK.m_freeze.ic,'freeze');
   }
   mobAI=realMob;

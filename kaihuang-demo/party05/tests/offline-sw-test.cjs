@@ -13,6 +13,7 @@ const AUDIO=JSON.parse(src.match(/AUDIO = (\{.*?\});/)[1]), names=Object.keys(AU
 assert.ok(names.length>10,'sw.js 里有音乐清单');
 const BASE='https://kh.test/sd/kaihuang-demo/party05/', INDEX=BASE+'index.html';
 const V=src.match(/const V = '([0-9a-f]{12})'/)[1];
+const ICON=BASE+src.match(/apple-touch-icon\.png\?v=[0-9a-f]{8}/)[0];      // 图标网址带内容指纹，换了图就是新网址
 const pageOf=v=>'<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta name="kh-ver" content="'+v+'">\n'+'x'.repeat(9000)+'\n页面 '+v+'</html>';      // 版本写在开头，后面很长
 const P1=pageOf(V), P2=pageOf('bbbbbbbbbbbb');
 
@@ -30,7 +31,7 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
     if(!server.net)return Promise.reject(new TypeError('Failed to fetch'));
     if(server.slow&&url===BASE+'ver.txt')return new Promise(()=>{});
     if(url===BASE+'ver.txt')return Promise.resolve(new Response(server.want||server.page.match(/content="(\w+)"/)[1]));
-    if(url===BASE+'apple-touch-icon.png')return Promise.resolve(new Response('icon',{headers:{'content-type':'image/png'}}));
+    if(url===ICON)return Promise.resolve(new Response('icon',{headers:{'content-type':'image/png'}}));
     if(url.startsWith(BASE+'maps/'))return Promise.resolve(new Response('image',{headers:{'content-type':'image/webp'}}));
     if(url===INDEX&&server.body)return Promise.resolve({ok:true,status:200,arrayBuffer:server.body});
     if(url===INDEX)return Promise.resolve(server.err?new Response('坏了',{status:502}):new Response(server.page,{status:200}));
@@ -53,12 +54,15 @@ function setup(code=src,store=new Map()){      // store：缓存名 → Map(url 
   assert.equal(store.get('kh05-page').get(INDEX),P1,'装好以后网页已经存下来');
   assert.equal((await t.ask('status')).pv,V,'缓存里网页的版本认得出');
   store.set('other-app',new Map());store.set('kh05-old-cache',new Map([['x','y']]));
+  const oldIcon=BASE+'apple-touch-icon.png';store.get('kh05-maps').set(oldIcon,'旧图标');
   const stale=BASE+'audio/'+names[0]+'?v=oldhash';store.set('kh05-audio',new Map([[stale,'old']]));
   await t.fire('activate');
   assert.ok(store.has('other-app')&&!store.has('kh05-old-cache'),'只清理自己的旧缓存');assert.ok(!store.get('kh05-audio').has(stale),'换了指纹的旧音乐清掉');
+  assert.ok(!store.get('kh05-maps').has(oldIcon)&&store.get('kh05-maps').has(ICON),'换掉的旧图标不留在缓存里');
+  assert.ok(readFileSync(path.join(__dirname,'..','index.html'),'utf8').slice(0,3000).includes('href="./'+ICON.slice(BASE.length)+'"'),'网页和 sw.js 用同一张图标');
 
   server.net=false;
-  assert.equal(await (await t.get(BASE+'apple-touch-icon.png')).r.text(),'icon');
+  assert.equal(await (await t.get(ICON)).r.text(),'icon');
   server.net=true;
   const seen=server.hits[INDEX];
   await t.nav(BASE);assert.equal(server.hits[INDEX],seen);assert.equal(server.hits[BASE+'ver.txt'],1);

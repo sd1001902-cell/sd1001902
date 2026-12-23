@@ -6,7 +6,7 @@ const flourishes={
   aim:['h_aim','h_pierce'],rain:['h_rain','h_locust','h_bomb'],
   device:['h_roll','h_trap','h_horn','h_bite','r_oil','r_cloud','w_shout','w_rage','pl_bless','m_wit'],
   frost:['m_ice','m_freeze','m_ring','m_frostbolt','m_abyss'],
-  ember:['m_bolt','m_pyro','m_meteor','m_phoenix'],
+  ember:['m_bolt','m_pyro','m_firering','m_meteor','m_phoenix'],
   storm:['m_chain','m_storm','m_counter'],
   mend:['p_mend','p_ward','p_prayer','p_bloom','p_hot','p_pray','p_purify','p_bell','pl_light','pl_dawn','pl_corona'],
   cross:['r_exec','r_stab','r_flurry'],venom:['r_poison','r_kick'],

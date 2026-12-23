@@ -7,7 +7,7 @@ const {Script} = require('node:vm');
 const {gzipSync, gunzipSync, brotliCompressSync, brotliDecompressSync, constants} = require('node:zlib');
 const root = path.join(__dirname, 'src');
 const entry = path.join(__dirname, 'index.html');
-const swFile = path.join(__dirname, 'sw.js'), verFile = path.join(__dirname, 'ver.txt'), audioDir = path.join(__dirname, 'audio');
+const swFile = path.join(__dirname, 'sw.js'), verFile = path.join(__dirname, 'ver.txt'), audioDir = path.join(__dirname, 'audio'), iconFile = path.join(__dirname, 'apple-touch-icon.png');
 const seen = new Set(), maps = new Map();
 
 const includes = /^\/\* @include ([a-z0-9._/-]+) \*\/\n/gm;
@@ -110,6 +110,13 @@ function compile() {
   return Buffer.from(html);
 }
 
+// 桌面图标：原图在 src/art/images/icon.png，构建时放到入口旁边。网址带内容指纹，换了图手机和离线缓存都不会拿到旧的。
+function iconBytes() {
+  const bytes = fs.readFileSync(path.join(root, 'art/images/icon.png'));
+  if (bytes.readUInt32BE(0) !== 0x89504e47 || bytes.readUInt32BE(16) !== 180 || bytes.readUInt32BE(20) !== 180) throw Error('桌面图标应为 180×180 的 PNG');
+  return bytes;
+}
+const iconVer = () => createHash('sha256').update(iconBytes()).digest('hex').slice(0, 8);
 // 离线缓存：sw.js 由 src/sw.js.in 填上这次的网页版本和每首音乐的内容指纹。网页一变 sw.js 就变，手机下次联网会换上新的缓存逻辑。
 function serviceWorker(v) {
   const tpl = read('sw.js.in').toString('utf8');
@@ -117,7 +124,7 @@ function serviceWorker(v) {
   const files = fs.existsSync(audioDir) ? fs.readdirSync(audioDir) : [];      // 只拷源码构建（build-test）时没有音乐目录
   for (const f of files.filter(f => /^[a-z0-9_]+\.mp3$/.test(f)).sort())
     audio[f] = createHash('sha256').update(fs.readFileSync(path.join(audioDir, f))).digest('hex').slice(0, 12);
-  const out = tpl.replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys()]));
+  const out = tpl.replace('@@ICON@@', iconVer()).replace('@@VERSION@@', v).replace('@@AUDIO@@', JSON.stringify(audio)).replace('@@MAPS@@',JSON.stringify([...maps.keys()]));
   if (/@@[A-Z]+@@/.test(out)) throw Error('sw.js 模板没填完');
   try { new Script(out, {filename:'sw.js'}) } catch (e) { throw Error('sw.js 语法错误 ' + e.message.slice(0,150)) }
   return Buffer.from(out);
@@ -153,7 +160,7 @@ function main() {
   const [mode,word] = process.argv.slice(2);
   if (mode && !['--check','--find'].includes(mode)) throw Error('用法 node build.cjs [--check | --find 关键词]');
   if (mode==='--find') return lookup(word);
-  const raw = compile().toString('utf8');      // 页面开头 <meta name="kh-ver" content="@@KHVER@@">：版本号是填之前整页的指纹，sw.js 用同一个
+  const raw = compile().toString('utf8').replace('@@ICON@@', iconVer());      // 页面开头 <meta name="kh-ver" content="@@KHVER@@">：版本号是填之前整页的指纹，sw.js 用同一个
   if (raw.split('@@KHVER@@').length !== 2) throw Error('page.html.in 里 @@KHVER@@ 应该正好一处');
   const ver = createHash('sha256').update(raw).digest('hex').slice(0, 12);
   const html = Buffer.from(raw.replace('@@KHVER@@', ver)), sw = serviceWorker(ver);
@@ -166,6 +173,8 @@ function main() {
     }else writeIfChanged(dest,bytes);
   }
   if (mode==='--check') {
+    if (!fs.existsSync(iconFile) || !fs.readFileSync(iconFile).equals(iconBytes()))
+      throw Error('桌面图标 apple-touch-icon.png 与源码不一致。先运行 node build.cjs');
     if (!fs.existsSync(entry) || !fs.readFileSync(entry).equals(html))
       throw Error('index.html 与源码不一致。先核对差异，再运行 node build.cjs');
     if (!fs.existsSync(swFile) || !fs.readFileSync(swFile).equals(sw))
@@ -182,6 +191,7 @@ function main() {
     fs.mkdirSync(out,{recursive:true});
     writeIfChanged(path.join(out,'index.html.gz'),gz);
     writeIfChanged(path.join(out,'index.html.br'),br);
+    writeIfChanged(iconFile,iconBytes());
     writeIfChanged(entry,html);
     writeIfChanged(swFile,sw);
     writeIfChanged(verFile,Buffer.from(ver+'\n'));      // sw.js 打开时先问它，没变就不重下整页

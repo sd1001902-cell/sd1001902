@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>开荒 · 山海行 | 副本 05</title>
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=eeb515c1">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#0b0a09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="de5c2996550f">
+<meta name="kh-ver" content="06b66f5dd0d7">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1160,7 +1160,7 @@ mage: [
 { id: 'm16', n: '烈焰', max: 3, row: 2, sk: 'm_pyro', dmg: .06, d: '炎爆伤害 +6%' },
 { id: 'm17', n: '追焰', max: 1, row: 3, flag: 't_chase', ic: 'flame', col: '#ffc060', on: 'm_pyro', d: '瞬发炎爆命中后追加两成伤害。野外和副本中，另对目标周围 130 码内最多 6 个交战敌人各造成 23% 基础伤害，分击不触发点燃' },
 { id: 'm18', n: '火遁', max: 3, row: 3, flag: 't_firetrail', sk: 'm_blink', cd: -2, d: '每点使瞬步的冷却缩短 2 秒，瞬步的地方留下一圈火，烧 4 秒' },
-{ id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'ring', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
+{ id: 'm19', n: '炎环', max: 1, row: 4, flag: 't_firering', ic: 'firering', col: '#f08a3c', on: 'm_ring', d: '霜环改成炎环：在目标身上炸开一圈火（能远远地放），炸到的怪烧 4 秒，点出连珠后也能触发焰心' },
 { id: 'm1a', n: '焚炽', max: 3, row: 4, flag: 't_scorchlow', ic: 'st_crit', d: '目标血量低于三成时，你的暴击 +7%' },
 { id: 'm1b', n: '朱雀', max: 1, row: 5, flag: 't_cap', learn: 'm_phoenix', rep: 'm_meteor', d: '学会「朱雀」：召来一只朱雀绕着你飞 12 秒，每秒朝你的目标吐一团火（炎系四阶时，每次召唤后的首次暴击触发焰心）' }],
 [
@@ -23980,7 +23980,7 @@ veil:['r_step','r_evade','m_blink','r_phantom'],
 aim:['h_aim','h_pierce'],rain:['h_rain','h_locust','h_bomb'],
 device:['h_roll','h_trap','h_horn','h_bite','r_oil','r_cloud','w_shout','w_rage','pl_bless','m_wit'],
 frost:['m_ice','m_freeze','m_ring','m_frostbolt','m_abyss'],
-ember:['m_bolt','m_pyro','m_meteor','m_phoenix'],
+ember:['m_bolt','m_pyro','m_firering','m_meteor','m_phoenix'],
 storm:['m_chain','m_storm','m_counter'],
 mend:['p_mend','p_ward','p_prayer','p_bloom','p_hot','p_pray','p_purify','p_bell','pl_light','pl_dawn','pl_corona'],
 cross:['r_exec','r_stab','r_flurry'],venom:['r_poison','r_kick'],
@@ -25172,7 +25172,7 @@ const key=A.act==='cast'?A.skill:'';
 const frost=key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
 const storm=key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
 const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
-const flare=key==='m_pyro'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
+const flare=key==='m_pyro'||key==='m_firering'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
 const shadeCast=key==='p_drain'||key==='p_soulburn',strike=key==='p_smite'||shadeCast;
 const prayer=key==='p_pray'||key==='p_prayer'||key==='p_bloom',guard=key==='p_bell'||key==='p_ward';
 const mend=prayer||key==='p_hot'||key==='p_purify'||key==='p_mend';
@@ -31021,7 +31021,7 @@ const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless',
 function khGestureKind(cls,id){
 return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
 }
-const khPoseId=(u,id)=>id==='m_bolt'&&u.flags?.t_frostbolt?'m_frostbolt':id;
+const khPoseId=(u,id)=>id==='m_bolt'&&u.flags?.t_frostbolt?'m_frostbolt':id==='m_ring'&&u.flags?.t_firering?'m_firering':id;
 function khArmCue(G,u,id,target){
 if(!u.cls||!SK[id])return;
 const r=rs(u);
@@ -33097,6 +33097,10 @@ for (const [x, y, r] of [[3.6, -9.8, 1.9], [7.2, -9.2, 2.3], [10.2, -6.4, 2.2], 
 star4(6, 3.4, 2, '#f4fdff');
 }],
 ring: [['#235488', '#0b1f3c'], () => { for (let i = 0; i < 8; i++) T(0, 0, i * PI / 4, 1, () => S('M-1.9 -5.6L0 -12L1.9 -5.6Z', i % 2 ? '#d6f6ff' : ICE, .9)); E(0, 0, 5.8, 5.8, null, 2.9); arc(0, 0, 5.8, 0, TAU, '#eafcff', 1.5); star4(0, 0, 2.9) }],
+firering: [['#8a2c0c', '#2e0c04'], () => {
+for (let i = 0; i < 8; i++) T(0, 0, i * PI / 4, 1, () => { S('M.6 -12.2C.8 -10.2 3 -9 2.6 -6.6C2.2 -5 -2.2 -5 -2.6 -6.6C-3 -8.8 -.6 -9.6 .6 -12.2Z', i % 2 ? '#ffc23c' : '#f2691e', .9); F('M.2 -9.4C1 -8.2 1.5 -7.4 1.1 -6.2C.6 -5.6 -.8 -5.6 -1.1 -6.3C-1.4 -7.4 -.3 -8.2 .2 -9.4Z', i % 2 ? '#fff3b0' : '#ffc23c') });
+E(0, 0, 5.8, 5.8, null, 2.9); arc(0, 0, 5.8, 0, TAU, '#fff0b4', 1.5); flame(0, 1, .56, '#f2691e', '#ffd45c', '#fffbe0');
+}],
 freeze: [['#1f4c80', '#0a1c38'], () => { S('M-7 -6.4L-1 -10.4L7.4 -6L8.4 6L1.4 10.6L-7.6 6.4Z', '#a8e4fc', 1.3); F('M-1 -10.4L7.4 -6L8.4 6L1.4 10.6L.6 -3Z', '#6ab0ea'); F('M-7 -6.4L-1 -10.4L.6 -3L-6 -1Z', '#e2f9ff'); L('M-7 -6.4L.6 -3L7.4 -6M.6 -3L1.4 10.6', K, .8); c.globalAlpha *= .5; fig(.6, 2, .8, '#22407a', 0); c.globalAlpha /= .5; star4(-5.6, -8.4, 1.6); star4(8.6, .6, 1.5) }],
 blink: [['#523088', '#1e1040'], () => { c.globalAlpha *= .3; fig(-7, 2.4, .96, '#e2d0ff', 0); c.globalAlpha /= .3; c.globalAlpha *= .58; fig(-2.4, 1.6, 1.04, '#e2d0ff', 0); c.globalAlpha /= .58; fig(4, .8, 1.14, '#f6efff'); star4(8.4, -7, 2.4); star4(-1, -8.6, 1.5); streak('M-11 7.6H-5', '#e2d0ff') }],
 shadow: [['#36245c', '#120a22'], () => { cloud(-3.6, 6.6, 1.06, '#5a4a80', '#40305e'); cloud(5.6, 7.6, .8, '#5a4a80', '#40305e'); fig(1, -.6, 1.3, '#1c1230'); E(-.4, -7.6, .9, .7, '#ff5a4c', 0); E(2.6, -7.6, .9, .7, '#ff5a4c', 0); T(7.6, 3.6, .5, .7, () => dagger(8)) }],
@@ -45511,7 +45515,9 @@ if(id==='pl_ground'&&f.t_holyspring)return '圣泉';
 return sk.n
 }
 function khBarArt(id,sk,f={}){
-return id==='m_bolt'&&f.t_frostbolt?{ic:'frostbolt',col:'#8fd0f0'}:sk
+if(id==='m_bolt'&&f.t_frostbolt)return {ic:'frostbolt',col:'#8fd0f0'};
+if(id==='m_ring'&&f.t_firering)return {ic:'firering',col:'#f08a3c'};
+return sk
 }
 function khSkAttr(id,f){
 const a=khBarArt(id,SK[id],f);
@@ -45847,7 +45853,7 @@ bleed: { n: '流血', ic: 'bite', d: b => '契兽撕开的口子：每秒约 ' +
 sear: { n: () => stTN('sear', '灼痕'), ic: () => stSI('p_smite', 'smite'), d: b => '圣火烧着：每秒约 ' + stR(b.dps) + ' 点伤害' },
 drain: { n: () => stSN('p_drain', '灼魂'), ic: () => stSI('p_drain', 'drain'), d: b => '每秒约 ' + stR(b.dps) + ' 点伤害，一半回到施法的人身上' },
 pyro: { n: '炎爆灼烧', ic: () => stSI('m_pyro', 'pyro'), d: b => '炎爆留下的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
-t_burn: { n: () => stTN('t_firering', '炎环') + '灼烧', ic: 'ring', d: b => '炎环点着的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
+t_burn: { n: () => stTN('t_firering', '炎环') + '灼烧', ic: 'firering', d: b => '炎环点着的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
 sunder: { n: () => stTN('sunder', '破甲'), ic: 'sx_sunder', st: 1, d: (b, u, G) => b.n + ' 层：' + (G.player && b.by === G.player.id ? '你' : '挂它的人') + '对它的伤害 +' + 5 * b.n + '%；断岳每层再 +20%' },
 seal: { n: () => stTN('seal', '圣印'), ic: 'sx_seal', st: 1, d: b => b.n + ' 层（最多 3 层）：审判把它引爆，每层多打一截' },
 judged: { n: () => stSN('pl_judge', '审判'), ic: () => stSI('pl_judge', 'judge'), d: '刚挨了审判：受到的伤害 +8%' },

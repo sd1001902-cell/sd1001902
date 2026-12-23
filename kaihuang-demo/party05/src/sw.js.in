@@ -8,7 +8,7 @@ const V = '@@VERSION@@', AUDIO = @@AUDIO@@;
 const PAGE = 'kh05-page', MUSIC = 'kh05-audio';
 const BASE = new URL('./', self.location).href, INDEX = BASE + 'index.html';
 const MAPS='kh05-maps', PLATES = new Set(@@MAPS@@.map(n=>BASE+n));
-const ICON=BASE+'apple-touch-icon.png';
+const ICON=BASE+'apple-touch-icon.png?v=@@ICON@@';      // 换了图标网址就变，不会一直拿到缓存里的旧图
 PLATES.add(ICON);
 const served = new Map();      // 每个页面这次是联网拿的（net）还是缓存里的（cache），存档页的「离线」一栏显示
 const audioKey = name => BASE + 'audio/' + name + '?v=' + AUDIO[name];

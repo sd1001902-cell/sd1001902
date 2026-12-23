@@ -22,7 +22,7 @@ function mage(A,T,t,a,head){
  const frost=key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
  const storm=key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
  const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
- const flare=key==='m_pyro'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
+ const flare=key==='m_pyro'||key==='m_firering'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
  const shadeCast=key==='p_drain'||key==='p_soulburn',strike=key==='p_smite'||shadeCast;
  const prayer=key==='p_pray'||key==='p_prayer'||key==='p_bloom',guard=key==='p_bell'||key==='p_ward';
  const mend=prayer||key==='p_hot'||key==='p_purify'||key==='p_mend';

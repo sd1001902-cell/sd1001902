@@ -6,8 +6,8 @@ const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless',
 function khGestureKind(cls,id){
   return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
 }
-// 学了寒魄，读寒弹时手势和手里的光都用冰的
-const khPoseId=(u,id)=>id==='m_bolt'&&u.flags?.t_frostbolt?'m_frostbolt':id;
+// 学了寒魄，寒弹的手势和手里的光用冰的。学了炎环，用火的
+const khPoseId=(u,id)=>id==='m_bolt'&&u.flags?.t_frostbolt?'m_frostbolt':id==='m_ring'&&u.flags?.t_firering?'m_firering':id;
 function khArmCue(G,u,id,target){
   if(!u.cls||!SK[id])return;
   const r=rs(u);

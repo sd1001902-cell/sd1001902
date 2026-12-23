@@ -32,6 +32,11 @@ try {
   fs.appendFileSync(file('sw.js'),'//x');
   run(/sw\.js/,'--check');
   run(null);
+  // 桌面图标由源码带出来，网址带指纹。被改坏或漏提交，--check 拦得住
+  const icon=read('src/art/images/icon.png'),iv=require('node:crypto').createHash('sha256').update(icon).digest('hex').slice(0,8);
+  assert.ok(read('apple-touch-icon.png').equals(icon)&&fs.readFileSync(path.join(base,'apple-touch-icon.png')).equals(icon),'图标和源码一致');
+  assert.ok(html.toString().includes('href="./apple-touch-icon.png?v='+iv+'"')&&sw.includes("'apple-touch-icon.png?v="+iv+"'"),'网页和 sw.js 指向同一张图标');
+  fs.writeFileSync(file('apple-touch-icon.png'),'bad');run(/图标/,'--check');run(null);
   const game=read('src/game.js');
   function corrupt(p,bytes,expected){
     const original=fs.existsSync(file(p)) ? read(p) : null;
