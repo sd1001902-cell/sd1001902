@@ -442,7 +442,7 @@ const KH_V2_HOLY=(()=>{
       while(threshold>0&&s.bank+1e-7>=threshold){
         s.bank-=threshold;
         const v=low(g)||g.party.find(p=>p.alive&&p.hp>0);
-        if(v)khSuVeil(g,u,v,threshold*.65,6,'film')
+        if(v)khSuVeil(g,u,v,threshold*.65,6,'film',4)
       }
       if(khV2(u,3,6))shelter(g,u,s,abs*.45,t,false)
     }
@@ -453,7 +453,7 @@ const KH_V2_HOLY=(()=>{
       if(q.at>g.t+1e-7)continue;
       s.repairs.splice(i,1);q.at=0;
       if(!t?.alive)continue;
-      if(q.broken)khSuVeil(g,u,t,q.full*.2,4,'repair');
+      if(q.broken)khSuVeil(g,u,t,q.full*.2,4,'repair',4);
       else if(s.wards[q.id]===q&&owns(u,t,q)&&t.shield>0){
         t.shield=Math.min(q.full,t.shield+Math.round(q.full*.2));
         if(++q.n===2)stitch(g,u,t,q)

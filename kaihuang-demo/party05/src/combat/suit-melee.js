@@ -248,7 +248,7 @@ const KH_V2_MELEE=(()=>{
       s.slash=d;
       if(s.follow){gainRes(u,6);s.follow=false;add(s,'restore')}
       const r=s.rifts?.[t.id];
-      if(r&&!ready(g,r.until)){
+      if(has(s,2,6)&&r&&!ready(g,r.until)){
         area(g,u,t,r.hit*1.8);delete s.rifts[t.id];khV2Proc(g,u,t)
       }
       if(s.giant){

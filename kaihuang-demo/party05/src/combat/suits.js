@@ -93,22 +93,28 @@ function khSuDeferred(g,src,t,amt){
     }finally{u.khV2Id=prev}
   }
 }
+// 最后一道门槛独立于职业触发和特效，混搭无法越级结算追加伤害、治疗或盾。
+function khSuUnlocked(u,n){
+  const tier=u.flags?.['khSu'+n];
+  return !!tier&&khV2(u,tier,n)
+}
 function khSuQueue(g,u,t,amt,n,thr){
-  if(!(amt>=1)||!khOrFoe(t))return;
+  if(!(amt>=1)||!khOrFoe(t)||!khSuUnlocked(u,n))return;
   (g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:thr||1,led:'khsu'+n})
 }
 function khSuHealTo(g,u,v,amt,n){
-  if(!v?.alive||!(amt>=1))return 0;
+  if(!v?.alive||!(amt>=1)||!khSuUnlocked(u,n))return 0;
   g.khOrBusy=(g.khOrBusy||0)+1;
   try{return g.led?ledRun(g,u,'khsu'+n,healU,null,[g,u,v,amt,1,false,true],0):healU(g,u,v,amt,1,false,true)}
   finally{g.khOrBusy--}
 }
 // 天幕、普通盾和橙装盾独立。每个牧师单独刷新，先到期先消耗，实际吸收才记为治疗。
-function khSuVeil(g,P,t,amount,seconds=8,tag='v2'){
+function khSuVeil(g,P,t,amount,seconds=8,tag='v2',n=6){
+  if(!khSuUnlocked(P,n))return;
   const left=Math.round(amount*khV2Shield(g,P,t));
   if(!(left>0)||!t.alive)return;
   const layers=(t.khSuVeils||[]).filter(q=>q.until>g.t&&q.left>0&&(q.by!==P.id||q.tag!==tag));
-  layers.push({by:P.id,tag,left,until:g.t+seconds});
+  layers.push({by:P.id,tag,n,left,until:g.t+seconds});
   t.khSuVeils=layers.sort((a,b)=>a.until-b.until)
 }
 function khSuVeilNow(g,t){
@@ -121,7 +127,7 @@ function khSuAbsorb(g,t,d){
     if(q.until<=g.t||!owner||!(q.left>0))continue;
     const take=Math.min(q.left,d),L=g.led,cu=L?.cu,ck=L?.ck;
     q.left-=take;d-=take;owner.heal+=take;
-    if(L)L.at(owner.id,'khsu6');
+    if(L)L.at(owner.id,'khsu'+q.n);
     try{ev(g,{k:'heal',s:owner.id,t:t.id,v:take,khAbsorb:1})}
     finally{if(L){L.cu=cu;L.ck=ck}}
   }

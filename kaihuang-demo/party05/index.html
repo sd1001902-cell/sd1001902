@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="ee3679ef43f5">
+<meta name="kh-ver" content="66b45861024e">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -14307,21 +14307,26 @@ khOrFlush(g);return result
 }finally{u.khV2Id=prev}
 }
 }
+function khSuUnlocked(u,n){
+const tier=u.flags?.['khSu'+n];
+return !!tier&&khV2(u,tier,n)
+}
 function khSuQueue(g,u,t,amt,n,thr){
-if(!(amt>=1)||!khOrFoe(t))return;
+if(!(amt>=1)||!khOrFoe(t)||!khSuUnlocked(u,n))return;
 (g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:thr||1,led:'khsu'+n})
 }
 function khSuHealTo(g,u,v,amt,n){
-if(!v?.alive||!(amt>=1))return 0;
+if(!v?.alive||!(amt>=1)||!khSuUnlocked(u,n))return 0;
 g.khOrBusy=(g.khOrBusy||0)+1;
 try{return g.led?ledRun(g,u,'khsu'+n,healU,null,[g,u,v,amt,1,false,true],0):healU(g,u,v,amt,1,false,true)}
 finally{g.khOrBusy--}
 }
-function khSuVeil(g,P,t,amount,seconds=8,tag='v2'){
+function khSuVeil(g,P,t,amount,seconds=8,tag='v2',n=6){
+if(!khSuUnlocked(P,n))return;
 const left=Math.round(amount*khV2Shield(g,P,t));
 if(!(left>0)||!t.alive)return;
 const layers=(t.khSuVeils||[]).filter(q=>q.until>g.t&&q.left>0&&(q.by!==P.id||q.tag!==tag));
-layers.push({by:P.id,tag,left,until:g.t+seconds});
+layers.push({by:P.id,tag,n,left,until:g.t+seconds});
 t.khSuVeils=layers.sort((a,b)=>a.until-b.until)
 }
 function khSuVeilNow(g,t){
@@ -14334,7 +14339,7 @@ const owner=g.byId[q.by];
 if(q.until<=g.t||!owner||!(q.left>0))continue;
 const take=Math.min(q.left,d),L=g.led,cu=L?.cu,ck=L?.ck;
 q.left-=take;d-=take;owner.heal+=take;
-if(L)L.at(owner.id,'khsu6');
+if(L)L.at(owner.id,'khsu'+q.n);
 try{ev(g,{k:'heal',s:owner.id,t:t.id,v:take,khAbsorb:1})}
 finally{if(L){L.cu=cu;L.ck=ck}}
 }
@@ -14608,7 +14613,7 @@ if(has(s,3,4))s.swords=1;
 s.slash=d;
 if(s.follow){gainRes(u,6);s.follow=false;add(s,'restore')}
 const r=s.rifts?.[t.id];
-if(r&&!ready(g,r.until)){
+if(has(s,2,6)&&r&&!ready(g,r.until)){
 area(g,u,t,r.hit*1.8);delete s.rifts[t.id];khV2Proc(g,u,t)
 }
 if(s.giant){
@@ -15840,7 +15845,7 @@ s.bank=(s.bank||0)+abs;
 while(threshold>0&&s.bank+1e-7>=threshold){
 s.bank-=threshold;
 const v=low(g)||g.party.find(p=>p.alive&&p.hp>0);
-if(v)khSuVeil(g,u,v,threshold*.65,6,'film')
+if(v)khSuVeil(g,u,v,threshold*.65,6,'film',4)
 }
 if(khV2(u,3,6))shelter(g,u,s,abs*.45,t,false)
 }
@@ -15851,7 +15856,7 @@ const q=s.repairs[i],t=g.byId[q.id];
 if(q.at>g.t+1e-7)continue;
 s.repairs.splice(i,1);q.at=0;
 if(!t?.alive)continue;
-if(q.broken)khSuVeil(g,u,t,q.full*.2,4,'repair');
+if(q.broken)khSuVeil(g,u,t,q.full*.2,4,'repair',4);
 else if(s.wards[q.id]===q&&owns(u,t,q)&&t.shield>0){
 t.shield=Math.min(q.full,t.shield+Math.round(q.full*.2));
 if(++q.n===2)stitch(g,u,t,q)

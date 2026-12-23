@@ -70,6 +70,19 @@ function run(){
     const {p,g}=stage(cls,ti,{tiers});
     for(const r of [1,2,3])for(const n of [2,4,6])check.equal(khV2(p,r,n),tiers.filter(x=>x===r).length>=n);
     check.equal(khSuStates(g,p).length,0);
+    g.led=ledNew();g.kind='dungeon';p.hp=p.hpMax-50;
+    for(const n of [4,6]){
+      if(p.flags['khSu'+n])continue;
+      const t=g.byId[p.target],baseDmg=p.dmg;
+      khSuQueue(g,p,t,200,n);khOrFlush(g);
+      check.equal(p.dmg,baseDmg);
+      check.equal(khSuHealTo(g,p,p,50,n),0);
+      khSuVeil(g,p,p,100,5,'locked',n);check.equal(khSuVeilNow(g,p),0)
+    }
+    if(p.flags.khSu4){
+      khSuVeil(g,p,p,100,4,'repair',4);khSuAbsorb(g,p,75);
+      check.equal(g.led.m[p.id].h.khsu4,75);check.ok(!g.led.m[p.id].h.khsu6)
+    }
   }
 }
 const file=process.argv[2]||'index.html';

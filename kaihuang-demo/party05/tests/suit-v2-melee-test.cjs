@@ -148,6 +148,35 @@ function run(){
     eq(bonus(6),4*(191+95));cast('r_cut');eq(u.cp,2);
     exec(1);eq(s.feathers,1);rmBuff(u,'flurry');time(.05);eq(bonus(6),5*(191+95))
   }
+  // 四件可以留裂隙和追加断岳，只有六件才能在下一记重斩时落柱。
+  for(const counts of [[0,0,4,0],[0,2,4,0],[0,0,4,2],[0,0,5,1]]){
+    const {u,t,s,cast,bonus}=room('warrior1',counts);
+    addBuff(t,'sunder',12,{by:u.id,n:5});cast('w_slash');cast('w_cleave');
+    ok(s.rifts?.[t.id]);ok(bonus(4)>0);
+    cast('w_slash');eq(bonus(6),0,'未集齐 T2 六件不能引爆裂隙')
+  }
+  // 六个近战主修、全部 4+2 组合，连续打出本系核心技能，不应结算六件收益。
+  for(const key of ['warrior0','warrior1','warrior2','rogue0','rogue1','rogue2']){
+    for(const four of [1,2,3])for(const two of [1,2,3]){
+      if(four===two)continue;
+      const counts=[0,0,0,0];counts[four]=4;counts[two]=2;
+      const {u,t,cast,auto,hurt,time,exec,bonus,s}=room(key,counts);
+      for(let i=0;i<8;i++){
+        switch(key){
+          case 'warrior0':cast('w_slash');hurt(450);break;
+          case 'warrior1':addBuff(t,'sunder',12,{by:u.id,n:5});cast('w_slash');cast('w_cleave');break;
+          case 'warrior2':cast('w_slash');cast('w_bloodblade');auto();auto();break;
+          case 'rogue0':cast('r_phantom');cast('r_cut');exec(5);break;
+          case 'rogue1':cast('r_cloud');cast('r_poison');cast('r_cut');exec(5);break;
+          case 'rogue2':cast('r_flurry',null);cast('r_step');cast('r_cut');exec(5);break
+        }
+        time(1)
+      }
+      time(10);
+      eq(bonus(6),0,key+' 混穿 '+counts.join('/'));
+      ok(!s.mountain&&!s.wall&&!s.until&&!s.raven)
+    }
+  }
   {
     const {g,u,s,cast,exec,bonus}=room('rogue2',[0,2,4,0]);
     eq(KH_V2_MELEE.speed(g,u,s),1.1);exec(5);cast('r_cut');exec(5);
