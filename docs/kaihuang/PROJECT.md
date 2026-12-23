@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`5b552503`](https://github.com/sd1001902-cell/sd1001902/commit/5b552503ecc1c3cd0a96abe88343534684e827f6)。05 入口最近改动 [`5b552503`](https://github.com/sd1001902-cell/sd1001902/commit/5b552503ecc1c3cd0a96abe88343534684e827f6)，文件哈希 `5e860cdde9b17b29452b0b6f071942aaee01f694`。
+最近游戏提交 2026-12-23 · [`5f3ccb7a`](https://github.com/sd1001902-cell/sd1001902/commit/5f3ccb7ae668a3176ccbaa6c72cd61539f86ccc9)。05 入口最近改动 [`5f3ccb7a`](https://github.com/sd1001902-cell/sd1001902/commit/5f3ccb7ae668a3176ccbaa6c72cd61539f86ccc9)，文件哈希 `7dd173cdd4df7d7f73dc8b732c56098054853966`。
 
-05 源码共 337 个文件（含图片），按目录列出数量。
+05 源码共 340 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 主城兑换追加同阵营 40 级猎人，普通 T3 六件和毕业散件，无英雄装备，橙武和三系橙装均为初始状态。每档一次，保留原有角色。
+本次设计记录 · 三阶 162 条 2/4/6 件按各自主修、实际部位与档位生效，同阶普通与英雄件相通。玩家和队友独立结算，焰心、穿云、断岳等按真实手法触发，保留存档与首领数值。
 <!-- /kh:auto -->
 
 ## 2026-12-23 · 三阶团本套装独立效果
