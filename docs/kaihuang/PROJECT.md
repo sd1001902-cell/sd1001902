@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`64d09be7`](https://github.com/sd1001902-cell/sd1001902/commit/64d09be7eb62b0410d2fb98628138f937e538176)。05 入口最近改动 [`64d09be7`](https://github.com/sd1001902-cell/sd1001902/commit/64d09be7eb62b0410d2fb98628138f937e538176)，文件哈希 `bffc24aebc92e83bb5902886829f5f9fe0268dc2`。
+最近游戏提交 2026-12-23 · [`a15469fa`](https://github.com/sd1001902-cell/sd1001902/commit/a15469fad723d90090d6103b03b563b8d89fb2c8)。05 入口最近改动 [`a15469fa`](https://github.com/sd1001902-cell/sd1001902/commit/a15469fad723d90090d6103b03b563b8d89fb2c8)，文件哈希 `84cdc11366b03cabf93dcbbd3bca1c206b45ee88`。
 
 05 源码共 328 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 156](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 10](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 4](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 25](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 在主城设置中粘贴签名兑换码，客户端用公钥验签，和战士角色文件共用配装及领取记录，保留旧角色与云端绑定。
+本次设计记录 · 同档角色共享坐骑，骑乘选择、碎片与评分独立。删除角色保留收藏。金币发给当前角色，每份存档限领一次。
 <!-- /kh:auto -->
 
 ## 2026-12-23 · 坐骑共享与金币赠礼
