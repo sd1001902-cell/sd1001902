@@ -77,7 +77,7 @@ function drawUiIcon(c, k, x, y, s, col) {
 }
 function paintIcons(root) {
   for (const cv of root.querySelectorAll('canvas[data-it]')) { const it = ITEM[cv.dataset.it]; if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
-  for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || sk.col) }
+  for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.art || sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || cv.dataset.tone || sk.col) }
   for (const cv of root.querySelectorAll('canvas[data-ic]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || '#e8d8ac') }
   for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }
   for (const cv of root.querySelectorAll('canvas[data-mob]')) paintMob(cv, cv.dataset.mob);

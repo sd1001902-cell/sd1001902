@@ -17,8 +17,15 @@ function khArcKindled(g,u) {
   const p=u===g.player && khPath(g,u);
   return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
-function khArcIce(g,u,p) {
-  const stacks=Math.min(2,(khReady(g,'m_ice')?.stacks||0)+1), shatter=p.rank>=2;
+// 冰系主修学会寒魄以后：寒弹负责攒寒冰指，伤害主要靠冰刺。只管玩家自己的野外和副本，队友和竞技场不变。
+const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};      // auto：全自动没有寒冰指，冰刺本身按强化的算
+function khIceMul(g,u,o){
+  if(u.cls!=='mage'||u.flags?.khBranch!==2||!u.flags.t_frostbolt||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
+  return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
+}
+function khArcIce(g,u,p,n=1) {
+  const cap=khBurstKey(g,u)==='m_winter'?KH_ICE.burst:KH_ICE.cap;
+  const stacks=Math.min(cap,(khReady(g,'m_ice')?.stacks||0)+n), shatter=p.rank>=2;
   return khOffer(g,u,{reset:true,stacks,mult:shatter?1.4:1,data:{shatter},
     desc:shatter?'冰刺无视冷却，必定暴击，伤害提高 40%。':'冰刺无视冷却。'});
 }
@@ -69,7 +76,8 @@ khRegister('mage',[
     },
     after(g,u,p,id){if(id==='m_abyss'&&p.rank===4)khArcIce(g,u,p)},
     hit(g,u,p,src,tg,amount,crit,o){
-      if(src===u && (o.khFrom==='m_ice'||o.khFrom==='m_frostbolt'||o.khFrom==='m_shatter') && g.rnd()<.3)khArcIce(g,u,p);
+      if(src!==u || o.khFrom!=='m_ice'&&o.khFrom!=='m_frostbolt'&&o.khFrom!=='m_shatter')return;
+      if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter' || g.rnd()<.3)khArcIce(g,u,p);
     },
     note(g,u,p){if(p.s.iceUntil>g.t)return '冰川爆裂 1/2'}
   },

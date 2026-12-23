@@ -2,6 +2,8 @@
    按玩家和每位同伴各自的实际装备与主修天赋生效；手动、基础自动、全自动都生效，竞技场和战场不生效。
    追加的伤害走橙装那条队伍（khOrQueue 的写法）：带 khOr，不再触发橙装、传说武器、主修强化和套装自己；统计里单独记两行。 */
 const khSuKey=u=>u.cls+(u.flags?.khBranch?u.flags.khBranch-1:u.tree??0);
+// 队友的冰法没有寒冰指，用自己那份数
+const khSuVal=(u,key)=>u.kind==='bot'&&KH_SU_V[key].bot||KH_SU_V[key];
 const khSu4=u=>KH_SU_K[u.flags?.khSu4||0], khSu6=u=>KH_SU_K[u.flags?.khSu6||0];
 function khSuOn(g,u){
   return !!u&&(u===g.player||u.kind==='bot'&&u.team===0&&g.byId?.[u.id]===u)&&u.alive&&(u.flags?.khSu4>0||u.flags?.khSu6>0)&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode)
@@ -31,7 +33,7 @@ function khSuCount(s,need){if(++s.n<need)return false;s.n=0;return true}
 
 /* ---------- 读条、伤害倍率、挨打 ---------- */
 function khSuCast(g,u,id,ct){
-  const s=khSuState(u),v=KH_SU_V[s.key],a=khSu4(u),b=khSu6(u);
+  const s=khSuState(u),v=khSuVal(u,s.key),a=khSu4(u),b=khSu6(u);
   switch(s.key){
     case 'mage0':if(id==='m_bolt'){s.fast=a&&s.quick>0;if(s.fast)return ct*(1-v.cast*a)}break;
     case 'mage2':if(id==='m_bolt'&&s.inst)return ct*(1-a);break;
@@ -41,7 +43,7 @@ function khSuCast(g,u,id,ct){
 }
 function khSuMul(g,u,t,o){
   if(o.khOr||o.khEcho||!khSuOn(g,u))return 1;
-  const s=khSuState(u),v=KH_SU_V[s.key],a=khSu4(u),b=khSu6(u);
+  const s=khSuState(u),v=khSuVal(u,s.key),a=khSu4(u),b=khSu6(u);
   switch(s.key){
     case 'warrior1':if(a&&s.slash===1&&o.khFrom==='w_slash')return 1+v.slash*a;break;
     case 'paladin2':if(a&&s.next&&o.khFrom==='pl_strike'){o.crit=1;return 1+v.hit*a}break;
@@ -78,7 +80,7 @@ function khSuBlocked(g,u){
 function khSuHit(g,src,tg,d,crit,o){
   if(o.khOr||g.khOrBusy)return;
   const P=src;if(!P||!(d>0)||tg.team===P.team||!khSuOn(g,P))return;
-  const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
+  const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
   if(s.key==='hunter2'&&a&&k==='h_bomb'&&!o.khPeriodic&&!o.khPoison){
     const q=s.boom;
     if(q&&q.tick===g.tick){if(d*v.again*a>q.hit){q.hit=d*v.again*a;q.tid=tg.id}}
@@ -135,14 +137,14 @@ function khSuHit(g,src,tg,d,crit,o){
         khSuPulse(g,P,tg,'spark',{ids})
       }
       break;
-    case 'mage1':if(b&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||o.khFrom==='m_bolt')){if(k==='m_bolt')khSuAvg(s,'hit',d);if(khSuCount(s,v.need))s.dragon=g.t+.1}break;
+    case 'mage1':if(b&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||o.khFrom==='m_bolt')){if(P.kind==='bot'?k==='m_bolt':o.khFrom==='m_shatter'||g.auto&&o.khFrom==='m_ice')khSuAvg(s,'hit',d);if(khSuCount(s,v.need))s.dragon=g.t+.1}break;
     case 'mage2':if(k==='m_bolt'&&o.khFrom)khSuAvg(s,'hit',d);break;
   }
 }
 // 主修的直接治疗
 function khSuHeal(g,P,t,got,raw,periodic){
   if(raw||periodic||g.khOrBusy||!(got>0)||!khSuOn(g,P))return;
-  const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
+  const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
   if(s.key==='paladin1'&&k==='pl_light'){
     if(s.healT===g.tick)return;s.healT=g.tick;
     if(a)s.late.push({at:g.t+2,id:t.id,amt:got*v.echo*a,n:4});
@@ -161,7 +163,7 @@ function khSuWardBroken(g,P,t){
 /* ---------- 放技能、处决、天赋的事件 ---------- */
 function khSuAct(g,P,o){
   if(!khSuOn(g,P)||g.khOrBusy)return;
-  const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),tg=g.byId[o.t];
+  const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),tg=g.byId[o.t];
   if(o.k==='finish'){
     if(s.key==='rogue0'){if(s.kill){s.kill=0;s.n=0;khSuPulse(g,P,g.byId[P.target],'kill')}s.stepT=0}
     if(s.key==='rogue2'&&s.marks){khSuPulse(g,P,g.byId[s.markT],'marks',{pts:s.marks});s.marks=0}
@@ -252,7 +254,7 @@ function khSuAct(g,P,o){
 function khSuTick(g,P){
   if(!khSuOn(g,P)){if(P?.khSu&&(!P.alive||!(P.flags?.khSu4||P.flags?.khSu6)))P.khSu=null;return}
   if(!g.led&&typeof ledNew==='function')g.led=ledNew();
-  const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),t=g.byId[P.target],foe=khOrFoe(t)&&t.combat?t:null;
+  const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),t=g.byId[P.target],foe=khOrFoe(t)&&t.combat?t:null;
   if(b)khSuRankTick(g,P,s,foe);
   for(let i=s.late.length-1;i>=0;i--){
     const q=s.late[i];if(g.t<q.at)continue;s.late.splice(i,1);
@@ -299,8 +301,7 @@ function khSuTick(g,P){
       if(s.dragon&&g.t>=s.dragon){
         s.dragon=0;const amt=(s.avg.hit||0)*v.dragon*b;if(!foe||!(amt>0))break;
         khSuQueue(g,P,foe,amt,6);khSuQueue(g,P,foe,amt,6);for(const e of khOrFoes(g,foe.x,foe.y,170,foe))khSuQueue(g,P,e,amt*.5,6);
-        const p=khPath(g,P);if(p&&p.ti===1)khArcIce(g,P,p);
-        else if(P.sk.includes('m_ice')){P.cds.m_ice=0;s.finger=g.t+8}
+        if(v.gift&&P.sk.includes('m_ice')){P.cds.m_ice=0;s.finger=g.t+8}
         khSuPulse(g,P,foe,'dragons')
       }
       break;

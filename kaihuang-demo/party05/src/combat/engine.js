@@ -65,7 +65,7 @@ const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (has
 function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
-  if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg'); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+  if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
   const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
   if (hasBuff(tg, 'judged')) k *= 1.08;
   if (src.stk) k *= src.stk.id === 'fury' ? 1 + .04 * src.stk.n : src.stk.id === 'charge' ? 1 + .05 * src.stk.n : 1;

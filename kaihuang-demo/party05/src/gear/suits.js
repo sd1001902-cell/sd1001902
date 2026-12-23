@@ -21,7 +21,7 @@ const KH_SU_V={
   priest1:{heal:.10,veil:.10,need:6},
   priest2:{soul:.09,max:6,flag:.37,dur:8,need:4},
   mage0:{cast:.5,shots:2,spark:.20,dur:8,need:4},
-  mage1:{chain:.17,max:3,dragon:.55,need:20},
+  mage1:{chain:.02,max:5,dragon:.5,need:20,bot:{chain:.17,max:3,dragon:.55,need:20,gift:1}},
   mage2:{drum:.37,side:.4,beats:3,need:3}
 };
 // [4 件的名字, 4 件的话, 6 件的名字, 6 件的话]，v 是上面那一行，k 是这一档的强度
@@ -83,8 +83,8 @@ const KH_SUIT={
     '招魂幡',(v,k)=>'每放 '+v.need+' 次灼魂，立起招魂幡 '+khSuSec(v.dur)+'：每秒扯出一缕魂打目标，伤害是圣击的 '+khSuPct(v.flag*k)+'，并给伤得最重的人回这么多'],
   mage0:['添薪',(v,k)=>'炎爆命中后，接下来 '+v.shots+' 发炎弹读条快 '+khSuPct(v.cast*k),
     '燎原',(v,k)=>'每放 '+v.need+' 发炎爆，背后展开火翼 '+khSuSec(v.dur)+'：每发炎弹追加两颗火星，各 '+khSuPct(v.spark*k)],
-  mage1:['连刺',(v,k)=>'3 秒内接着放的冰刺，一根比一根疼，每根多 '+khSuPct(v.chain*k)+'，最多叠 '+v.max+' 次',
-    '冰夷',(v,k)=>'寒弹和冰刺每打中 '+v.need+' 发，两条冰龙从目标身上交叉掠过，每条打出寒弹的 '+khSuPct(v.dragon*k)+'，旁边的敌人挨一半，再送你一层寒冰指'],
+  mage1:['连刺',(v,k)=>'冰刺连着放，一根比一根疼：每接上一根多打 '+khSuPct(v.chain*k)+'，最多叠 '+v.max+' 次，断 3 秒清零',
+    '冰夷',(v,k)=>'寒弹和冰刺每打中 '+v.need+' 发，两条冰龙从目标身上交叉掠过，每条打出强化冰刺的 '+khSuPct(v.dragon*k)+'，旁边的敌人挨一半'],
   mage2:['余电',(v,k)=>'每次放电以后，下一发炎弹'+(k===1?'不用读条':'读条快 '+khSuPct(k)),
     '夔鼓',(v,k)=>'每放电 '+v.need+' 次，夔鼓自响三通，每通震伤目标身边所有敌人，伤害是炎弹的 '+khSuPct(v.drum*k)]
 };

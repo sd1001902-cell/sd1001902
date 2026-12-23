@@ -82,10 +82,10 @@ function skpSkillText(id,st) {
     case 'p_bell': return d+(f.t_massbell?TAL.p2b.d+'。':'');
     case 'm_pyro': return d+(f.t_chase?TAL.m17.d+'。':'');
     case 'm_ring': if(f.t_firering)return '在 460 码内的目标处引爆炎环，无目标时在脚下施放。范围内敌人灼烧 4 秒。'+(f.hotstreak?'可触发焰心。':'');break;
-    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。';break;
+    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒寒冰指。';break;
     case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'立即叠满充能。':'');break;
     case 'm_blink': return d+(f.t_firetrail?'原地留火 4 秒。':f.t_blinkguard?'接下来 3 秒减伤 '+8*f.t_blinkguard+'%。':'');
-    case 'm_ice': return d+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
+    case 'm_ice': return d+(f.t_frostbolt&&f.khBranch===2?'寒魄让它的伤害提高六成，带着寒冰指时翻倍。':'')+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
     case 'm_chain': return d+(f.t_conduct?'带有充能时伤害提高 '+8*f.t_conduct+'%。':'');
     case 'h_aim': return d+(f.t_hundred?TAL.h1b.d+'。':'');
     case 'h_quick': if(f.t_twinshot)return TAL.h39.d+'。';break;
@@ -115,7 +115,7 @@ function skpDesc(id, st, note, hint) {
   }
   const ct=tal2Cast(null,{flags:st.flags,t2s:{},buffs:[]},id,skv(st,id,'cast'))*(st.sec?.speed||1);
   const cd=skv(st,id,'cd'), co=Math.round(khFireCost(st,id,skv(st,id,'cost'))*(id==='pl_light'?khLightCostK(st):1));
-  return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + khBarName(id,sk,st.flags) + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
+  return '<div class="skd skpd">' + cvs(khSkAttr(id,st.flags) + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + khBarName(id,sk,st.flags) + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
     '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(2) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
     (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +
     (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + skpSkillText(id,st) + khPathSkillDesc(id) + '</p></div></div>';
@@ -130,7 +130,7 @@ function skPageHtml(st) {
   const pad = 8, W = (x1 - x0) * k + pad * 2, H = (y1 - y0) * k + pad * 2 + 6, px = c => (c.x - x0) * k + pad, py = c => (c.y - y0) * k + pad;
   const cell = (c, i) => { const id = CH.bar[i], sk = SK[id], d = c.r * 2 * k, on = sk && sk.lv <= CH.lv, tgt = pickId && CH.bar[i] !== pickId;
     return '<button class="whc' + (!sk ? ' empty' : '') + (i === 0 ? ' big' : '') + (slotSel === i ? ' on' : '') + (tgt ? ' tgt' : '') + (pickId && CH.bar[i] === pickId ? ' cur' : '') + (!S && SKP.last === i ? ' just' : '') + '" data-slot="' + i + '" style="left:' + (px(c) - d / 2) + 'px;top:' + (py(c) - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px">' +
-      (sk ? cvs('data-sk="' + id + '"' + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + khBarName(id,sk,st.flags) + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
+      (sk ? cvs(khSkAttr(id,st.flags) + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + khBarName(id,sk,st.flags) + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
   const bid = khBurstId(CH), bd = buff.r * 2 * k;
   const sets = '<div class="sksets">' + ['日常', '副本'].map((name, i) =>
     '<button data-preset="' + i + '" aria-pressed="' + ((CH.barSet || 0) === i) + '"' + (editable ? '' : ' disabled') + '>' + name + '</button>').join('') +
@@ -139,7 +139,7 @@ function skPageHtml(st) {
     (bid ? '<button class="whc fix' + (S && S.k === 'buff' ? ' on' : '') + '" data-buff="1" aria-label="流派爆发 · ' + SK[bid].n + '" style="left:' + (px(buff) - bd / 2) + 'px;top:' + (py(buff) - bd / 2) + 'px;width:' + bd + 'px;height:' + bd + 'px">' + cvs('data-sk="' + bid + '"' + (SK[bid].lv <= CH.lv ? '' : ' data-col="#6a645a"'), Math.round(bd)) + '<b>' + (CH.lv<SK[bid].lv?SK[bid].lv+'级':SK[bid].n) + '</b></button>' : '') + '</div>';
   const need = khPathNeed(khSpec(CH));
   const tile = (id, kind) => { const sk = SK[id], ny = kind === 'no' ? skpNotYet(id) : null, i = CH.bar.indexOf(id);
-    return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs('data-sk="' + id + '"' + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + khBarName(id,sk,st.flags) + '</b>' +
+    return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs(khSkAttr(id,st.flags) + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + khBarName(id,sk,st.flags) + '</b>' +
       (kind === 'on' ? skpMini(i) : kind === 'spare' ? '<i>没带上</i>' : '<i>' + (ny.lock ? cvs('data-ui="lock"', 10) : '') + ny.s + '</i>') + '</button>' };
   const grp = (n, ids, kind) => ids.length ? '<div class="skg ' + kind + '"><h6>' + n + '</h6><div class="skl">' + ids.map(id => tile(id, kind)).join('') + '</div></div>' : '';
   const list = '<div class="skr">' + khPathStrip(need) + grp('轮盘上', L.onBar.filter(id => SK[id] && SK[id].lv <= CH.lv), 'on') + grp('没带上', L.spare, 'spare') + grp('没学会', L.no.filter(id => CH.bar.indexOf(id) < 0 || SK[id].lv > CH.lv).filter((id, j, a) => a.indexOf(id) === j), 'no') + '</div>';
@@ -188,7 +188,7 @@ function skpOver(e) { const el = document.elementFromPoint(e.clientX, e.clientY)
 function skpDragMove(e) {
   const D = SKD; if (!D || e.pointerId !== D.pid) return;
   if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 8) return; D.on = true;
-    const g = document.createElement('div'); g.className = 'skghost'; g.innerHTML = cvs('data-sk="' + D.id + '"', 46) + '<b>' + khBarName(D.id,SK[D.id],charStats(CH).flags) + '</b>'; paintIcons(g); $('#app').appendChild(g); D.ghost = g;
+    const g = document.createElement('div'); g.className = 'skghost'; g.innerHTML = cvs(khSkAttr(D.id,charStats(CH).flags), 46) + '<b>' + khBarName(D.id,SK[D.id],charStats(CH).flags) + '</b>'; paintIcons(g); $('#app').appendChild(g); D.ghost = g;
     const W = $('.whl'); if (W) { W.classList.add('drag'); for (const c of W.querySelectorAll('.whc[data-slot]')) if (+c.dataset.slot !== D.slot) c.classList.add('tgt') } }
   e.preventDefault(); const p = skpLocal(e); D.ghost.style.left = p.x + 'px'; D.ghost.style.top = p.y + 'px';
   const o = skpOver(e); if (o !== D.over) { for (const c of document.querySelectorAll('.whc.hov')) c.classList.remove('hov'); const c = o >= 0 ? document.querySelector('.whc[data-slot="' + o + '"]') : null; if (c && o !== D.slot) c.classList.add('hov'); D.over = o }

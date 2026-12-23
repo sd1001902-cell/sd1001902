@@ -18,7 +18,7 @@ const KH_BURST = {
   ],
   mage:[
     ['m_ignite','点燃','flame','#ff823a',15,'每次直接伤害额外造成 40% 灼烧伤害，分 4 秒结算。连续命中累加余火，持续伤害不再触发。'],
-    ['m_winter','凛冬降临','ice','#88e8ff',12,'刷新冰刺，冰刺必定暴击且冷却最多 1 秒。对带有寒意的目标施放炎弹或寒弹变为瞬发。'],
+    ['m_winter','凛冬降临','ice','#88e8ff',12,'立刻得到 5 层寒冰指。期间寒冰指最多存 5 层，寒弹每打中一发必得一层，冰刺必定暴击。'],
     ['m_overload','万雷奔涌','counter','#ca9dff',15,'每三次直接命中召雷，追加这三次总伤害的 40%，并将其中一半传给附近至多两个交战目标。']
   ],
   hunter:[
@@ -72,6 +72,7 @@ function khBurstOpen(g,u,id,fail){
   if(id==='w_break')gainRes(u,60);
   if(id==='r_phases')gainRes(u,u.resMax);
   if(id==='p_tide')khBurstWave(g,u,a);
+  if(id==='m_winter'&&u===g.player){const p=khPath(g,u);if(p?.d.id==='m_ice')khArcIce(g,u,p,KH_ICE.burst)}
   if(u===g.player && g.khDuty)khRaidActive(g);
   ev(g,{k:'khBurst',u:u.id,id});
   return 'ok';
@@ -100,7 +101,7 @@ function khBurstTick(g,manual){
 function khBurstCast(g,u,id,t,ct){
   const key=khBurstKey(g,u);
   if((key==='pl_beacon' && id==='pl_light') ||
-     (key==='m_winter' && id==='m_bolt' && t && hasBuff(t,'chill')))return 0;
+     (key==='m_winter' && u!==g.player && id==='m_bolt' && t && hasBuff(t,'chill')))return 0;
   if(id==='h_aim'){
     if(key==='h_focus')return ct*.6;
     if(key==='h_gale' && (u.mx||u.my))return 0;
@@ -116,7 +117,7 @@ function khBurstAfter(g,u,id,t){
       if(id==='p_ward' && u.cds[id]>2)u.cds[id]=2;
       break;
     case 'm_winter':
-      if(id==='m_ice' && u.cds[id]>1)u.cds[id]=1;
+      if(id==='m_ice' && u.cds[id]>1 && (u!==g.player||g.auto))u.cds[id]=1;
       break;
     case 'h_gale':
       if(id==='h_quick' && u.cds[id]>1)u.cds[id]=1;

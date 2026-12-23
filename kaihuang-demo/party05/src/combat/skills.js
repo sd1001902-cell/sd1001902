@@ -121,6 +121,8 @@ function releaseSkill(G, u, id, tg, basic, empowered = false) {
 // 只有学了咒焰的牧师把群愈变为敌对读条；沿用圣击的射程与通用锁敌、失效取消规则。
 const T2_HEX = { ...SK.p_prayer, n: '咒焰', tg: 'enemy', range: SK.p_smite.range };
 const T2_FIRE_RING = { ...SK.m_ring, n:'炎环', tg:'enemy', range:460 };
+// 自动读条只剩这么几秒就读完了：强化技等它打出去再接，不白白吃掉一发。
+const KH_LET_FINISH=.35;
 function castSk(G, u, id, loud, basic = false) {
   const hex = id === 'p_prayer' && u.flags?.t_hexflame;
   // 炎环没有锁敌时仍可原地施放，已经选敌就不能静默改为脚下。
@@ -140,7 +142,7 @@ function castSk(G, u, id, loud, basic = false) {
     if (!t2ok(u,target) || target.fly || target.down > 0 || target.m7down || target.def?.sunk) return fail('notarget');
   }
   // 强化技可以接管自动读条，但仍需遵守公共冷却、目标、距离和资源检查。
-  const takeBasic=use && u.cast?.khBasic && !(u.gcd>0);
+  const takeBasic=use && u.cast?.khBasic && !(u.gcd>0) && u.cast.dur-u.cast.t>KH_LET_FINISH;
   // 自动基础技占用的整段读条和公共冷却都接受手动预按。瞬发打断等不占公共冷却的技能仍立即执行。
   if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && (sk.gcd || sk.cast > 0)))) {
     const wait = Math.max(u.gcd, u.cast ? u.cast.dur - u.cast.t : 0);

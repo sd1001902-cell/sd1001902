@@ -6,6 +6,8 @@ const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless',
 function khGestureKind(cls,id){
   return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
 }
+// 学了寒魄，读寒弹时手势和手里的光都用冰的
+const khPoseId=(u,id)=>id==='m_bolt'&&u.flags?.t_frostbolt?'m_frostbolt':id;
 function khArmCue(G,u,id,target){
   if(!u.cls||!SK[id])return;
   const r=rs(u);
@@ -14,14 +16,14 @@ function khArmCue(G,u,id,target){
   const dir=read&&target&&Math.abs(target.x-u.x)>1?Math.sign(target.x-u.x):0;
   if(dir)r.dir=dir;
   r.reading='';
-  r.gesture={skill:id,k,start:G.t,read,dir,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
+  r.gesture={skill:khPoseId(u,id),k,start:G.t,read,dir,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
 }
 function khSkillPose(G,u,r,al){
   if(!u.alive||u.act==='stag'||u.act==='die'||u.stun>0)return null;
   if(u.cast?.id){
     const cp=Math.min(1,Math.max(0,u.cast.t/Math.max(.001,u.cast.dur)));
     const bow=u.cls==='hunter';
-    return {skill:u.cast.id,k:bow?'shoot':'cast',p:bow?.08+.414*cp:.08+.53*cp,charging:true}
+    return {skill:khPoseId(u,u.cast.id),k:bow?'shoot':'cast',p:bow?.08+.414*cp:.08+.53*cp,charging:true}
   }
   const q=r.gesture;
   if(!q)return null;

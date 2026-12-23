@@ -273,9 +273,9 @@ function khOrHit(g,src,tg,v,crit,o){
       break;
     case 'mage1':
       if(k==='m_ice'&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter')){
-        s.sum+=v*.3;s.n++;
-        const count=P.flags.khOrT>=3&&khBurstKey(g,P)==='m_winter'?3:5;
-        if(s.n<count){khOrPulse(g,P,P,'charge',s.n);break}
+        s.sum+=v*.1;s.n++;
+        const count=P.flags.khOrT>=3&&khBurstKey(g,P)==='m_winter'?6:10;
+        if(s.n<count){if(s.n%2===0)khOrPulse(g,P,P,'charge',s.n/2);break}
         const amt=s.sum*(P.flags.khOrT>=2?2.08:1.5);s.n=0;s.sum=0;
         if(P.flags.khOrT>=2)khOrIce(g,P,tg,amt);
         khOrQueue(g,P,tg,amt);if(tg.kind==='mob')stunMob(tg,2);

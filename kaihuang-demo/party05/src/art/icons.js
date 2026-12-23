@@ -16,7 +16,7 @@ const ICO = (() => {
 /* 同一个 ic 原来给好几个技能共用，这里给它们各配一张自己的画（只换画的代号，别的都没动） */
 const SK_ART = {
   w_shout: 'shout', w_reflect: 'reflect', w_cleave: 'cleave', w_rage: 'rage', pl_hammer: 'throwham', pl_bless: 'bless', pl_shield: 'aegis', pl_dawn: 'dawn', pl_judge: 'judge',
-  p_pray: 'pray', p_bloom: 'bloom', p_bell: 'bell', p_drain: 'drain', m_wit: 'wit', m_pyro: 'pyro', m_freeze: 'freeze', m_chain: 'chain',
+  p_pray: 'pray', p_bloom: 'bloom', p_bell: 'bell', p_drain: 'drain', m_wit: 'wit', m_pyro: 'pyro', m_freeze: 'freeze', m_abyss: 'abyss', m_chain: 'chain',
   h_conc: 'conc', h_horn: 'horn', h_pierce: 'pierce', h_bite: 'bite', h_bomb: 'bomb', r_cut: 'rend', r_kick: 'kick', r_step: 'shadow', r_oil: 'oil', r_stab: 'stab', r_cloud: 'cloud', r_flurry: 'flurry',
 };
 SK_ART.w_army = 'army';      /* 破军原来跟震地共用一张画，输出战士两个都带在栏上分不清（庚第二轮） */

@@ -19,7 +19,7 @@ function mage(A,T,t,a,head){
  const {c,P,L,E,G,R,X}=A,s=Math.sin;
  const priest=A.role==='priest',east=A.east,ride=!!A.riding;
  const key=A.act==='cast'?A.skill:'';
- const frost=key==='m_ice'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
+ const frost=key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
  const storm=key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
  const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
  const flare=key==='m_pyro'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';

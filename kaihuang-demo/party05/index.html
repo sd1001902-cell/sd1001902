@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="840576021b0b">
+<meta name="kh-ver" content="de5c2996550f">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1168,7 +1168,7 @@ mage: [
 { id: 'm26', n: '凝寒', max: 3, row: 2, sk: 'm_freeze', cd: -2, d: '冰封的冷却缩短 2 秒' },
 { id: 'm27', n: '冰裂', max: 1, row: 3, flag: 't_icesplit', ic: 'ice', col: '#c0f0ff', on: 'm_ice', d: '冰刺、寒弹打带寒气的目标打出暴击时，寒气炸开：身边的怪各挨三成，都带上寒气' },
 { id: 'm28', n: '冰甲', max: 3, row: 3, flag: 't_icearmor', ic: 'freeze', col: '#c0d0e0', d: '每点使受到的伤害 −3%，近身打你的怪带上寒气' },
-{ id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒、伤害多两成半，打中带上寒气（小怪还减速）' },
+{ id: 'm29', n: '寒魄', max: 1, row: 4, flag: 't_frostbolt', ic: 'ice', col: '#8fd0f0', on: 'm_bolt', d: '炎弹改成寒弹：读条短 0.2 秒，打中带上寒气（小怪还减速），用来攒寒冰指，伤害是炎弹的七成半。冰刺变成主要伤害：普通冰刺 +60%，强化冰刺翻倍' },
 { id: 'm2a', n: '冰心', max: 3, row: 4, flag: 't_frozenheart', ic: 'st_crit', d: '带着寒气的目标挨你的伤害 +6%' },
 { id: 'm2b', n: '北冥', max: 1, row: 5, flag: 't_cap', learn: 'm_abyss', rep: 'm_meteor', d: '学会「北冥」：在目标脚下招来 8 秒寒潮（半径 160），里面的怪每秒挨冻、一直带着寒气，小怪被减速' }],
 [
@@ -2440,7 +2440,7 @@ const hasteK = u => (u.cls==='warrior' && hasBuff(u,'khFrenzy') ? .8 : 1) * (has
 function heroMul(G, src, tg, o) {
 let k = src.dmgP || 1;
 if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
-if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg'); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
 const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
 if (hasBuff(tg, 'judged')) k *= 1.08;
 if (src.stk) k *= src.stk.id === 'fury' ? 1 + .04 * src.stk.n : src.stk.id === 'charge' ? 1 + .05 * src.stk.n : 1;
@@ -2818,6 +2818,7 @@ finally { u.khBasicAct = false }
 }
 const T2_HEX = { ...SK.p_prayer, n: '咒焰', tg: 'enemy', range: SK.p_smite.range };
 const T2_FIRE_RING = { ...SK.m_ring, n:'炎环', tg:'enemy', range:460 };
+const KH_LET_FINISH=.35;
 function castSk(G, u, id, loud, basic = false) {
 const hex = id === 'p_prayer' && u.flags?.t_hexflame;
 const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
@@ -2835,7 +2836,7 @@ if (hex || fireLock) {
 const target = G.byId[u.target];
 if (!t2ok(u,target) || target.fly || target.down > 0 || target.m7down || target.def?.sunk) return fail('notarget');
 }
-const takeBasic=use && u.cast?.khBasic && !(u.gcd>0);
+const takeBasic=use && u.cast?.khBasic && !(u.gcd>0) && u.cast.dur-u.cast.t>KH_LET_FINISH;
 if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && (sk.gcd || sk.cast > 0)))) {
 const wait = Math.max(u.gcd, u.cast ? u.cast.dur - u.cast.t : 0);
 const q = { id, t: wait + .7, khPre: true }; if(use)q.khProc=use;
@@ -3447,7 +3448,7 @@ const regen=u.resRegen*(g.pb.r_oil>0?1.1:1);
 if(need<=0 && go('m_pyro'))return true;
 if(need>0 && need<=regen*(pyro.until-g.t-TICK))return true;
 }
-if(branch===2 && khReady(g,'m_ice') && go('m_ice'))return true;
+if(branch===2 && (khReady(g,'m_ice')||f.t_frostbolt) && go('m_ice'))return true;
 if(branch===3){
 if(big && t.combat)go('m_storm');
 if((khReady(g,'m_chain') || !still || pack) && go('m_chain'))return true;
@@ -3463,7 +3464,7 @@ if(!chill && go('m_ice'))return true;
 if((pack || (branch===3 && u.stk?.id==='charge' && u.stk.n>=t2charge(u))) && go('m_chain'))return true;
 if(pack && dist(u,t)-t.r<=135 && go('m_freeze'))return true;
 if(!f.t_firering && !chill && dist(u,t)-t.r<=120 && t.kind!=='boss' && go('m_ring'))return true;
-if(still || (chill && khBurstKey(g,u)==='m_winter')){
+if(still){
 if(pack && u.res>u.resMax*.5 && go('m_meteor'))return true;
 if(go('m_bolt'))return true;
 if(u.sk.includes('m_bolt') && u.res<khSkillCost(g,u,'m_bolt'))return true;
@@ -5859,7 +5860,7 @@ priest:[
 ],
 mage:[
 ['m_ignite','点燃','flame','#ff823a',15,'每次直接伤害额外造成 40% 灼烧伤害，分 4 秒结算。连续命中累加余火，持续伤害不再触发。'],
-['m_winter','凛冬降临','ice','#88e8ff',12,'刷新冰刺，冰刺必定暴击且冷却最多 1 秒。对带有寒意的目标施放炎弹或寒弹变为瞬发。'],
+['m_winter','凛冬降临','ice','#88e8ff',12,'立刻得到 5 层寒冰指。期间寒冰指最多存 5 层，寒弹每打中一发必得一层，冰刺必定暴击。'],
 ['m_overload','万雷奔涌','counter','#ca9dff',15,'每三次直接命中召雷，追加这三次总伤害的 40%，并将其中一半传给附近至多两个交战目标。']
 ],
 hunter:[
@@ -5911,6 +5912,7 @@ if(reset && u.sk.includes(reset))u.cds[reset]=0;
 if(id==='w_break')gainRes(u,60);
 if(id==='r_phases')gainRes(u,u.resMax);
 if(id==='p_tide')khBurstWave(g,u,a);
+if(id==='m_winter'&&u===g.player){const p=khPath(g,u);if(p?.d.id==='m_ice')khArcIce(g,u,p,KH_ICE.burst)}
 if(u===g.player && g.khDuty)khRaidActive(g);
 ev(g,{k:'khBurst',u:u.id,id});
 return 'ok';
@@ -5937,7 +5939,7 @@ g.units.some(e=>e.team===1 && e.alive && e.combat && !e.reset && !e.fly && !(e.d
 function khBurstCast(g,u,id,t,ct){
 const key=khBurstKey(g,u);
 if((key==='pl_beacon' && id==='pl_light') ||
-(key==='m_winter' && id==='m_bolt' && t && hasBuff(t,'chill')))return 0;
+(key==='m_winter' && u!==g.player && id==='m_bolt' && t && hasBuff(t,'chill')))return 0;
 if(id==='h_aim'){
 if(key==='h_focus')return ct*.6;
 if(key==='h_gale' && (u.mx||u.my))return 0;
@@ -5953,7 +5955,7 @@ case 'p_sanctuary':
 if(id==='p_ward' && u.cds[id]>2)u.cds[id]=2;
 break;
 case 'm_winter':
-if(id==='m_ice' && u.cds[id]>1)u.cds[id]=1;
+if(id==='m_ice' && u.cds[id]>1 && (u!==g.player||g.auto))u.cds[id]=1;
 break;
 case 'h_gale':
 if(id==='h_quick' && u.cds[id]>1)u.cds[id]=1;
@@ -6536,8 +6538,14 @@ function khArcKindled(g,u) {
 const p=u===g.player && khPath(g,u);
 return p && p.cls==='mage' && p.ti===0 && p.rank>=3 && p.s.embers>=4;
 }
-function khArcIce(g,u,p) {
-const stacks=Math.min(2,(khReady(g,'m_ice')?.stacks||0)+1), shatter=p.rank>=2;
+const KH_ICE={bolt:.6,lance:1.6,shatter:2,auto:4.2,cap:2,burst:5};
+function khIceMul(g,u,o){
+if(u.cls!=='mage'||u.flags?.khBranch!==2||!u.flags.t_frostbolt||g.kind!=='field'&&g.kind!=='dungeon'||/^(arena|bg|pvp)$/i.test(g.mode))return 1;
+return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
+}
+function khArcIce(g,u,p,n=1) {
+const cap=khBurstKey(g,u)==='m_winter'?KH_ICE.burst:KH_ICE.cap;
+const stacks=Math.min(cap,(khReady(g,'m_ice')?.stacks||0)+n), shatter=p.rank>=2;
 return khOffer(g,u,{reset:true,stacks,mult:shatter?1.4:1,data:{shatter},
 desc:shatter?'冰刺无视冷却，必定暴击，伤害提高 40%。':'冰刺无视冷却。'});
 }
@@ -6586,7 +6594,8 @@ s.iceUntil=a.data.burst?0:g.t+8;
 },
 after(g,u,p,id){if(id==='m_abyss'&&p.rank===4)khArcIce(g,u,p)},
 hit(g,u,p,src,tg,amount,crit,o){
-if(src===u && (o.khFrom==='m_ice'||o.khFrom==='m_frostbolt'||o.khFrom==='m_shatter') && g.rnd()<.3)khArcIce(g,u,p);
+if(src!==u || o.khFrom!=='m_ice'&&o.khFrom!=='m_frostbolt'&&o.khFrom!=='m_shatter')return;
+if(o.khFrom==='m_frostbolt'&&khBurstKey(g,u)==='m_winter' || g.rnd()<.3)khArcIce(g,u,p);
 },
 note(g,u,p){if(p.s.iceUntil>g.t)return '冰川爆裂 1/2'}
 },
@@ -13980,9 +13989,9 @@ khOrFireHit(g,P,tg,v,crit,o,k,s);
 break;
 case 'mage1':
 if(k==='m_ice'&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter')){
-s.sum+=v*.3;s.n++;
-const count=P.flags.khOrT>=3&&khBurstKey(g,P)==='m_winter'?3:5;
-if(s.n<count){khOrPulse(g,P,P,'charge',s.n);break}
+s.sum+=v*.1;s.n++;
+const count=P.flags.khOrT>=3&&khBurstKey(g,P)==='m_winter'?6:10;
+if(s.n<count){if(s.n%2===0)khOrPulse(g,P,P,'charge',s.n/2);break}
 const amt=s.sum*(P.flags.khOrT>=2?2.08:1.5);s.n=0;s.sum=0;
 if(P.flags.khOrT>=2)khOrIce(g,P,tg,amt);
 khOrQueue(g,P,tg,amt);if(tg.kind==='mob')stunMob(tg,2);
@@ -14148,6 +14157,7 @@ try{r=f.apply(this,arguments)}finally{G.khOrDepth--}
 if(!G.khOrDepth&&G.khOrQ?.length&&!G.khOrBusy)khOrFlush(G);
 return r } }
 const khSuKey=u=>u.cls+(u.flags?.khBranch?u.flags.khBranch-1:u.tree??0);
+const khSuVal=(u,key)=>u.kind==='bot'&&KH_SU_V[key].bot||KH_SU_V[key];
 const khSu4=u=>KH_SU_K[u.flags?.khSu4||0], khSu6=u=>KH_SU_K[u.flags?.khSu6||0];
 function khSuOn(g,u){
 return !!u&&(u===g.player||u.kind==='bot'&&u.team===0&&g.byId?.[u.id]===u)&&u.alive&&(u.flags?.khSu4>0||u.flags?.khSu6>0)&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode)
@@ -14174,7 +14184,7 @@ finally{g.khOrBusy--}
 const khSuAvg=(s,k,v)=>{s.avg[k]=s.avg[k]?s.avg[k]*.75+v*.25:v};
 function khSuCount(s,need){if(++s.n<need)return false;s.n=0;return true}
 function khSuCast(g,u,id,ct){
-const s=khSuState(u),v=KH_SU_V[s.key],a=khSu4(u),b=khSu6(u);
+const s=khSuState(u),v=khSuVal(u,s.key),a=khSu4(u),b=khSu6(u);
 switch(s.key){
 case 'mage0':if(id==='m_bolt'){s.fast=a&&s.quick>0;if(s.fast)return ct*(1-v.cast*a)}break;
 case 'mage2':if(id==='m_bolt'&&s.inst)return ct*(1-a);break;
@@ -14184,7 +14194,7 @@ return ct
 }
 function khSuMul(g,u,t,o){
 if(o.khOr||o.khEcho||!khSuOn(g,u))return 1;
-const s=khSuState(u),v=KH_SU_V[s.key],a=khSu4(u),b=khSu6(u);
+const s=khSuState(u),v=khSuVal(u,s.key),a=khSu4(u),b=khSu6(u);
 switch(s.key){
 case 'warrior1':if(a&&s.slash===1&&o.khFrom==='w_slash')return 1+v.slash*a;break;
 case 'paladin2':if(a&&s.next&&o.khFrom==='pl_strike'){o.crit=1;return 1+v.hit*a}break;
@@ -14217,7 +14227,7 @@ if(!s.hold&&khSuCount(s,v.need))khSuHold(g,u,'gate');
 function khSuHit(g,src,tg,d,crit,o){
 if(o.khOr||g.khOrBusy)return;
 const P=src;if(!P||!(d>0)||tg.team===P.team||!khSuOn(g,P))return;
-const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
+const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
 if(s.key==='hunter2'&&a&&k==='h_bomb'&&!o.khPeriodic&&!o.khPoison){
 const q=s.boom;
 if(q&&q.tick===g.tick){if(d*v.again*a>q.hit){q.hit=d*v.again*a;q.tid=tg.id}}
@@ -14274,13 +14284,13 @@ for(let i=0;i<2;i++){const e=near[i]||tg;ids.push(e.id);khSuQueue(g,P,e,d*v.spar
 khSuPulse(g,P,tg,'spark',{ids})
 }
 break;
-case 'mage1':if(b&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||o.khFrom==='m_bolt')){if(k==='m_bolt')khSuAvg(s,'hit',d);if(khSuCount(s,v.need))s.dragon=g.t+.1}break;
+case 'mage1':if(b&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter'||o.khFrom==='m_frostbolt'||o.khFrom==='m_bolt')){if(P.kind==='bot'?k==='m_bolt':o.khFrom==='m_shatter'||g.auto&&o.khFrom==='m_ice')khSuAvg(s,'hit',d);if(khSuCount(s,v.need))s.dragon=g.t+.1}break;
 case 'mage2':if(k==='m_bolt'&&o.khFrom)khSuAvg(s,'hit',d);break;
 }
 }
 function khSuHeal(g,P,t,got,raw,periodic){
 if(raw||periodic||g.khOrBusy||!(got>0)||!khSuOn(g,P))return;
-const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
+const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),k=khOrSrc(g,P);
 if(s.key==='paladin1'&&k==='pl_light'){
 if(s.healT===g.tick)return;s.healT=g.tick;
 if(a)s.late.push({at:g.t+2,id:t.id,amt:got*v.echo*a,n:4});
@@ -14297,7 +14307,7 @@ khSuState(P).late.push({at:g.t,id:t.id,amt:t.hpMax*KH_SU_V.priest1.heal*khSu4(P)
 }
 function khSuAct(g,P,o){
 if(!khSuOn(g,P)||g.khOrBusy)return;
-const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),tg=g.byId[o.t];
+const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),tg=g.byId[o.t];
 if(o.k==='finish'){
 if(s.key==='rogue0'){if(s.kill){s.kill=0;s.n=0;khSuPulse(g,P,g.byId[P.target],'kill')}s.stepT=0}
 if(s.key==='rogue2'&&s.marks){khSuPulse(g,P,g.byId[s.markT],'marks',{pts:s.marks});s.marks=0}
@@ -14386,7 +14396,7 @@ case 'mage2':if(id==='m_bolt')s.inst=0;break;
 function khSuTick(g,P){
 if(!khSuOn(g,P)){if(P?.khSu&&(!P.alive||!(P.flags?.khSu4||P.flags?.khSu6)))P.khSu=null;return}
 if(!g.led&&typeof ledNew==='function')g.led=ledNew();
-const s=khSuState(P),v=KH_SU_V[s.key],a=khSu4(P),b=khSu6(P),t=g.byId[P.target],foe=khOrFoe(t)&&t.combat?t:null;
+const s=khSuState(P),v=khSuVal(P,s.key),a=khSu4(P),b=khSu6(P),t=g.byId[P.target],foe=khOrFoe(t)&&t.combat?t:null;
 if(b)khSuRankTick(g,P,s,foe);
 for(let i=s.late.length-1;i>=0;i--){
 const q=s.late[i];if(g.t<q.at)continue;s.late.splice(i,1);
@@ -14433,8 +14443,7 @@ case 'mage1':
 if(s.dragon&&g.t>=s.dragon){
 s.dragon=0;const amt=(s.avg.hit||0)*v.dragon*b;if(!foe||!(amt>0))break;
 khSuQueue(g,P,foe,amt,6);khSuQueue(g,P,foe,amt,6);for(const e of khOrFoes(g,foe.x,foe.y,170,foe))khSuQueue(g,P,e,amt*.5,6);
-const p=khPath(g,P);if(p&&p.ti===1)khArcIce(g,P,p);
-else if(P.sk.includes('m_ice')){P.cds.m_ice=0;s.finger=g.t+8}
+if(v.gift&&P.sk.includes('m_ice')){P.cds.m_ice=0;s.finger=g.t+8}
 khSuPulse(g,P,foe,'dragons')
 }
 break;
@@ -15405,7 +15414,7 @@ priest0:{hop:.4,all:.03,dur:8,need:2},
 priest1:{heal:.10,veil:.10,need:6},
 priest2:{soul:.09,max:6,flag:.37,dur:8,need:4},
 mage0:{cast:.5,shots:2,spark:.20,dur:8,need:4},
-mage1:{chain:.17,max:3,dragon:.55,need:20},
+mage1:{chain:.02,max:5,dragon:.5,need:20,bot:{chain:.17,max:3,dragon:.55,need:20,gift:1}},
 mage2:{drum:.37,side:.4,beats:3,need:3}
 };
 const KH_SU_RANK={
@@ -15465,8 +15474,8 @@ priest2:['引魂',(v,k)=>'灼魂每跳一次，下一发圣击多打 '+khSuPct(v
 '招魂幡',(v,k)=>'每放 '+v.need+' 次灼魂，立起招魂幡 '+khSuSec(v.dur)+'：每秒扯出一缕魂打目标，伤害是圣击的 '+khSuPct(v.flag*k)+'，并给伤得最重的人回这么多'],
 mage0:['添薪',(v,k)=>'炎爆命中后，接下来 '+v.shots+' 发炎弹读条快 '+khSuPct(v.cast*k),
 '燎原',(v,k)=>'每放 '+v.need+' 发炎爆，背后展开火翼 '+khSuSec(v.dur)+'：每发炎弹追加两颗火星，各 '+khSuPct(v.spark*k)],
-mage1:['连刺',(v,k)=>'3 秒内接着放的冰刺，一根比一根疼，每根多 '+khSuPct(v.chain*k)+'，最多叠 '+v.max+' 次',
-'冰夷',(v,k)=>'寒弹和冰刺每打中 '+v.need+' 发，两条冰龙从目标身上交叉掠过，每条打出寒弹的 '+khSuPct(v.dragon*k)+'，旁边的敌人挨一半，再送你一层寒冰指'],
+mage1:['连刺',(v,k)=>'冰刺连着放，一根比一根疼：每接上一根多打 '+khSuPct(v.chain*k)+'，最多叠 '+v.max+' 次，断 3 秒清零',
+'冰夷',(v,k)=>'寒弹和冰刺每打中 '+v.need+' 发，两条冰龙从目标身上交叉掠过，每条打出强化冰刺的 '+khSuPct(v.dragon*k)+'，旁边的敌人挨一半'],
 mage2:['余电',(v,k)=>'每次放电以后，下一发炎弹'+(k===1?'不用读条':'读条快 '+khSuPct(k)),
 '夔鼓',(v,k)=>'每放电 '+v.need+' 次，夔鼓自响三通，每通震伤目标身边所有敌人，伤害是炎弹的 '+khSuPct(v.drum*k)]
 };
@@ -16433,7 +16442,7 @@ mage:[
 ['朱雀翎羽','back','crit haste','南方七宿落下的一根羽毛，扇一扇，就是一场火。',
 '炎爆命中时在目标身上燃起凤火（6 秒，不续）。凤火燃着时，你每发炎弹打中它，凤火吸走这发伤害的 50%；6 秒到了凤火炸开，一只火凤冲天，打出吸走的全部伤害，附近敌人各一半。','b8401c 4a160a ffd27a ff8040'],
 ['玄冥寒髓','neck','crit mastery','北冥最深处的五颗冰珠，从没化过。',
-'冰刺照常打满，另外把伤害的 30% 存进项链（5 颗冰珠逐颗亮起）；存满 5 次自动射出一根巨型冰刺，伤害是存下总和的 1.5 倍，穿透一条直线，路上其他敌人各挨一半，打中的小怪冻住 2 秒。','2c5a8a 10243e d8f4ff 8fd0f0'],
+'冰刺照常打满，另外把伤害的 10% 存进项链（5 颗冰珠，每两根冰刺亮一颗）；存满 10 根自动射出一根巨型冰刺，伤害是存下总和的 1.5 倍，穿透一条直线，路上其他敌人各挨一半，打中的小怪冻住 2 秒。','2c5a8a 10243e d8f4ff 8fd0f0'],
 ['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。',
 '每 7 次技能命中主目标，召一条雷龙，在目标和附近最多 3 个敌人之间劈 3 下，每下是这 7 次命中伤害总和的 3.4%。','4a3a8a 1a1438 e0d0ff d0b0ff']
 ]
@@ -16504,7 +16513,7 @@ for(const [ti,rows] of [
 [['续火','炎弹暴击续火 1 秒，最长 10 秒。再次炎爆可引爆已蓄能的凤火并续上新火，余焰最多传给两名敌人。'],
 ['不灭','引爆后朱雀跟随 8 秒，炎弹命中时俯冲，原目标死亡后可转火。']],
 [['凝霜','巨型冰刺留下 6 秒冰面，最多两条。冰面上可移动施法，读条与公共冷却加速 10%。'],
-['小鲲','巨型冰刺发射后，小鲲沿原路补刺。凛冬降临期间仅需 3 次冰刺。']],
+['小鲲','巨型冰刺发射后，小鲲沿原路补刺。凛冬降临期间攒 6 根冰刺就射。']],
 [['引雷','满充连环电在目标身边布下雷桩，最多两根。雷龙可引动雷桩，瞬步能将最早一根移到落点。'],
 ['龙醒','每第三条雷龙觉醒 6 秒，每秒追击主目标一次，前三个需要读条的技能瞬发。']]
 ].entries()){
@@ -25160,7 +25169,7 @@ function mage(A,T,t,a,head){
 const {c,P,L,E,G,R,X}=A,s=Math.sin;
 const priest=A.role==='priest',east=A.east,ride=!!A.riding;
 const key=A.act==='cast'?A.skill:'';
-const frost=key==='m_ice'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
+const frost=key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
 const storm=key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
 const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
 const flare=key==='m_pyro'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
@@ -31012,6 +31021,7 @@ const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless',
 function khGestureKind(cls,id){
 return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
 }
+const khPoseId=(u,id)=>id==='m_bolt'&&u.flags?.t_frostbolt?'m_frostbolt':id;
 function khArmCue(G,u,id,target){
 if(!u.cls||!SK[id])return;
 const r=rs(u);
@@ -31020,14 +31030,14 @@ const read=r.reading===id;
 const dir=read&&target&&Math.abs(target.x-u.x)>1?Math.sign(target.x-u.x):0;
 if(dir)r.dir=dir;
 r.reading='';
-r.gesture={skill:id,k,start:G.t,read,dir,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
+r.gesture={skill:khPoseId(u,id),k,start:G.t,read,dir,duration:read?.34:khPoseQuick.has(id)?.32:khPoseHeavy.has(id)?.55:.45};
 }
 function khSkillPose(G,u,r,al){
 if(!u.alive||u.act==='stag'||u.act==='die'||u.stun>0)return null;
 if(u.cast?.id){
 const cp=Math.min(1,Math.max(0,u.cast.t/Math.max(.001,u.cast.dur)));
 const bow=u.cls==='hunter';
-return {skill:u.cast.id,k:bow?'shoot':'cast',p:bow?.08+.414*cp:.08+.53*cp,charging:true}
+return {skill:khPoseId(u,u.cast.id),k:bow?'shoot':'cast',p:bow?.08+.414*cp:.08+.53*cp,charging:true}
 }
 const q=r.gesture;
 if(!q)return null;
@@ -33066,6 +33076,26 @@ flame: [['#8a3010', '#300e05'], () => { T(1.4, 2, -.6, 1.56, () => { S('M0 -8.6C
 pyro: [['#8e2a0a', '#330c03'], () => { burst(0, 0, 11.8, 6.4, 9, '#f0641c', 1.2); burst(0, 0, 8.4, 4.4, 9, '#ffb62c', 0); burst(0, 0, 5.4, 2.8, 9, '#fff1a0', 0); E(0, 0, 1.9, 1.9, '#fffdf0', 0) }],
 meteor: [['#7a2410', '#2c0a05'], () => { S('M-12 -12L-1.6 -2.4L2.4 4L-3.4 1.6Z', '#f07a24', 1); F('M-9.6 -10.4L-.6 -1.4L-.2 2Z', '#ffd45c'); E(3.4, 4, 5.8, 5.8, '#7a5648', 1.3); F('M3.4 -1.8A5.8 5.8 0 0 0 -2.4 4A5.8 5.8 0 0 0 0 8.6C-1 4 0 0 3.4 -1.8Z', '#f0842c'); E(5, 3, 1.3, 1.1, '#4a322a', 0); E(2.6, 6.4, .9, .8, '#4a322a', 0); streak('M-4 -11L1 -6M-11 -4L-7 -.6', '#ffb62c') }],
 ice: [['#235488', '#0b1f3c'], () => { shard(3.4, 1, .78, .86, ICE, ICE_D); shard(-2.6, -.6, .78, 1.3, '#d6f6ff', '#7ab8f0'); star4(7.4, -7, 2.2); star4(-7.6, 5.6, 1.5) }],
+frostbolt: [['#1f629c', '#07203e'], () => {
+T(1.4, 2, -.6, 1.52, () => {
+S('M0 -9.2C1 -6.8 2.5 -6.8 2.9 -4.6C4.9 -3.6 5.8 -.8 5.8 1.7C5.8 5 3.2 7.2 0 7.2C-3.2 7.2 -5.8 5 -5.8 1.7C-5.8 -.9 -4.7 -3.1 -3.1 -4.4C-2.6 -6.4 -1 -6.8 0 -9.2Z', '#4b9ce2', .86);
+F('M0 -5.8C1.5 -3.6 4 -1.2 4 1.8C4 4.3 2.3 5.7 0 5.7C-2.3 5.7 -4 4.3 -4 1.8C-4 -1 -1.4 -3.2 0 -5.8Z', ICE);
+});
+T(2.7, 3.5, .24, 1.02, () => {
+S('M0 -5.2L4.5 -2.6V2.6L0 5.2L-4.5 2.6V-2.6Z', '#f4fdff', 1); F('M0 -5.2L4.5 -2.6V2.6L0 5.2V0Z', '#a4dbfb'); L('M0 -4.4V4.4M-3.8 -2.2L3.8 2.2M3.8 -2.2L-3.8 2.2', '#3f86cf', .85); E(0, 0, 1.2, 1.2, '#ffffff', 0);
+});
+streak('M-11 -4.2L-6.8 -1.8M-9 -9.4L-5.4 -6.6', '#dff8ff'); star4(8.6, -5.4, 1.9);
+}],
+abyss: [['#1a4480', '#050e24'], () => {
+star4(-7.4, -6.4, 2.6, '#dff8ff');
+T(-1.5, 1.7, 0, .88, () => {
+S('M-14 10C-10 4.6 -7.6 -8.4 2.2 -9.8C8.6 -10.6 12.2 -6.2 10.4 -2.6C9.2 -.2 6 -.4 5.2 -2.6C4.8 -3.8 5.4 -4.8 6.4 -5C2.8 -6.6 -1 -1.8 1 3C2.8 6.8 9 8 16 5V15H-14Z', '#2f78c8', 1.45);
+F('M-12.2 9.6C-8.2 4 -6.2 -6.6 1.8 -8.4C-2.4 -5 -4 .4 -2.4 5.4C-5 8.2 -8.6 9.6 -12.2 9.6Z', '#8ed4fa');
+L('M-1.6 -5.4C-3.4 -2.4 -3.6 1.4 -2.2 5.2C-.4 8.8 5 10.6 12 8.8', '#d6f6ff', 1.2);
+for (const [x, y, r] of [[3.6, -9.8, 1.9], [7.2, -9.2, 2.3], [10.2, -6.4, 2.2], [10.2, -2.8, 1.9], [7.2, -.9, 1.6]]) E(x, y, r, r, '#f4fdff', .8);
+});
+star4(6, 3.4, 2, '#f4fdff');
+}],
 ring: [['#235488', '#0b1f3c'], () => { for (let i = 0; i < 8; i++) T(0, 0, i * PI / 4, 1, () => S('M-1.9 -5.6L0 -12L1.9 -5.6Z', i % 2 ? '#d6f6ff' : ICE, .9)); E(0, 0, 5.8, 5.8, null, 2.9); arc(0, 0, 5.8, 0, TAU, '#eafcff', 1.5); star4(0, 0, 2.9) }],
 freeze: [['#1f4c80', '#0a1c38'], () => { S('M-7 -6.4L-1 -10.4L7.4 -6L8.4 6L1.4 10.6L-7.6 6.4Z', '#a8e4fc', 1.3); F('M-1 -10.4L7.4 -6L8.4 6L1.4 10.6L.6 -3Z', '#6ab0ea'); F('M-7 -6.4L-1 -10.4L.6 -3L-6 -1Z', '#e2f9ff'); L('M-7 -6.4L.6 -3L7.4 -6M.6 -3L1.4 10.6', K, .8); c.globalAlpha *= .5; fig(.6, 2, .8, '#22407a', 0); c.globalAlpha /= .5; star4(-5.6, -8.4, 1.6); star4(8.6, .6, 1.5) }],
 blink: [['#523088', '#1e1040'], () => { c.globalAlpha *= .3; fig(-7, 2.4, .96, '#e2d0ff', 0); c.globalAlpha /= .3; c.globalAlpha *= .58; fig(-2.4, 1.6, 1.04, '#e2d0ff', 0); c.globalAlpha /= .58; fig(4, .8, 1.14, '#f6efff'); star4(8.4, -7, 2.4); star4(-1, -8.6, 1.5); streak('M-11 7.6H-5', '#e2d0ff') }],
@@ -34500,7 +34530,7 @@ return { skill, item, ui, hasUi: k => !!UIP[k], has: ic => !!SKP[ic], art: ITEM_
 })();
 const SK_ART = {
 w_shout: 'shout', w_reflect: 'reflect', w_cleave: 'cleave', w_rage: 'rage', pl_hammer: 'throwham', pl_bless: 'bless', pl_shield: 'aegis', pl_dawn: 'dawn', pl_judge: 'judge',
-p_pray: 'pray', p_bloom: 'bloom', p_bell: 'bell', p_drain: 'drain', m_wit: 'wit', m_pyro: 'pyro', m_freeze: 'freeze', m_chain: 'chain',
+p_pray: 'pray', p_bloom: 'bloom', p_bell: 'bell', p_drain: 'drain', m_wit: 'wit', m_pyro: 'pyro', m_freeze: 'freeze', m_abyss: 'abyss', m_chain: 'chain',
 h_conc: 'conc', h_horn: 'horn', h_pierce: 'pierce', h_bite: 'bite', h_bomb: 'bomb', r_cut: 'rend', r_kick: 'kick', r_step: 'shadow', r_oil: 'oil', r_stab: 'stab', r_cloud: 'cloud', r_flurry: 'flurry',
 };
 SK_ART.w_army = 'army';
@@ -45480,6 +45510,13 @@ if(id==='p_ward'&&f.t_sprout)return '春芽';
 if(id==='pl_ground'&&f.t_holyspring)return '圣泉';
 return sk.n
 }
+function khBarArt(id,sk,f={}){
+return id==='m_bolt'&&f.t_frostbolt?{ic:'frostbolt',col:'#8fd0f0'}:sk
+}
+function khSkAttr(id,f){
+const a=khBarArt(id,SK[id],f);
+return 'data-sk="'+id+'"'+(a===SK[id]?'':' data-art="'+a.ic+'" data-tone="'+a.col+'"')
+}
 function khHeroRageHud(c,clock,t,right,y) {
 const left=clock.limit-(t-clock.start);
 const sec=Math.max(0,Math.ceil(left+(clock.active?KH_HEROIC.grace:0)-1e-6));
@@ -45617,7 +45654,7 @@ if(!P.cast && path?.d.note && P.alive && !G.auto){
 const desc=path.d.note(G,P,path);
 if(desc)txt(c,desc,cx,y-10-sp,'600 10px '+FONT,path.d.color,'center',3);
 }
-if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = P.cast.sk.col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
+if (P.cast) { const p = P.cast.t / P.cast.dur, yy = y + 22.5; rr(c, x + 18, yy, w - 36, 13, 3); c.fillStyle = 'rgba(14,13,12,.9)'; c.fill(); c.strokeStyle = '#8a7a58'; c.stroke(); c.fillStyle = khBarArt(P.cast.id,P.cast.sk,P.flags).col; c.globalAlpha = .85; c.fillRect(x + 19, yy + 1, (w - 38) * p, 11); c.globalAlpha = 1; txt(c, khBarName(P.cast.id,P.cast.sk,P.flags), cx, yy + 10.5, '600 10.5px ' + FONT, '#fff', 'center', 2.5) } }
 if (HUD.xp) { c.fillStyle = 'rgba(0,0,0,.7)'; c.fillRect(0, LH - 5, LW, 5); c.fillStyle = '#8a62d8'; c.fillRect(0, LH - 4, LW * HUD.xp.fr, 3); for (let i = 1; i < 10; i++) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(LW * i / 10, LH - 5, 1, 5) } }
 let needIntr = false; if (P.alive) for (const u of G.units) if (u.team === 1 && u.alive && u.bc && u.bc.intr && (u.kind === 'boss' || u.id === P.target || G.kind === 'field')) { needIntr = true; break }
 for (let i = 0; i < SK_SLOTS; i++) {
@@ -45632,9 +45669,10 @@ const activeProc=G.khProc && khProcView(G,id),back=activeProc&&id==='r_step';
 const cdMax = skv(P, id, 'cd') || 1, cost = khSkillCost(G,P,id), cd = back?0:P.cds[id] || 0, gcd = sk.gcd ? P.gcd : 0, noRes = P.res < cost, dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
 c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
 c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
-if (lock) { c.globalAlpha = .3; drawIcon(c, sk.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
+const art=khBarArt(id,sk,P.flags);
+if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
 c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
-c.globalAlpha = ready ? 1 : .45; drawIcon(c, sk.ic, x, y, r / 13.4, sk.col); c.globalAlpha = 1;
+c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
 txt(c, back?'影返':khBarName(id,sk,P.flags), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
 if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
 else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
@@ -46304,7 +46342,7 @@ c.restore();
 }
 function paintIcons(root) {
 for (const cv of root.querySelectorAll('canvas[data-it]')) { const it = ITEM[cv.dataset.it]; if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
-for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || sk.col) }
+for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.art || sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || cv.dataset.tone || sk.col) }
 for (const cv of root.querySelectorAll('canvas[data-ic]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || '#e8d8ac') }
 for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }
 for (const cv of root.querySelectorAll('canvas[data-mob]')) paintMob(cv, cv.dataset.mob);
@@ -46986,10 +47024,10 @@ function skpSkillText(id,st) {
     case 'p_bell': return d+(f.t_massbell?TAL.p2b.d+'。':'');
     case 'm_pyro': return d+(f.t_chase?TAL.m17.d+'。':'');
     case 'm_ring': if(f.t_firering)return '在 460 码内的目标处引爆炎环，无目标时在脚下施放。范围内敌人灼烧 4 秒。'+(f.hotstreak?'可触发焰心。':'');break;
-    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。';break;
+    case 'm_bolt': if(f.t_frostbolt)return '发射寒弹，命中附带寒气，并使小怪减速 3 秒。伤害不高，主要用来攒寒冰指。';break;
     case 'm_counter': if(f.t_thunderlock)return '打断并降雷，定住小怪 3 秒，对首领改为减速。'+(f.charge?'立即叠满充能。':'');break;
     case 'm_blink': return d+(f.t_firetrail?'原地留火 4 秒。':f.t_blinkguard?'接下来 3 秒减伤 '+8*f.t_blinkguard+'%。':'');
-    case 'm_ice': return d+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
+    case 'm_ice': return d+(f.t_frostbolt&&f.khBranch===2?'寒魄让它的伤害提高六成，带着寒冰指时翻倍。':'')+(f.t_iceshard?'强化冰刺伤害提高 '+15*f.t_iceshard+'%。':'')+(f.t_icesplit?TAL.m27.d+'。':'');
     case 'm_chain': return d+(f.t_conduct?'带有充能时伤害提高 '+8*f.t_conduct+'%。':'');
     case 'h_aim': return d+(f.t_hundred?TAL.h1b.d+'。':'');
     case 'h_quick': if(f.t_twinshot)return TAL.h39.d+'。';break;
@@ -47019,7 +47057,7 @@ function skpDesc(id, st, note, hint) {
   }
   const ct=tal2Cast(null,{flags:st.flags,t2s:{},buffs:[]},id,skv(st,id,'cast'))*(st.sec?.speed||1);
   const cd=skv(st,id,'cd'), co=Math.round(khFireCost(st,id,skv(st,id,'cost'))*(id==='pl_light'?khLightCostK(st):1));
-  return '<div class="skd skpd">' + cvs('data-sk="' + id + '"' + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + khBarName(id,sk,st.flags) + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
+  return '<div class="skd skpd">' + cvs(khSkAttr(id,st.flags) + (note ? ' data-col="#6a645a"' : ''), 52) + '<div><h4>' + khBarName(id,sk,st.flags) + (note ? '<em>' + note + '</em>' : '') + '</h4><div class="rws">' +
     '<span class="rw">' + cvs('data-ui="cast"', 16) + (ct ? '读条 ' + +ct.toFixed(2) + ' 秒' : '瞬发') + '</span>' + (cd ? '<span class="rw">' + cvs('data-ui="time"', 16) + '冷却 ' + +cd.toFixed(1) + ' 秒</span>' : '') +
     (co ? '<span class="rw">' + cvs('data-ui="pot" data-col="' + C.res.col + '"', 16) + co + ' ' + C.res.n + '</span>' : '') + (sk.intr ? '<span class="rw gold">' + cvs('data-ic="counter" data-col="#ffd766"', 16) + '能打断</span>' : '') +
     (hint ? '<span class="skph">' + hint + '</span>' : '') + '</div><p>' + skpSkillText(id,st) + khPathSkillDesc(id) + '</p></div></div>';
@@ -47034,7 +47072,7 @@ function skPageHtml(st) {
   const pad = 8, W = (x1 - x0) * k + pad * 2, H = (y1 - y0) * k + pad * 2 + 6, px = c => (c.x - x0) * k + pad, py = c => (c.y - y0) * k + pad;
   const cell = (c, i) => { const id = CH.bar[i], sk = SK[id], d = c.r * 2 * k, on = sk && sk.lv <= CH.lv, tgt = pickId && CH.bar[i] !== pickId;
     return '<button class="whc' + (!sk ? ' empty' : '') + (i === 0 ? ' big' : '') + (slotSel === i ? ' on' : '') + (tgt ? ' tgt' : '') + (pickId && CH.bar[i] === pickId ? ' cur' : '') + (!S && SKP.last === i ? ' just' : '') + '" data-slot="' + i + '" style="left:' + (px(c) - d / 2) + 'px;top:' + (py(c) - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px">' +
-      (sk ? cvs('data-sk="' + id + '"' + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + khBarName(id,sk,st.flags) + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
+      (sk ? cvs(khSkAttr(id,st.flags) + (on ? '' : ' data-col="#6a645a"'), Math.round(d)) + '<b>' + khBarName(id,sk,st.flags) + '</b>' + (on ? '' : '<i>' + sk.lv + '级</i>') : '<i>空位</i>') + '</button>' };
   const bid = khBurstId(CH), bd = buff.r * 2 * k;
   const sets = '<div class="sksets">' + ['日常', '副本'].map((name, i) =>
     '<button data-preset="' + i + '" aria-pressed="' + ((CH.barSet || 0) === i) + '"' + (editable ? '' : ' disabled') + '>' + name + '</button>').join('') +
@@ -47043,7 +47081,7 @@ function skPageHtml(st) {
     (bid ? '<button class="whc fix' + (S && S.k === 'buff' ? ' on' : '') + '" data-buff="1" aria-label="流派爆发 · ' + SK[bid].n + '" style="left:' + (px(buff) - bd / 2) + 'px;top:' + (py(buff) - bd / 2) + 'px;width:' + bd + 'px;height:' + bd + 'px">' + cvs('data-sk="' + bid + '"' + (SK[bid].lv <= CH.lv ? '' : ' data-col="#6a645a"'), Math.round(bd)) + '<b>' + (CH.lv<SK[bid].lv?SK[bid].lv+'级':SK[bid].n) + '</b></button>' : '') + '</div>';
   const need = khPathNeed(khSpec(CH));
   const tile = (id, kind) => { const sk = SK[id], ny = kind === 'no' ? skpNotYet(id) : null, i = CH.bar.indexOf(id);
-    return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs('data-sk="' + id + '"' + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + khBarName(id,sk,st.flags) + '</b>' +
+    return '<button class="skt ' + (kind === 'on' ? 'placed' : kind) + (need.ids.includes(id) ? ' khCore' : '') + (pickId === id || (S && S.k === 'list' && S.id === id) ? ' on' : '') + '" data-id="' + id + '"' + (kind !== 'no' ? ' data-drag="1"' : '') + '>' + cvs(khSkAttr(id,st.flags) + (kind === 'no' ? ' data-col="#6a645a"' : ''), 34) + '<b>' + khBarName(id,sk,st.flags) + '</b>' +
       (kind === 'on' ? skpMini(i) : kind === 'spare' ? '<i>没带上</i>' : '<i>' + (ny.lock ? cvs('data-ui="lock"', 10) : '') + ny.s + '</i>') + '</button>' };
   const grp = (n, ids, kind) => ids.length ? '<div class="skg ' + kind + '"><h6>' + n + '</h6><div class="skl">' + ids.map(id => tile(id, kind)).join('') + '</div></div>' : '';
   const list = '<div class="skr">' + khPathStrip(need) + grp('轮盘上', L.onBar.filter(id => SK[id] && SK[id].lv <= CH.lv), 'on') + grp('没带上', L.spare, 'spare') + grp('没学会', L.no.filter(id => CH.bar.indexOf(id) < 0 || SK[id].lv > CH.lv).filter((id, j, a) => a.indexOf(id) === j), 'no') + '</div>';
@@ -47092,7 +47130,7 @@ function skpOver(e) { const el = document.elementFromPoint(e.clientX, e.clientY)
 function skpDragMove(e) {
   const D = SKD; if (!D || e.pointerId !== D.pid) return;
   if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) < 8) return; D.on = true;
-    const g = document.createElement('div'); g.className = 'skghost'; g.innerHTML = cvs('data-sk="' + D.id + '"', 46) + '<b>' + khBarName(D.id,SK[D.id],charStats(CH).flags) + '</b>'; paintIcons(g); $('#app').appendChild(g); D.ghost = g;
+    const g = document.createElement('div'); g.className = 'skghost'; g.innerHTML = cvs(khSkAttr(D.id,charStats(CH).flags), 46) + '<b>' + khBarName(D.id,SK[D.id],charStats(CH).flags) + '</b>'; paintIcons(g); $('#app').appendChild(g); D.ghost = g;
     const W = $('.whl'); if (W) { W.classList.add('drag'); for (const c of W.querySelectorAll('.whc[data-slot]')) if (+c.dataset.slot !== D.slot) c.classList.add('tgt') } }
   e.preventDefault(); const p = skpLocal(e); D.ghost.style.left = p.x + 'px'; D.ghost.style.top = p.y + 'px';
   const o = skpOver(e); if (o !== D.over) { for (const c of document.querySelectorAll('.whc.hov')) c.classList.remove('hov'); const c = o >= 0 ? document.querySelector('.whc[data-slot="' + o + '"]') : null; if (c && o !== D.slot) c.classList.add('hov'); D.over = o }
@@ -49029,8 +49067,8 @@ else rows.push({k:'other',v:tot-sum});
 rows.sort((a,b)=>b.v-a.v);
 return {rows,tot};
 }
-function metIcon(c, k, x, y, sz) {
-const sk = SK[k];
+function metIcon(c, k, x, y, sz, f) {
+const sk = SK[k] && khBarArt(k,SK[k],f);
 if (sk) { drawIcon(c, sk.ic, x, y, sz / 28, sk.col); return }
 if (k === 'pet') { drawIcon(c, 'bite', x, y, sz / 28, '#d8a060'); return }
 drawUiIcon(c, k === 'auto' ? 'pow' : k === 'tal' ? 'tal' : k === 'pot' ? 'pot' : 'mark', x, y, sz / 30, k === 'auto' ? '#e8dcc0' : k === 'tal' ? '#c0a0f0' : k === 'pot' ? '#e06a58' : '#8a8272');
@@ -49194,8 +49232,8 @@ rows.forEach((r,i)=>{
 const yy = y+52+i*rh, cy = yy+(rh-2)/2, sh = R.tot>0?r.v/R.tot:0;
 c.fillStyle = '#29251f'; c.fillRect(x+24,yy,w-30,rh-2);
 c.fillStyle = heal ? '#316645' : '#753e2e'; c.fillRect(x+24,yy,(w-30)*Math.min(1,sh),rh-2);
-if (r.k!=='rest') metIcon(c,r.k,x+14,cy,Math.min(16,rh-2));
-const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || SK[r.k]?.n || ITEM[r.k]?.n || r.k;
+if (r.k!=='rest') metIcon(c,r.k,x+14,cy,Math.min(16,rh-2),u.flags);
+const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || (SK[r.k] && khBarName(r.k,SK[r.k],u.flags)) || ITEM[r.k]?.n || r.k;
 khMeterText(c,nm,x+27,cy+3.5,w-(small?144:156),'#faf0db',10);
 khMeterText(c,metFmt(r.v),right-(small?71:81),cy+3.5,small?39:46,'#eee2cc',10,'right');
 khMeterText(c,(sh*100).toFixed(sh<.1?1:0)+'%',right-(small?40:47),cy+3.5,small?29:32,'#fff',10,'right');

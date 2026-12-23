@@ -13,7 +13,7 @@ function khMageAI(g,u,t,foes,still) {
     if(need<=0 && go('m_pyro'))return true;
     if(need>0 && need<=regen*(pyro.until-g.t-TICK))return true;
   }
-  if(branch===2 && khReady(g,'m_ice') && go('m_ice'))return true;
+  if(branch===2 && (khReady(g,'m_ice')||f.t_frostbolt) && go('m_ice'))return true;
   if(branch===3){
     if(big && t.combat)go('m_storm');
     if((khReady(g,'m_chain') || !still || pack) && go('m_chain'))return true;
@@ -31,7 +31,7 @@ function khMageAI(g,u,t,foes,still) {
   if((pack || (branch===3 && u.stk?.id==='charge' && u.stk.n>=t2charge(u))) && go('m_chain'))return true;
   if(pack && dist(u,t)-t.r<=135 && go('m_freeze'))return true;
   if(!f.t_firering && !chill && dist(u,t)-t.r<=120 && t.kind!=='boss' && go('m_ring'))return true;
-  if(still || (chill && khBurstKey(g,u)==='m_winter')){
+  if(still){
     if(pack && u.res>u.resMax*.5 && go('m_meteor'))return true;
     if(go('m_bolt'))return true;
     // 缺蓝时不让低费用冰刺每次抢在主力读条前面。
