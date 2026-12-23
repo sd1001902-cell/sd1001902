@@ -46,7 +46,7 @@ function run(){
       const id=greenFor(cls,slot,t);
       pool.add(id);beforeNight.add(id);
     }
-    const gear=[...pool].map(id=>khLegendView(ITEM[id],ch)).filter(it=>mayEquip(ch,it));
+    const gear=[...pool].map(id=>khGearView(ITEM[id],ch)).filter(it=>mayEquip(ch,it));
     function best(k,tier=0){
       ch.eq={};
       const score=k==='guard'?guard:it=>gain(it,k);
@@ -60,7 +60,7 @@ function run(){
       check.equal(new Set(Object.values(ch.eq)).size,14);
       const old=JSON.stringify(ch),st=charStats(ch),s=st.sec;
       check.equal(JSON.stringify(ch),old,'只读取旧装备');
-      const items=Object.values(ch.eq).map(id=>khLegendView(ITEM[id],ch));
+      const items=Object.values(ch.eq).map(id=>khGearView(ITEM[id],ch));
       const raw=items.reduce((n,it)=>n+score(it),0),expected=adjusted(k,raw);
       if(k==='guard')close(s.dodge+s.parry+s.block,expected);
       else{

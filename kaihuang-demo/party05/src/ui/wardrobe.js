@@ -1,7 +1,7 @@
 /* 角色衣架、背包、试穿和三套换装方案。只在打开面板或玩家主动选择时读取装备和重画图标。 */
 function khGearInfo(ch,it,opt={}) {
   if(!it)return '';
-  it=opt.formTi!=null?khLegendFormView(it,opt.formTi):khLegendView(it,ch);
+  it=khGearView(it,ch,opt.formTi);
   const set=khSetInfo(ch,it), tone=it.q>=4?'#ffac54':it.q===3?'#cc94fc':it.q===2?'#78b4ff':QCOL[it.q];
   const typ=it.shape||(it.wt?WT_N[it.wt]:it.at?AT_N[it.at]:'');
   const role=it.setCls?clsN(it.setCls,ch.fac)+'专用':'';
@@ -17,6 +17,7 @@ function khGearInfo(ch,it,opt={}) {
   h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
   if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · 随主修切换，三系共用升阶进度</div>';
   if(set){
+    if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 套装绿字随主修切换</div>';
     if(opt.allSet){
       h+='<div class="khFSet"><b class="gold">T'+set.tier+' · '+set.name+'　'+set.count+(opt.compare&&set.next>set.count?' → '+set.next:'')+'/6</b>';
       h+=set.bonuses.map(x=>'<div class="'+(x.on?'ok':x.to?'gold':'dim')+'"><b>'+x.n+' 件 · '+x.name+'</b>　'+x.text+'</div>').join('')+'</div>';
@@ -30,7 +31,7 @@ const KH_FIT_LEFT=['head','shoulder','chest','wrist','hands','legs','feet'];
 const KH_FIT_RIGHT=['neck','back','ring','ring2','trinket','trinket2','weapon'];
 function khFitLabel(s){return ({ring:'戒指 Ⅰ',ring2:'戒指 Ⅱ',trinket:'饰品 Ⅰ',trinket2:'饰品 Ⅱ'})[s]||SLOT_N[s]||s}
 function khFitTile(slot) {
-  const id=CH.eq[slot], it=khLegendView(ITEM[id],CH), selected=ITEM_SEL==='e:'+slot;
+  const id=CH.eq[slot], it=khGearView(ITEM[id],CH), selected=ITEM_SEL==='e:'+slot;
   const label=khFitLabel(slot), title=label+'　'+(it?it.n+'　装等 '+it.il:'空位');
   return '<button class="khFSocket'+(it?'':' empty')+(selected?' active':'')+'" data-khslot="'+slot+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+
     (it?'<span class="khFIcon" style="border-color:'+QCOL[it.q]+'99">'+cvs('data-it="'+id+'"',32)+'</span>':'<i>'+label+'</i>')+
@@ -84,7 +85,7 @@ function khFitCharPage(st) {
   return page+'</div>'
 }
 function khFitDelta(ch,it,old){
-  it=khLegendView(it,ch);old=khLegendView(old,ch);
+  it=khGearView(it,ch);old=khGearView(old,ch);
   const empty=!old, diffs=[];
   if(empty){old={};diffs.push('<span class="ok">空位装备后</span>')}
   const put=(name,a,b,d=0)=>{
@@ -123,7 +124,7 @@ function khFitBagPage(st,up){
     '<button class="btn sm" data-khf="junk"'+(junk.length?'':' disabled')+'>卖掉杂物'+(junk.length?' +'+jg:'')+'</button></div>';
   h+='<div class="khFTop khFBWrap"><div class="khFGrid scroll">';
   for(let j=0;j<khBagCap(CH);j++){
-    const x=CH.bag[j], item=khLegendView(ITEM[x],CH);
+    const x=CH.bag[j], item=khGearView(ITEM[x],CH);
     if(!item){h+='<div class="khFItem e"></div>';continue}
     const protect=khFitProtected(CH,x)&&!khFitSpares(CH,x);
     h+='<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" style="border-color:'+QCOL[item.q]+'88">'+

@@ -9,6 +9,9 @@
   const formStand={
     warrior0:[-6.2,5.9,.69,.79],warrior1:[-4.5,4.6,.48,.764],warrior2:[-6.55,4.6,.86,.63],
     paladin0:[-5.6,5.9,.64,.69],paladin1:[-4.9,5.55,.55,.62],paladin2:[-4.1,4.2,.48,.767],
+    mage0:[-4.3,4.9,.44,.60],mage1:[-4,4.5,.46,.60],mage2:[-4.3,4.2,.46,.60],
+    hunter0:[-.43,-.4,.41,-.47],hunter1:[-.7,-.2,.45,-.48],hunter2:[-2.25,2,.508,-.59],
+    rogue0:[-5.42,6.25,.72,-.059],rogue1:[-7.65,4.5,.735,.55],rogue2:[-5.3,6.15,.59,.395],
     priest0:[-3.2,4.1,.504,.54],priest1:[-3.9,4.75,.51,.58],priest2:[-4.4,5.25,.49,.58]
   };
   function showRelic4(it){
@@ -185,7 +188,10 @@
     if(it.legend&&formStand[it.khForm]&&typeof WEAR!=='undefined'){
       const [x,y,z,a]=formStand[it.khForm],s=WEAR.spec(it.id,it.setCls,'seal',it);
       const blade=(u,v,k,r,off)=>WEAR.weaponOnly(c,u,v,s,it.setCls,'seal',k,r,1.2,0,false,off);
-      if(s.off==='dagger')blade(-x,y,.94*z,-a,true);
+      // 蛇刺斜向错开，日月轮沿对角线取景，避免缩到技能栏大小后两件武器重叠。
+      if(it.khForm==='rogue1')blade(1.64,7.25,z,a,true);
+      else if(it.khForm==='rogue2')blade(5.3,-.95,z,-.41,true);
+      else if(s.off==='dagger')blade(-x,y,.94*z,-a,true);
       blade(x,y,z,a,false);
       if(s.off&&s.off!=='dagger')blade(it.khForm==='paladin0'?4:5.2,it.khForm==='paladin0'?5.6:4.05,.58,.09,true);
       return true

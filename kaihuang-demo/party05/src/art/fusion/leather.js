@@ -208,13 +208,16 @@ function rogue(A,T,t,a,head) {
 
  // 仰射、疾射和蓄力共享同一个弦心，角度变化时手、箭、弦一起转动。
  const recoil=release*up;
+ const bowMetal=hunter&&A.item('weapon'),bowForm=bowMetal?.khForm,crossbow=bowForm==='hunter2';
+ // 机弩由短弦轮拉到尾托的卡榫，后手扣在卡榫处。普通长弓则拉满至胸前。
+ const drawLength=crossbow?56:97;
  const clear=ride?(A.saddle?.clearance||.4):0;
- const angle=(.32+.035*wind-.05*stride-.2*clear)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
- const bx=70+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
+ const angle=((crossbow?.11:.32)+.035*wind-.05*stride-.2*clear)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
+ const bx=70+(crossbow?17:bowForm?6:0)*(1-up)+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
  const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil-11*clear;
  let specialBow=false;
  function stringX(){return specialBow&&Number.isFinite(A.bowTipX)?A.bowTipX:-26}
- function nock(){return stringX()*(1-pull)-97*pull}
+ function nock(){return stringX()*(1-pull)-drawLength*pull}
  function drawString(){
    if(!pull&&!specialBow){
      L('M-26-79V79',ink,2.1);
@@ -225,7 +228,7 @@ function rogue(A,T,t,a,head) {
    const endX=stringX();
    const endY=specialBow&&Number.isFinite(A.bowTipY)?Math.abs(A.bowTipY):79;
    d.moveTo(endX,-endY);d.lineTo(nock(),-2);d.lineTo(endX,endY);
-   L(d,ink,2.05);L(d,'#f3dcaa',.95);
+   L(d,ink,2.05);L(d,bowForm?bowMetal.c4:'#f3dcaa',bowForm?1.4:.95);
  }
  function huntBow(){
    // 远手举起弓身，近手跟随弦的张力，松弦后短暂停留再放下。
@@ -368,7 +371,7 @@ function rogue(A,T,t,a,head) {
  X(x,y,0,()=>{
    if(hunter){
      huntBow();
-     const anchor=stringX()*(1-draw)-97*draw;
+     const anchor=stringX()*(1-draw)-drawLength*draw;
      nearX=(-39+12*stride)*(1-up)+(bx+anchor*Math.cos(angle)-9*release)*up;
      nearY=-74*(1-up)+(by+anchor*sn(angle)-2+6*release)*up;
    }
@@ -530,7 +533,7 @@ function rogue(A,T,t,a,head) {
          drawString();
          if(action>=.15&&action<.5){
            X(nock(),-2,0,()=>{
-             const tip=53+57*pull;
+             const tip=crossbow?92+32*pull:53+57*pull;
              X(0,0,0,()=>{
                L('M0 0H80',ink,3.6);L('M0 0H80',shine,1.4);
              },tip/80,1);

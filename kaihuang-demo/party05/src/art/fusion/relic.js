@@ -16,7 +16,7 @@ function relic(A,x,y,rotation,scale=1,off=false){
   if(s.k==='bow'||s.k==='jiaogong'){
     // 原画握把偏右，羽翼弓另留出羽尖的空间。先按融合版姿势画弓，
     // 再把弦的两端换回同一个掌心坐标系，交给前景手臂。
-    const k=scale*(u==='r2_bow'||u==='q2_bow'?2.58:u==='b_y8_bow'||u==='tg3_bow'?3.56:3.14);
+    const k=scale*(s.khForm==='hunter2'?2.91:s.khForm==='hunter0'?3.36:u==='r2_bow'||u==='q2_bow'?2.58:u==='b_y8_bow'||u==='tg3_bow'?3.56:3.14);
     const grip=s.legend?1.5:4;
     c.save();
     try{
@@ -29,7 +29,10 @@ function relic(A,x,y,rotation,scale=1,off=false){
   }
   let k;
   if(off&&s.off!=='dagger')k=4.26;
+  else if(s.khForm==='rogue1')k=2.97;
+  else if(s.khForm==='rogue2')k=3.36;
   else if(s.khForm==='warrior2'||s.k==='dagger')k=3.18;
+  else if(s.legend==='mage'&&s.khForm)k=s.khForm==='mage1'?3.67:3.73;
   else if(s.khForm==='paladin1')k=3.55;
   else if(s.k==='sword'||s.k==='dao')k=3.42;
   else if(s.k==='hammer'||s.k==='gua')k=u==='q1_mace'?2.88:3.17;

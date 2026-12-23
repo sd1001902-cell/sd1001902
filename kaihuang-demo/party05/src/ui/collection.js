@@ -80,9 +80,9 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     }else{
       const can=usable(id);
       const view=can?ch:{...ch,cls:it.setCls||CLS_LIST.find(c=>canUse(c,it))||ch.cls,tal:{}};
-      const forms=it.legend&&KH_LEGEND_FORMS[it.setCls];
-      const ti=forms?(state.formCls===it.setCls?state.formTi:ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
-      const tabs=forms?'<div class="jForms"><small>形态预览</small>'+TREE[it.setCls].map((t,i)=>
+      const forms=it.setTier||it.legend&&KH_LEGEND_FORMS[it.setCls];
+      const ti=forms?(state.formCls===it.setCls?state.formTi:it.setTier?khSuitTree(ch,it.setCls):ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
+      const tabs=forms?'<div class="jForms"><small>'+(it.setTier?'绿字预览':'形态预览')+'</small>'+TREE[it.setCls].map((t,i)=>
         '<button data-jform="'+i+'" aria-pressed="'+(ti===i)+'">'+t.n+'</button>').join('')+'</div>':'';
       const picture=forms?cvs('data-it="'+id+'" data-form-ti="'+ti+'"',55):icon(id,55);
       body=tabs+'<div class="jProp">'+picture+'<div>'+khGearInfo(view,it,{allSet:true,formTi:ti})+'</div></div>';
@@ -283,7 +283,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       if(!b||b.disabled||!root.isConnected||ch!==CH)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
-      if(d.jform!==undefined&&ITEM[state.id]?.legend&&[0,1,2].includes(+d.jform)){
+      if(d.jform!==undefined&&(ITEM[state.id]?.legend||ITEM[state.id]?.setTier)&&[0,1,2].includes(+d.jform)){
         state.formTi=+d.jform;state.formCls=ITEM[state.id].setCls;draw(true);return
       }
       if(d.jtab) {state=initial(d.jtab,'',state.heroic);prior=null}
@@ -323,7 +323,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
           }}]);
         return;
       }
-      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot,!!it.heroic);return}
+      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot,!!it.heroic,state.formCls===it.setCls?state.formTi:undefined);return}
       else if(go==='stable'){khMountPage(draw,state.id);return}
       else return;
       draw();

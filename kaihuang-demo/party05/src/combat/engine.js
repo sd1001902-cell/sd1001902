@@ -94,7 +94,7 @@ function petTick(G, u, dt) {
   if (on) { gx = tg.x; gy = tg.y; stop = tg.r + 26; p.tid = tg.id }
   const dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
   if (d > 420 && !on) { p.x = u.x; p.y = u.y } else if (d > stop) { const st = Math.min(d - stop, 215 * dt); p.x += dx / d * st; p.y += dy / d * st; p.walk += st * .11; p.mv = 1; p.face = datan2(dy, dx) } else p.mv = 0;
-  p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,tg) }
+  p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1, khFang:1 })) khArcBite(G,u,tg) }
 }
 function mkHero(G, ps, x, y, me) {
   const C = CLS[ps.cls];
@@ -222,7 +222,7 @@ function dealDmg(G, src, tg, amt, o) {
   }
   if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) { if(tg.khWardSource)khHolyWardEnd(G,tg,src); if(src?.team===1&&tg.shK==='p_ward')khSuWardBroken(G,G.byId[tg.shU],tg); wardEnd(G, tg) } }
   abs+=pathAbs;
-  if(src===G.player&&src?.flags?.khLegend==='rogue'&&src.actId==='r_exec'&&o.melee&&!o.khExtra)khLegendState(src).hit=d;
+  if(src===G.player&&src?.flags?.khForm==='rogue0'&&khLegendReady(G,src)&&src.actId==='r_exec'&&o.melee&&!o.khExtra)khLegendState(src).hit=d;
   if(G.ks&&(o.av||o.ksAff))ksReviewHurt(G,tg,d,o,src);
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
   if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
@@ -246,7 +246,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0) kill(G, tg, src);
-  else if(khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
+  else if(!o.khWeapon&&khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
   if(G.ks && src?.team===0 && tg.team===1 && tg.alive && tg.hp>0 && d>0 &&
      !o.ksAff && !o.khEcho && (tg.ksRage||tg.ksSoftUntil>G.t))ksExploit(G,tg,d);
   return crit ? -d - 1 : d;

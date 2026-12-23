@@ -141,6 +141,8 @@ function drawMap(c, G, m, big, t) {
 }
 // 显示当前技能实际生效的变体，沿用原来的槽位、冷却和输入。
 function khBarName(id,sk,f={}){
+  if(id==='w_taunt'&&f.t_throwtaunt)return '回旋盾';
+  if(id==='w_cleave'&&f.t_sweep)return '横岳';
   if(id==='p_bloom'&&f.t_grove)return '灵木';
   if(id==='r_cut'&&f.t_windblade)return '风刃';
   if(id==='m_ring'&&f.t_firering)return '炎环';
@@ -155,6 +157,15 @@ function khBarName(id,sk,f={}){
 function khBarArt(id,sk,f={}){
   if(id==='m_bolt'&&f.t_frostbolt)return {ic:'frostbolt',col:'#8fd0f0'};
   if(id==='m_ring'&&f.t_firering)return {ic:'firering',col:'#f08a3c'};
+  if(id==='p_bloom'&&f.t_grove)return {ic:'grove',col:'#98dfad'};
+  if(id==='p_prayer'&&f.t_hexflame)return {ic:'hexflame',col:'#dd83ff'};
+  if(id==='p_prayer'&&f.t_prayershield)return {ic:'prayershield',col:'#8fdffa'};
+  if(id==='p_ward'&&f.t_sprout)return {ic:'sprout',col:'#9ddb88'};
+  if(id==='pl_ground'&&f.t_holyspring)return {ic:'holyspring',col:'#91f4f5'};
+  if(id==='r_cut'&&f.t_windblade)return {ic:'windblade',col:'#c3e6ff'};
+  if(id==='m_counter'&&f.t_thunderlock)return {ic:'thunderlock',col:'#c6a3ff'};
+  if(id==='w_taunt'&&f.t_throwtaunt)return {ic:'tx_w19',col:'#edac64'};
+  if(id==='w_cleave'&&f.t_sweep)return {ic:'tx_w29',col:'#ff9847'};
   return sk
 }
 function khSkAttr(id,f){
@@ -517,7 +528,7 @@ const ST_TOT = new WeakMap(), ST_SHT = new WeakMap();      // 增减益对象 �
 function stTot(o, t, map) { const M = map || ST_TOT; if (!o || typeof o !== 'object') return t; const m = Math.max(M.get(o) || 0, t); M.set(o, m); return m }
 const ST_TALC = {};
 function stTal(flag) { if (flag in ST_TALC) return ST_TALC[flag]; let r = null; for (const id in TAL) if (TAL[id].flag === flag) { r = TAL[id]; break } return (ST_TALC[flag] = r) }
-const stTN = (flag, def) => { const t = stTal(flag); return t ? t.n : def }, stTD = (flag, def) => { const t = stTal(flag); return t ? t.d : def || '' }, stTI = (flag, def) => { const t = stTal(flag); return t && t.ic ? t.ic : def };
+const stTN = (flag, def) => { const t = stTal(flag); return t ? t.n : def }, stTD = (flag, def) => { const t = stTal(flag); return t ? t.d : def || '' }, stTI = (flag, def) => { const t = stTal(flag); return t && ICO.has('tx_'+t.id) ? 'tx_'+t.id : t && t.ic ? t.ic : def };
 const stSN = (id, def) => SK[id] ? SK[id].n : def, stSI = (id, def) => SK[id] && SK[id].ic ? SK[id].ic : def;
 const stSD = id => { const s = SK[id]; return s && s.d ? s.d.split('。')[0] : '' };
 const stR = v => Math.round(v), stPct = v => { const x = v * 100; return (Math.abs(x - Math.round(x)) < .05 ? Math.round(x) : x.toFixed(1)) + '%' };

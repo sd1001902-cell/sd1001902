@@ -7,6 +7,9 @@ const check=require('node:assert/strict');
 function trial(){
   loadGame();SND_ON=false;
   const defs={
+    mage:[['祝融·焚天','crit mastery'],['共工·覆海','haste mastery'],['雷公·列缺','crit haste']],
+    hunter:[['后羿·落日','crit haste'],['白泽·同狩','crit mastery'],['毕方·流翎','haste pen']],
+    rogue:[['九尾·无相','crit pen','dagger'],['相柳·蚀骨','mastery haste','dagger'],['烛阴·隙影','crit haste','dagger']],
     warrior:[['不周山·镇天','block vers','kite'],['盘古·开天','crit pen'],['蚩尤·双煞','crit haste','dagger']],
     paladin:[['昊天·神御','block mastery','sun'],['扶桑·曙光','haste mastery'],['帝俊·天罚','crit mastery']],
     priest:[['女娲·补天','mastery mana'],['伏羲·八卦','haste mastery'],['冥河·噬魂','crit haste']]
@@ -29,7 +32,8 @@ function trial(){
     check.equal(weapon.off||null,defs[cls][ti][2]||null,cls+ti+' 副手');
   }
   const points=g=>Object.values(g).reduce((a,b)=>a+b,0);
-  for(const cls in defs){
+  // 每批三名角色，分别写盘和读回，避免超过单档四个栏位。
+  function inventory(cls){
     const c=make(cls),other=make(cls,1);
     const base=KH_LEGEND[cls],ids=[base,base+'_55',base+'_57'];
     check.ok(addChar(c));
@@ -75,22 +79,24 @@ function trial(){
     check.ok(khMainSet(c,0));check.equal(c.khShards,0);check.equal(c.bag.length,0);
     check.ok(saveGame());
   }
-  const saved=khCheckImport(JSON.parse(khReadDisk()));
-  loadGame();check.equal(SAVE.chars.length,3);
-  for(const [i,c] of SAVE.chars.entries()){
-    check.equal(c.eq.weapon,saved.chars[i].eq.weapon);
-    check.equal(c.eq.weapon,khHeroItemId(KH_LEGEND[c.cls]+'_57'));
-    check.equal(charStats(c).flags.khForm,c.cls+'0');
-    check.ok(khMainSet(c,2));check.equal(charStats(c).flags.khForm,c.cls+'2');
-    check.equal(c.eq.weapon,saved.chars[i].eq.weapon);check.equal(c.khShards,0);
-  }
-  for(const cls of ['mage','hunter','rogue']){
-    const c=make(cls,1),it=ITEM[c.eq.weapon];
-    check.equal(khLegendView(it,c).n,it.n);check.equal(charStats(c).flags.khLegend,cls);
+  for(const batch of [['warrior','paladin','priest'],['mage','hunter','rogue']]){
+    for(const cls of batch)inventory(cls);
+    const saved=khCheckImport(JSON.parse(khReadDisk()));
+    loadGame();check.equal(SAVE.chars.length,3);
+    for(const [i,c] of SAVE.chars.entries()){
+      check.equal(c.cls,batch[i]);
+      check.equal(c.eq.weapon,saved.chars[i].eq.weapon);
+      check.equal(c.eq.weapon,khHeroItemId(KH_LEGEND[c.cls]+'_57'));
+      check.equal(charStats(c).flags.khForm,c.cls+'0');
+      check.ok(khMainSet(c,2));check.equal(charStats(c).flags.khForm,c.cls+'2');
+      check.equal(c.eq.weapon,saved.chars[i].eq.weapon);check.equal(c.khShards,0);
+      check.ok(c.khFits.every(f=>f.eq.weapon===c.eq.weapon));
+    }
+    while(SAVE.chars.length)check.ok(delChar(SAVE.chars.length-1));
   }
 
   function fight(cls,ti){
-    const ch=make(cls,ti),g=baseG('field',45119,{auto:false});
+    const ch=make(cls,ti),g=baseG(scene,45119,{auto:false});
     const p=mkHero(g,charStats(ch),0,0,true),b=mkMob(g,'t_fei',40,48,0,{face:0});
     const a=mkHero(g,botSheet('warrior',40,'seal','QA'+(++seq)),10,0,false);
     a.hp=a.hpMax=100000;
@@ -99,13 +105,28 @@ function trial(){
     appearance(p,cls,ti);
     check.ok(khLegendReady(g,p));check.ok(!khLegendReady(g,a));
     for(const kind of ['arena','bg']){g.kind=kind;check.ok(!khLegendReady(g,p))}
-    g.kind='field';
+    g.kind=scene;
+    for(const mode of ['arena','bg','pvp']){g.mode=mode;check.ok(!khLegendReady(g,p))}
+    delete g.mode;
     const act=(id,target=b)=>doSkill(g,p,id,target);
     const count=kind=>g.ev.filter(e=>e.k==='khLegend'&&e.kind===kind&&e.key===cls+ti).length;
     const hits=()=>g.ev.filter(e=>e.k==='dmg'&&e.s===p.id&&e.t===b.id).map(e=>e.v);
     const amount=(type='d')=>g.led.m[p.id]?.[type][ch.eq.weapon]||0;
-    return {p,g,b,a,act,count,hits,amount};
+    const foe=(x,y=0,combat=true)=>{
+      const e=mkMob(g,'t_fei',40,x,y,{face:0});
+      e.hp=e.hpMax=1e8;e.combat=combat;return e
+    };
+    const shot=(id,target=b)=>{
+      const n=g.proj.length;act(id,target);
+      const pr=g.proj.splice(n,1)[0];check.ok(pr&&pr.tid===target.id,id+' 需要命中原目标');
+      g.led.at(p.id,pr.lsk);khProjectileDamage(g,p,target,pr);g.led.at(0);
+    };
+    const event=kind=>g.ev.findLast(e=>e.k==='khLegend'&&e.kind===kind);
+    const strike=(e,n,phys=1)=>Math.round(n*heroMul(g,p,e,{phys,khWeapon:1,khOr:1,nocrit:1})*p.pow*p.dmgK*(phys?1-e.armor:1));
+    return {p,g,b,a,act,count,hits,amount,foe,shot,event,strike};
   }
+  // 先保留原九种场景的所有断言，再对两种 PvE 环境分别验证新形态。
+  let scene='field';
   {
     const {p,g,b,a,act,count}=fight('warrior',0);
     for(let i=0;i<3;i++){g.t+=9;act('w_bash')}
@@ -185,6 +206,122 @@ function trial(){
     check.equal(count('devour'),1);check.equal(count('spring'),0);check.ok(!p.khShell);
     check.equal(amount(),Math.round(hits().slice(start,start+8).reduce((a,b)=>a+b,0)*.16));
   }
+  for(scene of ['field','dungeon'])wild();
+  function wild(){
+    {
+      const {p,g,b,foe,shot,hits,amount,count}=fight('mage',0);
+      shot('m_bolt');check.equal(p.khSoul.points,1);
+      shot('m_pyro');check.equal(p.khSoul.points,3);
+      const sum=hits().reduce((a,b)=>a+b,0);
+      g.t++;unitUpdate(g,b,1);check.equal(p.khSoul.points,3,'灼烧不充能');
+      check.equal(p.khSoul.sum,sum);
+      const idle=foe(70,0,false),far=foe(380),adds=[0,1,2,3].map(i=>foe(80+i*10));
+      shot('m_pyro');
+      const fire=(sum+hits().at(-2))*.12;
+      check.equal(count('firebird'),1);check.equal(p.khSoul.points,0);
+      check.equal(amount(),Math.round(fire)+3*Math.round(fire/2),'焚天只溅射三个交战目标');
+      check.equal(adds[3].taken+idle.taken+far.taken,0);
+      check.ok(!idle.combat);
+      for(let i=0;i<3;i++)shot('m_pyro');
+      check.equal(count('firebird'),2);check.equal(p.khSoul.sum+p.khSoul.points,0,'超出门槛也重置');
+    }
+    {
+      const {g,b,p,act,shot,count,hits,amount,foe,strike}=fight('mage',1);
+      act('m_counter');check.equal(p.khSoul.points,0);
+      shot('m_ice');g.t+=5.01;khLegendTick(g,p);check.equal(p.khSoul.points,0);
+      for(let i=0;i<4;i++)shot('m_bolt');
+      check.equal(count('sea'),0);shot('m_bolt');
+      check.equal(count('sea'),1);check.equal(p.khSoul.surge.until,g.t+4);
+      const far=foe(399),idle=foe(70,0,false);
+      shot('m_ice',far);check.equal(count('icebreak'),0,'洪流外不触发碎浪');
+      shot('m_ice');check.equal(count('icebreak'),1);check.equal(amount(),Math.round(hits().at(-2)*.1));
+      const extras=Array.from({length:5},(_,i)=>foe(60+i*10)),before=amount();
+      const tick=[b,...extras.slice(0,4)].reduce((n,e)=>n+strike(e,45,0),0);
+      g.t+=.25;
+      for(let n=1;n<=4;n++){
+        khLegendTick(g,p);check.equal(amount()-before,n*tick,'每秒最多波及五个交战目标');g.t++
+      }
+      khLegendTick(g,p);check.ok(!p.khSoul.surge);check.equal(extras[4].taken+idle.taken,0);
+      shot('m_ice');check.equal(count('icebreak'),1,'洪流结束没有碎浪');
+    }
+    {
+      const {g,p,b,act,count,hits,amount,event,foe}=fight('mage',2);
+      const adds=[0,1,2].map(i=>foe(100+i*30));
+      for(const n of [1,2]){
+        p.stk=n===1?null:{id:'charge',n:t2charge(p),t:4};
+        const old=amount(),start=hits().length;
+        act('m_chain');
+        check.equal(count('thunder'),n,'每次连环电只触发一次列缺');
+        check.equal(event('thunder').pts,n);check.equal(event('thunder').t,b.id);
+        check.equal(amount()-old,n*Math.round(hits()[start]*.65));
+        check.equal(hits().length-start,n+1);
+      }
+      check.ok(adds.every(e=>e.taken>0),'连环电弹跳必须命中其他目标');
+      check.ok(g.led.m[p.id].d.m_chain>0);
+    }
+    for(const single of [true,false]){
+      const {b,p,foe,act,count,amount,event,strike}=fight('hunter',0);
+      act('h_pierce');act('h_aim');act('h_pierce');
+      check.equal(p.khSoul.points,3);check.equal(count('sun'),0);
+      const idle=foe(120,0,false),off=foe(100,175),behind=foe(-20),far=foe(650);
+      const line=single?[]:[0,1,2,3].map(i=>foe(95+40*i));
+      act('h_aim');
+      check.equal(event('sun').pts,single?1:4);
+      check.equal(amount(),single?strike(b,498):[b,...line.slice(0,3)].reduce((n,e)=>n+strike(e,166),0));
+      check.equal(idle.taken+off.taken+far.taken+behind.taken+(line[3]?.taken||0),0);
+      check.equal(p.khSoul.points,0);
+    }
+    {
+      const {g,b,p,foe,act,count,hits,amount}=fight('hunter',1);
+      const other=foe(300);act('h_bite',other);check.equal(p.khSoul.points,2);
+      p.pet.x=b.x;p.pet.y=b.y;p.pet.t=0;petTick(g,p,TICK);
+      check.equal(p.khSoul.points,1,'普通撕咬换猎物重计');check.equal(p.khSoul.prey,b.id);
+      act('h_quick');check.equal(p.khSoul.points,2,'呼应计一层');
+      act('h_bite');check.equal(count('fang'),1);check.equal(p.khSoul.points,0);
+      check.equal(amount(),Math.round(hits().slice(0,3).reduce((a,b)=>a+b,0)*.35));
+      g.t++;unitUpdate(g,b,1);check.equal(p.khSoul.points,0,'流血不积爪痕');
+    }
+    for(const own of [false,true]){
+      const {b,p,a,act,amount,event,strike,count,hits}=fight('hunter',2);
+      act('h_quick');act('h_bomb');check.equal(p.khSoul.points,3);check.equal(count('feathers'),0);
+      addBuff(b,'poison',5,{by:own?p.id:a.id,dps:10,acc:0});
+      const n=hits().length;act('h_bomb');
+      check.equal(event('feathers').pts,Number(own));
+      check.equal(p.khSoul.points,1,'超过四羽的部分保留');
+      check.equal(hits().length-n,3);check.equal(amount(),3*strike(b,own?95:65),'只认自己的毒');
+    }
+    {
+      const {g,b,p,act,hits,amount,count}=fight('rogue',0);
+      p.cp=5;g.rnd=()=>.25;act('r_exec');check.equal(count('shade'),0);
+      b.shield=20;p.cp=5;g.rnd=()=>.2499;act('r_exec');
+      check.equal(count('shade'),1);check.equal(amount(),Math.floor(hits().at(-2)*.6),'残影只按扣血量');
+      b.shield=1e7;p.cp=5;act('r_exec');check.equal(count('shade'),1,'完全吸收不出残影');
+    }
+    {
+      const {p,a,g,b,act,foe,hits,count,amount}=fight('rogue',1);
+      act('r_poison');for(let i=0;i<5;i++){g.t++;unitUpdate(g,b,1)}
+      check.equal(count('viper'),0);check.equal(p.khSoul.points,5);
+      const wrong=foe(60),clean=foe(70),far=foe(390),adds=[80,90,100].map(x=>foe(x));
+      for(const e of [wrong,far,...adds])addBuff(e,'poison',8,{by:e===wrong?a.id:p.id,dps:22,acc:0});
+      g.t++;unitUpdate(g,b,1);
+      const poison=hits().slice(0,6).reduce((a,b)=>a+b,0)*.18;
+      check.equal(count('viper'),1);check.equal(p.khSoul.points,0);
+      check.equal(amount(),Math.round(poison)+2*Math.round(poison/2));
+      check.equal(wrong.taken+clean.taken+far.taken+adds[2].taken,0);
+      check.equal(adds[0].taken,Math.round(poison/2));check.equal(adds[1].taken,adds[0].taken);
+    }
+    {
+      const {p,g,b,act,hits,count,amount}=fight('rogue',2);
+      act('r_step');check.equal(count('eclipse'),1);check.equal(p.khSoul.until,4);check.equal(p.khSoul.cd,8);
+      act('r_cut');check.equal(count('wheel'),1);
+      const old=amount();check.equal(old,Math.round(hits().at(-2)*.16));
+      dealDmg(g,p,b,40,{melee:1,khPeriodic:'bleed'});dealDmg(g,p,b,60,{melee:1,khExtra:1});
+      g.t=4;act('r_flurry',p);act('r_cut');check.equal(count('eclipse'),1);check.equal(amount(),old);
+      g.t=8;act('r_flurry',p);check.equal(count('eclipse'),2);check.equal(p.khSoul.until,12);
+      g.t=16;act('r_phantom',b);check.equal(count('eclipse'),3);
+      refreshHero(g,charStats(make('rogue',0)));check.ok(!p.khSoul,'换主修清掉双轮');
+    }
+  }
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -194,4 +331,4 @@ const disk=new Map(),context={
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
 };
 new Script(js.replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(context,{timeout:12000});
-console.log('通过 · 九种传说武器形态、普通与英雄六版本、切换与升阶、面板、造型、实战触发和重载');
+console.log('通过 · 六职业十八种传说武器形态、普通与英雄六版本、切换与升阶、面板、造型、实战触发和重载');

@@ -79,9 +79,11 @@ function khNextKit(p,kit,eq,record){
   return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,6)};
 }
 // 与实际战斗采用同一套伙伴属性。兼顾职业、双戒指/饰品、主修、传说与套装。
-function khBotImprovement(profile,it,role){
+function khBotImprovement(profile,it,role,ti){
   if(!profile||!it)return null;
-  const {p,kit,lv}=profile,who={cls:p.c,eq:kit.eq,lv,role};
+  const {p,kit,lv}=profile;
+  ti=khGuildSpecIndex(p,role,{tree:ti});
+  const who={cls:p.c,eq:kit.eq,lv,role,tree:ti,flags:{khBranch:ti+1}};
   if(khKitKnown(p,kit,it.id))return null;
   const slot=khEquipSlot(who,it),old=kit.eq[slot]||'',prev=ITEM[old];
   if(!khCanSlot(who,it,slot)||prev?.legend)return null;
@@ -89,12 +91,12 @@ function khBotImprovement(profile,it,role){
   const value=itemScore(it,who)-itemScore(prev,who);
   if(value<=.001)return null;
   const eq={...kit.eq,[slot]:it.id};
-  const a=khGuildEffect(p,lv,kit.eq,role),b=khGuildEffect(p,lv,eq,role);
+  const a=khGuildEffect(p,lv,kit.eq,role,ti),b=khGuildEffect(p,lv,eq,role,ti);
   if(b.score<=a.score+.00001)return null;
   return {...profile,role,slot,old,eq,a,b,gain:b.score-a.score,value};
 }
 function khBotIntent(x,profile,it){
-  if(khBotImprovement(profile,it,x.guildRole))return 'need';
+  if(khBotImprovement(profile,it,x.guildRole,x.khTi))return 'need';
   if(profile&&khKitKnown(profile.p,profile.kit,it.id))x.khSkip='owned';
   else if(profile&&mayEquip({cls:x.cls,lv:profile.lv},it))x.khSkip='lower';
   return 'pass';
@@ -114,5 +116,5 @@ function khRollUpgrade(ch,q,r,x){
   if(x.guildId!==undefined)return khGuildUpgrade(ch,r,x);
   if(!Number.isInteger(x.khBot)||x.choice!=='need')return null;
   const profile=khBotProfile(ch,x.khBot===-1?undefined:x.khBot,x.n,x.cls,x.race,x.khLv,q.looks?.[r.rolls.indexOf(x)]?.eq);
-  return khBotImprovement(profile,ITEM[r.id],x.guildRole);
+  return khBotImprovement(profile,ITEM[r.id],x.guildRole,x.khTi);
 }

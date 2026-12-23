@@ -1,5 +1,10 @@
 // 战斗只从已结算的武器事件和角色状态取值。切换主修、团灭时和内核一起清理视觉。
 const KH_WEAPON_FX={
+  mage0:['真火','pyro','255,160,71',5],mage1:['潮汐','frostbolt','115,226,250',5],
+  mage2:['列缺','chain','188,171,255'],
+  hunter0:['日炎','aim','255,192,83',4],hunter1:['爪痕','bite','129,234,172',4],
+  hunter2:['流翎','quick','96,230,219',4],rogue0:['无相','stab','255,165,214'],
+  rogue1:['蚀骨','poison','188,233,93',6],rogue2:['隙影','flurry','193,166,255',0,8,'双轮追击'],
   warrior0:['山岳','ward','137,212,191',3],warrior1:['开天','gem','242,160,99'],
   warrior2:['战意','gem','225,113,100',3,14,'狂攻'],
   paladin0:['神御','ward','121,190,220',100,18,'守护领域'],paladin1:['曙光','ward','247,205,129',0,12],
@@ -12,11 +17,11 @@ function khWeaponStatus(g,u,add){
   const [label,ic,,max,cd,buff]=def,it=khLegendView(ITEM[u.flags.khWeapon||KH_LEGEND[u.cls]],u);
   const item={k:'khWeapon:'+key,ic,good:true,d:it.legendText};
   if(s.until>g.t&&buff){
-    add({...item,n:it.n+' · '+buff,t:s.until-g.t,T:6})
+    add({...item,n:it.n+' · '+buff,t:s.until-g.t,T:key==='rogue2'?4:6})
   }else if(s.cd>g.t){
     add({...item,n:it.n+' · 冷却',ic:'sx_stun',t:s.cd-g.t,T:cd})
   }else if(s.points>0&&max){
-    const t=key==='warrior2'?Math.max(0,s.last+5-g.t):0;
+    const t=key==='warrior2'||key==='mage1'?Math.max(0,s.last+5-g.t):0;
     add({...item,n:it.n+' · '+label,badge:max===100?s.points+'%':s.points+'/'+max,t,T:t?5:0})
   }
 }
@@ -26,9 +31,10 @@ function khWeaponEvent(g,e,p,t){
   const [label,,rgb,max,,buff]=def,{x,y,kind}=e;
   if(kind==='charge'){
     if(!FX.low&&key==='priest2')beam([x,y,utop(t)*.5],[p.x,p.y,38],rgb,.19);
-    if(key!=='priest2'||e.pts===7)ftext(p.x,p.y,utop(p)+12,label+' '+e.pts+'/'+max,'#ebcd9a',12,{life:.58});
+    if((key==='priest2'?e.pts===7:!khWildWeapon(key)||e.pts===max-1))ftext(p.x,p.y,utop(p)+12,label+' '+e.pts+'/'+max,'#ebcd9a',12,{life:.58});
     return
   }
+  if(khWildWeapon(key))return khWildEvent(g,e,p,t,def);
   if(kind==='ward'||kind==='dawn')return; // 沿用护盾和救急治疗的连线
   if(kind==='rift'){
     const a=Math.atan2(y-p.y,x-p.x);
@@ -54,6 +60,7 @@ function khWeaponEvent(g,e,p,t){
 function khWeaponGround(c,g,z){
   const u=g.player,s=u.khSoul,key=u.flags.khForm,def=KH_WEAPON_FX[key];
   if(!def||!u.alive)return;
+  if(khWildWeapon(key))return khWildPaint(c,g,z,u,key,def);
   const crack=key==='warrior1'&&g.khWeaponCrack,age=crack?g.t-crack.at:0;
   if(crack&&age>=.49){g.khWeaponCrack=null;return}
   if(!crack&&!(s?.key===key&&s.until>g.t))return;
@@ -100,3 +107,4 @@ function khWeaponGround(c,g,z){
   }
   c.restore()
 }
+/* @include ui/legend-wild.js */

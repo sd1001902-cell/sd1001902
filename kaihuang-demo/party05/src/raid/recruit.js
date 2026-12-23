@@ -96,8 +96,8 @@ const MEET = (() => {
   function setMember(g,u,m,s) {
     const key=khNewRaidRecruit(m,s.lv);
     if(key)(CH.khCrewGear||={})[key]={lv:s.lv,eq:{...s.gear.eq},log:[],seen:[]};
-    crewSet(g,u,s); khGuildBind(u);
-    u.tree=m.sp;u.meetSpec=specName(m);u.rep=crewRep(m);
+    crewSet(g,u,s);u.tree=m.sp;khGuildBind(u);
+    u.meetSpec=specName(m);u.rep=crewRep(m);
   }
   function apply(g,again) {
     if(!CH||!g||g.kind!=='dungeon'||!g.dg||!g.party)return false;

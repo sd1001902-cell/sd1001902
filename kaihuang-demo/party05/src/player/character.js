@@ -21,7 +21,7 @@ const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
 function charStats(ch,pvp=false) {
   const rating = {}; let armor=0;
   const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
-  for (const s of SLOTS) { const it = khLegendView(ITEM[ch.eq[s]],ch);
+  for (const s of SLOTS) { const it = khGearView(ITEM[ch.eq[s]],ch);
     if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&khSameGear(ch.eq[it.slot],it))) continue;
     if (it.setTier) {
       if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
@@ -108,7 +108,7 @@ function khCanSlot(ch,it,slot){
  return true
 }
 function itemScore(it,ch){
- if(!it)return -1; it=khLegendView(ITEM[it.id]||it,ch);
+ if(!it)return -1; it=khGearView(ITEM[it.id]||it,ch);
  const role=ch?.tal?roleOfChar(ch):ch?.role||CLS[ch?.cls]?.role||'dps', tank=role==='tank',heal=role==='heal';
  const a=it.green||{};
  const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51
@@ -407,7 +407,7 @@ function rollLoot(ch,boss,party,random=MRND,heroic=false) {
       const me=p.kind==='pc',profile=profiles[i];
       const x={n:p.name,cls:p.cls,race:p.race,fac:p.fac,me:+me,choice:me?'':'pass',v:0,dice:[]};
       if(profile){
-        x.khBot=p.soc??-1;x.khLv=profile.lv;x.guildRole=roleOf(p);
+        x.khBot=p.soc??-1;x.khLv=profile.lv;x.guildRole=roleOf(p);x.khTi=khGuildSpecIndex(profile.p,x.guildRole,p);
         x.choice=khBotIntent(x,profile,it);
       }
       return x;

@@ -44,9 +44,9 @@ const KH_AUTO_TASK={
 };
 // 秒伤按同等级无走位基准估算，乘各角色的实际天赋倍率、种族和装备。治疗量只记有效治疗。
 function khAutoUnit(W,row,lead){
-  const {p,lv,role}=row, c=p.c, tree=row.tree??khChatSpec(p,role);
+  const {p,lv,role}=row, c=p.c, tree=khGuildSpecIndex(p,role,row);
   const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
-  const eq=row.eq||p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
+  const eq=row.eq||p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role,tree);
   const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
   const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
   const crit=.15+gear.crit+T.crit+(race.crit||0)/100;

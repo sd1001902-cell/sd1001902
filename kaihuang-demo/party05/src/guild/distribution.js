@@ -3,7 +3,7 @@
 function khAutoNeed(u,it){
   const {p,m,lv,role}=u;
   if(!it||lv<(it.minLv||it.lv||1)||!canUse(p.c,it))return null;
-  const up=khBotImprovement({p,kit:p.kit,lv},it,role);
+  const up=khBotImprovement({p,kit:p.kit,lv},it,role,u.tree);
   return up?{p,m,lv,role,old:up.old,slot:up.slot,eq:up.eq,gain:up.value}:null;
 }
 function khAutoWear(g,u,it,boss,t,why){

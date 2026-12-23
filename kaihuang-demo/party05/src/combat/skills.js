@@ -217,7 +217,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
   if(id==='m_ice'&&!empowered&&u.khSu?.finger>G.t&&khSuOn(G,u)){
     empowered={mult:1.4,data:{shatter:true}};u.khSu.finger=0;
   }
-  if(id==='r_exec'&&u.flags?.khLegend==='rogue')khLegendState(u).hit=0;
+  if(id==='r_exec'&&u.flags?.khForm==='rogue0'&&khLegendReady(G,u))khLegendState(u).hit=0;
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 
   if(id==='m_chain'&&u.stk?.id==='charge'&&u.stk.n>=t2charge(u))khOrStake(G,u,tg);
@@ -297,7 +297,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'p_drain': addBuff(tg, 'drain', 6, { dps: 150 * m * u.pow, by: u.id, acc: 0, leech: .5 }); engage(G, tg, u); break;
     case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?KH_PYRO_PROC_DMG:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); break;
     case 'm_freeze': for (const e of foes(170)) { dealDmg(G, u, e, 420 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 4); else if (e.alive) addBuff(e, 'slow', 4) } break;
-    case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
+    case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {khThunder:i===0}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
   }
   if (u.t2) tal2After(G, u, id, tg);      /* 天赋第二层以后：放完技能顺手的事（21_tal2.js） */
 

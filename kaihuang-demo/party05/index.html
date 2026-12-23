@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="549920e3d9a1">
+<meta name="kh-ver" content="a363e316b2bb">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2467,7 +2467,7 @@ let gx = u.x - dcos(u.face) * 34 + 14, gy = u.y - dsin(u.face) * 34 + 16, stop =
 if (on) { gx = tg.x; gy = tg.y; stop = tg.r + 26; p.tid = tg.id }
 const dx = gx - p.x, dy = gy - p.y, d = len2(dx, dy);
 if (d > 420 && !on) { p.x = u.x; p.y = u.y } else if (d > stop) { const st = Math.min(d - stop, 215 * dt); p.x += dx / d * st; p.y += dy / d * st; p.walk += st * .11; p.mv = 1; p.face = datan2(dy, dx) } else p.mv = 0;
-p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,tg) }
+p.t -= khPetDelta(G,u,dt)*(khBurstKey(G,u)==='h_pack'?2:1); if (on && d <= stop + 14 && p.t <= 0 && (!G.raid || u !== G.player || G.khSwingUntil > G.t)) { p.t = 1.4; p.act = 'atk'; p.actT = 0; p.face = datan2(tg.y - p.y, tg.x - p.x); if (dealDmg(G, u, tg, 48 * p.k, { phys: 1, nocrit: 1, khFang:1 })) khArcBite(G,u,tg) }
 }
 function mkHero(G, ps, x, y, me) {
 const C = CLS[ps.cls];
@@ -2588,7 +2588,7 @@ pathBroken=!tg.khPathWall.amount && src && src.team!==tg.team;
 }
 if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; if (tg.shield <= 0) { if(tg.khWardSource)khHolyWardEnd(G,tg,src); if(src?.team===1&&tg.shK==='p_ward')khSuWardBroken(G,G.byId[tg.shU],tg); wardEnd(G, tg) } }
 abs+=pathAbs;
-if(src===G.player&&src?.flags?.khLegend==='rogue'&&src.actId==='r_exec'&&o.melee&&!o.khExtra)khLegendState(src).hit=d;
+if(src===G.player&&src?.flags?.khForm==='rogue0'&&khLegendReady(G,src)&&src.actId==='r_exec'&&o.melee&&!o.khExtra)khLegendState(src).hit=d;
 if(G.ks&&(o.av||o.ksAff))ksReviewHurt(G,tg,d,o,src);
 tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
 if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d > 0) {
@@ -2612,7 +2612,7 @@ if (tg.team === 0) G.calm = 0;
 if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);
 if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
 if (tg.hp <= 0) kill(G, tg, src);
-else if(khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
+else if(!o.khWeapon&&khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
 if(G.ks && src?.team===0 && tg.team===1 && tg.alive && tg.hp>0 && d>0 &&
 !o.ksAff && !o.khEcho && (tg.ksRage||tg.ksSoftUntil>G.t))ksExploit(G,tg,d);
 return crit ? -d - 1 : d;
@@ -2911,7 +2911,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
 if(id==='m_ice'&&!empowered&&u.khSu?.finger>G.t&&khSuOn(G,u)){
 empowered={mult:1.4,data:{shatter:true}};u.khSu.finger=0;
 }
-if(id==='r_exec'&&u.flags?.khLegend==='rogue')khLegendState(u).hit=0;
+if(id==='r_exec'&&u.flags?.khForm==='rogue0'&&khLegendReady(G,u))khLegendState(u).hit=0;
 if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 if(id==='m_chain'&&u.stk?.id==='charge'&&u.stk.n>=t2charge(u))khOrStake(G,u,tg);
 if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
@@ -2989,7 +2989,7 @@ case 'p_bell': addBuff(tg, 'bell', 5); break;
 case 'p_drain': addBuff(tg, 'drain', 6, { dps: 150 * m * u.pow, by: u.id, acc: 0, leech: .5 }); engage(G, tg, u); break;
 case 'm_pyro': addProj(G, u, tg, 'fire', 620, { dmg: 1300 * m * u.pow * (empowered?.data?.pyro||(empowered?.legacy?KH_PYRO_PROC_DMG:1)), hs: u.flags.hotstreak ? 1 : 0, big: 1, khFrom:id, khDot:'pyro', khDps:60*m*u.pow }); break;
 case 'm_freeze': for (const e of foes(170)) { dealDmg(G, u, e, 420 * m, {}); if (e.kind === 'mob' && e.alive) addBuff(e, 'root', 4); else if (e.alive) addBuff(e, 'slow', 4) } break;
-case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
+case 'm_chain': { let cur = tg; const hit = []; for (let i = 0; i < 4 && cur; i++) { dealDmg(G, u, cur, 285 * m, {khThunder:i===0}); hit.push(cur.id); let nx = null, bd = 220; for (const e of G.units) if (e.team === 1 && e.alive && !e.reset && hit.indexOf(e.id) < 0) { const d = dist(cur, e); if (d < bd) { bd = d; nx = e } } cur = nx } ev(G, { k: 'chain', u: u.id, ids: hit }); if(empowered?.data?.echo)khArcEcho(G,u,hit,m) } break;
 }
 if (u.t2) tal2After(G, u, id, tg);
 ev(G, { k: 'sk', u: u.id, id, t: tg ? tg.id : 0 });
@@ -5430,7 +5430,7 @@ if (low) healU(G, u, low, 520 * m); ev(G, { k: 't2', e: 'overflow', u: u.id });
 if (hasBuff(u, 't_corona')) for (const p of G.party) if (p.alive && p !== tg && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 520 * m * .2);
 S.inst = ''; break;
 }
-case 'h_quick': if (f.t_echo && foe && u.pet) { const p = u.pet; p.act = 'atk'; p.actT = 0; p.tid = foe.id; p.face = datan2(foe.y - p.y, foe.x - p.x); if (dealDmg(G, u, foe, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,foe); t2petBite(G, u, foe) } break;
+case 'h_quick': if (f.t_echo && foe && u.pet) { const p = u.pet; p.act = 'atk'; p.actT = 0; p.tid = foe.id; p.face = datan2(foe.y - p.y, foe.x - p.x); if (dealDmg(G, u, foe, 48 * p.k, { phys: 1, nocrit: 1, khFang:1 })) khArcBite(G,u,foe); t2petBite(G, u, foe) } break;
 case 'h_roll': if (f.t_rollshot) S.rollshot = 1; if (f.t_snake) addBuff(u, 't_snake', 4); break;
 case 'h_bite': if (f.t_beastking && foe) for (const e of t2foes(G, u, foe.x, foe.y, 120)) if (e !== foe) addBuff(e, 'bleed', khArcBeastBleed(G,u), { dps: khBiteBleed(u,m), by: u.id, acc: 0 }); break;
 case 'h_bomb': if (f.t_toxicburst && foe && !khArcDetonated(G,u)) u.t2z.push({ k: 'tox', x: foe.x, y: foe.y, r: 95, t: 1, dur: 1 }); break;
@@ -14655,7 +14655,7 @@ const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
 function charStats(ch,pvp=false) {
 const rating = {}; let armor=0;
 const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
-for (const s of SLOTS) { const it = khLegendView(ITEM[ch.eq[s]],ch);
+for (const s of SLOTS) { const it = khGearView(ITEM[ch.eq[s]],ch);
 if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&khSameGear(ch.eq[it.slot],it))) continue;
 if (it.setTier) {
 if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
@@ -14732,7 +14732,7 @@ if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
 return true
 }
 function itemScore(it,ch){
-if(!it)return -1; it=khLegendView(ITEM[it.id]||it,ch);
+if(!it)return -1; it=khGearView(ITEM[it.id]||it,ch);
 const role=ch?.tal?roleOfChar(ch):ch?.role||CLS[ch?.cls]?.role||'dps', tank=role==='tank',heal=role==='heal';
 const a=it.green||{};
 const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51
@@ -15012,7 +15012,7 @@ const rolls=party.map((p,i)=>{
 const me=p.kind==='pc',profile=profiles[i];
 const x={n:p.name,cls:p.cls,race:p.race,fac:p.fac,me:+me,choice:me?'':'pass',v:0,dice:[]};
 if(profile){
-x.khBot=p.soc??-1;x.khLv=profile.lv;x.guildRole=roleOf(p);
+x.khBot=p.soc??-1;x.khLv=profile.lv;x.guildRole=roleOf(p);x.khTi=khGuildSpecIndex(profile.p,x.guildRole,p);
 x.choice=khBotIntent(x,profile,it);
 }
 return x;
@@ -15677,7 +15677,7 @@ function khSetInfo(ch,it) {
   return {tier,name:KH_PATTERN[cls][tier-1][0],count:khSuitTotal(now),next:khSuitTotal(then),source:it.source,
     bonuses:[2,4,6].map((n,i)=>{
       const on=khSuitRank(now,n), to=khSuitRank(then,n);
-      return {on,to,...khSuitLines(cls,spec?.ti,to||on||tier)[i]};
+      return {on,to,...khSuitLines(cls,it.khSuitTi??spec?.ti,to||on||tier)[i]};
     })};
 }
 // 换下套装件会掉效果或掉档时，说清楚掉了什么
@@ -15714,23 +15714,27 @@ function khSetSummary(ch) {
     (on.length?on.map(k=>k+' 件 T'+khSuitRank(c,k)).join('　'):'再穿 1 件激活')+'</span>　图鉴 ›</button>';
 }
 function khSetDesc(ch,it) {
+  it=khGearView(it,ch);
   const a=khSetInfo(ch,it);
-  return '<b class="q3">'+it.n+'</b>　'+SLOT_N[it.slot]+' · 装等 '+it.il+' · 40 级　'+itStats(it)+'<br>'+
+  return '<b class="q3">'+it.n+'</b>　'+SLOT_N[it.slot]+' · 装等 '+it.il+' · 40 级　'+khItemLines(it,ch)+'<br>'+
     '<button class="khSetLink" data-slotname="'+it.slot+'" data-goset="'+a.tier+'">'+khSetTip(ch,it)+'　<span class="gold">图鉴 ›</span></button>';
 }
-function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=cls===CH.cls?khSpec(CH)?.ti||0:0) {
+function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=khSuitTree(CH,cls)) {
   const data=KH_WARDROBE[tier], dg=DUNGEON[data.dg], list=dg.stages.map(s=>ITEM[khSetDrop(s.boss,cls,heroic)]).filter(Boolean);
   const a=khSetInfo(CH,list[0]), eq={}, worn=it=>CH.eq[it.slot]===it.id;
   if (CH.cls===cls) Object.assign(eq,CH.eq);for (const it of list) eq[it.slot]=it.id;
   if (typeof pick==='string') pick=list.findIndex(it=>it.slot===pick);
   if (!Number.isInteger(pick) || !list[pick]) { pick=list.findIndex(it=>!hasItem(CH,it.id)); if(pick<0)pick=list.length-1 }
-  const item=list[pick], mine=CH.cls===cls;
+  const item=khSuitFormView(list[pick],ti), mine=CH.cls===cls;
+  const totals={};
+  for(const part of list)for(const [key,n] of Object.entries(khSuitFormView(part,ti).green))totals[key]=(totals[key]||0)+n;
+  const attrs=Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,n])=>KH_GREEN_N[k]+' +'+n).join('　');
   const w=Math.max(410,Math.min(640,LW-SAFE.l-SAFE.r-82));
   const tabs=(KH_TIERS.map(t=>'<button class="'+(tier===t?'sel':'')+'" data-khtier="'+t+'">T'+t+'</button>').join('')+
     CLS_LIST.map(k=>'<button class="'+(k===cls?'sel':'')+'" data-khclass="'+k+'">'+clsN(k,CH.fac)+'</button>').join('')+
     '<button data-khsetmode aria-label="切换团本难度" aria-pressed="'+heroic+'" class="'+(heroic?'sel':'')+'">'+(heroic?'英雄':'普通')+' ⇄</button>');
   const counts=khSuitCounts(CH), specs='<div class="khSSpec">'+TREE[cls].map((t,i)=>'<button class="'+(i===ti?'sel':'')+'" data-khti="'+i+'">'+t.n+'</button>').join('')+'</div>';
-  const bonus=specs+khSuitLines(cls,ti,tier).map(b=>'<div class="khSB'+(mine&&ti===(khSpec(CH)?.ti||0)&&khSuitRank(counts,b.n)>=tier?' active':'')+'"><b>'+b.n+' 件</b><span><i>'+b.name+'</i>'+b.text+'</span></div>').join('');
+  const bonus=specs+khSuitLines(cls,ti,tier).map(b=>'<div class="khSB'+(mine&&ti===khSuitTree(CH,cls)&&khSuitRank(counts,b.n)>=tier?' active':'')+'"><b>'+b.n+' 件</b><span><i>'+b.name+'</i>'+b.text+'</span></div>').join('');
   const grid=list.map((it,i)=>{
     const status=worn(it)?'已穿':CH.bag.includes(it.id)?'背包':'';
     return '<button class="khSC'+(pick===i?' sel':'')+'" data-khpiece="'+i+'">'+cvs('data-it="'+it.id+'"',32)+
@@ -15738,8 +15742,8 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=cls===C
   }).join('');
   popup('', '<div class="khSets" style="width:'+w+'px"><div class="khSTabs">'+tabs+'</div>'+
     '<div class="khSBody"><button class="khSOpen" data-khpreview>'+cvs('id="khSetModel"',104,98)+'<span>外观预览 ›</span></button><div class="khSStats"><div class="khSName"><b>'+a.name+'</b> <span>'+dg.n+' · 40 级</span><span class="gold">'+(mine?'已穿 '+a.count+'/6':'试穿')+'</span></div>'+
-      bonus+'</div></div><div class="khSGrid">'+grid+'</div>'+
-    '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+itStats(item)+'</div></div>',
+      bonus+'<div class="khSuitTotal"><b>'+TREE[cls][ti].n+' · 六件绿字</b>　'+attrs+'</div></div></div><div class="khSGrid">'+grid+'</div>'+
+    '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+khItemLines(item,CH)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
   const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq,khLegendFormView(ITEM[eq.weapon],ti)),false);
   const choose=(t,c,i,s=c===cls?ti:undefined)=>{sfx('click');khSetsPage(back,t,c,i,heroic,s)};
@@ -15858,6 +15862,7 @@ if (typeof document!=='undefined') document.head.insertAdjacentHTML('beforeend',
 .khSC b{display:flex;align-items:center;justify-content:space-between;font:600 12px var(--serif)}
 .khSC small{font:10px system-ui}
 .khSC em{display:block;color:#b0a18b;font-size:11px;font-style:normal}
+.khSuitTotal{font-size:11px;line-height:16px;color:#9ddaa8;border-top:1px solid #493e2e;margin-top:3px;padding-top:2px}.khSuitTotal b{color:#e9cd94}
 .khSDetails{line-height:17px;color:#ccc2ad;font-size:11px}
 .khSDetails b{font:700 13px var(--serif)}
 </style>`);
@@ -16201,9 +16206,9 @@ return u.khSteed
 const KH_LEGEND={}, KH_STORIES={
 warrior:['不周山·镇天','不周倾覆的那一日，守门人将最后一块山石嵌在了盾上。','格挡积 1 层山岳，盾击每 8 秒也可积 1 层。满 3 层时施放铁壁或盾反，为近处全队提供 6 秒、各自生命上限 8% 的护盾。','block vers','62777a 283138 f3c47c 81ecd4'],
 paladin:['扶桑·曙光','扶桑最东的一枝，曾为彻夜守城的人留住一线晨光。','圣疗或普照治疗生命低于 35% 的队友后，额外恢复其生命上限的 14%，每 12 秒一次。','haste mastery','e9ad54 863c23 fff1b1 ffd15b'],
-hunter:['后羿·落日','弓弦上系着最后一缕暮色。引满时，天边又有一轮金乌。','瞄射或穿云箭积蓄日炎。每第 4 箭追加贯穿日矢，沿途最多命中 4 个交战目标，各造成 166% 强度伤害。','crit haste','b94824 49221f ffd282 ffa53f'],
+hunter:['后羿·落日','弓弦上系着最后一缕暮色。引满时，天边又有一轮金乌。','瞄射或穿云箭积蓄日炎。每第 4 箭追加贯穿日矢，沿途最多命中 4 个交战目标，各造成 166% 强度伤害。直线上只有主目标时，伤害提高至 498% 强度。','crit haste','b94824 49221f ffd282 ffa53f'],
 rogue:['九尾·无相','月下不见刃，只见九道重叠的影子。','处决有 25% 几率唤出残影，追加一次相当于本次实际伤害 60% 的攻击。','crit pen','755074 24182f f7d8b3 f3a6db'],
-mage:['共工·覆海','不周山巅的雨，从未落尽。','连续施放 5 次攻击法术，间隔不超过 5 秒，在目标处引来洪流。4 秒内每秒造成 45% 强度伤害，最多波及 5 个交战目标。','haste mastery','2c7594 132d52 a1e5fc 62ecd9'],
+mage:['共工·覆海','不周山巅的雨，从未落尽。','连续施放 5 次攻击法术，间隔不超过 5 秒，在目标处引来洪流。4 秒内每秒造成 45% 强度伤害，最多波及 5 个交战目标。冰刺命中洪流中的敌人时，碎浪追加本击 10% 的伤害。','haste mastery','2c7594 132d52 a1e5fc 62ecd9'],
 priest:['女娲·补天','五色石最后的碎片，仍在替凡人缝合天隙。','施放群愈或回春后，附近队友每秒恢复各自生命上限的 1.5%，持续 6 秒，冷却 12 秒。','mastery mana','418978 1b4852 f6d796 91f4c8']
 };
 for(const cls in KH_STORIES){
@@ -16306,6 +16311,41 @@ if(g.t-s.last>5)s.points=0;
 s.last=g.t;
 if(++s.points<3){khPulse(g,u,u,'charge',s.points);return}
 s.points=0;s.until=g.t+6;s.cd=g.t+14;khPulse(g,u,u,'frenzy')
+}else if(key==='mage0'&&(o.khFrom==='m_bolt'||o.khFrom==='m_pyro')&&!o.khPeriodic){
+const s=khLegendState(u);
+s.points+=o.khFrom==='m_pyro'?2:1;s.sum=(s.sum||0)+d;
+if(s.points<5){khPulse(g,u,u,'charge',s.points);return}
+const fire=s.sum*.12;
+s.points=s.sum=0;
+khLegendEcho(g,u,t,fire);
+for(const e of khOrFoes(g,t.x,t.y,120,t).slice(0,3))khLegendEcho(g,u,e,fire*.5);
+khPulse(g,u,t,'firebird')
+}else if(key==='mage1'&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter')){
+const sea=u.khSoul?.surge;
+if(sea?.until>g.t&&dist(t,sea)<138+t.r){
+khLegendEcho(g,u,t,d*.10);khPulse(g,u,t,'icebreak')
+}
+}else if(key==='mage2'&&o.khThunder){
+const n=u.stk?.id==='charge'&&u.stk.n>=t2charge(u)?2:1;
+for(let i=0;i<n;i++)khLegendEcho(g,u,t,d*.65);
+khPulse(g,u,t,'thunder',n)
+}else if(key==='hunter1'&&(o.khFang||o.khFrom==='h_bite')&&u.pet&&!o.khPeriodic){
+const s=khLegendState(u);
+if(s.prey!==t.id){s.sum=s.points=0;s.prey=t.id}
+s.sum+=d;s.points+=o.khFang?1:2;
+if(s.points<4){khPulse(g,u,u,'charge',s.points);return}
+khLegendEcho(g,u,t,s.sum*.35);s.sum=s.points=0;khPulse(g,u,t,'fang')
+}else if(key==='rogue1'&&o.khPoison){
+const s=khLegendState(u);
+s.sum=(s.sum||0)+d;
+if(++s.points<6){khPulse(g,u,u,'charge',s.points);return}
+const poison=s.sum*.18;
+s.sum=s.points=0;khLegendEcho(g,u,t,poison);
+for(const e of khOrFoes(g,t.x,t.y,150,t).filter(e=>hasBuff(e,'poison',u.id)?.t>0).slice(0,2))khLegendEcho(g,u,e,poison*.5);
+khPulse(g,u,t,'viper')
+}else if(key==='rogue2'&&o.melee&&!o.khPeriodic&&u.khSoul?.until>g.t){
+khLegendEcho(g,u,t,d*.16);
+if(!(u.khSoul.fx>g.t)){u.khSoul.fx=g.t+.23;khPulse(g,u,t,'wheel')}
 }else if(key==='priest2'&&(o.khPeriodic==='sear'||o.khPeriodic==='drain')){
 const s=khLegendState(u);
 s.sum=(s.sum||0)+d;
@@ -16334,7 +16374,9 @@ if(s.key!=='paladin0'&&s.key!=='priest1'||dist(s,t)>160)return 1;
 return s.key==='priest1' ? .92 : (t===u ? .9 : .95)
 }
 function khLegendStrike(g,u,e,amount,phys,raw){
-if(e?.alive&&e.team===1&&e.combat&&!e.reset&&!e.fly&&!e.down)dealDmg(g,u,e,amount,{nocrit:1,phys,raw,khEcho:raw})
+if(!khOrFoe(e)||!e.combat||e.hp<=0||!khLegendReady(g,u))return;
+const args=[g,u,e,amount,{nocrit:1,phys,raw,khEcho:raw,khWeapon:1,khOr:1}];
+return g.led?ledRun(g,u,u.flags.khWeapon,dealDmg,null,args,0):dealDmg(...args)
 }
 function khLegendAct(g,u,id,tg){
 if(!khLegendReady(g,u))return;
@@ -16349,24 +16391,33 @@ if((id==='p_prayer'&&!u.flags.t_hexflame||id==='p_bloom')&&s.cd<=g.t){
 s.cd=g.t+12;s.until=g.t+6;s.next=g.t+1;s.left=6;khPulse(g,u,u,'spring')
 }
 break;
-case 'hunter':{
-if(!(id==='h_aim'||id==='h_pierce')||!tg||tg.team!==1)return;
+case 'hunter2':{
+if((id!=='h_quick'&&id!=='h_bomb')||!khOrFoe(tg)||!tg.combat)return;
+s.points+=id==='h_bomb'?2:1;
+if(s.points<4){khPulse(g,u,u,'charge',s.points);return}
+s.points-=4;
+const poison=hasBuff(tg,'poison',u.id)?.t>0;
+for(let i=0;i<3;i++)khLegendStrike(g,u,tg,poison?95:65,1,0);
+khPulse(g,u,tg,'feathers',poison?1:0);break
+}
+case 'hunter0':{
+if(!(id==='h_aim'||id==='h_pierce')||!tg||tg.team!==1||tg.reset||tg.fly||tg.down)return;
 if(++s.points<4){khPulse(g,u,u,'charge',s.points);return}
 s.points=0;
-const inv=1/Math.max(1,dist(u,tg)),dx=(tg.x-u.x)*inv,dy=(tg.y-u.y)*inv;
-khLegendStrike(g,u,tg,166,1,0);
-let left=3;
-for(const e of g.units){
-if(e===tg||e.team!==1||!e.alive||!e.combat||e.reset)continue;
-const x=e.x-u.x,y=e.y-u.y,d=x*dx+y*dy;
-if(d>0&&d<560&&Math.abs(x*dy-y*dx)<e.r+25){khLegendStrike(g,u,e,166,1,0);if(!--left)break}
+const line=khOrLine(g,u,tg,560,25,tg).slice(0,3);
+khLegendStrike(g,u,tg,line.length?166:498,1,0);
+for(const e of line)khLegendStrike(g,u,e,166,1,0);
+khPulse(g,u,tg,'sun',line.length+1);break
 }
-khPulse(g,u,tg,'sun');break
+case 'rogue2':
+if((id==='r_step'||id==='r_phantom'||id==='r_flurry')&&s.cd<=g.t){
+s.until=g.t+4;s.cd=g.t+8;khPulse(g,u,u,'eclipse')
 }
-case 'rogue':
+break;
+case 'rogue0':
 if(id==='r_exec'&&tg?.alive&&s.hit>0&&g.rnd()<.25){khLegendStrike(g,u,tg,Math.floor(s.hit*.6),0,1);khPulse(g,u,tg,'shade')}
 s.hit=0;break;
-case 'mage':
+case 'mage1':
 if(id==='m_counter'||!(SK[id]?.tg==='enemy'||id==='m_ring'||id==='m_freeze'))return;
 if(!tg&&!g.units.some(e=>e.team===1&&e.alive&&e.combat&&!e.reset&&dist(u,e)<=170+e.r))return;
 if(g.t-s.last>5)s.points=0;
@@ -16380,7 +16431,7 @@ khPulse(g,u,pos,'sea');break
 function khLegendTick(g,u){
 const s=u.khSoul;if(!s)return;
 if(!khLegendReady(g,u)){u.khSoul=null;return}
-if((s.key==='mage'||s.key==='warrior2')&&g.t-s.last>5)s.points=0;
+if((s.key==='mage1'||s.key==='warrior2')&&g.t-s.last>5)s.points=0;
 if(s.key==='priest0'&&s.left>0&&g.t+1e-7>=s.next){
 s.next++;s.left--;
 for(const p of g.party)if(p.alive&&dist(p,u)<=HEAL_RANGE)khLegendHeal(g,u,p,.015)
@@ -16390,12 +16441,12 @@ if(g.t>=f.until){s.surge=null;return}
 if(!f.n||g.t<f.next)return;
 f.n--;f.next+=1;
 let left=5;
-for(const e of g.units)if(e.team===1&&e.alive&&e.combat&&!e.reset&&dist(e,f)<138+e.r){
+for(const e of g.units)if(khOrFoe(e)&&e.combat&&dist(e,f)<138+e.r){
 khLegendStrike(g,u,e,45,0,0);if(!--left)break
 }
 }
 function khLegendReset(g){
-g.khWeaponCrack=null;
+g.khWeaponCrack=g.khWeaponTrails=null;
 for(const p of g.party){p.khShell=0;p.khUntil=0;p.khCaster=0;p.khSoul=null}
 }
 const KH_RARE_BY_BOSS=Object.create(null);
@@ -16635,6 +16686,21 @@ if(!ch.khStash.length)delete ch.khStash;
 return true;
 }
 const KH_LEGEND_FORMS={
+mage:[
+['祝融·焚天','金乌焰杖','crit mastery','b53520 441322 ffd372 ff6233','赤鸟敛翼，日轮在杖尖越缩越小，直到一粒火种坠地。','炎弹直接命中积 1 点真火，炎爆积 2 点。集满 5 点，金乌俯冲，追加这轮累计直接伤害的 12%，周围 120 码内最多 3 个其他交战目标各受一半。多出的点数不保留。'],
+['共工·覆海','冰潮三叉戟','haste mastery','2c7594 132d52 a1e5fc 62ecd9',KH_STORIES.mage[1],KH_STORIES.mage[2]],
+['雷公·列缺','悬鼓雷杖','crit haste','7553ba 241b53 d0baff aeb1ff','两枚铜鼓隔空相扣，云层便裂作两半。','连环电首次命中主目标时劈下天雷，追加本击 65% 的伤害。命中时充能已满，再落一道同等伤害的天雷。弹跳不重复触发。']
+],
+hunter:[
+['后羿·落日','金乌长弓','crit haste','b94824 49221f ffd282 ffa53f',KH_STORIES.hunter[1],KH_STORIES.hunter[2]],
+['白泽·同狩','兽骨反曲弓','crit mastery','426957 182f29 f9dda2 75e6ae','兽牙刻成弓梢，一声弦响，林中便有了回声。','契兽普通撕咬、呼应各积 1 道爪痕，扑咬直接命中积 2 道。集满 4 道，白泽撕击当前猎物，追加这轮撕咬总伤害的 35%。更换猎物重计，多出的爪痕不保留。'],
+['毕方·流翎','青羽机弩','haste pen','297479 13283f f1cf81 45efdb','青羽藏在弩臂中，逆风而出，循毒而归。','速射出手积 1 羽，投出爆裂陷阱积 2 羽。每满 4 羽发射 3 枚追矢，各造成 65% 强度的物理伤害。目标带有你的毒时，每枚提高至 95%。']
+],
+rogue:[
+['九尾·无相','狐尾双匕','crit pen','755074 24182f f7d8b3 f3a6db',KH_STORIES.rogue[1],KH_STORIES.rogue[2]],
+['相柳·蚀骨','蛇牙双刺','mastery haste','47902f 163326 c3ee63 87eb49','两条银蛇伏在腕下，每一滴毒都沿刃脊流向同一处。','你的毒伤每命中 6 次，相柳噬咬最后的目标，追加这 6 次毒伤总和的 18%。150 码内最多 2 个同样带有你的毒的其他交战目标各受一半追加伤害。'],
+['烛阴·隙影','日月双轮','crit haste','5747a4 201a37 e8ddef a47bff','一轮追昼，一轮逐夜。两刃相交时，影子也会转身。','施放影步、无影或疾风后，双轮追击 4 秒，期间每次近战直接命中追加本击 16% 的伤害。从发动时起冷却 8 秒。']
+],
 warrior:[
 ['不周山·镇天','剑盾','block vers','62777a 283138 f3c47c 81ecd4',KH_STORIES.warrior[1],KH_STORIES.warrior[2]],
 ['盘古·开天','双手巨斧','crit pen','805442 302733 f2c58a f88949','斧过山脊，岩缝里还留着开天时的火。','断岳命中带有至少 3 层自身破甲的敌人，裂地追加本击 15% 的伤害。目标生命不高于 30% 时改为 30%。周围 130 码内最多 3 个其他敌人各受一半追加伤害。'],
@@ -16673,6 +16739,45 @@ if(!it?.legend||!KH_LEGEND_FORMS[it.setCls]||!ch||ch.cls!==it.setCls)return it;
 const ti=ch.flags?.khForm?Number(ch.flags.khForm.slice(-1)):
 ch.flags?.khBranch?ch.flags.khBranch-1:khSpec(ch)?.ti??0;
 return khLegendFormView(it,ti)
+}
+const KH_SUIT_PREF={
+warrior:['block mastery vers parry','pen crit mastery haste','crit haste pen mastery'],
+paladin:['mastery block vers parry','haste mastery mana crit','crit mastery haste vers'],
+hunter:['crit pen mastery haste','mastery crit haste pen','haste vers crit pen'],
+rogue:['crit pen haste vers','mastery haste crit vers','haste crit pen mastery'],
+priest:['mastery mana haste crit','haste mastery vers mana','mastery haste crit vers'],
+mage:['crit mastery haste vers','mastery haste crit vers','haste crit mastery vers']
+};
+const KH_SUIT_PAIR={head:[1,0],shoulder:[1,2],chest:[0,2],hands:[1,3],legs:[0,3],feet:[2,0]};
+const KH_SUIT_VIEWS=new WeakMap();
+function khSuitFormView(it,ti){
+if(!it?.setTier||!Number.isInteger(ti))return it;
+const src=ITEM[it.id]||it,pref=KH_SUIT_PREF[src.setCls]?.[ti],pair=KH_SUIT_PAIR[src.slot];
+if(!pref||!pair)return src;
+let views=KH_SUIT_VIEWS.get(src);
+if(!views){views=[];KH_SUIT_VIEWS.set(src,views)}
+if(views[ti])return views[ti];
+const keys=pref.split(' '),affix=pair.map(i=>keys[i]),pts=Object.values(src.green);
+const green={[affix[0]]:pts[0],[affix[1]]:pts[1]};
+return views[ti]={...src,khSuitTi:ti,affix,green,crit:(green.crit||0)/10}
+}
+function khSuitTree(ch,cls){
+if(!ch||ch.cls!==cls)return 0;
+const ti=ch.flags?.khBranch-1;
+if(Number.isInteger(ti)&&ti>=0&&ti<3)return ti;
+if(ch.tal){
+const main=khSpec(ch);
+if(main)return main.ti;
+const totals=TREE[cls].map((_,i)=>talSpent(ch,i));
+return totals.indexOf(Math.max(...totals))
+}
+if(Number.isInteger(ch.tree)&&TREE[cls]?.[ch.tree])return ch.tree;
+return Math.max(0,TREE[cls].findIndex(t=>(t.role||CLS[cls].role)===ch.role))
+}
+function khGearView(it,ch,preview){
+if(it?.setTier)return khSuitFormView(it,preview??khSuitTree(ch,it.setCls));
+if(!it?.legend)return it;
+return preview==null?khLegendView(it,ch):khLegendFormView(it,preview)
 }
 const KH_ORANGE_RATE=.01, KH_ORANGE_PITY=150, KH_ORANGE_IL=60, KH_ORANGE_SHARDS=3;
 const KH_ORANGE_PLACES=['tiangui','youdu','tianqing','night'];
@@ -17488,7 +17593,7 @@ let best=null;
 if(won)for(const id of KS_BASE[k.dg]){
 const it=ITEM[ksItemId(id,layer)];
 if(!it||!canUse(p.c,it))continue;
-const v=khBotImprovement(profile,it,role);
+const v=khBotImprovement(profile,it,role,khGuildSpecIndex(p,role,u));
 if(!v)continue;
 const was=ITEM[v.old]?.il||0;
 if(it.il<=was||best&&(was>best.was||was===best.was&&v.gain<=best.gain))continue;
@@ -17729,9 +17834,10 @@ healU(g,src,src,d*src.sec.leech,1)
 }
 function khItemLines(it,ch){
 if(!it)return '';
-if(!it.khForm)it=khLegendView(it,ch);
+if(!it.khForm&&it.khSuitTi==null)it=khGearView(it,ch);
 const cls=it.setCls||((ch&&canUse(ch.cls,it))?ch.cls:null);
-const role=it.khForm?TREE[cls][it.formTi].role:ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
+const ti=it.khSuitTi??it.formTi;
+const role=ti!=null?(TREE[cls][ti].role||CLS[cls]?.role):ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
 const primary=cls?khMainName(cls,role):it.at==='plate'?'力量':it.at==='leather'?'敏捷':it.at==='cloth'?'智力':'主属性';
 const main=[];
 if(it.wspd)main.push('伤害 '+it.wmin+'–'+it.wmax,'速度 '+it.wspd.toFixed(2),'秒伤 '+((it.wmin+it.wmax)/2/it.wspd).toFixed(1));
@@ -25460,8 +25566,9 @@ function mage(A,T,t,a,head){
 const {c,P,L,E,G,R,X}=A,s=Math.sin;
 const priest=A.role==='priest',east=A.east,ride=!!A.riding;
 const key=A.act==='cast'?A.skill:'';
-const frost=key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
-const storm=key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
+const staffForm=A.item('weapon')?.khForm,restingForm=!key&&staffForm;
+const frost=restingForm==='mage1'||key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
+const storm=restingForm==='mage2'||key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
 const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
 const flare=key==='m_pyro'||key==='m_firering'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
 const shadeCast=key==='p_drain'||key==='p_soulburn',strike=key==='p_smite'||shadeCast;
@@ -25720,7 +25827,8 @@ A.part('hands');
 draw('M17 -22 27 -25 36 -12 25 -2Z',wrists?linen:night,1.9);
 L('M19 -19 26 -7',wrists?brass:sun,1.45);
 if(cuff>0&&cuff<5&&!A.low)L('M21 -23 30 -10',brass,cuff<3?1.6:3);
-X(33,-18,.225+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0),staff,1.05,1.02)
+const tilt=(!priest&&staffForm&&!ride) ? .155 : 0;
+X(33,-18,.225+tilt+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0),staff,1.05,1.02)
 });
 X(0,0,0,()=>{
 A.part('chest');
@@ -25826,7 +25934,7 @@ A.part('hands');
 P('M-57 16 -46 0 -41 5 -52 21Z',wrists?G(-50,3,-53,19,cream,brass,light):leather,ink,1.9);
 A.part('');
 X(-65,-18+1.7*wind-7*cast,.025*flow,()=>{
-const ember=flare||(!key&&T);
+const ember=flare||restingForm==='mage0'||(!key&&T&&!restingForm);
 const fire=ember?'#fc681a':arcane||storm?'#bc90ff':'#4aabfa';
 if(!A.low)E(0,0,25,25,R(0,1,25,fire+'9a',fire+'42',fire+'00'));
 if(frost){
@@ -26110,13 +26218,15 @@ crest(bracer,0,12,.68,-.2);
 });
 }
 const recoil=release*up;
+const bowMetal=hunter&&A.item('weapon'),bowForm=bowMetal?.khForm,crossbow=bowForm==='hunter2';
+const drawLength=crossbow?56:97;
 const clear=ride?(A.saddle?.clearance||.4):0;
-const angle=(.32+.035*wind-.05*stride-.2*clear)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
-const bx=70+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
+const angle=((crossbow?.11:.32)+.035*wind-.05*stride-.2*clear)*(1-up)+(rain?-.34:snap?.17:aim?-.04:0)*up-.065*recoil;
+const bx=70+(crossbow?17:bowForm?6:0)*(1-up)+(rain?29:snap?9:aim?24:20)*up-4*stride*(1-up)-3*recoil;
 const by=-104-(rain?43:snap?15:aim?32:26)*up+3*breathe*(1-up)-5*recoil-11*clear;
 let specialBow=false;
 function stringX(){return specialBow&&Number.isFinite(A.bowTipX)?A.bowTipX:-26}
-function nock(){return stringX()*(1-pull)-97*pull}
+function nock(){return stringX()*(1-pull)-drawLength*pull}
 function drawString(){
 if(!pull&&!specialBow){
 L('M-26-79V79',ink,2.1);
@@ -26127,7 +26237,7 @@ const d=new Path2D();
 const endX=stringX();
 const endY=specialBow&&Number.isFinite(A.bowTipY)?Math.abs(A.bowTipY):79;
 d.moveTo(endX,-endY);d.lineTo(nock(),-2);d.lineTo(endX,endY);
-L(d,ink,2.05);L(d,'#f3dcaa',.95);
+L(d,ink,2.05);L(d,bowForm?bowMetal.c4:'#f3dcaa',bowForm?1.4:.95);
 }
 function huntBow(){
 sleeve(26,-136,46+(rain?19:13)*up,-99-(rain?46:snap?18:34)*up,bx,by,true);
@@ -26256,7 +26366,7 @@ const elbow=-48+49*up-49*draw*up+stride*9*(1-up);
 X(x,y,0,()=>{
 if(hunter){
 huntBow();
-const anchor=stringX()*(1-draw)-97*draw;
+const anchor=stringX()*(1-draw)-drawLength*draw;
 nearX=(-39+12*stride)*(1-up)+(bx+anchor*Math.cos(angle)-9*release)*up;
 nearY=-74*(1-up)+(by+anchor*sn(angle)-2+6*release)*up;
 }
@@ -26401,7 +26511,7 @@ X(bx,by,angle,()=>{
 drawString();
 if(action>=.15&&action<.5){
 X(nock(),-2,0,()=>{
-const tip=53+57*pull;
+const tip=crossbow?92+32*pull:53+57*pull;
 X(0,0,0,()=>{
 L('M0 0H80',ink,3.6);L('M0 0H80',shine,1.4);
 },tip/80,1);
@@ -26699,7 +26809,7 @@ for(let j=0;j<3;j++)A.X(17-j*16,-19-j*10+spin*7,0,()=>P('M0 -11L3 -2L8 0L2 3L0 1
 if(!s||(!s.legend&&!s.u)||s.id.startsWith('set3_')||(off&&!s.off))return false;
 const c=A.c,fac=s.E?'star':'seal',u=s.u;
 if(s.k==='bow'||s.k==='jiaogong'){
-const k=scale*(u==='r2_bow'||u==='q2_bow'?2.58:u==='b_y8_bow'||u==='tg3_bow'?3.56:3.14);
+const k=scale*(s.khForm==='hunter2'?2.91:s.khForm==='hunter0'?3.36:u==='r2_bow'||u==='q2_bow'?2.58:u==='b_y8_bow'||u==='tg3_bow'?3.56:3.14);
 const grip=s.legend?1.5:4;
 c.save();
 try{
@@ -26712,7 +26822,10 @@ return ok;
 }
 let k;
 if(off&&s.off!=='dagger')k=4.26;
+else if(s.khForm==='rogue1')k=2.97;
+else if(s.khForm==='rogue2')k=3.36;
 else if(s.khForm==='warrior2'||s.k==='dagger')k=3.18;
+else if(s.legend==='mage'&&s.khForm)k=s.khForm==='mage1'?3.67:3.73;
 else if(s.khForm==='paladin1')k=3.55;
 else if(s.k==='sword'||s.k==='dao')k=3.42;
 else if(s.k==='hammer'||s.k==='gua')k=u==='q1_mace'?2.88:3.17;
@@ -27028,7 +27141,7 @@ else if (slot === 'head') { s.k = I.O.helm; headMeta(s) }
 else { const own = !it.at || MAT[I.O.body] === it.at; s.k = own ? I.O.body : BODY[it.at][I.E]; s.mat = it.at || MAT[I.O.body] }
 if(it.khForm){
 s.khForm=it.khForm;
-s.off=it.khForm==='warrior0'?'kite':it.khForm==='paladin0'?'sun':it.khForm==='warrior2'?'dagger':null;
+s.off=it.khForm==='warrior0'?'kite':it.khForm==='paladin0'?'sun':(it.khForm==='warrior2'||it.setCls==='rogue')?'dagger':null;
 }
 s.c1f = dk(s.c1, .8);
 if (slot === 'hands' || slot === 'feet') { s.ca = s.c1; s.caf = s.c1f }
@@ -29703,6 +29816,218 @@ else if(s.u)rareShield(s,t);
 else commonShield(s,t);
 c.restore()
 }
+function mageArms(s,t,g){
+const a=s.c1,b=s.c2,k=s.c3,j=s.c4,pulse=.5+.5*Math.sin(2.7*t);
+if(s.khForm==='mage0'){
+stick(s,-20,18,a,k);
+p('M-2 -6Q3 -10 1 -16L3 -14Q4 -9 -2 -6ZM1 4Q-3 8 1 14L-2 12Q-4 7 1 4Z',k,.62);
+p('M-3 -14L0 -17 3 -14 0 -10Z',k,.86);
+for(const side of [-1,1]){
+pin(0,-22,side*(.018+.075*pulse+.07*g),side,1);
+p('M0 -3C7 -3 9 -11 14 -15Q12 -11 13 -8L10 -5 14 -7Q13 -3 9 -2L12 -2Q10 2 4 2L6 4 0 2Z',b,1.14);
+p('M1 -2Q7 -3 13 -13L11 -7 6 -3 12 -5 7 -1 10 -1Q7 2 1 0Z',a);
+p('M3 -2Q8 -5 12 -11L10 -7Z M3 0L9 -3 7 -1Z',k);
+p('M1 -1L8 -4 5 -1 1 1Z',j);
+edge('M8 -5L12 -10',milk,.69);c.restore()
+}
+p('M-4 -21L-5 -16 -2 -15 -3 -19 0 -17 1 -15 2 -18 4 -15 6 -16 3 -21Z',k,.86);
+p('M0 -17Q-7 -22 -4 -27L-7 -35 -2 -32 -2 -36 2 -32Q5 -32 6 -29L8 -27 3 -27Q6 -22 0 -17Z',b,1);
+p('M-2 -26L-4 -32 0 -30 0 -33 4 -30 3 -27Q4 -22 0 -19L-3 -24Z',j);
+p('M-2 -25Q0 -24 1 -26Q3 -23 0 -20Z M1 -30L5 -29 2 -28Z',milk);
+ell(2.7,-29.3,.53,.53,b,0);
+p('M4 -29L9 -27 4 -27Z',k,.63);
+pin(8,-27.5);
+ell(0,0,3.69,3.69,a,.78);ell(0,0,2.91,2.91,k,0);ell(-.54,-.4,1.95,1.95,milk,0);
+if(!drFast){
+flare(0,0,9,j,.27+.2*pulse+.32*g);
+spark(-1,-1,2.6,milk);
+spark(-17,-6-pulse*2,1.55,k);spark(4,-8+2*pulse,1.18,j)
+}
+c.restore();
+return
+}
+if(s.khForm==='mage2'){
+stick(s,-17,17,b,k);
+p('M-1 -12L2 -9 -1 -7 1 -5 -3 -7 0 -10Z M-1 3L2 6 0 8 2 12 -2 8 .2 6Z',j,.63);
+for(const side of [-1,1]){
+pin(0,0,0,side,1);
+p('M0 -11L-1 -16 5 -19 9 -23 8 -19 12 -21 9 -15 4 -14Z',a,1.09);
+p('M1 -15L7 -19 5 -16 9 -17 7 -15Z',k);
+c.restore()
+}
+jewel(0,-15,2.31,3.08,j);
+pin(0,-26.8-.8*pulse-g);
+pin(0,0,t*.53);
+ell(0,0,8.4,8.4,null,3.6);
+c.strokeStyle=k;c.lineWidth=1.72;c.stroke();
+for(let n=0;n<6;n++){
+c.rotate(TAU/6);
+ell(0,-9.2,2.62,2.55,b,.81);ell(0,-9.2,2.02,1.95,a,0);
+if(!drFast)edge('M-1 -10Q1 -11 1.4 -9Q.7 -7 -1 -9L.3 -9',milk,.72);
+else ell(0,-9.2,1.1,1.1,k,0)
+}
+c.restore();
+p('M3 -8L-6 1 -1 1 -4 9 6 -2 1 -1Z',a,1.28);
+p('M2 -6L-4 0 0 0 -2 6 4 -1 0 -1Z',ice);
+if(!drFast){
+flare(0,0,11,j,.26+.26*pulse+.37*g);
+pin(0,0,.08*Math.sin(t*8));
+edge('M-9 -2L-13 1 -11 2 -14 5 M9 2L13 -1 11 -2 14 -5',j,1.18);
+c.restore()
+}
+c.restore();
+return
+}
+stick(s,-21,17,b,k);
+p('M-1 -14L2 -8 -1 -5 0 -8Z M0 2L2 8 -1 14 0 8Z',j,.72);
+p('M0 -41L4 -30 2 -25 2 -14 -2 -14 -2 -25 -4 -30Z',b,1.05);
+p('M0 -40L3 -30 0 -24 -3 -30Z',k);
+p('M0 -39L0 -24 3 -30Z',a);
+p('M-3 -30L0 -38 -1 -29 0 -25Z',ice);
+for(const side of [-1,1]){
+pin(0,0,0,side,1);
+p('M0 -14Q8 -15 10 -24L11 -29 13 -28 10 -36 5 -28 7 -29 6 -25 1 -21Z',b,1.09);
+p('M1 -18L6 -22 8 -27 10 -34 11 -30 9 -30 9 -24Q8 -19 1 -16Z',k);
+p('M2 -17Q9 -18 11 -24L9 -18 5 -16Z',a,.72);
+p('M2 -17Q7 -22 4 -24Q5 -24 6 -23Q6 -19 2 -17Z',j);
+edge('M10 -34L7 -29M5 -20L7 -23',ice,.76);
+c.restore()
+}
+p('M-6 -19L0 -16 6 -19 0 -10Z',a,.98);
+jewel(0,-18,3.66,5.35,j);
+if(!drFast){
+flare(0,-20,10,j,.18+.16*pulse+.31*g);
+spark(1,-30,1.8+pulse,ice);spark(-6,-32-pulse*3,1.5,k)
+}
+}
+function hunterArms(s,t,g){
+const a=s.c1,b=s.c2,k=s.c3,j=s.c4,pulse=.5+.5*Math.sin(2.46*t);
+if(s.khForm==='hunter1'){
+for(const side of [-1,1]){
+pin(0,0,0,1,side);
+p('M-1 -.4Q-1 -8 3 -12C6 -18 -10 -17 -9 -24Q-9 -27 -4 -26L-6 -24C-7 -20 7 -23 8 -15L5 -5 3 0Z',b,1.19);
+p('M0 -4Q1 -9 5 -12Q6 -16 -1 -19Q7 -18 7 -14L3 -5Z',a);
+p('M-7 -22Q-8 -26 -4 -26Q-2 -26 -3 -29Q0 -27 -3 -24L-5 -23C-3 -20 9 -23 9 -15Q6 -18 1 -18Q-6 -19 -7 -22Z',k,.94);
+p('M-5 -23L-3 -25 -4 -23Q-1 -21 5 -21Q-1 -20 -5 -23Z',milk);
+p('M5 -7C12 -8 8 -18 14 -22L13 -15 17 -17Q16 -12 12 -10L13 -8Q10 -6 5 -5Z',k,1);
+p('M10 -10L13 -18 12 -13 15 -15 11 -10Z','#b58253');
+p('M3 -6Q4 -13 0 -15L4 -15 7 -11 6 -6Z',k,.93);
+jewel(5,-12.5,1.61,2.29,j);
+p('M5 -4L7 -8 10 -7 11 -5Q15 -5 16 -11Q17 -1 9 -2Z',milk,1.05);
+p('M4 -.6L4 -4 12 -6 10 -3 11 -.6Z',a,.93);
+p('M5 -3L10 -4 8 -2Z',j);c.restore()
+}
+p('M-1 -4H4V4H-1Z',b,.87);
+p('M5 0L8 -2 14 -1 15 0 14 1 8 2Z',k,.83);
+jewel(13,0,1.51,1.86,j);
+if(!drFast)flare(8,0,9,j,.19+.16*pulse+.3*g);
+bowString(-7,24,g,j,k);
+return
+}
+if(s.khForm==='hunter2'){
+for(const side of [-1,1]){
+pin(0,0,0,1,side);
+p('M2 -2L4 -7 -6 -13 -8 -16 -5 -19 8 -13 11 -7 9 -1Z',b,1.14);
+p('M6 -4L6 -8 -5 -16 6 -12 10 -6 9 -4Z',k);
+p('M7 -8L12 -12 18 -21Q19 -13 15 -10L19 -12 14 -6 9 -4Z',a,1.02);
+p('M9 -8L16 -16 14 -11 17 -11 11 -7Z',j);
+p('M5 -3L12 -7 18 -7 14 -4 21 -5 16 -2 8 -1Z',k,.88);
+p('M4 -10L-1 -15 4 -15 7 -19 6 -14 12 -17 9 -12Z',j,.94);
+ell(-6,-16,3.05,3.05,k,1.06);ell(-6,-16,2.16,2.16,b,.66);
+ell(-6,-16,1.02,1.02,j,0);
+c.restore()
+}
+p('M-19 -3L-13 -2 -8 -3 6 -3 10 0 4 3 -10 2 -19 5Z',b,1.16);
+p('M-18 -2L-14 -1 -10 -2 4 -2 5 .5 -12 .5 -18 3Z',a);
+p('M-13 -2L-9 -2 -5 -4 -6 -1 -11 0Z',k,.77);
+p('M-5 1L1 0 4 3 2 8 -2 10 0 5Z',a,1.04);
+p('M-12 -.5L14 -1 15 -3 24 0 15 3 14 1 -12 1Z',k,.88);
+p('M14 0L19 -1 23 0 19 1Z',ice);
+ell(6,0,4.05,4.02,b,.98);jewel(6,0,3.23,3.23,j);
+if(!drFast){flare(6,0,9,j,.2+.18*pulse+.33*g);spark(19,0,1.8,ice)}
+bowString(-6,16,g,j,k);
+return
+}
+for(const side of [-1,1]){
+pin(0,0,0,1,side);
+p('M-1 -.4C4 -10 1 -15 -7 -24L-5 -27C3 -23 10 -13 7 -.4Z',b,1.19);
+p('M3 -3Q8 -13 -5 -25Q5 -19 7 -12L6 -4Z',k);
+p('M-7 -23L-11 -29 -3 -27 0 -23 -4 -24 -3 -21Z',a,1.02);
+p('M-9 -28L-4 -26 -2 -24 -6 -25Z',k);
+p('M4 -6Q11 -11 11 -24L13 -22 15 -25Q17 -16 12 -10L16 -14Q14 -7 11 -6L15 -7 10 -3 5 -3Z',b,1.1);
+p('M5 -6Q12 -11 12 -22L13 -19 15 -23Q14 -13 8 -7L14 -11 10 -6Z',j);
+p('M5 -5L12 -8 9 -5 12 -6 10 -4Z',k);
+p('M3 -9Q7 -14 6 -21Q10 -15 6 -7Z',a,.88);
+edge('M10 -12L14 -20M5 -15L2 -20',milk,.73);
+c.restore()
+}
+p('M-1 -4L4 -5 4 5 -1 4Z',a,1.05);
+p('M7 -3L12 -4 19 1 14 0 12 3 7 3Z',k,1);
+ell(7.1,0,5.02,5.02,k,1.03);ell(7.1,0,3.77,3.77,a,.72);
+ell(7.1,0,2.86,2.86,j,0);spark(7.1,0,3.27,milk);
+if(!drFast)flare(7.1,0,10,j,.26+.22*pulse+.34*g);
+bowString(-6.5,25.5,g,milk,k)
+}
+function rogueArms(s,t,g,off){
+const a=s.c1,b=s.c2,k=s.c3,j=s.c4,pulse=.5+.5*Math.sin(3.3*t+(off?1:0));
+if(s.khForm==='rogue2'){
+limb([0,5,0,-12],2.14,b);
+pin(0,-5,(off?-1:1)*(.11*Math.sin(2*t)+g*.72));
+if(off){
+p('M6 -12C-13 -13 -17 9 2 13L0 10Q9 10 12 2L9 4 11 -3C5 8 -3 6 -5 1Q-7 -7 6 -12Z',b,1.12);
+p('M3 -11C-12 -8 -12 8 1 12L-2 9Q6 10 10 5C-3 13 -13 -5 3 -11Z',k);
+p('M0 -9C-9 -3 -7 10 9 5Q2 7 -3 4Q-8 1 0 -9Z',j);
+p('M1 -7L4 -7 5 -11 7 -7 11 -6 7 -4 6 0 4 -4Z',k,.91);
+jewel(5.7,-5.8,1.58,2.35,j);
+}else{
+for(let n=0;n<6;n++){
+c.rotate(TAU/6);
+p('M-6 -5Q-3 -10 5 -13L2 -9 8 -8 5 -6Q1 -3 -6 -5Z','#e08b4e',1.05);
+p('M-5 -5Q-2 -9 4 -11L-1 -7 4 -7 1 -5Z','#ffe8a6');
+edge('M-3 -7L1 -9',milk,.59)
+}
+ell(0,0,6.42,6.42,null,2.48);
+c.strokeStyle='#ffd486';c.lineWidth=1.62;c.stroke();
+for(let n=0;n<3;n++){
+c.rotate(TAU/3);
+jewel(0,-6.4,1.65,2.45,j)
+}
+}
+if(!drFast){flare(0,-5,10,off?j:'#ffa94e',.21+.12*pulse+.36*g);spark(-7,-4,1.6,ice)}
+c.restore();
+return
+}
+pin(0,0,0,off?-1:1,1);
+if(s.khForm==='rogue1'){
+stick(s,-4,5,b,k);
+p('M-2 -4C-10 -13 5 -14 -3 -20Q-4 -23 2 -27C-1 -20 9 -18 4 -14Q0 -10 3 -5Z',b,1.21);
+p('M-2 -5C-8 -12 6 -14 -2 -20L1 -25C0 -21 7 -18 3 -14Q-1 -10 1 -6Z',a);
+p('M-3 -8C-6 -13 6 -15 -2 -20L1 -25C-2 -18 6 -20 2 -15Q-4 -10 -3 -8Z',k);
+p('M-2 -6Q-3 -9 1 -12L0 -8 2 -5Z M3 -15L4 -19 5 -16Z',j);
+p('M-3 -4Q-9 -6 -7 -11L-3 -8 0 -10 3 -8 7 -11Q9 -5 3 -4L1 -2 -1 -2Z',a,1.06);
+p('M-6 -9L-2 -7 -1 -5Q-4 -5 -6 -9ZM6 -9L2 -7 1 -5Q4 -5 6 -9Z',k,.66);
+p('M-5 -6L-3 -5 -4 -1Z M5 -6L3 -5 4 -1Z',milk,.67);
+p('M0 -9L1 -7 0 -5 -1 -7Z',j);
+if(!drFast){
+pin(4,-1+1.8*pulse);p('M0 -1Q2 2 0 2Q-2 2 0 -1Z',j,.53);c.restore();
+flare(0,-12,8,j,.19+.12*pulse+.3*g)
+}
+}else{
+stick(s,-4,5,b,k);
+p('M-2 -3C-12 -15 5 -15 5 -25Q10 -20 4 -14L7 -15Q6 -10 3 -8L5 -9 2 -4Z',k,1.07);
+p('M-3 -5C-8 -14 6 -14 6 -22Q7 -19 3 -14L5 -14Q2 -10 1 -5Z',a);
+p('M-3 -6Q-4 -12 4 -15L0 -10 3 -11 0 -6Z',j);
+p('M-4 -7Q-10 -8 -8 -16Q-7 -13 -4 -13L-1 -9Z M3 -6Q5 -11 9 -12Q9 -7 5 -5Z',a,.92);
+p('M-4 -8L-7 -13 -4 -11Z M4 -7L8 -11 6 -7Z',j);
+p('M-6 -10L-1 -7 0 -9 2 -7 6 -10 4 -4 0 -1 -4 -4Z',k,.98);
+p('M-4 -7L-1 -6 0 -3 1 -6 4 -7 3 -5 0 -3 -3 -5Z',b);
+if(!drFast){
+edge('M-4 -10Q-2 -13 3 -16',milk,.67);
+flare(0,-12,8,j,.23+.19*pulse+.32*g);spark(3,-18+2*pulse,1.3,milk)
+}
+}
+c.restore()
+}
 const fiveStones=['#fa6758','#7edaff','#ffc454','#bc8eff','#8decb8'];
 function legendary(s,t,g,off){
 const a=s.c1,b=s.c2,k=s.c3,j=s.c4,breath=.5+.5*Math.sin(2.75*t),lit=!drFast;
@@ -29822,45 +30147,9 @@ ell(0,-22.8,4.11,4.11,s.khForm==='paladin0'?j:'#f27528',.75);
 p('M-4.6 -24.8L-1 -23.8 -.3 -26 1 -24 4.9 -26 2 -22.4 .1 -21.8 -.3 -18 -1.76 -21.7Z',milk,.64);
 if(lit){flare(.1,-22.8,12,s.khForm==='paladin0'?j:'#ffbb48',.35+.28*breath+.25*g);ribbon(-2,-14,t,ver,.81)}
 break;
-case 'hunter': {
-const tx=s.E?-3:-1.56;
-for(let side=-1;side<2;side+=2){
-pin(0,0,0,1,side);
-p('M-1 -1C4 -10 1 -15 -4 -20L-2 -24 2 -22 1 -19Q10 -12 7 .2Z',b,1.16);
-p('M-1 -22L1 -21 0 -19Q9 -9 5 -2L3 -3Q6 -9 -1 -17Z',k);
-p('M4 -6C11 -10 12 -14 14 -17Q15 -10 11 -7L13 -7 9 -3 5 -3Z',a,.93);
-p('M6 -6L12 -12 10 -8 8 -5Z',j);
-p('M-3 -20L-3 -24 -6 -26Q2 -26 2 -21L0 -19Z',k,.94);
-if(lit)edge('M4 -6Q9 -9 12 -14M-3 -22L-1 -21',milk,.77);
-c.restore()
-}
-p('M-1 -4L4 -5 4 5 -1 4Z',a,1.05);
-ell(6.44,0,4.19,4.27,k,1);ell(6.44,0,2.89,2.89,'#fb5b21',.76);
-spark(6.44,0,2.23,milk);
-if(lit)flare(6.42,0,10,'#ff9249',.3+.26*breath+.4*g);
-bowString(tx,22,g,milk,k);break
-}
-case 'rogue':
-pin(0,0,0,off?-1:1,1);
-stick(s,-3,5,b,k);
-p('M-1.9 -2C-7 -10 -3 -14 4 -20Q2 -15 3.7 -11L1 -4Z',k,1.12);
-p('M-1.6 -4Q-4 -10 2.64 -17L.41 -11 2 -10 .2 -4Z',a);
-p('M-3.19 -6Q-8 -8 -6 -14Q-5 -11 -3 -11L-.5 -8Z',a,.93);
-p('M2 -4Q5 -10 7 -12Q8 -8 4.05 -5Z',j,.89);
-p('M-5 -7L-.4 -5 4.8 -7 3 -3 .1 -.2 -3 -3Z',b,.86);
-p('M-3.8 -5L-.62 -4 -.41 -2.5Z M.7 -2.6L1 -4 3.7 -5Z',j);
-if(lit){edge('M-2 -8Q-2 -11 2 -16',milk,.66);flare(0,-8,8,'#ffaddb',.31+breath*.26+.35*g)}
-c.restore();break;
-case 'mage':
-stick(s,-18,17,b,k);
-p('M-1 -16Q-12 -20 -9 -30L-6 -28Q-4 -39 6 -35Q-1 -34 2 -31Q7 -28 9 -34Q12 -22 5 -18L0 -13Z',a,1.12);
-p('M-2 -14Q-10 -21 -6 -25Q-6 -20 -2 -20C8 -20 9 -29 5 -29Q0 -32 0 -26Q-1 -29 -5 -27Q-5 -32 -1 -33Q0 -30 5 -31Q6 -29 9 -32Q11 -22 4 -18Z',k,.77);
-p('M-8 -25Q-6 -19 -4 -24Q-5 -27 -1 -29C-4 -24 5 -28 4 -24Q3 -20 -3 -21Q-7 -20 -8 -25Z',b);
-jewel(.42,-24.9-.68*breath,2.86,3.47,j);
-p('M-4 -18L-.3 -16 4 -18 .3 -12Z',k,.79);
-p('M-.8 -11Q3 -5 -.84 -.8Q4 -3 -.8 -11ZM0 3L-2 7 .3 11 -1 7Z',j,.5);
-if(lit){spark(-6,-28+breath,1.86,ice);flare(0,-24,12,'#79eeff',.35+.25*breath+.35*g)}
-break;
+case 'hunter':return hunterArms(s,t,g);
+case 'rogue':return rogueArms(s,t,g,off);
+case 'mage':return mageArms(s,t,g);
 case 'priest': {
 stick(s,-18,16,a,k);
 p('M0 -13Q-9 -16 -10 -26L-7 -23 -7 -27 -3 -19H3L7 -27V-23L10 -26Q9 -16 0 -13Z',k,1.12);
@@ -33322,6 +33611,19 @@ return r
 }
 return {view,draw:(c,ch,r,t,V)=>draw(c,current(ch),r,t,V),bind,get state(){return state}};
 })();
+const SK_ART = {
+w_shout:'shout', w_reflect:'reflect', w_cleave:'cleave', w_rage:'rage', w_army:'army', w_mount:'w_mount',
+pl_hammer:'throwham', pl_bless:'bless', pl_shield:'aegis', pl_dawn:'dawn', pl_judge:'judge',
+pl_light:'pl_light', pl_taunt:'pl_taunt', pl_ward:'pl_ward', pl_corona:'pl_corona', pl_ray:'pl_ray',
+p_pray:'pray', p_bloom:'bloom', p_bell:'bell', p_drain:'drain', p_soulburn:'p_soulburn',
+m_wit:'wit', m_pyro:'pyro', m_freeze:'freeze', m_abyss:'abyss', m_chain:'chain', m_phoenix:'m_phoenix', m_storm:'m_storm',
+h_conc:'conc', h_horn:'horn', h_pierce:'pierce', h_bite:'bite', h_bomb:'bomb', h_locust:'h_locust',
+r_cut:'rend', r_kick:'kick', r_step:'shadow', r_oil:'oil', r_stab:'stab', r_cloud:'cloud', r_flurry:'flurry', r_phantom:'r_phantom',
+};
+for (const id in SK) {
+if (SK[id].burst) SK_ART[id] = id;
+if (SK_ART[id]) SK[id].ic = SK_ART[id];
+}
 const ICO = (() => {
 const K = '#17110d', PC = new Map(); let c = null, DIM = 0;
 const tone = col => { if (!DIM || !col) return col; if (col[0] !== '#') return 'rgba(0,0,0,0)'; const n = parseInt(col.slice(1), 16), l = ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) * .46 + 24 | 0; return 'rgb(' + l + ',' + (l - 2) + ',' + (l - 5) + ')' };
@@ -33357,168 +33659,6 @@ const cloud = (x, y, k, fill, fillD) => T(x, y, 0, k, () => { const bs = [[-4.4,
 const streak = (d, col) => L(d, col || '#fff2d8', 1.2);
 const bow = (x, y, a, k, col) => T(x, y, a, k, () => { c.beginPath(); c.moveTo(-3, -9.4); c.quadraticCurveTo(7, -5, 2.4, 0); c.quadraticCurveTo(7, 5, -3, 9.4); c.strokeStyle = K; c.lineWidth = 3.4 / k; c.stroke(); c.strokeStyle = tone(col || WOOD); c.lineWidth = 1.8 / k; c.stroke(); L('M-3 -9.4V9.4', '#efe6d0', .8 / k); E(2.6, 0, 1.3, 2, GOLD_D, .9 / k) });
 const SKP = {
-w_fort: [['#33588b','#0f233c'],()=>{
-for(const d of [-1,1])shield(d*6,-.5,.78,d*.25,STEEL,STEEL_D,GOLD);
-shield(0,-1,1.06,0,ICE,ICE_D);star4(0,-2,5);
-}],
-w_break: [['#8e371b','#370e08'],()=>{
-for(const d of [-1,1])shield(d*5,1,.72,d*.38,STEEL,STEEL_D);
-bolt(0,-1,0,1.23,GOLD);star4(-3,-2,2.5);
-}],
-w_riot: [['#8a171a','#31090a'],()=>{
-burst(0,-1,11,6,9,'#ff872f',1);
-heart(0,-1,1.47,RED,'#ffc68c');L('M-8 -1H-3L-1 -4L1 2L3 -1H8','#fff5b4',1.4);
-}],
-pl_keep: [['#906731','#432511'],()=>{
-S('M-8 6V-6H-5V-3H-2V-8H2V-3H5V-6H8V6Z',GOLD);
-F('M0 -7H1V-2H7V5H0Z',GOLD_D);
-S('M-2 6V2Q0 -2 2 2V6Z','#45311d',1);star4(0,-4,3.3);
-}],
-pl_beacon: [['#7e6727','#332109'],()=>{
-arc(0,-1,8,0,TAU,'#ffdc6b',1.1);
-for(const d of [-1,1]){fig(d*4,1,.91,d<0?'#ffdc67':'#fff7cb');star4(d*3,-4,2)}
-star4(0,-1,5);
-}],
-pl_verdict: [['#9e471c','#481506'],()=>{
-T(0,-6,PI,.95,()=>sword(14,2.2,{c:'#fffcd8',d:GOLD,g:GOLD_D}));
-L('M-8 -1L-4 3M-5 -2L-4 3L-9 3M8 -1L4 3M5 -2L4 3L9 3','#ffdd7c',1.7);
-star4(0,-3,3);
-}],
-p_tide: [['#206f64','#083333'],()=>{
-for(const d of [-1,1])leaf(d*6,1,d*.7,.78,'#c0fa9f',GRN);
-drop(0,-2,1.21,'#5ccebe','#dafff4');LL('M-3 -1H3M0 -4V2','#ffffdc',1.6);
-}],
-p_sanctuary: [['#275883','#0e203f'],()=>{
-E(0,4,9,3.4,'#4b91b5',1);
-S('M-9 4Q-8 -8 0 -9Q8 -8 9 4Q0 8 -9 4Z','#84daeb',1.1);
-F('M0 -8Q7 -7 8 3L0 5Z','#438fc6');star4(0,-2,6);star4(6,-5,2);
-}],
-p_eclipse: [['#56288e','#170834'],()=>{
-E(0,-1,8.6,8.6,'#f3c0fa',1);
-E(3,-3,7,7,'#2d0c4f',0);skull(2,-1,.8);star4(-6,-5,2.5);
-}],
-m_ignite: [['#b3340c','#400b03'],()=>{
-for(const d of [-1,1])T(d*6,1,d*.28,.74,()=>flame(0,0,1,'#f04b1c','#ffbd51'));
-flame(0,1,1.24,'#ff7322','#ffce43','#fffad0');star4(0,-1,3.3);
-}],
-m_winter: [['#215896','#0b193c'],()=>{
-for(let i=0;i<6;i++)T(0,-1,i*PI/3,1,()=>L('M0 -9V0M-2.5 -7L0 -4.5L2.5 -7',ICE,1.6));
-burst(0,-1,4,2,6,'#f0ffff',.85);
-}],
-m_overload: [['#633897','#230935'],()=>{
-cloud(0,-4,1.05,PUR,PUR_D);bolt(-4,1,.1,.68,ICE);
-bolt(5,1,.1,.68,ICE);bolt(0,-1,0,1.16,'#fff9bd');star4(3,-4,2);
-}],
-h_focus: [['#9e5024','#41170b'],()=>{
-burst(0,-1,10,7,12,GOLD,1);E(0,-1,5.8,5.8,'#fff3ba',1);
-T(-7,5,.82,1,()=>arrow(17,STEEL));star4(7,-7,2.6);
-}],
-h_pack: [['#396a37','#162511'],()=>{
-S('M-9 -9L-3 -6H3L9 -9L7 -2L9 2L5 1L0 7L-5 1L-9 2L-7 -2Z','#caefa7');
-F('M0 -5H3L8 -8L6 -2L7 1L5 0L0 6Z','#74a458');
-LL('M-5 -3L-2 -1M5 -3L2 -1','#ffda42',1.5);F('M-2 2H2L0 4Z',K);
-}],
-h_gale: [['#137060','#062c28'],()=>{
-L('M-10 -3Q1 -2 2 -6C3 -10 -3 -10 -2 -6M-8 4Q1 3 2 6','#a9ffec',1.4);
-T(-9,1,1.48,1,()=>arrow(17,'#ffdd78'));star4(8,-2,2.5);
-}],
-r_ambush: [['#762446','#280924'],()=>{
-E(-2,-1,7.6,7.6,'#f5ada9',1);
-E(1,-3,6.3,6.3,'#430c32',0);
-T(5,4,-.38,1.1,()=>dagger(12));drop(-3,-.5,.42,RED);
-}],
-r_venom: [['#386634','#0a2a18'],()=>{
-drop(0,-1,1.65,'#82d936','#c6ff95');skull(0,.5,.88);
-E(7,-5,1.6,1.6,'#c2f885',1);E(-7,-4,1,1,'#e0ffaa',0);
-}],
-r_phases: [['#683990','#1b1039'],()=>{
-for(const d of [-1,1,0])T(d*3,4,d*.49,.96,()=>dagger(14,{c:d?PUR:'#fffadb',d:d?PUR_D:'#cbbaf1'}));
-star4(0,-4,3);
-}],
-slash: [['#8e3226', '#3d1410'], () => { c.beginPath(); c.arc(-1.5, 3, 11, -2.15, .05); c.arc(-3.5, 5.5, 9, -.15, -1.9, true); c.closePath(); c.fillStyle = tone('#fff1d2'); c.fill(); T(-5.2, 6.4, .72, 1, () => sword(14.5, 2.1)) }],
-rend: [['#7a1f1c', '#310b0c'], () => { for (const [x, k] of [[-5, .8], [-.6, 1], [3.8, .8]]) T(x, -1, .42, k, () => S('M0 -9C1.6 -3 1.6 3 0 9C-1.6 3 -1.6 -3 0 -9Z', '#ff5a3c', 1)); T(4.4, 7.4, .9, .86, () => dagger(9)) }],
-cleave: [['#7a4a26', '#2e1a0e'], () => { S('M-11 12L-6 0L-2 5L2 -3L7 4L11 12Z', '#7d7468', 1.2); F('M-11 12L-6 0L-2 5L-4 12Z', '#a0968a'); S('M-2 13L-.6 3L1 -1L2.6 3L1.6 13Z', '#ffd45c', .9); T(1, -11.6, PI, 1.2, () => sword(12, 2.4)); star4(-6.6, -4, 2); star4(7.6, -2, 1.6) }],
-stab: [['#5e2036', '#260a16'], () => { T(0, -7.6, PI, 1.12, () => dagger(10.4)); drop(4.4, 6, .5, RED, '#ff9a80'); drop(-4.6, 3.6, .36, RED); streak('M-6.4 -8V-2M6 -9V-4') }],
-exec: [['#6a1a18', '#280707'], () => { T(-6.6, 6.6, .78, 1, () => dagger(13)); T(6.6, 6.6, -.78, 1, () => dagger(13)); skull(0, -.6, 1.02) }],
-rendw: [['#8a3a1c', '#2e1006'], () => { glow(3, -3, 9, '255,120,60', .5); T(-3.4, 7, .66, 1.04, () => { sword(15.5, 2.5); L('M-2.5 -10.4L.2 -8.8L-1.2 -7L2.5 -5.2', '#ff6a3c', 1.3) }); streak('M3 -10.6L10.4 -3.4M5.8 -12L11.6 -6.8', '#ffc08a'); S('M7.6 -9L10.6 -10.6L9.6 -7.2Z', STEEL, .9); S('M5.6 -6.4L7.8 -7.2L7.2 -4.8Z', STEEL_D, .8) }],
-bblade: [['#901818', '#300404'], () => { glow(0, -3, 11, '255,50,30', .6); T(0, 7.6, 0, 1.04, () => { sword(16.4, 2.7, { c: '#f6d2c8', d: '#c45a48' }); F('M-2.7 -11.4V-6.6C-1.6 -5.6 -1 -7.4 0 -6.4C1 -5.4 1.6 -7.6 2.7 -6.8V-11.4L0 -16.4Z', '#e0281c') }); drop(-6.6, 3.4, .74, '#e0281c', '#ff8a70'); drop(6.4, -1.4, .58, '#e0281c', '#ff8a70'); drop(5.4, 7, .46, '#c01c14', '#ff8a70') }],
-army: [['#7a4a26', '#2e1a0e'], () => { glow(0, 4, 10, '255,170,90', .5); arc(-1, 6, 7.4, PI + .35, TAU - .35, '#ffd9a0', 1.3); arc(-1, 6, 11.2, PI + .3, TAU - .3, '#ffd9a0', 1); S('M-12.6 5H12.6V13H-12.6Z', '#5a4630', 1.2); L('M-11 8.4L-6 7.4L-2.4 10.4M.4 10.4L5.4 7.6L11 8.8', K, 1.1); LL('M-1 6.4V-10.6', WOOD, 1.6); S('M0 -10.6L10.4 -7.2L0 -3.4Z', '#e05a2c', 1.1); F('M0 -7.2L10.4 -7.2L0 -3.4Z', '#a83a1c'); E(-1, -11.4, 1.5, 1.5, GOLD, 1) }],
-flurry: [['#6a5a22', '#2a220c'], () => { for (let i = 0; i < 3; i++) T(0, 1, i * TAU / 3 + .3, 1, () => { c.beginPath(); c.arc(0, 0, 8.6, -1.4, .3); c.arc(1.6, -1.2, 6.4, .1, -1.3, true); c.closePath(); c.fillStyle = tone('#fff6dc'); c.fill(); T(0, -3, 0, .8, () => dagger(7.4)) }) }],
-bash: [['#42587a', '#182236'], () => { shield(-2.4, .6, 1.22, -.22, '#c9d4e0', '#8c9cb0', GOLD); burst(7.4, -3.6, 5.4, 2.2, 6, '#ffe070', 1.1); E(7.4, -3.6, 1.3, 1.3, '#fffbe8', 0) }],
-wall: [['#465c78', '#18222e'], () => { S('M-7.4 -9H7.4V2C7.4 6.4 3.6 9 0 10.4C-3.6 9 -7.4 6.4 -7.4 2Z', '#b4c0cc', 0); F('M0 -9H7.4V2C7.4 6.4 3.6 9 0 10.4Z', '#8494a6'); S('M-7.4 -9H7.4V2C7.4 6.4 3.6 9 0 10.4C-3.6 9 -7.4 6.4 -7.4 2Z', null, 1.4); L('M-7.4 -4.6H7.4M0 -9V10.4', GOLD, 1.7); L('M-7.4 -5.5H7.4M-7.4 -3.7H7.4', K, .7); E(0, -4.6, 2.3, 2.3, GOLD, 1.1); for (const [x, y] of [[-5, -7], [5, -7], [-4.6, 1.4], [4.6, 1.4]]) E(x, y, .8, .8, '#eef2f6', 0) }],
-reflect: [['#465c78', '#18222e'], () => { shield(-3.4, 1, 1.16, 0, '#c9d4e0', '#8c9cb0', GOLD); c.beginPath(); c.moveTo(11, -8); c.quadraticCurveTo(2.4, -6.4, 4.4, .6); c.quadraticCurveTo(5.6, 5.4, 11, 6.6); c.strokeStyle = K; c.lineWidth = 3; c.stroke(); c.strokeStyle = tone('#ffd45c'); c.lineWidth = 1.5; c.stroke(); S('M11.6 4L12 8.6L7.6 7.8Z', '#ffd45c', .9); star4(4, .2, 2.4) }],
-hammer: [['#927226', '#3a2a0c'], () => { glow(3, -4, 9, '255,236,160', .6); T(-5, 7, .72, 1.06, () => hammer(15)); star4(6.8, -7.4, 2.4); star4(-6.6, -5.6, 1.5) }],
-throwham: [['#806424', '#33250b'], () => { arc(0, 0, 8.8, .5, 2.4, '#fff1c4', 1.5); arc(0, 0, 8.8, 3.6, 5.6, '#fff1c4', 1.5); T(-3.4, 4.6, .6, .86, () => hammer(13)); burst(7.4, 6, 3.4, 1.4, 5, '#ffe070', .9) }],
-taunt: [['#8e2c20', '#380f0b'], () => { S('M-9.4 -3C-9.4 -9 -4 -10.6 0 -10.6C4 -10.6 9.4 -9 9.4 -3C9.4 4 5 10 0 10C-5 10 -9.4 4 -9.4 -3Z', '#c04a32', 1.3); F('M0 -10.6C4 -10.6 9.4 -9 9.4 -3C9.4 4 5 10 0 10C3 4 3 -5 0 -10.6Z', '#96301f'); S('M-7.6 -5L-2 -2.8L-2.6 -.6L-7 -2.2Z', '#ffe070', .9); S('M7.6 -5L2 -2.8L2.6 -.6L7 -2.2Z', '#ffe070', .9); S('M-5.4 2.4Q0 .2 5.4 2.4Q5 8.4 0 8.4Q-5 8.4 -5.4 2.4Z', '#2a0a08', 1.2); F('M-4.6 2.4L-3.4 4.6L-2.2 2L-1 4.2L0 1.8L1 4.2L2.2 2L3.4 4.6L4.6 2.4Q0 .6 -4.6 2.4Z', BONE); F('M-2.6 8L-1.6 6.2L-.4 8.2Z', BONE); F('M2.6 8L1.6 6.2L.4 8.2Z', BONE); L('M-8 -7.6L-2.4 -4.8M8 -7.6L2.4 -4.8', K, 1.5) }],
-shout: [['#9a4a1e', '#3d1a0a'], () => { for (let i = 0; i < 7; i++) T(0, 2, -1.2 + i * .4, 1, () => F('M-1 -8.4L0 -12.4L1 -8.4Z', '#ffd45c')); S('M-4.6 9.6V1.4L-5.6 -3.4C-5.6 -5 -3.8 -5.4 -3.2 -4L-2.6 -2.2V-6C-2.6 -7.6 -.4 -7.6 -.4 -6V-6.6C-.4 -8.2 1.8 -8.2 1.8 -6.6V-5.8C1.8 -7.2 3.9 -7.2 3.9 -5.8V-4.4C3.9 -5.6 5.8 -5.6 5.8 -4.4V2L4.6 9.6Z', '#f0cfae', 1.3); F('M3.9 -5.8V-4.4C3.9 -5.6 5.8 -5.6 5.8 -4.4V2L4.6 9.6H2.4L3.4 2Z', '#d0a480'); L('M-2.6 -2.2V-.4M-.4 -6V-1M1.8 -5.8V-1M3.9 -4.4V-.6', K, .9); S('M-5.4 5.4H5.6V8H-5.4Z', RED, 1.1); L('M-5.4 6.7H5.6', GOLD, .9) }],
-rage: [['#8a1612', '#2c0404'], () => { flame(0, 2.4, 1.66, '#e8442a', '#ff9a3c'); S('M-7 -1.6L-1.6 1L-2.6 3.6L-6.6 1.8Z', '#fff2a0', 1); S('M7 -1.6L1.6 1L2.6 3.6L6.6 1.8Z', '#fff2a0', 1); L('M-7.6 -3.4L-1.2 -.2M7.6 -3.4L1.2 -.2', K, 1.5); S('M-3.4 6.2L-2 8L-.6 6.4L.6 8L2 6.4L3.4 8', null, 1.1) }],
-charge: [['#75522a', '#2e1e10'], () => { streak('M-11 -5H-3M-12 -.6H-5M-11 4H-3'); boot(.6, .4, -.32, 1.16, '#8a5a34', '#5e3a20'); S('M5.6 5.8L11 3.2L10.4 7.6Z', STEEL, 1); E(-6.6, 8, 2.2, 1.5, '#c9b08a', 1); E(-9.4, 6, 1.5, 1.1, '#c9b08a', .9) }],
-kick: [['#6a4a24', '#2a1c0c'], () => { boot(-2.6, -.6, -.5, 1.14, '#c09a6a', '#8a6a44'); burst(7, 3.4, 5.4, 2.2, 6, '#ffe070', 1.1); streak('M-11 -7L-6 -4M-12 -2H-7') }],
-quake: [['#7a5628', '#2e1e0c'], () => { S('M-12.6 4H12.6V13H-12.6Z', '#5a4630', 1.2); S('M-8.4 4L-6.4 -4.6L-3.6 4Z', '#a8957a', 1.2); S('M-2.4 4L.6 -9.4L3.4 4Z', '#c4b294', 1.2); F('M.6 -9.4L3.4 4H1Z', '#8c7a60'); S('M4.4 4L7 -3L9.4 4Z', '#a8957a', 1.2); L('M-11 7L-6 6.4L-3 9L1 7.4L4 9.6L9 7', K, 1.1); streak('M-10 -4L-11.4 -7M10.4 -3L11.6 -6M-4.4 -9V-11.6', '#ffe9b0') }],
-ground: [['#8a561a', '#33200a'], () => { E(0, 6, 10.4, 3.8, '#ffd45c', 1.2); E(0, 6, 6.8, 2.2, '#fff3b8', 0); flame(-5.6, 3, .74, '#f0a02c', '#ffe680'); flame(5.6, 3, .74, '#f0a02c', '#ffe680'); flame(0, 1, 1.12, '#f0a02c', '#ffe680', '#fffbe8') }],
-mend: [['#3a7a50', '#143422'], () => { glow(0, 0, 11, '255,244,170', .5); heart(0, .6, 1.52, '#ffd866', '#fff6c8'); F('M-1.1 -4.4H1.1V-1.5H4V.7H1.1V3.6H-1.1V.7H-4V-1.5H-1.1Z', '#fffbe8'); star4(7.4, -6.6, 2.2); star4(-7.6, 5.6, 1.5) }],
-prayer: [['#7a6628', '#30260c'], () => { glow(0, 1, 11, '255,244,170', .45); heart(-5.6, -3.4, .82, '#ffd866', '#fff6c8'); heart(5.6, -3.4, .82, '#ffd866', '#fff6c8'); heart(0, 3.4, 1.22, '#ffe37a', '#fffbe0'); star4(0, -7.6, 2) }],
-hot: [['#2f6a40', '#10281a'], () => { leaf(-2.6, 1.6, -.5, 1.2, GRN, GRN_D); leaf(4.4, -1.6, .7, .86, '#a8e070', '#58a044'); star4(6.4, 6, 2); star4(-7, -6.4, 1.7); star4(.6, -8, 1.2) }],
-bloom: [['#2f6a48', '#10281c'], () => { leaf(-6.4, 5.6, -1.25, .8, GRN, GRN_D); leaf(6.4, 5.6, 1.25, .8, GRN, GRN_D); for (const a of [-1.05, 1.05, -.52, .52, 0]) T(0, 5, a, 1.18, () => S('M0 0C-3.4 -3 -2.4 -7.6 0 -10C2.4 -7.6 3.4 -3 0 0Z', a ? '#f6a8b8' : '#ffd2da', 1)); E(0, 2.6, 1.6, 1.6, '#ffe070', .9); star4(-7.4, -6, 1.6); star4(7.6, -5, 1.6) }],
-purify: [['#2e6a7a', '#0e2832'], () => { drop(0, .4, 1.5, '#9fe4f4', '#eafcff'); arc(0, 2, 10, 2.5, 3.9, '#eafcff', 1.2); arc(0, 2, 10, -.75, .65, '#eafcff', 1.2); star4(6.6, -6.6, 2.4); star4(-6.4, -7, 1.5) }],
-ward: [['#3c5c8c', '#14203a'], () => { c.globalAlpha *= .28; E(0, .6, 9.4, 9.4, '#ffe680', 0); c.globalAlpha /= .28; fig(0, 2.4, 1.02, '#fff3c8'); E(0, .6, 9.6, 9.6, null, 3); arc(0, .6, 9.6, 0, TAU, '#ffd45c', 1.6); arc(0, .6, 7, 3.4, 4.5, '#fffbe8', 1.4); star4(6.8, -6.4, 2.2) }],
-bless: [['#8a7230', '#352b0e'], () => { for (let i = 0; i < 12; i++) T(0, -1, i * PI / 6, 1, () => F(i % 2 ? 'M-.8 -6.4L0 -9.4L.8 -6.4Z' : 'M-1.1 -6.4L0 -11.6L1.1 -6.4Z', '#ffe680')); E(0, -1, 5.8, 5.8, '#ffd45c', 1.2); E(-.8, -1.8, 3.4, 3.4, '#fff3b8', 0); S('M-9 7C-6 5 -3 5.4 0 8C3 5.4 6 5 9 7C6 9.6 3 10 0 10.4C-3 10 -6 9.6 -9 7Z', '#f6ead0', 1.1) }],
-aegis: [['#907a26', '#372d0c'], () => { for (let i = 0; i < 10; i++) T(0, 0, i * PI / 5, 1, () => F('M-1.3 -8L0 -12.6L1.3 -8Z', '#fff3b8')); shield(0, .4, 1.3, 0, '#ffd45c', '#e0a030'); E(0, -1, 3, 3, '#fffbe8', 1); for (let i = 0; i < 8; i++) T(0, -1, i * PI / 4, 1, () => L('M0 -3.8V-5.4', K, .9)) }],
-dawn: [['#b06a24', '#4a2410'], () => { for (let i = 0; i < 7; i++) T(0, 4, -1.35 + i * .45, 1, () => F('M-1.3 -8.4L0 -14L1.3 -8.4Z', '#ffe680')); S('M-7.4 4A7.4 7.4 0 0 1 7.4 4Z', '#ffd45c', 1.2); F('M-4.6 4A4.6 4.6 0 0 1 4.6 4Z', '#fff3b8'); S('M-12.6 4H12.6V13H-12.6Z', '#5a3a2a', 1.2); L('M-9 7H-3M2 7H9M-5 9.6H4', '#ffcf70', 1.1) }],
-smite: [['#86681e', '#30240a'], () => { F('M-3 -13H3L5.6 6H-5.6Z', '#fff3b8'); F('M-1.2 -13H1.2L2.4 6H-2.4Z', '#fffdf0'); burst(0, 6, 8.4, 3.2, 7, '#ffd45c', 1.2); E(0, 6, 2.2, 2.2, '#fffbe8', 0); star4(-7.4, -5, 1.8); star4(7.6, -2.6, 1.5) }],
-judge: [['#7a5e1c', '#2c2008'], () => { for (let i = 0; i < 5; i++) T(0, -12, -.9 + i * .45 + PI, 1, () => F('M-1 -9L0 -22L1 -9Z', '#ffe9a0')); glow(0, 0, 9, '255,246,190', .55); T(0, -8.6, PI, 1.12, () => sword(15, 2.2, { c: '#fffbe8', d: '#ffe070', g: GOLD, h: GOLD_D })); star4(-6.8, 4.6, 1.8); star4(7, 2.4, 1.5) }],
-drain: [['#4a2670', '#1a0c2e'], () => { flame(0, 3, 1.56, '#9a5af0', '#e2c4ff'); E(-1.8, 2.6, 1.2, 1.6, '#2a0f48', 0); E(1.8, 2.6, 1.2, 1.6, '#2a0f48', 0); c.beginPath(); c.moveTo(9.6, -8.6); c.quadraticCurveTo(5, -9.6, 5.4, -4.6); c.strokeStyle = tone('#e2c4ff'); c.lineWidth = 1.3; c.stroke(); star4(9.4, -8.4, 1.7, '#f4e6ff'); star4(-8, -5.6, 1.4, '#f4e6ff') }],
-pray: [['#6a5630', '#2a200e'], () => { for (const [x, h] of [[-3, 9], [0, 11.4], [3, 9]]) { LL('M' + x + ' 3V' + (3 - h), '#b06a3a', 1); E(x, 3 - h, .9, .9, '#ff8a4c', 0) } c.beginPath(); c.moveTo(-3, -7.4); c.bezierCurveTo(-6.4, -9.4, -1, -10.4, -4.4, -12.4); c.moveTo(3.4, -7.4); c.bezierCurveTo(6.6, -9, 2, -10.4, 5.2, -12.4); c.strokeStyle = tone('#efe6d0'); c.lineWidth = 1.1; c.stroke(); S('M-6.6 2.4H6.6L5 7.4H-5Z', '#5d917c', 1.2); F('M1 2.4H6.6L5 7.4H1.6Z', '#3f6a5b'); S('M-7.4 1H7.4V3H-7.4Z', '#7ab09a', 1.1); L('M-3.6 7.4V9.6M3.6 7.4V9.6', K, 2.2); L('M-3 5H3', GOLD, .9) }],
-bell: [['#806a26', '#30260c'], () => { fig(0, 4.6, .74, '#4c3c14', 0); c.globalAlpha *= .92; bell(0, .4, 1.5, '#ffd45c', '#d89a2c'); c.globalAlpha /= .92; arc(0, 0, 11.4, -.5, .5, '#fff3b8', 1.1); arc(0, 0, 11.4, PI - .5, PI + .5, '#fff3b8', 1.1); L('M-4.4 -3.6H4.4', '#fff3b8', .9) }],
-flame: [['#8a3010', '#300e05'], () => { T(1.4, 2, -.6, 1.56, () => { S('M0 -8.6C2 -5 5.6 -2 5.6 2C5.6 5 3 7 0 7C-3 7 -5.6 5 -5.6 2C-5.6 -1 -3.4 -2.6 -2.4 -4.6C-1.4 -3.4 -.8 -6 0 -8.6Z', '#f07a24', .84); F('M.2 -3.4C1.6 -1.4 3.4 .4 3.4 2.6C3.4 4.4 1.8 5.4 0 5.4C-1.8 5.4 -3.4 4.4 -3.4 2.6C-3.4 1 -1.4 -.6 .2 -3.4Z', '#ffd45c'); E(0, 3, 1.7, 1.7, '#fffbe0', 0) }); streak('M-10.6 -4.6L-6.4 -2M-9 -9L-5.6 -6.4', '#ffd45c') }],
-pyro: [['#8e2a0a', '#330c03'], () => { burst(0, 0, 11.8, 6.4, 9, '#f0641c', 1.2); burst(0, 0, 8.4, 4.4, 9, '#ffb62c', 0); burst(0, 0, 5.4, 2.8, 9, '#fff1a0', 0); E(0, 0, 1.9, 1.9, '#fffdf0', 0) }],
-meteor: [['#7a2410', '#2c0a05'], () => { S('M-12 -12L-1.6 -2.4L2.4 4L-3.4 1.6Z', '#f07a24', 1); F('M-9.6 -10.4L-.6 -1.4L-.2 2Z', '#ffd45c'); E(3.4, 4, 5.8, 5.8, '#7a5648', 1.3); F('M3.4 -1.8A5.8 5.8 0 0 0 -2.4 4A5.8 5.8 0 0 0 0 8.6C-1 4 0 0 3.4 -1.8Z', '#f0842c'); E(5, 3, 1.3, 1.1, '#4a322a', 0); E(2.6, 6.4, .9, .8, '#4a322a', 0); streak('M-4 -11L1 -6M-11 -4L-7 -.6', '#ffb62c') }],
-ice: [['#235488', '#0b1f3c'], () => { shard(3.4, 1, .78, .86, ICE, ICE_D); shard(-2.6, -.6, .78, 1.3, '#d6f6ff', '#7ab8f0'); star4(7.4, -7, 2.2); star4(-7.6, 5.6, 1.5) }],
-frostbolt: [['#1f629c', '#07203e'], () => {
-T(1.4, 2, -.6, 1.52, () => {
-S('M0 -9.2C1 -6.8 2.5 -6.8 2.9 -4.6C4.9 -3.6 5.8 -.8 5.8 1.7C5.8 5 3.2 7.2 0 7.2C-3.2 7.2 -5.8 5 -5.8 1.7C-5.8 -.9 -4.7 -3.1 -3.1 -4.4C-2.6 -6.4 -1 -6.8 0 -9.2Z', '#4b9ce2', .86);
-F('M0 -5.8C1.5 -3.6 4 -1.2 4 1.8C4 4.3 2.3 5.7 0 5.7C-2.3 5.7 -4 4.3 -4 1.8C-4 -1 -1.4 -3.2 0 -5.8Z', ICE);
-});
-T(2.7, 3.5, .24, 1.02, () => {
-S('M0 -5.2L4.5 -2.6V2.6L0 5.2L-4.5 2.6V-2.6Z', '#f4fdff', 1); F('M0 -5.2L4.5 -2.6V2.6L0 5.2V0Z', '#a4dbfb'); L('M0 -4.4V4.4M-3.8 -2.2L3.8 2.2M3.8 -2.2L-3.8 2.2', '#3f86cf', .85); E(0, 0, 1.2, 1.2, '#ffffff', 0);
-});
-streak('M-11 -4.2L-6.8 -1.8M-9 -9.4L-5.4 -6.6', '#dff8ff'); star4(8.6, -5.4, 1.9);
-}],
-abyss: [['#1a4480', '#050e24'], () => {
-star4(-7.4, -6.4, 2.6, '#dff8ff');
-T(-1.5, 1.7, 0, .88, () => {
-S('M-14 10C-10 4.6 -7.6 -8.4 2.2 -9.8C8.6 -10.6 12.2 -6.2 10.4 -2.6C9.2 -.2 6 -.4 5.2 -2.6C4.8 -3.8 5.4 -4.8 6.4 -5C2.8 -6.6 -1 -1.8 1 3C2.8 6.8 9 8 16 5V15H-14Z', '#2f78c8', 1.45);
-F('M-12.2 9.6C-8.2 4 -6.2 -6.6 1.8 -8.4C-2.4 -5 -4 .4 -2.4 5.4C-5 8.2 -8.6 9.6 -12.2 9.6Z', '#8ed4fa');
-L('M-1.6 -5.4C-3.4 -2.4 -3.6 1.4 -2.2 5.2C-.4 8.8 5 10.6 12 8.8', '#d6f6ff', 1.2);
-for (const [x, y, r] of [[3.6, -9.8, 1.9], [7.2, -9.2, 2.3], [10.2, -6.4, 2.2], [10.2, -2.8, 1.9], [7.2, -.9, 1.6]]) E(x, y, r, r, '#f4fdff', .8);
-});
-star4(6, 3.4, 2, '#f4fdff');
-}],
-ring: [['#235488', '#0b1f3c'], () => { for (let i = 0; i < 8; i++) T(0, 0, i * PI / 4, 1, () => S('M-1.9 -5.6L0 -12L1.9 -5.6Z', i % 2 ? '#d6f6ff' : ICE, .9)); E(0, 0, 5.8, 5.8, null, 2.9); arc(0, 0, 5.8, 0, TAU, '#eafcff', 1.5); star4(0, 0, 2.9) }],
-firering: [['#8a2c0c', '#2e0c04'], () => {
-for (let i = 0; i < 8; i++) T(0, 0, i * PI / 4, 1, () => { S('M.6 -12.2C.8 -10.2 3 -9 2.6 -6.6C2.2 -5 -2.2 -5 -2.6 -6.6C-3 -8.8 -.6 -9.6 .6 -12.2Z', i % 2 ? '#ffc23c' : '#f2691e', .9); F('M.2 -9.4C1 -8.2 1.5 -7.4 1.1 -6.2C.6 -5.6 -.8 -5.6 -1.1 -6.3C-1.4 -7.4 -.3 -8.2 .2 -9.4Z', i % 2 ? '#fff3b0' : '#ffc23c') });
-E(0, 0, 5.8, 5.8, null, 2.9); arc(0, 0, 5.8, 0, TAU, '#fff0b4', 1.5); flame(0, 1, .56, '#f2691e', '#ffd45c', '#fffbe0');
-}],
-freeze: [['#1f4c80', '#0a1c38'], () => { S('M-7 -6.4L-1 -10.4L7.4 -6L8.4 6L1.4 10.6L-7.6 6.4Z', '#a8e4fc', 1.3); F('M-1 -10.4L7.4 -6L8.4 6L1.4 10.6L.6 -3Z', '#6ab0ea'); F('M-7 -6.4L-1 -10.4L.6 -3L-6 -1Z', '#e2f9ff'); L('M-7 -6.4L.6 -3L7.4 -6M.6 -3L1.4 10.6', K, .8); c.globalAlpha *= .5; fig(.6, 2, .8, '#22407a', 0); c.globalAlpha /= .5; star4(-5.6, -8.4, 1.6); star4(8.6, .6, 1.5) }],
-blink: [['#523088', '#1e1040'], () => { c.globalAlpha *= .3; fig(-7, 2.4, .96, '#e2d0ff', 0); c.globalAlpha /= .3; c.globalAlpha *= .58; fig(-2.4, 1.6, 1.04, '#e2d0ff', 0); c.globalAlpha /= .58; fig(4, .8, 1.14, '#f6efff'); star4(8.4, -7, 2.4); star4(-1, -8.6, 1.5); streak('M-11 7.6H-5', '#e2d0ff') }],
-shadow: [['#36245c', '#120a22'], () => { cloud(-3.6, 6.6, 1.06, '#5a4a80', '#40305e'); cloud(5.6, 7.6, .8, '#5a4a80', '#40305e'); fig(1, -.6, 1.3, '#1c1230'); E(-.4, -7.6, .9, .7, '#ff5a4c', 0); E(2.6, -7.6, .9, .7, '#ff5a4c', 0); T(7.6, 3.6, .5, .7, () => dagger(8)) }],
-counter: [['#44307c', '#170f36'], () => { E(0, 0, 8.4, 8.4, null, 3); arc(0, 0, 8.4, 0, TAU, PUR, 1.6); E(0, 0, 4.6, 4.6, null, 1); arc(0, 0, 4.6, 0, TAU, '#e2d0ff', .9); for (let i = 0; i < 6; i++) T(0, 0, i * PI / 3 + .3, 1, () => L('M0 -5.6V-7.4', '#e2d0ff', 1)); LL('M-9.6 9.6L9.6 -9.6', '#fff6dc', 2.2); burst(0, 0, 3.6, 1.5, 5, '#fff6dc', .9) }],
-wit: [['#234a92', '#0b1c40'], () => { S('M-10.4 1C-5.6 -6 5.6 -6 10.4 1C5.6 7.4 -5.6 7.4 -10.4 1Z', '#f6fbff', 1.3); E(0, .8, 4.6, 4.6, '#5aa8f6', 1.1); E(0, .8, 2.1, 2.1, '#12244a', 0); star4(1.5, -.8, 1.5); for (const a of [-.6, 0, .6]) T(0, 1, a, 1, () => F('M-.9 -8L0 -12.6L.9 -8Z', '#ffe680')) }],
-chain: [['#44307c', '#170f36'], () => { bolt(-3.4, -1.6, .25, 1.12, '#e2d0ff'); bolt(4.6, 2.4, -.5, .82, '#c09af8'); bolt(5.6, -6.6, 1.2, .5, '#fff6ff'); star4(-7.4, 7.4, 1.8, '#f4e6ff'); star4(9, 7, 1.4, '#f4e6ff') }],
-aim: [['#55682c', '#1e2610'], () => { bow(-5, 0, 0, 1.06, WOOD); T(-9.4, 0, PI / 2, 1, () => arrow(18.4)); star4(9.6, -.2, 2.6); streak('M-6 -9.4L-9.4 0L-6 9.4', '#efe6d0') }],
-quick: [['#66522a', '#281f0e'], () => { for (const [x, y] of [[-8.6, 1], [-4.4, 6.4], [-9, -5.6]]) T(x, y, 1.12, 1, () => arrow(14)); streak('M-11.6 9.6L-8 7.8M-3 11L1.6 8.6M-12 3.4L-10 2.4') }],
-pierce: [['#2c527a', '#0e1e30'], () => { cloud(-4.6, 5.4, .96, '#eaf4fb', '#b8cfe0'); cloud(5.6, -4.6, .86, '#eaf4fb', '#b8cfe0'); F('M-12 9.6L5 -7.6L7 -5.6Z', '#bfeaff'); T(-8, 8, PI / 4, 1.18, () => arrow(19, '#eafcff')); star4(8.4, -8.4, 2.6) }],
-conc: [['#66522a', '#281f0e'], () => { T(-10.4, 6.4, 1.05, 1, () => arrow(15)); for (const r of [4.4, 7.6]) arc(4.4, -2.2, r, -1.75, .7, '#ffe680', 1.3); burst(4.4, -2.2, 3.6, 1.5, 6, '#fff6dc', .9) }],
-rain: [['#40546a', '#151e28'], () => { for (const [x, y, k] of [[-6.4, -6.6, .82], [.4, -9, .82], [6.6, -6, .82], [-2.6, -1.6, 1], [4.4, .4, 1]]) T(x, y, PI - .3, k, () => arrow(11.6)); streak('M-9.6 9.4H-5.6M-1 10.4H3.4M6.6 9H10.4', '#c9d6e4') }],
-trap: [['#235070', '#0b1e2c'], () => { for (const sx of [-1, 1]) T(0, 3.4, 0, 1, () => { c.save(); c.scale(sx, 1); S('M0 0C1 -6 6.4 -8.4 10 -4.4L8.4 -2.6L7.6 -5L6.2 -2.4L5 -5.6L4 -2.6L2.6 -5.2L2 -1.6Z', '#c2ccd6', 1.1); c.restore() }); S('M-9.4 2.6H9.4L7.6 6.4H-7.6Z', '#7c8896', 1.2); E(0, 4.4, 2.3, 1.5, '#e06a48', 1); shard(-7.6, -7, -.4, .52); shard(7.6, -7.6, .4, .46); star4(0, -8.6, 1.9) }],
-bomb: [['#7a3c16', '#2e1407'], () => { E(-1, 3, 7.2, 7.2, '#4a4038', 1.4); F('M-1 -4.2A7.2 7.2 0 0 0 -8.2 3A7.2 7.2 0 0 0 -5.4 8.6C-6.6 4 -5 -1.4 -1 -4.2Z', '#7a6c5e'); S('M-3 -5.4H1V-3H-3Z', '#8c7a60', 1.1); c.beginPath(); c.moveTo(-1, -5.4); c.quadraticCurveTo(1, -10, 6, -8.4); c.strokeStyle = K; c.lineWidth = 2.5; c.stroke(); c.strokeStyle = tone('#d8c49a'); c.lineWidth = 1.1; c.stroke(); burst(7, -8, 4.6, 1.8, 6, '#ffb62c', .9); E(7, -8, 1.3, 1.3, '#fffbe0', 0); L('M-4.6 3H2.6', RED, 2); L('M-4.6 3H2.6', GOLD, .6) }],
-horn: [['#66522a', '#281f0e'], () => { S('M-10.6 4.6C-6 6 -1 4 2.4 -1C4.6 -4.6 6 -7.4 8.6 -8.4L10.6 -4.6C8 -3.6 7 -1 5 2.4C1.6 8 -5 10.6 -10.6 8.4Z', '#efe2c0', 1.3); F('M-10.6 8.4C-5 10.6 1.6 8 5 2.4C7 -1 8 -3.6 10.6 -4.6L9.8 -6C7.4 -5 6 -2.4 4 1C.6 6.4 -5 8.4 -10.6 6.4Z', '#c4b088'); S('M-11.4 4L-9.4 3.6L-9.4 9L-11.4 8.8Z', GOLD, 1); L('M-1.6 2.4L1.4 6M3.6 -3.4L6.6 -.8', GOLD_D, 1.5); for (const r of [3, 6]) arc(10.6, -7.4, r, -2.6, -.4, '#fff1c4', 1.2) }],
-bite: [['#7a2c1c', '#2e0e09'], () => { S('M-10.4 -3C-6 -9 6 -9 10.4 -3L8.6 1.6L6.8 -2L5 2.4L3 -2L1 2.6L-1 -2L-3 2.4L-5 -2L-6.8 1.6L-8.6 -2Z', '#8a6248', 1.2); S('M-10 4C-6 10.6 6 10.6 10 4L8 .6L6 4L4 .4L2 4L0 .4L-2 4L-4 .4L-6 4L-8 .6Z', '#6e4a36', 1.2); F('M-8.6 -2L-6.8 1.6L-5 -2ZM-3 2.4L-1 -2L-5 -2ZM1 2.6L3 -2L-1 -2ZM5 2.4L6.8 -2L3 -2ZM8.6 1.6L10.4 -3L6.8 -2Z', BONE); F('M-8 .6L-6 4L-4 .4ZM-2 4L0 .4L-4 .4ZM2 4L4 .4L0 .4ZM6 4L8 .6L4 .4Z', BONE); E(-5.4, -5.4, 1.2, .9, '#ffe070', 0); E(5.4, -5.4, 1.2, .9, '#ffe070', 0) }],
-roll: [['#55682c', '#1e2610'], () => { arc(0, 1, 9.4, .9, 5.2, '#fff1c4', 1.5); S('M5.4 -9.6L9.6 -6.4L4.6 -4.6Z', '#fff1c4', .9); T(0, 1.4, 2, 1.12, () => fig(0, 0, 1, '#eaf2d8')); E(-7.6, 8.6, 1.9, 1.2, '#c9b08a', .9); E(7, 9, 1.4, 1, '#c9b08a', .8) }],
-evade: [['#44586e', '#161f2a'], () => { c.globalAlpha *= .32; T(-5.6, 1.6, -.25, 1.06, () => fig(0, 0, 1, '#dfeaf4', 0)); c.globalAlpha /= .32; T(3, 1, .3, 1.14, () => fig(0, 0, 1, '#f2f7fb')); arc(-1, 1, 10.6, 2.2, 4.1, '#dfeaf4', 1.2); T(-9.6, -6, 2.2, .7, () => S('M-1.6 0L0 -9L1.6 0Z', STEEL, 1.2)); streak('M-12 5.6H-7.6', '#dfeaf4') }],
-poison: [['#2f6420', '#10280b'], () => { T(-5.6, 7.6, .72, 1.04, () => dagger(13, { c: '#d6f0b0', d: '#8cc860' })); drop(5, 3.6, .7, GRN, '#d8ffa8'); drop(8, -3.4, .4, GRN); E(1.6, 8.6, 2.6, 1.3, GRN, 1) }],
-oil: [['#3a5a24', '#16260c'], () => { glow(-1, -2, 9, '200,255,140', .5); T(-6.6, 8.4, .6, 1.14, () => dagger(14, { c: '#f2ffd8', d: '#a8e070', g: GOLD })); star4(4.6, -8.6, 2.6, '#f2ffd8'); star4(-7.6, -3.6, 1.6, '#f2ffd8'); S('M4.4 2.4H8.4V4.6L9.8 9.6H3L4.4 4.6Z', '#9ad860', 1.1); S('M4.8 1H8V2.6H4.8Z', '#c29a62', .9) }],
-cloud: [['#30561e', '#11240a'], () => { cloud(-3, 3.6, 1.36, '#8fd060', '#5c9a3c'); cloud(5, -3.6, .96, '#a8e078', '#6eac48'); skull(-2.6, 3, .62); E(6.6, 6.6, 1.3, 1.3, '#c8f4a0', .9); E(-8, -5, 1, 1, '#c8f4a0', .8) }],
 st_arm: [['#4c6078', '#18222e'], () => { S('M-9 -7.6L-4 -9.6Q0 -6.4 4 -9.6L9 -7.6L7.4 -1L6.4 9.4H-6.4L-7.4 -1Z', '#b4c0cc', 0); F('M0 -7.6Q2 -7.6 4 -9.6L9 -7.6L7.4 -1L6.4 9.4H0Z', '#8494a6'); S('M-9 -7.6L-4 -9.6Q0 -6.4 4 -9.6L9 -7.6L7.4 -1L6.4 9.4H-6.4L-7.4 -1Z', null, 1.3); L('M-7 1.6H7M-6.6 5.4H6.6', K, .9); L('M0 -7.4V9.4', GOLD, 1.5); E(0, -2.6, 2, 2, GOLD, 1) }],
 st_crit: [['#8a2a1c', '#330d08'], () => { burst(0, 0, 11.6, 4.6, 8, '#ffd45c', 1.2); burst(0, 0, 7, 2.8, 8, '#fff6c8', 0); E(0, 0, 1.9, 1.9, RED, 1) }],
 st_thr: [['#8e2c20', '#380f0b'], () => { flame(0, 2.6, 1.6, '#e8442a', '#ff9a3c'); S('M-6.4 1C-3 -3.4 3 -3.4 6.4 1C3 5 -3 5 -6.4 1Z', '#fff6dc', 1.2); E(0, .8, 2.6, 2.6, '#d8452e', 1); E(0, .8, 1, 1.9, '#200806', 0) }],
@@ -33558,9 +33698,18 @@ gem: [['#5a4a78', '#1e1830'], () => { burst(0, 0, 10.6, 4.4, 4, '#b4ecff', 1.3);
 };
 function skill(g, ic, col, dim) {
 const p = SKP[ic] || SKP.gem, o = c, d0 = DIM; c = g; DIM = dim ? 1 : 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
-c.beginPath(); c.arc(0, 0, 12.5, 0, TAU); c.fillStyle = tone(p[0][1]); c.fill(); c.save(); c.clip(); c.fillStyle = tone(p[0][0]); c.beginPath(); c.ellipse(-1.2, -3, 10.6, 8.8, -.3, 0, TAU); c.fill();
-p[1](); c.restore();
-c.beginPath(); c.arc(0, 0, 12.5, 0, TAU); c.strokeStyle = K; c.lineWidth = 1.8; c.stroke(); c.beginPath(); c.arc(0, 0, 11.2, 0, TAU); c.strokeStyle = tone(col && col[0] === '#' && col.length === 7 ? col : '#e8d8ac'); c.globalAlpha *= .8; c.lineWidth = .9; c.stroke();
+const rim = col && /^#[0-9a-f]{6}$/i.test(col) ? col : '#e8d8ac';
+const bg = c.createRadialGradient(-2,-3,1, 0,0,12.5);
+bg.addColorStop(0,tone(p[0][0])); bg.addColorStop(1,tone(p[0][1]));
+c.beginPath(); c.arc(0,0,12.5,0,TAU); c.fillStyle=bg; c.fill();
+c.save(); c.clip(); p[1](); c.restore();
+arc(0,0,12.45,0,TAU,'#100f18',1.9);
+const edge = c.createLinearGradient(0,-12,0,12);
+edge.addColorStop(0,tone(mix(rim,1.58)));
+edge.addColorStop(.46,tone(rim));
+edge.addColorStop(.8,tone(mix(rim,.55)));
+edge.addColorStop(1,tone(mix(rim,1.18)));
+c.beginPath(); c.arc(0,0,11.77,0,TAU); c.strokeStyle=edge; c.lineWidth=.86; c.stroke();
 c.restore(); c = o; DIM = d0;
 }
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 };
@@ -33802,6 +33951,1011 @@ d3_head: it => { gen(it, { m: ['#3c3f8c', '#5a5eb0', '#282a66', '#f0d070'], L: 4
 d3_head2: it => { gen(it, { m: ['#6a4a34', '#8c6a50', '#48301f', '#f0d070'], L: 4, alt: 1, gem: 0 }); S('M-7.6 -5.4H7.6V-1.6H-7.6Z', '#3a2a1e', 1); for (const x of [-3.6, 3.6]) { E(x, -3.6, 2.9, 2.9, GOLD, 1.1); E(x, -3.6, 1.7, 1.7, '#9fe0ff', .8); F('M' + (x - 1) + ' -4.6L' + (x - .2) + ' -4.6L' + (x - 1) + ' -3.6Z', '#f4fcff') } },
 d3_head3: it => { const d = 'M-8.6 9.6L-9.6 -3L-5.6 -9.6L4 -10.6L9.4 -5L8.6 9.6H4V4H-4V9.6Z'; S(d, '#63616f', 0); F('M4 -10.6L9.4 -5L8.6 9.6H4V4H1L2 -8Z', '#413f4c'); F('M-9.6 -3L-5.6 -9.6L4 -10.6L1 -7.6L-6 -5Z', '#8c8a98'); S(d, null); F('M-4 4H4V9.6H-4Z', '#1e1814'); L('M-4 4V9.6M4 4V9.6', K, 1.2); S('M-6.6 -3.6H6.6V.4H-6.6Z', '#15121a', 1); glow(0, -1.6, 7, '130,216,255', .6); L('M-5 -1.6H5', '#b4ecff', 1.7); cryst(-7, -9, -.5, .5); cryst(6.6, -9.6, .4, .44); S('M-1.4 -10.6L0 -13.6L1.4 -10.6Z', GOLD, .9) },
 };
+function skillArt(id,lit,dark,paint) {
+const key=SK[id]?.ic||id;
+SKP[key]=[[lit,dark],paint]
+}
+{
+const light='#fffae4',gold='#ffbc42',ember='#ff6931',steel='#c6e9ff',night='#172239';
+const mirror=draw=>{draw();c.save();c.scale(-1,1);draw();c.restore()};
+skillArt('w_slash','#c44c21','#310918',()=>{
+F('M-11 6Q-11 -8 0 -10Q-8 -5 -6 4L-4 1Q-5 6 4 11Q-6 10 -8 4L-7 8Z',ember);
+F('M-9 -3Q-13 8 5 10Q-8 6 -9 -3',gold);
+T(-3,-3,-.75,1,()=>{
+LL('M0 -8V0','#c96131',2.2);
+S('M-3 -1H3L2.6 10L0 15L-2.5 10Z',steel,1.05);
+F('M0 0H2.6V10L0 14Z','#55769c');F('M-2.6 0H-.8L0 13L-2 9Z',light);
+S('M-5 -2L0 -1.6L5 -2V1L0 2L-5 1Z',gold,1);
+E(0,0,1.4,1.4,'#9f3326',.6)
+});
+star4(1,-6,2.7);star4(-3,5,1.7)
+});
+skillArt('w_charge','#9c4329','#24121f',()=>{
+F('M-14 -4L0 -6L-4 -2L-12 0L-6 -3ZM-13 3L0 -1L-4 4L-13 6Z',gold);
+S('M-11 10L-6 3L-8 3L-3 -3L-10 -2L-4 -6L0 -7L4 -11L4 -7L7 -9L6 -5L11 1L9 4L6 4L2 2L3 8L0 12Z',light,1.1);
+F('M-10 10L-2 0L-4 -1L1 -6L-1 2L1 7Z','#d17634');
+F('M-8 11Q-3 9 -1 1Q-1 7 4 8V12Z','#72332b');
+F('M0 -5L5 -6L9 0L5 -1L1 -1Z','#b84b28');
+F('M3 -4L6 -3L4 -1Z',night);E(8.5,1.5,.9,.8,night,0);
+L('M1 1L7 2Q2 7 -3 5','#4a2631',.85);star4(0,-6,2)
+});
+skillArt('w_bash','#397eac','#101429',()=>{
+F('M3 -3L2 -11L7 -6L11 -8L10 -3L14 -1L10 1L12 6L6 3L5 9L1 3Z',ember);
+F('M5 -1L6 -7L8 -3L13 -4L9 0L11 3L6 1L5 5Z',light);
+L('M-11 -5H-4M-13 -1H-3M-10 4H-1',steel,1);
+T(-2,1,-.55,1,()=>{
+E(0,0,6.7,9.1,'#ffc862',1.25);E(0,0,5,7.3,'#3978aa',.85);
+F('M-4.5 2L0 -7L4 -3L-2 4Z','#72ccfb');
+LL('M0 -7V7M-5 0H5',light,1.1);
+E(0,0,2.7,3.3,'#cf7924',1);E(-.6,-.7,1.5,1.9,'#ffed97',0);
+});star4(5.8,-3,3.2)
+});
+skillArt('w_taunt','#ec6232','#400721',()=>{
+mirror(()=>{
+S('M0 -7L4 -5Q8 -5 8 -10Q13 -4 8 0L8 6L4 4L3 9L0 10Z','#cd3326',1);
+F('M5 -3Q9 -4 8 -10Q12 -3 7 -1Z',light);
+F('M1 -2L8 -4L6 0L1 1ZM0 3L6 1L3 8H0Z','#2e0f20');
+F('M1 -1L6 -3L5 -1L2 0ZM3 3L5 2L3 6Z','#ffed9a');
+L('M1 -4L3 -3','#ffbc46',1.2)
+});
+F('M0 -9L2 -6L0 -2L-2 -6Z',gold);F('M0 -2L1.7 2H-1.7Z',ember);
+F('M-2 8Q0 5 2 8L0 10Z','#ff8757')
+});
+skillArt('w_quake','#92321c','#25131b',()=>{
+F('M-11 -2L-5 3L-3 -7L0 0L3 -11L5 0L10 -4L7 2L13 1L7 7H-8Z',ember);
+F('M-11 1L-4 3L-3 0L0 4L5 -3L4 2L11 0L6 6H-6Z',light);
+S('M-14 4L-5 3L-2 5L-7 6L-3 9L-6 12H-14ZM-6 13L0 7L-1 12ZM4 5L12 3V12H1L8 8Z','#7e4934',1);
+F('M-13 4L-5 3L-2 5L-9 5ZM4 5L12 3L9 6Z','#ffc775');
+for(const [x,y,a,z] of [[-6,-5,.5,1.15],[7,-6,-.6,.67],[-1,-8,-.2,.65],[9,0,.4,.52]]){
+T(x,y,a,z,()=>{S('M-2 -1L0 -3L2 -2L2 2L-1 3Z','#b76133',.9);F('M-2 -1L0 -3L2 -2L-1 1Z','#ffda85')})
+}
+});
+skillArt('w_wall','#4183b7','#10162a',()=>{
+S('M-12 9V-4L-9 -8L-7 -5L-4 -6L0 -11L4 -6L7 -5L9 -8L12 -4V10Z','#43628a',1.2);
+mirror(()=>{
+S('M0 -10L3.4 -6V8L0 11Z',steel,.8);
+S('M4 -4L8 -7V8L4 9Z','#8aadc9',.85);L('M5 -3V5',light,.8);
+S('M0 -4L10 -2V1L0 -.3Z','#6196c4',.82);
+S('M0 4L10 3V6L0 7Z','#6196c4',.82);
+E(6,-1,1,1,gold,.5);E(6,5,1,1,gold,.5)
+});
+F('M0 -9L-2 -5V7L0 10Z',light);star4(-3,-6,2.5)
+});
+skillArt('w_shout','#b25420','#2f1415',()=>{
+S('M-10 -6Q-6 2 -2 2Q2 2 4 -7L11 -3Q5 10 -4 7Q-10 5 -10 -6Z',gold,1.2);
+F('M-9 -3Q-3 9 5 -2L8 -2Q1 9 -6 5Z','#a94c20');L('M-7 1Q0 8 5 -4',light,1.3);
+S('M-4 1L1 1L0 8L-4 7Z','#c73126',.95);E(-2,4,1.1,1.3,light,.5);
+E(6.7,-5.2,5.3,2.5,'#ffe597',1,.51);E(6.7,-5.2,3.8,1.2,'#522618',0,.51);
+F('M-1 -2L-7 -6L0 -4ZM1 -5L-4 -11L2 -7ZM4 -8L2 -13L5 -11Z','#ffebaf')
+});
+skillArt('w_reflect','#388d99','#141736',()=>{
+S('M-10 -6L-7 -10L0 -4L-1 4L-5 8L-10 5Z',steel,1);
+F('M-8 -6L-6 -7L-2 -4L-3 3L-5 6L-8 4Z','#28559e');F('M-6 -7L-5 6L-8 4L-8 -6Z','#51e7fb');
+S('M8 9L-4 0L3 -6L1 -8L10 -8L9 1L6 -2L1 0Z',gold,1);
+F('M7 8L-2 0L8 -7L5 -3L0 0Z',light);
+star4(-3,0,4);L('M-3 5L1 8M-4 -6L-2 -9',light,1);
+});
+skillArt('w_cleave','#ce5521','#291124',()=>{
+F('M-3 -12L3 -12L2 -3L10 -1L4 0L7 2L1 2L5 12L-1 8L-4 12L-2 2L-10 4L-5 0L-10 -2L-1 -2Z',ember);
+S('M-13 4L-5 -5L-2 -1L-5 1L-3 4L-7 12L-13 9ZM4 -4L13 4V11L6 11L4 4L6 1L3 -1Z','#824735',1);
+F('M-12 4L-5 -5L-2 -1L-5 -2L-7 3L-8 1ZM4 -4L12 4L6 1L4 2Z','#ffbd76');
+F('M-2 -12H2V-3L5 -2L1 0L2 4L0 11L-2 2L-1 -1L-5 -2L-1 -3Z',light);
+star4(0,-2,5);star4(-5,5,1.5)
+});
+skillArt('w_rage','#dc3420','#43081c',()=>{
+F('M-11 3L-10 -8L-6 -3L-5 -11L-2 -5L3 -13L4 -5L10 -9L8 -1L12 -3L6 8L0 10Z',gold);
+S('M-7 1V-4Q-6 -7 -4 -6Q-3 -8 0 -7Q2 -8 4 -5L7 -4V3L4 6V11H-5V6Z','#df6532',1.2);
+for(let i=0;i<4;i++){
+T(-5+i*3.25,-3.5+Math.abs(i-1.5),.07,1,()=>{
+S('M-1.7 -2Q0 -4 1.7 -2V2H-1.7Z','#f1964d',.85);L('M-1 -1.4H.7',light,.85)
+});
+}
+S('M-6 4L-8 0L-6 -2L1 -1Q2 1 -1 2L-3 2L-1 4Z','#ffbc60',1);
+S('M-6 5L5 6L4 10H-6Z','#962331',.9);L('M-5 6L4 7',gold,1.05)
+});
+skillArt('w_mount','#306e6a','#13223b',()=>{
+F('M-12 4L-6 -7L0 4L6 -6L12 5L0 9Z','#74c1ad');
+S('M-11 9L-3 -3L0 -5L3 -2L10 9Z','#357268',1);
+F('M-9 8L0 -4L-2 3L0 2L-3 8Z','#ceffed');
+S('M-3 -4V-8H3V-4Z','#f0762c',1);S('M-6 -6L0 -11L6 -6L0 -7Z',gold,.9);
+S('M-5 -3L0 -6L5 -3H2V0H-2V-3Z','#ffe5a6',.9);
+L('M-11 3H-6Q-3 3 -4 5M10 5H4M-6 8H7',light,1.1);
+star4(0,-10,2.5)
+});
+skillArt('w_army','#7243b2','#17122f',()=>{
+F('M-13 6L-5 6L-7 -1L-2 3L4 -5L3 1L12 -2L6 3L13 4L2 7L-6 11Z','#ff8948');
+F('M-8 7L-2 5L1 1L1 4L9 2L1 7L-4 8Z',light);
+T(-1,-3,.43,1,()=>{
+S('M-4 -8H4L2 4L0 11L-2 4Z',steel,1.3);F('M0 -7H4L2 3L0 9Z','#8c72e6');
+S('M-7 -9L0 -6L7 -9L5 -5L0 -3L-5 -5Z',gold,1);F('M-1 -6H1L0 6Z',light)
+});
+L('M-8 0L-5 -8M5 -2L9 -7',steel,1.15);star4(-4,6,3)
+});
+skillArt('w_rend','#a64633','#2d1622',()=>{
+F('M-10 -7Q7 -11 13 -1L8 -4L10 -1Q4 -5 -10 -7ZM-8 4Q2 11 12 3Q7 10 -3 10Z',ember);
+S('M-13 -3H-4L-3 -6L0 -4L-1 -3H5L12 0L4 4H2L0 2L-1 4L-4 4L-6 2L-13 2Z',steel,1);
+F('M-13 -2L5 -2L10 0L-13 0Z','#657d98');
+F('M-9 1L10 0L4 3H3L0 1L-2 3L-4 3Z',light);
+S('M-8 -5L-5 -4V4L-8 6Z',gold,1);star4(6,1,3);
+F('M1 4L4 7L1 6ZM-3 -7L-1 -10L0 -7Z',gold)
+});
+skillArt('w_bloodblade','#be1427','#31081d',()=>{
+S('M-8 -8Q-6 4 11 -5Q8 5 -4 6L-7 3Q-10 -3 -8 -8Z','#f0303f',1.2);
+F('M-8 -6Q-5 4 10 -4Q0 4 -6 3Z','#ff9a6d');
+F('M-6 3Q3 4 10 -4Q5 5 -4 5Z',light);
+LL('M-5 4L-9 9','#a42529',2.6);S('M-10 1L-3 2L-1 9L-5 6Z',gold,1);
+drop(4,7,.65,'#ff3741',light);drop(1,-6,.74,'#ff6066',light);star4(6,1,2.5)
+});
+skillArt('w_fort','#386292','#14182e',()=>{
+mirror(()=>{
+S('M0 -8Q5 -9 7 -4L10 -8L8 0L7 8L4 10L0 8Z','#4475a0',1);
+F('M0 -7Q4 -8 6 -3L3 -2L0 0Z',steel);
+S('M0 -1L6 -3L5 3L2 8H0Z',night,.8);
+F('M1 0L5 -1L4 1L2 2Z','#75f8ff');
+S('M1 -1L10 -7L7 -2L2 0Z',gold,.7);
+F('M5 4L7 1L6 7L3 9Z',steel)
+});
+S('M0 -11L2 -6L1 4L0 7L-1 4L-2 -6Z','#fff0a1',.85);
+star4(0,-4,2.6)
+});
+skillArt('w_break','#a53920','#391120',()=>{
+mirror(()=>{
+S('M-3 -9L-6 -8L-11 -4L-9 0L-7 -1L-6 7L-2 9L-3 4L-2 2L-4 -1L-2 -4Z','#b9c7cd',1.2);
+F('M-10 -4L-3 -7L-4 -4L-9 -1Z',light);
+F('M-6 -2L-4 0L-6 1L-4 3L-5 6L-7 -1Z','#597388');
+L('M-7 0L-4 -2M-6 3L-3 2',night,.9)
+});
+F('M1 -12L-4 1H-1L-2 11L4 -2L1 -2L4 -12Z','#ff8325');
+F('M2 -12L-2 0H0L-2 10L3 -1H0Z',light);star4(.4,-1,4.7)
+});
+skillArt('w_riot','#d62723','#31021b',()=>{
+mirror(()=>{
+F('M-3 7L-11 3L-7 2L-13 -4L-7 -2L-9 -9L0 -4L0 4Z',ember);
+F('M-4 3L-11 -1L-6 0L-7 -6L-2 -2Z',gold)
+});
+F('M-4 -4L-3 -10L0 -7L2 -13L4 -4Z','#ffb433');
+heart(0,2,1.52,'#e72a3e','#ff9a7d');
+F('M-11 0H-4L-2 -3L0 2L2 -5L4 0H11L4 2H2L0 7L-2 1L-3 2H-6Z',light);
+star4(3,-4,2.5)
+});
+}
+{
+const ivory='#fffde0',amber='#ffbe3e',shade='#a45223',ink='#331c38',sky='#6ed9ff';
+const mirror=draw=>{draw();c.save();c.scale(-1,1);draw();c.restore()};
+skillArt('pl_strike','#ac5f23','#351537',()=>{
+F('M-12 -2Q-6 -10 7 -10Q-4 -8 -10 4L-9 -1ZM0 10Q8 6 11 -3Q11 4 6 9L6 6Z','#ff8a2a');
+T(1,-1,.77,1,()=>{
+LL('M0 -3V12',shade,2.45);
+L('M-1 4H1M-1 7H1M-1 10H1',amber,.9);
+S('M-8 -7L-5 -9L-3 -7H3L5 -9L8 -7V0L5 1L3 -1H-3L-5 1L-8 0Z',amber,1.15);
+F('M-7 -7L-5 -8L-3 -6H4L5 -8L7 -7V-5H-7Z',ivory);
+F('M-6 -4H6L5 0L3 -2H-3L-5 0Z',shade);
+L('M-5 -8V0M5 -8V0',ink,.82);
+S('M0 -8L3.2 -4L0 .5L-3.2 -4Z',ivory,.9);
+F('M0 -6L1.6 -4L0 -1L-1.6 -4Z','#ef5940')
+});star4(-4,-6,2.7)
+});
+skillArt('pl_light','#277f75','#0c2743',()=>{
+glow(0,-3,10,'253,222,99',.7);
+L('M-9 -5L-6 -4M6 -4L9 -5M-5 -9L-4 -7M5 -9L4 -7',amber,1.25);
+S('M-10 5L-5 0L-1 2H3Q5 2 4 4L8 0Q11 -2 11 1L5 8L-3 10Z','#ffbb6d',1.1);
+F('M-8 4L-5 1L-1 3H4L8 1L5 5L-2 7Z',ivory);
+L('M-3 4L2 5L5 3',shade,.84);
+S('M-11 4L-8 2L-2 9L-5 12L-10 9Z',amber,1);
+F('M0 -11L2 -5L7 -3L2 -2L0 2L-2 -2L-7 -3L-2 -5Z',amber);star4(0,-3.6,5,ivory)
+});
+skillArt('pl_hammer','#b54029','#351228',()=>{
+F('M-12 3Q-6 -7 3 -7L0 -5L4 -4L-7 -2L-3 -1ZM-11 6L-2 2L-4 5Z',amber);
+T(4,-.5,-.23,1,()=>{
+LL('M-13 0H0','#fba045',2);L('M-10 0H-2',ivory,.8);
+S('M-4 -8L3 -8L5 -5L3 -4L5 5L2 8H-4L-3 3V-4Z','#d58231',1.2);
+F('M-3 -7H3L4 -5H-3ZM-2 3H4L3 6H-3Z',ivory);
+F('M-2 -4H2L3 2H-2Z',amber);E(.5,-1,1.8,1.7,'#e24e2e',.85)
+});
+L('M-7 -7Q-2 -11 5 -9M-7 7Q-4 10 .5 9',ivory,1);star4(7.5,-4,3)
+});
+skillArt('pl_ground','#b54226','#3c0a25',()=>{
+E(0,5,11,4,'#bb2b19',1);E(0,5,8.7,2.8,'#ff9631',.8);
+F('M-10 5L-4 4L0 2L4 4L10 5L4 6L0 10L-4 6Z',ivory);
+S('M-7 4Q-10 1 -9 -5L-6 -2L-6 -8Q0 -4 -2 2L-4 4ZM5 4Q3 -1 7 -6L7 -2L10 -3L8 3Z','#ff8926',.9);
+S('M-3 5Q-7 2 -4 -5L-2 -3Q-2 -9 2 -11Q1 -7 5 -4Q7 0 3 5Z','#ffc436',1);
+F('M0 6Q-4 2 -2 -1L0 0L1 -6Q5 3 0 6Z',ivory);star4(-7,6,1.9)
+});
+skillArt('pl_taunt','#80602e','#281332',()=>{
+L('M-9 7L-2 -9M-11 4L-5 -9','#e08728',1.1);
+LL('M-3 -9L-6 11',amber,1.65);
+S('M-3 -7C3 -10 4 -2 11 -6L8 -2L11 3Q5 7 -4 3Z','#cc2838',1.2);
+F('M-3 -7C3 -10 4 -2 11 -6L9 -3C5 0 2 -6 -3 -5ZM-4 2C1 1 4 6 10 2L10 4Q4 7 -4 3Z',amber);
+F('M2 -5L3 -2L7 -1L4 0L3 3L1 0L-2 -1L1 -2Z',ivory);
+E(-3,-9,1.65,1.65,amber,.85);star4(-3,-9,1.5);L('M.5 7L7 7',amber,.8)
+});
+skillArt('pl_ward','#3860a5','#1e1038',()=>{
+mirror(()=>{
+S('M0 3Q5 -7 12 -8L10 -2L7 -1L10 0L7 3L4 3L7 4L3 7L0 6Z',ivory,1);
+F('M1 4L10 -5L8 -1L4 0L7 .5L4 2L1 6Z','#eeae51')
+});
+S('M0 -7L5 0L0 10L-5 0Z',amber,1.2);
+S('M0 -4L3 0L0 7L-3 0Z',sky,.8);F('M0 -4V6L-3 0Z',ivory);
+arc(0,-2,7,-2.4,-.77,amber,1.25);star4(0,-9,2.2)
+});
+skillArt('pl_bless','#8d5584','#301931',()=>{
+for(const x of [-1,1]){
+T(x*3.2,5,x*.25,1,()=>{
+S('M-1 -2L1 -2L2 5L0 4L-2 5Z','#ff6f53',.9);E(0,-1,1.5,1.3,amber,.7)
+});
+}
+for(let i=0;i<4;i++)T(0,-2,i*PI/2,1,()=>{
+const d='M-3 -1Q-5 -7 0 -8Q5 -7 3 -1L0 2Z';
+LL(d,amber,1.9);L('M-3 -4Q-2 -7 0 -7',ivory,.8)
+});
+S('M0 -7L5 -2L0 3L-5 -2Z',ivory,.95);
+E(0,-2,2.1,2.1,'#fc5653',.85);star4(-1,-3,1.7);star4(7,3,1.9)
+});
+skillArt('pl_shield','#ac6624','#40211d',()=>{
+S('M0 -11Q3 -8 9 -8Q12 5 0 11Q-12 5 -9 -8Q-3 -8 0 -11Z',amber,1.05);
+S('M0 -8Q4 -6 7 -6Q8 4 0 8Q-8 4 -7 -6Q-4 -6 0 -8Z','#974221',1);
+F('M0 -8Q-4 -6 -7 -6Q-8 4 0 8Z','#d67b1d');
+for(let i=0;i<8;i++)T(0,-.7,i*PI/4,1,()=>F('M-1 -3L0 -6L1 -3Z',ivory));
+E(0,-.7,3.05,3.05,'#fffbaa',.8);star4(0,-.7,3.3);star4(-7,-7,2.6)
+});
+skillArt('pl_dawn','#dd7328','#542034',()=>{
+for(let i=-3;i<=3;i++)T(0,3,i*.42,1,()=>F('M-1.4 -7L0 -15L1.4 -7Z',amber));
+E(0,3,7,7,amber,1);E(0,3,5,5,ivory,0);
+S('M-12 4Q-10 -2 -5 2L-2 5Q2 2 4 3Q8 0 12 4L10 9L-1 12L-10 9Z','#ef8b4a',.9);
+F('M-12 3Q-8 -1 -5 3Q-4 2 -1 5H-12ZM12 4Q9 -1 4 4Q2 3 -1 6H12Z',ivory);
+L('M-5 7H6M-1 9H3','#ffd47d',.8)
+});
+skillArt('pl_judge','#813f7f','#23132a',()=>{
+LL('M0 -7V7M-4 8H4',amber,2);
+LL('M-8 -2L8 -6',amber,1.5);
+for(const i of [-1,1])T(6.3*i,-4-1.6*i,0,1,()=>{
+L('M-4 6L0 0L4 6',ivory,.95);
+S('M-4.5 6H4.5Q0 13 -4.5 6Z','#ed9125',1);L('M-3 6.5H3',ivory,.92)
+});
+S('M0 -10L2 -6L0 -2L-2 -6Z',ivory,.8);star4(0,-7,2)
+});
+skillArt('pl_corona','#725235','#19284b',()=>{
+glow(0,-3,10,'255,172,46',.6);
+E(0,-1,9,9,'#ef9f33',.9);E(0,-1,7.2,7.2,'#6c3849',.85);
+S('M-10 -4L-4 -1L0 -8L4 -1L10 -4L6 6L0 8L-6 6Z',amber,1.15);
+F('M-9 -3L-4 0L0 -7L4 0L9 -3L4 3L0 0L-4 3Z',ivory);
+S('M0 -3L2.6 1L0 5L-2.6 1Z','#ed493d',.86);
+L('M-6 5L0 7L6 5',ivory,1.15);star4(0,-8,3.4);star4(-9,-3,1.8)
+});
+skillArt('pl_ray','#803459','#1e132e',()=>{
+F('M-7 -13H7L2 4L10 9L0 7L-10 9L-2 4Z','#fc6e30');
+F('M-3 -13H3L1 4L7 7H-7L-1 4Z',ivory);
+for(const [x,y,a] of [[0,-6,.24],[0,-1,-.23]])T(x,y,a,1,()=>{
+L('M-6 -1Q-11 2 0 2Q11 2 6 -1',amber,1.24);L('M-3 2L2 2',ivory,.92)
+});
+F('M-12 2L-3 5L-9 -1L0 6L10 -2L6 4L13 2L5 8L0 12L-8 8Z',amber);
+star4(0,5,7.5,ivory)
+});
+skillArt('pl_keep','#206187','#131b37',()=>{
+E(0,-2,9.5,9.5,'#efa442',1.1);E(0,-2,8,8,'#266a8d',0);
+for(const i of [-1,1])T(i*6,2,0,1,()=>{
+S('M-3 5V-6H-1V-4H1V-6H3V5Z','#ee9733',1);
+F('M-2 -3H0V5H-2Z','#ffdf83');L('M1 -1V1',ink,.9)
+});
+S('M-4 9V-3L0 -9L4 -3V9Z',amber,1.1);
+S('M-6 -2L0 -10L6 -2Z','#ffeb91',1);
+S('M-2 9V4Q0 0 2 4V9Z',ink,.55);
+L('M-8 8H8','#fff1a5',1.4);star4(0,-4,3)
+});
+skillArt('pl_beacon','#225d8c','#191138',()=>{
+E(0,-1,10,6,'#1c4663',0,-.57);arc(0,-1,9,.3,2.5,amber,1.2);arc(0,-1,9,3.4,5.6,sky,1.2);
+for(const i of [-1,1])T(i*4,-1-i*2.6,i*.4,1,()=>{
+const tint=i<0?amber:sky;
+glow(0,0,7,i<0?'254,170,60':'75,214,254',.8);
+S('M0 -7C1 -5 5 -1 4 2Q0 8 -4 2Q-5 -1 0 -7Z',tint,.9);
+F('M0 -2Q4 2 0 4Q-4 2 0 -2Z',ivory);star4(0,1,2.7)
+});star4(-6,-6,2.1);star4(5,6,2)
+});
+skillArt('pl_verdict','#bb3528','#350a2a',()=>{
+F('M-12 -7L-3 7L-3 -1L-6 -10L0 -3L7 -9L4 -1L12 -7L5 8L0 12L-6 8Z','#fb5526');
+mirror(()=>{
+S('M1 -4L11 -8L8 -3L5 -2L9 -2L7 1L4 2L7 3L4 5L1 5Z',amber,.97);
+F('M2 -3L10 -7L7 -4L2 -1Z',ivory)
+});
+S('M-1 -11H1V-7L5 -6L3 -3L2 6L0 11L-2 6L-3 -3L-5 -6L-1 -7Z','#ffea96',1);
+F('M-2 -2H2L0 10Z',ivory);
+E(0,-5,2.1,2.1,'#ed3423',.8);star4(0,-5,2)
+});
+skillArt('holyspring','#098998','#11293f',()=>{
+E(0,6,10,3.5,'#3689cb',.9);E(0,6,7,1.8,'#99fafa',0);
+mirror(()=>{
+S('M0 6Q0 -11 7 -7Q11 -5 8 2Q8 -4 6 -4Q3 -4 3 5Z','#59daee',.8);
+F('M0 6Q1 -7 7 -6Q3 -6 2 6Z',ivory);
+drop(8,2,.39,'#99faff',ivory);L('M5 7L9 6',ivory,.8)
+});
+L('M0 -6V5',ivory,1.25);star4(0,-7,4.3,'#ffce62');star4(0,-7,2.8)
+});
+}
+{
+const jade='#5ce3ae',teal='#169679',dew='#dffff0',pearl='#fff8d4',gold='#ffcd54',violet='#ae6dfc',dusk='#371442';
+const mirror=draw=>{draw();c.save();c.scale(-1,1);draw();c.restore()};
+skillArt('p_smite','#7657b6','#251639',()=>{
+F('M-10 3L-5 -6L-2 -4L-1 -9L3 -4L11 -3L4 0L5 4L0 1L-1 5L-4 0Z','#ed8041');
+T(0,-1,.65,1,()=>{
+LL('M0 1V15','#e39a34',2);
+S('M-7 -8Q-2 -6 0 -2Q2 -6 7 -8L5 -2L0 2L-5 -2Z',gold,1);
+F('M0 -11L1.8 -7L6 -6L1.8 -5L0 0L-1.8 -5L-6 -6L-1.8 -7Z',pearl);
+S('M-3 1L0 0L3 1L0 5Z',pearl,.8)
+});
+L('M6 3L9 4M3 5L5 9M-5 -8L-3 -6',pearl,1.1);star4(3,-6,3.2)
+});
+skillArt('p_mend','#147b69','#123143',()=>{
+F('M-7 -3L-5 -10L-2 -5L2 -9L4 -3L11 -7L9 1L1 9L-9 5L-12 -6Z',jade);
+heart(0,1.9,1.96,'#f6606c','#ffb698');
+S('M-1.6 -5H1.6V-1.6H5V1.6H1.6V5H-1.6V1.6H-5V-1.6H-1.6Z',pearl,.87);
+star4(-8,-5,2.3);star4(7.5,4,2.1)
+});
+skillArt('p_hot','#147068','#142339',()=>{
+S('M-6 7L-5 1L-7 1Q-6 -8 9 -10L7 -2L4 -1L6 0L2 4L0 3L0 6Z',dew,1.1);
+F('M-5 6Q0 -5 8 -9L6 -3L1 -1L4 0L-1 3L0 5Z','#4bd0b9');
+L('M-9 10Q-1 -2 6 -7',pearl,1.45);
+L('M-5 1L-3 -2M-2 -2L0 -5',teal,.76);
+star4(-8,-4,2.6);star4(6,4,3.1);star4(2,8,1.5)
+});
+skillArt('p_ward','#2767a6','#101933',()=>{
+LL('M0 -9V6Q0 11 4 8L5 6',gold,1.6);
+S('M-11 1Q-9 -6 0 -8Q9 -6 11 1Q8 -1 5 2Q0 0 -5 2Q-8 -1 -11 1Z','#56b2fb',1.1);
+F('M-10 0Q-7 -6 0 -7Q-5 -5 -5 1L-7 -1ZM0 -7Q4 -5 5 1Q3 0 0 0Z',dew);
+F('M-5 1L0 -7V0Z','#72edf0');
+L('M-10 2L-9 5M8 3L9 5',gold,1.2);star4(0,-8,2.7);star4(-5,6,1.8)
+});
+skillArt('p_purify','#126d95','#101f46',()=>{
+T(-1,-.5,-.65,1,()=>{
+S('M-3 -8H3L2 -3Q7 1 6 5Q5 10 0 10Q-5 10 -6 5Q-7 1 -2 -3Z',dew,1.1);
+F('M1 -6H2V-3Q9 3 3 8L0 9Q5 4 1 -2Z','#5cafcc');
+S('M-4 -10H4V-7H-4Z',gold,.9);
+L('M-5 1Q0 3 5 1M-5 5Q0 7 5 5',teal,.87);
+S('M0 -1L2.2 3L0 6L-2.2 3Z',jade,.7)
+});
+drop(-8,0,.6,'#5de9ff',dew);star4(5,-5,4.1);star4(-6,6,2.1)
+});
+skillArt('p_prayer','#146857','#132540',()=>{
+for(const i of [-1,1,0])T(i*6.6,i?3.1:3,0,i?.76:1,()=>{
+S('M-5 6Q-4 0 0 0Q4 0 5 6L0 8Z',i?teal:jade,.95);
+E(0,-1.9,2.75,2.75,i?jade:dew,1)
+});
+S('M-1.7 -11H1.7V-8H5V-5H1.7V-2H-1.7V-5H-5V-8H-1.7Z',pearl,.9);
+L('M-10 -4Q-8 -7 -6 -7M10 -4Q8 -7 6 -7',jade,1.15)
+});
+skillArt('p_pray','#755a94','#261a3c',()=>{
+mirror(()=>{
+S('M0 -2Q-4 -6 -10 -5V6Q-5 5 0 9Z','#d28b42',1.2);
+S('M0 -2Q-4 -7 -9 -6V4Q-4 4 0 7Z',pearl,.9);
+L('M-7 -3L-3 -2M-7 -.7L-3 .5M-7 1.5L-4 2.4','#ba7745',.77)
+});
+F('M2 3L4 2V10L3 9L2 10Z','#d33d4e');
+glow(0,-5,6,'255,204,90',.8);star4(0,-6,5,gold);star4(0,-6,3.5);star4(6,-7,1.7)
+});
+skillArt('p_bloom','#137778','#16233a',()=>{
+E(0,7,10,2.8,teal,1);L('M-8 7H8',jade,1);
+S('M0 6Q-7 0 0 -10Q7 0 0 6Z',pearl,1.1);
+mirror(()=>{
+S('M0 6Q-7 5 -8 -6Q-2 -5 0 2Z','#ffb2bb',1);
+S('M0 7Q-8 7 -11 -1Q-4 -1 0 5Z','#ef637b',1);
+F('M-10 0Q-5 0 -1 6L-5 3Z','#ffe5d9')
+});
+S('M0 6Q-5 2 0 -4Q5 2 0 6Z',gold,.8);star4(0,.4,2.2);star4(-5,-7,1.7)
+});
+skillArt('p_bell','#805030','#26163a',()=>{
+E(0,-8,2.1,2.45,gold,1.2);E(0,-8,1,1.2,dusk,0);
+S('M-8 5L-6 2Q-7 -7 0 -7Q7 -7 6 2L8 5L6 7H-6Z','#e89028',1.1);
+F('M-6 4L-5 0Q-6 -6 0 -6Q-3 -3 -2 4Z',pearl);
+F('M2 -6Q6 -4 5 2L7 5H3Z','#a54b21');
+E(0,6,8.3,2.4,gold,1);E(0,6.3,6.1,1.05,'#6f3522',0);E(0,7.3,2,2.1,'#f89c26',.85);
+L('M-5 -1H5M-6 2H6',gold,1);L('M-8 -4Q-11 -2 -9 1M8 -4Q11 -2 9 1',pearl,1.1);
+star4(-3,-4,2.7)
+});
+skillArt('p_drain','#842dd5','#200d3e',()=>{
+S('M-11 2Q-7 8 1 3Q-6 1 -5 -4Q-4 -10 3 -9Q11 -8 9 1Q7 8 -4 9L-2 7Q-8 7 -11 2Z',violet,1.15);
+F('M-4 -4Q-3 -10 4 -8Q10 -5 7 1Q5 7 -4 8Q3 5 4 1Q-3 3 -4 -4Z','#e0b6ff');
+F('M-2 -6Q-4 -3 1 -2Q1 -5 -2 -6ZM6 -6Q3 -5 3 -2Q7 -1 6 -6Z',dusk);
+E(2,0,1,1.25,dusk,0);star4(-7,-5,2.3);
+L('M-10 0Q-8 3 -3 3M2 10Q8 8 10 3','#ff78cc',1)
+});
+skillArt('p_soulburn','#ac294e','#280e32',()=>{
+F('M-9 4L-12 -5L-7 -3L-5 -11L0 -6L4 -12L5 -4L13 -7L9 2L11 5L4 4L0 11L-5 4Z','#ff763e');
+F('M-8 -4L-5 -6L0 -3L3 -8L4 -2L10 -4L3 5L-5 3Z','#ffd25e');
+T(0,2,-.19,1,()=>{
+S('M-7 -2Q-7 -8 0 -8Q7 -8 7 -2L6 2L4 3L3 7H-3L-4 3L-6 2Z','#dab6fd',1.05);
+F('M-6 -2L-1 0Q-7 5 -6 -2ZM6 -2L1 0Q7 5 6 -2ZM0 1L1.5 4H-1.5Z',dusk);
+L('M-1 5V7M1 5V7',dusk,.9);
+F('M-2 -8H1L0 -6L3 -5L0 -2L1 -4L-2 -5Z',dusk)
+});star4(4,-7,2.6)
+});
+skillArt('p_tide','#0f7697','#0d2744',()=>{
+S('M-12 5Q-8 4 -5 -4Q-2 -13 7 -8Q12 -5 9 0Q4 3 3 -1Q7 -2 5 -4Q2 -6 1 0Q1 5 12 3Q6 13 -5 10Z','#29c9bf',1.2);
+F('M-11 5Q-7 3 -4 -4Q-2 -11 6 -8Q10 -6 9 -2L6 -4Q1 -10 -1 -2Q-3 3 -11 5Z',dew);
+F('M-9 6Q-4 6 -1 1Q2 6 10 4Q0 9 -9 6Z','#8effca');
+F('M-5 8Q5 9 10 4Q4 12 -5 8Z','#2688cf');
+L('M-8 -5H-4M-6 -7V-3',gold,1.6);star4(4,-1,2.6)
+});
+skillArt('p_sanctuary','#337abd','#16153e',()=>{
+E(0,5,11,4,'#415eb6',1.1);
+S('M-10 5Q-9 -6 0 -9Q9 -6 10 5Q0 10 -10 5Z','#59b9ed',1.1);
+F('M-8 5Q-8 -4 0 -8Q-3 -4 -4 6Z','#b1f7fa');
+F('M2 -7Q8 -3 8 4L4 6Q5 -1 2 -7Z','#4b78c9');
+L('M-10 5Q0 9 10 5',dew,1.15);
+S('M0 -6L1.7 -1L6 0L1.7 1L0 5L-1.7 1L-6 0L-1.7 -1Z',pearl,.85);
+star4(0,-8,3.7);star4(-8,1,2)
+});
+skillArt('p_eclipse','#842656','#1e123e',()=>{
+glow(0,-1,12,'220,44,158',.9);E(0,-1,9.2,9.2,'#ffc857',1);
+E(0,-2.2,8.2,8.4,'#340f4b',0);
+mirror(()=>{
+F('M0 -4L6 -4L10 -8L7 -2L10 -2L6 1L8 2L3 3L0 4Z','#f970af')
+});
+S('M-7 -1Q0 -7 7 -1Q0 5 -7 -1Z','#ffe8de',.85);
+E(0,-1,2.9,3.4,'#b72574',.8);E(0,-1,1,2.9,dusk,0);star4(-1,-2,1.55);star4(0,8,3.6)
+});
+skillArt('grove','#207c78','#10223e',()=>{
+E(-5,0,5.5,5,'#26b884',1);E(5,-.3,5.6,5.7,'#1c956b',1);
+E(0,-5,6.5,5.4,'#73eb98',1.1);E(-2,-6,3.4,2.5,'#c1f8a8',0);
+S('M-8 10L-3 6L-2 3L-7 -1L-2 0L0 -6L2 1L8 -2L3 4L3 6L8 9H2L0 7L-2 10Z','#ffde89',.95);
+F('M0 5L1 2L1 6L5 8L0 7Z','#a96635');star4(-6,-3,2.1);star4(4,-5,2)
+});
+skillArt('prayershield','#52409b','#0f2442',()=>{
+for(const i of [-1,1,0])T(i*6,i?-2:1,i*.33,i?.72:1,()=>{
+S('M-6 -6L0 -8L6 -6Q7 4 0 9Q-7 4 -6 -6Z',i?'#89c7fb':gold,1.1);
+F('M-4.5 -5L0 -6L4.5 -5Q5 3 0 6Q-5 3 -4.5 -5Z',i?'#396da7':'#9b633c');
+F('M0 -6L-4.5 -5Q-5 3 0 6Z',i?'#61c6ea':'#efad35');star4(0,-1,4.6)
+})
+});
+skillArt('hexflame','#9a3e9f','#270e41',()=>{
+S('M0 10C-7 10 -11 4 -8 -6L-5 -2Q-2 -4 -4 -11Q3 -9 4 -3L7 -7Q13 7 0 10Z','#962ed6',1.1);
+F('M-2 9Q-8 5 -6 0L-3 3Q0 0 0 -7L5 0L7 -2Q8 8 -2 9Z','#fa82ef');
+S('M0 -3L5 3L0 9L-5 3Z',dusk,.9);F('M0 0L2 3L0 6L-2 3Z',pearl);
+star4(-6,-6,2.4);star4(5,-7,1.9)
+});
+skillArt('sprout','#277654','#122738',()=>{
+S('M0 4Q-10 4 -10 -6Q2 -6 0 4Z','#42ce7d',1.1);
+S('M-1 1Q-1 -9 10 -9Q10 1 -1 1Z','#b9e944',1.1);
+F('M-1 -1Q2 -7 8 -8L0 0ZM-9 -5Q-5 -5 -2 2Z',pearl);
+L('M-2 10Q3 5 -1 0L5 -5M-1 4L-5 -1',dew,1.05);
+F('M-8 8Q0 6 8 8L6 10L0 11L-6 10Z',teal);star4(-3,-8,2.2);star4(7,4,2.7)
+});
+}
+{
+const snow='#efffff',sun='#fff5c3',ice='#71e6ff',gold='#ffbd41',heat='#ff5025',iris='#dfabff',jade='#b7ff54';
+const ink=(d,f)=>S(d,f,1.1);
+const flip=fn=>{fn();c.save();c.scale(-1,1);fn();c.restore()};
+const spark=(x,y,k,col=snow)=>star4(x,y,k,col);
+const lens=(x,y,r,f,h)=>{E(x,y,r,r,f,1);E(x-r*.18,y-r*.18,r*.76,r*.74,h,0);E(x-r*.38,y-r*.43,r*.28,r*.24,snow,0)};
+const prism=(x,y,a,k)=>T(x,y,a,k,()=>{
+ink('M0 -10L4 2L2 6L-3 7L-4 2Z','#2183da');
+F('M0 -10L.4 .6L-3 7L-4 2Z',ice);F('M0 -10L4 2L.4 .6Z','#bdfdff');
+F('M0 -9L-2 2L-4 2Z',snow);F('M-3 7L.4 .6L2 6Z','#1454ad');
+});
+skillArt('m_bolt','#b23213','#370715',()=>{
+glow(3,-3,11,'255,80,0');
+ink('M-11 6Q-5 5 -9 -1Q-6 -1 -5 1C-6 -10 6 -12 9 -5Q12 3 3 5Q5 7 7 7Q2 9 -1 7Q-4 10 -10 10L-5 6Z',heat);
+F('M-7 8Q-2 4 -3 -2L-1 0C-2 -7 5 -10 8 -5Q10 -1 4 2L1 3L3 6L-1 4Z',gold);
+F('M-2 4C3 0 -1 -3 4 -6Q9 -6 6 -2Q4 0 -2 4Z',sun);spark(4,-4,3);
+F('M-9 -4L-6 -7L-7 -3ZM3 10L6 9L5 11Z',gold);
+});
+skillArt('frostbolt','#1266ae','#07152f',()=>{
+F('M-12 -5L3 -6L6 2L-11 8L-5 3L-13 3L-6 0Z','#268ee5');
+F('M-11 -4L4 -5L4 -3L-4 -2ZM-12 1L4 -2L6 0L-5 2ZM-10 7L6 1L4 3Z',ice);
+ink('M-3 -4L4 -8L10 -4L10 1L4 6L-3 4L-6 0Z','#2184e5');
+F('M-3 -4L4 -8L9 -4L4 -2L-4 3Z',ice);F('M4 -8L9 -4L10 1L4 2L1 0Z',snow);
+F('M-3 4L4 2L10 1L4 5Z','#80f9ff');spark(6,-2,3.7);spark(-3,7,1.9);
+});
+skillArt('m_ice','#197db6','#071633',()=>{
+F('M-12 2L-2 -5L-8 2ZM2 11L6 3L6 8Z',ice);
+T(-1,1,.81,1.21,()=>prism(0,0,0,1));
+L('M-5 5L5 -5',snow,.9);spark(5.5,-5.5,3.4);spark(-7,0,1.6);
+});
+skillArt('m_ring','#117ca0','#081843',()=>{
+E(0,2,10.6,6.3,'#134879',1.1);E(0,2,9.8,5.6,ice,0);E(0,2,7.6,3.6,'#10204b',0);
+for(let i=0;i<6;i++)T(0,1,i*PI/3,.58,()=>{L('M0 0V-7M-2 -5L0 -3L2 -5',snow,1.5)});
+flip(()=>{prism(7.8,0,.31,.69);prism(4.2,6,.18,.43)});
+prism(0,8,0,.5);spark(-6,-6,2.4);
+});
+skillArt('firering','#ae2713','#34091c',()=>{
+ink('M-11 3Q-10 -3 -7 -4L-7 -1Q-3 -6 -5 -10Q0 -9 1 -5Q5 -7 6 -10Q9 -7 8 -2L10 -4Q15 4 7 8C2 12 -10 10 -11 3Z',heat);
+F('M-10 3Q-7 1 -6 -3L-5 0Q-1 -2 -2 -7Q1 -6 2 -2L6 -6L6 0L10 -2Q12 5 5 8Q-6 11 -10 3Z',gold);
+E(0,2.5,9.3,5.7,sun,0);E(0,2,7.3,3.6,'#6b0c0d',0);
+F('M-5 2Q2 5 5 0Q5 3 1 4Z',heat);spark(6,6,2.7,sun);
+});
+skillArt('m_blink','#6731b1','#180d36',()=>{
+T(-5,0,.25,1,()=>{E(0,0,4,9,'#974cff',1.2);E(0,0,2.3,7.8,'#21104a',0);L('M-1 -8Q-6 -1 -1 8',iris,1.4)});
+F('M-12 -3L7 -5L-6 -1ZM-10 1L6 -1L-4 3ZM-10 6L8 2L-3 7Z',iris);
+ink('M-1 -4L5 -5L8 -3L11 -1L5 -1L3 2L7 4L4 10L3 5L-1 4L-8 8L-5 4L0 0L-5 0Z','#60f2ff');
+E(6,-6.9,2.45,2.45,snow,1);F('M-2 -3L5 -4L2 0L-4 3L1 -2Z',snow);spark(9,-2,3.2);
+});
+skillArt('m_counter','#822d8c','#240c30',()=>{
+flip(()=>{ink('M0 -4Q-5 -8 -10 -6V6Q-6 5 0 9Z','#b484fc');F('M-9 -5Q-4 -6 -1 -3V5Q-6 2 -9 3Z','#ffebcd');L('M-7 -2L-3 -1M-7 .3L-4 1','#7c3a83',1)});
+LL('M-7 8L7 -8','#ff2256',3.3);L('M-7 8L7 -8','#ffddd8',1.2);spark(5,-6,3.5,sun);
+});
+skillArt('thunderlock','#6332a2','#21103d',()=>{
+F('M-12 4L-8 -2L-10 -5L-3 -9L-6 -5L-4 -2ZM6 -7L11 -3L9 1L12 2L8 7L9 3L6 1L8 -2Z',iris);
+LL('M-5 -.5V-5A5 5 0 0 1 5 -5V0','#e4bbff',2.7);L('M-5 -3Q-6 -9 0 -10',snow,.9);
+ink('M-8 -2H8V6L0 10L-8 6Z','#6934b9');F('M-7 -1H7L0 2L-7 5Z',iris);
+ink('M1 -5L-4 4H0L-2 10L5 1H2L4 -5Z',sun);
+});
+skillArt('m_meteor','#a12422','#310913',()=>{
+F('M-11 3Q-9 -7 3 -12L0 -6L10 -11L6 -3L11 -6Q9 1 0 6Z',heat);
+F('M-10 2L-4 -6L-4 -3L6 -9L3 -2L8 -4L4 2L1 5Z',gold);
+ink('M-10 3L-6 -3L-1 -4L4 0L3 6L-2 9L-8 8Z','#772626');
+F('M-9 3L-5 -2L-1 -3L-3 2ZM-2 2L0 -2L3 0L2 5Z','#fa6433');
+L('M-8 2L-4 3L-2 0L2 1M-4 3L-3 7',gold,1.1);
+F('M-13 4L-6 7L-8 4L0 8L7 5L4 8L11 7L4 11H-8Z',sun);
+});
+skillArt('m_wit','#1753ab','#130f3a',()=>{
+flip(()=>{ink('M0 7L-4 3L-10 0Q-10 7 0 10Z','#369bdd');F('M-10 -5L-4 -2L-2 4L-8 0Z',ice)});
+ink('M0 -11L5 -4L0 6L-5 -4Z','#98c4ff');F('M0 -11V6L5 -4Z','#7e59de');F('M0 -10L-1 -4H-4Z',snow);
+spark(0,-3,4);spark(8,-6,2,sun);L('M-6 6L0 9L6 6',sun,1);
+});
+skillArt('m_pyro','#c32324','#4b0516',()=>{
+F('M-12 -6L-5 -5L-4 -13L2 -7L8 -11L7 -5L13 -4L8 1L12 8L4 6L1 13L-2 8L-10 11L-7 4L-14 1L-8 -1Z',heat);
+F('M-10 -5L-4 -3L-3 -9L1 -4L5 -9L5 -3L11 -4L6 1L9 5L3 4L1 11L-2 6L-8 8L-4 3L-11 1L-5 0Z',gold);
+E(0,0,5.7,5.7,'#ba1422',1);F('M-4 2Q-5 -2 -2 -3L-2 -1Q.5 -3 0 -6Q6 -1 4 3Q0 7 -4 2Z','#ff9628');
+F('M-2 3Q-3 1 1 -2Q1 .5 3 1Q2 6 -2 3Z',sun);spark(0,2,3.7);
+});
+skillArt('m_freeze','#3450af','#081338',()=>{
+prism(-6,3,-.5,.76);prism(6,3,.5,.76);
+ink('M0 -11L6 -5L5 7L0 10L-6 7L-6 -4Z','#74eaff');
+F('M0 -9L4 -4L3 6L-2 8L-5 4L-4 -4Z','#2262ae');
+E(0,-2,2.45,2.5,'#08173f',0);F('M-3 6L-4 2L0 0L4 2L3 6Z','#0e2253');
+F('M-5 -4L0 -10L-3 0L-6 5ZM-3 8L5 -1V3L0 9Z','#c6f7ff');
+spark(4,-4,3.5);
+});
+skillArt('m_chain','#5e31a5','#1a0b42',()=>{
+const d='M-8 3L-6 -2L-4 0L0 -7L1 -1L4 -3L8 3L3 1L5 5L-1 4L-2 8';
+L(d,'#975eff',4);L(d,snow,1.6);
+for(const [x,y] of [[-8,3],[0,-7],[8,3],[-2,8]]){lens(x,y,2.7,'#7363dc',ice);spark(x,y,3.6)}
+});
+skillArt('m_phoenix','#9c211e','#3c0715',()=>{
+flip(()=>{
+ink('M0 0Q-8 -4 -9 -10L-9 -4L-12 -6L-10 0L-12 -1Q-9 5 -3 4L-6 8L0 6Z',heat);
+F('M-9 -6Q-6 -1 -1 0L0 4Q-6 5 -10 0L-4 2Q-8 0 -9 -6Z',gold);
+F('M-9 -5L-2 0L-8 -2Z',sun);
+});
+ink('M-3 -8L0 -7L-1 -11L4 -7L6 -4L2 -4L3 1L0 11L-4 5L-3 1L0 -4Z','#ff9724');
+F('M1 -3L0 1L2 0L0 8L-2 2Z',sun);E(2,-6,.95,.95,'#401225',0);
+});
+skillArt('m_abyss','#15518f','#03162f',()=>{
+ink('M-13 9Q-7 7 -7 0C-6 -9 4 -13 9 -5L5 -6L6 -2Q0 -5 0 0T9 5L12 8Q4 13 -4 9Z','#168ae2');
+F('M-10 7Q-8 5 -6 -3Q-1 -13 8 -6L5 -6L5 -3Q1 -6 -2 -1L-4 5L-4 1Z',ice);
+F('M-7 2Q-3 -12 7 -6L4 -6L4 -4Q1 -7 -2 -4Z',snow);
+F('M-7 9Q-3 7 -2 2Q1 9 11 4L7 9L3 10L-1 7L-3 10Z',ice);
+spark(6,1,3.5);spark(-8,-5,2.5);
+});
+skillArt('m_storm','#5a3286','#14072c',()=>{
+ink('M-10 -1Q-12 -6 -7 -6Q-4 -12 1 -9Q6 -9 7 -6Q12 -6 10 -1Z','#7156cb');
+F('M-10 -3Q-10 -6 -7 -5Q-5 -11 0 -8Q5 -9 7 -5Q10 -5 10 -3L5 -4L3 -6L-3 -5L-6 -3Z',iris);
+ink('M-1 -5L-6 3L-1 2L-3 11L7 -1L2 0L5 -5Z',sun);
+F('M0 -4L-3 1H1L-1 7L4 0L1 1L3 -4Z',snow);
+F('M-8 0L-10 4L-7 4L-9 8L-5 3L-7 3ZM9 0L5 5L8 4L6 9L10 3L8 3Z',iris);
+});
+skillArt('m_ignite','#ac210a','#490619',()=>{
+ink('M-11 -2L-7 1Q-10 -4 -6 -8Q-5 -4 -3 -4Q1 -7 -1 -12Q6 -9 5 -3L8 -6Q14 2 5 7L-4 6Z',heat);
+F('M-8 0L-4 2L-5 -4L-2 -1Q3 -5 2 -9Q5 -5 4 0L8 -3Q8 4 2 5L-3 4Z',gold);
+F('M-3 3L-1 -2L0 0L2 -4L4 2L1 5Z',sun);spark(0,2,2.7);
+ink('M-10 5L-6 2L-2 4L2 4L1 6L6 4L10 1L10 4L4 8L-5 10Z','#b74829');
+F('M-9 5L-6 3L-2 5L1 5L-1 6L5 5L9 3L3 7L-4 7Z',sun);
+});
+skillArt('m_winter','#085eb4','#0b1341',()=>{
+flip(()=>{
+ink('M0 4L-8 7L-11 -4L-6 0L-5 -9L0 -3Z','#4cabed');
+F('M-8 6L-10 -3L-6 2L-5 -7L-3 -2L-4 4Z',ice);
+L('M-7 6L0 9',snow,1.7);F('M-6 0L-5 -7L-4 -1Z',snow)
+});
+ink('M0 -11L4 0L0 8L-4 0Z','#61c8ff');F('M0 -10V6L-3 0Z',snow);
+spark(0,0,4);spark(8,-5,2.3);
+});
+skillArt('m_overload','#7d35a0','#260b45',()=>{
+flip(()=>{
+F('M-4 -6L-10 -11L-8 -5L-12 -6L-8 0L-12 2L-6 8L-2 6Z','#995bfd');
+ink('M1 -6L-4 -5L-9 -9L-6 -1L-9 1L-4 7L0 10Z','#4e3298');
+F('M-9 -8L-4 -4L-2 0L-5 -1ZM-7 0L-1 2L-3 4Z',ice);
+L('M-7 0L-3 2',snow,1);F('M-4 4L0 7L-1 9Z',iris);
+});
+ink('M0 -10L-4 -2L0 -3L-1 2L5 -6H2L4 -10Z',sun);
+F('M-2 5H2L0 7Z',snow);spark(2,-6,2.8);
+});
+const shaft=(x,y,a,k,f=gold,h=sun)=>T(x,y,a,k,()=>{
+LL('M0 8V-5',f,1.75);ink('M-3 9V5L0 3L3 5V9L0 7Z',f);
+ink('M-4 -2L0 -11L4 -2L0 -4Z',f);F('M0 -10L-3 -3L0 -5Z',h);
+L('M-.4 -4V4',h,.55)
+});
+skillArt('h_aim','#866130','#282111',()=>{
+T(0,0,.73,1,()=>{
+L('M-10 2L0 8L10 2',sun,1.1);
+ink('M-11 4Q0 -13 11 4L7 2Q0 -4 -7 2Z','#cf6b22');
+L('M-9 2Q0 -10 9 2',gold,1.35);shaft(0,0,0,1,'#fff1b1',snow)
+});
+spark(6,-6,2.5)
+});
+skillArt('h_quick','#a65016','#32161b',()=>{
+F('M-12 -1L5 -9L-1 -5ZM-12 4L9 -4L0 1ZM-9 9L8 3L3 7Z','#ff8830');
+T(0,0,-.35,1,()=>{
+for(const [x,y] of [[-1,-3.2],[2,2.6]])T(x,y,0,1,()=>{
+ink('M-11 1L-7 -1H1L-1 -4L10 0L-1 4L1 1Z',gold);
+F('M-10 .6L4 0L1 -2L9 0L0 1Z',snow)
+})
+});
+});
+skillArt('h_trap','#176683','#121733',()=>{
+E(0,4,10,5.8,'#39739a',1.2);E(0,4,8,3.6,'#121938',0);
+E(0,4,3.6,1.9,gold,1);
+flip(()=>{
+ink('M-7 7Q-13 2 -9 -8L-4 -4L-8 -4L-3 0L-7 0L-4 4L-8 3Z','#5fdfff');
+F('M-8 5Q-12 0 -9 -7L-6 -5L-9 -5L-8 0L-9 -1Z',snow);
+ink('M-8 7L-4 4L-3 7L0 4L1 9L-4 10Z',ice)
+});
+spark(0,-5,3.7);
+});
+skillArt('h_roll','#507c41','#112529',()=>{
+ink('M-11 2C-12 -11 4 -15 9 -5L11 -8L11 2L3 -1L7 -2Q-1 -12 -11 2Z','#94ef88');
+F('M-10 -2Q-3 -12 7 -6Q-2 -10 -10 -2Z',sun);
+E(-4,.5,3.2,3.2,sun,1);
+ink('M0 -4L5 -1L4 2L-1 5L3 5L7 1L10 3L5 9L-3 9L-9 6L-7 3L-3 4L1 1Z','#e69a35');
+F('M0 -3L4 -1L0 2L2 0ZM-8 5L-2 6L4 6L8 2L5 8L-2 8Z',sun)
+});
+skillArt('h_conc','#b75122','#450f15',()=>{
+F('M1 -10L5 -5L8 -9L7 -3L12 -4L9 0L13 4L7 3L8 9L4 5L1 11L0 3L-4 0L1 -4Z','#f8652a');
+F('M2 -7L5 -2L10 -2L7 0L10 3L5 2L3 7L2 2L0 -1Z',gold);
+ink('M-12 -1H-5L-7 -5L4 0L-7 5L-5 1H-12Z','#ffd577');
+F('M-12 0L-4 -1L-5 -3L4 0Z',snow);spark(4,0,4.8,snow);
+L('M7 -5Q11 0 7 5',sun,1.1)
+});
+skillArt('h_rain','#7a4b2c','#281525',()=>{
+T(0,0,.28,1,()=>{
+E(0,7,10,3,'#934229',.8);E(0,7,8,1.7,'#32180d',0);
+for(const x of [-6.2,6.2])shaft(x,-2,PI,.74,'#f79238');
+shaft(0,-.2,PI,1,'#ffe988',snow)
+});spark(-2,8,2.4)
+});
+skillArt('h_horn','#7d4726','#261a10',()=>{
+ink('M-10 -3C-6 3 1 0 3 -9L10 0Q2 11 -9 3L-11 0Z','#dfa242');
+F('M-10 -2C-3 5 3 -3 3 -7L7 -2Q1 6 -8 2Z',sun);
+E(6,-4,6.8,3.6,gold,1.1,.88);E(6.4,-4.4,5,2.2,'#552219',0,.88);
+L('M-4 0L-5 5M-1 0L-1 6','#804321',1.7);
+ink('M0 5L4 8L0 11L-3 8Z','#ed5530');spark(0,8,2,sun);
+L('M-10 -3L-11 0',sun,1.4)
+});
+skillArt('h_pierce','#336f8b','#0c2440',()=>{
+F('M-13 3Q-11 0 -8 1Q-6 -4 -1 -1L4 -3L-1 4L-10 8ZM-3 10Q0 5 4 6Q9 2 13 5L7 9Z','#79c3ec');
+F('M-12 3Q-10 0 -7 2Q-5 -3 0 0L-5 2ZM2 7Q7 2 11 5Z',snow);
+T(0,0,.84,1,()=>{
+ink('M-1 11L-2 -2L-5 1L0 -12L5 1L2 -2L1 11Z',ice);
+F('M0 -11L-4 -1L-1 -3L0 10Z',snow);
+L('M-5 4L-3 -3M3 10L5 3',ice,.8)
+});spark(6,-5,3)
+});
+skillArt('h_bite','#a53e1d','#320b11',()=>{
+ink('M-11 -2Q0 -14 11 -2Q9 6 0 10Q-9 6 -11 -2Z','#e74a26');
+E(0,1,8,6,'#3a0a15',.9);F('M-5 6Q0 1 5 6Q1 9 -5 6Z','#ff7060');
+flip(()=>{
+ink('M-10 -2L-4 -5L-5 0L-7 5Z',sun);
+ink('M-5 -5L0 -6L-2 -1Z',sun);
+ink('M-8 5L-4 2L-3 8Z',sun);
+F('M-9 -2L-6 -4L-7 2Z',snow)
+});
+F('M-3 -9L0 -11L4 -9L1 -7H-1Z','#25101c')
+});
+skillArt('h_bomb','#98321d','#2e1014',()=>{
+F('M-11 6L-6 -2L-11 -5L-6 -5L-6 -11L-2 -7L1 -10L2 -3L11 0L8 7Z',heat);
+LL('M0 -4Q4 -10 7 -6',gold,1.7);spark(7,-6,4.3,sun);
+ink('M-4 -6H1L2 -3C11 0 9 10 0 10C-9 10 -12 0 -4 -3Z','#394063');
+F('M-6 2Q-5 -3 0 -2L-3 1L-3 5Z','#8fa8c8');
+ink('M-8 2L-3 4L-1 1L2 4L7 1L6 5L2 8L-3 7L-7 5Z','#ff7434');
+L('M-6 4L-3 5L-1 3L2 6L6 4',sun,1.1)
+});
+skillArt('h_locust','#426a21','#0b271e',()=>{
+E(-4,4,5,4,'#2e6a28',0);
+for(const a of [.15,.77,1.39])T(-7,7,a,1,()=>{
+ink('M-1 1V-11L-3 -9L0 -17L3 -9L1 -11V1Z',jade);
+F('M0 -16L-2 -10L0 -12V-1Z',snow)
+});
+E(-6,6,2.6,2.6,'#63a42b',1);spark(-6,6,3.3);
+E(-6,-5,.85,.85,jade,0);E(6,1,1.1,1.1,jade,0)
+});
+skillArt('h_focus','#b76018','#40191d',()=>{
+E(2,-1,8.7,8.7,'#f27d1e',1);E(2,-1,7,7,gold,0);
+ink('M-12 -1L-6 -7L-11 -7Q-4 -13 2 -6L7 -2L2 -1L4 3L-2 4L-6 9L-6 5L-11 6L-8 1Z','#d89350');
+F('M-10 -2L-5 -6L-8 -7Q-2 -8 3 -4L6 -2L-2 -2L-9 4L-6 -1Z',sun);
+ink('M1 -1Q10 -2 9 5L6 3L1 4L-1 2Z',gold);
+F('M-5 -4L2 -2L-2 1Z','#201019');E(-1.6,-1.8,1,1,'#ff6b25',0);spark(-1.5,-2,1.4);
+L('M-3 3L-5 6',sun,1)
+});
+skillArt('h_pack','#486b25','#0e241b',()=>{
+flip(()=>{
+ink('M-11 -5L-8 -3L-5 -5L-3 2L-7 7L-10 5Z','#649942');
+F('M-10 -3L-6 -1L-8 1ZM-10 2L-7 4L-7 6Z',jade)
+});
+ink('M-7 -10L-2 -6H2L7 -10L6 0L4 3L3 8L0 10L-4 7L-5 2L-7 0Z','#ab6d37');
+flip(()=>{
+F('M-6 -8L-2 -5L0 -5V7L-3 6L-2 2L-5 0Z','#eab95c');
+F('M-6 -5L-2 -3L0 1L-4 0Z','#473025');
+F('M-5 -3L-1 -1L-3 0Z',snow);F('M-4 2L-2 2L0 6V9L-3 7Z',sun)
+});
+ink('M-2 4H2L0 6Z','#3d2319')
+});
+skillArt('h_gale','#168570','#052c39',()=>{
+F('M-12 3Q-2 6 8 -7Q3 2 -6 4L-10 6ZM-8 9Q8 8 11 -2Q10 10 -8 9Z',ice);
+ink('M-11 -5Q-7 -3 1 -8L10 -9Q8 -4 2 -3L7 -3L-1 2L2 2L-5 6L-5 0Z','#4fefbd');
+F('M-9 -4Q-4 -4 1 -7L9 -9Q5 -5 -4 -2L-2 0L-5 3L-6 -1Z',snow);
+L('M-6 7Q4 7 9 -3',sun,1.2);spark(6,1,2.8)
+});
+const knife=(x,y,a,k,f,h)=>T(x,y,a,k,()=>{
+LL('M0 1V7','#d58b43',2.2);ink('M-3 1L-3 -5L1 -11L3 -5L2 1Z',f);
+F('M1 -10L0 1H-2L-2 -5Z',h);ink('M-5 -1L0 1L5 -1L3 3H-3Z',gold)
+});
+const mask=(x,y,k,f,h)=>T(x,y,0,k,()=>{
+ink('M0 -9Q-6 -7 -7 2L-9 5L-4 4L0 9L4 4L9 5L7 2Q6 -7 0 -9Z',f);
+F('M0 -8Q-4 -6 -6 0L0 -4L6 0Q4 -6 0 -8Z',h);
+F('M0 -3L6 0L3 4L0 7L-3 4L-6 0Z','#190f2b');
+F('M-5 0L-.5 1L-2 2ZM5 0L.5 1L2 2Z',snow);
+F('M-3 5L0 3L3 5L0 7Z',h)
+});
+skillArt('r_cut','#9d2233','#310d22',()=>{
+F('M-10 -4L3 -8L-4 2L-2 -1L4 2L-9 9L-5 2Z','#e03732');
+for(const [x,y,k] of [[-3,-3,.75],[0,0,1],[3,3,.73]])T(x,y,0,k,()=>{
+ink('M-9 8Q-7 -3 10 -8L-4 4L-3 2Z','#ff7265');
+F('M-8 6Q-4 -3 9 -8L-3 1Z',snow)
+});
+spark(4,-5,2.4)
+});
+skillArt('windblade','#287d7a','#071e3d',()=>{
+F('M-13 3Q-3 5 8 -9Q5 1 -8 6L-5 4ZM-6 10Q6 8 11 -3L8 6Z','#57dfca');
+ink('M-10 8Q4 6 3 -8L-1 -6L4 -11L10 -7Q8 8 -10 8Z','#46bfbe');
+F('M-9 8Q6 4 6 -9L9 -7Q7 6 -9 8Z',snow);
+ink('M-11 2L-5 -2L-7 -4L0 -5L-5 2L-5 0L-10 4Z',gold);spark(5,2,2.7)
+});
+skillArt('r_poison','#528025','#172319',()=>{
+T(0,.4,.34,1,()=>{
+ink('M-3 -8H3V-4C13 3 6 10 0 10C-7 10 -12 3 -3 -4Z','#318683');
+F('M-7 2L6 -2C12 8 -6 14 -7 2Z','#70ce20');
+F('M-7 2L6 -2L6 1L-6 4Z',jade);E(2,4,1.2,1.2,sun,0);E(-.8,6,.7,.7,sun,0);
+L('M-5 4Q-7 1 -3 -2',snow,1.6);ink('M-4 -10H4V-7H-4Z','#b87c41');
+L('M-3 -6H3',ice,1.2)
+});
+E(-6,-7,1.55,1.55,jade,.8);E(-9,-4,.8,.8,jade,0);spark(6,1,2.6)
+});
+skillArt('r_kick','#a62835','#390919',()=>{
+ink('M-5 -11L5 -11L6 -4L4 -2L5 3L11 5L7 10H-6L-11 5L-5 3L-4 -2L-6 -4Z','#877394');
+F('M-5 -8L1 -4L5 -8L4 -3L0 -1L-4 -3ZM-4 3L0 7L4 3L9 6L4 8H-4L-9 6Z','#e0d5e8');
+LL('M-9 -4L8 5','#ff3d28',2.7);
+ink('M-11 2L-7 0L10 -2L-6 4L-10 5Z','#b8cbef');
+F('M-9 2L8 -2L-5 3Z',snow);spark(5,-1.5,3.2)
+});
+skillArt('r_step','#572796','#190f3a',()=>{
+F('M-13 -6L7 -4L-6 -3ZM-12 -1L6 0L-8 3L-5 1ZM-11 6L7 2L-6 8Z','#b36aff');
+mask(-4,-1,.78,'#4e217b','#9261db');
+mask(3,1,1,'#6034be',iris);L('M-12 3L-1 2M-11 -3L-4 -3',iris,1);spark(7,0,2)
+});
+skillArt('r_evade','#335584','#140e33',()=>{
+F('M-10 -7L-5 -5L-3 -1L-7 -3ZM-10 4L-4 2L-2 5L-7 7Z',iris);
+ink('M-7 9L-5 0L-3 -5L-2 -1L0 -7L8 -10L8 -3L4 1L7 0L3 4L-2 5Z','#c5a8ef');
+F('M-6 7L-4 0L-2 -3L-2 0L0 -6L7 -9L2 -3Z',snow);
+L('M-8 10L6 -7','#5f3aac',1.2);
+LL('M-11 2Q4 10 11 -6',ice,1.9);L('M-8 3Q2 7 9 -3',snow,.7);spark(7,0,2.5)
+});
+skillArt('r_exec','#ba2930','#310919',()=>{
+F('M-11 6L-8 -3L-11 -6L-6 -5L-3 -11L3 -5L9 -8L8 -2L11 2L6 7L4 11L-4 9Z','#ed3c29');
+ink('M-8 -1Q-8 -7 0 -7Q8 -7 8 -1L7 3L4 4L4 8H-4L-4 4L-7 3Z','#d59b78');
+F('M-7 1Q-8 -5 -2 -6L3 -5L6 -3L3 2L1 5H-3L-6 2Z',sun);
+F('M-6 -2L-1 0L-3 3L-6 2ZM6 -2L1 0L3 3L6 2ZM0 2L2 4H-2Z','#300c1d');
+L('M-1 6V8M1 6V8','#300c1d',1);
+ink('M0 0L-3 -6L-2 -12H3L2 -5Z','#ff4934');F('M0 -1L-2 -7L0 -10Z',snow)
+});
+skillArt('r_oil','#257150','#0e2330',()=>{
+knife(-1,1,.8,1,'#479690',snow);
+ink('M-3 0L8 -8L3 -1Q1 -.4 2 3Q2 5 0 4L-1 1L-4 2Z',jade);
+F('M-1 -1L6 -6L1 -1Z',snow);
+ink('M6 1Q11 7 6 8Q2 7 6 1Z','#74d329');spark(5.5,6,1.7);
+E(-6,-5,1.4,1.4,jade,.8);E(-3,-8,.75,.75,jade,0)
+});
+skillArt('r_stab','#873244','#2a0c27',()=>{
+ink('M-8 3L-1 0L2 -5L9 -6L12 -1L9 0L8 8L3 11L0 8L-5 9Z','#884666');
+F('M1 0L4 -4L8 -5L10 -2L6 -2L2 1ZM4 4L10 -2L6 7L3 9Z','#d89e96');
+F('M-8 5L-3 1L-1 -4L3 1L7 0L4 4L5 7L0 5L-2 9L-3 5Z',heat);
+knife(-3.3,-3,2.28,.98,'#9eabdb',snow);spark(3,2,3.7,sun)
+});
+skillArt('r_cloud','#486e23','#12241e',()=>{
+ink('M-10 6Q-14 2 -9 0Q-10 -5 -6 -5Q-5 -10 1 -9Q7 -10 7 -5Q12 -4 10 0Q14 3 9 6L10 8L5 7L1 10L-4 7L-8 9Z','#69b92c');
+F('M-10 2Q-9 -2 -7 -1Q-9 -5 -5 -4Q-4 -8 0 -8Q6 -8 6 -4Q10 -3 9 1L6 3L3 1L1 6L-3 3L-6 5L-7 1Z',jade);
+F('M-7 -2Q-3 -3 -1 1Q-5 4 -7 -2ZM7 -2Q3 -3 1 1Q5 4 7 -2ZM0 2L2 5H-2Z','#1c3520');
+F('M-10 3Q-4 7 2 6Q5 4 10 4L5 7L1 9L-2 7L-7 9Z','#407734');
+L('M-5 -5Q-3 -8 1 -7',sun,1.3)
+});
+skillArt('r_flurry','#906321','#311633',()=>{
+for(let i=0;i<4;i++)T(0,0,i*PI/2,1,()=>{
+F('M-10 -5Q-7 -11 0 -12L-5 -8Z',gold);
+ink('M-4 1Q-5 -7 4 -11L2 -6L4 -2L0 2Z','#bb8a56');
+F('M-3 -2Q-2 -7 3 -10L0 -5L1 -3Z',sun)
+});
+lens(0,0,3.4,'#d14428',gold);spark(0,0,2.3)
+});
+skillArt('r_phantom','#7340af','#1d113d',()=>{
+flip(()=>mask(-5.2,-2.7,.73,'#6744a9','#b694ec'));
+mask(0,2.8,.98,'#945be4','#e4d4ff');
+flip(()=>{F('M-10 1L-5 5L-8 7Z',ice);spark(-5,-3,1.4)});
+L('M-2 3L0 4L2 3',iris,1.1)
+});
+skillArt('r_ambush','#ad1428','#360820',()=>{
+E(0,0,9.5,9.5,'#fc4d35',1);E(1,-1,7.8,7.8,'#7f1834',0);
+mask(0,-3,.86,'#5a1332','#f57c5d');
+flip(()=>{knife(-3,4,.95,.94,'#eb8242',snow)});
+spark(0,2,3.1,sun)
+});
+skillArt('r_venom','#58711f','#13251c',()=>{
+ink('M0 -8Q-9 -13 -10 -3Q-10 3 -4 7L0 10L4 7Q10 3 10 -3Q9 -13 0 -8Z','#518e31');
+flip(()=>{F('M0 -6Q-8 -12 -9 -3L-5 3L-5 -2Z',jade);L('M-9 0L-5 2M-7 4L-3 5','#c2e45a',1.2)});
+ink('M-7 -6L0 -9L7 -6L5 1L0 5L-5 1Z','#89cd24');
+flip(()=>{F('M-6 -5L-1 -3L-3 -1L-5 -2Z','#14291a');E(-3.7,-3,.9,.9,'#ff773e',0)});
+ink('M-5 0Q0 -2 5 0L2 5L0 7L-3 4Z','#370f26');
+flip(()=>F('M-4 0H-1L-2 5Z',snow));L('M0 4V8L-2 10M0 8L2 10','#fa4544',1.1)
+});
+skillArt('r_phases','#6d2ab5','#260c49',()=>{
+for(let i=0;i<3;i++)T(0,0,i*2*PI/3,1,()=>{
+ink('M-11 -2Q-5 -14 7 -8L2 -7L4 -5Q-4 -7 -7 1Z','#9b6df9');
+F('M-10 -2Q-5 -13 6 -8Q-3 -9 -8 0Z',snow);
+F('M-6 -2L-1 -4L-3 -1L-5 1Z',iris)
+});
+E(0,0,3,3,'#51208e',.8);spark(0,0,4,snow);spark(6,-7,2,ice)
+});
+}
+{
+const paper='#fff9da',metal='#c0edff',gold='#ffc052',red='#ff573d',jade='#baff88';
+const same={p1b:'grove',p39:'hexflame',p29:'prayershield',p19:'sprout',l29:'holyspring',m29:'frostbolt',m19:'firering',m39:'thunderlock',r39:'windblade'};
+const rows={
+w1:['#31587d',metal,'plate fury doubleShield - buckler/edge oath/clock shock/flare wall/heart disc plate/rage -'],
+w2:['#aa4824',gold,'saber/flare quake plate/crack - wound mountain/edge helmet/crack shoe/dust sweep banner/rage -'],
+w3:['#b11d33',red,'saber/speed drop/spark heart/rage - fang/drop wave/clock - cup/drop tide drop/flare wave/crown'],
+l1:['#755430',gold,'plate/plus crown/sound flame/ground - shrine/ground shield/clock flame/crack hand/heart horn/sound plate/seal shield/return'],
+l2:['#af7722',gold,'hand/plus gem/drop hour/speed - sun/stack hand/clock cup/shine mirror/heart - heart/plus -'],
+l3:['#993624',gold,'hammer/edge saber/spark seal - seal/double hammer/speed seal/flare shield/seal shoe/fire scales/shine -'],
+h1:['#206480',metal,'eye/sight bow/speed arrow/stack - iris plate/arrow bow/double arrow/return rain/eye eagle bow/sight'],
+h2:['#356449',jade,'paw arrow/paw eye/paw - fang/speed jaw/drop horn/paw shield/paw jaw/crack heart/paw paw/crown'],
+h3:['#28765a',jade,'arrow/edge shoe/speed arrow/poison - bone/poison trap/chain trap/flare snake/speed twinArrow vial/stack -'],
+r1:['#853044','#ffb2cb','saber/drop eye/ice knife/return - shoe/return heart/knife skull/chain ghost/curl knife/crack skull/edge -'],
+r2:['#396721',jade,'vial/skull vial/clock drop/bolt - drop/stack cloud/clock heart/poison face/down shoe/poison skull/poison bug/cloud'],
+r3:['#48337b','#d3aaff','breath shoe/curl ghost/edge - ghost/double wing/clock knife/curl mask/cloud - wing/bolt mask/speed'],
+p1:['#27775b',jade,'hand/shine leaf/clock group/plus - leaf/drop flower/double flower/plus shield/leaf - cup/leaf -'],
+p2:['#375c98',metal,'shield/plus hour/shield shield/heart - heart/return bell/sound shield/stack hand/shield - oath/star bell/double'],
+p3:['#6e3386','#edabff','sun/bolt moon/spark flame/eye - skull/fire ghost/clock flame/double cup/ghost - heart/moon -'],
+m1:['#ad3216',gold,'flame/spark heart/fire beads - log/fire flame/crown arrow/fire shoe/comet - sun/crack -'],
+m2:['#1b6194',metal,'crystal/edge snow/ground crystal/crack - icefan flake/clock snow/crack plate/ice - heart/ice -'],
+m3:['#4b3593','#cfa6ff','bolt/speed orb/curl orb/bolt - bolt/stack zigzag thunder shoe/bolt - heart/bolt -']
+};
+const motifs={
+plate:'M-3 -9L-4 -6H4L3 -9L9 -6L7 -2L5 -3L6 6L0 9L-6 6L-5 -3L-7 -2L-9 -6Z',
+helmet:'M-8 6V-3Q0 -14 8 -3V6L3 9L5 0L1 1V7H-1V1L-5 0L-3 9Z',
+oath:'M-6 9V-1H-9L-4 -6L0 -10L4 -6L9 -1H6V9L0 4Z',
+wall:'M-9 7V-7H-5V-3H-2V-8H2V-3H5V-7H9V7H3V1H-3V7Z',
+saber:'M-8 4L-3 2Q2 -8 9 -9Q10 2 0 5L2 9L-4 6L-8 9Z',
+hammer:'M-8 7L0 -2L-6 -7L-1 -10L9 0L6 5L2 1L-5 10Z',
+banner:'M-6 9V-10Q-2 -7 9 -8L6 -4L9 0Q-1 -2 -4 2V9Z',
+mountain:'M-11 6L-6 -4L-4 -1L1 -10L6 0L8 -3L11 6Z',
+wave:'M-10 6C-4 5 -7 -8 4 -8Q10 -8 10 -2Q3 -6 3 1Q2 7 10 6Q5 12 -10 6Z',
+cup:'M-8 -7H8Q7 2 2 3V6L6 9H-6L-2 6V3Q-7 2 -8 -7Z',
+shrine:'M-9 -3L-5 -7L0 -10L5 -7L9 -3H5V4H8V7H-8V4H-5V-3ZM-2 -2V4H2V-2Z',
+crown:'M-9 -6L-4 -1L0 -9L4 -1L9 -6L6 7H-6Z',
+hand:'M-8 3L-9 -1L-6 -2L-5 -7L-3 -7V-2L-2 -9H0L1 -3L2 -8H4V-2L6 -5L8 -3L6 5L3 9H-4Z',
+horn:'M-9 4L-4 1Q-2 -5 4 -9L10 4Q4 2 -2 5L-1 9H-5L-6 6L-9 7Z',
+scales:'M0 -9L3 -6H8V-4H2V6L6 8H-6L-2 6V-4H-8V-6H-3ZM-7 -3L-10 3Q-7 8 -4 3ZM7 -3L4 3Q7 8 10 3Z',
+wing:'M-7 9Q-9 -7 10 -9L6 -3H9L2 2L6 3L-1 6L-2 9Z',
+eagle:'M-9 6L-6 1H-9Q-2 -11 5 -6L10 1L5 0L5 4L1 2L0 9Z',
+fang:'M-8 -7L5 -8Q8 1 -6 10Q-1 0 -8 -7Z',
+jaw:'M-9 -5Q0 -11 9 -5L6 4L3 -2H-3L-6 4ZM-7 7L-4 2L-1 5H2L4 2L7 7Q0 11 -7 7Z',
+bone:'M-7 3L3 -6Q3 -12 7 -8Q12 -5 7 -3L-3 6Q-2 12 -7 8Q-12 5 -7 3Z',
+trap:'M-9 -4L-6 1L-4 -5L0 2L4 -5L6 1L9 -4L8 5L0 8L-8 5Z',
+snake:'M-5 10Q8 4 -1 2C-13 0 -5 -7 -1 -7L2 -10L8 -5L2 -2L-1 -4Q-5 -2 1 -1C14 0 6 10 -5 10Z',
+vial:'M-3 -9H3V-6H2V-3Q11 2 6 7Q0 11 -6 7Q-11 2 -2 -3V-6H-3Z',
+ghost:'M-8 8V-1Q-8 -10 0 -10Q8 -10 8 -1V8L4 5L0 9L-4 5Z',
+face:'M-8 -5Q0 -12 8 -5L6 5L0 9L-6 5Z',
+mask:'M-9 -6L-2 -8L0 -4L3 -8L9 -6L7 5L0 9L-7 5Z',
+knife:'M-6 9L-3 4L-7 0L-2 1L6 -10L7 -3L1 4L4 8L-1 6Z',
+arrow:'M-9 8L-7 2L-5 3L2 -4L-1 -6L9 -9L6 1L4 -2L-3 5L-2 7Z',
+bolt:'M-1 -10H8L2 -2H7L-6 11L-2 2H-8Z',
+leaf:'M-8 7Q-11 -4 2 -6L8 -10Q13 6 -5 7L-8 10L-3 2L3 -4Z',
+crystal:'M0 -11L6 -3L4 6L0 10L-5 5L-6 -3Z',
+bell:'M-9 5L-6 1Q-6 -7 -2 -7L0 -10L2 -7Q6 -7 6 1L9 5ZM-3 6H3Q0 12 -3 6Z',
+log:'M-8 8L-10 3L6 -8L10 -4ZM-9 -3L-6 -7L9 3L5 8Z',
+gem:'M-9 -3L-5 -8H5L9 -3L0 9Z',
+hour:'M-7 -8H7L5 -4L2 0L6 5L7 8H-7L-6 5L-2 0L-5 -4Z'
+};
+function glyph(id,a,b){
+if(motifs[id]){
+S(motifs[id],a,1.2);
+if(['ghost','mask','face'].includes(id))F('M-6 -3L-1 -1V1L-5 0ZM6 -3L1 -1V1L5 0Z',K);
+else if(id==='eagle')F('M-3 -4L3 -3L2 -1Z',K);
+else if(id==='vial')F('M-5 2H5Q6 8 0 8Q-6 8 -5 2','#369026');
+else if(id==='crystal'||id==='gem')F('M-5 -3H0V8ZM0 -9V-3H5Z',paper);
+else if(['plate','helmet','cup','hand','hour','shield','bell','crown'].includes(id))L('M-4 -2L0 0L4 -2M-3 3L0 4L3 3',b,1.6);
+else star4(-2,0,3,whiteInk);
+return
+}
+switch(id){
+case 'drop':drop(0,0,1.55,a,paper);break;
+case 'heart':heart(0,1,1.95,a,paper);break;
+case 'flame':flame(0,3,1.42,a,paper,red);break;
+case 'shield':shield(0,0,1.22,0,a,b,gold);break;
+case 'doubleShield':for(const i of [-1,1])shield(i*4,i*2,.92,i*.27,a,b,gold);break;
+case 'buckler':case 'disc':case 'seal':case 'mirror':case 'orb':case 'sun':case 'iris':
+if(id==='sun')burst(0,0,11,6,10,gold,.8);
+if(id==='seal')burst(0,0,10,8,6,a,.9);
+E(0,0,8,id==='mirror'?10:8,id==='iris'?metal:a,1.1);
+E(0,0,6,id==='mirror'?8:6,b,1);
+if(id==='iris'){E(0,0,2,6,K,0);E(-2,-3,2,2,paper,0)}
+else if(id==='buckler'||id==='disc'){L('M0 -7V7M-7 0H7',a,1.6);E(0,0,3,3,gold,1)}
+else if(id==='mirror')L('M-4 2L2 -5M-2 5L4 -2',paper,1.8);
+else star4(0,0,id==='sun'?8:6,paper);
+break;
+case 'paw':E(0,4,6,4,a,1);for(let i=0;i<4;i++)E((i-1.5)*4.6,Math.abs(i-1.5)*3-7,2.4,3.7,a,1,(i-1.5)*.31);break;
+case 'bow':LL('M-6 -9Q12 0 -6 9',a,2.8);L('M-6 -9V9',paper,1);LL('M-9 0H8',gold,1);break;
+case 'eye':S('M-11 0Q0 -13 11 0Q0 13 -11 0Z',paper,1);E(0,0,5,5,a,1);E(0,0,2,4,K,0);break;
+case 'snow':case 'flake':for(let i=0;i<6;i++)T(0,0,i*PI/3,1,()=>{L('M0 0V-10M-3 -7L0 -4L3 -7',a,1.9);if(id==='flake')E(0,-8,1.5,1.5,paper,0)});break;
+case 'flower':for(let i=0;i<6;i++)T(0,0,i*PI/3,1,()=>E(0,-5,3.6,4.8,a,1));E(0,0,3,3,gold,.9);break;
+case 'skull':skull(0,1,1.4);break;
+case 'group':for(const i of [-1,1,0])fig(i*6,i===0?1:-2,i===0?1.16:.75,i===0?paper:a);break;
+case 'bug':E(0,1,5,8,a,1);LL('M0 -7V8M-4 -3L-8 -6M4 -3L8 -6M-5 2H-9M5 2H9M-4 5L-7 8M4 5L7 8',b,1.2);break;
+case 'cloud':for(const i of [-1,1,0])E(i*5,i===0?-2:2,5,5,a,.8);break;
+case 'moon':S('M0 -10Q-6 5 9 3C3 16 -16 5 -8 -6Z',a,1);break;
+case 'shoe':boot(-1,-1,-.35,1.16,a,b);break;
+case 'twinArrow':case 'rain':case 'icefan':case 'beads':
+for(const i of (id==='twinArrow'?[-1,1]:[-1,0,1]))T(i*5,0,id==='rain'?2.92:i*.34,id==='beads'?.66:.78,()=>{
+if(id==='icefan'||id==='twinArrow')glyph(id==='icefan'?'crystal':'arrow',a,b);
+else if(id==='rain')arrow(13,a);else E(0,-i*6,4,4,i?gold:red,1)
+});break;
+case 'fury':case 'shock':case 'quake':case 'wound':case 'zigzag':case 'thunder':
+if(id==='fury'||id==='shock')burst(0,0,11,5,id==='fury'?7:5,id==='fury'?red:gold,1);
+if(id==='wound'){for(let i=-1;i<=1;i++)T(i*4,0,.4,1,()=>F('M-1 -5L2 -10V6L-1 10Z',red));break}
+LL(id==='zigzag'?'M-9 -4L-4 4L1 -6L5 4L10 -5':id==='quake'?'M-10 3H-5L-2 -7L1 7L4 0H10':'M4 -10L-3 -2H4L-5 10',id==='fury'?paper:a,2.6);break;
+case 'breath':case 'tide':for(let i=-1;i<=1;i++)T(0,i*5,0,1,()=>LL(id==='tide'?'M-7 0Q-3 -5 0 0T8 0':'M-8 1H4Q10 0 5 -3',a,1.5));break;
+default:throw Error('缺失天赋图 '+id)
+}
+}
+const whiteInk='#fffdf1';
+const details={edge:'knife',poison:'drop',rage:'flame',ice:'crystal',seal:'seal',fire:'flame',leaf:'leaf',shield:'shield',paw:'paw',bolt:'bolt',heart:'heart',eye:'eye',ghost:'ghost',drop:'drop',skull:'skull',knife:'knife',crown:'crown',moon:'moon',cloud:'cloud'};
+const trails={
+speed:'M-12 1L-4 -8M-9 6L-4 0M-6 8L1 0',clock:'M5 0V6L9 7',stack:'M-9 2L-6 0L-3 2M-9 6L-6 4L-3 6M-9 10L-6 8L-3 10',
+sound:'M6 -6Q11 -1 6 5M9 -8Q15 -1 9 7',plus:'M5 1V10M1 5H9',down:'M5 -1V8M1 5L5 9L9 5',
+ground:'M-10 4Q-4 10 9 4M-6 9H6',crack:'M-1 -10L2 -4L-2 -1L2 2L-3 9',chain:'M-9 7L-4 2M-3 8L6 -1M5 5L10 0',
+curl:'M-9 -1Q-11 9 0 8Q10 8 9 2Q8 -1 5 1',return:'M-8 6C8 14 15 -4 3 -5M6 -9L2 -5L6 -2',
+dust:'M-10 4L-8 4M-7 7L-3 7M-9 1H-1',comet:'M-12 2L-2 -5L-6 2L-1 1L-7 9',
+arrow:'M-9 8L8 -6M4 -7H9L7 -2',sight:'M0 -10V-4M0 4V10M-10 0H-4M4 0H10'
+};
+for(const [prefix,[bg,col,spec]] of Object.entries(rows)){
+const slots=spec.split(' ');
+slots.forEach((r,i)=>{
+if(r==='-')return;
+const id=prefix+(i+1).toString(16),[main,effect]=r.split('/');
+skillArt('tx_'+id,bg,mix(bg,.26),()=>{
+const detail=details[effect],pair=effect==='double',side=effect==='speed'||effect==='stack'||effect==='sound';
+if(pair)T(-3,-3,-.34,.8,()=>glyph(main,col,bg));
+T(pair?3:detail?-1.6:side?1.5:0,pair?3:detail?-1.4:0,pair?.28:0,pair?.76:detail?.87:side?.88:1,()=>glyph(main,col,bg));
+if(detail)T(5,4,.11,.59,()=>glyph(detail,['fire','drop','heart','rage'].includes(effect)?red:effect==='poison'?jade:effect==='ice'?metal:gold,bg));
+else if(trails[effect]){
+if(effect==='clock')E(5.3,5,5.3,5.3,'#30223b',.9);
+LL(trails[effect],effect==='crack'?red:paper,1.55)
+}else if(effect==='spark'||effect==='star'||effect==='shine'||effect==='flare'){
+const x=effect==='shine'?-5:5,y=effect==='star'?4:-4;
+if(effect==='flare')T(x,y,0,.6,()=>burst(0,0,9,4,7,gold,1));
+star4(x,y,5,paper);star4(-x,-y,2,paper)
+}
+})
+})
+}
+skillArt('tx_w19','#995b27','#281524',()=>{
+F('M-12 -1Q-3 -15 9 -4Q0 -10 -12 2M11 1Q5 12 -10 6Q1 16 11 1',gold);
+T(1,-1,-.68,.94,()=>{c.scale(.75,1);glyph('disc',metal,'#375c9c')});
+L('M-10 4L-5 2M-9 0L-4 -2',paper,1.2);star4(6,0,3)
+});
+skillArt('tx_w29','#a83211','#2a0910',()=>{
+F('M-11 5L-6 -3L-2 1L2 -8L9 5Z','#733629');
+S('M-10 -3Q-6 5 11 -1Q6 10 -11 5L-6 2Z',gold,1);F('M-10 5Q3 6 11 -1Q4 9 -10 5Z',paper);
+star4(3,1,4);L('M-5 -8L-1 -3M6 -6L5 -3',red,1.7)
+});
+for(const [id,ic] of Object.entries(same))if(SKP[ic])SKP['tx_'+id]=SKP[ic];
+}
 const RC = { iron: '#5d636b', ironD: '#3b4047', ironL: '#8e969f', rust: '#a8442a', tusk: '#ecdcae', tuskD: '#bba070', link: '#5a5f67', hide: '#b0652e', hideD: '#7a4018', stripe: '#1c1816', hemp: '#8e887c', hempD: '#66615a', ochre: '#7a4628', ochreD: '#4e2c16', cream: '#ecd6a4',
 bk: '#2c3e4e', bkD: '#18232e', bkL: '#4a6880', wh: '#eef4f4', teal: '#58a0b0', red: '#d03a24', redD: '#82180f', ink: '#18151c', inkL: '#3a3542',
 brz: '#4f7d62', brzD: '#2c4a3a', brzL: '#86b894', horn: '#6a9878', blood: '#b01c1c', bloodL: '#e2452e', gilt: '#c09a50', giltL: '#ecd08a', tooth: '#f4ecd8', hideG: '#2f4a38', hideGD: '#1c3024', vio: '#c58cff' };
@@ -34505,6 +35659,9 @@ khlegend_mage:[-3.05,4.2,.514],khlegend_priest:[-3.2,4.47,.504]
 const formStand={
 warrior0:[-6.2,5.9,.69,.79],warrior1:[-4.5,4.6,.48,.764],warrior2:[-6.55,4.6,.86,.63],
 paladin0:[-5.6,5.9,.64,.69],paladin1:[-4.9,5.55,.55,.62],paladin2:[-4.1,4.2,.48,.767],
+mage0:[-4.3,4.9,.44,.60],mage1:[-4,4.5,.46,.60],mage2:[-4.3,4.2,.46,.60],
+hunter0:[-.43,-.4,.41,-.47],hunter1:[-.7,-.2,.45,-.48],hunter2:[-2.25,2,.508,-.59],
+rogue0:[-5.42,6.25,.72,-.059],rogue1:[-7.65,4.5,.735,.55],rogue2:[-5.3,6.15,.59,.395],
 priest0:[-3.2,4.1,.504,.54],priest1:[-3.9,4.75,.51,.58],priest2:[-4.4,5.25,.49,.58]
 };
 function showRelic4(it){
@@ -34677,7 +35834,9 @@ return true;
 if(it.legend&&formStand[it.khForm]&&typeof WEAR!=='undefined'){
 const [x,y,z,a]=formStand[it.khForm],s=WEAR.spec(it.id,it.setCls,'seal',it);
 const blade=(u,v,k,r,off)=>WEAR.weaponOnly(c,u,v,s,it.setCls,'seal',k,r,1.2,0,false,off);
-if(s.off==='dagger')blade(-x,y,.94*z,-a,true);
+if(it.khForm==='rogue1')blade(1.64,7.25,z,a,true);
+else if(it.khForm==='rogue2')blade(5.3,-.95,z,-.41,true);
+else if(s.off==='dagger')blade(-x,y,.94*z,-a,true);
 blade(x,y,z,a,false);
 if(s.off&&s.off!=='dagger')blade(it.khForm==='paladin0'?4:5.2,it.khForm==='paladin0'?5.6:4.05,.58,.09,true);
 return true
@@ -34943,14 +36102,6 @@ h_target: () => { arc(0, 1, 8, 0, TAU, K, 4.4); arc(0, 1, 8, 0, TAU, '#d8452e', 
 function ui(g, k, col, dim) { const p = UIP[k]; if (!p) return false; const o = c, d0 = DIM; c = g; DIM = dim ? 1 : 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; p(col); c.restore(); c = o; DIM = d0; return true }
 return { skill, item, ui, hasUi: k => !!UIP[k], has: ic => !!SKP[ic], art: ITEM_ART, list: () => Object.keys(SKP), uiList: () => Object.keys(UIP) };
 })();
-const SK_ART = {
-w_shout: 'shout', w_reflect: 'reflect', w_cleave: 'cleave', w_rage: 'rage', pl_hammer: 'throwham', pl_bless: 'bless', pl_shield: 'aegis', pl_dawn: 'dawn', pl_judge: 'judge',
-p_pray: 'pray', p_bloom: 'bloom', p_bell: 'bell', p_drain: 'drain', m_wit: 'wit', m_pyro: 'pyro', m_freeze: 'freeze', m_abyss: 'abyss', m_chain: 'chain',
-h_conc: 'conc', h_horn: 'horn', h_pierce: 'pierce', h_bite: 'bite', h_bomb: 'bomb', r_cut: 'rend', r_kick: 'kick', r_step: 'shadow', r_oil: 'oil', r_stab: 'stab', r_cloud: 'cloud', r_flurry: 'flurry',
-};
-SK_ART.w_army = 'army';
-for(const id in SK)if(SK[id].burst && ICO.has(id))SK_ART[id]=id;
-for (const id in SK_ART) if (SK[id]) SK[id].ic = SK_ART[id];
 const ICON_DIM = { '#6a645a': 1, '#b8b0a0': 1, '#8a8272': 1 }, ICON_SPR = new Map();
 function drawSkillTile(c, ic, x, y, s, col) {
 const m = c.getTransform(), k = Math.hypot(m.a, m.b) * s, px = Math.max(8, Math.min(240, Math.ceil(k * 27))), key = ic + '|' + col + '|' + px; let sp = ICON_SPR.get(key);
@@ -46468,6 +47619,11 @@ if(!d || (d.id!==id && ({mage:'m_bolt',warrior:'w_slash',hunter:'h_aim',paladin:
 return '<br><span style="color:'+d.color+'">'+d.name+' · '+d.desc+'</span> 装备两招，在手动战斗中触发。基础自动不影响触发，强化技能需自己按。';
 }
 const KH_WEAPON_FX={
+mage0:['真火','pyro','255,160,71',5],mage1:['潮汐','frostbolt','115,226,250',5],
+mage2:['列缺','chain','188,171,255'],
+hunter0:['日炎','aim','255,192,83',4],hunter1:['爪痕','bite','129,234,172',4],
+hunter2:['流翎','quick','96,230,219',4],rogue0:['无相','stab','255,165,214'],
+rogue1:['蚀骨','poison','188,233,93',6],rogue2:['隙影','flurry','193,166,255',0,8,'双轮追击'],
 warrior0:['山岳','ward','137,212,191',3],warrior1:['开天','gem','242,160,99'],
 warrior2:['战意','gem','225,113,100',3,14,'狂攻'],
 paladin0:['神御','ward','121,190,220',100,18,'守护领域'],paladin1:['曙光','ward','247,205,129',0,12],
@@ -46480,11 +47636,11 @@ if(!def||!s||s.key!==key)return;
 const [label,ic,,max,cd,buff]=def,it=khLegendView(ITEM[u.flags.khWeapon||KH_LEGEND[u.cls]],u);
 const item={k:'khWeapon:'+key,ic,good:true,d:it.legendText};
 if(s.until>g.t&&buff){
-add({...item,n:it.n+' · '+buff,t:s.until-g.t,T:6})
+add({...item,n:it.n+' · '+buff,t:s.until-g.t,T:key==='rogue2'?4:6})
 }else if(s.cd>g.t){
 add({...item,n:it.n+' · 冷却',ic:'sx_stun',t:s.cd-g.t,T:cd})
 }else if(s.points>0&&max){
-const t=key==='warrior2'?Math.max(0,s.last+5-g.t):0;
+const t=key==='warrior2'||key==='mage1'?Math.max(0,s.last+5-g.t):0;
 add({...item,n:it.n+' · '+label,badge:max===100?s.points+'%':s.points+'/'+max,t,T:t?5:0})
 }
 }
@@ -46494,9 +47650,10 @@ if(!def||key!==e.key)return;
 const [label,,rgb,max,,buff]=def,{x,y,kind}=e;
 if(kind==='charge'){
 if(!FX.low&&key==='priest2')beam([x,y,utop(t)*.5],[p.x,p.y,38],rgb,.19);
-if(key!=='priest2'||e.pts===7)ftext(p.x,p.y,utop(p)+12,label+' '+e.pts+'/'+max,'#ebcd9a',12,{life:.58});
+if((key==='priest2'?e.pts===7:!khWildWeapon(key)||e.pts===max-1))ftext(p.x,p.y,utop(p)+12,label+' '+e.pts+'/'+max,'#ebcd9a',12,{life:.58});
 return
 }
+if(khWildWeapon(key))return khWildEvent(g,e,p,t,def);
 if(kind==='ward'||kind==='dawn')return;
 if(kind==='rift'){
 const a=Math.atan2(y-p.y,x-p.x);
@@ -46521,6 +47678,7 @@ ftext(x,y,utop(t)+15,buff||({devour:'噬魂',rift:e.pts===30?'开天 · 斩杀':
 function khWeaponGround(c,g,z){
 const u=g.player,s=u.khSoul,key=u.flags.khForm,def=KH_WEAPON_FX[key];
 if(!def||!u.alive)return;
+if(khWildWeapon(key))return khWildPaint(c,g,z,u,key,def);
 const crack=key==='warrior1'&&g.khWeaponCrack,age=crack?g.t-crack.at:0;
 if(crack&&age>=.49){g.khWeaponCrack=null;return}
 if(!crack&&!(s?.key===key&&s.until>g.t))return;
@@ -46564,6 +47722,147 @@ c.rotate(TAU/5);c.beginPath();c.moveTo(0,22);c.quadraticCurveTo(-21,35,0,55);
 c.quadraticCurveTo(21,35,0,22);c.stroke()
 }
 }
+}
+c.restore()
+}
+const KH_WILD_DURATION={firebird:.74,sea:.88,icebreak:.35,thunder:.46,sun:.52,fang:.56,feathers:.57,shade:.55,viper:.7,eclipse:.63,wheel:.28};
+function khWildWeapon(key){return key.startsWith('rogue')||key.startsWith('mage')||key.startsWith('hunter')}
+function khWildEvent(g,e,p,t,def){
+const life=KH_WILD_DURATION[e.kind];
+if(!life||!p.alive)return;
+const trails=g.khWeaponTrails||(g.khWeaponTrails=[]);
+if(trails.length>=(FX.low?3:7))trails.shift();
+trails.push({key:e.key,k:e.kind,x:e.x,y:e.y,ax:p.x,ay:p.y,n:e.pts,at:g.t,life});
+if(e.kind==='wheel'||e.kind==='icebreak')return;
+const words={firebird:'焚天',sea:'覆海',thunder:e.pts===2?'列缺 · 双雷':'列缺',
+sun:e.pts===1?'落日 · 独照':'落日',fang:'同狩',feathers:'流翎',shade:'无相',viper:'蚀骨',eclipse:'隙影'};
+ftext(e.x,e.y,utop(t)+14,words[e.kind],'rgb('+def[2]+')',13,{life:.65})
+}
+function khWildPaint(c,g,z,p,key,def){
+const trails=g.khWeaponTrails;
+if(!trails?.length&&!(key==='rogue2'&&p.khSoul?.until>g.t))return;
+const lit='rgb('+def[2]+')',pale='#fff3cf',white='#f0feff',low=FX.low;
+const form=(xy,color,w=0)=>{
+c.beginPath();c.moveTo(xy[0],xy[1]);
+for(let i=2;i<xy.length;i+=2)c.lineTo(xy[i],xy[i+1]);
+if(!w){c.closePath();c.fillStyle=color;c.fill()}
+else{c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+};
+const disc=(x,y,r,col,w=0)=>{
+c.beginPath();c.arc(x,y,r,0,TAU);
+if(w){c.strokeStyle=col;c.lineWidth=w;c.stroke()}else{c.fillStyle=col;c.fill()}
+};
+const edge=(r,a,span,w,col)=>{
+c.save();c.rotate(a);c.beginPath();c.arc(0,0,r,-span,span);
+c.quadraticCurveTo(r-w,-w,r*Math.cos(span),-r*Math.sin(span));c.fillStyle=col;c.fill();c.restore()
+};
+const wheels=(r,angle)=>{
+for(let i=0;i<2;i++){
+const a=angle+Math.PI*i;
+edge(r,a,1,6,i?lit:pale);
+if(!low)edge(r+5,a-.2,.66,2,lit)
+}
+};
+c.save();c.lineJoin='round';c.lineCap='round';
+if(key==='rogue2'&&p.khSoul?.until>g.t){
+c.save();c.translate(...W2S(p.x,p.y));c.scale(z,z*KY);
+c.globalAlpha=.82*Math.min(1,(p.khSoul.until-g.t)*3);wheels(43,g.t*5);c.restore()
+}
+if(trails)for(let j=trails.length-1;j>=0;j--){
+const v=trails[j],f=(g.t-v.at)/v.life;
+if(v.key!==key||f>=1||f<0){trails.splice(j,1);continue}
+const x=(v.x-v.ax),y=(v.y-v.ay)*KY,theta=Math.atan2(y,x),len=Math.hypot(x,y);
+const a=Math.min(1,(1-f)*3.3),b=1-(1-f)*(1-f);
+c.save();c.translate(...W2S(v.x,v.y));c.scale(z,z);c.globalAlpha=.88*a;
+switch(v.k){
+case 'firebird':{
+const dive=Math.max(0,1-f*2.6),spread=.44+.68*b;
+c.translate(0,-18-dive*dive*99);c.scale(spread,spread);
+for(const sign of [-1,1]){
+c.save();c.scale(sign,1);c.rotate(.65*dive-.15);
+for(let i=0;i<(low?2:4);i++){
+c.rotate(.28);const r=83-11*i;
+form([4,2,28,-27,r,-52,r-16,-29,24,-4],i%2?'#f9892c':'#ffb634');
+form([7,1,30,-22,r-7,-46,29,-15],pale);
+}c.restore()
+}
+disc(0,-5,14,'#ff7335');disc(0,-5,9,pale);
+form([-8,3,0,23,8,3,0,-6],white);break
+}
+case 'sea':case 'icebreak':{
+const small=v.k==='icebreak',n=small?3:low?5:9;
+c.scale(small?.57:1,small?.62:1);
+for(let i=0;i<n;i++){
+const angle=TAU*i/n+.35,r=small?28*b:34+b*90,h=(23+(i%3)*11)*Math.sin(Math.PI*(.16+.84*f));
+c.save();c.translate(Math.cos(angle)*r,Math.sin(angle)*r*KY);c.rotate(.55*Math.cos(angle));
+form([-9,1,-5,-h*.77,0,-h,10,-7,6,2],'#409fdc');
+form([0,-h,10,-7,0,4],lit);form([-9,1,0,-h,-3,-4],white);
+c.restore()
+}break
+}
+case 'thunder':{
+const n=v.n===2?2:1;
+for(let i=0;i<n;i++){
+if(i&&f<.24)continue;
+const s=i?-1:1,jump=Math.floor(f*5)%2?8:0;
+const pts=[s*39,-171,s*8,-115,s*(29+jump),-122,-s*12,-67,s*14,-74,0,-6];
+form(pts,lit,low?5:8);form(pts,white,2.4);
+if(!low)form([s*9,-103,-s*25,-85,-s*19,-88,-s*44,-48],lit,2.2)
+}
+c.scale(1,KY);disc(0,0,14+f*57,lit,2);break
+}
+case 'sun':{
+c.translate(0,-26);c.rotate(theta);
+const d=Math.max(0,len-12),tip=-d+Math.min(1,f*2.4)*(v.n===1?d:d+Math.max(44,560-d));
+form([-d,0,tip-33,-7,tip,0,tip-33,7],'#eb812c');form([-d,0,tip,0],pale,3);
+form([tip-26,-13,tip+9,0,tip-26,13,tip-16,0],white);
+if(f>.28){disc(0,0,18+f*22,lit,3);if(!low)for(let i=0;i<8;i++){c.rotate(TAU/8);form([27,-3,50+f*10,0,27,3],pale)}}
+break
+}
+case 'fang':{
+c.translate(0,-17);c.rotate(-.32);const h=48*Math.sin(Math.PI*f);
+for(let i=-1;i<=1;i++){
+c.save();c.translate(i*25,-48+i*i*12);c.rotate(i*.19);
+c.beginPath();c.moveTo(-6,0);c.quadraticCurveTo(-13,h,2,h+36);c.quadraticCurveTo(-2,h,7,0);c.fillStyle=lit;c.fill();
+form([1,0,-3,h,2,h+29],pale);c.restore()
+}break
+}
+case 'feathers':{
+c.translate(0,-22);c.rotate(theta);
+for(let i=-1;i<=1;i++){
+const t=Math.min(1,Math.max(0,(f-.06*(i+1))*1.65)),x=len*(t-1),y=i*Math.sin(t*Math.PI)*45;
+c.save();c.translate(x,y);c.rotate(Math.atan2(i*140*Math.cos(t*Math.PI),Math.max(60,len)));
+form([-55,-12,-19,-8,12,0,-20,7,-47,9,-29,0],lit);
+form([-42,0,1,0],white,2.1);form([-14,-7,10,0,-14,7,-8,0],v.n?'#d4fc74':pale);
+c.restore()
+}break
+}
+case 'shade':{
+c.translate(0,-18);
+for(const i of [-1,1]){
+c.save();c.scale(i,1);c.translate(52*(1-b),0);
+form([0,-23,13,-22,28,-42,24,-6,33,-1,0,21],lit);
+form([3,3,19,-6,15,2],'#432441');form([1,12,20,3,0,18],white);
+c.restore()
+}
+if(!low){edge(58,b*3,.98,7,pale);edge(58,Math.PI+b*3,.98,7,pale)}break
+}
+case 'viper':{
+c.translate(0,-10);
+for(const i of [-1,1]){
+c.save();c.scale(i,1);const d=70-55*Math.sin(f*Math.PI);
+c.beginPath();c.moveTo(25,13);c.bezierCurveTo(99,10,76,-65,d,-45);
+c.strokeStyle='#6fa841';c.lineWidth=10;c.stroke();c.strokeStyle=lit;c.lineWidth=3;c.stroke();
+c.translate(d,-45);form([-14,6,2,-10,21,-6,13,7,-6,12],lit);
+form([-9,8,-5,25,0,9],pale);form([-3,-2,9,-4,4,2],'#334228');c.restore()
+}break
+}
+case 'eclipse':case 'wheel':{
+c.translate(0,-12);c.rotate(theta);c.scale(1,v.k==='wheel'?.86:KY);
+wheels(v.k==='wheel'?63-43*b:20+58*b,Math.PI*b);break
+}
+}
+c.restore()
 }
 c.restore()
 }
@@ -46698,6 +47997,8 @@ if (big) { txt(c, Z.n, m.x + 12, m.y + 20, '700 15px ' + FONTS, '#f0e4c4', 'left
 else txt(c, Z.n, m.x + m.w / 2, m.y + m.h - 4, '9.5px ' + FONTS, 'rgba(232,216,172,.8)', 'center', 2.4);
 }
 function khBarName(id,sk,f={}){
+if(id==='w_taunt'&&f.t_throwtaunt)return '回旋盾';
+if(id==='w_cleave'&&f.t_sweep)return '横岳';
 if(id==='p_bloom'&&f.t_grove)return '灵木';
 if(id==='r_cut'&&f.t_windblade)return '风刃';
 if(id==='m_ring'&&f.t_firering)return '炎环';
@@ -46711,6 +48012,15 @@ return sk.n
 function khBarArt(id,sk,f={}){
 if(id==='m_bolt'&&f.t_frostbolt)return {ic:'frostbolt',col:'#8fd0f0'};
 if(id==='m_ring'&&f.t_firering)return {ic:'firering',col:'#f08a3c'};
+if(id==='p_bloom'&&f.t_grove)return {ic:'grove',col:'#98dfad'};
+if(id==='p_prayer'&&f.t_hexflame)return {ic:'hexflame',col:'#dd83ff'};
+if(id==='p_prayer'&&f.t_prayershield)return {ic:'prayershield',col:'#8fdffa'};
+if(id==='p_ward'&&f.t_sprout)return {ic:'sprout',col:'#9ddb88'};
+if(id==='pl_ground'&&f.t_holyspring)return {ic:'holyspring',col:'#91f4f5'};
+if(id==='r_cut'&&f.t_windblade)return {ic:'windblade',col:'#c3e6ff'};
+if(id==='m_counter'&&f.t_thunderlock)return {ic:'thunderlock',col:'#c6a3ff'};
+if(id==='w_taunt'&&f.t_throwtaunt)return {ic:'tx_w19',col:'#edac64'};
+if(id==='w_cleave'&&f.t_sweep)return {ic:'tx_w29',col:'#ff9847'};
 return sk
 }
 function khSkAttr(id,f){
@@ -47035,7 +48345,7 @@ const ST_TOT = new WeakMap(), ST_SHT = new WeakMap();
 function stTot(o, t, map) { const M = map || ST_TOT; if (!o || typeof o !== 'object') return t; const m = Math.max(M.get(o) || 0, t); M.set(o, m); return m }
 const ST_TALC = {};
 function stTal(flag) { if (flag in ST_TALC) return ST_TALC[flag]; let r = null; for (const id in TAL) if (TAL[id].flag === flag) { r = TAL[id]; break } return (ST_TALC[flag] = r) }
-const stTN = (flag, def) => { const t = stTal(flag); return t ? t.n : def }, stTD = (flag, def) => { const t = stTal(flag); return t ? t.d : def || '' }, stTI = (flag, def) => { const t = stTal(flag); return t && t.ic ? t.ic : def };
+const stTN = (flag, def) => { const t = stTal(flag); return t ? t.n : def }, stTD = (flag, def) => { const t = stTal(flag); return t ? t.d : def || '' }, stTI = (flag, def) => { const t = stTal(flag); return t && ICO.has('tx_'+t.id) ? 'tx_'+t.id : t && t.ic ? t.ic : def };
 const stSN = (id, def) => SK[id] ? SK[id].n : def, stSI = (id, def) => SK[id] && SK[id].ic ? SK[id].ic : def;
 const stSD = id => { const s = SK[id]; return s && s.d ? s.d.split('。')[0] : '' };
 const stR = v => Math.round(v), stPct = v => { const x = v * 100; return (Math.abs(x - Math.round(x)) < .05 ? Math.round(x) : x.toFixed(1)) + '%' };
@@ -47772,7 +49082,7 @@ return text+'。强化、打断、爆发和走位由你控制。';
 function openMenu(tab) { if (tab) MENU_TAB = tab; ITEM_SEL = null; if (G) { PAUSED = true; JOY.on = false; G.input.mx = G.input.my = 0; G.input.hold.fill(0) } buildMenu(); uiShow('menu') }
 function closeMenu() { saveGame(); if (G) { syncHero(); PAUSED = false; ACC = 0; uiShow('') } else { buildCity(); uiShow('city') } }
 const TAL_IC = { arm: 'st_arm', crit: 'st_crit', thr: 'st_thr', spd: 'st_spd', regen: 'st_regen', rage: 'st_rage', pet: 'paw', exec: 'slash', lifecrit: 'mend', bigground: 'ground', wardheal: 'ward', hotstreak: 'flame', boomtrap: 'trap', venom: 'poison' };
-const talIc = t => t.stat === 'pet' ? 'paw' : t.ic || (t.learn ? SK[t.learn].ic : t.sk && SK[t.sk] ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'gem'), talCol = t => t.learn ? SK[t.learn].col : t.sk && SK[t.sk] ? SK[t.sk].col : '#e8d8ac';
+const talIc = t => ICO.has('tx_'+t.id)?'tx_'+t.id:t.stat === 'pet' ? 'paw' : t.ic || (t.learn ? SK[t.learn].ic : t.sk && SK[t.sk] ? SK[t.sk].ic : TAL_IC[t.stat || t.flag] || 'gem'), talCol = t => t.learn ? SK[t.learn].col : t.sk && SK[t.sk] ? SK[t.sk].col : '#e8d8ac';
 function qPic(Q, w, h) { const o = Q.obj, n = NPC[CH.fac].find(x => x.id === Q.npc); return o.k === 'relic' ? cvs('data-spr="' + (o.spr || 'relic') + '"', w, h) : o.k === 'reach' ? cvs('data-spr="' + (o.spr || 'gate') + '"', w, h) : o.k === 'talk' ? cvs('data-look="' + n.look + '|' + n.race + '|' + CH.fac + '|n:' + n.id + '" data-bust="1" data-glow="1"', w, h) : cvs('data-mob="' + (o.mob || o.mobs[0]) + '"', w, h) }
 function qObj(Q) { const o = Q.obj, nm = id => MOB[id].n.split(' · ').pop(); return o.k === 'kill' ? '杀 ' + o.n + ' 只' + o.mobs.map(nm).join('、') : o.k === 'collect' ? '收集 ' + o.n + ' ' + (o.u || '张') + o.item : o.k === 'relic' ? '捡 ' + o.n + ' ' + (o.u || '件') + o.item : o.k === 'elite' ? '打倒精英「' + nm(o.mob) + '」' : o.k === 'reach' ? o.txt || '找到遗迹的入口' : o.k === 'boss' ? '进副本打倒「' + nm(o.mob) + '」' : '去报个到' }
 function rewardHtml(Q) { const r = Q.rew, it = qRewardItem(CH, Q); return '<div class="rws">' + (r.xp ? '<span class="rw">' + cvs('data-ui="xp"', 18) + num(khQuestXp(CH, Q)) + '</span>' : '') + (r.gold ? '<span class="rw gold">' + cvs('data-ui="gold"', 18) + r.gold + '</span>' : '') + (r.pot ? '<span class="rw">' + cvs('data-ui="pot"', 18) + '×' + r.pot + '</span>' : '') + (it ? itTile(it, 1) : '') + '</div>' }
@@ -50746,7 +52056,7 @@ need(obj(r)&&(wing?r.wing&&r.id==='emberwing':item(r.id))&&list(r.rolls,10)&&r.r
 need(int(r.win,-1,r.rolls.length-1)&&r.rolls.filter(p=>p?.me).length===1,'掷点名单异常');
 for(const p of r.rolls){
 need(obj(p)&&name(p.n)&&own(CLS,p.cls)&&['','need','greed','pass'].includes(p.choice),'掷点成员异常');
-if(p.khBot!==undefined)need(!wing&&!p.me&&int(p.khBot,-1,4095)&&int(p.khLv,1,LV_CAP)&&own(RACE,p.race)&&
+if(p.khBot!==undefined)need(!wing&&!p.me&&int(p.khBot,-1,4095)&&int(p.khLv,1,LV_CAP)&&own(RACE,p.race)&&(p.khTi===undefined||int(p.khTi,0,2))&&
 ['tank','heal','dps'].includes(p.guildRole)&&(p.guildId===undefined||p.guildId===p.khBot&&p.guildId>=0),'掷点伙伴身份异常');
 need(int(p.v,0,100)&&list(p.dice)&&p.dice.every(n=>int(n,1,100)),'掷点记录异常');
 }
@@ -52705,8 +54015,8 @@ const MEET = (() => {
   function setMember(g,u,m,s) {
     const key=khNewRaidRecruit(m,s.lv);
     if(key)(CH.khCrewGear||={})[key]={lv:s.lv,eq:{...s.gear.eq},log:[],seen:[]};
-    crewSet(g,u,s); khGuildBind(u);
-    u.tree=m.sp;u.meetSpec=specName(m);u.rep=crewRep(m);
+    crewSet(g,u,s);u.tree=m.sp;khGuildBind(u);
+    u.meetSpec=specName(m);u.rep=crewRep(m);
   }
   function apply(g,again) {
     if(!CH||!g||g.kind!=='dungeon'||!g.dg||!g.party)return false;
@@ -53727,7 +55037,7 @@ function khDropCard(rolls,before){
 const won=rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold');
 if(!won.length)return '';
 won.sort((a,b)=>ITEM[b.id].q-ITEM[a.id].q||Number(!!b.firstEpic)-Number(!!a.firstEpic)||Number(!!b.worn)-Number(!!a.worn));
-const r=won[0],it=khLegendView(ITEM[r.id],CH),was=khLegendView(ITEM[r.before??before[r.slot||it.slot]],CH),usable=mayEquip(CH,it);
+const r=won[0],it=khGearView(ITEM[r.id],CH),was=khGearView(ITEM[r.before??before[r.slot||it.slot]],CH),usable=mayEquip(CH,it);
 if(it.q<2)return '';
 const attrs=[['il','装等'],['pow',khMainName(CH.cls,roleOfChar(CH))],['sta','耐力'],['arm','护甲']];
 const delta=(n,v)=>v?'<span style="color:'+(v>0?'#90dc9c':'#ee9b87')+'">'+n+(v>0?' +':' ')+v+'</span>':'';
@@ -53934,6 +55244,7 @@ function khLootStyle() {
   </style>`;
 }
 function khLootCompare(it,old) {
+  it=khGearView(it,CH);old=khGearView(old,CH);
   const main=canUse(CH.cls,it)?khMainName(CH.cls,roleOfChar(CH)):'主属性';
   const attrs=[['il','装等'],['pow',main],['sta','耐力'],['arm','护甲']];
   const show=v=>v||'—';
@@ -53983,8 +55294,8 @@ function khLootHeader(q) {
     (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'');
 }
 function khRollPanel(q,view) {
-  const index=view ?? q.index, r=q.rolls[index], it=khLegendView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
-  const slot=r.slot||khEquipSlot(baseline,it), old=khLegendView(ITEM[r.before??baseline.eq[slot]],baseline);
+  const index=view ?? q.index, r=q.rolls[index], it=khGearView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
+  const slot=r.slot||khEquipSlot(baseline,it), old=khGearView(ITEM[r.before??baseline.eq[slot]],baseline);
   const use=khCanNeed(CH,it), type=it.setCls?clsN(it.setCls,CH.fac):it.at?AT_N[it.at]:it.wt?WT_N[it.wt]:'';
   const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?cvs('data-wear="'+it.id+'"',48,54):'';
   const slotLabel=view!==undefined?'原装备':'身上';
@@ -54286,9 +55597,11 @@ if(ITEM[row.old])seen.add(row.old);
 }
 return {...kit,eq,seen:[...seen],log:record.by==='solo'?kit.log:[record,...kit.log].slice(0,6)};
 }
-function khBotImprovement(profile,it,role){
+function khBotImprovement(profile,it,role,ti){
 if(!profile||!it)return null;
-const {p,kit,lv}=profile,who={cls:p.c,eq:kit.eq,lv,role};
+const {p,kit,lv}=profile;
+ti=khGuildSpecIndex(p,role,{tree:ti});
+const who={cls:p.c,eq:kit.eq,lv,role,tree:ti,flags:{khBranch:ti+1}};
 if(khKitKnown(p,kit,it.id))return null;
 const slot=khEquipSlot(who,it),old=kit.eq[slot]||'',prev=ITEM[old];
 if(!khCanSlot(who,it,slot)||prev?.legend)return null;
@@ -54296,12 +55609,12 @@ if(prev?.setTier&&!(it.setTier>prev.setTier)&&khSetLoss(who,it))return null;
 const value=itemScore(it,who)-itemScore(prev,who);
 if(value<=.001)return null;
 const eq={...kit.eq,[slot]:it.id};
-const a=khGuildEffect(p,lv,kit.eq,role),b=khGuildEffect(p,lv,eq,role);
+const a=khGuildEffect(p,lv,kit.eq,role,ti),b=khGuildEffect(p,lv,eq,role,ti);
 if(b.score<=a.score+.00001)return null;
 return {...profile,role,slot,old,eq,a,b,gain:b.score-a.score,value};
 }
 function khBotIntent(x,profile,it){
-if(khBotImprovement(profile,it,x.guildRole))return 'need';
+if(khBotImprovement(profile,it,x.guildRole,x.khTi))return 'need';
 if(profile&&khKitKnown(profile.p,profile.kit,it.id))x.khSkip='owned';
 else if(profile&&mayEquip({cls:x.cls,lv:profile.lv},it))x.khSkip='lower';
 return 'pass';
@@ -54320,7 +55633,7 @@ if(!x||x.me||x.khLocked||x.choice==='pass')return null;
 if(x.guildId!==undefined)return khGuildUpgrade(ch,r,x);
 if(!Number.isInteger(x.khBot)||x.choice!=='need')return null;
 const profile=khBotProfile(ch,x.khBot===-1?undefined:x.khBot,x.n,x.cls,x.race,x.khLv,q.looks?.[r.rolls.indexOf(x)]?.eq);
-return khBotImprovement(profile,ITEM[r.id],x.guildRole);
+return khBotImprovement(profile,ITEM[r.id],x.guildRole,x.khTi);
 }
 /* 公会装备跟随社交角色编号。只在入会、组队、结算和查阅时计算，帧循环不读装备表。 */
 function khGuildOwn(ch,p) {
@@ -54398,14 +55711,27 @@ function khGuildOutfit(m,L,ks=false){
   if(newcomer&&ks)eq=khWorldEq(m,L,{eq},null,true);
   return {eq:{...eq},il:khGuildIl(eq)};
 }
+// 实战和集合石跟随这一次上场的主修。旧掷点记录只有职责，用同名队员的惯用主修补足。
+function khGuildSpecIndex(p,role,u){
+  const trees=TREE[p?.c];
+  if(!trees)return 0;
+  const branch=u?.flags?.khBranch;
+  if(Number.isInteger(branch)&&trees[branch-1])return branch-1;
+  if(Number.isInteger(u?.tree)&&trees[u.tree])return u.tree;
+  const fallback=khChatSpec(p,role||CLS[p.c].role);
+  return fallback>=0?fallback:0;
+}
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
    折算装备本身的主属性、绿字与护甲差；不把玩家橙装技能或整套倍率复制给九名队友。 */
-function khGuildEffect(p,lv,eq,role){
+function khGuildEffect(p,lv,eq,role,ti){
+  ti=khGuildSpecIndex(p,role,{tree:ti});
   function values(kit){
     let force=0,life=0,armor=0,crit=0;
     for(const slot of SLOTS){
       const it=ITEM[kit[slot]];if(!it)continue;
-      const x=it.green||{};
+      if(it.setTier&&(p.c!==it.setCls||slot!==it.slot||lv<(it.minLv||it.lv)))continue;
+      // 只换本次折算所用的绿字，不回写装备，也不再叠一份玩家的 sec。
+      const x=(it.setTier?khSuitFormView(it,ti):it).green||{};
       force+=it.pow+.32*((x.haste||0)+(x.vers||0)+(x.mastery||0)+(role==='heal'?(x.mana||0):(x.pen||0)));
       life+=it.sta+.32*((x.leech||0)+(x.dodge||0)+(x.parry||0)+(x.block||0));
       armor+=it.arm;crit+=x.crit||0;
@@ -54437,7 +55763,7 @@ function khGuildBind(u,refresh=false){
   const base=old && (refresh||old.member===member)?{...old,member}:{
     member,pow:lvK(u.lv)*(1+(race.pw||0)),
     hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
-  const effect=khGuildEffect(p,lv,kit.eq,roleOf(u));
+  const role=roleOf(u),effect=khGuildEffect(p,lv,kit.eq,role,khGuildSpecIndex(p,role,u));
   const ratio=u.hp/Math.max(1,u.hpMax);
   // 重新绑定不改天赋模板，装备升级掉档只重置这名成员的计数。
   const flags={...u.flags};
@@ -54460,7 +55786,7 @@ function khGuildTag(ch,party,rows){
     for(const row of rows){
       const x=row.rolls?.[index];
       if(x&&x.khBot!==undefined&&!x.me&&x.n===p.n&&x.cls===p.c){
-        x.guildId=p.i;x.khBot=p.i;x.guildRole=roleOf(u);
+        x.guildId=p.i;x.khBot=p.i;x.guildRole=roleOf(u);x.khTi=khGuildSpecIndex(p,x.guildRole,u);
         if(DROP_N[row.boss]&&khAutoDone(p.autoLoot||{},socNow(),ITEM[row.id]?.heroic).includes(row.boss)){x.choice='pass';x.khLocked=true}
       }
     }
@@ -54472,7 +55798,7 @@ function khGuildUpgrade(ch,r,x){
   if(!it||!khGuildOwn(ch,p))return null;
   const lv=socLv(SAVE.soc,p,socNow()), kit=khGuildKit(p,lv);
   if(!kit)return null;
-  return khBotImprovement({p,lv,kit},it,x.guildRole||CLS[p.c].role);
+  return khBotImprovement({p,lv,kit},it,x.guildRole||CLS[p.c].role,x.khTi);
 }
 function khGuildGrant(ch,q,r,x,gift){
   // 身份、出勤、掷点归属、队列游标及未领取状态一并校验。旧存档没有出勤编号就不猜人名。
@@ -54551,7 +55877,9 @@ function khGuildCard(el,p,lv){
       return '<div style="display:flex;gap:6px;align-items:center;padding:3px;border-bottom:1px solid #493d2e;font-size:12px">'+(it?cvs('data-it="'+it.id+'"',27):'')+'<div><small class="dim">'+SLOT_N[s]+(it?' · '+it.il:'')+'</small><br>'+(it?itName(it.id):'空位')+'</div></div>';
     }).join('');
     const log=kit.log.concat((p.train?.gear||[]).map(a=>({...a,by:'solo'}))).sort((a,b)=>b.t-a.t).map(v=>'<div style="font-size:12px;line-height:1.8">'+esc((MOB[v.boss]?.n||(v.by==='solo'?'野外':'副本')).split('·').pop())+(v.kills?' · 第 '+v.kills+' 次':'')+'　'+(v.by==='gift'?'队长赠予':v.by==='solo'?'自行刷取':v.by==='auto'?'公会出团':v.by==='ks'?'秘境 '+v.layer+' 层':'掷点获得')+'　'+itName(v.id)+'</div>').join('');
-    const effect=khGuildEffect(p,lv,kit.eq,CLS[p.c].role);
+    const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c);
+    const role=live?roleOf(live):CLS[p.c].role,ti=khGuildSpecIndex(p,role,live);
+    const effect=khGuildEffect(p,lv,kit.eq,role,ti);
     const suit=[effect.two,effect.four,effect.six].map((v,i)=>v?(2*i+2)+' 件 T'+v:'').filter(Boolean).join('　');
     el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
     paintIcons(el);el.querySelector('[data-goback]').onclick=()=>socCard(p.i);
@@ -56313,7 +57641,7 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 
 function khGearInfo(ch,it,opt={}) {
 if(!it)return '';
-it=opt.formTi!=null?khLegendFormView(it,opt.formTi):khLegendView(it,ch);
+it=khGearView(it,ch,opt.formTi);
 const set=khSetInfo(ch,it), tone=it.q>=4?'#ffac54':it.q===3?'#cc94fc':it.q===2?'#78b4ff':QCOL[it.q];
 const typ=it.shape||(it.wt?WT_N[it.wt]:it.at?AT_N[it.at]:'');
 const role=it.setCls?clsN(it.setCls,ch.fac)+'专用':'';
@@ -56329,6 +57657,7 @@ let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+
 h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
 if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · 随主修切换，三系共用升阶进度</div>';
 if(set){
+if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 套装绿字随主修切换</div>';
 if(opt.allSet){
 h+='<div class="khFSet"><b class="gold">T'+set.tier+' · '+set.name+'　'+set.count+(opt.compare&&set.next>set.count?' → '+set.next:'')+'/6</b>';
 h+=set.bonuses.map(x=>'<div class="'+(x.on?'ok':x.to?'gold':'dim')+'"><b>'+x.n+' 件 · '+x.name+'</b>　'+x.text+'</div>').join('')+'</div>';
@@ -56342,7 +57671,7 @@ const KH_FIT_LEFT=['head','shoulder','chest','wrist','hands','legs','feet'];
 const KH_FIT_RIGHT=['neck','back','ring','ring2','trinket','trinket2','weapon'];
 function khFitLabel(s){return ({ring:'戒指 Ⅰ',ring2:'戒指 Ⅱ',trinket:'饰品 Ⅰ',trinket2:'饰品 Ⅱ'})[s]||SLOT_N[s]||s}
 function khFitTile(slot) {
-const id=CH.eq[slot], it=khLegendView(ITEM[id],CH), selected=ITEM_SEL==='e:'+slot;
+const id=CH.eq[slot], it=khGearView(ITEM[id],CH), selected=ITEM_SEL==='e:'+slot;
 const label=khFitLabel(slot), title=label+'　'+(it?it.n+'　装等 '+it.il:'空位');
 return '<button class="khFSocket'+(it?'':' empty')+(selected?' active':'')+'" data-khslot="'+slot+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+
 (it?'<span class="khFIcon" style="border-color:'+QCOL[it.q]+'99">'+cvs('data-it="'+id+'"',32)+'</span>':'<i>'+label+'</i>')+
@@ -56395,7 +57724,7 @@ page+='<section class="khFSide"><div class="scroll">'+(slot?'<div class="khFBar"
 return page+'</div>'
 }
 function khFitDelta(ch,it,old){
-it=khLegendView(it,ch);old=khLegendView(old,ch);
+it=khGearView(it,ch);old=khGearView(old,ch);
 const empty=!old, diffs=[];
 if(empty){old={};diffs.push('<span class="ok">空位装备后</span>')}
 const put=(name,a,b,d=0)=>{
@@ -56434,7 +57763,7 @@ let h='<div class="khFBTop"><span class="rw gold">'+cvs('data-ui="gold"',17)+num
 '<button class="btn sm" data-khf="junk"'+(junk.length?'':' disabled')+'>卖掉杂物'+(junk.length?' +'+jg:'')+'</button></div>';
 h+='<div class="khFTop khFBWrap"><div class="khFGrid scroll">';
 for(let j=0;j<khBagCap(CH);j++){
-const x=CH.bag[j], item=khLegendView(ITEM[x],CH);
+const x=CH.bag[j], item=khGearView(ITEM[x],CH);
 if(!item){h+='<div class="khFItem e"></div>';continue}
 const protect=khFitProtected(CH,x)&&!khFitSpares(CH,x);
 h+='<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" style="border-color:'+QCOL[item.q]+'88">'+
@@ -56937,9 +58266,9 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     }else{
       const can=usable(id);
       const view=can?ch:{...ch,cls:it.setCls||CLS_LIST.find(c=>canUse(c,it))||ch.cls,tal:{}};
-      const forms=it.legend&&KH_LEGEND_FORMS[it.setCls];
-      const ti=forms?(state.formCls===it.setCls?state.formTi:ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
-      const tabs=forms?'<div class="jForms"><small>形态预览</small>'+TREE[it.setCls].map((t,i)=>
+      const forms=it.setTier||it.legend&&KH_LEGEND_FORMS[it.setCls];
+      const ti=forms?(state.formCls===it.setCls?state.formTi:it.setTier?khSuitTree(ch,it.setCls):ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
+      const tabs=forms?'<div class="jForms"><small>'+(it.setTier?'绿字预览':'形态预览')+'</small>'+TREE[it.setCls].map((t,i)=>
         '<button data-jform="'+i+'" aria-pressed="'+(ti===i)+'">'+t.n+'</button>').join('')+'</div>':'';
       const picture=forms?cvs('data-it="'+id+'" data-form-ti="'+ti+'"',55):icon(id,55);
       body=tabs+'<div class="jProp">'+picture+'<div>'+khGearInfo(view,it,{allSet:true,formTi:ti})+'</div></div>';
@@ -57140,7 +58469,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       if(!b||b.disabled||!root.isConnected||ch!==CH)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
-      if(d.jform!==undefined&&ITEM[state.id]?.legend&&[0,1,2].includes(+d.jform)){
+      if(d.jform!==undefined&&(ITEM[state.id]?.legend||ITEM[state.id]?.setTier)&&[0,1,2].includes(+d.jform)){
         state.formTi=+d.jform;state.formCls=ITEM[state.id].setCls;draw(true);return
       }
       if(d.jtab) {state=initial(d.jtab,'',state.heroic);prior=null}
@@ -57180,7 +58509,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
           }}]);
         return;
       }
-      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot,!!it.heroic);return}
+      else if(go==='suit'){const it=ITEM[state.id];khSetsPage(draw,it.setTier,it.setCls,it.slot,!!it.heroic,state.formCls===it.setCls?state.formTi:undefined);return}
       else if(go==='stable'){khMountPage(draw,state.id);return}
       else return;
       draw();
@@ -57561,9 +58890,9 @@ nt_king:[['king','light','影卫完成引导，伪王夺走强化']],
 nt_dragon:[['scale','light','颚鳞未破，没能及时躲开龙息']]
 };
 function khAutoUnit(W,row,lead){
-const {p,lv,role}=row, c=p.c, tree=row.tree??khChatSpec(p,role);
+const {p,lv,role}=row, c=p.c, tree=khGuildSpecIndex(p,role,row);
 const T=botTalOf(c,lv,tree,p.f,p.r),race=RACE[p.r]||{};
-const eq=row.eq||p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role);
+const eq=row.eq||p.kit?.eq||khGuildStarter(p,lv),gear=khGuildEffect(p,lv,eq,role,tree);
 const max=CLS[c].hp*lvK(lv)*(1+(race.sta||0))*(1+gear.hp);
 const armor=clamp(BOT_ARM[c]+gear.armor+T.armor+(race.arm||0)/100,0,.6);
 const crit=.15+gear.crit+T.crit+(race.crit||0)/100;
@@ -57732,7 +59061,7 @@ why:win?'':why||'首领狂暴，输出不足',stats:units.map(u=>({i:u.i,dmg:Mat
 function khAutoNeed(u,it){
 const {p,m,lv,role}=u;
 if(!it||lv<(it.minLv||it.lv||1)||!canUse(p.c,it))return null;
-const up=khBotImprovement({p,kit:p.kit,lv},it,role);
+const up=khBotImprovement({p,kit:p.kit,lv},it,role,u.tree);
 return up?{p,m,lv,role,old:up.old,slot:up.slot,eq:up.eq,gain:up.value}:null;
 }
 function khAutoWear(g,u,it,boss,t,why){

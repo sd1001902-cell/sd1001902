@@ -6,7 +6,9 @@
 
 ## 本轮验证
 
-- [传说武器形态](src/gear/legend-forms.js) 由主修决定。用 `node tests/legend-forms-test.cjs index.html` 检查三职业 54 种组合、换装、升阶、战斗与存档，用 `node tests/legend-ui-test.cjs index.html` 检查山海志预览、计数和冷却。`warrior-card-test.cjs` 也覆盖旧预设迁移和自定义栏保留。
+- [套装绿字](src/gear/suit-stats.js) 按主修逐件换算。用 `node tests/suit-stats-test.cjs index.html` 检查 648 种部位组合、混穿、预览和重载，用 `node tests/suit-bot-stats-test.cjs index.html` 检查队友进本、分装和自主出团。
+- [技能图标](src/art/icons/skills.js)、[远程与刺客](src/art/icons/skills-wild.js) 和 [天赋图标](src/art/icons/talent-skills.js) 用 `node tests/skill-art-test.cjs index.html` 检查 90 项技能、11 个变招及 198 个天赋节点。依赖 `@napi-rs/canvas`。
+- [传说武器形态](src/gear/legend-forms.js) 由主修决定。用 `node tests/legend-forms-test.cjs index.html` 检查六职业 108 种组合、换装、升阶、战斗与存档，用 `node tests/legend-ui-test.cjs index.html` 检查山海志预览、计数和冷却。`warrior-card-test.cjs` 也覆盖旧预设迁移和自定义栏保留。
 - 用 `node tests/mount-shared-test.cjs index.html` 检查旧档、新建角色、独立骑乘、图鉴来源、删除回滚与跨档隔离。用 `node tests/gold-gift-test.cjs index.html` 检查金币入账、跨角色防重、存档冲突和失败回滚，使用临时生成的礼码。
 - 用 `node tests/warrior-redeem-test.cjs index.html` 验证主城粘贴、签名校验、选角、三系换装、异常回滚及与角色文件互斥。测试使用临时密钥和虚拟存档。入口见 [战士兑换](src/player/warrior-voucher.js)。
 - 用 `node tests/warrior-card-test.cjs index.html` 检查单角色文件的预览、追加、重载、三系预设、橙装实战触发及异常回滚。入口位于「存档与换机 → 导入文件」，按钮显示「添加战士」。原 .kh05 仍是全档替换。

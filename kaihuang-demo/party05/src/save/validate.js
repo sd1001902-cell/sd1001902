@@ -141,7 +141,7 @@ function khCheckImport(save,repair=false){
     need(int(r.win,-1,r.rolls.length-1)&&r.rolls.filter(p=>p?.me).length===1,'掷点名单异常');
     for(const p of r.rolls){
       need(obj(p)&&name(p.n)&&own(CLS,p.cls)&&['','need','greed','pass'].includes(p.choice),'掷点成员异常');
-      if(p.khBot!==undefined)need(!wing&&!p.me&&int(p.khBot,-1,4095)&&int(p.khLv,1,LV_CAP)&&own(RACE,p.race)&&
+      if(p.khBot!==undefined)need(!wing&&!p.me&&int(p.khBot,-1,4095)&&int(p.khLv,1,LV_CAP)&&own(RACE,p.race)&&(p.khTi===undefined||int(p.khTi,0,2))&&
         ['tank','heal','dps'].includes(p.guildRole)&&(p.guildId===undefined||p.guildId===p.khBot&&p.guildId>=0),'掷点伙伴身份异常');
       need(int(p.v,0,100)&&list(p.dice)&&p.dice.every(n=>int(n,1,100)),'掷点记录异常');
     }

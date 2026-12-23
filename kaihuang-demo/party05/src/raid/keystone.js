@@ -715,7 +715,7 @@ function ksCrewDrops(ch,g,layer,inTime,rnd){
     if(won)for(const id of KS_BASE[k.dg]){
       const it=ITEM[ksItemId(id,layer)];
       if(!it||!canUse(p.c,it))continue;
-      const v=khBotImprovement(profile,it,role);
+      const v=khBotImprovement(profile,it,role,khGuildSpecIndex(p,role,u));
       if(!v)continue;
       const was=ITEM[v.old]?.il||0;
       if(it.il<=was||best&&(was>best.was||was===best.was&&v.gain<=best.gain))continue;

@@ -96,9 +96,10 @@ function khLeech(g,src,d){
 }
 function khItemLines(it,ch){
   if(!it)return '';
-  if(!it.khForm)it=khLegendView(it,ch);
+  if(!it.khForm&&it.khSuitTi==null)it=khGearView(it,ch);
   const cls=it.setCls||((ch&&canUse(ch.cls,it))?ch.cls:null);
-  const role=it.khForm?TREE[cls][it.formTi].role:ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
+  const ti=it.khSuitTi??it.formTi;
+  const role=ti!=null?(TREE[cls][ti].role||CLS[cls]?.role):ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
   const primary=cls?khMainName(cls,role):it.at==='plate'?'力量':it.at==='leather'?'敏捷':it.at==='cloth'?'智力':'主属性';
   const main=[];
   if(it.wspd)main.push('伤害 '+it.wmin+'–'+it.wmax,'速度 '+it.wspd.toFixed(2),'秒伤 '+((it.wmin+it.wmax)/2/it.wspd).toFixed(1));

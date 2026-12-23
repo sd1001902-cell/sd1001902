@@ -19,8 +19,9 @@ function mage(A,T,t,a,head){
  const {c,P,L,E,G,R,X}=A,s=Math.sin;
  const priest=A.role==='priest',east=A.east,ride=!!A.riding;
  const key=A.act==='cast'?A.skill:'';
- const frost=key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
- const storm=key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
+ const staffForm=A.item('weapon')?.khForm,restingForm=!key&&staffForm;
+ const frost=restingForm==='mage1'||key==='m_ice'||key==='m_frostbolt'||key==='m_ring'||key==='m_freeze'||key==='m_abyss';
+ const storm=restingForm==='mage2'||key==='m_chain'||key==='m_storm',arcane=key==='m_blink'||key==='m_counter'||key==='m_wit';
  const sky=key==='m_meteor'||key==='m_phoenix'||key==='m_abyss'||key==='m_storm';
  const flare=key==='m_pyro'||key==='m_firering'||key==='m_bolt'||key==='m_meteor'||key==='m_phoenix';
  const shadeCast=key==='p_drain'||key==='p_soulburn',strike=key==='p_smite'||shadeCast;
@@ -290,7 +291,8 @@ function mage(A,T,t,a,head){
      if(cuff>0&&cuff<5&&!A.low)L('M21 -23 30 -10',brass,cuff<3?1.6:3);
      // 抬杖时腕部回正，杖头错开脸和帽檐。
      // 长颈坐骑上收腕立杖，握把仍在同一只手里。
-     X(33,-18,.225+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0),staff,1.05,1.02)
+     const tilt=(!priest&&staffForm&&!ride) ? .155 : 0;
+     X(33,-18,.225+tilt+lift-.015*flow-.05*stride-.66*point-(ride?.21*(A.saddle?.clearance||.4)+.25*point:0),staff,1.05,1.02)
    });
    X(0,0,0,()=>{
    A.part('chest');
@@ -400,7 +402,7 @@ function mage(A,T,t,a,head){
       A.part('');
 
        X(-65,-18+1.7*wind-7*cast,.025*flow,()=>{
-         const ember=flare||(!key&&T);
+         const ember=flare||restingForm==='mage0'||(!key&&T&&!restingForm);
          const fire=ember?'#fc681a':arcane||storm?'#bc90ff':'#4aabfa';
          if(!A.low)E(0,0,25,25,R(0,1,25,fire+'9a',fire+'42',fire+'00'));
          if(frost){

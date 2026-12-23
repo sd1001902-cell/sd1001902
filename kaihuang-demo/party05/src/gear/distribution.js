@@ -160,6 +160,7 @@ function khLootStyle() {
   </style>`;
 }
 function khLootCompare(it,old) {
+  it=khGearView(it,CH);old=khGearView(old,CH);
   const main=canUse(CH.cls,it)?khMainName(CH.cls,roleOfChar(CH)):'主属性';
   const attrs=[['il','装等'],['pow',main],['sta','耐力'],['arm','护甲']];
   const show=v=>v||'—';
@@ -209,8 +210,8 @@ function khLootHeader(q) {
     (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'');
 }
 function khRollPanel(q,view) {
-  const index=view ?? q.index, r=q.rolls[index], it=khLegendView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
-  const slot=r.slot||khEquipSlot(baseline,it), old=khLegendView(ITEM[r.before??baseline.eq[slot]],baseline);
+  const index=view ?? q.index, r=q.rolls[index], it=khGearView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
+  const slot=r.slot||khEquipSlot(baseline,it), old=khGearView(ITEM[r.before??baseline.eq[slot]],baseline);
   const use=khCanNeed(CH,it), type=it.setCls?clsN(it.setCls,CH.fac):it.at?AT_N[it.at]:it.wt?WT_N[it.wt]:'';
   const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?cvs('data-wear="'+it.id+'"',48,54):'';
   const slotLabel=view!==undefined?'原装备':'身上';

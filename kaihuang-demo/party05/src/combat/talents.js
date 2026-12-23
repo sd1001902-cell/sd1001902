@@ -462,7 +462,7 @@ function tal2After(G, u, id, tg) {
       if (hasBuff(u, 't_corona')) for (const p of G.party) if (p.alive && p !== tg && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 520 * m * .2);
       S.inst = ''; break;
     }
-    case 'h_quick': if (f.t_echo && foe && u.pet) { const p = u.pet; p.act = 'atk'; p.actT = 0; p.tid = foe.id; p.face = datan2(foe.y - p.y, foe.x - p.x); if (dealDmg(G, u, foe, 48 * p.k, { phys: 1, nocrit: 1 })) khArcBite(G,u,foe); t2petBite(G, u, foe) } break;
+    case 'h_quick': if (f.t_echo && foe && u.pet) { const p = u.pet; p.act = 'atk'; p.actT = 0; p.tid = foe.id; p.face = datan2(foe.y - p.y, foe.x - p.x); if (dealDmg(G, u, foe, 48 * p.k, { phys: 1, nocrit: 1, khFang:1 })) khArcBite(G,u,foe); t2petBite(G, u, foe) } break;
     case 'h_roll': if (f.t_rollshot) S.rollshot = 1; if (f.t_snake) addBuff(u, 't_snake', 4); break;
     case 'h_bite': if (f.t_beastking && foe) for (const e of t2foes(G, u, foe.x, foe.y, 120)) if (e !== foe) addBuff(e, 'bleed', khArcBeastBleed(G,u), { dps: khBiteBleed(u,m), by: u.id, acc: 0 }); break;
     case 'h_bomb': if (f.t_toxicburst && foe && !khArcDetonated(G,u)) u.t2z.push({ k: 'tox', x: foe.x, y: foe.y, r: 95, t: 1, dur: 1 }); break;

@@ -209,7 +209,7 @@
     else { const own = !it.at || MAT[I.O.body] === it.at; s.k = own ? I.O.body : BODY[it.at][I.E]; s.mat = it.at || MAT[I.O.body] }
     if(it.khForm){
       s.khForm=it.khForm;
-      s.off=it.khForm==='warrior0'?'kite':it.khForm==='paladin0'?'sun':it.khForm==='warrior2'?'dagger':null;
+      s.off=it.khForm==='warrior0'?'kite':it.khForm==='paladin0'?'sun':(it.khForm==='warrior2'||it.setCls==='rogue')?'dagger':null;
     }
     s.c1f = dk(s.c1, .8);
     if (slot === 'hands' || slot === 'feet') { s.ca = s.c1; s.caf = s.c1f }
