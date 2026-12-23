@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-23 · [`8b86dc86`](https://github.com/sd1001902-cell/sd1001902/commit/8b86dc86af11af7f1ff3c7cabda8459dec0869e2)。05 入口最近改动 [`8b86dc86`](https://github.com/sd1001902-cell/sd1001902/commit/8b86dc86af11af7f1ff3c7cabda8459dec0869e2)，文件哈希 `cd7fcc88aa9db389e9d75ae7183e5c59aa0571d5`。
+最近游戏提交 2026-12-23 · [`3592affe`](https://github.com/sd1001902-cell/sd1001902/commit/3592affefa90186506b08ab2a5f44e96d6996f9c)。05 入口最近改动 [`3592affe`](https://github.com/sd1001902-cell/sd1001902/commit/3592affefa90186506b08ab2a5f44e96d6996f9c)，文件哈希 `814d7d2b8408a324dde33efa709682bef19245ce`。
 
 05 源码共 319 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 155](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 28](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 10](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 2](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 27](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 23](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 独立绘制 18 套头肩背饰和 108 件装备图标，跨阶穿着按部位显示，保留幻化、染色与秘境披风，满六件常亮。
+本次设计记录 · 寒弹攒寒冰指、冰刺打伤害。凛冬降临开启给 5 层寒冰指，寒弹照常读条、打中必得一层。玄冥寒髓和冰法套装跟着改，队友与竞技场不变。自动读条快读完时先打出去再接强化技。寒弹、北冥有了自己的图标，读条、手势、统计一起换成冰的。
 <!-- /kh:auto -->
 
 ## 2026-12-23 · 第 15 批 · 冰法靠冰刺打伤害
