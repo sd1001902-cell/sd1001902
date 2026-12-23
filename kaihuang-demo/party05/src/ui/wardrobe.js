@@ -199,17 +199,17 @@ function khFitChooser(msg=''){
       (p?'<button class="btn sm" data-khapply="'+i+'"'+(same||locked?' disabled':'')+'>换上</button>':'')+
       '<button class="btn sm" data-khedit="'+i+'">'+(p?'管理':'保存当前')+'</button></div>'
   }).join('');
-  const linked=CH.khWarriorTrial&&CH.khFits?.some(p=>p?.khWarrior);
+  const linked=CH.khFits?.some(khFitBranch);
   const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配。':linked?
-    '战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。':
+    (CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
     '方案装备不会被自动替换。同款多件时，可手动出售多余的。');
   popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
   for(let i=0;i<3;i++){
     const p=CH.khFits?.[i],cv=$('#khFitPortrait'+i);
-    if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,p.khWarrior?khLegendFormView(ITEM[p.eq.weapon],i):CH));
+    if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,khFitBranch(p)?khLegendFormView(ITEM[p.eq.weapon],i):CH));
   }
   for(const b of $$('#pbody [data-khapply]'))b.onclick=()=>{
-    const i=+b.dataset.khapply,linked=CH.khFits?.[i]?.khWarrior;
+    const i=+b.dataset.khapply,linked=khFitBranch(CH.khFits?.[i]);
     const before=linked?{...CH}:null,r=khFitApply(CH,i);
     if(!r.ok){sfx('fail');khFitChooser(r.reason);return}
     if(!saveGame()&&before){
@@ -230,7 +230,7 @@ function khFitEdit(i){
   const show=SLOTS.filter(s=>eq[s]&&ITEM[eq[s]]);
   const rows=show.map(s=>'<span>'+cvs('data-it="'+eq[s]+'"',22)+itName(eq[s])+'</span>').join('');
   const h='<div class="khFPlans"><label>方案名　<input id="khFitName" maxlength="8" value="'+esc(saved?.name||KH_FIT_NAMES[i])+'"></label>'+
-    '<div class="khFStatus">'+(saved?.khWarrior?'战士预设。覆盖或移除后，此栏将不再联动天赋和技能。':saved?'已保存的装备。覆盖时使用当前身上的整套装备。':'将保存当前身上的 '+show.length+' 件装备。')+'</div>'+
+    '<div class="khFStatus">'+(khFitBranch(saved)?clsN(CH.cls)+'预设。覆盖或移除后，此栏将不再联动天赋和技能。':saved?'已保存的装备。覆盖时使用当前身上的整套装备。':'将保存当前身上的 '+show.length+' 件装备。')+'</div>'+
     '<div class="khFSaved">'+(rows||'<span class="dim">空</span>')+'</div></div>';
   const back=()=>khFitChooser(),buttons=[{t:'取消',fn:back}];
   const name=()=>$('#khFitName').value.trim().slice(0,8)||KH_FIT_NAMES[i];

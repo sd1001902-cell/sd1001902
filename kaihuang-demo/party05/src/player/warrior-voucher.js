@@ -38,7 +38,7 @@ async function khRedeemWarrior(code,stillOpen){
     if(KC.active)kcValid();
     if(khWarriorDestination(owner,true)!==ch)return stale;
     const {hero}=khWarriorFromFits(khWarriorPreset(),ch);
-    khAppendWarrior(hero);
+    khAppendTrial(hero,'khWarriorImported');
     return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。在角色页点「铁壁 ▾」切换破阵或狂澜。'}
   }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加战士，请检查存档后重试。'}}
 }

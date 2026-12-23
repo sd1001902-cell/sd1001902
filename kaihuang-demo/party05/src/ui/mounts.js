@@ -118,11 +118,12 @@ function khGiftDialog(){
       return
     }
     input.value='';input.blur();
-    if(result.warrior){
+    const added=result.warrior||result.hunter;
+    if(added){
       khChime('talent');
       popup('兑换成功','<div class="khGift">'+esc(result.message)+'</div>',[
-        {t:'去选战士',big:1,fn:()=>{
-          const i=save.chars.indexOf(result.warrior);
+        {t:result.hunter?'去选猎人':'去选战士',big:1,fn:()=>{
+          const i=save.chars.indexOf(added);
           if(i<0||save!==SAVE||CH!==ch||G||khOtherSave()||KC.leaving)return;
           SEL=i;toTitle()
         }},

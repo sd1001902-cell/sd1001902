@@ -47,15 +47,15 @@ function khWarriorFromFits(card,host){
   for(const id of owned)khRemember(hero,id,{source:'战士体验装备'});
   return {hero,host}
 }
-function khValidateWarriorAddition(hero){
+function khValidateTrialAddition(hero,flag){
   if(SAVE.chars.some(c=>c.id===hero.id||c.name===hero.name))throw Error('角色已存在，未替换原角色。');
-  const preview={...SAVE,chars:[...SAVE.chars,hero],khWarriorImported:1,t:Date.now()};
+  const preview={...SAVE,chars:[...SAVE.chars,hero],[flag]:1,t:Date.now()};
   khCheckImport(JSON.parse(khSerialize(preview)));
 }
 function khPreviewWarriorCard(raw){
   khDraft=null;
   const {hero,host}=khReadWarriorCard(raw);
-  khValidateWarriorAddition(hero);
+  khValidateTrialAddition(hero,'khWarriorImported');
   khDraft={warrior:hero,host,original:SAVE,revision:SAVE.khRev};
   $('#khReviewTitle').textContent='添加战士 · 保留现有角色';
   $('#khLocalDetail').textContent=khProfile(SAVE);
@@ -70,18 +70,20 @@ async function khConfirmWarriorCard(draft){
   const {warrior:hero,host}=draft;
   if(khDraft!==draft||SAVE!==draft.original||SAVE.khRev!==draft.revision||khWarriorDestination(host.name)!==host)
     throw Error('当前存档已变化，请重新打开角色文件。');
-  khAppendWarrior(hero);
+  khAppendTrial(hero,'khWarriorImported');
   khDraft=null;SEL=SAVE.chars.length-1;
   toTitle();
 }
 // 文件和主城兑换共用追加流程。保持当前角色、原角色时间和现有云端绑定。
-function khAppendWarrior(hero){
+function khAppendTrial(hero,flag){
   hero.last=Date.now();
-  khValidateWarriorAddition(hero);
+  khValidateTrialAddition(hero,flag);
   const before=SAVE.t;
-  SAVE.chars.push(hero);SAVE.khWarriorImported=1;SAVE.t=hero.last;
-  if(!khWriteDisk()){
-    SAVE.chars.pop();delete SAVE.khWarriorImported;
+  SAVE.chars.push(hero);SAVE[flag]=1;SAVE.t=hero.last;
+  let written=false;
+  try{written=khWriteDisk()}catch{}
+  if(!written){
+    SAVE.chars.pop();delete SAVE[flag];
     if(before===undefined)delete SAVE.t;else SAVE.t=before;
     throw Error('保存失败，原角色已保留，请检查本机空间。')
   }

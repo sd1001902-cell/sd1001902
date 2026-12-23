@@ -6,6 +6,7 @@
 
 ## 本轮验证
 
+- [猎人中配兑换](src/player/hunter-voucher.js) 用 `node tests/hunter-redeem-test.cjs index.html` 验证双阵营追加、满栏与防重、三系普通毕业配装、打桩和重载。测试默认使用随机临时码。请勿将个人礼码写入源码、文档或日志。
 - 团本按[首领与难度](src/combat/tuning.js)分别调整。用 `node tests/boss-hp-test.cjs index.html`、`node tests/night-throne-test.cjs index.html` 和 `node tests/expedition-health-test.cjs index.html` 检查团队生命、黑龙分段与公会自主出团。
 - [秘境首领](src/raid/keystone.js)用 `node tests/keystone-boss-hp-test.cjs index.html` 核对五图 2～20 层、双禽、召唤和团灭重开。用 `node tests/keystone-scale-sim.cjs index.html H3 15 3` 对照 15 层的全自动通关与限时情况。
 - [套装绿字](src/gear/suit-stats.js) 按主修逐件换算。用 `node tests/suit-stats-test.cjs index.html` 检查 648 种部位组合、混穿、预览和重载，用 `node tests/suit-bot-stats-test.cjs index.html` 检查队友进本、分装和自主出团。

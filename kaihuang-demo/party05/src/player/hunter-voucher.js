@@ -1,0 +1,75 @@
+// 中配猎人只由本地装备模板生成。每份存档限领一次，不导入其他角色、财物或副本进度。
+const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
+
+function khHunterTrain(ch,ti){
+  if(ch?.khHunterTrial!==1||ch.cls!=='hunter'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
+  const c={cls:'hunter',lv:ch.lv,tal:{},bar:CLS.hunter.sk.concat(''),barSet:0};
+  lvLearn(c);
+  for(const branch of botTrees('hunter',ti)){
+    for(const t of TREE.hunter[branch].t)while(talAdd(c,t.id)){}
+  }
+  if(talLeft(c)!==0||!khMainSet(c,ti)||khSpec(c)?.ti!==ti)return false;
+  khMainBarRefresh(c);
+  const core=[INTR_SK.hunter,...khMainSkills(c,khSpec(c))];
+  if(!khBurstId(c)||c.bar.includes('')||new Set(c.bar).size!==SK_SLOTS||!core.every(id=>c.bar.includes(id)))return false;
+  // 分别复制两套技能栏，之后玩家可独立调整。校验完才更改当前角色。
+  Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:skillBarCopy(c)},skillBarCopy(c));
+  return true;
+}
+
+function khHunterPreset(fac){
+  const bad=()=>{throw Error('猎人配装与当前版本不兼容，未领取。')};
+  const base=TREE.hunter[0].t.find(t=>t.row===5)?.n||'穿杨';
+  const name=['','一','二','三'].map(s=>base+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  if(!name)throw Error('猎人角色名已被占用，原角色已保留。');
+  const hero=newChar(fac,BOT_RACE[fac].hunter,'hunter',name);
+  hero.lv=LV_CAP;hero.khHunterTrial=1;
+  const common={
+    weapon:KH_LEGEND.hunter,neck:'nt_dragon_neck',back:'rare6_nt_dragon',wrist:'nt_dragon_wristleather',
+    ring:'rare6_nt_king',ring2:'set3_hunter_ring',trinket:'nt_dragon_trinket',trinket2:'nt_king_trinket'
+  };
+  for(const s of KH_WEAVE_PARTS)if(s)common[s]='set3_hunter_'+s;
+  // 三套共用一把原始橙弓。游猎替换第二饰品，保留普通黑龙饰品。
+  const owned=new Set();
+  for(const [i,part] of ['wrist','neck','trinket2'].entries()){
+    const eq={...common,[part]:khOrangeId('hunter',i)};
+    hero.eq={};
+    for(const slot of SLOTS){
+      const id=eq[slot],it=ITEM[id];
+      if(!it||it.heroic||!khCanSlot(hero,it,slot))bad();
+      hero.eq[slot]=id;owned.add(id);
+    }
+    if(!khHunterTrain(hero,i)||!khFitSave(hero,i,TREE.hunter[i].n))bad();
+    hero.khFits[i].khHunter=i+1;
+    const st=charStats(hero),f=st.flags;
+    if(f.khLegend!=='hunter'||f.khForm!=='hunter'+i||f.khOrange!=='hunter'+i||f.khOrT!==1||
+       f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
+  }
+  if(owned.size!==17||!khHunterTrain(hero,0))bad();
+  hero.eq={...hero.khFits[0].eq};
+  const worn=new Set(Object.values(hero.eq));
+  hero.bag=[...owned].filter(id=>!worn.has(id));
+  for(const id of owned)khRemember(hero,id,{source:'猎人体验装备'});
+  return hero;
+}
+
+async function khRedeemHunter(code,stillOpen){
+  const ch=CH,save=SAVE,rev=save.khRev;
+  const valid=()=>ch&&stillOpen()&&SCREEN==='pop'&&!G&&SAVE===save&&CH===ch&&save.chars[save.cur]===ch&&save.khRev===rev;
+  const stale={error:'请回到主城，重新打开兑换码页面。'};
+  if(!valid())return stale;
+  const error=await khGiftCheck(KH_HUNTER_GIFT,code);
+  if(error)return {error};
+  try{
+    if(KC.busy)await KC.busy;
+    if(!valid())return stale;
+    if(KC.active)kcValid();
+    if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
+      return {error:'请先完成存档同步，再领取猎人。'};
+    if(save.khHunterGift||save.chars.some(c=>c.khHunterTrial))return {error:'本存档已领取过中配猎人。'};
+    if(save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
+    const hero=khHunterPreset(ch.fac);
+    khAppendTrial(hero,'khHunterGift');
+    return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};
+  }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加猎人，请检查存档后重试。'}}
+}
