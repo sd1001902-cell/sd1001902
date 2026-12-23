@@ -5,6 +5,12 @@
     khlegend_hunter:[-1.35,-.56,.49],khlegend_rogue:[-3.64,4.35,1.01],
     khlegend_mage:[-3.05,4.2,.514],khlegend_priest:[-3.2,4.47,.504]
   });
+  // 握点、缩放与倾角按各主修外轮廓取景，所有阶位复用同一份手持画稿。
+  const formStand={
+    warrior0:[-6.2,5.9,.69,.79],warrior1:[-4.5,4.6,.48,.764],warrior2:[-6.55,4.6,.86,.63],
+    paladin0:[-5.6,5.9,.64,.69],paladin1:[-4.9,5.55,.55,.62],paladin2:[-4.1,4.2,.48,.767],
+    priest0:[-3.2,4.1,.504,.54],priest1:[-3.9,4.75,.51,.58],priest2:[-4.4,5.25,.49,.58]
+  };
   function showRelic4(it){
     const wp=it.wt,k=it.slot,code=it.id,raw=it.q<1,t=it.tier??(code.startsWith('g_ring_')?Number(code.slice(7)):it.q===3?19:it.q===2?12:0);
     const amber='#efbd5b',paper='#fff4d7',ink='#21171a',ruby='#bd3926',iron='#9eaec1',pool='#75d1ca',lake='#326887';
@@ -175,6 +181,14 @@
         E(0,-.7,5.2,5.23,cloth,.96);jewel(0,-.7,3.66,accent,high?0:2);
         return true;
       }
+    }
+    if(it.legend&&formStand[it.khForm]&&typeof WEAR!=='undefined'){
+      const [x,y,z,a]=formStand[it.khForm],s=WEAR.spec(it.id,it.setCls,'seal',it);
+      const blade=(u,v,k,r,off)=>WEAR.weaponOnly(c,u,v,s,it.setCls,'seal',k,r,1.2,0,false,off);
+      if(s.off==='dagger')blade(-x,y,.94*z,-a,true);
+      blade(x,y,z,a,false);
+      if(s.off&&s.off!=='dagger')blade(it.khForm==='paladin0'?4:5.2,it.khForm==='paladin0'?5.6:4.05,.58,.09,true);
+      return true
     }
     if(wp&&stand4[artCode]&&typeof WEAR!=='undefined'){
       const cls=it.setCls||{sword:'warrior',mace:'paladin',staff:'mage',dagger:'rogue',bow:'hunter'}[wp];
@@ -389,10 +403,10 @@
   }
 
   function item(g, it) {
-    if(it.heroic||it.ks)it=ITEM[it.baseId];
+    if(!it.khForm&&(it.heroic||it.ks))it=ITEM[it.baseId];
     const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     const A = ITEM_ART[it.id];
-    if(refine&&showRelic4(it)){c.restore();c=o;return}
+    if((refine||it.khForm)&&showRelic4(it)){c.restore();c=o;return}
     if(refine&&A){
       if(it.slot==='head'||it.slot==='chest')c.rotate(-.11);
       else if(it.slot==='ring'||it.slot==='trinket')c.rotate(.175);

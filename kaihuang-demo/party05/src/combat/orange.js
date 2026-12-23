@@ -35,6 +35,7 @@ function khOrFlush(g){
       const q=g.khOrQ[i],u=q.u,t=q.t;
       if(!khOrFoe(t)||g.state!=='play')continue;
       const args=[g,u,t,q.amt,{raw:1,nocrit:1,khEcho:1,khOr:1,thr:q.thr}];
+      if(q.weapon)args[4].khWeapon=1;
       if(g.led)ledRun(g,u,q.led||u.khOr?.id||'other',dealDmg,null,args,0);else dealDmg.apply(null,args);
     }
   }finally{g.khOrQ.length=0;g.khOrBusy=0}

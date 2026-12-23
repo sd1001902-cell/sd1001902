@@ -6,6 +6,7 @@
 
 ## 本轮验证
 
+- [传说武器形态](src/gear/legend-forms.js) 由主修决定。用 `node tests/legend-forms-test.cjs index.html` 检查三职业 54 种组合、换装、升阶、战斗与存档，用 `node tests/legend-ui-test.cjs index.html` 检查山海志预览、计数和冷却。`warrior-card-test.cjs` 也覆盖旧预设迁移和自定义栏保留。
 - 用 `node tests/mount-shared-test.cjs index.html` 检查旧档、新建角色、独立骑乘、图鉴来源、删除回滚与跨档隔离。用 `node tests/gold-gift-test.cjs index.html` 检查金币入账、跨角色防重、存档冲突和失败回滚，使用临时生成的礼码。
 - 用 `node tests/warrior-redeem-test.cjs index.html` 验证主城粘贴、签名校验、选角、三系换装、异常回滚及与角色文件互斥。测试使用临时密钥和虚拟存档。入口见 [战士兑换](src/player/warrior-voucher.js)。
 - 用 `node tests/warrior-card-test.cjs index.html` 检查单角色文件的预览、追加、重载、三系预设、橙装实战触发及异常回滚。入口位于「存档与换机 → 导入文件」，按钮显示「添加战士」。原 .kh05 仍是全档替换。

@@ -9,15 +9,29 @@ function khWarriorTrain(ch,ti){
   }
   if(talLeft(c)!==0||!khMainSet(c,ti)||khSpec(c)?.ti!==ti)return false;
   khMainBarRefresh(c);
-  // 日常保留主修完整循环。副本栏带铁壁触发镇天，坦克可在盾反和冲锋之间切换。
+  // 铁壁副本栏带冲锋，两个输出主修保留裂锋。
   selectSkillBar(c,1);
-  const slot=c.bar.indexOf(ti===0?'w_reflect':'w_rend');
-  if(!barSwap(c,slot,ti===0?'w_charge':'w_wall'))return false;
+  if(ti===0&&!barSwap(c,c.bar.indexOf('w_reflect'),'w_charge'))return false;
   selectSkillBar(c,0);
   const core=['w_bash',...khMainSkills(c,khSpec(c))];
-  if(!khBurstId(c)||!c.otherBar.bar.includes('w_wall')||
+  if(!khBurstId(c)||!c.otherBar.bar.includes(ti===0?'w_wall':'w_rend')||
     [c.bar,c.otherBar.bar].some(bar=>bar.includes('')||new Set(bar).size!==SK_SLOTS||!core.every(id=>bar.includes(id))))return false;
-  Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:c.otherBar},skillBarCopy(c));
+  Object.assign(ch,{tal:c.tal,khMain:ti,khWarriorBarV:2,tv:TAL_VER,barSet:0,otherBar:c.otherBar},skillBarCopy(c));
   return true
 }
 
+
+// 已领取的旧版战士只迁移原样的副本预设。任何自定义位置、手动取下技能的标记均保留。
+function khMigrateWarriorBar(ch){
+  if(ch.khWarriorTrial!==1||ch.cls!=='warrior'||ch.khWarriorBarV===2)return;
+  ch.khWarriorBarV=2;
+  const ti=khSpec(ch)?.ti;
+  if(![1,2].includes(ti)||ch.khFits?.[ti]?.khWarrior!==ti+1||!ch.otherBar)return;
+  const daily=ch.barSet?ch.otherBar:ch,dungeon=ch.barSet?ch:ch.otherBar;
+  const tail=ti===1?['w_army','w_cleave']:['w_bloodblade','w_rage'];
+  const original=skill=>['w_slash','w_charge','w_bash',skill,'w_quake',...tail].join();
+  if(daily.bar.join()!==original('w_rend')||dungeon.bar.join()!==original('w_wall')||
+    daily.tkOff||dungeon.tkOff||Object.keys(daily.lvOff||{}).length||
+    Object.keys(dungeon.lvOff||{}).length!==1||!dungeon.lvOff.w_rend)return;
+  dungeon.bar[3]='w_rend';delete dungeon.lvOff.w_rend;
+}

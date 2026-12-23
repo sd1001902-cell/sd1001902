@@ -157,7 +157,7 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=cls===C
       bonus+'</div></div><div class="khSGrid">'+grid+'</div>'+
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+itStats(item)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
-  const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq),false);
+  const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq,khLegendFormView(ITEM[eq.weapon],ti)),false);
   const choose=(t,c,i,s=c===cls?ti:undefined)=>{sfx('click');khSetsPage(back,t,c,i,heroic,s)};
   for (const b of $$('#pbody [data-khti]')) b.onclick=()=>choose(tier,cls,pick,+b.dataset.khti);
   const mode=$('#pbody [data-khsetmode]');

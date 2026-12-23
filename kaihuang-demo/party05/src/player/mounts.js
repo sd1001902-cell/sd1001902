@@ -360,7 +360,7 @@ const KH_LEGEND={}, KH_STORIES={
  hunter:['后羿·落日','弓弦上系着最后一缕暮色。引满时，天边又有一轮金乌。','瞄射或穿云箭积蓄日炎。每第 4 箭追加贯穿日矢，沿途最多命中 4 个交战目标，各造成 166% 强度伤害。','crit haste','b94824 49221f ffd282 ffa53f'],
  rogue:['九尾·无相','月下不见刃，只见九道重叠的影子。','处决有 25% 几率唤出残影，追加一次相当于本次实际伤害 60% 的攻击。','crit pen','755074 24182f f7d8b3 f3a6db'],
  mage:['共工·覆海','不周山巅的雨，从未落尽。','连续施放 5 次攻击法术，间隔不超过 5 秒，在目标处引来洪流。4 秒内每秒造成 45% 强度伤害，最多波及 5 个交战目标。','haste mastery','2c7594 132d52 a1e5fc 62ecd9'],
- priest:['女娲·补天','五色石最后的碎片，仍在替凡人缝合天隙。','群愈或回春为近处全队附加 6 秒的灵石护盾，吸收各自生命上限 6% 的伤害，每 12 秒一次。','mastery mana','418978 1b4852 f6d796 91f4c8']
+ priest:['女娲·补天','五色石最后的碎片，仍在替凡人缝合天隙。','施放群愈或回春后，附近队友每秒恢复各自生命上限的 1.5%，持续 6 秒，冷却 12 秒。','mastery mana','418978 1b4852 f6d796 91f4c8']
 };
 for(const cls in KH_STORIES){
  const [n,lore,legendText,affix,pal]=KH_STORIES[cls],id='khlegend_'+cls;
@@ -402,19 +402,26 @@ function khAscend(ch,id,save){
  return next;
 }
 function khLegendEquip(ch,o){
- if(ch.lv>=40&&ITEM[ch.eq.weapon]?.legend&&ITEM[ch.eq.weapon].setCls===ch.cls)o.flags.khLegend=ch.cls
+ const it=ITEM[ch.eq.weapon];
+ if(ch.lv<40||!it?.legend||it.setCls!==ch.cls)return;
+ o.flags.khLegend=ch.cls;
+ const form=khLegendView(it,ch).khForm;
+ if(form){o.flags.khForm=form;o.flags.khWeapon=it.id}
 }
 function khLegendReady(g,u){
- return u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&g.kind!=='arena'&&g.kind!=='bg'
+ return !!u&&u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&
+   (g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode)
 }
 function khLegendState(u){
- return u.khSoul||(u.khSoul={points:0,last:-30,cd:0})
+ const key=u.flags.khForm||u.flags.khLegend;
+ if(u.khSoul?.key!==key)u.khSoul={key,points:0,last:-30,cd:0,until:0};
+ return u.khSoul
 }
 function khPulse(g,u,p,kind,pts){
- ev(g,{k:'khLegend',kind,u:u.id,t:p?.id||u.id,x:p?.x??u.x,y:p?.y??u.y,pts:pts||0})
+ ev(g,{k:'khLegend',kind,key:u.flags.khForm||u.flags.khLegend,u:u.id,t:p?.id||u.id,x:p?.x??u.x,y:p?.y??u.y,pts:pts||0})
 }
 function khLegendBlock(g,u,src){
- if(!khLegendReady(g,u)||u.flags.khLegend!=='warrior'||!src||src.team===u.team)return;
+ if(!khLegendReady(g,u)||u.flags.khForm!=='warrior0'||!src||src.team===u.team)return;
  const s=khLegendState(u);
  if(s.points<3){s.points++;khPulse(g,u,u,'charge',s.points)}
 }
@@ -424,11 +431,67 @@ function khPartyShell(g,u,rate){
  }
  khPulse(g,u,u,'ward')
 }
+// 生命上限百分比治疗不再吃强度、暴击或主修增幅，保留禁疗、吸收与有效治疗统计。
+function khLegendHeal(g,u,t,rate){
+ if(!t.alive||t.hp>=t.hpMax)return;
+ const args=[g,u,t,t.hpMax*rate,1,false,true];
+ return g.led?ledRun(g,u,u.flags.khWeapon,healU,null,args,0):healU(...args)
+}
 function khAfterHeal(g,u,v,before,raw,add){
- if(!raw&&add>0&&before<.35&&u.flags.khLegend==='paladin'&&(u.actId==='pl_light'||u.actId==='pl_dawn')&&khLegendReady(g,u)){
+ if(!raw&&add>0&&before<.35&&u.flags.khForm==='paladin1'&&(u.actId==='pl_light'||u.actId==='pl_dawn')&&khLegendReady(g,u)){
   const s=khLegendState(u);if(s.cd>g.t||v.hp>=v.hpMax)return;
-  s.cd=g.t+12;healU(g,u,v,v.hpMax*.14,1);khPulse(g,u,v,'dawn')
+  s.cd=g.t+12;khLegendHeal(g,u,v,.14);khPulse(g,u,v,'dawn')
  }
+}
+// 追加伤害按已结算的命中取值，与套装共用出队时机，不再暴击或触发另一轮装备。
+function khLegendEcho(g,u,t,amt){
+ if(!(amt>=1)||!khOrFoe(t)||!t.combat||t.hp<=0)return;
+ (g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),led:u.flags.khWeapon,weapon:1})
+}
+function khLegendHit(g,u,t,d,crit,o){
+ if(!(d>0)||t.team===u.team||o.khOr||o.khExtra||o.khEcho||g.khOrBusy||!khLegendReady(g,u))return;
+ const key=u.flags.khForm;
+ if(key==='warrior1'||key==='paladin2'){
+  const rift=key==='warrior1',rate=rift?o.khRift:(o.khVerdict ? .20 : 0);
+  if(!rate)return;
+  khLegendEcho(g,u,t,d*rate);
+  for(const e of khOrFoes(g,t.x,t.y,130,t).slice(0,3))khLegendEcho(g,u,e,d*rate*.5);
+  khPulse(g,u,t,rift?'rift':'verdict',Math.round(rate*100))
+ }else if(key==='warrior2'&&o.melee&&!o.khPeriodic){
+  const s=khLegendState(u);
+  if(s.until>g.t){khLegendEcho(g,u,t,d*.1);return}
+  if(!crit||s.cd>g.t)return;
+  if(g.t-s.last>5)s.points=0;
+  s.last=g.t;
+  if(++s.points<3){khPulse(g,u,u,'charge',s.points);return}
+  s.points=0;s.until=g.t+6;s.cd=g.t+14;khPulse(g,u,u,'frenzy')
+ }else if(key==='priest2'&&(o.khPeriodic==='sear'||o.khPeriodic==='drain')){
+  const s=khLegendState(u);
+  s.sum=(s.sum||0)+d;
+  if(++s.points<8){khPulse(g,u,u,'charge',s.points);return}
+  khLegendEcho(g,u,t,s.sum*.16);
+  s.points=s.sum=0;khPulse(g,u,t,'devour')
+ }
+}
+// 本次伤害完全结算后再启动领域。只计算实际扣血或本人的庇护吸收，其他盾不参与充能。
+function khLegendField(g,t,loss,absorbed){
+ const u=g.player,key=u?.flags?.khForm;
+ if(key!=='paladin0'&&key!=='priest1'||!khLegendReady(g,u)||u.hp<=0||t.team!==u.team)return;
+ const tank=key==='paladin0',amount=tank?(u===t?loss:0):(t.t2ward===u.id?absorbed:0);
+ if(!(amount>0))return;
+ const s=khLegendState(u);
+ if(s.cd>g.t)return;
+ s.sum=(s.sum||0)+amount;
+ const need=u.hpMax*(tank ? .4 : .2);
+ if(s.sum<need){s.points=Math.floor(100*s.sum/need);return}
+ s.points=s.sum=0;s.until=g.t+6;s.cd=g.t+(tank?18:12);s.x=t.x;s.y=t.y;
+ khPulse(g,u,t,tank?'bastion':'trigram')
+}
+function khLegendTaken(g,t){
+ const u=g.player,s=u?.khSoul;
+ if(!(s?.until>g.t)||!khLegendReady(g,u)||s.key!==u.flags.khForm||t.team!==u.team)return 1;
+ if(s.key!=='paladin0'&&s.key!=='priest1'||dist(s,t)>160)return 1;
+ return s.key==='priest1' ? .92 : (t===u ? .9 : .95)
 }
 function khLegendStrike(g,u,e,amount,phys,raw){
  if(e?.alive&&e.team===1&&e.combat&&!e.reset&&!e.fly&&!e.down)dealDmg(g,u,e,amount,{nocrit:1,phys,raw,khEcho:raw})
@@ -436,13 +499,15 @@ function khLegendStrike(g,u,e,amount,phys,raw){
 function khLegendAct(g,u,id,tg){
  if(!khLegendReady(g,u))return;
  const s=khLegendState(u);
- switch(u.flags.khLegend){
-  case 'warrior':
+ switch(s.key){
+  case 'warrior0':
    if(id==='w_bash'&&tg&&s.last+8<=g.t){s.last=g.t;khLegendBlock(g,u,tg)}
    if((id==='w_wall'||id==='w_reflect')&&s.points===3){s.points=0;khPartyShell(g,u,.08)}
    break;
-  case 'priest':
-   if((id==='p_prayer'||id==='p_bloom')&&s.cd<=g.t){s.cd=g.t+12;khPartyShell(g,u,.06)}
+  case 'priest0':
+   if((id==='p_prayer'&&!u.flags.t_hexflame||id==='p_bloom')&&s.cd<=g.t){
+    s.cd=g.t+12;s.until=g.t+6;s.next=g.t+1;s.left=6;khPulse(g,u,u,'spring')
+   }
    break;
   case 'hunter':{
    if(!(id==='h_aim'||id==='h_pierce')||!tg||tg.team!==1)return;
@@ -475,7 +540,11 @@ function khLegendAct(g,u,id,tg){
 function khLegendTick(g,u){
  const s=u.khSoul;if(!s)return;
  if(!khLegendReady(g,u)){u.khSoul=null;return}
- if(u.cls==='mage'&&g.t-s.last>5)s.points=0;
+ if((s.key==='mage'||s.key==='warrior2')&&g.t-s.last>5)s.points=0;
+ if(s.key==='priest0'&&s.left>0&&g.t+1e-7>=s.next){
+  s.next++;s.left--;
+  for(const p of g.party)if(p.alive&&dist(p,u)<=HEAL_RANGE)khLegendHeal(g,u,p,.015)
+ }
  const f=s.surge;if(!f)return;
  if(g.t>=f.until){s.surge=null;return}
  if(!f.n||g.t<f.next)return;
@@ -486,6 +555,7 @@ function khLegendTick(g,u){
  }
 }
 function khLegendReset(g){
+ g.khWeaponCrack=null;
  for(const p of g.party){p.khShell=0;p.khUntil=0;p.khCaster=0;p.khSoul=null}
 }
 

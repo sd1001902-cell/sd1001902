@@ -1,12 +1,12 @@
 
-  function weapon(s, t, g, off) { if(FINE) { forge4.paint(s,t,g,off);return } (s.u && UWP[s.u] || WP[s.k] || WP.sword)(s, t, g, off); deco(s, 'wp', s, t, g, off) }
+  function weapon(s, t, g, off) { if(FINE||s.khForm) { forge4.paint(s,t,g,off);return } (s.u && UWP[s.u] || WP[s.k] || WP.sword)(s, t, g, off); deco(s, 'wp', s, t, g, off) }
   /* 一只带棱的角：根在原点，朝上长 l，往 bend 那边弯 */
   function horn(l, w, bend, col) { c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(-w * .9 + bend * .3, -l * .6, bend, -l); c.quadraticCurveTo(w * .7 + bend * .5, -l * .5, w, 0); c.closePath(); fs(col, 1.1); if (FINE) heldHorn(l,w,bend); c.strokeStyle = 'rgba(90,70,40,.45)'; c.lineWidth = .7; for (const k of [.18, .38, .58, .76]) { c.beginPath(); c.moveTo(-w * (1 - k) + bend * k * k, -l * k); c.lineTo(w * (1 - k) + bend * k * k * 1.1, -l * k - .6); c.stroke() } }
   /* 一条蛇颈一只头：从原点朝 ang 伸出 l */
   function snake(ang, l, col, eye) { c.save(); c.rotate(ang); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-2.2, -l * .5, 0, -l); c.strokeStyle = INK; c.lineWidth = 3.6; c.lineCap = 'round'; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.9; c.stroke(); poly([-2.1, -l + .6, -1.7, -l - 2.2, 0, -l - 4.2, 1.7, -l - 2.2, 2.1, -l + .6], col, 1); ell(0, -l - 1.5, .7, .7, eye, 0); c.restore() }
   /* 盾跟着手里那件兵器走（剑和盾、槌和盾是一件装备） */
   function shield(s, t) {
-    if(FINE) return forge4.guard(s,t);
+    if(FINE||s.khForm) return forge4.guard(s,t);
     heldBaseShield(s, t);
     if (FINE) heldShield(s);
   }

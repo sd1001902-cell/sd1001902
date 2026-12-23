@@ -17,7 +17,7 @@ function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) {
   if (!G.opts.noev) G.ev.push(o);
   if(o.k==='wipe'&&G.player?.khOr)khOrReset(G);
-  if(o.k==='wipe')khSuReset(G);
+  if(o.k==='wipe'){khSuReset(G);khLegendReset(G)}
   if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
   if ((o.k==='sk'||o.k==='finish')&&G.player?.flags?.khOrange&&o.u===G.player.id)khOrAct(G,G.player,o);      /* 天赋橙装（combat/orange.js） */
   if (o.k==='sk'||o.k==='finish'||o.k==='t2') {
@@ -115,7 +115,7 @@ function refreshHero(G, ps) {
     if(G.player.queue?.id==='m_pyro')G.player.queue=null;
     khClear(G,'m_pyro');
   }
-  if(G.player.flags?.khLegend!==ps.flags?.khLegend)khLegendReset(G);
+  if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.flags?.khForm||G.player.flags?.khWeapon!==ps.flags?.khWeapon)khLegendReset(G);
   if(G.ks?.go&&G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';
   if(G.player.flags?.khOrange!==ps.flags?.khOrange||G.player.flags?.khOrT!==ps.flags?.khOrT)khOrReset(G);
   if(G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
@@ -161,7 +161,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);      // 竞技场：两边都是英雄，另算（22_arena.js）
   if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);            /* 战场：十六个英雄，另算（23_bg.js） */
   if (!tg.alive || G.state !== 'play') return 0; o = o || {};
-  if(src===G.player && G.khPathState?.id && !o.khSkill){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
+  if(src===G.player && G.khPathState?.id && !o.khSkill && !o.khWeapon){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
   if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;   // 待战首领不吃溅射、地面残留和宠物伤害
   if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0; // 自动基础技的穿透、顺劈不能拉到旁观怪
   if(G.stage?.fork&&tg.team===1&&!tg.combat&&src?.team===0 &&
@@ -178,6 +178,7 @@ function dealDmg(G, src, tg, amt, o) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
     if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
     if (tg.khOrDrT > G.t) amt *= 1 - tg.khOrDr;      /* 天赋橙装 · 玄武背甲（combat/orange.js） */
+    if(G.player?.khSoul?.until>G.t)amt*=khLegendTaken(G,tg);
     amt *= khSuTaken(G,tg);      /* 团本套装：狱门、重泉灯（combat/suits.js） */
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src?.alive && hasBuff(tg, 'reflect')) o.khReflected=1;
@@ -207,7 +208,7 @@ function dealDmg(G, src, tg, amt, o) {
   if(tg.khShell>0&&tg.khUntil>G.t&&d>0){
    const taken=Math.min(d,tg.khShell);d-=taken;tg.khShell-=taken;
    const source=G.byId[tg.khCaster];
-   if(source){source.heal+=taken;ev(G,{k:'heal',s:source.id,t:tg.id,v:taken,khAbsorb:1})}
+   if(source){source.heal+=taken;ev(G,{k:'heal',s:source.id,t:tg.id,v:taken,khAbsorb:1,khWeapon:source.flags?.khWeapon})}
   }
   if (tg.khOrSh > 0 && d > 0) d = khOrAbsorb(G, src, tg, d);      /* 天赋橙装的护盾（combat/orange.js） */
   if(tg.khSuVeils?.length && d>0)d=khSuAbsorb(G,tg,d);
@@ -228,10 +229,12 @@ function dealDmg(G, src, tg, amt, o) {
     G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
   }
   if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }      /* 山海秘境：坦克对小怪仇恨加成（raid/keystone.js） */
+  if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
+  if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
   if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
   if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
-  if(src?.sec?.leech&&d>0&&tg.team!==src.team)khLeech(G,src,Math.min(d,tg.hp+d));
+  if(src?.sec?.leech&&d>0&&tg.team!==src.team&&!o.khWeapon)khLeech(G,src,Math.min(d,tg.hp+d));
   khHitPath(G,src,tg,d+abs,crit,o);
   if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
@@ -240,7 +243,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.player && (src === G.player || tg === G.player) && G.player.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);      /* 天赋橙装（combat/orange.js） */
   if (src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);      /* 团本套装（combat/suits.js） */
   if (tg.team === 0) G.calm = 0;
-  if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
+  if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
   if (tg.hp <= 0) kill(G, tg, src);
   else if(khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
@@ -248,7 +251,7 @@ function dealDmg(G, src, tg, amt, o) {
      !o.ksAff && !o.khEcho && (tg.ksRage||tg.ksSoftUntil>G.t))ksExploit(G,tg,d);
   return crit ? -d - 1 : d;
 }
-function healU(G, src, tg, amt, raw, periodic) {
+function healU(G, src, tg, amt, raw, periodic, legend) {
   if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
   if (G.kind === 'bg') amt *= bgHealK(G, src);                      /* 战场：治疗打折（23_bg.js） */
   const bk=khBurstKey(G,src);
@@ -258,7 +261,7 @@ function healU(G, src, tg, amt, raw, periodic) {
   if(src===G.player&&src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
   const crit=!!(!raw&&src?.sec&&tg.alive&&tg.hp<tg.hpMax&&G.rnd()<src.crit);
   if(crit)amt*=1.6;
-  if (src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
+  if (!legend && src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);      /* 天赋第二层以后的治疗加成（21_tal2.js） */
   if (tg.habs > 0) { amt = habsEat(G, src, tg, amt, raw); if (amt <= 0) return 0 }      /* 团本：噬心先吃掉治疗 */
   if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor((raw ? amt : amt * src.pow) + .5)); tg.hp += v;
   if(G.ks?.go&&!G.ks.done&&src?.team===0&&tg.team===0&&G.pull&&G.party.includes(src)&&G.party.includes(tg)){
@@ -266,12 +269,13 @@ function healU(G, src, tg, amt, raw, periodic) {
     r.heals+=full;r.over+=Math.max(0,full-v);
   }
   if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
-  if(src===G.player && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
+  if(!legend && src===G.player && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
   if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
-  if (src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
+  if (!legend && src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);      /* 天赋第二层以后：加血攒层、给自己回一点（21_tal2.js） */
   ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
+  if(legend)return v;
   if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
-  if(src?.flags?.khLegend==='paladin')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
+  if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
   if(src&&src===G.player&&src.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);      /* 天赋橙装（combat/orange.js） */
   if(src?.khSu)khSuHeal(G,src,tg,v,raw,periodic);      /* 团本套装（combat/suits.js） */
   return v;

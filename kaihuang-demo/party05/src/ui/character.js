@@ -76,7 +76,7 @@ function drawUiIcon(c, k, x, y, s, col) {
   c.restore();
 }
 function paintIcons(root) {
-  for (const cv of root.querySelectorAll('canvas[data-it]')) { const it = ITEM[cv.dataset.it]; if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
+  for (const cv of root.querySelectorAll('canvas[data-it]')) { const base=ITEM[cv.dataset.it], it=cv.dataset.formTi!=null?khLegendFormView(base,+cv.dataset.formTi):khLegendView(base,CH); if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
   for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.art || sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || cv.dataset.tone || sk.col) }
   for (const cv of root.querySelectorAll('canvas[data-ic]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || '#e8d8ac') }
   for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }
@@ -84,16 +84,16 @@ function paintIcons(root) {
   /* data-look="职业|种族|阵营" 后面可以再跟一段：|me 是玩家自己（按身上的装备画）；|b等级:名字 是电脑队友（按等级配的那一身，跟场上一个样） */
   for (const cv of root.querySelectorAll('canvas[data-look]')) { const [k, r, f, w] = cv.dataset.look.split('|'), L = w === 'me' && CH ? heroLook(CH) : w && w[0] === 'b' ? heroLook({ kind: 'bot', cls: k, race: r, fac: f, lv: parseInt(w.slice(1)) || 1, name: w.slice(w.indexOf(':') + 1) }) : w?.startsWith('n:') ? mkLook(k,r,f,0,w.slice(2)) : mkLook(k,r,f); paintLook(cv, L, cv.dataset.bust === '1', undefined, cv.dataset.glow === '1') }
   /* data-wear="装备 id"：玩家换上这一件的样子（掉落牌上用） */
-  for (const cv of root.querySelectorAll('canvas[data-wear]')) { const it = ITEM[cv.dataset.wear]; if (!it || !CH) continue; const eq = Object.assign({}, CH.eq); eq[it.slot] = it.id; const L = WEAR.look(CH.cls, CH.race, CH.fac, eq); paintLook(cv,L,it.slot==='head') }
+  for (const cv of root.querySelectorAll('canvas[data-wear]')) { const it = ITEM[cv.dataset.wear]; if (!it || !CH) continue; const eq = Object.assign({}, CH.eq); eq[it.slot] = it.id; const L = WEAR.look(CH.cls, CH.race, CH.fac, eq, CH); paintLook(cv,L,it.slot==='head') }
   for (const cv of root.querySelectorAll('canvas[data-city]')) paintCityThumb(cv, cv.dataset.city);
   for (const cv of root.querySelectorAll('canvas[data-spr]')) { const c = cv.getContext('2d'), sp = cv.dataset.spr === 'gate' ? spr('gate', () => bakeGate(1.6)) : PIC_SPR[cv.dataset.spr] ? spr('pic_' + cv.dataset.spr, PIC_SPR[cv.dataset.spr]) : spr('relic', () => bakeRelic(2)), k = Math.min(cv.width / sp.cv.width, cv.height / sp.cv.height) * .92; const g = c.createRadialGradient(cv.width / 2, cv.height * .6, 4, cv.width / 2, cv.height * .6, cv.height * .8); g.addColorStop(0, 'rgba(84,70,56,.85)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(sp.cv, (cv.width - sp.cv.width * k) / 2, (cv.height - sp.cv.height * k) / 2, sp.cv.width * k, sp.cv.height * k) }
 }
 const cvs = (attr, w, h, cls) => '<canvas ' + attr + ' width="' + w * 2 + '" height="' + (h || w) * 2 + '" style="width:' + w + 'px;height:' + (h || w) + 'px"' + (cls ? ' class="' + cls + '"' : '') + '></canvas>';
 const tile = (ui, label, val, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '">' + cvs('data-ui="' + ui + '"', 20) + '<span><small>' + label + '</small><b>' + val + '</b></span></div>';
-const itName = id => '<span class="q' + ITEM[id].q + '">' + ITEM[id].n + '</span>';
+const itName = id => '<span class="q' + ITEM[id].q + '">' + khLegendView(ITEM[id],CH).n + '</span>';
 function itStats(it) { return khItemLines(it,CH) }
 function itDesc(it) { return khGearInfo(CH,it) }
-const itTile = (id, sm) => '<span class="rw q' + ITEM[id].q + '">' + cvs('data-it="' + id + '"', sm ? 20 : 26) + ITEM[id].n + '</span>';
+const itTile = (id, sm) => '<span class="rw q' + ITEM[id].q + '">' + cvs('data-it="' + id + '"', sm ? 20 : 26) + khLegendView(ITEM[id],CH).n + '</span>';
 /* 空位用装备与坐骑的原画作预览。点击只预选职业，创建角色时仍可切换阵营、职业和等级。 */
 const KH_TITLE_RIDERS=[
  ['warrior','human','seal','horse','#793f2d','#ffc566'],

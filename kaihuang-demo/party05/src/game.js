@@ -65,6 +65,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include gear/sets.js */
 /* @include player/mounts.js */
 /* @include gear/drops.js */
+/* @include gear/legend-forms.js */
 /* @include gear/orange.js */
 /* @include raid/keystone.js */
 /* @include raid/keystone-records.js */
@@ -107,6 +108,7 @@ const KH_DETAIL = typeof location === 'undefined' || new URLSearchParams(locatio
 /* @include render/sky.js */
 /* @include render/raid-effects.js */
 /* @include ui/talents.js */
+/* @include ui/legend.js */
 /* @include ui/hud.js */
 /* @include ui/orange.js */
 /* @include ui/suits.js */

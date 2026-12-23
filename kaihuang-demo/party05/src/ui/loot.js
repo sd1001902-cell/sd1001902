@@ -68,7 +68,7 @@ function khDropCard(rolls,before){
  const won=rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold');
  if(!won.length)return '';
  won.sort((a,b)=>ITEM[b.id].q-ITEM[a.id].q||Number(!!b.firstEpic)-Number(!!a.firstEpic)||Number(!!b.worn)-Number(!!a.worn));
- const r=won[0],it=ITEM[r.id],was=ITEM[r.before??before[r.slot||it.slot]],usable=mayEquip(CH,it);
+ const r=won[0],it=khLegendView(ITEM[r.id],CH),was=khLegendView(ITEM[r.before??before[r.slot||it.slot]],CH),usable=mayEquip(CH,it);
  if(it.q<2)return '';
  const attrs=[['il','装等'],['pow',khMainName(CH.cls,roleOfChar(CH))],['sta','耐力'],['arm','护甲']];
  const delta=(n,v)=>v?'<span style="color:'+(v>0?'#90dc9c':'#ee9b87')+'">'+n+(v>0?' +':' ')+v+'</span>':'';

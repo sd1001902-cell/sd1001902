@@ -42,12 +42,13 @@ function khFrontSunder(g,u,e,inc,cap) {
     desc:full?'断岳免怒气，伤害提高 45%。重斩引爆后，对原目标仍按满层计算。':'断岳立即就绪。对原目标保留满层破甲伤害。'});
   if (!inc) p.s.army=next;
 }
-function khFrontCleave(g,u,e,m,a) {
+function khFrontCleave(g,u,e,m,a,primary=true) {
   const live=hasBuff(e,'sunder',u.id)?.n||0, n=a?.data?.full?.[e.id]||live;
   // heroMul 已按当前层数算过每层 5%，仅补齐差额；不改真实破甲，不影响后续攻击。
   const extra=n>live?(1+.05*n)/(1+.05*live):1;
   const alive=e.alive;
-  dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.5:1)*extra,{phys:1,melee:1});
+  const khRift=primary&&n>=3 ? (e.hp<=e.hpMax*.3 ? .30 : .15) : 0;
+  dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.5:1)*extra,{phys:1,melee:1,khRift});
   if (!a || !alive || e.alive || !u.alive || a.data?.won || !(khPath(g,u)?.rank>=3)) return;
   a.data.won=true;
   if (u.sk.includes('w_charge')) u.cds.w_charge=0;

@@ -6,6 +6,7 @@ function warrior(A,T,t,a,head){
   const ink='#251e24',iron=pal?'#a5aeb5':east?'#885147':'#465775',dark=pal?'#454659':east?'#4f2b32':'#233049';
   const bronze=pal?'#dbaa57':'#d39d56',gold=pal?'#f4d38d':'#e0b870';
   const metal=A.item('weapon'),type=metal?.k||A.look?.O?.wp;
+  const form=metal?.khForm,two=form==='warrior1'||form==='paladin2',dual=form==='warrior2',wand=form==='paladin1';
   const hammer=type==='hammer'||type==='gua'||type==='yue'||(!type&&pal);
   const rich=A.rich('weapon'),boot=A.rich('feet'),greave=A.rich('legs'),glove=A.rich('hands'),pad=A.rich('shoulder');
   const chest=A.stage('chest'),feet=A.stage('feet'),legs=A.stage('legs'),hands=A.stage('hands'),shoulders=A.stage('shoulder'),weapon=A.stage('weapon'),cape=A.stage('back');
@@ -207,9 +208,19 @@ function warrior(A,T,t,a,head){
   // 马上出招越过颈线。仍在原来的出手帧伸肘，避免锤面挡住坐骑的眼睛。
   const reach=ride?(17+23*clear)*extend+38*slam:0;
   const elbowX=47+3*lift+18*extend-5*stride-6*thrust,elbowY=-130-8*lift-15*extend+27*slam-8*brace-reach*.36;
-  const handX=65+9*lift+31*extend-8*stride-12*thrust-8*pray,handY=-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray-reach;
-  const shieldX=-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
-  const shieldY=-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
+  const handX=two?42+21*extend-4*stride+15*draw:65+9*lift+31*extend-8*stride-12*thrust-8*pray,
+    handY=two?-132-28*draw-7*extend+24*slam+3*stride-reach:-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray-reach;
+  const wx=handX*1.03,wy=handY*.882;
+  // 长柄的两处握点随同一根柄旋转。主手先发力，副手拖后；双刃则反向交错。
+  const angle=two?.88-.35*draw+.94*extend+.26*slam-.13*brace-.05*stride-(ride?.26:0)
+    :wand?.28-.17*bless+.72*extend-.09*stride
+    :dual?.55-.49*draw+1.63*extend-.13*stride
+    :(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute
+    -(bash?.17:hammer?.39:heavy||quake?.64:.52)*draw+(judge?.64:quake?(rich&&!hammer?1.49:1.73):heavy?1.52:1.34)*extend
+    -.22*thrust-.27*brace+.11*pray-.12*stride
+    -(ride?(.08+.28*clear)*(1-draw)*(1-extend)+(.53+.53*clear)*extend:0);
+  const shieldX=two?wx-49*Math.sin(angle):dual?-57+14*stride-6*draw+51*hit:-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
+  const shieldY=two?wy+49*Math.cos(angle):dual?-98-12*draw-23*hit-6*stride:-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
   function limb(ux,uy,vx,vy,fore){
     const x=vx-ux,y=vy-uy;
     at(ux,uy,Math.atan2(-x,y),1,Math.hypot(x,y)/35);
@@ -236,9 +247,9 @@ function warrior(A,T,t,a,head){
   }
   limb(36,-167,elbowX,elbowY,false);
   limb(elbowX,elbowY,handX,handY,true);
-  const bendX=-48+7*bless+6*stride+40*thrust+16*brace,bendY=-134-7*draw;
+  const bendX=two?-28+17*extend:-48+7*bless+6*stride+40*thrust+16*brace,bendY=two?-119-11*draw-19*extend:-134-7*draw;
   limb(-34,-165,bendX,bendY,false);
-  if(bare||thrust||brace)limb(bendX,bendY,shieldX/1.03,shieldY/.882,true);
+  if(bare||thrust||brace||two||dual||wand)limb(bendX,bendY,shieldX/1.03,shieldY/.882,true);
   A.part('shoulder');
   // 有重量感的肩头轮廓，左右受光不同。
   for(let i=1;i>=-1;i-=2){
@@ -289,11 +300,6 @@ function warrior(A,T,t,a,head){
   A.part('');
   head(4+dx,-204+.35*sway+breath,-.024+.012*ruffle-.05*salute+.03*hit+.12*pray+.08*slam-.04*draw);
   at(dx,breath);
-  const wx=handX*1.03,wy=handY*.882;
-  const angle=(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute
-    -(bash?.17:hammer?.39:heavy||quake?.64:.52)*draw+(judge?.64:quake?(rich&&!hammer?1.49:1.73):heavy?1.52:1.34)*extend
-    -.22*thrust-.27*brace+.11*pray-.12*stride
-    -(ride?(.08+.28*clear)*(1-draw)*(1-extend)+(.53+.53*clear)*extend:0);
   A.part('weapon');
   const special=!bare&&A.specialWeapon(wx,wy,angle,1);
   at(wx,wy,angle);
@@ -373,8 +379,14 @@ function warrior(A,T,t,a,head){
   }
   fist();
   pop();
-  if(bare){
-    at(shieldX,shieldY,-.48+stride*.18);fist();pop();
+  if(bare||two||dual||wand){
+    const offAngle=two?angle:dual?-.59-.54*draw+2.01*hit+.12*stride:-.48+stride*.18;
+    if(dual){
+      A.part('weapon');
+      A.specialWeapon(shieldX,shieldY,offAngle,1,true);
+      A.part('hands');
+    }
+    at(shieldX,shieldY,offAngle);fist();pop();
     A.part('');pop();return;
   }
   const guard=-.13+.012*sway+.065*salute-.18*draw+.11*bless+.06*stride+.34*thrust+.16*brace;

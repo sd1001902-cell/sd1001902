@@ -70,21 +70,21 @@ function khVanityApply(ch,draft){
   return true;
 }
 function khVanityLook(ch,draft=ch.vanity){
-  const base=WEAR.look(ch.cls,ch.race,ch.fac,ch.eq);
+  const base=WEAR.look(ch.cls,ch.race,ch.fac,ch.eq,ch);
   const clean=khVanityClean(ch,draft);
-  return clean?WEAR.vanity(base,ch.cls,ch.fac,clean):base;
+  return clean?WEAR.vanity(base,ch.cls,ch.fac,clean,ch):base;
 }
 // 保存方案及战斗快照均按整体替换；同人换装、换方案时自然失效。
 // 不把试穿组合写入常驻装备缓存，临时外观随 UI 和战斗快照释放。
 const khVanityViews=new WeakMap();
 function khVanityHero(u,eq){
-  const fac=u.fac||'seal',base=WEAR.look(u.cls,u.race||'human',fac,eq);
+  const fac=u.fac||'seal',base=WEAR.look(u.cls,u.race||'human',fac,eq,u);
   const draft=u.gear?.vanity||u.vanity;
   if(!draft||typeof draft!=='object')return base;
-  const cached=khVanityViews.get(draft);
-  if(cached?.base===base)return cached.look;
+  const cached=khVanityViews.get(draft),form=khLegendView(ITEM[draft.weapon?.id],u)?.khForm;
+  if(cached?.base===base&&cached.form===form)return cached.look;
   const clean=u.gear?.vanity||khVanityClean(u,draft);
-  const look=clean?WEAR.vanity(base,u.cls,fac,clean):base;
-  khVanityViews.set(draft,{base,look});
+  const look=clean?WEAR.vanity(base,u.cls,fac,clean,u):base;
+  khVanityViews.set(draft,{base,form,look});
   return look;
 }

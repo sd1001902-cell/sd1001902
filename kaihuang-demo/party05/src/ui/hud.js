@@ -469,12 +469,16 @@ function khMountBadge(c,g){
 function khShieldNow(u,g) {return khPathWallNow(g,u)+(u.shield||0)+(u.khUntil>g.t?u.khShell||0:0)}
 function khLegendFX(g,e) {
   const p=g.player,t=g.byId[e.t]||p;
+  if(p.flags?.khForm){
+    if(e.key!==p.flags.khForm)return;
+    if(e.kind!=='ward'&&e.kind!=='dawn')return khWeaponEvent(g,e,p,t)
+  }
   if(e.kind==='charge'){
     const name=p.cls==='mage'?'潮汐':p.cls==='hunter'?'日炎':'山岳';
     ftext(p.x,p.y,utop(p)+13,name+' · '+e.pts,'#ffd592',12,{life:.68});
     return
   }
-  const it=ITEM[KH_LEGEND[p.cls]];
+  const it=khLegendView(ITEM[p.flags?.khWeapon||KH_LEGEND[p.cls]],p);
   if(!it)return;
   const rgb=({ward:'137,244,213',dawn:'255,196,104',sun:'255,164,72',shade:'213,148,241',sea:'97,210,240'})[e.kind];
   if(!rgb)return;
@@ -598,7 +602,8 @@ function stCollectMe(G, u, add) {
   if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
   if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
   if(u.khShell>0&&u.khUntil>G.t)add({k:'khShell',n:'传说护盾',ic:'ward',good:true,t:u.khUntil-G.t,T:6,d:'还可吸收 '+stR(u.khShell)+' 点伤害，普通护盾在其后结算。'});
-  const soul=u.khSoul;
+  if(u.flags?.khForm)khWeaponStatus(G,u,add);
+  const soul=u.flags?.khForm?null:u.khSoul;
   if(soul?.points&&u.flags?.khLegend){
     const cls=u.flags.khLegend,it=ITEM[KH_LEGEND[cls]],time=cls==='mage'?Math.max(0,soul.last+5-G.t):0;
     add({k:'khCharge',n:it.n,ic:cls==='hunter'?'aim':cls==='mage'?'gem':'ward',good:true,st:soul.points,stk:true,t:time,T:time?5:0,d:it.legendText})

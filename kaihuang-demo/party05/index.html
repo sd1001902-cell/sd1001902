@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="30b73bf55369">
+<meta name="kh-ver" content="549920e3d9a1">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2395,7 +2395,7 @@ function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) {
 if (!G.opts.noev) G.ev.push(o);
 if(o.k==='wipe'&&G.player?.khOr)khOrReset(G);
-if(o.k==='wipe')khSuReset(G);
+if(o.k==='wipe'){khSuReset(G);khLegendReset(G)}
 if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
 if ((o.k==='sk'||o.k==='finish')&&G.player?.flags?.khOrange&&o.u===G.player.id)khOrAct(G,G.player,o);
 if (o.k==='sk'||o.k==='finish'||o.k==='t2') {
@@ -2487,7 +2487,7 @@ G.player.hot=0;
 if(G.player.queue?.id==='m_pyro')G.player.queue=null;
 khClear(G,'m_pyro');
 }
-if(G.player.flags?.khLegend!==ps.flags?.khLegend)khLegendReset(G);
+if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.flags?.khForm||G.player.flags?.khWeapon!==ps.flags?.khWeapon)khLegendReset(G);
 if(G.ks?.go&&G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';
 if(G.player.flags?.khOrange!==ps.flags?.khOrange||G.player.flags?.khOrT!==ps.flags?.khOrT)khOrReset(G);
 if(G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
@@ -2529,7 +2529,7 @@ function dealDmg(G, src, tg, amt, o) {
 if (G.kind === 'arena') return arenaDmg(G, src, tg, amt, o);
 if (G.kind === 'bg') return bgDmg(G, src, tg, amt, o);
 if (!tg.alive || G.state !== 'play') return 0; o = o || {};
-if(src===G.player && G.khPathState?.id && !o.khSkill){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
+if(src===G.player && G.khPathState?.id && !o.khSkill && !o.khWeapon){o.khSkill=G.khPathState.id;o.khBoost=G.khPathState.a||null}
 if (tg.reset || (G.big && tg.arena && !tg.combat)) return 0;
 if (src?.khBasicAct && tg.team !== src.team && !tg.combat) return 0;
 if(G.stage?.fork&&tg.team===1&&!tg.combat&&src?.team===0 &&
@@ -2546,6 +2546,7 @@ else if (tg.team === 0) {
 if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
 if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
 if (tg.khOrDrT > G.t) amt *= 1 - tg.khOrDr;
+if(G.player?.khSoul?.until>G.t)amt*=khLegendTaken(G,tg);
 amt *= khSuTaken(G,tg);
 if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;
 if (o.melee && src?.alive && hasBuff(tg, 'reflect')) o.khReflected=1;
@@ -2573,7 +2574,7 @@ if(G.night && tg.team===1 && !(d=ntDamage(G,src,tg,d,o)))return 0;
 if(tg.khShell>0&&tg.khUntil>G.t&&d>0){
 const taken=Math.min(d,tg.khShell);d-=taken;tg.khShell-=taken;
 const source=G.byId[tg.khCaster];
-if(source){source.heal+=taken;ev(G,{k:'heal',s:source.id,t:tg.id,v:taken,khAbsorb:1})}
+if(source){source.heal+=taken;ev(G,{k:'heal',s:source.id,t:tg.id,v:taken,khAbsorb:1,khWeapon:source.flags?.khWeapon})}
 }
 if (tg.khOrSh > 0 && d > 0) d = khOrAbsorb(G, src, tg, d);
 if(tg.khSuVeils?.length && d>0)d=khSuAbsorb(G,tg,d);
@@ -2594,10 +2595,12 @@ if (G.khDuty && G.khDuty.brood && src === G.player && tg.mob === 't_tuozi' && d 
 G.khDuty.brood = 0; khCall(G, 'brood', '已转火小鼍，继续拦截', 1);
 }
 if (tg.threat && src && src.team === 0) { addThreat(tg, src, (d + abs) * src.thr * (o.thr || 1) * (khBurstKey(G,src)==='w_fort'?2:1) * (G.ks ? ksThrK(G, src, tg) : 1)); if (!tg.combat) engage(G, tg, src) }
+if(tg.team===0&&G.player?.flags?.khForm&&src?.team!==0)khLegendField(G,tg,d,abs-pathAbs);
+if(src===G.player&&src?.flags?.khForm)khLegendHit(G,src,tg,d+abs,crit,o);
 if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G,tg,d);
 if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
 if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
-if(src?.sec?.leech&&d>0&&tg.team!==src.team)khLeech(G,src,Math.min(d,tg.hp+d));
+if(src?.sec?.leech&&d>0&&tg.team!==src.team&&!o.khWeapon)khLeech(G,src,Math.min(d,tg.hp+d));
 khHitPath(G,src,tg,d+abs,crit,o);
 if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
@@ -2606,7 +2609,7 @@ if (o.av && tg === G.player) G.st.hitZone++;
 if (G.player && (src === G.player || tg === G.player) && G.player.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);
 if (src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);
 if (tg.team === 0) G.calm = 0;
-if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);
+if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);
 if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
 if (tg.hp <= 0) kill(G, tg, src);
 else if(khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
@@ -2614,7 +2617,7 @@ if(G.ks && src?.team===0 && tg.team===1 && tg.alive && tg.hp>0 && d>0 &&
 !o.ksAff && !o.khEcho && (tg.ksRage||tg.ksSoftUntil>G.t))ksExploit(G,tg,d);
 return crit ? -d - 1 : d;
 }
-function healU(G, src, tg, amt, raw, periodic) {
+function healU(G, src, tg, amt, raw, periodic, legend) {
 if (G.kind === 'arena') amt *= arenaHealK(G, src);
 if (G.kind === 'bg') amt *= bgHealK(G, src);
 const bk=khBurstKey(G,src);
@@ -2624,7 +2627,7 @@ if(periodic&&src?.sec)amt*=src.sec.heal;
 if(src===G.player&&src?.flags?.khBranch&&(!raw||periodic))amt*=khSpecScale(G,src,'heal');
 const crit=!!(!raw&&src?.sec&&tg.alive&&tg.hp<tg.hpMax&&G.rnd()<src.crit);
 if(crit)amt*=1.6;
-if (src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);
+if (!legend && src && src.t2) amt = tal2HealPre(G, src, tg, amt, raw);
 if (tg.habs > 0) { amt = habsEat(G, src, tg, amt, raw); if (amt <= 0) return 0 }
 if (!tg.alive) return 0; const v = Math.min(tg.hpMax - tg.hp, Math.floor((raw ? amt : amt * src.pow) + .5)); tg.hp += v;
 if(G.ks?.go&&!G.ks.done&&src?.team===0&&tg.team===0&&G.pull&&G.party.includes(src)&&G.party.includes(tg)){
@@ -2632,12 +2635,13 @@ const r=ksReview(G),full=Math.max(0,Math.round(raw?amt:amt*src.pow));
 r.heals+=full;r.over+=Math.max(0,full-v);
 }
 if (src) { src.heal += v; if (v > 0 && src.team === 0) for (const e of G.units) if (e.team === 1 && e.alive && e.combat) addThreat(e, src, v * .25) }
-if(src===G.player && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
+if(!legend && src===G.player && v>0 && src?.flags?.khBranch)khHealPath(G,src,tg,v,tg.hp-v,periodic);
 if (G.khDuty && G.khDuty.kindle === tg.id && src === G.player && v > 0) G.khDuty.saved = 1;
-if (src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);
+if (!legend && src && src.t2 && v > 0) tal2HealPost(G, src, tg, v, raw);
 ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player && G.khPathState?.a?.info?.color });
+if(legend)return v;
 if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
-if(src?.flags?.khLegend==='paladin')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
+if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
 if(src&&src===G.player&&src.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);
 if(src?.khSu)khSuHeal(G,src,tg,v,raw,periodic);
 return v;
@@ -2941,7 +2945,7 @@ if (u === G.player && G.khDuty && G.khDuty.dispel === tg.id) khCall(G, 'purify',
 plagueBurst(G, tg, pb)
 } } break;
 case 'p_hot': addBuff(tg, 'hot', 8 + skb(u, id, 'dur'), { hps: 120 * m * u.pow, by: u.id, acc: 0 }); break;
-case 'p_ward': tg.khWardSource=null; tg.t2ward=0; tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
+case 'p_ward': tg.khWardSource=null; tg.t2ward=u.flags.khForm==='priest1'&&khLegendReady(G,u)?u.id:0; tg.shield = 700 * m * u.pow; tg.shieldT = 12; tg.wardBy = 0; if (u.flags.wardmend) healU(G, u, tg, tg.hpMax * .08, 1); break;
 case 'p_prayer': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 380 * m); break;
 case 'm_bolt': addProj(G, u, tg, 'fire', 620, { dmg: 560 * m * u.pow, khFrom:id, hs: u.flags.hotstreak ? 1 : 0 }); break;
 case 'm_counter': tryIntr(G, u, tg); engage(G, tg, u); break;
@@ -2973,7 +2977,7 @@ case 'w_cleave': { khFrontCleave(G, u, tg, m, empowered); u.act = 'atk' } break;
 case 'w_rage': addBuff(u, 'berserk', 10); break;
 case 'pl_shield': addBuff(u, 'immune', 3); break;
 case 'pl_dawn': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) healU(G, u, p, 420 * m); break;
-case 'pl_judge': { const b = hasBuff(tg, 'seal'), n = b ? b.n : 0; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
+case 'pl_judge': { const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8) } break;
 case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if ((empowered && e===tg) || (al > 0 && al < 540 && pe < 26 + e.r)) dealDmg(G, u, e, 450 * m, { phys: 1, crit: empowered?.data?.lethal }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
 case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
 case 'h_bomb': if(empowered?.data?.trap){khArcTrap(G,u,tg,m,empowered);break} G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
@@ -5201,7 +5205,7 @@ S.quake = { n: 3, t: 0, m, threat: empowered?.data?.threat || 3 }; tal2Quake(G, 
 case 'w_cleave': {
 if (!f.t_sweep) return false;
 const a = datan2(tg.y - u.y, tg.x - u.x); u.face = a; const hit = t2cone(G, u, a, u.r + MELEE_R + 50, 1.05); if (hit.indexOf(tg) < 0) hit.push(tg);
-for (const e of hit) { khFrontCleave(G, u, e, m, empowered) }
+for (const e of hit) { khFrontCleave(G, u, e, m, empowered, e===tg) }
 ev(G, { k: 't2', e: 'sweep', u: u.id, a, r: u.r + MELEE_R + 50 }); u.act = 'atk'; return true;
 }
 case 'w_army': {
@@ -5253,7 +5257,7 @@ if (n) ev(G, { k: 't2', e: 'glowburst', u: u.id, n }); return true;
 }
 case 'pl_judge': {
 if (!f.t_sealburst) return false;
-const b = hasBuff(tg, 'seal'), n = b ? b.n : 0; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {}); if (tg.alive) addBuff(tg, 'judged', 8);
+const b = hasBuff(tg, 'seal'), n = b ? b.n : 0, khVerdict = b?.t>0 && n>=3; if (b) b.t = 0; dealDmg(G, u, tg, (200 + 130 * n) * m, {khVerdict}); if (tg.alive) addBuff(tg, 'judged', 8);
 if (n >= 3) { for (const e of t2foes(G, u, tg.x, tg.y, 130)) if (e !== tg) { dealDmg(G, u, e, (200 + 130 * n) * m * T2K.sealburst, {}); if (e.alive && f.seal) { const c = hasBuff(e, 'seal'), prev=c?.n||0; addBuff(e, 'seal', 15, { n: Math.min(3, prev+1) }); if(prev===2)khHolyJudge(G,u) } } ev(G, { k: 't2', e: 'sealburst', u: u.id, x: tg.x, y: tg.y }) }
 return true;
 }
@@ -6119,11 +6123,12 @@ const next=khOffer(g,u,{reset:true,free:full,mult:full?1.45:1,data,
 desc:full?'断岳免怒气，伤害提高 45%。重斩引爆后，对原目标仍按满层计算。':'断岳立即就绪。对原目标保留满层破甲伤害。'});
 if (!inc) p.s.army=next;
 }
-function khFrontCleave(g,u,e,m,a) {
+function khFrontCleave(g,u,e,m,a,primary=true) {
 const live=hasBuff(e,'sunder',u.id)?.n||0, n=a?.data?.full?.[e.id]||live;
 const extra=n>live?(1+.05*n)/(1+.05*live):1;
 const alive=e.alive;
-dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.5:1)*extra,{phys:1,melee:1});
+const khRift=primary&&n>=3 ? (e.hp<=e.hpMax*.3 ? .30 : .15) : 0;
+dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.5:1)*extra,{phys:1,melee:1,khRift});
 if (!a || !alive || e.alive || !u.alive || a.data?.won || !(khPath(g,u)?.rank>=3)) return;
 a.data.won=true;
 if (u.sk.includes('w_charge')) u.cds.w_charge=0;
@@ -13676,7 +13681,7 @@ const k = L.cu === src.id && L.ck ? L.ck : 'other'; A.d[k] = (A.d[k] || 0) + v; 
 } else {
 const src = G.byId[o.s]; if (!ledHero(src) || !(o.v > 0)) return;
 const A = ledOf(L, src.id); if (src.heal < A.sh + o.v - .5) { A.h = {}; A.sh = 0; A.ab = 0 }
-const k = L.cu === src.id && L.ck ? L.ck : 'other'; A.h[k] = (A.h[k] || 0) + o.v; A.sh += o.v;
+const k = o.khWeapon || (L.cu === src.id && L.ck ? L.ck : 'other'); A.h[k] = (A.h[k] || 0) + o.v; A.sh += o.v;
 }
 }
 function ledTag(G, u, k, n0) {
@@ -13756,6 +13761,7 @@ for(let i=0;i<g.khOrQ.length&&i<96;i++){
 const q=g.khOrQ[i],u=q.u,t=q.t;
 if(!khOrFoe(t)||g.state!=='play')continue;
 const args=[g,u,t,q.amt,{raw:1,nocrit:1,khEcho:1,khOr:1,thr:q.thr}];
+if(q.weapon)args[4].khWeapon=1;
 if(g.led)ledRun(g,u,q.led||u.khOr?.id||'other',dealDmg,null,args,0);else dealDmg.apply(null,args);
 }
 }finally{g.khOrQ.length=0;g.khOrBusy=0}
@@ -14649,7 +14655,7 @@ const ROLE_N = { tank: '坦克', heal: '治疗', dps: '输出' };
 function charStats(ch,pvp=false) {
 const rating = {}; let armor=0;
 const C = CLS[ch.cls]; let pw = 16 + 5 * ch.lv, sta = 30 + 5 * ch.lv, arm = C.arm0 * 100, crit = 5, il = 0, tier = 0, sets = null;
-for (const s of SLOTS) { const it = ITEM[ch.eq[s]];
+for (const s of SLOTS) { const it = khLegendView(ITEM[ch.eq[s]],ch);
 if (!it||!mayEquip(ch,it)||khSlotBase(s)!==it.slot||(s!==it.slot&&khSameGear(ch.eq[it.slot],it))) continue;
 if (it.setTier) {
 if (it.slot !== s || it.setCls !== ch.cls || ch.lv < it.lv) continue;
@@ -14726,7 +14732,7 @@ if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
 return true
 }
 function itemScore(it,ch){
-if(!it)return -1; it=ITEM[it.id]||it;
+if(!it)return -1; it=khLegendView(ITEM[it.id]||it,ch);
 const role=ch?.tal?roleOfChar(ch):ch?.role||CLS[ch?.cls]?.role||'dps', tank=role==='tank',heal=role==='heal';
 const a=it.green||{};
 const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51
@@ -15162,7 +15168,7 @@ khOriginal(SAVE_KEY+'_before14',raw).catch(()=>{});
 khMigrateArchives().then(()=>khArchiveList()).catch(()=>{});
 for (const c of SAVE.chars) {
 if(c.guild&&!c.guild.auto)khAutoState(c.guild);
-talFix(c); tkFix(c); khMigrateXp(c);
+talFix(c); tkFix(c); khMigrateXp(c);khMigrateWarriorBar(c);
 const wasTrial=!!c.test;
 if(wasTrial && !c.qfix)for(const Q of QUEST){
 if((Q.zone||'wastes')!=='wastes' && c.qd?.[Q.id])delete c.qd[Q.id];
@@ -15418,14 +15424,26 @@ for(const t of TREE.warrior[branch].t)while(talAdd(c,t.id)){}
 if(talLeft(c)!==0||!khMainSet(c,ti)||khSpec(c)?.ti!==ti)return false;
 khMainBarRefresh(c);
 selectSkillBar(c,1);
-const slot=c.bar.indexOf(ti===0?'w_reflect':'w_rend');
-if(!barSwap(c,slot,ti===0?'w_charge':'w_wall'))return false;
+if(ti===0&&!barSwap(c,c.bar.indexOf('w_reflect'),'w_charge'))return false;
 selectSkillBar(c,0);
 const core=['w_bash',...khMainSkills(c,khSpec(c))];
-if(!khBurstId(c)||!c.otherBar.bar.includes('w_wall')||
+if(!khBurstId(c)||!c.otherBar.bar.includes(ti===0?'w_wall':'w_rend')||
 [c.bar,c.otherBar.bar].some(bar=>bar.includes('')||new Set(bar).size!==SK_SLOTS||!core.every(id=>bar.includes(id))))return false;
-Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:c.otherBar},skillBarCopy(c));
+Object.assign(ch,{tal:c.tal,khMain:ti,khWarriorBarV:2,tv:TAL_VER,barSet:0,otherBar:c.otherBar},skillBarCopy(c));
 return true
+}
+function khMigrateWarriorBar(ch){
+if(ch.khWarriorTrial!==1||ch.cls!=='warrior'||ch.khWarriorBarV===2)return;
+ch.khWarriorBarV=2;
+const ti=khSpec(ch)?.ti;
+if(![1,2].includes(ti)||ch.khFits?.[ti]?.khWarrior!==ti+1||!ch.otherBar)return;
+const daily=ch.barSet?ch.otherBar:ch,dungeon=ch.barSet?ch:ch.otherBar;
+const tail=ti===1?['w_army','w_cleave']:['w_bloodblade','w_rage'];
+const original=skill=>['w_slash','w_charge','w_bash',skill,'w_quake',...tail].join();
+if(daily.bar.join()!==original('w_rend')||dungeon.bar.join()!==original('w_wall')||
+daily.tkOff||dungeon.tkOff||Object.keys(daily.lvOff||{}).length||
+Object.keys(dungeon.lvOff||{}).length!==1||!dungeon.lvOff.w_rend)return;
+dungeon.bar[3]='w_rend';delete dungeon.lvOff.w_rend;
 }
 const KH_WARRIOR_VOUCHER={publicKey:{"kty":"EC","crv":"P-256","x":"H-j6OhMAwBG8WmvUxnxmk_QCxjKdoDzfp2dGvZD-8Q0","y":"Rcy9PPVWb1znqKS2wiSzaRYOHp0nzK0wCKPz8EzPZcM"}};
 function khWarriorPreset(){
@@ -15723,7 +15741,7 @@ function khSetsPage(back,tier=1,cls=CH.cls,pick=-1,heroic=!!G?.heroic,ti=cls===C
       bonus+'</div></div><div class="khSGrid">'+grid+'</div>'+
     '<div class="khSDetails"><b class="q3">'+item.n+'</b> · '+item.source+'掉落　<span>'+SLOT_N[item.slot]+' · 装等 '+item.il+'</span>　'+itStats(item)+'</div></div>',
     [{t:'返回',fn:back||openDgPick}]);
-  const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq),false);
+  const portrait=$('#khSetModel'); if (portrait?.getContext) paintLook(portrait, WEAR.look(cls,CH.race,CH.fac,eq,khLegendFormView(ITEM[eq.weapon],ti)),false);
   const choose=(t,c,i,s=c===cls?ti:undefined)=>{sfx('click');khSetsPage(back,t,c,i,heroic,s)};
   for (const b of $$('#pbody [data-khti]')) b.onclick=()=>choose(tier,cls,pick,+b.dataset.khti);
   const mode=$('#pbody [data-khsetmode]');
@@ -16186,7 +16204,7 @@ paladin:['扶桑·曙光','扶桑最东的一枝，曾为彻夜守城的人留�
 hunter:['后羿·落日','弓弦上系着最后一缕暮色。引满时，天边又有一轮金乌。','瞄射或穿云箭积蓄日炎。每第 4 箭追加贯穿日矢，沿途最多命中 4 个交战目标，各造成 166% 强度伤害。','crit haste','b94824 49221f ffd282 ffa53f'],
 rogue:['九尾·无相','月下不见刃，只见九道重叠的影子。','处决有 25% 几率唤出残影，追加一次相当于本次实际伤害 60% 的攻击。','crit pen','755074 24182f f7d8b3 f3a6db'],
 mage:['共工·覆海','不周山巅的雨，从未落尽。','连续施放 5 次攻击法术，间隔不超过 5 秒，在目标处引来洪流。4 秒内每秒造成 45% 强度伤害，最多波及 5 个交战目标。','haste mastery','2c7594 132d52 a1e5fc 62ecd9'],
-priest:['女娲·补天','五色石最后的碎片，仍在替凡人缝合天隙。','群愈或回春为近处全队附加 6 秒的灵石护盾，吸收各自生命上限 6% 的伤害，每 12 秒一次。','mastery mana','418978 1b4852 f6d796 91f4c8']
+priest:['女娲·补天','五色石最后的碎片，仍在替凡人缝合天隙。','施放群愈或回春后，附近队友每秒恢复各自生命上限的 1.5%，持续 6 秒，冷却 12 秒。','mastery mana','418978 1b4852 f6d796 91f4c8']
 };
 for(const cls in KH_STORIES){
 const [n,lore,legendText,affix,pal]=KH_STORIES[cls],id='khlegend_'+cls;
@@ -16227,19 +16245,26 @@ return false;
 return next;
 }
 function khLegendEquip(ch,o){
-if(ch.lv>=40&&ITEM[ch.eq.weapon]?.legend&&ITEM[ch.eq.weapon].setCls===ch.cls)o.flags.khLegend=ch.cls
+const it=ITEM[ch.eq.weapon];
+if(ch.lv<40||!it?.legend||it.setCls!==ch.cls)return;
+o.flags.khLegend=ch.cls;
+const form=khLegendView(it,ch).khForm;
+if(form){o.flags.khForm=form;o.flags.khWeapon=it.id}
 }
 function khLegendReady(g,u){
-return u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&g.kind!=='arena'&&g.kind!=='bg'
+return !!u&&u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&
+(g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode)
 }
 function khLegendState(u){
-return u.khSoul||(u.khSoul={points:0,last:-30,cd:0})
+const key=u.flags.khForm||u.flags.khLegend;
+if(u.khSoul?.key!==key)u.khSoul={key,points:0,last:-30,cd:0,until:0};
+return u.khSoul
 }
 function khPulse(g,u,p,kind,pts){
-ev(g,{k:'khLegend',kind,u:u.id,t:p?.id||u.id,x:p?.x??u.x,y:p?.y??u.y,pts:pts||0})
+ev(g,{k:'khLegend',kind,key:u.flags.khForm||u.flags.khLegend,u:u.id,t:p?.id||u.id,x:p?.x??u.x,y:p?.y??u.y,pts:pts||0})
 }
 function khLegendBlock(g,u,src){
-if(!khLegendReady(g,u)||u.flags.khLegend!=='warrior'||!src||src.team===u.team)return;
+if(!khLegendReady(g,u)||u.flags.khForm!=='warrior0'||!src||src.team===u.team)return;
 const s=khLegendState(u);
 if(s.points<3){s.points++;khPulse(g,u,u,'charge',s.points)}
 }
@@ -16249,11 +16274,64 @@ v.khShell=Math.round(v.hpMax*rate);v.khUntil=g.t+6;v.khCaster=u.id
 }
 khPulse(g,u,u,'ward')
 }
-function khAfterHeal(g,u,v,before,raw,add){
-if(!raw&&add>0&&before<.35&&u.flags.khLegend==='paladin'&&(u.actId==='pl_light'||u.actId==='pl_dawn')&&khLegendReady(g,u)){
-const s=khLegendState(u);if(s.cd>g.t||v.hp>=v.hpMax)return;
-s.cd=g.t+12;healU(g,u,v,v.hpMax*.14,1);khPulse(g,u,v,'dawn')
+function khLegendHeal(g,u,t,rate){
+if(!t.alive||t.hp>=t.hpMax)return;
+const args=[g,u,t,t.hpMax*rate,1,false,true];
+return g.led?ledRun(g,u,u.flags.khWeapon,healU,null,args,0):healU(...args)
 }
+function khAfterHeal(g,u,v,before,raw,add){
+if(!raw&&add>0&&before<.35&&u.flags.khForm==='paladin1'&&(u.actId==='pl_light'||u.actId==='pl_dawn')&&khLegendReady(g,u)){
+const s=khLegendState(u);if(s.cd>g.t||v.hp>=v.hpMax)return;
+s.cd=g.t+12;khLegendHeal(g,u,v,.14);khPulse(g,u,v,'dawn')
+}
+}
+function khLegendEcho(g,u,t,amt){
+if(!(amt>=1)||!khOrFoe(t)||!t.combat||t.hp<=0)return;
+(g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),led:u.flags.khWeapon,weapon:1})
+}
+function khLegendHit(g,u,t,d,crit,o){
+if(!(d>0)||t.team===u.team||o.khOr||o.khExtra||o.khEcho||g.khOrBusy||!khLegendReady(g,u))return;
+const key=u.flags.khForm;
+if(key==='warrior1'||key==='paladin2'){
+const rift=key==='warrior1',rate=rift?o.khRift:(o.khVerdict ? .20 : 0);
+if(!rate)return;
+khLegendEcho(g,u,t,d*rate);
+for(const e of khOrFoes(g,t.x,t.y,130,t).slice(0,3))khLegendEcho(g,u,e,d*rate*.5);
+khPulse(g,u,t,rift?'rift':'verdict',Math.round(rate*100))
+}else if(key==='warrior2'&&o.melee&&!o.khPeriodic){
+const s=khLegendState(u);
+if(s.until>g.t){khLegendEcho(g,u,t,d*.1);return}
+if(!crit||s.cd>g.t)return;
+if(g.t-s.last>5)s.points=0;
+s.last=g.t;
+if(++s.points<3){khPulse(g,u,u,'charge',s.points);return}
+s.points=0;s.until=g.t+6;s.cd=g.t+14;khPulse(g,u,u,'frenzy')
+}else if(key==='priest2'&&(o.khPeriodic==='sear'||o.khPeriodic==='drain')){
+const s=khLegendState(u);
+s.sum=(s.sum||0)+d;
+if(++s.points<8){khPulse(g,u,u,'charge',s.points);return}
+khLegendEcho(g,u,t,s.sum*.16);
+s.points=s.sum=0;khPulse(g,u,t,'devour')
+}
+}
+function khLegendField(g,t,loss,absorbed){
+const u=g.player,key=u?.flags?.khForm;
+if(key!=='paladin0'&&key!=='priest1'||!khLegendReady(g,u)||u.hp<=0||t.team!==u.team)return;
+const tank=key==='paladin0',amount=tank?(u===t?loss:0):(t.t2ward===u.id?absorbed:0);
+if(!(amount>0))return;
+const s=khLegendState(u);
+if(s.cd>g.t)return;
+s.sum=(s.sum||0)+amount;
+const need=u.hpMax*(tank ? .4 : .2);
+if(s.sum<need){s.points=Math.floor(100*s.sum/need);return}
+s.points=s.sum=0;s.until=g.t+6;s.cd=g.t+(tank?18:12);s.x=t.x;s.y=t.y;
+khPulse(g,u,t,tank?'bastion':'trigram')
+}
+function khLegendTaken(g,t){
+const u=g.player,s=u?.khSoul;
+if(!(s?.until>g.t)||!khLegendReady(g,u)||s.key!==u.flags.khForm||t.team!==u.team)return 1;
+if(s.key!=='paladin0'&&s.key!=='priest1'||dist(s,t)>160)return 1;
+return s.key==='priest1' ? .92 : (t===u ? .9 : .95)
 }
 function khLegendStrike(g,u,e,amount,phys,raw){
 if(e?.alive&&e.team===1&&e.combat&&!e.reset&&!e.fly&&!e.down)dealDmg(g,u,e,amount,{nocrit:1,phys,raw,khEcho:raw})
@@ -16261,13 +16339,15 @@ if(e?.alive&&e.team===1&&e.combat&&!e.reset&&!e.fly&&!e.down)dealDmg(g,u,e,amoun
 function khLegendAct(g,u,id,tg){
 if(!khLegendReady(g,u))return;
 const s=khLegendState(u);
-switch(u.flags.khLegend){
-case 'warrior':
+switch(s.key){
+case 'warrior0':
 if(id==='w_bash'&&tg&&s.last+8<=g.t){s.last=g.t;khLegendBlock(g,u,tg)}
 if((id==='w_wall'||id==='w_reflect')&&s.points===3){s.points=0;khPartyShell(g,u,.08)}
 break;
-case 'priest':
-if((id==='p_prayer'||id==='p_bloom')&&s.cd<=g.t){s.cd=g.t+12;khPartyShell(g,u,.06)}
+case 'priest0':
+if((id==='p_prayer'&&!u.flags.t_hexflame||id==='p_bloom')&&s.cd<=g.t){
+s.cd=g.t+12;s.until=g.t+6;s.next=g.t+1;s.left=6;khPulse(g,u,u,'spring')
+}
 break;
 case 'hunter':{
 if(!(id==='h_aim'||id==='h_pierce')||!tg||tg.team!==1)return;
@@ -16300,7 +16380,11 @@ khPulse(g,u,pos,'sea');break
 function khLegendTick(g,u){
 const s=u.khSoul;if(!s)return;
 if(!khLegendReady(g,u)){u.khSoul=null;return}
-if(u.cls==='mage'&&g.t-s.last>5)s.points=0;
+if((s.key==='mage'||s.key==='warrior2')&&g.t-s.last>5)s.points=0;
+if(s.key==='priest0'&&s.left>0&&g.t+1e-7>=s.next){
+s.next++;s.left--;
+for(const p of g.party)if(p.alive&&dist(p,u)<=HEAL_RANGE)khLegendHeal(g,u,p,.015)
+}
 const f=s.surge;if(!f)return;
 if(g.t>=f.until){s.surge=null;return}
 if(!f.n||g.t<f.next)return;
@@ -16311,6 +16395,7 @@ khLegendStrike(g,u,e,45,0,0);if(!--left)break
 }
 }
 function khLegendReset(g){
+g.khWeaponCrack=null;
 for(const p of g.party){p.khShell=0;p.khUntil=0;p.khCaster=0;p.khSoul=null}
 }
 const KH_RARE_BY_BOSS=Object.create(null);
@@ -16548,6 +16633,46 @@ if(ITEM[row.id].q===3&&!ch.khEpic)ch.khEpic=row.id;
 ch.khStash.splice(i,1);
 if(!ch.khStash.length)delete ch.khStash;
 return true;
+}
+const KH_LEGEND_FORMS={
+warrior:[
+['不周山·镇天','剑盾','block vers','62777a 283138 f3c47c 81ecd4',KH_STORIES.warrior[1],KH_STORIES.warrior[2]],
+['盘古·开天','双手巨斧','crit pen','805442 302733 f2c58a f88949','斧过山脊，岩缝里还留着开天时的火。','断岳命中带有至少 3 层自身破甲的敌人，裂地追加本击 15% 的伤害。目标生命不高于 30% 时改为 30%。周围 130 码内最多 3 个其他敌人各受一半追加伤害。'],
+['蚩尤·双煞','双持战刃','crit haste','974143 321e2b e7a26c ef5657','左刃饮血，右刃听鼓。两刃齐鸣，战鼓便停了。','近战直接攻击暴击积 1 层战意，间隔超过 5 秒清空。满 3 层进入狂攻，6 秒内每次直接近战命中追加本击 10% 的伤害，冷却 14 秒。']
+],
+paladin:[
+['昊天·神御','锤盾','block mastery','446787 182f49 e7c17c 71cbe5','天门初开的那道光，至今仍锁在盾面的铜纹里。','累计受到相当于自身生命上限 40% 的伤害，在脚下展开持续 6 秒的守护领域。160 码内自身减伤 10%，队友减伤 5%，冷却 18 秒。'],
+['扶桑·曙光','圣光权杖','haste mastery','e9ad54 863c23 fff1b1 ffd15b',KH_STORIES.paladin[1],KH_STORIES.paladin[2]],
+['帝俊·天罚','双手战锤','crit mastery','a95b46 402439 f3c477 ff9247','帝俊落锤，十日应声。','审判引爆 3 层圣印时降下天罚，追加本击 20% 的伤害。周围 130 码内最多 3 个其他敌人各受一半追加伤害。']
+],
+priest:[
+['女娲·补天','五彩神杖','mastery mana','418978 1b4852 f6d796 91f4c8',KH_STORIES.priest[1],KH_STORIES.priest[2]],
+['伏羲·八卦','八卦法杖','haste mastery','455f81 192a41 e7bf75 80dad5','八道卦纹藏在杖首，替执杖者守住八方。','庇护或群愈护盾累计吸收相当于自身生命上限 20% 的伤害，在受护者脚下展开八卦阵。160 码内友方减伤 8%，持续 6 秒，冷却 12 秒。'],
+['冥河·噬魂','幽冥骨杖','crit haste','694577 291c38 c3936e bb89e1','杖首的火从不熄灭。那是冥河岸边最后一盏灯。','灼痕、灼魂每次造成持续伤害积 1 缕亡魂。满 8 缕触发噬魂，对最后一跳的目标追加这 8 跳总伤害的 16%。']
+]
+};
+const KH_LEGEND_VIEWS=new WeakMap();
+function khLegendFormView(it,ti){
+if(!it?.legend)return it;
+const base=ITEM[it.id]||it,cls=base.setCls,def=KH_LEGEND_FORMS[cls]?.[ti];
+if(!def)return it;
+let views=KH_LEGEND_VIEWS.get(base);
+if(!views){views=[];KH_LEGEND_VIEWS.set(base,views)}
+if(views[ti])return views[ti];
+const [name,shape,pair,colors,lore,effect]=def,affix=pair.split(' ');
+const points=Object.values(base.green);
+const green=Object.fromEntries(affix.map((k,i)=>[k,points[i]]));
+const rename=s=>s?.replace(KH_STORIES[cls][0],name);
+const legendText=effect+'（仅野外及副本）';
+return views[ti]={...base,khForm:cls+ti,formTi:ti,shape,n:rename(base.n),source:rename(base.source),
+affix,green,crit:(green.crit||0)/10,lore,d:lore,effect:legendText,legendText,
+look:{...base.look,pal:colors.split(' ').map(c=>'#'+c)}}
+}
+function khLegendView(it,ch){
+if(!it?.legend||!KH_LEGEND_FORMS[it.setCls]||!ch||ch.cls!==it.setCls)return it;
+const ti=ch.flags?.khForm?Number(ch.flags.khForm.slice(-1)):
+ch.flags?.khBranch?ch.flags.khBranch-1:khSpec(ch)?.ti??0;
+return khLegendFormView(it,ti)
 }
 const KH_ORANGE_RATE=.01, KH_ORANGE_PITY=150, KH_ORANGE_IL=60, KH_ORANGE_SHARDS=3;
 const KH_ORANGE_PLACES=['tiangui','youdu','tianqing','night'];
@@ -17604,8 +17729,9 @@ healU(g,src,src,d*src.sec.leech,1)
 }
 function khItemLines(it,ch){
 if(!it)return '';
+if(!it.khForm)it=khLegendView(it,ch);
 const cls=it.setCls||((ch&&canUse(ch.cls,it))?ch.cls:null);
-const role=ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
+const role=it.khForm?TREE[cls][it.formTi].role:ch&&ch.cls===cls&&ch.tal?roleOfChar(ch):CLS[cls]?.role;
 const primary=cls?khMainName(cls,role):it.at==='plate'?'力量':it.at==='leather'?'敏捷':it.at==='cloth'?'智力':'主属性';
 const main=[];
 if(it.wspd)main.push('伤害 '+it.wmin+'–'+it.wmax,'速度 '+it.wspd.toFixed(2),'秒伤 '+((it.wmin+it.wmax)/2/it.wspd).toFixed(1));
@@ -17971,20 +18097,20 @@ ch.vanity=clean;
 return true;
 }
 function khVanityLook(ch,draft=ch.vanity){
-const base=WEAR.look(ch.cls,ch.race,ch.fac,ch.eq);
+const base=WEAR.look(ch.cls,ch.race,ch.fac,ch.eq,ch);
 const clean=khVanityClean(ch,draft);
-return clean?WEAR.vanity(base,ch.cls,ch.fac,clean):base;
+return clean?WEAR.vanity(base,ch.cls,ch.fac,clean,ch):base;
 }
 const khVanityViews=new WeakMap();
 function khVanityHero(u,eq){
-const fac=u.fac||'seal',base=WEAR.look(u.cls,u.race||'human',fac,eq);
+const fac=u.fac||'seal',base=WEAR.look(u.cls,u.race||'human',fac,eq,u);
 const draft=u.gear?.vanity||u.vanity;
 if(!draft||typeof draft!=='object')return base;
-const cached=khVanityViews.get(draft);
-if(cached?.base===base)return cached.look;
+const cached=khVanityViews.get(draft),form=khLegendView(ITEM[draft.weapon?.id],u)?.khForm;
+if(cached?.base===base&&cached.form===form)return cached.look;
 const clean=u.gear?.vanity||khVanityClean(u,draft);
-const look=clean?WEAR.vanity(base,u.cls,fac,clean):base;
-khVanityViews.set(draft,{base,look});
+const look=clean?WEAR.vanity(base,u.cls,fac,clean,u):base;
+khVanityViews.set(draft,{base,form,look});
 return look;
 }
 const SOC = { spoke: {}, recentT: [], shift: 0, q: [], lfg: null, run: null, gOn: null, recent: [], rnd: Math.random, nextW: 0, nextG: 0, tickT: 0, seen: { w: 0, g: 0 }, brag: '', pollT: 0 };
@@ -24148,7 +24274,7 @@ const gestureName=Object.create(null);
 for(const name of Object.keys(flourishes))for(const id of flourishes[name])gestureName[id]=name;
 function gesture(A,hit){
 const {act,skill,p,c,sx,sy,riding}=A;
-const mode=gestureName[skill]||act;
+const mode=gestureName[skill]||(A.gear?.wp?.khForm==='warrior2'&&act==='slash'?'cross':act);
 const peak=act==='cast'?.62:.5;
 const wind=act?Math.sin(Math.PI*clamp(p/peak))**2:0;
 const snap=act?Math.sin(Math.PI*clamp((p-peak+.16)/.41))**2:0;
@@ -24870,6 +24996,7 @@ const G=low?(x,y,u,v,light,base)=>base:A.G;
 const ink='#251e24',iron=pal?'#a5aeb5':east?'#885147':'#465775',dark=pal?'#454659':east?'#4f2b32':'#233049';
 const bronze=pal?'#dbaa57':'#d39d56',gold=pal?'#f4d38d':'#e0b870';
 const metal=A.item('weapon'),type=metal?.k||A.look?.O?.wp;
+const form=metal?.khForm,two=form==='warrior1'||form==='paladin2',dual=form==='warrior2',wand=form==='paladin1';
 const hammer=type==='hammer'||type==='gua'||type==='yue'||(!type&&pal);
 const rich=A.rich('weapon'),boot=A.rich('feet'),greave=A.rich('legs'),glove=A.rich('hands'),pad=A.rich('shoulder');
 const chest=A.stage('chest'),feet=A.stage('feet'),legs=A.stage('legs'),hands=A.stage('hands'),shoulders=A.stage('shoulder'),weapon=A.stage('weapon'),cape=A.stage('back');
@@ -25062,9 +25189,18 @@ const extend=hit-thrust;
 const clear=ride?(A.saddle?.clearance||.4):0;
 const reach=ride?(17+23*clear)*extend+38*slam:0;
 const elbowX=47+3*lift+18*extend-5*stride-6*thrust,elbowY=-130-8*lift-15*extend+27*slam-8*brace-reach*.36;
-const handX=65+9*lift+31*extend-8*stride-12*thrust-8*pray,handY=-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray-reach;
-const shieldX=-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
-const shieldY=-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
+const handX=two?42+21*extend-4*stride+15*draw:65+9*lift+31*extend-8*stride-12*thrust-8*pray,
+handY=two?-132-28*draw-7*extend+24*slam+3*stride-reach:-111-47*lift+4*ready-28*extend+5*stride+49*slam-20*brace-11*pray-reach;
+const wx=handX*1.03,wy=handY*.882;
+const angle=two?.88-.35*draw+.94*extend+.26*slam-.13*brace-.05*stride-(ride?.26:0)
+:wand?.28-.17*bless+.72*extend-.09*stride
+:dual?.55-.49*draw+1.63*extend-.13*stride
+:(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute
+-(bash?.17:hammer?.39:heavy||quake?.64:.52)*draw+(judge?.64:quake?(rich&&!hammer?1.49:1.73):heavy?1.52:1.34)*extend
+-.22*thrust-.27*brace+.11*pray-.12*stride
+-(ride?(.08+.28*clear)*(1-draw)*(1-extend)+(.53+.53*clear)*extend:0);
+const shieldX=two?wx-49*Math.sin(angle):dual?-57+14*stride-6*draw+51*hit:-58+2*salute+15*bless+12*stride-6*draw+7*hit+75*thrust+43*brace-10*pray;
+const shieldY=two?wy+49*Math.cos(angle):dual?-98-12*draw-23*hit-6*stride:-94+.8*ruffle-13*salute-18*bless-10*draw+4*hit-4*stride-24*thrust-6*brace+19*pray;
 function limb(ux,uy,vx,vy,fore){
 const x=vx-ux,y=vy-uy;
 at(ux,uy,Math.atan2(-x,y),1,Math.hypot(x,y)/35);
@@ -25091,9 +25227,9 @@ pop();
 }
 limb(36,-167,elbowX,elbowY,false);
 limb(elbowX,elbowY,handX,handY,true);
-const bendX=-48+7*bless+6*stride+40*thrust+16*brace,bendY=-134-7*draw;
+const bendX=two?-28+17*extend:-48+7*bless+6*stride+40*thrust+16*brace,bendY=two?-119-11*draw-19*extend:-134-7*draw;
 limb(-34,-165,bendX,bendY,false);
-if(bare||thrust||brace)limb(bendX,bendY,shieldX/1.03,shieldY/.882,true);
+if(bare||thrust||brace||two||dual||wand)limb(bendX,bendY,shieldX/1.03,shieldY/.882,true);
 A.part('shoulder');
 for(let i=1;i>=-1;i-=2){
 at(i===1?36:-36,-174,i===1?-.09-.15*lift+.11*extend:-.12+.24*(brace+thrust),i===1?.90:-1.05,1.06);
@@ -25143,11 +25279,6 @@ pop();
 A.part('');
 head(4+dx,-204+.35*sway+breath,-.024+.012*ruffle-.05*salute+.03*hit+.12*pray+.08*slam-.04*draw);
 at(dx,breath);
-const wx=handX*1.03,wy=handY*.882;
-const angle=(rich?.49:.51)+.014*Math.sin(t*2.1+.23)+.035*ready-.442*salute
--(bash?.17:hammer?.39:heavy||quake?.64:.52)*draw+(judge?.64:quake?(rich&&!hammer?1.49:1.73):heavy?1.52:1.34)*extend
--.22*thrust-.27*brace+.11*pray-.12*stride
--(ride?(.08+.28*clear)*(1-draw)*(1-extend)+(.53+.53*clear)*extend:0);
 A.part('weapon');
 const special=!bare&&A.specialWeapon(wx,wy,angle,1);
 at(wx,wy,angle);
@@ -25222,8 +25353,14 @@ else if(hands===3||hands===4)P(hands===3?'M-11-10H9L13-3H-11Z':'M-11-7L1-15L11-7
 }
 fist();
 pop();
-if(bare){
-at(shieldX,shieldY,-.48+stride*.18);fist();pop();
+if(bare||two||dual||wand){
+const offAngle=two?angle:dual?-.59-.54*draw+2.01*hit+.12*stride:-.48+stride*.18;
+if(dual){
+A.part('weapon');
+A.specialWeapon(shieldX,shieldY,offAngle,1,true);
+A.part('hands');
+}
+at(shieldX,shieldY,offAngle);fist();pop();
 A.part('');pop();return;
 }
 const guard=-.13+.012*sway+.065*salute-.18*draw+.11*bless+.06*stride+.34*thrust+.16*brace;
@@ -26575,7 +26712,8 @@ return ok;
 }
 let k;
 if(off&&s.off!=='dagger')k=4.26;
-else if(s.k==='dagger')k=3.18;
+else if(s.khForm==='warrior2'||s.k==='dagger')k=3.18;
+else if(s.khForm==='paladin1')k=3.55;
 else if(s.k==='sword'||s.k==='dao')k=3.42;
 else if(s.k==='hammer'||s.k==='gua')k=u==='q1_mace'?2.88:3.17;
 else k=u==='q5_staff'||u==='r6_staff'?3.51:3.91;
@@ -26858,10 +26996,16 @@ if(it.look?.pal)return it.look.pal;
 const tier=it.tier||0,i=(tier+hash(it.id)%10)%10,hue=clothDyes[i];
 return [hue,mix(hue,'#21171a',.48),tier<7?'#d8c2a2':'#e4bd6f',clothDyes[(i+5)%10]];
 }
-function spec(id, cls, fac) {
-const it = typeof ITEM !== 'undefined' ? ITEM[id] : null; if (!it || !VIS[it.slot]) return null;
-if (it.heroic || it.ks) return spec(it.baseId,cls,fac);
-const key = id + '|' + cls + '|' + fac; if (SC[key]) return SC[key];
+function weaponView(id,actor){
+const it=typeof ITEM!=='undefined'&&ITEM[id];
+if(!it?.legend||typeof khLegendView!=='function')return null;
+return actor?.khForm&&actor.setCls===it.setCls?actor:khLegendView(it,actor)
+}
+function spec(id, cls, fac, actor) {
+const raw = typeof ITEM !== 'undefined' ? ITEM[id] : null; if (!raw || !VIS[raw.slot]) return null;
+if (raw.heroic || raw.ks) return spec(raw.baseId,cls,fac,actor);
+const it = raw.legend ? weaponView(id,actor)||raw : raw;
+const key = id + '|' + cls + '|' + fac + (it.khForm?'|'+it.khForm:''); if (SC[key]) return SC[key];
 const I = idiom(cls, fac), U = it.look || WEAR_U[id] || null, v = hash(id), slot = it.slot, IK = iconOf(it);
 const e = U && U.e !== undefined ? U.e : it.q <= 0 ? 0 : it.q === 1 ? Math.min(5, 1 + IK.t) : it.q === 2 ? 6 : 7;
 const M = slot === 'weapon' ? null : IMAT[IMAT[it.at] ? it.at : MAT[I.O.body] || 'plate'][IK.pi], acc = palAt(I, e).c4;
@@ -26882,6 +27026,10 @@ if (slot === 'weapon') { const wk = IWOOD[it.wt] ? it.wt : 'sword'; s.se = IK.ol
 if (slot === 'weapon') { const wt = it.wt, own = typeof CLS !== 'undefined' && CLS[cls] && CLS[cls].wt === wt, k0 = I.O.wp === 'yue' ? 'gua' : I.O.wp; s.k = own || !WKIND[wt] ? k0 : WKIND[wt][I.E]; s.off = own || !WKIND[wt] ? I.O.off || null : (WOFF[wt] || [])[I.E] || null }
 else if (slot === 'head') { s.k = I.O.helm; headMeta(s) }
 else { const own = !it.at || MAT[I.O.body] === it.at; s.k = own ? I.O.body : BODY[it.at][I.E]; s.mat = it.at || MAT[I.O.body] }
+if(it.khForm){
+s.khForm=it.khForm;
+s.off=it.khForm==='warrior0'?'kite':it.khForm==='paladin0'?'sun':it.khForm==='warrior2'?'dagger':null;
+}
 s.c1f = dk(s.c1, .8);
 if (slot === 'hands' || slot === 'feet') { s.ca = s.c1; s.caf = s.c1f }
 if (slot === 'legs') { s.pants = s.k === 'lamellar' ? '#2a2420' : s.k === 'plate' ? s.c2 : s.k === 'robe' || s.k === 'hanfu' ? dk(s.c1, .6) : s.u ? s.c1 : dk(s.c1, .86); s.pantsF = dk(s.pants, .8) }
@@ -26904,9 +27052,11 @@ s.cover = k === 'helm' ? 'helm' : k === 'zhou' ? 'zhou' : k === 'hood' ? (e <= 1
 s.top = k === 'helm' ? (e >= 5 ? 2.6 : e >= 4 ? 2.15 : e >= 3 ? 1.75 : 1.5) : k === 'zhou' ? (e >= 5 ? 2.75 : e >= 3 ? 2.2 : 1.55) : k === 'witch' ? [1.9, 1.9, 2.45, 3.05, 3.2, 3.3, 3.3, 3.3][e] : k === 'hood' ? (s.fl === 'hun' ? (e >= 5 ? 2.65 : e >= 3 ? 2.1 : 1.6) : s.fl === 'pri' && e >= 5 ? 2.1 : 1.65) : k === 'douli' ? 1.8 : k === 'antler' ? (e >= 4 ? 2.75 : e >= 2 ? 2.4 : 2) : k === 'guan' ? (e >= 5 ? 2.6 : e >= 4 ? 2.4 : e >= 3 ? 2.15 : 1.9) : k === 'circlet' ? (e >= 5 ? 2 : 1.45) : k === 'band' ? (e >= 4 ? 2.4 : 1.45) : 1.5;
 }
 const PLAIN = { chest: { e: 0, hi: 0, v: 0, u: null, k: 'tunic', mat: 'cloth', c1: '#7a6a54', c2: '#4e4234', c3: '#a08c6c', c4: '#5a4e40', c1f: '#625543' }, legs: { e: 0, hi: 0, v: 0, u: null, k: 'tunic', mat: 'cloth', c1: '#6a5c48', c2: '#4e4234', c3: '#8a7a5e', c4: '#4e4234', c1f: '#554a3a', pants: '#4e4234', pantsF: '#3e352a' } };
-function look(cls, race, fac, eq) {
-eq = eq || {}; const key = cls + '|' + race + '|' + fac + '|' + (eq.weapon || '') + '|' + (eq.head || '') + '|' + (eq.chest || '') + '|' + (eq.hands || '') + '|' + (eq.legs || '') + '|' + (eq.feet || '')+'|'+(eq.shoulder||'')+'|'+(eq.back||''); if (LC[key]) return LC[key];
-const I = idiom(cls, fac), L0 = FIG.look(race, I.key, 0), g = {}; for (const s in VIS) g[s] = eq[s] ? spec(eq[s], cls, fac) : null;
+function look(cls, race, fac, eq, actor) {
+eq = eq || {};
+const view=eq.weapon&&weaponView(eq.weapon,actor);
+const key = cls + '|' + race + '|' + fac + '|' + (eq.weapon || '') + '|' + (eq.head || '') + '|' + (eq.chest || '') + '|' + (eq.hands || '') + '|' + (eq.legs || '') + '|' + (eq.feet || '')+'|'+(eq.shoulder||'')+'|'+(eq.back||'')+(view?.khForm?'|'+view.khForm:''); if (LC[key]) return LC[key];
+const I = idiom(cls, fac), L0 = FIG.look(race, I.key, 0), g = {}; for (const s in VIS) g[s] = eq[s] ? spec(eq[s], cls, fac,view) : null;
 const ch = g.chest || PLAIN.chest, lg = g.legs || PLAIN.legs, hd = g.head, wp = g.weapon, body = ch.k, n = [g.head, g.chest, g.legs, g.hands, g.feet, g.weapon].reduce((a, s) => a + (s ? s.e : 0), 0) / 6;
 const G = { wp, head: hd, shoulder: g.shoulder, back: g.back, chest: ch, legs: lg, feet: g.feet, hands: g.hands, body, wpK: wp ? wp.k : null, offK: wp ? wp.off : null, wpHi: wp ? wp.hi : 0, fx: wp && wp.fx || null,
 hi: n >= 5.2 ? 2 : n >= 3 ? 1 : 0, hairO: { helm: hd ? hd.cover : '' }, bun: !hd || hd.cover === 'guan' || hd.k === 'circlet', maskCol: ch.c2,
@@ -29556,6 +29706,100 @@ c.restore()
 const fiveStones=['#fa6758','#7edaff','#ffc454','#bc8eff','#8decb8'];
 function legendary(s,t,g,off){
 const a=s.c1,b=s.c2,k=s.c3,j=s.c4,breath=.5+.5*Math.sin(2.75*t),lit=!drFast;
+switch(s.khForm){
+case 'warrior1':
+stick(s,-28,19,b,k);
+p('M-2 -17L-3 -26 0 -37 3 -26 2 -17 0 -11Z',k,1.12);
+for(const side of [-1,1]){
+pin(0,0,0,side,1);
+p('M1 -29Q9 -27 12 -36Q19 -26 13 -12Q10 -18 3 -20L1 -19Z',b,1.18);
+p('M2 -27Q10 -26 12 -32L13 -23 11 -19 4 -21Z',a);
+p('M12 -35Q18 -25 13 -13L10 -18 12 -22 10 -22 13 -27Z',k,.72);
+p('M2 -26L9 -28 6 -25 11 -24 4 -23 6 -24Z',j);
+edge('M13 -31Q16 -24 13 -17',milk);
+c.restore()
+}
+jewel(0,-24,3.54,6,j);
+if(lit)flare(0,-24,8,j,.18+.18*breath+.29*g);
+return;
+case 'warrior2':
+pin(0,0,0,off?-1:1,1);
+stick(s,-4,5,b,k);
+p('M-2 -3Q-9 -14 7 -26L5 -17 3 -18 4 -11 2 -12 2 -4Z',b,1.17);
+p('M-2 -5Q-7 -14 6 -24L1 -15 2 -10Z',a);
+p('M-3 -7Q-6 -17 6 -24Q-3 -15 -3 -7Z',k);
+p('M-1 -5L-2 -12 3 -19 0 -12 1 -13Z',j);
+p('M-6 -9L-1 -6 3 -7 6 -10 4 -4 0 -2 -5 -4Z',k,.97);
+jewel(0,-5,2,2.85,j);
+if(lit)flare(0,-10,6,j,.15+.17*breath+.31*g);
+c.restore();
+return;
+case 'paladin1':
+stick(s,-21,13,b,a);
+for(const side of [-1,1]){
+pin(0,0,0,side,1);
+p('M0 -19Q9 -21 11 -32Q13 -25 9 -22L11 -23Q10 -19 6 -18L7 -17 0 -14Z',a,1.03);
+p('M1 -18Q9 -21 11 -29Q10 -23 7 -21L9 -21 5 -18Z',k);
+c.restore()
+}
+p('M0 -36L2 -30 6 -32 5 -28 7 -26 0 -21 -7 -26 -5 -28 -6 -32 -2 -30Z',a,.92);
+ell(0,-26,5.67,5.67,k,.85);ell(0,-26,4.11,4.11,j,.79);
+spark(0,-26,3.71,milk);jewel(0,-17,2.36,3.4,k);
+if(lit){flare(0,-26,10,j,.2+.22*breath+.35*g);ribbon(-2,-15,t,ver,.92)}
+return;
+case 'paladin2':
+stick(s,-24,19,b,k);
+p('M-15 -31L-12 -34 -4 -32 0 -36 4 -32 12 -34 15 -31 15 -19 11 -16 4 -18 0 -14 -4 -18 -11 -16 -15 -19Z',b,1.21);
+for(const side of [-1,1]){
+pin(0,0,0,side,1);
+p('M2 -30L12 -33 14 -30 14 -20 11 -17 3 -19Z',a,.87);
+p('M10 -33L13 -33 15 -30 15 -20 12 -17 10 -17 11 -21 11 -29Z',k,.85);
+p('M4 -27L9 -30 8 -26 10 -26 6 -21 7 -25 5 -25Z',j);
+edge('M12 -31L13 -29 13 -22',milk,.9);
+c.restore()
+}
+ell(0,-25,6.43,6.43,k,.96);ell(0,-25,5,5,b,.7);
+jewel(0,-25,3.7,6.3,j);
+if(lit)flare(0,-25,8,j,.18+.2*breath+.32*g);
+return;
+case 'priest1':
+stick(s,-20,14,b,k);
+jewel(0,-15,2.6,4.4,j);
+pin(0,-26,.1*Math.sin(1.9*t));
+p('M-4 -10H4L10 -4V4L4 10H-4L-10 4V-4Z',k,1.12);
+p('M-3.6 -8.7H3.6L8.7 -3.6V3.6L3.6 8.7H-3.6L-8.7 3.6V-3.6Z',a,.68);
+if(lit)for(let n=0;n<8;n++){
+pin(0,0,n*Math.PI/4);
+const trigram=[7,6,5,4,0,1,2,3][n];
+for(let r=0;r<3;r++){
+pin(0,-6.1-r);
+p(trigram>>r&1?'M-1.9 0H1.9':'M-1.9 0H-.7M.7 0H1.9',null,.57,k);c.restore()
+}
+c.restore()
+}
+ell(0,0,5.11,5.11,b,.83,k);
+p('M0 -4.85A4.85 4.85 0 0 1 0 4.85A2.425 2.425 0 0 1 0 0A2.425 2.425 0 0 0 0 -4.85Z',j);
+ell(0,-2.42,.94,.94,j,0);ell(0,2.42,.94,.94,b,0);c.restore();
+if(lit)ribbon(-2,-16,t,a);
+return;
+case 'priest2': {
+const bone='#d6c6ae';
+stick(s,-20,14,b,k);
+p('M-3 -14L-4 -24Q-8 -32 0 -38Q-1 -34 2 -32L4 -35Q9 -27 3 -19L1 -13Z',a,.98);
+p('M-2 -23Q-5 -29 0 -35L0 -31 3 -32Q5 -25 1 -22Z',j);
+for(const side of [-1,1]){
+pin(0,0,0,side,1);
+p('M3 -21Q12 -22 10 -35Q8 -29 3 -27Z',bone,1.07);
+p('M4 -22L4 -25 9 -29 8 -25Z',k);
+edge('M6 -28L8 -27',b,.67);c.restore()
+}
+p('M-5 -25Q0 -30 5 -25L6 -21 3 -19 2 -16H-2L-3 -19 -6 -21Z',bone,1.03);
+p('M-5 -24L-1 -22 -2 -20 -4 -21ZM5 -24L1 -22 2 -20 4 -21Z',b,.72);
+edge('M-1 -18V-16M1 -18V-16',b,.62);
+jewel(0,-13,2.35,3.2,j);
+if(lit){flare(0,-30,8,j,.18+.2*breath+.32*g);ribbon(2,-16,t,a)}
+return
+}}
 switch(s.legend){
 case 'warrior':
 stick(s,-4,6,b,k);
@@ -29574,9 +29818,9 @@ p('M-7 -18L-5 -18 -1 -15 2 -16 7 -20 6 -17 2 -13 0 -12Z',k);
 p('M0 -32L2 -29 5 -30 5.7 -27 2 -21 -4 -23 -6 -27 -3 -26Z',k,.95);
 ell(0,-22.8,6.54,6.6,b,.95);
 ell(0,-22.8,5.54,5.65,k,.78);
-ell(0,-22.8,4.11,4.11,'#f27528',.75);
+ell(0,-22.8,4.11,4.11,s.khForm==='paladin0'?j:'#f27528',.75);
 p('M-4.6 -24.8L-1 -23.8 -.3 -26 1 -24 4.9 -26 2 -22.4 .1 -21.8 -.3 -18 -1.76 -21.7Z',milk,.64);
-if(lit){flare(.1,-22.8,12,'#ffbb48',.35+.28*breath+.25*g);ribbon(-2,-14,t,ver,.81)}
+if(lit){flare(.1,-22.8,12,s.khForm==='paladin0'?j:'#ffbb48',.35+.28*breath+.25*g);ribbon(-2,-14,t,ver,.81)}
 break;
 case 'hunter': {
 const tx=s.E?-3:-1.56;
@@ -29667,11 +29911,11 @@ c.restore()
 }
 return {paint,guard};
 })();
-function weapon(s, t, g, off) { if(FINE) { forge4.paint(s,t,g,off);return } (s.u && UWP[s.u] || WP[s.k] || WP.sword)(s, t, g, off); deco(s, 'wp', s, t, g, off) }
+function weapon(s, t, g, off) { if(FINE||s.khForm) { forge4.paint(s,t,g,off);return } (s.u && UWP[s.u] || WP[s.k] || WP.sword)(s, t, g, off); deco(s, 'wp', s, t, g, off) }
 function horn(l, w, bend, col) { c.beginPath(); c.moveTo(-w, 0); c.quadraticCurveTo(-w * .9 + bend * .3, -l * .6, bend, -l); c.quadraticCurveTo(w * .7 + bend * .5, -l * .5, w, 0); c.closePath(); fs(col, 1.1); if (FINE) heldHorn(l,w,bend); c.strokeStyle = 'rgba(90,70,40,.45)'; c.lineWidth = .7; for (const k of [.18, .38, .58, .76]) { c.beginPath(); c.moveTo(-w * (1 - k) + bend * k * k, -l * k); c.lineTo(w * (1 - k) + bend * k * k * 1.1, -l * k - .6); c.stroke() } }
 function snake(ang, l, col, eye) { c.save(); c.rotate(ang); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-2.2, -l * .5, 0, -l); c.strokeStyle = INK; c.lineWidth = 3.6; c.lineCap = 'round'; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.9; c.stroke(); poly([-2.1, -l + .6, -1.7, -l - 2.2, 0, -l - 4.2, 1.7, -l - 2.2, 2.1, -l + .6], col, 1); ell(0, -l - 1.5, .7, .7, eye, 0); c.restore() }
 function shield(s, t) {
-if(FINE) return forge4.guard(s,t);
+if(FINE||s.khForm) return forge4.guard(s,t);
 heldBaseShield(s, t);
 if (FINE) heldShield(s);
 }
@@ -31143,7 +31387,7 @@ c.restore(); c = prev; fr(px,py,kx,ky); FIG.h.swapBrush(prevFig); smallBattle=pr
 }
 }
 FIG.wear = { ctx: (x, low = false, compact = false) => { c = x; smallBattle = low; drFast = low || compact }, back, quiver, arm, hand, leg, torso, head, front };
-function vanity(base,cls,fac,plan){
+function vanity(base,cls,fac,plan,actor){
 const real=base.G;
 let gear;
 for(const slot of KH_VANITY_SLOTS){
@@ -31152,7 +31396,7 @@ if(!row||!part?.id)continue;
 let s=part;
 if(row.id&&row.id!==part.id&&Object.hasOwn(ITEM,row.id)){
 const it=ITEM[row.id];
-if(it.slot===slot&&canUse(cls,it))s=spec(row.id,cls,fac)||part;
+if(it.slot===slot&&canUse(cls,it))s=spec(row.id,cls,fac,actor)||part;
 }
 if(row.dye&&Object.hasOwn(KH_DYES,row.dye)&&khVanityPalette(s)){
 const {c,dark,trim}=KH_DYES[row.dye];
@@ -34258,6 +34502,11 @@ khlegend_warrior:[-6.98,7.66,.77],khlegend_paladin:[-6.15,6.3,.713],
 khlegend_hunter:[-1.35,-.56,.49],khlegend_rogue:[-3.64,4.35,1.01],
 khlegend_mage:[-3.05,4.2,.514],khlegend_priest:[-3.2,4.47,.504]
 });
+const formStand={
+warrior0:[-6.2,5.9,.69,.79],warrior1:[-4.5,4.6,.48,.764],warrior2:[-6.55,4.6,.86,.63],
+paladin0:[-5.6,5.9,.64,.69],paladin1:[-4.9,5.55,.55,.62],paladin2:[-4.1,4.2,.48,.767],
+priest0:[-3.2,4.1,.504,.54],priest1:[-3.9,4.75,.51,.58],priest2:[-4.4,5.25,.49,.58]
+};
 function showRelic4(it){
 const wp=it.wt,k=it.slot,code=it.id,raw=it.q<1,t=it.tier??(code.startsWith('g_ring_')?Number(code.slice(7)):it.q===3?19:it.q===2?12:0);
 const amber='#efbd5b',paper='#fff4d7',ink='#21171a',ruby='#bd3926',iron='#9eaec1',pool='#75d1ca',lake='#326887';
@@ -34424,6 +34673,14 @@ pairs(()=>{S(high?'M1 -2L11 -8L7 0L4 3Z':'M3 -4L9 -2L9 2L4 5L3 2L6 1L6 -1Z',gold
 E(0,-.7,5.2,5.23,cloth,.96);jewel(0,-.7,3.66,accent,high?0:2);
 return true;
 }
+}
+if(it.legend&&formStand[it.khForm]&&typeof WEAR!=='undefined'){
+const [x,y,z,a]=formStand[it.khForm],s=WEAR.spec(it.id,it.setCls,'seal',it);
+const blade=(u,v,k,r,off)=>WEAR.weaponOnly(c,u,v,s,it.setCls,'seal',k,r,1.2,0,false,off);
+if(s.off==='dagger')blade(-x,y,.94*z,-a,true);
+blade(x,y,z,a,false);
+if(s.off&&s.off!=='dagger')blade(it.khForm==='paladin0'?4:5.2,it.khForm==='paladin0'?5.6:4.05,.58,.09,true);
+return true
 }
 if(wp&&stand4[artCode]&&typeof WEAR!=='undefined'){
 const cls=it.setCls||{sword:'warrior',mace:'paladin',staff:'mage',dagger:'rogue',bow:'hunter'}[wp];
@@ -34635,10 +34892,10 @@ else {L('M-4.26 6.7L-1.06 8.42L2.46 7.94',light,1.12)}
 }
 }
 function item(g, it) {
-if(it.heroic||it.ks)it=ITEM[it.baseId];
+if(!it.khForm&&(it.heroic||it.ks))it=ITEM[it.baseId];
 const o = c; c = g; DIM = 0; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
 const A = ITEM_ART[it.id];
-if(refine&&showRelic4(it)){c.restore();c=o;return}
+if((refine||it.khForm)&&showRelic4(it)){c.restore();c=o;return}
 if(refine&&A){
 if(it.slot==='head'||it.slot==='chest')c.rotate(-.11);
 else if(it.slot==='ring'||it.slot==='trinket')c.rotate(.175);
@@ -39280,6 +39537,7 @@ c.globalAlpha=(1-f)*.65;c.beginPath();c.ellipse(x,y,r,r*KY,0,0,TAU);c.stroke()
 }
 c.restore()
 }
+if(P.flags?.khForm)khWeaponGround(c,G,Z);
 if(P.flags?.khOrT>=2)khOrTerrain(c,G,Z);
 khSuCanvas.back(c,G,Z,al);
 khOrCanvas.back(c,G,Z);
@@ -46209,6 +46467,106 @@ const d=khProcInfo(cls);
 if(!d || (d.id!==id && ({mage:'m_bolt',warrior:'w_slash',hunter:'h_aim',paladin:'pl_strike',priest:'p_mend',rogue:'r_cut'})[cls]!==id))return '';
 return '<br><span style="color:'+d.color+'">'+d.name+' · '+d.desc+'</span> 装备两招，在手动战斗中触发。基础自动不影响触发，强化技能需自己按。';
 }
+const KH_WEAPON_FX={
+warrior0:['山岳','ward','137,212,191',3],warrior1:['开天','gem','242,160,99'],
+warrior2:['战意','gem','225,113,100',3,14,'狂攻'],
+paladin0:['神御','ward','121,190,220',100,18,'守护领域'],paladin1:['曙光','ward','247,205,129',0,12],
+paladin2:['天罚','gem','244,176,99'],priest0:['补天','ward','121,214,171',0,12,'补天'],
+priest1:['八卦','ward','141,201,221',100,12,'八卦阵'],priest2:['亡魂','gem','185,144,214',8]
+};
+function khWeaponStatus(g,u,add){
+const key=u.flags?.khForm,def=KH_WEAPON_FX[key],s=u.khSoul;
+if(!def||!s||s.key!==key)return;
+const [label,ic,,max,cd,buff]=def,it=khLegendView(ITEM[u.flags.khWeapon||KH_LEGEND[u.cls]],u);
+const item={k:'khWeapon:'+key,ic,good:true,d:it.legendText};
+if(s.until>g.t&&buff){
+add({...item,n:it.n+' · '+buff,t:s.until-g.t,T:6})
+}else if(s.cd>g.t){
+add({...item,n:it.n+' · 冷却',ic:'sx_stun',t:s.cd-g.t,T:cd})
+}else if(s.points>0&&max){
+const t=key==='warrior2'?Math.max(0,s.last+5-g.t):0;
+add({...item,n:it.n+' · '+label,badge:max===100?s.points+'%':s.points+'/'+max,t,T:t?5:0})
+}
+}
+function khWeaponEvent(g,e,p,t){
+const key=p.flags.khForm,def=KH_WEAPON_FX[key];
+if(!def||key!==e.key)return;
+const [label,,rgb,max,,buff]=def,{x,y,kind}=e;
+if(kind==='charge'){
+if(!FX.low&&key==='priest2')beam([x,y,utop(t)*.5],[p.x,p.y,38],rgb,.19);
+if(key!=='priest2'||e.pts===7)ftext(p.x,p.y,utop(p)+12,label+' '+e.pts+'/'+max,'#ebcd9a',12,{life:.58});
+return
+}
+if(kind==='ward'||kind==='dawn')return;
+if(kind==='rift'){
+const a=Math.atan2(y-p.y,x-p.x);
+g.khWeaponCrack={a,x,y,at:g.t};
+burst(x,y,7,8,'gold',77,3,.4,42)
+}else if(kind==='verdict'){
+beam([x+15,y-30,175],[x,y,5],rgb,.32);
+if(!FX.low)beam([x-20,y-20,125],[x,y,15],rgb,.2);
+ring(x,y,10,104,.48,rgb,3);
+burst(x,y,6,9,'gold',86,4,.47,48)
+}else if(kind==='devour'){
+beam([p.x,p.y,43],[x,y,utop(t)*.5],rgb,.25);
+ring(x,y,72,8,.38,rgb,3);burst(x,y,23,9,'violet',62,4,.49,37)
+}else if(kind==='spring'){
+for(const v of g.party)if(v.alive&&dist(v,p)<=HEAL_RANGE){
+ring(v.x,v.y,8,37,.6,rgb,2);
+if(!FX.low)burst(v.x,v.y,5,4,'green',21,3,.72,63)
+}
+}else ring(x,y,18,kind==='frenzy'?64:160,.5,rgb,3);
+ftext(x,y,utop(t)+15,buff||({devour:'噬魂',rift:e.pts===30?'开天 · 斩杀':'开天'})[kind]||label,'#eed5ad',14,{life:.83})
+}
+function khWeaponGround(c,g,z){
+const u=g.player,s=u.khSoul,key=u.flags.khForm,def=KH_WEAPON_FX[key];
+if(!def||!u.alive)return;
+const crack=key==='warrior1'&&g.khWeaponCrack,age=crack?g.t-crack.at:0;
+if(crack&&age>=.49){g.khWeaponCrack=null;return}
+if(!crack&&!(s?.key===key&&s.until>g.t))return;
+const field=key==='paladin0'||key==='priest1',center=crack||(field?s:u);
+const [x,y]=W2S(center.x,center.y);
+c.save();c.translate(x,y);c.scale(z,z*KY);
+c.strokeStyle=c.fillStyle='rgb('+def[2]+')';c.lineCap='round';
+if(crack){
+c.rotate(crack.a);c.globalAlpha=.87*(1-age/.49);c.lineWidth=4;
+c.beginPath();c.moveTo(-59,0);c.lineTo(-27,-8);c.lineTo(-15,6);c.lineTo(15,-8);c.lineTo(31,6);c.lineTo(110,0);
+c.moveTo(15,-8);c.lineTo(27,-29);c.lineTo(61,-50);
+c.moveTo(-15,6);c.lineTo(9,33);c.lineTo(52,46);c.stroke()
+}else{
+const a=Math.min(1,(s.until-g.t)*2);
+if(field){
+c.globalAlpha=.07*a;c.beginPath();c.arc(0,0,160,0,TAU);c.fill();
+c.globalAlpha=.64*a;c.lineWidth=2.5;c.stroke();
+const trigram=key==='priest1';
+for(let i=0;i<8;i++){
+c.rotate(TAU/8);c.beginPath();
+if(trigram){
+for(let j=0;j<3;j++){
+const r=141-j*6;c.moveTo(-13,r);
+if(i&(1<<j)){c.lineTo(-3,r);c.moveTo(3,r)}
+c.lineTo(13,r)
+}
+}else{
+c.moveTo(0,149);c.lineTo(-12,137);c.lineTo(0,129);c.lineTo(12,137);c.closePath()
+}
+c.stroke()
+}
+}else if(key==='warrior2'){
+c.rotate(g.t*5);c.globalAlpha=.7*a;
+for(let i=0;i<2;i++){
+c.beginPath();c.arc(0,0,48,-.87,.94);c.quadraticCurveTo(51,4,21,-29);c.fill();c.rotate(Math.PI)
+}
+}else if(key==='priest0'){
+c.globalAlpha=.58*a;c.lineWidth=2.5;c.rotate(g.t*.5);
+for(let i=0;i<5;i++){
+c.rotate(TAU/5);c.beginPath();c.moveTo(0,22);c.quadraticCurveTo(-21,35,0,55);
+c.quadraticCurveTo(21,35,0,22);c.stroke()
+}
+}
+}
+c.restore()
+}
 const FONT = '"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif', FONTN = '"Avenir Next Condensed","DIN Condensed","Arial Narrow","PingFang SC",system-ui,sans-serif', FONTS = '"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif';
 const SK_WHEEL = [[0,0,32], [-76,5,25], [-58,-57,25], [3,-79,25], [-137,-33,23], [-111,-94,24], [-52,-131,24]];
 const SK_BOON = { x:4, y:-143, r:22 };
@@ -46642,12 +47000,16 @@ c.restore()
 function khShieldNow(u,g) {return khPathWallNow(g,u)+(u.shield||0)+(u.khUntil>g.t?u.khShell||0:0)}
 function khLegendFX(g,e) {
 const p=g.player,t=g.byId[e.t]||p;
+if(p.flags?.khForm){
+if(e.key!==p.flags.khForm)return;
+if(e.kind!=='ward'&&e.kind!=='dawn')return khWeaponEvent(g,e,p,t)
+}
 if(e.kind==='charge'){
 const name=p.cls==='mage'?'潮汐':p.cls==='hunter'?'日炎':'山岳';
 ftext(p.x,p.y,utop(p)+13,name+' · '+e.pts,'#ffd592',12,{life:.68});
 return
 }
-const it=ITEM[KH_LEGEND[p.cls]];
+const it=khLegendView(ITEM[p.flags?.khWeapon||KH_LEGEND[p.cls]],p);
 if(!it)return;
 const rgb=({ward:'137,244,213',dawn:'255,196,104',sun:'255,164,72',shade:'213,148,241',sea:'97,210,240'})[e.kind];
 if(!rgb)return;
@@ -46848,7 +47210,8 @@ const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
 if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
 if(khPathWallNow(G,u)>0){const w=u.khPathWall;add({k:'khPathWall',n:w.name,ic:'ward',good:true,t:w.until-G.t,T:w.dur,d:'还能吸收 '+stR(w.amount)+' 点伤害，先于普通护盾结算。'})}
 if(u.khShell>0&&u.khUntil>G.t)add({k:'khShell',n:'传说护盾',ic:'ward',good:true,t:u.khUntil-G.t,T:6,d:'还可吸收 '+stR(u.khShell)+' 点伤害，普通护盾在其后结算。'});
-const soul=u.khSoul;
+if(u.flags?.khForm)khWeaponStatus(G,u,add);
+const soul=u.flags?.khForm?null:u.khSoul;
 if(soul?.points&&u.flags?.khLegend){
 const cls=u.flags.khLegend,it=ITEM[KH_LEGEND[cls]],time=cls==='mage'?Math.max(0,soul.last+5-G.t):0;
 add({k:'khCharge',n:it.n,ic:cls==='hunter'?'aim':cls==='mage'?'gem':'ward',good:true,st:soul.points,stk:true,t:time,T:time?5:0,d:it.legendText})
@@ -47279,22 +47642,22 @@ case 'pot': drawIcon(c, 'potion', 0, 0, 1, col); break;
 c.restore();
 }
 function paintIcons(root) {
-for (const cv of root.querySelectorAll('canvas[data-it]')) { const it = ITEM[cv.dataset.it]; if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
+for (const cv of root.querySelectorAll('canvas[data-it]')) { const base=ITEM[cv.dataset.it], it=cv.dataset.formTi!=null?khLegendFormView(base,+cv.dataset.formTi):khLegendView(base,CH); if (it) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawItemIcon(c, it, cv.width / 2, cv.height / 2, cv.width / 28) } }
 for (const cv of root.querySelectorAll('canvas[data-sk]')) { const sk = SK[cv.dataset.sk], c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.art || sk.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || cv.dataset.tone || sk.col) }
 for (const cv of root.querySelectorAll('canvas[data-ic]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawIcon(c, cv.dataset.ic, cv.width / 2, cv.height / 2, cv.width / 28, cv.dataset.col || '#e8d8ac') }
 for (const cv of root.querySelectorAll('canvas[data-ui]')) { const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); drawUiIcon(c, cv.dataset.ui, cv.width / 2, cv.height / 2, cv.width / 30, cv.dataset.col) }
 for (const cv of root.querySelectorAll('canvas[data-mob]')) paintMob(cv, cv.dataset.mob);
 for (const cv of root.querySelectorAll('canvas[data-look]')) { const [k, r, f, w] = cv.dataset.look.split('|'), L = w === 'me' && CH ? heroLook(CH) : w && w[0] === 'b' ? heroLook({ kind: 'bot', cls: k, race: r, fac: f, lv: parseInt(w.slice(1)) || 1, name: w.slice(w.indexOf(':') + 1) }) : w?.startsWith('n:') ? mkLook(k,r,f,0,w.slice(2)) : mkLook(k,r,f); paintLook(cv, L, cv.dataset.bust === '1', undefined, cv.dataset.glow === '1') }
-for (const cv of root.querySelectorAll('canvas[data-wear]')) { const it = ITEM[cv.dataset.wear]; if (!it || !CH) continue; const eq = Object.assign({}, CH.eq); eq[it.slot] = it.id; const L = WEAR.look(CH.cls, CH.race, CH.fac, eq); paintLook(cv,L,it.slot==='head') }
+for (const cv of root.querySelectorAll('canvas[data-wear]')) { const it = ITEM[cv.dataset.wear]; if (!it || !CH) continue; const eq = Object.assign({}, CH.eq); eq[it.slot] = it.id; const L = WEAR.look(CH.cls, CH.race, CH.fac, eq, CH); paintLook(cv,L,it.slot==='head') }
 for (const cv of root.querySelectorAll('canvas[data-city]')) paintCityThumb(cv, cv.dataset.city);
 for (const cv of root.querySelectorAll('canvas[data-spr]')) { const c = cv.getContext('2d'), sp = cv.dataset.spr === 'gate' ? spr('gate', () => bakeGate(1.6)) : PIC_SPR[cv.dataset.spr] ? spr('pic_' + cv.dataset.spr, PIC_SPR[cv.dataset.spr]) : spr('relic', () => bakeRelic(2)), k = Math.min(cv.width / sp.cv.width, cv.height / sp.cv.height) * .92; const g = c.createRadialGradient(cv.width / 2, cv.height * .6, 4, cv.width / 2, cv.height * .6, cv.height * .8); g.addColorStop(0, 'rgba(84,70,56,.85)'); g.addColorStop(1, 'rgba(20,18,16,0)'); c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(sp.cv, (cv.width - sp.cv.width * k) / 2, (cv.height - sp.cv.height * k) / 2, sp.cv.width * k, sp.cv.height * k) }
 }
 const cvs = (attr, w, h, cls) => '<canvas ' + attr + ' width="' + w * 2 + '" height="' + (h || w) * 2 + '" style="width:' + w + 'px;height:' + (h || w) + 'px"' + (cls ? ' class="' + cls + '"' : '') + '></canvas>';
 const tile = (ui, label, val, cls) => '<div class="tile' + (cls ? ' ' + cls : '') + '">' + cvs('data-ui="' + ui + '"', 20) + '<span><small>' + label + '</small><b>' + val + '</b></span></div>';
-const itName = id => '<span class="q' + ITEM[id].q + '">' + ITEM[id].n + '</span>';
+const itName = id => '<span class="q' + ITEM[id].q + '">' + khLegendView(ITEM[id],CH).n + '</span>';
 function itStats(it) { return khItemLines(it,CH) }
 function itDesc(it) { return khGearInfo(CH,it) }
-const itTile = (id, sm) => '<span class="rw q' + ITEM[id].q + '">' + cvs('data-it="' + id + '"', sm ? 20 : 26) + ITEM[id].n + '</span>';
+const itTile = (id, sm) => '<span class="rw q' + ITEM[id].q + '">' + cvs('data-it="' + id + '"', sm ? 20 : 26) + khLegendView(ITEM[id],CH).n + '</span>';
 const KH_TITLE_RIDERS=[
 ['warrior','human','seal','horse','#793f2d','#ffc566'],
 ['mage','zhong','star','kunpeng','#23465f','#80deff'],
@@ -50171,7 +50534,7 @@ const yy = y+52+i*rh, cy = yy+(rh-2)/2, sh = R.tot>0?r.v/R.tot:0;
 c.fillStyle = '#29251f'; c.fillRect(x+24,yy,w-30,rh-2);
 c.fillStyle = heal ? '#316645' : '#753e2e'; c.fillRect(x+24,yy,(w-30)*Math.min(1,sh),rh-2);
 if (r.k!=='rest') metIcon(c,r.k,x+14,cy,Math.min(16,rh-2),u.flags);
-const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || (SK[r.k] && khBarName(r.k,SK[r.k],u.flags)) || ITEM[r.k]?.n || r.k;
+const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || (SK[r.k] && khBarName(r.k,SK[r.k],u.flags)) || khLegendView(ITEM[r.k],u)?.n || r.k;
 khMeterText(c,nm,x+27,cy+3.5,w-(small?144:156),'#faf0db',10);
 khMeterText(c,metFmt(r.v),right-(small?71:81),cy+3.5,small?39:46,'#eee2cc',10,'right');
 khMeterText(c,(sh*100).toFixed(sh<.1?1:0)+'%',right-(small?40:47),cy+3.5,small?29:32,'#fff',10,'right');
@@ -53364,7 +53727,7 @@ function khDropCard(rolls,before){
 const won=rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold');
 if(!won.length)return '';
 won.sort((a,b)=>ITEM[b.id].q-ITEM[a.id].q||Number(!!b.firstEpic)-Number(!!a.firstEpic)||Number(!!b.worn)-Number(!!a.worn));
-const r=won[0],it=ITEM[r.id],was=ITEM[r.before??before[r.slot||it.slot]],usable=mayEquip(CH,it);
+const r=won[0],it=khLegendView(ITEM[r.id],CH),was=khLegendView(ITEM[r.before??before[r.slot||it.slot]],CH),usable=mayEquip(CH,it);
 if(it.q<2)return '';
 const attrs=[['il','装等'],['pow',khMainName(CH.cls,roleOfChar(CH))],['sta','耐力'],['arm','护甲']];
 const delta=(n,v)=>v?'<span style="color:'+(v>0?'#90dc9c':'#ee9b87')+'">'+n+(v>0?' +':' ')+v+'</span>':'';
@@ -53620,8 +53983,8 @@ function khLootHeader(q) {
     (q.orTrial?'<div class="khl-hint ok">'+esc(q.orTrial)+'</div>':'');
 }
 function khRollPanel(q,view) {
-  const index=view ?? q.index, r=q.rolls[index], it=ITEM[r.id], baseline=r.gear ? {...CH,eq:r.gear} : CH;
-  const slot=r.slot||khEquipSlot(baseline,it), old=ITEM[r.before??baseline.eq[slot]];
+  const index=view ?? q.index, r=q.rolls[index], it=khLegendView(ITEM[r.id],CH), baseline=r.gear ? {...CH,eq:r.gear} : CH;
+  const slot=r.slot||khEquipSlot(baseline,it), old=khLegendView(ITEM[r.before??baseline.eq[slot]],baseline);
   const use=khCanNeed(CH,it), type=it.setCls?clsN(it.setCls,CH.fac):it.at?AT_N[it.at]:it.wt?WT_N[it.wt]:'';
   const tryOn=use && ['weapon','head','shoulder','hands','legs','feet','chest','back'].includes(it.slot)?cvs('data-wear="'+it.id+'"',48,54):'';
   const slotLabel=view!==undefined?'原装备':'身上';
@@ -55950,8 +56313,9 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 
 function khGearInfo(ch,it,opt={}) {
 if(!it)return '';
+it=opt.formTi!=null?khLegendFormView(it,opt.formTi):khLegendView(it,ch);
 const set=khSetInfo(ch,it), tone=it.q>=4?'#ffac54':it.q===3?'#cc94fc':it.q===2?'#78b4ff':QCOL[it.q];
-const typ=it.wt?WT_N[it.wt]:it.at?AT_N[it.at]:'';
+const typ=it.shape||(it.wt?WT_N[it.wt]:it.at?AT_N[it.at]:'');
 const role=it.setCls?clsN(it.setCls,ch.fac)+'专用':'';
 const slot=it.slot==='ring'?'戒指':it.slot==='trinket'?'饰品':SLOT_N[it.slot];
 const req=it.minLv||it.lv||0;
@@ -55963,6 +56327,7 @@ const extra=[...new Set([desc,it.legendText])].filter(v=>typeof v==='string'&&v.
 const sub=[QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
 let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(orStep?' · '+orStep.n:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
 h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
+if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · 随主修切换，三系共用升阶进度</div>';
 if(set){
 if(opt.allSet){
 h+='<div class="khFSet"><b class="gold">T'+set.tier+' · '+set.name+'　'+set.count+(opt.compare&&set.next>set.count?' → '+set.next:'')+'/6</b>';
@@ -55977,7 +56342,7 @@ const KH_FIT_LEFT=['head','shoulder','chest','wrist','hands','legs','feet'];
 const KH_FIT_RIGHT=['neck','back','ring','ring2','trinket','trinket2','weapon'];
 function khFitLabel(s){return ({ring:'戒指 Ⅰ',ring2:'戒指 Ⅱ',trinket:'饰品 Ⅰ',trinket2:'饰品 Ⅱ'})[s]||SLOT_N[s]||s}
 function khFitTile(slot) {
-const id=CH.eq[slot], it=ITEM[id], selected=ITEM_SEL==='e:'+slot;
+const id=CH.eq[slot], it=khLegendView(ITEM[id],CH), selected=ITEM_SEL==='e:'+slot;
 const label=khFitLabel(slot), title=label+'　'+(it?it.n+'　装等 '+it.il:'空位');
 return '<button class="khFSocket'+(it?'':' empty')+(selected?' active':'')+'" data-khslot="'+slot+'" title="'+esc(title)+'" aria-label="'+esc(title)+'">'+
 (it?'<span class="khFIcon" style="border-color:'+QCOL[it.q]+'99">'+cvs('data-it="'+id+'"',32)+'</span>':'<i>'+label+'</i>')+
@@ -56030,6 +56395,7 @@ page+='<section class="khFSide"><div class="scroll">'+(slot?'<div class="khFBar"
 return page+'</div>'
 }
 function khFitDelta(ch,it,old){
+it=khLegendView(it,ch);old=khLegendView(old,ch);
 const empty=!old, diffs=[];
 if(empty){old={};diffs.push('<span class="ok">空位装备后</span>')}
 const put=(name,a,b,d=0)=>{
@@ -56068,7 +56434,7 @@ let h='<div class="khFBTop"><span class="rw gold">'+cvs('data-ui="gold"',17)+num
 '<button class="btn sm" data-khf="junk"'+(junk.length?'':' disabled')+'>卖掉杂物'+(junk.length?' +'+jg:'')+'</button></div>';
 h+='<div class="khFTop khFBWrap"><div class="khFGrid scroll">';
 for(let j=0;j<khBagCap(CH);j++){
-const x=CH.bag[j], item=ITEM[x];
+const x=CH.bag[j], item=khLegendView(ITEM[x],CH);
 if(!item){h+='<div class="khFItem e"></div>';continue}
 const protect=khFitProtected(CH,x)&&!khFitSpares(CH,x);
 h+='<button class="khFItem'+(j===sel?' active':'')+'" aria-label="'+esc(item.n)+'" title="'+esc(item.n)+'" data-khbag="'+j+'" style="border-color:'+QCOL[item.q]+'88">'+
@@ -56127,7 +56493,7 @@ if(a)buttons.push({t:'整套试穿',fn:()=>khSetsPage(()=>khFitTry(it,slot),it.s
 if(typeof khCollectionPage==='function')buttons.push({t:'查看图鉴',fn:()=>khCollectionPage(()=>khFitTry(it,slot),it.legend||it.khOrange?'legend':it.setTier?'set':'item',it.id)});
 buttons.push({t:'返回',fn:khFitBack});
 popup('试穿',h,buttons);
-const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq))
+const cv=$('#khTrialGear');if(cv?.getContext)khFitPortrait(cv,WEAR.look(cls,CH.race,CH.fac,eq,mine?CH:null))
 }
 function khFitChooser(msg=''){
 const locked=khGearLocked(CH);
@@ -56149,7 +56515,7 @@ const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配�
 popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
 for(let i=0;i<3;i++){
 const p=CH.khFits?.[i],cv=$('#khFitPortrait'+i);
-if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq));
+if(p&&cv?.getContext)khFitPortrait(cv,WEAR.look(CH.cls,CH.race,CH.fac,p.eq,p.khWarrior?khLegendFormView(ITEM[p.eq.weapon],i):CH));
 }
 for(const b of $$('#pbody [data-khapply]'))b.onclick=()=>{
 const i=+b.dataset.khapply,linked=CH.khFits?.[i]?.khWarrior;
@@ -56313,7 +56679,7 @@ function khVanityPage(back=khFitBack){
   const root=$('#pbody .khV'),get=q=>root.querySelector(q),cv=get('.khVModel canvas');
   function select(s){
     slot=s;
-    options=eq[s]?khVanityOptions(ch,s):[];
+    options=eq[s]?khVanityOptions(ch,s).map(it=>khLegendView(it,ch)):[];
     const worn=options.findIndex(it=>it.id===eq[s]);
     if(worn>0)options.unshift(options.splice(worn,1)[0]);
     page=Math.max(0,Math.floor(options.findIndex(it=>it.id===idOf(s))/4));
@@ -56323,7 +56689,7 @@ function khVanityPage(back=khFitBack){
     get('[data-khv="preview"]').setAttribute('aria-pressed',!base);
     khFitPortrait(cv,khVanityLook(ch,base?{}:draft));
     const label=get('.khVLabel');
-    const item=eq[slot]&&ITEM[base?eq[slot]:idOf(slot)];
+    const item=eq[slot]&&khLegendView(ITEM[base?eq[slot]:idOf(slot)],ch);
     const tone=!base&&khVanityDyeable(ch,slot,draft)&&draft[slot]?.dye;
     label.innerHTML='<b>'+esc(item?.n||SLOT_N[slot]+' · 空位')+'</b><small>'+
       (base?'实穿原貌':item?(tone?KH_DYES[tone].n:'原色')+' · '+SLOT_N[slot]:'未装备')+'</small>';
@@ -56519,7 +56885,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const tabOf=id=>khCatalogMount(id)?'mount':ITEM[id]?.setTier?'set':ITEM[id]?.legend||ITEM[id]?.khOrange?'legend':ITEM[id]?.khRare?'rare':'item';
   const tierOrder={legends:0,mounts:1,rares:2,sets:3,base:4}, size=15;
   const icon=(id,n)=>khCatalogMount(id)?cvs('data-jride="'+id+'"',n,n):cvs('data-it="'+id+'"',n);
-  const tag=id=>'<b class="q'+khCatalogItem(id).q+'">'+esc(khCatalogItem(id).n)+'</b>';
+  const tag=id=>'<b class="q'+khCatalogItem(id).q+'">'+esc(khLegendView(khCatalogItem(id),ch).n)+'</b>';
   const mark=id=>wanted(id)?'<i class="jStar">★</i>':'';
   const heading=label=>'<div class="jLabel">'+label+'</div>';
   const hold=id=>'<small class="'+(owned(id)?'jHave':'')+'">'+(owned(id)||'未获得')+'</small>';
@@ -56571,7 +56937,12 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     }else{
       const can=usable(id);
       const view=can?ch:{...ch,cls:it.setCls||CLS_LIST.find(c=>canUse(c,it))||ch.cls,tal:{}};
-      body='<div class="jProp">'+icon(id,55)+'<div>'+khGearInfo(view,it,{allSet:true})+'</div></div>';
+      const forms=it.legend&&KH_LEGEND_FORMS[it.setCls];
+      const ti=forms?(state.formCls===it.setCls?state.formTi:ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
+      const tabs=forms?'<div class="jForms"><small>形态预览</small>'+TREE[it.setCls].map((t,i)=>
+        '<button data-jform="'+i+'" aria-pressed="'+(ti===i)+'">'+t.n+'</button>').join('')+'</div>':'';
+      const picture=forms?cvs('data-it="'+id+'" data-form-ti="'+ti+'"',55):icon(id,55);
+      body=tabs+'<div class="jProp">'+picture+'<div>'+khGearInfo(view,it,{allSet:true,formTi:ti})+'</div></div>';
     }
     return '<div class="jActions">'+hold(id)+(!usable(id)?'<small>职业不符</small>':'')+'<i></i>'+action+wish+'</div>'+
       (it?.khOrange?orangeRanks(it):'')+firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
@@ -56769,6 +57140,9 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       if(!b||b.disabled||!root.isConnected||ch!==CH)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
+      if(d.jform!==undefined&&ITEM[state.id]?.legend&&[0,1,2].includes(+d.jform)){
+        state.formTi=+d.jform;state.formCls=ITEM[state.id].setCls;draw(true);return
+      }
       if(d.jtab) {state=initial(d.jtab,'',state.heroic);prior=null}
       else if(d.jmode){
         const hero=d.jmode==='heroic';
@@ -56883,6 +57257,9 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 @keyframes khOrBloom{0%{transform:scale(.7)}36%{transform:scale(1.23)}50%{transform:scale(.99);box-shadow:0 0 55px 40px #ffd785;filter:brightness(2)}100%{transform:scale(1);box-shadow:0 0 20px #e29f42}}
 @keyframes khOrCrack{0%,22%,100%{opacity:0}50%{opacity:1;transform:scale(1.28)}}
 @media(prefers-reduced-motion:reduce){.jOrRise canvas,.jOrRise div::after{animation:none;opacity:1}.jOrRise div::after{display:none}}
+.jForms{display:flex;align-items:center;gap:5px;margin:6px 0 3px;color:#bda784}
+.jForms button{flex:1;height:32px;padding:0 3px;border:1px solid #675236;border-radius:5px;background:#241e1a;color:#e0cfb4}
+.jForms button[aria-pressed="true"]{color:#ffe4a0;border-color:#bc8c48;background:#503722}
 .jProp{display:flex;align-items:flex-start;gap:9px;padding:8px 3px 7px}
 .jProp>canvas{border-radius:3px;background:#120f0c;box-shadow:0 0 0 1px #674a30}
 .jProp>div{flex:1;min-width:0}

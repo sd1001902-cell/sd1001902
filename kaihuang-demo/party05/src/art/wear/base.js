@@ -174,10 +174,17 @@
     const tier=it.tier||0,i=(tier+hash(it.id)%10)%10,hue=clothDyes[i];
     return [hue,mix(hue,'#21171a',.48),tier<7?'#d8c2a2':'#e4bd6f',clothDyes[(i+5)%10]];
   }
-  function spec(id, cls, fac) {
-    const it = typeof ITEM !== 'undefined' ? ITEM[id] : null; if (!it || !VIS[it.slot]) return null;
-    if (it.heroic || it.ks) return spec(it.baseId,cls,fac);
-    const key = id + '|' + cls + '|' + fac; if (SC[key]) return SC[key];
+  // 同一把武器随主修换形。单件缓存与全身缓存都要区分形态，不能改写原始物品。
+  function weaponView(id,actor){
+    const it=typeof ITEM!=='undefined'&&ITEM[id];
+    if(!it?.legend||typeof khLegendView!=='function')return null;
+    return actor?.khForm&&actor.setCls===it.setCls?actor:khLegendView(it,actor)
+  }
+  function spec(id, cls, fac, actor) {
+    const raw = typeof ITEM !== 'undefined' ? ITEM[id] : null; if (!raw || !VIS[raw.slot]) return null;
+    if (raw.heroic || raw.ks) return spec(raw.baseId,cls,fac,actor);
+    const it = raw.legend ? weaponView(id,actor)||raw : raw;
+    const key = id + '|' + cls + '|' + fac + (it.khForm?'|'+it.khForm:''); if (SC[key]) return SC[key];
     const I = idiom(cls, fac), U = it.look || WEAR_U[id] || null, v = hash(id), slot = it.slot, IK = iconOf(it);
     /* 精致程度：白装 0；绿装 1–5（五档以上都是 5，靠配色和 alt 分开）；蓝装 6，紫装 7 */
     const e = U && U.e !== undefined ? U.e : it.q <= 0 ? 0 : it.q === 1 ? Math.min(5, 1 + IK.t) : it.q === 2 ? 6 : 7;
@@ -200,6 +207,10 @@
     if (slot === 'weapon') { const wt = it.wt, own = typeof CLS !== 'undefined' && CLS[cls] && CLS[cls].wt === wt, k0 = I.O.wp === 'yue' ? 'gua' : I.O.wp; s.k = own || !WKIND[wt] ? k0 : WKIND[wt][I.E]; s.off = own || !WKIND[wt] ? I.O.off || null : (WOFF[wt] || [])[I.E] || null }
     else if (slot === 'head') { s.k = I.O.helm; headMeta(s) }
     else { const own = !it.at || MAT[I.O.body] === it.at; s.k = own ? I.O.body : BODY[it.at][I.E]; s.mat = it.at || MAT[I.O.body] }
+    if(it.khForm){
+      s.khForm=it.khForm;
+      s.off=it.khForm==='warrior0'?'kite':it.khForm==='paladin0'?'sun':it.khForm==='warrior2'?'dagger':null;
+    }
     s.c1f = dk(s.c1, .8);
     if (slot === 'hands' || slot === 'feet') { s.ca = s.c1; s.caf = s.c1f }
     if (slot === 'legs') { s.pants = s.k === 'lamellar' ? '#2a2420' : s.k === 'plate' ? s.c2 : s.k === 'robe' || s.k === 'hanfu' ? dk(s.c1, .6) : s.u ? s.c1 : dk(s.c1, .86); s.pantsF = dk(s.pants, .8) }
@@ -226,9 +237,11 @@
   /* 什么都没穿的那个部位：粗布衣裤 */
   const PLAIN = { chest: { e: 0, hi: 0, v: 0, u: null, k: 'tunic', mat: 'cloth', c1: '#7a6a54', c2: '#4e4234', c3: '#a08c6c', c4: '#5a4e40', c1f: '#625543' }, legs: { e: 0, hi: 0, v: 0, u: null, k: 'tunic', mat: 'cloth', c1: '#6a5c48', c2: '#4e4234', c3: '#8a7a5e', c4: '#4e4234', c1f: '#554a3a', pants: '#4e4234', pantsF: '#3e352a' } };
   /* 一身装备 → 一个长相。eq = { weapon, head, chest, hands, legs, feet, shoulder, back }（装备 id，缺的就是没穿） */
-  function look(cls, race, fac, eq) {
-    eq = eq || {}; const key = cls + '|' + race + '|' + fac + '|' + (eq.weapon || '') + '|' + (eq.head || '') + '|' + (eq.chest || '') + '|' + (eq.hands || '') + '|' + (eq.legs || '') + '|' + (eq.feet || '')+'|'+(eq.shoulder||'')+'|'+(eq.back||''); if (LC[key]) return LC[key];
-    const I = idiom(cls, fac), L0 = FIG.look(race, I.key, 0), g = {}; for (const s in VIS) g[s] = eq[s] ? spec(eq[s], cls, fac) : null;
+  function look(cls, race, fac, eq, actor) {
+    eq = eq || {};
+    const view=eq.weapon&&weaponView(eq.weapon,actor);
+    const key = cls + '|' + race + '|' + fac + '|' + (eq.weapon || '') + '|' + (eq.head || '') + '|' + (eq.chest || '') + '|' + (eq.hands || '') + '|' + (eq.legs || '') + '|' + (eq.feet || '')+'|'+(eq.shoulder||'')+'|'+(eq.back||'')+(view?.khForm?'|'+view.khForm:''); if (LC[key]) return LC[key];
+    const I = idiom(cls, fac), L0 = FIG.look(race, I.key, 0), g = {}; for (const s in VIS) g[s] = eq[s] ? spec(eq[s], cls, fac,view) : null;
     const ch = g.chest || PLAIN.chest, lg = g.legs || PLAIN.legs, hd = g.head, wp = g.weapon, body = ch.k, n = [g.head, g.chest, g.legs, g.hands, g.feet, g.weapon].reduce((a, s) => a + (s ? s.e : 0), 0) / 6;
     const G = { wp, head: hd, shoulder: g.shoulder, back: g.back, chest: ch, legs: lg, feet: g.feet, hands: g.hands, body, wpK: wp ? wp.k : null, offK: wp ? wp.off : null, wpHi: wp ? wp.hi : 0, fx: wp && wp.fx || null,
       hi: n >= 5.2 ? 2 : n >= 3 ? 1 : 0, hairO: { helm: hd ? hd.cover : '' }, bun: !hd || hd.cover === 'guan' || hd.k === 'circlet', maskCol: ch.c2,

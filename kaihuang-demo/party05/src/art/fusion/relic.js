@@ -29,7 +29,8 @@ function relic(A,x,y,rotation,scale=1,off=false){
   }
   let k;
   if(off&&s.off!=='dagger')k=4.26;
-  else if(s.k==='dagger')k=3.18;
+  else if(s.khForm==='warrior2'||s.k==='dagger')k=3.18;
+  else if(s.khForm==='paladin1')k=3.55;
   else if(s.k==='sword'||s.k==='dao')k=3.42;
   else if(s.k==='hammer'||s.k==='gua')k=u==='q1_mace'?2.88:3.17;
   else k=u==='q5_staff'||u==='r6_staff'?3.51:3.91;

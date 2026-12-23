@@ -28,7 +28,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   const tabOf=id=>khCatalogMount(id)?'mount':ITEM[id]?.setTier?'set':ITEM[id]?.legend||ITEM[id]?.khOrange?'legend':ITEM[id]?.khRare?'rare':'item';
   const tierOrder={legends:0,mounts:1,rares:2,sets:3,base:4}, size=15;
   const icon=(id,n)=>khCatalogMount(id)?cvs('data-jride="'+id+'"',n,n):cvs('data-it="'+id+'"',n);
-  const tag=id=>'<b class="q'+khCatalogItem(id).q+'">'+esc(khCatalogItem(id).n)+'</b>';
+  const tag=id=>'<b class="q'+khCatalogItem(id).q+'">'+esc(khLegendView(khCatalogItem(id),ch).n)+'</b>';
   const mark=id=>wanted(id)?'<i class="jStar">★</i>':'';
   const heading=label=>'<div class="jLabel">'+label+'</div>';
   const hold=id=>'<small class="'+(owned(id)?'jHave':'')+'">'+(owned(id)||'未获得')+'</small>';
@@ -80,7 +80,12 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     }else{
       const can=usable(id);
       const view=can?ch:{...ch,cls:it.setCls||CLS_LIST.find(c=>canUse(c,it))||ch.cls,tal:{}};
-      body='<div class="jProp">'+icon(id,55)+'<div>'+khGearInfo(view,it,{allSet:true})+'</div></div>';
+      const forms=it.legend&&KH_LEGEND_FORMS[it.setCls];
+      const ti=forms?(state.formCls===it.setCls?state.formTi:ch.cls===it.setCls?(khSpec(ch)?.ti??0):0):null;
+      const tabs=forms?'<div class="jForms"><small>形态预览</small>'+TREE[it.setCls].map((t,i)=>
+        '<button data-jform="'+i+'" aria-pressed="'+(ti===i)+'">'+t.n+'</button>').join('')+'</div>':'';
+      const picture=forms?cvs('data-it="'+id+'" data-form-ti="'+ti+'"',55):icon(id,55);
+      body=tabs+'<div class="jProp">'+picture+'<div>'+khGearInfo(view,it,{allSet:true,formTi:ti})+'</div></div>';
     }
     return '<div class="jActions">'+hold(id)+(!usable(id)?'<small>职业不符</small>':'')+'<i></i>'+action+wish+'</div>'+
       (it?.khOrange?orangeRanks(it):'')+firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
@@ -278,6 +283,9 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       if(!b||b.disabled||!root.isConnected||ch!==CH)return;
       const d=b.dataset, go=d.jgo;
       sfx('click');
+      if(d.jform!==undefined&&ITEM[state.id]?.legend&&[0,1,2].includes(+d.jform)){
+        state.formTi=+d.jform;state.formCls=ITEM[state.id].setCls;draw(true);return
+      }
       if(d.jtab) {state=initial(d.jtab,'',state.heroic);prior=null}
       else if(d.jmode){
         const hero=d.jmode==='heroic';
@@ -392,6 +400,9 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 @keyframes khOrBloom{0%{transform:scale(.7)}36%{transform:scale(1.23)}50%{transform:scale(.99);box-shadow:0 0 55px 40px #ffd785;filter:brightness(2)}100%{transform:scale(1);box-shadow:0 0 20px #e29f42}}
 @keyframes khOrCrack{0%,22%,100%{opacity:0}50%{opacity:1;transform:scale(1.28)}}
 @media(prefers-reduced-motion:reduce){.jOrRise canvas,.jOrRise div::after{animation:none;opacity:1}.jOrRise div::after{display:none}}
+.jForms{display:flex;align-items:center;gap:5px;margin:6px 0 3px;color:#bda784}
+.jForms button{flex:1;height:32px;padding:0 3px;border:1px solid #675236;border-radius:5px;background:#241e1a;color:#e0cfb4}
+.jForms button[aria-pressed="true"]{color:#ffe4a0;border-color:#bc8c48;background:#503722}
 .jProp{display:flex;align-items:flex-start;gap:9px;padding:8px 3px 7px}
 .jProp>canvas{border-radius:3px;background:#120f0c;box-shadow:0 0 0 1px #674a30}
 .jProp>div{flex:1;min-width:0}

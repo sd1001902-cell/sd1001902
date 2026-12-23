@@ -22,7 +22,7 @@ const WEAR = (() => {
 /* @include art/wear/sky.js */
 /* @include art/wear/field.js */
   // 只替换画笔会读取的外观，不在共享 spec 或原始 look 上着色。
-  function vanity(base,cls,fac,plan){
+  function vanity(base,cls,fac,plan,actor){
     const real=base.G;
     let gear;
     for(const slot of KH_VANITY_SLOTS){
@@ -31,7 +31,7 @@ const WEAR = (() => {
       let s=part;
       if(row.id&&row.id!==part.id&&Object.hasOwn(ITEM,row.id)){
         const it=ITEM[row.id];
-        if(it.slot===slot&&canUse(cls,it))s=spec(row.id,cls,fac)||part;
+        if(it.slot===slot&&canUse(cls,it))s=spec(row.id,cls,fac,actor)||part;
       }
       if(row.dye&&Object.hasOwn(KH_DYES,row.dye)&&khVanityPalette(s)){
         const {c,dark,trim}=KH_DYES[row.dye];

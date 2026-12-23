@@ -124,7 +124,7 @@ function loadGame() {
   khMigrateArchives().then(()=>khArchiveList()).catch(()=>{});
   for (const c of SAVE.chars) {
     if(c.guild&&!c.guild.auto)khAutoState(c.guild);
-    talFix(c); tkFix(c); khMigrateXp(c);
+    talFix(c); tkFix(c); khMigrateXp(c);khMigrateWarriorBar(c);
     // 旧角色保留实际等级与财物。仅迁移早期误标的任务，取消所有特殊通行资格。
     const wasTrial=!!c.test;
     if(wasTrial && !c.qfix)for(const Q of QUEST){

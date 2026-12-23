@@ -644,6 +644,7 @@ function render(G, al) {
     }
     c.restore()
   }
+  if(P.flags?.khForm)khWeaponGround(c,G,Z);
   if(P.flags?.khOrT>=2)khOrTerrain(c,G,Z);
   khSuCanvas.back(c,G,Z,al);
   khOrCanvas.back(c,G,Z);

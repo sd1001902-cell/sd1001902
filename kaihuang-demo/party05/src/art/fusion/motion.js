@@ -20,7 +20,7 @@ const gestureName=Object.create(null);
 for(const name of Object.keys(flourishes))for(const id of flourishes[name])gestureName[id]=name;
 function gesture(A,hit){
   const {act,skill,p,c,sx,sy,riding}=A;
-  const mode=gestureName[skill]||act;
+  const mode=gestureName[skill]||(A.gear?.wp?.khForm==='warrior2'&&act==='slash'?'cross':act);
   const peak=act==='cast'?.62:.5;
   const wind=act?Math.sin(Math.PI*clamp(p/peak))**2:0;
   const snap=act?Math.sin(Math.PI*clamp((p-peak+.16)/.41))**2:0;

@@ -288,7 +288,7 @@ function drawMeterDet(c,G,m,u,mode,T) {
     c.fillStyle = '#29251f'; c.fillRect(x+24,yy,w-30,rh-2);
     c.fillStyle = heal ? '#316645' : '#753e2e'; c.fillRect(x+24,yy,(w-30)*Math.min(1,sh),rh-2);
     if (r.k!=='rest') metIcon(c,r.k,x+14,cy,Math.min(16,rh-2),u.flags);
-    const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || (SK[r.k] && khBarName(r.k,SK[r.k],u.flags)) || ITEM[r.k]?.n || r.k;
+    const nm = r.k==='rest'?'其余'+r.n+'项':MET_NM[r.k] || (SK[r.k] && khBarName(r.k,SK[r.k],u.flags)) || khLegendView(ITEM[r.k],u)?.n || r.k;
     khMeterText(c,nm,x+27,cy+3.5,w-(small?144:156),'#faf0db',10);
     khMeterText(c,metFmt(r.v),right-(small?71:81),cy+3.5,small?39:46,'#eee2cc',10,'right');
     khMeterText(c,(sh*100).toFixed(sh<.1?1:0)+'%',right-(small?40:47),cy+3.5,small?29:32,'#fff',10,'right');

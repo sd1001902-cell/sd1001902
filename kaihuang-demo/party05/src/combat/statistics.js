@@ -35,7 +35,7 @@ function ledBook(G, o) {
   } else {
     const src = G.byId[o.s]; if (!ledHero(src) || !(o.v > 0)) return;
     const A = ledOf(L, src.id); if (src.heal < A.sh + o.v - .5) { A.h = {}; A.sh = 0; A.ab = 0 }
-    const k = L.cu === src.id && L.ck ? L.ck : 'other'; A.h[k] = (A.h[k] || 0) + o.v; A.sh += o.v;
+    const k = o.khWeapon || (L.cu === src.id && L.ck ? L.ck : 'other'); A.h[k] = (A.h[k] || 0) + o.v; A.sh += o.v;
   }
 }
 /* 这次新出的飞行物、地面效果、陷阱、天赋放在地上的，标上来源（id 是 G.nid 发的，比进来时大的就是新的） */

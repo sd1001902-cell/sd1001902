@@ -7,7 +7,9 @@ const check=require('node:assert/strict');
 async function trial(){
   loadGame();SND_ON=false;
   toTitle=()=>{CH=G=null;uiShow('title')};
-  const mage=newChar('seal','human','mage','测试甲'),old=newChar('seal','human','warrior','测试乙');
+  let seq=0;
+  const qa=()=>'QA'+(++seq);
+  const mage=newChar('seal','human','mage',qa()),old=newChar('seal','human','warrior',qa());
   mage.lv=40;lvLearn(mage);mage.gold=731;mage.khShards=13;old.gold=87;
   check.ok(addChar(mage));check.ok(addChar(old));
   pickChar(0);check.ok(saveGame());
@@ -21,7 +23,7 @@ async function trial(){
     const eq={...common};if(i===0)eq.wrist='nt_king_wristplate_hero';
     eq[slot]=khOrangeId('warrior',i);return eq;
   });
-  const card={type:'kh05.warrior.v1',owner:mage.name,name:'镇岳',fits};
+  const card={type:'kh05.warrior.v1',owner:mage.name,name:qa(),fits};
   const raw=JSON.stringify(card),used=SAVE.chars.length;
   const open=()=>{SCREEN='transfer';CH=null;G=null;khDraft=null};
   const preview=async()=>{
@@ -42,11 +44,11 @@ async function trial(){
   await reject('{','无效 JSON');
   await reject(JSON.stringify({...card,gold:1000}),'禁止附带财产和全档数据');
   await reject(JSON.stringify({...card,fits:[fits[0],fits[0],fits[2]]}),'橙装必须和方案对应');
-  await reject(JSON.stringify({...card,owner:'测试丙'}),'非本角色文件');
+  await reject(JSON.stringify({...card,owner:qa()}),'非本角色文件');
   await reject(JSON.stringify({...card,fits:fits.slice(0,2)}),'少一套不能追加');
   const bad=JSON.parse(raw);bad.fits[2].weapon='khlegend_mage_57_hero';
   await reject(JSON.stringify(bad),'战士不允许跨职业装备');
-  while(SAVE.chars.length<CHAR_MAX)SAVE.chars.push(newChar('seal','human','priest','满栏'));
+  while(SAVE.chars.length<CHAR_MAX)SAVE.chars.push(newChar('seal','human','priest',qa()));
   await reject(raw,'满栏不可顶替角色或消耗导入资格');
   SAVE.chars.length=used;
   const before=JSON.stringify(SAVE),disk=khReadDisk();
@@ -114,7 +116,8 @@ async function trial(){
       check.equal(bar.length,SK_SLOTS);check.ok(!bar.includes(''));check.equal(new Set(bar).size,SK_SLOTS);
       for(const id of ['w_bash',...khMainSkills(ch,khSpec(ch))])check.ok(bar.includes(id),'主修栏缺少 '+id);
     }
-    check.ok(ch.otherBar.bar.includes('w_wall'),'副本栏缺少传说护盾技能');
+    check.ok(ch.otherBar.bar.includes(i?'w_rend':'w_wall'),'副本栏缺少主修技能');
+    check.equal(st.flags.khForm,'warrior'+i);
     if(!i)check.ok(st.sk.includes('w_taunt'));
     check.equal(ch.eq.weapon,'khlegend_warrior_57_hero');check.equal(ITEM[ch.eq.weapon].il,61);
     check.equal(st.flags.khLegend,'warrior');
@@ -150,6 +153,45 @@ async function trial(){
   check.ok(khFitApply(plain,1).ok);check.ok(plain.eq.chest);
   check.equal(JSON.stringify([plain.tal,plain.bar,plain.khMain]),skills);
   check.ok(!plain.khFits[1].khWarrior);
+
+  // 复现旧版输出预设。实际写入内存存档再重进，覆盖副本栏在前台和后台两种情况。
+  pickChar(used);
+  const bars=c=>[c.barSet,skillBarCopy(c),skillBarCopy(c.otherBar)];
+  function reload(){
+    const prev=CH;
+    check.ok(saveGame());loadGame();check.notEqual(CH,prev);check.equal(CH.id,prev.id);
+    khCheckImport(JSON.parse(khSerialize(SAVE)));
+  }
+  for(const ti of [1,2])for(const active of [0,1]){
+    check.ok(khFitApply(CH,ti).ok);
+    if(active)check.ok(selectSkillBar(CH,1));
+    const expected=bars(CH);
+    if(!active)check.ok(selectSkillBar(CH,1));
+    check.equal(CH.bar[3],'w_rend');check.ok(barSwap(CH,3,'w_wall'));
+    check.equal(CH.lvOff.w_rend,1);
+    if(!active)check.ok(selectSkillBar(CH,0));
+    delete CH.khWarriorBarV;
+    // 给普通战士相同的天赋和技能布局，不能仅凭栏位命中就改他的技能。
+    const normal=SAVE.chars[1],legacy=bars(CH);
+    Object.assign(normal,{lv:CH.lv,tv:CH.tv,tal:{...CH.tal},khMain:ti,barSet:active,
+      otherBar:skillBarCopy(CH.otherBar)},skillBarCopy(CH));
+    reload();
+    check.equal(khSpec(CH)?.ti,ti);check.deepEqual(pack(CH),stock);
+    check.deepEqual(bars(CH),expected,'仅修复旧预设的副本栏和裂锋卸下标记');
+    check.deepEqual(bars(SAVE.chars[1]),legacy,'普通战士布局必须保留');
+    check.equal(SAVE.chars[1].khWarriorBarV,undefined);
+
+    // 已迁移后再次手动选择铁壁，即使布局与旧预设完全相同也不应覆盖。
+    if(!active)check.ok(selectSkillBar(CH,1));
+    check.ok(barSwap(CH,3,'w_wall'));
+    if(!active)check.ok(selectSkillBar(CH,0));
+    reload();check.deepEqual(bars(CH),legacy,'迁移只执行一次');
+    // 旧版已有手动调位，保留原来的日常栏和副本栏。
+    delete CH.khWarriorBarV;
+    check.ok(barSwap(CH,0,CH.bar[1]));
+    const custom=bars(CH);
+    reload();check.deepEqual(bars(CH),custom,'已有手动布局不可覆盖');
+  }
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -167,5 +209,5 @@ const disk=new Map(),context={
 };
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 战士单角色导入预览、取消、满栏与写入回滚、重进防重、三系换装与技能、英雄套装、武器和橙装实战触发、普通方案'))
+context.result.then(()=>console.log('通过 · 战士单角色导入预览、取消、满栏与写入回滚、重进防重、三系换装与技能、英雄套装、武器和橙装实战触发、普通方案、旧输出副本栏迁移与手动布局保留'))
   .catch(e=>{console.error(e);process.exitCode=1});

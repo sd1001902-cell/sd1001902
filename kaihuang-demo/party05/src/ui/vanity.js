@@ -23,7 +23,7 @@ function khVanityPage(back=khFitBack){
   const root=$('#pbody .khV'),get=q=>root.querySelector(q),cv=get('.khVModel canvas');
   function select(s){
     slot=s;
-    options=eq[s]?khVanityOptions(ch,s):[];
+    options=eq[s]?khVanityOptions(ch,s).map(it=>khLegendView(it,ch)):[];
     const worn=options.findIndex(it=>it.id===eq[s]);
     if(worn>0)options.unshift(options.splice(worn,1)[0]);
     page=Math.max(0,Math.floor(options.findIndex(it=>it.id===idOf(s))/4));
@@ -33,7 +33,7 @@ function khVanityPage(back=khFitBack){
     get('[data-khv="preview"]').setAttribute('aria-pressed',!base);
     khFitPortrait(cv,khVanityLook(ch,base?{}:draft));
     const label=get('.khVLabel');
-    const item=eq[slot]&&ITEM[base?eq[slot]:idOf(slot)];
+    const item=eq[slot]&&khLegendView(ITEM[base?eq[slot]:idOf(slot)],ch);
     const tone=!base&&khVanityDyeable(ch,slot,draft)&&draft[slot]?.dye;
     label.innerHTML='<b>'+esc(item?.n||SLOT_N[slot]+' · 空位')+'</b><small>'+
       (base?'实穿原貌':item?(tone?KH_DYES[tone].n:'原色')+' · '+SLOT_N[slot]:'未装备')+'</small>';
