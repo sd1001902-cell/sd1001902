@@ -22,6 +22,7 @@
    range(x,id) dur(x,id)    改射程（近战技能的 x 已经是换算好的距离）、改爆发持续时间，返回新数值
    use(id,loud)             要放技能时最先问。自己处理掉就返回 castSk 的结果（'ok'、'cd'、'moving' 等），不管就别返回
    skip(id)                 自动出招（不是玩家手按）想放这一招时问，返回 true 就先不放
+   basic(id,tg)             基础自动想补基础技时问，返回 false 就先不放
    want(tg,foes,still)      自动出招每一拍先问（玩家全自动、代打、电脑队友都走这里），自己出了手就返回 true
    move(id)                 能不能边走边读条，返回 true 就能
    tick()                   每一拍
@@ -75,7 +76,7 @@ function khOrBefore(g,u,id,tg,emp){
 }
 function khOrAmount(g,u,t,amt,o){
   if(o.khOr||o.khEcho&&!o.khSkill||t.team===u.team)return amt;
-  if(u.khOrK&&!o.khPeriodic&&!o.khPoison)amt*=u.khOrK;
+  if(u.khOrK&&!o.khPeriodic&&!o.khPoison&&!o.khEcho)amt*=u.khOrK;      // khEcho 是照打出的伤害再抄一份，已经乘过
   return khOrFold(g,u,'mul',amt,t,o,khOrSkill(g,u,o))
 }
 function khOrHit(g,src,tg,v,crit,o){
