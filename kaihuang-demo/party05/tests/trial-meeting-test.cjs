@@ -15,7 +15,9 @@ function trial(){
     [khPaladinPreset(CH.fac),'khPaladinGift'],
     [khRoguePreset(CH.fac),'khRogueGift']
   ];
-  const rewards=c=>JSON.stringify([c.q,c.qd,c.xp,c.gold,c.bag,c.dg,c.khLoot,c.khShards]);
+  // 通用橙装读档时自动补一件，单独核对，其余财物保持礼包原样
+  const common=c=>c.bag.filter(id=>id===khOrangeComId(c.cls)).length;
+  const rewards=c=>JSON.stringify([c.q,c.qd,c.xp,c.gold,c.bag.filter(id=>id!==khOrangeComId(c.cls)),c.dg,c.khLoot,c.khShards]);
   const before=templates.map(([c])=>rewards(c));
   for(const [c,flag] of templates){
     check.equal(c.qd.q11,undefined);
@@ -55,7 +57,7 @@ function trial(){
     loadGame();pickChar(i+1);socWorld();
     check.notEqual(CH,c);
     check.equal(CH.id,c.id);
-    check.equal(rewards(CH),before[i]);
+    check.equal(rewards(CH),before[i]);check.equal(common(c),0);check.equal(common(CH),1);
     start('ruins');
     start('youdu');
     start('youdu',true);
@@ -72,7 +74,7 @@ function trial(){
     start('youdu',true,/40 级开放/);
     CH.lv=40;
     check.ok(saveGame());loadGame();
-    check.equal(rewards(CH),before[i]);
+    check.equal(rewards(CH),before[i]);check.equal(common(CH),1);
     check.match(MEET.locked('youdu'),/本周打完/);
     check.equal(MEET.locked('youdu',true),'');
   }

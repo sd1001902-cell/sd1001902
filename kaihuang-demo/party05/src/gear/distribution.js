@@ -76,7 +76,8 @@ function khClaimRoll(ch,r,how,confirmed=false) {
     khRemember(ch,r.id,{boss:r.boss,kills:r.kills,roll:r});
     if (!r.sold && it.q===3 && !ch.khEpic) { ch.khEpic=it.id; r.firstEpic=true }
   }
-  if(it.khOrange)khOrangeGrant(ch);
+  // 第一件核心橙装连着给通用橙装，记在这一行，分配结果里一起列出来
+  if(it.khOrange){const extra=khOrangeGrant(ch);if(extra)r.orGift=extra}
   return true;
 }
 function khStashOpen(back) {
@@ -244,7 +245,8 @@ function khLootOutcome(r) {
   return w ? (w.me?'你':esc(w.n))+' 以'+KH_CHOICE[w.choice]+' '+w.v+' 点获得' : '全队放弃';
 }
 function khLootRecap(q) {
-  const rows=q.rolls.map((r,i)=>'<button class="khl-log" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',31)+itName(r.id)+'<span class="'+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+(r.personal?'':'<span class="dim">查看点数 ›</span>')+'</button>').join('');
+  const rows=q.rolls.map((r,i)=>'<button class="khl-log" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',31)+itName(r.id)+'<span class="'+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+(r.personal?'':'<span class="dim">查看点数 ›</span>')+'</button>'+
+    (ITEM[r.orGift]?'<div class="khl-log">'+cvs('data-it="'+r.orGift+'"',31)+itName(r.orGift)+'<span class="ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'')).join('');
   const kept=q.rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold'&&r.claim!=='guild');
   const ride=q.rolls[0]?.mount,m=KH_MOUNTS[ride];
   const steed=m?'<div class="khPrize">'+cvs('data-khlride="'+ride+'"',72,49)+'<div><strong class="q'+m.q+'">'+esc(m.n)+'</strong>　<span class="gold">个人坐骑</span><br>已收入坐骑图鉴，无需掷点。</div></div>':'';
@@ -424,6 +426,7 @@ function khRunLoot(done,boss) {
     } else if (r.won && !r.claim) {
       const take=how=>{
         if (!khClaimRoll(CH,r,how,how==='sell')) {auto=false;draw();return}
+        if (auto&&r.orGift) feed(khOrangeGot(CH,r.orGift),'#ffae4a');      // 全自动不出分配结果页，在这里说
         if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend?'relic':'gear',it.q);
         next();
       };

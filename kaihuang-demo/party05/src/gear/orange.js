@@ -207,27 +207,21 @@ function khOrangePick(ch){
 // 到手时的那句提示：是哪一类、叫什么、在哪
 const khOrangeGot=(ch,id)=>khOrangeKind(ITEM[id])+' · '+ITEM[id].n+(ch.bag.includes(id)?' · 已放进背包':' · 背包满了，在待领取里');
 // 通用橙装：满级、拥有过任意一件本职业核心（首获记录、背包、身上、待领取都算）就给一件，放进背包，满了进待领取。
-// 给的时候就记首获，卖掉、换下以后都不再给。返回新给的编号，没给返回空。读档时补发的先记 khOrNew，进城再提示（khOrangeNews）
-function khOrangeGrant(ch,later=false){
+// 给的时候就记首获，卖掉、换下以后都不再给。只管给，返回新给的编号，没给返回空，提示由叫它的地方说
+function khOrangeGrant(ch){
   const id=khOrangeComId(ch?.cls);
   if(!id||!(ch.lv>=LV_CAP)||!ch.eq||!Array.isArray(ch.bag)||khOrangeHave(ch,id)||
     ![0,1,2].some(ti=>khOrangeHave(ch,khOrangeId(ch.cls,ti))))return '';
   const source='拥有核心橙装后自动获得';
   if(addItem2(ch,id,{source,hold:true})!=='bag'){khStashPut(ch,{id});khRemember(ch,id,{source})}
-  if(later)ch.khOrNew=1;
-  else if(ch===CH){
-    const text=khOrangeGot(ch,id);
-    if(G&&SCREEN==='play')feed(text,'#ffae4a');else toast(text);
-  }
   return id;
 }
-// 进城时叫：补一次检查，把还没说过的那句拿出来，只说一次
+// 进城时叫：补一次检查。读档补发的记着 khOrNew，等进了城看得见再说，只说一次
 function khOrangeNews(ch){
-  khOrangeGrant(ch,true);
-  if(!ch?.khOrNew)return '';
+  const id=khOrangeGrant(ch)||ch?.khOrNew&&khOrangeComId(ch.cls);
+  if(!id)return '';
   delete ch.khOrNew;
-  const id=khOrangeComId(ch.cls);
-  return id?khOrangeGot(ch,id):'';
+  return khOrangeGot(ch,id);
 }
 // 每次有效击杀调一次。返回 {id} 或 {shards}，没出返回 null；计数写在 ch.khOrPity
 function khOrangeRoll(ch,boss,ks,random=MRND){
@@ -253,8 +247,8 @@ function khOrangeKsClear(ch,g,boss,random=MRND){
   const kills=(ch.dg?.[boss]||0)+1;
   if(got.id){
     if(addItem2(ch,got.id,{boss,kills,source:'山海秘境 · 核心橙装'})!=='bag')khStashPut(ch,{id:got.id,boss,kills});
-    if(typeof feed==='function')feed(khOrangeGot(ch,got.id),'#ffae4a');
-    khOrangeGrant(ch);
+    const extra=khOrangeGrant(ch);
+    if(typeof feed==='function')for(const id of [got.id,extra])if(id)feed(khOrangeGot(ch,id),'#ffae4a');
   }else if(typeof feed==='function')feed('核心橙装三件都有了 · 晨星碎片 +'+got.shards,'#ffae4a');
   if(typeof khChime==='function')khChime('relic',4);
   if(typeof saveGame==='function')saveGame();
