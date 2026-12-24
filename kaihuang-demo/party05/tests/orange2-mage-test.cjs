@@ -67,9 +67,9 @@ function run(){
     near(S(p).until-g.t,KH_MG.keep[0],'凤羽时长');check.equal(S(p).n,0);
     // 不耗法力、不看本体冷却、按键改名
     check.ok(p.cds.m_pyro>5);run(g,1);check.equal(khSkillCost(g,p,'m_pyro'),0);
-    const h=khOrStatus(g,p);check.equal(h.swap.m_pyro.n,'焚天炎爆');check.ok(khOrHot(g,p).has('m_pyro'));check.match(h.value,/秒/);
+    const h=khOrStatus(g,p);check.equal(khOrKeys(g,p).swap.m_pyro.n,'焚天炎爆');check.ok(khOrHot(g,p).has('m_pyro'));check.match(h.value,/秒/);
     // 同时有焰心：先打瞬发，照常耗蓝，凤羽留着，计数继续
-    khArcFire(g,p,1);check.ok(khSkillCost(g,p,'m_pyro')>0);check.equal(khOrStatus(g,p).swap,null);
+    khArcFire(g,p,1);check.ok(khSkillCost(g,p,'m_pyro')>0);check.equal(Object.keys(khOrKeys(g,p).swap).length,0);
     free(p);check.equal(castSk(g,p,'m_pyro',true),'ok');check.ok(!p.cast);check.equal(S(p).n,1);check.ok(S(p).until>g.t);
     // 站住读一发：吃急速，读完才扣凤羽，直伤正好四倍，法力不动
     run(g,1);p.gcd=0;p.res=0;check.equal(castSk(g,p,'m_pyro',true),'ok');
@@ -87,7 +87,7 @@ function run(){
   }
   {
     // 过期。读到一半到时间也让它读完
-    const {g,p}=stage(0);S(p).until=g.t+KH_MG.keep[0];run(g,sec(KH_MG.keep[0])+1);check.ok(khSkillCost(g,p,'m_pyro')>0,'过期就没了');check.equal(khOrStatus(g,p).swap,null);
+    const {g,p}=stage(0);S(p).until=g.t+KH_MG.keep[0];run(g,sec(KH_MG.keep[0])+1);check.ok(khSkillCost(g,p,'m_pyro')>0,'过期就没了');check.equal(Object.keys(khOrKeys(g,p).swap).length,0);
     S(p).until=g.t+.3;run(g,1);p.gcd=0;check.equal(castSk(g,p,'m_pyro',true),'ok');const c=p.cast;run(g,sec(c.dur)-1);check.ok(g.t>S(p).until&&p.cast===c);
     seen.length=0;run(g,30);check.equal(kinds('phoenix').length,1,'到时间前起手的能读完');
   }
@@ -126,8 +126,8 @@ function run(){
     p.cds.m_counter=p.cds.m_blink=0;castSk(g,p,'m_counter',true);castSk(g,p,'m_blink',true);near(lance(g,p)/list[0],1.4,'不占公共冷却的不断',1e-9);
     releaseSkill(g,p,'m_bolt',e);near(lance(g,p)/list[0],1,'放了寒弹就断',1e-9);
     // 攒满亮起，亮了接着攒，放出才扣
-    S(p).n=KH_MG.lances-1;check.equal(khOrStatus(g,p).swap,null);lance(g,p);
-    const h=khOrStatus(g,p);check.equal(h.swap.m_bolt.n,'巨型冰刺');check.ok(khOrHot(g,p).has('m_bolt'));
+    S(p).n=KH_MG.lances-1;check.equal(Object.keys(khOrKeys(g,p).swap).length,0);lance(g,p);
+    const h=khOrStatus(g,p);check.equal(khOrKeys(g,p).swap.m_bolt.n,'巨型冰刺');check.ok(khOrHot(g,p).has('m_bolt'));
     lance(g,p);lance(g,p);check.equal(S(p).n,KH_MG.lances+2);
     // 套装的瞬发寒弹不能让它不读条，也不被它用掉
     Object.assign(p.flags,{khSuC:[0,0,0,4],khSu2:3,khSu4:3});khSuState(p).instant=2;
@@ -166,7 +166,7 @@ function run(){
     const {g,p,e}=stage(1,3),b=foe(g,150,0);run(g,1);spike(g,p);const at=g.t;seen.length=0;run(g,sec(.3));check.equal(kinds('echo').length,0);
     p.y=70;run(g,sec(1.2));const k=kinds('echo')[0];check.ok(k&&k.fy===0&&k.fx===-200,'小鲲走原路');
     for(const u of [e,b]){const d=dmg(p,u);check.equal(d.length,2);near(d[1],d[0]*KH_MG.kun,'补刺',1)}
-    S(p).n=KH_MG.winter;check.equal(khOrStatus(g,p).swap,null);g.khBurst={id:'m_winter',owner:p.id,until:g.t+6};check.ok(khOrStatus(g,p).swap,'凛冬期间提前亮');
+    S(p).n=KH_MG.winter;check.equal(Object.keys(khOrKeys(g,p).swap).length,0);g.khBurst={id:'m_winter',owner:p.id,until:g.t+6};check.ok(khOrKeys(g,p).swap.m_bolt,'凛冬期间提前亮');
     p.y=0;free(p);castSk(g,p,'m_bolt',true);g.khBurst=null;while(p.cast)run(g,1);check.equal(S(p).n,0,'起手时亮着就按那时的数扣');
   }
   /* ---------- 九霄雷环 ---------- */

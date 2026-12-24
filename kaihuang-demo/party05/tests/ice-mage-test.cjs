@@ -52,7 +52,7 @@ function run(){
   {
     const {g,p,e}=stage();const o=k=>({khFrom:k});const manual=heroMul(g,p,e,{});g.auto=true;check.ok(Math.abs(heroMul(g,p,e,{})/manual-1)<1e-9,'全自动也乘天赋系数');g.auto=false;
     const mate=mkHero(g,charStats(hero()),30,30,false);
-    check.ok(Math.abs(heroMul(g,mate,e,o('m_frostbolt'))/heroMul(g,mate,e,{})-1.20)<1e-9,'队友仅吃 T3 两件寒弹增伤');check.ok(heroMul(g,p,e,o('m_shatter'))>heroMul(g,p,e,o('m_frostbolt'))*2);
+    check.ok(Math.abs(heroMul(g,mate,e,o('m_frostbolt'))/heroMul(g,mate,e,{})-1-.2*khSuitK('mage1',3))<1e-9,'队友仅吃 T3 两件寒弹增伤');check.ok(heroMul(g,p,e,o('m_shatter'))>heroMul(g,p,e,o('m_frostbolt'))*2);
   }
   // —— 自动寒弹快读完时按冰刺：寒弹先打出去，冰刺紧跟着放 ——
   {

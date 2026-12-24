@@ -102,7 +102,9 @@ function run(){
     const {g,u,e,p}=table(fixed('priest',1));
     const second=mkHero(g,botSheet('priest',40),p.x+10,p.y,false);
     second.flags={...second.flags,khBranch:2,khSu4:3,khSu6:3};
-    khSuVeil(g,u,p,120,4);khSuVeil(g,u,p,140,4);khSuVeil(g,second,p,80,6);
+    // 传入满力度的量，换算后仍是 120、140、80。
+    const full=1/khSuitK('priest1',3);
+    khSuVeil(g,u,p,120*full,4);khSuVeil(g,u,p,140*full,4);khSuVeil(g,second,p,80*full,6);
     Object.assign(p,{khOrSh:50,khOrShT:g.t+8,khOrShBy:p.id,khOrShK:'lotus',shield:45,shU:p.id,shK:'p_ward'});
     check.equal(khSuVeilNow(g,p),220);
     g.led.at(p.id,'other');dealDmg(g,e,p,550,{raw:1});
@@ -110,7 +112,7 @@ function run(){
     check.equal(u.heal,140);check.equal(second.heal,80);check.equal(p.heal,50);
     check.equal(p.khOrSh,0);check.equal(p.shield,0);check.equal(khSuVeilNow(g,p),0);
     check.equal(g.led.cu,p.id);check.equal(g.led.ck,'other');
-    khSuVeil(g,u,p,140,4);khSuVeil(g,second,p,80,6);
+    khSuVeil(g,u,p,140*full,4);khSuVeil(g,second,p,80*full,6);
     crewSet(g,u,botSheet('mage',40));check.equal(khSuVeilNow(g,p),80);check.equal(u.khSu,null);
     g.t+=6;check.equal(khSuVeilNow(g,p),0);
     khSuVeil(g,second,p,99);khSuState(second).n=2;ev(g,{k:'wipe'});
@@ -129,8 +131,9 @@ function run(){
     }
     const hit=()=>khV2Receive(g,'guard',e,p,1000,{raw:1});
     check.ok(a.mountain>g.t&&b.mountain>g.t);
-    check.equal(hit(),900);
-    u.x=999;check.equal(hit(),900);
+    const less=Math.round(1000*(1-.1*khSuitK('warrior0',3)));
+    check.equal(hit(),less);
+    u.x=999;check.equal(hit(),less);
     khSuReset(g,second);check.equal(hit(),1000);check.ok(u.khSu===a)
   }
   // 玩家和同主修队友同时出手。只按自己的焰心炎爆记次，巨型火球的来源不能串号。

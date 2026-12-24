@@ -50,12 +50,13 @@ function run(){
     check.equal(khSuMul(g,p,t,{khEcho:1}),1);
     check.equal(khSuMul(g,p,t,{khOr:1}),1);
     check.equal(khSuMul(g,p,t,{khExtra:1}),1);
-    const before=p.dmg;
+    const before=p.dmg,k=khSuitK(cls+ti,tier),extra=Math.round(177*k);
     khSuQueue(g,p,t,177,6);khOrFlush(g);
-    check.equal(p.dmg-before,177);check.equal(g.led.m[p.id].d.khsu6,177);
+    check.equal(p.dmg-before,extra);check.equal(g.led.m[p.id].d.khsu6,extra);
     check.ok(!g.khOrBusy&&!g.khOrQ?.length);
     khSuVeil(g,p,p,100,6,'a');khSuVeil(g,p,p,80,6,'b');
-    check.equal(khSuVeilNow(g,p),cls==='warrior'&&ti===0&&tier===3?202:180);
+    const shell=cls==='warrior'&&ti===0&&tier===3?1+.12*k:1;
+    check.equal(khSuVeilNow(g,p),Math.round(100*k*shell)+Math.round(80*k*shell));
     ev(g,{k:'wipe'});check.equal(khSuVeilNow(g,p),0);check.equal(p.khSu,null)
   }
   {
@@ -80,7 +81,7 @@ function run(){
       khSuVeil(g,p,p,100,5,'locked',n);check.equal(khSuVeilNow(g,p),0)
     }
     if(p.flags.khSu4){
-      khSuVeil(g,p,p,100,4,'repair',4);khSuAbsorb(g,p,75);
+      khSuVeil(g,p,p,100/khSuitK(cls+ti,p.flags.khSu4),4,'repair',4);check.ok(khSuVeilNow(g,p)>=100);khSuAbsorb(g,p,75);
       check.equal(g.led.m[p.id].h.khsu4,75);check.ok(!g.led.m[p.id].h.khsu6)
     }
   }

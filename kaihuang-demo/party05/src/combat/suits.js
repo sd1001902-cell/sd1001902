@@ -36,7 +36,7 @@ function khV2MenuCost(st,id,c){
 const khSuCast=(g,u,id,c)=>Math.max(0,khV2Call(g,u,'cast',id,c)??c);
 const khV2Speed=(g,u)=>khV2Call(g,u,'speed')||1;
 const khSuWardMul=(g,u,id)=>khV2Call(g,u,'wardMul',id)||1;
-const khV2Shield=(g,u,t)=>u===t&&u?.cls==='warrior'&&khSuKey(u)==='warrior0'&&khV2(u,3,2)&&khSuOn(g,u)?1.12:1;
+const khV2Shield=(g,u,t)=>u===t&&u?.cls==='warrior'&&khSuKey(u)==='warrior0'&&khV2(u,3,2)&&khSuOn(g,u)?1+.12*khSuitK('warrior0',3):1;
 const khSuAct=(g,u,o)=>khV2Call(g,u,'act',o);
 const khSuBlocked=(g,u)=>khV2Call(g,u,'blocked');
 const khV2Direct=o=>!o.khOr&&!o.khEcho&&!o.khWeapon&&(!o.khExtra||o.khV2Trap);
@@ -100,11 +100,18 @@ function khSuUnlocked(u,n){
   const tier=u.flags?.['khSu'+n];
   return !!tier&&khV2(u,tier,n)
 }
-function khSuQueue(g,u,t,amt,n,thr){
+// 力度（gear/suits.js 的 KH_SUIT_K）。各套传进来的都是满力度的量，追加的伤害、治疗和盾在下面三个入口统一乘。
+// 取 n 件这一门槛生效的那一档。两件可以几档同时生效，不是最高档的两件要写明 tier。
+const khSuScale=(u,amt,n,tier=u.flags?.['khSu'+n])=>amt*khSuitK(khSuKey(u),tier);
+// 增伤、攻速、减伤这类倍数在各套里逐项乘，混穿时各按各档。v 是满力度的幅度，减伤写负数。
+const khSuUp=(s,tier,v)=>1+v*khSuitK(s.key,tier);
+function khSuQueue(g,u,t,amt,n,thr,tier){
+  amt=khSuScale(u,amt,n,tier);
   if(!(amt>=1)||!khOrFoe(t)||!khSuUnlocked(u,n))return;
   (g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:thr||1,led:'khsu'+n})
 }
 function khSuHealTo(g,u,v,amt,n){
+  amt=khSuScale(u,amt,n);
   if(!v?.alive||!(amt>=1)||!khSuUnlocked(u,n))return 0;
   g.khOrBusy=(g.khOrBusy||0)+1;
   try{return g.led?ledRun(g,u,'khsu'+n,healU,null,[g,u,v,amt,1,false,true],0):healU(g,u,v,amt,1,false,true)}
@@ -113,7 +120,7 @@ function khSuHealTo(g,u,v,amt,n){
 // 天幕、普通盾和橙装盾独立。每个牧师单独刷新，先到期先消耗，实际吸收才记为治疗。
 function khSuVeil(g,P,t,amount,seconds=8,tag='v2',n=6){
   if(!khSuUnlocked(P,n))return;
-  const left=Math.round(amount*khV2Shield(g,P,t));
+  const left=Math.round(khSuScale(P,amount,n)*khV2Shield(g,P,t));
   if(!(left>0)||!t.alive)return;
   const layers=(t.khSuVeils||[]).filter(q=>q.until>g.t&&q.left>0&&(q.by!==P.id||q.tag!==tag));
   layers.push({by:P.id,tag,n,left,until:g.t+seconds});

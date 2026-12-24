@@ -1,5 +1,6 @@
 'use strict';
 // node tests/suit-v2-holy-test.cjs [index.html]。只用内存中的战斗角色。
+// k 是 khSuitK 取到的力度，期望值写满力度的数再乘 k。
 const fs=require('node:fs'),vm=require('node:vm'),check=require('node:assert/strict');
 function run(){
   function scene(cls,ti,tier,bot=false){
@@ -34,30 +35,34 @@ function run(){
       khProjectileDamage(g,u,v,p);khOrFlush(g)
     }
     const amount=(n=6,k='d')=>g.led.m[u.id]?.[k]?.['khsu'+n]||0;
-    return {g,u,t,e,mob,s,cast,hit,step,smite,amount}
+    const k=Array.isArray(tier)?0:khSuitK(cls+ti,tier);
+    return {g,u,t,e,mob,s,cast,hit,step,smite,amount,k}
   }
   {
-    const {g,u,s,e,cast,amount}=scene('paladin',0,1);
+    const {g,u,s,e,cast,amount,k}=scene('paladin',0,1);
     u.res=0;u.hp=50000;cast('pl_ground',u);
     for(let i=0;i<3;i++)cast('pl_strike',e);
     check.equal(s.embers,0);check(u.res>=24);check(amount()>0);
-    check.equal(khSuVeilNow(g,u),10000);check.equal(amount(4,'h'),9000)
+    check.equal(khSuVeilNow(g,u),10000*k);check.equal(amount(4,'h'),9000*k)
   }
   {
-    const {g,u,e,s,cast,hit,step}=scene('paladin',0,2);
+    const {g,u,e,s,cast,hit,step,k}=scene('paladin',0,2);
     u.cds.pl_ground=9;cast('pl_ground',u);
     check.equal(u.cds.pl_ground,7);check.equal(s.fire,0);
     hit(u,20000);const v=s.debts[0].left;
-    check(v>0);cast('pl_strike',e);check.equal(s.fire,1);
+    check.equal(v,Math.round((v+100000-u.hp)*.3*k));check.equal(khSuVeilNow(g,u),0);cast('pl_strike',e);check.equal(s.fire,1);
     check.equal(s.debts[0].left,Math.round(v*.6));
     const hp=u.hp;step(5);check.equal(s.debts.length,0);check(Math.abs(hp-u.hp-v*.54)<3)
   }
   {
-    const {g,u,t,e,s,cast,hit}=scene('paladin',0,3);
-    cast('pl_ground',u);hit(u,5000);check(s.rescue);
+    const {g,u,t,e,s,cast,hit,k}=scene('paladin',0,3);
+    const lost=()=>{const hp=u.hp;hit(u,5000);return hp-u.hp};
+    cast('pl_ground',u);const first=lost();check(s.rescue);
+    check.equal(first,Math.max(0,lost()-5000*k),'两秒内第二击不再抵消');
     for(let i=0;i<4;i++)cast('pl_strike',e);
-    check(!s.rescue);check.equal(s.shared,20000);
-    t.hp=51000;hit(t,12000);check(s.shared<20000);const left=s.shared;
+    check(!s.rescue);check.equal(s.shared,20000*k);check.equal(s.personal,25000*k);
+    t.hp=51000;hit(t,12000);const took=20000*k-s.shared;
+    check(took>0);check.equal(took,Math.round((took+51000-t.hp)*.5*k));const left=s.shared;
     addBuff(t,'immune',3);hit(t,100000);check.equal(s.shared,left);
     for(let i=0;i<4;i++)cast('pl_strike',e);
     check.equal(s.shared,left);check(s.statueUntil>g.t)
@@ -81,13 +86,13 @@ function run(){
     check.equal(s.lamps,0);check(amount(6,'h')>0)
   }
   {
-    const {g,u,t,s,cast,hit,step,amount}=scene('paladin',1,3);
+    const {g,u,t,s,cast,hit,step,amount,k}=scene('paladin',1,3);
     t.hp=15000;u.hp=12000;
     cast('pl_light',t);check(s.marks[t.id].until>g.t);
-    hit(t,100);check.equal(amount(4,'h'),8000);
+    hit(t,100);check.equal(amount(4,'h'),8000*k);
     for(let i=0;i<3;i++)cast('pl_dawn',u);
     check(s.until>g.t);t.hp=12000;hit(t,100);check(s.allNext>g.t);
-    const next=s.allNext;step(1);check(amount(6,'h')>20000);
+    const next=s.allNext;step(1);check(amount(6,'h')>20000*k);
     for(let i=0;i<4;i++)cast('pl_dawn',u);
     check.equal(s.allNext,next)
   }
@@ -105,14 +110,14 @@ function run(){
     check(s.flame[e.id].v<full);step(4);check(!s.flame[e.id])
   }
   {
-    const {e,s,cast,mob,amount}=scene('paladin',2,3,true);
+    const {e,s,cast,mob,amount,k}=scene('paladin',2,3,true);
     const t=mob();
     addBuff(e,'seal',15,{n:3});cast('pl_judge',e);check.equal(s.wheel,1);
     cast('pl_strike',t);check(amount(4)>0);
     addBuff(t,'seal',15,{n:3});cast('pl_judge',t);check.equal(s.wheel,0);
     // 转火保留日轮。命中当前目标和沿途的旧目标，审判本体只记一次。
     check(s.directHit>0);
-    check.equal(amount(),2*s.directHit+Math.round(.8*s.directHit))
+    check.equal(amount(),Math.round(2*s.directHit*k)+Math.round(.8*s.directHit*k))
   }
   {
     const {u,t,s,cast,amount}=scene('priest',0,1);
@@ -138,12 +143,12 @@ function run(){
     t.hp=10000;step(1);check.equal(s.saved,0);check(amount(6,'h')>0)
   }
   {
-    const {g,t,s,cast,hit,step}=scene('priest',1,1);
+    const {g,t,s,cast,hit,step,k}=scene('priest',1,1);
     cast('p_ward',t);const full=t.shield;
-    hit(t,full*.25);const damaged=t.shield;step(1);check(t.shield>damaged);
+    hit(t,full*.25);const damaged=t.shield;step(1);check(Math.abs(t.shield-damaged-full*.2*k)<=1);
     hit(t,full*2);check(!s.wards[t.id]);
-    check.equal(khSuVeilNow(g,t),Math.round(full*.45));
-    step(1);check.equal(khSuVeilNow(g,t),Math.round(full*.45)+Math.round(full*.2))
+    check.equal(khSuVeilNow(g,t),Math.round(full*.45*k));
+    step(1);check.equal(khSuVeilNow(g,t),Math.round(full*.45*k)+Math.round(full*.2*k))
   }
   {
     const {g,u,t,s,cast,hit,step,amount}=scene('priest',1,2);
