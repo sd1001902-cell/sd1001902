@@ -138,7 +138,9 @@ function khTitlePortrait(cv,i) {
 function buildTitle() {
   khRestoreButton();
   const box = $('#slots'); box.innerHTML = ''; if (SEL >= SAVE.chars.length) SEL = Math.max(0, SAVE.chars.length - 1); DEL_ARM = 0;
-  for (let i = 0; i < CHAR_MAX; i++) {
+  // 满栏时追加的体验刺客有独立卡片，不生成第五张空白建角卡。
+  const slots=Math.max(CHAR_MAX,SAVE.chars.length);
+  for (let i = 0; i < slots; i++) {
     const ch = SAVE.chars[i], d = document.createElement('button');
     if (ch) { d.className = 'card' + (i === SEL ? ' sel' : ''); d.innerHTML = '<canvas class="pt" width="260" height="380"></canvas><div class="cn">' + esc(ch.name) + '</div><div class="cs">' + ch.lv + ' 级 ' + RACE[ch.race].n + clsN(ch.cls, ch.fac) + '<br><span style="color:' + FAC[ch.fac].col2 + '">' + FAC[ch.fac].n + '</span>' + '</div>'; d.onclick = () => { sndInit(); sfx('click'); SEL = i; buildTitle() } }
     else {
@@ -151,7 +153,7 @@ function buildTitle() {
     box.appendChild(d); if (ch) paintPortrait(d.querySelector('.pt'), heroLook(ch));
   }
   const ch = SAVE.chars[SEL]; $('#tgo').disabled = false; $('#tgo').textContent=ch?'进入游戏':'创建角色'; $('#tdel').style.display = ch ? '' : 'none'; $('#tdel').textContent = '删除角色';
-  $('#tnote').innerHTML = ch ? '云存档与本地备份可在右上角查看。最多 ' + CHAR_MAX + ' 个角色。' : '选择角色后可更换职业。新角色从 1 级开始。';
+  $('#tnote').innerHTML = ch ? (slots>CHAR_MAX?'四个常规角色和一名体验刺客。云存档与备份见右上角。':'云存档与本地备份可在右上角查看。最多 ' + CHAR_MAX + ' 个角色。') : '选择角色后可更换职业。新角色从 1 级开始。';
 }
 const NAMES = ['阿烈', '苍石', '白鸦', '铁眉', '青禾', '北辰', '霜刃', '乌云', '赤焰', '寒川', '灰羽', '石心', '长风', '夜雨', '星野', '荒牙', '木槿', '断河', '云起', '孤山'];
 function openCreate() { NEW.fac = NEW.fac || 'seal'; $('#cname').value = NAMES[Math.floor(Math.random() * NAMES.length)]; buildCreate(); uiShow('create') }

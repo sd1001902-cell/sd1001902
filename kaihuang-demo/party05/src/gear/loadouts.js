@@ -83,7 +83,7 @@ function khFitProtected(ch,id){return !!id && !!ch?.khFits?.some(p=>p && SLOTS.s
 function khFitSpares(ch,id){
   return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
 }
-function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin}
+function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin||p?.khRogue}
 function khFitMatch(ch,p){
   const linked=khFitBranch(p);
   return !!p && (!linked||khSpec(ch)?.ti===linked-1) && SLOTS.every(s=>(p.eq?.[s]||'')===(ch.eq[s]||''));
@@ -135,6 +135,10 @@ function khFitApply(ch,index) {
       if(G.kind==='dungeon'&&TREE.paladin[index].role!==roleOf(G.player))return fail('切换骑士职责请先回城');
     }
     if(!khPaladinTrain(ch,index))return fail('未能切换骑士主修，原方案已保留');
+  }else if(p.khRogue){
+    if(ch.khRogueTrial!==1||p.khRogue!==index+1)return fail('刺客预设无效');
+    if(G&&ch===CH&&!canSetSkills())return fail('请在脱战后再切换主修');
+    if(!khRogueTrain(ch,index))return fail('未能切换刺客主修，原方案已保留');
   }else if(p.khHunter){
     if(ch.khHunterTrial!==1||p.khHunter!==index+1)return fail('猎人预设无效');
     if(G&&ch===CH&&!canSetSkills())return fail('请在脱战后再切换主修');

@@ -6,6 +6,8 @@
 
 ## 本轮验证
 
+- [低配刺客兑换](src/player/hunter-voucher.js) 用 `node tests/rogue-redeem-test.cjs index.html` 核对英雄幽都装备、三系橙装、实战触发、角色追加及防重。四栏已满时只为本次刺客兑换追加一格。正式码用标准输入验证。
+
 - [圣骑士中配兑换](src/player/hunter-voucher.js) 用 `node tests/paladin-redeem-test.cjs index.html` 在内存存档验证双阵营、满栏、防重、惩戒实战与三系配装切换。默认使用临时礼码，正式礼码仅通过标准输入核验。
 
 - [猎人中配兑换](src/player/hunter-voucher.js) 用 `node tests/hunter-redeem-test.cjs index.html` 验证双阵营追加、满栏与防重、三系普通毕业配装、打桩和重载。测试默认使用随机临时码。请勿将个人礼码写入源码、文档或日志。

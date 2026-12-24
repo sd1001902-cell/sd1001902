@@ -39,7 +39,8 @@ function khCheckImport(save,repair=false){
   }
   scan(save,0);
   need(obj(save)&&save.v===1,'不支持这个存档版本');
-  need(list(save.chars,CHAR_MAX)&&save.chars.length>0,'存档角色数量异常');
+  const extra=save.khRogueGift===1&&save.chars?.[CHAR_MAX]?.khRogueTrial===1;
+  need(list(save.chars,CHAR_MAX+(extra?1:0))&&save.chars.length>0,'存档角色数量异常');
   need(int(save.cur,-1,save.chars.length-1),'当前角色栏位异常');
   if(repair)khRepair(save); // 仅对通过全结构扫描的私有副本做兼容性迁移
   if(save.t!==undefined)need(time(save.t),'存档时间异常');
@@ -61,7 +62,9 @@ function khCheckImport(save,repair=false){
   if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
   if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
   if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
+  need(save.chars.filter(ch=>ch?.khRogueTrial===1).length<=1,'刺客体验角色重复');
   if(save.khPaladinGift!==undefined)need(save.khPaladinGift===1,'骑士兑换记录异常');
+  if(save.khRogueGift!==undefined)need(save.khRogueGift===1,'刺客兑换记录异常');
   if(save.khLegendMageGift!==undefined)need(save.khLegendMageGift===1,'赠礼记录异常');
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
@@ -256,6 +259,7 @@ function khCheckImport(save,repair=false){
     if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
     if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&save.khHunterGift===1,'猎人角色记录异常');
     if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&save.khPaladinGift===1,'骑士角色记录异常');
+    if(ch.khRogueTrial!==undefined)need(ch.khRogueTrial===1&&ch.cls==='rogue'&&ch.lv===LV_CAP&&save.khRogueGift===1,'刺客角色记录异常');
     if(ch.khFits!==undefined){
       need(list(ch.khFits,3),'换装方案损坏');
       for(const [index,p] of ch.khFits.entries())if(p!==null){
@@ -263,6 +267,7 @@ function khCheckImport(save,repair=false){
         if(p.khWarrior!==undefined)need(ch.khWarriorTrial===1&&p.khWarrior===index+1,'战士换装方案异常');
         if(p.khHunter!==undefined)need(ch.khHunterTrial===1&&p.khHunter===index+1,'猎人换装方案异常');
         if(p.khPaladin!==undefined)need(ch.khPaladinTrial===1&&p.khPaladin===index+1,'骑士换装方案异常');
+        if(p.khRogue!==undefined)need(ch.khRogueTrial===1&&p.khRogue===index+1,'刺客换装方案异常');
       }
     }
     if(ch.khWish!==undefined)need(list(ch.khWish)&&ch.khWish.every(id=>str(id)&&khCatalogItem(id)),'收藏心愿异常');

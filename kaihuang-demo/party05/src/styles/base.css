@@ -34,6 +34,8 @@ input{font:inherit;color:#f0e4c4;background:#0e0d0c;border:1px solid #5a4f3c;bor
 .card .pt{height:170px;width:116px;flex:0 0 auto}
 .card .cn{font:700 17px var(--serif);color:#f0e4c4;letter-spacing:2px;margin-top:2px}
 .card .cs{font-size:11.5px;color:#a89f8c;margin-top:2px;text-align:center}
+#slots:has(>.card:nth-child(5)) .pt{max-width:100%;object-fit:contain}
+#slots:has(>.card:nth-child(5)) .cn{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0}
 .card.empty{justify-content:center;gap:8px;border-style:dashed;color:#8a8272;font:15px var(--serif);letter-spacing:2px}
 .card.empty i{font:300 44px/1 var(--serif);font-style:normal;color:#6a5f4a}
 #tbot{display:flex;align-items:center;gap:10px;padding:8px 2px 12px}
