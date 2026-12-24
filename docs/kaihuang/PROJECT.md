@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-24 · [`983093d7`](https://github.com/sd1001902-cell/sd1001902/commit/983093d7978a1a5c18efa1840f1a3d86cf4346bf)。05 入口最近改动 [`983093d7`](https://github.com/sd1001902-cell/sd1001902/commit/983093d7978a1a5c18efa1840f1a3d86cf4346bf)，文件哈希 `cdf41b09b04594944d8f285d209df74763f389a7`。
+最近游戏提交 2026-12-24 · [`1b573d4a`](https://github.com/sd1001902-cell/sd1001902/commit/1b573d4af3bdf65db0e57e56cffda108dfc4d1ed)。05 入口最近改动 [`1b573d4a`](https://github.com/sd1001902-cell/sd1001902/commit/1b573d4af3bdf65db0e57e56cffda108dfc4d1ed)，文件哈希 `eea413bb06dd95c2af9203d195b009803777a0db`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 王庭逐王调整。英雄黑龙分阶段强化，输出带队出现关键失误后胸甲更难打穿。星陨修复诸怀分摊，15 层起按图调整。重调惩戒、游猎与咒牧六件。
+本次设计记录 · 只追加同阵营圣骑士，默认惩戒，三套普通 T3 预设联动装备、天赋与技能栏。骑士和猎人各限领一次。
 <!-- /kh:auto -->
 
 ## 2026-12-24 · 中配圣骑士兑换
