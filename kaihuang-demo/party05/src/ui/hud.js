@@ -174,6 +174,17 @@ function khSkAttr(id,f){
   const a=khBarArt(id,SK[id],f);
   return 'data-sk="'+id+'"'+(a===SK[id]?'':' data-art="'+a.ic+'" data-tone="'+a.col+'"')
 }
+// 斩杀沿用裂锋的按键。猝死的金弧按战斗时间递减，公共冷却期间也能看到免费窗口。
+function khExecuteRing(c,x,y,r,ready,left,t){
+  if(!ready)return;
+  c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2.5;
+  c.strokeStyle='rgba(255,54,64,'+(.8+.2*Math.sin(t*7))+')';c.stroke();
+  if(!(left>0))return;
+  c.beginPath();c.arc(x,y,r+2,-PI/2,TAU*Math.min(1,left/8)-PI/2);
+  c.strokeStyle='#ffdc7c';c.lineWidth=2;c.stroke();
+  rr(c,x-16,y-r-2,32,13,4);c.fillStyle='#791127';c.fill();
+  txt(c,'免费 '+Math.ceil(left-1e-7),x,y-r+8,'700 10px '+FONT,'#fff2c5','center',2);
+}
 // 同一场战斗共用计时，三祝换目标、转阶段和暂停都不重新起算。
 function khHeroRageHud(c,clock,t,right,y) {
   const left=clock.limit-(t-clock.start);
@@ -339,11 +350,12 @@ function drawHud(c, G) {
     const cdMax = skv(P, id, 'cd') || 1, cost = khSkillCost(G,P,id), cd = back?0:P.cds[id] || 0, gcd = sk.gcd ? P.gcd : 0, noRes = P.res < cost, dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
     c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
     c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
-    const aim=G.byId[P.target],art=khBarArt(id,sk,P.flags,aim);
+    const aim=G.byId[P.target],shown=!lock&&id==='w_rend'&&khWarExecute(G,P,aim)?'w_execute':id;
+    const art=khBarArt(shown,SK[shown],P.flags,aim);
     if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
     c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
     c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
-    txt(c, back?'影返':khBarName(id,sk,P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+    txt(c, back?'影返':khBarName(shown,SK[shown],P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
     if(ready&&art.ic==='sunhammer'){
       c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2;
       c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
@@ -351,6 +363,7 @@ function drawHud(c, G) {
     if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
     else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
     if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
+    if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t);
     if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
     if(activeProc){
       khProcHalo(c,b,activeProc,t);
@@ -551,6 +564,8 @@ const ST_BUFF = {
   khIgnite:{n:'点燃',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
   poison: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'rogue' ? stSN('r_poison', '淬毒') : s && s.cls === 'hunter' ? stTN('venomshot', '毒箭') : '中毒' }, ic: 'poison', d: (b, u, G) => '每秒约 ' + stR(b.dps) + ' 点毒伤' + (b.n > 1 ? '（' + b.n + ' 层叠在一起算）' : '') + stPoisonX(G, b) },
   bleed: { n: '流血', ic: 'bite', d: b => '契兽撕开的口子：每秒约 ' + stR(b.dps) + ' 点伤害' },
+  w_tear: { n:'撕裂', ic:'wartear', d:'持续流血 15 秒，每 3 秒受到一次物理伤害。可与重伤同时生效。' },
+  w_deep: { n:'重伤', ic:()=>stTI('t_sunder5','wartear'), st:1, d:b=>'重伤 '+b.n+' 层，每秒受到物理伤害。直接暴击可叠加到 3 层。' },
   sear: { n: () => stTN('sear', '灼痕'), ic: () => stSI('p_smite', 'smite'), d: b => '圣火烧着：每秒约 ' + stR(b.dps) + ' 点伤害' },
   drain: { n: () => stSN('p_drain', '灼魂'), ic: () => stSI('p_drain', 'drain'), d: b => '每秒约 ' + stR(b.dps) + ' 点伤害，一半回到施法的人身上' },
   pyro: { n: '炎爆灼烧', ic: () => stSI('m_pyro', 'pyro'), d: b => '炎爆留下的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
@@ -574,7 +589,7 @@ const ST_BUFF = {
   bell: { n: () => stSN('p_bell', '金钟'), ic: () => stSI('p_bell', 'bell'), good: 1, d: '受到的伤害 −60%' },
   shcrit: { n: () => stTN('shcrit', '影袭'), ic: 'shadow', good: 1, d: '影步后 4 秒内提高暴击率' },
   mount: { n: () => stSN('w_mount', '镇岳'), ic: () => stSI('w_mount', 'wall'), good: 1, d: '身边队友挨的打三成转到你身上，你自己只挨六成' },
-  t_war: { n: () => stTN('t_warpath', '战意'), ic: 'shout', good: 1, d: (b, u) => '引爆了破甲：伤害 +' + 3 * ((u.flags && u.flags.t_warpath) || 1) + '%' },
+  t_war: { n: '战意', ic: 'shout', good: 1, d: (b, u) => '引爆了破甲：伤害 +' + 3 * ((u.flags && u.flags.t_warpath) || 1) + '%' },
   t_storm: { n: () => stSN('m_storm', '九霄'), ic: () => stSI('m_storm', 'chain'), good: 1, d: () => stSD('m_storm') },
   t_ray: { n: () => stSN('pl_ray', '陨光'), ic: () => stSI('pl_ray', 'judge'), good: 1, d: '裁决伤害 +40%、每下叠两层圣印' },
   t_locust: { n: () => stSN('h_locust', '飞蝗'), ic: () => stSI('h_locust', 'rain'), good: 1, d: '朝目标那一片不停放箭，能边走边放' },
@@ -614,6 +629,8 @@ const ST_STUNT = new WeakMap();
 /* 主角：叠层、护盾、天赋触发、怒溢、首领点名、全队长期增益 */
 /* @include ui/orange-states.js */
 function stCollectMe(G, u, add) {
+  if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
+    d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
   const orange=khOrStatus(G,u);if(orange)add(orange);
   const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
   if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});

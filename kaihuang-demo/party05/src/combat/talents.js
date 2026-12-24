@@ -265,9 +265,10 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     }
     case 'w_army': {
       const ox = u.x, oy = u.y, a = datan2(u.y - tg.y, u.x - tg.x), d = tg.r + u.r + 8; u.x = tg.x + dcos(a) * d; u.y = tg.y + dsin(a) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = a + PI;
-      for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
+      for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, khWarDirect:1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
       addBuff(u, 't_army', 6); gainRes(u, 20); ev(G, { k: 'blink', u: u.id, ox, oy, roll: 1 }); ev(G, { k: 't2', e: 'army', u: u.id, x: u.x, y: u.y }); u.act = 'atk'; return true;
     }
+    case 'w_execute':case 'w_tear': khWarStrike(G,u,id,tg,m);return true;
     case 'w_rend': {      // 裂锋：耗怒的单体一刀。破甲叠一层；血怒（狂澜）这一刀暴击 +20%
       const ck = f.fury ? WAR_K.rendCrit : 0; u.crit += ck; dealDmg(G, u, tg, WAR_K.rend * m, { phys: 1, melee: 1, thr: 1.5 }); u.crit -= ck;
       if (f.sunder && tg.alive) { khFrontSunder(G, u, tg, 1, t2cap(u)) }
@@ -476,7 +477,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
   return false;
 }
 function tal2Quake(G, u) {      // 三叠浪：震一下
-  const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * T2K.quake, { phys: 1, thr: Q.threat || 3 });
+  const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * T2K.quake, { phys: 1, khWarDirect:1, thr: Q.threat || 3 });
   if (u.flags.fury) khFrontFury(G, u, t2fury(u)); ev(G, { k: 't2', e: 'quake', u: u.id, x: u.x, y: u.y });
   Q.n--; Q.t = .6; if (Q.n <= 0) u.t2s.quake = null;
 }

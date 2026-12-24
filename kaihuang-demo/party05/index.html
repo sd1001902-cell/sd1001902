@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="788e89c158b4">
+<meta name="kh-ver" content="b4b295f96ac1">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -768,7 +768,7 @@ r_oil:    { n: '淬刃', lv: 3, ic: 'poison', col: '#90d060', cast: 0, cd: 20, c
 const TS = (n, ic, col, o, d) => Object.assign({ n, lv: 0, tal: 1, ic, col, cast: 0, cd: 10, cost: 0, gcd: 1, tg: 'enemy', d }, o);
 Object.assign(SK, {
 w_reflect: TS('盾反', 'wall', '#c0d0e0', { cd: 20, cost: 15, gcd: 0, tg: 'self' }, '举盾 4 秒：受到的近身伤害减半，并把这一半弹回去。'),
-w_cleave:  TS('断岳', 'exec', '#f0a060', { cd: 6, cost: 35, range: 'melee' }, '耗 35 怒气的重击。目标身上每层破甲再 +20%；血量低于三成时 +50%。'),
+w_cleave:  TS('断岳', 'exec', '#f0a060', { cd: 6, cost: 35, range: 'melee' }, '耗 35 怒气的重击。每层自身破甲额外增伤 20%。目标血量低于三成时增伤 15%。'),
 w_rage:    TS('狂暴', 'flame', '#f0603c', { cd: 45, gcd: 0, tg: 'self' }, '10 秒内暴击率 +30%，普通攻击快三成。'),
 pl_shield: TS('圣盾', 'ward', '#fff0b0', { cd: 60, gcd: 0, tg: 'self' }, '3 秒内不受任何伤害。'),
 pl_dawn:   TS('普照', 'prayer', '#f0e0a0', { cd: 25, cost: 120, tg: 'self' }, '立刻给全队加一口血。'),
@@ -964,9 +964,9 @@ warrior: [
 { n: '铁壁', role: 'tank', d: '坦克 · 举盾挨打，把怪拉住', t: [
 { id: 'w11', n: '坚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%' }, { id: 'w12', n: '激怒', max: 2, stat: 'rage', v: .25, d: '挨打涨的怒气 +25%' },
 { id: 'w13', n: '连环盾', max: 1, row: 1, sk: 'w_bash', cd: -4, d: '盾击的冷却缩短 4 秒' }, { id: 'w14', n: '盾反', max: 1, row: 2, learn: 'w_reflect', rep: 'w_wall', d: '学会「盾反」：举盾 4 秒，近身伤害减半并弹回去' }] },
-{ n: '破阵', role: 'dps', d: '输出 · 重斩叠破甲，攒怒气放断岳', t: [
+{ n: '破阵', role: 'dps', d: '输出 · 撕裂流血，破甲断岳，残血斩杀', t: [
 { id: 'w21', n: '重击', max: 3, sk: 'w_slash', dmg: .08, d: '重斩伤害 +8%' }, { id: 'w22', n: '余震', max: 2, sk: 'w_quake', dmg: .15, d: '震地伤害 +15%' },
-{ id: 'w23', n: '破甲', max: 1, row: 1, flag: 'sunder', sk: 'w_slash', d: '重斩给目标叠「破甲」（最多 3 层，12 秒），每层让你对它的伤害 +5%' }, { id: 'w24', n: '断岳', max: 1, row: 2, learn: 'w_cleave', rep: 'w_taunt', d: '学会「断岳」：耗怒气的重击，破甲越多越疼，残血再加五成' }] },
+{ id: 'w23', n: '破甲', max: 1, row: 1, flag: 'sunder', sk: 'w_slash', d: '重斩给目标叠「破甲」（最多 3 层，12 秒），每层让你对它的伤害 +5%' }, { id: 'w24', n: '断岳', max: 1, row: 2, learn: 'w_cleave', rep: 'w_taunt', d: '学会断岳。破甲越多伤害越高，目标生命低于 30% 时再提高 15%。' }] },
 { n: '狂澜', role: 'dps', d: '输出 · 暴击叠血怒，越打越快', t: [
 { id: 'w31', n: '快刀', max: 3, sk: 'w_slash', cd: -.25, d: '重斩的冷却缩短 0.25 秒' }, { id: 'w32', n: '血气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
 { id: 'w33', n: '血怒', max: 1, row: 1, flag: 'fury', ic: 'flame', d: '每次暴击叠一层「血怒」（最多 5 层，8 秒），每层伤害 +4%、普通攻击快 4%' }, { id: 'w34', n: '狂暴', max: 1, row: 2, learn: 'w_rage', rep: 'w_taunt', d: '学会「狂暴」：10 秒内暴击率 +30%，普通攻击快三成' }] },
@@ -1039,12 +1039,12 @@ warrior: [
 { id: 'w1a', n: '蓄怒', max: 3, row: 4, flag: 't_ragearmor', ic: 'st_rage', d: '身上的怒气每有 20 点，受到的伤害 −1%——攒着怒气就是一层甲（满怒、点满 −15%）' },
 { id: 'w1b', n: '镇岳', max: 1, row: 5, flag: 't_cap', learn: 'w_mount', rep: 'w_charge', d: '学会「镇岳」：立地 10 秒，身边队友挨的伤害三成转到你身上，你自己只挨六成，身边的怪都来打你' }],
 [
-{ id: 'w25', n: '深创', max: 3, row: 1, flag: 't_sunder5', ic: 'rend', col: '#e0a070', d: '破甲最多叠的层数 +1（3 层 → 6 层）' },
+{ id: 'w25', n: '重伤', max: 3, row: 1, flag: 't_sunder5', ic: 'rend', col: '#e0a070', d: '每点使破甲上限增加 1 层。主修破阵时，第 1 点起直接攻击暴击使目标流血 6 秒，最多 3 层。可与撕裂并存。' },
 { id: 'w26', n: '岳势', max: 3, row: 2, sk: 'w_cleave', dmg: .05, d: '断岳伤害 +5%' },
 { id: 'w27', n: '崩甲', max: 1, row: 3, flag: 't_shatter', ic: 'exec', col: '#f0a060', d: '破甲叠满以后，下一记重斩把它引爆：每层再打一截伤害，小怪晕 1.5 秒；破甲掉一半接着叠' },
 { id: 'w28', n: '踏阵', max: 3, row: 3, flag: 't_chargesunder', sk: 'w_charge', cd: -2, d: '每点使冲锋的冷却缩短 2 秒，冲锋撞上后直接叠两层破甲' },
 { id: 'w29', n: '横岳', max: 1, row: 4, flag: 't_sweep', ic: 'cleave', col: '#f0a060', on: 'w_cleave', d: '断岳改成横着一扫：身前的怪全挨，每只按它自己身上的破甲算' },
-{ id: 'w2a', n: '战意', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每引爆一次破甲，8 秒内你的伤害 +3%' },
+{ id: 'w2a', n: '猝死', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每点使崩甲后的战意增伤 3%，持续 8 秒。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
 { id: 'w2b', n: '破军', max: 1, row: 5, flag: 't_cap', learn: 'w_army', rep: 'w_wall', d: '学会「破军」：跳到目标身边砸地，身边的怪全部叠满破甲；之后 6 秒断岳不耗怒气' }],
 [
 { id: 'w35', n: '嗜血', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
@@ -1052,7 +1052,7 @@ warrior: [
 { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
 { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
 { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下六成伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
-{ id: 'w3a', n: '狂血', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '暴击的伤害 +3%' },
+{ id: 'w3a', n: '猝死', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '每点提高 3% 暴击伤害。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
 { id: 'w3b', n: '怒海', max: 1, row: 5, flag: 't_ragesea', ic: 'rage', col: '#ff5030', d: '狂暴期间每暴击一次，狂暴多 0.5 秒（最多多 2.5 秒）；狂暴结束时炸开一圈怒浪，这次狂暴里暴击越多越疼' }],
 ],
 paladin: [
@@ -1190,6 +1190,8 @@ for (const c in TREE_MORE) TREE_MORE[c].forEach((a, ti) => { for (const t of a) 
 Object.assign(SK, {
 w_mount:    TS('镇岳', 'wall', '#ffd766', { cd: 60, gcd: 0, tg: 'self', t2: 1 }, '立地 10 秒：身边 160 码的队友挨的伤害三成转到你身上，你自己只挨六成；身边的怪都转过来打你。'),
 w_army:     TS('破军', 'quake', '#f0a060', { cd: 40, cost: 0, range: 420, t2: 1 }, '跳到目标身边砸地，身边的怪全挨一下、全部叠满破甲；之后 6 秒断岳不耗怒气。'),
+w_tear:     TS('撕裂', 'wartear', '#ed6151', { cd: 0, cost: 15, range: 'melee', t2: 1 }, '破阵专属。撕开伤口，流血 15 秒，每 3 秒造成一次伤害。可与重伤并存。学会破甲后，命中叠 1 层破甲。'),
+w_execute:  TS('斩杀', 'warexec', '#ff4539', { cd: 0, cost: 20, range: 'melee', t2: 1 }, '主修破阵或狂澜时，目标生命低于 30%，裂锋原位变为斩杀。消耗 20 至 50 怒气，怒气越多伤害越高。学会破甲后，命中叠 1 层破甲。触发猝死后可无视血量，手动免费打出一次 50 怒气的斩杀。'),
 pl_corona:  TS('日冕', 'dawn', '#fff4c8', { cd: 50, gcd: 0, tg: 'self', t2: 1 }, '10 秒内圣疗不用读条、不耗法力，每一下还溅给身边的队友各两成。'),
 pl_ray:     TS('陨光', 'judge', '#ffe890', { cd: 20, cost: 60, range: 400, t2: 1 }, '天上落下一道光柱砸目标，身边的怪挨一半；目标身上每层圣印再疼一截，圣印不用掉。之后 8 秒裁决伤害 +40%、每下叠两层圣印。'),
 pl_blade:   TS('圣光之刃', 'sunblade', '#ffcf68', { cd: 6, cost: 12, range: 400, t2: 1 }, '惩戒专属。剑光贯穿前方直线，给主目标叠 1 层圣印。目标生命低于 30% 时变为天罚之锤，对主目标增伤 80%。锤击暴击有 35% 几率立即刷新此招，每 6 秒最多刷新一次。'),
@@ -2390,7 +2392,7 @@ nt_dragon:['曜黑与熔金','断桥、龙鳞与初升的太阳']
 });
 }
 const TICK = 1 / 30;
-const OWN_BUFF = { poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
+const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
 if (b.t>0 && o?.hps<b.hps) return b;
@@ -2448,6 +2450,8 @@ function heroMul(G, src, tg, o) {
 let k = src.dmgP || 1;
 if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
 if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
+k*=1-.30*clamp((src.lv-15)/25,0,1);
 const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
 if (hasBuff(tg, 'judged')) k *= 1.08;
 if (src.stk) k *= src.stk.id === 'fury' ? 1 + .04 * src.stk.n : src.stk.id === 'charge' ? 1 + .05 * src.stk.n : 1;
@@ -2620,6 +2624,7 @@ if (tg === G.player && tg.cls === 'warrior' && d > 0 && tg.hp > 0) khFrontHurt(G
 if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
 if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
 if(src?.sec?.leech&&d>0&&tg.team!==src.team&&!o.khWeapon)khLeech(G,src,Math.min(d,tg.hp+d));
+if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
 khHitPath(G,src,tg,d+abs,crit,o);
 if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
@@ -2802,6 +2807,8 @@ return base;
 }
 const KH_PYRO_PROC_COST = .4, KH_PYRO_PROC_DMG = 1.25, KH_PYRO_PROC_ICD = 8;
 function khSkillCost(G,u,id) {
+if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
+return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
 const a=u===G.player && G.khProc && khReady(G,id);
 if(a?.free||hasBuff(u, 'flurry'))return 0;
 if(a && id==='m_pyro' && u.cls==='mage')return Math.round(khSkillCost0(G,u,id,a)*KH_PYRO_PROC_COST);
@@ -2819,6 +2826,7 @@ const cost=k===1&&!a?.data?.costK?base:Math.round(base*k*(a?.data?.costK??1));
 return khV2Cost(G,u,id,cost,a);
 }
 function khPreValid(G,u,q) {
+if(q.id==='w_execute'&&q.sudden&&!khWarSudden(G,u))return false;
 if (!q.tid) return true;
 const tg = G.byId[q.tid];
 return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
@@ -2837,10 +2845,19 @@ const T2_HEX = { ...SK.p_prayer, n: '咒焰', tg: 'enemy', range: SK.p_smite.ran
 const T2_FIRE_RING = { ...SK.m_ring, n:'炎环', tg:'enemy', range:460 };
 const KH_LET_FINISH=.35;
 function castSk(G, u, id, loud, basic = false) {
+if(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target]))id='w_execute';
+const execute=id==='w_execute';
 const hex = id === 'p_prayer' && u.flags?.t_hexflame;
 const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
 const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
-if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
+if (!u.alive) return 'dead';
+if (!u.sk.includes(execute?'w_rend':id)) return 'unknown';
+if (u.stun > 0 || u.dash) return fail('stun');
+if(execute||id==='w_tear'){
+if(basic||!khWarDps(u)||(id==='w_tear'&&u.flags.khBranch!==2))return fail('unknown');
+const aim=G.byId[u.target];
+if(!khWarTarget(u,aim)||(execute&&!khWarExecute(G,u,aim)))return fail('notarget');
+}
 if (u.kind==='bot' && G.r3 && ydMeleeHold(G,u,id)) return 'moving';
 if (u.kind==='bot' && G.ks?.lv>=15 && G.boss?.mob==='tusk' && ksTuskLeap(G,u,id)) return 'moving';
 if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
@@ -2859,6 +2876,7 @@ const takeBasic=use && u.cast?.khBasic && !(u.gcd>0) && u.cast.dur-u.cast.t>KH_L
 if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && (sk.gcd || sk.cast > 0)))) {
 const wait = Math.max(u.gcd, u.cast ? u.cast.dur - u.cast.t : 0);
 const q = { id, t: wait + .7, khPre: true }; if(use)q.khProc=use;
+if(execute)q.sudden=khWarSudden(G,u);
 if ((!use?.self || hex || fireLock) && sk.tg === 'enemy') {
 if (!u.target) return fail('notarget');
 q.tid = u.target; q.engaged = !!G.byId[q.tid]?.combat;
@@ -2910,7 +2928,12 @@ u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
 if(use)khProcTake(G,u,use);
 if(streak&&u.khSu)u.khSu.hotId=id;
 if(streak)u.hot=0;
+if(execute){
+u.khSpent=cost;
+if(!cost)u.khSuddenUntil=0;
+}
 u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
+if(execute)u.khSpent=0;
 }
 return 'ok';
 }
@@ -2942,7 +2965,7 @@ switch (id) {
 case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1)); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
 case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
 case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
-case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
+case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, khWarDirect:1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
 case 'w_wall': addBuff(u, 'wall', 6); break;
 case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20 * (u.rageK || 1)); engage(G, tg, u); break;
 case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;
@@ -3557,6 +3580,7 @@ if (gap>u.r+60 && shift && !G.zones.length && safe(tg.x,tg.y)) go('w_charge');
 return true;
 }
 if (big) go('w_rage');
+if(khWarSudden(G,u)&&go('w_rend'))return true;
 if (khReady(G,'w_cleave') && go('w_cleave')) return true;
 if (khReady(G,'w_bloodblade')) {
 if (!go('w_bloodblade')) go('w_slash');
@@ -3566,6 +3590,8 @@ if (shift && big && !(u.cds.w_army>0) && has('w_army')) {
 const a=datan2(u.y-tg.y,u.x-tg.x), r=tg.r+u.r+8;
 if (safe(tg.x+dcos(a)*r,tg.y+dsin(a)*r) && go('w_army')) return true;
 }
+if(has('w_tear')&&!(hasBuff(tg,'w_tear',u.id)?.t>0)&&go('w_tear'))return true;
+if(khWarExecute(G,u,tg)&&u.res>=40&&u.flags.khBranch===3&&go('w_rend'))return true;
 if (has('w_quake') && ((u.flags.t_tripquake && !u.t2s?.quake) ||
 foes.some(e=>e!==tg && dist(u,e)-e.r<=135)) && go('w_quake')) return true;
 if ((!u.flags.fury || u.stk?.n>=3) && go('w_bloodblade')) return true;
@@ -3989,7 +4015,8 @@ const bf = u.buffs[i];
 if(bf.id==='drain' && bf.khDual!==undefined && !bf.khReady && bf.by===G.player?.id)khHolyDual(G,u,bf,dt);
 bf.t -= dt;
 if (G.led) G.led.at(bf.by, bf.lsk);
-if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
+if(bf.id==='w_tear'||bf.id==='w_deep'){khWarBleed(G,u,bf,dt);if(!u.alive)return}
+else if (bf.id==='khIgnite') { khIgniteTick(G,u,bf,dt); if(!u.alive)return }
 else if (bf.id === 'hot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; healU(G, G.byId[bf.by] || null, u, bf.hps, 1, true,false,'hot') } }
 else if (bf.id === 'dot') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; dealDmg(G, null, u, u.hpMax * bf.pct, { raw: 1 }); if (!u.alive) return } }
 else if (bf.id === 'poison' || bf.id === 'bleed' || bf.id === 'sear' || bf.id === 'pyro' || bf.id === 'drain' || bf.id === 'khEmber') { bf.acc += dt; if (bf.acc >= 1) { bf.acc -= 1; const s = G.byId[bf.by]; if (s) { dealDmg(G, s, u, bf.dps, { raw: 1, khPoison:bf.id==='poison',khPeriodic:bf.id }); if (bf.leech && s.alive) healU(G, s, s, bf.dps * bf.leech, 1) } if (!u.alive) return } }
@@ -5264,9 +5291,10 @@ ev(G, { k: 't2', e: 'sweep', u: u.id, a, r: u.r + MELEE_R + 50 }); u.act = 'atk'
 }
 case 'w_army': {
 const ox = u.x, oy = u.y, a = datan2(u.y - tg.y, u.x - tg.x), d = tg.r + u.r + 8; u.x = tg.x + dcos(a) * d; u.y = tg.y + dsin(a) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = a + PI;
-for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
+for (const e of t2foes(G, u, u.x, u.y, 150)) { dealDmg(G, u, e, T2K.army * m, { phys: 1, khWarDirect:1, thr: 2 }); if (e.alive && f.sunder) khFrontSunder(G, u, e, 0, t2cap(u)) }
 addBuff(u, 't_army', 6); gainRes(u, 20); ev(G, { k: 'blink', u: u.id, ox, oy, roll: 1 }); ev(G, { k: 't2', e: 'army', u: u.id, x: u.x, y: u.y }); u.act = 'atk'; return true;
 }
+case 'w_execute':case 'w_tear': khWarStrike(G,u,id,tg,m);return true;
 case 'w_rend': {
 const ck = f.fury ? WAR_K.rendCrit : 0; u.crit += ck; dealDmg(G, u, tg, WAR_K.rend * m, { phys: 1, melee: 1, thr: 1.5 }); u.crit -= ck;
 if (f.sunder && tg.alive) { khFrontSunder(G, u, tg, 1, t2cap(u)) }
@@ -5469,7 +5497,7 @@ case 'm_storm': addBuff(u, 't_storm', 10); ev(G, { k: 't2', e: 'storm', u: u.id 
 return false;
 }
 function tal2Quake(G, u) {
-const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * T2K.quake, { phys: 1, thr: Q.threat || 3 });
+const Q = u.t2s.quake; for (const e of t2foes(G, u, u.x, u.y, 135)) dealDmg(G, u, e, 260 * Q.m * T2K.quake, { phys: 1, khWarDirect:1, thr: Q.threat || 3 });
 if (u.flags.fury) khFrontFury(G, u, t2fury(u)); ev(G, { k: 't2', e: 'quake', u: u.id, x: u.x, y: u.y });
 Q.n--; Q.t = .6; if (Q.n <= 0) u.t2s.quake = null;
 }
@@ -5709,7 +5737,7 @@ return !g.auto || !!(u.cls==='mage' && u.flags?.hotstreak && u.flags.khBranch===
 function khProcArena(g) {
 return g.seal?.b || (g.big && g.bossU?.find(b=>b.alive && b.combat && !b.reset)?.id) || 0;
 }
-const KH_DAMAGE={warrior:[1,.76,.87],paladin:[1,1,1.015],hunter:[1.03,.87,1.38],rogue:[.92,1.09,1.06],priest:[1,1,1.13],mage:[.82,.76,1.11]};
+const KH_DAMAGE={warrior:[1,.64,.817],paladin:[1,1,1.015],hunter:[1.03,.87,1.38],rogue:[.92,1.09,1.06],priest:[1,1,1.13],mage:[.82,.76,1.11]};
 function khPathPower(u,ti){
 const k=Math.min(1,Math.max(0,((u.lv||1)-15)/25));
 const cls=u.cls;
@@ -5747,6 +5775,7 @@ if(ch.bar && khSpec(ch)?.ti!==before)khMainBarRefresh(ch);
 return true;
 }
 function khResetPaths(g){
+if(g.player?.cls==='warrior')g.player.khSuddenUntil=0;
 if(g.player?.queue?.khProc)g.player.queue=null;
 g.khProc=g.khPathState=g.khGlint=null;
 }
@@ -5909,6 +5938,11 @@ return u!==g.player && g.kind!=='arena' && g.kind!=='bg' && !(khV2Fire4(g,u)&&u.
 }
 function khProcQueue(g,u,id,use) {
 const q={id,t:.7};
+if(id==='w_execute'||id==='w_tear'){
+q.sudden=id==='w_execute'&&khWarSudden(g,u);
+q.tid=u.target;q.engaged=!!g.byId[q.tid]?.combat;q.khPre=true;
+if(!q.tid||!khPreValid(g,u,q))return;
+}
 if(use){
 q.khProc=use;
 if(!use.self&&SK[id].tg==='enemy'){
@@ -6203,12 +6237,64 @@ function khFrontCleave(g,u,e,m,a,primary=true) {
 const live=hasBuff(e,'sunder',u.id)?.n||0, n=a?.data?.full?.[e.id]||live;
 const extra=n>live?(1+.05*n)/(1+.05*live):1;
 const alive=e.alive;
-const khRift=primary&&n>=3 ? (e.hp<=e.hpMax*.3 ? .30 : .15) : 0;
-dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.5:1)*extra,{phys:1,melee:1,khRift});
+const khRift=primary&&n>=3 ? .15 : 0;
+dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.15:1)*extra,{phys:1,melee:1,khRift});
 if (!a || !alive || e.alive || !u.alive || a.data?.won || !(khPath(g,u)?.rank>=3)) return;
 a.data.won=true;
 if (u.sk.includes('w_charge')) u.cds.w_charge=0;
 gainRes(u,30);
+}
+function khWarDps(u){
+return u?.cls==='warrior' && (u.flags.khBranch===2 || u.flags.khBranch===3);
+}
+function khWarSudden(g,u){
+return !g.auto && u.khSuddenUntil>g.t+1e-7 && u.alive && khWarDps(u) &&
+(u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
+}
+function khWarTarget(u,t){
+return t2ok(u,t)&&!t.fly&&!t.m7down&&!(t.down>0)&&!(t.swal>0)&&!t.def?.sunk;
+}
+function khWarExecute(g,u,t){
+return !!(khWarDps(u)&&u.sk?.includes('w_rend')&&
+(khWarSudden(g,u)||(khWarTarget(u,t)&&t.hp<t.hpMax*.30)));
+}
+function khWarHit(g,u,t,amount,crit,o){
+if(!khWarDps(u)||u!==g.player||!u.alive||u.team===t.team||!(amount>0)||
+!(o.melee||o.khWarDirect)||o.raw||o.khShatter||o.khExtra||o.khOr||o.khWeapon||o.khEcho||o.khPeriodic)return;
+const arms=u.flags.khBranch===2;
+if(arms&&crit&&u.flags.t_sunder5&&t.hp>0){
+const b=hasBuff(t,'w_deep',u.id),n=Math.min(3,(b?.t>0?b.n:0)+1);
+addBuff(t,'w_deep',6,{n,by:u.id,dps:53*n,acc:b?.t>0?b.acc:0}).lsk='w_deep';
+}
+if(g.auto||!(arms?u.flags.t_warpath:u.flags.t_critdmg)||!u.sk.includes('w_rend')||
+u.khSuddenNext>g.t+1e-7||g.rnd()>=.08)return;
+u.khSuddenUntil=g.t+8;u.khSuddenNext=g.t+10;
+ev(g,{k:'t2',e:'warsudden',u:u.id,x:u.x,y:u.y});
+}
+function khWarBleed(g,t,b,dt){
+const step=b.id==='w_tear'?3:1;
+b.acc+=dt;
+if(b.t<1e-7)b.t=0;
+if(b.acc<step-1e-7)return;
+b.acc=Math.max(0,b.acc-step);
+const u=g.byId[b.by];
+if(!u||!khWarTarget(u,t))return;
+dealDmg(g,u,t,b.dps*step,{nocrit:1,phys:1,khFrom:b.id,khSkill:b.id,khPeriodic:b.id});
+}
+function khWarStrike(g,u,id,t,m){
+u.act='atk';
+const execute=id==='w_execute',rage=execute?u.khSpent:0,free=execute&&rage===0;
+const armor=execute&&hasBuff(t,'sunder',u.id);
+const khRift=armor?.t>0&&armor.n>=3 ? .30 : 0;
+const extra=(free?50:rage)-20;
+const power=execute?(u.flags.khBranch===2?385+37*extra:375+16*extra):85;
+const hit=dealDmg(g,u,t,power*m,{phys:1,melee:1,khRift,khFrom:id,khSkill:id});
+if(hit&&t.alive&&u.flags.sunder)khFrontSunder(g,u,t,1,t2cap(u));
+if(!execute&&hit&&t.alive){
+const b=hasBuff(t,id,u.id);
+addBuff(t,id,15,{by:u.id,dps:170*m,acc:b?.t>0?b.acc:0}).lsk=id;
+}
+ev(g,{k:'t2',e:execute?'warexec':'wartear',u:u.id,t:t.id,x:t.x,y:t.y,fx:u.x,fy:u.y,crit:hit<0,free,rage});
 }
 function khFrontFury(g,u,max) {
 const prev=u.stk?.id==='fury'?u.stk.n:0;
@@ -7694,6 +7780,7 @@ if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; i
 tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
 if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow * ARENA.hpK)) * (tg.rageK || 1));      // 生命乘了 2.5、伤害没乘：挨打涨的怒气按原来的比例算
 if(src?.sec?.leech&&d>0&&src!==tg)khLeech(G,src,Math.min(d,tg.hp+d));
+if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
 ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
 if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);
@@ -7701,6 +7788,7 @@ if (tg.hp <= 0) arenaKill(G, tg);
 return crit ? -d - 1 : d;
 }
 function arenaKill(G, u) {
+if(u.cls==='warrior')u.khSuddenUntil=0;
 u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.deadT = 0;
 ev(G, { k: 'die', u: u.id }); if (u === G.arena.a) G.st.deaths++;
 arenaEnd(G, u === G.arena.b ? 'win' : 'lose', 'ko');
@@ -13186,12 +13274,14 @@ if (tg.shield > 0) { abs = Math.min(tg.shield, d); tg.shield -= abs; d -= abs; i
 tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) { src.dmg += d + abs; if (src !== tg && d + abs > 0) tg.hitBy[src.id] = G.t }
 if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow * BG.hpK)) * (tg.rageK || 1));      // 生命乘了、伤害没乘：挨打涨的怒气按原来的比例算
 if(src?.sec?.leech&&d>0&&src!==tg)khLeech(G,src,Math.min(d,tg.hp+d));
+if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
 ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
 if (tg.hp <= 0) bgKill(G, tg, src);
 return crit ? -d - 1 : d;
 }
 function bgKill(G, u, src) {
+if(u.cls==='warrior')u.khSuddenUntil=0;
 u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.deadT = 0; u.chase = null;
 u.resT = BG.respawn; u.dd++; if (u === G.player) G.st.deaths++;
 const S = G.bg, k = src && src.side !== u.side ? src : null, ids = [];
@@ -14051,6 +14141,7 @@ const P=src;
 if(!P?.flags?.khOrange||tg===P||!(v>0)||tg.team===P.team||!khOrReady(g,P))return;
 const s=khOrState(P),key=s.key;
 const k=khOrSrc(g,P),once=()=>s.fired===g.tick?false:(s.fired=g.tick,true);
+const execute=o.khFrom==='w_execute'&&o.melee&&!o.khPeriodic&&!o.khExtra&&!o.khEcho&&!o.raw;
 switch(key){
 case 'warrior0':
 if(k==='w_bash'&&s.n>0&&once()){
@@ -14060,7 +14151,9 @@ khOrPulse(g,P,tg,'turtle',n)
 }
 break;
 case 'warrior1':
-if(k==='w_cleave'&&s.ready&&once()){
+if(execute&&hasBuff(tg,'w_tear',P.id)?.t>0&&hasBuff(tg,'w_deep',P.id)?.t>0&&once()){
+khOrQueue(g,P,tg,v*.10);khOrPulse(g,P,tg,'axe')
+}else if(k==='w_cleave'&&s.ready&&once()){
 s.used=g.tick;khOrQueue(g,P,tg,v);
 for(const e of khOrFoes(g,P.x,P.y,190,tg)){
 const a=Math.abs(((datan2(e.y-P.y,e.x-P.x)-P.face+PI*3)%(PI*2))-PI);
@@ -14070,9 +14163,9 @@ khOrPulse(g,P,tg,'axe')
 }
 break;
 case 'warrior2':
-if(k==='w_bloodblade'&&once()){
+if((k==='w_bloodblade'||execute)&&once()){
 const n=P.stk?.id==='fury'?P.stk.n:0;if(!n)break;
-const amt=v*.06*n;khOrQueue(g,P,tg,amt);
+const amt=v*(execute?.02:.06)*n;khOrQueue(g,P,tg,amt);
 for(const e of khOrLine(g,P,tg,460,30,tg))khOrQueue(g,P,e,amt);
 khOrPulse(g,P,tg,'wave',n,{fx:P.x,fy:P.y})
 }
@@ -14495,7 +14588,7 @@ function cost(g,u,s,id,base){
 if(!has(s,1,2))return base;
 let less=0;
 switch(s.key){
-case 'warrior1':if(id==='w_rend')less=5;break;
+case 'warrior1':if(id==='w_rend'||id==='w_tear')less=5;break;
 case 'warrior2':if(id==='w_bloodblade')less=4;break;
 case 'rogue0':if(isCut(id)&&g.byId[u.target]&&behind(u,g.byId[u.target]))less=4;break;
 case 'rogue1':if(id==='r_poison')less=4;break;
@@ -14523,7 +14616,7 @@ case 'warrior1':
 if(o.khShatter)return 1+.2*(s.swords||0);
 if(o.khFrom==='w_slash')return (a?1.12:1)*(c?1.18:1);
 if(k==='w_cleave')return (b?((hasBuff(t,'sunder',u.id)?.n||0)>=3?1.28:1.2):1)*(c?1.18:1);
-if(k==='w_rend'&&c)return 1.18;
+if(c&&(k==='w_rend'||k==='w_execute'))return 1.18;
 break;
 case 'warrior2':
 if(k==='w_bloodblade'){
@@ -14556,7 +14649,7 @@ if(poison)d=base*poisonMul(s);
 else{
 if(id==='w_cleave'){
 const layers=hasBuff(t,'sunder',u.id)?.n||0;
-base=270*(1+.2*layers)*(t.hp<t.hpMax*.3?1.5:1)
+base=270*(1+.2*layers)*(t.hp<t.hpMax*.3?1.15:1)
 }else if(id==='w_bloodblade')base=WAR_K.blade*(1+WAR_K.bladeN*(u.stk?.id==='fury'?u.stk.n:0));
 else base=(id==='r_stab'?235:98)*(1+.04*(u.flags.t_cutpower||0));
 d=base*u.pow*u.dmgK*(1+skb(u,id,'dmg'))*(1-(t.armor||0));
@@ -14712,16 +14805,18 @@ khSuQueue(g,u,t,s.slash*1.5,6);add(s,'restore');khV2Proc(g,u,t)
 }
 if(has(s,2,4))s.riftReady=g.t+10;
 if(has(s,3,4))s.swords=1;
-}else if(o.khFrom==='w_slash'){
+}else if(o.khFrom==='w_slash'||k==='w_execute'){
+if(o.khFrom==='w_slash'){
 s.slash=d;
 if(s.follow){gainRes(u,6);s.follow=false;add(s,'restore')}
+}
 const r=s.rifts?.[t.id];
 if(has(s,2,6)&&r&&!ready(g,r.until)){
 area(g,u,t,r.hit*1.8);delete s.rifts[t.id];khV2Proc(g,u,t)
 }
 if(s.giant){
 front(g,u,t,s.giant*3.2,.5);
-if(t.hp<t.hpMax*.3)khSuQueue(g,u,t,s.giant*1.6,6);
+if(s.lowTarget)khSuQueue(g,u,t,s.giant*.8,6);
 s.giant=0;khV2Proc(g,u,t)
 }
 }else if(k==='w_cleave'&&s.primary===t.id){
@@ -14735,18 +14830,20 @@ if(has(s,3,6)&&(add(s,'cleaves')-1)%3===0)s.giant=d
 }
 }
 function furyHit(g,u,s,t,d,crit,o,k){
-const auto=isAuto(o),slash=o.khFrom==='w_slash';
+const auto=isAuto(o),slash=o.khFrom==='w_slash',execute=k==='w_execute';
 if(auto){
 if(s.twin&&!ready(g,s.twinEnd)){s.twin--;khSuQueue(g,u,t,d*.3,4)}
 if(has(s,1,6)&&count(s,'swings',5))add(s,'extraBlade');
+}
+if(auto||execute){
 const w=s.wounds?.[t.id];
 if(w&&has(s,2,6)){
 khSuQueue(g,u,t,w.tick,6);
 if(count(s,'torn',4)){area(g,u,t,w.tick*10);khV2Proc(g,u,t)}
 }
 }
-if(slash&&has(s,1,4)){s.twin=2;s.twinEnd=g.t+4}
-if(crit&&has(s,3,4)&&(auto||slash||k==='w_rend'))s.furyCrit=Math.min(3,(s.furyCrit||0)+1);
+if((slash||execute)&&has(s,1,4)){s.twin=2;s.twinEnd=g.t+4}
+if(crit&&has(s,3,4)&&(auto||slash||k==='w_rend'||execute))s.furyCrit=Math.min(3,(s.furyCrit||0)+1);
 if(k==='w_bloodblade'){
 s.furyCrit=0;
 if(s.extraBlade){
@@ -14926,6 +15023,7 @@ s.cells=cells%4;gainFeathers(g,u,s,t,Math.floor(cells/4))
 }
 function before(g,u,s,id,t){
 s.skill=id;s.primary=t?.id;
+if(s.giant&&(id==='w_slash'||id==='w_execute'))s.lowTarget=!!t&&t.hp<t.hpMax*.3;
 if(id==='w_cleave'&&t&&!ready(g,s.riftReady))s.column=ref(g,u,s,t,id);
 if(id==='r_exec')s.spent=Math.min(5,Math.max(1,u.cp||0));
 if(id==='r_phantom')s.phantom=false;
@@ -16221,6 +16319,7 @@ khApplyStats(ch,o,arm/100,rating,armor);
 o.sk = Array(SK_SLOTS + 1).fill('');
 for (let i = 0; i < SK_SLOTS; i++) {
 const id = ch.bar[i];
+if (id === 'w_execute' || (id === 'w_tear' && (ch.cls !== 'warrior' || sp?.ti !== 1))) continue;
 if (KH_RET_SKILLS.includes(id) && (ch.cls !== 'paladin' || sp?.ti !== 2)) continue;
 if (SK[id] && SK[id].lv <= ch.lv) o.sk[i] = id;
 }
@@ -16369,6 +16468,7 @@ ch.talBack = (ch.talBack || 0) + back; return back;
 function skillBarCopy(ch) {
 const b = { bar: ch.bar.slice(), lvOff: Object.assign({}, ch.lvOff), tkOff: ch.tkOff || 0 };
 if (ch.cls === 'paladin') b.retSlots = ch.retSlots?.slice() || null;
+if (ch.cls === 'warrior' || ch.tearSlot !== undefined) b.tearSlot = ch.tearSlot ?? null;
 return b;
 }
 function eachSkillBar(ch, fn) {
@@ -16407,10 +16507,32 @@ if (old.every((id,i) => c.bar[i] === id)) {
 c.bar[1] = 'pl_blade'; c.bar[5] = 'pl_storm';
 }
 }
+function khWarBar(c,active) {
+const i=c.bar.indexOf('w_tear');
+if (!active) {
+if (i < 0) return;
+c.tearSlot=i;
+c.bar[i]=c.bar.includes('w_quake')?'':'w_quake';
+if (!c.bar[i]) repairSkillBar(c);
+return;
+}
+if (i >= 0 || c.tearSlot === -1) return;
+if (Number.isInteger(c.tearSlot) && c.tearSlot >= 0 && c.tearSlot < SK_SLOTS) {
+c.bar[c.tearSlot]='w_tear';
+return;
+}
+if (c.tkOff || c.lvOff?.w_rend) return;
+const old=['w_slash','w_charge','w_bash','w_rend','w_quake',c.tal.w2b?'w_army':'w_wall',c.tal.w24?'w_cleave':''];
+if (old.every((id,j)=>c.bar[j]===id)) c.bar[4]='w_tear';
+}
 function khMainSkills(ch, main) {
 if (!main) return [];
 const ids = main.d.skills.slice(), cap = TREE[ch.cls][main.ti].t.find(t => t.row === 5);
 if (ch.cls === 'paladin' && main.ti === 2 && ch.barSet !== undefined) ids.push(...KH_RET_SKILLS);
+if (ch.cls === 'warrior' && main.ti > 0 && ch.barSet !== undefined) {
+ids.push('w_rend');
+if (main.ti === 1) ids.push('w_tear');
+}
 const extra = cap && (cap.learn || cap.on || (cap.id === 'w3b' && 'w_rage'));
 if (extra && SK[extra] && ch.tal[cap.id] && !ids.includes(extra)) ids.push(extra);
 return ids;
@@ -16430,7 +16552,8 @@ const bar = ch.bar.slice(), plan = [], learn = id => TAL_LEARN[cls + ':' + id];
 for (const id of ids) {
 if (bar.includes(id) || SK[id].lv > ch.lv || !known.includes(id)) continue;
 const spare = x => !keep.has(x) && learn(x)?.tree !== main.ti;
-let slot = id === 'pl_blade' ? bar.indexOf('pl_light') : id === 'pl_storm' ? bar.indexOf('pl_ward') : -1;
+let slot = id === 'pl_blade' ? bar.indexOf('pl_light') : id === 'pl_storm' ? bar.indexOf('pl_ward') :
+id === 'w_tear' ? bar.indexOf('w_quake') : id === 'w_rend' ? bar.indexOf('w_taunt') : -1;
 if (slot < 0) slot = bar.indexOf('');
 if (slot < 0) slot = bar.findIndex(x => spare(x) && learn(x)?.rep === id);
 if (slot < 0) slot = bar.findLastIndex(x => spare(x) && learn(x));
@@ -16444,6 +16567,13 @@ return plan;
 }
 function khMainBarRefresh(ch) {
 if (!ch.bar) return;
+if (ch.cls === 'warrior' && ch.barSet !== undefined) {
+const arms = khSpec(ch)?.ti === 1;
+eachSkillBar(ch,c=>{
+if (ch.otherBar) lvLearn(c);
+khWarBar(c,arms);
+});
+}
 if (ch.cls === 'paladin' && ch.barSet !== undefined) {
 const ret = khSpec(ch)?.ti === 2;
 eachSkillBar(ch, c => khRetBar(c,ret));
@@ -16459,6 +16589,7 @@ const before = khSpec(ch)?.ti, t = TAL[id];
 ch.tal[id] = (ch.tal[id] || 0) + 1;
 const main = khSpec(ch), keep = t.learn && khMainSkills(ch, main);
 eachSkillBar(ch, c => {
+if (ch.cls === 'warrior' && before === 1 && main?.ti !== 1) khWarBar(c,false);
 if (ch.cls === 'paladin' && before === 2 && main?.ti !== 2) khRetBar(c,false);
 if (t.learn && c.bar.indexOf(t.learn) < 0) {
 const empty = c.bar.indexOf(''); let i = c.bar.indexOf(t.rep);
@@ -16475,6 +16606,7 @@ return true;
 }
 function knownSkills(ch) {
 const a = CLS[ch.cls].sk.concat(lvSkills(ch));
+if (ch.cls === 'warrior' && khSpec(ch)?.ti === 1) a.push('w_tear');
 if (ch.cls === 'paladin' && khSpec(ch)?.ti === 2) a.push(...KH_RET_SKILLS);
 for (const id in ch.tal) if (ch.tal[id] > 0 && TAL[id] && TAL[id].cls === ch.cls && TAL[id].learn) a.push(TAL[id].learn);
 return a;
@@ -16483,7 +16615,11 @@ function barSwap(ch, slot, id) {
 if (!Number.isInteger(slot) || slot < 0 || slot >= SK_SLOTS || !SK[id] || SK[id].lv > ch.lv || !knownSkills(ch).includes(id)) return false;
 if (!ch.otherBar) ch.otherBar = skillBarCopy(ch);
 lvMark(ch, slot, id); tkMark(ch, slot, id);
-const j = ch.bar.indexOf(id); if (j >= 0) ch.bar[j] = ch.bar[slot]; ch.bar[slot] = id;
+const out=ch.bar[slot], j = ch.bar.indexOf(id); if (j >= 0) ch.bar[j] = out; ch.bar[slot] = id;
+if (ch.cls === 'warrior') {
+if (id==='w_tear' || out==='w_tear') ch.tearSlot=ch.bar.indexOf('w_tear');
+else if (ch.tearSlot >= 0 && (ch.tearSlot === slot || ch.tearSlot === j)) ch.tearSlot=-1;
+}
 if (ch.cls === 'paladin') {
 if (khSpec(ch)?.ti === 2) ch.retSlots = KH_RET_SKILLS.map(key => ch.bar.indexOf(key));
 else if (ch.retSlots) ch.retSlots = ch.retSlots.map(i => i === slot || i === j ? -1 : i);
@@ -16505,6 +16641,7 @@ const back = talRuleFix(ch);
 if (!ch.otherBar || !Array.isArray(ch.otherBar.bar)) delete ch.otherBar;
 ch.barSet = ch.barSet === 1 && ch.otherBar ? 1 : 0;
 eachSkillBar(ch, repairSkillBar);
+if (ch.cls === 'warrior' && khSpec(ch)?.ti === 1) eachSkillBar(ch,c=>khWarBar(c,true));
 if (ch.cls === 'paladin' && khSpec(ch)?.ti === 2) eachSkillBar(ch, c => khRetBar(c,true));
 if (back) eachSkillBar(ch, c => { for (const id of CLS[c.cls].sk) { const i = c.bar.indexOf(''); if (i < 0) break; if (!c.bar.includes(id) && SK[id].lv <= c.lv) c.bar[i] = id } });
 if (!ch.otherBar && ch.cls === 'mage' && khSpec(ch)?.ti === 1) {
@@ -16523,7 +16660,7 @@ const respecCost = ch => 10 * ch.lv;
 function talReset(ch) {
 if (!talSpent(ch) || ch.gold < respecCost(ch)) return false;
 ch.gold -= respecCost(ch); delete ch.khMain; ch.tal = {};
-eachSkillBar(ch, c => { delete c.tkOff; delete c.retSlots; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
+eachSkillBar(ch, c => { delete c.tkOff; delete c.retSlots; delete c.tearSlot; c.bar = c.bar.map(id => CLS[c.cls].sk.includes(id) ? id : ''); repairSkillBar(c) });
 return true;
 }
 const QBY = {}; for (const Q of QUEST) QBY[Q.id] = Q;
@@ -17043,11 +17180,13 @@ const ti=khSpec(ch)?.ti;
 if(![1,2].includes(ti)||ch.khFits?.[ti]?.khWarrior!==ti+1||!ch.otherBar)return;
 const daily=ch.barSet?ch.otherBar:ch,dungeon=ch.barSet?ch:ch.otherBar;
 const tail=ti===1?['w_army','w_cleave']:['w_bloodblade','w_rage'];
-const original=skill=>['w_slash','w_charge','w_bash',skill,'w_quake',...tail].join();
-if(daily.bar.join()!==original('w_rend')||dungeon.bar.join()!==original('w_wall')||
+const original=(bar,skill)=>bar.bar.join()===['w_slash','w_charge','w_bash',skill,
+ti===1&&bar.bar[4]==='w_tear'?'w_tear':'w_quake',...tail].join();
+if(!original(daily,'w_rend')||!original(dungeon,'w_wall')||
 daily.tkOff||dungeon.tkOff||Object.keys(daily.lvOff||{}).length||
 Object.keys(dungeon.lvOff||{}).length!==1||!dungeon.lvOff.w_rend)return;
 dungeon.bar[3]='w_rend';delete dungeon.lvOff.w_rend;
+if(ti===1)khWarBar({...dungeon,tal:ch.tal},true);
 }
 const KH_WARRIOR_VOUCHER={publicKey:{"kty":"EC","crv":"P-256","x":"H-j6OhMAwBG8WmvUxnxmk_QCxjKdoDzfp2dGvZD-8Q0","y":"Rcy9PPVWb1znqKS2wiSzaRYOHp0nzK0wCKPz8EzPZcM"}};
 function khWarriorPreset(){
@@ -17295,14 +17434,14 @@ warrior0:[
 ["守夜山神", "受到的伤害降低 8%，自身护盾吸收量提高 12%。", "重斩每命中 2 次获 1 枚护身符，最多 2 枚。单次直击超过自身 10% 生命或持符后第 4 次直击，消耗 1 枚使该击减伤 35%，重新计次。", "每 5 次重斩召山神守护 8 秒，自身减伤 20%，附近队友减伤 10%。期间首位将跌破半血的队友额外获得 15% 生命的盾，持续 6 秒。"]
 ],
 warrior1:[
-["破阵连斩", "重斩伤害提高 12%，裂锋少耗 5 点怒气。", "断岳后，下一记重斩命中额外回 6 点怒气并多叠 1 层破甲。若该击触发崩甲，改在崩甲后补层。", "崩甲时唤出狱门刀影，追加重斩 150% 的伤害，并在原有保留层数上补 1 层破甲，不超过上限。"],
-["天柱崩裂", "断岳伤害提高 20%，对至少 3 层自身破甲的目标再加 8 个百分点。", "崩甲后 10 秒内，下一记断岳额外造成一次断岳 45% 的伤害，并留下跟随主目标的裂隙，持续 6 秒。", "重斩命中裂隙中的主目标时引爆裂隙，落柱造成断岳 180% 的伤害，周围敌人各受一半。目标移动时裂隙跟随。"],
-["残阳开山", "重斩、断岳、裂锋伤害提高 18%。", "每次崩甲或断岳命中主目标积 1 道剑气，最多 3 道。每道使下一次崩甲伤害提高 20%。崩甲先消耗剑气，再积 1 道。", "第一记断岳触发，此后每 3 记触发一次。下一次重斩召出残阳巨剑，主目标受断岳 320% 的伤害，前方敌人各受一半。主目标低于 30% 生命再受断岳的 160%。"]
+["破阵连斩", "重斩伤害提高 12%，裂锋和撕裂少耗 5 点怒气。", "断岳后，下一记重斩命中额外回 6 点怒气并多叠 1 层破甲。若该击触发崩甲，改在崩甲后补层。", "崩甲时唤出狱门刀影，追加重斩 150% 的伤害，并在原有保留层数上补 1 层破甲，不超过上限。"],
+["天柱崩裂", "断岳伤害提高 20%，对至少 3 层自身破甲的目标再加 8 个百分点。", "崩甲后 10 秒内，下一记断岳额外造成一次断岳 45% 的伤害，并留下跟随主目标的裂隙，持续 6 秒。", "重斩或斩杀命中裂隙中的主目标时引爆裂隙，落柱造成断岳 180% 的伤害，周围敌人各受一半。目标移动时裂隙跟随。"],
+["残阳开山", "重斩、断岳、裂锋和斩杀伤害提高 18%。", "每次崩甲或断岳命中主目标积 1 道剑气，最多 3 道。每道使下一次崩甲伤害提高 20%。崩甲先消耗剑气，再积 1 道。", "第一记断岳触发，此后每 3 记触发一次。下一次重斩或斩杀召出残阳巨剑，主目标受断岳 320% 的伤害，前方其他敌人各受一半。命中前主目标生命低于 30% 时，再受断岳 80% 的伤害。"]
 ],
 warrior2:[
-["双刃轮舞", "普攻速度提高 10%，血刃少耗 4 点怒气。", "重斩后 4 秒内，接下来 2 次普攻各追加 30% 伤害。", "每 5 次普攻，下一记血刃追加一刀，造成血刃 65% 的伤害，回复 8 点怒气。"],
-["裂潮", "血刃直接伤害提高 22%，暴击后另回 5 点怒气。", "血刃给主目标留下 6 秒伤口，每秒造成血刃 10% 的伤害。再次施加先结清余量。", "普攻命中伤口额外结算 1 跳，不缩短持续时间。每催发 4 跳，伤口向外喷发，追加血刃 100% 的伤害，近敌各受一半。"],
-["赤月战魔", "普攻、重斩、血刃伤害提高 16%，暴击率提高 5 个百分点。", "普攻、重斩或裂锋每次暴击，使下一记血刃伤害提高 10%，可叠 3 次。血怒满层时再提高 20%。", "普攻命中获 1 点魔血，直接暴击另加 1 点。满 12 点化身战魔 8 秒，攻速提高 40%，普攻对主目标和前方近敌各追加 60% 伤害。期间暂停积累，结束再打出血刃 180% 的终击。"]
+["双刃轮舞", "普攻速度提高 10%，血刃少耗 4 点怒气。", "重斩或斩杀后 4 秒内，接下来 2 次普攻各追加 30% 伤害。重复触发刷新次数。", "每 5 次普攻，下一记血刃追加一刀，造成血刃 65% 的伤害，回复 8 点怒气。"],
+["裂潮", "血刃直接伤害提高 22%，暴击后另回 5 点怒气。", "血刃给主目标留下 6 秒伤口，每秒造成血刃 10% 的伤害。再次施加先结清余量。", "普攻或斩杀命中伤口额外结算 1 跳，不缩短持续时间。每催发 4 跳，伤口向外喷发，追加血刃 100% 的伤害，近敌各受一半。"],
+["赤月战魔", "普攻、重斩、血刃伤害提高 16%，暴击率提高 5 个百分点。", "普攻、重斩、裂锋或斩杀每次暴击，使下一记血刃伤害提高 10%，可叠 3 次。血怒满层时再提高 20%。", "普攻命中获 1 点魔血，直接暴击另加 1 点。满 12 点化身战魔 8 秒，攻速提高 40%，普攻对主目标和前方近敌各追加 60% 伤害。期间暂停积累，结束再打出血刃 180% 的终击。"]
 ],
 paladin0:[
 ["照幽回焰", "裁决仇恨提高 30%，命中回复 8 点法力。", "施放灼地后，接下来 3 次裁决各回复自身 3% 生命。", "每打完 3 次回焰裁决，圣火向外荡开，近敌各受裁决 100% 的伤害。自身获得 10% 生命的护盾，持续 6 秒。"],
@@ -18506,8 +18645,8 @@ rogue:[
 ],
 warrior:[
 ['不周山·镇天','剑盾','block vers','62777a 283138 f3c47c 81ecd4',KH_STORIES.warrior[1],KH_STORIES.warrior[2]],
-['盘古·开天','双手巨斧','crit pen','805442 302733 f2c58a f88949','斧过山脊，岩缝里还留着开天时的火。','断岳命中带有至少 3 层自身破甲的敌人，裂地追加本击 15% 的伤害。目标生命不高于 30% 时改为 30%。周围 130 码内最多 3 个其他敌人各受一半追加伤害。'],
-['蚩尤·双煞','双持战刃','crit haste','974143 321e2b e7a26c ef5657','左刃饮血，右刃听鼓。两刃齐鸣，战鼓便停了。','近战直接攻击暴击积 1 层战意，间隔超过 5 秒清空。满 3 层进入狂攻，6 秒内每次直接近战命中追加本击 10% 的伤害，冷却 14 秒。']
+['盘古·开天','双手巨斧','crit pen','805442 302733 f2c58a f88949','斧过山脊，岩缝里还留着开天时的火。','主目标带有至少 3 层你的破甲时，断岳裂地追加本击 15% 的伤害，斩杀裂地追加本击 30% 的伤害。周围 130 码内最多 3 个其他敌人各受一半追加伤害。'],
+['蚩尤·双煞','双持战刃','crit haste','974143 321e2b e7a26c ef5657','左刃饮血，右刃听鼓。两刃齐鸣，战鼓便停了。','近战直接攻击（含斩杀）暴击积 1 层战意，间隔超过 5 秒清空。满 3 层进入狂攻，6 秒内每次直接近战命中追加本击 10% 的伤害，冷却 14 秒。']
 ],
 paladin:[
 ['昊天·神御','锤盾','block mastery','446787 182f49 e7c17c 71cbe5','天门初开的那道光，至今仍锁在盾面的铜纹里。','累计受到相当于自身生命上限 40% 的伤害，在脚下展开持续 6 秒的守护领域。160 码内自身减伤 10%，队友减伤 5%，冷却 18 秒。'],
@@ -18589,9 +18728,9 @@ warrior:[
 ['玄武背甲','back','parry vers','北海的老龟驮着碑走了三千年，背上每一道裂纹都挡过一次潮水。',
 '每挨一次打，背后浮起一片龟甲（最多 10 片）。盾击把龟甲全部压进盾里：每片让你 6 秒内少挨 1.5% 伤害，盾击每片多打 20%、仇恨翻倍。','3d5a4a 1f2e27 d8c27a 7fd1b0'],
 ['刑天战纹','wrist','crit pen','无首之人仍执干戚而舞，腕上刻着他不肯倒下的那一天。',
-'每第 4 记断岳变成「开天」：一把巨斧虚影从天劈下，伤害翻倍，身前扇形内的其他敌人各挨一半。','7a3b2c 3a1c16 e8b55c ff8a4a'],
+'每 4 次断岳，第 4 次化为「开天」，伤害翻倍，身前扇形内的其他敌人各受一半。若目标同时带有你施加的撕裂和重伤，斩杀额外造成本击 10% 的伤害。','7a3b2c 3a1c16 e8b55c ff8a4a'],
 ['蚩尤血环','ring','crit haste','涿鹿的血渗进铜里，戴久了，指节会跟着战鼓一起跳。',
-'血刃出手时，身上每层血怒化出 6% 的血浪：一道血色月牙往前飞，穿过路上所有敌人（8 层多打 48%）。','8a1f22 3c0e10 e6b25e ff4d3a']
+'血刃和斩杀命中时化出血浪，穿过前方已交战的敌人。每层血怒使血浪额外造成血刃本击 6% 或斩杀本击 2% 的伤害。','8a1f22 3c0e10 e6b25e ff4d3a']
 ],
 paladin:[
 ['圣誓护腕','wrist','block vers','誓言念过一万遍，铁也会发光。',
@@ -33543,7 +33682,7 @@ return gear?{...base,G:gear}:base;
 return { look, vanity, spec, botEq, setEq, U: WEAR_U, hash, weaponOnly, trimPalette, mix };
 })();
 const khPoseQuick=new Set(['h_quick','h_conc','r_cut','r_kick','w_bash','m_counter','r_step','m_blink']);
-const khPoseHeavy=new Set(['w_quake','w_cleave','w_army','w_wall','pl_ground','pl_storm','pl_ward','pl_hammer','r_exec','h_rain','h_locust','m_meteor','m_pyro','p_prayer','p_bloom']);
+const khPoseHeavy=new Set(['w_quake','w_cleave','w_execute','w_army','w_wall','pl_ground','pl_storm','pl_ward','pl_hammer','r_exec','h_rain','h_locust','m_meteor','m_pyro','p_prayer','p_bloom']);
 const khPoseMagic=new Set(['pl_light','pl_dawn','pl_corona','pl_ray','pl_bless','pl_ward','w_wall','w_reflect','w_mount','pl_shield','w_shout','w_taunt','pl_taunt','w_rage']);
 function khGestureKind(cls,id){
 return cls==='hunter'?'shoot':cls==='priest'||cls==='mage'||khPoseMagic.has(id)?'cast':'slash';
@@ -35918,6 +36057,32 @@ F('M-13 -2L5 -2L10 0L-13 0Z','#657d98');
 F('M-9 1L10 0L4 3H3L0 1L-2 3L-4 3Z',light);
 S('M-8 -5L-5 -4V4L-8 6Z',gold,1);star4(6,1,3);
 F('M1 4L4 7L1 6ZM-3 -7L-1 -10L0 -7Z',gold)
+});
+skillArt('w_execute','#e21a32','#33041a',()=>{
+F('M-13 0Q-12 -10 -2 -12Q-10 -7 -8 3L-5 0L-4 8L-10 6L-9 9Z','#ff553b');
+F('M1 12L4 5L5 8L9 4L8 7L13 2L8 11Z','#ff553b');
+T(3,-1,.76,.8,()=>{
+LL('M0 -9V17','#e69043',3.2);
+L('M-1 5L1 6M-1 8L1 9M-1 11L1 12','#6a1427',1.2);
+S('M-2 -5L5 -7L6 -2L2 1V3L-2 4L-3 1L-6 2L-11 7Q-13 1 -9 -11L-6 -6Z','#bc3850',1.1);
+F('M-2 -4L-8 -6L-7 -1L-4 -2L-2 0ZM2 -4L5 -6L5 -3Z','#5a1934');
+F('M-9 -11Q-9 -1 -5 1L-11 7Q-14 -1 -9 -11Z',light);
+F('M-11 6Q-12 -1 -10 -7Q-11 0 -8 3Z','#ff9e84');
+S('M-2 -6L0 -8L2 -6V1L0 4L-2 1Z',gold,.8);
+F('M0 -6L1 -3L0 0L-1 -3Z',light)
+});
+star4(-4,-4,2.5);star4(7,3,1.7,'#ffd4a1')
+});
+skillArt('w_tear','#8f2539','#20132b',()=>{
+for(const [x,y,k] of [[-5,-3,.84],[0,-1,1.08],[4,-.2,.83]]){
+T(x,y,.71,k,()=>{
+S('M2 -11Q-3 -7 -2 1L-1.6 0L1 11L1.3 1L.8 2Q-.2 -3 2 -11Z','#ec2033',.85);
+F('M2 -11Q-2 -5 -1 3L-2 0Q-3 -7 2 -11Z','#ffe4af');
+F('M0 0L1.2 1L1 10Z','#ff9973')
+})
+}
+drop(6,5,.85,'#ff3040',light);drop(1.6,8.6,.38,'#fc6772',light);
+star4(-4,-4,1.8)
 });
 skillArt('w_bloodblade','#be1427','#31081d',()=>{
 S('M-8 -8Q-6 4 11 -5Q8 5 -4 6L-7 3Q-10 -3 -8 -8Z','#f0303f',1.2);
@@ -41579,7 +41744,7 @@ if (top+dy < 87) dx += side*(size*label.length*.67+9); else dy -= 22;
 }
 ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, boost:!!lit, amount:n, dx, dy, vx:side*12, life:.86});
 }
-const KH_SWING = new Set(['w_slash','w_rend','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
+const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
 function khSwingTime(u,r,at) {
 if (!FX.impact || !(r.strikeUntil > NOW) || (u.act !== 'atk' && u.act !== 'bash') || at >= .45) return at;
 if (at < .055) return at * (.077/.055);
@@ -41785,7 +41950,7 @@ else banner(G.byId[e.u]?.mob==='yayu'?'猰貐狂暴！不死药的回复量开�
 sfx('roar', 1); break;
 case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
 case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
-case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
+case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
 }
 for (const e of G.ev) mech4Events(G, e);
 for (const e of G.ev) mech5Events(G, e);
@@ -42655,6 +42820,7 @@ else { const l = (p.big ? 22 : 16) * Z, dx = Math.cos(ang), dy = Math.sin(ang); 
 }
 khSuCanvas.front(c,G,Z);
 khOrCanvas.front(c,G,Z);
+if(P.cls==='warrior')khWarCutDraw(c,G,al);
 if (G.kind === 'dungeon') drawMechTop(c, G, t);
 if (G.kind === 'arena') drawArenaTop(c, G, t, al);
 if (G.kind === 'bg') drawBgTop(c, G, t, al);
@@ -49210,6 +49376,39 @@ return false;
 }
 const STK_N = { fury: '血怒', charge: '充能', glow: '光蕴', spring: '春意', bond: '同心' };
 const stkName = id => STK_N[id] || '';
+function khWarCutDraw(c,g,al){
+const r=rs(g.player),q=r.warCut;
+if(!q)return;
+const age=g.t-q.start+(g.state==='play'?al*TICK:0);
+if(age<0||age>.36||g.stage!==q.stage){r.warCut=null;return}
+const [x,y,h]=khFxEndpoint(g,q.pin,al),[X,Y]=W2S(x,y),z=VIEW.z;
+const strong=q.execute,full=FX.impact&&!FX.low&&KH_DETAIL;
+const at=FX.impact&&strong?Math.min(age,.108)+Math.max(0,age-.158):age;
+const p=Math.min(1,at/.155),size=z*(strong?.78+q.rage*.008:.75);
+c.save();c.translate(X,Y-h*z);c.scale(q.dir*size,size);
+c.globalAlpha*=Math.min(1,(.36-age)*6);
+function edge(dx,dy,angle,length,weight){
+c.save();c.translate(dx,dy);c.rotate(angle);
+const reach=length*p,tail=length*.45;
+c.beginPath();c.moveTo(-tail,0);
+c.quadraticCurveTo(reach*.4-tail,-weight*2,reach-tail,0);
+c.quadraticCurveTo(reach*.55-tail,-weight*.4,-tail,0);
+c.fillStyle='#e51d3a';c.fill();
+c.beginPath();c.moveTo(-tail,0);
+c.quadraticCurveTo(.44*reach-tail,-1.65*weight,reach-tail,0);
+c.quadraticCurveTo(.55*reach-tail,-1.08*weight,-tail,0);
+c.fillStyle=q.free?'#ffe680':'#fff1dc';c.fill();
+c.restore();
+}
+if(strong){
+edge(0,7,.95,119,16);
+if(full){
+edge(0,14,.97,91,3);
+if(q.crit)edge(1,3,-.6,72,6);
+}
+}else for(let i=-1;i<=1;i++)edge(6*i,5*i,-.92,70-12*Math.abs(i),5);
+c.restore();
+}
 const T2_BUFF_N = [['mount', '镇岳'], ['t_corona', '日冕'], ['t_army', '破军'], ['t_storm', '九霄'], ['t_locust', '飞蝗'], ['t_frenzy', '契兽狂咬'], ['t_glide', '掠影']];
 function tal2Events(G) {
 const P = G.player, me = P.id;
@@ -49219,6 +49418,25 @@ if (e.k === 'sk' && SK[e.id] && SK[e.id].t2) { const u = G.byId[e.u], v = e.u ==
 if (e.k !== 't2') continue;
 const u = G.byId[e.u], mine = e.u === me, at = (x, y) => [x === undefined ? (u ? u.x : 0) : x, y === undefined ? (u ? u.y : 0) : y];
 switch (e.e) {
+case 'warsudden':
+if(mine){
+ftext(e.x,e.y,94,'猝死 · 免费斩杀','#ffdb89',16,{vx:0,life:.92});
+if(FX.impact&&!FX.low)ring(e.x,e.y,41,15,.26,'255,109,60',3);
+}
+break;
+case 'warexec':case 'wartear':{
+if(!mine)break;
+const t=G.byId[e.t],pin=t?khFxLink(t):[e.x,e.y,28],execute=e.e==='warexec';
+rs(P).warCut={pin,start:G.t,stage:G.stage,execute,free:e.free,crit:e.crit,
+rage:e.free?50:e.rage||20,dir:e.x<e.fx?-1:1};
+if(!FX.impact)break;
+burst(pin[0],pin[1],pin[2],execute?9:5,'red',execute?144:85,4,.31,50);
+if(execute&&e.crit){
+FX.shake=Math.max(FX.shake,FX.low?1.6:3.5);
+if(!FX.low)burst(pin[0],pin[1],pin[2],5,'gold',182,3,.27,68);
+}
+break;
+}
 case 'shatter': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 16, 'red', 170, 6, .45, 30); ring(t.x, t.y, 10, 60 + t.r, .35, '255,120,80', 6); if (mine) ftext(t.x, t.y, utop(t) + 10, '崩甲 ×' + e.n, '#ff9a60', 17, { vx: 0 }) } sfx('smash', mine ? .8 : .3); FX.shake = Math.max(FX.shake, mine ? 3 : 1) } break;
 case 'ovf': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 6, 'fire', 100, 4, .25, 0); if (mine) ftext(t.x, t.y, utop(t) + 6, '怒溢', '#ff8a50', 13, { vx: 0 }) } sfx('hit', mine ? .6 : .15) } break;
 case 'bblade': { const t = G.byId[e.t]; if (t) { ring(t.x, t.y, 10, 50 + t.r, .3, '255,60,40', 5); if (mine) ftext(t.x, t.y, utop(t) + 12, '血刃 ×' + e.n, '#ff5040', 16, { vx: 0 }) } if (mine) FX.shake = Math.max(FX.shake, 2) } break;
@@ -49934,6 +50152,16 @@ function khSkAttr(id,f){
 const a=khBarArt(id,SK[id],f);
 return 'data-sk="'+id+'"'+(a===SK[id]?'':' data-art="'+a.ic+'" data-tone="'+a.col+'"')
 }
+function khExecuteRing(c,x,y,r,ready,left,t){
+if(!ready)return;
+c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2.5;
+c.strokeStyle='rgba(255,54,64,'+(.8+.2*Math.sin(t*7))+')';c.stroke();
+if(!(left>0))return;
+c.beginPath();c.arc(x,y,r+2,-PI/2,TAU*Math.min(1,left/8)-PI/2);
+c.strokeStyle='#ffdc7c';c.lineWidth=2;c.stroke();
+rr(c,x-16,y-r-2,32,13,4);c.fillStyle='#791127';c.fill();
+txt(c,'免费 '+Math.ceil(left-1e-7),x,y-r+8,'700 10px '+FONT,'#fff2c5','center',2);
+}
 function khHeroRageHud(c,clock,t,right,y) {
 const left=clock.limit-(t-clock.start);
 const sec=Math.max(0,Math.ceil(left+(clock.active?KH_HEROIC.grace:0)-1e-6));
@@ -50086,11 +50314,12 @@ const activeProc=G.khProc && khProcView(G,id),back=activeProc&&id==='r_step';
 const cdMax = skv(P, id, 'cd') || 1, cost = khSkillCost(G,P,id), cd = back?0:P.cds[id] || 0, gcd = sk.gcd ? P.gcd : 0, noRes = P.res < cost, dead = !P.alive, pr = t - HUD.down[i] < .12 ? .93 : 1, sh = HUD.shake && HUD.shake.id === id && t - HUD.shake.t < .25 ? Math.sin((t - HUD.shake.t) * 60) * 3 : 0, x = b.x + sh, y = b.y, r = b.r * pr, ready = cd <= 0 && !noRes && !dead && !lock;
 c.beginPath(); c.arc(x, y, r + 2.5, 0, TAU); c.fillStyle = 'rgba(6,6,6,.78)'; c.fill();
 c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = ready ? '#24211d' : '#191715'; c.fill(); c.lineWidth = 2; c.strokeStyle = ready ? '#8f7d58' : '#4a443a'; c.stroke();
-const aim=G.byId[P.target],art=khBarArt(id,sk,P.flags,aim);
+const aim=G.byId[P.target],shown=!lock&&id==='w_rend'&&khWarExecute(G,P,aim)?'w_execute':id;
+const art=khBarArt(shown,SK[shown],P.flags,aim);
 if (lock) { c.globalAlpha = .3; drawIcon(c, art.ic, x, y, r / 13.4, '#b8b0a0'); c.globalAlpha = 1; txt(c, sk.lv + ' 级学', x, y + r * .7, '9.5px ' + FONT, '#8a8272', 'center', 2.2); continue }
 c.beginPath(); c.arc(x, y - r * .1, r * .86, PI * 1.15, PI * 1.85); c.strokeStyle = 'rgba(255,240,210,.1)'; c.lineWidth = 1.4; c.stroke();
 c.globalAlpha = ready ? 1 : .45; drawIcon(c, art.ic, x, y, r / 13.4, art.col); c.globalAlpha = 1;
-txt(c, back?'影返':khBarName(id,sk,P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
+txt(c, back?'影返':khBarName(shown,SK[shown],P.flags,aim), x, y + r * .8, '600 ' + (r > 30 ? 11 : 9.5) + 'px ' + FONT, ready ? '#f4ecd8' : '#8a8274', 'center', 3);
 if(ready&&art.ic==='sunhammer'){
 c.beginPath();c.arc(x,y,r+1,0,TAU);c.lineWidth=2;
 c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
@@ -50098,6 +50327,7 @@ c.strokeStyle='rgba(255,174,66,'+(.7+.25*Math.sin(t*7))+')';c.stroke();
 if (cd > 0) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, cd / cdMax), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.6)'; c.fill(); if (cd > .9) txt(c, cd >= 9.5 ? Math.ceil(cd) : cd.toFixed(1), x, y + 3, '700 ' + (r > 30 ? 17 : 14) + 'px ' + FONTN, '#fff', 'center', 3) }
 else if (gcd > 0 && !noRes) { c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -PI / 2, -PI / 2 + TAU * Math.min(1, gcd / GCD), false); c.closePath(); c.fillStyle = 'rgba(0,0,0,.34)'; c.fill() }
 if (noRes && cd <= 0) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = 'rgba(24,40,100,.42)'; c.fill() }
+if(shown==='w_execute')khExecuteRing(c,x,y,r,ready,khWarSudden(G,P)?P.khSuddenUntil-G.t:0,t);
 if (P.cast && P.cast.id === id) { c.beginPath(); c.arc(x, y, r + 1, -PI / 2, -PI / 2 + TAU * P.cast.t / P.cast.dur); c.strokeStyle = id==='m_bolt' && P.cast.khBasic ? '#8bb6ca' : '#ffd766'; c.lineWidth = 3; c.stroke() }
 if(activeProc){
 khProcHalo(c,b,activeProc,t);
@@ -50269,6 +50499,8 @@ const ST_BUFF = {
 khIgnite:{n:'点燃',ic:'m_ignite',d:b=>'还将造成约 '+stR(b.pool)+' 点灼烧伤害。再次命中会累加剩余伤害。'},
 poison: { n: (b, u, G) => { const s = G.byId[b.by]; return s && s.cls === 'rogue' ? stSN('r_poison', '淬毒') : s && s.cls === 'hunter' ? stTN('venomshot', '毒箭') : '中毒' }, ic: 'poison', d: (b, u, G) => '每秒约 ' + stR(b.dps) + ' 点毒伤' + (b.n > 1 ? '（' + b.n + ' 层叠在一起算）' : '') + stPoisonX(G, b) },
 bleed: { n: '流血', ic: 'bite', d: b => '契兽撕开的口子：每秒约 ' + stR(b.dps) + ' 点伤害' },
+w_tear: { n:'撕裂', ic:'wartear', d:'持续流血 15 秒，每 3 秒受到一次物理伤害。可与重伤同时生效。' },
+w_deep: { n:'重伤', ic:()=>stTI('t_sunder5','wartear'), st:1, d:b=>'重伤 '+b.n+' 层，每秒受到物理伤害。直接暴击可叠加到 3 层。' },
 sear: { n: () => stTN('sear', '灼痕'), ic: () => stSI('p_smite', 'smite'), d: b => '圣火烧着：每秒约 ' + stR(b.dps) + ' 点伤害' },
 drain: { n: () => stSN('p_drain', '灼魂'), ic: () => stSI('p_drain', 'drain'), d: b => '每秒约 ' + stR(b.dps) + ' 点伤害，一半回到施法的人身上' },
 pyro: { n: '炎爆灼烧', ic: () => stSI('m_pyro', 'pyro'), d: b => '炎爆留下的火：每秒约 ' + stR(b.dps) + ' 点伤害' },
@@ -50292,7 +50524,7 @@ flurry: { n: () => stSN('r_flurry', '疾风'), ic: () => stSI('r_flurry', 'flurr
 bell: { n: () => stSN('p_bell', '金钟'), ic: () => stSI('p_bell', 'bell'), good: 1, d: '受到的伤害 −60%' },
 shcrit: { n: () => stTN('shcrit', '影袭'), ic: 'shadow', good: 1, d: '影步后 4 秒内提高暴击率' },
 mount: { n: () => stSN('w_mount', '镇岳'), ic: () => stSI('w_mount', 'wall'), good: 1, d: '身边队友挨的打三成转到你身上，你自己只挨六成' },
-t_war: { n: () => stTN('t_warpath', '战意'), ic: 'shout', good: 1, d: (b, u) => '引爆了破甲：伤害 +' + 3 * ((u.flags && u.flags.t_warpath) || 1) + '%' },
+t_war: { n: '战意', ic: 'shout', good: 1, d: (b, u) => '引爆了破甲：伤害 +' + 3 * ((u.flags && u.flags.t_warpath) || 1) + '%' },
 t_storm: { n: () => stSN('m_storm', '九霄'), ic: () => stSI('m_storm', 'chain'), good: 1, d: () => stSD('m_storm') },
 t_ray: { n: () => stSN('pl_ray', '陨光'), ic: () => stSI('pl_ray', 'judge'), good: 1, d: '裁决伤害 +40%、每下叠两层圣印' },
 t_locust: { n: () => stSN('h_locust', '飞蝗'), ic: () => stSI('h_locust', 'rain'), good: 1, d: '朝目标那一片不停放箭，能边走边放' },
@@ -50426,6 +50658,8 @@ c.restore();
 HUD.stHit.push({x:x+w/2,y,r:12,half:w/2,e,u:p.id,mode:'me'});
 }
 function stCollectMe(G, u, add) {
+if(u.cls==='warrior'&&khWarSudden(G,u))add({k:'khSudden',n:'猝死',ic:'warexec',good:true,t:u.khSuddenUntil-G.t,T:8,
+d:'手动按下斩杀，无视目标血量，按 50 怒气结算且不消耗怒气。'});
 const orange=khOrStatus(G,u);if(orange)add(orange);
 const id=u.sk?.[SK_SLOTS], burst=SK[id], left=burst?.burst && khBurstLeft(G);
 if(left>0)add({k:'burst:'+id,n:burst.n+' · 爆发',ic:burst.ic,good:true,t:left,T:burst.dur,d:burst.d});
@@ -51503,6 +51737,7 @@ function skpMini(i) {
 }
 /* 还没学会的写什么：基础技能、等级技能写几级；天赋技能写哪一系第几层（主修规矩锁着的加一把锁） */
 function skpNotYet(id) {
+  if (id==='w_tear') return { s:'主修破阵', l:'破阵投入至少 5 点并设为主修后学会', lock:true };
   if (KH_RET_SKILLS.includes(id)) return { s:'主修惩戒', l:'惩戒投入至少 5 点并设为主修后学会', lock:true };
   const t = TAL_LEARN[CH.cls + ':' + id];
   if (t) { const ly = t.row === 5 ? '招牌' : '第' + TAL_LAYER_N[t.row || 0] + '层'; return { s: TREE[CH.cls][t.tree].n + ' ' + ly.replace('第', ''), l: '天赋：' + TREE[CH.cls][t.tree].n + ' ' + ly, lock: (typeof talRuleLock === 'function' ? talRuleLock : () => false)(CH, t) } }
@@ -51513,6 +51748,7 @@ function skpLists() {
   const spare = known.filter(id => onBar.indexOf(id) < 0);
   const all = C.sk.concat(LV_SK[CH.cls] || []); for (const id in TAL) { const t = TAL[id]; if (t.cls === CH.cls && t.learn && all.indexOf(t.learn) < 0) all.push(t.learn) }
   if (CH.cls === 'paladin') all.push(...KH_RET_SKILLS);
+  if (CH.cls === 'warrior') all.push('w_tear');
   const no = all.filter(id => known.indexOf(id) < 0);
   return { onBar, spare, no, known };
 }
@@ -51527,6 +51763,9 @@ function skpSkillText(id,st) {
     case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
     case 'w_taunt': if(f.t_throwtaunt)return TAL.w19.d+'。';break;
     case 'w_quake': if(f.t_tripquake)return TAL.w39.d+'。';break;
+    case 'w_rend': return '近身一刀，只占公共冷却。'+(f.sunder?'叠 1 层破甲。':'')+(f.fury?'暴击率提高 10%。':'')+
+      (f.khBranch===2||f.khBranch===3?SK.w_execute.d:'主修破阵或狂澜后，裂锋可变为斩杀。')+
+      (st.role==='dps'&&st.lv>=WAR_OVF.lv?'怒溢在怒气至少 '+WAR_OVF.at+' 时让普攻额外消耗 '+WAR_OVF.cost+' 怒气追加一击。':'');
     case 'w_cleave': if(f.t_sweep)return TAL.w29.d+'。';break;
     case 'pl_ward': return '给自己或队友一层护盾，吸收 '+Math.round(900*st.pow)+' 伤害，持续 8 秒。';
     case 'pl_light': return d+(f.t_overflow?TAL.l27.d+'。':'');
@@ -51774,7 +52013,7 @@ function khPathNeed(main) {
   const list=ids.map(id=>{
     const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
     const on=learnt && CH.bar.includes(id);
-    const action=on?'已带':learnt?'去装备':t?'看天赋':KH_RET_SKILLS.includes(id)?'主修惩戒':sk.lv+' 级';
+    const action=on?'已带':learnt?'去装备':t?'看天赋':id==='w_tear'?'主修破阵':KH_RET_SKILLS.includes(id)?'主修惩戒':sk.lv+' 级';
     return {id, t:!learnt && t, on, action, name:khBarName(id,sk,flags)};
   });
   // 跳过第二层核心被动时，单独指出联动依赖，避免装备齐全却仍触发不了。
@@ -53536,7 +53775,7 @@ return '连续两次'+cause+'。下把'+action+'。';
 const MET = { g: null, open: false, combat: false, det: 0, page: 0, snap: {}, segment: null, hits: [] };
 const MET_TAB = ['本关', '全程', '治疗', '失误'];
 const MET_MISS = [['hit','吃招'], ['intr','漏断'], ['die','倒下'], ['gap','发呆']];
-const MET_NM = { auto: '普攻', pet: '契兽', tal: '天赋', pot: '药水', other: '其他', rest: '其余', khsu2: '套装 2 件', khsu4: '套装 4 件', khsu6: '套装 6 件' };
+const MET_NM = { w_deep: '重伤', auto: '普攻', pet: '契兽', tal: '天赋', pot: '药水', other: '其他', rest: '其余', khsu2: '套装 2 件', khsu4: '套装 4 件', khsu6: '套装 6 件' };
 function ledAb(G, u) { const A = G.led && G.led.m[u.id]; return A ? A.ab : 0 }
 const metFmt = v => v < 1e4 ? String(Math.round(v)) : v < 1e6 ? (v / 1e4).toFixed(1) + '万' : Math.round(v / 1e4) + '万';
 function khMeterReset(g) {
@@ -53946,6 +54185,8 @@ for(const id of b.bar)if(id!==''){
 need(known.includes(id)&&!used.has(id),'技能栏有重复或未学会的技能');used.add(id);
 }
 if(b.tkOff!==undefined)need(flag(b.tkOff),'技能栏标记异常');
+if(b.tearSlot!==undefined)need(ch.cls==='warrior'&&(b.tearSlot===null||
+int(b.tearSlot,-1,SK_SLOTS-1)),'撕裂栏位标记异常');
 if(b.retSlots!==undefined){
 const a=b.retSlots;
 need(ch.cls==='paladin'&&(a===null||Array.isArray(a)&&a.length===2&&
@@ -53958,7 +54199,7 @@ for(const [id,n] of Object.entries(b.lvOff))need(LV_SK[ch.cls]?.includes(id)&&fl
 }
 bar(ch);
 if(ch.otherBar!==undefined){
-need(obj(ch.otherBar)&&Object.keys(ch.otherBar).every(k=>['bar','lvOff','tkOff','retSlots'].includes(k)),'备用技能栏异常');
+need(obj(ch.otherBar)&&Object.keys(ch.otherBar).every(k=>['bar','lvOff','tkOff','retSlots','tearSlot'].includes(k)),'备用技能栏异常');
 bar(ch.otherBar);
 }
 }

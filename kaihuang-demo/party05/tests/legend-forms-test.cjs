@@ -144,7 +144,21 @@ function trial(){
     check.equal(amount(),Math.round(hits().at(-2)*.15));
     const before=amount();
     b.hp=b.hpMax*.3;act('w_cleave');
-    check.equal(amount()-before,Math.round(hits().at(-2)*.3),'斩杀期追加伤害翻倍');
+    check.equal(amount()-before,Math.round(hits().at(-2)*.15),'断岳裂地不再随血线翻倍');
+    const prior=amount();
+    p.res=50;check.equal(castSk(g,p,'w_rend',true),'ok');
+    check.equal(p.actId,'w_execute');
+    check.equal(amount()-prior,Math.round(hits().at(-2)*.30),'斩杀对三层破甲的目标触发强化裂地');
+    check.equal(count('rift'),3);
+    p.res=50;p.gcd=0;rmBuff(b,'sunder',p.id);
+    addBuff(b,'sunder',12,{by:p.id+1,n:6});
+    addBuff(b,'sunder',12,{by:p.id,n:2});
+    check.equal(castSk(g,p,'w_rend',true),'ok');
+    check.equal(hasBuff(b,'sunder',p.id).n,3);
+    check.equal(count('rift'),3,'不能借用队友的破甲或预支本次斩杀新叠的一层');
+    p.res=50;p.gcd=0;
+    check.equal(castSk(g,p,'w_rend',true),'ok');
+    check.equal(count('rift'),4);
     check.equal(count('ward'),0);
   }
   {
@@ -156,6 +170,18 @@ function trial(){
     crit();check.equal(amount(),Math.round(hits().at(-2)*.1));
     const before=amount();g.t+=7;crit();crit();crit();check.equal(amount(),before);
     check.equal(count('frenzy'),1,'冷却内不得连触发');
+  }
+  {
+    const {g,b,p,count,amount,hits}=fight('warrior',2);
+    b.hp=b.hpMax*.25;p.crit=1;
+    for(let i=0;i<3;i++){
+      p.res=50;p.gcd=0;g.t+=1;g.tick+=30;
+      check.equal(castSk(g,p,'w_rend',true),'ok');check.equal(p.actId,'w_execute');
+    }
+    check.equal(count('frenzy'),1,'双煞接受斩杀直接暴击积累战意');
+    p.res=50;p.gcd=0;g.t+=1;g.tick+=30;
+    check.equal(castSk(g,p,'w_rend',true),'ok');
+    check.equal(amount(),Math.round(hits().at(-2)*.10),'狂攻期间斩杀不重复触发');
   }
   {
     const {g,b,p,a,count}=fight('paladin',0);

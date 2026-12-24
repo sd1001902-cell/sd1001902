@@ -34,7 +34,8 @@ function run(){
   function scene(cls,tree,id){
     CH=build(cls,tree);
     const sk=SK[id],path=KH_PATHS[cls][tree];
-    if(!sk.buff&&!CH.bar.includes(id))CH.bar[0]=id;
+    const key=id==='w_execute'?'w_rend':id;
+    if(!sk.buff&&!CH.bar.includes(key))CH.bar[0]=key;
     if(path&&!CH.bar.includes(path.id))CH.bar[1]=path.id;
     const g=G=newDungeon(charStats(CH),'ruins',991,{}),u=g.player;
     g.bar=CH.bar;g.khBasic=false;g.manual=true;
@@ -44,6 +45,7 @@ function run(){
     u.target=enemy.id;u.ftarget=ally.id;
     for(const a of g.party){a.hp=a.hpMax*.37;a.autoT=90;a.x=u.x;a.y=u.y}
     for(const e of enemies){e.hp=e.hpMax=1e7;e.combat=true;e.stun=90}
+    if(id==='w_execute')enemy.hp=enemy.hpMax*.29;
     if(id==='p_purify')addBuff(ally,'dot',12,{pct:.01,acc:0});
     if(id===INTR_SK[cls]){
       enemy.bc={intr:true,n:'敌读条',t:0,dur:99};
@@ -58,7 +60,7 @@ function run(){
     place(0);
     g.ev.length=0;
     const events=k=>g.ev.filter(e=>e.k===k&&e.u===u.id);
-    const begin=()=>eq(castSk(g,u,id,true),'ok','技能未发动');
+    const begin=()=>eq(castSk(g,u,key,true),'ok','技能未发动');
     const step=()=>{g.t+=TICK;g.tick++;unitUpdate(g,u,TICK)};
     function finish(){
       for(let n=0;u.cast&&n<250;n++)step();
@@ -146,7 +148,9 @@ function run(){
       khBurstTick(g,true);eq(g.pb[passive],PB_DUR);seen.add(passive);
       g.pb[passive]=1;khBurstTick(g,true);eq(g.pb[passive],PB_DUR)
     });
-    for(const id of new Set([...knownSkills(ch),khBurstId(ch)])){
+    const skills=new Set([...knownSkills(ch),khBurstId(ch)]);
+    if(cls==='warrior'&&tree>0)skills.add('w_execute');
+    for(const id of skills){
       const label=cls+'/'+tree+'/'+id;seen.add(id);
       let cast=false;
       for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2])test(label+' @'+a,()=>{

@@ -137,6 +137,7 @@ function arenaDmg(G, src, tg, amt, o) {
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) src.dmg += d + abs;
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow * ARENA.hpK)) * (tg.rageK || 1));      // 生命乘了 2.5、伤害没乘：挨打涨的怒气按原来的比例算
   if(src?.sec?.leech&&d>0&&src!==tg)khLeech(G,src,Math.min(d,tg.hp+d));
+  if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
   if (G.t2on) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后（21_tal2.js） */
@@ -144,6 +145,7 @@ function arenaDmg(G, src, tg, amt, o) {
   return crit ? -d - 1 : d;
 }
 function arenaKill(G, u) {
+  if(u.cls==='warrior')u.khSuddenUntil=0;
   u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.deadT = 0;
   ev(G, { k: 'die', u: u.id }); if (u === G.arena.a) G.st.deaths++;
   arenaEnd(G, u === G.arena.b ? 'win' : 'lose', 'ko');

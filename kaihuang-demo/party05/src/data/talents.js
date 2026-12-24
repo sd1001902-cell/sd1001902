@@ -16,9 +16,9 @@ const TREE = {
     { n: '铁壁', role: 'tank', d: '坦克 · 举盾挨打，把怪拉住', t: [
       { id: 'w11', n: '坚甲', max: 3, stat: 'arm', v: .03, d: '护甲 +3%' }, { id: 'w12', n: '激怒', max: 2, stat: 'rage', v: .25, d: '挨打涨的怒气 +25%' },
       { id: 'w13', n: '连环盾', max: 1, row: 1, sk: 'w_bash', cd: -4, d: '盾击的冷却缩短 4 秒' }, { id: 'w14', n: '盾反', max: 1, row: 2, learn: 'w_reflect', rep: 'w_wall', d: '学会「盾反」：举盾 4 秒，近身伤害减半并弹回去' }] },
-    { n: '破阵', role: 'dps', d: '输出 · 重斩叠破甲，攒怒气放断岳', t: [
+    { n: '破阵', role: 'dps', d: '输出 · 撕裂流血，破甲断岳，残血斩杀', t: [
       { id: 'w21', n: '重击', max: 3, sk: 'w_slash', dmg: .08, d: '重斩伤害 +8%' }, { id: 'w22', n: '余震', max: 2, sk: 'w_quake', dmg: .15, d: '震地伤害 +15%' },
-      { id: 'w23', n: '破甲', max: 1, row: 1, flag: 'sunder', sk: 'w_slash', d: '重斩给目标叠「破甲」（最多 3 层，12 秒），每层让你对它的伤害 +5%' }, { id: 'w24', n: '断岳', max: 1, row: 2, learn: 'w_cleave', rep: 'w_taunt', d: '学会「断岳」：耗怒气的重击，破甲越多越疼，残血再加五成' }] },
+      { id: 'w23', n: '破甲', max: 1, row: 1, flag: 'sunder', sk: 'w_slash', d: '重斩给目标叠「破甲」（最多 3 层，12 秒），每层让你对它的伤害 +5%' }, { id: 'w24', n: '断岳', max: 1, row: 2, learn: 'w_cleave', rep: 'w_taunt', d: '学会断岳。破甲越多伤害越高，目标生命低于 30% 时再提高 15%。' }] },
     { n: '狂澜', role: 'dps', d: '输出 · 暴击叠血怒，越打越快', t: [
       { id: 'w31', n: '快刀', max: 3, sk: 'w_slash', cd: -.25, d: '重斩的冷却缩短 0.25 秒' }, { id: 'w32', n: '血气', max: 2, stat: 'crit', v: .02, d: '暴击 +2%' },
       { id: 'w33', n: '血怒', max: 1, row: 1, flag: 'fury', ic: 'flame', d: '每次暴击叠一层「血怒」（最多 5 层，8 秒），每层伤害 +4%、普通攻击快 4%' }, { id: 'w34', n: '狂暴', max: 1, row: 2, learn: 'w_rage', rep: 'w_taunt', d: '学会「狂暴」：10 秒内暴击率 +30%，普通攻击快三成' }] },
@@ -97,12 +97,12 @@ const TREE_MORE = {
       { id: 'w1a', n: '蓄怒', max: 3, row: 4, flag: 't_ragearmor', ic: 'st_rage', d: '身上的怒气每有 20 点，受到的伤害 −1%——攒着怒气就是一层甲（满怒、点满 −15%）' },
       { id: 'w1b', n: '镇岳', max: 1, row: 5, flag: 't_cap', learn: 'w_mount', rep: 'w_charge', d: '学会「镇岳」：立地 10 秒，身边队友挨的伤害三成转到你身上，你自己只挨六成，身边的怪都来打你' }],
     [ // 破阵：破甲叠得更深、叠满了一刀引爆，断岳横着扫，招牌是跳进人堆
-      { id: 'w25', n: '深创', max: 3, row: 1, flag: 't_sunder5', ic: 'rend', col: '#e0a070', d: '破甲最多叠的层数 +1（3 层 → 6 层）' },
+      { id: 'w25', n: '重伤', max: 3, row: 1, flag: 't_sunder5', ic: 'rend', col: '#e0a070', d: '每点使破甲上限增加 1 层。主修破阵时，第 1 点起直接攻击暴击使目标流血 6 秒，最多 3 层。可与撕裂并存。' },
       { id: 'w26', n: '岳势', max: 3, row: 2, sk: 'w_cleave', dmg: .05, d: '断岳伤害 +5%' },
       { id: 'w27', n: '崩甲', max: 1, row: 3, flag: 't_shatter', ic: 'exec', col: '#f0a060', d: '破甲叠满以后，下一记重斩把它引爆：每层再打一截伤害，小怪晕 1.5 秒；破甲掉一半接着叠' },
       { id: 'w28', n: '踏阵', max: 3, row: 3, flag: 't_chargesunder', sk: 'w_charge', cd: -2, d: '每点使冲锋的冷却缩短 2 秒，冲锋撞上后直接叠两层破甲' },
       { id: 'w29', n: '横岳', max: 1, row: 4, flag: 't_sweep', ic: 'cleave', col: '#f0a060', on: 'w_cleave', d: '断岳改成横着一扫：身前的怪全挨，每只按它自己身上的破甲算' },
-      { id: 'w2a', n: '战意', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每引爆一次破甲，8 秒内你的伤害 +3%' },
+      { id: 'w2a', n: '猝死', max: 3, row: 4, flag: 't_warpath', ic: 'shout', col: '#f0a060', d: '每点使崩甲后的战意增伤 3%，持续 8 秒。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
       { id: 'w2b', n: '破军', max: 1, row: 5, flag: 't_cap', learn: 'w_army', rep: 'w_wall', d: '学会「破军」：跳到目标身边砸地，身边的怪全部叠满破甲；之后 6 秒断岳不耗怒气' }],
     [ // 狂澜：血怒叠得更高、叠满了一刀两下，震地连震三下，招牌是狂暴越打越长
       { id: 'w35', n: '嗜血', max: 3, row: 1, flag: 't_furymax', ic: 'st_rage', d: '血怒最多叠的层数 +1（5 层 → 8 层；多出来的层只加伤害，不加攻速）' },
@@ -110,7 +110,7 @@ const TREE_MORE = {
       { id: 'w37', n: '血刃', max: 1, row: 3, flag: 't_bblade', learn: 'w_bloodblade', rep: 'w_wall', on: 'w_bloodblade', d: '学会「血刃」：耗 20 怒气重砍一刀，血怒每层多打一成、暴击多 5%——血怒越高越狠（冷却 6 秒）' },
       { id: 'w38', n: '饮血', max: 3, row: 3, flag: 't_lifecrit', ic: 'mend', col: '#f08070', d: '每次暴击回 1% 生命' },
       { id: 'w39', n: '三叠浪', max: 1, row: 4, flag: 't_tripquake', ic: 'quake', col: '#f0603c', on: 'w_quake', d: '震地改成连震三下（隔 0.6 秒一下，每下六成伤害、不再晕怪，能边走边震），每下给血怒叠一层' },
-      { id: 'w3a', n: '狂血', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '暴击的伤害 +3%' },
+      { id: 'w3a', n: '猝死', max: 3, row: 4, flag: 't_critdmg', ic: 'st_crit', d: '每点提高 3% 暴击伤害。第 1 点起直接攻击有 8% 几率使裂锋变为免费斩杀。8 秒内手动施放一次，无视血量，按 50 怒气结算。每 10 秒最多触发一次。' },
       { id: 'w3b', n: '怒海', max: 1, row: 5, flag: 't_ragesea', ic: 'rage', col: '#ff5030', d: '狂暴期间每暴击一次，狂暴多 0.5 秒（最多多 2.5 秒）；狂暴结束时炸开一圈怒浪，这次狂暴里暴击越多越疼' }],
   ],
   paladin: [
@@ -249,6 +249,8 @@ for (const c in TREE_MORE) TREE_MORE[c].forEach((a, ti) => { for (const t of a) 
 Object.assign(SK, {
   w_mount:    TS('镇岳', 'wall', '#ffd766', { cd: 60, gcd: 0, tg: 'self', t2: 1 }, '立地 10 秒：身边 160 码的队友挨的伤害三成转到你身上，你自己只挨六成；身边的怪都转过来打你。'),
   w_army:     TS('破军', 'quake', '#f0a060', { cd: 40, cost: 0, range: 420, t2: 1 }, '跳到目标身边砸地，身边的怪全挨一下、全部叠满破甲；之后 6 秒断岳不耗怒气。'),
+  w_tear:     TS('撕裂', 'wartear', '#ed6151', { cd: 0, cost: 15, range: 'melee', t2: 1 }, '破阵专属。撕开伤口，流血 15 秒，每 3 秒造成一次伤害。可与重伤并存。学会破甲后，命中叠 1 层破甲。'),
+  w_execute:  TS('斩杀', 'warexec', '#ff4539', { cd: 0, cost: 20, range: 'melee', t2: 1 }, '主修破阵或狂澜时，目标生命低于 30%，裂锋原位变为斩杀。消耗 20 至 50 怒气，怒气越多伤害越高。学会破甲后，命中叠 1 层破甲。触发猝死后可无视血量，手动免费打出一次 50 怒气的斩杀。'),
   pl_corona:  TS('日冕', 'dawn', '#fff4c8', { cd: 50, gcd: 0, tg: 'self', t2: 1 }, '10 秒内圣疗不用读条、不耗法力，每一下还溅给身边的队友各两成。'),
   pl_ray:     TS('陨光', 'judge', '#ffe890', { cd: 20, cost: 60, range: 400, t2: 1 }, '天上落下一道光柱砸目标，身边的怪挨一半；目标身上每层圣印再疼一截，圣印不用掉。之后 8 秒裁决伤害 +40%、每下叠两层圣印。'),
   pl_blade:   TS('圣光之刃', 'sunblade', '#ffcf68', { cd: 6, cost: 12, range: 400, t2: 1 }, '惩戒专属。剑光贯穿前方直线，给主目标叠 1 层圣印。目标生命低于 30% 时变为天罚之锤，对主目标增伤 80%。锤击暴击有 35% 几率立即刷新此招，每 6 秒最多刷新一次。'),

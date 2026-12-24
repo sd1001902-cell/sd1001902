@@ -5,7 +5,7 @@
 const TICK = 1 / 30;
 /* 各挂各的减益：同一个怪身上，玩家和电脑队友（1.0.2 起也点天赋）的毒、流血、灼痕、灼魂、炎爆灼烧、破甲……各算各的，不互相顶掉（以前后挂的把先挂的整个顶掉，层数、主人都换了）。
    带 by 加上去的这几种按「种类 + 谁挂的」找；hasBuff 不写 by 还是找第一个（谁的都算），写了 by 只找那个人的 */
-const OWN_BUFF = { poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
+const OWN_BUFF = { w_tear: 1, w_deep: 1, poison: 1, bleed: 1, sear: 1, drain: 1, pyro: 1, sunder: 1, t_burn: 1, t_sprout: 1, khIgnite: 1 };
 function hasBuff(u, id, by) { for (const b of u.buffs) if (b.id === id && (by === undefined || b.by === by)) return b; return null }
 function addBuff(u, id, t, o) { let b = OWN_BUFF[id] && o && o.by !== undefined ? hasBuff(u, id, o.by) : hasBuff(u, id); if (id==='hot' && b?.khRain) {
     if (b.t>0 && o?.hps<b.hps) return b;
@@ -66,6 +66,9 @@ function heroMul(G, src, tg, o) {
   let k = src.dmgP || 1;
   if (G.kind === 'field' && roleOf(src) !== 'dps') k *= 1.8;
   if(src===G.player&&src.flags?.khBranch)k*=khSpecScale(G,src,'dmg')*khIceMul(G,src,o); if(src.sec)k*=khAttackMultiplier(src,tg,o); const f = src.flags || {};
+  // 破阵的部分重斩、普攻伤害转给双流血。与主修系数一样从 15 级逐步过渡。
+  if(src===G.player&&src.cls==='warrior'&&f.khBranch===2&&f.khInvest>=5&&(o.khFrom==='w_slash'||o.khAuto))
+    k*=1-.30*clamp((src.lv-15)/25,0,1);
   const sd = hasBuff(tg, 'sunder', src.id); if (sd) k *= 1 + .05 * sd.n;
   if (hasBuff(tg, 'judged')) k *= 1.08;
   if (src.stk) k *= src.stk.id === 'fury' ? 1 + .04 * src.stk.n : src.stk.id === 'charge' ? 1 + .05 * src.stk.n : 1;
@@ -249,6 +252,7 @@ function dealDmg(G, src, tg, amt, o) {
   if(d>0 && khBurstKey(G,tg)==='w_fort')gainRes(tg,12);
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow)) * (tg.rageK || 1));
   if(src?.sec?.leech&&d>0&&tg.team!==src.team&&!o.khWeapon)khLeech(G,src,Math.min(d,tg.hp+d));
+  if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
   khHitPath(G,src,tg,d+abs,crit,o);
   if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);

@@ -36,6 +36,7 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
       return true;
     }
     if (big) go('w_rage');
+    if(khWarSudden(G,u)&&go('w_rend'))return true;
     // 满破甲即使已被重斩引爆，也保留这次强化。不要让普通耗怒技抢走血刃。
     if (khReady(G,'w_cleave') && go('w_cleave')) return true;
     if (khReady(G,'w_bloodblade')) {
@@ -46,6 +47,8 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
       const a=datan2(u.y-tg.y,u.x-tg.x), r=tg.r+u.r+8;
       if (safe(tg.x+dcos(a)*r,tg.y+dsin(a)*r) && go('w_army')) return true;
     }
+    if(has('w_tear')&&!(hasBuff(tg,'w_tear',u.id)?.t>0)&&go('w_tear'))return true;
+    if(khWarExecute(G,u,tg)&&u.res>=40&&u.flags.khBranch===3&&go('w_rend'))return true;
     if (has('w_quake') && ((u.flags.t_tripquake && !u.t2s?.quake) ||
         foes.some(e=>e!==tg && dist(u,e)-e.r<=135)) && go('w_quake')) return true;
     if ((!u.flags.fury || u.stk?.n>=3) && go('w_bloodblade')) return true;

@@ -32,6 +32,14 @@ function run(){
     eq(s.key,key);
     return {g,u,s,ally,t,v,cast,time,hurt,auto,exec,bonus}
   }
+  function finish({g,u,t},target=t){
+    // 一次真实按键。每组按需预置怒气与目标，返回独立战报中的斩杀直伤。
+    u.target=target.id;target.hp=target.hpMax*.25;
+    const direct=()=>g.led.m[u.id]?.d.w_execute||0,prior=direct();
+    g.tick+=30;g.t+=1;u.gcd=0;u.res=50;
+    eq(castSk(g,u,'w_rend',true),'ok');eq(u.actId,'w_execute');khOrFlush(g);
+    ok(direct()>prior);return direct()-prior
+  }
   {
     const {g,u,t,s,cast,hurt,bonus}=room('warrior0',1);
     cast('w_slash');eq(u.res,14);eq(t.threat[u.id],180*1.5*1.25);
@@ -57,6 +65,7 @@ function run(){
   {
     const {s,u,g,t,cast,bonus}=room('warrior1',1);
     eq(khSkillCost(g,u,'w_rend'),skv(u,'w_rend','cost')-5);
+    eq(khSkillCost(g,u,'w_tear'),10);
     addBuff(t,'sunder',12,{by:u.id,n:5});cast('w_cleave');cast('w_slash');
     eq(hasBuff(t,'sunder',u.id).n,4);eq(u.res,16);eq(bonus(6),Math.round(s.slash*1.5))
   }
@@ -93,6 +102,76 @@ function run(){
     u.crit=1;for(let i=0;i<6;i++)auto();
     eq(s.until,8);eq(s.furyCrit,3);eq(KH_V2_MELEE.speed(g,u,s),1.4);
     auto();eq(s.blood,0);const d=bonus(6);ok(d>0);time(8);ok(bonus(6)>d)
+  }
+  {
+    const a=room('warrior1',1),{s,t,cast}=a;
+    cast('w_cleave');ok(s.follow);finish(a);
+    ok(s.follow,'斩杀不消耗破阵连斩的重斩强化');
+    cast('w_slash');ok(!s.follow);ok(hasBuff(t,'sunder',a.u.id))
+  }
+  {
+    const a=room('warrior1',2),{s,t,u,v,cast,bonus}=a;
+    t.hp=t.hpMax*.25;addBuff(t,'sunder',12,{by:u.id,n:5});
+    cast('w_slash');cast('w_cleave');
+    const hit=s.rifts[t.id].hit;ok(Math.abs(hit-270*1.4*1.10*1.20*1.15)<1e-6);
+    finish(a,v);eq(bonus(6),0);ok(s.rifts[t.id]);
+    finish(a);ok(!s.rifts[t.id]);
+    const dmg=Math.round(hit*1.8)+Math.round(hit*.9);
+    eq(bonus(6),dmg);cast('w_slash');eq(bonus(6),dmg,'裂隙只结算一次')
+  }
+  {
+    const a=room('warrior1',3),{s,u,t,cast,bonus}=a;
+    cast('w_cleave');const hit=s.giant;
+    eq(khSuMul(a.g,u,t,{khFrom:'w_execute'}),1.18);
+    finish(a);eq(s.giant,0);
+    const dmg=Math.round(hit*3.2)+Math.round(hit*1.6)+Math.round(hit*.8);
+    eq(bonus(6),dmg);eq(s.cleaves,1);cast('w_slash');eq(bonus(6),dmg)
+  }
+  {
+    const a=room('warrior2',1),{s,auto,bonus}=a;
+    finish(a);finish(a);eq(s.twin,2);ok(!s.swings);
+    auto();auto();auto();eq(s.twin,0);eq(bonus(4),60);eq(s.swings,3)
+  }
+  {
+    const a=room('warrior2',2),{s,t,v,cast,auto,bonus}=a;
+    cast('w_bloodblade');finish(a,v);eq(bonus(6),0);
+    auto();auto();auto();finish(a);
+    eq(s.wounds[t.id].left,6);eq(bonus(6),4*21+207+104);
+    eq(s.torn,0,'斩杀触发第四跳喷发后不再递归')
+  }
+  {
+    const a=room('warrior2',3),{u,s,cast}=a;
+    u.crit=1;finish(a);eq(s.furyCrit,1);eq(s.blood,1);
+    cast('w_bloodblade');eq(s.furyCrit,0)
+  }
+  // 实际出招同时携带套装、橙装和橙武。只以主目标直伤计算，追加伤害不得继续催发。
+  {
+    const a=room('warrior1',3),{g,u,t,v,cast,bonus}=a;
+    Object.assign(u.flags,{khOrange:'warrior1',khLegend:'warrior',khForm:'warrior1',khWeapon:KH_LEGEND.warrior});
+    const damage=id=>g.led.m[u.id]?.d[id]||0,orange=()=>damage(khOrangeId('warrior',1));
+    const weapon=()=>damage(u.flags.khWeapon);
+    cast('w_cleave');cast('w_cleave');cast('w_cleave');ok(u.khOr.ready);
+    addBuff(t,'sunder',12,{by:u.id,n:3});
+    addBuff(t,'w_tear',15,{by:u.id,n:1});addBuff(t,'w_deep',6,{by:v.id,n:3});
+    finish(a);eq(orange(),0,'别人的重伤不能触发刑天战纹');ok(bonus(6)>0);
+    addBuff(t,'w_deep',6,{by:u.id,n:3});
+    const old=weapon(),hit=finish(a);eq(orange(),Math.round(hit*.1));
+    eq(weapon()-old,Math.round(hit*.3)+Math.round(hit*.15));
+    ok(u.khOr.ready,'斩杀保留已就绪的开天');
+    g.tick++;cast('w_cleave');ok(!u.khOr.ready);eq(u.khOr.n,0);
+    const after=orange();ok(after>Math.round(hit*.1));
+    g.tick++;dealDmg(g,u,t,200,{melee:1,phys:1,khFrom:'w_execute',khPeriodic:'w_deep'});
+    khOrFlush(g);eq(orange(),after,'持续伤害不触发刑天战纹')
+  }
+  {
+    const a=room('warrior2',1),{g,u,t,bonus,auto}=a;
+    u.flags.khOrange='warrior2';u.stk={id:'fury',n:8,t:8};
+    u.flags.t_critdmg=1;u.khSuddenUntil=g.t+8;
+    const hit=finish(a);eq(u.res,50);
+    // 直线穿透主目标和前方的另一名交战敌人。斩杀只刷新 T1 双刃，不算普攻。
+    eq(g.led.m[u.id].d[khOrangeId('warrior',2)],2*Math.round(hit*.16));
+    eq(bonus(4),0);const first=auto(),second=auto();auto();eq(bonus(4),Math.round(first*.3)+Math.round(second*.3));
+    eq(g.ev.filter(e=>e.k==='khOr'&&e.kind==='wave'&&e.t===t.id).length,1)
   }
   {
     const {g,s,u,t,cast,time,exec,bonus}=room('rogue0',1);

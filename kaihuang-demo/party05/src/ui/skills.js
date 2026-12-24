@@ -41,6 +41,7 @@ function skpMini(i) {
 }
 /* 还没学会的写什么：基础技能、等级技能写几级；天赋技能写哪一系第几层（主修规矩锁着的加一把锁） */
 function skpNotYet(id) {
+  if (id==='w_tear') return { s:'主修破阵', l:'破阵投入至少 5 点并设为主修后学会', lock:true };
   if (KH_RET_SKILLS.includes(id)) return { s:'主修惩戒', l:'惩戒投入至少 5 点并设为主修后学会', lock:true };
   const t = TAL_LEARN[CH.cls + ':' + id];
   if (t) { const ly = t.row === 5 ? '招牌' : '第' + TAL_LAYER_N[t.row || 0] + '层'; return { s: TREE[CH.cls][t.tree].n + ' ' + ly.replace('第', ''), l: '天赋：' + TREE[CH.cls][t.tree].n + ' ' + ly, lock: (typeof talRuleLock === 'function' ? talRuleLock : () => false)(CH, t) } }
@@ -51,6 +52,7 @@ function skpLists() {
   const spare = known.filter(id => onBar.indexOf(id) < 0);
   const all = C.sk.concat(LV_SK[CH.cls] || []); for (const id in TAL) { const t = TAL[id]; if (t.cls === CH.cls && t.learn && all.indexOf(t.learn) < 0) all.push(t.learn) }
   if (CH.cls === 'paladin') all.push(...KH_RET_SKILLS);
+  if (CH.cls === 'warrior') all.push('w_tear');
   const no = all.filter(id => known.indexOf(id) < 0);
   return { onBar, spare, no, known };
 }
@@ -65,6 +67,9 @@ function skpSkillText(id,st) {
     case 'w_bash': return (f.t_bashaoe?TAL.w17.d+'。':d)+(f.t_bastion?'命中后 6 秒减伤 '+4*f.t_bastion+'%。':'');
     case 'w_taunt': if(f.t_throwtaunt)return TAL.w19.d+'。';break;
     case 'w_quake': if(f.t_tripquake)return TAL.w39.d+'。';break;
+    case 'w_rend': return '近身一刀，只占公共冷却。'+(f.sunder?'叠 1 层破甲。':'')+(f.fury?'暴击率提高 10%。':'')+
+      (f.khBranch===2||f.khBranch===3?SK.w_execute.d:'主修破阵或狂澜后，裂锋可变为斩杀。')+
+      (st.role==='dps'&&st.lv>=WAR_OVF.lv?'怒溢在怒气至少 '+WAR_OVF.at+' 时让普攻额外消耗 '+WAR_OVF.cost+' 怒气追加一击。':'');
     case 'w_cleave': if(f.t_sweep)return TAL.w29.d+'。';break;
     case 'pl_ward': return '给自己或队友一层护盾，吸收 '+Math.round(900*st.pow)+' 伤害，持续 8 秒。';
     case 'pl_light': return d+(f.t_overflow?TAL.l27.d+'。':'');
@@ -312,7 +317,7 @@ function khPathNeed(main) {
   const list=ids.map(id=>{
     const sk=SK[id], t=TAL_LEARN[CH.cls+':'+id], learnt=sk.lv<=CH.lv && known.includes(id);
     const on=learnt && CH.bar.includes(id);
-    const action=on?'已带':learnt?'去装备':t?'看天赋':KH_RET_SKILLS.includes(id)?'主修惩戒':sk.lv+' 级';
+    const action=on?'已带':learnt?'去装备':t?'看天赋':id==='w_tear'?'主修破阵':KH_RET_SKILLS.includes(id)?'主修惩戒':sk.lv+' 级';
     return {id, t:!learnt && t, on, action, name:khBarName(id,sk,flags)};
   });
   // 跳过第二层核心被动时，单独指出联动依赖，避免装备齐全却仍触发不了。

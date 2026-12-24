@@ -18,7 +18,7 @@ const KH_V2_MELEE=(()=>{
     if(!has(s,1,2))return base;
     let less=0;
     switch(s.key){
-      case 'warrior1':if(id==='w_rend')less=5;break;
+      case 'warrior1':if(id==='w_rend'||id==='w_tear')less=5;break;
       case 'warrior2':if(id==='w_bloodblade')less=4;break;
       case 'rogue0':if(isCut(id)&&g.byId[u.target]&&behind(u,g.byId[u.target]))less=4;break;
       case 'rogue1':if(id==='r_poison')less=4;break;
@@ -46,7 +46,7 @@ const KH_V2_MELEE=(()=>{
         if(o.khShatter)return 1+.2*(s.swords||0);
         if(o.khFrom==='w_slash')return (a?1.12:1)*(c?1.18:1);
         if(k==='w_cleave')return (b?((hasBuff(t,'sunder',u.id)?.n||0)>=3?1.28:1.2):1)*(c?1.18:1);
-        if(k==='w_rend'&&c)return 1.18;
+        if(c&&(k==='w_rend'||k==='w_execute'))return 1.18;
         break;
       case 'warrior2':
         if(k==='w_bloodblade'){
@@ -82,7 +82,7 @@ const KH_V2_MELEE=(()=>{
       if(id==='w_cleave'){
         // 裂隙借用普通断岳的伤害，保留命中前真实破甲、斩杀与套装增伤，不重复复制破绽或暴击。
         const layers=hasBuff(t,'sunder',u.id)?.n||0;
-        base=270*(1+.2*layers)*(t.hp<t.hpMax*.3?1.5:1)
+        base=270*(1+.2*layers)*(t.hp<t.hpMax*.3?1.15:1)
       }else if(id==='w_bloodblade')base=WAR_K.blade*(1+WAR_K.bladeN*(u.stk?.id==='fury'?u.stk.n:0));
       else base=(id==='r_stab'?235:98)*(1+.04*(u.flags.t_cutpower||0));
       d=base*u.pow*u.dmgK*(1+skb(u,id,'dmg'))*(1-(t.armor||0));
@@ -244,16 +244,19 @@ const KH_V2_MELEE=(()=>{
       }
       if(has(s,2,4))s.riftReady=g.t+10;
       if(has(s,3,4))s.swords=1;
-    }else if(o.khFrom==='w_slash'){
-      s.slash=d;
-      if(s.follow){gainRes(u,6);s.follow=false;add(s,'restore')}
+    }else if(o.khFrom==='w_slash'||k==='w_execute'){
+      // 斩杀能引爆原目标的裂隙和已蓄好的巨剑，但不能代替重斩收取破阵连斩的返怒。
+      if(o.khFrom==='w_slash'){
+        s.slash=d;
+        if(s.follow){gainRes(u,6);s.follow=false;add(s,'restore')}
+      }
       const r=s.rifts?.[t.id];
       if(has(s,2,6)&&r&&!ready(g,r.until)){
         area(g,u,t,r.hit*1.8);delete s.rifts[t.id];khV2Proc(g,u,t)
       }
       if(s.giant){
         front(g,u,t,s.giant*3.2,.5);
-        if(t.hp<t.hpMax*.3)khSuQueue(g,u,t,s.giant*1.6,6);
+        if(s.lowTarget)khSuQueue(g,u,t,s.giant*.8,6);
         s.giant=0;khV2Proc(g,u,t)
       }
     }else if(k==='w_cleave'&&s.primary===t.id){
@@ -267,18 +270,20 @@ const KH_V2_MELEE=(()=>{
     }
   }
   function furyHit(g,u,s,t,d,crit,o,k){
-    const auto=isAuto(o),slash=o.khFrom==='w_slash';
+    const auto=isAuto(o),slash=o.khFrom==='w_slash',execute=k==='w_execute';
     if(auto){
       if(s.twin&&!ready(g,s.twinEnd)){s.twin--;khSuQueue(g,u,t,d*.3,4)}
       if(has(s,1,6)&&count(s,'swings',5))add(s,'extraBlade');
+    }
+    if(auto||execute){
       const w=s.wounds?.[t.id];
       if(w&&has(s,2,6)){
         khSuQueue(g,u,t,w.tick,6);
         if(count(s,'torn',4)){area(g,u,t,w.tick*10);khV2Proc(g,u,t)}
       }
     }
-    if(slash&&has(s,1,4)){s.twin=2;s.twinEnd=g.t+4}
-    if(crit&&has(s,3,4)&&(auto||slash||k==='w_rend'))s.furyCrit=Math.min(3,(s.furyCrit||0)+1);
+    if((slash||execute)&&has(s,1,4)){s.twin=2;s.twinEnd=g.t+4}
+    if(crit&&has(s,3,4)&&(auto||slash||k==='w_rend'||execute))s.furyCrit=Math.min(3,(s.furyCrit||0)+1);
     if(k==='w_bloodblade'){
       s.furyCrit=0;
       if(s.extraBlade){
@@ -463,6 +468,7 @@ const KH_V2_MELEE=(()=>{
 
   function before(g,u,s,id,t){
     s.skill=id;s.primary=t?.id;
+    if(s.giant&&(id==='w_slash'||id==='w_execute'))s.lowTarget=!!t&&t.hp<t.hpMax*.3;
     if(id==='w_cleave'&&t&&!ready(g,s.riftReady))s.column=ref(g,u,s,t,id);
     if(id==='r_exec')s.spent=Math.min(5,Math.max(1,u.cp||0));
     if(id==='r_phantom')s.phantom=false;

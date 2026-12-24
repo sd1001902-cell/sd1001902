@@ -6,6 +6,8 @@
 
 ## 本轮验证
 
+- [战士斩杀与双流血](src/combat/warrior-rogue.js)用 `node tests/war-attacks-test.cjs index.html` 检查 30% 血线、20 至 50 怒气、预按与猝死、重伤和撕裂。用 `node tests/war-bar-test.cjs index.html` 检查旧栏、切系、补主修和试用角色，可再传上一版入口。用 `node tests/war-fx-test.cjs index.html` 验证触发倒计时、图标和落刃动作。装备联动见 `tests/suit-v2-melee-test.cjs` 与 `tests/legend-forms-test.cjs`。
+- 用 `node tests/rotation-sim.cjs index.html --war=3 --spec=1 --mode=manual --seconds=120 --runs=12 --targets=1` 比较破阵和狂澜。主修序号 1、2，套装阶数 1、2、3。固定战士试用角色的其他装备、专属橙装和英雄橙武，只替换英雄套装六件，按出手前主目标血量低于 30% 分段。改为 `--mode=raid --seconds=180 --runs=48 --details` 复查英雄梼杌受走位和死亡影响的场次。新旧版均使用本版脚本和同一批种子。
 - [基础自动](src/combat/skills.js)用 `node tests/basic-only-test.cjs index.html` 检查六职业、十八主修在野外、五人本、团本、秘境、竞技场和战场的基础技白名单。三印审判、满星处决、淬毒和灼魂留给玩家。
 - [惩戒技能](src/combat/talents.js)用 `node tests/ret-attacks-test.cjs index.html` 核对直线、近身范围、斩杀刷新、三印与装备联动。用 `node tests/ret-bar-test.cjs index.html` 检查双栏、旧默认栏迁移、手调保留和切系。
 - [循环对照](tests/rotation-sim.cjs)用 `node tests/rotation-sim.cjs index.html --mode=manual --ret=low --targets=1 --seconds=120 --runs=12`。低配为英雄 T1，mid 用普通 T3，t2 将中配六件替换为普通 T2，high 用原 58.7 英雄毕业样本。三目标用 `--targets=3`。对比旧版时用同一份测试脚本读取两版入口，manual 为脚本主动出招，auto 为游戏全自动。基础自动另测。

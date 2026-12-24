@@ -213,7 +213,7 @@ function khNumber(u, kind, n, allyHeal, tint) {
   ftext(u.x, u.y, z, label, col, size, {uid:u.id, type:kind, boost:!!lit, amount:n, dx, dy, vx:side*12, life:.86});
 }
 // 近战只改本地姿势采样，按键、位移和命中判定仍按原时间。落刃停约 50ms，再收势。
-const KH_SWING = new Set(['w_slash','w_rend','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
+const KH_SWING = new Set(['w_slash','w_rend','w_execute','w_tear','w_cleave','w_bloodblade','w_army','w_bash','pl_strike','r_exec']);
 function khSwingTime(u,r,at) {
   if (!FX.impact || !(r.strikeUntil > NOW) || (u.act !== 'atk' && u.act !== 'bash') || at >= .45) return at;
   if (at < .055) return at * (.077/.055);
@@ -423,7 +423,7 @@ function drainEvents(G) {
       sfx('roar', 1); break;
     case 'pull': if (G.kind === 'dungeon') { sfx('pull', 1); if (G.boss) banner('开打', '#f0e6d0', 1.1) } break;
     case 'blink': { const u = G.byId[e.u]; sfx('blink', e.u === me ? 1 : .4); const col = e.roll ? 'rgba(130,120,104,.6)' : 'violet'; burst(e.ox, e.oy, e.roll ? 6 : 30, 12, col, 80, 6, .4, 0); if (u && !e.roll) burst(u.x, u.y, 30, 12, col, 80, 6, .4, 0) } break;
-    case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id, t: NOW } } break;
+    case 'fail': { const rn = CLS[P.cls].res.n, m = { mute: '失声中，先用瞬发技能', range: '太远了，靠近点', res: rn + '不够', moving: '读条要站定，先停下', nodot: '没有人中持续伤害', notarget: '没有目标', close: '太近了，冲不起来' }[e.why]; if (m) { toast(m, e.why); sfx('fail', .7) } HUD.shake = { id: e.id==='w_execute'?'w_rend':e.id, t: NOW } } break;
   }
   for (const e of G.ev) mech4Events(G, e);      /* 第三个小副本的事件（45_mech4.js）：放在大 switch 后面，它的大字压过前面的 */
   for (const e of G.ev) mech5Events(G, e);      /* 第四个小副本的事件（45_mech5.js）：放在大 switch 后面，它的大字压过前面的 */
@@ -731,6 +731,7 @@ function render(G, al) {
   // 自己站到大个子身后被挡住了：再描一遍自己，不然找不到人
   khSuCanvas.front(c,G,Z);
   khOrCanvas.front(c,G,Z);
+  if(P.cls==='warrior')khWarCutDraw(c,G,al);
   if (G.kind === 'dungeon') drawMechTop(c, G, t);
   if (G.kind === 'arena') drawArenaTop(c, G, t, al);      // 竞技场：对手的护盾和状态、倒计时
   if (G.kind === 'bg') drawBgTop(c, G, t, al);      /* 战场：头顶的名字和血条、烽火、倒计时（66_bg.js） */

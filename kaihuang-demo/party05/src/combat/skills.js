@@ -77,6 +77,8 @@ function khFireCost(u,id,base){
 // 炎弹暴击给焰心每 8 秒最多一次（连环爆燃的追加不受限），增伤由 50% 改为 25%，木桩伤害和冰法接近。
 const KH_PYRO_PROC_COST = .4, KH_PYRO_PROC_DMG = 1.25, KH_PYRO_PROC_ICD = 8;
 function khSkillCost(G,u,id) {
+  if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
+    return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
   const a=u===G.player && G.khProc && khReady(G,id);
   if(a?.free||hasBuff(u, 'flurry'))return 0;
   if(a && id==='m_pyro' && u.cls==='mage')return Math.round(khSkillCost0(G,u,id,a)*KH_PYRO_PROC_COST);
@@ -95,6 +97,7 @@ function khSkillCost0(G,u,id,a) {
 }
 // 自动基础技占用期间预按的敌对技能锁定当时的目标，死亡、脱战、切目标时不能补到另一只怪上。
 function khPreValid(G,u,q) {
+  if(q.id==='w_execute'&&q.sudden&&!khWarSudden(G,u))return false;
   if (!q.tid) return true;
   const tg = G.byId[q.tid];
   return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
@@ -115,11 +118,20 @@ const T2_FIRE_RING = { ...SK.m_ring, n:'炎环', tg:'enemy', range:460 };
 // 自动读条只剩这么几秒就读完了：强化技等它打出去再接，不白白吃掉一发。
 const KH_LET_FINISH=.35;
 function castSk(G, u, id, loud, basic = false) {
+  if(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target]))id='w_execute';
+  const execute=id==='w_execute';
   const hex = id === 'p_prayer' && u.flags?.t_hexflame;
   // 炎环没有锁敌时仍可原地施放，已经选敌就不能静默改为脚下。
   const fireLock = id === 'm_ring' && u.flags?.t_firering && u.target;
   const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (loud && u === G.player) ev(G, { k: 'fail', why, id }); return why };
-  if (!u.alive) return 'dead'; if (u.sk.indexOf(id) < 0) return 'unknown'; if (u.stun > 0 || u.dash) return fail('stun');
+  if (!u.alive) return 'dead';
+  if (!u.sk.includes(execute?'w_rend':id)) return 'unknown';
+  if (u.stun > 0 || u.dash) return fail('stun');
+  if(execute||id==='w_tear'){
+    if(basic||!khWarDps(u)||(id==='w_tear'&&u.flags.khBranch!==2))return fail('unknown');
+    const aim=G.byId[u.target];
+    if(!khWarTarget(u,aim)||(execute&&!khWarExecute(G,u,aim)))return fail('notarget');
+  }
   if (u.kind==='bot' && G.r3 && ydMeleeHold(G,u,id)) return 'moving';
   if (u.kind==='bot' && G.ks?.lv>=15 && G.boss?.mob==='tusk' && ksTuskLeap(G,u,id)) return 'moving';
   if(G.night && u.ntMuteUntil>G.t && sk.cast>0)return fail('mute');
@@ -140,6 +152,7 @@ function castSk(G, u, id, loud, basic = false) {
   if (!takeBasic && loud && u === G.player && ((sk.gcd && u.khBasicGcd && u.gcd > 0) || (u.cast?.khBasic && (sk.gcd || sk.cast > 0)))) {
     const wait = Math.max(u.gcd, u.cast ? u.cast.dur - u.cast.t : 0);
     const q = { id, t: wait + .7, khPre: true }; if(use)q.khProc=use;
+    if(execute)q.sudden=khWarSudden(G,u);
     if ((!use?.self || hex || fireLock) && sk.tg === 'enemy') {
       if (!u.target) return fail('notarget');
       q.tid = u.target; q.engaged = !!G.byId[q.tid]?.combat;
@@ -191,7 +204,12 @@ function castSk(G, u, id, loud, basic = false) {
     if(use)khProcTake(G,u,use);
     if(streak&&u.khSu)u.khSu.hotId=id;
     if(streak)u.hot=0;
+    if(execute){
+      u.khSpent=cost;
+      if(!cost)u.khSuddenUntil=0;
+    }
     u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
+    if(execute)u.khSpent=0;
   }
   return 'ok';
 }
@@ -226,7 +244,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'w_slash': dealDmg(G, u, tg, 180 * m * (u.flags.exec && tg.hp < tg.hpMax * .3 ? 1.5 : 1), { phys: 1, melee: 1, thr: 1.5, khFrom:id }); gainRes(u, 10 * (u.rageK || 1)); if ((u.flags.sunder || bk==='w_break') && tg.alive) { khFrontSunder(G, u, tg, 1, 3) } u.act = 'atk'; break;
     case 'w_bash': dealDmg(G, u, tg, 70 * m, { phys: 1, melee: 1, thr: 2 }); tryIntr(G, u, tg); u.act = 'bash'; break;
     case 'w_taunt': case 'pl_taunt': { addBuff(tg, 'taunt', 5, { by: u.id }); let mx = 0; for (const k in tg.threat) if (tg.threat[k] > mx) mx = tg.threat[k]; tg.threat[u.id] = mx * 1.2 + 400; tg.target = u.id; engage(G, tg, u) } break;
-    case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
+    case 'w_quake': for (const e of foes(135)) { dealDmg(G, u, e, 260 * m, { phys: 1, khWarDirect:1, thr: empowered?.data?.threat || 3 }); stunMob(e, 2) } break;
     case 'w_wall': addBuff(u, 'wall', 6); break;
     case 'w_charge': u.dash = { tid: tg.id, t: 0 }; gainRes(u, 20 * (u.rageK || 1)); engage(G, tg, u); break;
     case 'pl_strike': dealDmg(G, u, tg, 190 * m, { melee: 1, thr: 1.6, khFrom:id }); if ((u.flags.seal || bk==='pl_verdict') && tg.alive) { const b = hasBuff(tg, 'seal'); addBuff(tg, 'seal', 15, { n: Math.min(3, (b ? b.n : 0) + (bk==='pl_verdict'?2:1)) }) } u.act = 'atk'; break;

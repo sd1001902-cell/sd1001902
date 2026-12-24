@@ -29,9 +29,12 @@ function khMigrateWarriorBar(ch){
   if(![1,2].includes(ti)||ch.khFits?.[ti]?.khWarrior!==ti+1||!ch.otherBar)return;
   const daily=ch.barSet?ch.otherBar:ch,dungeon=ch.barSet?ch:ch.otherBar;
   const tail=ti===1?['w_army','w_cleave']:['w_bloodblade','w_rage'];
-  const original=skill=>['w_slash','w_charge','w_bash',skill,'w_quake',...tail].join();
-  if(daily.bar.join()!==original('w_rend')||dungeon.bar.join()!==original('w_wall')||
+  // talFix 可能已把原日常栏的震地换成撕裂。先恢复旧副本栏的裂锋，再按同一规则补撕裂。
+  const original=(bar,skill)=>bar.bar.join()===['w_slash','w_charge','w_bash',skill,
+    ti===1&&bar.bar[4]==='w_tear'?'w_tear':'w_quake',...tail].join();
+  if(!original(daily,'w_rend')||!original(dungeon,'w_wall')||
     daily.tkOff||dungeon.tkOff||Object.keys(daily.lvOff||{}).length||
     Object.keys(dungeon.lvOff||{}).length!==1||!dungeon.lvOff.w_rend)return;
   dungeon.bar[3]='w_rend';delete dungeon.lvOff.w_rend;
+  if(ti===1)khWarBar({...dungeon,tal:ch.tal},true);
 }

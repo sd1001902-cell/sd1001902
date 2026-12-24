@@ -102,6 +102,7 @@ function bgDmg(G, src, tg, amt, o) {
   tg.hp -= d; tg.taken += d; tg.hitT = .2; if (src) { src.dmg += d + abs; if (src !== tg && d + abs > 0) tg.hitBy[src.id] = G.t }
   if (tg.cls === 'warrior' && d > 0) gainRes(tg, (2 + d / (60 * tg.pow * BG.hpK)) * (tg.rageK || 1));      // 生命乘了、伤害没乘：挨打涨的怒气按原来的比例算
   if(src?.sec?.leech&&d>0&&src!==tg)khLeech(G,src,Math.min(d,tg.hp+d));
+  if(src?.cls==='warrior')khWarHit(G,src,tg,d+abs,crit,o);
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, crit, av: 0 });
   if (tg.hp <= 0) bgKill(G, tg, src);
@@ -109,6 +110,7 @@ function bgDmg(G, src, tg, amt, o) {
 }
 /* 倒下：记击杀（致命一击 kb、参与击杀 hk = 最后 10 秒里打过它的对面的人），8 秒后在自家出生点出来 */
 function bgKill(G, u, src) {
+  if(u.cls==='warrior')u.khSuddenUntil=0;
   u.alive = false; u.hp = 0; u.cast = null; u.bc = null; u.queue = null; u.mx = u.my = 0; u.moving = 0; u.buffs.length = 0; u.shield = 0; u.act = 'die'; u.actT = 0; u.dash = null; u.deadT = 0; u.chase = null;
   u.resT = BG.respawn; u.dd++; if (u === G.player) G.st.deaths++;
   const S = G.bg, k = src && src.side !== u.side ? src : null, ids = [];

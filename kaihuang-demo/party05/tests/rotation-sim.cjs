@@ -5,6 +5,7 @@
 // node tests/rotation-sim.cjs index.html --mode=raid --class=rogue --seeds=102449,136847 --details
 // node tests/rotation-sim.cjs index.html --mode=manual --seconds=120 --class=paladin,hunter,priest --spec=2 --runs=10 --suits
 // --ret=low|mid|t2|high 低配与中配实装、同中配替换 T2 六件、英雄毕业。--targets=1|3。
+// --war=1|2|3 --spec=1|2 战士试用角色固定散件与橙武橙装，替换英雄套装六件。木桩分血线统计。
 // --suits 固定装等 58.7、面板与技能配置，仅替换 T2 / T3 计件，逐项输出单体和正面紧密三目标数据。
 // 每主修一行 JSON。dps、hps 是场均，次数均为总数，offers 含刷新，--details 另给逐场数据。
 // hps 是直接及持续治疗，absorbPS 单列实际护盾吸收。只有 auto 是游戏全自动。manual 和 raid 仅在模拟器中代操作手动角色，不改变游戏控制模式。
@@ -17,6 +18,17 @@ function simulate(opt){
   const raid=opt.mode==='raid',auto=opt.mode==='auto',frames=Math.round(opt.seconds/TICK);
   // 与 heroic-gear-sim 的 H3 一致，不调整默认栏，故可直接对比新旧版本的配栏效果。
   function outfit(cls,ti){
+    if(opt.war){
+      const ch=newChar('seal','human','warrior','试炼');
+      ch.lv=40;ch.khWarriorTrial=1;
+      assert(khWarriorTrain(ch,ti));
+      ch.eq=khWarriorPreset().fits[ti];
+      for(const slot of KH_WEAVE_PARTS)if(slot)ch.eq[slot]=khHeroItemId('set'+opt.war+'_warrior_'+slot);
+      const stats=charStats(ch);
+      assert.equal(stats.flags.khSu6,+opt.war);
+      assert.equal(stats.flags.khOrange,'warrior'+ti);
+      return stats;
+    }
     if(opt.ret && opt.ret!=='high'){
       const c=opt.ret==='low'?khLowPaladinPreset('seal'):khPaladinPreset('seal');
       if(opt.ret==='t2')for(const slot of KH_WEAVE_PARTS)if(slot)c.eq[slot]='set2_paladin_'+slot;
@@ -86,11 +98,13 @@ function simulate(opt){
   function fight(stats,seed){
     const {g,b,targets}=start(stats,seed),p=g.player;
     const casts={},offers={},used={};
-    let burst=0,onTarget=0,lowRes=0;
+    let burst=0,onTarget=0,lowRes=0,tail=0,tailFrames=0,sudden=0;
+    if(opt.war&&!raid)g.led=ledNew();
     // 英雄梼杌第 1 帧开怪。按相同的 180 秒窗口记账，提前团灭后余时为零伤害。
     const stop=frames+Number(raid);
     while(g.tick<stop&&g.state==='play'&&b.alive){
       if(!raid)for(const t of targets)t.hp=Math.round(t.hpMax*(1-g.tick/frames));
+      const closing=opt.war&&!raid&&b.hp<b.hpMax*.3,prior=p.dmg;
       if(!auto&&p.alive&&b.combat){
         if(raid)botAI(g,p,TICK);
         else soloAI(g,p,TICK);
@@ -98,6 +112,7 @@ function simulate(opt){
         g.input.mx=p.mx;g.input.my=p.my;
       }
       tickG(g);
+      if(closing){tail+=p.dmg-prior;tailFrames++}
       // 法力职业低于一成法力的时长，用来看蓝量能否撑住整场。
       if(p.alive&&p.resMax&&CLS[p.cls].res?.n==='法力'&&p.res<p.resMax*.1)lowRes+=TICK;
       if(raid&&g.tick===1)assert.equal(b.combatT,TICK);
@@ -105,6 +120,7 @@ function simulate(opt){
         if(e.k==='dmg'&&e.s===p.id&&(raid?e.t===b.id:targets.includes(g.byId[e.t])))onTarget+=e.v+(e.abs||0);
         if(e.u!==p.id)continue;
         if(e.k==='khBurst')burst++;
+        if(e.k==='t2'&&e.e==='warsudden')sudden++;
         const dst=e.k==='sk'?casts:e.k==='khProc'?offers:e.k==='khProcUse'?used:null;
         if(dst)dst[e.id]=(dst[e.id]||0)+1;
       }
@@ -112,11 +128,12 @@ function simulate(opt){
     }
     assert.equal(onTarget,p.dmg,'个人伤害与命中记录不符');
     assert.equal(g.auto,auto);
-    assert(p.dmg>0&&burst>0&&Object.keys(casts).every(id=>p.sk.includes(id)));
+    assert(p.dmg>0&&burst>0&&Object.keys(casts).every(id=>p.sk.includes(id)||(id==='w_execute'&&p.sk.includes('w_rend'))));
     assert(g.tick===stop||(raid&&!p.alive&&!g.party.some(u=>u.alive)),'未跑满测试窗口');
     if(!raid)assert(p.alive&&g.calm<1&&targets.every(t=>t.alive&&t.combat)&&targets.reduce((d,t)=>d+t.taken,0)===p.dmg);
     return {seed,damage:p.dmg,heal:p.heal,absorb:g.led?.m[p.id]?.ab||0,dps:p.dmg/opt.seconds,alive:p.alive,elapsed:(g.tick-Number(raid))*TICK,
-      burst,casts,offers,used,lowRes:+lowRes.toFixed(1),resEnd:Math.round(p.res)};
+      burst,casts,offers,used,lowRes:+lowRes.toFixed(1),resEnd:Math.round(p.res),
+      ...(opt.war?{sudden,tail,tailFrames,bySkill:g.led.m[p.id]?.d}:{})};
   }
   const rows=[];
   for(const cls of opt.class?.split(',')||CLS_LIST){
@@ -134,6 +151,15 @@ function simulate(opt){
         for(const t of tests)for(const [id,n] of Object.entries(t[key]))counts[id]=(counts[id]||0)+n;
       }
       if(opt.ret)Object.assign(row,{ret:opt.ret,targets:opt.targets});
+      if(opt.war){
+        const detail={};
+        for(const t of tests)for(const [id,n] of Object.entries(t.bySkill||{}))detail[id]=(detail[id]||0)+n;
+        Object.assign(row,{tier:+opt.war,targets:opt.targets,sudden:total('sudden'),bySkill:detail});
+        if(!raid){
+          row.below30=total('tail')/(total('tailFrames')*TICK);
+          row.above30=(total('damage')-total('tail'))/((frames*tests.length-total('tailFrames'))*TICK);
+        }
+      }
       if(opt.suits)Object.assign(row,{targets:opt.targets,t2:6-opt.t3,t3:opt.t3});
       if(opt.details)row.tests=tests;
       rows.push(row);
@@ -142,11 +168,15 @@ function simulate(opt){
   return rows;
 }
 const {values:opt,positionals}=parseArgs({allowPositionals:true,options:{
-  ret:{type:'string'},targets:{type:'string',default:'1'},
+  ret:{type:'string'},war:{type:'string'},targets:{type:'string',default:'1'},
   mode:{type:'string',default:'auto'},class:{type:'string'},spec:{type:'string'},solo:{type:'boolean'},suits:{type:'boolean'},
   seconds:{type:'string',default:'180'},runs:{type:'string'},seeds:{type:'string'},details:{type:'boolean'}
 }});
 opt.targets=Number(opt.targets);
+if(opt.war){
+  assert(!opt.suits&&!opt.ret&&['1','2','3'].includes(opt.war)&&['1','2'].includes(opt.spec));
+  opt.class='warrior';
+}
 assert([1,3].includes(opt.targets)&&!(opt.targets===3&&opt.mode==='raid'));
 if(opt.ret){
   assert(['low','mid','t2','high'].includes(opt.ret)&&!opt.suits);

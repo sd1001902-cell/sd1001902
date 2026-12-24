@@ -182,6 +182,7 @@ function khOrHit(g,src,tg,v,crit,o){
   if(!P?.flags?.khOrange||tg===P||!(v>0)||tg.team===P.team||!khOrReady(g,P))return;
   const s=khOrState(P),key=s.key;
   const k=khOrSrc(g,P),once=()=>s.fired===g.tick?false:(s.fired=g.tick,true);
+  const execute=o.khFrom==='w_execute'&&o.melee&&!o.khPeriodic&&!o.khExtra&&!o.khEcho&&!o.raw;
   switch(key){
     case 'warrior0':
       if(k==='w_bash'&&s.n>0&&once()){
@@ -191,7 +192,10 @@ function khOrHit(g,src,tg,v,crit,o){
       }
       break;
     case 'warrior1':
-      if(k==='w_cleave'&&s.ready&&once()){
+      // 双流血需同属出招者。斩杀不累加也不消耗每四次断岳保留的开天。
+      if(execute&&hasBuff(tg,'w_tear',P.id)?.t>0&&hasBuff(tg,'w_deep',P.id)?.t>0&&once()){
+        khOrQueue(g,P,tg,v*.10);khOrPulse(g,P,tg,'axe')
+      }else if(k==='w_cleave'&&s.ready&&once()){
         s.used=g.tick;khOrQueue(g,P,tg,v);
         for(const e of khOrFoes(g,P.x,P.y,190,tg)){
           const a=Math.abs(((datan2(e.y-P.y,e.x-P.x)-P.face+PI*3)%(PI*2))-PI);
@@ -201,9 +205,9 @@ function khOrHit(g,src,tg,v,crit,o){
       }
       break;
     case 'warrior2':
-      if(k==='w_bloodblade'&&once()){
+      if((k==='w_bloodblade'||execute)&&once()){
         const n=P.stk?.id==='fury'?P.stk.n:0;if(!n)break;
-        const amt=v*.06*n;khOrQueue(g,P,tg,amt);
+        const amt=v*(execute?.02:.06)*n;khOrQueue(g,P,tg,amt);
         for(const e of khOrLine(g,P,tg,460,30,tg))khOrQueue(g,P,e,amt);
         khOrPulse(g,P,tg,'wave',n,{fx:P.x,fy:P.y})
       }

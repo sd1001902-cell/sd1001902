@@ -47,12 +47,66 @@ function khFrontCleave(g,u,e,m,a,primary=true) {
   // heroMul 已按当前层数算过每层 5%，仅补齐差额；不改真实破甲，不影响后续攻击。
   const extra=n>live?(1+.05*n)/(1+.05*live):1;
   const alive=e.alive;
-  const khRift=primary&&n>=3 ? (e.hp<=e.hpMax*.3 ? .30 : .15) : 0;
-  dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.5:1)*extra,{phys:1,melee:1,khRift});
+  const khRift=primary&&n>=3 ? .15 : 0;
+  dealDmg(g,u,e,270*m*(1+.2*n)*(e.hp<e.hpMax*.3?1.15:1)*extra,{phys:1,melee:1,khRift});
   if (!a || !alive || e.alive || !u.alive || a.data?.won || !(khPath(g,u)?.rank>=3)) return;
   a.data.won=true;
   if (u.sk.includes('w_charge')) u.cds.w_charge=0;
   gainRes(u,30);
+}
+// 裂锋和斩杀共用原来的按钮，命中事件、花费和战报各自独立。
+function khWarDps(u){
+  return u?.cls==='warrior' && (u.flags.khBranch===2 || u.flags.khBranch===3);
+}
+function khWarSudden(g,u){
+  return !g.auto && u.khSuddenUntil>g.t+1e-7 && u.alive && khWarDps(u) &&
+    (u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
+}
+function khWarTarget(u,t){
+  return t2ok(u,t)&&!t.fly&&!t.m7down&&!(t.down>0)&&!(t.swal>0)&&!t.def?.sunk;
+}
+function khWarExecute(g,u,t){
+  return !!(khWarDps(u)&&u.sk?.includes('w_rend')&&
+    (khWarSudden(g,u)||(khWarTarget(u,t)&&t.hp<t.hpMax*.30)));
+}
+function khWarHit(g,u,t,amount,crit,o){
+  // 只收直接攻击和普攻，反射、装备追击、溢怒、持续伤害不能再触发。
+  if(!khWarDps(u)||u!==g.player||!u.alive||u.team===t.team||!(amount>0)||
+     !(o.melee||o.khWarDirect)||o.raw||o.khShatter||o.khExtra||o.khOr||o.khWeapon||o.khEcho||o.khPeriodic)return;
+  const arms=u.flags.khBranch===2;
+  if(arms&&crit&&u.flags.t_sunder5&&t.hp>0){
+    const b=hasBuff(t,'w_deep',u.id),n=Math.min(3,(b?.t>0?b.n:0)+1);
+    addBuff(t,'w_deep',6,{n,by:u.id,dps:53*n,acc:b?.t>0?b.acc:0}).lsk='w_deep';
+  }
+  if(g.auto||!(arms?u.flags.t_warpath:u.flags.t_critdmg)||!u.sk.includes('w_rend')||
+     u.khSuddenNext>g.t+1e-7||g.rnd()>=.08)return;
+  u.khSuddenUntil=g.t+8;u.khSuddenNext=g.t+10;
+  ev(g,{k:'t2',e:'warsudden',u:u.id,x:u.x,y:u.y});
+}
+function khWarBleed(g,t,b,dt){
+  const step=b.id==='w_tear'?3:1;
+  b.acc+=dt;
+  if(b.t<1e-7)b.t=0;
+  if(b.acc<step-1e-7)return;
+  b.acc=Math.max(0,b.acc-step);
+  const u=g.byId[b.by];
+  if(!u||!khWarTarget(u,t))return;
+  dealDmg(g,u,t,b.dps*step,{nocrit:1,phys:1,khFrom:b.id,khSkill:b.id,khPeriodic:b.id});
+}
+function khWarStrike(g,u,id,t,m){
+  u.act='atk';
+  const execute=id==='w_execute',rage=execute?u.khSpent:0,free=execute&&rage===0;
+  const armor=execute&&hasBuff(t,'sunder',u.id);
+  const khRift=armor?.t>0&&armor.n>=3 ? .30 : 0;
+  const extra=(free?50:rage)-20;
+  const power=execute?(u.flags.khBranch===2?385+37*extra:375+16*extra):85;
+  const hit=dealDmg(g,u,t,power*m,{phys:1,melee:1,khRift,khFrom:id,khSkill:id});
+  if(hit&&t.alive&&u.flags.sunder)khFrontSunder(g,u,t,1,t2cap(u));
+  if(!execute&&hit&&t.alive){
+    const b=hasBuff(t,id,u.id);
+    addBuff(t,id,15,{by:u.id,dps:170*m,acc:b?.t>0?b.acc:0}).lsk=id;
+  }
+  ev(g,{k:'t2',e:execute?'warexec':'wartear',u:u.id,t:t.id,x:t.x,y:t.y,fx:u.x,fy:u.y,crit:hit<0,free,rage});
 }
 // 血怒叠满后原层数不消耗；同样数量的新增血怒才能再送一次血刃。
 function khFrontFury(g,u,max) {

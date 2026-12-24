@@ -20,7 +20,7 @@ function khProcArena(g) {
   return g.seal?.b || (g.big && g.bossU?.find(b=>b.alive && b.combat && !b.reset)?.id) || 0;
 }
 // 树序与TREE完全相同。存档只记录玩家选定的主修，其余均由投入计算。
-const KH_DAMAGE={warrior:[1,.76,.87],paladin:[1,1,1.015],hunter:[1.03,.87,1.38],rogue:[.92,1.09,1.06],priest:[1,1,1.13],mage:[.82,.76,1.11]};
+const KH_DAMAGE={warrior:[1,.64,.817],paladin:[1,1,1.015],hunter:[1.03,.87,1.38],rogue:[.92,1.09,1.06],priest:[1,1,1.13],mage:[.82,.76,1.11]};
 function khPathPower(u,ti){
   const k=Math.min(1,Math.max(0,((u.lv||1)-15)/25));
   const cls=u.cls;
@@ -58,6 +58,7 @@ function khMainSet(ch,ti){
   return true;
 }
 function khResetPaths(g){
+  if(g.player?.cls==='warrior')g.player.khSuddenUntil=0;
   if(g.player?.queue?.khProc)g.player.queue=null;
   g.khProc=g.khPathState=g.khGlint=null;
 }
@@ -227,6 +228,11 @@ function khBotStreak(g,u){
 }
 function khProcQueue(g,u,id,use) {
   const q={id,t:.7};
+  if(id==='w_execute'||id==='w_tear'){
+    q.sudden=id==='w_execute'&&khWarSudden(g,u);
+    q.tid=u.target;q.engaged=!!g.byId[q.tid]?.combat;q.khPre=true;
+    if(!q.tid||!khPreValid(g,u,q))return;
+  }
   if(use){
     q.khProc=use;
     if(!use.self&&SK[id].tg==='enemy'){

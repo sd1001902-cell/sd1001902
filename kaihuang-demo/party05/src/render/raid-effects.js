@@ -106,6 +106,41 @@ function ydEvents(G, e) {
    画法照旧：深色墨线（#17110d）勾边、平涂、两三层明暗，点一点金和朱红；光用 LIGHTS。 */
 const STK_N = { fury: '血怒', charge: '充能', glow: '光蕴', spring: '春意', bond: '同心' };
 const stkName = id => STK_N[id] || '';
+// 只留自己最近一刀的轨迹。位置跟随原命中目标，危险区的上层标记始终画在它之后。
+function khWarCutDraw(c,g,al){
+  const r=rs(g.player),q=r.warCut;
+  if(!q)return;
+  const age=g.t-q.start+(g.state==='play'?al*TICK:0);
+  if(age<0||age>.36||g.stage!==q.stage){r.warCut=null;return}
+  const [x,y,h]=khFxEndpoint(g,q.pin,al),[X,Y]=W2S(x,y),z=VIEW.z;
+  const strong=q.execute,full=FX.impact&&!FX.low&&KH_DETAIL;
+  // 重击与角色的接触帧一起短暂停住刀光，模拟时间、输入与移速不变。
+  const at=FX.impact&&strong?Math.min(age,.108)+Math.max(0,age-.158):age;
+  const p=Math.min(1,at/.155),size=z*(strong?.78+q.rage*.008:.75);
+  c.save();c.translate(X,Y-h*z);c.scale(q.dir*size,size);
+  c.globalAlpha*=Math.min(1,(.36-age)*6);
+  function edge(dx,dy,angle,length,weight){
+    c.save();c.translate(dx,dy);c.rotate(angle);
+    const reach=length*p,tail=length*.45;
+    c.beginPath();c.moveTo(-tail,0);
+    c.quadraticCurveTo(reach*.4-tail,-weight*2,reach-tail,0);
+    c.quadraticCurveTo(reach*.55-tail,-weight*.4,-tail,0);
+    c.fillStyle='#e51d3a';c.fill();
+    c.beginPath();c.moveTo(-tail,0);
+    c.quadraticCurveTo(.44*reach-tail,-1.65*weight,reach-tail,0);
+    c.quadraticCurveTo(.55*reach-tail,-1.08*weight,-tail,0);
+    c.fillStyle=q.free?'#ffe680':'#fff1dc';c.fill();
+    c.restore();
+  }
+  if(strong){
+    edge(0,7,.95,119,16);
+    if(full){
+      edge(0,14,.97,91,3);
+      if(q.crit)edge(1,3,-.6,72,6);
+    }
+  }else for(let i=-1;i<=1;i++)edge(6*i,5*i,-.92,70-12*Math.abs(i),5);
+  c.restore();
+}
 const T2_BUFF_N = [['mount', '镇岳'], ['t_corona', '日冕'], ['t_army', '破军'], ['t_storm', '九霄'], ['t_locust', '飞蝗'], ['t_frenzy', '契兽狂咬'], ['t_glide', '掠影']];
 function tal2Events(G) {
   const P = G.player, me = P.id;
@@ -115,6 +150,25 @@ function tal2Events(G) {
     if (e.k !== 't2') continue;
     const u = G.byId[e.u], mine = e.u === me, at = (x, y) => [x === undefined ? (u ? u.x : 0) : x, y === undefined ? (u ? u.y : 0) : y];
     switch (e.e) {
+      case 'warsudden':
+        if(mine){
+          ftext(e.x,e.y,94,'猝死 · 免费斩杀','#ffdb89',16,{vx:0,life:.92});
+          if(FX.impact&&!FX.low)ring(e.x,e.y,41,15,.26,'255,109,60',3);
+        }
+        break;
+      case 'warexec':case 'wartear':{
+        if(!mine)break;
+        const t=G.byId[e.t],pin=t?khFxLink(t):[e.x,e.y,28],execute=e.e==='warexec';
+        rs(P).warCut={pin,start:G.t,stage:G.stage,execute,free:e.free,crit:e.crit,
+          rage:e.free?50:e.rage||20,dir:e.x<e.fx?-1:1};
+        if(!FX.impact)break;
+        burst(pin[0],pin[1],pin[2],execute?9:5,'red',execute?144:85,4,.31,50);
+        if(execute&&e.crit){
+          FX.shake=Math.max(FX.shake,FX.low?1.6:3.5);
+          if(!FX.low)burst(pin[0],pin[1],pin[2],5,'gold',182,3,.27,68);
+        }
+        break;
+      }
       case 'shatter': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 16, 'red', 170, 6, .45, 30); ring(t.x, t.y, 10, 60 + t.r, .35, '255,120,80', 6); if (mine) ftext(t.x, t.y, utop(t) + 10, '崩甲 ×' + e.n, '#ff9a60', 17, { vx: 0 }) } sfx('smash', mine ? .8 : .3); FX.shake = Math.max(FX.shake, mine ? 3 : 1) } break;
       case 'ovf': { const t = G.byId[e.t]; if (t) { burst(t.x, t.y, uz(t), 6, 'fire', 100, 4, .25, 0); if (mine) ftext(t.x, t.y, utop(t) + 6, '怒溢', '#ff8a50', 13, { vx: 0 }) } sfx('hit', mine ? .6 : .15) } break;      /* 怒溢：怒气快满，普攻多砍一截 */
       case 'bblade': { const t = G.byId[e.t]; if (t) { ring(t.x, t.y, 10, 50 + t.r, .3, '255,60,40', 5); if (mine) ftext(t.x, t.y, utop(t) + 12, '血刃 ×' + e.n, '#ff5040', 16, { vx: 0 }) } if (mine) FX.shake = Math.max(FX.shake, 2) } break;      /* 血刃：血怒 5 层以上砍出去，报层数 */
