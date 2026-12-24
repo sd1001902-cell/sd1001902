@@ -144,7 +144,7 @@ KH_OR_DRAW.dawn=[1.12,(c,g,q,Z,t,low,glow)=>{
   khOrBeat(q,v,4.6,18,'gold',210,90,40);
   const k=khOrOut(v/.6),f=1-khOr01(v/.8);
   khOrRing(c,x,y,(24+138*k)*Z,(9-7*k)*Z,'#ffd66e',f);khOrRing(c,x,y,(16+96*k)*Z,(4-3*k)*Z,'#fff8d8',f);
-  khOrGlint(c,x,Y,Z*3.5,v/.36,.785);
+  khOrGlint(c,x,Y,Z*3.8,v/.32);khOrGlint(c,x,Y,Z*1.9,v/.32,.785);
   for(let i=0,n=low?6:14;i<n;i++){
     const a=i*2.39996,d=(18+(92+i%4*17)*k),s=.66+.12*(i%4);
     khOrStamp(c,'shard',x+Math.cos(a)*d*Z,Y+(Math.sin(a)*d*.78+74*v*v)*Z,Z*s*(1-.35*k),f*1.5,a+v*(i%2?7:-6))

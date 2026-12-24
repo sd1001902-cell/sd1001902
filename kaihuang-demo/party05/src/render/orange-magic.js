@@ -165,16 +165,14 @@ function khOrRay(q,Z,len=640,lift=36){
   const flat=Math.hypot(dx,q.y-fy),rad=d>1?Math.atan2(dy,dx):q.face||0;
   return {x,y:y-lift*Z,rad,cos:Math.cos(rad),sin:Math.sin(rad),d:d*Z,end:(d>1?len*d/flat:len)*Z}
 }
-KH_OR_DRAW.spike=[1.62,(c,g,q,Z,t,low,glow)=>{
-  // 跟内核里那一下走得一样快：目标三分之一秒内挨上，再穿到 640 码外
-  const far=Math.hypot(q.x-q.fx,q.y-q.fy),speed=Math.max(720,Math.min(far,640)/.33),r=khOrRay(q,Z);
-  const fly=790/speed,k=khOr01(t/fly),tip=k*(r.end+150*Z),L=262*Z,grow=Math.max(.12,Math.min(1,(tip-14*Z)/L));
+KH_OR_DRAW.spike=[.9,(c,g,q,Z,t,low,glow)=>{
+  const r=khOrRay(q,Z),fly=790/q.speed,k=khOr01(t/fly),tip=k*(r.end+150*Z),L=262*Z,grow=Math.max(.16,Math.min(1,(tip+34*Z)/L));
   const at=(d,h=0)=>[r.x+r.cos*d,r.y+r.sin*d+h];
   // 冰凌过去，地上接连顶起冰棱，随后碎开
   const n=low?4:8;
   for(let i=0;i<n;i++){
     const d=r.end*(i+.75)/n,born=fly*d/(r.end+150*Z)+.02,v=t-born;if(v<0)continue;
-    const side=i%2?1:-1,[X,Y]=at(d,36*Z+side*(9+i%3*4)*Z),up=khOrOut(v/.13),gone=khOr01((v-.42-.03*i)/.16);
+    const side=i%2?1:-1,[X,Y]=at(d,36*Z+side*(9+i%3*4)*Z),up=khOrOut(v/.13),gone=khOr01((v-.36-.02*i)/.16);
     if(gone<1)khOrStamp(c,'thorn',X,Y-34*Z*up*(1-gone*.4),Z*(.82+.2*(i%3)),(1-gone),0,side,up*(1-gone*.4));
     if(gone>0&&gone<1||v<.2&&!low)for(let j=0;j<(low?1:3);j++){
       const w=gone>0?gone:v/.2,a=j*2.1+i;
@@ -191,20 +189,20 @@ KH_OR_DRAW.spike=[1.62,(c,g,q,Z,t,low,glow)=>{
       c.beginPath();c.moveTo(r.x+r.cos*b-r.sin*h,r.y+r.sin*b+r.cos*h);c.lineTo(r.x+r.cos*e-r.sin*h,r.y+r.sin*e+r.cos*h);c.stroke()
     }
     c.restore();
-    khOrStamp(c,'ice',X,Y,Z,a,r.rad,grow,.3+.7*grow);
+    khOrStamp(c,'ice',X,Y,Z,a,r.rad,grow,.48+.52*grow);
     glow(...at(tip-L*.4),95*Z,'ice',.5*a)
   }
   // 扎穿目标那一下
   const v=t-fly*r.d/(r.end+150*Z);
-  if(v>=0&&v<.34){
+  if(v>=0&&v<.34&&r.d>20*Z){
     const w=khOrOut(v/.34),[X,Y]=at(r.d);
     khOrBeat(q,v,3.6,14,'ice',190,70);khOrGlint(c,X,Y,Z*3.4,v/.34,.5);glow(X,Y,120*Z,'ice',.8*(1-w));
     for(let i=0;i<(low?3:9);i++){const b=i*2.4;khOrStamp(c,'chip',X+Math.cos(b)*(16+62*w)*Z,Y+Math.sin(b)*(12+44*w)*Z,Z*1.1,1.1-w,b+w)}
   }
 }];
 // 小鲲衔着一根细冰凌，沿原来的路再游一遍
-KH_OR_DRAW.echo=[.62,(c,g,q,Z,t,low)=>{
-  const r=khOrRay(q,Z),k=khOr01(t/.5),a=khOr01(t*18)*khOr01((.6-t)*8),d=k*(r.end+30*Z);
+KH_OR_DRAW.echo=[.14,(c,g,q,Z,t,low)=>{
+  const r=khOrRay(q,Z),fly=670/q.speed,k=khOr01(t/fly),a=khOr01(t*18)*khOr01((fly+.08-t)*10),d=k*(r.end+30*Z);
   const at=(d,h=0)=>[r.x+r.cos*d-r.sin*h,r.y+r.sin*d+r.cos*h],hop=u=>-Math.sin(u*Math.PI*2.5)*11*Z;
   if(!low)for(let i=1;i<6;i++){
     const u=k-i*.034;if(u<0)continue;
@@ -229,8 +227,8 @@ function khOrBolt(c,x,y,X,Y,seed,w,a=1){
   c.restore()
 }
 // 雷球直线飞过，擦到近处的敌人就跳一道电
-KH_OR_DRAW.orb=[.86,(c,g,q,Z,t,low,glow)=>{
-  const r=khOrRay(q,Z),k=khOr01(t/.7),d=22*Z+k*(r.end-22*Z),a=khOr01(t*18)*khOr01((.84-t)*7),beat=Math.floor(t*22);
+KH_OR_DRAW.orb=[.16,(c,g,q,Z,t,low,glow)=>{
+  const r=khOrRay(q,Z),fly=640/q.speed,k=khOr01(t/fly),d=22*Z+k*(r.end-22*Z),a=khOr01(t*18)*khOr01((fly+.14-t)*7),beat=Math.floor(t*22);
   const at=d=>[r.x+r.cos*d,r.y+r.sin*d],[X,Y]=at(d),S=Z*(.62+.34*khOr01(t*7));
   for(let i=low?1:4;i>0;i--){const [u,v]=at(Math.max(0,d-i*27*Z));khOrStamp(c,'orb',u,v,S*(1-.17*i),a*(.42-.08*i),-t*9+i)}
   khOrBolt(c,...at(Math.max(0,d-(low?90:170)*Z)),X,Y,beat,2.1*Z,a*.85);

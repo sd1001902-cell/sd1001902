@@ -22,12 +22,12 @@ function khOrFX(g,e){
   const since=g.t-(KH_OR_SAID[e.kind]??-99);
   if(since>=0&&since<gap)return;
   KH_OR_SAID[e.kind]=g.t;
-  // 打在敌人身上的字跟着敌人，其余在自己头顶。火凤会挡住头顶，字再高一点；高到首领血条那里就压下来
+  // 打在敌人身上的字跟着敌人，其余在自己头顶。火凤会挡住头顶，字再高一点；不顶到首领血条，也让开正在播的机制大字
   const foe=t.team===1&&e.kind!=='atone',u=foe?t:P,x=foe?e.x:P.x,y=foe?e.y:P.y,Z=VIEW.z;
   let z=foe?u.kind==='boss'?utop(u)*.9:utop(u)+15:utop(P)+(e.kind==='spirit'||e.kind==='rise'?40:17);
   if(e.kind==='phoenix')z=Math.max(z,176);
-  z=Math.min(z,(LH/2-80)/Z+(y-CAM.y)*KY);
-  ftext(x,y,z,label,'rgb('+rgb.split(',').map(v=>Math.round(+v+(255-v)*(size>15?.76:.56)))+')',size,{vx:0,vz:size>15?24:34,life:size>15?1.15:.85});
+  z=Math.min(z,(LH/2-(FX.banner?136:98))/Z+(y-CAM.y)*KY);
+  ftext(x,y,z,label,'rgb('+rgb.split(',').map(v=>Math.round(+v+(255-v)*(size>15?.76:.56)))+')',size,{vx:0,vz:size>15?14:30,life:size>15?1.15:.85});
   if(sound)sfx(sound,size>15?.8:.5)
 }
 
