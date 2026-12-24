@@ -163,10 +163,15 @@ function ksNorm(id) {
 // 只提高秘境首领本体的生命。2 层 +5%，5 层 +8%，之后按每座秘境的限时余量逐层增加。
 // 15 层后时限不再增加。额外部分逐步收至 6%，叠加原本的每层 4.5% 后，生命仍逐层增加。
 const KS_BOSS_15={ruins:18,xiong:17,xuangong:12,liubo:12,tiangui:16};
+// 15 层起，分别在原曲线上调整首领生命、伤害。低层、星陨遗迹和各地图时限不变。
+const KS_HIGH_BOSS={
+  xiong:{hp:1.05,hit:1.10},xuangong:{hp:1.05,hit:1.10},
+  liubo:{hp:1,hit:1.05},tiangui:{hp:1.05,hit:1.08}
+};
 function ksBossHpK(dg,lv) {
   const level=clamp(lv,KS_MIN,KS_TOP), target=KS_BOSS_15[dg]??16;
   const pct=level<=5?level+3:level<=15?8+(target-8)*(level-5)/10:target+(6-target)*(level-15)/(KS_TOP-15);
-  return 1+pct/100;
+  return (1+pct/100)*(level>=15?KS_HIGH_BOSS[dg]?.hp||1:1);
 }
 // 集合石显示相同首领相对 2 层的总倍率，避免后五层只显示新增部分产生误解。
 function ksBossHpRatio(dg,lv){
@@ -314,6 +319,8 @@ function ksKill(G, u) {
 function ksHitK(G, src, tg, o) {
   if (tg.team !== 0 || o.ksAff || (src && src.team === 0)) return 1;
   let k = G.ks.dmgK;
+  // 只认关卡刷出的首领本体（包括双禽两只），不放大词缀、同模板召唤物或小怪。
+  if(G.ks.lv>=15 && src?.kind==='boss' && src.ksKey && !src.sumBy)k*=KS_HIGH_BOSS[G.ks.dg]?.hit||1;
   if (src) { if (src.ksRage) k *= 1.3; if (src.ksKun) k *= Math.min(2, 1 + .08 * Math.floor((G.t - src.ksBorn) / 4)) }
   if (tg.ksGuardT > G.t) k *= .75;
   return k;
@@ -575,6 +582,26 @@ function ksBurstPlan(g,u,t){
     if(u.ksHoldEnd>g.t)return -1;
   }
   return 0;
+}
+// 分摊期间，即使开爆发重置了冷却，电脑也不要用冲锋、影步或连招跳出金圈。
+function ksTuskLeap(g,u,id){
+  if(!g.zones.some(z=>z.kind==='soak' && z.s===g.boss.id))return false;
+  if(id==='w_charge'||id==='w_army'||id==='r_step'||id==='r_phantom')return true;
+  const t=g.byId[u.target];
+  return u.flags.t_windshadow && t && SK[id]?.range==='melee' && hasBuff(u,'flurry') && !behind(u,t);
+}
+// 高层诸怀：让坦克站在金圈近侧，
+// 给低血量队友多分一份伤害。毕方点名者优先离队，不往圈内带火。
+function ksTuskSoak(g,u,z){
+  if(g.ks.fire?.u===u.id && u.ksRun<=g.t)return 2;
+  if(u===g.tank){
+    if(dist(u,z)<=z.r-10)return 2;
+    moveTo(u,z.x,z.y,z.r-12);
+  }else{
+    if(dist(u,z)<=z.r*.5)return 2;
+    moveTo(u,z.x+(u.id%3-1)*24,z.y+(u.id%2?18:-18),5);
+  }
+  return 1;
 }
 // 返回 true：这一拍我替它走了
 function ksMove(G, u, dt, foes) {

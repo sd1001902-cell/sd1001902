@@ -8,6 +8,7 @@ assert(js);
 function run(){
   const ch=newChar('seal','human','mage','镇石校验');ch.lv=40;
   const ps=charStats(ch),cap={ruins:18,xiong:17,xuangong:12,liubo:12,tiangui:16};
+  const extra={ruins:[1,1],xiong:[1.05,1.10],xuangong:[1.05,1.10],liubo:[1,1.05],tiangui:[1.05,1.08]};
   const bonus=ksBossHpK;
   function sample(dg,lv,boost){
     ksBossHpK=boost?bonus:()=>1;
@@ -15,13 +16,23 @@ function run(){
     const list=[];
     for(let i=0;i<g.dg.stages.length;i++){
       if(i)nextStage(g);
-      const mobs=()=>g.units.filter(u=>u.team===1).map(e=>[e.mob,e.hpMax,e.pow]);
+      function verify(e,boss){
+        if(lv){
+          const d=lv>=15&&boss?extra[dg][1]:1;
+          assert.equal(ksHitK(g,e,g.player,{}),g.ks.dmgK*d,dg+' '+lv+' '+e.mob+' 伤害');
+          assert.equal(ksHitK(g,e,g.player,{ksAff:1}),1,'词缀不加成');
+          assert.equal(ksHitK(g,e,e,{}),1,'对怪物不加成');
+        }
+        return [e.mob,e.hpMax,e.pow];
+      }
+      const mobs=()=>g.units.filter(u=>u.team===1).map(e=>verify(e,!!MOB[e.mob].boss));
       const spawned=mobs();
       retryStage(g);assert.deepEqual(mobs(),spawned,'重开不叠加');
       list.push(...spawned);
       if(!g.boss)continue;
       // 额外生成一只以首领为模板的召唤物，确认本体加成没有泄漏。
       const b=g.boss,m=mkMob(g,b.mob,b.lv,0,0,{sumBy:b.id,hpK:.5});
+      verify(m,false);
       list.push(['召唤',m.hpMax,m.pow]);
       if(lv&&dg==='xuangong'){
         const base=MOB[b.mob].hp*lvK(b.lv)*(g.stage.hpK||1)*ksNorm(dg)[1]*g.hpT*KH_BOSS_HP[dg];
@@ -37,12 +48,14 @@ function run(){
     for(let lv=2;lv<=20;lv++){
       const k=bonus(dg,lv);
       const factor=1.045**(lv-2)*k;
-      assert.ok(factor>last&&k>1&&k<=1.18);last=factor;
+      const before=lv<=5?lv+3:lv<=15?8+(cap[dg]-8)*(lv-5)/10:cap[dg]+(6-cap[dg])*(lv-15)/5;
+      assert.equal(k,(1+before/100)*(lv>=15?extra[dg][0]:1));
+      assert.ok(factor>last&&k>1&&k<=1.23);last=factor;
       assert.ok(Math.abs(ksBossHpRatio(dg,lv)-factor/1.05)<1e-10);
       if(lv===2)assert.equal(k,1.05);
       if(lv===5)assert.equal(k,1.08);
-      if(lv===15)assert.equal(k,1+cap[dg]/100);
-      if(lv===20)assert.equal(k,1.06);
+      if(lv===15)assert.equal(k,(1+cap[dg]/100)*extra[dg][0]);
+      if(lv===20)assert.equal(k,1.06*extra[dg][0]);
       const a=sample(dg,lv,false),b=sample(dg,lv,true);
       assert.equal(a.clock,b.clock);assert.equal(a.power,b.power);assert.equal(a.list.length,b.list.length);
       if(lv===2)baseMobs=b.list;
@@ -58,9 +71,35 @@ function run(){
     }
   }
   assert.equal(bosses,16*19);assert.ok(ordinary>0);
+  ksBossHpK=bonus;
+  // 诸怀：高层分摊时坦克补位、刺客留在圈内，点燃不带回人群。
+  for(const lv of [14,15,20]){
+    const g=newDungeon(ps,'ruins',1234,{ks:{lv,aff:['bifang']}});
+    while(g.stageI<g.dg.stages.length-1&&g.boss?.mob!=='tusk')nextStage(g);
+    assert.equal(g.boss.mob,'tusk');
+    const tank=g.tank,rogue=g.party.find(u=>u.cls==='rogue');
+    g.zones.push({s:g.boss.id,kind:'soak',x:0,y:0,r:95,t:3});
+    tank.x=300;tank.y=0;tank.mx=0;
+    rogue.x=20;rogue.y=0;rogue.cds.r_step=0;
+    assert.equal(mechDuty(g,tank),lv>=15?1:0);
+    assert.equal(tank.mx<0,lv>=15);
+    assert.equal(mechDuty(g,rogue),2);
+    assert.equal(rogue.cds.r_step,0,'保留技能真实冷却');
+    if(lv>=15){
+      rogue.target=g.boss.id;
+      assert.equal(castSk(g,rogue,'r_step'),'moving');
+      assert.equal(ksTuskLeap(g,rogue,'r_phantom'),true);
+      assert.equal(ksTuskLeap(g,tank,'w_army'),true);
+      assert.ok(!ksTuskLeap(g,tank,'w_wall'));
+      g.ks.fire={u:tank.id,end:g.t+2};tank.ksRun=g.t;tank.mx=0;
+      assert.equal(mechDuty(g,tank),2);assert.equal(tank.mx,0);
+      g.zones.length=0;
+      assert.ok(!ksTuskLeap(g,rogue,'r_step'));
+    }
+  }
   return {bosses,ordinary};
 }
 const env={assert,window:{addEventListener(){}},setInterval(){},
   document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(js.replace('/* party05-end */',()=> 'globalThis.result=('+run+')()'),env,{timeout:30000});
-console.log('通过 · 秘境 2–20 层首领、双禽、召唤、门槛与重开，普通五人本不变',env.result);
+console.log('通过 · 秘境 2–20 层首领生命与伤害、双禽、召唤、门槛、重开及诸怀分摊，普通五人本不变',env.result);

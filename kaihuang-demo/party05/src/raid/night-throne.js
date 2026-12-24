@@ -198,6 +198,25 @@ function ntWingTick(g,b,n,j){
   }
   if(!a?.alive||!r?.alive)n.goal=(a?.alive?'左':'右')+'翼尚在 · 本侧打穿后转火黑龙';
 }
+// 龙心仍用最后一成血。英雄的强化只作用于龙心，避免把龙甲叠进限时阶段。
+const NT_HEART_HP=1.20,NT_FURY_INTERVAL=.85;
+// 输出带队时，关键失误让龙甲强化一次。个人追击不触发，坦克和治疗沿用原补偿。
+function ntHardScale(g,n){return g.heroic&&n.hero==='dps'&&n.faults>0}
+function ntDragonFury(g,b,n,dt){
+  if(!g.heroic||n.stage<3||b.hp>b.hpMax*.30)return;
+  if(!n.fury){
+    n.fury=true;
+    for(const k of ['beat','bite']){
+      if(n[k]>g.t)n[k]=g.t+(n[k]-g.t)*NT_FURY_INTERVAL;
+    }
+    // 不占用接光指令和龙心倒计时。
+    khCall(g,'open','黑龙狂暴 · 每六秒全团受伤');
+  }
+  // 加速龙颚横扫的冷却，不缩短已亮起的扇形预警，也不改共享技能模板。
+  if(!b.bc&&!(b.stun>0))for(const ab of b.abil){
+    if(ab.a.k==='cone'&&ab.t>0)ab.t-=dt*(1/NT_FURY_INTERVAL-1);
+  }
+}
 function ntAdvance(g,b,n,to){
   ntDrop(g);n.stage=to;n.next=g.t+2.5;n.weak=0;
   n.marks.length=n.zones.length=0;
@@ -207,13 +226,13 @@ function ntAdvance(g,b,n,to){
   }else if(to===3){
     n.split=null;b.ntPose='rage';n.title='第十三响';
     n.final=g.t+45;n.count=0;n.lights=0;n.beat=g.t+5;
-    ntNote(g,true,'四钟齐鸣 · 接光破胸甲');
+    ntNote(g,true,ntHardScale(g,n)?'失误强化胸甲 · 接光并集火':'四钟齐鸣 · 接光破胸甲');
   }else if(to===4){
     b.ntPose='heart';n.title='龙心';n.sunHits=0;n.until=n.final+15;
     if(g.heroic)n.heartCracks=0;
     n.perfect=g.heroic&&n.count===4&&n.lights===4;
     n.goal=n.perfect?'四钟全亮 · 龙心易伤 +'+NT_PERFECT_BONUS+'%':'龙心暴露 · 全力爆发';
-    n.beat=g.t+5;
+    n.beat=g.t+5*(n.fury?NT_FURY_INTERVAL:1);
     ntNote(g,true,n.goal);
   }
 }
@@ -277,7 +296,7 @@ function ntDragon(g,b,n,dt){
   }
   if(n.stage===4&&t>=n.final+15-1e-6)return ntWipe(g,'龙心未碎 · 剩余 '+Math.ceil(b.hp*1000/b.hpMax)+'%');
   // 最后十五秒也要横移。裂隙锁定预警时的位置，不追踪，不覆盖龙心倒计时。
-  if(g.heroic&&n.stage===4&&n.heartCracks<2&&t>=n.final+2+6*n.heartCracks){
+  if(g.heroic&&n.stage===4&&n.heartCracks<2&&t>=n.final+2+6*NT_FURY_INTERVAL*n.heartCracks){
     n.heartCracks++;
     const u=g.player.alive?g.player:g.tank;
     if(u?.alive){
@@ -338,7 +357,7 @@ function ntDragon(g,b,n,dt){
       if(u.alive){addBuff(b,'taunt',3,{by:u.id});b.target=u.id}
       n.lastBite=u.id;
     }
-    n.bite=t+13;
+    n.bite=t+13*(n.fury?NT_FURY_INTERVAL:1);
   }
 }
 function ntThroneTarget(g,b,n,u){
@@ -384,6 +403,7 @@ const NT_THRONE={
   },
   tick(g,b,n,dt){
     const king=b.mob==='nt_king';
+    if(!king)ntDragonFury(g,b,n,dt);
     if(g.t>=n.beat){
       if(king){
         // 半血以后斩星之外，逐步封锁远处的落脚点。
@@ -391,8 +411,9 @@ const NT_THRONE={
         if(p?.alive)addZone(g,{kind:'circle',x:p.x,y:p.y,r:b.hp*2<=b.hpMax?113:87,t:1.85,
           dmg:b.pow*1670,s:b.id,n:'坠星',khWave:'king'});
       }
-      ntPulse(g,b,king?.25:n.stage>=3?.205:.15);
-      n.beat=g.t+(n.stage>=3?7:12);
+      // 狂暴时强化原有全团脉冲，避免两个伤害时钟重叠。
+      ntPulse(g,b,king?.25:n.fury?.24:n.stage>=3?.205:.15);
+      n.beat=g.t+(n.fury?7*NT_FURY_INTERVAL:n.stage>=3?7:12);
       if(g.state!=='play')return;
     }
     if(king)ntCrownTick(g,b,n);
@@ -423,8 +444,8 @@ const NT_THRONE={
       if(n.weak>g.t)d*=1.38;
       // 只给前两阶段本体增加等效生命。机制反噬、按实伤结算的追击不再抵扣。
       if(n.stage<=2)d/=khDragonPhaseK(g.heroic);
-      if(n.stage===3)d*=1.22;
-      if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1);
+      if(n.stage===3)d*=ntHardScale(g,n)?.48:1.22;
+      if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1)/(g.heroic?NT_HEART_HP:1);
     }
     return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
   },
@@ -437,8 +458,8 @@ const NT_THRONE={
     }
     if(n.stage===1)return n.shards>=2?'颚鳞已破 · 压到 70%':'颚鳞 '+n.shards+'/2 · 70% 升空';
     if(n.stage===2)return n.split?(n.split[1].includes(g.player.id)?'左队 · 击破左翼根':'右队 · 击破右翼根'):'黑龙已坠地 · 压到 35%';
-    if(n.stage===3)return '晨光 '+n.lights+'/4 · '+Math.ceil(Math.max(0,n.final-g.t))+' 秒内压到 10%';
-    return '龙心 · 剩余 '+Math.ceil(1000*b.hp/b.hpMax)+'%';
+    if(n.stage===3)return (ntHardScale(g,n)?'强甲 · ':'')+(n.fury?'狂暴 · ':'')+'晨光 '+n.lights+'/4 · '+Math.ceil(Math.max(0,n.final-g.t))+' 秒内压到 10%';
+    return (n.fury?'狂暴 · ':'')+'龙心 · 剩余 '+Math.ceil(1000*b.hp/b.hpMax)+'%';
   },
   ground(c,g,n,b,t){ntThroneGround(c,g,n,b,t)},
   top(c,g,n,b,t){ntThroneTop(c,g,n,b,t)}

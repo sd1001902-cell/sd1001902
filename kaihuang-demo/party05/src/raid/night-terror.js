@@ -307,7 +307,7 @@ const NT_TERROR=(()=>{
   function hitUnit(g,b,w,u,k){
     if(!u.alive)return;
     // 一下最多打掉九成血：满血吃一下不死，叠圈、带着烙印或残血再吃才会倒。
-    raidHit(g,b,u,Math.min(.9,w.pct)*k*(isTank(g,u)?.85:1));
+    dealDmg(g,b,u,u.hpMax*Math.min(.9,w.pct)*k*(isTank(g,u)?.85:1),{raw:1,khTerror:k===1});
     if(!w.hit[u.id]){w.hit[u.id]=1;w.hits++}
     if(u.kind==='bot'){skMis(g,u,'hit');khCrewLearn(g,u,w.key)}
     if(w.key==='rideBack'){cancelCast(g,u);if(u===g.player)ntFaultWave(g,'returnRide')}
@@ -504,7 +504,24 @@ const NT_TERROR=(()=>{
     }
     const crowd=st.mark&&g.party.some(p=>p!==u&&p.alive&&len2(p.x-u.x,p.y-u.y)<st.mark.s.r+u.r+14);
     const zoned=g.zones.some(z=>z.team===0&&z.kind!=='soak'&&z.t>0&&inZone(z,u.x,u.y,u.r+8)&&!(isTank(g,u)&&z.kind==='cone'));
+    // 女巫的第二波会换边。第一波安全时先靠近分界线，保持安全距离；
+    // 棱光间隙站稳后不再影步回中心。只在队友已看见预警后执行，仍可能迟到或漏看。
+    // 提前换位属于熟练操作。生疏队友按原有反应躲，复盘指定了这招也可以提前准备。
+    const keyNow=st.first?.w.key;
+    const prepared=(keyNow==='mirrorHalf'||keyNow==='prism')&&u.kind==='bot'&&
+      (khCrewMastery(g,u)>=10||(g.khDuty?.plan?.key===keyNow&&khCrewFocused(g,u,keyNow)));
+    const mirror=prepared&&keyNow==='mirrorHalf',prism=prepared&&keyNow==='prism';
+    if(mirror||prism)dutyHold(u);
     if(!unsafe(st.danger,u.x,u.y,u.r+10)&&!crowd&&!zoned){
+      if(mirror&&st.next.length){
+        const h=st.danger[0],c=dcos(h.a),s=dsin(h.a);
+        const margin=-((u.x-h.x)*c+(u.y-h.y)*s);
+        const step=margin-(u.r+36),x=u.x+c*step,y=u.y+s*step;
+        if(step>45&&score(g,b,u,st,x,y)<20){
+          return moveTo(u,x,y,8)?2:1;
+        }
+      }
+      if(mirror||prism)return dutyStand(g,u);
       // 已经安全：站住输出，别为了追首领走进下一波。
       return unsafe(st.next,u.x,u.y,u.r)||isTank(g,u)?0:dutyStand(g,u);
     }

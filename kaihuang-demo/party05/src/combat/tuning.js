@@ -61,11 +61,28 @@ const KH_RAID_EXTRA_HP={
   nt_gargoyle:[35,40], nt_wolf:[28,35], nt_count:[23,28], nt_witch:[20,18],
   nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
 };
-function khRaidBossHpK(id,heroic){
-  return 1+(KH_RAID_EXTRA_HP[raidCrewId(id)]?.[heroic?1:0]||0)/100;
+// 相对 66b458 的倍率。顺序为生命、常规伤害、机制伤害。黑龙第一项只调整前两阶段龙甲。
+const KH_RAID_BALANCE={
+  youdu:[[1,1,1],[1.10,1.08,1.15]],
+  tianqing:[[1.05,1.05,1.08],[1.15,1.12,1.20]],
+  night:[[1.10,1.08,1.15],{
+    nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
+    nt_count:[1.15,1.15,1.20],nt_witch:[1,1,1],
+    nt_rider:[1.25,1.18,1.25],nt_siren:[1.15,1.15,1.25],
+    nt_king:[1.20,1.18,1.25],nt_dragon:[1.30,1.20,1.30]
+  }]
+};
+function khRaidBalance(id,heroic){
+  const dg=id.startsWith('nt_')?'night':id.startsWith('tq_')?'tianqing':'youdu';
+  const row=KH_RAID_BALANCE[dg][heroic?1:0];
+  return dg==='night'&&heroic?row[id]:row;
 }
-// 黑龙的龙甲仅在破鳞、折翼阶段生效，不放大颚鳞、翼根、接光或龙心的血量。
-const khDragonPhaseK=heroic=>heroic?1.35:1.25;
+function khRaidBossHpK(id,heroic){
+  const base=KH_RAID_EXTRA_HP[raidCrewId(id)];
+  return base?(1+base[heroic?1:0]/100)*khRaidBalance(id,heroic)[0]:1;
+}
+// 颚鳞、翼根、接光不受本体调整影响。龙心另在 night-throne.js 结算。
+const khDragonPhaseK=heroic=>(heroic?1.35:1.25)*khRaidBalance('nt_dragon',heroic)[0];
 // 只在创建敌人时调整数值，不修改公共模板，不放大按生命比例结算的机制。
 const KH_HEROIC = {
   // 英雄首领生命 1.65 × 0.90，攻强 1.3225 × 1.25。只在 mkMob 最后取整生命。

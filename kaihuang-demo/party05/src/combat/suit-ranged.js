@@ -294,7 +294,7 @@ const KH_V2_RANGED=(()=>{
   function detonate(g,u,s){
     const z=s.field,t=target(g,u,g.byId[z.tid]);
     s.field=null;
-    if(t)burst(g,u,t,base(g,u,t,'h_quick')*.9*z.n);
+    if(t)burst(g,u,t,base(g,u,t,'h_quick')*2.25*z.n);
   }
   function spear(g,u,s){
     if(s.field&&(g.t>=s.field.end||++s.field.n>=6))detonate(g,u,s);

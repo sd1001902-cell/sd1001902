@@ -91,9 +91,9 @@ const KH_V2_HOLY=(()=>{
     const boss=t.kind==='boss'?(t.guardK>0?t.guardK:1)*(t.vulnT>0?t.vulnK:1):1;
     return v*heroMul(g,u,t,{khOr:1,khPeriodic:periodic})*boss*(1+(g.pb.w_shout>0?.05:0)+(g.pb.h_horn>0?.02:0))
   }
-  function splash(g,u,t,amt){
+  function splash(g,u,t,amt,side=.5){
     khSuQueue(g,u,t,amt,6);
-    for(const e of khOrFoes(g,t.x,t.y,150,t))khSuQueue(g,u,e,amt*.5,6);
+    for(const e of khOrFoes(g,t.x,t.y,150,t))khSuQueue(g,u,e,amt*side,6);
     khV2Proc(g,u,t)
   }
 
@@ -276,8 +276,8 @@ const KH_V2_HOLY=(()=>{
     if(khV2(u,1,4))s.charged=true;
     if(khV2(u,3,4))s.sun=g.t+6;
     if(khV2(u,3,6)&&count(s,'wheel',2)){
-      khSuQueue(g,u,t,d*3.5,6);
-      for(const e of khOrLine(g,u,t,560,34,t))khSuQueue(g,u,e,d*1.75,6);
+      khSuQueue(g,u,t,d*2,6);
+      for(const e of khOrLine(g,u,t,560,34,t))khSuQueue(g,u,e,d*.8,6);
       khV2Proc(g,u,t,{fx:u.x,fy:u.y})
     }
   }
@@ -569,7 +569,8 @@ const KH_V2_HOLY=(()=>{
       const n=Math.min(10,(s.souls??4)+s.extra);
       s.souls=0;
       if(s.dual)delete s.dual[t.id];
-      splash(g,u,t,smiteBase(g,u,s,t)*(1.8+n*.45))
+      gainRes(u,5*n);
+      splash(g,u,t,smiteBase(g,u,s,t)*(2.4+n*.75),.75)
     }
   }
   function shadowTick(g,u,s){

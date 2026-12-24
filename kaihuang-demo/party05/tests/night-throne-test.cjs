@@ -91,7 +91,7 @@ function throne(){
   }
   for(const heroic of [true,false])for(const cls of classes){
     const {g,b,n,p}=battle('nt_dragon',12,heroic,cls);
-    const armored=Math.round(1000/(heroic?1.35:1.25));
+    const armored=Math.round(1000/(heroic?1.35*1.30:1.25*1.10));
     assert.equal(ntDamage(g,p,b,1000,{}),armored);
     assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
     assert.equal(ntDamage(g,p,b,b.hpMax,{}),b.hp-Math.ceil(b.hpMax*.7));
@@ -162,7 +162,8 @@ function throne(){
     }
     g.t=n.final;ntDragon(g,b,n,TICK);
     assert.equal(n.stage,4);assert.equal(n.perfect,heroic);assert.equal(n.until,g.t+15);
-    assert.equal(ntDamage(g,p,b,1000,{}),Math.round(1000*NT_HEART[n.hero]*(heroic?1.15:1)));
+    assert.equal(ntDamage(g,p,b,1000,{}),Math.round(1000*NT_HEART[n.hero]*(heroic?1.15/1.20:1)));
+    assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000,'不重复削减已结算的龙心追击和四钟反噬');
     const before=b.hp;
     for(const time of [1,4,7,10]){g.t=n.final+time;ntDragon(g,b,n,TICK)}
     assert(n.sunHits===4&&b.hp<before);
@@ -172,6 +173,56 @@ function throne(){
     assert.equal(n.until,n.final+15,'碎心裂隙不可改动龙心时限');
     g.t=n.until+.01;ntDragon(g,b,n,TICK);
     assert(n.reason.includes('龙心未碎'));rounds++;
+  }
+  for(const heroic of [false,true]){
+    const {g,b,n,p}=battle('nt_dragon',47,heroic);
+    ntAdvance(g,b,n,3);
+    const ab=b.abil.find(a=>a.a.k==='cone'),wind=ab.a.wind;
+    n.bite=g.t+10;n.beat=g.t+7;
+    b.hp=Math.ceil(b.hpMax*.30)+1;
+    tick(g,b,n,g.t);assert(!n.fury);
+    const first=ab.t;
+    b.hp=Math.floor(b.hpMax*.30);
+    tick(g,b,n,g.t);tick(g,b,n,g.t);
+    assert.equal(!!n.fury,heroic);
+    assert.equal(n.bite,g.t+10*(heroic?.85:1),'狂暴只触发一次');
+    assert.equal(ab.t<first,heroic);
+    assert.equal(ab.a.wind,wind,'龙颚横扫的预警时长不变');
+    const hp=p.hp;
+    tick(g,b,n,n.beat);
+    assert(p.hp<hp);
+    assert.equal(n.beat,g.t+7*(heroic?.85:1));
+    assert.equal(n.final,49,'接光窗口不能被狂暴压缩');
+    assert(n.cast?.kind==='bell'&&n.goal.includes('接光'));
+    n.count=n.lights=4;b.hp=ntFloor(n,b);g.t=n.final;
+    ntAdvance(g,b,n,4);tick(g,b,n,n.final+2);
+    const end=n.until;
+    tick(g,b,n,n.final+7.05);
+    assert.equal(n.heartCracks||0,heroic?1:0);
+    tick(g,b,n,n.final+7.15);
+    assert.equal(n.heartCracks||0,heroic?2:0);
+    assert.equal(n.until,end);assert.equal(end,n.final+15);
+    g.khRetreat='manual';retryStage(g);
+    assert(!g.night&&!g.khDuty);
+  }
+  for(const heroic of [false,true])for(const hero of ['dps','tank','heal']){
+    const {g,b,n,p}=battle('nt_dragon',49,heroic);
+    n.hero=hero;
+    const active=heroic&&hero==='dps';
+    assert.equal(ntRecoilK(g,b),active?.12:1);
+    for(const stage of [1,2,3]){
+      n.stage=stage;b.hp=Math.ceil(b.hpMax*[0,1,.7,.35][stage]);
+      n.faults=0;n.brand=1;
+      const normal=stage<=2?1000/khDragonPhaseK(heroic):1220;
+      assert.equal(ntDamage(g,p,b,1000,{}),Math.round(normal),'仅个人追击不强化龙甲');
+      for(const count of [1,2]){
+        n.faults=count;
+        const expected=active&&stage===3?480:normal;
+        assert.equal(ntDamage(g,p,b,1000,{}),Math.round(expected),'关键失误最多触发一次');
+        assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
+        assert.equal(NT_THRONE.status(g,b,n).includes('甲'),active&&stage===3);
+      }
+    }
   }
   for(const k of ['scale','wing','bell']){
     const {g,n,b}=battle('nt_dragon',92,true);

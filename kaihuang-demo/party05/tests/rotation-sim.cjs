@@ -3,6 +3,8 @@
 // node tests/rotation-sim.cjs index.html --mode=manual --solo --seconds=300
 // node tests/rotation-sim.cjs index.html --mode=raid --class=mage,hunter --spec=0 --runs=50 --details
 // node tests/rotation-sim.cjs index.html --mode=raid --class=rogue --seeds=102449,136847 --details
+// node tests/rotation-sim.cjs index.html --mode=manual --seconds=120 --class=paladin,hunter,priest --spec=2 --runs=10 --suits
+// --suits 固定装等 58.7、面板与技能配置，仅替换 T2 / T3 计件，逐项输出单体和正面紧密三目标数据。
 // 每主修一行 JSON。dps、hps 是场均，次数均为总数，offers 含刷新，--details 另给逐场数据。
 // hps 是直接及持续治疗，absorbPS 单列实际护盾吸收。只有 auto 是游戏全自动。manual 和 raid 仅在模拟器中代操作手动角色，不改变游戏控制模式。
 const assert=require('node:assert/strict');
@@ -35,6 +37,11 @@ function simulate(opt){
     assert.equal(stats.sk[SK_SLOTS],khBurstId(ch));
     assert.equal(new Set(stats.sk).size,SK_SLOTS+1);
     assert(stats.sk.slice(0,SK_SLOTS).every(id=>knownSkills(ch).includes(id)));
+    if(opt.suits){
+      for(const n of [2,4,6])delete stats.flags['khSu'+n];
+      khApplySets(stats,ch,[0,0,6-opt.t3,opt.t3]);
+      assert.equal(stats.flags.khSu6||0,opt.t3===6?3:opt.t3===0?2:0);
+    }
     return stats;
   }
   function start(stats,seed){
@@ -59,17 +66,22 @@ function simulate(opt){
     p.x=p.px=CLS[p.cls].auto?.melee?-(b.r+p.r+8):p.cls==='hunter'?-280:-140;
     if(p.pet)p.pet.x=p.pet.px=p.x-30;
     if(!opt.solo)for(const cls of CLS_LIST)g.pb[CLS[cls].buff]=opt.seconds+30;
-    return {g,b};
+    const targets=[b];
+    if(opt.targets===3)for(const x of [16,32]){
+      const t=mkMob(g,'t_fei',40,x,0,{face:0});
+      t.combat=true;t.hp=t.hpMax=b.hpMax;targets.push(t);
+    }
+    return {g,b,targets};
   }
   if(!raid)mobAI=()=>{}; // 仅在木桩 VM 里关闭敌方行动，保留玩家 AI、弹道、回能、宠物和伤害结算。
   function fight(stats,seed){
-    const {g,b}=start(stats,seed),p=g.player;
+    const {g,b,targets}=start(stats,seed),p=g.player;
     const casts={},offers={},used={};
     let burst=0,onTarget=0,lowRes=0;
     // 英雄梼杌第 1 帧开怪。按相同的 180 秒窗口记账，提前团灭后余时为零伤害。
     const stop=frames+Number(raid);
     while(g.tick<stop&&g.state==='play'&&b.alive){
-      if(!raid)b.hp=Math.round(b.hpMax*(1-g.tick/frames));
+      if(!raid)for(const t of targets)t.hp=Math.round(t.hpMax*(1-g.tick/frames));
       if(!auto&&p.alive&&b.combat){
         if(raid)botAI(g,p,TICK);
         else soloAI(g,p,TICK);
@@ -81,7 +93,7 @@ function simulate(opt){
       if(p.alive&&p.resMax&&CLS[p.cls].res?.n==='法力'&&p.res<p.resMax*.1)lowRes+=TICK;
       if(raid&&g.tick===1)assert.equal(b.combatT,TICK);
       for(const e of g.ev){
-        if(e.k==='dmg'&&e.s===p.id&&e.t===b.id)onTarget+=e.v+(e.abs||0);
+        if(e.k==='dmg'&&e.s===p.id&&(raid?e.t===b.id:targets.includes(g.byId[e.t])))onTarget+=e.v+(e.abs||0);
         if(e.u!==p.id)continue;
         if(e.k==='khBurst')burst++;
         const dst=e.k==='sk'?casts:e.k==='khProc'?offers:e.k==='khProcUse'?used:null;
@@ -89,11 +101,11 @@ function simulate(opt){
       }
       g.ev.length=0;
     }
-    assert.equal(onTarget,p.dmg,'个人伤害与单体命中记录不符');
+    assert.equal(onTarget,p.dmg,'个人伤害与命中记录不符');
     assert.equal(g.auto,auto);
     assert(p.dmg>0&&burst>0&&Object.keys(casts).every(id=>p.sk.includes(id)));
     assert(g.tick===stop||(raid&&!p.alive&&!g.party.some(u=>u.alive)),'未跑满测试窗口');
-    if(!raid)assert(b.alive&&p.alive&&b.combat&&g.calm<1&&b.taken===p.dmg);
+    if(!raid)assert(p.alive&&g.calm<1&&targets.every(t=>t.alive&&t.combat)&&targets.reduce((d,t)=>d+t.taken,0)===p.dmg);
     return {seed,damage:p.dmg,heal:p.heal,absorb:g.led?.m[p.id]?.ab||0,dps:p.dmg/opt.seconds,alive:p.alive,elapsed:(g.tick-Number(raid))*TICK,
       burst,casts,offers,used,lowRes:+lowRes.toFixed(1),resEnd:Math.round(p.res)};
   }
@@ -112,6 +124,7 @@ function simulate(opt){
         const counts=row[key]={};
         for(const t of tests)for(const [id,n] of Object.entries(t[key]))counts[id]=(counts[id]||0)+n;
       }
+      if(opt.suits)Object.assign(row,{targets:opt.targets,t2:6-opt.t3,t3:opt.t3});
       if(opt.details)row.tests=tests;
       rows.push(row);
     }
@@ -119,10 +132,11 @@ function simulate(opt){
   return rows;
 }
 const {values:opt,positionals}=parseArgs({allowPositionals:true,options:{
-  mode:{type:'string',default:'auto'},class:{type:'string'},spec:{type:'string'},solo:{type:'boolean'},
+  mode:{type:'string',default:'auto'},class:{type:'string'},spec:{type:'string'},solo:{type:'boolean'},suits:{type:'boolean'},
   seconds:{type:'string',default:'180'},runs:{type:'string'},seeds:{type:'string'},details:{type:'boolean'}
 }});
 assert(['auto','manual','raid'].includes(opt.mode),'--mode=auto|manual|raid');
+assert(!opt.suits||opt.mode!=='raid','--suits 仅可用于木桩');
 opt.seconds=Number(opt.seconds);
 assert(Number.isInteger(opt.seconds)&&opt.seconds>=30&&opt.seconds<=600,'木桩时长为 30 至 600 整秒');
 assert(opt.mode!=='raid'||(!opt.solo&&opt.seconds===180),'raid 固定英雄梼杌 180 秒');
@@ -140,4 +154,6 @@ math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const env={assert,Math:math,Date:class extends Date{static now(){return 1788015100000}},
   window:{addEventListener(){}},setInterval(){},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}}};
 vm.runInNewContext(raw.replace('/* party05-end */',()=> 'globalThis.simulate='+simulate),env,{timeout:30000});
-for(const row of env.simulate(opt))console.log(JSON.stringify(row));
+const run=options=>{for(const row of env.simulate(options))console.log(JSON.stringify(row))};
+if(!opt.suits)run(opt);
+else for(const targets of [1,3])for(const t3 of [6,0,4,2])run({...opt,targets,t3});

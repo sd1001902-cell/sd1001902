@@ -136,6 +136,8 @@ function mkMob(G, id, lv, x, y, o) {
   if (heroic) e.pow *= heroic.pow; else e.pow *= sky;
   // 永夜王庭首领单独一套攻击倍率，不和幽都狱、天倾墟共用。召唤物和按生命比例的机制不乘。
   if (D.boss && G.dgId === 'night' && (!o?.sumBy || o.council)) e.pow *= (G.heroic ? KH_NIGHT_POW.heroic : KH_NIGHT_POW.normal) * (KH_NIGHT_POW.boss[id] || 1);
+  // 不写进 pow，避免召唤继承、预先算好伤害的弹道与范围招二次放大。
+  if (G.raid && D.boss && (!o?.sumBy || o.council)) e.khRaidTune=khRaidBalance(id,G.heroic);
   if (o && o.face !== undefined) e.face = o.face; return e;
 }
 /* ---------- 伤害、治疗、死亡 ---------- */
@@ -170,6 +172,11 @@ function dealDmg(G, src, tg, amt, o) {
   if (tg.down > 0) return 0;      // 垂死的同命鸟打不动（第二个副本）
   if (tg.fly || (tg.swal > 0 && !o.swal)) return 0;      /* 团本：飞上狱墙的穷奇、被饕餮吞进肚子的坦克打不到 */
   if (!o.khEcho && tg.kind === 'boss') { if (tg.guardK > 0) amt *= tg.guardK; if (tg.vulnT > 0) amt *= tg.vulnK }
+  // 在镇岳转伤前只结算一次。普通攻击包括远程普攻，烙印第三次失误等直接团灭不经过此处。
+  if (src?.khRaidTune && tg.team===0 && !o.t2r && !o.khEcho) {
+    amt *= src.khRaidTune[o.melee||o.khAuto||!o.raw?1:2];
+    if(o.khTerror)amt=Math.min(amt,tg.hpMax*.9);
+  }
   if (G.t2on && tg.team === 0) { amt = tal2Taken(G, src, tg, amt, o); if (!(amt > 0)) return 0 }      /* 天赋第二层以后的减伤、转伤（21_tal2.js） */
   if (!o.khEcho && tg.m5k) amt = mech5Hit(G, src, tg, amt, o);      /* 第四个小副本：大蟹缩壳（只挨一成，打它的人挨回一半） */
   if (!o.khEcho && tg.m6fl && src && src.team === 0) amt *= m6FlankK(tg, src);      /* 第五个小副本：翻鳞，打在鳞甲上只算三成半（23_mech6.js） */

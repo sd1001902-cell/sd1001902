@@ -109,7 +109,10 @@ function run(){
     const t=mob();
     addBuff(e,'seal',15,{n:3});cast('pl_judge',e);check.equal(s.wheel,1);
     cast('pl_strike',t);check(amount(4)>0);
-    addBuff(t,'seal',15,{n:3});cast('pl_judge',t);check(amount()>0);check.equal(s.wheel,0)
+    addBuff(t,'seal',15,{n:3});cast('pl_judge',t);check.equal(s.wheel,0);
+    // 转火保留日轮。命中当前目标和沿途的旧目标，审判本体只记一次。
+    check(s.directHit>0);
+    check.equal(amount(),2*s.directHit+Math.round(.8*s.directHit))
   }
   {
     const {u,t,s,cast,amount}=scene('priest',0,1);
@@ -177,10 +180,21 @@ function run(){
     smite();check.equal(d.dps,v);check.equal(d.t,8)
   }
   {
-    const {u,e,s,cast,step,smite,amount}=scene('priest',2,3);
+    const {u,e,s,cast,step,smite,amount,mob}=scene('priest',2,3);
     check.equal(s.souls,4);smite();cast('p_drain',e);step(1);check.equal(s.souls,5);
     u.cds.p_soulburn=4;smite();smite();check.equal(u.cds.p_soulburn,3);
-    cast('p_soulburn',e);check.equal(s.souls,0);check(amount()>0&&amount(4)>0)
+    const side=mob();u.res=0;
+    cast('p_soulburn',e);check.equal(s.souls,0);check(amount()>0&&amount(4)>0);
+    check.equal(u.res,50); // 5 缕加剩余双灼时间，按 10 缕封顶
+    check(Math.abs(side.taken-.75*(amount()-side.taken))<=1);
+    const prev=amount();cast('p_soulburn',e);
+    check.equal(u.res,50);check(amount()>prev);
+    check(Math.abs((amount()-prev)/prev-2.4/9.9)<.001)
+  }
+  {
+    const {u,e,cast,smite,amount}=scene('priest',2,[2,2,3,3,3,3]);
+    smite();cast('p_drain',e);u.res=0;
+    cast('p_soulburn',e);check.equal(amount(),0);check.equal(u.res,0)
   }
   {
     const {u,s,e,cast,amount}=scene('paladin',2,[1,1,1,1,2,2]);

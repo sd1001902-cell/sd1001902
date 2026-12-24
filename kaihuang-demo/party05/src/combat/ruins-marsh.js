@@ -77,6 +77,10 @@ function mechDuty(G, u) {
       const l = len2(vx, vy) || 1; u.mx = vx / l; u.my = vy / l; return 1;
     }
   }
+  if(G.ks?.lv>=15 && G.boss?.mob==='tusk'){
+    const z=G.zones.find(a=>a.kind==='soak' && a.s===G.boss.id);
+    if(z)return ksTuskSoak(G,u,z);
+  }
   if (u !== G.tank) {
     for (const z of G.zones) if (z.kind === 'soak') { if (len2(u.x - z.x, u.y - z.y) > z.r * .5) { moveTo(u, z.x + (u.id % 3 - 1) * 24, z.y + (u.id % 2 ? 18 : -18), 5); return 1 } return 2 }
     for (const p of G.pads) if (p.on > 0 && p.by === u.id) { if (len2(u.x - p.x, u.y - p.y) > p.r * .45) { moveTo(u, p.x, p.y, 5); return 1 } return 2 }
@@ -338,7 +342,7 @@ function mobAI(G, e, dt) {
   e.autoT -= dt * e.atkK;
   if (e.autoT <= 0 && !e.swing && Math.abs(angDiff(e.face, want)) < .9) {
     e.autoT = D.iv; e.act = rg ? 'shoot' : 'atk'; e.actT = 0;
-    if (rg) addProj(G, e, tg, D.proj || 'arrow', 620, { dmg: D.dmg * e.pow * e.dmgK, phys: 1 });
+    if (rg) addProj(G, e, tg, D.proj || 'arrow', 620, { dmg: D.dmg * e.pow * e.dmgK, phys: 1, khAuto: !!e.khRaidTune });
     else e.swing = { t: D.boss ? .42 : .22, tid: tg.id };
   }
 }

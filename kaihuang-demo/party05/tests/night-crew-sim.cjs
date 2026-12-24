@@ -1,6 +1,7 @@
 'use strict';
 // node tests/night-crew-sim.cjs index.html [--normal] [--raid=tianqing] [--gear=T0,T1,T2,T3h,T3,H3] [--sky=1.2]
 //   [--class=mage] [--spec=0] [--master=8] [--skill=.62] [--seeds=45119,47030,48941] [--boss=nt_king] [--details]
+// --hunterPreset --class=hunter --spec=0 --gear=T3 复现中配猎人带普通 T3 团队。
 // 全队同档装备：玩家和九名集合石队友都穿所选档位的套装与散件，队友熟练度和个人水平统一设置。
 // T3h 为 T2 底子换上三件 T3 套装（头、胸、腿），介于 T2 满身与 T3 满身之间。
 // 每王满状态单独开战，跳过行进和杂兵，不写玩家存档。结果只用于比较版本和装备档，不代表真人胜率。
@@ -8,7 +9,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const {parseArgs}=require('node:util');
 const root=path.resolve(__dirname,'..');
 const {values:opt,positionals}=parseArgs({allowPositionals:true,options:{
-  normal:{type:'boolean'},sky:{type:'string'},raid:{type:'string'},gear:{type:'string'},class:{type:'string'},spec:{type:'string'},
+  hunterPreset:{type:'boolean'},normal:{type:'boolean'},sky:{type:'string'},raid:{type:'string'},gear:{type:'string'},class:{type:'string'},spec:{type:'string'},
   master:{type:'string'},skill:{type:'string'},pow:{type:'string'},seeds:{type:'string'},boss:{type:'string'},details:{type:'boolean'}
 }});
 const file=positionals[0]||'index.html';
@@ -26,12 +27,20 @@ function run(cfg){
   if(cfg.sky) KH_SKY_NORMAL.boss=cfg.sky;
   loadGame();
   const rows=[];
+  let roster;
   for(const key of gears){
-    const ch=kit(key,cls,ti);
-    // 每档新建角色，集合石阵容只与职业、阵营有关，固定种子下逐档一致。
+    const ch=cfg.hunterPreset?khHunterPreset('seal'):kit(key,cls,ti);
+    if(cfg.hunterPreset){
+      assert(khHunterTrain(ch,ti));ch.eq={...ch.khFits[ti].eq};
+      assert.equal(charStats(ch).flags.khOrange,'hunter'+ti);
+    }
+    // 只招募一次。装备档位切换不能重抽同伴姓名、职业和主修。
     SAVE.chars.length=0;addChar(ch);socWorld();
     const q={drafts:{},preferred:{},faces:new Map(),heroic};
-    MEET.roster(q,dg,0);MEET.fill(q);
+    MEET.roster(q,dg,0);
+    if(!rows.length)MEET.fill(q);
+    else q.B=rows[0].crew.map((m,i)=>m?{...m}:q.B[i]);
+    const crew=q.B.map(m=>m.self?null:{...m});
     for(const m of q.B)if(!m.self){
       m.x=skill;
       const profile=khBotProfile(CH,m.id,m.n,m.c,m.r,40);
@@ -52,7 +61,13 @@ function run(cfg){
         u.x=u.px=b.x+(i%5-2)*60;u.y=u.py=b.y+120+Math.floor(i/5)*45;
         if(u!==p)u.khCrewXP[boss]=master;
       });
-      if(!team)team=g.party.filter(u=>u!==p).map(u=>u.il);
+      if(!team){
+        const bots=g.party.filter(u=>u!==p);
+        team=bots.map(u=>u.il);
+        const identity=JSON.stringify(bots.map(u=>[u.name,u.cls,u.tree,roleOf(u)]));
+        if(roster)assert.equal(identity,roster,'换装时队伍发生变化');
+        roster=identity;
+      }
       p.target=b.id;g.input.pull=1;
       let n=null,shocks=0;const faults=[],bad=[],terror=[];
       while(g.t<540&&g.state==='play'&&b.alive){
@@ -75,13 +90,14 @@ function run(cfg){
       tests.push({boss,seed,win,timed,enraged:!!b.enr,sec:+(g.t-b.combatT).toFixed(1),hp:+(Math.max(0,b.hp)*100/b.hpMax).toFixed(1),
         reason:win?'':timed?'狂暴超时':n?.reason||(b.enr?'狂暴后团灭':'团灭'),miss:n?.miss||0,shocks,botMis:g.party.filter(u=>u!==p).reduce((a,m)=>a+(m.mis?.hit||0),0),faults:faults.join(' '),bad:bad.join(' '),terror:terror.join(' '),alive:g.party.filter(u=>u.alive).length});
     }
-    rows.push({key,il:charStats(ch).gear.il,crewIl:team,tests});
+    rows.push({key,il:charStats(ch).gear.il,crewIl:team,crew,tests});
   }
   return rows;
 }
 const dg=opt.raid||'night',heroic=!opt.normal,cls=opt.class||'mage',ti=opt.spec===undefined?0:+opt.spec;
 if(opt.sky)assert(opt.normal&&dg==='tianqing'&&+opt.sky>=.5&&+opt.sky<=2,'仅用于普通天倾墟');
-const cfg={dg,heroic,cls,ti,sky:+opt.sky,gears:(opt.gear||'T2,T3h,T3,H3').split(','),master:+(opt.master??8),skill:+(opt.skill??.62),
+if(opt.hunterPreset)assert(cls==='hunter'&&[0,1,2].includes(ti),'中配模板要指定 --class=hunter --spec=0、1 或 2，--gear 指队友装备');
+const cfg={dg,heroic,cls,ti,hunterPreset:opt.hunterPreset,sky:+opt.sky,gears:(opt.gear||'T2,T3h,T3,H3').split(','),master:+(opt.master??8),skill:+(opt.skill??.62),
   seeds:(opt.seeds||'45119,47030,48941').split(',').map(Number),only:opt.boss||''};
 assert(['night','tianqing','youdu'].includes(dg));
 assert(cfg.gears.every(k=>['T0','T1','T2','T3h','T3','H3'].includes(k)),'未知装备档');

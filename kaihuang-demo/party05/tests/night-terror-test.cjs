@@ -33,6 +33,25 @@ function run(){
     ntStart(g,b);NT_TERROR.mute(g.night);
     return {g,b,p,n:g.night};
   }
+  // 半场第一波安全的远端队友会向中线预走，但不会提前穿进危险半场。
+  {
+    const {g,b,n}=scene('nt_witch',true);
+    const u=g.party.find(p=>p.kind==='bot'&&!isTank(g,p));
+    const w=NT_TERROR.launch(g,b,n,'mirrorHalf'),h=w.waves[0].shapes[0];
+    const c=dcos(h.a),s=dsin(h.a);
+    u.x=h.x-260*c;u.y=h.y-260*s;u.mx=u.my=0;
+    u.khCrewXP={nt_witch:10};
+    w.late[u.id]=1;
+    assert.equal(NT_TERROR.duty(g,b,n,u),0);
+    w.late[u.id]=0;
+    assert.equal(NT_TERROR.duty(g,b,n,u),1);
+    assert(u.mx*c+u.my*s>.95);
+    u.x=h.x-60*c;u.y=h.y-60*s;u.mx=u.my=0;
+    assert.equal(NT_TERROR.duty(g,b,n,u),2);
+    w.waves[0].done=true;
+    assert.equal(NT_TERROR.duty(g,b,n,u),1);
+    assert(u.mx*c+u.my*s>0);
+  }
   // 场地里均匀取点，看形状盖住多少。
   function grid(a){
     const pts=[];

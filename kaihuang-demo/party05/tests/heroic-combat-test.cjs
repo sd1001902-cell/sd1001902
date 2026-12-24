@@ -7,9 +7,17 @@ function heroicCombat(){
   const ch=newChar('seal','human','mage','雷雨');
   ch.lv=40;
   const ps=charStats(ch);
-  assert(khHeroRaidHint('all').includes('王庭 -2.76%'));
-  assert(khHeroRaidHint('night').includes('攻强 -2.76%'));
-  assert.equal(khHeroRaidHint(),'首领生命约 +34%～65% · 攻强 +65.31% · 装等 +4');
+  assert.match(khHeroRaidHint('youdu'),/普攻 \+79%/);
+  assert.match(khHeroRaidHint('night'),/普攻 -10%～8%/);
+  assert.match(khHeroRaidHint(),/首领生命 .*普攻 .*装等 \+4/);
+  const night={
+    nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
+    nt_count:[1.15,1.15,1.20],nt_witch:[1,1,1],
+    nt_rider:[1.25,1.18,1.25],nt_siren:[1.15,1.15,1.25],
+    nt_king:[1.20,1.18,1.25],nt_dragon:[1.30,1.20,1.30]
+  };
+  const tuning=(id,m,h)=>id==='youdu'?(h?[1.10,1.08,1.15]:[1,1,1]):
+    id==='tianqing'?(h?[1.15,1.12,1.20]:[1.05,1.05,1.08]):h?night[m]:[1.10,1.08,1.15];
   // 固定期望来自本轮逐王调血表，不从正式函数生成期望值。
   const extra={
     t_fei:[30,25],t_taowu:[25,20],t_tuo:[20,15],t_qiongqi:[15,10],
@@ -49,9 +57,14 @@ function heroicCombat(){
       const base=MOB[e.mob].hp*lvK(e.lv)*(e.pk?hero.map.hpK||1:1)*dgTalK(id);
       const hp=base*(boss&&!e.sumBy?1.01:1);
       const [n,h]=boss?extra[e.mob]:[0,0];
-      if(boss)seen.add(e.mob);
-      assert.equal(a[i].hpMax,Math.round(hp*(1+n/100)),e.mob);
-      assert.equal(e.hpMax,Math.round(hp*(boss?1.485:1.1)*(1+h/100)),e.mob);
+      if(boss){
+        seen.add(e.mob);
+        assert.deepEqual(e.khRaidTune,tuning(id,e.mob,true));
+        assert.deepEqual(a[i].khRaidTune,tuning(id,e.mob,false));
+      }else assert(!e.khRaidTune);
+      const delta=h=>boss&&e.mob!=='nt_dragon'?tuning(id,e.mob,h)[0]:1;
+      assert.equal(a[i].hpMax,Math.round(hp*((1+n/100)*delta(false))),e.mob);
+      assert.equal(e.hpMax,Math.round(hp*(boss?1.485:1.1)*((1+h/100)*delta(true))),e.mob);
       // 永夜王庭首领另有一套攻击倍率：普通乘 normal，英雄乘 heroic，同一首领系数两边相同，约掉。
       const nk=id==='night'&&boss?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1;
       if(nk===1)assert.equal(e.pow,a[i].pow*(boss?1.653125:1.1),e.mob);
@@ -65,9 +78,14 @@ function heroicCombat(){
     if(id==='tianqing')assert.equal(b.filter(e=>e.m7main && e.def.boss).length,2);
     for(const g of [normal,hero]){
       const u=g.bossU[0];
-      // 固定比例伤害、已有倍率的召唤物均不重复吃首领加成。
-      raidHit(g,u,g.player,.25);
+      // 转伤不重复加成，召唤物不继承。本体机制伤害只吃一次机制倍率。
+      const expected=tuning(id,u.mob,g.heroic);
+      const hit=opt=>dealDmg(g,u,g.player,1000,{raw:1,nocrit:1,...opt});
+      assert.equal(hit({t2r:1}),1000);
+      assert.equal(hit({khAuto:1}),Math.round(1000*expected[1]));
+      assert.equal(hit({}),Math.round(1000*expected[2]));
       const summon=mkMob(g,u.mob,u.lv,0,0,{sumBy:u.id,hpK:.4,dmgK:u.pow/lvK(u.lv)});
+      assert(!summon.khRaidTune);
       assert.equal(summon.hpMax,Math.round(MOB[u.mob].hp*lvK(u.lv)*.4*dgTalK(id)));
       assert(Math.abs(summon.pow-u.pow)<1e-8);
       if(id==='night'){
@@ -76,11 +94,11 @@ function heroicCombat(){
       }
     }
     assert(normal.player.hp<normal.player.hpMax);
-    assert.equal(hero.player.hp,normal.player.hp);
-    // 在两种难度下交给实际伤害流程结算，验证固定比例伤害不变、常规攻击只提高一次。
+    assert(hero.player.hp<=normal.player.hp);
+    // 在两种难度下交给实际伤害流程结算，验证常规攻击只提高一次。
     const hit=(g)=>dealDmg(g,g.bossU[0],g.player,100,{nocrit:1});
     const ordinary=hit(normal),hard=hit(hero);
-    const hk=1.653125*(id==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1);
+    const hk=hero.bossU[0].khRaidTune[1]/normal.bossU[0].khRaidTune[1]*1.653125*(id==='night'?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1);
     assert(ordinary>0 && Math.abs(hard-ordinary*hk)<1.4,id);
   }
   assert.equal(bosses,24);
@@ -109,7 +127,7 @@ function heroicCombat(){
     assert(!g.zones.includes(z));
     // 牧师可能在这帧套盾，连同吸收量一起验证命中。
     const hit=g.ev.find(e=>e.k==='dmg' && e.t===p.id && e.s===z.s);
-    assert(dodge?!hit:hit && hit.v+hit.abs>0 && hit.v+hit.abs<=hp*.21);
+    assert(dodge?!hit:hit && hit.v+hit.abs>0 && hit.v+hit.abs<=hp*.231);
   }
   const g=pull(true),b=g.boss,hp=b.hpMax;
   g.r3.gather={};g.t+=.2;khDutyTick(g);
@@ -136,7 +154,7 @@ function heroicCombat(){
     ntAdvance(g,b,n,4);
     assert.equal(n.perfect,perfect);
     assert.equal(n.goal.includes('15%'),perfect);
-    assert.equal(ntDamage(g,g.player,b,1000,{}),perfect?1541:1340);
+    assert.equal(ntDamage(g,g.player,b,1000,{}),Math.round((perfect?1541:1340)/(heroic?1.20:1)));
     assert.equal(ntDamage(g,g.player,b,1000,{khEcho:1}),1000);
   }
   assert.deepEqual(seen,new Set(Object.keys(extra)));

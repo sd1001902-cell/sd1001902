@@ -696,14 +696,19 @@ const MEET = (() => {
   return {open,apply,replace,chatSlots};
 })();
 function khHeroRaidHint(id){
-  const {pow}=KH_HEROIC.boss;
-  const pct=k=>(k>=1?'+':'')+Math.round((k-1)*10000)/100+'%';
-  const night=pct(pow*KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal);
-  const power=id==='night'?night:pct(pow)+(id==='all'?'（王庭 '+night+'）':'');
   const raids=DG_LIST.filter(dg=>DUNGEON[dg].raid&&(!id||id==='all'||id===dg));
-  const gains=raids.flatMap(dg=>raidBosses(dg)).map(m=>Math.round(100*(KH_HEROIC.boss.hp*khRaidBossHpK(m,true)/khRaidBossHpK(m,false)-1)));
-  const hp=gains.length?'首领生命约 +'+Math.min(...gains)+'%～'+Math.max(...gains)+'%':'首领生命逐王调整';
-  return hp+' · 攻强 '+power+' · 装等 +'+KH_HERO_IL_BONUS;
+  const bosses=raids.flatMap(dg=>raidBosses(dg));
+  const range=values=>{
+    const a=Math.min(...values),b=Math.max(...values);
+    return (a>=0?'+':'')+a+'%'+(a===b?'':'～'+b+'%');
+  };
+  // 对比同一首领的普通与英雄模板。龙甲、龙心等阶段减伤另看手记。
+  const hp=bosses.map(m=>Math.round(100*(KH_HEROIC.boss.hp*khRaidBossHpK(m,true)/khRaidBossHpK(m,false)-1)));
+  const hits=bosses.map(m=>{
+    const pow=KH_HEROIC.boss.pow*(m.startsWith('nt_')?KH_NIGHT_POW.heroic/KH_NIGHT_POW.normal:1);
+    return Math.round(100*(pow*khRaidBalance(m,true)[1]/khRaidBalance(m,false)[1]-1));
+  });
+  return (hp.length?'首领生命 '+range(hp)+' · 普攻 '+range(hits):'首领逐王调整')+' · 装等 +'+KH_HERO_IL_BONUS;
 }
 function openMeetStone(id,back,heroic=false){MEET.open(id,back,null,heroic)}
 // 集合石直接翻到「秘境」一类（主城秘境碑、副本页的山海秘境键）

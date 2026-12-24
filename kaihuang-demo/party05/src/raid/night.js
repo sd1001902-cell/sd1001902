@@ -93,7 +93,7 @@ function ntWipe(g,why) {
 // 黑龙最后四塔和龙心有单独的职责补偿与限时，调整只到折翼为止。
 const NT_HERO_RECOIL={
   nt_gargoyle:.68,nt_count:.88,nt_witch:.62,nt_rider:.80,
-  nt_siren:.82,nt_king:.60,nt_dragon:.58
+  nt_siren:.82,nt_king:.60,nt_dragon:.12
 };
 function ntRecoilK(g,b){
   const n=g.night;

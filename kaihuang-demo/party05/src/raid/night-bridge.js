@@ -154,7 +154,12 @@ function bridgeWolfCycle(g,b,n){
       return;
     }
     const pct=(n.snared?0:.32)+alive*.135;
-    if(pct)ntPulse(g,b,Math.min(.85,pct));
+    if(pct){
+      // 群嚎原顶值 85%。超过半血后逐步收回额外加成，保留每少一只幼狼的减伤。
+      const k=b.khRaidTune?.[2]||1;
+      const hit=pct<=.5?pct*k:lerp(.5*k,.85,clamp((pct-.5)/.35,0,1));
+      ntPulse(g,b,hit/k);
+    }
     if(!n.snared||alive>=2)ntFaultWave(g,'wolf');
     ntNote(g,!pct,alive?'群嚎 · '+alive+'只幼狼助阵':n.snared?'猎索压制 · 狼群已散':'狼王挣脱 · 群嚎');
     n.snared=false;

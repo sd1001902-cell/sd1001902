@@ -102,7 +102,12 @@ function run(){
     for(const k of ['h_bomb','h_quick','h_locust'])close(mul(k),1.18);
     spawn(170);addBuff(t,'poison',6,{by:u.id,dps:100,acc:0});
     act('h_bomb',trap);check.equal(s.field.n,2);check.equal(s.venom,2);
-    act('h_quick');check.equal(s.venom,1);repeat(3,()=>act('h_aim'));check.ok(!s.field&&got(6)>0);
+    act('h_quick');check.equal(s.venom,1);repeat(2,()=>act('h_aim'));
+    check.equal(s.field.n,5);check.equal(got(6),0);
+    const opt={khV2Base:true,khFrom:'h_quick',khSkill:'h_quick',phys:true,khThunder:false};
+    const full=6*2.25*170*u.pow*(1+skb(u,'h_quick','dmg'))*(1-t.armor)*heroMul(g,u,t,opt);
+    act('h_aim');check.ok(!s.field);
+    check.equal(got(6),Math.round(full)+Math.round(full*.5));
     act('h_bomb',trap);check.ok(!s.field);act('h_bomb',trap);check.equal(s.field.n,2);
   }
   {

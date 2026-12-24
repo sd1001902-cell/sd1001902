@@ -2,6 +2,8 @@
 // node tests/keystone-scale-sim.cjs [index.html] [配装=T2,T3,H3] [层数=2,5,10,15] [每本次数=2] [本=全部] [职责=dps/tank/heal]（用 all 指所有副本）
 // 文档里的平衡表用每本 5 次：node tests/keystone-scale-sim.cjs index.html T1,T2,T3,H3 2,5,10,15 5（四档分开跑可以并行）。
 // 环境变量 KS_TUNE='{"hpGrow":1.05}' 临时改 KH_KEYSTONE 试数值，KS_DIAG=1 打出每一趟的词缀、团灭在哪一区、每区用时。
+// 高层对照：KS_PROFILE=marks KS_DIAG=1 node tests/keystone-scale-sim.cjs index.html T3 20,15 4 all dps
+// 再以 KS_PROFILE=fire 重跑。各地图、层数、主修使用相同的四组种子和词缀；不传 KS_PROFILE 沿用旧版。
 // G:A 是刚满级绿装、未练熟的申请人，按分优先。其余档沿用满熟练标尺。
 // 山海秘境层数平衡：玩家（默认法师）和四个电脑队友穿同一档配装（T1、T2、T3 团本套，H3 英雄团本），队友在五个本所有词缀上熟练度满级，
 // 全程托管（玩家位也让电脑打），团灭了就本区重来。每个本每层跑几次（每次换随机种子和本周词缀），输出平均用时、限时率、团灭。
@@ -10,6 +12,8 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),asse
 const root=path.resolve(__dirname,'..');
 const [file='index.html',gearArg='T2,T3,H3',lvArg='2,5,10,15',runsArg='2',dgArg='',roleArg='dps']=process.argv.slice(2);
 assert(['dps','tank','heal'].includes(roleArg));
+const profile=process.env.KS_PROFILE||'';
+assert(!profile||roleArg==='dps'&&['marks','fire'].includes(profile),'KS_PROFILE 仅支持 dps 的 marks / fire');
 const gears=gearArg.split(','), levels=lvArg.split(',').map(Number), runs=+runsArg;
 // 配装写「玩家:队友」可以分开配，队友写 G 是招来时的原装（绿装起步）；只写一个就是五个人同一档。
 assert(gears.every(g=>{const [a,b=a]=g.split(':');return ['G','T0','T1','T2','T3','H3'].includes(a)&&['T0','T1','T2','T3','H3','G','A'].includes(b)}),'配装 G 绿装起步、T0、T1、T2、T3、H3，队友可选 A 从申请人按分优先');
@@ -26,7 +30,7 @@ function sim(){
   const dgs=dgArg&&dgArg!=='all'?dgArg.split(','):KS_DG.slice(), out=[];
   for(const gear of gears){
     const [pg,bg=pg]=gear.split(':');
-    const cls={tank:'warrior',heal:'priest',dps:'mage'}[roleArg],ch=outfit(pg==='G'?'T0':pg,cls,0);
+    const cls={tank:'warrior',heal:'priest',dps:profile==='marks'?'hunter':'mage'}[roleArg],ch=outfit(pg==='G'?'T0':pg,cls,0);
     if(pg==='G')ch.eq=khGuildStarter({c:cls},LV_CAP);
     addChar(ch);CH=ch;assert.equal(roleOfChar(ch),roleArg);
     const il=charStats(ch).gear.il;
@@ -35,13 +39,15 @@ function sim(){
       for(const dg of dgs){
         const per=row.per[dg]={runs:0,win:0,inTime:0,time:0,wipes:0,limit:ksLimit(dg,lv)};
         for(let j=0;j<runs;j++){
-          const wk=(j+lv)%8, t=Date.UTC(2027,0,4)+wk*6048e5, seed=7001+j*131+lv*17+dg.length;
+          const wk=(j+(profile?0:lv))%8, t=Date.UTC(2027,0,4)+wk*6048e5;
+          const seed=profile?45119+j*1911:7001+j*131+lv*17+dg.length;
           const r=once(ch,bg,dg,lv,ksAffixes(lv,t),seed);
           row.bil=r.bil;
           for(const o of [row,per]){o.runs++;o.wipes+=r.wipes;if(r.win){o.win++;o.time+=r.time;if(r.inTime)o.inTime++}}
           if(r.wipes)row.wipeRuns++;row.deaths+=r.deaths;row.up+=r.up;
         }
       }
+      if(profile)row.profile=profile;
       out.push(row);
       const pct=(a,b)=>b?Math.round(100*a/b)+'%':'-';
       console.log(roleArg,gear,'装等',row.il,'队友',row.bil,'·',lv,'层','· 通关',pct(row.win,row.runs),'限时',pct(row.inTime,row.runs),
@@ -80,7 +86,12 @@ function sim(){
     const cap=K.limit*3;
     for(let n=0;n<400000&&!g.result;n++){
       tickG(g);
-      if(DIAG)for(const e of g.ev){if(e.k==='enrage')enr++;if(e.k==='clear')segs.push(g.stageI+':'+Math.round(g.t-st));if(e.k==='stage')st=g.t}
+      if(DIAG)for(const e of g.ev){
+        if(e.k==='enrage')enr++;
+        if(e.k==='clear')segs.push(g.stageI+':'+Math.round(g.t-st));
+        if(e.k==='stage')st=g.t;
+        if(e.k==='soaked')console.log('震地分摊',seed,lv,Math.round(g.t),'秒',e.n,'人');
+      }
       if(g.state==='wipe'){wipes++;at.push(g.stageI+'@'+Math.round(g.t-st));retryStage(g)}
       g.ev.length=0;
       if(ksTime(g)>cap)break;
@@ -96,7 +107,7 @@ const disk=new Map([['kh_party05_tut_raid','1'],['kh_party05_tut_night','4']]);
 const clock={now:new Date(2027,0,6,20,30).getTime()};
 const math=Object.create(Math);let seed=4091;
 math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-const env={TANKC:process.env.KS_TANK||'warrior',AGGRO:!!process.env.KS_AGGRO,assert,console,Math:math,gears,levels,runs,dgArg,roleArg,clock,DIAG:!!process.env.KS_DIAG,TUNE:process.env.KS_TUNE||'',performance:{now:()=>0},
+const env={TANKC:process.env.KS_TANK||'warrior',AGGRO:!!process.env.KS_AGGRO,assert,console,Math:math,gears,levels,runs,dgArg,roleArg,profile,clock,DIAG:!!process.env.KS_DIAG,TUNE:process.env.KS_TUNE||'',performance:{now:()=>0},
   Date:class extends Date{constructor(...a){super(...(a.length?a:[clock.now]))}static now(){return clock.now}},
   window:{addEventListener(){}},setInterval(){},document:{hidden:true,querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}};
