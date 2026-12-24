@@ -203,6 +203,7 @@ function khEquipmentGift(save,ch,gift){
     if(addItem2(draft,id,{source,hold:true})==='bag')bag++;
     else {khStashPut(draft,{id});khRemember(draft,id,{source})}
   }
+  const extra=orange?khOrangeGrant(draft):'';      // 第一件核心橙装连着送通用橙装，和礼物同一次写盘
   // 已收藏过所有部位时，保留首获来源、日期与掷点，另记一次获赠。
   if(!ids.some(id=>draft.khFinds[id]?.source===source)){
     const row=draft.khFinds[ids[0]];
@@ -213,7 +214,7 @@ function khEquipmentGift(save,ch,gift){
     fields.forEach((k,i)=>{if(old[i]===undefined)delete ch[k];else ch[k]=old[i]});
     return {error:'未能保存，兑换码未使用。请处理存档提示后重试。'}
   }
-  if(orange)return {message:'已领取「'+name+'」，已放入'+(bag?'背包':'待领取')+'。40 级法师主修'+TREE.mage[ti].n+'并穿戴后生效。天赋橙装同时只能穿一件。'};
+  if(orange)return {message:'已领取「'+name+'」，已放入'+(bag?'背包':'待领取')+'。40 级法师主修'+TREE.mage[ti].n+'并穿戴后生效。'+(extra?'通用橙装「'+ITEM[extra].n+'」一并送到，':'')+'核心、通用可以各穿一件。'};
   return {message:'已领取普通 T3「'+KH_PATTERN[ch.cls][2][0]+'」六件套。背包 '+bag+' 件'+(bag<6?'，待领取 '+(6-bag)+' 件':'')+'。'}
 }
 function khLegendClaim(save,ch,gift){
@@ -221,6 +222,7 @@ function khLegendClaim(save,ch,gift){
   const it=ITEM[gift.item];
   if(!it)return '领取失败，请刷新页面后重试。';
   if(save[gift.flag])return '这份存档已领取过'+it.n+'。';
+  if(khSealed(it))return '橙色武器本赛季封存，兑换机会给你留着。';
   if(ch.cls!==gift.cls)return '请切换到法师角色后再领取，兑换码未使用。';
   if(hasItem(ch,gift.item))return '当前角色已有'+it.n+'，兑换码未使用。';
   if(ch.bag.length>=khBagCap(ch))return '背包已满，请先整理背包，兑换码未使用。';
@@ -360,6 +362,11 @@ function khRider(g,u){
 }
 
 /* 传说武器按职业绑定。普通攻击与绿字使用通用预算，效果在实际施法或格挡时结算。 */
+// 橙色武器总开关。false 是本赛季封存：效果不触发，不掉落、不升阶、不单独兑换，不能分解出售，界面按史诗显示。
+// 武器、换装方案、晨星碎片、保底次数和待分配的装备都原样留在存档里。改成 true 重新构建，全部恢复。
+const KH_LEGEND_ON=false;
+const KH_SEAL_NOTE='橙色武器本赛季封存，效果暂停，物品为你留着。';
+const khSealed=it=>!KH_LEGEND_ON&&!!(typeof it==='string'?ITEM[it]:it)?.legend;
 const KH_LEGEND={}, KH_STORIES={
  warrior:['不周山·镇天','不周倾覆的那一日，守门人将最后一块山石嵌在了盾上。','格挡积 1 层山岳，盾击每 8 秒也可积 1 层。满 3 层时施放铁壁或盾反，为近处全队提供 6 秒、各自生命上限 8% 的护盾。','block vers','62777a 283138 f3c47c 81ecd4'],
  paladin:['扶桑·曙光','扶桑最东的一枝，曾为彻夜守城的人留住一线晨光。','圣疗或普照治疗生命低于 35% 的队友后，额外恢复其生命上限的 14%，每 12 秒一次。','haste mastery','e9ad54 863c23 fff1b1 ffd15b'],
@@ -393,7 +400,7 @@ for(const cls of CLS_LIST){
 }
 function khAscend(ch,id,save){
  const step=KH_ASCEND[id],it=ITEM[id];
- if(!step||ch?.eq?.weapon!==id||ch.cls!==it.setCls||ch.lv<40||khGearLocked(ch)||!(ch.khShards>=step.cost))return false;
+ if(!KH_LEGEND_ON||!step||ch?.eq?.weapon!==id||ch.cls!==it.setCls||ch.lv<40||khGearLocked(ch)||!(ch.khShards>=step.cost))return false;
  const fits=ch.khFits?.filter(p=>p?.eq?.weapon===id)||[], next=step.next;
  const finds=ch.khFinds,record=finds?.[next];
  ch.khShards-=step.cost;ch.eq.weapon=next;
@@ -409,13 +416,13 @@ function khAscend(ch,id,save){
 }
 function khLegendEquip(ch,o){
  const it=ITEM[ch.eq.weapon];
- if(ch.lv<40||!it?.legend||it.setCls!==ch.cls)return;
+ if(!KH_LEGEND_ON||ch.lv<40||!it?.legend||it.setCls!==ch.cls)return;
  o.flags.khLegend=ch.cls;
  const form=khLegendView(it,ch).khForm;
  if(form){o.flags.khForm=form;o.flags.khWeapon=it.id}
 }
 function khLegendReady(g,u){
- return !!u&&u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&
+ return KH_LEGEND_ON&&!!u&&u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&
    (g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode)
 }
 function khLegendState(u){

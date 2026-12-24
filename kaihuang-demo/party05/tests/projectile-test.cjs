@@ -163,7 +163,7 @@ function trial(){
     check.equal(x.buff()?.t,6);
     check.ok(!khReady(x.g,'h_pierce'));
     x.land();
-    check.equal(x.lost(),legacy?340:350);
+    check.equal(x.lost(),legacy?340:2*Math.round(170*KH_DAMAGE.hunter[0]));      // 两支箭，各乘精准的输出系数
     check.ok(x.buff().t<6,'连射的追加箭刷新了毒');
     check.equal(!!khReady(x.g,'h_pierce'),!legacy);
   }

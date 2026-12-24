@@ -32,7 +32,7 @@ function khMidWarriorPreset(fac){
     if(!khWarriorTrain(hero,i)||!khFitSave(hero,i,TREE.warrior[i].n))bad();
     hero.khFits[i].khWarrior=i+1;
     const f=charStats(hero).flags;
-    if(f.khLegend!=='warrior'||f.khForm!=='warrior'+i||f.khOrange!=='warrior'+i||f.khOrT!==1||
+    if(khLegendWorn(hero)!=='warrior'+i||f.khOrange!=='warrior'+i||f.khOrT!==1||
        f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
   }
   if(owned.size!==18||!khWarriorTrain(hero,1))bad();

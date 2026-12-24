@@ -132,6 +132,7 @@ function loadGame() {
     }
     delete c.test; delete c.qfix;
     khCollectSync(c);
+    if(khOrangeGrant(c))c.khOrNew=1;      // 有核心橙装的满级角色补发通用橙装，进城再提示（gear/orange.js）
     if(c.vanity!==undefined){
       const v=khVanityClean(c);
       if(v)c.vanity=v;else delete c.vanity

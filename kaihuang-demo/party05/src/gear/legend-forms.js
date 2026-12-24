@@ -1,4 +1,5 @@
 // 传说武器共用原有掉落、首次获得、升阶和背包编号。按角色主修生成只读展示和属性，不改写 ITEM。
+// 总开关 KH_LEGEND_ON 在 player/mounts.js。
 const KH_LEGEND_FORMS={
   mage:[
     ['祝融·焚天','金乌焰杖','crit mastery','b53520 441322 ffd372 ff6233','赤鸟敛翼，日轮在杖尖越缩越小，直到一粒火种坠地。','炎弹直接命中积 1 点真火，炎爆积 2 点。集满 5 点，金乌俯冲，追加这轮累计直接伤害的 12%，周围 120 码内最多 3 个其他交战目标各受一半。多出的点数不保留。'],
@@ -32,6 +33,8 @@ const KH_LEGEND_FORMS={
   ]
 };
 const KH_LEGEND_VIEWS=new WeakMap();
+// 封存只换展示：品质按史诗，效果换成一行说明，来源留空。白字、绿字、攻速和售价在建物品时已按橙色算好，不受影响。
+if(!KH_LEGEND_ON)for(const it of Object.values(ITEM))if(it.legend)Object.assign(it,{q:3,effect:KH_SEAL_NOTE,legendText:KH_SEAL_NOTE,source:''});
 function khLegendFormView(it,ti){
   if(!it?.legend)return it;
   const base=ITEM[it.id]||it,cls=base.setCls,def=KH_LEGEND_FORMS[cls]?.[ti];
@@ -43,7 +46,7 @@ function khLegendFormView(it,ti){
   const points=Object.values(base.green);
   const green=Object.fromEntries(affix.map((k,i)=>[k,points[i]]));
   const rename=s=>s?.replace(KH_STORIES[cls][0],name);
-  const legendText=effect+'（仅野外及副本）';
+  const legendText=KH_LEGEND_ON?effect+'（仅野外及副本）':KH_SEAL_NOTE;
   return views[ti]={...base,khForm:cls+ti,formTi:ti,shape,n:rename(base.n),source:rename(base.source),
     affix,green,crit:(green.crit||0)/10,lore,d:lore,effect:legendText,legendText,
     look:{...base.look,pal:colors.split(' ').map(c=>'#'+c)}}
@@ -53,4 +56,9 @@ function khLegendView(it,ch){
   const ti=ch.flags?.khForm?Number(ch.flags.khForm.slice(-1)):
     ch.flags?.khBranch?ch.flags.khBranch-1:khSpec(ch)?.ti??0;
   return khLegendFormView(it,ti)
+}
+// 身上这把本职业橙武的当前形态，如 'warrior1'。只看物品和主修，封存时照样认得。战斗标记由 khLegendEquip 给。
+function khLegendWorn(ch){
+  const it=ITEM[ch.eq.weapon];
+  return ch.lv>=40&&it?.legend&&it.setCls===ch.cls&&khLegendView(it,ch).khForm||''
 }

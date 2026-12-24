@@ -21,7 +21,10 @@ function exercise(){
     khCheckImport(save(c));
     localStorage.clear();localStorage.setItem(SAVE_KEY,JSON.stringify(save(c)));
     const loaded=loadGame().chars[0];khCheckImport(SAVE);
-    eq(loaded.id,c.id);same(loaded.tal,c.tal);same(loaded.eq,c.eq);same(loaded.bag,c.bag);
+    eq(loaded.id,c.id);same(loaded.tal,c.tal);same(loaded.eq,c.eq);
+    // 有核心橙装、还没有通用橙装的角色，读档时自动补一件进背包
+    const gift=khOrangeComId('warrior'),lack=[0,1,2].some(ti=>khOrangeHave(c,khOrangeId('warrior',ti)))&&!khOrangeHave(c,gift);
+    same(loaded.bag,lack?[...c.bag,gift]:c.bag);
     return loaded;
   }
   function inspect(c){

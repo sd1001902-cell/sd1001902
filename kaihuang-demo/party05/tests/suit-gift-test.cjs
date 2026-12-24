@@ -35,8 +35,8 @@ async function run(){
     addChar(newChar('seal','human','priest','另一角色'));
     check.match((await claim()).error,/已领取/);
   }
-  // 冰系项链与王庭套装独立，在同一份存档中分别限领。
-  const ice=nonce(KH_ICE_GIFT.prefix),id=khOrangeId('mage',1);
+  // 冰系项链与王庭套装独立，在同一份存档中分别限领。第一件核心橙装连着送通用橙装，只送一件。
+  const ice=nonce(KH_ICE_GIFT.prefix),id=khOrangeId('mage',1),common=khOrangeComId('mage');
   KH_ICE_GIFT.digest=digest(ice);
   const take=()=>claim(ice.slice(0,2)+'-'+ice.slice(2).toLowerCase());
   check.match((await take()).error,/法师/);
@@ -58,23 +58,24 @@ async function run(){
     check.equal(JSON.stringify(SAVE),before);
     const both=await Promise.all([take(),take()]);
     check.equal(both.filter(r=>r.message).length,1);
-    check.match(both.find(r=>r.message).message,full?/待领取/:/背包/);
+    check.match(both.find(r=>r.message).message,full?/待领取/:/背包/);check.ok(both.find(r=>r.message).message.includes(ITEM[common].n));
     check.equal(ch.khOrPity,149);check.equal(ch.khShards,7);
+    check.equal(ch.bag.filter(x=>x===common).length,full?0:1);check.equal(ch.khStash?.filter(r=>r.id===common).length||0,full?1:0);
     if(full){
       check.ok(ch.khFinds[id].source.includes('旧收藏'));check.equal(ch.khOrTry[id].lv,8);
-      check.equal(ch.khStash.length,1);ch.bag.pop();check.ok(khStashTake(ch,ch.khStash[0]));
+      check.deepEqual(ch.khStash.map(r=>r.id),[id,common]);ch.bag.pop();check.ok(khStashTake(ch,ch.khStash[0]));
     }
     check.equal(ch.bag.filter(x=>x===id).length,1);check.ok(equip(ch,ch.bag.indexOf(id)));
     check.equal(ch.eq.neck,id);check.equal(khOrActive(ch),id);
     const stats=charStats(ch);check.equal(stats.flags.khOrange,'mage1');check.equal(stats.flags.khOrT,full?2:1);
     const g=baseG('field',45119,{auto:false}),u=mkHero(g,stats,0,0,true),b=mkMob(g,'t_fei',40,140,0,{face:0});
     g.boss=b;b.combat=true;b.hp=b.hpMax=1e10;u.target=b.id;g.led=ledNew();
-    for(let i=1;i<=10;i++){
-      g.led.at(u.id,'m_ice');khOrHit(g,u,b,100,true,{khFrom:'m_ice'});
-      check.equal(u.khOr.n,i%10);
-      check.equal(g.ev.filter(e=>e.k==='khOr'&&e.kind==='spike').length,+(i===10));
+    for(let i=1;i<=KH_MG.lances;i++){
+      check.equal(khOrKeys(g,u).swap.m_bolt,undefined);
+      khOrCall(g,u,'after','m_ice',b);check.equal(u.khOr.n,i);
     }
-    check.equal(g.khOrQ[0].amt,full?208:150);
+    check.equal(khOrKeys(g,u).swap.m_bolt.n,'巨型冰刺');u.sk=['m_bolt','m_ice'];
+    check.equal(castSk(g,u,'m_bolt',true),'ok');check.equal(u.cast.sk.n,'巨型冰刺');
     check.ok((await claim()).message);
     addChar(newChar('seal','human','mage','第二法师'));
     check.match((await take()).error,/已领取/);
@@ -113,7 +114,7 @@ async function run(){
       check.equal(both.filter(r=>r.message).length,1);
       check.match(both.find(r=>r.error).error,/已领取/);
       const msg=both.find(r=>r.message).message;
-      check.ok(msg.includes(ITEM[item].n));check.match(msg,full?/待领取/:/背包/);
+      check.ok(msg.includes(ITEM[item].n)&&!msg.includes(ITEM[common].n));check.match(msg,full?/待领取/:/背包/);
       check.equal(CH.bag.filter(x=>x===item).length,full?0:1);
       check.equal(CH.khStash?.filter(r=>r.id===item).length||0,full?1:0);
       check.equal(progress(),iceBefore);check.equal(khOrActive(CH),id);
@@ -133,12 +134,12 @@ async function run(){
       const stats=charStats(CH);check.equal(stats.flags.khOrange,'mage'+ti);
       const g=baseG('field',45119,{auto:false}),u=mkHero(g,stats,0,0,true),b=mkMob(g,'t_fei',40,140,0,{face:0});
       g.boss=b;b.combat=true;u.target=b.id;g.led=ledNew();
-      const hit=k=>{g.led.at(u.id,k);khOrHit(g,u,b,100,true,{khFrom:k})};
       if(ti===0){
-        hit('m_pyro');hit('m_bolt');check.equal(u.khOr.fire.sum,50);
+        for(let i=0;i<KH_MG.need[0];i++)khOrCall(g,u,'after','m_pyro',b);
+        u.sk=['m_pyro'];check.equal(castSk(g,u,'m_pyro',true),'ok');check.equal(u.cast.sk.n,'焚天炎爆');
       }else{
-        for(let i=0;i<7;i++)hit('m_chain');
-        check.equal(g.khOrQ.length,3);check.ok(g.ev.some(e=>e.kind==='dragon'));
+        khOrBefore(g,u,'m_chain',b);
+        check.equal(khOrFold(g,u,'mul',100,b,{},'m_discharge'),125);
       }
       check.ok(khUnequip(CH,ITEM[item].slot));
     }

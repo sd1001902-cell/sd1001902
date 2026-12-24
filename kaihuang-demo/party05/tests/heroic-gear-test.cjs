@@ -1,8 +1,10 @@
 'use strict';
 // 用真实程序在内存中对照两种难度的掉落、穿戴、收藏和试穿，所有存档均为临时数据。
+// 橙武封存和打开各跑一遍：封存时首领池里没有传说，也不能升阶。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const assert=require('node:assert/strict');
+const legend=require('./legend-switch.cjs');
 
 function run(){
   loadGame();
@@ -21,7 +23,7 @@ function run(){
     if(checked.has(id))return;
     checked.add(id);
     check.equal(hero.il,base.il+4);
-    check.ok(hero.n.includes('英雄')&&hero.source.includes('英雄'));
+    check.ok(hero.n.includes('英雄')&&(khSealed(hero)||hero.source.includes('英雄')));
     for(const k of ['slot','q','at','wt','wspd','setTier','setCls','legend','effect','relic','look'])
       check.equal(hero[k],base[k],id+' '+k);
     for(const k of ['pow','sta','arm','wmin','wmax'])
@@ -51,7 +53,7 @@ function run(){
       check.deepEqual(b.picks.map(it=>it.baseId),a.picks.map(it=>it.id));
       check.equal(a.ride,b.ride);
       check.ok(b.picks.every(it=>it.heroic));
-      if(!n)check.ok(b.picks.some(it=>it.khRare)&&b.picks.some(it=>it.legend));
+      if(!n){check.ok(b.picks.some(it=>it.khRare));check.equal(b.picks.some(it=>it.legend),KH_LEGEND_ON)}
     }
     check.deepEqual(khLootInfo(boss,null,ch.cls),normal);
   }
@@ -60,11 +62,11 @@ function run(){
     check.deepEqual(khDrawLoot(boss,null,ch.cls,()=>0,true),khDrawLoot(boss,null,ch.cls,()=>0));
   }
   const inParty=khJournalIndex(ch,{kind:'dungeon',dgId:raids[0],heroic:true,party:[ch]});
-  const absent=inParty.sources[khHeroItemId(KH_LEGEND.warrior)].find(r=>r.foe.boss===bosses[0]);
-  check.ok(absent.row.missing&&absent.row.p===0);
+  const absent=inParty.sources[khHeroItemId(KH_LEGEND.warrior)]?.find(r=>r.foe.boss===bosses[0]);
+  if(KH_LEGEND_ON)check.ok(absent.row.missing&&absent.row.p===0);else check.ok(!absent);
   for(const cls of CLS_LIST){
     let id=KH_LEGEND[cls];
-    check.equal(book.sources[khHeroItemId(id)].length,24);
+    check.equal(book.sources[khHeroItemId(id)]?.length,KH_LEGEND_ON?24:undefined);
     for(const il of [53,55,57]){
       compare(id);
       check.equal(ITEM[id].il,il);
@@ -108,14 +110,15 @@ function run(){
   const before=JSON.stringify(ch);
   check.equal(khAscend(ch,id,()=>false),false);
   check.equal(JSON.stringify(ch),before);
-  for(const il of [59,61]){
+  if(!KH_LEGEND_ON){check.equal(khAscend(ch,id,()=>true),false);check.equal(JSON.stringify(ch),before,'封存时碎片和武器都不动')}
+  else for(const il of [59,61]){
     const next=khAscend(ch,ch.eq.weapon,()=>true);
     check.equal(ITEM[next].il,il);
     check.equal(ch.khFits[0].eq.weapon,next);
     check.equal(charStats(ch).flags.khLegend,'mage');
     check.ok(khVanityCan(ch,'weapon',id)&&ch.khFinds[next]);
   }
-  check.equal(ch.khShards,0);
+  check.equal(ch.khShards,KH_LEGEND_ON?0:12);
   check.equal(khAscend(ch,ch.eq.weapon,()=>true),false);
   check.equal(ch.khFinds[id].roll,96);
 
@@ -128,11 +131,11 @@ function run(){
   ch.khHeroWeek={wk:weekKey(Date.now()),done:[bosses[0]]};
   const saved=JSON.stringify(ch);
   khCollectionPage(()=>{},'boss',raids[0],true);
-  check.ok(html.includes('英雄十人团本')&&html.includes('本周已结算')&&html.includes('data-jdrop="'+id+'"'));
+  check.ok(html.includes('英雄十人团本')&&html.includes('本周已结算'));check.equal(html.includes('data-jdrop="'+id+'"'),KH_LEGEND_ON);
   click({jmode:'normal'});
   check.ok(html.includes('普通十人团本')&&!html.includes('本周已结算')&&!html.includes('data-jdrop="'+id+'"'));
   click({jtab:'wish'});
-  check.ok(html.includes('英雄装等 57 → 59 → 61'));
+  check.equal(html.includes('英雄装等 57 → 59 → 61'),KH_LEGEND_ON);check.equal(html.includes('封存期间不掉落、不升阶'),!KH_LEGEND_ON);
   click({jtarget:bosses[0]});
   check.ok(html.includes('英雄十人团本'));
   const set=khSetDrop(bosses.find(b=>khSetDrop(b,'mage')),'mage',true);
@@ -145,10 +148,12 @@ function run(){
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 主程序');
-const script=new Script(js.replace('/* party05-end */',()=>'('+run.toString()+')();'),{filename:file});
-const disk=new Map();
-script.runInNewContext({check:assert,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
-  document:{head:{insertAdjacentHTML(){}},querySelector(){return {}},querySelectorAll(){return []}},
-  localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}
-},{timeout:12000});
+for(const on of [false,true]){
+  const script=new Script(legend(js,on).replace('/* party05-end */',()=>'('+run.toString()+')();'),{filename:file});
+  const disk=new Map();
+  script.runInNewContext({check:assert,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
+    document:{head:{insertAdjacentHTML(){}},querySelector(){return {}},querySelectorAll(){return []}},
+    localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}
+  },{timeout:12000});
+}
 console.log('通过 · 24 名首领普通 / 英雄装备池、属性、原画、套装混穿、传说升阶、图鉴与周锁展示');

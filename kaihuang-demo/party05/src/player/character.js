@@ -107,8 +107,8 @@ function khSameGear(id,it){
 function khCanSlot(ch,it,slot){
  if(!mayEquip(ch,it)||!SLOTS.includes(slot)||khSlotBase(slot)!==khSlotBase(it.slot))return false;
  const s=khSlotBase(slot);
- // 天赋橙装同时只能穿一件（换下同一格的那件除外）
- if(it.khOrange&&SLOTS.some(k=>k!==slot&&ITEM[ch.eq?.[k]]?.khOrange))return false;
+ // 核心橙装、通用橙装各占一个名额，双戒指、双饰品也一样（换下同一格的那件除外）。换上时替下旧的见 khOrangePlan
+ if(khOrangeClash(ch,it,slot))return false;
  if(s==='ring'||s==='trinket')return !khSameGear(ch.eq?.[slot===s?s+'2':s],it);
  return true
 }
@@ -119,7 +119,7 @@ function itemScore(it,ch){
  const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51
   +((a.dodge||0)+(a.parry||0)+(a.block||0))*(tank?.57:.14)+(a.mana||0)*(heal?.56:.12)
   +(a.leech||0)*.33+(a.pen||0)*(heal?.06:.47);
- return (it.pow||0)*1.5+(it.sta||0)*(tank?1.23:.74)+Math.min(it.arm||0,it.il*4)*(tank?.029:.009)+value+it.il*.19+(it.legend?it.il*.29:0)
+ return (it.pow||0)*1.5+(it.sta||0)*(tank?1.23:.74)+Math.min(it.arm||0,it.il*4)*(tank?.029:.009)+value+it.il*.19+(it.legend&&KH_LEGEND_ON?it.il*.29:0)
 }
 function khEquipSlot(ch,it){
  if(typeof it==='string')it=ITEM[it];if(!it)return '';
@@ -128,17 +128,21 @@ function khEquipSlot(ch,it){
  const alt=s+'2',a=ch.eq?.[s],b=ch.eq?.[alt];
  if(khSameGear(a,it))return s;
  if(khSameGear(b,it))return alt;
+ // 同类橙装已经穿在其中一格，就直接换那一格
+ if(it.khOrange){const at=khOrangeClash(ch,it,'');if(at===s||at===alt)return at}
  if(!a)return s;if(!b)return alt;
  return itemScore(ITEM[a],ch)<=itemScore(ITEM[b],ch)?s:alt
 }
 const khProtectedPiece=(ch,it)=>!!it&&(it.q===4||it.setTier||it.khRare||it.effect||it.legend||typeof khFitProtected==='function'&&khFitProtected(ch,it.id));
 const isUp=(ch,id)=>{
  const it=ITEM[id];if(!mayEquip(ch,it))return false;
- const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]];
+ const slot=khEquipSlot(ch,it),old=ITEM[ch.eq[slot]],same=it.khOrange&&khOrangeWorn(ch,it.khOrange.common);
+ // 已经穿着同类橙装：只有身上那件对不上主修、这件对得上，才算提升
+ if(same)return same.id!==id&&khOrangeFits(ch,it)&&!khOrangeFits(ch,same)&&!!khOrangePlan(ch,id,slot);
  if(old?.id===id||!khCanSlot(ch,it,slot))return false;
  if(!old)return true;
  if(old.setTier&&khSetLoss(ch,it))return false;
- if(old.q===4||old.khRare||old.effect||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
+ if(old.q===4||old.khRare||old.effect&&!khSealed(old)||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
  if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
  return itemScore(it,ch)>itemScore(old,ch)+.001
 };
@@ -164,7 +168,9 @@ function equip(ch,bi,slot){
  if(khGearLocked(ch)||!Number.isInteger(bi)||bi<0)return false;
  const id=ch.bag[bi],it=ITEM[id];
  if(!mayEquip(ch,it))return false;
- slot=slot||khEquipSlot(ch,it);if(!khCanSlot(ch,it,slot))return false;
+ slot=slot||khEquipSlot(ch,it);
+ if(khOrangeClash(ch,it,slot))return !!khOrangeWear(ch,id,slot,bi);
+ if(!khCanSlot(ch,it,slot))return false;
  const old=ch.eq[slot];if(old===id)return false;
  ch.eq[slot]=id;if(old)ch.bag[bi]=old;else ch.bag.splice(bi,1);
  return true
@@ -189,7 +195,7 @@ function equipBest(ch){
 }
 function sellAt(ch,bi,confirmed=false){
  const it=ITEM[ch.bag[bi]];
- if(!it||bi<0||!Number.isInteger(bi)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
+ if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
  ch.bag.splice(bi,1);ch.gold+=it.price;return it.price
 }
 function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i])){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
@@ -517,7 +523,7 @@ function rollLoot(ch,boss,party,random=MRND,heroic=false) {
     if(KH_MOUNTS[ride]?.team)rows[0].teamMount=khWingLot(ch,party,boss,kills);
     else if(khMountGrant(ch,ride,{boss,kills}))rows[0].mount=ride;
   }
-  // 天赋橙装：个人掉落，最后判定，不动前面的掷点顺序（gear/orange.js）
+  // 核心橙装：个人掉落，最后判定，不动前面的掷点顺序（gear/orange.js）
   const orange=typeof khOrangeRoll==='function'?khOrangeRoll(ch,boss,typeof G!=='undefined'&&!!G?.ks,random):null;
   if(orange?.id)rows.push(khOrangeRow(ch,orange.id,boss,kills));
   else if(orange?.shards&&rows.length)rows[0].shards=(rows[0].shards||0)+orange.shards;

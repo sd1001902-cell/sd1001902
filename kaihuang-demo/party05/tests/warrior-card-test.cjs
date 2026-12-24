@@ -1,8 +1,9 @@
 'use strict';
-// node tests/warrior-card-test.cjs [index.html]。单角色文件和现有角色均为进程内的虚拟测试数据。
+// node tests/warrior-card-test.cjs [index.html]。单角色文件和现有角色均为进程内的虚拟测试数据。橙武封存和打开各跑一遍。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
+const legend=require('./legend-switch.cjs');
 
 async function trial(){
   loadGame();SND_ON=false;
@@ -85,8 +86,10 @@ async function trial(){
   const ch=CH;
   const pack=c=>[...SLOTS.map(s=>c.eq[s]),...c.bag].sort();
   const stock=pack(ch);
-  check.equal(stock.length,18);check.equal(new Set(stock).size,18);
-  for(const id of stock)check.ok(ITEM[id]&&khFitProtected(ch,id),'每件换装所需物品都应在方案内 '+id);
+  // 角色文件仍是十八件，通用橙装读档时自动补一件，不写进三套预设
+  const gift=khOrangeComId('warrior');check.equal(pack(fresh).length,18);check.ok(!hasItem(fresh,gift)&&ch.bag.includes(gift));
+  check.equal(stock.length,19);check.equal(new Set(stock).size,19);
+  for(const id of stock)check.ok(ITEM[id]&&khFitProtected(ch,id)===(id!==gift),'每件换装所需物品都应在方案内 '+id);
 
   function combat(st,i){
     const g=baseG('field',45119,{auto:false}),p=mkHero(g,st,0,0,true),b=mkMob(g,'t_fei',40,38,0,{face:0});
@@ -95,18 +98,29 @@ async function trial(){
     check.ok(p.sk.includes(id),'实战栏缺少 '+id);
     if(i===0){
       for(let n=0;n<3;n++){khOrHit(g,b,p,100,false,{});khLegendBlock(g,p,b)}
-      khLegendAct(g,p,'w_wall',b);check.ok(p.khShell>0,'传说武器触发护盾');
+      khLegendAct(g,p,'w_wall',b);check.equal(p.khShell>0,KH_LEGEND_ON,'传说武器打开才触发护盾');
     }
-    if(i===1)for(let n=0;n<3;n++)khOrAct(g,p,{k:'sk',id,t:b.id});
-    if(i===2)p.stk={id:'fury',n:4};
-    g.led.at(p.id,id);khOrHit(g,p,b,1000,false,{});
-    check.equal(g.khOrQ?.[0]?.amt,[600,1000,240][i],'橙装追加伤害');
-    check.ok(g.ev.some(e=>e.k==='khOr'&&e.key==='warrior'+i&&e.kind===['turtle','axe','wave'][i]),'专属战斗事件');
-    khOrFlush(g);check.ok(b.hp<b.hpMax);
+    const act=(sk,n=1,crit=false)=>{      // 出一招、打中 n 下，返回橙装给这一招的倍数
+      const k=khOrBefore(g,p,sk,b);g.led.at(p.id,sk);
+      for(let j=0;j<n;j++)khOrHit(g,p,b,1000,crit,{melee:1});
+      khOrCall(g,p,'after',sk,b);return k
+    };
+    if(i===0){
+      p.cds.w_wall=30;act(id);check.equal(p.cds.w_wall,27,'盾击命中，铁壁早 3 秒好');
+      check.ok(g.ev.some(e=>e.k==='khOr'&&e.key==='warrior0'&&e.kind==='guardcd'),'专属战斗事件');
+    }
+    if(i===1){
+      act(id,13);check.ok(!khWarSudden(g,p));act(id);check.ok(khWarSudden(g,p),'直接命中 14 下必亮猝死');
+    }
+    if(i===2){
+      act('w_execute',1,true);check.equal(khSkillCost(g,p,id),0,'斩杀暴击后血刃不花怒气');
+      check.equal(act(id),2.4,'强化血刃');check.ok(g.ev.some(e=>e.k==='khOr'&&e.key==='warrior2'&&e.kind==='wave'),'专属战斗事件');
+      check.equal(act(id),1,'只强化一次');
+    }
   }
   function verify(i){
     check.equal(ch.khFits[i].khWarrior,i+1);check.ok(khFitMatch(ch,ch.khFits[i]));
-    check.equal(ch.bag.length,4);check.equal(SLOTS.filter(s=>ITEM[ch.eq[s]]).length,14);
+    check.equal(ch.bag.length,5);check.equal(SLOTS.filter(s=>ITEM[ch.eq[s]]).length,14);
     check.deepEqual(pack(ch),stock,'反复切换不可增减道具');
     check.equal(khSpec(ch)?.ti,i);check.equal(talSpent(ch),39);check.equal(talLeft(ch),0);
     const st=charStats(ch),armor=SLOTS.map(s=>ITEM[ch.eq[s]]);
@@ -117,10 +131,10 @@ async function trial(){
       for(const id of ['w_bash',...khMainSkills(ch,khSpec(ch))])check.ok(bar.includes(id),'主修栏缺少 '+id);
     }
     check.ok(ch.otherBar.bar.includes(i?'w_rend':'w_wall'),'副本栏缺少主修技能');
-    check.equal(st.flags.khForm,'warrior'+i);
+    check.equal(khLegendWorn(ch),'warrior'+i);check.equal(st.flags.khForm,KH_LEGEND_ON?'warrior'+i:undefined);
     if(!i)check.ok(st.sk.includes('w_taunt'));
     check.equal(ch.eq.weapon,'khlegend_warrior_57_hero');check.equal(ITEM[ch.eq.weapon].il,61);
-    check.equal(st.flags.khLegend,'warrior');
+    check.equal(st.flags.khLegend,KH_LEGEND_ON?'warrior':undefined);
     check.equal(armor.filter(t=>t.heroic&&t.setTier===3&&t.setCls==='warrior').length,6);
     check.equal(st.flags.khSu4,3);check.equal(st.flags.khSu6,3);
     check.equal(armor.filter(t=>t.khOrange).length,1);
@@ -197,17 +211,20 @@ const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
 
-const nodes=new Map(),node=s=>{
-  if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
-  return nodes.get(s);
-};
-const disk=new Map(),context={
-  check,crypto,TextEncoder,TextDecoder,btoa,atob,
-  window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
-  document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
-  localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
-};
-new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
-  .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 战士单角色导入预览、取消、满栏与写入回滚、重进防重、三系换装与技能、英雄套装、武器和橙装实战触发、普通方案、旧输出副本栏迁移与手动布局保留'))
+function play(on){
+  const nodes=new Map(),node=s=>{
+    if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
+    return nodes.get(s);
+  };
+  const disk=new Map(),context={
+    check,crypto,TextEncoder,TextDecoder,btoa,atob,
+    window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
+    document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
+    localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
+  };
+  new Script(legend(js,on).replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
+    .runInNewContext(context,{timeout:12000});
+  return context.result;
+}
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 战士单角色导入预览、取消、满栏与写入回滚、重进防重、三系换装与技能、英雄套装、武器和橙装实战触发、普通方案、旧输出副本栏迁移与手动布局保留'))
   .catch(e=>{console.error(e);process.exitCode=1});

@@ -5,6 +5,7 @@ const KH_V2_HOLY=(()=>{
     const b=t&&hasBuff(t,id,by);
     return b?.t>0?b:null
   };
+  const up=khSuUp;
   const injured=t=>t?.alive&&t.hp>0&&t.hp<t.hpMax;
   const byHealth=(a,b)=>a.hp/a.hpMax-b.hp/b.hpMax;
   function low(g,prefer){
@@ -31,7 +32,7 @@ const KH_V2_HOLY=(()=>{
         if((id==='pl_light'||id==='pl_dawn')&&khV2(u,3,2))base*=.88;
         break;
       case 'paladin2':
-        if(id==='pl_judge'&&khV2(u,1,2))base-=10;
+        if(id==='pl_judge'&&khV2(u,1,2))base-=5;
         break;
       case 'priest0':
         if(id==='p_mend'&&khV2(u,1,2))base*=.85;
@@ -52,7 +53,7 @@ const KH_V2_HOLY=(()=>{
   }
   function wardMul(g,u,s,id){
     if(s.key!=='priest1')return 1;
-    return (id==='p_ward'&&khV2(u,1,2)?1.12:1)*(khV2(u,2,2)?1.16:1)*(khV2(u,3,2)?1.22:1)
+    return (id==='p_ward'&&khV2(u,1,2)?up(s,1,.12):1)*(khV2(u,2,2)?up(s,2,.16):1)*(khV2(u,3,2)?up(s,3,.22):1)
   }
   const base=(u,id,v)=>v*(1+skb(u,id,'dmg'))*u.pow;
   const standard=(g,u,s)=>base(u,'p_ward',700)*wardMul(g,u,s,'p_ward')*(u===g.player?khSpecScale(g,u,'ward'):1);
@@ -60,25 +61,25 @@ const KH_V2_HOLY=(()=>{
     let m=1;
     if(s.key==='paladin1'){
       if(id==='pl_light'){
-        if(khV2(u,1,2))m*=1.08;
-        if(khV2(u,2,2))m*=1.15
+        if(khV2(u,1,2))m*=up(s,1,.08);
+        if(khV2(u,2,2))m*=up(s,2,.15)
       }
-      if((id==='pl_light'||id==='pl_dawn')&&khV2(u,3,2))m*=1.18
+      if((id==='pl_light'||id==='pl_dawn')&&khV2(u,3,2))m*=up(s,3,.18)
     }
     if(s.key==='priest0'){
-      if((id==='hot'||id==='t_sprout')&&khV2(u,1,2))m*=1.1;
+      if((id==='hot'||id==='t_sprout')&&khV2(u,1,2))m*=up(s,1,.1);
       if(khV2(u,2,2)){
-        if(id==='p_mend'||id==='p_prayer')m*=1.15;
-        if(id==='hot')m*=1.12
+        if(id==='p_mend'||id==='p_prayer')m*=up(s,2,.15);
+        if(id==='hot')m*=up(s,2,.12)
       }
-      if(khV2(u,3,2)&&['p_mend','hot','t_sprout','sproutPop','p_prayer','grove','p_bloom'].includes(id))m*=1.18
+      if(khV2(u,3,2)&&['p_mend','hot','t_sprout','sproutPop','p_prayer','grove','p_bloom'].includes(id))m*=up(s,3,.18)
     }
     return m
   }
   function healMul(g,u,s,t,raw,periodic,k){
     if(raw&&!periodic)return 1;
     let m=healing(u,s,k);
-    if(k==='pl_light'&&s.key==='paladin1'&&khV2(u,3,4)&&s.direct===t.id&&t.hp<t.hpMax*.5)m*=1.25;
+    if(k==='pl_light'&&s.key==='paladin1'&&khV2(u,3,4)&&s.direct===t.id&&t.hp<t.hpMax*.5)m*=up(s,3,.25);
     return m
   }
   // 以普通非暴击施法为基准。救急/强化的额外倍率不进入后续整轮召唤。
@@ -98,11 +99,12 @@ const KH_V2_HOLY=(()=>{
   }
 
   // 守护。每笔缓伤各走五跳，新的伤害和再次灼地不会把旧账推迟。
+  // 分出去的缓伤已经乘过力度，烧掉的比例和最后一跳减半不再乘，避免折两次。
   function ground(g,u,s){
     if(khV2(u,1,4))s.embers=3;
     if(khV2(u,2,2))cut(u,'pl_ground',2);
     if(khV2(u,2,4)){
-      s.share=(s.fire??3)*.1;s.fire=0;s.burnUntil=g.t+6;
+      s.share=(s.fire??3)*.1*khSuitK(s.key,2);s.fire=0;s.burnUntil=g.t+6;
       if(khV2(u,2,6)){
         khSuVeil(g,u,u,u.hpMax*.08,6,'ground');
         khV2Proc(g,u,u,{dur:6})
@@ -132,21 +134,22 @@ const KH_V2_HOLY=(()=>{
     if(khV2(u,3,6)&&count(s,'statue',4)){
       s.statueUntil=g.t+8;
       if(!(s.refill>g.t+1e-7)){
-        s.personal=Math.round(u.hpMax*.25);s.shared=Math.round(u.hpMax*.2);s.refill=g.t+8
+        const quota=u.hpMax*khSuitK(s.key,3);
+        s.personal=Math.round(quota*.25);s.shared=Math.round(quota*.2);s.refill=g.t+8
       }
       khV2Proc(g,u,u,{dur:8})
     }
   }
   function tankHurt(g,u,s,t,d,src){
     if(u===t&&s.blockUntil>g.t&&!(s.blockNext>g.t+1e-7)){
-      const parry=Math.min(d,Math.round(u.hpMax*.05));
+      const parry=Math.min(d,Math.round(u.hpMax*.05*khSuitK(s.key,3)));
       if(parry){
         d-=parry;s.blockNext=g.t+2;
         if(s.first){s.first=false;s.rescue=true}
       }
     }
     if(d>0&&s.statueUntil>g.t&&(u===t||t.hp-d<t.hpMax*.5)){
-      const pool=u===t?'personal':'shared',take=Math.min(s[pool],Math.round(d*(u===t?.3:.5)));
+      const pool=u===t?'personal':'shared',take=Math.min(s[pool],Math.round(d*(u===t?.3:.5)*khSuitK(s.key,3)));
       s[pool]-=take;d-=take
     }
     if(d>0&&t===u&&s.burnUntil>g.t&&s.share>0){
@@ -285,7 +288,7 @@ const KH_V2_HOLY=(()=>{
     if(s.casting==='pl_strike'&&khV2(u,2,2))gainRes(u,6);
     if(s.sun>g.t)khSuQueue(g,u,t,d*.45,4);
     if(!s.charged)return;
-    s.charged=false;if(s.casting!=='pl_blade')gainRes(u,8);
+    s.charged=false;if(s.casting!=='pl_blade')gainRes(u,4);
     if(khV2(u,1,6)){
       const n=live(t,'seal')?.n||0;
       if(n<3&&t.alive){
@@ -410,8 +413,8 @@ const KH_V2_HOLY=(()=>{
     khV2Proc(g,u,t,{dur:5})
   }
   function shelter(g,u,s,v,t,bell){
-    const cap=3*standard(g,u,s),prev=s.sky||0;
-    s.sky=Math.min(cap,prev+v);
+    const k=khSuitK(s.key,3),cap=3*k*standard(g,u,s),prev=s.sky||0;
+    s.sky=Math.min(cap,prev+v*k);
     if(s.sky>prev&&(bell||!(s.skyFX>g.t))){
       s.skyFX=g.t+1;
       khV2Proc(g,u,t)
@@ -455,7 +458,7 @@ const KH_V2_HOLY=(()=>{
       if(!t?.alive)continue;
       if(q.broken)khSuVeil(g,u,t,q.full*.2,4,'repair',4);
       else if(s.wards[q.id]===q&&owns(u,t,q)&&t.shield>0){
-        t.shield=Math.min(q.full,t.shield+Math.round(q.full*.2));
+        t.shield=Math.min(q.full,t.shield+Math.round(q.full*.2*khSuitK(s.key,1)));
         if(++q.n===2)stitch(g,u,t,q)
       }
     }
@@ -477,19 +480,19 @@ const KH_V2_HOLY=(()=>{
       khV2Gauge(u,q?.n||0,2,'修补')
     }
     if(khV2(u,2,6))khV2Gauge(u,c?.n||0,4,'钟阵');
-    if(khV2(u,3,6))khV2Gauge(u,Math.floor((s.sky||0)/standard(g,u,s)*100),300,'天幕%')
+    if(khV2(u,3,6))khV2Gauge(u,Math.floor((s.sky||0)/standard(g,u,s)*100),Math.round(300*khSuitK(s.key,3)),'天幕%')
   }
   function guard(g,u,s,t,d,o,src){
     if(s.key==='paladin0'&&u===t){
-      if(khV2(u,2,2))d*=.95;
-      if(khV2(u,3,2))d*=.92
+      if(khV2(u,2,2))d*=up(s,2,-.05);
+      if(khV2(u,3,2))d*=up(s,3,-.08)
     }
     if(s.key==='priest1'){
       const q=s.wards?.[t.id];
       if(q?.first&&t.shield>0&&owns(u,t,q)&&khV2(u,3,2)&&src?.team===1&&!o.khPeriodic&&!o.ksAff&&!o.t2r){
-        q.first=false;d*=.85
+        q.first=false;d*=up(s,3,-.15)
       }
-      if(s.safe?.[t.id]?.until>g.t)d*=.88;
+      if(s.safe?.[t.id]?.until>g.t)d*=up(s,2,-.12);
       // 内核已乘金钟的 0.4，倒推同一击经护甲、格挡、其他减伤后实际少掉的 0.6。
       if(s.bell?.ids[t.id]>g.t+1e-7&&live(t,'bell')?.khBellBy===u.id)s.bell.amount+=d*1.5
     }
@@ -499,7 +502,7 @@ const KH_V2_HOLY=(()=>{
     if(!(d>0))return d;
     if(s.key==='paladin0')return tankHurt(g,u,s,t,d,src);
     if(s.key==='priest1'&&s.sky>=1){
-      const take=Math.min(Math.floor(s.sky),Math.round(d*.5));
+      const take=Math.min(Math.floor(s.sky),Math.round(d*.5*khSuitK(s.key,3)));
       s.sky-=take;d-=take;u.heal+=take;
       ev(g,{k:'heal',s:u.id,t:t.id,v:take,khAbsorb:1,khWeapon:'khsu6'})
     }
@@ -510,10 +513,10 @@ const KH_V2_HOLY=(()=>{
   function shadowMul(u,s,o,k){
     const id=o.khPeriodic||k;
     let m=1;
-    if(id==='sear'&&khV2(u,1,2))m*=1.12;
-    if((id==='drain'||id==='khEmber'||id==='p_smite')&&khV2(u,2,2))m*=1.16;
-    if(['p_smite','sear','drain','khEmber','p_soulburn'].includes(id)&&khV2(u,3,2))m*=1.18;
-    if(id==='p_smite'&&o.khV2Shot?.burns)m*=1+.35*o.khV2Shot.burns;
+    if(id==='sear'&&khV2(u,1,2))m*=up(s,1,.12);
+    if((id==='drain'||id==='khEmber'||id==='p_smite')&&khV2(u,2,2))m*=up(s,2,.16);
+    if(['p_smite','sear','drain','khEmber','p_soulburn'].includes(id)&&khV2(u,3,2))m*=up(s,3,.18);
+    if(id==='p_smite'&&o.khV2Shot?.burns)m*=up(s,2,.35*o.khV2Shot.burns);
     return m
   }
   function smiteBase(g,u,s,t){
@@ -646,11 +649,11 @@ const KH_V2_HOLY=(()=>{
     if(s.key==='paladin0'&&o.khFrom==='pl_strike'&&khV2(u,1,2))o.thr=(o.thr||1)*1.3;
     if(s.key==='paladin2'){
       if(o.khFrom==='pl_strike'||(o.khFrom==='pl_blade'&&s.charged)){
-        if(khV2(u,1,2))m*=1.15;
-        if(s.charged)m*=o.khFrom==='pl_blade'?2.1:1.35
+        if(khV2(u,1,2))m*=up(s,1,.15);
+        if(s.charged)m*=up(s,1,o.khFrom==='pl_blade'?1.1:.35)
       }
-      if(k==='pl_judge'&&khV2(u,2,2))m*=1.2;
-      if((k==='pl_judge'||k==='pl_ray'||o.khFrom==='pl_strike')&&khV2(u,3,2))m*=1.18
+      if(k==='pl_judge'&&khV2(u,2,2))m*=up(s,2,.2);
+      if((k==='pl_judge'||k==='pl_ray'||o.khFrom==='pl_strike')&&khV2(u,3,2))m*=up(s,3,.18)
     }
     return m
   }

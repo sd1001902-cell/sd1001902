@@ -228,13 +228,15 @@ function resetPlay() {
 function toTitle() { khReleaseControls(); G = null; CH = null; buildTitle(); uiShow('title') }
 function enterCity(after) {
   // 秘境续队返回集合石时，先处理跨日、战利品和离线结算，再打开目标页。
-  const readyCity=()=>{uiShow('city');if(typeof after==='function')after()};
+  let news='';
+  const readyCity=()=>{uiShow('city');if(news){toast(news);news=''}if(typeof after==='function')after()};
   if(G)kcUrgent();
   if(G?.ks?.done&&G.ks.res)ksPayNow(G);
   if(G)khApplyQuality();
   if (G && G.ks) ksAbandon(CH, G);      // 山海秘境没打完就回城：这把结束，镇石不升
   khAutoOccupied(CH?.guild,socNow());
   if(khAutoCatch(()=>enterCity(after)))return;
+  news=khOrangeNews(CH);      // 通用橙装补发，进了城说一声（gear/orange.js）
   G = null; resetPlay(); const r = idleCalc(CH, Date.now()); saveGame(); buildCity();
   const back = () => {
     buildCity();
@@ -302,7 +304,7 @@ function metaEvents() {
   const P = G.player, dg = G.kind === 'dungeon'; let dirty = false;
   for (const e of G.ev) switch (e.k) {
     case 'khLegend': khLegendFX(G,e); break;
-    case 'khOr': khOrFX(G,e); break;      // 天赋橙装（ui/orange.js）
+    case 'khOr': khOrFX(G,e); break;      // 橙装（ui/orange.js）
     case 'khSu': khSuFX(G,e); break;      // 团本套装（ui/suits.js）
     case 'kill': {
       const r = onKill(CH, e, dg), nm = MOB[e.mob].n.split(' · ').pop(); dirty = true;
@@ -327,7 +329,7 @@ function metaEvents() {
       // 过桥只切换本区的统计基准，镜头、行走和全程战绩连续。
       khStageStart(); meterSnap();
       break;
-    case 'clear': dirty = true; if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break; }      /* 秘境首领不走整箱掉落，只判定天赋橙装（gear/orange.js） */ if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
+    case 'clear': dirty = true; if (G.ks) { if (e.boss) khOrangeKsClear(CH, G, e.boss); break; }      /* 秘境首领不走整箱掉落，只判定核心橙装（gear/orange.js） */ if (e.boss) khQueueLoot(e.boss, !!e.last); if (e.boss && !e.last) PEND = { t: 1.8, fn: () => showRoll(e.boss, () => { PAUSED = false; ACC = 0; uiShow('') }) }; break;
     case 'wipe':
       if(dg&&!G.khRetreat&&!e.retreat){
         const w=G.big?G.khWipe:null;

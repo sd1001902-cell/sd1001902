@@ -46,6 +46,6 @@ function khSuStates(g,u){
   if(!tier||!s||!khSuOn(g,u))return [];
   const row=KH_V2_SETS[s.key][tier-1],ic=SK[u.sk?.[SK_SLOTS]]?.ic||'gem',r=s.gauge;
   const on=s.fxUntil>g.t, line=r?r.label+' '+r.value+'/'+r.max+'。':'';
-  return [{k:'khSu6',n:'T'+tier+' · '+row[0],ic,good:true,d:line+row[3],
+  return [{k:'khSu6',n:'T'+tier+' · '+row[0],ic,good:true,d:line+khSuitText(s.key,tier,3),
     ...(r?{st:r.value,stk:1}:{}),...(on?{t:s.fxUntil-g.t,T:s.fxDur}:{})}]
 }

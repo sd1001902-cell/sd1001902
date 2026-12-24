@@ -138,7 +138,7 @@ function tal2Hit(G, src, tg, d, crit, o, abs) {
     if (f.t_lifecrit) healU(G, src, src, src.hpMax * .01 * f.t_lifecrit, 1);
     if (f.t_ragesea && S.bz) { const b = hasBuff(src, 'berserk'); S.bzCrit++; if (b && S.bzExt < 2.5) { b.t += .5; S.bzExt += .5 } }
     if (f.t_shadowloop && hasBuff(src, 'shcrit')) { if (src.cds.r_step > 0) src.cds.r_step = Math.max(0, src.cds.r_step - 1); gainRes(src, 4) }
-    if (f.t_ruthless && o.melee && G.rnd() < .2 * f.t_ruthless) src.cp = Math.min(5, (src.cp || 0) + 1);
+    if (f.t_ruthless && o.melee && G.rnd() < .2 * f.t_ruthless) khComboAdd(G, src, 1);
   }
   if (f.t_leech && o.raw && !('phys' in o) && d > 0 && src.cls === 'priest') healU(G, src, src, d * .1 * f.t_leech, 1);      // 饮魂：持续伤害每跳回血
 }
@@ -226,7 +226,7 @@ function khRetBlade(g,u,t,m){
 function tal2Do(G, u, id, tg, m, empowered=false) {
   const f = u.flags, S = u.t2s || t2state(u); u.t2sk = id;
   if (id === 'm_blink') { S.bx = u.x; S.by = u.y }
-  if (!u.khBasicAct && f.t_windshadow && tg && t2ok(u, tg) && SK[id].range === 'melee' && hasBuff(u, 'flurry') && !behind(u, tg)) t2behind(G, u, tg);      // 风影的绕背位移只跟随手动出招
+  if (!u.khBasicAct && f.t_windshadow && tg && t2ok(u, tg) && SK[id].range === 'melee' && hasBuff(u, 'flurry') && !behind(u, tg) && !khKnifeFar(u)) t2behind(G, u, tg);      // 风影的绕背位移只跟随手动出招
   switch (id) {
     /* —— 战士 —— */
     case 'w_slash': {
@@ -366,17 +366,17 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
       if (!(f.t_backcut || f.t_windblade)) return false;
       const hit = f.t_windblade ? t2cone(G, u, datan2(tg.y - u.y, tg.x - u.x), u.r + MELEE_R + 30, 1) : [tg]; if (hit.indexOf(tg) < 0) hit.push(tg);
       const bk = behind(u, tg); for (const e of hit) dealDmg(G, u, e, 98 * m, { phys: 1, melee: 1, khFrom:e===tg?id:null });
-      u.cp = Math.min(5, (u.cp || 0) + 1 + (f.t_backcut && bk ? 1 : 0)); u.act = 'atk';
+      khComboAdd(G, u, 1 + (f.t_backcut && bk ? 1 : 0)); u.act = 'atk';
       if (f.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) }
       if (hit.length > 1) ev(G, { k: 't2', e: 'sweep', u: u.id, a: datan2(tg.y - u.y, tg.x - u.x), r: u.r + MELEE_R + 30 }); return true;
     }
     case 'r_poison': {
       if (!f.t_poisonstack) return false;
-      t2poison(G, u, tg, 1); engage(G, tg, u); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; return true;
+      t2poison(G, u, tg, 1); engage(G, tg, u); khComboAdd(G, u, 1); u.act = 'atk'; return true;
     }
     case 'r_exec': {
       if (!(f.t_chainkill || f.t_envenom)) return false;
-      const n = Math.max(1, u.cp || 0), bk = behind(u, tg); u.cp = 0;
+      const n = Math.max(1, u.cp || 0), bk = behind(u, tg) && !khKnifeFar(u); u.cp = 0;
       khFrontExec(G, u, tg, m, n, empowered); ev(G, { k: 'finish', u: u.id, n }); u.act = 'atk';
       if (f.t_envenom && tg.alive) { const pz = hasBuff(tg, 'poison', u.id); if (pz) { dealDmg(G, u, tg, pz.dps * ((G.kind==='arena'||G.kind==='bg') ? T2K.envenomPvP : T2K.envenom), { raw: 1, khPoison:1 }); ev(G, { k: 't2', e: 'envenom', u: u.id, t: tg.id }) } }
       if (f.t_chainkill && n >= 5 && bk) { u.cp = 3; ev(G, { k: 't2', e: 'chainkill', u: u.id }) }
@@ -389,7 +389,7 @@ function tal2Do(G, u, id, tg, m, empowered=false) {
     case 'r_phantom': {
       const list = [tg].concat(t2foes(G, u, u.x, u.y, 300).filter(e => e !== tg).sort((a, b) => dist(u, a) - dist(u, b))).slice(0, 3); while (list.length < 3) list.push(tg);
       for (const e of list) if (e.alive) { t2behind(G, u, e); dealDmg(G, u, e, T2K.phantom * m, { phys: 1, melee: 1, crit: 1 }) }
-      if (tg.alive) t2behind(G, u, tg); u.cp = 5; ev(G, { k: 't2', e: 'phantom', u: u.id }); u.act = 'atk'; return true;
+      if (tg.alive) t2behind(G, u, tg); khComboFill(G, u); ev(G, { k: 't2', e: 'phantom', u: u.id }); u.act = 'atk'; return true;
     }
     /* —— 牧师 —— */
     case 'p_smite': {
@@ -527,7 +527,7 @@ function tal2After(G, u, id, tg) {
 /* 怒溢：输出战士怒气 80 以上，普攻之后多耗 20 怒气多砍一截（不占公共冷却）。破甲每层多一成，血怒必定暴击 */
 const WAR_K = { rend: 260, rendCrit: .1, blade: 170, bladeN: .1, dump: 90, dumpGap: 70, gap: .5 };      // 裂锋、血刃的伤害（强度 100% 时）、裂锋给狂澜加的暴击、血刃每层血怒加几成；电脑：怒气到 dump 先按裂锋，重斩在冷却时到 dumpGap 就按，重斩还要等 gap 秒以上时裂锋补空档
 function warOverflow(G, u, tg) {
-  u.res -= WAR_OVF.cost; const sd = u.flags.sunder ? hasBuff(tg, 'sunder', u.id) : null, k = 1 + (sd ? .1 * sd.n : 0);
+  u.res -= WAR_OVF.cost; if (khOrHas(u)) khOrCall(G, u, 'spend', 'auto', WAR_OVF.cost); const sd = u.flags.sunder ? hasBuff(tg, 'sunder', u.id) : null, k = 1 + (sd ? .1 * sd.n : 0);
   const ck = u.flags.fury ? .3 : 0; u.crit += ck; dealDmg(G, u, tg, WAR_OVF.dmg * k, { phys: 1, melee: 1 }); u.crit -= ck; ev(G, { k: 't2', e: 'ovf', u: u.id, t: tg.id });
 }
 /* 契兽咬了一口以后：同心叠层、兽王溅射 */

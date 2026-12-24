@@ -381,6 +381,11 @@ function khPathSkillDesc(id) {
   return warn+'<br><button class="khSkillRead" data-khfocus="1" style="color:'+d.color+'">'+d.name+' · 第'+TAL_LAYER_N[main.rank-1]+'阶 〉</button>'+
     (need.note?'<span class="khPathWarn">'+need.note+'</span>':'')+d.steps.slice(0,main.rank).join(' ');
 }
+// 主修变了，核心橙装跟着换，通用橙装不动。背包放不下就保留原样，写明原因
+function khFollowOrange() {
+  const r=khOrangeFollow(CH);
+  if (r) toast(r.full?'背包满了，先腾一格再换上核心橙装「'+ITEM[r.id].n+'」':'核心橙装换成「'+ITEM[r.id].n+'」');
+}
 function khPathBind(B) {
   const hook=(attr,act)=>{
     for (const b of B.querySelectorAll('[data-'+attr+']')) b.onclick=()=>{
@@ -392,6 +397,7 @@ function khPathBind(B) {
   hook('khmain',value=>{
     if (!canSetSkills() || !khPathRoleOK('main',+value) || !khMainSet(CH,+value)) return false;
     if (+value===-1) { TAL_TREE=-1; TAL_SEL='' }
+    khFollowOrange();
     if (G) { G.input.press.length=0; G.input.hold.fill(0); syncHero() }
     saveGame(); return true;
   });

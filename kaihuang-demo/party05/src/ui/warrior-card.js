@@ -37,7 +37,7 @@ function khWarriorFromFits(card,host){
     if(!khFitSave(hero,i,TREE.warrior[i].n)||!khWarriorTrain(hero,i))bad();
     hero.khFits[i].khWarrior=i+1;
     const st=charStats(hero);
-    if(st.flags.khOrange!=='warrior'+i||st.flags.khLegend!=='warrior'||st.flags.khSu6!==3||
+    if(st.flags.khOrange!=='warrior'+i||khLegendWorn(hero)!=='warrior'+i||st.flags.khSu6!==3||
       ITEM[hero.eq.weapon].il!==61||st.il!==60.1||SLOTS.some(s=>{const it=ITEM[hero.eq[s]];return !it.khOrange&&!it.heroic}))bad();
   }
   if(owned.size!==18||!khWarriorTrain(hero,0))bad();

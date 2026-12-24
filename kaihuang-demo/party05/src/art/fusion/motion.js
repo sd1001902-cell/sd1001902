@@ -65,7 +65,7 @@ function followThrough(A){
   const v=(p-(act==='cast'?.58:act==='shoot'?.49:.385))/(act==='cast'?.39:.415);
   if(v<=0||v>=1||!A.effects||mode==='device'||A.charging)return;
   const weight=Math.sin(v*Math.PI),full=rank===6;
-  const unique=A.gear?.wp?.legend?A.gear.wp.c4:null;
+  const unique=KH_LEGEND_ON&&A.gear?.wp?.legend?A.gear.wp.c4:null;
   const ink=unique||(full?thread.c4:accents[mode])||(role==='rogue'?'#bbabf4':role==='priest'?'#ffdc90':'#bcd9e9');
   const pale=full?thread.c3:'#fff9e4';
   c.save();
@@ -116,7 +116,7 @@ function followThrough(A){
     },.59+.53*v);
   }
   if(unique&&!low){
-    // 传说武器随招式掠过专属色，不添加常驻光环。
+    // 传说武器随招式掠过专属色，不添加常驻光环。封存期间不掠光。
     X(mode==='mend'?-73:81,-138-16*v,-.28+.9*v,()=>{
       L('M-19 -17L-25 -27M-2 -23L-1 -38M13 -20L23 -31',unique,3.4)
     })

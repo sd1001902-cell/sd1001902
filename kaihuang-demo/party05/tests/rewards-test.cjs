@@ -1,15 +1,17 @@
 'use strict';
 // Node.js 22+。node tests/rewards-test.cjs [index.html]
 // 仅加载可信本地构建。内存存储跨页面保留，每次重进实际重建游戏闭包并读档。
+// 会长分橙武按打开开关验证，封存时待分的装备原样冻结。
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const {join}=require('node:path');
+const legend=require('./legend-switch.cjs');
 
 function fixtures(){
   const boss='nt_dragon',ride='emberwing';
   let buttons=[],content='',closed=0,tosses=0;
-  // 这组只测整箱掉落、坐骑和公会分装。固定 MRND 为 0 时天赋橙装必出，另由 orange-test 覆盖，这里不判定。
+  // 这组只测整箱掉落、坐骑和公会分装。固定 MRND 为 0 时核心橙装必出，另由 orange-test、orange2-gear-test 覆盖，这里不判定。
   khOrangeRoll=()=>null;
   // 仅接管弹窗输出和声音。决策、奖励、保存、结算游标均使用正式代码。
   popup=(_,html,b)=>{buttons=b;content=html};
@@ -65,6 +67,11 @@ function fixtures(){
     check(){khCheckImport(JSON.parse(khReadDisk()))},
     award:(key,i)=>khAutoAction('award',key,i),
     choices:key=>khAutoChoices(SAVE.soc,CH.guild,key),
+    unread:()=>khAutoUnread(CH.guild),
+    guildAgain(){
+      const g=CH.guild,t=socNow(),team=g.mem.map(m=>({p:SAVE.soc.P[m.i],m,lv:LV_CAP,role:CLS[SAVE.soc.P[m.i].c].role}));
+      return khAutoLoot(SAVE.soc,g,team,boss,t,null,()=>0);
+    },
     replay:()=>khAwardWing(CH,CH.khLoot[0].rolls[0].teamMount,'need',MRND),
     get ch(){return CH},get people(){return SAVE.soc.P},
     get buttons(){return buttons},get html(){return content},
@@ -72,11 +79,11 @@ function fixtures(){
     get wing(){return CH.khLoot[0].rolls[0].teamMount}
   };
 }
-function compile(file){
+function compile(file,on){
   const html=readFileSync(file,'utf8');
   const js=html.match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
   assert.ok(js,'未找到游戏程序');
-  return new Script(js.replace('/* party05-end */',()=> 'globalThis.api=('+fixtures.toString()+')();'),{filename:file});
+  return new Script(legend(js,on).replace('/* party05-end */',()=> 'globalThis.api=('+fixtures.toString()+')();'),{filename:file});
 }
 function start(script){
   const data=new Map();
@@ -243,6 +250,26 @@ function guild(script){
     assert.ok(p.saveGame());p.check();
   }
 }
-const script=compile(process.argv[2]||join(__dirname,'..','index.html'));
-guild(script);pass(script,true,9);pass(script,false,0);pass(script,false,9);gear(script);guildRoll(script);guildRoll(script,true);wingRoll(script);
+// 打开时留下的待分橙武，封存后读档还在，不能分也不能结束，没有红点。再打开仍可正常分配。
+function guildSealed(script,sealed){
+  const {page,disk}=start(script),{key,id}=page.guild();
+  assert.ok(page.saveGame());
+  const enter=code=>{
+    const env={localStorage:disk,Date:class extends Date{static now(){return 1797408000000}},
+      window:{addEventListener(){}},setInterval(){},document:{head:{insertAdjacentHTML(){}},querySelector(){return {querySelectorAll(){return []},classList:{add(){},remove(){}}}},querySelectorAll(){return []}}};
+    code.runInNewContext(env,{timeout:10000});env.api.loadGame();return env.api;
+  };
+  const p=enter(sealed),held=JSON.stringify(p.ch.guild.auto.pending),i=p.ch.guild.auto.pending[0].ids[0];
+  assert.equal(p.ch.guild.auto.pending[0].id,id);
+  assert.equal(p.choices(key).length,0);assert.ok(!p.award(key,i));assert.ok(!p.award(key,null));
+  assert.equal(p.unread(),false,'封存的待分装备不亮红点');
+  assert.ok(!p.guildAgain().some(r=>r.key),'封存期间不再产生待分橙武');
+  assert.equal(JSON.stringify(p.ch.guild.auto.pending),held);
+  assert.ok(p.saveGame());p.check();
+  const q=enter(script),choices=q.choices(key);
+  assert.ok(choices.length&&q.unread());assert.ok(q.award(key,choices[0].i));
+  assert.equal(q.people[choices[0].i].kit.eq.weapon,id);
+}
+const entry=process.argv[2]||join(__dirname,'..','index.html'),script=compile(entry,false),opened=compile(entry,true);
+guild(opened);guildSealed(opened,script);pass(script,true,9);pass(script,false,0);pass(script,false,9);gear(script);guildRoll(script);guildRoll(script,true);wingRoll(script);
 console.log('PASS 烬翼幼龙十人掷点、同点加掷、已拥有和全员放弃、断线重进、写入失败重试、装备防重领与四种公会分装规则');

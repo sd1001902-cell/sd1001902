@@ -1,9 +1,10 @@
 'use strict';
-// node tests/hunter-redeem-test.cjs [index.html]。使用临时礼码和内存存档，不联网。
+// node tests/hunter-redeem-test.cjs [index.html]。使用临时礼码和内存存档，不联网。橙武封存和打开各跑一遍，礼包内容相同。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
 const {webcrypto,randomBytes}=require('node:crypto');
+const legend=require('./legend-switch.cjs');
 
 async function trial(){
   loadGame();SND_ON=false;
@@ -53,10 +54,12 @@ async function trial(){
   loadGame();SCREEN='pop';check.match(await reject(),/已领取/);
   pickChar(n);SCREEN='city';
   const pack=()=>[...Object.values(CH.eq),...CH.bag].sort(),stock=pack();
-  check.equal(stock.length,17);check.equal(new Set(stock).size,17);
-  check.ok(stock.every(id=>ITEM[id]&&!ITEM[id].heroic&&khFitProtected(CH,id)));
+  // 礼包仍是十七件，通用橙装读档时自动补一件，不写进三套预设
+  const common=khOrangeComId('hunter');check.equal(Object.keys(fresh.eq).length+fresh.bag.length,17);check.ok(!hasItem(fresh,common)&&CH.bag.includes(common));
+  check.equal(stock.length,18);check.equal(new Set(stock).size,18);
+  check.ok(stock.every(id=>ITEM[id]&&!ITEM[id].heroic&&khFitProtected(CH,id)===(id!==common)));
   check.equal(stock.filter(id=>ITEM[id].legend).length,1);
-  check.equal(stock.filter(id=>ITEM[id].khOrange).length,3);
+  check.equal(stock.filter(id=>ITEM[id].khOrange).length,4);
   check.ok(!CH.khShards&&!CH.khOrT&&!CH.khOrTry&&!CH.gold&&!CH.kills&&!CH.raid&&!CH.khHeroWeek);
   check.deepEqual(CH.dg,{});
   check.equal(khSpec(CH).ti,0);
@@ -73,18 +76,20 @@ async function trial(){
       }
     }finally{mobAI=real}
     const damage=g.led.m[p.id].d;
-    check.ok(damage[CH.eq.weapon]>0,'橙武应有独立伤害 '+i);
-    check.ok(damage[khOrangeId('hunter',i)]>0,'橙装应有独立伤害 '+i);
+    check.equal(damage[CH.eq.weapon]>0,KH_LEGEND_ON,'橙武打开才有独立伤害 '+i);
+    check.equal(p.khOr?.key,'hunter'+i,'核心橙装应在起作用 '+i);
+    if(i===1)check.ok(p.khOr.n>0,'兽鸣应叠起来');
+    if(i===2)check.equal(khOrCd(g,p,'h_gale'),skv(p,'h_gale','cd')/2);
   }
   for(const i of [0,1,2,1,0]){
     if(khSpec(CH).ti!==i)check.ok(khFitApply(CH,i).ok);
     check.equal(CH.khFits[i].khHunter,i+1);check.ok(khFitMatch(CH,CH.khFits[i]));
-    check.deepEqual(pack(),stock);check.equal(CH.bag.length,3);
+    check.deepEqual(pack(),stock);check.equal(CH.bag.length,4);
     check.equal(CH.eq.weapon,KH_LEGEND.hunter);check.equal(ITEM[CH.eq.weapon].il,53);
     check.equal(khSetCount(CH,3),6);check.equal(khSpec(CH).ti,i);check.equal(talSpent(CH),39);
     const st=charStats(CH),f=st.flags;
     check.equal(st.il,56.1);check.equal(f.khSu6,3);
-    check.equal(f.khLegend,'hunter');check.equal(f.khForm,'hunter'+i);check.equal(f.khOrange,'hunter'+i);
+    check.equal(khLegendWorn(CH),'hunter'+i);check.deepEqual([f.khLegend,f.khForm],KH_LEGEND_ON?['hunter','hunter'+i]:[undefined,undefined]);check.equal(f.khOrange,'hunter'+i);
     check.equal(f.khOrT,1);check.equal(khOrangeWorn(CH).id,khOrangeId('hunter',i));
     check.notEqual(CH.bar,CH.otherBar.bar);
     check.equal(st.sk[SK_SLOTS],khBurstId(CH,i));
@@ -99,9 +104,10 @@ async function trial(){
   const missing=JSON.parse(before);missing.bag=missing.bag.filter(id=>id!==khOrangeId('hunter',1));
   const prior=JSON.stringify(missing);check.ok(!khFitApply(missing,1).ok);check.equal(JSON.stringify(missing),prior);
   check.ok(khFitApply(CH,2).ok);check.ok(saveGame());loadGame();check.equal(khSpec(CH).ti,2);check.deepEqual(pack(),stock);
-  CH.khShards=4;check.ok(khAscend(CH,KH_LEGEND.hunter,saveGame));
-  check.ok(CH.khFits.every(p=>p.eq.weapon===KH_LEGEND.hunter+'_55'));
-  check.ok(khFitApply(CH,0).ok);check.equal(CH.eq.weapon,KH_LEGEND.hunter+'_55');
+  CH.khShards=4;const next=KH_LEGEND.hunter+(KH_LEGEND_ON?'_55':'');
+  check.equal(khAscend(CH,KH_LEGEND.hunter,saveGame),KH_LEGEND_ON&&next);check.equal(CH.khShards,KH_LEGEND_ON?0:4);
+  check.ok(CH.khFits.every(p=>p.eq.weapon===next));
+  check.ok(khFitApply(CH,0).ok);check.equal(CH.eq.weapon,next);
   check.ok(khFitSave(CH,1,'自选'));check.ok(!CH.khFits[1].khHunter);
   check.ok(khFitApply(CH,1).ok);check.equal(khSpec(CH).ti,0);
   check.ok(delChar(n));pickChar(0);SCREEN='pop';check.match(await reject(),/已领取/);
@@ -127,20 +133,23 @@ const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
 
-const nodes=new Map(),node=s=>{
-  if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
-  return nodes.get(s);
-};
-// 指定 --stdin 时，用标准输入核对发布版，保留原始摘要且不输出礼码。
-const provided=process.argv.includes('--stdin');
-const disk=new Map(),context={
-  provided,code:provided?readFileSync(0,'utf8').trim().replace(/-/g,''):'LR'+Array.from(randomBytes(16),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join(''),
-  check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
-  window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
-  document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
-  localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
-};
-new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
-  .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 猎人礼码、双阵营、同名、满栏、冲突、并发、防重、选角、三套普通毕业装备、技能栏、实战触发与重载'))
+function play(on){
+  const nodes=new Map(),node=s=>{
+    if(!nodes.has(s))nodes.set(s,{textContent:'',value:'',hidden:false,dataset:{},style:{},classList:{toggle(){}},setAttribute(){},blur(){}});
+    return nodes.get(s);
+  };
+  // 指定 --stdin 时，用标准输入核对发布版，保留原始摘要且不输出礼码。
+  const provided=process.argv.includes('--stdin');
+  const disk=new Map(),context={
+    provided,code:provided?readFileSync(0,'utf8').trim().replace(/-/g,''):'LR'+Array.from(randomBytes(16),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join(''),
+    check,crypto:webcrypto,TextEncoder,TextDecoder,btoa,atob,
+    window:{addEventListener(){}},performance:{now:()=>0},setInterval(){},
+    document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
+    localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
+  };
+  new Script(legend(js,on).replace('/* party05-end */',()=>'globalThis.result=('+trial.toString()+')();'),{filename:file})
+    .runInNewContext(context,{timeout:12000});
+  return context.result;
+}
+play(false).then(()=>play(true)).then(()=>console.log('通过 · 猎人礼码、双阵营、同名、满栏、冲突、并发、防重、选角、三套普通毕业装备、技能栏、实战触发与重载'))
   .catch(e=>{console.error(e);process.exitCode=1});

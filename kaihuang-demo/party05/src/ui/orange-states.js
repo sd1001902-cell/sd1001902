@@ -1,84 +1,69 @@
-// 天赋橙装单列在玩家状态行，直接读战斗内核。绘制不创建蓄力，不改变冷却或战斗状态。
-function khOrStatus(g,p){
-  if(!p?.flags?.khOrange||!khOrReady(g,p)||/^(arena|bg|pvp)$/i.test(g.mode))return;
-  const key=p.flags.khOrange,it=ITEM[khOrKeyId(key)];
+// 橙装的状态条和技能键提示，内容由每件自己的 hud 给（combat/orange-<职业>.js）。只读：还没攒过的用一份空进度去问，不写回角色。
+function khOrHud(g,p,common){
+  const f=p?.flags,key=common?f?.khOrCom&&f.khOrCom+'C':f?.khOrange;
+  if(!key||!KH_ORX[key]?.hud||!khOrReady(g,p)||/^(arena|bg|pvp)$/i.test(g.mode))return null;
+  const tier=(common?f.khOrComT:f.khOrT)||1,s=common?p.khOrC:p.khOr;
+  return KH_ORX[key].hud(g,p,s?.key===key&&s.tier===tier?s:khOrFresh(key,tier))||null
+}
+// 玩家状态行里的一条。核心和通用各一条，没话说的那件不画
+function khOrStatus(g,p,common=false){
+  const h=khOrHud(g,p,common);if(!h)return;
+  const key=common?p.flags.khOrCom+'C':p.flags.khOrange,it=ITEM[khOrKeyId(key)];
   if(!it?.khOrange)return;
-  const s=p.khOr?.key===key?p.khOr:{},n=s.n||0,t=g.t,tg=g.byId[p.target];
-  const target=khOrFoe(tg)?tg:null;
-  const r={k:'khOr:'+key,n:it.n,good:true,label:KH_OR_NAME[key],value:'就绪',fraction:0,steps:1,tip:'',hue:'#e3b470'};
-  const count=(num,cap,steps=cap)=>{
-    r.value=num+'/'+cap;r.fraction=Math.min(1,num/cap);r.steps=steps;
-  };
-  const timer=(until,dur,label)=>{
-    const left=until-t;
-    if(!(left>0))return false;
-    r.label=label;r.value=Math.ceil(left)+'秒';r.t=left;r.fraction=Math.min(1,left/dur);return true;
-  };
-  switch(key){
-    case 'mage1':{
-      const need=khOrSpikeNeed(g,p),winter=need===6;
-      // 中途开三阶凛冬可能已有 6–9 根。内核仍需下一发命中，不能显示 8/6 或提前清空。
-      const remain=Math.max(1,need-n);
-      r.label='冰刺';r.hue=remain===1?'#f1cf8e':'#a3d6ea';
-      count(n,need,need/2);
-      if(n>=need)r.value='下一根';
-      r.tip=(winter?'凛冬降临中，6 根触发。':'')+'已命中 '+n+' 根，再命中 '+remain+' 根自动射出巨型冰刺。每两根点亮一格。';
-      if(winter){r.d=r.tip+'凛冬结束后恢复为 10 根触发。';return r}
-      break
-    }
-    case 'mage0':
-      if(timer(s.fire?.until,p.flags.khOrT>=2?10:6,'凤火'))r.tip='已储存 '+Math.round(s.fire.sum)+' 点伤害。';
-      else if(!timer(s.bird?.until,8,'火凤'))r.value='待炎爆';
-      break;
-    case 'mage2':
-      count(n,7);r.label='雷龙';r.hue='#cfb4e7';
-      if(s.awake?.until>t)r.tip='龙醒剩 '+stSec(s.awake.until-t)+'，还有 '+s.awake.free+' 次瞬发。';
-      else if(p.flags.khOrT>=3)r.tip='龙醒进度 '+((s.dragons||0)%3)+'/3。';
-      break;
-    case 'warrior0':
-      count(n,10);if(p.khOrDrT>t)r.tip='龟甲减伤还剩 '+stSec(p.khOrDrT-t)+'。';
-      break;
-    case 'warrior1':count(n,4);if(s.ready)r.value='下一击';break;
-    case 'warrior2':count(p.stk?.id==='fury'?p.stk.n:0,t2fury(p));r.hue='#eaa092';break;
-    case 'paladin0':
-      if(!timer(p.khOrSh>0&&p.khOrShK==='oath'?p.khOrShT:0,10,'圣盾')&&!timer(s.cd,15,'冷却'))count(n,30,1);
-      break;
-    case 'paladin1':
-      if(s.rel)count(s.rel.n,6);
-      else{r.fraction=Math.min(1,(s.sum||0)/(p.hpMax*.6));r.value=Math.floor(r.fraction*100)+'%'}
-      break;
-    case 'paladin2':
-      if(!timer(s.guard?.until,8,'神将')){r.label='圣印';count(target&&hasBuff(target,'seal')?.n||0,3)}
-      break;
-    case 'hunter0':count(s.list?.length||0,3);break;
-    case 'hunter1':count(s.list?.filter(until=>until>t).length||0,3);break;
-    case 'hunter2':count(s.list?.filter(f=>f.until>t).length||0,3);break;
-    case 'rogue0':count(n,3);break;
-    case 'rogue1':{
-      const amount=Math.round(khOrEgg(target,p));
-      r.value=amount>=10000?(amount/10000).toFixed(1)+'万':String(amount);
-      r.tip='当前目标已储存 '+amount+' 点伤害。';break
-    }
-    case 'rogue2':timer(s.until,6,'分身');break;
-    case 'priest0':{
-      const next=s.list?.find(v=>v.at>t);
-      if(!timer(next?.at,1.5,'青莲')){
-        const active=Object.values(s.hots||{}).filter(h=>h.until>t);
-        if(active.length)r.value=active.length+'人';
-      }
-      break
-    }
-    case 'priest1':{
-      const active=g.party.filter(v=>v.alive&&v.khOrShBy===p.id&&v.khOrShK==='lotus'&&v.khOrSh>0&&v.khOrShT>t);
-      if(active.length)r.value=active.length+'人';
-      else if(g.party.some(v=>v.alive&&v.khOrWBy===p.id&&v.shield>0))r.value='庇护中';
-      break
-    }
-    case 'priest2':count(khOrLamp(target,p),20,1);break;
-    default:return
+  const tip=h.tip?String(h.tip):'';
+  return {k:'khOr:'+key,n:it.n,good:true,ic:'gem',core:!common,label:String(h.label??''),value:String(h.value??''),
+    fraction:Math.max(0,Math.min(1,+h.fraction||0)),steps:Math.max(1,Math.min(16,Math.round(+h.steps||1))),
+    t:h.t>0?+h.t:0,tip,hue:h.hue||'#e3b470',
+    d:tip+KH_ORANGE_UP[it.id].slice(0,common?p.flags.khOrComT||1:p.flags.khOrT||1).map((r,i)=>(i?r.n+'：':'')+r.d).join('')}
+}
+// 技能键上的提示：hot 要发亮的技能，swap 换了名字的技能。两件一起算
+function khOrKeys(g,p){
+  const hot=new Set(),swap=Object.create(null);
+  if(khOrHas(p))for(const common of [false,true]){
+    const h=khOrHud(g,p,common);if(!h)continue;
+    for(const id of h.hot||[])hot.add(id);
+    for(const id in h.swap)if(h.swap[id]?.n)swap[id]=h.swap[id]
   }
-  r.d=r.tip+it.effect;
-  return r
+  return {hot,swap}
+}
+const khOrHot=(g,p)=>khOrKeys(g,p).hot;
+// 读条上的名字。橙装变招把名字写在 u.cast.sk 上，和技能原名、天赋换过的名字都不同才算变招
+function khOrCastName(p){
+  const q=p.cast,own=q.sk?.n,base=khBarName(q.id,SK[q.id]||q.sk,p.flags);
+  return own&&own!==SK[q.id]?.n&&own!==base?{n:own,alt:true}:{n:base}
+}
+// 键外一圈流动的橙光。born 是刚亮起来的时刻，头半秒往外荡一圈。只画圈，键位和图标不动
+function khOrKeyGlow(c,x,y,r,t,born){
+  const pulse=.5+.5*Math.sin(t*6),since=t-born,R=r+3.2;
+  c.save();c.lineCap='round';
+  c.beginPath();c.arc(x,y,R,0,TAU);c.strokeStyle='rgba(255,122,32,'+(.3+.12*pulse)+')';c.lineWidth=5.5;c.stroke();
+  c.beginPath();c.arc(x,y,R-.6,0,TAU);c.strokeStyle='#ff9c3e';c.lineWidth=1.6;c.stroke();
+  for(let k=0;k<(FX.low?1:2);k++){
+    const head=t*3.1+k*PI,n=FX.low?3:5;
+    for(let i=n;i>0;i--){c.beginPath();c.arc(x,y,R,head-i*.26,head-(i-1)*.26);c.strokeStyle='rgba(255,226,150,'+(1-i/(n+1))+')';c.lineWidth=1.6+2.2*(1-i/n);c.stroke()}
+    c.beginPath();c.arc(x+Math.cos(head)*R,y+Math.sin(head)*R,2.5,0,TAU);c.fillStyle='#fffbe6';c.fill()
+  }
+  if(since>=0&&since<.5){
+    const f=since/.5;c.beginPath();c.arc(x,y,R+13*f,0,TAU);c.strokeStyle='rgba(255,196,110,'+(1-f)+')';c.lineWidth=3.4*(1-f)+.6;c.stroke();
+    c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle='rgba(255,186,96,'+.3*(1-f)+')';c.fill()
+  }
+  c.restore()
+}
+// 变招的角标：图标右上一小块橙色菱形
+function khOrKeyMark(c,x,y,r){
+  const X=x+r*.7,Y=y-r*.7;
+  c.save();c.translate(X,Y);c.lineJoin='round';
+  c.beginPath();c.moveTo(0,-7);c.lineTo(7,0);c.lineTo(0,7);c.lineTo(-7,0);c.closePath();
+  c.fillStyle='#ff8f2e';c.fill();c.strokeStyle='#2a1206';c.lineWidth=2;c.stroke();
+  c.beginPath();c.moveTo(0,-3.6);c.lineTo(3.4,0);c.lineTo(0,3.4);c.lineTo(-3.4,0);c.closePath();c.fillStyle='#ffe9b8';c.fill();
+  c.restore()
+}
+// 刚亮起来的时刻记在界面上，熄了就忘掉。变招亮起时轻响一声
+function khOrKeyBorn(keys,t){
+  const was=HUD.orKey||(HUD.orKey=Object.create(null));
+  for(const id in was)if(!keys.hot.has(id)&&!keys.swap[id]||was[id]>t)delete was[id];
+  for(const id of [...keys.hot,...Object.keys(keys.swap)])if(was[id]===undefined){was[id]=t;if(keys.swap[id])sfx('holy',.35)}
+  return was
 }
 function khOrGauge(c,p,e,x,y,w){
   const tone=e.hue,h=21;
@@ -86,10 +71,12 @@ function khOrGauge(c,p,e,x,y,w){
   rr(c,x+.5,y-h/2,w-1,h,5);c.fillStyle='rgba(12,18,28,.94)';c.fill();
   c.strokeStyle=tone;c.lineWidth=1;c.stroke();
   c.textBaseline='alphabetic';
-  txt(c,e.label,x+6,y+2.5,'600 11.5px '+FONT,tone);
-  c.font='700 13px '+FONT;
-  c.fillStyle='#fff6e6';c.textAlign='right';c.fillText(e.value,x+w-6,y+3,w-38);
-  // 一阶、二阶各五格。每根冰刺填半格，三阶凛冬期间只需三格。
+  // 名字在左、数字在右，挤的时候先缩名字
+  c.font='700 13px '+FONT;const vw=Math.min(c.measureText(e.value).width,w*.56);
+  c.font='600 11.5px '+FONT;const room=w-15-vw,lw=c.measureText(e.label).width,size=lw>room?Math.max(9,11.5*room/lw):11.5;
+  c.font='600 '+size.toFixed(1)+'px '+FONT;c.textAlign='left';c.fillStyle=tone;c.fillText(e.label,x+6,y+2.5,room);
+  c.font='700 13px '+FONT;c.fillStyle='#fff6e6';c.textAlign='right';c.fillText(e.value,x+w-6,y+3,vw+.5);
+  // 一格一层，没有层数的只有一长条
   const span=(w-9)/e.steps;
   for(let i=0;i<e.steps;i++){
     const f=Math.min(1,Math.max(0,e.steps*e.fraction-i));

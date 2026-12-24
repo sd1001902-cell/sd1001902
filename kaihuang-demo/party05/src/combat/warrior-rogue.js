@@ -58,9 +58,15 @@ function khFrontCleave(g,u,e,m,a,primary=true) {
 function khWarDps(u){
   return u?.cls==='warrior' && (u.flags.khBranch===2 || u.flags.khBranch===3);
 }
+// 几率亮的猝死要有天赋、手动才能用。刑天战纹亮的那一次全自动和队友也能用，橙装进度一清就作废。
 function khWarSudden(g,u){
-  return !g.auto && u.khSuddenUntil>g.t+1e-7 && u.alive && khWarDps(u) &&
-    (u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
+  if(!(u.khSuddenUntil>g.t+1e-7)||!u.alive||!khWarDps(u))return false;
+  if(u.khSuddenOr===u.khSuddenUntil)return u.khOr?.sud===u.khSuddenUntil;
+  return !g.auto&&(u.flags.khBranch===2?!!u.flags.t_warpath:!!u.flags.t_critdmg);
+}
+// 直接攻击和普攻才算一下。反射、装备追击、崩甲、附加和持续伤害都不算。
+function khWarDirectHit(o){
+  return !!(o.melee||o.khWarDirect)&&!(o.raw||o.khShatter||o.khExtra||o.khOr||o.khWeapon||o.khEcho||o.khPeriodic);
 }
 function khWarTarget(u,t){
   return t2ok(u,t)&&!t.fly&&!t.m7down&&!(t.down>0)&&!(t.swal>0)&&!t.def?.sunk;
@@ -71,8 +77,7 @@ function khWarExecute(g,u,t){
 }
 function khWarHit(g,u,t,amount,crit,o){
   // 只收直接攻击和普攻，反射、装备追击、溢怒、持续伤害不能再触发。
-  if(!khWarDps(u)||u!==g.player||!u.alive||u.team===t.team||!(amount>0)||
-     !(o.melee||o.khWarDirect)||o.raw||o.khShatter||o.khExtra||o.khOr||o.khWeapon||o.khEcho||o.khPeriodic)return;
+  if(!khWarDps(u)||u!==g.player||!u.alive||u.team===t.team||!(amount>0)||!khWarDirectHit(o))return;
   const arms=u.flags.khBranch===2;
   if(arms&&crit&&u.flags.t_sunder5&&t.hp>0){
     const b=hasBuff(t,'w_deep',u.id),n=Math.min(3,(b?.t>0?b.n:0)+1);
@@ -170,19 +175,19 @@ khRegister('warrior',[
 ]);
 
 function khFrontExec(g,u,tg,m,n,a) {
-  const shadow=a?.data?.echo && n===5 && tg.hp<tg.hpMax*.25;
-  const hit=dealDmg(g,u,tg,(50+72*n)*m*(tg.hp<tg.hpMax*.35?1.6:1),{phys:1,melee:1});
+  const shadow=a?.data?.echo && n===5 && tg.hp<tg.hpMax*.25, melee=khKnifeFar(u)?0:1;      // 飞刃远处放出的不算近战
+  const hit=dealDmg(g,u,tg,(50+72*n)*m*(tg.hp<tg.hpMax*.35?1.6:1),{phys:1,melee});
   const dmg=hit<0?-hit-1:hit;
   if (dmg>0 && u.alive && (u.flags.t_windblade || u.flags.t_backcut)) {
     let count=0;
     for (const e of t2foes(g,u,tg.x,tg.y,120)) {
       if(e===tg || !khFrontEnemy(u,e))continue;
-      dealDmg(g,u,e,(50+72*n)*m*.5,{phys:1,melee:1,khExtra:1});
+      dealDmg(g,u,e,(50+72*n)*m*.5,{phys:1,melee,khExtra:1});
       if(++count===3)break;
     }
   }
   if (shadow && dmg>0 && tg.alive && u.alive) {
-    dealDmg(g,u,tg,dmg*.3,{raw:1,nocrit:1,khEcho:1,khExtra:1});
+    dealDmg(g,u,tg,dmg*.3,{raw:1,nocrit:1,khEcho:1,khExtra:1,khOr:1});      // 按实际伤害算的，橙装的出手倍数不再乘一遍
   }
 }
 function khAmbush(g,u,p) {

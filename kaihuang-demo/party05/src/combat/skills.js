@@ -7,6 +7,7 @@ function skv(u, id, k) {
   if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
   return v;
 }
+function khOrCd(G,u,id){const c=skv(u,id,'cd');return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}      /* 橙装改冷却（combat/orange.js） */
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
@@ -62,9 +63,10 @@ function khBasicReady(G, u, id, tid) {
   if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
+  if(khOrHas(u) && khOrCall(G,u,'basic',id,G.byId[tid])===false)return false;      /* 橙装（combat/orange.js） */
   const tg = G.byId[tid], sk = SK[id];
   return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
-    dist(u, tg) - tg.r <= (sk.range === 'melee' ? u.r + MELEE_R : sk.range));
+    dist(u, tg) - tg.r <= khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id));
 }
 // 炎系主修的两招在野外和副本少耗一成法力。技能页也使用这个静态值。
 function khFireCost(u,id,base){
@@ -77,6 +79,10 @@ function khFireCost(u,id,base){
 // 炎弹暴击给焰心每 8 秒最多一次（连环爆燃的追加不受限），增伤由 50% 改为 25%，木桩伤害和冰法接近。
 const KH_PYRO_PROC_COST = .4, KH_PYRO_PROC_DMG = 1.25, KH_PYRO_PROC_ICD = 8;
 function khSkillCost(G,u,id) {
+  const c=khSkillCostBare(G,u,id);
+  return khOrHas(u)?Math.max(0,Math.round(khOrFold(G,u,'cost',c,id))):c;      /* 橙装（combat/orange.js） */
+}
+function khSkillCostBare(G,u,id) {
   if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
     return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
   const a=u===G.player && G.khProc && khReady(G,id);
@@ -103,6 +109,16 @@ function khPreValid(G,u,q) {
   return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
 }
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
+  if (khOrHas(u)) {      /* 橙装（combat/orange.js）：放之前给倍数，放完再报一次 */
+    const was = u.khOrK, k = khOrBefore(G, u, id, tg, empowered);
+    u.khOrK = k === 1 ? 0 : k;
+    try { if (khOrCall(G, u, 'release', id, tg, empowered) !== true) releaseBare(G, u, id, tg, basic, empowered) } finally { u.khOrK = was }
+    khOrCall(G, u, 'after', id, tg, empowered); khOrFlush(G);
+    return;
+  }
+  releaseBare(G, u, id, tg, basic, empowered);
+}
+function releaseBare(G, u, id, tg, basic, empowered) {
   if (!basic) {
     doSkill(G, u, id, tg, empowered);
     if (khBurstKey(G,u)) khBurstAfter(G,u,id,tg);
@@ -127,6 +143,10 @@ function castSk(G, u, id, loud, basic = false) {
   if (!u.alive) return 'dead';
   if (!u.sk.includes(execute?'w_rend':id)) return 'unknown';
   if (u.stun > 0 || u.dash) return fail('stun');
+  if (!basic && khOrHas(u)) {      /* 橙装（combat/orange.js）：先问它要不要自己处理 */
+    const r = khOrCall(G, u, 'use', id, !!loud); if (typeof r === 'string') return r;
+    if (!loud && u.queue?.id !== id && khOrCall(G, u, 'skip', id) === true) return 'cd';
+  }
   if(execute||id==='w_tear'){
     if(basic||!khWarDps(u)||(id==='w_tear'&&u.flags.khBranch!==2))return fail('unknown');
     const aim=G.byId[u.target];
@@ -170,7 +190,7 @@ function castSk(G, u, id, loud, basic = false) {
     if(use && u.target && !khPreValid(G,u,{tid:u.target}))return fail('notarget');
     tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
     if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
-    const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
+    const d = dist(u, tg) - tg.r, rg = khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id);
     if (d > rg) return !G.raid && !khPlayerControl(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
   if(id==='pl_storm'&&!khStormTargets(G,u).length)return fail('notarget');
@@ -178,28 +198,27 @@ function castSk(G, u, id, loud, basic = false) {
   const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
   let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
   if (u.t2) ct = tal2Cast(G, u, id, ct);      /* 天赋第二层以后：哪些时候不用读条（21_tal2.js） */
-  if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);      /* 团本套装（combat/suits.js） */
+  const form=!use&&!streak&&khOrHas(u)?khOrCall(G,u,'read',id,tg):0;      /* 橙装变招有自己的读条秒数，只吃急速（combat/orange.js） */
+  if (form>0) ct = form;
+  else if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);      /* 团本套装（combat/suits.js） */
   if(use){
     ct=0;
     if(takeBasic)cancelCast(G,u);
   }
-  if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
+  if(ct>0 && !(form>0) && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if(ct>0 && G.ks)ct*=ksSwift(G);
-  const ice=khOrSkate(G,u);
-  const wake=u.khOr?.awake;
-  if(ct>0&&wake?.until>G.t&&wake.free>0&&khOrReady(G,u)){
-    wake.free--;ct=0;
-  }
-  if(ice)ct/=1.1;
+  if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
+  const ice=khOrHas(u)&&khOrSkate(G,u,id);
   if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
-  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1)/(ice?1.1:1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
   if (ct > 0) {
     u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
     if (basic) u.cast.khBasic = true;
     else if(G.auto && u===G.player && !loud)u.cast.khAuto=true;
     u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
+    if (khOrHas(u)) khOrCall(G,u,'start',id,u.cast);
   } else {
     if(use)khProcTake(G,u,use);
     if(streak&&u.khSu)u.khSu.hotId=id;
@@ -208,7 +227,7 @@ function castSk(G, u, id, loud, basic = false) {
       u.khSpent=cost;
       if(!cost)u.khSuddenUntil=0;
     }
-    u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
+    u.res-=cost; if(cost>0&&khOrHas(u))khOrCall(G,u,'spend',id,cost); if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:khOrCd(G,u,id); releaseSkill(G,u,id,tg,basic,use||false);
     if(execute)u.khSpent=0;
   }
   return 'ok';
@@ -223,14 +242,13 @@ function finishCast(G, u) {
   u.cast = null;
   if (u.res < c.cost) { u.act = ''; return }
   // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
-  u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : skv(u,c.id,'cd'); releaseSkill(G, u, c.id, tg, c.khBasic);
+  u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {
   if(id==='r_exec'&&u.flags?.khForm==='rogue0'&&khLegendReady(G,u))khLegendState(u).hit=0;
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 
-  if(id==='m_chain'&&u.stk?.id==='charge'&&u.stk.n>=t2charge(u))khOrStake(G,u,tg);
   if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
   const bk=khBurstKey(G,u);
   const talentK=(id==='r_cut'||id==='r_stab') ? 1+.04*(u.flags.t_cutpower||0) :
@@ -272,10 +290,6 @@ function khBodySkill(G, u, id, tg, empowered=false) {
       let dx = u.mx, dy = u.my; const L = id === 'h_roll' ? 150 : 175;
       if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face); if (id === 'h_roll') { dx = -dx; dy = -dy } }
       const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
-      if(id==='m_blink'&&u.khOr?.key==='mage2'&&khOrReady(G,u)){
-        const f=u.khOr.list.find(f=>f.until>G.t);
-        if(f){f.x=u.x;f.y=u.y}
-      }
     } break;
     case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
     case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;
@@ -283,8 +297,8 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'h_trap': G.traps.push({ id: G.nid++, x: u.x, y: u.y, r: 46, t: 20, by: u.id, root: 4 + skb(u, id, 'dur'), dmg: 100 * u.pow, boom: u.flags.boomtrap ? 300 * u.pow : 0 }); break;
     case 'h_conc': dealDmg(G, u, tg, 80 * m, { phys: 1 }); tryIntr(G, u, tg); if (tg.kind === 'mob' && tg.alive) addBuff(tg, 'slow', 3); u.act = 'shoot'; break;
     case 'h_rain': G.fz.push({ id: G.nid++, k: 'rain', x: tg.x, y: tg.y, r: 110, t: 3, acc: 0, dmg: 130 * m, thr: 1, by: u.id }); engage(G, tg, u); u.act = 'shoot'; break;
-    case 'r_cut': dealDmg(G, u, tg, 98 * m, { phys: 1, melee: 1, khFrom:id }); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) } break;
-    case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); u.cp = Math.min(5, (u.cp || 0) + 1); u.act = 'atk'; break;
+    case 'r_cut': dealDmg(G, u, tg, 98 * m, { phys: 1, melee: 1, khFrom:id }); khComboAdd(G, u, 1); u.act = 'atk'; if (u.flags.venom && tg.alive && G.rnd() < .3) { const pz = hasBuff(tg, 'poison', u.id); if (pz) dealDmg(G, u, tg, pz.dps, { raw: 1, khPoison:1 }) } break;
+    case 'r_poison': addBuff(tg, 'poison', 12 + skb(u, id, 'dur'), { dps: 60 * m * u.pow, by: u.id, acc: 0 }); engage(G, tg, u); khComboAdd(G, u, 1); u.act = 'atk'; break;
     case 'r_kick': dealDmg(G, u, tg, 50 * m, { phys: 1, melee: 1 }); tryIntr(G, u, tg); u.act = 'atk'; break;
     case 'r_step': { if (u.flags.shcrit || u.flags.t_shadowcrit) addBuff(u, 'shcrit', 4); const ox = u.x, oy = u.y, d = tg.r + u.r + 6; u.x = tg.x - dcos(tg.face) * d; u.y = tg.y - dsin(tg.face) * d; clampB(G, u); u.px = u.x; u.py = u.y; u.face = tg.face; ev(G, { k: 'blink', u: u.id, ox, oy }) } break;
     case 'r_evade': addBuff(u, 'evade', 4 + skb(u, id, 'dur')); break;
@@ -299,7 +313,7 @@ function khBodySkill(G, u, id, tg, empowered=false) {
     case 'h_pierce': { const a = datan2(tg.y - u.y, tg.x - u.x), cs = dcos(a), sn = dsin(a); for (const e of G.units) if (e.team === 1 && e.alive && !e.reset) { const dx = e.x - u.x, dy = e.y - u.y, al = dx * cs + dy * sn, pe = Math.abs(-dx * sn + dy * cs); if ((empowered && e===tg) || (al > 0 && al < 540 && pe < 26 + e.r)) dealDmg(G, u, e, 450 * m, { phys: 1, crit: empowered?.data?.lethal }) } ev(G, { k: 'pierce', u: u.id, a }); u.act = 'shoot' } break;
     case 'h_bite': { const p = u.pet; p.x = tg.x - dcos(u.face) * (tg.r + 20); p.y = tg.y - dsin(u.face) * (tg.r + 20); p.act = 'atk'; p.actT = 0; p.tid = tg.id; const wild=empowered?.data?.bite; dealDmg(G, u, tg, 220 * m * p.k * (wild?1.5:1), { phys: 1, khFrom:id }); if (tg.alive) addBuff(tg, 'bleed', wild?12:8, { dps: khBiteBleed(u,m), by: u.id, acc: 0 }) } break;
     case 'h_bomb': if(empowered?.data?.trap){khArcTrap(G,u,tg,m,empowered);break} G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: 1, s: u.id, tid: tg.id, dmg: 520 * m * u.pow }); engage(G, tg, u); u.act = 'shoot'; break;
-    case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); u.cp = Math.min(5, (u.cp || 0) + 2); u.act = 'atk'; break;
+    case 'r_stab': dealDmg(G, u, tg, 235 * m, { phys: 1, melee: 1, crit: behind(u, tg) ? 1 : 0 }); khComboAdd(G, u, 2); u.act = 'atk'; break;
     case 'r_cloud': G.fz.push({ id: G.nid++, k: 'cloud', x: tg.x, y: tg.y, r: 110, t: 8, acc: 0, dmg: 78 * m, thr: 1, by: u.id }); engage(G, tg, u); break;
     case 'r_flurry': addBuff(u, 'flurry', 8); break;
     case 'p_bloom': for (const p of G.party) if (p.alive && dist(u, p) <= HEAL_RANGE) addBuff(p, 'hot', 10, { hps: 60 * m * u.pow, by: u.id, acc: 0 }); break;

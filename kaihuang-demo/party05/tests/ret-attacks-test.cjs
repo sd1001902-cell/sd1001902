@@ -1,8 +1,9 @@
 'use strict';
-// node tests/ret-attacks-test.cjs [index.html]。仅内存木桩，走实际输入、施法、冷却、命中与装备结算。
+// node tests/ret-attacks-test.cjs [index.html]。仅内存木桩，走实际输入、施法、冷却、命中与装备结算。橙武封存和打开各跑一遍。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
+const legend=require('./legend-switch.cjs');
 
 function trial(){
   const blade='pl_blade',storm='pl_storm';
@@ -125,9 +126,9 @@ function trial(){
     wait(1.5);check.equal(cast('pl_ray'),'ok');check.equal(seals(t),3);
     check.ok(khReady(g,'pl_judge'));check.ok(!p.khOr?.guard);
     wait(1.5);check.equal(cast('pl_judge'),'ok');check.equal(seals(t),2);
-    check.ok(!khReady(g,'pl_judge'));check.ok(p.khOr.guard);
-    check.ok(damage(KH_LEGEND.paladin)>0);
-    wait(1.5);check.ok(damage(khOrangeId('paladin',2))>0);
+    check.ok(!khReady(g,'pl_judge'));check.equal(p.khOr.last,'pl_judge');
+    check.equal(damage(KH_LEGEND.paladin)>0,KH_LEGEND_ON);
+    wait(1.5);check.equal(cast(storm),'cd');
     check.equal(cast('pl_strike'),'ok');check.equal(seals(t),3);
     check.ok(damage(mid?'khsu4':'khsu6')>0);
   }
@@ -148,5 +149,5 @@ const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 check.ok(js,'未找到游戏入口');
 const env={check,window:{addEventListener(){}},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}}},setInterval(){}};
-new Script(js.replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:12000});
+for(const on of [false,true])new Script(legend(js,on).replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(env,{timeout:12000});
 console.log('通过 · 惩戒圣光之刃、天罚之锤和神圣风暴，范围、斩杀、暴击刷新、圣印与 T1/T3 装备联动');

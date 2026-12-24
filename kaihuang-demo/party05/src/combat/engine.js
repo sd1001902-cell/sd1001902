@@ -19,7 +19,6 @@ function ev(G, o) {
   if(o.k==='wipe')khOrReset(G);
   if(o.k==='wipe'){khSuReset(G);khLegendReset(G)}
   if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
-  if (o.k==='sk'||o.k==='finish'){const who=G.byId[o.u];if(who?.flags?.khOrange)khOrAct(G,who,o)}      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
   if (o.k==='sk'||o.k==='finish'||o.k==='t2') {
     const who=G.byId?.[o.u];
     if(who?.flags?.khSu2||who?.flags?.khSu4||who?.flags?.khSu6)khSuAct(G,who,o);
@@ -83,7 +82,8 @@ function critChance(G, src, tg, o) {
   const bk=khBurstKey(G,src);
   if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src))) return 2; const f = src.flags || {};
   const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;      /* 天赋第二层以后的暴击（21_tal2.js） */
-  return c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+  const cor=khOrHas(src)?khOrFold(G,src,'crit',0,tg,o,khOrSkill(G,src,o)):0;      /* 橙装给的暴击率 */
+  return cor + c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
 }
 // 满级装备、冷血和残影可能让影步期间的暴击率超过 100%。只转化面板和影步的溢出，不计必暴标记。
 function khShadowOverflow(G,u) {
@@ -101,7 +101,7 @@ function petTick(G, u, dt) {
 }
 function mkHero(G, ps, x, y, me) {
   const C = CLS[ps.cls];
-  const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow,
+  const u = mkUnit(G, { kind: me ? 'pc' : 'bot', cls: ps.cls, name: ps.name, lv: ps.lv, race: ps.race || 'human', fac: ps.fac || 'seal', gear: ps.gear || null, x, y, r: C.r, spd: C.spd * (1 + (ps.spdK || 0)), hp: ps.hpMax, hpMax: ps.hpMax, armor: ps.armor, crit: ps.crit, pow: ps.pow * khPveK(G, ps.gear?.il),
     thr: C.thr, res: C.res ? C.res.start : 0, resMax: C.res ? C.res.max : 0, resRegen: C.res ? C.res.regen * (1 + (ps.regenK || 0)) : 0, rageK: 1 + (ps.rageK || 0), sk: ps.sk.slice(), mods: ps.mods || {}, flags: ps.flags || {}, pot: ps.pot || 0,
     ai: { dz: 0, react: 0, goal: null, slot: 0, addDelay: .6 + G.rnd() * 1, dsp: 0 } });
   heroExtra(G, u, ps); G.party.push(u); if (me) G.player = u; return u;
@@ -119,10 +119,11 @@ function refreshHero(G, ps) {
     khClear(G,'m_pyro');
   }
   if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.flags?.khForm||G.player.flags?.khWeapon!==ps.flags?.khWeapon)khLegendReset(G);
-  if(G.ks?.go&&G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';
-  if(G.player.flags?.khOrange!==ps.flags?.khOrange||G.player.flags?.khOrT!==ps.flags?.khOrT)khOrReset(G);
+  // 秘境试炼两件各看各的，中途换过的那件这趟不算
+  if(G.ks?.go){if(G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';if(G.ks.orCom!==ps.flags?.khOrCom)G.ks.orCom=''}
+  if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G);
   if(String(G.player.flags?.khSuC)!==String(ps.flags?.khSuC)||G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
-  const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
+  const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow * khPveK(G, ps.gear?.il); u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
   u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
 }
 function mkMob(G, id, lv, x, y, o) {
@@ -188,7 +189,7 @@ function dealDmg(G, src, tg, amt, o) {
   else if (tg.team === 0) {
     if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }                                                                              // 圣盾
     if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
-    if (tg.khOrDrT > G.t) amt *= 1 - tg.khOrDr;      /* 天赋橙装 · 玄武背甲（combat/orange.js） */
+    if (khOrHas(tg) && !o.khEcho) amt = khOrFold(G, tg, 'taken', amt, src, o);      /* 橙装减伤（combat/orange.js） */
     if(G.player?.khSoul?.until>G.t)amt*=khLegendTaken(G,tg);
     if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;                                                                              // 祝福、金钟
     if (o.melee && src?.alive && hasBuff(tg, 'reflect')) o.khReflected=1;
@@ -200,6 +201,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (G.night && o.av && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
   if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
   if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);      /* 山海秘境：层数、狂怒、小鲲、坦克减伤（raid/keystone.js） */
+  if (khOrHas(src) && tg.team !== src.team) amt = khOrAmount(G, src, tg, amt, o);      /* 橙装增伤（combat/orange.js），玩家和电脑队友 */
   let d = o.raw ? amt : amt * src.pow * src.dmgK;
   if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
   if (o.phys && tg.armor) d *= 1 - tg.armor;
@@ -258,11 +260,12 @@ function dealDmg(G, src, tg, amt, o) {
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0 });
   if (o.av && tg === G.player) G.st.hitZone++;
-  if (src?.flags?.khOrange || tg.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
+  if (khOrHas(src) || khOrHas(tg)) khOrHit(G, src, tg, d + abs, crit, o);      /* 橙装（combat/orange.js），玩家和电脑队友 */
   if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);      /* 团本套装（combat/suits.js） */
   if (tg.team === 0) G.calm = 0;
   if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
   if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
+  if (tg.hp <= 0 && tg.team===0 && khOrHas(tg) && khOrCall(G, tg, 'lethal', src, d, o) === true) return crit ? -d - 1 : d;      /* 橙装保命（combat/orange.js） */
   if (tg.hp <= 0) kill(G, tg, src);
   else if(!o.khWeapon&&khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
   if(G.ks && src?.team===0 && tg.team===1 && tg.alive && tg.hp>0 && d>0 &&
@@ -273,6 +276,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
   const suit=!legend&&src&&(src.flags?.khSu2||src.khSu);
   const k=suit&&(effect||src.khV2Id||khOrSrc(G,src));
   if(suit)amt*=khV2Call(G,src,'healMul',tg,raw,periodic,k)??1;
+  if(khOrHas(src)&&!legend)amt=khOrFold(G,src,'healMul',amt,tg,raw,periodic,khOrSrc(G,src));      /* 橙装（combat/orange.js） */
   if (G.kind === 'arena') amt *= arenaHealK(G, src);                // 竞技场：治疗打折
   if (G.kind === 'bg') amt *= bgHealK(G, src);                      /* 战场：治疗打折（23_bg.js） */
   const bk=khBurstKey(G,src);
@@ -297,7 +301,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
   if(legend)return v;
   if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
   if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
-  if(src?.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
+  if(khOrHas(src))khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);      /* 橙装（combat/orange.js），玩家和电脑队友 */
   if(suit)khV2Call(G,src,'heal',tg,v,raw,periodic,k,Math.round(raw?amt:amt*src.pow));      /* 团本套装（combat/suits.js） */
   return v;
 }
@@ -366,6 +370,7 @@ function khProjectileDamage(G,src,tg,p){
 }
 function addProj(G, src, tg, kind, spd, o) {
   const p = Object.assign({ id: G.nid++, k: kind, x: src.x, y: src.y, px: src.x, py: src.y, tid: tg.id, s: src.id, spd, dmg: 0, phys: 0, slow: 0 }, o);
+  if (src.khOrK && p.dmg) p.dmg *= src.khOrK;      /* 橙装的出手倍数跟着弹道走 */
   if(src===G.player && G.khPathState?.id){p.khSkill=G.khPathState.id;p.khBoost=G.khPathState.a||null}
   if (src.khBasicAct) p.khBasic = true;
   G.proj.push(p);
