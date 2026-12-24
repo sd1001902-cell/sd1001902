@@ -149,11 +149,11 @@ const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
 assert.ok(js,'未找到 05 主程序');
 for(const on of [false,true]){
-const script=new Script(legend(js,on).replace('/* party05-end */',()=>'('+run.toString()+')();'),{filename:file});
-const disk=new Map();
-script.runInNewContext({check:assert,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
-  document:{head:{insertAdjacentHTML(){}},querySelector(){return {}},querySelectorAll(){return []}},
-  localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}
-},{timeout:12000});
+  const script=new Script(legend(js,on).replace('/* party05-end */',()=>'('+run.toString()+')();'),{filename:file});
+  const disk=new Map();
+  script.runInNewContext({check:assert,window:{addEventListener(){}},setInterval(){},requestAnimationFrame(){},performance:{now:()=>0},
+    document:{head:{insertAdjacentHTML(){}},querySelector(){return {}},querySelectorAll(){return []}},
+    localStorage:{getItem:k=>disk.get(k)??null,removeItem:k=>disk.delete(k),setItem:(k,v)=>disk.set(k,v)}
+  },{timeout:12000});
 }
 console.log('通过 · 24 名首领普通 / 英雄装备池、属性、原画、套装混穿、传说升阶、图鉴与周锁展示');
