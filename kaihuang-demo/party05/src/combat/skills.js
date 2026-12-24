@@ -63,9 +63,10 @@ function khBasicReady(G, u, id, tid) {
   if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
   if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
+  if(khOrHas(u) && khOrCall(G,u,'basic',id,G.byId[tid])===false)return false;      /* 橙装（combat/orange.js） */
   const tg = G.byId[tid], sk = SK[id];
   return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
-    dist(u, tg) - tg.r <= (sk.range === 'melee' ? u.r + MELEE_R : sk.range));
+    dist(u, tg) - tg.r <= khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id));
 }
 // 炎系主修的两招在野外和副本少耗一成法力。技能页也使用这个静态值。
 function khFireCost(u,id,base){

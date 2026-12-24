@@ -79,7 +79,7 @@ function khSuDeferred(g,src,t,amt){
   if(g.ks)ksReviewHurt(g,t,d,o,src);
   ev(g,{k:'dmg',s:src?.id||0,t:t.id,v:d,abs:0,crit:false,av:0});
   if(g.t2on)tal2Hit(g,src,t,d,false,o,0);
-  if(t.hp<=0)kill(g,t,src)
+  if(t.hp<=0&&khOrCall(g,t,'lethal',src,d,o)!==true)kill(g,t,src)
 }
 // 在统计与主修包装外捕获本次释放。弹道快照由对应的 after 写入，命中后才记奖励。
 {
