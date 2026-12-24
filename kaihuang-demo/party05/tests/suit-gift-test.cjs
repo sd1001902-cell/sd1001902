@@ -83,6 +83,70 @@ async function run(){
   CH.khStash=[{id}];check.match((await take()).error,/已有/);CH.khStash=[];
   CH.bag.push(id);check.match((await take()).error,/已有/);
 
+  // 同一法师独立领取三系橙装。冰项链保持穿戴，火、雷均不自动替换或改写升阶记录。
+  const gifts=[[KH_FIRE_GIFT,0],[KH_THUNDER_GIFT,2]].map(([gift,ti])=>{
+    const key=nonce(gift.prefix);gift.digest=digest(key);
+    return {key,ti,item:khOrangeId('mage',ti)};
+  });
+  SAVE=JSON.parse(clean);addChar(newChar('seal','human','priest','职业验证'));
+  for(const {key} of gifts)check.match((await claim(key)).error,/法师/);
+  for(const full of [false,true]){
+    SAVE=JSON.parse(clean);
+    const mage=newChar('seal','human','mage','三系试穿');mage.lv=40;addChar(mage);
+    for(const [ti,tree] of TREE.mage.entries())for(const t of tree.t){
+      if(talSpent(mage,ti)>=5)break;
+      for(let i=0;i<t.max;i++)if(!talAdd(mage,t.id))break;
+    }
+    check.ok(khMainSet(mage,1));
+    check.ok((await take()).message);check.ok(equip(mage,mage.bag.indexOf(id)));
+    mage.khOrPity=149;mage.khShards=7;mage.khOrT={[id]:2};mage.khOrTry={[id]:{lv:8,boss:0}};
+    if(full)mage.bag=Array(khBagCap(mage)).fill('w_sword');
+    const progress=()=>JSON.stringify([CH.eq,CH.khOrPity,CH.khShards,CH.khOrT,CH.khOrTry,CH.khFinds[id]]);
+    const iceBefore=progress();
+    for(const {key,item} of gifts){
+      const before=JSON.stringify(SAVE),backup=saveGame;
+      check.ok((await claim(key.slice(0,-1)+(key.endsWith('Z')?'A':'Z'))).error);
+      check.ok((await claim(key,()=>false)).error);
+      try{saveGame=()=>false;check.match((await claim(key)).error,/保存/)}finally{saveGame=backup}
+      check.equal(JSON.stringify(SAVE),before);
+      const both=await Promise.all([claim(key.toLowerCase()),claim(key)]);
+      check.equal(both.filter(r=>r.message).length,1);
+      check.match(both.find(r=>r.error).error,/已领取/);
+      const msg=both.find(r=>r.message).message;
+      check.ok(msg.includes(ITEM[item].n));check.match(msg,full?/待领取/:/背包/);
+      check.equal(CH.bag.filter(x=>x===item).length,full?0:1);
+      check.equal(CH.khStash?.filter(r=>r.id===item).length||0,full?1:0);
+      check.equal(progress(),iceBefore);check.equal(khOrActive(CH),id);
+      check.ok(!JSON.stringify(SAVE).includes(key));
+    }
+    loadGame();check.notEqual(CH,mage);check.equal(CH.id,mage.id);
+    check.equal(progress(),iceBefore);check.equal(khOrActive(CH),id);
+    check.match((await take()).error,/已领取/);
+    CH.bag=CH.bag.filter(x=>x!=='w_sword');
+    if(full)while(CH.khStash?.length)check.ok(khStashTake(CH,CH.khStash[0]));
+    check.ok(khUnequip(CH,'neck'));
+    for(const {key,ti,item} of gifts){
+      check.match((await claim(key)).error,/已领取/);
+      check.equal(CH.bag.filter(x=>x===item).length,1);
+      check.ok(khMainSet(CH,ti));check.ok(equip(CH,CH.bag.indexOf(item)));
+      check.equal(khOrActive(CH),item);
+      const stats=charStats(CH);check.equal(stats.flags.khOrange,'mage'+ti);
+      const g=baseG('field',45119,{auto:false}),u=mkHero(g,stats,0,0,true),b=mkMob(g,'t_fei',40,140,0,{face:0});
+      g.boss=b;b.combat=true;u.target=b.id;g.led=ledNew();
+      const hit=k=>{g.led.at(u.id,k);khOrHit(g,u,b,100,true,{khFrom:k})};
+      if(ti===0){
+        hit('m_pyro');hit('m_bolt');check.equal(u.khOr.fire.sum,50);
+      }else{
+        for(let i=0;i<7;i++)hit('m_chain');
+        check.equal(g.khOrQ.length,3);check.ok(g.ev.some(e=>e.kind==='dragon'));
+      }
+      check.ok(khUnequip(CH,ITEM[item].slot));
+    }
+    check.ok(khMainSet(CH,1));check.ok(equip(CH,CH.bag.indexOf(id)));
+    check.equal(progress(),iceBefore);check.equal(khOrActive(CH),id);
+    addChar(newChar('seal','human','mage','另一法师'));
+    for(const {key} of gifts)check.match((await claim(key)).error,/已领取/);
+  }
 }
 const file=process.argv[2]||'index.html';
 const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
@@ -100,4 +164,4 @@ const context={
 };
 new Script(js.replace('/* party05-end */',()=>'globalThis.result=('+run.toString()+')();'),{filename:file})
   .runInNewContext(context,{timeout:12000});
-context.result.then(()=>console.log('通过 · 玄冥寒髓领取和第十根冰刺、六职业王庭赠礼，满包、待领、重复、并发、旧收藏、切换角色、写入失败')).catch(e=>{console.error(e);process.exitCode=1});
+context.result.then(()=>console.log('通过 · 法师三系橙装独立领取和实战触发、六职业王庭赠礼，满包、待领、重复、并发、旧收藏、切换角色、重载、写入失败')).catch(e=>{console.error(e);process.exitCode=1});
