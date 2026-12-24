@@ -35,7 +35,9 @@ function compile() {
       },
       expedition(){
         pickChar(SAVE.cur);
-        const p=SAVE.soc.P.find(v=>v.f===CH.fac&&v.n!==CH.name);
+        // 挑装等最低的一位：世界是随机的，碰上满身顶级装备的会员就只剩英雄装和封存橙武能提升，那两样都不能按普通掉落赠出
+        const worn=v=>khGuildIl(khGuildKit(v,LV_CAP)?.eq||{});
+        const p=SAVE.soc.P.filter(v=>v.f===CH.fac&&v.n!==CH.name).sort((x,y)=>worn(x)-worn(y))[0];
         p.L=LV_CAP;
         if(!khInviteAccept(CH,p.i))throw Error('会员未加入');
         const g={kind:'dungeon',dgId:'ruins',dg:DUNGEON.ruins,t:17,tick:41,
@@ -45,7 +47,7 @@ function compile() {
         g.tick++;khRelBattle(g,boss,true,true);
         // 固定箱内物品和掷点顺序，赠予和领取用正式结算。第二件留给两端处理。
         const member={guildId:p.i,n:p.n,cls:p.c,choice:'pass',v:0,dice:[]};
-        const gift=Object.keys(ITEM).find(id=>khGuildUpgrade(CH,{id},member));
+        const gift=Object.keys(ITEM).find(id=>!ITEM[id].heroic&&!khSealed(id)&&khGuildUpgrade(CH,{id},member));
         if(!gift)throw Error('找不到会员可用的提升装备');
         const rolls=[gift,'set3_mage_hands'].map(id=>{
           const row={id,boss,kills:1,rolls:[{me:1,n:CH.name,cls:CH.cls,choice:'',v:0,dice:[]},{...member}]};
