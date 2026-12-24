@@ -77,7 +77,7 @@ function run(){
       if(!on)for(const prop of ['khSuC','khSu2','khSu4','khSu6'])delete p.flags[prop];
       step(g,90,true);return sum+p.dmg
     },0);
-    const k=total(true)/total(false);check.ok(k>1.02&&k<4,key+' T3 '+k.toFixed(3));gain.push(key+' '+((k-1)*100).toFixed(1));
+    const k=total(true)/total(false);check.ok(k>1.1&&k<1.45,key+' T3 '+k.toFixed(3));gain.push(key+' '+((k-1)*100).toFixed(1));
   }
   console.log('完整 T3 相对同属性无套装提升 %，单体木桩三种子',gain.join('  '));
   // 坦克与治疗的吸收、减伤、有效治疗详见 suit-v2-holy / suit-v2-melee。

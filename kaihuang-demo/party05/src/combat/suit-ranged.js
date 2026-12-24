@@ -8,6 +8,7 @@ const KH_V2_RANGED=(()=>{
   const shooting=id=>shot(id)||id==='h_pierce'||id==='h_conc'||id==='h_rain'||id==='h_locust';
   const frost=(u,id)=>id==='m_bolt'&&u.flags.t_frostbolt;
   const use=(s,k)=>{if(s[k]>0){s[k]--;return true}return false};
+  const up=khSuUp;
   const advance=(s,k,n)=>{s[k]=((s[k]||0)+1)%n;return !s[k]};
   const pick=(g,u,id)=>khOrFoe(g.byId[id])?g.byId[id]:g.byId[u.target];
   const target=(g,u,j)=>khOrFoe(j)&&j.combat?j:null;
@@ -62,7 +63,7 @@ const KH_V2_RANGED=(()=>{
     return ct;
   }
   function guard(g,u,s,t,d){
-    return s.key==='mage1'&&t===u?Math.round(d*(1-.02*crystals(g,s))):d;
+    return s.key==='mage1'&&t===u?Math.round(d*up(s,1,-.02*crystals(g,s))):d;
   }
   function before(g,u,s,id,t,a){
     const [,one,two,three]=s.c;
@@ -142,57 +143,58 @@ const KH_V2_RANGED=(()=>{
     switch(s.key){
       case 'hunter0':
         if(o.khPeriodic)break;
-        if(a>=2&&(id==='h_quick'||id==='h_aim'&&x?.steady))v*=1.1;
-        if(id==='h_quick'&&x?.precise)v*=1.5;
-        if(b>=2&&id==='h_pierce')v*=1.25;
-        if(c>=2&&(id==='h_aim'||id==='h_pierce'))v*=dist(u,t)>240?1.25:1.15;
-        if(c>=4&&shot(id))v*=1+.05*moon(s);
+        if(a>=2&&(id==='h_quick'||id==='h_aim'&&x?.steady))v*=up(s,1,.1);
+        if(id==='h_quick'&&x?.precise)v*=up(s,1,.5);
+        if(b>=2&&id==='h_pierce')v*=up(s,2,.25);
+        if(c>=2&&(id==='h_aim'||id==='h_pierce'))v*=up(s,3,dist(u,t)>240?.25:.15);
+        if(c>=4&&shot(id))v*=up(s,3,.05*moon(s));
         break;
       case 'hunter1': {
         const bite=id==='h_bite'||o.khPeriodic==='bleed';
-        if(o.khFang&&a>=2)v*=1.15;
-        if(a>=4&&s.bond>g.t&&u.pet?.tid===t.id)v*=1.1;
-        if(b>=2&&bite)v*=1.2;
+        if(o.khFang&&a>=2)v*=up(s,1,.15);
+        if(a>=4&&s.bond>g.t&&u.pet?.tid===t.id)v*=up(s,1,.1);
+        if(b>=2&&bite)v*=up(s,2,.2);
         if(c>=2){
-          if(o.khFang||id==='pet_splash'||bite)v*=1.2;
-          else if(!o.khPeriodic&&(shooting(id)||id==='auto'))v*=1.12;
+          if(o.khFang||id==='pet_splash'||bite)v*=up(s,3,.2);
+          else if(!o.khPeriodic&&(shooting(id)||id==='auto'))v*=up(s,3,.12);
         }
         break;
       }
       case 'hunter2':
-        if(o.khPeriodic){if(a>=2&&o.khPeriodic==='poison')v*=1.12;break}
+        if(o.khPeriodic){if(a>=2&&o.khPeriodic==='poison')v*=up(s,1,.12);break}
         // 猎雷借用陷阱的面板值，只有陷阱本体获得直接伤害加成。
-        if(b>=2&&id==='h_bomb'&&!o.khV2Base)v*=1.2;
-        if(b>=2&&id==='h_tox')v*=1.25;
-        if(c>=2&&(id==='h_quick'||id==='h_bomb'||id==='h_locust'))v*=1.18;
+        if(b>=2&&id==='h_bomb'&&!o.khV2Base)v*=up(s,2,.2);
+        if(b>=2&&id==='h_tox')v*=up(s,2,.25);
+        if(c>=2&&(id==='h_quick'||id==='h_bomb'||id==='h_locust'))v*=up(s,3,.18);
         break;
       case 'mage0': {
         const fire=o.khFrom==='m_bolt',pyro=o.khFrom==='m_pyro'||o.khPeriodic==='pyro';
-        if(a>=2&&o.khFrom==='m_pyro')v*=1.1;
-        if(fire&&x?.candle)v*=1.2;
-        if(b>=2&&pyro)v*=1.18;
-        if(c>=2&&(fire||pyro))v*=1.18;
+        if(a>=2&&o.khFrom==='m_pyro')v*=up(s,1,.1);
+        if(fire&&x?.candle)v*=up(s,1,.2);
+        if(b>=2&&pyro)v*=up(s,2,.18);
+        if(c>=2&&(fire||pyro))v*=up(s,3,.18);
+        // 队友的瞬发炎爆本身就有的倍数，不算套装增伤，不乘力度。
         if(c>=4&&u!==g.player&&o.khFrom==='m_pyro'&&x?.chain)v*=KH_PYRO_PROC_DMG;
         break;
       }
       case 'mage1': {
         const ice=o.khFrom==='m_ice'||o.khFrom==='m_shatter';
         if(ice||o.khFrom==='m_frostbolt'){
-          if(ice&&a>=2)v*=1.12;
-          if(a>=4)v*=1+.04*crystals(g,s);
-          if(b>=2)v*=1.15;
-          if(c>=2)v*=1.2;
-        }else if(c>=2&&o.khPeriodic==='abyss')v*=1.2;
+          if(ice&&a>=2)v*=up(s,1,.12);
+          if(a>=4)v*=up(s,1,.04*crystals(g,s));
+          if(b>=2)v*=up(s,2,.15);
+          if(c>=2)v*=up(s,3,.2);
+        }else if(c>=2&&o.khPeriodic==='abyss')v*=up(s,3,.2);
         break;
       }
       case 'mage2': {
         const bolt=o.khFrom==='m_bolt',chain=o.khThunder!==undefined,dis=o.khSkill==='m_discharge';
-        if(chain&&a>=2)v*=1.12;
-        if(bolt&&x?.rebound)v*=1.25;
-        if((o.khThunder||dis)&&b>=2)v*=1.18;
-        if(bolt&&x?.spike)v*=1.3;
-        if((bolt||chain||dis)&&c>=2)v*=1.18;
-        if(o.khThunder&&c>=4&&!o.khV2Base)v*=x?.full?1.5:1.2;
+        if(chain&&a>=2)v*=up(s,1,.12);
+        if(bolt&&x?.rebound)v*=up(s,1,.25);
+        if((o.khThunder||dis)&&b>=2)v*=up(s,2,.18);
+        if(bolt&&x?.spike)v*=up(s,2,.3);
+        if((bolt||chain||dis)&&c>=2)v*=up(s,3,.18);
+        if(o.khThunder&&c>=4&&!o.khV2Base)v*=up(s,3,x?.full?.5:.2);
         break;
       }
     }
@@ -276,7 +278,7 @@ const KH_V2_RANGED=(()=>{
     if(!x||x.tid!==t.id||x.hit||x.id!==id)return;
     x.hit=true;
     if(b>=4&&shot(id))s.strong=2;
-    if(id==='h_bite'&&x.bleed)khSuQueue(g,u,t,x.bleed,2);
+    if(id==='h_bite'&&x.bleed)khSuQueue(g,u,t,x.bleed,2,1,2);
   }
   // 游猎。蛇毒是独立的四跳，不占天赋毒箭的位置，不参与百毒、毒爆。
   function snake(g,u,s,t){
