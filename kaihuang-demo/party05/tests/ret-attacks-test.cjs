@@ -126,9 +126,9 @@ function trial(){
     wait(1.5);check.equal(cast('pl_ray'),'ok');check.equal(seals(t),3);
     check.ok(khReady(g,'pl_judge'));check.ok(!p.khOr?.guard);
     wait(1.5);check.equal(cast('pl_judge'),'ok');check.equal(seals(t),2);
-    check.ok(!khReady(g,'pl_judge'));check.ok(p.khOr.guard);
+    check.ok(!khReady(g,'pl_judge'));check.equal(p.khOr.last,'pl_judge');
     check.equal(damage(KH_LEGEND.paladin)>0,KH_LEGEND_ON);
-    wait(1.5);check.ok(damage(khOrangeId('paladin',2))>0);
+    wait(1.5);check.equal(cast(storm),'cd');
     check.equal(cast('pl_strike'),'ok');check.equal(seals(t),3);
     check.ok(damage(mid?'khsu4':'khsu6')>0);
   }

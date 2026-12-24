@@ -100,7 +100,7 @@ function run(){
     const {u,e,s,cast,amount}=scene('paladin',2,1);
     addBuff(e,'seal',15,{n:3});cast('pl_judge',e,{mult:1.4});
     check(s.charged);u.res=0;cast('pl_strike',e);
-    check.equal(hasBuff(e,'seal').n,3);check(!s.charged);check(u.res>=8);check(amount()>0)
+    check.equal(hasBuff(e,'seal').n,3);check(!s.charged);check(u.res>=4);check(amount()>0)
   }
   {
     const {u,e,s,cast,step,amount}=scene('paladin',2,2);
@@ -204,7 +204,7 @@ function run(){
   {
     const {u,s,e,cast,amount}=scene('paladin',2,[1,1,1,1,2,2]);
     addBuff(e,'seal',15,{n:3});cast('pl_judge',e);check(s.charged);
-    u.res=0;cast('pl_strike',e);check.equal(u.res,14);check.equal(amount(),0)
+    u.res=0;cast('pl_strike',e);check.equal(u.res,10);check.equal(amount(),0)
   }
   // 走原有选择技能、读条、弹道和持续效果。定期制造伤口并补蓝，仅测效果能否由真实循环触发。
   mobAI=()=>{};botAI=()=>{};

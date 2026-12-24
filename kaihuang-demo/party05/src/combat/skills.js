@@ -145,7 +145,7 @@ function castSk(G, u, id, loud, basic = false) {
   if (u.stun > 0 || u.dash) return fail('stun');
   if (!basic && khOrHas(u)) {      /* 橙装（combat/orange.js）：先问它要不要自己处理 */
     const r = khOrCall(G, u, 'use', id, !!loud); if (typeof r === 'string') return r;
-    if (!loud && khOrCall(G, u, 'skip', id) === true) return 'cd';
+    if (!loud && u.queue?.id !== id && khOrCall(G, u, 'skip', id) === true) return 'cd';
   }
   if(execute||id==='w_tear'){
     if(basic||!khWarDps(u)||(id==='w_tear'&&u.flags.khBranch!==2))return fail('unknown');

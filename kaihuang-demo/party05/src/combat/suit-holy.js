@@ -32,7 +32,7 @@ const KH_V2_HOLY=(()=>{
         if((id==='pl_light'||id==='pl_dawn')&&khV2(u,3,2))base*=.88;
         break;
       case 'paladin2':
-        if(id==='pl_judge'&&khV2(u,1,2))base-=10;
+        if(id==='pl_judge'&&khV2(u,1,2))base-=5;
         break;
       case 'priest0':
         if(id==='p_mend'&&khV2(u,1,2))base*=.85;
@@ -288,7 +288,7 @@ const KH_V2_HOLY=(()=>{
     if(s.casting==='pl_strike'&&khV2(u,2,2))gainRes(u,6);
     if(s.sun>g.t)khSuQueue(g,u,t,d*.45,4);
     if(!s.charged)return;
-    s.charged=false;if(s.casting!=='pl_blade')gainRes(u,8);
+    s.charged=false;if(s.casting!=='pl_blade')gainRes(u,4);
     if(khV2(u,1,6)){
       const n=live(t,'seal')?.n||0;
       if(n<3&&t.alive){

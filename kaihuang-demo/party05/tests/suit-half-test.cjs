@@ -4,7 +4,7 @@
 const {readFileSync}=require('node:fs'),{Script}=require('node:vm'),check=require('node:assert/strict');
 function run(){
   loadGame();SND_ON=false;
-  const eq=check.equal,ok=check.ok,R=Math.round;
+  const eq=check.equal,ok=check.ok,R=x=>x<10?+x.toFixed(1):Math.round(x);
   const near=(a,b,d,m)=>ok(Math.abs(a-b)<=d,m+'：'+a+' 和 '+b);
   const parts=KH_WEAVE_PARTS.filter(Boolean),six=t=>Array(6).fill(t);
   const keys=CLS_LIST.flatMap(c=>[0,1,2].map(i=>c+i)),clsOf=k=>k.slice(0,-1),tiOf=k=>+k.slice(-1);
