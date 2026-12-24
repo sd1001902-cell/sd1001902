@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-24 · [`0c7a7a83`](https://github.com/sd1001902-cell/sd1001902/commit/0c7a7a83929ed79e0ce72e4081f21fc99afd5b26)。05 入口最近改动 [`0c7a7a83`](https://github.com/sd1001902-cell/sd1001902/commit/0c7a7a83929ed79e0ce72e4081f21fc99afd5b26)，文件哈希 `51a59d1a6017463c932f32f793168973c3e0049f`。
+最近游戏提交 2026-12-24 · [`d95471a6`](https://github.com/sd1001902-cell/sd1001902/commit/d95471a62330cb732ce8f30db5df295c9d31cf31)。05 入口最近改动 [`d95471a6`](https://github.com/sd1001902-cell/sd1001902/commit/d95471a62330cb732ce8f30db5df295c9d31cf31)，文件哈希 `40c726331e940aecf1746f8e2c7e80c39674d3c1`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 沿用法师冰系项链的赠礼机制。三系按来源独立限领，满包转入待领取，不替换身上装备或改动升阶、试炼与战斗数值。
+本次设计记录 · 满级且装等 50 的电脑队友自带当场主修橙装的一阶效果，不占部位、不改装备记录和存档；橙装战斗逻辑由只认玩家改为按出手和挨打的单位判断，蛊卵、魂火按主人分存。英雄蚩尤单列 +12/11/17%；英雄骑士 +54/26/40%，伪王 +40/25/40% 且狂暴 195 → 173 秒；黑龙强甲 0.48 → 0.46、坦克和治疗带队龙心加厚一成，用来抵掉队友橙装多出的输出。
 <!-- /kh:auto -->
 
 ## 2026-12-24 · 队友橙装、英雄蚩尤和王庭两道输出线
