@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="89265cb7f542">
+<meta name="kh-ver" content="813e91b916b5">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -50786,7 +50786,15 @@ $('#cinfo').innerHTML = '<div class="cnm"><b>' + RACE[NEW.race].n + clsN(NEW.cls
 paintIcons($('#s-create'));
 }
 function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
-function dgOpen() { return CH && CH.qd.q11 && CH.lv >= 8 }
+function dgOpen() {
+if (!CH || !(CH.lv >= 8)) return false;
+if (CH.qd?.q11) return true;
+if (CH.lv !== LV_CAP) return false;
+return (CH.cls === 'warrior' && CH.khWarriorTrial === 1) ||
+(CH.cls === 'hunter' && CH.khHunterTrial === 1) ||
+(CH.cls === 'paladin' && CH.khPaladinTrial === 1) ||
+(CH.cls === 'rogue' && CH.khRogueTrial === 1);
+}
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {

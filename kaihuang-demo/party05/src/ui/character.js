@@ -182,7 +182,16 @@ function buildCreate() {
 }
 /* —— 主城 —— */
 function hasDot() { return CH && (talLeft(CH) > 0 || CH.bag.some(id => isUp(CH, id))) }
-function dgOpen() { return CH && CH.qd.q11 && CH.lv >= 8 }
+function dgOpen() {
+  if (!CH || !(CH.lv >= 8)) return false;
+  if (CH.qd?.q11) return true;
+  // 满级兑换角色没有新手任务记录。只认当前角色的标记，不补写任务或发奖励。
+  if (CH.lv !== LV_CAP) return false;
+  return (CH.cls === 'warrior' && CH.khWarriorTrial === 1) ||
+    (CH.cls === 'hunter' && CH.khHunterTrial === 1) ||
+    (CH.cls === 'paladin' && CH.khPaladinTrial === 1) ||
+    (CH.cls === 'rogue' && CH.khRogueTrial === 1);
+}
 const TABS = [['char', '角色'], ['bag', '背包'], ['skill', '技能'], ['tal', '天赋'], ['quest', '任务'], ['set', '设置']];
 function tabDot(k) { return k === 'tal' ? talLeft(CH) > 0 : k === 'bag' ? !!CH.khStash?.length || CH.bag.some(id => isUp(CH, id)) : false }
 function buildCity() {
