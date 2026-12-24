@@ -7,6 +7,7 @@ function skv(u, id, k) {
   if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
   return v;
 }
+function khOrCd(G,u,id){const c=skv(u,id,'cd');return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}      /* 橙装改冷却（combat/orange.js） */
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
@@ -77,6 +78,10 @@ function khFireCost(u,id,base){
 // 炎弹暴击给焰心每 8 秒最多一次（连环爆燃的追加不受限），增伤由 50% 改为 25%，木桩伤害和冰法接近。
 const KH_PYRO_PROC_COST = .4, KH_PYRO_PROC_DMG = 1.25, KH_PYRO_PROC_ICD = 8;
 function khSkillCost(G,u,id) {
+  const c=khSkillCostBare(G,u,id);
+  return khOrHas(u)?Math.max(0,Math.round(khOrFold(G,u,'cost',c,id))):c;      /* 橙装（combat/orange.js） */
+}
+function khSkillCostBare(G,u,id) {
   if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
     return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
   const a=u===G.player && G.khProc && khReady(G,id);
@@ -103,6 +108,16 @@ function khPreValid(G,u,q) {
   return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
 }
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
+  if (khOrHas(u)) {      /* 橙装（combat/orange.js）：放之前给倍数，放完再报一次 */
+    const was = u.khOrK, k = khOrBefore(G, u, id, tg, empowered);
+    u.khOrK = k === 1 ? 0 : k;
+    try { releaseBare(G, u, id, tg, basic, empowered) } finally { u.khOrK = was }
+    khOrCall(G, u, 'after', id, tg, empowered); khOrFlush(G);
+    return;
+  }
+  releaseBare(G, u, id, tg, basic, empowered);
+}
+function releaseBare(G, u, id, tg, basic, empowered) {
   if (!basic) {
     doSkill(G, u, id, tg, empowered);
     if (khBurstKey(G,u)) khBurstAfter(G,u,id,tg);
@@ -127,6 +142,10 @@ function castSk(G, u, id, loud, basic = false) {
   if (!u.alive) return 'dead';
   if (!u.sk.includes(execute?'w_rend':id)) return 'unknown';
   if (u.stun > 0 || u.dash) return fail('stun');
+  if (!basic && khOrHas(u)) {      /* 橙装（combat/orange.js）：先问它要不要自己处理 */
+    const r = khOrCall(G, u, 'use', id, !!loud); if (typeof r === 'string') return r;
+    if (!loud && khOrCall(G, u, 'skip', id) === true) return 'cd';
+  }
   if(execute||id==='w_tear'){
     if(basic||!khWarDps(u)||(id==='w_tear'&&u.flags.khBranch!==2))return fail('unknown');
     const aim=G.byId[u.target];
@@ -186,15 +205,11 @@ function castSk(G, u, id, loud, basic = false) {
   if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if(ct>0 && G.ks)ct*=ksSwift(G);
-  const ice=khOrSkate(G,u);
-  const wake=u.khOr?.awake;
-  if(ct>0&&wake?.until>G.t&&wake.free>0&&khOrReady(G,u)){
-    wake.free--;ct=0;
-  }
-  if(ice)ct/=1.1;
+  if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
+  const ice=khOrHas(u)&&khOrSkate(G,u,id);
   if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
   if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
-  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1)/(ice?1.1:1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+  if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
   if (ct > 0) {
     u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
     if (basic) u.cast.khBasic = true;
@@ -208,7 +223,7 @@ function castSk(G, u, id, loud, basic = false) {
       u.khSpent=cost;
       if(!cost)u.khSuddenUntil=0;
     }
-    u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
+    u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:khOrCd(G,u,id); releaseSkill(G,u,id,tg,basic,use||false);
     if(execute)u.khSpent=0;
   }
   return 'ok';
@@ -223,14 +238,13 @@ function finishCast(G, u) {
   u.cast = null;
   if (u.res < c.cost) { u.act = ''; return }
   // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
-  u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : skv(u,c.id,'cd'); releaseSkill(G, u, c.id, tg, c.khBasic);
+  u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {
   if(id==='r_exec'&&u.flags?.khForm==='rogue0'&&khLegendReady(G,u))khLegendState(u).hit=0;
   if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
 
-  if(id==='m_chain'&&u.stk?.id==='charge'&&u.stk.n>=t2charge(u))khOrStake(G,u,tg);
   if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
   const bk=khBurstKey(G,u);
   const talentK=(id==='r_cut'||id==='r_stab') ? 1+.04*(u.flags.t_cutpower||0) :
@@ -272,10 +286,6 @@ function khBodySkill(G, u, id, tg, empowered=false) {
       let dx = u.mx, dy = u.my; const L = id === 'h_roll' ? 150 : 175;
       if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face); if (id === 'h_roll') { dx = -dx; dy = -dy } }
       const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
-      if(id==='m_blink'&&u.khOr?.key==='mage2'&&khOrReady(G,u)){
-        const f=u.khOr.list.find(f=>f.until>G.t);
-        if(f){f.x=u.x;f.y=u.y}
-      }
     } break;
     case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
     case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;

@@ -63,6 +63,7 @@ function botAct(G, u, tg, foes, still, holdPosition=false) {
     if(!tg.alive)return;
   }
   if(u.kind==='bot')khBotBurst(G,u,tg,still);
+  if(khOrHas(u)&&khOrWant(G,u,tg,foes,still))return;      /* 橙装改了打法的那几招先问（combat/orange.js） */
   // 冰系套装的冰刺在站定和走位时都优先，再用寒弹填空。只走正常施法、法力与冷却。
   if((u.kind==='bot'||G.auto)&&u.cls==='mage'&&u.flags.khSu4&&khSuKey(u)==='mage1'&&
      !u.queue&&!u.cast&&!u.kb&&!u.dash&&!(u.gcd>0||u.swal>0||u.stun>0||u.cds.m_ice>0)&&

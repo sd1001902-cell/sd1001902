@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="e139424aa72a">
+<meta name="kh-ver" content="6725c35b8fca">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2406,7 +2406,6 @@ if (!G.opts.noev) G.ev.push(o);
 if(o.k==='wipe')khOrReset(G);
 if(o.k==='wipe'){khSuReset(G);khLegendReset(G)}
 if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
-if (o.k==='sk'||o.k==='finish'){const who=G.byId[o.u];if(who?.flags?.khOrange)khOrAct(G,who,o)}
 if (o.k==='sk'||o.k==='finish'||o.k==='t2') {
 const who=G.byId?.[o.u];
 if(who?.flags?.khSu2||who?.flags?.khSu4||who?.flags?.khSu6)khSuAct(G,who,o);
@@ -2466,7 +2465,8 @@ function critChance(G, src, tg, o) {
 const bk=khBurstKey(G,src);
 if ((bk==='m_winter' && o.khFrom==='m_ice') || o.crit || o.khFrom==='m_shatter' || (o.khFrom==='m_bolt' && khArcKindled(G,src))) return 2; const f = src.flags || {};
 const c2 = src.t2 ? tal2Crit(G, src, tg, o) : 0; if (c2 >= 2) return 2;
-return c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
+const cor=khOrHas(src)?khOrFold(G,src,'crit',0,tg,o,khOrSkill(G,src,o)):0;
+return cor + c2 + src.crit + (src.flags?.khSu2||src.khSu?khV2Crit(G,src,tg,o):0) + (hasBuff(src, 'shcrit') ? khShadowCrit(f) : 0) + (bk==='w_riot' ? .25 : 0) + (G.pb.m_wit > 0 ? .03 : 0) + (hasBuff(src, 'berserk') ? .3 : 0) + (f.shatter && (hasBuff(tg, 'chill') || hasBuff(tg, 'slow') || hasBuff(tg, 'root')) ? .4 : 0);
 }
 function khShadowOverflow(G,u) {
 if (u.cls!=='rogue' || !hasBuff(u,'shcrit')) return 0;
@@ -2500,7 +2500,7 @@ khClear(G,'m_pyro');
 }
 if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.flags?.khForm||G.player.flags?.khWeapon!==ps.flags?.khWeapon)khLegendReset(G);
 if(G.ks?.go&&G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';
-if(G.player.flags?.khOrange!==ps.flags?.khOrange||G.player.flags?.khOrT!==ps.flags?.khOrT)khOrReset(G);
+if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G);
 if(String(G.player.flags?.khSuC)!==String(ps.flags?.khSuC)||G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
 const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;
 u.thr = C.thr * (1 + (ps.thrK || 0)); u.spd = C.spd * (1 + (ps.spdK || 0)); u.resRegen = C.res.regen * (1 + (ps.regenK || 0)); u.rageK = 1 + (ps.rageK || 0); heroExtra(G, u, ps);
@@ -2562,7 +2562,7 @@ if (!o.khEcho && src && src.team === 0 && tg.team === 1) amt *= heroMul(G, src, 
 else if (tg.team === 0) {
 if (hasBuff(tg, 'immune')) { ev(G, { k: 'miss', t: tg.id }); return 0 }
 if(G.khBurst||G.kind==='dungeon')amt*=khBurstTaken(G,tg);
-if (tg.khOrDrT > G.t) amt *= 1 - tg.khOrDr;
+if (khOrHas(tg) && !o.khEcho) amt = khOrFold(G, tg, 'taken', amt, src, o);
 if(G.player?.khSoul?.until>G.t)amt*=khLegendTaken(G,tg);
 if (G.pb.pl_bless > 0) amt *= .95; if (hasBuff(tg, 'bell')) amt *= .4;
 if (o.melee && src?.alive && hasBuff(tg, 'reflect')) o.khReflected=1;
@@ -2573,6 +2573,7 @@ if (G.dmgT && tg.team === 0 && !o.ksAff) amt *= dgTalHit(G, tg);
 if (G.night && o.av && tg.team === 0 && src?.kind === 'boss' && !isTank(G, tg)) amt = Math.min(amt, tg.hpMax * .9);
 if (G.night?.brand && tg.team === 0) amt *= ntBrandK(G, tg);      /* 永夜王庭：关键失误叠的永夜烙印，本场受伤提高（night.js） */      /* 副本、团本：队友点了天赋，挨的打跟着乘（24_bottal.js 的 DG_TALD） */      /* 前四个五人本：带着「破绽」再吃该躲的，挨得更重（24_cost.js） */
 if (G.ks && tg.team === 0) amt *= ksHitK(G, src, tg, o);
+if (khOrHas(src) && tg.team !== src.team) amt = khOrAmount(G, src, tg, amt, o);
 let d = o.raw ? amt : amt * src.pow * src.dmgK;
 if(tg.sec && !(d=khGuard(G,src,tg,d,o)))return 0;
 if (o.phys && tg.armor) d *= 1 - tg.armor;
@@ -2630,11 +2631,12 @@ if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
 ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0 });
 if (o.av && tg === G.player) G.st.hitZone++;
-if (src?.flags?.khOrange || tg.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);
+if (khOrHas(src) || khOrHas(tg)) khOrHit(G, src, tg, d + abs, crit, o);
 if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);
 if (tg.team === 0) G.calm = 0;
 if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);
 if(pathBroken && tg.cls==='paladin')khHolyRevenge(G,tg);
+if (tg.hp <= 0 && tg.team===0 && khOrHas(tg) && khOrCall(G, tg, 'lethal', src, d, o) === true) return crit ? -d - 1 : d;
 if (tg.hp <= 0) kill(G, tg, src);
 else if(!o.khWeapon&&khBurstKey(G,src))khBurstHit(G,src,tg,d,crit,o);
 if(G.ks && src?.team===0 && tg.team===1 && tg.alive && tg.hp>0 && d>0 &&
@@ -2645,6 +2647,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
 const suit=!legend&&src&&(src.flags?.khSu2||src.khSu);
 const k=suit&&(effect||src.khV2Id||khOrSrc(G,src));
 if(suit)amt*=khV2Call(G,src,'healMul',tg,raw,periodic,k)??1;
+if(khOrHas(src)&&!legend)amt=khOrFold(G,src,'healMul',amt,tg,raw,periodic,khOrSrc(G,src));
 if (G.kind === 'arena') amt *= arenaHealK(G, src);
 if (G.kind === 'bg') amt *= bgHealK(G, src);
 const bk=khBurstKey(G,src);
@@ -2669,7 +2672,7 @@ ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player
 if(legend)return v;
 if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
 if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
-if(src?.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);
+if(khOrHas(src))khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);
 if(suit)khV2Call(G,src,'heal',tg,v,raw,periodic,k,Math.round(raw?amt:amt*src.pow));
 return v;
 }
@@ -2734,6 +2737,7 @@ return r;
 }
 function addProj(G, src, tg, kind, spd, o) {
 const p = Object.assign({ id: G.nid++, k: kind, x: src.x, y: src.y, px: src.x, py: src.y, tid: tg.id, s: src.id, spd, dmg: 0, phys: 0, slow: 0 }, o);
+if (src.khOrK && p.dmg) p.dmg *= src.khOrK;
 if(src===G.player && G.khPathState?.id){p.khSkill=G.khPathState.id;p.khBoost=G.khPathState.a||null}
 if (src.khBasicAct) p.khBasic = true;
 G.proj.push(p);
@@ -2746,6 +2750,7 @@ if (k === 'cast') { if (v <= 0) return 0; return Math.max(.3, v + (m.cast || 0))
 if (k === 'cost') return Math.floor(v * (1 + (m.cost || 0)) + .5);
 return v;
 }
+function khOrCd(G,u,id){const c=skv(u,id,'cd');return khOrHas(u)?Math.max(0,khOrFold(G,u,'cd',c,id)):c}
 const skb = (u, id, k) => { const m = u.mods && u.mods[id]; return m && m[k] ? m[k] : 0 };
 function nearestEnemy(G, u, eng) { let best = null, bd = 1e9; for (const e of G.units) if (e.team !== u.team && e.alive && !e.reset && (!eng || e.combat)) { const d = dist(u, e) - e.r; if (d < bd) { bd = d; best = e } } return best }
 function pickAlly(G, u, id) {
@@ -2807,6 +2812,10 @@ return base;
 }
 const KH_PYRO_PROC_COST = .4, KH_PYRO_PROC_DMG = 1.25, KH_PYRO_PROC_ICD = 8;
 function khSkillCost(G,u,id) {
+const c=khSkillCostBare(G,u,id);
+return khOrHas(u)?Math.max(0,Math.round(khOrFold(G,u,'cost',c,id))):c;
+}
+function khSkillCostBare(G,u,id) {
 if(id==='w_execute'||(id==='w_rend'&&khWarExecute(G,u,G.byId[u.target])))
 return khWarSudden(G,u)?0:Math.max(20,Math.min(50,Math.floor(u.res)));
 const a=u===G.player && G.khProc && khReady(G,id);
@@ -2832,6 +2841,16 @@ const tg = G.byId[q.tid];
 return !!(u.target === q.tid && tg?.alive && !tg.reset && tg.team !== u.team && (!q.engaged || tg.combat));
 }
 function releaseSkill(G, u, id, tg, basic, empowered = false) {
+if (khOrHas(u)) {
+const was = u.khOrK, k = khOrBefore(G, u, id, tg, empowered);
+u.khOrK = k === 1 ? 0 : k;
+try { releaseBare(G, u, id, tg, basic, empowered) } finally { u.khOrK = was }
+khOrCall(G, u, 'after', id, tg, empowered); khOrFlush(G);
+return;
+}
+releaseBare(G, u, id, tg, basic, empowered);
+}
+function releaseBare(G, u, id, tg, basic, empowered) {
 if (!basic) {
 doSkill(G, u, id, tg, empowered);
 if (khBurstKey(G,u)) khBurstAfter(G,u,id,tg);
@@ -2853,6 +2872,10 @@ const sk = hex ? T2_HEX : fireLock ? T2_FIRE_RING : SK[id], fail = why => { if (
 if (!u.alive) return 'dead';
 if (!u.sk.includes(execute?'w_rend':id)) return 'unknown';
 if (u.stun > 0 || u.dash) return fail('stun');
+if (!basic && khOrHas(u)) {
+const r = khOrCall(G, u, 'use', id, !!loud); if (typeof r === 'string') return r;
+if (!loud && khOrCall(G, u, 'skip', id) === true) return 'cd';
+}
 if(execute||id==='w_tear'){
 if(basic||!khWarDps(u)||(id==='w_tear'&&u.flags.khBranch!==2))return fail('unknown');
 const aim=G.byId[u.target];
@@ -2910,15 +2933,11 @@ if(takeBasic)cancelCast(G,u);
 if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
 if(ct>0&&u.sec)ct*=u.sec.speed;
 if(ct>0 && G.ks)ct*=ksSwift(G);
-const ice=khOrSkate(G,u);
-const wake=u.khOr?.awake;
-if(ct>0&&wake?.until>G.t&&wake.free>0&&khOrReady(G,u)){
-wake.free--;ct=0;
-}
-if(ice)ct/=1.1;
+if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));
+const ice=khOrHas(u)&&khOrSkate(G,u,id);
 if (ct > 0 && !ice && (u.mx !== 0 || u.my !== 0)) return fail('moving');
 if (tg && tg !== u) u.face = datan2(tg.y - u.y, tg.x - u.x);
-if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1)/(ice?1.1:1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
+if (sk.gcd) { u.gcd = GCD * (u.sec?.speed||1) * (G.ks?ksSwift(G):1); if (basic || u.khBasicGcd) u.khBasicGcd = basic }
 if (ct > 0) {
 u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
 if (basic) u.cast.khBasic = true;
@@ -2932,7 +2951,7 @@ if(execute){
 u.khSpent=cost;
 if(!cost)u.khSuddenUntil=0;
 }
-u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:skv(u,id,'cd'); releaseSkill(G,u,id,tg,basic,use||false);
+u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:khOrCd(G,u,id); releaseSkill(G,u,id,tg,basic,use||false);
 if(execute)u.khSpent=0;
 }
 return 'ok';
@@ -2945,13 +2964,12 @@ tg.team === u.team || tg.reset || tg.fly || tg.down > 0 || tg.m7down || tg.def?.
 )))) return cancelCast(G, u);
 u.cast = null;
 if (u.res < c.cost) { u.act = ''; return }
-u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : skv(u,c.id,'cd'); releaseSkill(G, u, c.id, tg, c.khBasic);
+u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {
 if(id==='r_exec'&&u.flags?.khForm==='rogue0'&&khLegendReady(G,u))khLegendState(u).hit=0;
 if (G.raid && u === G.player && !u.khBasicAct) { G.khSwingUntil = G.t + 6; if (G.khDuty) khRaidActive(G) }
-if(id==='m_chain'&&u.stk?.id==='charge'&&u.stk.n>=t2charge(u))khOrStake(G,u,tg);
 if (u.flags.charge && !SK[id].buff) addStk(u, 'charge', 4 + (u.flags.t_chargemax || 0), 4);
 const bk=khBurstKey(G,u);
 const talentK=(id==='r_cut'||id==='r_stab') ? 1+.04*(u.flags.t_cutpower||0) :
@@ -2993,10 +3011,6 @@ case 'm_blink': case 'h_roll': {
 let dx = u.mx, dy = u.my; const L = id === 'h_roll' ? 150 : 175;
 if (dx === 0 && dy === 0) { dx = dcos(u.face); dy = dsin(u.face); if (id === 'h_roll') { dx = -dx; dy = -dy } }
 const ox = u.x, oy = u.y; u.x += dx * L; u.y += dy * L; clampB(G, u); rmBuff(u, 'slow'); u.px = u.x; u.py = u.y; ev(G, { k: 'blink', u: u.id, ox, oy, roll: id === 'h_roll' ? 1 : 0 });
-if(id==='m_blink'&&u.khOr?.key==='mage2'&&khOrReady(G,u)){
-const f=u.khOr.list.find(f=>f.until>G.t);
-if(f){f.x=u.x;f.y=u.y}
-}
 } break;
 case 'm_meteor': G.proj.push({ id: G.nid++, k: 'meteor', x: tg.x, y: tg.y, px: tg.x, py: tg.y, t: .5, s: u.id, tid: tg.id, dmg: 1250 * m * u.pow }); engage(G, tg, u); break;
 case 'h_aim': addProj(G, u, tg, 'arrow', 950, { dmg: 360 * m * u.pow, phys: 1, big: 1, khFrom:id }); u.steady = 0; u.act = 'shoot'; break;
@@ -3785,6 +3799,7 @@ castSk(G,u,'w_bash');
 if(!tg.alive)return;
 }
 if(u.kind==='bot')khBotBurst(G,u,tg,still);
+if(khOrHas(u)&&khOrWant(G,u,tg,foes,still))return;
 if((u.kind==='bot'||G.auto)&&u.cls==='mage'&&u.flags.khSu4&&khSuKey(u)==='mage1'&&
 !u.queue&&!u.cast&&!u.kb&&!u.dash&&!(u.gcd>0||u.swal>0||u.stun>0||u.cds.m_ice>0)&&
 tg?.id===u.target&&khOrFoe(tg)&&khSuOn(G,u)&&castSk(G,u,'m_ice')==='ok')return;
@@ -4031,7 +4046,7 @@ const tg = G.byId[u.dash.tid]; u.dash.t += dt;
 if (!tg || !tg.alive || u.dash.t > .8) u.dash = null;
 else { const dx = tg.x - u.x, dy = tg.y - u.y, d = len2(dx, dy), stop = tg.r + u.r + 8; if (d <= stop + 2) u.dash = null; else { const st = Math.min(1500 * dt, d - stop); u.x += dx / d * st; u.y += dy / d * st; u.face = datan2(dy, dx); u.moving = 1; u.walk += st * .11 } }
 } else if ((u.mx !== 0 || u.my !== 0) && u.stun <= 0 && !hasBuff(u, 'root')) {
-if (u.cast&&!khOrSkate(G,u)) cancelCast(G, u);
+if (u.cast&&!khOrSkate(G,u,u.cast.id)) cancelCast(G, u);
 let sp = u.spd * (typeof khRideSpeed==='function'?khRideSpeed(G,u):1); if (hasBuff(u, 'slow')) sp *= .6;
 { const s2 = sp * (u.team === 0 && G.pb.h_horn > 0 ? 1.08 : 1); u.x += u.mx * s2 * dt; u.y += u.my * s2 * dt } u.moving = 1; u.walk += sp * len2(u.mx, u.my) * dt * .11;
 if (u.team === 0 || !u.combat) u.face = datan2(u.my, u.mx);
@@ -13970,31 +13985,88 @@ if (typeof botAI === 'function') { const f = botAI; botAI = function (G) { retur
 if (typeof mechTick === 'function') { const f = mechTick; mechTick = function (G) { return ledClean(G, f, this, arguments) } }
 if (typeof skillTick === 'function') { const f = skillTick; skillTick = function (G) { return ledClean(G, f, this, arguments) } }
 if (typeof dungeonTick === 'function') { const f = dungeonTick; dungeonTick = function (G) { return ledClean(G, f, this, arguments) } }
-const KH_OR_NAME={warrior0:'龟甲',warrior1:'开天',warrior2:'血浪',paladin0:'金纹',paladin1:'金乌',paladin2:'神将',
-hunter0:'鹰羽',hunter1:'灵狼',hunter2:'毒沼',rogue0:'影印',rogue1:'蛊卵',rogue2:'影分身',
-priest0:'青莲',priest1:'金莲',priest2:'魂火',mage0:'凤火',mage1:'寒髓',mage2:'雷环'};
-const khOrKeyId=k=>'khor_'+k.slice(0,-1)+'_'+k.slice(-1);
+const KH_ORX=Object.create(null);
+function khOrDefine(key,table){KH_ORX[key]=table}
+const khOrKeyId=k=>k.endsWith('C')?'khor_common_'+k.slice(0,-1):'khor_'+k.slice(0,-1)+'_'+k.slice(-1);
 function khOrReady(g,u){
-return !!u&&(u===g.player||u.kind==='bot'&&u.team===0)&&u.alive&&!!u.flags?.khOrange&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
+return !!u&&(u===g.player||u.kind==='bot'&&u.team===0)&&u.alive&&!!(u.flags?.khOrange||u.flags?.khOrCom)&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
 }
+function khOrFresh(key,tier){return {key,id:khOrKeyId(key),tier,n:0,sum:0,list:[]}}
 function khOrState(u){
-const k=u.flags.khOrange;
-if(!u.khOr||u.khOr.key!==k)u.khOr={key:k,id:khOrKeyId(k),n:0,sum:0,list:[]};
+const k=u.flags.khOrange,t=u.flags.khOrT||1;
+if(!u.khOr||u.khOr.key!==k||u.khOr.tier!==t)u.khOr=khOrFresh(k,t);
 return u.khOr
 }
+function khOrCState(u){
+const k=u.flags.khOrCom+'C',t=u.flags.khOrComT||1;
+if(!u.khOrC||u.khOrC.key!==k||u.khOrC.tier!==t)u.khOrC=khOrFresh(k,t);
+return u.khOrC
+}
+function khOrCall(g,u,name,...a){
+const f=u?.flags;if(!f||!(f.khOrange||f.khOrCom)||g.khOrBusy||!khOrReady(g,u))return;
+let r;
+const core=f.khOrange&&KH_ORX[f.khOrange],com=f.khOrCom&&KH_ORX[f.khOrCom+'C'];
+if(core?.[name]){const v=core[name](g,u,khOrState(u),...a);if(v!==undefined)r=v}
+if(com?.[name]){const v=com[name](g,u,khOrCState(u),...a);if(v!==undefined)r=v}
+return r
+}
+function khOrFold(g,u,name,x,...a){
+const f=u?.flags;if(!f||!(f.khOrange||f.khOrCom)||g.khOrBusy||!khOrReady(g,u))return x;
+const core=f.khOrange&&KH_ORX[f.khOrange],com=f.khOrCom&&KH_ORX[f.khOrCom+'C'];
+if(core?.[name]){const v=core[name](g,u,khOrState(u),x,...a);if(Number.isFinite(v))x=v}
+if(com?.[name]){const v=com[name](g,u,khOrCState(u),x,...a);if(Number.isFinite(v))x=v}
+return x
+}
+const khOrHas=u=>!!(u?.flags&&(u.flags.khOrange||u.flags.khOrCom));
+function khOrBefore(g,u,id,tg,emp){
+const f=u.flags;let k=1;
+if(!khOrReady(g,u)||g.khOrBusy)return 1;
+for(const [key,state] of [[f.khOrange,khOrState],[f.khOrCom&&f.khOrCom+'C',khOrCState]]){
+const h=key&&KH_ORX[key];if(!h?.before)continue;
+const v=h.before(g,u,state(u),id,tg,emp);if(Number.isFinite(v)&&v>0)k*=v
+}
+return k
+}
+function khOrAmount(g,u,t,amt,o){
+if(o.khOr||o.khEcho&&!o.khSkill||t.team===u.team)return amt;
+if(u.khOrK&&!o.khPeriodic&&!o.khPoison)amt*=u.khOrK;
+return khOrFold(g,u,'mul',amt,t,o,khOrSkill(g,u,o))
+}
+function khOrHit(g,src,tg,v,crit,o){
+if(o.khOr||g.khOrBusy)return;
+if(khOrHas(tg)&&src&&src.team!==tg.team&&v>0&&tg.hp>0)khOrCall(g,tg,'hurt',src,v,o);
+if(khOrHas(src)&&tg!==src&&tg.team!==src.team&&v>0)khOrCall(g,src,'hit',tg,v,crit,o,khOrSkill(g,src,o))
+}
+function khOrHeal(g,P,tg,v,full,raw,periodic){
+if(g.khOrBusy)return;
+khOrCall(g,P,'heal',tg,v,full,raw,periodic,khOrSrc(g,P))
+}
+function khOrSkate(g,u,id){
+if(!khOrHas(u)||u.stun>0||u.kb||u.dash||u.swal>0)return false;
+return khOrCall(g,u,'move',id||u.cast?.id||'')===true
+}
+function khOrWant(g,u,tg,foes,still){
+if(u.cast||u.gcd>0||u.stun>0||u.dash||u.swal>0||!tg?.alive||tg.reset)return false;
+const f=u.flags;if(!khOrReady(g,u))return false;
+for(const [key,state] of [[f.khOrange,khOrState],[f.khOrCom&&f.khOrCom+'C',khOrCState]]){
+const h=key&&KH_ORX[key];
+if(h?.want?.(g,u,state(u),tg,foes,still)===true)return true
+}
+return false
+}
 function khOrSrc(g,u){const L=g.led;return L&&L.cu===u.id?L.ck||'':''}
-const khOrEgg=(t,u)=>t?.khOrEggs?.[u.id]||0,khOrLamp=(t,u)=>t?.khOrLamps?.[u.id]?.n||0;
+function khOrSkill(g,u,o){return o.khAuto?'auto':o.khFang?'pet':o.khSkill||o.khFrom||khOrSrc(g,u)}
 function khOrFoe(e){return !!e&&e.team===1&&e.alive&&!e.reset&&!e.fly&&!(e.down>0)}
 function khOrFoes(g,x,y,r,skip){
 return g.units.filter(e=>e!==skip&&khOrFoe(e)&&e.combat&&len2(e.x-x,e.y-y)-e.r<=r)
 }
 function khOrPulse(g,u,t,kind,pts,extra){
 if(u!==g.player&&kind==='charge')return;
-ev(g,Object.assign({k:'khOr',kind,key:u.flags.khOrange,u:u.id,t:t?.id||u.id,x:t?.x??u.x,y:t?.y??u.y,pts:pts||0},extra||null))
+ev(g,Object.assign({k:'khOr',kind,key:u.flags.khOrange||u.flags.khOrCom+'C',u:u.id,t:t?.id||u.id,x:t?.x??u.x,y:t?.y??u.y,pts:pts||0},extra||null))
 }
 function khOrQueue(g,u,t,amt,o){
 if(!(amt>=1)||!khOrFoe(t))return;
-(g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:o?.thr||1});
+(g.khOrQ||(g.khOrQ=[])).push({u,t,amt:Math.round(amt),thr:o?.thr||1,led:o?.s?.id||''});
 }
 function khOrFlush(g){
 if(g.khOrBusy||g.khOrDepth>0||!g.khOrQ?.length)return;
@@ -14009,10 +14081,10 @@ if(g.led)ledRun(g,u,q.led||u.khOr?.id||'other',dealDmg,null,args,0);else dealDmg
 }
 }finally{g.khOrQ.length=0;g.khOrBusy=0}
 }
-function khOrHealTo(g,u,v,amt){
+function khOrHealTo(g,u,v,amt,s){
 if(!v?.alive||!(amt>=1))return 0;
 g.khOrBusy=(g.khOrBusy||0)+1;
-try{return g.led?ledRun(g,u,u.khOr?.id||'other',healU,null,[g,u,v,amt,1],0):healU(g,u,v,amt,1)}
+try{return g.led?ledRun(g,u,s?.id||u.khOr?.id||'other',healU,null,[g,u,v,amt,1],0):healU(g,u,v,amt,1)}
 finally{g.khOrBusy--}
 }
 function khOrLow(g,n,from,r){
@@ -14026,385 +14098,39 @@ const x=e.x-a.x,y=e.y-a.y,al=x*dx+y*dy;
 return al>0&&al<len&&Math.abs(x*dy-y*dx)<e.r+w
 })
 }
-function khOrSpikeNeed(g,u){return u.flags.khOrT>=3&&khBurstKey(g,u)==='m_winter'?6:10}
-function khOrIce(g,p,t,amt){
-const s=p.khOr,d=Math.max(1,dist(p,t)),dx=(t.x-p.x)/d,dy=(t.y-p.y)/d;
-const ice={x:p.x,y:p.y,dx,dy,until:g.t+6};
-if(p.flags.khOrT>=3)ice.echo={at:g.t+.4,amt:amt*.35,tid:t.id};
-s.list.push(ice);if(s.list.length>2)s.list.shift();
+function khOrShield(g,u,t,amount,dur,kind,s){
+if(!t?.alive||!(amount>=1))return;
+if(t.khOrShT>g.t&&t.khOrSh>=amount&&t.khOrShK!==kind)return;
+t.khOrSh=Math.round(amount);t.khOrShT=g.t+dur;t.khOrShK=kind;t.khOrShBy=u.id;t.khOrShAbs=0;t.khOrShId=s?.id||''
 }
-function khOrSkate(g,u){
-if(u?.flags?.khOrange!=='mage1'||!(u.flags.khOrT>=2)||!khOrReady(g,u)||u.stun>0||u.kb||u.dash||u.swal>0)return false;
-const s=u.khOr;if(!s)return false;
-for(const f of s.list){
-if(f.until<=g.t)continue;
-const x=u.x-f.x,y=u.y-f.y,h=x*f.dx+y*f.dy;
-if(h>=-5&&h<=640&&Math.abs(x*f.dy-y*f.dx)<=45){
-s.grace=Math.min(g.t+.18,f.until);
-return true;
-}
-}
-return s.grace>g.t;
-}
-function khOrFireEnd(g,p,s){
-const f=s.fire,t=g.byId[f.tid];s.fire=null;
-if(f.sum<1)return;
-if(khOrFoe(t)){f.x=t.x;f.y=t.y;khOrQueue(g,p,t,f.sum)}
-for(const e of khOrFoes(g,f.x,f.y,130,t))khOrQueue(g,p,e,f.sum*.5);
-if(p.flags.khOrT>=2){
-const near=khOrFoes(g,f.x,f.y,240,t).sort((a,b)=>dist(f,a)-dist(f,b)).slice(0,2);
-for(const e of near)khOrQueue(g,p,e,f.sum*.2);
-if(p.flags.khOrT>=3)s.bird={tid:f.tid,until:g.t+8};
-}
-khOrPulse(g,p,null,'phoenix',Math.round(f.sum),{x:f.x,y:f.y})
-}
-function khOrFireHit(g,p,t,v,crit,o,k,s){
-const tier=p.flags.khOrT;
-if(k==='m_pyro'&&o.khFrom==='m_pyro'){
-if(tier>=2&&s.fire?.sum>=1)khOrFireEnd(g,p,s);
-if(!s.fire){
-s.fire={tid:t.id,until:g.t+6,cap:g.t+10,sum:0,x:t.x,y:t.y};khOrPulse(g,p,t,'mark')
-}
-}else if(k==='m_bolt'&&o.khFrom==='m_bolt'){
-if(s.fire?.tid===t.id){
-if(crit&&tier>=2)s.fire.until=Math.min(s.fire.until+1,s.fire.cap);
-s.fire.sum+=v*(tier>=2?.47:.5);khOrPulse(g,p,t,'feed',Math.round(s.fire.sum))
-}
-if(s.bird?.until>g.t){
-const v0=g.byId[s.bird.tid],aim=khOrFoe(v0)&&v0.combat?v0:t;
-s.bird.tid=aim.id;khOrQueue(g,p,aim,v*.08);
-khOrPulse(g,p,aim,'dive',1,{fx:aim.x+36,fy:aim.y-36});
-}
-}
-}
-function khOrStake(g,p,t){
-if(!(p.flags?.khOrT>=2)||p.flags.khOrange!=='mage2'||!khOrReady(g,p)||!khOrFoe(t))return;
-const s=khOrState(p);
-s.list=s.list.filter(f=>f.until>g.t).slice(-1);
-const dx=s.list.length&&s.list[0].x<t.x?45:-45;
-s.list.push({x:t.x+dx,y:t.y,until:g.t+8});
-khOrPulse(g,p,t,'stake',s.list.length);
-}
-function khOrLightning(g,p,t,s,amt){
-const strikes=new Set(),posts=s.list.filter(f=>f.until>g.t);
-for(const f of posts){
-const aim=khOrFoes(g,f.x,f.y,150).sort((a,b)=>dist(f,a)-dist(f,b))[0];
-if(!aim)continue;
-khOrQueue(g,p,aim,amt);strikes.add(aim);
-khOrPulse(g,p,aim,'spark',1,{fx:f.x,fy:f.y});
-}
-if(posts.length===2)for(const e of khOrLine(g,posts[0],posts[1],Math.min(450,dist(...posts)),35)){
-if(!strikes.has(e))khOrQueue(g,p,e,amt*.5);
-}
-if(p.flags.khOrT>=3){
-s.dragons=(s.dragons||0)+1;
-if(s.dragons%3===0){
-s.awake={until:g.t+6,next:g.t+1,hits:6,free:3,amt:amt*.72};
-khOrPulse(g,p,t,'awake');
-}
-}
-}
-function khOrMagicTick(g,p,s){
-const t=g.byId[p.target];
-if(s.key==='mage0'){
-if(s.bird){
-if(g.t>=s.bird.until)s.bird=null;
-else if(!khOrFoe(g.byId[s.bird.tid])&&khOrFoe(t)&&t.combat)s.bird.tid=t.id;
-}
-const f=s.fire;if(!f)return;
-const v=g.byId[f.tid];if(khOrFoe(v)){f.x=v.x;f.y=v.y}
-if(g.t>=f.until||!khOrFoe(v))khOrFireEnd(g,p,s);
-return;
-}
-if(s.key==='mage1')for(const f of s.list){
-const echo=f.echo;if(!echo||echo.at>g.t)continue;
-f.echo=null;
-const end={x:f.x+640*f.dx,y:f.y+640*f.dy};
-for(const e of khOrLine(g,f,end,640,34))khOrQueue(g,p,e,e.id===echo.tid?echo.amt:echo.amt*.5);
-khOrPulse(g,p,null,'echo',1,{fx:f.x,fy:f.y,x:end.x,y:end.y});
-}
-if(s.list.length&&s.list[0].until<=g.t)s.list=s.list.filter(f=>f.until>g.t);
-const a=s.awake;
-if(a?.hits&&a.next<=g.t+1e-7){
-a.next++;a.hits--;
-if(khOrFoe(t)&&t.combat){khOrQueue(g,p,t,a.amt);khOrPulse(g,p,t,'spark',1,{fx:p.x,fy:p.y})}
-}
-if(a&&a.until<=g.t+1e-7)s.awake=null;
-}
-function khOrHit(g,src,tg,v,crit,o){
-if(o.khOr||g.khOrBusy)return;
-if(tg.flags?.khOrange==='warrior0'&&khOrReady(g,tg)){
-const s=khOrState(tg);
-if(src&&src.team!==tg.team&&v>0&&s.n<10){s.n++;if(s.n%2===0||s.n===10)khOrPulse(g,tg,tg,'charge',s.n)}
-}
-const P=src;
-if(!P?.flags?.khOrange||tg===P||!(v>0)||tg.team===P.team||!khOrReady(g,P))return;
-const s=khOrState(P),key=s.key;
-const k=khOrSrc(g,P),once=()=>s.fired===g.tick?false:(s.fired=g.tick,true);
-const execute=o.khFrom==='w_execute'&&o.melee&&!o.khPeriodic&&!o.khExtra&&!o.khEcho&&!o.raw;
-switch(key){
-case 'warrior0':
-if(k==='w_bash'&&s.n>0&&once()){
-const n=s.n;s.n=0;P.khOrDr=.015*n;P.khOrDrT=g.t+6;
-khOrQueue(g,P,tg,v*.2*n,{thr:2});addThreat(tg,P,v*P.thr);
-khOrPulse(g,P,tg,'turtle',n)
-}
-break;
-case 'warrior1':
-if(execute&&hasBuff(tg,'w_tear',P.id)?.t>0&&hasBuff(tg,'w_deep',P.id)?.t>0&&once()){
-khOrQueue(g,P,tg,v*.10);khOrPulse(g,P,tg,'axe')
-}else if(k==='w_cleave'&&s.ready&&once()){
-s.used=g.tick;khOrQueue(g,P,tg,v);
-for(const e of khOrFoes(g,P.x,P.y,190,tg)){
-const a=Math.abs(((datan2(e.y-P.y,e.x-P.x)-P.face+PI*3)%(PI*2))-PI);
-if(a<1.1)khOrQueue(g,P,e,v*.5)
-}
-khOrPulse(g,P,tg,'axe')
-}
-break;
-case 'warrior2':
-if((k==='w_bloodblade'||execute)&&once()){
-const n=P.stk?.id==='fury'?P.stk.n:0;if(!n)break;
-const amt=v*(execute?.02:.06)*n;khOrQueue(g,P,tg,amt);
-for(const e of khOrLine(g,P,tg,460,30,tg))khOrQueue(g,P,e,amt);
-khOrPulse(g,P,tg,'wave',n,{fx:P.x,fy:P.y})
-}
-break;
-case 'paladin0':
-if(k==='pl_ground'&&!(s.cd>g.t)){
-if(++s.n>=30){
-s.n=0;s.cd=g.t+15;
-P.khOrSh=Math.round(P.hpMax*.12);P.khOrShT=g.t+10;P.khOrShK='oath';P.khOrShBy=P.id;P.khOrShAbs=0;
-khOrPulse(g,P,P,'oath')
-}else if(s.n%10===0)khOrPulse(g,P,P,'charge',s.n)
-}
-break;
-case 'paladin2':
-if(k==='pl_strike'&&o.melee)s.strike=s.strike?s.strike*.75+v*.25:v;
-if(k==='pl_judge'&&once()){
-const b=hasBuff(tg,'seal');
-if(b&&b.n>=3){
-const fresh=!(s.guard?.until>g.t);
-s.guard={until:g.t+8,next:fresh?g.t+.6:s.guard.next,tid:tg.id};
-khOrPulse(g,P,P,'guard',fresh?1:0)
-}
-}
-break;
-case 'hunter0':
-if(k==='h_aim'&&!o.khEcho&&!o.khPeriodic&&tg.id===P.target){
-s.list.push(v*.2);if(s.list.length>3)s.list.shift();
-khOrPulse(g,P,P,'charge',s.list.length)
-}
-break;
-case 'hunter1':
-if(k==='pet'&&tg.id===P.pet?.tid){
-const n=s.list.filter(t=>t>g.t).length;
-if(n){khOrQueue(g,P,tg,v*.3*n);if(!(s.fx>g.t)){s.fx=g.t+1.2;khOrPulse(g,P,tg,'cub',n)}}
-}
-break;
-case 'hunter2':
-if(k==='h_bomb'&&once()){
-s.list.push({x:tg.x,y:tg.y,dps:v*.15,until:g.t+6,next:g.t+1});
-if(s.list.length>3)s.list.shift();
-khOrPulse(g,P,tg,'swamp')
-}
-break;
-case 'rogue0':
-if(k==='r_exec'&&o.melee&&s.execT!==g.tick){s.execT=g.tick;s.exec=v;s.execTg=tg.id}
-break;
-case 'rogue1':
-if(o.khPoison){const E=tg.khOrEggs||(tg.khOrEggs={});E[P.id]=(E[P.id]||0)+v*.2}
-else if(k==='r_exec'&&o.melee&&khOrEgg(tg,P)>0){
-const amt=tg.khOrEggs[P.id];tg.khOrEggs[P.id]=0;khOrQueue(g,P,tg,amt);khOrPulse(g,P,tg,'egg')
-}
-break;
-case 'rogue2':
-if(o.melee&&s.until>g.t){
-khOrQueue(g,P,tg,v*.1);
-if(!(s.fx>g.t)){s.fx=g.t+.8;khOrPulse(g,P,tg,'cloneHit')}
-}
-break;
-case 'priest2':
-if(o.khPeriodic==='sear'||o.khPeriodic==='drain'){
-const M=tg.khOrLamps||(tg.khOrLamps={}),L=M[P.id]||(M[P.id]={n:0,sum:0});
-L.n++;L.sum+=v;
-if(L.n>=20){
-const amt=L.sum*.26;L.n=0;L.sum=0;khOrQueue(g,P,tg,amt);
-const b=hasBuff(tg,'sear',P.id)||hasBuff(tg,'drain',P.id);
-if(b)for(const e of khOrFoes(g,tg.x,tg.y,150,tg))if(!hasBuff(e,'sear',P.id))addBuff(e,'sear',8,{dps:b.dps,by:P.id,acc:0});
-khOrPulse(g,P,tg,'lamp')
-}else if(L.n%5===0)khOrPulse(g,P,tg,'charge',L.n)
-}
-break;
-case 'mage0':
-if(o.khPeriodic)break;
-khOrFireHit(g,P,tg,v,crit,o,k,s);
-break;
-case 'mage1':
-if(k==='m_ice'&&(o.khFrom==='m_ice'||o.khFrom==='m_shatter')){
-s.sum+=v*.1;s.n++;
-const count=khOrSpikeNeed(g,P);
-if(s.n<count){if(s.n%2===0)khOrPulse(g,P,P,'charge',s.n/2);break}
-const amt=s.sum*(P.flags.khOrT>=2?2.08:1.5);s.n=0;s.sum=0;
-if(P.flags.khOrT>=2)khOrIce(g,P,tg,amt);
-khOrQueue(g,P,tg,amt);if(tg.kind==='mob')stunMob(tg,2);
-for(const e of khOrLine(g,P,tg,640,34,tg)){khOrQueue(g,P,e,amt*.5);if(e.kind==='mob')stunMob(e,2)}
-khOrPulse(g,P,tg,'spike',0,{fx:P.x,fy:P.y})
-}
-break;
-case 'mage2':
-if(!k||o.khPeriodic||o.khEcho||tg.id!==P.target||k==='pet'||k==='auto'||k==='other'||k==='tal')break;
-s.n++;s.sum+=v;
-if(s.n<7){khOrPulse(g,P,P,'charge',s.n);break}
-{
-const amt=s.sum*.034,list=[tg,...khOrFoes(g,tg.x,tg.y,240,tg).sort((a,b)=>dist(a,tg)-dist(b,tg)).slice(0,3)];
-s.n=0;s.sum=0;
-for(let i=0;i<3;i++)khOrQueue(g,P,list[i%list.length],amt);
-if(P.flags.khOrT>=2)khOrLightning(g,P,tg,s,amt);
-khOrPulse(g,P,tg,'dragon',list.length,{ids:list.map(e=>e.id)})
-}
-break;
-}
-}
-function khOrAct(g,P,o){
-if(!khOrReady(g,P)||g.khOrBusy)return;
-const s=khOrState(P),key=s.key,tg=g.byId[o.t];
-if(o.k==='finish'){
-if(key!=='rogue0'||s.execT!==g.tick)return;
-const t=g.byId[s.execTg];
-if(!(o.n>=5)||!t||!behind(P,t))return;
-if(++s.n<3){khOrPulse(g,P,t,'charge',s.n);return}
-s.n=0;for(let i=0;i<3;i++)khOrQueue(g,P,t,s.exec*.15);
-khOrPulse(g,P,t,'shadow');khOrFlush(g);
-return
-}
-const id=o.id;
-switch(key){
-case 'warrior1':
-if(id!=='w_cleave')break;
-if(s.ready){if(s.used===g.tick){s.ready=false;s.n=0}break}
-if(++s.n>=3){s.ready=true;khOrPulse(g,P,P,'charge',3)}
-break;
-case 'hunter0':
-if(id==='h_quick'&&s.list.length&&khOrFoe(tg)){
-for(const a of s.list)khOrQueue(g,P,tg,a);
-khOrPulse(g,P,tg,'feather',s.list.length,{fx:P.x,fy:P.y});s.list=[];khOrFlush(g)
-}
-break;
-case 'hunter1':
-if(id==='h_bite'){
-s.list=s.list.filter(t=>t>g.t);s.list.push(g.t+10);if(s.list.length>3)s.list.shift();
-khOrPulse(g,P,P.pet||P,'cubcall',s.list.length)
-}
-break;
-case 'rogue2':
-if(id==='r_step'||id==='r_phantom'){const fresh=!(s.until>g.t);s.until=g.t+6;if(fresh)khOrPulse(g,P,P,'clone')}
-break;
-case 'priest0':
-if(id==='p_hot'&&tg){const b=hasBuff(tg,'hot');if(b&&b.by===P.id)(s.hots||(s.hots={}))[tg.id]={until:g.t+b.t,sum:0}}
-break;
-case 'priest1':
-if(id==='p_ward'&&tg&&tg.shield>0){tg.khOrW0=tg.shield;tg.khOrWBy=P.id}
-break;
-}
-}
-function khOrHeal(g,P,tg,v,full,raw,periodic){
-if(g.khOrBusy||!khOrReady(g,P))return;
-const s=khOrState(P),k=khOrSrc(g,P);
-if(s.key==='paladin1'&&k==='pl_light'&&!raw){
-const over=full-v;if(!(over>0))return;
-s.sum+=over*.5;
-if(!s.rel&&s.sum>=P.hpMax*.6){s.rel={n:6,next:g.t,amt:s.sum/6};s.sum=0;khOrPulse(g,P,P,'sun')}
-}else if(s.key==='priest0'&&k==='p_hot'&&periodic){
-const h=s.hots?.[tg.id];if(h)h.sum+=full
-}
-}
-if (typeof wardEnd === 'function') { const f = wardEnd; wardEnd = function (G, u) {
-const by=u.khOrWBy,P=by?G.byId[by]:null,w0=u.khOrW0||0,left=Math.max(0,u.shield||0);
-u.khOrWBy=0;u.khOrW0=0;
-const r=f.apply(this,arguments);
-if(P&&khOrReady(G,P)&&P.flags.khOrange==='priest1'){
-const amt=Math.round((w0-left)*.3),to=khOrLow(G,3,u,420).find(v=>v!==u);
-if(amt>=1&&to){to.khOrSh=amt;to.khOrShT=G.t+8;to.khOrShK='lotus';to.khOrShBy=P.id;to.khOrShAbs=0;khOrState(P);khOrPulse(G,P,to,'lotusShield',0,{fx:u.x,fy:u.y})}
-}
-return r } }
 function khOrAbsorb(g,src,tg,d){
 if(!(tg.khOrShT>g.t)){tg.khOrSh=0;return d}
 const take=Math.min(d,tg.khOrSh),owner=g.byId[tg.khOrShBy];
 tg.khOrSh-=take;tg.khOrShAbs=(tg.khOrShAbs||0)+take;d-=take;
 if(owner&&take>0){
 owner.heal+=take;const L=g.led,cu=L?.cu,ck=L?.ck;
-if(L)L.at(owner.id,owner.khOr?.id||'other');
+if(L)L.at(owner.id,tg.khOrShId||owner.khOr?.id||'other');
 ev(g,{k:'heal',s:owner.id,t:tg.id,v:take,khAbsorb:1});
 if(L){L.cu=cu;L.ck=ck}
 }
-if(tg.khOrSh<=0){
-tg.khOrSh=0;
-if(tg.khOrShK==='oath'&&khOrReady(g,owner)){
-for(const e of khOrFoes(g,tg.x,tg.y,150))khOrQueue(g,owner,e,tg.khOrShAbs);
-khOrPulse(g,owner,tg,'oathFire')
-}
-}
+if(tg.khOrSh<=0)tg.khOrSh=0;
 return d
 }
 function khOrTick(g){
 for(const u of g.party)if(u.khOrSh>0&&!(u.khOrShT>g.t))u.khOrSh=0;
-for(const u of g.party)if(u.flags?.khOrange||u.khOr)khOrTickOne(g,u);
-khOrFlush(g)
-}
-function khOrTickOne(g,P){
-if(!khOrReady(g,P)){if(P?.khOr)P.khOr=null;return}
+for(const u of g.party){
+if(!khOrHas(u)&&!u.khOr&&!u.khOrC)continue;
+if(!khOrReady(g,u)){if(!u.khOrKeep){u.khOr=null;u.khOrC=null}continue}
+if(!u.flags.khOrange)u.khOr=null;
+if(!u.flags.khOrCom)u.khOrC=null;
 if(!g.led&&typeof ledNew==='function')g.led=ledNew();
-const s=khOrState(P);
-switch(s.key){
-case 'paladin1':{
-const r=s.rel;if(!r||g.t<r.next)break;
-const low=khOrLow(g,3),v=low[(6-r.n)%Math.max(1,low.length)];
-if(v){khOrHealTo(g,P,v,r.amt);khOrPulse(g,P,v,'drop')}
-r.n--;r.next+=.5;if(r.n<=0)s.rel=null;
-break
+khOrCall(g,u,'tick')
 }
-case 'paladin2':{
-const q=s.guard;if(!q)break;
-if(g.t>=q.until){s.guard=null;break}
-if(g.t<q.next)break;
-q.next+=3;
-const t=khOrFoe(g.byId[P.target])&&g.byId[P.target].combat?g.byId[P.target]:g.byId[q.tid];
-if(!khOrFoe(t))break;
-khOrQueue(g,P,t,.7*(s.strike||190*P.pow));khOrPulse(g,P,t,'hammer');
-break
-}
-case 'hunter2':
-for(const w of s.list){
-if(g.t<w.next||g.t>w.until+.01)continue;
-w.next+=1;
-for(const e of khOrFoes(g,w.x,w.y,110))khOrQueue(g,P,e,w.dps);
-khOrPulse(g,P,null,'bog',0,{x:w.x,y:w.y})
-}
-s.list=s.list.filter(w=>w.until>g.t);
-break;
-case 'priest0':{
-for(const id in s.hots||{}){
-const h=s.hots[id];if(g.t<h.until+.15)continue;
-delete s.hots[id];
-const t=g.byId[id];
-if(t?.alive&&h.sum>0){s.list.push({x:t.x,y:t.y,at:g.t+1.5,amt:h.sum*.35});khOrPulse(g,P,t,'seed')}
-}
-if(!s.list.length)break;
-for(const l of s.list){
-if(g.t<l.at)continue;l.done=1;
-for(const v of khOrLow(g,4,l,150))khOrHealTo(g,P,v,l.amt);
-khOrPulse(g,P,null,'lotus',0,{x:l.x,y:l.y})
-}
-s.list=s.list.filter(l=>!l.done);
-break
-}
-case 'mage0':case 'mage1':case 'mage2':khOrMagicTick(g,P,s);break;
-}
+khOrFlush(g)
 }
 function khOrReset(g){
 if(g.khOrQ)g.khOrQ.length=0;
-for(const u of g.party){u.khOr=null;u.khOrSh=0;u.khOrDrT=0}
+for(const u of g.party){u.khOr=null;u.khOrC=null;u.khOrK=0;u.khOrKeep=0;u.khOrSh=0}
 }
 if (typeof dealDmg === 'function') { const f = dealDmg; dealDmg = function (G) {
 G.khOrDepth=(G.khOrDepth||0)+1;
@@ -14412,6 +14138,12 @@ let r;
 try{r=f.apply(this,arguments)}finally{G.khOrDepth--}
 if(!G.khOrDepth&&G.khOrQ?.length&&!G.khOrBusy)khOrFlush(G);
 return r } }
+
+
+
+
+
+
 const khSuKey=u=>u.cls+(u.flags?.khBranch?u.flags.khBranch-1:u.tree??0);
 function khV2(u,t,n){
 const f=u?.flags;
@@ -18758,73 +18490,127 @@ const KH_ORANGE_RATE=.01, KH_ORANGE_PITY=150, KH_ORANGE_IL=60, KH_ORANGE_SHARDS=
 const KH_ORANGE_PLACES=['tiangui','youdu','tianqing','night'];
 const KH_ORANGE_DEF={
 warrior:[
-['玄武背甲','back','parry vers','北海的老龟驮着碑走了三千年，背上每一道裂纹都挡过一次潮水。',
-'每挨一次打，背后浮起一片龟甲（最多 10 片）。盾击把龟甲全部压进盾里：每片让你 6 秒内少挨 1.5% 伤害，盾击每片多打 20%、仇恨翻倍。','3d5a4a 1f2e27 d8c27a 7fd1b0'],
-['刑天战纹','wrist','crit pen','无首之人仍执干戚而舞，腕上刻着他不肯倒下的那一天。',
-'每 4 次断岳，第 4 次化为「开天」，伤害翻倍，身前扇形内的其他敌人各受一半。若目标同时带有你施加的撕裂和重伤，斩杀额外造成本击 10% 的伤害。','7a3b2c 3a1c16 e8b55c ff8a4a'],
-['蚩尤血环','ring','crit haste','涿鹿的血渗进铜里，戴久了，指节会跟着战鼓一起跳。',
-'血刃和斩杀命中时化出血浪，穿过前方已交战的敌人。每层血怒使血浪额外造成血刃本击 6% 或斩杀本击 2% 的伤害。','8a1f22 3c0e10 e6b25e ff4d3a']
+['玄武背甲','back','parry vers','北海的老龟驮着碑走了三千年，背上每一道裂纹都挡过一次潮水。','3d5a4a 1f2e27 d8c27a 7fd1b0',
+'每次盾击命中，铁壁的冷却缩短 3 秒。',
+['蓄甲','重斩命中使下一次盾击伤害提高 20%，并多回 4 点怒气，最多叠 3 层。'],['玄武','盾击改为缩短铁壁 4 秒，铁壁多持续 1 秒。']],
+['刑天战纹','wrist','crit pen','无首之人仍执干戚而舞，腕上刻着他不肯倒下的那一天。','7a3b2c 3a1c16 e8b55c ff8a4a',
+'近战每直接命中 12 下，必定亮起一次猝死：下一记斩杀不花怒气，也不看目标血量。普攻和技能都算。',
+['舞戚','断岳命中返还 8 点怒气。'],['断首','改为每 10 下。']],
+['蚩尤血环','ring','crit haste','涿鹿的血渗进铜里，戴久了，指节会跟着战鼓一起跳。','8a1f22 3c0e10 e6b25e ff4d3a',
+'血刃暴击回 6 点怒气。斩杀暴击后，下一记血刃立刻就绪、不花怒气，伤害翻倍，并扫到身前其他敌人，各受一半。',
+['鼓血','开启狂暴时回 40 点怒气，血怒直接叠满。'],['兵主','那一记血刃改为伤害提高 150%。']]
 ],
 paladin:[
-['圣誓护腕','wrist','block vers','誓言念过一万遍，铁也会发光。',
-'灼地每烧到一个敌人一次，护腕金纹亮一格；亮满 30 格时自动给自己套一层圣光护盾，挡生命上限 12% 的伤害（每 15 秒最多一次）。护盾被打碎时在脚下炸开一圈圣火，伤害等于挡下的量。','c9b27a 6a5530 fff1b8 ffd25a'],
-['金乌之卵','trinket','haste mastery','扶桑枝头落下的一枚，摸着还有余温。',
-'圣疗加满溢出的部分，一半存进金乌；存够你生命上限的 60% 时金乌飞起，3 秒内在血最少的 3 个队友之间来回落下，把存下的量当治疗分给他们。','e29a3a 7a3f14 fff0b0 ffcf4a'],
-['金甲神将令','trinket','crit mastery','令牌一亮，天兵自来。',
-'审判引爆 3 层圣印时，召出一名金甲神将站在你身边 8 秒（只有一名，再触发就续时间），每 3 秒挥锤砸你的目标一下，伤害是你一次裁决的 70%。','d4a640 6a4a14 fff4c8 ffb34a']
+['圣誓护腕','wrist','block vers','誓言念过一万遍，铁也会发光。','c9b27a 6a5530 fff1b8 ffd25a',
+'制裁会在 3 个敌人之间弹跳，每打中一个，圣盾的冷却缩短 5 秒。',
+['回响','制裁多弹 2 个敌人，伤害提高 50%。'],['守土','站在自己的灼地里，受到的伤害再降低 5%。']],
+['金乌之卵','trinket','haste mastery','扶桑枝头落下的一枚，摸着还有余温。','e29a3a 7a3f14 fff0b0 ffcf4a',
+'裁决命中后 6 秒内，你的治疗量提高 25%。主修圣疗时，裁决能打到 360 码外。',
+['余温','裁决命中时，给生命比例最低的队友回一口，量为圣疗的 30%。'],['日升','治疗量改为提高 35%，持续 8 秒。']],
+['金甲神将令','trinket','crit mastery','令牌一亮，天兵自来。','d4a640 6a4a14 fff4c8 ffb34a',
+'审判和神圣风暴互相加力。放出其中一个后 4 秒内，放另一个伤害提高 50%。',
+['点将','终末宣判期间，每 3 秒给目标补 1 层圣印。'],['天兵','改为提高 65%。']]
 ],
 hunter:[
-['鹰羽臂鞲','wrist','crit haste','三根白羽，一根比一根快。',
-'每发瞄射命中，弓上插一支鹰羽（最多 3 支），存下这发瞄射伤害的 20%。下一次速射把鹰羽一起扇形射出，各自打出存下的伤害。','8a6a3c 3e2c18 f3dca0 9fd8ff'],
-['兽王项圈','neck','haste mastery','山里的狼认得这枚铜铃。',
-'扑咬每次命中，召一只灵狼幼崽跟着契兽一起咬 10 秒（最多 3 只）；契兽每咬一口，每只幼崽跟着咬一口，各是这一口的 30%。','6a4a2c 2e1e12 e8c27a ffb040'],
-['蛇母毒囊','trinket','pen haste','蛇母死后，毒还活着。',
-'爆裂陷阱炸完，原地留下一片毒沼 6 秒（最多 3 片），沼里的敌人每秒受到这次陷阱伤害的 15%（共 90%）。','4a7a3a 1e3418 d8e88a b0e060']
+['鹰羽臂鞲','wrist','crit haste','三根白羽，一根比一根快。','8a6a3c 3e2c18 f3dca0 9fd8ff',
+'瞄射每命中一次，鹰眼贯日的冷却缩短 2 秒。鹰眼贯日期间，瞄射伤害再提高 15%。',
+['连羽','穿云箭每打中一个敌人，下一发瞄射伤害提高 10%，最多 50%。'],['落日','冷却改为缩短 3 秒。']],
+['兽王项圈','neck','haste mastery','山里的狼认得这枚铜铃。','6a4a2c 2e1e12 e8c27a ffb040',
+'速射命中叠一层兽鸣，持续 8 秒，最多 4 层。每层让你和契兽的伤害提高 3.5%。',
+['同啸','兽群奔袭期间，扑咬不耗专注。'],['群王','每层改为提高 4.5%。']],
+['蛇母毒囊','trinket','pen haste','蛇母死后，毒还活着。','4a7a3a 1e3418 d8e88a b0e060',
+'逐风游击的冷却减半，持续时间多 6 秒。',
+['蛇瞳','被你的爆裂陷阱炸中的敌人，8 秒内被你打出暴击的几率提高 8 个百分点。'],['不息','爆裂陷阱每次炸中主目标，回 10 点专注。']]
 ],
 rogue:[
-['三影无踪','trinket','crit pen','你回头时，身后从来不止一个人。',
-'在目标背后用满 5 个连击点处决，身后留一道影印；攒满 3 道时，三道影子从三个方向同时扑上去，各打出这次处决伤害的 15%。','4a3a6a 1c1430 e0d0ff b58cf0'],
-['金蚕蛊','ring','mastery haste','养蛊三年，蛊认主。',
-'淬毒每跳一次，把伤害的 20% 存进目标身上的蛊卵；你下一次处决打中它，蛊卵破开一次打出。','5a8a30 203812 f0d060 90d060'],
-['夜行影衣','back','haste crit','穿上它的人，影子会比人先到。',
-'影步时在身边留下一个影分身，6 秒不影步就散，再影步就刷新（只有一个）。分身照你的普攻、撕裂、处决跟着打，伤害是你的 10%。','2e2a44 110f1c c8b8f0 8a6cff']
+['三影无踪','trinket','crit pen','你回头时，身后从来不止一个人。','4a3a6a 1c1430 e0d0ff b58cf0',
+'影步后 3 秒内，第一下撕裂或背刺直接攒满连击点。影步后的下一次处决伤害提高 40%。',
+['藏息','攒满的那一下回 10 点能量。'],['三影','处决改为提高 55%。']],
+['金蚕蛊','ring','mastery haste','养蛊三年，蛊认主。','5a8a30 203812 f0d060 90d060',
+'目标生命低于 35% 时，你的毒伤提高 80%。',
+['养蛊','每花 30 点能量，万毒噬心的冷却缩短 1 秒。'],['蛊成','毒伤改为提高 120%。']],
+['夜行影衣','back','haste crit','穿上它的人，影子会比人先到。','2e2a44 110f1c c8b8f0 8a6cff',
+'疾风期间，处决伤害提高 40%，每花 1 个连击点让疾风多持续 0.2 秒。',
+['无痕','疾风结束时，影步立刻就绪。'],['长夜','处决改为提高 55%。']]
 ],
 priest:[
-['青莲坠','neck','mana mastery','一池春水，只开一朵。',
-'抚慰完整跳完的那一刻，目标脚下开一朵青莲，1.5 秒后绽放，治疗身边 150 码内的队友（最多 4 人），每人是这次抚慰总量的 35%。','3e8a7a 173a34 e8f0c0 7fe0b0'],
-['金钟残片','trinket','haste mana','钟碎了，声音还在。',
-'庇护被打碎或到时间时，它挡下的量的 30% 化成一朵金莲，飞到身边血最少的另一个队友身上，变成一层新护盾（8 秒）。','c8a44a 5a4418 fff0c0 ffd766'],
-['魂灯','neck','crit mastery','灯里烧的不是油。',
-'灼痕、灼魂每跳一次，往目标头顶的魂灯添一缕魂火；满 20 缕时魂灯炸开，打出这 20 跳伤害总和的 26%，并给附近敌人挂上灼痕。','5a3a7a 20122e e8c8ff c090ff']
+['青莲坠','neck','mana mastery','一池春水，只开一朵。','3e8a7a 173a34 e8f0c0 7fe0b0',
+'倒下时化成灵体 10 秒，不受伤害、不耗法力，照常治疗。期间治疗量攒够自己一条命，就带着 40% 生命站起来。每场战斗一次。',
+['长生','抚慰多持续 4 秒。'],['并蒂','攒够六成就能站起来，带 60% 生命。']],
+['金钟残片','trinket','haste mana','钟碎了，声音还在。','c8a44a 5a4418 fff0c0 ffd766',
+'圣击打中敌人时，15 秒内被你套过庇护的队友，各回复这一击伤害 40% 的生命。',
+['余音','每放一次庇护，金钟的冷却缩短 2 秒。'],['长鸣','改为回复 60%。']],
+['魂灯','neck','crit mastery','灯里烧的不是油。','5a3a7a 20122e e8c8ff c090ff',
+'焚魄能存 2 次，引爆后灼痕和灼魂不会消失。',
+['添油','灼痕、灼魂每跳一次，下一次焚魄伤害提高 3%，最多 10 层。'],['长明','焚魄改为每 16 秒回 1 次。']]
 ],
 mage:[
-['朱雀翎羽','back','crit haste','南方七宿落下的一根羽毛，扇一扇，就是一场火。',
-'炎爆命中时在目标身上燃起凤火（6 秒，不续）。凤火燃着时，你每发炎弹打中它，凤火吸走这发伤害的 50%；6 秒到了凤火炸开，一只火凤冲天，打出吸走的全部伤害，附近敌人各一半。','b8401c 4a160a ffd27a ff8040'],
-['玄冥寒髓','neck','crit mastery','北冥最深处的五颗冰珠，从没化过。',
-'冰刺照常打满，另外把伤害的 10% 存进项链（5 颗冰珠，每两根冰刺亮一颗）；存满 10 根自动射出一根巨型冰刺，伤害是存下总和的 1.5 倍，穿透一条直线，路上其他敌人各挨一半，打中的小怪冻住 2 秒。','2c5a8a 10243e d8f4ff 8fd0f0'],
-['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。',
-'每 7 次技能命中主目标，召一条雷龙，在目标和附近最多 3 个敌人之间劈 3 下，每下是这 7 次命中伤害总和的 3.4%。','4a3a8a 1a1438 e0d0ff d0b0ff']
+['朱雀翎羽','back','crit haste','南方七宿落下的一根羽毛，扇一扇，就是一场火。','b8401c 4a160a ffd27a ff8040',
+'每打出 8 发瞬发炎爆，攒成一根凤羽，留 16 秒。有凤羽时炎爆变成焚天炎爆：读条 2 秒，不耗法力，伤害是瞬发炎爆的 4 倍。',
+['续火','读条被打断时凤羽还在。攒羽改为 7 发。'],['不灭','焚天炎爆命中时，向最多 2 名近处敌人各溅射两成，并让朱雀跟着你飞 8 秒。']],
+['玄冥寒髓','neck','crit mastery','北冥最深处的五颗冰珠，从没化过。','2c5a8a 10243e d8f4ff 8fd0f0',
+'寒冰指最多存 5 层。连着放冰刺，每一发比上一发多打 15%，放别的技能就断。每放出 10 发冰刺，寒弹变成巨型冰刺：读条 1.6 秒，伤害是冰刺的 5 倍，穿透一条直线。',
+['凝霜','巨型冰刺留下 6 秒冰面，最多两条。站在冰面上可以边走边读条，读条快 10%。'],['小鲲','巨型冰刺飞出后，小鲲沿原路补刺，打出 35% 的伤害。凛冬降临期间攒 6 发就亮。']],
+['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。','4a3a8a 1a1438 e0d0ff d0b0ff',
+'放电伤害提高 40%，每耗 1 层充能回 2 点法力。',
+['引雷','每 3 次放电甩出一颗雷球，沿直线穿过敌人，每个受放电 60% 的伤害。'],['龙醒','雷球甩出后，接下来 2 发炎弹瞬发。']]
 ]
 };
+const KH_ORANGE_COMMON={
+warrior:['战神之心','neck','haste vers','铁匠说，这块铁自己会跳。','8a2a22 3a1210 e8b86a ff7a4a',
+'每花 10 点怒气，回复自身 1% 生命。',
+['沸血','生命低于 35% 时，回复量翻倍。'],['不竭','满血时多出来的回复变成护盾，最多 8% 生命，持续 10 秒。']],
+paladin:['曙光行者','back','haste vers','走在天亮前面的人，背上先有光。','d8b050 6a4818 fff6d0 ffd070',
+'挨到会死的一击时不倒，留下 1 点生命，并套上 30% 生命的护盾，持续 6 秒。每 180 秒一次。',
+['晨曦','触发时，附近队友也各得一层 10% 生命的护盾。'],['破晓','冷却缩短到 120 秒，自己的护盾提高到 40%。']],
+mage:['时空行者护腕','wrist','haste vers','戴上它的人，总比自己早到一步。','4a5ac0 181c4a d8e0ff 8aa8ff',
+'读条时也能瞬步，读条不会断。落地后 3 秒内，一次读条可以边走边放。',
+['错时','窗口延长到 5 秒，这次读条放出后回 12 点法力。'],['两世','放出后 6 秒内，还能再边走边放一次。']],
+hunter:['追风猎氅','back','haste vers','风替他把箭送回来。','5a6a4a 262e20 e8e0b0 a8d8c0',
+'主动速射后 1.8 秒内再按一次速射，射出一支折返箭，伤害为速射的 70%。不占公共冷却，读条时也能放，不耗专注，每 8 秒一次。',
+['回风','折返箭命中回 5 点专注。原目标已倒下时，自动找最近的敌人。'],['逐日','伤害改为 90%。窗口内翻滚，再多留 2 秒。']],
+rogue:['青丘藏锋','wrist','haste vers','狐狸把刀藏在笑里。','6a3a4a 2a141e f0d0c0 e89ab0',
+'能多存 1 个连击点。花满 5 点处决后得到一枚飞刃，10 秒内下一次处决能在 220 码内放出，伤害提高 10%。',
+['藏锋','能多存 2 个连击点，飞刃留 14 秒。'],['狐影','伤害改为提高 15%，射程 320 码。']],
+priest:['白泽祷腕','wrist','haste vers','白泽听过一万种祷词，只记得最慢的那一句。','b8c8c0 4a5a54 fffff0 c0f0e0',
+'每完整读完 5 次条，得到 1 次静心：15 秒内，下一个读条技能瞬发。',
+['安神','静心留 20 秒，用掉时回 20 点法力。'],['通明','用掉静心后，下一次读条多算 1 次。']]
+};
 const KH_ORANGE=Object.create(null);
-for(const cls of CLS_LIST)KH_ORANGE_DEF[cls].forEach(([n,slot,affix,lore,text,pal],ti)=>{
-const id='khor_'+cls+'_'+ti, spec=TREE[cls][ti].n, effect=text+'（主修'+spec+'、40 级时生效，仅野外及副本）';
-addItem({id,n,q:4,il:KH_ORANGE_IL,lv:40,slot,setCls:cls,khOrange:{cls,ti},d:lore,lore,affix:affix.split(' '),
-effect,source:'满级同级首领 · 天赋橙装（主修'+spec+'）',look:{pal:pal.split(' ').map(x=>'#'+x)}});
+const KH_ORANGE_UP=Object.create(null);
+function khOrangeAdd(id,row,extra,where,from){
+const [n,slot,affix,lore,pal,text,two,three]=row;
+addItem({id,n,q:4,il:KH_ORANGE_IL,lv:40,slot,d:lore,lore,affix:affix.split(' '),
+effect:text+where,source:from,look:{pal:pal.split(' ').map(x=>'#'+x)},...extra});
+KH_ORANGE_UP[id]=[{n,d:text,cost:0,lv:0},{n:two[0],d:two[1],cost:10,lv:8},{n:three[0],d:three[1],cost:24,lv:10,boss:1}];
+}
+for(const cls of CLS_LIST){
+KH_ORANGE_DEF[cls].forEach((row,ti)=>{
+const id='khor_'+cls+'_'+ti, spec=TREE[cls][ti].n;
+khOrangeAdd(id,row,{setCls:cls,khOrange:{cls,ti}},'（主修'+spec+'、40 级时生效，仅野外及副本）','满级同级首领 · 核心橙装（主修'+spec+'）');
 KH_ORANGE[cls+':'+ti]=id;
 });
+const id='khor_common_'+cls;
+khOrangeAdd(id,KH_ORANGE_COMMON[cls],{setCls:cls,khOrange:{cls,common:1}},'（'+CLS[cls].n+'三系通用、40 级时生效，仅野外及副本）','得到本职业任意一件核心橙装后领取');
+KH_ORANGE[cls+':C']=id;
+}
+const khOrangeComId=cls=>KH_ORANGE[cls+':C']||'';
 const khOrangeId=(cls,ti)=>KH_ORANGE[cls+':'+ti]||'';
 const khIsOrange=it=>!!(it&&(typeof it==='string'?ITEM[it]:it)?.khOrange);
-function khOrangeWorn(ch){
-for(const s of SLOTS){const it=ITEM[ch?.eq?.[s]];if(it?.khOrange)return it}
+function khOrangeWorn(ch,common=false){
+for(const s of SLOTS){const it=ITEM[ch?.eq?.[s]];if(it?.khOrange&&!!it.khOrange.common===!!common)return it}
 return null
 }
 function khOrangeEquip(ch,o){
-const it=khOrangeWorn(ch);if(!it||ch.lv<40||it.khOrange.cls!==ch.cls)return;
-const sp=typeof khSpec==='function'?khSpec(ch):null;
-if(sp&&sp.ti===it.khOrange.ti){
-o.flags.khOrange=ch.cls+it.khOrange.ti;
-o.flags.khOrT=khOrTier(ch,it.id);
+if(ch.lv<40)return;
+const core=khOrangeWorn(ch),com=khOrangeWorn(ch,true),sp=typeof khSpec==='function'?khSpec(ch):null;
+if(core&&core.khOrange.cls===ch.cls&&sp&&sp.ti===core.khOrange.ti){
+o.flags.khOrange=ch.cls+core.khOrange.ti;
+o.flags.khOrT=khOrTier(ch,core.id);
+}
+if(com&&com.khOrange.cls===ch.cls){
+o.flags.khOrCom=ch.cls;
+o.flags.khOrComT=khOrTier(ch,com.id);
 }
 }
 function khOrangeEligible(ch,boss,ks){
@@ -18866,22 +18652,6 @@ if(typeof feed==='function')feed('天赋橙装 · '+ITEM[got.id].n+(ch.bag.inclu
 if(typeof khChime==='function')khChime('relic',4);
 if(typeof saveGame==='function')saveGame();
 return got;
-}
-const KH_ORANGE_UP=Object.create(null);
-for(const [ti,rows] of [
-[['续火','炎弹暴击续火 1 秒，最长 10 秒。再次炎爆可引爆已蓄能的凤火并续上新火，余焰最多传给两名敌人。'],
-['不灭','引爆后朱雀跟随 8 秒，炎弹命中时俯冲，原目标死亡后可转火。']],
-[['凝霜','巨型冰刺留下 6 秒冰面，最多两条。冰面上可移动施法，读条与公共冷却加速 10%。'],
-['小鲲','巨型冰刺发射后，小鲲沿原路补刺。凛冬降临期间攒 6 根冰刺就射。']],
-[['引雷','满充连环电在目标身边布下雷桩，最多两根。雷龙可引动雷桩，瞬步能将最早一根移到落点。'],
-['龙醒','每第三条雷龙觉醒 6 秒，每秒追击主目标一次，前三个需要读条的技能瞬发。']]
-].entries()){
-const id=khOrangeId('mage',ti);
-KH_ORANGE_UP[id]=[
-{n:ITEM[id].n,d:['炎爆点燃凤火，6 秒后引爆。','每 2 根冰刺点亮 1 颗冰珠，攒满 10 根自动射出巨型冰刺。','每 7 次技能命中主目标召唤雷龙。'][ti],cost:0,lv:0},
-{n:rows[0][0],d:rows[0][1],cost:10,lv:8},
-{n:rows[1][0],d:rows[1][1],cost:24,lv:10,boss:1}
-];
 }
 const khOrTier=(ch,id)=>KH_ORANGE_UP[id]?.[ch.khOrT?.[id]-1]?ch.khOrT[id]:1;
 function khOrActive(ch){
@@ -50592,85 +50362,22 @@ if (mode === 'me') stCollectMe(G, u, add); else stCollectFoe(G, u, add);
 return L;
 }
 const ST_STUNT = new WeakMap();
-function khOrStatus(g,p){
-if(!p?.flags?.khOrange||!khOrReady(g,p)||/^(arena|bg|pvp)$/i.test(g.mode))return;
-const key=p.flags.khOrange,it=ITEM[khOrKeyId(key)];
-if(!it?.khOrange)return;
-const s=p.khOr?.key===key?p.khOr:{},n=s.n||0,t=g.t,tg=g.byId[p.target];
-const target=khOrFoe(tg)?tg:null;
-const r={k:'khOr:'+key,n:it.n,good:true,label:KH_OR_NAME[key],value:'就绪',fraction:0,steps:1,tip:'',hue:'#e3b470'};
-const count=(num,cap,steps=cap)=>{
-r.value=num+'/'+cap;r.fraction=Math.min(1,num/cap);r.steps=steps;
-};
-const timer=(until,dur,label)=>{
-const left=until-t;
-if(!(left>0))return false;
-r.label=label;r.value=Math.ceil(left)+'秒';r.t=left;r.fraction=Math.min(1,left/dur);return true;
-};
-switch(key){
-case 'mage1':{
-const need=khOrSpikeNeed(g,p),winter=need===6;
-const remain=Math.max(1,need-n);
-r.label='冰刺';r.hue=remain===1?'#f1cf8e':'#a3d6ea';
-count(n,need,need/2);
-if(n>=need)r.value='下一根';
-r.tip=(winter?'凛冬降临中，6 根触发。':'')+'已命中 '+n+' 根，再命中 '+remain+' 根自动射出巨型冰刺。每两根点亮一格。';
-if(winter){r.d=r.tip+'凛冬结束后恢复为 10 根触发。';return r}
-break
+function khOrStatus(g,p,common=false){
+const key=common?p?.flags?.khOrCom&&p.flags.khOrCom+'C':p?.flags?.khOrange;
+if(!key||!khOrReady(g,p)||/^(arena|bg|pvp)$/i.test(g.mode))return;
+const it=ITEM[khOrKeyId(key)],h=KH_ORX[key]?.hud?.(g,p,common?khOrCState(p):khOrState(p));
+if(!it?.khOrange||!h)return;
+return {k:'khOr:'+key,n:it.n,good:true,label:'',value:'',fraction:0,steps:1,tip:'',hue:'#e3b470',...h,d:(h.tip||'')+it.effect}
 }
-case 'mage0':
-if(timer(s.fire?.until,p.flags.khOrT>=2?10:6,'凤火'))r.tip='已储存 '+Math.round(s.fire.sum)+' 点伤害。';
-else if(!timer(s.bird?.until,8,'火凤'))r.value='待炎爆';
-break;
-case 'mage2':
-count(n,7);r.label='雷龙';r.hue='#cfb4e7';
-if(s.awake?.until>t)r.tip='龙醒剩 '+stSec(s.awake.until-t)+'，还有 '+s.awake.free+' 次瞬发。';
-else if(p.flags.khOrT>=3)r.tip='龙醒进度 '+((s.dragons||0)%3)+'/3。';
-break;
-case 'warrior0':
-count(n,10);if(p.khOrDrT>t)r.tip='龟甲减伤还剩 '+stSec(p.khOrDrT-t)+'。';
-break;
-case 'warrior1':count(n,4);if(s.ready)r.value='下一击';break;
-case 'warrior2':count(p.stk?.id==='fury'?p.stk.n:0,t2fury(p));r.hue='#eaa092';break;
-case 'paladin0':
-if(!timer(p.khOrSh>0&&p.khOrShK==='oath'?p.khOrShT:0,10,'圣盾')&&!timer(s.cd,15,'冷却'))count(n,30,1);
-break;
-case 'paladin1':
-if(s.rel)count(s.rel.n,6);
-else{r.fraction=Math.min(1,(s.sum||0)/(p.hpMax*.6));r.value=Math.floor(r.fraction*100)+'%'}
-break;
-case 'paladin2':
-if(!timer(s.guard?.until,8,'神将')){r.label='圣印';count(target&&hasBuff(target,'seal')?.n||0,3)}
-break;
-case 'hunter0':count(s.list?.length||0,3);break;
-case 'hunter1':count(s.list?.filter(until=>until>t).length||0,3);break;
-case 'hunter2':count(s.list?.filter(f=>f.until>t).length||0,3);break;
-case 'rogue0':count(n,3);break;
-case 'rogue1':{
-const amount=Math.round(khOrEgg(target,p));
-r.value=amount>=10000?(amount/10000).toFixed(1)+'万':String(amount);
-r.tip='当前目标已储存 '+amount+' 点伤害。';break
+function khOrHot(g,p){
+const out=new Set();
+if(!khOrHas(p)||!khOrReady(g,p))return out;
+for(const common of [false,true]){
+const key=common?p.flags.khOrCom&&p.flags.khOrCom+'C':p.flags.khOrange;
+const h=key&&KH_ORX[key]?.hud?.(g,p,common?khOrCState(p):khOrState(p));
+for(const id of h?.hot||[])out.add(id)
 }
-case 'rogue2':timer(s.until,6,'分身');break;
-case 'priest0':{
-const next=s.list?.find(v=>v.at>t);
-if(!timer(next?.at,1.5,'青莲')){
-const active=Object.values(s.hots||{}).filter(h=>h.until>t);
-if(active.length)r.value=active.length+'人';
-}
-break
-}
-case 'priest1':{
-const active=g.party.filter(v=>v.alive&&v.khOrShBy===p.id&&v.khOrShK==='lotus'&&v.khOrSh>0&&v.khOrShT>t);
-if(active.length)r.value=active.length+'人';
-else if(g.party.some(v=>v.alive&&v.khOrWBy===p.id&&v.shield>0))r.value='庇护中';
-break
-}
-case 'priest2':count(khOrLamp(target,p),20,1);break;
-default:return
-}
-r.d=r.tip+it.effect;
-return r
+return out
 }
 function khOrGauge(c,p,e,x,y,w){
 const tone=e.hue,h=21;
