@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="9a11e7ef9ff4">
+<meta name="kh-ver" content="59b2309f65e2">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -16860,7 +16860,7 @@ function khFitProtected(ch,id){return !!id && !!ch?.khFits?.some(p=>p && SLOTS.s
 function khFitSpares(ch,id){
 return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
 }
-function khFitBranch(p){return p?.khWarrior||p?.khHunter}
+function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin}
 function khFitMatch(ch,p){
 const linked=khFitBranch(p);
 return !!p && (!linked||khSpec(ch)?.ti===linked-1) && SLOTS.every(s=>(p.eq?.[s]||'')===(ch.eq[s]||''));
@@ -16903,6 +16903,13 @@ const role=TREE.warrior[index].role||CLS.warrior.role;
 if(G.kind==='dungeon'&&role!==roleOf(G.player))return fail('切换坦克和输出职责请先回城');
 }
 if(!khWarriorTrain(ch,index))return fail('未能切换战士主修，原方案已保留');
+}else if(p.khPaladin){
+if(ch.khPaladinTrial!==1||p.khPaladin!==index+1)return fail('骑士预设无效');
+if(G&&ch===CH){
+if(!canSetSkills())return fail('请在脱战后再切换主修');
+if(G.kind==='dungeon'&&TREE.paladin[index].role!==roleOf(G.player))return fail('切换骑士职责请先回城');
+}
+if(!khPaladinTrain(ch,index))return fail('未能切换骑士主修，原方案已保留');
 }else if(p.khHunter){
 if(ch.khHunterTrial!==1||p.khHunter!==index+1)return fail('猎人预设无效');
 if(G&&ch===CH&&!canSetSkills())return fail('请在脱战后再切换主修');
@@ -16985,6 +16992,7 @@ return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等
 }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加战士，请检查存档后重试。'}}
 }
 const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
+const KH_PALADIN_GIFT={prefix:'QS',digest:'fL1_0ydvSCy8PvFK1V8RoSsOW1RgBOnis2uNtlJk7JQ'};
 function khHunterTrain(ch,ti){
 if(ch?.khHunterTrial!==1||ch.cls!=='hunter'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
 const c={cls:'hunter',lv:ch.lv,tal:{},bar:CLS.hunter.sk.concat(''),barSet:0};
@@ -17033,25 +17041,75 @@ hero.bag=[...owned].filter(id=>!worn.has(id));
 for(const id of owned)khRemember(hero,id,{source:'猎人体验装备'});
 return hero;
 }
-async function khRedeemHunter(code,stillOpen){
+async function khRedeemTrial(gift,code,stillOpen){
+const paladin=gift===KH_PALADIN_GIFT;
+const label=paladin?'骑士':'猎人',flag=paladin?'khPaladinGift':'khHunterGift';
+const trial=paladin?'khPaladinTrial':'khHunterTrial';
 const ch=CH,save=SAVE,rev=save.khRev;
 const valid=()=>ch&&stillOpen()&&SCREEN==='pop'&&!G&&SAVE===save&&CH===ch&&save.chars[save.cur]===ch&&save.khRev===rev;
 const stale={error:'请回到主城，重新打开兑换码页面。'};
 if(!valid())return stale;
-const error=await khGiftCheck(KH_HUNTER_GIFT,code);
+const error=await khGiftCheck(gift,code);
 if(error)return {error};
 try{
 if(KC.busy)await KC.busy;
 if(!valid())return stale;
 if(KC.active)kcValid();
 if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
-return {error:'请先完成存档同步，再领取猎人。'};
-if(save.khHunterGift||save.chars.some(c=>c.khHunterTrial))return {error:'本存档已领取过中配猎人。'};
+return {error:'请先完成存档同步，再领取'+label+'。'};
+if(save[flag]||save.chars.some(c=>c[trial]))return {error:'本存档已领取过中配'+label+'。'};
 if(save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
-const hero=khHunterPreset(ch.fac);
-khAppendTrial(hero,'khHunterGift');
+const hero=paladin?khPaladinPreset(ch.fac):khHunterPreset(ch.fac);
+khAppendTrial(hero,flag);
+if(paladin)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通 T3 六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
 return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};
-}catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加猎人，请检查存档后重试。'}}
+}catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加'+label+'，请检查存档后重试。'}}
+}
+function khPaladinTrain(ch,ti){
+if(ch?.khPaladinTrial!==1||ch.cls!=='paladin'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
+const c={cls:ch.cls,lv:ch.lv,tal:{},bar:CLS.paladin.sk.concat(''),barSet:0};
+lvLearn(c);
+for(const branch of botTrees(c.cls,ti)){
+for(const t of TREE.paladin[branch].t)while(talAdd(c,t.id)){}
+}
+if(talLeft(c)!==0||!khMainSet(c,ti)||khSpec(c)?.ti!==ti)return false;
+khMainBarRefresh(c);
+const core=[INTR_SK.paladin,['pl_taunt','pl_dawn','pl_judge'][ti],...khMainSkills(c,khSpec(c))];
+if(!khBurstId(c)||c.bar.includes('')||new Set(c.bar).size!==SK_SLOTS||!core.every(id=>c.bar.includes(id)))return false;
+Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:skillBarCopy(c)},skillBarCopy(c));
+return true;
+}
+function khPaladinPreset(fac){
+const bad=()=>{throw Error('圣骑士配装与当前版本不兼容，未领取。')};
+const name=['','一','二','三'].map(s=>'陨光'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+if(!name)throw Error('圣骑士角色名已被占用，原角色已保留。');
+const hero=newChar(fac,RAID_RACE[fac].paladin[0],'paladin',name);
+hero.lv=LV_CAP;hero.khPaladinTrial=1;
+const common={
+weapon:KH_LEGEND.paladin,neck:'nt_dragon_neck',back:'rare6_nt_dragon',wrist:'nt_dragon_wristplate',
+ring:'rare6_nt_king',ring2:'set3_paladin_ring',trinket:'nt_dragon_trinket',trinket2:'nt_king_trinket'
+};
+for(const s of KH_WEAVE_PARTS)if(s)common[s]='set3_paladin_'+s;
+const owned=new Set();
+for(const [i,part] of ['wrist','trinket2','trinket2'].entries()){
+const eq={...common,[part]:khOrangeId('paladin',i)};
+hero.eq={};
+for(const slot of SLOTS){
+const id=eq[slot],it=ITEM[id];
+if(!it||it.heroic||!khCanSlot(hero,it,slot))bad();
+hero.eq[slot]=id;owned.add(id);
+}
+if(!khPaladinTrain(hero,i)||!khFitSave(hero,i,TREE.paladin[i].n))bad();
+hero.khFits[i].khPaladin=i+1;
+const f=charStats(hero).flags;
+if(f.khLegend!=='paladin'||f.khForm!=='paladin'+i||f.khOrange!=='paladin'+i||f.khOrT!==1||
+f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
+}
+if(owned.size!==17)bad();
+const worn=new Set(Object.values(hero.eq));
+hero.bag=[...owned].filter(id=>!worn.has(id));
+for(const id of owned)khRemember(hero,id,{source:'圣骑士体验装备'});
+return hero;
 }
 const KH_V2_SETS={
 hunter0:[
@@ -17551,7 +17609,8 @@ async function khRedeemGift(raw,stillOpen){
 const signed=raw.normalize('NFKC').replace(/[\s\u200b\ufeff]/g,'').replace(/[‐‑–—]/g,'-');
 if(/^ZS1-/i.test(signed))return khRedeemWarrior(signed,stillOpen);
 const code=khNormalizeGift(signed);
-if(code.startsWith(KH_HUNTER_GIFT.prefix))return khRedeemHunter(code,stillOpen);
+const trial=[KH_HUNTER_GIFT,KH_PALADIN_GIFT].find(gift=>code.startsWith(gift.prefix));
+if(trial)return khRedeemTrial(trial,code,stillOpen);
 if(code.startsWith(KH_GOLD_GIFT.prefix))return khRedeemGold(code,stillOpen);
 if(code.startsWith(KH_RAID_GIFT.prefix)){
 const save=SAVE,ch=CH,wk=weekKey(Date.now());
@@ -53597,6 +53656,7 @@ if(save.khRaidResetGift!==undefined)need(save.khRaidResetGift===1,'团本重置�
 if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
 if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
 if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
+if(save.khPaladinGift!==undefined)need(save.khPaladinGift===1,'骑士兑换记录异常');
 if(save.khLegendMageGift!==undefined)need(save.khLegendMageGift===1,'赠礼记录异常');
 if(save.set!==undefined){
 need(obj(save.set),'游戏设置损坏');
@@ -53786,12 +53846,14 @@ if(ch.khHeroWeek!==undefined)heroWeek(ch.khHeroWeek);
 if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
 if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
 if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&save.khHunterGift===1,'猎人角色记录异常');
+if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&save.khPaladinGift===1,'骑士角色记录异常');
 if(ch.khFits!==undefined){
 need(list(ch.khFits,3),'换装方案损坏');
 for(const [index,p] of ch.khFits.entries())if(p!==null){
 need(obj(p)&&name(p.name),'换装方案损坏');equipment(p.eq,ch.cls,ch.lv);
 if(p.khWarrior!==undefined)need(ch.khWarriorTrial===1&&p.khWarrior===index+1,'战士换装方案异常');
 if(p.khHunter!==undefined)need(ch.khHunterTrial===1&&p.khHunter===index+1,'猎人换装方案异常');
+if(p.khPaladin!==undefined)need(ch.khPaladinTrial===1&&p.khPaladin===index+1,'骑士换装方案异常');
 }
 }
 if(ch.khWish!==undefined)need(list(ch.khWish)&&ch.khWish.every(id=>str(id)&&khCatalogItem(id)),'收藏心愿异常');
@@ -59106,11 +59168,11 @@ function khGiftDialog(){
       return
     }
     input.value='';input.blur();
-    const added=result.warrior||result.hunter;
+    const added=result.warrior||result.hunter||result.paladin;
     if(added){
       khChime('talent');
       popup('兑换成功','<div class="khGift">'+esc(result.message)+'</div>',[
-        {t:result.hunter?'去选猎人':'去选战士',big:1,fn:()=>{
+        {t:result.paladin?'去选骑士':result.hunter?'去选猎人':'去选战士',big:1,fn:()=>{
           const i=save.chars.indexOf(added);
           if(i<0||save!==SAVE||CH!==ch||G||khOtherSave()||KC.leaving)return;
           SEL=i;toTitle()
@@ -59473,7 +59535,8 @@ return '<div class="khFPlan'+(same?' current':'')+'">'+icon+'<div class="khFPlan
 }).join('');
 const linked=CH.khFits?.some(khFitBranch);
 const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配。':linked?
-(CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
+(CH.khPaladinTrial?'骑士预设会一起换上装备、天赋和两套默认技能栏。切换职责请先回城。':
+CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
 '方案装备不会被自动替换。同款多件时，可手动出售多余的。');
 popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
 for(let i=0;i<3;i++){

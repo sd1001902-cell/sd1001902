@@ -61,6 +61,7 @@ function khCheckImport(save,repair=false){
   if(save.khRaidResetGift2!==undefined)need(int(save.khRaidResetGift2,1,5),'团本重置码记录异常');
   if(save.khWarriorImported!==undefined)need(save.khWarriorImported===1,'战士导入记录异常');
   if(save.khHunterGift!==undefined)need(save.khHunterGift===1,'猎人兑换记录异常');
+  if(save.khPaladinGift!==undefined)need(save.khPaladinGift===1,'骑士兑换记录异常');
   if(save.khLegendMageGift!==undefined)need(save.khLegendMageGift===1,'赠礼记录异常');
   if(save.set!==undefined){
     need(obj(save.set),'游戏设置损坏');
@@ -254,12 +255,14 @@ function khCheckImport(save,repair=false){
     if(ch.soc!==undefined)need(obj(ch.soc)&&obj(ch.soc.dg)&&list(ch.soc.bl)&&ch.soc.bl.every(item),'角色动态记录异常');
     if(ch.khWarriorTrial!==undefined)need(ch.khWarriorTrial===1&&ch.cls==='warrior'&&ch.lv===LV_CAP,'战士角色记录异常');
     if(ch.khHunterTrial!==undefined)need(ch.khHunterTrial===1&&ch.cls==='hunter'&&ch.lv===LV_CAP&&save.khHunterGift===1,'猎人角色记录异常');
+    if(ch.khPaladinTrial!==undefined)need(ch.khPaladinTrial===1&&ch.cls==='paladin'&&ch.lv===LV_CAP&&save.khPaladinGift===1,'骑士角色记录异常');
     if(ch.khFits!==undefined){
       need(list(ch.khFits,3),'换装方案损坏');
       for(const [index,p] of ch.khFits.entries())if(p!==null){
         need(obj(p)&&name(p.name),'换装方案损坏');equipment(p.eq,ch.cls,ch.lv);
         if(p.khWarrior!==undefined)need(ch.khWarriorTrial===1&&p.khWarrior===index+1,'战士换装方案异常');
         if(p.khHunter!==undefined)need(ch.khHunterTrial===1&&p.khHunter===index+1,'猎人换装方案异常');
+        if(p.khPaladin!==undefined)need(ch.khPaladinTrial===1&&p.khPaladin===index+1,'骑士换装方案异常');
       }
     }
     if(ch.khWish!==undefined)need(list(ch.khWish)&&ch.khWish.every(id=>str(id)&&khCatalogItem(id)),'收藏心愿异常');

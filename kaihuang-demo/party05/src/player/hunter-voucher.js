@@ -1,5 +1,7 @@
-// 中配猎人只由本地装备模板生成。每份存档限领一次，不导入其他角色、财物或副本进度。
+// 中配猎人和圣骑士由本地装备模板生成。每份存档各限领一次，不导入其他角色、财物或副本进度。
 const KH_HUNTER_GIFT={prefix:'LR',digest:'tg0zRXHS5gg0iH28U1hFDQKIcWyGRytvT4kShJ0S-yo'};
+
+const KH_PALADIN_GIFT={prefix:'QS',digest:'fL1_0ydvSCy8PvFK1V8RoSsOW1RgBOnis2uNtlJk7JQ'};
 
 function khHunterTrain(ch,ti){
   if(ch?.khHunterTrial!==1||ch.cls!=='hunter'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
@@ -53,23 +55,77 @@ function khHunterPreset(fac){
   return hero;
 }
 
-async function khRedeemHunter(code,stillOpen){
+async function khRedeemTrial(gift,code,stillOpen){
+  const paladin=gift===KH_PALADIN_GIFT;
+  const label=paladin?'骑士':'猎人',flag=paladin?'khPaladinGift':'khHunterGift';
+  const trial=paladin?'khPaladinTrial':'khHunterTrial';
   const ch=CH,save=SAVE,rev=save.khRev;
   const valid=()=>ch&&stillOpen()&&SCREEN==='pop'&&!G&&SAVE===save&&CH===ch&&save.chars[save.cur]===ch&&save.khRev===rev;
   const stale={error:'请回到主城，重新打开兑换码页面。'};
   if(!valid())return stale;
-  const error=await khGiftCheck(KH_HUNTER_GIFT,code);
+  const error=await khGiftCheck(gift,code);
   if(error)return {error};
   try{
     if(KC.busy)await KC.busy;
     if(!valid())return stale;
     if(KC.active)kcValid();
     if(khOtherSave()||KC.block||KC.review||KC.leaving||KC.checking||KC.meta&&!KC.active)
-      return {error:'请先完成存档同步，再领取猎人。'};
-    if(save.khHunterGift||save.chars.some(c=>c.khHunterTrial))return {error:'本存档已领取过中配猎人。'};
+      return {error:'请先完成存档同步，再领取'+label+'。'};
+    if(save[flag]||save.chars.some(c=>c[trial]))return {error:'本存档已领取过中配'+label+'。'};
     if(save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
-    const hero=khHunterPreset(ch.fac);
-    khAppendTrial(hero,'khHunterGift');
+    const hero=paladin?khPaladinPreset(ch.fac):khHunterPreset(ch.fac);
+    khAppendTrial(hero,flag);
+    if(paladin)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通 T3 六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
     return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};
-  }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加猎人，请检查存档后重试。'}}
+  }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加'+label+'，请检查存档后重试。'}}
+}
+
+// 中配圣骑士以惩戒开局。仅在所有天赋和技能栏校验通过后替换角色的两套技能栏。
+function khPaladinTrain(ch,ti){
+  if(ch?.khPaladinTrial!==1||ch.cls!=='paladin'||ch.lv!==LV_CAP||![0,1,2].includes(ti))return false;
+  const c={cls:ch.cls,lv:ch.lv,tal:{},bar:CLS.paladin.sk.concat(''),barSet:0};
+  lvLearn(c);
+  for(const branch of botTrees(c.cls,ti)){
+    for(const t of TREE.paladin[branch].t)while(talAdd(c,t.id)){}
+  }
+  if(talLeft(c)!==0||!khMainSet(c,ti)||khSpec(c)?.ti!==ti)return false;
+  khMainBarRefresh(c);
+  const core=[INTR_SK.paladin,['pl_taunt','pl_dawn','pl_judge'][ti],...khMainSkills(c,khSpec(c))];
+  if(!khBurstId(c)||c.bar.includes('')||new Set(c.bar).size!==SK_SLOTS||!core.every(id=>c.bar.includes(id)))return false;
+  Object.assign(ch,{tal:c.tal,khMain:ti,tv:TAL_VER,barSet:0,otherBar:skillBarCopy(c)},skillBarCopy(c));
+  return true;
+}
+
+function khPaladinPreset(fac){
+  const bad=()=>{throw Error('圣骑士配装与当前版本不兼容，未领取。')};
+  const name=['','一','二','三'].map(s=>'陨光'+s).find(n=>SAVE.chars.every(c=>c.name!==n));
+  if(!name)throw Error('圣骑士角色名已被占用，原角色已保留。');
+  const hero=newChar(fac,RAID_RACE[fac].paladin[0],'paladin',name);
+  hero.lv=LV_CAP;hero.khPaladinTrial=1;
+  const common={
+    weapon:KH_LEGEND.paladin,neck:'nt_dragon_neck',back:'rare6_nt_dragon',wrist:'nt_dragon_wristplate',
+    ring:'rare6_nt_king',ring2:'set3_paladin_ring',trinket:'nt_dragon_trinket',trinket2:'nt_king_trinket'
+  };
+  for(const s of KH_WEAVE_PARTS)if(s)common[s]='set3_paladin_'+s;
+  // 锤盾、权杖和双手战锤共用原始橙武。圣疗与惩戒替换第二饰品。
+  const owned=new Set();
+  for(const [i,part] of ['wrist','trinket2','trinket2'].entries()){
+    const eq={...common,[part]:khOrangeId('paladin',i)};
+    hero.eq={};
+    for(const slot of SLOTS){
+      const id=eq[slot],it=ITEM[id];
+      if(!it||it.heroic||!khCanSlot(hero,it,slot))bad();
+      hero.eq[slot]=id;owned.add(id);
+    }
+    if(!khPaladinTrain(hero,i)||!khFitSave(hero,i,TREE.paladin[i].n))bad();
+    hero.khFits[i].khPaladin=i+1;
+    const f=charStats(hero).flags;
+    if(f.khLegend!=='paladin'||f.khForm!=='paladin'+i||f.khOrange!=='paladin'+i||f.khOrT!==1||
+      f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
+  }
+  if(owned.size!==17)bad();
+  const worn=new Set(Object.values(hero.eq));
+  hero.bag=[...owned].filter(id=>!worn.has(id));
+  for(const id of owned)khRemember(hero,id,{source:'圣骑士体验装备'});
+  return hero;
 }

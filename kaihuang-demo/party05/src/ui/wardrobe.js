@@ -201,7 +201,8 @@ function khFitChooser(msg=''){
   }).join('');
   const linked=CH.khFits?.some(khFitBranch);
   const note=msg||(locked?'战斗中无法切换装备，可以保存当前搭配。':linked?
-    (CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
+    (CH.khPaladinTrial?'骑士预设会一起换上装备、天赋和两套默认技能栏。切换职责请先回城。':
+     CH.khHunterTrial?'猎人预设会一起换上装备、天赋和两套默认技能栏。':'战士预设会一起换上装备、天赋和两套默认技能栏。切换坦克和输出职责请先回城。'):
     '方案装备不会被自动替换。同款多件时，可手动出售多余的。');
   popup('换装方案','<div class="khFPlans">'+rows+'<p class="khFStatus">'+esc(note)+'</p></div>',[{t:'返回',fn:khFitBack}]);
   for(let i=0;i<3;i++){
