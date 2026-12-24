@@ -65,7 +65,7 @@ function khBasicReady(G, u, id, tid) {
   if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
   const tg = G.byId[tid], sk = SK[id];
   return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
-    dist(u, tg) - tg.r <= (sk.range === 'melee' ? u.r + MELEE_R : sk.range));
+    dist(u, tg) - tg.r <= khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id));
 }
 // 炎系主修的两招在野外和副本少耗一成法力。技能页也使用这个静态值。
 function khFireCost(u,id,base){
@@ -197,12 +197,14 @@ function castSk(G, u, id, loud, basic = false) {
   const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
   let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
   if (u.t2) ct = tal2Cast(G, u, id, ct);      /* 天赋第二层以后：哪些时候不用读条（21_tal2.js） */
-  if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);      /* 团本套装（combat/suits.js） */
+  const form=!use&&!streak&&khOrHas(u)?khOrCall(G,u,'read',id,tg):0;      /* 橙装变招有自己的读条秒数，只吃急速（combat/orange.js） */
+  if (form>0) ct = form;
+  else if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);      /* 团本套装（combat/suits.js） */
   if(use){
     ct=0;
     if(takeBasic)cancelCast(G,u);
   }
-  if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
+  if(ct>0 && !(form>0) && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
   if(ct>0&&u.sec)ct*=u.sec.speed;
   if(ct>0 && G.ks)ct*=ksSwift(G);
   if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));      /* 橙装（combat/orange.js） */
@@ -215,6 +217,7 @@ function castSk(G, u, id, loud, basic = false) {
     if (basic) u.cast.khBasic = true;
     else if(G.auto && u===G.player && !loud)u.cast.khAuto=true;
     u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
+    if (khOrHas(u)) khOrCall(G,u,'start',id,u.cast);
   } else {
     if(use)khProcTake(G,u,use);
     if(streak&&u.khSu)u.khSu.hotId=id;

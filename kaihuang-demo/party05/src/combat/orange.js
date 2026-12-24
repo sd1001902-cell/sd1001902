@@ -19,6 +19,8 @@
    healMul(x,t,raw,periodic,k)   治疗前，返回新数值
    heal(t,v,full,raw,periodic,k) 治疗后，v 是实际加上的，full 是本来要加的
    cost(x,id) ct(x,id,tg) cd(x,id)   改耗费、读条时间、冷却，返回新数值（爆发的冷却也走 cd）
+   read(id,tg)              变招自己的读条秒数。返回大于 0 的数就按它读，原技能的减读条、瞬发都不算，只吃急速
+   start(id,cast)           开始读条那一刻。cast 就是 u.cast，可以在上面留记号，放出时 cast.t≥cast.dur
    range(x,id) dur(x,id)    改射程（近战技能的 x 已经是换算好的距离）、改爆发持续时间，返回新数值
    use(id,loud)             要放技能时最先问。自己处理掉就返回 castSk 的结果（'ok'、'cd'、'moving' 等），不管就别返回
    skip(id)                 自动出招（不是玩家手按）想放这一招时问，返回 true 就先不放

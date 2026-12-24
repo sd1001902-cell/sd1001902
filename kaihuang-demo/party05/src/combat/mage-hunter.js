@@ -29,9 +29,9 @@ function khIceMul(g,u,o){
   return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
 }
 function khArcIce(g,u,p,n=1) {
-  const cap=khBurstKey(g,u)==='m_winter'?KH_ICE.burst:KH_ICE.cap;
+  const cap=khIceCap(g,u);
   const stacks=Math.min(cap,(khReady(g,'m_ice')?.stacks||0)+n), shatter=p.rank>=2;
-  return khOffer(g,u,{reset:true,stacks,mult:shatter?1.4:1,data:{shatter},
+  return khOffer(g,u,{reset:true,stacks,dur:khIceKeep(g,u),mult:shatter?1.4:1,data:{shatter},
     desc:shatter?'冰刺无视冷却，必定暴击，伤害提高 40%。':'冰刺无视冷却。'});
 }
 // 同一片区域只扫一遍。冰爆等本体结算完再出手，防止击杀被重复记账。
