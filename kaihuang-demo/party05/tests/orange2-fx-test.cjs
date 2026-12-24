@@ -148,7 +148,7 @@ function checkOrange2(){
     p.sk=G.bar.concat(CH.bar.length>SK_SLOTS?[]:p.sk.slice(SK_SLOTS));const burst=p.sk[SK_SLOTS];assert.ok(SK[burst]?.burst);
     const core=khOrStatus(G,p),com=khOrStatus(G,p,true);
     assert.equal(core.k,'khOr:mage0');assert.equal(com.k,'khOr:mageC');assert.equal(core.value,'0/7');assert.equal(com.steps,1,'没给格数按一格');
-    assert.ok(core.d.includes(ITEM[khOrangeId('mage',0)].effect)&&com.d.includes(ITEM[khOrangeComId('mage')].effect));
+    assert.ok(core.d.includes(KH_ORANGE_UP[khOrangeId('mage',0)][0].d)&&com.d.includes(KH_ORANGE_UP[khOrangeComId('mage')][0].d));
     p.cds.m_pyro=5;p.gcd=.8;p.res=p.resMax;
     const hx=canvas(844,390).getContext('2d'),hud=spy(hx),key=HUD.btn[slot],shot=()=>{hud.reset();NOW+=.02;drawHud(hx,G);return hud.text.filter(v=>Math.hypot(v[1]-key.x,v[2]-key.y)<key.r+6)};
     const place=JSON.stringify([HUD.btn,HUD.buff]),frozen=()=>JSON.stringify([p.khOr,p.khOrC,p.cds,p.gcd,p.res,p.buffs]);

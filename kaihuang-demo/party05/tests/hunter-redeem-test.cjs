@@ -77,7 +77,9 @@ async function trial(){
     }finally{mobAI=real}
     const damage=g.led.m[p.id].d;
     check.equal(damage[CH.eq.weapon]>0,KH_LEGEND_ON,'橙武打开才有独立伤害 '+i);
-    check.ok(damage[khOrangeId('hunter',i)]>0,'橙装应有独立伤害 '+i);
+    check.equal(p.khOr?.key,'hunter'+i,'核心橙装应在起作用 '+i);
+    if(i===1)check.ok(p.khOr.n>0,'兽鸣应叠起来');
+    if(i===2)check.equal(khOrCd(g,p,'h_gale'),skv(p,'h_gale','cd')/2);
   }
   for(const i of [0,1,2,1,0]){
     if(khSpec(CH).ti!==i)check.ok(khFitApply(CH,i).ok);

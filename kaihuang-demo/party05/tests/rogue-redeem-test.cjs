@@ -82,7 +82,7 @@ async function trial(){
     const damage=g.led.m[p.id].d;
     check.ok(damage.r_exec>0,'处决应有效 '+i);
     check.equal(damage[CH.eq.weapon]>0,KH_LEGEND_ON,'橙武打开才触发 '+i);
-    check.ok(damage[khOrangeId('rogue',i)]>0,'橙装应触发 '+i);
+    check.equal(p.khOr?.key,'rogue'+i,'核心橙装应在起作用 '+i);
     check.ok(damage.khsu6>0,'无面六件应有实战伤害 '+i);
   }
   for(const i of [0,1,2]){

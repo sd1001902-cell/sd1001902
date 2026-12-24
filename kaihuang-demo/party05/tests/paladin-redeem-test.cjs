@@ -78,7 +78,7 @@ async function trial(){
     const damage=g.led.m[p.id].d;
     check.ok(damage.pl_strike>0&&damage.pl_judge>0,'惩戒应能裁决、审判');
     check.equal(damage[CH.eq.weapon]>0,KH_LEGEND_ON,'惩戒橙武打开才触发天罚');
-    check.ok(damage[khOrangeId('paladin',2)]>0,'惩戒橙装应召出神将');
+    check.equal(p.khOr?.key,'paladin2');check.ok(damage.pl_storm>0&&['pl_judge','pl_storm'].includes(p.khOr.last),'审判和神圣风暴应互相加力');
     check.ok(damage.khsu4>0&&damage.khsu6>0,'惩戒日光与六件神矛都应有实战伤害');
   }
   for(const i of [2,0,1,2,0]){

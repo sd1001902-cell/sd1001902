@@ -36,7 +36,7 @@ function checkOrangeStates(){
         if(!row)continue;
         assert.ok(row.label&&row.label.length<=5,key+' 名字 '+row.label);assert.ok(row.value.length<=6,key+' 数字 '+row.value);
         assert.doesNotMatch(row.label+row.value+row.d,/undefined|NaN|null|Infinity/,key);
-        assert.ok(row.d.endsWith(ITEM[khOrKeyId(key)].effect),key+' 说明里要有效果');
+        assert.ok(KH_ORANGE_UP[khOrKeyId(key)].every((r,i)=>row.d.includes(r.d)===(i<tier)),key+' 说明里要有到 '+tier+' 阶为止的效果');
         khOrGauge(ctx,p,row,10,16,80);
       }
       const keys=khOrKeys(G,p);

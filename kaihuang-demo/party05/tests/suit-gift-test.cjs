@@ -70,12 +70,12 @@ async function run(){
     const stats=charStats(ch);check.equal(stats.flags.khOrange,'mage1');check.equal(stats.flags.khOrT,full?2:1);
     const g=baseG('field',45119,{auto:false}),u=mkHero(g,stats,0,0,true),b=mkMob(g,'t_fei',40,140,0,{face:0});
     g.boss=b;b.combat=true;b.hp=b.hpMax=1e10;u.target=b.id;g.led=ledNew();
-    for(let i=1;i<=10;i++){
-      g.led.at(u.id,'m_ice');khOrHit(g,u,b,100,true,{khFrom:'m_ice'});
-      check.equal(u.khOr.n,i%10);
-      check.equal(g.ev.filter(e=>e.k==='khOr'&&e.kind==='spike').length,+(i===10));
+    for(let i=1;i<=KH_MG.lances;i++){
+      check.equal(khOrKeys(g,u).swap.m_bolt,undefined);
+      khOrCall(g,u,'after','m_ice',b);check.equal(u.khOr.n,i);
     }
-    check.equal(g.khOrQ[0].amt,full?208:150);
+    check.equal(khOrKeys(g,u).swap.m_bolt.n,'巨型冰刺');u.sk=['m_bolt','m_ice'];
+    check.equal(castSk(g,u,'m_bolt',true),'ok');check.equal(u.cast.sk.n,'巨型冰刺');
     check.ok((await claim()).message);
     addChar(newChar('seal','human','mage','第二法师'));
     check.match((await take()).error,/已领取/);
@@ -134,12 +134,12 @@ async function run(){
       const stats=charStats(CH);check.equal(stats.flags.khOrange,'mage'+ti);
       const g=baseG('field',45119,{auto:false}),u=mkHero(g,stats,0,0,true),b=mkMob(g,'t_fei',40,140,0,{face:0});
       g.boss=b;b.combat=true;u.target=b.id;g.led=ledNew();
-      const hit=k=>{g.led.at(u.id,k);khOrHit(g,u,b,100,true,{khFrom:k})};
       if(ti===0){
-        hit('m_pyro');hit('m_bolt');check.equal(u.khOr.fire.sum,50);
+        for(let i=0;i<KH_MG.need[0];i++)khOrCall(g,u,'after','m_pyro',b);
+        u.sk=['m_pyro'];check.equal(castSk(g,u,'m_pyro',true),'ok');check.equal(u.cast.sk.n,'焚天炎爆');
       }else{
-        for(let i=0;i<7;i++)hit('m_chain');
-        check.equal(g.khOrQ.length,3);check.ok(g.ev.some(e=>e.kind==='dragon'));
+        khOrBefore(g,u,'m_chain',b);
+        check.equal(khOrFold(g,u,'mul',100,b,{},'m_discharge'),125);
       }
       check.ok(khUnequip(CH,ITEM[item].slot));
     }

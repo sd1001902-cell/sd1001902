@@ -100,12 +100,23 @@ async function trial(){
       for(let n=0;n<3;n++){khOrHit(g,b,p,100,false,{});khLegendBlock(g,p,b)}
       khLegendAct(g,p,'w_wall',b);check.equal(p.khShell>0,KH_LEGEND_ON,'传说武器打开才触发护盾');
     }
-    if(i===1)for(let n=0;n<3;n++)khOrAct(g,p,{k:'sk',id,t:b.id});
-    if(i===2)p.stk={id:'fury',n:4};
-    g.led.at(p.id,id);khOrHit(g,p,b,1000,false,{});
-    check.equal(g.khOrQ?.[0]?.amt,[600,1000,240][i],'橙装追加伤害');
-    check.ok(g.ev.some(e=>e.k==='khOr'&&e.key==='warrior'+i&&e.kind===['turtle','axe','wave'][i]),'专属战斗事件');
-    khOrFlush(g);check.ok(b.hp<b.hpMax);
+    const act=(sk,n=1,crit=false)=>{      // 出一招、打中 n 下，返回橙装给这一招的倍数
+      const k=khOrBefore(g,p,sk,b);g.led.at(p.id,sk);
+      for(let j=0;j<n;j++)khOrHit(g,p,b,1000,crit,{melee:1});
+      khOrCall(g,p,'after',sk,b);return k
+    };
+    if(i===0){
+      p.cds.w_wall=30;act(id);check.equal(p.cds.w_wall,27,'盾击命中，铁壁早 3 秒好');
+      check.ok(g.ev.some(e=>e.k==='khOr'&&e.key==='warrior0'&&e.kind==='guardcd'),'专属战斗事件');
+    }
+    if(i===1){
+      act(id,13);check.ok(!khWarSudden(g,p));act(id);check.ok(khWarSudden(g,p),'直接命中 14 下必亮猝死');
+    }
+    if(i===2){
+      act('w_execute',1,true);check.equal(khSkillCost(g,p,id),0,'斩杀暴击后血刃不花怒气');
+      check.equal(act(id),2.4,'强化血刃');check.ok(g.ev.some(e=>e.k==='khOr'&&e.key==='warrior2'&&e.kind==='wave'),'专属战斗事件');
+      check.equal(act(id),1,'只强化一次');
+    }
   }
   function verify(i){
     check.equal(ch.khFits[i].khWarrior,i+1);check.ok(khFitMatch(ch,ch.khFits[i]));
