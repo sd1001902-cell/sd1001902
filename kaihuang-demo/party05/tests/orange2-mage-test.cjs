@@ -44,7 +44,7 @@ function run(){
   // —— 文字和数字对得上 ——
   {
     const M=KH_ORANGE_DEF.mage,ten=['零','一','两','三','四'],has=(s,...a)=>{for(const x of a)check.ok(s.includes(x),'文字应写明「'+x+'」：'+s)};
-    has(M[0][5],'每打出 '+KH_MG.need[0]+' 发','留 '+KH_MG.keep+' 秒','读条 '+KH_MG.read+' 秒','瞬发炎爆的 '+KH_MG.times+' 倍');
+    has(M[0][5],'每打出 '+KH_MG.need[0]+' 发','留 '+KH_MG.keep[0]+' 秒','读条 '+KH_MG.read+' 秒','瞬发炎爆的 '+KH_MG.times+' 倍');
     has(M[0][6][1],'改为 '+KH_MG.need[1]+' 发');check.equal(KH_MG.need[1],KH_MG.need[2]);
     has(M[0][7][1],'溅射'+ten[KH_MG.splash*10]+'成','飞 '+KH_MG.bird+' 秒','每秒');
     has(M[1][5],'最多存 '+KH_MG.cap+' 层','留 '+KH_MG.hold+' 秒','多打 '+KH_MG.chain*100+'%','最多'+ten[KH_MG.chain*KH_MG.links*10]+'成','每放出 '+KH_MG.lances+' 发','读条 '+KH_MG.spikeRead+' 秒','普通冰刺的 '+KH_MG.spike+' 倍','各受'+ten[KH_MG.side*10]+'成');
@@ -64,7 +64,7 @@ function run(){
       check.ok(!(S(p).until>g.t),'第 '+i+' 发之前没有凤羽');pop(g,p);one=shot(g,p,'m_pyro').dmg;
       if(i<KH_MG.need[0])check.equal(S(p).n,i);
     }
-    near(S(p).until-g.t,KH_MG.keep,'凤羽时长');check.equal(S(p).n,0);
+    near(S(p).until-g.t,KH_MG.keep[0],'凤羽时长');check.equal(S(p).n,0);
     // 不耗法力、不看本体冷却、按键改名
     check.ok(p.cds.m_pyro>5);run(g,1);check.equal(khSkillCost(g,p,'m_pyro'),0);
     const h=khOrStatus(g,p);check.equal(h.swap.m_pyro.n,'焚天炎爆');check.ok(khOrHot(g,p).has('m_pyro'));check.match(h.value,/秒/);
@@ -87,15 +87,15 @@ function run(){
   }
   {
     // 过期。读到一半到时间也让它读完
-    const {g,p}=stage(0);S(p).until=g.t+KH_MG.keep;run(g,sec(KH_MG.keep)+1);check.ok(khSkillCost(g,p,'m_pyro')>0,'过期就没了');check.equal(khOrStatus(g,p).swap,null);
+    const {g,p}=stage(0);S(p).until=g.t+KH_MG.keep[0];run(g,sec(KH_MG.keep[0])+1);check.ok(khSkillCost(g,p,'m_pyro')>0,'过期就没了');check.equal(khOrStatus(g,p).swap,null);
     S(p).until=g.t+.3;run(g,1);p.gcd=0;check.equal(castSk(g,p,'m_pyro',true),'ok');const c=p.cast;run(g,sec(c.dur)-1);check.ok(g.t>S(p).until&&p.cast===c);
     seen.length=0;run(g,30);check.equal(kinds('phoenix').length,1,'到时间前起手的能读完');
   }
   for(const tier of [1,2]){
-    // 被打断：一阶散掉，二阶还在。目标半路没了不算打断
-    const {g,p,e}=stage(0,tier);S(p).until=g.t+KH_MG.keep;run(g,1);p.gcd=0;castSk(g,p,'m_pyro',true);run(g,10);check.ok(S(p).big);
-    g.input.mx=1;run(g,1);g.input.mx=0;run(g,1);check.ok(!p.cast);check.equal(S(p).until>g.t,tier>1,tier+' 阶打断后的凤羽');
-    S(p).until=g.t+KH_MG.keep;run(g,1);p.gcd=0;check.equal(castSk(g,p,'m_pyro',true),'ok');run(g,sec(p.cast.dur)-1);e.reset=true;run(g,2);e.reset=false;
+    // 被打断：各阶凤羽都还在。目标半路没了也不扣
+    const {g,p,e}=stage(0,tier);S(p).until=g.t+KH_MG.keep[0];run(g,1);p.gcd=0;castSk(g,p,'m_pyro',true);run(g,10);check.ok(S(p).big);
+    g.input.mx=1;run(g,1);g.input.mx=0;run(g,1);check.ok(!p.cast);check.ok(S(p).until>g.t,tier+' 阶打断后的凤羽');
+    S(p).until=g.t+KH_MG.keep[0];run(g,1);p.gcd=0;check.equal(castSk(g,p,'m_pyro',true),'ok');run(g,sec(p.cast.dur)-1);e.reset=true;run(g,2);e.reset=false;
     check.ok(!p.cast&&S(p).until>g.t,'目标没了，凤羽留着');
   }
   {
@@ -228,7 +228,7 @@ function run(){
     // 自动炎弹：闪出射程也放完。凤羽在手时不抢走着读的那一次，留给焚天炎爆
     const {g,p}=stage(0,1,1,{basic:true});p.x=-380;run(g,2);check.ok(p.cast?.khBasic);push(g,1);run(g,2);blink(g,p);seen.length=0;run(g,1);check.ok(p.cast&&dist(p,g.boss)-g.boss.r>440,'闪出射程');
     while(p.cast)run(g,1);check.equal(sent('m_bolt'),1);
-    push(g,0);p.x=-200;p.cast=null;p.queue=null;S(p).until=g.t+KH_MG.keep;p.cds.m_blink=0;push(g,1);blink(g,p);run(g,3);check.ok(!p.cast,'自动炎弹让开');
+    push(g,0);p.x=-200;p.cast=null;p.queue=null;S(p).until=g.t+KH_MG.keep[0];p.cds.m_blink=0;push(g,1);blink(g,p);run(g,3);check.ok(!p.cast,'自动炎弹让开');
     free(p);g.input.press.push(p.sk.indexOf('m_pyro'));run(g,1);check.equal(p.cast?.sk.n,'焚天炎爆');seen.length=0;run(g,120);check.equal(kinds('phoenix').length,1,'走着放完焚天炎爆');
   }
   /* ---------- 清进度、互不影响、竞技场、队友、全自动 ---------- */

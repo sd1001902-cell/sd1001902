@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="957f03643b8c">
+<meta name="kh-ver" content="9c467f9d4186">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2801,9 +2801,10 @@ if (G.khBasic !== true || !khPlayerControl(G) || G.state !== 'play' || u !== G.p
 if (G.yd?.gaze || G.yd?.scream || id !== CLS[u.cls].sk[0] || !u.sk.includes(id) || tid !== u.target) return false;
 if(u.cls==='mage' && khReady(G,'m_pyro') && u.res<khSkillCost(G,u,'m_pyro')+khSkillCost(G,u,id))return false;
 if(u.role==='heal' && u.cls==='priest' && khReady(G,'p_prayer') && u.res<khSkillCost(G,u,'p_prayer')+khSkillCost(G,u,id))return false;
+if(khOrHas(u) && khOrCall(G,u,'basic',id,G.byId[tid])===false)return false;
 const tg = G.byId[tid], sk = SK[id];
 return !!(sk?.tg === 'enemy' && tg?.alive && tg.team === 1 && tg.combat && !tg.reset && !tg.fly && !(tg.down > 0) && !tg.m7down &&
-dist(u, tg) - tg.r <= (sk.range === 'melee' ? u.r + MELEE_R : sk.range));
+dist(u, tg) - tg.r <= khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id));
 }
 function khFireCost(u,id,base){
 if(u.cls!=='mage'||u.flags?.khBranch!==1)return base;
@@ -2925,12 +2926,14 @@ if(id==='pl_blade'&&!khBladeTarget(u,tg))return fail('notarget');
 const streak=u.hot && (id==='m_pyro' || (id==='m_bolt' && khBotStreak(G,u)));
 let ct = skv(u, id, 'cast'); if (streak) ct = 0; if (id === 'h_aim' && u.steady) ct *= .5; if (id === 'h_bite' && !u.pet) return fail('notarget');
 if (u.t2) ct = tal2Cast(G, u, id, ct);
-if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);
+const form=!use&&!streak&&khOrHas(u)?khOrCall(G,u,'read',id,tg):0;
+if (form>0) ct = form;
+else if (ct>0 && khSuOn(G,u)) ct = khSuCast(G,u,id,ct);
 if(use){
 ct=0;
 if(takeBasic)cancelCast(G,u);
 }
-if(ct>0 && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
+if(ct>0 && !(form>0) && khBurstKey(G,u))ct=khBurstCast(G,u,id,tg,ct);
 if(ct>0&&u.sec)ct*=u.sec.speed;
 if(ct>0 && G.ks)ct*=ksSwift(G);
 if(ct>0&&khOrHas(u))ct=Math.max(0,khOrFold(G,u,'ct',ct,id,tg));
@@ -2943,6 +2946,7 @@ u.cast = { id, sk, t: 0, dur: ct, tid: tg ? tg.id : 0, cost };
 if (basic) u.cast.khBasic = true;
 else if(G.auto && u===G.player && !loud)u.cast.khAuto=true;
 u.act = 'cast'; u.actT = 0; u.actId = id; ev(G, { k: 'cast', u: u.id, id });
+if (khOrHas(u)) khOrCall(G,u,'start',id,u.cast);
 } else {
 if(use)khProcTake(G,u,use);
 if(streak&&u.khSu)u.khSu.hotId=id;
@@ -6733,9 +6737,9 @@ if(u.cls!=='mage'||u.flags?.khBranch!==2||!u.flags.t_frostbolt||g.kind!=='field'
 return o.khFrom==='m_frostbolt'?KH_ICE.bolt:o.khFrom==='m_shatter'?KH_ICE.shatter:o.khFrom==='m_ice'?g.auto?KH_ICE.auto:KH_ICE.lance:1;
 }
 function khArcIce(g,u,p,n=1) {
-const cap=khBurstKey(g,u)==='m_winter'?KH_ICE.burst:KH_ICE.cap;
+const cap=khIceCap(g,u);
 const stacks=Math.min(cap,(khReady(g,'m_ice')?.stacks||0)+n), shatter=p.rank>=2;
-return khOffer(g,u,{reset:true,stacks,mult:shatter?1.4:1,data:{shatter},
+return khOffer(g,u,{reset:true,stacks,dur:khIceKeep(g,u),mult:shatter?1.4:1,data:{shatter},
 desc:shatter?'冰刺无视冷却，必定暴击，伤害提高 40%。':'冰刺无视冷却。'});
 }
 function khArcBurst(g,u,t,ice) {
@@ -14032,7 +14036,7 @@ return k
 }
 function khOrAmount(g,u,t,amt,o){
 if(o.khOr||o.khEcho&&!o.khSkill||t.team===u.team)return amt;
-if(u.khOrK&&!o.khPeriodic&&!o.khPoison)amt*=u.khOrK;
+if(u.khOrK&&!o.khPeriodic&&!o.khPoison&&!o.khEcho)amt*=u.khOrK;
 return khOrFold(g,u,'mul',amt,t,o,khOrSkill(g,u,o))
 }
 function khOrHit(g,src,tg,v,crit,o){
@@ -14286,8 +14290,295 @@ return {label:'战心',value:low?'翻倍':Math.floor(s.sum)+'/'+K.rage,fraction:
 tip:(low?'生命低于三成半，回复量翻倍。':'')+'再花 '+Math.ceil(K.rage-s.sum)+' 点怒气回血。'}
 }
 });
-
-
+const KH_OR_PAL={
+oath:{hop:220,more:[2,4,4],cut:5,dmg:[1,1.5,1.5],ground:[1,1,.95]},
+egg:{reach:360,keep:[6,6,8],heal:[1.25,1.25,1.35],sip:[0,.3,.3],low:.4},
+pair:{keep:4,dmg:[1.5,1.5,1.65],seal:[0,3,3]},
+dawn:{cd:[180,180,120],self:[.3,.3,.4],ally:[0,.1,.1],near:300,keep:6}
+};
+const khPalN=(s,v)=>v[s.tier-1];
+const khPalSec=t=>Math.ceil(t-1e-6)+'秒';
+const khPalReady=(u,id)=>u.sk.includes(id)&&!(u.cds[id]>0);
+const khPalFoe=(u,e)=>khOrFoe(e)&&e.combat&&khBladeTarget(u,e);
+function khPalCast(g,u,id,e){
+const was=u.target;u.target=e.id;
+try{return castSk(g,u,id)==='ok'}finally{u.target=was}
+}
+function khPalKeep(g,u,foes){
+if(foes.some(e=>e.bc?.intr||e.chain))return true;
+const cd=skv(u,'pl_hammer','cd');
+let soon=!!g.ks?.has?.jiuying&&foes.some(e=>e.kind!=='boss'&&!e.sumBy),first=false;
+for(const e of foes)for(const {a,t} of e.abil||[])if(t<=cd){
+if(a.k==='chain')first=true;
+else if(a.intr||a.k==='m4charm'||a.k==='cast'&&a.eff==='heal')soon=true
+}
+if(u===g.player)return first||soon&&(g.party.length===1||g.castN%2===0);
+return (first||soon)&&!g.party.some(p=>p!==u&&p.alive&&p.kind==='bot'&&khPalReady(p,INTR_SK[p.cls]))
+}
+khOrDefine('paladin0',{
+before(g,u,s,id,t){
+if(id!=='pl_hammer')return;
+s.cast={tid:t.id,v:0};return khPalN(s,KH_OR_PAL.oath.dmg)
+},
+hit(g,u,s,t,v,crit,o){
+if(s.cast&&!s.cast.v&&t.id===s.cast.tid&&!o.khPeriodic)s.cast.v=v
+},
+after(g,u,s,id,t){
+const q=s.cast,K=KH_OR_PAL.oath;s.cast=null;
+if(id!=='pl_hammer'||!q?.v)return;
+const hit=[t];
+for(let from=t,n=khPalN(s,K.more);n>0;n--){
+const e=khOrFoes(g,from.x,from.y,K.hop).filter(e=>!hit.includes(e)&&khPalFoe(u,e)).sort((a,b)=>dist(from,a)-dist(from,b))[0];
+if(!e)break;
+khOrQueue(g,u,e,q.v,{thr:2,s});khOrPulse(g,u,e,'bounce',hit.length,{fx:from.x,fy:from.y});
+hit.push(e);from=e
+}
+if(u.cds.pl_shield>0)u.cds.pl_shield=Math.max(0,u.cds.pl_shield-K.cut*hit.length)
+},
+taken(g,u,s,x){
+const k=khPalN(s,KH_OR_PAL.oath.ground);
+if(k<1&&g.fz.some(z=>z.k==='holy'&&z.by===u.id&&z.t>0&&len2(u.x-z.x,u.y-z.y)<=z.r))return x*k
+},
+want(g,u,s,t,foes){
+if(u.hp<u.hpMax*.6&&khPalReady(u,'pl_shield')&&!hasBuff(u,'immune')&&foes.some(e=>e.target===u.id))castSk(g,u,'pl_shield');
+return khPalReady(u,'pl_hammer')&&khPalFoe(u,t)&&!khPalKeep(g,u,foes)&&khPalCast(g,u,'pl_hammer',t)
+},
+hud(g,u,s){
+const K=KH_OR_PAL.oath,hue='#f0cf7c',cd=Math.max(0,u.cds.pl_shield||0),b=hasBuff(u,'immune'),n=khPalN(s,K.more)+1;
+if(!u.sk.includes('pl_shield'))return {label:'圣盾',value:'没带',hue,tip:'技能栏上没有圣盾，制裁省下的冷却用不上。'};
+const t=g.byId[u.target],hot=cd>0&&khPalReady(u,'pl_hammer')&&khPalFoe(u,t)&&dist(u,t)-t.r<=SK.pl_hammer.range?['pl_hammer']:[];
+return {label:'圣盾',value:b?'生效':cd?khPalSec(cd):'就绪',fraction:1-Math.min(1,cd/(khOrCd(g,u,'pl_shield')||1)),hue,hot,
+tip:cd?'圣盾还要 '+Math.ceil(cd)+' 秒。制裁最多打 '+n+' 个敌人，每个再快 '+K.cut+' 秒。':'圣盾好了。'}
+}
+});
+function khPalLight(g,u){
+return 520*(1+skb(u,'pl_light','dmg'))*u.pow*(u.healP||1)*(u===g.player?khSpecScale(g,u,'heal'):1)
+}
+khOrDefine('paladin1',{
+range(g,u,s,x,id){if(id==='pl_strike')return Math.max(x,KH_OR_PAL.egg.reach)},
+hit(g,u,s,t,v,crit,o){
+if(o.khFrom!=='pl_strike'||o.khPeriodic)return;
+const K=KH_OR_PAL.egg,fresh=!(s.until>g.t),sip=khPalN(s,K.sip);
+s.until=g.t+khPalN(s,K.keep);
+if(fresh)khOrPulse(g,u,u,'grace',Math.round((khPalN(s,K.heal)-1)*100));
+const low=sip&&khHolyLow(g,u);
+if(low&&low.hp<low.hpMax)khOrHealTo(g,u,low,sip*khPalLight(g,u),s)
+},
+healMul(g,u,s,x,t,raw,periodic){
+if(s.until>g.t&&(!raw||periodic))return x*khPalN(s,KH_OR_PAL.egg.heal)
+},
+want(g,u,s,t,foes){
+const K=KH_OR_PAL.egg,read=hasBuff(u,'t_corona')||khBurstKey(g,u)==='pl_beacon'?0:skv(u,'pl_light','cast')*(u.sec?.speed||1);
+if(s.until-g.t>read||!khPalReady(u,'pl_strike'))return;
+const low=khHolyLow(g,u);
+if(low&&low.hp<low.hpMax*K.low)return;
+const ok=e=>khPalFoe(u,e)&&dist(u,e)-e.r<=K.reach,e=ok(t)?t:foes.filter(ok).sort((a,b)=>dist(u,a)-dist(u,b))[0];
+return !!e&&khPalCast(g,u,'pl_strike',e)
+},
+basic(g,u,s,id,t){
+if(id==='pl_strike'&&s.until-g.t>1&&t&&dist(u,t)-t.r>u.r+MELEE_R)return false
+},
+hud(g,u,s){
+const K=KH_OR_PAL.egg,hue='#ffcf4a',left=Math.max(0,(s.until||0)-g.t),up=Math.round((khPalN(s,K.heal)-1)*100);
+const hot=left<=1.5&&g.units.some(e=>khPalFoe(u,e))?['pl_strike']:[];
+return {label:'金乌',value:left?left.toFixed(1)+'秒':'补裁决',fraction:left/khPalN(s,K.keep),t:left,hue,hot,
+tip:left?'治疗量提高 '+up+'%，还剩 '+left.toFixed(1)+' 秒。':'裁决打中一次，接下来 '+khPalN(s,K.keep)+' 秒治疗量提高 '+up+'%。'}
+}
+});
+khOrDefine('paladin2',{
+before(g,u,s,id,t){
+if(id!=='pl_judge'&&id!=='pl_storm')return;
+const K=KH_OR_PAL.pair,on=s.last&&s.last!==id&&s.until>=g.t-1e-7,k=khPalN(s,K.dmg);
+s.last=id;s.until=g.t+K.keep;
+if(!on)return;
+khOrPulse(g,u,id==='pl_judge'?t:g.byId[u.target],'duet',Math.round((k-1)*100));
+return k
+},
+tick(g,u,s){
+if(u.kind==='bot'&&!u.sk.includes('pl_storm')){const i=u.sk.indexOf('pl_light');if(i>=0)u.sk[i]='pl_storm'}
+const gap=khPalN(s,KH_OR_PAL.pair.seal);
+if(!gap)return;
+if(khBurstKey(g,u)!=='pl_verdict'){s.next=0;return}
+if(!s.next){s.next=g.t+gap;return}
+const t=g.byId[u.target];
+if(g.t<s.next-1e-7||!khPalFoe(u,t))return;
+s.next+=gap;
+const b=hasBuff(t,'seal'),was=b?.t>0?b.n:0,n=Math.min(3,was+1);
+addBuff(t,'seal',15,{n});
+if(was<3&&n===3)khHolyJudge(g,u)
+},
+want(g,u,s,t){
+const left=s.until-g.t;
+if(!(left>0)||!khPalFoe(u,t))return;
+const judge=khPalReady(u,'pl_judge')&&(!u.flags.seal||hasBuff(t,'seal')?.n>=3||u===g.player&&!!khReady(g,'pl_judge'));
+if(s.last==='pl_judge')return !judge&&khPalReady(u,'pl_storm')&&khStormTargets(g,u).length>0&&castSk(g,u,'pl_storm')==='ok';
+return judge&&left<2*GCD&&khPalCast(g,u,'pl_judge',t)
+},
+hud(g,u,s){
+const K=KH_OR_PAL.pair,hue='#ffb34a',left=Math.max(0,(s.until||0)-g.t),up=Math.round((khPalN(s,K.dmg)-1)*100);
+const lack=['pl_judge','pl_storm'].find(id=>!u.sk.includes(id));
+if(lack)return {label:'神将',value:'没带',fraction:0,hue,tip:'技能栏上没有'+SK[lack].n+'，两招互加用不出来。'};
+if(!left)return {label:'神将',value:'待发',fraction:0,hue,tip:'放出审判或神圣风暴，接下来 '+K.keep+' 秒内另一招伤害提高 '+up+'%。'};
+const next=s.last==='pl_judge'?'pl_storm':'pl_judge';
+return {label:next==='pl_storm'?'风暴':'审判',value:left.toFixed(1)+'秒',fraction:left/K.keep,t:left,hue,
+hot:khPalReady(u,next)?[next]:[],tip:SK[next].n+'伤害提高 '+up+'%，还剩 '+left.toFixed(1)+' 秒。'}
+}
+});
+const khPalDoom=(g,u,d,o)=>!!(o.raw||o.av)&&(d>=u.hpMax||g.night?.brand>0&&!!(o.av||o.khTerror));
+khOrDefine('paladinC',{
+lethal(g,u,s,src,d,o){
+const K=KH_OR_PAL.dawn,ally=khPalN(s,K.ally);
+if(u.cds[s.id]>0||khPalDoom(g,u,d,o))return;
+u.cds[s.id]=khPalN(s,K.cd);u.hp=1;
+for(const q of u.khSu?.debts||[])q.n=0;
+khOrShield(g,u,u,u.hpMax*khPalN(s,K.self),K.keep,'dawn',s);
+if(ally)for(const v of g.party)if(v!==u&&v.alive&&dist(u,v)<=K.near)khOrShield(g,u,v,v.hpMax*ally,K.keep,'dawn',s);
+khOrPulse(g,u,u,'dawn',u.khOrSh);
+return true
+},
+hud(g,u,s){
+const K=KH_OR_PAL.dawn,cd=Math.max(0,u.cds[s.id]||0),left=u.khOrShK==='dawn'&&u.khOrSh>0?Math.max(0,u.khOrShT-g.t):0;
+return {label:'曙光',value:left?left.toFixed(1)+'秒':cd?khPalSec(cd):'就绪',fraction:left?left/K.keep:1-Math.min(1,cd/khPalN(s,K.cd)),t:left||cd,
+hue:cd&&!left?'#a89a78':'#ffd070',
+tip:left?'刚躲过一劫，护盾还剩 '+left.toFixed(1)+' 秒。':cd?'还要 '+Math.ceil(cd)+' 秒才能再救一次。':'能救你一次。团灭招式和带着永夜烙印踩中的招救不了。'}
+}
+});
+const KH_OR_HUN={
+focus:[2,2,3],aim:.12,plume:.1,plumes:5,
+roar:[.035,.035,.04],roars:4,roarT:8,
+gale:.5,more:6,eye:.05,eyeT:8,trap:3,
+back:[.7,.7,.9],from:.2,to:1.8,roll:2,rest:8,refund:5
+};
+const khHunSec=t=>Math.ceil(t-1e-6)+'秒';
+const khHunBurst=(g,u,id)=>khBurstKey(g,u)===id?khBurstLeft(g,u):0;
+const khHunFight=(g,u)=>{const t=g.byId[u.target];return khOrFoe(t)&&!!t.combat};
+function khHunDial(g,u,id,name,dur,cd,hot){
+const left=khHunBurst(g,u,id),wait=Math.max(0,u.cds[id]||0);
+return left?{label:'爆发',value:khHunSec(left),fraction:Math.min(1,left/dur),steps:1,t:left,hot}:
+{label:name,value:wait?khHunSec(wait):'就绪',fraction:wait?Math.max(0,1-wait/cd):1,steps:1,t:wait,hot:!wait&&khHunFight(g,u)?[id]:[]}
+}
+khOrDefine('hunter0',{
+before(g,u,s,id){
+if(id!=='h_aim'||!s.n)return;
+const k=1+KH_OR_HUN.plume*s.n;s.n=0;return k
+},
+mul(g,u,s,x,t,o,k){
+if(k==='h_aim'&&!o.khPeriodic&&khHunBurst(g,u,'h_focus'))return x*(1+KH_OR_HUN.aim)
+},
+hit(g,u,s,t,v,crit,o,k){
+if(o.khPeriodic||o.khPoison)return;
+if(o.khFrom==='h_aim'){
+if(u.cds.h_focus>0)u.cds.h_focus=Math.max(0,u.cds.h_focus-KH_OR_HUN.focus[s.tier-1])
+}else if(s.tier>1&&k==='h_pierce')s.n=Math.min(KH_OR_HUN.plumes,s.n+1)
+},
+hud(g,u,s){
+const hue='#9fd8ff',add=Math.round(s.n*KH_OR_HUN.plume*100);
+if(s.n)return {label:'连羽',value:'+'+add+'%',fraction:s.n/KH_OR_HUN.plumes,steps:KH_OR_HUN.plumes,tip:'下一发瞄射伤害提高 '+add+'%。',hue,hot:['h_aim']};
+return {...khHunDial(g,u,'h_focus','贯日',SK.h_focus.dur,SK.h_focus.cd,['h_aim']),hue}
+}
+});
+const khHunRoar=(g,s)=>s.until>g.t?s.n:0;
+khOrDefine('hunter1',{
+before(g,u,s,id){if(id==='h_quick')s.first=g.nid},
+after(g,u,s,id){
+if(id!=='h_quick')return;
+const shot={};
+for(let i=g.proj.length-1;i>=0&&g.proj[i].id>=s.first;i--)if(g.proj[i].s===u.id)g.proj[i].khOrShot=shot
+},
+mul(g,u,s,x){
+const n=khHunRoar(g,s);if(n)return x*(1+n*KH_OR_HUN.roar[s.tier-1])
+},
+hit(g,u,s,t,v,crit,o,k){
+if(k!=='h_quick'||o.khPeriodic||o.khPoison)return;
+const shot=u.t2p?.khOrShot;
+if(shot){if(shot.hit)return;shot.hit=1}
+const n=khHunRoar(g,s);
+s.n=Math.min(KH_OR_HUN.roars,n+1);s.until=g.t+KH_OR_HUN.roarT;
+if(s.n===KH_OR_HUN.roars&&n<s.n)khOrPulse(g,u,u,'howl',s.n)
+},
+cost(g,u,s,x,id){if(s.tier>1&&id==='h_bite'&&khHunBurst(g,u,'h_pack'))return 0},
+hud(g,u,s){
+const n=khHunRoar(g,s),left=n?s.until-g.t:0,on=khHunFight(g,u),hot=[];
+if(on&&(n<KH_OR_HUN.roars||left<3)&&!(u.cds.h_quick>0))hot.push('h_quick');
+if(on&&s.tier>1&&khHunBurst(g,u,'h_pack')&&!(u.cds.h_bite>0))hot.push('h_bite');
+return {label:'兽鸣',value:n?khHunSec(left):'0/'+KH_OR_HUN.roars,fraction:n/KH_OR_HUN.roars,steps:KH_OR_HUN.roars,t:left,
+tip:n?'兽鸣 '+n+' 层，你和契兽的伤害提高 '+ +(n*KH_OR_HUN.roar[s.tier-1]*100).toFixed(1)+'%。':'',hue:'#ffb040',hot}
+}
+});
+khOrDefine('hunter2',{
+cd(g,u,s,x,id){if(id==='h_gale')return x*KH_OR_HUN.gale},
+dur(g,u,s,x,id){if(id==='h_gale')return x+KH_OR_HUN.more},
+crit(g,u,s,x,t){if(s.eyes?.[t.id]>g.t)return x+KH_OR_HUN.eye},
+hit(g,u,s,t,v,crit,o){
+const trap=o.khSkill==='h_bomb'&&o.khV2Trap;if(!trap)return;
+if(s.tier>1)(s.eyes||(s.eyes={}))[t.id]=g.t+KH_OR_HUN.eyeT;
+if(s.tier>2&&trap.tid===t.id)gainRes(u,KH_OR_HUN.trap)
+},
+want(g,u,s,t,foes,still){
+if(u===g.player||still||!khHunBurst(g,u,'h_gale'))return;
+for(const id of ['h_bomb','h_locust',...u.steady?['h_aim','h_quick']:['h_quick','h_aim']])
+if(u.sk.includes(id)&&castSk(g,u,id)==='ok')return true
+},
+tick(g,u,s){
+const a=khBurstState(g,u),left=khHunBurst(g,u,'h_gale');
+if(left&&left<=KH_OR_HUN.more&&s.gale!==a){s.gale=a;khOrPulse(g,u,u,'gale',KH_OR_HUN.more)}
+if(s.eyes)for(const id in s.eyes)if(!(s.eyes[id]>g.t))delete s.eyes[id]
+},
+hud(g,u,s){
+const eye=s.tier>1?Math.max(0,(s.eyes?.[u.target]||0)-g.t):0,
+h=khHunDial(g,u,'h_gale','游击',SK.h_gale.dur+KH_OR_HUN.more,SK.h_gale.cd*KH_OR_HUN.gale,['h_quick']);
+if(s.tier>1&&eye<1.5&&!(u.cds.h_bomb>0)&&khHunFight(g,u))h.hot=[...h.hot,'h_bomb'];
+return {...h,tip:eye?'蛇瞳盯着目标，还剩 '+Math.ceil(eye)+' 秒。':'',hue:'#b0e060'}
+}
+});
+const khHunBackOn=(g,s)=>s.until>=g.t-1e-6&&g.t>=s.at+KH_OR_HUN.from-1e-6&&!(s.rest>g.t+1e-6);
+function khHunBackAim(g,u,s){
+const was=g.byId[s.tid];
+if(khOrFoe(was)&&(was.combat||!was.arena))return was;
+if(s.tier<2)return null;
+let best=null,far=SK.h_quick.range;
+for(const e of g.units){
+if(!e.combat||!khOrFoe(e))continue;
+const d=dist(u,e)-e.r;if(d<=far){far=d;best=e}
+}
+return best
+}
+function khHunQuick(g,u,t){
+let d=170*(1+skb(u,'h_quick','dmg'))*u.pow*(1-(t.armor||0))*
+heroMul(g,u,t,{khV2Base:true,khFrom:'h_quick',khSkill:'h_quick',phys:1})*(1+(g.pb.w_shout>0?.05:0)+(g.pb.h_horn>0?.02:0));
+if(t.kind==='boss')d*=(t.guardK>0?t.guardK:1)*(t.vulnT>0?t.vulnK:1);
+if(t.m7k>0)d*=t.m7k;
+if(t.m6fl)d*=m6FlankK(t,u);
+return hasBuff(t,'wall')?d*.5:d
+}
+function khHunBack(g,u,s){
+if(!khHunBackOn(g,s)||u.stun>0||u.dash||u.kb||u.swal>0)return false;
+const t=khHunBackAim(g,u,s);if(!t)return false;
+const amt=khHunQuick(g,u,t)*KH_OR_HUN.back[s.tier-1],was=u.dmg;
+s.until=-1;s.rest=g.t+KH_OR_HUN.rest;
+if(!u.cast){u.act='shoot';u.actT=0;if(!u.mx&&!u.my)u.face=datan2(t.y-u.y,t.x-u.x)}
+khOrPulse(g,u,t,'return',Math.round(amt),{fx:u.x,fy:u.y});
+khOrQueue(g,u,t,amt,{s});khOrFlush(g);
+if(s.tier>1&&u.dmg>was)gainRes(u,KH_OR_HUN.refund);
+return true
+}
+khOrDefine('hunterC',{
+use(g,u,s,id,loud){if(loud&&id==='h_quick'&&khHunBack(g,u,s))return 'ok'},
+after(g,u,s,id,tg){
+if(id==='h_quick'&&tg){s.at=g.t;s.until=g.t+KH_OR_HUN.to;s.tid=tg.id}
+else if(id==='h_roll'&&s.tier>2&&s.until>=g.t-1e-6)s.until=g.t+KH_OR_HUN.roll
+},
+tick(g,u,s){if(g.auto&&!g.manual&&u===g.player)khHunBack(g,u,s)},
+hud(g,u,s){
+const rest=Math.max(0,(s.rest||0)-g.t),hue='#a8d8c0';
+if(khHunBackOn(g,s)&&khHunBackAim(g,u,s)){
+const left=Math.max(0,s.until-g.t);
+return {label:'折返',value:left.toFixed(1)+'秒',fraction:Math.min(1,left/KH_OR_HUN.to),steps:1,t:left,tip:'再按一次速射，射出折返箭。',hue,
+hot:['h_quick'],swap:{h_quick:{n:'折返箭'}}}
+}
+return {label:'折返',value:rest?khHunSec(rest):'就绪',fraction:rest?1-rest/KH_OR_HUN.rest:1,steps:1,t:rest,tip:'',hue}
+}
+});
 const KH_ROG={
 shade:{fill:3,wait:6,exec:[.5,.5,.7],res:10},
 venom:{low:.35,add:[.7,.7,.8],per:100,cut:1},
@@ -14418,7 +14709,247 @@ hot:on&&(far?u.cp>0:u.cp>=5)?['r_exec']:[],swap:far?{r_exec:{n:'飞刃'}}:undefi
 }
 });
 
-
+const KH_MG={
+need:[8,7,7],keep:[16,24,24],read:2,times:4,splash:.2,bird:8,peck:.01,
+cap:5,hold:15,chain:.1,links:4,lances:15,winter:9,spikeRead:1.6,spike:8,len:640,wide:34,side:.4,
+field:6,fields:2,slick:.9,echo:.4,kun:.2,
+dis:.25,mana:1.5,every:4,orb:.6,free:2,
+land:[3,5,5],grace:.4,back:12,again:6
+};
+const khMgDone=c=>!!c&&c.t>=c.dur;
+const khMgFire=(g,u)=>u===g.player?!!khReady(g,'m_pyro'):!!u.hot;
+const khMgIce=(g,u)=>khOrReady(g,u)&&u.flags.khOrange==='mage1';
+function khIceCap(g,u){
+const n=khMgIce(g,u)?KH_MG.cap:KH_ICE.cap;
+return khBurstKey(g,u)==='m_winter'?Math.max(KH_ICE.burst,n):n;
+}
+const khIceKeep=(g,u)=>khMgIce(g,u)?KH_MG.hold:8;
+function khMgFly(g,u,s,t,o){
+const d=dist(u,t),on=d>1;
+const q={x:u.x,y:u.y,dx:on?(t.x-u.x)/d:dcos(u.face),dy:on?(t.y-u.y)/d:dsin(u.face),tid:t.id,d:0,
+v:Math.max(720,Math.min(d,KH_MG.len)/.33),done:{},...o};
+(s.fly||(s.fly=[])).push(q);
+return q;
+}
+function khMgFlyTick(g,s){
+if(!s.fly?.length)return;
+for(const q of s.fly){
+if(q.at>g.t)continue;
+if(q.go){q.go();q.go=null}
+q.d+=q.v*TICK;
+const end=q.d>=KH_MG.len;
+for(const e of g.units.slice()){
+if(q.done[e.id]!==undefined||!khOrFoe(e)||!e.combat)continue;
+const x=e.x-q.x,y=e.y-q.y,al=x*q.dx+y*q.dy,main=e.id===q.tid;
+if(main?al<=q.d||end:al>0&&al<=q.d&&al<KH_MG.len&&Math.abs(x*q.dy-y*q.dx)<e.r+KH_MG.wide){
+q.done[e.id]=0;q.done[e.id]=q.hit(e,main)||0;
+}
+}
+q.over=end;
+}
+s.fly=s.fly.filter(q=>!q.over);
+}
+{
+const need=s=>KH_MG.need[s.tier-1];
+const plume=(g,s)=>s.until>g.t||!!s.big;
+const counts=(g,u,id)=>id==='m_pyro'||id==='m_bolt'&&khBotStreak(g,u);
+khOrDefine('mage0',{
+tick(g,u,s){
+if(s.big&&u.cast!==s.big)s.big=null;
+if(s.read&&u.cast!==s.read)s.read=null;
+if(plume(g,s)&&u.cds.m_pyro>0)u.cds.m_pyro=0;
+const b=s.bird;if(!b)return;
+const old=g.byId[b.tid],own=g.byId[u.target],t=khOrFoe(old)?old:khOrFoe(own)&&own.combat?own:null;
+if(t)b.tid=t.id;
+if(g.t>=b.next-1e-6){b.next+=1;if(t)khOrQueue(g,u,t,b.amt,{s})}
+if(g.t>=b.until-1e-6)s.bird=null;
+},
+cost(g,u,s,x,id){if(id==='m_pyro'&&plume(g,s)&&!khMgFire(g,u))return 0},
+read(g,u,s,id){if(id==='m_pyro'&&plume(g,s))return KH_MG.read},
+start(g,u,s,id,c){
+if(!counts(g,u,id))return;
+s.read=c;
+if(id==='m_pyro'&&plume(g,s)){s.big=c;c.sk={...c.sk,n:'焚天炎爆'}}
+},
+before(g,u,s,id){if(id==='m_pyro'&&khMgDone(s.big))return KH_MG.times*(u===g.player||khV2Fire4(g,u)?KH_PYRO_PROC_DMG:1)},
+after(g,u,s,id){
+if(!counts(g,u,id))return;
+const c=s.read;s.read=null;
+if(!khMgDone(c)){
+s.n+=id==='m_pyro'?1:1/3;
+if(s.n>=need(s)-1e-6){s.n=0;s.until=g.t+KH_MG.keep[s.tier-1]}
+return;
+}
+if(s.big!==c)return;
+s.big=null;s.until=0;
+for(let i=g.proj.length-1;i>=0;i--){
+const p=g.proj[i];if(p.s!==u.id||p.khFrom!=='m_pyro')continue;
+p.khBoost={khPlume:1,info:{color:'#ffc04a'}};p.lsk=s.id;break;
+}
+},
+hit(g,u,s,t,v,crit,o){
+if(!o.khBoost?.khPlume)return;
+khOrPulse(g,u,t,'phoenix',v);
+if(s.tier<3)return;
+for(const e of khOrFoes(g,t.x,t.y,240,t).sort((a,b)=>dist(t,a)-dist(t,b)).slice(0,2))khOrQueue(g,u,e,v*KH_MG.splash,{s});
+s.bird={tid:t.id,until:g.t+KH_MG.bird,next:g.t+1,amt:v*KH_MG.peck};
+},
+want(g,u,s,t,foes,still){
+if(plume(g,s)&&!khMgFire(g,u)&&(still||khOrSkate(g,u,'m_pyro')))return castSk(g,u,'m_pyro')==='ok';
+},
+hud(g,u,s){
+const on=plume(g,s),n=need(s),left=Math.max(0,s.until-g.t),mine=on&&!khMgFire(g,u);
+return {label:'凤羽',value:s.big?'读条中':on?Math.ceil(left)+' 秒':s.n+'/'+n,fraction:on?1:s.n/n,steps:on?1:n,hue:'#ff9a55',t:on?left:0,
+tip:on?'炎爆已变成焚天炎爆，站住读完。':'再打 '+(n-s.n)+' 发瞬发炎爆，攒成一根凤羽。',
+hot:mine?['m_pyro']:[],swap:mine?{m_pyro:{n:'焚天炎爆'}}:null};
+}
+});
+}
+function khMgOnIce(g,u,s){
+if(s.tier<2)return false;
+for(const f of s.list){
+if(f.until<=g.t)continue;
+const x=u.x-f.x,y=u.y-f.y,al=x*f.dx+y*f.dy;
+if(al>=-5&&al<=KH_MG.len&&Math.abs(x*f.dy-y*f.dx)<=45){s.edge=Math.min(g.t+.18,f.until);return true}
+}
+return s.edge>g.t;
+}
+{
+const need=(g,u,s)=>s.tier>2&&khBurstKey(g,u)==='m_winter'?KH_MG.winter:KH_MG.lances;
+const lit=(g,u,s)=>s.n>=need(g,u,s);
+function spike(g,u,s,t){
+engage(g,t,u);
+if(u.flags.charge)addStk(u,'charge',t2charge(u),4);
+const amt=KH_MG.spike*190*(1+skb(u,'m_ice','dmg'))*(g.auto&&u===g.player?KH_ICE.lance/KH_ICE.auto:1);
+const q=khMgFly(g,u,s,t,{hit:(e,main)=>{
+const was=u.dmg,args=[g,u,e,main?amt:amt*KH_MG.side,{khFrom:'m_ice',khOr:1,khExtra:1}];
+if(g.led)ledRun(g,u,s.id,dealDmg,null,args,0);else dealDmg(...args);
+if(e.alive)addBuff(e,'chill',5);
+return u.dmg-was;
+}});
+khOrPulse(g,u,t,'spike',0,{fx:q.x,fy:q.y});
+if(s.tier<2)return;
+s.list.push({x:q.x,y:q.y,dx:q.dx,dy:q.dy,until:g.t+KH_MG.field});
+if(s.list.length>KH_MG.fields)s.list.shift();
+if(s.tier<3)return;
+khMgFly(g,u,s,t,{v:q.v,at:g.t+KH_MG.echo-1e-6,
+go:()=>khOrPulse(g,u,null,'echo',1,{fx:q.x,fy:q.y,x:q.x+KH_MG.len*q.dx,y:q.y+KH_MG.len*q.dy}),
+hit:e=>khOrQueue(g,u,e,(q.done[e.id]||0)*KH_MG.kun,{s})});
+}
+khOrDefine('mage1',{
+tick(g,u,s){
+if(s.big&&u.cast!==s.big)s.big=null;
+khMgFlyTick(g,s);
+if(s.list[0]?.until<=g.t)s.list=s.list.filter(f=>f.until>g.t);
+},
+read(g,u,s,id){if(id==='m_bolt'&&lit(g,u,s))return KH_MG.spikeRead},
+start(g,u,s,id,c){if(id==='m_bolt'&&lit(g,u,s)){s.big=c;s.take=need(g,u,s);c.sk={...c.sk,n:'巨型冰刺'}}},
+release(g,u,s,id,t){
+if(id!=='m_bolt'||!khMgDone(s.big))return;
+s.big=null;s.n=Math.max(0,s.n-s.take);
+u.act='skill';u.actT=0;u.actId='m_ice';
+spike(g,u,s,t);
+return true;
+},
+ct(g,u,s,x){if(khMgOnIce(g,u,s))return x*KH_MG.slick},
+move(g,u,s){if(khMgOnIce(g,u,s))return true},
+before(g,u,s,id){if(id==='m_ice')return 1+KH_MG.chain*(s.run||0)},
+after(g,u,s,id){
+if(id==='m_ice'){
+s.run=Math.min(KH_MG.links,(s.run||0)+1);
+s.n=Math.min(KH_MG.lances*2-1,s.n+1);
+}else if(SK[id].gcd)s.run=0;
+},
+want(g,u,s,t,foes,still){
+if(!lit(g,u,s)||s.run&&u===g.player&&khReady(g,'m_ice')||!still&&!khOrSkate(g,u,'m_bolt'))return;
+return castSk(g,u,'m_bolt')==='ok';
+},
+hud(g,u,s){
+const n=need(g,u,s),on=lit(g,u,s);
+return {label:'寒髓',value:s.big?'读条中':on?'冰刺已亮':s.n+'/'+n,fraction:Math.min(1,s.n/n),steps:on?1:n,hue:'#8fd8ff',
+tip:on?'寒弹已变成巨型冰刺。':'再放 '+(n-s.n)+' 发冰刺，寒弹变成巨型冰刺。'+(s.run?'下一发冰刺多打 '+Math.round(s.run*KH_MG.chain*100)+'%。':''),
+hot:on?['m_bolt']:[],swap:on?{m_bolt:{n:'巨型冰刺'}}:null};
+}
+});
+}
+khOrDefine('mage2',{
+tick(g,u,s){khMgFlyTick(g,s)},
+before(g,u,s,id,t){
+s.main=khOrFoe(t)?t.id:u.target;s.shock=null;
+if(id==='m_bolt'&&s.now){s.now=0;s.free=Math.max(0,s.free-1)}
+},
+ct(g,u,s,x,id){if(id==='m_bolt'&&s.free>0){s.now=1;return 0}},
+mul(g,u,s,x,t,o,k){if(k==='m_discharge'&&t.id===s.main)return x*(1+KH_MG.dis)},
+hit(g,u,s,t,v,crit,o,k){
+if(k!=='m_discharge')return;
+const q=s.shock||(s.shock={n:u.stk?.id==='charge'?u.stk.n:t2charge(u),v:0,tid:0});
+if(!q.v||t.id===s.main){q.v=v;q.tid=t.id}
+},
+after(g,u,s){
+const q=s.shock;if(!q)return;
+s.shock=null;gainRes(u,KH_MG.mana*q.n);
+if(s.tier<2||++s.n<KH_MG.every)return;
+s.n=0;
+const t=g.byId[q.tid],amt=q.v*KH_MG.orb;
+if(t){
+khMgFly(g,u,s,t,{hit:e=>khOrQueue(g,u,e,amt,{s})});
+khOrPulse(g,u,t,'orb',Math.round(amt),{fx:u.x,fy:u.y});
+}
+if(s.tier>2)s.free=KH_MG.free;
+},
+want(g,u,s,t,foes,still){
+if(!still&&s.free>0&&(u.cds.m_chain>0||!u.sk.includes('m_chain')))return castSk(g,u,'m_bolt')==='ok';
+},
+hud(g,u,s){
+const cap=t2charge(u),n=u.stk?.id==='charge'?u.stk.n:0,hue='#c9a8ff';
+if(s.free>0)return {label:'龙醒',value:'瞬发 × '+s.free,fraction:s.free/KH_MG.free,steps:KH_MG.free,hue,tip:'接下来 '+s.free+' 发炎弹瞬发。',hot:['m_bolt']};
+if(s.tier<2)return {label:'雷环',value:n+'/'+cap,fraction:n/cap,steps:cap,hue,tip:'充能叠满后再出手就放电，每耗 1 层回 '+KH_MG.mana+' 点法力。'};
+return {label:'雷球',value:s.n+'/'+KH_MG.every,fraction:s.n/KH_MG.every,steps:KH_MG.every,hue,tip:'再放电 '+(KH_MG.every-s.n)+' 次，甩出一颗雷球。'};
+}
+});
+{
+const open=(g,s)=>s.left>0&&s.until>g.t;
+const kept=(g,u,s)=>!!u.cast&&(s.cast===u.cast||s.pushed===u.cast&&g.t<s.hold-1e-6);
+khOrDefine('mageC',{
+tick(g,u,s){
+if(s.cast&&u.cast!==s.cast)s.cast=null;
+if(s.left&&!s.cast&&!open(g,s))s.left=0;
+},
+start(g,u,s,id,c){if(open(g,s)){s.cast=c;s.used=0}},
+after(g,u,s,id){
+if(id==='m_blink'){
+s.left=1;s.more=s.tier>2;s.until=g.t+KH_MG.land[s.tier-1];s.cast=u.cast;s.used=0;
+if(u.cast)khOrPulse(g,u,u,'haste',1);
+return;
+}
+const c=s.cast;
+if(!khMgDone(c)||c.id!==id)return;
+s.cast=null;
+if(!s.used||c.khBasic&&SK[u.queue?.id]?.cast>0)return;
+s.used=0;
+if(s.tier>1)gainRes(u,KH_MG.back);
+if(s.more){s.more=false;s.until=g.t+KH_MG.again}else s.left=0;
+},
+move(g,u,s,id){
+const c=u.cast,push=u.mx||u.my;
+if(!c){
+if(open(g,s)&&(id||!(u.khOr?.key==='mage0'&&u.khOr.until>g.t)))return true;
+return;
+}
+if(s.cast===c){if(push)s.used=1;return true}
+if(push&&s.pushed!==c&&!(u.cds.m_blink>0)&&u.sk.includes('m_blink')){s.pushed=c;s.hold=g.t+KH_MG.grace}
+if(kept(g,u,s))return true;
+},
+range(g,u,s,x,id){if(u.cast?.id===id&&kept(g,u,s))return x+400},
+hud(g,u,s){
+const on=s.cast&&s.cast===u.cast;
+if(!on&&!open(g,s))return;
+const w=s.more||s.tier<3?KH_MG.land[s.tier-1]:KH_MG.again,left=Math.max(0,s.until-g.t);
+return {label:'时空',value:on?'可以走':Math.ceil(left)+' 秒',fraction:on?1:Math.min(1,left/w),steps:1,hue:'#9fb6ff',t:left,
+tip:on?'这一条读条可以边走边放完。':'下一条读条可以边走边放。'};
+}
+});
+}
 const khSuKey=u=>u.cls+(u.flags?.khBranch?u.flags.khBranch-1:u.tree??0);
 function khV2(u,t,n){
 const f=u?.flags;
@@ -14496,7 +15027,7 @@ const o={raw:1,khPeriodic:'deferred',nocrit:1};
 if(g.ks)ksReviewHurt(g,t,d,o,src);
 ev(g,{k:'dmg',s:src?.id||0,t:t.id,v:d,abs:0,crit:false,av:0});
 if(g.t2on)tal2Hit(g,src,t,d,false,o,0);
-if(t.hp<=0)kill(g,t,src)
+if(t.hp<=0&&khOrCall(g,t,'lethal',src,d,o)!==true)kill(g,t,src)
 }
 {
 const run=doSkill;
@@ -16384,7 +16915,7 @@ const a=it.green||{};
 const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51
 +((a.dodge||0)+(a.parry||0)+(a.block||0))*(tank?.57:.14)+(a.mana||0)*(heal?.56:.12)
 +(a.leech||0)*.33+(a.pen||0)*(heal?.06:.47);
-return (it.pow||0)*1.5+(it.sta||0)*(tank?1.23:.74)+Math.min(it.arm||0,it.il*4)*(tank?.029:.009)+value+it.il*.19+(it.legend?it.il*.29:0)
+return (it.pow||0)*1.5+(it.sta||0)*(tank?1.23:.74)+Math.min(it.arm||0,it.il*4)*(tank?.029:.009)+value+it.il*.19+(it.legend&&KH_LEGEND_ON?it.il*.29:0)
 }
 function khEquipSlot(ch,it){
 if(typeof it==='string')it=ITEM[it];if(!it)return '';
@@ -16405,7 +16936,7 @@ if(same)return same.id!==id&&khOrangeFits(ch,it)&&!khOrangeFits(ch,same)&&!!khOr
 if(old?.id===id||!khCanSlot(ch,it,slot))return false;
 if(!old)return true;
 if(old.setTier&&khSetLoss(ch,it))return false;
-if(old.q===4||old.khRare||old.effect||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
+if(old.q===4||old.khRare||old.effect&&!khSealed(old)||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
 if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
 return itemScore(it,ch)>itemScore(old,ch)+.001
 };
@@ -16458,7 +16989,7 @@ return count
 }
 function sellAt(ch,bi,confirmed=false){
 const it=ITEM[ch.bag[bi]];
-if(!it||bi<0||!Number.isInteger(bi)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
+if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
 ch.bag.splice(bi,1);ch.gold+=it.price;return it.price
 }
 function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i])){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}
@@ -16911,7 +17442,7 @@ if((Q.zone||'wastes')!=='wastes' && c.qd?.[Q.id])delete c.qd[Q.id];
 }
 delete c.test; delete c.qfix;
 khCollectSync(c);
-khOrangeGrant(c,true);
+if(khOrangeGrant(c))c.khOrNew=1;
 if(c.vanity!==undefined){
 const v=khVanityClean(c);
 if(v)c.vanity=v;else delete c.vanity
@@ -17237,7 +17768,7 @@ hero.eq[slot]=id;owned.add(id);
 if(!khWarriorTrain(hero,i)||!khFitSave(hero,i,TREE.warrior[i].n))bad();
 hero.khFits[i].khWarrior=i+1;
 const f=charStats(hero).flags;
-if(f.khLegend!=='warrior'||f.khForm!=='warrior'+i||f.khOrange!=='warrior'+i||f.khOrT!==1||
+if(khLegendWorn(hero)!=='warrior'+i||f.khOrange!=='warrior'+i||f.khOrT!==1||
 f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
 }
 if(owned.size!==18||!khWarriorTrain(hero,1))bad();
@@ -17320,7 +17851,7 @@ hero.eq[slot]=id;owned.add(id);
 if(!khHunterTrain(hero,i)||!khFitSave(hero,i,TREE.hunter[i].n))bad();
 hero.khFits[i].khHunter=i+1;
 const st=charStats(hero),f=st.flags;
-if(f.khLegend!=='hunter'||f.khForm!=='hunter'+i||f.khOrange!=='hunter'+i||f.khOrT!==1||
+if(khLegendWorn(hero)!=='hunter'+i||f.khOrange!=='hunter'+i||f.khOrT!==1||
 f.khSu6!==3||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,3)!==6)bad();
 }
 if(owned.size!==17||!khHunterTrain(hero,0))bad();
@@ -17353,12 +17884,12 @@ return {error:'请先完成存档同步，再领取'+label+'。'};
 if(save[flag]||save.chars.some(c=>c[trial]&&(gift!==KH_PALADIN_GIFT||!c.khLowPaladinTrial)))return {error:'本存档已领取过'+tier+label+'。'};
 const extra=gift===KH_MID_WARRIOR_GIFT||gift===KH_ROGUE_GIFT||gift===KH_LOW_PALADIN_GIFT;
 if(!extra&&save.chars.length>=CHAR_MAX)return {error:'角色栏已满，未替换任何角色，兑换码未使用。'};
-const hero=make(ch.fac);
+const hero=make(ch.fac),rank=KH_LEGEND_ON?'橙武和橙装均未升阶':'橙装未升阶，橙武本赛季封存';
 khAppendTrial(hero,flag);
-if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，橙武和橙装均未升阶。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
-if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，橙武和橙装均未升阶。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
-if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，橙武和橙装均未升阶。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
-return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，橙武和橙装均未升阶。角色页点「精准 ▾」可切换驭兽或游猎。'};
+if(gift===KH_MID_WARRIOR_GIFT)return {warrior:hero,message:'已新增 40 级战士「'+hero.name+'」，装等 '+charStats(hero).il+'。普通王庭 T3 六件套，'+rank+'。角色页点「破阵 ▾」可切换铁壁或狂澜。'};
+if(gift===KH_ROGUE_GIFT)return {rogue:hero,message:'已新增 40 级刺客「'+hero.name+'」，装等 '+charStats(hero).il+'。英雄 T1 无面六件套，'+rank+'。角色页点「奇袭 ▾」可切换淬毒或影遁。'};
+if(gift===KH_PALADIN_GIFT||gift===KH_LOW_PALADIN_GIFT)return {paladin:hero,message:'已新增 40 级圣骑士「'+hero.name+'」，装等 '+charStats(hero).il+'。'+(hero.khLowPaladinTrial?'英雄 T1 照幽':'普通 T3 ')+'六件套，'+rank+'。回城后在角色页点「惩戒 ▾」可切换守誓或圣疗。'};
+return {hunter:hero,message:'已新增 40 级猎人「'+hero.name+'」，装等 '+charStats(hero).il+'。普通逐月猎手六件套，'+rank+'。角色页点「精准 ▾」可切换驭兽或游猎。'};
 }catch(e){return {error:/[\u3400-\u9fff]/.test(e?.message||'')?e.message:'未能添加'+label+'，请检查存档后重试。'}}
 }
 function khPaladinTrain(ch,ti){
@@ -17406,7 +17937,7 @@ hero.eq[slot]=id;owned.add(id);
 if(!khPaladinTrain(hero,i)||!khFitSave(hero,i,TREE.paladin[i].n))bad();
 hero.khFits[i].khPaladin=i+1;
 const f=charStats(hero).flags;
-if(f.khLegend!=='paladin'||f.khForm!=='paladin'+i||f.khOrange!=='paladin'+i||f.khOrT!==1||
+if(khLegendWorn(hero)!=='paladin'+i||f.khOrange!=='paladin'+i||f.khOrT!==1||
 f.khSu6!==tier||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,tier)!==6)bad();
 }
 if(owned.size!==17)bad();
@@ -17453,7 +17984,7 @@ hero.eq[slot]=id;owned.add(id);
 if(!khRogueTrain(hero,i)||!khFitSave(hero,i,TREE.rogue[i].n))bad();
 hero.khFits[i].khRogue=i+1;
 const f=charStats(hero).flags;
-if(f.khLegend!=='rogue'||f.khForm!=='rogue'+i||f.khOrange!=='rogue'+i||f.khOrT!==1||
+if(khLegendWorn(hero)!=='rogue'+i||f.khOrange!=='rogue'+i||f.khOrT!==1||
 f.khSu6!==1||ITEM[hero.eq.weapon].il!==53||khSetCount(hero,1)!==6)bad();
 }
 if(owned.size!==17||!khRogueTrain(hero,0))bad();
@@ -18065,6 +18596,7 @@ if(!ch||CH!==ch||SAVE!==save||save.chars[save.cur]!==ch||G)return '请回主城�
 const it=ITEM[gift.item];
 if(!it)return '领取失败，请刷新页面后重试。';
 if(save[gift.flag])return '这份存档已领取过'+it.n+'。';
+if(khSealed(it))return '橙色武器本赛季封存，兑换机会给你留着。';
 if(ch.cls!==gift.cls)return '请切换到法师角色后再领取，兑换码未使用。';
 if(hasItem(ch,gift.item))return '当前角色已有'+it.n+'，兑换码未使用。';
 if(ch.bag.length>=khBagCap(ch))return '背包已满，请先整理背包，兑换码未使用。';
@@ -18197,6 +18729,9 @@ u.khSteed=KH_RIDE_COMPANIONS[hash%(u.lv>=35?8:u.lv>=20?5:3)]
 }
 return u.khSteed
 }
+const KH_LEGEND_ON=false;
+const KH_SEAL_NOTE='橙色武器本赛季封存，效果暂停，物品为你留着。';
+const khSealed=it=>!KH_LEGEND_ON&&!!(typeof it==='string'?ITEM[it]:it)?.legend;
 const KH_LEGEND={}, KH_STORIES={
 warrior:['不周山·镇天','不周倾覆的那一日，守门人将最后一块山石嵌在了盾上。','格挡积 1 层山岳，盾击每 8 秒也可积 1 层。满 3 层时施放铁壁或盾反，为近处全队提供 6 秒、各自生命上限 8% 的护盾。','block vers','62777a 283138 f3c47c 81ecd4'],
 paladin:['扶桑·曙光','扶桑最东的一枝，曾为彻夜守城的人留住一线晨光。','圣疗或普照治疗生命低于 35% 的队友后，额外恢复其生命上限的 14%，每 12 秒一次。','haste mastery','e9ad54 863c23 fff1b1 ffd15b'],
@@ -18229,7 +18764,7 @@ prev=it;
 }
 function khAscend(ch,id,save){
 const step=KH_ASCEND[id],it=ITEM[id];
-if(!step||ch?.eq?.weapon!==id||ch.cls!==it.setCls||ch.lv<40||khGearLocked(ch)||!(ch.khShards>=step.cost))return false;
+if(!KH_LEGEND_ON||!step||ch?.eq?.weapon!==id||ch.cls!==it.setCls||ch.lv<40||khGearLocked(ch)||!(ch.khShards>=step.cost))return false;
 const fits=ch.khFits?.filter(p=>p?.eq?.weapon===id)||[], next=step.next;
 const finds=ch.khFinds,record=finds?.[next];
 ch.khShards-=step.cost;ch.eq.weapon=next;
@@ -18245,13 +18780,13 @@ return next;
 }
 function khLegendEquip(ch,o){
 const it=ITEM[ch.eq.weapon];
-if(ch.lv<40||!it?.legend||it.setCls!==ch.cls)return;
+if(!KH_LEGEND_ON||ch.lv<40||!it?.legend||it.setCls!==ch.cls)return;
 o.flags.khLegend=ch.cls;
 const form=khLegendView(it,ch).khForm;
 if(form){o.flags.khForm=form;o.flags.khWeapon=it.id}
 }
 function khLegendReady(g,u){
-return !!u&&u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&
+return KH_LEGEND_ON&&!!u&&u===g.player&&u.alive&&u.flags?.khLegend&&g.state==='play'&&
 (g.kind==='field'||g.kind==='dungeon')&&!/^(arena|bg|pvp)$/i.test(g.mode)
 }
 function khLegendState(u){
@@ -18606,7 +19141,7 @@ const classes=party?.length?[...new Set(party.map(p=>p.cls).filter(c=>CLS[c]))]:
 const split=(ids,p)=>ids.map(id=>({id,p:p/ids.length}));
 const mountId=rule?khMountDrop(boss):'',mount=mountId?khMountChance(boss):0;
 const setIds=DROP_N[boss]?classes.map(c=>khSetDrop(boss,c)).filter(id=>ITEM[id]):[];
-const legIds=rule?.legend&&typeof KH_LEGEND!=='undefined'?classes.map(c=>KH_LEGEND[c]).filter(id=>ITEM[id]):[];
+const legIds=KH_LEGEND_ON&&rule?.legend&&typeof KH_LEGEND!=='undefined'?classes.map(c=>KH_LEGEND[c]).filter(id=>ITEM[id]):[];
 const rare=rule?.rare||0,legend=legIds.length?rule.legend:0;
 const base=(count?DROP[boss]||[]:[]).map(o=>ITEM[o.id]).filter(it=>!it.setTier&&!it.legend&&!it.khRare);
 const mine=base.filter(it=>cls&&canUse(cls,it));
@@ -18674,7 +19209,7 @@ if(i<0||!ITEM[row.id]||ch.bag.length>=khBagCap(ch))return false;
 const info={boss:row.boss,kills:row.kills,contestants:row.contestants,partySize:row.partySize};
 if(row.roll)info.roll={rolls:[{me:1,v:row.roll,choice:row.choice,dice:row.dice}]};
 if(addItem2(ch,row.id,info)!=='bag')return false;
-if(ITEM[row.id].q===3&&!ch.khEpic)ch.khEpic=row.id;
+if(ITEM[row.id].q===3&&!ITEM[row.id].legend&&!ch.khEpic)ch.khEpic=row.id;
 ch.khStash.splice(i,1);
 if(!ch.khStash.length)delete ch.khStash;
 return true;
@@ -18712,6 +19247,7 @@ priest:[
 ]
 };
 const KH_LEGEND_VIEWS=new WeakMap();
+if(!KH_LEGEND_ON)for(const it of Object.values(ITEM))if(it.legend)Object.assign(it,{q:3,effect:KH_SEAL_NOTE,legendText:KH_SEAL_NOTE,source:''});
 function khLegendFormView(it,ti){
 if(!it?.legend)return it;
 const base=ITEM[it.id]||it,cls=base.setCls,def=KH_LEGEND_FORMS[cls]?.[ti];
@@ -18723,7 +19259,7 @@ const [name,shape,pair,colors,lore,effect]=def,affix=pair.split(' ');
 const points=Object.values(base.green);
 const green=Object.fromEntries(affix.map((k,i)=>[k,points[i]]));
 const rename=s=>s?.replace(KH_STORIES[cls][0],name);
-const legendText=effect+'（仅野外及副本）';
+const legendText=KH_LEGEND_ON?effect+'（仅野外及副本）':KH_SEAL_NOTE;
 return views[ti]={...base,khForm:cls+ti,formTi:ti,shape,n:rename(base.n),source:rename(base.source),
 affix,green,crit:(green.crit||0)/10,lore,d:lore,effect:legendText,legendText,
 look:{...base.look,pal:colors.split(' ').map(c=>'#'+c)}}
@@ -18733,6 +19269,10 @@ if(!it?.legend||!KH_LEGEND_FORMS[it.setCls]||!ch||ch.cls!==it.setCls)return it;
 const ti=ch.flags?.khForm?Number(ch.flags.khForm.slice(-1)):
 ch.flags?.khBranch?ch.flags.khBranch-1:khSpec(ch)?.ti??0;
 return khLegendFormView(it,ti)
+}
+function khLegendWorn(ch){
+const it=ITEM[ch.eq.weapon];
+return ch.lv>=40&&it?.legend&&it.setCls===ch.cls&&khLegendView(it,ch).khForm||''
 }
 const KH_SUIT_PREF={
 warrior:['block mastery vers parry','pen crit mastery haste','crit haste pen mastery'],
@@ -18800,14 +19340,14 @@ paladin:[
 ],
 hunter:[
 ['鹰羽臂鞲','wrist','crit haste','三根白羽，一根比一根快。','8a6a3c 3e2c18 f3dca0 9fd8ff',
-'瞄射每命中一次，鹰眼贯日的冷却缩短 2 秒。鹰眼贯日期间，瞄射伤害再提高 15%。',
+'瞄射每命中一次，鹰眼贯日的冷却缩短 2 秒。鹰眼贯日期间，瞄射伤害再提高 12%。',
 ['连羽','穿云箭每打中一个敌人，下一发瞄射伤害提高 10%，最多 50%。'],['落日','冷却改为缩短 3 秒。']],
 ['兽王项圈','neck','haste mastery','山里的狼认得这枚铜铃。','6a4a2c 2e1e12 e8c27a ffb040',
 '速射命中叠一层兽鸣，持续 8 秒，最多 4 层。每层让你和契兽的伤害提高 3.5%。',
-['同啸','兽群奔袭期间，扑咬不耗专注。'],['群王','每层改为提高 4.5%。']],
+['同啸','兽群奔袭期间，扑咬不耗专注。'],['群王','每层改为提高 4%。']],
 ['蛇母毒囊','trinket','pen haste','蛇母死后，毒还活着。','4a7a3a 1e3418 d8e88a b0e060',
 '逐风游击的冷却减半，持续时间多 6 秒。',
-['蛇瞳','被你的爆裂陷阱炸中的敌人，8 秒内被你打出暴击的几率提高 8 个百分点。'],['不息','爆裂陷阱每次炸中主目标，回 10 点专注。']]
+['蛇瞳','被你的爆裂陷阱炸中的敌人，8 秒内被你打出暴击的几率提高 5 个百分点。'],['不息','爆裂陷阱每次炸中主目标，回 3 点专注。']]
 ],
 rogue:[
 ['三影无踪','trinket','crit pen','你回头时，身后从来不止一个人。','4a3a6a 1c1430 e0d0ff b58cf0',
@@ -18833,14 +19373,14 @@ priest:[
 ],
 mage:[
 ['朱雀翎羽','back','crit haste','南方七宿落下的一根羽毛，扇一扇，就是一场火。','b8401c 4a160a ffd27a ff8040',
-'每打出 8 发瞬发炎爆，攒成一根凤羽，留 16 秒。有凤羽时炎爆变成焚天炎爆：读条 2 秒，不耗法力，伤害是瞬发炎爆的 4 倍。',
-['续火','读条被打断时凤羽还在。攒羽改为 7 发。'],['不灭','焚天炎爆命中时，向最多 2 名近处敌人各溅射两成，并让朱雀跟着你飞 8 秒。']],
+'每打出 8 发瞬发炎爆，攒成一根凤羽，留 16 秒。有凤羽时炎爆变成焚天炎爆：读条 2 秒，不耗法力，伤害是瞬发炎爆的 4 倍。读条被打断，凤羽还在。',
+['续火','攒羽改为 7 发，凤羽留 24 秒。'],['不灭','焚天炎爆命中时，向最多 2 名近处敌人各溅射两成，并让朱雀跟着你飞 8 秒，每秒啄目标一下。']],
 ['玄冥寒髓','neck','crit mastery','北冥最深处的五颗冰珠，从没化过。','2c5a8a 10243e d8f4ff 8fd0f0',
-'寒冰指最多存 5 层。连着放冰刺，每一发比上一发多打 15%，放别的技能就断。每放出 10 发冰刺，寒弹变成巨型冰刺：读条 1.6 秒，伤害是冰刺的 5 倍，穿透一条直线。',
-['凝霜','巨型冰刺留下 6 秒冰面，最多两条。站在冰面上可以边走边读条，读条快 10%。'],['小鲲','巨型冰刺飞出后，小鲲沿原路补刺，打出 35% 的伤害。凛冬降临期间攒 6 发就亮。']],
+'寒冰指最多存 5 层，能留 15 秒。连着放冰刺，每一发比上一发多打 10%，最多四成，放别的技能就断。每放出 15 发冰刺，寒弹变成巨型冰刺：读条 1.6 秒，伤害是普通冰刺的 8 倍，穿透一条直线，其他敌人各受四成。',
+['凝霜','巨型冰刺留下 6 秒冰面，最多两条。站在冰面上可以边走边读条，读条快 10%。'],['小鲲','巨型冰刺飞出后，小鲲沿原路补刺，打出两成的伤害。凛冬降临期间攒 9 发就亮。']],
 ['九霄雷环','ring','haste mastery','雷龙睡在环里，一敲就醒。','4a3a8a 1a1438 e0d0ff d0b0ff',
-'放电伤害提高 40%，每耗 1 层充能回 2 点法力。',
-['引雷','每 3 次放电甩出一颗雷球，沿直线穿过敌人，每个受放电 60% 的伤害。'],['龙醒','雷球甩出后，接下来 2 发炎弹瞬发。']]
+'放电对主目标的伤害提高 25%，每耗 1 层充能回 1.5 点法力。',
+['引雷','每 4 次放电甩出一颗雷球，沿直线穿过敌人，每个受放电 60% 的伤害。'],['龙醒','雷球甩出后，接下来 2 发炎弹瞬发。']]
 ]
 };
 const KH_ORANGE_COMMON={
@@ -18855,7 +19395,7 @@ mage:['时空行者护腕','wrist','haste vers','戴上它的人，总比自己�
 ['错时','窗口延长到 5 秒，这次读条放出后回 12 点法力。'],['两世','放出后 6 秒内，还能再边走边放一次。']],
 hunter:['追风猎氅','back','haste vers','风替他把箭送回来。','5a6a4a 262e20 e8e0b0 a8d8c0',
 '主动速射后 1.8 秒内再按一次速射，射出一支折返箭，伤害为速射的 70%。不占公共冷却，读条时也能放，不耗专注，每 8 秒一次。',
-['回风','折返箭命中回 5 点专注。原目标已倒下时，自动找最近的敌人。'],['逐日','伤害改为 90%。窗口内翻滚，再多留 2 秒。']],
+['回风','折返箭命中回 5 点专注。原目标已倒下时，自动找最近的敌人。'],['逐日','伤害改为 90%。窗口内翻滚，机会留到翻滚后 2 秒。']],
 rogue:['青丘藏锋','wrist','haste vers','狐狸把刀藏在笑里。','6a3a4a 2a141e f0d0c0 e89ab0',
 '能多存 1 个连击点，处决后补回来。花满 5 点处决得到一枚飞刃：10 秒内，下一次处决能在 220 码内放出，主目标伤害提高 6%。隔远放的不算近战和背击。',
 ['藏锋','能多存 2 个连击点，飞刃留 14 秒。'],['狐影','主目标伤害改为提高 10%，射程 320 码。']],
@@ -18957,25 +19497,19 @@ for(const ti of order){const id=khOrangeId(ch.cls,ti);if(id&&!khOrangeHave(ch,id
 return '';
 }
 const khOrangeGot=(ch,id)=>khOrangeKind(ITEM[id])+' · '+ITEM[id].n+(ch.bag.includes(id)?' · 已放进背包':' · 背包满了，在待领取里');
-function khOrangeGrant(ch,later=false){
+function khOrangeGrant(ch){
 const id=khOrangeComId(ch?.cls);
 if(!id||!(ch.lv>=LV_CAP)||!ch.eq||!Array.isArray(ch.bag)||khOrangeHave(ch,id)||
 ![0,1,2].some(ti=>khOrangeHave(ch,khOrangeId(ch.cls,ti))))return '';
 const source='拥有核心橙装后自动获得';
 if(addItem2(ch,id,{source,hold:true})!=='bag'){khStashPut(ch,{id});khRemember(ch,id,{source})}
-if(later)ch.khOrNew=1;
-else if(ch===CH){
-const text=khOrangeGot(ch,id);
-if(G&&SCREEN==='play')feed(text,'#ffae4a');else toast(text);
-}
 return id;
 }
 function khOrangeNews(ch){
-khOrangeGrant(ch,true);
-if(!ch?.khOrNew)return '';
+const id=khOrangeGrant(ch)||ch?.khOrNew&&khOrangeComId(ch.cls);
+if(!id)return '';
 delete ch.khOrNew;
-const id=khOrangeComId(ch.cls);
-return id?khOrangeGot(ch,id):'';
+return khOrangeGot(ch,id);
 }
 function khOrangeRoll(ch,boss,ks,random=MRND){
 if(!khOrangeEligible(ch,boss,ks))return null;
@@ -18998,8 +19532,8 @@ const got=khOrangeRoll(ch,boss,true,random);if(!got)return null;
 const kills=(ch.dg?.[boss]||0)+1;
 if(got.id){
 if(addItem2(ch,got.id,{boss,kills,source:'山海秘境 · 核心橙装'})!=='bag')khStashPut(ch,{id:got.id,boss,kills});
-if(typeof feed==='function')feed(khOrangeGot(ch,got.id),'#ffae4a');
-khOrangeGrant(ch);
+const extra=khOrangeGrant(ch);
+if(typeof feed==='function')for(const id of [got.id,extra])if(id)feed(khOrangeGot(ch,id),'#ffae4a');
 }else if(typeof feed==='function')feed('核心橙装三件都有了 · 晨星碎片 +'+got.shards,'#ffae4a');
 if(typeof khChime==='function')khChime('relic',4);
 if(typeof saveGame==='function')saveGame();
@@ -26567,7 +27101,7 @@ const {c,X,L,P,E,p,act,mode,role,rank,thread,low}=A;
 const v=(p-(act==='cast'?.58:act==='shoot'?.49:.385))/(act==='cast'?.39:.415);
 if(v<=0||v>=1||!A.effects||mode==='device'||A.charging)return;
 const weight=Math.sin(v*Math.PI),full=rank===6;
-const unique=A.gear?.wp?.legend?A.gear.wp.c4:null;
+const unique=KH_LEGEND_ON&&A.gear?.wp?.legend?A.gear.wp.c4:null;
 const ink=unique||(full?thread.c4:accents[mode])||(role==='rogue'?'#bbabf4':role==='priest'?'#ffdc90':'#bcd9e9');
 const pale=full?thread.c3:'#fff9e4';
 c.save();
@@ -37880,7 +38414,7 @@ F('M-.58 -.54L0 -.89L.17 -.48L-.27 -.23Z','#fffde8');
 F('M0 .93L.76 -.14L.23 .06Z',dark);
 })
 }
-if(it.q>=2)glow(0,.1,13.7,it.legend||it.khOrange?'255,145,38':it.q>2?'167,105,216':'98,158,208',it.q>2?.4:.28);
+if(it.q>=2)glow(0,.1,13.7,it.q>3?'255,145,38':it.q>2?'167,105,216':'98,158,208',it.q>2?.4:.28);
 if(it.setTier&&it.at&&!wp&&showSuit4(it,pairs,jewel,mix))return true;
 if(k==='shoulder'||k==='wrist'||k==='back'||k==='neck'||code.startsWith('g_trinket2_')){
 const sam=hash(code),tier=Math.max(0,Math.min(19,t)),rich=it.q>=2,seal=it.setTier;
@@ -50227,7 +50761,7 @@ c.beginPath();c.arc(x,y,r+3,0,TAU);c.fillStyle='rgba(13,10,8,.9)';c.fill();
 c.strokeStyle=col;c.lineWidth=1.25;c.stroke();
 drawIcon(c,sk.ic,x,y,r/13.4,active||ready?sk.col:'#6a645a');
 if(active || cd>0){
-const frac=Math.min(1,active?left/sk.dur:cd/sk.cd);
+const frac=Math.min(1,active?left/khOrFold(g,p,'dur',sk.dur,id):cd/(khOrFold(g,p,'cd',sk.cd,id)||1));      // 橙装会改爆发的时长和冷却
 c.beginPath();c.moveTo(x,y);c.arc(x,y,r,-PI/2,-PI/2+TAU*(active?1:frac));c.closePath();
 c.fillStyle=active?'rgba(19,10,6,.50)':'rgba(5,6,8,.68)';c.fill();
 c.lineWidth=3;c.lineCap='round';c.strokeStyle=active?sk.col:'#b9ada0';
@@ -55779,7 +56313,7 @@ hero.eq[slot]=id;owned.add(id)
 if(!khFitSave(hero,i,TREE.warrior[i].n)||!khWarriorTrain(hero,i))bad();
 hero.khFits[i].khWarrior=i+1;
 const st=charStats(hero);
-if(st.flags.khOrange!=='warrior'+i||st.flags.khLegend!=='warrior'||st.flags.khSu6!==3||
+if(st.flags.khOrange!=='warrior'+i||khLegendWorn(hero)!=='warrior'+i||st.flags.khSu6!==3||
 ITEM[hero.eq.weapon].il!==61||st.il!==60.1||SLOTS.some(s=>{const it=ITEM[hero.eq[s]];return !it.khOrange&&!it.heroic}))bad();
 }
 if(owned.size!==18||!khWarriorTrain(hero,0))bad();
@@ -57376,7 +57910,7 @@ const delta=(n,v)=>v?'<span style="color:'+(v>0?'#90dc9c':'#ee9b87')+'">'+n+(v>0
 const cmp=attrs.map(([k,n])=>delta(n,(it[k]||0)-(was?.[k]||0))).filter(Boolean).join('　');
 const secondary=Object.keys(KH_GREEN_N).map(k=>delta(KH_GREEN_N[k],(it.green?.[k]||0)-(was?.green?.[k]||0))).filter(Boolean).join('　');
 const tip=!usable?'暂时无法穿戴':(was?'对比 '+esc(was.n):'原部位为空')+'　'+(cmp||secondary?'':'属性相同')+cmp+(secondary?'<br>'+secondary:'');
-const title=it.legend?'传说入藏':it.khOrange?khOrangeKind(it)+'入藏':r.firstEpic?'首件史诗':r.worn?'已换上':'新入手';
+const title=it.legend&&!khSealed(it)?'传说入藏':it.khOrange?khOrangeKind(it)+'入藏':r.firstEpic?'首件史诗':r.worn?'已换上':'新入手';
 return '<div class="khPrize"><div class="khMedal">'+cvs('data-it="'+it.id+'"',52)+'</div><div><div style="color:#d0b781;font-size:12px">'+title+'　<b class="q'+it.q+'" style="font-size:16px">'+esc(it.n)+'</b></div><div class="khDelta">'+tip+'</div></div>'+(usable&&!['neck','wrist','ring','trinket'].includes(it.slot)?cvs('data-wear="'+it.id+'"',65,70):'')+'</div>'
 }
 function khMixPanel(){
@@ -57471,7 +58005,7 @@ function khClaimRoll(ch,r,how,confirmed=false) {
     if(space)return false;
     khStashPut(ch,r);
   } else if (how==='sell') {
-    if(it.q===4&&!confirmed)return false;
+    if(khSealed(it)||it.q===4&&!confirmed)return false;
     ch.gold+=it.price;r.sold=true;
   } else if (how==='wear') {
     if (old===r.id || khGearLocked(ch)) return false;
@@ -57490,9 +58024,10 @@ function khClaimRoll(ch,r,how,confirmed=false) {
   r.claim=how;
   if(how!=='hold'){
     khRemember(ch,r.id,{boss:r.boss,kills:r.kills,roll:r});
-    if (!r.sold && it.q===3 && !ch.khEpic) { ch.khEpic=it.id; r.firstEpic=true }
+    if (!r.sold && it.q===3 && !it.legend && !ch.khEpic) { ch.khEpic=it.id; r.firstEpic=true }
   }
-  if(it.khOrange)khOrangeGrant(ch);
+  // 第一件核心橙装连着给通用橙装，记在这一行，分配结果里一起列出来
+  if(it.khOrange){const extra=khOrangeGrant(ch);if(extra)r.orGift=extra}
   return true;
 }
 function khStashOpen(back) {
@@ -57641,7 +58176,7 @@ function khRollPanel(q,view) {
   const prev=(old?cvs('data-it="'+old.id+'"',19):'')+'<span>'+slotLabel+'　'+(old?itName(old.id):'空位')+'</span>';
   const tip=khSetTip(baseline,it),loss=use?khSetLoss(baseline,it):'',swap=view===undefined&&r.won&&!r.claim?khOrangeSwapLine(CH,it,slot,-1):'';
   const label=view!==undefined?'掷点时对比':!use?(canUse(CH.cls,it)?'等级不足':'职业不符'):!mayEquip(CH,it)?it.lv+' 级可穿戴':hasItem(CH,it.id)?'已拥有同款':isUp(CH,it.id)?'属性提升':'';
-  const shade=it.legend?' khl-gold':it.khRare?' khl-rare':'';
+  const shade=it.legend&&!khSealed(it)?' khl-gold':it.khRare?' khl-rare':'';
   const quality=it.khRare?'稀有史诗':khOrangeKind(it)||QN[it.q];
   const info='<div><div class="khl-itemhead'+shade+'">'+cvs('data-it="'+it.id+'"',48)+'<div><strong class="q'+it.q+'">'+esc(it.n)+(khWished(CH,it.id)?'　<em>心愿</em>':'')+'</strong><small>'+[quality,SLOT_N[slot],type,label].filter(Boolean).join(' · ')+'</small></div>'+tryOn+'</div>'+
     '<div class="khl-line">'+prev+'</div>'+(swap?'<div class="khl-line"><span>'+swap+'</span></div>':'')+khLootCompare(it,old)+(tip?'<div class="khl-hint">'+tip+'</div>':'')+(loss?'<div class="khl-loss">'+esc(loss)+'</div>':'')+'</div>';
@@ -57660,7 +58195,8 @@ function khLootOutcome(r) {
   return w ? (w.me?'你':esc(w.n))+' 以'+KH_CHOICE[w.choice]+' '+w.v+' 点获得' : '全队放弃';
 }
 function khLootRecap(q) {
-  const rows=q.rolls.map((r,i)=>'<button class="khl-log" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',31)+itName(r.id)+'<span class="'+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+(r.personal?'':'<span class="dim">查看点数 ›</span>')+'</button>').join('');
+  const rows=q.rolls.map((r,i)=>'<button class="khl-log" data-review="'+i+'">'+cvs('data-it="'+r.id+'"',31)+itName(r.id)+'<span class="'+(r.won?'ok':'dim')+'">'+khLootOutcome(r)+'</span>'+(r.personal?'':'<span class="dim">查看点数 ›</span>')+'</button>'+
+    (ITEM[r.orGift]?'<div class="khl-log">'+cvs('data-it="'+r.orGift+'"',31)+itName(r.orGift)+'<span class="ok">'+khOrangeKind(ITEM[r.orGift])+'，一起到手</span></div>':'')).join('');
   const kept=q.rolls.filter(r=>r.won&&!r.sold&&r.claim!=='hold'&&r.claim!=='guild');
   const ride=q.rolls[0]?.mount,m=KH_MOUNTS[ride];
   const steed=m?'<div class="khPrize">'+cvs('data-khlride="'+ride+'"',72,49)+'<div><strong class="q'+m.q+'">'+esc(m.n)+'</strong>　<span class="gold">个人坐骑</span><br>已收入坐骑图鉴，无需掷点。</div></div>':'';
@@ -57785,7 +58321,7 @@ function khRunLoot(done,boss) {
     for (const b of $('#pbody').querySelectorAll('[data-review]')) b.onclick=guard(()=>panel(khRollPanel(q,+b.dataset.review),[{t:'返回分配结果',fn:recap}]));
   }
   function manage() {
-    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
+    const rows=CH.bag.map((id,i)=>'<div class="khl-sell">'+cvs('data-it="'+id+'"',31)+itName(id)+'<span class="dim">装等 '+ITEM[id].il+'</span>'+(khSealed(id)?'<span class="dim">封存中</span>':khFitProtected(CH,id)&&!khFitSpares(CH,id)?'<span class="gold">已存入换装方案</span>':'<button class="btn" data-sell="'+i+'">出售　'+ITEM[id].price+' 金</button>')+'</div>').join('');
     const guard=panel('<div class="khl">'+rows+'</div>',[{t:'返回战利品',fn:draw}]);
     for (const b of $('#pbody').querySelectorAll('[data-sell]')) b.onclick=guard(()=>{
       const idx=+b.dataset.sell, id=CH.bag[idx];
@@ -57809,11 +58345,11 @@ function khRunLoot(done,boss) {
     if(r.decided&&r.khGuildPending){settle(r,draw);return}
     khRecheckNeeds(CH,q,r);
     const it=ITEM[r.id], use=khCanNeed(CH,it), slot=khEquipSlot(CH,it), old=CH.eq[slot], full=CH.bag.length>=khBagCap(CH);
-    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend?'原传说装备的特效将失效。':'')||khOrangeCaution(CH,it);
+    const loss=old&&use&&old!==r.id?khSetLoss(CH,it):'', caution=loss||(ITEM[old]?.legend&&!khSealed(old)?'原传说装备的特效将失效。':'')||khOrangeCaution(CH,it);
     // 同类橙装已经穿着一件时，看哪件对得上主修，不比属性
     const same=it.khOrange&&khOrangeWorn(CH,it.khOrange.common);
     const gain=use&&!caution&&(same?khOrangeFits(CH,it):itemScore(it,CH)>itemScore(ITEM[old],CH));
-    if(!r.announced&&(it.legend||it.khOrange||r.mount)){
+    if(!r.announced&&(it.legend&&!khSealed(it)||it.khOrange||r.mount)){
       r.announced=true;khChime('relic',it.q);
     }
     // 两种模式共用投骰、同点加掷、公会分装与存盘。自动领取后与下一次决定或出队一起保存。
@@ -57840,7 +58376,8 @@ function khRunLoot(done,boss) {
     } else if (r.won && !r.claim) {
       const take=how=>{
         if (!khClaimRoll(CH,r,how,how==='sell')) {auto=false;draw();return}
-        if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend?'relic':'gear',it.q);
+        if (auto&&r.orGift) feed(khOrangeGot(CH,r.orGift),'#ffae4a');      // 全自动不出分配结果页，在这里说
+        if (how!=='sell'&&how!=='hold') khChime(r.firstEpic||it.legend&&!khSealed(it)?'relic':'gear',it.q);
         next();
       };
       if(auto)return take(full?'hold':'bag');
@@ -57851,10 +58388,10 @@ function khRunLoot(done,boss) {
       else {
         btn.push({t:'稍后领取',big:!btn.length,fn:()=>take('hold')});
         btn.push({t:'整理背包',fn:()=>manage()});
-        btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
+        if(!khSealed(it))btn.push({t:'出售掉落',fn:()=>confirmSale(r.id,()=>take('sell'),draw)});
       }
       if(canWear&&!gain)btn.push(wear);
-      if(CH.guild&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
+      if(CH.guild&&!khSealed(it)&&khGuildChoices(CH,r).length)btn.push({t:'赠予会员',fn:()=>khGuildGivePanel(q,r,panel,draw,next)});
     } else if(auto)return next();
     else btn.push({t:q.index+1<q.rolls.length?'下一件':q.rolls[0]?.teamMount?'坐骑掷点':'分配结果',big:true,fn:next});
     const n=skipWeak?0:q.rolls.slice(q.index).filter(x=>khMayPass(CH,x)).length;
@@ -58161,7 +58698,7 @@ function khGuildGrant(ch,q,r,x,gift){
   // 身份、出勤、掷点归属、队列游标及未领取状态一并校验。旧存档没有出勤编号就不猜人名。
   if(!ch||ch!==CH||ch.khLoot?.[0]!==q||q.rolls[q.index]!==r||r.claim||r.guildAward||r.khBotAward||!r.decided||!r.rolls?.includes(x))return false;
   const winner=r.rolls[r.win];
-  if(!winner||winner.choice==='pass'||(gift?(!r.won||!winner.me):(r.won||winner!==x)))return false;
+  if(!winner||winner.choice==='pass'||(gift?(!r.won||!winner.me||khSealed(r.id)):(r.won||winner!==x)))return false;
   const info=gift?khGuildUpgrade(ch,r,x):khRollUpgrade(ch,q,r,x);
   if(!info)return false;
   const {p,kit,slot,old,eq,key,lv}=info;
@@ -60030,7 +60567,7 @@ const extra=it.khOrange?opt.ranks===false?'':khOrangeSteps(ch,it):
 const sub=[khOrangeKind(it)||QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
 let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(it.khOrange?' · '+KH_ORANGE_STEP[khOrTier(ch,it.id)-1]:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
 h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
-if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · 随主修切换，三系共用升阶进度</div>';
+if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · '+(khSealed(it)?'外观随主修切换':'随主修切换，三系共用升阶进度')+'</div>';
 if(set){
 if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 绿字和套装效果随主修切换 · 各阶独立计件</div>';
 if(opt.allSet){
@@ -60088,7 +60625,7 @@ if(it){
 const full=CH.bag.length>=khBagCap(CH);
 const actions='<button class="btn sm" data-khf="off"'+(lock||full?' disabled':'')+'>'+(lock?'战斗中':full?'背包已满':'卸下')+'</button>'+
 (it.khOrange?'<button class="btn sm" data-khf="orange">'+(khOrTier(CH,it.id)<3?'升阶':'橙装')+'</button>':'')+
-(it.legend?'<button class="btn sm" data-khf="legend">'+(KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
+(it.legend?'<button class="btn sm" data-khf="legend">'+(khSealed(it)?'封存中':KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
 (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
 '<button class="btn sm" data-khf="reset">属性</button>';
 page+='<section class="khFSide"><div class="scroll">'+khGearInfo(CH,it,{allSet:true})+
@@ -60167,13 +60704,14 @@ const use=mayEquip(CH,it),dupe=old?.id===id,can=from?!!plan:khCanSlot(CH,it,slot
 const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?from?'背包已满':'同款限一件':lock?'战斗中':from?'替换':'装备';
 const cmp=!can||dupe?'':plan?khFitDelta(CH,khGearSum(CH,[id,plan.fill]),khGearSum(CH,[old?.id,plan.out])):khFitDelta(CH,it,old);
 const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
+const sealed=khSealed(it);
 const compare=use?'<div class="khFCompare">'+
 (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
 (old?'<div>对比　'+itName(old.id)+'</div>':'')+(from?'<div>'+khOrangeSwapLine(CH,it,slot,i)+'</div>':'')+cmp+(loss?'<div class="bad">'+loss+'</div>':'')+'</div>':'';
 h+='<div class="scroll">'+khGearInfo(CH,it,{allSet:true,brief:true,compare})+
-(protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
+(sealed?'':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
 '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
-'<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect?' disabled':'')+'>卖 '+it.price+'</button></div>'
+'<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed?' disabled':'')+'>'+(sealed?'封存中':'卖 '+it.price)+'</button></div>'
 }
 return h
 }
@@ -60329,7 +60867,7 @@ const off=()=>{
 if(CH.eq[part]===current.id&&khUnequip(CH,part)){uiShow('menu');update()}
 else khFitNotice('背包已满或尚未脱战。')
 };
-if(current.legend||bonus)popup('卸下装备','<div class="note">卸下 '+itName(current.id)+' 后，<span class="bad">'+
+if(current.legend&&!khSealed(current)||bonus)popup('卸下装备','<div class="note">卸下 '+itName(current.id)+' 后，<span class="bad">'+
 (bonus?'「'+set.name+'」'+bonus.n+' 件效果将失效。':'传说特效将失效。')+'</span></div>',[
 {t:'取消',fn:khFitBack},{t:'确认卸下',fn:off}
 ]);else off();
@@ -60348,7 +60886,7 @@ break
 }
 case 'wear':{
 const loss=khSetLoss(CH,it)||khOrangeCaution(CH,it);
-if(loss||old?.legend)popup('确认换装','<div class="note">'+(old?'换下 '+itName(old.id)+'，':'')+'穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span></div>',[
+if(loss||old?.legend&&!khSealed(old))popup('确认换装','<div class="note">'+(old?'换下 '+itName(old.id)+'，':'')+'穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span></div>',[
 {t:'取消',fn:khFitBack},{t:'确认更换',big:true,fn:take}
 ]);else take();
 break
@@ -60582,7 +61120,7 @@ function khLegendBook(back) {
   if(!CH)return;
   const first=Object.keys(CH.khFinds||{}).filter(id=>ITEM[id]?.legend)
     .sort((a,b)=>CH.khFinds[b].at-CH.khFinds[a].at)[0];
-  khCollectionPage(back,'legend',ITEM[CH.eq.weapon]?.legend?CH.eq.weapon:first||KH_LEGEND[CH.cls]);
+  khCollectionPage(back,'legend',ITEM[CH.eq.weapon]?.legend?CH.eq.weapon:KH_LEGEND_ON?first||KH_LEGEND[CH.cls]:'');
 }
 function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   if(!CH)return;
@@ -60634,12 +61172,13 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const split=src.some(x=>x.row.pool);
     const list=src.slice().sort((a,b)=>(b.row.pool||b.row.p)-(a.row.pool||a.row.p));
     return heading('掉落首领　<small>每次有效击杀</small>')+
-      (split?'<div class="jNote">只掉队内职业的装备。套装平分职业概率，传说按首获规则分配，仍须掷点。</div>':'')+
+      (split?'<div class="jNote">只掉队内职业的装备。套装平分职业概率，'+(KH_LEGEND_ON?'传说按首获规则分配，':'')+'仍须掷点。</div>':'')+
       list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+'</span>'+
       '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
   }
   function ascendDetail(it){
     if(!it.legend||it.setCls!==ch.cls)return '';
+    if(khSealed(it))return heading('封存中')+'<div class="jNote">封存期间不掉落、不升阶。团本尾王计数 '+(ch.khLegPity||0)+'/40 原样保留，解封后接着算。</div>';
     const step=KH_ASCEND[it.id],have=ch.khShards||0;
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
       have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
@@ -60651,7 +61190,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const m=khCatalogMount(id),it=khCatalogItem(id);
     const action=m?'<button data-jgo="stable">去驿站 ›</button>':
       it.setTier?'<button data-jgo="suit">整套试穿 ›</button>':'';
-    const wish='<button class="jWish" data-jwish="'+id+'" aria-pressed="'+wanted(id)+'">'+(wanted(id)?'★ 移出心愿':'☆ 加入心愿')+'</button>';
+    const wish=khSealed(it)&&!wanted(id)?'':'<button class="jWish" data-jwish="'+id+'" aria-pressed="'+wanted(id)+'">'+(wanted(id)?'★ 移出心愿':'☆ 加入心愿')+'</button>';
     let body;
     if(m) {
       body='<div class="jAnimal">'+cvs('data-jride="'+id+'"',116,88)+'<div>'+tag(id)+'<p>'+esc(m.d)+(m.team?' 全团掉落一只，需掷点。':'')+'</p></div></div>';
@@ -60737,7 +61276,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       '<div class="jToolbar"><b>掉落一览</b><small>'+(!place.field?'团队出现率，装备另掷点':'个人掉落')+'</small>'+mineButton()+'</div>'+
       '<div class="jDrops">'+cards+'</div>'+
       '<div class="jNote">'+(place.field?'蓝装已有时改掉绿装，稀有装备和坐骑单独判定。':
-      (rows.some(r=>r.pool)?'职业数指队中不同职业的数量。组队后只掉队内职业的传说和套装。':'')+
+      (rows.some(r=>r.pool)?'职业数指队中不同职业的数量。组队后只掉队内职业的'+(KH_LEGEND_ON?'传说和':'')+'套装。':'')+
       '额外掉落单独判定。'+(place.raid?'普通和英雄每周独立结算。英雄同款装备装等 +'+KH_HERO_IL_BONUS+'，T1 至 T3 可跨阶混穿。':''))+'</div>';
   }
   function mineButton() {
@@ -60756,7 +61295,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     }
     if(tab==='legend'&&!id){
       const own=ITEM[ch.eq.weapon];
-      id=own?.legend&&!!own.heroic===hero?own.id:hero?khHeroItemId(KH_LEGEND[ch.cls]):KH_LEGEND[ch.cls];
+      id=!KH_LEGEND_ON?khOrangeId(ch.cls,khSpec(ch)?.ti??0):own?.legend&&!!own.heroic===hero?own.id:hero?khHeroItemId(KH_LEGEND[ch.cls]):KH_LEGEND[ch.cls];
     }
     if(tab==='mount'&&!id)id=khSelectedRide(ch)||'horse';
     return {tab,id,heroic:hero,slot:'',mine:tab==='boss'||!id||!khCatalogItem(id)||usable(id),page:0};
@@ -60771,7 +61310,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       return [ch.cls,...CLS_LIST.filter(c=>c!==ch.cls)].flatMap(c=>{
         const ids=[0,1,2,'C'].map(k=>khOrangeId(c,k));      // 三件核心加一件通用（gear/orange.js）没有英雄版，两种难度都列
         for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
-        return ids;
+        return ids.sort((a,b)=>khSealed(a)-khSealed(b));      // 封存的武器排到本职业最后
       });
     }
     const ids=all.filter(it=>!it.ks&&!!it.heroic===state.heroic&&tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
@@ -60795,7 +61334,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if((state.tab==='wish'||state.tab==='found')&&ITEM[state.id])useMode(!!ITEM[state.id].heroic);
     const picks=visible.map(id=>{
       const it=khCatalogItem(id);
-      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?(it.khOrange.common?clsN(it.setCls)+'通用':'核心 · '+TREE[it.khOrange.cls][it.khOrange.ti].n)+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
+      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?(it.khOrange.common?clsN(it.setCls)+'通用':'核心 · '+TREE[it.khOrange.cls][it.khOrange.ti].n)+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il+(khSealed(it)?' · 封存中':''):it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
       return '<button class="jEntry" data-jitem="'+id+'" aria-pressed="'+(state.id===id)+'">'+icon(id,33)+
        '<span>'+tag(id)+'<small>'+esc(info)+'　'+(owned(id)||'')+'</small></span>'+mark(id)+'</button>';
     }).join('');
@@ -61565,7 +62104,7 @@ return rows;
 function khAutoHeld(W,g,key){
 if(!g?.auto?.pending||g!==CH?.guild||W!==SAVE.soc)return null;
 const q=g.auto.pending.find(x=>x.key===key),it=ITEM[q?.id];
-if(!q||!it?.legend||!KH_LOOT_RULE[q.boss]?.legend)return null;
+if(!q||!it?.legend||khSealed(it)||!KH_LOOT_RULE[q.boss]?.legend)return null;
 const choices=[];
 q.ids.forEach((i,n)=>{
 const p=W.P[i],m=khLifeMember(g,p);
@@ -61605,7 +62144,7 @@ rule:'fair',pending:[],reports:[],cleared:[],read:0});
 }
 function khAutoUnread(g){
 const a=g?.auto;
-return !!(a&&(a.pending.length||a.reports[0]?.t>a.read));
+return !!(a&&(KH_LEGEND_ON&&a.pending.length||a.reports[0]?.t>a.read));
 }
 function khAutoKnown(ch,b){
 return !!(ch.dg?.[b]>0||ch.khBook?.[b]?.wins>0||ch.raid?.done?.includes(b)||ch.guild.auto?.cleared.includes(b));
@@ -61965,7 +62504,7 @@ const khAutoDesk=(()=>{
   };
   const insignia=(g,n)=>cvs('data-emb="'+g.e+'|'+g.c+'|'+guildLv(g)+'"',n);
   const top=(page,g,n,back)=>'<div class="gl-bar ao-bar">'+(back?btn('page','news','‹ 返回'):'<button class="btn" id="gback">返回</button>')+
-    [['news','公会日报'],['staff','成员任命'],['policy','出团规则'],...(n?[['pending','橙装待分 '+n]]:[])].map(([k,text])=>
+    [['news','公会日报'],['staff','成员任命'],['policy','出团规则'],...(n?[['pending',(KH_LEGEND_ON?'橙装待分 ':'橙武封存 ')+n]]:[])].map(([k,text])=>
       '<button '+act('page',k)+' class="tab'+(page===k?' on':'')+'">'+text+'</button>').join('')+
     '<span class="gl-sign">'+esc(g.n)+'</span></div>';
   function summary(r){
@@ -61986,7 +62525,7 @@ const khAutoDesk=(()=>{
     if(ready)aside+=btn('preview',dg,'现在召集','ao-go');
     else if(!active)aside+=btn('page','policy','调整规则','ao-go');
     else if(a.day!==socDayN(socNow())&&!G)aside+=btn('page','news','刷新阵容');
-    if(a.pending.length)aside+=btn('page','pending','橙装待分 '+a.pending.length,'ao-warm');
+    if(a.pending.length&&KH_LEGEND_ON)aside+=btn('page','pending','橙装待分 '+a.pending.length,'ao-warm');
     aside+='<div class="ao-recruit">'+applyLink(g)+'</div>';
     let body='';
     if(!a.reports.length){
@@ -62048,7 +62587,7 @@ const khAutoDesk=(()=>{
           const got=x.i!=null;
           body+='<div class="ao-row">'+item(x.id)+'<span class="ao-expand"><small>'+esc(x.why)+'</small>'+
             (got&&ITEM[x.old]?'<small>替换 '+itName(x.old)+'</small>':'')+'</span>'+
-            (got?btn('card',x.i,name(W,x.i)):x.key&&CH.guild.auto.pending.some(e=>e.key===x.key)?btn('page','pending','分配橙装','ao-warm'):'')+'</div>';
+            (got?btn('card',x.i,name(W,x.i)):x.key&&CH.guild.auto.pending.some(e=>e.key===x.key)?khSealed(x.id)?'<small>封存中</small>':btn('page','pending','分配橙装','ao-warm'):'')+'</div>';
         }
       }
       if(!body)body=note('这趟没有掉落装备。');
@@ -62100,13 +62639,15 @@ const khAutoDesk=(()=>{
     ];
     const aside=sub('装备分配')+'<div class="ao-select ao-rules">'+Object.keys(rules).map(k=>selected('rule',k,a.rule,rules[k][0])).join('')+'</div>'+note(rules[a.rule][1])+
       sub('团本进度')+khAutoProgress(g).map(({dg,n,known,done})=>'<div class="ao-prog"><b>'+esc(DUNGEON[dg].n)+'</b><small>本周 '+done+'/'+n+' · 已解锁 '+known+'</small></div>').join('');
-    return grid(aside,options.map(([k,t,s])=>'<button class="ao-row" '+act('toggle',k)+' role="switch" aria-checked="'+!!a[k]+'"><span class="ao-expand"><b>'+t+'</b><small>'+s+'</small></span>'+
+    return grid(aside,options.filter(([k])=>KH_LEGEND_ON||k!=='legend').map(([k,t,s])=>'<button class="ao-row" '+act('toggle',k)+' role="switch" aria-checked="'+!!a[k]+'"><span class="ao-expand"><b>'+t+'</b><small>'+s+'</small></span>'+
       '<span class="ao-switch">'+(a[k]?'开启':'关闭')+'</span></button>').join(''));
   }
   function pending(W,g,a,u){
     const q=a.pending.find(x=>x.key===u.key)||a.pending[0],eligible=khAutoChoices(W,g,q.key);
     const aside='<div class="ao-select ao-members">'+a.pending.map(x=>selected('item',x.key,q.key,item(x.id)+'<small>'+date(x.t)+'</small>')).join('')+'</div>';
-    let body=sub(itName(q.id),'<small>'+boss(q.boss)+' · '+date(q.t)+' '+khLifeClock(q.t)+'</small>')+note('仅列出当时在场、现在换装仍有提升的成员。');
+    let body=sub(itName(q.id),'<small>'+boss(q.boss)+' · '+date(q.t)+' '+khLifeClock(q.t)+'</small>');
+    if(khSealed(q.id))return grid(aside,body+note('橙色武器本赛季封存，暂不分配。装备和在场名单都留着，解封后再分。'));
+    body+=note('仅列出当时在场、现在换装仍有提升的成员。');
     for(const x of eligible){
       const chosen=u.key===q.key&&u.id===x.i;
       body+='<div class="ao-row">'+face(W.P[x.i],x.lv)+'<span class="ao-expand"><b>'+name(W,x.i)+'</b><small>原装备　'+(ITEM[x.old]?itName(x.old):'空位')+'</small></span>'+btn(chosen?'award':'choose',x.i,chosen?'确认分配':'选此人',chosen?'ao-warm':'')+'</div>';
@@ -65044,7 +65585,7 @@ if(key==='stay'){
 note='谢了会长，我决定留下。';change=[2,3,1];
 khLifeChange(g,m,p,5,'挽留会员',t);
 }else if(key==='leave'&&o.confirm){
-if(g.auto?.pending?.some(e=>e.ids.includes(p.i))||CH.khLoot?.length){
+if(KH_LEGEND_ON&&g.auto?.pending?.some(e=>e.ids.includes(p.i))||CH.khLoot?.length){
 toast('请先完成战利品分配');return false;
 }
 g.mem=g.mem.filter(v=>v!==m);

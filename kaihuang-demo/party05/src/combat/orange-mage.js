@@ -2,7 +2,7 @@
    变招共用一套记号：read 给读条秒数，start 记下这一条读条，放出时看它读完没有（khMgDone），成功放出才扣进度。 */
 const KH_MG={
   // 朱雀翎羽：几发瞬发炎爆攒一根凤羽（按阶位）、凤羽留几秒、焚天炎爆读几秒、是瞬发炎爆的几倍、三阶溅射几成、朱雀跟几秒、每秒啄焚天炎爆的几成
-  need:[8,7,7],keep:16,read:2,times:4,splash:.2,bird:8,peck:.01,
+  need:[8,7,7],keep:[16,24,24],read:2,times:4,splash:.2,bird:8,peck:.01,
   // 玄冥寒髓：寒冰指存几层留几秒、连放每发多几成最多叠几次、几发冰刺亮一根（三阶凛冬期间几发）、读几秒、是普通冰刺的几倍、长、半宽、副目标几成
   cap:5,hold:15,chain:.1,links:4,lances:15,winter:9,spikeRead:1.6,spike:8,len:640,wide:34,side:.4,
   // 冰面留几秒、最多几条、读条打几折。小鲲晚几秒、补几成
@@ -56,11 +56,7 @@ function khMgFlyTick(g,s){
   const counts=(g,u,id)=>id==='m_pyro'||id==='m_bolt'&&khBotStreak(g,u);
   khOrDefine('mage0',{
     tick(g,u,s){
-      if(s.big&&u.cast!==s.big){
-        // 一阶读条被打断，凤羽散掉。读完才发现目标没了不算打断。
-        if(s.tier<2&&!khMgDone(s.big))s.until=0;
-        s.big=null;
-      }
+      if(s.big&&u.cast!==s.big)s.big=null;      // 读条被打断，凤羽还在，到时间才散
       if(s.read&&u.cast!==s.read)s.read=null;
       if(plume(g,s)&&u.cds.m_pyro>0)u.cds.m_pyro=0;      // 焚天炎爆不看炎爆本体的冷却
       const b=s.bird;if(!b)return;
@@ -83,7 +79,7 @@ function khMgFlyTick(g,s){
       const c=s.read;s.read=null;
       if(!khMgDone(c)){
         s.n+=id==='m_pyro'?1:1/3;
-        if(s.n>=need(s)-1e-6){s.n=0;s.until=g.t+KH_MG.keep}
+        if(s.n>=need(s)-1e-6){s.n=0;s.until=g.t+KH_MG.keep[s.tier-1]}
         return;
       }
       if(s.big!==c)return;

@@ -13,7 +13,8 @@ function khOrStatus(g,p,common=false){
   const tip=h.tip?String(h.tip):'';
   return {k:'khOr:'+key,n:it.n,good:true,ic:'gem',core:!common,label:String(h.label??''),value:String(h.value??''),
     fraction:Math.max(0,Math.min(1,+h.fraction||0)),steps:Math.max(1,Math.min(16,Math.round(+h.steps||1))),
-    t:h.t>0?+h.t:0,tip,hue:h.hue||'#e3b470',d:tip+it.effect}
+    t:h.t>0?+h.t:0,tip,hue:h.hue||'#e3b470',
+    d:tip+KH_ORANGE_UP[it.id].slice(0,common?p.flags.khOrComT||1:p.flags.khOrT||1).map((r,i)=>(i?r.n+'：':'')+r.d).join('')}
 }
 // 技能键上的提示：hot 要发亮的技能，swap 换了名字的技能。两件一起算
 function khOrKeys(g,p){
