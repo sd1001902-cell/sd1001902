@@ -7,7 +7,9 @@
 
    方法表（都可以不写，第一、二、三个参数固定是 g 这一场、u 主人、s 这件的进度，s.tier 是阶位 1–3）：
    before(id,tg,emp)        放技能前一刻。返回一个倍数，这次出手（含射出去的弹道）的伤害都乘它
+   release(id,tg,emp)       技能真正放出的那一刻。返回 true 表示自己放了，原来的效果不再放（变招用）
    after(id,tg,emp)         放完技能
+   spend(id,cost)           实际扣掉的怒气、能量、专注、法力（免费的是 0，不会报）
    mul(x,t,o,k)             打出每一下伤害前，x 是当前数值，返回新数值。k 是哪一招（技能 id），o.khPoison、o.khPeriodic 是持续伤害
    crit(x,t,o,k)            这一下的暴击率，返回新数值
    hit(t,v,crit,o,k)        打出一下之后
@@ -16,7 +18,8 @@
    lethal(src,d,o)          挨到会死的一下（生命已经 ≤0）。自己把血改回来并返回 true 就不死
    healMul(x,t,raw,periodic,k)   治疗前，返回新数值
    heal(t,v,full,raw,periodic,k) 治疗后，v 是实际加上的，full 是本来要加的
-   cost(x,id) ct(x,id,tg) cd(x,id)   改耗费、读条时间、冷却，返回新数值
+   cost(x,id) ct(x,id,tg) cd(x,id)   改耗费、读条时间、冷却，返回新数值（爆发的冷却也走 cd）
+   range(x,id) dur(x,id)    改射程（近战技能的 x 已经是换算好的距离）、改爆发持续时间，返回新数值
    use(id,loud)             要放技能时最先问。自己处理掉就返回 castSk 的结果（'ok'、'cd'、'moving' 等），不管就别返回
    skip(id)                 自动出招（不是玩家手按）想放这一招时问，返回 true 就先不放
    want(tg,foes,still)      自动出招每一拍先问（玩家全自动、代打、电脑队友都走这里），自己出了手就返回 true

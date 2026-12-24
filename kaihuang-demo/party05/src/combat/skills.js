@@ -111,7 +111,7 @@ function releaseSkill(G, u, id, tg, basic, empowered = false) {
   if (khOrHas(u)) {      /* 橙装（combat/orange.js）：放之前给倍数，放完再报一次 */
     const was = u.khOrK, k = khOrBefore(G, u, id, tg, empowered);
     u.khOrK = k === 1 ? 0 : k;
-    try { releaseBare(G, u, id, tg, basic, empowered) } finally { u.khOrK = was }
+    try { if (khOrCall(G, u, 'release', id, tg, empowered) !== true) releaseBare(G, u, id, tg, basic, empowered) } finally { u.khOrK = was }
     khOrCall(G, u, 'after', id, tg, empowered); khOrFlush(G);
     return;
   }
@@ -189,7 +189,7 @@ function castSk(G, u, id, loud, basic = false) {
     if(use && u.target && !khPreValid(G,u,{tid:u.target}))return fail('notarget');
     tg = G.byId[u.target]; if (!tg || !tg.alive || tg.team === u.team || tg.reset) { tg = nearestEnemy(G, u, true) || (G.big ? raidNear(G, u) : nearestEnemy(G, u)); if (tg) u.target = tg.id }      /* 团本大地图：不去追墙那边、别的首领场地里的怪（21_raidmap.js） */
     if (!tg || (use && (tg.down>0 || tg.m7down || tg.fly || tg.reset)) || (G.big && tg.arena && !tg.combat && !raidCanPull(G, tg, u))) return fail('notarget');
-    const d = dist(u, tg) - tg.r, rg = sk.range === 'melee' ? u.r + MELEE_R : sk.range;
+    const d = dist(u, tg) - tg.r, rg = khOrFold(G, u, 'range', sk.range === 'melee' ? u.r + MELEE_R : sk.range, id);
     if (d > rg) return !G.raid && !khPlayerControl(G) && sk.range === 'melee' && u === G.player && d < rg + 340 ? 'range' : fail('range');
   } else if (sk.tg === 'ally') { tg = pickAlly(G, u, id); if (!tg) return fail(id === 'p_purify' ? 'nodot' : 'notarget') }
   if(id==='pl_storm'&&!khStormTargets(G,u).length)return fail('notarget');
@@ -223,7 +223,7 @@ function castSk(G, u, id, loud, basic = false) {
       u.khSpent=cost;
       if(!cost)u.khSuddenUntil=0;
     }
-    u.res-=cost; if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:khOrCd(G,u,id); releaseSkill(G,u,id,tg,basic,use||false);
+    u.res-=cost; if(cost>0&&khOrHas(u))khOrCall(G,u,'spend',id,cost); if(!use?.bypass)u.cds[id]=use?.info?.reset && khReady(G,id)?0:khOrCd(G,u,id); releaseSkill(G,u,id,tg,basic,use||false);
     if(execute)u.khSpent=0;
   }
   return 'ok';
@@ -238,7 +238,7 @@ function finishCast(G, u) {
   u.cast = null;
   if (u.res < c.cost) { u.act = ''; return }
   // 正在读条时刚飞到的炎弹可能点燃下一发，保留刚获得的清冷却。
-  u.res -= c.cost; u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
+  u.res -= c.cost; if(c.cost>0&&khOrHas(u))khOrCall(G,u,'spend',c.id,c.cost); u.cds[c.id] = u===G.player && G.khProc && khReady(G,c.id)?.info?.reset ? 0 : khOrCd(G,u,c.id); releaseSkill(G, u, c.id, tg, c.khBasic);
 }
 function stunMob(e, t) { if (e.kind === 'mob' && e.alive) { e.stun = Math.max(e.stun, t); if (e.bc && !e.bc.hard) e.bc = null } }
 function khBodySkill(G, u, id, tg, empowered=false) {

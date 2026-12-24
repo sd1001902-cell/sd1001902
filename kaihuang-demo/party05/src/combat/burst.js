@@ -65,8 +65,8 @@ function khBurstOpen(g,u,id,fail){
   if(u.swal>0||u.kb)return fail('stun');
   if(u.cds[id]>1e-7||khBurstLeft(g,u))return fail('cd');
   // 换天赋不能绕开冷却。时间不占公共冷却，读条和已排队的普通技能都不打断。
-  for(const [key] of KH_BURST[u.cls])u.cds[key]=SK[id].cd;
-  const a=(u===g.player?g:u).khBurst={id,owner:u.id,until:g.t+SK[id].dur,next:g.t+2,hits:0,sum:0};
+  const cd=Math.max(0,khOrFold(g,u,'cd',SK[id].cd,id));for(const [key] of KH_BURST[u.cls])u.cds[key]=cd;
+  const a=(u===g.player?g:u).khBurst={id,owner:u.id,until:g.t+khOrFold(g,u,'dur',SK[id].dur,id),next:g.t+2,hits:0,sum:0};
   const reset={pl_verdict:'pl_judge',p_sanctuary:'p_ward',m_winter:'m_ice',h_pack:'h_bite',h_gale:'h_quick',r_ambush:'r_step'}[id];
   if(reset && u.sk.includes(reset))u.cds[reset]=0;
   if(id==='w_break')gainRes(u,60);
