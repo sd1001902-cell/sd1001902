@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-24 · [`2675e780`](https://github.com/sd1001902-cell/sd1001902/commit/2675e78067934a7cd2e3684f1ac00cc279b5c00e)。05 入口最近改动 [`2675e780`](https://github.com/sd1001902-cell/sd1001902/commit/2675e78067934a7cd2e3684f1ac00cc279b5c00e)，文件哈希 `01a00963d056721db3d74cb3067241e41089638d`。
+最近游戏提交 2026-12-24 · [`bd91876d`](https://github.com/sd1001902-cell/sd1001902/commit/bd91876d2b6e698eeed0b374420402c86ee609e8)。05 入口最近改动 [`bd91876d`](https://github.com/sd1001902-cell/sd1001902/commit/bd91876d2b6e698eeed0b374420402c86ee609e8)，文件哈希 `2ca9b87e7806dab8e1edbc0283a97440a63334a0`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 刺客默认奇袭，三系均为英雄 T1 无面六件、幽都英雄散件和未升阶橙武橙装。四栏已满可为该刺客额外追加一位，原角色保留。
+本次设计记录 · 战士、猎人、圣骑士和刺客按当前角色的满级兑换标记免除「遗迹的门」前置，不改任务记录、普通角色或团本入场限制。
 <!-- /kh:auto -->
 
 ## 2026-12-24 · 兑换角色集合石修复
