@@ -119,7 +119,7 @@ function itemScore(it,ch){
  const value=(a.crit||0)*.48+(a.haste||0)*.49+(a.mastery||0)*.49+(a.vers||0)*.51
   +((a.dodge||0)+(a.parry||0)+(a.block||0))*(tank?.57:.14)+(a.mana||0)*(heal?.56:.12)
   +(a.leech||0)*.33+(a.pen||0)*(heal?.06:.47);
- return (it.pow||0)*1.5+(it.sta||0)*(tank?1.23:.74)+Math.min(it.arm||0,it.il*4)*(tank?.029:.009)+value+it.il*.19+(it.legend?it.il*.29:0)
+ return (it.pow||0)*1.5+(it.sta||0)*(tank?1.23:.74)+Math.min(it.arm||0,it.il*4)*(tank?.029:.009)+value+it.il*.19+(it.legend&&KH_LEGEND_ON?it.il*.29:0)
 }
 function khEquipSlot(ch,it){
  if(typeof it==='string')it=ITEM[it];if(!it)return '';
@@ -138,7 +138,7 @@ const isUp=(ch,id)=>{
  if(old?.id===id||!khCanSlot(ch,it,slot))return false;
  if(!old)return true;
  if(old.setTier&&khSetLoss(ch,it))return false;
- if(old.q===4||old.khRare||old.effect||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
+ if(old.q===4||old.khRare||old.effect&&!khSealed(old)||typeof khFitProtected==='function'&&khFitProtected(ch,old.id))return false;
  if(old.setTier&&(!it.setTier||old.il>=it.il))return false;
  return itemScore(it,ch)>itemScore(old,ch)+.001
 };
@@ -189,7 +189,7 @@ function equipBest(ch){
 }
 function sellAt(ch,bi,confirmed=false){
  const it=ITEM[ch.bag[bi]];
- if(!it||bi<0||!Number.isInteger(bi)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
+ if(!it||bi<0||!Number.isInteger(bi)||khSealed(it)||(it.q===4&&!confirmed)||typeof khFitProtected==='function'&&khFitProtected(ch,it.id)&&!khFitSpares(ch,it.id))return 0;
  ch.bag.splice(bi,1);ch.gold+=it.price;return it.price
 }
 function sellJunk(ch){let g=0,n=0;for(let i=ch.bag.length-1;i>=0;i--)if(isJunk(ch,ch.bag[i])){const price=sellAt(ch,i);if(price){g+=price;n++}}return {g,n}}

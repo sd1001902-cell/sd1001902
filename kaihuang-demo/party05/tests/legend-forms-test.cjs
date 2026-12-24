@@ -1,8 +1,10 @@
 'use strict';
 // node tests/legend-forms-test.cjs [index.html]。模拟角色与存档仅存在于进程内。
+// 按打开橙武开关的状态验证，封存状态见 legend-seal-test.cjs。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
+const legend=require('./legend-switch.cjs');
 
 function trial(){
   loadGame();SND_ON=false;
@@ -356,5 +358,5 @@ const disk=new Map(),context={
   check,window:{addEventListener(){}},document:{head:{insertAdjacentHTML(){}},querySelectorAll:()=>[]},setInterval(){},
   localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
 };
-new Script(js.replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(context,{timeout:12000});
+new Script(legend(js,true).replace('/* party05-end */',()=>'('+trial.toString()+')();'),{filename:file}).runInNewContext(context,{timeout:12000});
 console.log('通过 · 六职业十八种传说武器形态、普通与英雄六版本、切换与升阶、面板、造型、实战触发和重载');

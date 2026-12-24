@@ -183,7 +183,7 @@ function khGuildGrant(ch,q,r,x,gift){
   // 身份、出勤、掷点归属、队列游标及未领取状态一并校验。旧存档没有出勤编号就不猜人名。
   if(!ch||ch!==CH||ch.khLoot?.[0]!==q||q.rolls[q.index]!==r||r.claim||r.guildAward||r.khBotAward||!r.decided||!r.rolls?.includes(x))return false;
   const winner=r.rolls[r.win];
-  if(!winner||winner.choice==='pass'||(gift?(!r.won||!winner.me):(r.won||winner!==x)))return false;
+  if(!winner||winner.choice==='pass'||(gift?(!r.won||!winner.me||khSealed(r.id)):(r.won||winner!==x)))return false;
   const info=gift?khGuildUpgrade(ch,r,x):khRollUpgrade(ch,q,r,x);
   if(!info)return false;
   const {p,kit,slot,old,eq,key,lv}=info;

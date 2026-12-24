@@ -1,10 +1,11 @@
 'use strict';
 // node tests/mid-warrior-redeem-test.cjs [index.html] [上一版index.html]
-// 两个独立的游戏实例只交换存档文本。所有兑换码均在内存里随机生成。
+// 两个独立的游戏实例只交换存档文本。所有兑换码均在内存里随机生成。橙武封存和打开各跑一遍，礼包内容相同。
 const {readFileSync}=require('node:fs');
 const {Script}=require('node:vm');
 const check=require('node:assert/strict');
 const {webcrypto,randomBytes}=require('node:crypto');
+const legend=require('./legend-switch.cjs');
 
 function legacy(){
   loadGame();
@@ -56,7 +57,7 @@ async function trial(){
   check.match(both.find(r=>r.error).error,/重新打开兑换码页面/);
   check.match(await reject(),/已领取/);
   const {warrior:hero,message}=both.find(r=>r.warrior);
-  check.match(message,/破阵/);check.ok(message.includes(String(charStats(hero).il)));
+  check.match(message,/破阵/);check.equal(message.includes('橙武本赛季封存'),!KH_LEGEND_ON);check.ok(message.includes(String(charStats(hero).il)));
   check.equal(CH,host);check.equal(SAVE.cur,0);check.equal(SAVE.chars.length,7);
   check.equal(SAVE.chars[6],hero);check.notEqual(hero.name,SAVE.chars[1].name);
   check.equal(hero.cls,'warrior');check.equal(hero.lv,40);check.equal(hero.fac,host.fac);
@@ -116,7 +117,7 @@ async function trial(){
     check.equal(khOrangeWorn(CH).id,khOrangeId('warrior',i));
     const st=charStats(CH),f=st.flags;
     check.equal(khSetCount(CH,3),6);check.equal(f.khSu6,3);
-    check.equal(f.khLegend,'warrior');check.equal(f.khForm,'warrior'+i);
+    check.equal(khLegendWorn(CH),'warrior'+i);check.deepEqual([f.khLegend,f.khForm],KH_LEGEND_ON?['warrior','warrior'+i]:[undefined,undefined]);
     check.equal(f.khOrange,'warrior'+i);check.equal(f.khOrT,1);
     check.equal(st.sk[SK_SLOTS],khBurstId(CH,i));
     for(const bar of [CH.bar,CH.otherBar.bar]){
@@ -159,7 +160,7 @@ async function trial(){
   khCheckImport(JSON.parse(khReadDisk()));
 }
 
-function run(file,fn,old){
+function run(file,on,fn,old){
   const js=readFileSync(file,'utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)?.[1];
   check.ok(js,'未找到游戏入口');
   const nodes=new Map(),node=s=>{
@@ -173,12 +174,14 @@ function run(file,fn,old){
     document:{head:{insertAdjacentHTML(){}},querySelector:node,querySelectorAll:()=>[],getElementById:id=>node('#'+id)},
     localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v),removeItem:k=>disk.delete(k)}
   };
-  new Script(js.replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,locked,run};')
+  new Script(legend(js,on).replace('return {open,apply,replace,chatSlots};','return {open,apply,replace,chatSlots,roster,fill,locked,run};')
     .replace('/* party05-end */',()=>'globalThis.result=('+fn.toString()+')();'),{filename:file})
     .runInNewContext(context,{timeout:12000});
   return context.result;
 }
 const file=process.argv[2]||'index.html';
-run(file,trial,run(process.argv[3]||file,legacy))
+// 旧存档由打开橙武的页面生成，再分别交给封存和打开的页面。
+const old=run(process.argv[3]||file,true,legacy);
+run(file,false,trial,old).then(()=>run(file,true,trial,old))
   .then(()=>console.log('通过 · 中配战士与满配独立、六人档追加、回滚防重、选角换装、三系技能、重载与集合石'))
   .catch(e=>{console.error(e);process.exitCode=1});

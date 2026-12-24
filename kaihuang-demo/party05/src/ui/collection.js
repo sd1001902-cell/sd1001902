@@ -4,7 +4,7 @@ function khLegendBook(back) {
   if(!CH)return;
   const first=Object.keys(CH.khFinds||{}).filter(id=>ITEM[id]?.legend)
     .sort((a,b)=>CH.khFinds[b].at-CH.khFinds[a].at)[0];
-  khCollectionPage(back,'legend',ITEM[CH.eq.weapon]?.legend?CH.eq.weapon:first||KH_LEGEND[CH.cls]);
+  khCollectionPage(back,'legend',ITEM[CH.eq.weapon]?.legend?CH.eq.weapon:KH_LEGEND_ON?first||KH_LEGEND[CH.cls]:'');
 }
 function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
   if(!CH)return;
@@ -56,12 +56,13 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const split=src.some(x=>x.row.pool);
     const list=src.slice().sort((a,b)=>(b.row.pool||b.row.p)-(a.row.pool||a.row.p));
     return heading('掉落首领　<small>每次有效击杀</small>')+
-      (split?'<div class="jNote">只掉队内职业的装备。套装平分职业概率，传说按首获规则分配，仍须掷点。</div>':'')+
+      (split?'<div class="jNote">只掉队内职业的装备。套装平分职业概率，'+(KH_LEGEND_ON?'传说按首获规则分配，':'')+'仍须掷点。</div>':'')+
       list.map(({foe,row})=>'<button class="jRoute" data-jtarget="'+foe.boss+'"><span>'+(state.heroic&&foe.place.raid?'英雄 · ':'')+esc(foe.place.n+' · '+foe.n)+'</span>'+
       '<small>'+(thisWeek.includes(foe.boss)?'本周已击杀':'总击杀 '+khFindKills(ch,foe.boss))+'</small><em>'+khJournalRate(row)+' ›</em></button>').join('');
   }
   function ascendDetail(it){
     if(!it.legend||it.setCls!==ch.cls)return '';
+    if(khSealed(it))return heading('封存中')+'<div class="jNote">封存期间不掉落、不升阶。团本尾王计数 '+(ch.khLegPity||0)+'/40 原样保留，解封后接着算。</div>';
     const step=KH_ASCEND[it.id],have=ch.khShards||0;
     const status=!step?'已升至最高阶':ch.eq.weapon!==it.id?'穿上此武器后可升阶':khGearLocked(ch)?'脱战后可升阶':
       have<step.cost?'还差 '+(step.cost-have)+' 枚碎片':'<button data-jgo="ascend" class="btn sm">消耗 '+step.cost+' 枚，升至 '+ITEM[step.next].il+' 级</button>';
@@ -73,7 +74,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const m=khCatalogMount(id),it=khCatalogItem(id);
     const action=m?'<button data-jgo="stable">去驿站 ›</button>':
       it.setTier?'<button data-jgo="suit">整套试穿 ›</button>':'';
-    const wish='<button class="jWish" data-jwish="'+id+'" aria-pressed="'+wanted(id)+'">'+(wanted(id)?'★ 移出心愿':'☆ 加入心愿')+'</button>';
+    const wish=khSealed(it)&&!wanted(id)?'':'<button class="jWish" data-jwish="'+id+'" aria-pressed="'+wanted(id)+'">'+(wanted(id)?'★ 移出心愿':'☆ 加入心愿')+'</button>';
     let body;
     if(m) {
       body='<div class="jAnimal">'+cvs('data-jride="'+id+'"',116,88)+'<div>'+tag(id)+'<p>'+esc(m.d)+(m.team?' 全团掉落一只，需掷点。':'')+'</p></div></div>';
@@ -158,7 +159,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       '<div class="jToolbar"><b>掉落一览</b><small>'+(!place.field?'团队出现率，装备另掷点':'个人掉落')+'</small>'+mineButton()+'</div>'+
       '<div class="jDrops">'+cards+'</div>'+
       '<div class="jNote">'+(place.field?'蓝装已有时改掉绿装，稀有装备和坐骑单独判定。':
-      (rows.some(r=>r.pool)?'职业数指队中不同职业的数量。组队后只掉队内职业的传说和套装。':'')+
+      (rows.some(r=>r.pool)?'职业数指队中不同职业的数量。组队后只掉队内职业的'+(KH_LEGEND_ON?'传说和':'')+'套装。':'')+
       '额外掉落单独判定。'+(place.raid?'普通和英雄每周独立结算。英雄同款装备装等 +'+KH_HERO_IL_BONUS+'，T1 至 T3 可跨阶混穿。':''))+'</div>';
   }
   function mineButton() {
@@ -177,7 +178,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     }
     if(tab==='legend'&&!id){
       const own=ITEM[ch.eq.weapon];
-      id=own?.legend&&!!own.heroic===hero?own.id:hero?khHeroItemId(KH_LEGEND[ch.cls]):KH_LEGEND[ch.cls];
+      id=!KH_LEGEND_ON?khOrangeId(ch.cls,khSpec(ch)?.ti??0):own?.legend&&!!own.heroic===hero?own.id:hero?khHeroItemId(KH_LEGEND[ch.cls]):KH_LEGEND[ch.cls];
     }
     if(tab==='mount'&&!id)id=khSelectedRide(ch)||'horse';
     return {tab,id,heroic:hero,slot:'',mine:tab==='boss'||!id||!khCatalogItem(id)||usable(id),page:0};
@@ -193,7 +194,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
         const ids=[];
         for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
         for(let ti=0;ti<3;ti++)ids.push(khOrangeId(c,ti));      // 天赋橙装（gear/orange.js）没有英雄版，两种难度都列
-        return ids;
+        return ids.sort((a,b)=>khSealed(a)-khSealed(b));      // 封存的武器排到本职业最后
       });
     }
     const ids=all.filter(it=>!it.ks&&!!it.heroic===state.heroic&&tabOf(it.id)===tab&&(!slot||it.slot===slot)&&(!mine||usable(it.id))).map(it=>it.id);
@@ -217,7 +218,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if((state.tab==='wish'||state.tab==='found')&&ITEM[state.id])useMode(!!ITEM[state.id].heroic);
     const picks=visible.map(id=>{
       const it=khCatalogItem(id);
-      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?TREE[it.khOrange.cls][it.khOrange.ti].n+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
+      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?TREE[it.khOrange.cls][it.khOrange.ti].n+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il+(khSealed(it)?' · 封存中':''):it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
       return '<button class="jEntry" data-jitem="'+id+'" aria-pressed="'+(state.id===id)+'">'+icon(id,33)+
        '<span>'+tag(id)+'<small>'+esc(info)+'　'+(owned(id)||'')+'</small></span>'+mark(id)+'</button>';
     }).join('');

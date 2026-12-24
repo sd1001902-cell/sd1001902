@@ -15,7 +15,7 @@ function khGearInfo(ch,it,opt={}) {
   const sub=[QN[it.q],slot,typ,role,req?req+' 级':''].filter(Boolean).join(' · ');
   let h='<div class="khFDesc"><div class="khFHeading"><b style="color:'+tone+'">'+esc(it.n)+(orStep?' · '+orStep.n:'')+'</b> <small>装等 '+it.il+'</small></div><div class="khFType">'+sub+'</div>';
   h+='<div class="khFMain">'+khItemLines(it,ch)+'</div>'+(opt.compare||'')+extra;
-  if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · 随主修切换，三系共用升阶进度</div>';
+  if(it.khForm)h+='<div class="khFSource">'+TREE[it.setCls][it.formTi].n+'形态 · '+(khSealed(it)?'外观随主修切换':'随主修切换，三系共用升阶进度')+'</div>';
   if(set){
     if(it.khSuitTi!=null)h+='<div class="khFSource">'+TREE[it.setCls][it.khSuitTi].n+' · 绿字和套装效果随主修切换 · 各阶独立计件</div>';
     if(opt.allSet){
@@ -73,7 +73,7 @@ function khFitCharPage(st) {
     const full=CH.bag.length>=khBagCap(CH);
     const actions='<button class="btn sm" data-khf="off"'+(lock||full?' disabled':'')+'>'+(lock?'战斗中':full?'背包已满':'卸下')+'</button>'+
       (it.khOrange?'<button class="btn sm" data-khf="orange">'+(KH_ORANGE_UP[it.id]&&khOrTier(CH,it.id)<3?'升阶':'橙装')+'</button>':'')+
-      (it.legend?'<button class="btn sm" data-khf="legend">'+(KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
+      (it.legend?'<button class="btn sm" data-khf="legend">'+(khSealed(it)?'封存中':KH_ASCEND[it.id]?'升阶':'传说')+'</button>':'')+
       (it.setTier?'<button class="btn sm" data-goset="'+it.setTier+'" data-slotname="'+slot+'">套装</button>':'')+
       '<button class="btn sm" data-khf="reset">属性</button>';
     page+='<section class="khFSide"><div class="scroll">'+khGearInfo(CH,it,{allSet:true})+
@@ -139,6 +139,7 @@ function khFitBagDetails(){
     h+='<div class="scroll khFEmptyBag"><b>行囊</b><p>点选装备，查看属性和试穿效果。</p><p><span class="ok">↑</span>　可一键提升<br><span class="gold">藏</span>　换装方案已保护</p><p>换装方案会保留最后一件同款装备。卖掉杂物会保留史诗和传说装备。</p></div>'+khFitActions();
   }else{
     const use=mayEquip(CH,it),dupe=old?.id===id,can=khCanSlot(CH,it,slot),spare=khFitSpares(CH,id),protect=khFitProtected(CH,id)&&!spare;
+    const sealed=khSealed(it);
     const tip=!canUse(CH.cls,it)?'职业不符':!use?(it.minLv||it.lv||40)+' 级可穿':dupe?'已穿同款':!can?'同款限一件':lock?'战斗中':'装备';
     const cmp=can&&!dupe?khFitDelta(CH,it,old):'';
     const loss=khSetLoss(CH,it);
@@ -146,9 +147,9 @@ function khFitBagDetails(){
         (options.length>1?'<div class="khFToggle">'+options.map(s=>'<button data-khpair="'+s+'" class="'+(slot===s?'on':'')+'">'+khFitLabel(s)+'</button>').join('')+'</div>':'')+
         (old?'<div>对比　'+itName(old.id)+'</div>':'')+cmp+(loss?'<div class="bad">'+loss+'</div>':'')+'</div>':'';
     h+='<div class="scroll">'+khGearInfo(CH,it,{allSet:true,brief:true,compare})+
-      (protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
+      (sealed?'':protect?'<div class="khFSeal">换装方案已保护最后一件，不能出售</div>':spare?'<div class="khFSeal">已有同款可供换装，能卖出这一件。</div>':'')+'</div>'+
       '<div class="khFActions">'+(use?'<button class="btn sm" data-khf="wear"'+(can&&!dupe&&!lock?'':' disabled')+'>'+tip+'</button>':'<span class="bad">'+tip+'</span>')+
-      '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect?' disabled':'')+'>卖 '+it.price+'</button></div>'
+      '<button class="btn sm" data-khf="try">试穿</button><button class="btn sm" data-khf="sell"'+(protect||sealed?' disabled':'')+'>'+(sealed?'封存中':'卖 '+it.price)+'</button></div>'
   }
   return h
 }
@@ -302,7 +303,7 @@ function khFitBind(B,scope=B){
           if(CH.eq[part]===current.id&&khUnequip(CH,part)){uiShow('menu');update()}
           else khFitNotice('背包已满或尚未脱战。')
         };
-        if(current.legend||bonus)popup('卸下装备','<div class="note">卸下 '+itName(current.id)+' 后，<span class="bad">'+
+        if(current.legend&&!khSealed(current)||bonus)popup('卸下装备','<div class="note">卸下 '+itName(current.id)+' 后，<span class="bad">'+
           (bonus?'「'+set.name+'」'+bonus.n+' 件效果将失效。':'传说特效将失效。')+'</span></div>',[
           {t:'取消',fn:khFitBack},{t:'确认卸下',fn:off}
         ]);else off();
@@ -321,7 +322,7 @@ function khFitBind(B,scope=B){
       }
       case 'wear':{
         const loss=khSetLoss(CH,it);
-        if(loss||old?.legend)popup('确认换装','<div class="note">换下 '+itName(old.id)+'，穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span></div>',[
+        if(loss||old?.legend&&!khSealed(old))popup('确认换装','<div class="note">换下 '+itName(old.id)+'，穿上 '+itName(id)+'。<br><span class="bad">'+(loss||'原传说装备的特效将失效。')+'</span></div>',[
           {t:'取消',fn:khFitBack},{t:'确认更换',big:true,fn:take}
         ]);else take();
         break

@@ -28,7 +28,7 @@ const khAutoDesk=(()=>{
   };
   const insignia=(g,n)=>cvs('data-emb="'+g.e+'|'+g.c+'|'+guildLv(g)+'"',n);
   const top=(page,g,n,back)=>'<div class="gl-bar ao-bar">'+(back?btn('page','news','‹ 返回'):'<button class="btn" id="gback">返回</button>')+
-    [['news','公会日报'],['staff','成员任命'],['policy','出团规则'],...(n?[['pending','橙装待分 '+n]]:[])].map(([k,text])=>
+    [['news','公会日报'],['staff','成员任命'],['policy','出团规则'],...(n?[['pending',(KH_LEGEND_ON?'橙装待分 ':'橙武封存 ')+n]]:[])].map(([k,text])=>
       '<button '+act('page',k)+' class="tab'+(page===k?' on':'')+'">'+text+'</button>').join('')+
     '<span class="gl-sign">'+esc(g.n)+'</span></div>';
   function summary(r){
@@ -49,7 +49,7 @@ const khAutoDesk=(()=>{
     if(ready)aside+=btn('preview',dg,'现在召集','ao-go');
     else if(!active)aside+=btn('page','policy','调整规则','ao-go');
     else if(a.day!==socDayN(socNow())&&!G)aside+=btn('page','news','刷新阵容');
-    if(a.pending.length)aside+=btn('page','pending','橙装待分 '+a.pending.length,'ao-warm');
+    if(a.pending.length&&KH_LEGEND_ON)aside+=btn('page','pending','橙装待分 '+a.pending.length,'ao-warm');
     aside+='<div class="ao-recruit">'+applyLink(g)+'</div>';
     let body='';
     if(!a.reports.length){
@@ -111,7 +111,7 @@ const khAutoDesk=(()=>{
           const got=x.i!=null;
           body+='<div class="ao-row">'+item(x.id)+'<span class="ao-expand"><small>'+esc(x.why)+'</small>'+
             (got&&ITEM[x.old]?'<small>替换 '+itName(x.old)+'</small>':'')+'</span>'+
-            (got?btn('card',x.i,name(W,x.i)):x.key&&CH.guild.auto.pending.some(e=>e.key===x.key)?btn('page','pending','分配橙装','ao-warm'):'')+'</div>';
+            (got?btn('card',x.i,name(W,x.i)):x.key&&CH.guild.auto.pending.some(e=>e.key===x.key)?khSealed(x.id)?'<small>封存中</small>':btn('page','pending','分配橙装','ao-warm'):'')+'</div>';
         }
       }
       if(!body)body=note('这趟没有掉落装备。');
@@ -163,13 +163,15 @@ const khAutoDesk=(()=>{
     ];
     const aside=sub('装备分配')+'<div class="ao-select ao-rules">'+Object.keys(rules).map(k=>selected('rule',k,a.rule,rules[k][0])).join('')+'</div>'+note(rules[a.rule][1])+
       sub('团本进度')+khAutoProgress(g).map(({dg,n,known,done})=>'<div class="ao-prog"><b>'+esc(DUNGEON[dg].n)+'</b><small>本周 '+done+'/'+n+' · 已解锁 '+known+'</small></div>').join('');
-    return grid(aside,options.map(([k,t,s])=>'<button class="ao-row" '+act('toggle',k)+' role="switch" aria-checked="'+!!a[k]+'"><span class="ao-expand"><b>'+t+'</b><small>'+s+'</small></span>'+
+    return grid(aside,options.filter(([k])=>KH_LEGEND_ON||k!=='legend').map(([k,t,s])=>'<button class="ao-row" '+act('toggle',k)+' role="switch" aria-checked="'+!!a[k]+'"><span class="ao-expand"><b>'+t+'</b><small>'+s+'</small></span>'+
       '<span class="ao-switch">'+(a[k]?'开启':'关闭')+'</span></button>').join(''));
   }
   function pending(W,g,a,u){
     const q=a.pending.find(x=>x.key===u.key)||a.pending[0],eligible=khAutoChoices(W,g,q.key);
     const aside='<div class="ao-select ao-members">'+a.pending.map(x=>selected('item',x.key,q.key,item(x.id)+'<small>'+date(x.t)+'</small>')).join('')+'</div>';
-    let body=sub(itName(q.id),'<small>'+boss(q.boss)+' · '+date(q.t)+' '+khLifeClock(q.t)+'</small>')+note('仅列出当时在场、现在换装仍有提升的成员。');
+    let body=sub(itName(q.id),'<small>'+boss(q.boss)+' · '+date(q.t)+' '+khLifeClock(q.t)+'</small>');
+    if(khSealed(q.id))return grid(aside,body+note('橙色武器本赛季封存，暂不分配。装备和在场名单都留着，解封后再分。'));
+    body+=note('仅列出当时在场、现在换装仍有提升的成员。');
     for(const x of eligible){
       const chosen=u.key===q.key&&u.id===x.i;
       body+='<div class="ao-row">'+face(W.P[x.i],x.lv)+'<span class="ao-expand"><b>'+name(W,x.i)+'</b><small>原装备　'+(ITEM[x.old]?itName(x.old):'空位')+'</small></span>'+btn(chosen?'award':'choose',x.i,chosen?'确认分配':'选此人',chosen?'ao-warm':'')+'</div>';
