@@ -85,32 +85,31 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       const tabs=forms?'<div class="jForms"><small>'+(it.setTier?'绿字预览':'形态预览')+'</small>'+TREE[it.setCls].map((t,i)=>
         '<button data-jform="'+i+'" aria-pressed="'+(ti===i)+'">'+t.n+'</button>').join('')+'</div>':'';
       const picture=forms?cvs('data-it="'+id+'" data-form-ti="'+ti+'"',55):icon(id,55);
-      body=tabs+'<div class="jProp">'+picture+'<div>'+khGearInfo(view,it,{allSet:true,formTi:ti})+'</div></div>';
+      body=tabs+'<div class="jProp">'+picture+'<div>'+khGearInfo(view,it,{allSet:true,formTi:ti,ranks:false})+'</div></div>';
     }
     return '<div class="jActions">'+hold(id)+(!usable(id)?'<small>职业不符</small>':'')+'<i></i>'+action+wish+'</div>'+
       (it?.khOrange?orangeRanks(it):'')+firstFind(id)+body+ascendDetail(it)+orangeDetail(it)+(it?.khOrange?'':sourceRows(id));
   }
+  // 橙装的升阶一栏：三阶各写各的效果和条件，两件分别升。别的职业的只看说明
   function orangeRanks(it){
-    const id=it.id,rows=KH_ORANGE_UP[id];
-    if(!rows)return it.khOrange?'<div class="jNote">升阶将在以后开放。</div>':'';
-    const n=khOrTier(ch,id),next=rows[n],have=ch.khShards||0,tr=ch.khOrTry?.[id];
-    const current=khOrActive(ch)===id,labels=['一阶','二阶','三阶'];
-    const status=!next?'已升至三阶':!current?'穿戴并主修'+TREE.mage[it.khOrange.ti].n+'系后可升阶':
+    const id=it.id,rows=KH_ORANGE_UP[id],mine=it.setCls===ch.cls,common=!!it.khOrange.common;
+    const got=mine&&khOrangeHave(ch,id),n=got?khOrTier(ch,id):0,next=rows[n],have=ch.khShards||0,tr=mine?ch.khOrTry?.[id]:null;
+    const status=!mine?clsN(it.setCls)+'可用':!got?'还没拿到':!next?'已升至三阶':khOrActive(ch,common)!==id?(common?'穿上后可升阶':'穿上并'+khOrangeUser(it)+'后可升阶'):
       khGearLocked(ch)?'脱战后可升阶':!khOrPassed(ch,id,next)?'等待试炼完成':have<next.cost?'还差 '+(next.cost-have)+' 枚碎片':
-      '<button data-jgo="orangeUp" class="btn sm">升到'+labels[n]+' · '+next.n+'</button>';
+      '<button data-jgo="orangeUp" class="btn sm">升到'+KH_ORANGE_STEP[n]+' · '+next.n+'</button>';
     const week=ch.khOrWeek&&!khWeekChanged(ch.khOrWeek.wk,weekKey(Date.now()))?ch.khOrWeek.n:0;
-    return '<section class="jOr"><div class="jOrTitle">'+icon(id,35)+'<div><b class="q4">'+it.n+' · '+labels[n-1]+'</b><br>装等 60　晨星碎片 '+have+'</div><span>'+status+'</span></div>'+
+    return '<section class="jOr"><div class="jOrTitle">'+icon(id,35)+'<div><b class="q4">'+it.n+(n?' · '+KH_ORANGE_STEP[n-1]:'')+'</b><br>'+khOrangeKind(it)+' · '+khOrangeUser(it)+(mine?'　晨星碎片 '+have:'')+'</div><span>'+status+'</span></div>'+
       rows.map((r,i)=>{
-        const mark=i<n?'✓':'', req=i<n?'':'<div class="jOrReq">'+
-          ['晨星碎片 '+have+'/'+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
-        return '<div class="jOrRow"><b class="'+(i<n?'ok':'gold')+'">'+labels[i]+(i?' · '+r.n:'')+' '+mark+'</b><div>'+r.d+req+'</div></div>'
-      }).join('')+'<div class="jNote">试炼需穿戴并主修对应天赋。秘境全程保持，搭车也算。英雄饕餮、共工、永夜黑龙任选其一。<br>每周首次限时达 8、10 层各得 1 枚碎片，本周已领 '+week+'/2。王庭普通、英雄每周各可得 4 枚。</div></section>';
+        const on=i<n, req=on||!i?'':'<div class="jOrReq">'+
+          [(mine?'晨星碎片 '+have+'/':'晨星碎片 ')+r.cost,'限时 '+r.lv+' 层'+(tr?.lv>=r.lv?' ✓':''),...(r.boss?['英雄尾王'+(tr?.boss?' ✓':'')]:[])].join('　')+'</div>';
+        return '<div class="jOrRow"><b class="'+(on?'ok':'gold')+'">'+KH_ORANGE_STEP[i]+(i?' · '+r.n:'')+(on?' ✓':'')+'</b><div>'+r.d+req+'</div></div>'
+      }).join('')+(mine?'<div class="jNote">试炼：'+(common?'全程穿着它':'全程穿着它并'+khOrangeUser(it))+'，搭车也算。身上两件一起推进，各记各的。英雄尾王是饕餮、共工、永夜黑龙，打一个就行。<br>碎片：每周首次限时 8、10 层各 1 枚，本周已领 '+week+'/2。永夜王庭普通、英雄每周各 4 枚。</div>':'')+'</section>';
   }
   function upgradeOrange(){
     const id=state.id,it=ITEM[id],n=khOrTier(ch,id),next=KH_ORANGE_UP[id]?.[n];
-    if(!next||khOrActive(ch)!==id)return;
+    if(!next||khOrActive(ch,!!it.khOrange.common)!==id)return;
     let closed=false;
-    popup('天赋橙装升阶','<div class="note"><b class="q4">'+it.n+' · '+next.n+'</b><br>'+next.d+'<br>消耗 '+next.cost+' 枚晨星碎片，装等和属性保持不变。</div>',[
+    popup(khOrangeKind(it)+'升阶','<div class="note"><b class="q4">'+it.n+' · '+next.n+'</b><br>'+next.d+'<br>消耗 '+next.cost+' 枚晨星碎片，装等和属性保持不变。</div>',[
       {t:'取消',fn:()=>{closed=true;draw()}},
       {t:'确认升阶',big:1,fn:()=>{
         if(closed||ch!==CH)return;closed=true;
@@ -124,12 +123,14 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
       }}
     ]);
   }
+  // 怎么拿。核心靠首领掉落，通用跟着核心自动给
   function orangeDetail(it){
     if(!it?.khOrange)return '';
+    const both='核心、通用可以各穿一件。竞技场和战场里只有属性。';
+    if(it.khOrange.common)return heading('怎么拿')+'<div class="jNote">满级后，拿到'+clsN(it.setCls)+'任意一件核心橙装，它就自动进背包，背包满了进待领取。每个角色一件，卖掉不补。<br>'+both+'</div>';
     const left=KH_ORANGE_PITY+1-(ch.khOrPity||0);
-    return heading('天赋橙装 · 掉落')+'<div class="jNote">满级击杀同级首领（北极天柜、山海秘境任意层、幽都狱、天倾墟、永夜王庭）时有 '+Math.round(KH_ORANGE_RATE*100)+'% 额外掉落，掉你当时主修那一系的。'+
-      '连续 '+KH_ORANGE_PITY+' 次没出，下一次必出'+(ch.lv>=40?'（还差 '+left+' 次必出）':'')+'。已有主修那件就掉另外两系；三件都有了给 '+KH_ORANGE_SHARDS+' 枚晨星碎片。'+
-      '只为你掉落，不用掷点；同时只能穿一件，竞技场和战场里只有属性。</div>';
+    return heading('怎么拿')+'<div class="jNote">满级打北极天柜、山海秘境和三个团本的首领，每次有 '+Math.round(KH_ORANGE_RATE*100)+'% 几率掉当前主修那件，只归你，不用掷点。'+
+      '连续 '+KH_ORANGE_PITY+' 次没出，下一次必出'+(ch.lv>=40?'（还差 '+left+' 次必出）':'')+'。主修那件有了就掉另外两系，三件都有了给 '+KH_ORANGE_SHARDS+' 枚晨星碎片。<br>'+both+'</div>';
   }
   function bossDetail(foe) {
     const {boss,n,place,rows,info}=foe, mob=MOB[boss];
@@ -140,7 +141,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     const tip=guide?ROLE_N[roleOfChar(ch)]+' · '+guide:skills.join('　');
     const rates=[['rare','稀有'],['legend','传说'],['mount',KH_MOUNTS[khMountDrop(boss)]?.team?'全团掷点':'个人掉落']].filter(([k])=>info[k])
       .map(([k,label])=>'<span>'+label+' <b class="'+(k==='legend'?'q4':'')+'">'+khJournalRate({p:info[k]})+'</b></span>').join('')+
-      (KH_ORANGE_PLACES.includes(place.id)?'<span>天赋橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
+      (KH_ORANGE_PLACES.includes(place.id)?'<span>核心橙装 <b class="q4">'+khJournalRate({p:KH_ORANGE_RATE})+'</b></span>':'');      // gear/orange.js，秘境里五人本首领也算
     const list=rows.filter(x=>!state.mine||usable(x.id)).sort((a,b)=>+(b.id===state.focus)-+(a.id===state.focus)||+wanted(b.id)-+wanted(a.id)||tierOrder[a.kind]-tierOrder[b.kind]);
     const cards=list.map(r=>{
       const item=khCatalogItem(r.id), rate=khJournalRate(r);
@@ -190,9 +191,8 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if(tab==='legend'){
       // 未获得的两阶也要能从图鉴、首获和心愿列表直接定位到详情。
       return [ch.cls,...CLS_LIST.filter(c=>c!==ch.cls)].flatMap(c=>{
-        const ids=[];
+        const ids=[0,1,2,'C'].map(k=>khOrangeId(c,k));      // 三件核心加一件通用（gear/orange.js）没有英雄版，两种难度都列
         for(let id=state.heroic?khHeroItemId(KH_LEGEND[c]):KH_LEGEND[c];id;id=KH_ASCEND[id]?.next)ids.push(id);
-        for(let ti=0;ti<3;ti++)ids.push(khOrangeId(c,ti));      // 天赋橙装（gear/orange.js）没有英雄版，两种难度都列
         return ids;
       });
     }
@@ -217,7 +217,7 @@ function khCollectionPage(back,section='boss',pick='',heroic=!!G?.heroic) {
     if((state.tab==='wish'||state.tab==='found')&&ITEM[state.id])useMode(!!ITEM[state.id].heroic);
     const picks=visible.map(id=>{
       const it=khCatalogItem(id);
-      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?TREE[it.khOrange.cls][it.khOrange.ti].n+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
+      const info=it.setTier?'T'+it.setTier+' · '+it.source:it.khOrange?(it.khOrange.common?clsN(it.setCls)+'通用':'核心 · '+TREE[it.khOrange.cls][it.khOrange.ti].n)+' · '+slotName(it.slot):it.legend?clsN(it.setCls,ch.fac)+' · '+it.il:it.khRare?byBoss[it.from]?.n:it.il?slotName(it.slot)+' · '+it.il:'坐骑';
       return '<button class="jEntry" data-jitem="'+id+'" aria-pressed="'+(state.id===id)+'">'+icon(id,33)+
        '<span>'+tag(id)+'<small>'+esc(info)+'　'+(owned(id)||'')+'</small></span>'+mark(id)+'</button>';
     }).join('');
@@ -465,11 +465,11 @@ if(typeof document!=='undefined')document.head.insertAdjacentHTML('beforeend',`<
 .khFMaster,.khFStatus,.khFSource,.khFLore,.khFType,.khFActive,.khFSeal{font-size:11.5px;line-height:1.52;color:#beaf95}
 .khFMaster,.khFStatus,.khFActive,.khFSeal{margin-top:6px}
 .khFMaster b,.khFSeal{color:#debb74}
-.khFActive .khSetLink{display:block;padding:3px 0}
+.khFActive .khSetLink{display:block;padding:3px 0}.khFActive .khSetLink+.khSetLink{padding-top:2px}
 .khFType{margin-bottom:6px}
 .khFMain{color:#f0eae0;line-height:1.6}
 .khFEff,.khFSource,.khFSet,.khFCompare{margin-top:6px}
-.khFEff{color:#f3c476}
+.khFEff{color:#f3c476}.khFEff b{color:#ffb75e}.khFEff.off,.khFEff.off b{color:#a4957f}
 .khFSet,.khFCompare{border-top:1px solid #524431;padding-top:6px;line-height:1.58}
 .khFSet .dim,.khFLore{color:#a4957f}
 .khFCompare .bad{color:#f08071}

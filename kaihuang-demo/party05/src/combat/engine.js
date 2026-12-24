@@ -119,7 +119,8 @@ function refreshHero(G, ps) {
     khClear(G,'m_pyro');
   }
   if(G.player.flags?.khLegend!==ps.flags?.khLegend||G.player.flags?.khForm!==ps.flags?.khForm||G.player.flags?.khWeapon!==ps.flags?.khWeapon)khLegendReset(G);
-  if(G.ks?.go&&G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';
+  // 秘境试炼两件各看各的，中途换过的那件这趟不算
+  if(G.ks?.go){if(G.ks.orKey!==ps.flags?.khOrange)G.ks.orKey='';if(G.ks.orCom!==ps.flags?.khOrCom)G.ks.orCom=''}
   if(['khOrange','khOrT','khOrCom','khOrComT'].some(k=>G.player.flags?.[k]!==ps.flags?.[k]))khOrReset(G);
   if(String(G.player.flags?.khSuC)!==String(ps.flags?.khSuC)||G.player.flags?.khSu4!==ps.flags?.khSu4||G.player.flags?.khSu6!==ps.flags?.khSu6||G.player.flags?.khBranch!==ps.flags?.khBranch)khSuReset(G,G.player);
   const u = G.player, C = CLS[ps.cls], k = u.hpMax > 0 ? u.hp / u.hpMax : 1; u.lv = ps.lv; u.pow = ps.pow; u.hpMax = ps.hpMax; u.hp = u.alive ? Math.max(1, Math.round(ps.hpMax * k)) : 0; u.armor = ps.armor; u.crit = ps.crit; u.sk = ps.sk.slice(); u.mods = ps.mods || {}; u.flags = ps.flags || {}; u.pot = ps.pot || 0; u.gear = ps.gear || null;

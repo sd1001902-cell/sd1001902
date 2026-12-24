@@ -76,10 +76,12 @@ async function trial(){
   check.equal(CH.id,hero.id);check.ok(!CH.qd.q11&&!CH.gold&&!CH.khShards&&!CH.khOrT&&!CH.khOrTry);
   check.deepEqual(CH.dg,{});check.equal(khSpec(CH).ti,2);
   const pack=()=>[...Object.values(CH.eq),...CH.bag].sort(),stock=pack(),bosses=raidBosses('youdu');
-  check.equal(stock.length,17);check.equal(new Set(stock).size,stock.length);
+  // 礼包仍是十七件，通用橙装读档时自动补一件，不写进三套预设
+  const common=khOrangeComId('paladin');check.equal(Object.keys(hero.eq).length+hero.bag.length,17);check.ok(!hasItem(hero,common)&&CH.bag.includes(common));
+  check.equal(stock.length,18);check.equal(new Set(stock).size,stock.length);
   check.equal(stock.filter(k=>ITEM[k].legend).length,1);
-  check.equal(stock.filter(k=>ITEM[k].khOrange).length,3);
-  check.ok(stock.every(k=>khFitProtected(CH,k)));
+  check.equal(stock.filter(k=>ITEM[k].khOrange).length,4);
+  check.ok(stock.every(k=>khFitProtected(CH,k)===(k!==common)));
   for(const i of [2,0,1,2]){
     if(khSpec(CH).ti!==i)check.ok(khFitApply(CH,i).ok);
     check.equal(CH.khFits[i].khPaladin,i+1);check.ok(khFitMatch(CH,CH.khFits[i]));

@@ -84,9 +84,14 @@ function khFitSpares(ch,id){
   return khFitProtected(ch,id)&&(SLOTS.some(s=>ch.eq[s]===id)||ch.bag.indexOf(id)!==ch.bag.lastIndexOf(id))
 }
 function khFitBranch(p){return p?.khWarrior||p?.khHunter||p?.khPaladin||p?.khRogue}
+// 联动主修的预设只换核心橙装：预设里没写通用橙装，身上又穿着一件，那一格就保持不动。返回那一格，没有就是空
+function khFitKeep(ch,p){
+  const common=id=>!!ITEM[id]?.khOrange?.common;
+  return khFitBranch(p)&&!SLOTS.some(s=>common(p.eq?.[s]))?SLOTS.find(s=>common(ch.eq[s]))||'':'';
+}
 function khFitMatch(ch,p){
-  const linked=khFitBranch(p);
-  return !!p && (!linked||khSpec(ch)?.ti===linked-1) && SLOTS.every(s=>(p.eq?.[s]||'')===(ch.eq[s]||''));
+  const linked=khFitBranch(p),keep=khFitKeep(ch,p);
+  return !!p && (!linked||khSpec(ch)?.ti===linked-1) && SLOTS.every(s=>s===keep||(p.eq?.[s]||'')===(ch.eq[s]||''));
 }
 function khFitSave(ch,index,name){
   if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -104,9 +109,9 @@ function khFitApply(ch,index) {
   if(!p?.eq||!Object.keys(p.eq).length)return fail('这套方案还没有保存');
   if(khGearLocked(ch))return fail('脱战后再换装');
   // 按原背包顺序保留没有换上的装备。先消耗已穿的同款，不挪动多余的副本。
-  const bag=ch.bag.slice(), worn=SLOTS.map(s=>ch.eq[s]).filter(Boolean), eq={};
+  const bag=ch.bag.slice(), worn=SLOTS.map(s=>ch.eq[s]).filter(Boolean), eq={}, keep=khFitKeep(ch,p);
   for(const slot of SLOTS){
-    const id=p.eq[slot];if(!id)continue;
+    const id=slot===keep?ch.eq[slot]:p.eq[slot];if(!id)continue;
     const it=ITEM[id];
     if(!it || !khCanSlot({...ch,eq},it,slot))return fail((it?.n||SLOT_N[slot])+' 现在无法装备');
     const i=worn.indexOf(id);
@@ -144,8 +149,10 @@ function khFitApply(ch,index) {
     if(G&&ch===CH&&!canSetSkills())return fail('请在脱战后再切换主修');
     if(!khHunterTrain(ch,index))return fail('未能切换猎人主修，原方案已保留');
   }
+  // 方案里没存通用橙装，原来穿着的那件会回背包，off 交给界面提醒
+  const off=worn.find(id=>ITEM[id]?.khOrange?.common&&!khOrangeWorn({eq},true))||'';
   ch.bag=bag.concat(worn);
   ch.eq=eq;
-  return {ok:true,reason:''};
+  return {ok:true,reason:'',off};
 }
 

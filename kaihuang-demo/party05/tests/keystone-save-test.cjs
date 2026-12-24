@@ -86,19 +86,24 @@ function trial(){
   }
   check.deepEqual(ksChests(CH).map(c=>c.lv),[3,4,5]);
   CH.bag=prior;
+  // 身上两件橙装跟着这几趟结算一起推进试炼。通用不看主修，核心没有点天赋就不算
+  CH.eq.neck='khor_common_warrior';CH.eq.wrist='khor_warrior_1';
+  const worn=charStats(CH).flags;check.equal(worn.khOrCom,'warrior');check.equal(worn.khOrange,undefined);
   for(const lv of [16,20,20]){
-    const g={ks:{res:{inTime:true,time:60,up:1},lv,dg:'ruins',aff:[]},party:[]};
+    const g={ks:{res:{inTime:true,time:60,up:1},lv,dg:'ruins',aff:[],orCom:'warrior'},party:[],player:{flags:worn}};
     const prior=CH.ksCrown;
     const o=ksApply(CH,g,()=>.99);
     check.equal(o.shard,1);check.equal(!!o.crown,!prior&&lv===20);
     check.equal(ksApply(CH,g),null);
   }
+  check.deepEqual(CH.khOrTry,{khor_common_warrior:{lv:20,boss:0}});
   check.equal(CH.khOrWeek.n,2);check.equal(CH.khShards,5,'原高层三枚加每周两枚');check.ok(CH.ksCrown);
   CH.keystone.lv=2;clock.now+=7*864e5+3600e3;ksSync(CH);check.equal(CH.keystone.lv,KS_MIN);
   // 镇石装备：背包、身上都能通过校验
   CH.eq.hands=got.id;
   check.ok(saveGame());khCheckImport(JSON.parse(khReadDisk()));loadGame();
   check.equal(CH.eq.hands,got.id);
+  check.equal(CH.eq.neck,'khor_common_warrior');check.equal(CH.eq.wrist,'khor_warrior_1');check.deepEqual(CH.khOrTry,{khor_common_warrior:{lv:20,boss:0}});
   // 路人记录超过 160 条时先清没经验的，带秘境熟练的留下
   CH.crewMem={};
   for(let i=0;i<180;i++)CH.crewMem['路人'+i]={k:'x',n:1,b:0,g:0,...(i<30?{ksm:{ruins_taotie:3}}:{})};

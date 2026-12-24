@@ -257,7 +257,7 @@ function buildMenu() {
   skPageBind(B);      /* 技能页的点选、拖拽（61_skpage.js） */
   for (const b of B.querySelectorAll('.qc')) b.onclick = () => { sfx('click'); Q_SEL = b.dataset.id; buildMenu() };
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f };
-  on('#tadd', () => { if (canSetSkills() && khPathRoleOK('add', TAL_SEL) && talAdd(CH, TAL_SEL)) { khChime('talent'); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
+  on('#tadd', () => { if (canSetSkills() && khPathRoleOK('add', TAL_SEL) && talAdd(CH, TAL_SEL)) { khChime('talent'); khFollowOrange(); saveGame(); if (G) syncHero(); buildMenu() } else sfx('fail', .6) });
   on('#treset',khResetPrompt);
   on('#khmix',khMixPanel);on('#meet2',()=>openMeetStone(null,()=>openMenu('set')));on('#khrec',()=>khBook(()=>openMenu('set')));
   on('#khGiftMenu',khGiftDialog);

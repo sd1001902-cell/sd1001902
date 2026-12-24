@@ -75,7 +75,7 @@ function khDropCard(rolls,before){
  const cmp=attrs.map(([k,n])=>delta(n,(it[k]||0)-(was?.[k]||0))).filter(Boolean).join('　');
  const secondary=Object.keys(KH_GREEN_N).map(k=>delta(KH_GREEN_N[k],(it.green?.[k]||0)-(was?.green?.[k]||0))).filter(Boolean).join('　');
  const tip=!usable?'暂时无法穿戴':(was?'对比 '+esc(was.n):'原部位为空')+'　'+(cmp||secondary?'':'属性相同')+cmp+(secondary?'<br>'+secondary:'');
- const title=it.legend?'传说入藏':r.firstEpic?'首件史诗':r.worn?'已换上':'新入手';
+ const title=it.legend?'传说入藏':it.khOrange?khOrangeKind(it)+'入藏':r.firstEpic?'首件史诗':r.worn?'已换上':'新入手';
  return '<div class="khPrize"><div class="khMedal">'+cvs('data-it="'+it.id+'"',52)+'</div><div><div style="color:#d0b781;font-size:12px">'+title+'　<b class="q'+it.q+'" style="font-size:16px">'+esc(it.n)+'</b></div><div class="khDelta">'+tip+'</div></div>'+(usable&&!['neck','wrist','ring','trinket'].includes(it.slot)?cvs('data-wear="'+it.id+'"',65,70):'')+'</div>'
 }
 function khMixPanel(){

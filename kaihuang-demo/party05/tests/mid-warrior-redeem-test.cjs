@@ -83,10 +83,12 @@ async function trial(){
   check.equal(CH.id,hero.id);check.ok(!CH.qd.q11&&!CH.gold&&!CH.khShards&&!CH.khOrT&&!CH.khOrTry);
   check.deepEqual(CH.dg,{});check.equal(khSpec(CH).ti,1);
   const pack=()=>[...Object.values(CH.eq),...CH.bag].sort(),stock=pack();
-  check.equal(new Set(stock).size,stock.length);
+  // 礼包仍是十八件，通用橙装读档时自动补一件，不写进三套预设
+  const common=khOrangeComId('warrior');check.equal(Object.keys(hero.eq).length+hero.bag.length,18);check.ok(!hasItem(hero,common)&&CH.bag.includes(common));
+  check.equal(stock.length,19);check.equal(new Set(stock).size,stock.length);
   check.equal(stock.filter(k=>ITEM[k].legend).length,1);
-  check.equal(stock.filter(k=>ITEM[k].khOrange).length,3);
-  check.ok(stock.every(k=>!ITEM[k].heroic&&khFitProtected(CH,k)));
+  check.equal(stock.filter(k=>ITEM[k].khOrange).length,4);
+  check.ok(stock.every(k=>!ITEM[k].heroic&&khFitProtected(CH,k)===(k!==common)));
 
   function combat(st,i){
     const g=baseG('field',703,{auto:false});g.manual=true;g.led=ledNew();

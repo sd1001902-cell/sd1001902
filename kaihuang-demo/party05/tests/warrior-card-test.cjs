@@ -85,8 +85,10 @@ async function trial(){
   const ch=CH;
   const pack=c=>[...SLOTS.map(s=>c.eq[s]),...c.bag].sort();
   const stock=pack(ch);
-  check.equal(stock.length,18);check.equal(new Set(stock).size,18);
-  for(const id of stock)check.ok(ITEM[id]&&khFitProtected(ch,id),'每件换装所需物品都应在方案内 '+id);
+  // 角色文件仍是十八件，通用橙装读档时自动补一件，不写进三套预设
+  const gift=khOrangeComId('warrior');check.equal(pack(fresh).length,18);check.ok(!hasItem(fresh,gift)&&ch.bag.includes(gift));
+  check.equal(stock.length,19);check.equal(new Set(stock).size,19);
+  for(const id of stock)check.ok(ITEM[id]&&khFitProtected(ch,id)===(id!==gift),'每件换装所需物品都应在方案内 '+id);
 
   function combat(st,i){
     const g=baseG('field',45119,{auto:false}),p=mkHero(g,st,0,0,true),b=mkMob(g,'t_fei',40,38,0,{face:0});
@@ -106,7 +108,7 @@ async function trial(){
   }
   function verify(i){
     check.equal(ch.khFits[i].khWarrior,i+1);check.ok(khFitMatch(ch,ch.khFits[i]));
-    check.equal(ch.bag.length,4);check.equal(SLOTS.filter(s=>ITEM[ch.eq[s]]).length,14);
+    check.equal(ch.bag.length,5);check.equal(SLOTS.filter(s=>ITEM[ch.eq[s]]).length,14);
     check.deepEqual(pack(ch),stock,'反复切换不可增减道具');
     check.equal(khSpec(ch)?.ti,i);check.equal(talSpent(ch),39);check.equal(talLeft(ch),0);
     const st=charStats(ch),armor=SLOTS.map(s=>ITEM[ch.eq[s]]);

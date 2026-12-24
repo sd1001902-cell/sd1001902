@@ -124,9 +124,10 @@ function khOrCompanion(c,key,tier,x,y,z,t,dir=1){
   c.save();c.translate(x,y+Math.sin(2.9*t)*z*4);c.scale(dir,1);
   c.rotate(.11*Math.sin(t*2));c.drawImage(khOrSprite(key,tier),-size/2,-size/2,size,size);c.restore();
 }
+// 跟随的小像只有法师三件核心有，别的职业升到二阶三阶也不画
 function khOrCity(c,ch,x,y,z,t,dir,mount){
   const it=ch?.khOrT&&khOrangeWorn(ch);
-  if(!it||!ch.khOrT[it.id])return;
+  if(!it||it.khOrange.cls!=='mage'||!ch.khOrT[it.id])return;
   khOrCompanion(c,'mage'+it.khOrange.ti,ch.khOrT[it.id],x-dir*(mount?50:33)*z,y-(mount?69:46)*z,z,t,dir);
 }
 function khOrTrail(c,g,x,y,z,t){
