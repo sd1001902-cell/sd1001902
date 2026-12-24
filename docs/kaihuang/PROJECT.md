@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-24 · [`f39a9153`](https://github.com/sd1001902-cell/sd1001902/commit/f39a9153c072fc71f4de8885f1b68fc179f9cee5)。05 入口最近改动 [`f39a9153`](https://github.com/sd1001902-cell/sd1001902/commit/f39a9153c072fc71f4de8885f1b68fc179f9cee5)，文件哈希 `acf60dd4c6c015926b3dec3973d2ff8ca3f12f9c`。
+最近游戏提交 2026-12-25 · [`191156ae`](https://github.com/sd1001902-cell/sd1001902/commit/191156ae2c5ba202ae7b4d11a9c8dbb225b39583)。05 入口最近改动 [`191156ae`](https://github.com/sd1001902-cell/sd1001902/commit/191156ae2c5ba202ae7b4d11a9c8dbb225b39583)，文件哈希 `8c55e5ebd65f71df8f1f8b64ac725a925521c875`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 惩戒主修 5 点解锁两招，低血量同槽变锤。默认栏迁移，保留手调双栏。基础自动不代按审判、处决、淬毒和灼魂。
+本次设计记录 · 破阵、狂澜裂锋同槽斩杀，手动猝死可免费打一次满怒斩杀。破阵新增撕裂和重伤。保留旧天赋点、双栏和基础自动规则，调整六套装备与橙武橙装。
 <!-- /kh:auto -->
 
 ## 2026-12-25 · 战士斩杀、撕裂、重伤和猝死
