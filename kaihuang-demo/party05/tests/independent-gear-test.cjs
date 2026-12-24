@@ -27,7 +27,7 @@ function check(){
       return g;
     }
     const g=enter(high),p=g.player;
-    assert.deepEqual([p.gear.il,p.pow,p.hpMax,p.lv],[high.il,high.pow,high.hpMax,40]);
+    assert.deepEqual([p.gear.il,p.pow,p.hpMax,p.lv],[high.il,high.pow*khGearK(high.il),high.hpMax,40]);
     if(g.raid){
       raids++;
       const base=rows(g),name=id+(heroic?'英雄':'普通');
@@ -36,7 +36,7 @@ function check(){
       for(const ps of [low,high,low,high]){
         refreshHero(g,ps);tickG(g);
         assert.deepEqual(rows(g),base,name+' 玩家换装联动');
-        assert.equal(p.pow,ps.pow);
+        assert.equal(p.pow,ps.pow*khGearK(ps.gear.il));
       }
       raidRespawn(g);tickG(g);assert.deepEqual(rows(g),base,name+' 重整后属性改变');
       assert(!g.ev.some(e=>e.k==='m7gear'));
