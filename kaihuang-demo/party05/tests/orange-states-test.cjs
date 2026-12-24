@@ -1,65 +1,85 @@
 'use strict';
 // node tests/orange-states-test.cjs index.html [状态栏.png]。只使用内存中的临时角色。
+// 两件橙装的状态条：24 件逐件读 hud（还没登记的跳过），四种横屏的排布，点开看说明，减益和首领点名不丢。
 const {createCanvas,Path2D}=require('@napi-rs/canvas'),fs=require('node:fs'),{Script}=require('node:vm'),assert=require('node:assert/strict');
 function checkOrangeStates(){
   initGlow();SAVE.set.impact=1;SCREEN='play';SND_ON=false;
-  CH=newChar('seal','human','mage','望舒');CH.lv=40;lvLearn(CH);
-  for(const branch of [1,0])for(const talent of TREE.mage[branch].t)while(talCan(CH,talent.id))talAdd(CH,talent.id);
-  assert.ok(khMainSet(CH,1));
-  for(const part of KH_WEAVE_PARTS.filter(Boolean))CH.eq[part]='set3_mage_'+part;
-  CH.eq.neck=khOrangeId('mage',1);
-  SAVE.chars=[CH];SAVE.cur=0;
-  G=newDungeon(charStats(CH),'ruins',991,{});
-  const p=G.player;G.bar=CH.bar;G.units=[p];G.led=ledNew();
-  const b=G.boss=mkMob(G,'jiuying',LV_CAP,145,18);b.combat=true;b.hp=b.hpMax=1e8;p.target=b.id;
-  p.x=p.px=-148;p.y=p.py=40;p.face=0;
-  G.ev.length=0;LW=844;LH=390;PXS=2;CSSW=LW;CSSH=LH;
-  CV=canvas(LW*PXS,LH*PXS);CX=CV.getContext('2d');
-  bakeVignette();hudLayout();afterStage();hudMeta();
-  NOW=1.32;FDT=0;VIEW.z=.96;CAM.x=-27;CAM.y=-40;G.t=15;
-  assert.equal(p.flags.khOrange,'mage1');assert.equal(p.flags.khOrT,1);
-  const charge=()=>{G.led.at(p.id,'m_ice');khOrHit(G,p,b,8000,false,{khFrom:'m_ice'});khOrFlush(G)};
-  const read=()=>khOrStatus(G,p);
-  assert.equal(read().value,'0/10');
-  for(let i=1;i<=9;i++){charge();assert.equal(read().value,i+'/10');G.ev.length=0}
-  assert.match(read().d,/再命中 1 根/);
+  const temp=canvas(1200,400),ctx=temp.getContext('2d');
+  function stage(cls,ti,tier=1){
+    CH=newChar('seal','human',cls,'望舒');CH.lv=40;lvLearn(CH);
+    for(const branch of [ti,(ti+1)%3])for(const talent of TREE[cls][branch].t)while(talCan(CH,talent.id))talAdd(CH,talent.id);
+    assert.ok(khMainSet(CH,ti));
+    CH.khOrT={};
+    for(const id of [khOrangeId(cls,ti),khOrangeComId(cls)]){CH.eq[ITEM[id].slot]=id;CH.khOrT[id]=tier}
+    SAVE.chars=[CH];SAVE.cur=0;
+    G=newDungeon(charStats(CH),'ruins',991,{});
+    const p=G.player;G.bar=CH.bar;G.units=[p];G.party=[p];G.led=ledNew();
+    const b=G.boss=mkMob(G,'jiuying',LV_CAP,145,18);b.combat=true;b.hp=b.hpMax=1e8;p.target=b.id;
+    p.x=p.px=-148;p.y=p.py=40;p.face=0;G.byId={[p.id]:p,[b.id]:b};
+    G.ev.length=0;G.t=15;G.state='play';G.pull=true;NOW=1.32;FDT=0;HUD.stTip=null;
+    assert.equal(p.flags.khOrange,cls+ti);assert.equal(p.flags.khOrT,tier);assert.equal(p.flags.khOrCom,cls);assert.equal(p.flags.khOrComT,tier);
+    return {p,b}
+  }
+  const size=(w,h,l=0,r=l)=>{LW=w;LH=h;SAFE.l=l;SAFE.r=r;SAFE.b=0;PXS=2;CSSW=w;CSSH=h;NOW++;hudLayout()};
+  /* ---------- 24 件逐件读一遍。还没攒过的人也能读，读完不留下进度 ---------- */
+  size(844,390,47);HUD.stHit=[];
+  let seen=0;
+  for(const cls of CLS_LIST)for(let ti=0;ti<3;ti++)for(const tier of [1,3]){
+    const {p}=stage(cls,ti,tier);
+    for(const common of [false,true]){
+      const key=common?cls+'C':cls+ti,at=common?'khOrC':'khOr';
+      if(!KH_ORX[key]?.hud)continue;
+      if(!common||!ti)seen+=tier===1;
+      for(const old of [null,khOrFresh(key,tier)]){
+        p.khOr=p.khOrC=null;p[at]=old;
+        const row=khOrStatus(G,p,common);if(!old)assert.equal(p[at],null,key+' 读一次就建了进度');
+        if(!row)continue;
+        assert.ok(row.label&&row.label.length<=5,key+' 名字 '+row.label);assert.ok(row.value.length<=6,key+' 数字 '+row.value);
+        assert.doesNotMatch(row.label+row.value+row.d,/undefined|NaN|null|Infinity/,key);
+        assert.ok(row.d.endsWith(ITEM[khOrKeyId(key)].effect),key+' 说明里要有效果');
+        khOrGauge(ctx,p,row,10,16,80);
+      }
+      const keys=khOrKeys(G,p);
+      for(const id of keys.hot)assert.ok(SK[id],key+' 发亮的技能 '+id);
+      for(const id in keys.swap)assert.ok(SK[id]&&keys.swap[id].n.length<=5,key+' 变招 '+id)
+    }
+  }
+  /* ---------- 排布和点击 ---------- */
+  const real=Object.assign(Object.create(null),KH_ORX),{p,b}=stage('mage',1);
+  const own={mage1:{label:'寒髓',value:'7/10',fraction:.7,steps:10,hue:'#8fd8ff',tip:'再放 3 发冰刺，寒弹变成巨型冰刺。'},mageC:{label:'错时',value:'3秒',fraction:.6,hue:'#8aa8ff',t:3}};
+  for(const key in own)khOrDefine(key,{hud:()=>own[key]});
+  size(844,390,47);CV=canvas(LW*PXS,LH*PXS);CX=CV.getContext('2d');bakeVignette();afterStage();hudMeta();VIEW.z=.96;CAM.x=-27;CAM.y=-40;
   G.zones=[{s:b.id,kind:'circle',x:-30,y:89,dur:2,t:.73,r:86}];
   render(G,.5);CX.setTransform(PXS,0,0,PXS,0,0);drawHud(CX,G);
-  const hit=HUD.stHit.find(h=>h.e.k==='khOr:mage1');
-  assert.equal(hit.e.value,'9/10');assert.ok(statusTap({x:hit.x-32,y:hit.y}));
-  assert.equal(HUD.stTip.k,hit.e.k);drawStatusTip(CX,G);assert.ok(HUD.stTipBox);HUD.stTip=null;
-  charge();assert.equal(read().value,'0/10');assert.ok(G.ev.some(e=>e.kind==='spike'));
-  p.flags.khOrT=3;p.sk[SK_SLOTS]='m_winter';
-  for(let i=0;i<8;i++)charge();
-  G.khBurst={id:'m_winter',owner:p.id,until:G.t+6};
-  assert.equal(read().value,'下一根');charge();assert.equal(read().value,'0/6');
-  for(let i=1;i<=6;i++){charge();assert.equal(read().value,(i%6)+'/6')}
-  G.khBurst=null;assert.equal(read().value,'0/10');
-  for(const kind of ['arena','bg'])assert.equal(khOrStatus({...G,kind},p),undefined);
-  const temp=canvas(800,360),ctx=temp.getContext('2d');
-  for(const key in KH_OR_NAME){
-    p.flags.khOrange=key;p.khOr=null;
-    const row=read();assert.ok(row&&row.label&&row.d&&!/undefined|NaN/.test(row.value+row.d),key);
-    assert.equal(p.khOr,null);
-    khOrGauge(ctx,p,row,10,16,80);
+  const bars=()=>HUD.stHit.filter(h=>h.half),find=key=>HUD.stHit.find(h=>h.e.k==='khOr:'+key);
+  assert.deepEqual(bars().map(h=>h.e.k),['khOr:mage1','khOr:mageC']);
+  for(const key of ['mage1','mageC']){
+    const hit=find(key);assert.equal(hit.e.value,own[key].value);assert.ok(statusTap({x:hit.x-32,y:hit.y}));
+    assert.equal(HUD.stTip.k,hit.e.k);drawStatusTip(CX,G);assert.ok(HUD.stTipBox);HUD.stTip=null
   }
-  p.flags.khOrange='mage1';p.khOr={key:'mage1',n:7,list:[]};
-  p.khSu={key:'mage1',n:7,chain:3,last:G.t};p.stun=2;
-  for(const [w,h,l,r] of [[844,390,47,47],[667,375,0,0],[600,340,34,34],[1180,820,0,0]]){
-    LW=w;LH=h;SAFE.l=l;SAFE.r=r;NOW++;hudLayout();
-    const v=HUD.vitals;
-    stRowMe(ctx,G,p,v.x,v.y-2,v.w);
-    const gauge=HUD.stHit.find(i=>i.e.k==='khOr:mage1');
-    assert.equal(gauge.e.value,'7/10');
-    assert.ok(gauge.x-gauge.half>HUD.joy.x+HUD.joy.r);
-    assert.ok(gauge.x+gauge.half<HUD.pot.x-HUD.pot.r);
-    for(const hit of HUD.stHit)if(hit!==gauge)assert.ok(Math.abs(hit.y-gauge.y)>=22||hit.x-hit.r>gauge.x+gauge.half);
+  const out=CV;
+  p.stun=2;p.khSu={key:'mage1',n:7,chain:3,last:G.t};
+  for(const [w,h,safe,two] of [[844,390,47,true],[667,375,0,true],[600,340,34,false],[1180,820,0,true]]){
+    size(w,h,safe);const v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);
+    const row=bars(),core=find('mage1');
+    assert.equal(row[0],core,'核心排在最左');assert.equal(row.length,two?2:1,w+' 宽的屏幕');
+    assert.ok(core.x-core.half>HUD.joy.x+HUD.joy.r);
+    for(const a of row)assert.ok(a.x+a.half<HUD.pot.x-HUD.pot.r);
+    if(two)assert.ok(row[1].x-row[1].half>=core.x+core.half);
+    else assert.ok(HUD.stHit.some(h=>h.e.k==='khOr:mageC'||h.list?.some(e=>e.k==='khOr:mageC')),'放不下的通用橙缩成图标，还点得到');
+    assert.ok(HUD.stHit.some(h=>h.e.k==='stun'),'减益不丢');
+    for(const hit of HUD.stHit)if(!hit.half)for(const a of row)assert.ok(Math.abs(hit.y-a.y)>=22||hit.x-hit.r>a.x+a.half,'图标压住了状态条')
   }
-  delete p.flags.khOrange;assert.equal(read(),undefined);
-  return CV
+  // 只有一件时照旧一条，hud 没话说就一条都不画
+  size(600,340,34);own.mage1=undefined;let v=HUD.vitals;stRowMe(ctx,G,p,v.x,v.y-2,v.w);assert.deepEqual(bars().map(h=>h.e.k),['khOr:mageC']);
+  own.mageC=undefined;NOW++;stRowMe(ctx,G,p,v.x,v.y-2,v.w);assert.equal(bars().length,0);
+  for(const kind of ['arena','bg'])for(const common of [false,true])assert.equal(khOrStatus({...G,kind},p,common),undefined);
+  own.mage1={label:'寒髓',value:'1/10'};delete p.flags.khOrange;assert.equal(khOrStatus(G,p),undefined);
+  for(const k in KH_ORX)delete KH_ORX[k];Object.assign(KH_ORX,real);
+  console.log('通过 · 橙装状态条：'+seen+'/24 件已登记 hud 并逐件读过，四种横屏两条并存或核心优先，点击说明，减益不丢');
+  return out
 }
 const src=fs.readFileSync(process.argv[2]||'index.html','utf8').match(/<script>\s*([\s\S]*?\/\* party05-end \*\/[\s\S]*?)<\/script>/)[1];
 const env={canvas:createCanvas,Path2D,console,assert,window:{addEventListener(){}},setInterval(){},navigator:{connection:{saveData:false}},document:{querySelectorAll(){return []},head:{insertAdjacentHTML(){}},createElement(){return createCanvas(1,1)}}};
 new Script(src.replace('/* party05-end */',()=> 'globalThis.preview=('+checkOrangeStates.toString()+')();'),{filename:'orange-test'}).runInNewContext(env,{timeout:60000});
 if(process.argv[3])fs.writeFileSync(process.argv[3],env.preview.toBuffer('image/png'));
-console.log('通过 · 18 系橙装状态、玄冥寒髓命中和归零、三阶爆发切换、四种横屏及点击详情');

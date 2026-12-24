@@ -2,7 +2,7 @@
    地面提示先绘制，空中轮廓在有首领预警时也让到预警下方。渲染不写角色和技能状态。
    贴图第一次用到时画成两倍大小存着，战斗里只移动、旋转、缩放、改透明度。
    KH_OR_ART：贴图名 → [宽, 高, 画法(c, 描一条路径)]，尺寸是战场上的码数。
-   KH_OR_DRAW：事件 kind → [存在几秒, 画法(c, g, 事件, 缩放, 过了几秒, 要不要减量, 亮一团光), 是不是小图形]。 */
+   KH_OR_DRAW：事件 kind → [存在几秒（冰刺、小鲲、雷球再加上飞完 640 码的时间）, 画法(c, g, 事件, 缩放, 过了几秒, 要不要减量, 亮一团光), 是不是小图形]。 */
 const KH_OR_ART=Object.create(null),KH_OR_DRAW=Object.create(null),khOrBaked=new Map();
 const khOr01=v=>v<0?0:v>1?1:v,khOrOut=v=>1-(1-khOr01(v))**3;
 function khOrArt(id){
@@ -55,7 +55,7 @@ function khOrBeat(q,t,shake,n,col,sp,up,z=34){
 /* @include render/orange-marks.js */
 const khOrCanvas=(()=>{
   const shots=[],MAX=8;
-  let scene,stage,core,com,layer,low,flown,soul=0;
+  let scene,stage,core,com,layer,low,flown,soul=0,pace=900;
   function clear(){scene=stage=core=com=null;shots.length=0;layer=0;flown=-9;soul=0}
   // 换场景、换关、重打、换装：两件橙装任何一件的进度换了新的一份，画面跟着清掉
   function sync(g){
@@ -87,6 +87,11 @@ const khOrCanvas=(()=>{
       }
     }else{
       if(e.kind==='phoenix'&&g.t-flown<.12)q.flown=1;
+      // 冰刺、雷球和内核里那一下走得一样快：目标三分之一秒内挨上，再穿到 640 码外。小鲲跟着刚才那根冰刺的速度
+      if(e.kind==='spike'||e.kind==='orb'||e.kind==='echo'){
+        if(e.kind!=='echo')pace=Math.max(720,Math.min(len2(q.x-q.fx,q.y-q.fy),640)/.33);
+        q.speed=pace;q.life=640/pace+draw[0]
+      }
       if(e.kind==='spirit')soul=g.t+(e.pts>0&&e.pts<=60?e.pts:10);
       if(e.kind==='rise')soul=0;
       shots.push(q)
@@ -117,7 +122,7 @@ const khOrCanvas=(()=>{
   // 带着凤羽的炎爆飞在路上就是一只火凤，命中后不用再俯冲一次
   function shot(c,g,p,x,y,ang,z){
     if(!p.khBoost?.khPlume||p.s!==g.player.id)return false;
-    flown=g.t;const sy=Math.cos(ang)<0?-1:1;
+    sync(g);flown=g.t;const sy=Math.cos(ang)<0?-1:1;
     if(!FX.low)for(let i=2;i;i--)khOrStamp(c,'dive',x-Math.cos(ang)*i*24*z,y-Math.sin(ang)*i*24*z,z*(.8-.1*i),.3/i,ang,1,sy);
     khOrStamp(c,'dive',x,y,z*.82,1,ang,1,sy);
     LIGHTS.push({x,y,r:52*z,c:'fire',a:.7});return true
