@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-24 · [`b9f1d43d`](https://github.com/sd1001902-cell/sd1001902/commit/b9f1d43ddee7924433c03ac4bc791e9907a593c8)。05 入口最近改动 [`b9f1d43d`](https://github.com/sd1001902-cell/sd1001902/commit/b9f1d43ddee7924433c03ac4bc791e9907a593c8)，文件哈希 `68ff90df3c8198a1627cdbaa9f8753da3789f221`。
+最近游戏提交 2026-12-24 · [`f39a9153`](https://github.com/sd1001902-cell/sd1001902/commit/f39a9153c072fc71f4de8885f1b68fc179f9cee5)。05 入口最近改动 [`f39a9153`](https://github.com/sd1001902-cell/sd1001902/commit/f39a9153c072fc71f4de8885f1b68fc179f9cee5)，文件哈希 `acf60dd4c6c015926b3dec3973d2ff8ca3f12f9c`。
 
 05 源码共 340 个文件（含图片），按目录列出数量。
 
 [根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 31](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 31](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 低配骑士为 40 级英雄幽都六件套及散件，橙武橙装未升阶。可与中配骑士共存，与低配刺客各有一个可追加的体验位。保持普通建角上限和原角色进度。
+本次设计记录 · 惩戒主修 5 点解锁两招，低血量同槽变锤。默认栏迁移，保留手调双栏。基础自动不代按审判、处决、淬毒和灼魂。
 <!-- /kh:auto -->
 
 ## 2026-12-24 · 惩戒骑主动技能和六职业基础自动
