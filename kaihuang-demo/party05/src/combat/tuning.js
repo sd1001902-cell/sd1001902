@@ -62,20 +62,24 @@ const KH_RAID_EXTRA_HP={
   nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
 };
 // 相对 66b458 的倍率。顺序为生命、常规伤害、机制伤害。黑龙第一项只调整前两阶段龙甲。
+// 一行可以是整本共用的数组，也可以按首领写；按首领写时 _ 是没单列的首领用的那一行。
+// 英雄蚩尤单列（2026-12-24）：整本那一行让全队 T2 的生人队 72 场只过 15%，按用户要的「九场过两三场」调到约三成。
+// 英雄王庭前七王要有两三个难的（2026-12-24）：女巫考机制（生人队四成），骑士、伪王改成压狂暴线的输出检验，
+// 全队 T3 的生人队约五成，换英雄 T3 约七成。骑士靠加血，伪王加血并把狂暴提前到 173 秒。其余四王不动。
 const KH_RAID_BALANCE={
   youdu:[[1,1,1],[1.10,1.08,1.15]],
-  tianqing:[[1.05,1.05,1.08],[1.15,1.12,1.20]],
+  tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.12,1.11,1.17]}],
   night:[[1.10,1.08,1.15],{
     nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
     nt_count:[1.15,1.15,1.20],nt_witch:[1,1,1],
-    nt_rider:[1.25,1.18,1.25],nt_siren:[1.15,1.15,1.25],
-    nt_king:[1.20,1.18,1.25],nt_dragon:[1.30,1.20,1.30]
+    nt_rider:[1.54,1.26,1.40],nt_siren:[1.15,1.15,1.25],
+    nt_king:[1.40,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
   }]
 };
 function khRaidBalance(id,heroic){
   const dg=id.startsWith('nt_')?'night':id.startsWith('tq_')?'tianqing':'youdu';
   const row=KH_RAID_BALANCE[dg][heroic?1:0];
-  return dg==='night'&&heroic?row[id]:row;
+  return Array.isArray(row)?row:row[id]||row._;
 }
 function khRaidBossHpK(id,heroic){
   const base=KH_RAID_EXTRA_HP[raidCrewId(id)];
@@ -95,7 +99,7 @@ const KH_HEROIC = {
     tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
     tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
     nt_gargoyle:185, nt_wolf:200, nt_count:230, nt_witch:220,
-    nt_rider:172, nt_siren:220, nt_king:195, nt_dragon:235
+    nt_rider:172, nt_siren:220, nt_king:173, nt_dragon:235
   },
   bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };

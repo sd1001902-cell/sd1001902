@@ -18,6 +18,11 @@ function khOrFX(g,e){
   // 层数在状态栏常驻。寒髓的冰珠和冰刺计数不同，不再用不带单位的数字跳字。
   if(e.kind==='charge')return;
   const row=KH_OR_FX[e.kind];if(!row)return;
+  // 队友的橙装只在触发那一下留一小团光，不跳字、不出声、不震屏，画面留给玩家自己的技能。
+  if(e.u!==P?.id){
+    if(row[2]&&khFxEnabled()&&!FX.low)burst(e.x,e.y,t?utop(t)*.52:30,2,row[1],46,2,.28,18);
+    return
+  }
   const [rgb,col,label,sound]=row,x=e.x,y=e.y,z=t?utop(t)*.52:30;
   if(e.kind==='spark'||e.kind==='dive'){
     beam([e.fx,e.fy,30],[x,y,z],rgb,.23);burst(x,y,z,3,col,54,2,.28,20)

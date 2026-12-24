@@ -425,7 +425,7 @@ const MEET = (() => {
     else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选专精</span>';
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
-      '<div class="ms-record"><span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
+      '<div class="ms-record"><span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
       '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }

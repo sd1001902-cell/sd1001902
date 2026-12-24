@@ -8,16 +8,17 @@ function heroicCombat(){
   ch.lv=40;
   const ps=charStats(ch);
   assert.match(khHeroRaidHint('youdu'),/普攻 \+79%/);
-  assert.match(khHeroRaidHint('night'),/普攻 -10%～8%/);
+  assert.match(khHeroRaidHint('night'),/首领生命 \+33%～103% · 普攻 -10%～13%/);
+  assert.match(khHeroRaidHint('tianqing'),/首领生命 \+46%～59% · 普攻 \+75%～76%/);
   assert.match(khHeroRaidHint(),/首领生命 .*普攻 .*装等 \+4/);
   const night={
     nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
     nt_count:[1.15,1.15,1.20],nt_witch:[1,1,1],
-    nt_rider:[1.25,1.18,1.25],nt_siren:[1.15,1.15,1.25],
-    nt_king:[1.20,1.18,1.25],nt_dragon:[1.30,1.20,1.30]
+    nt_rider:[1.54,1.26,1.40],nt_siren:[1.15,1.15,1.25],
+    nt_king:[1.40,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
   };
   const tuning=(id,m,h)=>id==='youdu'?(h?[1.10,1.08,1.15]:[1,1,1]):
-    id==='tianqing'?(h?[1.15,1.12,1.20]:[1.05,1.05,1.08]):h?night[m]:[1.10,1.08,1.15];
+    id==='tianqing'?(h?(m==='tq_chiyou'?[1.12,1.11,1.17]:[1.15,1.12,1.20]):[1.05,1.05,1.08]):h?night[m]:[1.10,1.08,1.15];
   // 固定期望来自本轮逐王调血表，不从正式函数生成期望值。
   const extra={
     t_fei:[30,25],t_taowu:[25,20],t_tuo:[20,15],t_qiongqi:[15,10],

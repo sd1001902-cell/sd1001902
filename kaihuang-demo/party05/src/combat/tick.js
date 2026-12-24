@@ -133,7 +133,7 @@ function tickG(G) {
   }
   khTickPaths(G,dt);
   if(G.player.khSoul)khLegendTick(G,G.player);
-  if(G.player.flags?.khOrange||G.player.khOr)khOrTick(G,G.player);      /* 天赋橙装（combat/orange.js） */
+  khOrTick(G);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
   // 与生命回复使用同一脱战阈值。离开本场一次性清除月华、风矢及其他跨技能进度。
   if(G.calm<=4)G.khSuEngaged=true;
   else if(G.khSuEngaged&&!G.units.some(e=>e.team===1&&e.alive&&e.combat)){

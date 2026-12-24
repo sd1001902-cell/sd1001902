@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="开荒">
-<meta name="kh-ver" content="60e6965482bc">
+<meta name="kh-ver" content="1ac75bb0b30b">
 <style>
 /* 设计语言：铁、皮、旧羊皮纸。底 #0b0a09，面板 #1a1816，描边 #5a4f3c，金 #b89a55，字 #d8cfbd，红 #a23a2c */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -2396,10 +2396,10 @@ function rmBuff(u, id, by) { const i = u.buffs.findIndex(b => b.id === id && (by
 function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) {
 if (!G.opts.noev) G.ev.push(o);
-if(o.k==='wipe'&&G.player?.khOr)khOrReset(G);
+if(o.k==='wipe')khOrReset(G);
 if(o.k==='wipe'){khSuReset(G);khLegendReset(G)}
 if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
-if ((o.k==='sk'||o.k==='finish')&&G.player?.flags?.khOrange&&o.u===G.player.id)khOrAct(G,G.player,o);
+if (o.k==='sk'||o.k==='finish'){const who=G.byId[o.u];if(who?.flags?.khOrange)khOrAct(G,who,o)}
 if (o.k==='sk'||o.k==='finish'||o.k==='t2') {
 const who=G.byId?.[o.u];
 if(who?.flags?.khSu2||who?.flags?.khSu4||who?.flags?.khSu6)khSuAct(G,who,o);
@@ -2620,7 +2620,7 @@ if (crit && o.khFrom && d+abs>0) khProcDirect(G,src,tg,o.khFrom);
 if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
 ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0 });
 if (o.av && tg === G.player) G.st.hitZone++;
-if (G.player && (src === G.player || tg === G.player) && G.player.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);
+if (src?.flags?.khOrange || tg.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);
 if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);
 if (tg.team === 0) G.calm = 0;
 if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);
@@ -2659,7 +2659,7 @@ ev(G, { k: 'heal', s: src ? src.id : 0, t: tg.id, v, crit, khTint:src===G.player
 if(legend)return v;
 if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
 if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
-if(src&&src===G.player&&src.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);
+if(src?.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);
 if(suit)khV2Call(G,src,'heal',tg,v,raw,periodic,k,Math.round(raw?amt:amt*src.pow));
 return v;
 }
@@ -4062,7 +4062,7 @@ if (G.state!=='play') return;
 }
 khTickPaths(G,dt);
 if(G.player.khSoul)khLegendTick(G,G.player);
-if(G.player.flags?.khOrange||G.player.khOr)khOrTick(G,G.player);
+khOrTick(G);
 if(G.calm<=4)G.khSuEngaged=true;
 else if(G.khSuEngaged&&!G.units.some(e=>e.team===1&&e.alive&&e.combat)){
 khSuReset(G);G.khSuEngaged=false
@@ -9246,18 +9246,18 @@ nt_rider:[25,22], nt_siren:[15,28], nt_king:[32,30]
 };
 const KH_RAID_BALANCE={
 youdu:[[1,1,1],[1.10,1.08,1.15]],
-tianqing:[[1.05,1.05,1.08],[1.15,1.12,1.20]],
+tianqing:[[1.05,1.05,1.08],{_:[1.15,1.12,1.20],tq_chiyou:[1.12,1.11,1.17]}],
 night:[[1.10,1.08,1.15],{
 nt_gargoyle:[1.10,1.10,1.15],nt_wolf:[1.15,1.12,1.20],
 nt_count:[1.15,1.15,1.20],nt_witch:[1,1,1],
-nt_rider:[1.25,1.18,1.25],nt_siren:[1.15,1.15,1.25],
-nt_king:[1.20,1.18,1.25],nt_dragon:[1.30,1.20,1.30]
+nt_rider:[1.54,1.26,1.40],nt_siren:[1.15,1.15,1.25],
+nt_king:[1.40,1.25,1.40],nt_dragon:[1.30,1.20,1.30]
 }]
 };
 function khRaidBalance(id,heroic){
 const dg=id.startsWith('nt_')?'night':id.startsWith('tq_')?'tianqing':'youdu';
 const row=KH_RAID_BALANCE[dg][heroic?1:0];
-return dg==='night'&&heroic?row[id]:row;
+return Array.isArray(row)?row:row[id]||row._;
 }
 function khRaidBossHpK(id,heroic){
 const base=KH_RAID_EXTRA_HP[raidCrewId(id)];
@@ -9273,7 +9273,7 @@ t_lei:235, t_hundun:255, t_yong:295, t_taotie:275,
 tq_xiqu:235, tq_kunpeng:230, tq_xiangliu:195, tq_chen:235,
 tq_zhurong:205, tq_ge:220, tq_chiyou:230, tq_gonggong:250,
 nt_gargoyle:185, nt_wolf:200, nt_count:230, nt_witch:220,
-nt_rider:172, nt_siren:220, nt_king:195, nt_dragon:235
+nt_rider:172, nt_siren:220, nt_king:173, nt_dragon:235
 },
 bolt:{first:15,interval:22,warning:2.6,radius:70,pct:.20}
 };
@@ -12064,6 +12064,7 @@ addZone(g,{kind:'line',x:b.x,y:p.y,a:sign===1?0:PI,w:76,len:540,t:1.65,dmg:b.pow
 if(!a?.alive||!r?.alive)n.goal=(a?.alive?'左':'右')+'翼尚在 · 本侧打穿后转火黑龙';
 }
 const NT_HEART_HP=1.20,NT_FURY_INTERVAL=.85;
+const NT_HEART_MATE=1.10;
 function ntHardScale(g,n){return g.heroic&&n.hero==='dps'&&n.faults>0}
 function ntDragonFury(g,b,n,dt){
 if(!g.heroic||n.stage<3||b.hp>b.hpMax*.30)return;
@@ -12297,8 +12298,8 @@ return d;
 if(!o.khEcho){
 if(n.weak>g.t)d*=1.38;
 if(n.stage<=2)d/=khDragonPhaseK(g.heroic);
-if(n.stage===3)d*=ntHardScale(g,n)?.48:1.22;
-if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1)/(g.heroic?NT_HEART_HP:1);
+if(n.stage===3)d*=ntHardScale(g,n)?.46:1.22;
+if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1)/(g.heroic?NT_HEART_HP*(n.hero==='dps'?1:NT_HEART_MATE):1);
 }
 return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
 },
@@ -13849,7 +13850,7 @@ hunter0:'鹰羽',hunter1:'灵狼',hunter2:'毒沼',rogue0:'影印',rogue1:'蛊�
 priest0:'青莲',priest1:'金莲',priest2:'魂火',mage0:'凤火',mage1:'寒髓',mage2:'雷环'};
 const khOrKeyId=k=>'khor_'+k.slice(0,-1)+'_'+k.slice(-1);
 function khOrReady(g,u){
-return !!u&&u===g.player&&u.alive&&!!u.flags?.khOrange&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
+return !!u&&(u===g.player||u.kind==='bot'&&u.team===0)&&u.alive&&!!u.flags?.khOrange&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
 }
 function khOrState(u){
 const k=u.flags.khOrange;
@@ -13857,11 +13858,13 @@ if(!u.khOr||u.khOr.key!==k)u.khOr={key:k,id:khOrKeyId(k),n:0,sum:0,list:[]};
 return u.khOr
 }
 function khOrSrc(g,u){const L=g.led;return L&&L.cu===u.id?L.ck||'':''}
+const khOrEgg=(t,u)=>t?.khOrEggs?.[u.id]||0,khOrLamp=(t,u)=>t?.khOrLamps?.[u.id]?.n||0;
 function khOrFoe(e){return !!e&&e.team===1&&e.alive&&!e.reset&&!e.fly&&!(e.down>0)}
 function khOrFoes(g,x,y,r,skip){
 return g.units.filter(e=>e!==skip&&khOrFoe(e)&&e.combat&&len2(e.x-x,e.y-y)-e.r<=r)
 }
 function khOrPulse(g,u,t,kind,pts,extra){
+if(u!==g.player&&kind==='charge')return;
 ev(g,Object.assign({k:'khOr',kind,key:u.flags.khOrange,u:u.id,t:t?.id||u.id,x:t?.x??u.x,y:t?.y??u.y,pts:pts||0},extra||null))
 }
 function khOrQueue(g,u,t,amt,o){
@@ -14005,13 +14008,13 @@ if(a&&a.until<=g.t+1e-7)s.awake=null;
 }
 function khOrHit(g,src,tg,v,crit,o){
 if(o.khOr||g.khOrBusy)return;
-const P=g.player;if(!khOrReady(g,P))return;
-const s=khOrState(P),key=s.key;
-if(tg===P){
-if(key==='warrior0'&&src&&src.team!==P.team&&v>0&&s.n<10){s.n++;if(s.n%2===0||s.n===10)khOrPulse(g,P,P,'charge',s.n)}
-return
+if(tg.flags?.khOrange==='warrior0'&&khOrReady(g,tg)){
+const s=khOrState(tg);
+if(src&&src.team!==tg.team&&v>0&&s.n<10){s.n++;if(s.n%2===0||s.n===10)khOrPulse(g,tg,tg,'charge',s.n)}
 }
-if(src!==P||!(v>0)||tg.team===P.team)return;
+const P=src;
+if(!P?.flags?.khOrange||tg===P||!(v>0)||tg.team===P.team||!khOrReady(g,P))return;
+const s=khOrState(P),key=s.key;
 const k=khOrSrc(g,P),once=()=>s.fired===g.tick?false:(s.fired=g.tick,true);
 switch(key){
 case 'warrior0':
@@ -14082,9 +14085,9 @@ case 'rogue0':
 if(k==='r_exec'&&o.melee&&s.execT!==g.tick){s.execT=g.tick;s.exec=v;s.execTg=tg.id}
 break;
 case 'rogue1':
-if(o.khPoison){tg.khOrEgg=(tg.khOrEgg||0)+v*.2;tg.khOrEggBy=P.id}
-else if(k==='r_exec'&&o.melee&&tg.khOrEgg>0&&tg.khOrEggBy===P.id){
-const amt=tg.khOrEgg;tg.khOrEgg=0;khOrQueue(g,P,tg,amt);khOrPulse(g,P,tg,'egg')
+if(o.khPoison){const E=tg.khOrEggs||(tg.khOrEggs={});E[P.id]=(E[P.id]||0)+v*.2}
+else if(k==='r_exec'&&o.melee&&khOrEgg(tg,P)>0){
+const amt=tg.khOrEggs[P.id];tg.khOrEggs[P.id]=0;khOrQueue(g,P,tg,amt);khOrPulse(g,P,tg,'egg')
 }
 break;
 case 'rogue2':
@@ -14095,7 +14098,7 @@ if(!(s.fx>g.t)){s.fx=g.t+.8;khOrPulse(g,P,tg,'cloneHit')}
 break;
 case 'priest2':
 if(o.khPeriodic==='sear'||o.khPeriodic==='drain'){
-const L=tg.khOrLamp&&tg.khOrLamp.by===P.id?tg.khOrLamp:(tg.khOrLamp={n:0,sum:0,by:P.id});
+const M=tg.khOrLamps||(tg.khOrLamps={}),L=M[P.id]||(M[P.id]={n:0,sum:0});
 L.n++;L.sum+=v;
 if(L.n>=20){
 const amt=L.sum*.26;L.n=0;L.sum=0;khOrQueue(g,P,tg,amt);
@@ -14189,10 +14192,10 @@ const h=s.hots?.[tg.id];if(h)h.sum+=full
 }
 }
 if (typeof wardEnd === 'function') { const f = wardEnd; wardEnd = function (G, u) {
-const P=G.player,by=u.khOrWBy,w0=u.khOrW0||0,left=Math.max(0,u.shield||0);
+const by=u.khOrWBy,P=by?G.byId[by]:null,w0=u.khOrW0||0,left=Math.max(0,u.shield||0);
 u.khOrWBy=0;u.khOrW0=0;
 const r=f.apply(this,arguments);
-if(by&&P&&by===P.id&&khOrReady(G,P)&&P.flags.khOrange==='priest1'){
+if(P&&khOrReady(G,P)&&P.flags.khOrange==='priest1'){
 const amt=Math.round((w0-left)*.3),to=khOrLow(G,3,u,420).find(v=>v!==u);
 if(amt>=1&&to){to.khOrSh=amt;to.khOrShT=G.t+8;to.khOrShK='lotus';to.khOrShBy=P.id;to.khOrShAbs=0;khOrState(P);khOrPulse(G,P,to,'lotusShield',0,{fx:u.x,fy:u.y})}
 }
@@ -14209,15 +14212,19 @@ if(L){L.cu=cu;L.ck=ck}
 }
 if(tg.khOrSh<=0){
 tg.khOrSh=0;
-if(tg.khOrShK==='oath'&&owner===g.player&&khOrReady(g,owner)){
+if(tg.khOrShK==='oath'&&khOrReady(g,owner)){
 for(const e of khOrFoes(g,tg.x,tg.y,150))khOrQueue(g,owner,e,tg.khOrShAbs);
 khOrPulse(g,owner,tg,'oathFire')
 }
 }
 return d
 }
-function khOrTick(g,P){
+function khOrTick(g){
 for(const u of g.party)if(u.khOrSh>0&&!(u.khOrShT>g.t))u.khOrSh=0;
+for(const u of g.party)if(u.flags?.khOrange||u.khOr)khOrTickOne(g,u);
+khOrFlush(g)
+}
+function khOrTickOne(g,P){
 if(!khOrReady(g,P)){if(P?.khOr)P.khOr=null;return}
 if(!g.led&&typeof ledNew==='function')g.led=ledNew();
 const s=khOrState(P);
@@ -14266,7 +14273,6 @@ break
 }
 case 'mage0':case 'mage1':case 'mage2':khOrMagicTick(g,P,s);break;
 }
-khOrFlush(g)
 }
 function khOrReset(g){
 if(g.khOrQ)g.khOrQ.length=0;
@@ -50219,7 +50225,7 @@ case 'hunter1':count(s.list?.filter(until=>until>t).length||0,3);break;
 case 'hunter2':count(s.list?.filter(f=>f.until>t).length||0,3);break;
 case 'rogue0':count(n,3);break;
 case 'rogue1':{
-const amount=target?.khOrEggBy===p.id?Math.round(target.khOrEgg):0;
+const amount=Math.round(khOrEgg(target,p));
 r.value=amount>=10000?(amount/10000).toFixed(1)+'万':String(amount);
 r.tip='当前目标已储存 '+amount+' 点伤害。';break
 }
@@ -50238,7 +50244,7 @@ if(active.length)r.value=active.length+'人';
 else if(g.party.some(v=>v.alive&&v.khOrWBy===p.id&&v.shield>0))r.value='庇护中';
 break
 }
-case 'priest2':count(target?.khOrLamp?.by===p.id?target.khOrLamp.n:0,20,1);break;
+case 'priest2':count(khOrLamp(target,p),20,1);break;
 default:return
 }
 r.d=r.tip+it.effect;
@@ -50453,6 +50459,10 @@ function khOrFX(g,e){
 const P=g.player,t=g.byId[e.t]||P;
 if(e.kind==='charge')return;
 const row=KH_OR_FX[e.kind];if(!row)return;
+if(e.u!==P?.id){
+if(row[2]&&khFxEnabled()&&!FX.low)burst(e.x,e.y,t?utop(t)*.52:30,2,row[1],46,2,.28,18);
+return
+}
 const [rgb,col,label,sound]=row,x=e.x,y=e.y,z=t?utop(t)*.52:30;
 if(e.kind==='spark'||e.kind==='dive'){
 beam([e.fx,e.fy,30],[x,y,z],rgb,.23);burst(x,y,z,3,col,54,2,.28,20)
@@ -53234,7 +53244,7 @@ popup(title,'<div class="zcGear'+(history?' zcLog':'')+'">'+(rows.join('')||'<di
 function openCrewCard(u) {
 crewPause(); const v = crewVerdict(u, G), rep = crewRep({ n: u.name, x: typeof u.skill === 'number' ? u.skill : skillOf(u).k, id: u.soc, rep: u.rep }), r = roleOf(u), M = (CH.crewMem || {})[u.name];
 const h = '<div class="zc1">' + cvs('data-crew-portrait', 96, 108) + '<div class="zci"><b>' + esc(u.name) + '<button class="btn" data-crew-gear>查看装备</button></b>' +
-'<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il ?? khGuildIl(heroEq(u))) + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
+'<div class="zrow"><i class="role r-' + r + '">' + ROLE_N[r] + '</i><span>' + clsN(u.cls, u.fac) + (typeof botSpecN === 'function' ? '（' + esc(u.meetSpec || botSpecN(u.cls, u.name)) + '系）' : '') + ' · ' + u.lv + ' 级</span>' + cvs('data-ui="il"', 16) + '<span>装等 ' + (u.il ?? khGuildIl(heroEq(u))) + (u.kind === 'bot' && u.flags?.khOrange ? ' · <span style="color:' + QCOL[4] + '">' + esc(ITEM[khOrKeyId(u.flags.khOrange)]?.n || '橙装') + '</span>' : '') + '</span><em class="zv" style="color:' + CREW_REP_COL[rep] + ';border-color:' + CREW_REP_COL[rep] + '66">口碑 ' + rep + '</em></div>' +
 '<div class="zrow">' + crewStats(u) + '</div>' + crewRaidCard(G, u) +
 '<div class="zrow"><span>这一趟</span><em class="zv" style="color:' + v.col + ';border-color:' + v.col + '88">' + v.n + '</em>' + (M && M.n ? '<span>一起打完过 ' + M.n + ' 趟</span>' : '') + '</div></div></div>';
 if (G.ks) popup('', h + '<div class="note">山海秘境里不能中途换人，打完再说。</div>', [...khInviteCrew(u), { t: '返回', big: 1, fn: crewResume }]);
@@ -56106,7 +56116,7 @@ const MEET = (() => {
     else if(i<0)action='<span>'+ROLE_N[r]+'位由队长担任，另选专精</span>';
     else action=button('invite','',q.B[i]?'替换 '+esc(q.B[i].n):'邀请入队 · '+marker(q.S[i],q.size),'big');
     return '<section class="ms-info">'+title+
-      '<div class="ms-record"><span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
+      '<div class="ms-record"><span class="ms-trait">'+(exp?'<b>'+esc(exp)+'</b>':'')+esc(prof)+khBotOrangeTag(m,q.D?.lv||LV_CAP)+'</span>'+khInviteMeetButton(m,h.n||0)+'</div>'+
       '<div class="ms-spec">'+specs+'</div><div class="ms-note">'+(m.sp<0?RACE[m.r].trait:TREE[m.c][m.sp].d.split(' · ').pop())+'</div>'+
       '<div class="ms-gear">'+gear+'</div><div class="ms-action">'+action+'</div></section>';
   }
@@ -56267,7 +56277,7 @@ const available=q.K.S.some(s=>s.r===r&&!s.self);
 const info=on?'点装备查看详情，移出不影响交情':!available?'该位置由你担任，请换专精':seat<0?'位置已满，请指定要替换的队友':a?'「'+esc(a.line)+'」':'旅人按所选专精入场，临时补至装等 46';
 const action=on?button('ksreplace','','换人','btn')+button('kspick',m.id??'','移出','btn')+(p?button('kskick',m.id,'谢绝','btn',false,'确认后本周不再接收他的申请'):''):
 button('kspick',m.id??'',!available?'请换专精':seat<0?'指定替换':old?'替换 '+esc(old.n):'收进队伍 · '+marker(q.K.S[seat],5),'big',!available);
-return '<section class="ms-info ms-ksinfo ks-bio"><div class="ms-kshead">'+face(q,m)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+'</span><span>'+rank+'</span></div></div>'+
+return '<section class="ms-info ms-ksinfo ks-bio"><div class="ms-kshead">'+face(q,m)+'<div><b>'+esc(m.n)+' · '+classShort(m)+'</b><span>'+fcol(r,ROLE_N[r])+' · 装等 '+il+khBotOrangeTag({...m,eq},LV_CAP)+'</span><span>'+rank+'</span></div></div>'+
 '<div class="ks-xp">熟练 · '+aff+'</div><div class="ms-spec">'+specs+'</div><div class="ms-gear">'+gear+'</div>'+
 '<div class="ksq">'+info+'</div><div class="ms-action">'+action+'</div></section>';
 }
@@ -57442,6 +57452,18 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
+// 电脑队友的天赋橙装：满级、十四件平均装等到 50，就按这一场所打的主修带上那一系橙装的一阶效果。
+// 不占部位，不改面板、装等和存档；换主修就换成另一件的效果。玩家自己仍靠掉落。
+const KH_BOT_ORANGE_IL=50;
+function khBotOrange(cls,lv,eq,ti){
+  return lv>=LV_CAP&&eq&&TREE[cls]?.[ti]&&khGuildIl(eq)>=KH_BOT_ORANGE_IL?khOrangeId(cls,ti):'';
+}
+// 集合石、秘境名单和队友资料里的橙色小字。m 是名单里的人（带 eq、sp），自己不标。
+function khBotOrangeTag(m,lv){
+  if(!m||m.self||!m.eq)return '';
+  const it=ITEM[khBotOrange(m.c,lv,m.eq,Number.isInteger(m.sp)?m.sp:khChatSpec(m,CLS[m.c].role))];
+  return it?' · <span style="color:'+QCOL[4]+'">'+esc(it.n)+'</span>':'';
+}
 // 满级居民未登记的装备按实绩推算。看名单不建档，实际参战结算、入会才保留提升。
 const KH_WORLD_SETS=new Map();
 function khWorldEq(p,lv,personal,source,loan=false){
@@ -57493,7 +57515,8 @@ function khGuildSpecIndex(p,role,u){
   return fallback>=0?fallback:0;
 }
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
-   折算装备本身的主属性、绿字与护甲差；不把玩家橙装技能或整套倍率复制给九名队友。 */
+   折算装备本身的主属性、绿字与护甲差；不把玩家的传说武器特效或整套倍率复制给九名队友。
+   天赋橙装另算：达标的队友在 khGuildBind 里带上当场主修那件的效果（khBotOrange）。 */
 function khGuildEffect(p,lv,eq,role,ti){
   ti=khGuildSpecIndex(p,role,{tree:ti});
   function values(kit){
@@ -57532,7 +57555,7 @@ function khGuildBind(u,refresh=false){
   const base=old && (refresh||old.member===member)?{...old,member}:{
     member,pow:lvK(u.lv)*(1+(race.pw||0)),
     hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
-  const role=roleOf(u),effect=khGuildEffect(p,lv,kit.eq,role,khGuildSpecIndex(p,role,u));
+  const role=roleOf(u),ti=khGuildSpecIndex(p,role,u),effect=khGuildEffect(p,lv,kit.eq,role,ti);
   const ratio=u.hp/Math.max(1,u.hpMax);
   // 重新绑定不改天赋模板，装备升级掉档只重置这名成员的计数。
   const flags={...u.flags};
@@ -57541,6 +57564,9 @@ function khGuildBind(u,refresh=false){
   else{delete flags.khSu2;delete flags.khSuC}
   if(effect.four)flags.khSu4=effect.four;else delete flags.khSu4;
   if(effect.six)flags.khSu6=effect.six;else delete flags.khSu6;
+  // 天赋橙装跟着这一场的主修走。资格掉了或换了主修，旧进度在 khOrState 里自动作废。
+  if(khBotOrange(u.cls,Math.min(u.lv,lv),kit.eq,ti)){flags.khOrange=u.cls+ti;flags.khOrT=1}
+  else{delete flags.khOrange;delete flags.khOrT}
   u.flags=flags;
   u.pow=base.pow*(1+effect.pow);
   u.hpMax=Math.round(base.hp*(1+effect.hp));
@@ -57651,8 +57677,8 @@ function khGuildCard(el,p,lv){
     const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c);
     const role=live?roleOf(live):CLS[p.c].role,ti=khGuildSpecIndex(p,role,live);
     const effect=khGuildEffect(p,lv,kit.eq,role,ti);
-    const suit=khSuitActive(effect.counts);
-    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
+    const suit=khSuitActive(effect.counts),orange=ITEM[khBotOrange(p.c,lv,kit.eq,ti)];
+    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+(orange?'<div style="font-size:12px;color:'+QCOL[4]+'">天赋橙装　'+esc(orange.n)+'　装等满 '+KH_BOT_ORANGE_IL+' 自带，按上场主修生效</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_DEF[p.c][orange.khOrange.ti][4])+'</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
     paintIcons(el);el.querySelector('[data-goback]').onclick=()=>socCard(p.i);
   };
 }

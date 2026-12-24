@@ -200,6 +200,8 @@ function ntWingTick(g,b,n,j){
 }
 // 龙心仍用最后一成血。英雄的强化只作用于龙心，避免把龙甲叠进限时阶段。
 const NT_HEART_HP=1.20,NT_FURY_INTERVAL=.85;
+// 队友带上天赋橙装后（2026-12-24）全队输出约多半成。输出带队靠强甲补回，坦克、治疗带队把英雄龙心再加厚一成。
+const NT_HEART_MATE=1.10;
 // 输出带队时，关键失误让龙甲强化一次。个人追击不触发，坦克和治疗沿用原补偿。
 function ntHardScale(g,n){return g.heroic&&n.hero==='dps'&&n.faults>0}
 function ntDragonFury(g,b,n,dt){
@@ -444,8 +446,8 @@ const NT_THRONE={
       if(n.weak>g.t)d*=1.38;
       // 只给前两阶段本体增加等效生命。机制反噬、按实伤结算的追击不再抵扣。
       if(n.stage<=2)d/=khDragonPhaseK(g.heroic);
-      if(n.stage===3)d*=ntHardScale(g,n)?.48:1.22;
-      if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1)/(g.heroic?NT_HEART_HP:1);
+      if(n.stage===3)d*=ntHardScale(g,n)?.46:1.22;
+      if(n.stage===4)d*=(NT_HEART[n.hero]||NT_HEART.dps)*(n.perfect?1+NT_PERFECT_BONUS/100:1)/(g.heroic?NT_HEART_HP*(n.hero==='dps'?1:NT_HEART_MATE):1);
     }
     return Math.max(0,Math.min(Math.round(d),b.hp-ntFloor(n,b)));
   },

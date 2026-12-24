@@ -34,6 +34,18 @@ function khGuildPerson(id,n,c){
 function khGuildIl(eq){
   return Math.round(SLOTS.reduce((a,s)=>a+(ITEM[eq[s]]?.il||0),0)*10/SLOTS.length)/10;
 }
+// 电脑队友的天赋橙装：满级、十四件平均装等到 50，就按这一场所打的主修带上那一系橙装的一阶效果。
+// 不占部位，不改面板、装等和存档；换主修就换成另一件的效果。玩家自己仍靠掉落。
+const KH_BOT_ORANGE_IL=50;
+function khBotOrange(cls,lv,eq,ti){
+  return lv>=LV_CAP&&eq&&TREE[cls]?.[ti]&&khGuildIl(eq)>=KH_BOT_ORANGE_IL?khOrangeId(cls,ti):'';
+}
+// 集合石、秘境名单和队友资料里的橙色小字。m 是名单里的人（带 eq、sp），自己不标。
+function khBotOrangeTag(m,lv){
+  if(!m||m.self||!m.eq)return '';
+  const it=ITEM[khBotOrange(m.c,lv,m.eq,Number.isInteger(m.sp)?m.sp:khChatSpec(m,CLS[m.c].role))];
+  return it?' · <span style="color:'+QCOL[4]+'">'+esc(it.n)+'</span>':'';
+}
 // 满级居民未登记的装备按实绩推算。看名单不建档，实际参战结算、入会才保留提升。
 const KH_WORLD_SETS=new Map();
 function khWorldEq(p,lv,personal,source,loan=false){
@@ -85,7 +97,8 @@ function khGuildSpecIndex(p,role,u){
   return fallback>=0?fallback:0;
 }
 /* 沿用自动队友的等级、天赋及种族基准。以同等级普通绿装为零点，
-   折算装备本身的主属性、绿字与护甲差；不把玩家橙装技能或整套倍率复制给九名队友。 */
+   折算装备本身的主属性、绿字与护甲差；不把玩家的传说武器特效或整套倍率复制给九名队友。
+   天赋橙装另算：达标的队友在 khGuildBind 里带上当场主修那件的效果（khBotOrange）。 */
 function khGuildEffect(p,lv,eq,role,ti){
   ti=khGuildSpecIndex(p,role,{tree:ti});
   function values(kit){
@@ -124,7 +137,7 @@ function khGuildBind(u,refresh=false){
   const base=old && (refresh||old.member===member)?{...old,member}:{
     member,pow:lvK(u.lv)*(1+(race.pw||0)),
     hp:Math.round(CLS[u.cls].hp*lvK(u.lv)*(1+(race.sta||0))),crit:u.crit,armor:u.armor};
-  const role=roleOf(u),effect=khGuildEffect(p,lv,kit.eq,role,khGuildSpecIndex(p,role,u));
+  const role=roleOf(u),ti=khGuildSpecIndex(p,role,u),effect=khGuildEffect(p,lv,kit.eq,role,ti);
   const ratio=u.hp/Math.max(1,u.hpMax);
   // 重新绑定不改天赋模板，装备升级掉档只重置这名成员的计数。
   const flags={...u.flags};
@@ -133,6 +146,9 @@ function khGuildBind(u,refresh=false){
   else{delete flags.khSu2;delete flags.khSuC}
   if(effect.four)flags.khSu4=effect.four;else delete flags.khSu4;
   if(effect.six)flags.khSu6=effect.six;else delete flags.khSu6;
+  // 天赋橙装跟着这一场的主修走。资格掉了或换了主修，旧进度在 khOrState 里自动作废。
+  if(khBotOrange(u.cls,Math.min(u.lv,lv),kit.eq,ti)){flags.khOrange=u.cls+ti;flags.khOrT=1}
+  else{delete flags.khOrange;delete flags.khOrT}
   u.flags=flags;
   u.pow=base.pow*(1+effect.pow);
   u.hpMax=Math.round(base.hp*(1+effect.hp));
@@ -243,8 +259,8 @@ function khGuildCard(el,p,lv){
     const live=G?.party?.find(u=>u.kind==='bot'&&u.soc===p.i&&u.cls===p.c);
     const role=live?roleOf(live):CLS[p.c].role,ti=khGuildSpecIndex(p,role,live);
     const effect=khGuildEffect(p,lv,kit.eq,role,ti);
-    const suit=khSuitActive(effect.counts);
-    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
+    const suit=khSuitActive(effect.counts),orange=ITEM[khBotOrange(p.c,lv,kit.eq,ti)];
+    el.innerHTML='<div class="pc" style="box-sizing:border-box;display:block;max-height:94%;width:min(510px,94%);min-width:0;overflow:auto"><button class="x">×</button><h3>'+esc(p.n)+' · 装备</h3><div style="margin:4px 0;font-size:12px">装等 '+khGuildIl(kit.eq)+'　相对同级绿装　'+khGuildChanges(effect)+'</div>'+(suit?'<div class="gold" style="font-size:12px">套装　'+suit+'　按上场主修生效</div>':'')+(orange?'<div style="font-size:12px;color:'+QCOL[4]+'">天赋橙装　'+esc(orange.n)+'　装等满 '+KH_BOT_ORANGE_IL+' 自带，按上场主修生效</div><div class="dim" style="font-size:11px;line-height:1.5;margin-bottom:4px">'+esc(KH_ORANGE_DEF[p.c][orange.khOrange.ti][4])+'</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">'+row+'</div><div style="margin-top:10px;font-size:13px;color:#e9c57b">近期换装</div>'+(log||'<div class="dim">尚未从副本换装</div>')+'<button class="btn sm" style="margin-top:9px" data-goback>返回成员资料</button></div>';
     paintIcons(el);el.querySelector('[data-goback]').onclick=()=>socCard(p.i);
   };
 }

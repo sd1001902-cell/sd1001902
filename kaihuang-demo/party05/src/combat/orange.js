@@ -1,4 +1,5 @@
-/* 天赋橙装的战斗效果（物品和掉落在 gear/orange.js）。只挂在玩家身上、只在野外和副本里生效，竞技场、战场不生效。
+/* 天赋橙装的战斗效果（物品和掉落在 gear/orange.js）。玩家和装等达标的电脑队友都能触发（队友的资格在 guild/equipment.js 的 khBotOrange），
+   只在野外和副本里生效，竞技场、战场不生效。每个人各记各的进度，挂在目标身上的蛊卵、魂火按主人分开存。
    入口都是单独一行：engine.js 的 ev（放技能、处决）、dealDmg（打出伤害、挨打、减伤、橙装护盾）、healU（治疗），tick.js 每一拍。
    橙装自己打出的伤害、治疗带 khOr，不再触发任何橙装、传说武器和主修强化；伤害统计记在橙装名下（ledger 的键就是物品 id）。
    追加伤害先排队，等这次伤害结算完（含击杀）再打出去，免得一下打死两次。 */
@@ -7,7 +8,7 @@ const KH_OR_NAME={warrior0:'龟甲',warrior1:'开天',warrior2:'血浪',paladin0
   priest0:'青莲',priest1:'金莲',priest2:'魂火',mage0:'凤火',mage1:'寒髓',mage2:'雷环'};
 const khOrKeyId=k=>'khor_'+k.slice(0,-1)+'_'+k.slice(-1);
 function khOrReady(g,u){
-  return !!u&&u===g.player&&u.alive&&!!u.flags?.khOrange&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
+  return !!u&&(u===g.player||u.kind==='bot'&&u.team===0)&&u.alive&&!!u.flags?.khOrange&&g.state==='play'&&(g.kind==='field'||g.kind==='dungeon')
 }
 function khOrState(u){
   const k=u.flags.khOrange;
@@ -16,11 +17,14 @@ function khOrState(u){
 }
 // 这一下伤害、治疗算哪一招（伤害统计的记账，见 statistics.js）
 function khOrSrc(g,u){const L=g.led;return L&&L.cu===u.id?L.ck||'':''}
+// 目标身上的蛊卵、魂火按主人分开存，两名同主修的人打同一个目标互不相扰。
+const khOrEgg=(t,u)=>t?.khOrEggs?.[u.id]||0,khOrLamp=(t,u)=>t?.khOrLamps?.[u.id]?.n||0;
 function khOrFoe(e){return !!e&&e.team===1&&e.alive&&!e.reset&&!e.fly&&!(e.down>0)}
 function khOrFoes(g,x,y,r,skip){
   return g.units.filter(e=>e!==skip&&khOrFoe(e)&&e.combat&&len2(e.x-x,e.y-y)-e.r<=r)
 }
 function khOrPulse(g,u,t,kind,pts,extra){
+  if(u!==g.player&&kind==='charge')return;      // 队友攒层数不报事件，状态栏只画玩家自己的
   ev(g,Object.assign({k:'khOr',kind,key:u.flags.khOrange,u:u.id,t:t?.id||u.id,x:t?.x??u.x,y:t?.y??u.y,pts:pts||0},extra||null))
 }
 function khOrQueue(g,u,t,amt,o){
@@ -168,14 +172,15 @@ function khOrMagicTick(g,p,s){
 /* ---------- 打出伤害、挨打（dealDmg 结算之后） ---------- */
 function khOrHit(g,src,tg,v,crit,o){
   if(o.khOr||g.khOrBusy)return;
-  const P=g.player;if(!khOrReady(g,P))return;
-  const s=khOrState(P),key=s.key;
-  if(tg===P){
+  // 挨打的人和出手的人各看各的橙装，玩家和电脑队友同一套规则。
+  if(tg.flags?.khOrange==='warrior0'&&khOrReady(g,tg)){
     // 玄武背甲：挨一下浮一片龟甲
-    if(key==='warrior0'&&src&&src.team!==P.team&&v>0&&s.n<10){s.n++;if(s.n%2===0||s.n===10)khOrPulse(g,P,P,'charge',s.n)}
-    return
+    const s=khOrState(tg);
+    if(src&&src.team!==tg.team&&v>0&&s.n<10){s.n++;if(s.n%2===0||s.n===10)khOrPulse(g,tg,tg,'charge',s.n)}
   }
-  if(src!==P||!(v>0)||tg.team===P.team)return;
+  const P=src;
+  if(!P?.flags?.khOrange||tg===P||!(v>0)||tg.team===P.team||!khOrReady(g,P))return;
+  const s=khOrState(P),key=s.key;
   const k=khOrSrc(g,P),once=()=>s.fired===g.tick?false:(s.fired=g.tick,true);
   switch(key){
     case 'warrior0':
@@ -246,9 +251,9 @@ function khOrHit(g,src,tg,v,crit,o){
       if(k==='r_exec'&&o.melee&&s.execT!==g.tick){s.execT=g.tick;s.exec=v;s.execTg=tg.id}
       break;
     case 'rogue1':
-      if(o.khPoison){tg.khOrEgg=(tg.khOrEgg||0)+v*.2;tg.khOrEggBy=P.id}
-      else if(k==='r_exec'&&o.melee&&tg.khOrEgg>0&&tg.khOrEggBy===P.id){
-        const amt=tg.khOrEgg;tg.khOrEgg=0;khOrQueue(g,P,tg,amt);khOrPulse(g,P,tg,'egg')
+      if(o.khPoison){const E=tg.khOrEggs||(tg.khOrEggs={});E[P.id]=(E[P.id]||0)+v*.2}
+      else if(k==='r_exec'&&o.melee&&khOrEgg(tg,P)>0){
+        const amt=tg.khOrEggs[P.id];tg.khOrEggs[P.id]=0;khOrQueue(g,P,tg,amt);khOrPulse(g,P,tg,'egg')
       }
       break;
     case 'rogue2':
@@ -259,7 +264,7 @@ function khOrHit(g,src,tg,v,crit,o){
       break;
     case 'priest2':
       if(o.khPeriodic==='sear'||o.khPeriodic==='drain'){
-        const L=tg.khOrLamp&&tg.khOrLamp.by===P.id?tg.khOrLamp:(tg.khOrLamp={n:0,sum:0,by:P.id});
+        const M=tg.khOrLamps||(tg.khOrLamps={}),L=M[P.id]||(M[P.id]={n:0,sum:0});
         L.n++;L.sum+=v;
         if(L.n>=20){
           const amt=L.sum*.26;L.n=0;L.sum=0;khOrQueue(g,P,tg,amt);
@@ -356,10 +361,10 @@ function khOrHeal(g,P,tg,v,full,raw,periodic){
 }
 /* 庇护结束（打碎或到时间）：挡下的三成化成金莲，飞给血最少的另一个人 */
 if (typeof wardEnd === 'function') { const f = wardEnd; wardEnd = function (G, u) {
-  const P=G.player,by=u.khOrWBy,w0=u.khOrW0||0,left=Math.max(0,u.shield||0);
+  const by=u.khOrWBy,P=by?G.byId[by]:null,w0=u.khOrW0||0,left=Math.max(0,u.shield||0);
   u.khOrWBy=0;u.khOrW0=0;
   const r=f.apply(this,arguments);
-  if(by&&P&&by===P.id&&khOrReady(G,P)&&P.flags.khOrange==='priest1'){
+  if(P&&khOrReady(G,P)&&P.flags.khOrange==='priest1'){
     const amt=Math.round((w0-left)*.3),to=khOrLow(G,3,u,420).find(v=>v!==u);
     if(amt>=1&&to){to.khOrSh=amt;to.khOrShT=G.t+8;to.khOrShK='lotus';to.khOrShBy=P.id;to.khOrShAbs=0;khOrState(P);khOrPulse(G,P,to,'lotusShield',0,{fx:u.x,fy:u.y})}
   }
@@ -377,7 +382,7 @@ function khOrAbsorb(g,src,tg,d){
   }
   if(tg.khOrSh<=0){
     tg.khOrSh=0;
-    if(tg.khOrShK==='oath'&&owner===g.player&&khOrReady(g,owner)){
+    if(tg.khOrShK==='oath'&&khOrReady(g,owner)){
       for(const e of khOrFoes(g,tg.x,tg.y,150))khOrQueue(g,owner,e,tg.khOrShAbs);
       khOrPulse(g,owner,tg,'oathFire')
     }
@@ -385,8 +390,12 @@ function khOrAbsorb(g,src,tg,d){
   return d
 }
 /* ---------- 每一拍 ---------- */
-function khOrTick(g,P){
+function khOrTick(g){
   for(const u of g.party)if(u.khOrSh>0&&!(u.khOrShT>g.t))u.khOrSh=0;
+  for(const u of g.party)if(u.flags?.khOrange||u.khOr)khOrTickOne(g,u);
+  khOrFlush(g)
+}
+function khOrTickOne(g,P){
   if(!khOrReady(g,P)){if(P?.khOr)P.khOr=null;return}
   if(!g.led&&typeof ledNew==='function')g.led=ledNew();
   const s=khOrState(P);
@@ -435,7 +444,6 @@ function khOrTick(g,P){
     }
     case 'mage0':case 'mage1':case 'mage2':khOrMagicTick(g,P,s);break;
   }
-  khOrFlush(g)
 }
 function khOrReset(g){
   if(g.khOrQ)g.khOrQ.length=0;

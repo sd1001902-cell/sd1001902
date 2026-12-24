@@ -55,7 +55,7 @@ function khOrStatus(g,p){
     case 'hunter2':count(s.list?.filter(f=>f.until>t).length||0,3);break;
     case 'rogue0':count(n,3);break;
     case 'rogue1':{
-      const amount=target?.khOrEggBy===p.id?Math.round(target.khOrEgg):0;
+      const amount=Math.round(khOrEgg(target,p));
       r.value=amount>=10000?(amount/10000).toFixed(1)+'万':String(amount);
       r.tip='当前目标已储存 '+amount+' 点伤害。';break
     }
@@ -74,7 +74,7 @@ function khOrStatus(g,p){
       else if(g.party.some(v=>v.alive&&v.khOrWBy===p.id&&v.shield>0))r.value='庇护中';
       break
     }
-    case 'priest2':count(target?.khOrLamp?.by===p.id?target.khOrLamp.n:0,20,1);break;
+    case 'priest2':count(khOrLamp(target,p),20,1);break;
     default:return
   }
   r.d=r.tip+it.effect;

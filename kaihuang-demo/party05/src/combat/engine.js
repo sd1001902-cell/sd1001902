@@ -16,10 +16,10 @@ function rmBuff(u, id, by) { const i = u.buffs.findIndex(b => b.id === id && (by
 function dist(a, b) { return len2(a.x - b.x, a.y - b.y) }
 function ev(G, o) {
   if (!G.opts.noev) G.ev.push(o);
-  if(o.k==='wipe'&&G.player?.khOr)khOrReset(G);
+  if(o.k==='wipe')khOrReset(G);
   if(o.k==='wipe'){khSuReset(G);khLegendReset(G)}
   if (o.k==='sk'&&G.player?.flags?.khLegend&&o.u===G.player.id)khLegendAct(G,G.player,o.id,G.byId[o.t]);
-  if ((o.k==='sk'||o.k==='finish')&&G.player?.flags?.khOrange&&o.u===G.player.id)khOrAct(G,G.player,o);      /* 天赋橙装（combat/orange.js） */
+  if (o.k==='sk'||o.k==='finish'){const who=G.byId[o.u];if(who?.flags?.khOrange)khOrAct(G,who,o)}      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
   if (o.k==='sk'||o.k==='finish'||o.k==='t2') {
     const who=G.byId?.[o.u];
     if(who?.flags?.khSu2||who?.flags?.khSu4||who?.flags?.khSu6)khSuAct(G,who,o);
@@ -254,7 +254,7 @@ function dealDmg(G, src, tg, amt, o) {
   if (crit && src.flags.lifecrit) healU(G, src, src, src.hpMax * .03, 1);
   ev(G, { k: 'dmg', s: src ? src.id : 0, t: tg.id, v: d, abs, pathAbs, crit, khTint:o.khBoost?.info?.color||(o.khExtra&&G.khPathState?.d.color), av: o.av ? 1 : 0 });
   if (o.av && tg === G.player) G.st.hitZone++;
-  if (G.player && (src === G.player || tg === G.player) && G.player.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);      /* 天赋橙装（combat/orange.js） */
+  if (src?.flags?.khOrange || tg.flags?.khOrange) khOrHit(G, src, tg, d + abs, crit, o);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
   if (src?.flags?.khSu2||src?.khSu) khSuHit(G, src, tg, d + abs, crit, o);      /* 团本套装（combat/suits.js） */
   if (tg.team === 0) G.calm = 0;
   if (G.t2on && !o.khWeapon) tal2Hit(G, src, tg, d, crit, o, abs);      /* 天赋第二层以后：暴击回血、要命时不倒、毒传开……（21_tal2.js） */
@@ -293,7 +293,7 @@ function healU(G, src, tg, amt, raw, periodic, legend, effect) {
   if(legend)return v;
   if(bk==='pl_beacon' && !raw && v>0)khBurstHeal(G,src,khBurstState(G,src),khHolyLow(G,src,tg),v*.45);
   if(!periodic&&src?.flags?.khForm==='paladin1')khAfterHeal(G,src,tg,(tg.hp-v)/tg.hpMax,raw,v);
-  if(src&&src===G.player&&src.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);      /* 天赋橙装（combat/orange.js） */
+  if(src?.flags?.khOrange)khOrHeal(G,src,tg,v,raw?amt:amt*src.pow,raw,periodic);      /* 天赋橙装（combat/orange.js），玩家和电脑队友 */
   if(suit)khV2Call(G,src,'heal',tg,v,raw,periodic,k,Math.round(raw?amt:amt*src.pow));      /* 团本套装（combat/suits.js） */
   return v;
 }

@@ -162,7 +162,9 @@ function throne(){
     }
     g.t=n.final;ntDragon(g,b,n,TICK);
     assert.equal(n.stage,4);assert.equal(n.perfect,heroic);assert.equal(n.until,g.t+15);
-    assert.equal(ntDamage(g,p,b,1000,{}),Math.round(1000*NT_HEART[n.hero]*(heroic?1.15/1.20:1)));
+    // 英雄龙心厚两成；坦克、治疗带队再厚一成（队友带橙装后补回的难度）。
+    assert.equal(NT_HEART_MATE,1.10);
+    assert.equal(ntDamage(g,p,b,1000,{}),Math.round(1000*NT_HEART[n.hero]*(heroic?1.15/(1.20*(n.hero==='dps'?1:1.10)):1)));
     assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000,'不重复削减已结算的龙心追击和四钟反噬');
     const before=b.hp;
     for(const time of [1,4,7,10]){g.t=n.final+time;ntDragon(g,b,n,TICK)}
@@ -217,7 +219,7 @@ function throne(){
       assert.equal(ntDamage(g,p,b,1000,{}),Math.round(normal),'仅个人追击不强化龙甲');
       for(const count of [1,2]){
         n.faults=count;
-        const expected=active&&stage===3?480:normal;
+        const expected=active&&stage===3?460:normal;      // 强甲 0.48 → 0.46（队友带橙装后补回的难度）
         assert.equal(ntDamage(g,p,b,1000,{}),Math.round(expected),'关键失误最多触发一次');
         assert.equal(ntDamage(g,p,b,1000,{khEcho:1}),1000);
         assert.equal(NT_THRONE.status(g,b,n).includes('甲'),active&&stage===3);

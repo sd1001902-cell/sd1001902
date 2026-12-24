@@ -6,6 +6,8 @@
 
 ## 本轮验证
 
+- [队友橙装](src/guild/equipment.js) 用 `node tests/bot-orange-test.cjs index.html` 检查 18 个主修的资格（满级、装等 50）、绑定不改装备记录、换主修与掉档、八种效果由队友触发并各自记账、同主修互不相扰、敌方与竞技场不生效。战斗逻辑在 [combat/orange.js](src/combat/orange.js)，玩家和队友同一套。
+
 - [低配刺客兑换](src/player/hunter-voucher.js) 用 `node tests/rogue-redeem-test.cjs index.html` 核对英雄幽都装备、三系橙装、实战触发、角色追加及防重。四栏已满时只为本次刺客兑换追加一格。正式码用标准输入验证。
 
 - [圣骑士中配兑换](src/player/hunter-voucher.js) 用 `node tests/paladin-redeem-test.cjs index.html` 在内存存档验证双阵营、满栏、防重、惩戒实战与三系配装切换。默认使用临时礼码，正式礼码仅通过标准输入核验。
