@@ -412,12 +412,12 @@ async function run(){
     check.ok(!seen.some(s=>s.includes('天赋橙装')),'界面还有旧称呼');
     document.querySelector=query;
   }
-  // 城里跟随的小像只有法师有，别的职业升了阶也不画、不报错
+  // 六职业三阶都有小像，没穿的通用橙不显示
   for(const cls of CLS_LIST){
     const ch=hero(cls,1),id=khOrangeId(cls,1);ch.eq={[ITEM[id].slot]:id};ch.khOrT={[id]:3,[khOrangeComId(cls)]:3};
     let drawn=0;const real=khOrCompanion;khOrCompanion=()=>{drawn++};
     khOrCity(null,ch,0,0,1,0,1,false);khOrCompanion=real;
-    check.equal(drawn,+(cls==='mage'),cls);
+    check.equal(drawn,1,cls);
   }
 }
 const file=process.argv[2]||'index.html';

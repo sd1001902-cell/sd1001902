@@ -84,7 +84,7 @@ function paintIcons(root) {
     drawItemIcon(c,it,cv.width/2,cv.height/2,cv.width/28);
     // 三阶藏器在面板打开时亮两次。小格子、低画质和升阶演出保留静态图。
     if(it.khOrange&&CH?.cls===it.setCls&&khOrTier(CH,it.id)===3&&cv.width>=56&&cv.animate&&
-      !SAVE.set.low&&KH_DETAIL&&!cv.closest?.('.jOrRise')&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
+      !SAVE.set.low&&SAVE.set.quality!==2&&!FX.low&&KH_DETAIL&&!cv.closest?.('.jOrRise')&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){
       const soft='brightness(1) drop-shadow(0 0 0 transparent)',hot='brightness(1.18) drop-shadow(0 0 3px '+it.look.pal[3]+'88)';
       cv.khOrGleam=cv.animate([{filter:soft},{filter:hot,offset:.38},{filter:soft}],{duration:1750,easing:'ease-in-out',iterations:2});
     }

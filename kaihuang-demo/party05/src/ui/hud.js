@@ -370,7 +370,7 @@ function drawHud(c, G) {
       khProcHalo(c,b,activeProc,t);
       if(activeProc.stacks>1)txt(c,'×'+activeProc.stacks,x+r*.45,y-r*.45,'bold 12px '+FONTN,'#fff','center',3);
     }
-    if(!dead&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown]);
+    if(!dead&&(swap||orKeys.hot.has(id)||orKeys.hot.has(shown)))khOrKeyGlow(c,b.x,b.y,b.r+(activeProc?3.4:0),t,orBorn[id]??orBorn[shown],orKeys.hues[id]??orKeys.hues[shown]);
     if(swap)khOrKeyMark(c,b.x,b.y,b.r);
     if (id === 'm_pyro' && P.hot) { c.beginPath(); c.arc(x, y, r + 4, 0, TAU); c.strokeStyle = 'rgba(255,170,70,' + (.6 + .4 * Math.sin(t * 12)) + ')'; c.lineWidth = 3; c.stroke() }
     if (G.khBasic && !G.auto && id===C.sk[0]) {
@@ -399,7 +399,7 @@ function drawHud(c, G) {
     c.fillStyle = '#f4e6c0'; c.fillText(label, x, b.y + 20, b.w - 12);
   }
   khBurstDial(c,G,t);
-  if(P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))khOrKeyGlow(c,HUD.buff.x,HUD.buff.y,HUD.buff.r+2,t,orBorn[P.sk[SK_SLOTS]]);
+  if(P.alive&&orKeys.hot.has(P.sk[SK_SLOTS]))khOrKeyGlow(c,HUD.buff.x,HUD.buff.y,HUD.buff.r+2,t,orBorn[P.sk[SK_SLOTS]],orKeys.hues[P.sk[SK_SLOTS]]);
   if (G.raid) drawRaidHud(c, G, t);
   if(G.night)drawNightHud(c,G,t);      /* 团本：该你嘲讽了的提示 */
   if (HUD.mapBig && !dg) drawMap(c, G, HUD.bigMap, true, t);

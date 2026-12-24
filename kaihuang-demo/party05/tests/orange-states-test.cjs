@@ -32,7 +32,9 @@ function checkOrangeStates(){
       if(!common||!ti)seen+=tier===1;
       for(const old of [null,khOrFresh(key,tier)]){
         p.khOr=p.khOrC=null;p[at]=old;
-        const row=khOrStatus(G,p,common);if(!old)assert.equal(p[at],null,key+' 读一次就建了进度');
+        const before=JSON.stringify(p[at]),row=khOrStatus(G,p,common);
+        assert.equal(JSON.stringify(p[at]),before,key+' 状态条不能改战斗进度');
+        if(!old)assert.equal(p[at],null,key+' 读一次就建了进度');
         if(!row)continue;
         assert.ok(row.label&&row.label.length<=5,key+' 名字 '+row.label);assert.ok(row.value.length<=6,key+' 数字 '+row.value);
         assert.doesNotMatch(row.label+row.value+row.d,/undefined|NaN|null|Infinity/,key);

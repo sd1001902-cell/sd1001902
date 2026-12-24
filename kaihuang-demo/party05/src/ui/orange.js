@@ -37,80 +37,83 @@ function khOrTerrain(c,g,z){
   if(s?.key!=='mage1'||!Array.isArray(s.list))return;
   for(const f of s.list){
     if(!f||!(f.until>g.t)||!Number.isFinite(f.x+f.y+f.dx+f.dy))continue;
-    const [x,y]=W2S(f.x,f.y);
-    c.save();c.globalAlpha=clamp(f.until-g.t,0,1);c.translate(x,y);c.scale(z,z*KY);c.rotate(Math.atan2(f.dy,f.dx));
-    c.lineWidth=2;c.fillStyle='rgba(90,185,229,.18)';c.strokeStyle='rgba(151,215,255,.58)';
-    c.beginPath();c.moveTo(-5,-20);c.lineTo(12,-45);c.lineTo(625,-45);c.lineTo(640,-10);c.lineTo(640,20);c.lineTo(622,45);c.lineTo(15,45);c.lineTo(-5,20);c.closePath();c.fill();c.stroke();
-    c.beginPath();
-    for(let i=42;i<=600;i+=76){c.moveTo(i,-42);c.lineTo(i+9,-26);c.lineTo(i+24,-42);c.moveTo(i,42);c.lineTo(i+20,21);c.lineTo(i+31,42)}
-    c.stroke();c.restore();
+    const [x,y]=W2S(f.x,f.y),left=f.until-g.t;
+    c.save();c.globalAlpha*=clamp(left,0,1);c.translate(x,y);c.scale(z,z*KY);c.rotate(Math.atan2(f.dy,f.dx));
+    // 寒髓的立足区从出手起就有效，先画边界，碎冰纹路按弹道推进
+    c.lineWidth=1.7;c.fillStyle='rgba(46,158,229,.19)';c.strokeStyle='rgba(154,237,255,.63)';
+    c.beginPath();c.moveTo(-5,-20);c.lineTo(12,-45);c.lineTo(625,-45);c.lineTo(640,-10);c.lineTo(640,20);c.lineTo(622,45);c.lineTo(15,45);c.lineTo(-5,20);c.closePath();c.fill();c.stroke();c.clip();
+    const ray=s.fly?.find?.(q=>q.x===f.x&&q.y===f.y&&q.dx===f.dx&&q.dy===f.dy&&!q.at);
+    if(ray&&Number.isFinite(ray.d)){
+      c.beginPath();c.rect(-6,-46,ray.d+6,92);c.clip()
+    }
+    khOrStamp(c,'iceCrack',318,0,1,FX.low?.48:.7+.13*Math.sin(left*4));c.restore()
   }
 }
+/* @include ui/orange-spirits.js */
 const KH_OR_SPRITES=new Map();
 function khOrSprite(key,tier){
   const id=key+':'+tier;
   if(KH_OR_SPRITES.has(id))return KH_OR_SPRITES.get(id);
-  const cv=mkCv(96,96),c=cv.getContext('2d');
-  c.scale(2,2);c.translate(24,24);c.lineJoin=c.lineCap='round';
-  const cut=(shape,col,stroke='#201825',w=1.7)=>{
-    const path=new Path2D(shape);
-    if(col){c.fillStyle=col;c.fill(path)}
-    if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path)}
-  };
-  const dot=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill()};
-  if(key==='mage0'){
-    if(tier===2){
-      cut('M-12 16Q-12 -11 13 -17L10 -7L5 -5L9 -5Q4 5 -6 7L-3 8Z','#c94d36');
-      cut('M-10 13Q-7 1 9 -13M-3 3L4 0M1 -5L2 -10',null,'#ffe3a1',2);
-    }else{
-      cut('M2 0Q-11 2 -18 -8Q-18 5 -9 8L-20 13Q-3 19 10 4L17 -2L11 -6L10 -12L5 -7Q1 -6 2 0Z','#ce4836');
-      cut('M8 2Q-8 11 -15 -18Q-9 -14 -4 -13L-6 -17Q6 -12 8 2','#e78632');
-      cut('M5 1Q-6 -1 -10 -11M5 2L0 -8M11 -2L17 -2M-5 8L-13 11',null,'#ffe693',2);
-      dot(9,-4,1.5,'#281625');
-    }
+  const cv=mkCv(144,144),c=cv.getContext('2d');
+  c.scale(3,3);c.translate(24,24);c.lineJoin=c.lineCap='round';
+  if(tier===3){
+    const hue=ITEM[khOrKeyId(key)].look.pal[3],halo=c.createRadialGradient(0,0,4,0,0,24);
+    halo.addColorStop(0,hue+'cc');halo.addColorStop(.67,hue+'55');halo.addColorStop(1,hue+'00');
+    c.fillStyle=halo;c.fillRect(-24,-24,48,48);
+    khOrSpirit(c,key)
   }else if(key==='mage1'){
-    if(tier===2){
-      for(const [x,y] of [[-11,5],[0,-6],[11,5]]){
-        dot(x,y,7,'#122b3b');dot(x,y,5.7,'#70c7ee');dot(x-1.4,y-2,2.4,'#e1ffff');
+    for(const [x,y] of [[-11,5],[0,-6],[11,5]]){
+      for(const [dx,dy,r,col] of [[0,0,7,'#122b3b'],[0,0,5.7,'#70c7ee'],[-1.4,-2,2.4,'#e1ffff']]){
+        c.beginPath();c.arc(x+dx,y+dy,r,0,TAU);c.fillStyle=col;c.fill()
       }
-    }else{
-      cut('M-12 -2L-22 -8L-19 0L-22 7L-11 4Q6 16 18 6Q21 -4 11 -7L3 -8L-6 -14L-6 -6Z','#4694bf');
-      cut('M-7 4Q7 10 17 3Q12 14 -7 4','#d0f5ed',null);
-      cut('M4 2Q0 12 -11 13L-4 4','#60b5e1');
-      cut('M-5 -4Q8 -8 14 -3',null,'#98ecff',2);
-      dot(12,0,2,'#132942');dot(12.5,-.6,.8,'#fffde5');
     }
   }else{
-    if(tier===2){
-      cut('M6 -18L-12 3L-3 3L-9 18L12 -5L2 -5Z','#ac88df');
-      cut('M1 -8L-5 0H3L-3 9',null,'#f8eeff',2);
-    }else{
-      const d='M-19 9Q-14 -9 -4 0T5 10Q14 10 7 -3';
-      cut(d,null,'#241734',10);cut(d,null,'#9469c8',7);cut(d,null,'#e5c6fe',2);
-      cut('M3 -1L-3 -9L2 -8L-2 -17L8 -11L14 -17L13 -8L20 -5L17 0L8 -1L4 4Z','#b18ed9');
-      cut('M8 0L18 1L22 -2M2 -3L-5 -6',null,'#fbd889',2);dot(11,-6,1.8,'#ffe595');
-    }
+    const fire=key==='mage0';
+    const wing=new Path2D(fire?'M-12 16Q-12 -11 13 -17L10 -7L5 -5L9 -5Q4 5 -6 7L-3 8Z':'M6 -18L-12 3L-3 3L-9 18L12 -5L2 -5Z');
+    c.fillStyle=fire?'#c94d36':'#ac88df';c.strokeStyle='#201825';c.lineWidth=1.7;c.fill(wing);c.stroke(wing);
+    c.strokeStyle=fire?'#ffe3a1':'#f8eeff';c.lineWidth=2;
+    c.stroke(new Path2D(fire?'M-10 13Q-7 1 9 -13M-3 3L4 0M1 -5L2 -10':'M1 -8L-5 0H3L-3 9'))
   }
   KH_OR_SPRITES.set(id,cv);
-  return cv;
+  return cv
 }
-function khOrCompanion(c,key,tier,x,y,z,t,dir=1){
-  if(!(tier>=2)||!key?.startsWith('mage'))return;
-  const size=(tier===3?35:21)*z;
-  c.save();c.translate(x,y+Math.sin(2.9*t)*z*4);c.scale(dir,1);
-  c.rotate(.11*Math.sin(t*2));c.drawImage(khOrSprite(key,tier),-size/2,-size/2,size,size);c.restore();
+function khOrCompanion(c,key,tier,x,y,z,t,dir=1,city=false){
+  if(!key||!(tier===3||tier===2&&key.startsWith('mage')))return;
+  const small=key.endsWith('C'),size=(small?21:tier===3?(city?43:30):21)*z;
+  const beat=Math.sin(t*(small?3.4:2.65));
+  c.save();c.translate(x,y+beat*z*(small?2:3.5));c.scale(dir,1);
+  c.rotate(.08*Math.sin(t*2));if(!city)c.globalAlpha*=.83;
+  c.drawImage(khOrSprite(key,tier),-size/2,-size/2,size,size);
+  if(city&&tier===3&&!FX.low){
+    c.fillStyle=ITEM[khOrKeyId(key)].look.pal[3];
+    for(let i=0;i<3;i++){
+      const f=(t*.68+i/3)%1,k=1.7*z*Math.sin(PI*f);
+      c.globalAlpha=.87*Math.sin(PI*f);
+      const sx=-size*(.17+.43*f),sy=size*(.32-.5*f+.15*Math.cos(t*2+i*3));
+      c.fillRect(sx-k,sy-.42*k,2*k,.84*k);c.fillRect(sx-.42*k,sy-k,.84*k,2*k)
+    }
+  }
+  c.restore()
 }
-// 跟随的小像只有法师三件核心有，别的职业升到二阶三阶也不画
+// 只显示本次主修正在生效的藏品。通用印记位于另一侧，不遮住人物。
 function khOrCity(c,ch,x,y,z,t,dir,mount){
-  const it=ch?.khOrT&&khOrangeWorn(ch);
-  if(!it||it.khOrange.cls!=='mage'||!ch.khOrT[it.id])return;
-  khOrCompanion(c,'mage'+it.khOrange.ti,ch.khOrT[it.id],x-dir*(mount?50:33)*z,y-(mount?69:46)*z,z,t,dir);
+  if(!ch?.khOrT||ch.lv<40)return;
+  const core=khOrActive(ch),com=khOrActive(ch,true),tier=ch.khOrT[core];
+  if(core&&(tier===3||tier===2&&ch.cls==='mage'))
+    khOrCompanion(c,ch.cls+ITEM[core].khOrange.ti,tier,x-dir*(mount?56:39)*z,y-(mount?72:50)*z,z,t,dir,true);
+  if(com&&ch.khOrT[com]===3&&!FX.low)
+    khOrCompanion(c,ch.cls+'C',3,x+dir*(mount?42:27)*z,y-(mount?54:35)*z,z,t,dir,true)
 }
-// 二、三阶的小像跟着法师。朱雀飞出去的那几秒绕着目标，小鲲去补刺时不在身边
+// 战场仅保留核心器灵。法师冰鲲补刺时由弹道接管，三阶朱雀跟随其真实目标。
 function khOrTrail(c,g,x,y,z,t){
   const p=g.player,s=p.khOr;
-  if(!p.alive||p.swal||!khOrReady(g,p)||khOrCanvas.has('echo'))return;
-  let dx=-32*z,dy=-46*z;
+  if(!p.alive||p.swal||!khOrReady(g,p)||khOrCanvas.has('echo')||khOrWarning(g)||khOrGhost(g,p))return;
+  if(p.cls!=='mage'&&(FX.low||!KH_DETAIL||!khFxEnabled()||!p.flags.khOrange||p.flags.khOrT!==3))return;
+  // 高频提示出现在器灵附近，给图形让出完整轮廓。
+  if(khOrCanvas.hasMark()||p.cls==='mage'&&(p.cast===s?.big&&p.cast||s?.key==='mage0'&&s.until>g.t))return;
+  let dx=-34*z,dy=-47*z;
+  const dir=Math.cos(p.face)<0?-1:1;
+  dx*=dir;
   if(s?.bird?.until>g.t){
     const v=g.byId[s.bird.tid];
     if(khOrFoe(v)){
@@ -118,5 +121,5 @@ function khOrTrail(c,g,x,y,z,t){
       dx=tx-x+Math.cos(t*4)*44*z;dy=ty-y-43*z+Math.sin(t*4)*18*z;
     }
   }
-  khOrCompanion(c,p.flags.khOrange,p.flags.khOrT,x+dx,y+dy,z,t,Math.cos(p.face)<0?-1:1)
+  khOrCompanion(c,p.flags.khOrange,p.flags.khOrT,x+dx,y+dy,z,t,dir)
 }

@@ -54,7 +54,9 @@ function draw(){
   check.equal(starts,1);check.equal(cancels,1);
   check.equal(icon.toBuffer('image/png').toString('base64'),tile(id,64,1).toBuffer('image/png').toString('base64'));
   CH.khOrT[id]=3;SAVE.set.low=1;paintIcons(root);check.equal(starts,1);
-  SAVE.set.low=0;window.matchMedia=()=>({matches:true});paintIcons(root);check.equal(starts,1);
+  SAVE.set.low=0;SAVE.set.quality=2;paintIcons(root);check.equal(starts,1);
+  SAVE.set.quality=0;FX.low=true;paintIcons(root);check.equal(starts,1);
+  FX.low=false;window.matchMedia=()=>({matches:true});paintIcons(root);check.equal(starts,1);
   return frame
 }
 let seed=572;const math=Object.create(Math);math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);

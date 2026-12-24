@@ -3,7 +3,33 @@
   const ink='#1f1a26',disk=(c,r,fill,edge,lw)=>{c.beginPath();c.arc(0,0,r,0,TAU);if(fill){c.fillStyle=fill;c.fill()}if(edge){c.strokeStyle=edge;c.lineWidth=lw;c.stroke()}};
   const both=(c,fn)=>{for(const k of [-1,1]){c.save();c.scale(k,1);fn();c.restore()}};
   Object.assign(KH_OR_ART,{
-    gash:[168,40,(c,P)=>{P('M-80 6Q-10 -20 80 -8Q0 2 -80 6Z','#9a78e0','#1f1238',3);P('M-66 3Q-6 -14 74 -8Q0 -3 -66 3Z','#f6f0ff')}],
+    warRune:[70,76,(c,P)=>{
+      both(c,()=>{
+        P('M2 6L12 -19L30 -29L27 -9L15 3L18 -10L5 12Z','#c93325','#3d1420',3);
+        P('M13 -17L29 -28L23 -14L18 -14L5 6Z','#ffe799');
+        P('M7 8L20 5L9 19L8 11L3 16Z','#ff9552')
+      });
+      P('M0 -31L9 -3L0 32L-9 -3Z','#f96a22','#4c1520',3);
+      P('M0 -22L4 -3L0 19L-4 -3Z','#fff9bd')
+    }],
+    gash:[194,46,(c,P)=>{
+      P('M-92 18Q-40 -22 94 -15Q29 -7 17 0L26 -6Q-46 2 -92 18Z','#7e32df','#1d1140',3);
+      P('M-86 15Q-14 -12 90 -15Q-26 -6 -86 15Z','#fff6ff');
+      P('M-65 13L-43 8L-14 5L-57 12ZM16 -13L82 -19L43 -18Z','#dba2ff')
+    }],
+    // 小触发的底纹用一枚薄金叶托住，避免在亮色地面上看不清。
+    sealLeaf:[104,102,(c,P)=>{
+      const h=c.createRadialGradient(0,0,16,0,0,46);
+      h.addColorStop(0,'#131522df');h.addColorStop(.55,'#121323b8');h.addColorStop(1,'#12132300');
+      disk(c,46,h);
+      both(c,()=>{
+        P('M2 35Q39 30 40 -2L43 8L48 0Q41 26 25 32L31 27L15 37L17 34Z','#d28932','#361c13',2);
+        P('M1 35Q38 32 40 1L40 12L43 11Q34 28 22 31Z','#fff6b1');
+        P('M35 -11L38 -21L41 -11L38 -6Z','#ffdc81','#714124',1.3)
+      });
+      P('M0 28L7 36L0 45L-7 36Z','#e8a447','#351826',2);
+      P('M0 30L4 36L0 38L-4 36Z','#fff9c9')
+    }],
     // 铁壁缩短：玄武的甲
     guardcd:[60,64,(c,P)=>{
       P('M0 -27L17 -20L24 -4L20 13L11 23L0 27L-11 23L-20 13L-24 -4L-17 -20Z','#2f6358',ink,3);
@@ -71,9 +97,18 @@
     }]
   });
   const tint={guardcd:'#7fd1b0',bulwark:'#ff8a5a',grace:'#ffcf62',duet:'#ffc65a',howl:'#ffbe5c',gale:'#b6ec7c',venom:'#a8e05c',night:'#b195ff',calm:'#d8f7ea',haste:'#9fb4ff'};
-  for(const kind in tint)KH_OR_DRAW[kind]=[.78,(c,g,q,Z,t)=>{
-    const foe=g.byId?.[q.t]?.def?.art,[x,y]=khOrSelf(g,q),side=Math.cos(q.face||0)<0?-1:1,k=khOr01(t/.16),f=khOr01((.76-t)*3.6);
-    khOrRing(c,x,y,(12+34*khOrOut(t/.5))*Z,(3.4-2.4*khOr01(t/.5))*Z,tint[kind],.85*khOr01((.55-t)*4));
-    khOrStamp(c,kind,foe?x:x-side*35*Z,y-(foe?khOrHigh(g,q)+18:58)*Z-(4+9*khOrOut(t/.7))*Z,Z*.8*(1.18*k-.18*khOr01((t-.16)/.12)),f)
+  for(const kind in tint)KH_OR_DRAW[kind]=[.66,(c,g,q,Z,t,low)=>{
+    const foe=g.byId?.[q.t]?.def?.art,[x,y]=khOrSelf(g,q),side=Math.cos(q.face||0)<0?-1:1;
+    const k=khOrOut(t/.13),f=khOr01((.65-t)*5.1),p=khOrOut(t/.42);
+    // 两段短弧只跟着触发者转，没有完整覆盖脚下的圆圈。
+    if(!low&&t<.38)for(const a of [0,PI]){
+      const b=a+.9*p+side*.18;
+      khOrRing(c,x,y,(10+34*p)*Z,(3.6-2.4*p)*Z,tint[kind],.8*khOr01((.38-t)*5),b,b+1.82)
+    }
+    const X=foe?x:x-side*41*Z,Y=y-(foe?khOrHigh(g,q)+18:55)*Z-(5+11*khOrOut(t/.56))*Z;
+    const S=Z*.78*(1.12*k-.12*khOrOut((t-.13)/.16));
+    if(!low)khOrStamp(c,'sealLeaf',X,Y,S,f);
+    khOrStamp(c,kind,X,Y,S,f,side*.18*(1-k));
+    if(!low)khOrGlint(c,X+side*21*S,Y-19*S,Z*.47,(t-.09)/.25,.24)
   },'small']
 }

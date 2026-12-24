@@ -58,6 +58,55 @@ function checkOrange2(){
   const cv=canvas(844,390),c=cv.getContext('2d'),log=spy(c);
   const both=()=>{log.reset();khOrCanvas.back(c,G,VIEW.z,1);const under=log.n;khOrCanvas.front(c,G,VIEW.z);return [under,log.n-under]};
   const count=id=>log.im.filter(x=>x===khOrArt(id)).length;
+  // 蓄力与寒冰指逐帧核对，随中断与到期清掉，不写回战斗。
+  for(const [w,h] of [[844,390],[667,375]])for(const low of [false,true])for(let ti=0;ti<3;ti++)for(const tier of [1,2,3]){
+  const o=stage('mage',ti,tier,low),{p,b}=o;
+  LW=w;LH=h;
+  const state=()=>JSON.stringify([p.khOr,p.khOrC,p.hp,p.res,p.cast,p.stk,G.khProc]);
+  const check=()=>{
+    const before=state();
+    G.rnd=()=>{throw Error("用了内核随机数")};
+    const v=both();
+    assert.equal(state(),before);assert.equal(c.globalAlpha,1);
+    return v
+  };
+  assert.deepEqual(check(),[0,0]);
+  if(ti===0||ti===1){
+    p.cast=p.khOr.big={id:ti===0?'m_pyro':'m_bolt',dur:2,t:0};
+    for(let i=1;i<=48;i++){
+      G.t+=.033;p.cast.t=i*.033;
+      const [under,top]=check();
+      assert.ok((under>0||(low&&ti===0&&i<=5))&&under<=30,JSON.stringify({w,h,ti,tier,low,under,i}));assert.equal(top,0);
+    }
+    p.cast=null;assert.deepEqual(check(),[0,0]);
+    if(ti===0){
+      p.khOr.until=G.t+KH_MG.keep[tier-1];
+      assert.deepEqual(check(),[2,0]);G.t=p.khOr.until;assert.deepEqual(check(),[0,0]);
+    }else{
+      if(!p.sk.includes('m_ice'))p.sk.push('m_ice');
+      G.khProc={stacks:1,owner:p.id,stage:G.stage,arena:khProcArena(G),info:{id:'m_ice'},until:G.t+1};
+      for(let i=1;i<=5;i++){
+        G.khProc.stacks=i;check();assert.equal(count('frostGem'),i)
+      }
+      G.t+=1;assert.deepEqual(check(),[0,0])
+    }
+  }
+  for(const [dx,dy] of [[100,200],[-270,0],[0,-290],[0,-10],[0,0]]){
+    const ray=khOrRay({fx:p.x,fy:p.y,x:p.x+dx,y:p.y+dy,face:Math.PI/2},.9);
+    assert.ok(Number.isFinite(ray.x+ray.y+ray.rad+ray.cos+ray.sin+ray.d+ray.end));
+    const dist=Math.hypot(dx,dy);
+    if(dist>1)assert.ok(Math.abs(ray.d/ray.end-dist/640)<1e-8)
+  }
+ }
+
+  // 只在橙装的固定猝死窗口出现斧印，旧天赋触发、时间耗尽、换装后都不显示。
+  {
+    const {p}=stage('warrior',1,3);
+    p.khSuddenUntil=p.khSuddenOr=p.khOr.sud=G.t+8;
+    both();assert.equal(count('warRune'),1);
+    p.khSuddenUntil-=.5;both();assert.equal(count('warRune'),0);
+    p.khSuddenUntil=p.khSuddenOr;G.t+=8;both();assert.equal(count('warRune'),0)
+  }
   const sheet=canvas(6*300,4*220),sc=sheet.getContext('2d');let cell=0;
   const still={spike:.3,bounce:.3,lamp:.4,echo:.2,atone:.3,phoenix:.42,shadow:.32,dawn:.24,rise:.35};
   /* ---------- 每种 kind：两档画质、预警压底、播完就没、不碰战斗 ---------- */
@@ -124,7 +173,7 @@ function checkOrange2(){
     let ice=0;const fill=c.fill;c.fill=function(...a){ice++;return fill.apply(c,a)};
     p.khOr={key,list:[{x:-120,y:30,dx:1,dy:0,until}]};khOrTerrain(c,G,.9);c.fill=fill;assert.equal(ice,ti===1?1:0,'只有玄冥寒髓铺冰面')
   }
-  for(const cls of CLS_LIST){stage(cls,0,3);log.reset();khOrCity(c,CH,200,200,1,NOW,1,null);assert.equal(log.n,cls==='mage'?1:0,'主城小像 '+cls)}
+  for(const cls of CLS_LIST){stage(cls,0,3);log.reset();khOrCity(c,CH,200,200,1,NOW,1,null);assert.equal(log.n,2,'主城三阶核心小像与通用印记 '+cls)}
   /* ---------- 牧师的灵体：人淡、有莲、有圈，进度读得到读进度，读不到按事件算 ---------- */
   {
     const o=stage('priest',0,1),{p,mates}=o,t0=G.t,lotus=()=>{both();return [count('lotus')>0,count('bud')>0]};
