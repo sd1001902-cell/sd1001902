@@ -5,13 +5,13 @@
 ## 开发基线
 
 <!-- kh:auto -->
-最近游戏提交 2026-12-25 · [`e8ccd9ce`](https://github.com/sd1001902-cell/sd1001902/commit/e8ccd9ce62a970d852aabd321e5733d96c3c178d)。05 入口最近改动 [`e8ccd9ce`](https://github.com/sd1001902-cell/sd1001902/commit/e8ccd9ce62a970d852aabd321e5733d96c3c178d)，文件哈希 `290b6ea8206d7c699f01f0f09f4fdab1b5f3b110`。
+最近游戏提交 2026-12-25 · [`d05e63e2`](https://github.com/sd1001902-cell/sd1001902/commit/d05e63e2c33f6cfdc045952b55a410f948ce77bd)。05 入口最近改动 [`d05e63e2`](https://github.com/sd1001902-cell/sd1001902/commit/d05e63e2c33f6cfdc045952b55a410f948ce77bd)，文件哈希 `f416bf74284f6c1fb0f22e12d2a526041cf6e30d`。
 
-05 源码共 347 个文件（含图片），按目录列出数量。
+05 源码共 349 个文件（含图片），按目录列出数量。
 
-[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 160](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 27](../../kaihuang-demo/party05/src/ui/)
+[根目录 · 3](../../kaihuang-demo/party05/src/) · [art · 161](../../kaihuang-demo/party05/src/art/) · [audio · 1](../../kaihuang-demo/party05/src/audio/) · [combat · 37](../../kaihuang-demo/party05/src/combat/) · [core · 2](../../kaihuang-demo/party05/src/core/) · [data · 7](../../kaihuang-demo/party05/src/data/) · [gear · 12](../../kaihuang-demo/party05/src/gear/) · [guild · 11](../../kaihuang-demo/party05/src/guild/) · [player · 5](../../kaihuang-demo/party05/src/player/) · [pvp · 2](../../kaihuang-demo/party05/src/pvp/) · [raid · 23](../../kaihuang-demo/party05/src/raid/) · [render · 32](../../kaihuang-demo/party05/src/render/) · [save · 6](../../kaihuang-demo/party05/src/save/) · [social · 12](../../kaihuang-demo/party05/src/social/) · [styles · 7](../../kaihuang-demo/party05/src/styles/) · [ui · 28](../../kaihuang-demo/party05/src/ui/)
 
-本次设计记录 · 每个主修一件核心橙、每个职业一件通用橙，按军团再临毕业橙装重做玩法。54 套套装力度减半，橙色武器本赛季封存（KH&#95;LEGEND&#95;ON），省下的伤害按装等和主修补回。骑士、伪王、女巫、英雄蚩尤数值重调。旧存档自动补发通用橙，其余物品和进度不变。
+本次设计记录 · 24 件三阶图标、18 种核心器灵和 6 种通用印记。重绘 24 种战斗事件，火凤、冰刺与雷球跟随原战斗时序，保留预警、读条和键位。战斗、装备、首领数值和存档不变。
 <!-- /kh:auto -->
 
 ## 2026-12-25 · 双橙画面
