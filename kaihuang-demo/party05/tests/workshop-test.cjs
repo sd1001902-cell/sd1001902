@@ -66,8 +66,8 @@ function run(){
   console.log('通过 · 96 格回读、乱序/重复/受保护装备、三阶兑换、消费回滚、镇石换本、传说第 41 次保底与封存冻结');
 }
 for(const on of [false,true]){
-const disk=new Map();
-const env={disk,assert,console,window:{addEventListener(){}},document:{querySelectorAll:()=>[],head:{insertAdjacentHTML(){}}},setInterval(){},
-  localStorage:{getItem:k=>disk.get(k)??null,setItem(k,v){if(disk.fail)throw Error('quota');disk.set(k,v)},removeItem:k=>disk.delete(k)}};
-new vm.Script(legend(js,on).replace('/* party05-end */',()=>'('+run+')()'),{filename:'05.js'}).runInNewContext(env);
+  const disk=new Map();
+  const env={disk,assert,console,window:{addEventListener(){}},document:{querySelectorAll:()=>[],head:{insertAdjacentHTML(){}}},setInterval(){},
+    localStorage:{getItem:k=>disk.get(k)??null,setItem(k,v){if(disk.fail)throw Error('quota');disk.set(k,v)},removeItem:k=>disk.delete(k)}};
+  new vm.Script(legend(js,on).replace('/* party05-end */',()=>'('+run+')()'),{filename:'05.js'}).runInNewContext(env);
 }

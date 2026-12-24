@@ -264,6 +264,13 @@ async function main(){
   check.ok(full&&p.buttons.includes('稍后领取')&&!p.buttons.includes('出售掉落'));
   p.run(()=>{const r=CH.khLoot[0].rolls[0];check.equal(khClaimRoll(CH,r,'sell',true),false);check.ok(!r.claim);
     check.ok(khClaimRoll(CH,r,'hold'));check.equal(CH.khStash.at(-1).id,'khlegend_warrior_57');check.equal(CH.khEpic,'rare6_nt_king')});
+  // 首件史诗只记普通史诗，收下、穿上或领取封存的橙武都不占
+  p.run(()=>{for(const how of ['bag','wear','stash'])for(const id of [KH_LEGEND.warrior+'_57','tg3_sword_ks59']){
+    const c=JSON.parse(JSON.stringify(CH)),row={id,boss:'nt_dragon',kills:1};
+    delete c.khEpic;c.bag=[];c.eq.weapon='tg3_sword';c.khStash=[row];
+    check.ok(how==='stash'?khStashTake(c,row):khClaimRoll(c,{...row,decided:true,won:true},how));
+    check.equal(c.khEpic,ITEM[id].legend?undefined:id,how+' '+id);
+  }});
   const tidy=p.page(()=>p.run(()=>khWorkshop('tidy')));
   check.ok(!text(tidy).includes('不周山')&&!text(tidy).includes('盘古'));
 
