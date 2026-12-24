@@ -85,7 +85,8 @@ function khMeleeAI(G,u,tg,foes,still,holdPosition=!still) {
   // 保留五星绝影与影遁连杀，普通循环四星收尾。缺能量时等回复，避免基础技抢掉能量。
   const poison=hasBuff(tg,'poison',u.id);
   const fullPoison=poison && (poison.n||1)>=t2pcap(u);
-  const finish=u.flags.t_envenom && fullPoison ? 1 : u.flags.t_chainkill && (u.flags.khBranch===3 || khProcActor(G,u)) ? 5 : 4;
+  // 影遁带着青丘藏锋也攒到五星，花满才有飞刃。
+  const finish=u.flags.t_envenom && fullPoison ? 1 : u.flags.khBranch===3 && u.flags.khOrCom || u.flags.t_chainkill && (u.flags.khBranch===3 || khProcActor(G,u)) ? 5 : 4;
   if (has('r_exec') && (cp>=finish || (cp>=4 && (fin?.until-G.t<1 || tg.hp<330*u.pow)))) {
     go('r_exec');
     return true;
