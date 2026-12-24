@@ -236,6 +236,9 @@ async function run(){
     check.ok(khClaimRoll(ch,r,how,true),how);
     const com='khor_common_warrior',held=ch.khStash?.some(x=>x.id===com);
     check.equal(ch.bag.includes(com),how!=='hold');check.equal(!!held,how==='hold');
+    // 分配结果页把一起到手的通用橙装列在核心下面
+    check.equal(r.orGift,com);
+    check.ok(khLootRecap({title:'永夜黑龙',index:1,rolls:[r]}).includes('通用橙装，一起到手'));
     check.ok(!khClaimRoll(ch,r,how,true));reload();
     check.equal(CH.bag.filter(id=>id===com).length+(CH.khStash||[]).filter(x=>x.id===com).length,1);
   }
